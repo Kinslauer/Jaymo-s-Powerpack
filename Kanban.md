@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-11-28 14:43). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-28 18:07). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -23,24 +23,20 @@ kanban-plugin: board
 - [ ] [[Inbox/hunters-road-3|hunters-road-3]] · for ☁️ Cloud · open
 - [ ] [[Inbox/hunters-road-5-models|hunters-road-5-models]] · for antigravity · open
 - [ ] [[Inbox/hunters-road-8-models|hunters-road-8-models]] · for antigravity · open
-- [ ] [[Inbox/villager-dialogue-talk|villager-dialogue-talk]] · for 🪽 any Hermes bot · open
 
 
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
 - [ ] [[Agents/frostborn-troopers-mca|frostborn-troopers-mca]] · 💻 Odysseus · running
-- [ ] [[Agents/harness-shift-click-swap|harness-shift-click-swap]] · 💻 Odysseus · running
 
 
 ## In review
 
 - [ ] [[Inbox/changeling-voice-mimic|changeling-voice-mimic]] · codex · #2248 · in-review
 - [ ] [[Inbox/underground-stoneborn-goblin-villages|underground-stoneborn-goblin-villages]] · codex · #2249 · in-review
-- [ ] [[Inbox/gore-3-cauterized|gore-3-cauterized]] · for antigravity · #2337 · in-review
-- [ ] [[Inbox/gore-1-no-arms-no-attack|gore-1-no-arms-no-attack]] · t3 · #2355 · in-review
-- [ ] [[Inbox/gore-2-cut-faces|gore-2-cut-faces]] · t3 · #2358 · in-review
 - [ ] [[Inbox/block-choice-box|block-choice-box]] · 🔨 Hephaestus · in-review
+- [ ] [[Inbox/villager-dialogue-talk|villager-dialogue-talk]] · 💻 Odysseus · in-review
 - [ ] [[Agents/hollow-captains|hollow-captains]] · 💻 Odysseus · in-review
 
 
@@ -78,7 +74,10 @@ kanban-plugin: board
 - [ ] [[Inbox/blastfx-5|blastfx-5]] · for any · blocked
 - [ ] [[Inbox/hunters-road-4|hunters-road-4]] · ☁️ Cloud · blocked
 - [ ] [[Agents/codex|codex]] · 💻 Odysseus · stalled
+- [ ] [[Agents/court-wizard-creeper-ward|court-wizard-creeper-ward]] · 💻 Odysseus · stalled
 - [ ] [[Agents/effekseer-hd|effekseer-hd]] · 💻 Odysseus · stalled
+- [ ] [[Agents/gore-1-no-arms-no-attack|gore-1-no-arms-no-attack]] · 💻 Odysseus · blocked
+- [ ] [[Agents/harness-shift-click-swap|harness-shift-click-swap]] · 💻 Odysseus · stalled
 - [ ] [[Agents/hunters-road-3-models|hunters-road-3-models]] · 💻 Odysseus · #'2332' · stalled
 - [ ] [[Agents/legends-p3|legends-p3]] · 💻 Odysseus · stalled
 
@@ -86,14 +85,14 @@ kanban-plugin: board
 ## Done
 
 **Complete**
+- [x] [[Inbox/Done/realistic-pathable-archery-positions|realistic-pathable-archery-positions]]
+- [x] [[Inbox/Done/gore-3-cauterized|gore-3-cauterized]]
+- [x] [[Inbox/Done/gore-2-cut-faces|gore-2-cut-faces]]
+- [x] [[Inbox/Done/gore-1-no-arms-no-attack|gore-1-no-arms-no-attack]]
+- [x] [[Inbox/Done/dragged-bodies|dragged-bodies]]
+- [x] [[Inbox/Done/court-wizard-creeper-ward|court-wizard-creeper-ward]]
 - [x] [[Inbox/Done/hunters-road-4-models|hunters-road-4-models]]
 - [x] [[Inbox/Done/hunters-road-3-models|hunters-road-3-models]]
-- [x] [[Inbox/Done/combo-clash|combo-clash]]
-- [x] [[Inbox/Done/nycto-turning|nycto-turning]]
-- [x] [[Inbox/Done/nycto-4|nycto-4]]
-- [x] [[Inbox/Done/nycto-4-models|nycto-4-models]]
-- [x] [[Inbox/Done/nycto-5|nycto-5]]
-- [x] [[Inbox/Done/nycto-6|nycto-6]]
 
 
 %% kanban:settings
