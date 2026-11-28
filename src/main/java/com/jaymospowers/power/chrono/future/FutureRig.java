@@ -60,7 +60,7 @@ public class FutureRig extends FutureMech {
 
 	/** The dead and the monstrous, not the machines and not the living. */
 	static boolean hordeOrMutant(LivingEntity e) {
-		if (!e.isAlive() || e instanceof FutureMech || e instanceof FutureAndroid || e instanceof FutureOmen || e instanceof FutureTrooper) {
+		if (!e.isAlive() || e instanceof FutureMech || e instanceof FutureAndroid || e instanceof FutureOmen || FutureTroopers.is(e)) {
 			return false;
 		}
 		return e instanceof Zombie || e instanceof Enemy;
@@ -81,12 +81,15 @@ public class FutureRig extends FutureMech {
 	public void die(DamageSource source) {
 		super.die(source);
 		if (level() instanceof ServerLevel level) {
-			Mob pilot = (frostborn() ? FutureMachines.TROOPER : FutureMachines.ANDROID).create(level, EntitySpawnReason.EVENT);
+			if (frostborn()) {
+				// a Frostborn pilot climbs out: one of MCA's people with MCA, else the old body (FutureTroopers#make)
+				FutureTroopers.make(level, new net.minecraft.world.phys.Vec3(getX(), getY() + 1.0, getZ()), getYRot());
+				return;
+			}
+			Mob pilot = FutureMachines.ANDROID.create(level, EntitySpawnReason.EVENT);
 			if (pilot != null) {
 				pilot.snapTo(getX(), getY() + 1.0, getZ(), getYRot(), 0.0F);
-				if (pilot instanceof FutureTrooper trooper) {
-					trooper.outfit();
-				} else if (pilot instanceof FutureAndroid android) {
+				if (pilot instanceof FutureAndroid android) {
 					android.outfit(level);
 				}
 				level.addFreshEntity(pilot);

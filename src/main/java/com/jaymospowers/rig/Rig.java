@@ -324,7 +324,9 @@ public final class Rig {
 	 * torso, it never comes off), -1 for anything else or anyone else's.
 	 */
 	public static int boltedOn(net.minecraft.world.entity.EntityType<?> type, ItemStack stack) {
+		// (a trooper who is one of MCA's people: its pieces carry the bolts themselves, FutureTroopers#bolted)
 		if (type != com.jaymospowers.power.chrono.future.FutureMachines.TROOPER && type != com.jaymospowers.power.chrono.future.FutureMachines.ANDROID
+			&& (type == net.minecraft.world.entity.EntityTypes.PLAYER || !com.jaymospowers.power.chrono.future.FutureTroopers.bolted(stack))
 			|| HELM == null) {
 			return -1;
 		}
