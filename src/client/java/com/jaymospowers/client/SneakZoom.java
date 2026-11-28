@@ -23,7 +23,7 @@ import org.jspecify.annotations.Nullable;
  * <p>The zoom is our own, not OK Zoomer's. Andy's clip (2026-11-28) showed OK Zoomer turned on by its Zoom key (the HUD
  * blown up past the screen edges, its "zoomed interface") while the world's field of view never narrowed: something in
  * the pack after OK Zoomer's own change to {@code Camera#calculateFov} put the plain field of view back. So the zoom
- * here is applied last of all ({@code ZoomFovMixin}, a late priority): it eases in over {@link #EASE_TICKS} to
+ * here is applied to the field of view the camera's projection is built from ({@code ZoomFovMixin}): it eases in over {@link #EASE_TICKS} to
  * {@link #ZOOM} times and out again the same way, and the mouse turns slower by the same amount while it's on
  * ({@code ZoomMouseMixin}), as OK Zoomer's did. OK Zoomer's own key (unbound by {@code KeyConflicts}) is left alone.
  * Combo Clash's dash, on the same Left Alt, stays still for the zoom ({@link #ownsAlt}).
@@ -45,6 +45,8 @@ public final class SneakZoom {
 	private static float progress, progressOld;
 	/** Why the last held Shift + Alt didn't zoom, already put in the log (null: nothing to say). */
 	private static @Nullable String told;
+	/** This hold's full zoom is already in the log ({@link #noteFov}). */
+	private static boolean noted;
 
 	private SneakZoom() {
 	}
@@ -88,6 +90,25 @@ public final class SneakZoom {
 		// smoothstep: slow at both ends
 		float eased = shown * shown * (3.0F - 2.0F * shown);
 		return 1.0F / Mth.lerp(eased, 1.0F, ZOOM);
+	}
+
+	/** This frame's share of the way to the next tick (for {@code ZoomFovMixin}). */
+	public static float partialTicks() {
+		return Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true);
+	}
+
+	/**
+	 * From {@code ZoomFovMixin}: the field of view the camera worked out ({@code in}) and the one its projection is built
+	 * from ({@code out}). Once a hold, when fully zoomed, the log says both ("Zoom: ..."), so a zoom that still doesn't show
+	 * in play can be told apart from one that never started.
+	 */
+	public static void noteFov(float in, float out) {
+		if (!zooming) {
+			noted = false;
+		} else if (!noted && progress >= 1.0F && progressOld >= 1.0F) {
+			noted = true;
+			JaymosPowers.LOGGER.info("Zoom: fully in, the camera's field of view {} drawn at {} (x{})", in, out, ZOOM);
+		}
 	}
 
 	/** What the mouse's turning is multiplied by while zoomed (1 with no zoom): slower the further in the view is. */
