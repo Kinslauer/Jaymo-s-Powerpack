@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: gore-2-cut-faces
 branch: t3/gore-2-cut-faces
 with: 
@@ -32,3 +32,4 @@ owns:
 - 2026-11-28 3:45 AM `sh ./gradlew build` BUILD SUCCESSFUL; `python tools/pr_checks.py` passed (40 files vs origin/master).
 - 2026-11-28 3:45 AM `texture_lint.py` on all 36 cut-face PNGs: 25 clean, 11 CHECK lines explained in the PR (concentric rings on metal/magma/wood read as banding; the meat-bone edge reads as jaggies).
 - 2026-11-28 3:45 AM Not tested in game. Stoneborn and snow golem cuts are flat clustered rock/snow (a solid has no bone ring): ask Andy to look in game.
+- 2026-11-28 18:05 PR #2358 is merged into master; moved to Agents/Done.

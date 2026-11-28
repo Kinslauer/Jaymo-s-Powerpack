@@ -1,5 +1,5 @@
 ---
-status: cancelled
+status: done
 for: apollo
 from: tiv (Discord, Hotspot / parthenon / Dashboard thread, 2026-11-22)
 asked: 2026-11-22
@@ -34,3 +34,4 @@ Gameplay/mechanics task. Likely touches archery AI, mob pathfinding, or player-a
 - 2026-11-27 05:13 Text pass on PR #2220 realistic-pathable-archery-positions: reviewed every player-visible string the PR adds or changes (git diff origin/master...HEAD). The PR touches Castle.java, Citadel.java, Seats.java and WallArchers.java - code and comments only, no user-facing strings - and adds changes/kingdoms/realistic-pathable-archery.md. That change note is player-facing: a title, two bullets on what archers now do, and the built not played line; plain, brief, matches house style. No lang parts, dialogue, hints, chat lines or screens were added or changed, so nothing needed rewriting.
 
 - 2026-11-28: cancelled (Andy: "Cancel all youth/hermes tasks"); was in-review.
+- 2026-11-28 18:05 PR #2220 is merged into master; moved to Inbox/Done.

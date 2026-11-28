@@ -1,5 +1,5 @@
 ---
-status: cancelled
+status: done
 for: apollo
 from: coordinator
 asked: 2026-11-28
@@ -103,3 +103,4 @@ THREE PIECES
 - 2026-11-28 14:05 hermes-a's claim had no sign of work for 30 min: handed back as open.
 
 - 2026-11-28: cancelled (Andy: "Cancel all youth/hermes tasks"); was in-review.
+- 2026-11-28 18:05 PR #2360 is merged into master; moved to Inbox/Done.

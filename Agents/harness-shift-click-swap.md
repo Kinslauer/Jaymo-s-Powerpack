@@ -1,5 +1,5 @@
 ---
-status: running
+status: stalled
 task: shift-click every harness piece on and off
 branch: claude/harness-shift-click-swap
 with: Claude (side session of the coordinator)
@@ -26,3 +26,4 @@ hops between hotbar and inventory.
 - No T3/Codex tool in this session and the Hermes bots are off today, so Claude wrote it.
 
 ## Done
+- 2026-11-28 18:05 No sign of work for 30 min: marked stalled (whoever ran it stopped).

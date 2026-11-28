@@ -1,5 +1,5 @@
 ---
-status: running
+status: stalled
 task: Frostborn troopers of the future as MCA villagers of the Frostborn race
 branch: frostborn-troopers-mca
 with: claude
@@ -25,3 +25,4 @@ owns:
 - No T3 (Codex/Gemini) tools in this session; Claude wrote it.
 
 ## Done
+- 2026-11-28 18:05 No sign of work for 30 min: marked stalled (whoever ran it stopped).

@@ -1,5 +1,5 @@
 ---
-status: cancelled
+status: done
 for: apollo
 from: Andy (Claude chat, 2026-11-23)
 asked: 2026-11-23
@@ -46,3 +46,4 @@ A kingdom's court wizard casts (and keeps up) a ward over the kingdom's plot. In
 - 2026-11-27 03:28 Text pass: PR #2222 court-wizard-creeper-ward. Player-visible text: changes/kingdoms/court-wizard-creeper-ward.md only (ward behavior plain and accurate; matches change-note format: title, player-facing description, classes, Built; not played). All kingdoms and powers lang parts identical to origin/master - no strings to review. CreeperWard, CourtWizards, JaymosKingdoms and ServerExplosionMixin carry no player-visible text (attachment IDs and scoreboard tags only). No rewrites needed. PR checks passed.
 
 - 2026-11-28: cancelled (Andy: "Cancel all youth/hermes tasks"); was in-review.
+- 2026-11-28 18:05 PR #2222 is merged into master; moved to Inbox/Done.
