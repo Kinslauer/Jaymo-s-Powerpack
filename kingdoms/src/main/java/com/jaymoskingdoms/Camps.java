@@ -320,7 +320,8 @@ public final class Camps {
 			chief.setHomeTo(spot, CHIEF_HOME_RADIUS);
 		}
 		for (int i = 0; i < START_BARBARIANS; i++) {
-			KingdomEvents.spawn(level, Factions.get(server, id), Folk.BARBARIAN);
+			// (with MCA, a villager in each one's place from the start)
+			McaCompat.handOver(level, KingdomEvents.spawn(level, Factions.get(server, id), Folk.BARBARIAN));
 		}
 		// (0.7.329) and a pair of scalebane sellswords
 		ScalebaneArcher.hire(level, id, fire, ScalebaneArcher.START);
@@ -630,7 +631,7 @@ public final class Camps {
 			if (now == null || now.holdings().count(Folk.BARBARIAN) + now.holdings().vacancies().getOrDefault(Folk.roleName(Folk.BARBARIAN), 0) >= cap) {
 				break;
 			}
-			KingdomEvents.spawn(level, now, Folk.BARBARIAN);
+			McaCompat.handOver(level, KingdomEvents.spawn(level, now, Folk.BARBARIAN));
 		}
 	}
 

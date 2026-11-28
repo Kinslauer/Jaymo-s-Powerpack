@@ -629,6 +629,10 @@ public class Folk extends PathfinderMob implements net.minecraft.world.entity.mo
 		}
 		if (this.role() == Slaves.SLAVE) {
 			// (0.7.490) a goblin slave in an orc camp: its chain, its hauling, its running off, a toss (Slaves)
+			if (this.tickCount % 20 == 0 && this.onGround() && McaCompat.mayHandOver(level, this) && McaCompat.handOver(level, this) != this) {
+				// with MCA, a villager of the goblins' brood in its chain instead (Andy: "all humanoid mobs ... should be mca")
+				return;
+			}
 			Slaves.tick(level, this);
 			return;
 		}
@@ -676,6 +680,11 @@ public class Folk extends PathfinderMob implements net.minecraft.world.entity.mo
 		}
 		if (this.tickCount % 20 == 0 && this.role() == Sorcery.WIZARD && CourtWizards.retire(level, this)) {
 			// (0.5.54) with MCA, a kingdom's court wizard is one of its elders: this one steps down
+			return;
+		}
+		if (this.tickCount % 20 == 0 && McaCompat.mayHandOver(level, this) && McaCompat.handOver(level, this) != this) {
+			// with MCA, whoever the hand-overs above leave (a village's guard or watchtower archer, a garrison's soldier, a
+			// camp's raider of another kind) is one of MCA's villagers too. Andy: "all humanoid mobs that arent bosse should be mca"
 			return;
 		}
 		if (this.tickCount % 20 == 0 && OldAge.folk(level, this)) {
@@ -813,6 +822,12 @@ public class Folk extends PathfinderMob implements net.minecraft.world.entity.mo
 		if (this.bossBar != null) {
 			this.bossBar.removePlayer(player);
 		}
+	}
+
+	/** Its role shows a boss bar (a ruler, a chief): a boss, never handed over by {@link McaCompat#mayHandOver}. */
+	boolean boss() {
+		Role role = ROLES.get(this.role());
+		return role != null && role.bar() != null;
 	}
 
 	private ServerBossEvent bar() {
