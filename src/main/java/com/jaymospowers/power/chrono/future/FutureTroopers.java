@@ -59,7 +59,9 @@ import org.jspecify.annotations.Nullable;
  * ({@link #is});</li>
  * <li>its thrusters catch its falls ({@link FutureTrooper#FALL_CAP});</li>
  * <li>whoever hurts one draws every trooper near ({@link #alert});</li>
- * <li>a beaten one leaves some Rig Salvage ({@link #fallen}), and one with no player near leaves the world.</li>
+ * <li>a beaten one leaves some Rig Salvage ({@link #fallen}), and one with no player near leaves the world;</li>
+ * <li>its Rig is sealed: the dead's bites don't infect it and a kill by the dead doesn't turn it (MCA's infection, kept at
+ * nothing; {@code TrooperNoTurnMixin}).</li>
  * </ul>
  * Right-clicking one gets a soldier's bark, not MCA's talk menu: they are at war with everyone.
  */
@@ -245,6 +247,8 @@ public final class FutureTroopers {
 				continue;
 			}
 			thrusters(level, man);
+			// the Rig is sealed: no bite of the dead takes (MCA's infection would turn it)
+			Mca.clean(man);
 			// spread over the ticks by id
 			if ((now + man.getId()) % STEP_EVERY == 0) {
 				step(level, man);
@@ -254,6 +258,15 @@ public final class FutureTroopers {
 				NEXT_BLAST.remove(man.getUUID());
 				MEN.remove(man);
 				man.discard();
+			}
+		}
+	}
+
+	/** MCA's side; only touched while MCA is here (troopers are MCA's people only then). */
+	private static final class Mca {
+		static void clean(Mob man) {
+			if (man instanceof net.conczin.mca.entity.VillagerEntityMCA v && v.getInfectionProgress() > 0.0F) {
+				v.setInfectionProgress(0.0F);
 			}
 		}
 	}
@@ -342,7 +355,7 @@ public final class FutureTroopers {
 		}
 		level.sendParticles(ParticleTypes.END_ROD, end.x, end.y, end.z, 8, 0.15, 0.15, 0.15, 0.08);
 		level.playSound(null, shooter.getX(), shooter.getY(), shooter.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.HOSTILE, 0.8F, 1.9F);
-		shooter.swing(InteractionHand.MAIN_HAND);
+		shooter.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 		DamageSource source = level.damageSources().mobAttack(shooter);
 		if (target.hurtServer(level, source, FutureTrooper.BLAST_DAMAGE)) {
 			target.knockback(FutureTrooper.BLAST_KNOCKBACK, -dir.x, -dir.z, source, FutureTrooper.BLAST_DAMAGE);
