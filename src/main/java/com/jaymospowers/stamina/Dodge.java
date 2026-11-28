@@ -92,13 +92,19 @@ public final class Dodge {
 	 * <li>let go before {@link #ROLL_HOLD_TICKS}: a tap, the upright dodge (the dash);</li>
 	 * <li>still held at {@link #ROLL_HOLD_TICKS}: the dash goes on into the long roll, and let go any time after that you
 	 * come up on your feet;</li>
-	 * <li>still held as the roll ends you come up into a crouch and stay in it while the key is held; still held at
-	 * {@link #PRONE_HOLD_TICKS} you go on down into prone. Let go in the crouch and you stand.</li>
+	 * <li>still held as the roll ends you go straight on into prone, sliding onto the belly along the roll's way
+	 * ({@link #PRONE_SLIDE_SPEED}; Andy, 2026-11-28, MGSV's prone, his pick "A"). It used to come up into a crouch and go
+	 * down only at a 26-tick hold; with no room to lie down there, you stand.</li>
 	 * </ul>
 	 * A landing roll is a roll from the start: held {@link #LANDING_HOLD_TICKS} into it, it goes long, then the same
 	 * crouch and prone (counted from the press in the air).
 	 */
-	public static final int ROLL_HOLD_TICKS = 5, PRONE_HOLD_TICKS = 26, LANDING_HOLD_TICKS = 3;
+	public static final int ROLL_HOLD_TICKS = 5, LANDING_HOLD_TICKS = 3;
+	/**
+	 * (Andy, 2026-11-28, MGSV's prone) A long roll held all the way through goes straight on into prone as it ends: the
+	 * push along the roll's way it slides onto the belly with (blocks/tick), left to the ground's friction.
+	 */
+	public static final double PRONE_SLIDE_SPEED = 0.2;
 	/**
 	 * Andy (2026-11-23): "pressing the alt key and a direction should make you do a short dash, saving the hold for our
 	 * current combat roll, and releasing it before the end to stay on your feet, holding longer retains the prone", so a
