@@ -1116,7 +1116,7 @@ final class McaBridge {
 	 * a village's, a garrison's), enlisted to it in the same role at the same post, with its marks; the folk gone. Null if
 	 * none could be made (the folk stays).
 	 */
-	static @Nullable VillagerEntityMCA guardOf(ServerLevel level, Folk folk) {
+	static @Nullable PathfinderMob guardOf(ServerLevel level, Folk folk) {
 		Faction f = Factions.get(level.getServer(), folk.factionId());
 		if (f == null) {
 			return null;
@@ -1164,7 +1164,7 @@ final class McaBridge {
 	 * site, load, runaway or freed) and its camp; the folk gone. Its days run from {@code Workers.step}. Null if none
 	 * could be made.
 	 */
-	static @Nullable VillagerEntityMCA slaveOf(ServerLevel level, Folk folk) {
+	static @Nullable PathfinderMob slaveOf(ServerLevel level, Folk folk) {
 		VillagerEntityMCA villager = VillagerFactory.newVillager(level).withGender(Gender.MALE)
 			.withName(Greenskins.name(Heritage.Kind.GOBLIN, folk.getUUID().getLeastSignificantBits())).withPosition(folk.position()).withAge(0)
 			.spawn(EntitySpawnReason.CONVERSION);
@@ -1199,25 +1199,6 @@ final class McaBridge {
 		villager.setHomeTo(folk.getHomePosition(), folk.getHomeRadius());
 		folk.discard();
 		return villager;
-	}
-
-	/** {@link McaCompat#joinGoblins}: a slave villager is one of {@code village}'s goblins now, a guard as they are ({@link Greenskins}). */
-	static void joinGoblins(PathfinderMob slave, Faction village, int radius) {
-		if (!(slave instanceof VillagerEntityMCA villager)) {
-			return;
-		}
-		worker(villager).enlist(Goblins.GOBLIN, village.id());
-		villager.setProfession(ProfessionsMCA.GUARD);
-		villager.setHomeTo(village.seat(), radius);
-		for (var attribute : List.of(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED)) {
-			// (a slave's frailty and drag are behind it)
-			var instance = villager.getAttribute(attribute);
-			if (instance != null) {
-				@SuppressWarnings("unchecked")
-				var type = (net.minecraft.world.entity.EntityType<? extends LivingEntity>)villager.getType();
-				instance.setBaseValue(net.minecraft.world.entity.ai.attributes.DefaultAttributes.getSupplier(type).getBaseValue(attribute));
-			}
-		}
 	}
 
 	/**

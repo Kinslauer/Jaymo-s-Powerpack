@@ -393,7 +393,8 @@ final class WarParties {
 	 * people (Andy, retiring the folk), else a folk.
 	 */
 	static @Nullable Worker soldier(ServerLevel level, Faction from, BlockPos at, float yaw, BlockPos goal) {
-		if (from.type().isRealm()) {
+		// ((a village's soldiers too: Andy, "all humanoid mobs that arent bosse should be mca"))
+		if (from.type().isRealm() || from.type() == FactionType.VILLAGE) {
 			Worker w = McaCompat.escort(level, from, at, yaw, TASK, Raids.RAID_HOME_RADIUS);
 			if (w != null) {
 				w.mob().setHomeTo(goal, Raids.RAID_HOME_RADIUS);

@@ -749,7 +749,7 @@ public final class McaCompat {
 	 * if it stays one (no MCA, off the overworld, another role, or none could be made).
 	 */
 	static @Nullable PathfinderMob handOver(ServerLevel level, @Nullable Folk folk) {
-		if (folk == null || !LOADED || folk.isRemoved() || level.dimension() != net.minecraft.world.level.Level.OVERWORLD) {
+		if (folk == null || !LOADED || folk.isRemoved() || folk.boss() || level.dimension() != net.minecraft.world.level.Level.OVERWORLD) {
 			return folk;
 		}
 		int role = folk.role();
@@ -776,13 +776,6 @@ public final class McaCompat {
 		}
 		Faction f = Factions.get(level.getServer(), folk.factionId());
 		return f != null && !f.fallen();
-	}
-
-	/** A goblin slave who's an MCA villager joins goblin village {@code village}: one of its goblins (a guard, as they are), at home there. */
-	static void joinGoblins(PathfinderMob slave, Faction village, int radius) {
-		if (LOADED) {
-			McaBridge.joinGoblins(slave, village, radius);
-		}
 	}
 
 	/** (0.7.292) With MCA, a goblin village's or an orc camp's own at home becomes one of MCA's villagers ({@link Greenskins}). True if so (the folk is gone). */

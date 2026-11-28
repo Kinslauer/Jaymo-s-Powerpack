@@ -528,8 +528,16 @@ public final class Slaves {
 		if (slave instanceof Folk folk) {
 			folk.setup(Goblins.GOBLIN, village, village.seat(), GoblinBuildings.HOME_RADIUS);
 		} else {
-			// (a villager slave: one of the village's goblins now, a guard as the rest of them are)
-			McaCompat.joinGoblins(slave, village, GoblinBuildings.HOME_RADIUS);
+			// (a villager slave: one of the village's goblins takes his place, in a goblin's kit, as Greenskins makes them)
+			Folk goblin = JaymosKingdoms.FOLK.create(level, EntitySpawnReason.EVENT);
+			if (goblin != null) {
+				goblin.snapTo(slave.getX(), slave.getY(), slave.getZ(), slave.getYRot(), 0.0F);
+				goblin.setup(Goblins.GOBLIN, village, village.seat(), GoblinBuildings.HOME_RADIUS);
+				level.addFreshEntity(goblin);
+				McaCompat.handOver(level, goblin);
+				McaCompat.vanish(slave);
+				slave = goblin.isRemoved() ? slave : goblin;
+			}
 		}
 		Factions.update(server, village.id(), f -> f.withHoldings(f.holdings().adjust(Goblins.GOBLIN, 1)));
 		Speech.say(level, slave, Dialects.trBrood(Dialects.GOBLIN, "speech.jaymoskingdoms.slave.join_" + level.getRandom().nextInt(JOIN_LINES)), Speech.YELLOW, SAY_RANGE);
