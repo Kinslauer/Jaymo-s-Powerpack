@@ -9329,3 +9329,14 @@ Deviations from the plan:
 - All 16x16/9x9 particle sprites pass `texture_lint.py`; the 64x64 overlay matches the existing cut texture size and pattern.
 - This PR supplies art only; the gameplay code that selects the cauterized variant for heat blows and the Cauterized preset will wire these assets in.
 - Built; not played.
+
+## 0.28.59 (2026-11-28): armless mobs and NPCs stop hand and weapon attacks (#2355)
+
+- **No arms, no hand or weapon blows**: a mob or NPC that has lost both arms (`Dismember.armless`) can no longer hold, pick up, draw or swing weapons or hands (`ArmlessMobs`, `ArmlessMobMixin`, `ArmlessLivingMixin`, `ArmlessRangedGoalMixin`), and brain-driven villager archers and fighters stop bow shots and punch/slash combos (`ArmlessBehaviorMixin`). One arm left keeps its existing half-damage attacks.
+- **Bites and kicks**: headed zombies missing both arms still bite (`ArmlessMobs.BITE`) and anyone with a leg left still kicks (`ArmlessMobs.NO_ARMS`) at low damage through `AttackTells`; a body with both arms gone, both legs gone, and no bite stops attacking altogether (`Dismember.canAttack`, `BlindHead`, `LungeGoal`, `MobExecutions`).
+- Built; not tested in game.
+
+## 0.28.60 (2026-11-28): Cross-section cut faces on severed limbs, necks and waist halvings (#2358)
+
+- **Cross-section cut faces**: Where a part was severed off — on a body's open limb stump or headless neck, on the severed attachment end of a `SeveredPart`, across the waist of a halved body (`Dismember#halve`), and on Jaymo's Kitchen's corpses — a vanilla-style cross-section is now drawn across the cut at every blood setting except Off (and hidden in Streamer safe mode).
+- **Per-body insides and materials**: Bleeding creatures show meat and a ring of bone (plus organs at a waist halving) matched to their blood kind (red, rotten, ender, dark, bug, sap/Bio-built, golden Divine). Skeletons and Wither skeletons show bone, golems and machines show sheared iron or copper, slimes and Slime-born show goo, magma cubes, Blazes, Emberborn and Magmavein Stoneborn show cooling magma, snow golems show packed snow, Creakings show heartwood, Stoneborn show stone or obsidian, and bloodless Hollows and spirits show dry pallid husk (`Dismembered`, `SeveredPartRenderer`, `tools/gen_cut_faces.py`). Not tested in game.
