@@ -3079,3 +3079,10 @@ Andy: "there should be a way to dismember them from the inventory screen so you 
   (`MobRagdolls.NPC_FLOOR_CHANCE` 0.5, was 0.2) and leg-shot crawl (`LegShots.NPC_DOWN_CHANCE` 0.5, was 0.2). Players
   stay at 1 in 5 (`LivingRagdolls.PLAYER_FLOOR_CHANCE`, `LegShots.PLAYER_DOWN_CHANCE`, run-overs).
 - Built; not played.
+
+## 0.7.19 (2026-11-28): corpse limbs stay on body, visible drag arm, first person drag pose (#2360)
+
+- **Carried/dragged quadrupeds**: legs now hang from their hip/shoulder pivots instead of floating loose. The `Limp.dangle` method now rotates legs relative to their initial pose (pointing down) rather than setting absolute rotations.
+- **Third-person drag arm**: the player's arm(s) now visibly reach to and hold the dragged body's leg. `DragPose.of` falls back to the corpse's position when the ragdoll track isn't ready yet, so the arm appears immediately when dragging starts.
+- **First-person drag pose**: added a drag pose in `FirstPersonHandsMixin` where the holding arm reaches down and back toward the body behind the player. Two-handed for large bodies.
+- Not tested in game: first-person drag pose angles, two-handed drag visual, quadruped leg swing while carried/dragged.
