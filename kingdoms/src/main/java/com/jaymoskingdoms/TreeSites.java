@@ -327,6 +327,8 @@ public final class TreeSites {
 			bandit.snapTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, level.getRandom().nextFloat() * 360.0F, 0.0F);
 			bandit.setHomeTo(spot, WATCH_RADIUS);
 			bandit.setPersistenceRequired();
+			// with MCA, a villager in his place at the lookout, masked
+			McaCompat.handOver(level, bandit);
 		}
 		JaymosKingdoms.LOGGER.debug("Bandits took the spruce lookout for {}", camp.name());
 		return true;

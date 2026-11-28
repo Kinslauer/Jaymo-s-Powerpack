@@ -525,7 +525,8 @@ public final class KingdomEvents {
 		archer.setup(Folk.ARCHER, faction, post, 1);
 		level.addFreshEntity(archer);
 		Factions.update(level.getServer(), faction.id(), f -> f.withHoldings(f.holdings().adjust(Folk.ARCHER, 1)));
-		return archer;
+		// with MCA, an MCA archer of its blood at the post (if WallArchers had nobody to take it)
+		return McaCompat.handOver(level, archer) instanceof Worker w ? w : archer;
 	}
 
 	/** The kingdom's banner, on the ground beside the bell. */

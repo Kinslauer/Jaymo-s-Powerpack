@@ -107,6 +107,15 @@ public final class Workers {
 			// one of the risen dead's captains, a Hollow man: the dead's fight, and his captain's ways
 			return HollowCaptains.step(level, w);
 		}
+		if (w.role() == Slaves.SLAVE) {
+			// an orc camp's goblin slave in a villager's body: its chain, hauling, running off and tosses, as the folk's
+			// (Slaves); its brain waits, but for a talk or while it's down
+			if (Downed.isDowned(mob) || McaCompat.busy(mob)) {
+				return false;
+			}
+			Slaves.tick(level, w);
+			return true;
+		}
 		if (DangerSense.brainStep(mob)) {
 			// out of fire or lava, to water, or out of the water after a fight: its brain waits
 			return true;

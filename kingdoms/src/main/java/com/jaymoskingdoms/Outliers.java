@@ -445,6 +445,8 @@ final class Outliers {
 			archer.snapTo(guard.getX() + 0.5, guard.getY(), guard.getZ() + 0.5, facing.getOpposite().toYRot(), 0.0F);
 			archer.setup(Folk.ARCHER, village, guard, 1);
 			level.addFreshEntity(archer);
+			// with MCA, one of MCA's archers of the village's blood at the post
+			McaCompat.handOver(level, archer);
 		}
 		mark(level, fire, Kind.VILLAGE_TOWER, village.id());
 		JaymosKingdoms.LOGGER.info("A watchtower rose at {} on the high ground between {} and {}: it watches the way the raiders come", fire, village.name(), foe.name());
@@ -550,7 +552,9 @@ final class Outliers {
 
 	/** One of the greenskins' or illagers' or the camps' raiding folk: what a village's tower warns of. */
 	private static boolean raider(Mob m) {
-		return m instanceof AbstractIllager || Orcs.isOrc(m) || Raids.isRaider(m) || m instanceof Folk f && f.style() == FactionType.BARBARIAN;
+		// (a camp's own as MCA villagers too: Barbarians#isCampVillager)
+		return m instanceof AbstractIllager || Orcs.isOrc(m) || Raids.isRaider(m) || m instanceof Folk f && f.style() == FactionType.BARBARIAN
+			|| Barbarians.isCampVillager(m);
 	}
 
 	/** A lookout: his sentry sees a player first, cries out, and the camp's illagers turn on them. */

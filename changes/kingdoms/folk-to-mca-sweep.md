@@ -1,0 +1,16 @@
+# every non-boss folk is an MCA villager now
+- Andy (clip, 2026-11-28): "all humanoid mobs that arent bosse should be mca btw idk why these folk are still running around". With MCA, every humanoid folk that isn't a boss is one of MCA's villagers from the moment it's made, in its role, gear, side and fight. Without MCA they're folk as before.
+- **Made as villagers now** (they were folk, and some stayed folk for good):
+  - goblin villages' goblins and slingers and orc camps' grunts, rangers and shamans when they're first made or join later;
+  - pirate coves' deckhands, gunners and bombardiers ashore (their pistols and dynamite as before);
+  - bandit holds' and smugglers' dens' muscle (masks kept), the bandits who take a spruce lookout, a bandit camp's new hires, the raiders in a Grim ruin, a barbarian camp's first raiders and its refills;
+  - a realm garrison's soldiers at a taken site (they keep the garrison's mark);
+  - a village watchtower's archer;
+  - a wall archer the castle couldn't find a villager for;
+  - orc camps' goblin slaves.
+- **Goblin slaves as villagers**: goblins by blood with a goblin's name, rags and chain, a slave's frailty and pace. They haul, run off, get netted, get thrown by orcs and are freed with shears or an axe as before. A runaway who reaches a goblin village becomes one of its guards. The camp counts its villager slaves, so it stops taking new ones at its limit.
+- **Folk from before**: any guard, archer, camp raider (whatever the camp's kind) or slave still standing as a folk hands over to a villager once it's at peace: no foe, no task, not on a caravan, war party, escort or assault, not down, not anyone's sworn man or captive.
+- **Stays as it was**: bosses with a boss bar (camp chiefs, goblin kings, orc warchiefs, pirate captains, the illager warlord). A chief already hands over at home, as before.
+- A village watchtower now also warns of a camp's raiders who are MCA villagers, not only folk ones.
+- Classes: `McaCompat.handOver`/`mayHandOver`/`joinGoblins`, `McaBridge.guardOf`/`slaveOf`/`joinGoblins`, `Slaves` (folk or villager), `Workers.step`, `Folk` (catch-all hand-over, `boss()`), spawn sites in `GoblinVillages`, `OrcCamps`, `PirateCoves`, `IllagerSites`, `Outliers`, `KingdomEvents`, `BanditCamps`, `TreeSites`, `GrimSites`, `Camps`.
+- Built in CI; not played. Nothing was seen in game: villager slaves, the old-folk hand-over or the new spawns.

@@ -194,6 +194,8 @@ final class BanditCamps {
 		Folk bandit = now == null ? null : KingdomEvents.spawn(level, now, Folk.BARBARIAN);
 		if (bandit != null) {
 			IllagerSites.dress(bandit, id, true);
+			// with MCA, a villager in his place, masked (his camp's villagers are its raiders: Barbarians)
+			McaCompat.handOver(level, bandit);
 		}
 	}
 

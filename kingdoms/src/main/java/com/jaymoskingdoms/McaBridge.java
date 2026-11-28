@@ -1108,18 +1108,38 @@ final class McaBridge {
 		if (f == null || !Workers.inPlace(f, Folk.GUARD)) {
 			return false;
 		}
+		return guardOf(level, folk) != null;
+	}
+
+	/**
+	 * {@link McaCompat#handOver}: an MCA guard (or archer) of {@code folk}'s blood in its place, of any side (a realm's,
+	 * a village's, a garrison's), enlisted to it in the same role at the same post, with its marks; the folk gone. Null if
+	 * none could be made (the folk stays).
+	 */
+	static @Nullable VillagerEntityMCA guardOf(ServerLevel level, Folk folk) {
+		Faction f = Factions.get(level.getServer(), folk.factionId());
+		if (f == null) {
+			return null;
+		}
 		// ((0.7.293) a wall archer an MCA archer, at his post: WallArchers)
 		boolean archer = folk.role() == Folk.ARCHER;
 		VillagerProfession job = archer || level.getRandom().nextInt(3) == 0 ? ProfessionsMCA.ARCHER : ProfessionsMCA.GUARD;
 		VillagerEntityMCA villager = VillagerFactory.newVillager(level).withPosition(folk.position()).withAge(0).withProfession(job)
 			.spawn(EntitySpawnReason.CONVERSION);
 		if (villager == null) {
-			return false;
+			return null;
 		}
 		Heritage.Kind kind = VillagerHeritage.of(folk);
 		if (kind != null) {
 			VillagerHeritage.born(villager, kind, folk.entityTags().contains(VillagerHeritage.TAIL_CUT) ? VillagerHeritage.TAIL_CUT
 				: folk.entityTags().contains(VillagerHeritage.TAIL_WRAPPED) ? VillagerHeritage.TAIL_WRAPPED : null);
+		}
+		// (its marks: a garrison's, a levy's, IllagerSites#GARRISON_TAG)
+		for (String tag : folk.entityTags()) {
+			villager.addTag(tag);
+		}
+		if (folk.isPersistenceRequired()) {
+			villager.setPersistenceRequired();
 		}
 		// ((0.7.295) a rider's horse is the villager's now: Cavalry)
 		net.minecraft.world.entity.Entity horse = Cavalry.horse(folk);
@@ -1135,7 +1155,69 @@ final class McaBridge {
 		}
 		level.sendParticles(ParticleTypes.POOF, folk.getX(), folk.getY() + 1.0, folk.getZ(), 12, 0.3, 0.5, 0.3, 0.02);
 		folk.discard();
-		return true;
+		return villager;
+	}
+
+	/**
+	 * {@link McaCompat#handOver}: an orc camp's goblin slave ({@link Slaves}) as one of MCA's villagers of the goblins'
+	 * brood, of no trade: a goblin's name and body, its rags and chain, a slave's frailty and pace, its doings (task,
+	 * site, load, runaway or freed) and its camp; the folk gone. Its days run from {@code Workers.step}. Null if none
+	 * could be made.
+	 */
+	static @Nullable VillagerEntityMCA slaveOf(ServerLevel level, Folk folk) {
+		VillagerEntityMCA villager = VillagerFactory.newVillager(level).withGender(Gender.MALE)
+			.withName(Greenskins.name(Heritage.Kind.GOBLIN, folk.getUUID().getLeastSignificantBits())).withPosition(folk.position()).withAge(0)
+			.spawn(EntitySpawnReason.CONVERSION);
+		if (villager == null) {
+			return null;
+		}
+		villager.snapTo(folk.getX(), folk.getY(), folk.getZ(), folk.getYRot(), 0.0F);
+		broodBorn(villager, Heritage.Kind.GOBLIN, false);
+		for (EquipmentSlot slot : EquipmentSlot.values()) {
+			villager.setItemSlot(slot, folk.getItemBySlot(slot).copy());
+			villager.setDropChance(slot, 0.0F);
+		}
+		// a slave's frailty and pace, not a villager's (and a goblin's smallness)
+		for (var attribute : List.of(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE,
+			net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED, net.minecraft.world.entity.ai.attributes.Attributes.SCALE)) {
+			var from = folk.getAttribute(attribute);
+			var to = villager.getAttribute(attribute);
+			if (from != null && to != null) {
+				to.setBaseValue(from.getBaseValue());
+			}
+		}
+		villager.setHealth(Math.min(villager.getMaxHealth(), folk.getHealth()));
+		for (String tag : folk.entityTags()) {
+			villager.addTag(tag);
+		}
+		villager.setPersistenceRequired();
+		Enlisted w = worker(villager);
+		w.enlist(Slaves.SLAVE, folk.factionId());
+		w.setTask(folk.task());
+		w.setSite(folk.site());
+		w.setCarried(folk.carried().copy());
+		villager.setHomeTo(folk.getHomePosition(), folk.getHomeRadius());
+		folk.discard();
+		return villager;
+	}
+
+	/** {@link McaCompat#joinGoblins}: a slave villager is one of {@code village}'s goblins now, a guard as they are ({@link Greenskins}). */
+	static void joinGoblins(PathfinderMob slave, Faction village, int radius) {
+		if (!(slave instanceof VillagerEntityMCA villager)) {
+			return;
+		}
+		worker(villager).enlist(Goblins.GOBLIN, village.id());
+		villager.setProfession(ProfessionsMCA.GUARD);
+		villager.setHomeTo(village.seat(), radius);
+		for (var attribute : List.of(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED)) {
+			// (a slave's frailty and drag are behind it)
+			var instance = villager.getAttribute(attribute);
+			if (instance != null) {
+				@SuppressWarnings("unchecked")
+				var type = (net.minecraft.world.entity.EntityType<? extends LivingEntity>)villager.getType();
+				instance.setBaseValue(net.minecraft.world.entity.ai.attributes.DefaultAttributes.getSupplier(type).getBaseValue(attribute));
+			}
+		}
 	}
 
 	/**
@@ -1791,6 +1873,10 @@ final class McaBridge {
 			}
 			e.discharge();
 			return false;
+		}
+		if (e.role() == Slaves.SLAVE) {
+			// an orc camp's goblin slave keeps its chain, whatever MCA's menu says (Slaves runs its days, and lets it go)
+			return true;
 		}
 		if (Barbarians.villagerRole(e.role())) {
 			// (0.7.148) a camp's (or cove's) villager, while it stands and they're its guard; a fallen camp's are scattered
