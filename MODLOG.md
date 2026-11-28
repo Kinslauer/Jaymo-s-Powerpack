@@ -9384,3 +9384,12 @@ Deviations from the plan:
   view A drawn at B (x4.0)`. No line means the gesture never zoomed in. A line with B a quarter of A but no zoom on
   screen means something past the projection undoes it.
 - Built in CI; not played.
+
+## 0.28.64 (2026-11-28): Frostborn troopers are MCA people of the Frostborn blood (#2364)
+
+- **Troopers as people** (Andy: "this frostborn is a zombie instead of being an actual MCA frostborn from the future"): with MCA and Jaymo's Kingdoms, every Frostborn trooper of Chrono's future (the squads, and the pilot who climbs out of a beaten Frostborn Rig) is an MCA villager of the Frostborn blood, with a name, face and build of their own, men and women, in the whole Rig (mostly Hail plate, drawn by MCA's armour layer). They keep what made them troopers: they shoot players and the androids, mechs, Omens and the dead on sight with the Rig's palm blast, keeping their distance; their thrusters catch their falls; whoever hurts one draws every trooper near; the androids, mechs, Omens and the dead fight them back; a beaten one leaves some Rig Salvage and xp. One with no player within 128 blocks leaves the world. Right-clicking one gets a soldier's bark instead of MCA's talk menu.
+- **The Rig stays bolted on**: a trooper's pieces carry the bolts themselves, so on its Kitchen corpse they still come away only with the limb under them (`Rig.boltedOn`).
+- **Sealed Rig**: the dead's bites don't infect an MCA trooper (MCA's infection kept at nothing) and one the dead kill doesn't get up as a zombie villager (`TrooperNoTurnMixin`).
+- **Without MCA or Kingdoms** (or with an older Kingdoms) a trooper is the old body (`FutureTrooper`), unchanged.
+- Classes: `FutureTroopers` (new: making, driving and telling troopers), `FutureTrooper`, `FutureMachines`, `FutureRig`, `FutureAndroid`, `FutureMech`, `FutureOmen`, `FutureFerals`, `Rig`, `TrooperNoTurnMixin` (new).
+- Built in CI; not played.

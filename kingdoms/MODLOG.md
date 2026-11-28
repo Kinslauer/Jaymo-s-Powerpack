@@ -18702,3 +18702,9 @@ Every realm now keeps a patron of its own. A Faith realm keeps the Truth and a h
 - A village watchtower now also warns of a camp's raiders who are MCA villagers, not only folk ones.
 - Classes: `McaCompat.handOver`/`mayHandOver`, `McaBridge.guardOf`/`slaveOf`, `Slaves` (folk or villager), `Workers.step`, `Folk` (catch-all hand-over, `boss()`), `Orcs`/`Goblins` prey, spawn sites in `GoblinVillages`, `OrcCamps`, `PirateCoves`, `IllagerSites`, `Outliers`, `KingdomEvents`, `BanditCamps`, `TreeSites`, `GrimSites`, `Camps`, `WarParties`, `Caravans`, `WarChest`.
 - Built in CI; not played. Nothing was seen in game: villager slaves, the old-folk hand-over, the new spawns, or a game without MCA.
+
+## 0.14.32 (2026-11-28): Powers' Frostborn troopers as MCA villagers (#2364)
+
+- `ZFighterFolk.trooper` (called by Jaymo's Powers): a grown MCA villager of the Frostborn blood, of no settlement and out of the family tree, tagged as one of Powers' Frostborn troopers. Unlike the other Z Fighter characters it can be hurt and killed and isn't held at a post: Powers dresses it in its Rig and fights with it. Its MCA screen reads "Frostborn Trooper", bearing "Hostile"; it keeps MCA's own clothes under the Rig.
+- Classes: `ZFighterFolk`, `McaBridge`.
+- Built in CI; not played.
