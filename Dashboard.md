@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-11-28 18:23). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-28 18:46). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -63,6 +63,11 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2368 Shift + Left Alt zoom, take three: zoomed where the projection is built (Powers, 2026-11-28)
+- [ ] #2367 A held roll slides straight onto the belly, MGSV-style (Powers, 2026-11-28)
+- [ ] #2366 every non-boss folk is an MCA villager now (Kingdoms, 2026-11-28)
+- [ ] #2365 a dead or ragdolled villager's cuts and bandages lie on the body, not standing beside it (Powers, 2026-11-28)
+- [ ] #2364 Frostborn troopers are MCA people of the Frostborn blood (Powers, Kingdoms, 2026-11-28)
 - [ ] #2363 No more talk card: every question is a talk, and every line waits for your click (Kingdoms, 2026-11-28)
 - [ ] #2362 Shift-click puts on every harness piece, swapping out what's worn (Kingdoms, 2026-11-28)
 - [ ] #2360 diggers drag corpses into pits, sated warrens (Kingdoms, Kitchen, 2026-11-28)
@@ -118,12 +123,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2308 The fair's acrobats and ringmaster dress in the fool's motley (Kingdoms, 2026-11-27)
 - [ ] #2307 Clouds soft like leaves: fall and punch through, see-through, drop nothing (Powers, 2026-11-27)
 - [ ] #2306 Squelch-the-narrator button on the life story (Kingdoms, 2026-11-27)
-- [ ] #2305 Night's Blood 4: new gifts (Kingdoms, 2026-11-27)
-- [ ] #2304 how a player turns - a far crypt, the Elder's blood at any time, a bitten start (Kingdoms, 2026-11-27)
-- [ ] #2302 Night's Blood 4 - the true shape of the night (Kingdoms, 2026-11-27)
-- [ ] #2301 Rig Octo Core - four mechanical arms, tendril moves for Tinkerers and web slingers (Powers, 2026-11-27)
-- [ ] #2300 Air combo: ragdolls, enemy step, Yank and tendril pull-ups, slam spares friends (Powers, Kingdoms, Kitchen, 2026-11-27)
-- …and 721 older ones.
+- …and 726 older ones.
 
 ## Health
 
