@@ -18657,3 +18657,9 @@ Every realm now keeps a patron of its own. A Faith realm keeps the Truth and a h
 - `CreeperWard` (new), changes in `CourtWizards` (ward re-evaluated on wizard death and each step),
   `ServerExplosionMixin` (creeper explosions routed through the ward), `JaymosKingdoms` (registration).
 - Built; not played.
+
+## 0.14.29 (2026-11-28): Archers take posts they can reach and stand on (#2220)
+
+- Archers posted at keeps, citadels and seats now stand on the wall walk, tower roofs and roof floors they can path to, not on battlements and parapets they can't reach.
+- A post is used only when it has two air blocks above it and a solid floor beneath that isn't leaves, and seats skip roofs you can't reach by ladder, vine, scaffolding or door, so archers no longer post inside blocks or in mid-air.
+- Built; not played in game.
