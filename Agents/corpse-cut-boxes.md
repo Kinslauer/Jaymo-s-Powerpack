@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: Corpse blood drawn as red slabs beside the body (clip 2026-11-28 08-18-29)
 branch: fix/corpse-cut-boxes
 with: Claude Code
