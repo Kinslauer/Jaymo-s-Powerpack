@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-11-28 14:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-28 18:19). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -46,23 +46,31 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 - [[Agents/codex|codex]]: still `stalled`, but its task `legends-p6-core-animations` is in Inbox/Done/.
 - [[Agents/court-wizard-creeper-ward|court-wizard-creeper-ward]]: stalled, last change 2026-11-26. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 - [[Agents/effekseer-hd|effekseer-hd]]: stalled, last change 2026-11-26. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
+- [[Agents/gore-1-no-arms-no-attack|gore-1-no-arms-no-attack]]: still `blocked`, but its task `gore-1-no-arms-no-attack` is in Inbox/Done/.
+- [[Agents/harness-shift-click-swap|harness-shift-click-swap]]: stalled, last change 2026-11-28. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 - [[Agents/hunters-road-3-models|hunters-road-3-models]]: still `stalled`, but its task `hunters-road-3-models` is in Inbox/Done/.
 - [[Agents/legends-p3|legends-p3]]: still `stalled`, but its task `legends-p3-big-symbiote` is in Inbox/Done/.
 - [[Agents/quill|quill]]: stalled, last change 2026-11-24. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 - [[Agents/structures-1-siege-camps|structures-1-siege-camps]]: stalled, last change 2026-11-26. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 - [[Inbox/changeling-voice-mimic|changeling-voice-mimic]]: in review since 2026-11-26 (PR #2248).
+- [[Inbox/underground-stoneborn-goblin-villages|underground-stoneborn-goblin-villages]]: in review since 2026-11-26 (PR #2249).
 
 ## On the board
 
-16 waiting for a bot, 1 being built, 6 in review: see [[Kanban]].
+15 waiting for a bot, 1 being built, 3 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2363 No more talk card: every question is a talk, and every line waits for your click (Kingdoms, 2026-11-28)
+- [ ] #2362 Shift-click puts on every harness piece, swapping out what's worn (Kingdoms, 2026-11-28)
+- [ ] #2360 diggers drag corpses into pits, sated warrens (Kingdoms, Kitchen, 2026-11-28)
 - [ ] #2359 Shift + Left Alt zooms for real, and no dash while prone (Powers, 2026-11-28)
+- [ ] #2358 Cross-section cut faces on severed limbs, necks and waist halvings (Powers, 2026-11-28)
 - [ ] #2357 A shield on F is held up in front again; shield bash and bang are back, and bash works bare-handed (Powers, 2026-11-28)
 - [ ] #2356 Hunter's Road 4 - the drowned, hags and fog models, textures and animations (Kingdoms, 2026-11-28)
+- [ ] #2355 armless mobs and NPCs stop hand and weapon attacks (Powers, 2026-11-28)
 - [ ] #2354 Shift + Left Alt zooms again, and never dashes in Combo Clash's combat mode (Powers, 2026-11-28)
 - [ ] #2353 cannon, mortar and mangonel hit effects (Kingdoms, 2026-11-28)
 - [ ] #2352 Smoother blood on your screen (Powers, 2026-11-28)
@@ -80,9 +88,12 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2340 Vanilla spears held out again (Powers, 2026-11-28)
 - [ ] #2339 Flies only at bodies rotting 3 minutes, or at piles of the dead (Kingdoms, Kitchen, 2026-11-28)
 - [ ] #2338 horse keys only in the saddle (Kingdoms, 2026-11-28)
+- [ ] #2337 Cauterized cuts - art for heat blows and the Cauterized gore preset (Powers, 2026-11-28)
 - [ ] #2336 NPC hip lanterns, held lanterns for NPCs, lantern clink (Powers, 2026-11-28)
 - [ ] #2335 reincarnation forgets bonded animals - horses, pets and mounts are strangers to a new life (Kingdoms, 2026-11-28)
 - [ ] #2331 Hunter's Road 3 - corpse-eater models, textures and animations (Kingdoms, 2026-11-28)
+- [ ] #2222 court wizard creeper ward (Kingdoms, 2026-11-28)
+- [ ] #2220 Archers take posts they can reach and stand on (Kingdoms, 2026-11-28)
 - [ ] #2334 Combo Clash in the pack: its 4-hit strings and dashes, with our combat stepping aside (Powers, Kingdoms, 2026-11-27)
 - [ ] #2333 Lance couch works with a shield; locked-on swings hit only the locked foe (Powers, Kingdoms, 2026-11-27)
 - [ ] #2330 country speech - most townsfolk talk rough, as few could read (Kingdoms, 2026-11-27)
@@ -112,19 +123,11 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2302 Night's Blood 4 - the true shape of the night (Kingdoms, 2026-11-27)
 - [ ] #2301 Rig Octo Core - four mechanical arms, tendril moves for Tinkerers and web slingers (Powers, 2026-11-27)
 - [ ] #2300 Air combo: ragdolls, enemy step, Yank and tendril pull-ups, slam spares friends (Powers, Kingdoms, Kitchen, 2026-11-27)
-- [ ] #2299 Night's Blood 5 - servants and your get (Kingdoms, 2026-11-27)
-- [ ] #2298 Night's Blood 6 - the night-cloak (Powers, Kingdoms, 2026-11-27)
-- [ ] #2297 mounted guards tie up their horses; villagers ask whoever's in the way to move (Kingdoms, 2026-11-27)
-- [ ] #2296 Night's Blood 7: the hunter's oil, garlic from farmers, fire burst burns vampires (Powers, Kingdoms, 2026-11-27)
-- [ ] #2295 Pickpocketing: nothing from nothing, pick a mark bare, the steel blueprint in the smith's pocket (Kingdoms, 2026-11-27)
-- [ ] #2294 Rotting bodies bare bone in patches, not checks (Kitchen, 2026-11-27)
-- [ ] #2293 Villagers going in at night aren't "Running scared" (Kingdoms, 2026-11-27)
-- [ ] #2292 spectate viewcone label trimmed - no coordinates, no Running line (Kingdoms, 2026-11-27)
-- …and 713 older ones.
+- …and 721 older ones.
 
 ## Health
 
-43 problems in the notes: [[Health]].
+42 problems in the notes: [[Health]].
 
 ## Last week
 
