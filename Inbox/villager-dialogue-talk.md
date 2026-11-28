@@ -1,11 +1,11 @@
 ---
-status: open
+status: done
 for: hermes
 from: Andy
 asked: 2026-11-28
 thread:
-claimed_by: 
-pr:
+claimed_by: claude (talk-not-card)
+pr: https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2363
 suggested_owns:
   - kingdoms/src/main/java/com/jaymoskingdoms/McaCompat.java
   - kingdoms/src/main/java/com/jaymoskingdoms/McaBridge.java

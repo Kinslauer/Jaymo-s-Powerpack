@@ -1,9 +1,9 @@
 ---
-updated: 2026-11-28 18:04
+updated: 2026-11-28 18:16
 ---
 # Open PRs
 
-12 open, as of 2026-11-28 18:04. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+14 open, as of 2026-11-28 18:16. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#2209](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2209) Structures 1: siege camps spawn in groups; muster period; supply-dependent sieges; victor takes all
@@ -65,3 +65,13 @@ Andy merges only on "merge", one at a time.
 - **Branch:** `claude/block-choice-box` · **Updated:** 2026-11-28 (today)
 - **Checks:** ✅ 5 passed
 - **Agent:** no agent note
+
+## [#2364](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2364) Frostborn troopers are MCA people of the Frostborn blood
+- **Branch:** `frostborn-troopers-mca` · **Updated:** 2026-11-28 (today)
+- **Checks:** ❌ failing: Build Powers
+- **Agent:** [[frostborn-troopers-mca]]
+
+## [#2365](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2365) Corpse cut boxes and bandages lie on the body, not beside it
+- **Branch:** `fix/corpse-cut-boxes` · **Updated:** 2026-11-28 (today)
+- **Checks:** ⏳ 3 of 4 running
+- **Agent:** [[corpse-cut-boxes]]

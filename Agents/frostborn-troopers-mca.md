@@ -1,9 +1,9 @@
 ---
-status: stalled
+status: in-review
 task: Frostborn troopers of the future as MCA villagers of the Frostborn race
 branch: frostborn-troopers-mca
 with: claude
-pr: 
+pr: 2364
 mods: powers, kingdoms
 versions: 
 started: 2026-11-28
@@ -25,4 +25,4 @@ owns:
 - No T3 (Codex/Gemini) tools in this session; Claude wrote it.
 
 ## Done
-- 2026-11-28 18:05 No sign of work for 30 min: marked stalled (whoever ran it stopped).
+- PR 2364 (Auto-fix on). With MCA + Kingdoms every trooper (squads, Rig pilots) is an MCA Frostborn villager driven by FutureTroopers; without them the old FutureTrooper body. Not played; CI build only. Unseen in game: Rig on MCA body, fight pacing, Kitchen corpse bolts.
