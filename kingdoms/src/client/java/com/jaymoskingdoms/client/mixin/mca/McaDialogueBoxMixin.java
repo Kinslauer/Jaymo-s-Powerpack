@@ -126,6 +126,17 @@ abstract class McaDialogueBoxMixin extends Screen {
 	}
 
 	/**
+	 * (Andy, 2026-11-28) A click while their line types puts the rest of it out at once, and a click once it's out
+	 * acknowledges it ({@link DialogueCinematic#click}); only then do the wheel and the buttons take clicks.
+	 */
+	@Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
+	private void jaymoskingdoms$line(MouseButtonEvent event, boolean doubled, CallbackInfoReturnable<Boolean> cir) {
+		if (DialogueCinematic.click()) {
+			cir.setReturnValue(true);
+		}
+	}
+
+	/**
 	 * (Andy, 2026-11-25) A spoke that stands for one of MCA's buttons (Family Tree, Ask of them..., Back...) is done here,
 	 * as the button would be: nothing goes to the villager's talk for it, and nothing is said on camera.
 	 */
