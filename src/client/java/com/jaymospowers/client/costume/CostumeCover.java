@@ -93,6 +93,10 @@ public final class CostumeCover {
 			worn.beforeDraw();
 			return;
 		}
+		if (model instanceof com.jaymospowers.client.wounds.DressingsLayer.MobWorn worn) {
+			worn.beforeDraw();
+			return;
+		}
 		if (!(model instanceof PlayerModel player) || !(state instanceof EntityRenderState render) || ARGB.alpha(tint) < SOLID_TINT) {
 			return;
 		}
