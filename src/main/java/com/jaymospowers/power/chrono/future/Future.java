@@ -157,6 +157,7 @@ public final class Future {
 		FutureRigs.init();
 		FutureCars.init();
 		FutureOmenPilots.init();
+		FutureTroopers.init();
 		FutureCities.init();
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> register(dispatcher));
 	}

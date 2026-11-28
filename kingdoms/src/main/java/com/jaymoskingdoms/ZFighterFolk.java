@@ -65,6 +65,12 @@ public final class ZFighterFolk {
 	static final String HUNTER_TAG = "jaymospowers_band_hunter", HUNTER_FLED_TAG = "jaymospowers_band_hunter_fled";
 	/** Powers' escort jobs' wards (a courier, a pupil, a trader, a fallen fighter): Powers walks them beside the player. */
 	static final String WARD_TAG = "jaymospowers_escort_ward";
+	/**
+	 * Powers' Frostborn troopers of the future (Andy: "this frostborn is a zombie instead of being an actual MCA frostborn
+	 * from the future"): Frostborn soldiers in whole Rigs, hostile to everyone. Powers drives them (their fight, their
+	 * thrusters, their squad), as it does a patrolman; they can be hurt and killed ({@link #trooper}).
+	 */
+	public static final String TROOPER_TAG = "jaymospowers_frostborn_trooper", TROOPER_KIND = "frostborn_trooper";
 
 	/** Powers' tags for its characters, and the outfits each wears ({@code skins/clothing/zfighter/<kind>_<n>}). */
 	static final Map<String, String> KINDS = Map.ofEntries(
@@ -85,7 +91,8 @@ public final class ZFighterFolk {
 		// (0.7.446) Powers' band hunter, an outcast with the rival band who hunts Xeno-Band wearers (and runs once it's torn off)
 		Map.entry(HUNTER_TAG, "band_hunter"),
 		Map.entry(HUNTER_FLED_TAG, "band_hunter"),
-		Map.entry(WARD_TAG, "escort_ward"));
+		Map.entry(WARD_TAG, "escort_ward"),
+		Map.entry(TROOPER_TAG, TROOPER_KIND));
 	/**
 	 * (0.7.405) Andy: the Judge's MCA screen said "Jobless" and "Mood: Depressed". Which character they are ({@link #KINDS}),
 	 * synced so MCA's screen shows their part and bearing in place of a trade and a mood ({@code McaZFighterInfoMixin}).
@@ -159,6 +166,24 @@ public final class ZFighterFolk {
 	}
 
 	/**
+	 * Called by Powers (reflection): a Frostborn trooper of the future at {@code at} facing {@code yaw}, a grown MCA villager
+	 * of the Frostborn blood ({@link VillagerHeritage#born}) with a name and face of MCA's own, a woman if {@code female},
+	 * tagged {@link #TROOPER_TAG}, of no settlement and out of MCA's family tree. Unlike the other characters it can be hurt
+	 * and killed, and isn't held anywhere: Powers dresses it in its Rig and fights with it. Null without MCA.
+	 */
+	public static @Nullable LivingEntity trooper(ServerLevel level, Vec3 at, float yaw, boolean female) {
+		if (!McaCompat.LOADED) {
+			return null;
+		}
+		LivingEntity trooper = McaBridge.trooper(level, at, yaw, female);
+		if (trooper != null) {
+			// after it is in the world: coming in, it was born to whatever blood the land gave it
+			VillagerHeritage.born(trooper, Heritage.Kind.FROSTBORN, null);
+		}
+		return trooper;
+	}
+
+	/**
 	 * Their step in place of their brain ({@link Workers#step}): at their post, facing whoever is talking to them or the
 	 * nearest player. Always true: they never wander, work, sleep or go home.
 	 */
@@ -175,7 +200,7 @@ public final class ZFighterFolk {
 			}
 		}
 		if (mob.entityTags().contains(PILOT_TAG) || mob.entityTags().contains(PATROL_TAG) || mob.entityTags().contains(HUNTER_TAG)
-			|| mob.entityTags().contains(HUNTER_FLED_TAG) || mob.entityTags().contains(WARD_TAG)) {
+			|| mob.entityTags().contains(HUNTER_FLED_TAG) || mob.entityTags().contains(WARD_TAG) || mob.entityTags().contains(TROOPER_TAG)) {
 			// (0.7.348) an Omen's pilot: Powers walks them to whoever they're curious about, and has them look
 			// ((0.7.359) a galactic patrolman: Powers walks them round the town and into fights)
 			// ((0.7.446) the band hunter: Powers walks him down his prey, and off once he's beaten)
@@ -206,8 +231,8 @@ public final class ZFighterFolk {
 	/** Their outfits ({@link Uniforms#zfighter}), or null for anyone else. */
 	static @Nullable List<String> outfits(Entity e) {
 		String kind = kind(e);
-		// (an Omen's pilot keeps MCA's own clothes: no outfits of ours)
-		return kind == null ? null : PILOT_KIND.equals(kind) ? List.of() : Uniforms.zfighter(kind);
+		// (an Omen's pilot keeps MCA's own clothes: no outfits of ours; a trooper's are under the Rig)
+		return kind == null ? null : PILOT_KIND.equals(kind) || TROOPER_KIND.equals(kind) ? List.of() : Uniforms.zfighter(kind);
 	}
 
 	/** (0.7.555) Whether MCA's talk menu keeps {@code answer} on {@code e}, one of them ({@link #KEPT}, {@link #SMALL_TALKERS}). */

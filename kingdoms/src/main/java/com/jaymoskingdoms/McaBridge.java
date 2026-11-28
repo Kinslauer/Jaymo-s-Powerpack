@@ -1040,6 +1040,29 @@ final class McaBridge {
 	}
 
 	/**
+	 * {@link ZFighterFolk#trooper}: one of Powers' Frostborn troopers, a grown villager of no settlement with a name of MCA's
+	 * own, tagged {@link ZFighterFolk#TROOPER_TAG}, out of MCA's family tree, in the world; it can be hurt, isn't held to a
+	 * post, and leaves the world when Powers lets it go (so it isn't kept for good).
+	 */
+	static @Nullable PathfinderMob trooper(ServerLevel level, Vec3 at, float yaw, boolean female) {
+		VillagerEntityMCA villager = VillagerFactory.newVillager(level).withPosition(at).withAge(0).withGender(female ? Gender.FEMALE : Gender.MALE)
+			.build(EntitySpawnReason.EVENT);
+		if (villager == null) {
+			return null;
+		}
+		villager.snapTo(at.x, at.y, at.z, yaw, 0.0F);
+		villager.setYHeadRot(yaw);
+		villager.addTag(ZFighterFolk.TROOPER_TAG);
+		worker(villager).enlist(ZFighterFolk.ROLE, -1);
+		if (!level.addFreshEntity(villager)) {
+			return null;
+		}
+		FamilyTree.get(level).remove(villager.getUUID());
+		Uniforms.fit(villager);
+		return villager;
+	}
+
+	/**
 	 * (0.7.384) {@link SchoolHalls}: a school master, a grown villager of no settlement (a name and a build of MCA's own), tagged
 	 * with {@code tags}, held at {@code at}, never hurt, out of MCA's family tree, in the master's outfit.
 	 */
