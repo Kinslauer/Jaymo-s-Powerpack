@@ -343,7 +343,7 @@ final class GearTalk {
 			return ARMS | LEGS;
 		}
 		boolean armsHidden = !player.getItemBySlot(EquipmentSlot.CHEST).isEmpty() || !Harness.get(player, Harness.Slot.ARMS).isEmpty()
-			|| !Harness.get(player, Harness.Slot.HANDS).isEmpty();
+			|| !HandPlace.get(player).isEmpty();
 		boolean legsHidden = !player.getItemBySlot(EquipmentSlot.LEGS).isEmpty() || !Harness.get(player, Harness.Slot.THIGHS).isEmpty()
 			|| !Harness.get(player, Harness.Slot.SHINS).isEmpty();
 		// (a costume's suit or the symbiote's covers every limb)

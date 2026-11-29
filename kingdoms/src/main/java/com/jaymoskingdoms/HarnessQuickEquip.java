@@ -75,12 +75,18 @@ public final class HarnessQuickEquip {
 	 */
 	public static boolean shiftClick(Player player, Slot slot) {
 		ItemStack stack = slot.getItem();
-		Harness.Slot place = stack.isEmpty() ? null : Harness.slotOf(stack);
+		Harness.Slot place = stack.isEmpty() ? null : HandPlace.placeOf(stack);
 		if (place == null || player.isSpectator()) {
 			return false;
 		}
-		ItemStack worn = Harness.get(player, place);
-		boolean bare = worn.isEmpty();
+		boolean hands = place == Harness.Slot.HANDS;
+		ItemStack worn = hands ? HandPlace.get(player) : Harness.get(player, place);
+		// (a second hidden blade goes on beside the first)
+		boolean second = HiddenBlade.is(stack) && HiddenBlade.is(worn) && worn.getCount() < 2;
+		boolean bare = worn.isEmpty() || second;
+		if (hands && !bare && (HandPlace.locked(player) || HiddenBlade.is(stack) && HiddenBlade.is(worn))) {
+			return false;
+		}
 		if (!bare && stack.getCount() != 1) {
 			return false;
 		}
@@ -102,8 +108,12 @@ public final class HarnessQuickEquip {
 			HeraldryWear.refused(server);
 			return false;
 		}
-		ItemStack off = worn.copy();
-		Harness.set(server, place, stack.copyWithCount(1));
+		ItemStack off = second ? ItemStack.EMPTY : worn.copy();
+		if (hands) {
+			HandPlace.set(server, stack.copyWithCount(second ? 2 : 1));
+		} else {
+			Harness.set(server, place, stack.copyWithCount(1));
+		}
 		stack.shrink(1);
 		if (stack.isEmpty()) {
 			slot.setByPlayer(off);

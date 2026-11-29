@@ -40,7 +40,10 @@ public class WebShooterItem extends Item {
 			return InteractionResult.FAIL;
 		}
 		if (player instanceof ServerPlayer server) {
-			WebShooters.putOn(server, stack);
+			if (!com.jaymospowers.baubles.HandPlace.swap(server, stack)) {
+				server.sendOverlayMessage(Component.translatable("message.jaymospowers.hands.stuck"));
+				return InteractionResult.FAIL;
+			}
 			stack.shrink(1);
 		}
 		return InteractionResult.SUCCESS;

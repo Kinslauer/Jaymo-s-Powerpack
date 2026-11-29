@@ -127,7 +127,7 @@ public final class Harness {
 		public InteractionResult use(Level level, Player player, InteractionHand hand) {
 			ItemStack stack = player.getItemInHand(hand);
 			Slot slot = slotOf(stack);
-			if (slot == null || !get(player, slot).isEmpty() || !fits(player, slot) || !HeraldryWear.mayWear(player, stack)) {
+			if (slot == null || !(slot == Slot.HANDS ? HandPlace.get(player) : get(player, slot)).isEmpty() || !fits(player, slot) || !HeraldryWear.mayWear(player, stack)) {
 				return InteractionResult.PASS;
 			}
 			if (!level.isClientSide()) {
@@ -434,6 +434,9 @@ public final class Harness {
 	private static void check(ServerPlayer player) {
 		// (a fitted helm, cuirass or sabatons put on or taken off in the inventory counts here)
 		Fitting.bonus(player);
+		if (player.isAlive()) {
+			HandPlace.settle(player);
+		}
 		List<ItemStack> worn = worn(player);
 		if (worn == NONE) {
 			return;
@@ -453,7 +456,7 @@ public final class Harness {
 	/** Gives {@code player} a piece: on in its place if that is free and fits, else into the inventory. */
 	static void give(ServerPlayer player, ItemStack stack) {
 		Slot slot = slotOf(stack);
-		if (slot != null && get(player, slot).isEmpty() && fits(player, slot)) {
+		if (slot != null && (slot == Slot.HANDS ? HandPlace.get(player) : get(player, slot)).isEmpty() && fits(player, slot)) {
 			set(player, slot, stack);
 		} else {
 			player.getInventory().placeItemBackInInventory(stack, Prediction.SERVER_ONLY);

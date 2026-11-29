@@ -135,6 +135,7 @@
 		"CarryModelFeatureRendererMixin",
 		"CarryUseMixin",
 		"OffhandPunchUseMixin",
+		"WornFistsLocalPlayerMixin",
 		"ProneHaulUseMixin",
 		"ContainerScreenAccessor",
 		"CostumeAvatarRendererMixin",

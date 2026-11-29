@@ -323,7 +323,7 @@ public final class Boxing {
 	/** Whether {@code player} is boxing right now: a learned style, and fist gear in the main hand. */
 	public static boolean boxing(Player player) {
 		Style style = style(player);
-		return style != null && level(player, style) > 0 && !player.isSpectator() && BoxingGear.isGear(player.getMainHandItem());
+		return style != null && level(player, style) > 0 && !player.isSpectator() && BoxingGear.isGear(com.jaymospowers.baubles.HandPlace.main(player));
 	}
 
 	/** How spent {@code player} looks ({@link #FRESH}, {@link #TIRING}, {@link #GASSED}), as everyone is told it (both sides). */
@@ -397,7 +397,7 @@ public final class Boxing {
 	 * tight guard, less the better the gear raised ({@link BoxingGear#blockCostShare}). For {@code combat/Guard}.
 	 */
 	public static float blockCost(Player boxer) {
-		return (style(boxer) == Style.ARROW_SLIT ? ARROW_SLIT_BLOCK_COST : BLOCK_COST) * BoxingGear.blockCostShare(boxer.getMainHandItem());
+		return (style(boxer) == Style.ARROW_SLIT ? ARROW_SLIT_BLOCK_COST : BLOCK_COST) * BoxingGear.blockCostShare(com.jaymospowers.baubles.HandPlace.main(boxer));
 	}
 
 	/** Whether {@code target} has a guard up that {@code boxer}'s punch runs into (a block, from their front). */
@@ -511,7 +511,7 @@ public final class Boxing {
 			return;
 		}
 		// (a cestus hits harder; levels never do)
-		float damage = (strong != null ? strong.damage() : PUNCH_DAMAGE) + BoxingGear.punchBonus(boxer.getMainHandItem());
+		float damage = (strong != null ? strong.damage() : PUNCH_DAMAGE) + BoxingGear.punchBonus(com.jaymospowers.baubles.HandPlace.main(boxer));
 		if (gassed) {
 			damage = Math.min(GASSED_CAP, damage * (1.0F - GASSED_CUT));
 		}
@@ -542,7 +542,7 @@ public final class Boxing {
 		if (!blocked) {
 			PressurePoints.landed(boxer, target);
 		}
-		ItemStack gear = boxer.getMainHandItem();
+		ItemStack gear = com.jaymospowers.baubles.HandPlace.main(boxer);
 		if (BoxingGear.isGear(gear)) {
 			gear.hurtAndBreak(1, boxer, InteractionHand.MAIN_HAND);
 		}
@@ -600,7 +600,7 @@ public final class Boxing {
 		State state = STATES.get(boxer.getUUID());
 		BoxingEvades.Strong strong = state == null ? null : state.clashStrong;
 		float damage = (strong != null ? strong.damage() : fourth ? PUNCH_DAMAGE * CLASH_FINISHER_SHARE : PUNCH_DAMAGE)
-			+ BoxingGear.punchBonus(boxer.getMainHandItem());
+			+ BoxingGear.punchBonus(com.jaymospowers.baubles.HandPlace.main(boxer));
 		if (state != null && state.windGassed) {
 			damage = Math.min(GASSED_CAP, damage * (1.0F - GASSED_CUT));
 		}
@@ -635,7 +635,7 @@ public final class Boxing {
 		if (!blocked) {
 			PressurePoints.landed(boxer, target);
 		}
-		ItemStack gear = boxer.getMainHandItem();
+		ItemStack gear = com.jaymospowers.baubles.HandPlace.main(boxer);
 		if (BoxingGear.isGear(gear)) {
 			gear.hurtAndBreak(1, boxer, InteractionHand.MAIN_HAND);
 		}
@@ -709,7 +709,7 @@ public final class Boxing {
 				STATES.put(player.getUUID(), state);
 			}
 			// (the held item is part of it: other gear has other speeds of its own)
-			int wanted = boxing ? interval(player) << 16 | System.identityHashCode(player.getMainHandItem().getItem()) & 0xFFFF : 0;
+			int wanted = boxing ? interval(player) << 16 | System.identityHashCode(com.jaymospowers.baubles.HandPlace.main(player).getItem()) & 0xFFFF : 0;
 			if (wanted == state.applied) {
 				continue;
 			}

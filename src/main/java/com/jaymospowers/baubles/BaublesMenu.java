@@ -51,7 +51,7 @@ public class BaublesMenu extends AbstractContainerMenu {
 			this.addSlot(new Slot(baubles, i, x(i), y(i)) {
 				@Override
 				public boolean mayPlace(ItemStack stack) {
-					return Baubles.fits(slot, stack);
+					return slot == HandPlace.SLOT ? HandPlace.fits(player, stack) : Baubles.fits(slot, stack);
 				}
 
 				@Override
@@ -66,7 +66,8 @@ public class BaublesMenu extends AbstractContainerMenu {
 
 				@Override
 				public boolean isActive() {
-					return shows(0);
+					// (with the harness tab, the hands are there)
+					return shows(0) && (slot != HandPlace.SLOT || BaublesMenu.this.wing == 0);
 				}
 			});
 		}
@@ -88,6 +89,11 @@ public class BaublesMenu extends AbstractContainerMenu {
 				@Override
 				public int getMaxStackSize() {
 					return theirs.getMaxStackSize();
+				}
+
+				@Override
+				public int getMaxStackSize(ItemStack stack) {
+					return theirs.getMaxStackSize(stack);
 				}
 
 				@Override
@@ -138,7 +144,7 @@ public class BaublesMenu extends AbstractContainerMenu {
 
 	/** How many slots a tab has, and the menu index of its first. */
 	public int size(int which) {
-		return which == 0 ? Baubles.SIZE : this.wing;
+		return which == 1 ? this.wing : this.wing == 0 ? Baubles.SIZE : HandPlace.SLOT;
 	}
 
 	public int first(int which) {
@@ -198,7 +204,8 @@ public class BaublesMenu extends AbstractContainerMenu {
 			// (as in the plain inventory: blocks, and weapons for the back, are sorted rather than put on)
 			for (int i = 0; i < Baubles.SIZE; i++) {
 				Slot target = this.slots.get(i);
-				if (!target.hasItem() && !(stack.getItem() instanceof net.minecraft.world.item.BlockItem) && Baubles.quickFits(i, stack)) {
+				if (!target.hasItem() && !(stack.getItem() instanceof net.minecraft.world.item.BlockItem) && Baubles.quickFits(i, stack)
+					&& target.mayPlace(stack)) {
 					target.setByPlayer(stack.split(1));
 					settle(slot, stack);
 					return ItemStack.EMPTY;
@@ -229,7 +236,8 @@ public class BaublesMenu extends AbstractContainerMenu {
 		if (stack.isEmpty()) {
 			slot.setByPlayer(ItemStack.EMPTY);
 		} else {
-			slot.setChanged();
+			// (set, not only marked: a slot may be a view that has to be told what is left)
+			slot.setByPlayer(stack);
 		}
 	}
 }
