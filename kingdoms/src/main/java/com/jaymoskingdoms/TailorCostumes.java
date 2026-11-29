@@ -22,9 +22,13 @@ import com.jaymoskingdoms.money.Money;
  * <li><b>Sew me a costume</b>: the tailor names a price and Powers' designer opens in its paid mode, by Powers' own
  * command run as the server ({@code /costume tailor <player> <price> <tailor>}): you design it, and the price is taken
  * in silver when it's sewn (you must still be near the tailor, within 5 minutes). Powers checks the rest.</li>
+ * <li><b>Mend my costume</b> (Andy, 2026-11-29: costumes are mended "either yourself at the table or at a tailor through
+ * talk"): Powers' {@code CostumeWear} says how torn the worn costume is and mends it, by reflection; the tailor's price
+ * is {@link #MEND_BASE} silver a stage, priced like the rest. Not in the middle of a fight (Powers checks).</li>
  * </ul>
  * Both are priced like the tailor's outfits ({@link Tailors#price}): the tailor's own rate, less for friends, more for
- * people they dislike, half for family. Nothing of Powers is loaded here: only its item id and its command.
+ * people they dislike, half for family. Nothing of Powers is loaded here: only its item id, its command and (to mend)
+ * CostumeWear, by reflection.
  * <p>
  * (0.7.167) Andy: "the tailor villagers should provide an option that brings you to the costume editor for up to 3
  * emeralds". Sew a Costume (the costume editor) is now {@link #costumePrice}: {@link #COSTUME_MOST} silver, one off per
@@ -32,7 +36,9 @@ import com.jaymoskingdoms.money.Money;
  */
 public final class TailorCostumes {
 	/** The MCA commands (the buttons' ids, less "gui.button."). */
-	public static final String TABLE_COMMAND = "costume_table", SEW_COMMAND = "costume";
+	public static final String TABLE_COMMAND = "costume_table", SEW_COMMAND = "costume", MEND_COMMAND = "costume_mend";
+	/** The cheapest tailor's price to mend a costume, per stage it's torn (frayed one, torn two, shredded three). */
+	static final int MEND_BASE = 1;
 	/** The cheapest tailor's price for a Costume Table. */
 	static final int TABLE_BASE = 10;
 	/** (0.7.167) The most (and the cheapest) a tailor asks to sew a costume. */
@@ -87,6 +93,69 @@ public final class TailorCostumes {
 		// (by UUID, which the command's entity arguments take, so no name can go wrong)
 		server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),
 			"costume tailor " + player.getStringUUID() + " " + price + " " + villager.getStringUUID());
+	}
+
+	private static java.lang.invoke.MethodHandle tears, mend;
+	private static boolean looked;
+
+	/** Powers' CostumeWear.tears and mend, looked up once (null without Powers). */
+	private static boolean wear() {
+		if (!looked) {
+			looked = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					Class<?> wear = Class.forName("com.jaymospowers.costume.CostumeWear");
+					java.lang.invoke.MethodHandles.Lookup lookup = java.lang.invoke.MethodHandles.publicLookup();
+					tears = lookup.findStatic(wear, "tears", java.lang.invoke.MethodType.methodType(int.class, ServerPlayer.class));
+					mend = lookup.findStatic(wear, "mend", java.lang.invoke.MethodType.methodType(boolean.class, ServerPlayer.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					tears = mend = null;
+				}
+			}
+		}
+		return tears != null && mend != null;
+	}
+
+	/** The Mend my costume button: the tailor names a price by how torn it is, takes it, and mends it. */
+	public static void mend(ServerPlayer player, Villager villager) {
+		ServerLevel level = (ServerLevel)villager.level();
+		if (!Tailors.is(villager)) {
+			Speech.tell(level, villager, player, Component.translatable("tailor.jaymoskingdoms.not"), Speech.WHITE);
+			return;
+		}
+		if (!wear()) {
+			Speech.tell(level, villager, player, Component.translatable("tailor.jaymoskingdoms.no_costumes"), Speech.WHITE);
+			return;
+		}
+		int torn;
+		try {
+			torn = (int)tears.invokeExact(player);
+		} catch (Throwable e) {
+			return;
+		}
+		if (torn <= 0) {
+			Speech.tell(level, villager, player, Component.translatable("tailor.jaymoskingdoms.mend_none"), Speech.WHITE);
+			return;
+		}
+		int price = Tailors.price(villager, player, MEND_BASE * torn);
+		if (!player.isCreative() && !Money.canPay(player, Money.worth(price))) {
+			Speech.tell(level, villager, player, Component.translatable("tailor.jaymoskingdoms.mend_cant_pay", price), Speech.WHITE);
+			return;
+		}
+		boolean mended;
+		try {
+			mended = (boolean)mend.invokeExact(player);
+		} catch (Throwable e) {
+			return;
+		}
+		if (!mended) {
+			// (in a fight: Powers has said so)
+			return;
+		}
+		if (!player.isCreative()) {
+			Money.charge(player, Money.worth(price));
+		}
+		Speech.tell(level, villager, player, Component.translatable("tailor.jaymoskingdoms.mended", price), Speech.WHITE);
 	}
 
 	/** (0.7.167) What {@code tailor} asks {@code player} for Sew a Costume: 3 silver, less for friends, 1 for family. */

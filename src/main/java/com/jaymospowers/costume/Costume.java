@@ -110,6 +110,7 @@ public final class Costume {
 		CostumePlating.init();
 		CostumeStand.init();
 		CostumeTailoring.init();
+		CostumeWear.init();
 		SecretIdentity.init();
 		CorpseCostume.init();
 		HoodedCloak.init();
@@ -153,7 +154,30 @@ public final class Costume {
 	 * Either side.
 	 */
 	public static boolean symbioteShape(Player player) {
-		return worn(player) != null && com.jaymospowers.power.web.WebSymbiote.isBonded(player);
+		return worn(player) != null && shapes(player);
+	}
+
+	/**
+	 * Whether this player's symbiote takes their costume's shape: a bonded black or white one. (Andy, 2026-11-29) The red
+	 * one forms no small suit, so a red host's costume stays cloth, worn and torn like anyone's. Either side.
+	 */
+	private static boolean shapes(Player player) {
+		return com.jaymospowers.power.web.WebSymbiote.isBonded(player)
+			&& com.jaymospowers.power.web.WebSymbioteStrains.of(player) != com.jaymospowers.power.web.WebSymbioteStrain.RED;
+	}
+
+	/**
+	 * (Andy, 2026-11-29: "it doesnt break, it becomes that user's suit when equipped on the wheel") The suit was just put on
+	 * from the symbiote's wheel: a costume worn under it is the symbiote's own from now on ({@link CostumeDesign#organic}),
+	 * no cloth to tear, and its rips close up while it is worn ({@link CostumeWear}). It stays its own after the suit is
+	 * withdrawn. Server.
+	 */
+	public static void claimBySymbiote(ServerPlayer player) {
+		CostumeDesign worn = worn(player);
+		if (worn != null && !worn.organic() && shapes(player)) {
+			player.setAttached(WORN, worn.withOrganic(true));
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.costume.symbiote_claims"));
+		}
 	}
 
 	/**
@@ -162,7 +186,7 @@ public final class Costume {
 	 */
 	public static @Nullable CostumeDesign shown(Player player) {
 		CostumeDesign worn = worn(player);
-		if (worn == null || !com.jaymospowers.power.web.WebSymbiote.isBonded(player)) {
+		if (worn == null || !shapes(player)) {
 			return worn;
 		}
 		return com.jaymospowers.power.web.WebSymbiote.suitShown(player) && !com.jaymospowers.power.web.WebSymbiote.bulked(player) ? worn : null;

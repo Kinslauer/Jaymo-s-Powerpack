@@ -42,7 +42,9 @@ def main():
             for slim, cubes, images in made:
                 tag = name + ("_slim" if slim else "")
                 t["suit_passes"][name] = t["suit_passes"].get(name, 0) | core.save(images, "suit", tag, both)
-                cover.append(core.coverage(cubes, images))
+                tears = core.tear_mask(cubes, images)
+                core.save_tears(tears, "suit", tag)
+                cover.append([core.coverage_torn(cubes, images, tears, st) for st in range(4)])
                 t["methods"].append(core.java_method(core.camel(name, slim), cubes, slim))
                 built[("suit", tag)] = cubes
             t["covers"][name] = cover
@@ -50,7 +52,9 @@ def main():
             t["masks"].append(name)
             cubes = make()
             core.pack(cubes)
-            t["mask_passes"][name] = core.save(core.paint(cubes), "mask", name)
+            images = core.paint(cubes)
+            t["mask_passes"][name] = core.save(images, "mask", name)
+            core.save_tears(core.tear_mask(cubes, images), "mask", name)
             t["methods"].append(core.java_method(core.camel(name), cubes, False))
             built[("mask", name)] = cubes
         if hasattr(g, "write"):

@@ -66,7 +66,7 @@ public final class TalkFirst {
 	static final String QUESTS = "gui.button.quests";
 	/** The main page's buttons that go on "Ask of them..." with the Interact page's, not on the first ring. */
 	static final Set<String> TO_ASK = Set.of("gui.button.inventory", "gui.button.work", "gui.button.quests", "gui.button.tailor",
-		"gui.button.costume", "gui.button.costume_table");
+		"gui.button.costume", "gui.button.costume_table", "gui.button.costume_mend");
 	static final String MAIN = "main", ASK = "interact";
 
 	/** The screen this is for (one villager screen is open at a time). */

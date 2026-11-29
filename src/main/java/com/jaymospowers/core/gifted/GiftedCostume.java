@@ -195,7 +195,7 @@ public final class GiftedCostume {
 		if (random.nextFloat() < KIT_PIECE) {
 			kit = kit.withBelt(CostumeKit.Belt.BELT);
 		}
-		return new CostumeDesign(name, cut, primary, secondary, mask, cape, "", kit);
+		return new CostumeDesign(name, cut, primary, secondary, mask, cape, "", kit, 1.0F, false);
 	}
 
 	/** One of {@code values}' pattern pieces (a face-hiding one if {@code hidesFace}), or {@code plain} if there is none. */

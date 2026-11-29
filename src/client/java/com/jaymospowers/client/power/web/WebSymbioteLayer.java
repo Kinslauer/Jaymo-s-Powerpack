@@ -138,7 +138,9 @@ final class WebSymbioteLayer extends RenderLayer<AvatarRenderState, PlayerModel>
 			}
 			return;
 		}
-		coloredCutoutModelCopyLayerRender(this.hulk, WebStrainLook.texture(WebHulk.TEXTURE, state), poseStack, collector, lightCoords, state, -1, 1);
+		// (a host's costume made its suit: the big body in the costume's colour, CostumeClient.BIG)
+		coloredCutoutModelCopyLayerRender(this.hulk, com.jaymospowers.client.costume.CostumeClient.bigTexture(WebHulk.TEXTURE, state), poseStack,
+			collector, lightCoords, state, com.jaymospowers.client.costume.CostumeClient.bigTint(state), 1);
 		WebBigHead.submit(poseStack, collector, lightCoords, state, this.getParentModel(), this.bigHead);
 	}
 

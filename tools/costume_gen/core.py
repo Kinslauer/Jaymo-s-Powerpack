@@ -486,15 +486,21 @@ def write_java(t):
                   "Which passes a suit editor piece has (bits), by its CostumeModels.kitKey without any _slim, or 0.",
                   [(f'"{k}"', b) for k, b in t["kit_passes"].items()], "0")
     out += ["\t/**",
-            "\t * Which of the skin's parts a generated cut covers whole, as CostumeCover's bits (body 1, right arm 2, left arm 4,",
-            "\t * right leg 8, left leg 16), or -1 for a cut not drawn here (CostumeCover reads its textures).",
+            "\t * Which of the skin's parts a generated cut covers whole at a stage of tearing (0 whole .. 3 shredded, CostumeWear),",
+            "\t * as CostumeCover's bits (body 1, right arm 2, left arm 4, right leg 8, left leg 16), or -1 for a cut not drawn here",
+            "\t * (CostumeCover reads its textures).",
             "\t */",
-            "\tpublic static int covers(CostumeDesign.Cut cut, boolean slim) {",
-            "\t\treturn switch (cut) {"]
+            "\tpublic static int covers(CostumeDesign.Cut cut, boolean slim, int stage) {",
+            "\t\tint[] wide, thin;",
+            "\t\tswitch (cut) {"]
     for n in t["suits"]:
         a, b = t["covers"][n]
-        out.append(f"\t\t\tcase {n.upper()} -> slim ? {b} : {a};")
-    out += ["\t\t\tdefault -> -1;", "\t\t};", "\t}"]
+        out.append(f"\t\t\tcase {n.upper()} -> {{")
+        out.append(f"\t\t\t\twide = new int[] {{{', '.join(map(str, a))}}};")
+        out.append(f"\t\t\t\tthin = new int[] {{{', '.join(map(str, b))}}};")
+        out.append("\t\t\t}")
+    out += ["\t\t\tdefault -> {", "\t\t\t\treturn -1;", "\t\t\t}", "\t\t}",
+            "\t\treturn (slim ? thin : wide)[Math.max(0, Math.min(3, stage))];", "\t}"]
     for m in t["methods"]:
         out.append("")
         out += m
@@ -629,3 +635,116 @@ def preview(built, looks, out):
     sheet.save(out)
     print(out)
 
+
+
+# ---- tears (CostumeWear): where each sheet rips, stage by stage ------------------------------------------------------
+# One <piece>_tears.png per sheet: each texel's red channel is TEAR_STEP times the stage at which it rips (1 frayed,
+# 2 torn, 3 shredded), 0 where it never does. Only cloth rips (the dyed passes); leather, steel, brass and mail never
+# do. The rips are fixed shapes at fixed places, never speckle: small notches at hems, elbows, knees and the shoulder
+# seams first, then larger rips across a face, then more and wider.
+
+TEAR_STEP = 60
+# the stage from which a rip is a hole (CostumeTears): frayed rips are drawn as frayed cloth, not yet open
+OPEN = 2
+
+
+def stable(*parts):
+    """A small stable hash (Python's own changes between runs)."""
+    h = 2166136261
+    for c in "|".join(str(p) for p in parts):
+        h = (h ^ ord(c)) * 16777619 & 0xFFFFFFFF
+    return h
+
+
+def rip_sites(c, face, w, h):
+    """The rips on one face of a cube: (x, y, half width, half height, stage)."""
+    sites = []
+    key = (c.bone, c.pos, c.size, face)
+    if w < 4 or h < 4:
+        return sites
+    # stage 1: notches along the hem, a few texels deep, and at an elbow or knee and the shoulder seam on the limbs
+    for i, x in enumerate(range(2 + stable(*key, "hem") % 5, w - 1, 7)):
+        sites.append((x, h - 1, 1 + (i % 2), 1 + stable(*key, "hd", i) % 2, 1))
+    if c.base in ("right_arm", "left_arm", "right_leg", "left_leg") and face in SIDES:
+        sites.append((w // 2 + (stable(*key, "j") % 3) - 1, h * 2 // 3 - (4 if "arm" in c.base else 6), 1, 1, 1))
+        if "arm" in c.base and face in ("left", "right"):
+            sites.append((w // 2, 1, 2, 1, 1))  # the shoulder seam opens
+    # stage 2: a larger rip across the face (and the hem's notches run deeper)
+    if w >= 6 and h >= 8:
+        x = 2 + stable(*key, "r2x") % max(1, w - 4)
+        y = 3 + stable(*key, "r2y") % max(1, h - 7)
+        sites.append((x, y, 2 + stable(*key, "r2w") % 2, 1 + stable(*key, "r2h") % 2, 2))
+        for x in range(4 + stable(*key, "hem2") % 4, w - 1, 7):
+            sites.append((x, h - 2, 2, 2, 2))
+    # stage 3: shredded: more rips, wider
+    if w >= 6 and h >= 6:
+        for k in range(2):
+            x = 1 + stable(*key, "r3x", k) % max(1, w - 2)
+            y = 2 + stable(*key, "r3y", k) % max(1, h - 4)
+            sites.append((x, y, 2 + k, 2, 3))
+    return sites
+
+
+def tear_mask(cubes, images, uv=(UV, UV)):
+    """The tear sheet for a piece painted into images; None if nothing of it is cloth."""
+    out = Image.new("RGBA", (uv[0] * DENSITY, uv[1] * DENSITY), (0, 0, 0, 0))
+    dyed = (P, S, T)
+    any_cloth = False
+    for c in cubes:
+        if c.group is not None and c.group.name == BUST:
+            continue
+        for face, (fx, fy, fw, fh) in regions(c).items():
+            if face not in SIDES:
+                continue
+            sites = rip_sites(c, face, fw, fh)
+            for y in range(fh):
+                for x in range(fw):
+                    px, py = fx + x, fy + y
+                    if not any(images[p].getpixel((px, py))[3] for p in dyed):
+                        continue
+                    any_cloth = True
+                    stage = 0
+                    for sx, sy, rx, ry, st in sites:
+                        # a diamond, its edge made jagged by a fixed step pattern
+                        jag = ((x * 7 + y * 3) % 3) * 0.25
+                        if abs(x - sx) / (rx + 0.5) + abs(y - sy) / (ry + 0.5) <= 1.0 + jag:
+                            stage = st if stage == 0 else min(stage, st)
+                    if stage:
+                        out.putpixel((px, py), (stage * TEAR_STEP, 0, 0, 255))
+    return out if any_cloth else None
+
+
+def save_tears(mask, kind, name):
+    path = os.path.join(TEX, kind, f"{name}_tears.png")
+    if mask is None or mask.getbbox() is None:
+        if os.path.exists(path):
+            os.remove(path)
+        return False
+    mask.save(path)
+    return True
+
+
+def coverage_torn(cubes, images, mask, stage):
+    """coverage() with what has ripped by stage cut away."""
+    if mask is None or stage < OPEN:
+        return coverage(cubes, images)
+    bits = 0
+    for c in cubes:
+        if c.base is None:
+            continue
+        whole = True
+        for face, (fx, fy, fw, fh) in regions(c).items():
+            for y in range(fh):
+                for x in range(fw):
+                    px, py = fx + x, fy + y
+                    torn = mask.getpixel((px, py))[3] and mask.getpixel((px, py))[0] // TEAR_STEP <= stage
+                    if torn or not any(images[p].getpixel((px, py))[3] for p in PASSES):
+                        whole = False
+                        break
+                if not whole:
+                    break
+            if not whole:
+                break
+        if whole:
+            bits |= COVER_BITS[c.base]
+    return bits

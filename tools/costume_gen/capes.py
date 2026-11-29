@@ -67,4 +67,6 @@ def cape(name, length):
 def write(t):
     for name, length in CAPES.items():
         cubes = cape(name, length)
-        t["cape_passes"][name] = save(paint(cubes, CAPE_UV), "cape", name)
+        images = paint(cubes, CAPE_UV)
+        t["cape_passes"][name] = save(images, "cape", name)
+        save_tears(tear_mask(cubes, images, CAPE_UV), "cape", name)

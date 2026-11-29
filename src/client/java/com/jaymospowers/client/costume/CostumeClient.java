@@ -67,6 +67,12 @@ public final class CostumeClient {
 	 */
 	public static final RenderStateDataKey<Boolean> SHAPE = RenderStateDataKey.create(() -> "jaymospowers:costume_symbiote_shape");
 
+	/**
+	 * On a player's render state while their symbiote has made their costume its own suit: the colour (ARGB) its big body
+	 * is dyed in, the costume's primary ({@link #bigTint}).
+	 */
+	public static final RenderStateDataKey<Integer> BIG = RenderStateDataKey.create(() -> "jaymospowers:costume_big_body");
+
 	/** While the designer draws its preview: the design shown on the local player in place of what they wear. */
 	private static @Nullable CostumeDesign preview;
 	private static CostumeModels.@Nullable Set handModels;
@@ -88,6 +94,7 @@ public final class CostumeClient {
 			}
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(CostumeEmblems::tick);
+		ClientTickEvents.END_CLIENT_TICK.register(CostumeTears::tick);
 		maskKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymospowers.costume_mask", InputConstants.KEY_APOSTROPHE,
 			JaymosPowersClient.CATEGORY));
 		ClientTickEvents.END_CLIENT_TICK.register(CostumeClient::maskTick);
@@ -137,7 +144,12 @@ public final class CostumeClient {
 			}
 		}
 		boolean shape = false;
-		if (design != null && WebSymbiote.isBonded((Player)entity)) {
+		// (Andy, 2026-11-29) a costume a black or white symbiote has made its own suit: its big body wears the costume's
+		// colour too (BIG); the red one's big body stays its own
+		CostumeDesign own = entity instanceof Player p ? Costume.worn(p) : null;
+		state.setData(BIG, own != null && own.organic() && Costume.symbioteShape((Player)entity)
+			? 0xFF000000 | own.primary().getTextureDiffuseColor() : null);
+		if (design != null && entity instanceof Player bonded && Costume.symbioteShape(bonded)) {
 			// a symbiote's host: the costume is its suit's shape, there only while the suit is
 			WebSuitGrowth.Growth growth = state.getData(WebSuitGrowth.KEY);
 			if (growth == null && state.getData(WebSymbioteClient.SUIT) == null) {
@@ -191,6 +203,20 @@ public final class CostumeClient {
 		if (design.cape() != CostumeDesign.Cape.NONE) {
 			state.showCape = false;
 		}
+	}
+
+	/**
+	 * The big body's tint and texture on this render state: -1 and the strain's own, or, while a symbiote's suit is the
+	 * host's costume ({@link #BIG}), the costume's primary over the pale (white) strain's texture so the dye shows.
+	 */
+	public static int bigTint(AvatarRenderState state) {
+		Integer tint = state.getData(BIG);
+		return tint == null ? -1 : tint;
+	}
+
+	public static Identifier bigTexture(Identifier black, AvatarRenderState state) {
+		return state.getData(BIG) == null ? com.jaymospowers.client.power.web.WebStrainLook.texture(black, state)
+			: com.jaymospowers.client.power.web.WebStrainLook.texture(black, com.jaymospowers.power.web.WebSymbioteStrain.WHITE);
 	}
 
 	/** Whether something else covers the whole body just now (a Xeno-Band form, the symbiote's suit). */
@@ -262,7 +288,9 @@ public final class CostumeClient {
 			Identifier suitPrimary = CostumeModels.texture("suit", cut, slim, false), suitSecondary = CostumeModels.texture("suit", cut, slim, true);
 			// each pass the cut has: the two dyes, and a uniform's trim and undyed passes
 			int[] colours = {primary, secondary, 0xFF000000 | design.trim().getTextureDiffuseColor(), -1};
-			passes(suit, "suit", cut, slim, CostumeModels.passes(design.cut()), colours, poseStack, collector, lightCoords, state);
+			// (torn as far as it's worn: CostumeTears)
+			int torn = design.tear();
+			passes(suit, "suit", cut, slim, CostumeModels.passes(design.cut()), colours, torn, poseStack, collector, lightCoords, state);
 			if (design.cut() == CostumeDesign.Cut.GI) {
 				// (0.15.147) an Earthling's wraps over the gi's wristbands, lit while a Z Fighter's ki flares (KingdomsWraps):
 				// Kingdoms' texture is in the skin's layout, so it goes on a skin-shaped overlay grown past the gi's own pieces
@@ -277,7 +305,7 @@ public final class CostumeClient {
 				}
 			}
 			// (0.15.34) the skin under what the suit covers isn't drawn (CostumeCover)
-			int covered = CostumeCover.coverage(design.cut(), slim, suitPrimary, suitSecondary);
+			int covered = CostumeCover.coverage(design.cut(), slim, torn, suitPrimary, suitSecondary);
 			if (renderer != null) {
 				CostumeCover.mark(state, renderer, covered);
 			} else {
@@ -286,12 +314,12 @@ public final class CostumeClient {
 			CostumeModels.Worn mask = models.mask(design.mask());
 			if (mask != null) {
 				String name = design.mask().getSerializedName();
-				passes(mask, "mask", name, false, CostumeModels.passes(design.mask()), colours, poseStack, collector, lightCoords, state);
+				passes(mask, "mask", name, false, CostumeModels.passes(design.mask()), colours, torn, poseStack, collector, lightCoords, state);
 			}
 			CostumeModels.Worn cape = models.cape(design.cape());
 			if (cape != null && !state.chestEquipment.has(DataComponents.GLIDER)) {
 				String name = design.cape().getSerializedName();
-				passes(cape, "cape", name, false, CostumeModels.passes(design.cape()), colours, poseStack, collector, lightCoords, state);
+				passes(cape, "cape", name, false, CostumeModels.passes(design.cape()), colours, torn, poseStack, collector, lightCoords, state);
 			}
 			if (design.hasEmblem()) {
 				renderColoredCutoutModel(models.emblem, CostumeEmblems.texture(design), poseStack, collector, lightCoords, state, -1, 1);
@@ -307,12 +335,16 @@ public final class CostumeClient {
 			}
 		}
 
-		/** A piece drawn once per pass it has ({@code passes}' bits), each tinted its colour ({@code colours}, -1 undyed). */
-		private static void passes(CostumeModels.Worn model, String kind, String name, boolean slim, int passes, int[] colours, PoseStack poseStack,
-				SubmitNodeCollector collector, int lightCoords, AvatarRenderState state) {
+		/**
+		 * A piece drawn once per pass it has ({@code passes}' bits), each tinted its colour ({@code colours}, -1 undyed),
+		 * torn to {@code torn} (CostumeWear's stage).
+		 */
+		private static void passes(CostumeModels.Worn model, String kind, String name, boolean slim, int passes, int[] colours, int torn,
+				PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, AvatarRenderState state) {
 			for (int i = 0; i < CostumeModels.PASS_NAMES.length; i++) {
 				if ((passes >> i & 1) != 0) {
-					renderColoredCutoutModel(model, CostumeModels.texture(kind, name, slim, i), poseStack, collector, lightCoords, state, colours[i], 1);
+					renderColoredCutoutModel(model, CostumeTears.texture(CostumeModels.texture(kind, name, slim, i), torn), poseStack, collector,
+						lightCoords, state, colours[i], 1);
 				}
 			}
 		}
@@ -379,7 +411,7 @@ public final class CostumeClient {
 		int passes = CostumeModels.passes(design.cut());
 		for (int i = 0; i < CostumeModels.PASS_NAMES.length; i++) {
 			if ((passes >> i & 1) != 0) {
-				collector.submitModelPart(sleeve, poseStack, RenderTypes.entityCutout(CostumeModels.texture("suit", cut, slim, i)), light,
+				collector.submitModelPart(sleeve, poseStack, RenderTypes.entityCutout(CostumeTears.texture(CostumeModels.texture("suit", cut, slim, i), design.tear())), light,
 					OverlayTexture.NO_OVERLAY, null, sleeveColours[i]);
 			}
 		}

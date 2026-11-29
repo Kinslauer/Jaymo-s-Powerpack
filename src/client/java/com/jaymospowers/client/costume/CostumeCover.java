@@ -163,8 +163,9 @@ public final class CostumeCover {
 	 * The parts a cut covers whole: a generated cut's from its table ({@code CostumeMesh.covers}, worked out where it's
 	 * drawn), any other's read from its two textures.
 	 */
-	static int coverage(com.jaymospowers.costume.CostumeDesign.Cut cut, boolean slim, Identifier primary, Identifier secondary) {
-		int parts = CostumeMesh.covers(cut, slim);
+	static int coverage(com.jaymospowers.costume.CostumeDesign.Cut cut, boolean slim, int torn, Identifier primary, Identifier secondary) {
+		// (a costume torn open shows the skin where it's holed: CostumeTears, CostumeWear)
+		int parts = CostumeMesh.covers(cut, slim, torn);
 		return parts >= 0 ? parts : coverage(primary, secondary);
 	}
 

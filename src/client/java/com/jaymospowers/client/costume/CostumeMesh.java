@@ -178,40 +178,126 @@ public final class CostumeMesh {
 	}
 
 	/**
-	 * Which of the skin's parts a generated cut covers whole, as CostumeCover's bits (body 1, right arm 2, left arm 4,
-	 * right leg 8, left leg 16), or -1 for a cut not drawn here (CostumeCover reads its textures).
+	 * Which of the skin's parts a generated cut covers whole at a stage of tearing (0 whole .. 3 shredded, CostumeWear),
+	 * as CostumeCover's bits (body 1, right arm 2, left arm 4, right leg 8, left leg 16), or -1 for a cut not drawn here
+	 * (CostumeCover reads its textures).
 	 */
-	public static int covers(CostumeDesign.Cut cut, boolean slim) {
-		return switch (cut) {
-			case ORDER_ROBE -> slim ? 31 : 31;
-			case FIELD_UNIFORM -> slim ? 31 : 31;
-			case MAN_AT_ARMS -> slim ? 31 : 31;
-			case BODYSUIT -> slim ? 31 : 31;
-			case ARMOURED -> slim ? 31 : 31;
-			case ROBES -> slim ? 31 : 31;
-			case COAT -> slim ? 25 : 25;
-			case RAGGED -> slim ? 0 : 0;
-			case WEBBED -> slim ? 31 : 31;
-			case WINDSWEPT -> slim ? 31 : 31;
-			case DENSE -> slim ? 31 : 31;
-			case CLOCKWORK -> slim ? 31 : 31;
-			case BANDOLIER -> slim ? 31 : 31;
-			case RESONANT -> slim ? 31 : 31;
-			case TIDAL -> slim ? 31 : 31;
-			case ASH_WRAPS -> slim ? 1 : 1;
-			case GI -> slim ? 24 : 24;
-			case CARAPACE -> slim ? 31 : 31;
-			case ASSASSIN -> slim ? 25 : 25;
-			case WRAP_GI -> slim ? 24 : 24;
-			case SLEEVELESS_GI -> slim ? 24 : 24;
-			case WEIGHTED_GI -> slim ? 30 : 30;
-			case BATTLE_ARMOUR -> slim ? 31 : 31;
-			case PADDED_SUIT -> slim ? 31 : 31;
-			case STRIPED -> slim ? 31 : 31;
-			case HARLEQUIN -> slim ? 31 : 31;
-			case SCALED -> slim ? 31 : 31;
-			default -> -1;
-		};
+	public static int covers(CostumeDesign.Cut cut, boolean slim, int stage) {
+		int[] wide, thin;
+		switch (cut) {
+			case ORDER_ROBE -> {
+				wide = new int[] {31, 31, 0, 0};
+				thin = new int[] {31, 31, 0, 0};
+			}
+			case FIELD_UNIFORM -> {
+				wide = new int[] {31, 31, 0, 0};
+				thin = new int[] {31, 31, 0, 0};
+			}
+			case MAN_AT_ARMS -> {
+				wide = new int[] {31, 31, 0, 0};
+				thin = new int[] {31, 31, 0, 0};
+			}
+			case BODYSUIT -> {
+				wide = new int[] {31, 31, 0, 0};
+				thin = new int[] {31, 31, 0, 0};
+			}
+			case ARMOURED -> {
+				wide = new int[] {31, 31, 0, 0};
+				thin = new int[] {31, 31, 0, 0};
+			}
+			case ROBES -> {
+				wide = new int[] {31, 31, 0, 0};
+				thin = new int[] {31, 31, 0, 0};
+			}
+			case COAT -> {
+				wide = new int[] {25, 25, 0, 0};
+				thin = new int[] {25, 25, 0, 0};
+			}
+			case RAGGED -> {
+				wide = new int[] {0, 0, 0, 0};
+				thin = new int[] {0, 0, 0, 0};
+			}
+			case WEBBED -> {
+				wide = new int[] {31, 31, 0, 0};
+				thin = new int[] {31, 31, 0, 0};
+			}
+			case WINDSWEPT -> {
+				wide = new int[] {31, 31, 0, 0};
+				thin = new int[] {31, 31, 0, 0};
+			}
+			case DENSE -> {
+				wide = new int[] {31, 31, 0, 0};
+				thin = new int[] {31, 31, 0, 0};
+			}
+			case CLOCKWORK -> {
+				wide = new int[] {31, 31, 0, 0};
+				thin = new int[] {31, 31, 0, 0};
+			}
+			case BANDOLIER -> {
+				wide = new int[] {31, 31, 0, 0};
+				thin = new int[] {31, 31, 0, 0};
+			}
+			case RESONANT -> {
+				wide = new int[] {31, 31, 0, 0};
+				thin = new int[] {31, 31, 0, 0};
+			}
+			case TIDAL -> {
+				wide = new int[] {31, 31, 0, 0};
+				thin = new int[] {31, 31, 0, 0};
+			}
+			case ASH_WRAPS -> {
+				wide = new int[] {1, 1, 0, 0};
+				thin = new int[] {1, 1, 0, 0};
+			}
+			case GI -> {
+				wide = new int[] {24, 24, 0, 0};
+				thin = new int[] {24, 24, 0, 0};
+			}
+			case CARAPACE -> {
+				wide = new int[] {31, 31, 0, 0};
+				thin = new int[] {31, 31, 0, 0};
+			}
+			case ASSASSIN -> {
+				wide = new int[] {25, 25, 0, 0};
+				thin = new int[] {25, 25, 0, 0};
+			}
+			case WRAP_GI -> {
+				wide = new int[] {24, 24, 0, 0};
+				thin = new int[] {24, 24, 0, 0};
+			}
+			case SLEEVELESS_GI -> {
+				wide = new int[] {24, 24, 0, 0};
+				thin = new int[] {24, 24, 0, 0};
+			}
+			case WEIGHTED_GI -> {
+				wide = new int[] {30, 30, 0, 0};
+				thin = new int[] {30, 30, 0, 0};
+			}
+			case BATTLE_ARMOUR -> {
+				wide = new int[] {31, 31, 0, 0};
+				thin = new int[] {31, 31, 0, 0};
+			}
+			case PADDED_SUIT -> {
+				wide = new int[] {31, 31, 0, 0};
+				thin = new int[] {31, 31, 0, 0};
+			}
+			case STRIPED -> {
+				wide = new int[] {31, 31, 0, 0};
+				thin = new int[] {31, 31, 0, 0};
+			}
+			case HARLEQUIN -> {
+				wide = new int[] {31, 31, 0, 0};
+				thin = new int[] {31, 31, 0, 0};
+			}
+			case SCALED -> {
+				wide = new int[] {31, 31, 0, 0};
+				thin = new int[] {31, 31, 0, 0};
+			}
+			default -> {
+				return -1;
+			}
+		}
+		return (slim ? thin : wide)[Math.max(0, Math.min(3, stage))];
 	}
 
 	private static LayerDefinition orderRobe() {
