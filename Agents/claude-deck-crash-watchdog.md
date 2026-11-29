@@ -25,7 +25,7 @@ owns:
 ## Notes
 
 - At 7:48 PM the server was running and listening on TCP 25565.
-- Youth's `deck_watch.py` / `deck-watch` did not appear in the Deck process list, user crontab, user services or system services. This watcher will observe and diagnose rather than auto-restart.
+- Youth's `deck_watch.py` runs on the PC (verified active at 8:00 PM), not as a Deck service. It detected the 7:17 PM crash and restarted the server successfully at 7:19 PM. Claude's watcher observes and diagnoses only; it never auto-restarts.
 - First incident: 7:17 PM server tick crash from `Scavengers$EatMeatGoal.tick` constructing an item particle with an empty stack. Logs preserved under `.tmp/deck-crash-watch/2026-11-28_191727/`; fix task is `scavenger-empty-meat-particle-crash`.
 - Andy explicitly directed that no work be delegated: Claude handles the watchdog, diagnosis, fix and PR in this session. The pending Hermes request was stopped and the crash task is claimed by `claude-pc`.
 
