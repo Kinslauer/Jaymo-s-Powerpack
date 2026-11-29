@@ -440,7 +440,8 @@ public final class ZFighterWaveBeam {
 				continue;
 			}
 			target.setInvulnerableTime(0);
-			target.hurtServer(level, source, tickDamage);
+			// (gore 6) a ki beam unmakes what it kills
+			com.jaymospowers.core.Vaporize.strike(player, () -> target.hurtServer(level, source, tickDamage));
 			ZFighterKi.push(target, wave.dir, spec.push() * 0.3, 0.08);
 		}
 	}
@@ -480,7 +481,7 @@ public final class ZFighterWaveBeam {
 			com.jaymospowers.core.trials.PowerTrials.count(player, "zfighter.wave_hit", 1);
 			com.jaymospowers.core.trials.PowerTrials.reach(player, "zfighter.wave_many", wave.struck.size());
 			target.setInvulnerableTime(0);
-			target.hurtServer(level, source, spec.damage());
+			com.jaymospowers.core.Vaporize.strike(player, () -> target.hurtServer(level, source, spec.damage()));
 			ZFighterKi.push(target, wave.dir, spec.push(), 0.3);
 			if (spec.chill() > 0) {
 				target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, spec.chill(), 2), player);
@@ -534,8 +535,8 @@ public final class ZFighterWaveBeam {
 		ServerLevel level = wave.level;
 		Spec spec = wave.spec;
 		if (spec.blast() > 0.0F) {
-			level.explode(player, ZFighterKi.source(player), byClash || spec.groundOnly() ? ZFighterKi.GROUND_ONLY : null, at.x, at.y, at.z,
-				spec.blast() * (byClash ? CLASH_BURST : 1.0F), false, spec.interaction());
+			com.jaymospowers.core.Vaporize.strike(player, () -> level.explode(player, ZFighterKi.source(player), byClash || spec.groundOnly() ? ZFighterKi.GROUND_ONLY : null,
+				at.x, at.y, at.z, spec.blast() * (byClash ? CLASH_BURST : 1.0F), false, spec.interaction()));
 		} else {
 			// the lance and the needle don't burst: they shatter into motes
 			MagicFx.burst(level, at.x, at.y, at.z, spec.color(), 1.5F, 24, 0.4, 0.4, 0.4);

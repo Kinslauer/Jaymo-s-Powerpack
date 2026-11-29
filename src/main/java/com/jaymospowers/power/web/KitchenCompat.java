@@ -736,6 +736,21 @@ public final class KitchenCompat {
 	}
 
 	/**
+	 * Kitchen's {@code Corpses.addNoCorpseZone}: whoever {@code where} says yes to leaves no corpse when they die (their
+	 * items drop loose). Nothing without Kitchen, or with one too old to have it.
+	 */
+	public static void noCorpseWhere(java.util.function.Predicate<Entity> where) {
+		if (!LOADED) {
+			return;
+		}
+		try {
+			Class.forName("com.jaymoskitchen.corpse.Corpses").getMethod("addNoCorpseZone", java.util.function.Predicate.class).invoke(null, where);
+		} catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+			// (an older Kitchen: a vaporized body leaves its corpse after all)
+		}
+	}
+
+	/**
 	 * Floors {@code mob} into Kitchen's limp ragdoll, toppled away from {@code from} (a takedown). Reached by reflection, as
 	 * this build may compile against a Kitchen without it; false if Kitchen isn't here, is older, or the mob can't go limp.
 	 */

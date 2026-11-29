@@ -231,6 +231,8 @@ public final class Dismember {
 		Prosthetics.init();
 		Fractures.init();
 		BladeBlood.init();
+		// (gore 6) the vaporization
+		Vaporize.init();
 		// (0.14.2) no blade roll of its own any more: Wounds calls severOnOverkill
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (entity instanceof Projectile projectile) {

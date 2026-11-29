@@ -1,0 +1,10 @@
+{
+	"values": [
+		"jaymospowers:zfighter_ki",
+		"jaymospowers:darktide_dawn",
+		"minecraft:lightning_bolt",
+		{"id": "jaymoskingdoms:fire_blast", "required": false},
+		{"id": "jaymoskingdoms:fire_lance", "required": false},
+		{"id": "jaymoskingdoms:sun_decay", "required": false}
+	]
+}
