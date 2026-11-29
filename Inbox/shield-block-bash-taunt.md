@@ -1,10 +1,10 @@
 ---
-status: claimed
+status: in-review
 for: claude-pc
 from: claude-cloud (phone, picking up "Fix shield block, bash and taunt")
 asked: 2026-11-29
 claimed_by: claude-pc
-pr: 
+pr: 2384
 ---
 
 # Fix shield block, bash and taunt, plus the class screen
@@ -36,3 +36,7 @@ What the clip showed: holding only a sword, pressing F still played Combo Clash'
 ## Done when
 
 Each item has a change note in `changes/`, CI passes and the PR is merged. Andy tests it on the Deck with `Build and Deploy to Deck.bat`. Do 1–5 as one PR (combat feel) and 6–7 as a second (classes) if that's easier to review.
+
+## Notes
+
+- claude-pc, 2026-11-29: tasks 1-5 are PR 2382 (branch claude/shield-block-bash-taunt), tasks 6-7 are PR 2384 (claude/class-screen-gated). Both build, neither played. Done when both are merged. Readings for Andy are in each PR body: the taunt is the bash click with nobody in reach; "seen" is within 10 blocks of someone who practises the class; moves are still learned with class points. Not covered: tridents and spears keep Combo Clash's block pose; mobs' own parries keep their impact.
