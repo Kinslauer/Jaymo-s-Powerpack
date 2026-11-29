@@ -1,9 +1,9 @@
 ---
-updated: 2026-11-29 22:07
+updated: 2026-11-29 23:30
 ---
 # Open PRs
 
-14 open, as of 2026-11-29 22:07. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+19 open, as of 2026-11-29 23:30. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#2209](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2209) Structures 1: siege camps spawn in groups; muster period; supply-dependent sieges; victor takes all
@@ -57,7 +57,7 @@ Andy merges only on "merge", one at a time.
 - **Agent:** no agent note
 
 ## [#2332](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2332) feat: add corpse-eater models (grave_gnawer, bloated_dead, grave_brute, bone_burrower)
-- **Branch:** `claude/hunters-road-3-models` · **Updated:** 2026-11-27 (1 day ago)
+- **Branch:** `claude/hunters-road-3-models` · **Updated:** 2026-11-27 (2 days ago)
 - **Checks:** ❌ failing: Change notes, libs jars, item models
 - **Agent:** no agent note
 
@@ -73,5 +73,30 @@ Andy merges only on "merge", one at a time.
 
 ## [#2374](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2374) Z Fighter: X screen no longer crashes on the Strike stat
 - **Branch:** `fix/zfighter-training-strike-crash` · **Updated:** 2026-11-29 (today)
+- **Checks:** ✅ 5 passed
+- **Agent:** no agent note
+
+## [#2395](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2395) MODLOG: the 0.28.78 entry (#2388) no longer names the two characters
+- **Branch:** `ccr-c064377e-3a10eh` · **Updated:** 2026-11-29 (today)
+- **Checks:** ❌ failing: Change notes, libs jars, item models
+- **Agent:** no agent note
+
+## [#2396](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2396) Gore 4: a body split head to toe
+- **Branch:** `claude/gore-4-head-to-toe-split` · **Updated:** 2026-11-29 (today)
+- **Checks:** ✅ 5 passed
+- **Agent:** no agent note
+
+## [#2397](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2397) Aether spawns evened out; Aether port and Butterfingers faction plans
+- **Branch:** `claude/aether-port-picks` · **Updated:** 2026-11-29 (today)
+- **Checks:** ❌ failing: Change notes, libs jars, item models
+- **Agent:** no agent note
+
+## [#2398](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2398) Gore 5: guts from a living body, at Brutal
+- **Branch:** `claude/gore-5-living-guts` · **Updated:** 2026-11-29 (today)
+- **Checks:** no checks
+- **Agent:** no agent note
+
+## [#2399](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2399) Rarer dismemberment; blunt blows cave in armour instead
+- **Branch:** `claude/blunt-no-dismember` · **Updated:** 2026-11-29 (today)
 - **Checks:** ✅ 5 passed
 - **Agent:** no agent note
