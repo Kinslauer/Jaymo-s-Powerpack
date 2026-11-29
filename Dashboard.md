@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-11-29 18:33). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-29 18:48). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -43,7 +43,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-15 waiting for a bot, 6 being built, 5 in review: see [[Kanban]].
+14 waiting for a bot, 6 being built, 6 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
@@ -113,7 +113,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 
 ## Health
 
-2 problems in the notes: [[Health]].
+3 problems in the notes: [[Health]].
 
 ## Last week
 
