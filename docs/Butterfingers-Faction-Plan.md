@@ -40,6 +40,16 @@ Andy: "another faction in the future that fights the zombies and frostborn", bui
 | The androids | **Enemies too**, so they fight the Warrior-born dead, the Frostborn troopers and the androids |
 | The mod | **Add Butterfingers to the pack** |
 
+Andy's answers (2026-11-29):
+1. **Earning trust**: "you have to kill zombies or androids near them, or help them if they are in a fight."
+2. **Holdouts**: "the holdouts make bases inside the buildings and have their own defended encampments with turrets and
+   farms."
+3. **Future only**: "ONLY FUTURE for all this. obviously a chrono can bring things back..." Every Butterfingers machine,
+   for the faction and for players, exists only in the future. Something a Chrono carries back still works in the present.
+4. **Recipes**: "they can stay", so the player-buildable machines keep Butterfingers' own recipes.
+5. **Trade**: "yes, you should be able to trade with them for mechs and future tech." Once they trust you, survivors trade
+   mechs and future tech, faction-only machines included.
+
 | Machine | Faction fields it | Players build it |
 |---|---|---|
 | Sentry Turret, Missile Battery, Spider Quad, Cameras and Monitor, Servo Arm | yes | yes |
@@ -78,10 +88,14 @@ Touches `FutureOmenPilots` only to share the pilot's MCA villager route, without
 - Survivors are MCA villagers when MCA and Kingdoms are present (as the pilots are), and plain villagers without them.
   They live in holdouts in the ruined city. The Omen pilots count as survivors.
 - They fight the dead, the troopers and the androids, and those fight them back.
-- **Wary until you earn it**: design how a traveller earns their trust, through `new-gameplay`, and ask Andy before
-  building it (see Open questions). Until then they don't attack you, but won't trade with you or let you into a holdout.
-- Holdouts: where they are in `LosPerrito` and `FutureCities`, and what one looks like. Plan this with Andy.
-- **Done when**: survivors appear in holdouts, fight all three enemies, and their trust works as Andy agreed.
+- **Wary until you earn it.** Trust is earned by killing the dead (zombies, husks) or androids near survivors, or by
+  helping survivors who are in a fight. Until then they don't attack you, but won't trade with you or let you into a
+  holdout. Work out the numbers (how near, how many kills, whether it's per holdout or for all survivors, whether
+  hurting a survivor loses it) through `new-gameplay`, and write them here before building.
+- **Holdouts** are bases inside the city's buildings, each with its own defended encampment: turrets and farms. This
+  patch places the holdout (which buildings in `LosPerrito` / `FutureCities`, the camp around it, the farms) and puts
+  survivors in it; patch 4 adds its machines.
+- **Done when**: survivors live in holdouts, fight all three enemies, and trust is earned as Andy described.
 
 ### Patch 3: who the machines shoot (after patch 1)
 **Owns**: a new `compat/ButterfingersCompat` (by reflection, or a soft dependency, the way `SpellEngineCompat` is done),
@@ -94,34 +108,35 @@ plus any tags or mixins it needs.
 
 ### Patch 4: holdout defences (after 2 and 3)
 **Owns**: the holdout building code from patch 2 (the part that places machines), and nothing else.
-- Holdouts get Sentry Turrets, Missile Batteries on their high ground, Spider Quads on guard, and Cameras with a
-  Monitor inside. They're set up on the survivors' side.
+- Holdout encampments get Sentry Turrets, Missile Batteries on their high ground, Spider Quads on guard, Cameras with a
+  Monitor inside, Servo Arms at the stores, and Field Hands working the farms. They're set up on the survivors' side.
 - **Done when**: a holdout comes with its defences, and they fight the attackers.
 
 ### Patch 5: mechs, rail and the jacket (after 2 and 3)
 **Owns**: new `FutureSurvivorMachines` in `power/chrono/future`.
 - Survivors pilot CRADLE-FA, CRADLE-H and Night Jar / Mk2 mechs, and some wear the Combat Jacket. If patch 1 found NPCs
   can't ride them, work out the nearest thing with Andy (for example parked mechs a survivor climbs into when attacked).
-- The armoured train and the monorail run between holdouts. Players may ride them once the survivors trust them, but
-  can't build them.
-- **Done when**: these turn up with the survivors and fight on their side.
+- The armoured train and the monorail run between holdouts. Players may ride them once the survivors trust them.
+- **Trade**: once trusted, survivors trade mechs and future tech (the faction-only machines too, the Combat Jacket, and
+  future gear such as `FutureGuns`). Plan the trade list and prices with Andy through `new-gameplay`; the MCA villager
+  route the pilots use may already offer a way to trade.
+- **Done when**: these turn up with the survivors and fight on their side, and a trusted player can buy them.
 
-### Patch 6: what players can build (after patch 1)
-**Owns**: recipe data overrides for Butterfingers (`src/main/resources/data/<its namespace>/recipe/`), and nothing else.
-- Players can build the Sentry Turret, Missile Battery, Spider Quad, Cameras and Monitor, Servo Arm and Field Hand.
-- Switch off the recipes for the CRADLEs, Night Jars, train, monorail and its parts, and the Combat Jacket set, so only
-  the faction has them. Hide them in JEI too.
-- Fit the remaining recipes to our materials and gear rules (`docs/Gear-Audit-Plan.md`), if Andy wants that (Open
-  questions).
-- **Done when**: JEI shows only the player-buildable machines, and the faction-only ones can't be made.
+### Patch 6: future only, and what players can build (after patch 1)
+**Owns**: recipe data overrides for Butterfingers (`src/main/resources/data/<its namespace>/recipe/`), and a new
+`compat/ButterfingersFuture` for the future-only rule. Don't edit `ButterfingersCompat` (patch 3's).
+- **Future only.** Outside the future, no Butterfingers machine can be crafted, and none show in creative tabs or JEI.
+  `armory/TaczGuns` does this for modern guns and is the example to follow. One a Chrono brings back from the future
+  still places and works in the present.
+- Players can build the Sentry Turret, Missile Battery, Spider Quad, Cameras and Monitor, Servo Arm and Field Hand, in the
+  future, with Butterfingers' own recipes unchanged.
+- Switch off the recipes for the CRADLEs, Night Jars, train, monorail and its parts, and the Combat Jacket set. Players
+  get these only by trading with the survivors (patch 5).
+- **Done when**: in the future JEI shows only the player-buildable machines; outside it, none at all; and the
+  faction-only ones can't be crafted anywhere.
 
 ## Open questions for Andy
-1. How does a traveller earn the survivors' trust: quests, trade, helping a holdout fight off an attack, or something
-   else? What changes once they trust you?
-2. Where are the holdouts, and how many? Fortified buildings in the city, the east bridge (the last stand), rooftops?
-3. Can players build their machines in the present day, or only in the future (as with modern guns)?
-4. Do the player recipes stay as Butterfingers made them, or move to our materials and the forge?
-5. Once trusted, can a player ride or borrow a survivor mech, or only the train?
+All five answered (see "Andy's picks"). Write new ones here as they come up.
 
 ## What the jar says
 (Patch 1 fills this in.)
