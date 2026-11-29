@@ -1,9 +1,9 @@
 ---
-updated: 2026-11-29 12:01
+updated: 2026-11-29 13:27
 ---
 # Open PRs
 
-15 open, as of 2026-11-29 12:01. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+14 open, as of 2026-11-29 13:27. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#2209](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2209) Structures 1: siege camps spawn in groups; muster period; supply-dependent sieges; victor takes all
@@ -68,11 +68,6 @@ Andy merges only on "merge", one at a time.
 
 ## [#2372](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2372) Carrying a block, both arms hold it up
 - **Branch:** `carry-block-arms` · **Updated:** 2026-11-29 (today)
-- **Checks:** ✅ 5 passed
-- **Agent:** no agent note
-
-## [#2373](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2373) Combo Clash: softer finisher, dashes cancel, Z Fighter moves in the 4-hit string
-- **Branch:** `claude/combo-clash-string-rework` · **Updated:** 2026-11-29 (today)
 - **Checks:** ✅ 5 passed
 - **Agent:** no agent note
 
