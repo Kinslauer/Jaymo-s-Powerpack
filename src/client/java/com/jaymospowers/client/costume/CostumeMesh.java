@@ -127,10 +127,10 @@ public final class CostumeMesh {
 			case HOOD -> 3;
 			case HELMET -> 3;
 			case GOGGLES -> 11;
-			case WEB_MASK -> 3;
+			case WEB_MASK -> 9;
 			case ASH_VEIL -> 3;
 			case HEADBAND -> 5;
-			case PEAKED_HOOD -> 3;
+			case PEAKED_HOOD -> 1;
 			case DOMINO -> 3;
 			case MASQUERADE -> 7;
 			case SCARF -> 3;
@@ -1567,8 +1567,6 @@ public final class CostumeMesh {
 		PartDefinition root = mesh.getRoot();
 		root.clearRecursively();
 		root.getChild("head").addOrReplaceChild("u0", CubeListBuilder.create().texOffs(0, 0).addBox(-4F, -8F, -4F, 8F, 8F, 8F, new CubeDeformation(0.62F)), PartPose.ZERO);
-		root.getChild("head").addOrReplaceChild("u1", CubeListBuilder.create().texOffs(32, 0).addBox(-3.5F, -5.5F, -4.85F, 2.5F, 2.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
-		root.getChild("head").addOrReplaceChild("u2", CubeListBuilder.create().texOffs(38, 0).addBox(1F, -5.5F, -4.85F, 2.5F, 2.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
 		return LayerDefinition.create(mesh, 128, 128);
 	}
 
@@ -1596,9 +1594,10 @@ public final class CostumeMesh {
 		MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, false);
 		PartDefinition root = mesh.getRoot();
 		root.clearRecursively();
-		root.getChild("head").addOrReplaceChild("u0", CubeListBuilder.create().texOffs(0, 0).addBox(-4F, -8F, -4F, 8F, 8F, 8F, new CubeDeformation(0.8F)), PartPose.ZERO);
-		root.getChild("head").addOrReplaceChild("u1", CubeListBuilder.create().texOffs(62, 0).addBox(-4F, -8.75F, -6.5F, 8F, 1.5F, 2F, new CubeDeformation(0.2F)), PartPose.ZERO);
-		root.getChild("head").addOrReplaceChild("u2", CubeListBuilder.create().texOffs(32, 0).addBox(-4.5F, -0.5F, -3F, 9F, 2F, 6F, new CubeDeformation(0.6F)), PartPose.ZERO);
+		root.getChild("head").addOrReplaceChild("u0", CubeListBuilder.create().texOffs(0, 0).addBox(-5.5F, -9.5F, -5.5F, 11F, 10F, 11F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("head").addOrReplaceChild("u1", CubeListBuilder.create().texOffs(89, 0).addBox(-2.5F, -9F, 5.5F, 5F, 2.5F, 1.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("head").addOrReplaceChild("u2", CubeListBuilder.create().texOffs(82, 0).addBox(-1F, -7F, 6F, 2F, 4.5F, 1.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u3", CubeListBuilder.create().texOffs(44, 0).addBox(-5.75F, -0.5F, -3.5F, 11.5F, 4F, 7.5F, new CubeDeformation(0F)), PartPose.ZERO);
 		return LayerDefinition.create(mesh, 128, 128);
 	}
 
