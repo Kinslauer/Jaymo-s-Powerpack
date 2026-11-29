@@ -23,8 +23,8 @@ import org.jspecify.annotations.Nullable;
  * The hop goes the way the movement keys point (back with none held), at once, and the server is told.
  * <p>(0.20.65) Andy: "alt should be roll". Sneak tapped twice no longer dodges (Combat Roll's old gesture): a double
  * tap held is the zoom now ({@code SneakZoom}), and OK Zoomer's own key came off Left Alt so Alt only dodges.
- * <p>Acrobatics: in the air it throws a trick when there's time before the ground, and on the ground with Back held alone
- * and the Backflip perk learnt it backflips instead of rolling back ({@code AcrobaticsClient}).
+ * <p>Acrobatics: in the air it throws a trick when there's time before the ground; Jump just after a backward dash throws
+ * the backflip ({@link #tickBackflip}, {@code AcrobaticsClient}).
  * <p>Andy: "back dodge should only activate when locked, and they should all only activate once per press, holding the
  * button should make you cover a bit more ground, then gradually transition to prone". Each press of the key does one
  * thing, however long it's held (the key's repeats don't count). A roll goes back only while locked on to a foe
@@ -74,6 +74,9 @@ public final class DodgeClient {
 	private static long dashStart = Long.MIN_VALUE;
 	/** Client game time our own last dash started, drawn at once ({@link DodgeRollPose}), the way {@link #rollX}, {@link #rollZ}. */
 	static long dashDrawStart = Long.MIN_VALUE;
+	/** Client game time our own last backward dash started (MIN_VALUE: none); Jump was down last tick. */
+	private static long backDashAt = Long.MIN_VALUE;
+	private static boolean jumpWasDown;
 	/** The Dodge key was down last tick: a press is the key going down, once, however long it's held. */
 	private static boolean keyWasDown;
 	/** Client game time of a press that started Combo Clash's dash on the ground (it may go on into our long roll), or MIN_VALUE. */
@@ -234,6 +237,7 @@ public final class DodgeClient {
 			}
 		}
 		tickClashHold(player, down);
+		tickBackflip(minecraft, player);
 		tickHold(player, down);
 	}
 
@@ -330,6 +334,35 @@ public final class DodgeClient {
 		com.jaymospowers.client.water.DivePose.localDive = player.level().getGameTime();
 		ClientPlayNetworking.send(new com.jaymospowers.water.Dives.DiveKey());
 		return true;
+	}
+
+	/**
+	 * Andy (2026-11-29): the backflip is "activated with a backward dodge and jumping shortly after initiating the dodge".
+	 * Jump going down within {@link com.jaymospowers.freerun.moves.Acrobatics#BACKFLIP_WINDOW} of our backward dash (not
+	 * once it has gone on into the roll) throws the backflip ({@code AcrobaticsClient}): the dash ends there and the flip
+	 * draws.
+	 */
+	private static void tickBackflip(Minecraft minecraft, LocalPlayer player) {
+		boolean jump = minecraft.options.keyJump.isDown();
+		boolean pressed = jump && !jumpWasDown;
+		jumpWasDown = jump;
+		if (backDashAt == Long.MIN_VALUE) {
+			return;
+		}
+		long since = player.level().getGameTime() - backDashAt;
+		if (since > com.jaymospowers.freerun.moves.Acrobatics.BACKFLIP_WINDOW || rollLong) {
+			backDashAt = Long.MIN_VALUE;
+			return;
+		}
+		if (pressed && com.jaymospowers.client.freerun.moves.AcrobaticsClient.backflip(player)) {
+			backDashAt = Long.MIN_VALUE;
+			holdPending = false;
+			dashStart = Long.MIN_VALUE;
+			dashDrawStart = Long.MIN_VALUE;
+			proneAtEnd = false;
+			cooldown = Math.max(cooldown, Dodge.COOLDOWN);
+			sinceDodge = 0;
+		}
 	}
 
 	/**
@@ -501,12 +534,6 @@ public final class DodgeClient {
 			}
 			return;
 		}
-		if (!landing && com.jaymospowers.client.freerun.moves.AcrobaticsClient.backflip(player)) {
-			// Back held alone, Backflip learnt: the standing backflip in place of the back roll (Acrobatics); a dodge all the same
-			cooldown = Dodge.COOLDOWN;
-			sinceDodge = 0;
-			return;
-		}
 		if (com.jaymospowers.client.freerun.moves.RunMovesClient.safetyTap(player, landing)) {
 			// (ParCool track B) at touchdown with no direction held: the safety tap, not a roll
 			cooldown = Dodge.COOLDOWN;
@@ -563,6 +590,9 @@ public final class DodgeClient {
 			rollStart = Long.MIN_VALUE;
 			dashStart = now;
 			dashDrawStart = now;
+			// a backward dash: Jump soon after it throws the backflip (tickBackflip)
+			Vec3 facing = Vec3.directionFromRotation(0.0F, player.getYRot());
+			backDashAt = dir.x * facing.x + dir.z * facing.z < Dodge.BACKWARD_COS ? now : Long.MIN_VALUE;
 		}
 		if (ClientPlayNetworking.canSend(Dodge.Start.TYPE)) {
 			ClientPlayNetworking.send(new Dodge.Start((float)dir.x, (float)dir.z, !landing));

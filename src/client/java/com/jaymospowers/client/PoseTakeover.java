@@ -223,7 +223,7 @@ public final class PoseTakeover {
 	public static boolean posedOtherwise(AvatarRenderState s) {
 		return aiming(s) || ragdolled(s) || kitchenPosed(s) || s.getData(CrawlPose.KEY) != null || s.getData(LedgePose.KEY) != null
 			|| s.getData(com.jaymospowers.client.freerun.RunPose.SLIDE) != null || s.getData(com.jaymospowers.client.freerun.BalancePose.KEY) != null || s.getData(com.jaymospowers.client.water.SwimStrokePose.KEY) != null || s.getData(com.jaymospowers.client.freerun.UpRunPose.KEY) != null || s.getData(com.jaymospowers.client.freerun.BarHangPose.KEY) != null || s.getData(MeditatePose.KEY) != null || s.getData(com.jaymospowers.client.wounds.TendPose.KEY) != null || s.getData(CrouchPose.KEY) != null || s.getData(FreefallPose.KEY) != null
-			|| s.getData(com.jaymospowers.client.stamina.DodgeRollPose.KEY) != null
+			|| com.jaymospowers.client.stamina.DodgeRollPose.takesOver(s)
 			|| s.getData(com.jaymospowers.client.freerun.moves.RunMovesPose.KEY) != null
 			|| s.getData(com.jaymospowers.client.finisher.FinisherPose.KEY) != null
 			|| s.getData(com.jaymospowers.client.armory.RockThrowPose.KEY) != null

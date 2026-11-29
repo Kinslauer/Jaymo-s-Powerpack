@@ -128,3 +128,10 @@ Three things, all in Powers, none with a bar or a screen of its own.
 10. A sword on a leather, a chainmail and an iron armour stand's worth of zombie: the chainmail one clinks and takes
     least; a mace on the iron one crunches and takes most. Tooltips name each piece and each weapon.
 11. A spear at full reach rings; the same spear point-blank thuds and does about 0.7 of it. A dagger is the other way round.
+
+## Backflip and combos (2026-11-29)
+Andy: "backflip should be acquired with agility stat, and activated with a backward dodge and jumping shortly after
+initiating the dodge"; dashes were "still disjointed mid combo". A backward dash then Jump within
+`Acrobatics.BACKFLIP_WINDOW` (6 ticks) throws the backflip (`Dodge.chainOnBackDash`); 20 Agility (`BACKFLIP_AGILITY`), the
+Backflip perk or a power gives it. The dash no longer takes over the body (`DodgeRollPose.takesOver`): weapon stance,
+parry, swings and Fresh Animations carry on under its legs and lean.
