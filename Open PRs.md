@@ -85,3 +85,8 @@ Andy merges only on "merge", one at a time.
 - **Branch:** `claude/ashen-body-scatter` · **Updated:** 2026-11-29 (today)
 - **Checks:** ✅ 5 passed
 - **Agent:** no agent note
+
+## [#2387](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2387) Costume and Rig overhaul: three uniforms, clean cloth, a sharper Rig
+- **Branch:** `ccr-55248f41-t24pgl` · **Updated:** 2026-11-29 (today)
+- **Checks:** ⏳ 3 of 4 running
+- **Agent:** no agent note
