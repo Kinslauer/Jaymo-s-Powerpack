@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-11-29 12:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-29 13:28). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -31,7 +31,6 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 - [[Inbox/blastfx-5|blastfx-5]] · ON HOLD: opens when blastfx-4 merges (one at a time on Kingdoms; no parallel merges on one mod).
 - [[Inbox/hunters-road-10|hunters-road-10]] · 2026-11-27 11:01 Andy 2026-11-27: build in the Hunter's Road thread (cmsg_017LSt6rWz6CzxSGvzDd41XWGpfuaQdriP8NJiY6HrB9HX), not by bots. Wave holds unchanged.
 - [[Inbox/hunters-road-11|hunters-road-11]] · 2026-11-27 11:01 Andy 2026-11-27: build in the Hunter's Road thread (cmsg_017LSt6rWz6CzxSGvzDd41XWGpfuaQdriP8NJiY6HrB9HX), not by bots. Wave holds unchanged.
-- [[Inbox/hunters-road-4|hunters-road-4]] · 2026-11-28 08:41 ON HOLD (2026-11-28): hr7 and hr4-models merged, so its deps are done; now waits only on Andy's harness pick (Codex out till Dec 1, Antigravit…
 - [[Inbox/hunters-road-5|hunters-road-5]] · 2026-11-27 12:22 Kitchen now has a `monster_organs` data table (from #2289, hunters-road-6): add one entry per monster this patch adds (mire hag, grave hag, gn…
 - [[Inbox/hunters-road-8|hunters-road-8]] · 2026-11-27 11:01 Andy 2026-11-27: build in the Hunter's Road thread (cmsg_017LSt6rWz6CzxSGvzDd41XWGpfuaQdriP8NJiY6HrB9HX), not by bots. Wave holds unchanged.
 - [[Inbox/hunters-road-9|hunters-road-9]] · 2026-11-27 11:01 Andy 2026-11-27: build in the Hunter's Road thread (cmsg_017LSt6rWz6CzxSGvzDd41XWGpfuaQdriP8NJiY6HrB9HX), not by bots. Wave holds unchanged.
@@ -53,8 +52,6 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 - [[Agents/quill|quill]]: stalled, last change 2026-11-24. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 - [[Agents/structures-1-siege-camps|structures-1-siege-camps]]: stalled, last change 2026-11-26. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 - [[Agents/theo-combat-final-hit-knockback|theo-combat-final-hit-knockback]]: stalled, last change 2026-11-29. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
-- [[Inbox/changeling-voice-mimic|changeling-voice-mimic]]: in review since 2026-11-26 (PR #2248).
-- [[Inbox/underground-stoneborn-goblin-villages|underground-stoneborn-goblin-villages]]: in review since 2026-11-26 (PR #2249).
 
 ## On the board
 
@@ -64,6 +61,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2377 Hunter's Road 4 - the drowned, hags and fog (Kingdoms, Kitchen, 2026-11-29)
 - [ ] #2375 Combo Clash: the other move sets in the 4-hit string (Powers, 2026-11-29)
 - [ ] #2371 Falls hurt from twice as high, for players and every creature (Powers, 2026-11-29)
 - [ ] #2370 Fresh Animations steps aside for Kitchen's corpses and drags (Powers, 2026-11-29)
@@ -123,12 +121,11 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2314 carrying people safely - no drops, set down on purpose, willing folk carried (Powers, Kingdoms, 2026-11-27)
 - [ ] #2313 shift-click puts baubles on in the creative inventory and from the harness screen (Powers, Kingdoms, 2026-11-27)
 - [ ] #2312 Clouds drop to Silk Touch again (Powers, 2026-11-27)
-- [ ] #2311 climbs onto Icy's horses land in its saddle; Icy's horse tab no longer hidden in the inventory (Powers, Kingdoms, 2026-11-27)
-- …and 730 older ones.
+- …and 731 older ones.
 
 ## Health
 
-44 problems in the notes: [[Health]].
+42 problems in the notes: [[Health]].
 
 ## Last week
 

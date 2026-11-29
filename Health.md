@@ -1,9 +1,9 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-11-29 11:45). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-29 13:28). Don't edit. -->
 # Vault health
 
 Problems in the live notes, found on every sync. Nothing here is fixed by itself: whoever reads it (the coordinator's hourly check, a bot, Andy) fixes the note, and the line goes away on the next sync. `python tools/vault_sync.py --health` prints the same list.
 
-**44 problems.**
+**42 problems.**
 
 ## Statuses the pipeline doesn't know
 
@@ -30,12 +30,6 @@ Problems in the live notes, found on every sync. Nothing here is fixed by itself
 - [[Agents/structures-1-siege-camps|structures-1-siege-camps]]: stalled, last change 2026-11-26. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 - [[Agents/theo-combat-final-hit-knockback|theo-combat-final-hit-knockback]]: stalled, last change 2026-11-29. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 
-## Questions waiting on Andy
-
-- [[Agents/codex-mohknee-ores|codex-mohknee-ores]]: blocked since 2026-11-26.
-- [[Inbox/lore-quill-rewrite|lore-quill-rewrite]]: blocked since 2026-11-26: 2026-11-25 11:01 PM: Approved cleanup: excluded from automatic bot pickup, reserved for cloud Claude. Existing Lore-rewritten.md and backup do not establish co…
-- [[Inbox/narrator-missing-lines|narrator-missing-lines]]: blocked since 2026-11-26: 2026-11-26 09:59 Andy's picks 2026-11-26 09:56 on the Waiting on Andy page (https://claude.ai/artifact/16LbvMbbHXJuH2qUMngRP4, db picks/andy): Andy kept this o…
-
 ## Agent notes whose task is done
 
 - [[Agents/codex|codex]]: still `stalled`, but its task `legends-p6-core-animations` is in Inbox/Done/.
@@ -48,6 +42,12 @@ Problems in the live notes, found on every sync. Nothing here is fixed by itself
 - [[Agents/hollow-captains|hollow-captains]]: in review with no `pr:`.
 - [[Agents/otherworld-fabric-picklist-restart|otherworld-fabric-picklist-restart]]: in review with no `pr:`.
 - [[Inbox/block-choice-box|block-choice-box]]: `in-review` with no `pr:`.
+
+## Questions waiting on Andy
+
+- [[Agents/structures-3-aqueduct-curse|structures-3-aqueduct-curse]]: blocked since 2026-11-26.
+- [[Inbox/lore-quill-rewrite|lore-quill-rewrite]]: blocked since 2026-11-26: 2026-11-25 11:01 PM: Approved cleanup: excluded from automatic bot pickup, reserved for cloud Claude. Existing Lore-rewritten.md and backup do not establish co…
+- [[Inbox/narrator-missing-lines|narrator-missing-lines]]: blocked since 2026-11-26: 2026-11-26 09:59 Andy's picks 2026-11-26 09:56 on the Waiting on Andy page (https://claude.ai/artifact/16LbvMbbHXJuH2qUMngRP4, db picks/andy): Andy kept this o…
 
 ## Tasks for nobody
 
@@ -64,8 +64,3 @@ Problems in the live notes, found on every sync. Nothing here is fixed by itself
 - [[Inbox/structure-spawn-rate-wooden-hut|structure-spawn-rate-wooden-hut]]: `for: coordinator` matches no bot or agent, so no one will claim it.
 - [[Inbox/structures-4-mohknee|structures-4-mohknee]]: `for: gemini` matches no bot or agent, so no one will claim it.
 - [[Inbox/underground-stoneborn-goblin-villages|underground-stoneborn-goblin-villages]]: `for: codex` matches no bot or agent, so no one will claim it.
-
-## Reviews sitting too long
-
-- [[Inbox/changeling-voice-mimic|changeling-voice-mimic]]: in review since 2026-11-26 (PR #2248).
-- [[Inbox/underground-stoneborn-goblin-villages|underground-stoneborn-goblin-villages]]: in review since 2026-11-26 (PR #2249).
