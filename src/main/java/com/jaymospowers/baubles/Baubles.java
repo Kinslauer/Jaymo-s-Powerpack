@@ -104,6 +104,10 @@ public final class Baubles {
 	public static final AttachmentType<List<Identifier>> LOOKS = AttachmentRegistry.create(JaymosPowers.id("baubles_looks"),
 		builder -> builder.syncWith(Identifier.STREAM_CODEC.apply(net.minecraft.network.codec.ByteBufCodecs.list()),
 			AttachmentSyncPredicate.all()));
+	/** On a player: bit {@code 1 << slot} set for each slot whose look they hide in the worn panel (saved, synced to everyone). */
+	public static final AttachmentType<Integer> HIDDEN = AttachmentRegistry.create(JaymosPowers.id("baubles_hidden"),
+		builder -> builder.persistent(com.mojang.serialization.Codec.INT).copyOnDeath()
+			.syncWith(net.minecraft.network.codec.ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
 	/** Vanilla's lanterns tag (plain, soul, every copper one): what hangs at the hip from the belt slot. */
 	static final TagKey<Item> LANTERNS = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("minecraft", "lanterns"));
 	/**
@@ -417,7 +421,7 @@ public final class Baubles {
 		boolean any = false;
 		for (int i = 0; i < SIZE; i++) {
 			ItemStack stack = worn.get(i);
-			boolean shows = !stack.isEmpty() && fits(i, stack);
+			boolean shows = !stack.isEmpty() && fits(i, stack) && !hidden(player, i);
 			looks.add(shows ? BuiltInRegistries.ITEM.getKey(stack.getItem()) : BuiltInRegistries.ITEM.getDefaultKey());
 			any |= shows;
 		}
@@ -428,13 +432,13 @@ public final class Baubles {
 		} else if (!looks.equals(player.getAttached(LOOKS))) {
 			player.setAttached(LOOKS, List.copyOf(looks));
 		}
-		ItemStack hip = hipItem(worn.get(BELT_SLOT)) ? worn.get(BELT_SLOT).copyWithCount(1) : ItemStack.EMPTY;
+		ItemStack hip = hidden(player, BELT_SLOT) ? ItemStack.EMPTY : hipItem(worn.get(BELT_SLOT)) ? worn.get(BELT_SLOT).copyWithCount(1) : ItemStack.EMPTY;
 		// (0.21.43) a lantern or purse carried in a worn tool belt hangs at the hip too
-		if (hip.isEmpty() && ToolBeltCompat.isBelt(worn.get(BELT_SLOT))) {
+		if (hip.isEmpty() && !hidden(player, BELT_SLOT) && ToolBeltCompat.isBelt(worn.get(BELT_SLOT))) {
 			int at = carriedHip(worn.get(BELT_SLOT));
 			hip = at < 0 ? ItemStack.EMPTY : carried(worn.get(BELT_SLOT)).get(at).copyWithCount(1);
 		}
-		ItemStack back = worn.get(BODY_SLOT).is(LANTERN_POLE) ? worn.get(BODY_SLOT).copyWithCount(1) : ItemStack.EMPTY;
+		ItemStack back = worn.get(BODY_SLOT).is(LANTERN_POLE) && !hidden(player, BODY_SLOT) ? worn.get(BODY_SLOT).copyWithCount(1) : ItemStack.EMPTY;
 		List<ItemStack> now = player.getAttached(SHOWN);
 		if (hip.isEmpty() && back.isEmpty()) {
 			if (now != null) {
@@ -447,6 +451,22 @@ public final class Baubles {
 			|| now.get(0).isEmpty() != hip.isEmpty() || now.get(1).isEmpty() != back.isEmpty()) {
 			player.setAttached(SHOWN, List.of(hip, back));
 		}
+	}
+
+	/** Whether this player hides what they wear in {@code slot} from view (client and server). */
+	public static boolean hidden(Player player, int slot) {
+		return (player.getAttachedOrElse(HIDDEN, 0) & 1 << slot) != 0;
+	}
+
+	/** Hides or shows a slot's look: it stays worn and works all the same. */
+	static void toggleHidden(ServerPlayer player, int slot) {
+		int mask = player.getAttachedOrElse(HIDDEN, 0) ^ 1 << slot;
+		if (mask == 0) {
+			player.removeAttached(HIDDEN);
+		} else {
+			player.setAttached(HIDDEN, mask);
+		}
+		show(player, worn(player));
 	}
 
 	/** (0.21.37) The item id worn in each slot, as everyone sees it (empty when nothing is worn; client and server). */
@@ -507,11 +527,15 @@ public final class Baubles {
 
 	/** Opens this player's bauble slots (the inventory tab or the Baubles key). */
 	static void open(ServerPlayer player) {
+		open(player, Component.translatable("container.jaymospowers.baubles"));
+	}
+
+	/** Opens the worn panel; its title says which tab it opens on ({@link WornWing}). */
+	static void open(ServerPlayer player, Component title) {
 		if (!player.isAlive() || player.isSpectator()) {
 			return;
 		}
-		player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new BaublesMenu(id, inventory, new BaublesContainer(player)),
-			Component.translatable("container.jaymospowers.baubles")));
+		player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new BaublesMenu(id, inventory, new BaublesContainer(player)), title));
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_GENERIC.value(), SoundSource.PLAYERS, 0.5F, 1.2F);
 	}
 

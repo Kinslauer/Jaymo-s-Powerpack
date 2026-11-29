@@ -1061,6 +1061,48 @@ public final class PowersCompat {
 		}
 	}
 
+	/** Powers has the harness as a tab of its worn panel. */
+	private static boolean harnessWing;
+
+	/** At start-up, both sides: hands Jaymo's Powers the harness as the second tab of its worn panel ({@code WornWing}). */
+	public static void shareHarnessWing() {
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		try {
+			Class<?> wing = Class.forName("com.jaymospowers.baubles.WornWing");
+			wing.getMethod("open", net.minecraft.server.level.ServerPlayer.class);
+			wing.getField("name").set(null, HarnessWing.NAME);
+			wing.getField("hidden").set(null, HarnessWing.IS_HIDDEN);
+			wing.getField("toggle").set(null, HarnessWing.TOGGLE);
+			wing.getField("title").set(null, HarnessWing.TITLE);
+			wing.getField("icon").set(null, HarnessWing.ICON);
+			wing.getField("slots").set(null, HarnessWing.SLOTS);
+			harnessWing = true;
+		} catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+			JaymosKingdoms.LOGGER.debug("Couldn't hand Jaymo's Powers the harness tab (older Powers?)", e);
+		}
+	}
+
+	/** Whether the harness is in Powers' worn panel (so it needs no tab of its own on the inventory). */
+	public static boolean harnessWing() {
+		return harnessWing;
+	}
+
+	/** Opens Powers' worn panel on the harness; false without it. */
+	static boolean openHarnessWing(net.minecraft.server.level.ServerPlayer player) {
+		if (!harnessWing) {
+			return false;
+		}
+		try {
+			Class.forName("com.jaymospowers.baubles.WornWing").getMethod("open", net.minecraft.server.level.ServerPlayer.class).invoke(null, player);
+			return true;
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't open the worn panel", e);
+			return false;
+		}
+	}
+
 	/** Powers' {@code PowerTrials.questDone(ServerPlayer)}. */
 	private static java.lang.invoke.@Nullable MethodHandle questDone;
 	private static boolean lookedForQuestDone;

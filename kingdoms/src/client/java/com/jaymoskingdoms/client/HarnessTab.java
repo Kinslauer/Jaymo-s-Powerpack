@@ -45,7 +45,8 @@ public final class HarnessTab extends AbstractButton {
 
 	static void init() {
 		ScreenEvents.AFTER_INIT.register((minecraft, screen, width, height) -> {
-			if (screen instanceof InventoryScreen inventory) {
+			// (with Jaymo's Powers the harness is a tab of its worn panel)
+			if (screen instanceof InventoryScreen inventory && !com.jaymoskingdoms.PowersCompat.harnessWing()) {
 				add(inventory, false);
 			}
 		});

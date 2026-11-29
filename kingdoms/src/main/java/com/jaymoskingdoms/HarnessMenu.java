@@ -43,9 +43,23 @@ public class HarnessMenu extends AbstractContainerMenu {
 	private HarnessMenu(int id, Inventory inventory, Player player, Container harness) {
 		super(Harness.MENU, id);
 		this.player = player;
+		places(player, harness).forEach(this::addSlot);
+		for (int i = 0; i < ARMOUR.length; i++) {
+			addSlot(new ArmorSlot(inventory, player, ARMOUR[i], 39 - i, ARMOUR_X, ARMOUR_Y + i * STEP, ARMOUR_SPRITES.get(i)));
+		}
+		addStandardInventorySlots(inventory, 8, INVENTORY_Y);
+	}
+
+	/** {@code player}'s places of the harness as slots ({@link Harness.Slot} order), for another screen of theirs (HarnessWing). */
+	static List<Slot> places(Player player) {
+		return places(player, player.level().isClientSide() ? new SimpleContainer(Harness.SLOTS) : new Worn(player));
+	}
+
+	private static List<Slot> places(Player player, Container harness) {
+		List<Slot> places = new java.util.ArrayList<>();
 		for (Harness.Slot slot : Harness.Slot.values()) {
 			int[] at = AT[slot.ordinal()];
-			addSlot(new Slot(harness, slot.ordinal(), at[0], at[1]) {
+			places.add(new Slot(harness, slot.ordinal(), at[0], at[1]) {
 				@Override
 				public boolean mayPlace(ItemStack stack) {
 					return Harness.slotOf(stack) == slot && Harness.fits(player, slot) && HeraldryWear.mayWear(player, stack);
@@ -57,10 +71,7 @@ public class HarnessMenu extends AbstractContainerMenu {
 				}
 			});
 		}
-		for (int i = 0; i < ARMOUR.length; i++) {
-			addSlot(new ArmorSlot(inventory, player, ARMOUR[i], 39 - i, ARMOUR_X, ARMOUR_Y + i * STEP, ARMOUR_SPRITES.get(i)));
-		}
-		addStandardInventorySlots(inventory, 8, INVENTORY_Y);
+		return places;
 	}
 
 	@Override
