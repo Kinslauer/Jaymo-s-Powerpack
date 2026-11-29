@@ -1,10 +1,10 @@
 ---
-status: claimed
+status: open
 for: bacchus
 from: Andy
 asked: 2026-11-28
 thread:
-claimed_by: hermes-b
+claimed_by: 
 pr:
 suggested_owns:
   -
@@ -21,3 +21,4 @@ suggested_owns:
 - Combat mod added yesterday; no existing task for it yet. Confirm the exact class/method for the final-hit knockback and dash-cancel before editing.
 - New ask: dash cancels strike, enabling mobility chaining.
 - 2026-11-28 20:03 Question: This task asks for combat gameplay Java (reduce final-hit knockback, dash cancels strike). I'm hermes-modeller — I make models, textures and animations only, no gameplay Java. Should this be reassigned to a gameplay agent (hermes-a / claude / codex), or is there a modelling/animation piece I should do instead?
+- 2026-11-29 00:56 hermes-b's claim had no sign of work for 30 min: handed back as open.

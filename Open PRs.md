@@ -1,9 +1,9 @@
 ---
-updated: 2026-11-29 00:24
+updated: 2026-11-29 00:56
 ---
 # Open PRs
 
-13 open, as of 2026-11-29 00:24. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+13 open, as of 2026-11-29 00:56. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#2209](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2209) Structures 1: siege camps spawn in groups; muster period; supply-dependent sieges; victor takes all
@@ -66,7 +66,7 @@ Andy merges only on "merge", one at a time.
 - **Checks:** ✅ 5 passed
 - **Agent:** no agent note
 
-## [#2371](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2371) Falls hurt from twice as high, for players and every creature
-- **Branch:** `claude/double-safe-fall` · **Updated:** 2026-11-29 (today)
+## [#2372](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2372) Carrying a block, both arms hold it up
+- **Branch:** `carry-block-arms` · **Updated:** 2026-11-29 (today)
 - **Checks:** ✅ 5 passed
 - **Agent:** no agent note
