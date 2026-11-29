@@ -65,7 +65,7 @@ public final class BlockChoiceScreen extends Screen {
 		this.verb = verb;
 	}
 
-	static void init() {
+	static void register() {
 		// before every other use hook, so the click goes nowhere else while the box is up
 		UseBlockCallback.EVENT.addPhaseOrdering(PHASE, Event.DEFAULT_PHASE);
 		UseBlockCallback.EVENT.register(PHASE, BlockChoiceScreen::use);
