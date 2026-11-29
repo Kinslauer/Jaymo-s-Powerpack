@@ -46,7 +46,8 @@ import net.minecraft.world.phys.EntityHitResult;
  * {@code Object[]} of {id, {@code BiFunction<Player, Entity, List<String[]>>}}, each line a {@link #line} array.
  * <p>
  * Andy (2026-11-29): "Sneak right click should be the new stealth takedown bind, and only accesible when the prompt shows,
- * so there arent mis inputs ... Highlighted in red on the prompt", and of the stealth kill and executions: "it should now
+ * so there arent mis inputs ... Highlighted in red on the prompt" (a double click, so a held one stays the pickpocket's),
+ * and of the stealth kill and executions: "it should now
  * prompt with a red outline so players know its deadly". The takedown's keys are red ({@link #RED}); the stealth kill's
  * and the execution's are red with a red outline round the line ({@link #DEADLY}). Those three clicks work only while
  * their line would show ({@link #shows}): settled, and whether or not tip cards are turned on.
@@ -66,8 +67,8 @@ public final class ContextHints {
 
 	/** Where other mods hand in their lines (see the class note). */
 	public static final String SHARE = "jaymos:context_hints";
-	/** How a line's keys are worked: pressed once, or held. */
-	public static final String TAP = "tap", HOLD = "hold";
+	/** How a line's keys are worked: pressed once, held, or the last pressed twice. */
+	public static final String TAP = "tap", HOLD = "hold", DOUBLE = "double";
 	/** Added to {@link #TAP} or {@link #HOLD}: the keys in red; and in red with a red outline round the line (a kill). */
 	public static final String RED = "_red", DEADLY = "_deadly";
 	/** The lines the clicks ask about ({@link #shows}). */
@@ -155,7 +156,6 @@ public final class ContextHints {
 			// someone down to execute: a click (a hold still fills the bars, and puts the choice to question)
 			list.add(line(TAP + DEADLY, EXECUTE, "key.attack"));
 		}
-		boolean takedown = false;
 		if (target instanceof CorpseEntity corpse) {
 			corpse(player, corpse, list);
 		} else if (BodyMenu.body(target) && player.getMainHandItem().isEmpty()) {
@@ -168,8 +168,8 @@ public final class ContextHints {
 				list.add(line(TAP + DEADLY, STEALTH_KILL, "key.sneak", "key.attack"));
 			}
 			if (Finishers.takedownable(player, body)) {
-				list.add(line(TAP + RED, TAKEDOWN, "key.sneak", "key.use"));
-				takedown = true;
+				// (Andy: "click twice to confirm the stealth knockout, so that shift right click hold can stay the pickpocket bind")
+				list.add(line(DOUBLE + RED, TAKEDOWN, "key.sneak", "key.use"));
 			}
 		}
 		// Andy (2026-11-26): "make it all empty hand": with something in hand (a fight, most likely) the people lines stay
@@ -181,12 +181,7 @@ public final class ContextHints {
 			try {
 				List<String[]> more = source.apply(player, target);
 				if (more != null) {
-					for (String[] line : more) {
-						// (Andy, 2026-11-29: "Takedown wins": sneak + use is the takedown's, so another line on it, a pickpocket's, goes)
-						if (!(takedown && line.length == 4 && "key.sneak".equals(line[2]) && "key.use".equals(line[3]))) {
-							list.add(line);
-						}
-					}
+					list.addAll(more);
 				}
 			} catch (RuntimeException e) {
 				// (another mod's lines failed: leave them out this tick)
@@ -277,6 +272,8 @@ public final class ContextHints {
 			}
 			if (i == line.length - 1 && line[0].startsWith(HOLD)) {
 				out.append(Component.translatable("jaymospowers.context.hold").withColor(dim)).append(" ");
+			} else if (i == line.length - 1 && line[0].startsWith(DOUBLE)) {
+				out.append(Component.translatable("jaymospowers.context.double").withColor(dim)).append(" ");
 			}
 			out.append(Component.keybind(line[i]).withColor(gold));
 		}

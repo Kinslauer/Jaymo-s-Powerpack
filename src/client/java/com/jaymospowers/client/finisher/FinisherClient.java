@@ -40,8 +40,8 @@ import net.minecraft.world.phys.EntityHitResult;
  * outline so players know its deadly". A click of attack (let go within {@link #TAP_TICKS}) on someone down is the
  * execution, and sneaking behind one on their feet who never saw you the stealth kill ({@link Finishers.Click}), only
  * while the context prompt shows that line ({@link ContextHints#shows}). Holding on someone down still fills the bars
- * (and puts the choice to question); the stealth kill has no hold any more. Sneak + use there is the stealth takedown
- * ({@link #takedownUse}).
+ * (and puts the choice to question); the stealth kill has no hold any more. Sneak + a double click of use there is the
+ * stealth takedown ({@link #takedownUse}).
  */
 public final class FinisherClient {
 	/** Who attack was last said to be held on (entity id), or -1. */
@@ -71,6 +71,13 @@ public final class FinisherClient {
 	static final int TAP_TICKS = 5;
 	/** The last press of attack on someone: on whom (entity id, -1 none), and when (client ticks). */
 	private static int tapOn = -1, tapAt;
+	/**
+	 * The takedown's double click ({@link #takedownUse}): use's state last tick (a press is use going down, not vanilla's
+	 * repeat of a held use), the first press on whom and when, and whether the press held now was the second (its repeats
+	 * are swallowed too).
+	 */
+	private static boolean useWasDown, takedownHeld;
+	private static int firstUseOn = -1, firstUseAt;
 
 	private FinisherClient() {
 	}
@@ -102,6 +109,10 @@ public final class FinisherClient {
 		boolean pressed = down && !attackWasDown;
 		boolean released = !down && attackWasDown;
 		attackWasDown = down;
+		useWasDown = minecraft.options.keyUse.isDown();
+		if (!useWasDown) {
+			takedownHeld = false;
+		}
 		if (released && player != null) {
 			// (Andy, 2026-11-12) attack let go: the symbiote's execution stops if it hasn't killed yet
 			ClientPlayNetworking.send(new Finishers.Execute(Finishers.LET_GO_ID));
@@ -257,23 +268,37 @@ public final class FinisherClient {
 	}
 
 	/**
-	 * (from {@code TakedownUseMixin}) A press of use, sneaking, with the crosshair on one you could take down from behind
-	 * ({@link Finishers#takedownable}, not after you): it's the takedown's, never a use (true). Asked for only while the
-	 * prompt shows it (Andy, 2026-11-29: "only accesible when the prompt shows, so there arent mis inputs"); before that
-	 * the press does nothing. Pickpocketing on the same keys gives way to it (Andy: "Takedown wins").
+	 * (from {@code TakedownUseMixin}) Use, sneaking, with the crosshair on one you could take down from behind ({@link
+	 * Finishers#takedownable}, not after you), while the prompt shows it (Andy, 2026-11-29: "only accesible when the prompt
+	 * shows, so there arent mis inputs"). Andy: "You should have to click twice to confirm the stealth knockout, so that
+	 * shift right click hold can stay the pickpocket bind": the first press is a use like any (a pickpocket's hand goes in,
+	 * and holding keeps it there); a second press on the same one within {@link #DOUBLE_CLICK_TICKS} is the takedown, and
+	 * it and its held repeats never reach them as a use (true).
 	 */
 	public static boolean takedownUse(Minecraft minecraft) {
 		LocalPlayer player = minecraft.player;
+		if (takedownHeld) {
+			return true;
+		}
 		if (player == null || !player.isShiftKeyDown() || player.isSpectator() || minecraft.gui.screen() != null || Finishers.busy(player)
 			|| !(minecraft.hitResult instanceof EntityHitResult hit) || !(hit.getEntity() instanceof LivingEntity body)
 			|| !player.isWithinEntityInteractionRange(body, 0.0) || body instanceof net.minecraft.world.entity.Mob mob && mob.isAggressive()
-			|| !Finishers.takedownable(player, body)) {
+			|| !Finishers.takedownable(player, body) || !ContextHints.shows(ContextHints.TAKEDOWN)) {
 			return false;
 		}
-		if (ContextHints.shows(ContextHints.TAKEDOWN)) {
-			ClientPlayNetworking.send(new Finishers.Click(body.getId(), false));
+		if (useWasDown) {
+			// (vanilla's repeat of a held use: the pickpocket's hold, not a click)
+			return false;
 		}
-		return true;
+		if (body.getId() == firstUseOn && ticks - firstUseAt <= DOUBLE_CLICK_TICKS) {
+			firstUseOn = -1;
+			takedownHeld = true;
+			ClientPlayNetworking.send(new Finishers.Click(body.getId(), false));
+			return true;
+		}
+		firstUseOn = body.getId();
+		firstUseAt = ticks;
+		return false;
 	}
 
 	/**

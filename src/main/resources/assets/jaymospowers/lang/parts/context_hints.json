@@ -1,5 +1,6 @@
 {
 	"jaymospowers.context.hold": "hold",
+	"jaymospowers.context.double": "double-click",
 	"jaymospowers.context.stealth_kill": "stealth kill",
 	"jaymospowers.context.takedown": "takedown",
 	"jaymospowers.context.execute": "execute",
