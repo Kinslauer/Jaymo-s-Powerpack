@@ -24,6 +24,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
+import net.minecraft.world.entity.player.Player;
 
 /**
  * A second class, learned late (fifth edition's multiclassing). Once a player has a first class and has learned a second-class
@@ -114,9 +115,36 @@ public final class SecondClass {
 	public static boolean may(ServerPlayer player, PlayerClass cls) {
 		PlayerClass first = Classes.classOf(player);
 		// (Andy's skill-tree locks) a second-class perk (any pillar's, at level 15) stands in for the Skeleton Lord
-		return first != null && first != cls && Classes.second(player) == null && (player.isCreative()
-			|| Skills.of(player).rank(Skills.Perk.SECOND_SURVIVAL) > 0 || Skills.of(player).rank(Skills.Perk.SECOND_STEALTH) > 0
-			|| Skills.of(player).rank(Skills.Perk.SECOND_STRENGTH) > 0);
+		return first != null && first != cls && Classes.second(player) == null && (player.isCreative() || unlocked(player));
+	}
+
+	/** Whether multiclassing is open to {@code player}: a second-class perk in any pillar (both sides). */
+	public static boolean unlocked(Player player) {
+		Skills.Progress p = Skills.of(player);
+		return p.rank(Skills.Perk.SECOND_SURVIVAL) > 0 || p.rank(Skills.Perk.SECOND_STEALTH) > 0 || p.rank(Skills.Perk.SECOND_STRENGTH) > 0;
+	}
+
+	/** The classes {@code villager}'s trade grows. */
+	static List<PlayerClass> grows(Villager villager) {
+		List<PlayerClass> out = new ArrayList<>();
+		for (Map.Entry<PlayerClass, Set<ResourceKey<VillagerProfession>>> e : MASTERS.entrySet()) {
+			if (e.getValue().stream().anyMatch(p -> villager.getVillagerData().profession().is(p))) {
+				out.add(e.getKey());
+			}
+		}
+		return out;
+	}
+
+	/** The trades whose masters teach {@code cls}, as one line (both sides). */
+	public static Component teachers(PlayerClass cls) {
+		net.minecraft.network.chat.MutableComponent out = Component.empty();
+		MASTERS.getOrDefault(cls, Set.of()).stream().map(k -> k.identifier().getPath()).sorted().forEach(trade -> {
+			if (!out.getSiblings().isEmpty()) {
+				out.append(", ");
+			}
+			out.append(Component.translatable("entity.minecraft.villager." + trade));
+		});
+		return out;
 	}
 
 	/** The option kinds ("learn:cleric") {@code master} offers {@code player} now. */

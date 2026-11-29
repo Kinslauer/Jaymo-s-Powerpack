@@ -70,6 +70,7 @@ message.jaymoskingdoms.paladin.no_smite
 message.jaymoskingdoms.parts.gagged
 message.jaymoskingdoms.parts.needs
 message.jaymoskingdoms.path.owed
+message.jaymoskingdoms.class.second_open
 message.jaymoskingdoms.phantom.grabbed
 message.jaymoskingdoms.pinned
 message.jaymoskingdoms.plan.blank
