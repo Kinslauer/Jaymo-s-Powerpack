@@ -9691,3 +9691,42 @@ strongest forms".
   in the trim, long gloves and tall boots in the secondary with trim toe caps. The emblem sits on the plate.
 - Classes: `tools/costume_gen/masks.py`, `tools/costume_gen/cuts.py`, `CostumeModels.emblemLift` (writes `CostumeMesh` and the sheets).
 - Built; not played. Not seen in game: any of the three on a player or MCA body.
+
+## 0.28.79 (2026-11-29): one Hands place for everything worn on the hands (#2390)
+
+- **Hands**: web shooters, hand wraps, cestus, bracers, the Fang Gauntlets, claws and gloves share one place with Kingdoms' gauntlets and hidden blades: the harness tab's Hands (without Kingdoms, a new bauble slot). One at a time; putting another on swaps. The wrist slot keeps the bracelets, not drawn under it. Gloves left in the wrist slot move over, and extras worn from before go to the pack (`baubles/HandPlace`).
+- **Fist weapons worn** fight while the main hand is empty: damage, speed, armour, enchantments, wear, boxing, and the guard on F. Claw forms still need the Fang Gauntlets held.
+- **Drawn clear of armour**: what is on the hands sits out over sleeves; only one thing is drawn there, so a held gauntlet or webbed fists cover it (`HandFit`).
+- Built; not played.
+
+## 0.28.80 (2026-11-29): costume fixes - torn cloth keeps the skin hidden, kit pieces tear, four cuts redrawn, the symbiote takes a costume over a minute and wears its emblem (#2391)
+
+- **A torn costume no longer lets the skin clip through.** From the torn stage on, a rip in a box over the body opens
+  onto the cloth's dark inside instead of a gap, so the skin under that part stays hidden in motion (it used to be shown
+  under the whole costume). Rips in tails, skirts and capes are still gaps you see through.
+- **The suit editor's cloth and leather pieces tear with the costume**: wraps, gloves, wrapped feet, boots and the
+  sash. The plated ones (gauntlets, greaves, the champion's belt, helms, fins) don't, as metal plates don't.
+- **Four cuts redrawn so they don't read as grids**: the webbed suit's strands sag between their anchors and its chest
+  web has straight chords, the carapace is overlapping chevron plates with a ridge, the padded suit is diamond-quilted,
+  and the scaled suit has rounded fish scales.
+- **The symbiote takes a costume its own way** (black and white only): a costume put on while bonded becomes its suit
+  at once; one worn when it bonds is engulfed by the plain suit first, then the costume forms over it bit by bit (the
+  body, the arms, the legs, the face last) over about a minute while it comments, and is its own from then on: it never
+  tears. The wheel no longer claims it.
+- **A symbiote's suit wears your emblem** (Andy picked the emblem mockup): once a black or white symbiote has made your
+  costume its own, its big body (and its plain suit, when that shows) stays black or white with the emblem you drew at
+  the Costume Table drawn large across the chest and back, wrapped over the muscles. It replaces the big body's tint in
+  the costume's primary. No costume, no emblem: nothing, as for possessed mobs and the red strain.
+- Classes: `SymbioteEmblem` (new), `WebSymbioteLayer`, `WebBigHead`, `tools/gen_symbiote_emblem_map.py` (writes
+  `web_symbiote_hulk_chest.png`, each big-body texel's place on the torso); `Costume` (`ADOPTING`, `adopt`, `beginAdopting`, `adoptTick`), `CostumeWear`, `CostumeClient` (`ADOPT`, `laid`),
+  `CostumeTears`, `CostumeCover`, `WebSymbiote.bond`; `tools/costume_gen` (`core`, `cuts`, `kit`, `masks`).
+- Built; not played. Not seen in game: the change over a minute, the torn insides, the kit's rips, the emblem on the big body.
+
+## 0.28.81 (2026-11-29): pointed hood - hangs over the face (#2389)
+
+- **The Pointed Hood hangs further over the face** (Andy: "more of it should hang infront of the face so it looks more
+  hidden ... It should stay flush"): its front edge comes down over the brow to a short point (clear of the opening's bottom), a seam running
+  down to it and the lining showing along it in the trim colour; the eyes are in its shadow, only the nose and mouth
+  show. Nothing stands out from the hood: it's all on its own front.
+- Classes: `tools/costume_gen/masks.py` (the sheets and `CostumeMesh`).
+- Built; not played.

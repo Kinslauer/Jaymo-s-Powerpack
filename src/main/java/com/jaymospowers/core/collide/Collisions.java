@@ -359,7 +359,7 @@ public final class Collisions {
 
 	/** An empty main hand, in survival. */
 	private static boolean bare(Player player) {
-		return !player.isCreative() && !player.isSpectator() && player.getMainHandItem().isEmpty() && !stoneborn(player);
+		return !player.isCreative() && !player.isSpectator() && com.jaymospowers.baubles.HandPlace.main(player).isEmpty() && !stoneborn(player);
 	}
 
 	/**

@@ -115,7 +115,7 @@ public final class GuardKeyClient {
 		GuardKey.localHeld = held;
 		if (held) {
 			InteractionHand hand = GuardKey.guardHand(player);
-			if (hand != null && !player.isUsingItem() && !player.getCooldowns().isOnCooldown(player.getItemInHand(hand))) {
+			if (!GuardKey.raiseWorn(player) && hand != null && !player.isUsingItem() && !player.getCooldowns().isOnCooldown(player.getItemInHand(hand))) {
 				gameMode.useItem(player, hand);
 			}
 		} else if (GuardKey.strayGuard(player)) {

@@ -1084,6 +1084,95 @@ public final class PowersCompat {
 		}
 	}
 
+	/** Powers' {@code HandPlace}, once Kingdoms' things are handed to it: get, set, fits, locked, covered, main. */
+	private static java.lang.invoke.MethodHandle handGet, handSet, handFits, handLocked, handCovered, handMain;
+	private static boolean handPlace;
+
+	/** At start-up, both sides: hands Powers' hands place Kingdoms' gauntlets and hidden blades, so all of it shares one place. */
+	public static void shareHandPlace() {
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		try {
+			Class<?> hands = Class.forName("com.jaymospowers.baubles.HandPlace");
+			var lookup = java.lang.invoke.MethodHandles.publicLookup();
+			Class<?> stack = net.minecraft.world.item.ItemStack.class, server = net.minecraft.server.level.ServerPlayer.class;
+			handGet = lookup.findStatic(hands, "get", java.lang.invoke.MethodType.methodType(stack, Player.class));
+			handMain = lookup.findStatic(hands, "main", java.lang.invoke.MethodType.methodType(stack, Player.class));
+			handSet = lookup.findStatic(hands, "set", java.lang.invoke.MethodType.methodType(void.class, server, stack));
+			handFits = lookup.findStatic(hands, "fits", java.lang.invoke.MethodType.methodType(boolean.class, Player.class, stack));
+			handLocked = lookup.findStatic(hands, "locked", java.lang.invoke.MethodType.methodType(boolean.class, Player.class));
+			handCovered = lookup.findStatic(hands, "covered", java.lang.invoke.MethodType.methodType(boolean.class, Player.class));
+			hands.getField("theirs").set(null, (java.util.function.Function<Player, net.minecraft.world.item.ItemStack>) HandPlace::own);
+			hands.getField("theirsFits").set(null, (java.util.function.Predicate<net.minecraft.world.item.ItemStack>) HandPlace::ownFits);
+			hands.getField("theirsAllows").set(null, (java.util.function.BiPredicate<Player, net.minecraft.world.item.ItemStack>) HandPlace::allows);
+			hands.getField("theirsSet").set(null,
+				(java.util.function.BiConsumer<net.minecraft.server.level.ServerPlayer, net.minecraft.world.item.ItemStack>) HandPlace::setOwn);
+			hands.getField("theirsHidden").set(null, (java.util.function.Predicate<Player>) HandPlace::hidden);
+			hands.getField("theirsSleeved").set(null, (java.util.function.Predicate<Player>) HandPlace::sleeved);
+			handPlace = true;
+		} catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't share the hands' place with Jaymo's Powers (older Powers?)", e);
+		}
+	}
+
+	/** Whether the hands' place is shared with Powers. */
+	static boolean handPlace() {
+		return handPlace;
+	}
+
+	static net.minecraft.world.item.ItemStack handGet(Player player) {
+		try {
+			return (net.minecraft.world.item.ItemStack) handGet.invokeExact(player);
+		} catch (Throwable e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
+	/** What {@code player} fights with: the main hand's item or, with it empty, the fist weapon worn on the hands. */
+	static net.minecraft.world.item.ItemStack handMain(Player player) {
+		if (!handPlace) {
+			return player.getMainHandItem();
+		}
+		try {
+			return (net.minecraft.world.item.ItemStack) handMain.invokeExact(player);
+		} catch (Throwable e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
+	static void handSet(net.minecraft.server.level.ServerPlayer player, net.minecraft.world.item.ItemStack stack) {
+		try {
+			handSet.invokeExact(player, stack);
+		} catch (Throwable e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
+	static boolean handFits(Player player, net.minecraft.world.item.ItemStack stack) {
+		try {
+			return (boolean) handFits.invokeExact(player, stack);
+		} catch (Throwable e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
+	static boolean handLocked(Player player) {
+		try {
+			return (boolean) handLocked.invokeExact(player);
+		} catch (Throwable e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
+	static boolean handCovered(Player player) {
+		try {
+			return (boolean) handCovered.invokeExact(player);
+		} catch (Throwable e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
 	/** Whether the harness is in Powers' worn panel (so it needs no tab of its own on the inventory). */
 	public static boolean harnessWing() {
 		return harnessWing;

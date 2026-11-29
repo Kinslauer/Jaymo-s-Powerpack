@@ -62,7 +62,19 @@ public class HarnessMenu extends AbstractContainerMenu {
 			places.add(new Slot(harness, slot.ordinal(), at[0], at[1]) {
 				@Override
 				public boolean mayPlace(ItemStack stack) {
-					return Harness.slotOf(stack) == slot && Harness.fits(player, slot) && HeraldryWear.mayWear(player, stack);
+					return slot == Harness.Slot.HANDS ? HandPlace.fits(player, stack)
+						: Harness.slotOf(stack) == slot && Harness.fits(player, slot) && HeraldryWear.mayWear(player, stack);
+				}
+
+				@Override
+				public boolean mayPickup(Player taker) {
+					return slot != Harness.Slot.HANDS || !HandPlace.locked(player);
+				}
+
+				/** (hidden blades go on in a pair, one on each wrist) */
+				@Override
+				public int getMaxStackSize(ItemStack stack) {
+					return slot == Harness.Slot.HANDS && HiddenBlade.is(stack) ? 2 : 1;
 				}
 
 				@Override
@@ -118,7 +130,7 @@ public class HarnessMenu extends AbstractContainerMenu {
 		if (stack.isEmpty()) {
 			slot.setByPlayer(ItemStack.EMPTY);
 		} else {
-			slot.setChanged();
+			slot.setByPlayer(stack);
 		}
 		return copy;
 	}
@@ -149,6 +161,7 @@ public class HarnessMenu extends AbstractContainerMenu {
 
 	/** The harness as a container, kept on the wearer ({@link Harness#WORN}). */
 	private static final class Worn implements Container {
+		private static final int HANDS = Harness.Slot.HANDS.ordinal();
 		private final Player player;
 
 		Worn(Player player) {
@@ -167,7 +180,7 @@ public class HarnessMenu extends AbstractContainerMenu {
 
 		@Override
 		public ItemStack getItem(int slot) {
-			return Harness.worn(this.player).get(slot);
+			return slot == HANDS ? HandPlace.get(this.player) : Harness.worn(this.player).get(slot);
 		}
 
 		@Override
@@ -176,19 +189,25 @@ public class HarnessMenu extends AbstractContainerMenu {
 			if (stack.isEmpty() || count <= 0) {
 				return ItemStack.EMPTY;
 			}
+			ItemStack copy = stack.copy();
 			setItem(slot, ItemStack.EMPTY);
-			return stack.copy();
+			return copy;
 		}
 
 		@Override
 		public ItemStack removeItemNoUpdate(int slot) {
 			ItemStack stack = getItem(slot);
+			ItemStack copy = stack.copy();
 			setItem(slot, ItemStack.EMPTY);
-			return stack.copy();
+			return copy;
 		}
 
 		@Override
 		public void setItem(int slot, ItemStack stack) {
+			if (slot == HANDS) {
+				HandPlace.set((net.minecraft.server.level.ServerPlayer) this.player, stack);
+				return;
+			}
 			Harness.set(this.player, Harness.Slot.values()[slot], stack.copy());
 		}
 

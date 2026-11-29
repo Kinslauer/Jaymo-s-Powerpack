@@ -61,8 +61,13 @@ public final class HarnessWing {
 	/** What of {@code wearer}'s harness is drawn. */
 	public static List<ItemStack> seen(LivingEntity wearer) {
 		List<ItemStack> worn = Harness.worn(wearer);
-		Integer mask = wearer.getAttached(HIDDEN);
-		if (mask == null) {
+		Integer hidden = wearer.getAttached(HIDDEN);
+		int mask = hidden == null ? 0 : hidden;
+		if (wearer instanceof Player player && HandPlace.unseen(player)) {
+			// (a gauntlet in hand or webbed fists cover what is on the hands)
+			mask |= 1 << Harness.Slot.HANDS.ordinal();
+		}
+		if (mask == 0) {
 			return worn;
 		}
 		List<ItemStack> out = new ArrayList<>(worn);

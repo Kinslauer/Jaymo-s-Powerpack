@@ -61,7 +61,13 @@ if systemctl --user show-environment | grep -qE '^(WAYLAND_DISPLAY|DISPLAY)='; t
 	systemd-run --user --collect --quiet bash -c 'cd ~/jaymos-server && exec konsole --workdir ~/jaymos-server -e ./start.sh'
 	echo "Starting in a Konsole window on the Deck..."
 else
-	setsid nohup ./start.sh > server-console.log 2>&1 < /dev/null &
+	# logind kills everything left in this SSH session when it closes, setsid and nohup or not, so the user's service
+	# manager runs it (exec: systemd-run fails if start.sh can't be run or the log can't be opened)
+	if ! systemd-run --user --collect --quiet --service-type=exec --working-directory="$SRV" \
+		-p StandardOutput="truncate:$SRV/server-console.log" -p StandardError=inherit "$SRV/start.sh"; then
+		echo "Couldn't start the server in the background (systemd-run failed). The mods are in place, but it isn't running."
+		exit 1
+	fi
 	echo "The Deck is in Game Mode: starting in the background (no window; output in server-console.log)..."
 fi
 

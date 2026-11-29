@@ -155,6 +155,8 @@
 		"WoundsRegenMixin",
 		"StructureStateLockMixin",
 		"BaublesQuickEquipMixin",
+		"WornFistsLivingMixin",
+		"WornFistsPlayerMixin",
 		"WornTotemMixin",
 		"BlockFxMixin",
 		"SwingNoteMixin",

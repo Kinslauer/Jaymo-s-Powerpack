@@ -63,6 +63,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTING.register(server -> PowersCompat.shareHarness());
 		// and, on both sides, its tab of Powers' worn panel
 		PowersCompat.shareHarnessWing();
+		PowersCompat.shareHandPlace();
 		// (0.7.162) OmniCrossbow's Omni enchantment never turns up: Make Do is the only way to it
 		OmniCrossbows.register();
 		// (0.7.251) spoken lines: the narrator and the spirits

@@ -67,6 +67,8 @@ public final class GuardKey {
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 				if (strayGuard(player)) {
 					player.stopUsingItem();
+				} else if (HELD.contains(player.getUUID())) {
+					raiseWorn(player);
 				}
 			}
 		});
@@ -84,9 +86,9 @@ public final class GuardKey {
 		return !stack.isEmpty() && stack.has(DataComponents.BLOCKS_ATTACKS);
 	}
 
-	/** The hand F raises a guard with: a shield in the off hand, else a blocking main hand, else a blocking off hand; null for none. */
+	/** The hand F raises a guard with: a shield in the off hand, else a blocking main hand (or, with it empty, a fist weapon worn on the hands), else a blocking off hand; null for none. */
 	public static InteractionHand guardHand(Player player) {
-		ItemStack off = player.getOffhandItem(), main = player.getMainHandItem();
+		ItemStack off = player.getOffhandItem(), main = com.jaymospowers.baubles.HandPlace.main(player);
 		if (blocks(off) && !off.has(DataComponents.WEAPON)) {
 			return InteractionHand.OFF_HAND;
 		}
@@ -103,6 +105,21 @@ public final class GuardKey {
 	 */
 	public static boolean guards(Player player) {
 		return guardHand(player) != null;
+	}
+
+	/**
+	 * With the key held and the main hand empty, raises a fist weapon worn on the hands (both sides: an empty hand has no
+	 * right click to raise it with). False if that isn't what F raises.
+	 */
+	public static boolean raiseWorn(Player player) {
+		if (guardHand(player) != InteractionHand.MAIN_HAND || !player.getMainHandItem().isEmpty()) {
+			return false;
+		}
+		if (!player.isUsingItem() && player.isAlive() && !player.isSpectator()
+			&& !player.getCooldowns().isOnCooldown(com.jaymospowers.baubles.HandPlace.fists(player))) {
+			player.startUsingItem(InteractionHand.MAIN_HAND);
+		}
+		return true;
 	}
 
 	/**
