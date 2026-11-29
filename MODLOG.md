@@ -9592,3 +9592,8 @@ strongest forms".
 - **Parries hit harder, by material** (`ParryImpact`): shove, lift, stun, both screens' shake, a moment's hold, the
   attacker's chest snapping back and a ring, crack or thud. Metal most, then wood, then bare hands.
 - Built; not played.
+
+## 0.28.74 (2026-11-29): A hint card for a second class opening (#2384)
+
+- Kingdoms' "a second trade is open to you" hint comes up as a tip card (`hint_keys.txt`).
+- Built; not played.
