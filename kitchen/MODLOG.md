@@ -3086,3 +3086,8 @@ Andy: "there should be a way to dismember them from the inventory screen so you 
 - **Third-person drag arm**: the player's arm(s) now visibly reach to and hold the dragged body's leg. `DragPose.of` falls back to the corpse's position when the ragdoll track isn't ready yet, so the arm appears immediately when dragging starts.
 - **First-person drag pose**: added a drag pose in `FirstPersonHandsMixin` where the holding arm reaches down and back toward the body behind the player. Two-handed for large bodies.
 - Not tested in game: first-person drag pose angles, two-handed drag visual, quadruped leg swing while carried/dragged.
+
+## 0.7.20 (2026-11-29): Hunter's Road 4 - organs of the hags and the fog-wight (#2377)
+
+- The mire hag gives a mire gall, the grave hag a grave tongue and the fog-wight a wight sac to the skinning knife (`data/jaymoskitchen/monster_organs/`).
+- Built; not played.
