@@ -1,9 +1,9 @@
 ---
-updated: 2026-11-29 18:35
+updated: 2026-11-29 21:23
 ---
 # Open PRs
 
-16 open, as of 2026-11-29 18:35. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+15 open, as of 2026-11-29 21:23. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#2209](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2209) Structures 1: siege camps spawn in groups; muster period; supply-dependent sieges; victor takes all
@@ -27,22 +27,22 @@ Andy merges only on "merge", one at a time.
 - **Agent:** [[hollow-captains-fix]]
 
 ## [#2248](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2248) Let changelings mimic players' voices while stalking
-- **Branch:** `t3/changeling-voice-mimic` · **Updated:** 2026-11-26 (2 days ago)
+- **Branch:** `t3/changeling-voice-mimic` · **Updated:** 2026-11-26 (3 days ago)
 - **Checks:** ✅ 5 passed
 - **Agent:** [[changeling-voice-mimic]]
 
 ## [#2249](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2249) docs: plan underground Stoneborn holds and goblin villages
-- **Branch:** `codex/underground-settlements-plan` · **Updated:** 2026-11-26 (2 days ago)
+- **Branch:** `codex/underground-settlements-plan` · **Updated:** 2026-11-26 (3 days ago)
 - **Checks:** ✅ 5 passed
 - **Agent:** [[codex-underground-settlements-plan]]
 
 ## [#2250](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2250) Allow rare mainland villages and surface structures on Mohknee (structures-4-mohknee PR 1)
-- **Branch:** `t3/mohknee-rare-structure-starts` · **Updated:** 2026-11-26 (2 days ago)
+- **Branch:** `t3/mohknee-rare-structure-starts` · **Updated:** 2026-11-26 (3 days ago)
 - **Checks:** ✅ 5 passed
 - **Agent:** [[mohknee-rare-structure-starts]]
 
 ## [#2251](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2251) Blood Awakening per-blood upgrades, Patch 1 (Plain, Mountain & Elemental/Sky)
-- **Branch:** `t3/blood-awakening-per-blood-patch-1` · **Updated:** 2026-11-26 (2 days ago)
+- **Branch:** `t3/blood-awakening-per-blood-patch-1` · **Updated:** 2026-11-26 (3 days ago)
 - **Checks:** ✅ 5 passed
 - **Agent:** no agent note
 
@@ -62,7 +62,7 @@ Andy merges only on "merge", one at a time.
 - **Agent:** no agent note
 
 ## [#2361](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2361) block-choice-box: Remove cooking blocks from Carry On no-lift and add choice box
-- **Branch:** `claude/block-choice-box` · **Updated:** 2026-11-28 (today)
+- **Branch:** `claude/block-choice-box` · **Updated:** 2026-11-28 (1 day ago)
 - **Checks:** ✅ 5 passed
 - **Agent:** no agent note
 
@@ -73,11 +73,6 @@ Andy merges only on "merge", one at a time.
 
 ## [#2374](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2374) Z Fighter: X screen no longer crashes on the Strike stat
 - **Branch:** `fix/zfighter-training-strike-crash` · **Updated:** 2026-11-29 (today)
-- **Checks:** ✅ 5 passed
-- **Agent:** no agent note
-
-## [#2385](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2385) Costume and Rig overhaul: three uniforms, clean cloth, a sharper Rig
-- **Branch:** `ccr-c064377e-3a10eh` · **Updated:** 2026-11-29 (today)
 - **Checks:** ✅ 5 passed
 - **Agent:** no agent note
 
