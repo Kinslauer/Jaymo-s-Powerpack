@@ -368,6 +368,13 @@ public final class Costume {
 		SecretIdentity.update(player);
 		rustle(player);
 		com.jaymospowers.power.web.WebSuitUp.costume(player);
+		if (com.jaymospowers.power.web.WebSymbiote.armored(player)) {
+			// (Andy, 2026-11-29) a red symbiote's tendrils are out: it tears the costume straight off again
+			com.jaymospowers.power.web.WebSymbiote.redShreds(player);
+			if (worn(player) == null) {
+				return;
+			}
+		}
 		if (symbioteShape(player)) {
 			// the symbiote has it now: worn when its suit is called
 			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SLIME_SQUISH, SoundSource.PLAYERS, 0.6F, 0.7F);

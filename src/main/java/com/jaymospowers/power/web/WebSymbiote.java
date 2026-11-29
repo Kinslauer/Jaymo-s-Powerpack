@@ -1582,6 +1582,7 @@ public final class WebSymbiote {
 			&& (state.has(WebSymbioteState.ARMOR) || state.has(WebSymbioteState.BULK))) {
 			state = state.withFlag(WebSymbioteState.CRAWL, false);
 		}
+		boolean tendrilsOut = state.has(WebSymbioteState.TENDRILS) && (was == null || !was.has(WebSymbioteState.TENDRILS));
 		if (!state.equals(was)) {
 			// the suit forming over you: the suit-up pose (the big body and the roar have their own forming)
 			if (state.bonded() && state.has(WebSymbioteState.SUIT) && (was == null || !was.has(WebSymbioteState.SUIT))
@@ -1589,6 +1590,10 @@ public final class WebSymbiote {
 				WebSuitUp.suit(player);
 			}
 			player.setAttached(STATE, state);
+			if (tendrilsOut) {
+				// (Andy, 2026-11-29) the red one's tendrils come out through whatever cloth you wear, and tear it off you
+				redShreds(player);
+			}
 			int shape = WebSymbioteState.SUIT | WebSymbioteState.BULK;
 			if ((was == null || was.bonded() != state.bonded() || (was.flags() & shape) != (state.flags() & shape))
 				&& com.jaymospowers.costume.Costume.worn(player) != null) {
@@ -1597,6 +1602,24 @@ public final class WebSymbiote {
 				com.jaymospowers.costume.SecretIdentity.update(player);
 			}
 		}
+	}
+
+	/** Lines the red one has for a costume it tears off you ({@code message.jaymospowers.web_symbiote.red_shreds.<n>}). */
+	static final int RED_SHRED_LINES = 4;
+
+	/**
+	 * (Andy, 2026-11-29: "Red should rip the costume apart with the tendrils if you are wearing one, commenting on it being
+	 * inferior") A red host in a costume with its tendrils out: they tear the costume off and apart (CostumeWear.shred, its
+	 * plates falling), and it tells you what it thinks of cloth. From {@link #set} as the tendrils come out, and from
+	 * Costume.wear when a costume goes on over them.
+	 */
+	public static void redShreds(ServerPlayer player) {
+		if (!isBonded(player) || state(player).kind() != WebSymbioteStrain.RED || !com.jaymospowers.costume.CostumeWear.shred(player)) {
+			return;
+		}
+		ServerLevel level = player.level();
+		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WARDEN_TENDRIL_CLICKS, SoundSource.PLAYERS, 1.0F, 0.7F);
+		whisper(player, "red_shreds." + (1 + player.getRandom().nextInt(RED_SHRED_LINES)));
 	}
 
 	/** It speaks: the line, and your screen darkens under it with a growl only you hear (see {@link WebNet.Dread}). */

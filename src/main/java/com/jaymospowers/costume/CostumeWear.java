@@ -168,14 +168,35 @@ public final class CostumeWear {
 		}
 	}
 
+	/**
+	 * (Andy, 2026-11-29: "Red should rip the costume apart with the tendrils if you are wearing one, commenting on it being
+	 * inferior") The red symbiote's tendrils tear the costume {@code player} wears off them and to pieces, as if it had worn
+	 * out: gone, its plates falling. True if there was one. The symbiote's words are its own (WebSymbiote).
+	 */
+	public static boolean shred(ServerPlayer player) {
+		CostumeDesign worn = Costume.worn(player);
+		if (worn == null) {
+			return false;
+		}
+		destroy(player.level(), player, worn, false);
+		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SLIME_SQUISH, SoundSource.PLAYERS, 0.9F, 0.6F);
+		return true;
+	}
+
 	/** It's rags: off them and gone, its plates falling as their metal. */
 	private static void destroy(ServerLevel level, LivingEntity entity, CostumeDesign worn) {
+		destroy(level, entity, worn, true);
+	}
+
+	private static void destroy(ServerLevel level, LivingEntity entity, CostumeDesign worn, boolean tell) {
 		if (entity instanceof ServerPlayer player) {
 			player.removeAttached(Costume.WORN);
 			player.removeAttached(Costume.UNMASKED);
 			SecretIdentity.update(player);
-			player.sendOverlayMessage(Component.translatable("message.jaymospowers.costume.destroyed", worn.name().isEmpty()
-				? Component.translatable("item.jaymospowers.costume") : Component.literal(worn.name())));
+			if (tell) {
+				player.sendOverlayMessage(Component.translatable("message.jaymospowers.costume.destroyed", worn.name().isEmpty()
+					? Component.translatable("item.jaymospowers.costume") : Component.literal(worn.name())));
+			}
 		} else {
 			GiftedCostume.strip(entity);
 		}
