@@ -66,6 +66,8 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
 		float tumbleRoll;
 		float yaw;
 		boolean faceUp;
+		/** How far the fire has shrunk it: 0 whole, 1 a small ashen body. */
+		float burnShrink;
 		/** A heavy (iron) corpse falling apart: 0 whole, 1 gone. It shakes, slumps and sinks as it goes. */
 		float crumble;
 		/** How far it has sunk into the ground (blocks), and whether a falling block flattened it. */
@@ -91,6 +93,15 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
 
 	/** A body flattened by a falling block is drawn this much wider and thinner. */
 	private static final float CRUSH_WIDE = 1.35F, CRUSH_THIN = 0.25F;
+	/** A fully burned body keeps this share of its original size. */
+	private static final float ASHEN_SCALE = 0.45F;
+
+	private static void shrink(State state, PoseStack poseStack) {
+		if (state.burnShrink > 0.0F) {
+			float scale = 1.0F + (ASHEN_SCALE - 1.0F) * state.burnShrink;
+			poseStack.scale(scale, scale, scale);
+		}
+	}
 
 	/** How the body has weathered ({@link Wear}), as Dressed paints it; with streamer safe on, no rotten patches or bare bone. */
 	private static int paint(CorpseEntity corpse) {
@@ -165,6 +176,7 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
 		state.body = null;
 		state.bodyRenderer = null;
 		state.player = false;
+		state.burnShrink = corpse.burnShrink();
 		state.crumble = corpse.crumble(partialTicks);
 		state.sink = Wear.sunk(corpse.wear()) * Wear.SINK_BLOCKS;
 		state.crushed = Wear.crushed(corpse.wear());
@@ -542,6 +554,7 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
 	private static Matrix4f placement(State state) {
 		PoseStack poseStack = new PoseStack();
 		poseStack.translate(-state.anchorX, -state.anchorY, -state.anchorZ);
+		shrink(state, poseStack);
 		place(state, poseStack);
 		Matrix4f placement = new Matrix4f(poseStack.last().pose());
 		if (!state.player && state.body instanceof LivingEntityRenderState living) {
@@ -622,6 +635,7 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
 			// flattened: wide and thin, about where it lies
 			poseStack.scale(CRUSH_WIDE, CRUSH_THIN, CRUSH_WIDE);
 		}
+		shrink(state, poseStack);
 		if (state.pose != null) {
 			// (0.5.1) onto the ragdoll
 			poseStack.mulPose(state.pose.body);

@@ -115,7 +115,7 @@ public final class Corpses {
 	public static Item CORPSE_ITEM;
 	/** The oak butcher block (the original one); every wood has its own, all in {@link #BUTCHER_BLOCKS}. */
 	public static Block BUTCHER_BLOCK;
-	/** Ash left where a burnt-away corpse lay (see {@link CorpseEntity#leaveAshPile}). */
+	/** Ash left when a burnt-out corpse is disturbed (see {@link CorpseEntity#leaveAshPile}). */
 	public static Block ASH_PILE;
 	/** Woods with a butcher block, in creative-tab order. Oak's is plain "butcher_block". */
 	public static final List<String> WOODS = List.of("oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove",
