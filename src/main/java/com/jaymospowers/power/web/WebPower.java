@@ -812,8 +812,10 @@ public final class WebPower implements Power {
 			if (state.swinging[hand]) {
 				dropSwing(player, state, hand);
 			} else if (hand == WebNet.MAIN && state.pullTicks > 0) {
-				// a Zip cut short by a jump: the line goes now, not when the pull would have run out
+				// a Zip let go of early (the tug): the line goes now, not when the pull would have run out. The flight it sends
+				// you on starts here, so being on the ground at this moment doesn't count as having landed from it
 				state.pullTicks = 0;
+				state.graceTicks = 0;
 				state.lineTicks = 1;
 			}
 			return;
@@ -1346,7 +1348,7 @@ public final class WebPower implements Power {
 		player.level().sendParticles(ParticleTypes.ITEM_COBWEB, at.x, at.y, at.z, 10, 0.2, 0.2, 0.2, 0.05);
 	}
 
-	/** Web Zip (Z): fire a web at the crosshair block and get yanked to it. */
+	/** Web Zip (Z): fire a web at the crosshair block. Held, it reels you in; a tap or letting go tugs you toward it and lets go (the client's part). */
 	private void zip(ServerPlayer player) {
 		ServerLevel level = player.level();
 		long now = level.getGameTime();
@@ -1374,7 +1376,7 @@ public final class WebPower implements Power {
 		if (!WebStamina.pay(player, WebStamina.ZIP)) {
 			return;
 		}
-		pullToBlock(player, hit);
+		pullToBlock(player, hit, true);
 		player.setAttached(COOLDOWNS, new WebCooldowns(now + WebSymbiote.zipCooldown(player), cooldowns.shot(), cooldowns.yank()));
 		thwip(player);
 		Vec3 anchor = hit.getLocation();
@@ -1382,8 +1384,8 @@ public final class WebPower implements Power {
 		level.sendParticles(ParticleTypes.ITEM_COBWEB, anchor.x, anchor.y, anchor.z, 6, 0.15, 0.15, 0.15, 0.01);
 	}
 
-	/** Web Zip's pull: the line stuck where {@code hit} landed, and you reeled in to stand on it (or hang below, or perch on a ledge). */
-	private static void pullToBlock(ServerPlayer player, BlockHitResult hit) {
+	/** Web Zip's pull: the line stuck where {@code hit} landed, and you reeled in to stand on it (or hang below, or perch on a ledge). {@code keyed}: while the key is held. */
+	private static void pullToBlock(ServerPlayer player, BlockHitResult hit, boolean keyed) {
 		Vec3 anchor = hit.getLocation();
 		Direction face = hit.getDirection();
 		Vec3 target;
@@ -1400,7 +1402,7 @@ public final class WebPower implements Power {
 			// gliding, the zip is a boost: it tows you toward the web this long, then lets go with a kick up (wings still out)
 			maxTicks = Math.min(maxTicks, GLIDE_ZIP_TICKS);
 		}
-		startPull(player, new WebNet.Pull(anchor, target, -1, maxTicks, (byte)face.ordinal()), new WebLine(WebLine.ZIP, anchor, -1));
+		startPull(player, new WebNet.Pull(anchor, target, -1, maxTicks, (byte)face.ordinal(), keyed), new WebLine(WebLine.ZIP, anchor, -1));
 	}
 
 	/**
@@ -1409,7 +1411,7 @@ public final class WebPower implements Power {
 	 * pull and line as Web Zip.
 	 */
 	static void takeoverZip(ServerPlayer player, BlockHitResult hit) {
-		pullToBlock(player, hit);
+		pullToBlock(player, hit, false);
 		ServerLevel level = player.level();
 		Vec3 anchor = hit.getLocation();
 		level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.SLIME_JUMP, SoundSource.PLAYERS, 0.7F, 0.7F);
