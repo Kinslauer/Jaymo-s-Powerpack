@@ -345,6 +345,7 @@ public final class Classes {
 			}
 			if (player.isAlive() && !player.isSpectator()) {
 				ClassPerks.tick(player);
+				ClassesSeen.tick(player);
 				Paths.tick(player);
 				Spellcraft.tick(player);
 				Mana.tick(player);

@@ -26,7 +26,9 @@ public final class HintLinks {
 		/** The H menu's Feats and Paths. */
 		GROWTH,
 		/** The H menu's Rewards. */
-		REWARDS
+		REWARDS,
+		/** The H menu's Class page. */
+		CLASS
 	}
 
 	/**
@@ -63,6 +65,7 @@ public final class HintLinks {
 			case "message.jaymospowers.meditate.locked" -> link(Page.SKILLS, "skill.jaymoskingdoms.perk.meditation");
 			case "message.jaymoskingdoms.path.owed" -> link(Page.GROWTH, PATHS);
 			case "message.jaymoskingdoms.feat.owed" -> link(Page.GROWTH, FEATS);
+			case "message.jaymoskingdoms.class.second_open" -> link(Page.CLASS, null);
 			case "message.jaymoskingdoms.rewards.held" -> link(Page.REWARDS, null);
 			default -> null;
 		};
@@ -90,7 +93,7 @@ public final class HintLinks {
 
 	/**
 	 * For Jaymo's Powers' H (by reflection, {@code MenuTabs.landing}): the menu tab a fresh hint names ({@code growth},
-	 * {@code rewards}), or null for the page you had open last. The page takes the link as it opens ({@link #take}).
+	 * {@code class}, {@code rewards}), or null for the page you had open last. The page takes the link as it opens ({@link #take}).
 	 */
 	static @Nullable String landing() {
 		Link link = pending;
@@ -100,7 +103,7 @@ public final class HintLinks {
 		pending = null;
 		// (Rewards has nothing to pick: only Feats and Paths takes the link)
 		opening = link.page() == Page.GROWTH ? link : null;
-		return link.page() == Page.GROWTH ? "growth" : "rewards";
+		return link.page() == Page.GROWTH ? "growth" : link.page() == Page.CLASS ? "class" : "rewards";
 	}
 
 	/** The fresh link to {@code page}, taken (each is used once), or null. */
