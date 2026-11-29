@@ -195,9 +195,16 @@ public final class ComboClashCompat {
 	/**
 	 * Andy (2026-11-29): "hold click should have other functionality across the board" and "the held versions should be
 	 * unblockables (red) and the lunges yellow". The client says when the attack key goes down and up in combat mode
-	 * ({@link Held}); a blow of one of our move sets with it still down {@link #HOLD_TICKS} into the swing turns held: its
-	 * wind-up lengthens by {@link #HELD_EXTRA} ticks, a red star warns of it, and as it lands no guard or block stops it and
-	 * it can't be parried, only dodged ({@link #beforeHit}). The set decides what else a held blow does
+	 * ({@link Held}); a blow of one of our move sets with it still down {@link #HOLD_TICKS} into the swing turns held: a red
+	 * star warns of it, and as it lands no guard or block stops it and it can't be parried, only dodged ({@link #beforeHit}).
+	 * <p>
+	 * Andy (2026-11-29): "Heavy attacks, (left mouse hold) should require a 1.6s hold, forcing a bit of a telegraph for the
+	 * faster weapons, anything larger than bracers get increased time for their heavy attack windups. The highest should be
+	 * a greatsword or heavier's 3s windup." So a held blow lands {@link #heavyWindup} ticks after the swing began, by what
+	 * is in the hand: fists and bracers the quickest, a greatsword, a great hammer or a two-handed axe the slowest. The key
+	 * has to stay down the whole way: let go before it lands and the heavy is dropped, the string with it ({@link #drop}).
+	 * <p>
+	 * The set decides what else a held blow does
 	 * ({@code ZFighterCombo#clashHeld}). A blow thrown out of a forward dash (a lunge) shows a yellow star and goes through
 	 * a plain block, though a parry in its window still meets it.
 	 */
@@ -212,8 +219,16 @@ public final class ComboClashCompat {
 		}
 	}
 
-	/** Held this long into a swing (ticks), it's a held blow; that blow's wind-up is this much longer. */
-	public static final int HOLD_TICKS = 3, HELD_EXTRA = 6;
+	/** Held this long into a swing (ticks), it's a held blow. */
+	public static final int HOLD_TICKS = 3;
+	// ===== the knobs: a held blow's wind-up, from the swing's start to its landing (ticks), by what's in the hand =======
+	/** Bare fists, bracers, fist weapons and claws (1.6 s); daggers and knives (1.8 s); swords and rapiers (2.1 s). */
+	static final int HEAVY_FISTS = 32, HEAVY_DAGGER = 36, HEAVY_SWORD = 42;
+	/** One-handed axes and maces (2.3 s); staves and spears (2.5 s); halberds, glaives and polehammers (2.7 s). */
+	static final int HEAVY_AXE = 46, HEAVY_SPEAR = 50, HEAVY_POLEARM = 54;
+	/** Greatswords, great hammers, and any two-handed axe or mace: the slowest (3 s). */
+	static final int HEAVY_GREAT = 60;
+	// ================================================================================================================
 	/** How far round the striker a block is looked for as a held blow or a lunge lands (blocks). */
 	static final double BLOCK_SEARCH = 9.0;
 	private static final java.util.Set<java.util.UUID> HELD_DOWN = new java.util.HashSet<>();
@@ -283,14 +298,23 @@ public final class ComboClashCompat {
 			long at = (long)now.invoke(null, player);
 			long age = at - actionStart.getLong(state);
 			int impact = m1Impact.getInt(state);
-			if (swing.held || !HELD_DOWN.contains(player.getUUID()) || age < HOLD_TICKS || age >= impact) {
+			boolean down = HELD_DOWN.contains(player.getUUID());
+			if (swing.held) {
+				// the heavy wants the key held all the way through its wind-up
+				if (!down && age < impact) {
+					drop(player);
+				}
+				return;
+			}
+			if (!down || age < HOLD_TICKS || age >= impact) {
 				return;
 			}
 			swing.held = true;
-			m1Impact.setInt(state, impact + HELD_EXTRA);
-			lockUntil.setLong(state, lockUntil.getLong(state) + HELD_EXTRA);
-			m1Ready.setLong(state, m1Ready.getLong(state) + HELD_EXTRA);
-			int left = (int)(impact + HELD_EXTRA - age);
+			int extra = Math.max(0, heavyWindup(player.getMainHandItem()) - impact);
+			m1Impact.setInt(state, impact + extra);
+			lockUntil.setLong(state, lockUntil.getLong(state) + extra);
+			m1Ready.setLong(state, m1Ready.getLong(state) + extra);
+			int left = (int)(impact + extra - age);
 			com.jaymospowers.combat.AttackTells.tell(player.level(), player, true, left);
 			ClashMoveSet owner = owner(player);
 			if (owner != null) {
@@ -300,6 +324,34 @@ public final class ComboClashCompat {
 			JaymosPowers.LOGGER.warn("Couldn't hold Combo Clash's blow", e);
 			action = null;
 		}
+	}
+
+	/** A held blow's wind-up with {@code weapon} in the hand (ticks from the swing's start to its landing): see the knobs. */
+	public static int heavyWindup(net.minecraft.world.item.ItemStack weapon) {
+		com.jaymospowers.combat.WeaponKind kind = com.jaymospowers.combat.WeaponKind.of(weapon);
+		if (kind == null) {
+			return HEAVY_FISTS;
+		}
+		return switch (kind) {
+			case FIST, CLAW -> HEAVY_FISTS;
+			case DAGGER -> HEAVY_DAGGER;
+			case SWORD, RAPIER -> HEAVY_SWORD;
+			case AXE, MACE -> com.jaymospowers.combat.Armed.kind(weapon) == com.jaymospowers.combat.Armed.Kind.TWO_HAND ? HEAVY_GREAT : HEAVY_AXE;
+			case STAFF, SPEAR -> HEAVY_SPEAR;
+			case POLEARM, POLEHAMMER -> HEAVY_POLEARM;
+			case GREATSWORD, HAMMER -> HEAVY_GREAT;
+		};
+	}
+
+	/**
+	 * The key came up before {@code player}'s held blow landed: the heavy is dropped. Its swing stops and the string
+	 * with it ({@link #giveWay}), and the blow is no set's any more, so nothing of it lands or goes on (Chrono's jabs).
+	 */
+	private static void drop(ServerPlayer player) {
+		java.util.UUID id = player.getUUID();
+		SWINGS.remove(id);
+		OWNERS.remove(id);
+		giveWay(player);
 	}
 
 	/**

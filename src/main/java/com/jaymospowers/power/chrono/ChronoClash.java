@@ -29,19 +29,24 @@ import net.minecraft.world.phys.Vec3;
  * (Combo Clash's own little shove is mostly taken back), and while time is slowed it poses and disarms as the flurry's
  * own blows do ({@link ChronoBlitz}). Combo Clash keeps the timing, reach and damage, and its soft finisher throw.
  * <p>
- * A held blow (red) is the flurry let loose: through its longer wind-up the fists rain in, a jab every
+ * A held blow (red) is the flurry let loose: at the end of its long wind-up the fists rain in, a jab every
  * {@link ChronoFlurry#JAB_EVERY} ticks at the flurry's own damage, before the blow itself lands. The held flurry of its
  * own (the attack held while overclocked) stands aside in combat mode ({@code ChronoFlurryClient}): the string is it.
  */
 public final class ChronoClash {
 	/** A jab keeps this much of the shove Combo Clash gives its foe (the flurry pins them). */
 	static final double PIN = 0.2;
+	/**
+	 * A held blow's jabs rain in over only the last this many ticks of its wind-up (as many as when the wind-up was short),
+	 * so the 1.6 s heavy wind-up ({@link ComboClashCompat#heavyWindup}) doesn't throw three times the jabs.
+	 */
+	static final int HELD_JAB_TICKS = 8;
 
 	private static final class State {
 		int side = 1;
 		boolean fourth;
-		/** A held blow's jabs: the game time they stop, and how many have been thrown. */
-		long jabsUntil = -1;
+		/** A held blow's jabs: the game time they start and stop, and how many have been thrown. */
+		long jabsFrom, jabsUntil = -1;
 		int jabs;
 	}
 
@@ -79,8 +84,10 @@ public final class ChronoClash {
 		public void held(ServerPlayer player, int left) {
 			State state = STATES.get(player.getUUID());
 			if (state != null && able(player)) {
-				// the fists rain in through the longer wind-up, the blow itself last
-				state.jabsUntil = player.level().getGameTime() + Math.max(0, left - 1);
+				// the fists rain in at the end of the long wind-up, the blow itself last
+				long now = player.level().getGameTime();
+				state.jabsUntil = now + Math.max(0, left - 1);
+				state.jabsFrom = state.jabsUntil - HELD_JAB_TICKS;
 				state.jabs = 0;
 			}
 		}
@@ -149,7 +156,7 @@ public final class ChronoClash {
 				state.jabsUntil = -1;
 				continue;
 			}
-			if (now % ChronoFlurry.JAB_EVERY == 0) {
+			if (now >= state.jabsFrom && now % ChronoFlurry.JAB_EVERY == 0) {
 				ChronoFlurry.jab(player, state.jabs++);
 			}
 		}
