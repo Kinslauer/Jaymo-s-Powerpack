@@ -255,6 +255,14 @@ public final class Scavengers {
 			: item.getItem().has(net.minecraft.core.component.DataComponents.FOOD);
 	}
 
+	/**
+	 * Whether there's still meat to {@code item}. Another mod's animal may eat the last of a stack and leave the item lying
+	 * empty until its own next tick (Alex's Mobs): still alive, and a particle made of nothing stops the server.
+	 */
+	private static boolean edible(ItemEntity item) {
+		return item.isAlive() && !item.getItem().isEmpty();
+	}
+
 	/** Each scavenger's appetite, for {@link #feeding} and the parts it's eating. */
 	private static final java.util.Map<Mob, Hunger> HUNGERS = new WeakHashMap<>();
 	/** Marks the part a scavenger holds in its mouth (it isn't one to keep: see {@link #register}). */
@@ -890,7 +898,7 @@ public final class Scavengers {
 				}
 			}
 			for (ItemEntity item : near) {
-				if (item.isAlive() && item.level() == mob.level() && !sunlit(mob, item.position().add(0.0, 0.5, 0.0))) {
+				if (edible(item) && item.level() == mob.level() && !sunlit(mob, item.position().add(0.0, 0.5, 0.0))) {
 					double distance = item.distanceToSqr(mob);
 					if (distance < best) {
 						best = distance;
@@ -912,13 +920,13 @@ public final class Scavengers {
 
 		@Override
 		public boolean canContinueToUse() {
-			return meat != null && meat.isAlive() && giveUp > 0 && !unable() && !sunCheck(mob);
+			return meat != null && edible(meat) && giveUp > 0 && !unable() && !sunCheck(mob);
 		}
 
 		@Override
 		public void tick() {
 			giveUp--;
-			if (meat == null) {
+			if (meat == null || !edible(meat)) {
 				return;
 			}
 			mob.getLookControl().setLookAt(meat.getX(), meat.getY(), meat.getZ(), 60.0F, 60.0F);
