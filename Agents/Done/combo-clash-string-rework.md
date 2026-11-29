@@ -39,3 +39,10 @@ clash". Plan first, shown in the thread; no code until he OKs it.
 - Part 2 to do: Webbed Fists, Boxing x3, katana forms, Chrono overclocked flurry, Sword Technique, Great Ape swipes,
   Better Combat swings, through `ComboClashCompat.ownSwing` made into a list of move sets; stack on part 1.
 - 2026-11-29 06:04 PR #1 is merged into master; moved to Agents/Done.
+- 2026-11-29: PR #2373 also has held hits (red: through guards, blocks and parries, 6 ticks more wind-up), yellow
+  lunges (through plain blocks, not parries), the Verdant's held stretch and dash-kick stretch, ki-charged held hits.
+  Part 2 handed to another agent (Andy: "the other started already"); this session wrote none of it. Andy's rulings
+  for part 2: his per-set held hits and dash attacks as planned in the thread, and NPC reactions folded in (red: they
+  dodge, their guards/blocks/parries don't stop it; yellow: parry or dodge; white: raise guard as the tell starts, in
+  time it's a parry). Part 2 should build on `claude/combo-clash-string-rework` (`ComboClashCompat.ownSwing`,
+  `beforeHit`, `heldTick`).
