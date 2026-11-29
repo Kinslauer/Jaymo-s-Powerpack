@@ -74,9 +74,8 @@ final class WebBigHead {
 		WebExecutionPose.applyModel(parent, state);
 		WebSuitGrowth.shift(parent, state);
 		parent.head.translateAndRotate(poseStack);
-		collector.order(1).submitModel(head, state, poseStack,
-			RenderTypes.entityCutout(com.jaymospowers.client.costume.CostumeClient.bigTexture(TEXTURE, state)), lightCoords,
-			LivingEntityRenderer.getOverlayCoords(state, 0.0F), com.jaymospowers.client.costume.CostumeClient.bigTint(state), null, state.outlineColor);
+		collector.order(1).submitModel(head, state, poseStack, RenderTypes.entityCutout(WebStrainLook.texture(TEXTURE, state)), lightCoords,
+			LivingEntityRenderer.getOverlayCoords(state, 0.0F), state.outlineColor);
 		collector.order(2).submitModel(head, state, poseStack, RenderTypes.eyes(GLOW), LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
 			state.outlineColor);
 		// (cornered, starving or panicking: the head splits into a crown of petals)

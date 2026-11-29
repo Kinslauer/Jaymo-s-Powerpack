@@ -164,7 +164,7 @@ public final class CostumeCover {
 	 * drawn), any other's read from its two textures.
 	 */
 	static int coverage(com.jaymospowers.costume.CostumeDesign.Cut cut, boolean slim, int torn, Identifier primary, Identifier secondary) {
-		// (a costume torn open shows the skin where it's holed: CostumeTears, CostumeWear)
+		// (a torn costume still covers what it did whole: a rip over the skin opens onto the cloth's dark inside, CostumeTears)
 		int parts = CostumeMesh.covers(cut, slim, torn);
 		return parts >= 0 ? parts : coverage(primary, secondary);
 	}

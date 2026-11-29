@@ -186,112 +186,112 @@ public final class CostumeMesh {
 		int[] wide, thin;
 		switch (cut) {
 			case ORDER_ROBE -> {
-				wide = new int[] {31, 31, 0, 0};
-				thin = new int[] {31, 31, 0, 0};
+				wide = new int[] {31, 31, 31, 31};
+				thin = new int[] {31, 31, 31, 31};
 			}
 			case FIELD_UNIFORM -> {
-				wide = new int[] {31, 31, 0, 0};
-				thin = new int[] {31, 31, 0, 0};
+				wide = new int[] {31, 31, 31, 31};
+				thin = new int[] {31, 31, 31, 31};
 			}
 			case MAN_AT_ARMS -> {
-				wide = new int[] {31, 31, 0, 0};
-				thin = new int[] {31, 31, 0, 0};
+				wide = new int[] {31, 31, 31, 31};
+				thin = new int[] {31, 31, 31, 31};
 			}
 			case BODYSUIT -> {
-				wide = new int[] {31, 31, 0, 0};
-				thin = new int[] {31, 31, 0, 0};
+				wide = new int[] {31, 31, 31, 31};
+				thin = new int[] {31, 31, 31, 31};
 			}
 			case ARMOURED -> {
-				wide = new int[] {31, 31, 0, 0};
-				thin = new int[] {31, 31, 0, 0};
+				wide = new int[] {31, 31, 31, 31};
+				thin = new int[] {31, 31, 31, 31};
 			}
 			case ROBES -> {
-				wide = new int[] {31, 31, 0, 0};
-				thin = new int[] {31, 31, 0, 0};
+				wide = new int[] {31, 31, 31, 31};
+				thin = new int[] {31, 31, 31, 31};
 			}
 			case COAT -> {
-				wide = new int[] {25, 25, 0, 0};
-				thin = new int[] {25, 25, 0, 0};
+				wide = new int[] {25, 25, 25, 25};
+				thin = new int[] {25, 25, 25, 25};
 			}
 			case RAGGED -> {
 				wide = new int[] {0, 0, 0, 0};
 				thin = new int[] {0, 0, 0, 0};
 			}
 			case WEBBED -> {
-				wide = new int[] {31, 31, 0, 0};
-				thin = new int[] {31, 31, 0, 0};
+				wide = new int[] {31, 31, 31, 31};
+				thin = new int[] {31, 31, 31, 31};
 			}
 			case WINDSWEPT -> {
-				wide = new int[] {31, 31, 0, 0};
-				thin = new int[] {31, 31, 0, 0};
+				wide = new int[] {31, 31, 31, 31};
+				thin = new int[] {31, 31, 31, 31};
 			}
 			case DENSE -> {
-				wide = new int[] {31, 31, 0, 0};
-				thin = new int[] {31, 31, 0, 0};
+				wide = new int[] {31, 31, 31, 31};
+				thin = new int[] {31, 31, 31, 31};
 			}
 			case CLOCKWORK -> {
-				wide = new int[] {31, 31, 0, 0};
-				thin = new int[] {31, 31, 0, 0};
+				wide = new int[] {31, 31, 31, 31};
+				thin = new int[] {31, 31, 31, 31};
 			}
 			case BANDOLIER -> {
-				wide = new int[] {31, 31, 0, 0};
-				thin = new int[] {31, 31, 0, 0};
+				wide = new int[] {31, 31, 31, 31};
+				thin = new int[] {31, 31, 31, 31};
 			}
 			case RESONANT -> {
-				wide = new int[] {31, 31, 0, 0};
-				thin = new int[] {31, 31, 0, 0};
+				wide = new int[] {31, 31, 31, 31};
+				thin = new int[] {31, 31, 31, 31};
 			}
 			case TIDAL -> {
-				wide = new int[] {31, 31, 0, 0};
-				thin = new int[] {31, 31, 0, 0};
+				wide = new int[] {31, 31, 31, 31};
+				thin = new int[] {31, 31, 31, 31};
 			}
 			case ASH_WRAPS -> {
-				wide = new int[] {1, 1, 0, 0};
-				thin = new int[] {1, 1, 0, 0};
+				wide = new int[] {1, 1, 1, 1};
+				thin = new int[] {1, 1, 1, 1};
 			}
 			case GI -> {
-				wide = new int[] {24, 24, 0, 0};
-				thin = new int[] {24, 24, 0, 0};
+				wide = new int[] {24, 24, 24, 24};
+				thin = new int[] {24, 24, 24, 24};
 			}
 			case CARAPACE -> {
-				wide = new int[] {31, 31, 0, 0};
-				thin = new int[] {31, 31, 0, 0};
+				wide = new int[] {31, 31, 31, 31};
+				thin = new int[] {31, 31, 31, 31};
 			}
 			case ASSASSIN -> {
-				wide = new int[] {25, 25, 0, 0};
-				thin = new int[] {25, 25, 0, 0};
+				wide = new int[] {25, 25, 25, 25};
+				thin = new int[] {25, 25, 25, 25};
 			}
 			case WRAP_GI -> {
-				wide = new int[] {24, 24, 0, 0};
-				thin = new int[] {24, 24, 0, 0};
+				wide = new int[] {24, 24, 24, 24};
+				thin = new int[] {24, 24, 24, 24};
 			}
 			case SLEEVELESS_GI -> {
-				wide = new int[] {24, 24, 0, 0};
-				thin = new int[] {24, 24, 0, 0};
+				wide = new int[] {24, 24, 24, 24};
+				thin = new int[] {24, 24, 24, 24};
 			}
 			case WEIGHTED_GI -> {
-				wide = new int[] {31, 31, 0, 0};
-				thin = new int[] {31, 31, 0, 0};
+				wide = new int[] {31, 31, 31, 31};
+				thin = new int[] {31, 31, 31, 31};
 			}
 			case BATTLE_ARMOUR -> {
-				wide = new int[] {31, 31, 0, 0};
-				thin = new int[] {31, 31, 0, 0};
+				wide = new int[] {31, 31, 31, 31};
+				thin = new int[] {31, 31, 31, 31};
 			}
 			case PADDED_SUIT -> {
-				wide = new int[] {31, 31, 0, 0};
-				thin = new int[] {31, 31, 0, 0};
+				wide = new int[] {31, 31, 31, 31};
+				thin = new int[] {31, 31, 31, 31};
 			}
 			case STRIPED -> {
-				wide = new int[] {31, 31, 0, 0};
-				thin = new int[] {31, 31, 0, 0};
+				wide = new int[] {31, 31, 31, 31};
+				thin = new int[] {31, 31, 31, 31};
 			}
 			case HARLEQUIN -> {
-				wide = new int[] {31, 31, 0, 0};
-				thin = new int[] {31, 31, 0, 0};
+				wide = new int[] {31, 31, 31, 31};
+				thin = new int[] {31, 31, 31, 31};
 			}
 			case SCALED -> {
-				wide = new int[] {31, 31, 0, 0};
-				thin = new int[] {31, 31, 0, 0};
+				wide = new int[] {31, 31, 31, 31};
+				thin = new int[] {31, 31, 31, 31};
 			}
 			default -> {
 				return -1;

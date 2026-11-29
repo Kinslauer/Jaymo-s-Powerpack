@@ -19,7 +19,9 @@ import org.jspecify.annotations.Nullable;
  * progressing stages"): each pass's sheet cut to the stage it's worn to, from the piece's tear sheet
  * ({@code <piece>_tears.png}, tools/costume_gen: each texel's red is {@link #STEP} times the stage it rips at). Frayed,
  * the first rips are drawn as frayed cloth, darkened; from {@link #OPEN} (torn) they're holes, a darker frayed rim round
- * each, and the skin shows through (CostumeCover reads the same stages). Made once per sheet and stage, as the grime on
+ * each. A rip in a box over the skin (the tear sheet's green) opens onto the cloth's dark inside ({@link #INSIDE}), not
+ * a gap, so the skin stays hidden under the part and never clips through it; a rip in a tail, skirt or cape is a gap you
+ * see through. Made once per sheet and stage, as the grime on
  * dirty armour is (ArmourGrimeTextures), and freed once nothing has drawn it for a while.
  */
 final class CostumeTears {
@@ -27,6 +29,8 @@ final class CostumeTears {
 	static final int STEP = 60, OPEN = 2;
 	/** How dark frayed cloth and a hole's rim are drawn (times the cloth's own). */
 	static final float FRAY = 0.55F;
+	/** How dark the inside of a rip over the skin is drawn (times the cloth's own). */
+	static final float INSIDE = 0.18F;
 	/** Unused this many client ticks: freed. Checked every {@link #SWEEP_TICKS}. */
 	private static final int UNUSED_TICKS = 1200, SWEEP_TICKS = 200;
 
@@ -70,17 +74,24 @@ final class CostumeTears {
 			}
 			int w = cloth.getWidth(), h = cloth.getHeight();
 			NativeImage out = new NativeImage(w, h, false);
-			boolean[] hole = new boolean[w * h];
+			boolean[] hole = new boolean[w * h], inside = new boolean[w * h];
 			for (int y = 0; y < h; y++) {
 				for (int x = 0; x < w; x++) {
 					int at = rips.getPixel(x, y);
 					int rip = ARGB.alpha(at) == 0 ? 0 : ARGB.red(at) / STEP;
 					hole[y * w + x] = rip > 0 && rip <= stage && stage >= OPEN;
+					inside[y * w + x] = hole[y * w + x] && ARGB.green(at) > 0;
 				}
 			}
 			for (int y = 0; y < h; y++) {
 				for (int x = 0; x < w; x++) {
 					int c = cloth.getPixel(x, y);
+					if (inside[y * w + x] && ARGB.alpha(c) != 0) {
+						// over the skin: the cloth's dark inside shows through the rip
+						out.setPixel(x, y, ARGB.color(ARGB.alpha(c), (int)(ARGB.red(c) * INSIDE), (int)(ARGB.green(c) * INSIDE),
+							(int)(ARGB.blue(c) * INSIDE)));
+						continue;
+					}
 					if (hole[y * w + x] || ARGB.alpha(c) == 0) {
 						out.setPixel(x, y, 0);
 						continue;

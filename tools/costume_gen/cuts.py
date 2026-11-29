@@ -539,13 +539,23 @@ def harlequin(slim):
 def scaled(slim):
     """Pattern cut: rows of overlapping scales, the lower edge of each in the secondary; scaled shoulder plates."""
     def z(face, x, y, w, h):
-        row = y // 4
-        sx = (x + (2 if row % 2 else 0)) % 4
-        if y % 4 == 3:
-            return Z(S, MID - 20, 1)  # the scale's lower edge, over the next
-        if sx == 3:
-            return Z(P, MID - 30)
-        return Z(P, MID + (8 if y % 4 == 0 else 0))
+        # fish scales: half circles in staggered rows, each row's rounded lower edges lying over the tops of the row
+        # below (so a texel takes the highest scale that reaches it); lit at the crown, the rim in the secondary
+        if face in ("top", "bottom"):
+            return Z(P, MID + (14 if face == "top" else -50))
+        step, period, radius = 3, 6, 3.4
+        for r in range((y - 4) // step, y // step + 1):
+            top = r * step
+            off = period // 2 if r % 2 else 0
+            cx = round((x - off - (period - 1) / 2.0) / period) * period + off + (period - 1) / 2.0
+            dx, dy = x - cx, y - top
+            dist = (dx * dx + dy * dy) ** 0.5
+            if dy < 0 or dist > radius:
+                continue
+            if dist > radius - 0.9 and dy >= 1.5:
+                return Z(S, MID - 6)  # the rim, along the scale's lower curve
+            return Z(P, MID + 18 - int(dy * 9) - (10 if dx > 1 else 0))
+        return Z(P, MID - 30)
 
     def shoulder(face, x, y, w, h):
         if face in ("top", "bottom"):
@@ -565,26 +575,46 @@ def scaled(slim):
 
 def webbed(slim):
     """Web: a suit webbed all over in the secondary, web gloves, a shooter on each wrist."""
-    def web(cx, cy, step=6):
+    STRAND = Z(S, MID - 20, 1)
+
+    def web(cx, cy, step=5):
+        """A web round (cx, cy): eight spokes, and between them rings drawn as straight chords that sag a little toward
+        the middle, as a real web's do (round rings read as a target, a grid of them as plaid)."""
         def z(face, x, y, w, h):
             dx, dy = x - cx + 0.5, y - cy + 0.5
-            spoke = abs(dx) < 0.7 or abs(dy) < 0.7 or abs(abs(dx) - abs(dy)) < 0.8
-            r = int(math.hypot(dx, dy) + 0.5)
-            if spoke or (r > 2 and r % step == 0):
-                return Z(S, MID - 20, 1)
+            if abs(dx) < 0.6 or abs(dy) < 0.6 or abs(abs(dx) - abs(dy)) < 0.75:
+                return STRAND
+            a = math.atan2(dy, dx)
+            sector = math.pi / 4
+            t = (a % sector) - sector / 2
+            # the chord's distance along its spoke, with the sag: a chord dips toward the centre in its middle
+            r = math.hypot(dx, dy) * math.cos(t) / math.cos(sector / 2) + 0.9 * math.cos(t * 4)
+            if r > 2.5 and abs(r - round(r / step) * step) < 0.5:
+                return STRAND
             return Z(P)
         return z
 
+    def sag(x, y, w, span, rise=3.5):
+        """Strands down a limb at its edges and middle, and between them arcs that sag (a catenary's shape)."""
+        anchors = [0, w // 2, w - 1]
+        if x in anchors:
+            return True
+        lo = max(a for a in anchors if a <= x)
+        hi = min(a for a in anchors if a >= x)
+        u = (x - lo) / max(1, hi - lo) * 2 - 1
+        dip = rise * (1 - u * u)
+        return abs((y - dip) % span) < 0.75
+
     def torso(face, x, y, w, h):
         if face in ("front", "back"):
-            return web(8, 8)(face, x, y, w, h)
-        if face in ("left", "right") and y % 6 == 0:
-            return Z(S, MID - 20, 1)
+            return web(w / 2, 8)(face, x, y, w, h)
+        if face in ("left", "right") and sag(x, y, w, 7):
+            return STRAND
         return Z(P)
 
     def limb(face, x, y, w, h):
-        if face in SIDES and (y % 6 == 2 or x == w // 2):
-            return Z(S, MID - 20, 1)
+        if face in SIDES and sag(x, y + (3 if face in ("left", "right") else 0), w, 7):
+            return STRAND
         return Z(P)
 
     def sleeve(face, x, y, w, h):
@@ -961,8 +991,8 @@ def sleeveless_gi(slim):
 
 
 def weighted_gi(slim):
-    """Z Fighter's weighted gi as battle armour (Andy, 2026-11-29: "make the weighted gi look more like saiyan battle
-    armor"; our own shapes): a fitted undersuit in the primary; a hard chest plate over it in the secondary, rounded over
+    """Z Fighter's weighted gi as battle armour (Andy, 2026-11-29: the weighted gi made into battle armour; our own
+    shapes): a fitted undersuit in the primary; a hard chest plate over it in the secondary, rounded over
     each side of the chest with a ridge down the middle; shoulder straps and a banded skirt of plates at the waist in the
     trim; long gloves and tall boots in the secondary, the boots' toes capped in the trim."""
     def under(face, x, y, w, h):
@@ -1076,8 +1106,24 @@ def battle_armour(slim):
 
 def padded_suit(slim):
     """Z Fighter: a padded bodysuit, quilted all over, a high collar, thick gloves and boots."""
-    q = quilt(P, base=MID, every=4)
-    qs = quilt(S, base=MID - 10, every=3)
+    def diamonds(ch, base, size=6):
+        """Diamond quilting: stitch lines both ways on the diagonal, each puff lit at its upper corner and shaded toward
+        its lower one."""
+        def paint(face, x, y, w, h):
+            if face in ("top", "bottom"):
+                return d(ch, base + (16 if face == "top" else -60))
+            a, b = (x + y) % size, (x - y) % size
+            if a == 0 or b == 0:
+                return d(ch, base - 50)  # the stitches
+            # where in the puff: 0 at its upper corner, 1 at its lower
+            depth = (a + (size - b)) / (2.0 * size)
+            if a == 1 or b == size - 1:
+                return d(ch, base + 24)  # the lit side of the stitch's crease
+            return d(ch, base + 12 - int(depth * 36))
+        return paint
+
+    q = diamonds(P, MID)
+    qs = diamonds(S, MID - 10, 4)
 
     def collar(face, x, y, w, h):
         if face == "top":
@@ -1093,11 +1139,30 @@ def padded_suit(slim):
 
 def carapace(slim):
     """Xenoform: a segmented shell, ridged and darker between segments, spine ridges down the back, a shoulder shell."""
+    SEGMENTS = (0, 6, 11, 15, 19, 22, 24)  # where each plate begins (texels), longer high up, shorter low down
+
     def z(face, x, y, w, h):
-        if y % 6 == 5:
-            return Z(S, MID - 70)  # between the segments
+        """Overlapping shell plates: each one's lower edge comes to a point in the middle of the face (a chevron), lit
+        along its upper edge, shaded toward its lower one, with a dark gap where it overlaps the next; a ridge runs down
+        the middle of the front and back."""
+        if face in ("top", "bottom"):
+            return Z(P, MID + (16 if face == "top" else -60), 1)
+        mid = (w - 1) / 2.0
+        point = 4.0 - abs(x - mid) * 8.0 / max(1.0, w)  # how far the chevron dips here
+        yy = y - point
+        k = 0
+        while k + 1 < len(SEGMENTS) and yy >= SEGMENTS[k + 1]:
+            k += 1
+        top, bottom = SEGMENTS[k], SEGMENTS[min(k + 1, len(SEGMENTS) - 1)]
+        into = (yy - top) / max(1.0, bottom - top)
+        if bottom - yy < 1.5 and k + 1 < len(SEGMENTS) - 1:
+            return Z(S, MID - 80)  # the gap under the plate's edge
+        if face in ("front", "back") and abs(x - mid) < 0.6:
+            return Z(P, MID + 20 - int(into * 20), 1)  # the ridge
+        if into < 0.2:
+            return Z(P, MID + 26, 1)
         edge = face in SIDES and (x == 0 or x == w - 1)
-        return Z(P, MID - (20 if edge else 0) - (y % 6) * 4, 1)
+        return Z(P, MID + 6 - int(into * 44) - (14 if edge else 0), 1)
 
     def ridge(face, x, y, w, h):
         if face == "top":

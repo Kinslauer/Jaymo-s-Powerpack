@@ -115,6 +115,10 @@ final class WebSymbioteLayer extends RenderLayer<AvatarRenderState, PlayerModel>
 		}
 		PlayerModel suit = slim ? this.suitSlim : this.suitWide;
 		coloredCutoutModelCopyLayerRender(suit, WebStrainLook.texture(TEXTURE, state), poseStack, collector, lightCoords, state, -1, 1);
+		Identifier emblem = com.jaymospowers.client.costume.SymbioteEmblem.suit(state);
+		if (emblem != null) {
+			coloredCutoutModelCopyLayerRender(suit, emblem, poseStack, collector, lightCoords, state, -1, 2);
+		}
 		// (the plain suit has no tongue: Andy, "I'd also like the tounge to be kept to the large suit"; Consume's maw
 		// still has its own while it eats, WebMouthLayer, and it licks its chops a few times just after)
 		if (!state.isInvisible && !WebSymbioteClient.ownFirstPerson(state) && state.getData(WebSymbioteClient.EATING) == null
@@ -138,9 +142,12 @@ final class WebSymbioteLayer extends RenderLayer<AvatarRenderState, PlayerModel>
 			}
 			return;
 		}
-		// (a host's costume made its suit: the big body in the costume's colour, CostumeClient.BIG)
-		coloredCutoutModelCopyLayerRender(this.hulk, com.jaymospowers.client.costume.CostumeClient.bigTexture(WebHulk.TEXTURE, state), poseStack,
-			collector, lightCoords, state, com.jaymospowers.client.costume.CostumeClient.bigTint(state), 1);
+		coloredCutoutModelCopyLayerRender(this.hulk, WebStrainLook.texture(WebHulk.TEXTURE, state), poseStack, collector, lightCoords, state, -1, 1);
+		// (a host's costume made its suit: the costume's emblem large across its chest and back, SymbioteEmblem)
+		Identifier emblem = com.jaymospowers.client.costume.SymbioteEmblem.hulk(state);
+		if (emblem != null) {
+			coloredCutoutModelCopyLayerRender(this.hulk, emblem, poseStack, collector, lightCoords, state, -1, 2);
+		}
 		WebBigHead.submit(poseStack, collector, lightCoords, state, this.getParentModel(), this.bigHead);
 	}
 

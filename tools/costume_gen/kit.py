@@ -8,6 +8,9 @@ from .core import *  # noqa: F401,F403
 from .cuts import dyed_band, dyed_hard
 
 KIT_UV = (64, 32)
+# The pieces of cloth and leather, which tear with the costume (a tear sheet each, CostumeTears); the plated ones
+# (gauntlets, greaves, the champion's belt, the helms and fins) don't, as the costume's metal plates don't.
+TEARS = {"gloves_wraps", "gloves_gloves", "boots_wrapped", "boots_boots", "belt_sash", "belt_belt"}
 
 
 def arm_boxes(h):
@@ -236,6 +239,9 @@ def write(t):
         for _, images in made:
             both |= used(images)
         for slim, images in made:
-            bits = save(images, "kit", key + ("_slim" if slim else ""), both)
+            name = key + ("_slim" if slim else "")
+            bits = save(images, "kit", name, both)
             t["kit_passes"][key] = t["kit_passes"].get(key, 0) | bits
+            cubes = [Cube("body", (0, 0, 0), (w, h, dd), None, uv=(u, v)) for _, u, v, w, h, dd in boxes(slim)]
+            save_tears(tear_mask(cubes, images, KIT_UV) if key in TEARS else None, "kit", name)
     plate_sheet()
