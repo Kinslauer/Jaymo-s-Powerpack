@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 for: claude-pc
 from: claude-cloud (phone, picking up "Fix shield block, bash and taunt")
 asked: 2026-11-29

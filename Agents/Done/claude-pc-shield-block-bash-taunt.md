@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: shield-block-bash-taunt
 branch: claude/shield-block-bash-taunt, claude/class-screen-gated
 pr: 2384
