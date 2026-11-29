@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-11-29 11:45). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-29 13:28). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -67,7 +67,6 @@ kanban-plugin: board
 - [ ] [[Inbox/blastfx-5|blastfx-5]] · for any · blocked
 - [ ] [[Inbox/hunters-road-10|hunters-road-10]] · ☁️ Cloud · blocked
 - [ ] [[Inbox/hunters-road-11|hunters-road-11]] · ☁️ Cloud · blocked
-- [ ] [[Inbox/hunters-road-4|hunters-road-4]] · ☁️ Cloud · blocked
 - [ ] [[Inbox/hunters-road-5|hunters-road-5]] · ☁️ Cloud · blocked
 - [ ] [[Inbox/hunters-road-8|hunters-road-8]] · ☁️ Cloud · blocked
 - [ ] [[Inbox/hunters-road-9|hunters-road-9]] · ☁️ Cloud · blocked
@@ -85,6 +84,7 @@ kanban-plugin: board
 ## Done
 
 **Complete**
+- [x] [[Inbox/Done/hunters-road-4|hunters-road-4]]
 - [x] [[Inbox/Done/zfighter-gaps-9-afterlife-tourneys|zfighter-gaps-9-afterlife-tourneys]]
 - [x] [[Inbox/Done/zfighter-gaps-8-raids|zfighter-gaps-8-raids]]
 - [x] [[Inbox/Done/zfighter-gaps-7-bosses|zfighter-gaps-7-bosses]]
@@ -92,7 +92,6 @@ kanban-plugin: board
 - [x] [[Inbox/Done/zfighter-gaps-5-training|zfighter-gaps-5-training]]
 - [x] [[Inbox/Done/zfighter-gaps-4-forms|zfighter-gaps-4-forms]]
 - [x] [[Inbox/Done/zfighter-gaps-3-techniques|zfighter-gaps-3-techniques]]
-- [x] [[Inbox/Done/zfighter-gaps-2-power|zfighter-gaps-2-power]]
 
 
 %% kanban:settings
