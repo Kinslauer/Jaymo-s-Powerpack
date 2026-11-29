@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-11-29 22:28). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-29 17:39). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -81,14 +81,14 @@ kanban-plugin: board
 ## Done
 
 **Complete**
+- [x] [[Inbox/Done/scavenger-empty-meat-particle-crash|scavenger-empty-meat-particle-crash]]
+- [x] [[Inbox/Done/block-choice-box|block-choice-box]]
 - [x] [[Inbox/Done/wrist-table-ui-mockup|wrist-table-ui-mockup]]
 - [x] [[Inbox/Done/villager-dialogue-talk|villager-dialogue-talk]]
 - [x] [[Inbox/Done/village-mods-9-own-company|village-mods-9-own-company]]
 - [x] [[Inbox/Done/village-mods-8-swamp-goblins|village-mods-8-swamp-goblins]]
 - [x] [[Inbox/Done/village-mods-7-ctov-tidal-towns|village-mods-7-ctov-tidal-towns]]
 - [x] [[Inbox/Done/village-mines-job-buildings|village-mines-job-buildings]]
-- [x] [[Inbox/Done/varasuchus-geckolib|varasuchus-geckolib]]
-- [x] [[Inbox/Done/vanilla-plus-l-carts-check|vanilla-plus-l-carts-check]]
 
 
 %% kanban:settings
