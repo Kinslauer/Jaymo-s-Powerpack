@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-11-28 20:08). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-28 20:11). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -28,9 +28,8 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
-- [ ] [[Inbox/scavenger-empty-meat-particle-crash|scavenger-empty-meat-particle-crash]] · 💻 Odysseus · claimed
 - [ ] [[Inbox/theo-combat-final-hit-knockback|theo-combat-final-hit-knockback]] · 🍇 Bacchus · claimed
-- [ ] [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]] · 💻 Odysseus · running
+- [ ] [[Inbox/scavenger-empty-meat-particle-crash|scavenger-empty-meat-particle-crash]] · 💻 Odysseus · claimed
 
 
 ## In review
