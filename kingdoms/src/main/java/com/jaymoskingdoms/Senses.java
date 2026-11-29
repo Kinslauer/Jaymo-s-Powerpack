@@ -1210,7 +1210,7 @@ public final class Senses {
 	static float sneakAttack(LivingEntity target, DamageSource source) {
 		if (CombatArts.striking() || target instanceof Player || !(source.getEntity() instanceof ServerPlayer sp)
 			|| source.getDirectEntity() != sp || !source.is(DamageTypes.PLAYER_ATTACK) || sp.isSpectator() || target == sp
-			|| HiddenBlade.is(sp.getMainHandItem()) && !HiddenBlade.skilled(sp) || !unaware(target, sp)) {
+			|| !unaware(target, sp)) {
 			return 0.0F;
 		}
 		int rank = Skills.rank(sp, Skills.Perk.SNEAK_ATTACK);
@@ -1230,7 +1230,7 @@ public final class Senses {
 	static float backstabbed(LivingEntity target, DamageSource source, float amount) {
 		if (CombatArts.striking() || !(target instanceof Mob mob) || !sensing(mob) || boss(mob) || !(source.getEntity() instanceof ServerPlayer sp)
 			|| source.getDirectEntity() != sp || !source.is(DamageTypes.PLAYER_ATTACK) || sp.isSpectator() || mob.getTarget() == sp
-			|| mob instanceof TamableAnimal tame && tame.isOwnedBy(sp) || HiddenBlade.is(sp.getMainHandItem()) && !HiddenBlade.skilled(sp)
+			|| mob instanceof TamableAnimal tame && tame.isOwnedBy(sp)
 			|| Skills.rank(sp, Skills.Perk.SNEAK_ATTACK) > 0 || Classes.is(sp, Classes.PlayerClass.THIEF) || Commandments.forbids(sp, "sneak_attack")
 			|| !mob.isAlive() || !fromRear(mob, sp) || cooling(mob, source)) {
 			return amount;

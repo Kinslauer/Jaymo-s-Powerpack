@@ -6,9 +6,10 @@ import java.util.UUID;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
- * The stealth kill (Jaymo's Powers' {@code Finishers}: sneak + hold attack behind someone on their feet who never saw you,
- * a weapon in hand) is everyone's; the Rogue's Arts on Stealth's fourth page make it better. Powers reads Quick Work (a
- * shorter hold), Silent Snap (bare hands) and Bigger Game (bigger foes) by key; what's left is here: each kill counts as an
+ * The stealth kill (Jaymo's Powers' {@code Finishers}: sneak + a click of attack behind someone on their feet who never
+ * saw you, a weapon or bare hands, while the prompt shows it) is everyone's; the Rogue's Arts on Stealth's fourth page make
+ * it better. Powers reads Bigger Game (bigger foes) by key (Quick Work and Silent Snap did a hold and bare hands, which
+ * are gone and everyone's since 2026-11-29); what's left is here: each kill counts as an
  * assassination for Stealth experience ({@link Skills#assassination}), and with Into the Dark the one who did it is seen
  * far less for a while after ({@link #sight}, from {@link Senses}), long enough to slip away or reach the next.
  */

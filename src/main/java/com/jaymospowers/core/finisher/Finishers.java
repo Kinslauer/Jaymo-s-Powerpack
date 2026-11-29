@@ -194,16 +194,22 @@ public final class Finishers {
 	/** (0.18.97) Quiet Word's choke hold: how far round behind them you must be (degrees off the way they face). */
 	static final float BEHIND_DEGREES = 110.0F;
 	/**
-	 * The stealth kill, everyone's ({@link #stealthKind}): sneak + hold attack from behind ({@link #BEHIND_DEGREES}) on one
-	 * on their feet who hasn't noticed you, a weapon in hand, and they die where they stand, quietly. How long the hold is
-	 * at each rank of Kingdoms' Quick Work (ticks: none, one, two), and the biggest one it takes at each rank of Bigger Game:
-	 * most health, tallest and widest (blocks). Bare hands do it only with Silent Snap; Into the Dark is Kingdoms' own.
+	 * The stealth kill, everyone's ({@link #stealthKind}): sneak + a click of attack while the prompt shows it ({@link
+	 * Click}; Andy, 2026-11-29, it was a hold) from behind ({@link #BEHIND_DEGREES}) on one on their feet who hasn't noticed
+	 * you, a weapon or bare hands (Andy: "the kill should be unlocked"), and they die where they stand, quietly. The biggest
+	 * one it takes at each rank of Kingdoms' Bigger Game: most health, tallest and widest (blocks). Into the Dark is
+	 * Kingdoms' own.
 	 */
-	public static final int[] STEALTH_HOLD = {HOLD_TICKS, 20, 10};
 	static final float[] STEALTH_HEALTH = {40.0F, 80.0F, 150.0F};
 	static final float[] STEALTH_HEIGHT = {2.5F, 3.2F, 4.2F}, STEALTH_WIDTH = {1.0F, 1.6F, 2.2F};
-	/** The Kingdoms (Stealth, Rogue's Arts) perks that better it. */
-	static final String QUICK_WORK = "quick_work", BIGGER_GAME = "bigger_game", SILENT_SNAP = "silent_snap";
+	/**
+	 * Andy (2026-11-29): "Sneak right click should be the new stealth takedown bind, and only accesible when the prompt shows
+	 * ... Shift right click can be non lethal, and shift left click a stealth kill ... the takedown goes for anyone unseen
+	 * behind an enemy". How long the takedown leaves them out cold (ticks).
+	 */
+	static final int TAKEDOWN_OUT_TICKS = 1200;
+	/** The Kingdoms (Stealth, Rogue's Arts) perk that betters it. */
+	static final String BIGGER_GAME = "bigger_game";
 	/** Put on the player for each stealth kill, for Kingdoms (its Stealth experience and Into the Dark); taken off as it's read. */
 	public static final String STEALTH_KILL_TAG = "jaymospowers_stealth_kill";
 	/** A small body, finished with a blade, is sliced ({@link Kind#SLICE}): at most this tall and this wide standing (blocks, at its scale). */
@@ -349,8 +355,13 @@ public final class Finishers {
 		S_BLADE(28, new int[] {14}, Strike.SILENT),
 		/** Lights Out: a hand on the shoulder, the weapon raised, one blow to the back of the head, and them let down. */
 		S_BLUNT(26, new int[] {13}, Strike.SILENT),
-		/** (Silent Snap) Bare hands: both on the head from behind, one sharp twist, and them let down. */
+		/** Bare hands: both on the head from behind, one sharp twist, and them let down. */
 		S_SNAP(26, new int[] {14}, Strike.SILENT),
+		/**
+		 * The stealth takedown, nobody dies of it ({@link #takedownable}): an arm hooked round the throat from behind, held
+		 * till they go limp, and them let down out cold ({@link #TAKEDOWN_OUT_TICKS}). Its one beat is the knockout.
+		 */
+		S_TAKEDOWN(30, new int[] {24}, Strike.SILENT),
 		// ---- drop attacks ({@link DropAttacks}): a player who falls onto a foe lands on them, and they're down -----------------
 		/** Driven Down, a blade's: landed on one knee on their back, arms out, the blade raised point down and driven through. */
 		D_BLADE(36, new int[] {3, 16}, Strike.STAB),
@@ -474,6 +485,8 @@ public final class Finishers {
 		long choosing = -1L;
 		/** (0.19.78) A double click filled it at once: it stands though attack is let go, and ends if it can't go on. */
 		boolean rushed;
+		/** A single click ({@link Click}) filled it: it plays out though attack is already let go. */
+		boolean tapped;
 
 		Hold(LivingEntity body, long start) {
 			this.body = body;
@@ -502,6 +515,22 @@ public final class Finishers {
 
 		@Override
 		public Type<Rush> type() {
+			return TYPE;
+		}
+	}
+
+	/**
+	 * Client → server: one click on this entity (its id), sent only while the context prompt shows it (Andy, 2026-11-29:
+	 * "only accesible when the prompt shows, so there arent mis inputs"). {@code lethal}: attack, the execution of someone
+	 * down or, sneaking, the stealth kill; else use, sneaking: the stealth takedown.
+	 */
+	public record Click(int target, boolean lethal) implements CustomPacketPayload {
+		public static final Type<Click> TYPE = new Type<>(JaymosPowers.id("finisher_click"));
+		public static final StreamCodec<ByteBuf, Click> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Click::target,
+			ByteBufCodecs.BOOL, Click::lethal, Click::new);
+
+		@Override
+		public Type<Click> type() {
 			return TYPE;
 		}
 	}
@@ -646,6 +675,9 @@ public final class Finishers {
 		// (0.19.78) the three bars, and the double click that fills them at once
 		PayloadTypeRegistry.serverboundPlay().register(Rush.TYPE, Rush.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Rush.TYPE, (payload, ctx) -> rushed(ctx.player(), payload.target()));
+		// one click: the execution, the stealth kill, the stealth takedown
+		PayloadTypeRegistry.serverboundPlay().register(Click.TYPE, Click.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(Click.TYPE, (payload, ctx) -> struck(ctx.player(), payload.target(), payload.lethal()));
 		PayloadTypeRegistry.clientboundPlay().register(Charge.TYPE, Charge.CODEC);
 		// (0.18.97) question or kill
 		PayloadTypeRegistry.clientboundPlay().register(Choose.TYPE, Choose.CODEC);
@@ -808,7 +840,7 @@ public final class Finishers {
 	 * (0.15.116) The move {@code player} plays with {@code stack}: its kind's, but a gun with no round in it (Andy: "with no
 	 * ammunition it should just run though with the blade") runs them through with the bayonet, the sword's Run Through.
 	 */
-	static @Nullable Kind move(Player player, ItemStack stack) {
+	public static @Nullable Kind move(Player player, ItemStack stack) {
 		if (stack.isEmpty()) {
 			return Kind.FIST;
 		}
@@ -989,7 +1021,7 @@ public final class Finishers {
 	}
 
 	/** Whether {@code player} may finish {@code body}: downed, not themselves, not someone's tamed animal, and not already being finished. */
-	static boolean finishable(Player player, Entity entity) {
+	public static boolean finishable(Player player, Entity entity) {
 		return entity instanceof LivingEntity body && body != player && body.isAlive() && (helpless(body) || Prompts.open(body)) && !Carry.isCarried(body)
 			&& !(body instanceof TamableAnimal tame && tame.isTame()) && !(body instanceof AbstractHorse horse && horse.isTamed())
 			&& !targeted(body);
@@ -1056,6 +1088,37 @@ public final class Finishers {
 		}
 	}
 
+	/**
+	 * One click ({@link Click}) on {@code id}: someone down for it is executed at once (the same checks as a full hold, no
+	 * choice to question: that stays the hold's); sneaking, one on their feet who never saw you is the stealth kill
+	 * ({@code lethal}) or the takedown.
+	 */
+	private static void struck(ServerPlayer player, int id, boolean lethal) {
+		if (player.isSpectator() || Downed.isDowned(player) || busy(player) || !(player.level() instanceof ServerLevel level)
+			|| !(level.getEntity(id) instanceof LivingEntity body) || body == player || !player.isWithinEntityInteractionRange(body, SLACK)) {
+			return;
+		}
+		if (!lethal) {
+			if (player.isShiftKeyDown() && takedownable(player, body) && unaware(player, body)) {
+				HOLDING.remove(player.getUUID());
+				begin(level, player, body, Kind.S_TAKEDOWN);
+			}
+			return;
+		}
+		if (finishable(player, body)) {
+			Hold hold = new Hold(body, level.getGameTime() - HOLD_TICKS);
+			hold.rushed = true;
+			hold.tapped = true;
+			HOLDING.put(player.getUUID(), hold);
+			return;
+		}
+		Kind kind = stealthKind(player);
+		if (kind != null && player.isShiftKeyDown() && stealthKillable(player, body) && unaware(player, body)) {
+			HOLDING.remove(player.getUUID());
+			begin(level, player, body, kind);
+		}
+	}
+
 	private static void holds(MinecraftServer server) {
 		if (HOLDING.isEmpty()) {
 			return;
@@ -1082,11 +1145,8 @@ public final class Finishers {
 			// players") on someone down, a hold of attack is the execution with no sneak; taking one on their feet from behind
 			// (and the hit streak's quick kill, above) still wants sneak, so a held swing in a fight stays a swing
 			boolean choke = player.isShiftKeyDown() && !finishable(player, hold.body) && chokeable(player, hold.body) && unaware(player, hold.body);
-			// the stealth kill, everyone's: one on their feet who never saw you, taken from behind with a weapon in hand
-			// (Quiet Word's choke, above, is the empty hand's, so the two never ask for the same hold)
-			boolean stealth = !choke && player.isShiftKeyDown() && !finishable(player, hold.body) && stealthKillable(player, hold.body)
-				&& unaware(player, hold.body);
-			if (!player.isWithinEntityInteractionRange(hold.body, SLACK) || !finishable(player, hold.body) && !choke && !stealth) {
+			// (the stealth kill is a click now, not this hold: struck)
+			if (!player.isWithinEntityInteractionRange(hold.body, SLACK) || !finishable(player, hold.body) && !choke) {
 				// (still on their feet, or not yet in reach: it counts from when they're down in front of you)
 				if (hold.rushed) {
 					// ((0.19.78) a double click that came to nothing: no hold left to count)
@@ -1102,24 +1162,6 @@ public final class Finishers {
 					begin(level, player, hold.body, Kind.Q_CHOKE);
 				} else {
 					ServerPlayNetworking.send(player, new Charge(hold.body.getId(), (int) (now - hold.start), true));
-				}
-				continue;
-			}
-			if (stealth) {
-				// (Quick Work shortens it: the bars fill as fast, so they're drawn against the full hold)
-				int need = stealthHold(player);
-				long held = now - hold.start;
-				Kind kind = stealthKind(player);
-				if (held >= need && kind != null) {
-					it.remove();
-					begin(level, player, hold.body, kind);
-					Playing playing = PLAYING.get(player.getUUID());
-					if (hold.rushed && playing != null && playing.body == hold.body) {
-						// (a double click's: it plays only while that click is held, as every one does)
-						playing.held = true;
-					}
-				} else {
-					ServerPlayNetworking.send(player, new Charge(hold.body.getId(), (int) Math.min(HOLD_TICKS, held * HOLD_TICKS / Math.max(1, need)), false));
 				}
 				continue;
 			}
@@ -1182,7 +1224,7 @@ public final class Finishers {
 				it.remove();
 				kill(level, player, hold.body);
 				Playing playing = PLAYING.get(player.getUUID());
-				if (hold.rushed && playing != null && playing.body == hold.body) {
+				if (hold.rushed && !hold.tapped && playing != null && playing.body == hold.body) {
 					// (0.19.78) the double click's: it plays only while that click is held
 					playing.held = true;
 				}
@@ -1293,7 +1335,7 @@ public final class Finishers {
 			|| !KingdomsQuestioning.questionable(body) || !questionPerk(player, QUIET_PERK)) {
 			return false;
 		}
-		// (a weapon in hand makes it the stealth kill: the choke hold is the empty hand's, Silent Snap's too)
+		// (a weapon in hand: the choke hold is the empty hand's; an empty hand's click is still the stealth kill)
 		if (!player.getMainHandItem().isEmpty() && stealthKind(player) != null) {
 			return false;
 		}
@@ -1308,13 +1350,13 @@ public final class Finishers {
 
 	/**
 	 * The stealth kill {@code player}'s main hand makes: a blade's {@link Kind#S_BLADE}, anything else that finishes anyone
-	 * ({@link #move}: a club, a bow, a gun, a tool that wears) {@link Kind#S_BLUNT}, bare hands {@link Kind#S_SNAP} with
-	 * Kingdoms' Silent Snap; null with a torch or a loaf, or bare hands without it. No Executioner: it's everyone's.
+	 * ({@link #move}: a club, a bow, a gun, a tool that wears) {@link Kind#S_BLUNT}, bare hands {@link Kind#S_SNAP}; null
+	 * with a torch or a loaf. No Executioner, no perk: it's everyone's.
 	 */
 	public static @Nullable Kind stealthKind(Player player) {
 		ItemStack stack = player.getMainHandItem();
 		if (stack.isEmpty()) {
-			return questionPerk(player, SILENT_SNAP) ? Kind.S_SNAP : null;
+			return Kind.S_SNAP;
 		}
 		Kind kind = kind(stack);
 		if (kind == Kind.FIST && !stack.isDamageableItem()) {
@@ -1366,11 +1408,6 @@ public final class Finishers {
 		}
 	}
 
-	/** How long {@code player} holds attack for a stealth kill (ticks): shorter with Quick Work. */
-	public static int stealthHold(Player player) {
-		return STEALTH_HOLD[Mth.clamp(perkRank(player, QUICK_WORK), 0, STEALTH_HOLD.length - 1)];
-	}
-
 	/**
 	 * Whether {@code player} could take {@code entity} with a stealth kill from where they stand (sneaking aside, which the
 	 * hold asks for): a monster or a person (not a player, an animal, a boss or someone's pet), on their feet, awake and not
@@ -1390,6 +1427,20 @@ public final class Finishers {
 			return false;
 		}
 		return behind(player, body);
+	}
+
+	/**
+	 * Whether {@code player} could take {@code entity} down from where they stand with the stealth takedown ({@link
+	 * Kind#S_TAKEDOWN}; sneaking aside, which the click asks for): anyone's, with anything in hand. The same people as the
+	 * stealth kill (a monster or a person on their feet, awake, not riding, not a boss or someone's pet), any size that can
+	 * be laid out cold ({@link Downed#downable}, {@link Downed#stunnable}), with {@code player} behind them. Also asked on
+	 * the client for the prompt; the server asks {@link #unaware} too.
+	 */
+	public static boolean takedownable(Player player, Entity entity) {
+		return entity instanceof Mob body && body.isAlive() && !helpless(body) && !targeted(body) && !Carry.isCarried(body) && !body.isSleeping()
+			&& !body.isPassenger() && !com.jaymospowers.core.wounds.Mortality.boss(body) && !(body instanceof TamableAnimal tame && tame.isTame())
+			&& (body instanceof net.minecraft.world.entity.monster.Enemy || Carry.isVillager(body) || DarktideStatus.humanoid(body))
+			&& (Downed.downable(body) || Downed.stunnable(body)) && !swornFaceToFace(player) && behind(player, body);
 	}
 
 	/**
@@ -1605,7 +1656,9 @@ public final class Finishers {
 				continue;
 			}
 			for (int beat : kind.beats) {
-				if (t == beat && present) {
+				if (t == beat && present && kind == Kind.S_TAKEDOWN) {
+					takenDown(level, player, body);
+				} else if (t == beat && present) {
 					blow(level, player, body, kind, beat == kind.kill() && !DROP_SPARED.contains(player.getUUID()));
 				}
 			}
@@ -1619,6 +1672,13 @@ public final class Finishers {
 				end(player, body);
 			}
 		}
+	}
+
+	/** The takedown's beat ({@link Kind#S_TAKEDOWN}): they go limp in the hold, out cold, and nobody near hears much. */
+	private static void takenDown(ServerLevel level, ServerPlayer player, LivingEntity body) {
+		level.playSound(null, body.getX(), body.getEyeY(), body.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, 0.5F, 0.7F);
+		level.playSound(null, body.getX(), body.getEyeY(), body.getZ(), SoundEvents.PLAYER_BREATH, SoundSource.PLAYERS, 0.3F, 0.6F);
+		Downed.knockOut(level, body, TAKEDOWN_OUT_TICKS, true, "message.jaymospowers.takedown.out");
 	}
 
 	/** One of the finisher's blows: the sound and the gore, the body jolting; the last one is their death. */

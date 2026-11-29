@@ -136,6 +136,7 @@
 		"CarryUseMixin",
 		"OffhandPunchUseMixin",
 		"ProneHaulUseMixin",
+		"TakedownUseMixin",
 		"ContainerScreenAccessor",
 		"CostumeAvatarRendererMixin",
 		"GiftedCostumeEntityRenderDispatcherMixin",

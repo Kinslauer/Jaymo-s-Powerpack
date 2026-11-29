@@ -1,5 +1,6 @@
 package com.jaymospowers.client.finisher;
 
+import com.jaymospowers.client.hud.ContextHints;
 import com.jaymospowers.core.finisher.Finishers;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -34,6 +35,13 @@ import net.minecraft.world.phys.EntityHitResult;
  * sneaking with the crosshair on the same one, ask for it at once ({@link Finishers.Rush}), and the second press must stay
  * held till the killing blow: let go before and it's called off ({@link #rushHeld}). The hands stay the hold's till
  * attack is let go after the bars ({@link #locked}), as {@code HeldInput} did for the old action-bar dots.
+ * <p>
+ * Andy (2026-11-29): "shift left click a stealth kill ... and the same for executions, it should now prompt with a red
+ * outline so players know its deadly". A click of attack (let go within {@link #TAP_TICKS}) on someone down is the
+ * execution, and sneaking behind one on their feet who never saw you the stealth kill ({@link Finishers.Click}), only
+ * while the context prompt shows that line ({@link ContextHints#shows}). Holding on someone down still fills the bars
+ * (and puts the choice to question); the stealth kill has no hold any more. Sneak + use there is the stealth takedown
+ * ({@link #takedownUse}).
  */
 public final class FinisherClient {
 	/** Who attack was last said to be held on (entity id), or -1. */
@@ -59,14 +67,10 @@ public final class FinisherClient {
 	private static int pressedAt = Integer.MIN_VALUE / 2, pressedOn = -1;
 	/** (0.19.78) A double click was sent and its press is still held: letting go is told to the server (it calls it off). */
 	private static boolean rushHeld;
-	/**
-	 * A press on someone you could take with a stealth kill is held back (it would wake them); let go within this many ticks
-	 * it was a tap, and the blow is thrown then (your sneak attack), as if nothing had held it.
-	 */
+	/** A press of attack let go within this many ticks is a click: the execution or the stealth kill ({@link Finishers.Click}). */
 	static final int TAP_TICKS = 5;
-	/** A press held back for the stealth kill, on whom (entity id, -1 none); and whether the late blow is being thrown now. */
+	/** The last press of attack on someone: on whom (entity id, -1 none), and when (client ticks). */
 	private static int tapOn = -1, tapAt;
-	private static boolean tapping;
 
 	private FinisherClient() {
 	}
@@ -104,19 +108,15 @@ public final class FinisherClient {
 			sent = -1;
 		}
 		if (pressed && player != null && minecraft.gui.screen() == null && minecraft.hitResult instanceof EntityHitResult hit
-			&& hit.getEntity() instanceof LivingEntity body && stealthOnly(player, body)) {
-			// (a press on someone you could take from behind: held back till it's clear whether it's a tap or the hold)
+			&& hit.getEntity() instanceof LivingEntity body) {
 			tapOn = body.getId();
 			tapAt = ticks;
 		}
-		if (released && tapOn >= 0 && ticks - tapAt <= TAP_TICKS && player != null && minecraft.gui.screen() == null && !Finishers.busy(player)) {
-			// a tap after all: the blow goes now, whatever held it back
-			tapping = true;
-			try {
-				((com.jaymospowers.client.mixin.MinecraftAttackInvoker) minecraft).jaymospowers$startAttack();
-			} finally {
-				tapping = false;
-			}
+		if (released && tapOn >= 0 && ticks - tapAt <= TAP_TICKS && player != null && minecraft.gui.screen() == null && !Finishers.busy(player)
+			&& minecraft.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof LivingEntity body && body.getId() == tapOn
+			&& clickKills(player, body)) {
+			// a click: the execution, or the stealth kill, as the prompt said
+			ClientPlayNetworking.send(new Finishers.Click(body.getId(), true));
 		}
 		if (!down) {
 			tapOn = -1;
@@ -246,8 +246,39 @@ public final class FinisherClient {
 	}
 
 	/**
+	 * Whether a click of attack on {@code body} is a kill now: someone down, with the execution's line showing, or, sneaking,
+	 * the stealth kill's ({@link ContextHints#shows}).
+	 */
+	private static boolean clickKills(LocalPlayer player, LivingEntity body) {
+		if (down(body)) {
+			return ContextHints.shows(ContextHints.EXECUTE);
+		}
+		return player.isShiftKeyDown() && Finishers.stealthKillable(player, body) && ContextHints.shows(ContextHints.STEALTH_KILL);
+	}
+
+	/**
+	 * (from {@code TakedownUseMixin}) A press of use, sneaking, with the crosshair on one you could take down from behind
+	 * ({@link Finishers#takedownable}, not after you): it's the takedown's, never a use (true). Asked for only while the
+	 * prompt shows it (Andy, 2026-11-29: "only accesible when the prompt shows, so there arent mis inputs"); before that
+	 * the press does nothing. Pickpocketing on the same keys gives way to it (Andy: "Takedown wins").
+	 */
+	public static boolean takedownUse(Minecraft minecraft) {
+		LocalPlayer player = minecraft.player;
+		if (player == null || !player.isShiftKeyDown() || player.isSpectator() || minecraft.gui.screen() != null || Finishers.busy(player)
+			|| !(minecraft.hitResult instanceof EntityHitResult hit) || !(hit.getEntity() instanceof LivingEntity body)
+			|| !player.isWithinEntityInteractionRange(body, 0.0) || body instanceof net.minecraft.world.entity.Mob mob && mob.isAggressive()
+			|| !Finishers.takedownable(player, body)) {
+			return false;
+		}
+		if (ContextHints.shows(ContextHints.TAKEDOWN)) {
+			ClientPlayNetworking.send(new Finishers.Click(body.getId(), false));
+		}
+		return true;
+	}
+
+	/**
 	 * Whether sneaking with the crosshair on {@code body} is the stealth kill's alone: not someone down, not Quiet Word's
-	 * choke, not a quick kill. Then a tap still lands a blow ({@link #TAP_TICKS}); only the hold is the kill.
+	 * choke, not a quick kill. Then attack is the kill's click, never a blow.
 	 */
 	private static boolean stealthOnly(LocalPlayer player, LivingEntity body) {
 		return player.isShiftKeyDown() && !down(body) && !Finishers.chokeable(player, body) && !Finishers.quickKillable(player, body)
@@ -261,8 +292,7 @@ public final class FinisherClient {
 	 */
 	public static boolean holdsAttack(Minecraft minecraft) {
 		LocalPlayer player = minecraft.player;
-		if (player == null || player.isSpectator() || tapping) {
-			// (the stealth kill's held-back tap, thrown late, is a blow like any)
+		if (player == null || player.isSpectator()) {
 			return false;
 		}
 		if (Finishers.busy(player) || locked) {

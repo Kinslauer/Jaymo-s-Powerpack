@@ -61,8 +61,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * (0.7.102) The hidden blade: a leather bracer with a spring blade ({@code jaymoskingdoms:hidden_blade}), the Stealth
- * tree's own weapon. Anyone can craft it, but only a player at Stealth level {@link #BLADE_LEVEL} can work it: in lesser
- * hands the spring jams and the blade won't come out.
+ * tree's own weapon. Anyone can craft it and work it (Andy, 2026-11-29: "remove the stealth skill requirement to use
+ * hidden blades").
  * <ul>
  * <li><b>Worn</b> (0.7.113, like Jaymo's Powers' web shooters): use the bracer to strap it on the wrist of the hand
  * holding it (the other wrist if that one has one already), so one on either arm or both. It's kept in a synced player
@@ -72,7 +72,7 @@ import org.jspecify.annotations.Nullable;
  * out, or sheathes it again (the main hand first; with both hands empty both blades go together). Anything taken into
  * that hand sheathes it. Out, with the main hand empty, the blows are the blade's ({@link #BLADE_DAMAGE},
  * {@link #BLADE_SPEED}), and it counts as a light blade (see {@link #weapon}).</li>
- * <li><b>Leap</b>: a skilled player with a blade on a wrist whose hand is empty who falls at least {@link #LEAP_MIN_FALL} blocks onto
+ * <li><b>Leap</b>: a player with a blade on a wrist whose hand is empty who falls at least {@link #LEAP_MIN_FALL} blocks onto
  * a living thing takes no fall damage; what they would have taken is dealt to it as their own blow (so crimes,
  * witnesses and kill credit follow), and it is {@link #crippled Crippled}. A miss is a fall like any other. With Jaymo's
  * Powers, its drop attacks take this over: everyone's landing downs, and the blade's is its own killing move ({@link #drop}).</li>
@@ -91,14 +91,12 @@ import org.jspecify.annotations.Nullable;
  */
 public final class HiddenBlade {
 	// ---- tuning ----
-	/** The Stealth level that works the blade. */
-	static final int BLADE_LEVEL = 5;
 	/** The blade out, main hand empty: added to the bare-hand attack (1), so 4 in all like an iron sword; its speed (4 + this: 2.2 swings a second). */
 	static final double BLADE_DAMAGE = 3.0, BLADE_SPEED = -1.8;
 	/** A leap needs a fall of at least this (blocks). */
 	static final double LEAP_MIN_FALL = 4.0;
 	/** The Stealth level at which any drop attack (Jaymo's Powers') kills instead of downing: the blade's own. */
-	static final int DROP_KILL_LEVEL = BLADE_LEVEL;
+	static final int DROP_KILL_LEVEL = 5;
 	/** With Jaymo's Powers, its drop attacks take over the leap ({@link #drop}); without it, the leap is as it was. */
 	private static final boolean POWERS = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("jaymospowers");
 	/** How far below the feet a falling player's box reaches for a target (blocks), and how near a landing must be. */
@@ -112,8 +110,7 @@ public final class HiddenBlade {
 	static final double CRIPPLE_SLOW = 0.7, CRIPPLE_JUMP = 1.0;
 	/** A full-strength stab at a Crippled foe deals this many times the blow. */
 	static final float CRIPPLED_STAB = 10.0F;
-	/** How often the jam message may repeat (ticks), and how often a Crippled one limps and bleeds a mark (ticks). */
-	static final long JAM_GAP = 40L;
+	/** How often a Crippled one limps and bleeds a mark (ticks). */
 	static final int LIMP_TICKS = 20;
 
 	/** The game time a living thing stops being Crippled (kept with it, so a chunk unload doesn't cure it). */
@@ -149,9 +146,8 @@ public final class HiddenBlade {
 
 	/** The Crippled ones loaded right now (each tick: limping, and cured on time). */
 	private static final List<LivingEntity> TRACKED = new ArrayList<>();
-	/** Player → their feet's height last tick (to sweep a fall's box); → when they were last told the blade jammed. */
+	/** Player → their feet's height last tick (to sweep a fall's box). */
 	private static final Map<UUID, Double> LAST_Y = new HashMap<>();
-	private static final Map<UUID, Long> JAMMED = new HashMap<>();
 	/** Player → {target entity id, game time} of their last 10x stab (a re-hurt of the same blow, e.g. a backstab, isn't stabbed again). */
 	private static final Map<UUID, long[]> STABBED = new HashMap<>();
 	/**
@@ -167,7 +163,6 @@ public final class HiddenBlade {
 		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, JaymosKingdoms.id("hidden_blade"));
 		ItemLore lore = new ItemLore(List.of(
 			Component.translatable("item.jaymoskingdoms.hidden_blade.lore.1").withStyle(ChatFormatting.GRAY),
-			Component.translatable("item.jaymoskingdoms.hidden_blade.lore.2", BLADE_LEVEL).withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC),
 			Component.translatable("item.jaymoskingdoms.hidden_blade.lore.3", (int) LEAP_MIN_FALL).withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC),
 			Component.translatable("item.jaymoskingdoms.hidden_blade.lore.4", (int) CRIPPLED_STAB).withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC),
 			Component.translatable("item.jaymoskingdoms.hidden_blade.lore.5").withStyle(ChatFormatting.DARK_GRAY)));
@@ -198,14 +193,12 @@ public final class HiddenBlade {
 		ServerTickEvents.END_SERVER_TICK.register(HiddenBlade::tick);
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			LAST_Y.remove(handler.player.getUUID());
-			JAMMED.remove(handler.player.getUUID());
 			STABBED.remove(handler.player.getUUID());
 			LEAPT.remove(handler.player.getUUID());
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			TRACKED.clear();
 			LAST_Y.clear();
-			JAMMED.clear();
 			STABBED.clear();
 			LEAPT.clear();
 		});
@@ -217,22 +210,9 @@ public final class HiddenBlade {
 		return ITEM != null && stack.is(ITEM);
 	}
 
-	/** {@code player} is Stealthy enough to work the blade. */
-	static boolean skilled(ServerPlayer player) {
-		return Skills.of(player).level(Skills.Pillar.STEALTH) >= BLADE_LEVEL;
-	}
-
-	/** A skilled player with a blade on a wrist whose hand is empty (out or not: a leap springs it). */
+	/** A player with a blade on a wrist whose hand is empty (out or not: a leap springs it). */
 	private static boolean armed(ServerPlayer player) {
-		return (ready(player, MAIN) || ready(player, OFF)) && skilled(player);
-	}
-
-	private static void jammed(ServerPlayer player, long now) {
-		Long last = JAMMED.get(player.getUUID());
-		if (last == null || now - last >= JAM_GAP) {
-			JAMMED.put(player.getUUID(), now);
-			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.hidden_blade.jams", BLADE_LEVEL).withStyle(ChatFormatting.GRAY));
-		}
+		return ready(player, MAIN) || ready(player, OFF);
 	}
 
 	// ---- wearing (both sides) ------------------------------------------------------------------------------------------
@@ -313,12 +293,6 @@ public final class HiddenBlade {
 			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER, SoundSource.PLAYERS, 1.0F, 1.3F);
 			return;
 		}
-		long now = player.level().getGameTime();
-		if (!skilled(player)) {
-			jammed(player, now);
-			player.level().playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.DISPENSER_FAIL, SoundSource.PLAYERS, 0.4F, 1.6F);
-			return;
-		}
 		boolean both = hand == MAIN && ready(player, OFF);
 		// (both hands empty: out unless both already are)
 		boolean draw = both ? !(out(player, MAIN) && out(player, OFF)) : !out(player, hand);
@@ -347,7 +321,7 @@ public final class HiddenBlade {
 	private static void wear(ServerPlayer player) {
 		int bits = bits(player);
 		for (int hand = MAIN; hand <= OFF; hand++) {
-			if ((bits & 4 << hand) != 0 && (!ready(player, hand) || player.isSpectator() || !skilled(player))) {
+			if ((bits & 4 << hand) != 0 && (!ready(player, hand) || player.isSpectator())) {
 				bits &= ~(4 << hand);
 			}
 		}
@@ -380,12 +354,12 @@ public final class HiddenBlade {
 	/**
 	 * What a blow deals, from {@code amount} (LivingEntity.hurtServer, after ClassPerks and CombatArts): a full-strength
 	 * stab at a Crippled foe deals {@link #CRIPPLED_STAB} times (so is one at a monster that doesn't know it's there, with
-	 * Assassinate: not stacking). Only a skilled player's own melee blow with a blade out over an empty main hand
+	 * Assassinate: not stacking). Only a player's own melee blow with a blade out over an empty main hand
 	 * ({@link #bladeOut}), never one of the Combat Arts' own (a cleave, a bleed, a leap).
 	 */
 	public static float dealt(LivingEntity target, DamageSource source, float amount) {
 		if (ITEM == null || CombatArts.striking() || !(source.getEntity() instanceof ServerPlayer sp) || source.getDirectEntity() != sp
-			|| !source.is(DamageTypes.PLAYER_ATTACK) || target == sp || sp.isSpectator() || !bladeOut(sp) || !skilled(sp)) {
+			|| !source.is(DamageTypes.PLAYER_ATTACK) || target == sp || sp.isSpectator() || !bladeOut(sp)) {
 			return amount;
 		}
 		long now = sp.level().getGameTime();
@@ -423,7 +397,7 @@ public final class HiddenBlade {
 
 	/**
 	 * Fall damage on landing: after a leap that struck in the air, none (the rest of the drop, down through the target, is
-	 * part of the leap); else, if a skilled leap came down on (or right beside) a living thing it missed in the air, it
+	 * part of the leap); else, if a leap came down on (or right beside) a living thing it missed in the air, it
 	 * takes it instead.
 	 */
 	private static boolean allowDamage(LivingEntity entity, DamageSource source, float amount) {
@@ -502,7 +476,7 @@ public final class HiddenBlade {
 		Skills.grant(player, Skills.Pillar.STEALTH, Skills.XP_BLADE_LEAP);
 	}
 
-	/** A skilled, falling player: does this tick's fall (swept from last tick's feet to {@link #LEAP_REACH} below now) come down on something? */
+	/** A falling player: does this tick's fall (swept from last tick's feet to {@link #LEAP_REACH} below now) come down on something? */
 	private static void falling(ServerPlayer player, double lastY) {
 		if (POWERS || player.onGround() || player.fallDistance < LEAP_MIN_FALL || player.isPassenger() || player.isFallFlying() || player.getAbilities().flying
 			|| player.isInWater() || player.isSpectator() || !(player.level() instanceof ServerLevel level) || !armed(player)) {
@@ -521,7 +495,7 @@ public final class HiddenBlade {
 
 	/**
 	 * (Jaymo's Powers' drop attacks, by reflection) {@code player} has come down on {@code target}: what it is. 2: the
-	 * hidden blade's own (a skilled player with a blade on an empty hand's wrist): it springs out as they land, the leap's
+	 * hidden blade's own (a player with a blade on an empty hand's wrist): it springs out as they land, the leap's
 	 * Stealth experience is theirs, and it kills. 1: no blade, but Stealth at {@link #DROP_KILL_LEVEL}: it kills. 0: it downs.
 	 */
 	public static int drop(ServerPlayer player, LivingEntity target) {

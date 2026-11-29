@@ -5,5 +5,6 @@
   "message.jaymospowers.shield_vault.too_big": "%s is too big to vault",
   "message.jaymospowers.takedown.short": "Takedowns need a combo of %s",
   "message.jaymospowers.takedown.downed": "Taken down",
+  "message.jaymospowers.takedown.out": "Choked out cold",
   "message.jaymospowers.takedown.unmarked": "Mark them first: hit them with something thrown or shot."
 }

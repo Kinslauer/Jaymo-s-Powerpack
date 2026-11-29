@@ -481,6 +481,11 @@ public final class FinisherPose {
 			k(12, 0.05F, 6, -10, -1.8F, 0.6F, 0.1F, -1.7F, -0.25F, -0.1F, -0.1F, 0.1F, 0.25F, 0),
 			at(snapped, 14), at(snapped, 17),
 			k(22, 0.3F, 28, 0, -0.9F, 0.2F, 0.05F, -0.9F, -0.2F, 0.0F, -0.6F, 0.5F, 0.5F, 0), rest(26, 0)});
+		// The takedown: the choke hold's arm round the throat from behind, wrenched tight as they struggle, held till they go
+		// limp, and down on a knee letting them down out cold
+		KEYS.put(Finishers.Kind.S_TAKEDOWN, new Key[] {
+			rest(0, 0), at(choke, 5), turned(choke, 10, 6), turned(choke, 15, -5), turned(choke, 20, 4), at(choke, 23),
+			k(27, 0.3F, 28, 0, -0.9F, 0.4F, 0.1F, -0.9F, -0.2F, 0.0F, -0.6F, 0.5F, 0.5F, 0), rest(30, 0)});
 	}
 
 	/**

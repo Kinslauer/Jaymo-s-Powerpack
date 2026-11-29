@@ -47,7 +47,6 @@ message.jaymoskingdoms.gilded_refused
 message.jaymoskingdoms.grue.not_down
 message.jaymoskingdoms.hard.cell.locked
 message.jaymoskingdoms.hard.chains.no_pick
-message.jaymoskingdoms.hidden_blade.jams
 message.jaymoskingdoms.hunter.noquarry
 message.jaymoskingdoms.imbue.no_blade
 message.jaymoskingdoms.lasso.dropped

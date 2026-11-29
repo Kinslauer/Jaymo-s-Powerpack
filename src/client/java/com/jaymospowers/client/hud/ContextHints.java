@@ -34,7 +34,7 @@ import net.minecraft.world.phys.EntityHitResult;
  * confusion maybe a low profile floating menu with all the possible controls when in context, for example corpse lifting
  * looting, villager greetings and pickpocketing along with the aforementioned stealth kills". With the crosshair on
  * someone or something you can act on, a small see-through list right of the crosshair ({@link HudZones#INSPECT}, row
- * {@link #ROW}) says what each key does to them now, in {@link MoveHints}' look: "Shift + hold Left Button: stealth kill".
+ * {@link #ROW}) says what each key does to them now, in {@link MoveHints}' look: "Shift + Left Button: stealth kill".
  * Keys are the player's own bindings. It settles for {@link #SETTLE_TICKS} before showing and fades out when the
  * crosshair leaves, so a glance past someone shows nothing.
  * <p>
@@ -44,6 +44,12 @@ import net.minecraft.world.phys.EntityHitResult;
  * arms with sneak and a hold, or pat out its flames. Jaymo's Kingdoms adds its own (talking, trading, busy, picking a
  * pocket) through {@link #SHARE} in Fabric Loader's object share, as it does for the body menu: an
  * {@code Object[]} of {id, {@code BiFunction<Player, Entity, List<String[]>>}}, each line a {@link #line} array.
+ * <p>
+ * Andy (2026-11-29): "Sneak right click should be the new stealth takedown bind, and only accesible when the prompt shows,
+ * so there arent mis inputs ... Highlighted in red on the prompt", and of the stealth kill and executions: "it should now
+ * prompt with a red outline so players know its deadly". The takedown's keys are red ({@link #RED}); the stealth kill's
+ * and the execution's are red with a red outline round the line ({@link #DEADLY}). Those three clicks work only while
+ * their line would show ({@link #shows}): settled, and whether or not tip cards are turned on.
  */
 public final class ContextHints {
 	// ===== the knobs ================================================================================================
@@ -62,12 +68,21 @@ public final class ContextHints {
 	public static final String SHARE = "jaymos:context_hints";
 	/** How a line's keys are worked: pressed once, or held. */
 	public static final String TAP = "tap", HOLD = "hold";
+	/** Added to {@link #TAP} or {@link #HOLD}: the keys in red; and in red with a red outline round the line (a kill). */
+	public static final String RED = "_red", DEADLY = "_deadly";
+	/** The lines the clicks ask about ({@link #shows}). */
+	public static final String STEALTH_KILL = "jaymospowers.context.stealth_kill", TAKEDOWN = "jaymospowers.context.takedown",
+		EXECUTE = "jaymospowers.context.execute";
+	/** The deadly line's outline, the red keys. */
+	static final int OUTLINE = 0xFFE03030, RED_KEYS = 0xFFFF5050;
 
 	/** Lines from other mods, in the order they came. */
 	private static final List<BiFunction<Player, Entity, List<String[]>>> SOURCES = new CopyOnWriteArrayList<>();
 
 	private static String signature = "";
 	private static List<String[]> shown = List.of();
+	/** The lines that would show now (settled), tip cards on or not: what {@link #shows} asks. */
+	private static List<String[]> settled = List.of();
 	private static int steady;
 	private static float fade, lastFade;
 
@@ -97,7 +112,7 @@ public final class ContextHints {
 	private static void tick(Minecraft minecraft) {
 		lastFade = fade;
 		LocalPlayer player = minecraft.player;
-		List<String[]> now = player == null || !TipCard.enabled() || minecraft.gui.screen() != null || !player.isAlive() || player.isSpectator()
+		List<String[]> now = player == null || minecraft.gui.screen() != null || !player.isAlive() || player.isSpectator()
 			|| Finishers.busy(player) || !(minecraft.hitResult instanceof EntityHitResult hit) ? List.of() : lines(player, hit.getEntity());
 		StringBuilder sig = new StringBuilder();
 		for (String[] line : now) {
@@ -105,7 +120,8 @@ public final class ContextHints {
 		}
 		steady = sig.toString().equals(signature) ? steady + 1 : 0;
 		signature = sig.toString();
-		boolean show = !now.isEmpty() && steady >= SETTLE_TICKS;
+		settled = steady >= SETTLE_TICKS ? now : List.of();
+		boolean show = !now.isEmpty() && steady >= SETTLE_TICKS && TipCard.enabled();
 		if (show) {
 			shown = now;
 		}
@@ -115,25 +131,49 @@ public final class ContextHints {
 		}
 	}
 
+	/**
+	 * Whether the line for {@code action} ({@link #STEALTH_KILL}, {@link #TAKEDOWN}, {@link #EXECUTE}) is up now, settled on
+	 * what the crosshair is on (shown, or would be with tip cards on).
+	 */
+	public static boolean shows(String action) {
+		for (String[] line : settled) {
+			if (line[1].equals(action)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/** Everything the keys do to {@code target} now (at most {@link #MAX_LINES}). */
 	private static List<String[]> lines(LocalPlayer player, Entity target) {
 		List<String[]> list = new ArrayList<>();
 		if (target == player || !player.isWithinEntityInteractionRange(target, 0.0)) {
 			return list;
 		}
+		if (!(target instanceof CorpseEntity) && target instanceof LivingEntity down && Finishers.finishable(player, down)
+			&& (player.getMainHandItem().isEmpty() || Finishers.move(player, player.getMainHandItem()) != null)) {
+			// someone down to execute: a click (a hold still fills the bars, and puts the choice to question)
+			list.add(line(TAP + DEADLY, EXECUTE, "key.attack"));
+		}
+		boolean takedown = false;
 		if (target instanceof CorpseEntity corpse) {
 			corpse(player, corpse, list);
 		} else if (BodyMenu.body(target) && player.getMainHandItem().isEmpty()) {
 			// someone downed, tied up or out cold: what's done to them is a body's, so the other mods' lines (talk, trade) are left out
 			body(player, (LivingEntity) target, list);
 			return list.size() > MAX_LINES ? list.subList(0, MAX_LINES) : list;
-		} else if (player.isShiftKeyDown() && target instanceof LivingEntity body && Finishers.stealthKillable(player, body)
-			&& !(body instanceof Mob mob && mob.isAggressive())) {
+		} else if (player.isShiftKeyDown() && target instanceof LivingEntity body && !(body instanceof Mob mob && mob.isAggressive())) {
 			// (the server also asks that they never saw you; a mob that's after you shows it, the rest it keeps to itself)
-			list.add(line(HOLD, "jaymospowers.context.stealth_kill", "key.sneak", "key.attack"));
+			if (Finishers.stealthKillable(player, body)) {
+				list.add(line(TAP + DEADLY, STEALTH_KILL, "key.sneak", "key.attack"));
+			}
+			if (Finishers.takedownable(player, body)) {
+				list.add(line(TAP + RED, TAKEDOWN, "key.sneak", "key.use"));
+				takedown = true;
+			}
 		}
 		// Andy (2026-11-26): "make it all empty hand": with something in hand (a fight, most likely) the people lines stay
-		// away, though the clicks still work; only the stealth kill, which is the weapon's, shows then
+		// away, though the clicks still work; only the stealth kill, the takedown and the execution show then
 		if (!player.getMainHandItem().isEmpty()) {
 			return list;
 		}
@@ -141,7 +181,12 @@ public final class ContextHints {
 			try {
 				List<String[]> more = source.apply(player, target);
 				if (more != null) {
-					list.addAll(more);
+					for (String[] line : more) {
+						// (Andy, 2026-11-29: "Takedown wins": sneak + use is the takedown's, so another line on it, a pickpocket's, goes)
+						if (!(takedown && line.length == 4 && "key.sneak".equals(line[2]) && "key.use".equals(line[3]))) {
+							list.add(line);
+						}
+					}
 				}
 			} catch (RuntimeException e) {
 				// (another mod's lines failed: leave them out this tick)
@@ -222,15 +267,15 @@ public final class ContextHints {
 			? ((java.util.function.ToIntFunction<Entity>) f).applyAsInt(corpse) : CORPSE_LOOT;
 	}
 
-		/** "Shift + hold Right Button: lift": the keys in gold, the last one held if the line says so. */
+	/** "Shift + hold Right Button: lift": the keys in gold (red on a {@link #RED} or {@link #DEADLY} line), the last one held if the line says so. */
 	private static Component text(String[] line) {
-		int gold = HudStyle.GOLD & 0xFFFFFF, dim = HudStyle.DIM & 0xFFFFFF;
+		int gold = (line[0].endsWith(RED) || deadly(line) ? RED_KEYS : HudStyle.GOLD) & 0xFFFFFF, dim = HudStyle.DIM & 0xFFFFFF;
 		MutableComponent out = Component.empty();
 		for (int i = 2; i < line.length; i++) {
 			if (i > 2) {
 				out.append(Component.literal(" + ").withColor(dim));
 			}
-			if (i == line.length - 1 && HOLD.equals(line[0])) {
+			if (i == line.length - 1 && line[0].startsWith(HOLD)) {
 				out.append(Component.translatable("jaymospowers.context.hold").withColor(dim)).append(" ");
 			}
 			out.append(Component.keybind(line[i]).withColor(gold));
@@ -245,13 +290,19 @@ public final class ContextHints {
 		}
 		Minecraft minecraft = Minecraft.getInstance();
 		List<Component> lines = new ArrayList<>();
+		boolean anyDeadly = false;
+		for (String[] line : shown) {
+			anyDeadly |= deadly(line);
+		}
 		int width = 0;
 		for (String[] line : shown) {
 			Component text = text(line);
 			lines.add(text);
 			width = Math.max(width, minecraft.font.width(text));
 		}
-		int w = width + PAD * 2, h = lines.size() * LINE + PAD * 2 - 1;
+		// (room for a deadly line's outline)
+		int edge = anyDeadly ? 2 : 0;
+		int w = width + PAD * 2 + edge * 2, h = lines.size() * LINE + PAD * 2 - 1;
 		int[] at = HudZones.place(HudZones.INSPECT, "jaymospowers:context_hints", ROW, w, h);
 		if (at == null) {
 			return;
@@ -259,9 +310,25 @@ public final class ContextHints {
 		int alpha = Math.round(255.0F * visible);
 		graphics.fill(at[0], at[1], at[0] + w, at[1] + h, HudStyle.PLATE_SOFT & 0xFFFFFF | Math.round(0x60 * visible) << 24);
 		int y = at[1] + PAD;
-		for (Component line : lines) {
-			graphics.text(minecraft.font, line, at[0] + PAD, y, alpha << 24 | 0xFFFFFF, true);
+		for (int i = 0; i < lines.size(); i++) {
+			Component line = lines.get(i);
+			int x = at[0] + PAD + edge;
+			if (deadly(shown.get(i))) {
+				// (Andy: "a red outline so players know its deadly")
+				int rim = OUTLINE & 0xFFFFFF | alpha << 24;
+				int x0 = x - 2, y0 = y - 2, x1 = x + minecraft.font.width(line) + 2, y1 = y + LINE - 1;
+				graphics.fill(x0, y0, x1, y0 + 1, rim);
+				graphics.fill(x0, y1 - 1, x1, y1, rim);
+				graphics.fill(x0, y0, x0 + 1, y1, rim);
+				graphics.fill(x1 - 1, y0, x1, y1, rim);
+			}
+			graphics.text(minecraft.font, line, x, y, alpha << 24 | 0xFFFFFF, true);
 			y += LINE;
 		}
+	}
+
+	/** A kill's line: red keys and a red outline. */
+	private static boolean deadly(String[] line) {
+		return line[0].endsWith(DEADLY);
 	}
 }
