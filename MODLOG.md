@@ -9606,3 +9606,75 @@ strongest forms".
 - Aimed at a ledge, the tug goes over the edge to land on top. Gliding, the wings stay out.
 - The zip message between server and client changed (`WebNet.Pull`): both need the same version.
 - Built; flight worked out in a simulation; not played.
+
+## 0.28.76 (2026-11-29): costume redo - every costume piece at the uniforms' quality; costumes tear, break and are mended (#2387)
+
+- **Every cut, head piece, cape and suit editor piece redrawn the uniforms' way**: twice the texture detail, shading drawn
+  on purpose (no random grain), up to four passes (primary, secondary, trim, and undyed leather, brass and steel), and
+  what stands off the body as its own cubes. Cuts: bodysuit (belt, buckle, glove and boot cuffs), armoured (chest and
+  back plates, pauldrons, bracers, knee guards, banded greaves), robes (bell sleeves, an ankle skirt that swings, a sash
+  with hanging ends), coat (lapels, collar, knee-length tails, cuffs, leather boots), ragged (fixed holes and patches,
+  torn hems, rag strips, a rope belt, wrapped feet), assassin (two-layer mantle, split tails, bracers; still its own
+  look beside the Order Robe), striped, harlequin (bigger diamonds, a ruff), scaled (scaled shoulders), webbed (wrist
+  shooters), windswept (forearm wraps, sash tails streaming behind), dense (thick plates, a raised core, big pauldrons,
+  gauntlets, boots), clockwork (a dial on the chest, a brass gear on the back, brass fittings), bandolier (crossed
+  cartridge belts, pouches, a holster), resonant (an emitter, arm bands, a raised collar), tidal (wave-hemmed tails,
+  shoulder fins), ash wraps (hanging strip ends), the gi, wrap gi, sleeveless gi and weighted gi (sash knot and ends,
+  wristbands, banded weights, crossed straps), battle armour, padded suit, carapace (spine ridges, a shoulder shell).
+  The thief cut and hood (eanncrod's) are unchanged.
+- **Head pieces**: half mask, full mask, hood (with a drape), helmet (crest), goggles (raised lenses), web mask (raised
+  lenses), ash veil (a hanging end), headband (knot and tails), peaked hood (peak and cowl), domino (tied ends),
+  masquerade (wings), scarf (knot and tail), cowl (neck), skull and visored (a raised visor).
+- **Capes**: the same seven shapes and hems, now with folds, a lining, a trim edge and brass clasps. **Kit pieces and the
+  metal plate** at twice the detail; leather soles, the belt's buckle and gauntlet rivets stay their own colour.
+- The emblem sits over every cut's chest pieces. The uniforms now cover an MCA body's bust like the other cuts.
+- **Costumes tear** (Andy: "rip with damage in progressing stages"): every blow taken in one tears it, cuts most,
+  thrusts less, blunt blows least, fire and explosions too; a metal plate over the part struck takes half. It shows in
+  stages: frayed (frayed cloth at the hems, elbows, knees and shoulder seams), torn (holes, the skin showing through),
+  shredded. **At nothing left it's gone**: off the wearer, nothing to repair; its plates fall as the ingots they took.
+  The wear stays with the costume: taken off, on a stand, on a corpse, on a gifted villager (who tear theirs too).
+- **Mending**: the Costume Table's Mend button (string and wool, one of each per stage torn) or a tailor's new Mend
+  My Costume button (Kingdoms, for silver). Never in the middle of a fight. Newly sewn costumes are whole.
+- **The symbiote**: put the suit on from the wheel while wearing a costume and a black or white symbiote takes it into
+  itself: it never tears, its rips close while it's worn, and the big body turns the costume's primary colour. Taken
+  off and given to anyone else, it's cloth again. **The red symbiote no longer forms the small suit** (its tendrils,
+  thin armour and big body are as they were). **The red one won't share you with cloth**: when its tendrils come out
+  (or a costume goes on while they're out) they tear the costume off and apart, plates falling, and it tells you how
+  weak a thing it was.
+- The Rig is unchanged: its pieces wear and are mended as armour.
+- Classes: `tools/gen_costume_models.py` and `tools/costume_gen/` (core, uniforms, cuts, masks, capes, kit; writes
+  `CostumeMesh`, the sheets and the tear sheets), `CostumeModels`, `CostumeClient`, `CostumeCover`, `CostumeTears` (new),
+  `CostumeScreen`, `CostumeDesign` (integrity, organic), `CostumeWear` (new), `CostumeNet` (Mend), `CostumeItem`,
+  `Costume` (claimBySymbiote; red shreds a costume put on), `WebSymbiote` (red: no small suit; redShreds), `WebSymbioteLayer`, `WebBigHead`,
+  `Blows#struck` (public), `GiftedCostume`; `tools/gen_costume.py` (now the table and pattern item only);
+  `tools/costume_preview.py` removed.
+- Built; not played. Not seen in game: any of the new models on a player, an MCA body, slim arms, first person, armour
+  stands, corpses or gifted villagers; the torn stages; the Mend button; the big body in a costume's colour; the red symbiote tearing a costume off.
+
+## 0.28.77 (2026-11-29): costume and Rig overhaul - three uniforms, clean cloth, a sharper Rig (#2387)
+
+- **Three new cuts at the Costume Table**, anyone's, each its own model of layered pieces at twice the texture detail:
+  the **Order Robe** (a wool robe crossed over a linen shirt, sash, leather belt and pouches, a split skirt that swings
+  with the legs, a half cape off the left shoulder that hides under a costume cape, laced bracers and the hidden
+  blade's housing under the left wrist), the **Field Uniform** (quilted jacket and trousers, chest and back plates,
+  steel shoulders, gauntlets and knee guards, a webbing belt of pouches, a thigh rig) and the **Man-at-Arms** (padded
+  gambeson, mail at the neck, shoulders and hips, a tabard with a cross in the trim colour, spaulders, steel-cuffed
+  gloves, knee-high boots and poleyns).
+- **Three new head pieces**: the **Order Hood** (deep, a stiffened peak, the face shows), the **Field Cowl** (hides
+  the face: white lenses, the mouth and jaw bare) and the **Kettle Hat** (steel, broad brim, a trim-coloured band, over
+  a mail coif).
+- The uniforms are drawn in four passes: the primary and secondary dyes, the suit editor's trim colour, and an undyed
+  pass so leather stays leather, brass stays brass and mail stays mail whatever the cloth is dyed. A chest emblem sits
+  on the field uniform's plate and the tabard, not under them.
+- The costumed gifted can turn up in them: vigilantes in the field uniform, villains in the Order robe.
+- **Every older cut, mask, cape and the costume plates lose their random grain and checkered weave**: cloth is lit
+  along the top, a little shaded toward the hem, with darker seams; the plates keep their brushed lines.
+- **The Rig's own suit** (and its Scrap, Shade and Siege frames, the paint, under-suit, trim and lights passes and the
+  three finishes) is drawn at twice the detail with no grain: plates lit along the top and dark along the bottom,
+  engraved panel lines, rivets only on the joint caps, a quieter under-suit. Same plates, same UVs. The Hail and Tinker
+  suits (mapped from other artists' armour) are unchanged.
+- Classes: `tools/gen_costume_models.py` and `tools/costume_gen/` (write `CostumeMesh` and the sheets), `CostumeDesign`,
+  `CostumeModels`, `CostumeClient`, `GiftedCostume`; `tools/gen_costume.py`; `tools/gen_rig.py` (`suit_texel`,
+  `SUIT_DENSITY`), `gen_rig_frames.py`, `gen_rig_paint.py`, `gen_rig_finishes.py`.
+- Built; not played. Not seen in game: the uniforms on MCA bodies, slim arms, the first-person sleeves, armour stands
+  and corpses (they all go through the same draw), and the Rig's Forge paints over the new sheets.
