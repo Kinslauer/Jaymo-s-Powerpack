@@ -57,6 +57,9 @@ Andy's answers (2026-11-29):
 | Sentry Turret, Missile Battery, Spider Quad, Cameras and Monitor, Servo Arm | yes | yes |
 | Field Hand | no | yes |
 | CRADLE-FA, CRADLE-H, Night Jar and Mk2, Armoured Train, Monorail and stations, Combat Jacket | yes | no |
+| Cradle, Cradle Vanguard, Spider Quad Mortar, Control Pod, Terminal, Proximity Mine, Longhammer, Longknife, jacket upgrades and kits, machine kits (answer 7) | yes | no |
+
+Nothing of Butterfingers shows in creative or JEI, like TaCZ (answer 8).
 
 ## What's in our future already (start here)
 All in `src/main/java/com/jaymospowers/power/chrono/future/`. Read `docs/codemap/powers.md` for the rest.
@@ -126,7 +129,10 @@ plus any tags or mixins it needs.
   route the pilots use may already offer a way to trade.
 - **Done when**: these turn up with the survivors and fight on their side, and a trusted player can buy them.
 
-### Patch 6: future only, and what players can build (after patch 1)
+### Patch 6: future only, and what players can build (after patch 1; partly done 2026-11-29)
+**Done**: `compat/ButterfingersFuture` keeps every Butterfingers item and its tab out of creative and the search, and
+drops the faction-only recipes (its `FACTION_ONLY` list, through `tinkering/Uncraftable`); `client/jei/ButterfingersHiddenJei`
+hides all its items and recipes in JEI. **Left**: the player-buildable machines can still be crafted outside the future.
 **Owns**: recipe data overrides for Butterfingers (`src/main/resources/data/<its namespace>/recipe/`), and a new
 `compat/ButterfingersFuture` for the future-only rule. Don't edit `ButterfingersCompat` (patch 3's).
 - **Future only.** Outside the future, no Butterfingers machine can be crafted, and none show in creative tabs or JEI.
@@ -136,19 +142,18 @@ plus any tags or mixins it needs.
   future, with Butterfingers' own recipes unchanged.
 - Switch off the recipes for the CRADLEs, Night Jars, train, monorail and its parts, and the Combat Jacket set. Players
   get these only by trading with the survivors (patch 5).
-- **Done when**: in the future JEI shows only the player-buildable machines; outside it, none at all; and the
-  faction-only ones can't be crafted anywhere.
+- **Done when**: the player-buildable machines craft only in the future, and the faction-only ones can't be crafted
+  anywhere. (Andy's answer 8 replaced "JEI shows the buildable ones in the future": JEI and creative show none, ever.)
 
 ## Open questions for Andy
 The first five are answered (see "Andy's picks"). New ones from reading the jar:
-6. **A mixin into Butterfingers' `isFoe`** is the one way to make its machines shoot MCA Frostborn troopers (they're
-   villagers to it, and it never shoots villagers). It changes how its closed-source code behaves at run time without
-   copying any of it. OK for patch 3?
-7. **Machines that weren't in the picks**: the Cradle and Cradle Vanguard (two more ridden mechs), the Spider Quad Mortar,
-   the Control Pod, the Terminal, the Proximity Mine, the Cradle's Longhammer and Longknife, the jacket upgrades and gun
-   kits, and the machine kits. Faction-only, player-buildable, or both?
-8. **No machine ever shoots a player**, Butterfingers has no owner or team check. So survivors' turrets won't shoot an
-   untrusted player either, and a player's turret won't shoot a survivor. Fine as it is?
+6. **A mixin into Butterfingers' `isFoe`** for patch 3: "yes" (2026-11-29).
+7. **The machines that weren't in the picks** (Cradle, Cradle Vanguard, Spider Quad Mortar, Control Pod, Terminal,
+   Proximity Mine, Longhammer, Longknife, jacket upgrades and gun kits, machine kits): "all faction only, players can
+   acquire and ride them but never build."
+8. **No machine ever shoots a player**: "thats fine, and make all this unnacessbile though creative like tacz guns." So
+   no Butterfingers item, tab or recipe shows in creative or JEI (done, `compat/ButterfingersFuture`,
+   `client/jei/ButterfingersHiddenJei`).
 
 ## What the jar says
 Read 2026-11-29 from `vector-bots-0.8.7-fabric-26.3.jar` (CurseForge file **9886805**, 3,095,204 bytes), by listing its
