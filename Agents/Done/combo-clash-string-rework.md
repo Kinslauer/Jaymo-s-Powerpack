@@ -1,9 +1,9 @@
 ---
-status: running
+status: done
 task: combo-clash-string-rework
-branch: claude/combo-clash-string-rework (not made yet: plan waits on Andy's OK)
+branch: claude/combo-clash-string-rework (worktree E:/wt/combo-string)
 with:
-pr:
+pr: 2373 (part 1); part 2 (the other seven move sets) not started
 mods: powers
 versions: powers 0.28.67
 started: 2026-11-29
@@ -32,4 +32,10 @@ clash". Plan first, shown in the thread; no code until he OKs it.
   finisher sets `m1Ready` 26 ticks out (`finishCooldown`), each blow ~7.
 
 ## Done
-- (planning)
+- 2026-11-29: PR #2373 (part 1): finisher knock 0.5/0.2, dash cancels swing and clears the blow wait, dash cooldown
+  30 / 12 in a string, Z Fighter moves cycle in the string with riders, jump kick out of a forward dash. Built in CI
+  only, not played. Dropped in combat mode: Verdant stretch, hold combo's own timing/step-in/rush, flying-move hops,
+  finisher BlowClash.
+- Part 2 to do: Webbed Fists, Boxing x3, katana forms, Chrono overclocked flurry, Sword Technique, Great Ape swipes,
+  Better Combat swings, through `ComboClashCompat.ownSwing` made into a list of move sets; stack on part 1.
+- 2026-11-29 06:04 PR #1 is merged into master; moved to Agents/Done.

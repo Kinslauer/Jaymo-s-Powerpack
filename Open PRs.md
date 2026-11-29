@@ -1,18 +1,18 @@
 ---
-updated: 2026-11-29 00:56
+updated: 2026-11-29 06:03
 ---
 # Open PRs
 
-13 open, as of 2026-11-29 00:56. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+14 open, as of 2026-11-29 06:03. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#2209](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2209) Structures 1: siege camps spawn in groups; muster period; supply-dependent sieges; victor takes all
-- **Branch:** `claude/structures-1-siege-camps` · **Updated:** 2026-11-27 (1 day ago)
+- **Branch:** `claude/structures-1-siege-camps` · **Updated:** 2026-11-27 (2 days ago)
 - **Checks:** ✅ 5 passed
 - **Agent:** no agent note
 
 ## [#2216](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2216) Structures 5: faction table and relations
-- **Branch:** `claude/structures-5-faction-table` · **Updated:** 2026-11-27 (1 day ago)
+- **Branch:** `claude/structures-5-faction-table` · **Updated:** 2026-11-27 (2 days ago)
 - **Checks:** ✅ 5 passed
 - **Agent:** no agent note
 
@@ -22,7 +22,7 @@ Andy merges only on "merge", one at a time.
 - **Agent:** [[structures-6-stable-mine-farm]]
 
 ## [#2245](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2245) Hollow captains: 12 per player, own ladders, intersecting captains
-- **Branch:** `claude/hollow-captains-fix` · **Updated:** 2026-11-27 (1 day ago)
+- **Branch:** `claude/hollow-captains-fix` · **Updated:** 2026-11-27 (2 days ago)
 - **Checks:** ❌ failing: Build Kingdoms
 - **Agent:** [[hollow-captains-fix]]
 
@@ -69,4 +69,9 @@ Andy merges only on "merge", one at a time.
 ## [#2372](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2372) Carrying a block, both arms hold it up
 - **Branch:** `carry-block-arms` · **Updated:** 2026-11-29 (today)
 - **Checks:** ✅ 5 passed
+- **Agent:** no agent note
+
+## [#2373](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2373) Combo Clash: softer finisher, dashes cancel, Z Fighter moves in the 4-hit string
+- **Branch:** `claude/combo-clash-string-rework` · **Updated:** 2026-11-29 (today)
+- **Checks:** ⏳ 4 of 4 running
 - **Agent:** no agent note
