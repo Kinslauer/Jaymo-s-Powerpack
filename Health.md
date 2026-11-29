@@ -1,9 +1,9 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-11-29 16:29). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-29 17:01). Don't edit. -->
 # Vault health
 
 Problems in the live notes, found on every sync. Nothing here is fixed by itself: whoever reads it (the coordinator's hourly check, a bot, Andy) fixes the note, and the line goes away on the next sync. `python tools/vault_sync.py --health` prints the same list.
 
-**43 problems.**
+**42 problems.**
 
 ## Statuses the pipeline doesn't know
 
@@ -16,7 +16,6 @@ Problems in the live notes, found on every sync. Nothing here is fixed by itself
 - [[Inbox/structures-5-faction-table|structures-5-faction-table]]: `status: cancelled` (known: blocked, changes, claimed, done, in-review, open, ready, sent, writing)
 - [[Inbox/structures-6-stable-mine-farm|structures-6-stable-mine-farm]]: `status: cancelled` (known: blocked, changes, claimed, done, in-review, open, ready, sent, writing)
 - [[Inbox/wrist-table-ui-mockup|wrist-table-ui-mockup]]: `status: cancelled` (known: blocked, changes, claimed, done, in-review, open, ready, sent, writing)
-- [[Agents/claude-cloud-costume-redo|claude-cloud-costume-redo]]: `status: built` (known: blocked, done, in-review, merged, ready, running, sent, stalled)
 - [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]]: `status: paused` (known: blocked, done, in-review, merged, ready, running, sent, stalled)
 
 ## Stalled agent notes

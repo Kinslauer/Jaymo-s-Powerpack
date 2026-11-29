@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-11-29 16:29). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-29 17:02). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -61,6 +61,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2387 costume redo - every costume piece at the uniforms' quality; costumes tear, break and are mended (Powers, Kingdoms, 2026-11-29)
 - [ ] #2384 A hint card for a second class opening (Powers, Kingdoms, 2026-11-29)
 - [ ] #2383 web zip is a tug (Powers, 2026-11-29)
 - [ ] #2382 Block what you hold, click to bash, charge to throw, sparks and parry impact back (Powers, Kingdoms, 2026-11-29)
@@ -120,12 +121,11 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2320 Why you're hurt, every time: a line under the crosshair and a mark on the side it came from (Powers, Kingdoms, 2026-11-27)
 - [ ] #2319 Seat compound castles no longer float (Kingdoms, 2026-11-27)
 - [ ] #2318 Holy symbol drawn worn at the neck, under armour (Powers, Kingdoms, 2026-11-27)
-- [ ] #2317 Abilities window grows with the screen (Powers, Kingdoms, 2026-11-27)
-- …and 736 older ones.
+- …and 737 older ones.
 
 ## Health
 
-43 problems in the notes: [[Health]].
+42 problems in the notes: [[Health]].
 
 ## Last week
 

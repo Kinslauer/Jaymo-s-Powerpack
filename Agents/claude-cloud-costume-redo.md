@@ -1,9 +1,9 @@
 ---
-status: built
+status: done
 task: costume redo (docs/Costume-Redo-Plan.md, from PR #2385)
 branch: ccr-55248f41-t24pgl
 with: built on #2385 (ccr-c064377e-3a10eh)
-pr: 
+pr: 2387
 mods: powers
 versions: 
 started: 2026-11-29
