@@ -130,7 +130,7 @@ public final class CostumeMesh {
 			case WEB_MASK -> 9;
 			case ASH_VEIL -> 3;
 			case HEADBAND -> 5;
-			case PEAKED_HOOD -> 1;
+			case PEAKED_HOOD -> 5;
 			case DOMINO -> 3;
 			case MASQUERADE -> 7;
 			case SCARF -> 3;

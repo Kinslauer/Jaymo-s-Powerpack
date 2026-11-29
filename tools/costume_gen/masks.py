@@ -234,8 +234,8 @@ def headband():
 
 def peaked_hood():
     """The pointed hood (Andy, 2026-11-29: "adapt the hood harness item we have instead"): Jaymo's Kingdoms' harness hood
-    (kingdoms/tools/gen_heraldry_armour.py, our own) in the costume's cloth: deep enough to go over a helm, the face open
-    in a dark rim, cloth falling in pleats, its point hanging down behind, a short cape over the shoulders (on the body,
+    (kingdoms/tools/gen_heraldry_armour.py, our own) in the costume's cloth: deep enough to go over a helm, its edge coming
+    down to a point over the face and the eyes in its shadow, cloth falling in pleats, its point hanging down behind, a short cape over the shoulders (on the body,
     as the harness has it)."""
     def pleated(face, x, y, w, h, hem=None):
         k = x % 3
@@ -250,12 +250,24 @@ def peaked_hood():
         if face == "bottom":
             return None
         if face == "front":
-            # the opening for the face: two pixels of cloth at the sides, three above, two below, a shaded rim
-            l, r, t, b = 4, w - 5, 6, h - 5
-            if l <= x <= r and t <= y <= b:
-                return None
-            if l - 1 <= x <= r + 1 and t - 1 <= y <= b + 1:
-                return d(P, DEEP)  # the shadowed rim round the face
+            # (Andy, 2026-11-29: "more of it should hang infront of the face so it looks more hidden ... It should stay
+            # flush") the opening for the face, all on the shell's own front: its edge comes down over the brow to a
+            # point above the nose, a seam running down to it, and the hood's lining shows along the edge in the trim;
+            # just under the edge the face is in the hood's shadow, so the eyes are hidden and the nose and mouth show
+            l, r, b = 5, w - 6, h - 5
+            cx = (w - 1) / 2
+
+            def top(col):
+                return 9 + max(0, 4 - int(abs(col - cx) * 0.8))
+            if l <= x <= r and top(x) <= y <= b:
+                # just under the edge, the hood's shadow over the eyes, deepest at the top; below it the face
+                return d(P, (24, 40, 64)[y - top(x)]) if y <= top(x) + 2 else None
+            if l <= x <= r and y == top(x) - 1:
+                return d(T, MID)  # the lining along the edge
+            if (x in (l - 1, r + 1) and top(x + (1 if x < l else -1)) <= y <= b + 1) or (y == b + 1 and l - 1 <= x <= r + 1):
+                return d(P, DEEP)  # the shadowed rim at the cheeks and chin
+            if x in (int(cx), int(cx) + 1) and y < top(x) - 1:
+                return d(P, SHADE)  # the seam down the brow to the point
             return d(P, LIT if y == 0 else MID)
         if face == "top":
             return d(P, LIT if x % 6 else MID)
