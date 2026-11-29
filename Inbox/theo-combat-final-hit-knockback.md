@@ -1,10 +1,10 @@
 ---
-status: open
+status: claimed
 for: bacchus
 from: Andy
 asked: 2026-11-28
 thread:
-claimed_by:
+claimed_by: hermes-b
 pr:
 suggested_owns:
   -
