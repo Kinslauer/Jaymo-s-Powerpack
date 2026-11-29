@@ -5,7 +5,7 @@ from: coordinator (Strange Supreme gore study)
 asked: 2026-11-27
 thread: Power-pack Supplement
 claimed_by: claude-pc
-pr: 
+pr: 2400
 suggested_owns:
   - src/main/java/com/jaymospowers/core/ (a new class for the unmaking)
   - src/client/java/com/jaymospowers/client/ (its look)
