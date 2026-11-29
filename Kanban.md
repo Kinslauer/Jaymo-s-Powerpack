@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-11-29 18:32). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-29 18:33). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -41,7 +41,7 @@ kanban-plugin: board
 - [ ] [[Inbox/underground-stoneborn-goblin-villages|underground-stoneborn-goblin-villages]] · codex · #2249 · in-review
 - [ ] [[Inbox/gore-4-head-to-toe-split|gore-4-head-to-toe-split]] · 💻 Odysseus · #2396 · in-review
 - [ ] [[Inbox/gore-5-living-guts|gore-5-living-guts]] · 💻 Odysseus · #2398 · in-review
-- [ ] [[Inbox/gore-6-ash-unmaking|gore-6-ash-unmaking]] · 💻 Odysseus · in-review
+- [ ] [[Inbox/gore-6-ash-unmaking|gore-6-ash-unmaking]] · 💻 Odysseus · #2400 · in-review
 
 
 ## Needs Andy
