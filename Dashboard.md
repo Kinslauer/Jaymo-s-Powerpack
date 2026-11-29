@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-11-28 20:13). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-29 00:11). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -52,12 +52,13 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 - [[Agents/legends-p3|legends-p3]]: still `stalled`, but its task `legends-p3-big-symbiote` is in Inbox/Done/.
 - [[Agents/quill|quill]]: stalled, last change 2026-11-24. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 - [[Agents/structures-1-siege-camps|structures-1-siege-camps]]: stalled, last change 2026-11-26. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
+- [[Agents/theo-combat-final-hit-knockback|theo-combat-final-hit-knockback]]: stalled, last change 2026-11-29. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 - [[Inbox/changeling-voice-mimic|changeling-voice-mimic]]: in review since 2026-11-26 (PR #2248).
 - [[Inbox/underground-stoneborn-goblin-villages|underground-stoneborn-goblin-villages]]: in review since 2026-11-26 (PR #2249).
 
 ## On the board
 
-15 waiting for a bot, 3 being built, 3 in review: see [[Kanban]].
+16 waiting for a bot, 2 being built, 3 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
@@ -127,7 +128,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 
 ## Health
 
-41 problems in the notes: [[Health]].
+43 problems in the notes: [[Health]].
 
 ## Last week
 
