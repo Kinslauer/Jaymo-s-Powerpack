@@ -1,9 +1,9 @@
 ---
-updated: 2026-11-29 23:30
+updated: 2026-11-29 23:56
 ---
 # Open PRs
 
-19 open, as of 2026-11-29 23:30. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+21 open, as of 2026-11-29 23:56. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#2209](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2209) Structures 1: siege camps spawn in groups; muster period; supply-dependent sieges; victor takes all
@@ -99,4 +99,14 @@ Andy merges only on "merge", one at a time.
 ## [#2399](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2399) Rarer dismemberment; blunt blows cave in armour instead
 - **Branch:** `claude/blunt-no-dismember` · **Updated:** 2026-11-29 (today)
 - **Checks:** ✅ 5 passed
+- **Agent:** no agent note
+
+## [#2400](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2400) Gore 6: vaporized to ash
+- **Branch:** `claude/gore-6-vaporize` · **Updated:** 2026-11-29 (today)
+- **Checks:** no checks
+- **Agent:** no agent note
+
+## [#2401](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2401) A vaporized ruler's ashes, in an urn, are brought home and buried
+- **Branch:** `claude/royal-ash-urn` · **Updated:** 2026-11-29 (today)
+- **Checks:** no checks
 - **Agent:** no agent note
