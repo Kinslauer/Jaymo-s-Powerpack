@@ -961,27 +961,84 @@ def sleeveless_gi(slim):
 
 
 def weighted_gi(slim):
-    """Z Fighter: a weighted training gi, heavy banded cuffs at wrist and ankle, straps crossed on the chest, a thick
-    belt."""
-    def sleeve(face, x, y, w, h):
-        return creased(y, 9) or Z(P)
+    """Z Fighter's weighted gi as battle armour (Andy, 2026-11-29: "make the weighted gi look more like saiyan battle
+    armor"; our own shapes): a fitted undersuit in the primary; a hard chest plate over it in the secondary, rounded over
+    each side of the chest with a ridge down the middle; shoulder straps and a banded skirt of plates at the waist in the
+    trim; long gloves and tall boots in the secondary, the boots' toes capped in the trim."""
+    def under(face, x, y, w, h):
+        return creased(y, 9) or Z(P, MID - 6)
 
-    def weights(face, x, y, w, h):
-        if face in SIDES and y % 3 == 2:
-            return d(S, DARK - 20)
-        return dyed_hard(S)(face, x, y, w, h)
+    def plate(face, x, y, w, h):
+        if face == "top":
+            return d(S, HI) if not (2 <= x < w - 2 and 2 <= y < h - 2) else None
+        if face == "bottom":
+            return d(S, DARK)
+        if face in ("front", "back"):
+            half = w // 2
+            if x in (half - 1, half):
+                return d(S, SHADE if x == half - 1 else LIT)  # the ridge down the middle
+            if face == "front":
+                # each side of the chest rounded: lit high toward the middle, shaded under its lower curve
+                cx = half // 2 if x < half else half + half // 2
+                r = ((x - cx) / (half / 2 + 0.5)) ** 2 + ((y - 4) / 5.0) ** 2
+                if 0.8 < r <= 1.2 and y >= 4:
+                    return d(S, DARK)  # the curve's shadow
+                if r <= 0.85:
+                    return d(S, HI if y <= 3 and r < 0.4 else LIT)
+            if y == h - 1:
+                return d(S, SHADE)
+        if face in ("left", "right") and y % 5 == 4:
+            return d(S, SHADE)  # the side plates' joins
+        return d(S, MID + 10 if y == 0 else MID)
+
+    def bands(face, x, y, w, h):
+        if face in ("top", "bottom"):
+            return d(T, LIT if face == "top" else DARK)
+        k = y % 3
+        return d(T, LIT if k == 0 else MID if k == 1 else DARK - 10)  # three overlapping plates
 
     def strap(face, x, y, w, h):
-        return dyed_band(S, MID - 40)(face, x, y, w, h)
+        if face == "top":
+            return d(T, LIT)
+        if face == "bottom":
+            return d(T, DARK)
+        return d(T, LIT if y == 0 else MID if y < h - 1 else SHADE)
 
-    cubes = base_suit(slim, gi_torso(), zones(sleeve), zones(gi_leg))
-    for i in range(6):
-        t = i / 5
-        cubes.append(Cube("body", (-3.75 + t * 6.0, 0.25 + t * 7.0, -2.85), (1.5, 1.5, 0.5), strap))
-        cubes.append(Cube("body", (2.25 - t * 6.0, 0.25 + t * 7.0, -2.8), (1.5, 1.5, 0.5), strap))
-    cubes += [belt_cube(weights, 8, 3, 0.6)]
-    cubes += cuffs(slim, weights, 7.5, 4.5, 0.7)
-    cubes += boots(weights, 19, 5, 0.65)
+    def glove(face, x, y, w, h):
+        if face == "top":
+            return d(S, LIT)
+        if face == "bottom":
+            return d(S, SHADE)
+        if y <= 1:
+            return d(S, HI if y == 0 else LIT)  # the turned-back cuff
+        if y == 2:
+            return d(S, SHADE - 10)
+        if face in ("front", "back") and y >= h - 3 and x % 2 == 1:
+            return d(S, SHADE)  # the knuckles' seams
+        return d(S, MID)
+
+    def boot(face, x, y, w, h):
+        if face == "top":
+            return d(S, LIT)
+        if face == "bottom":
+            return d(T, DARK)
+        if y <= 1:
+            return d(S, HI if y == 0 else LIT)
+        if y == 2:
+            return d(S, SHADE - 10)
+        if y >= h - 3 and (face == "front" or face in ("left", "right") and x <= w // 2):
+            return d(T, LIT if y == h - 3 else MID)  # the toe cap
+        if y >= h - 1:
+            return d(S, SHADE)
+        return d(S, MID - (10 if x % 5 == 0 else 0))
+
+    cubes = base_suit(slim, zones(under), zones(under), zones(under))
+    cubes += [Cube("body", (-4, 0, -2), (8, 7.5, 4), plate, 0.75),
+              Cube("body", (-4, 7.5, -2), (8, 3, 4), bands, 0.6),
+              Cube("body", (-4, -1.25, -3), (2, 1, 6), strap, 0.05),
+              Cube("body", (2, -1.25, -3), (2, 1, 6), strap, 0.05)]
+    cubes += cuffs(slim, glove, 8, 4, 0.6)
+    cubes += boots(boot, 18.5, 5.5, 0.55)
     return cubes
 
 
@@ -1077,3 +1134,4 @@ _TINTS = [
     {P: (70, 110, 60), S: (120, 80, 50), T: (200, 200, 200), F: (255, 255, 255)},
 ]
 LOOKS = [(n + slim, None, _TINTS[i % 3]) for i, n in enumerate(SUITS) for slim in ("", "_slim")]
+LOOKS += [("weighted_gi", None, {P: (40, 60, 160), S: (235, 235, 238), T: (222, 178, 52), F: (255, 255, 255)})]

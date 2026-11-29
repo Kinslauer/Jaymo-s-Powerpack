@@ -399,7 +399,8 @@ public final class CostumeModels {
 	static float emblemLift(CostumeDesign.Cut cut) {
 		return switch (cut) {
 			case FIELD_UNIFORM, ARMOURED -> 0.8F;
-			case MAN_AT_ARMS, BANDOLIER, WEIGHTED_GI -> 0.6F;
+			case MAN_AT_ARMS, BANDOLIER -> 0.6F;
+			case WEIGHTED_GI -> 0.45F;
 			case CLOCKWORK -> 0.65F;
 			case RESONANT -> 0.55F;
 			case BATTLE_ARMOUR -> 1.15F;
