@@ -229,6 +229,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		// blasts that undercut a building bring down what's over the hole (chests ride down whole)
 		Collapse.register();
 		LooseWood.register();
+		// falling blocks strike with their material's sound, by how hard and far they came down
+		FallSounds.register();
 		// a wood's sticks, saplings and apples nobody threw go after a minute (a burning wood drops hundreds)
 		Windfall.register();
 		// 0.7.588: mob griefing always on (Andy)

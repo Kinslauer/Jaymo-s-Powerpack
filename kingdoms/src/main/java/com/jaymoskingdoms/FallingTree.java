@@ -353,11 +353,12 @@ public final class FallingTree extends Entity {
 	 * and crash as any falling tree does. Null if nothing was there.
 	 */
 	static @Nullable FallingTree drop(ServerLevel level, BlockPos foot, List<BlockPos> logs, List<BlockPos> leaves, float heading, float tumble) {
+		BlockState wood = level.getBlockState(foot);
 		FallingTree tree = loose(level, foot, logs, leaves, Vec3.ZERO, heading, tumble);
 		if (tree != null) {
 			// (it falls at once, and lands on the first thing under it: there's no hole of its own to clear)
 			hurl(tree, Vec3.ZERO, tumble, null);
-			level.playSound(null, foot, SoundEvents.WOOD_BREAK, SoundSource.BLOCKS, 1.4F, 0.5F);
+			FallSounds.givingWay(level, Vec3.atCenterOf(foot), wood, logs.size(), tree.isOnFire());
 		}
 		return tree;
 	}
@@ -1176,13 +1177,16 @@ public final class FallingTree extends Entity {
 		Vec3 middle = Vec3.ZERO;
 		int count = 0;
 		List<Vec3> wood = new ArrayList<>();
-		BlockState leaf = null;
+		BlockState leaf = null, woodState = null;
 		for (Piece p : pieces) {
 			if (!p.blockState().is(BlockTags.LOGS)) {
 				if (leaf == null && p.blockState().getBlock() instanceof LeavesBlock) {
 					leaf = p.blockState();
 				}
 				continue;
+			}
+			if (woodState == null) {
+				woodState = p.blockState();
 			}
 			Vec3 at = this.where(p, turn);
 			wood.add(at);
@@ -1193,8 +1197,8 @@ public final class FallingTree extends Entity {
 		Felling.landed(level, wood, leaf);
 		if (count > 0) {
 			middle = middle.scale(1.0 / count);
-			level.playSound(null, middle.x, middle.y, middle.z, SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, SoundSource.BLOCKS, 1.2F, 0.5F);
-			level.playSound(null, middle.x, middle.y, middle.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 0.4F, 1.7F);
+			// its crash by its wood, how much of it, and how fast its tip came down (FallSounds)
+			FallSounds.crash(level, middle, woodState, count, this.landFlat + this.landTurning * this.reach, leaf != null, this.isOnFire());
 			level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, middle.x, middle.y, middle.z, 6, 1.5, 0.2, 1.5, 0.01);
 		}
 		this.splash(level, pieces, turn);
