@@ -1,5 +1,21 @@
 # Weapons and armour audit (2026-11-29)
 
+## Picking this up
+- **Andy's picks page**: https://claude.ai/artifact/1tN2wT1UuYF7eUcmv5Dgwt (private to Andy). It has the 15 decisions
+  below, and every modded weapon and armour piece (1,013) with how it's got, a Keep or Change tick and a note.
+- **Where the picks are kept**: the page's database (read it with `ArtifactData`, `list` of collection `picks`):
+  - `picks/andy` holds the decisions: `picks` (question id to answer) and `notes`.
+  - `picks/items` holds the item ticks: `verdicts` (item id to `keep` or `change`) and `notes`.
+- **As of 2026-11-29**, 10 of 15 decisions were picked, all the suggested option: netherite smithed from iron, steel
+  plate hammered, Armory and RPG metal sets hammered, brigandine hammered, silver sword, hidden blade and WeaponMod
+  guns forged, wooden bows in the grid and iron ones forged, and the Archers heavy crossbow switched off. Andy's note on
+  netherite: the knowledge was lost with the old Warriorborn smiths, who reinforced steel weapons with netherite, so
+  players can make them again once they learn how. Still open: round shields, gold, Bloomreaver, the Smithing.md line
+  and the diamond ideas. No item ticks had been made yet.
+- **Next**: read both documents, then build what's picked, one patch per system (`big-patch-tracks`). The netherite
+  lore wants a Lore.md `(new)` paragraph and a knowledge gate (`new-gameplay`).
+- **The item list** is `docs/gear-audit-items.json`; the scripts that built it are in `tools/gear_audit/`.
+
 Andy: "audit all weapons and armor, making sure they have realistic acquisition methods and recipes, for example i
 still want diamonds to be valuable despite its armor and tool removal."
 

@@ -1,0 +1,418 @@
+<title>Gear Audit Picks</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+/* Layout: one narrow column of decision cards, like a smith's order slate; a sticky tally bar on top. */
+:root {
+  --bg: #eef0f2; --panel: #ffffff; --ink: #1c2126; --muted: #5b6570; --line: #d3d8de;
+  --ember: #b4501c; --ember-soft: #f6e3d6; --ok: #2f7a4d;
+  --f-display: "Bitter", Georgia, serif;
+  --f-body: "Source Sans 3", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #15191d; --panel: #1e2328; --ink: #e6e9ec; --muted: #9aa4ae; --line: #323a42;
+  --ember: #e8834a; --ember-soft: #3a2619; --ok: #6cc28f; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #15191d; --panel: #1e2328; --ink: #e6e9ec; --muted: #9aa4ae; --line: #323a42;
+  --ember: #e8834a; --ember-soft: #3a2619; --ok: #6cc28f; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font: 16px/1.5 var(--f-body); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--panel); }
+.wrap { max-width: 760px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 48px; }
+header.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--panel); border-bottom: 1px solid var(--line); }
+header.top .wrap { padding-block: 12px; display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.tally { font-family: var(--f-mono); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.status { font-size: 13px; color: var(--muted); }
+.status.saved { color: var(--ok); }
+h1 { font: 700 clamp(26px, 5vw, 34px)/1.15 var(--f-display); margin: 28px 0 8px; text-wrap: balance; }
+.lede { color: var(--muted); max-width: 62ch; margin: 0 0 8px; }
+h2.group { font: 600 12px/1 var(--f-body); letter-spacing: .12em; text-transform: uppercase; color: var(--ember); margin: 32px 0 10px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; display: grid; gap: 10px; margin-bottom: 12px; }
+.card.done { border-left: 4px solid var(--ember); padding-left: 15px; }
+.card h3 { font: 700 18px/1.3 var(--f-display); margin: 0; text-wrap: balance; }
+.card p { margin: 0; color: var(--muted); max-width: 65ch; }
+code { font-family: var(--f-mono); font-size: .86em; background: var(--bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.opts { display: grid; gap: 6px; }
+.opt { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+.opt:hover { border-color: var(--ember); }
+.opt input { margin-top: 4px; accent-color: var(--ember); flex: none; }
+.opt.on { background: var(--ember-soft); border-color: var(--ember); }
+.opt span { min-width: 0; }
+.opt b { font-weight: 600; }
+.opt small { display: block; color: var(--muted); font-size: 14px; }
+.rec { font-size: 12px; font-weight: 600; color: var(--ember); margin-left: 4px; }
+textarea { width: 100%; box-sizing: border-box; min-height: 38px; resize: vertical; font: 15px/1.4 var(--f-body); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; }
+textarea:focus, .opt:focus-within { outline: 2px solid var(--ember); outline-offset: 1px; }
+.foot { color: var(--muted); font-size: 14px; margin-top: 28px; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 8px; }
+.filters input, .filters select { font: 15px var(--f-body); color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; min-width: 0; flex: 1 1 160px; }
+.row { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; display: grid; gap: 6px; margin-bottom: 8px; }
+.row.keep { border-left: 4px solid var(--ok); padding-left: 11px; }
+.row.change { border-left: 4px solid var(--ember); padding-left: 11px; }
+.row-top { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; }
+.row-top b { font: 600 16px/1.3 var(--f-body); }
+.meta { font-size: 13px; color: var(--muted); }
+.how { margin: 0; padding-left: 18px; font-size: 14px; }
+.how li { overflow-wrap: anywhere; }
+.chip { font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 99px; background: var(--ember-soft); color: var(--ember); white-space: nowrap; }
+.verdict { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.verdict button { font: 600 13px var(--f-body); padding: 5px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+.verdict button[aria-pressed="true"].k { background: var(--ok); border-color: var(--ok); color: var(--panel); }
+.verdict button[aria-pressed="true"].c { background: var(--ember); border-color: var(--ember); color: var(--panel); }
+.verdict button:focus-visible, .more:focus-visible { outline: 2px solid var(--ember); outline-offset: 1px; }
+.more { font: 600 14px var(--f-body); padding: 8px 16px; border-radius: 6px; border: 1px solid var(--ember); background: var(--panel); color: var(--ember); cursor: pointer; }
+.ro { background: var(--ember-soft); border: 1px solid var(--ember); border-radius: 6px; padding: 8px 12px; font-size: 14px; }
+</style>
+
+<header class="top"><div class="wrap">
+  <strong style="font-family:var(--f-display)">Gear Audit Picks</strong>
+  <span class="tally" id="tally">0 of 0 decided</span>
+  <span class="status" id="status">Loading your picks…</span>
+</div></header>
+
+<main class="wrap">
+  <h1>Weapons and armour: your picks</h1>
+  <p class="lede">From the audit in <code>docs/Gear-Audit-Plan.md</code>. Tick one answer per question (several for the diamond ideas) and add a note if you like. Your picks save as you go, and Claude builds what you tick.</p>
+  <div id="ro" class="ro" hidden>You can see the picks but can't change them from this view.</div>
+  <div id="list"></div>
+
+  <h2 class="group" id="all-gear">Every weapon and armour piece</h2>
+  <p class="lede">All <span id="g-total">the</span> modded weapons and armour pieces in the pack, and how each is got today. Tick <b>Keep</b> if its route is right, or <b>Change</b> and say what you want in the note. Use the filters to work through one mod or one problem at a time.</p>
+  <div class="filters">
+    <input type="search" id="g-q" placeholder="Search name or id" aria-label="Search">
+    <select id="g-mod" aria-label="Mod"><option value="">All mods</option></select>
+    <select id="g-kind" aria-label="Kind"><option value="">All kinds</option></select>
+    <select id="g-flag" aria-label="Problem">
+      <option value="">Any route</option>
+      <option value="any">Has a problem</option>
+      <option value="none">No way to get it</option>
+      <option value="unknown">Source unknown</option>
+      <option value="grid-metal">Metal made in the grid</option>
+      <option value="diamond">Uses diamonds</option>
+      <option value="dead-smith">Smiths from diamond gear</option>
+    </select>
+    <select id="g-verdict" aria-label="Your pick">
+      <option value="">Picked or not</option>
+      <option value="open">Not picked yet</option>
+      <option value="keep">Keep</option>
+      <option value="change">Change</option>
+    </select>
+  </div>
+  <p class="tally" id="g-count">Loading the list…</p>
+  <div id="gear"></div>
+  <button type="button" id="g-more" class="more" hidden>Show more</button>
+  <p class="foot">Nothing changes in the game until you've picked here. Anything left blank stays as it is.</p>
+</main>
+
+<script>
+const GROUPS = [
+ { name: "Netherite", items: [
+  { id: "netherite", type: "one", title: "Netherite weapons and tools have no working recipe",
+    body: "Every netherite weapon (vanilla, Armory, WeaponMod, Rogues, Archers) smiths from the diamond one, which can't be made or found any more. JEI still shows those recipes.",
+    opts: [
+     ["iron", "Smith them from the iron one", "Iron weapon + upgrade template + netherite ingot at the smithing table.", true],
+     ["relic", "Relics only", "Netherite weapons only come off mobs and relics; the dead recipes are switched off so JEI stops showing them."]
+    ]}
+ ]},
+ { name: "Armour made in the grid", items: [
+  { id: "steel_plate", type: "one", title: "Steel plate is made in the crafting grid",
+    body: "The best armour short of netherite skips the anvil, the grades and the maker's mark, while iron armour has to be hammered.",
+    opts: [
+     ["hammer", "Hammer it at the anvil only", "Steel ingots, iron anvil and steel hammer, like the steel Frontier sets; grid recipes off.", true],
+     ["keep", "Leave it in the grid", ""]
+    ]},
+  { id: "armory_sets", type: "one", title: "Ronin, Paladin and Gladiator sets (Armory)",
+    body: "Iron and string, iron and gold, copper and leather, all in the grid.",
+    opts: [
+     ["hammer", "Hammer them, grid recipes off", "Same ingots as their grid recipes take now.", true],
+     ["keep", "Leave them in the grid", ""]
+    ]},
+  { id: "rpg_sets", type: "one", title: "Warrior, Assassin and Berserker armour (Rogues & Warriors)",
+    body: "Warrior takes iron ingots, Assassin gold ingots, Berserker chain and netherite scrap. Cloth and leather sets (robes, Rogue, Ranger, Archer) stay in the grid either way.",
+    opts: [
+     ["hammer", "Hammer the metal ones, grid recipes off", "", true],
+     ["keep", "Leave them in the grid", ""]
+    ]},
+  { id: "brigandine", type: "one", title: "Brigandine coat (Kingdoms)",
+    body: "Shapeless in the grid from wool, harness, an iron ingot and nuggets.",
+    opts: [
+     ["keep", "Leave it: it's sewn more than smithed", "", true],
+     ["hammer", "Hammer its plates first", ""]
+    ]}
+ ]},
+ { name: "Weapons made in the grid", items: [
+  { id: "silver_sword", type: "one", title: "Silver sword",
+    body: "Silver ingots and a stick in the grid; also in silver skeletons' and the Stormborn tomb's loot.",
+    opts: [
+     ["forge", "Forge it at the Tool Station", "Add silver as a weapon metal for it.", true],
+     ["keep", "Leave it in the grid", ""]
+    ]},
+  { id: "hidden_blade", type: "one", title: "Hidden blade",
+    body: "Iron ingot, nugget, leather and string in the grid.",
+    opts: [
+     ["forge", "Forge its blade, then put it together", "", true],
+     ["keep", "Leave it in the grid", ""]
+    ]},
+  { id: "weaponmod_guns", type: "one", title: "WeaponMod's guns (musket, blunderbuss, flintlock, mortar, cannon)",
+    body: "Made in the grid from iron parts. Kingdoms' own handgonne and arquebus are forged, so these are the odd ones out.",
+    opts: [
+     ["forge", "Forge their iron parts", "Barrels and locks hammered or cast, then put together.", true],
+     ["keep", "Leave them in the grid", ""]
+    ]},
+  { id: "bows", type: "one", title: "Bows and crossbows",
+    body: "Wooden bows are woodwork, not smithing. Archers' rapid crossbow and mechanic shortbow take iron and redstone in the grid.",
+    opts: [
+     ["iron_forged", "Wooden ones in the grid, iron ones forged", "", true],
+     ["all_grid", "All in the grid", ""],
+     ["all_forged", "All forged", ""]
+    ]},
+  { id: "heavy_crossbow", type: "one", title: "Two heavy crossbows",
+    body: "Archers' heavy crossbow (grid, takes a diamond) and Powers' own forged one.",
+    opts: [
+     ["drop_archers", "Switch the Archers recipe off", "Keep Powers' forged one.", true],
+     ["keep_both", "Keep both", ""]
+    ]},
+  { id: "round_shields", type: "one", title: "Iron and golden round shields",
+    body: "Kept in the grid \"like iron armour\", but iron armour is hammered now.",
+    opts: [
+     ["forge", "Forge their faces, like the old-age shields", "", true],
+     ["keep", "Leave them in the grid", ""]
+    ]}
+ ]},
+ { name: "Rulings and fixes", items: [
+  { id: "gold", type: "one", title: "Is \"gold and diamond gear off\" still meant for gold?",
+    body: "Gold armour is hammered and gold heads cast into golden weapons today.",
+    opts: [
+     ["allowed", "Gold gear is fine: reword the ruling", ""],
+     ["off", "Gold gear off: take gold out of forging and casting", ""]
+    ]},
+  { id: "bloomreaver", type: "one", title: "Bloomreaver needs a diamond sword",
+    body: "The Myceliarch's blade is made with a diamond sword, which can't be made or found any more.",
+    opts: [
+     ["diamond", "A diamond instead", "Also gives diamonds another use.", true],
+     ["iron", "An iron sword instead", ""],
+     ["steel", "A forged steel blade instead", ""]
+    ]},
+  { id: "smithing_doc", type: "one", title: "Out-of-date line in Smithing.md",
+    body: "It says no steel armour exists yet.",
+    opts: [
+     ["fix", "Fix it", "", true],
+     ["leave", "Leave it", ""]
+    ]}
+ ]},
+ { name: "Keeping diamonds valuable", items: [
+  { id: "diamond_ideas", type: "many", title: "Which diamond ideas should be built?",
+    body: "Every use today is small and happens once. These give diamonds a reason to keep being spent. Tick any.",
+    opts: [
+     ["temper_stone", "Temper-stone", "A diamond, amethyst and glow ink at the Tool Forge turn steel plate into a set's piece (planned, never built)."],
+     ["grit", "Diamond grit", "Diamond dust used up at the grindstone to hone a Masterwork edge or polish a head past Expert."],
+     ["tipped", "Diamond-tipped tools", "A diamond set into a saw, drill or pick head: faster on stone and hard ore. An edge, not a diamond tool."],
+     ["royal", "Royal and church orders", "Regalia, crowns and holy relics in Kingdoms ask for diamonds through quest boards and commissions."],
+     ["trim", "Trim supply", "Drop vanilla's own chest diamonds where we add ours."]
+    ]}
+ ]}
+];
+const ALL = GROUPS.flatMap(g => g.items);
+let state = { picks: {}, notes: {} };
+let docRef = null, canWrite = false, saveTimer = null;
+const $ = id => document.getElementById(id);
+
+function render() {
+  const list = $("list");
+  list.textContent = "";
+  for (const g of GROUPS) {
+    const h = document.createElement("h2"); h.className = "group"; h.textContent = g.name; list.append(h);
+    for (const it of g.items) {
+      const pick = state.picks[it.id];
+      const chosen = it.type === "many" ? (Array.isArray(pick) ? pick : []) : pick;
+      const card = document.createElement("section");
+      card.className = "card" + ((it.type === "many" ? chosen.length : chosen) ? " done" : "");
+      const h3 = document.createElement("h3"); h3.textContent = it.title;
+      const p = document.createElement("p"); p.textContent = it.body;
+      const opts = document.createElement("div"); opts.className = "opts";
+      for (const [val, label, hint, rec] of it.opts) {
+        const on = it.type === "many" ? chosen.includes(val) : chosen === val;
+        const lab = document.createElement("label"); lab.className = "opt" + (on ? " on" : "");
+        const inp = document.createElement("input");
+        inp.type = it.type === "many" ? "checkbox" : "radio";
+        inp.name = it.id; inp.id = it.id + "-" + val; inp.value = val; inp.checked = on; inp.disabled = !canWrite && docRef !== null;
+        inp.addEventListener("change", () => choose(it, val, inp.checked));
+        const sp = document.createElement("span");
+        const b = document.createElement("b"); b.textContent = label; sp.append(b);
+        if (rec) { const r = document.createElement("span"); r.className = "rec"; r.textContent = "suggested"; sp.append(r); }
+        if (hint) { const s = document.createElement("small"); s.textContent = hint; sp.append(s); }
+        lab.append(inp, sp); opts.append(lab);
+      }
+      const ta = document.createElement("textarea");
+      ta.id = "note-" + it.id; ta.placeholder = "Note (optional)"; ta.value = state.notes[it.id] || "";
+      ta.disabled = !canWrite && docRef !== null;
+      ta.addEventListener("input", () => { state.notes[it.id] = ta.value; queueSave(); });
+      card.append(h3, p, opts, ta); list.append(card);
+    }
+  }
+  const done = ALL.filter(it => { const v = state.picks[it.id]; return Array.isArray(v) ? v.length : v; }).length;
+  $("tally").textContent = done + " of " + ALL.length + " decided";
+}
+
+function choose(it, val, checked) {
+  if (it.type === "many") {
+    const cur = new Set(Array.isArray(state.picks[it.id]) ? state.picks[it.id] : []);
+    checked ? cur.add(val) : cur.delete(val);
+    state.picks[it.id] = [...cur];
+  } else {
+    state.picks[it.id] = val;
+  }
+  render(); queueSave();
+}
+
+function queueSave() {
+  if (!docRef || !canWrite) { $("status").textContent = docRef ? "Read only" : "Not saved: the store isn't reachable here"; return; }
+  $("status").className = "status"; $("status").textContent = "Saving…";
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    try {
+      await docRef.set({ picks: state.picks, notes: state.notes, updatedAt: new Date().toISOString() });
+      $("status").className = "status saved"; $("status").textContent = "Saved";
+    } catch (e) {
+      $("status").className = "status";
+      $("status").textContent = e && e.code === "not_granted" ? "You can't change the picks from this view" : "Couldn't save. Your ticks are still here; try again in a moment";
+    }
+  }, 600);
+}
+
+render();
+(async () => {
+  const timer = setTimeout(() => { if (!docRef) $("status").textContent = "Not saved: the store isn't reachable here"; }, 10000);
+  let db = null, user = null;
+  try { db = await window.claude?.use("db"); user = await window.claude?.use("user"); } catch (e) {}
+  if (!db) { clearTimeout(timer); $("status").textContent = "Not saved: sign in to claude.ai to keep your picks"; startGear(null); return; }
+  docRef = db.doc("picks/andy");
+  const can = user ? await user.can("data.write") : null;
+  canWrite = can !== false;
+  if (!canWrite) $("ro").hidden = false;
+  let first = true;
+  docRef.onSnapshot(snap => {
+    clearTimeout(timer);
+    if (snap.exists) {
+      const d = snap.data() || {};
+      if (!snap.metadata.hasPendingWrites) {
+        state = { picks: { ...(d.picks || {}) }, notes: { ...(d.notes || {}) } };
+        const focused = document.activeElement && document.activeElement.tagName === "TEXTAREA";
+        if (!focused || first) render();
+      }
+    } else if (first) { render(); }
+    if (first) { $("status").className = "status"; $("status").textContent = canWrite ? "Your picks save as you go" : "Read only"; }
+    first = false;
+  }, () => { $("status").textContent = "Lost touch with the store. Reload the page to see the latest picks"; });
+  startGear(db);
+})();
+
+// ---- every weapon and armour piece ----
+const FLAG = { "none": "No way to get it", "unknown": "Source unknown", "grid-metal": "Metal made in the grid", "diamond": "Uses diamonds", "dead-smith": "Smiths from diamond gear" };
+const PAGE = 60;
+let GEAR = [], gv = { verdicts: {}, notes: {} }, gRef = null, gShown = PAGE, gTimer = null;
+const gq = { q: "", mod: "", kind: "", flag: "", verdict: "" };
+
+function opt(sel, v) { const o = document.createElement("option"); o.value = v; o.textContent = v; sel.append(o); }
+
+function gFiltered() {
+  const q = gq.q.trim().toLowerCase();
+  return GEAR.filter(x => {
+    if (gq.mod && x.mod !== gq.mod) return false;
+    if (gq.kind && x.kind !== gq.kind) return false;
+    if (gq.flag === "any" && !x.flags.length) return false;
+    if (gq.flag && gq.flag !== "any" && !x.flags.includes(gq.flag)) return false;
+    const v = gv.verdicts[x.id];
+    if (gq.verdict === "open" && v) return false;
+    if ((gq.verdict === "keep" || gq.verdict === "change") && v !== gq.verdict) return false;
+    if (q && !(x.name.toLowerCase().includes(q) || x.id.includes(q))) return false;
+    return true;
+  });
+}
+
+function gRender() {
+  const list = gFiltered(), box = $("gear");
+  box.textContent = "";
+  const decided = Object.keys(gv.verdicts).filter(k => gv.verdicts[k]).length;
+  $("g-count").textContent = list.length + " shown · " + decided + " of " + GEAR.length + " picked";
+  for (const x of list.slice(0, gShown)) {
+    const v = gv.verdicts[x.id] || "";
+    const row = document.createElement("article"); row.className = "row" + (v ? " " + v : "");
+    const top = document.createElement("div"); top.className = "row-top";
+    const b = document.createElement("b"); b.textContent = x.name;
+    const meta = document.createElement("span"); meta.className = "meta"; meta.textContent = x.kind + " · " + x.mod;
+    const id = document.createElement("code"); id.textContent = x.id;
+    top.append(b, meta, id);
+    for (const f of x.flags) { const c = document.createElement("span"); c.className = "chip"; c.textContent = FLAG[f] || f; top.append(c); }
+    const ul = document.createElement("ul"); ul.className = "how";
+    for (const h of x.how) { const li = document.createElement("li"); li.textContent = h; ul.append(li); }
+    const vd = document.createElement("div"); vd.className = "verdict";
+    for (const [val, label, cls] of [["keep", "Keep", "k"], ["change", "Change", "c"]]) {
+      const btn = document.createElement("button"); btn.type = "button"; btn.className = cls; btn.textContent = label;
+      btn.setAttribute("aria-pressed", v === val ? "true" : "false");
+      btn.disabled = !canWrite && gRef !== null;
+      btn.addEventListener("click", () => { gv.verdicts[x.id] = v === val ? "" : val; gRender(); gSave(); });
+      vd.append(btn);
+    }
+    row.append(top, ul, vd);
+    if (v === "change" || gv.notes[x.id]) {
+      const ta = document.createElement("textarea"); ta.id = "gnote-" + x.id; ta.placeholder = "What should change?";
+      ta.value = gv.notes[x.id] || ""; ta.disabled = !canWrite && gRef !== null;
+      ta.addEventListener("input", () => { gv.notes[x.id] = ta.value; gSave(); });
+      row.append(ta);
+    }
+    box.append(row);
+  }
+  $("g-more").hidden = list.length <= gShown;
+}
+
+function gSave() {
+  if (!gRef || !canWrite) return;
+  $("status").className = "status"; $("status").textContent = "Saving…";
+  clearTimeout(gTimer);
+  gTimer = setTimeout(async () => {
+    try {
+      const verdicts = {}; for (const [k, val] of Object.entries(gv.verdicts)) if (val) verdicts[k] = val;
+      const notes = {}; for (const [k, val] of Object.entries(gv.notes)) if (val) notes[k] = val;
+      await gRef.set({ verdicts, notes, updatedAt: new Date().toISOString() });
+      $("status").className = "status saved"; $("status").textContent = "Saved";
+    } catch (e) {
+      $("status").className = "status"; $("status").textContent = "Couldn't save the list picks. Try again in a moment";
+    }
+  }, 700);
+}
+
+let gStarted = false;
+async function startGear(db) {
+  if (gStarted) return;
+  gStarted = true;
+  try {
+    const res = await fetch("gear.json");
+    GEAR = await res.json();
+  } catch (e) { $("g-count").textContent = "The list didn't load. Reload the page to try again."; return; }
+  $("g-total").textContent = String(GEAR.length);
+  [...new Set(GEAR.map(x => x.mod))].sort().forEach(m => opt($("g-mod"), m));
+  [...new Set(GEAR.map(x => x.kind))].sort().forEach(k => opt($("g-kind"), k));
+  for (const k of Object.keys(gq)) {
+    const el = $("g-" + (k === "q" ? "q" : k));
+    el.addEventListener(k === "q" ? "input" : "change", () => { gq[k] = el.value; gShown = PAGE; gRender(); });
+  }
+  $("g-more").addEventListener("click", () => { gShown += PAGE; gRender(); });
+  gRender();
+  if (!db) return;
+  gRef = db.doc("picks/items");
+  let first = true;
+  gRef.onSnapshot(snap => {
+    if (snap.exists && !snap.metadata.hasPendingWrites) {
+      const d = snap.data() || {};
+      gv = { verdicts: { ...(d.verdicts || {}) }, notes: { ...(d.notes || {}) } };
+      const typing = document.activeElement && document.activeElement.id && document.activeElement.id.startsWith("gnote-");
+      if (!typing || first) gRender();
+    }
+    first = false;
+  }, () => {});
+}
+// no store at all (signed out): still show the list
+setTimeout(() => startGear(null), 10500);
+</script>
