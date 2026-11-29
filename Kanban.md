@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-11-29 17:51). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-29 18:07). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -22,6 +22,7 @@ kanban-plugin: board
 - [ ] [[Inbox/structures-4-mohknee|structures-4-mohknee]] · for 💻 Odysseus · open
 - [ ] [[Inbox/theo-combat-final-hit-knockback|theo-combat-final-hit-knockback]] · for 💻 Odysseus · open
 - [ ] [[Inbox/gore-6-ash-unmaking|gore-6-ash-unmaking]] · for 💻 Odysseus · open
+- [ ] [[Inbox/zfighter-heritage-beams-into-combos|zfighter-heritage-beams-into-combos]] · for 💻 Odysseus · open
 
 
 ## Being built
