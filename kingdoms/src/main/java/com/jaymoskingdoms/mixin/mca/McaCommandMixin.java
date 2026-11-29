@@ -80,6 +80,12 @@ abstract class McaCommandMixin extends EntityCommandHandler<VillagerEntityMCA> {
 			cir.setReturnValue(true);
 			return;
 		}
+		// (Andy, 2026-11-29) a tailor mends a torn costume
+		if (command.equals(com.jaymoskingdoms.TailorCostumes.MEND_COMMAND)) {
+			com.jaymoskingdoms.TailorCostumes.mend(player, this.entity);
+			cir.setReturnValue(true);
+			return;
+		}
 		if (command.equals(com.jaymoskingdoms.TailorCostumes.SEW_COMMAND)) {
 			com.jaymoskingdoms.TailorCostumes.sew(player, this.entity);
 			cir.setReturnValue(true);

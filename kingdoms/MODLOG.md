@@ -18743,3 +18743,11 @@ Every realm now keeps a patron of its own. A Faith realm keeps the Truth and a h
   that isn't yours can be read and names the trades whose masters teach it (`ClassScreen.tricks`).
 - Moves are still learned a rank at a time with class points on the K screen; that didn't change.
 - Built; not played.
+
+## 0.14.37 (2026-11-29): tailors mend costumes (#2387)
+
+- **Mend My Costume** on a tailor's talk menu (with Jaymo's Powers): the tailor mends your torn costume for silver, one
+  silver a stage it's torn at their cheapest, priced like their other work. Not in the middle of a fight.
+- Classes: `TailorCostumes` (mend, by reflection to Powers' `CostumeWear`), `McaCommandMixin`, `McaScreensMixin`,
+  `McaTailorButtonMixin`, `TalkFirst`.
+- Built; not played.
