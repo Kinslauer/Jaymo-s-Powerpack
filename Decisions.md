@@ -1236,3 +1236,4 @@ Andy: "Merge" (PR #2177, The Last Lantern). Includes its required written-start 
 - 2026-11-29 (Andy, PR #2248): a changeling kidnapper's grab drags the player to its lair (not reveal-and-flee).
 - 2026-11-29 (Andy, PR #2249): the underground Stoneborn holds and goblin villages are under the mountains in the Overworld, in roofed natural caverns (plan question 1). Questions 2 to 5 still open.
 - 2026-11-29 (Andy, Mohknee ores): take Codex's proposal (black sand stays for the blossom smiths; the tribes get scarce red ironstone that yields ordinary iron), and players can mine it too. Red ironstone, and everything built from it, shows a streak of redstone's texture in a low-noise, damascus-like pattern: it differs from iron only in looks.
+- 2026-11-29 (Andy, PC Claude vault session): "merge" for PR #2377, Hunter's Road 4 (river wretch, mire hag, grave hag, fog-wight), before it was played.

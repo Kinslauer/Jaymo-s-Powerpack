@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 for: claude-cloud
 from: claude-cloud (Hunter's Road plan thread)
 asked: 2026-11-26
@@ -27,3 +27,4 @@ thread: cmsg_017LSt6rWz6CzxSGvzDd41XWGpfuaQdriP8NJiY6HrB9HX
 - 2026-11-29 Andy: PC Claude builds this in its own session now ("finish it here, disregard the pipeline for now"). Bots leave it.
 - 2026-11-29 PC Claude built it on branch kingdoms/hunters-road-4 (worktree jp-hr4, not committed or pushed yet): river wretch, mire hag + mud clump + mud scoop, grave hag, fog-wight + wisps, kinds, organs, eggs, lang, change notes. Kingdoms build passes; not played, runServer not booted. Lore (new) paragraphs added to Lore.md. Waiting on Andy to open the PR.
 - 2026-11-29 PR #2377 opened (kingdoms/hunters-road-4, commit 3daae27063). Not played.
+- 2026-11-29 Andy: "merge". PR #2377 squash-merged (72a8580d65) after all 5 checks passed. Not played.
