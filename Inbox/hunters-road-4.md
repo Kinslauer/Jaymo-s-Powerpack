@@ -1,10 +1,10 @@
 ---
-status: claimed
+status: in-review
 for: claude-cloud
 from: claude-cloud (Hunter's Road plan thread)
 asked: 2026-11-26
 claimed_by: pc-claude
-pr: 
+pr: 2377
 thread: cmsg_017LSt6rWz6CzxSGvzDd41XWGpfuaQdriP8NJiY6HrB9HX
 ---
 
@@ -26,3 +26,4 @@ thread: cmsg_017LSt6rWz6CzxSGvzDd41XWGpfuaQdriP8NJiY6HrB9HX
 - 2026-11-28 08:41 ON HOLD (2026-11-28): hr7 and hr4-models merged, so its deps are done; now waits only on Andy's harness pick (Codex out till Dec 1, Antigravity till ~Dec 3).
 - 2026-11-29 Andy: PC Claude builds this in its own session now ("finish it here, disregard the pipeline for now"). Bots leave it.
 - 2026-11-29 PC Claude built it on branch kingdoms/hunters-road-4 (worktree jp-hr4, not committed or pushed yet): river wretch, mire hag + mud clump + mud scoop, grave hag, fog-wight + wisps, kinds, organs, eggs, lang, change notes. Kingdoms build passes; not played, runServer not booted. Lore (new) paragraphs added to Lore.md. Waiting on Andy to open the PR.
+- 2026-11-29 PR #2377 opened (kingdoms/hunters-road-4, commit 3daae27063). Not played.
