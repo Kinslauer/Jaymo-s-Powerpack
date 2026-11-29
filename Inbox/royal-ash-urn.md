@@ -1,9 +1,9 @@
 ---
-status: open
+status: in-review
 for: claude
 from: andy
 asked: 2026-11-29
-claimed_by:
+claimed_by: claude-pc
 pr:
 ---
 # A vaporized ruler leaves their ash in an urn
