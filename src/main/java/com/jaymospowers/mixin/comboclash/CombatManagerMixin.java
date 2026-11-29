@@ -81,6 +81,18 @@ abstract class CombatManagerMixin {
 		return ComboClashCompat.FINISHER_KNOCKBACK_LEVEL;
 	}
 
+	/** A held blow or a lunge of ours goes through blocks as it lands ({@link ComboClashCompat#beforeHit})... */
+	@Inject(method = M1_HIT, at = @At("HEAD"))
+	private static void jaymospowers$heldLands(ServerPlayer player, @Coerce Object state, CallbackInfo ci) {
+		ComboClashCompat.beforeHit(player);
+	}
+
+	/** ...and the blocks go back up after. */
+	@Inject(method = M1_HIT, at = @At("RETURN"))
+	private static void jaymospowers$heldLanded(ServerPlayer player, @Coerce Object state, CallbackInfo ci) {
+		ComboClashCompat.afterHit(player);
+	}
+
 	@Inject(method = DASH, at = @At("HEAD"))
 	private static void jaymospowers$dashCancels(ServerPlayer player, int dir, CallbackInfo ci) {
 		ComboClashCompat.beforeDash(player, dir);

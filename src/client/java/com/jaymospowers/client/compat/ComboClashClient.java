@@ -134,6 +134,7 @@ public final class ComboClashClient {
 		ClientPlayConnectionEvents.JOIN.register((handler, sender, minecraft) -> {
 			seen = false;
 			playerOff = false;
+			heldSent = false;
 		});
 	}
 
@@ -240,5 +241,14 @@ public final class ComboClashClient {
 			}
 		}
 		seen = want;
+		// the attack key held in combat mode makes a blow of ours a held one (ComboClashCompat.Held)
+		boolean down = want && minecraft.options.keyAttack.isDown() && minecraft.gui.screen() == null && !yieldsAttack();
+		if (down != heldSent && net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.canSend(ComboClashCompat.Held.TYPE)) {
+			heldSent = down;
+			net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new ComboClashCompat.Held(down));
+		}
 	}
+
+	/** Whether the server was last told the attack key is held. */
+	private static boolean heldSent;
 }

@@ -77,7 +77,8 @@ public final class ComboClashCompat {
 	private static final java.util.Map<java.util.UUID, Long> JUMP_FINISHER = new java.util.HashMap<>();
 	private static Field dashTicks, dashVec;
 	/** Its state's string fields, for the dash cancel and the knock riders. */
-	private static Field action, m1Ready, lastM1, dashReady, dashCooldown, heldKnock;
+	private static Field action, m1Ready, lastM1, dashReady, dashCooldown, heldKnock, m1Impact, lockUntil, actionStart, blocking,
+		blockStart, perfectBlock;
 	private static Object actionM1;
 	private static Method cancelAction, stunned, now;
 	/** Server: whether the dash Combo Clash is working out just now is inside a string, and when each last dashed forward. */
@@ -104,6 +105,10 @@ public final class ComboClashCompat {
 			InvocationHandler handler = (proxy, method, args) -> {
 				if (method.getName().equals("allowed") && args != null && args.length == 1 && args[0] instanceof Player player) {
 					return !cantFight(player);
+				}
+				if (method.getName().equals("damage") && args != null && args.length == 4 && args[0] instanceof ServerPlayer player
+					&& args[1] instanceof LivingEntity target && args[2] instanceof Integer variant && args[3] instanceof Float damage) {
+					return damage(player, target, variant, damage);
 				}
 				if (method.getName().equals("landed") && args != null && args.length == 4 && args[0] instanceof ServerPlayer player
 					&& args[1] instanceof LivingEntity target && args[2] instanceof Integer variant) {
@@ -138,6 +143,12 @@ public final class ComboClashCompat {
 			dashReady = state.getField("dashReady");
 			dashCooldown = state.getField("dashCooldown");
 			heldKnock = state.getField("heldKnock");
+			m1Impact = state.getField("m1Impact");
+			lockUntil = state.getField("lockUntil");
+			actionStart = state.getField("actionStart");
+			blocking = state.getField("blocking");
+			blockStart = state.getField("blockStart");
+			perfectBlock = Class.forName("com.comboclash.combat.CombatConfig").getField("perfectBlock");
 			cancelAction = state.getMethod("cancelAction");
 			stunned = state.getMethod("stunned", long.class);
 			actionM1 = Class.forName("com.comboclash.combat.CombatState$Action").getField("M1").get(null);
@@ -150,6 +161,8 @@ public final class ComboClashCompat {
 		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			JUMP_FINISHER.remove(handler.player.getUUID());
 			DASHED_FORWARD.remove(handler.player.getUUID());
+			HELD_DOWN.remove(handler.player.getUUID());
+			SWINGS.remove(handler.player.getUUID());
 		});
 		// before its own end of tick, which moves the dasher
 		ServerTickEvents.END_SERVER_TICK.addPhaseOrdering(EARLY, Event.DEFAULT_PHASE);
@@ -159,8 +172,191 @@ public final class ComboClashCompat {
 					return;
 				}
 				shortenDash(player);
+				heldTick(player);
 			}
 		});
+		net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.serverboundPlay().register(Held.TYPE, Held.CODEC);
+		net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.registerGlobalReceiver(Held.TYPE, (payload, ctx) -> {
+			if (payload.down()) {
+				HELD_DOWN.add(ctx.player().getUUID());
+			} else {
+				HELD_DOWN.remove(ctx.player().getUUID());
+			}
+		});
+	}
+
+	// ---- held blows and lunges ----
+
+	/**
+	 * Andy (2026-11-29): "hold click should have other functionality across the board" and "the held versions should be
+	 * unblockables (red) and the lunges yellow". The client says when the attack key goes down and up in combat mode
+	 * ({@link Held}); a blow of one of our move sets with it still down {@link #HOLD_TICKS} into the swing turns held: its
+	 * wind-up lengthens by {@link #HELD_EXTRA} ticks, a red star warns of it, and as it lands no guard or block stops it and
+	 * it can't be parried, only dodged ({@link #beforeHit}). The set decides what else a held blow does
+	 * ({@code ZFighterCombo#clashHeld}). A blow thrown out of a forward dash (a lunge) shows a yellow star and goes through
+	 * a plain block, though a parry in its window still meets it.
+	 */
+	public record Held(boolean down) implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+		public static final Type<Held> TYPE = new Type<>(JaymosPowers.id("combo_clash_held"));
+		public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, Held> CODEC =
+			net.minecraft.network.codec.StreamCodec.composite(net.minecraft.network.codec.ByteBufCodecs.BOOL, Held::down, Held::new);
+
+		@Override
+		public Type<Held> type() {
+			return TYPE;
+		}
+	}
+
+	/** Held this long into a swing (ticks), it's a held blow; that blow's wind-up is this much longer. */
+	public static final int HOLD_TICKS = 3, HELD_EXTRA = 6;
+	/** How far round the striker a block is looked for as a held blow or a lunge lands (blocks). */
+	static final double BLOCK_SEARCH = 9.0;
+	private static final java.util.Set<java.util.UUID> HELD_DOWN = new java.util.HashSet<>();
+
+	/** A blow of one of our move sets under way: when it started (Combo Clash's clock), and whether it's held or a lunge. */
+	private static final class Swing {
+		final long started;
+		final boolean lunge;
+		boolean held;
+
+		Swing(long started, boolean lunge) {
+			this.started = started;
+			this.lunge = lunge;
+		}
+	}
+
+	private static final java.util.Map<java.util.UUID, Swing> SWINGS = new java.util.HashMap<>();
+	/** Blocks held down for the blow landing just now (put back as it's done), and whether the striker was tagged. */
+	private static final java.util.List<Object> LIFTED = new java.util.ArrayList<>();
+	private static boolean taggedBlock, taggedParry;
+
+	/** Whether {@code player}'s blow under way is a held one. */
+	public static boolean held(ServerPlayer player) {
+		Swing swing = SWINGS.get(player.getUUID());
+		return swing != null && swing.held;
+	}
+
+	/** Whether {@code player}'s blow under way is a lunge (out of a forward dash). */
+	public static boolean lunge(ServerPlayer player) {
+		Swing swing = SWINGS.get(player.getUUID());
+		return swing != null && swing.lunge;
+	}
+
+	/** One of our move sets throws the blow Combo Clash just started on {@code player}; {@code lunge}, out of a dash. */
+	private static void swingStarted(ServerPlayer player, boolean lunge) {
+		if (action == null) {
+			return;
+		}
+		try {
+			Object state = peek.invoke(null, player);
+			if (state == null) {
+				return;
+			}
+			long at = (long)now.invoke(null, player);
+			SWINGS.put(player.getUUID(), new Swing(at, lunge));
+			if (lunge) {
+				com.jaymospowers.combat.AttackTells.tellYellow(player.level(), player, Math.max(1, m1Impact.getInt(state)));
+			}
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			JaymosPowers.LOGGER.warn("Couldn't follow Combo Clash's blow", e);
+			action = null;
+		}
+	}
+
+	/** Every tick, per player: a blow of ours with the key still down {@link #HOLD_TICKS} in turns held. */
+	private static void heldTick(ServerPlayer player) {
+		Swing swing = SWINGS.get(player.getUUID());
+		if (swing == null || action == null) {
+			return;
+		}
+		try {
+			Object state = peek.invoke(null, player);
+			if (state == null || action.get(state) != actionM1) {
+				SWINGS.remove(player.getUUID());
+				return;
+			}
+			long at = (long)now.invoke(null, player);
+			long age = at - actionStart.getLong(state);
+			int impact = m1Impact.getInt(state);
+			if (swing.held || !HELD_DOWN.contains(player.getUUID()) || age < HOLD_TICKS || age >= impact) {
+				return;
+			}
+			swing.held = true;
+			m1Impact.setInt(state, impact + HELD_EXTRA);
+			lockUntil.setLong(state, lockUntil.getLong(state) + HELD_EXTRA);
+			m1Ready.setLong(state, m1Ready.getLong(state) + HELD_EXTRA);
+			int left = (int)(impact + HELD_EXTRA - age);
+			com.jaymospowers.combat.AttackTells.tell(player.level(), player, true, left);
+			com.jaymospowers.power.zfighter.ZFighterCombo.clashHeld(player, left);
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			JaymosPowers.LOGGER.warn("Couldn't hold Combo Clash's blow", e);
+			action = null;
+		}
+	}
+
+	/**
+	 * From {@code CombatManagerMixin}, as Combo Clash's blow of {@code player}'s lands: a held one goes through every
+	 * guard, block and parry (it's tagged {@code Guard.UNBLOCKABLE_TAG} and {@code Guard.UNPARRYABLE_TAG}, and Combo Clash's
+	 * block is let down for it); a lunge goes through a plain block (tagged unblockable), not a parry in its window. Then
+	 * the set's own reach (a Verdant's stretch) lands its blow.
+	 */
+	public static void beforeHit(ServerPlayer player) {
+		Swing swing = SWINGS.get(player.getUUID());
+		if (swing == null) {
+			return;
+		}
+		if (!swing.held && !swing.lunge) {
+			com.jaymospowers.power.zfighter.ZFighterCombo.clashReach(player);
+			return;
+		}
+		taggedBlock = player.addTag(com.jaymospowers.combat.Guard.UNBLOCKABLE_TAG);
+		taggedParry = swing.held && player.addTag(com.jaymospowers.combat.Guard.UNPARRYABLE_TAG);
+		try {
+			if (action != null) {
+				long at = (long)now.invoke(null, player);
+				int window = perfectBlock.getInt(null);
+				for (LivingEntity near : player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(BLOCK_SEARCH), e -> e != player)) {
+					Object state = peek.invoke(null, near);
+					if (state == null || !blocking.getBoolean(state)) {
+						continue;
+					}
+					if (!swing.held && at - blockStart.getLong(state) <= window) {
+						// a parry in its window still meets a lunge
+						continue;
+					}
+					blocking.setBoolean(state, false);
+					LIFTED.add(state);
+				}
+			}
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			JaymosPowers.LOGGER.warn("Couldn't let Combo Clash's block down for a held blow", e);
+			action = null;
+		}
+		com.jaymospowers.power.zfighter.ZFighterCombo.clashReach(player);
+	}
+
+	/** From {@code CombatManagerMixin}, as that blow is done: the blocks go back up, the tags come off. */
+	public static void afterHit(ServerPlayer player) {
+		for (Object state : LIFTED) {
+			try {
+				blocking.setBoolean(state, true);
+			} catch (ReflectiveOperationException | RuntimeException e) {
+				JaymosPowers.LOGGER.warn("Couldn't put Combo Clash's block back", e);
+			}
+		}
+		LIFTED.clear();
+		if (taggedBlock) {
+			player.removeTag(com.jaymospowers.combat.Guard.UNBLOCKABLE_TAG);
+		}
+		if (taggedParry) {
+			player.removeTag(com.jaymospowers.combat.Guard.UNPARRYABLE_TAG);
+		}
+		taggedBlock = taggedParry = false;
+	}
+
+	/** Combo Clash's damage for {@code player}'s blow {@code variant} on {@code target}, as our move sets change it. */
+	private static float damage(ServerPlayer player, LivingEntity target, int variant, float damage) {
+		return com.jaymospowers.power.zfighter.ZFighterCombo.clashDamage(player, target, variant, damage, held(player));
 	}
 
 	/**
@@ -204,8 +400,17 @@ public final class ComboClashCompat {
 	 * so its motion is left out.
 	 */
 	public static boolean ownSwing(ServerPlayer player, float rate) {
-		return com.jaymospowers.power.zfighter.ZFighterCombo.clashSwing(player, startingVariant, rate, recentForwardDash(player));
+		SWINGS.remove(player.getUUID());
+		int thrown = com.jaymospowers.power.zfighter.ZFighterCombo.clashSwing(player, startingVariant, rate, recentForwardDash(player));
+		if (thrown == NOT_OURS) {
+			return false;
+		}
+		swingStarted(player, thrown == LUNGE);
+		return true;
 	}
+
+	/** What a move set did with Combo Clash's blow: not its, thrown as one of its moves, or thrown as its lunge. */
+	public static final int NOT_OURS = 0, THROWN = 1, LUNGE = 2;
 
 	/** Whether {@code player} dashed forward a moment ago ({@link #DASH_BLOW_TICKS}); asked once, the blow after it. */
 	private static boolean recentForwardDash(ServerPlayer player) {
