@@ -114,6 +114,14 @@ To build:
      `WebSymbioteHand`, with `WebBrute`'s moves) **takes the costume's colours**: its primary, secondary and trim in
      place of the strain's plain black. Today `Costume.shown` returns nothing while bulked, so the big body shows none
      of the costume.
+   - **Only the black and white strains** (`WebSymbioteStrain.BLACK`, `WHITE`; Andy, 2026-11-29: "this is only for the
+     white and black symbiotes, the red should no longer have a small suit, just utilizing tendrils, and the red body
+     stays as is").
+   - **The red strain changes too**: it no longer forms the small suit at all (not the plain suit, not a costume's
+     shape), only its tendrils; a red host's costume stays cloth and tears and breaks like anyone's. **The red big body
+     stays exactly as it is** (its own look, no costume colours). Find every place the small suit forms or is offered
+     for a red host (the radial's suit toggle, `WebSuitGrowth`, `WebSymbioteLayer`, `WebSymbioteHand`, the suit-up
+     poses, `WebSymbioteStrains.of(...) == RED` checks) and take the small suit out for red only.
    - Read `.claude/rules/symbiote.md` before touching `power/web` or `client/power/web`.
 
 Lore: a `(new)` line in Lore.md's costume paragraphs for Andy to approve, for example "Cloth isn't mail: a costume
