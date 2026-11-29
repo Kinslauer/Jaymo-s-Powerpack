@@ -32,8 +32,8 @@ import net.minecraft.world.item.ItemUseAnimation;
  * Right click still does everything else a blocking item does on it (a warhammer's smash, Sora's Dagger's Flurry, a
  * knife's sneaking throw, a lance's couch, the off hand's turn). A guard that comes up any other way than from F (an
  * item's own use putting it up while its move cools down, say) is let down again on both sides ({@link #held}).
- * In Combo Clash's combat mode F is its block for fists and weapons, and ours stays down; a shield is always ours
- * ({@link #shieldGuard}), held up in front as a shield should be, with the shield bang, bash and shield moves on it.
+ * In Combo Clash's combat mode F is its block only when nothing in hand blocks; a shield or a guarding weapon is always
+ * ours ({@link #guards}), with the shield bang, bash and shield moves on a shield.
  */
 public final class GuardKey {
 	/** Who holds the guard key down (server side; the client keeps its own in {@code GuardKeyClient}). */
@@ -97,13 +97,12 @@ public final class GuardKey {
 	}
 
 	/**
-	 * Whether F raises a shield ({@link #guardHand}'s item blocks and isn't a weapon) rather than a weapon's guard. Andy
-	 * (2026-11-28), on Combo Clash's block with a shield: "the shield is not held infront of the player". A shield on F is
-	 * our raise in every mode, never its block.
+	 * Whether F raises anything in {@code player}'s hands ({@link #guardHand}), a shield or a weapon. Andy (2026-11-29):
+	 * "blocking doesnt seem to adapt to what is held", so in Combo Clash's mode too F raises what's held; its own block is
+	 * left to hands with nothing that blocks.
 	 */
-	public static boolean shieldGuard(Player player) {
-		InteractionHand hand = guardHand(player);
-		return hand != null && !player.getItemInHand(hand).has(DataComponents.WEAPON);
+	public static boolean guards(Player player) {
+		return guardHand(player) != null;
 	}
 
 	/**

@@ -5,7 +5,6 @@ import com.jaymospowers.armory.HammerSlam;
 import com.jaymospowers.armory.KnifeGuard;
 import com.jaymospowers.armory.PatronWeaponItem;
 import com.jaymospowers.core.LockOn;
-import com.jaymospowers.core.Shakes;
 import com.jaymospowers.power.darktide.DarktidePower;
 import com.jaymospowers.power.darktide.DarktideStatus;
 import com.jaymospowers.power.darktide.DarktideWeapons;
@@ -637,7 +636,8 @@ public final class Guard {
 		}
 		// ((0.21.20) turned to the next blow coming; a chain of parries makes the riposte harder, Crowds)
 		float chain = Crowds.counter(player, attacker);
-		Shakes.send(player, perfect ? 1.2F : 0.6F, from);
+		// the jolt of it, by what the guard is made of
+		ParryImpact impact = ParryImpact.felt(player, guard, attacker, from, perfect);
 		Feathers.refund(player, perfect ? PERFECT_REFUND : PARRY_REFUND);
 		if (attacker == null || !attacker.isAlive()) {
 			return;
@@ -645,12 +645,12 @@ public final class Guard {
 		Vec3 away = attacker.position().subtract(player.position()).multiply(1.0, 0.0, 1.0);
 		if (away.lengthSqr() > 1.0E-4) {
 			// (a raised shield's Pummelling shoves much harder: ShieldCraft)
-			double shove = ShieldCraft.shove(player, perfect ? PERFECT_SHOVE : PARRY_SHOVE);
+			double shove = ShieldCraft.shove(player, perfect ? PERFECT_SHOVE : PARRY_SHOVE) * impact.shove;
 			away = away.normalize();
-			attacker.push(away.x * shove, 0.15, away.z * shove);
+			attacker.push(away.x * shove, impact.lift, away.z * shove);
 		}
 		attacker.needsSync = true;
-		stagger(attacker, perfect ? PERFECT_STUN : PARRY_STUN);
+		stagger(attacker, Math.round((perfect ? PERFECT_STUN : PARRY_STUN) * impact.stun));
 		// (defence disciplines) a fist parry knocks the weapon out of the attacker's hand (Snatch: into yours)
 		PassiveBlocks.disarm(player, attacker, perfect);
 		PassiveBlocks.foeParried(attacker);

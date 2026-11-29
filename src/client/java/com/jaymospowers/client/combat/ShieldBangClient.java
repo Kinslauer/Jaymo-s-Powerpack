@@ -3,25 +3,21 @@ package com.jaymospowers.client.combat;
 import com.jaymospowers.client.hud.HudBars;
 import com.jaymospowers.combat.ShieldBang;
 import com.jaymospowers.core.HudBar;
-import com.jaymospowers.gear.GearNet;
-import com.jaymospowers.gear.shield.ShieldMoves;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.world.phys.Vec3;
 
 /**
- * (0.20.3) The shield bang and bash on this side ({@link ShieldBang}): the attack key while a shield is raised in the off
- * hand and a weapon, or nothing, is in the main hand. Vanilla eats attack clicks while you block, so the key is read
- * directly. A short click bangs (bare-handed, it throws the shield instead); held past {@link ShieldBang#BASH_MIN} ticks a charge bar fills (the usual {@code |||...} bar, so
- * {@code HeldInput} keeps every other swing off it), and letting go steps you in and throws the bash.
+ * The shield's clicks on this side ({@link ShieldBang}): the attack key while a shield is raised. Vanilla eats attack
+ * clicks while you block, so the key is read directly. A short click bashes (or bangs, with nobody in reach: the server
+ * tells which); held past {@link ShieldBang#THROW_MIN} ticks a charge bar fills (so {@code HeldInput} keeps every other
+ * swing off it), and letting go throws the shield.
  */
 public final class ShieldBangClient {
-	/** How hard the step in is at no charge and full (blocks a tick). */
-	static final double STEP_MIN = 0.25, STEP_MAX = 0.6;
+	private static final String BAR = "shield_throw";
 
-	private static boolean holding;
+	private static boolean holding, wasDown;
 	private static int held, wait;
 
 	private ShieldBangClient() {
@@ -37,13 +33,18 @@ public final class ShieldBangClient {
 		}
 		LocalPlayer player = minecraft.player;
 		boolean down = minecraft.options.keyAttack.isDown();
-		boolean ready = player != null && minecraft.gui.screen() == null && holdsAttack(minecraft);
-		if (!ready) {
+		boolean pressed = down && !wasDown;
+		wasDown = down;
+		if (player == null || minecraft.gui.screen() != null || !holdsAttack(minecraft)) {
 			// the shield came down (or a screen opened): the hold is off
-			holding = false;
+			if (holding) {
+				holding = false;
+				HudBars.clear(BAR);
+			}
 			return;
 		}
-		if (down && !holding) {
+		if (pressed) {
+			// a fresh press only: a swing still held as the shield comes up charges no throw
 			holding = wait <= 0;
 			held = 0;
 			return;
@@ -53,43 +54,33 @@ public final class ShieldBangClient {
 		}
 		if (down) {
 			held++;
-			if (held == ShieldBang.BASH_MIN) {
-				ClientPlayNetworking.send(new ShieldBang.Bash(true));
+			if (held == ShieldBang.THROW_MIN) {
+				ClientPlayNetworking.send(new ShieldBang.Throw(true));
 			}
-			if (held >= ShieldBang.BASH_MIN) {
-				HudBars.show("shield_bash", HudBar.style(HudBar.HOLD, HudBar.GREY, 0, true), Math.min(1.0F, charge()), null, null);
+			if (held >= ShieldBang.THROW_MIN) {
+				HudBars.show(BAR, HudBar.style(HudBar.HOLD, HudBar.GREY, 0, true), Math.min(1.0F, charge()), null, null);
 			}
 			return;
 		}
 		// let go
 		holding = false;
 		wait = ShieldBang.COOLDOWN;
-		if (held < ShieldBang.BASH_MIN) {
-			if (ShieldBang.bangs(player)) {
-				ClientPlayNetworking.send(ShieldBang.Bang.INSTANCE);
-			} else {
-				// bare-handed, a short click throws the shield (the hold was the bash's to wait for)
-				ClientPlayNetworking.send(new GearNet.Shield(ShieldMoves.THROW));
-			}
-			return;
-		}
-		ClientPlayNetworking.send(new ShieldBang.Bash(false));
-		HudBars.clear("shield_bash");
-		if (player.onGround() && !player.isPassenger()) {
-			double step = STEP_MIN + (STEP_MAX - STEP_MIN) * Math.min(1.0F, charge());
-			Vec3 look = Vec3.directionFromRotation(0.0F, player.getYRot());
-			player.setDeltaMovement(look.x * step, player.getDeltaMovement().y, look.z * step);
+		if (held < ShieldBang.THROW_MIN) {
+			ClientPlayNetworking.send(ShieldBang.Click.INSTANCE);
+		} else {
+			ClientPlayNetworking.send(new ShieldBang.Throw(false));
+			HudBars.clear(BAR);
 		}
 	}
 
 	private static float charge() {
-		return (held - ShieldBang.BASH_MIN) / (float) (ShieldBang.BASH_FULL - ShieldBang.BASH_MIN);
+		return (held - ShieldBang.THROW_MIN) / (float) (ShieldBang.THROW_FULL - ShieldBang.THROW_MIN);
 	}
 
-	/** Whether the attack key is the bang's right now (a shield up, a weapon out), not a swing's. */
+	/** Whether the attack key is the raised shield's right now, not a swing's. */
 	public static boolean holdsAttack(Minecraft minecraft) {
 		LocalPlayer player = minecraft.player;
-		// jump + attack is the shield's rising uppercut, not a bang
+		// sneak + attack is the shield's slam and jump + attack its rising uppercut, not a bash
 		return player != null && !player.isShiftKeyDown() && !minecraft.options.keyJump.isDown() && ShieldBang.ready(player);
 	}
 }

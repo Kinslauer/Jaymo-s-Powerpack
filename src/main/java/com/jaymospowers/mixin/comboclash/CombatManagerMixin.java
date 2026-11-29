@@ -102,6 +102,12 @@ abstract class CombatManagerMixin {
 		ComboClashCompat.afterHit(player);
 	}
 
+	/** Its block or its perfect block met a blow: what the held weapon throws off ({@link ComboClashCompat#feel}). */
+	@Inject(method = "feel(Lcom/comboclash/net/S2CHit$Kind;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/LivingEntity;I)V", at = @At("HEAD"))
+	private static void jaymospowers$blockFx(@Coerce Object kind, LivingEntity first, LivingEntity second, int ticks, CallbackInfo ci) {
+		ComboClashCompat.feel(kind, first, second);
+	}
+
 	@Inject(method = DASH, at = @At("HEAD"))
 	private static void jaymospowers$dashCancels(ServerPlayer player, int dir, CallbackInfo ci) {
 		ComboClashCompat.beforeDash(player, dir);

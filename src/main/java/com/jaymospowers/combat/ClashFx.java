@@ -1,9 +1,13 @@
 package com.jaymospowers.combat;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.tinkering.TinkerMaterial;
+import com.jaymospowers.tinkering.TinkerTool;
+import com.jaymospowers.tinkering.ToolStats;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
@@ -58,7 +62,7 @@ public final class ClashFx {
 	public static final int MAX_BURST = 64;
 	/** Shards off a wooden shield per point of damage it took (at least one, at most {@link #CHIP_MAX}), and when it breaks. */
 	public static final float CHIPS_PER_DAMAGE = 0.5F;
-	public static final int CHIP_MAX = 6, SHATTER_SHARDS = 26;
+	public static final int CHIP_MAX = 6, SHATTER_SHARDS = 26, CLANG_CHIPS = 5;
 	/** Players further than this (blocks) aren't sent a shower. */
 	static final double RANGE = 48.0;
 	/** A shield's planks, and the darker wood of its back (0xRRGGBB): the shards' two colours. */
@@ -140,7 +144,7 @@ public final class ClashFx {
 		Vec3 toward = from != null ? from.subtract(eye) : attacker != null ? attacker.getEyePosition().subtract(eye) : defender.getLookAngle();
 		toward = toward.lengthSqr() > 1.0E-4 ? toward.normalize() : defender.getLookAngle();
 		Vec3 at = eye.add(toward.scale(0.7)).add(0.0, -0.3, 0.0);
-		boolean wood = wooden(guard);
+		boolean wood = woodenGuard(guard);
 		ItemStack weapon = attacker != null ? attacker.getMainHandItem() : ItemStack.EMPTY;
 		boolean steel = attacker == null ? from != null : weapon.has(DataComponents.WEAPON) && !woodenWeapon(weapon);
 		if (wood) {
@@ -156,8 +160,32 @@ public final class ClashFx {
 			}
 		} else if (!guard.isEmpty()) {
 			// a fist or a claw on steel: a few
-			sparks(level, at, toward, Math.max(2, sparks / 3), scale * 0.8F);
+			sparks(level, at, toward, Math.max(3, sparks / 2), scale * 0.9F);
+			if (weapon.has(DataComponents.WEAPON)) {
+				// a club or a staff on steel chips
+				splinters(level, at, toward, Math.max(1, chips / 2), DARK_WOOD);
+			}
 		}
+	}
+
+	/**
+	 * A shield struck by hand ({@link ShieldBang}'s bang and bash, a thrown shield landing) at {@code at}: splinters off
+	 * wood, sparks off metal, both when a metal blade or a metal rim meets wood. {@code other}: what it met (empty: a body).
+	 */
+	public static void clang(ServerLevel level, Vec3 at, @Nullable Vec3 line, ItemStack shield, ItemStack other) {
+		boolean wood = wooden(shield) || woodenWeapon(other);
+		boolean steel = !wooden(shield) || ShieldBang.metal(shield) || other.has(DataComponents.WEAPON) && !woodenWeapon(other);
+		if (wood) {
+			splinters(level, at, line, CLANG_CHIPS, WOOD);
+		}
+		if (steel) {
+			sparks(level, at, line, wood ? BLOCK_SPARKS : PARRY_SPARKS, wood ? BLOCK_SCALE : PARRY_SCALE);
+		}
+	}
+
+	/** A guard of wood: a wooden shield ({@link #wooden}), or a weapon of wood held up. */
+	public static boolean woodenGuard(ItemStack stack) {
+		return wooden(stack) || stack.has(DataComponents.WEAPON) && woodenWeapon(stack);
 	}
 
 	/**
@@ -176,7 +204,7 @@ public final class ClashFx {
 		}
 		int chips = Mth.clamp(Mth.ceil(taken * CHIPS_PER_DAMAGE), 1, CHIP_MAX);
 		met(level, defender, guard, attacker, from, BLOCK_SPARKS + Math.min(6, (int)(taken / 3.0F)), BLOCK_SCALE, chips);
-		if (wooden(guard)) {
+		if (woodenGuard(guard)) {
 			level.playSound(null, defender.getX(), defender.getY(), defender.getZ(), SoundEvents.WOOD_HIT, SoundSource.NEUTRAL, 0.7F,
 				0.8F + defender.getRandom().nextFloat() * 0.3F);
 		}
@@ -206,10 +234,15 @@ public final class ClashFx {
 
 	/** A weapon of wood or bare stick (a wooden sword, a club, a staff): no sparks off it. */
 	static boolean woodenWeapon(ItemStack stack) {
+		if (stack.getItem() instanceof TinkerTool) {
+			// a Tool Station weapon is its head's material, which its id doesn't say
+			List<TinkerMaterial> made = ToolStats.materials(stack);
+			return !made.isEmpty() && made.getFirst().id.startsWith("wood");
+		}
 		String path = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().toLowerCase(Locale.ROOT);
 		for (String word : path.split("[_./]")) {
 			if (word.equals("wooden") || word.equals("wood") || word.equals("club") || word.equals("staff") || word.equals("stick")
-				|| word.equals("bamboo")) {
+				|| word.equals("bamboo") || word.equals("quarterstaff") || word.equals("cudgel")) {
 				return !ShieldBang.metal(stack);
 			}
 		}

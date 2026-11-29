@@ -63,9 +63,9 @@ import net.minecraft.world.phys.HitResult;
  * katana forms, Chrono's overclocked flurry (its held flurry stands aside), Sword Technique, the Great Ape's swipes and
  * Better Combat's weapon swings.</li>
  * <li>Q drops what's in hand as ever (Combo Clash's dash is on Left Alt here, so it no longer needs Q).</li>
- * <li>F is its block, unless one of the powers has it for a guard or counter ({@link GuardKeyClient#powerOwns}) or a
- * shield is in hand ({@link GuardKey#shieldGuard}): its shield block drew the arm end-on to the camera with the shield
- * turned aside, and left the shield bang, bash and shield moves nothing to work on, so a shield raises our guard.</li>
+ * <li>F is its block, unless one of the powers has it for a guard or counter ({@link GuardKeyClient#powerOwns}) or
+ * something that blocks is in hand ({@link GuardKey#guards}): its shield block turned the shield aside, and its weapon
+ * block went round our guard, so there were no sparks, no parry and no shield moves.</li>
  * <li>Better Combat's swings and our region swings: Better Combat sees no weapon in the hand ({@code ToolSwingGateMixin}).</li>
  * <li>Alt is its dash, cut short on the server ({@link ComboClashCompat}); held, it goes on into our long roll, crouch
  * and prone ({@code DodgeClient}).</li>
@@ -169,10 +169,10 @@ public final class ComboClashClient {
 		}
 	}
 
-	/** Whether Combo Clash's block (on F) stands aside for a power's own guard or counter, or our shield guard, just now. */
+	/** Whether Combo Clash's block (on F) stands aside for a power's own guard or counter, or our raise of what's held, just now. */
 	public static boolean blockYields() {
 		LocalPlayer player = Minecraft.getInstance().player;
-		return player != null && (GuardKeyClient.powerOwns(player) || GuardKey.shieldGuard(player));
+		return player != null && (GuardKeyClient.powerOwns(player) || GuardKey.guards(player));
 	}
 
 	/**
