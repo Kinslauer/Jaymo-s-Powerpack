@@ -16,6 +16,9 @@ TARBALL="Deck-mods-$PACK.tar.gz"
 running() { ss -ltn | grep -q ':25565 '; }
 java_up() { pgrep -f fabric-server-launch.jar > /dev/null; }
 
+# a Windows checkout's line endings would stop these from running
+sed -i 's/\r$//' rcon.py whitelist.py
+
 # ---- stop ----
 if running; then
 	echo "Server is up: warning players, stopping in 30 seconds..."

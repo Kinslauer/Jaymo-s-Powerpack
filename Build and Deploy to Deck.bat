@@ -2,21 +2,40 @@
 rem Pull, build, deploy, restart (the pbdr skill, from the PC): pulls master, builds the pack here (Prism and the
 rem friends' zip in modpack\ get the new build), then copies the server's mods to the Steam Deck and restarts its
 rem server on the same world, warning anyone on 30 seconds ahead. The Deck's half is deck\deploy.sh.
-rem Needs the PC's SSH key on the Deck (deck\enable-ssh.sh, once). If the Deck's address changes, change DECK below.
+rem Connects as jaymos-deck: the Deck's address and the PC's key are in %USERPROFILE%\.ssh\config. The key has to be on
+rem the Deck (deck\enable-ssh.sh, once).
 title Jaymo's Powers - build and deploy to the Deck
 setlocal
 cd /d "%~dp0"
-set "DECK=deck@10.0.0.164"
-set "KEY=%USERPROFILE%\.ssh\jaymos_deck"
-set "JAVA_HOME=C:\Program Files\Eclipse Adoptium\jdk-25.0.4.101-hotspot"
-set "GRADLE_USER_HOME=E:\gradle-home"
-set SSHOPTS=-i "%KEY%" -o BatchMode=yes -o ConnectTimeout=10
+set "DECK=jaymos-deck"
+rem Use the newest installed Temurin 25 JDK, unless JAVA_HOME is already set.
+if not defined JAVA_HOME (
+	for /f "delims=" %%D in ('dir /b /ad /o-n "%ProgramFiles%\Eclipse Adoptium\jdk-25*" 2^>nul') do (
+		set "JAVA_HOME=%ProgramFiles%\Eclipse Adoptium\%%D"
+		goto java_ready
+	)
+)
+:java_ready
+if not defined JAVA_HOME (
+	echo Java 25 JDK was not found. Install Eclipse Temurin JDK 25.
+	pause
+	exit /b 1
+)
+if not exist "%JAVA_HOME%\bin\java.exe" (
+	echo JAVA_HOME does not contain a working Java installation: "%JAVA_HOME%"
+	pause
+	exit /b 1
+)
+if not defined GRADLE_USER_HOME set "GRADLE_USER_HOME=%USERPROFILE%\.gradle"
+set SSHOPTS=-o BatchMode=yes -o ConnectTimeout=10
+
+if "%~1"=="pulled" goto pulled
 
 echo === Can the Deck be reached? ===
 ssh %SSHOPTS% %DECK% "test -d ~/jaymos-server"
 if errorlevel 1 (
-	echo Couldn't reach the Deck at %DECK% with %KEY%, or it has no ~/jaymos-server.
-	echo Is it on and on the home network? Its address may have changed: set DECK at the top of this file.
+	echo Couldn't reach the Deck ^(%DECK%^), or it has no ~/jaymos-server.
+	echo Is it on and on the home network? Its address may have changed: set HostName in %USERPROFILE%\.ssh\config.
 	pause
 	exit /b 1
 )
@@ -32,18 +51,18 @@ for /f %%c in ('git status --porcelain --untracked-files^=no') do (
 	pause
 	exit /b 1
 )
-git checkout master
-if errorlevel 1 (
-	echo Couldn't switch to master.
-	pause
-	exit /b 1
-)
-git pull --ff-only origin master
-if errorlevel 1 (
+rem One block, so cmd has read all of it before the pull can replace this file; then the pulled copy does the rest.
+(
+	git checkout master && git pull --ff-only origin master && (
+		call "%~f0" pulled && exit /b 0
+		exit /b 1
+	)
 	echo Pull failed - show the text above to Claude.
 	pause
 	exit /b 1
 )
+
+:pulled
 for /f "tokens=2 delims==" %%v in ('findstr /b "version=" gradle.properties') do set "PACK=%%v"
 for /f "tokens=2 delims==" %%v in ('findstr /b "version=" kitchen\gradle.properties') do set "KITCHEN=%%v"
 echo Pack %PACK%, Kitchen %KITCHEN%
