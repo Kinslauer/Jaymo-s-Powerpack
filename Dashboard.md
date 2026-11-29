@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-11-29 00:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-29 00:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -58,12 +58,13 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-16 waiting for a bot, 2 being built, 3 in review: see [[Kanban]].
+17 waiting for a bot, 1 being built, 3 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2371 Falls hurt from twice as high, for players and every creature (Powers, 2026-11-29)
 - [ ] #2370 Fresh Animations steps aside for Kitchen's corpses and drags (Powers, 2026-11-29)
 - [ ] #2369 Sneak-click a liftable block for a choice box: "Use (bake)", "Lift" (Powers, 2026-11-29)
 - [ ] #2368 Shift + Left Alt zoom, take three: zoomed where the projection is built (Powers, 2026-11-28)
@@ -123,8 +124,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2312 Clouds drop to Silk Touch again (Powers, 2026-11-27)
 - [ ] #2311 climbs onto Icy's horses land in its saddle; Icy's horse tab no longer hidden in the inventory (Powers, Kingdoms, 2026-11-27)
 - [ ] #2309 /autohud command to turn Auto HUD off and on (Powers, 2026-11-27)
-- [ ] #2308 The fair's acrobats and ringmaster dress in the fool's motley (Kingdoms, 2026-11-27)
-- …and 728 older ones.
+- …and 729 older ones.
 
 ## Health
 
