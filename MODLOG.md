@@ -9565,3 +9565,12 @@ strongest forms".
   lasts while webbed fists are up, else for the regular hold, which comes back when you land. Everyone sees you on all
   fours under it (`WebParkourPose`).
 - Built; not played.
+
+## 0.28.72 (2026-11-29): worn panel: baubles and harness beside the inventory (#2381)
+
+- **One panel** (Andy, from a clip): a small amulet button on the inventory figure opens a narrow two-column panel beside
+  the inventory, which stays as it is (armour, off hand, 2x2 crafting, pack). Tabs on top swap it between Baubles and
+  Harness (`BaublesMenu`, `BaublesScreen`, `WornWing`). It replaces the bauble screen and the left-edge bauble tab.
+- A little **square at each slot** hides what is worn there from view; it still works (`Baubles.HIDDEN`). Armour eyes,
+  the body button and the pack weight show there too. The recipe book and powers tab stay on the plain inventory.
+- Built; not played.
