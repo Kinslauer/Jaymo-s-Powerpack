@@ -39,6 +39,16 @@ import net.minecraft.world.phys.Vec3;
  * air, no air string, no downslam), its uppercut is our launcher ({@link #variant}, {@code mortal.AirCombo}), and up
  * there the attack key is vanilla's and our air combo's (juggle, slam, enemy step; {@code ComboClashClient}). And "there
  * should also be ways to cancel your string into combos using moves": a move made mid-string cuts it ({@link #giveWay}).
+ * <p>
+ * Andy (2026-11-29): "far less knockback on the last hit in a combo": its fourth blow throws the foe
+ * {@link #FINISHER_ALONG} along and {@link #FINISHER_UP} up (about 2 blocks; its own was 1.45 and 0.42), and the
+ * Knockback enchantment adds {@link #FINISHER_KNOCKBACK_LEVEL} a level. "Dashes used to start or mid combo cancel the
+ * cooldown and hit recovery, so you can chain them together": a dash mid-swing ends the swing and goes, the string
+ * keeping its place ({@link #beforeDash}), and a dash clears the wait before the next blow, the finisher's too
+ * ({@link #afterDash}). The dash's own cooldown is {@link #DASH_COOLDOWN} ticks every way ("make it 30 standard"),
+ * {@link #STRING_DASH_COOLDOWN} inside a string ("shorten it in combo"). A Z Fighter's blows are his own martial-arts
+ * moves ({@link #ownSwing}, {@code ZFighterCombo#clashSwing}), and their riders (a sweep's trip, a knee's pop, a hook
+ * kick's pull) go through the foe's held knock ({@link #knock}).
  */
 public final class ComboClashCompat {
 	public static final String MOD_ID = "comboclash";
@@ -47,6 +57,14 @@ public final class ComboClashCompat {
 	static final double DASH_SCALE = 0.8;
 	/** The length Combo Clash sets a fresh dash to (a dash at this is one it has only just started). */
 	private static final int CLASH_DASH_TICKS = 5;
+	/** Its fourth blow's throw (blocks a tick along, up), and what each level of Knockback adds along. Its own: 1.45, 0.42, 0.45. */
+	public static final double FINISHER_ALONG = 0.5, FINISHER_UP = 0.2, FINISHER_KNOCKBACK_LEVEL = 0.15;
+	/** The dash's cooldown (ticks): every way, and inside a string. Its own was 50 forward or back, 30 to the side. */
+	public static final int DASH_COOLDOWN = 30, STRING_DASH_COOLDOWN = 12;
+	/** A string is still going this long after its last blow (Combo Clash's own reset, {@code CombatTimings.M1_RESET}). */
+	static final int STRING_TICKS = 26;
+	/** A blow started this soon after a forward dash is thrown out of it (a Z Fighter's running jump kick). */
+	static final int DASH_BLOW_TICKS = 8;
 
 	private static Method peek, giveWay;
 	/**
@@ -58,6 +76,15 @@ public final class ComboClashCompat {
 	private static ServerPlayer starting;
 	private static final java.util.Map<java.util.UUID, Long> JUMP_FINISHER = new java.util.HashMap<>();
 	private static Field dashTicks, dashVec;
+	/** Its state's string fields, for the dash cancel and the knock riders. */
+	private static Field action, m1Ready, lastM1, dashReady, dashCooldown, heldKnock;
+	private static Object actionM1;
+	private static Method cancelAction, stunned, now;
+	/** Server: whether the dash Combo Clash is working out just now is inside a string, and when each last dashed forward. */
+	private static boolean dashInString;
+	private static final java.util.Map<java.util.UUID, Long> DASHED_FORWARD = new java.util.HashMap<>();
+	/** The variant of the blow being started ({@link #variant}), for {@link #ownSwing}. */
+	private static int startingVariant;
 
 	private ComboClashCompat() {
 	}
@@ -80,7 +107,7 @@ public final class ComboClashCompat {
 				}
 				if (method.getName().equals("landed") && args != null && args.length == 4 && args[0] instanceof ServerPlayer player
 					&& args[1] instanceof LivingEntity target && args[2] instanceof Integer variant) {
-					landed(player, target, variant);
+					landed(player, target, variant, args[3] instanceof Float damage ? damage : 0.0F);
 					return null;
 				}
 				if (method.isDefault()) {
@@ -103,7 +130,27 @@ public final class ComboClashCompat {
 			JaymosPowers.LOGGER.warn("Couldn't reach Combo Clash's dash (a newer Combo Clash?); it keeps its own length", e);
 			return;
 		}
-		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> JUMP_FINISHER.remove(handler.player.getUUID()));
+		try {
+			Class<?> state = Class.forName("com.comboclash.combat.CombatState");
+			action = state.getField("action");
+			m1Ready = state.getField("m1Ready");
+			lastM1 = state.getField("lastM1");
+			dashReady = state.getField("dashReady");
+			dashCooldown = state.getField("dashCooldown");
+			heldKnock = state.getField("heldKnock");
+			cancelAction = state.getMethod("cancelAction");
+			stunned = state.getMethod("stunned", long.class);
+			actionM1 = Class.forName("com.comboclash.combat.CombatState$Action").getField("M1").get(null);
+			now = Class.forName("com.comboclash.combat.CombatManager").getMethod("now", LivingEntity.class);
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosPowers.LOGGER.warn("Couldn't reach Combo Clash's string (a newer Combo Clash?); dashes won't cancel blows", e);
+			action = null;
+			heldKnock = null;
+		}
+		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+			JUMP_FINISHER.remove(handler.player.getUUID());
+			DASHED_FORWARD.remove(handler.player.getUUID());
+		});
 		// before its own end of tick, which moves the dasher
 		ServerTickEvents.END_SERVER_TICK.addPhaseOrdering(EARLY, Event.DEFAULT_PHASE);
 		ServerTickEvents.END_SERVER_TICK.register(EARLY, server -> {
@@ -147,11 +194,111 @@ public final class ComboClashCompat {
 		if (variant == UPPERCUT && starting != null) {
 			JUMP_FINISHER.put(starting.getUUID(), starting.level().getGameTime());
 		}
-		return variant == UPPERCUT || variant == DOWNSLAM ? FOURTH : variant;
+		startingVariant = variant == UPPERCUT || variant == DOWNSLAM ? FOURTH : variant;
+		return startingVariant;
+	}
+
+	/**
+	 * From {@code CombatManagerMixin}: Combo Clash is about to play its motion for the blow it's starting on {@code player}.
+	 * True when one of our own move sets throws it instead (a Z Fighter's martial arts, {@code ZFighterCombo#clashSwing}),
+	 * so its motion is left out.
+	 */
+	public static boolean ownSwing(ServerPlayer player, float rate) {
+		return com.jaymospowers.power.zfighter.ZFighterCombo.clashSwing(player, startingVariant, rate, recentForwardDash(player));
+	}
+
+	/** Whether {@code player} dashed forward a moment ago ({@link #DASH_BLOW_TICKS}); asked once, the blow after it. */
+	private static boolean recentForwardDash(ServerPlayer player) {
+		Long at = DASHED_FORWARD.remove(player.getUUID());
+		return at != null && player.level().getGameTime() - at <= DASH_BLOW_TICKS;
+	}
+
+	/**
+	 * From {@code CombatManagerMixin}, as Combo Clash's dash ({@code dir}: 0 forward, 1 back, 2 and 3 the sides) starts
+	 * working: a swing under way ends (nothing buffered follows, the string keeps its place, so the next click throws the
+	 * next blow), and inside a string the dash is ready again {@link #STRING_DASH_COOLDOWN} ticks after the last one.
+	 */
+	public static void beforeDash(ServerPlayer player, int dir) {
+		dashInString = false;
+		if (action == null || peek == null) {
+			return;
+		}
+		try {
+			Object state = peek.invoke(null, player);
+			if (state == null) {
+				return;
+			}
+			long at = (long)now.invoke(null, player);
+			if ((boolean)stunned.invoke(state, at)) {
+				// stunned, its dash is the evasive: left as it is
+				return;
+			}
+			long last = lastM1.getLong(state);
+			dashInString = last > 0L && at - last <= STRING_TICKS;
+			if (action.get(state) == actionM1) {
+				giveWay(player);
+				cancelAction.invoke(state);
+			}
+			long ready = dashReady.getLong(state);
+			if (dashInString && ready > at) {
+				dashReady.setLong(state, Math.min(ready, ready - dashCooldown.getInt(state) + STRING_DASH_COOLDOWN));
+			}
+			if (dir == 0 && at >= dashReady.getLong(state)) {
+				DASHED_FORWARD.put(player.getUUID(), player.level().getGameTime());
+			}
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			JaymosPowers.LOGGER.warn("Couldn't cancel Combo Clash's blow for a dash", e);
+			action = null;
+		}
+	}
+
+	/** From {@code CombatManagerMixin}: the cooldown (ticks, before its own config scale) for the dash being worked out. */
+	public static int dashCooldown() {
+		return dashInString ? STRING_DASH_COOLDOWN : DASH_COOLDOWN;
+	}
+
+	/** From {@code CombatManagerMixin}, as the dash call ends: a dash that went clears the wait before the next blow. */
+	public static void afterDash(ServerPlayer player) {
+		if (action == null || peek == null) {
+			return;
+		}
+		try {
+			Object state = peek.invoke(null, player);
+			if (state == null || dashTicks.getInt(state) != CLASH_DASH_TICKS) {
+				return;
+			}
+			long at = (long)now.invoke(null, player);
+			if (m1Ready.getLong(state) > at) {
+				m1Ready.setLong(state, at);
+			}
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			JaymosPowers.LOGGER.warn("Couldn't clear Combo Clash's blow wait after a dash", e);
+			action = null;
+		}
+	}
+
+	/**
+	 * Changes how {@code target} is thrown by the blow that just landed on it: Combo Clash holds the throw through the
+	 * hit-stop and lets it go after ({@code heldKnock}), so a rider changes that; with none held, it's the motion now.
+	 */
+	public static void knock(LivingEntity target, java.util.function.UnaryOperator<Vec3> change) {
+		try {
+			Object state = peek == null || heldKnock == null ? null : peek.invoke(null, target);
+			if (state != null && heldKnock.get(state) instanceof Vec3 held) {
+				heldKnock.set(state, change.apply(held));
+				return;
+			}
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			JaymosPowers.LOGGER.warn("Couldn't change Combo Clash's knock", e);
+			heldKnock = null;
+		}
+		target.setDeltaMovement(change.apply(target.getDeltaMovement()));
+		target.syncVelocity = true;
 	}
 
 	/** One of its blows landed on {@code target}: a jump finisher launches it as our air combo does. */
-	private static void landed(ServerPlayer player, LivingEntity target, int variant) {
+	private static void landed(ServerPlayer player, LivingEntity target, int variant, float damage) {
+		com.jaymospowers.power.zfighter.ZFighterCombo.clashLanded(player, target, variant, damage);
 		Long at = JUMP_FINISHER.get(player.getUUID());
 		if (variant != FOURTH || at == null) {
 			return;

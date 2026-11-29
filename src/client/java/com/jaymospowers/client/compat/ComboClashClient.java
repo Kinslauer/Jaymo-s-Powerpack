@@ -59,8 +59,9 @@ import net.minecraft.world.phys.HitResult;
  * block with no fight about, sneaking (a
  * takedown, a Quiet Word), at someone downed or helpless (the finishers), a flail or whip, boxing, an item in use or a
  * guard up, riding a dinosaur, a gravity grip, a ledge, the symbiote's hold, and the powers' own held moves (a Z Fighter's
- * grab, ape smash, race hold and hold combo, Chrono's overclocked flurry and Time Flow's lunges, the Staff Surge). Our own
- * attack callbacks also run first ({@link #BEFORE_CLASH}).</li>
+ * grab, ape smash and race hold, Chrono's overclocked flurry and Time Flow's lunges, the Staff Surge). Our own attack
+ * callbacks also run first ({@link #BEFORE_CLASH}). A Z Fighter's hold combo stands aside in combat mode: his moves are
+ * the string's blows ({@code ZFighterCombo#clashSwing}).</li>
  * <li>Q drops what's in hand as ever (Combo Clash's dash is on Left Alt here, so it no longer needs Q).</li>
  * <li>F is its block, unless one of the powers has it for a guard or counter ({@link GuardKeyClient#powerOwns}) or a
  * shield is in hand ({@link GuardKey#shieldGuard}): its shield block drew the arm end-on to the camera with the shield
