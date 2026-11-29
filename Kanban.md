@@ -17,7 +17,6 @@ kanban-plugin: board
 - [ ] [[Inbox/bleed-out-coma|bleed-out-coma]] · for 💻 Odysseus · open
 - [ ] [[Inbox/bleed-out-npc-items|bleed-out-npc-items]] · for 💻 Odysseus · open
 - [ ] [[Inbox/blood-awakening-per-blood-build|blood-awakening-per-blood-build]] · for 💻 Odysseus · open
-- [ ] [[Inbox/gore-4-head-to-toe-split|gore-4-head-to-toe-split]] · for 💻 Odysseus · open
 - [ ] [[Inbox/gore-5-living-guts|gore-5-living-guts]] · for 💻 Odysseus · open
 - [ ] [[Inbox/gore-6-ash-unmaking|gore-6-ash-unmaking]] · for 💻 Odysseus · open
 - [ ] [[Inbox/hunters-road-5-models|hunters-road-5-models]] · for 💻 Odysseus · open
@@ -41,6 +40,7 @@ kanban-plugin: board
 
 - [ ] [[Inbox/changeling-voice-mimic|changeling-voice-mimic]] · codex · #2248 · in-review
 - [ ] [[Inbox/underground-stoneborn-goblin-villages|underground-stoneborn-goblin-villages]] · codex · #2249 · in-review
+- [ ] [[Inbox/gore-4-head-to-toe-split|gore-4-head-to-toe-split]] · 💻 Odysseus · #2396 · in-review
 
 
 ## Needs Andy
