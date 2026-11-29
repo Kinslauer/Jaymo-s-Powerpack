@@ -22,6 +22,7 @@ kanban-plugin: board
 - [ ] [[Inbox/structures-4-mohknee|structures-4-mohknee]] · for 💻 Odysseus · open
 - [ ] [[Inbox/theo-combat-final-hit-knockback|theo-combat-final-hit-knockback]] · for 💻 Odysseus · open
 - [ ] [[Inbox/zfighter-heritage-beams-into-combos|zfighter-heritage-beams-into-combos]] · for 💻 Odysseus · open
+- [ ] [[Inbox/royal-ash-urn|royal-ash-urn]] · for 💻 Odysseus · open
 
 
 ## Being built
