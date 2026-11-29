@@ -93,8 +93,9 @@ public final class WebNet {
 	 * Server → client: reel yourself in along a web (Zip, or Yank on something too big to move). The line is stuck at
 	 * {@code anchor}; the feet head for {@code target} (or for entity {@code entityId}, if it's not -1). {@code face}
 	 * is the ordinal of the block face that was hit (-1 for none): a side face means "perch on top of the ledge".
+	 * {@code keyed}: your own Web Zip, so letting go of its key (or a tap) turns the reel-in into one hard tug.
 	 */
-	public record Pull(Vec3 anchor, Vec3 target, int entityId, int maxTicks, byte face) implements CustomPacketPayload {
+	public record Pull(Vec3 anchor, Vec3 target, int entityId, int maxTicks, byte face, boolean keyed) implements CustomPacketPayload {
 		public static final Type<Pull> TYPE = new Type<>(JaymosPowers.id("web_pull"));
 		public static final StreamCodec<ByteBuf, Pull> CODEC = StreamCodec.composite(
 			Vec3.STREAM_CODEC, Pull::anchor,
@@ -102,7 +103,13 @@ public final class WebNet {
 			ByteBufCodecs.VAR_INT, Pull::entityId,
 			ByteBufCodecs.VAR_INT, Pull::maxTicks,
 			ByteBufCodecs.BYTE, Pull::face,
+			ByteBufCodecs.BOOL, Pull::keyed,
 			Pull::new);
+
+		/** A pull no key holds: it always reels all the way in. */
+		public Pull(Vec3 anchor, Vec3 target, int entityId, int maxTicks, byte face) {
+			this(anchor, target, entityId, maxTicks, face, false);
+		}
 
 		@Override
 		public Type<Pull> type() {

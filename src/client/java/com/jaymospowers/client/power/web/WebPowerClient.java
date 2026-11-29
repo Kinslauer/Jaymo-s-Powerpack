@@ -515,6 +515,12 @@ public final class WebPowerClient implements PowerClient {
 	/** What an R/G web would stick to right now (a creature, player or corpse near the crosshair), for the lit crosshair. */
 	private net.minecraft.world.entity.@org.jspecify.annotations.Nullable Entity webAim;
 
+	/** Z: Web Zip is fired by the server; here only whether the key is held matters (letting go is the tug). */
+	@Override
+	public void onMode(LocalPlayer player, boolean down) {
+		swing.zipKey(down);
+	}
+
 	@Override
 	public void tick(Minecraft minecraft, LocalPlayer player) {
 		swing.tick(minecraft, player);
