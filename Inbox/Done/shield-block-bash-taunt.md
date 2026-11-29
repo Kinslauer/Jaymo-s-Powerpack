@@ -40,3 +40,4 @@ Each item has a change note in `changes/`, CI passes and the PR is merged. Andy 
 ## Notes
 
 - claude-pc, 2026-11-29: tasks 1-5 are PR 2382 (branch claude/shield-block-bash-taunt), tasks 6-7 are PR 2384 (claude/class-screen-gated). Both build, neither played. Done when both are merged. Readings for Andy are in each PR body: the taunt is the bash click with nobody in reach; "seen" is within 10 blocks of someone who practises the class; moves are still learned with class points. Not covered: tridents and spears keep Combo Clash's block pose; mobs' own parries keep their impact.
+- 2026-11-29 16:23 PR #2384 is merged into master; moved to Inbox/Done.

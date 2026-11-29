@@ -1,9 +1,9 @@
 ---
-updated: 2026-11-29 15:54
+updated: 2026-11-29 16:21
 ---
 # Open PRs
 
-16 open, as of 2026-11-29 15:54. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+16 open, as of 2026-11-29 16:21. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#2209](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2209) Structures 1: siege camps spawn in groups; muster period; supply-dependent sieges; victor takes all
@@ -19,27 +19,27 @@ Andy merges only on "merge", one at a time.
 ## [#2217](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2217) Structures 6: stable, mine and farm (Kingdoms)
 - **Branch:** `claude/structures-6-stable-mine-farm` · **Updated:** 2026-11-27 (2 days ago)
 - **Checks:** ✅ 5 passed
-- **Agent:** no agent note
+- **Agent:** [[structures-6-stable-mine-farm]]
 
 ## [#2245](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2245) Hollow captains: 12 per player, own ladders, intersecting captains
 - **Branch:** `claude/hollow-captains-fix` · **Updated:** 2026-11-27 (2 days ago)
 - **Checks:** ❌ failing: Build Kingdoms
-- **Agent:** no agent note
+- **Agent:** [[hollow-captains-fix]]
 
 ## [#2248](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2248) Let changelings mimic players' voices while stalking
 - **Branch:** `t3/changeling-voice-mimic` · **Updated:** 2026-11-26 (2 days ago)
 - **Checks:** ✅ 5 passed
-- **Agent:** no agent note
+- **Agent:** [[changeling-voice-mimic]]
 
 ## [#2249](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2249) docs: plan underground Stoneborn holds and goblin villages
 - **Branch:** `codex/underground-settlements-plan` · **Updated:** 2026-11-26 (2 days ago)
 - **Checks:** ✅ 5 passed
-- **Agent:** no agent note
+- **Agent:** [[codex-underground-settlements-plan]]
 
 ## [#2250](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2250) Allow rare mainland villages and surface structures on Mohknee (structures-4-mohknee PR 1)
 - **Branch:** `t3/mohknee-rare-structure-starts` · **Updated:** 2026-11-26 (2 days ago)
 - **Checks:** ✅ 5 passed
-- **Agent:** no agent note
+- **Agent:** [[mohknee-rare-structure-starts]]
 
 ## [#2251](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2251) Blood Awakening per-blood upgrades, Patch 1 (Plain, Mountain & Elemental/Sky)
 - **Branch:** `t3/blood-awakening-per-blood-patch-1` · **Updated:** 2026-11-26 (2 days ago)
