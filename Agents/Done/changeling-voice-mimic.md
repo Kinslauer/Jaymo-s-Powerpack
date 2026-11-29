@@ -1,5 +1,5 @@
 ---
-status: stalled
+status: done
 task: changeling-voice-mimic
 branch: t3/changeling-voice-mimic
 pr: 2248
@@ -46,3 +46,4 @@ Kingdoms build passed. PR 2248 opened; no in-game or multiplayer voice tests run
 
 Codex resumed build and PR completion on November 26 at 2:50 PM. Existing implementation preserved.
 - 2026-11-26 21:03 No sign of work for 30 min: marked stalled (whoever ran it stopped).
+- 2026-11-29 Closed in the vault cleanup: no agent is running it; its Inbox task (if any) carries the work.

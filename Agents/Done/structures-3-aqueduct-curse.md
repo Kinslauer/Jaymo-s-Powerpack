@@ -1,5 +1,5 @@
 ---
-status: blocked
+status: done
 task: Structures 3: aqueduct curse quests - Overworld aqueduct, cursed villages within 300 blocks, four board quests to clear the ruin and lift the curse
 branch: claude/structures-3-aqueduct-curse
 with:
@@ -38,3 +38,4 @@ owns:
 ## Done
 - Design document created at E:/Jaymo Vault Live/Inbox/structures-3-aqueduct-curse-design.md
 - Task status: blocked (awaiting Andy's review/approval)
+- 2026-11-29 Closed in the vault cleanup: no agent is running it; its Inbox task (if any) carries the work.

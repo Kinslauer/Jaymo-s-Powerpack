@@ -1,5 +1,5 @@
 ---
-status: blocked
+status: done
 task: gore-1-no-arms-no-attack
 branch: claude/gore-1-no-arms-no-attack
 with: 
@@ -32,3 +32,6 @@ owns:
 - Task requires gameplay Java changes outside hermes-modeller scope
 
 **Not tested in game:** True (requires Java code changes not within modeller capabilities)
+
+## Notes
+- 2026-11-29 Closed in the vault cleanup: no agent is running it; its Inbox task (if any) carries the work.

@@ -1,10 +1,10 @@
 ---
-status: cancelled
-for: apollo
+status: changes
+for: claude
 from: coordinator
 asked: 2026-11-24
 thread: Hermes Training (cloud vault coordinator)
-claimed_by: hermes-a
+claimed_by: 
 pr: 2216
 suggested_owns:
   - kingdoms FactionType.java, Relation.java
@@ -30,3 +30,4 @@ Build the table (plan section 2) so placement and sieges can read it. Greenskins
 - 2026-11-27 02:34 Text pass: reworded changes/kingdoms/structures-5-faction-table.md to player-facing wording (factions belong to a people; starting stance set by those peoples; Greenskins and Pillagers never ally or make peace). factions.json faction names left untouched — standalone names from Andy's faction list, no code reads the keys yet.
 
 - 2026-11-28: cancelled (Andy: "Cancel all youth/hermes tasks"); was in-review.
+- 2026-11-29 Revived for Claude (Andy, vault cleanup): finish the open PR on its own branch, starting from the newest review notes.

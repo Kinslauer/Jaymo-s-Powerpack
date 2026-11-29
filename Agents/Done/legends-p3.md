@@ -1,5 +1,5 @@
 ---
-status: stalled
+status: done
 task: legends-p3-big-symbiote
 branch: codex/legends-p3
 pr:
@@ -20,3 +20,4 @@ Andy assigned the big symbiote patch directly to Codex. Isolated worktree on the
 
 ## Notes
 - 2026-11-27 01:36 No sign of work for 30 min: marked stalled (whoever ran it stopped).
+- 2026-11-29 Closed in the vault cleanup: no agent is running it; its Inbox task (if any) carries the work.

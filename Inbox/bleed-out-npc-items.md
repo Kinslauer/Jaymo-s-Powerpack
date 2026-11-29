@@ -1,6 +1,6 @@
 ---
 status: open
-for: coordinator
+for: claude
 from: Andy (approved split of bleed-out-coma)
 asked: 2026-11-23
 claimed_by:
@@ -26,3 +26,4 @@ thirsty, if they give a canteen they'll ask for it back."
 Use actual carried items; preserve villager temperaments. Search all NPC feeding/watering paths. Compile on CI or Deck; report unplayed behavior. Never merge.
 
 ## Notes
+- 2026-11-29 Reassigned from `coordinator` to Claude (Andy, vault cleanup: the bots are stopped).

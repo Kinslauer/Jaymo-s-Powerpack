@@ -1,5 +1,5 @@
 ---
-status: stalled
+status: done
 branch: codex/effekseer-hd
 mods: powers
 started: 2026-11-26
@@ -29,3 +29,4 @@ Andy picked HD effects for ultimates on 2026-11-26. Follow-up big moves are a se
 
 ## Notes
 - 2026-11-27 01:36 No sign of work for 30 min: marked stalled (whoever ran it stopped).
+- 2026-11-29 Closed in the vault cleanup: no agent is running it; its Inbox task (if any) carries the work.
