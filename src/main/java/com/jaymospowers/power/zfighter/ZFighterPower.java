@@ -1240,6 +1240,7 @@ public final class ZFighterPower implements Power {
 		MagicFx.burst(level, center.x, center.y + 1.0, center.z, ZFighterLineage.color(live.lineage, form), 2.0F, 40 + 20 * tier, 1.2, 1.2, 1.2);
 		// the transformation burst throws the ground under him out in a ring of flying bits
 		debris(player, 24, 2.0, 0.7, false);
+		crackBurst(player, tier);
 		level.playSound(null, center.x, center.y, center.z, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.PLAYERS, 0.8F, 1.8F - 0.25F * tier);
 		level.playSound(null, center.x, center.y, center.z, SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.7F, 1.4F);
 		com.jaymospowers.core.Shakes.heavy(player, center, SUPER_SHAKE_RANGE, SUPER_SHAKE + SUPER_SHAKE_PER_FORM * tier);
@@ -1527,6 +1528,45 @@ public final class ZFighterPower implements Power {
 	}
 
 	/**
+	 * Andy (2026-11-29): "the ground cracking on z fighter powerups to happen gradually, then all at once at the end of
+	 * their charge, with the explosion, cracking the most ground right around the player. and every form should increase
+	 * the distance. so base form the cracks are barely there and tight around, up to an upper limit of where it is now for
+	 * the strongest forms". How far a powerup's cracks run in a form of {@code tier}: {@link #CRACK_REACH_BASE} in base form
+	 * up to {@link #CRACK_REACH_TOP} at Super 4's tier and above, evenly between. While he charges the cracks come a few at
+	 * a time, longer, more and deeper as his ki fills ({@code chargeFx}); at full, and as he transforms, the blast cracks
+	 * it all at once ({@link #crackBurst}).
+	 */
+	static int crackReach(int tier) {
+		return Math.round(Mth.lerp(Mth.clamp(tier / (float)ApeRage.SUPER_4, 0.0F, 1.0F), CRACK_REACH_BASE, CRACK_REACH_TOP));
+	}
+
+	/** How deep a powerup's cracks go at his feet in a form of {@code tier}: faint in base form, the deepest at Super 4. */
+	static int crackStage(int tier) {
+		return Math.round(Mth.lerp(Mth.clamp(tier / (float)ApeRage.SUPER_4, 0.0F, 1.0F), CRACK_BASE_STAGE, CRACK_TOP_STAGE));
+	}
+
+	/** Cracks run this far (blocks) in base form and at the top; the top is the most they ran before (Super 4's tier + 2). */
+	static final int CRACK_REACH_BASE = 1, CRACK_REACH_TOP = 6;
+	/** Their depth at his feet (block-breaking stages, 0 to 9): base form, the top, and the first of a charge. */
+	static final int CRACK_BASE_STAGE = 4, CRACK_TOP_STAGE = 9, CRACK_FAINT_STAGE = 2;
+	/** How many cracks run out at a full charge; the burst's run twice as many. */
+	static final int CRACK_LINES = 5;
+
+	/**
+	 * The ground cracked all at once round his feet by a powerup's blast (a full charge, a transformation): the most right
+	 * round him, a disc of it growing with the form (one block in base form, three at the top), and twice the cracks of a
+	 * charge running out the form's whole {@link #crackReach}.
+	 */
+	static void crackBurst(ServerPlayer player, int tier) {
+		ServerLevel level = player.level();
+		int reach = crackReach(tier);
+		int disc = Math.max(1, Math.round(Mth.lerp(Mth.clamp(tier / (float)ApeRage.SUPER_4, 0.0F, 1.0F), 1.0F, 3.0F)));
+		// (the cracks start at the disc's edge: shortened by it, they end no further out than a charge's)
+		GroundCracks.crack(level, player.blockPosition().below(), level.getRandom(), Math.max(1, reach - disc + 1), 2 * CRACK_LINES, disc,
+			crackStage(tier));
+	}
+
+	/**
 	 * (0.15.59) Andy: "at max ki charge the aura flashes once with a explosion around the user kicking up debris particles
 	 * and playing a blast/tnt sound". Charged to full: a flash of his aura, a blast round his feet, a ring of ki and the
 	 * ground thrown out from under him, and the boom.
@@ -1558,6 +1598,7 @@ public final class ZFighterPower implements Power {
 			}
 		}
 		debris(player, FULL_BURST_DEBRIS, AbilityPower.size(player, FULL_BURST_RADIUS), 0.7 + 0.1 * live.tier(), true);
+		crackBurst(player, live.tier());
 		level.playSound(null, c.x, c.y, c.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 1.4F, 0.9F + 0.05F * live.tier());
 		com.jaymospowers.core.Shakes.heavy(player, c, FULL_BURST_SHAKE_RANGE, FULL_BURST_SHAKE);
 	}
@@ -1667,11 +1708,14 @@ public final class ZFighterPower implements Power {
 		if (now % CHARGE_DEBRIS_EVERY == 0) {
 			debris(player, CHARGE_DEBRIS * tier, 1.0 + 0.6 * tier, 0.25 + 0.15 * tier, false);
 		}
-		// the ground cracks round him while he charges, harder in each form: a random block in a small ring
+		// the ground cracks round him while he charges, a little more as his ki fills: a random block in a small ring
 		// round where his foot came down (the solid block below), no more than once every ten ticks
 		if (now % 10 == 0) {
+			float filled = Mth.clamp(live.ki / Math.max(1, maxKi(player)), 0.0F, 1.0F);
+			int reach = crackReach(live.tier());
 			BlockPos crackAt = player.blockPosition().below().offset(random.nextInt(3) - 1, 0, random.nextInt(3) - 1);
-			GroundCracks.crack(level, crackAt, random, live.tier() + 2);
+			GroundCracks.crack(level, crackAt, random, Math.max(1, Math.round(reach * filled)),
+				1 + Math.round((CRACK_LINES - 1) * filled), live.tier() == 0 ? 0 : 1, Math.round(Mth.lerp(filled, CRACK_FAINT_STAGE, crackStage(live.tier()))));
 		}
 		// small lightning crackles over him from the second form up
 		if (live.tier() >= 2 && random.nextInt(CHARGE_CRACKLE) < tier) {

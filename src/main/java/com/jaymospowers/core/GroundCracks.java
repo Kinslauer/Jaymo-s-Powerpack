@@ -43,21 +43,39 @@ public final class GroundCracks {
 
 	/** The ground cracked round {@code under} (the block the foot came down on), its cracks up to {@code length} long. */
 	public static void crack(ServerLevel level, BlockPos under, RandomSource random, int length) {
-		for (int dx = -1; dx <= 1; dx++) {
-			for (int dz = -1; dz <= 1; dz++) {
-				at(level, under.offset(dx, 0, dz), STAGE);
+		crack(level, under, random, length, LINES, 1, STAGE);
+	}
+
+	/**
+	 * The same, with {@code lines} cracks running out, the ground round the foot cracked out to {@code footRadius} blocks
+	 * (deepest under it, a little fainter towards that edge), and {@code stage} how deep it's cracked at the foot (up to
+	 * {@link #STAGE}; the cracks fade from it towards their ends).
+	 */
+	public static void crack(ServerLevel level, BlockPos under, RandomSource random, int length, int lines, int footRadius, int stage) {
+		stage = Mth.clamp(stage, 1, STAGE);
+		int endStage = Math.min(END_STAGE, stage);
+		for (int dx = -footRadius; dx <= footRadius; dx++) {
+			for (int dz = -footRadius; dz <= footRadius; dz++) {
+				double d = Math.sqrt(dx * dx + dz * dz);
+				if (d > footRadius + 0.5) {
+					continue;
+				}
+				BlockPos ground = footRadius <= 1 ? under.offset(dx, 0, dz) : top(level, under.getX() + dx, under.getY(), under.getZ() + dz);
+				if (ground != null) {
+					at(level, ground, footRadius <= 1 ? stage : stage - (int)Math.round((stage - endStage) * 0.5 * d / footRadius));
+				}
 			}
 		}
-		for (int line = 0; line < LINES; line++) {
-			double angle = (line + random.nextDouble() * 0.6) * Mth.TWO_PI / LINES;
+		for (int line = 0; line < lines; line++) {
+			double angle = (line + random.nextDouble() * 0.6) * Mth.TWO_PI / lines;
 			int reach = Math.max(1, length / 2 + random.nextInt(length / 2 + 1));
-			for (int i = 2; i <= reach + 1; i++) {
+			for (int i = footRadius + 1; i <= reach + footRadius; i++) {
 				// each crack wanders a little as it runs out
 				angle += (random.nextDouble() - 0.5) * 0.5;
 				int x = Mth.floor(under.getX() + 0.5 + Math.cos(angle) * i), z = Mth.floor(under.getZ() + 0.5 + Math.sin(angle) * i);
 				BlockPos ground = top(level, x, under.getY(), z);
 				if (ground != null) {
-					at(level, ground, STAGE - (STAGE - END_STAGE) * (i - 2) / Math.max(reach - 1, 1));
+					at(level, ground, stage - (stage - endStage) * (i - footRadius - 1) / Math.max(reach - 1, 1));
 				}
 			}
 		}
