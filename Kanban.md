@@ -42,7 +42,7 @@ kanban-plugin: board
 - [ ] [[Inbox/gore-4-head-to-toe-split|gore-4-head-to-toe-split]] · 💻 Odysseus · #2396 · in-review
 - [ ] [[Inbox/gore-5-living-guts|gore-5-living-guts]] · 💻 Odysseus · #2398 · in-review
 - [ ] [[Inbox/gore-6-ash-unmaking|gore-6-ash-unmaking]] · 💻 Odysseus · #2400 · in-review
-- [ ] [[Inbox/royal-ash-urn|royal-ash-urn]] · 💻 Odysseus · in-review
+- [ ] [[Inbox/royal-ash-urn|royal-ash-urn]] · 💻 Odysseus · #2401 · in-review
 
 
 ## Needs Andy
