@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-11-28 18:38). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-28 19:41). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -23,12 +23,12 @@ kanban-plugin: board
 - [ ] [[Inbox/hunters-road-3|hunters-road-3]] · for ☁️ Cloud · open
 - [ ] [[Inbox/hunters-road-5-models|hunters-road-5-models]] · for antigravity · open
 - [ ] [[Inbox/hunters-road-8-models|hunters-road-8-models]] · for antigravity · open
+- [ ] [[Inbox/theo-combat-final-hit-knockback|theo-combat-final-hit-knockback]] · for 🔥 Prometheus · open
 
 
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
-- [ ] [[Agents/folk-to-mca-sweep|folk-to-mca-sweep]] · 💻 Odysseus · #2366 · running
 
 
 ## In review
@@ -36,9 +36,7 @@ kanban-plugin: board
 - [ ] [[Inbox/changeling-voice-mimic|changeling-voice-mimic]] · codex · #2248 · in-review
 - [ ] [[Inbox/underground-stoneborn-goblin-villages|underground-stoneborn-goblin-villages]] · codex · #2249 · in-review
 - [ ] [[Inbox/block-choice-box|block-choice-box]] · 🔨 Hephaestus · in-review
-- [ ] [[Agents/frostborn-troopers-mca|frostborn-troopers-mca]] · 💻 Odysseus · #2364 · in-review
 - [ ] [[Agents/hollow-captains|hollow-captains]] · 💻 Odysseus · in-review
-- [ ] [[Agents/roll-into-prone|roll-into-prone]] · 💻 Odysseus · #2367 · in-review
 
 
 ## Needs Andy
