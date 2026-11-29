@@ -40,7 +40,7 @@ kanban-plugin: board
 - [ ] [[Inbox/changeling-voice-mimic|changeling-voice-mimic]] · codex · #2248 · in-review
 - [ ] [[Inbox/underground-stoneborn-goblin-villages|underground-stoneborn-goblin-villages]] · codex · #2249 · in-review
 - [ ] [[Inbox/gore-4-head-to-toe-split|gore-4-head-to-toe-split]] · 💻 Odysseus · #2396 · in-review
-- [ ] [[Inbox/gore-5-living-guts|gore-5-living-guts]] · 💻 Odysseus · in-review
+- [ ] [[Inbox/gore-5-living-guts|gore-5-living-guts]] · 💻 Odysseus · #2398 · in-review
 
 
 ## Needs Andy
