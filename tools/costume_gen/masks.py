@@ -144,29 +144,51 @@ def goggles():
     return [shell(z), Cube("head", (-3.75, -5, -4.9), (3, 2.5, 0.5), lens), Cube("head", (0.75, -5, -4.9), (3, 2.5, 0.5), lens)]
 
 
-def web_mask():
-    """Web: a full mask webbed in the secondary, big pale lenses raised over the eyes."""
-    def web(face, x, y, w, h):
-        cx, cy = 7.5, 7.5
-        dx, dy = x - cx, y - cy
-        spoke = abs(dx) < 0.7 or abs(dy) < 0.7 or abs(abs(dx) - abs(dy)) < 0.8
-        r = int(math.hypot(dx, dy) + 0.5)
-        return spoke or (r > 1 and r % 4 == 0)
+# the web mask's eye, on the left of the front face as you look at it (texel rows: columns): a big lens swept up to a point
+# at the outside and narrowing down toward the nose, the right one its mirror, cloth between them; the rim is every
+# texel touching one
+WEB_EYE = {3: range(1, 3), 4: range(1, 4), 5: range(1, 5), 6: range(1, 6), 7: range(2, 6), 8: range(3, 6), 9: range(4, 6)}
 
+
+def web_eye(x, y):
+    """'lens', 'rim' or None for a texel of the front face."""
+    def lens(x, y):
+        if x > 7:
+            x = 15 - x
+        return x in WEB_EYE.get(y, ())
+    if lens(x, y):
+        return "lens"
+    if any(lens(x + dx, y + dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1)):
+        return "rim"
+    return None
+
+
+def web_mask():
+    """Web (Andy, 2026-11-29: "more like scarlet spider, so no more webbing ... instead just exaggerating the eyes"): a
+    plain full mask in the primary, two big white lenses swept up at the outside, narrowing toward the nose, in thick
+    black rims (both undyed); a seam over the crown and down the back."""
     def z(face, x, y, w, h):
         if face == "bottom":
             return None
-        if face in ("front", "top", "back"):
-            return Z(S, MID - 60, 1) if web(face, x, y, w, h) else Z(P)
-        return Z(S, MID - 60, 1) if (y % 4 == 0 or x == w // 2) else Z(P)
+        if face == "front" and x in (7, 8) and 10 <= y <= 12:
+            return Z(P, MID - 14)  # the nose's ridge
+        if face in ("top", "back") and x in (7, 8):
+            return Z(P, MID - 20)  # the seam
+        return Z(P, MID + (8 if y < 3 else 0))
 
-    def lens(face, x, y, w, h):
+    cloth = zones(z)
+
+    def paint(face, x, y, w, h):
         if face == "front":
-            if x in (0, w - 1) or y in (0, h - 1):
-                return d(S, DARK - 30)
-            return d(S, HI if x + y < 3 else LIT)
-        return d(S, DARK)
-    return [shell(z), Cube("head", (-3.5, -5.5, -4.85), (2.5, 2.5, 0.5), lens), Cube("head", (1, -5.5, -4.85), (2.5, 2.5, 0.5), lens)]
+            eye = web_eye(x, y)
+            if eye == "lens":
+                outer = x <= 2 or x >= 13
+                # lit at its upper outside corner, shaded down at its point by the nose
+                return f(LENS[4] if y <= 4 or outer and y <= 6 else LENS[2] if y >= 8 else LENS[3])
+            if eye == "rim":
+                return f(BLACK_CLOTH[1] if y <= 3 else BLACK_CLOTH[0])
+        return cloth(face, x, y, w, h)
+    return [Cube("head", (-4, -8, -4), (8, 8, 8), paint, MASK_GROW)]
 
 
 def ash_veil():
@@ -211,50 +233,51 @@ def headband():
 
 
 def peaked_hood():
-    """Assassin: a deep hood, the face open under a pointed peak that shades it, lined at the cheeks; a cowl on the
-    shoulders."""
-    def z(face, x, y, w, h):
+    """The pointed hood (Andy, 2026-11-29: "adapt the hood harness item we have instead"): Jaymo's Kingdoms' harness hood
+    (kingdoms/tools/gen_heraldry_armour.py, our own) in the costume's cloth: deep enough to go over a helm, the face open
+    in a dark rim, cloth falling in pleats, its point hanging down behind, a short cape over the shoulders (on the body,
+    as the harness has it)."""
+    def pleated(face, x, y, w, h, hem=None):
+        k = x % 3
+        v = MID - 34 if k == 0 else MID + 8 if k == 1 else MID - 8
+        if y == h - 1:
+            return d(hem or P, (v - 30) if hem is None else SHADE)
+        if y == h - 2 and hem is not None:
+            return d(hem, MID)
+        return d(P, v)
+
+    def shell(face, x, y, w, h):
         if face == "bottom":
             return None
         if face == "front":
-            if y <= 1:
-                return Z(P, MID)
-            if y <= 3 and 2 <= x <= 13:
-                return Z(P, MID - 150 + y * 20, 0)  # the shadow under the peak
-            if x <= 1 or x >= 14:
-                return Z(S, MID - 20, 1)
-            return None
-        if face in ("left", "right"):
-            edge = (x <= 1) if face == "left" else (x >= w - 2)
-            if edge and y >= 3:
-                return Z(S, MID - 30, 1)
-            k = (x + y // 3) % 6
-            return Z(P, MID - 24 if k == 0 else MID + 8 if k == 1 else MID)
-        if face == "back" and x in (7, 8):
-            return Z(P, MID - 22)
-        return Z(P)
-
-    def peak(face, x, y, w, h):
-        if face == "front" and (x in (0, 1, w - 2, w - 1) or (y == h - 1 and x in (2, w - 3))):
-            return None  # the point
-        if face == "bottom":
-            return d(P, 40)
+            # the opening for the face: two pixels of cloth at the sides, three above, two below, a shaded rim
+            l, r, t, b = 4, w - 5, 6, h - 5
+            if l <= x <= r and t <= y <= b:
+                return None
+            if l - 1 <= x <= r + 1 and t - 1 <= y <= b + 1:
+                return d(P, DEEP)  # the shadowed rim round the face
+            return d(P, LIT if y == 0 else MID)
         if face == "top":
-            return d(P, LIT)
-        if face == "front" and y == h - 1:
-            return d(S, MID)
-        return d(P, MID - 20)
+            return d(P, LIT if x % 6 else MID)
+        return pleated(face, x, y, w, h)
 
-    def cowl(face, x, y, w, h):
+    def point(face, x, y, w, h):
+        if face in ("top", "bottom"):
+            return d(P, LIT if face == "top" else DARK)
+        return pleated(face, x, y, w, h)
+
+    def cape(face, x, y, w, h):
         if face == "top":
-            return d(P, LIT if 2 <= x < w - 2 else MID)
+            return d(P, MID)
         if face == "bottom":
-            return d(S, DARK)
-        if y == h - 1:
-            return d(S, SHADE)
-        return d(P, MID - 22 if x % 4 == 0 else MID)
-    return [shell(z, HOOD_GROW), Cube("head", (-4, -8.75, -6.5), (8, 1.5, 2), peak, 0.2),
-            Cube("head", (-4.5, -0.5, -3), (9, 2, 6), cowl, 0.6)]
+            return d(P, DARK)
+        return pleated(face, x, y, w, h)
+
+    # Blockbench's hood (y up, feet at 0) in the head's space: y' = 24 - y, x' = -x, to half-pixel sizes
+    return [Cube("head", (-5.5, -9.5, -5.5), (11, 10, 11), shell),
+            Cube("head", (-2.5, -9, 5.5), (5, 2.5, 1.5), point),
+            Cube("head", (-1, -7, 6), (2, 4.5, 1.5), point),
+            Cube("body", (-5.75, -0.5, -3.5), (11.5, 4, 7.5), cape)]
 
 
 def domino():
