@@ -1,8 +1,8 @@
 ---
 status: running
 task: Deck server crash watchdog and incident response
-branch:
-with: Youth/Hermes for code fixes
+branch: claude/scavenger-empty-meat-particle-crash
+with:
 pr:
 mods:
 versions: Powers 0.28.64 / Kingdoms 0.14.32 / Kitchen 0.7.19 on the Deck
