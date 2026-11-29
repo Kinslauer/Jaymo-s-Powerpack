@@ -1225,3 +1225,4 @@ Andy: "Merge" (PR #2177, The Last Lantern). Includes its required written-start 
 - 2026-11-28 (Andy): "Cancel all youth/hermes tasks". Every Hermes bot was put on the dispatcher stop list (dispatch_bots.py --stop), Hephaestus's running block-choice-box run was killed, and the 12 open bot-assigned Inbox tasks were set to status: cancelled.
 - 2026-11-28 8:18 AM (Andy, clip of corpses in Nightwell): "all humanoid mobs that arent bosse should be mca btw idk why these folk are still running around". Built on branch kingdoms/folk-to-mca-sweep: every folk spawn without an MCA path hands over to an MCA villager (bosses with a boss bar stay).
 - 2026-11-28: The sneak-click choice box is built in the Claude session itself (Andy: "finish it here"), PR 2369.
+- 2026-11-29 12:14 AM (Andy, Clip based bugfixes side session): "merge" for PR #2370: Fresh Animations pauses under Kitchen's corpse, carry and drag poses (the floating sheep legs and missing drag arm).

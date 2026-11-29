@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: sneak-click-choice-box
 branch: sneak-click-choice-box
 with:
@@ -25,3 +25,5 @@ were out or cancelled).
 ## Done
 - Box on every block Carry On could lift: Use (verb), Open door on CfB ovens, Lift. Carry On lifts only from the box.
 - Cooking blocks back out of carry_on_no_lift. Built in CI; not played.
+
+Merged 2026-11-29 as PR 2369 (CI green). Not played.

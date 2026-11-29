@@ -1,9 +1,9 @@
 ---
-status: cancelled
+status: done
 task: Andy's clip 2026-11-23 9:53 AM (sheep limbs float, no drag arm, diggers take bodies)
-branch: corpse-limbs-drag-arm-digger-pits
+branch: corpse-poses-pause-fresh-animations
 with: Claude (side session of the project thread)
-pr: 
+pr: 2370
 mods: kitchen, kingdoms
 versions: 
 started: 2026-11-23
@@ -38,3 +38,5 @@ holding the dragged body; diggers should drag corpses near their pits down into 
 Nothing built yet.
 - 2026-11-28 14:05 No sign of work for 30 min: marked stalled (whoever ran it stopped).
 - 2026-11-28: Andy cancelled all YOUTH/Hermes tasks ("Cancel all youth/hermes tasks"); the dragged-bodies Inbox task is cancelled and Apollo won't build it. Not re-delegated. Nothing built; the Lore.md (new) paragraph stays for Andy to approve or drop.
+- 2026-11-29: Andy: "finish it here" / "Try again". PR #2360 (merged) had already built the digger pits and a first-person drag pose, but its leg fix (Limp.dangle from rest angles) changes nothing for a vanilla sheep. Real cause found: Fresh Animations (EMF) animates corpse bodies and the dragging player over Kitchen's poses, moving limb pivots; Powers' PoseTakeover pause list never had Kitchen's keys. PR #2370 adds them (Powers only). Built in CI only; not played. My Lore.md paragraph 'What falls into a warren's pits' predates #2360 and may not match its numbers.
+- 2026-11-29 12:14 AM: Andy said "merge"; PR #2370 merged (all CI checks passed). Not played yet.
