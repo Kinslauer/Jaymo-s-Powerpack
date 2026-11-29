@@ -18726,3 +18726,8 @@ Every realm now keeps a patron of its own. A Faith realm keeps the Truth and a h
   (`HarnessWing`, `PowersCompat.shareHarnessWing`); its own inventory tab goes. Without Powers its screen is as before.
 - A square at each place **hides that piece from view**: it is worn all the same (`HarnessWing.HIDDEN`).
 - Built; not played.
+
+## 0.14.35 (2026-11-29): Shield Throw's perk tells of the charged throw (#2382)
+
+- The Shield Throw perk's text says how to charge a throw with the shield raised (the move is Jaymo's Powers').
+- Built; not played.
