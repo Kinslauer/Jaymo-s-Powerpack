@@ -1,9 +1,9 @@
 ---
-updated: 2026-11-29 21:34
+updated: 2026-11-29 21:50
 ---
 # Open PRs
 
-15 open, as of 2026-11-29 21:34. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+14 open, as of 2026-11-29 21:50. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#2209](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2209) Structures 1: siege camps spawn in groups; muster period; supply-dependent sieges; victor takes all
@@ -73,10 +73,5 @@ Andy merges only on "merge", one at a time.
 
 ## [#2374](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2374) Z Fighter: X screen no longer crashes on the Strike stat
 - **Branch:** `fix/zfighter-training-strike-crash` · **Updated:** 2026-11-29 (today)
-- **Checks:** ✅ 5 passed
-- **Agent:** no agent note
-
-## [#2389](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2389) The pointed hood hangs over the face, flush
-- **Branch:** `ccr-55248f41-t24pgl` · **Updated:** 2026-11-29 (today)
 - **Checks:** ✅ 5 passed
 - **Agent:** no agent note
