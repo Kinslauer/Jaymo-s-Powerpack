@@ -3,7 +3,7 @@
 
 Problems in the live notes, found on every sync. Nothing here is fixed by itself: whoever reads it (the coordinator's hourly check, a bot, Andy) fixes the note, and the line goes away on the next sync. `python tools/vault_sync.py --health` prints the same list.
 
-**3 problems.**
+**2 problems.**
 
 ## Stalled agent notes
 
@@ -12,7 +12,3 @@ Problems in the live notes, found on every sync. Nothing here is fixed by itself
 ## Questions waiting on Andy
 
 - [[Inbox/lore-quill-rewrite|lore-quill-rewrite]]: blocked since 2026-11-25: 2026-11-25 11:01 PM: Approved cleanup: excluded from automatic bot pickup, reserved for cloud Claude. Existing Lore-rewritten.md and backup do not establish co…
-
-## Missing PR numbers
-
-- [[Inbox/royal-ash-urn|royal-ash-urn]]: `in-review` with no `pr:`.
