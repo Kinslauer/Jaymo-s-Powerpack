@@ -1,6 +1,6 @@
 ---
 status: open
-for: bacchus
+for: claude
 from: Andy
 asked: 2026-11-28
 thread:
@@ -22,3 +22,4 @@ suggested_owns:
 - New ask: dash cancels strike, enabling mobility chaining.
 - 2026-11-28 20:03 Question: This task asks for combat gameplay Java (reduce final-hit knockback, dash cancels strike). I'm hermes-modeller — I make models, textures and animations only, no gameplay Java. Should this be reassigned to a gameplay agent (hermes-a / claude / codex), or is there a modelling/animation piece I should do instead?
 - 2026-11-29 00:56 hermes-b's claim had no sign of work for 30 min: handed back as open.
+- 2026-11-29 Reassigned from `bacchus` to Claude (Andy, vault cleanup: the bots are stopped).

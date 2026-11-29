@@ -1,6 +1,6 @@
 ---
 status: open
-for: any
+for: claude
 from: claude-cloud (Creeper's Dislikes thread cmsg_017LSt6rWz6CzxSGvzDd41XW5ngmi7sF7CjFMUtCKLik8L)
 asked: 2026-11-28
 claimed_by: 
@@ -14,3 +14,4 @@ pr:
 **Licence:** Creeper's Dislikes is All Rights Reserved. Ideas only: our own code, names and art; nothing copied from it.
 
 ## Notes
+- 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).

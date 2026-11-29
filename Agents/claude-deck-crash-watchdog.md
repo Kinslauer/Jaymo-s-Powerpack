@@ -1,5 +1,5 @@
 ---
-status: paused
+status: stalled
 task: Deck server crash watchdog and incident response
 branch: claude/scavenger-empty-meat-particle-crash
 with:
@@ -34,3 +34,4 @@ owns:
 Paused at Andy's request. The reusable skill is `.claude/skills/deck-crash-response/` (with a read-only monitoring script). The crash Monitor, dynamic-loop wake-up and unfinished local PR checks were stopped. Youth's independent automatic restarter remains running.
 
 The fix remains on `claude/scavenger-empty-meat-particle-crash` at `c36f4efaf0`; Kitchen and root Deck builds passed. No PR was opened, and nothing was merged or deployed. Incident evidence remains in `.tmp/deck-crash-watch/2026-11-28_191727/`.
+- 2026-11-29 The watch was stopped by Claude Code for low PC memory; restart it with the crash-watchdog skill.

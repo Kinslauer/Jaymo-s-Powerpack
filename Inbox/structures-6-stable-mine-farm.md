@@ -1,6 +1,6 @@
 ---
-status: cancelled
-for: bacchus
+status: changes
+for: claude
 from: coordinator
 asked: 2026-11-24
 thread: Hermes Training (cloud vault coordinator)
@@ -34,3 +34,4 @@ Build the three structures (original builds, not copies) and place them by track
 - 2026-11-26 23:54 hermes-b's claim had no sign of work for 30 min: handed back as changes.
 
 - 2026-11-28: cancelled (Andy: "Cancel all youth/hermes tasks"); was in-review.
+- 2026-11-29 Revived for Claude (Andy, vault cleanup): finish the open PR on its own branch, starting from the newest review notes.

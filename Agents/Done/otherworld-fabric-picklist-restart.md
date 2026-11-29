@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: Otherworld DnD on Fabric — pick list of differences
 branch: none
 with: apollo (hermes-a)
@@ -27,3 +27,4 @@ owns:
 
 ## Done
 Pick list ready at E:/Jaymo Vault Live/Picklists/Otherworld DnD pick-list.html for Andy to tick. No game files changed. Not tested in game (no code written).
+- 2026-11-29 Closed in the vault cleanup: no agent is running it; its Inbox task (if any) carries the work.

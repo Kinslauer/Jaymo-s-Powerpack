@@ -1,6 +1,6 @@
 ---
 status: open
-for: coordinator
+for: claude
 from: Andy (desktop session "Andy's three clips", 2026-11-23)
 asked: 2026-11-23
 claimed_by: 
@@ -49,3 +49,4 @@ Lore check: none needed for part 1 (mechanics); part 2's lines fit the villagers
 
 ## Notes
 - 2026-11-26 00:07 codex-bleed-out-coma's claim had no sign of work for 30 min: handed back as open.
+- 2026-11-29 Reassigned from `coordinator` to Claude (Andy, vault cleanup: the bots are stopped).
