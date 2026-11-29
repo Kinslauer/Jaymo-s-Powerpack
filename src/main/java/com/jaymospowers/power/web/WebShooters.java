@@ -286,21 +286,31 @@ public final class WebShooters {
 	// ---- wearing (server) --------------------------------------------------------------------------------------------
 
 	/** Straps the pair in {@code stack} on (its cartridges with it). */
-	static void putOn(ServerPlayer player, ItemStack stack) {
+	public static void putOn(ServerPlayer player, ItemStack stack) {
 		Load load = stack.getOrDefault(LOAD, Load.EMPTY);
 		player.setAttached(WORN, new Load(load.main(), load.off(), 0, load.kinds()));
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_IRON, SoundSource.PLAYERS, 1.0F, 1.2F);
 	}
 
+	/** The worn pair as an item (a fresh one each time, its cartridges in it), or empty. */
+	public static ItemStack stack(Player player) {
+		Load load = worn(player);
+		if (load == null) {
+			return ItemStack.EMPTY;
+		}
+		ItemStack stack = new ItemStack(SHOOTER);
+		stack.set(LOAD, new Load(load.main(), load.off(), 0, load.kinds()));
+		return stack;
+	}
+
 	/** Takes the worn pair off and gives it back as an item (cartridges kept in it), or null if none. */
-	static @Nullable ItemStack takeOff(ServerPlayer player) {
+	public static @Nullable ItemStack takeOff(ServerPlayer player) {
 		Load load = worn(player);
 		if (load == null) {
 			return null;
 		}
+		ItemStack stack = stack(player);
 		player.removeAttached(WORN);
-		ItemStack stack = new ItemStack(SHOOTER);
-		stack.set(LOAD, new Load(load.main(), load.off(), 0, load.kinds()));
 		return stack;
 	}
 

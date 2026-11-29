@@ -385,6 +385,7 @@
   "message.jaymoskingdoms.cab.off": "%s drives you to %s for %s. Turn back on the way and you get them back.",
   "message.jaymoskingdoms.hidden_blade.jams": "The blade's spring jams in your clumsy hands. (Needs Stealth level %s)",
   "message.jaymoskingdoms.hidden_blade.leap": "Death from above!",
+  "message.jaymoskingdoms.hidden_blade.hands": "What you wear on your hands won't come off.",
   "message.jaymoskingdoms.hidden_blade.both": "Both wrists already wear a hidden blade.",
   "message.jaymoskingdoms.hidden_blade.stab": "A crippled foe: the blade goes in deep.",
   "message.jaymoskingdoms.hidden_blade.assassinate": "Assassination: the blade goes in deep.",

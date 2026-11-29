@@ -132,6 +132,11 @@ public final class WornLooks {
 			return;
 		}
 		List<Identifier> looks = Baubles.looks(player);
+		if (looks.size() > com.jaymospowers.baubles.HandPlace.SLOT && com.jaymospowers.baubles.HandPlace.covered(player)) {
+			// what is on the hands is under a held gauntlet or webbed fists
+			looks = new ArrayList<>(looks);
+			looks.set(com.jaymospowers.baubles.HandPlace.SLOT, net.minecraft.core.registries.BuiltInRegistries.ITEM.getDefaultKey());
+		}
 		state.setData(WORN, looks.isEmpty() ? null : looks);
 		Identifier[] slots = null;
 		for (int i = 0; i < looks.size(); i++) {

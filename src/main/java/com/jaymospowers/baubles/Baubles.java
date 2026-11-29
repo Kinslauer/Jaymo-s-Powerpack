@@ -68,7 +68,9 @@ public final class Baubles {
 		 * ({@code BodyWeapons}), swapped with the held item by a key ({@link BackSlot}). Added last so saved lists of nine
 		 * still load. Fits anything the body shows ({@code BodyWeapons.kind}) or tagged {@code jaymospowers:baubles/back}.
 		 */
-		BACK("back");
+		BACK("back"),
+		/** What is worn on the hands ({@link HandPlace}). Added last so saved lists of ten still load. */
+		HANDS("hands");
 
 		public final String id;
 		public final TagKey<Item> tag;
@@ -79,8 +81,8 @@ public final class Baubles {
 		}
 	}
 
-	/** Which kind each of the ten slots takes. */
-	public static final Kind[] SLOTS = {Kind.AMULET, Kind.RING, Kind.RING, Kind.BELT, Kind.HEAD, Kind.BODY, Kind.CHARM, Kind.WRIST, Kind.FEET, Kind.BACK};
+	/** Which kind each of the eleven slots takes. */
+	public static final Kind[] SLOTS = {Kind.AMULET, Kind.RING, Kind.RING, Kind.BELT, Kind.HEAD, Kind.BODY, Kind.CHARM, Kind.WRIST, Kind.FEET, Kind.BACK, Kind.HANDS};
 	public static final int SIZE = SLOTS.length;
 	/** How often (ticks) worn bonuses are checked again, besides whenever the slots change. */
 	static final int REFRESH_TICKS = 20;
@@ -182,7 +184,9 @@ public final class Baubles {
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 				tickWorn(player);
+				HandPlace.tick(player);
 				if (server.getTickCount() % REFRESH_TICKS == 0) {
+					HandPlace.settle(player);
 					refresh(player);
 				}
 			}
@@ -421,7 +425,9 @@ public final class Baubles {
 		boolean any = false;
 		for (int i = 0; i < SIZE; i++) {
 			ItemStack stack = worn.get(i);
-			boolean shows = !stack.isEmpty() && fits(i, stack) && !hidden(player, i);
+			// (a bracelet is under whatever covers the hands)
+			boolean shows = !stack.isEmpty() && fits(i, stack) && !(i == HandPlace.SLOT ? HandPlace.hidden(player) : hidden(player, i))
+				&& !(SLOTS[i] == Kind.WRIST && !HandPlace.get(player).isEmpty() && !HandPlace.hidden(player));
 			looks.add(shows ? BuiltInRegistries.ITEM.getKey(stack.getItem()) : BuiltInRegistries.ITEM.getDefaultKey());
 			any |= shows;
 		}
@@ -518,7 +524,7 @@ public final class Baubles {
 	/** The body parts a bauble of {@code kind} is worn on, as Jaymo's Kitchen counts them (head 1, arms 2 and 4, legs 8 and 16; 0 the torso). */
 	private static int parts(Kind kind) {
 		return switch (kind) {
-			case RING, WRIST -> 2 | 4;
+			case RING, WRIST, HANDS -> 2 | 4;
 			case HEAD -> 1;
 			case FEET -> 8 | 16;
 			default -> 0;
@@ -569,6 +575,15 @@ public final class Baubles {
 	static boolean equipFromHand(ServerPlayer player, ItemStack stack) {
 		List<ItemStack> worn = worn(player);
 		for (int i = 0; i < SIZE; i++) {
+			if (i == HandPlace.SLOT) {
+				// (the hands: what was on them comes off into the pack)
+				if (quickFits(i, stack) && HandPlace.swap(player, stack)) {
+					stack.shrink(1);
+					player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_GENERIC.value(), SoundSource.PLAYERS, 0.8F, 1.2F);
+					return true;
+				}
+				continue;
+			}
 			if (worn.get(i).isEmpty() && quickFits(i, stack)) {
 				worn.set(i, stack.copyWithCount(1));
 				setWorn(player, worn);

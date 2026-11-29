@@ -78,7 +78,7 @@ public final class BaublesQuickEquip {
 	static boolean hasFreeSlot(Player player, ItemStack stack) {
 		List<ItemStack> worn = Baubles.worn(player);
 		for (int i = 0; i < Baubles.SIZE; i++) {
-			if (worn.get(i).isEmpty() && Baubles.quickFits(i, stack)) {
+			if ((i == HandPlace.SLOT ? HandPlace.fits(player, stack) && !HandPlace.locked(player) : worn.get(i).isEmpty()) && Baubles.quickFits(i, stack)) {
 				return true;
 			}
 		}
