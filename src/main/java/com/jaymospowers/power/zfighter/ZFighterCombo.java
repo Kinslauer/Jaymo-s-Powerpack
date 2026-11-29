@@ -377,6 +377,20 @@ public final class ZFighterCombo {
 		return moves.stream().mapToInt(Integer::intValue).toArray();
 	}
 
+	/**
+	 * Andy (2026-11-29): "When z fighters enter a mode they get an extra attack per string". The blows a Z Fighter's mode
+	 * adds to each of Combo Clash's strings before its finisher ({@code ComboClashCompat#comboIndex}): one a tier of the form
+	 * he's in (Super 1 one, Super 2 two, and so on; the newer forms their set tier, {@link ZFighterForms#tier}), none in
+	 * base form. Whatever he holds and whichever move set throws the blows.
+	 */
+	public static int clashExtraBlows(ServerPlayer player) {
+		if (!Powers.has(player, ZFighterPower.INSTANCE)) {
+			return 0;
+		}
+		ZFighterPower.Live live = ZFighterPower.live(player);
+		return live.form == 0 ? 0 : Math.max(0, live.tier());
+	}
+
 	/** Whether Combo Clash's blow is his to throw as one of his moves: a Z Fighter, bare-handed, not the Great Ape. */
 	private static boolean clashes(ServerPlayer player) {
 		return Powers.has(player, ZFighterPower.INSTANCE) && player.getMainHandItem().isEmpty() && !ZFighterLineage.ape(player)

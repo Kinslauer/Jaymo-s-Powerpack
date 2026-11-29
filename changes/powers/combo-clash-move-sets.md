@@ -39,3 +39,9 @@ lunges (yellow, out of a forward dash).
   `Boxing.clashThrow`/`clashDamage`/`clashLanded`, `WebFistCombo.pose` and its `inString` blow, `ApeMoves.swipeArc` and
   `nextLeft`, `ChronoFlurry.jab` opened to its package; `ComboClashClient`, `BoxingClient`, `ChronoFlurryClient`.
 - Built locally; not played.
+- **Longer strings in a mode**: Andy (2026-11-29): "When z fighters enter a mode they get an extra attack per string.
+  So super 1 is 5 hits then finisher, super 2 is 6 etc". A Z Fighter in a form throws one more light blow before the
+  finisher per tier of the form (Super 1: 4 light blows then the finisher, 5 in all; Super 2: 6 in all; the newer forms
+  by their set tier, `ZFighterForms.tier`), whatever he holds. Combo Clash's fourth blow is held back as a light one
+  until the string is long enough (`ComboClashCompat.comboIndex`, `CombatManagerMixin`'s `startM1` local 6,
+  `ZFighterCombo.clashExtraBlows`).

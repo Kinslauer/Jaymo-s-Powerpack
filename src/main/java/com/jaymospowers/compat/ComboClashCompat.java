@@ -167,6 +167,7 @@ public final class ComboClashCompat {
 			HELD_DOWN.remove(handler.player.getUUID());
 			SWINGS.remove(handler.player.getUUID());
 			OWNERS.remove(handler.player.getUUID());
+			STRING_BLOWS.remove(handler.player.getUUID());
 		});
 		// before its own end of tick, which moves the dasher
 		ServerTickEvents.END_SERVER_TICK.addPhaseOrdering(EARLY, Event.DEFAULT_PHASE);
@@ -396,6 +397,31 @@ public final class ComboClashCompat {
 	public static void starting(ServerPlayer player) {
 		starting = player;
 	}
+
+	/**
+	 * Andy (2026-11-29): "When z fighters enter a mode they get an extra attack per string. So super 1 is 5 hits then
+	 * finisher, super 2 is 6 etc". From {@code CombatManagerMixin}: where Combo Clash's string stands ({@code index}, 0 to 3,
+	 * 3 its fourth blow) for the blow it's starting on {@link #starting}. While the string is shorter than
+	 * {@link #FOURTH} + 1 + the extra blows {@code player} has ({@code ZFighterCombo#clashExtraBlows}: a Z Fighter's mode,
+	 * one a tier), its fourth is held back and thrown as one more light blow (its place stays at the fourth, so the next
+	 * blow is asked again), and the finisher ends the longer string. A pause or a cut string starts the count again.
+	 */
+	public static int comboIndex(int index) {
+		ServerPlayer player = starting;
+		if (player == null) {
+			return index;
+		}
+		java.util.UUID id = player.getUUID();
+		int blows = index == 0 ? 1 : STRING_BLOWS.getOrDefault(id, index) + 1;
+		STRING_BLOWS.put(id, blows);
+		if (index == FOURTH && blows <= FOURTH + com.jaymospowers.power.zfighter.ZFighterCombo.clashExtraBlows(player)) {
+			return FOURTH - 1;
+		}
+		return index;
+	}
+
+	/** Server: how many blows each player's string under way has thrown, this one included ({@link #comboIndex}). */
+	private static final java.util.Map<java.util.UUID, Integer> STRING_BLOWS = new java.util.HashMap<>();
 
 	/**
 	 * From {@code CombatManagerMixin}: the variant Combo Clash picked for the blow it's starting, and the one it gets. Its

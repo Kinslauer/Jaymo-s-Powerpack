@@ -39,6 +39,15 @@ abstract class CombatManagerMixin {
 		ComboClashCompat.starting(player);
 	}
 
+	/**
+	 * Where its string stands for the blow it's starting (its local 6, 0 to 3, 3 the fourth): a Z Fighter in a mode throws
+	 * more blows before the fourth ({@link ComboClashCompat#comboIndex}).
+	 */
+	@ModifyVariable(method = START_M1, at = @At("STORE"), index = 6)
+	private static int jaymospowers$longerString(int index) {
+		return ComboClashCompat.comboIndex(index);
+	}
+
 	@ModifyVariable(method = START_M1, at = @At("STORE"), index = 7)
 	private static boolean jaymospowers$grounded(boolean air) {
 		return false;
