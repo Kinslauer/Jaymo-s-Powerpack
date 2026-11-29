@@ -53,7 +53,11 @@ public record CostumeDesign(String name, Cut cut, DyeColor primary, DyeColor sec
 		// (0.17.169) anyone's: eanncrod's Thief Armor (its own model, CostumeModels.thief); looks only, no bonus
 		THIEF,
 		// pattern pieces: locked until the player has used a Costume Pattern for them (CostumePatterns)
-		STRIPED(true), HARLEQUIN(true), SCALED(true);
+		STRIPED(true), HARLEQUIN(true), SCALED(true),
+		// anyone's: the uniforms (Andy, 2026-11-29: "real uniforms with depth and detail"), each its own model on its own
+		// sheet (client CostumeUniformMesh, tools/gen_costume_uniforms.py): the Order's field robe, the vigilante's field
+		// uniform and the man-at-arms' gambeson, mail and tabard
+		ORDER_ROBE, FIELD_UNIFORM, MAN_AT_ARMS;
 
 		public static final Codec<Cut> CODEC = StringRepresentable.fromEnum(Cut::values);
 		public static final StreamCodec<ByteBuf, Cut> STREAM_CODEC = CostumeDesign.byOrdinal(values());
@@ -109,7 +113,10 @@ public record CostumeDesign(String name, Cut cut, DyeColor primary, DyeColor sec
 		THIEF_HOOD(false),
 		// pattern pieces: locked until the player has used a Costume Pattern for them (CostumePatterns). The cowl is a hood.
 		DOMINO(false, null, true), MASQUERADE(false, null, true), SCARF(false, null, true), COWL(false, null, true), SKULL(true, null, true),
-		VISORED(true, null, true);
+		VISORED(true, null, true),
+		// anyone's, the uniforms' head pieces (CostumeUniformMesh): the Order's deep hood (a hood: the face shows), the
+		// field cowl over the head and eyes (only the mouth and jaw bare) and a steel kettle hat over a mail coif
+		ORDER_HOOD(false), FIELD_COWL(true), KETTLE_HAT(false);
 
 		public static final Codec<Mask> CODEC = StringRepresentable.fromEnum(Mask::values);
 		public static final StreamCodec<ByteBuf, Mask> STREAM_CODEC = CostumeDesign.byOrdinal(values());
@@ -120,7 +127,7 @@ public record CostumeDesign(String name, Cut cut, DyeColor primary, DyeColor sec
 		 * range) and Kingdoms' stealth reads it.
 		 */
 		public boolean isHood() {
-			return this == HOOD || this == PEAKED_HOOD || this == THIEF_HOOD || this == COWL;
+			return this == HOOD || this == PEAKED_HOOD || this == THIEF_HOOD || this == COWL || this == ORDER_HOOD;
 		}
 
 		/** Whether it hides who you are (the whole face is covered). */

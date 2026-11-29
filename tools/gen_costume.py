@@ -65,9 +65,10 @@ def paint_box(primary, secondary, u, v, w, h, d, part, pattern, rng):
 
 
 def cloth_shade(x, y, w, h, rng):
-    """Near-white (the dye tints it), with a faint weave and darker seams at the face's edges."""
-    base = 236 + ((x + y) % 2) * 6 + rng.randint(-5, 5)
-    if x == 0 or y == 0 or x == w - 1 or y == h - 1:
+    """Near-white (the dye tints it): lit along the top, a little shade toward the hem, darker seams down the sides and
+    at the hem. No random grain or checkered weave (Andy, 2026-11-29: the costumes read as "extremely noisy")."""
+    base = 246 if y == 0 else 238 if y < h * 2 // 3 else 230
+    if x == 0 or x == w - 1 or y == h - 1:
         base -= 16
     return max(0, min(255, base))
 
@@ -1302,7 +1303,7 @@ def plate_texture():
     for y in range(64):
         for x in range(64):
             tx, ty = x % 8, y % 8
-            v = 205 + rng.randint(-6, 6) + (4 if y % 2 else 0)
+            v = 205 + (4 if y % 2 else 0)  # brushed: fine lines, no random grain
             if tx == 0 or ty == 0:
                 v += 22          # lit edge
             if tx == 7 or ty == 7:

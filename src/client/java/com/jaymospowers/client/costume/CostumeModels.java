@@ -114,8 +114,10 @@ public final class CostumeModels {
 		private final ModelPart cape;
 		/** (0.11.78) The suit's bust (over MCA's) and the emblem's patch, when this model has them. */
 		private final @Nullable ModelPart bust, emblem;
-		/** (0.14.3) The assassin's coat tails, when this model has them. */
+		/** (0.14.3) The assassin's coat tails, when this model has them (and the uniforms' skirts, CostumeUniformMesh). */
 		private final @Nullable ModelPart tailFront, tailBack;
+		/** The Order robe's half cape off the left shoulder: hidden under a costume's own cape. */
+		private final @Nullable ModelPart halfCape;
 		/** (0.15.34) Whether it's being drawn over an MCA body just now (set as it animates, read just before it's drawn). */
 		private boolean mcaBody;
 		/** (0.15.123) For a model worn by another feature ({@link #worn}): run last as it animates, with the wearer's state. */
@@ -134,6 +136,7 @@ public final class CostumeModels {
 			this.emblem = this.body.hasChild("emblem") ? this.body.getChild("emblem") : null;
 			this.tailFront = this.body.hasChild("tail_front") ? this.body.getChild("tail_front") : null;
 			this.tailBack = this.body.hasChild("tail_back") ? this.body.getChild("tail_back") : null;
+			this.halfCape = this.body.hasChild("half_cape") ? this.body.getChild("half_cape") : null;
 			hideSkinLayers();
 		}
 
@@ -178,10 +181,28 @@ public final class CostumeModels {
 				// (0.14.3) the coat tails swing out ahead of a leg going forward and behind one going back
 				float forward = Math.min(0.0F, Math.min(this.rightLeg.xRot, this.leftLeg.xRot));
 				float back = Math.max(0.0F, Math.max(this.rightLeg.xRot, this.leftLeg.xRot));
-				this.tailFront.xRot = forward * TAIL_SWAY;
+				// (from where they hang at rest: the uniforms' skirts flare a little; the assassin's hang straight)
+				this.tailFront.xRot = this.tailFront.getInitialPose().xRot() + forward * TAIL_SWAY;
 				// (under a cape the back tail hangs still, or it would swing through the cape)
 				CostumeDesign worn = state.getData(CostumeClient.KEY);
-				this.tailBack.xRot = worn != null && worn.cape() != CostumeDesign.Cape.NONE ? 0.0F : back * TAIL_SWAY;
+				this.tailBack.xRot = this.tailBack.getInitialPose().xRot()
+					+ (worn != null && worn.cape() != CostumeDesign.Cape.NONE ? 0.0F : back * TAIL_SWAY);
+			}
+			if (this.halfCape != null) {
+				CostumeDesign worn = state.getData(CostumeClient.KEY);
+				// (the model is shared by everyone drawn with this renderer: shown or hidden every time)
+				this.halfCape.visible = worn == null || worn.cape() == CostumeDesign.Cape.NONE;
+				if (this.halfCape.visible) {
+					// it swings back a little behind a leg going back, as the robe's back skirt does
+					this.halfCape.xRot += Math.max(0.0F, Math.max(this.rightLeg.xRot, this.leftLeg.xRot)) * TAIL_SWAY * 0.5F;
+				}
+			}
+			if (this.emblem != null) {
+				// over a uniform's chest plate or tabard, not under it
+				CostumeDesign worn = state.getData(CostumeClient.KEY);
+				if (worn != null) {
+					this.emblem.z -= emblemLift(worn.cut());
+				}
 			}
 			if (this.cape != null) {
 				// as the vanilla cape (PlayerCapeModel)
@@ -367,8 +388,25 @@ public final class CostumeModels {
 		}
 	}
 
+	/**
+	 * How far (pixels) the emblem's patch comes forward on a uniform, to sit on what covers the chest: the field
+	 * uniform's plate (its front 0.75 ahead of the patch) and the man-at-arms' tabard (0.5 ahead).
+	 */
+	static float emblemLift(CostumeDesign.Cut cut) {
+		return switch (cut) {
+			case FIELD_UNIFORM -> 0.8F;
+			case MAN_AT_ARMS -> 0.55F;
+			default -> 0.0F;
+		};
+	}
+
 	/** The body suit: the player's own boxes, grown a little; the armoured cut (and Gravity's dense one) adds shoulder pads. */
 	static LayerDefinition suit(CostumeDesign.Cut cut, boolean slim) {
+		LayerDefinition uniform = CostumeUniformMesh.suit(cut, slim);
+		if (uniform != null) {
+			// a uniform: its own cubes on its own sheet
+			return uniform;
+		}
 		MeshDefinition mesh = PlayerModel.createMesh(new CubeDeformation(SUIT_GROW), slim);
 		if (cut == CostumeDesign.Cut.ARMOURED || cut == CostumeDesign.Cut.DENSE || cut == CostumeDesign.Cut.BATTLE_ARMOUR) {
 			PartDefinition root = mesh.getRoot();
@@ -477,6 +515,10 @@ public final class CostumeModels {
 
 	/** What covers the head: a box over it, grown to sit over the hat layer; the helmet has a crest. */
 	static LayerDefinition mask(CostumeDesign.Mask mask) {
+		LayerDefinition uniform = CostumeUniformMesh.mask(mask);
+		if (uniform != null) {
+			return uniform;
+		}
 		MeshDefinition mesh = bones();
 		PartDefinition head = mesh.getRoot().getChild("head");
 		float grow = switch (mask) {
@@ -716,6 +758,30 @@ public final class CostumeModels {
 	}
 
 	private static final Map<String, Identifier> TEXTURES = new HashMap<>();
+
+	/**
+	 * Which passes a piece is drawn in ({@link CostumeUniformMesh#PRIMARY} and the rest, as bits): a uniform's own, or
+	 * the primary and secondary for every other piece.
+	 */
+	static int passes(CostumeDesign.Cut cut) {
+		int own = CostumeUniformMesh.passes(cut);
+		return own != 0 ? own : CostumeUniformMesh.PRIMARY | CostumeUniformMesh.SECONDARY;
+	}
+
+	static int passes(CostumeDesign.Mask mask) {
+		int own = CostumeUniformMesh.passes(mask);
+		return own != 0 ? own : CostumeUniformMesh.PRIMARY | CostumeUniformMesh.SECONDARY;
+	}
+
+	/** The passes' names, in the order of their bits: primary, secondary, trim, fixed (undyed). */
+	static final String[] PASS_NAMES = {"primary", "secondary", "trim", "fixed"};
+
+	/** A piece's texture for one pass (an index into {@link #PASS_NAMES}). */
+	static Identifier texture(String kind, String name, boolean slim, int pass) {
+		String path = "textures/entity/costume/" + kind + "/" + name.toLowerCase(Locale.ROOT) + (slim ? "_slim" : "")
+			+ "_" + PASS_NAMES[pass] + ".png";
+		return TEXTURES.computeIfAbsent(path, JaymosPowers::id);
+	}
 
 	/** A piece's mask texture: {@code kind} suit, mask or cape; {@code secondary} for the secondary colour's. */
 	static Identifier texture(String kind, String name, boolean slim, boolean secondary) {
