@@ -44,3 +44,4 @@ Both entries are in Decisions.md (2026-11-19, 11:55 AM and 12:30 PM).
 - 2026-11-26 09:59 Andy's picks 2026-11-26 09:56 on the Waiting on Andy page (https://claude.ai/artifact/16LbvMbbHXJuH2qUMngRP4, db picks/andy): Andy LIFTED the hold on this task. It is open again for any bot.
 - 2026-11-26 14:35 Claude delegated this to Codex (2:45 PM).
 - 2026-11-26 14:46 Plan PR #2249: questions for Andy at the end
+- 2026-11-29 Andy answered question 1: under the mountains in the Overworld, roofed natural caverns. Questions 2-5 in PR #2249 are still open.
