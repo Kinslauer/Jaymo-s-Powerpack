@@ -9442,3 +9442,113 @@ Deviations from the plan:
 - `core/SafeFall`: one transient modifier on `minecraft:safe_fall_distance` worth the entity's base (`SCALE`, 2.0),
   put on as each living entity enters a server level.
 - Built in CI; not played.
+
+## 0.28.68 (2026-11-29): Combo Clash: the other move sets in the 4-hit string (#2375)
+
+Part 2 of the string rework (part 1: `combo-clash-string-rework.md`). Andy (2026-11-29): Webbed Fists, Boxing's three
+styles, the katana forms, Chrono's overclocked flurry, Sword Technique, the Great Ape's swipes and Better Combat's weapon
+swings go into the 4-hit string too. Combo Clash still decides each blow's timing, reach and damage; the set picks the
+move, draws it, and adds what that move does as it lands. Every set gets part 1's held blows (red, through guards) and
+lunges (yellow, out of a forward dash).
+- **Who throws which blow**: the sets are asked in this order and the first that fits throws it: the Great Ape,
+  overclocked Chrono (fists), Webbed Fists, Boxing (fist gear and a style), the Z Fighter's martial arts (bare hand),
+  the katana forms (katana, forms known), Sword Technique (Z Fighter who has learned it, sword or spear), then Better
+  Combat (any other weapon it knows; a work tool only while locked on).
+- **Webbed Fists**: hits 1 to 3 step through the jab, kick, uppercut and twist (each string picks up where the last left
+  off), hit 4 is the crush, each posed as it starts. They land as the fists' blows do: the stick and slowing, the third
+  blow's cocoon, the extra damage and shove, a webbed foe staggered. The crush keeps Combo Clash's soft throw (a webbed
+  foe goes 15% further) instead of its own long one.
+- **Boxing**: hits 1 to 3 are the style's own string (Arrow Slit jab, lead hook, cross; Long Guard jab, jab, cross;
+  Bastion right jab), hit 4 the style's finisher (Arrow Slit uppercut, Long Guard straight, Bastion cross). A strong
+  attack an evade earned still comes first. Stamina, gassed, Boxing's own damage (levels add none; the 4th is 1.5 times
+  a punch), the evades, training, pressure points and gear wear all follow the punch. In combat mode Boxing's own
+  click-a-punch and the string's hand-off to it stand aside.
+- **Katana forms**: hits 1 to 3 are the first two ground cuts in turn, hit 4 the finisher cut, or the launcher with
+  jump held (Combo Clash's uppercut, already our launcher). A blow out of a forward dash is the dash slash. A charged
+  draw, or a held blow, makes it the draw slash (75% more damage).
+- **Chrono's overclocked flurry**: hits 1 to 3 are quick jabs from alternating fists that pin the foe, hit 4 the
+  uppercut that throws it limp; while time is slowed the blows pose and disarm (ChronoBlitz). A held blow lets the
+  flurry loose: jabs every 2 ticks through its longer wind-up, then the blow. The held flurry of its own (fists or
+  weapon) stands aside in combat mode.
+- **Sword Technique**: each blow is a ki-lit cut and a thrust of the blade arm; hit 4 ends in the technique's ki burst
+  round the foe (6 ki, half the full burst's damage, 2.5 blocks), a plain cut with too little ki. A held blow puts 4 ki
+  behind it for 30% more, as the fists' do.
+- **Great Ape**: hits 1 to 3 are wide swipes, left and right in turn, hit 4 the two-handed overhead slam. Combo Clash's
+  blow strikes the foe in its reach; the swipe's sweep catches everyone else across his front out to the swipe's reach.
+- **Better Combat**: hits 1 to 3 step through the weapon's own Better Combat attacks (all but its last), hit 4 is its
+  last. Each swing peaks as the blow lands, scales Combo Clash's damage by that attack's damage share, and warns the one
+  it's aimed at.
+- `ClashMoveSet` (new: a set's swing, held, reach, damage, landed), `ComboClashCompat` (`addSets`, `OWNERS`, `ownedBy`,
+  hooks routed to the set that threw the blow), `BetterCombatClash` + `client.compat.BetterCombatClashClient` (new; the
+  swinger is sent the swing, since Better Combat's own packet skips them), `WebClash`, `BoxingClash`, `ChronoClash`,
+  `ApeClash` (new), `ZFighterCombo.CLASH_SET`, `KatanaForms.CLASH_SET`, `ZFighterSwordTechnique.CLASH_SET`;
+  `Boxing.clashThrow`/`clashDamage`/`clashLanded`, `WebFistCombo.pose` and its `inString` blow, `ApeMoves.swipeArc` and
+  `nextLeft`, `ChronoFlurry.jab` opened to its package; `ComboClashClient`, `BoxingClient`, `ChronoFlurryClient`.
+- Built locally; not played.
+- **Longer strings in a mode**: Andy (2026-11-29): "When z fighters enter a mode they get an extra attack per string.
+  So super 1 is 5 hits then finisher, super 2 is 6 etc". A Z Fighter in a form throws one more light blow before the
+  finisher per tier of the form (Super 1: 4 light blows then the finisher, 5 in all; Super 2: 6 in all; the newer forms
+  by their set tier, `ZFighterForms.tier`), whatever he holds. Combo Clash's fourth blow is held back as a light one
+  until the string is long enough (`ComboClashCompat.comboIndex`, `CombatManagerMixin`'s `startM1` local 6,
+  `ZFighterCombo.clashExtraBlows`).
+
+## 0.28.69 (2026-11-29): Combo Clash: a softer finisher, dashes that cancel, and a Z Fighter's moves in the 4-hit string (#2375)
+
+- **Finisher knockback**: the 4th hit of Combo Clash's string (and the jump uppercut and air downslam, which land as
+  it) throws the foe about 2 blocks instead of a long flight: 0.5 along and 0.2 up a tick (its own 1.45 and 0.42),
+  and the Knockback enchantment adds 0.15 a level along (was 0.45). The uppercut still launches into our air combo.
+- **Dash cancels**: a dash in the middle of a swing ends the swing and goes at once; the string keeps its place, so
+  the next click throws the next hit. A dash also clears the wait before the next hit, the 26-tick wait after a 4th
+  hit too, so dash, hits, dash, hits chain. A press while the dash is still cooling down leaves the swing alone, and
+  a stunned dash is still the evasive, as before.
+- **Dash cooldown**: 30 ticks every way (forward and back were 50), 12 inside a string (a hit thrown in the last 26
+  ticks). Holding Left Alt still carries the dash into the long roll, and lying prone still blocks it.
+- **Z Fighter moves in the string**: bare-handed, a Z Fighter's Combo Clash hits are his own martial-arts moves,
+  drawn on everyone's screen, in place of its punch motions. Hits 1 to 3 step through the light moves he has unlocked
+  and hit 4 through his finishers (chi palm, double palm, spinning back kick, spinning hook kick, rising dragon fist),
+  each picking up where the last string left off: 4 moves at the start, about 15 at the top; kicks only with both arms
+  broken or full. The moves keep what they do on a hit: the leg sweep trips and slows, knees pop the foe up, the
+  double palm shoves, the hooking kicks drag it in, the tornado kick catches everyone round him, the chi palm puffs
+  light, the dragon fist lifts the foe, and a finisher that throws a foe into a wall or the ground slams it. Combo
+  Clash decides the timing, reach and damage (its damage reads the attack damage, so a Z Fighter's fists count).
+- **Held hits (red)**: holding the attack key 3 ticks into a hit of one of our move sets makes it a held hit: its
+  wind-up is 6 ticks longer, a red star and the heavy bell warn of it, and it gets through every guard, Combo Clash
+  block and parry (only a dodge stops it). Tap and hold can be mixed hit by hit; holding the key down throws held hits
+  one after another.
+- **Lunges (yellow)**: a hit thrown straight out of a forward dash shows a yellow star and goes through a plain block,
+  though a parry in its window still meets it.
+- **Z Fighter held hits**: a Verdant's held hit shoots that hit's arm or leg (both arms for the double palm and the
+  finishers) out to the foe, up to 7 blocks, with the old hold combo's stretch, snap and slime splat, and lands there
+  at the stretched blow's damage; a tap stays a plain hit in reach. Anyone else's held hit is ki-charged: 4 ki for 30%
+  more, with a flash of his aura. A Verdant's dash attack is the jump kick with the leg stretched out to the foe.
+- **Jump kick as a dash extender**: a Z Fighter (abilities unlocked) who attacks right out of a forward dash throws
+  the running two-footed jump kick, carried on toward the foe (no further than it, never over a ledge) with a low
+  hop, so he's down for the next hit.
+- **The old hold combo** stands aside while Combo Clash's combat mode is on (it still runs with combat mode off).
+  Left out in combat mode: its own timing and tier speeds, its step-in and lunge (Combo Clash steps you in itself),
+  the rush after a foe sent flying, the sprint opener (now the dash's jump kick), the hops into the flying moves, the
+  finisher's clash of blows, and the Verdant's random show-off stretches (his stretches now come from holding).
+- `ComboClashCompat.Held` (client to server: the attack key down in combat mode), `heldTick`, `beforeHit`/`afterHit`
+  (around Combo Clash's `m1Hit`), `ZFighterCombo.clashHeld`/`clashReach`/`clashDamage`, `ComboClashClient`.
+- `ComboClashCompat` (`FINISHER_ALONG`, `DASH_COOLDOWN`, `STRING_DASH_COOLDOWN`, `beforeDash`, `afterDash`, `knock`,
+  `ownSwing`), `CombatManagerMixin` (m1Hit's throw, dash's start, cooldown and end, startM1's motion),
+  `ZFighterCombo` (`clashSwing`, `clashLanded`, `clashMoves`), `ZFighterPowerClient`.
+- Built in CI; not played.
+
+## 0.28.70 (2026-11-29): Z Fighter powerups crack the ground by form, slowly and then all at once (#2375)
+
+Andy (2026-11-29): "the ground cracking on z fighter powerups to happen gradually, then all at once at the end of their
+charge, with the explosion, cracking the most ground right around the player. and every form should increase the
+distance. so base form the cracks are barely there and tight around, up to an upper limit of where it is now for the
+strongest forms".
+- **By form**: the cracks run 1 block in base form, up evenly to 6 at Super 4's tier and above (where every charge's
+  ran before), and go deeper at his feet with each form (faint in base form, the deepest at the top).
+- **While charging**: a crack every half second, as before, but it grows with his ki: short, faint and one line at the
+  start, the form's full length, depth and five lines when nearly full. In base form only the block itself and a
+  hair of crack.
+- **At the end**: the full-charge explosion cracks it all at once: a disc right round his feet, deepest in the middle
+  (1 block across in base form, out to 3 at the top), and ten cracks running out no further than the form's reach. The
+  transformation's blast does the same.
+- `ZFighterPower` (`crackReach`, `crackStage`, `crackBurst`, `chargeFx`, `fullBurst`, `transform`), `GroundCracks.crack`
+  (new overload: lines, foot radius, depth; the old one unchanged for the ape's steps and the rest).
+- Built locally; not played.
