@@ -27,7 +27,7 @@ owns:
 - At 7:48 PM the server was running and listening on TCP 25565.
 - Youth's `deck_watch.py` / `deck-watch` did not appear in the Deck process list, user crontab, user services or system services. This watcher will observe and diagnose rather than auto-restart.
 - First incident: 7:17 PM server tick crash from `Scavengers$EatMeatGoal.tick` constructing an item particle with an empty stack. Logs preserved under `.tmp/deck-crash-watch/2026-11-28_191727/`; fix task is `scavenger-empty-meat-particle-crash`.
-- T3 `delegate_task` is unavailable in this session and `omni-ai-mcp` failed to connect, so Gemini could not receive the task through either documented route. Hermes is the fallback.
+- Andy explicitly directed that no work be delegated: Claude handles the watchdog, diagnosis, fix and PR in this session. The pending Hermes request was stopped and the crash task is claimed by `claude-pc`.
 
 ## Done
 
