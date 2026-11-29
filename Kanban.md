@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-11-29 00:08). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-29 00:15). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -30,6 +30,7 @@ kanban-plugin: board
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
 - [ ] [[Inbox/theo-combat-final-hit-knockback|theo-combat-final-hit-knockback]] · 🍇 Bacchus · claimed
+- [ ] [[Agents/double-safe-fall|double-safe-fall]] · 💻 Odysseus · running
 
 
 ## In review
@@ -38,7 +39,6 @@ kanban-plugin: board
 - [ ] [[Inbox/underground-stoneborn-goblin-villages|underground-stoneborn-goblin-villages]] · codex · #2249 · in-review
 - [ ] [[Inbox/block-choice-box|block-choice-box]] · 🔨 Hephaestus · in-review
 - [ ] [[Agents/hollow-captains|hollow-captains]] · 💻 Odysseus · in-review
-- [ ] [[Agents/sneak-click-choice-box|sneak-click-choice-box]] · 💻 Odysseus · #2369 · in-review
 
 
 ## Needs Andy
