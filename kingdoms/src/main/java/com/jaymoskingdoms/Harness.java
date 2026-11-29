@@ -149,7 +149,8 @@ public final class Harness {
 		HarnessQuickEquip.register();
 		ServerPlayNetworking.registerGlobalReceiver(Open.TYPE, (payload, context) -> context.server().execute(() -> {
 			ServerPlayer player = context.player();
-			if (player.isAlive() && !player.isSpectator()) {
+			// (with Jaymo's Powers the harness is a tab of its worn panel)
+			if (player.isAlive() && !player.isSpectator() && !PowersCompat.openHarnessWing(player)) {
 				player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new HarnessMenu(id, inventory, p),
 					Component.translatable("container.jaymoskingdoms.harness")));
 			}

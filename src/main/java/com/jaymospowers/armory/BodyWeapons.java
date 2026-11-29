@@ -212,7 +212,8 @@ public final class BodyWeapons {
 		boolean[] used = new boolean[Home.values().length];
 		// (Vanilla+) the back slot's weapon or tool first: its kind's first home on the back (a pistol, its first home), the
 		// hotbar's taking the rest round it; it isn't on the hotbar, so it never shows twice
-		ItemStack back = com.jaymospowers.baubles.Baubles.back(player);
+		ItemStack back = com.jaymospowers.baubles.Baubles.hidden(player, com.jaymospowers.baubles.Baubles.BACK_SLOT) ? ItemStack.EMPTY
+			: com.jaymospowers.baubles.Baubles.back(player);
 		Kind backKind = kind(back);
 		// (the twin harness) a silver blade, the back slot's first, and the blade that rides beside it
 		int silver = backKind == Kind.BLADE && com.jaymospowers.combat.SilverSear.silver(back) ? BACK_ITEM : NONE;

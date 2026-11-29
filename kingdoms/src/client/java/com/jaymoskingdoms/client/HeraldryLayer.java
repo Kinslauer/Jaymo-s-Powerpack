@@ -126,7 +126,7 @@ public final class HeraldryLayer<S extends HumanoidRenderState> extends RenderLa
 
 	/** From the living renderer's extractRenderState: what {@code entity} has in the harness. */
 	public static void extract(LivingEntity entity, LivingEntityRenderState state) {
-		state.setData(HARNESS, entity.hasAttached(Harness.WORN) ? Harness.worn(entity) : null);
+		state.setData(HARNESS, entity.hasAttached(Harness.WORN) ? com.jaymoskingdoms.HarnessWing.seen(entity) : null);
 		state.setData(WIND, cloakWind(entity));
 	}
 
@@ -227,7 +227,7 @@ public final class HeraldryLayer<S extends HumanoidRenderState> extends RenderLa
 		if (!entity.hasAttached(Harness.WORN)) {
 			return null;
 		}
-		HeraldryArmour.Piece piece = HeraldryArmour.of(Harness.worn(entity).get(Harness.Slot.OVER.ordinal()));
+		HeraldryArmour.Piece piece = HeraldryArmour.of(com.jaymoskingdoms.HarnessWing.seen(entity).get(Harness.Slot.OVER.ordinal()));
 		if (piece == null || !piece.model().endsWith("cloak")) {
 			return null;
 		}
