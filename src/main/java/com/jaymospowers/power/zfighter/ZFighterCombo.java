@@ -318,6 +318,34 @@ public final class ZFighterCombo {
 	static final double CLASH_REACH = 2.0;
 
 	private static final Map<UUID, Clash> CLASH = new HashMap<>();
+
+	/** His martial arts as a move set of Combo Clash's string ({@code ComboClashCompat}): bare-handed, not the Great Ape. */
+	public static final com.jaymospowers.compat.ClashMoveSet CLASH_SET = new com.jaymospowers.compat.ClashMoveSet() {
+		@Override
+		public int swing(ServerPlayer player, Blow blow) {
+			return clashSwing(player, blow.variant(), blow.rate(), blow.outOfDash());
+		}
+
+		@Override
+		public void held(ServerPlayer player, int left) {
+			clashHeld(player, left);
+		}
+
+		@Override
+		public void reach(ServerPlayer player) {
+			clashReach(player);
+		}
+
+		@Override
+		public float damage(ServerPlayer player, LivingEntity target, int variant, float damage, boolean held) {
+			return clashDamage(player, target, variant, damage, held);
+		}
+
+		@Override
+		public void landed(ServerPlayer player, LivingEntity target, int variant, float damage) {
+			clashLanded(player, target, variant, damage);
+		}
+	};
 	/** A blow is drawn this long, a fourth this long, at Combo Clash's own speed (its blow lands halfway, as ours do). */
 	static final int CLASH_BLOW_TICKS = 10, CLASH_FOURTH_TICKS = 12;
 	/**

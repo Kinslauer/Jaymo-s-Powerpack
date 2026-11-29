@@ -48,7 +48,9 @@ import net.minecraft.world.phys.Vec3;
  * ({@link #afterDash}). The dash's own cooldown is {@link #DASH_COOLDOWN} ticks every way ("make it 30 standard"),
  * {@link #STRING_DASH_COOLDOWN} inside a string ("shorten it in combo"). A Z Fighter's blows are his own martial-arts
  * moves ({@link #ownSwing}, {@code ZFighterCombo#clashSwing}), and their riders (a sweep's trip, a knee's pop, a hook
- * kick's pull) go through the foe's held knock ({@link #knock}).
+ * kick's pull) go through the foe's held knock ({@link #knock}). So are the rest of our move sets ({@link ClashMoveSet},
+ * asked in order, {@link #addSets}): the Great Ape's swipes, Chrono's overclocked flurry, Webbed Fists, Boxing's styles,
+ * the katana forms, Sword Technique and Better Combat's weapon swings.
  */
 public final class ComboClashCompat {
 	public static final String MOD_ID = "comboclash";
@@ -99,6 +101,7 @@ public final class ComboClashCompat {
 		if (!FabricLoader.getInstance().isModLoaded(MOD_ID)) {
 			return;
 		}
+		addSets();
 		try {
 			Class<?> api = Class.forName("com.comboclash.api.ComboAPI");
 			Class<?> hook = Class.forName("com.comboclash.api.ComboAPI$M1Hook");
@@ -163,6 +166,7 @@ public final class ComboClashCompat {
 			DASHED_FORWARD.remove(handler.player.getUUID());
 			HELD_DOWN.remove(handler.player.getUUID());
 			SWINGS.remove(handler.player.getUUID());
+			OWNERS.remove(handler.player.getUUID());
 		});
 		// before its own end of tick, which moves the dasher
 		ServerTickEvents.END_SERVER_TICK.addPhaseOrdering(EARLY, Event.DEFAULT_PHASE);
@@ -287,7 +291,10 @@ public final class ComboClashCompat {
 			m1Ready.setLong(state, m1Ready.getLong(state) + HELD_EXTRA);
 			int left = (int)(impact + HELD_EXTRA - age);
 			com.jaymospowers.combat.AttackTells.tell(player.level(), player, true, left);
-			com.jaymospowers.power.zfighter.ZFighterCombo.clashHeld(player, left);
+			ClashMoveSet owner = owner(player);
+			if (owner != null) {
+				owner.held(player, left);
+			}
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			JaymosPowers.LOGGER.warn("Couldn't hold Combo Clash's blow", e);
 			action = null;
@@ -306,7 +313,7 @@ public final class ComboClashCompat {
 			return;
 		}
 		if (!swing.held && !swing.lunge) {
-			com.jaymospowers.power.zfighter.ZFighterCombo.clashReach(player);
+			reach(player);
 			return;
 		}
 		taggedBlock = player.addTag(com.jaymospowers.combat.Guard.UNBLOCKABLE_TAG);
@@ -332,7 +339,15 @@ public final class ComboClashCompat {
 			JaymosPowers.LOGGER.warn("Couldn't let Combo Clash's block down for a held blow", e);
 			action = null;
 		}
-		com.jaymospowers.power.zfighter.ZFighterCombo.clashReach(player);
+		reach(player);
+	}
+
+	/** The set that owns {@code player}'s blow reaches out as it lands ({@link ClashMoveSet#reach}). */
+	private static void reach(ServerPlayer player) {
+		ClashMoveSet owner = owner(player);
+		if (owner != null) {
+			owner.reach(player);
+		}
 	}
 
 	/** From {@code CombatManagerMixin}, as that blow is done: the blocks go back up, the tags come off. */
@@ -356,7 +371,8 @@ public final class ComboClashCompat {
 
 	/** Combo Clash's damage for {@code player}'s blow {@code variant} on {@code target}, as our move sets change it. */
 	private static float damage(ServerPlayer player, LivingEntity target, int variant, float damage) {
-		return com.jaymospowers.power.zfighter.ZFighterCombo.clashDamage(player, target, variant, damage, held(player));
+		ClashMoveSet owner = owner(player);
+		return owner == null ? damage : owner.damage(player, target, variant, damage, held(player));
 	}
 
 	/**
@@ -396,18 +412,94 @@ public final class ComboClashCompat {
 
 	/**
 	 * From {@code CombatManagerMixin}: Combo Clash is about to play its motion for the blow it's starting on {@code player}.
-	 * True when one of our own move sets throws it instead (a Z Fighter's martial arts, {@code ZFighterCombo#clashSwing}),
-	 * so its motion is left out.
+	 * True when one of our own move sets throws it instead ({@link #SETS}, asked in order, the first to take it owning the
+	 * blow), so its motion is left out.
 	 */
 	public static boolean ownSwing(ServerPlayer player, float rate) {
-		SWINGS.remove(player.getUUID());
-		int thrown = com.jaymospowers.power.zfighter.ZFighterCombo.clashSwing(player, startingVariant, rate, recentForwardDash(player));
-		if (thrown == NOT_OURS) {
-			return false;
+		java.util.UUID id = player.getUUID();
+		SWINGS.remove(id);
+		OWNERS.remove(id);
+		Long jumped = JUMP_FINISHER.get(id);
+		boolean fourth = startingVariant >= FOURTH;
+		ClashMoveSet.Blow blow = new ClashMoveSet.Blow(fourth, fourth && jumped != null && jumped == player.level().getGameTime(),
+			rate, recentForwardDash(player), impact(player));
+		for (ClashMoveSet set : SETS) {
+			int thrown;
+			try {
+				thrown = set.swing(player, blow);
+			} catch (RuntimeException e) {
+				JaymosPowers.LOGGER.warn("A move set couldn't throw Combo Clash's blow", e);
+				continue;
+			}
+			if (thrown != NOT_OURS) {
+				OWNERS.put(id, new Owned(set, player.level().getGameTime()));
+				swingStarted(player, thrown == LUNGE);
+				return true;
+			}
 		}
-		swingStarted(player, thrown == LUNGE);
-		return true;
+		return false;
 	}
+
+	/**
+	 * Our move sets in Combo Clash's string, in the order they're asked (the first to take a blow throws it): what a
+	 * player has become or turned on just now (the Great Ape, Overclock, Webbed Fists) before what they hold (fist gear,
+	 * a bare hand, a katana, a blade, any other weapon Better Combat knows). Each set says itself whether a blow is its.
+	 */
+	private static final java.util.List<ClashMoveSet> SETS = new java.util.ArrayList<>();
+	/** Server: the set that threw each player's blow under way. */
+	private static final java.util.Map<java.util.UUID, Owned> OWNERS = new java.util.HashMap<>();
+
+	/** A set's blow: which set, and when it started (game time). */
+	private record Owned(ClashMoveSet set, long at) {
+	}
+
+	/** A blow is its set's for this long after it starts (ticks): past it, the string is over (Combo Clash's own reset, and then some). */
+	static final int OWNED_TICKS = 2 * STRING_TICKS;
+
+	/** The set that threw {@code player}'s blow under way, or null (none, or that blow is long over). */
+	private static ClashMoveSet owner(Player player) {
+		Owned owned = OWNERS.get(player.getUUID());
+		return owned == null || player.level().getGameTime() - owned.at() > OWNED_TICKS ? null : owned.set();
+	}
+
+	/** Our move sets, in the order they're asked ({@link #SETS}). */
+	private static void addSets() {
+		addSet(com.jaymospowers.power.zfighter.ApeClash.SET);
+		addSet(com.jaymospowers.power.chrono.ChronoClash.SET);
+		addSet(com.jaymospowers.power.web.WebClash.SET);
+		addSet(com.jaymospowers.boxing.BoxingClash.SET);
+		addSet(com.jaymospowers.power.zfighter.ZFighterCombo.CLASH_SET);
+		addSet(com.jaymospowers.combat.KatanaForms.CLASH_SET);
+		addSet(com.jaymospowers.power.zfighter.ZFighterSwordTechnique.CLASH_SET);
+		if (BetterCombatWeapons.LOADED) {
+			BetterCombatClash.init();
+			addSet(BetterCombatClash.SET);
+		}
+	}
+
+	/** Adds a move set to the string, asked after those added before it ({@link #SETS}). */
+	public static void addSet(ClashMoveSet set) {
+		SETS.add(set);
+	}
+
+	/** Whether {@code set} threw {@code player}'s blow under way (server). */
+	public static boolean ownedBy(Player player, ClashMoveSet set) {
+		return owner(player) == set;
+	}
+
+	/** Ticks until the blow Combo Clash is starting on {@code player} lands, or {@link #FALLBACK_IMPACT} if that can't be read. */
+	private static int impact(ServerPlayer player) {
+		try {
+			Object state = action == null ? null : peek.invoke(null, player);
+			int impact = state == null ? 0 : m1Impact.getInt(state);
+			return impact > 0 ? impact : FALLBACK_IMPACT;
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return FALLBACK_IMPACT;
+		}
+	}
+
+	/** A blow's wind-up when Combo Clash's can't be read (ticks; its blows land about this far in). */
+	static final int FALLBACK_IMPACT = 5;
 
 	/** What a move set did with Combo Clash's blow: not its, thrown as one of its moves, or thrown as its lunge. */
 	public static final int NOT_OURS = 0, THROWN = 1, LUNGE = 2;
@@ -508,7 +600,10 @@ public final class ComboClashCompat {
 
 	/** One of its blows landed on {@code target}: a jump finisher launches it as our air combo does. */
 	private static void landed(ServerPlayer player, LivingEntity target, int variant, float damage) {
-		com.jaymospowers.power.zfighter.ZFighterCombo.clashLanded(player, target, variant, damage);
+		ClashMoveSet owner = owner(player);
+		if (owner != null) {
+			owner.landed(player, target, variant, damage);
+		}
 		Long at = JUMP_FINISHER.get(player.getUUID());
 		if (variant != FOURTH || at == null) {
 			return;

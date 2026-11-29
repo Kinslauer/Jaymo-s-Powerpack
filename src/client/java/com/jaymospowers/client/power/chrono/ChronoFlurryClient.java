@@ -15,7 +15,7 @@ import net.minecraft.world.phys.HitResult;
 public final class ChronoFlurryClient {
 	private static int held;
 
-	/** Whether the overclocked flurry is under way (Combo Clash's string stands aside for it, {@code ComboClashClient}). */
+	/** Whether the overclocked held flurry is under way (never in Combo Clash's combat mode, where the string is the flurry). */
 	public static boolean flurrying() {
 		return held >= ChronoFlurry.HOLD_TICKS;
 	}
@@ -28,7 +28,9 @@ public final class ChronoFlurryClient {
 		Minecraft minecraft = Minecraft.getInstance();
 		HitResult hit = minecraft.hitResult;
 		boolean down = overclocked && minecraft.options.keyAttack.isDown() && minecraft.gui.screen() == null && !player.isSpectator()
-			&& ChronoFlurry.inHand(player) && !Boolean.TRUE.equals(player.getAttached(ChronoFlow.ON)) && (hit == null || hit.getType() != HitResult.Type.BLOCK);
+			&& ChronoFlurry.inHand(player) && !Boolean.TRUE.equals(player.getAttached(ChronoFlow.ON)) && (hit == null || hit.getType() != HitResult.Type.BLOCK)
+			// in Combo Clash's combat mode the flurry is its string's blows, and a hold makes a held blow (ChronoClash)
+			&& !com.jaymospowers.client.compat.ComboClashClient.active();
 		held = down ? held + 1 : 0;
 		send(held >= ChronoFlurry.HOLD_TICKS);
 	}

@@ -87,7 +87,8 @@ public final class BoxingClient {
 		// (Boxing's attack event). Holding the button throws nothing more: the held attack is swallowed, except on a
 		// block, where it digs as ever.
 		net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback.EVENT.register(com.jaymospowers.client.compat.ComboClashClient.BEFORE_CLASH, (minecraft, player, clicks) -> {
-			if (player.isUsingItem() || !Boxing.boxing(player)) {
+			if (player.isUsingItem() || !Boxing.boxing(player) || com.jaymospowers.client.compat.ComboClashClient.active()) {
+				// (in Combo Clash's combat mode the click is its string's, and the style's punches are its blows: BoxingClash)
 				return false;
 			}
 			boolean block = minecraft.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit

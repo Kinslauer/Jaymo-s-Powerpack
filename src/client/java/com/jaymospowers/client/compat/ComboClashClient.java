@@ -2,13 +2,11 @@ package com.jaymospowers.client.compat;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.armory.Lash;
-import com.jaymospowers.boxing.Boxing;
 import com.jaymospowers.client.LockOnClient;
 import com.jaymospowers.client.combat.GuardKeyClient;
 import com.jaymospowers.client.dino.DinoClient;
 import com.jaymospowers.client.finisher.FinisherClient;
 import com.jaymospowers.client.power.chrono.ChronoFlowClient;
-import com.jaymospowers.client.power.chrono.ChronoFlurryClient;
 import com.jaymospowers.client.power.web.WebSymbioteClient;
 import com.jaymospowers.client.power.zfighter.ApeSmashClient;
 import com.jaymospowers.client.power.zfighter.RaceHoldClient;
@@ -57,11 +55,13 @@ import net.minecraft.world.phys.HitResult;
  * {@code ClientCombatMixin} both for the click and for the key held): in the air (the air combo's juggle, slam and enemy
  * step are the air game; its server keeps every blow of its string on the ground, {@code CombatManagerMixin}), digging a
  * block with no fight about, sneaking (a
- * takedown, a Quiet Word), at someone downed or helpless (the finishers), a flail or whip, boxing, an item in use or a
+ * takedown, a Quiet Word), at someone downed or helpless (the finishers), a flail or whip, an item in use or a
  * guard up, riding a dinosaur, a gravity grip, a ledge, the symbiote's hold, and the powers' own held moves (a Z Fighter's
- * grab, ape smash and race hold, Chrono's overclocked flurry and Time Flow's lunges, the Staff Surge). Our own attack
- * callbacks also run first ({@link #BEFORE_CLASH}). A Z Fighter's hold combo stands aside in combat mode: his moves are
- * the string's blows ({@code ZFighterCombo#clashSwing}).</li>
+ * grab, ape smash and race hold, Time Flow's lunges, the Staff Surge). Our own attack callbacks also run first
+ * ({@link #BEFORE_CLASH}). Our move sets are the string's blows instead ({@code ComboClashCompat}'s sets): a Z Fighter's
+ * martial arts (his hold combo stands aside), Webbed Fists, Boxing's styles (its own click-a-punch stands aside), the
+ * katana forms, Chrono's overclocked flurry (its held flurry stands aside), Sword Technique, the Great Ape's swipes and
+ * Better Combat's weapon swings.</li>
  * <li>Q drops what's in hand as ever (Combo Clash's dash is on Left Alt here, so it no longer needs Q).</li>
  * <li>F is its block, unless one of the powers has it for a guard or counter ({@link GuardKeyClient#powerOwns}) or a
  * shield is in hand ({@link GuardKey#shieldGuard}): its shield block drew the arm end-on to the camera with the shield
@@ -196,11 +196,11 @@ public final class ComboClashClient {
 	private static boolean yields(Minecraft minecraft, LocalPlayer player) {
 		ItemStack main = player.getMainHandItem();
 		return player.isShiftKeyDown() || airTicks >= AIR_TICKS || player.getAbilities().flying || digging(minecraft, player, main) || FinisherClient.aimingAtHelpless(minecraft)
-			|| Lash.isFlail(main) || Lash.isWhip(main) || Boxing.boxing(player) || player.isUsingItem() || Guard.raised(player)
+			|| Lash.isFlail(main) || Lash.isWhip(main) || player.isUsingItem() || Guard.raised(player)
 			|| DinoClient.riddenDino() != null || player.getAttached(GravityPower.GRIP) != null || Ledge.onLedge(player)
 			|| WebSymbioteClient.inputLocked()
 			|| ZFighterGrab.holding(player) || ApeSmashClient.holdsAttack(minecraft) || RaceHoldClient.holding() || ZFighterPowerClient.holdCombo()
-			|| ChronoFlurryClient.flurrying() || ChronoFlowClient.ownsAttack(player) || WindStaffSurge.eligible(player);
+			|| ChronoFlowClient.ownsAttack(player) || WindStaffSurge.eligible(player);
 	}
 
 	/** At a block: a pick, shovel or hoe always digs it; anything else does when there's no fight about. */

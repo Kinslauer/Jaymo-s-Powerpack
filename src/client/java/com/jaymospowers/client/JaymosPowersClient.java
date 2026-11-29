@@ -186,6 +186,8 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.armory.LashRenderer.init();
 		// (0.17.98) the warhammer smash swings down from overhead
 		com.jaymospowers.client.armory.HammerSlamClient.init();
+		// a Better Combat swing thrown as a blow of Combo Clash's string, on your own player
+		com.jaymospowers.client.compat.BetterCombatClashClient.init();
 		// (0.18.75) the Fang Gauntlets worn on the hands
 		com.jaymospowers.client.armory.FangGauntletsClient.init();
 		// once per install: move other mods' (and vanilla's) defaults off the power keys
