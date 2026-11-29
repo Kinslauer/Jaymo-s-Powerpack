@@ -34,7 +34,7 @@ up from #2373 (part 1) at Andy's "pickup 2373".
 - In combat mode the held Chrono flurry (fists and weapon) and Boxing's own click-a-punch stand aside for the string.
 
 ## Done
-- 2026-11-29: commit 7256b104058 on `claude/gallant-clarke-b39v9l` (on top of #2373's 3 commits). Change note
+- 2026-11-29: also a Z Fighter mode adds a blow per tier to the string (1ecc291fc11), and powerup ground cracks by form, gradual then all at once (changes/powers/zfighter-powerup-cracks.md). First: commit 7256b104058 on `claude/gallant-clarke-b39v9l` (on top of #2373's 3 commits). Change note
   `changes/powers/combo-clash-move-sets.md`. `gradlew build` passes locally (Powers only; Kingdoms and Kitchen not
   touched). Not played: how each move looks mid-string, whether Combo Clash's reach suits the Great Ape's size, and
   whether its damage source is a player attack (Webbed Fists and the katana handle both ways) are unseen.
