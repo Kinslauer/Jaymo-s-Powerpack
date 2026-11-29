@@ -48,6 +48,7 @@ public final class WebPowerClient implements PowerClient {
 	/** Called once from {@link com.jaymospowers.client.JaymosPowersClient}: renderers, client packets, the PowerClient. */
 	public static void init() {
 		WebCutClient.register();
+		WebFistsClient.register();
 		WebBruteClient.register();
 		WebSuitMovesClient.register();
 		WebZipMarker.init();
