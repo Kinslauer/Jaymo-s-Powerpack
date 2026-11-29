@@ -1,5 +1,5 @@
 ---
-status: blocked
+status: done
 task: gore-6-ash-unmaking
 branch: none
 with: ash crumble/drift particle sprites and any ash overlay art
@@ -24,3 +24,4 @@ owns:
 - Prometheus is art-only. This task also needs a new power class and a decision on which dark/void/disintegrating powers get the unmaking; that should be handled by a code builder once Andy lists the powers.
 
 ## Done
+- 2026-11-29 Closed in the vault cleanup: no agent is running it; its Inbox task (if any) carries the work.

@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 for: hephaestus
 from: coordinator
 asked: 2026-11-28
@@ -96,3 +96,4 @@ Sources: no decompiled MC sources on this PC. Use javap on E:/gradle-home/caches
 - 2026-11-28 13:36 YOUTH delegated this to hephaestus (Claude approved): choice box for sneak-click on liftable blocks; Codex and Gemini out
 
 - 2026-11-28: cancelled (Andy: "Cancel all youth/hermes tasks"); was claimed.
+- 2026-11-29 Done: replaced by PR #2369 (merged), built in a Claude session; #2361 is stale (vault cleanup).

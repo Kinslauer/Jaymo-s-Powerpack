@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-11-29 21:51). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-29 18:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -6,56 +6,44 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 ## Waiting on you
 
 **Questions for you:**
-- [[Inbox/black-panther-k2|black-panther-k2]] · 2026-11-27 ON HOLD until black-panther-k1 and black-panther-p2 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/black-panther-k3|black-panther-k3]] · 2026-11-27 ON HOLD until black-panther-k2 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/black-panther-k4|black-panther-k4]] · 2026-11-27 ON HOLD until black-panther-k3 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/black-panther-k5|black-panther-k5]] · 2026-11-27 ON HOLD until black-panther-k4 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/black-panther-k6|black-panther-k6]] · 2026-11-27 ON HOLD until black-panther-k5 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/black-panther-k7|black-panther-k7]] · 2026-11-27 ON HOLD until black-panther-k6 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/black-panther-p2|black-panther-p2]] · 2026-11-27 ON HOLD until black-panther-p1 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/black-panther-p3|black-panther-p3]] · 2026-11-27 ON HOLD until black-panther-p2 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/black-panther-p4|black-panther-p4]] · 2026-11-27 ON HOLD until black-panther-p3 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/black-panther-p5|black-panther-p5]] · 2026-11-27 ON HOLD until black-panther-p4 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/black-panther-p6|black-panther-p6]] · 2026-11-27 ON HOLD until black-panther-p5 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/black-panther-p7|black-panther-p7]] · 2026-11-27 ON HOLD until black-panther-p6 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/black-panther-p8|black-panther-p8]] · 2026-11-27 ON HOLD until black-panther-p7 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/black-panther-p9|black-panther-p9]] · 2026-11-27 ON HOLD until black-panther-p6 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/black-panther-r2|black-panther-r2]] · 2026-11-27 ON HOLD until black-panther-r1 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/black-panther-r3|black-panther-r3]] · 2026-11-27 ON HOLD until black-panther-r2 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/black-panther-r4|black-panther-r4]] · 2026-11-27 ON HOLD until black-panther-r3 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/black-panther-r5|black-panther-r5]] · 2026-11-27 ON HOLD until black-panther-r4 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/black-panther-r6|black-panther-r6]] · 2026-11-27 ON HOLD until black-panther-r5 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/black-panther-r7|black-panther-r7]] · 2026-11-27 ON HOLD until black-panther-r6 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/blastfx-3|blastfx-3]] · ON HOLD: opens when blastfx-2 merges (one at a time on Kingdoms; no parallel merges on one mod).
-- [[Inbox/blastfx-4|blastfx-4]] · ON HOLD: opens when blastfx-3 merges (one at a time on Kingdoms; no parallel merges on one mod).
-- [[Inbox/blastfx-5|blastfx-5]] · ON HOLD: opens when blastfx-4 merges (one at a time on Kingdoms; no parallel merges on one mod).
+- [[Inbox/black-panther-k2|black-panther-k2]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
+- [[Inbox/black-panther-k3|black-panther-k3]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
+- [[Inbox/black-panther-k4|black-panther-k4]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
+- [[Inbox/black-panther-k5|black-panther-k5]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
+- [[Inbox/black-panther-k6|black-panther-k6]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
+- [[Inbox/black-panther-k7|black-panther-k7]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
+- [[Inbox/black-panther-p2|black-panther-p2]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
+- [[Inbox/black-panther-p3|black-panther-p3]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
+- [[Inbox/black-panther-p4|black-panther-p4]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
+- [[Inbox/black-panther-p5|black-panther-p5]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
+- [[Inbox/black-panther-p6|black-panther-p6]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
+- [[Inbox/black-panther-p7|black-panther-p7]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
+- [[Inbox/black-panther-p8|black-panther-p8]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
+- [[Inbox/black-panther-p9|black-panther-p9]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
+- [[Inbox/black-panther-r2|black-panther-r2]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
+- [[Inbox/black-panther-r3|black-panther-r3]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
+- [[Inbox/black-panther-r4|black-panther-r4]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
+- [[Inbox/black-panther-r5|black-panther-r5]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
+- [[Inbox/black-panther-r6|black-panther-r6]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
+- [[Inbox/black-panther-r7|black-panther-r7]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
+- [[Inbox/blastfx-3|blastfx-3]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
+- [[Inbox/blastfx-4|blastfx-4]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
+- [[Inbox/blastfx-5|blastfx-5]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
 - [[Inbox/hunters-road-10|hunters-road-10]] · 2026-11-27 11:01 Andy 2026-11-27: build in the Hunter's Road thread (cmsg_017LSt6rWz6CzxSGvzDd41XWGpfuaQdriP8NJiY6HrB9HX), not by bots. Wave holds unchanged.
 - [[Inbox/hunters-road-11|hunters-road-11]] · 2026-11-27 11:01 Andy 2026-11-27: build in the Hunter's Road thread (cmsg_017LSt6rWz6CzxSGvzDd41XWGpfuaQdriP8NJiY6HrB9HX), not by bots. Wave holds unchanged.
 - [[Inbox/hunters-road-5|hunters-road-5]] · 2026-11-27 12:22 Kitchen now has a `monster_organs` data table (from #2289, hunters-road-6): add one entry per monster this patch adds (mire hag, grave hag, gn…
 - [[Inbox/hunters-road-8|hunters-road-8]] · 2026-11-27 11:01 Andy 2026-11-27: build in the Hunter's Road thread (cmsg_017LSt6rWz6CzxSGvzDd41XWGpfuaQdriP8NJiY6HrB9HX), not by bots. Wave holds unchanged.
 - [[Inbox/hunters-road-9|hunters-road-9]] · 2026-11-27 11:01 Andy 2026-11-27: build in the Hunter's Road thread (cmsg_017LSt6rWz6CzxSGvzDd41XWGpfuaQdriP8NJiY6HrB9HX), not by bots. Wave holds unchanged.
 - [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · 2026-11-25 11:01 PM: Approved cleanup: excluded from automatic bot pickup, reserved for cloud Claude. Existing Lore-rewritten.md and backup do not establish co…
-- [[Inbox/narrator-missing-lines|narrator-missing-lines]] · 2026-11-26 09:59 Andy's picks 2026-11-26 09:56 on the Waiting on Andy page (https://claude.ai/artifact/16LbvMbbHXJuH2qUMngRP4, db picks/andy): Andy kept this o…
+- [[Inbox/narrator-missing-lines|narrator-missing-lines]] · 2026-11-29 Reassigned from `hermes` to Claude (Andy, vault cleanup: the bots are stopped).
 
 ## Stuck
 
-- [[Agents/blood-awakening-per-blood-patch-1|blood-awakening-per-blood-patch-1]]: stalled, last change 2026-11-26. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
-- [[Agents/changeling-voice-mimic|changeling-voice-mimic]]: stalled, last change 2026-11-26. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
-- [[Agents/codex-bleed-out-coma|codex-bleed-out-coma]]: stalled, last change 2026-11-26. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
-- [[Agents/codex|codex]]: still `stalled`, but its task `legends-p6-core-animations` is in Inbox/Done/.
-- [[Agents/court-wizard-creeper-ward|court-wizard-creeper-ward]]: stalled, last change 2026-11-26. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
-- [[Agents/effekseer-hd|effekseer-hd]]: stalled, last change 2026-11-27. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
-- [[Agents/gore-1-no-arms-no-attack|gore-1-no-arms-no-attack]]: still `blocked`, but its task `gore-1-no-arms-no-attack` is in Inbox/Done/.
-- [[Agents/harness-shift-click-swap|harness-shift-click-swap]]: stalled, last change 2026-11-28. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
-- [[Agents/hunters-road-3-models|hunters-road-3-models]]: still `stalled`, but its task `hunters-road-3-models` is in Inbox/Done/.
-- [[Agents/legends-p3|legends-p3]]: still `stalled`, but its task `legends-p3-big-symbiote` is in Inbox/Done/.
-- [[Agents/quill|quill]]: stalled, last change 2026-11-24. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
-- [[Agents/structures-1-siege-camps|structures-1-siege-camps]]: stalled, last change 2026-11-26. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
-- [[Agents/theo-combat-final-hit-knockback|theo-combat-final-hit-knockback]]: stalled, last change 2026-11-29. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
+- [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]]: stalled, last change 2026-11-29. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 
 ## On the board
 
-17 waiting for a bot, 1 being built, 3 in review: see [[Kanban]].
+15 waiting for a bot, 6 being built, 4 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
@@ -125,7 +113,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 
 ## Health
 
-42 problems in the notes: [[Health]].
+2 problems in the notes: [[Health]].
 
 ## Last week
 

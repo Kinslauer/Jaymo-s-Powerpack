@@ -1,5 +1,5 @@
 ---
-status: open
+status: done
 for: claude
 claimed_by: 
 from: andy
@@ -7,6 +7,7 @@ asked: 2026-11-28
 suggested_owns:
   - kitchen/src/main/java/com/jaymoskitchen/corpse/Scavengers.java
   - changes/kitchen/scavenger-empty-meat-particle-crash.md
+pr: 2393
 ---
 
 # Scavenger empty meat particle crashes the server
@@ -51,3 +52,4 @@ The server was restarted and is running again; this task is the code fix, not a 
 
 ## Notes
 - 2026-11-29 00:08 claude-pc's claim had no sign of work for 30 min: handed back as open.
+- 2026-11-29 Done: PR #2393 (merged) fixes it (vault cleanup).

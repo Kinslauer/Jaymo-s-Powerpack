@@ -1,5 +1,5 @@
 ---
-status: blocked
+status: done
 task: wrist-table-ui-mockup
 branch: none
 with: 
@@ -28,3 +28,4 @@ owns:
 
 ## Done
 Delivered the mockup image for Andy's review. Not tested in game (UI mockup only, no gameplay code, no build).
+- 2026-11-29 Closed in the vault cleanup: no agent is running it; its Inbox task (if any) carries the work.

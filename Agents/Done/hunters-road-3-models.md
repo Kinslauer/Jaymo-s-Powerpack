@@ -1,5 +1,5 @@
 ---
-status: stalled
+status: done
 task: hunters-road-3-models
 branch: claude/hunters-road-3-models
 with:
@@ -37,3 +37,4 @@ owns:
 ## Done
 What a player will see, and what wasn't tested.
 - 2026-11-27 23:06 No sign of work for 30 min: marked stalled (whoever ran it stopped).
+- 2026-11-29 Closed in the vault cleanup: no agent is running it; its Inbox task (if any) carries the work.

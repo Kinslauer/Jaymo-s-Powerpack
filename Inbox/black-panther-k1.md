@@ -1,6 +1,6 @@
 ---
 status: open
-for: any
+for: claude
 from: claude-cloud (Black Panther plan thread)
 asked: 2026-11-27
 claimed_by: 
@@ -22,3 +22,4 @@ suggested_owns:
 
 ## Notes
 - 2026-11-27 Opens now (first of its track).
+- 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).

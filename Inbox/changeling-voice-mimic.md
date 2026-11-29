@@ -1,6 +1,6 @@
 ---
 status: in-review
-for: codex
+for: claude
 from: coordinator
 asked: 2026-11-24
 thread: Hermes Training (cloud vault coordinator)
@@ -60,3 +60,4 @@ changes/kingdoms/<branch>.md.
 - 2026-11-26 14:12 hermes-a's claim had no sign of work for 30 min: handed back as open.
 - 2026-11-26 14:35 Apollo's claim stalled twice (12:46 PM, 2:12 PM) with no work. Back to Codex (Claude, 2:45 PM): finish branch t3/changeling-voice-mimic.
 - 2026-11-29 Andy answered the PR's question: the grab drags the player to the changeling's lair. PR #2248 needs that added, plus a rebase (351 commits behind master) and a fresh build.
+- 2026-11-29 Reassigned from `codex` to Claude (Andy, vault cleanup: the bots are stopped).

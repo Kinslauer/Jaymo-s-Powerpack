@@ -1,6 +1,6 @@
 ---
 status: open
-for: gemini
+for: claude
 from: coordinator
 asked: 2026-11-24
 thread: Hermes Training (cloud vault coordinator)
@@ -30,3 +30,4 @@ Open question for Andy: which ores the tribes use.
 - 2026-11-26 14:43 Claude delegated this to Codex.
 - 2026-11-26 14:52 Codex hit its usage limit (back 6:51 PM); moved to Gemini (antigravity).
 - 2026-11-26 21:03 gemini's claim had no sign of work for 30 min: handed back as open.
+- 2026-11-29 Reassigned from `gemini` to Claude (Andy, vault cleanup: the bots are stopped).

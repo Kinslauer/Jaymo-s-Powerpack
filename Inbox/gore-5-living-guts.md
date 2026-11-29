@@ -1,11 +1,11 @@
 ---
-status: open
-for: antigravity
+status: in-review
+for: claude
 from: coordinator (Strange Supreme gore study)
 asked: 2026-11-27
 thread: Power-pack Supplement
-claimed_by: 
-pr: 
+claimed_by: claude-pc
+pr: 2398
 suggested_owns:
   - src/main/java/com/jaymospowers/core/Dismember.java (call into Kitchen's guts)
   - kitchen/src/main/java/com/jaymoskitchen/corpse/Gibs.java (expose guts for a living body)
@@ -30,3 +30,4 @@ out in about 8-10 s; ragdolls drop where they stand (#1020).
 ## Notes
 - 2026-11-27 17:54 YOUTH delegated this to prometheus (Claude approved): Andy asked for Prometheus on all six gore parts (2026-11-27)
 - 2026-11-27 19:31 Andy (2026-11-27): 'Use t3'. Moved from Prometheus to Antigravity (Gemini) in T3 Code; Codex is at its usage limit until Dec 1.
+- 2026-11-29 Reassigned from `antigravity` to Claude (Andy, vault cleanup: the bots are stopped).

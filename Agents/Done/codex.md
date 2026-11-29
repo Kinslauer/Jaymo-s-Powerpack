@@ -1,5 +1,5 @@
 ---
-status: stalled
+status: done
 task: legends-p6-core-animations
 branch: codex/legends-p6-core-animations
 pr:
@@ -31,3 +31,4 @@ Port Core's LGPL player and katana animation data. Connect the landings and shar
 
 ## Notes
 - 2026-11-26 21:03 No sign of work for 30 min: marked stalled (whoever ran it stopped).
+- 2026-11-29 Closed in the vault cleanup: no agent is running it; its Inbox task (if any) carries the work.

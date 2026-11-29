@@ -1,10 +1,10 @@
 ---
-status: cancelled
-for: apollo
+status: changes
+for: claude
 from: coordinator
 asked: 2026-11-24
 thread: Hermes Training (cloud vault coordinator)
-claimed_by: hermes-a
+claimed_by: 
 pr: 2209
 suggested_owns:
   - kingdoms Camps.java, Sieges.java, SiegeTrain.java
@@ -33,3 +33,4 @@ Build: place 3-4 camps around a kingdom or castle seat; a muster period; the sie
 - 2026-11-27 02:03 Text pass: changes/kingdoms/structures-1-siege-camps.md reworded for review-round-2 accuracy (bullet 1: only raider camps spawn in rings of 3-4 around a kingdom seat; illager camps, goblin villages, orc camps, pirate coves and sky coves appear singly; bullet 2: muster draws supplies from nearby camps, dropped 'allied'); kingdoms/lang/parts/siege-camps.json reviewed - single key message.jaymoskingdoms.land.transferred ('The land of %s passes to %s by right of conquest.'), player-facing, placeholders kept, unchanged. No code changes. kingdoms build successful, tools/pr_checks.py passed, pushed to PR #2209 branch.
 
 - 2026-11-28: cancelled (Andy: "Cancel all youth/hermes tasks"); was in-review.
+- 2026-11-29 Revived for Claude (Andy, vault cleanup): finish the open PR on its own branch, starting from the newest review notes.

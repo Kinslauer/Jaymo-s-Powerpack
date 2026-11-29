@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: Replace the named zombies and skeletons (raised captains) with Hollow NPCs
 branch: claude/project-thread-jo3i28
 with: cloud session (Reason Art thread)
@@ -20,3 +20,6 @@ Raised captains rise as MCA Hollow villagers in the dead one's place, keep their
 
 Update 2026-11-25: Hollow of every kind but the Wraith walk among the dead (hordes 50%, roaming 1/min at 50%); 6 in a new world (-1 true death, +1 at 25% when the dead kill a villager); raised captains only from a player kill (Captains.slew), no random rising. Lore paragraph renamed "The Hollow among the dead" (new), awaiting Andy. Merged 2026-11-25 (squash 668d46a), not played.
 Status: merged 2026-11-25.
+
+## Notes
+- 2026-11-29 Closed in the vault cleanup: no agent is running it; its Inbox task (if any) carries the work.

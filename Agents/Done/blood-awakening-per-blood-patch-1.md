@@ -1,5 +1,5 @@
 ---
-status: stalled
+status: done
 task: blood-awakening-per-blood-build
 branch: t3/blood-awakening-per-blood-patch-1
 with:
@@ -38,3 +38,4 @@ owns:
 ## Done
 In progress.
 - 2026-11-26 15:34 No sign of work for 30 min: marked stalled (whoever ran it stopped).
+- 2026-11-29 Closed in the vault cleanup: no agent is running it; its Inbox task (if any) carries the work.
