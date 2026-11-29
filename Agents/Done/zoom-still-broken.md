@@ -3,7 +3,7 @@ status: done
 task: zoom still broken (Shift + Left Alt)
 branch: claude/zoom-prone-dash
 with: 
-pr: 2359
+pr: 2359, 2368
 mods: powers
 versions: 0.28.56 in Andy's CurseForge mods folder
 started: 2026-11-28
@@ -33,3 +33,7 @@ owns:
 - No game log from the clip's session exists on this PC. Built in CI only; not played.
 - Correction (Andy: "I ran the game on prism not curseforge"): the clip's game is Prism's Jaymos-Powers instance (E:\Moved-from-C\Users\toopo\AppData\Roaming\PrismLauncher\instances\Jaymos-Powers\.minecraft). Its latest.log (9:17-9:24 AM) has Powers 0.28.56 (with #2354), no "Zoom:" lines, and no camera FOV mixin warnings. Same OK Zoomer settings. The CurseForge findings above don't apply.
 - Merged as PR #2359 (26ff226e52), 2026-11-28.
+- Andy on 0.28.60 (has #2359): "shift alt now does Nothing at all"; OK Zoomer rebound to C still only scales the HUD. A zoom made inside calculateFov (even at priority 3000) is undone in his game. PR #2368 moves ours to a ModifyArg on Camera#update's setupPerspective fov, and logs "Zoom: fully in, ... A drawn at B" once a hold. Culprit still unproven (OK Zoomer, TaCZ, Shoulder Surfing, JI AFK Cinematic and Combo Clash hook calculateFov; Sodium and Iris projection hooks read as harmless, shaders off).
+
+## Notes
+- 2026-11-28 19:40 PR #2359 is merged into master; moved to Agents/Done.

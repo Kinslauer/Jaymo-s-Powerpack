@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: Frostborn troopers of the future as MCA villagers of the Frostborn race
 branch: frostborn-troopers-mca
 with: claude
@@ -31,3 +31,4 @@ owns:
 ## Done
 - PR 2364 (Auto-fix on). With MCA + Kingdoms every trooper (squads, Rig pilots) is an MCA Frostborn villager driven by FutureTroopers; without them the old FutureTrooper body. Not played; CI build only. Unseen in game: Rig on MCA body, fight pacing, Kitchen corpse bolts.
 - Sealed Rig added: MCA infection kept at 0, Zombie.convertVillagerToZombieVillager refused for troopers. Lore.md (new) paragraph 'The troopers are people' for Andy.
+- 2026-11-28 19:40 PR #2364 is merged into master; moved to Agents/Done.

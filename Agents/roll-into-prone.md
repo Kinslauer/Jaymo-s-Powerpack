@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: roll into prone easing (MGSV reference)
 branch: claude/roll-into-prone
 with: 
@@ -22,3 +22,4 @@ owns:
 - ProneTransition slide (10 ticks), for anyone going prone within 3 ticks of a roll: short dip, pitch over in one go, arms thrown forward to catch then plant, legs trail and settle last. First-person eye follows it.
 - Not changed: the roll still opens out of its tuck before the slide; a leap's dive is unchanged.
 - Built in CI only; not played.
+- Merged as PR #2367 (c31172b30f).

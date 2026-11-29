@@ -1,5 +1,5 @@
 ---
-status: running
+status: done
 task: every non-boss humanoid folk still made becomes an MCA villager
 branch: kingdoms/folk-to-mca-sweep
 with: 
@@ -27,4 +27,4 @@ owns:
 - Frostborn troopers (Powers) belong to the other session.
 
 ## Done
-Built in CI; not played.
+Merged as PR #2366 (CI green: Kingdoms, Powers, Kitchen builds, pack start check). Not played.
