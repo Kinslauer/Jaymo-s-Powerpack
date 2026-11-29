@@ -398,13 +398,18 @@ public final class CostumeModels {
 	}
 
 	/**
-	 * How far (pixels) the emblem's patch comes forward on a uniform, to sit on what covers the chest: the field
-	 * uniform's plate (its front 0.75 ahead of the patch) and the man-at-arms' tabard (0.5 ahead).
+	 * How far (pixels) the emblem's patch comes forward on a cut with something over the chest, to sit on it and not under
+	 * it: plates, a tabard, crossed straps, a dial or an emitter (their fronts, from tools/costume_gen, less the patch's
+	 * own place in front of the suit).
 	 */
 	static float emblemLift(CostumeDesign.Cut cut) {
 		return switch (cut) {
-			case FIELD_UNIFORM -> 0.8F;
-			case MAN_AT_ARMS -> 0.55F;
+			case FIELD_UNIFORM, ARMOURED -> 0.8F;
+			case MAN_AT_ARMS, BANDOLIER, WEIGHTED_GI -> 0.6F;
+			case CLOCKWORK -> 0.65F;
+			case RESONANT -> 0.55F;
+			case BATTLE_ARMOUR -> 1.15F;
+			case DENSE -> 1.8F;
 			default -> 0.0F;
 		};
 	}

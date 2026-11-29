@@ -29,6 +29,30 @@ public final class CostumeMesh {
 			case ORDER_ROBE -> slim ? orderRobeSlim() : orderRobe();
 			case FIELD_UNIFORM -> slim ? fieldUniformSlim() : fieldUniform();
 			case MAN_AT_ARMS -> slim ? manAtArmsSlim() : manAtArms();
+			case BODYSUIT -> slim ? bodysuitSlim() : bodysuit();
+			case ARMOURED -> slim ? armouredSlim() : armoured();
+			case ROBES -> slim ? robesSlim() : robes();
+			case COAT -> slim ? coatSlim() : coat();
+			case RAGGED -> slim ? raggedSlim() : ragged();
+			case WEBBED -> slim ? webbedSlim() : webbed();
+			case WINDSWEPT -> slim ? windsweptSlim() : windswept();
+			case DENSE -> slim ? denseSlim() : dense();
+			case CLOCKWORK -> slim ? clockworkSlim() : clockwork();
+			case BANDOLIER -> slim ? bandolierSlim() : bandolier();
+			case RESONANT -> slim ? resonantSlim() : resonant();
+			case TIDAL -> slim ? tidalSlim() : tidal();
+			case ASH_WRAPS -> slim ? ashWrapsSlim() : ashWraps();
+			case GI -> slim ? giSlim() : gi();
+			case CARAPACE -> slim ? carapaceSlim() : carapace();
+			case ASSASSIN -> slim ? assassinSlim() : assassin();
+			case WRAP_GI -> slim ? wrapGiSlim() : wrapGi();
+			case SLEEVELESS_GI -> slim ? sleevelessGiSlim() : sleevelessGi();
+			case WEIGHTED_GI -> slim ? weightedGiSlim() : weightedGi();
+			case BATTLE_ARMOUR -> slim ? battleArmourSlim() : battleArmour();
+			case PADDED_SUIT -> slim ? paddedSuitSlim() : paddedSuit();
+			case STRIPED -> slim ? stripedSlim() : striped();
+			case HARLEQUIN -> slim ? harlequinSlim() : harlequin();
+			case SCALED -> slim ? scaledSlim() : scaled();
 			default -> null;
 		};
 	}
@@ -49,6 +73,30 @@ public final class CostumeMesh {
 			case ORDER_ROBE -> 15;
 			case FIELD_UNIFORM -> 15;
 			case MAN_AT_ARMS -> 15;
+			case BODYSUIT -> 11;
+			case ARMOURED -> 15;
+			case ROBES -> 3;
+			case COAT -> 11;
+			case RAGGED -> 11;
+			case WEBBED -> 11;
+			case WINDSWEPT -> 3;
+			case DENSE -> 3;
+			case CLOCKWORK -> 11;
+			case BANDOLIER -> 11;
+			case RESONANT -> 7;
+			case TIDAL -> 3;
+			case ASH_WRAPS -> 3;
+			case GI -> 3;
+			case CARAPACE -> 3;
+			case ASSASSIN -> 11;
+			case WRAP_GI -> 3;
+			case SLEEVELESS_GI -> 3;
+			case WEIGHTED_GI -> 3;
+			case BATTLE_ARMOUR -> 3;
+			case PADDED_SUIT -> 3;
+			case STRIPED -> 3;
+			case HARLEQUIN -> 3;
+			case SCALED -> 3;
 			default -> 0;
 		};
 	}
@@ -86,6 +134,30 @@ public final class CostumeMesh {
 			case ORDER_ROBE -> slim ? 31 : 31;
 			case FIELD_UNIFORM -> slim ? 31 : 31;
 			case MAN_AT_ARMS -> slim ? 31 : 31;
+			case BODYSUIT -> slim ? 31 : 31;
+			case ARMOURED -> slim ? 31 : 31;
+			case ROBES -> slim ? 31 : 31;
+			case COAT -> slim ? 25 : 25;
+			case RAGGED -> slim ? 0 : 0;
+			case WEBBED -> slim ? 31 : 31;
+			case WINDSWEPT -> slim ? 31 : 31;
+			case DENSE -> slim ? 31 : 31;
+			case CLOCKWORK -> slim ? 31 : 31;
+			case BANDOLIER -> slim ? 31 : 31;
+			case RESONANT -> slim ? 31 : 31;
+			case TIDAL -> slim ? 31 : 31;
+			case ASH_WRAPS -> slim ? 1 : 1;
+			case GI -> slim ? 24 : 24;
+			case CARAPACE -> slim ? 31 : 31;
+			case ASSASSIN -> slim ? 25 : 25;
+			case WRAP_GI -> slim ? 24 : 24;
+			case SLEEVELESS_GI -> slim ? 24 : 24;
+			case WEIGHTED_GI -> slim ? 30 : 30;
+			case BATTLE_ARMOUR -> slim ? 31 : 31;
+			case PADDED_SUIT -> slim ? 31 : 31;
+			case STRIPED -> slim ? 31 : 31;
+			case HARLEQUIN -> slim ? 31 : 31;
+			case SCALED -> slim ? 31 : 31;
 			default -> -1;
 		};
 	}
@@ -321,6 +393,988 @@ public final class CostumeMesh {
 		root.getChild("head").addOrReplaceChild("u0", CubeListBuilder.create().texOffs(0, 0).addBox(-4F, -8F, -4F, 8F, 8F, 8F, new CubeDeformation(0.62F)), PartPose.ZERO);
 		root.getChild("head").addOrReplaceChild("u1", CubeListBuilder.create().texOffs(84, 0).addBox(-4F, -8F, -4F, 8F, 2.5F, 8F, new CubeDeformation(1F)), PartPose.ZERO);
 		root.getChild("head").addOrReplaceChild("u2", CubeListBuilder.create().texOffs(32, 0).addBox(-6.5F, -5F, -6.5F, 13F, 0.5F, 13F, new CubeDeformation(0F)), PartPose.ZERO);
+		return LayerDefinition.create(mesh, 128, 128);
+	}
+
+	private static LayerDefinition bodysuit() {
+		MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, false);
+		PartDefinition root = mesh.getRoot();
+		root.clearRecursively();
+		root.getChild("body").addOrReplaceChild("u0", CubeListBuilder.create().texOffs(0, 0).addBox(-4F, 0F, -2F, 8F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u1", CubeListBuilder.create().texOffs(24, 0).addBox(-3F, -2F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u2", CubeListBuilder.create().texOffs(40, 0).addBox(-1F, -2F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u3", CubeListBuilder.create().texOffs(56, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u4", CubeListBuilder.create().texOffs(72, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u5", CubeListBuilder.create().texOffs(0, 16).addBox(-4F, 9.5F, -2F, 8F, 1.5F, 4F, new CubeDeformation(0.5F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u6", CubeListBuilder.create().texOffs(88, 16).addBox(-1F, 9.5F, -2.95F, 2F, 1.5F, 0.5F, new CubeDeformation(0.05F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u7", CubeListBuilder.create().texOffs(24, 16).addBox(-3F, 6.5F, -2F, 4F, 1F, 4F, new CubeDeformation(0.6F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u8", CubeListBuilder.create().texOffs(40, 16).addBox(-1F, 6.5F, -2F, 4F, 1F, 4F, new CubeDeformation(0.6F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u9", CubeListBuilder.create().texOffs(56, 16).addBox(-2F, 5.5F, -2F, 4F, 1F, 4F, new CubeDeformation(0.7F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u10", CubeListBuilder.create().texOffs(72, 16).addBox(-2F, 5.5F, -2F, 4F, 1F, 4F, new CubeDeformation(0.7F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("breasts", CubeListBuilder.create().texOffs(88, 0).addBox(-3.25F, -1.25F, -1.5F, 6F, 3F, 3F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		return LayerDefinition.create(mesh, 128, 128);
+	}
+
+	private static LayerDefinition bodysuitSlim() {
+		MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, true);
+		PartDefinition root = mesh.getRoot();
+		root.clearRecursively();
+		root.getChild("body").addOrReplaceChild("u0", CubeListBuilder.create().texOffs(0, 0).addBox(-4F, 0F, -2F, 8F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u1", CubeListBuilder.create().texOffs(24, 0).addBox(-2F, -2F, -2F, 3F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u2", CubeListBuilder.create().texOffs(38, 0).addBox(-1F, -2F, -2F, 3F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u3", CubeListBuilder.create().texOffs(52, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u4", CubeListBuilder.create().texOffs(68, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u5", CubeListBuilder.create().texOffs(102, 0).addBox(-4F, 9.5F, -2F, 8F, 1.5F, 4F, new CubeDeformation(0.5F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u6", CubeListBuilder.create().texOffs(60, 16).addBox(-1F, 9.5F, -2.95F, 2F, 1.5F, 0.5F, new CubeDeformation(0.05F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u7", CubeListBuilder.create().texOffs(0, 16).addBox(-2F, 6.5F, -2F, 3F, 1F, 4F, new CubeDeformation(0.6F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u8", CubeListBuilder.create().texOffs(14, 16).addBox(-1F, 6.5F, -2F, 3F, 1F, 4F, new CubeDeformation(0.6F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u9", CubeListBuilder.create().texOffs(28, 16).addBox(-2F, 5.5F, -2F, 4F, 1F, 4F, new CubeDeformation(0.7F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u10", CubeListBuilder.create().texOffs(44, 16).addBox(-2F, 5.5F, -2F, 4F, 1F, 4F, new CubeDeformation(0.7F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("breasts", CubeListBuilder.create().texOffs(84, 0).addBox(-3.25F, -1.25F, -1.5F, 6F, 3F, 3F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		return LayerDefinition.create(mesh, 128, 128);
+	}
+
+	private static LayerDefinition armoured() {
+		MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, false);
+		PartDefinition root = mesh.getRoot();
+		root.clearRecursively();
+		root.getChild("body").addOrReplaceChild("u0", CubeListBuilder.create().texOffs(0, 0).addBox(-4F, 0F, -2F, 8F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u1", CubeListBuilder.create().texOffs(24, 0).addBox(-3F, -2F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u2", CubeListBuilder.create().texOffs(40, 0).addBox(-1F, -2F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u3", CubeListBuilder.create().texOffs(56, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u4", CubeListBuilder.create().texOffs(72, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u5", CubeListBuilder.create().texOffs(0, 16).addBox(-3.5F, 0.5F, -3.1F, 7F, 7.5F, 1F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u6", CubeListBuilder.create().texOffs(16, 16).addBox(-3.5F, 0.5F, 2.1F, 7F, 7.5F, 1F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u7", CubeListBuilder.create().texOffs(0, 25).addBox(-4F, 9.5F, -2F, 8F, 1.5F, 4F, new CubeDeformation(0.55F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u8", CubeListBuilder.create().texOffs(38, 25).addBox(-1F, 9.5F, -3F, 2F, 1.5F, 0.5F, new CubeDeformation(0.05F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u9", CubeListBuilder.create().texOffs(32, 16).addBox(-3.5F, -3.5F, -2.5F, 5F, 3.5F, 5F, new CubeDeformation(0.25F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u10", CubeListBuilder.create().texOffs(52, 16).addBox(-3F, 4.5F, -2F, 4F, 4.5F, 4F, new CubeDeformation(0.6F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u11", CubeListBuilder.create().texOffs(68, 16).addBox(-1.5F, -3.5F, -2.5F, 5F, 3.5F, 5F, new CubeDeformation(0.25F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u12", CubeListBuilder.create().texOffs(88, 16).addBox(-1F, 4.5F, -2F, 4F, 4.5F, 4F, new CubeDeformation(0.6F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u13", CubeListBuilder.create().texOffs(24, 25).addBox(-1.5F, 4F, -2.9F, 3F, 2.5F, 0.5F, new CubeDeformation(0.05F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u14", CubeListBuilder.create().texOffs(31, 25).addBox(-1.5F, 4F, -2.9F, 3F, 2.5F, 0.5F, new CubeDeformation(0.05F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u15", CubeListBuilder.create().texOffs(88, 0).addBox(-2F, 6.5F, -2F, 4F, 5.5F, 4F, new CubeDeformation(0.5F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u16", CubeListBuilder.create().texOffs(104, 0).addBox(-2F, 6.5F, -2F, 4F, 5.5F, 4F, new CubeDeformation(0.5F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("breasts", CubeListBuilder.create().texOffs(104, 16).addBox(-3.25F, -1.25F, -1.5F, 6F, 3F, 3F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		return LayerDefinition.create(mesh, 128, 128);
+	}
+
+	private static LayerDefinition armouredSlim() {
+		MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, true);
+		PartDefinition root = mesh.getRoot();
+		root.clearRecursively();
+		root.getChild("body").addOrReplaceChild("u0", CubeListBuilder.create().texOffs(0, 0).addBox(-4F, 0F, -2F, 8F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u1", CubeListBuilder.create().texOffs(24, 0).addBox(-2F, -2F, -2F, 3F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u2", CubeListBuilder.create().texOffs(38, 0).addBox(-1F, -2F, -2F, 3F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u3", CubeListBuilder.create().texOffs(52, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u4", CubeListBuilder.create().texOffs(68, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u5", CubeListBuilder.create().texOffs(0, 16).addBox(-3.5F, 0.5F, -3.1F, 7F, 7.5F, 1F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u6", CubeListBuilder.create().texOffs(16, 16).addBox(-3.5F, 0.5F, 2.1F, 7F, 7.5F, 1F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u7", CubeListBuilder.create().texOffs(0, 25).addBox(-4F, 9.5F, -2F, 8F, 1.5F, 4F, new CubeDeformation(0.55F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u8", CubeListBuilder.create().texOffs(38, 25).addBox(-1F, 9.5F, -3F, 2F, 1.5F, 0.5F, new CubeDeformation(0.05F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u9", CubeListBuilder.create().texOffs(32, 16).addBox(-2.5F, -3.5F, -2.5F, 4F, 3.5F, 5F, new CubeDeformation(0.25F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u10", CubeListBuilder.create().texOffs(50, 16).addBox(-2F, 4.5F, -2F, 3F, 4.5F, 4F, new CubeDeformation(0.6F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u11", CubeListBuilder.create().texOffs(64, 16).addBox(-1.5F, -3.5F, -2.5F, 4F, 3.5F, 5F, new CubeDeformation(0.25F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u12", CubeListBuilder.create().texOffs(82, 16).addBox(-1F, 4.5F, -2F, 3F, 4.5F, 4F, new CubeDeformation(0.6F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u13", CubeListBuilder.create().texOffs(24, 25).addBox(-1.5F, 4F, -2.9F, 3F, 2.5F, 0.5F, new CubeDeformation(0.05F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u14", CubeListBuilder.create().texOffs(31, 25).addBox(-1.5F, 4F, -2.9F, 3F, 2.5F, 0.5F, new CubeDeformation(0.05F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u15", CubeListBuilder.create().texOffs(84, 0).addBox(-2F, 6.5F, -2F, 4F, 5.5F, 4F, new CubeDeformation(0.5F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u16", CubeListBuilder.create().texOffs(100, 0).addBox(-2F, 6.5F, -2F, 4F, 5.5F, 4F, new CubeDeformation(0.5F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("breasts", CubeListBuilder.create().texOffs(96, 16).addBox(-3.25F, -1.25F, -1.5F, 6F, 3F, 3F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		return LayerDefinition.create(mesh, 128, 128);
+	}
+
+	private static LayerDefinition robes() {
+		MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, false);
+		PartDefinition root = mesh.getRoot();
+		root.clearRecursively();
+		root.getChild("body").addOrReplaceChild("u0", CubeListBuilder.create().texOffs(0, 0).addBox(-4F, 0F, -2F, 8F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u1", CubeListBuilder.create().texOffs(24, 0).addBox(-3F, -2F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u2", CubeListBuilder.create().texOffs(40, 0).addBox(-1F, -2F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u3", CubeListBuilder.create().texOffs(56, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u4", CubeListBuilder.create().texOffs(72, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u5", CubeListBuilder.create().texOffs(62, 16).addBox(1F, 11F, -3.1F, 1.5F, 6F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u6", CubeListBuilder.create().texOffs(84, 16).addBox(2.5F, 11F, -3.05F, 1F, 4.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u7", CubeListBuilder.create().texOffs(18, 16).addBox(-3.75F, 4.5F, -2.75F, 5.5F, 5.5F, 5.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u8", CubeListBuilder.create().texOffs(88, 0).addBox(-2.85F, -1F, -2F, 0.5F, 12F, 4F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u9", CubeListBuilder.create().texOffs(40, 16).addBox(-1.75F, 4.5F, -2.75F, 5.5F, 5.5F, 5.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u10", CubeListBuilder.create().texOffs(97, 0).addBox(2.35F, -1F, -2F, 0.5F, 12F, 4F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("breasts", CubeListBuilder.create().texOffs(66, 16).addBox(-3.25F, -1.25F, -1.5F, 6F, 3F, 3F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("tail_front", CubeListBuilder.create().texOffs(0, 16).addBox(-4.5F, 0F, -0.25F, 4F, 12F, 0.5F, new CubeDeformation(0F)).texOffs(9, 16).addBox(0.5F, 0F, -0.25F, 4F, 12F, 0.5F, new CubeDeformation(0F)),
+			PartPose.offsetAndRotation(0F, 11F, -2.75F, -0.0524F, 0F, 0F));
+		root.getChild("body").addOrReplaceChild("tail_back", CubeListBuilder.create().texOffs(106, 0).addBox(-4.5F, 0F, -0.25F, 9F, 13F, 0.5F, new CubeDeformation(0F)),
+			PartPose.offsetAndRotation(0F, 11F, 2.75F, 0.0524F, 0F, 0F));
+		return LayerDefinition.create(mesh, 128, 128);
+	}
+
+	private static LayerDefinition robesSlim() {
+		MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, true);
+		PartDefinition root = mesh.getRoot();
+		root.clearRecursively();
+		root.getChild("body").addOrReplaceChild("u0", CubeListBuilder.create().texOffs(0, 0).addBox(-4F, 0F, -2F, 8F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u1", CubeListBuilder.create().texOffs(24, 0).addBox(-2F, -2F, -2F, 3F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u2", CubeListBuilder.create().texOffs(38, 0).addBox(-1F, -2F, -2F, 3F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u3", CubeListBuilder.create().texOffs(52, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u4", CubeListBuilder.create().texOffs(68, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u5", CubeListBuilder.create().texOffs(56, 16).addBox(1F, 11F, -3.1F, 1.5F, 6F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u6", CubeListBuilder.create().texOffs(78, 16).addBox(2.5F, 11F, -3.05F, 1F, 4.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u7", CubeListBuilder.create().texOffs(18, 16).addBox(-2.5F, 4.5F, -2.75F, 4F, 5.5F, 5.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u8", CubeListBuilder.create().texOffs(84, 0).addBox(-2.85F, -1F, -2F, 0.5F, 12F, 4F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u9", CubeListBuilder.create().texOffs(37, 16).addBox(-1.5F, 4.5F, -2.75F, 4F, 5.5F, 5.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u10", CubeListBuilder.create().texOffs(93, 0).addBox(2.35F, -1F, -2F, 0.5F, 12F, 4F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("breasts", CubeListBuilder.create().texOffs(60, 16).addBox(-3.25F, -1.25F, -1.5F, 6F, 3F, 3F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("tail_front", CubeListBuilder.create().texOffs(0, 16).addBox(-4.5F, 0F, -0.25F, 4F, 12F, 0.5F, new CubeDeformation(0F)).texOffs(9, 16).addBox(0.5F, 0F, -0.25F, 4F, 12F, 0.5F, new CubeDeformation(0F)),
+			PartPose.offsetAndRotation(0F, 11F, -2.75F, -0.0524F, 0F, 0F));
+		root.getChild("body").addOrReplaceChild("tail_back", CubeListBuilder.create().texOffs(102, 0).addBox(-4.5F, 0F, -0.25F, 9F, 13F, 0.5F, new CubeDeformation(0F)),
+			PartPose.offsetAndRotation(0F, 11F, 2.75F, 0.0524F, 0F, 0F));
+		return LayerDefinition.create(mesh, 128, 128);
+	}
+
+	private static LayerDefinition coat() {
+		MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, false);
+		PartDefinition root = mesh.getRoot();
+		root.clearRecursively();
+		root.getChild("body").addOrReplaceChild("u0", CubeListBuilder.create().texOffs(0, 0).addBox(-4F, 0F, -2F, 8F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u1", CubeListBuilder.create().texOffs(24, 0).addBox(-3F, -2F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u2", CubeListBuilder.create().texOffs(40, 0).addBox(-1F, -2F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u3", CubeListBuilder.create().texOffs(56, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u4", CubeListBuilder.create().texOffs(72, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u5", CubeListBuilder.create().texOffs(37, 16).addBox(-4.5F, -1F, -2.5F, 9F, 1.5F, 5F, new CubeDeformation(0.15F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u6", CubeListBuilder.create().texOffs(0, 26).addBox(-4F, 9.5F, -2F, 8F, 1F, 4F, new CubeDeformation(0.5F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u7", CubeListBuilder.create().texOffs(83, 16).addBox(-3F, 6.5F, -2F, 4F, 1.5F, 4F, new CubeDeformation(0.6F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u8", CubeListBuilder.create().texOffs(99, 16).addBox(-1F, 6.5F, -2F, 4F, 1.5F, 4F, new CubeDeformation(0.6F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u9", CubeListBuilder.create().texOffs(88, 0).addBox(-2F, 6F, -2F, 4F, 6F, 4F, new CubeDeformation(0.5F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u10", CubeListBuilder.create().texOffs(104, 0).addBox(-2F, 6F, -2F, 4F, 6F, 4F, new CubeDeformation(0.5F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("breasts", CubeListBuilder.create().texOffs(65, 16).addBox(-3.25F, -1.25F, -1.5F, 6F, 3F, 3F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("tail_front", CubeListBuilder.create().texOffs(19, 16).addBox(-4.5F, 0F, -0.25F, 4F, 8F, 0.5F, new CubeDeformation(0F)).texOffs(28, 16).addBox(0.5F, 0F, -0.25F, 4F, 8F, 0.5F, new CubeDeformation(0F)),
+			PartPose.offsetAndRotation(0F, 10.5F, -2.75F, -0.0524F, 0F, 0F));
+		root.getChild("body").addOrReplaceChild("tail_back", CubeListBuilder.create().texOffs(0, 16).addBox(-4.5F, 0F, -0.25F, 9F, 9F, 0.5F, new CubeDeformation(0F)),
+			PartPose.offsetAndRotation(0F, 10.5F, 2.75F, 0.0524F, 0F, 0F));
+		return LayerDefinition.create(mesh, 128, 128);
+	}
+
+	private static LayerDefinition coatSlim() {
+		MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, true);
+		PartDefinition root = mesh.getRoot();
+		root.clearRecursively();
+		root.getChild("body").addOrReplaceChild("u0", CubeListBuilder.create().texOffs(0, 0).addBox(-4F, 0F, -2F, 8F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u1", CubeListBuilder.create().texOffs(24, 0).addBox(-2F, -2F, -2F, 3F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u2", CubeListBuilder.create().texOffs(38, 0).addBox(-1F, -2F, -2F, 3F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u3", CubeListBuilder.create().texOffs(52, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u4", CubeListBuilder.create().texOffs(68, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u5", CubeListBuilder.create().texOffs(37, 16).addBox(-4.5F, -1F, -2.5F, 9F, 1.5F, 5F, new CubeDeformation(0.15F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u6", CubeListBuilder.create().texOffs(0, 26).addBox(-4F, 9.5F, -2F, 8F, 1F, 4F, new CubeDeformation(0.5F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u7", CubeListBuilder.create().texOffs(83, 16).addBox(-2F, 6.5F, -2F, 3F, 1.5F, 4F, new CubeDeformation(0.6F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u8", CubeListBuilder.create().texOffs(97, 16).addBox(-1F, 6.5F, -2F, 3F, 1.5F, 4F, new CubeDeformation(0.6F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u9", CubeListBuilder.create().texOffs(84, 0).addBox(-2F, 6F, -2F, 4F, 6F, 4F, new CubeDeformation(0.5F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u10", CubeListBuilder.create().texOffs(100, 0).addBox(-2F, 6F, -2F, 4F, 6F, 4F, new CubeDeformation(0.5F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("breasts", CubeListBuilder.create().texOffs(65, 16).addBox(-3.25F, -1.25F, -1.5F, 6F, 3F, 3F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("tail_front", CubeListBuilder.create().texOffs(19, 16).addBox(-4.5F, 0F, -0.25F, 4F, 8F, 0.5F, new CubeDeformation(0F)).texOffs(28, 16).addBox(0.5F, 0F, -0.25F, 4F, 8F, 0.5F, new CubeDeformation(0F)),
+			PartPose.offsetAndRotation(0F, 10.5F, -2.75F, -0.0524F, 0F, 0F));
+		root.getChild("body").addOrReplaceChild("tail_back", CubeListBuilder.create().texOffs(0, 16).addBox(-4.5F, 0F, -0.25F, 9F, 9F, 0.5F, new CubeDeformation(0F)),
+			PartPose.offsetAndRotation(0F, 10.5F, 2.75F, 0.0524F, 0F, 0F));
+		return LayerDefinition.create(mesh, 128, 128);
+	}
+
+	private static LayerDefinition ragged() {
+		MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, false);
+		PartDefinition root = mesh.getRoot();
+		root.clearRecursively();
+		root.getChild("body").addOrReplaceChild("u0", CubeListBuilder.create().texOffs(0, 0).addBox(-4F, 0F, -2F, 8F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u1", CubeListBuilder.create().texOffs(24, 0).addBox(-3F, -2F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u2", CubeListBuilder.create().texOffs(40, 0).addBox(-1F, -2F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u3", CubeListBuilder.create().texOffs(56, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u4", CubeListBuilder.create().texOffs(72, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u5", CubeListBuilder.create().texOffs(18, 16).addBox(-4F, 9.5F, -2F, 8F, 1F, 4F, new CubeDeformation(0.45F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u6", CubeListBuilder.create().texOffs(42, 16).addBox(-3.5F, 9.75F, -3F, 0.5F, 3.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u7", CubeListBuilder.create().texOffs(49, 16).addBox(-4.5F, 11.5F, -2.8F, 1F, 2.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u8", CubeListBuilder.create().texOffs(52, 16).addBox(2.5F, 11.5F, -2.8F, 1.5F, 2F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u9", CubeListBuilder.create().texOffs(44, 16).addBox(0F, 11.5F, 2.3F, 2F, 3F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u10", CubeListBuilder.create().texOffs(56, 16).addBox(-2.5F, 5.5F, -2.6F, 1F, 2F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u11", CubeListBuilder.create().texOffs(59, 16).addBox(1.5F, 5.5F, -2.6F, 1F, 2F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u12", CubeListBuilder.create().texOffs(88, 0).addBox(-2F, 8F, -2F, 4F, 4F, 4F, new CubeDeformation(0.5F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u13", CubeListBuilder.create().texOffs(104, 0).addBox(-2F, 8F, -2F, 4F, 4F, 4F, new CubeDeformation(0.5F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("breasts", CubeListBuilder.create().texOffs(0, 16).addBox(-3.25F, -1.25F, -1.5F, 6F, 3F, 3F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		return LayerDefinition.create(mesh, 128, 128);
+	}
+
+	private static LayerDefinition raggedSlim() {
+		MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, true);
+		PartDefinition root = mesh.getRoot();
+		root.clearRecursively();
+		root.getChild("body").addOrReplaceChild("u0", CubeListBuilder.create().texOffs(0, 0).addBox(-4F, 0F, -2F, 8F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u1", CubeListBuilder.create().texOffs(24, 0).addBox(-2F, -2F, -2F, 3F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u2", CubeListBuilder.create().texOffs(38, 0).addBox(-1F, -2F, -2F, 3F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u3", CubeListBuilder.create().texOffs(52, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u4", CubeListBuilder.create().texOffs(68, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u5", CubeListBuilder.create().texOffs(18, 16).addBox(-4F, 9.5F, -2F, 8F, 1F, 4F, new CubeDeformation(0.45F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u6", CubeListBuilder.create().texOffs(42, 16).addBox(-3.5F, 9.75F, -3F, 0.5F, 3.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u7", CubeListBuilder.create().texOffs(49, 16).addBox(-4.5F, 11.5F, -2.8F, 1F, 2.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u8", CubeListBuilder.create().texOffs(52, 16).addBox(2.5F, 11.5F, -2.8F, 1.5F, 2F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u9", CubeListBuilder.create().texOffs(44, 16).addBox(0F, 11.5F, 2.3F, 2F, 3F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u10", CubeListBuilder.create().texOffs(56, 16).addBox(-1.5F, 5.5F, -2.6F, 0.5F, 2F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u11", CubeListBuilder.create().texOffs(58, 16).addBox(1F, 5.5F, -2.6F, 0.5F, 2F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u12", CubeListBuilder.create().texOffs(84, 0).addBox(-2F, 8F, -2F, 4F, 4F, 4F, new CubeDeformation(0.5F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u13", CubeListBuilder.create().texOffs(100, 0).addBox(-2F, 8F, -2F, 4F, 4F, 4F, new CubeDeformation(0.5F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("breasts", CubeListBuilder.create().texOffs(0, 16).addBox(-3.25F, -1.25F, -1.5F, 6F, 3F, 3F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		return LayerDefinition.create(mesh, 128, 128);
+	}
+
+	private static LayerDefinition webbed() {
+		MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, false);
+		PartDefinition root = mesh.getRoot();
+		root.clearRecursively();
+		root.getChild("body").addOrReplaceChild("u0", CubeListBuilder.create().texOffs(0, 0).addBox(-4F, 0F, -2F, 8F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u1", CubeListBuilder.create().texOffs(24, 0).addBox(-3F, -2F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u2", CubeListBuilder.create().texOffs(40, 0).addBox(-1F, -2F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u3", CubeListBuilder.create().texOffs(56, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u4", CubeListBuilder.create().texOffs(72, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u5", CubeListBuilder.create().texOffs(106, 0).addBox(-2F, 6.5F, -2.85F, 2F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u6", CubeListBuilder.create().texOffs(111, 0).addBox(0F, 6.5F, -2.85F, 2F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("breasts", CubeListBuilder.create().texOffs(88, 0).addBox(-3.25F, -1.25F, -1.5F, 6F, 3F, 3F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		return LayerDefinition.create(mesh, 128, 128);
+	}
+
+	private static LayerDefinition webbedSlim() {
+		MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, true);
+		PartDefinition root = mesh.getRoot();
+		root.clearRecursively();
+		root.getChild("body").addOrReplaceChild("u0", CubeListBuilder.create().texOffs(0, 0).addBox(-4F, 0F, -2F, 8F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u1", CubeListBuilder.create().texOffs(24, 0).addBox(-2F, -2F, -2F, 3F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u2", CubeListBuilder.create().texOffs(38, 0).addBox(-1F, -2F, -2F, 3F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u3", CubeListBuilder.create().texOffs(52, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u4", CubeListBuilder.create().texOffs(68, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u5", CubeListBuilder.create().texOffs(102, 0).addBox(-1F, 6.5F, -2.85F, 1F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u6", CubeListBuilder.create().texOffs(105, 0).addBox(0F, 6.5F, -2.85F, 1F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("breasts", CubeListBuilder.create().texOffs(84, 0).addBox(-3.25F, -1.25F, -1.5F, 6F, 3F, 3F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		return LayerDefinition.create(mesh, 128, 128);
+	}
+
+	private static LayerDefinition windswept() {
+		MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, false);
+		PartDefinition root = mesh.getRoot();
+		root.clearRecursively();
+		root.getChild("body").addOrReplaceChild("u0", CubeListBuilder.create().texOffs(0, 0).addBox(-4F, 0F, -2F, 8F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u1", CubeListBuilder.create().texOffs(24, 0).addBox(-3F, -2F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u2", CubeListBuilder.create().texOffs(40, 0).addBox(-1F, -2F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u3", CubeListBuilder.create().texOffs(56, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u4", CubeListBuilder.create().texOffs(72, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u5", CubeListBuilder.create().texOffs(0, 16).addBox(-3F, 4.5F, -2F, 4F, 4.5F, 4F, new CubeDeformation(0.55F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u6", CubeListBuilder.create().texOffs(16, 16).addBox(-1F, 4.5F, -2F, 4F, 4.5F, 4F, new CubeDeformation(0.55F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u7", CubeListBuilder.create().texOffs(96, 0).addBox(-2F, 7F, -2F, 4F, 5F, 4F, new CubeDeformation(0.5F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u8", CubeListBuilder.create().texOffs(112, 0).addBox(-2F, 7F, -2F, 4F, 5F, 4F, new CubeDeformation(0.5F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("breasts", CubeListBuilder.create().texOffs(32, 16).addBox(-3.25F, -1.25F, -1.5F, 6F, 3F, 3F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("tail_back", CubeListBuilder.create().texOffs(92, 0).addBox(-3F, 0F, -0.15F, 1.5F, 10F, 0.5F, new CubeDeformation(0F)).texOffs(88, 0).addBox(-1F, 0F, -0.15F, 1.5F, 12F, 0.5F, new CubeDeformation(0F)),
+			PartPose.offsetAndRotation(0F, 9.5F, 2.75F, 0.2094F, 0F, 0F));
+		return LayerDefinition.create(mesh, 128, 128);
+	}
+
+	private static LayerDefinition windsweptSlim() {
+		MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, true);
+		PartDefinition root = mesh.getRoot();
+		root.clearRecursively();
+		root.getChild("body").addOrReplaceChild("u0", CubeListBuilder.create().texOffs(0, 0).addBox(-4F, 0F, -2F, 8F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u1", CubeListBuilder.create().texOffs(24, 0).addBox(-2F, -2F, -2F, 3F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u2", CubeListBuilder.create().texOffs(38, 0).addBox(-1F, -2F, -2F, 3F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u3", CubeListBuilder.create().texOffs(52, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u4", CubeListBuilder.create().texOffs(68, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u5", CubeListBuilder.create().texOffs(0, 16).addBox(-2F, 4.5F, -2F, 3F, 4.5F, 4F, new CubeDeformation(0.55F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u6", CubeListBuilder.create().texOffs(14, 16).addBox(-1F, 4.5F, -2F, 3F, 4.5F, 4F, new CubeDeformation(0.55F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u7", CubeListBuilder.create().texOffs(92, 0).addBox(-2F, 7F, -2F, 4F, 5F, 4F, new CubeDeformation(0.5F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u8", CubeListBuilder.create().texOffs(108, 0).addBox(-2F, 7F, -2F, 4F, 5F, 4F, new CubeDeformation(0.5F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("breasts", CubeListBuilder.create().texOffs(28, 16).addBox(-3.25F, -1.25F, -1.5F, 6F, 3F, 3F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("tail_back", CubeListBuilder.create().texOffs(88, 0).addBox(-3F, 0F, -0.15F, 1.5F, 10F, 0.5F, new CubeDeformation(0F)).texOffs(84, 0).addBox(-1F, 0F, -0.15F, 1.5F, 12F, 0.5F, new CubeDeformation(0F)),
+			PartPose.offsetAndRotation(0F, 9.5F, 2.75F, 0.2094F, 0F, 0F));
+		return LayerDefinition.create(mesh, 128, 128);
+	}
+
+	private static LayerDefinition dense() {
+		MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, false);
+		PartDefinition root = mesh.getRoot();
+		root.clearRecursively();
+		root.getChild("body").addOrReplaceChild("u0", CubeListBuilder.create().texOffs(0, 0).addBox(-4F, 0F, -2F, 8F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u1", CubeListBuilder.create().texOffs(24, 0).addBox(-3F, -2F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u2", CubeListBuilder.create().texOffs(40, 0).addBox(-1F, -2F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u3", CubeListBuilder.create().texOffs(56, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u4", CubeListBuilder.create().texOffs(72, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u5", CubeListBuilder.create().texOffs(80, 16).addBox(-4F, 0.5F, -3.6F, 8F, 8F, 1.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u6", CubeListBuilder.create().texOffs(99, 16).addBox(-4F, 0.5F, 2.1F, 8F, 8F, 1.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u7", CubeListBuilder.create().texOffs(42, 26).addBox(-1.5F, 3F, -4.1F, 3F, 3F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u8", CubeListBuilder.create().texOffs(18, 26).addBox(-4F, 9F, -2F, 8F, 2F, 4F, new CubeDeformation(0.6F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u9", CubeListBuilder.create().texOffs(0, 16).addBox(-4F, -3.5F, -3F, 6F, 4F, 6F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u10", CubeListBuilder.create().texOffs(24, 16).addBox(-3F, 4F, -2F, 4F, 6F, 4F, new CubeDeformation(0.7F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u11", CubeListBuilder.create().texOffs(40, 16).addBox(-2F, -3.5F, -3F, 6F, 4F, 6F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u12", CubeListBuilder.create().texOffs(64, 16).addBox(-1F, 4F, -2F, 4F, 6F, 4F, new CubeDeformation(0.7F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u13", CubeListBuilder.create().texOffs(88, 0).addBox(-2F, 5F, -2F, 4F, 7F, 4F, new CubeDeformation(0.6F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u14", CubeListBuilder.create().texOffs(104, 0).addBox(-2F, 5F, -2F, 4F, 7F, 4F, new CubeDeformation(0.6F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("breasts", CubeListBuilder.create().texOffs(0, 26).addBox(-3.25F, -1.25F, -1.5F, 6F, 3F, 3F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		return LayerDefinition.create(mesh, 128, 128);
+	}
+
+	private static LayerDefinition denseSlim() {
+		MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, true);
+		PartDefinition root = mesh.getRoot();
+		root.clearRecursively();
+		root.getChild("body").addOrReplaceChild("u0", CubeListBuilder.create().texOffs(0, 0).addBox(-4F, 0F, -2F, 8F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u1", CubeListBuilder.create().texOffs(24, 0).addBox(-2F, -2F, -2F, 3F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u2", CubeListBuilder.create().texOffs(38, 0).addBox(-1F, -2F, -2F, 3F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u3", CubeListBuilder.create().texOffs(52, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u4", CubeListBuilder.create().texOffs(68, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u5", CubeListBuilder.create().texOffs(72, 16).addBox(-4F, 0.5F, -3.6F, 8F, 8F, 1.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u6", CubeListBuilder.create().texOffs(91, 16).addBox(-4F, 0.5F, 2.1F, 8F, 8F, 1.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u7", CubeListBuilder.create().texOffs(24, 26).addBox(-1.5F, 3F, -4.1F, 3F, 3F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u8", CubeListBuilder.create().texOffs(0, 26).addBox(-4F, 9F, -2F, 8F, 2F, 4F, new CubeDeformation(0.6F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u9", CubeListBuilder.create().texOffs(0, 16).addBox(-3F, -3.5F, -3F, 5F, 4F, 6F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u10", CubeListBuilder.create().texOffs(22, 16).addBox(-2F, 4F, -2F, 3F, 6F, 4F, new CubeDeformation(0.7F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u11", CubeListBuilder.create().texOffs(36, 16).addBox(-2F, -3.5F, -3F, 5F, 4F, 6F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u12", CubeListBuilder.create().texOffs(58, 16).addBox(-1F, 4F, -2F, 3F, 6F, 4F, new CubeDeformation(0.7F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u13", CubeListBuilder.create().texOffs(84, 0).addBox(-2F, 5F, -2F, 4F, 7F, 4F, new CubeDeformation(0.6F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u14", CubeListBuilder.create().texOffs(100, 0).addBox(-2F, 5F, -2F, 4F, 7F, 4F, new CubeDeformation(0.6F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("breasts", CubeListBuilder.create().texOffs(110, 16).addBox(-3.25F, -1.25F, -1.5F, 6F, 3F, 3F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		return LayerDefinition.create(mesh, 128, 128);
+	}
+
+	private static LayerDefinition clockwork() {
+		MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, false);
+		PartDefinition root = mesh.getRoot();
+		root.clearRecursively();
+		root.getChild("body").addOrReplaceChild("u0", CubeListBuilder.create().texOffs(0, 0).addBox(-4F, 0F, -2F, 8F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u1", CubeListBuilder.create().texOffs(24, 0).addBox(-3F, -2F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u2", CubeListBuilder.create().texOffs(40, 0).addBox(-1F, -2F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u3", CubeListBuilder.create().texOffs(56, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u4", CubeListBuilder.create().texOffs(72, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u5", CubeListBuilder.create().texOffs(119, 0).addBox(-2F, 2F, -3F, 4F, 4F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u6", CubeListBuilder.create().texOffs(88, 0).addBox(-3F, 1.5F, 2.6F, 6F, 6F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u7", CubeListBuilder.create().texOffs(0, 16).addBox(-3F, 7.5F, -2F, 4F, 0.5F, 4F, new CubeDeformation(0.6F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u8", CubeListBuilder.create().texOffs(16, 16).addBox(-1F, 7.5F, -2F, 4F, 0.5F, 4F, new CubeDeformation(0.6F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u9", CubeListBuilder.create().texOffs(32, 16).addBox(-4F, 10F, -2F, 8F, 0.5F, 4F, new CubeDeformation(0.5F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("breasts", CubeListBuilder.create().texOffs(101, 0).addBox(-3.25F, -1.25F, -1.5F, 6F, 3F, 3F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		return LayerDefinition.create(mesh, 128, 128);
+	}
+
+	private static LayerDefinition clockworkSlim() {
+		MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, true);
+		PartDefinition root = mesh.getRoot();
+		root.clearRecursively();
+		root.getChild("body").addOrReplaceChild("u0", CubeListBuilder.create().texOffs(0, 0).addBox(-4F, 0F, -2F, 8F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u1", CubeListBuilder.create().texOffs(24, 0).addBox(-2F, -2F, -2F, 3F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u2", CubeListBuilder.create().texOffs(38, 0).addBox(-1F, -2F, -2F, 3F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u3", CubeListBuilder.create().texOffs(52, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u4", CubeListBuilder.create().texOffs(68, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u5", CubeListBuilder.create().texOffs(115, 0).addBox(-2F, 2F, -3F, 4F, 4F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u6", CubeListBuilder.create().texOffs(84, 0).addBox(-3F, 1.5F, 2.6F, 6F, 6F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u7", CubeListBuilder.create().texOffs(0, 16).addBox(-2F, 7.5F, -2F, 3F, 0.5F, 4F, new CubeDeformation(0.6F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u8", CubeListBuilder.create().texOffs(14, 16).addBox(-1F, 7.5F, -2F, 3F, 0.5F, 4F, new CubeDeformation(0.6F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u9", CubeListBuilder.create().texOffs(28, 16).addBox(-4F, 10F, -2F, 8F, 0.5F, 4F, new CubeDeformation(0.5F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("breasts", CubeListBuilder.create().texOffs(97, 0).addBox(-3.25F, -1.25F, -1.5F, 6F, 3F, 3F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		return LayerDefinition.create(mesh, 128, 128);
+	}
+
+	private static LayerDefinition bandolier() {
+		MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, false);
+		PartDefinition root = mesh.getRoot();
+		root.clearRecursively();
+		root.getChild("body").addOrReplaceChild("u0", CubeListBuilder.create().texOffs(0, 0).addBox(-4F, 0F, -2F, 8F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u1", CubeListBuilder.create().texOffs(24, 0).addBox(-3F, -2F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u2", CubeListBuilder.create().texOffs(40, 0).addBox(-1F, -2F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u3", CubeListBuilder.create().texOffs(56, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u4", CubeListBuilder.create().texOffs(72, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u5", CubeListBuilder.create().texOffs(92, 16).addBox(-3.75F, 0.5F, -2.95F, 1.5F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u6", CubeListBuilder.create().texOffs(96, 16).addBox(2.25F, 0.5F, -2.9F, 1.5F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u7", CubeListBuilder.create().texOffs(100, 16).addBox(2.25F, 0.5F, 2.45F, 1.5F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u8", CubeListBuilder.create().texOffs(104, 16).addBox(-2.55F, 2F, -2.95F, 1.5F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u9", CubeListBuilder.create().texOffs(108, 16).addBox(1.05F, 2F, -2.9F, 1.5F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u10", CubeListBuilder.create().texOffs(112, 16).addBox(1.05F, 2F, 2.45F, 1.5F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u11", CubeListBuilder.create().texOffs(116, 16).addBox(-1.35F, 3.5F, -2.95F, 1.5F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u12", CubeListBuilder.create().texOffs(120, 16).addBox(-0.15F, 3.5F, 2.45F, 1.5F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u13", CubeListBuilder.create().texOffs(124, 16).addBox(-0.15F, 5F, -2.95F, 1.5F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u14", CubeListBuilder.create().texOffs(0, 23).addBox(-1.35F, 5F, 2.45F, 1.5F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u15", CubeListBuilder.create().texOffs(4, 23).addBox(1.05F, 6.5F, -2.95F, 1.5F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u16", CubeListBuilder.create().texOffs(8, 23).addBox(-2.55F, 6.5F, -2.9F, 1.5F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u17", CubeListBuilder.create().texOffs(12, 23).addBox(-2.55F, 6.5F, 2.45F, 1.5F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u18", CubeListBuilder.create().texOffs(16, 23).addBox(2.25F, 8F, -2.95F, 1.5F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u19", CubeListBuilder.create().texOffs(20, 23).addBox(-3.75F, 8F, -2.9F, 1.5F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u20", CubeListBuilder.create().texOffs(24, 23).addBox(-3.75F, 8F, 2.45F, 1.5F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u21", CubeListBuilder.create().texOffs(50, 16).addBox(-4F, 9.5F, -2F, 8F, 1.5F, 4F, new CubeDeformation(0.55F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u22", CubeListBuilder.create().texOffs(28, 23).addBox(-1F, 9.5F, -3F, 2F, 1.5F, 0.5F, new CubeDeformation(0.05F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u23", CubeListBuilder.create().texOffs(74, 16).addBox(-4F, 10F, -3.5F, 1.5F, 2F, 1F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u24", CubeListBuilder.create().texOffs(79, 16).addBox(2.5F, 10F, -3.5F, 1.5F, 2F, 1F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u25", CubeListBuilder.create().texOffs(84, 16).addBox(-1.5F, 10F, 2.5F, 3F, 2F, 1F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u26", CubeListBuilder.create().texOffs(120, 0).addBox(-2.85F, 1F, -1.5F, 0.5F, 4.5F, 3F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u27", CubeListBuilder.create().texOffs(0, 16).addBox(-3F, 5.5F, -2F, 4F, 3F, 4F, new CubeDeformation(0.6F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u28", CubeListBuilder.create().texOffs(16, 16).addBox(-1F, 5.5F, -2F, 4F, 3F, 4F, new CubeDeformation(0.6F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u29", CubeListBuilder.create().texOffs(88, 0).addBox(-2F, 6.5F, -2F, 4F, 5.5F, 4F, new CubeDeformation(0.5F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u30", CubeListBuilder.create().texOffs(104, 0).addBox(-2F, 6.5F, -2F, 4F, 5.5F, 4F, new CubeDeformation(0.5F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("breasts", CubeListBuilder.create().texOffs(32, 16).addBox(-3.25F, -1.25F, -1.5F, 6F, 3F, 3F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		return LayerDefinition.create(mesh, 128, 128);
+	}
+
+	private static LayerDefinition bandolierSlim() {
+		MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, true);
+		PartDefinition root = mesh.getRoot();
+		root.clearRecursively();
+		root.getChild("body").addOrReplaceChild("u0", CubeListBuilder.create().texOffs(0, 0).addBox(-4F, 0F, -2F, 8F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u1", CubeListBuilder.create().texOffs(24, 0).addBox(-2F, -2F, -2F, 3F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u2", CubeListBuilder.create().texOffs(38, 0).addBox(-1F, -2F, -2F, 3F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u3", CubeListBuilder.create().texOffs(52, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u4", CubeListBuilder.create().texOffs(68, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u5", CubeListBuilder.create().texOffs(88, 16).addBox(-3.75F, 0.5F, -2.95F, 1.5F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u6", CubeListBuilder.create().texOffs(92, 16).addBox(2.25F, 0.5F, -2.9F, 1.5F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u7", CubeListBuilder.create().texOffs(96, 16).addBox(2.25F, 0.5F, 2.45F, 1.5F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u8", CubeListBuilder.create().texOffs(100, 16).addBox(-2.55F, 2F, -2.95F, 1.5F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u9", CubeListBuilder.create().texOffs(104, 16).addBox(1.05F, 2F, -2.9F, 1.5F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u10", CubeListBuilder.create().texOffs(108, 16).addBox(1.05F, 2F, 2.45F, 1.5F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u11", CubeListBuilder.create().texOffs(112, 16).addBox(-1.35F, 3.5F, -2.95F, 1.5F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u12", CubeListBuilder.create().texOffs(116, 16).addBox(-0.15F, 3.5F, 2.45F, 1.5F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u13", CubeListBuilder.create().texOffs(120, 16).addBox(-0.15F, 5F, -2.95F, 1.5F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u14", CubeListBuilder.create().texOffs(124, 16).addBox(-1.35F, 5F, 2.45F, 1.5F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u15", CubeListBuilder.create().texOffs(0, 23).addBox(1.05F, 6.5F, -2.95F, 1.5F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u16", CubeListBuilder.create().texOffs(4, 23).addBox(-2.55F, 6.5F, -2.9F, 1.5F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u17", CubeListBuilder.create().texOffs(8, 23).addBox(-2.55F, 6.5F, 2.45F, 1.5F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u18", CubeListBuilder.create().texOffs(12, 23).addBox(2.25F, 8F, -2.95F, 1.5F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u19", CubeListBuilder.create().texOffs(16, 23).addBox(-3.75F, 8F, -2.9F, 1.5F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u20", CubeListBuilder.create().texOffs(20, 23).addBox(-3.75F, 8F, 2.45F, 1.5F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u21", CubeListBuilder.create().texOffs(46, 16).addBox(-4F, 9.5F, -2F, 8F, 1.5F, 4F, new CubeDeformation(0.55F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u22", CubeListBuilder.create().texOffs(24, 23).addBox(-1F, 9.5F, -3F, 2F, 1.5F, 0.5F, new CubeDeformation(0.05F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u23", CubeListBuilder.create().texOffs(70, 16).addBox(-4F, 10F, -3.5F, 1.5F, 2F, 1F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u24", CubeListBuilder.create().texOffs(75, 16).addBox(2.5F, 10F, -3.5F, 1.5F, 2F, 1F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u25", CubeListBuilder.create().texOffs(80, 16).addBox(-1.5F, 10F, 2.5F, 3F, 2F, 1F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u26", CubeListBuilder.create().texOffs(116, 0).addBox(-2.85F, 1F, -1.5F, 0.5F, 4.5F, 3F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u27", CubeListBuilder.create().texOffs(0, 16).addBox(-2F, 5.5F, -2F, 3F, 3F, 4F, new CubeDeformation(0.6F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u28", CubeListBuilder.create().texOffs(14, 16).addBox(-1F, 5.5F, -2F, 3F, 3F, 4F, new CubeDeformation(0.6F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u29", CubeListBuilder.create().texOffs(84, 0).addBox(-2F, 6.5F, -2F, 4F, 5.5F, 4F, new CubeDeformation(0.5F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u30", CubeListBuilder.create().texOffs(100, 0).addBox(-2F, 6.5F, -2F, 4F, 5.5F, 4F, new CubeDeformation(0.5F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("breasts", CubeListBuilder.create().texOffs(28, 16).addBox(-3.25F, -1.25F, -1.5F, 6F, 3F, 3F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		return LayerDefinition.create(mesh, 128, 128);
+	}
+
+	private static LayerDefinition resonant() {
+		MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, false);
+		PartDefinition root = mesh.getRoot();
+		root.clearRecursively();
+		root.getChild("body").addOrReplaceChild("u0", CubeListBuilder.create().texOffs(0, 0).addBox(-4F, 0F, -2F, 8F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u1", CubeListBuilder.create().texOffs(24, 0).addBox(-3F, -2F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u2", CubeListBuilder.create().texOffs(40, 0).addBox(-1F, -2F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u3", CubeListBuilder.create().texOffs(56, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u4", CubeListBuilder.create().texOffs(72, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u5", CubeListBuilder.create().texOffs(50, 16).addBox(-1.5F, 2.5F, -2.9F, 3F, 3F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u6", CubeListBuilder.create().texOffs(88, 0).addBox(-4.5F, -1.5F, -2.5F, 9F, 1.5F, 5F, new CubeDeformation(0.15F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u7", CubeListBuilder.create().texOffs(18, 16).addBox(-3F, 1F, -2F, 4F, 1F, 4F, new CubeDeformation(0.55F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u8", CubeListBuilder.create().texOffs(34, 16).addBox(-1F, 1F, -2F, 4F, 1F, 4F, new CubeDeformation(0.55F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("breasts", CubeListBuilder.create().texOffs(0, 16).addBox(-3.25F, -1.25F, -1.5F, 6F, 3F, 3F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		return LayerDefinition.create(mesh, 128, 128);
+	}
+
+	private static LayerDefinition resonantSlim() {
+		MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, true);
+		PartDefinition root = mesh.getRoot();
+		root.clearRecursively();
+		root.getChild("body").addOrReplaceChild("u0", CubeListBuilder.create().texOffs(0, 0).addBox(-4F, 0F, -2F, 8F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u1", CubeListBuilder.create().texOffs(24, 0).addBox(-2F, -2F, -2F, 3F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u2", CubeListBuilder.create().texOffs(38, 0).addBox(-1F, -2F, -2F, 3F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u3", CubeListBuilder.create().texOffs(52, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u4", CubeListBuilder.create().texOffs(68, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u5", CubeListBuilder.create().texOffs(46, 16).addBox(-1.5F, 2.5F, -2.9F, 3F, 3F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u6", CubeListBuilder.create().texOffs(84, 0).addBox(-4.5F, -1.5F, -2.5F, 9F, 1.5F, 5F, new CubeDeformation(0.15F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u7", CubeListBuilder.create().texOffs(18, 16).addBox(-2F, 1F, -2F, 3F, 1F, 4F, new CubeDeformation(0.55F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u8", CubeListBuilder.create().texOffs(32, 16).addBox(-1F, 1F, -2F, 3F, 1F, 4F, new CubeDeformation(0.55F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("breasts", CubeListBuilder.create().texOffs(0, 16).addBox(-3.25F, -1.25F, -1.5F, 6F, 3F, 3F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		return LayerDefinition.create(mesh, 128, 128);
+	}
+
+	private static LayerDefinition tidal() {
+		MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, false);
+		PartDefinition root = mesh.getRoot();
+		root.clearRecursively();
+		root.getChild("body").addOrReplaceChild("u0", CubeListBuilder.create().texOffs(0, 0).addBox(-4F, 0F, -2F, 8F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u1", CubeListBuilder.create().texOffs(24, 0).addBox(-3F, -2F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u2", CubeListBuilder.create().texOffs(40, 0).addBox(-1F, -2F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u3", CubeListBuilder.create().texOffs(56, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u4", CubeListBuilder.create().texOffs(72, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u5", CubeListBuilder.create().texOffs(18, 16).addBox(-4F, -3.5F, -1.5F, 1F, 3F, 3F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u6", CubeListBuilder.create().texOffs(26, 16).addBox(3F, -3.5F, -1.5F, 1F, 3F, 3F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("breasts", CubeListBuilder.create().texOffs(0, 16).addBox(-3.25F, -1.25F, -1.5F, 6F, 3F, 3F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("tail_front", CubeListBuilder.create().texOffs(107, 0).addBox(-4.5F, 0F, -0.25F, 4F, 7F, 0.5F, new CubeDeformation(0F)).texOffs(116, 0).addBox(0.5F, 0F, -0.25F, 4F, 7F, 0.5F, new CubeDeformation(0F)),
+			PartPose.offsetAndRotation(0F, 10F, -2.7F, -0.0698F, 0F, 0F));
+		root.getChild("body").addOrReplaceChild("tail_back", CubeListBuilder.create().texOffs(88, 0).addBox(-4.5F, 0F, -0.25F, 9F, 8F, 0.5F, new CubeDeformation(0F)),
+			PartPose.offsetAndRotation(0F, 10F, 2.7F, 0.0698F, 0F, 0F));
+		return LayerDefinition.create(mesh, 128, 128);
+	}
+
+	private static LayerDefinition tidalSlim() {
+		MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, true);
+		PartDefinition root = mesh.getRoot();
+		root.clearRecursively();
+		root.getChild("body").addOrReplaceChild("u0", CubeListBuilder.create().texOffs(0, 0).addBox(-4F, 0F, -2F, 8F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u1", CubeListBuilder.create().texOffs(24, 0).addBox(-2F, -2F, -2F, 3F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u2", CubeListBuilder.create().texOffs(38, 0).addBox(-1F, -2F, -2F, 3F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u3", CubeListBuilder.create().texOffs(52, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u4", CubeListBuilder.create().texOffs(68, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u5", CubeListBuilder.create().texOffs(18, 16).addBox(-3F, -3.5F, -1.5F, 1F, 3F, 3F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u6", CubeListBuilder.create().texOffs(26, 16).addBox(2F, -3.5F, -1.5F, 1F, 3F, 3F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("breasts", CubeListBuilder.create().texOffs(0, 16).addBox(-3.25F, -1.25F, -1.5F, 6F, 3F, 3F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("tail_front", CubeListBuilder.create().texOffs(103, 0).addBox(-4.5F, 0F, -0.25F, 4F, 7F, 0.5F, new CubeDeformation(0F)).texOffs(112, 0).addBox(0.5F, 0F, -0.25F, 4F, 7F, 0.5F, new CubeDeformation(0F)),
+			PartPose.offsetAndRotation(0F, 10F, -2.7F, -0.0698F, 0F, 0F));
+		root.getChild("body").addOrReplaceChild("tail_back", CubeListBuilder.create().texOffs(84, 0).addBox(-4.5F, 0F, -0.25F, 9F, 8F, 0.5F, new CubeDeformation(0F)),
+			PartPose.offsetAndRotation(0F, 10F, 2.7F, 0.0698F, 0F, 0F));
+		return LayerDefinition.create(mesh, 128, 128);
+	}
+
+	private static LayerDefinition ashWraps() {
+		MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, false);
+		PartDefinition root = mesh.getRoot();
+		root.clearRecursively();
+		root.getChild("body").addOrReplaceChild("u0", CubeListBuilder.create().texOffs(0, 0).addBox(-4F, 0F, -2F, 8F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u1", CubeListBuilder.create().texOffs(24, 0).addBox(-3F, -2F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u2", CubeListBuilder.create().texOffs(40, 0).addBox(-1F, -2F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u3", CubeListBuilder.create().texOffs(56, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u4", CubeListBuilder.create().texOffs(72, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u5", CubeListBuilder.create().texOffs(112, 0).addBox(-1F, 9.5F, -0.5F, 1F, 2.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u6", CubeListBuilder.create().texOffs(115, 0).addBox(0F, 9.5F, -0.5F, 1F, 2.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u7", CubeListBuilder.create().texOffs(106, 0).addBox(2.5F, 10F, -2.85F, 1F, 4F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u8", CubeListBuilder.create().texOffs(109, 0).addBox(-3F, 10F, 2.4F, 1F, 3F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u9", CubeListBuilder.create().texOffs(118, 0).addBox(0.9F, 11F, -2.4F, 1F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u10", CubeListBuilder.create().texOffs(121, 0).addBox(-1.9F, 11F, -2.4F, 1F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("breasts", CubeListBuilder.create().texOffs(88, 0).addBox(-3.25F, -1.25F, -1.5F, 6F, 3F, 3F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		return LayerDefinition.create(mesh, 128, 128);
+	}
+
+	private static LayerDefinition ashWrapsSlim() {
+		MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, true);
+		PartDefinition root = mesh.getRoot();
+		root.clearRecursively();
+		root.getChild("body").addOrReplaceChild("u0", CubeListBuilder.create().texOffs(0, 0).addBox(-4F, 0F, -2F, 8F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u1", CubeListBuilder.create().texOffs(24, 0).addBox(-2F, -2F, -2F, 3F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u2", CubeListBuilder.create().texOffs(38, 0).addBox(-1F, -2F, -2F, 3F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u3", CubeListBuilder.create().texOffs(52, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u4", CubeListBuilder.create().texOffs(68, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u5", CubeListBuilder.create().texOffs(108, 0).addBox(-0.5F, 9.5F, -0.5F, 0.5F, 2.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u6", CubeListBuilder.create().texOffs(110, 0).addBox(0F, 9.5F, -0.5F, 0.5F, 2.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u7", CubeListBuilder.create().texOffs(102, 0).addBox(2.5F, 10F, -2.85F, 1F, 4F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u8", CubeListBuilder.create().texOffs(105, 0).addBox(-3F, 10F, 2.4F, 1F, 3F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u9", CubeListBuilder.create().texOffs(112, 0).addBox(0.9F, 11F, -2.4F, 1F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u10", CubeListBuilder.create().texOffs(115, 0).addBox(-1.9F, 11F, -2.4F, 1F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("breasts", CubeListBuilder.create().texOffs(84, 0).addBox(-3.25F, -1.25F, -1.5F, 6F, 3F, 3F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		return LayerDefinition.create(mesh, 128, 128);
+	}
+
+	private static LayerDefinition gi() {
+		MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, false);
+		PartDefinition root = mesh.getRoot();
+		root.clearRecursively();
+		root.getChild("body").addOrReplaceChild("u0", CubeListBuilder.create().texOffs(0, 0).addBox(-4F, 0F, -2F, 8F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u1", CubeListBuilder.create().texOffs(24, 0).addBox(-3F, -2F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u2", CubeListBuilder.create().texOffs(40, 0).addBox(-1F, -2F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u3", CubeListBuilder.create().texOffs(56, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u4", CubeListBuilder.create().texOffs(72, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u5", CubeListBuilder.create().texOffs(22, 16).addBox(1.5F, 8F, -3F, 2F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u6", CubeListBuilder.create().texOffs(16, 16).addBox(1.5F, 9.5F, -3F, 1F, 4F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u7", CubeListBuilder.create().texOffs(19, 16).addBox(2.5F, 9.5F, -2.95F, 1F, 3.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u8", CubeListBuilder.create().texOffs(106, 0).addBox(-3F, 7.5F, -2F, 4F, 2F, 4F, new CubeDeformation(0.55F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u9", CubeListBuilder.create().texOffs(0, 16).addBox(-1F, 7.5F, -2F, 4F, 2F, 4F, new CubeDeformation(0.55F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("breasts", CubeListBuilder.create().texOffs(88, 0).addBox(-3.25F, -1.25F, -1.5F, 6F, 3F, 3F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		return LayerDefinition.create(mesh, 128, 128);
+	}
+
+	private static LayerDefinition giSlim() {
+		MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, true);
+		PartDefinition root = mesh.getRoot();
+		root.clearRecursively();
+		root.getChild("body").addOrReplaceChild("u0", CubeListBuilder.create().texOffs(0, 0).addBox(-4F, 0F, -2F, 8F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u1", CubeListBuilder.create().texOffs(24, 0).addBox(-2F, -2F, -2F, 3F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u2", CubeListBuilder.create().texOffs(38, 0).addBox(-1F, -2F, -2F, 3F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u3", CubeListBuilder.create().texOffs(52, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u4", CubeListBuilder.create().texOffs(68, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u5", CubeListBuilder.create().texOffs(20, 16).addBox(1.5F, 8F, -3F, 2F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u6", CubeListBuilder.create().texOffs(14, 16).addBox(1.5F, 9.5F, -3F, 1F, 4F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u7", CubeListBuilder.create().texOffs(17, 16).addBox(2.5F, 9.5F, -2.95F, 1F, 3.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u8", CubeListBuilder.create().texOffs(102, 0).addBox(-2F, 7.5F, -2F, 3F, 2F, 4F, new CubeDeformation(0.55F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u9", CubeListBuilder.create().texOffs(0, 16).addBox(-1F, 7.5F, -2F, 3F, 2F, 4F, new CubeDeformation(0.55F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("breasts", CubeListBuilder.create().texOffs(84, 0).addBox(-3.25F, -1.25F, -1.5F, 6F, 3F, 3F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		return LayerDefinition.create(mesh, 128, 128);
+	}
+
+	private static LayerDefinition carapace() {
+		MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, false);
+		PartDefinition root = mesh.getRoot();
+		root.clearRecursively();
+		root.getChild("body").addOrReplaceChild("u0", CubeListBuilder.create().texOffs(0, 0).addBox(-4F, 0F, -2F, 8F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u1", CubeListBuilder.create().texOffs(24, 0).addBox(-3F, -2F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u2", CubeListBuilder.create().texOffs(40, 0).addBox(-1F, -2F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u3", CubeListBuilder.create().texOffs(56, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u4", CubeListBuilder.create().texOffs(72, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u5", CubeListBuilder.create().texOffs(39, 16).addBox(-0.75F, 1F, 2.4F, 1.5F, 1.5F, 1F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u6", CubeListBuilder.create().texOffs(44, 16).addBox(-0.75F, 3.25F, 2.4F, 1.5F, 1.5F, 1F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u7", CubeListBuilder.create().texOffs(49, 16).addBox(-0.75F, 5.5F, 2.4F, 1.5F, 1.5F, 1F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u8", CubeListBuilder.create().texOffs(54, 16).addBox(-0.75F, 7.75F, 2.4F, 1.5F, 1.5F, 1F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u9", CubeListBuilder.create().texOffs(59, 16).addBox(-0.75F, 10F, 2.4F, 1.5F, 1.5F, 1F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u10", CubeListBuilder.create().texOffs(88, 0).addBox(-3.75F, -3.25F, -2.75F, 5F, 3.5F, 5.5F, new CubeDeformation(0.15F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u11", CubeListBuilder.create().texOffs(0, 16).addBox(-1.25F, -3.25F, -2.75F, 5F, 3.5F, 5.5F, new CubeDeformation(0.15F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("breasts", CubeListBuilder.create().texOffs(21, 16).addBox(-3.25F, -1.25F, -1.5F, 6F, 3F, 3F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		return LayerDefinition.create(mesh, 128, 128);
+	}
+
+	private static LayerDefinition carapaceSlim() {
+		MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, true);
+		PartDefinition root = mesh.getRoot();
+		root.clearRecursively();
+		root.getChild("body").addOrReplaceChild("u0", CubeListBuilder.create().texOffs(0, 0).addBox(-4F, 0F, -2F, 8F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u1", CubeListBuilder.create().texOffs(24, 0).addBox(-2F, -2F, -2F, 3F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u2", CubeListBuilder.create().texOffs(38, 0).addBox(-1F, -2F, -2F, 3F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u3", CubeListBuilder.create().texOffs(52, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u4", CubeListBuilder.create().texOffs(68, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u5", CubeListBuilder.create().texOffs(18, 16).addBox(-0.75F, 1F, 2.4F, 1.5F, 1.5F, 1F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u6", CubeListBuilder.create().texOffs(23, 16).addBox(-0.75F, 3.25F, 2.4F, 1.5F, 1.5F, 1F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u7", CubeListBuilder.create().texOffs(28, 16).addBox(-0.75F, 5.5F, 2.4F, 1.5F, 1.5F, 1F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u8", CubeListBuilder.create().texOffs(33, 16).addBox(-0.75F, 7.75F, 2.4F, 1.5F, 1.5F, 1F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u9", CubeListBuilder.create().texOffs(38, 16).addBox(-0.75F, 10F, 2.4F, 1.5F, 1.5F, 1F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u10", CubeListBuilder.create().texOffs(84, 0).addBox(-2.5F, -3.25F, -2.75F, 3.5F, 3.5F, 5.5F, new CubeDeformation(0.15F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u11", CubeListBuilder.create().texOffs(102, 0).addBox(-1F, -3.25F, -2.75F, 3.5F, 3.5F, 5.5F, new CubeDeformation(0.15F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("breasts", CubeListBuilder.create().texOffs(0, 16).addBox(-3.25F, -1.25F, -1.5F, 6F, 3F, 3F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		return LayerDefinition.create(mesh, 128, 128);
+	}
+
+	private static LayerDefinition assassin() {
+		MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, false);
+		PartDefinition root = mesh.getRoot();
+		root.clearRecursively();
+		root.getChild("body").addOrReplaceChild("u0", CubeListBuilder.create().texOffs(0, 0).addBox(-4F, 0F, -2F, 8F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u1", CubeListBuilder.create().texOffs(24, 0).addBox(-3F, -2F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u2", CubeListBuilder.create().texOffs(40, 0).addBox(-1F, -2F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u3", CubeListBuilder.create().texOffs(56, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u4", CubeListBuilder.create().texOffs(72, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u5", CubeListBuilder.create().texOffs(32, 16).addBox(-3.5F, -3F, -2.5F, 5F, 2.5F, 5F, new CubeDeformation(0.25F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u6", CubeListBuilder.create().texOffs(72, 16).addBox(-3.5F, -1F, -2.5F, 5F, 1.5F, 5F, new CubeDeformation(0.3F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u7", CubeListBuilder.create().texOffs(0, 16).addBox(-3F, 4.5F, -2F, 4F, 4F, 4F, new CubeDeformation(0.55F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u8", CubeListBuilder.create().texOffs(52, 16).addBox(-1.5F, -3F, -2.5F, 5F, 2.5F, 5F, new CubeDeformation(0.25F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u9", CubeListBuilder.create().texOffs(92, 16).addBox(-1.5F, -1F, -2.5F, 5F, 1.5F, 5F, new CubeDeformation(0.3F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u10", CubeListBuilder.create().texOffs(16, 16).addBox(-1F, 4.5F, -2F, 4F, 4F, 4F, new CubeDeformation(0.55F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("breasts", CubeListBuilder.create().texOffs(0, 24).addBox(-3.25F, -1.25F, -1.5F, 6F, 3F, 3F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("tail_front", CubeListBuilder.create().texOffs(88, 0).addBox(-4F, 0F, -0.3F, 8F, 11F, 0.5F, new CubeDeformation(0F)),
+			PartPose.offsetAndRotation(0F, 9F, -2.85F, 0F, 0F, 0F));
+		root.getChild("body").addOrReplaceChild("tail_back", CubeListBuilder.create().texOffs(105, 0).addBox(-4F, 0F, -0.25F, 8F, 11F, 0.5F, new CubeDeformation(0F)),
+			PartPose.offsetAndRotation(0F, 9F, 2.85F, 0F, 0F, 0F));
+		return LayerDefinition.create(mesh, 128, 128);
+	}
+
+	private static LayerDefinition assassinSlim() {
+		MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, true);
+		PartDefinition root = mesh.getRoot();
+		root.clearRecursively();
+		root.getChild("body").addOrReplaceChild("u0", CubeListBuilder.create().texOffs(0, 0).addBox(-4F, 0F, -2F, 8F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u1", CubeListBuilder.create().texOffs(24, 0).addBox(-2F, -2F, -2F, 3F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u2", CubeListBuilder.create().texOffs(38, 0).addBox(-1F, -2F, -2F, 3F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u3", CubeListBuilder.create().texOffs(52, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u4", CubeListBuilder.create().texOffs(68, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u5", CubeListBuilder.create().texOffs(28, 16).addBox(-2.5F, -3F, -2.5F, 4F, 2.5F, 5F, new CubeDeformation(0.25F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u6", CubeListBuilder.create().texOffs(64, 16).addBox(-2.5F, -1F, -2.5F, 4F, 1.5F, 5F, new CubeDeformation(0.3F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u7", CubeListBuilder.create().texOffs(0, 16).addBox(-2F, 4.5F, -2F, 3F, 4F, 4F, new CubeDeformation(0.55F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u8", CubeListBuilder.create().texOffs(46, 16).addBox(-1.5F, -3F, -2.5F, 4F, 2.5F, 5F, new CubeDeformation(0.25F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u9", CubeListBuilder.create().texOffs(82, 16).addBox(-1.5F, -1F, -2.5F, 4F, 1.5F, 5F, new CubeDeformation(0.3F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u10", CubeListBuilder.create().texOffs(14, 16).addBox(-1F, 4.5F, -2F, 3F, 4F, 4F, new CubeDeformation(0.55F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("breasts", CubeListBuilder.create().texOffs(100, 16).addBox(-3.25F, -1.25F, -1.5F, 6F, 3F, 3F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("tail_front", CubeListBuilder.create().texOffs(84, 0).addBox(-4F, 0F, -0.3F, 8F, 11F, 0.5F, new CubeDeformation(0F)),
+			PartPose.offsetAndRotation(0F, 9F, -2.85F, 0F, 0F, 0F));
+		root.getChild("body").addOrReplaceChild("tail_back", CubeListBuilder.create().texOffs(101, 0).addBox(-4F, 0F, -0.25F, 8F, 11F, 0.5F, new CubeDeformation(0F)),
+			PartPose.offsetAndRotation(0F, 9F, 2.85F, 0F, 0F, 0F));
+		return LayerDefinition.create(mesh, 128, 128);
+	}
+
+	private static LayerDefinition wrapGi() {
+		MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, false);
+		PartDefinition root = mesh.getRoot();
+		root.clearRecursively();
+		root.getChild("body").addOrReplaceChild("u0", CubeListBuilder.create().texOffs(0, 0).addBox(-4F, 0F, -2F, 8F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u1", CubeListBuilder.create().texOffs(24, 0).addBox(-3F, -2F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u2", CubeListBuilder.create().texOffs(40, 0).addBox(-1F, -2F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u3", CubeListBuilder.create().texOffs(56, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u4", CubeListBuilder.create().texOffs(72, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u5", CubeListBuilder.create().texOffs(112, 0).addBox(1.5F, 8F, -3F, 2F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u6", CubeListBuilder.create().texOffs(106, 0).addBox(1.5F, 9.5F, -3F, 1F, 4F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u7", CubeListBuilder.create().texOffs(109, 0).addBox(2.5F, 9.5F, -2.95F, 1F, 3.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("breasts", CubeListBuilder.create().texOffs(88, 0).addBox(-3.25F, -1.25F, -1.5F, 6F, 3F, 3F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		return LayerDefinition.create(mesh, 128, 128);
+	}
+
+	private static LayerDefinition wrapGiSlim() {
+		MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, true);
+		PartDefinition root = mesh.getRoot();
+		root.clearRecursively();
+		root.getChild("body").addOrReplaceChild("u0", CubeListBuilder.create().texOffs(0, 0).addBox(-4F, 0F, -2F, 8F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u1", CubeListBuilder.create().texOffs(24, 0).addBox(-2F, -2F, -2F, 3F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u2", CubeListBuilder.create().texOffs(38, 0).addBox(-1F, -2F, -2F, 3F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u3", CubeListBuilder.create().texOffs(52, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u4", CubeListBuilder.create().texOffs(68, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u5", CubeListBuilder.create().texOffs(108, 0).addBox(1.5F, 8F, -3F, 2F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u6", CubeListBuilder.create().texOffs(102, 0).addBox(1.5F, 9.5F, -3F, 1F, 4F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u7", CubeListBuilder.create().texOffs(105, 0).addBox(2.5F, 9.5F, -2.95F, 1F, 3.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("breasts", CubeListBuilder.create().texOffs(84, 0).addBox(-3.25F, -1.25F, -1.5F, 6F, 3F, 3F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		return LayerDefinition.create(mesh, 128, 128);
+	}
+
+	private static LayerDefinition sleevelessGi() {
+		MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, false);
+		PartDefinition root = mesh.getRoot();
+		root.clearRecursively();
+		root.getChild("body").addOrReplaceChild("u0", CubeListBuilder.create().texOffs(0, 0).addBox(-4F, 0F, -2F, 8F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u1", CubeListBuilder.create().texOffs(24, 0).addBox(-3F, -2F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u2", CubeListBuilder.create().texOffs(40, 0).addBox(-1F, -2F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u3", CubeListBuilder.create().texOffs(56, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u4", CubeListBuilder.create().texOffs(72, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u5", CubeListBuilder.create().texOffs(22, 16).addBox(1.5F, 8F, -3F, 2F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u6", CubeListBuilder.create().texOffs(16, 16).addBox(1.5F, 9.5F, -3F, 1F, 4F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u7", CubeListBuilder.create().texOffs(19, 16).addBox(2.5F, 9.5F, -2.95F, 1F, 3.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u8", CubeListBuilder.create().texOffs(106, 0).addBox(-3F, 7.5F, -2F, 4F, 2F, 4F, new CubeDeformation(0.55F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u9", CubeListBuilder.create().texOffs(0, 16).addBox(-1F, 7.5F, -2F, 4F, 2F, 4F, new CubeDeformation(0.55F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("breasts", CubeListBuilder.create().texOffs(88, 0).addBox(-3.25F, -1.25F, -1.5F, 6F, 3F, 3F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		return LayerDefinition.create(mesh, 128, 128);
+	}
+
+	private static LayerDefinition sleevelessGiSlim() {
+		MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, true);
+		PartDefinition root = mesh.getRoot();
+		root.clearRecursively();
+		root.getChild("body").addOrReplaceChild("u0", CubeListBuilder.create().texOffs(0, 0).addBox(-4F, 0F, -2F, 8F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u1", CubeListBuilder.create().texOffs(24, 0).addBox(-2F, -2F, -2F, 3F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u2", CubeListBuilder.create().texOffs(38, 0).addBox(-1F, -2F, -2F, 3F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u3", CubeListBuilder.create().texOffs(52, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u4", CubeListBuilder.create().texOffs(68, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u5", CubeListBuilder.create().texOffs(20, 16).addBox(1.5F, 8F, -3F, 2F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u6", CubeListBuilder.create().texOffs(14, 16).addBox(1.5F, 9.5F, -3F, 1F, 4F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u7", CubeListBuilder.create().texOffs(17, 16).addBox(2.5F, 9.5F, -2.95F, 1F, 3.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u8", CubeListBuilder.create().texOffs(102, 0).addBox(-2F, 7.5F, -2F, 3F, 2F, 4F, new CubeDeformation(0.55F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u9", CubeListBuilder.create().texOffs(0, 16).addBox(-1F, 7.5F, -2F, 3F, 2F, 4F, new CubeDeformation(0.55F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("breasts", CubeListBuilder.create().texOffs(84, 0).addBox(-3.25F, -1.25F, -1.5F, 6F, 3F, 3F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		return LayerDefinition.create(mesh, 128, 128);
+	}
+
+	private static LayerDefinition weightedGi() {
+		MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, false);
+		PartDefinition root = mesh.getRoot();
+		root.clearRecursively();
+		root.getChild("body").addOrReplaceChild("u0", CubeListBuilder.create().texOffs(0, 0).addBox(-4F, 0F, -2F, 8F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u1", CubeListBuilder.create().texOffs(24, 0).addBox(-3F, -2F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u2", CubeListBuilder.create().texOffs(40, 0).addBox(-1F, -2F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u3", CubeListBuilder.create().texOffs(56, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u4", CubeListBuilder.create().texOffs(72, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u5", CubeListBuilder.create().texOffs(74, 16).addBox(-3.75F, 0.25F, -2.85F, 1.5F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u6", CubeListBuilder.create().texOffs(78, 16).addBox(2.25F, 0.25F, -2.8F, 1.5F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u7", CubeListBuilder.create().texOffs(82, 16).addBox(-2.55F, 1.65F, -2.85F, 1.5F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u8", CubeListBuilder.create().texOffs(86, 16).addBox(1.05F, 1.65F, -2.8F, 1.5F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u9", CubeListBuilder.create().texOffs(90, 16).addBox(-1.35F, 3.05F, -2.85F, 1.5F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u10", CubeListBuilder.create().texOffs(94, 16).addBox(-0.15F, 3.05F, -2.8F, 1.5F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u11", CubeListBuilder.create().texOffs(98, 16).addBox(-0.15F, 4.45F, -2.85F, 1.5F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u12", CubeListBuilder.create().texOffs(102, 16).addBox(-1.35F, 4.45F, -2.8F, 1.5F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u13", CubeListBuilder.create().texOffs(106, 16).addBox(1.05F, 5.85F, -2.85F, 1.5F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u14", CubeListBuilder.create().texOffs(110, 16).addBox(-2.55F, 5.85F, -2.8F, 1.5F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u15", CubeListBuilder.create().texOffs(114, 16).addBox(2.25F, 7.25F, -2.85F, 1.5F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u16", CubeListBuilder.create().texOffs(118, 16).addBox(-3.75F, 7.25F, -2.8F, 1.5F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u17", CubeListBuilder.create().texOffs(32, 16).addBox(-4F, 8F, -2F, 8F, 3F, 4F, new CubeDeformation(0.6F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u18", CubeListBuilder.create().texOffs(0, 16).addBox(-3F, 5.5F, -2F, 4F, 4.5F, 4F, new CubeDeformation(0.7F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u19", CubeListBuilder.create().texOffs(16, 16).addBox(-1F, 5.5F, -2F, 4F, 4.5F, 4F, new CubeDeformation(0.7F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u20", CubeListBuilder.create().texOffs(88, 0).addBox(-2F, 7F, -2F, 4F, 5F, 4F, new CubeDeformation(0.65F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u21", CubeListBuilder.create().texOffs(104, 0).addBox(-2F, 7F, -2F, 4F, 5F, 4F, new CubeDeformation(0.65F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("breasts", CubeListBuilder.create().texOffs(56, 16).addBox(-3.25F, -1.25F, -1.5F, 6F, 3F, 3F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		return LayerDefinition.create(mesh, 128, 128);
+	}
+
+	private static LayerDefinition weightedGiSlim() {
+		MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, true);
+		PartDefinition root = mesh.getRoot();
+		root.clearRecursively();
+		root.getChild("body").addOrReplaceChild("u0", CubeListBuilder.create().texOffs(0, 0).addBox(-4F, 0F, -2F, 8F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u1", CubeListBuilder.create().texOffs(24, 0).addBox(-2F, -2F, -2F, 3F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u2", CubeListBuilder.create().texOffs(38, 0).addBox(-1F, -2F, -2F, 3F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u3", CubeListBuilder.create().texOffs(52, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u4", CubeListBuilder.create().texOffs(68, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u5", CubeListBuilder.create().texOffs(70, 16).addBox(-3.75F, 0.25F, -2.85F, 1.5F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u6", CubeListBuilder.create().texOffs(74, 16).addBox(2.25F, 0.25F, -2.8F, 1.5F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u7", CubeListBuilder.create().texOffs(78, 16).addBox(-2.55F, 1.65F, -2.85F, 1.5F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u8", CubeListBuilder.create().texOffs(82, 16).addBox(1.05F, 1.65F, -2.8F, 1.5F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u9", CubeListBuilder.create().texOffs(86, 16).addBox(-1.35F, 3.05F, -2.85F, 1.5F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u10", CubeListBuilder.create().texOffs(90, 16).addBox(-0.15F, 3.05F, -2.8F, 1.5F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u11", CubeListBuilder.create().texOffs(94, 16).addBox(-0.15F, 4.45F, -2.85F, 1.5F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u12", CubeListBuilder.create().texOffs(98, 16).addBox(-1.35F, 4.45F, -2.8F, 1.5F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u13", CubeListBuilder.create().texOffs(102, 16).addBox(1.05F, 5.85F, -2.85F, 1.5F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u14", CubeListBuilder.create().texOffs(106, 16).addBox(-2.55F, 5.85F, -2.8F, 1.5F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u15", CubeListBuilder.create().texOffs(110, 16).addBox(2.25F, 7.25F, -2.85F, 1.5F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u16", CubeListBuilder.create().texOffs(114, 16).addBox(-3.75F, 7.25F, -2.8F, 1.5F, 1.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u17", CubeListBuilder.create().texOffs(28, 16).addBox(-4F, 8F, -2F, 8F, 3F, 4F, new CubeDeformation(0.6F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u18", CubeListBuilder.create().texOffs(0, 16).addBox(-2F, 5.5F, -2F, 3F, 4.5F, 4F, new CubeDeformation(0.7F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u19", CubeListBuilder.create().texOffs(14, 16).addBox(-1F, 5.5F, -2F, 3F, 4.5F, 4F, new CubeDeformation(0.7F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u20", CubeListBuilder.create().texOffs(84, 0).addBox(-2F, 7F, -2F, 4F, 5F, 4F, new CubeDeformation(0.65F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u21", CubeListBuilder.create().texOffs(100, 0).addBox(-2F, 7F, -2F, 4F, 5F, 4F, new CubeDeformation(0.65F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("breasts", CubeListBuilder.create().texOffs(52, 16).addBox(-3.25F, -1.25F, -1.5F, 6F, 3F, 3F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		return LayerDefinition.create(mesh, 128, 128);
+	}
+
+	private static LayerDefinition battleArmour() {
+		MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, false);
+		PartDefinition root = mesh.getRoot();
+		root.clearRecursively();
+		root.getChild("body").addOrReplaceChild("u0", CubeListBuilder.create().texOffs(0, 0).addBox(-4F, 0F, -2F, 8F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u1", CubeListBuilder.create().texOffs(24, 0).addBox(-3F, -2F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u2", CubeListBuilder.create().texOffs(40, 0).addBox(-1F, -2F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u3", CubeListBuilder.create().texOffs(56, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u4", CubeListBuilder.create().texOffs(72, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u5", CubeListBuilder.create().texOffs(88, 0).addBox(-4F, 0F, -3.5F, 8F, 9F, 1.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u6", CubeListBuilder.create().texOffs(107, 0).addBox(-4F, 0F, 2F, 8F, 9F, 1.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u7", CubeListBuilder.create().texOffs(0, 26).addBox(-4F, 9F, -2F, 8F, 1.5F, 4F, new CubeDeformation(0.6F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u8", CubeListBuilder.create().texOffs(64, 16).addBox(-4F, -3.5F, -2.75F, 5.5F, 3F, 5.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u9", CubeListBuilder.create().texOffs(32, 16).addBox(-3F, 4.5F, -2F, 4F, 5F, 4F, new CubeDeformation(0.6F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u10", CubeListBuilder.create().texOffs(86, 16).addBox(-1.5F, -3.5F, -2.75F, 5.5F, 3F, 5.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u11", CubeListBuilder.create().texOffs(48, 16).addBox(-1F, 4.5F, -2F, 4F, 5F, 4F, new CubeDeformation(0.6F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u12", CubeListBuilder.create().texOffs(24, 26).addBox(-1.75F, 0.5F, -2.9F, 3.5F, 4.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u13", CubeListBuilder.create().texOffs(32, 26).addBox(-1.75F, 0.5F, -2.9F, 3.5F, 4.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u14", CubeListBuilder.create().texOffs(0, 16).addBox(-2F, 6F, -2F, 4F, 6F, 4F, new CubeDeformation(0.5F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u15", CubeListBuilder.create().texOffs(16, 16).addBox(-2F, 6F, -2F, 4F, 6F, 4F, new CubeDeformation(0.5F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("breasts", CubeListBuilder.create().texOffs(108, 16).addBox(-3.25F, -1.25F, -1.5F, 6F, 3F, 3F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		return LayerDefinition.create(mesh, 128, 128);
+	}
+
+	private static LayerDefinition battleArmourSlim() {
+		MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, true);
+		PartDefinition root = mesh.getRoot();
+		root.clearRecursively();
+		root.getChild("body").addOrReplaceChild("u0", CubeListBuilder.create().texOffs(0, 0).addBox(-4F, 0F, -2F, 8F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u1", CubeListBuilder.create().texOffs(24, 0).addBox(-2F, -2F, -2F, 3F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u2", CubeListBuilder.create().texOffs(38, 0).addBox(-1F, -2F, -2F, 3F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u3", CubeListBuilder.create().texOffs(52, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u4", CubeListBuilder.create().texOffs(68, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u5", CubeListBuilder.create().texOffs(84, 0).addBox(-4F, 0F, -3.5F, 8F, 9F, 1.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u6", CubeListBuilder.create().texOffs(103, 0).addBox(-4F, 0F, 2F, 8F, 9F, 1.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u7", CubeListBuilder.create().texOffs(0, 26).addBox(-4F, 9F, -2F, 8F, 1.5F, 4F, new CubeDeformation(0.6F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u8", CubeListBuilder.create().texOffs(60, 16).addBox(-3F, -3.5F, -2.75F, 4.5F, 3F, 5.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u9", CubeListBuilder.create().texOffs(32, 16).addBox(-2F, 4.5F, -2F, 3F, 5F, 4F, new CubeDeformation(0.6F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u10", CubeListBuilder.create().texOffs(80, 16).addBox(-1.5F, -3.5F, -2.75F, 4.5F, 3F, 5.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u11", CubeListBuilder.create().texOffs(46, 16).addBox(-1F, 4.5F, -2F, 3F, 5F, 4F, new CubeDeformation(0.6F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u12", CubeListBuilder.create().texOffs(24, 26).addBox(-1.75F, 0.5F, -2.9F, 3.5F, 4.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u13", CubeListBuilder.create().texOffs(32, 26).addBox(-1.75F, 0.5F, -2.9F, 3.5F, 4.5F, 0.5F, new CubeDeformation(0F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u14", CubeListBuilder.create().texOffs(0, 16).addBox(-2F, 6F, -2F, 4F, 6F, 4F, new CubeDeformation(0.5F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u15", CubeListBuilder.create().texOffs(16, 16).addBox(-2F, 6F, -2F, 4F, 6F, 4F, new CubeDeformation(0.5F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("breasts", CubeListBuilder.create().texOffs(100, 16).addBox(-3.25F, -1.25F, -1.5F, 6F, 3F, 3F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		return LayerDefinition.create(mesh, 128, 128);
+	}
+
+	private static LayerDefinition paddedSuit() {
+		MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, false);
+		PartDefinition root = mesh.getRoot();
+		root.clearRecursively();
+		root.getChild("body").addOrReplaceChild("u0", CubeListBuilder.create().texOffs(0, 0).addBox(-4F, 0F, -2F, 8F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u1", CubeListBuilder.create().texOffs(24, 0).addBox(-3F, -2F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u2", CubeListBuilder.create().texOffs(40, 0).addBox(-1F, -2F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u3", CubeListBuilder.create().texOffs(56, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u4", CubeListBuilder.create().texOffs(72, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u5", CubeListBuilder.create().texOffs(32, 16).addBox(-4.5F, -2F, -2.5F, 9F, 2.5F, 5F, new CubeDeformation(0.15F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u6", CubeListBuilder.create().texOffs(0, 16).addBox(-3F, 5.5F, -2F, 4F, 4.5F, 4F, new CubeDeformation(0.65F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u7", CubeListBuilder.create().texOffs(16, 16).addBox(-1F, 5.5F, -2F, 4F, 4.5F, 4F, new CubeDeformation(0.65F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u8", CubeListBuilder.create().texOffs(88, 0).addBox(-2F, 6F, -2F, 4F, 6F, 4F, new CubeDeformation(0.6F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u9", CubeListBuilder.create().texOffs(104, 0).addBox(-2F, 6F, -2F, 4F, 6F, 4F, new CubeDeformation(0.6F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("breasts", CubeListBuilder.create().texOffs(60, 16).addBox(-3.25F, -1.25F, -1.5F, 6F, 3F, 3F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		return LayerDefinition.create(mesh, 128, 128);
+	}
+
+	private static LayerDefinition paddedSuitSlim() {
+		MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, true);
+		PartDefinition root = mesh.getRoot();
+		root.clearRecursively();
+		root.getChild("body").addOrReplaceChild("u0", CubeListBuilder.create().texOffs(0, 0).addBox(-4F, 0F, -2F, 8F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u1", CubeListBuilder.create().texOffs(24, 0).addBox(-2F, -2F, -2F, 3F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u2", CubeListBuilder.create().texOffs(38, 0).addBox(-1F, -2F, -2F, 3F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u3", CubeListBuilder.create().texOffs(52, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u4", CubeListBuilder.create().texOffs(68, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u5", CubeListBuilder.create().texOffs(28, 16).addBox(-4.5F, -2F, -2.5F, 9F, 2.5F, 5F, new CubeDeformation(0.15F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u6", CubeListBuilder.create().texOffs(0, 16).addBox(-2F, 5.5F, -2F, 3F, 4.5F, 4F, new CubeDeformation(0.65F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u7", CubeListBuilder.create().texOffs(14, 16).addBox(-1F, 5.5F, -2F, 3F, 4.5F, 4F, new CubeDeformation(0.65F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u8", CubeListBuilder.create().texOffs(84, 0).addBox(-2F, 6F, -2F, 4F, 6F, 4F, new CubeDeformation(0.6F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u9", CubeListBuilder.create().texOffs(100, 0).addBox(-2F, 6F, -2F, 4F, 6F, 4F, new CubeDeformation(0.6F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("breasts", CubeListBuilder.create().texOffs(56, 16).addBox(-3.25F, -1.25F, -1.5F, 6F, 3F, 3F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		return LayerDefinition.create(mesh, 128, 128);
+	}
+
+	private static LayerDefinition striped() {
+		MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, false);
+		PartDefinition root = mesh.getRoot();
+		root.clearRecursively();
+		root.getChild("body").addOrReplaceChild("u0", CubeListBuilder.create().texOffs(0, 0).addBox(-4F, 0F, -2F, 8F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u1", CubeListBuilder.create().texOffs(24, 0).addBox(-3F, -2F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u2", CubeListBuilder.create().texOffs(40, 0).addBox(-1F, -2F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u3", CubeListBuilder.create().texOffs(56, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u4", CubeListBuilder.create().texOffs(72, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u5", CubeListBuilder.create().texOffs(0, 16).addBox(-4F, 9.5F, -2F, 8F, 1F, 4F, new CubeDeformation(0.45F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("breasts", CubeListBuilder.create().texOffs(88, 0).addBox(-3.25F, -1.25F, -1.5F, 6F, 3F, 3F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		return LayerDefinition.create(mesh, 128, 128);
+	}
+
+	private static LayerDefinition stripedSlim() {
+		MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, true);
+		PartDefinition root = mesh.getRoot();
+		root.clearRecursively();
+		root.getChild("body").addOrReplaceChild("u0", CubeListBuilder.create().texOffs(0, 0).addBox(-4F, 0F, -2F, 8F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u1", CubeListBuilder.create().texOffs(24, 0).addBox(-2F, -2F, -2F, 3F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u2", CubeListBuilder.create().texOffs(38, 0).addBox(-1F, -2F, -2F, 3F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u3", CubeListBuilder.create().texOffs(52, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u4", CubeListBuilder.create().texOffs(68, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u5", CubeListBuilder.create().texOffs(102, 0).addBox(-4F, 9.5F, -2F, 8F, 1F, 4F, new CubeDeformation(0.45F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("breasts", CubeListBuilder.create().texOffs(84, 0).addBox(-3.25F, -1.25F, -1.5F, 6F, 3F, 3F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		return LayerDefinition.create(mesh, 128, 128);
+	}
+
+	private static LayerDefinition harlequin() {
+		MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, false);
+		PartDefinition root = mesh.getRoot();
+		root.clearRecursively();
+		root.getChild("body").addOrReplaceChild("u0", CubeListBuilder.create().texOffs(0, 0).addBox(-4F, 0F, -2F, 8F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u1", CubeListBuilder.create().texOffs(24, 0).addBox(-3F, -2F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u2", CubeListBuilder.create().texOffs(40, 0).addBox(-1F, -2F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u3", CubeListBuilder.create().texOffs(56, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u4", CubeListBuilder.create().texOffs(72, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u5", CubeListBuilder.create().texOffs(88, 0).addBox(-5F, -1F, -3F, 10F, 1.5F, 6F, new CubeDeformation(0.1F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("breasts", CubeListBuilder.create().texOffs(0, 16).addBox(-3.25F, -1.25F, -1.5F, 6F, 3F, 3F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		return LayerDefinition.create(mesh, 128, 128);
+	}
+
+	private static LayerDefinition harlequinSlim() {
+		MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, true);
+		PartDefinition root = mesh.getRoot();
+		root.clearRecursively();
+		root.getChild("body").addOrReplaceChild("u0", CubeListBuilder.create().texOffs(0, 0).addBox(-4F, 0F, -2F, 8F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u1", CubeListBuilder.create().texOffs(24, 0).addBox(-2F, -2F, -2F, 3F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u2", CubeListBuilder.create().texOffs(38, 0).addBox(-1F, -2F, -2F, 3F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u3", CubeListBuilder.create().texOffs(52, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u4", CubeListBuilder.create().texOffs(68, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("u5", CubeListBuilder.create().texOffs(84, 0).addBox(-5F, -1F, -3F, 10F, 1.5F, 6F, new CubeDeformation(0.1F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("breasts", CubeListBuilder.create().texOffs(0, 16).addBox(-3.25F, -1.25F, -1.5F, 6F, 3F, 3F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		return LayerDefinition.create(mesh, 128, 128);
+	}
+
+	private static LayerDefinition scaled() {
+		MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, false);
+		PartDefinition root = mesh.getRoot();
+		root.clearRecursively();
+		root.getChild("body").addOrReplaceChild("u0", CubeListBuilder.create().texOffs(0, 0).addBox(-4F, 0F, -2F, 8F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u1", CubeListBuilder.create().texOffs(24, 0).addBox(-3F, -2F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u2", CubeListBuilder.create().texOffs(40, 0).addBox(-1F, -2F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u3", CubeListBuilder.create().texOffs(56, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u4", CubeListBuilder.create().texOffs(72, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u5", CubeListBuilder.create().texOffs(88, 0).addBox(-3.5F, -3F, -2.5F, 5F, 3F, 5F, new CubeDeformation(0.2F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u6", CubeListBuilder.create().texOffs(108, 0).addBox(-1.5F, -3F, -2.5F, 5F, 3F, 5F, new CubeDeformation(0.2F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("breasts", CubeListBuilder.create().texOffs(0, 16).addBox(-3.25F, -1.25F, -1.5F, 6F, 3F, 3F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		return LayerDefinition.create(mesh, 128, 128);
+	}
+
+	private static LayerDefinition scaledSlim() {
+		MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, true);
+		PartDefinition root = mesh.getRoot();
+		root.clearRecursively();
+		root.getChild("body").addOrReplaceChild("u0", CubeListBuilder.create().texOffs(0, 0).addBox(-4F, 0F, -2F, 8F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u1", CubeListBuilder.create().texOffs(24, 0).addBox(-2F, -2F, -2F, 3F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u2", CubeListBuilder.create().texOffs(38, 0).addBox(-1F, -2F, -2F, 3F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_leg").addOrReplaceChild("u3", CubeListBuilder.create().texOffs(52, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("left_leg").addOrReplaceChild("u4", CubeListBuilder.create().texOffs(68, 0).addBox(-2F, 0F, -2F, 4F, 12F, 4F, new CubeDeformation(0.35F)), PartPose.ZERO);
+		root.getChild("right_arm").addOrReplaceChild("u5", CubeListBuilder.create().texOffs(84, 0).addBox(-2.5F, -3F, -2.5F, 4F, 3F, 5F, new CubeDeformation(0.2F)), PartPose.ZERO);
+		root.getChild("left_arm").addOrReplaceChild("u6", CubeListBuilder.create().texOffs(102, 0).addBox(-1.5F, -3F, -2.5F, 4F, 3F, 5F, new CubeDeformation(0.2F)), PartPose.ZERO);
+		root.getChild("body").addOrReplaceChild("breasts", CubeListBuilder.create().texOffs(0, 16).addBox(-3.25F, -1.25F, -1.5F, 6F, 3F, 3F, new CubeDeformation(0.35F)), PartPose.ZERO);
 		return LayerDefinition.create(mesh, 128, 128);
 	}
 }
