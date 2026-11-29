@@ -235,15 +235,20 @@ public final class ComboClashCompat {
 			}
 			long last = lastM1.getLong(state);
 			dashInString = last > 0L && at - last <= STRING_TICKS;
+			long ready = dashReady.getLong(state);
+			if (dashInString && ready > at) {
+				ready = Math.min(ready, ready - dashCooldown.getInt(state) + STRING_DASH_COOLDOWN);
+				dashReady.setLong(state, ready);
+			}
+			if (at < ready) {
+				// still cooling down: no dash, and the swing goes on
+				return;
+			}
 			if (action.get(state) == actionM1) {
 				giveWay(player);
 				cancelAction.invoke(state);
 			}
-			long ready = dashReady.getLong(state);
-			if (dashInString && ready > at) {
-				dashReady.setLong(state, Math.min(ready, ready - dashCooldown.getInt(state) + STRING_DASH_COOLDOWN));
-			}
-			if (dir == 0 && at >= dashReady.getLong(state)) {
+			if (dir == 0) {
 				DASHED_FORWARD.put(player.getUUID(), player.level().getGameTime());
 			}
 		} catch (ReflectiveOperationException | RuntimeException e) {

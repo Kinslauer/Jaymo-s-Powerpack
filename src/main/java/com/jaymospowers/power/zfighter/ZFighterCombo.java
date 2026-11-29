@@ -294,13 +294,19 @@ public final class ZFighterCombo {
 		int serial;
 		/** The blow whose tornado kick has already caught everyone round him (it hits several foes, the ring once). */
 		int ringSerial = -1;
+		/** The blow whose food, mastery and trial count are already paid (it may land on several foes). */
+		int paidSerial = -1;
 	}
 
 	private static final Map<UUID, Clash> CLASH = new HashMap<>();
 	/** A blow is drawn this long, a fourth this long, at Combo Clash's own speed (its blow lands halfway, as ours do). */
 	static final int CLASH_BLOW_TICKS = 10, CLASH_FOURTH_TICKS = 12;
-	/** The running jump kick out of a forward dash: how fast it carries him on (blocks a tick) and the hop into it. */
-	static final double CLASH_DASH_SPEED = 0.5, CLASH_DASH_HOP = 0.3;
+	/**
+	 * The running jump kick out of a forward dash: how fast it carries him on at most (blocks a tick; less as the foe is
+	 * nearer) and the hop into it, kept low so he's down again before the next click (off the ground three ticks, the
+	 * attack key is the air combo's, {@code ComboClashClient}).
+	 */
+	static final double CLASH_DASH_SPEED = 0.5, CLASH_DASH_HOP = 0.12;
 	/** The rising dragon fist as a fourth blow: what's left of the throw along, and the lift (Combo Clash's throw is low). */
 	static final double CLASH_DRAGON_ALONG = 0.5, CLASH_DRAGON_LIFT = 0.55;
 
@@ -344,10 +350,22 @@ public final class ZFighterCombo {
 		boolean fourth = variant >= com.jaymospowers.compat.ComboClashCompat.FOURTH;
 		int move;
 		if (outOfDash && tier >= 1 && player.onGround()) {
-			// the running jump kick, carried on out of the dash
+			// the running jump kick, carried on out of the dash: no further than the foe, never over a ledge
 			move = FLYING_DOUBLE_KICK;
-			Vec3 ahead = Vec3.directionFromRotation(0.0F, player.getYRot());
-			player.setDeltaMovement(player.getDeltaMovement().add(ahead.x * CLASH_DASH_SPEED, CLASH_DASH_HOP, ahead.z * CLASH_DASH_SPEED));
+			LivingEntity foe = inFront(player, far(player));
+			Vec3 dir = foe == null ? Vec3.directionFromRotation(0.0F, player.getYRot()) : foe.position().subtract(player.position());
+			dir = new Vec3(dir.x, 0.0, dir.z);
+			double speed = CLASH_DASH_SPEED;
+			if (foe != null) {
+				double gap = player.position().distanceTo(foe.position()) - foe.getBbWidth() * 0.5;
+				speed = net.minecraft.util.Mth.clamp((gap - STEP_MIN_GAP) / STEP_PROBE, 0.0, CLASH_DASH_SPEED);
+			}
+			if (dir.lengthSqr() < 1.0E-4 || !footing(player, dir.normalize(), speed * HOP_PROBE + player.getBbWidth() * 0.5)) {
+				speed = 0.0;
+			} else {
+				dir = dir.normalize();
+			}
+			player.setDeltaMovement(player.getDeltaMovement().add(dir.x * speed, CLASH_DASH_HOP, dir.z * speed));
 			player.syncVelocity = true;
 		} else {
 			int[] moves = clashMoves(player, tier, fourth);
@@ -391,15 +409,21 @@ public final class ZFighterCombo {
 		int tier = tier(player);
 		Vec3 look = player.getViewVector(1.0F);
 		Vec3 at = target.getBoundingBox().getCenter();
-		if (!player.isCreative()) {
-			player.causeFoodExhaustion(EXHAUSTION);
+		boolean first = clash.paidSerial != clash.serial;
+		if (first) {
+			clash.paidSerial = clash.serial;
+			if (!player.isCreative()) {
+				player.causeFoodExhaustion(EXHAUSTION);
+			}
+			Mastery.used(player);
 		}
-		Mastery.used(player);
 		if (move == CHI_PALM) {
 			chi(level, live, at, look, clash.fourth);
 		}
 		if (clash.fourth) {
-			com.jaymospowers.core.trials.PowerTrials.count(player, "zfighter.finisher", 1);
+			if (first) {
+				com.jaymospowers.core.trials.PowerTrials.count(player, "zfighter.finisher", 1);
+			}
 			if (move == DRAGON_FIST) {
 				// up off the rising fist (Combo Clash's own throw is a low one)
 				com.jaymospowers.compat.ComboClashCompat.knock(target,
@@ -409,6 +433,8 @@ public final class ZFighterCombo {
 			level.sendParticles(ZFighterPower.dust(live), true, false, at.x, at.y, at.z, 16 + 4 * tier, 0.3, 0.3, 0.3, 0.2);
 			Shakes.felt(player, at, 12.0, FINISHER_SHAKE + FINISHER_SHAKE_PER_TIER * tier, Shakes.ticksFor(FINISHER_SHAKE));
 			ZFighterSenses.impactFrame(level, at);
+			// thrown into a wall or the ground, it takes the slam too
+			ZFighterImpact.launched(target, player, (float)fists(player, move) * SLAM_SHARE);
 			return;
 		}
 		if (move == LEG_SWEEP) {

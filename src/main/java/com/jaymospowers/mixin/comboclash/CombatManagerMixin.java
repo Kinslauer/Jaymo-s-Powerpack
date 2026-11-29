@@ -49,14 +49,19 @@ abstract class CombatManagerMixin {
 		return ComboClashCompat.variant(variant);
 	}
 
-	/** The blow's motion: left out when one of our move sets throws it. */
+	/**
+	 * The blow's motion: when one of our move sets throws it, its "give way" goes out in its place, so whatever motion of
+	 * its own was still playing (a dash, a flinch) ends and ours is drawn.
+	 */
 	@WrapOperation(method = START_M1, at = @At(value = "INVOKE",
 		target = "Lcom/comboclash/combat/CombatManager;anim(Lnet/minecraft/world/entity/LivingEntity;Ljava/lang/String;F)V"))
 	private static void jaymospowers$ownSwing(LivingEntity entity, String clip, float rate, Operation<Void> original) {
-		if (!(entity instanceof ServerPlayer player) || !ComboClashCompat.ownSwing(player, rate)) {
-			original.call(entity, clip, rate);
-		}
+		boolean ours = entity instanceof ServerPlayer player && ComboClashCompat.ownSwing(player, rate);
+		original.call(entity, ours ? GIVE_WAY : clip, rate);
 	}
+
+	/** Combo Clash's own "stop the motion" clip name (its clients end whatever is playing on it). */
+	private static final String GIVE_WAY = "!give_way";
 
 	/** Its fourth blow's throw along (its only 1.45 in {@code m1Hit})... */
 	@ModifyConstant(method = M1_HIT, constant = @Constant(doubleValue = 1.45))
