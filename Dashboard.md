@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-11-29 18:14). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-29 21:51). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -61,6 +61,9 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2391 costume fixes - torn cloth keeps the skin hidden, kit pieces tear, four cuts redrawn, the symbiote takes a costume over a minute and wears its emblem (Powers, 2026-11-29)
+- [ ] #2390 one Hands place for everything worn on the hands (Powers, Kingdoms, 2026-11-29)
+- [ ] #2389 pointed hood - hangs over the face (Powers, 2026-11-29)
 - [ ] #2388 costume pieces - a pointed hood, a Scarlet Spider web mask, battle armour on the weighted gi (Powers, 2026-11-29)
 - [ ] #2387 costume redo - every costume piece at the uniforms' quality; costumes tear, break and are mended (Powers, Kingdoms, 2026-11-29)
 - [ ] #2386 Ashen bodies and scattered ash (Kitchen, 2026-11-29)
@@ -118,10 +121,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2327 Rig wrap suit-up - arms out, the suit closes on piece by piece, filmed from the front (Powers, Kingdoms, 2026-11-27)
 - [ ] #2324 no idle camera in bed (Powers, Kingdoms, 2026-11-27)
 - [ ] #2323 webbed tip card, captive escape hints carded (Powers, Kingdoms, 2026-11-27)
-- [ ] #2322 carry more before the pack weighs you down (Powers, Kingdoms, Kitchen, 2026-11-27)
-- [ ] #2321 Ideal, bond and flaw get their own page in the life story (Kingdoms, 2026-11-27)
-- [ ] #2320 Why you're hurt, every time: a line under the crosshair and a mark on the side it came from (Powers, Kingdoms, 2026-11-27)
-- …and 739 older ones.
+- …and 742 older ones.
 
 ## Health
 
