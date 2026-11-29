@@ -9691,3 +9691,10 @@ strongest forms".
   in the trim, long gloves and tall boots in the secondary with trim toe caps. The emblem sits on the plate.
 - Classes: `tools/costume_gen/masks.py`, `tools/costume_gen/cuts.py`, `CostumeModels.emblemLift` (writes `CostumeMesh` and the sheets).
 - Built; not played. Not seen in game: any of the three on a player or MCA body.
+
+## 0.28.79 (2026-11-29): one Hands place for everything worn on the hands (#2390)
+
+- **Hands**: web shooters, hand wraps, cestus, bracers, the Fang Gauntlets, claws and gloves share one place with Kingdoms' gauntlets and hidden blades: the harness tab's Hands (without Kingdoms, a new bauble slot). One at a time; putting another on swaps. The wrist slot keeps the bracelets, not drawn under it. Gloves left in the wrist slot move over, and extras worn from before go to the pack (`baubles/HandPlace`).
+- **Fist weapons worn** fight while the main hand is empty: damage, speed, armour, enchantments, wear, boxing, and the guard on F. Claw forms still need the Fang Gauntlets held.
+- **Drawn clear of armour**: what is on the hands sits out over sleeves; only one thing is drawn there, so a held gauntlet or webbed fists cover it (`HandFit`).
+- Built; not played.

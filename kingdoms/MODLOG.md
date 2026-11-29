@@ -18751,3 +18751,9 @@ Every realm now keeps a patron of its own. A Faith realm keeps the Truth and a h
 - Classes: `TailorCostumes` (mend, by reflection to Powers' `CostumeWear`), `McaCommandMixin`, `McaScreensMixin`,
   `McaTailorButtonMixin`, `TalkFirst`.
 - Built; not played.
+
+## 0.14.38 (2026-11-29): the harness's Hands place takes everything worn on the hands (#2390)
+
+- **Hands** takes gauntlets, hidden blades (one or two: they stack to a pair) and, with Jaymo's Powers, its shooters, fist weapons, claws and gloves. One kind at a time; putting another on swaps. Blades worn with gauntlets from before come off into the pack (`HandPlace`).
+- Hidden blades sit out over sleeves of armour, and hide with the place's square unless a blade is out.
+- Built; not played.
