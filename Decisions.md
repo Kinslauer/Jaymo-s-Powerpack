@@ -1099,6 +1099,7 @@ Andy: "can you make one of these as an example?" Supplied Hand-built starts (adv
 - 2026-11-25 (Andy): fix the penguin NaN log spam (Ambient Creatures' Penguin.travel), "if that would help yes" -> PR #2161, merged.
 
 - 2026-11-28 (Andy): Claude should watch the Deck-hosted server for crashes, diagnose whatever crash occurs, resolve operational issues, or coordinate a code fix and open a PR when necessary. Andy then explicitly directed: "do not delegate anything, handle what i ask you right here"; Claude does the work directly in this session.
+- 2026-11-28 (Andy): write a reusable skill for the Deck crash-response workflow and stop the current response loop for now. Keep the existing fix branch and evidence; no further monitoring or PR action while paused.
 - 2026-11-25 (Andy): the next pbdr starts a NEW WORLD, but only when Andy says go ("something else is coming to master").
 - 2026-11-25 (Andy): for that new-world pbdr, the current world can be deleted ("the current one can be deleted"), not kept as a backup. One-time ruling; the pbdr skill's never-delete rule stands otherwise.
 - 2026-11-25 (Andy): Deck cleanup: emptied Trash, deleted world-backup-2026-11-17-0835 and -11-22-2040, emptied ~/Downloads; kept the shader cache.
