@@ -258,7 +258,7 @@ def peaked_hood():
             cx = (w - 1) / 2
 
             def top(col):
-                return 9 + max(0, 4 - int(abs(col - cx) * 0.8))
+                return 9 + max(0, 2 - int(abs(col - cx) * 0.4))
             if l <= x <= r and top(x) <= y <= b:
                 # just under the edge, the hood's shadow over the eyes, deepest at the top; below it the face
                 return d(P, (24, 40, 64)[y - top(x)]) if y <= top(x) + 2 else None
