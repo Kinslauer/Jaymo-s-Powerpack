@@ -33,6 +33,7 @@ plus costumes tearing in stages and breaking for good, and the symbiote changes.
   plain suit never forms by any path, but its thin armour and big body are unchanged.
 - Not done: hanging flaps at the torn stage (holes only); secondary/trim on the big body; kit pieces don't tear; the
   radial's suit tile still reads the same for a red host.
+- Andy (2026-11-29): the red tears a worn costume off with its tendrils, saying it's inferior: built (WebSymbiote.redShreds).
 - Lore: two `(new)` paragraphs, "Cloth isn't mail" and "The suit it keeps, and the red one that keeps none".
 
 ## Done
