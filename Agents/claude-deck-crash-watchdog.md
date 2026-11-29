@@ -1,0 +1,34 @@
+---
+status: running
+task: Deck server crash watchdog and incident response
+branch:
+with: Youth/Hermes for code fixes
+pr:
+mods:
+versions: Powers 0.28.64 / Kingdoms 0.14.32 / Kitchen 0.7.19 on the Deck
+started: 2026-11-28
+owns:
+  - .tmp/deck-crash-watch/
+---
+
+# Deck server crash watchdog
+
+**Task:** Watch the Jaymo's Powers server on the Steam Deck for crashes, preserve and diagnose incident logs, resolve operational problems, and coordinate a reviewed code fix and PR when needed. Never merge automatically.
+
+## Plan
+
+- Monitor the remote server log and process state without running a second automatic restart loop.
+- Preserve each incident's crash report, rotated log and current log under `.tmp/deck-crash-watch/`.
+- Diagnose the root cause and delegate code work through the project's harness fallback chain.
+- Review evidence and PRs; deploy only with Andy's approval.
+
+## Notes
+
+- At 7:48 PM the server was running and listening on TCP 25565.
+- Youth's `deck_watch.py` / `deck-watch` did not appear in the Deck process list, user crontab, user services or system services. This watcher will observe and diagnose rather than auto-restart.
+- First incident: 7:17 PM server tick crash from `Scavengers$EatMeatGoal.tick` constructing an item particle with an empty stack. Logs preserved under `.tmp/deck-crash-watch/2026-11-28_191727/`; fix task is `scavenger-empty-meat-particle-crash`.
+- T3 `delegate_task` is unavailable in this session and `omni-ai-mcp` failed to connect, so Gemini could not receive the task through either documented route. Hermes is the fallback.
+
+## Done
+
+Monitoring and incident response are active; no fix is merged or deployed yet.
