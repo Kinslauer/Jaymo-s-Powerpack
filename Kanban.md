@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-11-29 23:28). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-29 23:30). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -17,11 +17,11 @@ kanban-plugin: board
 - [ ] [[Inbox/bleed-out-coma|bleed-out-coma]] · for 💻 Odysseus · open
 - [ ] [[Inbox/bleed-out-npc-items|bleed-out-npc-items]] · for 💻 Odysseus · open
 - [ ] [[Inbox/blood-awakening-per-blood-build|blood-awakening-per-blood-build]] · for 💻 Odysseus · open
+- [ ] [[Inbox/gore-6-ash-unmaking|gore-6-ash-unmaking]] · for 💻 Odysseus · open
 - [ ] [[Inbox/hunters-road-5-models|hunters-road-5-models]] · for 💻 Odysseus · open
 - [ ] [[Inbox/hunters-road-8-models|hunters-road-8-models]] · for 💻 Odysseus · open
 - [ ] [[Inbox/structures-4-mohknee|structures-4-mohknee]] · for 💻 Odysseus · open
 - [ ] [[Inbox/theo-combat-final-hit-knockback|theo-combat-final-hit-knockback]] · for 💻 Odysseus · open
-- [ ] [[Inbox/gore-6-ash-unmaking|gore-6-ash-unmaking]] · for 💻 Odysseus · open
 - [ ] [[Inbox/zfighter-heritage-beams-into-combos|zfighter-heritage-beams-into-combos]] · for 💻 Odysseus · open
 
 
@@ -39,9 +39,9 @@ kanban-plugin: board
 ## In review
 
 - [ ] [[Inbox/changeling-voice-mimic|changeling-voice-mimic]] · codex · #2248 · in-review
-- [ ] [[Inbox/underground-stoneborn-goblin-villages|underground-stoneborn-goblin-villages]] · codex · #2249 · in-review
 - [ ] [[Inbox/gore-4-head-to-toe-split|gore-4-head-to-toe-split]] · 💻 Odysseus · #2396 · in-review
 - [ ] [[Inbox/gore-5-living-guts|gore-5-living-guts]] · 💻 Odysseus · #2398 · in-review
+- [ ] [[Inbox/underground-stoneborn-goblin-villages|underground-stoneborn-goblin-villages]] · codex · #2249 · in-review
 
 
 ## Needs Andy
