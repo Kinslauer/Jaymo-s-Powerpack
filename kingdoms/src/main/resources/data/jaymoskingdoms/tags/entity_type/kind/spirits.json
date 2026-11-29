@@ -57,6 +57,10 @@
     {
       "id": "jaymospowers:flux_wisp",
       "required": false
+    },
+    {
+      "id": "jaymoskingdoms:fog_wight",
+      "required": false
     }
   ]
 }

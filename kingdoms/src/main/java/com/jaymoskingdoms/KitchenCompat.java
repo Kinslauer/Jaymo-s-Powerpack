@@ -429,7 +429,7 @@ public final class KitchenCompat {
 	}
 
 	/** (0.7.312) Any Kitchen corpse. */
-	static boolean isCorpse(Entity entity) {
+	public static boolean isCorpse(Entity entity) {
 		return CORPSE != null && CORPSE.isInstance(entity);
 	}
 
