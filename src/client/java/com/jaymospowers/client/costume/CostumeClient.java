@@ -72,6 +72,14 @@ public final class CostumeClient {
 	 * is dyed in, the costume's primary ({@link #bigTint}).
 	 */
 	public static final RenderStateDataKey<Integer> BIG = RenderStateDataKey.create(() -> "jaymospowers:costume_big_body");
+	/**
+	 * While a symbiote is becoming its host's costume (Costume.ADOPTING): how far, 0-1. The costume forms over its own
+	 * suit part by part (the body, then the arms, the legs and the head last: {@link #ADOPT_ORDER}), the goo under it.
+	 */
+	static final RenderStateDataKey<Float> ADOPT = RenderStateDataKey.create(() -> "jaymospowers:costume_adopt");
+	/** When each of a worn model's parts starts forming (body, right arm, left arm, head, right leg, left leg) and how long it takes, as shares of the whole. */
+	private static final float[] ADOPT_ORDER = {0.0F, 0.22F, 0.3F, 0.72F, 0.46F, 0.54F};
+	private static final float ADOPT_SPAN = 0.26F;
 
 	/** While the designer draws its preview: the design shown on the local player in place of what they wear. */
 	private static @Nullable CostumeDesign preview;
@@ -149,7 +157,18 @@ public final class CostumeClient {
 		CostumeDesign own = entity instanceof Player p ? Costume.worn(p) : null;
 		state.setData(BIG, own != null && own.organic() && Costume.symbioteShape((Player)entity)
 			? 0xFF000000 | own.primary().getTextureDiffuseColor() : null);
-		if (design != null && entity instanceof Player bonded && Costume.symbioteShape(bonded)) {
+		state.setData(ADOPT, null);
+		float adopting = entity instanceof Player bonded ? Costume.adoption(bonded) : -1.0F;
+		if (design != null && design != preview && adopting >= 0.0F && entity instanceof Player bonded && Costume.symbioteShape(bonded)) {
+			// becoming the costume (Costume.ADOPTING): itself until it begins, then the costume forming over it bit by bit
+			WebSuitGrowth.Growth growth = state.getData(WebSuitGrowth.KEY);
+			if (growth == null && state.getData(WebSymbioteClient.SUIT) == null || adopting <= 0.0F || WebSuitGrowth.bigBody(state)) {
+				design = null;
+			} else {
+				shape = true;
+				state.setData(ADOPT, adopting);
+			}
+		} else if (design != null && entity instanceof Player bonded && Costume.symbioteShape(bonded)) {
 			// a symbiote's host: the costume is its suit's shape, there only while the suit is
 			WebSuitGrowth.Growth growth = state.getData(WebSuitGrowth.KEY);
 			if (growth == null && state.getData(WebSymbioteClient.SUIT) == null) {
@@ -224,8 +243,9 @@ public final class CostumeClient {
 		if (state.getData(XenoformClient.FORM) != null) {
 			return true;
 		}
-		if (forming(state)) {
-			// the symbiote's suit in the costume's shape, being called or withdrawn: laid over the goo as it goes
+		if (forming(state) || state.getData(ADOPT) != null) {
+			// the symbiote's suit in the costume's shape, being called or withdrawn (or becoming the costume at all): laid
+			// over the goo as it goes
 			return false;
 		}
 		if (state.getData(WebSymbioteClient.SUIT) != null || state.getData(WebSuitGrowth.KEY) != null) {
@@ -248,6 +268,14 @@ public final class CostumeClient {
 	 * leg, left leg, as the plain suit's are), else null.
 	 */
 	static float @Nullable [] laid(AvatarRenderState state) {
+		Float adopting = state.getData(ADOPT);
+		if (adopting != null && adopting < 1.0F) {
+			float[] laid = new float[ADOPT_ORDER.length];
+			for (int i = 0; i < laid.length; i++) {
+				laid[i] = net.minecraft.util.Mth.clamp((adopting - ADOPT_ORDER[i]) / ADOPT_SPAN, 0.0F, 1.0F);
+			}
+			return laid;
+		}
 		return forming(state) ? WebSuitGrowth.suitLaid(state.getData(WebSuitGrowth.KEY)) : null;
 	}
 
@@ -355,24 +383,25 @@ public final class CostumeClient {
 			int[] colours = {0xFF000000 | design.primary().getTextureDiffuseColor(), 0xFF000000 | design.secondary().getTextureDiffuseColor(),
 				0xFF000000 | design.trim().getTextureDiffuseColor(), -1};
 			if (kit.gloves() != CostumeKit.Gloves.NONE) {
-				piece(models, CostumeModels.kitKey(kit.gloves(), false), slim, colours, poseStack, collector, lightCoords, state);
+				piece(models, CostumeModels.kitKey(kit.gloves(), false), slim, colours, design.tear(), poseStack, collector, lightCoords, state);
 			}
 			if (kit.boots() != CostumeKit.Boots.NONE) {
-				piece(models, CostumeModels.kitKey(kit.boots()), false, colours, poseStack, collector, lightCoords, state);
+				piece(models, CostumeModels.kitKey(kit.boots()), false, colours, design.tear(), poseStack, collector, lightCoords, state);
 			}
 			if (kit.belt() != CostumeKit.Belt.NONE) {
-				piece(models, CostumeModels.kitKey(kit.belt()), false, colours, poseStack, collector, lightCoords, state);
+				piece(models, CostumeModels.kitKey(kit.belt()), false, colours, design.tear(), poseStack, collector, lightCoords, state);
 			}
 			if (kit.helm() != CostumeKit.Helm.NONE) {
-				piece(models, CostumeModels.kitKey(kit.helm()), false, colours, poseStack, collector, lightCoords, state);
+				piece(models, CostumeModels.kitKey(kit.helm()), false, colours, design.tear(), poseStack, collector, lightCoords, state);
 			}
 			if (kit.fins() != CostumeKit.Fins.NONE) {
-				piece(models, CostumeModels.kitKey(kit.fins()), false, colours, poseStack, collector, lightCoords, state);
+				piece(models, CostumeModels.kitKey(kit.fins()), false, colours, design.tear(), poseStack, collector, lightCoords, state);
 			}
 		}
 
-		private static void piece(CostumeModels.Set models, String key, boolean slim, int[] colours, PoseStack poseStack, SubmitNodeCollector collector, int lightCoords,
-				AvatarRenderState state) {
+		/** A kit piece in every pass it has, torn to {@code torn} (CostumeWear's stage) where it's cloth or leather. */
+		private static void piece(CostumeModels.Set models, String key, boolean slim, int[] colours, int torn, PoseStack poseStack, SubmitNodeCollector collector,
+				int lightCoords, AvatarRenderState state) {
 			CostumeModels.Worn model = models.kit(slim ? key + "_slim" : key);
 			if (model == null) {
 				return;
@@ -381,8 +410,8 @@ public final class CostumeClient {
 			String texture = slim ? key + "_slim" : key;
 			for (int i = 0; i < CostumeModels.PASS_NAMES.length; i++) {
 				if ((channels >> i & 1) != 0) {
-					renderColoredCutoutModel(model, CostumeModels.kitTexture(texture, CostumeModels.PASS_NAMES[i]), poseStack, collector, lightCoords, state,
-						colours[i], 1);
+					renderColoredCutoutModel(model, CostumeTears.texture(CostumeModels.kitTexture(texture, CostumeModels.PASS_NAMES[i]), torn), poseStack,
+						collector, lightCoords, state, colours[i], 1);
 				}
 			}
 		}
@@ -426,7 +455,8 @@ public final class CostumeClient {
 				hand.visible = true;
 				for (int i = 0; i < CostumeModels.PASS_NAMES.length; i++) {
 					if ((CostumeModels.channels(key) >> i & 1) != 0) {
-						collector.submitModelPart(hand, poseStack, RenderTypes.entityCutout(CostumeModels.kitTexture(texture, CostumeModels.PASS_NAMES[i])), light,
+						collector.submitModelPart(hand, poseStack,
+							RenderTypes.entityCutout(CostumeTears.texture(CostumeModels.kitTexture(texture, CostumeModels.PASS_NAMES[i]), design.tear())), light,
 							OverlayTexture.NO_OVERLAY, null, sleeveColours[i]);
 					}
 				}

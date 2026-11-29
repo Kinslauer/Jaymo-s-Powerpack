@@ -639,7 +639,9 @@ def preview(built, looks, out):
 
 # ---- tears (CostumeWear): where each sheet rips, stage by stage ------------------------------------------------------
 # One <piece>_tears.png per sheet: each texel's red channel is TEAR_STEP times the stage at which it rips (1 frayed,
-# 2 torn, 3 shredded), 0 where it never does. Only cloth rips (the dyed passes); leather, steel, brass and mail never
+# 2 torn, 3 shredded), 0 where it never does; its green channel is 255 where the texel is on a box over the skin (a
+# base box), whose rips open onto the cloth's dark inside instead of a gap (CostumeTears), so the skin stays hidden
+# under the whole part and can't clip through it in motion (CostumeCover). Only cloth rips (the dyed passes); leather, steel, brass and mail never
 # do. The rips are fixed shapes at fixed places, never speckle: small notches at hems, elbows, knees and the shoulder
 # seams first, then larger rips across a face, then more and wider.
 
@@ -710,7 +712,7 @@ def tear_mask(cubes, images, uv=(UV, UV)):
                         if abs(x - sx) / (rx + 0.5) + abs(y - sy) / (ry + 0.5) <= 1.0 + jag:
                             stage = st if stage == 0 else min(stage, st)
                     if stage:
-                        out.putpixel((px, py), (stage * TEAR_STEP, 0, 0, 255))
+                        out.putpixel((px, py), (stage * TEAR_STEP, 255 if c.base is not None else 0, 0, 255))
     return out if any_cloth else None
 
 
@@ -725,7 +727,8 @@ def save_tears(mask, kind, name):
 
 
 def coverage_torn(cubes, images, mask, stage):
-    """coverage() with what has ripped by stage cut away."""
+    """coverage() with what has ripped by stage cut away. A rip in a base box opens onto the cloth's dark inside, not a
+    gap (tear_mask's green), so it never uncovers the skin: a torn costume covers what it did whole."""
     if mask is None or stage < OPEN:
         return coverage(cubes, images)
     bits = 0
@@ -737,7 +740,8 @@ def coverage_torn(cubes, images, mask, stage):
             for y in range(fh):
                 for x in range(fw):
                     px, py = fx + x, fy + y
-                    torn = mask.getpixel((px, py))[3] and mask.getpixel((px, py))[0] // TEAR_STEP <= stage
+                    m = mask.getpixel((px, py))
+                    torn = m[3] and m[0] // TEAR_STEP <= stage and not m[1]
                     if torn or not any(images[p].getpixel((px, py))[3] for p in PASSES):
                         whole = False
                         break

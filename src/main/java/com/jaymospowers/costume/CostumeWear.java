@@ -42,8 +42,8 @@ import org.jspecify.annotations.Nullable;
  * <li>Mended before then ({@link #mend}): at a Costume Table yourself, for string and wool by how torn it is, or by a
  * tailor through talk (Jaymo's Kingdoms' {@code TailorCostumes}, for a fee). Never mid-fight, as armour
  * ({@link ArmourWear#inCombat}).</li>
- * <li>A costume a symbiote has made its suit ({@link CostumeDesign#organic}: put on through its wheel, the black and
- * white ones only) is no cloth: it never tears, and the rips it had close up, a stage at a time, while the suit is on
+ * <li>A costume a symbiote has made its suit ({@link CostumeDesign#organic}: the black and white ones only; one put on
+ * after it bonded at once, one worn when it bonded over a minute, Costume.ADOPTING) is no cloth: it never tears, and the rips it had close up, a stage at a time, while the suit is on
  * ({@link #KNIT_EVERY}). Only on such a host ({@link #living}): taken off and worn by anyone else it is cloth again.</li>
  * </ul>
  * Not the Rig: its pieces are armour items, worn and mended by {@link ArmourWear}.
@@ -76,6 +76,11 @@ public final class CostumeWear {
 			if (server.getTickCount() % KNIT_EVERY == 0) {
 				for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 					knit(player);
+				}
+			}
+			if (server.getTickCount() % Costume.ADOPT_CHECK_TICKS == 0) {
+				for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+					Costume.adoptTick(player);
 				}
 			}
 		});
@@ -218,7 +223,8 @@ public final class CostumeWear {
 	 * its shape (taken off and handed to someone else, it's only cloth in its shape, and tears and is mended like any).
 	 */
 	static boolean living(ServerPlayer player, CostumeDesign worn) {
-		return worn.organic() && Costume.symbioteShape(player);
+		// (one it is still becoming is part of it too: Costume.ADOPTING)
+		return (worn.organic() || player.getAttached(Costume.ADOPTING) != null) && Costume.symbioteShape(player);
 	}
 
 	/** A symbiote's suit knits its rips closed while it is on. */

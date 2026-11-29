@@ -106,14 +106,18 @@ To build:
 6. **A costume the symbiote takes becomes its suit** (Andy, 2026-11-29: "they can mend the suit, as it is now made of
    the organic material"; "it doesnt break, it becomes that user's suit when equipped on the wheel, their large suit
    should also adapt the colors"):
-   - Once a bonded host puts the suit on through the symbiote's radial wheel (`WebSymbioteScreen`, X) while wearing a
-     costume, that costume is the symbiote's own suit from then on: no longer cloth, so it **never breaks**, and any
-     rips it had close by themselves over time, stage by stage, while the suit is on (`Costume.symbioteShape`,
-     `Costume.shown`). Mark it on the costume, so it stays the host's symbiote suit after the suit is withdrawn.
-   - **The big suit** (the swollen body: `WebSymbiote.bulked`, drawn by `WebSuitGrowth`, `WebSymbioteLayer`,
-     `WebSymbioteHand`, with `WebBrute`'s moves) **takes the costume's colours**: its primary, secondary and trim in
-     place of the strain's plain black. Today `Costume.shown` returns nothing while bulked, so the big body shows none
-     of the costume.
+   - **Superseded (Andy, 2026-11-29, later):** not by the wheel. "It should adopt the style if you equip it after
+     acquiring the symbiote, so the first encounter always involves it engulfing you, suit included. if you encounter it
+     wearing a suit, it will first materialize as itself, then form bit by bit into your costume. commenting over time,
+     the whole process taking about a minute." Built: a costume put on while bonded is taken at once
+     (`Costume.adopt`); one worn when it bonds is taken over `Costume.ADOPT_TICKS` (`Costume.ADOPTING`, three lines on
+     the way and one at the end), the costume forming over the goo body first, the head last (`CostumeClient.ADOPT`).
+     Once taken it is the symbiote's own suit (`organic`): it **never breaks**, and its rips close while the suit is on.
+   - **The big suit and tendrils** (Andy, later): "the suit and tendrils should take the secondary and trim colors,
+     accenting an insignia in their color, but remaining mostly black or white respectively"; "the insignia should take
+     whatever the player made for their costume and enlargen it across the chest, default web users or possessed mobs
+     get nothing still". Mockups shown to Andy; **not built yet** (today the big body is tinted the costume's primary:
+     `CostumeClient.BIG`, which this replaces).
    - **Only the black and white strains** (`WebSymbioteStrain.BLACK`, `WHITE`; Andy, 2026-11-29: "this is only for the
      white and black symbiotes, the red should no longer have a small suit, just utilizing tendrils, and the red body
      stays as is").

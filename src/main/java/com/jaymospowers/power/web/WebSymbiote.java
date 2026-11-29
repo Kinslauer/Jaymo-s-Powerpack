@@ -2447,6 +2447,13 @@ public final class WebSymbiote {
 		live.bondTicks = BOND_TICKS;
 		live.bondFrom = from;
 		live.suitDebutUntil = player.level().getGameTime() + BOND_TICKS + SUIT_DEBUT_TICKS;
+		if (strain != WebSymbioteStrain.RED && com.jaymospowers.costume.Costume.worn(player) != null) {
+			// (Andy, 2026-11-29) in a costume: it covers you as itself first, then becomes the costume bit by bit over about a
+			// minute, saying what it makes of it (Costume.ADOPTING); its suit stays on you while it does
+			long start = live.suitDebutUntil;
+			com.jaymospowers.costume.Costume.beginAdopting(player, start);
+			live.suitDebutUntil = start + com.jaymospowers.costume.Costume.ADOPT_TICKS;
+		}
 		live.engulfed = false;
 		live.craving = false;
 		live.burning = false;
@@ -4762,8 +4769,6 @@ public final class WebSymbiote {
 				player.removeAttached(WebSymbioteBond.FACE);
 				// (the tendrils stay as they are: they work over any suit, or none)
 				set(player, state.withFlag(WebSymbioteState.SUIT, true));
-				// a costume worn under it is its suit from now on: organic, never torn, mended as it's worn (CostumeWear)
-				com.jaymospowers.costume.Costume.claimBySymbiote(player);
 				// put on by hand (for the manual-equip animation; see DONNED)
 				player.setAttached(DONNED, level.getGameTime());
 				level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SLIME_BLOCK_PLACE, SoundSource.PLAYERS, 0.8F, 0.6F);

@@ -164,7 +164,7 @@ def web_eye(x, y):
 
 
 def web_mask():
-    """Web (Andy, 2026-11-29: "more like scarlet spider, so no more webbing ... instead just exaggerating the eyes"): a
+    """Web (Andy, 2026-11-29: "no more webbing ... instead just exaggerating the eyes"): a
     plain full mask in the primary, two big white lenses swept up at the outside, narrowing toward the nose, in thick
     black rims (both undyed); a seam over the crown and down the back."""
     def z(face, x, y, w, h):
