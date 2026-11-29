@@ -1,9 +1,9 @@
 ---
-updated: 2026-11-29 00:05
+updated: 2026-11-29 00:08
 ---
 # Open PRs
 
-12 open, as of 2026-11-29 00:05. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+13 open, as of 2026-11-29 00:08. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#2209](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2209) Structures 1: siege camps spawn in groups; muster period; supply-dependent sieges; victor takes all
@@ -64,4 +64,9 @@ Andy merges only on "merge", one at a time.
 ## [#2361](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2361) block-choice-box: Remove cooking blocks from Carry On no-lift and add choice box
 - **Branch:** `claude/block-choice-box` · **Updated:** 2026-11-28 (today)
 - **Checks:** ✅ 5 passed
+- **Agent:** no agent note
+
+## [#2369](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2369) Sneak-click a liftable block for a choice box: Use (bake) / Lift
+- **Branch:** `sneak-click-choice-box` · **Updated:** 2026-11-29 (today)
+- **Checks:** ⏳ 4 of 4 running
 - **Agent:** no agent note
