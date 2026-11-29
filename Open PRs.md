@@ -1,9 +1,9 @@
 ---
-updated: 2026-11-28 18:32
+updated: 2026-11-28 19:43
 ---
 # Open PRs
 
-15 open, as of 2026-11-28 18:32. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+12 open, as of 2026-11-28 19:43. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#2209](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2209) Structures 1: siege camps spawn in groups; muster period; supply-dependent sieges; victor takes all
@@ -65,18 +65,3 @@ Andy merges only on "merge", one at a time.
 - **Branch:** `claude/block-choice-box` · **Updated:** 2026-11-28 (today)
 - **Checks:** ✅ 5 passed
 - **Agent:** no agent note
-
-## [#2364](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2364) Frostborn troopers are MCA people of the Frostborn blood
-- **Branch:** `frostborn-troopers-mca` · **Updated:** 2026-11-28 (today)
-- **Checks:** ✅ 5 passed
-- **Agent:** [[frostborn-troopers-mca]]
-
-## [#2366](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2366) Kingdoms: every non-boss folk is an MCA villager
-- **Branch:** `kingdoms/folk-to-mca-sweep` · **Updated:** 2026-11-28 (today)
-- **Checks:** ✅ 5 passed
-- **Agent:** [[folk-to-mca-sweep]]
-
-## [#2367](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2367) A held roll slides straight onto the belly, MGSV-style
-- **Branch:** `claude/roll-into-prone` · **Updated:** 2026-11-28 (today)
-- **Checks:** ✅ 5 passed
-- **Agent:** [[roll-into-prone]]
