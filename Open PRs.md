@@ -1,9 +1,9 @@
 ---
-updated: 2026-11-29 06:15
+updated: 2026-11-29 11:21
 ---
 # Open PRs
 
-14 open, as of 2026-11-29 06:15. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+15 open, as of 2026-11-29 11:21. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#2209](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2209) Structures 1: siege camps spawn in groups; muster period; supply-dependent sieges; victor takes all
@@ -19,27 +19,27 @@ Andy merges only on "merge", one at a time.
 ## [#2217](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2217) Structures 6: stable, mine and farm (Kingdoms)
 - **Branch:** `claude/structures-6-stable-mine-farm` · **Updated:** 2026-11-27 (2 days ago)
 - **Checks:** ✅ 5 passed
-- **Agent:** [[structures-6-stable-mine-farm]]
+- **Agent:** no agent note
 
 ## [#2245](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2245) Hollow captains: 12 per player, own ladders, intersecting captains
 - **Branch:** `claude/hollow-captains-fix` · **Updated:** 2026-11-27 (2 days ago)
 - **Checks:** ❌ failing: Build Kingdoms
-- **Agent:** [[hollow-captains-fix]]
+- **Agent:** no agent note
 
 ## [#2248](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2248) Let changelings mimic players' voices while stalking
 - **Branch:** `t3/changeling-voice-mimic` · **Updated:** 2026-11-26 (2 days ago)
 - **Checks:** ✅ 5 passed
-- **Agent:** [[changeling-voice-mimic]]
+- **Agent:** no agent note
 
 ## [#2249](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2249) docs: plan underground Stoneborn holds and goblin villages
 - **Branch:** `codex/underground-settlements-plan` · **Updated:** 2026-11-26 (2 days ago)
 - **Checks:** ✅ 5 passed
-- **Agent:** [[codex-underground-settlements-plan]]
+- **Agent:** no agent note
 
 ## [#2250](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2250) Allow rare mainland villages and surface structures on Mohknee (structures-4-mohknee PR 1)
 - **Branch:** `t3/mohknee-rare-structure-starts` · **Updated:** 2026-11-26 (2 days ago)
 - **Checks:** ✅ 5 passed
-- **Agent:** [[mohknee-rare-structure-starts]]
+- **Agent:** no agent note
 
 ## [#2251](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2251) Blood Awakening per-blood upgrades, Patch 1 (Plain, Mountain & Elemental/Sky)
 - **Branch:** `t3/blood-awakening-per-blood-patch-1` · **Updated:** 2026-11-26 (2 days ago)
@@ -74,4 +74,9 @@ Andy merges only on "merge", one at a time.
 ## [#2373](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2373) Combo Clash: softer finisher, dashes cancel, Z Fighter moves in the 4-hit string
 - **Branch:** `claude/combo-clash-string-rework` · **Updated:** 2026-11-29 (today)
 - **Checks:** ✅ 5 passed
+- **Agent:** no agent note
+
+## [#2374](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2374) Z Fighter: X screen no longer crashes on the Strike stat
+- **Branch:** `fix/zfighter-training-strike-crash` · **Updated:** 2026-11-29 (today)
+- **Checks:** ❌ failing: Change notes, libs jars, item models
 - **Agent:** no agent note
