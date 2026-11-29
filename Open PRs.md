@@ -1,9 +1,9 @@
 ---
-updated: 2026-11-29 19:16
+updated: 2026-11-29 19:28
 ---
 # Open PRs
 
-16 open, as of 2026-11-29 19:16. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+15 open, as of 2026-11-29 19:28. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#2209](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2209) Structures 1: siege camps spawn in groups; muster period; supply-dependent sieges; victor takes all
@@ -62,7 +62,7 @@ Andy merges only on "merge", one at a time.
 - **Agent:** no agent note
 
 ## [#2361](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2361) block-choice-box: Remove cooking blocks from Carry On no-lift and add choice box
-- **Branch:** `claude/block-choice-box` · **Updated:** 2026-11-28 (today)
+- **Branch:** `claude/block-choice-box` · **Updated:** 2026-11-28 (1 day ago)
 - **Checks:** ✅ 5 passed
 - **Agent:** no agent note
 
@@ -73,11 +73,6 @@ Andy merges only on "merge", one at a time.
 
 ## [#2374](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2374) Z Fighter: X screen no longer crashes on the Strike stat
 - **Branch:** `fix/zfighter-training-strike-crash` · **Updated:** 2026-11-29 (today)
-- **Checks:** ✅ 5 passed
-- **Agent:** no agent note
-
-## [#2385](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2385) Costume and Rig overhaul: three uniforms, clean cloth, a sharper Rig
-- **Branch:** `ccr-c064377e-3a10eh` · **Updated:** 2026-11-29 (today)
 - **Checks:** ✅ 5 passed
 - **Agent:** no agent note
 
