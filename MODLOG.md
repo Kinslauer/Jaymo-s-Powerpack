@@ -9678,3 +9678,16 @@ strongest forms".
   `SUIT_DENSITY`), `gen_rig_frames.py`, `gen_rig_paint.py`, `gen_rig_finishes.py`.
 - Built; not played. Not seen in game: the uniforms on MCA bodies, slim arms, the first-person sleeves, armour stands
   and corpses (they all go through the same draw), and the Rig's Forge paints over the new sheets.
+
+## 0.28.78 (2026-11-29): costume pieces - a pointed hood, a Scarlet Spider web mask, battle armour on the weighted gi (#2388)
+
+- **The Peaked Hood is now the Pointed Hood**: Kingdoms' harness hood made a costume piece, deep enough to go over a
+  helm, the face open in a shadowed rim, pleated cloth, its point hanging down behind and a short cape over the
+  shoulders, all in the costume's primary.
+- **The Web Mask** loses its webbing (Andy: it looked like a cross): a plain mask in the primary with two big white
+  lenses swept up at the outside and narrowing toward the nose, in thick black rims, like the Scarlet Spider's.
+- **The Weighted Gi is battle armour now** (Andy: "more like saiyan battle armor"): a fitted undersuit in the primary,
+  a hard chest plate rounded over the chest in the secondary, shoulder straps and a banded skirt of plates at the waist
+  in the trim, long gloves and tall boots in the secondary with trim toe caps. The emblem sits on the plate.
+- Classes: `tools/costume_gen/masks.py`, `tools/costume_gen/cuts.py`, `CostumeModels.emblemLift` (writes `CostumeMesh` and the sheets).
+- Built; not played. Not seen in game: any of the three on a player or MCA body.
