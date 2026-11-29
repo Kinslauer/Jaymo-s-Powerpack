@@ -131,6 +131,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		SitePlans.register();
 		// (0.7.578) the cafe: menu boards, customers, the innkeeper's trade
 		CafeBoard.register();
+		// a ruler vaporized by Jaymo's Powers: their ashes in an urn, fetched home and buried
+		AshUrns.register();
 		// the armillary sphere: an observatory instrument that reads the discovered sky
 		com.jaymoskingdoms.astronomy.ArmillarySphereBlock.register();
 		// the scrying orb: a crystal orb on a stand for place-scrying

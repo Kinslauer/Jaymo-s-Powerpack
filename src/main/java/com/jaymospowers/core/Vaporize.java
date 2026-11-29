@@ -39,8 +39,8 @@ import org.jspecify.annotations.Nullable;
  * </ul>
  * It's a gib: the body is dead and never downed. Never Stoneborn; bosses only with {@code gore_bosses=true}
  * ({@link Dismember#gibsBoss}); people and things built like them only (their parts are what crumbles,
- * {@link Dismember#canLoseParts}). A realm's ruler is never vaporized until their ash can be recovered in an urn (Andy:
- * "Ash in an urn"): they die as anyone else does, and their body is brought home.
+ * {@link Dismember#canLoseParts}). A realm's ruler leaves their ashes in an urn where they fell (Andy: "Ash in an urn"), which
+ * their people fetch home and bury as they would the body (Jaymo's Kingdoms' {@code AshUrns}).
  */
 public final class Vaporize {
 	/** Attacks of energy: ki, fire and sun magic, Darktide's Dawn, lightning ({@code data/jaymospowers/tags/damage_type/energy.json}). */
@@ -103,7 +103,7 @@ public final class Vaporize {
 	 */
 	public static boolean takes(LivingEntity target, DamageSource source, float amount) {
 		if (!(target.level() instanceof ServerLevel level) || !Dismember.canLoseParts(target) || BlastGore.stone(target)
-			|| !Dismember.gibsBoss(target) || target instanceof Player p && (p.isCreative() || p.isSpectator()) || ruler(target)) {
+			|| !Dismember.gibsBoss(target) || target instanceof Player p && (p.isCreative() || p.isSpectator())) {
 			return false;
 		}
 		if (!(striking != null || fourAttacks(source) || energyOverkill(target, source, amount))) {
@@ -111,6 +111,8 @@ public final class Vaporize {
 		}
 		target.setAttached(VAPOR, level.getGameTime());
 		target.addTag(TAG);
+		// a realm's ruler leaves their ashes in an urn, for their people to bring home and bury (Jaymo's Kingdoms)
+		rulerAshes(target);
 		MARKED.put(target, level.getGameTime());
 		level.playSound(null, target.getX(), target.getY(0.5), target.getZ(), SoundEvents.FIRE_EXTINGUISH, SoundSource.HOSTILE, 1.0F, 0.6F);
 		level.playSound(null, target.getX(), target.getY(0.5), target.getZ(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.HOSTILE, 1.0F, 0.7F);
@@ -144,10 +146,9 @@ public final class Vaporize {
 		return amount - left >= Math.max(OVERKILL_LEAST, target.getMaxHealth() * OVERKILL_SHARE);
 	}
 
-	/** A realm's ruler (Jaymo's Kingdoms, by name): their body is always brought home, so none is unmade. */
-	private static boolean ruler(LivingEntity target) {
-		return Boolean.TRUE.equals(com.jaymospowers.compat.KingdomsCompat.call("RoyalRemains", "ruler", new Class<?>[] {Entity.class},
-			Boolean.FALSE, target));
+	/** A realm's ruler (Jaymo's Kingdoms, by name): an urn of their ashes stands where they fell ({@code AshUrns#fell}). */
+	private static void rulerAshes(LivingEntity target) {
+		com.jaymospowers.compat.KingdomsCompat.call("AshUrns", "fell", new Class<?>[] {Entity.class}, Boolean.FALSE, target);
 	}
 
 	/** As {@link #strike}, for a blow whose answer (whether it landed) the caller needs. */

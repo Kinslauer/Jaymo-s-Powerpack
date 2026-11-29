@@ -770,6 +770,44 @@ public final class Bearers {
 		JaymosKingdoms.LOGGER.debug("{} buried in {}'s graveyard at {}", d.dead.name().getString(), f.name(), head);
 	}
 
+	/**
+	 * (Andy, 2026-11-29: "Ash in an urn") A ruler's ashes ({@link AshUrns}), brought by {@code bearer}, buried as their body
+	 * would be: in the next grave of {@code f}'s graveyard, under its headstone with a candle lit on it, the urn set on the
+	 * grave; written down and mourned. False with no ground for a grave.
+	 */
+	static boolean buryUrn(ServerLevel level, Faction f, PathfinderMob bearer, Dead dead, long now) {
+		BlockPos head = slot(level, f);
+		if (head == null) {
+			return false;
+		}
+		BlockPos plot = plot(head);
+		RandomSource random = level.getRandom();
+		BlockState ground = level.getBlockState(plot.below());
+		if (diggable(ground)) {
+			level.setBlock(plot.below(), Blocks.COARSE_DIRT.defaultBlockState(), Block.UPDATE_ALL);
+		}
+		if (!level.getBlockState(plot).isAir() && level.getBlockState(plot).canBeReplaced()) {
+			level.setBlock(plot, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+		}
+		if (level.getBlockState(plot).isAir()) {
+			level.setBlock(plot, AshUrns.URN.defaultBlockState(), Block.UPDATE_ALL);
+		}
+		level.setBlock(head, Block.updateFromNeighbourShapes(headstone(level, f, random), level, head), Block.UPDATE_ALL);
+		if (level.getBlockState(head.above()).isAir()) {
+			level.setBlock(head.above(), Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.LIT, true), Block.UPDATE_ALL);
+		}
+		level.playSound(null, plot, SoundEvents.ROOTED_DIRT_PLACE, SoundSource.NEUTRAL, 1.0F, 0.8F);
+		level.playSound(null, head, SoundEvents.STONE_PLACE, SoundSource.NEUTRAL, 0.8F, 0.9F);
+		long day = Production.day(level.getServer());
+		List<Grave> graves = new ArrayList<>(level.getAttachedOrElse(GRAVES, List.of()));
+		graves.add(new Grave(f.id(), head.asLong(), dead.name(), dead.id().map(UUID::toString).orElse(""), day));
+		level.setAttached(GRAVES, List.copyOf(graves));
+		Speech.say(level, bearer, Component.translatable("message.jaymoskingdoms.royal_remains.bury." + random.nextInt(ROYAL_RITE_LINES), dead.name()),
+			Speech.WHITE, SAY_RANGE);
+		callMourners(level, f, dead, head, now, true);
+		return true;
+	}
+
 	/** A player who carried the body here is thanked (and a little better thought of), a few times a day at most. */
 	private static void thank(ServerLevel level, Faction f, PathfinderMob bearer, UUID corpse, long now, long day) {
 		Carry c = CARRIED.remove(corpse);
