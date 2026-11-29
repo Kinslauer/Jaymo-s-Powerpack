@@ -144,6 +144,13 @@ public final class CostumeMesh {
 	/** Which passes a cape's sheets have (bits), or 0 for one not drawn here. */
 	public static int passes(CostumeDesign.Cape cape) {
 		return switch (cape) {
+			case SHORT -> 15;
+			case LONG -> 15;
+			case TATTERED -> 15;
+			case GALE -> 15;
+			case TIDE -> 15;
+			case SCALLOPED -> 15;
+			case TRAILING -> 15;
 			default -> 0;
 		};
 	}
@@ -151,6 +158,21 @@ public final class CostumeMesh {
 	/** Which passes a suit editor piece has (bits), by its CostumeModels.kitKey without any _slim, or 0. */
 	public static int kitPasses(String key) {
 		return switch (key) {
+			case "gloves_wraps" -> 6;
+			case "gloves_gloves" -> 14;
+			case "gloves_gauntlets" -> 15;
+			case "boots_wrapped" -> 14;
+			case "boots_boots" -> 14;
+			case "boots_greaves" -> 14;
+			case "belt_sash" -> 6;
+			case "belt_belt" -> 8;
+			case "belt_champion" -> 7;
+			case "helm_circlet" -> 3;
+			case "helm_battle_helm" -> 14;
+			case "helm_visor" -> 6;
+			case "fins_small" -> 6;
+			case "fins_swept" -> 5;
+			case "fins_crest" -> 6;
 			default -> 0;
 		};
 	}

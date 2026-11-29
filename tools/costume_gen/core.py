@@ -344,13 +344,19 @@ def paint(cubes, uv=(UV, UV)):
     return images
 
 
-def save(images, kind, name):
-    """Writes the passes that have anything on them (and removes stale ones); answers their bits."""
+def used(images):
+    """The bits of the passes that have anything on them."""
+    return sum(1 << i for i, p in enumerate(PASSES) if images[p].getbbox() is not None)
+
+
+def save(images, kind, name, keep=0):
+    """Writes the passes that have anything on them, and those in keep (the bits a piece's other arm width uses, so every
+    pass the game draws has a sheet), and removes stale ones; answers the bits written."""
     used = 0
     os.makedirs(os.path.join(TEX, kind), exist_ok=True)
     for i, p in enumerate(PASSES):
         path = os.path.join(TEX, kind, f"{name}_{p}.png")
-        if images[p].getbbox() is None:
+        if images[p].getbbox() is None and not keep >> i & 1:
             if os.path.exists(path):
                 os.remove(path)
             continue

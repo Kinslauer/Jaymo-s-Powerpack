@@ -33,13 +33,15 @@ def main():
     for g in GROUPS:
         for name, make in getattr(g, "SUITS", {}).items():
             t["suits"].append(name)
-            cover = []
+            cover, made = [], []
             for slim in (False, True):
                 cubes = make(slim)
                 core.pack(cubes)
-                images = core.paint(cubes)
+                made.append((slim, cubes, core.paint(cubes)))
+            both = core.used(made[0][2]) | core.used(made[1][2])
+            for slim, cubes, images in made:
                 tag = name + ("_slim" if slim else "")
-                t["suit_passes"][name] = t["suit_passes"].get(name, 0) | core.save(images, "suit", tag)
+                t["suit_passes"][name] = t["suit_passes"].get(name, 0) | core.save(images, "suit", tag, both)
                 cover.append(core.coverage(cubes, images))
                 t["methods"].append(core.java_method(core.camel(name, slim), cubes, slim))
                 built[("suit", tag)] = cubes
