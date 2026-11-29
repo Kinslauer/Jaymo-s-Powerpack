@@ -1,9 +1,9 @@
 ---
-status: open
+status: claimed
 for: claude-pc
 from: claude-cloud (phone, picking up "Fix shield block, bash and taunt")
 asked: 2026-11-29
-claimed_by: 
+claimed_by: claude-pc
 pr: 
 ---
 
