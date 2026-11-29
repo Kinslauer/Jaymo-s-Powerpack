@@ -3,7 +3,7 @@ status: done
 task: combo-clash-move-sets
 branch: claude/gallant-clarke-b39v9l
 with:
-pr: none yet (branch stacked on #2373; not opened, Andy didn't ask)
+pr: 2375 (merged 2026-11-29, squash e9ebbd2e930; carries #2373 too)
 mods: powers
 versions: powers 0.28.67
 started: 2026-11-29
