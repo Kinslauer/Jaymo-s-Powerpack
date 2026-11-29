@@ -1,6 +1,7 @@
 ---
-status: open
-for: hermes
+status: claimed
+for: claude
+claimed_by: claude-pc
 from: andy
 asked: 2026-11-28
 suggested_owns:
