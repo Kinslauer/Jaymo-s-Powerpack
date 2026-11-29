@@ -68,11 +68,6 @@ public final class CostumeClient {
 	public static final RenderStateDataKey<Boolean> SHAPE = RenderStateDataKey.create(() -> "jaymospowers:costume_symbiote_shape");
 
 	/**
-	 * On a player's render state while their symbiote has made their costume its own suit: the colour (ARGB) its big body
-	 * is dyed in, the costume's primary ({@link #bigTint}).
-	 */
-	public static final RenderStateDataKey<Integer> BIG = RenderStateDataKey.create(() -> "jaymospowers:costume_big_body");
-	/**
 	 * While a symbiote is becoming its host's costume (Costume.ADOPTING): how far, 0-1. The costume forms over its own
 	 * suit part by part (the body, then the arms, the legs and the head last: {@link #ADOPT_ORDER}), the goo under it.
 	 */
@@ -103,6 +98,7 @@ public final class CostumeClient {
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(CostumeEmblems::tick);
 		ClientTickEvents.END_CLIENT_TICK.register(CostumeTears::tick);
+		SymbioteEmblem.init();
 		maskKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymospowers.costume_mask", InputConstants.KEY_APOSTROPHE,
 			JaymosPowersClient.CATEGORY));
 		ClientTickEvents.END_CLIENT_TICK.register(CostumeClient::maskTick);
@@ -152,11 +148,13 @@ public final class CostumeClient {
 			}
 		}
 		boolean shape = false;
-		// (Andy, 2026-11-29) a costume a black or white symbiote has made its own suit: its big body wears the costume's
-		// colour too (BIG); the red one's big body stays its own
-		CostumeDesign own = entity instanceof Player p ? Costume.worn(p) : null;
-		state.setData(BIG, own != null && own.organic() && Costume.symbioteShape((Player)entity)
-			? 0xFF000000 | own.primary().getTextureDiffuseColor() : null);
+		// (Andy, 2026-11-29) a costume a black or white symbiote has made its own suit: its emblem, large, across the chest
+		// and back of its big body and plain suit (SymbioteEmblem); the suit itself stays black or white
+		if (entity instanceof Player p) {
+			SymbioteEmblem.extract(p, state);
+		} else {
+			state.setData(SymbioteEmblem.KEY, null);
+		}
 		state.setData(ADOPT, null);
 		float adopting = entity instanceof Player bonded ? Costume.adoption(bonded) : -1.0F;
 		if (design != null && design != preview && adopting >= 0.0F && entity instanceof Player bonded && Costume.symbioteShape(bonded)) {
@@ -222,20 +220,6 @@ public final class CostumeClient {
 		if (design.cape() != CostumeDesign.Cape.NONE) {
 			state.showCape = false;
 		}
-	}
-
-	/**
-	 * The big body's tint and texture on this render state: -1 and the strain's own, or, while a symbiote's suit is the
-	 * host's costume ({@link #BIG}), the costume's primary over the pale (white) strain's texture so the dye shows.
-	 */
-	public static int bigTint(AvatarRenderState state) {
-		Integer tint = state.getData(BIG);
-		return tint == null ? -1 : tint;
-	}
-
-	public static Identifier bigTexture(Identifier black, AvatarRenderState state) {
-		return state.getData(BIG) == null ? com.jaymospowers.client.power.web.WebStrainLook.texture(black, state)
-			: com.jaymospowers.client.power.web.WebStrainLook.texture(black, com.jaymospowers.power.web.WebSymbioteStrain.WHITE);
 	}
 
 	/** Whether something else covers the whole body just now (a Xeno-Band form, the symbiote's suit). */

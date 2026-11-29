@@ -116,8 +116,8 @@ To build:
    - **The big suit and tendrils** (Andy, later): "the suit and tendrils should take the secondary and trim colors,
      accenting an insignia in their color, but remaining mostly black or white respectively"; "the insignia should take
      whatever the player made for their costume and enlargen it across the chest, default web users or possessed mobs
-     get nothing still". Mockups shown to Andy; **not built yet** (today the big body is tinted the costume's primary:
-     `CostumeClient.BIG`, which this replaces).
+     get nothing still". Andy picked the emblem mockup: **built** (`SymbioteEmblem`; the big body through
+     `web_symbiote_hulk_chest.png`, tools/gen_symbiote_emblem_map.py). The big body's primary tint is gone.
    - **Only the black and white strains** (`WebSymbioteStrain.BLACK`, `WHITE`; Andy, 2026-11-29: "this is only for the
      white and black symbiotes, the red should no longer have a small suit, just utilizing tendrils, and the red body
      stays as is").
