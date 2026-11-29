@@ -38,6 +38,7 @@ kanban-plugin: board
 - [ ] [[Inbox/underground-stoneborn-goblin-villages|underground-stoneborn-goblin-villages]] · codex · #2249 · in-review
 - [ ] [[Inbox/block-choice-box|block-choice-box]] · 🔨 Hephaestus · in-review
 - [ ] [[Agents/hollow-captains|hollow-captains]] · 💻 Odysseus · in-review
+- [ ] [[Agents/sneak-click-choice-box|sneak-click-choice-box]] · 💻 Odysseus · #2369 · in-review
 
 
 ## Needs Andy
