@@ -657,6 +657,30 @@ public final class ComboClashCompat {
 		}
 	}
 
+	/**
+	 * From {@code CombatManagerMixin}: Combo Clash's own block met a blow ({@code kind}: its {@code S2CHit.Kind}). Only a
+	 * weapon our guard can't raise (a trident, a spear) still blocks its way: it sparks or splinters like any other, and a
+	 * parry jolts. {@code first} is the attacker, except of a parry, where it's the one who parried.
+	 */
+	public static void feel(Object kind, LivingEntity first, LivingEntity second) {
+		String name = String.valueOf(kind);
+		boolean parry = name.equals("PARRY");
+		if (first == null || second == null || !parry && !name.equals("BLOCK") && !name.equals("GUARD_BREAK")) {
+			return;
+		}
+		LivingEntity defender = parry ? first : second, attacker = parry ? second : first;
+		net.minecraft.world.item.ItemStack guard = defender.getMainHandItem();
+		if (!guard.has(net.minecraft.core.component.DataComponents.WEAPON) || !(defender.level() instanceof net.minecraft.server.level.ServerLevel level)) {
+			return;
+		}
+		com.jaymospowers.combat.ClashFx.met(level, defender, guard, attacker, attacker.getEyePosition(),
+			parry ? com.jaymospowers.combat.ClashFx.PARRY_SPARKS : com.jaymospowers.combat.ClashFx.BLOCK_SPARKS,
+			parry ? com.jaymospowers.combat.ClashFx.PARRY_SCALE : com.jaymospowers.combat.ClashFx.BLOCK_SCALE, parry ? 3 : 2);
+		if (parry && defender instanceof ServerPlayer player) {
+			com.jaymospowers.combat.ParryImpact.felt(player, guard, attacker, attacker.getEyePosition(), false);
+		}
+	}
+
 	/** {@code equals}, {@code hashCode} and {@code toString} for the proxy. */
 	private static Object objectMethod(Object proxy, Method method, Object[] args) {
 		return switch (method.getName()) {
