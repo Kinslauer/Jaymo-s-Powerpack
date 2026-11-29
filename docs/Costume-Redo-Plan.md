@@ -103,10 +103,18 @@ To build:
      fit clothes (Kingdoms' `Tailors` for the fee and the ask, `TailorCostumes`; reached from Powers only through a
      compat class that checks Kingdoms is loaded).
    - Never mid-fight, the same rule as armour (`ArmourWear#refuseRepair`).
-6. **A symbiote's suit mends itself** (Andy, 2026-11-29: "they can mend the suit, as it is now made of the organic
-   material"): while a bonded symbiote wears a costume's shape (`Costume.symbioteShape`), the rips close by themselves
-   over time, stage by stage. (Claude's reading, unconfirmed: it heals the wear rather than making it unbreakable; a
-   costume worn through to 0 while bonded still breaks.)
+6. **A costume the symbiote takes becomes its suit** (Andy, 2026-11-29: "they can mend the suit, as it is now made of
+   the organic material"; "it doesnt break, it becomes that user's suit when equipped on the wheel, their large suit
+   should also adapt the colors"):
+   - Once a bonded host puts the suit on through the symbiote's radial wheel (`WebSymbioteScreen`, X) while wearing a
+     costume, that costume is the symbiote's own suit from then on: no longer cloth, so it **never breaks**, and any
+     rips it had close by themselves over time, stage by stage, while the suit is on (`Costume.symbioteShape`,
+     `Costume.shown`). Mark it on the costume, so it stays the host's symbiote suit after the suit is withdrawn.
+   - **The big suit** (the swollen body: `WebSymbiote.bulked`, drawn by `WebSuitGrowth`, `WebSymbioteLayer`,
+     `WebSymbioteHand`, with `WebBrute`'s moves) **takes the costume's colours**: its primary, secondary and trim in
+     place of the strain's plain black. Today `Costume.shown` returns nothing while bulked, so the big body shows none
+     of the costume.
+   - Read `.claude/rules/symbiote.md` before touching `power/web` or `client/power/web`.
 
 Lore: a `(new)` line in Lore.md's costume paragraphs for Andy to approve, for example "Cloth isn't mail: a costume
 that has taken enough blows is rags, and rags are thrown away."
