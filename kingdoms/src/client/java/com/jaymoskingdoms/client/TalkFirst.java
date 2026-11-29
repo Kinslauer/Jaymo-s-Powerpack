@@ -53,13 +53,17 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>Andy (2026-11-27): the talk goes back to the wheel after every reply, and ends when you end it: "Take your leave"
  * ({@link Conversations#GOODBYE}) is last on the first ring. Back on the wheel, the reply spoke answers what they said last.
+ *
+ * <p>Andy (2026-11-29): "Trade should ONLY be accessed through talk". Trade leaves the column too and is a spoke on the
+ * first ring (a stranger's wheel too, after Introduce yourself), pressed as MCA's button was; Gift is the column's only
+ * button. Sneak + right click no longer trades ({@code McaSneakTradeMixin}).
  */
 public final class TalkFirst {
 	/** A spoke that isn't one of MCA's answers: this prefix, then the MCA button it presses (or one of ours below). */
 	public static final String LOCAL = "jk:";
 	/** Our own spokes: back to the last ring, and the stranger's introduction. */
 	static final String BACK = LOCAL + "back", INTRODUCE = LOCAL + "introduce";
-	/** MCA's buttons that are never spokes: the column's two, the talk itself, MCA's back arrow (Back stands in). */
+	/** MCA's buttons that are never spokes: Gift (the column's one), the talk itself, MCA's back arrow (Back stands in). */
 	static final String TALK = "gui.button.talk", INTERACT = "gui.button.interact", TRADE = "gui.button.trade", GIFT = "gui.button.gift",
 		BACK_ARROW = "gui.button.backarrow", FAMILY = "gui.button.familyTree";
 	/** The main page's Quests button: on Ask of them..., and on the first ring too while they have a quest mark over them. */
@@ -116,8 +120,8 @@ public final class TalkFirst {
 	}
 
 	/**
-	 * MCA (and our page mixins) laid out {@code layout}: its buttons become spokes and leave the column, except Trade on
-	 * the main page; the main page gets Gift beside it ({@code add}, unless it's one of the special characters); and the
+	 * MCA (and our page mixins) laid out {@code layout}: its buttons (Trade too) become spokes and leave the column; the
+	 * main page gets Gift ({@code add}, unless it's one of the special characters); and the
 	 * talk starts the first time the main page is laid out for one you know.
 	 */
 	public static void laidOut(InteractScreen s, String layout, List<? extends GuiEventListener> children, java.util.function.Consumer<AbstractWidget> addGift) {
@@ -128,7 +132,7 @@ public final class TalkFirst {
 			askExtras.clear();
 			trail.clear();
 		}
-		AbstractWidget talk = null, trade = null;
+		AbstractWidget talk = null;
 		for (GuiEventListener l : children) {
 			if (!(l instanceof McaButtonExAccessor ex) || !(l instanceof AbstractWidget w)) {
 				continue;
@@ -137,10 +141,6 @@ public final class TalkFirst {
 			String id = b.identifier();
 			if (main && id.equals(TALK)) {
 				talk = w;
-			}
-			if (main && id.equals(TRADE)) {
-				trade = w;
-				continue;
 			}
 			if (w.visible && !id.equals(BACK_ARROW) && !id.equals(TALK) && !id.equals(GIFT)) {
 				if (main && TO_ASK.contains(id)) {
@@ -159,9 +159,6 @@ public final class TalkFirst {
 			addGift.accept(net.minecraft.client.gui.components.Button.builder(Component.translatable(GIFT), b -> press(s,
 					new MCAButton(GIFT, "", 0, 0, 0, 0, anchor.getWidth(), anchor.getHeight(), false, false, "", false, false)))
 				.bounds(anchor.getX(), anchor.getY(), anchor.getWidth(), anchor.getHeight()).build());
-			if (trade != null && trade.visible) {
-				trade.setY(anchor.getY() + anchor.getHeight() + 1);
-			}
 		}
 		if (main && !talkAsked && !stranger(v) && v instanceof VillagerEntityMCA) {
 			talkAsked = true;
@@ -197,8 +194,13 @@ public final class TalkFirst {
 			return out;
 		}
 		if (stranger(v)) {
-			// (Andy: "no options but gift trade or introduce")
+			// (Andy: "no options but gift trade or introduce"); Trade, where they trade, as a spoke (Andy 2026-11-29)
 			out.add(INTRODUCE);
+			for (AbstractWidget w : page) {
+				if (w.active && ((McaButtonExAccessor) w).jaymoskingdoms$apiButton().identifier().equals(TRADE)) {
+					out.add(LOCAL + TRADE);
+				}
+			}
 			return out;
 		}
 		if (talkAsked && question == null) {

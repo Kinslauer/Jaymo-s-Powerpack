@@ -15,8 +15,7 @@ import net.minecraft.world.phys.Vec3;
  * Andy (2026-11-23): "a low profile floating menu with all the possible controls when in context". Jaymo's Powers draws
  * the list by the crosshair ({@code client.hud.ContextHints}); these are Kingdoms' lines in it, worked out on the client
  * from what it knows: someone of the village to greet (your hand out, {@link Handshakes}), a ruler to bow to, or one you
- * know to talk to, or that they're busy ({@link ContextBusy}); trading on sneak + right click with anyone whose job
- * trades; a fainted one to shake awake ({@link Overcome}); and, sneaking up behind them empty handed, a pocket to pick
+ * know to talk to, or that they're busy ({@link ContextBusy}); a fainted one to shake awake ({@link Overcome}); and, sneaking up behind them empty handed, a pocket to pick
  * ({@link Pickpocket}, once you've learned how). Andy (2026-11-26) wanted every control there, not only the ones for the
  * sneak you're holding, so the list no longer changes when you sneak. Each line is {how ("tap" or "hold"), lang key, key bindings...}. Handed to Powers through Fabric Loader's object
  * share (Kingdoms doesn't depend on it); without Powers nothing is drawn.
@@ -60,15 +59,11 @@ public final class ContextLines {
 				list.add(new String[] {"tap", "jaymoskingdoms.context." + action, "key.use"});
 			}
 		}
-		// sneaking up behind them (or at their bedside) empty handed, the hand goes in their pocket (Pickpocket), which takes
-		// the sneak click before MCA's trade can
+		// sneaking up behind them (or at their bedside) empty handed, the hand goes in their pocket (Pickpocket)
 		boolean pocket = Pickpocket.markable(person) && player.getMainHandItem().isEmpty() && player.distanceTo(person) <= Pickpocket.ATTACH_RANGE
 			&& (person.isSleeping() || behind(player, person, Skills.behindCos(player, Pickpocket.BEHIND_COS)))
 			&& TreeLocks.has(player, TreeLocks.Lock.PICKPOCKET);
-		// MCA trades on sneak + right click, with anyone whose job trades (VillagerEntityMCA#interact, canTradeWithProfession)
-		if (mca && !pocket && !person.isSleeping() && McaCompat.trades(person)) {
-			list.add(new String[] {"tap", "jaymoskingdoms.context.trade", "key.sneak", "key.use"});
-		}
+		// (Andy 2026-11-29) no sneak + right click trade: trade is only through talk (McaSneakTradeMixin, TalkFirst)
 		if (pocket) {
 			list.add(new String[] {"hold", "jaymoskingdoms.context.pickpocket", "key.sneak", "key.use"});
 		}
