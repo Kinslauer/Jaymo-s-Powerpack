@@ -1,0 +1,129 @@
+package com.jaymospowers.compat;
+
+import com.jaymospowers.JaymosPowers;
+import io.netty.buffer.ByteBuf;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+
+/**
+ * Better Combat's weapon swings in Combo Clash's 4-hit string (Andy, 2026-11-29). With a weapon Better Combat knows in
+ * hand (and none of our own weapon sets taking it first: the katana forms, Sword Technique), each blow of the string is
+ * one of that weapon's own Better Combat attacks, drawn by Better Combat in first and third person: the first three step
+ * through its attacks (all but the last, when it has more than one), and the fourth is its last, its heaviest. Each swing
+ * peaks as Combo Clash's blow lands, and the one it's aimed at is warned as for any swing ({@code IncomingBlows}). The
+ * attack's damage share applies to Combo Clash's damage. A work tool swings this way only while locked on, as it does
+ * Better Combat's own way ({@code RegionSwings#tool}).
+ * <p>
+ * Better Combat's clients play its swing packet for everyone but the swinger themselves (who plays their own swing as
+ * they click), so the swinger is sent {@link Swing} and plays it ({@code client.compat.BetterCombatClashClient}).
+ * Better Combat is "Better Combat" by ZsoltMolnarrr; nothing of it is copied, only its API called. Only ever loaded with it.
+ */
+public final class BetterCombatClash {
+	/** Server to the swinger: play this Better Combat attack animation on yourself ({@code length} ticks, peaking at {@code upswing}). */
+	public record Swing(String animation, boolean twoHanded, float length, float upswing) implements CustomPacketPayload {
+		public static final Type<Swing> TYPE = new Type<>(JaymosPowers.id("combo_clash_bc_swing"));
+		public static final StreamCodec<ByteBuf, Swing> CODEC = StreamCodec.composite(ByteBufCodecs.STRING_UTF8, Swing::animation,
+			ByteBufCodecs.BOOL, Swing::twoHanded, ByteBufCodecs.FLOAT, Swing::length, ByteBufCodecs.FLOAT, Swing::upswing, Swing::new);
+
+		@Override
+		public Type<Swing> type() {
+			return TYPE;
+		}
+	}
+
+	/** The damage share of each player's blow under way (its Better Combat attack's). */
+	private static final Map<UUID, Double> SHARE = new HashMap<>();
+	/** The swing's length is kept between this many times its wind-up to its peak (ticks): Better Combat's own paces vary. */
+	static final float MIN_LENGTH_SHARE = 1.4F, MAX_LENGTH_SHARE = 3.0F;
+
+	public static final ClashMoveSet SET = new ClashMoveSet() {
+		@Override
+		public int swing(ServerPlayer player, Blow blow) {
+			ItemStack held = player.getMainHandItem();
+			if (held.isEmpty() || com.jaymospowers.combat.RegionSwings.tool(held) && !com.jaymospowers.combat.RegionSwings.lockedOn(player)) {
+				return ComboClashCompat.NOT_OURS;
+			}
+			Double share = Bc.swing(player, held, blow);
+			if (share == null) {
+				SHARE.remove(player.getUUID());
+				return ComboClashCompat.NOT_OURS;
+			}
+			SHARE.put(player.getUUID(), share);
+			return blow.outOfDash() && player.onGround() ? ComboClashCompat.LUNGE : ComboClashCompat.THROWN;
+		}
+
+		@Override
+		public float damage(ServerPlayer player, LivingEntity target, int variant, float damage, boolean held) {
+			Double share = SHARE.get(player.getUUID());
+			return share == null || share <= 0.0 ? damage : (float)(damage * share);
+		}
+	};
+
+	private BetterCombatClash() {
+	}
+
+	/** Only with Better Combat loaded ({@code ComboClashCompat}). */
+	static void init() {
+		PayloadTypeRegistry.clientboundPlay().register(Swing.TYPE, Swing.CODEC);
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> SHARE.remove(handler.player.getUUID()));
+	}
+
+	/** Better Combat's own classes, only ever loaded when it is. */
+	private static final class Bc {
+		/** Throws {@code held}'s attack for {@code blow}, drawn for everyone; its damage share, or null if Better Combat doesn't know the weapon. */
+		static Double swing(ServerPlayer player, ItemStack held, ClashMoveSet.Blow blow) {
+			net.bettercombat.api.WeaponAttributes attributes;
+			try {
+				attributes = net.bettercombat.logic.WeaponRegistry.getAttributes(held);
+			} catch (RuntimeException e) {
+				return null;
+			}
+			net.bettercombat.api.WeaponAttributes.Attack[] attacks = attributes == null ? null : attributes.attacks();
+			if (attacks == null || attacks.length == 0) {
+				return null;
+			}
+			int light = Math.max(1, attacks.length - 1);
+			net.bettercombat.api.WeaponAttributes.Attack attack;
+			if (blow.fourth()) {
+				attack = attacks[attacks.length - 1];
+			} else {
+				int step = STEP.merge(player.getUUID(), 1, Integer::sum) - 1;
+				attack = attacks[Math.floorMod(step, light)];
+			}
+			String animation = attack.animation();
+			if (animation == null || animation.isEmpty()) {
+				return null;
+			}
+			int impact = Math.max(1, blow.impact());
+			float upswing = (float)net.minecraft.util.Mth.clamp(attack.upswing(), 1.0 / MAX_LENGTH_SHARE, 1.0 / MIN_LENGTH_SHARE);
+			float length = impact / upswing;
+			boolean twoHanded = attributes.isTwoHanded();
+			double range = BetterCombatWeapons.reach(player, held);
+			com.jaymospowers.combat.IncomingBlows.swing(player, impact, range);
+			net.bettercombat.network.Packets.AttackAnimation packet = new net.bettercombat.network.Packets.AttackAnimation(player.getId(),
+				twoHanded ? net.bettercombat.logic.AnimatedHand.TWO_HANDED : net.bettercombat.logic.AnimatedHand.MAIN_HAND, animation,
+				length, upswing, (float)range, impact, net.bettercombat.network.Packets.SwingParticles.EMPTY);
+			for (ServerPlayer viewer : net.fabricmc.fabric.api.networking.v1.PlayerLookup.tracking(player)) {
+				if (viewer != player && net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(viewer, net.bettercombat.network.Packets.AttackAnimation.PACKET_ID)) {
+					net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(viewer, packet);
+				}
+			}
+			if (net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(player, Swing.TYPE)) {
+				net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player, new Swing(animation, twoHanded, length, upswing));
+			}
+			return attack.damageMultiplier();
+		}
+
+		/** Where each player's light blows stand in their weapon's attacks. */
+		private static final Map<UUID, Integer> STEP = new HashMap<>();
+	}
+}

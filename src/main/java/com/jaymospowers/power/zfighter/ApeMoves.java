@@ -144,6 +144,7 @@ public final class ApeMoves {
 
 	static void init() {
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> clear(handler.player));
+		ApeClash.init();
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			NEXT_LEFT.clear();
 			ROAR_READY.clear();
@@ -193,12 +194,19 @@ public final class ApeMoves {
 			return false;
 		}
 		SWIPE_READY.put(player.getUUID(), now + SWIPE_COOLDOWN);
-		boolean left = NEXT_LEFT.add(player.getUUID());
-		if (!left) {
-			NEXT_LEFT.remove(player.getUUID());
-		}
+		boolean left = nextLeft(player);
 		player.setAttached(ACTION, new Action(left ? SWIPE_LEFT : SWIPE_RIGHT, now));
+		swipeArc(player, live, left, -1.0);
+		return true;
+	}
 
+	/**
+	 * The swipe's sweep from the {@code left} arm (or the right) across his front: everyone in the arc is struck and flung
+	 * across it. {@code skipWithin} (blocks, to their edge; below 0 none): those this close are left alone, for Combo Clash's
+	 * own blow to strike ({@code ApeClash}).
+	 */
+	static void swipeArc(ServerPlayer player, ZFighterPower.Live live, boolean left, double skipWithin) {
+		ServerLevel level = player.level();
 		Vec3 look = flatLook(player);
 		Vec3 right = new Vec3(-look.z, 0.0, look.x);
 		double reach = AbilityPower.size(player, SWIPE_REACH) * live.apeSize;
@@ -222,6 +230,9 @@ public final class ApeMoves {
 			if (dist > 0.5 && to.scale(1.0 / dist).dot(look) < SWIPE_ARC) {
 				continue;
 			}
+			if (skipWithin >= 0.0 && dist - victim.getBbWidth() * 0.5 <= skipWithin) {
+				continue;
+			}
 			if (victim.hurtServer(level, ZFighterLineage.blow(level, player), damage)) {
 				victim.push(flingDir.x * SWIPE_THROW, SWIPE_LIFT, flingDir.z * SWIPE_THROW);
 				victim.syncVelocity = true;
@@ -233,7 +244,15 @@ public final class ApeMoves {
 		level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 2.2F, left ? 0.45F : 0.52F);
 		level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.RAVAGER_ATTACK, SoundSource.PLAYERS, 1.6F, 0.6F);
 		ZFighterLineage.shake(player, chest, SWIPE_SHAKE_RANGE, SWIPE_SHAKE * live.apeSize);
-		return true;
+	}
+
+	/** Which arm the next swipe is from (they alternate), turned over for the one after. */
+	static boolean nextLeft(ServerPlayer player) {
+		boolean left = NEXT_LEFT.add(player.getUUID());
+		if (!left) {
+			NEXT_LEFT.remove(player.getUUID());
+		}
+		return left;
 	}
 
 	// ---------------------------------------------------------------- roar (Sprint+R)

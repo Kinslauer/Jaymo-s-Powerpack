@@ -258,6 +258,7 @@ public final class WebPower implements Power {
 	/** Called once from {@link JaymosPowers#onInitialize()}: register the power and everything it needs. */
 	public static void init() {
 		Powers.register(INSTANCE);
+		WebClash.init();
 		// (0.17.3) what a gifted villager does with Web
 		WebGift.init();
 

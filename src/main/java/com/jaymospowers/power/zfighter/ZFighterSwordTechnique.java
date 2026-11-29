@@ -73,6 +73,8 @@ public final class ZFighterSwordTechnique {
 
 	static void clear() {
 		FLURRIES.clear();
+		CLASH_BURST.clear();
+		CLASH_KI.clear();
 	}
 
 	/** Whether the player is holding a blade (sword or spear). */
@@ -151,6 +153,97 @@ public final class ZFighterSwordTechnique {
 		// Animate the arm
 		ZFighterHands.thrust(player, ZFighterHands.hand(player, true), ZFighterHands.JAB);
 	}
+
+	// ---- in Combo Clash's string ----
+
+	/**
+	 * Andy (2026-11-29): Sword Technique goes into Combo Clash's 4-hit string. A Z Fighter who has learned it, with a sword
+	 * or spear in hand, throws each blow of the string as one of its cuts: a ki-lit slash and a thrust of the blade arm,
+	 * the fourth ending in the technique's ki burst round the foe ({@link #STRING_BURST_KI} ki; with too little, a plain
+	 * cut). A held blow (red) has ki behind it, as his fists' do ({@code ZFighterCombo#HELD_KI}). Combo Clash keeps the
+	 * timing, reach and damage, and its soft finisher throw; the burst's damage and push are the technique's own, a share
+	 * of its full burst ({@link #STRING_BURST_SHARE}). The G technique itself is unchanged.
+	 */
+	public static final com.jaymospowers.compat.ClashMoveSet CLASH_SET = new com.jaymospowers.compat.ClashMoveSet() {
+		@Override
+		public int swing(ServerPlayer player, Blow blow) {
+			if (!com.jaymospowers.core.Powers.has(player, ZFighterPower.INSTANCE) || com.jaymospowers.core.Powers.silenced(player)
+				|| !hasBlade(player) || !ZFighterTraining.owns(player, ZFighterTraining.SWORD_TECHNIQUE)) {
+				return com.jaymospowers.compat.ComboClashCompat.NOT_OURS;
+			}
+			UUID id = player.getUUID();
+			CLASH_KI.remove(id);
+			if (blow.fourth()) {
+				CLASH_BURST.add(id);
+			} else {
+				CLASH_BURST.remove(id);
+			}
+			ServerLevel level = player.level();
+			ZFighterPower.Live live = ZFighterPower.live(player);
+			Vec3 look = LockOn.aim(player);
+			Vec3 at = player.getEyePosition().add(look.scale(1.4)).add(0.0, -0.3, 0.0);
+			level.sendParticles(MagicFx.wisp(ZFighterArts.color(live), 1.0F), true, false, at.x, at.y, at.z, 6, 0.3, 0.3, 0.3, 0.04);
+			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.5F,
+				blow.fourth() ? 1.2F : 1.6F);
+			ZFighterHands.thrust(player, ZFighterHands.hand(player, true), ZFighterHands.JAB);
+			return blow.outOfDash() && player.onGround() ? com.jaymospowers.compat.ComboClashCompat.LUNGE : com.jaymospowers.compat.ComboClashCompat.THROWN;
+		}
+
+		@Override
+		public void held(ServerPlayer player, int left) {
+			ZFighterPower.Live live = ZFighterPower.live(player);
+			if (ZFighterPower.spend(player, live, ZFighterCombo.HELD_KI)) {
+				CLASH_KI.add(player.getUUID());
+				Vec3 at = player.getBoundingBox().getCenter();
+				player.level().sendParticles(ZFighterPower.dust(live), true, false, at.x, at.y, at.z, 14, 0.4, 0.6, 0.4, 0.05);
+			}
+		}
+
+		@Override
+		public float damage(ServerPlayer player, LivingEntity target, int variant, float damage, boolean held) {
+			return held && CLASH_KI.contains(player.getUUID()) ? damage * (1.0F + ZFighterCombo.HELD_KI_DAMAGE) : damage;
+		}
+
+		@Override
+		public void landed(ServerPlayer player, LivingEntity target, int variant, float damage) {
+			// the burst goes off once, round the first foe the fourth blow lands on
+			if (!CLASH_BURST.remove(player.getUUID())) {
+				return;
+			}
+			ZFighterPower.Live live = ZFighterPower.live(player);
+			if (!ZFighterPower.spend(player, live, STRING_BURST_KI)) {
+				return;
+			}
+			ServerLevel level = player.level();
+			Vec3 at = target.getBoundingBox().getCenter();
+			float burst = (float)(ZFighterPower.fistBonus(player) * STRIKE_SHARE * ZFighterPower.kiPower(player, live)) * BURST_SHARE * STRING_BURST_SHARE;
+			int color = ZFighterArts.color(live);
+			MagicFx.burst(level, at.x, at.y, at.z, color, 1.4F, 20, (float)STRING_BURST_RADIUS, 0.5F, (float)STRING_BURST_RADIUS);
+			level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.7F, 1.3F);
+			for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(STRING_BURST_RADIUS),
+					e -> ZFighterArts.valid(player, e) && e != player && e != target)) {
+				Vec3 away = near.position().subtract(at);
+				double dist = away.length();
+				if (dist > STRING_BURST_RADIUS) {
+					continue;
+				}
+				float scale = (float)(1.0 - dist / (STRING_BURST_RADIUS * 1.5));
+				near.setInvulnerableTime(0);
+				near.hurtServer(level, ZFighterKi.source(player), burst * scale);
+				ZFighterKi.push(near, away.lengthSqr() < 1.0E-6 ? LockOn.aim(player) : away.normalize(), 0.6 * scale, 0.2);
+			}
+			// the foe the blow struck takes the burst too, Combo Clash's throw carrying it
+			target.setInvulnerableTime(0);
+			target.hurtServer(level, ZFighterKi.source(player), burst);
+			com.jaymospowers.core.Shakes.send(player, 0.4F, at);
+		}
+	};
+
+	/** The string's burst: its ki, its share of the technique's full burst damage, and how far round the foe it reaches (blocks). */
+	static final float STRING_BURST_KI = 6.0F, STRING_BURST_SHARE = 0.5F;
+	static final double STRING_BURST_RADIUS = 2.5;
+	/** Players whose blow under way is the fourth (the burst to come), and whose held blow has ki behind it. */
+	private static final java.util.Set<UUID> CLASH_BURST = new java.util.HashSet<>(), CLASH_KI = new java.util.HashSet<>();
 
 	private static void burst(Flurry f, ServerPlayer player) {
 		ServerLevel level = f.level;

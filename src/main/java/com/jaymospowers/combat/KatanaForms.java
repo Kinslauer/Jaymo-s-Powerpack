@@ -79,6 +79,10 @@ public final class KatanaForms {
 	}
 
 	public static void init() {
+		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+			CLASH_STEP.remove(handler.player.getUUID());
+			CLASH_DRAW.remove(handler.player.getUUID());
+		});
 		PayloadTypeRegistry.serverboundPlay().register(Key.TYPE, Key.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Key.TYPE, (payload, ctx) -> key(ctx.player(), payload.down()));
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, base, taken, blocked) -> {
@@ -203,7 +207,7 @@ public final class KatanaForms {
 	 * spent on one.
 	 */
 	public static void swung(ServerPlayer player) {
-		if (player.getAttached(STANCE) == null) {
+		if (player.getAttached(STANCE) == null || com.jaymospowers.compat.ComboClashCompat.ownedBy(player, CLASH_SET)) {
 			return;
 		}
 		Long used = USED.get(player.getUUID());
@@ -260,7 +264,8 @@ public final class KatanaForms {
 	/** A hit lands: the cut the swing started adds its launch, spike, push or the draw's extra damage. */
 	private static void hit(ServerPlayer player, LivingEntity victim, net.minecraft.world.damagesource.DamageSource source, float taken) {
 		Stance stance = player.getAttached(STANCE);
-		if (stance == null) {
+		if (stance == null || com.jaymospowers.compat.ComboClashCompat.ownedBy(player, CLASH_SET)) {
+			// (a cut of Combo Clash's string does its own: CLASH_SET)
 			return;
 		}
 		long now = player.level().getGameTime();
@@ -306,6 +311,64 @@ public final class KatanaForms {
 		victim.needsSync = true;
 		victim.syncVelocity = true;
 	}
+
+	// ---- in Combo Clash's string ----
+
+	/**
+	 * Andy (2026-11-29): the katana forms go into Combo Clash's 4-hit string. With a katana in hand and the forms known
+	 * ({@link #ready}), each blow of the string is one of the forms' cuts, its clip leading the hit as ever: the first three
+	 * step through the first two ground cuts, the fourth is the finisher cut, or the launcher with jump held (Combo Clash's
+	 * uppercut, our launcher, lifts the foe), and a blow out of a forward dash is the dash slash (a lunge). A charged draw
+	 * still makes the next blow the draw slash ({@link #DRAW_DAMAGE} again on top), and a held blow (red) is drawn as one
+	 * too, for the same. Combo Clash keeps the timing, reach and damage, and its soft finisher throw.
+	 */
+	public static final com.jaymospowers.compat.ClashMoveSet CLASH_SET = new com.jaymospowers.compat.ClashMoveSet() {
+		@Override
+		public int swing(ServerPlayer player, Blow blow) {
+			if (!ready(player)) {
+				return com.jaymospowers.compat.ComboClashCompat.NOT_OURS;
+			}
+			long now = player.level().getGameTime();
+			Stance stance = player.getAttached(STANCE);
+			java.util.UUID id = player.getUUID();
+			boolean draw = stance != null && now < stance.drawUntil;
+			if (draw) {
+				stance.drawUntil = 0;
+			}
+			CLASH_DRAW.remove(id);
+			boolean lunge = blow.outOfDash() && player.onGround();
+			String name;
+			if (draw) {
+				CLASH_DRAW.add(id);
+				name = "draw_slash";
+			} else if (lunge) {
+				name = "dash_slash";
+			} else if (blow.fourth()) {
+				name = blow.jump() ? GROUND[2] : GROUND[3];
+			} else {
+				int step = CLASH_STEP.merge(id, 1, Integer::sum) - 1;
+				name = GROUND[Math.floorMod(step, CLASH_LIGHT_CUTS)];
+			}
+			play(player, name, blow.drawTicks());
+			return lunge ? com.jaymospowers.compat.ComboClashCompat.LUNGE : com.jaymospowers.compat.ComboClashCompat.THROWN;
+		}
+
+		@Override
+		public void held(ServerPlayer player, int left) {
+			CLASH_DRAW.add(player.getUUID());
+			play(player, "draw_slash", Math.max(4, 2 * left));
+		}
+
+		@Override
+		public float damage(ServerPlayer player, LivingEntity target, int variant, float damage, boolean held) {
+			return CLASH_DRAW.contains(player.getUUID()) ? damage * (1.0F + DRAW_DAMAGE) : damage;
+		}
+	};
+	/** The string's light blows cycle the first this many ground cuts (the third is the launcher, the fourth the finisher). */
+	private static final int CLASH_LIGHT_CUTS = 2;
+	private static final java.util.Map<java.util.UUID, Integer> CLASH_STEP = new java.util.HashMap<>();
+	/** Players whose blow of the string under way is a draw slash. */
+	private static final java.util.Set<java.util.UUID> CLASH_DRAW = new java.util.HashSet<>();
 
 	private static void cut(ServerPlayer player, Stance stance, long now, String name, int ticks) {
 		stance.nextCut = now + ticks;

@@ -409,7 +409,12 @@ public final class WebStrength {
 			return;
 		}
 		Stuck old = STUCK.get(target.getUUID());
-		int hits = (old != null && old.by().equals(player.getUUID()) ? old.hits() : 0) + 1;
+		// in Combo Clash's string, the blow it threw says which of the five this is (WebClash)
+		int thrown = WebClash.blowOn(player, target);
+		if (thrown < 0) {
+			return;
+		}
+		int hits = thrown > 0 ? thrown : (old != null && old.by().equals(player.getUUID()) ? old.hits() : 0) + 1;
 		if (hits >= WebFistCombo.BLOWS) {
 			STUCK.remove(target.getUUID());
 		} else {
@@ -423,7 +428,12 @@ public final class WebStrength {
 				6 * hits, target.getBbWidth() * 0.4, target.getBbHeight() * 0.3, target.getBbWidth() * 0.4, 0.02);
 			level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.SLIME_SQUISH_SMALL, SoundSource.PLAYERS, 0.8F, 0.9F + 0.2F * hits);
 		}
-		WebFistCombo.blow(level, player, target, hits);
+		WebFistCombo.blow(level, player, target, hits, thrown > 0);
+	}
+
+	/** A blow of Webbed Fists in Combo Clash's string landed on {@code target} without the hit event seeing it (WebClash). */
+	static void clashHit(ServerPlayer player, LivingEntity target) {
+		stickyHit(player, target);
 	}
 
 	// ---- web shot stacks --------------------------------------------------------------------------------------------

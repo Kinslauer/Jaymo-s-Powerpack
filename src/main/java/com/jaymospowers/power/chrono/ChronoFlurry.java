@@ -176,11 +176,11 @@ public final class ChronoFlurry {
 		}
 	}
 
-	private static float jabDamage(ServerPlayer player, int n) {
+	static float jabDamage(ServerPlayer player, int n) {
 		return (JAB_BASE + JAB_PER_LEVEL * com.jaymospowers.core.Mastery.unlocked(player)) * (1.0F + RAMP * n);
 	}
 
-	private static void jab(ServerPlayer player, int n) {
+	static void jab(ServerPlayer player, int n) {
 		ServerLevel level = player.level();
 		int side = n % 2 == 0 ? 1 : -1;
 		player.setAttached(ChronoFlow.MOVE, new ChronoFlow.Move(ChronoFlow.RAPID, level.getGameTime(), -1, side));

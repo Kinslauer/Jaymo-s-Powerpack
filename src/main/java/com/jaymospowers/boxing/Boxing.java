@@ -201,6 +201,8 @@ public final class Boxing {
 		long landAt;
 		BoxingEvades.@Nullable Strong strong;
 		boolean windGassed;
+		/** The strong attack a punch of Combo Clash's string carries, until it lands ({@link Boxing#clashThrow}). */
+		BoxingEvades.@Nullable Strong clashStrong;
 	}
 
 	private static final Map<UUID, State> STATES = new HashMap<>();
@@ -530,6 +532,99 @@ public final class Boxing {
 		target.setDeltaMovement(before.add(after.subtract(before).scale(strong != null ? strong.knockback() : PUNCH_KNOCKBACK)));
 		target.syncVelocity = true;
 		level.playSound(null, target.getX(), target.getEyeY(), target.getZ(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, heavy ? 1.0F : 0.8F, pitch);
+		if (strong != null) {
+			BoxingEvades.strongLanded(boxer, target, strong, now);
+		}
+		if (!blocked) {
+			BoxingEvades.landed(boxer, target, now);
+		}
+		BoxingTraining.landed(boxer, target, now);
+		if (!blocked) {
+			PressurePoints.landed(boxer, target);
+		}
+		ItemStack gear = boxer.getMainHandItem();
+		if (BoxingGear.isGear(gear)) {
+			gear.hurtAndBreak(1, boxer, InteractionHand.MAIN_HAND);
+		}
+	}
+
+	// ---- in Combo Clash's string --------------------------------------------------------------------------------------
+
+	/**
+	 * Andy (2026-11-29): Boxing's three styles go into Combo Clash's 4-hit string ({@link BoxingClash}). Its timing, reach
+	 * and wind-up are Combo Clash's; the style picks the punch. The first three blows step through the style's own string
+	 * (the Arrow Slit's jab, lead hook, cross; the Long Guard's jab, jab, cross; the Bastion's right jab), picking up where
+	 * the last left off (a pause of {@link #STRING_RESET} starts it again), and the fourth is the style's finisher
+	 * ({@link #clashFinisher}). A strong attack an evade earned still comes first. Each punch costs its stamina, gassed is
+	 * still gassed, and it lands as a boxer's punch does: its damage is Boxing's (levels never add any), and the evades,
+	 * training, pressure points and gear wear all follow it.
+	 */
+	static Punch clashThrow(ServerPlayer boxer, boolean fourth, int windup) {
+		Style style = style(boxer);
+		State state = STATES.computeIfAbsent(boxer.getUUID(), id -> new State());
+		long now = boxer.level().getGameTime();
+		if (now - state.lastPunch > STRING_RESET) {
+			state.step = 0;
+		}
+		// whatever its own rhythm had waiting is dropped: Combo Clash's string throws the punches now
+		state.queued = -1;
+		state.winding = -1;
+		boolean gassed = gassed(boxer);
+		BoxingEvades.Strong strong = gassed ? null : BoxingEvades.takeStrong(boxer, now);
+		Punch punch = strong != null ? strong.punch() : fourth ? clashFinisher(style) : style.punch(state.step++);
+		state.last = punch;
+		boxer.setAttached(LOOK, (gassed ? GASSED : tiring(boxer) ? TIRING : FRESH) | punch.ordinal() + 1 << 2 | (state.shown++ & 0xFF) << 6
+			| Mth.clamp(windup, 1, 31) << LOOK_WINDUP_SHIFT);
+		state.lastPunch = now;
+		if (strong != null && strong.heavy()) {
+			spend(boxer, BoxingEvades.STRONG_COST);
+		} else if (!gassed) {
+			spend(boxer, costAt(level(boxer, style)));
+		}
+		state.strong = strong;
+		state.windGassed = gassed;
+		state.clashStrong = strong;
+		return punch;
+	}
+
+	/** A style's last blow of Combo Clash's string: the Arrow Slit's uppercut, the Long Guard's straight, the Bastion's cross. */
+	static Punch clashFinisher(@Nullable Style style) {
+		return style == Style.ARROW_SLIT ? Punch.UPPERCUT : style == Style.LONG_GUARD ? Punch.STRAIGHT : Punch.CROSS;
+	}
+
+	/** A boxer's fourth blow of Combo Clash's string hits this much harder than a plain punch (a strong attack keeps its own). */
+	static final float CLASH_FINISHER_SHARE = 1.5F;
+
+	/** The damage of {@code boxer}'s punch thrown in Combo Clash's string ({@link #clashThrow}): Boxing's, not Combo Clash's. */
+	static float clashDamage(ServerPlayer boxer, boolean fourth) {
+		State state = STATES.get(boxer.getUUID());
+		BoxingEvades.Strong strong = state == null ? null : state.clashStrong;
+		float damage = (strong != null ? strong.damage() : fourth ? PUNCH_DAMAGE * CLASH_FINISHER_SHARE : PUNCH_DAMAGE)
+			+ BoxingGear.punchBonus(boxer.getMainHandItem());
+		if (state != null && state.windGassed) {
+			damage = Math.min(GASSED_CAP, damage * (1.0F - GASSED_CUT));
+		}
+		return damage;
+	}
+
+	/** {@code boxer}'s punch in Combo Clash's string landed on {@code target}: what a landed punch earns follows it. */
+	static void clashLanded(ServerPlayer boxer, LivingEntity target) {
+		State state = STATES.get(boxer.getUUID());
+		if (state == null) {
+			return;
+		}
+		ServerLevel level = boxer.level();
+		long now = level.getGameTime();
+		BoxingEvades.Strong strong = state.clashStrong;
+		state.clashStrong = null;
+		state.strong = null;
+		state.victim = target.getId();
+		state.landed = now;
+		Punch punch = state.last;
+		boolean heavy = strong != null && strong.heavy();
+		float pitch = punch == Punch.JAB ? 1.3F : punch == Punch.CROSS ? 0.9F : heavy ? 0.7F : 1.05F;
+		level.playSound(null, target.getX(), target.getEyeY(), target.getZ(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, heavy ? 1.0F : 0.8F, pitch);
+		boolean blocked = blockedBy(target, boxer);
 		if (strong != null) {
 			BoxingEvades.strongLanded(boxer, target, strong, now);
 		}
