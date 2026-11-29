@@ -3,11 +3,15 @@
 
 Problems in the live notes, found on every sync. Nothing here is fixed by itself: whoever reads it (the coordinator's hourly check, a bot, Andy) fixes the note, and the line goes away on the next sync. `python tools/vault_sync.py --health` prints the same list.
 
-**2 problems.**
+**3 problems.**
 
 ## Stalled agent notes
 
 - [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]]: stalled, last change 2026-11-29. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
+
+## Missing PR numbers
+
+- [[Inbox/gore-6-ash-unmaking|gore-6-ash-unmaking]]: `in-review` with no `pr:`.
 
 ## Questions waiting on Andy
 
