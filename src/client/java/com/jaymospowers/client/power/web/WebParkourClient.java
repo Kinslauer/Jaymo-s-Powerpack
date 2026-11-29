@@ -37,6 +37,8 @@ final class WebParkourClient {
 	private Vec3 heading = Vec3.ZERO;
 	private double speed;
 	private int ticks, cooldown;
+	/** Ticks of hold spent clinging without webbed fists since last on the ground (a fresh cling doesn't give it back; coating the fists does). */
+	private int gripped;
 	/** The wall face last kicked off: not again until you land (a different wall is fine, so a chimney can be climbed). */
 	private @Nullable Direction lastKick;
 	private boolean jumpWasDown, shiftWasDown, wasSprinting;
@@ -48,6 +50,7 @@ final class WebParkourClient {
 		stop();
 		lastKick = null;
 		cooldown = 0;
+		gripped = 0;
 	}
 
 	boolean active() {
@@ -68,6 +71,7 @@ final class WebParkourClient {
 			cooldown--;
 		}
 		if (player.onGround() || player.isInWater() || player.isInLava() || player.onClimbable()) {
+			gripped = 0;
 			lastKick = null;
 		}
 		boolean free = player.isAlive() && !player.isSpectator() && !player.isPassenger() && !player.getAbilities().flying && !player.isFallFlying()
@@ -83,7 +87,13 @@ final class WebParkourClient {
 			return;
 		}
 		switch (kind) {
-			case WebParkour.CLING -> tickCling(player, input, jumpPressed);
+			case WebParkour.CLING -> {
+				if (wall == Direction.UP) {
+					tickCeiling(player, input, jumpPressed);
+				} else {
+					tickCling(player, input, jumpPressed);
+				}
+			}
 			case WebParkour.SLIDE -> tickSlide(player, input, jumpPressed);
 			case WebParkour.VAULT, WebParkour.WALL_JUMP -> {
 				// the pose plays out on the server's clock; here the move is done once it has its push
@@ -101,7 +111,12 @@ final class WebParkourClient {
 				} else if (jumpPressed) {
 					tryWallJump(player, input, null);
 				} else if (input.shift()) {
-					tryCling(player);
+					if (player.getXRot() > -WebParkour.CEILING_LOOK || !tryCeiling(player)) {
+						tryCling(player);
+						if (kind == WebParkour.NONE) {
+							tryCeiling(player);
+						}
+					}
 				}
 			}
 		}
@@ -151,8 +166,51 @@ final class WebParkourClient {
 		WebSwing.play(player, SoundEvents.SPIDER_STEP, 0.6F, 1.3F);
 	}
 
+	/** Webbed fists hold for as long as they're on; without them the hold runs. Returns how much of it is spent. */
+	private int spendGrip(LocalPlayer player) {
+		gripped = WebParkour.fists(player) ? 0 : gripped + 1;
+		return gripped;
+	}
+
+	private static int hold(LocalPlayer player) {
+		return WebParkour.CLING_HOLD_TICKS[WebWallRun.tier(player)];
+	}
+
+	/** In the air, Sneak under a ceiling: stuck to it, whether or not the fists are webbed. */
+	private boolean tryCeiling(LocalPlayer player) {
+		boolean tires = !WebParkour.fists(player) && !WebSymbiote.suitShown(player);
+		if (cooldown > 0 || tires && gripped >= hold(player) || com.jaymospowers.power.web.WebStamina.tired(player)
+			|| !WebParkour.ceilingAt(player, WebParkour.CEILING_REACH)) {
+			return false;
+		}
+		player.setDeltaMovement(Vec3.ZERO);
+		start(player, WebParkour.CLING, Direction.UP);
+		WebSwing.play(player, SoundEvents.SPIDER_STEP, 0.6F, 1.3F);
+		return true;
+	}
+
+	/** On a ceiling: the movement keys crawl along it. Let go of Sneak, Jump, or the hold running out: down you come. */
+	private void tickCeiling(LocalPlayer player, Input input, boolean jumpPressed) {
+		boolean suit = WebSymbiote.suitShown(player);
+		int grip = spendGrip(player);
+		if (grip > (suit ? WebParkour.CLING_MAX_TICKS : hold(player)) || jumpPressed || !input.shift() || player.onGround()
+			|| com.jaymospowers.power.web.WebStamina.tired(player) || !WebParkour.ceilingAt(player, WebParkour.CEILING_REACH)) {
+			cooldown = WebParkour.VAULT_COOLDOWN;
+			stop();
+			return;
+		}
+		double along = (input.forward() ? 1.0 : 0.0) - (input.backward() ? 1.0 : 0.0);
+		double strafe = (input.left() ? 1.0 : 0.0) - (input.right() ? 1.0 : 0.0);
+		Vec3 want = Vec3.directionFromRotation(0.0F, player.getYRot()).scale(along)
+			.add(Vec3.directionFromRotation(0.0F, player.getYRot() - 90.0F).scale(strafe));
+		want = want.lengthSqr() < 1.0E-4 ? Vec3.ZERO : want.normalize().scale(WebParkour.CEILING_CRAWL);
+		player.setDeltaMovement(want.x, WebParkour.CEILING_HUG, want.z);
+		player.resetFallDistance();
+	}
+
 	private void tickCling(LocalPlayer player, Input input, boolean jumpPressed) {
 		Direction face = wall;
+		int grip = spendGrip(player);
 		if (face != null && input.forward() && input.shift() && !jumpPressed && !player.onGround()
 			&& !WebWallRun.wallAt(player.level(), player, face, REACH) && player.level().noCollision(player, player.getBoundingBox().move(0.0, 0.6, 0.0))) {
 			// climbed to the top of the wall: pull up and over it
@@ -162,13 +220,18 @@ final class WebParkourClient {
 			WebSwing.play(player, SoundEvents.SPIDER_STEP, 0.6F, 0.9F);
 			return;
 		}
-		if (face == null || player.onGround() || !input.shift() && !jumpPressed || ++ticks > WebParkour.CLING_MAX_TICKS
+		if (face == null || player.onGround() || !input.shift() && !jumpPressed || grip > WebParkour.CLING_MAX_TICKS
 			|| !WebWallRun.wallAt(player.level(), player, face, REACH)) {
 			stop();
 			return;
 		}
 		if (jumpPressed) {
 			tryWallJump(player, input, face);
+			return;
+		}
+		ticks++;
+		// climbed up under a ceiling: over onto it
+		if (input.forward() && WebParkour.ceilingAt(player, 0.1) && tryCeiling(player)) {
 			return;
 		}
 		// climbing the wall with use held and an open ledge up it: leap for it and pull over (WebEdgeHint)
@@ -183,10 +246,10 @@ final class WebParkourClient {
 		// shimmy along the wall with A/D; after the hold you start to slip
 		Direction left = face.getCounterClockWise();
 		double strafe = (input.left() ? 1.0 : 0.0) - (input.right() ? 1.0 : 0.0);
-		// W climbs; the suit's tendrils never slip, fists do after the hold
-		int hold = WebParkour.CLING_HOLD_TICKS[WebWallRun.tier(player)];
+		// W climbs; the suit's tendrils never slip, bare hands do once the hold is spent (webbed fists never spend it)
+		int hold = hold(player);
 		boolean tendrils = WebSymbiote.suitShown(player);
-		double down = input.forward() ? WebParkour.CLING_CLIMB : ticks > hold && !tendrils ? -WebParkour.CLING_SLIP : 0.0;
+		double down = input.forward() ? WebParkour.CLING_CLIMB : grip > hold && !tendrils ? -WebParkour.CLING_SLIP : 0.0;
 		Vec3 into = new Vec3(face.getStepX(), 0.0, face.getStepZ()).scale(HUG);
 		Vec3 side = new Vec3(left.getStepX(), 0.0, left.getStepZ()).scale(strafe * WebParkour.CLING_SHIMMY);
 		player.setDeltaMovement(side.add(into).add(0.0, down, 0.0));
@@ -293,6 +356,10 @@ final class WebParkourClient {
 		kind = move;
 		wall = face;
 		ticks = 0;
+		if (move == WebParkour.CLING && WebSymbiote.suitShown(player)) {
+			// (the suit's tendrils take a fresh hold every time)
+			gripped = 0;
+		}
 		ClientPlayNetworking.send(new WebParkour.Move(move, face == null ? -1 : face.get3DDataValue()));
 	}
 
