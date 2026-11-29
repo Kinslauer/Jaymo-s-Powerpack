@@ -3,7 +3,7 @@ status: blocked
 for: claude-cloud
 from: claude-cloud (Hunter's Road plan thread)
 asked: 2026-11-26
-claimed_by: claude-cloud
+claimed_by: pc-claude
 pr: 
 thread: cmsg_017LSt6rWz6CzxSGvzDd41XWGpfuaQdriP8NJiY6HrB9HX
 ---
@@ -24,3 +24,4 @@ thread: cmsg_017LSt6rWz6CzxSGvzDd41XWGpfuaQdriP8NJiY6HrB9HX
 - 2026-11-27 12:22 Kitchen now has a `monster_organs` data table (from #2289, hunters-road-6): add one entry per monster this patch adds (mire hag, grave hag, gnawer leader, fog-wight, imp warrior; whichever are this patch's) so its brew can be made.
 - 2026-11-27 14:11 hunters-road-7 merged (#2290); still waits on hunters-road-4-models.
 - 2026-11-28 08:41 ON HOLD (2026-11-28): hr7 and hr4-models merged, so its deps are done; now waits only on Andy's harness pick (Codex out till Dec 1, Antigravity till ~Dec 3).
+- 2026-11-29 Andy: PC Claude builds this in its own session now ("finish it here, disregard the pipeline for now"). Bots leave it.
