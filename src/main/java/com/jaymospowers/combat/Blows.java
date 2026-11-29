@@ -295,7 +295,7 @@ public final class Blows {
 	}
 
 	/** The armour slot over where this blow lands: the lock-on's region when the striker aims through one, else the chest. */
-	static EquipmentSlot struck(LivingEntity victim, DamageSource source) {
+	public static EquipmentSlot struck(LivingEntity victim, DamageSource source) {
 		BodyPlan plan = BodyPlan.of(victim);
 		return slot(plan == null ? null : LockOnRegions.aimedPart(victim, plan, source));
 	}

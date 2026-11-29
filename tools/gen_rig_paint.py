@@ -79,7 +79,7 @@ def kind_shades(suit, glow, kind, grey, out):
             continue
         w, h, d = box["size"]
         u, v = box["uv"]
-        for _face, (fx, fy, fw, fh) in gen_rig.box_faces(u, v, w, h, d).items():
+        for _face, (fx, fy, fw, fh) in gen_rig.box_faces(u, v, w, h, d, gen_rig.SUIT_DENSITY).items():
             for y in range(fh):
                 for x in range(fw):
                     p = (fx + x, fy + y)

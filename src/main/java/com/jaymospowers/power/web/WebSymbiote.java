@@ -1565,6 +1565,13 @@ public final class WebSymbiote {
 		// ... initial activation"); coming off, it leaves them as they are (they're their own toggle)
 		// (0.17.149) Andy: Living Armor "shouldnt activate tendrils anymore, we have a button for that now": only the
 		// big suit forming still brings them out
+		// Andy (2026-11-29): "the red should no longer have a small suit, just utilizing tendrils, and the red body stays as
+		// is": by whatever path the plain suit would form on a red host (the wheel, its debut, a takeover's end, stepping
+		// down from the big body), it doesn't; its thin armour and big body stay as they were
+		if (state.bonded() && state.kind() == WebSymbioteStrain.RED && state.has(WebSymbioteState.SUIT)
+			&& !state.has(WebSymbioteState.ARMOR) && !state.has(WebSymbioteState.BULK)) {
+			state = state.withFlag(WebSymbioteState.SUIT, false);
+		}
 		boolean bulkOn = state.has(WebSymbioteState.BULK) && (was == null || !was.has(WebSymbioteState.BULK));
 		if (bulkOn) {
 			state = state.withFlag(WebSymbioteState.TENDRILS, true);
@@ -1575,6 +1582,7 @@ public final class WebSymbiote {
 			&& (state.has(WebSymbioteState.ARMOR) || state.has(WebSymbioteState.BULK))) {
 			state = state.withFlag(WebSymbioteState.CRAWL, false);
 		}
+		boolean tendrilsOut = state.has(WebSymbioteState.TENDRILS) && (was == null || !was.has(WebSymbioteState.TENDRILS));
 		if (!state.equals(was)) {
 			// the suit forming over you: the suit-up pose (the big body and the roar have their own forming)
 			if (state.bonded() && state.has(WebSymbioteState.SUIT) && (was == null || !was.has(WebSymbioteState.SUIT))
@@ -1582,6 +1590,10 @@ public final class WebSymbiote {
 				WebSuitUp.suit(player);
 			}
 			player.setAttached(STATE, state);
+			if (tendrilsOut) {
+				// (Andy, 2026-11-29) the red one's tendrils come out through whatever cloth you wear, and tear it off you
+				redShreds(player);
+			}
 			int shape = WebSymbioteState.SUIT | WebSymbioteState.BULK;
 			if ((was == null || was.bonded() != state.bonded() || (was.flags() & shape) != (state.flags() & shape))
 				&& com.jaymospowers.costume.Costume.worn(player) != null) {
@@ -1590,6 +1602,24 @@ public final class WebSymbiote {
 				com.jaymospowers.costume.SecretIdentity.update(player);
 			}
 		}
+	}
+
+	/** Lines the red one has for a costume it tears off you ({@code message.jaymospowers.web_symbiote.red_shreds.<n>}). */
+	static final int RED_SHRED_LINES = 4;
+
+	/**
+	 * (Andy, 2026-11-29: "Red should rip the costume apart with the tendrils if you are wearing one, commenting on it being
+	 * inferior") A red host in a costume with its tendrils out: they tear the costume off and apart (CostumeWear.shred, its
+	 * plates falling), and it tells you what it thinks of cloth. From {@link #set} as the tendrils come out, and from
+	 * Costume.wear when a costume goes on over them.
+	 */
+	public static void redShreds(ServerPlayer player) {
+		if (!isBonded(player) || state(player).kind() != WebSymbioteStrain.RED || !com.jaymospowers.costume.CostumeWear.shred(player)) {
+			return;
+		}
+		ServerLevel level = player.level();
+		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WARDEN_TENDRIL_CLICKS, SoundSource.PLAYERS, 1.0F, 0.7F);
+		whisper(player, "red_shreds." + (1 + player.getRandom().nextInt(RED_SHRED_LINES)));
 	}
 
 	/** It speaks: the line, and your screen darkens under it with a growl only you hear (see {@link WebNet.Dread}). */
@@ -4723,10 +4753,17 @@ public final class WebSymbiote {
 					level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SLIME_SQUISH, SoundSource.PLAYERS, 0.5F, 0.4F);
 					return false;
 				}
+				if (state.kind() == WebSymbioteStrain.RED) {
+					// (Andy, 2026-11-29) the red one wears no small suit: its tendrils, and its big body, are all it is
+					whisper(player, "red_no_suit");
+					return false;
+				}
 				// (put on: the face is covered too)
 				player.removeAttached(WebSymbioteBond.FACE);
 				// (the tendrils stay as they are: they work over any suit, or none)
 				set(player, state.withFlag(WebSymbioteState.SUIT, true));
+				// a costume worn under it is its suit from now on: organic, never torn, mended as it's worn (CostumeWear)
+				com.jaymospowers.costume.Costume.claimBySymbiote(player);
 				// put on by hand (for the manual-equip animation; see DONNED)
 				player.setAttached(DONNED, level.getGameTime());
 				level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SLIME_BLOCK_PLACE, SoundSource.PLAYERS, 0.8F, 0.6F);

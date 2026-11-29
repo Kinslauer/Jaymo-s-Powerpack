@@ -26,8 +26,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * The costume's models, all worn over the player model ({@link Worn}): the body suit (one per cut, wide and slim arms),
  * what covers the head (one per mask), the cape (one per kind) and the emblem's patch on the chest. Each piece is drawn
- * twice, once per colour, from a pair of greyscale mask textures ({@code tools/gen_costume.py}): where the primary colour
- * goes and where the secondary goes, which never overlap.
+ * once per pass it has, from greyscale sheets ({@code tools/gen_costume_models.py}): the primary dye, the secondary, the
+ * trim colour and an undyed pass. The cuts and head pieces are generated meshes ({@link CostumeMesh}).
  */
 public final class CostumeModels {
 	/**
@@ -37,10 +37,10 @@ public final class CostumeModels {
 	 */
 	static final float SUIT_GROW = 0.35F;
 	/**
-	 * Masks sit over the skin's hat layer (0.5); the hood looser, the helmet loosest. (0.13.26) And over MCA's clothing
-	 * hat layer (0.5625: hoods, caps) and its hair (0.425).
+	 * Masks sit over the skin's hat layer (0.5); a hood looser. (0.13.26) And over MCA's clothing hat layer (0.5625:
+	 * hoods, caps) and its hair (0.425). The generated head pieces use the same (tools/costume_gen/masks.py).
 	 */
-	static final float MASK_GROW = 0.62F, HOOD_GROW = 0.8F, HELMET_GROW = 1.0F;
+	static final float MASK_GROW = 0.62F, HOOD_GROW = 0.8F;
 	/** The cape hangs this far (pixels) behind where the vanilla cape would, clear of the suit's back. */
 	static final float CAPE_GAP = 0.45F;
 	/** The cape's length in pixels, per kind (the vanilla cape is 16). */
@@ -49,14 +49,8 @@ public final class CostumeModels {
 	static final int GALE_CAPE = 22, TIDE_CAPE = 20;
 	/** The trailing pattern cape, which sweeps the ground behind (the scalloped one is the long cape's length). */
 	static final int TRAILING_CAPE = 26;
-	/**
-	 * (0.14.3) The assassin's robe: its coat tails hang from the waist (pixels) this far down, one pixel thick, standing
-	 * this far (pixels) clear of the suit's front and back, and swing out with the legs (this much of the leg's swing);
-	 * and how far the bracers, mantle, the peaked hood's brim and its cowl are grown.
-	 */
-	static final int TAIL_TOP = 9, TAIL_LENGTH = 11;
-	static final float TAIL_GAP = 0.05F, TAIL_SWAY = 0.6F;
-	static final float BRACER_GROW = 0.15F, MANTLE_GROW = 0.2F, HOOD_BRIM_GROW = 0.4F, COWL_GROW = 0.6F;
+	/** How much of a leg's swing a cut's skirts or tails (tail_front, tail_back) swing out with. */
+	static final float TAIL_SWAY = 0.6F;
 	/** (0.17.169) The thief's hood stands off the head as its model has it. */
 	static final float THIEF_HOOD_GROW = 1.0F;
 	/** The emblem patch on the chest: its size (pixels) and the gap in front of the suit's chest. */
@@ -114,8 +108,10 @@ public final class CostumeModels {
 		private final ModelPart cape;
 		/** (0.11.78) The suit's bust (over MCA's) and the emblem's patch, when this model has them. */
 		private final @Nullable ModelPart bust, emblem;
-		/** (0.14.3) The assassin's coat tails, when this model has them. */
+		/** (0.14.3) The assassin's coat tails, when this model has them (and the uniforms' skirts, CostumeMesh). */
 		private final @Nullable ModelPart tailFront, tailBack;
+		/** The Order robe's half cape off the left shoulder: hidden under a costume's own cape. */
+		private final @Nullable ModelPart halfCape;
 		/** (0.15.34) Whether it's being drawn over an MCA body just now (set as it animates, read just before it's drawn). */
 		private boolean mcaBody;
 		/** (0.15.123) For a model worn by another feature ({@link #worn}): run last as it animates, with the wearer's state. */
@@ -134,6 +130,7 @@ public final class CostumeModels {
 			this.emblem = this.body.hasChild("emblem") ? this.body.getChild("emblem") : null;
 			this.tailFront = this.body.hasChild("tail_front") ? this.body.getChild("tail_front") : null;
 			this.tailBack = this.body.hasChild("tail_back") ? this.body.getChild("tail_back") : null;
+			this.halfCape = this.body.hasChild("half_cape") ? this.body.getChild("half_cape") : null;
 			hideSkinLayers();
 		}
 
@@ -178,10 +175,28 @@ public final class CostumeModels {
 				// (0.14.3) the coat tails swing out ahead of a leg going forward and behind one going back
 				float forward = Math.min(0.0F, Math.min(this.rightLeg.xRot, this.leftLeg.xRot));
 				float back = Math.max(0.0F, Math.max(this.rightLeg.xRot, this.leftLeg.xRot));
-				this.tailFront.xRot = forward * TAIL_SWAY;
+				// (from where they hang at rest: the uniforms' skirts flare a little; the assassin's hang straight)
+				this.tailFront.xRot = this.tailFront.getInitialPose().xRot() + forward * TAIL_SWAY;
 				// (under a cape the back tail hangs still, or it would swing through the cape)
 				CostumeDesign worn = state.getData(CostumeClient.KEY);
-				this.tailBack.xRot = worn != null && worn.cape() != CostumeDesign.Cape.NONE ? 0.0F : back * TAIL_SWAY;
+				this.tailBack.xRot = this.tailBack.getInitialPose().xRot()
+					+ (worn != null && worn.cape() != CostumeDesign.Cape.NONE ? 0.0F : back * TAIL_SWAY);
+			}
+			if (this.halfCape != null) {
+				CostumeDesign worn = state.getData(CostumeClient.KEY);
+				// (the model is shared by everyone drawn with this renderer: shown or hidden every time)
+				this.halfCape.visible = worn == null || worn.cape() == CostumeDesign.Cape.NONE;
+				if (this.halfCape.visible) {
+					// it swings back a little behind a leg going back, as the robe's back skirt does
+					this.halfCape.xRot += Math.max(0.0F, Math.max(this.rightLeg.xRot, this.leftLeg.xRot)) * TAIL_SWAY * 0.5F;
+				}
+			}
+			if (this.emblem != null) {
+				// over a uniform's chest plate or tabard, not under it
+				CostumeDesign worn = state.getData(CostumeClient.KEY);
+				if (worn != null) {
+					this.emblem.z -= emblemLift(worn.cut());
+				}
 			}
 			if (this.cape != null) {
 				// as the vanilla cape (PlayerCapeModel)
@@ -297,6 +312,8 @@ public final class CostumeModels {
 		private final Map<CostumePlates.Slot, Worn> plates = new EnumMap<>(CostumePlates.Slot.class);
 		/** (0.17.60) The suit editor's pieces, by {@link CostumeModels#kitKey} (gloves also by arm width). */
 		private final Map<String, Worn> kit = new HashMap<>();
+		/** A skin-shaped overlay over the gi, wide and slim, for Kingdoms' wraps (drawn in the skin's layout). */
+		private final Worn wrapsWide, wrapsSlim;
 
 		Set(Supplier<PlayerModel> wearer) {
 			for (CostumeDesign.Cut cut : CostumeDesign.Cut.values()) {
@@ -314,6 +331,8 @@ public final class CostumeModels {
 				}
 			}
 			this.emblem = new Worn(CostumeModels.emblem().bakeRoot(), false, wearer);
+			this.wrapsWide = new Worn(CostumeModels.skinOverlay(false).bakeRoot(), false, wearer);
+			this.wrapsSlim = new Worn(CostumeModels.skinOverlay(true).bakeRoot(), true, wearer);
 			for (CostumePlates.Slot slot : CostumePlates.Slot.values()) {
 				this.plates.put(slot, new Worn(CostumeModels.plate(slot).bakeRoot(), false, wearer));
 			}
@@ -345,6 +364,11 @@ public final class CostumeModels {
 			}
 		}
 
+		/** The skin-shaped overlay Kingdoms' wraps are drawn on over the gi. */
+		Worn wraps(boolean slim) {
+			return slim ? this.wrapsSlim : this.wrapsWide;
+		}
+
 		Worn plate(CostumePlates.Slot slot) {
 			return this.plates.get(slot);
 		}
@@ -367,53 +391,40 @@ public final class CostumeModels {
 		}
 	}
 
-	/** The body suit: the player's own boxes, grown a little; the armoured cut (and Gravity's dense one) adds shoulder pads. */
+	/**
+	 * How far (pixels) the emblem's patch comes forward on a cut with something over the chest, to sit on it and not under
+	 * it: plates, a tabard, crossed straps, a dial or an emitter (their fronts, from tools/costume_gen, less the patch's
+	 * own place in front of the suit).
+	 */
+	static float emblemLift(CostumeDesign.Cut cut) {
+		return switch (cut) {
+			case FIELD_UNIFORM, ARMOURED -> 0.8F;
+			case MAN_AT_ARMS, BANDOLIER, WEIGHTED_GI -> 0.6F;
+			case CLOCKWORK -> 0.65F;
+			case RESONANT -> 0.55F;
+			case BATTLE_ARMOUR -> 1.15F;
+			case DENSE -> 1.8F;
+			default -> 0.0F;
+		};
+	}
+
+	/**
+	 * The body suit: a generated cut's own cubes (CostumeMesh), or the thief's model; anything else (a cut added and not
+	 * yet drawn) gets the player's own boxes grown a little, with a bust over MCA's.
+	 */
 	static LayerDefinition suit(CostumeDesign.Cut cut, boolean slim) {
-		MeshDefinition mesh = PlayerModel.createMesh(new CubeDeformation(SUIT_GROW), slim);
-		if (cut == CostumeDesign.Cut.ARMOURED || cut == CostumeDesign.Cut.DENSE || cut == CostumeDesign.Cut.BATTLE_ARMOUR) {
-			PartDefinition root = mesh.getRoot();
-			// pads over the shoulders, textured from the (unused) hat region
-			root.getChild("right_arm").addOrReplaceChild("pad", CubeListBuilder.create().texOffs(32, 0)
-				.addBox(slim ? -3.0F : -3.5F, -2.8F, -2.5F, 5.0F, 3.0F, 5.0F, new CubeDeformation(SUIT_GROW)), PartPose.ZERO);
-			root.getChild("left_arm").addOrReplaceChild("pad", CubeListBuilder.create().texOffs(32, 0).mirror()
-				.addBox(slim ? -2.0F : -1.5F, -2.8F, -2.5F, 5.0F, 3.0F, 5.0F, new CubeDeformation(SUIT_GROW)), PartPose.ZERO);
-		}
-		if (cut == CostumeDesign.Cut.ASSASSIN) {
-			assassin(mesh.getRoot(), slim);
+		LayerDefinition generated = CostumeMesh.suit(cut, slim);
+		if (generated != null) {
+			return generated;
 		}
 		if (cut == CostumeDesign.Cut.THIEF) {
 			return thief(slim);
 		}
+		MeshDefinition mesh = PlayerModel.createMesh(new CubeDeformation(SUIT_GROW), slim);
 		// (0.11.78) a bust over MCA's, shown and placed only when the body has one (Worn.bust); textured from the chest
 		mesh.getRoot().getChild("body").addOrReplaceChild(CostumeBody.BUST, CubeListBuilder.create().texOffs(BUST_U, BUST_V)
 			.addBox(BUST_X, BUST_Y, BUST_Z, BUST_W, BUST_H, BUST_D, new CubeDeformation(SUIT_GROW)), PartPose.ZERO);
 		return LayerDefinition.create(mesh, 64, 64);
-	}
-
-	/**
-	 * (0.14.3) The assassin's robe over the suit: a layered shoulder mantle (the armoured cut's pad and a lower layer,
-	 * textured from the unused hat region), leather bracers on the forearms (the sleeve regions), and long coat tails
-	 * hanging from the waist in front and behind (the jacket and pants regions). Painted by tools/gen_costume.py.
-	 */
-	private static void assassin(PartDefinition root, boolean slim) {
-		for (boolean left : new boolean[] {false, true}) {
-			PartDefinition arm = root.getChild(left ? "left_arm" : "right_arm");
-			float x = left ? (slim ? -2.0F : -1.5F) : (slim ? -3.0F : -3.5F);
-			arm.addOrReplaceChild("pad", CubeListBuilder.create().texOffs(32, 0)
-				.addBox(x, -2.8F, -2.5F, 5.0F, 3.0F, 5.0F, new CubeDeformation(SUIT_GROW)), PartPose.ZERO);
-			arm.addOrReplaceChild("mantle", CubeListBuilder.create().texOffs(32, 8)
-				.addBox(x, -0.8F, -2.5F, 5.0F, 2.0F, 5.0F, new CubeDeformation(SUIT_GROW + MANTLE_GROW)), PartPose.ZERO);
-			float bx = left ? -1.0F : (slim ? -2.0F : -3.0F);
-			arm.addOrReplaceChild("bracer", CubeListBuilder.create().texOffs(left ? 48 : 40, left ? 48 : 32)
-				.addBox(bx, 5.0F, -2.0F, slim ? 3.0F : 4.0F, 4.0F, 4.0F, new CubeDeformation(SUIT_GROW + BRACER_GROW)), PartPose.ZERO);
-		}
-		PartDefinition body = root.getChild("body");
-		float front = -2.0F - SUIT_GROW - TAIL_GAP - 1.0F, back = 2.0F + SUIT_GROW + TAIL_GAP;
-		// hinged on their own top edge at the waist, so they swing clear of the robe (Worn.setupAnim)
-		body.addOrReplaceChild("tail_front", CubeListBuilder.create().texOffs(0, 32)
-			.addBox(-4.0F, 0.0F, -1.0F, 8.0F, TAIL_LENGTH, 1.0F), PartPose.offset(0.0F, TAIL_TOP, front + 1.0F));
-		body.addOrReplaceChild("tail_back", CubeListBuilder.create().texOffs(20, 32)
-			.addBox(-4.0F, 0.0F, 0.0F, 8.0F, TAIL_LENGTH, 1.0F), PartPose.offset(0.0F, TAIL_TOP, back));
 	}
 
 	/**
@@ -475,34 +486,21 @@ public final class CostumeModels {
 		return mesh;
 	}
 
-	/** What covers the head: a box over it, grown to sit over the hat layer; the helmet has a crest. */
+	/**
+	 * What covers the head: a generated head piece's own cubes (CostumeMesh), or the thief's hood; anything else gets a box
+	 * over the head, grown to sit over the hat layer.
+	 */
 	static LayerDefinition mask(CostumeDesign.Mask mask) {
+		LayerDefinition generated = CostumeMesh.mask(mask);
+		if (generated != null) {
+			return generated;
+		}
 		MeshDefinition mesh = bones();
-		PartDefinition head = mesh.getRoot().getChild("head");
-		float grow = switch (mask) {
-			case HOOD, ASH_VEIL, PEAKED_HOOD, COWL -> HOOD_GROW;
-			case HELMET -> HELMET_GROW;
-			default -> MASK_GROW;
-		};
-		head.addOrReplaceChild("mask", CubeListBuilder.create().texOffs(0, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F, new CubeDeformation(grow)),
-			PartPose.ZERO);
-		if (mask == CostumeDesign.Mask.HELMET) {
-			head.addOrReplaceChild("crest", CubeListBuilder.create().texOffs(32, 0).addBox(-0.5F, -11.0F, -4.5F, 1.0F, 2.0F, 9.0F), PartPose.ZERO);
-		}
-		if (mask == CostumeDesign.Mask.THIEF_HOOD) {
-			// (0.17.169) the Thief Armor's hood: deeper than the head, falling past the jaw to the neck
-			MeshDefinition hood = bones();
-			hood.getRoot().getChild("head").addOrReplaceChild("mask", CubeListBuilder.create().texOffs(0, 0)
-				.addBox(-4.0F, -8.0F, -4.0F, 8.0F, 10.0F, 8.0F, new CubeDeformation(THIEF_HOOD_GROW)), PartPose.ZERO);
-			return LayerDefinition.create(hood, 64, 32);
-		}
-		if (mask == CostumeDesign.Mask.PEAKED_HOOD) {
-			// (0.14.3) the peak: a brim standing out over the brow, shading the upper face; and a cowl falling onto the shoulders
-			head.addOrReplaceChild("brim", CubeListBuilder.create().texOffs(0, 16)
-				.addBox(-4.0F, -8.0F, -7.0F, 8.0F, 2.0F, 3.0F, new CubeDeformation(HOOD_BRIM_GROW)), PartPose.ZERO);
-			head.addOrReplaceChild("cowl", CubeListBuilder.create().texOffs(24, 16)
-				.addBox(-4.0F, 0.0F, -3.0F, 8.0F, 2.0F, 6.0F, new CubeDeformation(COWL_GROW)), PartPose.ZERO);
-		}
+		float grow = mask == CostumeDesign.Mask.THIEF_HOOD ? THIEF_HOOD_GROW : mask.isHood() ? HOOD_GROW : MASK_GROW;
+		// (0.17.169) the Thief Armor's hood is deeper than the head, falling past the jaw to the neck
+		float depth = mask == CostumeDesign.Mask.THIEF_HOOD ? 10.0F : 8.0F;
+		mesh.getRoot().getChild("head").addOrReplaceChild("mask", CubeListBuilder.create().texOffs(0, 0)
+			.addBox(-4.0F, -8.0F, -4.0F, 8.0F, depth, 8.0F, new CubeDeformation(grow)), PartPose.ZERO);
 		return LayerDefinition.create(mesh, 64, 32);
 	}
 
@@ -523,6 +521,18 @@ public final class CostumeModels {
 		return LayerDefinition.create(mesh, 64, 32);
 	}
 
+	/** How far the wraps' overlay stands off the skin: past the gi's own wristbands and cuffs. */
+	static final float WRAPS_GROW = 0.62F;
+
+	/**
+	 * A skin-shaped overlay (the player's own boxes in the skin's 64-square layout), grown past the gi: Kingdoms' wraps
+	 * texture is drawn in that layout, so it can't go on a generated cut's own cubes.
+	 */
+	static LayerDefinition skinOverlay(boolean slim) {
+		MeshDefinition mesh = PlayerModel.createMesh(new CubeDeformation(WRAPS_GROW), slim);
+		return LayerDefinition.create(mesh, 64, 64);
+	}
+
 	/**
 	 * The emblem's patch: a flat square in front of the chest. Its front face takes the whole texture (the texture size
 	 * is the face's own size), which is the design's 16x16 emblem ({@link CostumeEmblems}).
@@ -535,7 +545,7 @@ public final class CostumeModels {
 		return LayerDefinition.create(mesh, (int)EMBLEM_SIZE, (int)EMBLEM_SIZE);
 	}
 
-	// ---- (0.17.60) the suit editor's pieces (tools/gen_costume.py paints them; the boxes here must agree) ---------------
+	// ---- (0.17.60) the suit editor's pieces (tools/costume_gen/kit.py paints them; the boxes here must agree) ----------
 
 	/**
 	 * How far each piece stands off the suit, on top of {@link #SUIT_GROW}: a wrap or glove a little, a gauntlet or greave
@@ -565,16 +575,12 @@ public final class CostumeModels {
 	}
 
 	/**
-	 * Which colours a piece is painted in, as bits: 1 primary, 2 secondary, 4 trim (a texture exists only for those; the
-	 * generator prints this table). {@code key} is a {@link #kitKey} without any {@code _slim}.
+	 * Which passes a piece is painted in, as bits: 1 primary, 2 secondary, 4 trim, 8 undyed (a texture exists only for
+	 * those; the generated table, {@code CostumeMesh.kitPasses}). {@code key} is a {@link #kitKey} without any
+	 * {@code _slim}.
 	 */
 	static int channels(String key) {
-		return switch (key) {
-			case "gloves_gauntlets", "belt_champion" -> 7;
-			case "helm_circlet" -> 3;
-			case "fins_swept" -> 5;
-			default -> 6;
-		};
+		return CostumeMesh.kitPasses(key);
 	}
 
 	/** A piece's texture in one colour: {@code colour} is primary, secondary or trim. */
@@ -683,7 +689,7 @@ public final class CostumeModels {
 		return LayerDefinition.create(mesh, 64, 32);
 	}
 
-	// ---- metal plates (CostumePlates; tools/gen_costume_patterns.py paints the one texture, tinted per metal) ------------
+	// ---- metal plates (CostumePlates; tools/costume_gen/kit.py paints the one texture, tinted per metal) ------------------
 
 	/** How far a plate stands off the body: over the suit and the kit's pieces, under nothing. */
 	static final float PLATE_GROW_HEAD = 1.15F, PLATE_GROW_CHEST = 0.55F, PLATE_GROW_LEGS = 0.55F, PLATE_GROW_FEET = 0.58F;
@@ -716,6 +722,35 @@ public final class CostumeModels {
 	}
 
 	private static final Map<String, Identifier> TEXTURES = new HashMap<>();
+
+	/**
+	 * Which passes a piece is drawn in ({@link CostumeMesh#PRIMARY} and the rest, as bits): a uniform's own, or
+	 * the primary and secondary for every other piece.
+	 */
+	static int passes(CostumeDesign.Cut cut) {
+		int own = CostumeMesh.passes(cut);
+		return own != 0 ? own : CostumeMesh.PRIMARY | CostumeMesh.SECONDARY;
+	}
+
+	static int passes(CostumeDesign.Mask mask) {
+		int own = CostumeMesh.passes(mask);
+		return own != 0 ? own : CostumeMesh.PRIMARY | CostumeMesh.SECONDARY;
+	}
+
+	static int passes(CostumeDesign.Cape cape) {
+		int own = CostumeMesh.passes(cape);
+		return own != 0 ? own : CostumeMesh.PRIMARY | CostumeMesh.SECONDARY;
+	}
+
+	/** The passes' names, in the order of their bits: primary, secondary, trim, fixed (undyed). */
+	static final String[] PASS_NAMES = {"primary", "secondary", "trim", "fixed"};
+
+	/** A piece's texture for one pass (an index into {@link #PASS_NAMES}). */
+	static Identifier texture(String kind, String name, boolean slim, int pass) {
+		String path = "textures/entity/costume/" + kind + "/" + name.toLowerCase(Locale.ROOT) + (slim ? "_slim" : "")
+			+ "_" + PASS_NAMES[pass] + ".png";
+		return TEXTURES.computeIfAbsent(path, JaymosPowers::id);
+	}
 
 	/** A piece's mask texture: {@code kind} suit, mask or cape; {@code secondary} for the secondary colour's. */
 	static Identifier texture(String kind, String name, boolean slim, boolean secondary) {

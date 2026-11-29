@@ -21,7 +21,8 @@ abstract class McaTailorButtonMixin {
 	@Inject(method = "<init>", at = @At("TAIL"))
 	private void jaymoskingdoms$tailorsOnly(MCAButton apiButton, AbstractDynamicScreen screen, CallbackInfo ci) {
 		String id = apiButton.identifier();
-		boolean costume = id.equals("gui.button.costume") || id.equals("gui.button.costume_table") || id.equals("gui.button.trade_hat");
+		boolean costume = id.equals("gui.button.costume") || id.equals("gui.button.costume_table") || id.equals("gui.button.trade_hat")
+			|| id.equals("gui.button.costume_mend");
 		if (id.equals("gui.button.herbalist_wares") && !FabricLoader.getInstance().isModLoaded("jaymospowers")) {
 			AbstractWidget self = (AbstractWidget)(Object)this;
 			self.visible = false;
