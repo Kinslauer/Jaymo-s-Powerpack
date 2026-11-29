@@ -1,7 +1,7 @@
 # Gore 4: a body split head to toe
 - **Split down the middle**: a hard overhead chop from an axe or a greatsword (16 damage or more, the same weapons and
-  force as cutting someone in half at the waist) can now cleave a body from the crown down, at a low chance (1 in 10,
-  1 in 4 on zombies; Grim Hand, Rubber-folk and small bodies raise it, a helmet lowers it). A player's chop has to land
+  force as cutting someone in half at the waist) can now cleave a body from the crown down, at a low chance (1 in 20,
+  1 in 8 on zombies; Grim Hand, Rubber-folk and small bodies raise it, a helmet lowers it). A player's chop has to land
   on the head, or on someone lying down; a mob's can land anywhere. A strong power cut can do it too (12 damage or
   more): the Darktide katana's Crescent slash and the symbiote's Scythe and Axe blows. The Frost Beam never cuts.
 - **What you see**: one half, its arm, its leg and half the head and trunk, topples away, and the body keeps the other
