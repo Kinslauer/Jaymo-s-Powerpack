@@ -890,7 +890,7 @@ public final class Scavengers {
 				}
 			}
 			for (ItemEntity item : near) {
-				if (item.isAlive() && item.level() == mob.level() && !sunlit(mob, item.position().add(0.0, 0.5, 0.0))) {
+				if (item.isAlive() && !item.getItem().isEmpty() && item.level() == mob.level() && !sunlit(mob, item.position().add(0.0, 0.5, 0.0))) {
 					double distance = item.distanceToSqr(mob);
 					if (distance < best) {
 						best = distance;
@@ -912,13 +912,21 @@ public final class Scavengers {
 
 		@Override
 		public boolean canContinueToUse() {
-			return meat != null && meat.isAlive() && giveUp > 0 && !unable() && !sunCheck(mob);
+			return meat != null && meat.isAlive() && !meat.getItem().isEmpty() && giveUp > 0 && !unable() && !sunCheck(mob);
 		}
 
 		@Override
 		public void tick() {
 			giveUp--;
 			if (meat == null) {
+				return;
+			}
+			if (meat.getItem().isEmpty()) {
+				// Another eater can empty a shared item between this goal's checks.
+				CARRION.remove(meat);
+				meat.discard();
+				meat = null;
+				hunger.eating = false;
 				return;
 			}
 			mob.getLookControl().setLookAt(meat.getX(), meat.getY(), meat.getZ(), 60.0F, 60.0F);

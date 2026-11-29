@@ -47,7 +47,7 @@ public class EatGroundFoodGoal extends Goal {
 			return false;
 		}
 		List<ItemEntity> food = animal.level().getEntitiesOfClass(ItemEntity.class, animal.getBoundingBox().inflate(SEARCH),
-			item -> item.isAlive() && animal.isFood(item.getItem()));
+			item -> item.isAlive() && !item.getItem().isEmpty() && animal.isFood(item.getItem()));
 		target = null;
 		double best = Double.MAX_VALUE;
 		for (ItemEntity item : food) {
@@ -71,13 +71,19 @@ public class EatGroundFoodGoal extends Goal {
 
 	@Override
 	public boolean canContinueToUse() {
-		return target != null && target.isAlive() && giveUp > 0;
+		return target != null && target.isAlive() && !target.getItem().isEmpty() && giveUp > 0;
 	}
 
 	@Override
 	public void tick() {
 		giveUp--;
 		if (target == null) {
+			return;
+		}
+		if (target.getItem().isEmpty()) {
+			// Another animal can empty a shared item between this goal's checks.
+			target.discard();
+			target = null;
 			return;
 		}
 		animal.getLookControl().setLookAt(target, 30.0F, 30.0F);
