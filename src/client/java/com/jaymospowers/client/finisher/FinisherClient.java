@@ -29,28 +29,19 @@ import net.minecraft.world.phys.EntityHitResult;
  * Now the hands are the hold's ({@link #holdsAttack}, from {@code HeldInputMixin} by way of {@link com.jaymospowers.client.HeldInput}): no click, held swing or digging
  * while the crosshair is on someone you could finish, nor while the finisher or execution plays.
  * <p>
- * (0.19.78) Andy: "it should be 3 bars that fill, and once the third is filled the execution plays ... maybe we try a double
- * left click as the override?". The server's count ({@link Finishers.Charge}) is drawn as {@link Finishers#HOLD_BARS} bars
- * under the crosshair ({@link #bars}), each filling in turn; and two presses of attack within {@link #DOUBLE_CLICK_TICKS},
- * sneaking with the crosshair on the same one, ask for it at once ({@link Finishers.Rush}), and the second press must stay
- * held till the killing blow: let go before and it's called off ({@link #rushHeld}). The hands stay the hold's till
- * attack is let go after the bars ({@link #locked}), as {@code HeldInput} did for the old action-bar dots.
+ * (0.19.78) The server's count ({@link Finishers.Charge}) is drawn as {@link Finishers#HOLD_BARS} bars under the crosshair
+ * ({@link #bars}); the hands stay the hold's till attack is let go after them ({@link #locked}).
  * <p>
- * Andy (2026-11-29): "shift left click a stealth kill ... and the same for executions, it should now prompt with a red
- * outline so players know its deadly". A click of attack (let go within {@link #TAP_TICKS}) on someone down is the
- * execution, and sneaking behind one on their feet who never saw you the stealth kill ({@link Finishers.Click}), only
- * while the context prompt shows that line ({@link ContextHints#shows}). Holding on someone down still fills the bars
- * (and puts the choice to question); the stealth kill has no hold any more. Sneak + a double click of use there is the
- * stealth takedown ({@link #takedownUse}).
+ * Andy (2026-11-29): "Executions and stealth kills should have the same double click, so the function is consistent and
+ * universal. No more progress bar for executions or kills". Two presses of attack within {@link #DOUBLE_CLICK_TICKS} on
+ * the same one are the kill ({@link Finishers.Click}): on someone down the execution, sneaking behind one on their feet
+ * who never saw you the stealth kill, only while the context prompt shows that line ({@link ContextHints#shows}), with
+ * its red outline. Holding on someone down only questions them (a questioning perk's grey bars); the kill has no hold.
+ * Sneak + a double click of use there is the stealth takedown ({@link #takedownUse}).
  */
 public final class FinisherClient {
 	/** Who attack was last said to be held on (entity id), or -1. */
 	private static int sent = -1;
-	/** (0.18.97) The body the choice is put about (question or kill), or -1; and which way you faced when it was. */
-	private static int choosing = -1;
-	private static float choiceYaw;
-	/** (0.18.97) The choice's slider: this many marks a side. */
-	private static final int CHOICE_MARKS = 6;
 	/** (0.19.78) Two presses of attack this close (client ticks) are a double click. */
 	static final int DOUBLE_CLICK_TICKS = 6;
 	/** (0.19.78) The bars: each this wide and tall (gui pixels), this far apart. (0.19.79) Where they go is the BELOW zone's. */
@@ -65,12 +56,6 @@ public final class FinisherClient {
 	/** (0.19.78) Attack's state last tick, when and on whom it was last pressed; whether the hands are the hold's till release. */
 	private static boolean attackWasDown, locked;
 	private static int pressedAt = Integer.MIN_VALUE / 2, pressedOn = -1;
-	/** (0.19.78) A double click was sent and its press is still held: letting go is told to the server (it calls it off). */
-	private static boolean rushHeld;
-	/** A press of attack let go within this many ticks is a click: the execution or the stealth kill ({@link Finishers.Click}). */
-	static final int TAP_TICKS = 5;
-	/** The last press of attack on someone: on whom (entity id, -1 none), and when (client ticks). */
-	private static int tapOn = -1, tapAt;
 	/**
 	 * The takedown's double click ({@link #takedownUse}): use's state last tick (a press is use going down, not vanilla's
 	 * repeat of a held use), the first press on whom and when, and whether the press held now was the second (its repeats
@@ -84,12 +69,7 @@ public final class FinisherClient {
 
 	public static void register() {
 		ClientTickEvents.END_CLIENT_TICK.register(FinisherClient::tick);
-		// (0.18.97) the hold's full and the choice is yours: turn left to question, right to kill
-		ClientPlayNetworking.registerGlobalReceiver(Finishers.Choose.TYPE, (payload, context) -> {
-			choosing = payload.target();
-			choiceYaw = context.player().getYRot();
-		});
-		// (0.19.78) the hold's count, drawn as three bars
+		// (0.19.78) the hold's count, drawn as three bars (now only a questioning's)
 		ClientPlayNetworking.registerGlobalReceiver(Finishers.Charge.TYPE, (payload, context) -> {
 			chargeTarget = payload.target();
 			chargeHeld = payload.held();
@@ -114,49 +94,18 @@ public final class FinisherClient {
 			takedownHeld = false;
 		}
 		if (released && player != null) {
-			// (Andy, 2026-11-12) attack let go: the symbiote's execution stops if it hasn't killed yet
+			// (attack let go: the hold's over)
 			ClientPlayNetworking.send(new Finishers.Execute(Finishers.LET_GO_ID));
 			sent = -1;
 		}
-		if (pressed && player != null && minecraft.gui.screen() == null && minecraft.hitResult instanceof EntityHitResult hit
-			&& hit.getEntity() instanceof LivingEntity body) {
-			tapOn = body.getId();
-			tapAt = ticks;
-		}
-		if (released && tapOn >= 0 && ticks - tapAt <= TAP_TICKS && player != null && minecraft.gui.screen() == null && !Finishers.busy(player)
-			&& minecraft.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof LivingEntity body && body.getId() == tapOn
-			&& clickKills(player, body)) {
-			// a click: the execution, or the stealth kill, as the prompt said
-			ClientPlayNetworking.send(new Finishers.Click(body.getId(), true));
-		}
-		if (!down) {
-			tapOn = -1;
-		}
-		locked = player != null && (charging() || choosing >= 0 || locked && down);
-		if (rushHeld && (!down || player == null)) {
-			// (0.19.78) the double click's press let go: before the kill, the execution's off
-			rushHeld = false;
-			if (player != null) {
-				ClientPlayNetworking.send(new Finishers.Rush(-1));
-			}
-		}
+		locked = player != null && (charging() || locked && down);
 		int target = -1;
 		// (Andy, 2026-11-20: "Holding left click should execute period") attack held on someone down is the execution's,
 		// sneaking or not; on one standing, only sneaking (Quiet Word, a hit streak's quick kill)
 		boolean held = player != null && minecraft.options.keyAttack.isDown() && minecraft.gui.screen() == null && !player.isSpectator();
-		if (held && choosing >= 0) {
-			// (0.18.97) turning to choose takes the crosshair off them: the hold stays on whom it was
-			target = choosing;
-		} else if (held && minecraft.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof LivingEntity body
+		if (held && minecraft.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof LivingEntity body
 			&& (player.isShiftKeyDown() || down(body))) {
 			target = body.getId();
-		}
-		if (choosing >= 0 && (player == null || target != choosing)) {
-			// (let go: no choice)
-			choosing = -1;
-		}
-		if (choosing >= 0) {
-			choose(player);
 		}
 		if (target != sent && (player != null || target < 0)) {
 			sent = target;
@@ -164,11 +113,11 @@ public final class FinisherClient {
 				ClientPlayNetworking.send(new Finishers.Execute(target));
 			}
 		}
-		if (pressed && target >= 0 && choosing < 0) {
-			// (0.19.78) the double click: a second press on the same one, soon after the first
-			if (target == pressedOn && ticks - pressedAt <= DOUBLE_CLICK_TICKS) {
-				ClientPlayNetworking.send(new Finishers.Rush(target));
-				rushHeld = true;
+		if (pressed && target >= 0) {
+			// the double click: a second press on the same one, soon after the first, while the prompt shows the kill
+			if (target == pressedOn && ticks - pressedAt <= DOUBLE_CLICK_TICKS && player.level().getEntity(target) instanceof LivingEntity body
+				&& !Finishers.busy(player) && clickKills(player, body)) {
+				ClientPlayNetworking.send(new Finishers.Click(target, true));
 				pressedAt = Integer.MIN_VALUE / 2;
 				pressedOn = -1;
 			} else {
@@ -215,25 +164,6 @@ public final class FinisherClient {
 			}
 			x += BAR_WIDTH + BAR_GAP;
 		}
-	}
-
-	/**
-	 * (0.18.97) Andy: "select either question or kill dragging either left or right". How far you've turned since the choice
-	 * came: past {@link Finishers#CHOOSE_DEGREES} to the left it's question, to the right kill; till then a slider shows it.
-	 */
-	private static void choose(LocalPlayer player) {
-		float turned = Mth.wrapDegrees(player.getYRot() - choiceYaw);
-		if (Math.abs(turned) >= Finishers.CHOOSE_DEGREES) {
-			ClientPlayNetworking.send(new Finishers.Pick(choosing, turned < 0.0F));
-			choosing = -1;
-			return;
-		}
-		int at = Math.round(turned / Finishers.CHOOSE_DEGREES * CHOICE_MARKS);
-		StringBuilder slider = new StringBuilder();
-		for (int i = -CHOICE_MARKS; i <= CHOICE_MARKS; i++) {
-			slider.append(i == at ? '\u25C6' : '\u2500');
-		}
-		player.sendOverlayMessage(Component.translatable("message.jaymospowers.finisher.choose", slider.toString()).withStyle(ChatFormatting.GOLD));
 	}
 
 	/** Someone down for an execution as they are (downed, crippled, legless, tripped, or a prompted finisher open on them). */
@@ -321,7 +251,7 @@ public final class FinisherClient {
 			return false;
 		}
 		if (Finishers.busy(player) || locked) {
-			// ((0.19.78) or the bars are filling, the choice is up, or attack's still held from either)
+			// ((0.19.78) or the bars are filling, or attack's still held from them)
 			return true;
 		}
 		if (!aimingAtHelpless(minecraft)) {

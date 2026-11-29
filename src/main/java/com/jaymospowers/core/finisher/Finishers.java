@@ -177,12 +177,6 @@ public final class Finishers {
 	/** (0.15.146) A basic move's wear on a tool that isn't made for it (share of its durability a blow, at least the minimum), and on a weapon. */
 	static final float IMPROVISED_WEAR = 0.12F;
 	static final int IMPROVISED_WEAR_MIN = 4, WEAPON_WEAR = 1;
-	/**
-	 * (0.18.97) Question or kill: once the hold is full, how far you turn your view to choose (degrees: left questions,
-	 * right kills), and how long the choice waits before you're taken to have thought better of it (ticks).
-	 */
-	public static final float CHOOSE_DEGREES = 14.0F;
-	static final int CHOOSE_TICKS = 100;
 	/** (0.18.97) How long you may hold someone for questioning (ticks), and when their talk opens (once the pose has settled). */
 	public static final int QUESTION_TICKS = 20 * 60;
 	static final int QUESTION_OPEN = 10;
@@ -481,12 +475,8 @@ public final class Finishers {
 	private static final class Hold {
 		final LivingEntity body;
 		long start;
-		/** (0.18.97) When the choice (question or kill) was put to them, or -1 while the hold still fills. */
-		long choosing = -1L;
-		/** (0.19.78) A double click filled it at once: it stands though attack is let go, and ends if it can't go on. */
+		/** A double click ({@link Click}) or a quick kill filled it at once: it stands though attack is let go, and ends if it can't go on. */
 		boolean rushed;
-		/** A single click ({@link Click}) filled it: it plays out though attack is already let go. */
-		boolean tapped;
 
 		Hold(LivingEntity body, long start) {
 			this.body = body;
@@ -506,21 +496,7 @@ public final class Finishers {
 	}
 
 	/**
-	 * (0.19.78) Client → server: attack was double-clicked on this entity (its id): fill the hold at once. -1: the double
-	 * click's press was let go (before the kill, that calls the execution off).
-	 */
-	public record Rush(int target) implements CustomPacketPayload {
-		public static final Type<Rush> TYPE = new Type<>(JaymosPowers.id("finisher_rush"));
-		public static final StreamCodec<ByteBuf, Rush> CODEC = ByteBufCodecs.VAR_INT.map(Rush::new, Rush::target);
-
-		@Override
-		public Type<Rush> type() {
-			return TYPE;
-		}
-	}
-
-	/**
-	 * Client → server: one click on this entity (its id), sent only while the context prompt shows it (Andy, 2026-11-29:
+	 * Client → server: a double click on this entity (its id), sent only while the context prompt shows it (Andy, 2026-11-29:
 	 * "only accesible when the prompt shows, so there arent mis inputs"). {@code lethal}: attack, the execution of someone
 	 * down or, sneaking, the stealth kill; else use, sneaking: the stealth takedown.
 	 */
@@ -546,29 +522,6 @@ public final class Finishers {
 
 		@Override
 		public Type<Charge> type() {
-			return TYPE;
-		}
-	}
-
-	/** (0.18.97) Server → client: the hold on this body is full; question (turn left) or kill (turn right). -1: the choice is gone. */
-	public record Choose(int target) implements CustomPacketPayload {
-		public static final Type<Choose> TYPE = new Type<>(JaymosPowers.id("finisher_choose"));
-		public static final StreamCodec<ByteBuf, Choose> CODEC = ByteBufCodecs.VAR_INT.map(Choose::new, Choose::target);
-
-		@Override
-		public Type<Choose> type() {
-			return TYPE;
-		}
-	}
-
-	/** (0.18.97) Client → server: what was chosen for the body (entity id): question them, or kill them. */
-	public record Pick(int target, boolean question) implements CustomPacketPayload {
-		public static final Type<Pick> TYPE = new Type<>(JaymosPowers.id("finisher_pick"));
-		public static final StreamCodec<ByteBuf, Pick> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Pick::target, ByteBufCodecs.BOOL,
-			Pick::question, Pick::new);
-
-		@Override
-		public Type<Pick> type() {
 			return TYPE;
 		}
 	}
@@ -613,14 +566,10 @@ public final class Finishers {
 	}
 
 	/** A finisher playing: who, on whom. */
-	/** A finisher playing; (0.19.78) {@code held}: begun by a double click, and only goes on while that click is held. */
 	private static final class Playing {
 		final ServerPlayer player;
 		final LivingEntity body;
 		final boolean downed;
-		boolean held;
-		/** (0.19.78) The double click's press was let go before the kill. */
-		boolean released;
 
 		Playing(ServerPlayer player, LivingEntity body, boolean downed) {
 			this.player = player;
@@ -664,25 +613,11 @@ public final class Finishers {
 		DropAttacks.register();
 		// (0.17.7) the hold is attack's: the client says when it's held on someone and when it's let go
 		PayloadTypeRegistry.serverboundPlay().register(Execute.TYPE, Execute.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(Execute.TYPE, (payload, ctx) -> {
-			attackHeld(ctx.player(), payload.target());
-			if (payload.target() == LET_GO_ID) {
-				for (java.util.function.Consumer<ServerPlayer> listener : LET_GO) {
-					listener.accept(ctx.player());
-				}
-			}
-		});
-		// (0.19.78) the three bars, and the double click that fills them at once
-		PayloadTypeRegistry.serverboundPlay().register(Rush.TYPE, Rush.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(Rush.TYPE, (payload, ctx) -> rushed(ctx.player(), payload.target()));
-		// one click: the execution, the stealth kill, the stealth takedown
+		ServerPlayNetworking.registerGlobalReceiver(Execute.TYPE, (payload, ctx) -> attackHeld(ctx.player(), payload.target()));
+		// a double click: the execution, the stealth kill, the stealth takedown
 		PayloadTypeRegistry.serverboundPlay().register(Click.TYPE, Click.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Click.TYPE, (payload, ctx) -> struck(ctx.player(), payload.target(), payload.lethal()));
 		PayloadTypeRegistry.clientboundPlay().register(Charge.TYPE, Charge.CODEC);
-		// (0.18.97) question or kill
-		PayloadTypeRegistry.clientboundPlay().register(Choose.TYPE, Choose.CODEC);
-		PayloadTypeRegistry.serverboundPlay().register(Pick.TYPE, Pick.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(Pick.TYPE, (payload, ctx) -> picked(ctx.player(), payload.target(), payload.question()));
 		PlayerQuestioning.register();
 		// (busy: a use still held from before does nothing to them either)
 		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
@@ -1029,8 +964,6 @@ public final class Finishers {
 
 	// ---- the hold ---------------------------------------------------------------------------------------------------------
 
-	/** Told when a player lets go of attack (the symbiote's executions stop on it, {@code WebExecutions}). */
-	public static final java.util.List<java.util.function.Consumer<ServerPlayer>> LET_GO = new java.util.ArrayList<>();
 	/** The id {@link Execute} carries when attack itself is let go (not just aimed off). */
 	public static final int LET_GO_ID = -2;
 
@@ -1056,41 +989,8 @@ public final class Finishers {
 	}
 
 	/**
-	 * (0.19.78) Andy: "maybe we try a double left click as the override". Sneak + a double click on someone you could finish
-	 * fills the hold at once: the same checks as a full hold (in reach, sneaking, at the head for the neck snap, the choice
-	 * to question), only no wait.
-	 */
-	private static void rushed(ServerPlayer player, int id) {
-		if (id < 0) {
-			// (0.19.78) Andy: "you must sneak and double click + hold, now releasing the hold before the execution kills, will cancel it"
-			Hold waiting = HOLDING.get(player.getUUID());
-			if (waiting != null && waiting.rushed) {
-				HOLDING.remove(player.getUUID());
-			}
-			Playing playing = PLAYING.get(player.getUUID());
-			if (playing != null && playing.held) {
-				playing.released = true;
-			}
-			return;
-		}
-		if (player.isSpectator() || Downed.isDowned(player) || busy(player)
-			|| !(player.level().getEntity(id) instanceof LivingEntity body) || body == player) {
-			return;
-		}
-		Hold held = HOLDING.get(player.getUUID());
-		if (held == null || held.body != body) {
-			held = new Hold(body, 0L);
-			HOLDING.put(player.getUUID(), held);
-		}
-		if (held.choosing < 0L) {
-			held.start = player.level().getGameTime() - HOLD_TICKS;
-			held.rushed = true;
-		}
-	}
-
-	/**
-	 * One click ({@link Click}) on {@code id}: someone down for it is executed at once (the same checks as a full hold, no
-	 * choice to question: that stays the hold's); sneaking, one on their feet who never saw you is the stealth kill
+	 * A double click ({@link Click}) on {@code id}: someone down for it is executed at once (Andy, 2026-11-29: "Executions
+	 * and stealth kills should have the same double click ... No more progress bar for executions or kills"); sneaking, one on their feet who never saw you is the stealth kill
 	 * ({@code lethal}) or the takedown.
 	 */
 	private static void struck(ServerPlayer player, int id, boolean lethal) {
@@ -1108,7 +1008,6 @@ public final class Finishers {
 		if (finishable(player, body)) {
 			Hold hold = new Hold(body, level.getGameTime() - HOLD_TICKS);
 			hold.rushed = true;
-			hold.tapped = true;
 			HOLDING.put(player.getUUID(), hold);
 			return;
 		}
@@ -1204,34 +1103,24 @@ public final class Finishers {
 				continue;
 			}
 			long held = now - hold.start;
-			// ((0.19.78) a double click is the kill: questioning takes the full hold, and the turn to choose)
-			if (held >= HOLD_TICKS && hold.choosing < 0L && !hold.rushed && mayQuestion(player, hold.body)) {
-				// (0.18.97) Andy: "holding right click for the execution now has you select either question or kill dragging
-				// either left or right": the hold's full; the client shows the choice and says which way you turned
-				hold.choosing = now;
-				ServerPlayNetworking.send(player, new Choose(hold.body.getId()));
+			if (hold.rushed) {
+				// the double click ({@link Click}): the execution, at once
+				it.remove();
+				kill(level, player, hold.body);
 				continue;
 			}
-			if (hold.choosing >= 0L) {
-				if (now - hold.choosing > CHOOSE_TICKS) {
-					// (you thought better of it)
-					it.remove();
-					ServerPlayNetworking.send(player, new Choose(-1));
-				}
+			// (Andy, 2026-11-29: "No more progress bar for executions or kills") a hold on someone down only questions them, for
+			// one with a questioning perk: the grey bars, and then the hold for what's in hand (the kill is the double click)
+			if (!mayQuestion(player, hold.body)) {
+				hold.start = now;
 				continue;
 			}
 			if (held >= HOLD_TICKS) {
 				it.remove();
-				kill(level, player, hold.body);
-				Playing playing = PLAYING.get(player.getUUID());
-				if (hold.rushed && !hold.tapped && playing != null && playing.body == hold.body) {
-					// (0.19.78) the double click's: it plays only while that click is held
-					playing.held = true;
-				}
+				begin(level, player, hold.body, questioner(player));
 				continue;
 			}
-			// (0.19.78) the three bars, from the first tick: the client draws them
-			ServerPlayNetworking.send(player, new Charge(hold.body.getId(), (int) held, false));
+			ServerPlayNetworking.send(player, new Charge(hold.body.getId(), (int) held, true));
 		}
 	}
 
@@ -1465,21 +1354,6 @@ public final class Finishers {
 		PlayerQuestioning.ended(player, body);
 	}
 
-	/** (0.18.97) The client's pick for the body it was asked about: question or kill. */
-	private static void picked(ServerPlayer player, int target, boolean question) {
-		Hold hold = HOLDING.get(player.getUUID());
-		if (hold == null || hold.choosing < 0L || hold.body.getId() != target || !(player.level() instanceof ServerLevel level)
-			|| !hold.body.isAlive() || !finishable(player, hold.body)) {
-			return;
-		}
-		HOLDING.remove(player.getUUID());
-		if (question) {
-			begin(level, player, hold.body, questioner(player));
-		} else {
-			kill(level, player, hold.body);
-		}
-	}
-
 	/** (0.18.97) How {@code player} holds someone for questioning, by what's in hand. */
 	static Kind questioner(Player player) {
 		ItemStack stack = player.getMainHandItem();
@@ -1580,13 +1454,6 @@ public final class Finishers {
 			// (0.15.114) a crippled one stays held till it's over; a downed one that gets up is spared
 			boolean present = body.isAlive() && !body.isRemoved() && body.level() == level && (!p.downed() || Downed.isDowned(body)) && !Carry.isCarried(body)
 				&& player.distanceTo(body) <= MAX_DISTANCE;
-			if (p.released && t < kind.kill() && !kind.questioning()) {
-				// (0.19.78) the double click let go before the kill: called off, they're spared
-				it.remove();
-				end(player, body);
-				player.sendOverlayMessage(Component.translatable("message.jaymospowers.finisher.called_off", body.getDisplayName()).withStyle(ChatFormatting.GRAY));
-				continue;
-			}
 			if (t < kind.kill() && !present) {
 				// (up, carried off or gone: spared)
 				it.remove();

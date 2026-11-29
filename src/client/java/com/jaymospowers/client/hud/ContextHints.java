@@ -34,7 +34,7 @@ import net.minecraft.world.phys.EntityHitResult;
  * confusion maybe a low profile floating menu with all the possible controls when in context, for example corpse lifting
  * looting, villager greetings and pickpocketing along with the aforementioned stealth kills". With the crosshair on
  * someone or something you can act on, a small see-through list right of the crosshair ({@link HudZones#INSPECT}, row
- * {@link #ROW}) says what each key does to them now, in {@link MoveHints}' look: "Shift + Left Button: stealth kill".
+ * {@link #ROW}) says what each key does to them now, in {@link MoveHints}' look: "Shift + double-click Left Button: stealth kill".
  * Keys are the player's own bindings. It settles for {@link #SETTLE_TICKS} before showing and fades out when the
  * crosshair leaves, so a glance past someone shows nothing.
  * <p>
@@ -153,8 +153,8 @@ public final class ContextHints {
 		}
 		if (!(target instanceof CorpseEntity) && target instanceof LivingEntity down && Finishers.finishable(player, down)
 			&& (player.getMainHandItem().isEmpty() || Finishers.move(player, player.getMainHandItem()) != null)) {
-			// someone down to execute: a click (a hold still fills the bars, and puts the choice to question)
-			list.add(line(TAP + DEADLY, EXECUTE, "key.attack"));
+			// someone down to execute: a double click (Andy, 2026-11-29: the same for every kill; a hold only questions)
+			list.add(line(DOUBLE + DEADLY, EXECUTE, "key.attack"));
 		}
 		if (target instanceof CorpseEntity corpse) {
 			corpse(player, corpse, list);
@@ -165,7 +165,7 @@ public final class ContextHints {
 		} else if (player.isShiftKeyDown() && target instanceof LivingEntity body && !(body instanceof Mob mob && mob.isAggressive())) {
 			// (the server also asks that they never saw you; a mob that's after you shows it, the rest it keeps to itself)
 			if (Finishers.stealthKillable(player, body)) {
-				list.add(line(TAP + DEADLY, STEALTH_KILL, "key.sneak", "key.attack"));
+				list.add(line(DOUBLE + DEADLY, STEALTH_KILL, "key.sneak", "key.attack"));
 			}
 			if (Finishers.takedownable(player, body)) {
 				// (Andy: "click twice to confirm the stealth knockout, so that shift right click hold can stay the pickpocket bind")
