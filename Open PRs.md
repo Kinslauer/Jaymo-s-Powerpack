@@ -1,9 +1,9 @@
 ---
-updated: 2026-11-29 17:08
+updated: 2026-11-29 17:32
 ---
 # Open PRs
 
-16 open, as of 2026-11-29 17:08. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+15 open, as of 2026-11-29 17:32. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#2209](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2209) Structures 1: siege camps spawn in groups; muster period; supply-dependent sieges; victor takes all
@@ -78,10 +78,5 @@ Andy merges only on "merge", one at a time.
 
 ## [#2385](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2385) Costume and Rig overhaul: three uniforms, clean cloth, a sharper Rig
 - **Branch:** `ccr-c064377e-3a10eh` · **Updated:** 2026-11-29 (today)
-- **Checks:** ✅ 5 passed
-- **Agent:** no agent note
-
-## [#2386](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2386) Burned bodies shrink into collectible ash piles
-- **Branch:** `claude/ashen-body-scatter` · **Updated:** 2026-11-29 (today)
 - **Checks:** ✅ 5 passed
 - **Agent:** no agent note
