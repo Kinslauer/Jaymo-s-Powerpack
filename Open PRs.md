@@ -1,9 +1,9 @@
 ---
-updated: 2026-11-29 14:12
+updated: 2026-11-29 16:21
 ---
 # Open PRs
 
-16 open, as of 2026-11-29 14:12. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+16 open, as of 2026-11-29 16:21. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#2209](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2209) Structures 1: siege camps spawn in groups; muster period; supply-dependent sieges; victor takes all
@@ -76,12 +76,12 @@ Andy merges only on "merge", one at a time.
 - **Checks:** ✅ 5 passed
 - **Agent:** no agent note
 
-## [#2380](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2380) Webbed fists you can see, wall crawl that lasts with them, ceilings
-- **Branch:** `claude/webbed-fists-crawl` · **Updated:** 2026-11-29 (today)
+## [#2385](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2385) Costume and Rig overhaul: three uniforms, clean cloth, a sharper Rig
+- **Branch:** `ccr-c064377e-3a10eh` · **Updated:** 2026-11-29 (today)
 - **Checks:** ✅ 5 passed
 - **Agent:** no agent note
 
-## [#2381](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2381) Worn panel: baubles and harness beside the inventory
-- **Branch:** `claude/worn-side-panel` · **Updated:** 2026-11-29 (today)
-- **Checks:** ⏳ 3 of 4 running
+## [#2386](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2386) Burned bodies shrink into collectible ash piles
+- **Branch:** `claude/ashen-body-scatter` · **Updated:** 2026-11-29 (today)
+- **Checks:** ✅ 5 passed
 - **Agent:** no agent note
