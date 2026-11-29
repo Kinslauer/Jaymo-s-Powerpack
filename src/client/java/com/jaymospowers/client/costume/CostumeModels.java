@@ -114,7 +114,7 @@ public final class CostumeModels {
 		private final ModelPart cape;
 		/** (0.11.78) The suit's bust (over MCA's) and the emblem's patch, when this model has them. */
 		private final @Nullable ModelPart bust, emblem;
-		/** (0.14.3) The assassin's coat tails, when this model has them (and the uniforms' skirts, CostumeUniformMesh). */
+		/** (0.14.3) The assassin's coat tails, when this model has them (and the uniforms' skirts, CostumeMesh). */
 		private final @Nullable ModelPart tailFront, tailBack;
 		/** The Order robe's half cape off the left shoulder: hidden under a costume's own cape. */
 		private final @Nullable ModelPart halfCape;
@@ -318,6 +318,8 @@ public final class CostumeModels {
 		private final Map<CostumePlates.Slot, Worn> plates = new EnumMap<>(CostumePlates.Slot.class);
 		/** (0.17.60) The suit editor's pieces, by {@link CostumeModels#kitKey} (gloves also by arm width). */
 		private final Map<String, Worn> kit = new HashMap<>();
+		/** A skin-shaped overlay over the gi, wide and slim, for Kingdoms' wraps (drawn in the skin's layout). */
+		private final Worn wrapsWide, wrapsSlim;
 
 		Set(Supplier<PlayerModel> wearer) {
 			for (CostumeDesign.Cut cut : CostumeDesign.Cut.values()) {
@@ -335,6 +337,8 @@ public final class CostumeModels {
 				}
 			}
 			this.emblem = new Worn(CostumeModels.emblem().bakeRoot(), false, wearer);
+			this.wrapsWide = new Worn(CostumeModels.skinOverlay(false).bakeRoot(), false, wearer);
+			this.wrapsSlim = new Worn(CostumeModels.skinOverlay(true).bakeRoot(), true, wearer);
 			for (CostumePlates.Slot slot : CostumePlates.Slot.values()) {
 				this.plates.put(slot, new Worn(CostumeModels.plate(slot).bakeRoot(), false, wearer));
 			}
@@ -364,6 +368,11 @@ public final class CostumeModels {
 					this.kit.put(kitKey(fins), new Worn(CostumeModels.fins(fins).bakeRoot(), false, wearer));
 				}
 			}
+		}
+
+		/** The skin-shaped overlay Kingdoms' wraps are drawn on over the gi. */
+		Worn wraps(boolean slim) {
+			return slim ? this.wrapsSlim : this.wrapsWide;
 		}
 
 		Worn plate(CostumePlates.Slot slot) {
@@ -402,7 +411,7 @@ public final class CostumeModels {
 
 	/** The body suit: the player's own boxes, grown a little; the armoured cut (and Gravity's dense one) adds shoulder pads. */
 	static LayerDefinition suit(CostumeDesign.Cut cut, boolean slim) {
-		LayerDefinition uniform = CostumeUniformMesh.suit(cut, slim);
+		LayerDefinition uniform = CostumeMesh.suit(cut, slim);
 		if (uniform != null) {
 			// a uniform: its own cubes on its own sheet
 			return uniform;
@@ -515,7 +524,7 @@ public final class CostumeModels {
 
 	/** What covers the head: a box over it, grown to sit over the hat layer; the helmet has a crest. */
 	static LayerDefinition mask(CostumeDesign.Mask mask) {
-		LayerDefinition uniform = CostumeUniformMesh.mask(mask);
+		LayerDefinition uniform = CostumeMesh.mask(mask);
 		if (uniform != null) {
 			return uniform;
 		}
@@ -565,6 +574,18 @@ public final class CostumeModels {
 		return LayerDefinition.create(mesh, 64, 32);
 	}
 
+	/** How far the wraps' overlay stands off the skin: past the gi's own wristbands and cuffs. */
+	static final float WRAPS_GROW = 0.62F;
+
+	/**
+	 * A skin-shaped overlay (the player's own boxes in the skin's 64-square layout), grown past the gi: Kingdoms' wraps
+	 * texture is drawn in that layout, so it can't go on a generated cut's own cubes.
+	 */
+	static LayerDefinition skinOverlay(boolean slim) {
+		MeshDefinition mesh = PlayerModel.createMesh(new CubeDeformation(WRAPS_GROW), slim);
+		return LayerDefinition.create(mesh, 64, 64);
+	}
+
 	/**
 	 * The emblem's patch: a flat square in front of the chest. Its front face takes the whole texture (the texture size
 	 * is the face's own size), which is the design's 16x16 emblem ({@link CostumeEmblems}).
@@ -607,10 +628,15 @@ public final class CostumeModels {
 	}
 
 	/**
-	 * Which colours a piece is painted in, as bits: 1 primary, 2 secondary, 4 trim (a texture exists only for those; the
-	 * generator prints this table). {@code key} is a {@link #kitKey} without any {@code _slim}.
+	 * Which passes a piece is painted in, as bits: 1 primary, 2 secondary, 4 trim, 8 undyed (a texture exists only for
+	 * those): from the generated table ({@code CostumeMesh.kitPasses}) when it has the piece. {@code key} is a
+	 * {@link #kitKey} without any {@code _slim}.
 	 */
 	static int channels(String key) {
+		int own = CostumeMesh.kitPasses(key);
+		if (own != 0) {
+			return own;
+		}
 		return switch (key) {
 			case "gloves_gauntlets", "belt_champion" -> 7;
 			case "helm_circlet" -> 3;
@@ -760,17 +786,22 @@ public final class CostumeModels {
 	private static final Map<String, Identifier> TEXTURES = new HashMap<>();
 
 	/**
-	 * Which passes a piece is drawn in ({@link CostumeUniformMesh#PRIMARY} and the rest, as bits): a uniform's own, or
+	 * Which passes a piece is drawn in ({@link CostumeMesh#PRIMARY} and the rest, as bits): a uniform's own, or
 	 * the primary and secondary for every other piece.
 	 */
 	static int passes(CostumeDesign.Cut cut) {
-		int own = CostumeUniformMesh.passes(cut);
-		return own != 0 ? own : CostumeUniformMesh.PRIMARY | CostumeUniformMesh.SECONDARY;
+		int own = CostumeMesh.passes(cut);
+		return own != 0 ? own : CostumeMesh.PRIMARY | CostumeMesh.SECONDARY;
 	}
 
 	static int passes(CostumeDesign.Mask mask) {
-		int own = CostumeUniformMesh.passes(mask);
-		return own != 0 ? own : CostumeUniformMesh.PRIMARY | CostumeUniformMesh.SECONDARY;
+		int own = CostumeMesh.passes(mask);
+		return own != 0 ? own : CostumeMesh.PRIMARY | CostumeMesh.SECONDARY;
+	}
+
+	static int passes(CostumeDesign.Cape cape) {
+		int own = CostumeMesh.passes(cape);
+		return own != 0 ? own : CostumeMesh.PRIMARY | CostumeMesh.SECONDARY;
 	}
 
 	/** The passes' names, in the order of their bits: primary, secondary, trim, fixed (undyed). */

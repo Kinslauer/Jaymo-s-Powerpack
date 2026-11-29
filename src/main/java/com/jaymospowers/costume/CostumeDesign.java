@@ -55,7 +55,7 @@ public record CostumeDesign(String name, Cut cut, DyeColor primary, DyeColor sec
 		// pattern pieces: locked until the player has used a Costume Pattern for them (CostumePatterns)
 		STRIPED(true), HARLEQUIN(true), SCALED(true),
 		// anyone's: the uniforms (Andy, 2026-11-29: "real uniforms with depth and detail"), each its own model on its own
-		// sheet (client CostumeUniformMesh, tools/gen_costume_uniforms.py): the Order's field robe, the vigilante's field
+		// sheet (client CostumeMesh, tools/gen_costume_models.py): the Order's field robe, the vigilante's field
 		// uniform and the man-at-arms' gambeson, mail and tabard
 		ORDER_ROBE, FIELD_UNIFORM, MAN_AT_ARMS;
 
@@ -114,7 +114,7 @@ public record CostumeDesign(String name, Cut cut, DyeColor primary, DyeColor sec
 		// pattern pieces: locked until the player has used a Costume Pattern for them (CostumePatterns). The cowl is a hood.
 		DOMINO(false, null, true), MASQUERADE(false, null, true), SCARF(false, null, true), COWL(false, null, true), SKULL(true, null, true),
 		VISORED(true, null, true),
-		// anyone's, the uniforms' head pieces (CostumeUniformMesh): the Order's deep hood (a hood: the face shows), the
+		// anyone's, the uniforms' head pieces (CostumeMesh): the Order's deep hood (a hood: the face shows), the
 		// field cowl over the head and eyes (only the mouth and jaw bare) and a steel kettle hat over a mail coif
 		ORDER_HOOD(false), FIELD_COWL(true), KETTLE_HAT(false);
 

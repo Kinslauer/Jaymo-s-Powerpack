@@ -264,21 +264,24 @@ public final class CostumeClient {
 			int[] colours = {primary, secondary, 0xFF000000 | design.trim().getTextureDiffuseColor(), -1};
 			passes(suit, "suit", cut, slim, CostumeModels.passes(design.cut()), colours, poseStack, collector, lightCoords, state);
 			if (design.cut() == CostumeDesign.Cut.GI) {
-				// (0.15.147) an Earthling's wraps over the gi's wristbands, lit while a Z Fighter's ki flares (KingdomsWraps)
+				// (0.15.147) an Earthling's wraps over the gi's wristbands, lit while a Z Fighter's ki flares (KingdomsWraps):
+				// Kingdoms' texture is in the skin's layout, so it goes on a skin-shaped overlay grown past the gi's own pieces
 				int wraps = KingdomsWraps.of(state);
+				CostumeModels.Worn overlay = models.wraps(slim);
 				if (wraps != KingdomsWraps.NONE) {
-					renderColoredCutoutModel(suit, KingdomsWraps.SKIN, poseStack, collector, lightCoords, state, -1, 2);
+					renderColoredCutoutModel(overlay, KingdomsWraps.SKIN, poseStack, collector, lightCoords, state, -1, 2);
 				}
 				if (wraps == KingdomsWraps.LIT) {
-					collector.order(3).submitModel(suit, state, poseStack, RenderTypes.eyes(KingdomsWraps.GLOW), lightCoords, OverlayTexture.NO_OVERLAY, -1,
+					collector.order(3).submitModel(overlay, state, poseStack, RenderTypes.eyes(KingdomsWraps.GLOW), lightCoords, OverlayTexture.NO_OVERLAY, -1,
 						null, state.outlineColor);
 				}
 			}
 			// (0.15.34) the skin under what the suit covers isn't drawn (CostumeCover)
+			int covered = CostumeCover.coverage(design.cut(), slim, suitPrimary, suitSecondary);
 			if (renderer != null) {
-				CostumeCover.mark(state, renderer, suitPrimary, suitSecondary);
+				CostumeCover.mark(state, renderer, covered);
 			} else {
-				CostumeCover.markSkin(state, parent, suitPrimary, suitSecondary);
+				CostumeCover.markSkin(state, parent, covered);
 			}
 			CostumeModels.Worn mask = models.mask(design.mask());
 			if (mask != null) {
@@ -288,8 +291,7 @@ public final class CostumeClient {
 			CostumeModels.Worn cape = models.cape(design.cape());
 			if (cape != null && !state.chestEquipment.has(DataComponents.GLIDER)) {
 				String name = design.cape().getSerializedName();
-				renderColoredCutoutModel(cape, CostumeModels.texture("cape", name, false, false), poseStack, collector, lightCoords, state, primary, 1);
-				renderColoredCutoutModel(cape, CostumeModels.texture("cape", name, false, true), poseStack, collector, lightCoords, state, secondary, 1);
+				passes(cape, "cape", name, false, CostumeModels.passes(design.cape()), colours, poseStack, collector, lightCoords, state);
 			}
 			if (design.hasEmblem()) {
 				renderColoredCutoutModel(models.emblem, CostumeEmblems.texture(design), poseStack, collector, lightCoords, state, -1, 1);
@@ -319,7 +321,7 @@ public final class CostumeClient {
 		private static void kit(CostumeModels.Set models, CostumeDesign design, boolean slim, PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, AvatarRenderState state) {
 			CostumeKit kit = design.kit();
 			int[] colours = {0xFF000000 | design.primary().getTextureDiffuseColor(), 0xFF000000 | design.secondary().getTextureDiffuseColor(),
-				0xFF000000 | design.trim().getTextureDiffuseColor()};
+				0xFF000000 | design.trim().getTextureDiffuseColor(), -1};
 			if (kit.gloves() != CostumeKit.Gloves.NONE) {
 				piece(models, CostumeModels.kitKey(kit.gloves(), false), slim, colours, poseStack, collector, lightCoords, state);
 			}
@@ -344,11 +346,11 @@ public final class CostumeClient {
 				return;
 			}
 			int channels = CostumeModels.channels(key);
-			String[] names = {"primary", "secondary", "trim"};
 			String texture = slim ? key + "_slim" : key;
-			for (int i = 0; i < 3; i++) {
+			for (int i = 0; i < CostumeModels.PASS_NAMES.length; i++) {
 				if ((channels >> i & 1) != 0) {
-					renderColoredCutoutModel(model, CostumeModels.kitTexture(texture, names[i]), poseStack, collector, lightCoords, state, colours[i], 1);
+					renderColoredCutoutModel(model, CostumeModels.kitTexture(texture, CostumeModels.PASS_NAMES[i]), poseStack, collector, lightCoords, state,
+						colours[i], 1);
 				}
 			}
 		}
@@ -390,13 +392,10 @@ public final class CostumeClient {
 				ModelPart hand = arm == source.rightArm ? gloves.rightArm : gloves.leftArm;
 				hand.loadPose(arm.storePose());
 				hand.visible = true;
-				int[] colours = {0xFF000000 | design.primary().getTextureDiffuseColor(), 0xFF000000 | design.secondary().getTextureDiffuseColor(),
-					0xFF000000 | design.trim().getTextureDiffuseColor()};
-				String[] names = {"primary", "secondary", "trim"};
-				for (int i = 0; i < 3; i++) {
+				for (int i = 0; i < CostumeModels.PASS_NAMES.length; i++) {
 					if ((CostumeModels.channels(key) >> i & 1) != 0) {
-						collector.submitModelPart(hand, poseStack, RenderTypes.entityCutout(CostumeModels.kitTexture(texture, names[i])), light,
-							OverlayTexture.NO_OVERLAY, null, colours[i]);
+						collector.submitModelPart(hand, poseStack, RenderTypes.entityCutout(CostumeModels.kitTexture(texture, CostumeModels.PASS_NAMES[i])), light,
+							OverlayTexture.NO_OVERLAY, null, sleeveColours[i]);
 					}
 				}
 			}
