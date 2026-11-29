@@ -41,6 +41,8 @@ public class SeveredPart extends Entity {
 	public static final int LIFETIME = 6000;
 	/** How hard it flies off (blocks a tick), and up. */
 	static final double FLING = 0.32, FLING_UP = 0.3;
+	/** A half split head to toe ({@link Dismember#RIGHT_SIDE}): its push away from the other half, and up. */
+	static final double SIDE_FLING = 0.1, SIDE_FLING_UP = 0.05;
 	static final double GRAVITY = 0.05, BOUNCE = 0.35;
 	/**
 	 * Carried: where the hand is from the carrier's feet ({right, up, ahead}, blocks), how far below it the part's middle
@@ -140,8 +142,10 @@ public class SeveredPart extends Entity {
 		if (away.lengthSqr() < 1.0E-4) {
 			away = Vec3.directionFromRotation(0.0F, body.getRandom().nextFloat() * 360.0F);
 		}
-		away = away.normalize().scale(FLING * (0.7 + body.getRandom().nextDouble() * 0.6));
-		severed.setDeltaMovement(away.x, FLING_UP * (0.7 + body.getRandom().nextDouble() * 0.6), away.z);
+		// a half split head to toe isn't thrown: it topples away from the other half where it stood
+		double fling = (part & Dismember.SIDES) != 0 ? SIDE_FLING : FLING, up = (part & Dismember.SIDES) != 0 ? SIDE_FLING_UP : FLING_UP;
+		away = away.normalize().scale(fling * (0.7 + body.getRandom().nextDouble() * 0.6));
+		severed.setDeltaMovement(away.x, up * (0.7 + body.getRandom().nextDouble() * 0.6), away.z);
 		severed.setYRot(body.yBodyRot);
 		severed.entityData.set(PART, part);
 		severed.entityData.set(HEIGHT, body.getBbHeight());

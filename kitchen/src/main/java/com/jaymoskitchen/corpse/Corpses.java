@@ -322,6 +322,13 @@ public final class Corpses {
 				missing |= 1 << i;
 			}
 		}
+		// split head to toe (Jaymo's Powers): the half of the head and trunk that's gone, drawn by Powers
+		if (entity.entityTags().contains(MISSING_TAG + "right_side")) {
+			missing |= CorpseEntity.PART_RIGHT_SIDE;
+		}
+		if (entity.entityTags().contains(MISSING_TAG + "left_side")) {
+			missing |= CorpseEntity.PART_LEFT_SIDE;
+		}
 		return missing;
 	}
 

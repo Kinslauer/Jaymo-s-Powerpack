@@ -455,6 +455,25 @@ public final class Downed {
 			if (!downable(entity) || !spared(entity, source)) {
 				return true;
 			}
+			// (gore 4) split head to toe by a blow that wasn't killing (Dismember ends them a tick later): a gib, nothing
+			// to get up; Rubber-folk go down and mend, as from a halving
+			if (Dismember.cleft(entity)) {
+				if (!Dismember.rubber(entity)) {
+					return true;
+				}
+				goDown(level, entity, source, false);
+				Dismember.split(entity);
+				return false;
+			}
+			// (gore 4) split head to toe: a gib, nothing left to get up (Rubber-folk go down and mend, as from a halving)
+			if (Dismember.splitHeadToToe(entity, source, amount, null)) {
+				if (!Dismember.rubber(entity)) {
+					return true;
+				}
+				goDown(level, entity, source, false);
+				Dismember.split(entity);
+				return false;
+			}
 			// (0.20.67) blown apart by a blast, by how close it was: nothing left to get up either
 			if (com.jaymospowers.core.BlastGore.gibs(entity, source, amount)) {
 				if (!Dismember.rubber(entity) || !com.jaymospowers.core.BlastGore.tearLimbs(entity, source)) {

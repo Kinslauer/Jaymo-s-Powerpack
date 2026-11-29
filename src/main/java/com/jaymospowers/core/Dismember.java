@@ -159,6 +159,17 @@ public final class Dismember {
 	 */
 	public static final int HALVE_BLEED_OUT_TICKS = 160;
 	public static final String SPLIT_TAG = "jaymospowers_rubber_split", MENDING_TAG = "jaymospowers_rubber_mending";
+	/**
+	 * Split head to toe ({@link #splitHeadToToe}): the half of the head and trunk a body has lost, with that side's arm and leg (kept
+	 * in {@link #MISSING} beside the parts; not in {@link #PARTS}, as the half comes and goes with its arm and leg).
+	 */
+	public static final int RIGHT_SIDE = 64, LEFT_SIDE = 128, SIDES = RIGHT_SIDE | LEFT_SIDE;
+	/**
+	 * A split's blow: a weapon's at least this hard ({@link #HALVE_DAMAGE}'s), a power's cut at least this hard, at this
+	 * chance (zombies at the zombie one), times Grim Hand, Rubber-folk, a small body and the helmet's guard. Lower than a
+	 * halving's: it takes a chop square down through the crown.
+	 */
+	public static final float SPLIT_DAMAGE = HALVE_DAMAGE, POWER_SPLIT_DAMAGE = 12.0F, SPLIT_CHANCE = 0.1F, ZOMBIE_SPLIT_CHANCE = 0.25F;
 	public static final AttachmentType<Integer> MISSING = AttachmentRegistry.create(JaymosPowers.id("missing_parts"),
 		builder -> builder.persistent(Codec.INT).copyOnDeath().syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
 
@@ -184,6 +195,10 @@ public final class Dismember {
 	private static final Map<LivingEntity, Long> SPLIT = new java.util.WeakHashMap<>();
 	/** (0.20.95) Cut in half and not yet dead: the creature → the game time it bleeds out, and who cut it. */
 	private static final Map<LivingEntity, Object[]> HALVED = new java.util.WeakHashMap<>();
+	/** A player split head to toe ({@link #splitHeadToToe}) → the parts they'd lost before it (all they come back without). */
+	private static final Map<java.util.UUID, Integer> SPLIT_BEFORE = new HashMap<>();
+	/** Split head to toe by a blow that didn't kill: the body → who split it, ended on the next tick. */
+	private static final Map<LivingEntity, LivingEntity> SPLIT_DEATHS = new java.util.WeakHashMap<>();
 	/** Players missing an arm (their hand is kept empty). */
 	private static final List<ServerPlayer> ONE_ARMED = new ArrayList<>();
 	/** Set while a power deals its own cut ({@link #cut}), so the held weapon's roll doesn't roll it again. */
@@ -234,7 +249,14 @@ public final class Dismember {
 			// (0.20.61) a halving's hold ends with the life it was in
 			newPlayer.removeTag(SPLIT_TAG);
 			newPlayer.removeTag(MENDING_TAG);
-			int mask = missing(newPlayer) & ~HEAD;
+			int mask = missing(newPlayer) & ~HEAD & ~SIDES;
+			Integer before = SPLIT_BEFORE.remove(newPlayer.getUUID());
+			if (before != null && !alive) {
+				// (split head to toe: a gib, so only what they'd lost before it stays lost)
+				mask = before & ~HEAD & ~SIDES;
+			}
+			newPlayer.removeTag(tag(RIGHT_SIDE));
+			newPlayer.removeTag(tag(LEFT_SIDE));
 			for (int part : PARTS) {
 				if ((mask & part) != 0) {
 					newPlayer.addTag(tag(part));
@@ -268,6 +290,8 @@ public final class Dismember {
 			STAGGERING.clear();
 			BLEEDING.clear();
 			HALVED.clear();
+			SPLIT_BEFORE.clear();
+			SPLIT_DEATHS.clear();
 			ONE_ARMED.clear();
 		});
 	}
@@ -384,6 +408,8 @@ public final class Dismember {
 			case RIGHT_ARM -> "right_arm";
 			case LEFT_ARM -> "left_arm";
 			case RIGHT_LEG -> "right_leg";
+			case RIGHT_SIDE -> "right_side";
+			case LEFT_SIDE -> "left_side";
 			default -> "left_leg";
 		};
 	}
@@ -622,6 +648,133 @@ public final class Dismember {
 	/** Whether {@code target} is cut in two and bleeding out of it ({@link #halvedDown}). Server side. */
 	public static boolean halved(LivingEntity target) {
 		return HALVED.containsKey(target);
+	}
+
+	/**
+	 * Gore task 4 (Andy, 2026-11-27: "Both"): a body split down the middle, head to toe. A hard overhead axe or greatsword
+	 * blow ({@link #splitBlow}) or a power's cut strong enough ({@link #cut}) may cleave it: the side it loses goes as one
+	 * {@link SeveredPart} (that arm, that leg and that half of the head and trunk, {@link #RIGHT_SIDE} or {@link #LEFT_SIDE}),
+	 * and the body keeps the other half. It's a gib: the body is dead, never downed (Downed lets it die), and both halves
+	 * fall where they stand. Never Stoneborn; bosses only with {@code gore_bosses=true}; a player only once they're down
+	 * (their head goes in half: {@link #playerHeadMayGo}). Rubber-folk go down and mend with a swallow, as from a halving.
+	 * True if it happened.
+	 */
+	public static boolean splitHeadToToe(LivingEntity target, DamageSource source, float amount, @Nullable Boolean head) {
+		if (!(target.level() instanceof ServerLevel level) || !canLoseParts(target) || (missing(target) & SIDES) != 0
+			|| target instanceof Player p && (p.isCreative() || p.isSpectator()) || !playerHeadMayGo(target)
+			|| BlastGore.stone(target) || !gibsBoss(target)) {
+			return false;
+		}
+		LivingEntity striker;
+		float chance;
+		Cut cut = cutting;
+		if (cut != null && cut.target == target) {
+			// a power's own cut, strong enough (one that never severs, the Frost Beam's, never splits either)
+			if (amount < POWER_SPLIT_DAMAGE || cut.attacker == null || cut.scale <= 0.0F) {
+				return false;
+			}
+			striker = cut.attacker;
+			chance = zombie(target) ? ZOMBIE_SPLIT_CHANCE : SPLIT_CHANCE;
+		} else {
+			if (rolling || !splitBlow(target, source, amount)) {
+				return false;
+			}
+			striker = (LivingEntity) source.getDirectEntity();
+			if (head == null) {
+				// overhead: a player's chop lands on the head (or on someone lying down); a mob's anywhere, by chance
+				head = !(striker instanceof Player) || Downed.isDowned(target)
+					|| Integer.valueOf(HEAD).equals(LimbBoxes.aimedPart(target, striker.getEyePosition(), striker.getLookAngle()));
+			}
+			if (!head) {
+				return false;
+			}
+			chance = zombie(target) ? ZOMBIE_SPLIT_CHANCE : SPLIT_CHANCE;
+		}
+		float extra = target.entityTags().contains(RUBBER_TAG) ? RUBBER_SEVER_SCALE : 1.0F;
+		extra *= com.jaymospowers.core.wounds.WillSkill.severScale(striker, target);
+		extra *= smallScale(target);
+		// the helmet guards the crown the blow comes down on
+		extra *= armourGuard(target, HEAD);
+		if (target.getRandom().nextFloat() >= Math.min(1.0F, chance * extra)) {
+			return false;
+		}
+		cleaveSide(level, target, striker);
+		return true;
+	}
+
+	/**
+	 * Whether {@code source} is a weapon blow that could split {@code target} head to toe ({@link #splitHeadToToe}): the same heavy
+	 * axe or greatsword blow by hand as a waist halving ({@link #halvable}), on a body with both arms and legs still on.
+	 * Rolls nothing.
+	 */
+	public static boolean splitBlow(LivingEntity target, DamageSource source, float amount) {
+		if (!canLoseParts(target) || amount < SPLIT_DAMAGE || (missing(target) & (LIMBS | SIDES)) != 0
+			|| !(source.getDirectEntity() instanceof LivingEntity striker) || source.getEntity() != striker || striker == target) {
+			return false;
+		}
+		com.jaymospowers.core.finisher.Finishers.Kind kind = com.jaymospowers.core.finisher.Finishers.kind(striker.getMainHandItem());
+		return kind == com.jaymospowers.core.finisher.Finishers.Kind.AXE || kind == com.jaymospowers.core.finisher.Finishers.Kind.GREATSWORD;
+	}
+
+	/** Whether {@code target} has been split head to toe ({@link #splitHeadToToe}): one of its sides is gone. */
+	public static boolean cleft(LivingEntity target) {
+		return (missing(target) & SIDES) != 0;
+	}
+
+	/** Whether a gib may take {@code target}: anyone but a boss, and bosses too with {@code gore_bosses=true} (gore tasks 4 and 6). */
+	public static boolean gibsBoss(LivingEntity target) {
+		return !com.jaymospowers.core.wounds.Mortality.boss(target) || com.jaymospowers.power.zfighter.ZFighterRealism.goreBosses();
+	}
+
+	/**
+	 * The split itself: one side, picked at random, comes away as a single {@link SeveredPart}, its arm and leg with it. What
+	 * that hand held falls, and so does the armour (no half a body wears a whole helmet or chestplate).
+	 */
+	private static void cleaveSide(ServerLevel level, LivingEntity target, LivingEntity by) {
+		boolean right = target.getRandom().nextBoolean();
+		int side = right ? RIGHT_SIDE : LEFT_SIDE;
+		int arm = right ? RIGHT_ARM : LEFT_ARM, leg = right ? RIGHT_LEG : LEFT_LEG;
+		if (target instanceof ServerPlayer player) {
+			// (a split is a gib, not a lasting wound: they come back with only what they'd lost before it)
+			SPLIT_BEFORE.put(player.getUUID(), missing(player));
+		}
+		emptyHand(level, target, arm);
+		for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+			dropArmour(level, target, slot);
+		}
+		int mask = missing(target) | side | arm | leg;
+		target.setAttached(MISSING, mask);
+		for (int part : new int[] {side, arm, leg}) {
+			target.addTag(tag(part));
+		}
+		// it falls away from the half the body keeps
+		SeveredPart.spawn(level, target, side, target.position());
+		if (target.getType().builtInRegistryHolder().is(BladeBlood.METAL_BODIES)) {
+			Vec3 at = stump(target, side);
+			level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 30, 0.15, 0.5, 0.15, 0.25);
+			level.playSound(null, at.x, at.y, at.z, SoundEvents.IRON_GOLEM_DAMAGE, SoundSource.HOSTILE, 1.0F, 1.1F);
+		} else if (!BladeBlood.bleeds(target)) {
+			Vec3 at = stump(target, side);
+			level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.BONE_BLOCK.defaultBlockState()), at.x, at.y, at.z,
+				24, 0.15, 0.5, 0.15, 0.2);
+		} else {
+			gore(level, target, side);
+		}
+		track(target);
+		legs(target, mask);
+		for (int part : new int[] {arm, leg}) {
+			com.jaymospowers.core.wounds.BodyPart lost = com.jaymospowers.core.wounds.Breaks.part(part);
+			if (lost != null) {
+				com.jaymospowers.core.wounds.Wounds.breakPart(target, lost, by);
+			}
+		}
+		if (target instanceof Mob mob) {
+			com.jaymospowers.core.wounds.ArmlessMobs.sync(mob);
+		}
+		if (target.isAlive()) {
+			// a gib on a blow that wasn't killing (through Wounds): it ends them next tick, out of the blow ({@link #tick})
+			SPLIT_DEATHS.put(target, by);
+		}
 	}
 
 	/** (0.20.61) Whether {@code target} is Rubber-folk (Kingdoms' heritage tag). */
@@ -931,12 +1084,12 @@ public final class Dismember {
 		if (back == 0) {
 			return;
 		}
-		for (int part : PARTS) {
+		for (int part : new int[] {HEAD, RIGHT_ARM, LEFT_ARM, RIGHT_LEG, LEFT_LEG, RIGHT_SIDE, LEFT_SIDE}) {
 			if ((back & part) != 0) {
 				target.removeTag(tag(part));
 			}
 		}
-		int now = before & mask;
+		int now = mendSides(target, before & mask);
 		if (now == 0) {
 			target.removeAttached(MISSING);
 		} else {
@@ -948,6 +1101,22 @@ public final class Dismember {
 			com.jaymospowers.core.wounds.ArmlessMobs.sync(mob);
 		}
 		com.jaymospowers.core.wounds.Breaks.regrown(target, back);
+	}
+
+	/**
+	 * A half split off ({@link #RIGHT_SIDE}, {@link #LEFT_SIDE}) is whole again once its arm or its leg has grown back
+	 * (Rubber-folk mending from a split): its bit and tag go from {@code mask}, which is returned.
+	 */
+	private static int mendSides(LivingEntity target, int mask) {
+		if ((mask & RIGHT_SIDE) != 0 && (mask & (RIGHT_ARM | RIGHT_LEG)) != (RIGHT_ARM | RIGHT_LEG)) {
+			mask &= ~RIGHT_SIDE;
+			target.removeTag(tag(RIGHT_SIDE));
+		}
+		if ((mask & LEFT_SIDE) != 0 && (mask & (LEFT_ARM | LEFT_LEG)) != (LEFT_ARM | LEFT_LEG)) {
+			mask &= ~LEFT_SIDE;
+			target.removeTag(tag(LEFT_SIDE));
+		}
+		return mask;
 	}
 
 	/** Just {@code part} grows back, with no show of its own (the caller has its own: the symbiote's, WebSymbioteMend). */
@@ -1168,6 +1337,7 @@ public final class Dismember {
 				}
 			}
 		}
+		mask = mendSides(target, mask);
 		if (mask == 0) {
 			target.removeAttached(MISSING);
 		} else {
@@ -1402,6 +1572,9 @@ public final class Dismember {
 			case RIGHT_ARM -> target.position().add(0.0, h * 0.72, 0.0).add(right);
 			case LEFT_ARM -> target.position().add(0.0, h * 0.72, 0.0).subtract(right);
 			case RIGHT_LEG -> target.position().add(0.0, h * 0.38, 0.0).add(right.scale(0.4));
+			// a half split head to toe: the middle of that half
+			case RIGHT_SIDE -> target.position().add(0.0, h * 0.55, 0.0).add(right.scale(0.3));
+			case LEFT_SIDE -> target.position().add(0.0, h * 0.55, 0.0).subtract(right.scale(0.3));
 			default -> target.position().add(0.0, h * 0.38, 0.0).subtract(right.scale(0.4));
 		};
 	}
@@ -1415,6 +1588,24 @@ public final class Dismember {
 	}
 
 	private static void tick(MinecraftServer server) {
+		if (!SPLIT_DEATHS.isEmpty()) {
+			for (Map.Entry<LivingEntity, LivingEntity> e : List.copyOf(SPLIT_DEATHS.entrySet())) {
+				LivingEntity body = e.getKey();
+				SPLIT_DEATHS.remove(body);
+				if (body.isRemoved() || !body.isAlive() || !(body.level() instanceof ServerLevel level)) {
+					continue;
+				}
+				if (!Downed.isDowned(body)) {
+					// (Downed lets a split body die, or puts a Rubber-folk down to mend)
+					kill(level, body, e.getValue());
+				} else if (rubber(body)) {
+					split(body);
+				} else {
+					Downed.letDie(level, body, new DamageSource(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE)
+						.getOrThrow(DECAPITATION), e.getValue()));
+				}
+			}
+		}
 		if (!HALVED.isEmpty()) {
 			for (Iterator<Map.Entry<LivingEntity, Object[]>> it = HALVED.entrySet().iterator(); it.hasNext(); ) {
 				Map.Entry<LivingEntity, Object[]> e = it.next();
