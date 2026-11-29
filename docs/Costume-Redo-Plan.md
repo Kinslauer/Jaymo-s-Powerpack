@@ -94,15 +94,19 @@ To build:
    the stage at which it rips (0 never). The client cuts each pass's texture to the worn stage and caches it, the way
    `ArmourGrimeTextures` paints grime in, and darkens a frayed rim round each hole. Skin shows through, so from the
    torn stage on `CostumeCover` stops hiding the skin under the parts that have holes.
-4. **Breaking.** At 0 the costume is gone: off the wearer and out of the world, nothing dropped, nothing to repair.
-   The same goes for a gifted villager's costume.
-5. **Mending before it breaks.** A torn costume can be mended at the Costume Table (string and wool) while it still
-   holds together, never in a fight, the same rule as armour. (Claude's suggestion; Andy hasn't ruled on it.)
-
-Open questions for Andy (ask before building these):
-- Do a costume's metal plates go with it when it breaks, or come off and drop?
-- Can a torn costume be mended at all (item 5), or only replaced?
-- Does a symbiote that copies a costume's shape copy its rips?
+4. **Breaking.** At 0 the cloth is gone: off the wearer and out of the world, nothing to repair. The same goes for a
+   gifted villager's costume. **Its metal plates can drop** (Andy, 2026-11-29: "they can drop"): each fitted plate
+   falls as its metal (the item `CostumePlates.Metal` was paid in), for the next costume.
+5. **Mending before it breaks** (Andy, 2026-11-29: "either yourself at the table or at a tailor through talk"):
+   - **At the Costume Table** yourself: a Mend action on the worn costume, costing string and wool by how torn it is.
+   - **At a tailor, through talk**: ask a tailor villager to mend it for a fee, the way they already sew costumes and
+     fit clothes (Kingdoms' `Tailors` for the fee and the ask, `TailorCostumes`; reached from Powers only through a
+     compat class that checks Kingdoms is loaded).
+   - Never mid-fight, the same rule as armour (`ArmourWear#refuseRepair`).
+6. **A symbiote's suit mends itself** (Andy, 2026-11-29: "they can mend the suit, as it is now made of the organic
+   material"): while a bonded symbiote wears a costume's shape (`Costume.symbioteShape`), the rips close by themselves
+   over time, stage by stage. (Claude's reading, unconfirmed: it heals the wear rather than making it unbreakable; a
+   costume worn through to 0 while bonded still breaks.)
 
 Lore: a `(new)` line in Lore.md's costume paragraphs for Andy to approve, for example "Cloth isn't mail: a costume
 that has taken enough blows is rags, and rags are thrown away."
