@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-11-29 13:28). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-29 15:53). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -61,6 +61,11 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2384 A hint card for a second class opening (Powers, Kingdoms, 2026-11-29)
+- [ ] #2383 web zip is a tug (Powers, 2026-11-29)
+- [ ] #2382 Block what you hold, click to bash, charge to throw, sparks and parry impact back (Powers, Kingdoms, 2026-11-29)
+- [ ] #2381 worn panel: baubles and harness beside the inventory (Powers, Kingdoms, 2026-11-29)
+- [ ] #2380 webbed fists you can see, wall crawl that lasts with them, ceilings (Powers, 2026-11-29)
 - [ ] #2377 Hunter's Road 4 - the drowned, hags and fog (Kingdoms, Kitchen, 2026-11-29)
 - [ ] #2375 Combo Clash: the other move sets in the 4-hit string (Powers, 2026-11-29)
 - [ ] #2371 Falls hurt from twice as high, for players and every creature (Powers, 2026-11-29)
@@ -116,12 +121,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2319 Seat compound castles no longer float (Kingdoms, 2026-11-27)
 - [ ] #2318 Holy symbol drawn worn at the neck, under armour (Powers, Kingdoms, 2026-11-27)
 - [ ] #2317 Abilities window grows with the screen (Powers, Kingdoms, 2026-11-27)
-- [ ] #2316 Talks go back to the wheel until they truly end (Kingdoms, 2026-11-27)
-- [ ] #2315 Raised dead climb out of the ground (Kingdoms, Kitchen, 2026-11-27)
-- [ ] #2314 carrying people safely - no drops, set down on purpose, willing folk carried (Powers, Kingdoms, 2026-11-27)
-- [ ] #2313 shift-click puts baubles on in the creative inventory and from the harness screen (Powers, Kingdoms, 2026-11-27)
-- [ ] #2312 Clouds drop to Silk Touch again (Powers, 2026-11-27)
-- …and 731 older ones.
+- …and 736 older ones.
 
 ## Health
 
