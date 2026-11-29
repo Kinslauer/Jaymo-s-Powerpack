@@ -1,7 +1,7 @@
 ---
-status: claimed
+status: open
 for: claude
-claimed_by: claude-pc
+claimed_by: 
 from: andy
 asked: 2026-11-28
 suggested_owns:
@@ -48,3 +48,6 @@ The server was restarted and is running again; this task is the code fix, not a 
 - Claude handled the fix directly on `claude/scavenger-empty-meat-particle-crash`, commit `c36f4efaf0`, including the identical ground-food particle hazard in `EatGroundFoodGoal`.
 - Deck builds passed: Kitchen in 34 seconds and the root project in 1 minute 41 seconds.
 - Andy asked for a reusable crash-response skill and to stop the response for now. The Monitor, scheduled wake-up and still-running local PR-check process were stopped before the PR was opened. The branch and evidence remain preserved.
+
+## Notes
+- 2026-11-29 00:08 claude-pc's claim had no sign of work for 30 min: handed back as open.

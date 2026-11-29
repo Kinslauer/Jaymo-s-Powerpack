@@ -1,9 +1,9 @@
 ---
-updated: 2026-11-28 20:11
+updated: 2026-11-29 00:05
 ---
 # Open PRs
 
-12 open, as of 2026-11-28 20:11. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+12 open, as of 2026-11-29 00:05. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#2209](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2209) Structures 1: siege camps spawn in groups; muster period; supply-dependent sieges; victor takes all
@@ -47,12 +47,12 @@ Andy merges only on "merge", one at a time.
 - **Agent:** no agent note
 
 ## [#2259](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2259) Small Armies Picks: plan doc (4 rows)
-- **Branch:** `claude/small-armies-picks` · **Updated:** 2026-11-27 (1 day ago)
+- **Branch:** `claude/small-armies-picks` · **Updated:** 2026-11-27 (2 days ago)
 - **Checks:** ✅ 5 passed
 - **Agent:** no agent note
 
 ## [#2280](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2280) Hand of God: Celestial Hold and Celestial Turn
-- **Branch:** `claude/small-armies-picks-4` · **Updated:** 2026-11-27 (1 day ago)
+- **Branch:** `claude/small-armies-picks-4` · **Updated:** 2026-11-27 (2 days ago)
 - **Checks:** ✅ 5 passed
 - **Agent:** no agent note
 

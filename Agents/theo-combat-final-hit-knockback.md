@@ -1,5 +1,5 @@
 ---
-status: running
+status: stalled
 task: theo-combat-final-hit-knockback
 branch: claude/theo-combat-final-hit-knockback
 with:
@@ -33,3 +33,4 @@ and dashes should be able to cancel strikes so you can chain with more mobility.
 
 ## Done
 - (working)
+- 2026-11-29 00:08 No sign of work for 30 min: marked stalled (whoever ran it stopped).
