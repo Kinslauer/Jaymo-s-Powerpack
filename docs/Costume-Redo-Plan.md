@@ -65,6 +65,48 @@ Plates: `plate/plate.png` repainted at 128x128 (still one greyscale sheet tinted
 Out of scope: the emblem (player-drawn 16x16), the Costume Table block and the item icons (16px vanilla rules), the
 Rig's Hail and Tinker suits (other artists' MIT armour; "Claude threads don't paint" there).
 
+## Costumes tear, and break for good (Andy, 2026-11-29)
+Andy: "in the same way armor gets dirty/rusts costumes being made primarily of fabric should rip with damage in
+progressing stages, and they can break leaving nothing to repair, unlike armor. the dissappear on break does not cover
+the rig."
+
+What's there now (checked):
+- **Armour** wears and breaks but stays on and is repaired at an anvil, never mid-fight (`core/ArmourWear` and its
+  mixins). Dirt and rust show in stages painted into the texture (`core/wet/ArmourGrime`,
+  `client/wet/ArmourGrimeTextures` with `rustStage`). Blows already sort into cut, thrust and blunt against padding,
+  mail and plate (`Blows#meetArmour`).
+- **A worn costume** has no durability. It's the `Costume.WORN` attachment (a `CostumeDesign`), not an item in an armour
+  slot, and it also rides on the costume item, armour stands (`STAND`), corpses (`CORPSE_WORN`) and gifted villagers
+  (`GiftedCostume`). Plates add armour points (`CostumePlates`, `CostumePlating`).
+- **The Rig's** pieces are armour items with durability, repaired at an anvil with Rig Salvage (`rig/Rig`), so
+  `ArmourWear` already covers them: they break, stay and get repaired. **Keep it that way: nothing below touches the
+  Rig.**
+
+To build:
+1. **Wear on the costume.** An integrity value (1 to 0) kept with the worn costume and carried with it everywhere the
+   design goes: taken off onto the item, hung on a stand, left on a corpse, worn by a gifted villager. A torn costume
+   stays torn when it changes hands.
+2. **What tears it.** Hits taken while wearing it, as armour wears: a cut tears most, a thrust less, a blunt blow
+   least; fire and explosions tear it too. Plates take part of a blow on the slot they cover before the cloth does.
+3. **Stages you can see.** Intact, then frayed (small rips at hems, elbows, knees, the shoulder seams), then torn (big
+   rips, hanging flaps, skin showing through), then shredded. Drawn as fixed rip shapes, never random speckle
+   (`docs/Vanilla-Style.md`). Suggested way: the generator writes one `<piece>_tears.png` per sheet, each texel holding
+   the stage at which it rips (0 never). The client cuts each pass's texture to the worn stage and caches it, the way
+   `ArmourGrimeTextures` paints grime in, and darkens a frayed rim round each hole. Skin shows through, so from the
+   torn stage on `CostumeCover` stops hiding the skin under the parts that have holes.
+4. **Breaking.** At 0 the costume is gone: off the wearer and out of the world, nothing dropped, nothing to repair.
+   The same goes for a gifted villager's costume.
+5. **Mending before it breaks.** A torn costume can be mended at the Costume Table (string and wool) while it still
+   holds together, never in a fight, the same rule as armour. (Claude's suggestion; Andy hasn't ruled on it.)
+
+Open questions for Andy (ask before building these):
+- Do a costume's metal plates go with it when it breaks, or come off and drop?
+- Can a torn costume be mended at all (item 5), or only replaced?
+- Does a symbiote that copies a costume's shape copy its rips?
+
+Lore: a `(new)` line in Lore.md's costume paragraphs for Andy to approve, for example "Cloth isn't mail: a costume
+that has taken enough blows is rags, and rags are thrown away."
+
 ## Code that must change with it (found in #2385's thread)
 1. **Generator**: split `tools/gen_costume_uniforms.py` into a package (core: shades, painters, `Cube`/`Group`,
    packing, painting, Java; then cuts, masks, capes, kit) driven by one script, run with `python3 -I` (insert the tools
@@ -105,3 +147,5 @@ Rig's Hail and Tinker suits (other artists' MIT armour; "Claude threads don't pa
    battle_armour, padded_suit.
 4. The 15 head pieces.
 5. Capes, kit and plates; remove the dead code and the old writers from `gen_costume.py`.
+6. Tearing and breaking (the section above): wear, the tear masks in the generator, the client's staged textures,
+   breaking, mending. Not the Rig.
