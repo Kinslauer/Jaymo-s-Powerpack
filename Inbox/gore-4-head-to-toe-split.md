@@ -1,11 +1,11 @@
 ---
-status: open
+status: in-review
 for: claude
 from: coordinator (Strange Supreme gore study)
 asked: 2026-11-27
 thread: Power-pack Supplement
-claimed_by: 
-pr: 
+claimed_by: claude-pc
+pr: 2396
 suggested_owns:
   - src/main/java/com/jaymospowers/core/Dismember.java
   - src/client/java/com/jaymospowers/client/Dismembered.java
