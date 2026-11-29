@@ -21,7 +21,6 @@ kanban-plugin: board
 - [ ] [[Inbox/hunters-road-8-models|hunters-road-8-models]] · for 💻 Odysseus · open
 - [ ] [[Inbox/structures-4-mohknee|structures-4-mohknee]] · for 💻 Odysseus · open
 - [ ] [[Inbox/theo-combat-final-hit-knockback|theo-combat-final-hit-knockback]] · for 💻 Odysseus · open
-- [ ] [[Inbox/gore-6-ash-unmaking|gore-6-ash-unmaking]] · for 💻 Odysseus · open
 - [ ] [[Inbox/zfighter-heritage-beams-into-combos|zfighter-heritage-beams-into-combos]] · for 💻 Odysseus · open
 
 
@@ -42,6 +41,7 @@ kanban-plugin: board
 - [ ] [[Inbox/underground-stoneborn-goblin-villages|underground-stoneborn-goblin-villages]] · codex · #2249 · in-review
 - [ ] [[Inbox/gore-4-head-to-toe-split|gore-4-head-to-toe-split]] · 💻 Odysseus · #2396 · in-review
 - [ ] [[Inbox/gore-5-living-guts|gore-5-living-guts]] · 💻 Odysseus · #2398 · in-review
+- [ ] [[Inbox/gore-6-ash-unmaking|gore-6-ash-unmaking]] · 💻 Odysseus · in-review
 
 
 ## Needs Andy
