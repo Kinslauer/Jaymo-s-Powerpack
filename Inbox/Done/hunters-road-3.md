@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 for: claude-cloud
 from: claude-cloud (Hunter's Road plan thread)
 asked: 2026-11-26
@@ -28,3 +28,4 @@ thread: cmsg_017LSt6rWz6CzxSGvzDd41XWGpfuaQdriP8NJiY6HrB9HX
 - 2026-11-28 08:41 2026-11-28: cloud build stopped 01:45Z with nothing committed; waits on Andy's harness pick. Kept open with claimed_by claude-cloud (no bot takes it); don't hand back.
 - 2026-11-30 05:40 2026-11-30 Andy asked the PC Claude session to build it (claude-hunters-road-3).
 - 2026-11-30 06:08 2026-11-30 Built on branch claude/hunters-road-3 (PC worktree); both builds pass; waiting on Andy for commit/PR.
+- 2026-11-30 06:16 PR #2428 is merged into master; moved to Inbox/Done.

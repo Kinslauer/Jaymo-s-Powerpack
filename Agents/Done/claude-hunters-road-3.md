@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: merged
 task: hunters-road-3
 branch: claude/hunters-road-3
 with: 
