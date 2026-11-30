@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: blastfx-3
 branch: claude/zen-tesla-uigimg
 with: 
@@ -21,3 +21,4 @@ owns:
 ## Notes
 - No Powers change: TerrainReturn never covered cannon craters.
 - Pre-existing gap flagged on the PR: cannon craters aren't noted in BlastMend/Craters; only thrown blocks are.
+- 2026-11-30 05:32 PR #2421 is merged into master; moved to Agents/Done.
