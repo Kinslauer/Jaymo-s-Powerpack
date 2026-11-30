@@ -6,7 +6,6 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -28,7 +27,7 @@ import java.util.UUID;
 /**
  * (0.7.517) The Brute's rage (Andy: "Brute needs a type of rage"; the idea from Warrior Rage, which is all rights reserved,
  * so nothing taken but the idea). Blows given and taken in melee, and kills, fill a rage meter; it empties again a few
- * seconds after the fight ends. Full, the Brute roars and rages: harder blows, hard to shove, fire round their fists,
+ * seconds after the fight ends. Full, the Brute roars and rages: harder blows that set alight what can burn, hard to shove,
  * and every kill keeps it burning longer. When it burns out they are spent for a few seconds.
  */
 public final class BruteRage {
@@ -49,7 +48,7 @@ public final class BruteRage {
 	/** The meter (0-1), shown on its owner's screen. Not kept. */
 	public static final AttachmentType<Float> METER = AttachmentRegistry.create(JaymosKingdoms.id("brute_rage"),
 		builder -> builder.syncWith(ByteBufCodecs.FLOAT, AttachmentSyncPredicate.targetOnly()));
-	/** Ticks of rage left (0 = calm), seen by everyone (the fire round them). Not kept. */
+	/** Ticks of rage left (0 = calm), seen by everyone. Not kept. */
 	public static final AttachmentType<Integer> RAGING = AttachmentRegistry.create(JaymosKingdoms.id("brute_raging"),
 		builder -> builder.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
 
@@ -84,7 +83,10 @@ public final class BruteRage {
 			if (raging(brute) > 0) {
 				// (class trees) practice: the rage grows with the Brute's level
 				amount *= 1.0F + RAGE_DAMAGE * ClassTrees.practice(brute, PlayerClass.BRUTE);
-				target.igniteForSeconds(RAGE_BURN_SECONDS);
+				// (no flames round the Brute, and none on what can't burn: they told players they were on fire)
+				if (burns(target)) {
+					target.igniteForSeconds(RAGE_BURN_SECONDS);
+				}
 			} else {
 				fill(brute, FILL_HIT);
 			}
@@ -97,6 +99,11 @@ public final class BruteRage {
 			}
 		}
 		return amount;
+	}
+
+	/** Whether fire would take on {@code target} where it is: not fireproof, and not in water, rain or powder snow. */
+	private static boolean burns(LivingEntity target) {
+		return !target.fireImmune() && !target.hasEffect(MobEffects.FIRE_RESISTANCE) && !target.isInWaterOrRain() && !target.isInPowderSnow;
 	}
 
 	private static void died(LivingEntity dead, DamageSource source) {
@@ -136,9 +143,6 @@ public final class BruteRage {
 			if (left > 0) {
 				left--;
 				player.setAttached(RAGING, left);
-				if (left % 10 == 0) {
-					level.sendParticles(ParticleTypes.FLAME, player.getX(), player.getY(0.6), player.getZ(), 6, 0.35, 0.4, 0.35, 0.02);
-				}
 				if (left == 0) {
 					player.removeAttached(RAGING);
 					player.setAttached(METER, 0.0F);
@@ -154,7 +158,6 @@ public final class BruteRage {
 				player.setAttached(RAGING, RAGE_TICKS);
 				Skills.modifier(player, Attributes.KNOCKBACK_RESISTANCE, "brute_rage", RAGE_KNOCKBACK, AttributeModifier.Operation.ADD_VALUE);
 				level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PIGLIN_BRUTE_ANGRY, SoundSource.PLAYERS, 1.3F, 0.7F);
-				level.sendParticles(ParticleTypes.FLAME, player.getX(), player.getY(0.5), player.getZ(), 30, 0.5, 0.6, 0.5, 0.06);
 				continue;
 			}
 			Long last = LAST_FIGHT.get(player.getUUID());

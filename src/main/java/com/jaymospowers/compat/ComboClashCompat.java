@@ -44,7 +44,7 @@ import net.minecraft.world.phys.Vec3;
  * combo now infinitely loops through all your character's applicable combat animations". Its fourth blow only nudges
  * the foe as the others do ({@link #FINISHER_ALONG}, {@link #FINISHER_UP}) and is followed at the string's own pace, with
  * no finisher's wait ({@link #started}), so the string goes round and round. A held blow (a heavy, red) throws the foe
- * as its fourth blow used to ({@link #HEAVY_ALONG}, {@link #HEAVY_UP}), whoever throws it; with Jump held too it's the
+ * back as a ragdoll, with upgrades as far as its fourth blow used to ({@link #HEAVY_ALONG}), whoever throws it; with Jump held too it's the
  * launcher, for everyone ({@link #landed}, {@code mortal.AirCombo#launcher}). "Dashes used to start or mid combo cancel the
  * cooldown and hit recovery, so you can chain them together": a dash mid-swing ends the swing and goes, the string
  * keeping its place ({@link #beforeDash}), and a dash clears the wait before the next blow, the finisher's too
@@ -67,8 +67,17 @@ public final class ComboClashCompat {
 	 * blows' nudge. Its own: 1.45, 0.42, 0.45.
 	 */
 	public static final double FINISHER_ALONG = 0.18, FINISHER_UP = 0.0, FINISHER_KNOCKBACK_LEVEL = 0.0;
-	/** A held (heavy) blow's throw of the foe it lands on (blocks a tick along, up), and what each point of attack knockback adds along. */
-	public static final double HEAVY_ALONG = 1.45, HEAVY_UP = 0.42, HEAVY_KNOCKBACK_LEVEL = 0.45;
+	/**
+	 * A held (heavy) blow's throw of the foe it lands on (blocks a tick along, up) with no upgrades, the most it can be, and
+	 * the attack knockback that takes it there. Andy (2026-11-30): "knocked back less now. the current should be the maximum
+	 * with upgrades, and they should ragdoll upon knockback". All three ranks of Bulldozer are exactly {@link #HEAVY_FULL}.
+	 */
+	public static final double HEAVY_ALONG = 0.7, HEAVY_UP = 0.25, HEAVY_ALONG_MOST = 1.45, HEAVY_UP_MOST = 0.42, HEAVY_FULL = 0.75;
+	/**
+	 * A ragdoll's share of that speed along: it loses little to the air (0.985 a tick, a living thing 0.91), so at the same
+	 * speed it would fly half as far again.
+	 */
+	public static final double HEAVY_LIMP = 0.6;
 	/** The dash's cooldown (ticks): every way, and inside a string. Its own was 50 forward or back, 30 to the side. */
 	public static final int DASH_COOLDOWN = 30, STRING_DASH_COOLDOWN = 12;
 	/** A string is still going this long after its last blow (Combo Clash's own reset, {@code CombatTimings.M1_RESET}). */
@@ -938,11 +947,31 @@ public final class ComboClashCompat {
 		Vec3 away = target.position().subtract(player.position());
 		away = new Vec3(away.x, 0.0, away.z);
 		away = away.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0.0F, player.getYRot()) : away.normalize();
-		double along = HEAVY_ALONG + HEAVY_KNOCKBACK_LEVEL
-			* player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_KNOCKBACK);
-		Vec3 thrown = new Vec3(away.x * along, HEAVY_UP, away.z * along);
+		double upgrade = net.minecraft.util.Mth.clamp(
+			player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_KNOCKBACK) / HEAVY_FULL, 0.0, 1.0);
+		double along = net.minecraft.util.Mth.lerp(upgrade, HEAVY_ALONG, HEAVY_ALONG_MOST);
+		Vec3 thrown = new Vec3(away.x * along, net.minecraft.util.Mth.lerp(upgrade, HEAVY_UP, HEAVY_UP_MOST), away.z * along);
 		// (a set's lift on it, a held dragon fist's, is kept if it's higher)
-		knock(target, v -> new Vec3(thrown.x, Math.max(v.y, thrown.y), thrown.z));
+		Vec3[] thrownAs = {thrown};
+		knock(target, v -> thrownAs[0] = new Vec3(thrown.x, Math.max(v.y, thrown.y), thrown.z));
+		// it goes limp and is thrown as its ragdoll; what can't (a boss, a player, in water) is thrown standing
+		if (target instanceof net.minecraft.world.entity.Mob mob && com.jaymospowers.power.web.KitchenCompat.knockBackLimp(mob,
+			thrown.x * HEAVY_LIMP, thrownAs[0].y, thrown.z * HEAVY_LIMP)) {
+			dropKnock(target);
+		}
+	}
+
+	/** Combo Clash lets go of {@code target}: its held throw (and the stillness before it) would stop the ragdoll in the air. */
+	private static void dropKnock(LivingEntity target) {
+		try {
+			Object state = peek == null || heldKnock == null ? null : peek.invoke(null, target);
+			if (state != null) {
+				heldKnock.set(state, null);
+			}
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			JaymosPowers.LOGGER.warn("Couldn't let go of Combo Clash's knock", e);
+			heldKnock = null;
+		}
 	}
 
 	private static final net.minecraft.resources.Identifier EARLY = JaymosPowers.id("before_combo_clash");

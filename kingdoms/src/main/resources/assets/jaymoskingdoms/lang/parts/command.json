@@ -10,6 +10,7 @@
   "command.jaymoskingdoms.skills.set": "%1$s set to level %2$s for %3$s player(s).",
   "command.jaymoskingdoms.skills.add": "Gave %1$s %2$s experience to %3$s player(s).",
   "command.jaymoskingdoms.skills.respec": "Refunded every perk for %s player(s); their levels stay.",
+  "command.jaymoskingdoms.skills.unlockall.tree": "Unlocked all of the %s tree for %s player(s).",
   "command.jaymoskingdoms.skills.unlockall": "Unlocked the whole skill tree for %s player(s): every pillar and class at its top level, every perk at its top rank.",
   "command.jaymoskingdoms.skills.reset": "Reset the skills of %s player(s) to nothing.",
   "command.jaymoskingdoms.skills.get": "%s's skills:",

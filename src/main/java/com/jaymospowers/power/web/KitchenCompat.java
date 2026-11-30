@@ -834,6 +834,36 @@ public final class KitchenCompat {
 		}
 	}
 
+	private static java.lang.reflect.@Nullable Method mobKnockedBack;
+	private static boolean knockedBackLooked;
+
+	/**
+	 * A blow's knockback that floors: as {@link #throwLimp}, even a mob only just up again (Kitchen's
+	 * {@code MobRagdolls.knockedBack}; with a Kitchen too old to have it, {@link #throwLimp}).
+	 */
+	public static boolean knockBackLimp(net.minecraft.world.entity.Mob mob, double vx, double vy, double vz) {
+		if (!LOADED) {
+			return false;
+		}
+		if (!knockedBackLooked) {
+			knockedBackLooked = true;
+			try {
+				mobKnockedBack = Class.forName("com.jaymoskitchen.ragdoll.MobRagdolls")
+					.getMethod("knockedBack", net.minecraft.world.entity.Mob.class, double.class, double.class, double.class);
+			} catch (ReflectiveOperationException | LinkageError e) {
+				mobKnockedBack = null;
+			}
+		}
+		if (mobKnockedBack == null) {
+			return throwLimp(mob, vx, vy, vz);
+		}
+		try {
+			return Boolean.TRUE.equals(mobKnockedBack.invoke(null, mob, vx, vy, vz));
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return false;
+		}
+	}
+
 	/** Whether {@code entity} is a mob lying limp in Kitchen's ragdoll (its body, not its own walking, moves it). */
 	public static boolean limpMob(Entity entity) {
 		if (!LOADED || !(entity instanceof net.minecraft.world.entity.Mob)) {
