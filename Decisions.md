@@ -1266,3 +1266,5 @@ Andy: "Merge" (PR #2177, The Last Lantern). Includes its required written-start 
 - 2026-11-30 (blastfx-3, PR 2421) Double ringing beside a blast (Powers' blast.ring + Kingdoms' deafness whine): one wins, chosen per player at random (fixed per player); the other plays only briefly at the start.
 - 2026-11-30 (blastfx-3, PR 2421) Ordinary blasts in the wild no longer heal (Craters gets no new cells); settlement builders still rebuild blast damage on their land (BlastMend). Mending of terrain is for the great ultimates (Powers' TerrainReturn).
 - 2026-11-30 (blastfx-3, PR 2421) "craters caused within wards should repair themselves too, faster than the wild regrow": WardMend puts back blast damage inside a court wizard's ward or a Rune of Warding, starting after 30 s, about 8 blocks a second.
+- 2026-11-30 Andy: the life story keeps both Ranger youth answers ("hunted" and "winter"); they are deliberate, not a duplicate.
+- 2026-11-30 (Hunter's Road 3, PR #2428 merged): Andy approved the Lore.md paragraphs "Grave-gnawers", "What the villages know of gnawers", "The bloated dead", "The grave-brute", "Bone-burrowers and grave rot", "Corpse nests" and "Old bones".

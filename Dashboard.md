@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-11-30 10:28). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-30 06:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -38,16 +38,22 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 ## Stuck
 
 - [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]]: stalled, last change 2026-11-29. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
-- [[Agents/codex-mohknee-ores|codex-mohknee-ores]]: still `blocked`, but its task `structures-4-mohknee` is in Inbox/Done/.
 
 ## On the board
 
-8 waiting for a bot, 7 being built, 3 in review: see [[Kanban]].
+7 waiting for a bot, 5 being built, 0 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2428 Hunter's Road 3: the corpse-eaters (Kingdoms, Kitchen, 2026-11-30)
+- [ ] #2427 Fire Aspect blades cauterize: seared cuts and flames, not blood (Powers, 2026-11-30)
+- [ ] #2426 Severed limbs lie flat and come up with one click (Powers, 2026-11-30)
+- [ ] #2425 Holding someone draws its bar; speed widens the view half as much (Powers, 2026-11-30)
+- [ ] #2424 Time Flow loops; the evasive breaks it (Powers, 2026-11-30)
+- [ ] #2423 Fainted: helpers hand you food and water, and lend their waterskin (Kingdoms, 2026-11-30)
+- [ ] #2422 Bleeding dry is a death; brought back from the brink, a coma until tended (Powers, 2026-11-30)
 - [ ] #2421 Blast effects 3: the shockwave lifts bodies, big blasts concuss, shells throw blocks (Kingdoms, 2026-11-30)
 - [ ] #2420 villagers moving away: one horse, and a steady walk (Kingdoms, 2026-11-30)
 - [ ] #2419 Time Flow: your guard key over every attacker (Powers, 2026-11-30)
@@ -75,6 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2372 Carrying a block, both arms hold it up (Powers, 2026-11-30)
 - [ ] #2251 Blood Awakening per-blood upgrades, Patch 1 (Frostborn, Stormborn & Dawnborn) (Powers, Kingdoms, 2026-11-30)
 - [ ] #2250 Mohknee lets rare mainland villages and surface structures generate (Kingdoms, 2026-11-30)
+- [ ] #2217 Stable, mine and farm structures for Kingdoms (Kingdoms, 2026-11-30)
 - [ ] #2391 costume fixes - torn cloth keeps the skin hidden, kit pieces tear, four cuts redrawn, the symbiote takes a costume over a minute and wears its emblem (Powers, 2026-11-29)
 - [ ] #2390 one Hands place for everything worn on the hands (Powers, Kingdoms, 2026-11-29)
 - [ ] #2389 pointed hood - hangs over the face (Powers, 2026-11-29)
@@ -100,19 +107,11 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2362 Shift-click puts on every harness piece, swapping out what's worn (Kingdoms, 2026-11-28)
 - [ ] #2360 diggers drag corpses into pits, sated warrens (Kingdoms, Kitchen, 2026-11-28)
 - [ ] #2359 Shift + Left Alt zooms for real, and no dash while prone (Powers, 2026-11-28)
-- [ ] #2358 Cross-section cut faces on severed limbs, necks and waist halvings (Powers, 2026-11-28)
-- [ ] #2357 A shield on F is held up in front again; shield bash and bang are back, and bash works bare-handed (Powers, 2026-11-28)
-- [ ] #2356 Hunter's Road 4 - the drowned, hags and fog models, textures and animations (Kingdoms, 2026-11-28)
-- [ ] #2355 armless mobs and NPCs stop hand and weapon attacks (Powers, 2026-11-28)
-- [ ] #2354 Shift + Left Alt zooms again, and never dashes in Combo Clash's combat mode (Powers, 2026-11-28)
-- [ ] #2353 cannon, mortar and mangonel hit effects (Kingdoms, 2026-11-28)
-- [ ] #2352 Smoother blood on your screen (Powers, 2026-11-28)
-- [ ] #2351 Rig Octo Core: the tendrils' controls, Core Only, a full fold, hidden plates come off (Powers, 2026-11-28)
-- …and 769 older ones.
+- …and 777 older ones.
 
 ## Health
 
-3 problems in the notes: [[Health]].
+6 problems in the notes: [[Health]].
 
 ## Last week
 
