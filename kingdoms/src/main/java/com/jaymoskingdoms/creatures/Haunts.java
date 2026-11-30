@@ -59,7 +59,7 @@ public final class Haunts {
 	static final float CEILING = 0.4F, DEEP = 0.12F;
 	static final int PIERCERS_MOST = 5, FLIERS_MOST = 1, HARPIES_MOST = 2;
 	/** A settlement's quiet ground: nearer than this (blocks) to its seat no warren is dug; a stolen life's grave or cellar is dug between these. */
-	static final double WARREN_CLEAR = 110.0, GRAVE_FROM = 50.0, GRAVE_TO = 140.0;
+	static final double WARREN_CLEAR = 110.0, GRAVE_FROM = Captives.HOME_LEAST, GRAVE_TO = 320.0;
 	/**
 	 * A villager is shut in (a stolen life) only if no way through open air leads from them to the sky within this many
 	 * blocks, looking at no more than this many spaces: a roof over a market stall or a porch is not being buried.
