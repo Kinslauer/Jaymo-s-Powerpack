@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-11-30 20:50). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-30 20:53). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -48,6 +48,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 
 - [ ] #2442 A held heavy waits in its own wind-up, goes along through a dash, and finishes as the attack it began (Powers, 2026-11-30)
 - [ ] #2441 The landing roll works in combat mode (Powers, 2026-11-30)
+- [ ] #2439 heavy blows throw less, and ragdoll (Powers, Kingdoms, Kitchen, 2026-11-30)
 - [ ] #2438 Harness tab opens, downed options show, heavies fire on release, fist stance only in combat mode (Powers, Kingdoms, 2026-11-30)
 - [ ] #2437 The dodge, rebuilt from the ground up (Powers, Kingdoms, 2026-11-30)
 - [ ] #2435 the Ki Wave a quarter the size, and animals vaporize too (Powers, 2026-11-30)
@@ -105,12 +106,11 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2380 webbed fists you can see, wall crawl that lasts with them, ceilings (Powers, 2026-11-29)
 - [ ] #2377 Hunter's Road 4 - the drowned, hags and fog (Kingdoms, Kitchen, 2026-11-29)
 - [ ] #2375 Combo Clash: the other move sets in the 4-hit string (Powers, 2026-11-29)
-- [ ] #2371 Falls hurt from twice as high, for players and every creature (Powers, 2026-11-29)
-- …and 788 older ones.
+- …and 789 older ones.
 
 ## Health
 
-8 problems in the notes: [[Health]].
+9 problems in the notes: [[Health]].
 
 ## Last week
 
