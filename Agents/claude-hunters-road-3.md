@@ -12,7 +12,8 @@ owns:
   - kingdoms/src/client/java/com/jaymoskingdoms/client/monsters/CorpseEatersClient.java
   - kingdoms/src/main/resources/assets/jaymoskingdoms/lang/parts/corpse-eaters.json
   - kitchen/src/main/resources/data/jaymoskitchen/monster_organs/ (this patch's monsters)
-  - changes/kingdoms/hunters-road-3.md, changes/kitchen/hunters-road-3.md
+  - kingdoms/src/main/java/com/jaymoskingdoms/DeadWord.java
+  - changes/kingdoms/claude-hunters-road-3.md, changes/kitchen/claude-hunters-road-3.md
 ---
 # Hunter's Road 3: corpse-eaters
 
@@ -25,6 +26,11 @@ from #2331.
 - Lore.md (new) paragraphs before code.
 
 ## Notes
-- Small hooks expected outside owns: Monsters.java (register), JaymosKingdomsClient (one line), kind tags.
+- Small hooks outside owns: Monsters, JaymosKingdomsClient, Bearers (hurry), Undertakers.walk(pace), FireAlarm.townsfolk (package),
+  BossBars (brute), LivingEntityHealMixin (grave rot), KitchenCompat (sinceDeath/decayTicks public), StoryHoldScreen (hint 300),
+  kind/shovel/pickaxe/scavengers tags, render_type on the five #2331 block models.
+- 2026-11-30 Built: kingdoms and kitchen `gradlew build -x test` pass. Not committed: this PC has no git identity; asked Andy.
 
 ## Done
+Everything in plan section 3 except old bones in ruins (caves only) and elders telling fears (herbalist already does).
+Seven Lore.md (new) paragraphs. Not played; runServer not booted.
