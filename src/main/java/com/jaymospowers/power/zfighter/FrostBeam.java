@@ -10,14 +10,10 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -35,19 +31,20 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * (0.15.70) A Frost-born's left-mouse hold once the day's ice prison is spent: a hair-thin white beam, drawn like a ki
+ * (0.15.70) A Frost-born's beam: a hair-thin white beam, drawn like a ki
  * wave's Frost Needle ({@code ZFighterBeams}, style {@link ZFighterKi#NEEDLE}). It hits for only {@link #DAMAGE}, but it
  * goes exactly where the crosshair is (a Z Fighter's starts weaker and grows with mastery, but fires faster), and a hit has {@link #WOUND_CHANCE} to wound the part it lands on: the head comes
  * off; an arm or leg is cut off, or crippled (broken) at {@link #CRIPPLE_SHARE}. A body that can't lose parts is crippled.
  * <p>
  * (0.16.12) Andy: "https://modrinth.com/mod/laser-eyes this has a good idea of what i want from the beam". Still one
- * hair-thin white beam from the right hand (style 3 in {@code ZFighterBeams}), but now held for as long as the left mouse
- * is ({@link Keep}, every few ticks from the client), sweeping where the crosshair goes. While
+ * hair-thin white beam from the right hand (style 3 in {@code ZFighterBeams}), but now it stays out a while, sweeping where the crosshair goes. While
  * it touches something it hurts it once per {@link #COOLDOWN} ({@link #Z_COOLDOWN}), each with the wound roll. Water it
  * crosses freezes to frosted ice for a moment (it melts away by itself), and fire it touches goes out. No blocks broken.
  * <p>
- * Kingdoms keeps the day's charge: a hold on cooldown comes back to us as {@link #BEAM_TAG} (Andy: "will be usable after
- * the single day ice charge"). Without Kingdoms there's no charge, and the hold is always the beam.
+ * Andy (2026-11-29): "frostborn's starter beam should instead be the heritage unlock, and even when unlocked it should work
+ * into combos, not it's own left click ability anymore". So Blood Awakening unlocks it ({@code TreeLocks#bloodMove}) and it
+ * only goes off as a blow of Combo Clash's string ({@code compat.BloodClash}): a short burst as the blow lands, a longer one
+ * for a held blow. The left hold is the ice prison alone.
  * <p>
  * (0.21.30) Andy: vampires "should also get an eye laser that blasts for a second but otherwise functions exactly like
  * frostborn". Kingdoms' skill bar puts {@link #GAZE_TAG} on a vampire; the same beam then comes out of both eyes, blood red,
@@ -77,14 +74,10 @@ public final class FrostBeam {
 	public static final int HELD_STYLE = 3;
 	/** (Andy: "keep it as one beam from the hand") Where it leaves the right hand: out along the look, to the right, and below the eyes (blocks). */
 	public static final double HAND_OUT = 0.55, HAND_SIDE = 0.32, HAND_DOWN = 0.38;
-	/** Unheard from this long (ticks), a held beam stops; the client says it's still held every {@code RaceHoldClient.FROST_KEEP}. */
-	public static final int KEEP_TICKS = 8;
 	/** The hum while it's held (every this many ticks), and how long water it crosses stays frozen (ticks, then it melts). */
 	public static final int HUM_EVERY = 12, FROST_TICKS = 60;
 	/** A hit's chance to take or cripple the part it lands on, and a limb's share of those that cripple (not sever). */
 	public static final float WOUND_CHANCE = 0.4F, CRIPPLE_SHARE = 0.5F;
-	/** Kingdoms puts this on a Frost-born whose hold found the ice prison on its daily cooldown; taken off here. */
-	public static final String BEAM_TAG = "jaymospowers_frost_beam";
 	/** Held on a Frost-born while their frost beam runs, so Kingdoms knows Frostbind is active (e.g. eased Fire Frail). */
 	public static final String BEAMING_TAG = "jaymospowers_frost_beaming";
 	/** Blood Awakening (Frostborn): held frost grows outward from the beam tip up to this radius as the hold continues. */
@@ -118,7 +111,7 @@ public final class FrostBeam {
 	private static final boolean KINGDOMS = FabricLoader.getInstance().isModLoaded("jaymoskingdoms");
 	/** When each player last hurt something with it (game time). Not saved: a restart only clears a few seconds. */
 	private static final Map<UUID, Long> LAST = new HashMap<>();
-	/** Who has the beam out, and until when (game time) unless the client says it's still held. */
+	/** Who has the beam out, and until when (game time). */
 	private static final Map<UUID, Long> ON = new HashMap<>();
 	/** When each Frost-born started their current held beam (game time), for awakened growing frost radius. */
 	private static final Map<UUID, Long> HELD_SINCE = new HashMap<>();
@@ -128,40 +121,40 @@ public final class FrostBeam {
 	private static final Map<UUID, Vec3> MARKED_AT = new HashMap<>();
 	private static final Map<UUID, Long> MARKED_WHEN = new HashMap<>();
 
-	/** Client → server: the Frost-born's left mouse is still held (the beam stays out). */
-	public record Keep() implements CustomPacketPayload {
-		public static final Type<Keep> TYPE = new Type<>(com.jaymospowers.JaymosPowers.id("frost_beam_keep"));
-		public static final StreamCodec<RegistryFriendlyByteBuf, Keep> CODEC = StreamCodec.unit(new Keep());
-
-		@Override
-		public Type<Keep> type() {
-			return TYPE;
-		}
-	}
-
 	private static final net.minecraft.core.particles.ParticleOptions GAZE_DUST = MagicFx.wisp(GAZE_COLOR, 1.0F);
 
 	private FrostBeam() {
 	}
 
 	static void init() {
-		PayloadTypeRegistry.serverboundPlay().register(Keep.TYPE, Keep.CODEC);
-		// (only a beam already out is kept: a hold that froze something in the prison never starts one)
-		ServerPlayNetworking.registerGlobalReceiver(Keep.TYPE, (payload, context) -> {
-			ServerPlayer player = context.player();
-			if (ON.containsKey(player.getUUID()) && player.getMainHandItem().isEmpty()) {
-				ON.put(player.getUUID(), player.level().getGameTime() + KEEP_TICKS);
-			}
-		});
 		ServerTickEvents.END_SERVER_TICK.register(FrostBeam::tick);
 	}
 
-	/** A Frost-born's hold: Kingdoms tries its ice prison first (and sends the beam back if the day's is spent). */
+	/** A Frost-born's hold: Kingdoms' ice prison, once a day (without Kingdoms there is none). */
 	static void hold(ServerPlayer player) {
 		if (KINGDOMS) {
 			player.addTag(RaceMoves.FROST_TAG);
-		} else {
-			fire(player);
+		}
+	}
+
+	/** Whether {@code player}'s blow can be the beam: a Frost-born who has unlocked it, with a bare, working main hand. */
+	public static boolean ready(ServerPlayer player) {
+		return player.isAlive() && !player.isSpectator() && ZFighterLineage.of(player) == ZFighterLineage.FROST
+			&& player.getMainHandItem().isEmpty() && com.jaymospowers.core.TreeLocks.bloodMove(player)
+			&& com.jaymospowers.core.wounds.LimbUse.usable(player, com.jaymospowers.core.wounds.LimbUse.MAIN_ARM);
+	}
+
+	/** The beam goes out as one blow of {@code player}'s string ({@code BloodClash}), for {@code ticks}. */
+	public static void blow(ServerPlayer player, int ticks) {
+		if (ready(player)) {
+			fire(player, ticks);
+		}
+	}
+
+	/** The beam's blow was cut short (a dash): it goes out. */
+	public static void end(ServerPlayer player) {
+		if (ON.containsKey(player.getUUID())) {
+			ON.put(player.getUUID(), Long.MIN_VALUE);
 		}
 	}
 
@@ -169,10 +162,6 @@ public final class FrostBeam {
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			if (!ON.containsKey(player.getUUID()) && player.entityTags().contains(BEAMING_TAG)) {
 				player.removeTag(BEAMING_TAG);
-			}
-			if (player.entityTags().contains(BEAM_TAG)) {
-				player.removeTag(BEAM_TAG);
-				fire(player);
 			}
 			if (player.entityTags().contains(GAZE_TAG)) {
 				player.removeTag(GAZE_TAG);
@@ -194,7 +183,7 @@ public final class FrostBeam {
 		for (Iterator<Map.Entry<UUID, Long>> it = ON.entrySet().iterator(); it.hasNext(); ) {
 			Map.Entry<UUID, Long> on = it.next();
 			ServerPlayer player = server.getPlayerList().getPlayer(on.getKey());
-			if (player == null || !player.isAlive() || player.isSpectator() || ZFighterLineage.of(player) != ZFighterLineage.FROST
+			if (player == null || !player.isAlive() || player.isSpectator() || !ready(player)
 				|| player.level().getGameTime() > on.getValue()) {
 				it.remove();
 				HELD_SINCE.remove(on.getKey());
@@ -216,13 +205,10 @@ public final class FrostBeam {
 		}
 	}
 
-	/** The beam comes out (the hold, once the day's ice is spent): it stays while the client keeps saying it's held. */
-	static void fire(ServerPlayer player) {
-		if (!player.isAlive() || player.isSpectator() || ZFighterLineage.of(player) != ZFighterLineage.FROST) {
-			return;
-		}
+	/** The beam comes out, for {@code ticks}. */
+	private static void fire(ServerPlayer player, int ticks) {
 		ServerLevel level = player.level();
-		boolean fresh = ON.put(player.getUUID(), level.getGameTime() + KEEP_TICKS) == null;
+		boolean fresh = ON.put(player.getUUID(), level.getGameTime() + ticks) == null;
 		if (fresh) {
 			HELD_SINCE.put(player.getUUID(), level.getGameTime());
 			player.addTag(BEAMING_TAG);
