@@ -26,7 +26,6 @@ kanban-plugin: board
 - [ ] [[Inbox/structures-1-siege-camps|structures-1-siege-camps]] · for 💻 Odysseus · #2209 · changes · fixing review notes
 - [ ] [[Inbox/structures-5-faction-table|structures-5-faction-table]] · for 💻 Odysseus · #2216 · changes · fixing review notes
 - [ ] [[Inbox/structures-6-stable-mine-farm|structures-6-stable-mine-farm]] · for 💻 Odysseus · #2217 · changes · fixing review notes
-- [ ] [[Inbox/bleed-out-coma|bleed-out-coma]] · 💻 Odysseus · claimed
 - [ ] [[Inbox/bleed-out-npc-items|bleed-out-npc-items]] · 💻 Odysseus · claimed
 - [ ] [[Agents/butterfingers-patch-1|butterfingers-patch-1]] · 💻 Odysseus · running
 - [ ] [[Agents/costume-rig-overhaul|costume-rig-overhaul]] · 💻 Odysseus · running
@@ -37,6 +36,7 @@ kanban-plugin: board
 
 - [ ] [[Inbox/underground-stoneborn-goblin-villages|underground-stoneborn-goblin-villages]] · codex · #2249 · in-review
 - [ ] [[Inbox/blastfx-3|blastfx-3]] · 💻 Odysseus · #2421 · in-review
+- [ ] [[Inbox/bleed-out-coma|bleed-out-coma]] · 💻 Odysseus · #2422 · in-review
 
 
 ## Needs Andy
