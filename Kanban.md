@@ -24,7 +24,6 @@ kanban-plugin: board
 - [ ] [[Inbox/small-armies-picks|small-armies-picks]] · for 💻 Odysseus · #2280 · changes · fixing review notes
 - [ ] [[Inbox/structures-1-siege-camps|structures-1-siege-camps]] · for 💻 Odysseus · #2209 · changes · fixing review notes
 - [ ] [[Inbox/structures-5-faction-table|structures-5-faction-table]] · for 💻 Odysseus · #2216 · changes · fixing review notes
-- [ ] [[Inbox/structures-6-stable-mine-farm|structures-6-stable-mine-farm]] · for 💻 Odysseus · #2217 · changes · fixing review notes
 - [ ] [[Inbox/blastfx-4|blastfx-4]] · 💻 Odysseus · claimed
 - [ ] [[Agents/hud-declutter|hud-declutter]] · 💻 Odysseus · running
 
@@ -70,6 +69,7 @@ kanban-plugin: board
 ## Done
 
 **Complete**
+- [x] [[Inbox/Done/structures-6-stable-mine-farm|structures-6-stable-mine-farm]]
 - [x] [[Inbox/Done/hunters-road-3|hunters-road-3]]
 - [x] [[Inbox/Done/bleed-out-npc-items|bleed-out-npc-items]]
 - [x] [[Inbox/Done/bleed-out-coma|bleed-out-coma]]
@@ -77,7 +77,6 @@ kanban-plugin: board
 - [x] [[Inbox/Done/zfighter-heritage-beams-into-combos|zfighter-heritage-beams-into-combos]]
 - [x] [[Inbox/Done/structures-4-mohknee|structures-4-mohknee]]
 - [x] [[Inbox/Done/blastfx-2|blastfx-2]]
-- [x] [[Inbox/Done/royal-ash-urn|royal-ash-urn]]
 
 
 %% kanban:settings
