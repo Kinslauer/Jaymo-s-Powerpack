@@ -1,9 +1,9 @@
 ---
-status: running
+status: in-review
 task: hud-declutter
 branch: claude/hud-declutter
 with: 
-pr: 
+pr: 2433
 mods: powers, kingdoms, kitchen
 versions: 
 started: 2026-11-30
@@ -20,3 +20,4 @@ owns:
 
 ## Notes
 - New HudZones zone TOP; the same edit in all three copies. Not played.
+- Grew to one stamina bar, poise pips, visible enemy blocks and a cure for drowned lungs. PR 2433.
