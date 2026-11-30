@@ -423,6 +423,75 @@ public final class KitchenCompat {
 		}
 	}
 
+	/** Whether {@code player} drinks fire, not water (Kitchen's Emberborn hook); false without Kitchen. */
+	static boolean fireDrinker(net.minecraft.world.entity.player.Player player) {
+		try {
+			return (boolean) Class.forName("com.jaymoskitchen.climate.Thirst").getMethod("fireDrinker", net.minecraft.world.entity.player.Player.class)
+				.invoke(null, player);
+		} catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+			return false;
+		}
+	}
+
+	/** Whether {@code stack} is one of Kitchen's waterskins (any tier, full or empty). */
+	static boolean waterskin(net.minecraft.world.item.ItemStack stack) {
+		return !stack.isEmpty() && stack.getItem().getClass().getName().equals("com.jaymoskitchen.climate.WaterskinItem");
+	}
+
+	/** The sips left in a Kitchen waterskin (the first part of its {@code jaymoskitchen:waterskin_water}); 0 if none or not one. */
+	@SuppressWarnings({"unchecked", "rawtypes"})
+	static int waterskinSips(net.minecraft.world.item.ItemStack stack) {
+		if (!waterskin(stack)) {
+			return 0;
+		}
+		try {
+			net.minecraft.core.component.DataComponentType type = net.minecraft.core.registries.BuiltInRegistries.DATA_COMPONENT_TYPE
+				.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath(MOD, "waterskin_water"));
+			Object water = type == null ? null : stack.get(type);
+			if (water == null) {
+				return 0;
+			}
+			Object sips = water.getClass().getRecordComponents()[0].getAccessor().invoke(water);
+			return sips instanceof Integer n ? n : 0;
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return 0;
+		}
+	}
+
+	/** Whether {@code stack} is a bottle of Kitchen's clean (boiled) water. */
+	static boolean cleanWater(net.minecraft.world.item.ItemStack stack) {
+		return !stack.isEmpty() && net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem())
+			.equals(net.minecraft.resources.Identifier.fromNamespaceAndPath(MOD, "clean_water"));
+	}
+
+	/**
+	 * A villager's own leather waterskin, filled with clean water (Kitchen's {@code WaterskinItem.Water(sips, clean)});
+	 * empty without Kitchen.
+	 */
+	@SuppressWarnings({"unchecked", "rawtypes"})
+	static net.minecraft.world.item.ItemStack filledWaterskin() {
+		if (!FabricLoader.getInstance().isModLoaded(MOD)) {
+			return net.minecraft.world.item.ItemStack.EMPTY;
+		}
+		try {
+			net.minecraft.world.item.Item item = net.minecraft.core.registries.BuiltInRegistries.ITEM
+				.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath(MOD, "waterskin_leather"));
+			net.minecraft.core.component.DataComponentType type = net.minecraft.core.registries.BuiltInRegistries.DATA_COMPONENT_TYPE
+				.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath(MOD, "waterskin_water"));
+			if (item == null || type == null || item == net.minecraft.world.item.Items.AIR) {
+				return net.minecraft.world.item.ItemStack.EMPTY;
+			}
+			net.minecraft.world.item.ItemStack stack = new net.minecraft.world.item.ItemStack(item);
+			int sips = (int) item.getClass().getMethod("maxSips").invoke(item);
+			Object water = Class.forName("com.jaymoskitchen.climate.WaterskinItem$Water").getConstructor(int.class, boolean.class).newInstance(sips, true);
+			stack.set(type, water);
+			return stack;
+		} catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+			JaymosKingdoms.LOGGER.debug("Kitchen's waterskin couldn't be made: {}", e.toString());
+			return net.minecraft.world.item.ItemStack.EMPTY;
+		}
+	}
+
 	/** (0.7.312) Any Kitchen corpse. */
 	public static boolean isCorpse(Entity entity) {
 		return CORPSE != null && CORPSE.isInstance(entity);
