@@ -19043,3 +19043,8 @@ Hunter's Road 3 (plan rows B1, B5, B6, B7, F1, F2), on the models from #2331 (`m
 ## 0.14.63 (2026-11-30): Structures 5: faction table and relations (#2216)
 
 Factions now belong to a people — Human, Nonhuman, Bandit, Pirate, Greenskin, Pillager, Demon, Avatar or Pallid. A faction's starting stance toward every other faction is set by those peoples. Greenskins and Pillagers are sworn enemies: they can never ally or make peace.
+
+## 0.14.64 (2026-11-30): /kingdom skills unlockall, the whole skill tree for testing (#2429)
+
+- **`/kingdom skills unlockall <players>`** (ops): every pillar at its top level, the player's own classes at class level 25, every perk and every class-tree node (forks, other classes' nodes and locked pages included) at its top rank, and the forms those perks teach. The ranks are marked taught, so the levels' points are all still free for attributes. `/kingdom skills reset` takes it all back (a `respec` keeps every perk at rank 1, as it keeps a trainer's teaching). `SkillCommands.unlockAll`.
+- Built; not played.
