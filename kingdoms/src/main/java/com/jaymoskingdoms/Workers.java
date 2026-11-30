@@ -137,6 +137,10 @@ public final class Workers {
 			// a rider leading their horse to a fence or back to it, or anyone standing aside to let someone by: its brain waits
 			return true;
 		}
+		if (Emigrants.brainStep(mob)) {
+			// moving away with their household, packing or on the road (Emigrants walks them): their brain waits
+			return true;
+		}
 		if (SwornCaptains.free(mob)) {
 			// (0.7.433) a captain sworn to a player: at their side, his brain his own (and never taken onto a roster)
 			return SwornCaptains.step(level, w);
