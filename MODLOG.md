@@ -9981,3 +9981,11 @@ strongest forms".
 - **Only a real beam shows**: Andy: "only show the beam when it is real". While it can't bite yet, the third blow is an ordinary one. It goes out once it bites (an awakened held one stays, its frost still hurts), and the foe's moment of safety from the blow before doesn't swallow it.
 - **Utilities**: the flame's and the cold's everyday uses are on the Magic screen (Kingdoms calls `EmberKindle#touch`, `FrostBeam#touch`), with no unlock.
 - Built; not played.
+
+## 0.29.1 (2026-11-30): Time Flow: your guard key over every attacker (#2419)
+
+- **Time Flow**: a foe whose blow time is holding off you has a diamond over its head with your guard key in it (F, or what
+  you've bound). The edge runs out from the top as the moment to answer does, gold in the last stretch; one press answers every
+  one. Only you see it; it takes the place of the white flash for you, which others still see. Your ping is allowed for. The rules
+  of the counter haven't changed. `power/chrono/ChronoFlow` (`MARKS`), `client/power/chrono/ChronoPromptMarks`.
+- Built; not played.
