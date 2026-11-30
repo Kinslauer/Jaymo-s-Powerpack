@@ -94,7 +94,8 @@ public final class ComboClashClient {
 	/** How near a foe makes a click at a block the string's rather than a dig (blocks). */
 	private static final double FIGHT_NEAR = 6.0;
 
-	private static Field combatMode;
+	private static Field combatMode, syncState;
+	private static Method syncStun;
 	private static KeyMapping toggle;
 	private static Field clickCount;
 	private static Method playing;
@@ -117,6 +118,8 @@ public final class ComboClashClient {
 			toggle = (KeyMapping) combat.getField("TOGGLE").get(null);
 			clickCount = KeyMapping.class.getDeclaredField("clickCount");
 			clickCount.setAccessible(true);
+			syncState = combat.getField("state");
+			syncStun = Class.forName("com.comboclash.net.S2CSync").getMethod("stun");
 			playing = Class.forName("com.comboclash.client.CombatAnim").getMethod("playing", AbstractClientPlayer.class);
 		} catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
 			JaymosPowers.LOGGER.warn("Couldn't reach Combo Clash's client (a newer Combo Clash?); our combat won't step aside for it", e);
@@ -149,6 +152,19 @@ public final class ComboClashClient {
 		}
 		try {
 			return combatMode.getBoolean(null);
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return false;
+		}
+	}
+
+	/** Whether Combo Clash has us stunned: Alt is its evasive then, not our dodge. */
+	public static boolean stunned() {
+		if (combatMode == null || syncStun == null) {
+			return false;
+		}
+		try {
+			Object state = syncState.get(null);
+			return active() && state != null && (int)syncStun.invoke(state) > 0;
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			return false;
 		}

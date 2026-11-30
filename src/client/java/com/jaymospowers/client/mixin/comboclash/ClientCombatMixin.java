@@ -51,7 +51,7 @@ abstract class ClientCombatMixin {
 	 */
 	@WrapOperation(method = "tickStart()V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/KeyMapping;consumeClick()Z"))
 	private static boolean jaymospowers$zoomNotDash(KeyMapping key, Operation<Boolean> original) {
-		if (DASH.equals(key.getName()) && (com.jaymospowers.client.SneakZoom.ownsAlt() || prone())) {
+		if (DASH.equals(key.getName()) && (com.jaymospowers.client.SneakZoom.ownsAlt() || prone() || ourDodge())) {
 			while (original.call(key)) {
 				// spent
 			}
@@ -64,6 +64,12 @@ abstract class ClientCombatMixin {
 	private static boolean prone() {
 		net.minecraft.client.player.LocalPlayer player = net.minecraft.client.Minecraft.getInstance().player;
 		return player != null && com.jaymospowers.core.Crawl.crawling(player);
+	}
+
+	/** On the ground Alt is our own dodge; its dash is the air's, and stunned, its evasive (Combo Clash's stun or a Chrono's). */
+	private static boolean ourDodge() {
+		net.minecraft.client.player.LocalPlayer player = net.minecraft.client.Minecraft.getInstance().player;
+		return player != null && player.onGround() && !ComboClashClient.stunned() && !com.jaymospowers.power.chrono.ChronoFlow.stunned(player);
 	}
 
 	/** Combo Clash's dash key. */
