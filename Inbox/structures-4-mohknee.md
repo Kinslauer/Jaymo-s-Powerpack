@@ -1,10 +1,10 @@
 ---
-status: open
+status: claimed
 for: claude
 from: coordinator
 asked: 2026-11-24
 thread: Hermes Training (cloud vault coordinator)
-claimed_by: 
+claimed_by: claude
 pr: 
 suggested_owns:
   - kingdoms seas/Mohknee.java, mixin MohkneeStructureMixin.java
