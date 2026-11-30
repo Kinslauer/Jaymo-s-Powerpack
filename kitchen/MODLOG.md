@@ -3163,3 +3163,10 @@ Andy: "there should be a way to dismember them from the inventory screen so you 
 ## 0.7.29 (2026-11-30): Hunter's Road 3: corpse-eaters eat the dead (#2428)
 
 Kingdoms' grave-gnawers and bone-burrowers join the scavengers tag, so they go to the dead and eat them a limb at a time. A spined gnawer gives up its pack marrow to a skinning knife (`monster_organs/grave_gnawer_leader.json`). Data only, not played.
+
+## 0.7.30 (2026-11-30): One stamina bar, and a thermometer that hides (#2433)
+
+- The body heat thermometer fades out while you're comfortable. It comes back when you're hot or cold, when the air is taking you there, and while you hold a thermometer.
+- **Sprint wind** is part of Powers' stamina bar when Powers is there (`Stamina.MERGED`); alone, Kitchen keeps its own. Adrenaline fills and burns that bar.
+- The thirst row moved down into the feathers row's place.
+- Built; not played.
