@@ -41,6 +41,9 @@ abstract class ServerExplosionMixin {
 		// Court wizard creeper ward: record blocks for rewind (they break, then are restored)
 		if (self.getDirectSourceEntity() instanceof Creeper creeper && self.level() instanceof ServerLevel level) {
 			CreeperWard.recordRewindBlocks(level, creeper, targets);
+		} else if (self.level() instanceof ServerLevel level && self.getBlockInteraction() != net.minecraft.world.level.Explosion.BlockInteraction.KEEP) {
+			// any other blast inside a court wizard's ward: what it breaks comes back by itself (WardMend)
+			com.jaymoskingdoms.WardMend.explosion(level, targets);
 		}
 		BlastMend.noted(self.level(), self.center(), targets, self.getIndirectSourceEntity() instanceof Player);
 	}
