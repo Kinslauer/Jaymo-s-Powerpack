@@ -906,7 +906,7 @@ public final class KitchenCompat {
 	}
 
 	/** (0.7.132) Ticks since it died (very large for a body that was lying there before a reload). */
-	static long sinceDeath(Entity corpse) {
+	public static long sinceDeath(Entity corpse) {
 		return call(SINCE_DEATH, corpse) instanceof Long ticks ? ticks : Long.MAX_VALUE;
 	}
 
@@ -914,7 +914,7 @@ public final class KitchenCompat {
 	 * Ticks the body has lain decaying (Kitchen's rot clock: kept with the body over a reload, and still while it is kept
 	 * fresh, hung or frozen). A Kitchen too old for it: {@link #sinceDeath}.
 	 */
-	static long decayTicks(Entity corpse) {
+	public static long decayTicks(Entity corpse) {
 		return call(DECAY_TICKS, corpse) instanceof Integer ticks ? ticks : sinceDeath(corpse);
 	}
 

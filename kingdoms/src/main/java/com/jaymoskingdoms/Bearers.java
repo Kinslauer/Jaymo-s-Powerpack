@@ -414,8 +414,11 @@ public final class Bearers {
 	private static void assign(ServerLevel level, Faction f, long now) {
 		AABB area = new AABB(f.seat()).inflate(SWEEP, 24.0, SWEEP);
 		int taken = 0;
+		// (Hunter's Road 3) the word of a body is out, or dusk is coming on: the dead are fetched sooner, more at once
+		boolean hurry = DeadWord.hurrying(level, f.id());
+		int most = hurry ? DeadWord.MOST_HURRIED : MOST_PER_ROUND;
 		for (Entity corpse : level.getEntities((Entity)null, area, KitchenCompat::isFreeCorpse)) {
-			if (taken >= MOST_PER_ROUND) {
+			if (taken >= most) {
 				return;
 			}
 			UUID id = corpse.getUUID();
@@ -432,7 +435,8 @@ public final class Bearers {
 				continue;
 			}
 			boolean ours = dead.ours(f);
-			if (KitchenCompat.sinceDeath(corpse) < (ours ? CALM_TICKS : FOE_SETTLE) || !calm(level, corpse.blockPosition())) {
+			long wait = hurry ? Math.min(DeadWord.HURRY_WAIT, ours ? CALM_TICKS : FOE_SETTLE) : ours ? CALM_TICKS : FOE_SETTLE;
+			if (KitchenCompat.sinceDeath(corpse) < wait || !calm(level, corpse.blockPosition())) {
 				continue;
 			}
 			PathfinderMob bearer = freeBearer(level, f, corpse);
@@ -554,6 +558,11 @@ public final class Bearers {
 	// ---- carrying them off ----------------------------------------------------------------------------------------------
 
 	/** Walks one duty on; false when it's done (or given up). */
+	/** How fast a bearer goes about {@code d}: at a run while the settlement hurries its dead in ({@link DeadWord}). */
+	private static float pace(ServerLevel level, Duty d) {
+		return DeadWord.hurrying(level, d.realm) ? DeadWord.HURRY_PACE : 1.0F;
+	}
+
 	private static boolean step(ServerLevel level, Duty d, long now) {
 		Entity corpse = level.getEntity(d.corpse);
 		if (!(level.getEntity(d.bearer) instanceof PathfinderMob bearer) || !bearer.isAlive() || bearer.isSleeping() || corpse == null || corpse.isRemoved()) {
@@ -580,7 +589,7 @@ public final class Bearers {
 					return false;
 				}
 				if (bearer.distanceToSqr(corpse) > REACH * REACH) {
-					Undertakers.walk(bearer, corpse.blockPosition());
+					Undertakers.walk(bearer, corpse.blockPosition(), pace(level, d));
 					return true;
 				}
 				if (d.kind == Kind.BURN && d.to == null) {
@@ -611,7 +620,7 @@ public final class Bearers {
 				BlockPos stand = d.kind == Kind.BURY ? plot(to) : to;
 				double reach = d.kind == Kind.BURY ? GRAVESIDE : d.kind == Kind.PYRE ? Undertakers.THROW : Undertakers.PUT_DOWN;
 				if (horizontalDistSqr(bearer, stand) > reach * reach) {
-					Undertakers.walk(bearer, stand);
+					Undertakers.walk(bearer, stand, pace(level, d));
 					return true;
 				}
 				bearer.getNavigation().stop();
@@ -651,7 +660,7 @@ public final class Bearers {
 			}
 			case LIGHT -> {
 				if (bearer.distanceToSqr(corpse) > (REACH + 1.0) * (REACH + 1.0)) {
-					Undertakers.walk(bearer, corpse.blockPosition());
+					Undertakers.walk(bearer, corpse.blockPosition(), pace(level, d));
 					return true;
 				}
 				if (!corpse.onGround()) {

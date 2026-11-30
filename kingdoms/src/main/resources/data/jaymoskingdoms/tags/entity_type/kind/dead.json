@@ -81,6 +81,18 @@
     {
       "id": "jaymoskitchen:zombie_player",
       "required": false
+    },
+    {
+      "id": "jaymoskingdoms:bloated_dead",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:bloated_dead_spined",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:grave_brute",
+      "required": false
     }
   ]
 }

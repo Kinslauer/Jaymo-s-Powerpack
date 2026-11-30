@@ -99,6 +99,8 @@ public final class Monsters {
 	public static void register() {
 		// Hunter's Road 4: the river wretch, the mire and grave hags, the fog-wight
 		com.jaymoskingdoms.monsters.mire.MireMonsters.register();
+		// Hunter's Road 3: the corpse-eaters, their nests and the old bones
+		com.jaymoskingdoms.monsters.corpse.CorpseEaters.register();
 		// (0.7.0) updated every tick: a werewolf player's beast follows them step for step
 		WEREWOLF = type("werewolf", EntityType.Builder.of(Werewolf::new, MobCategory.MONSTER).sized(0.8F, 1.9F).clientTrackingRange(10).updateInterval(1));
 		OGRE = type("ogre", EntityType.Builder.<Ogre>of((t, l) -> new Ogre(t, l, Ogre.GREEN), MobCategory.MONSTER).sized(1.6F, 3.4F).clientTrackingRange(10));

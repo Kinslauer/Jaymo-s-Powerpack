@@ -387,10 +387,15 @@ public final class Undertakers {
 	}
 
 	static void walk(PathfinderMob guard, BlockPos to) {
+		walk(guard, to, 1.0F);
+	}
+
+	/** As {@link #walk(PathfinderMob, BlockPos)}, {@code pace} times as fast (a bearer hurrying the dead in before dark, {@link DeadWord}). */
+	static void walk(PathfinderMob guard, BlockPos to, float pace) {
 		if (guard instanceof Villager v) {
-			BehaviorUtils.setWalkAndLookTargetMemories(v, to, VILLAGER_SPEED, 1);
+			BehaviorUtils.setWalkAndLookTargetMemories(v, to, VILLAGER_SPEED * pace, 1);
 		} else {
-			guard.getNavigation().moveTo(to.getX() + 0.5, to.getY(), to.getZ() + 0.5, SPEED);
+			guard.getNavigation().moveTo(to.getX() + 0.5, to.getY(), to.getZ() + 0.5, SPEED * pace);
 		}
 	}
 

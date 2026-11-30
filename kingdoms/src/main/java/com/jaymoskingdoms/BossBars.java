@@ -67,6 +67,8 @@ public final class BossBars {
 			|| entity instanceof PatronChampion champion && !champion.decoy()
 			// (0.7.610) the grizzly mini-boss
 			|| entity instanceof com.jaymoskingdoms.wild.Grizzly
+			// the grave-brute of the deep caves
+			|| entity instanceof com.jaymoskingdoms.monsters.corpse.GraveBrute
 			// the great necromancer
 			|| entity instanceof GreatNecromancer
 			// (medieval picks) an old age's ruler, once woken
