@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-11-29 18:48). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-29 23:57). Don't edit. -->
 # Vault health
 
 Problems in the live notes, found on every sync. Nothing here is fixed by itself: whoever reads it (the coordinator's hourly check, a bot, Andy) fixes the note, and the line goes away on the next sync. `python tools/vault_sync.py --health` prints the same list.
@@ -11,4 +11,4 @@ Problems in the live notes, found on every sync. Nothing here is fixed by itself
 
 ## Questions waiting on Andy
 
-- [[Inbox/lore-quill-rewrite|lore-quill-rewrite]]: blocked since 2026-11-25: 2026-11-25 11:01 PM: Approved cleanup: excluded from automatic bot pickup, reserved for cloud Claude. Existing Lore-rewritten.md and backup do not establish co…
+- [[Inbox/lore-quill-rewrite|lore-quill-rewrite]]: blocked since 2026-11-26: 2026-11-25 11:01 PM: Approved cleanup: excluded from automatic bot pickup, reserved for cloud Claude. Existing Lore-rewritten.md and backup do not establish co…

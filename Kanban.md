@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-11-29 18:48). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-30 00:07). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -32,15 +32,16 @@ kanban-plugin: board
 - [ ] [[Inbox/structures-1-siege-camps|structures-1-siege-camps]] · for 💻 Odysseus · #2209 · changes · fixing review notes
 - [ ] [[Inbox/structures-5-faction-table|structures-5-faction-table]] · for 💻 Odysseus · #2216 · changes · fixing review notes
 - [ ] [[Inbox/structures-6-stable-mine-farm|structures-6-stable-mine-farm]] · for 💻 Odysseus · #2217 · changes · fixing review notes
+- [ ] [[Agents/butterfingers-patch-1|butterfingers-patch-1]] · 💻 Odysseus · running
 - [ ] [[Agents/costume-rig-overhaul|costume-rig-overhaul]] · 💻 Odysseus · running
 
 
 ## In review
 
 - [ ] [[Inbox/changeling-voice-mimic|changeling-voice-mimic]] · codex · #2248 · in-review
-- [ ] [[Inbox/underground-stoneborn-goblin-villages|underground-stoneborn-goblin-villages]] · codex · #2249 · in-review
 - [ ] [[Inbox/gore-4-head-to-toe-split|gore-4-head-to-toe-split]] · 💻 Odysseus · #2396 · in-review
 - [ ] [[Inbox/gore-5-living-guts|gore-5-living-guts]] · 💻 Odysseus · #2398 · in-review
+- [ ] [[Inbox/underground-stoneborn-goblin-villages|underground-stoneborn-goblin-villages]] · codex · #2249 · in-review
 - [ ] [[Inbox/gore-6-ash-unmaking|gore-6-ash-unmaking]] · 💻 Odysseus · #2400 · in-review
 - [ ] [[Inbox/royal-ash-urn|royal-ash-urn]] · 💻 Odysseus · #2401 · in-review
 
@@ -83,14 +84,14 @@ kanban-plugin: board
 ## Done
 
 **Complete**
-- [x] [[Inbox/Done/scavenger-empty-meat-particle-crash|scavenger-empty-meat-particle-crash]]
-- [x] [[Inbox/Done/block-choice-box|block-choice-box]]
 - [x] [[Inbox/Done/wrist-table-ui-mockup|wrist-table-ui-mockup]]
 - [x] [[Inbox/Done/villager-dialogue-talk|villager-dialogue-talk]]
 - [x] [[Inbox/Done/village-mods-9-own-company|village-mods-9-own-company]]
 - [x] [[Inbox/Done/village-mods-8-swamp-goblins|village-mods-8-swamp-goblins]]
 - [x] [[Inbox/Done/village-mods-7-ctov-tidal-towns|village-mods-7-ctov-tidal-towns]]
 - [x] [[Inbox/Done/village-mines-job-buildings|village-mines-job-buildings]]
+- [x] [[Inbox/Done/varasuchus-geckolib|varasuchus-geckolib]]
+- [x] [[Inbox/Done/vanilla-plus-l-carts-check|vanilla-plus-l-carts-check]]
 
 
 %% kanban:settings

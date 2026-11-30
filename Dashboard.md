@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-11-29 18:48). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-30 00:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -52,7 +52,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2391 costume fixes - torn cloth keeps the skin hidden, kit pieces tear, four cuts redrawn, the symbiote takes a costume over a minute and wears its emblem (Powers, 2026-11-29)
 - [ ] #2390 one Hands place for everything worn on the hands (Powers, Kingdoms, 2026-11-29)
 - [ ] #2389 pointed hood - hangs over the face (Powers, 2026-11-29)
-- [ ] #2388 costume pieces - a pointed hood, a Scarlet Spider web mask, battle armour on the weighted gi (Powers, 2026-11-29)
+- [ ] #2388 costume pieces - a pointed hood, a big-eyed web mask, battle armour on the weighted gi (Powers, 2026-11-29)
 - [ ] #2387 costume redo - every costume piece at the uniforms' quality; costumes tear, break and are mended (Powers, Kingdoms, 2026-11-29)
 - [ ] #2386 Ashen bodies and scattered ash (Kitchen, 2026-11-29)
 - [ ] #2384 A hint card for a second class opening (Powers, Kingdoms, 2026-11-29)
@@ -117,4 +117,4 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 
 ## Last week
 
-[[Weekly/2026-W47|2026-W47]]
+[[Weekly/2026-W48|2026-W48]]
