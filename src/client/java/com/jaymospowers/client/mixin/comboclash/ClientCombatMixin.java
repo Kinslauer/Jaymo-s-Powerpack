@@ -66,10 +66,10 @@ abstract class ClientCombatMixin {
 		return player != null && com.jaymospowers.core.Crawl.crawling(player);
 	}
 
-	/** On the ground Alt is our own dodge; its dash is the air's, and stunned, its evasive (Combo Clash's stun or a Chrono's). */
+	/** On the ground, or about to land a hard fall (the landing roll), Alt is our own dodge; its dash is the air's, and stunned, its evasive (Combo Clash's stun or a Chrono's). */
 	private static boolean ourDodge() {
 		net.minecraft.client.player.LocalPlayer player = net.minecraft.client.Minecraft.getInstance().player;
-		return player != null && player.onGround() && !ComboClashClient.stunned() && !com.jaymospowers.power.chrono.ChronoFlow.stunned(player);
+		return player != null && (player.onGround() || com.jaymospowers.client.stamina.DodgeClient.landingSoon(player)) && !ComboClashClient.stunned() && !com.jaymospowers.power.chrono.ChronoFlow.stunned(player);
 	}
 
 	/** Combo Clash's dash key. */

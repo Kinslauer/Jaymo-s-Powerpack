@@ -159,7 +159,7 @@ powers' dodges, the evasive and the landing roll stay); one roll until you're ba
 | Again | every 12 ticks (a press in the last 4 is kept) | once upright again; dashing out of one is free to |
 
 - **One system**: in Combo Clash's combat mode too. On the ground its dash no longer answers (`ClientCombatMixin`); in the air it's
-  still the air combo's cancel, and stunned it's still its evasive. A dodge ends a swing under way, the string keeping its
+  still the air combo's cancel, but for a hard fall about to land with no air combo on (the landing roll, `DodgeClient.landingSoon`), and stunned it's still its evasive. A dodge ends a swing under way, the string keeping its
   place, with no wait before the next blow (`ComboClashCompat.dodged`); a blow after a forward one is a lunge.
 - **The look** (`client/stamina/EvadePose`, keyed in `EvadeKeys`): the body turns to face its way (a back dash doesn't). Every
   frame its boxes are measured and the lowest stood on the ground, so it can't sink in. `tools/evade_preview.py` reads the same
