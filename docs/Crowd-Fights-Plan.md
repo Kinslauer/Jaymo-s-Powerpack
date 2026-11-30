@@ -131,7 +131,8 @@ Every step stands alone. Sizes: S under a day's patch, M one PR, L more than one
   **Answered (Andy, 2026-11-30): let it lock** ("chrono should feel extrememly strong"); a player breaks out with the evasive meter.
   **But the evasive can't do that today**: Combo Clash only lets it go while its own `stunUntil` runs, and Time Flow stuns by its own
   `ChronoFlow.STUN`. Step 6 must make it: Alt with a full meter in a Time Flow stun ends the stun and goes. Its meter fills by itself
-  (0.25 a tick, 20 s from empty) and by Combo Clash's hits; Time Flow's blows aren't those, so decide whether they fill it too.
+  (0.25 a tick, 20 s from empty) and by Combo Clash's hits; Time Flow's blows aren't those, so they must be made to fill it too
+  (Andy, 2026-11-30: "Yes, fill it").
 - **The Quiet One's body overrules 2026-11-08** ("never manifests a body, only its large arms"). Read here as: in Two as One only.
   `SpiritManifest` still says "no body, ever" and stays so everywhere else unless Andy says otherwise.
 - **The film has two looks for him**: the white hooded cloak, and Fantasy Armor's Redeemer plate woven over it when that mod is in.
