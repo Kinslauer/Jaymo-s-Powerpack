@@ -140,14 +140,29 @@ initiating the dodge"; dashes were "still disjointed mid combo". A backward dash
 Backflip perk or a power gives it. The dash no longer takes over the body (`DodgeRollPose.takesOver`): weapon stance,
 parry, swings and Fresh Animations carry on under its legs and lean.
 
-## Combo Clash's dash (2026-11-29, from Andy's dashing clip)
-Combo Clash's combat mode is on for everyone, and in it Alt throws *its* dash, not the one above: `DodgeRollPose` and the
-10-tick dash are only seen with that mode off. What was disjointed was its dash against our swings, and is fixed there:
-- Its motion turns every part about the feet; a swing of ours still being drawn then set the limbs over that, and the body
-  came apart. A dash now ends the swing's drawing (`ClashMoveSet.cancelled`, `ComboClashClient.dashing`).
-- The next blow dropped the dash's motion in one frame; it eases out over 3 ticks (`CombatAnimMixin`).
-- Its forward motion is 7 ticks where its sidesteps are 10, and its back one a backflip for everyone. Both are our own upright
-  motions, 10 ticks (`ComboClashCompat.dashMotion`, `animations/clash_dash.json`, `tools/gen_clash_dash.py`).
-- The backflip (Jump within 6 ticks) chains on its back dash too (`ComboClashCompat.backDashed`), and a dash held into the long
-  roll lets its motion go (`endDash`).
-- Its dash has no evasion window of ours; only the backflip and the long roll off it do.
+## The dodge from the ground up (2026-11-30)
+Andy, with a clip of another game's dodging: "this is perfect. an exact copy of this system for every dodge direction, except ours
+has backflips, and you should only be able to dodge roll once, but as many dashes as you have stamina. please remove all of our
+current dash/dodging. and start ground up". What's above about how the dash and the rolls move and look is history; the evasion's
+rules, the flip in the air and the stamina still hold. The rules are the clip's; the motions are our own.
+
+His answers: a back dash then Jump stays the backflip; only the ground's dodging goes (the air's moves, boxing's evades, the
+powers' dodges, the evasive and the landing roll stay); one roll until you're back upright; holding on slides you into prone.
+
+| | Dash (tap) | Roll (held 5 ticks) |
+|---|---|---|
+| Way | any of the eight, locked on or not; nothing held: forward, or back while locked on | the dash's |
+| Ground covered | about 2.6 blocks in 6 ticks | about 4.1 blocks in 12 |
+| Drawn | 14 ticks | 12 over, 7 rising |
+| Stamina | 4 | 6 in all |
+| Blows miss | 5 ticks | 8 ticks |
+| Again | every 12 ticks (a press in the last 4 is kept) | once upright again; dashing out of one is free to |
+
+- **One system**: in Combo Clash's combat mode too. On the ground its dash no longer answers (`ClientCombatMixin`); in the air it's
+  still the air combo's cancel, but for a hard fall about to land with no air combo on (the landing roll, `DodgeClient.landingSoon`), and stunned it's still its evasive. A dodge ends a swing under way, the string keeping its
+  place, with no wait before the next blow (`ComboClashCompat.dodged`); a blow after a forward one is a lunge.
+- **The look** (`client/stamina/EvadePose`, keyed in `EvadeKeys`): the body turns to face its way (a back dash doesn't). Every
+  frame its boxes are measured and the lowest stood on the ground, so it can't sink in. `tools/evade_preview.py` reads the same
+  rows, draws each motion and measures the ground and the limbs against the trunk: run it after changing a row.
+- A dodge starts from however the last had the body; a blow thrown out of one takes the body over 3 ticks.
+- The third-party dodge clips (`longroll`, `evade_one` to `three`) no longer play: they were drawn over ours.

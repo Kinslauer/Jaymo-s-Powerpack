@@ -299,7 +299,8 @@ public final class ZFighterComboPose {
 				// on through the move (let go, it finishes as it fades)
 				s[2]++;
 			}
-			if (player instanceof AbstractClientPlayer dasher && com.jaymospowers.client.compat.ComboClashClient.dashing(dasher)) {
+			if (player instanceof AbstractClientPlayer dasher && (com.jaymospowers.client.compat.ComboClashClient.dashing(dasher)
+				|| com.jaymospowers.client.stamina.EvadePose.holdsBody(dasher))) {
 				if (packed == null) {
 					s[5] = Float.NaN;
 				}
@@ -318,7 +319,7 @@ public final class ZFighterComboPose {
 		Minecraft minecraft = Minecraft.getInstance();
 		boolean ownView = entity == minecraft.player && minecraft.options.getCameraType().isFirstPerson();
 		float[] s = STATE.get(entity.getId());
-		Pose pose = s == null ? null : combo(s, partialTicks, ownView);
+		Pose pose = s == null ? null : combo(s, partialTicks, ownView, com.jaymospowers.combat.HeavyHold.delay(entity, partialTicks));
 		if (pose == null) {
 			pose = shadow(entity, partialTicks, ownView);
 		}
@@ -330,14 +331,15 @@ public final class ZFighterComboPose {
 	}
 
 	/** The hold combo's blow: on through the move, out of the last one, catching his breath after a finisher. */
-	private static @Nullable Pose combo(float[] s, float partialTicks, boolean ownView) {
+	private static @Nullable Pose combo(float[] s, float partialTicks, boolean ownView, float behind) {
 		float amount = Mth.lerp(partialTicks, s[1], s[0]);
 		if (amount <= 0.001F) {
 			return null;
 		}
 		int move = Mth.clamp((int)s[3], 0, ZFighterCombo.MOVES - 1);
 		float length = Math.max(1.0F, s[4]);
-		float into = s[2] + partialTicks;
+		// (a heavy held waits at the end of its wind-up)
+		float into = Math.max(0.0F, s[2] + partialTicks - behind);
 		float progress = Mth.clamp(into / length, 0.0F, 1.0F);
 		float[] frame = frame(move, progress);
 		if (!Float.isNaN(s[6]) && progress < BLEND) {

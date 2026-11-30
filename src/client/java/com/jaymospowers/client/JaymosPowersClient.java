@@ -279,6 +279,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.sound.SceneMusic.register();
 		com.jaymospowers.client.compat.FreecamCompat.init();
 		com.jaymospowers.client.compat.ComboClashClient.init();
+		com.jaymospowers.client.combat.HeavyHoldClient.init();
 		FrontCamera.init();
 		AimCrosshair.init();
 		GreatHelmView.init();

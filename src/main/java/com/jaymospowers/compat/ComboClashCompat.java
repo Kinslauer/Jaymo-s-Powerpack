@@ -31,8 +31,8 @@ import net.minecraft.world.phys.Vec3;
  * <p>
  * Andy (2026-11-28): "their dash was too long, the dash i want should be quick and short, and holding the button should
  * extend it into the long roll". Its dash is cut to {@link #DASH_TICKS} ticks at {@link #DASH_SCALE} of its speed (about
- * 2.3 blocks, where its own went nearly 5), the tick it starts and before it moves anyone; held, our long roll takes over
- * from it ({@code stamina.Dodge#clashRoll}).
+ * 2.3 blocks, where its own went nearly 5), the tick it starts and before it moves anyone; It's the air's alone now: on the
+ * ground Alt is our own dodge ({@code stamina.Dodge}, {@link #dodged}).
  * <p>
  * Andy, the same day: "i like everything about except the air combos ... along with or enemy step for air combat". Its
  * air game is ours ({@code CombatManagerMixin}): every blow of its string counts as one on the ground (no hover in the
@@ -89,7 +89,7 @@ public final class ComboClashCompat {
 	/** Its state's string fields, for the dash cancel and the knock riders. */
 	private static Field action, m1Ready, lastM1, dashReady, dashCooldown, heldKnock, m1Impact, lockUntil, actionStart, blocking,
 		blockStart, perfectBlock;
-	private static Object actionM1;
+	private static Object actionM1, actionNone;
 	private static Method cancelAction, stunned, now, m1Interval;
 	/** Server: whether the dash Combo Clash is working out just now is inside a string, and when each last dashed forward. */
 	private static boolean dashInString;
@@ -109,6 +109,7 @@ public final class ComboClashCompat {
 		if (!FabricLoader.getInstance().isModLoaded(MOD_ID)) {
 			return;
 		}
+		com.jaymospowers.combat.CombatStance.init();
 		addSets();
 		try {
 			Class<?> api = Class.forName("com.comboclash.api.ComboAPI");
@@ -164,6 +165,7 @@ public final class ComboClashCompat {
 			cancelAction = state.getMethod("cancelAction");
 			stunned = state.getMethod("stunned", long.class);
 			actionM1 = Class.forName("com.comboclash.combat.CombatState$Action").getField("M1").get(null);
+			actionNone = actionM1.getClass().getField("NONE").get(null);
 			now = Class.forName("com.comboclash.combat.CombatManager").getMethod("now", LivingEntity.class);
 			m1Interval = Class.forName("com.comboclash.combat.CombatManager").getMethod("m1Interval", LivingEntity.class);
 		} catch (ReflectiveOperationException | LinkageError e) {
@@ -187,7 +189,6 @@ public final class ComboClashCompat {
 		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			JUMP_FINISHER.remove(handler.player.getUUID());
 			DASHED_FORWARD.remove(handler.player.getUUID());
-			BACK_DASHED.remove(handler.player.getUUID());
 			HELD_DOWN.remove(handler.player.getUUID());
 			HELD_JUMP.remove(handler.player.getUUID());
 			SWINGS.remove(handler.player.getUUID());
@@ -246,6 +247,14 @@ public final class ComboClashCompat {
 
 	/** Held this long into a swing (ticks), it's a held blow; that blow's wind-up is this much longer. */
 	public static final int HOLD_TICKS = 3, HELD_EXTRA = 6;
+	/** A heavy wound up this long (ticks: 8 s) goes by itself. */
+	public static final int CHARGE_MOST = 160;
+	/** A heavy's motion is over this long after its blow (ticks). */
+	static final int HOLD_OVER = 15;
+	/** A dash and its glide are over this long after it starts (ticks): a heavy carried through it lands then. */
+	static final int DASH_STOP = 10;
+	/** A dash held on into a roll is heard of by this long after it is (ticks). */
+	static final int ROLL_HEARD = 2;
 	/** How far round the striker a block is looked for as a held blow or a lunge lands (blocks). */
 	static final double BLOCK_SEARCH = 9.0;
 	private static final java.util.Set<java.util.UUID> HELD_DOWN = new java.util.HashSet<>();
@@ -259,6 +268,19 @@ public final class ComboClashCompat {
 		boolean held;
 		/** Held with Jump held as well, at some point before it lands: the launcher. */
 		boolean launch;
+		/** A heavy still wound up (the key not yet let go), since when, and how long after it lands the next blow may go. */
+		boolean charging;
+		long chargedAt, gap;
+		/** The swing's start (game time), its own ticks to the blow, and whether it has been let go (it's not caught again). */
+		long start;
+		int impact;
+		boolean let;
+		/** Wound up, a dash carried it along: when (game time; -1 none). It goes as that comes to a stop. */
+		long dashedAt = -1L;
+		/** The dash being worked out just now is this heavy's: its blow is set aside till the dash has gone. */
+		boolean setAside;
+		/** That dash was Combo Clash's own, whose clip takes the place of the swing's. */
+		boolean airDash;
 
 		Swing(long started, boolean lunge) {
 			this.started = started;
@@ -311,10 +333,22 @@ public final class ComboClashCompat {
 	}
 
 	/**
-	 * Every tick, per player: a blow with the key still down {@link #HOLD_TICKS} in turns held; a held one with Jump held
-	 * too, any tick before it lands, is the launcher.
+	 * Every tick, per player. Andy (2026-11-30): "heavy attacks should fire when released, and can be held up to 8s", "the hit
+	 * should be held, gradually getting to the end of the windup animation, then firing the damage window". A blow with the key
+	 * still down {@link HeavyHold#CATCH} ticks in slows where it is; with it down {@link #HOLD_TICKS} in it's a heavy (let go
+	 * before that, it goes on as the plain blow it was). It waits wound up until the key is let go or for {@link #CHARGE_MOST},
+	 * and the same motion runs on into its blow ({@link #release}). You can walk with it; a stun or a move ends it as it does
+	 * any blow. The same day: "you should be able to dash with a heavy held, but it fires as you come to a stop": a dash
+	 * carries it along ({@link #beforeDash}), and it goes as the dash, or the roll or flip it goes on into, ends
+	 * ({@link #stopping}). With Jump held too as it's let go it's the launcher.
 	 */
 	private static void heldTick(ServerPlayer player) {
+		com.jaymospowers.combat.HeavyHold.Hold hold = player.getAttached(com.jaymospowers.combat.HeavyHold.HOLD);
+		if (hold != null && (hold.released() >= 0L && player.level().getGameTime() - hold.released() - hold.left() > HOLD_OVER
+			|| hold.released() < 0L && !SWINGS.containsKey(player.getUUID()))) {
+			// its motion is long over: nothing after it is kept back
+			player.removeAttached(com.jaymospowers.combat.HeavyHold.HOLD);
+		}
 		Swing swing = SWINGS.get(player.getUUID());
 		if (swing == null || action == null) {
 			return;
@@ -323,31 +357,104 @@ public final class ComboClashCompat {
 			Object state = peek.invoke(null, player);
 			if (state == null || action.get(state) != actionM1) {
 				SWINGS.remove(player.getUUID());
+				if (swing.charging) {
+					// cut short: it isn't held any more
+					player.removeAttached(com.jaymospowers.combat.HeavyHold.HOLD);
+				}
 				return;
 			}
 			long at = (long)now.invoke(null, player);
 			long age = at - actionStart.getLong(state);
 			int impact = m1Impact.getInt(state);
-			if (swing.held && age < impact && HELD_JUMP.contains(player.getUUID())) {
-				swing.launch = true;
-			}
-			if (swing.held || !HELD_DOWN.contains(player.getUUID()) || age < HOLD_TICKS || age >= impact) {
+			boolean down = HELD_DOWN.contains(player.getUUID());
+			if (!swing.charging) {
+				if (!swing.let && down && age >= com.jaymospowers.combat.HeavyHold.CATCH && age < impact) {
+					swing.charging = true;
+					swing.impact = impact;
+					swing.start = player.level().getGameTime() - age;
+					swing.chargedAt = at;
+					swing.gap = Math.max(0L, m1Ready.getLong(state) - (actionStart.getLong(state) + impact));
+					player.setAttached(com.jaymospowers.combat.HeavyHold.HOLD, new com.jaymospowers.combat.HeavyHold.Hold(swing.start, impact, -1L, 0));
+					wait(state, at, age, swing);
+				}
 				return;
 			}
-			swing.launch = HELD_JUMP.contains(player.getUUID());
-			swing.held = true;
-			m1Impact.setInt(state, impact + HELD_EXTRA);
-			lockUntil.setLong(state, lockUntil.getLong(state) + HELD_EXTRA);
-			m1Ready.setLong(state, m1Ready.getLong(state) + HELD_EXTRA);
-			int left = (int)(impact + HELD_EXTRA - age);
-			com.jaymospowers.combat.AttackTells.tell(player.level(), player, true, left);
-			ClashMoveSet owner = owner(player);
-			if (owner != null) {
-				owner.held(player, left);
+			if (!swing.held && down && age >= HOLD_TICKS) {
+				swing.held = true;
+				// one red star as it turns heavy, and no more
+				com.jaymospowers.combat.AttackTells.tell(player.level(), player, true, HELD_EXTRA);
+			}
+			if (down) {
+				swing.launch = HELD_JUMP.contains(player.getUUID());
+			}
+			if (swing.dashedAt >= 0L ? stopping(player, state, swing.dashedAt) : !down || at - swing.chargedAt >= CHARGE_MOST) {
+				release(player, state, swing, at, age);
+			} else {
+				wait(state, at, age, swing);
 			}
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			JaymosPowers.LOGGER.warn("Couldn't hold Combo Clash's blow", e);
 			action = null;
+		}
+	}
+
+	/** The held blow goes no nearer to landing this tick, and nothing follows it. */
+	private static void wait(Object state, long at, long age, Swing swing) throws ReflectiveOperationException {
+		m1Impact.setInt(state, (int)age + HELD_EXTRA);
+		m1Ready.setLong(state, at + HELD_EXTRA + swing.gap);
+	}
+
+	/**
+	 * Whether the dodge {@code player} made at {@code dashedAt} is so near its stop that a heavy let go now lands as it comes to
+	 * it: a dash not gone on into a roll by then, a roll as it's onto its feet, a flip turned. (A dash in the air, or one a
+	 * backflip took over, goes by the clock.)
+	 */
+	private static boolean stopping(ServerPlayer player, Object state, long dashedAt) throws ReflectiveOperationException {
+		long time = player.level().getGameTime();
+		int lead = com.jaymospowers.combat.HeavyHold.RELEASE;
+		com.jaymospowers.stamina.Dodge.Rolling roll = player.getAttached(com.jaymospowers.stamina.Dodge.ROLLING);
+		if (roll == null || roll.start() < dashedAt) {
+			return dashTicks.getInt(state) <= 0 && time - dashedAt >= DASH_STOP - lead;
+		}
+		int stop = switch (roll.kind()) {
+			// (the key held goes on into the roll: that has to have been heard first)
+			case com.jaymospowers.stamina.Dodge.DASH -> Math.max(com.jaymospowers.stamina.Dodge.DASH_SPEED.length - lead,
+				com.jaymospowers.stamina.Dodge.ROLL_HOLD_TICKS + ROLL_HEARD);
+			case com.jaymospowers.stamina.Dodge.ROLL -> com.jaymospowers.stamina.Dodge.ROLL_SPEED.length - lead;
+			default -> com.jaymospowers.stamina.Dodge.drawn(roll.kind()) - lead;
+		};
+		return time - roll.start() >= stop;
+	}
+
+	/** {@code player}'s held blow is let go: the same motion runs on from where it waited, into the blow. */
+	private static void release(ServerPlayer player, Object state, Swing swing, long at, long age) throws ReflectiveOperationException {
+		Owned owned = OWNERS.get(player.getUUID());
+		swing.charging = false;
+		swing.let = true;
+		// (a plain blow only lost the tick or two it was looked at)
+		int left = swing.held ? com.jaymospowers.combat.HeavyHold.RELEASE
+			: Math.max(1, swing.impact - com.jaymospowers.combat.HeavyHold.CATCH);
+		if (owned == null && swing.airDash) {
+			// Combo Clash's own clip gave way to the dash's: the same one again, from the start of its wind-up
+			left = Math.max(1, swing.impact);
+			player.removeAttached(com.jaymospowers.combat.HeavyHold.HOLD);
+			Object moveset = state.getClass().getField("moveset").get(state);
+			if (anim != null && moveset != null) {
+				anim.invoke(null, player, moveset.getClass().getMethod("clip", int.class).invoke(moveset, state.getClass().getField("variant").getInt(state)));
+			}
+		} else {
+			player.setAttached(com.jaymospowers.combat.HeavyHold.HOLD,
+				new com.jaymospowers.combat.HeavyHold.Hold(swing.start, swing.impact, player.level().getGameTime(), left));
+		}
+		m1Impact.setInt(state, (int)age + left);
+		m1Ready.setLong(state, at + left + swing.gap);
+		lockUntil.setLong(state, Math.max(lockUntil.getLong(state), at + left));
+		if (owned != null) {
+			// (the set's still, though it was held longer than a blow is its set's)
+			OWNERS.put(player.getUUID(), new Owned(owned.set(), player.level().getGameTime()));
+			if (swing.held) {
+				owned.set().held(player, left);
+			}
 		}
 	}
 
@@ -622,6 +729,7 @@ public final class ComboClashCompat {
 		java.util.UUID id = player.getUUID();
 		SWINGS.remove(id);
 		OWNERS.remove(id);
+		player.removeAttached(com.jaymospowers.combat.HeavyHold.HOLD);
 		Long jumped = JUMP_FINISHER.get(id);
 		boolean fourth = startingVariant >= FOURTH;
 		ClashMoveSet.Blow blow = new ClashMoveSet.Blow(fourth, fourth && jumped != null && jumped == player.level().getGameTime(),
@@ -664,7 +772,7 @@ public final class ComboClashCompat {
 	/** The set that threw {@code player}'s blow under way, or null (none, or that blow is long over). */
 	private static ClashMoveSet owner(Player player) {
 		Owned owned = OWNERS.get(player.getUUID());
-		return owned == null || player.level().getGameTime() - owned.at() > OWNED_TICKS ? null : owned.set();
+		return owned == null || player.level().getGameTime() - owned.at() - com.jaymospowers.combat.HeavyHold.delay(player, owned.at(), 0.0F) > OWNED_TICKS ? null : owned.set();
 	}
 
 	/** Our move sets, in the order they're asked ({@link #SETS}). */
@@ -749,6 +857,15 @@ public final class ComboClashCompat {
 				// still cooling down: no dash, and the swing goes on
 				return;
 			}
+			Swing swing = SWINGS.get(player.getUUID());
+			if (swing != null && swing.charging && swing.held && action.get(state) == actionM1) {
+				// a heavy still wound up goes along: Combo Clash dashes only with no blow under way, so it's set aside for this
+				// call and put back after it (afterDash)
+				swing.setAside = true;
+				action.set(state, actionNone);
+				// (its motion isn't cut: the dash is drawn over it, and it's there again after)
+				return;
+			}
 			if (action.get(state) == actionM1) {
 				giveWay(player);
 				cancelAction.invoke(state);
@@ -756,6 +873,7 @@ public final class ComboClashCompat {
 			// the body is the dash's now: a blow of ours still being drawn would set the limbs over a leaning body
 			ClashMoveSet owner = owner(player);
 			SWINGS.remove(player.getUUID());
+			player.removeAttached(com.jaymospowers.combat.HeavyHold.HOLD);
 			if (owner != null) {
 				owner.cancelled(player);
 			}
@@ -821,9 +939,6 @@ public final class ComboClashCompat {
 
 	/** Our forward and back dash's motions ({@code assets/jaymospowers/animations/clash_dash.json}, tools/gen_clash_dash.py). */
 	public static final String DASH_FRONT = "jaymospowers:dash_front", DASH_BACK = "jaymospowers:dash_back";
-	/** Server: when each player's last dash went, if it went back (the backflip is chained on it). */
-	private static final java.util.Map<java.util.UUID, Long> BACK_DASHED = new java.util.HashMap<>();
-
 	/**
 	 * From {@code CombatManagerMixin}: the motion Combo Clash is about to play for a dash, and the one it plays. Andy
 	 * (2026-11-29): dashes are "not very smooth other than the sidesteps and backflip". Its forward motion is 7 ticks and
@@ -838,51 +953,92 @@ public final class ComboClashCompat {
 		};
 	}
 
-	/** Whether {@code player} dashed back in Combo Clash's combat mode no more than {@code ticks} ago (server). */
-	public static boolean backDashed(ServerPlayer player, int ticks) {
-		Long at = BACK_DASHED.get(player.getUUID());
-		return at != null && player.level().getGameTime() - at <= ticks;
-	}
-
-	/** A dash of Combo Clash's under way ends here (the backflip off it goes now): it pushes no further, and its motion eases out. */
-	public static void endDash(ServerPlayer player) {
-		BACK_DASHED.remove(player.getUUID());
-		if (peek == null || anim == null) {
-			return;
+	/** Whether Combo Clash has {@code player} stunned (server): the way out of that is its evasive. */
+	public static boolean clashStunned(ServerPlayer player) {
+		if (action == null || peek == null) {
+			return false;
 		}
 		try {
 			Object state = peek.invoke(null, player);
-			if (state != null) {
-				dashTicks.setInt(state, 0);
-			}
-			anim.invoke(null, player, GIVE_WAY);
+			return state != null && (boolean)stunned.invoke(state, (long)now.invoke(null, player));
 		} catch (ReflectiveOperationException | RuntimeException e) {
-			JaymosPowers.LOGGER.warn("Couldn't end Combo Clash's dash", e);
-			anim = null;
+			return false;
 		}
 	}
 
-	private static Method anim;
-	/** Combo Clash's own "stop the motion" clip name (its clients end whatever is playing on it). */
-	public static final String GIVE_WAY = "!give_way";
-
-	/** From {@code CombatManagerMixin}, as the dash call ends: a dash that went clears the wait before the next blow. */
-	public static void afterDash(ServerPlayer player, int dir) {
+	/**
+	 * {@code player} dodges on the ground (our own dodge, in its dash's place): a swing of theirs under way ends, the string
+	 * keeping its place, and there's no wait before the next blow. {@code forward}: the blow after it is a lunge.
+	 */
+	public static void dodged(ServerPlayer player, boolean forward) {
 		if (action == null || peek == null) {
 			return;
 		}
 		try {
 			Object state = peek.invoke(null, player);
+			if (state == null) {
+				return;
+			}
+			Swing swing = SWINGS.get(player.getUUID());
+			if (swing != null && swing.charging && swing.held && action.get(state) == actionM1) {
+				// a heavy held goes along, and goes as the dodge comes to a stop
+				swing.dashedAt = player.level().getGameTime();
+				swing.airDash = false;
+				return;
+			}
+			long at = (long)now.invoke(null, player);
+			if (action.get(state) == actionM1) {
+				giveWay(player);
+				cancelAction.invoke(state);
+			}
+			if (blocking.getBoolean(state)) {
+				blocking.setBoolean(state, false);
+			}
+			ClashMoveSet owner = owner(player);
+			SWINGS.remove(player.getUUID());
+			player.removeAttached(com.jaymospowers.combat.HeavyHold.HOLD);
+			if (owner != null) {
+				owner.cancelled(player);
+			}
+			if (m1Ready.getLong(state) > at) {
+				m1Ready.setLong(state, at);
+			}
+			if (forward) {
+				DASHED_FORWARD.put(player.getUUID(), player.level().getGameTime());
+			}
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			JaymosPowers.LOGGER.warn("Couldn't cancel Combo Clash's blow for a dodge", e);
+			action = null;
+		}
+	}
+
+	/** Combo Clash's way to play a motion on someone, for everyone. */
+	private static Method anim;
+	/** Combo Clash's own "stop the motion" clip name (its clients end whatever is playing on it). */
+	public static final String GIVE_WAY = "!give_way";
+
+	/** From {@code CombatManagerMixin}, as the dash call ends: a dash that went clears the wait before the next blow. */
+	public static void afterDash(ServerPlayer player) {
+		if (action == null || peek == null) {
+			return;
+		}
+		try {
+			Object state = peek.invoke(null, player);
+			Swing swing = SWINGS.get(player.getUUID());
+			if (state != null && swing != null && swing.setAside) {
+				swing.setAside = false;
+				action.set(state, actionM1);
+				if (dashTicks.getInt(state) == CLASH_DASH_TICKS) {
+					swing.dashedAt = player.level().getGameTime();
+					swing.airDash = true;
+				}
+			}
 			if (state == null || dashTicks.getInt(state) != CLASH_DASH_TICKS) {
 				return;
 			}
 			long at = (long)now.invoke(null, player);
 			if (m1Ready.getLong(state) > at) {
 				m1Ready.setLong(state, at);
-			}
-			BACK_DASHED.remove(player.getUUID());
-			if (dir == 1) {
-				BACK_DASHED.put(player.getUUID(), player.level().getGameTime());
 			}
 			if (!player.onGround()) {
 				// (Andy, 2026-11-29: "they can enemy step or air dash cancel and continue comboing from there")

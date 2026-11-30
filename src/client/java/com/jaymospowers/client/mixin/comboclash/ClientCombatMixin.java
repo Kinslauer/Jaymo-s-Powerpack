@@ -35,10 +35,13 @@ abstract class ClientCombatMixin {
 		return original.call(key) && !ComboClashClient.blockYields();
 	}
 
-	/** The second is the attack key's, held. */
+	/**
+	 * The second is the attack key's, held: it never throws another blow (Andy, 2026-11-30: "they also should not fire another
+	 * attack until the button is pressed again. no more auto attacking on hold"). Its click throws one ({@code attackKey}).
+	 */
 	@WrapOperation(method = "tickStart()V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/KeyMapping;isDown()Z", ordinal = 1))
 	private static boolean jaymospowers$yieldHold(KeyMapping key, Operation<Boolean> original) {
-		return original.call(key) && !ComboClashClient.yieldsAttack();
+		return false;
 	}
 
 	/**
@@ -48,7 +51,7 @@ abstract class ClientCombatMixin {
 	 */
 	@WrapOperation(method = "tickStart()V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/KeyMapping;consumeClick()Z"))
 	private static boolean jaymospowers$zoomNotDash(KeyMapping key, Operation<Boolean> original) {
-		if (DASH.equals(key.getName()) && (com.jaymospowers.client.SneakZoom.ownsAlt() || prone())) {
+		if (DASH.equals(key.getName()) && (com.jaymospowers.client.SneakZoom.ownsAlt() || prone() || ourDodge())) {
 			while (original.call(key)) {
 				// spent
 			}
@@ -61,6 +64,12 @@ abstract class ClientCombatMixin {
 	private static boolean prone() {
 		net.minecraft.client.player.LocalPlayer player = net.minecraft.client.Minecraft.getInstance().player;
 		return player != null && com.jaymospowers.core.Crawl.crawling(player);
+	}
+
+	/** On the ground, or about to land a hard fall (the landing roll), Alt is our own dodge; its dash is the air's, and stunned, its evasive (Combo Clash's stun or a Chrono's). */
+	private static boolean ourDodge() {
+		net.minecraft.client.player.LocalPlayer player = net.minecraft.client.Minecraft.getInstance().player;
+		return player != null && (player.onGround() || com.jaymospowers.client.stamina.DodgeClient.landingSoon(player)) && !ComboClashClient.stunned() && !com.jaymospowers.power.chrono.ChronoFlow.stunned(player);
 	}
 
 	/** Combo Clash's dash key. */

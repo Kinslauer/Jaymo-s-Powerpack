@@ -3,7 +3,7 @@
 	"package": "com.jaymospowers.client.mixin.comboclash",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
-		"ClientCombatMixin",
+		"AnimStateMixin", "ClientCombatMixin",
 		"CombatAnimMixin",
 		"HitFeelMixin"
 	],
