@@ -16,6 +16,7 @@ kanban-plugin: board
 - [ ] [[Inbox/hunters-road-5-models|hunters-road-5-models]] · for 💻 Odysseus · open
 - [ ] [[Inbox/hunters-road-8-models|hunters-road-8-models]] · for 💻 Odysseus · open
 - [ ] [[Inbox/blastfx-3|blastfx-3]] · for 💻 Odysseus · open
+- [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 
 
 ## Being built
@@ -26,7 +27,6 @@ kanban-plugin: board
 - [ ] [[Inbox/structures-1-siege-camps|structures-1-siege-camps]] · for 💻 Odysseus · #2209 · changes · fixing review notes
 - [ ] [[Inbox/structures-5-faction-table|structures-5-faction-table]] · for 💻 Odysseus · #2216 · changes · fixing review notes
 - [ ] [[Inbox/structures-6-stable-mine-farm|structures-6-stable-mine-farm]] · for 💻 Odysseus · #2217 · changes · fixing review notes
-- [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · 💻 Odysseus · claimed
 - [ ] [[Inbox/bleed-out-coma|bleed-out-coma]] · 💻 Odysseus · claimed
 - [ ] [[Inbox/bleed-out-npc-items|bleed-out-npc-items]] · 💻 Odysseus · claimed
 - [ ] [[Agents/butterfingers-patch-1|butterfingers-patch-1]] · 💻 Odysseus · running
