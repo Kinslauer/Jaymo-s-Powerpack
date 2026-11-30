@@ -79,7 +79,7 @@ public final class SpiderSquash {
 	/** Kitchen's (and Powers' Crushing's) tag for a death that crushes. */
 	static final String CRUSHED_TAG = "jaymoskitchen.crushed";
 	/** Kitchen's tag for a death that leaves no body. */
-	static final String NO_CORPSE_TAG = "jaymoskitchen.no_corpse";
+	public static final String NO_CORPSE_TAG = "jaymoskitchen.no_corpse";
 	private static final boolean KITCHEN = FabricLoader.getInstance().isModLoaded("jaymoskitchen");
 	/** The small bugs squashed like small spiders (and struck down as easily). */
 	public static final TagKey<EntityType<?>> BUGS = TagKey.create(Registries.ENTITY_TYPE, JaymosKingdoms.id("squashable_bugs"));
@@ -223,6 +223,10 @@ public final class SpiderSquash {
 			return;
 		}
 		SPIDERS.remove(spider);
+		if (spider.isRemoved()) {
+			// a maggot heap has already popped as it died (Critter#die)
+			return;
+		}
 		PowersCompat.squashed(spider);
 		if (bug) {
 			// a small wet crunch (no body for Kitchen to burst)

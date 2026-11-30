@@ -103,6 +103,15 @@ public final class RagdollPose {
 	 */
 	public static RagdollPose of(RagdollRig rig, double[] points, double ox, double oy, double oz, float side, int sideUp,
 		boolean onBack) {
+		return of(rig, points, ox, oy, oz, side, sideUp, onBack, false);
+	}
+
+	/**
+	 * As above; {@code bird}: a body with a box's physics lies down flat on its side too, about its middle, instead of
+	 * sitting upright on its belly as a box comes to rest.
+	 */
+	public static RagdollPose of(RagdollRig rig, double[] points, double ox, double oy, double oz, float side, int sideUp,
+		boolean onBack, boolean bird) {
 		int n = rig.count;
 		float[] x = new float[n], y = new float[n], z = new float[n];
 		for (int i = 0; i < n; i++) {
@@ -114,7 +123,8 @@ public final class RagdollPose {
 		RagdollRig.frame(x, y, z, now);
 		rig.restFrame(rest);
 		float[] r = rotation(now, rest);
-		boolean onSide = side > 0.0F && (onBack || rig.shape == RagdollRig.Shape.QUADRUPED);
+		boolean box = bird && !onBack && rig.shape == RagdollRig.Shape.BOX;
+		boolean onSide = side > 0.0F && (onBack || box || rig.shape == RagdollRig.Shape.QUADRUPED);
 		float[] physical = r;
 		if (onSide) {
 			// level along where the head points (or the belly, sat bolt upright), one side to the sky
@@ -144,6 +154,15 @@ public final class RagdollPose {
 		float sx = (rig.restX[0] + rig.restX[1] + rig.restX[2] + rig.restX[3]) * 0.25F;
 		float sy = (rig.restY[0] + rig.restY[1] + rig.restY[2] + rig.restY[3]) * 0.25F;
 		float sz = (rig.restZ[0] + rig.restZ[1] + rig.restZ[2] + rig.restZ[3]) * 0.25F;
+		if (box) {
+			// a box's first four corners are its underside: a bird turns about its middle, not its belly
+			mx = x[RagdollRig.BOX_MIDDLE];
+			my = y[RagdollRig.BOX_MIDDLE];
+			mz = z[RagdollRig.BOX_MIDDLE];
+			sx = rig.restX[RagdollRig.BOX_MIDDLE];
+			sy = rig.restY[RagdollRig.BOX_MIDDLE];
+			sz = rig.restZ[RagdollRig.BOX_MIDDLE];
+		}
 		if (onSide) {
 			// on its side, its middle rests a torso's thickness above the ground (its lowest part); on its back, as far
 			// as its back stood above that middle
@@ -151,7 +170,8 @@ public final class RagdollPose {
 			for (int i = 0; i < n; i++) {
 				bottom = Math.min(bottom, y[i] - rig.radius[i]);
 			}
-			float lift = onBack ? (rig.height - sy) * BACK_LIFT : rig.radius[RagdollRig.FRONT_RIGHT] * SIDE_LIFT;
+			float lift = onBack ? (rig.height - sy) * BACK_LIFT : box ? rig.width * 0.5F * SIDE_LIFT
+				: rig.radius[RagdollRig.FRONT_RIGHT] * SIDE_LIFT;
 			my += (bottom + lift - my) * side;
 		}
 		Matrix4f body = new Matrix4f();
