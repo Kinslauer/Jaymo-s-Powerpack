@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: bleed-out-coma, bleed-out-npc-items
 branch: claude/bleed-out-coma, claude/bleed-out-npc-items
 with:
@@ -25,3 +25,6 @@ to bed. Split: villagers who help a fainted player hand over real items and lend
 - PR #2423 (Kingdoms): FaintWakers hand a bottle/food from their pack; waterskin lent, asked back at 20 s or on
   walking off, returned by using it on them; "nothing on me" lines.
 - Both built locally (gradlew build) and pass pr_checks. Not played.
+
+## Notes
+- 2026-11-30 14:54 PR #2422 is merged into master; moved to Agents/Done.

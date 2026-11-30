@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: structures-6-stable-mine-farm
 branch: claude/structures-6-stable-mine-farm
 with: 
@@ -40,3 +40,4 @@ owns:
 - NBTs regenerated via tools/small_structures.py
 - Build passes (-x genSources, no Java changed), pr_checks.py passes
 - Pushed to PR #2217, set in-review
+- 2026-11-30 14:54 PR #2217 is merged into master; moved to Agents/Done.

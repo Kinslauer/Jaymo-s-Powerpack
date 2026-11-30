@@ -1,35 +1,20 @@
 ---
-updated: 2026-11-30 05:15
+updated: 2026-11-30 14:53
 ---
 # Open PRs
 
-13 open, as of 2026-11-30 05:15. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+7 open, as of 2026-11-30 14:53. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#2209](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2209) Structures 1: siege camps spawn in groups; muster period; supply-dependent sieges; victor takes all
-- **Branch:** `claude/structures-1-siege-camps` · **Updated:** 2026-11-27 (3 days ago)
+- **Branch:** `claude/structures-1-siege-camps` · **Updated:** 2026-11-30 (today)
 - **Checks:** ✅ 5 passed
 - **Agent:** no agent note
-
-## [#2216](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2216) Structures 5: faction table and relations
-- **Branch:** `claude/structures-5-faction-table` · **Updated:** 2026-11-27 (3 days ago)
-- **Checks:** ✅ 5 passed
-- **Agent:** no agent note
-
-## [#2217](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2217) Structures 6: stable, mine and farm (Kingdoms)
-- **Branch:** `claude/structures-6-stable-mine-farm` · **Updated:** 2026-11-27 (3 days ago)
-- **Checks:** ✅ 5 passed
-- **Agent:** [[structures-6-stable-mine-farm]]
 
 ## [#2245](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2245) Hollow captains: 12 per player, own ladders, intersecting captains
 - **Branch:** `claude/hollow-captains-fix` · **Updated:** 2026-11-27 (3 days ago)
 - **Checks:** ❌ failing: Build Kingdoms
 - **Agent:** [[hollow-captains-fix]]
-
-## [#2249](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2249) docs: plan underground Stoneborn holds and goblin villages
-- **Branch:** `codex/underground-settlements-plan` · **Updated:** 2026-11-26 (3 days ago)
-- **Checks:** ✅ 5 passed
-- **Agent:** [[codex-underground-settlements-plan]]
 
 ## [#2259](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2259) Small Armies Picks: plan doc (4 rows)
 - **Branch:** `claude/small-armies-picks` · **Updated:** 2026-11-27 (3 days ago)
@@ -54,19 +39,4 @@ Andy merges only on "merge", one at a time.
 ## [#2397](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2397) Aether spawns evened out; Aether port and Butterfingers faction plans
 - **Branch:** `claude/aether-port-picks` · **Updated:** 2026-11-30 (today)
 - **Checks:** ❌ failing: Change notes, libs jars, item models
-- **Agent:** no agent note
-
-## [#2421](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2421) Blast effects 3: the shockwave lifts bodies, big blasts concuss, shells throw blocks
-- **Branch:** `claude/zen-tesla-uigimg` · **Updated:** 2026-11-30 (today)
-- **Checks:** ⏳ 1 of 5 running
-- **Agent:** [[blastfx-3]]
-
-## [#2422](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2422) Bleeding dry is a death; brought back from the brink, a coma until tended (Powers)
-- **Branch:** `claude/bleed-out-coma` · **Updated:** 2026-11-30 (today)
-- **Checks:** ✅ 5 passed
-- **Agent:** no agent note
-
-## [#2423](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2423) Fainted: helpers hand you food and water, and lend their waterskin (Kingdoms)
-- **Branch:** `claude/bleed-out-npc-items` · **Updated:** 2026-11-30 (today)
-- **Checks:** ⏳ 1 of 5 running
 - **Agent:** no agent note
