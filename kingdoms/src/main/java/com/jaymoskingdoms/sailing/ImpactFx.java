@@ -161,6 +161,8 @@ public final class ImpactFx {
 			}
 		}
 		PowersCompat.shakeAround(level, at, look.shakeRange, look.shakeStrength);
+		// the animals about bolt at the bang
+		com.jaymoskingdoms.AnimalFright.blast(level, at, size);
 		if ((flags & WATER) == 0) {
 			// (water soaks up the wave)
 			com.jaymoskingdoms.BlastWave.wave(level, at, size, look.lift, look.out, look.concusses);
