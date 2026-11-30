@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -37,6 +36,8 @@ import org.jspecify.annotations.Nullable;
  * wronged, a day for every {@link #ROAD_BLOCKS_A_DAY} blocks between them (at least {@link #ROAD_MIN_TICKS}): its folk think
  * less of you and will ask about it ({@link Approaches#suspect}).</li>
  * </ul>
+ * The player is never told in chat that they've been reported: they find out from the runner's cry, the gossip, and the law
+ * when it comes for them.
  * Runners, tales and road news are not saved: a restart lets them go.
  */
 final class CrimeWord {
@@ -146,7 +147,6 @@ final class CrimeWord {
 		}
 		RUNNERS.add(new Runner(level, runner, nearest, player.getUUID(), f.id(), cry, w, level.getGameTime() + RUN_TICKS));
 		Speech.say(level, runner, Component.translatable("message.jaymoskingdoms.crime_word.off." + level.getRandom().nextInt(3)), Speech.YELLOW, Theft.SHOUT_RANGE);
-		player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.crime_word.running", runner.getDisplayName()).withStyle(ChatFormatting.YELLOW));
 		return true;
 	}
 
@@ -358,7 +358,7 @@ final class CrimeWord {
 			}
 			Reputation.change(player, to, ROAD_REP);
 			Approaches.suspect(player, to.id(), now);
-			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.crime_word.road", from.name(), to.name()).withStyle(ChatFormatting.GRAY));
+			// (no word to the player: they find out from how its folk treat them)
 		}
 	}
 

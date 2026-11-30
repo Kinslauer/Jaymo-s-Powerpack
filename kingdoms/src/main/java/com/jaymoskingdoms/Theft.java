@@ -766,9 +766,8 @@ public final class Theft {
 		Speech.say(level, crier, words, w == Weight.LIGHT ? Speech.YELLOW : Speech.RED, SHOUT_RANGE);
 		level.playSound(null, crier.getX(), crier.getY(), crier.getZ(), crier instanceof IronGolem ? SoundEvents.IRON_GOLEM_HURT
 			: SoundEvents.VILLAGER_NO, SoundSource.NEUTRAL, 1.2F, w == Weight.HEAVY ? 0.8F : 1.0F);
+		// no "you were seen" in chat: the player finds out from the cry, the gossip, and the guards
 		Reputation.change(player, f, w.rep);
-		player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.theft.seen." + w.name().toLowerCase(java.util.Locale.ROOT), f.name())
-			.withStyle(ChatFormatting.RED));
 		if (w == Weight.LIGHT) {
 			return;
 		}
