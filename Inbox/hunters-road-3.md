@@ -26,3 +26,4 @@ thread: cmsg_017LSt6rWz6CzxSGvzDd41XWGpfuaQdriP8NJiY6HrB9HX
 - 2026-11-28 01:31 Hold lifted 2026-11-28: hr2 and hr3-models merged; Hunter's Road thread building it.
 - 2026-11-27 22:38 claude-cloud's claim had no sign of work for 30 min: handed back as open.
 - 2026-11-28 08:41 2026-11-28: cloud build stopped 01:45Z with nothing committed; waits on Andy's harness pick. Kept open with claimed_by claude-cloud (no bot takes it); don't hand back.
+- 2026-11-30 05:40 2026-11-30 Andy asked the PC Claude session to build it (claude-hunters-road-3).
