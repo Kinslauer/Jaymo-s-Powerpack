@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-11-30 10:13). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-30 10:14). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -84,6 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2251 Blood Awakening per-blood upgrades, Patch 1 (Frostborn, Stormborn & Dawnborn) (Powers, Kingdoms, 2026-11-30)
 - [ ] #2250 Mohknee lets rare mainland villages and surface structures generate (Kingdoms, 2026-11-30)
 - [ ] #2217 Stable, mine and farm structures for Kingdoms (Kingdoms, 2026-11-30)
+- [ ] #2209 Structures 1: siege camps in rings; sieges supplied by their camps; victor takes the spoils (Kingdoms, 2026-11-30)
 - [ ] #2391 costume fixes - torn cloth keeps the skin hidden, kit pieces tear, four cuts redrawn, the symbiote takes a costume over a minute and wears its emblem (Powers, 2026-11-29)
 - [ ] #2390 one Hands place for everything worn on the hands (Powers, Kingdoms, 2026-11-29)
 - [ ] #2389 pointed hood - hangs over the face (Powers, 2026-11-29)
@@ -105,8 +106,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2366 every non-boss folk is an MCA villager now (Kingdoms, 2026-11-28)
 - [ ] #2365 a dead or ragdolled villager's cuts and bandages lie on the body, not standing beside it (Powers, 2026-11-28)
 - [ ] #2364 Frostborn troopers are MCA people of the Frostborn blood (Powers, Kingdoms, 2026-11-28)
-- [ ] #2363 No more talk card: every question is a talk, and every line waits for your click (Kingdoms, 2026-11-28)
-- …and 780 older ones.
+- …and 781 older ones.
 
 ## Health
 
