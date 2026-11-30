@@ -43,12 +43,13 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-9 waiting for a bot, 8 being built, 1 in review: see [[Kanban]].
+8 waiting for a bot, 9 being built, 1 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2417 Frost-born beam and Emberborn Kindle worked into the combo (Powers, Kingdoms, 2026-11-30)
 - [ ] #2416 Blast effects 2: water splashes, grape and chain looks, shell embers, blasts under water (Kingdoms, 2026-11-30)
 - [ ] #2415 Combat mode: the string loops, heavies knock back, poise, a launcher for everyone (Powers, Kingdoms, 2026-11-30)
 - [ ] #2414 Free a group of captives at once (Kingdoms, 2026-11-30)
@@ -108,8 +109,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2350 The Cordon are MCA people, at a person's pace (Kingdoms, 2026-11-28)
 - [ ] #2349 NPCs knocked down 1 in 2, players stay 1 in 5 (Powers, Kitchen, 2026-11-28)
 - [ ] #2348 fallen trees settle into real blocks, and wake when moved (Kingdoms, 2026-11-28)
-- [ ] #2347 quieter hurt lines and rarer leg knockdowns (Powers, Kitchen, 2026-11-28)
-- …and 765 older ones.
+- …and 766 older ones.
 
 ## Health
 
