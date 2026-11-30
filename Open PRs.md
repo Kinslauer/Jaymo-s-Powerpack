@@ -1,9 +1,9 @@
 ---
-updated: 2026-11-30 05:01
+updated: 2026-11-30 05:03
 ---
 # Open PRs
 
-14 open, as of 2026-11-30 05:01. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+14 open, as of 2026-11-30 05:03. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#2209](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2209) Structures 1: siege camps spawn in groups; muster period; supply-dependent sieges; victor takes all
@@ -73,5 +73,5 @@ Andy merges only on "merge", one at a time.
 
 ## [#2414](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2414) Kingdoms: free a whole group of captives at once
 - **Branch:** `claude/free-all-captives` · **Updated:** 2026-11-30 (today)
-- **Checks:** ⏳ 2 of 4 running
+- **Checks:** ⏳ 1 of 5 running
 - **Agent:** no agent note
