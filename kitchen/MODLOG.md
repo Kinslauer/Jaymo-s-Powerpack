@@ -3175,3 +3175,8 @@ Kingdoms' grave-gnawers and bone-burrowers join the scavengers tag, so they go t
 
 - `MobRagdolls#knockedBack`, for Jaymo's Powers' heavy blows: thrown limp, even one that has only just got up.
 - Built; not played.
+
+## 0.7.32 (2026-11-30): GeckoLib mobs' corpses lose the red death tint (#2436)
+
+- **Corpses**: the new mobs (grave-gnawers, bloated dead and every other GeckoLib mob) leave a corpse in their own colours instead of tinted red. `CorpseRenderer`.
+- Built; not played.
