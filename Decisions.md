@@ -1260,3 +1260,5 @@ Andy: "Merge" (PR #2177, The Last Lantern). Includes its required written-start 
 
 - 2026-11-30 (blastfx-2, PR 2416) Vanilla TNT and creepers under water stay as vanilla (break nothing): "explosions dont travel that far underwater". The underwater-explosion mixin was dropped; cannon craters under water keep the 60% reach and 40-block cap.
 - 2026-11-30 (Andy, heritage beams in the combo, PR #2417): on Kindle and the beam only working in combat mode, "their utilities should be added to the magic screen. they get the utility before unlocking the awakening". Built as Ember touch and Frost touch on the Magic screen, open to that blood with no class or perk. On beams shown without damage, "no, only show the beam when it is real".
+
+- 2026-11-30 (Andy, HUD declutter): "the toll doesnt need to be visible all the time, maybe it ca fade in and out, also the eye for detection should be near the top middle of the screen instead of on the crosshair". Picked "Build all three": the eye to a new top middle zone, the Toll line fades, the thermometer hides while comfortable (branch claude/hud-declutter).
