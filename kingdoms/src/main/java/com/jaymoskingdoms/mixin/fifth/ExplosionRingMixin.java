@@ -20,6 +20,7 @@ abstract class ExplosionRingMixin {
 		ServerExplosion self = (ServerExplosion) (Object) this;
 		ServerLevel level = self.level();
 		Deafened.blast(level, self.center(), self.radius());
+		com.jaymoskingdoms.AnimalFright.blast(level, self.center(), self.radius());
 	}
 
 	@Inject(method = "explode", at = @At("RETURN"))

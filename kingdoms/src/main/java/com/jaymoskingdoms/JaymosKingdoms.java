@@ -1015,6 +1015,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		BlastMend.register();
 		Craters.register();
 		WardMend.register();
+		WetCreepers.register();
+		AnimalFright.register();
 		IllagerTalk.register();
 		// (0.6.9) tag, little ones, daily routines, suspicion in their homes
 		Tag.register();
