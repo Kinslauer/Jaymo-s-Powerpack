@@ -78,7 +78,7 @@ public final class PodParts {
 	/** Iron nuggets and glass panes a damaged part is worth. */
 	public static final int METAL_SCRAP = 3, GLASS_SCRAP = 2;
 	/** How high (blocks) the beacon mast's tip is above the pod's feet, for the finishing sparks. */
-	static final double HEIGHT_OF_MAST = 3.1;
+	static final double HEIGHT_OF_MAST = 1.8;
 	/** Tool tag of the hammers that take a pod apart (the mace is in it too). */
 	public static final TagKey<Item> HAMMERS = TagKey.create(Registries.ITEM, JaymosPowers.id("hammers"));
 	/** (0.18.51) A part block's wear (a worn one is mended at a rack), and a keel's mend grade. */
