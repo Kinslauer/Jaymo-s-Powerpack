@@ -16,6 +16,7 @@ kanban-plugin: board
 - [ ] [[Inbox/hunters-road-8-models|hunters-road-8-models]] · for 💻 Odysseus · open
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/evenfall-1-place-films|evenfall-1-place-films]] · for 💻 Odysseus · open
+- [ ] [[Inbox/evenfall-2-drift|evenfall-2-drift]] · for 💻 Odysseus · open
 
 
 ## Being built
