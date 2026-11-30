@@ -115,7 +115,7 @@ public final class ComboClashCompat {
 			Class<?> hook = Class.forName("com.comboclash.api.ComboAPI$M1Hook");
 			InvocationHandler handler = (proxy, method, args) -> {
 				if (method.getName().equals("allowed") && args != null && args.length == 1 && args[0] instanceof Player player) {
-					return !cantFight(player);
+					return !cantFight(player) && !com.jaymospowers.power.chrono.ChronoFlow.stunned(player);
 				}
 				if (method.getName().equals("damage") && args != null && args.length == 4 && args[0] instanceof ServerPlayer player
 					&& args[1] instanceof LivingEntity target && args[2] instanceof Integer variant && args[3] instanceof Float damage) {
@@ -170,6 +170,19 @@ public final class ComboClashCompat {
 			JaymosPowers.LOGGER.warn("Couldn't reach Combo Clash's string (a newer Combo Clash?); dashes won't cancel blows", e);
 			action = null;
 			heldKnock = null;
+		}
+		try {
+			Class<?> manager = Class.forName("com.comboclash.combat.CombatManager");
+			Class<?> state = Class.forName("com.comboclash.combat.CombatState");
+			stateOf = manager.getMethod("state", LivingEntity.class);
+			now = manager.getMethod("now", LivingEntity.class);
+			evasiveMeter = state.getField("evasive");
+			evasivePerHit = Class.forName("com.comboclash.combat.CombatConfig").getField("evasivePerHit");
+			Method method = manager.getDeclaredMethod("evasive", ServerPlayer.class, state, long.class);
+			method.setAccessible(true);
+			evade = method;
+		} catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+			evasiveLost(new RuntimeException(e));
 		}
 		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			JUMP_FINISHER.remove(handler.player.getUUID());
@@ -748,6 +761,52 @@ public final class ComboClashCompat {
 			JaymosPowers.LOGGER.warn("Couldn't cancel Combo Clash's blow for a dash", e);
 			action = null;
 		}
+	}
+
+	private static Field evasiveMeter, evasivePerHit;
+	private static Method stateOf, evade;
+	/** Combo Clash's full evasive meter. */
+	private static final float EVASIVE_FULL = 100.0F;
+
+	/** Whether there's an evasive meter to break a stun by: Combo Clash is here and its evasive can be reached. */
+	public static boolean hasEvasive() {
+		return evade != null;
+	}
+
+	/** A blow that isn't Combo Clash's landed on {@code player}: their evasive meter fills by what one of its blows fills it. */
+	public static void fillEvasive(ServerPlayer player) {
+		if (evade == null) {
+			return;
+		}
+		try {
+			Object state = stateOf.invoke(null, player);
+			evasiveMeter.setFloat(state, Math.min(EVASIVE_FULL, evasiveMeter.getFloat(state) + evasivePerHit.getFloat(null)));
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			evasiveLost(e);
+		}
+	}
+
+	/** {@code player}'s evasive goes, whatever holds them, if its meter is full (it's spent). False (and nothing done) if not. */
+	public static boolean evasive(ServerPlayer player) {
+		if (evade == null) {
+			return false;
+		}
+		try {
+			Object state = stateOf.invoke(null, player);
+			if (evasiveMeter.getFloat(state) < EVASIVE_FULL) {
+				return false;
+			}
+			evade.invoke(null, player, state, (long)now.invoke(null, player));
+			return true;
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			evasiveLost(e);
+			return false;
+		}
+	}
+
+	private static void evasiveLost(Exception e) {
+		JaymosPowers.LOGGER.warn("Couldn't use Combo Clash's evasive (a newer Combo Clash?); Time Flow throws a player every fourth blow instead", e);
+		evade = null;
 	}
 
 	/** From {@code CombatManagerMixin}: the cooldown (ticks, before its own config scale) for the dash being worked out. */
