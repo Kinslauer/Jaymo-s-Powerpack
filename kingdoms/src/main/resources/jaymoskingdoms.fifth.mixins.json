@@ -16,7 +16,9 @@
 		"SlotCurseMixin",
 		"PlayerDropMixin",
 		"PotionClashMixin",
-		"CrossbowChargeMixin"
+		"CrossbowChargeMixin",
+		"WetCreeperMixin",
+		"WaterSplashMixin"
 	],
 	"injectors": { "defaultRequire": 1 }
 }

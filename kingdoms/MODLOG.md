@@ -19043,3 +19043,23 @@ Hunter's Road 3 (plan rows B1, B5, B6, B7, F1, F2), on the models from #2331 (`m
 ## 0.14.63 (2026-11-30): Structures 5: faction table and relations (#2216)
 
 Factions now belong to a people — Human, Nonhuman, Bandit, Pirate, Greenskin, Pillager, Demon, Avatar or Pallid. A faction's starting stance toward every other faction is set by those peoples. Greenskins and Pillagers are sworn enemies: they can never ally or make peace.
+
+## 0.14.64 (2026-11-30): /kingdom skills unlockall, the whole skill tree for testing (#2429)
+
+- **`/kingdom skills unlockall <players>`** (ops): every pillar at its top level, the player's own classes at class level 25, every perk and every class-tree node (forks, other classes' nodes and locked pages included) at its top rank, and the forms those perks teach. The ranks are marked taught, so the levels' points are all still free for attributes. `/kingdom skills reset` takes it all back (a `respec` keeps every perk at rank 1, as it keeps a trainer's teaching). `SkillCommands.unlockAll`.
+- Built; not played.
+
+## 0.14.65 (2026-11-30): Blast effects 4: wet creepers fizzle, animals flee danger (#2431)
+
+- **Wet creepers**: a creeper out in the rain, in water, or splashed with a thrown bottle of water (or soaked by Jaymo's
+  Powers) stays soaked for half a minute after it dries off. It looks drenched (darker, grey-blue), its fuse sputters
+  and steams as it swells, and when it goes off the blast reaches only half as far, with a hiss and a puff of steam.
+  Lightning on a soaked creeper only sizzles; it still charges a dry one.
+- **Animals flee danger**: herds and pets bolt away for a few seconds from a creeper hissing to go off, lit TNT, a lit
+  stick of dynamite, a block falling near them, the bang of any blast (TNT, a creeper, a cannon's, mortar's or mangonel's
+  hit: farther for a bigger blast, up to 48 blocks) and a lightning strike (24 blocks). Animals that think with a brain
+  (goats, camels, armadillos) panic their own way. A ridden horse is left to its rider (horses already shy at blasts), a
+  pet told to sit stays sat, and hostile beasts (hoglins) aren't afraid. Villagers already run from blasts.
+- Classes: `WetCreepers`, `AnimalFright` (new), `mixin.fifth.WetCreeperMixin`, `mixin.fifth.WaterSplashMixin`,
+  `client.mixin.WetCreeperTintMixin`, `mixin.fifth.ExplosionRingMixin`, `mixin.fifth.BoltRingMixin`, `sailing.ImpactFx`.
+- Built; not played.

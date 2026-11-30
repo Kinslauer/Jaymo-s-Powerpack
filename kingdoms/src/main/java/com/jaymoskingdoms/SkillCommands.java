@@ -21,6 +21,7 @@ import net.minecraft.server.level.ServerPlayer;
  * <li>{@code add <players> <pillar> <xp>}: experience, as if earned (levels reached are announced).</li>
  * <li>{@code get <player>}: each pillar's level, experience and points left.</li>
  * <li>{@code respec <players>}: every perk refunded, experience kept (the court wizard's unmaking, free).</li>
+ * <li>{@code unlockall <players>}: the whole tree, for testing ({@link #unlockAll}).</li>
  * <li>{@code reset <players>}: back to nothing, experience and perks.</li>
  * </ul>
  */
@@ -47,6 +48,12 @@ final class SkillCommands {
 				Collection<ServerPlayer> players = EntityArgument.getPlayers(c, "players");
 				players.forEach(Skills::respec);
 				c.getSource().sendSuccess(() -> Component.translatable("command.jaymoskingdoms.skills.respec", players.size()), true);
+				return players.size();
+			})))
+			.then(Commands.literal("unlockall").then(Commands.argument("players", EntityArgument.players()).executes(c -> {
+				Collection<ServerPlayer> players = EntityArgument.getPlayers(c, "players");
+				players.forEach(SkillCommands::unlockAll);
+				c.getSource().sendSuccess(() -> Component.translatable("command.jaymoskingdoms.skills.unlockall", players.size()), true);
 				return players.size();
 			})))
 			.then(Commands.literal("reset").then(Commands.argument("players", EntityArgument.players()).executes(c -> {
@@ -79,6 +86,41 @@ final class SkillCommands {
 		}
 		c.getSource().sendSuccess(() -> Component.translatable("command.jaymoskingdoms.skills.set", name(pillar), level, players.size()), true);
 		return players.size();
+	}
+
+	/**
+	 * Everything in the tree, for testing: every pillar and the player's own classes at their top level, and every perk and
+	 * class-tree node (forks, other classes' nodes and locked pages too) at its top rank. The ranks are marked taught and
+	 * paid from no side, so they cost no points and the levels' points are all still there to spend on attributes. Forms
+	 * their perks teach are taught. {@code reset} takes it all back; a {@code respec} keeps every perk at rank 1, as it keeps what a trainer taught.
+	 */
+	static void unlockAll(ServerPlayer p) {
+		Skills.Progress before = Skills.of(p);
+		Map<String, Integer> xp = new HashMap<>(before.xp());
+		for (Skills.Pillar pillar : Skills.Pillar.values()) {
+			xp.put(pillar.key(), Skills.total(pillar.maxLevel));
+		}
+		xp.put(Skills.PACE_KEY, Skills.PACE);
+		for (Classes.PlayerClass cls : Classes.both(p)) {
+			xp.put(ClassTrees.XP_PREFIX + cls.key(), ClassTrees.total(ClassTrees.MAX_LEVEL));
+		}
+		Map<String, Integer> ranks = new HashMap<>(before.ranks());
+		for (Skills.Perk perk : Skills.Perk.values()) {
+			ranks.put(perk.key(), perk.maxRank);
+			if (!perk.bridge()) {
+				// taught ranks cost nothing (Skills.Progress#points); a bridge's ranks only cost the side they were paid from
+				ranks.put(Learnables.taughtKey(perk), perk.maxRank);
+			}
+		}
+		for (ClassTrees.Node node : ClassTrees.all()) {
+			// a node's ranks only cost the class they were paid from (ClassTrees#points), so these are free
+			ranks.put(node.rankKey(), node.maxRank());
+		}
+		p.setAttached(Skills.PROGRESS, new Skills.Progress(Map.copyOf(xp), Map.copyOf(ranks)));
+		for (Skills.Perk perk : Skills.Perk.values()) {
+			Learnables.spent(p, perk);
+		}
+		Skills.refresh(p);
 	}
 
 	private static int add(CommandContext<CommandSourceStack> c, Skills.Pillar pillar, int xp) throws CommandSyntaxException {
