@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: blastfx-2
 branch: claude/zen-tesla-uigimg
 with: 
@@ -22,3 +22,6 @@ owns:
 
 ## Notes
 - Cloud session; JDK 25 fetched per tools/cloud-agent/agents/powerpack-builder.md.
+
+## Done
+Merged as #2416 (2026-11-30). Water splash column and ring, grape kicks, chain splinters, shell embers, smaller craters under water. Vanilla underwater explosions left as vanilla (Andy). Not played.
