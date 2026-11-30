@@ -19021,3 +19021,16 @@ No in-game or multiplayer voice test performed. The player's eventual grab/abduc
 - `FaintWakers`, `KitchenCompat` (waterskin and Emberborn checks), `Approaches.NOT_FOOD` shared; lang part
   `faint_handing.json`.
 - Built; not played.
+
+## 0.14.61 (2026-11-30): Hunter's Road 3: the corpse-eaters (#2428)
+
+Hunter's Road 3 (plan rows B1, B5, B6, B7, F1, F2), on the models from #2331 (`monsters/corpse/`, `CorpseEaters`).
+- **Grave-gnawers and the spined gnawer** (`GraveGnawer`): packs out at night on open ground. After dark, bodies left lying near a player draw a pack in from the dark, with a leader when there are many. Kitchen leads them to the dead and they eat a body a limb at a time (they're in Kitchen's scavengers tag). They leap with a gold glint, a hurt one calls its pack, and the pack keeps near its leader. Brought low but not killed, a gnawer drops and knits its bones back, then gets up mended, unless it's burning or dusted with the stopper. A blow while it lies there finishes it.
+- **Bloated dead, plain and spined** (`BloatedDead`): swamps after dark, and caves. Close in it swells with a red glint (it can't be parried) and slams. When it dies it bursts: gore, harm and a turned stomach for whoever is near. The spined one's splinters also cut.
+- **The grave-brute** (`GraveBrute`): a deep-cave miniboss below y 0 that walks with a band of bloated dead. A few blocks off it paws the ground (red glint), then charges through softer stone (when mob griefing is on), throwing whoever it hits. It's stunned if it hits a wall it can't break. It has a boss bar and counts for the world tiers, not the knowledge ladder.
+- **Bone-burrowers, plain and heavy** (`BoneBurrower`): caves. Diggable floor lets them go under and come up beside their prey, and they leap with a gold glint. Struck hard, they curl up and take little harm. The heavy one's bite gives **grave rot**, which eats at the stomach and cuts healing by 60%.
+- **Corpse nests** (`CorpseNestBlock`): one grows where a body has lain two days, and now and then under a hanging tree. In the dark it breeds gnawers, or burrowers underground (at most 4 about). Only a blast, a bomb or a shovel with Efficiency IV or better breaks it, and what was inside comes out. It drops bones and filth, and 15% of the time an enchanted book.
+- **Old bones** (`OldBonesBlock`, `OldBonesFeature`): a slumped skeleton or a kneeling fallen warrior on cave floors. A quarter still have their blade: take it with an empty hand (a worn stone or iron sword).
+- **The villages know them** (`DeadWord`): whoever sees one of the dead lying in a settlement cries it out, and the word goes door to door like a fire alarm. While the word is out, and everywhere at dusk, the bearers fetch the dead sooner, more at once, and at a run (`Bearers`, `Undertakers.walk`).
+- Kinds: the gnawers and burrowers are corpse-eaters; the bloated dead and the brute are the dead. Seven spawn eggs, a story hint, and seven (new) Lore.md paragraphs for Andy to approve.
+- Not played and no server booted. Not done: old bones in ruins (caves only so far); elders telling what gnawers fear (the herbalist already does, for every kind met).

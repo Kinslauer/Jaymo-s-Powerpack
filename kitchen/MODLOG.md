@@ -3159,3 +3159,7 @@ Andy: "there should be a way to dismember them from the inventory screen so you 
 - Peterwolf's Forest Fire left the pack, so `ForestFireDryMixin` (its air drier in the tropics' dry season) and
   `Tropics.DRY_HUMIDITY` are gone. Vanilla fire still spreads faster in the dry season (`FireDryMixin`).
 - Built; not played.
+
+## 0.7.29 (2026-11-30): Hunter's Road 3: corpse-eaters eat the dead (#2428)
+
+Kingdoms' grave-gnawers and bone-burrowers join the scavengers tag, so they go to the dead and eat them a limb at a time. A spined gnawer gives up its pack marrow to a skinning knife (`monster_organs/grave_gnawer_leader.json`). Data only, not played.
