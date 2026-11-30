@@ -1,5 +1,6 @@
 package com.jaymoskingdoms.mixin;
 
+import com.jaymoskingdoms.BurningTrees;
 import com.jaymoskingdoms.Collapse;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -27,6 +28,8 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
  * <li>When a built block does burn away, what it held up comes down, still burning ({@link Collapse#burnt}), and the
  * spot gives off a grey puff and black soot.</li>
  * </ul>
+ * A tree isn't eaten block by block: its first log to burn through brings it down whole, alight, and it burns to coal on
+ * the ground ({@link BurningTrees}).
  * Rain, the fire-spread gamerule and everything else about vanilla fire are as before; this is the one place fire's
  * pace is set.
  */
@@ -57,6 +60,9 @@ abstract class FireBlockBurnMixin {
 	@WrapOperation(method = "checkBurnOut", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/world/level/Level;setBlockAndUpdate(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Z"))
 	private boolean jaymoskingdoms$burntToFire(Level level, BlockPos pos, BlockState now, Operation<Boolean> original) {
+		if (level instanceof ServerLevel server && BurningTrees.burnt(server, pos)) {
+			return true;
+		}
 		Collapse.Look look = jaymoskingdoms$before(level, pos);
 		boolean done = original.call(level, pos, now);
 		jaymoskingdoms$after(level, pos, look);
@@ -66,6 +72,9 @@ abstract class FireBlockBurnMixin {
 	@WrapOperation(method = "checkBurnOut", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/world/level/Level;removeBlock(Lnet/minecraft/core/BlockPos;Z)Z"))
 	private boolean jaymoskingdoms$burntAway(Level level, BlockPos pos, boolean moving, Operation<Boolean> original) {
+		if (level instanceof ServerLevel server && BurningTrees.burnt(server, pos)) {
+			return true;
+		}
 		Collapse.Look look = jaymoskingdoms$before(level, pos);
 		boolean done = original.call(level, pos, moving);
 		jaymoskingdoms$after(level, pos, look);

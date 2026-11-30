@@ -223,6 +223,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		LOGGER.debug("falling tree attachments: {} {}", FallingTree.PIECES, FallingTree.HEADING);
 		// 0.5.25: trees take chops to fell (TreeChop's way), the chopped logs narrowing
 		ChoppedLog.register();
+		CharredLog.register();
 		// what a tree cut through leaves: a carved stump to sit on, dig out or leave to rot
 		TreeStump.register();
 		Trees.register();

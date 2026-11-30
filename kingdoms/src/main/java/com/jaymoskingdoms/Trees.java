@@ -862,7 +862,7 @@ public final class Trees {
 	static final int BRANCH_REACH = 2, BRANCH_DROP = 4;
 
 	/** The nearest upright log a branch at {@code branch} grows from (beside or below it), or null if none is near. */
-	private static @Nullable BlockPos trunkOf(ServerLevel level, BlockPos branch) {
+	static @Nullable BlockPos trunkOf(ServerLevel level, BlockPos branch) {
 		BlockPos best = null;
 		int bestD = Integer.MAX_VALUE;
 		for (BlockPos q : BlockPos.betweenClosed(branch.offset(-BRANCH_REACH, -BRANCH_DROP, -BRANCH_REACH), branch.offset(BRANCH_REACH, 0, BRANCH_REACH))) {
@@ -880,7 +880,7 @@ public final class Trees {
 	}
 
 	/** The lowest log of the upright run {@code log} is in. */
-	private static BlockPos foot(ServerLevel level, BlockPos log) {
+	static BlockPos foot(ServerLevel level, BlockPos log) {
 		BlockPos p = log;
 		while (log.getY() - p.getY() < FELL_SPREAD * 4 && level.getBlockState(p.below()).is(BlockTags.LOGS)) {
 			p = p.below();

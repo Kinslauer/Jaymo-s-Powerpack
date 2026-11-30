@@ -238,6 +238,15 @@ public final class MobRagdolls {
 		return true;
 	}
 
+	/**
+	 * A heavy blow's knockback (Jaymo's Powers' ComboClashCompat): {@link #thrown}, but one that has only just got up goes
+	 * down again too (Andy, 2026-11-30: "they should ragdoll upon knockback"). Whether it's limp now.
+	 */
+	public static boolean knockedBack(Mob mob, double vx, double vy, double vz) {
+		READY_AT.remove(mob);
+		return thrown(mob, vx, vy, vz);
+	}
+
 	/** Whether {@code mob}, dying, will be swapped for a corpse that takes its body (as LivingEntityMixin decides). */
 	private static boolean leavesBody(Mob mob) {
 		return com.jaymoskitchen.corpse.Corpses.leavesCorpse(mob) && !com.jaymoskitchen.corpse.Corpses.inNoCorpseZone(mob)
