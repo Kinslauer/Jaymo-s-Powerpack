@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-11-29 19:51). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-29 22:43). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -49,9 +49,12 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2406 Waking towns into kingdoms no longer freezes the server while it looks for the next town (Kingdoms, 2026-11-30)
+- [ ] #2405 Backflip off a back dash, unlocked by Agility; dashes no longer break a combo (Powers, Kingdoms, 2026-11-30)
 - [ ] #2404 maggots pop, smaller and slower (Kingdoms, Kitchen, 2026-11-30)
 - [ ] #2403 word of your crimes comes by gossip and post, not chat (Kingdoms, 2026-11-30)
 - [ ] #2402 Butterfingers joins the pack, hidden like TaCZ (machines for the future's survivors) (Powers, 2026-11-30)
+- [ ] #2401 Vaporized rulers leave their ashes in an urn (Powers, Kingdoms, 2026-11-30)
 - [ ] #2400 Gore 4: a body split head to toe (Powers, Kingdoms, Kitchen, 2026-11-30)
 - [ ] #2399 Rarer dismemberment; blunt blows cave in armour instead (Powers, 2026-11-30)
 - [ ] #2398 Gore 4: a body split head to toe (Powers, Kitchen, 2026-11-30)
@@ -106,10 +109,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2340 Vanilla spears held out again (Powers, 2026-11-28)
 - [ ] #2339 Flies only at bodies rotting 3 minutes, or at piles of the dead (Kingdoms, Kitchen, 2026-11-28)
 - [ ] #2338 horse keys only in the saddle (Kingdoms, 2026-11-28)
-- [ ] #2337 Cauterized cuts - art for heat blows and the Cauterized gore preset (Powers, 2026-11-28)
-- [ ] #2336 NPC hip lanterns, held lanterns for NPCs, lantern clink (Powers, 2026-11-28)
-- [ ] #2335 reincarnation forgets bonded animals - horses, pets and mounts are strangers to a new life (Kingdoms, 2026-11-28)
-- …and 753 older ones.
+- …and 756 older ones.
 
 ## Health
 
