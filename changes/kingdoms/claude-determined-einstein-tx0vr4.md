@@ -14,6 +14,4 @@
   log count and tip speed, with leaves when it has a crown. A hanging tree dropping loose (LooseWood) groans by its wood.
 - Anvils and pointed dripstone keep vanilla's own landing sounds. Vanilla sound events only, no new audio files.
 - New: `FallSounds`, `mixin/FallingBlockLandMixin` (disasters mixins). Changed: `Collapse`, `FallingTree`, `JaymosKingdoms`.
-- Not fully built: Gradle couldn't fetch its dependencies in the cloud session. `FallSounds` and the mixin compile against
-  the 26.3 jar and Fabric API; the `Collapse` and `FallingTree` edits type-check (the only errors there were Loom-only
-  attachment methods). Not played.
+- Built (PR CI: all three mods build, the pack starts together); not played, volumes untuned.
