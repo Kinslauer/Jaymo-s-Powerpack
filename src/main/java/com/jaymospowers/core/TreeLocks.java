@@ -86,8 +86,7 @@ public final class TreeLocks {
 	}
 
 	/**
-	 * Whether {@code player} has the move Blood Awakening unlocks for their blood (a Frost-born's beam, an Emberborn's
-	 * Kindle): it's learned, they're in creative, or there's no Kingdoms to learn it in.
+	 * Whether {@code player} has the move Blood Awakening unlocks for their blood (a Frost-born's beam): it's learned, they're in creative, or there's no Kingdoms to learn it in.
 	 */
 	public static boolean bloodMove(Player player) {
 		return AWAKENED == null || player.isCreative() || awakened(player);

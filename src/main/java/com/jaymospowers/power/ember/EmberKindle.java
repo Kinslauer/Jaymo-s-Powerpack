@@ -52,8 +52,8 @@ import net.minecraft.world.phys.Vec3;
  * (0.14.0) <b>Kindle</b>, the Emberborn's own fire (Jaymo's Kingdoms heritage; anyone of that blood, power or not).
  * Andy: "expand on emberborn, with a left click hold ability, and synergies merging smoke power into fire somehow".
  * Andy (2026-11-29): "frostborn's starter beam should instead be the heritage unlock ... not it's own left click ability
- * anymore. same with emberborn, it should instead work into their combo rotation". So Blood Awakening unlocks it, and it's
- * a bare-handed blow of Combo Clash's string ({@code compat.BloodClash}, {@link #blow}): as the blow lands, flame gushes from the palm in a short cone ({@link #START_REACH}
+ * anymore. same with emberborn, it should instead work into their combo rotation". Every Emberborn has it
+ * from the start (Andy, 2026-11-30: "Free for Emberborn"), as a bare-handed blow of Combo Clash's string ({@code compat.BloodClash}, {@link #blow}): as the blow lands, flame gushes from the palm in a short cone ({@link #START_REACH}
  * blocks, reaching {@link #FULL_REACH} over the first second). What it touches is set alight ({@link Flames}) and
  * takes a little fire damage every half second; it lights campfires, candles and TNT and melts snow and ice it meets.
  * (0.15.65, was never a block fire) Every {@link #FIRE_EVERY} ticks it starts a fire where it plays (on the block it
@@ -226,7 +226,7 @@ public final class EmberKindle {
 			live.drawing = false;
 			return;
 		}
-		if (!live.on && able(player)) {
+		if (!live.on && usable(player)) {
 			// (Backdraft) sneaking as it starts, the air is drawn in instead (once for the whole held click)
 			if (player.isShiftKeyDown()) {
 				if (!live.drawing) {
@@ -235,11 +235,6 @@ public final class EmberKindle {
 				}
 			}
 		}
-	}
-
-	/** Whether {@code player}'s blow can be Kindle: {@link #able}, and it's unlocked (Blood Awakening). */
-	public static boolean usable(ServerPlayer player) {
-		return able(player) && com.jaymospowers.core.TreeLocks.bloodMove(player);
 	}
 
 	/**
@@ -273,7 +268,7 @@ public final class EmberKindle {
 	}
 
 	/** Emberborn, alive, bare-handed, fed enough. */
-	private static boolean able(ServerPlayer player) {
+	public static boolean usable(ServerPlayer player) {
 		// (0.15.136) from the palm of the main hand: not with that arm gone
 		return ember(player) && player.isAlive() && !player.isSpectator() && player.getMainHandItem().isEmpty()
 			&& com.jaymospowers.core.wounds.LimbUse.usable(player, com.jaymospowers.core.wounds.LimbUse.MAIN_ARM)

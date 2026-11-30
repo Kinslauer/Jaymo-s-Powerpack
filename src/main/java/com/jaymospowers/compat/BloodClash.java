@@ -12,8 +12,8 @@ import net.minecraft.world.item.component.SwingAnimation;
  * the heritage unlock, and even when unlocked it should work into combos, not it's own left click ability anymore. same
  * with emberborn, it should instead work into their combo rotation."
  * <p>
- * Once Blood Awakening is learned, blow {@link #BLOW} of each bare-handed string is a Frost-born's beam
- * ({@link FrostBeam}) or an Emberborn's Kindle ({@link EmberKindle}), whatever power throws the other blows (a Great
+ * Blow {@link #BLOW} of each bare-handed string is a Frost-born's beam ({@link FrostBeam}), once Blood Awakening is learned,
+ * or an Emberborn's Kindle ({@link EmberKindle}), from the start, whatever power throws the other blows (a Great
  * Ape's are all its own). It goes off as the blow lands, from the open hand, on top of Combo Clash's own hit: a tap is a
  * short burst, a held blow a longer one. Not out of a dash: that blow is the other sets' lunge. A dash cuts it short.
  */
