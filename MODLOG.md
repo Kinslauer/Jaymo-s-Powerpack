@@ -9679,14 +9679,14 @@ strongest forms".
 - Built; not played. Not seen in game: the uniforms on MCA bodies, slim arms, the first-person sleeves, armour stands
   and corpses (they all go through the same draw), and the Rig's Forge paints over the new sheets.
 
-## 0.28.78 (2026-11-29): costume pieces - a pointed hood, a Scarlet Spider web mask, battle armour on the weighted gi (#2388)
+## 0.28.78 (2026-11-29): costume pieces - a pointed hood, a big-eyed web mask, battle armour on the weighted gi (#2388)
 
 - **The Peaked Hood is now the Pointed Hood**: Kingdoms' harness hood made a costume piece, deep enough to go over a
   helm, the face open in a shadowed rim, pleated cloth, its point hanging down behind and a short cape over the
   shoulders, all in the costume's primary.
 - **The Web Mask** loses its webbing (Andy: it looked like a cross): a plain mask in the primary with two big white
-  lenses swept up at the outside and narrowing toward the nose, in thick black rims, like the Scarlet Spider's.
-- **The Weighted Gi is battle armour now** (Andy: "more like saiyan battle armor"): a fitted undersuit in the primary,
+  lenses swept up at the outside and narrowing toward the nose, in thick black rims.
+- **The Weighted Gi is battle armour now** (Andy: made into battle armour): a fitted undersuit in the primary,
   a hard chest plate rounded over the chest in the secondary, shoulder straps and a banded skirt of plates at the waist
   in the trim, long gloves and tall boots in the secondary with trim toe caps. The emblem sits on the plate.
 - Classes: `tools/costume_gen/masks.py`, `tools/costume_gen/cuts.py`, `CostumeModels.emblemLift` (writes `CostumeMesh` and the sheets).
@@ -9729,4 +9729,44 @@ strongest forms".
   down to it and the lining showing along it in the trim colour; the eyes are in its shadow, only the nose and mouth
   show. Nothing stands out from the hood: it's all on its own front.
 - Classes: `tools/costume_gen/masks.py` (the sheets and `CostumeMesh`).
+- Built; not played.
+
+## 0.28.82 (2026-11-30): Butterfingers joins the pack, hidden like TaCZ (machines for the future's survivors) (#2402)
+
+- **Butterfingers** 0.8.7 (mod id `vectorbots`, by **VECTOR**, custom EULA; shipped as the untouched jar fetched from
+  curseforge.com/minecraft/mc-mods/butterfingers, credited to VECTOR on the pack page): sentry turrets, missile batteries,
+  Spider Quads and Nightjars, the Cradle mechs, security cameras, servo arms, crop bots, an armoured train and monorail, and
+  the UDF Combat Jacket. They belong to the Los Perrito survivors of the Chrono future, who come later
+  (`docs/Butterfingers-Faction-Plan.md`).
+- **Not in creative or JEI at all**, like TaCZ: its tab isn't shown, none of its items are in any tab or the search, and
+  JEI shows none of its items or recipes (`compat/ButterfingersFuture`, `client/jei/ButterfingersHiddenJei`).
+- **Faction-only machines can't be crafted**: the Cradles, Nightjars, Spider Quad Mortar, train, monorail, stations and
+  relays, Control Pod, Terminal, Proximity Mine, Longhammer, Longknife, the Combat Jacket with its ammo and upgrades, and
+  the machine kits. Players get them from the survivors (later). The Sentry Turret, Missile Battery, Spider Quad, cameras
+  and monitor, Servo Arm and Crop Bot keep Butterfingers' own recipes; they can still be crafted outside the future for
+  now (future-only crafting comes later). Dropped through `tinkering/Uncraftable`.
+- Its jar was read (ids, how its machines pick targets, which mobs can crew them, its recipes and config) and written into
+  the plan under "What the jar says".
+- Not played.
+
+## 0.28.83 (2026-11-30): Gore 4: a body split head to toe (#2396)
+
+- **Split down the middle**: a hard overhead chop from an axe or a greatsword (16 damage or more, the same weapons and
+  force as cutting someone in half at the waist) can now cleave a body from the crown down, at a low chance (1 in 20,
+  1 in 8 on zombies; Grim Hand, Rubber-folk and small bodies raise it, a helmet lowers it). A player's chop has to land
+  on the head, or on someone lying down; a mob's can land anywhere. A strong power cut can do it too (12 damage or
+  more): the Darktide katana's Crescent slash and the symbiote's Scythe and Axe blows. The Frost Beam never cuts.
+- **What you see**: one half, its arm, its leg and half the head and trunk, topples away, and the body keeps the other
+  half. Both are cut clean down the middle, the skin cut with them, and show the meat and organs of the cut face
+  (Gore 2's cross-section, at every blood setting but Off). The body falls where it stood, as a corpse with Jaymo's
+  Kitchen. With Streamer safe on, bodies are drawn whole as before.
+- **The rules**: it's a gib, so the body is dead and never downed. Players are split only once they're down. A player
+  split in two comes back with only the limbs they'd lost before it. Stoneborn are never split. Bosses are spared (they
+  take the damage only) unless `gore_bosses=true` is set in `config/jaymospowers-server.properties` (off by default).
+  Rubber-folk go down instead and mend with a swallow, as from a halving: the half comes back with its arm or its leg.
+  Held items in the lost hand and all worn armour fall.
+- GeckoLib mobs (a Kingdoms Imp) can't be cut down the middle: their half is drawn as just its arm and leg, and the
+  body keeps its whole head and trunk.
+- Classes: `Dismember` (`splitHeadToToe`, `RIGHT_SIDE`/`LEFT_SIDE`), `Downed`, `Wounds`, `SeveredPart`,
+  `ZFighterRealism` (`gore_bosses`), new client `Halves`, `Dismembered` (cut faces down the trunk and head).
 - Built; not played.
