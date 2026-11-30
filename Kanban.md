@@ -4,12 +4,11 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-11-30 04:51). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-30 04:52). Don't edit. -->
 
 ## Waiting for a bot
 
 - [ ] [[Inbox/hunters-road-3|hunters-road-3]] · for ☁️ Cloud · open
-- [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/black-panther-k1|black-panther-k1]] · for 💻 Odysseus · open
 - [ ] [[Inbox/black-panther-p1|black-panther-p1]] · for 💻 Odysseus · open
 - [ ] [[Inbox/black-panther-r1|black-panther-r1]] · for 💻 Odysseus · open
@@ -29,6 +28,7 @@ kanban-plugin: board
 - [ ] [[Inbox/structures-5-faction-table|structures-5-faction-table]] · for 💻 Odysseus · #2216 · changes · fixing review notes
 - [ ] [[Inbox/structures-6-stable-mine-farm|structures-6-stable-mine-farm]] · for 💻 Odysseus · #2217 · changes · fixing review notes
 - [ ] [[Inbox/structures-4-mohknee|structures-4-mohknee]] · 💻 Odysseus · claimed
+- [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · 💻 Odysseus · claimed
 - [ ] [[Agents/butterfingers-patch-1|butterfingers-patch-1]] · 💻 Odysseus · running
 - [ ] [[Agents/costume-rig-overhaul|costume-rig-overhaul]] · 💻 Odysseus · running
 
