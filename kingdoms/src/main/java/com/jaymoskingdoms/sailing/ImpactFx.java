@@ -35,29 +35,36 @@ public final class ImpactFx {
 	/** What kind of hit it is, which sets how it looks and how hard it shakes. */
 	public enum Look {
 		/** A round shot, or a plain ball (the musketoon's): a short puff. */
-		ROUND(10.0, 0.9F),
+		ROUND(10.0, 0.9F, 0.7F, 0.6, false),
 		/** Heavy shot: a bigger puff and more thrown ground. */
-		HEAVY(14.0, 1.3F),
+		HEAVY(14.0, 1.3F, 0.9F, 0.8, false),
 		/** An explosive shell: the fireball, the tall plume, the most ground thrown. */
-		SHELL(24.0, 2.2F),
+		SHELL(24.0, 2.2F, 1.4F, 1.2, true),
 		/** A field mortar's shell: as a shell, a little smaller. */
-		MORTAR(22.0, 1.9F),
+		MORTAR(22.0, 1.9F, 1.3F, 1.1, true),
 		/** Chain shot: little smoke, a scuff of ground. */
-		CHAIN(6.0, 0.5F),
+		CHAIN(6.0, 0.5F, 0.0F, 0.0, false),
 		/** Grape shot: a spray of small kicks, little smoke. */
-		GRAPE(6.0, 0.5F),
+		GRAPE(6.0, 0.5F, 0.0F, 0.0, false),
 		/** A thrown stone (the mangonel's, a ship's stone): it shatters into rubble and a ring of stone dust. */
-		STONE(20.0, 1.6F),
+		STONE(20.0, 1.6F, 0.8F, 0.7, false),
 		/** A fire ball: a small flash and embers. */
-		FIRE(8.0, 0.6F);
+		FIRE(8.0, 0.6F, 0.4F, 0.3, false);
 
 		/** The shake's reach (blocks) and peak (degrees, {@code core.Shakes} in Powers). */
 		public final double shakeRange;
 		public final float shakeStrength;
+		/** Its shockwave ({@link com.jaymoskingdoms.BlastWave}): how hard it lifts, how hard it throws out, whether it concusses. */
+		public final float lift;
+		public final double out;
+		public final boolean concusses;
 
-		Look(double shakeRange, float shakeStrength) {
+		Look(double shakeRange, float shakeStrength, float lift, double out, boolean concusses) {
 			this.shakeRange = shakeRange;
 			this.shakeStrength = shakeStrength;
+			this.lift = lift;
+			this.out = out;
+			this.concusses = concusses;
 		}
 
 		/** The look of a shot of {@code kind}; a plain ball (no kind) is a round shot's. */
@@ -154,6 +161,10 @@ public final class ImpactFx {
 			}
 		}
 		PowersCompat.shakeAround(level, at, look.shakeRange, look.shakeStrength);
+		if ((flags & WATER) == 0) {
+			// (water soaks up the wave)
+			com.jaymoskingdoms.BlastWave.wave(level, at, size, look.lift, look.out, look.concusses);
+		}
 	}
 
 	/** The solid block the hit landed on: {@code struck}, or the first one at or up to two under {@code at}; null in the air. */
