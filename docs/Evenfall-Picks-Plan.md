@@ -1,6 +1,7 @@
 # Evenfall picks plan: the sea of clouds, the long fall, and place films
 
-Draft for Andy (2026-11-30). No code yet; questions at the end.
+Draft for Andy (2026-11-30). **Andy answered the same day: the answers, the whale fight from Duskreach and the four
+patches are in "Andy's answers and the patches" at the end, which overrides the roadmap and recommendations above.**
 
 ## Where the ideas come from, and the licence
 
@@ -268,3 +269,121 @@ whale ✓; a scene introduction like the gif (roadmap 1 and 4) ✓; for every ar
 - How Iris shaderpacks or Cirrus would treat a new cloud floor.
 - What falling below the Aether's floor does today in a world that isn't stacked.
 - Nothing was built or played.
+
+---
+
+## Andy's answers and the patches (2026-11-30)
+
+**Answers** (his words in quotes):
+1. Slow falling: "drift no potion". Roadmap 2 as drafted, option B(b).
+2. Cloud layer: "just the cloud sea, but the visual of endless clouds while looking down from the aether is what im
+   after." Roadmap 3, and nothing in the Overworld.
+3. Light: "real time". No golden-hour override (roadmap 4 is dropped).
+4. Name: "yes it should appear in handwriting". The place's name is written at the end of the film in the journal's
+   hand. (Unlike boss intros, which stay wordless.)
+5. Areas: "anything that is entered in the 'places youve visted' area of the journal". That is exactly what
+   `JournalLog.note` writes to `PLACES` (the "places" entry on the quests page). Nothing more, nothing less: roadmap 5
+   (logging our own ruins) is **not** part of this ask.
+6. How often: "first of each kind". One film per structure id. Later places of the same kind get nothing.
+7. Music: "track per kind".
+8. Licence: Andy rules that the author published both mods for everyone to use, and the "All rights reserved" lines
+   in the jars are to be disregarded. **We use Duskreach's whale model and boss fight, with credit.** (Recorded in
+   Decisions.md. The jars' own text still says All Rights Reserved: it's Andy's call and it's written down.)
+
+### Patch 1: Place films (Kingdoms)
+- New `films/PlaceIntros` (main) beside `BossIntros`, in its style. When `JournalLog.note` writes a new place whose
+  structure id has no film yet (`SEEN` by structure id, kept through death), the player gets an offer with the id, the
+  structure's bounding box (from the `StructureStart`) and its name. It's marked seen only when the client says the
+  film began. No harm while it plays, a hit ends it. It waits while hostiles are near or a boss bar is up, then offers
+  again. Ops: `/kingdom placeintro` replays the nearest place's film, `/kingdom placeintro reset` forgets them.
+- New `client/films/PlaceIntroClient` beside `BossIntroClient`: one 8-10 s establishing drift. It starts high and wide
+  on the far side of the box, swings slowly round on one side of the line, and settles behind the player's shoulder
+  looking in. Bars, the HUD list, skip, `WALL_MARGIN` and a sweep along the path keep it out of terrain. Every point
+  stays inside the client's view distance. A covered or underground place (most of its box below the surface) gets a
+  low push-in on its entrance instead of the aerial shot. The light is the real time of day.
+- **The name in handwriting:** as the bars start to go, the place's name is written on, letter by letter, low on the
+  third, in the journal's ink colour (`ScrapScreen.INK`, 0x2B1A0C, lightened to read on the picture). **We have no
+  handwriting font:** the journal and the scrap draw the game's own font in ink (`ScrapScreen.java:58`). The only
+  custom fonts are Kitchen's `pips` and the illager glyphs (`IllagerTongue.GLYPHS`, the game's `alt`). So this
+  patch adds a bitmap font `jaymoskingdoms:hand` (a `font/hand.json` provider). It's drawn by our own tool, or made
+  from a font under the OFL, credited. The journal's own pages may switch to it later (ask Andy, not in this patch).
+- **A track per kind:** `PlaceIntroClient` asks `SceneMusic` for the kind's own track. Map structure ids (or tags) to
+  the game's own soundtrack in `sounds.json` (as `scene_music.aerwhale` points at Featherfall: nothing copied).
+  Any kind not in the map falls back to the music of the biome the place stands in, never a random disc. That still
+  gives each kind its own sound. The map is a data file a pack can extend.
+- Check: build; codemap; `/kingdom placeintro` on a village; seen once per kind.
+
+### Patch 2: The drift (Powers)
+- New `aether/cloudsea/SkyDrift`. In the Aether and Cloud Sea bands of a stacked world (and in `jaymospowers:aether`
+  as a dimension of its own), a player falling with open air under them for `DRIFT_DEPTH` blocks has their fall speed
+  eased down to a cap like Slow Falling's. No effect and no icon. Fall distance is reset so the landing never hurts.
+  Elytra, flight powers, riding and the Wind power's own flight are left alone.
+- Client: `CloudSeaWind` gets a rising wind and a slow camera sway while you drift (no FOV change, Andy's film rule
+  applies to play too).
+- Safety net: in the Aether as its own dimension, falling under the islands' floor puts you back on your last safe
+  ground, with "caught by the clouds" told without words (a soft sound and a white fade). That's Duskreach's
+  `FallRescue` idea. In a stacked world the overcast catches you as now.
+- Check: build; walk off an island in a stacked test world.
+
+### Patch 3: Endless clouds from the Aether (Powers client)
+- New `client/aether/CloudFloor`. Past the block overcast's edge, a far floor of heaped cloud at the overcast's
+  height, out to the horizon. It's lit by the sun's real colour (white at noon, gold at sunset, blue-grey at night)
+  and drawn only while `AetherVeil` says the camera is above the overcast. **Option (b) first** (a mesh in the
+  `CloudDecks` style). If it doesn't read like the gif, port Duskreach's sky pass (`DuskSkyRenderer`,
+  `DuskPipelines`) under Andy's licence ruling, with credit. Check every 26.3 render call with the
+  `minecraft-26-3-api` skill. Off in low-end mode. Leave room for shaderpacks.
+- Check: build; screenshots from an island at noon and at dusk for Andy.
+
+### Patch 4: Halcyon and Malgrin, from Duskreach (Powers, the Aether)
+What Duskreach has (from its jar, `duskreach-1.0.0.jar`, SHA-256 `30b86e46...564d`). It ships compiled only, so the
+code has to be decompiled (Vineflower) and re-homed:
+- `entity/SkyWhale`: a 50-block whale (`WhaleBody.LENGTH`). Modes: wander, called, docked, boss, freed. Moves: roll
+  and dive. Its shape is worked out in code (`WhaleBody`: half-height, half-width and back-top along its length).
+  `WhaleDeck` adds the back as collision shapes through an `EntityMixin`, so players walk on it and are carried.
+- `client/render/voxel/WhaleModel` (+ `VoxelMesh`, `Mats`): the whale built as a voxel mesh in code (body, two fins,
+  flukes, saddle). `MalgrinModel` is the same for the parasite.
+- `entity/Malgrin` (300 HP): the Many-Eyed, a parasite rooted in the whale's back. Phases: dormant, reveal, **the
+  eyes** (strike the glowing eyes), **the whale fights** (it rolls and dives, crouch to grip), **the crown** (the
+  great eye opens for a moment, crystal rain, spawned young), then dying. Attacks: slam, bolt (`CrystalShard`), spawn,
+  rain, command (makes the whale roll).
+- `boss/WhaleDirector`: the bell (`WhaleBellBlock`, rung with a glimmer heart) calls the whale, the fight is staged,
+  and once freed the whale answers the **whalesong horn** and can be ridden ("look to steer, forward to swim, jump
+  to climb, sprint to soar").
+- `client/Cutscenes`: films for the reveal, the victory, the ending and the arrival. Sounds: whale song, groans,
+  freed, whoosh, the bell, and a boss track (`music/duskreach/boss1.ogg`).
+
+How it goes into ours:
+- Package `com.jaymospowers.aether.halcyon` (main) and `client/aether/halcyon` (client). Our ids and our lang. The
+  sounds and the boss track are carried over under Andy's ruling, credited in `docs/licenses/` and the change note.
+- **Where:** the Aether's open sky, never the Cloud Sea ("Nothing lives in the Cloud Sea but the steam towns"). The
+  fight runs over the overcast, so whoever is thrown off **drifts down (patch 2) and is caught**, and the fight goes
+  on when they climb back. That's Duskreach's "Back for more?".
+- **The bell:** in each sky town's plaza (Lore.md: "a bell on a paved plaza"), not a new block in the wild. What it
+  takes to ring for the whale: Q-W2.
+- **The films** go through our own film system, not Duskreach's `Cutscenes`. Halcyon's first sight is a boss intro
+  (`BossIntros.GREAT` tag). Malgrin's reveal and the victory follow Andy's rules (bars, 180 degrees, thirds, no FOV,
+  music fading with the bars).
+- **Clipping (Andy's complaint about Evenfall's whale):** before anything else, check Duskreach's deck in multiplayer
+  on the Deck server. A player standing on the back while it rolls must stay on it and never sink in. If it fails,
+  fix the deck shapes, don't ship it.
+- A boss bar, as our other Aether bosses have. It drops what Andy picks (Q-W4).
+- Check: build; codemap; `/summon` the whale in a test world; fight it through once.
+
+**Questions for Andy (the whale):**
+- Q-W1: Halcyon and Malgrin keep their names (recommended), or ours?
+- Q-W2: what rings the bell for the whale: an Aether item (Duskreach's "glimmer heart" has no match in our Aether.
+  The nearest are a zanite gemstone or gravitite), or a Sky Crown shard (recommended if Malgrin is tied to the crown, see Q-W3)?
+- Q-W3: Malgrin says "I was a crown before I was a crawler". Tie it to the Sky Crown that broke when the remnants fell
+  (a seventh piece that took root in the oldest whale), or leave it untold (recommended: lore is found, not stated)?
+- Q-W4: Malgrin talks all through the fight (taunts, lines at each phase). Keep the lines, rewritten in our voice by
+  Quill (recommended), or make it wordless like our boss intros?
+- Q-W5: once freed, can every player who took part ride Halcyon with the horn, or only the one who freed it?
+
+### Lore placement for the whale (also appended to Lore.md as (new))
+
+> **The oldest whale** (new) (Claude's placement for Duskreach's sky whale, 2026-11-30; for Andy to approve). Among the
+> aerwhales one is older than the sky villages, longer than three of the others nose to tail, and slow. The sky folk
+> call her **Halcyon**. The sky whalers will not throw at her. Something has taken root in her back, a knot of grey
+> hide and many eyes, and where it is rooted she does not go where she likes. The sky towns' bells were hung, the
+> old folk say, to call her down while she still came for them. Anyone who has stood on her back over the overcast
+> says the thing in it talks, and that it calls itself **Malgrin**.
