@@ -29,7 +29,6 @@ kanban-plugin: board
 
 ## In review
 
-- [ ] [[Agents/evenfall-picks|evenfall-picks]] · 💻 Odysseus · in-review
 
 
 ## Needs Andy
