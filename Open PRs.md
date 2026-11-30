@@ -1,9 +1,9 @@
 ---
-updated: 2026-11-29 22:43
+updated: 2026-11-29 23:49
 ---
 # Open PRs
 
-11 open, as of 2026-11-29 22:43. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+11 open, as of 2026-11-29 23:49. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#2209](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2209) Structures 1: siege camps spawn in groups; muster period; supply-dependent sieges; victor takes all
@@ -37,7 +37,7 @@ Andy merges only on "merge", one at a time.
 - **Agent:** no agent note
 
 ## [#2280](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2280) Hand of God: Celestial Hold and Celestial Turn
-- **Branch:** `claude/small-armies-picks-4` · **Updated:** 2026-11-27 (2 days ago)
+- **Branch:** `claude/small-armies-picks-4` · **Updated:** 2026-11-27 (3 days ago)
 - **Checks:** ✅ 5 passed
 - **Agent:** no agent note
 
@@ -56,7 +56,7 @@ Andy merges only on "merge", one at a time.
 - **Checks:** ❌ failing: Change notes, libs jars, item models
 - **Agent:** no agent note
 
-## [#2407](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2407) Harness metal and mail worn over costumes
-- **Branch:** `claude/harness-over-costume` · **Updated:** 2026-11-30 (today)
-- **Checks:** ✅ 5 passed
+## [#2410](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2410) Kingdoms: falling block sounds by material, speed and fall distance
+- **Branch:** `claude/determined-einstein-tx0vr4` · **Updated:** 2026-11-30 (today)
+- **Checks:** ⏳ 1 of 4 running
 - **Agent:** no agent note
