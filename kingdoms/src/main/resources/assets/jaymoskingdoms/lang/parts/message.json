@@ -680,7 +680,6 @@
   "message.jaymoskingdoms.bounty.stale_notice": "That bounty is over. No one will pin this notice up again.",
   "message.jaymoskingdoms.bounty.not_here": "This notice is for another realm's board.",
   "message.jaymoskingdoms.bounty.gave_up": "You pin the notice back up and give up the hunt for %s.",
-  "message.jaymoskingdoms.bounty.posted": "%s has put a price on %s's head: %s.",
   "message.jaymoskingdoms.bounty.yourself": "You can't hunt yourself.",
   "message.jaymoskingdoms.bounty.taken": "Someone else is already on this one.",
   "message.jaymoskingdoms.bounty.full": "You can hunt only %s bounties at once.",

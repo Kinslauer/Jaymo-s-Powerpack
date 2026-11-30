@@ -94,6 +94,9 @@ public final class Theft {
 	/** The chance a theft nobody saw is noticed at all (later); otherwise it goes unnoticed. */
 	static final float NOTICE_CHANCE = 0.3F;
 	static final int REP_UNSEEN = -3;
+	/** Folk talk of goods gone missing from their stores for this many days after; lines of each kind of talk. */
+	static final long MISSING_TALK_DAYS = 3L;
+	static final int GOSSIP_LINES = 3;
 	/** A gift to storage: a point of reputation (and standing) per this many items, at most this much a day per faction. */
 	static final int GIFT_ITEMS_PER_POINT = 8, GIFT_DAILY_CAP = 25;
 	/** Witnesses' cries are heard this far. */
@@ -171,6 +174,10 @@ public final class Theft {
 			this.cry = cry;
 		}
 	}
+
+	/** Faction id → the last day goods were found missing from its stores (a theft nobody saw). On the overworld. */
+	static final AttachmentType<Map<String, Long>> MISSING = AttachmentRegistry.create(JaymosKingdoms.id("goods_missing"),
+		builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, Codec.LONG)));
 
 	/** Per player: faction id → game time their guards stop hunting them (outlaws have the longest). Saved. */
 	static final AttachmentType<Map<String, Long>> WANTED = AttachmentRegistry.create(JaymosKingdoms.id("wanted"),
@@ -774,15 +781,40 @@ public final class Theft {
 		// (0.7.509) the Ash Whisperer's Short Memories
 		long until = level.getGameTime() + Blessings.wantedTicks(player, w == Weight.HEAVY ? OUTLAW_TICKS : HUNT_TICKS);
 		markWanted(player, f.id(), until);
+		// no chat line: they hear the town gossiping about them by name (or by the mask's), next time two of its folk are near
+		gossip(player, f, w == Weight.HEAVY ? "outlaw" : "wanted", Component.translatable("recall.jaymoskingdoms.crime." + cry));
 		if (w == Weight.HEAVY) {
-			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.theft.outlaw", f.name(), Math.max(1L, (until - level.getGameTime()) / 24000L))
-				.withStyle(ChatFormatting.DARK_RED));
 			// word of it goes down the King's Roads to the towns beyond
 			CrimeWord.road(level, player, f, cry);
 		}
 		// (0.7.125) a price on their head (or their mask's)
 		Bounties.crimeBy(player, level, f, w == Weight.HEAVY, cry);
 		pursue(level, f, player);
+	}
+
+	/**
+	 * Two of {@code f}'s folk gossip about {@code player}, by the name {@code f} knows them by (a mask's, if masked), over
+	 * {@code what} they did: a line and a reply of {@code talk.jaymoskingdoms.crime_gossip.<kind>}.
+	 */
+	static void gossip(ServerPlayer player, Faction f, String kind, Component what) {
+		Component name = Identities.nameTo(player, f.id());
+		net.minecraft.util.RandomSource random = player.getRandom();
+		Overheard.gossip(player, f.id(), List.of(
+			Component.translatable("talk.jaymoskingdoms.crime_gossip." + kind + "." + random.nextInt(GOSSIP_LINES), name, what, f.name()),
+			Component.translatable("talk.jaymoskingdoms.crime_gossip." + kind + ".reply." + random.nextInt(GOSSIP_LINES), name, what, f.name())));
+	}
+
+	/** What {@code f}'s folk say of goods gone missing from their stores, for a few days after it's noticed; else null. */
+	static @Nullable Component missingTalk(ServerLevel level, @Nullable Faction f, net.minecraft.util.RandomSource random) {
+		if (f == null) {
+			return null;
+		}
+		Long last = level.getServer().overworld().getAttachedOrElse(MISSING, Map.<String, Long>of()).get(Integer.toString(f.id()));
+		long day = Math.floorDiv(level.getServer().overworld().getOverworldClockTime(), 24000L);
+		if (last == null || day - last > MISSING_TALK_DAYS) {
+			return null;
+		}
+		return Component.translatable("talk.jaymoskingdoms.crime_gossip.missing.rumour." + random.nextInt(GOSSIP_LINES));
 	}
 
 	/**
@@ -983,10 +1015,18 @@ public final class Theft {
 			it.remove();
 			ServerPlayer player = server.getPlayerList().getPlayer(n.player());
 			Faction f = Factions.get(server, n.faction());
+			if (f != null) {
+				// no chat line: the town talks of it, in idle talk and when asked for rumours (missingTalk)
+				Map<String, Long> missing = new HashMap<>(server.overworld().getAttachedOrElse(MISSING, Map.<String, Long>of()));
+				missing.put(Integer.toString(f.id()), Math.floorDiv(server.overworld().getOverworldClockTime(), 24000L));
+				server.overworld().setAttached(MISSING, Map.copyOf(missing));
+			}
 			if (player != null && f != null) {
 				Reputation.change(player, f, REP_UNSEEN);
 				Approaches.suspect(player, f.id(), now);
-				player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.theft.noticed", f.name()).withStyle(ChatFormatting.GRAY));
+				Overheard.gossip(player, f.id(), List.of(
+					Component.translatable("talk.jaymoskingdoms.crime_gossip.missing." + server.overworld().getRandom().nextInt(GOSSIP_LINES)),
+					Component.translatable("talk.jaymoskingdoms.crime_gossip.missing.reply." + server.overworld().getRandom().nextInt(GOSSIP_LINES))));
 			}
 		}
 		// the hunt

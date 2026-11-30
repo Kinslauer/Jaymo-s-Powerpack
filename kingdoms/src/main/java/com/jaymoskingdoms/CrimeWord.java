@@ -36,8 +36,8 @@ import org.jspecify.annotations.Nullable;
  * wronged, a day for every {@link #ROAD_BLOCKS_A_DAY} blocks between them (at least {@link #ROAD_MIN_TICKS}): its folk think
  * less of you and will ask about it ({@link Approaches#suspect}).</li>
  * </ul>
- * The player is never told in chat that they've been reported: they find out from the runner's cry, the gossip, and the law
- * when it comes for them.
+ * The player is never told in chat that they've been reported: they find out from the runner's cry, townsfolk gossiping about
+ * them by name ({@link Theft#gossip}), a copy of a bounty notice by post, and the law when it comes for them.
  * Runners, tales and road news are not saved: a restart lets them go.
  */
 final class CrimeWord {
@@ -358,7 +358,8 @@ final class CrimeWord {
 			}
 			Reputation.change(player, to, ROAD_REP);
 			Approaches.suspect(player, to.id(), now);
-			// (no word to the player: they find out from how its folk treat them)
+			// (no word to the player: they find out from how its folk treat them, and hear them gossip of it)
+			Theft.gossip(player, to, "road", from.name());
 		}
 	}
 

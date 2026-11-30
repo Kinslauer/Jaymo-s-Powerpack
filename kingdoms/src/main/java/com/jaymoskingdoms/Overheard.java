@@ -75,11 +75,15 @@ final class Overheard {
 	static final AttachmentType<List<Talk>> TALK = AttachmentRegistry.create(JaymosKingdoms.id("town_talk"),
 		builder -> builder.persistent(Talk.CODEC.listOf()).copyOnDeath());
 
-	/** A scene two of a town owe a player ({@link #owe}): whose town, and its lines. */
-	record Owed(int faction, List<String> lines) {
+	/**
+	 * A scene two of a town owe a player ({@link #owe}): whose town, and its lines ({@code a|words}); or, for gossip about
+	 * the player ({@link #gossip}), its lines as words to translate, said by each of the two in turn.
+	 */
+	record Owed(int faction, List<String> lines, List<Component> said) {
 		static final Codec<Owed> CODEC = RecordCodecBuilder.create(i -> i.group(
 				Codec.INT.fieldOf("faction").forGetter(Owed::faction),
-				Codec.STRING.listOf().fieldOf("lines").forGetter(Owed::lines))
+				Codec.STRING.listOf().fieldOf("lines").forGetter(Owed::lines),
+				ComponentSerialization.CODEC.listOf().optionalFieldOf("said", List.of()).forGetter(Owed::said))
 			.apply(i, Owed::new));
 	}
 
@@ -88,13 +92,17 @@ final class Overheard {
 	/** At most this many owed scenes are kept. */
 	static final int OWED_MOST = 8;
 
+	/** One line of a scene: who says it ({@code a} or {@code b}), and the words. */
+	private record Line(String who, Component words) {
+	}
+
 	private static final class Scene {
 		final Villager a, b;
-		final List<String[]> lines;
+		final List<Line> lines;
 		int line = -1, next;
 		final int until;
 
-		Scene(Villager a, Villager b, List<String[]> lines, int now) {
+		Scene(Villager a, Villager b, List<Line> lines, int now) {
 			this.a = a;
 			this.b = b;
 			this.lines = lines;
@@ -150,7 +158,25 @@ final class Overheard {
 			return;
 		}
 		List<Owed> owed = new ArrayList<>(player.getAttachedOrElse(OWED, List.of()));
-		owed.add(new Owed(faction, lines));
+		owed.add(new Owed(faction, lines, List.of()));
+		trimAndKeep(player, owed);
+	}
+
+	/**
+	 * Two of settlement {@code faction} gossip about {@code player} (or what was done there) where they can hear, when two
+	 * of them are next near: {@code said} is said by each of the two in turn. How word of a crime reaches the one who did it
+	 * (Theft, CrimeWord), rather than a line of chat.
+	 */
+	static void gossip(ServerPlayer player, int faction, List<Component> said) {
+		if (said.isEmpty()) {
+			return;
+		}
+		List<Owed> owed = new ArrayList<>(player.getAttachedOrElse(OWED, List.of()));
+		owed.add(new Owed(faction, List.of(), List.copyOf(said)));
+		trimAndKeep(player, owed);
+	}
+
+	private static void trimAndKeep(ServerPlayer player, List<Owed> owed) {
 		while (owed.size() > OWED_MOST) {
 			owed.remove(0);
 		}
@@ -180,12 +206,15 @@ final class Overheard {
 					if (a == b || a.distanceToSqr(b) > PAIR_RANGE * PAIR_RANGE) {
 						continue;
 					}
-					List<String[]> lines = new ArrayList<>();
+					List<Line> lines = new ArrayList<>();
 					for (String line : o.lines()) {
 						int bar = line.indexOf('|');
 						if (bar > 0) {
-							lines.add(new String[] {line.substring(0, bar), line.substring(bar + 1)});
+							lines.add(new Line(line.substring(0, bar), Component.literal(line.substring(bar + 1))));
 						}
+					}
+					for (int i = 0; i < o.said().size(); i++) {
+						lines.add(new Line(i % 2 == 0 ? "a" : "b", o.said().get(i)));
 					}
 					if (!lines.isEmpty()) {
 						SCENES.add(new Scene(a, b, lines, tick));
@@ -319,12 +348,12 @@ final class Overheard {
 			if (!straight && !(suits(ja, b) && suits(jb, a))) {
 				continue;
 			}
-			List<String[]> lines = new ArrayList<>();
+			List<Line> lines = new ArrayList<>();
 			JsonElement raw = scene.get("lines");
 			if (raw instanceof JsonArray array) {
 				for (JsonElement line : array) {
 					if (line instanceof JsonArray pair && pair.size() == 2) {
-						lines.add(new String[] {pair.get(0).getAsString(), pair.get(1).getAsString()});
+						lines.add(new Line(pair.get(0).getAsString(), Component.literal(pair.get(1).getAsString())));
 					}
 				}
 			}
@@ -397,10 +426,11 @@ final class Overheard {
 		if (s.line >= s.lines.size()) {
 			return false;
 		}
-		String[] line = s.lines.get(s.line);
-		Villager speaker = line[0].equals("b") ? s.b : s.a;
-		String words = line[1];
-		Speech.say(level, speaker, Component.literal(words), Speech.WHITE, HEARD);
+		Line line = s.lines.get(s.line);
+		Villager speaker = line.who().equals("b") ? s.b : s.a;
+		// (a line to translate reads as its key here: it only times the line and picks the gesture, and a key gets the plain one)
+		String words = line.words().getString();
+		Speech.say(level, speaker, line.words(), Speech.WHITE, HEARD);
 		// a voice and a small gesture to go with it: a shake of the head for a no, a nod's sound for a question answered, a hand for the rest
 		String low = words.toLowerCase(java.util.Locale.ROOT);
 		if (low.startsWith("no") || low.startsWith("never") || low.startsWith("not ")) {
