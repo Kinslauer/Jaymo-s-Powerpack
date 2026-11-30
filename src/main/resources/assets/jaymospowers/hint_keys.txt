@@ -2,6 +2,7 @@
 # the line over the hotbar, each is shown as a tip card in the top right (client.hud.HintCards). One translation key a
 # line; Kingdoms' and Kitchen's keys are here too. A line not listed stays on the action bar.
 cafe.jaymoskingdoms.placed
+captive.jaymoskingdoms.cut_in_arms
 captive_tip.jaymoskingdoms.cell
 captive_tip.jaymoskingdoms.cell_door
 captive_tip.jaymoskingdoms.cell_out

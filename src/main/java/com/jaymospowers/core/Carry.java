@@ -378,6 +378,14 @@ public final class Carry {
 	 */
 	public static final List<java.util.function.Predicate<Entity>> BOUND_CHECKS = new ArrayList<>();
 
+	/**
+	 * Andy (2026-11-29, a hogtied player lifted): "you should be able to cut them out, it should activate as soon as you lift
+	 * them". Asked first of each beat of plain right-click held while carrying someone in your arms (not dragging): one that
+	 * takes it (Jaymo's Kingdoms' lasso cuts a tied body free with a blade, by reflection) does its beat and says true, and
+	 * the hold is not a setting down or a drop.
+	 */
+	public static final List<java.util.function.BiPredicate<ServerPlayer, Entity>> HELD_USES = new ArrayList<>();
+
 	/** Whether {@code entity} is tied hand and foot ({@link #BOUND_CHECKS}). */
 	public static boolean bound(Entity entity) {
 		for (java.util.function.Predicate<Entity> check : BOUND_CHECKS) {
@@ -1149,6 +1157,19 @@ public final class Carry {
 				}
 			}
 			return;
+		}
+		if (!toss) {
+			// (Andy, 2026-11-29) a hold someone else takes: cutting a tied body free in your arms
+			for (java.util.function.BiPredicate<ServerPlayer, Entity> use : HELD_USES) {
+				try {
+					if (use.test(carrier, entry.carried)) {
+						SETTING_DOWN.remove(carrier.getUUID());
+						return;
+					}
+				} catch (RuntimeException e) {
+					JaymosPowers.LOGGER.warn("A carry's held use failed for {}", entry.carried, e);
+				}
+			}
 		}
 		if (!toss && keptSafe(entry.carried) && !settingDown(carrier, entry)) {
 			// (Andy, 2026-11-27: "you shouldnt be able to drop them") a person is set down with a held right-click, feet on the ground

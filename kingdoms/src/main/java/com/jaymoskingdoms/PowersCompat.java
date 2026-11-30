@@ -4406,6 +4406,24 @@ public final class PowersCompat {
 	}
 
 	/**
+	 * Adds {@code use} to Powers' {@code Carry.HELD_USES}: each beat of right-click held while carrying someone in the arms is
+	 * offered to it first, and when it says true the hold is its own (not a setting down). Nothing happens without Powers (or
+	 * an older one).
+	 */
+	@SuppressWarnings("unchecked")
+	public static void carryHeldUse(java.util.function.BiPredicate<net.minecraft.server.level.ServerPlayer, net.minecraft.world.entity.Entity> use) {
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		try {
+			Object list = Class.forName("com.jaymospowers.core.Carry").getField("HELD_USES").get(null);
+			((java.util.List<java.util.function.BiPredicate<net.minecraft.server.level.ServerPlayer, net.minecraft.world.entity.Entity>>)list).add(use);
+		} catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' Carry.HELD_USES (older Powers?)", e);
+		}
+	}
+
+	/**
 	 * Adds {@code check} to Powers' {@code Carry.WILLING_CHECKS} (Andy, 2026-11-27: "you should be able to carry prisoners and
 	 * anyone willing"): someone it says is willing to be carried by that player can be lifted standing, as a player can.
 	 * Nothing happens without Powers (or an older one).
