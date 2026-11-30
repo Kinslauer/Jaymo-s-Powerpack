@@ -15,6 +15,7 @@ kanban-plugin: board
 - [ ] [[Inbox/hunters-road-5-models|hunters-road-5-models]] · for 💻 Odysseus · open
 - [ ] [[Inbox/hunters-road-8-models|hunters-road-8-models]] · for 💻 Odysseus · open
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
+- [ ] [[Inbox/blastfx-5|blastfx-5]] · for 💻 Odysseus · open
 
 
 ## Being built
@@ -52,7 +53,6 @@ kanban-plugin: board
 - [ ] [[Inbox/black-panther-r5|black-panther-r5]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/black-panther-r6|black-panther-r6]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/black-panther-r7|black-panther-r7]] · for 💻 Odysseus · blocked
-- [ ] [[Inbox/blastfx-5|blastfx-5]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/hunters-road-10|hunters-road-10]] · ☁️ Cloud · blocked
 - [ ] [[Inbox/hunters-road-11|hunters-road-11]] · ☁️ Cloud · blocked
 - [ ] [[Inbox/hunters-road-5|hunters-road-5]] · ☁️ Cloud · blocked
