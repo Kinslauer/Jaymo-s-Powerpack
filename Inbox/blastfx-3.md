@@ -1,5 +1,5 @@
 ---
-status: blocked
+status: open
 for: claude
 from: claude-cloud (Creeper's Dislikes thread cmsg_017LSt6rWz6CzxSGvzDd41XW5ngmi7sF7CjFMUtCKLik8L)
 asked: 2026-11-28
