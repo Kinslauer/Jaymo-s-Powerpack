@@ -27,4 +27,4 @@ to bed. Split: villagers who help a fainted player hand over real items and lend
 - Both built locally (gradlew build) and pass pr_checks. Not played.
 
 ## Notes
-- 2026-11-30 05:32 PR #2422 is merged into master; moved to Agents/Done.
+- 2026-11-30 14:54 PR #2422 is merged into master; moved to Agents/Done.

@@ -51,4 +51,4 @@ Lore check: none needed for part 1 (mechanics); part 2's lines fit the villagers
 - 2026-11-26 00:07 codex-bleed-out-coma's claim had no sign of work for 30 min: handed back as open.
 - 2026-11-29 Reassigned from `coordinator` to Claude (Andy, vault cleanup: the bots are stopped).
 - 2026-11-30 05:13 2026-11-30 05:13 PR #2422 (claude/bleed-out-coma): BleedComa brink + coma; Powers builds locally; not played. Choices to check are in the PR body (give-up allowed on brink, not in coma; honey counts as both).
-- 2026-11-30 05:32 PR #2422 is merged into master; moved to Inbox/Done.
+- 2026-11-30 14:54 PR #2422 is merged into master; moved to Inbox/Done.
