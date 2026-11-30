@@ -23,7 +23,7 @@ public final class PodLegs {
 	/** The chute slows the pod's fall to at most this (blocks a tick). */
 	public static final double CHUTE_SPEED = 0.3;
 	/** The chute's size (blocks) over the pod, and how high above it. */
-	static final double CHUTE_RADIUS = 1.6, CHUTE_HEIGHT = 3.4;
+	static final double CHUTE_RADIUS = 1.6, CHUTE_HEIGHT = 2.6;
 	/** Particles in the chute's rim a tick. */
 	static final int CHUTE_RIM = 8;
 

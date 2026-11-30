@@ -31,6 +31,8 @@ public final class TransformCopyingHumanoidModel<S extends HumanoidRenderState> 
         com.jaymospowers.client.WornPose.fit(source, renderState);
         // copy transforms to delegate
         copyTransforms(delegate, source);
+        // (jaymospowers) gloves and claws sit out over a sleeve of armour
+        com.jaymospowers.client.baubles.HandFit.apply(delegate, renderState);
     }
 
     private static void copyTransforms(HumanoidModel<?> delegate, HumanoidModel<?> source) {

@@ -88,59 +88,149 @@ public final class Scout {
 
 	private static @Nullable Pair<BlockPos, Holder<Structure>> findHere(ServerLevel level, HolderSet<Structure> wanted, BlockPos from, int rings,
 		Predicate<ChunkPos> skip, boolean requireUnreferenced) {
-		StructureManager structures = level.structureManager();
-		if (!structures.shouldGenerateStructures()) {
-			return null;
+		Search search = new Search(level, wanted, from, rings, skip, requireUnreferenced);
+		search.run(Long.MAX_VALUE);
+		return search.result;
+	}
+
+	/**
+	 * {@link #find(ServerLevel, HolderSet, BlockPos, int, Predicate)} done a little at a time ({@link #advance}), for a search
+	 * run on the server's tick. Each spot still in a village pool's draw is laid out in full to see which town wins it
+	 * ({@link PoolPick#winner}), every piece's ground sampled, and a ring of eight spacings holds 289 spots: done in one
+	 * go, the town waking's search held the server thread past its 60 s watchdog (crash 2026-11-29 20:17, Steam Deck).
+	 * Spread over ticks it gives the same answer: the spots are taken nearest first, and the search stops at the first hit.
+	 */
+	public static final class Search {
+		private final ServerLevel level;
+		private final HolderSet<Structure> wanted;
+		private final BlockPos from;
+		private final int rings;
+		private final Predicate<ChunkPos> skip;
+		private final boolean requireUnreferenced;
+		private @Nullable List<Spot> spots;
+		private Stacked.@Nullable Ground ground;
+		private net.minecraft.world.level.biome.Climate.@Nullable Sampler climate;
+		private int next;
+		private boolean done;
+		private @Nullable Pair<BlockPos, Holder<Structure>> result;
+
+		private Search(ServerLevel level, HolderSet<Structure> wanted, BlockPos from, int rings, Predicate<ChunkPos> skip, boolean requireUnreferenced) {
+			this.level = level;
+			this.wanted = wanted;
+			this.from = from;
+			this.rings = rings;
+			this.skip = skip;
+			this.requireUnreferenced = requireUnreferenced;
 		}
-		Stacked.Ground ground = Stacked.overworldGround(level);
-		ChunkGeneratorStructureState state = ground.structures();
-		// the structures that share a placement are looked at together, as vanilla does
-		Map<StructurePlacement, Set<Holder<Structure>>> byPlacement = new LinkedHashMap<>();
-		for (Holder<Structure> structure : wanted) {
-			for (StructurePlacement placement : state.getPlacementsForStructure(structure)) {
-				// (the concentric rings of strongholds aren't searched: no start needs one)
-				if (placement instanceof RandomSpreadStructurePlacement) {
-					byPlacement.computeIfAbsent(placement, p -> new LinkedHashSet<>()).add(structure);
+
+		/** Whether it has finished: found ({@link #result}) or looked everywhere. */
+		public boolean done() {
+			return this.done;
+		}
+
+		/** What it found, once {@link #done}: the start's place and which structure, or null for none. */
+		public @Nullable Pair<BlockPos, Holder<Structure>> result() {
+			return this.result;
+		}
+
+		/**
+		 * Looks at spots for about {@code budgetNanos} (at least one spot, which may take longer: a single draw is laid out
+		 * whole), in the Overworld's band of a One Dimension world as {@link #find} does. True once it's {@link #done}.
+		 */
+		public boolean advance(long budgetNanos) {
+			if (this.done) {
+				return true;
+			}
+			Stacked.searchingOverworld(this.level, () -> {
+				run(budgetNanos);
+				return null;
+			});
+			return this.done;
+		}
+
+		private void run(long budgetNanos) {
+			long start = System.nanoTime();
+			if (this.spots == null && !prepare()) {
+				this.done = true;
+				return;
+			}
+			List<Spot> all = this.spots;
+			while (this.next < all.size()) {
+				Spot spot = all.get(this.next++);
+				if (test(spot)) {
+					this.done = true;
+					return;
+				}
+				if (System.nanoTime() - start >= budgetNanos) {
+					return;
 				}
 			}
+			this.done = true;
 		}
-		if (byPlacement.isEmpty()) {
-			return null;
-		}
-		ChunkPos origin = ChunkPos.containing(from);
-		List<Spot> spots = new ArrayList<>();
-		for (Map.Entry<StructurePlacement, Set<Holder<Structure>>> e : byPlacement.entrySet()) {
-			RandomSpreadStructurePlacement spread = (RandomSpreadStructurePlacement)e.getKey();
-			int spacing = spread.spacing();
-			List<Holder<Structure>> kinds = List.copyOf(e.getValue());
-			for (int dx = -rings; dx <= rings; dx++) {
-				for (int dz = -rings; dz <= rings; dz++) {
-					ChunkPos chunk = spread.getPotentialStructureChunk(state.getLevelSeed(), origin.x() + dx * spacing, origin.z() + dz * spacing);
-					spots.add(new Spot(chunk, spread, kinds, chunk.distanceSquared(origin)));
+
+		/** The spots to look at, nearest first. False if there are none (no structures here, or none of these placed by spacing). */
+		private boolean prepare() {
+			StructureManager structures = this.level.structureManager();
+			if (!structures.shouldGenerateStructures()) {
+				return false;
+			}
+			this.ground = Stacked.overworldGround(this.level);
+			ChunkGeneratorStructureState state = this.ground.structures();
+			// the structures that share a placement are looked at together, as vanilla does
+			Map<StructurePlacement, Set<Holder<Structure>>> byPlacement = new LinkedHashMap<>();
+			for (Holder<Structure> structure : this.wanted) {
+				for (StructurePlacement placement : state.getPlacementsForStructure(structure)) {
+					// (the concentric rings of strongholds aren't searched: no start needs one)
+					if (placement instanceof RandomSpreadStructurePlacement) {
+						byPlacement.computeIfAbsent(placement, p -> new LinkedHashSet<>()).add(structure);
+					}
 				}
 			}
-		}
-		spots.sort(Comparator.comparingInt(Spot::distance));
-		ChunkGenerator generator = ground.generator();
-		RandomState random = ground.randomState();
-		net.minecraft.world.level.biome.Climate.Sampler climate = null;
-		for (Spot spot : spots) {
-			if (skip.test(spot.chunk())) {
-				continue;
+			if (byPlacement.isEmpty()) {
+				return false;
 			}
+			ChunkPos origin = ChunkPos.containing(this.from);
+			List<Spot> found = new ArrayList<>();
+			for (Map.Entry<StructurePlacement, Set<Holder<Structure>>> e : byPlacement.entrySet()) {
+				RandomSpreadStructurePlacement spread = (RandomSpreadStructurePlacement)e.getKey();
+				int spacing = spread.spacing();
+				List<Holder<Structure>> kinds = List.copyOf(e.getValue());
+				for (int dx = -this.rings; dx <= this.rings; dx++) {
+					for (int dz = -this.rings; dz <= this.rings; dz++) {
+						ChunkPos chunk = spread.getPotentialStructureChunk(state.getLevelSeed(), origin.x() + dx * spacing, origin.z() + dz * spacing);
+						found.add(new Spot(chunk, spread, kinds, chunk.distanceSquared(origin)));
+					}
+				}
+			}
+			found.sort(Comparator.comparingInt(Spot::distance));
+			this.spots = found;
+			return true;
+		}
+
+		/** Whether one of the structures wanted starts at {@code spot} (then {@link #result} says which). */
+		private boolean test(Spot spot) {
+			if (this.skip.test(spot.chunk())) {
+				return false;
+			}
+			Stacked.Ground ground = this.ground;
+			ChunkGeneratorStructureState state = ground.structures();
 			// the cheap placement cut (frequency, exclusion zone) comes before any sampling: spacing-1 sets (buried treasure,
 			// mineshafts) have thousands of candidates and almost none pass. A start already stored where the cut now fails
 			// (a pack changed the frequency after the world made it) isn't found; that needs a data change on a made world.
 			if (!spot.placement().isStructureChunk(state, spot.chunk().x(), spot.chunk().z())) {
-				continue;
+				return false;
 			}
+			ChunkGenerator generator = ground.generator();
+			RandomState random = ground.randomState();
+			StructureManager structures = this.level.structureManager();
 			int x = spot.chunk().getMinBlockX() + 8, z = spot.chunk().getMinBlockZ() + 8;
 			Holder<Biome> biome = null;
 			Set<Holder<Biome>> column = null;
 			for (Holder<Structure> structure : spot.structures()) {
 				if (biome == null) {
 					int y = generator.getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, ground.heights(), random) + ground.shift();
-					biome = level.getUncachedNoiseBiome(net.minecraft.core.QuartPos.fromBlock(x), net.minecraft.core.QuartPos.fromBlock(y), net.minecraft.core.QuartPos.fromBlock(z));
+					biome = this.level.getUncachedNoiseBiome(net.minecraft.core.QuartPos.fromBlock(x), net.minecraft.core.QuartPos.fromBlock(y),
+						net.minecraft.core.QuartPos.fromBlock(z));
 				}
 				// (an underground structure starts at its own depth, not under the surface: ancient cities are in the deep dark)
 				if (!structure.value().biomes().contains(biome)) {
@@ -148,36 +238,43 @@ public final class Scout {
 						continue;
 					}
 					if (column == null) {
-						column = columnBiomes(level, ground, x, z);
+						column = columnBiomes(this.level, ground, x, z);
 					}
 					if (column.stream().noneMatch(structure.value().biomes()::contains)) {
 						continue;
 					}
 				}
-				StructureCheckResult result = structures.checkStructurePresence(spot.chunk(), structure.value(), spot.placement(), requireUnreferenced);
+				StructureCheckResult result = structures.checkStructurePresence(spot.chunk(), structure.value(), spot.placement(), this.requireUnreferenced);
 				// START_PRESENT: made already; CHUNK_LOAD_NEEDED: vanilla's check says one could be made there (the chunk isn't
 				// made yet), which in a set of many (the shared village pool) only means it's in the draw: it counts only if it
 				// wins it (PoolPick; at the Deck's first start most woken villages had "no town started there")
 				if (result == StructureCheckResult.START_PRESENT) {
-					return Pair.of(spot.placement().getLocatePos(spot.chunk()), structure);
+					this.result = Pair.of(spot.placement().getLocatePos(spot.chunk()), structure);
+					return true;
 				}
 				if (result == StructureCheckResult.CHUNK_LOAD_NEEDED) {
-					if (climate == null) {
-						climate = random.createClimateSampler(net.minecraft.world.level.levelgen.densityfunction.SamplerContext.builder().enableCaches().build());
+					if (this.climate == null) {
+						this.climate = random.createClimateSampler(net.minecraft.world.level.levelgen.densityfunction.SamplerContext.builder().enableCaches().build());
 					}
-					Holder<Structure> winner = PoolPick.winner(level.registryAccess(), level.getServer().getStructureTemplateManager(), ground, climate,
-						spot.chunk(), spot.placement());
+					Holder<Structure> winner = PoolPick.winner(this.level.registryAccess(), this.level.getServer().getStructureTemplateManager(), ground,
+						this.climate, spot.chunk(), spot.placement());
 					for (Holder<Structure> wantedHere : spot.structures()) {
 						if (winner != null && winner.value() == wantedHere.value()) {
-							return Pair.of(spot.placement().getLocatePos(spot.chunk()), wantedHere);
+							this.result = Pair.of(spot.placement().getLocatePos(spot.chunk()), wantedHere);
+							return true;
 						}
 					}
 					// a structure not asked for wins this spot's draw
-					break;
+					return false;
 				}
 			}
+			return false;
 		}
-		return null;
+	}
+
+	/** A search for {@link #find}'s answer, to be done a little at a time on the server's tick ({@link Search#advance}). */
+	public static Search search(ServerLevel level, HolderSet<Structure> wanted, BlockPos from, int rings, Predicate<ChunkPos> skip) {
+		return new Search(level, wanted, from, rings, skip, false);
 	}
 
 	/** Whether {@code structure} is placed underground, where the biome at the surface says nothing about its start. */

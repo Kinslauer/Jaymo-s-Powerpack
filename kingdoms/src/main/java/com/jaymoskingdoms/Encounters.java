@@ -57,12 +57,11 @@ public final class Encounters {
 	/** Keep Naturalist's other animals in natural spawning (false: its mobs only ever come as encounters). */
 	static final boolean WILDLIFE = true;
 	/**
-	 * Naturalist mobs kept out of natural spawning: the mammoths and whales Kingdoms has. (0.7.526) Its predators and its
-	 * elephants spawn again (Andy: elephants as another breed beside Kingdoms' own).
+	 * Naturalist mobs kept out of natural spawning: the mammoths Kingdoms has. (0.7.526) Its predators and its
+	 * elephants spawn again (Andy: elephants as another breed beside Kingdoms' own). Its whales spawn again too (Andy,
+	 * 2026-11-29: "make the naturalist whale spawn as well"), beside the great whales, and the whalers hunt them.
 	 */
 	static final List<String> NO_NATURAL_SPAWNS = List.of("mammoth",
-		// (0.7.206) its whales: Kingdoms' great whales take their place (whaling)
-		"whale",
 		// (0.7.329) its boar: Kingdoms' wild boar takes its place (beasts/WildBoar)
 		"boar");
 	/**

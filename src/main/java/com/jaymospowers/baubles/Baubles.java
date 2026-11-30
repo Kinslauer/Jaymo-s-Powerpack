@@ -68,7 +68,9 @@ public final class Baubles {
 		 * ({@code BodyWeapons}), swapped with the held item by a key ({@link BackSlot}). Added last so saved lists of nine
 		 * still load. Fits anything the body shows ({@code BodyWeapons.kind}) or tagged {@code jaymospowers:baubles/back}.
 		 */
-		BACK("back");
+		BACK("back"),
+		/** What is worn on the hands ({@link HandPlace}). Added last so saved lists of ten still load. */
+		HANDS("hands");
 
 		public final String id;
 		public final TagKey<Item> tag;
@@ -79,8 +81,8 @@ public final class Baubles {
 		}
 	}
 
-	/** Which kind each of the ten slots takes. */
-	public static final Kind[] SLOTS = {Kind.AMULET, Kind.RING, Kind.RING, Kind.BELT, Kind.HEAD, Kind.BODY, Kind.CHARM, Kind.WRIST, Kind.FEET, Kind.BACK};
+	/** Which kind each of the eleven slots takes. */
+	public static final Kind[] SLOTS = {Kind.AMULET, Kind.RING, Kind.RING, Kind.BELT, Kind.HEAD, Kind.BODY, Kind.CHARM, Kind.WRIST, Kind.FEET, Kind.BACK, Kind.HANDS};
 	public static final int SIZE = SLOTS.length;
 	/** How often (ticks) worn bonuses are checked again, besides whenever the slots change. */
 	static final int REFRESH_TICKS = 20;
@@ -104,6 +106,10 @@ public final class Baubles {
 	public static final AttachmentType<List<Identifier>> LOOKS = AttachmentRegistry.create(JaymosPowers.id("baubles_looks"),
 		builder -> builder.syncWith(Identifier.STREAM_CODEC.apply(net.minecraft.network.codec.ByteBufCodecs.list()),
 			AttachmentSyncPredicate.all()));
+	/** On a player: bit {@code 1 << slot} set for each slot whose look they hide in the worn panel (saved, synced to everyone). */
+	public static final AttachmentType<Integer> HIDDEN = AttachmentRegistry.create(JaymosPowers.id("baubles_hidden"),
+		builder -> builder.persistent(com.mojang.serialization.Codec.INT).copyOnDeath()
+			.syncWith(net.minecraft.network.codec.ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
 	/** Vanilla's lanterns tag (plain, soul, every copper one): what hangs at the hip from the belt slot. */
 	static final TagKey<Item> LANTERNS = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("minecraft", "lanterns"));
 	/**
@@ -163,6 +169,10 @@ public final class Baubles {
 		com.jaymospowers.baubles.artifacts.ArtifactBaubles.init();
 		// the ticking charm: clicks faster the nearer the blight
 		TickingCharm.init();
+		com.jaymospowers.alchemy.toxic.ToxinGaugeItem.init();
+		// belt charms against the heat and the cold, counted in Kitchen's body heat when it is loaded
+		ClimateCharms.init();
+		com.jaymospowers.compat.KitchenBodyHeat.init();
 		// what the thing under the wreck leaves: a charm that saves its wearer from the water once, and a tooth
 		ClingingCoil.init();
 		// the boots of long strides and the cloak of the depths
@@ -174,7 +184,9 @@ public final class Baubles {
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 				tickWorn(player);
+				HandPlace.tick(player);
 				if (server.getTickCount() % REFRESH_TICKS == 0) {
+					HandPlace.settle(player);
 					refresh(player);
 				}
 			}
@@ -192,7 +204,7 @@ public final class Baubles {
 	}
 
 	/** (0.20.12) Lists a registered bauble of ours: its bonuses taken off when it comes off, and in the creative tab. */
-	static <T extends BaubleItem> T add(T item) {
+	public static <T extends BaubleItem> T add(T item) {
 		for (BaubleItem.Bonus bonus : item.bonuses()) {
 			TOUCHED.add(bonus.attribute());
 		}
@@ -413,7 +425,9 @@ public final class Baubles {
 		boolean any = false;
 		for (int i = 0; i < SIZE; i++) {
 			ItemStack stack = worn.get(i);
-			boolean shows = !stack.isEmpty() && fits(i, stack);
+			// (a bracelet is under whatever covers the hands)
+			boolean shows = !stack.isEmpty() && fits(i, stack) && !(i == HandPlace.SLOT ? HandPlace.hidden(player) : hidden(player, i))
+				&& !(SLOTS[i] == Kind.WRIST && !HandPlace.get(player).isEmpty() && !HandPlace.hidden(player));
 			looks.add(shows ? BuiltInRegistries.ITEM.getKey(stack.getItem()) : BuiltInRegistries.ITEM.getDefaultKey());
 			any |= shows;
 		}
@@ -424,13 +438,13 @@ public final class Baubles {
 		} else if (!looks.equals(player.getAttached(LOOKS))) {
 			player.setAttached(LOOKS, List.copyOf(looks));
 		}
-		ItemStack hip = hipItem(worn.get(BELT_SLOT)) ? worn.get(BELT_SLOT).copyWithCount(1) : ItemStack.EMPTY;
+		ItemStack hip = hidden(player, BELT_SLOT) ? ItemStack.EMPTY : hipItem(worn.get(BELT_SLOT)) ? worn.get(BELT_SLOT).copyWithCount(1) : ItemStack.EMPTY;
 		// (0.21.43) a lantern or purse carried in a worn tool belt hangs at the hip too
-		if (hip.isEmpty() && ToolBeltCompat.isBelt(worn.get(BELT_SLOT))) {
+		if (hip.isEmpty() && !hidden(player, BELT_SLOT) && ToolBeltCompat.isBelt(worn.get(BELT_SLOT))) {
 			int at = carriedHip(worn.get(BELT_SLOT));
 			hip = at < 0 ? ItemStack.EMPTY : carried(worn.get(BELT_SLOT)).get(at).copyWithCount(1);
 		}
-		ItemStack back = worn.get(BODY_SLOT).is(LANTERN_POLE) ? worn.get(BODY_SLOT).copyWithCount(1) : ItemStack.EMPTY;
+		ItemStack back = worn.get(BODY_SLOT).is(LANTERN_POLE) && !hidden(player, BODY_SLOT) ? worn.get(BODY_SLOT).copyWithCount(1) : ItemStack.EMPTY;
 		List<ItemStack> now = player.getAttached(SHOWN);
 		if (hip.isEmpty() && back.isEmpty()) {
 			if (now != null) {
@@ -443,6 +457,22 @@ public final class Baubles {
 			|| now.get(0).isEmpty() != hip.isEmpty() || now.get(1).isEmpty() != back.isEmpty()) {
 			player.setAttached(SHOWN, List.of(hip, back));
 		}
+	}
+
+	/** Whether this player hides what they wear in {@code slot} from view (client and server). */
+	public static boolean hidden(Player player, int slot) {
+		return (player.getAttachedOrElse(HIDDEN, 0) & 1 << slot) != 0;
+	}
+
+	/** Hides or shows a slot's look: it stays worn and works all the same. */
+	static void toggleHidden(ServerPlayer player, int slot) {
+		int mask = player.getAttachedOrElse(HIDDEN, 0) ^ 1 << slot;
+		if (mask == 0) {
+			player.removeAttached(HIDDEN);
+		} else {
+			player.setAttached(HIDDEN, mask);
+		}
+		show(player, worn(player));
 	}
 
 	/** (0.21.37) The item id worn in each slot, as everyone sees it (empty when nothing is worn; client and server). */
@@ -494,7 +524,7 @@ public final class Baubles {
 	/** The body parts a bauble of {@code kind} is worn on, as Jaymo's Kitchen counts them (head 1, arms 2 and 4, legs 8 and 16; 0 the torso). */
 	private static int parts(Kind kind) {
 		return switch (kind) {
-			case RING, WRIST -> 2 | 4;
+			case RING, WRIST, HANDS -> 2 | 4;
 			case HEAD -> 1;
 			case FEET -> 8 | 16;
 			default -> 0;
@@ -503,11 +533,15 @@ public final class Baubles {
 
 	/** Opens this player's bauble slots (the inventory tab or the Baubles key). */
 	static void open(ServerPlayer player) {
+		open(player, Component.translatable("container.jaymospowers.baubles"));
+	}
+
+	/** Opens the worn panel; its title says which tab it opens on ({@link WornWing}). */
+	static void open(ServerPlayer player, Component title) {
 		if (!player.isAlive() || player.isSpectator()) {
 			return;
 		}
-		player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new BaublesMenu(id, inventory, new BaublesContainer(player)),
-			Component.translatable("container.jaymospowers.baubles")));
+		player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new BaublesMenu(id, inventory, new BaublesContainer(player)), title));
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_GENERIC.value(), SoundSource.PLAYERS, 0.5F, 1.2F);
 	}
 
@@ -541,6 +575,15 @@ public final class Baubles {
 	static boolean equipFromHand(ServerPlayer player, ItemStack stack) {
 		List<ItemStack> worn = worn(player);
 		for (int i = 0; i < SIZE; i++) {
+			if (i == HandPlace.SLOT) {
+				// (the hands: what was on them comes off into the pack)
+				if (quickFits(i, stack) && HandPlace.swap(player, stack)) {
+					stack.shrink(1);
+					player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_GENERIC.value(), SoundSource.PLAYERS, 0.8F, 1.2F);
+					return true;
+				}
+				continue;
+			}
 			if (worn.get(i).isEmpty() && quickFits(i, stack)) {
 				worn.set(i, stack.copyWithCount(1));
 				setWorn(player, worn);

@@ -104,6 +104,13 @@ public final class HeraldryArmour {
 	/** Every piece by name (its item id), in the order they were registered. */
 	public static final Map<String, Piece> PIECES = new LinkedHashMap<>();
 	private static final Map<Item, Piece> BY_ITEM = new java.util.HashMap<>();
+	/**
+	 * The pieces of metal and mail (Andy, 2026-11-29: harness gear worn over a costume is "only the metal and chain gear"):
+	 * every plate piece but the hide and quilted chest pieces (they are worn and finished as plate is), and every piece
+	 * mended with iron (mail, scale, lamellar, splints, brigandine) but the quilted coat.
+	 */
+	private static final java.util.Set<String> METAL = new java.util.HashSet<>();
+	private static final java.util.Set<String> NOT_METAL = java.util.Set.of("hide_armor", "quilted_cotton_armor", "quilted_coat");
 	/** The eight helms, the eight crest beasts and the three makes of spaulders, by name. */
 		public static final List<String> HELMS = List.of("frogmouth_helm", "houndskull_bascinet", "armet", "close_helm", "savoyard_helm", "sallet",
 			"kettle_hat", "morion", "great_helm", "barbute", "burgonet", "spangenhelm", "lobster_tail", "grotesque_visor", "veiled_helm");
@@ -114,6 +121,10 @@ public final class HeraldryArmour {
 	/** (Mordhau harness 2) The cloth hoods and hats, and the mail coif's cuts. */
 	public static final List<String> HOODS = List.of("tight_hood", "monks_cowl", "clerics_mantle", "headsmans_hood", "linen_coif", "bag_hat",
 		"archers_cap", "field_hat", "hunters_hat", "landsknecht_bonnet", "fur_hat", "turban", "veiled_turban", "jesters_hood", "laurel_wreath");
+	/** (Mordhau harness 3) The new cuirasses, worn in the chestplate slot (plate, in every finish). */
+	public static final List<String> CUIRASSES = List.of("gothic_cuirass", "kastenbrust", "peascod_cuirass", "hussar_cuirass", "muscle_cuirass", "embossed_cuirass");
+	/** The finish of plate covered in cloth (the cloth's colour is the piece's dye). */
+	public static final String COVERED = "covered";
 	public static final List<String> COIFS = List.of("lowered_mail_coif", "square_mail_coif", "ventailed_mail_coif", "square_ventailed_mail_coif");
 	/** A two-coloured piece's other colour (rgb: the slashed bonnet's lining, the jester's hood's other half), set by the dye it was made with. */
 	public static final DataComponentType<Integer> SECOND_COLOUR = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, JaymosKingdoms.id("second_colour"),
@@ -245,6 +256,56 @@ public final class HeraldryArmour {
 			part(crest, Harness.Slot.CREST, 0, 0.0F, 0, false, null, crest);
 		}
 		part("armet_wrapper", Harness.Slot.NECK, 1, 0.5F, 240, true, null, "armet_wrapper");
+		// (Mordhau harness 3, kingdoms/tools/gen_heraldry_body.py) the body: padding and mail (their sheets are UnderArmourLayer's),
+		// cuirasses, the brigandine coat, over-garments, large pauldrons and ailettes, mitten gauntlets
+		for (String cuirass : CUIRASSES) {
+			worn(cuirass, ArmorType.CHESTPLATE);
+		}
+		coat("brigandine_coat");
+		part("chequered_gambeson", Harness.Slot.PADDING, 1, 0.0F, 160, false, Items.STRING, null);
+		part("linen_shirt", Harness.Slot.PADDING, 0, 0.0F, 0, false, null, null);
+		part("wool_tunic", Harness.Slot.PADDING, 0, 0.0F, 0, false, null, "wool_tunic");
+		part("cloth_vest", Harness.Slot.PADDING, 0, 0.0F, 0, false, null, null);
+		part("leather_jack", Harness.Slot.PADDING, 1, 0.0F, 200, false, Items.LEATHER, null);
+		// (its puffed sleeves are a model hung with the sheet, as the wool tunic's skirt is)
+		part("landsknecht_doublet", Harness.Slot.PADDING, 1, 0.0F, 160, false, Items.STRING, "landsknecht_doublet");
+		part("mail_hauberk", Harness.Slot.MAIL, 3, 0.0F, 340, false, Items.IRON_INGOT, "mail_hauberk");
+		part("plated_mail", Harness.Slot.MAIL, 3, 0.5F, 320, false, Items.IRON_INGOT, null);
+		part("scale_shirt", Harness.Slot.MAIL, 2, 0.0F, 280, false, Items.IRON_INGOT, null);
+		for (String garment : List.of("surcoat", "monks_robe", "kaftan", "jesters_motley", "sash")) {
+			part(garment, Harness.Slot.OVER, 0, 0.0F, 0, false, null, garment);
+		}
+		// (the torn surcoat is the surcoat's model with its cloth torn away, as the torn cloak is the cloak's)
+		part("torn_surcoat", Harness.Slot.OVER, 0, 0.0F, 0, false, null, "surcoat");
+		part("pauldrons", Harness.Slot.SHOULDERS, 2, 1.0F, 340, true, null, "pauldrons");
+		part("ailettes", Harness.Slot.SHOULDERS, 0, 0.0F, 0, false, null, "ailettes");
+		part("mitten_gauntlets", Harness.Slot.HANDS, 1, 0.0F, 260, true, null, "mitten_gauntlets");
+		// (Mordhau harness 4, kingdoms/tools/gen_heraldry_legs.py) the waist, thighs, shins and feet, and the new HOSE place (its sheets are
+		// UnderArmourLayer's)
+		part("long_tassets", Harness.Slot.WAIST, 2, 0.5F, 320, true, null, "long_tassets");
+		part("coat_of_plates_skirt", Harness.Slot.WAIST, 1, 0.0F, 200, false, Items.IRON_INGOT, "coat_of_plates_skirt");
+		part("lamellar_skirt", Harness.Slot.WAIST, 1, 0.0F, 240, false, Items.IRON_INGOT, "lamellar_skirt");
+		part("leather_lamellar_skirt", Harness.Slot.WAIST, 1, 0.0F, 180, false, Items.LEATHER, "leather_lamellar_skirt");
+		part("padded_skirt", Harness.Slot.WAIST, 1, 0.0F, 160, false, Items.STRING, "padded_skirt");
+		part("scale_skirt", Harness.Slot.WAIST, 1, 0.0F, 240, false, Items.IRON_INGOT, "scale_skirt");
+		for (String skirt : List.of("cloth_skirt", "short_skirt", "long_skirt", "apron", "pleated_base", "embroidered_skirt")) {
+			part(skirt, Harness.Slot.WAIST, 0, 0.0F, 0, false, null, skirt);
+		}
+		part("fluted_cuisses", Harness.Slot.THIGHS, 2, 1.0F, 340, true, null, "fluted_cuisses");
+		part("brigandine_cuisses", Harness.Slot.THIGHS, 2, 0.0F, 220, false, Items.IRON_INGOT, "brigandine_cuisses");
+		part("leather_cuisses", Harness.Slot.THIGHS, 1, 0.0F, 200, false, Items.LEATHER, "leather_cuisses");
+		part("mail_chausses", Harness.Slot.THIGHS, 2, 0.0F, 300, false, Items.IRON_INGOT, "mail_chausses");
+		part("schynbald", Harness.Slot.SHINS, 1, 0.5F, 260, true, null, "schynbald");
+		part("leg_wraps", Harness.Slot.SHINS, 0, 0.0F, 0, false, null, "leg_wraps");
+		worn("scale_sabatons", ArmorType.BOOTS);
+		worn("mail_shoes", ArmorType.BOOTS);
+		part("shorts", Harness.Slot.HOSE, 0, 0.0F, 0, false, null, null);
+		part("breeches", Harness.Slot.HOSE, 0, 0.0F, 0, false, null, null);
+		part("baggy_breeches", Harness.Slot.HOSE, 0, 0.0F, 0, false, null, "baggy_breeches");
+		part("linen_hose", Harness.Slot.HOSE, 0, 0.0F, 0, false, null, null);
+		part("joined_hose", Harness.Slot.HOSE, 0, 0.0F, 0, false, null, null);
+		part("riding_hose", Harness.Slot.HOSE, 1, 0.0F, 200, false, Items.LEATHER, null);
+		part("landsknecht_hose", Harness.Slot.HOSE, 0, 0.0F, 0, false, null, "landsknecht_hose");
 		List<Item> all = new ArrayList<>();
 		PIECES.values().forEach(p -> all.add(p.item()));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(output -> {
@@ -288,12 +349,28 @@ public final class HeraldryArmour {
 				: properties.repairable(Armory.STEEL_INGOTS);
 		}
 		Item item = Registry.register(BuiltInRegistries.ITEM, key, new Harness.Part(properties));
+		if (mend == Items.IRON_INGOT && !NOT_METAL.contains(name)) {
+			METAL.add(name);
+		}
 		put(new Piece(name, item, slot, armour, toughness, plate, model == null ? "" : "heraldry_" + model, null, 1.0F, 0.0F));
 	}
 
 	private static void put(Piece piece) {
 		PIECES.put(piece.name(), piece);
 		BY_ITEM.put(piece.item(), piece);
+		if (piece.plate() && !NOT_METAL.contains(piece.name())) {
+			METAL.add(piece.name());
+		}
+	}
+
+	/** Whether {@code piece} is metal or mail ({@link #METAL}): what is still drawn over a Jaymo's Powers costume. */
+	public static boolean metal(@Nullable Piece piece) {
+		return piece != null && METAL.contains(piece.name());
+	}
+
+	/** Whether {@code stack} is a piece of metal or mail ({@link #metal(Piece)}). */
+	public static boolean metal(ItemStack stack) {
+		return metal(of(stack));
 	}
 
 	/** The piece {@code stack} is, or null if it isn't one of these. */

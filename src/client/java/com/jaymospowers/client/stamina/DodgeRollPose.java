@@ -100,6 +100,21 @@ public final class DodgeRollPose {
 	static final float LEG = 12.0F / 16.0F;
 	/** Of a long roll a held dash went on into, the share over which the dash's stance eases out under the tuck. */
 	static final float DASH_HANDOFF = 0.25F;
+	/**
+	 * How fast the dash's legs take over from where they were (the walk, a swing's step): this many times the dash's own
+	 * easing, so fully set by about a third of its way in.
+	 */
+	static final float DASH_LEGS_IN = 2.5F;
+	/**
+	 * Whether this state's dodge pose takes the whole body (the roll, the flip, the stretch): other poses and Fresh
+	 * Animations stand aside ({@code PoseTakeover}). Andy (2026-11-29): dashes were "still disjointed mid combo", so the
+	 * upright dash doesn't: the weapon's stance, a parry and a combo's swing carry on through it, and it only sets the legs
+	 * and the lean.
+	 */
+	public static boolean takesOver(AvatarRenderState state) {
+		Roll roll = state.getData(KEY);
+		return roll != null && (!roll.dash() || roll.stretch());
+	}
 	// ================================================================================================================
 
 	/**
@@ -107,7 +122,7 @@ public final class DodgeRollPose {
 	 * the upright dash, not a tumble; {@code carry}: how much of a held dash's stance is still drawn under the roll it went
 	 * on into (0 to 1, easing out over {@link #DASH_HANDOFF}).
 	 */
-	public record Roll(float t, float x, float z, boolean flip, boolean stretch, boolean dash, float carry) {
+	public record Roll(float t, float x, float z, boolean flip, boolean stretch, boolean dash, float carry, boolean swinging) {
 	}
 
 	public static final RenderStateDataKey<Roll> KEY = RenderStateDataKey.create(() -> "jaymospowers:dodge_roll");
@@ -118,7 +133,6 @@ public final class DodgeRollPose {
 	/** From the avatar renderer's extractRenderState. */
 	public static void extract(Entity entity, AvatarRenderState state, float partialTicks) {
 		Roll roll = roll(entity, partialTicks);
-		state.setData(KEY, roll);
 		if (roll != null && !roll.flip() && !roll.stretch() && !roll.dash()) {
 			// the body is the low one for a roll (so it goes under a gap); the tumble draws it standing, not laid flat as a crawl is
 			state.pose = Pose.STANDING;
@@ -126,6 +140,7 @@ public final class DodgeRollPose {
 			state.swimAmount = 0.0F;
 			state.isCrouching = false;
 		}
+		state.setData(KEY, entity instanceof Player player && com.jaymospowers.client.freerun.CoreMotionClient.playing(player, "dodge") ? null : roll);
 	}
 
 	private static @Nullable Roll roll(Entity entity, float partialTicks) {
@@ -178,7 +193,8 @@ public final class DodgeRollPose {
 			carry = dashAmount(Dodge.ROLL_HOLD_TICKS / (float)Dodge.DASH_TICKS) * (1.0F - h * h * (3.0F - 2.0F * h));
 		}
 		// (a flip in the air is a flip for everyone; Rubber-folk and Verdants dash by their stretch too)
-		return t < 0.0F || t >= 1.0F ? null : new Roll(t, x, z, flip, !flip && Boolean.TRUE.equals(player.getAttached(Dodge.STRETCHY)), dash, carry);
+		return t < 0.0F || t >= 1.0F ? null : new Roll(t, x, z, flip, !flip && Boolean.TRUE.equals(player.getAttached(Dodge.STRETCHY)), dash, carry,
+			CombatAnimCompat.attack(player) != null);
 	}
 
 	/**
@@ -345,7 +361,9 @@ public final class DodgeRollPose {
 			return;
 		}
 		if (roll.dash() && !roll.stretch()) {
-			dashPose(h, living, roll, dashAmount(roll.t()), 1.0F);
+			// (the legs eased over from where they were in the first ticks, so a walk or a swing's step doesn't snap)
+			float e = dashAmount(roll.t());
+			dashPose(h, living, roll, e, Math.min(1.0F, e * DASH_LEGS_IN));
 			return;
 		}
 		if (roll.stretch()) {
@@ -388,8 +406,10 @@ public final class DodgeRollPose {
 		float[] legs = stance(e, forward, right);
 		set(h.rightLeg, legs[0], 0.0F, legs[1], legsIn);
 		set(h.leftLeg, legs[3], 0.0F, legs[4], legsIn);
-		// the guard: both arms up in front, a little out (not while swinging or using something: a counter shows as it is)
-		if (!(living instanceof AvatarRenderState avatar && (avatar.swingAnimation > 0.0F || avatar.isUsingItem))) {
+		// the guard: both arms up in front, a little out. Not with a weapon in hand (its stance keeps the arms: ArmedPose), nor
+		// swinging (Better Combat's or vanilla's) or using something, so a combo carries on through the dash as it is
+		if (!roll.swinging() && !(living instanceof AvatarRenderState avatar && (avatar.swingAnimation > 0.0F || avatar.isUsingItem
+			|| com.jaymospowers.client.combat.ArmedPose.on(avatar)))) {
 			set(h.rightArm, DASH_ARM_UP, 0.0F, DASH_ARM_OUT, e);
 			set(h.leftArm, DASH_ARM_UP, 0.0F, -DASH_ARM_OUT, e);
 		}

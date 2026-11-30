@@ -92,7 +92,7 @@ public final class RigClient {
 	public static void init() {
 		rigKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymospowers.rig", InputConstants.KEY_J, JaymosPowersClient.CATEGORY));
 		ClientPlayNetworking.registerGlobalReceiver(RigNet.Status.TYPE, (payload, context) -> status = payload);
-		ClientPlayNetworking.registerGlobalReceiver(RigNet.ForgeOpen.TYPE, (payload, context) -> context.client().gui.setScreen(new RigForgeScreen(payload.pos())));
+		ClientPlayNetworking.registerGlobalReceiver(RigNet.ForgeOpen.TYPE, (payload, context) -> context.client().gui.setScreen(new RigForgeScreen(payload.pos(), payload.octo())));
 		ClientPlayNetworking.registerGlobalReceiver(RigNet.Scan.TYPE, (payload, context) -> RigScanClient.accept(payload));
 		ClientPlayNetworking.registerGlobalReceiver(com.jaymospowers.rig.RigTable.Show.TYPE, (payload, context) -> RigTableScreen.receive(context.client(), payload));
 		ClientPlayNetworking.registerGlobalReceiver(RigNet.Takeover.TYPE, (payload, context) -> {
@@ -100,6 +100,7 @@ public final class RigClient {
 			takeoverThreat = payload.threat();
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(RigClient::tick);
+		RigOctoClient.init();
 		// the Mind's autopilot and the visor's combat log
 		RigPilotClient.init();
 		RigLogClient.init();
@@ -193,6 +194,7 @@ public final class RigClient {
 	private static void tick(Minecraft minecraft) {
 		LocalPlayer player = minecraft.player;
 		RigKickCamera.tick(minecraft);
+		RigSuitUpCamera.tick(minecraft);
 		if (player == null) {
 			status = RigNet.Status.NONE;
 			java.util.Arrays.fill(powerKeysDown, false);
@@ -211,7 +213,8 @@ public final class RigClient {
 		// no power: the four power keys are the Rig's
 		boolean volleyKey = free && powerless && level >= Rig.LOCK_LEVEL && Rig.wears(player, Rig.Piece.HELM);
 		for (PowerKey key : PowerKey.values()) {
-			boolean down = free && powerless && JaymosPowersClient.keyMapping(key).isDown();
+			// (the Octo Core's arms out: R and G are theirs, RigOctoClient; hover and the palm blast are in the Rig menu)
+			boolean down = free && powerless && JaymosPowersClient.keyMapping(key).isDown() && !RigOctoClient.armKey(player, key);
 			boolean volley = key == PowerKey.ABILITY_3 && volleyKey;
 			if (down && !powerKeysDown[key.ordinal()]) {
 				if (volley) {

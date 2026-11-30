@@ -226,6 +226,10 @@ public final class KingdomEvents {
 		if (founded != null && village.id().startsWith(Havens.CTOV)) {
 			Havens.ctov(level, founded);
 		}
+		// (village mods patch 7) a Tidal Towns raft is the Tideborn's, moored to the sea's trade (TidalTowns)
+		if (founded != null && village.id().equals(TidalTowns.ID)) {
+			TidalTowns.found(level, founded);
+		}
 	}
 
 	/** The chunks within {@code radius} of {@code center} that no standing faction holds (packed). */
@@ -363,7 +367,7 @@ public final class KingdomEvents {
 		StoryGround.noRealm = false;
 		var random = level.getRandom();
 		DyeColor color = DyeColor.values()[random.nextInt(DyeColor.values().length)];
-		Faction kingdom = Faction.create(Factions.nextId(server), FactionType.KINGDOM, Names.kingdom(random), color, capital,
+		Faction kingdom = Faction.create(Factions.nextId(server), FactionType.KINGDOM, Names.kingdom(server, random), color, capital,
 			claim(server, capital, CLAIM_RADIUS)).withTreasury(Treasuries.start(random));
 		Factions.put(server, kingdom);
 		raiseBanner(level, kingdom);
@@ -521,7 +525,8 @@ public final class KingdomEvents {
 		archer.setup(Folk.ARCHER, faction, post, 1);
 		level.addFreshEntity(archer);
 		Factions.update(level.getServer(), faction.id(), f -> f.withHoldings(f.holdings().adjust(Folk.ARCHER, 1)));
-		return archer;
+		// with MCA, an MCA archer of its blood at the post (if WallArchers had nobody to take it)
+		return McaCompat.handOver(level, archer) instanceof Worker w ? w : archer;
 	}
 
 	/** The kingdom's banner, on the ground beside the bell. */

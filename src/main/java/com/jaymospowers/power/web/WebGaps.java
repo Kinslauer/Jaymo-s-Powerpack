@@ -35,7 +35,8 @@ public final class WebGaps {
 			return true;
 		}
 		Integer move = player.getAttached(WebParkour.MOVE);
-		return move != null && WebParkour.kind(move) == WebParkour.CLING;
+		// (not on a ceiling: the low pose would shrink the body away from it)
+		return move != null && WebParkour.kind(move) == WebParkour.CLING && WebParkour.face(move) != net.minecraft.core.Direction.UP.get3DDataValue();
 	}
 
 	/** Climbing, and the way ahead fits only lying low (or the standing body wouldn't fit where it is): the low pose. */

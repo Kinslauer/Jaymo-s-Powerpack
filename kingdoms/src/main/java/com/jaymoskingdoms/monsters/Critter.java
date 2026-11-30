@@ -47,12 +47,17 @@ import org.jspecify.annotations.Nullable;
  * <p>Andy: "you should be able to pickup maggots as an item for bait". A tap of use on a maggot takes it off the body alive,
  * as one of Jaymo's Powers' maggots for the hook ({@link #MAGGOT_BAIT}); a stomp still bursts it (SpiderSquash). Without
  * Powers there's no bait to take, and use does nothing.
+ * <p>Andy: "the maggot entity always drops maggots plural, the entity should be drawn as multiple maggots". A maggot is a
+ * heap of them, writhing over each other ({@code MaggotModel}), a third of a block across: the whole heap is taken for one bait
+ * and bursts together underfoot.
+ * <p>Andy: "maggots should pop, instead of flopping red and dead like traditional entities". However it dies, it's gone at
+ * once in a small wet burst ({@link #pop}), and leaves no body.
  */
 public class Critter extends PathfinderMob {
 	/** The seven kinds: the size of their body, whether they fly, how many coats (textures) each has, and its health. */
 	public enum Kind {
 		CRICKET("cricket", 0.35F, 0.3F, false, 2, 1.0), SNAIL("snail", 0.3F, 0.3F, false, 6, 1.0), FLY("fly", 0.15F, 0.12F, true, 1, 1.0),
-		MAGGOT("maggot", 0.25F, 0.15F, false, 1, 1.0), ROACH("roach", 0.4F, 0.25F, false, 1, 2.0), MOUSE("mouse", 0.3F, 0.3F, false, 3, 2.0),
+		MAGGOT("maggot", 0.3F, 0.1F, false, 1, 1.0), ROACH("roach", 0.4F, 0.25F, false, 1, 2.0), MOUSE("mouse", 0.3F, 0.3F, false, 3, 2.0),
 		MOLE("mole", 0.5F, 0.45F, false, 1, 5.0);
 
 		public final String id;
@@ -71,12 +76,17 @@ public class Critter extends PathfinderMob {
 		}
 	}
 
+	/** How many flecks a popping maggot heap throws. */
+	static final int POP_FLECKS = 6;
 	/** A maggot taken alive becomes this bait (Jaymo's Powers' fishing, looked up by its id). */
 	static final String MAGGOT_BAIT = "jaymospowers:maggots";
 
 	/** How long one lasts at most (ticks) unless the world keeps it; the movement speeds. */
 	static final int LIFE_TICKS = 12000;
-	static final double WALK = 0.2, SNAIL = 0.04, FLIGHT = 0.4;
+	static final double WALK = 0.2, SNAIL = 0.04, MAGGOT = 0.06, FLIGHT = 0.4;
+	/** A snail never jumps: against a ledge it slides up the face this fast (blocks a tick: a block in under two seconds),
+	 * not at a spider's scramble. */
+	static final double SNAIL_CLIMB = 0.03;
 
 	private static final EntityDataAccessor<Integer> COAT = SynchedEntityData.defineId(Critter.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Boolean> HIDING = SynchedEntityData.defineId(Critter.class, EntityDataSerializers.BOOLEAN);
@@ -99,7 +109,7 @@ public class Critter extends PathfinderMob {
 
 	public static AttributeSupplier.Builder createAttributes(Kind kind) {
 		return PathfinderMob.createMobAttributes().add(Attributes.MAX_HEALTH, kind.health)
-			.add(Attributes.MOVEMENT_SPEED, kind == Kind.SNAIL ? SNAIL : kind.flies ? FLIGHT : WALK).add(Attributes.FLYING_SPEED, FLIGHT);
+			.add(Attributes.MOVEMENT_SPEED, kind == Kind.SNAIL ? SNAIL : kind == Kind.MAGGOT ? MAGGOT : kind.flies ? FLIGHT : WALK).add(Attributes.FLYING_SPEED, FLIGHT);
 	}
 
 	@Override
@@ -179,6 +189,10 @@ public class Critter extends PathfinderMob {
 			this.discard();
 			return;
 		}
+		if (this.kind == Kind.SNAIL && this.hiding()) {
+			// drawn into its shell it stays put until it comes out again
+			this.getNavigation().stop();
+		}
 		if (this.tickCount % SmallLife.EVERY == 0) {
 			SmallLife.act(level, this);
 		}
@@ -206,6 +220,36 @@ public class Critter extends PathfinderMob {
 			this.discard();
 		}
 		return InteractionResult.SUCCESS;
+	}
+
+	/**
+	 * Andy: "the snails seem to jump like frogs or crickets instead of sliding." A snail glides on its foot: it never
+	 * jumps (the game would hop it up every ledge on its path), it climbs a ledge by sliding up its face
+	 * ({@link #onClimbable}), and drawn into its shell it doesn't move at all.
+	 */
+	@Override
+	public void jumpFromGround() {
+		if (this.kind != Kind.SNAIL) {
+			super.jumpFromGround();
+		}
+	}
+
+	/** A snail against a block's face climbs it, as real ones go up walls. */
+	@Override
+	public boolean onClimbable() {
+		return this.kind == Kind.SNAIL ? this.horizontalCollision && !this.hiding() : super.onClimbable();
+	}
+
+	@Override
+	public void travel(net.minecraft.world.phys.Vec3 input) {
+		super.travel(this.kind == Kind.SNAIL && this.hiding() ? net.minecraft.world.phys.Vec3.ZERO : input);
+		if (this.kind == Kind.SNAIL && this.horizontalCollision) {
+			// (the game lifts any climber at a spider's pace: a snail creeps up instead)
+			net.minecraft.world.phys.Vec3 move = this.getDeltaMovement();
+			if (move.y > SNAIL_CLIMB) {
+				this.setDeltaMovement(move.x, SNAIL_CLIMB, move.z);
+			}
+		}
 	}
 
 	@Override
@@ -242,8 +286,33 @@ public class Critter extends PathfinderMob {
 	}
 
 	@Override
-	protected SoundEvent getDeathSound() {
-		return SoundEvents.SILVERFISH_DEATH;
+	public void die(DamageSource source) {
+		if (this.kind != Kind.MAGGOT || !(this.level() instanceof ServerLevel level)) {
+			super.die(source);
+			return;
+		}
+		if (this.isRemoved()) {
+			return;
+		}
+		this.addTag(com.jaymoskingdoms.wild.SpiderSquash.NO_CORPSE_TAG);
+		super.die(source);
+		if (this.isDeadOrDying()) {
+			this.pop(level);
+		}
+	}
+
+	/** A maggot heap bursts: its own blood (with Powers), a spatter of pale flecks, and it's gone with no death throes. */
+	private void pop(ServerLevel level) {
+		com.jaymoskingdoms.PowersCompat.squashed(this);
+		level.sendParticles(net.minecraft.core.particles.ParticleTypes.ITEM_SNOWBALL, this.getX(), this.getY() + 0.05, this.getZ(),
+			POP_FLECKS, 0.08, 0.03, 0.08, 0.05);
+		level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.SLIME_SQUISH_SMALL, this.getSoundSource(), 0.5F, 1.3F);
+		this.remove(RemovalReason.KILLED);
+	}
+
+	@Override
+	protected @Nullable SoundEvent getDeathSound() {
+		return this.kind == Kind.MAGGOT ? null : SoundEvents.SILVERFISH_DEATH;
 	}
 
 	@Override

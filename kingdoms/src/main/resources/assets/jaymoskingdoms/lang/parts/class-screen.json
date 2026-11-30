@@ -1,0 +1,11 @@
+{
+  "gui.jaymoskingdoms.class.title_yours": "Your class",
+  "gui.jaymoskingdoms.class.sub_yours": "What you've learned, and what you've seen others do",
+  "gui.jaymoskingdoms.class.tricks": "Tricks of the trade",
+  "gui.jaymoskingdoms.class.tricks.count": "%s of %s learned. Class level %s.",
+  "gui.jaymoskingdoms.class.tricks.learned": "Learned: %s",
+  "gui.jaymoskingdoms.class.tricks.rank": "Learned: %s (%s of %s)",
+  "gui.jaymoskingdoms.class.tricks.locked": "Locked: %s (level %s)",
+  "gui.jaymoskingdoms.class.tricks.teacher": "Learn it from a master: %s",
+  "message.jaymoskingdoms.class.second_open": "A second trade is open to you. See the ones you've met this life (H, Class)."
+}

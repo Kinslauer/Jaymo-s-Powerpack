@@ -99,6 +99,11 @@ public final class Corpses {
 	 * rabbits, chickens and frogs still leave a body to butcher.
 	 */
 	public static final float SMALL_CRITTER_SIZE = 0.5F;
+	/**
+	 * Birds, whatever their size: never a small critter nor picked up as an item (Andy: "birds are not small enough"), and
+	 * drawn lying on their side when dead. A small one is carried by the neck, like a chicken.
+	 */
+	public static final TagKey<EntityType<?>> BIRDS = tag("birds");
 	/** (0.5.5) Villagers, whose bodies zombies go for first and whose graves (MCA's) a zombie's meal empties ({@link Scavengers}). */
 	public static final TagKey<EntityType<?>> VILLAGERS = tag("villagers");
 
@@ -115,7 +120,7 @@ public final class Corpses {
 	public static Item CORPSE_ITEM;
 	/** The oak butcher block (the original one); every wood has its own, all in {@link #BUTCHER_BLOCKS}. */
 	public static Block BUTCHER_BLOCK;
-	/** Ash left where a burnt-away corpse lay (see {@link CorpseEntity#leaveAshPile}). */
+	/** Ash left when a burnt-out corpse is disturbed (see {@link CorpseEntity#leaveAshPile}). */
 	public static Block ASH_PILE;
 	/** Woods with a butcher block, in creative-tab order. Oak's is plain "butcher_block". */
 	public static final List<String> WOODS = List.of("oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove",
@@ -134,10 +139,17 @@ public final class Corpses {
 	 * {@code ToIntFunction<Entity>} in Fabric Loader's object share (Powers compiles against an older Kitchen jar).
 	 */
 	public static final String SHARE_TAP = "jaymoskitchen:corpse_tap";
+	/**
+	 * Where Powers' context hints ask whether a body is small enough to be picked up like an item
+	 * ({@link CorpseEntity#handSized}): a {@code Predicate<Entity>}, shared the same way.
+	 */
+	public static final String SHARE_HAND_SIZED = "jaymoskitchen:corpse_hand_sized";
 
 	public static void register() {
 		net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().put(SHARE_TAP,
 			(java.util.function.ToIntFunction<net.minecraft.world.entity.Entity>) e -> e instanceof CorpseEntity corpse ? corpse.tapDoes() : CorpseEntity.TAP_LOOT);
+		net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().put(SHARE_HAND_SIZED,
+			(java.util.function.Predicate<net.minecraft.world.entity.Entity>) e -> e instanceof CorpseEntity corpse && corpse.handSized());
 		ResourceKey<EntityType<?>> corpseKey = ResourceKey.create(Registries.ENTITY_TYPE, JaymosKitchen.id("corpse"));
 		CORPSE = Registry.register(BuiltInRegistries.ENTITY_TYPE, corpseKey,
 			EntityType.Builder.<CorpseEntity>of(CorpseEntity::new, MobCategory.MISC)
@@ -315,6 +327,13 @@ public final class Corpses {
 				missing |= 1 << i;
 			}
 		}
+		// split head to toe (Jaymo's Powers): the half of the head and trunk that's gone, drawn by Powers
+		if (entity.entityTags().contains(MISSING_TAG + "right_side")) {
+			missing |= CorpseEntity.PART_RIGHT_SIDE;
+		}
+		if (entity.entityTags().contains(MISSING_TAG + "left_side")) {
+			missing |= CorpseEntity.PART_LEFT_SIDE;
+		}
 		return missing;
 	}
 
@@ -333,6 +352,9 @@ public final class Corpses {
 			return false;
 		}
 		var holder = type.builtInRegistryHolder();
+		if (holder.is(BIRDS)) {
+			return false;
+		}
 		if (holder.is(SMALL_CORPSES)) {
 			return true;
 		}
@@ -342,6 +364,11 @@ public final class Corpses {
 		}
 		var size = type.getDimensions();
 		return size.width() < SMALL_CRITTER_SIZE && size.height() < SMALL_CRITTER_SIZE;
+	}
+
+	/** A bird ({@link #BIRDS}). */
+	public static boolean isBird(@org.jspecify.annotations.Nullable EntityType<?> type) {
+		return type != null && type.builtInRegistryHolder().is(BIRDS);
 	}
 
 	/** Whether this entity leaves a corpse when it dies (players, listed mobs and tagged ones don't). */
@@ -596,8 +623,13 @@ public final class Corpses {
 				scale.add(entry);
 			}
 		}
+		boolean poisoned = PoisonedParts.diedPoisoned(mob);
 		for (String key : HEAVY_KEYS) {
 			tag.remove(key);
+		}
+		if (poisoned) {
+			// (a scalpel takes a part from a body that died poisoned: see PoisonedParts)
+			tag.putBoolean(PoisonedParts.POISONED_KEY, true);
 		}
 		if (!scale.isEmpty()) {
 			tag.put("attributes", scale);

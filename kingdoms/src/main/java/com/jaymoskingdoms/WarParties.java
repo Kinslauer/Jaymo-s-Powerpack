@@ -393,7 +393,8 @@ final class WarParties {
 	 * people (Andy, retiring the folk), else a folk.
 	 */
 	static @Nullable Worker soldier(ServerLevel level, Faction from, BlockPos at, float yaw, BlockPos goal) {
-		if (from.type().isRealm()) {
+		// ((a village's soldiers too: Andy, "all humanoid mobs that arent bosse should be mca"))
+		if (from.type().isRealm() || from.type() == FactionType.VILLAGE) {
 			Worker w = McaCompat.escort(level, from, at, yaw, TASK, Raids.RAID_HOME_RADIUS);
 			if (w != null) {
 				w.mob().setHomeTo(goal, Raids.RAID_HOME_RADIUS);
@@ -485,6 +486,7 @@ final class WarParties {
 				Faction target = Factions.get(server, out.target);
 				Entity lead = out.soldiers.stream().map(level::getEntity).filter(e -> e instanceof Worker).findFirst().orElse(null);
 				BlockPos at = lead != null ? lead.blockPosition() : out.lastAt != null ? out.lastAt : target != null ? target.seat() : player.blockPosition();
+				Company.march(level, player);
 				return new Joined(true, Component.translatable("message.jaymoskingdoms.war.joined", name(Factions.get(server, out.faction)), name(target), at.getX(), at.getZ()));
 			}
 			if (out != null) {
@@ -512,6 +514,7 @@ final class WarParties {
 				continue;
 			}
 			party.players.add(player.getUUID());
+			Company.march(level, player);
 			return new Joined(true, Component.translatable("message.jaymoskingdoms.war.called", mine.name(), target.name(), target.seat().getX(), target.seat().getZ()));
 		}
 		return new Joined(false, Component.translatable("message.jaymoskingdoms.war.join_none", mine.name()));

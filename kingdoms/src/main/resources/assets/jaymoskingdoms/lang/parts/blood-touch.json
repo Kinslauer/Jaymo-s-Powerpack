@@ -1,0 +1,8 @@
+{
+  "magic.jaymoskingdoms.cantrip.ember_touch": "Ember touch",
+  "magic.jaymoskingdoms.cantrip.ember_touch.desc": "Your blood's fire, for small things. Lights the campfire, candle or TNT you look at, melts snow and ice around it, or starts a fire there. Not in water or rain.",
+  "magic.jaymoskingdoms.cantrip.frost_touch": "Frost touch",
+  "magic.jaymoskingdoms.cantrip.frost_touch.desc": "Your blood's cold, for small things. Still water where you look freezes over for a few seconds, and fires there go out.",
+  "message.jaymoskingdoms.cantrip.nothing.ember_touch": "Nothing there for your fire to take.",
+  "message.jaymoskingdoms.cantrip.nothing.frost_touch": "No still water or fire where you look."
+}

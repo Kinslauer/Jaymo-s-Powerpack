@@ -488,6 +488,10 @@ public final class Hanging {
 	private static void gut(CorpseEntity corpse, ServerLevel level, @Nullable Player player, ItemStack tool, Consumer<ItemStack> drop) {
 		wear(tool, player);
 		drop.accept(new ItemStack(Butchery.OFFAL, corpse.oneHanded() ? OFFAL_SMALL : corpse.tooBigToLift() ? OFFAL_BIG : OFFAL));
+		// and the organs of its kind (Organs)
+		for (net.minecraft.world.item.Item organ : Gutting.organs(corpse)) {
+			drop.accept(new ItemStack(organ));
+		}
 		corpse.setGutted();
 		corpse.jolt(false);
 		level.playSound(null, corpse.getX(), corpse.getY(), corpse.getZ(), SoundEvents.SLIME_SQUISH, SoundSource.NEUTRAL, 0.8F, 0.7F);
@@ -528,6 +532,11 @@ public final class Hanging {
 			if (!corpse.oneHanded() && com.jaymoskitchen.tanning.Tanning.ANIMAL_FAT != null) {
 				// the fat cut away along the way (for tallow, and the tanner)
 				drop.accept(new ItemStack(com.jaymoskitchen.tanning.Tanning.ANIMAL_FAT, 1 + level.getRandom().nextInt(FAT_MORE + 1)));
+			}
+			// (a practised hand also pulls the sinew)
+			ItemStack sinew = Sinew.roll(corpse.sourceType(), level.getRandom());
+			if (!sinew.isEmpty()) {
+				drop.accept(sinew);
 			}
 			level.sendParticles(ParticleTypes.CRIT, corpse.getX(), corpse.getY() + 0.3, corpse.getZ(), 20, 0.4, 0.3, 0.4, 0.2);
 			level.playSound(null, corpse.getX(), corpse.getY(), corpse.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.NEUTRAL, 1.0F, 1.0F);

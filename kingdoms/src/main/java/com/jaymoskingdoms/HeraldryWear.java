@@ -60,7 +60,7 @@ public final class HeraldryWear {
 	/** Prices (emeralds): the tailor's cloth, and the armourer's crests. */
 	static final int DOUBLET_PRICE = 4, HOOD_PRICE = 3, CLOAK_PRICE = 6, GIORNEA_PRICE = 9, TORSE_PRICE = 5, CREST_PRICE = 14;
 	/** Prices (emeralds): a realm tailor's tabard in its arms, and a realm armourer's coat of plates (cheaper than plate). */
-	static final int TABARD_PRICE = 8, COAT_PRICE = 16;
+	static final int TABARD_PRICE = 8, COAT_PRICE = 16, SURCOAT_PRICE = 9, AILETTES_PRICE = 12;
 	/** The makes of cuirass a realm's knights may wear, one to a realm. */
 	static final List<String> CUIRASSES = List.of("plate_cuirass", "fluted_cuirass", "rounded_breastplate");
 	/** The kettle hat, the helm that comes in each realm's own cut ({@link #KETTLE_CUTS}). */
@@ -76,6 +76,7 @@ public final class HeraldryWear {
 	}
 
 	static void register() {
+		Everyday.register();
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			if (entity instanceof Mob mob && source.getEntity() instanceof ServerPlayer && mob.level() instanceof ServerLevel level
 				&& level.getRandom().nextFloat() < KNIGHT_PATTERN_CHANCE) {
@@ -545,8 +546,13 @@ public final class HeraldryWear {
 				}
 			}
 			harness(folk, faction, finish);
-		} else if (folk.hasAttached(Harness.WORN)) {
-			Harness.clear(folk);
+		} else {
+			if (folk.hasAttached(Harness.WORN)) {
+				Harness.clear(folk);
+			}
+			// (Andy: "most people should opt for harness gear": a working person's own shirt, hose, hood and cloak; a place someone
+			// took a piece from stays bare, Harness#dress)
+			Everyday.folk(folk, climate);
 		}
 	}
 
@@ -566,6 +572,8 @@ public final class HeraldryWear {
 				mob.setItemSlot(slot, piece);
 			}
 		}
+		// (a new recruit's issue, once: what was taken from them as a villager does not keep their knight's harness bare)
+		Harness.issued(mob);
 		harness(mob, f, finish);
 		return true;
 	}
@@ -635,10 +643,11 @@ public final class HeraldryWear {
 			}
 		}
 		for (Villager v : seen) {
-			// (a guard kitted by GuardKit keeps his harness over whatever chest piece was bought him, and puts it by with his armour)
+			// (a guard kitted by GuardKit keeps his harness over whatever chest piece was bought him, and puts it by with his armour:
+			// the heavy pieces, not the padding and mail under them, which he stays in)
 			ItemStack chest = v.getItemBySlot(EquipmentSlot.CHEST);
 			if (!Harness.get(v, Harness.Slot.ARMS).isEmpty() && HeraldryArmour.of(chest) == null && (!v.hasAttached(GuardKit.KIT) || chest.isEmpty())) {
-				Harness.clear(v);
+				Harness.putByHeavy(v);
 			}
 		}
 	}
@@ -778,6 +787,38 @@ public final class HeraldryWear {
 		Harness.give(player, HeraldryArmour.stack("torn_hood"));
 	}
 
+	/** The acrobats' fair colours: the fool's own red and gold. */
+	static final int ACROBAT_RED = 0xB02E26, ACROBAT_GOLD = 0xE8C83A;
+	/** The ringmaster's: crimson and black, with gold in the doublet's and the hose's slashes. */
+	static final int RINGMASTER_CRIMSON = 0x7A1420, RINGMASTER_BLACK = 0x1D1D21, RINGMASTER_GOLD = 0xD8B034;
+
+	/**
+	 * What the travelling fair dresses its own in (Andy: "acrobat and ringmaster should wear something involved with the
+	 * jester's outfit"), for the Rubber-folk raised by its acrobats or its ringmaster ({@code raised}: the answer's key); empty
+	 * for anyone else. The acrobats tumble light, in the fool's motley and parti-coloured hose and nothing on the head; the
+	 * ringmaster dresses to be looked at, in the fool's belled hood and motley in crimson and black, over a slashed doublet
+	 * and slashed hose.
+	 */
+	public static List<ItemStack> fairWear(String raised) {
+		return switch (raised) {
+			case "acrobats" -> List.of(twoColoured(HeraldryArmour.stack("jesters_motley"), ACROBAT_RED, ACROBAT_GOLD),
+				twoColoured(HeraldryArmour.stack("joined_hose"), ACROBAT_RED, ACROBAT_GOLD));
+			case "ringmaster" -> List.of(twoColoured(HeraldryArmour.stack("jesters_hood"), RINGMASTER_CRIMSON, RINGMASTER_BLACK),
+				twoColoured(HeraldryArmour.stack("jesters_motley"), RINGMASTER_CRIMSON, RINGMASTER_BLACK),
+				twoColoured(HeraldryArmour.stack("landsknecht_doublet"), RINGMASTER_BLACK, RINGMASTER_GOLD),
+				twoColoured(HeraldryArmour.stack("landsknecht_hose"), RINGMASTER_BLACK, RINGMASTER_GOLD));
+			default -> List.of();
+		};
+	}
+
+	/** {@code stack} dyed {@code rgb}, its second colour {@code second}. */
+	private static ItemStack twoColoured(ItemStack stack, int rgb, int second) {
+		if (!stack.isEmpty()) {
+			dyed(stack, rgb).set(HeraldryArmour.SECOND_COLOUR, second);
+		}
+		return stack;
+	}
+
 	/** From {@link Masterless}: a bandit leader, or one of his men, in torn cloth. */
 	static void bandit(Mob mob, boolean leader) {
 		if (leader || mob.getRandom().nextFloat() < BANDIT_CLOAK_SHARE) {
@@ -808,9 +849,13 @@ public final class HeraldryWear {
 				offer(offers, "giornea", GIORNEA_PRICE);
 				offer(offers, "torse", TORSE_PRICE);
 				offer(offers, tabard(level.getServer(), f), TABARD_PRICE);
+				// (Mordhau harness 3) the long surcoat in the realm's colour
+				offer(offers, dyed(HeraldryArmour.stack("surcoat"), Outfits.rgb(Outfits.heraldry(f, level.getServer()).field())), SURCOAT_PRICE);
 			}
 		} else if (job.equals("armorer") && f.type().isRealm()) {
 			offer(offers, coatOfPlates(level.getServer(), f), COAT_PRICE);
+			// (Mordhau harness 3) ailettes bearing the realm's arms
+			offer(offers, withArms(dyed(HeraldryArmour.stack("ailettes"), Outfits.rgb(Outfits.heraldry(f, level.getServer()).field())), level.getServer(), f), AILETTES_PRICE);
 			if (f.type() == FactionType.KINGDOM) {
 				offer(offers, "crest_horns", CREST_PRICE);
 				offer(offers, "crest_wings", CREST_PRICE);

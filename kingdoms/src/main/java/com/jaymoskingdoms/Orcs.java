@@ -204,7 +204,9 @@ public final class Orcs {
 		if (target instanceof Folk other) {
 			return other.style() != FactionType.BARBARIAN;
 		}
-		return target instanceof Villager && !Barbarians.isCampVillager(target) || target instanceof IronGolem;
+		return target instanceof Villager && !Barbarians.isCampVillager(target)
+			// (nor an orc camp's goblin slave in a villager's body, as no folk slave is)
+			&& !Slaves.is(target) || target instanceof IronGolem;
 	}
 
 	/** An orc's own tick (from {@link Folk#customServerAiStep}): blood rage, war cries, the warchief's slam. */

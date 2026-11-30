@@ -47,7 +47,7 @@ import org.jspecify.annotations.Nullable;
  * <p>
  * Only the mark's pixels are painted (the rest of the picture is clear), so the blood coat ({@code BloodCoatLayer}) and the
  * skin show through everywhere else; each mark pixel is the skin's own pixel with the mark mixed in.
- * <p>A cut seared by silver ({@link com.jaymospowers.combat.SilverSear}) is painted charred, with a burnt rim and nothing
+ * <p>A cut seared by silver ({@link com.jaymospowers.combat.SilverSear}) or a hot blade ({@link com.jaymospowers.combat.FireSear}) is painted charred, with a burnt rim and nothing
  * showing under it, and while it is fresh its line glows: a second picture of only that cut's line, drawn lit (the eyes
  * render type, so it adds light and shows in the dark), white-hot at first, cooling through orange to a dull red ember,
  * flickering as it goes, until only the char is left ({@link com.jaymospowers.combat.SilverSear#GLOW_TICKS}).

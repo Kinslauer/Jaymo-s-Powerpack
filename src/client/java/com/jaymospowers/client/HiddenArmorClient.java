@@ -41,7 +41,7 @@ public final class HiddenArmorClient {
 
 	public static void init() {
 		ScreenEvents.AFTER_INIT.register((minecraft, screen, width, height) -> {
-			if (screen instanceof InventoryScreen || screen instanceof CreativeModeInventoryScreen) {
+			if (screen instanceof InventoryScreen || screen instanceof com.jaymospowers.client.baubles.BaublesScreen || screen instanceof CreativeModeInventoryScreen) {
 				for (int i = 0; i < HiddenArmor.SLOTS.length; i++) {
 					Toggle toggle = new Toggle((AbstractContainerScreen<?>)screen, i);
 					toggle.place();

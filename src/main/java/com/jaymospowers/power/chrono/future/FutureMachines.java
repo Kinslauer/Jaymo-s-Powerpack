@@ -93,15 +93,15 @@ public final class FutureMachines {
 			}
 		}
 		if (random.nextInt(SQUAD_CHANCE) == 0
-			&& level.getEntitiesOfClass(FutureTrooper.class, player.getBoundingBox().inflate(NEAR), FutureTrooper::isAlive).size() < TROOPER_CAP) {
+			&& level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(NEAR), m -> m.isAlive() && FutureTroopers.is(m)).size() < TROOPER_CAP) {
 			BlockPos at = spot(level, player, random);
 			if (at != null) {
 				int count = SQUAD_MIN + random.nextInt(SQUAD_MAX - SQUAD_MIN + 1);
 				for (int i = 0; i < count; i++) {
-					FutureTrooper trooper = TROOPER.create(level, EntitySpawnReason.EVENT);
-					if (trooper != null && place(level, trooper, at.offset(random.nextInt(5) - 2, 0, random.nextInt(5) - 2))) {
-						trooper.outfit();
-						level.addFreshEntity(trooper);
+					// the old body only tries the spot for room; the squad itself is MCA's people where there is MCA (FutureTroopers#make)
+					FutureTrooper room = TROOPER.create(level, EntitySpawnReason.EVENT);
+					if (room != null && place(level, room, at.offset(random.nextInt(5) - 2, 0, random.nextInt(5) - 2))) {
+						FutureTroopers.make(level, room.position(), room.getYRot());
 					}
 				}
 			}

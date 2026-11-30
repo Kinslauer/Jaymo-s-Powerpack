@@ -176,11 +176,11 @@ public final class ChronoFlurry {
 		}
 	}
 
-	private static float jabDamage(ServerPlayer player, int n) {
+	static float jabDamage(ServerPlayer player, int n) {
 		return (JAB_BASE + JAB_PER_LEVEL * com.jaymospowers.core.Mastery.unlocked(player)) * (1.0F + RAMP * n);
 	}
 
-	private static void jab(ServerPlayer player, int n) {
+	static void jab(ServerPlayer player, int n) {
 		ServerLevel level = player.level();
 		int side = n % 2 == 0 ? 1 : -1;
 		player.setAttached(ChronoFlow.MOVE, new ChronoFlow.Move(ChronoFlow.RAPID, level.getGameTime(), -1, side));
@@ -232,7 +232,12 @@ public final class ChronoFlurry {
 	private static boolean strike(ServerPlayer player, LivingEntity target, float damage) {
 		target.setInvulnerableTime(0);
 		com.jaymospowers.core.trials.PowerTrials.count(player, "chrono.flurry", 1);
-		return target.hurtServer(player.level(), player.damageSources().playerAttack(player), damage);
+		boolean hurt = target.hurtServer(player.level(), player.damageSources().playerAttack(player), damage);
+		if (hurt || player.hasAttached(ChronoSlowTime.SLOWING)) {
+			// the flurry's own blows pose and disarm only while time is slowed (a blow held in it counts)
+			ChronoBlitz.struck(player, target, false);
+		}
+		return hurt;
 	}
 
 	/** The nearest creature in front of you, in reach and in sight; never a friend or your own pet. */

@@ -45,6 +45,8 @@ abstract class MobSwingLivingEntityRendererMixin {
 		com.jaymoskingdoms.client.HordePoses.extract(entity, state, partialTicks);
 		// one sitting at a camp's fire (Firesides)
 		com.jaymoskingdoms.client.FiresidePose.extract(entity, state, partialTicks);
+		// a captive in chains sitting, kneeling, straining at the bonds or digging (CaptiveIdle)
+		com.jaymoskingdoms.client.CaptivePose.extract(entity, state, partialTicks);
 		VerdantLook.extract(entity, state);
 		com.jaymoskingdoms.client.EmberLook.extract(entity, state);
 		com.jaymoskingdoms.client.BlightLook.extract(entity, state);
@@ -55,6 +57,8 @@ abstract class MobSwingLivingEntityRendererMixin {
 		com.jaymoskingdoms.client.CapeLayer.extract(entity, state, partialTicks);
 		// (fighting AI patch 7) a shield or blade carried on the back
 		com.jaymoskingdoms.client.BackGearLayer.extract(entity, state);
+		// and an NPC archer's quiver (Sidearms)
+		com.jaymoskingdoms.client.QuiverLayer.extract(entity, state);
 		// (0.7.641) a stake in a vampire
 		com.jaymoskingdoms.client.StakeLayer.extract(entity, state);
 		com.jaymoskingdoms.client.StakeStruggle.extract(entity, state, partialTicks);
@@ -73,6 +77,8 @@ abstract class MobSwingLivingEntityRendererMixin {
 		com.jaymoskingdoms.client.FrostTechLayer.extract(entity, state);
 		// (0.7.486) the sea-blooded Tideborn's fins, tentacles, shells and spines
 		com.jaymoskingdoms.client.SeaParts.extract(entity, state);
+		// the snouts, beaks, fangs and horns of the looks whose faces were only painted
+		com.jaymoskingdoms.client.FaceParts.extract(entity, state);
 		com.jaymoskingdoms.client.TinkererOutfit.extract(entity, state);
 		// what they wear in the harness (HeraldryLayer, UnderArmourLayer)
 		com.jaymoskingdoms.client.HeraldryLayer.extract(entity, state);
@@ -85,6 +91,7 @@ abstract class MobSwingLivingEntityRendererMixin {
 		at = @At("TAIL"))
 	private void jaymoskingdoms$rollOver(LivingEntityRenderState state, PoseStack poseStack, float bodyRot, float entityScale, CallbackInfo ci) {
 		com.jaymoskingdoms.client.NpcRollPose.rotate(state, poseStack, entityScale);
+		com.jaymoskingdoms.client.CaptivePose.rotate(state, poseStack, entityScale);
 	}
 
 	@Inject(
@@ -104,6 +111,7 @@ abstract class MobSwingLivingEntityRendererMixin {
 		com.jaymoskingdoms.client.HangPose.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		com.jaymoskingdoms.client.HordePoses.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		com.jaymoskingdoms.client.FiresidePose.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
+		com.jaymoskingdoms.client.CaptivePose.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		// (0.7.641) a staked vampire struggling with the stake
 		com.jaymoskingdoms.client.StakeStruggle.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		MobAnimations.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);

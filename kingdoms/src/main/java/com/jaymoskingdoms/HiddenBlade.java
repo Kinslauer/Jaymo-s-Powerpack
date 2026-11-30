@@ -173,7 +173,7 @@ public final class HiddenBlade {
 			Component.translatable("item.jaymoskingdoms.hidden_blade.lore.5").withStyle(ChatFormatting.DARK_GRAY)));
 		// (0.7.113: no longer a sword in hand; the same id, so blades from older worlds load as this and strap on)
 		ITEM = Registry.register(BuiltInRegistries.ITEM, key,
-			new HiddenBladeItem(new Item.Properties().setId(key).stacksTo(1).component(DataComponents.LORE, lore)));
+			new HiddenBladeItem(new Item.Properties().setId(key).stacksTo(2).component(DataComponents.LORE, lore)));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(output -> output.insertAfter(Items.IRON_SWORD, ITEM));
 		PayloadTypeRegistry.serverboundPlay().register(Spring.TYPE, Spring.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Spring.TYPE, (payload, context) -> spring(context.player(), payload));
@@ -274,7 +274,8 @@ public final class HiddenBlade {
 		if (ITEM == null) {
 			return player.getMainHandItem();
 		}
-		return bladeOut(player) ? new ItemStack(ITEM) : is(player.getMainHandItem()) ? ItemStack.EMPTY : player.getMainHandItem();
+		return bladeOut(player) ? new ItemStack(ITEM) : is(player.getMainHandItem()) ? ItemStack.EMPTY
+			: PowersCompat.handMain(player);
 	}
 
 	private static void setBits(ServerPlayer player, int bits) {
@@ -285,12 +286,36 @@ public final class HiddenBlade {
 		}
 	}
 
+	/** {@code count} blades on the wrists (0 to 2), for the harness's Hands place: those already there stay on theirs. */
+	static void wearOnly(ServerPlayer player, int count) {
+		int bits = bits(player);
+		int on = Integer.bitCount(bits & 3);
+		for (int hand = MAIN; hand <= OFF && on < count; hand++) {
+			if ((bits & 1 << hand) == 0) {
+				bits |= 1 << hand;
+				on++;
+			}
+		}
+		for (int hand = OFF; hand >= MAIN && on > count; hand--) {
+			if ((bits & 1 << hand) != 0) {
+				bits &= ~(5 << hand);
+				on--;
+			}
+		}
+		setBits(player, bits);
+	}
+
 	/** The bracer in {@code held} goes on that hand's wrist (else the other's). False if both wrists already wear one. */
 	static boolean putOn(ServerPlayer player, InteractionHand held) {
 		int first = held == InteractionHand.OFF_HAND ? OFF : MAIN;
 		int wrist = !worn(player, first) ? first : !worn(player, 1 - first) ? 1 - first : -1;
 		if (wrist < 0) {
 			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.hidden_blade.both").withStyle(ChatFormatting.GRAY));
+			return false;
+		}
+		ItemStack on = HandPlace.get(player);
+		if (!on.isEmpty() && !is(on) && !HandPlace.clear(player)) {
+			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.hidden_blade.hands").withStyle(ChatFormatting.GRAY));
 			return false;
 		}
 		setBits(player, bits(player) | 1 << wrist);

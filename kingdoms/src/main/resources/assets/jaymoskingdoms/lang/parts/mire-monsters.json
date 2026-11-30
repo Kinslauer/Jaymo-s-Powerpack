@@ -1,0 +1,13 @@
+{
+  "entity.jaymoskingdoms.river_wretch": "River Wretch",
+  "entity.jaymoskingdoms.mire_hag": "Mire Hag",
+  "entity.jaymoskingdoms.grave_hag": "Grave Hag",
+  "entity.jaymoskingdoms.fog_wight": "Fog-Wight",
+  "entity.jaymoskingdoms.fog_wisp": "Fog Wisp",
+  "entity.jaymoskingdoms.mud_clump": "Clump of Mud",
+  "item.jaymoskingdoms.river_wretch_spawn_egg": "River Wretch Spawn Egg",
+  "item.jaymoskingdoms.mire_hag_spawn_egg": "Mire Hag Spawn Egg",
+  "item.jaymoskingdoms.grave_hag_spawn_egg": "Grave Hag Spawn Egg",
+  "item.jaymoskingdoms.fog_wight_spawn_egg": "Fog-Wight Spawn Egg",
+  "block.jaymoskingdoms.mud_scoop": "Mud Scoop"
+}

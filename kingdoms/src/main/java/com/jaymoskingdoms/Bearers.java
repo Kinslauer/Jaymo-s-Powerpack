@@ -491,11 +491,14 @@ public final class Bearers {
 		return level.getEntitiesOfClass(Mob.class, box, m -> m.isAlive() && (m instanceof Enemy || m.getTarget() != null && m.getTarget().isAlive())).isEmpty();
 	}
 
-	/** The nearest of {@code f}'s people to {@code corpse} free to carry it: a grown villager, a working folk, a guard with nothing to fight. */
+	/**
+	 * The nearest of {@code f}'s people to {@code corpse} free to carry it: a grown villager, a working folk, a guard with
+	 * nothing to fight. A free sexton ({@link Sextons}) is sent before anyone else, so the rest needn't leave their work.
+	 */
 	private static @Nullable PathfinderMob freeBearer(ServerLevel level, Faction f, Entity corpse) {
 		AABB box = corpse.getBoundingBox().inflate(BEARER_REACH, 12.0, BEARER_REACH);
-		PathfinderMob best = null;
-		double bestD = Double.MAX_VALUE;
+		PathfinderMob best = null, sexton = null;
+		double bestD = Double.MAX_VALUE, sextonD = Double.MAX_VALUE;
 		for (Villager v : level.getEntitiesOfClass(Villager.class, box, v -> v.isAlive() && !v.isBaby() && !v.isSleeping())) {
 			if (!freeVillager(v)) {
 				continue;
@@ -505,10 +508,17 @@ public final class Bearers {
 				continue;
 			}
 			double d = v.distanceToSqr(corpse);
+			if (Sextons.is(v) && d < sextonD) {
+				sextonD = d;
+				sexton = v;
+			}
 			if (d < bestD) {
 				bestD = d;
 				best = v;
 			}
+		}
+		if (sexton != null) {
+			return sexton;
 		}
 		for (Folk folk : level.getEntitiesOfClass(Folk.class, box, x -> x.isAlive() && x.factionId() == f.id() && !x.isSleeping() && !x.isBaby())) {
 			int role = folk.role();
@@ -528,7 +538,17 @@ public final class Bearers {
 	/** A villager with nothing else on: not panicking, not talking to a player, not in a quarrel, a riot or a theft of its own. */
 	static boolean freeVillager(Villager v) {
 		return v.getTarget() == null && !McaCompat.panicking(v) && !McaCompat.busy(v) && !Neighbours.meeting(v) && !Theft.rioting(v)
-			&& !busy(v) && !Looters.busy(v) && !Undertakers.busy(v);
+			&& !busy(v) && !Looters.busy(v) && !Undertakers.busy(v) && !Sextons.busy(v);
+	}
+
+	/** The headstone of {@code realm}'s first grave (where its burying ground began), or null if it has buried nobody yet. */
+	static @Nullable BlockPos firstGrave(ServerLevel level, int realm) {
+		for (Grave g : level.getAttachedOrElse(GRAVES, List.of())) {
+			if (g.realm() == realm) {
+				return g.headPos();
+			}
+		}
+		return null;
 	}
 
 	// ---- carrying them off ----------------------------------------------------------------------------------------------
@@ -748,6 +768,44 @@ public final class Bearers {
 		thank(level, f, bearer, d.corpse, now, day);
 		callMourners(level, f, d.dead, head, now, d.royal);
 		JaymosKingdoms.LOGGER.debug("{} buried in {}'s graveyard at {}", d.dead.name().getString(), f.name(), head);
+	}
+
+	/**
+	 * (Andy, 2026-11-29: "Ash in an urn") A ruler's ashes ({@link AshUrns}), brought by {@code bearer}, buried as their body
+	 * would be: in the next grave of {@code f}'s graveyard, under its headstone with a candle lit on it, the urn set on the
+	 * grave; written down and mourned. False with no ground for a grave.
+	 */
+	static boolean buryUrn(ServerLevel level, Faction f, PathfinderMob bearer, Dead dead, long now) {
+		BlockPos head = slot(level, f);
+		if (head == null) {
+			return false;
+		}
+		BlockPos plot = plot(head);
+		RandomSource random = level.getRandom();
+		BlockState ground = level.getBlockState(plot.below());
+		if (diggable(ground)) {
+			level.setBlock(plot.below(), Blocks.COARSE_DIRT.defaultBlockState(), Block.UPDATE_ALL);
+		}
+		if (!level.getBlockState(plot).isAir() && level.getBlockState(plot).canBeReplaced()) {
+			level.setBlock(plot, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+		}
+		if (level.getBlockState(plot).isAir()) {
+			level.setBlock(plot, AshUrns.URN.defaultBlockState(), Block.UPDATE_ALL);
+		}
+		level.setBlock(head, Block.updateFromNeighbourShapes(headstone(level, f, random), level, head), Block.UPDATE_ALL);
+		if (level.getBlockState(head.above()).isAir()) {
+			level.setBlock(head.above(), Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.LIT, true), Block.UPDATE_ALL);
+		}
+		level.playSound(null, plot, SoundEvents.ROOTED_DIRT_PLACE, SoundSource.NEUTRAL, 1.0F, 0.8F);
+		level.playSound(null, head, SoundEvents.STONE_PLACE, SoundSource.NEUTRAL, 0.8F, 0.9F);
+		long day = Production.day(level.getServer());
+		List<Grave> graves = new ArrayList<>(level.getAttachedOrElse(GRAVES, List.of()));
+		graves.add(new Grave(f.id(), head.asLong(), dead.name(), dead.id().map(UUID::toString).orElse(""), day));
+		level.setAttached(GRAVES, List.copyOf(graves));
+		Speech.say(level, bearer, Component.translatable("message.jaymoskingdoms.royal_remains.bury." + random.nextInt(ROYAL_RITE_LINES), dead.name()),
+			Speech.WHITE, SAY_RANGE);
+		callMourners(level, f, dead, head, now, true);
+		return true;
 	}
 
 	/** A player who carried the body here is thanked (and a little better thought of), a few times a day at most. */

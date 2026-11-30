@@ -64,7 +64,7 @@ public final class PoseTakeover {
 			|| s.getData(CarryPose.HELD_KEY) != null || s.getData(CarryPose.THROWN_KEY) != null
 			|| s.getData(WebRagdoll.KEY) != null || s.getData(com.jaymospowers.client.power.web.WebHeldGrabPose.KEY) != null
 			|| com.jaymospowers.client.pets.PetPoses.posed(s) || com.jaymospowers.client.combat.AttentionPose.on(s)
-			|| s.getData(MountClimbPose.KEY) != null;
+			|| s.getData(MountClimbPose.KEY) != null || kitchenPosed(s);
 	}
 
 	public static void beginDraw(LivingEntityRenderState state) {
@@ -161,19 +161,103 @@ public final class PoseTakeover {
 		return ragdollKey != null && s.getData(ragdollKey) != null;
 	}
 
+	/**
+	 * Kitchen's poses on a body, by class and key name (fetched once; any this Kitchen hasn't are left out): a corpse
+	 * carried (Limp), lying or dragged (the ragdoll, its flop), sprawled or pinned to a wall, and a player carrying or
+	 * dragging one. Andy's clip: a dead sheep's legs hung off its trunk as he carried and dragged it, and no arm reached
+	 * back to the body he dragged. Fresh Animations had animated the sheep and the player over these poses, moving the
+	 * limbs' pivots, so it steps aside for them as for ours.
+	 */
+	private static final String[][] KITCHEN_POSES = {
+		{"com.jaymoskitchen.client.corpse.Limp", "KEY"}, {"com.jaymoskitchen.client.corpse.Flop", "KEY"},
+		{"com.jaymoskitchen.client.corpse.Ragdoll", "KEY"}, {"com.jaymoskitchen.client.corpse.Pinned", "KEY"},
+		{"com.jaymoskitchen.client.ragdoll.RagdollPose", "KEY"}, {"com.jaymoskitchen.client.corpse.DragPose", "KEY"},
+		{"com.jaymoskitchen.client.corpse.CarryPose", "KEY"}, {"com.jaymoskitchen.client.corpse.CarryPose", "ONE_HAND"}};
+	private static net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey<?> @Nullable [] kitchenKeys;
+
+	/** Whether one of Kitchen's poses ({@link #KITCHEN_POSES}) is on {@code s}. The carry keys hold false when not carrying. */
+	static boolean kitchenPosed(net.minecraft.client.renderer.entity.state.EntityRenderState s) {
+		if (kitchenKeys == null) {
+			java.util.List<net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey<?>> found = new java.util.ArrayList<>();
+			for (String[] key : KITCHEN_POSES) {
+				try {
+					found.add((net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey<?>) Class.forName(key[0]).getField(key[1]).get(null));
+				} catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+					// (not in this Kitchen)
+				}
+			}
+			kitchenKeys = found.toArray(new net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey<?>[0]);
+		}
+		for (net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey<?> key : kitchenKeys) {
+			Object value = s.getData(key);
+			if (value != null && !Boolean.FALSE.equals(value)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Andy: "when carrying blocks players should animate both hands forward and supporting it ... it shouldnt just be
+	 * floating infront of them." Carry On (optional) raises both arms under the block it carries, at the end of the model's
+	 * own animation, but Fresh Animations then animated the arms back down. Carry On's render state says whether this
+	 * player carries something ({@code ICarryOnRenderState.getCarryOnData().isCarrying()}, read by reflection, looked up
+	 * once; false without Carry On).
+	 */
+	private static java.lang.reflect.@Nullable Method carryOnData, carryOnCarrying;
+	private static @Nullable Class<?> carryOnState;
+	private static boolean carryOnLooked;
+
+	static boolean carryingBlock(net.minecraft.client.renderer.entity.state.EntityRenderState s) {
+		if (!carryOnLooked) {
+			carryOnLooked = true;
+			try {
+				carryOnState = Class.forName("tschipp.carryon.client.render.ICarryOnRenderState");
+				carryOnData = carryOnState.getMethod("getCarryOnData");
+				carryOnCarrying = Class.forName("tschipp.carryon.common.carry.CarryOnData").getMethod("isCarrying");
+			} catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+				// (no Carry On)
+				carryOnState = null;
+			}
+		}
+		if (carryOnState == null || !carryOnState.isInstance(s)) {
+			return false;
+		}
+		try {
+			Object data = carryOnData.invoke(s);
+			return data != null && (boolean) carryOnCarrying.invoke(data);
+		} catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+			return false;
+		}
+	}
+
 	public static boolean posed(AvatarRenderState s) {
 		return posedOtherwise(s) || s.getData(com.jaymospowers.client.wounds.WoundNursePose.KEY) != null
 			// worn fist gear (the Fang Gauntlets, boxing's wraps, cestus and bracers), whether in the guard or not: the gear
 			// is drawn on the arms as our poses leave them, so Fresh Animations may not move the arms out from under it
 			|| com.jaymospowers.client.armory.FangGauntletsClient.worn(s)
-			|| s.getData(com.jaymospowers.client.combat.ParryPose.KEY) != null || com.jaymospowers.client.combat.ArmedPose.on(s);
+			|| s.getData(com.jaymospowers.client.combat.ParryPose.KEY) != null || com.jaymospowers.client.combat.ArmedPose.on(s)
+			|| spearHeldOut(s);
 	}
 
-	/** (0.16.21) One of our poses other than nursing a wound (which lets go under any of them) is on. */
+	/**
+	 * A spear held out in the game's own spear pose. Fresh Animations' player pack doesn't know that pose and would hang
+	 * the spear from a walking arm like any held item, so it steps aside as it does for our armed stance (which leaves a
+	 * vanilla spear to this pose: {@code ArmedPose.heldOut}).
+	 */
+	static boolean spearHeldOut(AvatarRenderState s) {
+		return s.rightArmPose == net.minecraft.client.model.HumanoidModel.ArmPose.SPEAR
+			|| s.leftArmPose == net.minecraft.client.model.HumanoidModel.ArmPose.SPEAR;
+	}
+
+	/**
+	 * (0.16.21) One of our poses other than nursing a wound (which lets go under any of them) is on, or one of Combo Clash's
+	 * motions is: ours give way to it.
+	 */
 	public static boolean posedOtherwise(AvatarRenderState s) {
-		return aiming(s) || ragdolled(s) || s.getData(CrawlPose.KEY) != null || s.getData(LedgePose.KEY) != null
+		return aiming(s) || ragdolled(s) || kitchenPosed(s) || carryingBlock(s) || s.getData(CrawlPose.KEY) != null || s.getData(LedgePose.KEY) != null
 			|| s.getData(com.jaymospowers.client.freerun.RunPose.SLIDE) != null || s.getData(com.jaymospowers.client.freerun.BalancePose.KEY) != null || s.getData(com.jaymospowers.client.water.SwimStrokePose.KEY) != null || s.getData(com.jaymospowers.client.freerun.UpRunPose.KEY) != null || s.getData(com.jaymospowers.client.freerun.BarHangPose.KEY) != null || s.getData(MeditatePose.KEY) != null || s.getData(com.jaymospowers.client.wounds.TendPose.KEY) != null || s.getData(CrouchPose.KEY) != null || s.getData(FreefallPose.KEY) != null
-			|| s.getData(com.jaymospowers.client.stamina.DodgeRollPose.KEY) != null
+			|| com.jaymospowers.client.stamina.DodgeRollPose.takesOver(s)
 			|| s.getData(com.jaymospowers.client.freerun.moves.RunMovesPose.KEY) != null
 			|| s.getData(com.jaymospowers.client.finisher.FinisherPose.KEY) != null
 			|| s.getData(com.jaymospowers.client.armory.RockThrowPose.KEY) != null
@@ -212,6 +296,8 @@ public final class PoseTakeover {
 			|| s.getData(com.jaymospowers.client.power.zfighter.ZFighterSwayPose.KEY) != null
 			|| s.getData(ArsenalArmPose.KEY) != null || s.getData(ArsenalArmPose.AIM_KEY) != null
 			|| s.getData(ArsenalArmPose.DRAW_KEY) != null
-			|| s.getData(MountClimbPose.KEY) != null || s.getData(MountClimbPose.REACH) != null;
+			|| s.getData(MountClimbPose.KEY) != null || s.getData(MountClimbPose.REACH) != null
+			// one of Combo Clash's motions (its strings, dashes, blocks and flinches) is on this player
+			|| com.jaymospowers.client.compat.ComboClashClient.moving(s);
 	}
 }

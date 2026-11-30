@@ -11,5 +11,9 @@
   "message.jaymoskingdoms.royal_remains.rite.3": "We commend %s to the light.",
   "message.jaymoskingdoms.royal_remains.bury.0": "Long may you be remembered, %s.",
   "message.jaymoskingdoms.royal_remains.bury.1": "Sleep, %s. The realm will keep a light for you.",
-  "message.jaymoskingdoms.royal_remains.bury.2": "Here lies %s, who ruled us. Rest now."
+  "message.jaymoskingdoms.royal_remains.bury.2": "Here lies %s, who ruled us. Rest now.",
+  "block.jaymoskingdoms.ash_urn": "Urn of Ashes",
+  "message.jaymoskingdoms.ash_urn.take.0": "This is all that's left of %s.",
+  "message.jaymoskingdoms.ash_urn.take.1": "Gently. These are %s's ashes.",
+  "message.jaymoskingdoms.ash_urn.take.2": "Come home, %s. I have you."
 }

@@ -61,6 +61,8 @@ public class JaymosPowersClient implements ClientModInitializer {
 		// Powers' training on the experience meter (Kingdoms' SkillMeter)
 		com.jaymospowers.client.hud.MeterFeed.init();
 		com.jaymospowers.client.hud.TipCard.init();
+		// (Andy, 2026-11-27) /autohud on|off
+		com.jaymospowers.client.compat.AutoHudToggle.init();
 		com.jaymospowers.client.hud.PowerTips.init();
 		// the UI tutorial: a card the first time each part of the screen shows
 		com.jaymospowers.client.hud.UiTips.init();
@@ -68,18 +70,22 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.hud.DreadVignette.init();
 		com.jaymospowers.client.hud.MoveHints.init();
 		com.jaymospowers.client.hud.AdvancementPins.init();
+		com.jaymospowers.client.hud.PackWeightClient.init();
 		// (Andy, 2026-11-23) what the keys do to whoever's under the crosshair: stealth kill, a body, Kingdoms' lines
 		com.jaymospowers.client.hud.ContextHints.init();
 		// (Andy, 2026-11-20) a tap of use on a body: the body menu
 		com.jaymospowers.client.bodymenu.BodyMenuClient.init();
 		// (Andy, 2026-11-20) first-time cards for the body menu, executions, the lasso, being downed and the wall sit
 		com.jaymospowers.client.hud.BodyTips.init();
+		// (Andy, 2026-11-26) first-time cards for loading the Ship's Cannon and the Field Mortar
+		com.jaymospowers.client.hud.GunTips.init();
 		// biome name, use bar, chat mentions and Shift+T item sharing (client/bits)
 		com.jaymospowers.client.bits.BiomeTitle.init();
 		com.jaymospowers.client.bits.UseBar.init();
 		AfkCinematicFishing.init();
 		com.jaymospowers.client.bits.Mentions.init();
 		com.jaymospowers.client.bits.ItemShareClient.init();
+		com.jaymospowers.client.bits.PullApartClient.init();
 		// the Verdant World's sky: the blue giant and its ring
 		com.jaymospowers.client.eden.VerdantSkyClient.init();
 		com.jaymospowers.client.eden.EdenWindClient.init();
@@ -137,6 +143,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.power.web.FirstPersonCompat.hideInPanoramas();
 		LockOnClient.init();
 		com.jaymospowers.client.combat.GuardClient.init();
+		com.jaymospowers.client.combat.GuardKeyClient.init();
 		com.jaymospowers.client.combat.CritPunchClient.init();
 		com.jaymospowers.client.combat.IncomingBlowsClient.init();
 		com.jaymospowers.client.combat.TellGlintParticle.register(); // (0.20.4)
@@ -179,15 +186,22 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.armory.LashRenderer.init();
 		// (0.17.98) the warhammer smash swings down from overhead
 		com.jaymospowers.client.armory.HammerSlamClient.init();
+		// a Better Combat swing thrown as a blow of Combo Clash's string, on your own player
+		com.jaymospowers.client.compat.BetterCombatClashClient.init();
 		// (0.18.75) the Fang Gauntlets worn on the hands
 		com.jaymospowers.client.armory.FangGauntletsClient.init();
 		// once per install: move other mods' (and vanilla's) defaults off the power keys
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STARTED.register(KeyConflicts::resolveOnce);
+		// a new install starts with low-end mode on and the vanilla texture look; registered first, so it runs before
+		// the pack's resource packs are switched on and before low-end mode's own first-launch check
+		NewPlayerDefaults.init();
 		// once per install: switch on the pack's resource packs (medieval MCA villagers, Fresh Animations' player) the
 		// CurseForge import downloaded
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STARTED.register(PackResourcePacks::enableOnce);
 		// (0.17.56) shaders off and Fast graphics on weak PCs, once per install; /lowend on|off
 		LowEndMode.init();
+		// /texturelook vanilla|reason: the pack's retexture packs off for vanilla's own look, or back on
+		TextureLook.init();
 		com.jaymospowers.client.packlook.DarkPanels.init();
 		// (0.15.124) Iris (with a shader pack on) first asks for the enchantment glint textures while a render pass is
 		// open, and loading them then crashes the game ("Close the existing render pass"). Load them up front instead.
@@ -202,11 +216,12 @@ public class JaymosPowersClient implements ClientModInitializer {
 			net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer(JaymosPowers.MOD_ID).orElseThrow(),
 			net.minecraft.network.chat.Component.literal("Jaymo's Powers: 3D guns"),
 			net.fabricmc.fabric.api.resource.v1.pack.PackActivationType.ALWAYS_ENABLED);
-		// modded items redrawn in vanilla's style (tools/vanilla_style, docs/Vanilla-Style.md); on by default, and
-		// switching it off in Resource Packs shows each mod's own art again
+		// the Reason look: the pack's own art style, clean vanilla-plus, over our mods and other mods' script-made or
+		// off-style textures (tools/vanilla_style, docs/Vanilla-Style.md). Its id stays vanilla_style so players' choice
+		// carries over; on by default, and switching it off in Resource Packs shows each mod's own art again
 		net.fabricmc.fabric.api.resource.v1.ResourceLoader.registerBuiltinPack(JaymosPowers.id("vanilla_style"),
 			net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer(JaymosPowers.MOD_ID).orElseThrow(),
-			net.minecraft.network.chat.Component.literal("Jaymo's Powers: vanilla-style items"),
+			net.minecraft.network.chat.Component.literal("Reason look"),
 			net.fabricmc.fabric.api.resource.v1.pack.PackActivationType.DEFAULT_ENABLED);
 		// (Motion patch 5) vanilla tools, bow, compass, clock, totem, brush, saddle and bottles solid in hand, 3D mushrooms
 		// and dripstone (tools/gen_held_3d.py); on by default, switched off in Resource Packs for the flat look
@@ -226,15 +241,6 @@ public class JaymosPowersClient implements ClientModInitializer {
 			net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer(JaymosPowers.MOD_ID).orElseThrow(),
 			net.minecraft.network.chat.Component.literal("Klei_Wright's Tundra art"),
 			net.fabricmc.fabric.api.resource.v1.pack.PackActivationType.DEFAULT_ENABLED);
-		// (0.19.72) the optional Excalibur look (ExcaliburLook, docs/Excalibur-Style.md): our own textures graded toward
-		// Excalibur's colours (tools/excalibur_style) and calmer leaves (Excalibur's leaves hang fringes off every leaf
-		// block that repeat like a hall of mirrors inside a canopy; plain leaf cubes turned at random instead). Off by
-		// default; /excalibur on switches it on with Excalibur and its Fresh Animations patch, in the right order.
-		net.fabricmc.fabric.api.resource.v1.ResourceLoader.registerBuiltinPack(JaymosPowers.id("excalibur_style"),
-			net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer(JaymosPowers.MOD_ID).orElseThrow(),
-			net.minecraft.network.chat.Component.literal("Jaymo's Powers: Excalibur colours and leaves"),
-			net.fabricmc.fabric.api.resource.v1.pack.PackActivationType.NORMAL);
-		ExcaliburLook.init();
 		// the Medieval Music pack empties the warped forest's music: this gives it three Nether tracks of the pack's. Not on by
 		// default: PackResourcePacks puts it just above the music pack when that is switched on (it points at that pack's files)
 		net.fabricmc.fabric.api.resource.v1.ResourceLoader.registerBuiltinPack(JaymosPowers.id("medieval_music_gaps"),
@@ -272,6 +278,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		UltimateCinematic.init();
 		com.jaymospowers.client.sound.SceneMusic.register();
 		com.jaymospowers.client.compat.FreecamCompat.init();
+		com.jaymospowers.client.compat.ComboClashClient.init();
 		FrontCamera.init();
 		AimCrosshair.init();
 		GreatHelmView.init();
@@ -280,6 +287,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.sound.ImmersiveSounds.init();
 		LeafRustle.init();
 		CarryClient.init();
+		BlockChoiceScreen.register();
 		SlingPose.init();
 		PerchClient.init();
 		com.jaymospowers.client.stamina.DodgeClient.init();
@@ -297,6 +305,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.armory.GunHandling.init();
 		com.jaymospowers.client.armory.MusketSights.init();
 		com.jaymospowers.client.armory.BodyWeaponsLayer.init();
+		com.jaymospowers.client.armory.WeaponWheelScreen.register();
 		com.jaymospowers.client.armory.guns.AnimatedGunModel.init();
 		com.jaymospowers.client.armory.HeldItems.init();
 		// after every mod's main entrypoint (TaCZ adds its modern pack there), before resources load
@@ -305,6 +314,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.moving.LateJumps.init();
 		com.jaymospowers.client.moving.BodyWeight.init();
 		com.jaymospowers.client.jump.PowerJumpClient.init();
+		com.jaymospowers.client.jump.EnemyStepClient.init();
 		com.jaymospowers.client.moving.AutoWalk.init();
 		StanceScroll.init();
 		ProneTransition.init();
@@ -313,6 +323,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.wounds.DownedHud.init();
 		com.jaymospowers.client.wounds.BlackoutHush.init();
 		com.jaymospowers.client.wounds.LimboHud.init();
+		com.jaymospowers.client.wounds.ReincarnateLink.init();
 		com.jaymospowers.client.wounds.RevivalClient.init();
 		com.jaymospowers.client.wounds.OutOfBodyClient.init();
 		com.jaymospowers.client.wounds.MedicineHud.init();
@@ -364,6 +375,8 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.fishing.FishingRealClient.init();
 		// (0.14.3) freerunning: after the powers' own tick (a web slinger's parkour goes first) and the ledge grab's
 		com.jaymospowers.client.freerun.FreerunClient.init();
+		com.jaymospowers.client.freerun.CoreMotionClient.init();
+		com.jaymospowers.client.combat.KatanaFormsClient.init();
 		com.jaymospowers.client.freerun.moves.RunMovesClient.init();
 		com.jaymospowers.client.freerun.CameraFollow.init();
 		// (0.19.24) campfire embers and hot spring steam
@@ -383,6 +396,24 @@ public class JaymosPowersClient implements ClientModInitializer {
 	/** The key mapping for an ability key (to show its bound key in a HUD, say). */
 	public static KeyMapping keyMapping(PowerKey key) {
 		return ABILITY_KEYS[key.ordinal()];
+	}
+
+	/**
+	 * Whether any power key (an ability, Power Mode or the ascended ability) is held or being tapped for you this tick; a
+	 * Sneak press with one of them is a combo's, not a tap on its own ({@code AirFlipClient}).
+	 */
+	public static boolean anyPowerKeyDown() {
+		for (KeyMapping key : ABILITY_KEYS) {
+			if (key != null && key.isDown()) {
+				return true;
+			}
+		}
+		for (int tap : tapped) {
+			if (tap > 0) {
+				return true;
+			}
+		}
+		return modeKey != null && modeKey.isDown() || ultimateKey != null && ultimateKey.isDown();
 	}
 
 	/** The Power Mode key mapping. */
@@ -488,7 +519,10 @@ public class JaymosPowersClient implements ClientModInitializer {
 			// a symbiote host who isn't a web slinger: with the tendrils out, R and G are theirs
 			boolean tendrils = !avatar && !sensing
 				&& com.jaymospowers.client.power.web.WebPowerClient.routeHostKey(player, key, physical, wasDown[key.ordinal()]);
-			boolean down = power != null && physical && !avatar && !sensing && !tendrils
+			// the Octo Core's arms out (and no symbiote tendrils): R and G are the upper arms, as the tendrils' keys
+			boolean arms = !avatar && !sensing && !tendrils
+				&& com.jaymospowers.client.rig.RigOctoClient.routeKey(player, key, physical, wasDown[key.ordinal()]);
+			boolean down = power != null && physical && !avatar && !sensing && !tendrils && !arms
 				&& !(key == PowerKey.ABILITY_1 && com.jaymospowers.client.armory.BombGliderClient.riding(player) != null)
 				// (0.15.53) steering a Kingdoms dragon, ability 1's key (R) is its breath
 				&& !(key == PowerKey.ABILITY_1 && steeringDragon(player));

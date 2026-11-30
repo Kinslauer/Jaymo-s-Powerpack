@@ -114,6 +114,41 @@ final class McaBridge {
 		return entity instanceof VillagerEntityMCA m && m.getInteractions().getInteractingPlayer().filter(p -> p == player).isPresent();
 	}
 
+	/** {@link McaCompat#talkSay}. */
+	static void talkSay(net.minecraft.world.entity.Entity entity, ServerPlayer player, Component line) {
+		if (entity instanceof VillagerEntityMCA v) {
+			v.sendChatMessage(line, player);
+		}
+	}
+
+	/** {@link McaCompat#talkReopen}. */
+	static boolean talkReopen(net.minecraft.world.entity.Entity entity, ServerPlayer player) {
+		if (!(entity instanceof VillagerEntityMCA v)) {
+			return false;
+		}
+		if (!interactingWith(v, player)) {
+			v.getInteractions().interactAt(player, player.position(), net.minecraft.world.InteractionHand.MAIN_HAND);
+		}
+		return true;
+	}
+
+	/** {@link McaCompat#talkClose}. */
+	static void talkClose(net.minecraft.world.entity.Entity entity, ServerPlayer player) {
+		if (entity instanceof VillagerEntityMCA v && interactingWith(v, player)) {
+			v.getInteractions().stopInteracting();
+		}
+	}
+
+	/** {@link McaCompat#talkMain}. */
+	static boolean talkMain(net.minecraft.world.entity.Entity entity, ServerPlayer player) {
+		var main = net.conczin.mca.resources.Dialogues.getInstance().getQuestion("main");
+		if (!(entity instanceof VillagerEntityMCA v) || main == null) {
+			return false;
+		}
+		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueResponse(main, player, v), player);
+		return true;
+	}
+
 	// ---- borrowed faces (BorrowedFaces, Doubles) -----------------------------------------------------------------------
 
 	/** What of an MCA look is the face and body someone is known by (with every gene, saved as {@code Gene...}). */
@@ -502,6 +537,19 @@ final class McaBridge {
 		return villager instanceof VillagerEntityMCA v && v.getVillagerBrain().isPanicking();
 	}
 
+	/** {@link NpcTasks}: the MCA chore {@code villager} is set to ("harvest", "chop", "hunt", "fish", "prospect"), or null. */
+	static @Nullable String chore(Villager villager) {
+		if (!(villager instanceof VillagerEntityMCA v) || v.getVillagerBrain().getCurrentJob() == net.conczin.mca.entity.ai.Chore.NONE) {
+			return null;
+		}
+		return v.getVillagerBrain().getCurrentJob().name().toLowerCase(java.util.Locale.ROOT);
+	}
+
+	/** {@link NpcTasks}: {@code villager} was told by a player to stay where they are. */
+	static boolean staying(Villager villager) {
+		return villager instanceof VillagerEntityMCA v && v.getVillagerBrain().getMoveState() == net.conczin.mca.entity.ai.MoveState.STAY;
+	}
+
 	/** {@link FarmFamily}: an MCA villager someone set to one of MCA's chores (harvest, chop, hunt, fish). */
 	static boolean choring(Villager villager) {
 		return villager instanceof VillagerEntityMCA v && v.getVillagerBrain().getCurrentJob() != net.conczin.mca.entity.ai.Chore.NONE;
@@ -636,6 +684,12 @@ final class McaBridge {
 		ProfessionsMCA.IS_IMPORTANT.add(BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(Professions.AMBROSIA_FARMER).orElseThrow());
 		// (medieval picks) and an old age's descendant (RuinFolk sets their stall)
 		ProfessionsMCA.IS_IMPORTANT.add(BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(Professions.RUIN_KEEPER).orElseThrow());
+		// and a town's sexton (Sextons; their trades are the data pack's)
+		ProfessionsMCA.IS_IMPORTANT.add(BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(Professions.SEXTON).orElseThrow());
+		// and a town's herbalist (Herbalists; their trades are the data pack's)
+		ProfessionsMCA.IS_IMPORTANT.add(BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(Professions.HERBALIST).orElseThrow());
+		// and a realm's dragon tamer (RealmDragons)
+		ProfessionsMCA.IS_IMPORTANT.add(BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(Professions.DRAGON_TAMER).orElseThrow());
 		// a villager that was unloaded when a player was reborn forgets them as it loads
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (entity instanceof VillagerEntityMCA v) {
@@ -986,6 +1040,29 @@ final class McaBridge {
 	}
 
 	/**
+	 * {@link ZFighterFolk#trooper}: one of Powers' Frostborn troopers, a grown villager of no settlement with a name of MCA's
+	 * own, tagged {@link ZFighterFolk#TROOPER_TAG}, out of MCA's family tree, in the world; it can be hurt, isn't held to a
+	 * post, and leaves the world when Powers lets it go (so it isn't kept for good).
+	 */
+	static @Nullable PathfinderMob trooper(ServerLevel level, Vec3 at, float yaw, boolean female) {
+		VillagerEntityMCA villager = VillagerFactory.newVillager(level).withPosition(at).withAge(0).withGender(female ? Gender.FEMALE : Gender.MALE)
+			.build(EntitySpawnReason.EVENT);
+		if (villager == null) {
+			return null;
+		}
+		villager.snapTo(at.x, at.y, at.z, yaw, 0.0F);
+		villager.setYHeadRot(yaw);
+		villager.addTag(ZFighterFolk.TROOPER_TAG);
+		worker(villager).enlist(ZFighterFolk.ROLE, -1);
+		if (!level.addFreshEntity(villager)) {
+			return null;
+		}
+		FamilyTree.get(level).remove(villager.getUUID());
+		Uniforms.fit(villager);
+		return villager;
+	}
+
+	/**
 	 * (0.7.384) {@link SchoolHalls}: a school master, a grown villager of no settlement (a name and a build of MCA's own), tagged
 	 * with {@code tags}, held at {@code at}, never hurt, out of MCA's family tree, in the master's outfit.
 	 */
@@ -1018,6 +1095,24 @@ final class McaBridge {
 		return make.spawn(EntitySpawnReason.EVENT);
 	}
 
+	/** {@link CordonMen#make}: a grown MCA guard of no realm at {@code at}, already in the world, or null. */
+	static @Nullable Villager cordonGuard(ServerLevel level, Vec3 at) {
+		VillagerEntityMCA v = VillagerFactory.newVillager(level).withPosition(at).withAge(0).withProfession(ProfessionsMCA.GUARD)
+			.spawn(EntitySpawnReason.EVENT);
+		if (v != null) {
+			v.setPersistenceRequired();
+		}
+		return v;
+	}
+
+	/** {@code villager} holds or wears {@code stack} in {@code slot}, and carries a copy (MCA's guards dress from what they carry). */
+	static void arm(LivingEntity villager, EquipmentSlot slot, net.minecraft.world.item.ItemStack stack) {
+		villager.setItemSlot(slot, stack.copy());
+		if (villager instanceof VillagerEntityMCA v && slot != EquipmentSlot.OFFHAND) {
+			v.getInventory().addItem(stack.copy());
+		}
+	}
+
 	/** {@link McaCompat#woman}: a grown woman of no job at {@code at}, already in the world. */
 	static @Nullable Villager woman(ServerLevel level, Vec3 at) {
 		return VillagerFactory.newVillager(level).withPosition(at).withAge(0).withGender(Gender.FEMALE).spawn(EntitySpawnReason.EVENT);
@@ -1036,18 +1131,38 @@ final class McaBridge {
 		if (f == null || !Workers.inPlace(f, Folk.GUARD)) {
 			return false;
 		}
+		return guardOf(level, folk) != null;
+	}
+
+	/**
+	 * {@link McaCompat#handOver}: an MCA guard (or archer) of {@code folk}'s blood in its place, of any side (a realm's,
+	 * a village's, a garrison's), enlisted to it in the same role at the same post, with its marks; the folk gone. Null if
+	 * none could be made (the folk stays).
+	 */
+	static @Nullable PathfinderMob guardOf(ServerLevel level, Folk folk) {
+		Faction f = Factions.get(level.getServer(), folk.factionId());
+		if (f == null) {
+			return null;
+		}
 		// ((0.7.293) a wall archer an MCA archer, at his post: WallArchers)
 		boolean archer = folk.role() == Folk.ARCHER;
 		VillagerProfession job = archer || level.getRandom().nextInt(3) == 0 ? ProfessionsMCA.ARCHER : ProfessionsMCA.GUARD;
 		VillagerEntityMCA villager = VillagerFactory.newVillager(level).withPosition(folk.position()).withAge(0).withProfession(job)
 			.spawn(EntitySpawnReason.CONVERSION);
 		if (villager == null) {
-			return false;
+			return null;
 		}
 		Heritage.Kind kind = VillagerHeritage.of(folk);
 		if (kind != null) {
 			VillagerHeritage.born(villager, kind, folk.entityTags().contains(VillagerHeritage.TAIL_CUT) ? VillagerHeritage.TAIL_CUT
 				: folk.entityTags().contains(VillagerHeritage.TAIL_WRAPPED) ? VillagerHeritage.TAIL_WRAPPED : null);
+		}
+		// (its marks: a garrison's, a levy's, IllagerSites#GARRISON_TAG)
+		for (String tag : folk.entityTags()) {
+			villager.addTag(tag);
+		}
+		if (folk.isPersistenceRequired()) {
+			villager.setPersistenceRequired();
 		}
 		// ((0.7.295) a rider's horse is the villager's now: Cavalry)
 		net.minecraft.world.entity.Entity horse = Cavalry.horse(folk);
@@ -1063,7 +1178,50 @@ final class McaBridge {
 		}
 		level.sendParticles(ParticleTypes.POOF, folk.getX(), folk.getY() + 1.0, folk.getZ(), 12, 0.3, 0.5, 0.3, 0.02);
 		folk.discard();
-		return true;
+		return villager;
+	}
+
+	/**
+	 * {@link McaCompat#handOver}: an orc camp's goblin slave ({@link Slaves}) as one of MCA's villagers of the goblins'
+	 * brood, of no trade: a goblin's name and body, its rags and chain, a slave's frailty and pace, its doings (task,
+	 * site, load, runaway or freed) and its camp; the folk gone. Its days run from {@code Workers.step}. Null if none
+	 * could be made.
+	 */
+	static @Nullable PathfinderMob slaveOf(ServerLevel level, Folk folk) {
+		VillagerEntityMCA villager = VillagerFactory.newVillager(level).withGender(Gender.MALE)
+			.withName(Greenskins.name(Heritage.Kind.GOBLIN, folk.getUUID().getLeastSignificantBits())).withPosition(folk.position()).withAge(0)
+			.spawn(EntitySpawnReason.CONVERSION);
+		if (villager == null) {
+			return null;
+		}
+		villager.snapTo(folk.getX(), folk.getY(), folk.getZ(), folk.getYRot(), 0.0F);
+		broodBorn(villager, Heritage.Kind.GOBLIN, false);
+		for (EquipmentSlot slot : EquipmentSlot.values()) {
+			villager.setItemSlot(slot, folk.getItemBySlot(slot).copy());
+			villager.setDropChance(slot, 0.0F);
+		}
+		// a slave's frailty and pace, not a villager's (and a goblin's smallness)
+		for (var attribute : List.of(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE,
+			net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED, net.minecraft.world.entity.ai.attributes.Attributes.SCALE)) {
+			var from = folk.getAttribute(attribute);
+			var to = villager.getAttribute(attribute);
+			if (from != null && to != null) {
+				to.setBaseValue(from.getBaseValue());
+			}
+		}
+		villager.setHealth(Math.min(villager.getMaxHealth(), folk.getHealth()));
+		for (String tag : folk.entityTags()) {
+			villager.addTag(tag);
+		}
+		villager.setPersistenceRequired();
+		Enlisted w = worker(villager);
+		w.enlist(Slaves.SLAVE, folk.factionId());
+		w.setTask(folk.task());
+		w.setSite(folk.site());
+		w.setCarried(folk.carried().copy());
+		villager.setHomeTo(folk.getHomePosition(), folk.getHomeRadius());
+		folk.discard();
+		return villager;
 	}
 
 	/**
@@ -1554,6 +1712,29 @@ final class McaBridge {
 	}
 
 	/**
+	 * MCA's menu opening on {@code villager} ("root") while they're still shaken from crying out ({@link Outcry}): they bring
+	 * it up first, before any greeting (once per player for each outcry), and go to the main menu, where the reply spoke asks
+	 * "What happened?"; true if so.
+	 */
+	static boolean outcryOpening(LivingEntity mob, ServerPlayer player) {
+		if (!(mob instanceof VillagerEntityMCA villager) || villager.isBaby() || Outlaws.is(villager) || ZFighterFolk.is(villager)) {
+			return false;
+		}
+		var main = net.conczin.mca.resources.Dialogues.getInstance().getQuestion("main");
+		if (main == null) {
+			return false;
+		}
+		Component line = Outcry.opening(villager, player, Languages.understands(player, villager));
+		if (line == null) {
+			return false;
+		}
+		met(villager, player);
+		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueResponse(main, player, villager), player);
+		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueQuestionResponse(line, false), player);
+		return true;
+	}
+
+	/**
 	 * (0.7.380) MCA's menu opening on {@code villager} ("root") just after something passed between you (you carried them
 	 * out, got them up, drew a monster off them, struck them...): they open with that ({@link Recollections#opening}) and
 	 * go to the main menu, whose history option is about the same thing ({@link SharedHistory#current}); true if so.
@@ -1696,6 +1877,10 @@ final class McaBridge {
 			}
 			e.discharge();
 			return false;
+		}
+		if (e.role() == Slaves.SLAVE) {
+			// an orc camp's goblin slave keeps its chain, whatever MCA's menu says (Slaves runs its days, and lets it go)
+			return true;
 		}
 		if (Barbarians.villagerRole(e.role())) {
 			// (0.7.148) a camp's (or cove's) villager, while it stands and they're its guard; a fallen camp's are scattered
@@ -2564,5 +2749,52 @@ final class McaBridge {
 		Map<String, Long> done = new HashMap<>(v.getAttachedOrElse(FORGOTTEN, Map.of()));
 		done.put(id.toString(), at);
 		v.setAttached(FORGOTTEN, Map.copyOf(done));
+	}
+
+	// ---- (village mods patch 9) your own company: Company ------------------------------------------------------------
+
+	/** {@code v}'s hearts for {@code player}; 0 for anyone not of MCA. */
+	static int hearts(Villager v, net.minecraft.server.level.ServerPlayer player) {
+		return v instanceof VillagerEntityMCA m ? m.getVillagerBrain().getMemoriesForPlayer(player).getHearts() : 0;
+	}
+
+	/** {@code v} is MCA's hired help just now. */
+	static boolean mercenary(Villager v) {
+		return v instanceof VillagerEntityMCA m && m.getProfession() == ProfessionsMCA.MERCENARY;
+	}
+
+	/**
+	 * {@code v} signs on: MCA's mercenary (so MCA counts the tie and they follow and fight), clothes kept, for
+	 * {@code contract} ticks. Returns the job they leave (its registry id), to go back to when they're let go; null if not MCA.
+	 */
+	static @Nullable String signOn(Villager v, int contract) {
+		if (!(v instanceof VillagerEntityMCA m)) {
+			return null;
+		}
+		String job = v.getVillagerData().profession().unwrapKey().map(k -> k.identifier().toString()).orElse("");
+		String clothes = m.getClothes();
+		m.makeMercenary();
+		// (making them a mercenary dresses them again: they keep their own clothes)
+		m.setClothes(clothes);
+		m.setDespawnDelay(contract);
+		return job;
+	}
+
+	/** A paid soldier's contract runs on {@code contract} ticks more (MCA ends a mercenary's when it runs out). */
+	static void keepOn(Villager v, int contract) {
+		if (v instanceof VillagerEntityMCA m && m.getDespawnDelay() < contract) {
+			m.setDespawnDelay(contract);
+		}
+	}
+
+	/** {@code v} leaves your company: back to {@code job} (their old work, if it's still a job), the contract torn up. */
+	static void release(Villager v, String job) {
+		if (!(v instanceof VillagerEntityMCA m)) {
+			return;
+		}
+		stopFollowing(v);
+		m.setDespawnDelay(0);
+		VillagerProfession old = job.isEmpty() ? null : BuiltInRegistries.VILLAGER_PROFESSION.getValue(net.minecraft.resources.Identifier.tryParse(job));
+		m.setProfession(old != null ? old : BuiltInRegistries.VILLAGER_PROFESSION.getOrThrow(VillagerProfession.NONE).value());
 	}
 }

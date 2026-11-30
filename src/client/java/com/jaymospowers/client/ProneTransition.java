@@ -32,6 +32,13 @@ import org.jspecify.annotations.Nullable;
  * stance wheel's), the move starts as far into its own crouch as the body was drawn crouched ({@code CrouchPose#bendShown}),
  * rather than standing up straight for a moment and crouching again; the first-person view starts at the crouch's eye.
  * <p>
+ * (Andy, 2026-11-28: "fix the easing from roll into prone", with MGSV's prone animations as the reference) Down out of a
+ * dodge's roll (a long roll held to its end goes straight on into prone, {@code DodgeClient}) it's the slide
+ * ({@link #SLIDE_TICKS}) rather than the crouch: the roll's way carries on, the body pitches forward over it in one go
+ * with no stop in a crouch, the arms come forward first to catch it ({@link #ARMS_CATCH}) and only then plant under the
+ * shoulders, and the legs trail a little lifted ({@link #LEGS_TRAIL}) and settle last. The first-person view follows the
+ * head down the same way, from the roll's low eye.
+ * <p>
  * Not for the downed (they fall, {@link CrawlPose}'s jolt), a slide ending prone (already low), a leap's dive (flat at once), a ledge climb, or water.
  */
 public final class ProneTransition {
@@ -49,19 +56,38 @@ public final class ProneTransition {
 	static final float FLAT_RAISE = 0.3F, FLAT_BACK = 1.0F;
 	/** The eye up the body standing (blocks), for how far the view goes with the head. */
 	static final float BODY_EYE = 1.62F;
+	/**
+	 * The slide out of a roll: how long it takes (ticks), the share of it spent dipping low before the body pitches
+	 * forward, and the share by which it lies flat (the legs settle over the rest).
+	 */
+	static final float SLIDE_TICKS = 10.0F, SLIDE_DIP = 0.12F, SLIDE_FLAT = 0.7F;
+	/** The slide: the arms thrown forward to catch the body (radians, past the crouch's reach), and the legs' trail up off the ground. */
+	static final float ARMS_CATCH = -2.4F, LEGS_TRAIL = 0.4F;
+	/** A roll this recent (ticks) when someone goes prone makes it the slide. */
+	static final int ROLL_RECENT = 3;
 
-	/** Going down ({@code down}) or getting up, started at {@code start} (game time), the eye height on the feet. */
-	private record Move(float start, boolean down, float footEye) {
+	/**
+	 * Going down ({@code down}) or getting up, started at {@code start} (game time), the eye height on the feet, and
+	 * whether it's the slide out of a roll.
+	 */
+	private record Move(float start, boolean down, float footEye, boolean slide) {
+		float ticks() {
+			return slide ? SLIDE_TICKS : down ? DOWN_TICKS : UP_TICKS;
+		}
 	}
 
 	/** How far down this player is drawn (0 on the feet, 1 lying flat), while they go down or get up. */
 	public static final RenderStateDataKey<Float> KEY = RenderStateDataKey.create(() -> "jaymospowers:prone_move");
+	/** Set (true) while the move drawn is the slide out of a roll. */
+	public static final RenderStateDataKey<Boolean> SLIDE_KEY = RenderStateDataKey.create(() -> "jaymospowers:prone_slide");
 
 	private static final Map<Integer, Move> MOVES = new HashMap<>();
 	/** Players who lay prone by their own crawl last tick, and their eye height and whether they were on their feet. */
 	private static final Set<Integer> LYING = new HashSet<>();
 	private static final Map<Integer, Float> LAST_EYE = new HashMap<>();
 	private static final Set<Integer> ON_FEET = new HashSet<>();
+	/** The game time each player was last in a dodge's roll. */
+	private static final Map<Integer, Float> ROLLED = new HashMap<>();
 
 	private ProneTransition() {
 	}
@@ -82,6 +108,7 @@ public final class ProneTransition {
 			LYING.clear();
 			LAST_EYE.clear();
 			ON_FEET.clear();
+			ROLLED.clear();
 			return;
 		}
 		float now = level.getGameTime();
@@ -92,7 +119,12 @@ public final class ProneTransition {
 			boolean lying = lying(player);
 			boolean was = LYING.contains(id);
 			Float progress = progress(id, now);
-			if (lying && !was && ON_FEET.contains(id) && !com.jaymospowers.freerun.moves.Leap.diving(player)) {
+			Float rolled = ROLLED.get(id);
+			if (lying && !was && ON_FEET.contains(id) && progress == null && rolled != null && now - rolled <= ROLL_RECENT
+				&& !com.jaymospowers.freerun.moves.Leap.diving(player)) {
+				// down out of a roll: the slide, from the roll's own (low) eye
+				MOVES.put(id, new Move(now, true, LAST_EYE.getOrDefault(id, player.getEyeHeight(Pose.STANDING)), true));
+			} else if (lying && !was && ON_FEET.contains(id) && !com.jaymospowers.freerun.moves.Leap.diving(player)) {
 				// down from the feet: a crawl that cuts a getting-up short goes on from how far up it got, one from a crouch from
 				// as far into the move's crouch as the body was drawn crouched
 				float from = progress == null ? CROUCH_SHARE * CrouchPose.bendShown(id) : progress;
@@ -103,16 +135,16 @@ public final class ProneTransition {
 					float flatEye = player.getEyeHeight(Pose.SWIMMING);
 					eye = g > 0.01F ? flatEye + (eye - flatEye) / g : eye;
 				}
-				MOVES.put(id, new Move(now - from * DOWN_TICKS, true, eye));
+				MOVES.put(id, new Move(now - from * DOWN_TICKS, true, eye, false));
 			} else if (!lying && was && Crawl.canCrawl(player) && !Downed.isDowned(player)) {
 				float from = progress == null ? 1.0F : progress;
 				Pose up = player.isShiftKeyDown() ? Pose.CROUCHING : Pose.STANDING;
-				MOVES.put(id, new Move(now - (1.0F - from) * UP_TICKS, false, player.getEyeHeight(up)));
+				MOVES.put(id, new Move(now - (1.0F - from) * UP_TICKS, false, player.getEyeHeight(up), false));
 			} else if (lying != was) {
 				MOVES.remove(id);
 			}
 			Move move = MOVES.get(id);
-			if (move != null && (now - move.start() > (move.down() ? DOWN_TICKS : UP_TICKS) + 1.0F
+			if (move != null && (now - move.start() > move.ticks() + 1.0F
 				|| move.down() != lying || Downed.isDowned(player) || player.isInWater())) {
 				MOVES.remove(id);
 			}
@@ -131,7 +163,11 @@ public final class ProneTransition {
 				ON_FEET.remove(id);
 			}
 			LAST_EYE.put(id, player.getEyeHeight());
+			if (com.jaymospowers.stamina.Dodge.rollingLow(player)) {
+				ROLLED.put(id, now);
+			}
 		}
+		ROLLED.keySet().retainAll(seen);
 		MOVES.keySet().retainAll(seen);
 		LYING.retainAll(seen);
 		LAST_EYE.keySet().retainAll(seen);
@@ -144,11 +180,17 @@ public final class ProneTransition {
 		if (move == null) {
 			return null;
 		}
-		float t = (time - move.start()) / (move.down() ? DOWN_TICKS : UP_TICKS);
+		float t = (time - move.start()) / move.ticks();
 		if (t < 0.0F || t >= 1.0F) {
 			return null;
 		}
 		return move.down() ? t : 1.0F - t;
+	}
+
+	/** Whether this player's move under way is the slide out of a roll. */
+	private static boolean sliding(int id) {
+		Move move = MOVES.get(id);
+		return move != null && move.slide();
 	}
 
 	/** How far down this player is drawn now (0 on the feet, 1 flat), or null with no move under way. */
@@ -159,14 +201,30 @@ public final class ProneTransition {
 	/** From {@link CrawlPose#extract}: the move's progress onto the render state. */
 	static void extract(Player player, AvatarRenderState state, float partialTicks) {
 		state.setData(KEY, player.isInWater() ? null : progress(player, partialTicks));
+		state.setData(SLIDE_KEY, sliding(player.getId()) ? Boolean.TRUE : null);
 	}
 
-	private static float crouch(float down) {
+	private static float crouch(float down, boolean slide) {
+		if (slide) {
+			// a dip coming up out of the roll's tuck, gone again as the body pitches over
+			return PoseBlend.smooth(Mth.clamp(down / SLIDE_DIP, 0.0F, 1.0F));
+		}
 		return PoseBlend.smooth(Mth.clamp(down / CROUCH_SHARE, 0.0F, 1.0F));
 	}
 
-	private static float tip(float down) {
+	private static float tip(float down, boolean slide) {
+		if (slide) {
+			// pitched over in one go by SLIDE_FLAT, fastest at first (the roll's way still carrying it), easing in to land
+			float x = Mth.clamp((down - SLIDE_DIP) / (SLIDE_FLAT - SLIDE_DIP), 0.0F, 1.0F);
+			return 1.0F - (1.0F - x) * (1.0F - x);
+		}
 		return PoseBlend.smooth(Mth.clamp((down - CROUCH_SHARE) / (1.0F - CROUCH_SHARE), 0.0F, 1.0F));
+	}
+
+	/** The slide's legs coming down last: 0 while the body pitches over, 1 settled flat at the move's end. */
+	private static float legsSettled(float down) {
+		float from = SLIDE_FLAT * 0.6F;
+		return PoseBlend.smooth(Mth.clamp((down - from) / (1.0F - from), 0.0F, 1.0F));
 	}
 
 	/**
@@ -174,21 +232,38 @@ public final class ProneTransition {
 	 * forward about the feet as they slide back, ending (at {@code down} 1) exactly as vanilla lays the crawl.
 	 */
 	static void rotate(AvatarRenderState state, PoseStack poseStack, float down) {
+		boolean slide = Boolean.TRUE.equals(state.getData(SLIDE_KEY));
 		if (state.swimAmount > 0.0F) {
 			if (state.isVisuallySwimming) {
 				poseStack.translate(0.0F, 1.0F, -0.3F);
 			}
 			poseStack.rotateDegrees(Axis.XP, 90.0F * state.swimAmount);
 		}
-		float c = crouch(down), u = tip(down);
+		float c = crouch(down, slide), u = tip(down, slide);
 		poseStack.translate(0.0F, -CROUCH_SINK * c * (1.0F - u) + FLAT_RAISE * u * u, FLAT_BACK * u);
 		poseStack.rotateDegrees(Axis.XP, -90.0F * u);
 	}
 
 	/** The limbs going down (or up): crouched with a leg stepped out, the arms reaching, then planted under the shoulders. */
-	static void pose(PoseBlend.Frame f, float down) {
-		float c = crouch(down), u = tip(down);
+	static void pose(PoseBlend.Frame f, float down, boolean slide) {
+		float c = crouch(down, slide), u = tip(down, slide);
 		float crouched = c * (1.0F - u);
+		if (slide) {
+			// (MGSV's dive into prone) the arms thrown forward over the head to catch the body as it pitches over, then
+			// brought in to plant under the shoulders once it's down; the legs trail up behind and settle last
+			float settled = legsSettled(down);
+			float catchArms = Mth.lerp(PoseBlend.smooth(Mth.clamp(u * 1.6F, 0.0F, 1.0F)), ARMS_REACH * c, ARMS_CATCH);
+			float arms = Mth.lerp(settled, catchArms, ARMS_PLANTED);
+			float legs = LEGS_TRAIL * u * (1.0F - settled);
+			f.set(PoseBlend.RIGHT_ARM, arms, 0.0F, ARMS_OUT);
+			f.set(PoseBlend.LEFT_ARM, arms, 0.0F, -ARMS_OUT);
+			f.set(PoseBlend.RIGHT_LEG, legs - CROUCH_STEP * crouched, 0.0F, 0.04F);
+			f.set(PoseBlend.LEFT_LEG, legs * 0.8F + CROUCH_KNEEL * crouched, 0.0F, -0.04F);
+			f.set(PoseBlend.HEAD, -HEAD_LEVEL * u * Mth.HALF_PI, f.vanilla(PoseBlend.HEAD + 1) * 0.5F, 0.0F);
+			f.set(PoseBlend.HIP_PITCH, CROUCH_LEAN * crouched);
+			f.set(PoseBlend.BODY + 1, 0.0F);
+			return;
+		}
 		float arms = u > 0.0F ? Mth.lerp(u, ARMS_REACH, ARMS_PLANTED) : ARMS_REACH * c;
 		f.set(PoseBlend.RIGHT_ARM, arms, 0.0F, ARMS_OUT);
 		f.set(PoseBlend.LEFT_ARM, arms, 0.0F, -ARMS_OUT);
@@ -209,12 +284,16 @@ public final class ProneTransition {
 		if (down == null || move == null) {
 			return null;
 		}
-		return Mth.lerp(viewShare(down), player.getEyeHeight(Pose.SWIMMING), move.footEye());
+		return Mth.lerp(viewShare(down, move.slide()), player.getEyeHeight(Pose.SWIMMING), move.footEye());
 	}
 
 	/** How far up from lying to the feet's eye the head is at {@code down} of the move (1 standing, 0 flat). */
 	private static float viewShare(float down) {
-		float c = crouch(down), u = tip(down);
+		return viewShare(down, false);
+	}
+
+	private static float viewShare(float down, boolean slide) {
+		float c = crouch(down, slide), u = tip(down, slide);
 		float a = u * Mth.HALF_PI;
 		float head = -CROUCH_SINK * c * (1.0F - u) + FLAT_RAISE * u * u + BODY_EYE * Mth.cos(a);
 		float flat = FLAT_RAISE;

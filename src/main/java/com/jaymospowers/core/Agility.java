@@ -12,20 +12,43 @@ import net.minecraft.world.entity.player.Player;
  */
 public final class Agility {
 	private static final Method AGILITY;
+	/** Kingdoms' {@code Stats.value(Player, Stat)} and its {@code Stat.AGILITY}: the points themselves (0 to 100). */
+	private static final Method VALUE;
+	private static final Object AGILITY_STAT;
 
 	static {
-		Method agility = null;
+		Method agility = null, value = null;
+		Object stat = null;
 		if (FabricLoader.getInstance().isModLoaded("jaymoskingdoms")) {
 			try {
-				agility = Class.forName("com.jaymoskingdoms.Stats").getMethod("agility", Player.class);
+				Class<?> stats = Class.forName("com.jaymoskingdoms.Stats");
+				agility = stats.getMethod("agility", Player.class);
+				Class<?> statType = Class.forName("com.jaymoskingdoms.Stats$Stat");
+				value = stats.getMethod("value", Player.class, statType);
+				stat = statType.getField("AGILITY").get(null);
 			} catch (ReflectiveOperationException | LinkageError e) {
-				agility = null;
+				value = null;
+				stat = null;
 			}
 		}
 		AGILITY = agility;
+		VALUE = value;
+		AGILITY_STAT = stat;
 	}
 
 	private Agility() {
+	}
+
+	/** {@code player}'s Agility points (0 to 100, capped by their world tier); 0 without Kingdoms. Either side, as {@link #factor}. */
+	public static int points(Player player) {
+		if (VALUE == null) {
+			return 0;
+		}
+		try {
+			return (int) VALUE.invoke(null, player, AGILITY_STAT);
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return 0;
+		}
 	}
 
 	/** What {@code player}'s Agility multiplies a traversal speed by (1 without Kingdoms; 100 points: 1.15). */

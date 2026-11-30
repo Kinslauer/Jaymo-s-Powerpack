@@ -48,6 +48,10 @@ import net.minecraft.world.phys.AABB;
  * other mods' ants, caterpillars, cockroaches, flies, snails and slugs) are squashed and struck down the same way, by the
  * same size tiers. A squashed bug leaves no body: it bursts flat in its own blood, a few drops and a splat sized to it
  * (Powers' {@code BladeBlood.squashed}). A squashed spider spatters the same, beside its legs.
+ * <p>Andy: snails "should squash into slime and you should be able to collect it." A squashed snail or slug's ({@link #SLIMY})
+ * splat can be scraped up with a right click, as Kingdoms' snail slime ({@link SnailSlime}; four make a slimeball).
+ * <p>Andy: maggots "should also splat if you walk on them." A bug is splatted by any part of a foot that comes down on
+ * it ({@link #BUG_FOOT}), not only the middle of one, and monsters' feet splat bugs too ({@link #bugStomper}).
  */
 public final class SpiderSquash {
 	// ================================================================================================================
@@ -63,6 +67,9 @@ public final class SpiderSquash {
 	/** Walking over: the walker's middle must be over the spider (its footprint widened by this, blocks), and moving at
 	 * least this fast (blocks a tick; sneaking is about 0.04). */
 	static final double WALK_REACH = 0.15, WALK_SPEED = 0.02;
+	/** A bug is splatted by any part of a foot coming down on it: the walker's footprint (this share of its width, each
+	 * side of its middle) need only reach the bug's, not its middle. */
+	static final double BUG_FOOT = 0.4;
 	/** A landing's feet may be this far below the spider's bottom or above it (blocks). */
 	static final double LAND_BELOW = 0.6, LAND_ABOVE = 0.3;
 	/** Who squashes: at least this tall (blocks; a player sneaking is 1.5, a sheep 1.3, a wolf 0.85). */
@@ -72,10 +79,12 @@ public final class SpiderSquash {
 	/** Kitchen's (and Powers' Crushing's) tag for a death that crushes. */
 	static final String CRUSHED_TAG = "jaymoskitchen.crushed";
 	/** Kitchen's tag for a death that leaves no body. */
-	static final String NO_CORPSE_TAG = "jaymoskitchen.no_corpse";
+	public static final String NO_CORPSE_TAG = "jaymoskitchen.no_corpse";
 	private static final boolean KITCHEN = FabricLoader.getInstance().isModLoaded("jaymoskitchen");
 	/** The small bugs squashed like small spiders (and struck down as easily). */
 	public static final TagKey<EntityType<?>> BUGS = TagKey.create(Registries.ENTITY_TYPE, JaymosKingdoms.id("squashable_bugs"));
+	/** The bugs that squash into slime you can pick up (snails and slugs). */
+	public static final TagKey<EntityType<?>> SLIMY = TagKey.create(Registries.ENTITY_TYPE, JaymosKingdoms.id("slimy_bugs"));
 
 	/** How a spider can be squashed. */
 	public enum Tier {
@@ -172,15 +181,17 @@ public final class SpiderSquash {
 	/** A small spider: anyone walking with their middle over it squashes it. */
 	private static void walkedOver(ServerLevel level, LivingEntity spider) {
 		AABB box = spider.getBoundingBox();
+		boolean bug = bug(spider);
 		for (LivingEntity walker : level.getEntitiesOfClass(LivingEntity.class, box.inflate(1.0, 0.0, 1.0).expandTowards(0.0, 0.6, 0.0),
 			e -> e != spider && e.isAlive() && !e.isSpectator())) {
-			if (!walker.onGround() || !stomper(walker)) {
+			if (!walker.onGround() || !(bug ? bugStomper(walker) : stomper(walker))) {
 				continue;
 			}
 			double feet = walker.getY();
+			double reach = bug ? WALK_REACH + walker.getBbWidth() * BUG_FOOT : WALK_REACH;
 			if (feet < box.minY - 0.1 || feet > box.maxY + 0.1
-				|| walker.getX() < box.minX - WALK_REACH || walker.getX() > box.maxX + WALK_REACH
-				|| walker.getZ() < box.minZ - WALK_REACH || walker.getZ() > box.maxZ + WALK_REACH) {
+				|| walker.getX() < box.minX - reach || walker.getX() > box.maxX + reach
+				|| walker.getZ() < box.minZ - reach || walker.getZ() > box.maxZ + reach) {
 				continue;
 			}
 			// (only someone walking onto it: one standing still that a spider runs under isn't stamping)
@@ -212,10 +223,18 @@ public final class SpiderSquash {
 			return;
 		}
 		SPIDERS.remove(spider);
+		if (spider.isRemoved()) {
+			// a maggot heap has already popped as it died (Critter#die)
+			return;
+		}
 		PowersCompat.squashed(spider);
 		if (bug) {
 			// a small wet crunch (no body for Kitchen to burst)
 			level.playSound(null, spider.getX(), spider.getY(), spider.getZ(), SoundEvents.SLIME_SQUISH_SMALL, SoundSource.NEUTRAL, 0.5F, 1.3F);
+			if (spider.getType().builtInRegistryHolder().is(SLIMY)) {
+				// Andy: snails "should squash into slime and you should be able to collect it": right-click the splat
+				SnailSlime.burst(level, spider);
+			}
 		} else if (!KITCHEN) {
 			// (Kitchen squelches as it bursts the body; without it, the squelch is ours)
 			level.playSound(null, spider.getX(), spider.getY(), spider.getZ(), SoundEvents.SLIME_SQUISH, SoundSource.HOSTILE, 1.0F, 0.6F);
@@ -232,6 +251,16 @@ public final class SpiderSquash {
 		return !spiderKind(who) && !(who instanceof Enemy) && !who.isSpectator() && who.getBbHeight() >= FOOT_HEIGHT
 			&& !who.isPassenger() && (who.getPose() == Pose.STANDING || who.getPose() == Pose.CROUCHING)
 			&& !(who instanceof Player player && player.getAbilities().flying)
+			&& !Downed.isDowned(who) && !PowersCompat.outOfPlay(who);
+	}
+
+	/**
+	 * Whether {@code who} splats a bug underfoot: anyone who would squash a spider, and the monsters too (a zombie
+	 * shambling through a heap of maggots bursts them as surely as a farmer's boot; only spiders spare their own kind).
+	 */
+	static boolean bugStomper(LivingEntity who) {
+		return stomper(who) || who instanceof Enemy && !spiderKind(who) && !who.isSpectator() && who.getBbHeight() >= FOOT_HEIGHT
+			&& !who.isPassenger() && (who.getPose() == Pose.STANDING || who.getPose() == Pose.CROUCHING)
 			&& !Downed.isDowned(who) && !PowersCompat.outOfPlay(who);
 	}
 

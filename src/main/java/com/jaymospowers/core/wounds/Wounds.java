@@ -573,10 +573,16 @@ public final class Wounds {
 		} else {
 			landed = HitRouting.route(victim, plan, blow.source(), points, poolMax(victim), loss);
 		}
+		// (gore 4) a hard chop down through the crown, or a power's strong cut, may split the body head to toe
+		if (Dismember.splitHeadToToe(victim, blow.source(), loss, null)) {
+			return;
+		}
 		// (0.20.61) a heavy chop to the torso may cut the body in half (Downed already tried it on the downable)
 		if (Dismember.halve(victim, blow.source(), loss, landed == BodyPart.BODY)) {
 			return;
 		}
+		// (gore 5) a deep cut to the trunk spills the living body's guts
+		Dismember.deepCut(victim, blow.source(), loss, landed == BodyPart.BODY);
 		// (Andy, 2026-11-16) a humanoid's killing hit takes the part it landed on, a head half the time (no overkill roll)
 		if (Dismember.lethalHit(victim, blow.source())) {
 			Dismember.lethalBlow(victim, blow.source(), landed);

@@ -186,9 +186,11 @@ public final class Gibs {
 	}
 
 	/**
-	 * A predator has torn {@code corpse} open and eaten it ({@link Scavengers}): what it leaves lies where the body was,
-	 * picked over. Ribs, spine and a few bones, a rope of gut and a gut pile it didn't want, and the tatters of what the
-	 * body wore.
+	 * What a scavenger leaves of {@code corpse} once it has torn the trunk open (Andy, 2026-11-25: "a realistic amount of
+	 * entrails should drop, that npc died and there was one intestine and no bones"): the ribcage, the spine, a man's skull
+	 * (the eater gnaws a head, it can't crack it), shards of bone, the organs and gut it didn't finish (a few, not a blast's
+	 * worth) and gut piles of intestines and offal on the ground, and the tatters of its clothes. A bigger body leaves more
+	 * ({@link #scaled}). The bone items left with them come from {@link #bonesLeft}.
 	 */
 	static void eaten(CorpseEntity corpse, ServerLevel level) {
 		Insides insides = Insides.of(corpse);
@@ -204,19 +206,101 @@ public final class Gibs {
 		if (insides.bones()) {
 			throwPiece(level, at, Vec3.ZERO, width, Gib.RIBS, insides, size, life, REMAINS_SPEED);
 			throwPiece(level, at, Vec3.ZERO, width, Gib.SPINE, insides, size, life, REMAINS_SPEED);
-			for (int i = scaled(1 + random.nextInt(2), width); i > 0; i--) {
+			if (corpse.humanoid()) {
+				throwPiece(level, at, Vec3.ZERO, width, Gib.SKULL, insides, size, life, REMAINS_SPEED);
+			}
+			for (int i = scaled(EATEN_SHARDS_MIN + random.nextInt(EATEN_SHARDS_MAX - EATEN_SHARDS_MIN + 1), width); i > 0; i--) {
 				throwPiece(level, at, Vec3.ZERO, width, Gib.BONE, insides, size, life, REMAINS_SPEED);
 			}
 		}
 		if (insides.soft()) {
-			throwPiece(level, at, Vec3.ZERO, width, Gib.GUTS, insides, size, life, REMAINS_SPEED);
-			entrails(level, at, Vec3.ZERO, 1, 0.5);
+			guts(level, at, width, insides, size, life, random);
 		}
 		if (insides.clothes()) {
 			for (int i = 2 + random.nextInt(2); i > 0; i--) {
 				throwPiece(level, at, Vec3.ZERO, width, Gib.TATTERS, insides, size, life, REMAINS_SPEED);
 			}
 		}
+	}
+
+	/**
+	 * Andy (2026-11-25): scavengers go for "brains, then guts/entrails, then limbs". {@code corpse} torn open at the belly
+	 * and its guts pulled out ({@link CorpseEntity#GUTS}): the organs and ropes of gut the eater didn't finish, and gut
+	 * piles on the ground. After this it's gutted, and nothing soft is left in it for {@link #eaten}.
+	 */
+	static void gutsPulled(CorpseEntity corpse, ServerLevel level) {
+		Insides insides = Insides.of(corpse);
+		EntityType<?> type = corpse.sourceType();
+		double width = type == null ? corpse.getBbWidth() : type.getWidth() * corpse.bodyScale();
+		if (!insides.soft() || width < GORE_MIN_WIDTH) {
+			return;
+		}
+		int life = corpse.isPlayerCorpse() ? PLAYER_REMAINS_LIFE : REMAINS_LIFE;
+		guts(level, corpse.position().add(0.0, 0.2, 0.0), width, insides, goreSize(width), life, level.getRandom());
+	}
+
+	/**
+	 * Gore 5 (Jaymo's Powers, Andy 2026-11-27): a living body cut through the trunk (halved at the waist, split head to
+	 * toe, or a deep cut to the torso) spills its guts: organs and ropes of gut fall out of it toward {@code away} (flat),
+	 * a man's {@link #LIVING_ORGANS} and {@link #LIVING_GUT_ROPES}, more or fewer by size. They're seen only by players on
+	 * the Brutal gore preset ({@link Gib#brutal}), so no gut piles: those are blocks, seen by everyone. A body with nothing
+	 * soft inside (bones, machines, slimes and the like, or one that doesn't bleed) spills nothing. Powers calls it by name.
+	 */
+	public static void livingGuts(LivingEntity mob, Vec3 away) {
+		if (!(mob.level() instanceof ServerLevel level)) {
+			return;
+		}
+		Insides insides = Insides.of(mob, CorpseKind.of(mob), mob.getType(), mob instanceof Player, false, "", "");
+		double width = mob.getBbWidth();
+		if (!insides.soft() || width < GORE_MIN_WIDTH) {
+			return;
+		}
+		RandomSource random = level.getRandom();
+		Vec3 at = mob.position().add(0.0, mob.getBbHeight() * 0.45, 0.0);
+		float size = goreSize(width);
+		for (int i = scaled(LIVING_ORGANS, width); i > 0; i--) {
+			throwPiece(level, at, away, width, Gib.ORGAN, insides, size, REMAINS_LIFE, REMAINS_SPEED).setBrutal(true);
+		}
+		for (int i = scaled(LIVING_GUT_ROPES, width) + random.nextInt(2); i > 0; i--) {
+			throwPiece(level, at, away, width, Gib.GUTS, insides, size, REMAINS_LIFE, REMAINS_SPEED).setBrutal(true);
+		}
+	}
+
+	/** Guts a man's living body spills cut through the trunk ({@link #livingGuts}): organs, and ropes of gut (one more at random). */
+	static final int LIVING_ORGANS = 2, LIVING_GUT_ROPES = 2;
+
+	/** The guts an eaten body leaves ({@link #eaten}, {@link #gutsPulled}). */
+	private static void guts(ServerLevel level, Vec3 at, double width, Insides insides, float size, int life, RandomSource random) {
+		for (int i = scaled(EATEN_ORGANS_MIN + random.nextInt(EATEN_ORGANS_MAX - EATEN_ORGANS_MIN + 1), width); i > 0; i--) {
+			throwPiece(level, at, Vec3.ZERO, width, Gib.ORGAN, insides, size, life, REMAINS_SPEED);
+		}
+		for (int i = scaled(EATEN_GUT_ROPES, width); i > 0; i--) {
+			throwPiece(level, at, Vec3.ZERO, width, Gib.GUTS, insides, size, life, REMAINS_SPEED);
+		}
+		entrails(level, at, Vec3.ZERO, Math.min(ENTRAILS_CAP, scaled(EATEN_ENTRAILS_MIN + random.nextInt(EATEN_ENTRAILS_MAX - EATEN_ENTRAILS_MIN + 1),
+			width)), EATEN_ENTRAILS_REACH);
+	}
+
+	/**
+	 * Left by an eaten body (a man's, more or fewer for a bigger or smaller one): shards of bone thrown with the ribs and
+	 * spine; organs and ropes of gut it didn't finish; gut piles on the ground (intestines and offal in turn), and how far
+	 * round the body they lie (blocks); bone items (the long bones of its limbs, picked clean).
+	 */
+	static final int EATEN_SHARDS_MIN = 2, EATEN_SHARDS_MAX = 3, EATEN_ORGANS_MIN = 1, EATEN_ORGANS_MAX = 2, EATEN_GUT_ROPES = 2;
+	static final int EATEN_ENTRAILS_MIN = 2, EATEN_ENTRAILS_MAX = 3;
+	static final double EATEN_ENTRAILS_REACH = 1.1;
+	static final int EATEN_BONES_MIN = 3, EATEN_BONES_MAX = 5;
+
+	/** How many bone items an eaten body leaves ({@link #EATEN_BONES_MIN} to {@link #EATEN_BONES_MAX} for a man, more or fewer by size). */
+	static int bonesLeft(CorpseEntity corpse, RandomSource random) {
+		Insides insides = Insides.of(corpse);
+		EntityType<?> type = corpse.sourceType();
+		double width = type == null ? corpse.getBbWidth() : type.getWidth() * corpse.bodyScale();
+		if (!insides.bones() || width < GORE_MIN_WIDTH) {
+			// (a creeper, a spider, a critter: a bone or two as before; a fish none)
+			return corpse.kind() == CorpseKind.FISH ? 0 : 1 + random.nextInt(2);
+		}
+		return scaled(EATEN_BONES_MIN + random.nextInt(EATEN_BONES_MAX - EATEN_BONES_MIN + 1), width);
 	}
 
 	/** Bite chunks: lumps a bite throws (more when a part comes away), how big beside a blast's, how long they lie (ticks), how hard they fly. */

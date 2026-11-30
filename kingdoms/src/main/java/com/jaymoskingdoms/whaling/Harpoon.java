@@ -285,7 +285,7 @@ public final class Harpoon extends Projectile {
 		}
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.TRIDENT_HIT, SoundSource.PLAYERS, 1.2F, 0.7F);
 		this.setPos(at);
-		if (target instanceof GreatWhale || target instanceof WhaleCarcass || target.getBbWidth() >= BIG) {
+		if (Quarry.whale(target) || target instanceof WhaleCarcass || target.getBbWidth() >= BIG) {
 			this.lodgeIn(target);
 			Entity anchorEntity = this.anchor();
 			this.entityData.set(ANCHOR, anchorEntity != null ? anchorEntity.getId() : -1);
@@ -318,7 +318,7 @@ public final class Harpoon extends Projectile {
 			if (dist < line - 0.5) {
 				// slack is hauled in
 				line = Math.max(LEAST_LINE, dist + 0.5);
-			} else if (dist > line + 1.0 && (in instanceof GreatWhale whale ? !whale.spent() : skyWhale(in) && !in.entityTags().contains(SKY_WHALE_SPENT))
+			} else if (dist > line + 1.0 && (Quarry.whale(in) ? Quarry.running(in) : skyWhale(in) && !in.entityTags().contains(SKY_WHALE_SPENT))
 				&& line < MOST_LINE) {
 				// a running whale takes the line out
 				line = Math.min(MOST_LINE, line + PAY_OUT);
@@ -355,7 +355,8 @@ public final class Harpoon extends Projectile {
 				whale.tow(dir.scale(pull * WHALE_SHARE));
 			} else if (in instanceof WhaleCarcass carcass) {
 				carcass.tow(dir.scale(pull * CARCASS_SHARE));
-			} else if (skyWhale(in)) {
+			} else if (skyWhale(in) || Quarry.other(in) != null) {
+				// (the sky's whale, and the other mods' whales of the sea: Quarry)
 				in.setDeltaMovement(in.getDeltaMovement().add(dir.scale(pull * WHALE_SHARE)));
 			}
 		}

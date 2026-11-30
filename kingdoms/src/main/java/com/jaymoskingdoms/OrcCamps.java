@@ -14,6 +14,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -207,16 +208,18 @@ final class OrcCamps {
 	}
 
 	/** One of the camp's orcs at {@code at}, keeping {@code radius} of {@code home}, counted on its roster. */
-	static @Nullable Folk spawn(ServerLevel level, int id, int role, BlockPos at, BlockPos home, int radius) {
+	static @Nullable PathfinderMob spawn(ServerLevel level, int id, int role, BlockPos at, BlockPos home, int radius) {
 		Faction camp = Factions.get(level.getServer(), id);
 		if (camp == null) {
 			return null;
 		}
 		Folk orc = make(level, camp, role, at, home, radius);
-		if (orc != null) {
-			Factions.update(level.getServer(), id, f -> f.withHoldings(f.holdings().adjust(role, 1)));
+		if (orc == null) {
+			return null;
 		}
-		return orc;
+		Factions.update(level.getServer(), id, f -> f.withHoldings(f.holdings().adjust(role, 1)));
+		// with MCA, one of MCA's villagers of the orcs' brood in its place from the start (Greenskins)
+		return McaCompat.handOver(level, orc);
 	}
 
 	private static @Nullable Folk make(ServerLevel level, Faction camp, int role, BlockPos at, BlockPos home, int radius) {

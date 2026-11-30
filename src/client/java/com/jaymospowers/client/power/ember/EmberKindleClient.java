@@ -23,15 +23,15 @@ import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * (0.14.0) Kindle's client half ({@link EmberKindle}): the held left mouse (asked through {@code RaceHoldClient}, which
- * decides when the hold is the race's), the heat bar over the crosshair (orange, white at full heat, like Smoke's pour
+ * (0.14.0) Kindle's client half ({@link EmberKindle}): Backdraft's sneak + left hold (asked through {@code RaceHoldClient},
+ * which decides when the hold is the race's; Kindle itself is a blow of the string), the heat bar over the crosshair (orange, white at full heat, like Smoke's pour
  * bar), and the right arm held out toward the flame, on everyone who kindles. The flame itself is the server's
  * particles, so everyone sees it.
  */
 public final class EmberKindleClient {
 	/** Ticks held before the flame starts (a quick click stays a punch), and how often a held button says so again. */
 	static final int KINDLE_HOLD = 4, REFRESH = 5;
-	/** Ticks after asking before the server's word counts: if the flame isn't running by then, it was put out (no food). */
+	/** Ticks after asking for Backdraft before the click is let go again. */
 	static final int GRACE = 10;
 	/** The bar's width (pixels) and its colours. (HUD rework) Where it goes is the ABOVE zone's. */
 	static final int BAR_WIDTH = 52;
@@ -141,7 +141,7 @@ public final class EmberKindleClient {
 		held++;
 		LocalPlayer player = Minecraft.getInstance().player;
 		if (on && held >= KINDLE_HOLD + GRACE && player != null && !EmberKindle.kindling(player)) {
-			// the server stopped it (too hungry, the hand filled): stand aside so the click digs again
+			// Backdraft is asked for: stand aside so the click digs again
 			on = false;
 			out = true;
 			punch = false;

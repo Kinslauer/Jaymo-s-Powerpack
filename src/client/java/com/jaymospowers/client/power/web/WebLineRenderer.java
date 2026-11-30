@@ -299,6 +299,19 @@ final class WebLineRenderer {
 			for (com.jaymospowers.power.web.WebBridges.Span span : spans) {
 				if (span.from().distanceToSqr(camera) < 128.0 * 128.0 || span.to().distanceToSqr(camera) < 128.0 * 128.0) {
 					Vec3 from = span.from().subtract(camera), to = span.to().subtract(camera);
+					// a line you stand on and are bending to fling off is drawn pushed down under you (WebLineRideClient)
+					Vec3 dip = WebPowerClient.INSTANCE.swing.lineRide.dip(span);
+					if (dip != null && span.style() != com.jaymospowers.power.web.WebBridgeBlock.TENDRIL) {
+						Vec3 low = dip.subtract(camera);
+						if (span.style() == com.jaymospowers.power.web.WebBridgeBlock.ROPE) {
+							bundle(context, from, low, width);
+							bundle(context, low, to, width);
+						} else {
+							draw(context.poseStack(), context, from, low, width, false);
+							draw(context.poseStack(), context, low, to, width, false);
+						}
+						continue;
+					}
 					switch (span.style()) {
 						case com.jaymospowers.power.web.WebBridgeBlock.ROPE -> {
 							// the suit's: a black corded rope, the black web splayed at both ends
@@ -383,7 +396,9 @@ final class WebLineRenderer {
 			}
 			// whatever the tendrils hold, held up on its cords
 			com.jaymospowers.power.web.WebTendrils.Grips grips = player.getAttached(com.jaymospowers.power.web.WebTendrils.GRIPS);
-			if (grips != null) {
+			// (the Octo Core's arms hold on R and G with their claws: no cords, the arms are drawn reaching for it)
+			boolean machine = com.jaymospowers.power.web.WebTendrils.machine(player);
+			if (grips != null && !machine) {
 				for (int handIndex = WebNet.MAIN; handIndex <= WebNet.OFF; handIndex++) {
 					net.minecraft.world.entity.Entity held = grips.get(handIndex) < 0 ? null : level.getEntity(grips.get(handIndex));
 					if (held != null) {
@@ -397,7 +412,9 @@ final class WebLineRenderer {
 			if (player == minecraft.player && minecraft.options.getCameraType().isFirstPerson() && !FirstPersonCompat.bodyShown()) {
 				latchCords(context, minecraft, player, player.getAttached(com.jaymospowers.power.web.WebTendrils.CLIMB), camera, partialTick);
 			}
-			latchCords(context, minecraft, player, player.getAttached(com.jaymospowers.power.web.WebTendrils.TUG), camera, partialTick);
+			if (!machine) {
+				latchCords(context, minecraft, player, player.getAttached(com.jaymospowers.power.web.WebTendrils.TUG), camera, partialTick);
+			}
 			float spread = WebArms.wings(player, partialTick);
 			if (spread > 0.02F && !(player == minecraft.player && minecraft.options.getCameraType().isFirstPerson())) {
 				for (int side = -1; side <= 1; side += 2) {
