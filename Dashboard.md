@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-11-30 04:52). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-30 09:53). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -26,7 +26,6 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 - [[Inbox/black-panther-r5|black-panther-r5]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
 - [[Inbox/black-panther-r6|black-panther-r6]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
 - [[Inbox/black-panther-r7|black-panther-r7]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
-- [[Inbox/blastfx-3|blastfx-3]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
 - [[Inbox/blastfx-4|blastfx-4]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
 - [[Inbox/blastfx-5|blastfx-5]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
 - [[Inbox/hunters-road-10|hunters-road-10]] · 2026-11-27 11:01 Andy 2026-11-27: build in the Hunter's Road thread (cmsg_017LSt6rWz6CzxSGvzDd41XWGpfuaQdriP8NJiY6HrB9HX), not by bots. Wave holds unchanged.
@@ -43,12 +42,13 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-8 waiting for a bot, 9 being built, 2 in review: see [[Kanban]].
+9 waiting for a bot, 9 being built, 2 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2416 Blast effects 2: water splashes, grape and chain looks, shell embers, blasts under water (Kingdoms, 2026-11-30)
 - [ ] #2415 Combat mode: the string loops, heavies knock back, poise, a launcher for everyone (Powers, Kingdoms, 2026-11-30)
 - [ ] #2414 Free a group of captives at once (Kingdoms, 2026-11-30)
 - [ ] #2412 Peterwolf's Forest Fire leaves the pack (Powers, Kingdoms, Kitchen, 2026-11-30)
@@ -108,8 +108,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2349 NPCs knocked down 1 in 2, players stay 1 in 5 (Powers, Kitchen, 2026-11-28)
 - [ ] #2348 fallen trees settle into real blocks, and wake when moved (Kingdoms, 2026-11-28)
 - [ ] #2347 quieter hurt lines and rarer leg knockdowns (Powers, Kitchen, 2026-11-28)
-- [ ] #2346 Players and NPCs floored less by sweeps, leg blows, wall slams and throws (Powers, Kitchen, 2026-11-28)
-- …and 764 older ones.
+- …and 765 older ones.
 
 ## Health
 
