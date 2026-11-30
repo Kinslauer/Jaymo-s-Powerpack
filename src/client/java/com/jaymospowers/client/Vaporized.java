@@ -3,8 +3,11 @@ package com.jaymospowers.client;
 import com.jaymospowers.core.Dismember;
 import com.jaymospowers.core.Vaporize;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.Minecraft;
@@ -26,6 +29,8 @@ import net.minecraft.world.entity.LivingEntity;
 final class Vaporized {
 	/** On a body's render state: how far its unmaking has gone, 0 to 1. */
 	static final RenderStateDataKey<Float> PROGRESS = RenderStateDataKey.create(() -> "jaymospowers:vaporized");
+	/** On a body being unmade that isn't built like a person (a llama, a wolf): the rest of its model goes with its trunk. */
+	static final RenderStateDataKey<Boolean> BEAST = RenderStateDataKey.create(() -> "jaymospowers:vaporized_beast");
 	/** When each part is gone (a share of the unmaking): the limbs by here, the trunk from and by these, the head from and by these. */
 	static final float LIMBS_GONE = 0.55F, TRUNK_FROM = 0.4F, TRUNK_GONE = 0.8F, HEAD_FROM = 0.7F, HEAD_GONE = 1.0F;
 	/** Ash given off each tick while it's unmade, and a few more for each part as it goes. */
@@ -45,10 +50,12 @@ final class Vaporized {
 	static void extract(LivingEntity entity, EntityRenderState state) {
 		if (!Vaporize.vaporizing(entity) || !(state instanceof LivingEntityRenderState living) || living.deathTime <= 0.0F) {
 			state.setData(PROGRESS, null);
+			state.setData(BEAST, null);
 			return;
 		}
 		float progress = Mth.clamp(living.deathTime / Vaporize.TICKS, 0.0F, 1.0F);
 		state.setData(PROGRESS, progress);
+		state.setData(BEAST, Dismember.canLoseParts(entity) ? null : Boolean.TRUE);
 		// unmade where it stands: no topple, no red flash
 		living.deathTime = 0.0F;
 		living.hasRedOverlay = false;
@@ -63,6 +70,13 @@ final class Vaporized {
 		Float progress = renderState.getData(PROGRESS);
 		if (progress == null) {
 			return;
+		}
+		// parts the blast missed have fallen off already (each lies by itself): gone from the body at once
+		Integer fallen = renderState.getData(Dismembered.MISSING);
+		for (int part : Dismember.PARTS) {
+			if (fallen != null && (fallen & part) != 0) {
+				Dismembered.hidePart(Dismembered.limb(root, part));
+			}
 		}
 		float limbs = 1.0F - Mth.clamp(progress / LIMBS_GONE, 0.0F, 1.0F);
 		for (int part : LIMBS) {
@@ -85,6 +99,20 @@ final class Vaporized {
 		ModelPart found = Dismembered.limb(root, Dismember.HEAD);
 		if (found != null) {
 			scale(found, head, head, head);
+		}
+		if (renderState.getData(BEAST) != null) {
+			// what no name above covers (packs, tails, necks, whole bodies under another name) shrinks away with the trunk
+			Set<ModelPart> done = Collections.newSetFromMap(new IdentityHashMap<>());
+			done.add(root);
+			done.addAll(SHRUNK);
+			if (found != null) {
+				done.addAll(found.getAllParts());
+			}
+			for (ModelPart part : root.getAllParts()) {
+				if (!done.contains(part)) {
+					scale(part, trunk, trunk, trunk);
+				}
+			}
 		}
 	}
 

@@ -614,7 +614,7 @@ public final class BlastGore {
 		long[] rolled = ROLLED.remove(entity);
 		boolean gib = rolled != null && rolled[1] != 0;
 		float closeness = rolled != null ? Float.intBitsToFloat((int) rolled[2]) : closeness(entity, source, 0.0F);
-		if (!Dismember.canLoseParts(entity) || entity instanceof Player p && (p.isCreative() || p.isSpectator())) {
+		if (!Dismember.canLoseParts(entity) || Vaporize.burnt(entity) || entity instanceof Player p && (p.isCreative() || p.isSpectator())) {
 			return;
 		}
 		LivingEntity by = source.getEntity() instanceof LivingEntity living ? living : null;

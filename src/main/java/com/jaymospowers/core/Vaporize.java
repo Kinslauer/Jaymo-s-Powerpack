@@ -1,7 +1,9 @@
 package com.jaymospowers.core;
 
 import com.jaymospowers.JaymosPowers;
+import java.util.ArrayList;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -10,24 +12,29 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
  * Gore task 6, vaporization (Andy, 2026-11-29: "that ash effect should be a vaporization ability, caused by all 4 of
- * those attacks and anytime an energy based attack would overkill an enemy"). A body killed this way is unmade into
- * ash where it stands: drawn crumbling over its death (the client's {@code Vaporized}: hands and feet first, then the
+ * those attacks and anytime an energy based attack would overkill an enemy"). The parts of a body the blow hit are unmade into
+ * ash, and its corpse is left without them ({@link #takes}). Its trunk burnt, or all of it, it's unmade where it stands: drawn crumbling over its death (the client's {@code Vaporized}: hands and feet first, then the
  * limbs, the trunk, the head last, each giving off grey ash that drifts and settles), and it leaves no corpse (its items
  * still drop). What vaporizes:
  * <ul>
@@ -38,8 +45,8 @@ import org.jspecify.annotations.Nullable;
  * the health the body had left by {@link #OVERKILL_SHARE} of its whole health, at least {@link #OVERKILL_LEAST}.</li>
  * </ul>
  * It's a gib: the body is dead and never downed. Never Stoneborn; bosses only with {@code gore_bosses=true}
- * ({@link Dismember#gibsBoss}); people and things built like them only (their parts are what crumbles,
- * {@link Dismember#canLoseParts}). A realm's ruler leaves their ashes in an urn where they fell (Andy: "Ash in an urn"), which
+ * ({@link Dismember#gibsBoss}); anyone and any mob, animals too (one not built
+ * like a person has its legs, then whatever its body is made of, crumble). A realm's ruler leaves their ashes in an urn where they fell (Andy: "Ash in an urn"), which
  * their people fetch home and bury as they would the body (Jaymo's Kingdoms' {@code AshUrns}).
  */
 public final class Vaporize {
@@ -79,44 +86,217 @@ public final class Vaporize {
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			HEALTH.clear();
 			MARKED.clear();
+			BEFORE.clear();
+			zone = null;
 			striking = null;
 		});
 		com.jaymospowers.power.web.KitchenCompat.noCorpseWhere(entity -> entity.entityTags().contains(TAG));
 	}
 
-	/** Deals {@code blow}, one of the four attacks', by {@code by}: whatever it kills is vaporized ({@link #takes}). */
+	/** Where a blow burns: everything within {@code radius} of the line {@code from} to {@code to} (a point: a ball). */
+	public record Zone(Vec3 from, Vec3 to, double radius) {
+		boolean covers(Vec3 point) {
+			Vec3 along = this.to.subtract(this.from);
+			double length = along.lengthSqr();
+			double t = length < 1.0E-6 ? 0.0 : Mth.clamp(point.subtract(this.from).dot(along) / length, 0.0, 1.0);
+			return point.distanceToSqr(this.from.add(along.scale(t))) <= this.radius * this.radius;
+		}
+
+		/** Whether its own line runs through {@code box} (a ball has none). */
+		boolean through(LimbBoxes.Box box) {
+			return this.from.distanceToSqr(this.to) > 1.0E-6 && box.clip(this.from, this.to) >= 0.0;
+		}
+
+		/** The share of {@code box} (a grid of points in it) it covers. */
+		double share(LimbBoxes.Box box) {
+			int in = 0;
+			for (int x = -GRID; x <= GRID; x++) {
+				for (int y = -GRID; y <= GRID; y++) {
+					for (int z = -GRID; z <= GRID; z++) {
+						// (the box without its slack: the flesh itself)
+						Vec3 at = box.center();
+						int[] step = {x, y, z};
+						for (int i = 0; i < 3; i++) {
+							at = at.add(box.axes()[i].scale(step[i] / (double) GRID * Math.max(0.02, box.half()[i] - LimbBoxes.SLACK)));
+						}
+						if (this.covers(at)) {
+							in++;
+						}
+					}
+				}
+			}
+			int side = GRID * 2 + 1;
+			return in / (double) (side * side * side);
+		}
+	}
+
+	private static final int GRID = 2;
+	/**
+	 * A part burns away when this share of it is in the blast (or the beam runs straight through it, save the trunk); a
+	 * body in one piece (a slime, a bird) only when this share of it is.
+	 */
+	static final double PART_SHARE = 0.5, WHOLE_SHARE = 0.9;
+	/** An energy blast or a bolt of lightning nobody said the size of burns this far (blocks). */
+	static final double BLAST_REACH = 2.0, BOLT_REACH = 1.0;
+	/** The trunk's bit in what a blow burns ({@link #touched}), beside {@link Dismember}'s parts. */
+	private static final int TRUNK = 32;
+	private static @Nullable Zone zone;
+	/** What each body marked had lost before, in case it lives. */
+	private static final Map<LivingEntity, Integer> BEFORE = new WeakHashMap<>();
+
+	/** Deals {@code blow}, one of the four attacks', by {@code by}: whatever it kills is vaporized where it hit ({@link #takes}). */
 	public static void strike(@Nullable LivingEntity by, Runnable blow) {
+		strike(by, null, blow);
+	}
+
+	/** As {@link #strike(LivingEntity, Runnable)}, burning what's in {@code where}. */
+	public static void strike(@Nullable LivingEntity by, @Nullable Zone where, Runnable blow) {
 		LivingEntity outer = striking;
+		Zone outerZone = zone;
 		if (outer == null) {
 			striking = by;
+			zone = where;
 		}
 		try {
 			blow.run();
 		} finally {
 			striking = outer;
+			zone = outerZone;
 		}
 	}
 
 	/**
-	 * Whether the blow killing {@code target} ({@code source}, {@code amount} taken) vaporizes it. Called as the death is
-	 * about to go through ({@code Downed}); marks it if so ({@link #VAPOR}, {@link #TAG}) and gives the unmaking its sound.
+	 * Whether the blow killing {@code target} ({@code source}, {@code amount} taken, {@code landed} on that part) vaporizes
+	 * any of it. Called as the death is about to go through ({@code Downed}). Andy (2026-11-30): "I'd like the vaporization
+	 * to only effect the limbs that it hits, I dont like the fact that nothing is left, If the blast were to engulf the
+	 * entire body then so be it, it entirely gone". So the parts it hit go to ash and the corpse is left without them; with
+	 * the trunk gone, the parts it missed fall where they were; with everything in it, nothing's left.
 	 */
-	public static boolean takes(LivingEntity target, DamageSource source, float amount) {
-		if (!(target.level() instanceof ServerLevel level) || !Dismember.canLoseParts(target) || BlastGore.stone(target)
+	public static boolean takes(LivingEntity target, DamageSource source, float amount, com.jaymospowers.core.wounds.@Nullable BodyPart landed) {
+		if (!(target.level() instanceof ServerLevel level) || !(target instanceof Player || target instanceof Mob) || BlastGore.stone(target)
 			|| !Dismember.gibsBoss(target) || target instanceof Player p && (p.isCreative() || p.isSpectator())) {
 			return false;
 		}
 		if (!(striking != null || fourAttacks(source) || energyOverkill(target, source, amount))) {
 			return false;
 		}
-		target.setAttached(VAPOR, level.getGameTime());
-		target.addTag(TAG);
-		// a realm's ruler leaves their ashes in an urn, for their people to bring home and bury (Jaymo's Kingdoms)
-		rulerAshes(target);
+		List<LimbBoxes.Box> boxes = boxes(target);
+		int hit = touched(target, source, landed, boxes);
+		if (hit == 0) {
+			return false;
+		}
+		BEFORE.put(target, Dismember.missing(target));
 		MARKED.put(target, level.getGameTime());
+		for (LimbBoxes.Box box : boxes) {
+			if ((hit & bit(box)) != 0) {
+				ash(level, box);
+			}
+		}
+		if ((hit & TRUNK) != 0) {
+			// the trunk is gone, so there's no body: what the blast missed of it falls
+			target.setAttached(VAPOR, level.getGameTime());
+			target.addTag(TAG);
+			// a realm's ruler leaves their ashes in an urn, for their people to bring home and bury (Jaymo's Kingdoms)
+			rulerAshes(target);
+			int left = 0;
+			for (LimbBoxes.Box box : boxes) {
+				left |= bit(box) & ~hit;
+			}
+			Dismember.burnAway(level, target, left, true);
+		} else {
+			Dismember.burnAway(level, target, hit, false);
+		}
 		level.playSound(null, target.getX(), target.getY(0.5), target.getZ(), SoundEvents.FIRE_EXTINGUISH, SoundSource.HOSTILE, 1.0F, 0.6F);
 		level.playSound(null, target.getX(), target.getY(0.5), target.getZ(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.HOSTILE, 1.0F, 0.7F);
 		return true;
+	}
+
+	private static int bit(LimbBoxes.Box box) {
+		return box.part() == LimbBoxes.TORSO ? TRUNK : box.part();
+	}
+
+	/** The parts ({@link #TRUNK} too) the killing blow burns away. */
+	private static int touched(LivingEntity target, DamageSource source, com.jaymospowers.core.wounds.@Nullable BodyPart landed,
+		List<LimbBoxes.Box> boxes) {
+		Zone where = zone;
+		Vec3 from = source.getSourcePosition();
+		if (where == null && source.is(DamageTypeTags.IS_LIGHTNING)) {
+			where = new Zone(target.position(), target.position().add(0.0, target.getBbHeight(), 0.0), Math.max(BOLT_REACH, target.getBbWidth()));
+		} else if (where == null && source.is(DamageTypeTags.IS_EXPLOSION) && from != null) {
+			where = new Zone(from, from, BLAST_REACH);
+		}
+		int hit = 0, have = 0;
+		for (LimbBoxes.Box box : boxes) {
+			boolean trunk = box.part() == LimbBoxes.TORSO;
+			have |= trunk ? 0 : box.part();
+			if (where != null && (where.share(box) >= (boxes.size() == 1 ? WHOLE_SHARE : PART_SHARE) || !trunk && where.through(box))) {
+				hit |= bit(box);
+			}
+		}
+		if (where != null) {
+			return hit;
+		}
+		// a blow (a void blade, Nadir's claws, a bolt): the one part it landed on, for the trunk the nearest that can come off
+		int part = landed == null ? 0 : com.jaymospowers.core.wounds.Breaks.limb(landed);
+		if (landed == com.jaymospowers.core.wounds.BodyPart.FRONT_LEGS) {
+			part = target.getRandom().nextBoolean() ? Dismember.RIGHT_ARM : Dismember.LEFT_ARM;
+		} else if (landed == com.jaymospowers.core.wounds.BodyPart.HIND_LEGS) {
+			part = target.getRandom().nextBoolean() ? Dismember.RIGHT_LEG : Dismember.LEFT_LEG;
+		} else if (part == 0 && source.getEntity() instanceof LivingEntity by) {
+			Integer aimed = LimbBoxes.aimedPart(target, by.getEyePosition(), by.getLookAngle());
+			part = aimed == null ? 0 : aimed;
+		}
+		return part & have;
+	}
+
+	/** {@code target}'s parts: a person's, a four-legged beast's, or else the one box it is. */
+	private static List<LimbBoxes.Box> boxes(LivingEntity target) {
+		List<LimbBoxes.Box> boxes = LimbBoxes.of(target);
+		if (!boxes.isEmpty()) {
+			return boxes;
+		}
+		boxes = new ArrayList<>();
+		Vec3 right = Vec3.directionFromRotation(0.0F, target.yBodyRot + 90.0F), forward = Vec3.directionFromRotation(0.0F, target.yBodyRot);
+		Vec3[] axes = {right, new Vec3(0.0, 1.0, 0.0), forward};
+		Vec3 feet = target.position();
+		double w = target.getBbWidth(), h = target.getBbHeight();
+		if (Dismember.canLoseParts(target)
+			|| com.jaymospowers.core.wounds.BodyPlan.of(target) != com.jaymospowers.core.wounds.BodyPlan.QUADRUPED) {
+			boxes.add(box(LimbBoxes.TORSO, feet.add(0.0, h * 0.5, 0.0), axes, w * 0.5, h * 0.5, w * 0.5));
+			return boxes;
+		}
+		int missing = Dismember.missing(target);
+		boxes.add(box(LimbBoxes.TORSO, feet.add(0.0, h * 0.55, 0.0), axes, w * 0.33, h * 0.22, w * 0.6));
+		if ((missing & Dismember.HEAD) == 0) {
+			boxes.add(box(Dismember.HEAD, feet.add(forward.scale(w * 0.75)).add(0.0, h * 0.82, 0.0), axes, w * 0.2, h * 0.18, w * 0.25));
+		}
+		for (int part : new int[] {Dismember.RIGHT_ARM, Dismember.LEFT_ARM, Dismember.RIGHT_LEG, Dismember.LEFT_LEG}) {
+			if ((missing & part) == 0) {
+				double side = part == Dismember.RIGHT_ARM || part == Dismember.RIGHT_LEG ? 0.22 : -0.22;
+				double along = (part & Dismember.ARMS) != 0 ? 0.42 : -0.42;
+				boxes.add(box(part, feet.add(right.scale(w * side)).add(forward.scale(w * along)).add(0.0, h * 0.17, 0.0), axes,
+					w * 0.11, h * 0.17, w * 0.11));
+			}
+		}
+		return boxes;
+	}
+
+	private static LimbBoxes.Box box(int part, Vec3 at, Vec3[] axes, double x, double y, double z) {
+		return new LimbBoxes.Box(part, at, axes, new double[] {x + LimbBoxes.SLACK, y + LimbBoxes.SLACK, z + LimbBoxes.SLACK});
+	}
+
+	/** A part going to ash: grey flakes where it was, drifting down, and a little smoke. */
+	private static void ash(ServerLevel level, LimbBoxes.Box box) {
+		double up = box.half()[1] * 0.6, out = Math.max(box.half()[0], box.half()[2]) * 0.6;
+		Vec3 at = box.center();
+		level.sendParticles(ParticleTypes.ASH, at.x, at.y, at.z, 40, out, up, out, 0.02);
+		level.sendParticles(ParticleTypes.WHITE_ASH, at.x, at.y, at.z, 24, out, up, out, 0.02);
+		level.sendParticles(ParticleTypes.SMOKE, at.x, at.y, at.z, 10, out, up, out, 0.01);
+	}
+
+	/** Whether any of {@code entity} was vaporized by the blow that's killing it. */
+	static boolean burnt(LivingEntity entity) {
+		return MARKED.containsKey(entity);
 	}
 
 	/** Whether {@code entity} is being unmade (marked as it died). */
@@ -175,7 +355,9 @@ public final class Vaporize {
 			if (body.isAlive()) {
 				body.removeAttached(VAPOR);
 				body.removeTag(TAG);
+				Dismember.unburn(body, BEFORE.getOrDefault(body, 0));
 			}
+			BEFORE.remove(body);
 			it.remove();
 		}
 	}
