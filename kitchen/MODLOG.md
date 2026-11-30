@@ -3134,3 +3134,12 @@ Andy: "there should be a way to dismember them from the inventory screen so you 
   each for a man, more or fewer by size). Those pieces are marked Brutal (`Gib#brutal`, saved) and drawn only for a
   player whose Powers gore preset is Brutal (`GibRenderer#brutal`, reading Powers' setting by name).
 - Built; not played.
+
+## 0.7.26 (2026-11-30): A body split head to toe keeps its half as a corpse (#2400)
+
+- A body Jaymo's Powers split down the middle leaves a corpse of the half it kept: that side's arm and leg are gone, and
+  Powers draws its head and trunk cut down the middle. Butchering, dragging and loot work as on any body missing an
+  arm and a leg.
+- Classes: `Corpses#missingParts` (reads Powers' `right_side` and `left_side` tags), `CorpseEntity` (`PART_RIGHT_SIDE`,
+  `PART_LEFT_SIDE`).
+- Built; not played.

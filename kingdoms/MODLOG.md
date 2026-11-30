@@ -18799,3 +18799,9 @@ Disguised Sylvan changeling kidnappers follow lone players and call in another o
 ChangelingVoices keeps up to three short microphone clips per player in memory, never on disk. Clips are discarded when voice chat is disabled or disconnected and when the voice server stops. Silent without Simple Voice Chat or a recorded speaker. ChangelingLures handles the stalking, through Doubles and BorrowedFaces; ChangelingVoiceCompat keeps the voice API optional.
 
 No in-game or multiplayer voice test performed. The player's eventual grab/abduction behavior still needs Andy's decision; this change uses the existing reveal-and-flee path.
+
+## 0.14.43 (2026-11-30): A realm's ruler is known to Jaymo's Powers (#2400)
+
+- `RoyalRemains#ruler`: whether a body is a realm's ruler (its king or queen, a fiefdom's lord or lady). Jaymo's Powers
+  asks it by name so it never vaporizes a ruler, whose body is always brought home and buried.
+- Built; not played.
