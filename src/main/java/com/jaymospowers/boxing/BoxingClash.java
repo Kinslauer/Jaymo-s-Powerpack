@@ -22,6 +22,12 @@ public final class BoxingClash {
 		}
 
 		@Override
+		public void redraw(ServerPlayer player, Blow blow) {
+			// (the same punch: not the next one, nor paid for twice)
+			Boxing.clashRedraw(player, blow.impact());
+		}
+
+		@Override
 		public float damage(ServerPlayer player, LivingEntity target, int variant, float damage, boolean held) {
 			return Boxing.clashDamage(player, variant >= ComboClashCompat.FOURTH);
 		}

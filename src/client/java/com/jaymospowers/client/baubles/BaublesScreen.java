@@ -118,7 +118,7 @@ public class BaublesScreen extends AbstractContainerScreen<BaublesMenu> implemen
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubled) {
-		if (event.button() == 0) {
+		if (event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT) {
 			for (int i = 0; i < tabs(); i++) {
 				if (overTab(i, event.x(), event.y())) {
 					this.menu.tab = lastTab = i;

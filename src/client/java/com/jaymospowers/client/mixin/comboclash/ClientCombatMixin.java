@@ -35,10 +35,13 @@ abstract class ClientCombatMixin {
 		return original.call(key) && !ComboClashClient.blockYields();
 	}
 
-	/** The second is the attack key's, held. */
+	/**
+	 * The second is the attack key's, held: it never throws another blow (Andy, 2026-11-30: "they also should not fire another
+	 * attack until the button is pressed again. no more auto attacking on hold"). Its click throws one ({@code attackKey}).
+	 */
 	@WrapOperation(method = "tickStart()V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/KeyMapping;isDown()Z", ordinal = 1))
 	private static boolean jaymospowers$yieldHold(KeyMapping key, Operation<Boolean> original) {
-		return original.call(key) && !ComboClashClient.yieldsAttack();
+		return false;
 	}
 
 	/**
