@@ -22,13 +22,13 @@ kanban-plugin: board
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
 - [ ] [[Inbox/hollow-captains-fix|hollow-captains-fix]] · for 💻 Odysseus · #2245 · changes · fixing review notes
 - [ ] [[Inbox/small-armies-picks|small-armies-picks]] · for 💻 Odysseus · #2280 · changes · fixing review notes
-- [ ] [[Inbox/blastfx-4|blastfx-4]] · 💻 Odysseus · claimed
 - [ ] [[Inbox/structures-1-siege-camps|structures-1-siege-camps]] · 💻 Odysseus · #2209 · changes · fixing review notes
 - [ ] [[Agents/hud-declutter|hud-declutter]] · 💻 Odysseus · running
 
 
 ## In review
 
+- [ ] [[Inbox/blastfx-4|blastfx-4]] · 💻 Odysseus · #2431 · in-review
 
 
 ## Needs Andy
