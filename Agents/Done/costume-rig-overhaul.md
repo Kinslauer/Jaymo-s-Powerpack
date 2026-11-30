@@ -1,5 +1,5 @@
 ---
-status: running
+status: done
 task: costume and Rig overhaul
 branch: ccr-c064377e-3a10eh
 with: 
