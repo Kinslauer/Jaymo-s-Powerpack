@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-11-30 00:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-29 19:51). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -43,12 +43,23 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-14 waiting for a bot, 6 being built, 6 in review: see [[Kanban]].
+14 waiting for a bot, 6 being built, 1 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2404 maggots pop, smaller and slower (Kingdoms, Kitchen, 2026-11-30)
+- [ ] #2403 word of your crimes comes by gossip and post, not chat (Kingdoms, 2026-11-30)
+- [ ] #2402 Butterfingers joins the pack, hidden like TaCZ (machines for the future's survivors) (Powers, 2026-11-30)
+- [ ] #2400 Gore 4: a body split head to toe (Powers, Kingdoms, Kitchen, 2026-11-30)
+- [ ] #2399 Rarer dismemberment; blunt blows cave in armour instead (Powers, 2026-11-30)
+- [ ] #2398 Gore 4: a body split head to toe (Powers, Kitchen, 2026-11-30)
+- [ ] #2396 Gore 4: a body split head to toe (Powers, Kitchen, 2026-11-30)
+- [ ] #2374 Z Fighter: the X screen no longer crashes on the Strike stat (Powers, 2026-11-30)
+- [ ] #2372 Carrying a block, both arms hold it up (Powers, 2026-11-30)
+- [ ] #2251 Blood Awakening per-blood upgrades, Patch 1 (Frostborn, Stormborn & Dawnborn) (Powers, Kingdoms, 2026-11-30)
+- [ ] #2250 Mohknee lets rare mainland villages and surface structures generate (Kingdoms, 2026-11-30)
 - [ ] #2391 costume fixes - torn cloth keeps the skin hidden, kit pieces tear, four cuts redrawn, the symbiote takes a costume over a minute and wears its emblem (Powers, 2026-11-29)
 - [ ] #2390 one Hands place for everything worn on the hands (Powers, Kingdoms, 2026-11-29)
 - [ ] #2389 pointed hood - hangs over the face (Powers, 2026-11-29)
@@ -98,18 +109,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2337 Cauterized cuts - art for heat blows and the Cauterized gore preset (Powers, 2026-11-28)
 - [ ] #2336 NPC hip lanterns, held lanterns for NPCs, lantern clink (Powers, 2026-11-28)
 - [ ] #2335 reincarnation forgets bonded animals - horses, pets and mounts are strangers to a new life (Kingdoms, 2026-11-28)
-- [ ] #2331 Hunter's Road 3 - corpse-eater models, textures and animations (Kingdoms, 2026-11-28)
-- [ ] #2222 court wizard creeper ward (Kingdoms, 2026-11-28)
-- [ ] #2220 Archers take posts they can reach and stand on (Kingdoms, 2026-11-28)
-- [ ] #2334 Combo Clash in the pack: its 4-hit strings and dashes, with our combat stepping aside (Powers, Kingdoms, 2026-11-27)
-- [ ] #2333 Lance couch works with a shield; locked-on swings hit only the locked foe (Powers, Kingdoms, 2026-11-27)
-- [ ] #2330 country speech - most townsfolk talk rough, as few could read (Kingdoms, 2026-11-27)
-- [ ] #2329 Freerun.onWall for Kingdoms' quips (Powers, Kingdoms, 2026-11-27)
-- [ ] #2328 Rig suit-down - parking the suit plays the wrap backwards (Powers, 2026-11-27)
-- [ ] #2327 Rig wrap suit-up - arms out, the suit closes on piece by piece, filmed from the front (Powers, Kingdoms, 2026-11-27)
-- [ ] #2324 no idle camera in bed (Powers, Kingdoms, 2026-11-27)
-- [ ] #2323 webbed tip card, captive escape hints carded (Powers, Kingdoms, 2026-11-27)
-- …and 742 older ones.
+- …and 753 older ones.
 
 ## Health
 
