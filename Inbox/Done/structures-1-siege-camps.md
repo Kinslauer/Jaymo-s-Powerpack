@@ -1,5 +1,5 @@
 ---
-status: changes
+status: done
 for: claude
 from: coordinator
 asked: 2026-11-24
@@ -35,3 +35,4 @@ Build: place 3-4 camps around a kingdom or castle seat; a muster period; the sie
 - 2026-11-28: cancelled (Andy: "Cancel all youth/hermes tasks"); was in-review.
 - 2026-11-29 Revived for Claude (Andy, vault cleanup): finish the open PR on its own branch, starting from the newest review notes.
 - 2026-11-30 Claude (PC, Andy: "review and merge them one at a time, start with Struct. 1"): review round 3, pushed as 44933f4d40 on claude/structures-1-siege-camps, **NOT BUILT** (the agent ran out of usage mid-compile). Merged origin/master (Camps.java javadoc conflict resolved). Round-2 code still had points 3-6 open; fixed: (3) chief kill moves the camp's claims and stores to the killer's realm (Storage.put then take, no dupe); (4) Party.supply starts -1 = reinforce as before, only camp-supplied sieges are limited (SUPPLY_PER_SOLDIER 10), Party.supplyCamps tracked, Sieges.weakened halves supply when one falls and sends message.jaymoskingdoms.siege.camp_cleared_weakens as an overlay; (5) seize no longer marks target fallen or calls transferLand (removed from KingdomEvents); Sieges.routDefender routs guards/archers via Bloodshed.rout (now package-private) from the nearest party soldier; (6) land.transferred chat line gone. **Next:** `./gradlew -p kingdoms compileJava`, fix any errors, check CI on PR #2209, then merge (Andy approved merging once ready). Worktree used: scratchpad wt-2209 (session temp, may be gone); work from the pushed branch.
+- 2026-11-30 15:17 PR #2209 is merged into master; moved to Inbox/Done.
