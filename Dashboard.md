@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-11-29 23:50). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-30 05:05). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -43,12 +43,13 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-13 waiting for a bot, 6 being built, 1 in review: see [[Kanban]].
+12 waiting for a bot, 7 being built, 1 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2414 Free a group of captives at once (Kingdoms, 2026-11-30)
 - [ ] #2411 One maggot item; our fish give their fish when picked up (Powers, Kingdoms, 2026-11-30)
 - [ ] #2409 The space pod is the ship its icon shows (Powers, 2026-11-30)
 - [ ] #2408 Carry: a held right-click can be taken by another mod (Powers, Kingdoms, 2026-11-30)
@@ -108,8 +109,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2345 Combo Clash's air game is ours; moves cut a string short (Powers, Kingdoms, 2026-11-28)
 - [ ] #2344 smoother frames: the shared vertex buffer no longer regrows every frame (Powers, 2026-11-28)
 - [ ] #2343 Rig menu (Sneak+J) in groups (Powers, 2026-11-28)
-- [ ] #2342 Limp body in the Octo arms (Powers, 2026-11-28)
-- …and 760 older ones.
+- …and 761 older ones.
 
 ## Health
 
