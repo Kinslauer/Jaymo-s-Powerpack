@@ -33,3 +33,4 @@ Open question for Andy: which ores the tribes use.
 - 2026-11-29 Reassigned from `gemini` to Claude (Andy, vault cleanup: the bots are stopped).
 - 2026-11-30 05:24 Claude 2026-11-30: built the rest (red ironstone and red iron gear, Mohknee barbarian-only camps, the pillager band, travellers' keepsakes, three (new) lore paragraphs) on branch claude/quirky-cerf-t1uaki; build and pr_checks pass, not booted or played. No PR opened yet: waiting on Andy. Agent note: Agents/claude-mohknee-tribes.md
 - 2026-11-30 09:53 PR #2418 is merged into master; moved to Inbox/Done.
+- 2026-11-30 Claude: PR #2418 opened and squash-merged on Andy's word ("just open PR and merge"), CI green. Not booted or played; the three (new) lore paragraphs still wait on Andy.
