@@ -18805,3 +18805,9 @@ No in-game or multiplayer voice test performed. The player's eventual grab/abduc
 - `RoyalRemains#ruler`: whether a body is a realm's ruler (its king or queen, a fiefdom's lord or lady). Jaymo's Powers
   asks it by name so it never vaporizes a ruler, whose body is always brought home and buried.
 - Built; not played.
+
+## 0.14.44 (2026-11-30): maggots pop, smaller and slower (#2404)
+
+- However it dies, a maggot heap bursts at once (bug blood, pale flecks, a squish): no red flop, no body (`Critter.die`).
+- The heap is 0.6 of its old size (0.3 blocks across) and crawls at 0.06, from 0.2.
+- Built; not played.

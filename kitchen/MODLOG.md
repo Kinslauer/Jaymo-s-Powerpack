@@ -3143,3 +3143,13 @@ Andy: "there should be a way to dismember them from the inventory screen so you 
 - Classes: `Corpses#missingParts` (reads Powers' `right_side` and `left_side` tags), `CorpseEntity` (`PART_RIGHT_SIDE`,
   `PART_LEFT_SIDE`).
 - Built; not played.
+
+## 0.7.27 (2026-11-30): dead birds look dead, and aren't pocketed (#2404)
+
+- **Alex's Mobs bodies** (a dead seagull sat up with its eyes open): Alex's Mobs draws its animals from its own boxes, so the
+  ragdoll, loose parts and shut eyes never reached them. `AlexBodies` copies each model as the game's parts, poses the copy
+  and puts the pose on Alex's boxes (`compat/alexsmobs/` mixins, skipped without the mod). All of its animals get it.
+- **Birds lie on their side** (chickens and parrots too) instead of sitting upright (`RagdollPose`).
+- **Birds are never picked up as an item**, chicks and hummingbirds included: new tag `jaymoskitchen:birds`. A small one is
+  carried by the neck and can be butchered. A small bird's body from before becomes an animal's carcass.
+- Built; not played.
