@@ -38,7 +38,6 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 ## Stuck
 
 - [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]]: stalled, last change 2026-11-29. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
-- [[Agents/codex-mohknee-ores|codex-mohknee-ores]]: still `blocked`, but its task `structures-4-mohknee` is in Inbox/Done/.
 
 ## On the board
 
@@ -112,7 +111,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 
 ## Health
 
-3 problems in the notes: [[Health]].
+2 problems in the notes: [[Health]].
 
 ## Last week
 
