@@ -19039,3 +19039,7 @@ Hunter's Road 3 (plan rows B1, B5, B6, B7, F1, F2), on the models from #2331 (`m
 
 - Three new small worldgen structures generate in the wild: a horse stable by towns, a fenced open quarry near buyers, and farmland beside homes, each in the biomes it suits.
 - Built; not played.
+
+## 0.14.63 (2026-11-30): Structures 5: faction table and relations (#2216)
+
+Factions now belong to a people — Human, Nonhuman, Bandit, Pirate, Greenskin, Pillager, Demon, Avatar or Pallid. A faction's starting stance toward every other faction is set by those peoples. Greenskins and Pillagers are sworn enemies: they can never ally or make peace.
