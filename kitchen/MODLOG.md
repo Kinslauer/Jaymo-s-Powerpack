@@ -3170,3 +3170,8 @@ Kingdoms' grave-gnawers and bone-burrowers join the scavengers tag, so they go t
 - **Sprint wind** is part of Powers' stamina bar when Powers is there (`Stamina.MERGED`); alone, Kitchen keeps its own. Adrenaline fills and burns that bar.
 - The thirst row moved down into the feathers row's place.
 - Built; not played.
+
+## 0.7.31 (2026-11-30): mobs knocked back by a heavy blow ragdoll (#2439)
+
+- `MobRagdolls#knockedBack`, for Jaymo's Powers' heavy blows: thrown limp, even one that has only just got up.
+- Built; not played.

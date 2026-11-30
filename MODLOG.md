@@ -10118,3 +10118,9 @@ strongest forms".
 - **Dash**: you can dash (and roll or flip on from it) with a heavy wound up. It fires as you come to a stop, whether or not the button is still held.
 - A click let go before it's a heavy is a plain blow, held back by at most a tick.
 - Built; not played. A blood's own move (bite, beam) has no pose of ours to hold and draws the game's arm swing.
+
+## 0.29.16 (2026-11-30): heavy blows throw less, and ragdoll (#2439)
+
+- A held (heavy) blow in combat mode throws a foe about half as far (`ComboClashCompat#landed`). Attack knockback (Bulldozer and the like) raises it, at all three ranks of Bulldozer to what it was before and never past it. Mobs thrown go limp and fly as their ragdoll; what can't (bosses, anything in water, players) is thrown standing.
+- Thrown back by a heavy blow, a foe can't be knocked back again for 5 s by heavies, string blows or plain knockback (`ComboClashCompat#steady`). The launcher still lifts it.
+- Built; not played.
