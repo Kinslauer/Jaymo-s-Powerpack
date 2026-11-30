@@ -27,9 +27,9 @@ kanban-plugin: board
 - [ ] [[Inbox/structures-5-faction-table|structures-5-faction-table]] · for 💻 Odysseus · #2216 · changes · fixing review notes
 - [ ] [[Inbox/structures-6-stable-mine-farm|structures-6-stable-mine-farm]] · for 💻 Odysseus · #2217 · changes · fixing review notes
 - [ ] [[Inbox/structures-4-mohknee|structures-4-mohknee]] · 💻 Odysseus · claimed
-- [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · 💻 Odysseus · claimed
 - [ ] [[Inbox/bleed-out-coma|bleed-out-coma]] · 💻 Odysseus · claimed
 - [ ] [[Inbox/bleed-out-npc-items|bleed-out-npc-items]] · 💻 Odysseus · claimed
+- [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · 💻 Odysseus · claimed
 - [ ] [[Agents/butterfingers-patch-1|butterfingers-patch-1]] · 💻 Odysseus · running
 - [ ] [[Agents/costume-rig-overhaul|costume-rig-overhaul]] · 💻 Odysseus · running
 
