@@ -1,9 +1,9 @@
 ---
-updated: 2026-11-30 09:47
+updated: 2026-11-30 04:48
 ---
 # Open PRs
 
-13 open, as of 2026-11-30 09:47. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+12 open, as of 2026-11-30 04:48. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#2209](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2209) Structures 1: siege camps spawn in groups; muster period; supply-dependent sieges; victor takes all
@@ -56,9 +56,14 @@ Andy merges only on "merge", one at a time.
 - **Checks:** ❌ failing: Change notes, libs jars, item models
 - **Agent:** no agent note
 
-## [#2412](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2412) Remove Peterwolf's Forest Fire; rotating title splash
-- **Branch:** `claude/optimistic-newton-fpb7qk` · **Updated:** 2026-11-30 (today)
+## [#2416](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2416) Blast effects 2: water splashes, grape and chain looks, shell embers, blasts under water
+- **Branch:** `claude/zen-tesla-uigimg` · **Updated:** 2026-11-30 (today)
 - **Checks:** ✅ 5 passed
+- **Agent:** no agent note
+
+## [#2417](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2417) Frost-born beam and Emberborn Kindle worked into the combo
+- **Branch:** `claude/heritage-beams-combo` · **Updated:** 2026-11-30 (today)
+- **Checks:** ⏳ 1 of 4 running
 - **Agent:** no agent note
 
 ## [#2416](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2416) Blast effects 2: water splashes, grape and chain looks, shell embers, blasts under water

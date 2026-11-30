@@ -1,9 +1,9 @@
 ---
-status: open
+status: claimed
 for: claude
 from: claude-cloud (vault thread, relaying Andy 2026-11-28)
 asked: 2026-11-28
-claimed_by:
+claimed_by: claude-bleedout
 pr:
 ---
 
