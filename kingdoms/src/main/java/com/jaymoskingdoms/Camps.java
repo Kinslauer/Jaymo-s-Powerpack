@@ -326,6 +326,14 @@ public final class Camps {
 		// (0.7.329) and a pair of scalebane sellswords
 		ScalebaneArcher.hire(level, id, fire, ScalebaneArcher.START);
 		Builders.spawnCrew(level, Factions.get(server, id));
+		if (com.jaymoskingdoms.seas.Mohknee.on(fire.getX(), fire.getZ())) {
+			// on Mohknee: pitched by a cut of red ironstone, a little of it in the stores, and now and then a pillager band living with it
+			RedIronstone.cut(level, fire, gate, random);
+			RedIronstone.stock(level, Factions.get(server, id));
+			if (MohkneeBands.joins(level, fire)) {
+				MohkneeBands.settle(level, Factions.get(server, id), fire);
+			}
+		}
 		JaymosKingdoms.LOGGER.info("A barbarian camp, {}, rose at {}", camp.name(), fire);
 		return Factions.get(server, id);
 	}
@@ -364,7 +372,9 @@ public final class Camps {
 
 	/**
 	 * Every so often a kingdom with room for a camp may get one, out in the wild near a player passing through: a
-	 * barbarian camp anywhere, an illager camp in pillager country ({@link IllagerCamps#land}).
+	 * barbarian camp anywhere, an illager camp in pillager country ({@link IllagerCamps#land}). Round Mohknee's realms
+	 * only barbarians rise (Andy: Mohknee strictly generates the blossom kingdoms and barbarians; its pillagers are the
+	 * rare band living with a camp, {@link MohkneeBands}).
 	 */
 	private static void spawnCamps(MinecraftServer server, ServerLevel level) {
 		RandomSource random = level.getRandom();
@@ -380,6 +390,9 @@ public final class Camps {
 			if (campsNear(server, realm, BARBARIAN) < CAMPS_PER_KINGDOM && random.nextFloat() < CAMP_CHANCE && !GrimSites.prefersGrim(server, realm)
 				&& trySite(server, level, realm, players, BARBARIAN)) {
 				return;
+			}
+			if (com.jaymoskingdoms.seas.Mohknee.on(realm.seat().getX(), realm.seat().getZ())) {
+				continue;
 			}
 			if (level.getDifficulty() != Difficulty.PEACEFUL && campsNear(server, realm, IllagerCamps.KIND) < IllagerCamps.CAMPS_PER_KINGDOM
 				&& random.nextFloat() < IllagerCamps.CAMP_CHANCE && trySite(server, level, realm, players, IllagerCamps.KIND)) {
@@ -426,6 +439,9 @@ public final class Camps {
 			int r = HIDE_RANGE + random.nextInt(SITE_SPREAD);
 			BlockPos at = player.blockPosition().offset((int)Math.round(Math.cos(angle) * r), 0, (int)Math.round(Math.sin(angle) * r));
 			double d = Math.sqrt(Raids.horizontal(at, realm.seat()));
+			if (com.jaymoskingdoms.seas.Mohknee.on(at.getX(), at.getZ()) != com.jaymoskingdoms.seas.Mohknee.on(realm.seat().getX(), realm.seat().getZ())) {
+				continue;
+			}
 			if (d < MIN_DISTANCE || d > MAX_DISTANCE || !open(server, level, at) || (illager && !IllagerCamps.land(level, at))
 				|| (goblin && !GoblinVillages.land(level, at)) || (orc && !OrcCamps.land(level, at))
 				|| (orc && tries < SITE_TRIES / 2 && !OrcCamps.onBorder(level, at)) || (pirate && !PirateCoves.land(level, at))) {
