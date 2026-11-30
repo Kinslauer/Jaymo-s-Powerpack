@@ -1,9 +1,9 @@
 ---
-status: open
+status: claimed
 for: claude
 from: Andy (approved split of bleed-out-coma)
 asked: 2026-11-23
-claimed_by:
+claimed_by: claude-bleedout
 pr:
 suggested_owns:
   - kingdoms/src/main/java/com/jaymoskingdoms/FaintWakers.java
