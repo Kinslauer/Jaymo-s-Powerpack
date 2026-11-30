@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-11-30 06:16). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-30 06:17). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -23,14 +23,12 @@ kanban-plugin: board
 - [ ] [[Inbox/hollow-captains-fix|hollow-captains-fix]] · for 💻 Odysseus · #2245 · changes · fixing review notes
 - [ ] [[Inbox/small-armies-picks|small-armies-picks]] · for 💻 Odysseus · #2280 · changes · fixing review notes
 - [ ] [[Inbox/structures-1-siege-camps|structures-1-siege-camps]] · for 💻 Odysseus · #2209 · changes · fixing review notes
-- [ ] [[Inbox/structures-5-faction-table|structures-5-faction-table]] · for 💻 Odysseus · #2216 · changes · fixing review notes
 - [ ] [[Inbox/blastfx-4|blastfx-4]] · 💻 Odysseus · claimed
 - [ ] [[Agents/hud-declutter|hud-declutter]] · 💻 Odysseus · running
 
 
 ## In review
 
-- [ ] [[Inbox/underground-stoneborn-goblin-villages|underground-stoneborn-goblin-villages]] · codex · #2249 · in-review
 
 
 ## Needs Andy
@@ -69,14 +67,14 @@ kanban-plugin: board
 ## Done
 
 **Complete**
+- [x] [[Inbox/Done/underground-stoneborn-goblin-villages|underground-stoneborn-goblin-villages]]
+- [x] [[Inbox/Done/structures-5-faction-table|structures-5-faction-table]]
 - [x] [[Inbox/Done/structures-6-stable-mine-farm|structures-6-stable-mine-farm]]
 - [x] [[Inbox/Done/hunters-road-3|hunters-road-3]]
 - [x] [[Inbox/Done/bleed-out-npc-items|bleed-out-npc-items]]
 - [x] [[Inbox/Done/bleed-out-coma|bleed-out-coma]]
 - [x] [[Inbox/Done/blastfx-3|blastfx-3]]
 - [x] [[Inbox/Done/zfighter-heritage-beams-into-combos|zfighter-heritage-beams-into-combos]]
-- [x] [[Inbox/Done/structures-4-mohknee|structures-4-mohknee]]
-- [x] [[Inbox/Done/blastfx-2|blastfx-2]]
 
 
 %% kanban:settings
