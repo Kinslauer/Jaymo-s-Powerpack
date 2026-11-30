@@ -65,3 +65,13 @@ Andy merges only on "merge", one at a time.
 - **Branch:** `claude/heritage-beams-combo` · **Updated:** 2026-11-30 (today)
 - **Checks:** ⏳ 1 of 4 running
 - **Agent:** no agent note
+
+## [#2416](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2416) Blast effects 2: water splashes, grape and chain looks, shell embers, blasts under water
+- **Branch:** `claude/zen-tesla-uigimg` · **Updated:** 2026-11-30 (today)
+- **Checks:** ✅ 5 passed
+- **Agent:** [[blastfx-2]]
+
+## [#2417](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2417) Frost-born beam and Emberborn Kindle worked into the combo
+- **Branch:** `claude/heritage-beams-combo` · **Updated:** 2026-11-30 (today)
+- **Checks:** ⏳ 3 of 4 running
+- **Agent:** [[zfighter-heritage-beams-into-combos]]
