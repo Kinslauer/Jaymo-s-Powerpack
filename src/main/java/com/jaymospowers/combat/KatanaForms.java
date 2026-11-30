@@ -355,8 +355,8 @@ public final class KatanaForms {
 
 		@Override
 		public void held(ServerPlayer player, int left) {
+			// (the same cut, with the draw slash's weight behind it)
 			CLASH_DRAW.add(player.getUUID());
-			play(player, "draw_slash", Math.max(4, 2 * left));
 		}
 
 		@Override

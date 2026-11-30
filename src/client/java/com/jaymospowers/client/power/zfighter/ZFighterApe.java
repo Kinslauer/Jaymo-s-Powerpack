@@ -83,7 +83,8 @@ public final class ZFighterApe {
 		state.setData(GRAB, grab >= 0.0F ? grab : null);
 		ApeMoves.Action action = entity.getAttached(ApeMoves.ACTION);
 		if (action != null && action.kind() != ApeMoves.NONE) {
-			float elapsed = Math.max(0.0F, (entity.level().getGameTime() - action.start()) + partialTicks);
+			float elapsed = Math.max(0.0F, (entity.level().getGameTime() - action.start()) + partialTicks
+				- com.jaymospowers.combat.HeavyHold.delay(entity, action.start(), partialTicks));
 			state.setData(ACTION, new float[] {action.kind(), elapsed});
 		} else {
 			state.setData(ACTION, null);

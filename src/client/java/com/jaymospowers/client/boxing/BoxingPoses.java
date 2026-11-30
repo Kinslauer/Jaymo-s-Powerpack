@@ -321,6 +321,8 @@ public final class BoxingPoses {
 			thrown = thrown.before();
 		}
 		Boxing.Punch punch = thrown.punch();
+		// (a heavy held waits at the end of its wind-up)
+		now -= com.jaymospowers.combat.HeavyHold.delay(player, partialTicks);
 		float since = now - thrown.at(), wind = 0.0F, punchAt = 0.0F;
 		// (a dash out of a punch: the punch isn't drawn over it)
 		if (punch != null && since >= 0.0F && now < thrown.end()

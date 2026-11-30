@@ -595,17 +595,6 @@ public final class Boxing {
 	/** A boxer's fourth blow of Combo Clash's string hits this much harder than a plain punch (a strong attack keeps its own). */
 	static final float CLASH_FINISHER_SHARE = 1.5F;
 
-	/** {@code boxer}'s last punch, wound up till now, is let go: shown again, landing {@code windup} ticks on. */
-	static void clashRedraw(ServerPlayer boxer, int windup) {
-		State state = STATES.get(boxer.getUUID());
-		if (state == null || state.last == null) {
-			return;
-		}
-		boxer.setAttached(LOOK, (gassed(boxer) ? GASSED : tiring(boxer) ? TIRING : FRESH) | state.last.ordinal() + 1 << 2 | (state.shown++ & 0xFF) << 6
-			| Mth.clamp(windup, 1, 31) << LOOK_WINDUP_SHIFT);
-		state.lastPunch = boxer.level().getGameTime();
-	}
-
 	/** The damage of {@code boxer}'s punch thrown in Combo Clash's string ({@link #clashThrow}): Boxing's, not Combo Clash's. */
 	static float clashDamage(ServerPlayer boxer, boolean fourth) {
 		State state = STATES.get(boxer.getUUID());

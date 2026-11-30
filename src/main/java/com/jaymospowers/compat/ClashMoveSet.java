@@ -23,11 +23,6 @@ public interface ClashMoveSet {
 	default void held(ServerPlayer player, int left) {
 	}
 
-	/** A heavy, wound up till now, is let go: its motion is drawn again as {@code blow}, landing {@code blow.impact()} ticks on. */
-	default void redraw(ServerPlayer player, Blow blow) {
-		swing(player, blow);
-	}
-
 	/** The blow was cut short by a dash before it was done: stop drawing it, and anything it still had to come. */
 	default void cancelled(ServerPlayer player) {
 	}
