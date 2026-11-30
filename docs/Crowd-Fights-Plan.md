@@ -118,7 +118,7 @@ Every step stands alone. Sizes: S under a day's patch, M one PR, L more than one
 - **"Mordor 1" isn't about crowds at all.** Nobody attacks. It's only evidence for the spirit's look (steps 8, 9).
 - **Step 2 makes Time Flow easier**: today you get wind-up plus 14 ticks; with the mark, you'll use all of it. Expect to
   shorten the 14 after playing.
-- **Step 3 takes something away**: red blows are answered by F today. That's a nerf to Chrono. It needs Andy's word.
+- **Step 3 takes something away**: red blows are answered by F today. That's a nerf to Chrono. Andy said yes to it (question 1).
 - **Crowds skips creative players** (`Crowds.step`), so testing in creative shows every foe coming at once. Test in survival.
 - **Lag**: steps 1 and 5 are tight windows on a server. `IncomingBlowsClient` already allows for ping (4 ticks at most); the marks
   must use the same.
@@ -150,7 +150,7 @@ in the Flow each blow aimed at them hangs a moment in the air, marked, waiting t
 
 ## 9. Questions for Andy
 
-1. Red blows in Time Flow: should F stop answering them, so they're dodged (step 3)? *Recommended: yes.*
+1. Red blows in Time Flow: should F stop answering them, so they're dodged (step 3)? **Answered (Andy): yes.**
 2. Letters (your bound key) or a picture of the key? *Recommended: the bound key's name, as the finisher prompts.*
 3. Does the spirit take the body only in Two as One, or for every spirit move? *Recommended: Two as One only, at first.*
 4. Should prompts also show for Web's counters? You said every other power relies on cues. *Recommended: no, cues only.*
