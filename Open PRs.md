@@ -1,35 +1,20 @@
 ---
-updated: 2026-11-30 06:15
+updated: 2026-11-30 09:54
 ---
 # Open PRs
 
-11 open, as of 2026-11-30 06:15. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+7 open, as of 2026-11-30 09:54. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#2209](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2209) Structures 1: siege camps spawn in groups; muster period; supply-dependent sieges; victor takes all
-- **Branch:** `claude/structures-1-siege-camps` · **Updated:** 2026-11-27 (3 days ago)
+- **Branch:** `claude/structures-1-siege-camps` · **Updated:** 2026-11-30 (today)
 - **Checks:** ✅ 5 passed
 - **Agent:** no agent note
-
-## [#2216](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2216) Structures 5: faction table and relations
-- **Branch:** `claude/structures-5-faction-table` · **Updated:** 2026-11-30 (today)
-- **Checks:** ⏳ 1 of 4 running
-- **Agent:** no agent note
-
-## [#2217](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2217) Structures 6: stable, mine and farm (Kingdoms)
-- **Branch:** `claude/structures-6-stable-mine-farm` · **Updated:** 2026-11-30 (today)
-- **Checks:** ⏳ 1 of 4 running
-- **Agent:** [[structures-6-stable-mine-farm]]
 
 ## [#2245](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2245) Hollow captains: 12 per player, own ladders, intersecting captains
 - **Branch:** `claude/hollow-captains-fix` · **Updated:** 2026-11-27 (3 days ago)
 - **Checks:** ❌ failing: Build Kingdoms
 - **Agent:** [[hollow-captains-fix]]
-
-## [#2249](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2249) docs: plan underground Stoneborn holds and goblin villages
-- **Branch:** `codex/underground-settlements-plan` · **Updated:** 2026-11-30 (today)
-- **Checks:** ⏳ 1 of 4 running
-- **Agent:** [[codex-underground-settlements-plan]]
 
 ## [#2259](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2259) Small Armies Picks: plan doc (4 rows)
 - **Branch:** `claude/small-armies-picks` · **Updated:** 2026-11-27 (3 days ago)
@@ -55,8 +40,3 @@ Andy merges only on "merge", one at a time.
 - **Branch:** `claude/aether-port-picks` · **Updated:** 2026-11-30 (today)
 - **Checks:** ❌ failing: Change notes, libs jars, item models
 - **Agent:** no agent note
-
-## [#2428](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2428) Hunter's Road 3: the corpse-eaters
-- **Branch:** `claude/hunters-road-3` · **Updated:** 2026-11-30 (today)
-- **Checks:** ✅ 5 passed
-- **Agent:** [[claude-hunters-road-3]]
