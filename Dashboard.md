@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-11-29 23:41). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-29 23:50). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -49,6 +49,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2411 One maggot item; our fish give their fish when picked up (Powers, Kingdoms, 2026-11-30)
 - [ ] #2409 The space pod is the ship its icon shows (Powers, 2026-11-30)
 - [ ] #2408 Carry: a held right-click can be taken by another mod (Powers, Kingdoms, 2026-11-30)
 - [ ] #2407 Harness metal and mail worn over a costume (Powers, Kingdoms, 2026-11-30)
@@ -108,8 +109,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2344 smoother frames: the shared vertex buffer no longer regrows every frame (Powers, 2026-11-28)
 - [ ] #2343 Rig menu (Sneak+J) in groups (Powers, 2026-11-28)
 - [ ] #2342 Limp body in the Octo arms (Powers, 2026-11-28)
-- [ ] #2341 Combo Clash combat for everyone: block and counters on F, a short dash that holds into the long roll (Powers, Kingdoms, 2026-11-28)
-- …and 759 older ones.
+- …and 760 older ones.
 
 ## Health
 
