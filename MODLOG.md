@@ -9794,3 +9794,17 @@ strongest forms".
 
 - **Training screen**: pressing X as a Z Fighter crashed the game when the stats tab drew its sixth row, Strike. The screen kept its own list of five stat names; it now uses the stat list from `ZFighterTraining`, so all six rows show.
 - Built by CI; not played.
+
+## 0.28.86 (2026-11-30): Carrying a block, both arms hold it up (#2372)
+
+- Andy: "when carrying blocks players should animate both hands forward and supporting it ... it shouldnt just be floating infront of them."
+- Carry On raises both arms under a block it carries, but Fresh Animations then animated the arms back down, leaving the block floating in front of the player. `PoseTakeover.carryingBlock` reads Carry On's render state (by reflection; nothing without Carry On). While a block is carried, Fresh Animations steps aside, as it does for our own poses, and so do our arm poses (the armed stance, boxing guard, parry, the arms' body weight). Carry On's arms hold the block.
+- Built in CI; not played. Not checked: crouching while carrying (our crouch pose may still move the arms), and your own arms in first person under First-person Model.
+
+## 0.28.87 (2026-11-30): Blood Awakening per-blood upgrades, Patch 1 (Frostborn, Stormborn & Dawnborn) (#2251)
+
+- Every upgrade adds on top of PR #2117's shared rule and applies only while Blood Awakening is learned (`core.TreeLocks.awakened`).
+- **Frostborn** (`power/zfighter/FrostBeam`): while holding the frost beam, frost spreads outward in a growing radius around its tip (1 to 4 blocks over 3 s), chilling and freezing nearby foes and water; carries scoreboard tag `jaymospowers_frost_beaming` while active so Kingdoms eases Fire Frail.
+- **Stormborn** (`power/heritage/HeritageMoves`): Thunderclap chains lightning from the strike point to up to 2 nearby mobs with spark trails.
+- **Dawnborn** (`power/heritage/HeritageMoves`): Sunflare blinds mobs twice as long and deals direct radiant damage to undead on top of igniting them.
+- Built; not played in game.

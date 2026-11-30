@@ -1,4 +1,0 @@
-# Carrying a block, both arms hold it up
-- Andy: "when carrying blocks players should animate both hands forward and supporting it ... it shouldnt just be floating infront of them."
-- Carry On raises both arms under a block it carries, but Fresh Animations then animated the arms back down, leaving the block floating in front of the player. `PoseTakeover.carryingBlock` reads Carry On's render state (by reflection; nothing without Carry On). While a block is carried, Fresh Animations steps aside, as it does for our own poses, and so do our arm poses (the armed stance, boxing guard, parry, the arms' body weight). Carry On's arms hold the block.
-- Built in CI; not played. Not checked: crouching while carrying (our crouch pose may still move the arms), and your own arms in first person under First-person Model.
