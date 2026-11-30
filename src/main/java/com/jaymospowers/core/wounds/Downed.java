@@ -443,7 +443,7 @@ public final class Downed {
 				return true;
 			}
 			// (gore 6) vaporized: a gib, unmade where it stands (downed or not), never downed
-			boolean vaporized = com.jaymospowers.core.Vaporize.takes(entity, source, amount);
+			boolean vaporized = com.jaymospowers.core.Vaporize.takes(entity, source, amount, Wounds.landed(entity, source));
 			if (isDowned(entity)) {
 				// (a mob, fire, a fall, the void: they die as anyone would, body and all; no second downing)
 				// ((0.20.26) what downed them is the cause the death is rolled on, Mortality)

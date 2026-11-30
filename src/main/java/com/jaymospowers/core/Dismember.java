@@ -1290,6 +1290,58 @@ public final class Dismember {
 		return true;
 	}
 
+	/**
+	 * Vaporization ({@link Vaporize}) takes {@code mask}'s parts off {@code target} as it dies: burnt to nothing, or
+	 * ({@code fall}) left lying when the trunk that held them is what burnt. What they held and wore falls; nothing bleeds.
+	 * A player comes back with only what they had lost before.
+	 */
+	static void burnAway(ServerLevel level, LivingEntity target, int mask, boolean fall) {
+		int before = missing(target);
+		mask &= ~before;
+		if (mask == 0) {
+			return;
+		}
+		if (target instanceof ServerPlayer player) {
+			SPLIT_BEFORE.putIfAbsent(player.getUUID(), before);
+		}
+		target.setAttached(MISSING, before | mask);
+		for (int part : PARTS) {
+			if ((mask & part) == 0) {
+				continue;
+			}
+			target.addTag(tag(part));
+			if (fall) {
+				SeveredPart.searNext = true;
+				SeveredPart.spawn(level, target, part, target.position());
+			}
+			if (!canLoseParts(target)) {
+				continue;
+			}
+			if (part == HEAD) {
+				dropArmour(level, target, EquipmentSlot.HEAD);
+			} else if ((part & ARMS) != 0) {
+				emptyHand(level, target, part);
+				if (rigArms(target)) {
+					dropArmour(level, target, EquipmentSlot.LEGS);
+				}
+			} else {
+				dropArmour(level, target, EquipmentSlot.FEET);
+				if (((before | mask) & LEGS) == LEGS && !rigArms(target)) {
+					dropArmour(level, target, EquipmentSlot.LEGS);
+				}
+			}
+		}
+		track(target);
+	}
+
+	/** A vaporized body that lived after all (a totem): whole as it was, {@code mask} missing. */
+	static void unburn(LivingEntity target, int mask) {
+		if (target instanceof Player) {
+			SPLIT_BEFORE.remove(target.getUUID());
+		}
+		restore(target, mask);
+	}
+
 	private static boolean lose(LivingEntity target, int part, @Nullable LivingEntity by, boolean shattered, @Nullable Vec3 blast,
 		boolean quiet) {
 		if (!(target.level() instanceof ServerLevel level) || (missing(target) & part) != 0) {
