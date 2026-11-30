@@ -81,11 +81,6 @@ final class WarParties {
 	/** (0.5.28) A party called up by a player: it musters within this of their realm's seat; its march may take this long, the whole outing this long (ticks). */
 	static final double CALL_RANGE = 64.0;
 	static final long JOINED_MARCH_TICKS = 20 * 60 * 8, JOINED_MAX_TICKS = 20 * 60 * 40;
-	/** The spoils: this share of the enemy's treasury, and up to this many stacks of goods from its storehouse. */
-	static final float SPOILS_SHARE = 0.3F;
-	/** Without a cart, the silver each soldier can carry home from a sack. */
-	static final int SOLDIER_CARRIES = 8;
-	static final int SPOILS_STACKS = 9;
 	/** Its spoils cart keeps this far behind the party's lead on the march, and this far back from the siege. */
 	static final double CART_BEHIND = 6.0, CART_SIEGE_BACK = 12.0;
 	/** Marching soldiers wait for their cart when they're this far ahead of it; it's steered this far ahead at a time. */

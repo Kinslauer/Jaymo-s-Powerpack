@@ -52,7 +52,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * Barbarian camps ({@link FactionType#BARBARIAN} factions): they rise in the wild {@link #MIN_DISTANCE}-{@link
  * #MAX_DISTANCE} blocks from a kingdom, on open natural ground out of a player's sight, a few to a kingdom
- * ({@link #CAMPS_PER_KINGDOM}); each is built at once ({@link CampBuildings}: tents, a palisade, a fire, the chief's
+ * ({@link #GROUP_SIZE_MAX}); each is built at once ({@link CampBuildings}: tents, a palisade, a fire, the chief's
  * tent with his hoard, the loot pile that is its storage), with a chief, raiders and a builder crew. Each day a camp
  * grows: it takes in hides, wood and food of its own (a little: camps live on their {@link Raids}' loot) and another
  * raider joins it now and then; its builders put up what the catalogue holds. Killing its chief clears it: every
@@ -64,13 +64,12 @@ public final class Camps {
 	static final int CHECK_TICKS = 200, SPAWN_CHECK_TICKS = 1200;
 	/** A camp rises this far from a kingdom (or fiefdom), and at least {@code MIN_DISTANCE} from any settlement. */
 	static final double MIN_DISTANCE = 150.0, MAX_DISTANCE = 300.0;
-	/** At most this many standing camps within {@code CAMP_AREA} of a kingdom; camps keep {@code CAMP_SPACING} apart. */
-	static final int CAMPS_PER_KINGDOM = 4;
+	/** A kingdom's camps are those within {@code CAMP_AREA} of it; camps keep {@code CAMP_SPACING} apart. */
 	static final double CAMP_AREA = 360.0, CAMP_SPACING = 120.0;
 	/** The chance a kingdom with room for a camp gets one, each spawn check. */
 	static final float CAMP_CHANCE = 0.15F;
-	/** When placing a group of camps around a kingdom, how many to place at once. */
-	static final int GROUP_SIZE_MIN = 3, GROUP_SIZE_MAX = 4;
+	/** A kingdom's ring of raider camps is this many; it's begun or filled up with this many spots tried round the seat. */
+	static final int GROUP_SIZE_MIN = 3, GROUP_SIZE_MAX = 4, GROUP_TRIES = 24;
 	/** Sites are tried round players near the kingdom, out of their sight: this far from any player, up to this much farther. */
 	static final int HIDE_RANGE = 56, SITE_SPREAD = 72, SITE_TRIES = 10;
 	/** No village bell this near a site (it would be taken for part of the village). */
@@ -390,8 +389,9 @@ public final class Camps {
 				continue;
 			}
 			// (with Grim Kingdoms, a barbarian camp waits for a Grim ruin in reach rather than pitching tents in the wild)
-			if (campsNear(server, realm, BARBARIAN) + GROUP_SIZE_MAX <= CAMPS_PER_KINGDOM && random.nextFloat() < CAMP_CHANCE && !GrimSites.prefersGrim(server, realm)) {
-				trySiteGroup(server, level, realm, players, BARBARIAN, GROUP_SIZE_MIN, GROUP_SIZE_MAX);
+			if (campsNear(server, realm, BARBARIAN) < GROUP_SIZE_MIN && random.nextFloat() < CAMP_CHANCE && !GrimSites.prefersGrim(server, realm)
+				&& trySiteGroup(server, level, realm)) {
+				return;
 			}
 			if (com.jaymoskingdoms.seas.Mohknee.on(realm.seat().getX(), realm.seat().getZ())) {
 				continue;
@@ -476,68 +476,34 @@ public final class Camps {
 	}
 
 	/**
-	 * Tries to place a group of {@code count} camps of {@code kind} around {@code realm}'s seat, in a rough ring.
-	 * Each camp is placed at a random angle and distance from the seat, avoiding other camps and settlements.
+	 * Fills {@code realm}'s ring of raider camps up to 3 or 4, at spots round its seat. Only loaded land can take a camp, so a
+	 * ring that couldn't be finished in one go is carried on at a later check, until it has {@link #GROUP_SIZE_MIN}.
 	 */
-	private static void trySiteGroup(MinecraftServer server, ServerLevel level, Faction realm, List<ServerPlayer> players, String kind,
-		int minCount, int maxCount) {
+	private static boolean trySiteGroup(MinecraftServer server, ServerLevel level, Faction realm) {
 		RandomSource random = level.getRandom();
-		int count = minCount + random.nextInt(maxCount - minCount + 1);
-		// Base angle for the ring, so camps are spread around the seat
-		double baseAngle = random.nextDouble() * Math.PI * 2.0;
-		double angleStep = Math.PI * 2.0 / count;
-		int placed = 0;
-		for (int i = 0; i < count && placed < count; i++) {
-			double angle = baseAngle + i * angleStep + (random.nextDouble() - 0.5) * angleStep * 0.5;
-			// Distance from seat: between MIN_DISTANCE and MAX_DISTANCE, with some variance
+		int wanted = GROUP_SIZE_MIN + random.nextInt(GROUP_SIZE_MAX - GROUP_SIZE_MIN + 1);
+		long standing = campsNear(server, realm, BARBARIAN);
+		boolean mohknee = com.jaymoskingdoms.seas.Mohknee.on(realm.seat().getX(), realm.seat().getZ());
+		double base = random.nextDouble() * Math.PI * 2.0;
+		boolean placed = false;
+		for (int i = 0; i < GROUP_TRIES && standing < wanted; i++) {
+			double angle = base + Math.PI * 2.0 * i / GROUP_TRIES;
 			double d = MIN_DISTANCE + random.nextDouble() * (MAX_DISTANCE - MIN_DISTANCE);
 			BlockPos at = realm.seat().offset((int)Math.round(Math.cos(angle) * d), 0, (int)Math.round(Math.sin(angle) * d));
-			// Adjust Y to find a valid floor
-			boolean illager = IllagerCamps.KIND.equals(kind), goblin = GoblinVillages.KIND.equals(kind), orc = OrcCamps.KIND.equals(kind);
-			boolean pirate = PirateCoves.KIND.equals(kind);
-			int floor = pirate ? IllagerBuildings.floor(level, at, PirateCoves.MAX_SPREAD, PirateCoves.RADIUS)
-				: orc ? IllagerBuildings.floor(level, at, OrcCamps.MAX_SPREAD, OrcBuildings.CLEAR_RADIUS)
-				: goblin ? (SwampGoblins.swamp(level, at) ? SwampGoblins.floor(level, at)
-					: IllagerBuildings.floor(level, at, GoblinVillages.MAX_SPREAD, GoblinBuildings.CLEAR_RADIUS))
-				: illager ? IllagerBuildings.floor(level, at, IllagerCamps.MAX_SPREAD)
-				: CampBuildings.floor(level, at, MAX_SPREAD);
+			if (com.jaymoskingdoms.seas.Mohknee.on(at.getX(), at.getZ()) != mohknee || !open(server, level, at)) {
+				continue;
+			}
+			int floor = CampBuildings.floor(level, at, MAX_SPREAD);
 			if (floor == Integer.MIN_VALUE) {
 				continue;
 			}
-			// Check if the site is valid (loaded, not owned, far from players, no bell)
-			if (!open(server, level, at)) {
-				continue;
-			}
-			// Check kind-specific land requirements
-			if (illager && !IllagerCamps.land(level, at)) {
-				continue;
-			}
-			if (goblin && !GoblinVillages.land(level, at)) {
-				continue;
-			}
-			if (orc && !OrcCamps.land(level, at)) {
-				continue;
-			}
-			if (pirate && !PirateCoves.land(level, at)) {
-				continue;
-			}
 			Direction gate = Direction.getApproximateNearest(realm.seat().getX() - at.getX(), 0, realm.seat().getZ() - at.getZ());
-			Faction camp = null;
-			if (pirate) {
-				camp = PirateCoves.found(level, at, floor);
-			} else if (orc) {
-				camp = OrcCamps.found(level, at, floor, gate);
-			} else if (goblin) {
-				camp = GoblinVillages.found(level, at, floor, gate);
-			} else if (illager) {
-				camp = IllagerCamps.found(level, at, floor, gate);
-			} else {
-				camp = found(level, at, floor, gate);
-			}
-			if (camp != null) {
-				placed++;
+			if (found(level, at, floor, gate) != null) {
+				standing++;
+				placed = true;
 			}
 		}
+		return placed;
 	}
 
 	/** {@code at} is free for a camp: loaded, nobody's land, far from every settlement and camp, out of every player's sight, no bell near. */

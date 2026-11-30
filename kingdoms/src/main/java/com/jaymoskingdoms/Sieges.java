@@ -114,8 +114,15 @@ public final class Sieges {
 		}
 		if (party.wave == 0) {
 			begin(level, party, from, target, goal, now);
+			// they muster at their camp as in a lull: no assault until it's over
 			party.muster = true;
+			party.lull = true;
 			party.waveAt = now;
+			for (PathfinderMob s : soldiers) {
+				if (!party.holders.contains(s.getUUID())) {
+					s.setHomeTo(party.camp != null ? party.camp : goal, CAMP_RADIUS);
+				}
+			}
 		}
 		if (party.muster) {
 			// Muster period: draw supplies from nearby camps
@@ -130,6 +137,11 @@ public final class Sieges {
 			party.lull = false;
 			party.wave = 1;
 			party.waveAt = now;
+			for (PathfinderMob s : soldiers) {
+				if (!party.holders.contains(s.getUUID())) {
+					s.setHomeTo(party.rally != null ? party.rally : goal, WarParties.SIEGE_RADIUS);
+				}
+			}
 			horn(level, goal, 1.0F);
 		}
 		weakened(level, party, target);
@@ -225,8 +237,8 @@ public final class Sieges {
 		}
 	}
 
-	/** Raider camps this near the siege's goal supply it (blocks). */
-	static final double SUPPLY_RANGE = 200.0;
+	/** Raider camps this near the siege's goal supply it (blocks): the whole ring round its seat. */
+	static final double SUPPLY_RANGE = Camps.CAMP_AREA;
 
 	/**
 	 * During the muster, the siege draws food, timber, iron and arrows from the raider camps standing near its goal; each
@@ -237,7 +249,7 @@ public final class Sieges {
 		MinecraftServer server = level.getServer();
 		int taken = 0;
 		for (Faction camp : Factions.all(server, FactionType.BARBARIAN)) {
-			if (camp.fallen() || camp.id() == from.id()) {
+			if (camp.fallen() || camp.id() == from.id() || !Camps.kind(server, camp.id()).equals(Camps.BARBARIAN)) {
 				continue;
 			}
 			if (Raids.horizontal(camp.seat(), goal) > SUPPLY_RANGE * SUPPLY_RANGE) {
