@@ -115,7 +115,7 @@ public final class ComboClashCompat {
 			Class<?> hook = Class.forName("com.comboclash.api.ComboAPI$M1Hook");
 			InvocationHandler handler = (proxy, method, args) -> {
 				if (method.getName().equals("allowed") && args != null && args.length == 1 && args[0] instanceof Player player) {
-					return !cantFight(player);
+					return !cantFight(player) && !com.jaymospowers.power.chrono.ChronoFlow.stunned(player);
 				}
 				if (method.getName().equals("damage") && args != null && args.length == 4 && args[0] instanceof ServerPlayer player
 					&& args[1] instanceof LivingEntity target && args[2] instanceof Integer variant && args[3] instanceof Float damage) {

@@ -313,7 +313,8 @@ hostile to everything.
   - **Mobs:** `ChronoMobStunMixin` cancels `Mob.serverAiStep` (goals, navigation, move control), stops the path and
     zeroes the walk inputs. Gravity and thrown motion still apply.
   - **Players:** `ChronoStunInputMixin` (client, on `KeyboardInput.tick`) empties their movement keys and jump, the
-    same way Gravity's held stun does.
+    same way Gravity's held stun does. Their attacks are dead too: the attack key, Combo Clash's string (its M1 hook) and
+    any melee blow landing (`ChronoFlow.allowDamage`). Arrows already loosed, explosions and thorns still hurt.
   - The old 20-tick Slowness on every blow is gone; the stun replaces it.
 - **The way out** for a player is Combo Clash's evasive ("thats how players can break combos"). Each blow fills the struck
   player's meter by what a Combo Clash blow does (a whole barrage counts once). Alt in the stun with it full throws the

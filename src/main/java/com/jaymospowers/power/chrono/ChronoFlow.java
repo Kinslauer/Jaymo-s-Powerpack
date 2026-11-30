@@ -53,7 +53,7 @@ import net.minecraft.world.phys.Vec3;
  * your guard key in it over the attacker ({@link #MARKS}; others see a white flash); press it inside that window (or just before the blow) and you counter it: the blow is
  * turned aside and they're struck and staggered. Every blow held at that moment is countered together.</li>
  * <li><b>The loop:</b> no blow shoves: each stuns ({@link #STUN_TICKS}, refreshed each blow: a mob's AI and movement
- * stop, a player's movement keys go dead), round and round; only counters and the barrage's last punch throw. Andy
+ * stop, a player's movement keys go dead and no attack of theirs starts or lands), round and round; only counters and the barrage's last punch throw. Andy
  * (2026-11-30): "time flow should infinite loop as well"; players "have an evasive meter ... thats how players can break
  * combos". Each blow fills the struck player's meter (Combo Clash's), and the dodge key with it full breaks the stun
  * ({@link #escape}). Without Combo Clash there's no meter, so for a player every {@link #SET_SIZE}th blow still throws.</li>
@@ -399,6 +399,12 @@ public final class ChronoFlow {
 		player.removeAttached(REEL);
 	}
 
+	/** Whose own blow {@code source} is: not an arrow's, an explosion's, or thorns', which need nothing of them now. Null if it isn't one. */
+	private static Entity attackOf(DamageSource source) {
+		return source.is(net.minecraft.world.damagesource.DamageTypes.THORNS) || source.is(net.minecraft.tags.DamageTypeTags.IS_EXPLOSION)
+			|| source.is(net.minecraft.tags.DamageTypeTags.IS_PROJECTILE) || source.getDirectEntity() != source.getEntity() ? null : source.getEntity();
+	}
+
 	private static boolean escaped(Entity entity) {
 		Long until = ESCAPED.get(entity.getUUID());
 		if (until != null && entity.level().getGameTime() >= until) {
@@ -615,7 +621,7 @@ public final class ChronoFlow {
 	// ---------------------------------------------------------------- strikes
 
 	private static void strike(ServerPlayer player, int targetId, int style) {
-		if (!on(player) || !player.isAlive() || style < JAB || style > KICK) {
+		if (!on(player) || !player.isAlive() || stunned(player) || style < JAB || style > KICK) {
 			return;
 		}
 		ServerLevel level = player.level();
@@ -727,6 +733,10 @@ public final class ChronoFlow {
 	private static boolean allowDamage(LivingEntity entity, DamageSource source, float amount) {
 		if (source.getEntity() instanceof ServerPlayer striker && on(striker) && escaped(entity)) {
 			// just out of the stun by the evasive: nothing of the flow's lands yet
+			return false;
+		}
+		if (attackOf(source) instanceof ServerPlayer attacker && stunned(attacker)) {
+			// Andy (2026-11-30): "block attacks": a player stunned by a Chrono lands no blow, one under way as they were caught too
 			return false;
 		}
 		if (landing || !(entity instanceof ServerPlayer player) || !on(player)) {
@@ -956,6 +966,8 @@ public final class ChronoFlow {
 	 * front of you away when its blow lands.
 	 */
 	private static void beginCounter(ServerPlayer player, Move move, boolean crowd) {
+		// (a Chrono who answers another's held blow is out of any stun, or the answer would land nothing)
+		unstun(player);
 		Fighter fighter = fighter(player);
 		long now = move.start();
 		UUID id = player.getUUID();
@@ -1011,7 +1023,7 @@ public final class ChronoFlow {
 	 * client holds you on it; only a counter breaks it off. Returns false (nothing happens, no cooldown) with no one close.
 	 */
 	static boolean barrage(ServerPlayer player) {
-		if (!on(player) || !player.isAlive()) {
+		if (!on(player) || !player.isAlive() || stunned(player)) {
 			return false;
 		}
 		LivingEntity target = lockOn(player);
@@ -1067,7 +1079,7 @@ public final class ChronoFlow {
 		ServerLevel level = player.level();
 		long t = now - fighter.barrageStart;
 		Entity found = level.getEntity(fighter.barrageTarget);
-		boolean lost = !(found instanceof LivingEntity living) || !living.isAlive() || escaped(living)
+		boolean lost = !(found instanceof LivingEntity living) || !living.isAlive() || escaped(living) || stunned(player)
 			|| living.distanceTo(player) - living.getBbWidth() * 0.5 > HIT_REACH + 3.0;
 		int n = (int)(t / BARRAGE_EVERY);
 		if (lost) {
