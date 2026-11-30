@@ -36,6 +36,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.animal.equine.AbstractChestedHorse;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.npc.villager.Villager;
@@ -110,7 +111,13 @@ public final class Emigrants {
 	static final double ROAD_SPEED = 0.12, WALK_SPEED = 0.55, WAYPOINT = 16.0, ARRIVE = 12.0;
 	/** Stuck this long (ticks), seen, and they're helped this far on. */
 	static final int STUCK_TICKS = 240;
+	/** Hurt by something this lately (ticks), their brain has them (to run or fight). */
+	static final int HURT_TICKS = 100;
 	static final double HOP = 6.0;
+	/** Got this far from where they were last counted as moving, they aren't stuck. */
+	static final double HEADWAY = 4.0;
+	/** Their horse further than this is brought up before its lead is put back on; on the lead, before it would snap. */
+	static final double LEAD_SLACK = 7.0, LEAD_SNAP = 10.5;
 	/** How often the roads are seen to (ticks). */
 	static final int CHECK_EVERY = 20;
 	/** Chatting: the chance one who moved tells you why; one of a settlement away from any kingdom, of their family's leaving. */
@@ -267,6 +274,7 @@ public final class Emigrants {
 		if (!(entity instanceof Villager v) || !LOADED.remove(v) || TAKING.contains(v.getUUID()) || !v.hasAttached(MOVE)) {
 			return;
 		}
+		PROGRESS.remove(v.getUUID());
 		Road road = road(level.getServer(), v.getUUID());
 		if (road == null || road.out()) {
 			return;
@@ -343,7 +351,9 @@ public final class Emigrants {
 	private static void cart(ServerLevel level, Villager v) {
 		UUID[] have = CARTS.get(v.getUUID());
 		if (have != null && level.getEntity(have[0]) instanceof AbstractHorse h && !h.isRemoved()) {
-			if (!h.isLeashed()) {
+			if (h.getLeashHolder() == v && h.distanceTo(v) > LEAD_SNAP || !h.isLeashed() && h.distanceTo(v) > LEAD_SLACK) {
+				bring(h, v);
+			} else if (!h.isLeashed()) {
 				h.setLeashedTo(v, true);
 			}
 			return;
@@ -371,7 +381,10 @@ public final class Emigrants {
 		horse.setTamed(true);
 		horse.addTag(CART_TAG);
 		horse.setYRot(v.getYRot());
+		// (known as theirs before it's put in the world: #loaded, called from in there, puts away any cart it doesn't know)
+		CARTS.put(v.getUUID(), new UUID[] {horse.getUUID(), null});
 		if (!level.addFreshEntity(horse)) {
+			CARTS.remove(v.getUUID());
 			return;
 		}
 		horse.setLeashedTo(v, true);
@@ -383,6 +396,16 @@ public final class Emigrants {
 		CARTS.put(v.getUUID(), new UUID[] {horse.getUUID(), wagon == null ? null : wagon.getUUID()});
 	}
 
+	/** The horse, left behind, brought up to {@code v}: off the lead first, so it doesn't snap (and drop) on the way. */
+	private static void bring(AbstractHorse horse, Villager v) {
+		if (horse.isLeashed()) {
+			horse.removeLeash();
+		}
+		horse.getNavigation().stop();
+		horse.teleportTo(v.getX(), v.getY(), v.getZ());
+		horse.setLeashedTo(v, true);
+	}
+
 	/** {@code head}'s cart gone (unpacked, with a puff, when {@code unpacked}). */
 	private static void dropCart(ServerLevel level, UUID head, boolean unpacked) {
 		UUID[] have = CARTS.remove(head);
@@ -392,6 +415,9 @@ public final class Emigrants {
 		for (UUID id : have) {
 			Entity e = id == null ? null : level.getEntity(id);
 			if (e != null && !e.isRemoved()) {
+				if (e instanceof AbstractHorse h && h.isLeashed()) {
+					h.removeLeash();
+				}
 				if (unpacked) {
 					level.sendParticles(ParticleTypes.POOF, e.getX(), e.getY() + 1.0, e.getZ(), 8, 0.4, 0.5, 0.4, 0.02);
 				}
@@ -631,6 +657,21 @@ public final class Emigrants {
 		return top != null ? top : f;
 	}
 
+	/**
+	 * From {@link Workers#step}: true while {@code mob} packs or walks the road ({@link #step} walks them; their brain,
+	 * which would wander and turn them to look at whoever's about, waits).
+	 */
+	static boolean brainStep(PathfinderMob mob) {
+		return mob instanceof Villager v && v.hasAttached(MOVE) && v.isAlive() && v.level() == Factions.level(v.level().getServer()) && !held(v);
+	}
+
+	/** Something else has {@code v} just now: hurt, asleep, carried, talked to, following someone, frightened or fighting. */
+	private static boolean held(Villager v) {
+		return Downed.isDowned(v) || v.isSleeping() || v.isPassenger() || PowersCompat.isCarried(v) || Captives.bound(v) || McaCompat.busy(v)
+			|| McaCompat.following(v) != null || Frights.afraid(v.getUUID()) || v.getTarget() != null || Rulers.target(v) != null
+			|| v.getLastHurtByMob() != null && v.tickCount - v.getLastHurtByMobTimestamp() < HURT_TICKS;
+	}
+
 	/** Packing, on the road, or arrived. */
 	private static void step(ServerLevel level, Villager v, Move m) {
 		long now = level.getGameTime();
@@ -639,7 +680,9 @@ public final class Emigrants {
 				cart(level, v);
 			}
 			if (now < m.until()) {
-				v.getNavigation().stop();
+				if (!held(v)) {
+					v.getNavigation().stop();
+				}
 				if (m.lead() && (m.until() - now) % 200 < CHECK_EVERY && near(level, v.position(), 16.0)) {
 					Speech.say(level, v, Component.translatable("emigrant.jaymoskingdoms.packing." + v.getRandom().nextInt(PACKING_LINES)), Speech.WHITE, 12.0);
 				}
@@ -669,22 +712,34 @@ public final class Emigrants {
 			arrived(level, v, m);
 			return;
 		}
-		if (Downed.isDowned(v) || v.isSleeping() || v.isPassenger() || McaCompat.following(v) != null) {
+		Vec3 here = v.position();
+		if (held(v)) {
+			// (time spent talking, asleep, frightened... isn't time stuck)
+			PROGRESS.remove(v.getUUID());
 			return;
 		}
-		double[] best = PROGRESS.computeIfAbsent(v.getUUID(), id -> new double[] {Double.MAX_VALUE, now});
-		if (d < best[0] - 1.0) {
-			best[0] = d;
-			best[1] = now;
+		// (by the ground they cover, not how near they are: a road may bend away from where it goes)
+		double[] last = PROGRESS.computeIfAbsent(v.getUUID(), id -> new double[] {here.x, here.z, now});
+		if (Math.hypot(here.x - last[0], here.z - last[1]) > HEADWAY) {
+			last[0] = here.x;
+			last[1] = here.z;
+			last[2] = now;
 		}
-		Vec3 here = v.position();
 		Vec3 ahead = Roads.ahead(level, here, road.goal(), WAYPOINT);
 		Vec3 next = ahead != null ? ahead : here.add(goal.subtract(here).multiply(1.0, 0.0, 1.0).scale(Math.min(1.0, WAYPOINT / d)));
-		if (now - (long)best[1] > STUCK_TICKS) {
+		if (now - (long)last[2] > STUCK_TICKS) {
 			Vec3 hop = here.add(next.subtract(here).multiply(1.0, 0.0, 1.0).normalize().scale(HOP));
 			BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(hop));
+			UUID[] cart = CARTS.get(v.getUUID());
+			AbstractHorse horse = cart != null && level.getEntity(cart[0]) instanceof AbstractHorse h && h.getLeashHolder() == v ? h : null;
+			if (horse != null) {
+				horse.removeLeash();
+			}
 			v.teleportTo(ground.getX() + 0.5, ground.getY(), ground.getZ() + 0.5);
-			best[1] = now;
+			if (horse != null) {
+				bring(horse, v);
+			}
+			PROGRESS.remove(v.getUUID());
 			return;
 		}
 		v.getNavigation().moveTo(next.x, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(next)).getY(), next.z,

@@ -21,6 +21,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -40,7 +41,7 @@ import org.jspecify.annotations.Nullable;
  * (0.7.490) Andy (2026-11-03): "goblins who stay in orc lands are slaves or toothpicks (thrown, worked, used up)". A few
  * goblins live chained in an orc camp ({@link #ORCS_PER_SLAVE}: one to every so many of its orcs, {@link #MOST} at most):
  * <ul>
- * <li>They are {@link Folk} of role {@link #SLAVE} in the camp's own faction, off its roster and never fighting (a goblin
+ * <li>They are of role {@link #SLAVE} (with MCA, villagers of the goblins' brood; else {@link Folk}) in the camp's own faction, off its roster and never fighting (a goblin
  * of a village isn't one: see {@link Goblins}). A chain hangs from the off hand. They haul and carry for the camp (a log
  * from the depot to a spot in the camp), and when the camp raises a building they carry logs to it ({@link #haul}).</li>
  * <li><b>Toothpicks:</b> in a fight an orc grabs a slave near him and throws it at his foe ({@link #toss}). It lands
@@ -144,7 +145,7 @@ public final class Slaves {
 			ItemStack held = sp.getItemInHand(hand);
 			if (held.is(Items.SHEARS) || held.is(ItemTags.AXES) || held.is(ItemTags.PICKAXES)) {
 				held.hurtAndBreak(2, sp, hand);
-				free(server, (Folk)entity, sp);
+				free(server, (Worker)entity, sp);
 			} else {
 				sp.sendSystemMessage(Component.translatable("message.jaymoskingdoms.slave.chained"), true);
 			}
@@ -155,19 +156,24 @@ public final class Slaves {
 
 	/** {@code e} is a goblin slave. */
 	public static boolean is(net.minecraft.world.entity.Entity e) {
-		return e instanceof Folk f && f.role() == SLAVE;
+		return e instanceof Worker w && w.role() == SLAVE;
 	}
 
-	private static boolean chained(Folk slave) {
+	private static boolean chained(Entity slave) {
 		return !slave.entityTags().contains(FREED);
 	}
 
 	// ---- taking them ---------------------------------------------------------------------------------------------------------
 
 	/** The slaves of camp {@code camp} near {@code center} (loaded), runaways aside. */
-	private static List<Folk> kept(ServerLevel level, int camp, BlockPos center) {
-		return level.getEntitiesOfClass(Folk.class, new AABB(center).inflate(SEARCH_RADIUS, 12.0, SEARCH_RADIUS),
-			f -> f.role() == SLAVE && f.factionId() == camp && f.isAlive() && !f.entityTags().contains(RUNAWAY));
+	private static List<Worker> kept(ServerLevel level, int camp, BlockPos center) {
+		// (folk or villagers: Andy, "all humanoid mobs that arent bosse should be mca")
+		List<Worker> out = new java.util.ArrayList<>();
+		for (PathfinderMob m : level.getEntitiesOfClass(PathfinderMob.class, new AABB(center).inflate(SEARCH_RADIUS, 12.0, SEARCH_RADIUS),
+			m -> m instanceof Worker w && w.role() == SLAVE && w.factionId() == camp && m.isAlive() && !m.entityTags().contains(RUNAWAY))) {
+			out.add((Worker)m);
+		}
+		return out;
 	}
 
 	/** (0.7.490) How many slaves camp {@code camp} keeps in the loaded world: they eat and work (HordeEconomy), yet are no folk of its cap. */
@@ -192,64 +198,71 @@ public final class Slaves {
 		slave.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, level.getRandom().nextFloat() * 360.0F, 0.0F);
 		slave.setup(SLAVE, camp, data.center(), HOME_RADIUS);
 		level.addFreshEntity(slave);
+		// with MCA, one of MCA's villagers of the goblins' brood in its place, in its rags and chain
+		McaCompat.handOver(level, slave);
 	}
 
 	// ---- their day -------------------------------------------------------------------------------------------------------------
 
-	/** A slave's own step, every tick (from {@link Folk#customServerAiStep}): in the air, then its day. */
-	static void tick(ServerLevel level, Folk slave) {
+	/**
+	 * A slave's own step, every tick (from {@link Folk#customServerAiStep}, or a villager's from {@code Workers.step}, its
+	 * brain waiting): in the air, then its day.
+	 */
+	static void tick(ServerLevel level, Worker w) {
+		PathfinderMob slave = w.mob();
 		Toss toss = THROWN.get(slave.getUUID());
 		if (toss != null) {
-			flight(level, slave, toss);
+			flight(level, w, toss);
 			return;
 		}
 		if (slave.tickCount % WORK_EVERY != 0 || slave.isSleeping()) {
 			return;
 		}
 		MinecraftServer server = level.getServer();
-		Faction camp = Factions.get(server, slave.factionId());
+		Faction camp = Factions.get(server, w.factionId());
 		Camps.CampData data = camp == null ? null : Camps.data(server, camp.id());
 		boolean runaway = slave.entityTags().contains(RUNAWAY);
 		if (!runaway && (camp == null || camp.fallen() || data == null || data.clearedAt() >= 0 || !Camps.orc(server, camp.id()))) {
 			// (its camp is gone: nobody keeps it any more)
-			runOff(level, slave, false);
+			runOff(level, w, false);
 			return;
 		}
 		if (chained(slave) && !slave.getOffhandItem().is(Items.IRON_CHAIN)) {
 			slave.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.IRON_CHAIN));
 		}
 		if (runaway) {
-			run(level, slave, camp, data);
+			run(level, w, camp, data);
 		} else {
-			work(level, slave, camp, data);
-			if (slave.tickCount % RUN_EVERY == 0 && !slave.isCarrying() && level.getRandom().nextFloat() < RUN_CHANCE && unwatched(level, slave)) {
-				runOff(level, slave, false);
+			work(level, w, camp, data);
+			if (slave.tickCount % RUN_EVERY == 0 && !w.isCarrying() && level.getRandom().nextFloat() < RUN_CHANCE && unwatched(level, w)) {
+				runOff(level, w, false);
 			}
 		}
 	}
 
 	/** No awake orc of its camp is near enough to see it go. */
-	private static boolean unwatched(ServerLevel level, Folk slave) {
-		return level.getEntitiesOfClass(PathfinderMob.class, slave.getBoundingBox().inflate(WATCH_RANGE),
+	private static boolean unwatched(ServerLevel level, Worker slave) {
+		return level.getEntitiesOfClass(PathfinderMob.class, slave.mob().getBoundingBox().inflate(WATCH_RANGE),
 			e -> e instanceof Worker w && w.factionId() == slave.factionId() && Orcs.isOrc(w.role()) && !e.isSleeping()).isEmpty();
 	}
 
 	/** The hauling: to the depot for a load, with it to a spot in the camp (or the building going up), then a rest. */
-	private static void work(ServerLevel level, Folk slave, Faction camp, Camps.CampData data) {
+	private static void work(ServerLevel level, Worker w, Faction camp, Camps.CampData data) {
+		PathfinderMob slave = w.mob();
 		RandomSource random = level.getRandom();
-		BlockPos site = slave.site();
-		String task = slave.task();
+		BlockPos site = w.site();
+		String task = w.task();
 		if (task.isEmpty()) {
 			if (slave.tickCount % REST_TICKS == 0 || slave.tickCount % REST_TICKS == WORK_EVERY && random.nextBoolean()) {
 				// a load to fetch
-				slave.setTask("fetch");
-				slave.setSite(Builders.depot(camp));
+				w.setTask("fetch");
+				w.setSite(Builders.depot(camp));
 			}
 			return;
 		}
 		if (site == null) {
-			slave.setTask("");
-			slave.setCarried(ItemStack.EMPTY);
+			w.setTask("");
+			w.setCarried(ItemStack.EMPTY);
 			slave.setHomeTo(data.center(), HOME_RADIUS);
 			return;
 		}
@@ -264,14 +277,14 @@ public final class Slaves {
 			return;
 		}
 		if (task.equals("fetch")) {
-			slave.setCarried(new ItemStack(LOADS[random.nextInt(LOADS.length)]));
-			slave.setTask("haul");
-			slave.setSite(OrcCamps.spot(level, data.center(), random));
+			w.setCarried(new ItemStack(LOADS[random.nextInt(LOADS.length)]));
+			w.setTask("haul");
+			w.setSite(OrcCamps.spot(level, data.center(), random));
 		} else {
 			// put down where the orcs want it
-			slave.setCarried(ItemStack.EMPTY);
-			slave.setTask("");
-			slave.setSite(null);
+			w.setCarried(ItemStack.EMPTY);
+			w.setTask("");
+			w.setSite(null);
 			slave.setHomeTo(data.center(), HOME_RADIUS);
 			level.playSound(null, slave.getX(), slave.getY(), slave.getZ(), SoundEvents.CHAIN_HIT, SoundSource.NEUTRAL, 0.8F, 1.0F);
 		}
@@ -279,18 +292,18 @@ public final class Slaves {
 
 	/** (From {@link OrcCamps#tick}, and (0.7.490) {@link Hordes}' own building) a building has gone up at {@code where}: the camp's slaves carry logs to it. */
 	static void haul(ServerLevel level, int camp, BlockPos center, BlockPos where) {
-		List<Folk> hands = kept(level, camp, center);
-		hands.removeIf(f -> f.entityTags().contains(FREED));
+		List<Worker> hands = kept(level, camp, center);
+		hands.removeIf(f -> f.mob().entityTags().contains(FREED));
 		hands.sort(java.util.Comparator.comparingDouble(f -> f.distanceToSqr(Vec3.atCenterOf(where))));
 		int sent = 0;
-		for (Folk slave : hands) {
+		for (Worker slave : hands) {
 			if (sent >= HAUL_MAX || slave.distanceToSqr(Vec3.atCenterOf(where)) > HAUL_RANGE * HAUL_RANGE) {
 				break;
 			}
 			slave.setCarried(new ItemStack(Items.DARK_OAK_LOG));
 			slave.setTask("haul");
 			slave.setSite(where);
-			slave.setHomeTo(where, JOB_RADIUS);
+			slave.mob().setHomeTo(where, JOB_RADIUS);
 			sent++;
 		}
 	}
@@ -307,9 +320,10 @@ public final class Slaves {
 		if (d < TOSS_MIN || d > TOSS_MAX || now < TOSS_READY.getOrDefault(orc.getUUID(), 0L) || level.getRandom().nextFloat() >= TOSS_CHANCE) {
 			return;
 		}
-		Folk slave = null;
-		for (Folk f : level.getEntitiesOfClass(Folk.class, orc.getBoundingBox().inflate(GRAB_RANGE),
-			f -> f.role() == SLAVE && f.factionId() == camp && f.isAlive() && !THROWN.containsKey(f.getUUID()) && !f.entityTags().contains(RUNAWAY))) {
+		PathfinderMob slave = null;
+		for (PathfinderMob f : level.getEntitiesOfClass(PathfinderMob.class, orc.getBoundingBox().inflate(GRAB_RANGE),
+			f -> f instanceof Worker w && w.role() == SLAVE && w.factionId() == camp && f.isAlive() && !THROWN.containsKey(f.getUUID())
+				&& !f.entityTags().contains(RUNAWAY))) {
 			if (slave == null || f.distanceToSqr(orc) < slave.distanceToSqr(orc)) {
 				slave = f;
 			}
@@ -317,13 +331,14 @@ public final class Slaves {
 		if (slave == null) {
 			return;
 		}
+		Worker held = (Worker)slave;
 		TOSS_READY.put(orc.getUUID(), now + TOSS_COOLDOWN);
 		Vec3 aim = foe.getEyePosition().subtract(orc.getEyePosition());
 		Vec3 flat = new Vec3(aim.x, 0.0, aim.z);
 		Vec3 dir = flat.lengthSqr() < 1.0E-4 ? Vec3.ZERO : flat.normalize();
-		slave.setCarried(ItemStack.EMPTY);
-		slave.setTask("");
-		slave.setSite(null);
+		held.setCarried(ItemStack.EMPTY);
+		held.setTask("");
+		held.setSite(null);
 		slave.getNavigation().stop();
 		slave.snapTo(orc.getX() + dir.x * 0.6, orc.getY() + orc.getBbHeight() * 0.8, orc.getZ() + dir.z * 0.6);
 		double lift = TOSS_LIFT + d * 0.025;
@@ -338,7 +353,8 @@ public final class Slaves {
 	}
 
 	/** A thrown slave in the air: when it comes down it is hurt and stunned, and a foe under it is hit. */
-	private static void flight(ServerLevel level, Folk slave, Toss toss) {
+	private static void flight(ServerLevel level, Worker w, Toss toss) {
+		PathfinderMob slave = w.mob();
 		long age = level.getGameTime() - toss.at;
 		if (age < AIR_MIN || !(slave.onGround() || slave.isInWater()) && age < AIR_MAX) {
 			return;
@@ -348,7 +364,7 @@ public final class Slaves {
 		RandomSource random = level.getRandom();
 		level.sendParticles(ParticleTypes.CRIT, slave.getX(), slave.getY() + 0.3, slave.getZ(), 10, 0.3, 0.2, 0.3, 0.1);
 		level.playSound(null, slave.getX(), slave.getY(), slave.getZ(), SoundEvents.GENERIC_HURT, SoundSource.NEUTRAL, 1.0F, 1.6F);
-		int camp = slave.factionId();
+		int camp = w.factionId();
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, slave.getBoundingBox().inflate(HIT_RADIUS),
 			e -> e != slave && e.isAlive() && Orcs.prey(camp, e))) {
 			e.hurtServer(level, orc == null ? level.damageSources().generic() : level.damageSources().mobAttack(orc), HIT_DAMAGE);
@@ -368,26 +384,27 @@ public final class Slaves {
 	 * {@code slave} runs for it: for the nearest goblin village within reach, or, with none to reach, a long way from its camp
 	 * (to raise a village of its own there). {@code freed} if a player broke its chain.
 	 */
-	static void runOff(ServerLevel level, Folk slave, boolean freed) {
+	static void runOff(ServerLevel level, Worker w, boolean freed) {
+		PathfinderMob slave = w.mob();
 		MinecraftServer server = level.getServer();
 		slave.addTag(RUNAWAY);
 		if (freed) {
 			slave.addTag(FREED);
 			slave.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
 		}
-		slave.setCarried(ItemStack.EMPTY);
-		slave.setTask("run");
+		w.setCarried(ItemStack.EMPTY);
+		w.setTask("run");
 		Faction village = nearestVillage(server, slave.blockPosition(), JOIN_REACH);
 		if (village != null) {
-			slave.setSite(village.seat());
+			w.setSite(village.seat());
 		} else {
-			slave.setSite(farSite(level, slave, RUN_DISTANCE));
+			w.setSite(farSite(level, w, RUN_DISTANCE));
 		}
 		Speech.say(level, slave, Dialects.trBrood(Dialects.GOBLIN, "speech.jaymoskingdoms.slave.run_" + level.getRandom().nextInt(RUN_LINES)), Speech.YELLOW, SAY_RANGE);
 	}
 
 	/** A site {@code distance} blocks off, away from the slave's camp (or any way at all if it has none). */
-	private static BlockPos farSite(ServerLevel level, Folk slave, double distance) {
+	private static BlockPos farSite(ServerLevel level, Worker slave, double distance) {
 		MinecraftServer server = level.getServer();
 		Camps.CampData data = Camps.data(server, slave.factionId());
 		RandomSource random = level.getRandom();
@@ -421,16 +438,17 @@ public final class Slaves {
 	}
 
 	/** A runaway on its way: a waypoint at a time toward its site, and what to do when it gets there. */
-	private static void run(ServerLevel level, Folk slave, @Nullable Faction camp, Camps.CampData data) {
-		BlockPos site = slave.site();
+	private static void run(ServerLevel level, Worker w, @Nullable Faction camp, Camps.CampData data) {
+		PathfinderMob slave = w.mob();
+		BlockPos site = w.site();
 		if (site == null) {
-			slave.setSite(farSite(level, slave, RUN_STEP));
+			w.setSite(farSite(level, w, RUN_STEP));
 			return;
 		}
 		double dx = site.getX() + 0.5 - slave.getX(), dz = site.getZ() + 0.5 - slave.getZ();
 		double len = Math.sqrt(dx * dx + dz * dz);
 		if (len <= ARRIVE) {
-			arrive(level, slave);
+			arrive(level, w);
 			return;
 		}
 		BlockPos goal = site;
@@ -441,7 +459,7 @@ public final class Slaves {
 		// an orc keeping the camp's slaves nets one running off, if it has its net today
 		if (slave.tickCount % RUN_EVERY == 0 && !slave.entityTags().contains(FREED)) {
 			for (PathfinderMob orc : level.getEntitiesOfClass(PathfinderMob.class, slave.getBoundingBox().inflate(Nets.THROW_FAR),
-				e -> e instanceof Worker w && w.factionId() == slave.factionId() && Orcs.isOrc(w.role()) && !e.isSleeping() && e.isAlive())) {
+				e -> e instanceof Worker o && o.factionId() == w.factionId() && Orcs.isOrc(o.role()) && !e.isSleeping() && e.isAlive())) {
 				if (Nets.guardThrow(level, orc, slave)) {
 					break;
 				}
@@ -453,11 +471,12 @@ public final class Slaves {
 	}
 
 	/** A runaway has reached its site: a goblin village there takes it in; else it raises one if the ground will have it. */
-	private static void arrive(ServerLevel level, Folk slave) {
+	private static void arrive(ServerLevel level, Worker w) {
+		PathfinderMob slave = w.mob();
 		MinecraftServer server = level.getServer();
 		Faction village = nearestVillage(server, slave.blockPosition(), JOIN_NEAR);
 		if (village != null) {
-			join(level, slave, village);
+			join(level, w, village);
 			return;
 		}
 		BlockPos at = slave.blockPosition();
@@ -473,15 +492,15 @@ public final class Slaves {
 			// ((0.7.490) only if its starting goblins left room under the cap; else it runs on)
 			Faction fresh = Factions.get(server, founded.id());
 			if (fresh != null && hasRoom(server, fresh)) {
-				join(level, slave, fresh);
+				join(level, w, fresh);
 			} else {
-				slave.setSite(farSite(level, slave, RUN_STEP));
+				w.setSite(farSite(level, w, RUN_STEP));
 			}
 		} else if (random.nextFloat() < LOST_CHANCE && !Raids.playerNear(level, at, Raids.VANISH_RANGE)) {
 			// (lost to the wild, unseen)
 			slave.discard();
 		} else {
-			slave.setSite(farSite(level, slave, RUN_STEP));
+			w.setSite(farSite(level, w, RUN_STEP));
 		}
 	}
 
@@ -496,16 +515,30 @@ public final class Slaves {
 	}
 
 	/** The slave is a goblin of {@code village} from now on. */
-	private static void join(ServerLevel level, Folk slave, Faction village) {
+	private static void join(ServerLevel level, Worker w, Faction village) {
+		PathfinderMob slave = w.mob();
 		MinecraftServer server = level.getServer();
 		slave.removeTag(RUNAWAY);
 		slave.removeTag(FREED);
-		slave.setCarried(ItemStack.EMPTY);
-		slave.setTask("");
-		slave.setSite(null);
+		w.setCarried(ItemStack.EMPTY);
+		w.setTask("");
+		w.setSite(null);
 		slave.getNavigation().stop();
 		slave.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
-		slave.setup(Goblins.GOBLIN, village, village.seat(), GoblinBuildings.HOME_RADIUS);
+		if (slave instanceof Folk folk) {
+			folk.setup(Goblins.GOBLIN, village, village.seat(), GoblinBuildings.HOME_RADIUS);
+		} else {
+			// (a villager slave: one of the village's goblins takes his place, in a goblin's kit, as Greenskins makes them)
+			Folk goblin = JaymosKingdoms.FOLK.create(level, EntitySpawnReason.EVENT);
+			if (goblin != null) {
+				goblin.snapTo(slave.getX(), slave.getY(), slave.getZ(), slave.getYRot(), 0.0F);
+				goblin.setup(Goblins.GOBLIN, village, village.seat(), GoblinBuildings.HOME_RADIUS);
+				level.addFreshEntity(goblin);
+				McaCompat.handOver(level, goblin);
+				McaCompat.vanish(slave);
+				slave = goblin.isRemoved() ? slave : goblin;
+			}
+		}
 		Factions.update(server, village.id(), f -> f.withHoldings(f.holdings().adjust(Goblins.GOBLIN, 1)));
 		Speech.say(level, slave, Dialects.trBrood(Dialects.GOBLIN, "speech.jaymoskingdoms.slave.join_" + level.getRandom().nextInt(JOIN_LINES)), Speech.YELLOW, SAY_RANGE);
 	}
@@ -513,13 +546,14 @@ public final class Slaves {
 	// ---- freeing one -------------------------------------------------------------------------------------------------------------
 
 	/** {@code player} breaks {@code slave}'s chain: it runs for freedom, the goblin tribe thinks well of them and the orc tribe the worse. */
-	private static void free(ServerLevel level, Folk slave, ServerPlayer player) {
+	private static void free(ServerLevel level, Worker w, ServerPlayer player) {
+		PathfinderMob slave = w.mob();
 		MinecraftServer server = level.getServer();
 		RandomSource random = level.getRandom();
 		level.playSound(null, slave.getX(), slave.getY(), slave.getZ(), SoundEvents.CHAIN_BREAK, SoundSource.NEUTRAL, 1.2F, 0.9F);
 		level.playSound(null, slave.getX(), slave.getY(), slave.getZ(), SoundEvents.ANVIL_BREAK, SoundSource.NEUTRAL, 0.4F, 1.4F);
 		level.sendParticles(ParticleTypes.CRIT, slave.getX(), slave.getY() + 0.8, slave.getZ(), 14, 0.3, 0.4, 0.3, 0.15);
-		String orcs = Tribes.of(server, slave.factionId());
+		String orcs = Tribes.of(server, w.factionId());
 		if (orcs != null) {
 			Tribes.add(server, player.getUUID(), Tribes.rival(orcs), -FREED_FAVOUR);
 			Tribes.add(server, player.getUUID(), orcs, FREED_GRUDGE);
@@ -527,12 +561,12 @@ public final class Slaves {
 		player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.slave.freed"), true);
 		Speech.sayTo(level, slave, player, Dialects.trBrood(Dialects.GOBLIN, "speech.jaymoskingdoms.slave.freed_" + random.nextInt(FREED_LINES)), Speech.YELLOW);
 		for (PathfinderMob orc : level.getEntitiesOfClass(PathfinderMob.class, slave.getBoundingBox().inflate(SHOUT_RANGE),
-			e -> e instanceof Worker w && w.factionId() == slave.factionId() && Orcs.isOrc(w.role()) && e.isAlive() && !e.isSleeping())) {
+			e -> e instanceof Worker o && o.factionId() == w.factionId() && Orcs.isOrc(o.role()) && e.isAlive() && !e.isSleeping())) {
 			Speech.say(level, orc, Dialects.trBrood(Dialects.ORC, "speech.jaymoskingdoms.orc.freed_" + random.nextInt(SHOUT_LINES)), Speech.RED, SAY_RANGE);
 			Rulers.charge(orc, player);
 			break;
 		}
-		runOff(level, slave, true);
+		runOff(level, w, true);
 	}
 
 	static void clear() {

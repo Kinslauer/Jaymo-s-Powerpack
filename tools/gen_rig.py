@@ -50,9 +50,10 @@ def save(im, path):
     im.save(path)
 
 
-def box_faces(u, v, w, h, d):
-    """A model box's faces in its texture: name -> (x, y, width, height), as Minecraft lays them out."""
-    return {
+def box_faces(u, v, w, h, d, scale=1):
+    """A model box's faces in its texture: name -> (x, y, width, height), as Minecraft lays them out. `scale`: texels
+    per UV unit (the worn suit's sheet is drawn at SUIT_DENSITY)."""
+    faces = {
         "top": (u + d, v, w, d),
         "bottom": (u + d + w, v, w, d),
         "right": (u, v + d, d, h),
@@ -60,6 +61,7 @@ def box_faces(u, v, w, h, d):
         "left": (u + d + w, v + d, d, h),
         "back": (u + d + w + d, v + d, w, h),
     }
+    return {k: tuple(int(round(c * scale)) for c in r) for k, r in faces.items()}
 
 
 def jitter(c, rng, amount=6):
@@ -449,6 +451,10 @@ def data():
 # ---- the worn suit (0.11.104): a layered model of its own (client rig/RigSuit) -------------------------------------
 
 SUIT_W, SUIT_H = 128, 64
+# (Andy, 2026-11-29: the suits were "extremely noisy and lack detail") the worn suit's sheets are drawn at two texels to a
+# UV unit (256x128 for the 128x64 UV space RigSuitMesh keeps): crisp bevels, engraved panel lines and rivets, no grain.
+# tools/gen_rig_frames.py, gen_rig_paint.py and gen_rig_finishes.py read the faces at this scale too.
+SUIT_DENSITY = 2
 SUIT_JAVA = os.path.join(ROOT, "src", "client", "java", "com", "jaymospowers", "client", "rig", "RigSuitMesh.java")
 # Rig.Piece's ordinals
 PIECE_IDS = {"helm": 0, "core": 1, "arms": 2, "thrusters": 3}
@@ -745,17 +751,82 @@ def suit_pixel(kind, face, x, y, w, h, rng):
     raise ValueError(kind)
 
 
+class _Still:
+    """A stand-in for the old random source: no jitter (Vanilla-Style.md, "No per-pixel noise")."""
+
+    def randint(self, a, b):
+        return 0
+
+    def random(self):
+        return 0.999
+
+
+PLATE_TOP = (140, 148, 160)
+EDGE_DARK = (42, 45, 52)
+RIVET_HI = (204, 212, 222)
+UNDER, UNDER_RIB = (44, 47, 54), (38, 41, 47)
+# what each kind of plate is painted in (suit_pixel), for the texel pass to know a plate's own shades
+PLATED = ("plate", "plate2", "abs", "helm_back", "helm_face", "cap", "spine", "trim", "pod", "ridge", "cuff", "earpod")
+
+
+def suit_texel(kind, face, x, y, w, h):
+    """One texel of the worn suit at SUIT_DENSITY: the design's pixel (suit_pixel, which places every seam, light, vent
+    and rivet), drawn crisper: each plate face gets a one-texel lit top and left edge and a dark bottom and right edge, a
+    seam is engraved (dark line, lit lip under it), a rivet is a lit dot with its shadow, and the under-suit is ribbed
+    instead of checkered."""
+    D = SUIT_DENSITY
+    X, Y, W, H = x // D, y // D, max(1, w // D), max(1, h // D)
+    still = _Still()
+    px = suit_pixel(kind, face, X, Y, W, H, still)
+    if px is None:
+        return None
+    c, lit = px
+    if lit:
+        return px
+    side = face in SIDES
+    if kind == "under":
+        # a quiet rib every few rows: it mostly shows between the plates, where anything busier reads as grain
+        return (UNDER_RIB if y % 6 == 5 else UNDER), False
+    if kind not in PLATED:
+        return px
+    c = tuple(c)
+    if c == RIVET:
+        if kind != "cap":
+            # rivets only on the joint caps: on every plate's corners they read as speckle
+            c = PLATE if kind != "plate2" else (66, 71, 80)
+        else:
+            sub = (x % D, y % D)
+            return (RIVET_HI if sub == (0, 0) else PLATE_LO if sub == (D - 1, D - 1) else RIVET), False
+    if c == SEAM and side and 0 < y < h - 1 and 0 < x < w - 1:
+        above = suit_pixel(kind, face, X, Y - 1, W, H, still) if Y > 0 else None
+        below = suit_pixel(kind, face, X, Y + 1, W, H, still) if Y < H - 1 else None
+        horizontal = (above is None or tuple(above[0]) != SEAM) and (below is None or tuple(below[0]) != SEAM)
+        if horizontal:
+            return (SEAM if y % D == 0 else PLATE_HI), False
+        return (SEAM if x % D == 0 else PLATE_LO), False
+    if side and kind not in ("ridge",):
+        # light from above: a lit top edge, a dark lower edge; the design's own left and right edge shades go flat
+        if y == 0:
+            return PLATE_TOP, False
+        if y == h - 1:
+            return EDGE_DARK, False
+        if (x // D == 0 or x // D == W - 1) and c in (PLATE_HI, PLATE_LO, (96, 103, 114)):
+            return (PLATE if kind != "plate2" else (66, 71, 80)), False
+    if face == "top" and kind not in ("ridge",) and (x in (0, w - 1) or y in (0, h - 1)):
+        return PLATE_HI, False
+    return c, False
+
+
 def suit_paint():
-    rng = random.Random(0x5017)
-    im = Image.new("RGBA", (SUIT_W, SUIT_H), (0, 0, 0, 0))
-    glow = Image.new("RGBA", (SUIT_W, SUIT_H), (0, 0, 0, 0))
+    im = Image.new("RGBA", (SUIT_W * SUIT_DENSITY, SUIT_H * SUIT_DENSITY), (0, 0, 0, 0))
+    glow = Image.new("RGBA", (SUIT_W * SUIT_DENSITY, SUIT_H * SUIT_DENSITY), (0, 0, 0, 0))
     for _, b in suit_boxes():
         w, h, d = b["size"]
         u, v = b["uv"]
-        for face, (fx, fy, fw, fh) in box_faces(u, v, w, h, d).items():
+        for face, (fx, fy, fw, fh) in box_faces(u, v, w, h, d, SUIT_DENSITY).items():
             for y in range(fh):
                 for x in range(fw):
-                    px = suit_pixel(b["paint"], face, x, y, fw, fh, rng)
+                    px = suit_texel(b["paint"], face, x, y, fw, fh)
                     if px is None:
                         continue
                     c, lit = px

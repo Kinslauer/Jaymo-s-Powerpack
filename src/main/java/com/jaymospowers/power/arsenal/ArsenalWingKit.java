@@ -92,7 +92,9 @@ final class ArsenalWingKit {
 		BlockHitResult wall = level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
 		if (wall.getType() == HitResult.Type.MISS) {
 			target.setInvulnerableTime(0);
-			if (target.hurtServer(level, player.damageSources().playerAttack(player), GUN_DAMAGE * (corrupted ? ArsenalVoid.DAMAGE_MULTIPLIER : 1.0F))) {
+			// (gore 6) in corrupted hands, the void unmakes what it kills
+			if (com.jaymospowers.core.Vaporize.strikes(corrupted ? player : null,
+				() -> target.hurtServer(level, player.damageSources().playerAttack(player), GUN_DAMAGE * (corrupted ? ArsenalVoid.DAMAGE_MULTIPLIER : 1.0F)))) {
 				com.jaymospowers.core.BladeBlood.shot(target, player, GUN_DAMAGE);
 				if (corrupted) {
 					ArsenalVoid.voidHit(target, player, false);

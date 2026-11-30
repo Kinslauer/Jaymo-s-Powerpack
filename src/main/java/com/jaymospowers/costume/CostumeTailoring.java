@@ -127,7 +127,8 @@ public final class CostumeTailoring {
 				return;
 			}
 		}
-		CostumeDesign design = raw.sanitized();
+		// (sewn new: whole cloth, whatever the client sent)
+		CostumeDesign design = raw.sanitized().fresh();
 		if (!CostumeSets.allowed(player, design)) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.costume.not_your_set"));
 			return;

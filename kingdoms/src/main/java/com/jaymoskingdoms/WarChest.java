@@ -294,7 +294,8 @@ final class WarChest {
 				from.offset(level.getRandom().nextInt(5) - 2, 0, level.getRandom().nextInt(5) - 2));
 			float yaw = level.getRandom().nextFloat() * 360.0F;
 			PathfinderMob levy = null;
-			if (f.type().isRealm()) {
+			// ((a village's levies too))
+			if (f.type().isRealm() || f.type() == FactionType.VILLAGE) {
 				Worker w = McaCompat.escort(level, f, at, yaw, LEVY_TASK, LEVY_RADIUS);
 				levy = w == null ? null : w.mob();
 			}

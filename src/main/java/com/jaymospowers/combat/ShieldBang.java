@@ -1,12 +1,14 @@
 package com.jaymospowers.combat;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.gear.shield.ShieldMoves;
 import com.jaymospowers.power.darktide.DarktideStatus;
 import com.jaymospowers.power.web.WebSymbiote;
 import com.jaymospowers.power.web.WebSymbioteBlob;
 import com.jaymospowers.stamina.Feathers;
 import io.netty.buffer.ByteBuf;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
@@ -15,7 +17,6 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -56,18 +57,20 @@ import net.minecraft.world.phys.Vec3;
  * ({@link #DRAW_RANGE}); wild animals, bats and fish bolt away from it ({@link #STARTLE_RANGE}). Neutral mobs (wolves,
  * bees, bears, golems) and anything tamed, ridden or leashed don't care. One bang per click, {@link #COOLDOWN} apart.
  * <p>
- * Andy, then: "holding left click while your shield is up charges a shield bash, it should also deter the symbiote if
- * metal weapons and shields are clanged together".
+ * Andy, later: "the shield bash sould be a single click, instead of the hold. the throw should be charged instead", and of
+ * metal on metal: "it should also deter the symbiote if metal weapons and shields are clanged together".
  * <ul>
- * <li>A click shorter than {@link #BASH_MIN} ticks is the bang. Held longer, a bar fills (full at {@link #BASH_FULL}),
- * and letting go throws the shield forward: you step in, and what's in front of you within reach is struck, shoved back,
- * staggered, and a raised shield knocked aside, all growing with the charge. It costs {@link #BASH_FEATHERS} feathers;
- * with none left you only bang.</li>
+ * <li>A click shorter than {@link #THROW_MIN} ticks, with anyone in front within {@link #BASH_REACH}, is the bash: you step
+ * in, and they're struck, shoved back, staggered, and a raised shield knocked aside. It costs {@link #BASH_FEATHERS}
+ * feathers. Bare-handed or armed.</li>
+ * <li>The same click with nobody in reach is the bang (the taunt), with a weapon in the main hand to bang with.</li>
+ * <li>Held longer, a bar fills (full at {@link #THROW_FULL}), and letting go throws the shield, harder and to more foes the
+ * fuller it was ({@link ShieldMoves#hurl}).</li>
  * <li>A metal weapon banged on a metal shield ({@link #metal}: iron, steel, gold, copper, netherite and the like by name,
  * or the {@link #CLANGING_METAL} tag, which holds the iron-rimmed vanilla shield) is a noise the symbiote can't bear:
  * every host within {@link #SYMBIOTE_RANGE} flinches as from a bell, and loose symbiotes run from it.</li>
  * </ul>
- * The client spots the click and times the hold ({@code client/combat/ShieldBangClient}); the server checks the hands
+ * The bang and the bash throw sparks and splinters by what met ({@link ClashFx#clang}). The client spots the click and times the hold ({@code client/combat/ShieldBangClient}); the server checks the hands
  * again and times the charge itself.
  */
 public final class ShieldBang {
@@ -81,12 +84,12 @@ public final class ShieldBang {
 	public static final int FLEE_DISTANCE = 14, FLEE_HEIGHT = 6;
 	/** Metal on metal: symbiote hosts this close flinch, loose symbiotes this close run. */
 	public static final double SYMBIOTE_RANGE = 12.0;
-	/** A hold this long (ticks) is a bash, not a bang; the bash is full at the second. */
-	public static final int BASH_MIN = 6, BASH_FULL = 30;
-	/** The bash at no charge and at full: reach (blocks), damage, shove, stagger (ticks), shield knocked aside (seconds). */
-	public static final double BASH_REACH_MIN = 2.2, BASH_REACH_MAX = 3.2, BASH_SHOVE_MIN = 0.5, BASH_SHOVE_MAX = 1.4;
-	public static final float BASH_DAMAGE_MIN = 1.0F, BASH_DAMAGE_MAX = 5.0F, BASH_DISABLE_MIN = 1.0F, BASH_DISABLE_MAX = 3.0F;
-	public static final int BASH_STUN_MIN = 8, BASH_STUN_MAX = 30;
+	/** A hold this long (ticks) charges the throw rather than bashing; it's full at the second. */
+	public static final int THROW_MIN = 6, THROW_FULL = 30;
+	/** The bash: reach (blocks), shove, lift and step in (blocks a tick), damage, a shield knocked aside (seconds), stagger and wait (ticks). */
+	public static final double BASH_REACH = 2.8, BASH_SHOVE = 0.95, BASH_LIFT = 0.27, BASH_STEP = 0.4;
+	public static final float BASH_DAMAGE = 3.0F, BASH_DISABLE = 2.0F;
+	public static final int BASH_STUN = 18, BASH_COOLDOWN = 24;
 	/** How wide the bash reaches round your front (degrees each side). */
 	public static final double BASH_ANGLE = 50.0;
 	public static final int BASH_FEATHERS = 2;
@@ -97,30 +100,31 @@ public final class ShieldBang {
 		"netherite", "bronze", "silver", "tin", "brass", "chain", "chainmail", "metal", "cobalt", "mithril", "tungsten",
 		"titanium", "platinum", "nickel", "electrum", "manyullyn", "rose", "orichalcum", "adamantite", "palladium");
 
-	/** Client → server: the player banged their shield (a short click). */
-	public record Bang() implements CustomPacketPayload {
-		public static final Bang INSTANCE = new Bang();
-		public static final Type<Bang> TYPE = new Type<>(JaymosPowers.id("shield_bang"));
-		public static final StreamCodec<ByteBuf, Bang> CODEC = StreamCodec.unit(INSTANCE);
+	/** Client → server: a short click with the shield up (a bash, or the bang with nobody in reach). */
+	public record Click() implements CustomPacketPayload {
+		public static final Click INSTANCE = new Click();
+		public static final Type<Click> TYPE = new Type<>(JaymosPowers.id("shield_click"));
+		public static final StreamCodec<ByteBuf, Click> CODEC = StreamCodec.unit(INSTANCE);
 
 		@Override
-		public Type<Bang> type() {
+		public Type<Click> type() {
 			return TYPE;
 		}
 	}
 
-	/** Client → server: the click is held, a bash charging ({@code start}), or let go to bash ({@code !start}). */
-	public record Bash(boolean start) implements CustomPacketPayload {
-		public static final Type<Bash> TYPE = new Type<>(JaymosPowers.id("shield_bash"));
-		public static final StreamCodec<ByteBuf, Bash> CODEC = ByteBufCodecs.BOOL.map(Bash::new, Bash::start);
+	/** Client → server: the click is held, a throw charging ({@code start}), or let go to throw ({@code !start}). */
+	public record Throw(boolean start) implements CustomPacketPayload {
+		public static final Type<Throw> TYPE = new Type<>(JaymosPowers.id("shield_charge_throw"));
+		public static final StreamCodec<ByteBuf, Throw> CODEC = ByteBufCodecs.BOOL.map(Throw::new, Throw::start);
 
 		@Override
-		public Type<Bash> type() {
+		public Type<Throw> type() {
 			return TYPE;
 		}
 	}
 
-	private static final Map<UUID, Long> LAST = new HashMap<>();
+	/** When each player may bang or bash again (game time). */
+	private static final Map<UUID, Long> NEXT = new HashMap<>();
 	/** When each charging player's hold began (game time). */
 	private static final Map<UUID, Long> CHARGING = new HashMap<>();
 
@@ -128,27 +132,31 @@ public final class ShieldBang {
 	}
 
 	public static void init() {
-		PayloadTypeRegistry.serverboundPlay().register(Bang.TYPE, Bang.CODEC);
-		PayloadTypeRegistry.serverboundPlay().register(Bash.TYPE, Bash.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(Bang.TYPE, (payload, context) -> bang(context.player()));
-		ServerPlayNetworking.registerGlobalReceiver(Bash.TYPE, (payload, context) -> bash(context.player(), payload.start()));
+		PayloadTypeRegistry.serverboundPlay().register(Click.TYPE, Click.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Throw.TYPE, Throw.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(Click.TYPE, (payload, context) -> click(context.player()));
+		ServerPlayNetworking.registerGlobalReceiver(Throw.TYPE, (payload, context) -> charge(context.player(), payload.start()));
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
-			LAST.remove(handler.player.getUUID());
+			NEXT.remove(handler.player.getUUID());
 			CHARGING.remove(handler.player.getUUID());
 		});
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
-			LAST.clear();
+			NEXT.clear();
 			CHARGING.clear();
 		});
 	}
 
 	/**
-	 * Whether {@code player} can bang right now (both sides): a shield (something that blocks and isn't a weapon) raised in
-	 * the off hand, a weapon in the main hand.
+	 * Whether the attack key is the shield's right now (both sides): a shield (something that blocks and isn't a weapon) is
+	 * raised, in either hand, whatever the other holds.
 	 */
 	public static boolean ready(Player player) {
-		return !player.isSpectator() && player.isUsingItem() && player.getUsedItemHand() == InteractionHand.OFF_HAND
-			&& Guard.raised(player) && !Guard.weaponGuard(player.getUseItem()) && player.getMainHandItem().has(DataComponents.WEAPON);
+		return !player.isSpectator() && Guard.raised(player) && !Guard.weaponGuard(player.getUseItem());
+	}
+
+	/** Whether a click at nobody bangs (the taunt): {@link #ready} in the off hand, with a weapon to bang the shield with. */
+	public static boolean bangs(Player player) {
+		return ready(player) && player.getUsedItemHand() == InteractionHand.OFF_HAND && player.getMainHandItem().has(DataComponents.WEAPON);
 	}
 
 	/** Whether {@code stack} rings as metal: the {@link #CLANGING_METAL} tag, or a metal's name in its id. */
@@ -168,28 +176,39 @@ public final class ShieldBang {
 		return false;
 	}
 
-	/** Off cooldown: marks it used and returns true. */
-	private static boolean take(ServerPlayer player, long now) {
-		Long last = LAST.get(player.getUUID());
-		// a couple of ticks' grace for network jitter
-		if (last != null && now - last < COOLDOWN - 2) {
-			return false;
+	/** Whether {@code player} may bang or bash again (a couple of ticks' grace for network jitter). */
+	private static boolean waiting(ServerPlayer player) {
+		Long next = NEXT.get(player.getUUID());
+		return next != null && player.level().getGameTime() < next - 2;
+	}
+
+	/** A short click: the bash if anyone is in front within reach, else the bang. */
+	private static void click(ServerPlayer player) {
+		CHARGING.remove(player.getUUID());
+		if (!ready(player) || waiting(player)) {
+			return;
 		}
-		LAST.put(player.getUUID(), now);
-		return true;
+		List<LivingEntity> near = inReach(player);
+		boolean tired = !Feathers.canSpend(player, BASH_FEATHERS);
+		// a weapon in hand and nobody to bash, or no feathers to bash with: the bang
+		if (bangs(player) && (near.isEmpty() || tired) || tired || !Feathers.spend(player, BASH_FEATHERS)) {
+			if (bangs(player)) {
+				bang(player);
+			}
+			return;
+		}
+		bash(player, near);
 	}
 
 	private static void bang(ServerPlayer player) {
 		ServerLevel level = player.level();
-		if (!ready(player) || !take(player, level.getGameTime())) {
-			return;
-		}
+		NEXT.put(player.getUUID(), level.getGameTime() + COOLDOWN);
 		player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 		float pitch = 0.75F + level.getRandom().nextFloat() * 0.2F;
 		level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 2.0F, pitch);
 		level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 0.35F, 1.4F + pitch * 0.3F);
 		Vec3 at = player.getEyePosition().add(player.getLookAngle().scale(0.6)).add(0.0, -0.4, 0.0);
-		level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 6, 0.1, 0.1, 0.1, 0.25);
+		ClashFx.clang(level, at, player.getLookAngle(), player.getUseItem(), player.getMainHandItem());
 		level.gameEvent(GameEvent.ENTITY_ACTION, player.position(), GameEvent.Context.of(player));
 		boolean clang = metal(player.getMainHandItem()) && metal(player.getUseItem());
 		if (clang) {
@@ -217,10 +236,62 @@ public final class ShieldBang {
 		}
 	}
 
-	/** The held click: {@code start} marks the charge's beginning, its end throws the bash. */
-	private static void bash(ServerPlayer player, boolean start) {
+	/** Who a bash would strike: anyone in front within {@link #BASH_REACH}, in sight. Never your own pets or what you ride. */
+	private static List<LivingEntity> inReach(ServerPlayer player) {
+		Vec3 eye = player.getEyePosition();
+		Vec3 look = Vec3.directionFromRotation(0.0F, player.getYRot());
+		return player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(BASH_REACH), e -> {
+			if (e == player || !e.isAlive() || e.isSpectator() || player.isAlliedTo(e) || e.getRootVehicle() == player.getRootVehicle()
+				|| e instanceof TamableAnimal pet && pet.isOwnedBy(player)) {
+				return false;
+			}
+			Vec3 to = e.getBoundingBox().getCenter().subtract(player.position());
+			Vec3 flat = new Vec3(to.x, 0.0, to.z);
+			return Math.sqrt(e.getBoundingBox().distanceToSqr(eye)) <= BASH_REACH && flat.lengthSqr() >= 1.0E-4
+				&& flat.normalize().dot(look) >= Math.cos(Math.toRadians(BASH_ANGLE)) && player.hasLineOfSight(e);
+		});
+	}
+
+	/** The bash, its feathers paid. */
+	private static void bash(ServerPlayer player, List<LivingEntity> near) {
 		ServerLevel level = player.level();
-		long now = level.getGameTime();
+		NEXT.put(player.getUUID(), level.getGameTime() + BASH_COOLDOWN);
+		ItemStack shield = player.getUseItem();
+		player.swing(player.getUsedItemHand(), SwingAnimation.DEFAULT, true);
+		level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 1.0F, 0.8F);
+		Vec3 look = Vec3.directionFromRotation(0.0F, player.getYRot());
+		if (player.onGround() && !player.isPassenger()) {
+			player.setDeltaMovement(look.x * BASH_STEP, player.getDeltaMovement().y, look.z * BASH_STEP);
+			player.syncVelocity = true;
+		}
+		for (LivingEntity target : near) {
+			if (target.isBlocking()) {
+				// a shield bash knocks a raised shield aside, as an axe does
+				ItemStack guard = target.getUseItem();
+				BlocksAttacks blocks = guard.get(DataComponents.BLOCKS_ATTACKS);
+				if (blocks != null) {
+					blocks.disable(level, target, BASH_DISABLE, guard);
+				}
+				target.stopUsingItem();
+			}
+			target.hurtServer(level, level.damageSources().playerAttack(player), BASH_DAMAGE);
+			Vec3 away = target.position().subtract(player.position()).multiply(1.0, 0.0, 1.0);
+			away = away.lengthSqr() < 1.0E-4 ? look : away.normalize();
+			target.push(away.x * BASH_SHOVE, BASH_LIFT, away.z * BASH_SHOVE);
+			target.needsSync = true;
+			DarktideStatus.stun(target, BASH_STUN);
+			Vec3 at = target.getBoundingBox().getCenter().subtract(away.scale(target.getBbWidth() * 0.5));
+			ClashFx.clang(level, at, look, shield, target.getMainHandItem());
+		}
+		if (!near.isEmpty()) {
+			level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 1.4F, 0.6F);
+			level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 1.0F, 0.7F);
+		}
+	}
+
+	/** The held click: {@code start} marks the charge's beginning, its end throws the shield. */
+	private static void charge(ServerPlayer player, boolean start) {
+		long now = player.level().getGameTime();
 		if (start) {
 			if (ready(player)) {
 				CHARGING.put(player.getUUID(), now);
@@ -228,63 +299,10 @@ public final class ShieldBang {
 			return;
 		}
 		Long began = CHARGING.remove(player.getUUID());
-		if (began == null || !ready(player)) {
-			return;
+		if (began != null && ready(player)) {
+			// (the client sends the start after THROW_MIN ticks of holding)
+			ShieldMoves.hurl(player, Math.clamp((now - began) / (float) (THROW_FULL - THROW_MIN), 0.0F, 1.0F));
 		}
-		// the client sends the start after BASH_MIN ticks of holding
-		long held = now - began + BASH_MIN;
-		if (!Feathers.spend(player, BASH_FEATHERS)) {
-			bang(player);
-			return;
-		}
-		if (!take(player, now)) {
-			return;
-		}
-		float charge = Math.clamp((held - BASH_MIN) / (float) (BASH_FULL - BASH_MIN), 0.0F, 1.0F);
-		double reach = lerp(charge, BASH_REACH_MIN, BASH_REACH_MAX);
-		float damage = (float) lerp(charge, BASH_DAMAGE_MIN, BASH_DAMAGE_MAX);
-		double shove = lerp(charge, BASH_SHOVE_MIN, BASH_SHOVE_MAX);
-		int stun = (int) Math.round(lerp(charge, BASH_STUN_MIN, BASH_STUN_MAX));
-		float disable = (float) lerp(charge, BASH_DISABLE_MIN, BASH_DISABLE_MAX);
-		player.swing(InteractionHand.OFF_HAND, SwingAnimation.DEFAULT, true);
-		level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 1.0F, 0.8F);
-		Vec3 eye = player.getEyePosition();
-		Vec3 look = Vec3.directionFromRotation(0.0F, player.getYRot());
-		boolean hit = false;
-		for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(reach),
-			e -> e != player && e.isAlive() && !e.isSpectator() && !player.isAlliedTo(e))) {
-			Vec3 to = target.getBoundingBox().getCenter().subtract(player.position());
-			Vec3 flat = new Vec3(to.x, 0.0, to.z);
-			if (Math.sqrt(target.getBoundingBox().distanceToSqr(eye)) > reach || flat.lengthSqr() < 1.0E-4
-				|| flat.normalize().dot(look) < Math.cos(Math.toRadians(BASH_ANGLE))) {
-				continue;
-			}
-			hit = true;
-			if (target.isBlocking()) {
-				// a shield bash knocks a raised shield aside, as an axe does
-				ItemStack guard = target.getUseItem();
-				BlocksAttacks blocks = guard.get(DataComponents.BLOCKS_ATTACKS);
-				if (blocks != null) {
-					blocks.disable(level, target, disable, guard);
-				}
-				target.stopUsingItem();
-			}
-			target.hurtServer(level, level.damageSources().playerAttack(player), damage);
-			Vec3 away = flat.normalize();
-			target.push(away.x * shove, 0.2 + 0.15 * charge, away.z * shove);
-			target.needsSync = true;
-			DarktideStatus.stun(target, stun);
-			Vec3 at = target.getBoundingBox().getCenter();
-			level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 10, 0.25, 0.3, 0.25, 0.35);
-		}
-		if (hit) {
-			level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 1.4F, 0.6F);
-			level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 1.0F, 0.7F);
-		}
-	}
-
-	private static double lerp(float t, double from, double to) {
-		return from + (to - from) * t;
 	}
 
 	/** Wild, untamed, unridden animals, bats and fish: they run from the noise. */

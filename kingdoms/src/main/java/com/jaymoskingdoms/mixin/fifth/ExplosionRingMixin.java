@@ -1,5 +1,6 @@
 package com.jaymoskingdoms.mixin.fifth;
 
+import com.jaymoskingdoms.BlastWave;
 import com.jaymoskingdoms.Deafened;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ServerExplosion;
@@ -8,7 +9,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Any explosion (a creeper's, TNT, a spell's) rings the ears of the players near it ({@link Deafened#blast}). */
+/**
+ * Any explosion (a creeper's, TNT, a spell's) rings the ears of the players near it ({@link Deafened#blast}); once it has
+ * gone off, its shockwave lifts the bodies round it and concusses whoever was right beside a big one ({@link BlastWave}).
+ */
 @Mixin(ServerExplosion.class)
 abstract class ExplosionRingMixin {
 	@Inject(method = "explode", at = @At("HEAD"))
@@ -16,5 +20,10 @@ abstract class ExplosionRingMixin {
 		ServerExplosion self = (ServerExplosion) (Object) this;
 		ServerLevel level = self.level();
 		Deafened.blast(level, self.center(), self.radius());
+	}
+
+	@Inject(method = "explode", at = @At("RETURN"))
+	private void jaymoskingdoms$wave(CallbackInfoReturnable<Integer> cir) {
+		BlastWave.explosion((ServerExplosion) (Object) this);
 	}
 }

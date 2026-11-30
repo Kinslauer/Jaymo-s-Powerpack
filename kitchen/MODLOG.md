@@ -2992,3 +2992,170 @@ Andy: "there should be a way to dismember them from the inventory screen so you 
 
 - An empty cutting board says to lay food on it and cut with a knife; the mincer says it takes raw meat.
 - Built (compileJava); not played.
+
+## 0.7.7 (2026-11-27): Hunter's Road 6, part B: monster organs carved with a skinning knife (#2289)
+
+- **Monster organs** (`butchery/MonsterOrgans`, `Organs`): six new organs (mire gall, grave tongue, pack marrow, wight sac, imp gizzard, troll liver) that a skinning knife carves from a grown monster's body, the way a spider's silk is taken. Which monster gives which organ is a data table (`data/<ns>/monster_organs/*.json`, `entity` and `organ`); a baby gives nothing, and nothing is ever added to a loot table. The troll is in the table now (troll liver); the hag, gnawer leader, fog-wight and imp warrior are filled in by their own patches adding a file each.
+- Each organ has essences, so the Scrying Lens reads them; Jaymo's Powers' monster brews are made from them.
+- Built; not played.
+
+## 0.7.8 (2026-11-27): Hunter's Road 7A: monster fat and grease (#2290)
+
+- A grown monster of the four kinds the oils bite (the dead, beasts, brutes, people) gives 1 to 2 lumps of its kind's fat when gutted with a knife; villagers and players give none (`jaymoskitchen:no_fat`).
+- Fat renders to grease on a campfire, in a furnace or in a cooking pot; Jaymo's Powers' crucible turns grease into blade oils. Items `dead_fat`, `beast_fat`, `brute_fat`, `folk_fat` and the four greases (`MonsterFat`).
+- Built; not played.
+
+## 0.7.9 (2026-11-27): Hunter's Road 7b: scalpel, parts of poisoned beasts, poisoned sweets (#2290)
+
+- **Scalpel**: cuts one part from a body that died poisoned: a venom fang (wolf), green spit (llama), poison sac (squid), brittle bone (bogged, always poisoned) or poison jelly (slime). Carved, never dropped; one cut a body; babies have none. Which beast gives which part is data (`poisoned_parts`).
+- **Poisoned sweets**: a toxic cake (placed, or thrown and spent), milk, mint and dark chocolates, and a gift box.
+- Classes: `corpse/PoisonedParts`, `cooking/PoisonedSweets`.
+- Built; not played.
+
+## 0.7.10 (2026-11-27): Night's Blood 3 - a bottle remembers whose blood it is (#2291)
+
+- **Bottle of blood**: a bottle filled from someone (Jaymo's Kingdoms' vampires) is named "Blood of <name>", remembers who they were, the taste of their people's blood and whether they were a king or lord, and shows the taste under its name. Grate bottles are as before.
+- **Hooks for Kingdoms**: `Butchery.addOnDrinkBottle` (a hook that is given the bottle drunk), `Butchery.filledBottle`, `BloodBottleItem.donor/donorId/taste/great`, and `WinterCold.addColdProof` (more than one reason the cold can't touch someone).
+- Built; not played.
+
+## 0.7.11 (2026-11-27): Rotting bodies bare bone in patches, not checks (#2294)
+
+- Andy's clip: a rotting black bear's body looked broken, bone-white squares all over black fur and its legs striped
+  like a ladder. Rot and bared bone (`Dressed.weather`) were painted in hard 3-pixel squares picked at random across
+  the skin. They now come through in soft, ragged-edged patches (a smooth noise about 6 pixels across), each level of
+  rot baring about its share, with a rim of raw dried flesh round the bone and a little grain in it. Same for a body
+  a scavenger has eaten down to the bone.
+- Built; not played.
+
+## 0.7.12 (2026-11-27): Air combo throws mobs as ragdolls (#2300)
+
+- `MobRagdolls.thrown(mob, vx, vy, vz)`: Jaymo's Powers' air combo knocks a mob limp (or takes one already limp) and throws the body at that speed, not cut to the knockback caps (a throw on purpose, as players' `LivingRagdolls.knock`), with a flick at the head (`THROWN_TUMBLE` 0.2) so it turns over in the air; its limp time starts again so it doesn't get up in mid-air. Does nothing with Ragdollified Reactions loaded.
+- Built; not played.
+
+## 0.7.13 (2026-11-27): Burning bodies no longer spread fire (#2315)
+
+- A burning corpse no longer lights anything around it (Andy: "bodies that catch fire should no longer spread the flame. it gets far too rampant far too quickly and often burns loot"). It still burns down to bone and ash on its own and drops its worn gear in the ash. Fire from anything else spreads as it did (the faster fire from Kingdoms is untouched).
+- `CorpseEntity`: `spreadFire`, `burnable`, `flammableBeside` and the saved `FiresLit` count removed.
+- Built; not played.
+
+## 0.7.14 (2026-11-27): longer wind for sprinting (#2322)
+
+- **Sprint wind lasts longer**: a full wind bar now lasts 20 seconds of sprinting instead of about 13 (it still holds as
+  much as your hunger bar is full, and refills at the same speed after the same one-second pause). Under adrenaline's
+  burn a full bar now lasts about 12 seconds sprinting instead of 11.
+- `Stamina.SPRINT_COST` 0.075 to 0.05 a tick.
+- Built; not played.
+
+## 0.7.15 (2026-11-28): Body rot clock shared for Kingdoms' flies (#2339)
+
+- `CorpseEntity.decayTicks()`: how long a body has lain rotting (its saved rot clock), so Kingdoms' flies can wait 3 minutes of rot even across a reload.
+- Built; not played.
+
+## 0.7.16 (2026-11-28): heavy blows floor players far less (#2347)
+
+- A heavy blow (`HeavyHits`) knocks a player limp only if it is a blast or it throws them back (the attacker's attack knockback, a Knockback or Punch weapon, a player's sprinting swing: `LivingRagdolls.knocksBack`), and then only one time in five (`PLAYER_FLOOR_CHANCE` 0.2), down 80%. Blows to the legs fell through Powers' LegFell. Hard landings and mobs' ragdolls are unchanged.
+- Built; not played.
+
+## 0.7.17 (2026-11-28): Players and NPCs floored less by heavy blows, leg shots and run-overs (#2346)
+
+- Follows "heavy blows floor players far less" (Andy: "Players are knocked on the ground far too easily. lower that
+  chance by 80% and require targeted hits to the legs, knockback or explosions", then "npcs can get the same
+  resilience"):
+- **NPCs and heavy blows** (`MobRagdolls`): a mob built like a person (its ragdoll is a humanoid's: villagers, MCA folk,
+  illagers, zombies, skeletons...) is knocked limp by a heavy blow only as a player is: a blast, or a blow that knocks it
+  back (`LivingRagdolls.knocksBack`), and then 20% of the time (`NPC_FLOOR_CHANCE`; was every heavy blow). Animals and
+  other bodies, and hard landings, are unchanged.
+- **Leg shots and blows on a broken leg** (a player's arrow or full swing low): a player or an NPC goes down to crawl
+  20% of the time (`PERSON_DOWN_CHANCE`; was 100%); otherwise they only get the limp, with no fall thud. Animals still
+  always go down.
+- **Run over** by a boat, cart or ridden mob: floors a player 20% of the time (was 100%), one roll per run-over (not
+  one per tick of contact; 1 s before the next roll).
+- `MobRagdolls.humanoid`, client `LimpController` (`RUN_OVER_CHANCE`, `RUN_OVER_ROLL_TICKS`).
+- Built; not played.
+
+## 0.7.18 (2026-11-28): NPCs knocked down 1 in 2, players stay 1 in 5 (#2349)
+
+- Andy: "players 1 in 5, npcs 1 in 2". NPCs (mobs built like a person) are now floored half the time by heavy blows
+  (`MobRagdolls.NPC_FLOOR_CHANCE` 0.5, was 0.2) and leg-shot crawl (`LegShots.NPC_DOWN_CHANCE` 0.5, was 0.2). Players
+  stay at 1 in 5 (`LivingRagdolls.PLAYER_FLOOR_CHANCE`, `LegShots.PLAYER_DOWN_CHANCE`, run-overs).
+- Built; not played.
+
+## 0.7.19 (2026-11-28): corpse limbs stay on body, visible drag arm, first person drag pose (#2360)
+
+- **Carried/dragged quadrupeds**: legs now hang from their hip/shoulder pivots instead of floating loose. The `Limp.dangle` method now rotates legs relative to their initial pose (pointing down) rather than setting absolute rotations.
+- **Third-person drag arm**: the player's arm(s) now visibly reach to and hold the dragged body's leg. `DragPose.of` falls back to the corpse's position when the ragdoll track isn't ready yet, so the arm appears immediately when dragging starts.
+- **First-person drag pose**: added a drag pose in `FirstPersonHandsMixin` where the holding arm reaches down and back toward the body behind the player. Two-handed for large bodies.
+- Not tested in game: first-person drag pose angles, two-handed drag visual, quadruped leg swing while carried/dragged.
+
+## 0.7.20 (2026-11-29): Hunter's Road 4 - organs of the hags and the fog-wight (#2377)
+
+- The mire hag gives a mire gall, the grave hag a grave tongue and the fog-wight a wight sac to the skinning knife (`data/jaymoskitchen/monster_organs/`).
+- Built; not played.
+
+## 0.7.21 (2026-11-29): Ashen bodies and scattered ash (#2386)
+
+- **Burnout**: burned bodies now go ash-grey and shrink to 45% of their size, then stay where they fell instead of immediately turning to dust.
+- **Scattering**: nearby creature movement, a natural gust, a direct shove, or a hit breaks an ashen body into separate mounds. Piles vary in depth with the body's size and scatter along the disturbance.
+- **Gathering**: ash piles remain until collected. Shovels are the proper tool and gather one ash item per layer; punching a pile still turns it to dust without gathering it.
+- Burn progress, shrinkage and the fully burned state survive saving and reloading; burned-out bodies no longer rot, reanimate, or catch fire again.
+- Main classes: `CorpseEntity`, `Decay`, `CorpseRenderer`, and `AshPileBlock`.
+- Built with Minecraft 26.3 sources; not played in game.
+
+## 0.7.22 (2026-11-29): a scavenger chewing meat that was already gone no longer stops the server (#2393)
+
+- **Crash fixed**: a zombie (or wolf, or any scavenger) eating meat off the ground stopped the server with "Item must be
+  non-empty" when the meat it was chewing had been emptied but not yet removed (Deck, 2026-11-28 7:17 PM). The likely
+  other eater is an Alex's Mobs animal, which takes the last piece and leaves the empty item lying until its next tick.
+  Scavengers (`Scavengers.EatMeatGoal`) now drop meat with nothing left to it. Farm animals going for food on the ground
+  (`EatGroundFoodGoal`) had the same gap and are covered too.
+- Built; the crash wasn't reproduced in game and the fix wasn't played.
+
+## 0.7.23 (2026-11-30): A body split head to toe keeps its half as a corpse (#2396)
+
+- A body Jaymo's Powers split down the middle leaves a corpse of the half it kept: that side's arm and leg are gone, and
+  Powers draws its head and trunk cut down the middle. Butchering, dragging and loot work as on any body missing an
+  arm and a leg.
+- Classes: `Corpses#missingParts` (reads Powers' `right_side` and `left_side` tags), `CorpseEntity` (`PART_RIGHT_SIDE`,
+  `PART_LEFT_SIDE`).
+- Built; not played.
+
+## 0.7.24 (2026-11-30): A body split head to toe keeps its half as a corpse (#2398)
+
+- A body Jaymo's Powers split down the middle leaves a corpse of the half it kept: that side's arm and leg are gone, and
+  Powers draws its head and trunk cut down the middle. Butchering, dragging and loot work as on any body missing an
+  arm and a leg.
+- Classes: `Corpses#missingParts` (reads Powers' `right_side` and `left_side` tags), `CorpseEntity` (`PART_RIGHT_SIDE`,
+  `PART_LEFT_SIDE`).
+- Built; not played.
+
+## 0.7.25 (2026-11-30): Guts a living body spills, seen only at Brutal (#2398)
+
+- Jaymo's Powers can spill organs and ropes of gut from a living body cut through the trunk (`Gibs#livingGuts`, two of
+  each for a man, more or fewer by size). Those pieces are marked Brutal (`Gib#brutal`, saved) and drawn only for a
+  player whose Powers gore preset is Brutal (`GibRenderer#brutal`, reading Powers' setting by name).
+- Built; not played.
+
+## 0.7.26 (2026-11-30): A body split head to toe keeps its half as a corpse (#2400)
+
+- A body Jaymo's Powers split down the middle leaves a corpse of the half it kept: that side's arm and leg are gone, and
+  Powers draws its head and trunk cut down the middle. Butchering, dragging and loot work as on any body missing an
+  arm and a leg.
+- Classes: `Corpses#missingParts` (reads Powers' `right_side` and `left_side` tags), `CorpseEntity` (`PART_RIGHT_SIDE`,
+  `PART_LEFT_SIDE`).
+- Built; not played.
+
+## 0.7.27 (2026-11-30): dead birds look dead, and aren't pocketed (#2404)
+
+- **Alex's Mobs bodies** (a dead seagull sat up with its eyes open): Alex's Mobs draws its animals from its own boxes, so the
+  ragdoll, loose parts and shut eyes never reached them. `AlexBodies` copies each model as the game's parts, poses the copy
+  and puts the pose on Alex's boxes (`compat/alexsmobs/` mixins, skipped without the mod). All of its animals get it.
+- **Birds lie on their side** (chickens and parrots too) instead of sitting upright (`RagdollPose`).
+- **Birds are never picked up as an item**, chicks and hummingbirds included: new tag `jaymoskitchen:birds`. A small one is
+  carried by the neck and can be butchered. A small bird's body from before becomes an animal's carcass.
+- Built; not played.
+
+## 0.7.28 (2026-11-30): Forest Fire dry-season mixin removed (#2412)
+
+- Peterwolf's Forest Fire left the pack, so `ForestFireDryMixin` (its air drier in the tropics' dry season) and
+  `Tropics.DRY_HUMIDITY` are gone. Vanilla fire still spreads faster in the dry season (`FireDryMixin`).
+- Built; not played.

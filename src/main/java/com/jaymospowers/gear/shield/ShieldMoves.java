@@ -1,5 +1,6 @@
 package com.jaymospowers.gear.shield;
 
+import com.jaymospowers.combat.ClashFx;
 import com.jaymospowers.combat.Guard;
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.gear.ThrownGear;
@@ -40,8 +41,8 @@ import org.jspecify.annotations.Nullable;
  * Shield moves for anyone holding a shield up (not a weapon's guard), on the guard's own inputs and without touching how the
  * guard or the parry work ({@link Guard#raised}):
  * <ul>
- * <li><b>Throw</b> (attack, shield up, main hand not a weapon, which the shield bang owns): the shield flies at the nearest foe in
- * front, ricochets to up to {@link #HOPS} of them and comes back. A round shield throws best.</li>
+ * <li><b>Throw</b> (attack held and let go, shield up: {@code combat.ShieldBang} times the hold): the shield flies at the nearest foe in
+ * front, ricochets to up to {@link #HOPS} of them (at a full charge) and comes back. A round shield throws best.</li>
  * <li><b>Slam</b> (sneak + attack, shield up): brought down on the ground, it stuns and launches everyone round you.</li>
  * <li><b>Charge</b> (sprint, shield up): a short rush behind the shield that knocks aside whoever it meets.</li>
  * <li><b>Slam from the air</b> (sneak + attack, shield up, off the ground): you drive down, and the slam lands on impact, wider and
@@ -58,7 +59,9 @@ public final class ShieldMoves {
 	/** Throw: foes it reaches, how far it looks for the first and for each hop (blocks), speed (blocks/tick), the wait before the next throw (ticks), feathers. */
 	public static final int HOPS = 3, THROW_COOLDOWN = 80, THROW_FEATHERS = 2;
 	public static final double THROW_RANGE = 14.0, HOP_RANGE = 8.0, THROW_SPEED = 1.3, THROW_FRONT_DOT = 0.5, OUT_REACH = 8.0;
-	public static final float THROW_DAMAGE = 5.0F, ROUND_BONUS = 1.5F;
+	public static final float THROW_DAMAGE = 7.0F, ROUND_BONUS = 1.5F;
+	/** A throw let go as soon as it charges: its share of a full one's harm and range. */
+	public static final float THROW_LEAST = 0.5F;
 	public static final int THROW_STUN = 15, THROW_LOST_AFTER = 120;
 	/** Slam: reach (blocks), harm, stun (ticks), outward and upward launch, the wait, feathers, shield wear. */
 	public static final double SLAM_RADIUS = 3.5, SLAM_OUT = 0.9, SLAM_UP = 0.7;
@@ -89,7 +92,7 @@ public final class ShieldMoves {
 	private static final Identifier BRACE_ID = Identifier.fromNamespaceAndPath("jaymospowers", "shield_brace");
 
 	/** What kind of move the client asks for. */
-	public static final int THROW = 0, SLAM = 1, CHARGE = 2, RISE = 3;
+	public static final int SLAM = 1, CHARGE = 2, RISE = 3;
 
 	private static final class State {
 		Vec3 last = Vec3.ZERO;
@@ -138,16 +141,11 @@ public final class ShieldMoves {
 		}
 		State state = state(player);
 		long now = player.level().getGameTime();
-		// (Andy's skill-tree locks) the throw is the Shield Throw perk's; the slam and the charge Shieldbearer's
-		if (!com.jaymospowers.core.TreeLocks.check(player, kind == THROW ? com.jaymospowers.core.TreeLocks.SHIELD_THROW : com.jaymospowers.core.TreeLocks.SHIELD_MOVES)) {
+		// (Andy's skill-tree locks) the slam, the charge and the uppercut are Shieldbearer's
+		if (!com.jaymospowers.core.TreeLocks.check(player, com.jaymospowers.core.TreeLocks.SHIELD_MOVES)) {
 			return;
 		}
 		switch (kind) {
-			case THROW -> {
-				if (now >= state.throwReady && Feathers.spend(player, THROW_FEATHERS) && throwShield(player)) {
-					state.throwReady = now + THROW_COOLDOWN;
-				}
-			}
 			case SLAM -> {
 				if (now >= state.slamReady && Feathers.spend(player, SLAM_FEATHERS)) {
 					state.slamReady = now + SLAM_COOLDOWN;
@@ -184,24 +182,37 @@ public final class ShieldMoves {
 
 	// ---- throw ----
 
-	private static boolean throwShield(ServerPlayer player) {
+	/** The charged throw ({@code combat.ShieldBang}), {@code charge} of the way full (0-1): the Shield Throw perk's (Andy's skill-tree locks). */
+	public static void hurl(ServerPlayer player, float charge) {
+		if (!shieldUp(player) || !com.jaymospowers.core.TreeLocks.check(player, com.jaymospowers.core.TreeLocks.SHIELD_THROW)) {
+			return;
+		}
+		State state = state(player);
+		long now = player.level().getGameTime();
+		if (now >= state.throwReady && Feathers.spend(player, THROW_FEATHERS)) {
+			state.throwReady = now + THROW_COOLDOWN;
+			throwShield(player, charge);
+		}
+	}
+
+	private static void throwShield(ServerPlayer player, float charge) {
 		ServerLevel level = player.level();
 		InteractionHand hand = player.getUsedItemHand();
 		ItemStack shield = player.getUseItem();
 		Vec3 look = player.getLookAngle();
-		LivingEntity first = nearest(level, player, player.getEyePosition(), THROW_RANGE, look, Set.of());
-		float damage = THROW_DAMAGE * (round(shield) ? ROUND_BONUS : 1.0F);
+		float share = THROW_LEAST + (1.0F - THROW_LEAST) * charge;
+		LivingEntity first = nearest(level, player, player.getEyePosition(), THROW_RANGE * share, look, Set.of());
+		float damage = THROW_DAMAGE * share * (round(shield) ? ROUND_BONUS : 1.0F);
 		ItemStack thrown = shield.copy();
 		player.stopUsingItem();
 		player.setItemInHand(hand, ItemStack.EMPTY);
 		ThrownGear gear = new ThrownGear(level, player, thrown);
 		Vec3 eye = player.getEyePosition();
 		gear.setPos(eye.x, eye.y - 0.3, eye.z);
-		gear.follow(new Flight(thrown, hand, first, eye.add(look.scale(OUT_REACH)), damage));
+		gear.follow(new Flight(thrown, hand, first, eye.add(look.scale(OUT_REACH * share)), damage, 1 + Math.round((HOPS - 1) * charge)));
 		level.addFreshEntity(gear);
 		level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.TRIDENT_THROW.value(), SoundSource.PLAYERS, 1.0F, 0.8F);
 		player.swing(hand, SwingAnimation.DEFAULT, true);
-		return true;
 	}
 
 	private static @Nullable LivingEntity nearest(ServerLevel level, ServerPlayer player, Vec3 from, double range, @Nullable Vec3 facing, Set<UUID> not) {
@@ -228,17 +239,19 @@ public final class ShieldMoves {
 		private final ItemStack shield;
 		private final InteractionHand hand;
 		private final float damage;
+		private final int hops;
 		private @Nullable LivingEntity target;
 		private @Nullable Vec3 point;
 		private boolean homing;
 		private final Set<UUID> struck = new HashSet<>();
 
-		Flight(ItemStack shield, InteractionHand hand, @Nullable LivingEntity first, Vec3 point, float damage) {
+		Flight(ItemStack shield, InteractionHand hand, @Nullable LivingEntity first, Vec3 point, float damage, int hops) {
 			this.shield = shield;
 			this.hand = hand;
 			this.target = first;
 			this.point = point;
 			this.damage = damage;
+			this.hops = hops;
 		}
 
 		@Override
@@ -289,7 +302,8 @@ public final class ShieldMoves {
 			Vec3 at = hit.getBoundingBox().getCenter();
 			level.playSound(null, at.x, at.y, at.z, SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 1.2F, 0.7F);
 			MagicFx.blast(level, at, 0.9F, 0xD8D0B0);
-			LivingEntity next = this.struck.size() < HOPS ? nearest(level, owner, at, HOP_RANGE, null, this.struck) : null;
+			ClashFx.clang(level, at, gear.getDeltaMovement(), this.shield, hit.getMainHandItem());
+			LivingEntity next = this.struck.size() < this.hops ? nearest(level, owner, at, HOP_RANGE, null, this.struck) : null;
 			if (next != null) {
 				MagicFx.beam(level, at, next.getBoundingBox().getCenter(), 0.03F, 0xD8D0B0, 4);
 			}
@@ -499,6 +513,7 @@ public final class ShieldMoves {
 			// turned aside and sent back the way it came
 			shot.setDeltaMovement(shot.getDeltaMovement().scale(-0.6));
 			shot.setOwner(player);
+			ClashFx.met(level, player, shield, null, from, ClashFx.BLOCK_SPARKS, ClashFx.BLOCK_SCALE, 2);
 			shield.hurtWithoutBreaking(1, player);
 			level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 1.2F, 1.2F);
 			return false;

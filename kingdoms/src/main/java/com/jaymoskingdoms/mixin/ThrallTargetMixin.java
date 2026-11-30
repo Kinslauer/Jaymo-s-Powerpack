@@ -30,6 +30,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * ({@link com.jaymoskingdoms.FaithExtras#spares}).
  * Nor anyone at a Druid small enough to ride a bigger creature unnoticed ({@link com.jaymoskingdoms.SizeArts#unnoticed}).
  * Nor anyone hogtied or grabbed on a lasso ({@link com.jaymoskingdoms.forms.Lasso#pinned}) at anybody.
+ * Nor a Mohknee camp and the pillager band living with it at each other ({@link com.jaymoskingdoms.MohkneeBands#spares}).
  */
 @Mixin(LivingEntity.class)
 public abstract class ThrallTargetMixin {
@@ -51,6 +52,7 @@ public abstract class ThrallTargetMixin {
 			|| com.jaymoskingdoms.Colours.spares((LivingEntity)(Object)this, target)
 			|| com.jaymoskingdoms.FaithExtras.spares((LivingEntity)(Object)this, target)
 			|| com.jaymoskingdoms.SizeArts.unnoticed((LivingEntity)(Object)this, target)
+			|| com.jaymoskingdoms.MohkneeBands.spares((LivingEntity)(Object)this, target)
 			|| com.jaymoskingdoms.forms.Lasso.pinned((LivingEntity)(Object)this)) {
 			cir.setReturnValue(false);
 		}

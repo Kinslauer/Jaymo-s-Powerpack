@@ -46,6 +46,8 @@ public final class ZFighterComboPose {
 	/** How fast the pose comes on and goes off (share a tick). */
 	static final float EASE_IN = 0.34F;
 	static final float EASE_OUT = 0.2F;
+	/** A dash out of a blow: the blow gives way this fast (share a tick), as Combo Clash's dash comes on over its 2 ticks. */
+	static final float DASH_OUT = 0.5F;
 	/** Into a new move: how much of it blends out of where the last one was. */
 	static final float BLEND = 0.3F;
 	/** Shadowboxing: how much of a move fades in and out next to a move that isn't one of these, and the settle in (ticks). */
@@ -297,7 +299,12 @@ public final class ZFighterComboPose {
 				// on through the move (let go, it finishes as it fades)
 				s[2]++;
 			}
-			if (packed != null) {
+			if (player instanceof AbstractClientPlayer dasher && com.jaymospowers.client.compat.ComboClashClient.dashing(dasher)) {
+				if (packed == null) {
+					s[5] = Float.NaN;
+				}
+				s[0] = Math.max(0.0F, s[0] - DASH_OUT);
+			} else if (packed != null) {
 				s[0] = Math.min(1.0F, s[0] + EASE_IN);
 			} else {
 				s[5] = Float.NaN;

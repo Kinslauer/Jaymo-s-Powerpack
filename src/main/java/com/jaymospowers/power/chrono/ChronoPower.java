@@ -169,6 +169,7 @@ public final class ChronoPower implements Power {
 		ServerTickEvents.END_SERVER_TICK.register(ChronoPunch::tick);
 		// held attack while overclocked: the flurry
 		ChronoFlurry.register();
+		ChronoClash.register();
 		// the wormhole (run into it: the future, a marked place, a dragged foe), time skip and blur steps
 		ChronoWormhole.register();
 		ChronoSkip.register();

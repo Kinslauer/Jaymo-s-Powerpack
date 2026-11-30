@@ -119,7 +119,7 @@ public final class Blows {
 	}
 
 	/** (a swing something cut short never ends: it is over with its tick all the same) */
-	private static boolean swinging(LivingEntity attacker) {
+	static boolean swinging(LivingEntity attacker) {
 		Long began = SWINGING.get(attacker);
 		return began != null && began == attacker.level().getGameTime();
 	}
@@ -295,7 +295,7 @@ public final class Blows {
 	}
 
 	/** The armour slot over where this blow lands: the lock-on's region when the striker aims through one, else the chest. */
-	static EquipmentSlot struck(LivingEntity victim, DamageSource source) {
+	public static EquipmentSlot struck(LivingEntity victim, DamageSource source) {
 		BodyPlan plan = BodyPlan.of(victim);
 		return slot(plan == null ? null : LockOnRegions.aimedPart(victim, plan, source));
 	}

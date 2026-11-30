@@ -31,7 +31,7 @@ public class TraceurGloves extends BaubleItem {
 	public static Item ITEM;
 
 	public TraceurGloves(Item.Properties properties) {
-		super(properties, Baubles.Kind.WRIST, List.of());
+		super(properties, Baubles.Kind.HANDS, List.of());
 	}
 
 	public static void init() {
@@ -51,7 +51,7 @@ public class TraceurGloves extends BaubleItem {
 			.withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
 	}
 
-	/** Whether this player wears the traceur gloves on the wrist ({@link Baubles.Kind#WRIST}). */
+	/** Whether this player wears the traceur gloves on the hands ({@link Baubles.Kind#HANDS}). */
 	public static boolean wears(Player player) {
 		return Baubles.wears(player, ITEM);
 	}

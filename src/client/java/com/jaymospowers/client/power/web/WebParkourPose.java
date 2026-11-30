@@ -122,13 +122,20 @@ public final class WebParkourPose {
 	static final float LADDER_SLIDE = 0.25F;
 	/** A ladder turns the body to its wall, by at most this many degrees. */
 	static final float LADDER_TURN_MAX = 100.0F;
+	/**
+	 * Under a ceiling: the body hangs this far below it and turns about this far up from the feet (blocks); the arms and
+	 * legs reach up to it (radians, out to the sides), step this far, bend this much, and the head tips back to look ahead.
+	 */
+	static final float CEILING_GAP = 0.65F, CEILING_MIDDLE = 0.95F;
+	static final float CEILING_ARM = -1.9F, CEILING_ARM_OUT = 0.5F, CEILING_LEG = -1.1F, CEILING_LEG_OUT = 0.3F, CEILING_STEP = 0.4F;
+	static final float CEILING_ELBOW = 0.5F, CEILING_KNEE = 0.7F, CEILING_LOOK_BACK = -1.0F;
 	/** Ticks a held move (cling, slide) takes to settle in. */
 	static final float EASE_IN = 3.0F;
 	// ================================================================================================================
 
 	/** {@code kind}: a {@link WebParkour} move; {@code p}: how far through it (0-1, timed moves); {@code in}: settled into it (0-1). */
 	public record Pose(int kind, int variant, float p, float in, float time, boolean tendrils, float crawl, float height, float travel,
-		float slip, float across, float turn) {
+		float slip, float across, float turn, boolean ceiling) {
 	}
 
 	public static final RenderStateDataKey<Pose> KEY = RenderStateDataKey.create(() -> "jaymospowers:web_parkour");
@@ -218,8 +225,13 @@ public final class WebParkourPose {
 			across[4] += fall;
 		}
 		float turn = ladder ? ladderTurn(entity, partialTicks) : 0.0F;
+		boolean ceiling = web && kind == WebParkour.CLING && WebParkour.face(move) == net.minecraft.core.Direction.UP.get3DDataValue();
+		if (ceiling && state instanceof net.minecraft.client.renderer.entity.state.AvatarRenderState avatar) {
+			// (Sneak is what holds on: no crouch over it)
+			avatar.isCrouching = false;
+		}
 		state.setData(KEY, new Pose(kind, WebParkour.variant(move), p, Math.min(1.0F, in * (length > 0.0F ? 1.6F : 1.0F)), time, tendrils, started[2],
-			(float) y, (float) ((y - across[4] + across[2]) % 4096.0), smooth(Mth.clamp(started[3], 0.0F, 1.0F)), (float) across[5], turn));
+			(float) y, (float) ((y - across[4] + across[2]) % 4096.0), smooth(Mth.clamp(started[3], 0.0F, 1.0F)), (float) across[5], turn, ceiling));
 	}
 
 	/**
@@ -298,7 +310,17 @@ public final class WebParkourPose {
 					default -> poseStack.rotateDegrees(Axis.XP, -DIVE_PITCH * in);
 				}
 			}
-			case WebParkour.CLING -> poseStack.rotateDegrees(Axis.XP, (pose.tendrils() ? TENDRIL_HANG : CLING_LEAN * (1.0F - pose.slip()) - SLIDE_LEAN * pose.slip()) * pose.in());
+			case WebParkour.CLING -> {
+				if (pose.ceiling()) {
+					// flat under it on the back, the chest and hands up against it, the head the way it looks
+					poseStack.translate(0.0F, (state.boundingBoxHeight - CEILING_GAP) * pose.in(), 0.0F);
+					poseStack.rotateDegrees(Axis.YP, 180.0F * pose.in());
+					poseStack.rotateDegrees(Axis.XP, 90.0F * pose.in());
+					poseStack.translate(0.0F, -CEILING_MIDDLE * pose.in(), 0.0F);
+					return;
+				}
+				poseStack.rotateDegrees(Axis.XP, (pose.tendrils() ? TENDRIL_HANG : CLING_LEAN * (1.0F - pose.slip()) - SLIDE_LEAN * pose.slip()) * pose.in());
+			}
 			case WebParkour.WALL_JUMP -> poseStack.rotateDegrees(Axis.XP, 18.0F * pose.in());
 			default -> {
 			}
@@ -357,6 +379,16 @@ public final class WebParkourPose {
 			}
 			case WebParkour.CLING -> {
 				float sway = Mth.sin(pose.time() * 0.12F) * 0.05F;
+				if (pose.ceiling()) {
+					// on all fours under it: opposite hand and foot go together, each reaching on past the head and pulling back
+					float s = Mth.sin(pose.travel() / CLIMB_CYCLE * Mth.TWO_PI) * CEILING_STEP * pose.crawl();
+					set(h.rightArm, CEILING_ARM + s, 0.0F, CEILING_ARM_OUT, e);
+					set(h.leftArm, CEILING_ARM - s, 0.0F, -CEILING_ARM_OUT, e);
+					set(h.rightLeg, CEILING_LEG - s, 0.0F, CEILING_LEG_OUT, e);
+					set(h.leftLeg, CEILING_LEG + s, 0.0F, -CEILING_LEG_OUT, e);
+					h.head.xRot = Mth.lerp(e, h.head.xRot, CEILING_LOOK_BACK);
+					break;
+				}
 				if (pose.tendrils()) {
 					// held off the wall by the tendrils: arms loose and a little out, ready; legs drawn up a touch, swaying
 					set(h.rightArm, -0.35F + sway, 0.0F, 0.35F, e);
@@ -493,7 +525,14 @@ public final class WebParkourPose {
 			com.jaymospowers.client.KneeBend.bend(h.leftArm, -0.3F * e, ELBOW, false);
 			return;
 		}
-		if (pose == null || pose.kind() != WebParkour.CLING || pose.tendrils()) {
+		if (pose == null || pose.kind() != WebParkour.CLING || pose.tendrils() && !pose.ceiling()) {
+			return;
+		}
+		if (pose.ceiling()) {
+			com.jaymospowers.client.KneeBend.bend(h.rightArm, CEILING_ELBOW * pose.in(), ELBOW, true);
+			com.jaymospowers.client.KneeBend.bend(h.leftArm, -CEILING_ELBOW * pose.in(), ELBOW, true);
+			com.jaymospowers.client.KneeBend.bend(h.rightLeg, CEILING_KNEE * pose.in());
+			com.jaymospowers.client.KneeBend.bend(h.leftLeg, CEILING_KNEE * pose.in());
 			return;
 		}
 		float u = pose.travel() / CLIMB_CYCLE, e = pose.in();

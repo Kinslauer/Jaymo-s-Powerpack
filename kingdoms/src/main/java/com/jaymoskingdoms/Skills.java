@@ -133,7 +133,7 @@ public final class Skills {
 	static final float PRACTICE_PER_LEVEL = 0.03F;
 	/** Light Fingers: this share off the hold per rank. */
 	static final float LIGHT_FINGERS_PER_RANK = 0.08F;
-	/** Deep Pockets: per rank, this much more of what a mark carries, and one more try at a pocket that turns up empty. */
+	/** Deep Pockets: per rank, this much more of what a mark carries. */
 	static final float DEEP_POCKETS_SHARE = 0.15F;
 	/** Soft Step: per rank, sneaking witnesses see you this much less far (a share of their full sight). */
 	static final double SOFT_STEP_PER_RANK = 0.1;
@@ -425,8 +425,8 @@ public final class Skills {
 		// Shadows: a beast stalking you shows on the awareness eye (Senses#feelsStalkers; Stealth 15 does it without). Last,
 		// so no ordinal moves
 		SIXTH_SENSE(Pillar.STEALTH, 1, 1, 5, 9, 1, SHADOWED),
-		// the standing backflip (Jaymo's Powers' Acrobatics): the dodge key with Back held alone flips you over backwards in place
-		// of the back roll. On Freerunning under Freerunner; last, so no ordinal moves
+		// the backflip (Jaymo's Powers' Acrobatics): Jump just after a backward dodge flips you over backwards (20 Agility gives
+		// it too). On Freerunning under Freerunner; last, so no ordinal moves
 		BACKFLIP(Pillar.STEALTH, 1, 1, 5, 5, 1, FREERUNNER),
 		// Might: the battle rhythm (Jaymo's Powers' BattleRhythm), attacks quickening a step at a time while you keep fighting. Last, so no ordinal moves
 		BATTLE_RHYTHM(Pillar.STRENGTH, 1, 1, 3, 2, 1),
@@ -1121,11 +1121,6 @@ public final class Skills {
 	/** The share of a carried stack {@code player} takes (Deep Pockets). */
 	static float carriedShare(Player player, float base) {
 		return Math.min(1.0F, base + DEEP_POCKETS_SHARE * rank(player, Perk.DEEP_POCKETS));
-	}
-
-	/** How many tries {@code player} gets at a pocket that turns up empty (Deep Pockets). */
-	static int pocketTries(Player player) {
-		return 1 + rank(player, Perk.DEEP_POCKETS);
 	}
 
 	/** The share of their sight sneaking hides {@code player} by (Soft Step). */

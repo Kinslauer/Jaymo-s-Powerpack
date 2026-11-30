@@ -39,7 +39,8 @@ import org.jspecify.annotations.Nullable;
  * wearer is ({@link WornModel}). Textures are drawn by {@code tools/gen_under_armour.py}.
  * <p>
  * (0.7.484) On a body MCA draws it goes on MCA's armour body, past MCA's clothes ({@link McaUnderArmour}), and under a
- * costume or the symbiote's suit it isn't drawn at all ({@link PowersCover}).
+ * costume or the symbiote's suit it isn't drawn at all ({@link PowersCover}); but a mail shirt worn in the harness goes on
+ * over a costume, as the harness's other metal does (Andy, 2026-11-29: "only the metal and chain gear").
  * <p>
  * The under-armour is a real slot now ({@link com.jaymoskingdoms.Harness}): an arming doublet worn as padding is drawn in
  * its own dye, and a mail haubergeon over it, whatever is on the chest (their sleeves show past a cuirass). Leggings
@@ -122,10 +123,18 @@ public final class UnderArmourLayer<S extends HumanoidRenderState> extends Rende
 
 	@Override
 	public void submit(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, S state, float yRot, float xRot) {
-		if (state.isBaby || state.isInvisible || PowersCover.body(state)) {
+		if (state.isBaby || state.isInvisible) {
 			return;
 		}
-		if (harness(poseStack, collector, lightCoords, state)) {
+		if (PowersCover.costume(state)) {
+			// over a costume, the mail shirt alone (no padding, hose or leggings' suit under it)
+			harness(poseStack, collector, lightCoords, state, true);
+			return;
+		}
+		if (PowersCover.body(state)) {
+			return;
+		}
+		if (harness(poseStack, collector, lightCoords, state, false)) {
 			return;
 		}
 		ItemStack chest = state.chestEquipment;
@@ -150,14 +159,25 @@ public final class UnderArmourLayer<S extends HumanoidRenderState> extends Rende
 			state.outlineColor);
 	}
 
-	/** The padding and mail worn in the harness, if any: the doublet in its dye, the haubergeon over it. False when neither is worn. */
-	private boolean harness(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, S state) {
+	/**
+	 * The padding and mail worn in the harness, if any: the doublet in its dye, the haubergeon over it. False when neither is
+	 * worn. {@code metalOnly} (over a costume): the mail shirt alone, if it is metal ({@link HeraldryArmour#metal}).
+	 */
+	private boolean harness(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, S state, boolean metalOnly) {
 		java.util.List<ItemStack> worn = state.getData(HeraldryLayer.HARNESS);
 		if (worn == null) {
 			return false;
 		}
 		ItemStack padding = worn.get(com.jaymoskingdoms.Harness.Slot.PADDING.ordinal());
 		ItemStack mail = worn.get(com.jaymoskingdoms.Harness.Slot.MAIL.ordinal());
+		if (metalOnly) {
+			if (HeraldryArmour.metal(mail)) {
+				HumanoidModel<HumanoidRenderState> mca = McaCompat.LOADED ? McaUnderArmour.model(state) : null;
+				shirt(poseStack, collector, lightCoords, state, mca != null ? mca : this.mail, mail,
+					SHEETS.getOrDefault(BuiltInRegistries.ITEM.getKey(mail.getItem()).getPath(), HAUBERGEON_SHEET));
+			}
+			return true;
+		}
 		// (hose are drawn first, under it all; they don't stop the leggings' suit being drawn when no shirt is worn)
 		ItemStack hose = worn.get(com.jaymoskingdoms.Harness.Slot.HOSE.ordinal());
 		if (!hose.isEmpty()) {

@@ -5,6 +5,9 @@ import com.jaymoskingdoms.ClassPerks;
 import com.jaymoskingdoms.ClassTrees;
 import com.jaymoskingdoms.Classes;
 import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.ClassesSeen;
+import com.jaymoskingdoms.SecondClass;
+import com.jaymoskingdoms.Skills;
 import com.jaymoskingdoms.client.ui.FlatButton;
 import com.jaymoskingdoms.client.ui.PickerLayout;
 import java.util.ArrayList;
@@ -32,6 +35,10 @@ import org.jspecify.annotations.Nullable;
  * first time a player comes into a world (then it can't be shut without picking) and when a Writ of Rebirth is read.
  * A player who already holds their class and opens it again ({@code switching}) can change what they picked with it, for
  * silver and after a wait ({@link Classes#RESPEC_SILVER}); a creative player switches class freely.
+ * <p>
+ * Outside that first pick (and creative), the list holds only the player's own classes, and once multiclassing is open the
+ * ones seen this life ({@link ClassesSeen}); a master's lesson shows the class taught. Each class tells the tricks of its
+ * trade, learned and still locked ({@link #tricks}). A class that isn't yours can be read, not picked: a master teaches it.
  */
 final class ClassScreen extends Screen {
 	/** What each class grows into at its crossroads: the tree nodes ({@code classtree.jaymoskingdoms.<id>}). */
@@ -52,6 +59,8 @@ final class ClassScreen extends Screen {
 	/** The class a master is teaching as a second class (the screen shows that one only), or null. */
 	private final @Nullable PlayerClass teaching;
 	private final boolean switching;
+	/** A class pressed only to read about it (one that can't be picked here), or null. */
+	private @Nullable PlayerClass reading;
 
 	ClassScreen(boolean forced) {
 		this(forced, 0, false);
@@ -70,7 +79,7 @@ final class ClassScreen extends Screen {
 	}
 
 	private ClassScreen(boolean forced, int second, boolean switching) {
-		super(Component.translatable(second > 0 ? "gui.jaymoskingdoms.class.title_second" : "gui.jaymoskingdoms.class.title"));
+		super(Component.translatable(second > 0 ? "gui.jaymoskingdoms.class.title_second" : gated(switching) ? "gui.jaymoskingdoms.class.title_yours" : "gui.jaymoskingdoms.class.title"));
 		this.forced = forced;
 		this.switching = switching;
 		this.teaching = second > 0 && second <= PlayerClass.values().length ? PlayerClass.values()[second - 1] : null;
@@ -86,6 +95,21 @@ final class ClassScreen extends Screen {
 	private boolean respec() {
 		Minecraft minecraft = Minecraft.getInstance();
 		return this.switching && minecraft.player != null && !minecraft.player.isCreative() && Classes.classOf(minecraft.player) != null;
+	}
+
+	/** Whether the H menu's page is for a player past their first pick (not creative): only their own and seen classes are listed. */
+	private static boolean gated(boolean switching) {
+		Minecraft minecraft = Minecraft.getInstance();
+		return switching && minecraft.player != null && !minecraft.player.isCreative() && Classes.classOf(minecraft.player) != null;
+	}
+
+	/** The classes listed: every one for a first pick (or in creative), the one taught, or a player's own and the seen. */
+	private List<PlayerClass> rows() {
+		if (this.teaching != null) {
+			return List.of(this.teaching);
+		}
+		Minecraft minecraft = Minecraft.getInstance();
+		return gated(this.switching) && minecraft.player != null ? ClassesSeen.shown(minecraft.player) : List.of(PlayerClass.values());
 	}
 
 	/** The panel's top-left corner, for the H menu's tabs. */
@@ -176,13 +200,14 @@ final class ClassScreen extends Screen {
 			this.later = addRenderableWidget(FlatButton.builder(Component.translatable("gui.jaymoskingdoms.class.later"), x -> onClose())
 				.bounds(l[0], l[1], l[2], l[3]).build());
 		}
-		this.layout.reveal(PlayerClass.values().length, this.picked == null ? 0 : this.picked.ordinal());
+		List<PlayerClass> rows = rows();
+		this.layout.reveal(rows.size(), Math.max(0, rows.indexOf(this.picked)));
 	}
 
 	private @Nullable PlayerClass rowAt(int mouseX, int mouseY) {
-		PlayerClass[] all = PlayerClass.values();
-		int i = this.layout.rowAt(all.length, mouseX, mouseY);
-		return i < 0 ? null : all[i];
+		List<PlayerClass> all = rows();
+		int i = this.layout.rowAt(all.size(), mouseX, mouseY);
+		return i < 0 || i >= all.size() ? null : all.get(i);
 	}
 
 	@Override
@@ -192,8 +217,12 @@ final class ClassScreen extends Screen {
 		if (row != null) {
 			// a second class taught by a master, or the class you hold while you change its pick, can't be swapped for another
 			if (this.teaching != null && row != this.teaching || respec() && row != this.picked) {
+				// but it can be read
+				this.reading = row;
+				click();
 				return true;
 			}
+			this.reading = null;
 			if (row != this.picked) {
 				this.picked = row;
 				this.option = -1;
@@ -212,7 +241,7 @@ final class ClassScreen extends Screen {
 
 	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-		if (this.layout.scrolled(mouseX, mouseY, scrollY, PlayerClass.values().length)) {
+		if (this.layout.scrolled(mouseX, mouseY, scrollY, rows().size())) {
 			return true;
 		}
 		return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
@@ -260,17 +289,17 @@ final class ClassScreen extends Screen {
 			return;
 		}
 		this.layout.fit(this.width, this.height, MenuCompat.STRIP, buttonCount());
-		PlayerClass[] all = PlayerClass.values();
+		List<PlayerClass> all = rows();
 		PlayerClass hover = rowAt(mouseX, mouseY);
-		PlayerClass cls = hover != null ? hover : this.picked != null ? this.picked : all[0];
-		this.layout.header(graphics, this.font, this.title, Component.translatable("gui.jaymoskingdoms.class.sub"), Ui.GOLD);
+		PlayerClass cls = hover != null ? hover : this.reading != null ? this.reading : this.picked != null ? this.picked : all.getFirst();
+		this.layout.header(graphics, this.font, this.title, Component.translatable(gated(this.switching) ? "gui.jaymoskingdoms.class.sub_yours" : "gui.jaymoskingdoms.class.sub"), Ui.GOLD);
 
 		List<PickerLayout.Entry> entries = new ArrayList<>();
 		for (PlayerClass c : all) {
 			entries.add(new PickerLayout.Entry(icon(c), null, Component.translatable("class.jaymoskingdoms." + c.key()),
 				PickerLayout.tag("class.jaymoskingdoms." + c.key() + ".tag"), colour(c), false));
 		}
-		this.layout.list(graphics, this.font, entries, this.picked == null ? -1 : this.picked.ordinal(), hover == null ? -1 : hover.ordinal(), Ui.GOLD);
+		this.layout.list(graphics, this.font, entries, all.indexOf(this.reading != null ? this.reading : this.picked), hover == null ? -1 : all.indexOf(hover), Ui.GOLD);
 
 		// the figure, in the gear of the class (and the option) shown
 		String shownOption = cls == this.picked && this.option >= 0 && this.option < cls.options.size() ? cls.options.get(this.option) : cls.options.isEmpty() ? "" : cls.options.getFirst();
@@ -295,7 +324,7 @@ final class ClassScreen extends Screen {
 			this.choose.active = this.picked != null && (this.picked.options.isEmpty() || this.option >= 0);
 			if (respec) {
 				Classes.Chosen mine = Classes.of(minecraft.player);
-				this.choose.active = this.option >= 0 && Classes.respecable(this.picked) && !this.picked.options.get(this.option).equals(mine.option()) && respecWait() == 0L;
+				this.choose.active = this.option >= 0 && Classes.respecable(this.picked) && !this.picked.options.get(this.option).equals(mine.option()) && respecWait() == 0L && this.reading == null;
 			}
 		}
 		int at = 1;
@@ -310,6 +339,43 @@ final class ClassScreen extends Screen {
 			this.later.setWidth(l[2]);
 		}
 		super.extractRenderState(graphics, mouseX, mouseY, a);
+	}
+
+	/**
+	 * The tricks of {@code cls}'s trade (Andy, 2026-11-29: "you should have to learn the tricks of the trade. and have that
+	 * reflected through the menu"): every move of its tree, the learned first, the locked with the class level each asks. For
+	 * a class that isn't yours, who teaches it comes first.
+	 */
+	private static PickerLayout.Section tricks(PlayerClass cls) {
+		List<Component> lines = new ArrayList<>(), locked = new ArrayList<>();
+		net.minecraft.client.player.LocalPlayer player = Minecraft.getInstance().player;
+		boolean mine = player != null && Classes.is(player, cls);
+		if (!mine) {
+			lines.add(Component.translatable("gui.jaymoskingdoms.class.tricks.teacher", SecondClass.teachers(cls)).withColor(Ui.GOLD));
+		}
+		if (player != null) {
+			Skills.Progress p = Skills.of(player);
+			int known = 0, all = 0;
+			List<Component> learned = new ArrayList<>();
+			for (ClassTrees.Node node : ClassTrees.tree(cls)) {
+				Component name = Component.translatable(node.nameKey());
+				int rank = mine ? ClassTrees.rank(p, node) : 0;
+				all++;
+				if (rank > 0) {
+					known++;
+					learned.add((node.maxRank() > 1 ? Component.translatable("gui.jaymoskingdoms.class.tricks.rank", name, rank, node.maxRank())
+						: Component.translatable("gui.jaymoskingdoms.class.tricks.learned", name)).withColor(Ui.GOOD));
+				} else {
+					locked.add(Component.translatable("gui.jaymoskingdoms.class.tricks.locked", name, node.minLevel()).withColor(Ui.HINT));
+				}
+			}
+			if (mine) {
+				lines.add(Component.translatable("gui.jaymoskingdoms.class.tricks.count", known, all, ClassTrees.level(player, cls)));
+			}
+			lines.addAll(learned);
+			lines.addAll(locked);
+		}
+		return new PickerLayout.Section(Component.translatable("gui.jaymoskingdoms.class.tricks"), Ui.GOLD, lines);
 	}
 
 	/** The info panel for {@code cls}, its option {@code shown} under the figure. */
@@ -354,6 +420,9 @@ final class ClassScreen extends Screen {
 				spec.add(Component.translatable("gui.jaymoskingdoms.picker.spec.patron"));
 			}
 			sections.add(new PickerLayout.Section(Component.translatable("gui.jaymoskingdoms.picker.spec"), Ui.GOLD, spec));
+		}
+		if (gated(this.switching)) {
+			sections.add(tricks(cls));
 		}
 		// the option under the figure, in full
 		if (isPicked && !shown.isEmpty()) {

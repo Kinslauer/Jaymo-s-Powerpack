@@ -57,14 +57,16 @@ Sources: github.com/ElenaiDev/Feathers, github.com/ElenaiDev/ElenaiDodge2.0, git
   The dash's pose is `DodgeRollPose`'s (`Roll.dash`, `stance`): planted feet with the hips dropped to match, the upper
   body leaned into the way about the hips (`PoseBlend.bend`), a guard, the head level.
   Andy (2026-11-25), "tap for a dodge and hold for a roll" (Arc Raiders) and a longer hold for prone. One press, timed
-  from the press (`Dodge.ROLL_HOLD_TICKS` 5, `PRONE_HOLD_TICKS` 26): let go before 5 ticks (0.25 s) = the dash; held at
-  5 = the long roll (9 ticks); held as the roll ends = you come up into a crouch (`DodgeClient.crouchHeld`, the Sneak bit
-  sent through `StanceInputMixin`); held to 26 ticks (1.3 s) = prone. Let go at any point and the hold ends: the roll
-  finishes and you stand, the crouch stands up. A landing roll goes long held `LANDING_HOLD_TICKS` (3) into it, then
-  the same crouch and prone, timed from the press in the air. Animation hand-offs: the roll out of a dash starts from the
+  from the press (`Dodge.ROLL_HOLD_TICKS` 5): let go before 5 ticks (0.25 s) = the dash; held at 5 = the long roll
+  (9 ticks); held as the roll ends = prone. Andy (2026-11-28, MGSV's prone as the reference, his pick "A"): there's no
+  crouch stop any more (it was a crouch until 26 ticks, then prone): the roll goes straight on into a slide onto the
+  belly, pushed along the roll's way (`Dodge.PRONE_SLIDE_SPEED`), drawn by `ProneTransition`'s slide (the body pitches
+  over in one go, the arms come forward to catch it, the legs settle last; the first-person view follows). Let go at
+  any point in the roll and it finishes and you stand. A landing roll goes long held `LANDING_HOLD_TICKS` (3) into it,
+  then the same slide into prone, timed from the press in the air. Animation hand-offs: the roll out of a dash starts from the
   dash's stance (`Roll.carry`, `DASH_HANDOFF`, synced as `Rolling.fromDash`) and turns evenly (`Dodge.rollShare`);
   BodyWeight fades out and in round every dodge (`DodgeRollPose.weightKept`); ProneTransition goes down from as far
-  into a crouch as the body was drawn (`CrouchPose.bendShown`).
+  into a crouch as the body was drawn (`CrouchPose.bendShown`), and out of a roll by its slide (`SLIDE_TICKS`).
 - `client/stamina/FeathersHud`: the row, right above hunger, moved up for air bubbles and a mount's hearts. Art
   `textures/gui/feathers.png` from `tools/gen_feathers.py` (9x9 icons on vanilla's HUD grid).
 - Powers (Andy: the powers that had extra dodges get extra feathers): Darktide +12 golden (`DarktideDodges`; dashes cost a dodge's feathers, a landed flurry refunds them; the
@@ -126,3 +128,22 @@ Three things, all in Powers, none with a bar or a screen of its own.
 10. A sword on a leather, a chainmail and an iron armour stand's worth of zombie: the chainmail one clinks and takes
     least; a mace on the iron one crunches and takes most. Tooltips name each piece and each weapon.
 11. A spear at full reach rings; the same spear point-blank thuds and does about 0.7 of it. A dagger is the other way round.
+
+## Backflip and combos (2026-11-29)
+Andy: "backflip should be acquired with agility stat, and activated with a backward dodge and jumping shortly after
+initiating the dodge"; dashes were "still disjointed mid combo". A backward dash then Jump within
+`Acrobatics.BACKFLIP_WINDOW` (6 ticks) throws the backflip (`Dodge.chainOnBackDash`); 20 Agility (`BACKFLIP_AGILITY`), the
+Backflip perk or a power gives it. The dash no longer takes over the body (`DodgeRollPose.takesOver`): weapon stance,
+parry, swings and Fresh Animations carry on under its legs and lean.
+
+## Combo Clash's dash (2026-11-29, from Andy's dashing clip)
+Combo Clash's combat mode is on for everyone, and in it Alt throws *its* dash, not the one above: `DodgeRollPose` and the
+10-tick dash are only seen with that mode off. What was disjointed was its dash against our swings, and is fixed there:
+- Its motion turns every part about the feet; a swing of ours still being drawn then set the limbs over that, and the body
+  came apart. A dash now ends the swing's drawing (`ClashMoveSet.cancelled`, `ComboClashClient.dashing`).
+- The next blow dropped the dash's motion in one frame; it eases out over 3 ticks (`CombatAnimMixin`).
+- Its forward motion is 7 ticks where its sidesteps are 10, and its back one a backflip for everyone. Both are our own upright
+  motions, 10 ticks (`ComboClashCompat.dashMotion`, `animations/clash_dash.json`, `tools/gen_clash_dash.py`).
+- The backflip (Jump within 6 ticks) chains on its back dash too (`ComboClashCompat.backDashed`), and a dash held into the long
+  roll lets its motion go (`endDash`).
+- Its dash has no evasion window of ours; only the backflip and the long roll off it do.

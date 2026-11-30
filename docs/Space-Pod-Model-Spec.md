@@ -59,3 +59,28 @@ pane. It is hinged at the top edge of his hull's core behind the pilot's head (h
 
 The icon and the flight screen's picture (`tools/vanilla_style/space_pod.py`) are the same side view: the model's boxes
 as rectangles, drawn with vanilla's copper ramp and the submarine's slate, by the vanilla style rules.
+
+## 6. The ship (Andy, 2026-11-29)
+
+Andy: "the ship model is still the submarine despite our swap". The icon and the flight screen's pictures were already
+ships (PR #2214, Master484's 16x16 Ship Collection, CC0), but the pod in the world was still Alex's Caves' submarine.
+Andy chose a 3D ship from the icon over going back to the old upright pod.
+
+The submarine is gone: `compat/PodSubmarine`, `compat/PodCanopy`, `tools/gen_pod_canopy.py` and its sheet are removed,
+and the pod is always drawn from our own `PodModel` (`tools/gen_pod.py`), with or without Alex's Caves.
+
+| Icon (top view) | Ship |
+| --- | --- |
+| White hull, light middle, grey rim | white hull plates round a cockpit (nose, right side with the hatch, stern and deck, left side), dark seams, a yellow stripe along each side |
+| Blue windscreen at the bow | a two-step blue glass canopy over the seat, hinged behind the pilot's head; it tilts up 50 degrees as someone gets in or out |
+| An engine pod either side, a yellow band round its middle, grey caps | `fin_r` and `fin_l`: white engine pods, a glowing yellow band, dark caps, on dark struts from the keel |
+| Dark struts | the keel: belly, two landing skids, the struts, the seat and the panel |
+
+Kept from the pod's slots: the tail fin is `fin_b`, the stern thruster `bell`, the brass core `tank` (seen with the panels
+off), the mast with its beacon lamp `mast`/`mast_lit`, the mend grades as brass bands on the skids, and the modules on
+sockets on top of the engine pods and either side of the tail fin. A damaged engine pod droops on its strut, a damaged
+tail fin leans over.
+
+Sizes: about 37 pixels wide, 51 long and 31 high (the canopy's top), so the pod entity is now 2 by 2 blocks, down from
+2 by 3.5. The pilot sits with the seat's top 10 pixels up (`PodEntity.SEAT` 0.0), 0.375 blocks forward of the middle,
+facing the bow; a second seat sits 0.3 either side.

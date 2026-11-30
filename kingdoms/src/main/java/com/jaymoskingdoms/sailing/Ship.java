@@ -2006,6 +2006,17 @@ public final class Ship extends Entity {
 
 	// ---- holed and sinking ----
 
+	/** The block of hers at {@code world} (what a shot there strikes), or null: none of her there. */
+	public @Nullable BlockState pieceAt(Vec3 world) {
+		Hull h = this.hull();
+		if (h == null) {
+			return null;
+		}
+		Vec3 l = this.toLocal(world);
+		int i = h.at(Mth.floor(l.x + 0.5), Mth.floor(l.y), Mth.floor(l.z + 0.5));
+		return i < 0 ? null : h.pieces.get(i).blockState();
+	}
+
 	/**
 	 * Round shot at {@code world}: if it's in one of her blocks, the blocks round it are smashed out (sailcloth is only
 	 * torn, and the ball flies on) and true. She goes down if she's holed at the waterline (half her hold there flooded)

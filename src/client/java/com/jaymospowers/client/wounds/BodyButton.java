@@ -41,7 +41,7 @@ public final class BodyButton extends AbstractButton {
 
 	static void init() {
 		ScreenEvents.AFTER_INIT.register((minecraft, screen, width, height) -> {
-			if (screen instanceof InventoryScreen || screen instanceof CreativeModeInventoryScreen) {
+			if (screen instanceof InventoryScreen || screen instanceof com.jaymospowers.client.baubles.BaublesScreen || screen instanceof CreativeModeInventoryScreen) {
 				BodyButton button = new BodyButton((AbstractContainerScreen<?>)screen);
 				button.place();
 				Screens.getWidgets(screen).add(button);

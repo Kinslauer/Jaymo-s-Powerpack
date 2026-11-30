@@ -9,6 +9,7 @@ import com.jaymospowers.power.zfighter.ZFighterBranchForms;
 import com.jaymospowers.power.zfighter.ZFighterEgo;
 import com.jaymospowers.power.zfighter.ZFighterLineage;
 import com.jaymospowers.power.zfighter.ZFighterNet;
+import com.jaymospowers.power.zfighter.ZFighterOverburn;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import com.jaymospowers.power.zfighter.ZFighterPower;
 import com.jaymospowers.power.zfighter.ZFighterState;
@@ -50,6 +51,11 @@ public final class ZFighterPowerClient implements PowerClient {
 	/** The hold combo: how long the attack key has been held bare-handed, and whether the string is on. */
 	private static int attackHeld;
 	private static boolean comboOn;
+
+	/** Whether the bare-handed hold combo is going (Combo Clash's string stands aside for it, {@code ComboClashClient}). */
+	public static boolean holdCombo() {
+		return comboOn;
+	}
 	/** Held this long (ticks) before a click becomes the hold combo: a tap stays an ordinary punch. */
 	private static final int COMBO_HOLD_TICKS = 4;
 
@@ -149,18 +155,19 @@ public final class ZFighterPowerClient implements PowerClient {
 		ZFighterSensesClient.tick(minecraft, player);
 		ZFighterApeHaul.tick(minecraft, player);
 		ApeSmashClient.tick(minecraft, player);
-		// the guard: right click held, bare-handed
-		boolean guard = minecraft.options.keyUse.isDown() && minecraft.gui.screen() == null && !player.isSpectator()
-			&& player.getMainHandItem().isEmpty()
-			// (0.17.7) right-click held on someone downed is the revive
-			&& !(minecraft.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit && com.jaymospowers.core.wounds.Downed.isDowned(hit.getEntity()));
+		// the guard: the guard key (F) held, bare-handed (Andy, 2026-11-28: blocking and the counters on F; right click held
+		// on someone downed is still the revive)
+		boolean guard = com.jaymospowers.client.combat.GuardKeyClient.down() && minecraft.gui.screen() == null && !player.isSpectator()
+			&& player.getMainHandItem().isEmpty();
 		ZFighterGammaClient.guardTick(minecraft, guard);
 		if (guard != guardWasUp) {
 			guardWasUp = guard;
 			ClientPlayNetworking.send(new ZFighterNet.Guard(guard));
 		}
-		// the hold combo: left mouse held, bare-handed, not at a block (that's digging)
+		// the hold combo: left mouse held, bare-handed, not at a block (that's digging). In Combo Clash's combat mode his
+		// moves are its 4-hit string's instead (ZFighterCombo#clashSwing), so it holds off
 		boolean attack = minecraft.options.keyAttack.isDown() && minecraft.gui.screen() == null && !player.isSpectator()
+			&& !com.jaymospowers.client.compat.ComboClashClient.active()
 			&& player.getMainHandItem().isEmpty() && !guard && !RaceHoldClient.holding() && !ZFighterLineage.ape(player)
 			&& !(ZFighterLineage.of(player) == ZFighterLineage.VERDANT && RaceHoldClient.yielded(player))
 			// (0.17.7) left-click held on someone downed is the execution's
@@ -374,7 +381,7 @@ public final class ZFighterPowerClient implements PowerClient {
 				graphics.text(font, Integer.toString(pose), chipX + 2, y + 2, 0xFFFFFFFF);
 			}
 		}
-		boolean limit = state.limit() > 0;
+		boolean limit = state.limit() > 0 || ZFighterOverburn.stage(player) > 0;
 		special(graphics, font, x + step * next++, y, new ItemStack(limit ? Items.BLAZE_POWDER : Items.WRITABLE_BOOK), 0, 1,
 			ZFighterInputClient.keyLabel(Minecraft.getInstance()), limit ? pulse(0xFF3A2A, 0xFFB0A0, time * 0.6F) : CHIP_COLOR);
 		if (ultimate) {
@@ -413,6 +420,10 @@ public final class ZFighterPowerClient implements PowerClient {
 		}
 		if (state.limit() > 0) {
 			label = label.copy().append(Component.translatable("hud.jaymospowers.zfighter.limit", state.limit()).copy().withColor(0xFF5A40));
+		}
+		int overburn = ZFighterOverburn.stage(player);
+		if (overburn > 0) {
+			label = label.copy().append(Component.translatable("hud.jaymospowers.zfighter.overburn", overburn).copy().withColor(ZFighterOverburn.COLOR));
 		}
 		graphics.text(font, label, x, y - 9, 0xFFFFFFFF);
 		if (state.has(ZFighterState.RAGE)) {

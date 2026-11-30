@@ -71,7 +71,7 @@ public class CostumeScreen extends Screen {
 	private int dragging;
 
 	private EditBox name;
-	private Button cut, mask, cape, sew, takeOff, maskToggle;
+	private Button cut, mask, cape, sew, takeOff, maskToggle, mend;
 
 	public CostumeScreen(BlockPos pos) {
 		this(pos, -1, Component.empty(), ItemStack.EMPTY, true);
@@ -186,6 +186,13 @@ public class CostumeScreen extends Screen {
 		// (0.12.3) the worn costume's mask off / on (the mask key's, here too)
 		this.maskToggle = addRenderableWidget(FlatButton.builder(Component.translatable("screen.jaymospowers.costume.mask_off"),
 			b -> CostumeClient.toggleMask()).bounds(left() + W - 8 - 64 - 4 - 64 - 4 - 64, by, 64, 14).build());
+		// the worn costume mended, for string and wool by how torn it is (CostumeWear)
+		this.mend = addRenderableWidget(FlatButton.builder(Component.translatable("screen.jaymospowers.costume.mend"), b -> {
+			if (this.pos != null) {
+				ClientPlayNetworking.send(new CostumeNet.Mend(this.pos));
+			}
+		}).bounds(left() + W - 8 - 64 - 4 - 64 - 4 - 64 - 4 - 64, by, 64, 14).build());
+		this.mend.visible = !tailoring();
 		// (in a wardrobe: its tabs, between the title and the suit editor)
 		if (wardrobe()) {
 			WardrobeClient.tabs(left() + W - 8 - 84 - 6 - WardrobeClient.rowWidth() / 2, top() + 7, WardrobeClient.Tab.COSTUME,
@@ -352,6 +359,11 @@ public class CostumeScreen extends Screen {
 		this.takeOff.active = !tailoring() && Costume.worn(player) != null;
 		CostumeDesign wornNow = Costume.worn(player);
 		this.maskToggle.active = wornNow != null && wornNow.mask() != CostumeDesign.Mask.NONE;
+		int tears = wornNow == null || wornNow.organic() && Costume.symbioteShape(player) || wornNow.integrity() >= 1.0F ? 0 : wornNow.tear() + 1;
+		this.mend.active = !tailoring() && tears > 0;
+		this.mend.setTooltip(tears > 0 ? net.minecraft.client.gui.components.Tooltip.create(Component.translatable("screen.jaymospowers.costume.mend_cost",
+			Component.translatable("tooltip.jaymospowers.costume.tear." + Math.max(1, wornNow.tear())), tears * com.jaymospowers.costume.CostumeWear.MEND_STRING,
+			tears * com.jaymospowers.costume.CostumeWear.MEND_WOOL)) : null);
 		this.maskToggle.setMessage(Component.translatable(Costume.unmasked(player) ? "screen.jaymospowers.costume.mask_on"
 			: "screen.jaymospowers.costume.mask_off"));
 		super.extractRenderState(graphics, mouseX, mouseY, a);

@@ -48,13 +48,16 @@ public final class WebPowerClient implements PowerClient {
 	/** Called once from {@link com.jaymospowers.client.JaymosPowersClient}: renderers, client packets, the PowerClient. */
 	public static void init() {
 		WebCutClient.register();
+		WebFistsClient.register();
+		WebBruteClient.register();
+		WebSuitMovesClient.register();
 		WebZipMarker.init();
 		WebGooClient.init();
 		// a Verdant or Frost-born with the suit: the plain left click is the weapon arm's, sneak + left hold the race's
 		com.jaymospowers.client.power.zfighter.RaceHoldClient.powerWants(com.jaymospowers.power.web.WebMorph::usable);
 		// a chunk of wall in a tendril's grip: left click swings the main one's, right click the other's; with the
 		// tendrils full (two creatures, debris and a creature, two clumps), left click is a combo instead
-		net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback.EVENT.register((minecraft, player, clicks) -> {
+		net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback.EVENT.register(com.jaymospowers.client.compat.ComboClashClient.BEFORE_CLASH, (minecraft, player, clicks) -> {
 			if (WebSymbioteClient.inputLocked()) {
 				// the symbiote has the body: a click only struggles against it
 				if (clicks > 0) {
@@ -158,18 +161,14 @@ public final class WebPowerClient implements PowerClient {
 				ClientPlayNetworking.send(new com.jaymospowers.power.web.WebTendrilCombos.Release());
 			}
 		});
-		// just after a Spider-Sense dodge, right click is a counter (and nothing else)
+		// just after a Spider-Sense dodge, the guard key (F) is a counter (and nothing else)
 		ClientTickEvents.START_CLIENT_TICK.register(minecraft -> {
 			LocalPlayer player = minecraft.player;
 			if (!isActive(player) || minecraft.gui.screen() != null || WebSymbioteClient.inputLocked()
 				|| !com.jaymospowers.power.web.WebCounter.ready(player)) {
 				return;
 			}
-			boolean pressed = false;
-			while (minecraft.options.keyUse.consumeClick()) {
-				pressed = true;
-			}
-			if (pressed) {
+			if (com.jaymospowers.client.combat.GuardKeyClient.pressed()) {
 				ClientPlayNetworking.send(new com.jaymospowers.power.web.WebCounter.Strike());
 			}
 		});
@@ -177,7 +176,8 @@ public final class WebPowerClient implements PowerClient {
 		ClientTickEvents.START_CLIENT_TICK.register(minecraft -> {
 			LocalPlayer player = minecraft.player;
 			// (any symbiote host's tendrils, web slinger or not)
-			if (player == null || !isActive(player) && !com.jaymospowers.power.web.WebSymbiote.isBonded(player) || minecraft.gui.screen() != null
+			if (player == null || !isActive(player) && !com.jaymospowers.power.web.WebSymbiote.isBonded(player) && !com.jaymospowers.rig.RigOcto.out(player)
+				|| minecraft.gui.screen() != null
 				|| WebSymbioteClient.inputLocked() || com.jaymospowers.power.web.KitchenCompat.isCarryingCorpse(player)) {
 				return;
 			}
@@ -447,6 +447,16 @@ public final class WebPowerClient implements PowerClient {
 	private boolean heldGrabKey;
 
 	/** What a tendril would grab: the creature, player, item or corpse under the crosshair, close by. */
+	/** What R or G's grab would take for {@code player} (the tendrils' aim; the Octo Core's arms aim the same way). */
+	public static net.minecraft.world.entity.@org.jspecify.annotations.Nullable Entity tendrilTarget(LocalPlayer player) {
+		return grabTarget(player);
+	}
+
+	/** A block within a grab's reach under the crosshair, for Sneak + R or G's tear. */
+	public static boolean tendrilBlock(LocalPlayer player) {
+		return aimedBlock(player);
+	}
+
 	private static net.minecraft.world.entity.@org.jspecify.annotations.Nullable Entity grabTarget(LocalPlayer player) {
 		net.minecraft.world.phys.Vec3 eye = player.getEyePosition();
 		net.minecraft.world.phys.Vec3 look = player.getViewVector(1.0F);
@@ -504,6 +514,12 @@ public final class WebPowerClient implements PowerClient {
 	private net.minecraft.world.entity.@org.jspecify.annotations.Nullable Entity grabAim;
 	/** What an R/G web would stick to right now (a creature, player or corpse near the crosshair), for the lit crosshair. */
 	private net.minecraft.world.entity.@org.jspecify.annotations.Nullable Entity webAim;
+
+	/** Z: Web Zip is fired by the server; here only whether the key is held matters (letting go is the tug). */
+	@Override
+	public void onMode(LocalPlayer player, boolean down) {
+		swing.zipKey(down);
+	}
 
 	@Override
 	public void tick(Minecraft minecraft, LocalPlayer player) {

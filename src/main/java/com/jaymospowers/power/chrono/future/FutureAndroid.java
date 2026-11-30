@@ -62,8 +62,8 @@ public class FutureAndroid extends Monster {
 		this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Zombie.class, true));
 		// the Omens (manned mechs) are at war with the machines
 		this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, FutureOmen.class, true));
-		// and with the Frostborn troopers, whose designs they were built from
-		this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, FutureTrooper.class, true));
+		// and with the Frostborn troopers, whose designs they were built from (either body: MCA's people or the old one)
+		this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, net.minecraft.world.entity.LivingEntity.class, 10, true, false, (e, level) -> FutureTroopers.is(e)));
 	}
 
 	/**

@@ -33,6 +33,7 @@ import net.minecraft.world.entity.npc.villager.VillagerDataHolder;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -66,6 +67,8 @@ public final class Fractures {
 	/** What a priest asks to set your bones, in silver coins (before 0.19.69: emeralds, one for one). */
 	public static final int PRIEST_FEE = 2;
 	public static final int DAZE_TICKS = 80;
+	/** Armour caved in ({@link #caveIn}): a blunt blow at least this hard takes this share of the piece's whole durability. */
+	public static final float CAVE_DAMAGE = 8.0F, CAVE_SHARE = 0.15F;
 
 	/** Any weapon that breaks bones, whatever its name. */
 	public static final TagKey<net.minecraft.world.item.Item> CRUSHING = TagKey.create(Registries.ITEM, JaymosPowers.id("crushing"));
@@ -160,6 +163,8 @@ public final class Fractures {
 		if (target instanceof Player p && (p.isCreative() || p.isSpectator())) {
 			return;
 		}
+		int part = Dismember.aimedPart(attacker, target);
+		caveIn(target, part, damage);
 		float chance = target instanceof Player ? PLAYER_CHANCE : Math.min(MAX_CHANCE, BREAK_CHANCE + PER_DAMAGE * (damage - MIN_DAMAGE));
 		boolean bones = target.getType().builtInRegistryHolder().is(EntityTypeTags.SKELETONS);
 		if (bones) {
@@ -168,12 +173,35 @@ public final class Fractures {
 		if (target.getRandom().nextFloat() >= chance) {
 			return;
 		}
-		int part = Dismember.aimedPart(attacker, target);
 		if (bones) {
 			Dismember.shatter(target, part, attacker);
 		} else {
 			breakBone(target, part, attacker);
 		}
+	}
+
+	/**
+	 * Andy (2026-11-29): blunt blows can't take limbs off: "the most they should do is cave in skulls, or severely cave in
+	 * armor peices". A blunt blow of at least {@link #CAVE_DAMAGE} on {@code part} caves in the armour over it (the helmet
+	 * over the head, the chestplate over an arm, the leggings over a leg): it loses {@link #CAVE_SHARE} of its whole
+	 * durability, twice that for a blow twice as hard, with a clang and flakes of metal. It can break.
+	 */
+	static void caveIn(LivingEntity target, int part, float damage) {
+		if (damage < CAVE_DAMAGE || !(target.level() instanceof ServerLevel level)) {
+			return;
+		}
+		EquipmentSlot slot = part == Dismember.HEAD ? EquipmentSlot.HEAD
+			: (part & Dismember.ARMS) != 0 ? EquipmentSlot.CHEST : EquipmentSlot.LEGS;
+		ItemStack piece = target.getItemBySlot(slot);
+		if (piece.isEmpty() || !piece.isDamageableItem()) {
+			return;
+		}
+		int dent = Math.max(1, Math.round(piece.getMaxDamage() * CAVE_SHARE * Math.min(2.0F, damage / CAVE_DAMAGE)));
+		piece.hurtAndBreak(dent, target, slot);
+		double y = target.getY() + target.getBbHeight() * (slot == EquipmentSlot.HEAD ? 0.85 : slot == EquipmentSlot.CHEST ? 0.6 : 0.3);
+		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.IRON_BLOCK.defaultBlockState()), target.getX(), y, target.getZ(),
+			10, 0.2, 0.15, 0.2, 0.15);
+		level.playSound(null, target.getX(), y, target.getZ(), SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 0.5F, 1.3F);
 	}
 
 	/** Breaks {@code part} (a {@link Dismember} bit; a head is dazed instead). True if something happened. (0.14.2) The break is Wounds'. */

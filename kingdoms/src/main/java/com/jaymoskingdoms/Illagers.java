@@ -408,7 +408,7 @@ public final class Illagers {
 		if (target == null || !target.isAlive()) {
 			double range = mob.getAttributeValue(Attributes.FOLLOW_RANGE);
 			Folk prey = level.getEntitiesOfClass(Folk.class, mob.getBoundingBox().inflate(range, range / 2.0, range),
-					f -> f.isAlive() && !f.isInvisible() && mob.getSensing().hasLineOfSight(f)).stream()
+					f -> f.isAlive() && !f.isInvisible() && mob.getSensing().hasLineOfSight(f) && !MohkneeBands.spares(mob, f)).stream()
 				.min(Comparator.comparingDouble(mob::distanceToSqr)).orElse(null);
 			if (prey != null) {
 				mob.setTarget(prey);

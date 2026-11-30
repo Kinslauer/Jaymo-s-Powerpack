@@ -220,7 +220,9 @@ public class RiftBlade extends AbstractArrow implements ItemSupplier {
 			// a storm of blades: each one lands, hurt-immunity or not
 			entity.setInvulnerableTime(0);
 		}
-		boolean hurt = entity.hurtOrSimulate(source, impactDamage);
+		// (gore 6) a void blade unmakes what it kills
+		boolean hurt = com.jaymospowers.core.Vaporize.strikes(isVoid() && this.getOwner() instanceof net.minecraft.world.entity.LivingEntity by ? by : null,
+			() -> entity.hurtOrSimulate(source, impactDamage));
 		com.jaymospowers.core.trials.PowerTrials.reach(hurt ? this.getOwner() : null, "arsenal.barrage_far", this.getOwner() == null ? 0 : (int)this.getOwner().distanceTo(entity));
 		com.jaymospowers.core.trials.PowerTrials.count(hurt ? this.getOwner() : null, "arsenal.barrage", 1);
 		if (hurt && entity instanceof LivingEntity living && isVoid() && !this.level().isClientSide()) {

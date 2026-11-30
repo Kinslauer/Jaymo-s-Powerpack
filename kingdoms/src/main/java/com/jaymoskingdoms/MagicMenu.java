@@ -77,13 +77,24 @@ public final class MagicMenu {
 
 	/** The Magic key: answers a cast in sight if they know how, else opens the screen. */
 	public static void key(ServerPlayer player) {
-		if (!(player.level() instanceof ServerLevel level) || !Cantrips.caster(player)) {
+		boolean caster = Cantrips.caster(player);
+		List<String> everyday = new java.util.ArrayList<>(caster ? Cantrips.IDS : List.of());
+		String gift = BloodTouch.of(player);
+		if (gift != null) {
+			everyday.add(gift);
+		}
+		if (!(player.level() instanceof ServerLevel level) || everyday.isEmpty()) {
+			return;
+		}
+		if (!caster) {
+			// no caster: only what their blood does
+			ServerPlayNetworking.send(player, new Open(everyday, List.of(), List.of(), List.of()));
 			return;
 		}
 		if (Counterspell.key(player, level)) {
 			return;
 		}
-		ServerPlayNetworking.send(player, new Open(Cantrips.IDS, Rituals.known(player), Choices.open(player), ElementSpells.known(player)));
+		ServerPlayNetworking.send(player, new Open(everyday, Rituals.known(player), Choices.open(player), ElementSpells.known(player)));
 	}
 
 	/** Shows {@code player} a page of lines. */
@@ -94,12 +105,22 @@ public final class MagicMenu {
 	}
 
 	private static void pick(ServerPlayer player, Pick pick) {
-		if (!(player.level() instanceof ServerLevel level) || !Cantrips.caster(player)) {
+		if (!(player.level() instanceof ServerLevel level)) {
+			return;
+		}
+		if (pick.id().equals(BloodTouch.of(player))) {
+			BloodTouch.cast(player);
 			return;
 		}
 		if (pick.id().equals("key")) {
+			// (a caster, or anyone whose blood has a gift there)
 			key(player);
-		} else if (Cantrips.IDS.contains(pick.id())) {
+			return;
+		}
+		if (!Cantrips.caster(player)) {
+			return;
+		}
+		if (Cantrips.IDS.contains(pick.id())) {
 			Cantrips.cast(pick.id(), level, player, pick.text());
 		} else if (pick.id().startsWith("choose.")) {
 			String key = pick.id().substring("choose.".length());

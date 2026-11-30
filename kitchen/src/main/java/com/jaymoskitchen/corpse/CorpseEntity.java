@@ -150,6 +150,9 @@ public class CorpseEntity extends Entity {
 	/** How the body has weathered, painted by clients (see {@link Wear}): charred, rotting, greyed, sunk, frozen, fading, squashed. */
 	private static final EntityDataAccessor<Integer> WEAR = SynchedEntityData.defineId(CorpseEntity.class,
 		EntityDataSerializers.INT);
+	/** How far the fire has shrunk the body, 0-100; synced because burnTicks itself is server-side. */
+	private static final EntityDataAccessor<Integer> BURN_SHRINK = SynchedEntityData.defineId(CorpseEntity.class,
+		EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Long> BORN = SynchedEntityData.defineId(CorpseEntity.class,
 		EntityDataSerializers.LONG);
 	/**
@@ -214,8 +217,8 @@ public class CorpseEntity extends Entity {
 	/** A burning ghast corpse wails (its hurt sound) every this many ticks, this loud (1 is normal). */
 	private static final int GHAST_WAIL_EVERY = 25;
 	private static final float GHAST_WAIL_VOLUME = 4.0F;
-	/** A long burn leaves this many more ticks of bare bone before the ash. */
-	private static final int BONE_TICKS = 120;
+	/** A long burn takes this many more ticks to become a small, fully ashen body. */
+	private static final int ASH_TICKS = 120;
 	/** A skeleton's body lies whole this long (ticks) after it dies, then its bones come apart. */
 	private static final int COLLAPSE_TICKS = 70;
 	/** In lava it goes much faster: this many ticks and it's gone. */
@@ -229,6 +232,11 @@ public class CorpseEntity extends Entity {
 	/** The parts a body can lose, as {@link #missing()} bits (the same bits Jaymo's Powers' Dismember uses). */
 	public static final int PART_HEAD = 1, PART_RIGHT_ARM = 2, PART_LEFT_ARM = 4, PART_RIGHT_LEG = 8, PART_LEFT_LEG = 16;
 	public static final int LIMBS = PART_RIGHT_ARM | PART_LEFT_ARM | PART_RIGHT_LEG | PART_LEFT_LEG, ALL_PARTS = LIMBS | PART_HEAD;
+	/**
+	 * Jaymo's Powers' split head to toe: the right or left half of the head and trunk is gone (with that side's arm and leg,
+	 * which have their own bits). Powers draws the half that's left; nothing here takes or puts back a half.
+	 */
+	public static final int PART_RIGHT_SIDE = 64, PART_LEFT_SIDE = 128;
 	/** {@link #nextPart}: not a part but the belly, torn open and its guts pulled out (the body is gutted, nothing is missing). */
 	static final int GUTS = 32;
 	/**
@@ -341,8 +349,6 @@ public class CorpseEntity extends Entity {
 	private boolean deathTold;
 	/** What dying that way cost it, for a practised butcher to save ({@link Hanging#SKILL_SAVES}). */
 	private List<ItemStack> spoiled = new ArrayList<>();
-	/** (0.5.32) Fires this body has started around it while burning (see {@link #MAX_FIRES}). */
-	private int firesLit;
 	private int age;
 	/** Ticks since it started falling apart (both sides count; see {@link #CRUMBLING}). */
 	private int crumbleTicks;
@@ -1032,13 +1038,35 @@ public class CorpseEntity extends Entity {
 		return age;
 	}
 
+	/**
+	 * Ticks it has lain decaying: its rot clock, which is saved with it and stands still while it is kept fresh (a rite, a
+	 * wrap), hung up or frozen. Kingdoms' flies wait on this ({@code SmallLife}), not on {@link #sinceDeath}, which forgets
+	 * a body's death on a reload.
+	 */
+	public int decayTicks() {
+		return age;
+	}
+
 	int burnTicks() {
 		return burnTicks;
 	}
 
-	/** Ticks of burning before it is ash: the burn, then (unless it fell into lava) a stage of bare bone. */
+	/** How much the fire has shrunk it, 0 (whole) to 1 (fully ashen). Synced for the renderer. */
+	public float burnShrink() {
+		return this.entityData.get(BURN_SHRINK) / 100.0F;
+	}
+
+	void setBurnShrink(float shrink) {
+		int value = Mth.clamp(Math.round(shrink * 100.0F), 0, 100);
+		if (value > this.entityData.get(BURN_SHRINK)) {
+			// putting the flames out doesn't restore flesh already burned away
+			this.entityData.set(BURN_SHRINK, value);
+		}
+	}
+
+	/** Ticks of burning before only a small, ashen body is left. */
 	int burnEnd() {
-		return lavaBurn ? BURN_TICKS : BURN_TICKS + BONE_TICKS;
+		return lavaBurn ? BURN_TICKS : BURN_TICKS + ASH_TICKS;
 	}
 
 	/** How long (ticks) it has before it rots away, or gets up if it's one that does; 0 if it never does. */
@@ -1090,6 +1118,7 @@ public class CorpseEntity extends Entity {
 		builder.define(DRESSED, 0);
 		builder.define(BORN, 0L);
 		builder.define(WEAR, 0);
+		builder.define(BURN_SHRINK, 0);
 		builder.define(SLUNG, -1);
 		builder.define(SLUNG_SLOT, 0);
 		builder.define(SLUNG_AT, 0L);
@@ -1870,79 +1899,14 @@ public class CorpseEntity extends Entity {
 		}
 	}
 
-	/** (0.4.28) A burning corpse tries to set what it lies by alight this often (ticks). */
-	private static final int SPREAD_EVERY = 20;
-	/** (0.5.32) It only tries over the last this many ticks of its burn, when it's nearly ash, not the whole time. */
-	private static final int SPREAD_WINDOW = 80;
-	/** (0.5.32) Chance each try (after the first) lights something. */
-	private static final float SPREAD_CHANCE = 0.4F;
-	/** (0.5.32) At most this many fires from one body over its whole burn. */
-	private static final int MAX_FIRES = 2;
+	/*
+	 * A burning body no longer sets anything around it alight (Andy, 2026-11-27: "bodies that catch fire should no longer
+	 * spread the flame. it gets far too rampant far too quickly and often burns loot"). It burns away on its own; fire
+	 * from anything else spreads as before.
+	 */
 	/** After a body is patted out (a right click), how long before the daylight can set it alight again (ticks; 10 s). */
 	private static final int PAT_GRACE = 200;
 	private int patGrace;
-
-	/**
-	 * (0.5.32) Near the end of its burn a body lights one or two things beside it, then goes out: an empty spot in or
-	 * around it (a block out, a block up) next to something that really burns (planks, logs, wool, hay; not grass or
-	 * flowers) takes fire. Only the first try is sure; the rest are chances. Follows the fire-spread game rules.
-	 * Andy: fire from a burning body should "no longer catch non flammable blocks like dirt on fire, it should only spread
-	 * if they are burning on wood". So a body only spreads fire while it lies on something that burns, and only onto
-	 * spots that sit on something that burns: one burning on dirt, grass or stone lights nothing.
-	 */
-	private void spreadFire(ServerLevel level) {
-		if (firesLit >= MAX_FIRES || firesLit > 0 && random.nextFloat() >= SPREAD_CHANCE) {
-			return;
-		}
-		BlockPos at = blockPosition();
-		if (!level.canSpreadFireAround(at) || !burnable(level, at.below()) && !burnable(level, at)) {
-			return;
-		}
-		for (int i = 0; i < 4; i++) {
-			BlockPos pos = at.offset(random.nextInt(3) - 1, random.nextInt(2), random.nextInt(3) - 1);
-			if (com.jaymoskitchen.Loaded.made(level, pos) && level.getBlockState(pos).isAir() && burnable(level, pos.below())
-				&& flammableBeside(level, pos)) {
-				level.setBlockAndUpdate(pos, net.minecraft.world.level.block.BaseFireBlock.getState(level, pos));
-				firesLit++;
-				return;
-			}
-		}
-	}
-
-	/** A whole block that burns under the game's fire rules (planks, logs, wool, hay), not a plant or carpet. */
-	private static boolean burnable(ServerLevel level, BlockPos pos) {
-		if (!com.jaymoskitchen.Loaded.made(level, pos)) {
-			return false;
-		}
-		net.minecraft.world.level.block.state.BlockState state = level.getBlockState(pos);
-		if (state.canBeReplaced() || !state.isCollisionShapeFullBlock(level, pos)) {
-			return false;
-		}
-		net.fabricmc.fabric.api.registry.FlammableBlockRegistry.Entry burn
-			= net.fabricmc.fabric.api.registry.FlammableBlockRegistry.getDefaultInstance().get(state.getBlock());
-		return burn != null && burn.getIgniteOdds() > 0;
-	}
-
-	/** Beside a block that burns: catches fire in the game's fire rules, and isn't a plant or carpet you'd walk through. */
-	private static boolean flammableBeside(ServerLevel level, BlockPos pos) {
-		for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) {
-			BlockPos next = pos.relative(d);
-			if (!com.jaymoskitchen.Loaded.made(level, next)) {
-				continue;
-			}
-			net.minecraft.world.level.block.state.BlockState state = level.getBlockState(next);
-			if (state.canBeReplaced() || !state.isCollisionShapeFullBlock(level, next)) {
-				continue;
-			}
-			net.fabricmc.fabric.api.registry.FlammableBlockRegistry.Entry burn
-				= net.fabricmc.fabric.api.registry.FlammableBlockRegistry.getDefaultInstance().get(state.getBlock());
-			if (burn != null && burn.getIgniteOdds() > 0) {
-				return true;
-			}
-		}
-		return false;
-	}
-
 
 	/** How often a corpse looks for a flame it's lying in or on (lava, fire, a lit campfire). */
 	private static final int FLAME_CHECK_TICKS = 10;
@@ -2015,15 +1979,99 @@ public class CorpseEntity extends Entity {
 		return false;
 	}
 
+	/** The longest a body's ash runs (blocks). */
+	private static final int ASH_LONGEST = 12;
+	/** How often an ashen body listens for moving creatures and gusts, and how close a moving creature must come. */
+	private static final int ASH_CHECK_TICKS = 4;
+	private static final double ASH_MOVE_REACH = 0.65, ASH_MOVE_MIN = 1.0E-4;
+	/** A gust at least this strong in the shared balloon-wind field scatters it; piles drift up to this far downwind. */
+	private static final float ASH_GUST = 1.15F;
+	private static final double ASH_SCATTER = 1.1;
+	private static java.lang.invoke.@Nullable MethodHandle ashWind;
+	private static boolean ashWindLooked;
+
+	/** A fully burned body keeps its place until something moving touches it or an open-air gust catches it. */
+	private void tickAshen(ServerLevel level) {
+		if ((tickCount + getId()) % ASH_CHECK_TICKS != 0) {
+			return;
+		}
+		for (LivingEntity living : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(ASH_MOVE_REACH, 0.5, ASH_MOVE_REACH),
+			living -> living.isAlive() && !living.isSpectator())) {
+			// actual travel catches server-controlled players too; known movement also catches a ridden mount's rider
+			Vec3 moved = living.position().subtract(living.oldPosition());
+			if (moved.horizontalDistanceSqr() <= ASH_MOVE_MIN) {
+				moved = living.getKnownMovement();
+			}
+			if (moved.horizontalDistanceSqr() > ASH_MOVE_MIN) {
+				scatterAshes(level, moved);
+				return;
+			}
+		}
+		Vec3 gust = ashGust(level);
+		if (gust != null) {
+			scatterAshes(level, gust);
+		}
+	}
+
+	/** The same moving gust patches the balloons and airships feel, read without making Powers a Kitchen dependency. */
+	private @Nullable Vec3 ashGust(ServerLevel level) {
+		if (!level.canSeeSky(blockPosition().above())) {
+			return null;
+		}
+		if (!ashWindLooked) {
+			ashWindLooked = true;
+			try {
+				ashWind = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.rough.HotAirBalloon"), "wind",
+					java.lang.invoke.MethodType.methodType(Vec3.class, Level.class, double.class, double.class, double.class));
+			} catch (ReflectiveOperationException | LinkageError e) {
+				ashWind = null;
+			}
+		}
+		if (ashWind != null) {
+			try {
+				Vec3 wind = (Vec3) ashWind.invoke(level, getX(), getY(), getZ());
+				return wind.length() >= ASH_GUST ? wind : null;
+			} catch (Throwable e) {
+				ashWind = null;
+			}
+		}
+		// Kitchen on its own still has occasional, slow-moving gusts rather than ash that can never blow apart.
+		double phase = level.getGameTime() / 700.0 * Mth.TWO_PI + (getX() * 0.8 + getZ() * 0.6) / 90.0 + getY() / 84.0;
+		if (Mth.sin((float) phase) < 0.75F) {
+			return null;
+		}
+		double angle = level.getGameTime() / 9000.0 + getY() * 0.01;
+		return new Vec3(Math.cos(angle), 0.0, Math.sin(angle));
+	}
+
+	/** A direct shove counts too, including gust abilities that push entities rather than using the weather field. */
+	@Override
+	public void push(double x, double y, double z) {
+		if (ashen() && x * x + y * y + z * z > ASH_MOVE_MIN && level() instanceof ServerLevel level) {
+			scatterAshes(level, new Vec3(x, 0.0, z));
+			return;
+		}
+		super.push(x, y, z);
+	}
+
+	/** Break the ashen body into its separate mounds, then remove only the body; the mounds stay to be gathered. */
+	private void scatterAshes(ServerLevel level, Vec3 movement) {
+		if (isRemoved()) {
+			return;
+		}
+		leaveAshPile(level, movement);
+		level.sendParticles(ParticleTypes.ASH, getX(), getY() + 0.2, getZ(), 24, 0.5, 0.15, 0.5, 0.03);
+		level.sendParticles(ParticleTypes.WHITE_ASH, getX(), getY() + 0.2, getZ(), 18, 0.5, 0.15, 0.5, 0.025);
+		play(level, SoundEvents.SAND_BREAK, 1.3F);
+		discard();
+	}
+
 	/**
-	 * A body burned away by fire leaves its ash where it lay, in its shape (Andy: the ash piles "should be larger, more
-	 * in the shape of whatever mob just died"): laid out along the way the body lay, as long as the creature and as broad,
-	 * deepest over the trunk and thinner at the ends (a zombie a body-long streak, a spider a broad patch, a ghast or giant
-	 * a long mound). Each cell is an ash pile of 1-8 layers on solid ground, over air or a plant it covers. Lava burns
-	 * leave nothing: it falls into the lava. Ash in the open blows away in the wind unless it's gathered
-	 * ({@link AshPileBlock}).
+	 * Ash from a disturbed body keeps the creature's rough outline, deepest over the trunk and thinner at the ends, but every
+	 * mound varies in depth and the disturbing motion spreads them a little. Each cell is a 1-8 layer pile on solid ground,
+	 * over air or a plant it covers. Lava burns leave nothing: the body falls into the lava.
 	 */
-	private void leaveAshPile(ServerLevel level) {
+	private void leaveAshPile(ServerLevel level, Vec3 movement) {
 		if (isInLava()) {
 			return;
 		}
@@ -2038,6 +2086,16 @@ public class CorpseEntity extends Entity {
 		int breadth = Mth.clamp(Math.round(Math.min(width, height)), 1, ASH_LONGEST);
 		float yaw = getYRot() * Mth.DEG_TO_RAD;
 		double ax = -Mth.sin(yaw), az = Mth.cos(yaw);
+		double dx = movement.x, dz = movement.z;
+		double motion = Math.sqrt(dx * dx + dz * dz);
+		if (motion <= 0.001) {
+			double angle = random.nextDouble() * Mth.TWO_PI;
+			dx = Math.cos(angle);
+			dz = Math.sin(angle);
+		} else {
+			dx /= motion;
+			dz /= motion;
+		}
 		java.util.Set<BlockPos> done = new java.util.HashSet<>();
 		for (int s = 0; s < length; s++) {
 			// fullest at the middle of the body, thinner at the head and the feet
@@ -2046,16 +2104,17 @@ public class CorpseEntity extends Entity {
 			for (int b = 0; b < breadth; b++) {
 				double across = b - (breadth - 1) / 2.0;
 				float g = breadth == 1 ? 1.0F : 1.0F - 0.3F * (float) Math.abs(across / ((breadth - 1) / 2.0));
-				BlockPos spot = BlockPos.containing(getX() + ax * along - az * across, getY() + 0.1, getZ() + az * along + ax * across);
+				double drift = random.nextDouble() * ASH_SCATTER;
+				double sideways = (random.nextDouble() - 0.5) * 0.45;
+				BlockPos spot = BlockPos.containing(getX() + ax * along - az * across + dx * drift - dz * sideways,
+					getY() + 0.1, getZ() + az * along + ax * across + dz * drift + dx * sideways);
 				if (done.add(spot)) {
-					ash(level, spot, Math.max(1, Math.round(deepest * f * g)));
+					int layers = Math.max(1, Math.round(deepest * f * g * (0.55F + random.nextFloat() * 0.9F)));
+					ash(level, spot, layers);
 				}
 			}
 		}
 	}
-
-	/** The longest a body's ash runs (blocks). */
-	private static final int ASH_LONGEST = 12;
 
 	/** One cell of a body's ash: on solid ground at {@code spot}, or a block lower if it lay on a step. */
 	private static void ash(ServerLevel level, BlockPos spot, int layers) {
@@ -2077,6 +2136,11 @@ public class CorpseEntity extends Entity {
 	}
 
 	private void serverTick(ServerLevel level) {
+		if (ashen()) {
+			// no rotting, reanimating or burning again: only a disturbance turns this body into piles
+			tickAshen(level);
+			return;
+		}
 		tickPress(level);
 		if (tickCount % TAP_CHECK_TICKS == 0) {
 			syncTap();
@@ -2134,9 +2198,6 @@ public class CorpseEntity extends Entity {
 		}
 		if (isOnFire() && burns()) {
 			burnTicks++;
-			if (burnTicks >= BURN_TICKS - SPREAD_WINDOW && burnTicks % SPREAD_EVERY == 0 && carrier() == null) {
-				spreadFire(level);
-			}
 			if (isCreeper()) {
 				if (burnTicks == 1 || burnTicks == CREEPER_FUSE - 30) {
 					// hisses when it catches, and again just before it goes
@@ -2172,15 +2233,21 @@ public class CorpseEntity extends Entity {
 						spawnAtLocation(level, piece, 0.3F);
 					}
 				}
-				leaveAshPile(level);
-				// a player's things don't burn with them: left lying in the ash for good (as when the body's eaten)
+				// a player's things don't burn with them: left lying beside the body for good (as when the body's eaten)
 				for (ItemStack stack : takeHotbar()) {
 					net.minecraft.world.entity.item.ItemEntity dropped = spawnAtLocation(level, stack, 0.3F);
 					if (dropped != null) {
 						dropped.setUnlimitedLifetime();
 					}
 				}
-				discard();
+				// burn out, not up: the smaller ashen body stays until wind, movement or a blow scatters it
+				burnTicks = burnEnd();
+				clearFire();
+				setBurnShrink(1.0F);
+				this.entityData.set(TAP, TAP_NOTHING);
+				if (isInLava()) {
+					discard();
+				}
 				return;
 			}
 		}
@@ -2233,7 +2300,7 @@ public class CorpseEntity extends Entity {
 
 	/** Whether it gets back up if left (a zombie, a skeleton with its bones still in it, a player). */
 	public boolean rises() {
-		return kind == CorpseKind.ZOMBIE || kind == CorpseKind.SKELETON || kind == CorpseKind.PLAYER;
+		return !ashen() && (kind == CorpseKind.ZOMBIE || kind == CorpseKind.SKELETON || kind == CorpseKind.PLAYER);
 	}
 
 	/**
@@ -2289,6 +2356,12 @@ public class CorpseEntity extends Entity {
 		if (hand != InteractionHand.MAIN_HAND) {
 			return InteractionResult.PASS;
 		}
+		if (ashen()) {
+			if (level() instanceof ServerLevel level) {
+				scatterAshes(level, player.getKnownMovement());
+			}
+			return InteractionResult.SUCCESS;
+		}
 		if (isOnFire() && burns()) {
 			// Andy: "a right click should put the fire out": patted out, and given a while before the sun can catch it
 			// again, time enough to drag it into the shade. Put out like a dunked one: its burn starts over if it catches
@@ -2330,6 +2403,11 @@ public class CorpseEntity extends Entity {
 		if (dragger() != null) {
 			// (0.5.31) being dragged: let go of first
 			return InteractionResult.SUCCESS_SERVER;
+		}
+		// a scalpel on a body that died poisoned takes its part (carved, never dropped)
+		InteractionResult carved = PoisonedParts.use(this, level, player, held);
+		if (carved != null) {
+			return carved;
 		}
 		// Andy (2026-11-27): something this small is picked up like any other item, sneaking or not, tapped or held
 		if (held.isEmpty() && hook() == null && handSized()) {
@@ -3605,6 +3683,25 @@ public class CorpseEntity extends Entity {
 		return type != null && (type.builtInRegistryHolder().is(Corpses.FISH_CORPSES) || Corpses.isSmallCritter(type));
 	}
 
+	/** Whether it died poisoned and no scalpel has taken its part yet ({@link PoisonedParts}). */
+	boolean poisonedBody() {
+		return look().contains(PoisonedParts.POISONED_KEY);
+	}
+
+	/** A scalpel has taken its part: it is no longer a poisoned body. */
+	void partTaken() {
+		CompoundTag tag = parse(look());
+		if (tag != null) {
+			tag.remove(PoisonedParts.POISONED_KEY);
+			this.entityData.set(LOOK, tag.toString());
+		}
+	}
+
+	/** Whether the mob was full grown (not a baby); true if it can't be told. A young monster has no organ worth carving. */
+	boolean grown() {
+		return !(rebuild() instanceof LivingEntity mob) || !mob.isBaby();
+	}
+
 	/** (0.5.20) How big the mob was against its kind (a scaled one's scale), 1 if it can't be told. */
 	float bodyScale() {
 		return rebuild() instanceof LivingEntity mob ? mob.getScale() : 1.0F;
@@ -3646,9 +3743,14 @@ public class CorpseEntity extends Entity {
 		return new CorpseData(look(), templates);
 	}
 
-	/** Whether fire takes it: everything but a machine (an iron golem, a robot). */
+	/** Fully burned, but still here: an ashen body rather than a live corpse that can rot, rise or catch again. */
+	public boolean ashen() {
+		return kind.burns() && !isMachine() && burnTicks >= burnEnd();
+	}
+
+	/** Whether fire takes it: everything but a machine (an iron golem, a robot) or a body already burned out. */
 	public boolean burns() {
-		return kind.burns() && !isMachine() && !Wear.frozen(wear());
+		return kind.burns() && !isMachine() && !Wear.frozen(wear()) && !ashen();
 	}
 
 	/** Client: how far it has fallen apart, 0 (whole) to 1 (gone). */
@@ -4116,13 +4218,15 @@ public class CorpseEntity extends Entity {
 	/**
 	 * Andy (2026-11-27, of a dead fly): "Things this small should be picked up as items, there shouldnt be a lift prompt
 	 * for something so light you could grab in hand like any other item". A fish, or a body under {@link #HAND_SIZE} both
-	 * ways (a fly, a cricket, a mouse, a mole, a maggot, a chick), goes straight into your pack on a click of an empty hand
-	 * ({@link #pickUp}): no hold, no drag, no lift. A rabbit, a frog, a chicken or a snake is still taken by the neck. Never
-	 * a player's body, a machine, or a zombie's or skeleton's (those get up again). Worked out once, on either side.
+	 * ways (a fly, a cricket, a mouse, a mole), goes straight into your pack on a click of an empty hand
+	 * ({@link #pickUp}): no hold, no drag, no lift. A rabbit, a frog, a snake or a bird ({@link Corpses#BIRDS}, a chick
+	 * too) is still taken by the neck. Never a player's body, a machine, or a zombie's or skeleton's (those get up again).
+	 * Worked out once, on either side.
 	 */
 	public boolean handSized() {
 		if (handCache == null) {
-			if (kind == CorpseKind.PLAYER || kind == CorpseKind.ZOMBIE || kind == CorpseKind.SKELETON || isPlayerCorpse() || isMachine()) {
+			if (kind == CorpseKind.PLAYER || kind == CorpseKind.ZOMBIE || kind == CorpseKind.SKELETON || isPlayerCorpse() || isMachine()
+				|| Corpses.isBird(sourceType())) {
 				handCache = false;
 			} else if (isFish()) {
 				handCache = true;
@@ -4597,6 +4701,11 @@ public class CorpseEntity extends Entity {
 	public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
 		if (isRemoved() || carrier() != null || Wear.fading(wear())) {
 			return false;
+		}
+		if (ashen()) {
+			Entity sourceEntity = source.getEntity();
+			scatterAshes(level, sourceEntity == null ? Vec3.ZERO : position().subtract(sourceEntity.position()));
+			return true;
 		}
 		if (Wear.frozen(wear())) {
 			// an ice statue: any blow shatters it (fire and the cold only touch it)
@@ -5127,13 +5236,16 @@ public class CorpseEntity extends Entity {
 	protected void readAdditionalSaveData(ValueInput input) {
 		this.entityData.set(LOOK, input.getStringOr("Look", ""));
 		this.kind = CorpseKind.byName(input.getStringOr("Kind", CorpseKind.OTHER.name()));
+		if (this.kind == CorpseKind.FISH && Corpses.isBird(sourceType())) {
+			// a small bird's body saved while it still counted as a critter
+			this.kind = CorpseKind.ANIMAL;
+		}
 		this.loot = new ArrayList<>(input.read("Loot", ItemStack.CODEC.listOf()).orElse(List.of()));
 		this.bones = input.getIntOr("Bones", 0);
 		this.searched = input.getBooleanOr("Searched", false);
 		this.gearWorn = input.getBooleanOr("GearWorn", false);
 		this.chops = input.getIntOr("Chops", 0);
 		this.burnTicks = input.getIntOr("Burned", 0);
-		this.firesLit = input.getIntOr("FiresLit", 0);
 		this.age = input.getIntOr("Age", 0);
 		this.entityData.set(OWNER, input.getStringOr("Owner", ""));
 		this.entityData.set(OWNER_NAME, input.getStringOr("OwnerName", ""));
@@ -5184,6 +5296,7 @@ public class CorpseEntity extends Entity {
 		this.entityData.set(WEAR, input.getIntOr("Wear", 0));
 		this.collapsed = input.getBooleanOr("Collapsed", false);
 		this.lavaBurn = input.getBooleanOr("LavaBurn", false);
+		setBurnShrink(ashen() ? 1.0F : Decay.shrink(Mth.clamp(burnTicks / (float) burnEnd(), 0.0F, 1.0F)));
 		this.strung = input.getLong("Strung").map(BlockPos::of).orElse(null);
 		this.hangSide = input.getDoubleOr("StrungSide", 0.0);
 		if (strung != null) {
@@ -5221,7 +5334,6 @@ public class CorpseEntity extends Entity {
 		output.putBoolean("GearWorn", gearWorn);
 		output.putInt("Chops", chops);
 		output.putInt("Burned", burnTicks);
-		output.putInt("FiresLit", firesLit);
 		output.putInt("Age", age);
 		output.putString("Owner", ownerId());
 		output.putString("OwnerName", ownerName());

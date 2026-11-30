@@ -21,7 +21,8 @@ final class MaggotModel extends EntityModel<BeastState> {
 	// ================================================================================================================
 	// Tuning
 	/** Each maggot in the heap: where it lies (pixels from the middle, x and z), which way it faces (degrees), how far
-	 * it lies up on the others (pixels), and its size (of the old single maggot). Half a block across in all. */
+	 * it lies up on the others (pixels), and its size (of the old single maggot). Half a block across in all, drawn at
+	 * 0.6 of that (MocBeastsClient). */
 	private static final float[][] HEAP = {
 		{-2.6F, -1.4F, 70.0F, 0.0F, 0.45F},
 		{2.3F, -2.1F, -40.0F, 0.0F, 0.42F},

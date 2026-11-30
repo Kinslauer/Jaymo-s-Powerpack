@@ -189,6 +189,10 @@ final class ChatTalk {
 		switch (topic) {
 			case NEWS -> {
 				Component said = Takers.gossip(v, player, random);
+				if (said == null && v.level() instanceof net.minecraft.server.level.ServerLevel here) {
+					// goods gone missing from the town's stores lately
+					said = Theft.missingTalk(here, Theft.lawAt(here, v.blockPosition()), random);
+				}
 				if (said == null) {
 					said = Suspicion.gossip(v, player, random);
 				}

@@ -177,8 +177,10 @@ final class SmokePyroclasm {
 			for (LivingEntity living : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(width, 1.8, width),
 				e -> e.isAlive() && e != owner && !(e instanceof ArmorStand) && !e.isSpectator())) {
 				living.igniteForSeconds(BURN_SECONDS);
-				living.hurtServer(level, owner == null ? level.damageSources().inFire() : level.damageSources().source(
-					net.minecraft.world.damagesource.DamageTypes.IN_FIRE, owner), DAMAGE);
+				// (gore 6) the burning ash cloud unmakes what it kills
+				net.minecraft.world.damagesource.DamageSource burn = owner == null ? level.damageSources().inFire() : level.damageSources().source(
+					net.minecraft.world.damagesource.DamageTypes.IN_FIRE, owner);
+				com.jaymospowers.core.Vaporize.strike(owner instanceof net.minecraft.world.entity.LivingEntity by ? by : null, () -> living.hurtServer(level, burn, DAMAGE));
 				living.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 40, 0), owner);
 			}
 		}

@@ -90,7 +90,8 @@ final class BanditCamps {
 				continue;
 			}
 			BlockPos at = beside(road, i, random);
-			if (!Camps.open(server, level, at) || !covered(level, at) || towerNear(level, at)) {
+			// (none on Mohknee: only its blossom realms and barbarian tribes live there, MohkneeBands)
+			if (com.jaymoskingdoms.seas.Mohknee.on(at.getX(), at.getZ()) || !Camps.open(server, level, at) || !covered(level, at) || towerNear(level, at)) {
 				continue;
 			}
 			int floor = CampBuildings.floor(level, at, Camps.MAX_SPREAD);
@@ -194,6 +195,8 @@ final class BanditCamps {
 		Folk bandit = now == null ? null : KingdomEvents.spawn(level, now, Folk.BARBARIAN);
 		if (bandit != null) {
 			IllagerSites.dress(bandit, id, true);
+			// with MCA, a villager in his place, masked (his camp's villagers are its raiders: Barbarians)
+			McaCompat.handOver(level, bandit);
 		}
 	}
 

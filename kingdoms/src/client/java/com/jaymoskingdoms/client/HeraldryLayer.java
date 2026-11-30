@@ -42,6 +42,11 @@ import org.jspecify.annotations.Nullable;
  * <p>
  * A plate piece's texture is its finish's; cloth is tinted with its dye. A visored helm's visor turns up when it is
  * raised, and a crest (its beast, on a torse in the crest's dye) is lifted to stand on whichever helm is under it.
+ * <p>
+ * Over a Jaymo's Powers costume (Andy, 2026-11-29: "you need to be able to wear harness gear over the costumes ... only
+ * the metal and chain gear") only the metal and mail is drawn ({@link HeraldryArmour#metal}): the cuirass, sabatons,
+ * spaulders, arm harness, gauntlets, cuisses, greaves and the rest, but not the cloth, the hood or the crest (the
+ * costume keeps the head). The costume hides its own trim where they sit ({@link #costumeBands}), so the two don't clip.
  */
 public final class HeraldryLayer<S extends HumanoidRenderState> extends RenderLayer<S, HumanoidModel<S>> {
 	/** How far a raised visor is turned up (radians). */
@@ -126,20 +131,22 @@ public final class HeraldryLayer<S extends HumanoidRenderState> extends RenderLa
 
 	/** From the living renderer's extractRenderState: what {@code entity} has in the harness. */
 	public static void extract(LivingEntity entity, LivingEntityRenderState state) {
-		state.setData(HARNESS, entity.hasAttached(Harness.WORN) ? Harness.worn(entity) : null);
+		state.setData(HARNESS, entity.hasAttached(Harness.WORN) ? com.jaymoskingdoms.HarnessWing.seen(entity) : null);
 		state.setData(WIND, cloakWind(entity));
 	}
 
 	@Override
 	public void submit(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, S state, float yRot, float xRot) {
 		// (what is on so far, innermost first, so the hoods and over-garments are drawn close over it: HarnessFit)
+		// (over a costume, only the metal and mail)
+		boolean costume = PowersCover.costume(state);
 		HarnessFit.Shell shell = new HarnessFit.Shell(foreign(state.headEquipment), foreign(state.chestEquipment), foreign(state.legsEquipment),
 			foreign(state.feetEquipment));
 		Map<String, HarnessFit.Fit> fits = new HashMap<>();
 		state.setData(FITS, fits);
 		for (ItemStack stack : new ItemStack[] {state.feetEquipment, state.chestEquipment, state.headEquipment}) {
 			HeraldryArmour.Piece piece = HeraldryArmour.of(stack);
-			if (piece != null && piece.slot() == null) {
+			if (piece != null && piece.slot() == null && (!costume || HeraldryArmour.metal(piece))) {
 				// (the coat of plates is cloth outside, in its dye; plate covered in cloth the same)
 				draw(poseStack, collector, lightCoords, state, piece.model(), texture(piece, stack), tint(piece, stack));
 				dents(poseStack, collector, lightCoords, state, piece, stack);
@@ -152,6 +159,9 @@ public final class HeraldryLayer<S extends HumanoidRenderState> extends RenderLa
 		}
 		for (Harness.Slot slot : DRAWN) {
 			ItemStack stack = harness.get(slot.ordinal());
+			if (costume && !overCostume(slot, stack)) {
+				continue;
+			}
 			if (slot == Harness.Slot.CREST && HeraldryArmour.regaliaCrown(stack)) {
 				// a ruler's crown over the helm, in its own sheet
 				draw(poseStack, collector, lightCoords, state, CROWN_OVER_HELM, "equipment/humanoid/" + BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath(), -1);
@@ -207,6 +217,112 @@ public final class HeraldryLayer<S extends HumanoidRenderState> extends RenderLa
 		}
 	}
 
+	/** Whether {@code stack}, worn in {@code slot}, is drawn over a costume: metal or mail, and off the head (the costume's). */
+	static boolean overCostume(Harness.Slot slot, ItemStack stack) {
+		return slot != Harness.Slot.HOOD && slot != Harness.Slot.CREST && HeraldryArmour.metal(stack);
+	}
+
+	/** The bones {@link #costumeBands} answers for, in its order. */
+	private static final String[] BAND_BONES = {"body", "right_arm", "left_arm", "right_leg", "left_leg"};
+	/** How high a mail shirt's sheet ({@link UnderArmourLayer}) reaches on each of those bones at the least: the body, the upper arms. */
+	private static final float[][] MAIL_BANDS = {{0.0F, 12.0F}, {-2.0F, 4.0F}, {-2.0F, 4.0F}, null, null};
+	/** Per model, how high its boxes reach on each of {@link #BAND_BONES} ({minY, maxY}, or null for none there). */
+	private static final Map<String, float[][]> MODEL_BANDS = new HashMap<>();
+
+	/**
+	 * For Jaymo's Powers' costume (its {@code CostumeModels}, by reflection): where the metal and mail drawn over a costume
+	 * sits on the player whose render state this is, so the costume hides its own trim there (its pads, bracers, belts,
+	 * boots stand out past the suit and would poke through the plate). Per bone (body, right arm, left arm, right leg,
+	 * left leg), the heights covered as pairs {minY, maxY, minY, maxY...} in the bone's own pixels; null for a bone with
+	 * nothing on it, and null altogether when no costume is worn or nothing metal is drawn over it.
+	 */
+	public static float @Nullable [] @Nullable [] costumeBands(Object state) {
+		if (!(state instanceof HumanoidRenderState humanoid) || !PowersCover.costume(humanoid)) {
+			return null;
+		}
+		List<float[]>[] bands = null;
+		for (ItemStack stack : new ItemStack[] {humanoid.chestEquipment, humanoid.legsEquipment, humanoid.feetEquipment}) {
+			HeraldryArmour.Piece piece = HeraldryArmour.of(stack);
+			if (piece != null && piece.slot() == null && HeraldryArmour.metal(piece)) {
+				bands = addBands(bands, modelBands(piece.model()));
+			}
+		}
+		List<ItemStack> harness = humanoid.getData(HARNESS);
+		if (harness != null) {
+			for (Harness.Slot slot : DRAWN) {
+				ItemStack stack = harness.get(slot.ordinal());
+				if (!overCostume(slot, stack)) {
+					continue;
+				}
+				HeraldryArmour.Piece piece = HeraldryArmour.of(stack);
+				if (slot == Harness.Slot.MAIL) {
+					bands = addBands(bands, MAIL_BANDS);
+				}
+				if (piece != null && !piece.model().isEmpty()) {
+					bands = addBands(bands, modelBands(piece.model()));
+				}
+			}
+		}
+		if (bands == null) {
+			return null;
+		}
+		float[][] out = new float[BAND_BONES.length][];
+		for (int i = 0; i < out.length; i++) {
+			if (bands[i] != null) {
+				out[i] = new float[bands[i].size() * 2];
+				for (int j = 0; j < bands[i].size(); j++) {
+					out[i][j * 2] = bands[i].get(j)[0];
+					out[i][j * 2 + 1] = bands[i].get(j)[1];
+				}
+			}
+		}
+		return out;
+	}
+
+	@SuppressWarnings("unchecked")
+	private static List<float[]>[] addBands(List<float[]> @Nullable [] bands, float @Nullable [] @Nullable [] add) {
+		if (bands == null) {
+			bands = new List[BAND_BONES.length];
+		}
+		if (add != null) {
+			for (int i = 0; i < add.length; i++) {
+				if (add[i] != null) {
+					if (bands[i] == null) {
+						bands[i] = new java.util.ArrayList<>();
+					}
+					bands[i].add(add[i]);
+				}
+			}
+		}
+		return bands;
+	}
+
+	/** How high {@code model}'s boxes reach on each of {@link #BAND_BONES} (read once); null for a model the mod doesn't have. */
+	private static float @Nullable [] @Nullable [] modelBands(String model) {
+		if (MISSING.contains(model)) {
+			return null;
+		}
+		return MODEL_BANDS.computeIfAbsent(model, name -> {
+			BbModel bb;
+			try {
+				bb = MODELS.computeIfAbsent(name, n -> BbModel.load(JaymosKingdoms.MOD_ID, n));
+			} catch (IllegalStateException e) {
+				MISSING.add(name);
+				return null;
+			}
+			float[][] out = new float[BAND_BONES.length][];
+			BONES.forEach((piece, bone) -> {
+				float[] box = bb.bounds(piece);
+				for (int i = 0; box != null && i < BAND_BONES.length; i++) {
+					if (BAND_BONES[i].equals(bone)) {
+						out[i] = out[i] == null ? new float[] {box[2], box[3]} : new float[] {Math.min(out[i][0], box[2]), Math.max(out[i][1], box[3])};
+					}
+				}
+			});
+			return out;
+		});
+	}
+
 	/**
 	 * (Harness 5) Plate shows its wear: past {@link #DENTED} of its durability gone it is dented and scratched, past
 	 * {@link #BATTERED} badly (the generator's {@code heraldry_PIECE_dents1} and {@code _dents2}, over any finish).
@@ -227,7 +343,7 @@ public final class HeraldryLayer<S extends HumanoidRenderState> extends RenderLa
 		if (!entity.hasAttached(Harness.WORN)) {
 			return null;
 		}
-		HeraldryArmour.Piece piece = HeraldryArmour.of(Harness.worn(entity).get(Harness.Slot.OVER.ordinal()));
+		HeraldryArmour.Piece piece = HeraldryArmour.of(com.jaymoskingdoms.HarnessWing.seen(entity).get(Harness.Slot.OVER.ordinal()));
 		if (piece == null || !piece.model().endsWith("cloak")) {
 			return null;
 		}

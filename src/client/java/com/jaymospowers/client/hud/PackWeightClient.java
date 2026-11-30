@@ -39,7 +39,7 @@ public final class PackWeightClient {
 			lines.add(line.copy().withStyle(ChatFormatting.DARK_GRAY));
 		});
 		ScreenEvents.AFTER_INIT.register((minecraft, screen, width, height) -> {
-			if (screen instanceof InventoryScreen) {
+			if (screen instanceof InventoryScreen || screen instanceof com.jaymospowers.client.baubles.BaublesScreen) {
 				ScreenEvents.afterExtract(screen).register((s, graphics, mouseX, mouseY, delta) -> {
 					LocalPlayer player = Minecraft.getInstance().player;
 					PackWeight.Load load = player == null ? null : PackWeight.load(player);

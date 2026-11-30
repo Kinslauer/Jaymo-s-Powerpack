@@ -79,6 +79,17 @@ public final class CostumeNet {
 	}
 
 	/** (0.12.3) Client → server: the mask key (or the designer's Mask button): the costume's head piece off / on. */
+	/** Client → server: mend the worn costume at the table at {@code pos} ({@link CostumeWear#mendAtTable}). */
+	public record Mend(BlockPos pos) implements CustomPacketPayload {
+		public static final Type<Mend> TYPE = new Type<>(JaymosPowers.id("costume_mend"));
+		public static final StreamCodec<ByteBuf, Mend> CODEC = BlockPos.STREAM_CODEC.map(Mend::new, Mend::pos);
+
+		@Override
+		public Type<Mend> type() {
+			return TYPE;
+		}
+	}
+
 	public record ToggleMask() implements CustomPacketPayload {
 		public static final Type<ToggleMask> TYPE = new Type<>(JaymosPowers.id("costume_toggle_mask"));
 		public static final StreamCodec<ByteBuf, ToggleMask> CODEC = StreamCodec.unit(new ToggleMask());
@@ -116,6 +127,12 @@ public final class CostumeNet {
 		PayloadTypeRegistry.serverboundPlay().register(Sew.TYPE, Sew.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(TakeOff.TYPE, TakeOff.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(ToggleMask.TYPE, ToggleMask.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Mend.TYPE, Mend.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(Mend.TYPE, (payload, ctx) -> {
+			if (atTable(ctx.player(), payload.pos())) {
+				CostumeWear.mendAtTable(ctx.player());
+			}
+		});
 		ServerPlayNetworking.registerGlobalReceiver(ToggleMask.TYPE, (payload, ctx) -> Costume.toggleMask(ctx.player()));
 		ServerPlayNetworking.registerGlobalReceiver(Sew.TYPE, (payload, ctx) -> sew(ctx.player(), payload.pos(), payload.design()));
 		ServerPlayNetworking.registerGlobalReceiver(TakeOff.TYPE, (payload, ctx) -> {
@@ -180,7 +197,8 @@ public final class CostumeNet {
 		if (!atTable(player, pos)) {
 			return;
 		}
-		CostumeDesign design = raw.sanitized();
+		// (sewn new: whole cloth, whatever the client sent)
+		CostumeDesign design = raw.sanitized().fresh();
 		if (!CostumeSets.allowed(player, design)) {
 			// (0.11.78) a power's set is only sewn by someone with that power
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.costume.not_your_set"));
@@ -203,7 +221,7 @@ public final class CostumeNet {
 		player.sendOverlayMessage(Component.translatable("message.jaymospowers.costume.sewn", CostumeItem.label(design)));
 	}
 
-	private static void take(ServerPlayer player, Need need) {
+	static void take(ServerPlayer player, Need need) {
 		int left = need.count();
 		NonNullList<ItemStack> items = player.getInventory().getNonEquipmentItems();
 		for (int i = 0; i < items.size() && left > 0; i++) {
