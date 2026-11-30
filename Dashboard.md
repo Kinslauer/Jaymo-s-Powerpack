@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-11-30 05:40). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-30 06:08). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -47,6 +47,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2427 Fire Aspect blades cauterize: seared cuts and flames, not blood (Powers, 2026-11-30)
 - [ ] #2426 Severed limbs lie flat and come up with one click (Powers, 2026-11-30)
 - [ ] #2425 Holding someone draws its bar; speed widens the view half as much (Powers, 2026-11-30)
 - [ ] #2424 Time Flow loops; the evasive breaks it (Powers, 2026-11-30)
@@ -106,12 +107,11 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2359 Shift + Left Alt zooms for real, and no dash while prone (Powers, 2026-11-28)
 - [ ] #2358 Cross-section cut faces on severed limbs, necks and waist halvings (Powers, 2026-11-28)
 - [ ] #2357 A shield on F is held up in front again; shield bash and bang are back, and bash works bare-handed (Powers, 2026-11-28)
-- [ ] #2356 Hunter's Road 4 - the drowned, hags and fog models, textures and animations (Kingdoms, 2026-11-28)
-- …and 774 older ones.
+- …and 775 older ones.
 
 ## Health
 
-2 problems in the notes: [[Health]].
+6 problems in the notes: [[Health]].
 
 ## Last week
 
