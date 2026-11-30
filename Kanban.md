@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-11-30 05:40). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-30 06:12). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -26,13 +26,13 @@ kanban-plugin: board
 - [ ] [[Inbox/structures-5-faction-table|structures-5-faction-table]] · for 💻 Odysseus · #2216 · changes · fixing review notes
 - [ ] [[Inbox/structures-6-stable-mine-farm|structures-6-stable-mine-farm]] · for 💻 Odysseus · #2217 · changes · fixing review notes
 - [ ] [[Inbox/blastfx-4|blastfx-4]] · 💻 Odysseus · claimed
-- [ ] [[Inbox/hunters-road-3|hunters-road-3]] · 💻 Odysseus · claimed
 - [ ] [[Agents/hud-declutter|hud-declutter]] · 💻 Odysseus · running
 
 
 ## In review
 
 - [ ] [[Inbox/underground-stoneborn-goblin-villages|underground-stoneborn-goblin-villages]] · codex · #2249 · in-review
+- [ ] [[Inbox/hunters-road-3|hunters-road-3]] · 💻 Odysseus · #2428 · in-review
 
 
 ## Needs Andy
