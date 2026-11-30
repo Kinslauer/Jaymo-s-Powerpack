@@ -9989,3 +9989,16 @@ strongest forms".
   one. Only you see it; it takes the place of the white flash for you, which others still see. Your ping is allowed for. The rules
   of the counter haven't changed. `power/chrono/ChronoFlow` (`MARKS`), `client/power/chrono/ChronoPromptMarks`.
 - Built; not played.
+
+## 0.29.2 (2026-11-30): Holding someone draws its bar; speed widens the view half as much (#2425)
+
+- **Holding a foe** (sneak + use, `Seize`): the hold's countdown was still a line of text, `Holding [===---]`, on the action bar. It is now the drawn bar under the crosshair that lifting, reviving and takedowns use, in gold, "Holding <name>" under it. It doesn't lock your hands, so your blows still land.
+- **Speed and the view** (`SpeedFovMixin`): whatever makes you fast (Overclock, Velocity, Speed, Wind's and the Rig's flight) widens the view half as much, and at most by 25% where it was 50%. Plain sprinting, creative flight, bows and zooms look as before.
+- Built; not played.
+
+## 0.29.3 (2026-11-30): Severed limbs lie flat and come up with one click (#2426)
+
+- **Lying flat**: a head, limb or half a body is drawn from the real size of that part of that body, with its lowest side on the ground, so none sinks in or hovers. A limb comes to rest on a face, turns clear of walls and edges, and lies on top of thin snow (SeveredPartRenderer, SeveredMeasure, SeveredPart). GeckoLib mobs' parts still use a guessed size.
+- **Not stuck**: a part that ends up inside a block (let go in a wall, a block set on it, a client a hair into the ground) is moved to the nearest room. One nailed to a wall falls when the wall goes.
+- **Instant pick up**: one right-click, whatever is in hand unless it has a held use of its own (a shield, a bow, food). Its box is easier to hit and an empty hand reaches it through grass. A part just dropped can be taken again almost at once. Lifting whole bodies still takes a hold (Carry).
+- Built; not played.
