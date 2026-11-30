@@ -200,7 +200,7 @@ public final class BoxingTraining {
 	 * toward the task set for the style they box in (its kind). Kingdoms reports its own folk; one death counts once.
 	 */
 	public static void fistKill(ServerPlayer player, LivingEntity victim, String kind) {
-		if (!BoxingGear.isGear(player.getMainHandItem())) {
+		if (!BoxingGear.isGear(com.jaymospowers.baubles.HandPlace.main(player))) {
 			return;
 		}
 		Boxing.Style learning = learning(player);

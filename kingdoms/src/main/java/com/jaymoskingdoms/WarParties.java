@@ -142,8 +142,12 @@ final class WarParties {
 		boolean lull, siegeOver, siegeEnded, muster;
 		long waveAt;
 		@Nullable BlockPos camp;
-		/** Supplies drawn from nearby camps during the muster period; each reinforcement costs 10. */
-		int supply;
+		/**
+		 * Supplies drawn from the raider camps near its goal during the muster ({@link Sieges}); -1 while no camp has supplied
+		 * it (its reinforcements come as they always have). The camps that gave, so one cleared mid-siege weakens it.
+		 */
+		int supply = -1;
+		final List<Integer> supplyCamps = new ArrayList<>();
 		final Map<UUID, Integer> sides = new HashMap<>();
 		/** (am-warchest) The guards the besieged's war chest took on, the gate it shut (place, block), what the siege broke (place, what stood). */
 		final List<UUID> levies = new ArrayList<>();
@@ -396,7 +400,8 @@ final class WarParties {
 	 * people (Andy, retiring the folk), else a folk.
 	 */
 	static @Nullable Worker soldier(ServerLevel level, Faction from, BlockPos at, float yaw, BlockPos goal) {
-		if (from.type().isRealm()) {
+		// ((a village's soldiers too: Andy, "all humanoid mobs that arent bosse should be mca"))
+		if (from.type().isRealm() || from.type() == FactionType.VILLAGE) {
 			Worker w = McaCompat.escort(level, from, at, yaw, TASK, Raids.RAID_HOME_RADIUS);
 			if (w != null) {
 				w.mob().setHomeTo(goal, Raids.RAID_HOME_RADIUS);
@@ -522,14 +527,14 @@ final class WarParties {
 		return new Joined(false, Component.translatable("message.jaymoskingdoms.war.join_none", mine.name()));
 	}
 
-	/** Its siege over, a party with players in it takes the enemy's riches: all of its treasury and goods from its storehouse.
-	 * The defender is routed: its faction falls, its people scatter, and its land goes to the victor. */
+	/**
+	 * Its siege over, a party with players in it takes the enemy's riches: all of its treasury, and (with a cart to haul
+	 * them) everything in its storehouse (Andy: "their resources go to the victor"). The town's guards are routed.
+	 */
 	private static void seize(ServerLevel level, Party party, Faction target) {
 		party.sacked = true;
 		MinecraftServer server = level.getServer();
-		Faction from = Factions.get(server, party.faction);
 		boolean cart = cart(level, party) != null;
-		// Victor takes ALL treasury and storage
 		long silver = target.treasury();
 		if (silver > 0) {
 			Factions.update(server, target.id(), f -> f.withTreasury(0L));
@@ -548,15 +553,8 @@ final class WarParties {
 		}
 		tellPlayers(level, party, Component.translatable(cart ? "message.jaymoskingdoms.war.seized" : "message.jaymoskingdoms.war.seized_no_cart",
 			target.name(), silver, goods).withStyle(ChatFormatting.GOLD));
-		// Defender is routed: faction falls, people scatter, land goes to victor
-		if (from != null) {
-			// Transfer land claims
-			KingdomEvents.transferLand(server, target, from);
-			// Rout the defenders' soldiers (they flee, can be caught)
-			Sieges.routDefender(level, target, from);
-		}
-		// Mark target as fallen
-		Factions.update(server, target.id(), f -> f.withFallen(true));
+		// the town's guards break and run from the victors (the land goes by the banner on the seat, as it always has)
+		Sieges.routDefender(level, party, target);
 		// (0.7.530) the sacked town is in trouble
 		TownTroubles.event(server, target.id(), TownTroubles.WAR, Integer.toString(party.faction));
 		// (0.5.29) a warlord's war-party decree done

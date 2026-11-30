@@ -1,0 +1,17 @@
+{
+  "faint.jaymoskingdoms.empty.soft.0": "You fainted, %1$s. You need food and water, and I've nothing on me. Get to a kitchen, please.",
+  "faint.jaymoskingdoms.empty.soft.1": "You dropped where you stood, poor thing. I've nothing to give you. Go and eat something.",
+  "faint.jaymoskingdoms.empty.plain.0": "You passed out, %1$s. I've nothing on me. Go find a meal and a drink.",
+  "faint.jaymoskingdoms.empty.plain.1": "You fainted. My pockets are empty, so go see to yourself.",
+  "faint.jaymoskingdoms.empty.hard.0": "You fainted, %1$s. Don't look at me, I've nothing. Feed yourself.",
+  "faint.jaymoskingdoms.empty.hard.1": "Out cold in the road. I've nothing for you. Go and eat.",
+  "faint.jaymoskingdoms.lent.ask.soft": "%1$s, when you're done with my waterskin, could I have it back?",
+  "faint.jaymoskingdoms.lent.ask.plain": "I'll have my waterskin back when you're done with it, %1$s.",
+  "faint.jaymoskingdoms.lent.ask.hard": "My waterskin, %1$s. Hand it back.",
+  "faint.jaymoskingdoms.lent.walk_off.soft": "Oh, %1$s, wait! That's my waterskin.",
+  "faint.jaymoskingdoms.lent.walk_off.plain": "Hey, %1$s! You've still got my waterskin.",
+  "faint.jaymoskingdoms.lent.walk_off.hard": "Oi! Thief! That's my waterskin, %1$s!",
+  "faint.jaymoskingdoms.lent.thanks.soft": "Thank you, %1$s. Mind you keep drinking now.",
+  "faint.jaymoskingdoms.lent.thanks.plain": "Thanks. Keep a skin of your own next time.",
+  "faint.jaymoskingdoms.lent.thanks.hard": "About time. Get your own next time."
+}

@@ -304,19 +304,24 @@ hostile to everything.
 
 ## 0.8.0: Time Flow (the Z mode of a Timeless, corrupted Chrono)
 
-### Sets of four (`ChronoFlow.land`)
-- The existing combo counter splits landed blows into sets of four (`SET_SIZE`).
-- **Blows 1–3** do no push and no lift. Even the hit's own vanilla knockback is undone: horizontal motion is zeroed.
+### The loop (`ChronoFlow.land`)
+- Andy (2026-11-30): "time flow should infinite loop as well". There are no sets of four any more.
+- **Every blow** does no push and no lift. Even the hit's own vanilla knockback is undone: horizontal motion is zeroed.
   Each blow **stuns** the target for `STUN_TICKS` (15), refreshed on every hit.
   - The stun is the synced attachment `jaymospowers:chrono_flow_stun` (`ChronoFlow.STUN`, the game time it ends).
     It lives in `ChronoFlow`, which is already listed in `JaymosPowers.registerAttachments()`.
   - **Mobs:** `ChronoMobStunMixin` cancels `Mob.serverAiStep` (goals, navigation, move control), stops the path and
     zeroes the walk inputs. Gravity and thrown motion still apply.
   - **Players:** `ChronoStunInputMixin` (client, on `KeyboardInput.tick`) empties their movement keys and jump, the
-    same way Gravity's held stun does.
+    same way Gravity's held stun does. Their attacks are dead too: the attack key, Combo Clash's string (its M1 hook) and
+    any melee blow landing (`ChronoFlow.allowDamage`). Arrows already loosed, explosions and thorns still hurt.
   - The old 20-tick Slowness on every blow is gone; the stun replaces it.
-- **Blow 4** is the finisher: the style's full push ×`FINISHER_PUSH` (1.3) plus its lift (uppercut, kick). It ends
-  the stun so the target flies, with an extra crit sound and a sweep puff.
+- **The way out** for a player is Combo Clash's evasive ("thats how players can break combos"). Each blow fills the struck
+  player's meter by what a Combo Clash blow does (a whole barrage counts once). Alt in the stun with it full throws the
+  evasive, ends the stun, and no Time Flow blow or stun touches them for `ESCAPE_TICKS` (12) (`ChronoFlow.escape`). With
+  the meter short, Alt does nothing in the stun. It works with combat mode off too (`ChronoFlow.Escape`).
+- Without Combo Clash there's no meter: a player is thrown by every fourth blow, as everyone used to be (`SET_SIZE`,
+  `FINISHER_PUSH`). Mobs have no way out but a boss's resistances.
 - Counters always push with their own riposte (0.7, no ×1.3). They still count as landed blows for the combo.
 - Other systems can call **`ChronoFlow.stunned(LivingEntity)`**. It works on both sides, since the stun is synced.
 

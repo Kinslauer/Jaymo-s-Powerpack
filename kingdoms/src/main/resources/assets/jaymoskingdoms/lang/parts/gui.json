@@ -195,6 +195,7 @@
   "gui.jaymoskingdoms.heritage.variants.and": " and ",
   "gui.button.way.changer": "A Money Changer",
   "gui.button.way.emeralds": "Who Takes Emeralds",
+  "gui.button.way.news": "What's New",
   "gui.button.act.money": "Ask about Money",
   "gui.button.act.rite": "Leaving Rite",
   "gui.jaymoskingdoms.rite.title": "Leaving Rite",
@@ -239,5 +240,6 @@
   "gui.jaymoskingdoms.desk.sent": "Your envoy sets out.",
   "gui.jaymoskingdoms.desk.renounced": "The treaty is torn up.",
   "gui.jaymoskingdoms.desk.vassal": "%s answers to its overlord, who treats for it.",
-  "gui.jaymoskingdoms.desk.close": "Close"
+  "gui.jaymoskingdoms.desk.close": "Close",
+  "gui.button.costume_mend": "Mend My Costume"
 }

@@ -3,8 +3,6 @@ package com.jaymospowers.power.chrono.future;
 import com.jaymospowers.rig.Rig;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -35,6 +33,8 @@ import net.minecraft.world.phys.Vec3;
  * the whole squad. They fight the Omens (the city's own last pilots) as well, and the Omens fight them back.
  * <p>The Rig they wear stays on them (it doesn't drop); a beaten trooper leaves some Rig Salvage, the same as the
  * Dead Rigs in the ruins, which are troopers who fell.
+ * <p>This is the trooper's old body, made only without MCA (or Jaymo's Kingdoms): with them every trooper is one of MCA's
+ * people of the Frostborn blood, driven the same way by {@link FutureTroopers}.
  */
 public class FutureTrooper extends PathfinderMob implements RangedAttackMob {
 	static final double HEALTH = 34.0, DAMAGE = 4.0, SPEED = 0.3, FOLLOW = 40.0;
@@ -43,6 +43,8 @@ public class FutureTrooper extends PathfinderMob implements RangedAttackMob {
 	static final int BLAST_MIN = 30, BLAST_MAX = 50;
 	/** The thrusters catch a fall faster than this (blocks a tick). */
 	static final double FALL_CAP = -0.28;
+	/** The share of troopers in Hail plate. */
+	static final float HAIL_SHARE = 0.8F;
 	/** What a beaten trooper leaves: Rig Salvage, this many at most, this often. */
 	static final float SALVAGE_CHANCE = 0.35F;
 	static final int SALVAGE_MAX = 2;
@@ -84,34 +86,19 @@ public class FutureTrooper extends PathfinderMob implements RangedAttackMob {
 			(target, level) -> hostileTo(target)));
 	}
 
-	/** Sent out by {@link FutureMachines}: the whole Rig, worn and kept. */
+	/**
+	 * Sent out by {@link FutureMachines}: the whole Rig, worn and kept. Most wear the Frostborn's own white Hail plate
+	 * (Andy: "the future frostborn should primarily use Hail Rigs"); the rest the standard suit.
+	 */
 	public void outfit() {
-		for (Rig.Piece piece : Rig.Piece.values()) {
-			setItemSlot(piece.slot, new ItemStack(piece.item()));
-			setDropChance(piece.slot, 0.0F);
-		}
+		FutureTroopers.outfit(this, getRandom());
 	}
 
 	/** The palm blast, the Rig's own: an instant beam from the right palm. */
 	@Override
 	public void performRangedAttack(LivingEntity target, float power) {
-		if (!(level() instanceof ServerLevel level)) {
-			return;
-		}
-		Vec3 from = getEyePosition().add(getLookAngle().scale(0.6)).add(0.0, -0.35, 0.0);
-		Vec3 end = target.getBoundingBox().getCenter();
-		double length = from.distanceTo(end);
-		Vec3 dir = end.subtract(from).normalize();
-		for (double d = 0.0; d < length; d += 0.5) {
-			Vec3 p = from.add(dir.scale(d));
-			level.sendParticles(ParticleTypes.ELECTRIC_SPARK, p.x, p.y, p.z, 1, 0.02, 0.02, 0.02, 0.0);
-		}
-		level.sendParticles(ParticleTypes.END_ROD, end.x, end.y, end.z, 8, 0.15, 0.15, 0.15, 0.08);
-		level.playSound(null, getX(), getY(), getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.HOSTILE, 0.8F, 1.9F);
-		DamageSource source = level.damageSources().mobAttack(this);
-		if (target.hurtServer(level, source, BLAST_DAMAGE)) {
-			target.knockback(BLAST_KNOCKBACK, -dir.x, -dir.z, source, BLAST_DAMAGE);
-			target.syncVelocity = true;
+		if (level() instanceof ServerLevel level) {
+			FutureTroopers.blast(level, this, target);
 		}
 	}
 

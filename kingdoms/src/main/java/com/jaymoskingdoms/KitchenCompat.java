@@ -30,6 +30,8 @@ public final class KitchenCompat {
 	private static final @Nullable Method SEASON_NAME, DAY_OF_YEAR, TEMPERATE;
 	/** For the Unburied coming apart: Kitchen's {@code CorpseEntity.spill(Vec3)}, a body let fall turning over as it drops. */
 	private static final @Nullable Method SPILL;
+	/** For the flies: Kitchen's {@code CorpseEntity.decayTicks()}, how long a body has lain rotting (saved with it). */
+	private static final @Nullable Method DECAY_TICKS;
 
 	static {
 		Class<?> corpse = null;
@@ -121,6 +123,15 @@ public final class KitchenCompat {
 			}
 		}
 		SPILL = spill;
+		Method decayTicks = null;
+		if (corpse != null) {
+			try {
+				decayTicks = corpse.getMethod("decayTicks");
+			} catch (ReflectiveOperationException e) {
+				JaymosKingdoms.LOGGER.warn("Jaymo's Kitchen is too old to tell how long a body has rotted; flies go by its death instead: {}", e.toString());
+			}
+		}
+		DECAY_TICKS = decayTicks;
 		DAY_OF_YEAR = dayOfYear;
 		TEMPERATE = temperate;
 	}
@@ -346,11 +357,6 @@ public final class KitchenCompat {
 			// a warmed or chilled dish keeps the body so for a while, and a dome of force keeps the weather off it
 			bodyHeat.getMethod("addWeather", java.util.function.ToDoubleFunction.class)
 				.invoke(null, (java.util.function.ToDoubleFunction<net.minecraft.server.level.ServerPlayer>) Cantrips::bodyHeat);
-			// (ff-heat) the heat off Peterwolf's forest fire, when it's in the pack (ForestFireCompat)
-			if (ForestFireCompat.LOADED) {
-				bodyHeat.getMethod("addWeather", java.util.function.ToDoubleFunction.class)
-					.invoke(null, (java.util.function.ToDoubleFunction<net.minecraft.server.level.ServerPlayer>) ForestFireCompat::bodyHeat);
-			}
 			bodyHeat.getMethod("addTemperate", java.util.function.Predicate.class)
 				.invoke(null, (java.util.function.Predicate<net.minecraft.world.entity.player.Player>) CampSpells::domed);
 		} catch (ReflectiveOperationException e) {
@@ -417,8 +423,77 @@ public final class KitchenCompat {
 		}
 	}
 
+	/** Whether {@code player} drinks fire, not water (Kitchen's Emberborn hook); false without Kitchen. */
+	static boolean fireDrinker(net.minecraft.world.entity.player.Player player) {
+		try {
+			return (boolean) Class.forName("com.jaymoskitchen.climate.Thirst").getMethod("fireDrinker", net.minecraft.world.entity.player.Player.class)
+				.invoke(null, player);
+		} catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+			return false;
+		}
+	}
+
+	/** Whether {@code stack} is one of Kitchen's waterskins (any tier, full or empty). */
+	static boolean waterskin(net.minecraft.world.item.ItemStack stack) {
+		return !stack.isEmpty() && stack.getItem().getClass().getName().equals("com.jaymoskitchen.climate.WaterskinItem");
+	}
+
+	/** The sips left in a Kitchen waterskin (the first part of its {@code jaymoskitchen:waterskin_water}); 0 if none or not one. */
+	@SuppressWarnings({"unchecked", "rawtypes"})
+	static int waterskinSips(net.minecraft.world.item.ItemStack stack) {
+		if (!waterskin(stack)) {
+			return 0;
+		}
+		try {
+			net.minecraft.core.component.DataComponentType type = net.minecraft.core.registries.BuiltInRegistries.DATA_COMPONENT_TYPE
+				.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath(MOD, "waterskin_water"));
+			Object water = type == null ? null : stack.get(type);
+			if (water == null) {
+				return 0;
+			}
+			Object sips = water.getClass().getRecordComponents()[0].getAccessor().invoke(water);
+			return sips instanceof Integer n ? n : 0;
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return 0;
+		}
+	}
+
+	/** Whether {@code stack} is a bottle of Kitchen's clean (boiled) water. */
+	static boolean cleanWater(net.minecraft.world.item.ItemStack stack) {
+		return !stack.isEmpty() && net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem())
+			.equals(net.minecraft.resources.Identifier.fromNamespaceAndPath(MOD, "clean_water"));
+	}
+
+	/**
+	 * A villager's own leather waterskin, filled with clean water (Kitchen's {@code WaterskinItem.Water(sips, clean)});
+	 * empty without Kitchen.
+	 */
+	@SuppressWarnings({"unchecked", "rawtypes"})
+	static net.minecraft.world.item.ItemStack filledWaterskin() {
+		if (!FabricLoader.getInstance().isModLoaded(MOD)) {
+			return net.minecraft.world.item.ItemStack.EMPTY;
+		}
+		try {
+			net.minecraft.world.item.Item item = net.minecraft.core.registries.BuiltInRegistries.ITEM
+				.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath(MOD, "waterskin_leather"));
+			net.minecraft.core.component.DataComponentType type = net.minecraft.core.registries.BuiltInRegistries.DATA_COMPONENT_TYPE
+				.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath(MOD, "waterskin_water"));
+			if (item == null || type == null || item == net.minecraft.world.item.Items.AIR) {
+				return net.minecraft.world.item.ItemStack.EMPTY;
+			}
+			net.minecraft.world.item.ItemStack stack = new net.minecraft.world.item.ItemStack(item);
+			int sips = (int) item.getClass().getMethod("maxSips").invoke(item);
+			Object water = Class.forName("com.jaymoskitchen.climate.WaterskinItem$Water").getConstructor(int.class, boolean.class).newInstance(sips, true);
+			stack.set(type, water);
+			return stack;
+		} catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+			JaymosKingdoms.LOGGER.debug("Kitchen's waterskin couldn't be made: {}", e.toString());
+			return net.minecraft.world.item.ItemStack.EMPTY;
+		}
+	}
+
 	/** (0.7.312) Any Kitchen corpse. */
-	static boolean isCorpse(Entity entity) {
+	public static boolean isCorpse(Entity entity) {
 		return CORPSE != null && CORPSE.isInstance(entity);
 	}
 
@@ -831,8 +906,16 @@ public final class KitchenCompat {
 	}
 
 	/** (0.7.132) Ticks since it died (very large for a body that was lying there before a reload). */
-	static long sinceDeath(Entity corpse) {
+	public static long sinceDeath(Entity corpse) {
 		return call(SINCE_DEATH, corpse) instanceof Long ticks ? ticks : Long.MAX_VALUE;
+	}
+
+	/**
+	 * Ticks the body has lain decaying (Kitchen's rot clock: kept with the body over a reload, and still while it is kept
+	 * fresh, hung or frozen). A Kitchen too old for it: {@link #sinceDeath}.
+	 */
+	public static long decayTicks(Entity corpse) {
+		return call(DECAY_TICKS, corpse) instanceof Integer ticks ? ticks : sinceDeath(corpse);
 	}
 
 	/** (0.7.132) The body {@code player} is carrying in their arms, if any. */
@@ -1091,7 +1174,7 @@ public final class KitchenCompat {
 
 	// ---- (0.7.481) Kitchen 0.5.51's butchery: blood grates and bottled blood --------------------------------------------
 
-	private static @Nullable Method drawGrates, addOnDrink;
+	private static @Nullable Method drawGrates, addOnDrink, addOnDrinkBottle, filledBottle, bottleDonor, bottleDonorId, bottleTaste, bottleGreat;
 	private static boolean lookedForButchery;
 
 	private static void butchery() {
@@ -1109,7 +1192,98 @@ public final class KitchenCompat {
 			addOnDrink = butchery.getMethod("addOnDrink", java.util.function.Predicate.class);
 		} catch (ReflectiveOperationException | LinkageError e) {
 			JaymosKingdoms.LOGGER.debug("Jaymo's Kitchen has no blood grates (older Kitchen?)", e);
+			return;
 		}
+		// a bottle that remembers whose blood it is (an older Kitchen has none: its bottles stay plain)
+		try {
+			Class<?> butchery = Class.forName("com.jaymoskitchen.butchery.Butchery");
+			Class<?> bottle = Class.forName("com.jaymoskitchen.butchery.BloodBottleItem");
+			Class<?> stack = net.minecraft.world.item.ItemStack.class;
+			addOnDrinkBottle = butchery.getMethod("addOnDrinkBottle", java.util.function.BiPredicate.class);
+			filledBottle = butchery.getMethod("filledBottle", String.class, java.util.UUID.class, String.class, boolean.class);
+			bottleDonor = bottle.getMethod("donor", stack);
+			bottleDonorId = bottle.getMethod("donorId", stack);
+			bottleTaste = bottle.getMethod("taste", stack);
+			bottleGreat = bottle.getMethod("great", stack);
+		} catch (ReflectiveOperationException | LinkageError e) {
+			addOnDrinkBottle = null;
+			filledBottle = null;
+			JaymosKingdoms.LOGGER.debug("Jaymo's Kitchen's bottles don't remember their donors (older Kitchen?)", e);
+		}
+	}
+
+	/** What a bottle of Kitchen's blood remembers: whose it is (name, who), its taste key ("" for none) and whether they were great. */
+	record BottleBlood(String donor, java.util.@Nullable UUID id, String taste, boolean great) {
+	}
+
+	/**
+	 * A bottle of {@code name}'s blood (Kitchen's blood bottle, filled from someone), or an empty stack when Kitchen is missing or
+	 * too old to have one.
+	 */
+	static net.minecraft.world.item.ItemStack filledBottle(String name, java.util.@Nullable UUID id, String taste, boolean great) {
+		butchery();
+		if (filledBottle == null) {
+			return net.minecraft.world.item.ItemStack.EMPTY;
+		}
+		try {
+			return (net.minecraft.world.item.ItemStack)filledBottle.invoke(null, name, id, taste, great);
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return net.minecraft.world.item.ItemStack.EMPTY;
+		}
+	}
+
+	/** What {@code stack} (a bottle of Kitchen's blood) remembers of its donor, or null for a bottle from a grate or anything else. */
+	static @Nullable BottleBlood bottleBlood(net.minecraft.world.item.ItemStack stack) {
+		butchery();
+		if (bottleDonor == null || bottleDonorId == null || bottleTaste == null || bottleGreat == null || stack.isEmpty()) {
+			return null;
+		}
+		try {
+			String donor = (String)bottleDonor.invoke(null, stack);
+			if (donor.isEmpty()) {
+				return null;
+			}
+			return new BottleBlood(donor, (java.util.UUID)bottleDonorId.invoke(null, stack), (String)bottleTaste.invoke(null, stack),
+				(boolean)bottleGreat.invoke(null, stack));
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return null;
+		}
+	}
+
+	/**
+	 * Whoever {@code hook} says has a use for a bottle of Kitchen's blood drinks it without retching; the hook is given the
+	 * bottle, so it can read whose blood it is. False (and nothing hooked) with a Kitchen that doesn't pass the bottle on.
+	 */
+	static boolean onBloodBottleDrunk(java.util.function.BiPredicate<net.minecraft.server.level.ServerPlayer, net.minecraft.world.item.ItemStack> hook) {
+		butchery();
+		if (addOnDrinkBottle == null) {
+			return false;
+		}
+		try {
+			addOnDrinkBottle.invoke(null, hook);
+			return true;
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			JaymosKingdoms.LOGGER.debug("Couldn't hook Kitchen's bottled blood: {}", e.toString());
+			return false;
+		}
+	}
+
+	/** One more reason the winter cold can't touch someone (Kitchen's {@code WinterCold.addColdProof}); nothing without a Kitchen that has it. */
+	static void addColdProof(java.util.function.Predicate<net.minecraft.world.entity.player.Player> proof) {
+		if (!FabricLoader.getInstance().isModLoaded(MOD)) {
+			return;
+		}
+		try {
+			Class.forName("com.jaymoskitchen.season.WinterCold").getMethod("addColdProof", java.util.function.Predicate.class).invoke(null, proof);
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.debug("Jaymo's Kitchen is too old for a Frostborn's blood to turn the cold: {}", e.toString());
+		}
+	}
+
+	/** Whether Kitchen is in (for a vampire's bottles to be filled). */
+	static boolean hasBottles() {
+		butchery();
+		return filledBottle != null;
 	}
 
 	/**

@@ -46,7 +46,7 @@ loom {
 // The rest of the modpack, with each mod's CurseForge [project id, file id] for the CurseForge import zip.
 // Keep the versions in step with the CurseForge files (Cloth Config's newest Fabric file there is 26.3.159).
 def packMods = [
-	[dep: "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}", cf: [306612, 9254134]],
+	[dep: "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}", cf: [306612, 9417647]],
 	[dep: "maven.modrinth:balm:26.3.0.3+fabric-26.3", cf: [531761, 9035245]],
 	[dep: "maven.modrinth:cooking-for-blockheads:26.3.0.2+fabric-26.3", cf: [231484, 9035244]],
 	// Balkon's WeaponMod: Legacy (MIT): the Pocket Arsenal pulls its weapons from the registry, so no compile dependency
@@ -56,6 +56,18 @@ def packMods = [
 	// Better Combat (animated weapon swings and combos; its fallback rules cover Balkon's weapons by name) and its library
 	[dep: "maven.modrinth:better-combat:8Vyq1h9a", cf: [639842, 8906536]],
 	[dep: "maven.modrinth:player-animation-library:xJ30QmpE", cf: [1283899, 9080979]],
+	// Combo Clash 1.0.4 (HanHoYoung; all rights reserved, custom licence: its unmodified jar may go in a free modpack whose
+	// page credits "Combo Clash" by HanHoYoung; never copied, changed or re-hosted, fetched by CurseForge from its own page).
+	// Andy (2026-11-27): "pretty much the EXACT combat system i am after": its combat mode (` key) gives the 4-hit M1
+	// strings, uppercuts, downslams, block, perfect block, dashes and the evasive. Our side, by reflection only:
+	// compat/ComboClashCompat and client/compat/ComboClashClient (our swings, Alt dodge and poses step aside in its mode).
+	[dep: "curse.maven:combo-clash-1823955:9844958", cf: [1823955, 9844958]],
+	// Butterfingers 0.8.7 (mod id vectorbots, jar vector-bots-0.8.7-fabric-26.3.jar; by VECTOR, custom EULA): a modpack may
+	// include it if it credits "VECTOR" and links curseforge.com/minecraft/mc-mods/butterfingers. Never reuploaded or
+	// mirrored, and none of its code, geometry or art copied into ours: fetched by CurseForge from its own page, and our
+	// code only drives its machines. Its turrets, Spider Quads, Cradles, Nightjars, rail and the UDF Combat Jacket are for
+	// the Los Perrito survivors in the Chrono future (docs/Butterfingers-Faction-Plan.md). Server and client.
+	[dep: "curse.maven:butterfingers-1674395:9886805", cf: [1674395, 9886805]],
 	// the extras from the friends' server (Modrinth version ids, matched by file hash)
 	[dep: "maven.modrinth:pantry-for-blockheads:JsGFynFi", cf: [1514716, 8893586]],
 	[dep: "maven.modrinth:natures-compass:pHan4UQ9", cf: [252848, 8916820]],
@@ -785,6 +797,31 @@ def packModsNoCf = [
 	[dep: "maven.modrinth:vanilla-fireflies:f9FE4diA", cf: null],
 	// Vanilla Constructs (all rights reserved; shipped unchanged from Modrinth): 100+ small vanilla-style features.
 	[dep: "maven.modrinth:vanilla-constructs:il0WctcM", cf: null],
+	// (Andy's CC0 picks, 2026-11-26.) The mods below are CC0 (public domain): no credit owed, shipped unchanged.
+	// Vectorientation (CC0, Tectato): falling blocks turn to face where they fly, with squash and stretch by speed, so
+	// loose logs, sand and cave rubble tumble. Client-only. 1.1 for 26.3.
+	[dep: "maven.modrinth:vectorientation:RleTmgVs", cf: null],
+	// Quick Leaf Decay (CC0, wb1016): leaves cut off from their logs decay in seconds, checking diagonals too, so a felled
+	// tree (FallingTree, LooseWood) leaves no floating leaves behind. 1.0.0 for 26.3.
+	[dep: "maven.modrinth:quickleafdecay:NRd8xgUY", cf: null],
+	// Collapsing Caves (CC0 in its metadata; its author: "use it in modpacks, no credit needed"): cave-ins of varying size
+	// while mining, with a short warning first. 1.7 for 26.3.
+	[dep: "maven.modrinth:collapsing-caves:n2jAyNkE", cf: null],
+	// Dibs! (CC0, armaninyow): right-click an unemployed villager holding a workstation item, or any villager holding a
+	// bed, and that block is theirs for good; nobody else takes it. Its locate key (V, an ability key) is unbound
+	// (client/KeyConflicts). Needs YACL (packMods). 4.2.0 for 26.3.
+	[dep: "maven.modrinth:dibs:fnPV24fz", cf: null],
+	// Leashes (CC0, TreeOfSelf): 25-block leads strong enough to pull a mob in flight, and leads on villagers, fish, bats
+	// and the rest. Server-side. Works beside Stretchy Leash (both chain their changes onto the same leash checks).
+	// 1.4.0+26.3.
+	[dep: "maven.modrinth:leashes:juXFEalK", cf: null],
+	// Smooth Sail (CC0, armaninyow): boat steering ramps up over a second instead of snapping. Client-only. 2.2.0 for 26.3.
+	[dep: "maven.modrinth:smooth-sail:sY8WzbqM", cf: null],
+	// Ladder Sense (CC0, atperry7): climbing speed follows your gaze, faster looking up, a slide looking down. 1.3.0 for 26.3.
+	[dep: "maven.modrinth:ladder-sense:pILYuRKa", cf: null],
+	// Talek's Better Forest (its LICENSE file is CC0, its metadata says MIT; free either way, shipped unchanged with its
+	// own licence file inside): structure-built trees instead of vanilla's generated ones. New chunks only. 1.3.5 for 26.3.
+	[dep: "maven.modrinth:taleks-better-forest:UGEQIFPX", cf: null],
 ]
 // on Modrinth only and needed by every client, so the CurseForge import zip carries the jar itself (overrides/mods), and
 // the server, modpack/mods and your profile get it like any pack mod. Not loaded in the dev game (too heavy).
@@ -911,22 +948,6 @@ tasks.register("buildDynamicWaters", GradleBuild) {
 }
 def dwLibs = file(file("E:/").exists() ? "E:/dynamicwaters-port-build/libs" : "ports/dynamicwaters/build/libs")
 def dwJar = fileTree(dwLibs) { include "dynamicwaters-${dwProps.mod_version}.jar" }.builtBy("buildDynamicWaters")
-// Peterwolf's Forest Fire & Firefighting (MIT, by Peterwolf; CurseForge 1658918, github.com/peterwolf-pl/Peterwolf-s-Forest-Fire-Firefighting;
-// credited on the pack page): forest fires that burn like real ones (embers, crown fires, wind, slope, trees burning
-// through and falling), and the kit to fight them (pumps, hoses, tanks, nozzles, turnout gear, a command post). Its only
-// file, 1.1.11, is built for 26.2 and doesn't start on 26.3 (block codecs, item drops and a few more changed), and its
-// public source is older than that file. So ports/forestfire is the 1.1.11 jar's code ported to 26.3 (changes listed in
-// ports/forestfire/PORT.md, licence and credit kept), built by the pack tasks and shipped as an override like TRMT.
-// Jaymo's Kingdoms ties it in (ForestFireCompat); Powers sets its options (core/ForestFirePreset). TODO: once Peterwolf
-// has a 26.3 file on CurseForge, move it into packMods and delete ports/forestfire.
-def ffProps = new Properties()
-file("ports/forestfire/gradle.properties").withInputStream { ffProps.load(it) }
-tasks.register("buildForestFire", GradleBuild) {
-	dir = file("ports/forestfire")
-	tasks = ["build"]
-}
-def ffLibs = file(file("E:/").exists() ? "E:/forestfire-port-build/libs" : "ports/forestfire/build/libs")
-def forestFireJar = fileTree(ffLibs) { include "peterwolfs-forest-fire-${ffProps.mod_version}.jar" }.builtBy("buildForestFire")
 // on CurseForge but not on a maven we use: the jar sits in libs/ (git-ignored, copied from the Jaymo's Kitchen
 // profile) and the CurseForge import downloads it by id. Not loaded in the dev game (too heavy for quick tests).
 def localPackMods = [
@@ -961,10 +982,6 @@ def packResourcePacks = [
 	// (Havens patch 8) Better Horses (by CanineGray; CC BY-NC 4.0, shipped unchanged, credit to its author): redrawn
 	// donkeys and mules through Entity Model Features. Same story as Fresh Animations: fetched from Modrinth by
 	// client/PackResourcePacks until its CurseForge file id is added here, [cf: [<project>, <file>], file: "Better Horses v4.3 1.21.11.zip"].
-	// (0.19.65) Excalibur (by Maffhew; CC BY-NC-ND 3.0, shipped unchanged, link to its page on the pack's page) and
-	// "Excalibur | Fresh Animations" (by Ruseki and GrandPappyJay; modpacks may include it): fetched from Modrinth by
-	// client/PackResourcePacks for now, like Fresh Animations, but never switched on: optional, /excalibur on (0.19.72,
-	// docs/Excalibur-Style.md). Add their CurseForge ids here once known.
 ]
 // shader packs, client-only: the CurseForge import downloads them into shaderpacks/ by id, and Jaymo's Powers chooses
 // and switches on Complementary Unbound in Iris once per install (client/ShaderPreset).
@@ -999,10 +1016,11 @@ def removedFromProfile = ["t_and_t-", "towns-and-towers-", "travelersbackpack-",
 // think the new grass and punchy are lagging the game"; punchy_expressions comes inside Punchy! Moves);
 // Ragdollified and Ragdollified Reactions (out until its whole set can go in, see the pack list);
 // VO: Better Dogs and Dasik Library (its wolves stopped the server, see the pack list); Tectonic (its trial ended: Andy,
-// 2026-11-25, it broke the caves and the climate map)
+// 2026-11-25, it broke the caves and the climate map); Peterwolf's Forest Fire (Andy, 2026-11-30: none of it was used,
+// and it got in the way of the title screen)
 def removedIdsFromProfile = ["tectonic", "horseexpert", "kaffees_dual_ride", "ultimate_horseshoes", "citadel", "distanthorizons", "camerautils", "combat_roll", "immersivevfx", "immersivefx", "streamsreflowing",
 	"grassiergrass", "punchy", "punchy_moves", "punchy_expressions", "ragdollified", "ragdollifiedreactions",
-	"vanilla-outsider-better-dogs", "dasik-library", "scalablelux"]
+	"vanilla-outsider-better-dogs", "dasik-library", "scalablelux", "peterwolfs_forestfire"]
 // a jar's fabric.mod.json (null if it isn't a Fabric mod): the profile's CurseForge file names differ from the pack's
 def modJson = { File jar ->
 	try {
@@ -1099,7 +1117,6 @@ tasks.register("modpackMods", Sync) {
 	from kingdomsJar
 	from trmtJar
 	from dwJar
-	from forestFireJar
 	from localPackJars
 	into new File(packDir, "mods")
 }
@@ -1119,7 +1136,7 @@ dependencies {
 	packCheckLoader "net.fabricmc:fabric-loader:${project.loader_version}"
 }
 tasks.register("checkPackMods") {
-	def jars = configurations.packJars.plus(configurations.serverOnlyJars).plus(localPackJars).plus(mcaJar).plus(forestFireJar)
+	def jars = configurations.packJars.plus(configurations.serverOnlyJars).plus(localPackJars).plus(mcaJar)
 	def loaderJars = configurations.packCheckLoader
 	def own = ["src", "kingdoms/src", "kitchen/src", "ports/trmt/src", "ports/dynamicwaters/src"]
 		.collect { file("$it/main/resources/fabric.mod.json") }.findAll { it.exists() }
@@ -1245,14 +1262,13 @@ tasks.register("curseforgePack", Zip) {
 		from kingdomsJar
 		from trmtJar
 		from dwJar
-		from forestFireJar
-	}
+		}
 }
 // gradlew packwizList: every file of the testers' packwiz pack (docs/Tester-Pack.md), written to
 // build/packwiz-list.json for tools/packwiz_pack.py, which .github/workflows/tester-pack.yml runs after each release.
 // Each mod's side comes from its fabric.mod.json "environment", so client-only mods stay off a packwiz server install.
 tasks.register("packwizList") {
-	dependsOn "jar", "buildKitchen", "buildKingdoms", "buildTrmt", "buildDynamicWaters", "buildForestFire"
+	dependsOn "jar", "buildKitchen", "buildKingdoms", "buildTrmt", "buildDynamicWaters"
 	def out = layout.buildDirectory.file("packwiz-list.json")
 	outputs.file out
 	outputs.upToDateWhen { false }
@@ -1277,7 +1293,7 @@ tasks.register("packwizList") {
 		fetched(configurations.serverOnlyJars, "server")
 		// ours and our ports: uploaded to the repo's tester-pack release
 		([tasks.named("jar").get().archiveFile.get().asFile] + kitchenShipJar.files + mcaJar.files + kingdomsJar.files +
-			trmtJar.files + dwJar.files + forestFireJar.files).each { mods << [file: it.absolutePath, from: "release", side: side(it)] }
+			trmtJar.files + dwJar.files).each { mods << [file: it.absolutePath, from: "release", side: side(it)] }
 		// on CurseForge only: downloaded through CurseForge by its ids
 		localPackMods.each { mods << [file: file(it.file).absolutePath, from: "curseforge", cf: it.cf, side: side(file(it.file))] }
 		out.get().asFile.text = JsonOutput.prettyPrint(JsonOutput.toJson([
@@ -1324,7 +1340,6 @@ tasks.register("serverMods", Sync) {
 	from kingdomsJar
 	from trmtJar
 	from dwJar
-	from forestFireJar
 	from localPackJars
 	into new File(serverDir, "mods")
 	exclude notOnServer
@@ -1337,7 +1352,7 @@ def profileMods = [new File("E:/CurseForge/Instances/Jaymo's Powers/mods"),
 	new File(System.getProperty("user.home"), "curseforge/minecraft/Instances/Jaymo's Powers/mods")].find { it.isDirectory() } ?:
 	new File(System.getProperty("user.home"), "curseforge/minecraft/Instances/Jaymo's Powers/mods")
 tasks.register("profileMods") {
-	dependsOn "jar", "buildKitchen", "buildKingdoms", "buildTrmt", "buildDynamicWaters", "buildForestFire"
+	dependsOn "jar", "buildKitchen", "buildKingdoms", "buildTrmt", "buildDynamicWaters"
 	onlyIf { profileMods.isDirectory() }
 	doLast {
 		def wanted = [[jar: tasks.named("jar").get().archiveFile.get().asFile, prefix: "jaymos-powers-"]]
@@ -1346,7 +1361,6 @@ tasks.register("profileMods") {
 		kingdomsJar.files.each { wanted << [jar: it, prefix: "jaymos-kingdoms-"] }
 		trmtJar.files.each { wanted << [jar: it, prefix: "trmt-"] }
 		dwJar.files.each { wanted << [jar: it, prefix: "dynamicwaters-"] }
-		forestFireJar.files.each { wanted << [jar: it, prefix: "peterwolfs-forest-fire-"] }
 		localPackMods.each { wanted << [jar: file(it.file), prefix: it.prefix] }
 		def old = profileMods.listFiles().findAll { f -> f.name.endsWith(".jar") && wanted.any { w -> f.name.startsWith(w.prefix) && f.name != w.jar.name } }
 		if (old.any { !it.renameTo(new File(it.path + ".old")) }) {

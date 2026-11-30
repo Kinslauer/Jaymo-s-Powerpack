@@ -192,7 +192,7 @@ public final class ArsenalVoid {
 	// ---------------------------------------------------------------- the trade: damage
 
 	/** Whether this hit is a summoned weapon in corrupted hands. */
-	private static boolean voidWeaponHit(DamageSource source) {
+	public static boolean voidWeaponHit(DamageSource source) {
 		if (!isVoid(source.getEntity())) {
 			return false;
 		}

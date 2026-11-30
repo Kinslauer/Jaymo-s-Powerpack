@@ -25,13 +25,6 @@ abstract class StanceInputMixin extends ClientInput {
 		if (shift != null && shift != k.shift()) {
 			this.keyPresses = new Input(k.forward(), k.backward(), k.left(), k.right(), k.jump(), shift, k.sprint());
 		}
-		// up out of a roll with the Dodge key still held: crouched on the way to prone (DodgeClient#crouchHeld)
-		if (com.jaymospowers.client.stamina.DodgeClient.crouchHeld()) {
-			k = this.keyPresses;
-			if (!k.shift()) {
-				this.keyPresses = new Input(k.forward(), k.backward(), k.left(), k.right(), k.jump(), true, k.sprint());
-			}
-		}
 		// (0.21.36) Sneak held toward a sprint slide: the run goes on, no sneak, till the hold is long enough to slide
 		if (com.jaymospowers.client.freerun.FreerunClient.slideWindup()) {
 			k = this.keyPresses;

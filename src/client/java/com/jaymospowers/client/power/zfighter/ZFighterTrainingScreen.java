@@ -40,7 +40,8 @@ public class ZFighterTrainingScreen extends Screen {
 	private static final int COLOR_ACCENT = 0xFF000000 | ZFighterPower.COLOR;
 	private static final int COLOR_GOLD = 0xFF000000 | ZFighterPower.SUPER_COLOR;
 	private static final int COLOR_LIMIT = 0xFFFF6A50;
-	private static final String[] STAT_KEYS = {"strength", "toughness", "vitality", "ki_power", "energy"};
+	// the stat list the server uses, so a new stat gets its row here without a second list to update
+	private static final String[] STAT_KEYS = ZFighterTraining.STAT_KEYS;
 	private static final String[] TAB_KEYS = {"tab_stats", "tab_forms", "tab_techniques"};
 	private static final int STATS_PAGE = 0;
 	private static final int FORMS_PAGE = 1;

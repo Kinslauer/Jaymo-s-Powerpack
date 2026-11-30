@@ -71,13 +71,14 @@ public class EatGroundFoodGoal extends Goal {
 
 	@Override
 	public boolean canContinueToUse() {
-		return target != null && target.isAlive() && giveUp > 0;
+		return target != null && target.isAlive() && !target.getItem().isEmpty() && giveUp > 0;
 	}
 
 	@Override
 	public void tick() {
 		giveUp--;
-		if (target == null) {
+		// (another mod's animal may have eaten the last of it and left the item empty until its own tick)
+		if (target == null || target.getItem().isEmpty()) {
 			return;
 		}
 		animal.getLookControl().setLookAt(target, 30.0F, 30.0F);

@@ -5,6 +5,7 @@ import com.jaymospowers.combat.Armed;
 import com.jaymospowers.compat.KingdomsCompat;
 import com.jaymospowers.core.ArmourEase;
 import com.jaymospowers.core.ArmourKind;
+import com.jaymospowers.core.Crawl;
 import com.jaymospowers.core.Ledge;
 import com.jaymospowers.core.wounds.Breaks;
 import com.jaymospowers.tinkering.smithing.LightArmour;
@@ -65,7 +66,7 @@ public final class Dodge {
 	/** Ticks from the start in which a blow or projectile misses. */
 	public static final int EVADE_TICKS = 5;
 	/** A hop is backward when it points more than 120 degrees from where the dodger faces (cosine of that angle). */
-	static final double BACKWARD_COS = -0.5;
+	public static final double BACKWARD_COS = -0.5;
 	/** A full mailed-leather set's backward evade knocks an arrow aside at this share of its speed, then rests this long (ticks), less each Projectile Protection level worn by this much, and never less than the minimum. */
 	static final double KNOCK_SPEED = 0.4;
 	static final int KNOCK_REST = 20 * 15, KNOCK_PROTECTION = 10, KNOCK_REST_MIN = 20 * 5;
@@ -91,13 +92,19 @@ public final class Dodge {
 	 * <li>let go before {@link #ROLL_HOLD_TICKS}: a tap, the upright dodge (the dash);</li>
 	 * <li>still held at {@link #ROLL_HOLD_TICKS}: the dash goes on into the long roll, and let go any time after that you
 	 * come up on your feet;</li>
-	 * <li>still held as the roll ends you come up into a crouch and stay in it while the key is held; still held at
-	 * {@link #PRONE_HOLD_TICKS} you go on down into prone. Let go in the crouch and you stand.</li>
+	 * <li>still held as the roll ends you go straight on into prone, sliding onto the belly along the roll's way
+	 * ({@link #PRONE_SLIDE_SPEED}; Andy, 2026-11-28, MGSV's prone, his pick "A"). It used to come up into a crouch and go
+	 * down only at a 26-tick hold; with no room to lie down there, you stand.</li>
 	 * </ul>
 	 * A landing roll is a roll from the start: held {@link #LANDING_HOLD_TICKS} into it, it goes long, then the same
 	 * crouch and prone (counted from the press in the air).
 	 */
-	public static final int ROLL_HOLD_TICKS = 5, PRONE_HOLD_TICKS = 26, LANDING_HOLD_TICKS = 3;
+	public static final int ROLL_HOLD_TICKS = 5, LANDING_HOLD_TICKS = 3;
+	/**
+	 * (Andy, 2026-11-28, MGSV's prone) A long roll held all the way through goes straight on into prone as it ends: the
+	 * push along the roll's way it slides onto the belly with (blocks/tick), left to the ground's friction.
+	 */
+	public static final double PRONE_SLIDE_SPEED = 0.2;
 	/**
 	 * Andy (2026-11-23): "pressing the alt key and a direction should make you do a short dash, saving the hold for our
 	 * current combat roll, and releasing it before the end to stay on your feet, holding longer retains the prone", so a
@@ -149,6 +156,27 @@ public final class Dodge {
 			return TYPE;
 		}
 	}
+
+	/**
+	 * Client → server: in Combo Clash's combat mode, its dash (on the same key) held {@link #CLASH_ROLL_HOLD_TICKS}: our
+	 * long roll takes over from it along {@code (x, z)} (a unit vector on the ground), as a held dash of ours goes on into one.
+	 */
+	public record ClashRoll(float x, float z) implements CustomPacketPayload {
+		public static final Type<ClashRoll> TYPE = new Type<>(JaymosPowers.id("dodge_clash_roll"));
+		public static final StreamCodec<ByteBuf, ClashRoll> CODEC = StreamCodec.composite(ByteBufCodecs.FLOAT, ClashRoll::x, ByteBufCodecs.FLOAT, ClashRoll::z, ClashRoll::new);
+
+		@Override
+		public Type<ClashRoll> type() {
+			return TYPE;
+		}
+	}
+
+	/**
+	 * Andy (2026-11-28): "the dash i want should be quick and short, and holding the button should extend it into the long
+	 * roll, good for covering distance and escaping aoe attacks or groups". Combo Clash's dash (cut to 3 ticks,
+	 * {@code ComboClashCompat}) held this long goes on into our long roll, just as it ends.
+	 */
+	public static final int CLASH_ROLL_HOLD_TICKS = 3;
 
 	/**
 	 * A dodge's roll: when it started, which way it went (a unit vector on the ground), whether it's the flip in the air,
@@ -253,6 +281,8 @@ public final class Dodge {
 		ServerPlayNetworking.registerGlobalReceiver(Flip.TYPE, (payload, ctx) -> flip(ctx.player(), payload));
 		PayloadTypeRegistry.serverboundPlay().register(Extend.TYPE, Extend.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Extend.TYPE, (payload, ctx) -> extend(ctx.player()));
+		PayloadTypeRegistry.serverboundPlay().register(ClashRoll.TYPE, ClashRoll.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(ClashRoll.TYPE, (payload, ctx) -> clashRoll(ctx.player(), payload));
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !(entity instanceof ServerPlayer player && evades(player, source)));
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			LAST.remove(handler.player.getUUID());
@@ -291,10 +321,12 @@ public final class Dodge {
 
 	/**
 	 * Whether {@code player} may dodge now (both sides): on their own feet on the ground, in none of the powers' own
-	 * moves, and not on a broken leg out of a splint (Wounds' {@link Breaks#legsUsable}, synced).
+	 * moves, and not on a broken leg out of a splint (Wounds' {@link Breaks#legsUsable}, synced). Never lying prone
+	 * ({@link Crawl#crawling}; Andy, 2026-11-28: "you shouldnt be able to dash while prone").
 	 */
 	public static boolean canDodge(Player player) {
-		return player.onGround() && Ledge.canHang(player) && !Ledge.onLedge(player) && !player.isUsingItem() && Breaks.legsUsable(player);
+		return player.onGround() && Ledge.canHang(player) && !Ledge.onLedge(player) && !player.isUsingItem() && Breaks.legsUsable(player)
+			&& !Crawl.crawling(player);
 	}
 
 	/**
@@ -367,12 +399,39 @@ public final class Dodge {
 		}
 	}
 
+	/**
+	 * Combo Clash's dash held into our long roll ({@link ClashRoll}): a dodge like our own (its cost, its evasion window,
+	 * its cooldown), long from its first tick and drawn coming out of a dash's stance, so everyone sees the tumble and
+	 * the body goes low.
+	 */
+	private static void clashRoll(ServerPlayer player, ClashRoll roll) {
+		ServerLevel level = player.level();
+		long now = level.getGameTime();
+		if (!player.onGround() || player.isInWater() || !(Ledge.canHang(player) && !Ledge.onLedge(player) && Breaks.legsUsable(player))
+			|| Crawl.crawling(player)) {
+			return;
+		}
+		Vec3 dir = new Vec3(roll.x(), 0.0, roll.z());
+		dir = dir.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0.0F, player.getYRot()) : dir.normalize();
+		if (!Feathers.canSpend(player, COST) || !dodgeBy(player, dir)) {
+			return;
+		}
+		// (its dash motion eases out under the roll coming on, rather than both setting the body)
+		com.jaymospowers.compat.ComboClashCompat.endDash(player);
+		Feathers.spend(player, COST);
+		BACKWARD.put(player.getUUID(), dir.dot(Vec3.directionFromRotation(0.0F, player.getYRot())) < BACKWARD_COS);
+		player.setAttached(ROLLING, new Rolling(now, (float)dir.x, (float)dir.z, false, true, false, true));
+		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WOOL_STEP, SoundSource.PLAYERS, 0.6F, 0.8F);
+	}
+
 	private static void start(ServerPlayer player, Start start) {
 		ServerLevel level = player.level();
 		long now = level.getGameTime();
 		Long last = LAST.get(player.getUUID());
 		// the client checked the ground as it hopped; by now the server may already have it in the air
-		if (last != null && now - last < COOLDOWN - COOLDOWN_SLACK || !(Ledge.canHang(player) && !Ledge.onLedge(player) && Breaks.legsUsable(player))) {
+		if (last != null && now - last < COOLDOWN - COOLDOWN_SLACK || !(Ledge.canHang(player) && !Ledge.onLedge(player) && Breaks.legsUsable(player))
+			|| Crawl.crawling(player)) {
+			// (never from prone: no dash while lying down)
 			return;
 		}
 		if (!Feathers.spend(player, COST)) {
@@ -405,6 +464,40 @@ public final class Dodge {
 		}
 		LAST.put(player.getUUID(), now);
 		player.causeFoodExhaustion(EXHAUSTION);
+		for (Listener listener : LISTENERS) {
+			listener.dodged(player, direction);
+		}
+		return true;
+	}
+
+	/**
+	 * A move chained onto a backward dash (the backflip: Jump pressed this soon after it): no later than {@code window}
+	 * ticks (plus the clocks' slack) after a dash that went backward, it opens the evasion window and the cooldown afresh
+	 * from now and tells the listeners, as {@link #dodgeBy} does, though the dash is still cooling down. False (and nothing
+	 * done) otherwise.
+	 */
+	public static boolean chainOnBackDash(ServerPlayer player, Vec3 direction, int window) {
+		long now = player.level().getGameTime();
+		Long last = LAST.get(player.getUUID());
+		if (com.jaymospowers.compat.ComboClashCompat.backDashed(player, window + COOLDOWN_SLACK)) {
+			// Combo Clash's dash, the one Alt throws in its combat mode: that dash ends here
+			com.jaymospowers.compat.ComboClashCompat.endDash(player);
+			LAST.put(player.getUUID(), now);
+			BACKWARD.put(player.getUUID(), true);
+			player.causeFoodExhaustion(EXHAUSTION);
+			for (Listener listener : LISTENERS) {
+				listener.dodged(player, direction);
+			}
+			return true;
+		}
+		Rolling rolling = player.getAttached(ROLLING);
+		if (last == null || now - last > window + COOLDOWN_SLACK || !Boolean.TRUE.equals(BACKWARD.get(player.getUUID()))
+			|| rolling == null || !rolling.dash()) {
+			return false;
+		}
+		LAST.put(player.getUUID(), now);
+		// (the dash is over: the backflip draws now)
+		player.removeAttached(ROLLING);
 		for (Listener listener : LISTENERS) {
 			listener.dodged(player, direction);
 		}

@@ -32,18 +32,20 @@ public final class PurseIcon extends AbstractButton {
 	/** Right of the figure, under the crafting grid (from the inventory's corner). */
 	static final int RIGHT = 77, DOWN = 60;
 
-	private final InventoryScreen screen;
+	private final net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> screen;
 	/** The tooltip's text as last built, so it is built again only when the coins change. */
 	private String shown = "";
 
-	private PurseIcon(InventoryScreen screen) {
+	private PurseIcon(net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> screen) {
 		super(0, 0, SIZE, SIZE, Component.translatable("gui.jaymoskingdoms.purse_icon"));
 		this.screen = screen;
 	}
 
 	static void init() {
 		ScreenEvents.AFTER_INIT.register((minecraft, screen, width, height) -> {
-			if (screen instanceof InventoryScreen inventory) {
+			// (and Powers' worn panel, which is the inventory with a panel beside it)
+			if (screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> inventory && (screen instanceof InventoryScreen
+				|| screen.getClass().getName().equals("com.jaymospowers.client.baubles.BaublesScreen"))) {
 				PurseIcon icon = new PurseIcon(inventory);
 				icon.place();
 				Screens.getWidgets(inventory).add(icon);

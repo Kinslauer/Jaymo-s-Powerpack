@@ -54,8 +54,8 @@ public final class Speech {
 	 * anyone else, and a player without the mod gets a line of chat.
 	 */
 	public static void privately(Entity speaker, ServerPlayer player, Component words, int color) {
-		// (a goblin's words in its broken English: Dialects.broken)
-		words = Dialects.goblin(speaker) || Dialects.goblinLine(words) ? Dialects.broken(words) : words;
+		// (a goblin's words in its broken English, an old-tongued knight's in the old tongue: Dialects.voiced)
+		words = Dialects.voiced(speaker, words);
 		if (ServerPlayNetworking.canSend(player, Said.TYPE)) {
 			ServerPlayNetworking.send(player, new Said(speaker.getId(), words, color));
 		} else {
@@ -92,7 +92,7 @@ public final class Speech {
 			return;
 		}
 		// (plain, but a goblin's still broken: Dialects.broken)
-		Component plain = Dialects.goblin(speaker) || Dialects.goblinLine(words) ? Dialects.broken(words) : words;
+		Component plain = Dialects.voiced(speaker, words);
 		if (ServerPlayNetworking.canSend(player, Said.TYPE)) {
 			ServerPlayNetworking.send(player, new Said(speaker.getId(), plain, color));
 		} else {
@@ -136,6 +136,8 @@ public final class Speech {
 			// (0.5.42) golems never speak
 			return;
 		}
+		// a villager's cry ("Help! Thief!") is something they'll tell you about if you ask what's wrong (Outcry)
+		Outcry.cried(speaker, words);
 		for (ServerPlayer p : level.getEntitiesOfClass(ServerPlayer.class, speaker.getBoundingBox().inflate(range))) {
 			// one whose ears ring hears no callouts but from close by
 			if (Deafened.unheard(p, speaker)) {

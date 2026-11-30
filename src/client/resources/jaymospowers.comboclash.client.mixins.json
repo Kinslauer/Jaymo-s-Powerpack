@@ -1,0 +1,13 @@
+{
+	"required": false,
+	"package": "com.jaymospowers.client.mixin.comboclash",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"ClientCombatMixin",
+		"CombatAnimMixin",
+		"HitFeelMixin"
+	],
+	"injectors": {
+		"defaultRequire": 0
+	}
+}

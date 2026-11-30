@@ -152,6 +152,7 @@ public final class FishingReal {
         // (0.21.64) Track B: rods, baits, lures and the rest of the tackle box
         Tackle.init();
         LooseMaggots.init();
+        OneMaggot.init();
         FishingGear.init();
         Crates.init();
         FishTackle.init();
@@ -165,6 +166,9 @@ public final class FishingReal {
         CatchRelease.init();
         FishLog.init();
         Fishermen.init();
+        // the salmon run (Andy's nature picks): autumn upriver, the beds, the spent, spring's young
+        SalmonRun.init();
+        SpringShallows.init();
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTED.register(server -> Tackle.kitchen());
         FishingPayloads.register();
         ServerTickEvents.END_SERVER_TICK.register(server -> {

@@ -36,7 +36,11 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Vault:</b> faster than a sprint (see {@link #VAULT_MIN_SPEED}), run at a one-block obstacle and you plant a hand on it and swing your legs over.</li>
  * <li><b>Wall cling:</b> in the air against a wall in front of you, hold Sneak to hang on it; A/D shimmy along, W climbs
  * (and pulls you over the top), let go of Sneak to drop. You hold on longer with mastery, then start to slip. It takes
- * webbed fists to start one (X; Sneak + X when bonded); in the symbiote's suit its tendrils hold you instead, and never slip.</li>
+ * webbed fists to start one (X; Sneak + X when bonded), and while they're on it lasts: the hold only starts counting once
+ * they dry up. In the symbiote's suit its tendrils hold you instead, and never slip.</li>
+ * <li><b>Ceiling cling:</b> every web slinger, fists or not: in the air under a ceiling, hold Sneak to stick to it (with a
+ * wall ahead too, look up), or climb a wall until you reach one. The movement keys crawl you about upside down; let go of
+ * Sneak or press Jump to drop. With webbed fists on it lasts; without, for the same hold as a wall, then you fall.</li>
  * <li><b>Wall jump:</b> in the air against a wall with webbed fists on (or clinging), Jump kicks you off it, up and away; holding forward
  * from a cling climbs instead, kicking up more than out. Each wall face once until you land, so two facing walls can be
  * climbed like a chimney.</li>
@@ -57,6 +61,9 @@ public final class WebParkour {
 	public static final double CLING_SHIMMY = 0.08;
 	/** Climbing up the wall while clinging (W, blocks/tick), and the pull up and over when the wall runs out above. */
 	public static final double CLING_CLIMB = 0.09, MANTLE_UP = 0.45, MANTLE_IN = 0.22;
+	/** Crawling along a ceiling, and pressed up into it (blocks/tick); how far above the head it is felt, and how far up you look (degrees) to take it over a wall. */
+	public static final double CEILING_CRAWL = 0.1, CEILING_HUG = 0.1, CEILING_REACH = 0.4;
+	public static final float CEILING_LOOK = 35.0F;
 	/** A wall jump: up (by tier) and out from the wall; climbing (forward held from a cling) goes up this much more and out this much. */
 	public static final double[] WALL_JUMP_UP = {0.5, 0.54, 0.58, 0.62, 0.66, 0.8};
 	public static final double WALL_JUMP_OUT = 0.45, CLIMB_UP_BONUS = 0.1, CLIMB_OUT = 0.12;
@@ -131,14 +138,32 @@ public final class WebParkour {
 		return move % 8 - 1;
 	}
 
-	/** A cling may start: webbed fists on, or the symbiote's suit (its tendrils hold the wall). */
+	/** Webbed fists are on: a cling doesn't tire. */
+	public static boolean fists(net.minecraft.world.entity.player.Player player) {
+		return player.getAttached(WebStrength.FISTS) != null;
+	}
+
+	/** Something solid within {@code reach} over the player's head to stick to. */
+	public static boolean ceilingAt(net.minecraft.world.entity.player.Player player, double reach) {
+		net.minecraft.world.phys.AABB box = player.getBoundingBox();
+		return !player.level().noCollision(player, new net.minecraft.world.phys.AABB(box.minX + 0.1, box.maxY - 0.1, box.minZ + 0.1,
+			box.maxX - 0.1, box.maxY + reach, box.maxZ - 0.1));
+	}
+
+	/** What a cling to {@code side} hangs on is still there: the ceiling, or the wall. */
+	static boolean holdAt(net.minecraft.world.entity.player.Player player, @Nullable Direction side, double reach) {
+		return side == Direction.UP ? ceilingAt(player, reach)
+			: side != null && side.getAxis().isHorizontal() && WebWallRun.wallAt(player.level(), player, side, reach);
+	}
+
+	/** A wall cling may start: webbed fists on, or the symbiote's suit (its tendrils hold the wall). A ceiling takes neither. */
 	public static boolean canCling(net.minecraft.world.entity.player.Player player) {
-		return player.getAttached(WebStrength.FISTS) != null || WebSymbiote.suitShown(player);
+		return fists(player) || WebSymbiote.suitShown(player);
 	}
 
 	/** A wall jump off a wall you aren't clinging to: only with webbed fists on. */
 	public static boolean canWallJump(net.minecraft.world.entity.player.Player player) {
-		return player.getAttached(WebStrength.FISTS) != null;
+		return fists(player);
 	}
 
 	/** Clinging to a wall: the server lets them hang in the air. */
@@ -157,12 +182,12 @@ public final class WebParkour {
 		int kind = move.kind();
 		Direction side = move.face() >= 0 && move.face() < Direction.values().length ? Direction.from3DDataValue(move.face()) : null;
 		boolean wallMove = kind == CLING || kind == WALL_JUMP;
-		if (kind == CLING && !canCling(player) || kind == WALL_JUMP && !canWallJump(player) && !clinging(player) || kind == CLING && !WebStamina.canCling(player)) {
+		if (kind == CLING && side != Direction.UP && !canCling(player) || kind == WALL_JUMP && !canWallJump(player) && !clinging(player) || kind == CLING && !WebStamina.canCling(player)) {
 			stop(player);
 			return;
 		}
 		if (kind <= NONE || kind > SLIDE || !player.isAlive() || player.isSpectator() || player.isPassenger() || !Powers.has(player, WebPower.INSTANCE)
-			|| wallMove && (side == null || !side.getAxis().isHorizontal() || !WebWallRun.wallAt(player.level(), player, side, 0.8))) {
+			|| wallMove && (kind != CLING && side == Direction.UP || !holdAt(player, side, 0.8))) {
 			stop(player);
 			return;
 		}
@@ -217,10 +242,12 @@ public final class WebParkour {
 				case VAULT -> VAULT_TICKS;
 				case WALL_JUMP -> WALL_JUMP_TICKS;
 				case SLIDE -> SLIDE_TICKS + 2;
-				default -> CLING_MAX_TICKS + 20;
+				// (a bare-handed ceiling cling is only ever as long as the hold)
+				default -> player != null && doing.face() == Direction.UP.get3DDataValue() && !WebSymbiote.suitShown(player)
+					? CLING_HOLD_TICKS[WebWallRun.tier(player)] + 20 : CLING_MAX_TICKS + 20;
 			};
 			Direction side = doing.face() >= 0 ? Direction.from3DDataValue(doing.face()) : null;
-			boolean lost = doing.kind() == CLING && (player == null || player.onGround() || side == null || !WebWallRun.wallAt(player.level(), player, side, 0.8));
+			boolean lost = doing.kind() == CLING && (player == null || player.onGround() || !holdAt(player, side, 0.8));
 			boolean tired = !lost && player != null && doing.kind() == CLING && !WebStamina.cling(player);
 			if (player == null || !player.isAlive() || doing.ticks() >= max || lost || tired || !Powers.has(player, WebPower.INSTANCE)) {
 				it.remove();
@@ -229,7 +256,9 @@ public final class WebParkour {
 				}
 				continue;
 			}
-			entry.setValue(new Doing(doing.kind(), doing.face(), doing.ticks() + 1));
+			entry.setValue(new Doing(doing.kind(), doing.face(),
+				// (webbed fists never tire: a cling's time only runs once they're off)
+				doing.kind() == CLING && fists(player) ? 0 : doing.ticks() + 1));
 			if (doing.kind() == CLING || doing.kind() == WALL_JUMP) {
 				player.resetFallDistance();
 			}

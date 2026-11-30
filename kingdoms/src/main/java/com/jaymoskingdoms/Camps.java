@@ -322,11 +322,20 @@ public final class Camps {
 			chief.setHomeTo(spot, CHIEF_HOME_RADIUS);
 		}
 		for (int i = 0; i < START_BARBARIANS; i++) {
-			KingdomEvents.spawn(level, Factions.get(server, id), Folk.BARBARIAN);
+			// (with MCA, a villager in each one's place from the start)
+			McaCompat.handOver(level, KingdomEvents.spawn(level, Factions.get(server, id), Folk.BARBARIAN));
 		}
 		// (0.7.329) and a pair of scalebane sellswords
 		ScalebaneArcher.hire(level, id, fire, ScalebaneArcher.START);
 		Builders.spawnCrew(level, Factions.get(server, id));
+		if (com.jaymoskingdoms.seas.Mohknee.on(fire.getX(), fire.getZ())) {
+			// on Mohknee: pitched by a cut of red ironstone, a little of it in the stores, and now and then a pillager band living with it
+			RedIronstone.cut(level, fire, gate, random);
+			RedIronstone.stock(level, Factions.get(server, id));
+			if (MohkneeBands.joins(level, fire)) {
+				MohkneeBands.settle(level, Factions.get(server, id), fire);
+			}
+		}
 		JaymosKingdoms.LOGGER.info("A barbarian camp, {}, rose at {}", camp.name(), fire);
 		return Factions.get(server, id);
 	}
@@ -365,8 +374,10 @@ public final class Camps {
 
 	/**
 	 * Every so often a kingdom with room for a camp may get one, out in the wild near a player passing through: a
-	 * barbarian camp anywhere (in a ring of 3-4, like a quickly thrown-up raid shelter), an illager camp in
-	 * pillager country, etc.
+	 * barbarian camp anywhere (raiders come in a ring of 3 or 4 round the seat, like a quickly thrown-up raid shelter:
+	 * {@link #trySiteGroup}), an illager camp in pillager country ({@link IllagerCamps#land}). Round Mohknee's realms
+	 * only barbarians rise (Andy: Mohknee strictly generates the blossom kingdoms and barbarians; its pillagers are the
+	 * rare band living with a camp, {@link MohkneeBands}).
 	 */
 	private static void spawnCamps(MinecraftServer server, ServerLevel level) {
 		RandomSource random = level.getRandom();
@@ -381,6 +392,9 @@ public final class Camps {
 			// (with Grim Kingdoms, a barbarian camp waits for a Grim ruin in reach rather than pitching tents in the wild)
 			if (campsNear(server, realm, BARBARIAN) + GROUP_SIZE_MAX <= CAMPS_PER_KINGDOM && random.nextFloat() < CAMP_CHANCE && !GrimSites.prefersGrim(server, realm)) {
 				trySiteGroup(server, level, realm, players, BARBARIAN, GROUP_SIZE_MIN, GROUP_SIZE_MAX);
+			}
+			if (com.jaymoskingdoms.seas.Mohknee.on(realm.seat().getX(), realm.seat().getZ())) {
+				continue;
 			}
 			if (level.getDifficulty() != Difficulty.PEACEFUL && campsNear(server, realm, IllagerCamps.KIND) < IllagerCamps.CAMPS_PER_KINGDOM
 				&& random.nextFloat() < IllagerCamps.CAMP_CHANCE && trySite(server, level, realm, players, IllagerCamps.KIND)) {
@@ -427,6 +441,9 @@ public final class Camps {
 			int r = HIDE_RANGE + random.nextInt(SITE_SPREAD);
 			BlockPos at = player.blockPosition().offset((int)Math.round(Math.cos(angle) * r), 0, (int)Math.round(Math.sin(angle) * r));
 			double d = Math.sqrt(Raids.horizontal(at, realm.seat()));
+			if (com.jaymoskingdoms.seas.Mohknee.on(at.getX(), at.getZ()) != com.jaymoskingdoms.seas.Mohknee.on(realm.seat().getX(), realm.seat().getZ())) {
+				continue;
+			}
 			if (d < MIN_DISTANCE || d > MAX_DISTANCE || !open(server, level, at) || (illager && !IllagerCamps.land(level, at))
 				|| (goblin && !GoblinVillages.land(level, at)) || (orc && !OrcCamps.land(level, at))
 				|| (orc && tries < SITE_TRIES / 2 && !OrcCamps.onBorder(level, at)) || (pirate && !PirateCoves.land(level, at))) {
@@ -697,7 +714,7 @@ public final class Camps {
 			if (now == null || now.holdings().count(Folk.BARBARIAN) + now.holdings().vacancies().getOrDefault(Folk.roleName(Folk.BARBARIAN), 0) >= cap) {
 				break;
 			}
-			KingdomEvents.spawn(level, now, Folk.BARBARIAN);
+			McaCompat.handOver(level, KingdomEvents.spawn(level, now, Folk.BARBARIAN));
 		}
 	}
 
@@ -803,11 +820,23 @@ public final class Camps {
 		}
 		McaCompat.scatterRaiders(level, camp.id(), new AABB(camp.seat()).inflate(SCATTER_RANGE));
 		Illagers.scatter(level, camp.id(), camp.seat(), SCATTER_RANGE, chief);
-		// The victor takes the camp's storage
+		// the victor takes the camp's land and its stores (moved, not copied: what the victor's storehouse can't hold stays
+		// in the camp's chests for the taking)
 		Faction victor = killer != null ? Factions.of(server, killer.getUUID()) : null;
-		if (victor != null && Storage.loaded(level, camp)) {
-			for (ItemStack stack : Storage.contents(level, camp)) {
-				Storage.put(level, victor, stack);
+		if (victor != null && !victor.fallen() && victor.id() != camp.id()) {
+			if (!camp.claims().isEmpty()) {
+				List<Long> claims = new ArrayList<>(victor.claims());
+				claims.addAll(camp.claims());
+				Factions.update(server, camp.id(), f -> f.withClaims(List.of()));
+				Factions.update(server, victor.id(), f -> f.withClaims(List.copyOf(claims)));
+			}
+			if (Storage.loaded(level, camp) && Storage.loaded(level, victor)) {
+				for (ItemStack stack : Storage.contents(level, camp)) {
+					int moved = stack.getCount() - Storage.put(level, victor, stack).getCount();
+					if (moved > 0) {
+						Storage.take(level, camp, x -> ItemStack.isSameItemSameComponents(x, stack), moved);
+					}
+				}
 			}
 		}
 		Factions.update(server, camp.id(), f -> f.withFallen(true).withLeader(Optional.empty())

@@ -107,7 +107,7 @@ final class IllagerCamps {
 		RandomSource random = level.getRandom();
 		BlockPos fire = new BlockPos(center.getX(), floor, center.getZ());
 		Faction camp = Faction.create(Factions.nextId(server), FactionType.BARBARIAN, name(server, random), COLOURS[random.nextInt(COLOURS.length)], fire,
-			KingdomEvents.claim(server, fire, Camps.CLAIM_RADIUS));
+			KingdomEvents.claim(server, fire, Camps.CLAIM_RADIUS)).withAllegiance(FactionAllegiance.PILLAGER);
 		Factions.put(server, camp);
 		int id = camp.id();
 		long now = level.getGameTime();
@@ -137,6 +137,8 @@ final class IllagerCamps {
 			BlockPos cage = layout.cage();
 			allay.snapTo(cage.getX() + 0.5, cage.getY(), cage.getZ() + 0.5, 0.0F, 0.0F);
 			allay.setPersistenceRequired();
+			// caged, to be broken out (Allays)
+			allay.addTag(IllagerSites.CAGED_TAG);
 			level.addFreshEntity(allay);
 		}
 		JaymosKingdoms.LOGGER.info("An illager camp, {}, rose at {}", camp.name(), fire);

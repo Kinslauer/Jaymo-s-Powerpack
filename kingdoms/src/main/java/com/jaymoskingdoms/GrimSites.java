@@ -426,6 +426,8 @@ public final class GrimSites {
 				BlockPos spot = Construction.standable(level, spots.get(i % spots.size()), 4);
 				raider.snapTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, random.nextFloat() * 360.0F, 0.0F);
 				raider.setHomeTo(spot, RAIDER_ROAM);
+				// with MCA, a villager in his place in the ruin
+				McaCompat.handOver(level, raider);
 			}
 		}
 		if (layout != null) {

@@ -117,16 +117,21 @@ click; only the Stone Age primitive and bone knives parried. Andy picked: the We
 ## Shield bang (Powers 0.20.3)
 Andy (2026-11-04): "while holding a shield and wielding a weapon, left click slams the shield generating noise and
 attracting mobs (or repelling sensitive ones...)".
-- Only while the shield is raised (right click held) in the off hand with a weapon in the main hand: vanilla ignores
+- Only while the shield is raised (F held) in the off hand with a weapon in the main hand: vanilla ignores
   attack clicks while blocking, so nothing is taken from normal attacks. `HeldInput.locksAttack` keeps Better Combat
   from swinging on the same click.
-- The client sends `ShieldBang.Bang`; the server checks the hands again (`ShieldBang.ready`) and a 10-tick cooldown.
+- The client sends `ShieldBang.Click`; with nobody to bash in reach it's the bang, and the server checks the hands again (`ShieldBang.ready`) and a 10-tick cooldown.
 - Hostiles (`Enemy`, not `NeutralMob`) with no target within `DRAW_RANGE` (24) walk to where you stood; skittish mobs
   (wild `Animal`, `AmbientCreature`, water creatures; not neutral, tamed, ridden or leashed) within `STARTLE_RANGE` (16)
   run `FLEE_DISTANCE` away. Goal mobs get a navigation path, brain mobs a walk target.
-- Held past `BASH_MIN` (6 ticks) the click charges a shield bash instead (bar to `BASH_FULL`, 30 ticks; `BASH_FEATHERS`
-  2, else it's a bang). On release the client steps you forward and the server strikes everything within reach in a
-  50-degree cone: damage, shove, Darktide stun, and a raised shield disabled; all scale with the charge.
+- With anyone in front within `BASH_REACH` the click is a shield bash (`BASH_FEATHERS` 2, bare-handed too): you step in,
+  and they take damage, a shove, Darktide's stun, and a raised shield is disabled.
+- Held past `THROW_MIN` (6 ticks) the click charges the shield throw instead (bar to `THROW_FULL`, 30 ticks), thrown as
+  it's let go (`ShieldMoves.hurl`): harm, range and hops grow with the charge. It is the Shield Throw perk's.
+- The bang, the bash and a thrown shield landing throw sparks and splinters by material (`ClashFx.clang`).
+- A parry's shove, stun, shakes, hold, flinch and sound go by the guard's material (`ParryImpact`: metal, wood, bare).
+- In Combo Clash's combat mode F still raises whatever blocks (`GuardKey.guards`); its own block is only for hands with
+  nothing that blocks, and a weapon there sparks through `ComboClashCompat.feel`.
 - Metal on metal (`ShieldBang.metal`: metal words in the item id, or the `jaymospowers:clanging_metal` tag) also calls
   `WebSymbiote.noise` (hosts within 12 flinch) and startles `WebSymbioteBlob`s within 12. Tinkers-built weapons whose
   ids carry no metal name don't count unless added to the tag.

@@ -91,8 +91,13 @@ def last_stand(w, h, mask):
 
 def main():
     w, h, mask = plates()
+    # each finish is laid out in model pixels (the suit's sheet is drawn at two texels to one: gen_rig.SUIT_DENSITY), so
+    # its veins, bands and blotches keep their size, then spread back over the plate texels under each pixel
+    k = 2
+    coarse = {(x // k, y // k) for (x, y) in mask}
     for name, paint in (("deepwalker", deepwalker), ("skybreaker", skybreaker), ("last_stand", last_stand)):
-        pixels = paint(w, h, mask)
+        small = paint(w // k, h // k, coarse)
+        pixels = {(x, y): small[(x // k, y // k)] for (x, y) in mask if (x // k, y // k) in small}
         save(name, w, h, pixels)
         print(name, len(pixels), "of", len(mask))
 

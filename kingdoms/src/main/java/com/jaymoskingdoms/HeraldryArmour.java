@@ -104,6 +104,13 @@ public final class HeraldryArmour {
 	/** Every piece by name (its item id), in the order they were registered. */
 	public static final Map<String, Piece> PIECES = new LinkedHashMap<>();
 	private static final Map<Item, Piece> BY_ITEM = new java.util.HashMap<>();
+	/**
+	 * The pieces of metal and mail (Andy, 2026-11-29: harness gear worn over a costume is "only the metal and chain gear"):
+	 * every plate piece but the hide and quilted chest pieces (they are worn and finished as plate is), and every piece
+	 * mended with iron (mail, scale, lamellar, splints, brigandine) but the quilted coat.
+	 */
+	private static final java.util.Set<String> METAL = new java.util.HashSet<>();
+	private static final java.util.Set<String> NOT_METAL = java.util.Set.of("hide_armor", "quilted_cotton_armor", "quilted_coat");
 	/** The eight helms, the eight crest beasts and the three makes of spaulders, by name. */
 		public static final List<String> HELMS = List.of("frogmouth_helm", "houndskull_bascinet", "armet", "close_helm", "savoyard_helm", "sallet",
 			"kettle_hat", "morion", "great_helm", "barbute", "burgonet", "spangenhelm", "lobster_tail", "grotesque_visor", "veiled_helm");
@@ -342,12 +349,28 @@ public final class HeraldryArmour {
 				: properties.repairable(Armory.STEEL_INGOTS);
 		}
 		Item item = Registry.register(BuiltInRegistries.ITEM, key, new Harness.Part(properties));
+		if (mend == Items.IRON_INGOT && !NOT_METAL.contains(name)) {
+			METAL.add(name);
+		}
 		put(new Piece(name, item, slot, armour, toughness, plate, model == null ? "" : "heraldry_" + model, null, 1.0F, 0.0F));
 	}
 
 	private static void put(Piece piece) {
 		PIECES.put(piece.name(), piece);
 		BY_ITEM.put(piece.item(), piece);
+		if (piece.plate() && !NOT_METAL.contains(piece.name())) {
+			METAL.add(piece.name());
+		}
+	}
+
+	/** Whether {@code piece} is metal or mail ({@link #METAL}): what is still drawn over a Jaymo's Powers costume. */
+	public static boolean metal(@Nullable Piece piece) {
+		return piece != null && METAL.contains(piece.name());
+	}
+
+	/** Whether {@code stack} is a piece of metal or mail ({@link #metal(Piece)}). */
+	public static boolean metal(ItemStack stack) {
+		return metal(of(stack));
 	}
 
 	/** The piece {@code stack} is, or null if it isn't one of these. */

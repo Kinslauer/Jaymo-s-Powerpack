@@ -16,6 +16,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -73,6 +74,26 @@ public final class Bombardment {
 	/** A fire ball lights each free spot within its radius with this chance, at most {@link #MOST_FIRES} of them. */
 	static final float FIRE_CHANCE = 0.4F;
 	static final int MOST_FIRES = 10;
+	/** A shell leaves at most this many fires on the outer ring of its crater (0.7 to 1.05 of its radius out), tried this many times. */
+	static final int MOST_EMBERS = 4, EMBER_TRIES = 24;
+	static final double EMBER_INNER = 0.7, EMBER_OUTER = 1.05;
+	/**
+	 * Water soaks up a blast: a crater set off under water reaches only this share as far, and breaks at most
+	 * {@link #UNDERWATER_MOST} blocks. A ship struck under her waterline loses each plank past the first only with this
+	 * chance ({@link ShipShot}). Vanilla explosions under water are left as they are: they break nothing (Andy, 2026-11-30).
+	 */
+	public static final float UNDERWATER_REACH = 0.6F;
+	public static final int UNDERWATER_MOST = 40;
+	/**
+	 * A shell throws this many real blocks out of its crater (the rest are broken as ever), each one taken from the top of
+	 * a column as it's dug, with this chance, nearest the middle first.
+	 */
+	static final int THROWN = 6;
+	static final float THROW_CHANCE = 0.2F;
+	/** A thrown block's speed (blocks a tick): heavy stone low and short, wood, soil and the like higher; this much either way. */
+	static final double HEAVY_OUT = 0.38, HEAVY_UP = 0.38, LIGHT_OUT = 0.34, LIGHT_UP = 0.7, THROW_JITTER = 0.08;
+	/** At least this blast resistance makes a block heavy (stone and cobble are 6, dirt and wood 0.5 to 3). */
+	static final float HEAVY = 3.5F;
 
 	/**
 	 * A crater's shape: its radius, how far it goes down and up (blocks), its blast strength at the middle (the blast
@@ -95,6 +116,11 @@ public final class Bombardment {
 		com.jaymoskingdoms.Collapse.@org.jspecify.annotations.Nullable Look look;
 		/** (0.7.490) this column kept a solid block inside the crater below the centre, so nothing under it is stripped. */
 		boolean kept;
+		/** The most blocks it may break (under water, {@link #UNDERWATER_MOST}); whether a shell's embers are set once it's dug. */
+		int most = Integer.MAX_VALUE;
+		boolean embers;
+		/** How many more real blocks a shell's crater throws ({@link #THROWN}). */
+		int throwsLeft;
 
 		Job(ServerLevel level, BlockPos centre, Crater crater, List<int[]> columns) {
 			this.level = level;
@@ -123,6 +149,15 @@ public final class Bombardment {
 	 * few seconds. Nothing if the shot is a mob's and mob griefing is off, no player is near, or too much is waiting already.
 	 */
 	public static void crater(ServerLevel level, Vec3 at, Crater crater, Entity by) {
+		crater(level, at, crater, by, false);
+	}
+
+	/**
+	 * As above; {@code shell}: an explosive shell's, so it throws a few real blocks out on arcs as it's dug ({@link #thrown})
+	 * and, once it's dug, leaves a few fires burning on its outer ring, only where fire may spread ({@link #embers}). Under
+	 * water the crater is smaller ({@link #UNDERWATER_REACH}) and capped, and nothing burns or is thrown.
+	 */
+	public static void crater(ServerLevel level, Vec3 at, Crater crater, Entity by, boolean shell) {
 		if (!(by instanceof Player) && !level.getGameRules().get(GameRules.MOB_GRIEFING)) {
 			return;
 		}
@@ -138,8 +173,12 @@ public final class Bombardment {
 			return;
 		}
 		BlockPos centre = BlockPos.containing(at);
+		boolean under = underwater(level, centre);
+		if (under) {
+			crater = new Crater(crater.radius() * UNDERWATER_REACH, (int)Math.round(crater.down() * UNDERWATER_REACH),
+				(int)Math.round(crater.up() * UNDERWATER_REACH), crater.reach(), crater.strip(), crater.dropEvery(), crater.stripDown());
+		}
 		int reach = (int)Math.ceil(crater.radius());
-		double stripR = crater.radius() * STRIP_SHARE;
 		List<int[]> columns = new ArrayList<>();
 		for (int dx = -reach; dx <= reach; dx++) {
 			for (int dz = -reach; dz <= reach; dz++) {
@@ -154,6 +193,11 @@ public final class Bombardment {
 		// outward from the middle, the way a blast spreads
 		columns.sort(Comparator.comparingDouble(c -> Math.hypot(c[0] - centre.getX(), c[1] - centre.getZ())));
 		Job job = new Job(level, centre, crater, columns);
+		if (under) {
+			job.most = UNDERWATER_MOST;
+		}
+		job.embers = shell && !under;
+		job.throwsLeft = shell && !under ? THROWN : 0;
 		job.look = com.jaymoskingdoms.Collapse.before(level, at, crater.radius());
 		JOBS.add(job);
 		pending += columns.size();
@@ -186,6 +230,38 @@ public final class Bombardment {
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 1.2F, 0.8F);
 	}
 
+	/** Whether a blast at {@code centre} goes off under water: water in or just over it. */
+	public static boolean underwater(Level level, BlockPos centre) {
+		return level.getFluidState(centre).is(FluidTags.WATER) || level.getFluidState(centre.above()).is(FluidTags.WATER);
+	}
+
+	/**
+	 * A shell's embers: at most {@link #MOST_EMBERS} fires on the outer ring of its dug crater, each on the top of whatever is
+	 * left there, and only where fire may spread (the same rule as {@link #ignite}).
+	 */
+	private static void embers(ServerLevel level, BlockPos centre, Crater crater) {
+		int lit = 0;
+		for (int t = 0; t < EMBER_TRIES && lit < MOST_EMBERS; t++) {
+			double angle = level.getRandom().nextDouble() * Math.PI * 2.0;
+			double out = crater.radius() * (EMBER_INNER + level.getRandom().nextDouble() * (EMBER_OUTER - EMBER_INNER));
+			int x = centre.getX() + (int)Math.round(Math.cos(angle) * out), z = centre.getZ() + (int)Math.round(Math.sin(angle) * out);
+			for (int y = centre.getY() + crater.up(); y >= centre.getY() - crater.down() - 2; y--) {
+				BlockPos pos = new BlockPos(x, y, z);
+				BlockState state = level.getBlockState(pos);
+				if (!state.isAir()) {
+					// the first thing it meets coming down: the fire goes on top of it, or not at all
+					BlockPos over = pos.above();
+					if (com.jaymoskingdoms.Loaded.made(level, over) && level.canSpreadFireAround(over)
+						&& BaseFireBlock.canBePlacedAt(level, over, Direction.UP)) {
+						level.setBlock(over, BaseFireBlock.getState(level, over), Block.UPDATE_ALL);
+						lit++;
+					}
+					break;
+				}
+			}
+		}
+	}
+
 	private static void tick() {
 		if (JOBS.isEmpty()) {
 			return;
@@ -216,6 +292,9 @@ public final class Bombardment {
 				if (job.removed > 0) {
 					com.jaymoskingdoms.Collapse.after(job.look);
 				}
+				if (job.embers) {
+					embers(job.level, job.centre, job.crater);
+				}
 			}
 		}
 		if (JOBS.isEmpty()) {
@@ -231,6 +310,11 @@ public final class Bombardment {
 		int top = job.centre.getY() + c.up();
 		int bottom = Math.max(level.getMinY(), job.centre.getY() - c.down() - (c.stripDown() ? STRIP_DEEP : 0));
 		while (job.column < job.columns.size() && removed < budget && looked < looks) {
+			if (job.removed >= job.most) {
+				// (under water: it has broken all the sea lets it)
+				job.column = job.columns.size();
+				break;
+			}
 			int[] col = job.columns.get(job.column);
 			if (job.y == Integer.MIN_VALUE) {
 				job.y = top;
@@ -250,7 +334,7 @@ public final class Bombardment {
 				double r = flat / c.radius(), v = dy / span;
 				if (r * r + v * v <= 1.0) {
 					if (breaks(level, pos, state, c, Math.sqrt(r * r + v * v))) {
-						remove(level, pos, state, c, job.removed++);
+						remove(level, pos, state, job, job.removed++);
 						removed++;
 					} else if (dy < 0 && !state.isAir() && !(state.getBlock() instanceof LiquidBlock)) {
 						// (0.7.490) a kept floor or stone below the centre shields what lies under it: no stripping beneath
@@ -265,7 +349,7 @@ public final class Bombardment {
 						continue;
 					}
 					if (soft(level, pos, state) && allowed(level, pos, state)) {
-						remove(level, pos, state, c, job.removed++);
+						remove(level, pos, state, job, job.removed++);
 						removed++;
 					} else {
 						done = true;
@@ -282,9 +366,18 @@ public final class Bombardment {
 		return new int[] {removed, looked};
 	}
 
-	private static void remove(ServerLevel level, BlockPos pos, BlockState state, Crater c, int nth) {
+	private static void remove(ServerLevel level, BlockPos pos, BlockState state, Job job, int nth) {
+		Crater c = job.crater;
 		// (am-sieges) a breach in a besieged seat's walls, kept for its masons
 		com.jaymoskingdoms.Sieges.broken(level, pos, state);
+		if (com.jaymoskingdoms.WardMend.warded(level, pos) && com.jaymoskingdoms.WardMend.take(level, pos, state)) {
+			// inside a ward the crater mends itself: taken whole (nothing dropped or thrown), to come back
+			return;
+		}
+		if (job.throwsLeft > 0 && throwable(level, pos, state) && level.getRandom().nextFloat() < THROW_CHANCE) {
+			thrown(level, pos, state, job);
+			return;
+		}
 		if (nth % Math.max(1, c.dropEvery()) == 0) {
 			Block.dropResources(state, level, pos);
 		}
@@ -296,6 +389,32 @@ public final class Bombardment {
 		if (nth % THUD_EVERY == 0) {
 			level.playSound(null, pos, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 0.6F, 0.9F + level.getRandom().nextFloat() * 0.4F);
 		}
+	}
+
+	/** Whether a shell may throw the block at {@code pos} whole: a full solid block, at the top of what's left (open above). */
+	private static boolean throwable(ServerLevel level, BlockPos pos, BlockState state) {
+		return state.getFluidState().isEmpty() && state.isCollisionShapeFullBlock(level, pos) && !state.is(BlockTags.LEAVES)
+			&& level.getBlockState(pos.above()).getCollisionShape(level, pos.above()).isEmpty();
+	}
+
+	/**
+	 * A shell throws the block at {@code pos} out of its crater, whole, on an arc away from the middle: heavy stone low and
+	 * short, wood, soil and sand higher. It falls as a falling block does: it lands as a block where there's room, or drops
+	 * as its item where there isn't. Nothing mends the hole it leaves, as nothing mends the rest of the crater: mending is
+	 * only for the great ultimates, a meteor's craters (Andy, 2026-11-30).
+	 */
+	private static void thrown(ServerLevel level, BlockPos pos, BlockState state, Job job) {
+		net.minecraft.world.entity.item.FallingBlockEntity block = net.minecraft.world.entity.item.FallingBlockEntity.fall(level, pos, state);
+		boolean heavy = state.getBlock().getExplosionResistance() >= HEAVY;
+		double out = (heavy ? HEAVY_OUT : LIGHT_OUT) + level.getRandom().triangle(0.0, THROW_JITTER);
+		double up = (heavy ? HEAVY_UP : LIGHT_UP) + level.getRandom().triangle(0.0, THROW_JITTER);
+		double dx = pos.getX() - job.centre.getX(), dz = pos.getZ() - job.centre.getZ();
+		double flat = Math.hypot(dx, dz);
+		double angle = flat < 0.5 ? level.getRandom().nextDouble() * Math.PI * 2.0
+			: Math.atan2(dz, dx) + level.getRandom().triangle(0.0, 0.4);
+		block.setDeltaMovement(Math.cos(angle) * out, up, Math.sin(angle) * out);
+		block.syncVelocity = true;
+		job.throwsLeft--;
 	}
 
 	// ---- what breaks --------------------------------------------------------------------------------------------------

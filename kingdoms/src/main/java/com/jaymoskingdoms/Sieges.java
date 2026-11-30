@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -51,6 +52,8 @@ public final class Sieges {
 	static final long WAVE_TICKS = 20 * 75, LULL_TICKS = 20 * 40;
 	/** Muster period before the first wave (ticks): attackers draw supplies from nearby camps. */
 	static final long MUSTER_TICKS = 20 * 60;
+	/** What one reinforcement costs a siege its camps supply (items drawn). */
+	static final int SUPPLY_PER_SOLDIER = 10;
 	/** The attackers' camp in a lull: this far back from their banner, and they keep within this of it (blocks). */
 	static final double CAMP_BACK = 26.0;
 	static final int CAMP_RADIUS = 6;
@@ -122,13 +125,14 @@ public final class Sieges {
 				}
 				return false;
 			}
-			// Muster complete, start first wave
+			// mustered: the first wave goes in
 			party.muster = false;
 			party.lull = false;
 			party.wave = 1;
 			party.waveAt = now;
 			horn(level, goal, 1.0F);
 		}
+		weakened(level, party, target);
 		asks(level, party, target);
 		if (!party.lull) {
 			Sappers.drive(level, party, from, goal, now);
@@ -221,7 +225,14 @@ public final class Sieges {
 		}
 	}
 
-	/** During the muster period, the siege draws supplies from nearby camps. A camp cleared mid-siege weakens it. */
+	/** Raider camps this near the siege's goal supply it (blocks). */
+	static final double SUPPLY_RANGE = 200.0;
+
+	/**
+	 * During the muster, the siege draws food, timber, iron and arrows from the raider camps standing near its goal; each
+	 * camp that gave anything is noted ({@code party.supplyCamps}), and from then on the siege runs on what it drew: every
+	 * reinforcement costs {@link #SUPPLY_PER_SOLDIER} ({@link #reinforce}). A siege no camp supplied musters as before.
+	 */
 	private static void drawFromCamps(ServerLevel level, WarParties.Party party, Faction from, Faction target, BlockPos goal) {
 		MinecraftServer server = level.getServer();
 		int taken = 0;
@@ -229,14 +240,14 @@ public final class Sieges {
 			if (camp.fallen() || camp.id() == from.id()) {
 				continue;
 			}
-			double dist = Raids.horizontal(camp.seat(), goal);
-			if (dist > 40000.0) { // within 200 blocks
+			if (Raids.horizontal(camp.seat(), goal) > SUPPLY_RANGE * SUPPLY_RANGE) {
 				continue;
 			}
 			Camps.CampData data = Camps.data(server, camp.id());
 			if (data == null || data.clearedAt() >= 0 || !Storage.loaded(level, camp)) {
 				continue;
 			}
+			int before = taken;
 			taken += Storage.take(level, camp, Items.COOKED_MUTTON, 8).getCount();
 			taken += Storage.take(level, camp, Items.COOKED_BEEF, 8).getCount();
 			taken += Storage.take(level, camp, Items.COOKED_PORKCHOP, 8).getCount();
@@ -245,10 +256,37 @@ public final class Sieges {
 			taken += Storage.take(level, camp, Items.SPRUCE_LOG, 16).getCount();
 			taken += Storage.take(level, camp, Items.IRON_INGOT, 4).getCount();
 			taken += Storage.take(level, camp, Items.ARROW, 16).getCount();
+			if (taken > before && !party.supplyCamps.contains(camp.id())) {
+				party.supplyCamps.add(camp.id());
+			}
 		}
 		if (taken > 0) {
-			party.supply += taken;
-			JaymosKingdoms.LOGGER.debug("Siege of {} drew {} supplies from nearby camps", target.name(), taken);
+			party.supply = Math.max(0, party.supply) + taken;
+		}
+	}
+
+	/** A camp that supplied the siege has fallen or been cleared: the siege loses half of what it has left, and its players are told. */
+	private static void weakened(ServerLevel level, WarParties.Party party, @Nullable Faction target) {
+		if (party.supplyCamps.isEmpty()) {
+			return;
+		}
+		MinecraftServer server = level.getServer();
+		for (java.util.Iterator<Integer> it = party.supplyCamps.iterator(); it.hasNext();) {
+			int id = it.next();
+			Faction camp = Factions.get(server, id);
+			Camps.CampData data = Camps.data(server, id);
+			if (camp == null || camp.fallen() || data == null || data.clearedAt() >= 0) {
+				it.remove();
+				party.supply = Math.max(0, party.supply) / 2;
+				Component told = Component.translatable("message.jaymoskingdoms.siege.camp_cleared_weakens",
+					camp != null ? camp.name() : Component.translatable("message.jaymoskingdoms.someone"),
+					target != null ? target.name() : Component.empty()).withStyle(ChatFormatting.GOLD);
+				for (UUID player : party.players) {
+					if (server.getPlayerList().getPlayer(player) instanceof ServerPlayer p) {
+						p.sendOverlayMessage(told);
+					}
+				}
+			}
 		}
 	}
 
@@ -343,12 +381,14 @@ public final class Sieges {
 		if (from.treasury() <= 0) {
 			return;
 		}
-		// Fewer reinforcements when supply runs short: each reinforcement costs 10
-		int count = Math.min(REINFORCE, party.supply / 10);
+		// a siege its camps supply runs on what they gave: fewer reinforcements as it runs short (one no camp supplied, as before)
+		int count = party.supply < 0 ? REINFORCE : Math.min(REINFORCE, party.supply / SUPPLY_PER_SOLDIER);
 		if (count <= 0) {
 			return;
 		}
-		party.supply -= count * 10;
+		if (party.supply >= 0) {
+			party.supply -= count * SUPPLY_PER_SOLDIER;
+		}
 		List<UUID> squad = new ArrayList<>();
 		for (int i = 0; i < count; i++) {
 			BlockPos at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, camp.offset(level.getRandom().nextInt(5) - 2, 0,
@@ -548,17 +588,30 @@ public final class Sieges {
 			&& besieged(server, party, w.factionId()));
 	}
 
-	/** The defender has lost the siege: its soldiers are routed (they flee, can be caught). Its land is already being transferred. */
-	static void routDefender(ServerLevel level, Faction defender, Faction victor) {
-		// Rout the defender's soldiers: they flee, can be caught
-		for (Folk f : level.getEntitiesOfClass(Folk.class, new AABB(defender.seat()).inflate(160.0),
-			f -> f.factionId() == defender.id() && f.isAlive() && (f.role() == Folk.GUARD || f.role() == Folk.ARCHER))) {
-			if (f.isCarrying()) {
-				f.spawnAtLocation(level, f.takeCarried());
+	/** The sacked town's guards and archers this near its seat break when it falls (blocks). */
+	static final double ROUT_RANGE = 160.0;
+
+	/**
+	 * The defender has lost the siege: its guards and archers near the seat break and run from the nearest of the victors
+	 * ({@link Bloodshed#rout}): they flee and can be caught, never vanish. The town and its people stay; the land goes as a
+	 * won siege's always has, by the banner planted on the seat.
+	 */
+	static void routDefender(ServerLevel level, WarParties.Party party, Faction defender) {
+		List<PathfinderMob> victors = new ArrayList<>();
+		for (UUID id : party.soldiers) {
+			if (level.getEntity(id) instanceof PathfinderMob soldier && soldier.isAlive()) {
+				victors.add(soldier);
 			}
-			f.setFactionId(-1);
 		}
-		McaCompat.scatterRaiders(level, defender.id(), new AABB(defender.seat()).inflate(160.0));
-		JaymosKingdoms.LOGGER.info("The realm of {} is routed by {}", defender.name(), victor.name());
+		if (victors.isEmpty()) {
+			return;
+		}
+		for (Worker w : Workers.near(level, new AABB(defender.seat()).inflate(ROUT_RANGE),
+			w -> w.factionId() == defender.id() && (w.role() == Folk.GUARD || w.role() == Folk.ARCHER))) {
+			if (w.mob() instanceof PathfinderMob guard && guard.isAlive()) {
+				PathfinderMob foe = victors.stream().min((a, b) -> Double.compare(a.distanceToSqr(guard), b.distanceToSqr(guard))).orElseThrow();
+				Bloodshed.rout(level, guard, foe);
+			}
+		}
 	}
 }

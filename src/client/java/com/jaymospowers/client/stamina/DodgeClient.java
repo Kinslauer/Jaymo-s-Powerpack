@@ -23,8 +23,8 @@ import org.jspecify.annotations.Nullable;
  * The hop goes the way the movement keys point (back with none held), at once, and the server is told.
  * <p>(0.20.65) Andy: "alt should be roll". Sneak tapped twice no longer dodges (Combat Roll's old gesture): a double
  * tap held is the zoom now ({@code SneakZoom}), and OK Zoomer's own key came off Left Alt so Alt only dodges.
- * <p>Acrobatics: in the air it throws a trick when there's time before the ground, and on the ground with Back held alone
- * and the Backflip perk learnt it backflips instead of rolling back ({@code AcrobaticsClient}).
+ * <p>Acrobatics: in the air it throws a trick when there's time before the ground; Jump just after a backward dash throws
+ * the backflip ({@link #tickBackflip}, {@code AcrobaticsClient}).
  * <p>Andy: "back dodge should only activate when locked, and they should all only activate once per press, holding the
  * button should make you cover a bit more ground, then gradually transition to prone". Each press of the key does one
  * thing, however long it's held (the key's repeats don't count). A roll goes back only while locked on to a foe
@@ -36,10 +36,13 @@ import org.jspecify.annotations.Nullable;
  * the dash goes on into the long roll; let go before the roll ends and you come up on your feet, still held as it ends
  * and you go prone. A landing roll is still a roll (held, it goes long as before).
  * <p>Andy (2026-11-25): "extend the required hold time for alt to go prone ... more akin to arc raiders, where they tap
- * for a dodge and hold for a roll". One press, three lengths ({@link Dodge#ROLL_HOLD_TICKS}, {@link Dodge#PRONE_HOLD_TICKS}):
+ * for a dodge and hold for a roll". One press, three lengths ({@link Dodge#ROLL_HOLD_TICKS}, the roll's end):
  * a tap is the dodge (the dash); held, the roll; held through the roll you come up into a crouch, kept while the key is
- * ({@link #crouchHeld}), and only still held at {@link Dodge#PRONE_HOLD_TICKS} do you go on down into prone. Letting go at
+ * (until 2026-11-28), and only still held at {@code Dodge#PRONE_HOLD_TICKS} did you go on down into prone. Letting go at
  * any point ends the hold there: a roll already under way finishes and you stand, a crouch stands up.
+ * <p>Andy (2026-11-28, MGSV's prone as the reference, his pick "A"): held through the whole long roll, the roll no longer
+ * stops in a crouch. It carries straight on into a slide onto the belly as it ends ({@code ProneTransition}'s slide), with
+ * a push along the roll's way ({@link Dodge#PRONE_SLIDE_SPEED}). Let go during the roll and you stand, as before.
  */
 public final class DodgeClient {
 	private static @Nullable KeyMapping dodgeKey;
@@ -65,16 +68,19 @@ public final class DodgeClient {
 	 * when the key isn't being held on from one: letting go at any point ends it ({@link #tickHold}).
 	 */
 	private static long holdStart = Long.MIN_VALUE;
-	/** Up out of our held long roll into a crouch, kept while the key is held, till {@link Dodge#PRONE_HOLD_TICKS} takes us prone. */
-	private static boolean crouchHold;
 	/** Client game time a press in the air (to roll as we land) was made, for {@link #holdStart}. */
 	private static long airPress = Long.MIN_VALUE;
 	/** Client game time our own dash started (it may still go on into the roll), or MIN_VALUE when there's none. */
 	private static long dashStart = Long.MIN_VALUE;
 	/** Client game time our own last dash started, drawn at once ({@link DodgeRollPose}), the way {@link #rollX}, {@link #rollZ}. */
 	static long dashDrawStart = Long.MIN_VALUE;
+	/** Client game time our own last backward dash started (MIN_VALUE: none); Jump was down last tick. */
+	private static long backDashAt = Long.MIN_VALUE;
+	private static boolean jumpWasDown, clashBackWas;
 	/** The Dodge key was down last tick: a press is the key going down, once, however long it's held. */
 	private static boolean keyWasDown;
+	/** Client game time of a press that started Combo Clash's dash on the ground (it may go on into our long roll), or MIN_VALUE. */
+	private static long clashPress = Long.MIN_VALUE;
 	/** Forgets our last own roll, so the next roll drawn for us is the server's copy (a leap off a mount ends in one the server throws). */
 	public static void forgetRoll() {
 		rollStart = Long.MIN_VALUE;
@@ -85,16 +91,7 @@ public final class DodgeClient {
 		holdPending = false;
 		proneAtEnd = false;
 		holdStart = Long.MIN_VALUE;
-		crouchHold = false;
 		Dodge.localRollTicks = Dodge.ROLL_TICKS;
-	}
-
-	/**
-	 * From {@code StanceInputMixin}: up out of a held long roll with the key still down, we're kept crouched (the Sneak
-	 * bit sent for us), on the way to prone at {@link Dodge#PRONE_HOLD_TICKS}.
-	 */
-	public static boolean crouchHeld() {
-		return crouchHold;
 	}
 
 	/** Leaving the ground faster than this upward (blocks/tick) is a jump, not a step off an edge. */
@@ -147,7 +144,6 @@ public final class DodgeClient {
 			landingRoll = 0;
 			keyWasDown = down;
 			holdStart = Long.MIN_VALUE;
-			crouchHold = false;
 			proneAtEnd = false;
 			return;
 		}
@@ -171,11 +167,37 @@ public final class DodgeClient {
 		// one press, one move: the key going down (or a tap quicker than a tick), never its repeats while held;
 		// (0.20.74) Sneak + Alt is the zoom (SneakZoom), not a dodge
 		// (Andy, 2026-11-26) with a fishing line out, Alt is the zoom alone (SneakZoom): no dash, roll or dive to drop the cast
-		boolean wanted = (down || clicked) && !keyWasDown && !minecraft.options.keyShift.isDown()
-			&& !com.jaymospowers.client.SneakZoom.lineOut(player);
+		boolean wanted = (down || clicked) && !keyWasDown && !com.jaymospowers.client.SneakZoom.ownsAlt();
 		keyWasDown = down;
 		if (wanted && com.jaymospowers.client.CrawlTaps.rollUp(player)) {
 			// (Andy) felled by a leg blow: the roll gets you back on your feet
+			wanted = false;
+			landingRoll = 0;
+		}
+		if (wanted && com.jaymospowers.core.Crawl.crawling(player)) {
+			// (Andy, 2026-11-28: "you shouldnt be able to dash while prone") lying prone, Alt is no dash, roll or dive
+			// (a leg blow's roll back up is above, and stays)
+			wanted = false;
+			landingRoll = 0;
+		}
+		boolean clash = com.jaymospowers.client.compat.ComboClashClient.active();
+		if (wanted && com.jaymospowers.power.chrono.ChronoFlow.stunned(player)) {
+			// in a Time Flow stun Alt is the evasive and nothing else (in combat mode Combo Clash's own dash key asks for it)
+			if (!clash && ClientPlayNetworking.canSend(com.jaymospowers.power.chrono.ChronoFlow.Escape.TYPE)) {
+				ClientPlayNetworking.send(new com.jaymospowers.power.chrono.ChronoFlow.Escape());
+			}
+			wanted = false;
+			landingRoll = 0;
+		}
+		if (wanted && clash) {
+			// Combo Clash's combat mode: Alt is its dash and evasive (it sits on the same key, and the server cuts the dash
+			// short); held on the ground, our long roll takes over from it ({@link #tickClashHold})
+			wanted = false;
+			landingRoll = 0;
+			clashPress = player.onGround() && !player.isInWater() && !player.isPassenger() ? player.level().getGameTime() : Long.MIN_VALUE;
+		}
+		if (wanted && com.jaymospowers.client.power.chrono.ChronoFlickerClient.step(player)) {
+			// a Chrono overclocked in a low gear, with left, right, back or jump held: a blur step instead of the dash
 			wanted = false;
 			landingRoll = 0;
 		}
@@ -222,7 +244,57 @@ public final class DodgeClient {
 				landingRoll--;
 			}
 		}
+		tickClashHold(player, down);
+		tickBackflip(minecraft, player);
 		tickHold(player, down);
+	}
+
+	/**
+	 * Andy (2026-11-28): "the dash i want should be quick and short, and holding the button should extend it into the long
+	 * roll, good for covering distance and escaping aoe attacks or groups". Combo Clash's dash held
+	 * {@link Dodge#CLASH_ROLL_HOLD_TICKS}, as it ends: our long roll goes on from it the way it went (its motion), and the
+	 * server's told ({@link Dodge.ClashRoll}). From there it's our held roll: let go and it finishes and you stand, held
+	 * through it you slide on down into prone as it ends ({@link #tickHold}).
+	 */
+	private static void tickClashHold(LocalPlayer player, boolean down) {
+		if (clashPress == Long.MIN_VALUE) {
+			return;
+		}
+		long now = player.level().getGameTime();
+		if (!down) {
+			clashPress = Long.MIN_VALUE;
+			return;
+		}
+		if (now - clashPress < Dodge.CLASH_ROLL_HOLD_TICKS) {
+			return;
+		}
+		long press = clashPress;
+		clashPress = Long.MIN_VALUE;
+		if (cooldown > 0 || player.isSpectator() || !player.onGround() || player.isInWater() || player.isPassenger() || FreerunClient.active()
+			|| !Dodge.canDodge(player) || !Feathers.canSpend(player, Dodge.COST) || !ClientPlayNetworking.canSend(Dodge.ClashRoll.TYPE)) {
+			return;
+		}
+		Vec3 motion = player.getDeltaMovement();
+		Vec3 dir = motion.horizontalDistanceSqr() > 0.01 ? new Vec3(motion.x, 0.0, motion.z).normalize()
+			: Vec3.directionFromRotation(0.0F, player.getYRot());
+		player.setSprinting(false);
+		sinceDodge = 0;
+		rollStart = now;
+		rollX = (float)dir.x;
+		rollZ = (float)dir.z;
+		rollFlip = false;
+		rollLong = true;
+		rollFromDash = true;
+		proneAtEnd = true;
+		holdPending = false;
+		dashStart = Long.MIN_VALUE;
+		holdStart = press;
+		Dodge.localRollTicks = Dodge.LONG_ROLL_TICKS;
+		// the body is the low one for the roll (Dodge#rollingLow), at once
+		Dodge.localRollId = player.getId();
+		Dodge.localRollStart = now;
+		cooldown = Dodge.LONG_ROLL_TICKS;
+		ClientPlayNetworking.send(new Dodge.ClashRoll(rollX, rollZ));
 	}
 
 	/**
@@ -273,12 +345,49 @@ public final class DodgeClient {
 	}
 
 	/**
+	 * Andy (2026-11-29): the backflip is "activated with a backward dodge and jumping shortly after initiating the dodge".
+	 * Jump going down within {@link com.jaymospowers.freerun.moves.Acrobatics#BACKFLIP_WINDOW} of our backward dash (not
+	 * once it has gone on into the roll) throws the backflip ({@code AcrobaticsClient}): the dash ends there and the flip
+	 * draws.
+	 */
+	private static void tickBackflip(Minecraft minecraft, LocalPlayer player) {
+		boolean jump = minecraft.options.keyJump.isDown();
+		boolean pressed = jump && !jumpWasDown;
+		jumpWasDown = jump;
+		// Combo Clash's dash is the one Alt throws in its combat mode: it's known to have gone back by its motion starting
+		boolean clashBack = com.jaymospowers.compat.ComboClashCompat.DASH_BACK.equals(com.jaymospowers.client.compat.ComboClashClient.motion(player));
+		if (clashBack && !clashBackWas) {
+			backDashAt = player.level().getGameTime();
+			rollLong = false;
+		}
+		clashBackWas = clashBack;
+		if (backDashAt == Long.MIN_VALUE) {
+			return;
+		}
+		long since = player.level().getGameTime() - backDashAt;
+		if (since > com.jaymospowers.freerun.moves.Acrobatics.BACKFLIP_WINDOW || rollLong) {
+			backDashAt = Long.MIN_VALUE;
+			return;
+		}
+		if (pressed && com.jaymospowers.client.freerun.moves.AcrobaticsClient.backflip(player)) {
+			backDashAt = Long.MIN_VALUE;
+			holdPending = false;
+			dashStart = Long.MIN_VALUE;
+			dashDrawStart = Long.MIN_VALUE;
+			proneAtEnd = false;
+			// (nor does Combo Clash's dash, the key still down, go on into the long roll)
+			clashPress = Long.MIN_VALUE;
+			cooldown = Math.max(cooldown, Dodge.COOLDOWN);
+			sinceDodge = 0;
+		}
+	}
+
+	/**
 	 * The key held {@link Dodge#ROLL_HOLD_TICKS} into our own dash: it goes on into the long roll from here, the way the
 	 * dash went (the server's told, so everyone draws it). Held {@link Dodge#LANDING_HOLD_TICKS} into a landing roll: it
-	 * goes long. A long roll carries on along the ground, slowing; still held as it ends, we come up into a crouch and are
-	 * kept there while the key is held ({@link #crouchHeld}), and at {@link Dodge#PRONE_HOLD_TICKS} from the press we go on
-	 * down into prone, which {@code ProneTransition} draws from the crouch onto the hands. Let go at any point and the hold
-	 * ends there: before the roll, it was a tap (the dash); in the roll, it finishes and we stand; in the crouch, we stand.
+	 * goes long. A long roll carries on along the ground, slowing; still held as it ends, we go straight on down into prone,
+	 * sliding onto the belly along the roll's way ({@code ProneTransition}'s slide). Let go at any point and the hold ends
+	 * there: before the roll, it was a tap (the dash); in the roll, it finishes and we stand.
 	 */
 	private static void tickHold(LocalPlayer player, boolean down) {
 		long now = player.level().getGameTime();
@@ -288,7 +397,6 @@ public final class DodgeClient {
 			holdPending = false;
 			dashStart = Long.MIN_VALUE;
 			proneAtEnd = false;
-			crouchHold = false;
 		}
 		if (holdPending) {
 			boolean dash = dashStart != Long.MIN_VALUE;
@@ -319,10 +427,6 @@ public final class DodgeClient {
 				}
 			}
 		}
-		if (crouchHold) {
-			tickCrouchHold(player, now);
-			return;
-		}
 		if (rollStart == Long.MIN_VALUE || rollFlip || !rollLong) {
 			return;
 		}
@@ -342,29 +446,22 @@ public final class DodgeClient {
 			}
 		} else if (proneAtEnd) {
 			proneAtEnd = false;
-			if (holdStart != Long.MIN_VALUE && player.onGround() && !com.jaymospowers.client.CrawlTaps.prone()) {
-				// still held as the roll ends: up into the crouch (or straight on down, if the press is already long enough)
-				crouchHold = true;
-				tickCrouchHold(player, now);
+			if (holdStart != Long.MIN_VALUE && player.onGround() && !player.isInWater() && !player.isPassenger() && !FreerunClient.active()
+				&& !com.jaymospowers.client.CrawlTaps.prone() && com.jaymospowers.core.Crawl.canCrawl(player)) {
+				// (Andy, 2026-11-28: "fix the easing from roll into prone", MGSV's prone as the reference; his pick: held through
+				// the whole roll, the roll goes straight on down) still held as the roll ends: no stop in a crouch, the roll's
+				// way carries on into a slide onto the belly ({@code ProneTransition}'s slide), pushed along it
+				holdStart = Long.MIN_VALUE;
+				com.jaymospowers.client.CrawlTaps.goProne(player, false);
+				Vec3 motion = player.getDeltaMovement();
+				double along = motion.x * rollX + motion.z * rollZ;
+				if (along < Dodge.PRONE_SLIDE_SPEED) {
+					player.setDeltaMovement(motion.x + rollX * (Dodge.PRONE_SLIDE_SPEED - along), motion.y,
+						motion.z + rollZ * (Dodge.PRONE_SLIDE_SPEED - along));
+				}
 			} else {
 				holdStart = Long.MIN_VALUE;
 			}
-		}
-	}
-
-	/** Crouched out of the held roll: on down into prone once the press is {@link Dodge#PRONE_HOLD_TICKS} long. */
-	private static void tickCrouchHold(LocalPlayer player, long now) {
-		if (!player.onGround() || player.isInWater() || player.isPassenger() || FreerunClient.active()
-			|| com.jaymospowers.client.CrawlTaps.prone() || !com.jaymospowers.core.Crawl.canCrawl(player)) {
-			// off the ground, swimming, mounted, climbing, or down already some other way: the hold is over
-			crouchHold = false;
-			holdStart = Long.MIN_VALUE;
-			return;
-		}
-		if (now - holdStart >= Dodge.PRONE_HOLD_TICKS) {
-			crouchHold = false;
-			holdStart = Long.MIN_VALUE;
-			com.jaymospowers.client.CrawlTaps.goProne(player, false);
 		}
 	}
 
@@ -435,7 +532,6 @@ public final class DodgeClient {
 		dashStart = Long.MIN_VALUE;
 		proneAtEnd = false;
 		holdStart = Long.MIN_VALUE;
-		crouchHold = false;
 		if (ClientPlayNetworking.canSend(Dodge.Flip.TYPE)) {
 			ClientPlayNetworking.send(new Dodge.Flip((float)dir.x, (float)dir.z));
 		}
@@ -453,12 +549,6 @@ public final class DodgeClient {
 				cooldown = com.jaymospowers.boxing.BoxingEvades.COOLDOWN;
 				sinceDodge = 0;
 			}
-			return;
-		}
-		if (!landing && com.jaymospowers.client.freerun.moves.AcrobaticsClient.backflip(player)) {
-			// Back held alone, Backflip learnt: the standing backflip in place of the back roll (Acrobatics); a dodge all the same
-			cooldown = Dodge.COOLDOWN;
-			sinceDodge = 0;
 			return;
 		}
 		if (com.jaymospowers.client.freerun.moves.RunMovesClient.safetyTap(player, landing)) {
@@ -500,7 +590,6 @@ public final class DodgeClient {
 		rollFromDash = false;
 		holdPending = true;
 		proneAtEnd = false;
-		crouchHold = false;
 		// held from the press: this one, or for a landing roll the press in the air (tickHold lets go of it if the key's up)
 		holdStart = landing && airPress != Long.MIN_VALUE && now - airPress <= LandingRoll.EARLY_TICKS ? airPress : now;
 		if (landing) {
@@ -518,6 +607,9 @@ public final class DodgeClient {
 			rollStart = Long.MIN_VALUE;
 			dashStart = now;
 			dashDrawStart = now;
+			// a backward dash: Jump soon after it throws the backflip (tickBackflip)
+			Vec3 facing = Vec3.directionFromRotation(0.0F, player.getYRot());
+			backDashAt = dir.x * facing.x + dir.z * facing.z < Dodge.BACKWARD_COS ? now : Long.MIN_VALUE;
 		}
 		if (ClientPlayNetworking.canSend(Dodge.Start.TYPE)) {
 			ClientPlayNetworking.send(new Dodge.Start((float)dir.x, (float)dir.z, !landing));

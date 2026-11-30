@@ -440,7 +440,8 @@ public final class Bounties {
 		long taken = old == null || old.dead() ? 0L : old.taken();
 		put(server, new Bounty(target, true, persona != null, shown.getString(), court.id(), price, player.blockPosition(), cry, now, hunter, taken, false, false));
 		if (old == null || old.dead()) {
-			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.bounty.posted", court.name(), shown, coin(server, court.id(), price)).withStyle(ChatFormatting.DARK_RED));
+			// no chat line: a copy of the notice finds its way to them by the post, a while later
+			Post.report(player.getUUID(), Component.translatable("message.jaymoskingdoms.bounty.posted_word", court.name(), shown, coin(server, court.id(), price)));
 		}
 	}
 

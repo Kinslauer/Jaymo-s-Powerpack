@@ -1,9 +1,7 @@
-# Structures 1: siege camps spawn in groups; muster period; supply-dependent sieges; victor takes all
-
-## What the player will see
-
-- **Camp groups:** Raider camps now spawn in rings of 3-4 around a kingdom or castle seat, like quickly thrown-up raid shelters preparing to siege. Illager camps, goblin villages, orc camps, pirate coves and sky coves still appear one at a time.
-- **Muster period:** When a war party arrives at a target, a 60-second muster period begins before the first wave. During this time, the siege draws supplies (food, logs, iron, arrows) from nearby camps. If a camp is cleared mid-siege, the siege is weakened.
-- **Victor takes all:** When a siege is won, the defender faction is routed, its people scatter, its land transfers to the victor, and all its treasury and storage go to the victor's spoils.
-
-Built; not played.
+# Structures 1: siege camps in rings; sieges supplied by their camps; victor takes the spoils
+- **Camp rings**: raider camps rise in rings of 3 or 4 round a kingdom or castle seat, like quickly thrown-up raid shelters before a siege (`Camps.trySiteGroup`). Illager camps, goblin villages, orc camps, pirate coves and sky coves still come one at a time.
+- **Muster**: a war party at its target musters for 60 seconds before the first wave, drawing food, timber, iron and arrows from the raider camps within 200 blocks (`Sieges.drawFromCamps`). A siege its camps supplied runs on what it drew: each reinforcement costs 10, so fewer come as it runs short. A siege no camp supplied reinforces as before.
+- **A camp cleared mid-siege** halves what the siege has left, and its players are told.
+- **Victor takes the spoils**: a won siege takes all of the town's treasury, and with a cart everything in its storehouse. The town's guards and archers break and run from the victors (they can be caught); the town and its land go by the banner on the seat, as before.
+- **Clearing a camp** (killing its chief): the camp's land and stores go to the killer's realm, moved out of its chests (what doesn't fit stays there).
+- Built; not played.

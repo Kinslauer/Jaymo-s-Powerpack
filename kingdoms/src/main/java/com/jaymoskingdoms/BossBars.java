@@ -67,6 +67,8 @@ public final class BossBars {
 			|| entity instanceof PatronChampion champion && !champion.decoy()
 			// (0.7.610) the grizzly mini-boss
 			|| entity instanceof com.jaymoskingdoms.wild.Grizzly
+			// the grave-brute of the deep caves
+			|| entity instanceof com.jaymoskingdoms.monsters.corpse.GraveBrute
 			// the great necromancer
 			|| entity instanceof GreatNecromancer
 			// (medieval picks) an old age's ruler, once woken
@@ -78,7 +80,7 @@ public final class BossBars {
 			// a horde's grave-captain
 			|| ZombieHordes.captain(entity)
 			// (Awakening pick) the Cordon's Arbiter in its Court of Judgment
-			|| entity instanceof CordonFolk cordon && cordon.rank() == Cordon.Rank.ARBITER;
+			|| entity instanceof CordonFolk cordon && cordon.rank() == Cordon.Rank.ARBITER || CordonMen.arbiter(entity);
 	}
 
 	/** Whether {@code player} has struck {@code boss} (or met it) and not left it since: they are in its fight. */

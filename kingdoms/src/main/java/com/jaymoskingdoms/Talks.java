@@ -507,6 +507,10 @@ public final class Talks {
 				line = Component.translatable(KEY + "rumour.crook", Recollections.nameTo(player, v), crook.getDisplayName());
 			} else if (!secret) {
 				line = Recollections.gossipLine(v, player, random);
+				if (line == null) {
+					// goods gone missing from the town's stores lately
+					line = Theft.missingTalk(c.level(), c.faction(), random);
+				}
 				if (line == null && c.faction() != null) {
 					List<String> war = Approaches.war(c.level().getServer(), c.faction());
 					if (!war.isEmpty()) {

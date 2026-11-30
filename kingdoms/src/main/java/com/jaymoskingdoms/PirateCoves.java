@@ -25,6 +25,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -219,7 +220,7 @@ final class PirateCoves {
 		}
 		Direction seaward = Direction.getApproximateNearest(water.getX() - fire.getX(), 0, water.getZ() - fire.getZ());
 		Faction camp = Faction.create(Factions.nextId(server), FactionType.BARBARIAN, name(server, random), DyeColor.BLACK, fire,
-			KingdomEvents.claim(server, fire, Camps.CLAIM_RADIUS));
+			KingdomEvents.claim(server, fire, Camps.CLAIM_RADIUS)).withAllegiance(FactionAllegiance.PIRATE);
 		Factions.put(server, camp);
 		int id = camp.id();
 		long now = level.getGameTime();
@@ -262,7 +263,7 @@ final class PirateCoves {
 	}
 
 	/** A cove's hands, ashore: one of {@code role} at {@code at}, counted on its roster. */
-	static @Nullable Folk spawn(ServerLevel level, int id, int role, BlockPos at, BlockPos home, int radius) {
+	static @Nullable PathfinderMob spawn(ServerLevel level, int id, int role, BlockPos at, BlockPos home, int radius) {
 		Faction camp = Factions.get(level.getServer(), id);
 		if (camp == null) {
 			return null;
@@ -275,7 +276,8 @@ final class PirateCoves {
 		folk.setup(role, camp, home, radius);
 		level.addFreshEntity(folk);
 		Factions.update(level.getServer(), id, f -> f.withHoldings(f.holdings().adjust(role, 1)));
-		return folk;
+		// with MCA, one of MCA's villagers in its place from the start, its pistols and dynamite on him (Pirates#villagerStep)
+		return McaCompat.handOver(level, folk);
 	}
 
 	/** Its captain ashore by the shack (his ship not yet built), the cove's leader. */
@@ -549,6 +551,8 @@ final class PirateCoves {
 		folk.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, level.getRandom().nextFloat() * 360.0F, 0.0F);
 		folk.setup(Pirates.BOMBARDIER, camp, home, RADIUS);
 		level.addFreshEntity(folk);
+		// with MCA, a villager with the dynamite (Pirates#villagerStep)
+		McaCompat.handOver(level, folk);
 	}
 
 	/** {@code days}' growth: what the cove takes in (smuggling, wrecking, fishing). */

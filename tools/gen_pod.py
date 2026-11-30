@@ -1,10 +1,17 @@
-"""Space pod texture and cube table (0.18.49, Andy): the entity's 128x128 skin, and the cubes in PodModel.
+"""Space pod texture and cube table: the entity's 256x128 skin, and the cubes in PodModel.
 
-The pod is built from slots (PodPart): a keel (iron cross at the base), three fins (a slab with a foot), a thruster bell,
-a brass tank with a red band, four bone-white hull plates with rivets (a porthole on the front one, a hatch on the right),
-a stepped glass canopy and a mast with a brass cap. Each cube below belongs to a named part of the model; PodRenderer
-draws the parts whose slots are filled. A damaged plate also draws its gash; a damaged canopy only its lower step. (0.18.51) A finished pod also draws
-mast_lit (the beacon lamp), and a mended one a band of brass on its corner posts for each grade (grade_1..3).
+Andy (2026-11-29): the pod in the world is the ship its icon shows (Master484's 16x16 Ship Collection, CC0;
+tools/open_art), not Alex's Caves' submarine. Seen from above the icon is a white hull with a blue windscreen at the nose
+and an engine pod either side, each with a yellow band, held out on dark struts. Here it is in the round, lying flat with
+its nose forward: a hull of white panels round a cockpit, a stepped glass canopy over the seat (it tilts open on a hinge
+behind the pilot's head), the two engine pods, a tail fin, a thruster bell at the stern and a mast with a beacon lamp.
+
+The pod is still built from slots (PodPart), and every piece that can come off is its own named part: the keel (the
+belly, landing skids, the struts out to the engine pods, the seat and the panel), three fins (the right and left engine
+pods and the tail fin), the bell (the stern thruster), the tank (the hull's brass core, seen when the panels are off),
+four hull plates (the nose, the right side, the stern, the left side), the canopy and the mast. A damaged plate also
+draws its gash; a damaged canopy only its lower step. A finished pod also draws mast_lit (the beacon lamp), and a mended
+one a brass band on its skids for each grade (grade_1..3).
 
 Sizes are pixels (16 to the block). Heights are above the pod's feet; x is the pod's right, z its front. The script packs
 every cube's six faces onto the sheet, paints them, and rewrites the table between the markers in PodModel.java (so
@@ -16,65 +23,72 @@ from PIL import Image, ImageDraw
 OUT = "src/main/resources/assets/jaymospowers/textures/entity/space_pod.png"
 JAVA = "src/client/java/com/jaymospowers/client/power/zfighter/pod/PodModel.java"
 random.seed(1809)
-# (the submarine look) wider, for the back and left plates' own portholes; PodModel bakes at the same size
-SHEET_W = 256
+SHEET_W, SHEET_H = 256, 128
 
-# (Andy, 2026-11-24: Alex's Caves' submarine "interpolated into the space pod"; docs/Space-Pod-Model-Spec.md) the frame is
-# the submarine's slate panelling, the hull its riveted copper plating with round portholes, a stern propeller on the back
-# plate and a periscope's eyepiece on the mast
-IRON = (78, 82, 104)
+# the icon's palette: dark frame, white hull, yellow engine bands, blue glass; brass and red for the core and the modules
+IRON = (82, 84, 92)
 BRASS = (176, 134, 62)
-BONE = (194, 112, 86)
-GLASS = (120, 190, 230)
+BONE = (214, 216, 220)
+GLASS = (92, 132, 232)
 RED = (170, 46, 40)
 SCORCH = (58, 46, 40)
 BEACON = (255, 226, 110)
+BAND = (240, 222, 40)
 
 # (part, material, x, h0, z, w, h, d)
 CUBES = [
-    ("keel", "iron", -12, 0, -2, 24, 3, 4),
-    ("keel", "iron", -2, 0, -12, 4, 3, 24),
-    ("keel", "iron", -4, 3, -4, 8, 3, 8),
-    # (Andy) four corner posts close the gaps between the plates: iron, from the keel up to the plates' top
-    ("keel", "iron", 10, 3, 10, 2, 27, 2),
-    ("keel", "iron", -12, 3, 10, 2, 27, 2),
-    ("keel", "iron", 10, 3, -12, 2, 27, 2),
-    ("keel", "iron", -12, 3, -12, 2, 27, 2),
-    ("fin_r", "iron", 11, 3, -4, 2, 16, 8),
-    ("fin_r", "iron", 11, 0, -4, 8, 3, 8),
-    ("fin_l", "iron", -13, 3, -4, 2, 16, 8),
-    ("fin_l", "iron", -19, 0, -4, 8, 3, 8),
-    ("fin_b", "iron", -4, 3, -13, 8, 16, 2),
-    ("fin_b", "iron", -4, 0, -19, 8, 3, 8),
-    ("bell", "brass", -3, 6, -3, 6, 5, 6),
-    ("bell", "brass", -5, 6, -5, 10, 2, 10),
-    ("tank", "brass_band", -8, 11, -8, 16, 18, 16),
-    ("plate_f", "bone_front", -10, 10, 10, 20, 20, 2),
-    ("plate_r", "bone_right", 10, 10, -10, 2, 20, 20),
-    ("plate_b", "bone_back", -10, 10, -12, 20, 20, 2),
-    ("plate_l", "bone_left", -12, 10, -10, 2, 20, 20),
-    # the stern propeller on the back plate: a hub and a cross of brass blades
-    ("plate_b", "iron", -1, 19, -14, 2, 2, 2),
-    ("plate_b", "brass", -5, 19.5, -13.5, 10, 1, 1),
-    ("plate_b", "brass", -0.5, 15, -13.5, 1, 10, 1),
-    ("gash_f", "scorch", -4, 15, 11.5, 6, 8, 1),
-    ("gash_b", "scorch", 0, 17, -12.5, 6, 8, 1),
-    ("gash_r", "scorch", 11.5, 14, -3, 1, 8, 6),
-    ("gash_l", "scorch", -12.5, 16, 0, 1, 8, 6),
-    ("canopy_low", "glass", -8, 30, -8, 16, 6, 16),
-    ("canopy", "glass", -8, 30, -8, 16, 6, 16),
-    ("canopy", "glass", -5, 36, -5, 10, 5, 10),
-    ("mast", "iron", -1, 41, -1, 2, 7, 2),
-    # the periscope's eyepiece, looking forward
-    ("mast", "iron", -1, 45, 1, 2, 2, 3),
-    ("mast", "brass", -2, 48, -2, 4, 2, 4),
-    # (0.18.51) the beacon lamp above the mast cap: drawn (full bright) only once a hammer has finished the pod
-    ("mast_lit", "beacon", -1, 50, -1, 2, 2, 2),
-    # (0.18.51) a brass band on each corner post for every grade a pod was mended (grade_1 is the lowest); drawn with the keel
-    ("grade_1", "brass", 9, 4, 9, 4, 1, 4), ("grade_1", "brass", -13, 4, 9, 4, 1, 4), ("grade_1", "brass", 9, 4, -13, 4, 1, 4), ("grade_1", "brass", -13, 4, -13, 4, 1, 4),
-    ("grade_2", "brass", 9, 6, 9, 4, 1, 4), ("grade_2", "brass", -13, 6, 9, 4, 1, 4), ("grade_2", "brass", 9, 6, -13, 4, 1, 4), ("grade_2", "brass", -13, 6, -13, 4, 1, 4),
-    ("grade_3", "brass", 9, 8, 9, 4, 1, 4), ("grade_3", "brass", -13, 8, 9, 4, 1, 4), ("grade_3", "brass", 9, 8, -13, 4, 1, 4), ("grade_3", "brass", -13, 8, -13, 4, 1, 4),
-    # the fitted modules, each drawn at a socket on the hull's upper side (PodRenderer moves them to the socket); the landing legs are the fins
+    # the keel: the belly, two landing skids on four legs, the struts out to the engine pods, the seat and the panel
+    ("keel", "iron", -8, 3, -18, 16, 2, 36),
+    ("keel", "iron", -8, 0, -14, 2, 1, 28),
+    ("keel", "iron", 6, 0, -14, 2, 1, 28),
+    ("keel", "iron", -8, 1, 8, 2, 2, 2), ("keel", "iron", 6, 1, 8, 2, 2, 2),
+    ("keel", "iron", -8, 1, -12, 2, 2, 2), ("keel", "iron", 6, 1, -12, 2, 2, 2),
+    ("keel", "iron", 10, 8, -6, 2, 3, 10), ("keel", "iron", -12, 8, -6, 2, 3, 10),
+    ("keel", "iron", -4, 5, 2, 8, 5, 8),
+    ("keel", "iron", -4, 10, 0, 8, 8, 2),
+    ("keel", "iron", -6, 10, 15, 12, 4, 2),
+    # the engine pods (the right one is fin_r): a white body, a yellow band round its middle, dark caps fore and aft
+    ("fin_r", "hull", 12, 6, -12, 6, 7, 26),
+    ("fin_r", "band", 11.5, 5.5, -2, 7, 8, 4),
+    ("fin_r", "iron", 12.5, 6.5, 14, 5, 6, 2),
+    ("fin_r", "iron", 12.5, 6.5, -14, 5, 6, 2),
+    ("fin_l", "hull", -18, 6, -12, 6, 7, 26),
+    ("fin_l", "band", -18.5, 5.5, -2, 7, 8, 4),
+    ("fin_l", "iron", -17.5, 6.5, 14, 5, 6, 2),
+    ("fin_l", "iron", -17.5, 6.5, -14, 5, 6, 2),
+    # the tail fin, on a foot on the stern deck
+    ("fin_b", "hull", -1, 19, -20, 2, 10, 8),
+    ("fin_b", "iron", -2, 18, -20, 4, 1, 9),
+    # the stern thruster
+    ("bell", "brass", -5, 6, -22, 10, 10, 2),
+    ("bell", "iron", -3, 8, -24, 6, 6, 2),
+    # the hull's core behind the cockpit
+    ("tank", "brass_band", -7, 5, -17, 14, 11, 16),
+    # the hull: the nose, the two sides, the stern with the deck over the core
+    ("plate_f", "bone_front", -8, 5, 18, 16, 11, 4),
+    ("plate_f", "hull", -5, 7, 22, 10, 7, 3),
+    ("plate_r", "bone_right", 8, 4, -18, 2, 14, 36),
+    ("plate_b", "bone_back", -8, 5, -20, 16, 13, 2),
+    ("plate_b", "hull", -8, 16, -18, 16, 2, 16),
+    ("plate_l", "bone_left", -10, 4, -18, 2, 14, 36),
+    ("gash_f", "scorch", -3, 8, 21.5, 6, 5, 1),
+    ("gash_b", "scorch", 1, 8, -20.5, 5, 6, 1),
+    ("gash_r", "scorch", 9.5, 7, -4, 1, 6, 8),
+    ("gash_l", "scorch", -10.5, 9, 2, 1, 6, 8),
+    # the canopy over the seat: a low step over the cockpit's walls, a higher one over the pilot's head (hinged at the back, z -2)
+    ("canopy_low", "glass", -8, 18, -2, 16, 6, 20),
+    ("canopy", "glass", -8, 18, -2, 16, 6, 20),
+    ("canopy", "glass", -6, 24, 0, 12, 7, 14),
+    # the mast on the stern deck, right of the tail fin, with its cap
+    ("mast", "iron", 4, 18, -15, 2, 8, 2),
+    ("mast", "brass", 3, 26, -16, 4, 1, 4),
+    # the beacon lamp above the mast cap: drawn (full bright) only once a hammer has finished the pod
+    ("mast_lit", "beacon", 4, 27, -15, 2, 2, 2),
+    # a brass band round each skid for every grade a pod was mended (grade_1 is the lowest); drawn with the keel
+    ("grade_1", "brass", -8.5, -0.5, 4, 3, 2, 2), ("grade_1", "brass", 5.5, -0.5, 4, 3, 2, 2),
+    ("grade_2", "brass", -8.5, -0.5, 0, 3, 2, 2), ("grade_2", "brass", 5.5, -0.5, 0, 3, 2, 2),
+    ("grade_3", "brass", -8.5, -0.5, -4, 3, 2, 2), ("grade_3", "brass", 5.5, -0.5, -4, 3, 2, 2),
+    # the fitted modules, each drawn at a socket on the engine pods or the stern deck (PodRenderer moves them to the socket)
     ("mod_hold", "iron", -3, 0, -2, 6, 4, 4),
     ("mod_seat", "brass", -2, 0, -2, 4, 5, 4),
     ("mod_extra_tank", "brass_band", -2, 0, -2, 4, 8, 4),
@@ -107,7 +121,7 @@ def face(img, x, y, w, h, c, edge=True):
 MATERIALS = {
     "iron": IRON, "brass": BRASS, "brass_band": BRASS, "bone": BONE, "bone_front": BONE, "bone_right": BONE,
     "bone_back": BONE, "bone_left": BONE,
-    "glass": GLASS, "scorch": SCORCH, "beacon": BEACON, "red": RED,
+    "glass": GLASS, "scorch": SCORCH, "beacon": BEACON, "red": RED, "hull": BONE, "band": BAND,
 }
 
 
@@ -143,12 +157,12 @@ def pack():
         spots[key] = (x, y)
         x += fw
         shelf = max(shelf, fh)
-    assert y + shelf <= 128, y + shelf
+    assert y + shelf <= SHEET_H, y + shelf
     return spots
 
 
 def paint():
-    img = Image.new("RGBA", (SHEET_W, 128), (0, 0, 0, 0))
+    img = Image.new("RGBA", (SHEET_W, SHEET_H), (0, 0, 0, 0))
     spots = pack()
     groups = {}
     for c in CUBES:
@@ -187,29 +201,36 @@ def paint():
                 for j in range(fh // 2 - 2, fh // 2 + 2):
                     for i in range(fw):
                         img.putpixel((fx + i, fy + j), noisy(RED))
+        if mat == "band":
+            # the engine band glows in the icon's two yellows: bright in the middle, darker at its edges
+            for f in (top, bottom, west, north, east, south):
+                fx, fy, fw, fh = f
+                for i in range(fw):
+                    for j in range(fh):
+                        edge = i == 0 or j == 0 or i == fw - 1 or j == fh - 1
+                        img.putpixel((fx + i, fy + j), (shade(BAND, 0.7) if edge else noisy(BAND, 0.03)[:3]) + (255,))
         if family(mat) == "bone":
             outers = (south, north) if w > d else (east, west)
+            # panel seams, a dark one every 8 pixels along each outer face, and a yellow stripe along the sides
             for ox, oy, ow, oh in outers:
-                for rx in range(ox + 2, ox + ow - 1, 4):
-                    for ry in (oy + 2, oy + oh - 3):
-                        img.putpixel((rx, ry), shade(IRON, 1.5) + (255,))
-            # a panel seam across every outer face, as the submarine's plating has
-            for ox, oy, ow, oh in outers:
-                for i in range(1, ow - 1):
-                    img.putpixel((ox + i, oy + oh // 2 + 3), shade(BONE, 0.72) + (255,))
-            # round portholes: a big one on the front, smaller ones on the left and back (the back's above its propeller)
-            ports = {"bone_front": (south, 5), "bone_left": (west, 3), "bone_back": (north, 3)}
-            if mat in ports:
-                (ox, oy, ow, oh), r = ports[mat]
-                cx, cy = ox + ow // 2, oy + oh // 2 - (4 if mat == "bone_back" else 1)
-                dr.ellipse((cx - r - 1, cy - r - 1, cx + r + 1, cy + r + 1), fill=shade(IRON, 1.2) + (255,))
-                dr.ellipse((cx - r, cy - r, cx + r, cy + r), fill=shade(GLASS, 0.9) + (255,))
-                dr.point((cx - r // 2, cy - r // 2), fill=(240, 250, 255, 255))
+                for i in range(7, ow - 1, 8):
+                    for j in range(1, oh - 1):
+                        img.putpixel((ox + i, oy + j), shade(BONE, 0.74) + (255,))
+                if mat in ("bone_right", "bone_left"):
+                    for i in range(1, ow - 1):
+                        img.putpixel((ox + i, oy + oh // 2 - 2), BAND + (255,))
+            if mat == "bone_front":
+                # the windscreen's lower edge on the nose's top, the blue the icon shows at the bow
+                tx, ty, tw, th = top
+                for i in range(1, tw - 1):
+                    for j in range(th - 2, th):
+                        img.putpixel((tx + i, ty + j), shade(GLASS, 0.7) + (255,))
             if mat == "bone_right":
+                # the hatch the pilot climbs out of, on the right
                 ox, oy, ow, oh = east
                 cx, cy = ox + ow // 2, oy + oh // 2
-                dr.rectangle((cx - 4, cy - 6, cx + 4, cy + 6), outline=shade(IRON, 1.2) + (255,))
-                dr.rectangle((cx + 2, cy - 1, cx + 3, cy + 1), fill=BRASS + (255,))
+                dr.rectangle((cx - 5, cy - 4, cx + 5, cy + 4), outline=shade(IRON, 1.2) + (255,))
+                dr.rectangle((cx + 3, cy - 1, cx + 4, cy), fill=BRASS + (255,))
     return img, spots
 
 
@@ -229,7 +250,8 @@ def main():
     src = open(JAVA).read()
     a = src.index("// cubes:start") + len("// cubes:start\n")
     b = src.index("\t\t// cubes:end")
-    open(JAVA, "w").write(src[:a] + table(spots) + "\n" + src[b:])
+    open(JAVA, "w", newline="
+").write(src[:a] + table(spots) + "\n" + src[b:])
 
 
 main()

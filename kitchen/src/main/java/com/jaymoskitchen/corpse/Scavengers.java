@@ -63,6 +63,12 @@ public final class Scavengers {
 	private static final int BITE_EVERY = 14, BITES = 5, BITES_PER_WIDTH = 3;
 	/** Ticks to eat a part torn off, there by the body; and to eat one it was driven off with, wherever it went. */
 	private static final int CHEW_TICKS = 100, CARRY_TICKS = 300;
+	/**
+	 * Andy (2026-11-25): "it should take longer for them to finish eating across the board, even longer for passive
+	 * scavengers, and the hostile ones are faster. make it about double". How many times over the bites and chewing above
+	 * a monster takes ({@link #pace}), and any other scavenger (a wolf, a vulture, a deer).
+	 */
+	private static final float HOSTILE_PACE = 1.6F, WILD_PACE = 2.4F;
 	/** Scavengers tearing at one body at once; the others wait their turn. */
 	private static final int MAX_EATERS = 2;
 	/** How fast a flier at the body comes down onto the ground beside it (blocks a tick). */
@@ -249,6 +255,14 @@ public final class Scavengers {
 			: item.getItem().has(net.minecraft.core.component.DataComponents.FOOD);
 	}
 
+	/**
+	 * Whether there's still meat to {@code item}. Another mod's animal may eat the last of a stack and leave the item lying
+	 * empty until its own next tick (Alex's Mobs): still alive, and a particle made of nothing stops the server.
+	 */
+	private static boolean edible(ItemEntity item) {
+		return item.isAlive() && !item.getItem().isEmpty();
+	}
+
 	/** Each scavenger's appetite, for {@link #feeding} and the parts it's eating. */
 	private static final java.util.Map<Mob, Hunger> HUNGERS = new WeakHashMap<>();
 	/** Marks the part a scavenger holds in its mouth (it isn't one to keep: see {@link #register}). */
@@ -329,6 +343,11 @@ public final class Scavengers {
 	private static boolean finishes(ServerLevel level, Mob eater, CorpseEntity body) {
 		return ravenous(eater) || level.getEntitiesOfClass(Mob.class, body.getBoundingBox().inflate(HORDE_REACH),
 			other -> other.isAlive() && HUNGERS.containsKey(other)).size() >= HORDE;
+	}
+
+	/** How much longer than {@link #BITES} and {@link #CHEW_TICKS} {@code mob} takes over a body ({@link #HOSTILE_PACE}, {@link #WILD_PACE}). */
+	private static float pace(Mob mob) {
+		return mob instanceof net.minecraft.world.entity.monster.Enemy ? HOSTILE_PACE : WILD_PACE;
 	}
 
 	/** Scavengers about a body that make a horde, and how near it they must be (blocks). */
@@ -494,7 +513,7 @@ public final class Scavengers {
 		}
 
 		private int needed() {
-			return BITES + Mth.floor(body.getBbWidth() * BITES_PER_WIDTH);
+			return Math.round((BITES + Mth.floor(body.getBbWidth() * BITES_PER_WIDTH)) * pace(mob));
 		}
 
 		@Override
@@ -607,7 +626,7 @@ public final class Scavengers {
 				body = null;
 			} else if (torn > 0) {
 				// the part's off: it eats it there
-				hunger.take(mob, CHEW_TICKS);
+				hunger.take(mob, Math.round(CHEW_TICKS * pace(mob)));
 			}
 		}
 
@@ -879,7 +898,7 @@ public final class Scavengers {
 				}
 			}
 			for (ItemEntity item : near) {
-				if (item.isAlive() && item.level() == mob.level() && !sunlit(mob, item.position().add(0.0, 0.5, 0.0))) {
+				if (edible(item) && item.level() == mob.level() && !sunlit(mob, item.position().add(0.0, 0.5, 0.0))) {
 					double distance = item.distanceToSqr(mob);
 					if (distance < best) {
 						best = distance;
@@ -901,13 +920,13 @@ public final class Scavengers {
 
 		@Override
 		public boolean canContinueToUse() {
-			return meat != null && meat.isAlive() && giveUp > 0 && !unable() && !sunCheck(mob);
+			return meat != null && edible(meat) && giveUp > 0 && !unable() && !sunCheck(mob);
 		}
 
 		@Override
 		public void tick() {
 			giveUp--;
-			if (meat == null) {
+			if (meat == null || !edible(meat)) {
 				return;
 			}
 			mob.getLookControl().setLookAt(meat.getX(), meat.getY(), meat.getZ(), 60.0F, 60.0F);

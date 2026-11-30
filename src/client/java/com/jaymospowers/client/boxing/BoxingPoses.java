@@ -274,7 +274,7 @@ public final class BoxingPoses {
 		// not Boxing.boxing: a player's levels are told only to that player, but the style everyone sees is only ever
 		// set to a learned one (Boxing.use), so the style and fist gear in hand are enough here
 		Boxing.Style style = Boxing.style(player);
-		if (style == null || player.isSpectator() || !BoxingGear.isGear(player.getMainHandItem())) {
+		if (style == null || player.isSpectator() || !BoxingGear.isGear(com.jaymospowers.baubles.HandPlace.main(player))) {
 			state.setData(KEY, null);
 			return;
 		}
@@ -322,7 +322,9 @@ public final class BoxingPoses {
 		}
 		Boxing.Punch punch = thrown.punch();
 		float since = now - thrown.at(), wind = 0.0F, punchAt = 0.0F;
-		if (punch != null && since >= 0.0F && now < thrown.end()) {
+		// (a dash out of a punch: the punch isn't drawn over it)
+		if (punch != null && since >= 0.0F && now < thrown.end()
+			&& !(player instanceof net.minecraft.client.player.AbstractClientPlayer dasher && com.jaymospowers.client.compat.ComboClashClient.dashing(dasher))) {
 			wind = Math.min(1.0F, since / thrown.windup());
 			punchAt = Math.max(0.0F, (since - thrown.windup()) / PUNCH_TICKS);
 		} else {

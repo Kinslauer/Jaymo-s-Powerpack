@@ -18,7 +18,7 @@ public final class TreeLocks {
 		SHIELD_MOVES = "shield_moves", SWAT = "swat", TWO_BLADES = "two_blades", THROWER = "thrower", SWEEP_KICK = "sweep_kick",
 		AIR_COMBO = "air_combo", BATTLE_RHYTHM = "battle_rhythm",
 		SECOND_WIND = "second_wind", BATTLE_CRY = "battle_cry", BOXING = "boxing", HAUL_BOUND = "haul_bound", MEDITATE = "meditate",
-		ANGLER = "angler", ALCHEMIST = "alchemist";
+		ANGLER = "angler", ALCHEMIST = "alchemist", COYOTE_TIME = "coyote_time";
 	/**
 	 * Blood Awakening, learned (Andy, 2026-11-23): a blood's own moves are everyone's from the start, and the perk upgrades
 	 * them. Every wait on one is this share as long (Kingdoms' {@code TreeLocks.AWAKENED_WAIT}).
@@ -83,6 +83,13 @@ public final class TreeLocks {
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			return false;
 		}
+	}
+
+	/**
+	 * Whether {@code player} has the move Blood Awakening unlocks for their blood (a Frost-born's beam): it's learned, they're in creative, or there's no Kingdoms to learn it in.
+	 */
+	public static boolean bloodMove(Player player) {
+		return AWAKENED == null || player.isCreative() || awakened(player);
 	}
 
 	/** {@code ticks} as {@code player} waits them on a blood's move: {@link #AWAKENED_WAIT} of it once they're {@link #awakened}. */

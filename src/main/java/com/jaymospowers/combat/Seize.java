@@ -1,6 +1,7 @@
 package com.jaymospowers.combat;
 
 import com.jaymospowers.core.Carry;
+import com.jaymospowers.core.HudBar;
 import com.jaymospowers.core.wounds.Downed;
 import com.jaymospowers.power.darktide.DarktideStatus;
 import java.util.HashMap;
@@ -13,7 +14,6 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
-import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -39,7 +39,7 @@ import org.jspecify.annotations.Nullable;
  * and can't move, act or hit anyone. When it ends (the time, another sneak + use, or you or it going down, dying or leaving) a
  * {@link #LOCKED_TICKS} (3 s) window follows in which you can't grab again. Players, villagers, anything you could lift
  * ({@link Carry#canBeCarriedBy}: sneak + hold use) and anything too big or small to be a person are left to the other
- * sneak + use moves; a gauge in the action bar counts the hold down.
+ * sneak + use moves; a drawn bar under the crosshair ({@link HudBar#hold}) counts the hold down.
  */
 public final class Seize {
 	// ---- tuning ----
@@ -49,8 +49,6 @@ public final class Seize {
 	public static final double DISTANCE = 1.8, REACH = 3.0;
 	/** The size of a person-sized thing (blocks): height from, to, and the widest. */
 	public static final double MIN_HEIGHT = 1.4, MAX_HEIGHT = 2.4, MAX_WIDTH = 1.1;
-	/** The action bar gauge's length. */
-	private static final int GAUGE = 10;
 
 	private record Hold(UUID foe, long since) {
 	}
@@ -159,9 +157,9 @@ public final class Seize {
 			}
 			hang(holder, foe);
 			pin(foe);
-			int left = Mth.ceil(GAUGE * (1.0F - (float) (now - hold.since()) / HOLD_TICKS));
-			holder.sendOverlayMessage(Component.translatable("message.jaymospowers.seize.holding", "=".repeat(left) + "-".repeat(GAUGE - left))
-				.withStyle(ChatFormatting.GOLD));
+			// (doesn't lock the hands: your blows land while you hold)
+			HudBar.hold(holder, "seize", 1.0F - (float) (now - hold.since()) / HOLD_TICKS, HudBar.GOLD,
+				Component.translatable("bar.jaymospowers.seize", foe.getDisplayName()), false);
 		}
 	}
 
