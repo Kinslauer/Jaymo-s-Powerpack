@@ -10002,3 +10002,16 @@ strongest forms".
 - **Not stuck**: a part that ends up inside a block (let go in a wall, a block set on it, a client a hair into the ground) is moved to the nearest room. One nailed to a wall falls when the wall goes.
 - **Instant pick up**: one right-click, whatever is in hand unless it has a held use of its own (a shield, a bow, food). Its box is easier to hit and an empty hand reaches it through grass. A part just dropped can be taken again almost at once. Lifting whole bodies still takes a hold (Carry).
 - Built; not played.
+
+## 0.29.4 (2026-11-30): Time Flow loops; the evasive breaks it (#2424)
+
+- **Time Flow**: the fourth blow no longer throws the foe. Every blow stuns and holds it, round and round; only counters and
+  the barrage's last punch throw.
+- **A player stunned by a Chrono can't attack**: the attack key and Combo Clash's string do nothing, and a melee blow already
+  under way doesn't land. Arrows, explosions and thorns still hurt. A Chrono's counter frees them from a stun.
+- **The evasive breaks it**: each Time Flow blow fills the struck player's evasive meter (a whole barrage counts once), and
+  Alt with it full, in combat mode or out of it, breaks the stun; for 12 ticks no Time Flow blow or stun touches them. Any
+  Chrono stun is broken the same way, unless you're out cold or bound. With the meter short, Alt does nothing in the stun
+  (Combo Clash's dash used to slide you about in it). Without Combo Clash a player is still thrown every fourth blow.
+  `power/chrono/ChronoFlow` (`escape`), `compat/ComboClashCompat` (`evasive`, `fillEvasive`), `client/stamina/DodgeClient`.
+- Built; not played.
