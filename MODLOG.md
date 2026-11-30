@@ -9916,3 +9916,8 @@ strongest forms".
   - the backflip (Jump within 6 ticks of a back dash) works in combat mode, where it didn't; and a dash held into the long roll
     eases out under it (`ComboClashCompat.backDashed`, `endDash`, `Dodge`, `DodgeClient`).
 - Built; not played.
+
+## 0.28.94 (2026-11-30): Carry: a held right-click can be taken by another mod (#2408)
+
+- **Carry**: a new `Carry.HELD_USES` hook is asked on each beat of right-click held while carrying someone in your arms, before it sets them down. Jaymo's Kingdoms uses it to cut a hogtied body free with a blade in hand; the tip "Hold [use] with a blade in hand to cut them free" is a tip card (`hint_keys.txt`).
+- Built; not played.

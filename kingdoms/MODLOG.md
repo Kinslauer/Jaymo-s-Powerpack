@@ -18842,3 +18842,8 @@ No in-game or multiplayer voice test performed. The player's eventual grab/abduc
   same: the nearest town first.
 - Classes: `Scout` (`Search`, `search`; `find` uses the same search in one go), `TownWakes`.
 - Built; not played.
+
+## 0.14.48 (2026-11-30): Cut a hogtied body free in your arms (#2408)
+
+- **Cutting free while carrying**: Andy: "When another player is restrained, you should be able to cut them out, it should activate as soon as you lift them". With someone hogtied in your arms, hold right-click with a blade (sword, axe, shears) in your main hand and the "Cutting … free" bar fills; at the end they're cut loose where they are (same time, sound, message and quest credit as cutting them on the ground). The rest of that hold doesn't go on to set them down; without a blade, held right-click still sets them down. Lifting someone tied shows a tip card saying so. The wanted (bounties, capture jobs) are still talked to, not cut (`Captures#cutInArms`, `PowersCompat#carryHeldUse`).
+- Built; not played.
