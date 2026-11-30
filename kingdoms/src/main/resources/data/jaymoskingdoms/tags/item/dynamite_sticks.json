@@ -1,0 +1,9 @@
+{
+  "values": [
+    "jaymoskingdoms:dynamite",
+    {
+      "id": "weaponmod:dynamite",
+      "required": false
+    }
+  ]
+}

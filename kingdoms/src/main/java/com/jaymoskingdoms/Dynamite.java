@@ -50,6 +50,10 @@ import org.jspecify.annotations.Nullable;
  * WeaponMod's ({@code weaponmod:dynamite}, MIT). With WeaponMod loaded the bombardiers hold, drop and throw its stick
  * ({@link #stick()}), ours is off the creative tab and its recipe, and an old stick of ours crafts into Balkon's. Without
  * WeaponMod ours stands in, drawn and crafted as Balkon's (string over two gunpowder makes two; its texture, MIT).
+ * <p>The <b>sticky charge</b> ({@link #STICKY_ITEM}; Andy's blast effects picks, i-charge, our own name and look): a stick
+ * of dynamite wrapped in slime or honey (crafted from a stick and a slimeball or a honey bottle, so it costs the same
+ * powder). It doesn't bounce: it clings to the first block or creature it hits and goes off there, riding along on a
+ * creature that runs (and dropping off if that one dies first). A stuck charge can't be batted away.
  */
 public final class Dynamite extends Projectile implements ItemSupplier {
 	/** The fuse, from the throw (ticks); the sizzle gets louder over its last {@link #HURRY} ticks. */
@@ -72,12 +76,21 @@ public final class Dynamite extends Projectile implements ItemSupplier {
 	public static EntityType<Dynamite> TYPE;
 	/** Ours: only the stand-in for Balkon's when WeaponMod isn't loaded (use {@link #stick()}). */
 	public static Item ITEM;
+	/** The sticky charge: dynamite wrapped in slime or honey that clings where it hits. */
+	public static Item STICKY_ITEM;
+	/** Whether a stick is a sticky charge (both sides: it draws as one). */
+	private static final net.minecraft.network.syncher.EntityDataAccessor<Boolean> STICKY =
+		net.minecraft.network.syncher.SynchedEntityData.defineId(Dynamite.class, net.minecraft.network.syncher.EntityDataSerializers.BOOLEAN);
 	/** Balkon's WeaponMod's dynamite, the pack's one stick. */
 	static final Identifier BALKON = Identifier.fromNamespaceAndPath(Javelins.WEAPONMOD, "dynamite");
 	private static @Nullable Item balkon;
 
 	private int fuse = FUSE;
 	private boolean bonked;
+	/** A sticky charge stuck fast: to a block ({@link #stuckTo} null), or riding on {@link #stuckTo} at {@link #stuckAt} from its feet. */
+	private boolean stuck;
+	private @Nullable Entity stuckTo;
+	private Vec3 stuckAt = Vec3.ZERO;
 
 	public Dynamite(EntityType<? extends Dynamite> type, Level level) {
 		super(type, level);
@@ -98,6 +111,9 @@ public final class Dynamite extends Projectile implements ItemSupplier {
 		if (!Javelins.WEAPONMOD_LOADED) {
 			CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(output -> output.insertAfter(Items.WIND_CHARGE, ITEM));
 		}
+		ResourceKey<Item> stickyKey = ResourceKey.create(Registries.ITEM, JaymosKingdoms.id("sticky_charge"));
+		STICKY_ITEM = Registry.register(BuiltInRegistries.ITEM, stickyKey, new StickItem(new Item.Properties().setId(stickyKey).stacksTo(16), true));
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(output -> output.insertAfter(Items.WIND_CHARGE, STICKY_ITEM));
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			// (0.7.184) a bombardier is a folk, or (with MCA) a villager
 			if (entity instanceof Worker bomber && bomber.role() == Pirates.BOMBARDIER && entity.level() instanceof ServerLevel level
@@ -161,7 +177,13 @@ public final class Dynamite extends Projectile implements ItemSupplier {
 
 	/** A lit stick thrown by {@code thrower} from his hand, along {@code velocity}. */
 	static Dynamite light(ServerLevel level, LivingEntity thrower, Vec3 velocity) {
+		return light(level, thrower, velocity, false);
+	}
+
+	/** As above; {@code sticky}: a sticky charge, which clings where it hits. */
+	static Dynamite light(ServerLevel level, LivingEntity thrower, Vec3 velocity, boolean sticky) {
 		Dynamite stick = new Dynamite(TYPE, level);
+		stick.entityData.set(STICKY, sticky);
 		stick.setOwner(thrower);
 		stick.setPos(thrower.getX(), thrower.getEyeY() - 0.2, thrower.getZ());
 		stick.setDeltaMovement(velocity);
@@ -181,11 +203,17 @@ public final class Dynamite extends Projectile implements ItemSupplier {
 
 	@Override
 	protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+		builder.define(STICKY, false);
+	}
+
+	/** Whether this is a sticky charge. */
+	public boolean sticky() {
+		return this.entityData.get(STICKY);
 	}
 
 	@Override
 	public ItemStack getItem() {
-		return new ItemStack(stick());
+		return new ItemStack(this.sticky() ? STICKY_ITEM : stick());
 	}
 
 	@Override
@@ -199,13 +227,30 @@ public final class Dynamite extends Projectile implements ItemSupplier {
 			// doused
 			level.sendParticles(ParticleTypes.SMOKE, pos.x, pos.y + 0.1, pos.z, 6, 0.1, 0.1, 0.1, 0.01);
 			level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.FIRE_EXTINGUISH, SoundSource.HOSTILE, 0.6F, 1.6F);
-			this.spawnAtLocation(level, new ItemStack(stick()));
+			this.spawnAtLocation(level, this.getItem());
 			this.discard();
 			return;
 		}
 		if (--this.fuse <= 0) {
 			this.burst(level);
 			return;
+		}
+		if (this.stuck) {
+			if (this.stuckTo != null) {
+				if (this.stuckTo.isAlive() && !this.stuckTo.isRemoved()) {
+					// it rides along on whoever it's stuck to
+					this.setPos(this.stuckTo.position().add(this.stuckAt));
+				} else {
+					// they fell: it drops off
+					this.stuck = false;
+					this.stuckTo = null;
+				}
+			}
+			if (this.stuck) {
+				this.setDeltaMovement(Vec3.ZERO);
+				this.sputter(level);
+				return;
+			}
 		}
 		Vec3 move = this.getDeltaMovement().add(0.0, -GRAVITY, 0.0);
 		Vec3 next = pos.add(move);
@@ -214,6 +259,18 @@ public final class Dynamite extends Projectile implements ItemSupplier {
 			Entity owner = this.getOwner();
 			EntityHitResult struck = ProjectileUtil.getEntityHitResult(level, this, pos, next, new AABB(pos, next).inflate(0.4),
 				e -> e != owner && e instanceof LivingEntity && e.isAlive() && !e.isSpectator(), 0.3F);
+			if (struck != null && this.sticky()) {
+				// a sticky charge clings to him
+				this.stuck = true;
+				this.stuckTo = struck.getEntity();
+				Vec3 on = struck.getLocation();
+				Vec3 feet = this.stuckTo.position();
+				this.stuckAt = new Vec3(on.x - feet.x, Math.max(0.2, Math.min(this.stuckTo.getBbHeight() * 0.8, on.y - feet.y)), on.z - feet.z);
+				this.setPos(feet.add(this.stuckAt));
+				this.setDeltaMovement(Vec3.ZERO);
+				level.playSound(null, on.x, on.y, on.z, SoundEvents.SLIME_BLOCK_HIT, SoundSource.HOSTILE, 0.8F, 1.2F);
+				return;
+			}
 			if (struck != null) {
 				// it knocks him and drops at his feet
 				this.bonked = true;
@@ -222,6 +279,16 @@ public final class Dynamite extends Projectile implements ItemSupplier {
 				this.setDeltaMovement(move.multiply(-0.1, 0.0, -0.1));
 				return;
 			}
+		}
+		if (hit instanceof BlockHitResult block && hit.getType() == HitResult.Type.BLOCK && this.sticky()) {
+			// a sticky charge clings where it lands, on a wall or a ceiling as well as the ground
+			Direction face = block.getDirection();
+			Vec3 at = block.getLocation().add(face.getStepX() * 0.1, face.getStepY() * 0.05, face.getStepZ() * 0.1);
+			this.stuck = true;
+			this.setPos(at);
+			this.setDeltaMovement(Vec3.ZERO);
+			level.playSound(null, at.x, at.y, at.z, SoundEvents.SLIME_BLOCK_HIT, SoundSource.HOSTILE, 0.8F, 1.2F);
+			return;
 		}
 		if (hit instanceof BlockHitResult block && hit.getType() == HitResult.Type.BLOCK) {
 			Direction face = block.getDirection();
@@ -245,7 +312,11 @@ public final class Dynamite extends Projectile implements ItemSupplier {
 			this.setPos(next);
 		}
 		this.setDeltaMovement(move);
-		// the fuse sputters (faster as it burns down)
+		this.sputter(level);
+	}
+
+	/** The fuse sputters (faster as it burns down). */
+	private void sputter(ServerLevel level) {
 		Vec3 tip = this.position().add(0.0, 0.25, 0.0);
 		level.sendParticles(ParticleTypes.SMALL_FLAME, tip.x, tip.y, tip.z, 1, 0.02, 0.02, 0.02, 0.005);
 		if (this.fuse <= HURRY || this.tickCount % 2 == 0) {
@@ -293,7 +364,7 @@ public final class Dynamite extends Projectile implements ItemSupplier {
 	@Override
 	public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
 		Entity hitter = source.getEntity();
-		if (!(hitter instanceof LivingEntity batter) || source.getDirectEntity() != hitter) {
+		if (this.stuck || !(hitter instanceof LivingEntity batter) || source.getDirectEntity() != hitter) {
 			return false;
 		}
 		Vec3 look = batter.getLookAngle();
@@ -321,15 +392,23 @@ public final class Dynamite extends Projectile implements ItemSupplier {
 
 	/** A stick of dynamite: use it to light it and throw it. */
 	static final class StickItem extends Item {
+		/** Whether it throws a sticky charge. */
+		private final boolean sticky;
+
 		StickItem(Properties properties) {
+			this(properties, false);
+		}
+
+		StickItem(Properties properties, boolean sticky) {
 			super(properties);
+			this.sticky = sticky;
 		}
 
 		@Override
 		public InteractionResult use(Level level, Player player, InteractionHand hand) {
 			if (level instanceof ServerLevel server) {
 				Vec3 look = player.getLookAngle();
-				light(server, player, look.scale(THROW_SPEED).add(0.0, THROW_LOFT, 0.0).add(player.getDeltaMovement()));
+				light(server, player, look.scale(THROW_SPEED).add(0.0, THROW_LOFT, 0.0).add(player.getDeltaMovement()), this.sticky);
 			}
 			ItemStack held = player.getItemInHand(hand);
 			player.getCooldowns().addCooldown(held, THROW_COOLDOWN);
