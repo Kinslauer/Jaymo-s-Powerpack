@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-11-30 15:01). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-30 10:09). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -46,6 +46,8 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2432 Time Flow: the close camera on the last killing blow (Powers, 2026-11-30)
+- [ ] #2431 Blast effects 4: wet creepers fizzle, animals flee danger (Kingdoms, 2026-11-30)
 - [ ] #2429 /kingdom skills unlockall, the whole skill tree for testing (Kingdoms, 2026-11-30)
 - [ ] #2428 Hunter's Road 3: the corpse-eaters (Kingdoms, Kitchen, 2026-11-30)
 - [ ] #2427 Fire Aspect blades cauterize: seared cuts and flames, not blood (Powers, 2026-11-30)
@@ -104,9 +106,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2365 a dead or ragdolled villager's cuts and bandages lie on the body, not standing beside it (Powers, 2026-11-28)
 - [ ] #2364 Frostborn troopers are MCA people of the Frostborn blood (Powers, Kingdoms, 2026-11-28)
 - [ ] #2363 No more talk card: every question is a talk, and every line waits for your click (Kingdoms, 2026-11-28)
-- [ ] #2362 Shift-click puts on every harness piece, swapping out what's worn (Kingdoms, 2026-11-28)
-- [ ] #2360 diggers drag corpses into pits, sated warrens (Kingdoms, Kitchen, 2026-11-28)
-- …and 778 older ones.
+- …and 780 older ones.
 
 ## Health
 
