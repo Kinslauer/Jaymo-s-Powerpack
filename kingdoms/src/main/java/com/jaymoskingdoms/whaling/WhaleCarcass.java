@@ -79,6 +79,11 @@ public final class WhaleCarcass extends Entity {
 	 */
 	public int wildness;
 	private static final EntityDataAccessor<Integer> LEFT = SynchedEntityData.defineId(WhaleCarcass.class, EntityDataSerializers.INT);
+	/**
+	 * Its size beside a great whale's (1): another mod's whale ({@link Quarry}) is drawn, floats and yields at its own size,
+	 * an orca's a third of one.
+	 */
+	private static final EntityDataAccessor<Float> SIZE = SynchedEntityData.defineId(WhaleCarcass.class, EntityDataSerializers.FLOAT);
 
 	private int age, sinking, amber = -1;
 	private Vec3 towed = Vec3.ZERO;
@@ -101,10 +106,45 @@ public final class WhaleCarcass extends Entity {
 		return carcass;
 	}
 
+	/** Another mod's whale ({@link Quarry}) killed at sea: its carcass in the look nearest its own, at its own size. */
+	static WhaleCarcass of(ServerLevel level, net.minecraft.world.entity.LivingEntity whale, Quarry.Kind kind) {
+		WhaleCarcass carcass = new WhaleCarcass(Whaling.WHALE_CARCASS, level);
+		carcass.snapTo(whale.getX(), whale.getY(), whale.getZ(), whale.getYRot(), 0.0F);
+		carcass.entityData.set(VARIANT, kind.look());
+		carcass.entityData.set(SIZE, kind.size());
+		carcass.amber = kind.ambergris() && carcass.random.nextFloat() < AMBERGRIS ? carcass.random.nextInt(FLESH) : -1;
+		carcass.setDeltaMovement(whale.getDeltaMovement().scale(0.5));
+		return carcass;
+	}
+
 	@Override
 	protected void defineSynchedData(SynchedEntityData.Builder builder) {
 		builder.define(VARIANT, 0);
 		builder.define(LEFT, FLESH);
+		builder.define(SIZE, 1.0F);
+	}
+
+	/** Its size beside a great whale's ({@link #SIZE}). */
+	public float size() {
+		return this.entityData.get(SIZE);
+	}
+
+	@Override
+	public net.minecraft.world.entity.EntityDimensions getDimensions(net.minecraft.world.entity.Pose pose) {
+		return super.getDimensions(pose).scale(this.size());
+	}
+
+	@Override
+	public void onSyncedDataUpdated(EntityDataAccessor<?> accessor) {
+		super.onSyncedDataUpdated(accessor);
+		if (SIZE.equals(accessor)) {
+			this.refreshDimensions();
+		}
+	}
+
+	/** {@code count} of something cut from it, for its size (at least one). */
+	private int sized(int count) {
+		return Math.max(1, Math.round(count * this.size()));
 	}
 
 	public int variant() {
@@ -193,7 +233,7 @@ public final class WhaleCarcass extends Entity {
 	private void sink(ServerLevel level) {
 		this.sinking = SINKING;
 		if (this.entityData.get(LEFT) <= 0) {
-			this.spawnAtLocation(level, new ItemStack(Whaling.WHALE_BONE, LAST_BONES));
+			this.spawnAtLocation(level, new ItemStack(Whaling.WHALE_BONE, this.sized(LAST_BONES)));
 		}
 		level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.BUBBLE_COLUMN_WHIRLPOOL_INSIDE, SoundSource.NEUTRAL, 1.5F, 0.6F);
 	}
@@ -304,9 +344,9 @@ public final class WhaleCarcass extends Entity {
 			return new ItemStack(Whaling.WHALE_BONE);
 		}
 		if (roll < BONE + MEAT) {
-			return new ItemStack(Whaling.WHALE_MEAT, Mth.nextInt(this.random, MEAT_MIN, MEAT_MAX));
+			return new ItemStack(Whaling.WHALE_MEAT, this.sized(Mth.nextInt(this.random, MEAT_MIN, MEAT_MAX)));
 		}
-		return new ItemStack(Whaling.WHALE_BLUBBER, Mth.nextInt(this.random, BLUBBER_MIN, BLUBBER_MAX));
+		return new ItemStack(Whaling.WHALE_BLUBBER, this.sized(Mth.nextInt(this.random, BLUBBER_MIN, BLUBBER_MAX)));
 	}
 
 	/** What a whale can be flensed with: axes, swords and knives. */
@@ -351,6 +391,7 @@ public final class WhaleCarcass extends Entity {
 		output.putInt("Age", this.age);
 		output.putInt("Amber", this.amber);
 		output.putInt("Sinking", this.sinking);
+		output.putFloat("Size", this.size());
 	}
 
 	@Override
@@ -360,5 +401,6 @@ public final class WhaleCarcass extends Entity {
 		this.age = input.getIntOr("Age", 0);
 		this.amber = input.getIntOr("Amber", -1);
 		this.sinking = input.getIntOr("Sinking", 0);
+		this.entityData.set(SIZE, Mth.clamp(input.getFloatOr("Size", 1.0F), 0.1F, 1.0F));
 	}
 }
