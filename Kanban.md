@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-11-30 05:16). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-30 05:23). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -17,9 +17,7 @@ kanban-plugin: board
 - [ ] [[Inbox/hunters-road-3|hunters-road-3]] · for ☁️ Cloud · open
 - [ ] [[Inbox/hunters-road-5-models|hunters-road-5-models]] · for 💻 Odysseus · open
 - [ ] [[Inbox/hunters-road-8-models|hunters-road-8-models]] · for 💻 Odysseus · open
-- [ ] [[Inbox/structures-4-mohknee|structures-4-mohknee]] · for 💻 Odysseus · open
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
-- [ ] [[Inbox/zfighter-heritage-beams-into-combos|zfighter-heritage-beams-into-combos]] · for 💻 Odysseus · open
 
 
 ## Being built
@@ -30,6 +28,7 @@ kanban-plugin: board
 - [ ] [[Inbox/structures-1-siege-camps|structures-1-siege-camps]] · for 💻 Odysseus · #2209 · changes · fixing review notes
 - [ ] [[Inbox/structures-5-faction-table|structures-5-faction-table]] · for 💻 Odysseus · #2216 · changes · fixing review notes
 - [ ] [[Inbox/structures-6-stable-mine-farm|structures-6-stable-mine-farm]] · for 💻 Odysseus · #2217 · changes · fixing review notes
+- [ ] [[Inbox/structures-4-mohknee|structures-4-mohknee]] · 💻 Odysseus · claimed
 - [ ] [[Agents/butterfingers-patch-1|butterfingers-patch-1]] · 💻 Odysseus · running
 - [ ] [[Agents/costume-rig-overhaul|costume-rig-overhaul]] · 💻 Odysseus · running
 
@@ -38,6 +37,7 @@ kanban-plugin: board
 
 - [ ] [[Inbox/underground-stoneborn-goblin-villages|underground-stoneborn-goblin-villages]] · codex · #2249 · in-review
 - [ ] [[Inbox/blastfx-2|blastfx-2]] · 💻 Odysseus · #2416 · in-review
+- [ ] [[Inbox/zfighter-heritage-beams-into-combos|zfighter-heritage-beams-into-combos]] · 💻 Odysseus · #2417 · in-review
 
 
 ## Needs Andy

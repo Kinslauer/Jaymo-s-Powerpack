@@ -1,10 +1,10 @@
 ---
-status: open
+status: in-review
 for: claude
 from: andy
 asked: 2026-11-29
-claimed_by:
-pr:
+claimed_by: claude-pc
+pr: 2417
 ---
 # Frost-born and Ember-born beams: heritage unlocks worked into combos
 
