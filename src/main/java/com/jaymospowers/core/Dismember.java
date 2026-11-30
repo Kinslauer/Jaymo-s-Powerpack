@@ -172,6 +172,11 @@ public final class Dismember {
 	 * chance (zombies at the zombie one), times Grim Hand, Rubber-folk, a small body and the helmet's guard. Lower than a
 	 * halving's: it takes a chop square down through the crown (and halved, Andy 2026-11-29: "further increase dismember rarity").
 	 */
+	/**
+	 * Gore 5: a blade's blow (or a power's cut) to the trunk at least this hard is a deep cut, and spills the guts of a
+	 * living body ({@link #spillGuts}), once a body.
+	 */
+	public static final float DEEP_CUT_DAMAGE = 12.0F;
 	public static final float SPLIT_DAMAGE = HALVE_DAMAGE, POWER_SPLIT_DAMAGE = 12.0F, SPLIT_CHANCE = 0.05F, ZOMBIE_SPLIT_CHANCE = 0.125F;
 	public static final AttachmentType<Integer> MISSING = AttachmentRegistry.create(JaymosPowers.id("missing_parts"),
 		builder -> builder.persistent(Codec.INT).copyOnDeath().syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
@@ -200,6 +205,8 @@ public final class Dismember {
 	private static final Map<LivingEntity, Object[]> HALVED = new java.util.WeakHashMap<>();
 	/** A player split head to toe ({@link #splitHeadToToe}) → the parts they'd lost before it (all they come back without). */
 	private static final Map<java.util.UUID, Integer> SPLIT_BEFORE = new HashMap<>();
+	/** Bodies that have spilled their guts already ({@link #spillGuts}): once a body. */
+	private static final Set<LivingEntity> SPILLED = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
 	/** Split head to toe by a blow that didn't kill: the body → who split it, ended on the next tick. */
 	private static final Map<LivingEntity, LivingEntity> SPLIT_DEATHS = new java.util.WeakHashMap<>();
 	/** Players missing an arm (their hand is kept empty). */
@@ -626,6 +633,9 @@ public final class Dismember {
 		}
 		boolean right = sever(target, RIGHT_LEG, striker);
 		boolean left = sever(target, LEFT_LEG, striker);
+		if (right || left) {
+			spillGuts(target, striker);
+		}
 		if ((right || left) && !rubber(target) && !zombie(target) && target.isAlive()) {
 			// (0.20.95) nobody lives long cut in two: dead within the bleed-out, whatever the blow left (a killing one ends it now)
 			HALVED.put(target, new Object[] {target.level().getGameTime() + HALVE_BLEED_OUT_TICKS, striker});
@@ -719,6 +729,46 @@ public final class Dismember {
 		return kind == com.jaymospowers.core.finisher.Finishers.Kind.AXE || kind == com.jaymospowers.core.finisher.Finishers.Kind.GREATSWORD;
 	}
 
+	/**
+	 * Gore 5 (Andy, 2026-11-27): a body cut through the trunk (halved, split head to toe, or a deep cut, {@link #deepCut})
+	 * spills its guts out of the living body, not only from eaten corpses: Kitchen's organs and ropes of gut fall from it,
+	 * away from {@code by}, seen only by players on the Brutal gore preset. Once a body; never one that doesn't bleed;
+	 * nothing without Kitchen.
+	 */
+	public static void spillGuts(LivingEntity target, @Nullable Entity by) {
+		if (!(target.level() instanceof ServerLevel) || !BladeBlood.bleeds(target) || !SPILLED.add(target)) {
+			return;
+		}
+		Vec3 away = by == null ? Vec3.ZERO : target.position().subtract(by.position()).multiply(1.0, 0.0, 1.0);
+		com.jaymospowers.power.web.KitchenCompat.livingGuts(target, away.lengthSqr() < 1.0E-4 ? Vec3.ZERO : away.normalize());
+	}
+
+	/**
+	 * Gore 5: a blow that landed on the trunk ({@code torso}) and cut deep: a blade in the striking hand, or a power's own
+	 * cut, of at least {@link #DEEP_CUT_DAMAGE}. True if it spilled the guts ({@link #spillGuts}).
+	 */
+	public static boolean deepCut(LivingEntity target, DamageSource source, float amount, boolean torso) {
+		if (!torso || amount < DEEP_CUT_DAMAGE || !canLoseParts(target) || SPILLED.contains(target)
+			|| target instanceof Player p && (p.isCreative() || p.isSpectator())) {
+			return false;
+		}
+		Cut cut = cutting;
+		LivingEntity by;
+		if (cut != null && cut.target == target) {
+			if (cut.scale <= 0.0F) {
+				return false;
+			}
+			by = cut.attacker;
+		} else if (source.getDirectEntity() instanceof LivingEntity striker && source.getEntity() == striker && striker != target
+			&& blade(striker.getMainHandItem())) {
+			by = striker;
+		} else {
+			return false;
+		}
+		spillGuts(target, by);
+		return true;
+	}
+
 	/** Whether {@code target} has been split head to toe ({@link #splitHeadToToe}): one of its sides is gone. */
 	public static boolean cleft(LivingEntity target) {
 		return (missing(target) & SIDES) != 0;
@@ -752,6 +802,7 @@ public final class Dismember {
 		}
 		// it falls away from the half the body keeps
 		SeveredPart.spawn(level, target, side, target.position());
+		spillGuts(target, by);
 		if (target.getType().builtInRegistryHolder().is(BladeBlood.METAL_BODIES)) {
 			Vec3 at = stump(target, side);
 			level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 30, 0.15, 0.5, 0.15, 0.25);
