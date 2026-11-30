@@ -10099,3 +10099,8 @@ strongest forms".
 - Air flips, tricks, dives, the shield vault, boxing's evades and the powers' dodges are as they were. A landing roll is the new roll.
   `stamina/Dodge`, `client/stamina/DodgeClient`, `EvadePose`, `EvadeKeys`, `compat/ComboClashCompat` (`dodged`), `tools/evade_preview.py`.
 - Built; poses checked in the preview tool; not played.
+
+## 0.29.13 (2026-11-30): Powers builds again (#2440)
+
+- The dodge rebuild and the heavies that fire on release each built alone and not together (a Combo Clash lookup one removed and
+  the other used). Put back; nothing plays differently. `compat/ComboClashCompat`.
