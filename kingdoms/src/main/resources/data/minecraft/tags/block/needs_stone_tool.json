@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "jaymoskingdoms:bog_iron_ore"
+    "jaymoskingdoms:bog_iron_ore",
+    "jaymoskingdoms:red_ironstone"
   ]
 }

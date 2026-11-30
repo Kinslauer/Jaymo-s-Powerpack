@@ -540,7 +540,7 @@ public final class IllagerTongue {
 	static boolean onCampLand(ServerLevel level, BlockPos pos) {
 		MinecraftServer server = level.getServer();
 		Faction f = Factions.at(server, level, pos);
-		return f != null && !f.fallen() && IllagerCamps.KIND.equals(Camps.kind(server, f.id()));
+		return f != null && !f.fallen() && (IllagerCamps.KIND.equals(Camps.kind(server, f.id())) || MohkneeBands.banded(server, f.id()));
 	}
 
 	private static void tick(MinecraftServer server) {
@@ -638,7 +638,10 @@ public final class IllagerTongue {
 				RESTING.put(illager, now + CHATTER_REST + level.getRandom().nextInt(CHATTER_REST));
 				String kind = kind(illager);
 				int lines = CHATTER.getOrDefault(kind, 1);
-				Speech.say(level, illager, Component.translatable("illager_tongue.jaymoskingdoms.chatter." + kind + "." + level.getRandom().nextInt(lines)), COLOR, CHATTER_RANGE);
+				// (a pillager band's talk on Mohknee mixes its camp's words in: MohkneeBands)
+				Component mixed = MohkneeBands.chatter(illager, level.getRandom());
+				Speech.say(level, illager, mixed != null ? mixed
+					: Component.translatable("illager_tongue.jaymoskingdoms.chatter." + kind + "." + level.getRandom().nextInt(lines)), COLOR, CHATTER_RANGE);
 				level.playSound(null, illager.getX(), illager.getY(), illager.getZ(), illager instanceof Evoker ? SoundEvents.EVOKER_AMBIENT
 					: illager instanceof Pillager ? SoundEvents.PILLAGER_AMBIENT : SoundEvents.VINDICATOR_AMBIENT, SoundSource.HOSTILE, 0.8F, 1.0F);
 				break;

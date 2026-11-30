@@ -525,6 +525,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		// (0.7.426) Havens patch 2: the ogre outposts and holds, bog iron, crippling blows
 		OgreHolds.register();
 		BogIron.register();
+		// the Mohknee tribes' red ironstone and its iron (structures-4-mohknee)
+		RedIronstone.register();
 		CripplingBlows.register();
 		Trials.register();
 		Captains.register();
