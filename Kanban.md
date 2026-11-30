@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-11-30 14:58). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-30 15:01). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -28,7 +28,6 @@ kanban-plugin: board
 
 ## In review
 
-- [ ] [[Inbox/blastfx-4|blastfx-4]] · 💻 Odysseus · #2431 · in-review
 
 
 ## Needs Andy
@@ -67,6 +66,7 @@ kanban-plugin: board
 ## Done
 
 **Complete**
+- [x] [[Inbox/Done/blastfx-4|blastfx-4]]
 - [x] [[Inbox/Done/hunters-road-3|hunters-road-3]]
 - [x] [[Inbox/Done/blastfx-3|blastfx-3]]
 - [x] [[Inbox/Done/underground-stoneborn-goblin-villages|underground-stoneborn-goblin-villages]]
@@ -74,7 +74,6 @@ kanban-plugin: board
 - [x] [[Inbox/Done/structures-5-faction-table|structures-5-faction-table]]
 - [x] [[Inbox/Done/bleed-out-npc-items|bleed-out-npc-items]]
 - [x] [[Inbox/Done/bleed-out-coma|bleed-out-coma]]
-- [x] [[Inbox/Done/zfighter-heritage-beams-into-combos|zfighter-heritage-beams-into-combos]]
 
 
 %% kanban:settings
