@@ -298,7 +298,6 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		OwnSpeechHud.register();
 		BloodReservoirHud.register();
 		// (defence disciplines) a locked-on enemy's passive blocks
-		MobBlocksHud.register();
 		// BWM batch 5: the gloom's whispers and dark edges
 		GloomClient.register();
 		FifthClient.register();

@@ -53,7 +53,8 @@ import net.minecraft.world.phys.Vec3;
  * <li>the Shroud: the wings folded, and shadowflame round its keeper.</li>
  * </ul>
  * Harvesting a ghost, it leaves its keeper's back and stands over the ghost, the scythe drawn back and brought down, and
- * everyone sees it. Its keeper, in health, has only a line on the HUD: the stage, the Toll, the dead near by.
+ * everyone sees it. Its keeper, in health, has only a line on the HUD (the stage, the Toll, the dead near by), shown for a
+ * while when the Toll changes or bodies come near; the Character page always has the stage and the Toll.
  */
 public final class ReaperClient {
 	/** How far away a Reaper is drawn at all (blocks). */
@@ -71,6 +72,14 @@ public final class ReaperClient {
 	/** The wings' body (dark, see-through) and their red edge's light. */
 	static final float WING_ALPHA = 0.7F, WING_EDGE = 0.55F;
 	static final int EDGE = 0xFFE0142E, CORE = 0xFF2A0006;
+	/**
+	 * The HUD line shows when the Toll changes and when bodies come near after {@link #LINE_ALONE} ticks without any: how long it
+	 * holds (ticks), how fast it fades (per tick), and the alpha under which the font draws nothing.
+	 */
+	static final int LINE_HOLD = 80, LINE_ALONE = 100;
+	static final float LINE_FADE = 0.1F, LINE_LEAST = 0.1F;
+	private static int lineToll = -1, lineHold, lineAlone;
+	private static float lineAlpha, lastLineAlpha;
 	/** The HUD line's colour. */
 	static final int HUD = 0xFFC8404A;
 	static final int FULL_BRIGHT = 0xF000F0;
@@ -88,6 +97,7 @@ public final class ReaperClient {
 	public static void register() {
 		LevelRenderEvents.COLLECT_SUBMITS.register(ReaperClient::render);
 		ClientTickEvents.END_CLIENT_TICK.register(ReaperClient::tick);
+		ClientTickEvents.END_CLIENT_TICK.register(ReaperClient::lineTick);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, JaymosKingdoms.id("reaper_line"), ReaperClient::line);
 	}
 
@@ -275,6 +285,32 @@ public final class ReaperClient {
 	// ---- the HUD -------------------------------------------------------------------------------------------------------
 
 	/** Its keeper's line: the stage it has grown to, the Toll, the dead near by. */
+	/** Watches your own Toll and the dead near by, and fades the line in and out. */
+	private static void lineTick(Minecraft minecraft) {
+		if (minecraft.isPaused()) {
+			return;
+		}
+		Reaper.State state = minecraft.player == null ? null : minecraft.player.getAttached(Reaper.REAPER);
+		lastLineAlpha = lineAlpha;
+		if (state == null) {
+			// (none borne, or out of the world: the next one shows as soon as it comes)
+			lineToll = -1;
+			lineHold = 0;
+			lineAlone = 0;
+			lineAlpha = lastLineAlpha = 0.0F;
+			return;
+		}
+		if (state.toll() != lineToll || state.dead() > 0 && lineAlone >= LINE_ALONE) {
+			lineHold = LINE_HOLD;
+		}
+		lineToll = state.toll();
+		lineAlone = state.dead() > 0 ? 0 : lineAlone + 1;
+		lineAlpha = Mth.clamp(lineAlpha + (lineHold > 0 ? LINE_FADE : -LINE_FADE), 0.0F, 1.0F);
+		if (lineHold > 0) {
+			lineHold--;
+		}
+	}
+
 	private static void line(GuiGraphicsExtractor graphics, DeltaTracker delta) {
 		Minecraft minecraft = Minecraft.getInstance();
 		LocalPlayer player = minecraft.player;
@@ -284,9 +320,14 @@ public final class ReaperClient {
 		}
 		Component text = Component.translatable("gui.jaymoskingdoms.reaper.line", Component.translatable("gui.jaymoskingdoms.reaper.stage." + Reaper.stage(state)),
 			state.toll(), state.dead());
+		float alpha = Mth.lerp(delta.getGameTimeDeltaPartialTick(false), lastLineAlpha, lineAlpha);
+		if (alpha < LINE_LEAST) {
+			HudZones.rest(HudZones.FOCUS, "jaymoskingdoms:reaper_line", 30, minecraft.font.width(text), 9);
+			return;
+		}
 		int[] at = HudZones.place(HudZones.FOCUS, "jaymoskingdoms:reaper_line", 30, minecraft.font.width(text), 9);
 		if (at != null) {
-			graphics.text(minecraft.font, text, at[0], at[1], HUD, true);
+			graphics.text(minecraft.font, text, at[0], at[1], ARGB.multiplyAlpha(HUD, alpha), true);
 		}
 	}
 

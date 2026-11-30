@@ -1,5 +1,9 @@
 # Feathers and the dodge (Powers 0.15.5)
 
+> Since then (2026-11-30) feathers are the pack's one stamina bar: sprinting spends them too (Kitchen's wind is merged in),
+> armour no longer shrinks the row, Endurance lengthens it, and what holds it back shows on the bar. One "half-feather" below
+> is one point of stamina. The passive blocks no longer take feathers: they are the poise pips beside the bar.
+
 Andy (2026-10-21): Feathers and Elenai Dodge 2 "can replace our dodge system and HUD elements". This page is the
 clean-room spec the remake was built from (REA-Prompts' clone checklist: behaviour, not code; evidence for each
 requirement; unknowns marked), then what we built and where.
@@ -67,7 +71,7 @@ Sources: github.com/ElenaiDev/Feathers, github.com/ElenaiDev/ElenaiDodge2.0, git
   dash's stance (`Roll.carry`, `DASH_HANDOFF`, synced as `Rolling.fromDash`) and turns evenly (`Dodge.rollShare`);
   BodyWeight fades out and in round every dodge (`DodgeRollPose.weightKept`); ProneTransition goes down from as far
   into a crouch as the body was drawn (`CrouchPose.bendShown`), and out of a roll by its slide (`SLIDE_TICKS`).
-- `client/stamina/FeathersHud`: the row, right above hunger, moved up for air bubbles and a mount's hearts. Art
+- `client/stamina/FeathersHud`: the bar and the poise pips, over the hotbar (it was a row above hunger). Old art
   `textures/gui/feathers.png` from `tools/gen_feathers.py` (9x9 icons on vanilla's HUD grid).
 - Powers (Andy: the powers that had extra dodges get extra feathers): Darktide +12 golden (`DarktideDodges`; dashes cost a dodge's feathers, a landed flurry refunds them; the
   evasion Flow now fires on our dodge), Web +20 golden (`WebRolls`; each counter spends a dodge's worth), Corrupted

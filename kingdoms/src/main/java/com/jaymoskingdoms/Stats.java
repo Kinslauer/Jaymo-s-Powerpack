@@ -33,7 +33,7 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Agility:</b> quicker on your feet.</li>
  * <li><b>Finesse:</b> quicker swings, and (Powers' lock-on) head shots that miss and glance less.</li>
  * <li><b>Endurance:</b> hunger drains slower, and you carry more before your pack weighs you down (Jaymo's Powers'
- * pack weight asks {@link #carryKg} by reflection).</li>
+ * pack weight asks {@link #carryKg} by reflection). A longer stamina bar, too ({@link #stamina}).</li>
  * <li><b>Grit:</b> armour, a firmer stance, and toughness ({@link Toughness}): every point is one, so blows land lighter.</li>
  * <li><b>Wits:</b> every pillar learns faster, and a little luck.</li>
  * <li><b>Presence</b>: how you carry yourself among people. It sways persuading, lying, threatening and haggling
@@ -88,6 +88,8 @@ public final class Stats {
 	static final float ENDURANCE = (float)(0.025 / STEP * TOP_SHARE);
 	/** Endurance: kilograms more borne freely per point (100: +50 kg on Powers' 60 kg base). */
 	public static final float ENDURANCE_CARRY_KG = 0.5F;
+	/** Endurance: this many points for each point of stamina (100: 10 on top of everyone's 20). */
+	public static final int STAMINA_EVERY = 10;
 	/** Grit: armour points, and knockback resistance, per point (100: +7.5 armour, +30%). */
 	static final double GRIT_ARMOR = 0.5 / STEP * TOP_SHARE, GRIT_KNOCKBACK = 0.02 / STEP * TOP_SHARE;
 	/** Wits: this share more skill experience, and this much luck, per point (100: +45%, +1.5 luck). */
@@ -331,7 +333,8 @@ public final class Stats {
 			case MIGHT -> Component.translatable("stat.jaymoskingdoms.might.now", pct(MIGHT * value));
 			case AGILITY -> Component.translatable("stat.jaymoskingdoms.agility.now", pct(AGILITY * value));
 			case FINESSE -> Component.translatable("stat.jaymoskingdoms.finesse.now", pct(FINESSE * value));
-			case ENDURANCE -> Component.translatable("stat.jaymoskingdoms.endurance.now", pct(ENDURANCE * value), num(ENDURANCE_CARRY_KG * value));
+			case ENDURANCE -> Component.translatable("stat.jaymoskingdoms.endurance.now", pct(ENDURANCE * value), num(ENDURANCE_CARRY_KG * value),
+				value / STAMINA_EVERY);
 			case GRIT -> Component.translatable("stat.jaymoskingdoms.grit.now", num(GRIT_ARMOR * value), pct(Toughness.shrug(Toughness.BASE + value)),
 				pct(GRIT_KNOCKBACK * value));
 			case WITS -> Component.translatable("stat.jaymoskingdoms.wits.now", pct(WITS_XP * value), num(WITS_LUCK * value));
@@ -370,6 +373,11 @@ public final class Stats {
 	 */
 	public static float carryKg(Player player) {
 		return ENDURANCE_CARRY_KG * value(player, Stat.ENDURANCE);
+	}
+
+	/** What {@code player}'s Endurance adds to their stamina bar. Jaymo's Powers ({@code stamina.Feathers}) asks by reflection; either side. */
+	public static int stamina(Player player) {
+		return value(player, Stat.ENDURANCE) / STAMINA_EVERY;
 	}
 
 	/** The factor on {@code player}'s hunger drain (Endurance). */

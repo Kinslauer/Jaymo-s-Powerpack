@@ -5326,6 +5326,16 @@ public final class PowersCompat {
 			JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no feathers (older Powers?)", e);
 		}
 		try {
+			concentrate = lookup.findStatic(Class.forName("com.jaymospowers.stamina.Feathers"), "concentrate",
+				java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.server.level.ServerPlayer.class));
+			reflexBlock = lookup.findStatic(Class.forName("com.jaymospowers.combat.ReflexBlock"), "show",
+				java.lang.invoke.MethodType.methodType(void.class, LivingEntity.class, boolean.class));
+			clashLanding = lookup.findStatic(Class.forName("com.jaymospowers.compat.ComboClashCompat"), "landingOn",
+				java.lang.invoke.MethodType.methodType(boolean.class, LivingEntity.class));
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no poise to share (older Powers?)", e);
+		}
+		try {
 			Class<?> armed = Class.forName("com.jaymospowers.combat.Armed");
 			cutPose = lookup.findStatic(armed, "cut", java.lang.invoke.MethodType.methodType(void.class, LivingEntity.class, int.class, int.class, int.class));
 			endCutPose = lookup.findStatic(armed, "endCut", java.lang.invoke.MethodType.methodType(void.class, LivingEntity.class));
@@ -5348,6 +5358,47 @@ public final class PowersCompat {
 				net.minecraft.server.level.ServerLevel.class, net.minecraft.world.phys.Vec3.class, int.class, float.class, float.class));
 		} catch (ReflectiveOperationException | LinkageError e) {
 			JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no blade sounds (older Powers?)", e);
+		}
+	}
+
+	private static java.lang.invoke.@Nullable MethodHandle concentrate, reflexBlock, clashLanding;
+
+	/** A ki ward held by one with no ki: Powers' stamina drains slowly for it. False if they're spent. True without Powers. */
+	public static boolean concentrate(net.minecraft.server.level.ServerPlayer player) {
+		lookForCuts();
+		if (concentrate == null || player.isCreative()) {
+			return true;
+		}
+		try {
+			return (boolean)concentrate.invoke(player);
+		} catch (Throwable e) {
+			return true;
+		}
+	}
+
+	/** {@code body} visibly raises its shield ({@code offHand}) or its weapon to a blow; nothing without Powers. */
+	public static void reflexBlock(LivingEntity body, boolean offHand) {
+		lookForCuts();
+		if (reflexBlock == null) {
+			return;
+		}
+		try {
+			reflexBlock.invoke(body, offHand);
+		} catch (Throwable e) {
+			JaymosKingdoms.LOGGER.debug("A reflex block wasn't shown", e);
+		}
+	}
+
+	/** Whether a Combo Clash blow is landing on {@code entity} right now (Powers' hidden poise decides its flinch). */
+	public static boolean clashLanding(LivingEntity entity) {
+		lookForCuts();
+		if (clashLanding == null) {
+			return false;
+		}
+		try {
+			return (boolean)clashLanding.invoke(entity);
+		} catch (Throwable e) {
+			return false;
 		}
 	}
 

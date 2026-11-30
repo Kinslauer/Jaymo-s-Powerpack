@@ -26,6 +26,8 @@ import net.minecraft.world.phys.Vec3;
  * <ul>
  * <li><b>How many</b> ({@link #ARMED}, {@link #EXPERIENCED}): by the world tier of the player striking, more for
  * {@link WeaponForms#experienced} fighters, 5 at most.</li>
+ * <li><b>Poise</b> (Andy, 2026-11-30): they are extra hits of its hidden poise. Nothing on the screen counts them; each one
+ * caught is seen instead, the shield or the weapon coming up to it ({@link PowersCompat#reflexBlock}).</li>
  * <li><b>Coming back</b>: one every {@link #RETURN_TICKS} once it hasn't been hit for {@link #CALM_TICKS}; all of them when it
  * lands its own parry ({@link MobParry}, rolled before a block). A parry of yours or a guard break takes all of them.</li>
  * <li><b>Discipline</b>, by what it is ({@link #discipline}): casters (evokers, illusioners, witches) Arcana; an MCA villager
@@ -47,22 +49,14 @@ public final class MobBlocks {
 	/** Only blows from this far round its front (degrees each side), as its parry. */
 	static final double FRONT_DEGREES = 90.0;
 
-	/** Per mob: blocks used, last hit, last given back, no blocks until (game time), and how many it had at the last blow. */
+	/** Per mob: blocks used, last hit, last given back, no blocks until (game time), how many it had at the last blow, and when it last caught one. */
 	private static final Map<Mob, long[]> STATE = new WeakHashMap<>();
-	private static final int USED = 0, HIT = 1, BACK = 2, BROKEN = 3, TOTAL = 4;
-
-	/**
-	 * What a locked-on player's pips show (Kingdoms' client, {@code MobBlocksHud}): blocks left (3 bits), how many it has
-	 * (3 bits), its discipline (2 bits). Synced to everyone near; missing until it's first struck.
-	 */
-	public static final net.fabricmc.fabric.api.attachment.v1.AttachmentType<Integer> SHOWN = net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry.create(
-		JaymosKingdoms.id("mob_blocks"), builder -> builder.syncWith(net.minecraft.network.codec.ByteBufCodecs.VAR_INT,
-			net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate.all()));
+	private static final int USED = 0, HIT = 1, BACK = 2, BROKEN = 3, TOTAL = 4, CAUGHT = 5;
 
 	private MobBlocks() {
 	}
 
-	/** From {@link MobParry#register}: the calm gives blocks back, and the pips follow. */
+	/** From {@link MobParry#register}: the calm gives blocks back. */
 	static void register() {
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (server.getTickCount() % 20 != 0 || STATE.isEmpty()) {
@@ -72,7 +66,6 @@ public final class MobBlocks {
 				Mob mob = e.getKey();
 				if (mob.isAlive() && mob.level() instanceof ServerLevel level) {
 					settle(e.getValue(), level.getGameTime());
-					sync(mob, e.getValue());
 				}
 			}
 		});
@@ -88,16 +81,6 @@ public final class MobBlocks {
 		if (back > 0) {
 			s[USED] = Math.max(0L, s[USED] - back);
 			s[BACK] = now;
-		}
-	}
-
-	private static void sync(Mob mob, long[] s) {
-		int total = (int)Math.min(7L, s[TOTAL]);
-		int left = (int)Math.clamp(s[TOTAL] - s[USED], 0L, 7L);
-		int packed = left | total << 3 | discipline(mob) << 6;
-		Integer was = mob.getAttached(SHOWN);
-		if (was == null || was != packed) {
-			mob.setAttached(SHOWN, packed);
 		}
 	}
 
@@ -132,7 +115,7 @@ public final class MobBlocks {
 	}
 
 	private static long[] state(Mob mob) {
-		return STATE.computeIfAbsent(mob, m -> new long[] {0L, Long.MIN_VALUE / 2, Long.MIN_VALUE / 2, Long.MIN_VALUE / 2, ARMED[0]});
+		return STATE.computeIfAbsent(mob, m -> new long[] {0L, Long.MIN_VALUE / 2, Long.MIN_VALUE / 2, Long.MIN_VALUE / 2, ARMED[0], Long.MIN_VALUE / 2});
 	}
 
 	/** Last of the hurt chain ({@code LivingEntityHurtMixin}): a player's blow on an armed mob's front, caught or clean. */
@@ -152,13 +135,29 @@ public final class MobBlocks {
 		s[USED] = Math.min(s[USED], s[TOTAL]);
 		if (now >= s[BROKEN] && s[USED] < s[TOTAL]) {
 			s[USED]++;
-			sync(mob, s);
+			s[CAUGHT] = now;
+			raise(mob);
 			show(level, mob, player, discipline(mob));
 			return amount * (1.0F - SHARE);
 		}
-		sync(mob, s);
-		flinch(level, mob);
+		// (in combat mode its hidden poise has the say: Powers' ClashPoise)
+		if (!PowersCompat.clashLanding(mob)) {
+			flinch(level, mob);
+		}
 		return amount;
+	}
+
+	/** Whether {@code mob} caught a blow this very tick (Jaymo's Powers' hidden poise asks by reflection). */
+	public static boolean caughtNow(Mob mob) {
+		long[] s = STATE.get(mob);
+		return s != null && s[CAUGHT] == mob.level().getGameTime();
+	}
+
+	/** It visibly catches the blow: with its shield if it can, else with what it holds. */
+	private static void raise(Mob mob) {
+		boolean shield = mob.getOffhandItem().has(DataComponents.BLOCKS_ATTACKS) && MobShields.shieldHand(mob);
+		boolean weapon = mob.getMainHandItem().has(DataComponents.WEAPON) || mob.getMainHandItem().has(DataComponents.BLOCKS_ATTACKS);
+		PowersCompat.reflexBlock(mob, shield || !weapon);
 	}
 
 	/** Its own parry landed: every block back. */
@@ -166,7 +165,6 @@ public final class MobBlocks {
 		long[] s = STATE.get(mob);
 		if (s != null) {
 			s[USED] = 0L;
-			sync(mob, s);
 		}
 	}
 
@@ -177,7 +175,6 @@ public final class MobBlocks {
 		// none caught till its guard mends (as a player's broken guard)
 		s[BROKEN] = mob.level().getGameTime() + BROKEN_TICKS;
 		s[HIT] = mob.level().getGameTime();
-		sync(mob, s);
 	}
 
 	private static boolean inFront(Mob mob, Player player) {

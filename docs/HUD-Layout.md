@@ -2,7 +2,7 @@
 
 Andy (2026-11-03): "rework the hud so nothing is clashing, there are alot of new elements now, so everything needs to
 feel coherent". Every HUD piece of Powers, Kingdoms and Kitchen that isn't a full-screen wash (vignettes, veins,
-curtains, film bars) is placed by one of seven zones. Previews: project files `art-overhaul/hud-rework/` (`hud-before.png`,
+curtains, film bars) is placed by one of eight zones. Previews: project files `art-overhaul/hud-rework/` (`hud-before.png`,
 `hud-after.png`, `hud-zones.png`, `mock.py` draws them with the same maths).
 
 ## How it works
@@ -12,6 +12,7 @@ curtains, film bars) is placed by one of seven zones. Previews: project files `a
   back. `null` means a film hides the HUD: don't draw.
 - Lower rows sit nearer the zone's anchor; pieces in the same row sit side by side. Positions come from every piece
   seen in the last 150 ms, so draw order between mods doesn't matter and nothing needs to know when anything else shows.
+- A piece that fades away calls `HudZones.rest(...)` while it is gone: it takes no room, but `/hudmove` still lists it.
 - Films call `HudZones.hideFor(ms)` every frame they hide vanilla's HUD.
 - `client/hud/HudStyle`: the one look (Wind's chips). Plates 0x90000000 (soft 0x60000000 behind text), a 1 px rim in
   the piece's colour when ready (grey 0xA0505050 when not), 20 px chips 2 apart, flat 3 px bars in a black frame over a
@@ -23,21 +24,22 @@ curtains, film bars) is placed by one of seven zones. Previews: project files `a
 | Zone | Anchor | Rows |
 |---|---|---|
 | `DOCK_RIGHT` | right of the hotbar from cx+121, stacks up, left-aligned | 10 power block · 20 Flame Avatar · 30 beam-clash panel · 40 riding · 41 dragon · 50 Rig panel |
-| `DOCK_LEFT` | left of the hotbar ending at cx-122, stacks up, right-aligned | 5 Spell Engine's skill bar (RPG Series class skills and Weapon Forms, Kingdoms `SkillBarDock`) · 10 stomach · 15 valor · 20 symbiote arm · 30 body row: stance, wounds doll, body heat, wetness (Kitchen, while wet) |
-| `FOCUS` | centred, bottom at H-76 (over the action-bar line), stacks up | 5 drawn gauges (`HudBars`: ink, heat, fuel...; Kitchen's sprint wind while it isn't full) · 10 struggles (seizure, symbiote) · 11 Grue line · 15 ape rage · 20 forms belt · 30 spirit line · 40 clash timing |
-| `ABOVE` | centred, bottom at cy-12, stacks up | 10 awareness eye · 20 the power's charge bar · 21 a second power bar · 25 Chrono combo · 30 Ember heat · 31 Heritage charge |
+| `DOCK_LEFT` | left of the hotbar ending at cx-122, stacks up, right-aligned | 5 Spell Engine's skill bar (RPG Series class skills and Weapon Forms, Kingdoms `SkillBarDock`) · 10 stomach · 15 valor · 20 symbiote arm · 30 body row: stance, wounds doll, body heat (only while hot, cold, heading there or holding a thermometer), wetness (Kitchen, while wet) |
+| `FOCUS` | centred, bottom at H-76 (over the action-bar line), stacks up | 4 stamina bar and poise pips (`FeathersHud`; Kitchen's own wind bar takes row 5 without Powers) · 5 drawn gauges (`HudBars`: ink, heat, fuel...) · 10 struggles (seizure, symbiote) · 11 Grue line · 15 ape rage · 20 forms belt · 30 spirit line, Reaper line (shows when the Toll changes or bodies come near, then fades) · 40 clash timing |
+| `ABOVE` | centred, bottom at cy-12, stacks up | 20 the power's charge bar · 21 a second power bar · 25 Chrono combo · 30 Ember heat · 31 Heritage charge |
 | `BELOW` | centred, top at cy+10 (cy+20 while vanilla's attack indicator shows there), stacks down | 10 guard · 20 finisher bars · 21 drawn holds, marks and Will clash (`HudBars`) · 30 Chrono roll pips · 40 horse tag / wild stats · 50 smithing · gem cutting · mortar / stir bar (only one shows at a time) |
 | `INSPECT` | left edge cx+48, top cy-4, stacks down | 10 forms chain · 20 alchemy lens · 30 Z Fighter scouter · 40 context keys |
+| `TOP` | centred, top at y 6 or under whatever boss bars and the experience meter take (`reserveTop`, set by `SkillMeter`), stacks down | 10 awareness eye with its noise and light |
 | `RAIL` | top-left x 4, top 112 under Xaero's minimap (4 without it), stacks down | 10 power badge · 20 kin sense · 30 party · 40 move hints (Powers `MoveHints`: what Jump, Sneak and Sprint do in the move you're in, fades when it ends) |
 
 On a narrow screen (less than 150 gui px right of the hotbar) both docks move over the hotbar (bottom at H-76) and the
 focus band goes over them.
 
-The experience meter (Kingdoms `SkillMeter`) has the top middle to itself: it drops in at y 6 (under vanilla's boss
+The experience meter (Kingdoms `SkillMeter`) is first at the top middle, over the `TOP` zone: it drops in at y 6 (under vanilla's boss
 bars when any show) when a skill pillar or a job gains experience, and slides back out. It hides with films. Powers' mastery and Z Fighter training reach it through the object share
 (`jaymos:skill_meter`, Powers `MeterFeed`).
 
-Left where they were: vanilla-style icon rows (feathers, thirst), the quest tracker (top-right under the effects),
+Left where they were: vanilla-style icon rows (thirst), the quest tracker (top-right under the effects),
 crosshair marks (Gravity lift, Web reticle, Resonance ring, lock-on brackets, aim crosshair), Web's spider-sense
 bolts, full-screen washes, the film bars and what films draw inside them.
 
