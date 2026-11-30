@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-11-30 10:09). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-30 10:13). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -23,7 +23,6 @@ kanban-plugin: board
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
 - [ ] [[Inbox/hollow-captains-fix|hollow-captains-fix]] · for 💻 Odysseus · #2245 · changes · fixing review notes
 - [ ] [[Inbox/small-armies-picks|small-armies-picks]] · for 💻 Odysseus · #2280 · changes · fixing review notes
-- [ ] [[Inbox/structures-1-siege-camps|structures-1-siege-camps]] · 💻 Odysseus · #2209 · changes · fixing review notes
 - [ ] [[Agents/hud-declutter|hud-declutter]] · 💻 Odysseus · running
 
 
@@ -66,6 +65,7 @@ kanban-plugin: board
 ## Done
 
 **Complete**
+- [x] [[Inbox/Done/structures-1-siege-camps|structures-1-siege-camps]]
 - [x] [[Inbox/Done/blastfx-4|blastfx-4]]
 - [x] [[Inbox/Done/underground-stoneborn-goblin-villages|underground-stoneborn-goblin-villages]]
 - [x] [[Inbox/Done/structures-6-stable-mine-farm|structures-6-stable-mine-farm]]
@@ -73,7 +73,6 @@ kanban-plugin: board
 - [x] [[Inbox/Done/bleed-out-npc-items|bleed-out-npc-items]]
 - [x] [[Inbox/Done/bleed-out-coma|bleed-out-coma]]
 - [x] [[Inbox/Done/hunters-road-3|hunters-road-3]]
-- [x] [[Inbox/Done/blastfx-3|blastfx-3]]
 
 
 %% kanban:settings
