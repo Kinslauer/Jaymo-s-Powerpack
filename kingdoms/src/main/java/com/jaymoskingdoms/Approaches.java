@@ -270,7 +270,8 @@ public final class Approaches {
 		() -> Items.CAKE);
 
 	/** Food nobody hands over to the hungry (it's bad for them, or too dear). */
-	private static final Set<Item> NOT_FOOD = Set.of(Items.ROTTEN_FLESH, Items.SPIDER_EYE, Items.POISONOUS_POTATO, Items.PUFFERFISH, Items.CHORUS_FRUIT,
+	/** Food nobody would hand over or take as a meal (spoiled, poisonous, too precious). */
+	static final Set<Item> NOT_FOOD = Set.of(Items.ROTTEN_FLESH, Items.SPIDER_EYE, Items.POISONOUS_POTATO, Items.PUFFERFISH, Items.CHORUS_FRUIT,
 		Items.GOLDEN_APPLE, Items.ENCHANTED_GOLDEN_APPLE, Items.GOLDEN_CARROT, Items.SUSPICIOUS_STEW);
 
 	private Approaches() {
@@ -1006,6 +1007,10 @@ public final class Approaches {
 					said = NightGifts.gossip(level, player);
 				}
 				if (said == null) {
+					// (Night's Blood) half-heard tales of the old blood, never more than a hint
+					said = OldBlood.gossip(level, a.mob);
+				}
+				if (said == null) {
 					// the horn nobody was blowing (the Reaper's host), never more than a hint
 					said = ReapedHost.gossip(level, a.mob.blockPosition());
 				}
@@ -1079,7 +1084,7 @@ public final class Approaches {
 	}
 
 	private static Component goblin(Approach a, Component words) {
-		return words != null && Dialects.goblin(a.mob) ? Dialects.broken(words) : words;
+		return words != null ? Dialects.voiced(a.mob, words) : null;
 	}
 
 	// ---- (0.6.2) begging their pardon --------------------------------------------------------------------------------
@@ -1197,10 +1202,6 @@ public final class Approaches {
 	private static void answer(ServerPlayer player, TalkNet.Answer answer) {
 		if (Menus.answer(player, answer)) {
 			// a short menu of a feature (talking people round, a night out, lessons, papers)
-			return;
-		}
-		if (com.jaymoskingdoms.nightforms.NightForms.answer(player, answer)) {
-			// a vampire's shape menu
 			return;
 		}
 		if (Talks.answer(player, answer)) {

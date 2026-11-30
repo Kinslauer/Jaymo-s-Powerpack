@@ -43,12 +43,38 @@ public class HarnessMenu extends AbstractContainerMenu {
 	private HarnessMenu(int id, Inventory inventory, Player player, Container harness) {
 		super(Harness.MENU, id);
 		this.player = player;
+		places(player, harness).forEach(this::addSlot);
+		for (int i = 0; i < ARMOUR.length; i++) {
+			addSlot(new ArmorSlot(inventory, player, ARMOUR[i], 39 - i, ARMOUR_X, ARMOUR_Y + i * STEP, ARMOUR_SPRITES.get(i)));
+		}
+		addStandardInventorySlots(inventory, 8, INVENTORY_Y);
+	}
+
+	/** {@code player}'s places of the harness as slots ({@link Harness.Slot} order), for another screen of theirs (HarnessWing). */
+	static List<Slot> places(Player player) {
+		return places(player, player.level().isClientSide() ? new SimpleContainer(Harness.SLOTS) : new Worn(player));
+	}
+
+	private static List<Slot> places(Player player, Container harness) {
+		List<Slot> places = new java.util.ArrayList<>();
 		for (Harness.Slot slot : Harness.Slot.values()) {
 			int[] at = AT[slot.ordinal()];
-			addSlot(new Slot(harness, slot.ordinal(), at[0], at[1]) {
+			places.add(new Slot(harness, slot.ordinal(), at[0], at[1]) {
 				@Override
 				public boolean mayPlace(ItemStack stack) {
-					return Harness.slotOf(stack) == slot && Harness.fits(player, slot) && HeraldryWear.mayWear(player, stack);
+					return slot == Harness.Slot.HANDS ? HandPlace.fits(player, stack)
+						: Harness.slotOf(stack) == slot && Harness.fits(player, slot) && HeraldryWear.mayWear(player, stack);
+				}
+
+				@Override
+				public boolean mayPickup(Player taker) {
+					return slot != Harness.Slot.HANDS || !HandPlace.locked(player);
+				}
+
+				/** (hidden blades go on in a pair, one on each wrist) */
+				@Override
+				public int getMaxStackSize(ItemStack stack) {
+					return slot == Harness.Slot.HANDS && HiddenBlade.is(stack) ? 2 : 1;
 				}
 
 				@Override
@@ -57,10 +83,7 @@ public class HarnessMenu extends AbstractContainerMenu {
 				}
 			});
 		}
-		for (int i = 0; i < ARMOUR.length; i++) {
-			addSlot(new ArmorSlot(inventory, player, ARMOUR[i], 39 - i, ARMOUR_X, ARMOUR_Y + i * STEP, ARMOUR_SPRITES.get(i)));
-		}
-		addStandardInventorySlots(inventory, 8, INVENTORY_Y);
+		return places;
 	}
 
 	@Override
@@ -88,6 +111,15 @@ public class HarnessMenu extends AbstractContainerMenu {
 					moved = moveItemStackTo(stack, i, i + 1, false);
 				}
 			}
+			// its place already filled (a tabard over a worn cloak, another helm): it goes on all the same, and what was
+			// there comes off into the slot it came from
+			if (!moved && swap(player, slot, stack)) {
+				return ItemStack.EMPTY;
+			}
+			// a bauble goes on in a free bauble slot, as it does from the survival inventory (with Jaymo's Powers)
+			if (!moved && PowersCompat.quickEquipBauble(player, slot)) {
+				return ItemStack.EMPTY;
+			}
 			if (!moved) {
 				int hotbar = OWN + 27;
 				if (index < hotbar ? !moveItemStackTo(stack, hotbar, this.slots.size(), false) : !moveItemStackTo(stack, OWN, hotbar, false)) {
@@ -98,13 +130,38 @@ public class HarnessMenu extends AbstractContainerMenu {
 		if (stack.isEmpty()) {
 			slot.setByPlayer(ItemStack.EMPTY);
 		} else {
-			slot.setChanged();
+			slot.setByPlayer(stack);
 		}
 		return copy;
 	}
 
+	/**
+	 * Shift-click on {@code from}, an inventory slot holding one piece ({@code stack}) whose place in the harness, or
+	 * armour slot, is already filled: the two change places. Only when the worn one may come off (no curse of binding)
+	 * and the new one may go on as the place's own check says (it fits how the wearer is dressed, they may wear it).
+	 */
+	private boolean swap(Player player, Slot from, ItemStack stack) {
+		if (stack.getCount() != 1) {
+			return false;
+		}
+		for (int i = 0; i < OWN; i++) {
+			Slot own = this.slots.get(i);
+			if (own.hasItem() && own.mayPlace(stack) && own.mayPickup(player)) {
+				ItemStack off = own.getItem().copy();
+				if (!from.mayPlace(off)) {
+					continue;
+				}
+				own.setByPlayer(stack.copy());
+				from.setByPlayer(off);
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/** The harness as a container, kept on the wearer ({@link Harness#WORN}). */
 	private static final class Worn implements Container {
+		private static final int HANDS = Harness.Slot.HANDS.ordinal();
 		private final Player player;
 
 		Worn(Player player) {
@@ -123,7 +180,7 @@ public class HarnessMenu extends AbstractContainerMenu {
 
 		@Override
 		public ItemStack getItem(int slot) {
-			return Harness.worn(this.player).get(slot);
+			return slot == HANDS ? HandPlace.get(this.player) : Harness.worn(this.player).get(slot);
 		}
 
 		@Override
@@ -132,19 +189,25 @@ public class HarnessMenu extends AbstractContainerMenu {
 			if (stack.isEmpty() || count <= 0) {
 				return ItemStack.EMPTY;
 			}
+			ItemStack copy = stack.copy();
 			setItem(slot, ItemStack.EMPTY);
-			return stack.copy();
+			return copy;
 		}
 
 		@Override
 		public ItemStack removeItemNoUpdate(int slot) {
 			ItemStack stack = getItem(slot);
+			ItemStack copy = stack.copy();
 			setItem(slot, ItemStack.EMPTY);
-			return stack.copy();
+			return copy;
 		}
 
 		@Override
 		public void setItem(int slot, ItemStack stack) {
+			if (slot == HANDS) {
+				HandPlace.set((net.minecraft.server.level.ServerPlayer) this.player, stack);
+				return;
+			}
 			Harness.set(this.player, Harness.Slot.values()[slot], stack.copy());
 		}
 

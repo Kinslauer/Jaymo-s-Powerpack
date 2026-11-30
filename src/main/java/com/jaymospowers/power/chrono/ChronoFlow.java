@@ -49,12 +49,14 @@ import net.minecraft.world.phys.Vec3;
  * <li><b>Strikes:</b> attack toward an enemy (within {@link #RANGE}, roughly where you look) and you're carried to it:
  * a jab, hook or uppercut up close, a lunging punch from further, a flying kick from far. Each landed blow raises the
  * combo, and the combo raises the damage.</li>
- * <li><b>Counters:</b> an enemy's blow doesn't land at once. Time holds it for {@link #PARRY_WINDOW} ticks, a white
- * flash over the attacker; right click inside that window (or just before the blow) and you counter it: the blow is
+ * <li><b>Counters:</b> an enemy's blow doesn't land at once. Time holds it for {@link #PARRY_WINDOW} ticks, a diamond with
+ * your guard key in it over the attacker ({@link #MARKS}; others see a white flash); press it inside that window (or just before the blow) and you counter it: the blow is
  * turned aside and they're struck and staggered. Every blow held at that moment is countered together.</li>
- * <li><b>Sets of four:</b> blows 1-3 of every four landed don't shove: they stun ({@link #STUN_TICKS}, refreshed each
- * blow: a mob's AI and movement stop, a player's movement keys go dead). Blow 4 is the finisher, the style's full push
- * x{@link #FINISHER_PUSH} with its lift.</li>
+ * <li><b>The loop:</b> no blow shoves: each stuns ({@link #STUN_TICKS}, refreshed each blow: a mob's AI and movement
+ * stop, a player's movement keys go dead and no attack of theirs starts or lands), round and round; only counters and the barrage's last punch throw. Andy
+ * (2026-11-30): "time flow should infinite loop as well"; players "have an evasive meter ... thats how players can break
+ * combos". Each blow fills the struck player's meter (Combo Clash's), and the dodge key with it full breaks the stun
+ * ({@link #escape}). Without Combo Clash there's no meter, so for a player every {@link #SET_SIZE}th blow still throws.</li>
  * <li><b>Counter variants:</b> against a single attacker the counter is one of six longer moves: {@link #CIRCLE} (round to its back, then the blow), {@link #SLIP} (sidestep, then a body blow),
  * {@link #DEFLECT} (one of {@link #DEFLECTS} arm parries, the attacker staggers, then the riposte), {@link #VAULT}
  * (over its head, then a hammer fist from behind), {@link #SWEEP} (drop and spin, its legs swept, then a rising palm
@@ -119,7 +121,9 @@ public final class ChronoFlow {
 	static final double LOCK_CONE = 0.55;
 	/** A countered attacker is staggered: Slowness and Weakness this long. */
 	static final int STAGGER_TICKS = 40;
-	/** Blows 1-3 of each set stun for this long (refreshed each blow); blow {@code SET_SIZE} is the finisher, its push scaled up. */
+	/** Out of a stun by the evasive, no Time Flow blow or stun touches you for this long (ticks; Combo Clash's own safe ticks). */
+	static final int ESCAPE_TICKS = 12;
+	/** Each blow stuns for this long (refreshed each blow); a player with no evasive meter (no Combo Clash) is thrown by every {@code SET_SIZE}th. */
 	public static final int STUN_TICKS = 15, SET_SIZE = 4;
 	static final double FINISHER_PUSH = 1.3;
 	/**
@@ -226,6 +230,15 @@ public final class ChronoFlow {
 	/** (0.11.40) A blow passed through an intangible player: the Space cue is up until this game time (synced to all, who see it). */
 	public static final AttachmentType<Long> DODGE = AttachmentRegistry.create(JaymosPowers.id("chrono_flow_dodge"),
 		builder -> builder.syncWith(ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.all()));
+	/** An attacker (entity id) whose blow time is holding off someone, and when it lands (game time). */
+	public record Mark(int attacker, long due) {
+		public static final StreamCodec<ByteBuf, Mark> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Mark::attacker,
+			ByteBufCodecs.VAR_LONG, Mark::due, Mark::new);
+	}
+
+	/** The blows held off a player in Time Flow (synced to them alone, whose client marks each attacker with the counter's key). */
+	public static final AttachmentType<List<Mark>> MARKS = AttachmentRegistry.create(JaymosPowers.id("chrono_flow_marks"),
+		builder -> builder.syncWith(Mark.STREAM_CODEC.apply(ByteBufCodecs.list()), AttachmentSyncPredicate.targetOnly()));
 	/** Roll charges left (synced to its owner, for the HUD). */
 	public static final AttachmentType<Integer> CHARGES = AttachmentRegistry.create(JaymosPowers.id("chrono_flow_charges"),
 		builder -> builder.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly()));
@@ -279,6 +292,17 @@ public final class ChronoFlow {
 		}
 	}
 
+	/** Client → server: the dodge key in a Time Flow stun with Combo Clash's combat mode off (in it, its own dash key asks). */
+	public record Escape() implements CustomPacketPayload {
+		public static final Type<Escape> TYPE = new Type<>(JaymosPowers.id("chrono_escape"));
+		public static final StreamCodec<ByteBuf, Escape> CODEC = StreamCodec.unit(new Escape());
+
+		@Override
+		public Type<Escape> type() {
+			return TYPE;
+		}
+	}
+
 	/** A blow held in time, waiting for the counter. */
 	private record Held(UUID victim, int attacker, DamageSource source, float amount, long due) {
 	}
@@ -326,6 +350,8 @@ public final class ChronoFlow {
 	private static final java.util.Map<UUID, Fighter> FIGHTERS = new java.util.HashMap<>();
 	/** Everything carrying a stun, so it's taken off when it runs out. */
 	private static final List<LivingEntity> STUNNED = new ArrayList<>();
+	/** Players out of a stun by the evasive, and until when (game time) Time Flow can't touch them. */
+	private static final java.util.Map<UUID, Long> ESCAPED = new java.util.HashMap<>();
 	/** True while a held blow is let through (so it isn't held again). */
 	private static boolean landing;
 
@@ -342,6 +368,8 @@ public final class ChronoFlow {
 		ServerPlayNetworking.registerGlobalReceiver(TimeStop.TYPE, (payload, ctx) -> timeStop(ctx.player()));
 		ServerPlayNetworking.registerGlobalReceiver(Strike.TYPE, (payload, ctx) -> strike(ctx.player(), payload.target(), payload.style()));
 		ServerPlayNetworking.registerGlobalReceiver(Parry.TYPE, (payload, ctx) -> parry(ctx.player()));
+		PayloadTypeRegistry.serverboundPlay().register(Escape.TYPE, Escape.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(Escape.TYPE, (payload, ctx) -> escape(ctx.player()));
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register(ChronoFlow::allowDamage);
 		ServerTickEvents.END_SERVER_TICK.register(ChronoFlow::tick);
 	}
@@ -356,8 +384,41 @@ public final class ChronoFlow {
 		return until != null && entity.level().getGameTime() < until;
 	}
 
+	/**
+	 * {@code player}'s dodge key in a Time Flow stun: with a full evasive meter the evasive goes, the stun ends, and for
+	 * {@link #ESCAPE_TICKS} no Time Flow blow or stun touches them. Nothing with the meter short, or for anyone who can't
+	 * fight (out cold, bound).
+	 */
+	public static void escape(ServerPlayer player) {
+		if (!stunned(player) || !player.isAlive() || com.jaymospowers.compat.ComboClashCompat.cantFight(player)
+			|| !com.jaymospowers.compat.ComboClashCompat.evasive(player)) {
+			return;
+		}
+		ESCAPED.put(player.getUUID(), player.level().getGameTime() + ESCAPE_TICKS);
+		unstun(player);
+		player.removeAttached(REEL);
+	}
+
+	/** Whose own blow {@code source} is: not an arrow's, an explosion's, or thorns', which need nothing of them now. Null if it isn't one. */
+	private static Entity attackOf(DamageSource source) {
+		return source.is(net.minecraft.world.damagesource.DamageTypes.THORNS) || source.is(net.minecraft.tags.DamageTypeTags.IS_EXPLOSION)
+			|| source.is(net.minecraft.tags.DamageTypeTags.IS_PROJECTILE) || source.getDirectEntity() != source.getEntity() ? null : source.getEntity();
+	}
+
+	private static boolean escaped(Entity entity) {
+		Long until = ESCAPED.get(entity.getUUID());
+		if (until != null && entity.level().getGameTime() >= until) {
+			ESCAPED.remove(entity.getUUID());
+			return false;
+		}
+		return until != null;
+	}
+
 	/** Stuns {@code target} for {@code ticks} (or longer, if it's already stunned longer): it stops where it stands. */
 	static void stun(LivingEntity target, int ticks) {
+		if (escaped(target)) {
+			return;
+		}
 		// a boss shrugs off its first stuns (Kingdoms' legendary resistances)
 		if (!stunned(target) && com.jaymospowers.compat.KingdomsCompat.shrugs(target)) {
 			return;
@@ -560,7 +621,7 @@ public final class ChronoFlow {
 	// ---------------------------------------------------------------- strikes
 
 	private static void strike(ServerPlayer player, int targetId, int style) {
-		if (!on(player) || !player.isAlive() || style < JAB || style > KICK) {
+		if (!on(player) || !player.isAlive() || stunned(player) || style < JAB || style > KICK) {
 			return;
 		}
 		ServerLevel level = player.level();
@@ -599,8 +660,9 @@ public final class ChronoFlow {
 		float bonus = Math.min(COMBO_MAX_BONUS, fighter.combo * COMBO_BONUS);
 		float weapon = Math.max(0.0F, (float)player.getAttributeValue(Attributes.ATTACK_DAMAGE) - 1.0F) * WEAPON_SHARE;
 		float damage = (DAMAGE[style] + weapon) * (1.0F + bonus);
-		// blows 1-3 of each four stun; the fourth (and every counter's answer) throws
-		boolean finisher = (fighter.combo + 1) % SET_SIZE == 0;
+		// every blow stuns and only a counter's answer throws (with no evasive meter to break out by, so does a player's fourth)
+		boolean finisher = target instanceof ServerPlayer && !com.jaymospowers.compat.ComboClashCompat.hasEvasive()
+			&& (fighter.combo + 1) % SET_SIZE == 0;
 		boolean pushes = finisher || style == COUNTER;
 		player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 		target.setInvulnerableTime(0);
@@ -608,6 +670,7 @@ public final class ChronoFlow {
 		if (!target.hurtServer(level, player.damageSources().playerAttack(player), damage)) {
 			return;
 		}
+		fillEvasive(target);
 		if (pushes) {
 			Vec3 away = target.position().subtract(player.position()).horizontal();
 			away = away.lengthSqr() < 1.0E-4 ? player.getLookAngle().horizontal() : away.normalize();
@@ -657,10 +720,25 @@ public final class ChronoFlow {
 		}
 	}
 
+	/** A Time Flow blow landed on {@code target}: a player's evasive meter fills, as any blow of Combo Clash's fills it. */
+	private static void fillEvasive(LivingEntity target) {
+		if (target instanceof ServerPlayer struck) {
+			com.jaymospowers.compat.ComboClashCompat.fillEvasive(struck);
+		}
+	}
+
 	// ---------------------------------------------------------------- counters
 
 	/** A blow on someone in Time Flow is held for the counter (or countered at once, if they pressed just before). */
 	private static boolean allowDamage(LivingEntity entity, DamageSource source, float amount) {
+		if (source.getEntity() instanceof ServerPlayer striker && on(striker) && escaped(entity)) {
+			// just out of the stun by the evasive: nothing of the flow's lands yet
+			return false;
+		}
+		if (attackOf(source) instanceof ServerPlayer attacker && stunned(attacker)) {
+			// Andy (2026-11-30): "block attacks": a player stunned by a Chrono lands no blow, one under way as they were caught too
+			return false;
+		}
 		if (landing || !(entity instanceof ServerPlayer player) || !on(player)) {
 			return true;
 		}
@@ -686,6 +764,7 @@ public final class ChronoFlow {
 			}
 		}
 		HELD.add(new Held(player.getUUID(), attacker.getId(), source, amount, now + PARRY_WINDOW));
+		mark(player);
 		flash(level, player, attacker);
 		player.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
 			SoundEvents.NOTE_BLOCK_BELL, SoundSource.PLAYERS, player.getX(), player.getY(), player.getZ(), 0.8F, 1.9F,
@@ -871,6 +950,7 @@ public final class ChronoFlow {
 				}
 			}
 		}
+		mark(player);
 		if (!attackers.isEmpty()) {
 			counter(player, attackers);
 		} else if (level.getGameTime() >= fighter.busyUntil) {
@@ -886,6 +966,8 @@ public final class ChronoFlow {
 	 * front of you away when its blow lands.
 	 */
 	private static void beginCounter(ServerPlayer player, Move move, boolean crowd) {
+		// (a Chrono who answers another's held blow is out of any stun, or the answer would land nothing)
+		unstun(player);
 		Fighter fighter = fighter(player);
 		long now = move.start();
 		UUID id = player.getUUID();
@@ -941,7 +1023,7 @@ public final class ChronoFlow {
 	 * client holds you on it; only a counter breaks it off. Returns false (nothing happens, no cooldown) with no one close.
 	 */
 	static boolean barrage(ServerPlayer player) {
-		if (!on(player) || !player.isAlive()) {
+		if (!on(player) || !player.isAlive() || stunned(player)) {
 			return false;
 		}
 		LivingEntity target = lockOn(player);
@@ -997,7 +1079,7 @@ public final class ChronoFlow {
 		ServerLevel level = player.level();
 		long t = now - fighter.barrageStart;
 		Entity found = level.getEntity(fighter.barrageTarget);
-		boolean lost = !(found instanceof LivingEntity living) || !living.isAlive()
+		boolean lost = !(found instanceof LivingEntity living) || !living.isAlive() || escaped(living) || stunned(player)
 			|| living.distanceTo(player) - living.getBbWidth() * 0.5 > HIT_REACH + 3.0;
 		int n = (int)(t / BARRAGE_EVERY);
 		if (lost) {
@@ -1026,6 +1108,10 @@ public final class ChronoFlow {
 			Vec3 before = target.getDeltaMovement();
 			hit = target.hurtServer(level, player.damageSources().playerAttack(player), damage);
 			if (hit) {
+				if (n == 0) {
+					// (the whole barrage fills the meter as one blow)
+					fillEvasive(target);
+				}
 				Vec3 away = target.position().subtract(player.position()).horizontal();
 				away = away.lengthSqr() < 1.0E-4 ? player.getLookAngle().horizontal() : away.normalize();
 				if (last) {
@@ -1172,15 +1258,37 @@ public final class ChronoFlow {
 		}
 	}
 
+	/** The blows held off {@code player} as they stand now, told to their client ({@link #MARKS}). */
+	private static void mark(ServerPlayer player) {
+		List<Mark> marks = new ArrayList<>();
+		for (Held held : HELD) {
+			if (held.victim().equals(player.getUUID())) {
+				marks.add(new Mark(held.attacker(), held.due()));
+			}
+		}
+		if (marks.isEmpty()) {
+			player.removeAttached(MARKS);
+		} else if (!marks.equals(player.getAttached(MARKS))) {
+			player.setAttached(MARKS, List.copyOf(marks));
+		}
+	}
+
+	/** A flash over {@code attacker}, its blow held, for everyone near but {@code player}, who sees the counter's mark there. */
 	private static void flash(ServerLevel level, ServerPlayer player, LivingEntity attacker) {
-		ChronoFx.particles(level, player, FLASH, attacker.getX(), attacker.getY() + attacker.getBbHeight() + 0.6, attacker.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
-		ChronoFx.particles(level, player, MagicFx.LIGHT, attacker.getX(), attacker.getY() + attacker.getBbHeight() + 0.6, attacker.getZ(), 3, 0.1, 0.1, 0.1, 0.01);
+		double x = attacker.getX(), y = attacker.getY() + attacker.getBbHeight() + 0.6, z = attacker.getZ();
+		for (ServerPlayer viewer : level.players()) {
+			if (viewer != player) {
+				level.sendParticles(viewer, FLASH, false, false, x, y, z, 1, 0.0, 0.0, 0.0, 0.0);
+				level.sendParticles(viewer, MagicFx.LIGHT, false, false, x, y, z, 3, 0.1, 0.1, 0.1, 0.01);
+			}
+		}
 	}
 
 	/** Everything held on {@code player} lands now (the mode ended). */
 	private static void release(ServerPlayer player) {
 		List<Held> due = new ArrayList<>();
 		HELD.removeIf(h -> h.victim().equals(player.getUUID()) && due.add(h));
+		mark(player);
 		for (Held held : due) {
 			hit(player, held);
 		}
@@ -1225,6 +1333,9 @@ public final class ChronoFlow {
 				ServerPlayer player = server.getPlayerList().getPlayer(held.victim());
 				if (player == null || !player.isAlive()) {
 					it.remove();
+					if (player != null) {
+						mark(player);
+					}
 					continue;
 				}
 				ServerLevel level = player.level();
@@ -1232,6 +1343,7 @@ public final class ChronoFlow {
 				long now = level.getGameTime();
 				if (attacker == null || !attacker.isAlive()) {
 					it.remove();
+					mark(player);
 					continue;
 				}
 				if (now < held.due()) {
@@ -1242,6 +1354,7 @@ public final class ChronoFlow {
 				}
 				// too late: it lands, and the combo breaks
 				it.remove();
+				mark(player);
 				hit(player, held);
 				Fighter fighter = FIGHTERS.get(player.getUUID());
 				if (fighter != null) {
@@ -1305,6 +1418,7 @@ public final class ChronoFlow {
 		GRANTED.clear();
 		FIGHTERS.clear();
 		STUNNED.clear();
+		ESCAPED.clear();
 	}
 
 	/** A strike's style for a target this far away (and the n-th close blow of the combo). */

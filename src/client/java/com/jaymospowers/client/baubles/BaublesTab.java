@@ -16,18 +16,15 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 
 /**
- * A tab on the left edge of the survival inventory, under the powers tab, with an amulet on it: it opens the bauble
- * slots. On the bauble screen the same place holds a chest tab back to the inventory. Hidden while the recipe book has
- * pushed the inventory over.
+ * A small button in the top right corner of the survival inventory's figure, an amulet on it: it opens the worn panel
+ * beside the inventory ({@link BaublesScreen}), and puts it away again there.
  */
 public final class BaublesTab extends AbstractButton {
-	static final int W = 26, H = 24;
-	/** Out from the screen's left edge, and down from its top (under the powers tab, PowerInventoryTab). */
-	static final int OUT = 25, DOWN = 34;
-	private static final int INVENTORY_W = 176;
+	static final int W = 12, H = 12;
+	/** In from the inventory's left edge and down from its top: the figure's box is x 26-75, y 8-78. */
+	static final int RIGHT = 62, DOWN = 9;
 
 	private final AbstractContainerScreen<?> screen;
 	/** True on the bauble screen (back to the inventory), false on the inventory (to the baubles). */
@@ -58,8 +55,7 @@ public final class BaublesTab extends AbstractButton {
 
 	void place() {
 		ContainerScreenAccessor at = (ContainerScreenAccessor)this.screen;
-		this.visible = at.jaymospowers$leftPos() == (this.screen.width - INVENTORY_W) / 2;
-		setPosition(at.jaymospowers$leftPos() - OUT, at.jaymospowers$topPos() + DOWN);
+		setPosition(at.jaymospowers$leftPos() + RIGHT, at.jaymospowers$topPos() + DOWN);
 	}
 
 	@Override
@@ -69,7 +65,9 @@ public final class BaublesTab extends AbstractButton {
 			return;
 		}
 		if (this.back) {
-			minecraft.player.closeContainer();
+			// straight from one to the other, so the mouse stays where it is
+			minecraft.player.connection.send(new net.minecraft.network.protocol.game.ServerboundContainerClosePacket(minecraft.player.containerMenu.containerId));
+			minecraft.player.containerMenu = minecraft.player.inventoryMenu;
 			minecraft.gui.setScreen(new InventoryScreen(minecraft.player));
 		} else if (ClientPlayNetworking.canSend(BaublesNet.Open.TYPE)) {
 			ClientPlayNetworking.send(new BaublesNet.Open());
@@ -79,12 +77,14 @@ public final class BaublesTab extends AbstractButton {
 	@Override
 	protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
 		int x = getX(), y = getY();
-		// a vanilla tab in the inventory's own greys, open on the right where it meets the inventory
-		graphics.fill(x, y, x + W, y + H, 0xFF000000);
-		graphics.fill(x + 1, y + 1, x + W, y + H - 1, 0xFF555555);
-		graphics.fill(x + 1, y + 1, x + W - 2, y + H - 3, 0xFFFFFFFF);
-		graphics.fill(x + 3, y + 3, x + W, y + H - 3, isHoveredOrFocused() ? 0xFFDADADA : 0xFFC6C6C6);
-		graphics.item(this.back ? new ItemStack(Items.CHEST) : new ItemStack(Baubles.HEARTSTONE_AMULET), x + 6, y + 4);
+		// lit gold while the panel is open
+		graphics.fill(x, y, x + W, y + H, 0xFF373737);
+		graphics.fill(x + 1, y + 1, x + W - 1, y + H - 1, isHoveredOrFocused() ? 0xFFFFFFFF : this.back ? 0xFFE0B84C : 0xFFC6C6C6);
+		graphics.pose().pushMatrix();
+		graphics.pose().translate(x + 2.0F, y + 2.0F);
+		graphics.pose().scale(0.5F, 0.5F);
+		graphics.item(new ItemStack(Baubles.HEARTSTONE_AMULET), 0, 0);
+		graphics.pose().popMatrix();
 	}
 
 	@Override

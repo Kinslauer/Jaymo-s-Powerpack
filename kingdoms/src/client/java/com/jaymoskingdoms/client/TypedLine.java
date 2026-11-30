@@ -1,0 +1,185 @@
+package com.jaymoskingdoms.client;
+
+import java.util.List;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Mth;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * One spoken line in a talk's box, as every talk box shows it (Andy, 2026-11-28: "you need to be able to skip dialogue
+ * by clicking the mouse button. it should just finish the text not fast forward past the message. every message should
+ * finish and linger until the player acknowledges with a click. it should prompt them on screen for that as well").
+ * The line types out a few letters a tick ({@link #CHARS_PER_TICK}); a click while it types puts the rest out at once
+ * ({@link #click}), and nothing more. Once it is all out it stays, with "Click to continue" under it ({@link #PROMPT}),
+ * until a click acknowledges it ({@link #acked}). Nothing moves on by itself.
+ *
+ * <p>Used by the talk camera's box ({@link DialogueCinematic}), the talk screens that draw their own box without MCA
+ * ({@link TalkScreen}, {@link IllagerTalkScreen}) and story scenes ({@code StorySceneScreen}). {@link #draw} is the box
+ * they share: the speaker's name, the line as far as it's out, and the prompt once it's all out.
+ */
+public final class TypedLine {
+	/** How fast the words come out (letters a tick). */
+	public static final float CHARS_PER_TICK = 1.5F;
+	/** The prompt's lang key, and its colour. */
+	public static final String PROMPT = "talk.jaymoskingdoms.click_on";
+	static final int PROMPT_COLOR = 0xFFA8A8A8;
+	/** The box: padding, fill and the dark purple border of MCA's info tags and our answer column. */
+	static final int PAD = 6, FILL = 0xC0100010, BORDER_TOP = 0x905000FF, BORDER_BOTTOM = 0x9028007F;
+
+	private @Nullable Component text;
+	private List<FormattedCharSequence> rows = List.of();
+	private int letters;
+	private float shown;
+	private boolean acked = true;
+
+	/** A new line, wrapped to {@code wrap}: it types out from its first letter and waits for its click. */
+	public void set(Component text, Font font, int wrap) {
+		this.text = text;
+		this.rows = font.split(text, wrap);
+		int n = 0;
+		for (FormattedCharSequence row : this.rows) {
+			n += count(row);
+		}
+		this.letters = n;
+		this.shown = 0.0F;
+		this.acked = false;
+	}
+
+	/** No line. */
+	public void clear() {
+		this.text = null;
+		this.rows = List.of();
+		this.letters = 0;
+		this.shown = 0.0F;
+		this.acked = true;
+	}
+
+	/** A tick of typing. */
+	public void tick() {
+		if (this.text != null && this.shown < this.letters) {
+			this.shown = Math.min(this.letters, this.shown + CHARS_PER_TICK);
+		}
+	}
+
+	/**
+	 * A click on the line: while it types, the rest of it comes out at once; once it's out, it is acknowledged. False when
+	 * there is no line waiting for a click (the click is for something else).
+	 */
+	public boolean click() {
+		if (this.text == null || this.acked) {
+			return false;
+		}
+		if (this.shown < this.letters) {
+			this.shown = this.letters;
+		} else {
+			this.acked = true;
+		}
+		return true;
+	}
+
+	/** The line, or null. */
+	public @Nullable Component text() {
+		return this.text;
+	}
+
+	/** Whether all of it is out. */
+	public boolean out() {
+		return this.text == null || this.shown >= this.letters;
+	}
+
+	/** Whether it has been clicked on once all out (no line counts as acknowledged). */
+	public boolean acked() {
+		return this.acked;
+	}
+
+	/** Whether a line is up that still wants a click (typing, or out and not yet acknowledged). */
+	public boolean waiting() {
+		return this.text != null && !this.acked;
+	}
+
+	/** How many letters show this frame. */
+	public int shown(float partial) {
+		return this.shown >= this.letters ? this.letters : Math.min(this.letters, (int) (this.shown + partial * CHARS_PER_TICK));
+	}
+
+	/** Whether the prompt shows: the line is all out and not yet acknowledged. */
+	public boolean prompting() {
+		return this.text != null && out() && !this.acked;
+	}
+
+	/** Its rows, as wrapped. */
+	public List<FormattedCharSequence> rows() {
+		return this.rows;
+	}
+
+	/** How many letters {@code row} has. */
+	static int count(FormattedCharSequence row) {
+		int[] n = { 0 };
+		row.accept((index, style, codePoint) -> {
+			n[0]++;
+			return true;
+		});
+		return n[0];
+	}
+
+	/**
+	 * The talk box, its foot at {@code y1} and its left at {@code x0}: {@code name} (if any) in {@code nameColor}, then
+	 * {@code rows} as far as {@code shown} letters reach, then (with {@code prompt}) the click prompt on its own row.
+	 */
+	public static void draw(GuiGraphicsExtractor g, Font font, @Nullable Component name, int nameColor, List<FormattedCharSequence> rows,
+		int shown, boolean prompt, int x0, int y1) {
+		int rowHeight = font.lineHeight + 1;
+		Component hint = Component.translatable(PROMPT);
+		int textWidth = 0;
+		for (FormattedCharSequence row : rows) {
+			textWidth = Math.max(textWidth, font.width(row));
+		}
+		if (name != null) {
+			textWidth = Math.max(textWidth, font.width(name));
+		}
+		// (the box is the same size typing or out, prompt or not: the prompt's row is kept for it)
+		textWidth = Math.max(textWidth, font.width(hint));
+		int x1 = x0 + textWidth + PAD * 2;
+		int high = PAD * 2 + rows.size() * rowHeight + (name != null ? rowHeight + 2 : 0) + rowHeight + 2;
+		int y0 = y1 - high;
+		g.fill(x0, y0, x1, y1, FILL);
+		g.fillGradient(x0, y0, x0 + 1, y1, BORDER_TOP, BORDER_BOTTOM);
+		g.fillGradient(x1 - 1, y0, x1, y1, BORDER_TOP, BORDER_BOTTOM);
+		g.fill(x0, y0, x1, y0 + 1, BORDER_TOP);
+		g.fill(x0, y1 - 1, x1, y1, BORDER_BOTTOM);
+		int y = y0 + PAD;
+		if (name != null) {
+			g.text(font, name.getVisualOrderText(), x0 + PAD, y, nameColor);
+			y += rowHeight + 2;
+		}
+		int left = shown;
+		for (FormattedCharSequence row : rows) {
+			if (left <= 0) {
+				break;
+			}
+			int[] room = { left };
+			FormattedCharSequence part = sink -> row.accept((index, style, codePoint) -> room[0]-- > 0 && sink.accept(index, style, codePoint));
+			g.text(font, part, x0 + PAD, y, 0xFFFFFFFF);
+			left -= count(row);
+			y += rowHeight;
+		}
+		if (prompt) {
+			// a slow pulse, so it reads as waiting on you
+			float beat = 0.75F + 0.25F * Mth.sin((float) (net.minecraft.util.Util.getMillis() % 2000L) / 2000.0F * Mth.TWO_PI);
+			int grey = (int) (0xA8 * beat);
+			int colour = 0xFF000000 | grey << 16 | grey << 8 | grey;
+			g.text(font, hint, x1 - PAD - font.width(hint), y1 - PAD - font.lineHeight + 1, colour);
+		}
+	}
+
+	/** {@link #draw} for this line. */
+	public void draw(GuiGraphicsExtractor g, Font font, @Nullable Component name, int nameColor, float partial, int x0, int y1) {
+		if (this.text == null) {
+			return;
+		}
+		draw(g, font, name, nameColor, this.rows, shown(partial), prompting(), x0, y1);
+	}
+}

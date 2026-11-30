@@ -58,8 +58,10 @@ public final class InteractActions {
 	public static final String CLEAN = "clean";
 	/** Ask About the Weather: a cartographer tells which season is coming ({@link WeatherWise}). */
 	public static final String WEATHER = "weather";
+	/** Ask About the East: one who made the crossing tells of it, or says they never went ({@link MohkneeTravellers}). */
+	public static final String EAST = MohkneeTravellers.ACTION;
 	public static final List<String> ALL = List.of(AUDIENCE, WARES, TRIBUTE, SPY, RAID, PLANT, MONEY, RITE, ENVOY, PROMISE, STORY,
-		ROUND, NIGHT, TEACH, CONSULT, FAVOUR, ALIBI, PAPERS, ALMS, SEAL, DEED, HELM, HIRE_HELM, PASSAGE, STEEL, CLEAN, WEATHER);
+		ROUND, NIGHT, TEACH, CONSULT, FAVOUR, ALIBI, PAPERS, ALMS, SEAL, DEED, HELM, HIRE_HELM, PASSAGE, STEEL, CLEAN, WEATHER, EAST);
 
 	/** Which of {@link #ALL} a villager ({@code entityId}) offers the player now. */
 	public record Offered(int entityId, List<String> actions) implements CustomPacketPayload {
@@ -130,6 +132,7 @@ public final class InteractActions {
 			case HIRE_HELM -> Helmsmen.offersHire(player, v);
 			case PASSAGE -> BlossomTraders.offers(player, v) || SteamAirships.offers(player, v);
 			case STEEL -> BlossomSteel.offers(player, v);
+			case EAST -> MohkneeTravellers.offers(player, v);
 			case CLEAN -> v.entityTags().contains(Underworld.FENCE_TAG) && StolenGoods.carries(player, -1);
 			case WEATHER -> WeatherWise.is(v) && KitchenCompat.season(v.level()) != null;
 			default -> false;
@@ -253,6 +256,10 @@ public final class InteractActions {
 			}
 			case STEEL -> {
 				BlossomSteel.talk(player, v);
+				return null;
+			}
+			case EAST -> {
+				MohkneeTravellers.talk(player, v);
 				return null;
 			}
 			case CLEAN -> {

@@ -33,13 +33,18 @@ def clamp(v):
 def tinted(im, mul, rng, rust=0.0, scorch=0.0):
     """The suit's pixels multiplied by a colour, with a little rust and scorching sprinkled over."""
     out = im.copy()
+    rolls = {}
     for y in range(im.height):
         for x in range(im.width):
             r, g, b, a = im.getpixel((x, y))
             if a == 0:
                 continue
             r, g, b = clamp(r * mul[0]), clamp(g * mul[1]), clamp(b * mul[2])
-            roll = rng.random()
+            # one roll per model pixel (a 2x2 block of texels on the suit's sheet), so the rust and scorch keep their size
+            block = (x // gen_rig.SUIT_DENSITY, y // gen_rig.SUIT_DENSITY)
+            if block not in rolls:
+                rolls[block] = rng.random()
+            roll = rolls[block]
             if roll < rust:
                 r, g, b = gen_rig.RUST
             elif roll < rust + scorch:
@@ -80,7 +85,7 @@ def suit_frames():
             continue
         w, h, d = box["size"]
         u, v = box["uv"]
-        for _face, (fx, fy, fw, fh) in gen_rig.box_faces(u, v, w, h, d).items():
+        for _face, (fx, fy, fw, fh) in gen_rig.box_faces(u, v, w, h, d, gen_rig.SUIT_DENSITY).items():
             for y in range(fh):
                 for x in range(fw):
                     shade = 255 if y == 0 else 215

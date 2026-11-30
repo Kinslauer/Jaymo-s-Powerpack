@@ -64,6 +64,33 @@ public final class McaCompat {
 		return LOADED && McaBridge.interactingWith(entity, player);
 	}
 
+	/** {@code entity} (an MCA villager) says {@code line} to {@code player} in their talk: in the talk box while it runs. */
+	static void talkSay(net.minecraft.world.entity.Entity entity, ServerPlayer player, net.minecraft.network.chat.Component line) {
+		if (LOADED) {
+			McaBridge.talkSay(entity, player, line);
+		}
+	}
+
+	/**
+	 * {@code entity}'s talk menu opens again for {@code player} (as a right click on them opens it), unless it's open already;
+	 * false if they're no MCA villager ({@link Conversations}).
+	 */
+	static boolean talkReopen(net.minecraft.world.entity.Entity entity, ServerPlayer player) {
+		return LOADED && McaBridge.talkReopen(entity, player);
+	}
+
+	/** {@code entity}'s talk menu shuts for {@code player}, if it's open. */
+	static void talkClose(net.minecraft.world.entity.Entity entity, ServerPlayer player) {
+		if (LOADED) {
+			McaBridge.talkClose(entity, player);
+		}
+	}
+
+	/** {@code player}'s talk with {@code entity} goes on: the talk wheel shows MCA's main answers again, with no new greeting. */
+	public static boolean talkMain(net.minecraft.world.entity.Entity entity, ServerPlayer player) {
+		return LOADED && McaBridge.talkMain(entity, player);
+	}
+
 	/**
 	 * (0.7.87) A player's MCA look as it's saved ({@code McaPlayerSizeMixin}): (0.7.290) its Size and Width are kept to
 	 * their heritage's body ({@link BodySizes}).
@@ -712,6 +739,43 @@ public final class McaCompat {
 		if (LOADED) {
 			McaBridge.reranked(mob, kind, chief);
 		}
+	}
+
+	/**
+	 * Andy: "all humanoid mobs that arent bosse should be mca". With MCA, {@code folk} (just made and in the world, or
+	 * one from before at peace) handed over to one of MCA's villagers in its place, as Folk's own tick hands them over
+	 * at home: a camp's raider, chief, greenskin or pirate ({@link #raider}), a guard or archer of any side
+	 * ({@code McaBridge.guardOf}), an orc camp's goblin slave ({@code McaBridge.slaveOf}). The villager, or {@code folk}
+	 * if it stays one (no MCA, off the overworld, another role, or none could be made).
+	 */
+	static @Nullable PathfinderMob handOver(ServerLevel level, @Nullable Folk folk) {
+		if (folk == null || !LOADED || folk.isRemoved() || folk.boss() || level.dimension() != net.minecraft.world.level.Level.OVERWORLD) {
+			return folk;
+		}
+		int role = folk.role();
+		PathfinderMob villager = Barbarians.villagerRole(role) ? raider(level, folk)
+			: role == Folk.GUARD || role == Folk.ARCHER ? McaBridge.guardOf(level, folk)
+			: role == Slaves.SLAVE ? McaBridge.slaveOf(level, folk)
+			: null;
+		return villager != null ? villager : folk;
+	}
+
+	/**
+	 * A folk from before that {@link #handOver} would take now: one of a role it hands over, at peace (no task but a
+	 * slave's, no foe, not carried, down, on an escort, a caravan, a war party or an assault), nobody's sworn man or
+	 * captive, and not a boss.
+	 */
+	static boolean mayHandOver(ServerLevel level, Folk folk) {
+		int role = folk.role();
+		boolean slave = role == Slaves.SLAVE;
+		if (!LOADED || !(slave || role == Folk.GUARD || role == Folk.ARCHER || Barbarians.villagerRole(role)) || folk.boss()
+			|| !slave && !folk.task().isEmpty() || folk.getTarget() != null || folk.isPassenger() || folk.escort() != null || Downed.isDowned(folk)
+			|| Corsairs.isCrew(folk) || Caravans.isCaravanFolk(folk) || WarParties.isSoldier(folk) || Assault.attacker(folk) || Arrests.busy(folk)
+			|| Raids.isRaider(folk) || Bonds.lordOf(folk) != null || Captives.bound(folk) || level.dimension() != net.minecraft.world.level.Level.OVERWORLD) {
+			return false;
+		}
+		Faction f = Factions.get(level.getServer(), folk.factionId());
+		return f != null && !f.fallen();
 	}
 
 	/** (0.7.292) With MCA, a goblin village's or an orc camp's own at home becomes one of MCA's villagers ({@link Greenskins}). True if so (the folk is gone). */

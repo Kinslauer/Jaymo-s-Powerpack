@@ -1290,7 +1290,8 @@ final class Caravans {
 			}
 			return man;
 		}
-		if (f.type().isRealm()) {
+		// ((a village's caravan guards too))
+		if (f.type().isRealm() || f.type() == FactionType.VILLAGE) {
 			Worker w = McaCompat.escort(level, f, at, yaw, TASK, 64);
 			if (w != null) {
 				Musketoon.arm(level, w.mob());

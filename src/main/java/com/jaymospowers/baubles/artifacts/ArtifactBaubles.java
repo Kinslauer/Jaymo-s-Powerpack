@@ -91,18 +91,18 @@ public final class ArtifactBaubles {
 		ENDER_POUCH = item("ender_pouch", Kind.BELT, Rarity.RARE);
 		JESTERS_CUSHION = item("jesters_cushion", Kind.BELT, Rarity.COMMON);
 
-		DIGGING_CLAWS = item("digging_claws", Kind.WRIST, Rarity.UNCOMMON,
+		DIGGING_CLAWS = item("digging_claws", Kind.HANDS, Rarity.UNCOMMON,
 			new Bonus(Attributes.BLOCK_BREAK_SPEED, 0.3, Operation.ADD_MULTIPLIED_BASE));
-		FERAL_CLAWS = item("feral_claws", Kind.WRIST, Rarity.UNCOMMON,
+		FERAL_CLAWS = item("feral_claws", Kind.HANDS, Rarity.UNCOMMON,
 			new Bonus(Attributes.ATTACK_SPEED, 0.3, Operation.ADD_MULTIPLIED_BASE));
-		IRON_KNUCKLES = item("iron_knuckles", Kind.WRIST, Rarity.RARE,
+		IRON_KNUCKLES = item("iron_knuckles", Kind.HANDS, Rarity.RARE,
 			new Bonus(Attributes.ATTACK_DAMAGE, 4.0, Operation.ADD_VALUE));
-		FIRE_GAUNTLET = item("fire_gauntlet", Kind.WRIST, Rarity.UNCOMMON);
-		RAM_BRACER = item("ram_bracer", Kind.WRIST, Rarity.COMMON,
+		FIRE_GAUNTLET = item("fire_gauntlet", Kind.HANDS, Rarity.UNCOMMON);
+		RAM_BRACER = item("ram_bracer", Kind.HANDS, Rarity.COMMON,
 			new Bonus(Attributes.ATTACK_KNOCKBACK, 0.75, Operation.ADD_VALUE));
-		VAMPIRIC_GLOVE = item("vampiric_glove", Kind.WRIST, Rarity.RARE);
-		GOLDEN_HOOK = item("golden_hook", Kind.WRIST, Rarity.UNCOMMON);
-		SMELTERS_BRACER = item("smelters_bracer", Kind.WRIST, Rarity.UNCOMMON);
+		VAMPIRIC_GLOVE = item("vampiric_glove", Kind.HANDS, Rarity.RARE);
+		GOLDEN_HOOK = item("golden_hook", Kind.HANDS, Rarity.UNCOMMON);
+		SMELTERS_BRACER = item("smelters_bracer", Kind.HANDS, Rarity.UNCOMMON);
 		WITHERED_BRACELET = item("withered_bracelet", Kind.WRIST, Rarity.UNCOMMON);
 		GLUTTONS_RING = item("gluttons_ring", Kind.RING, Rarity.COMMON);
 

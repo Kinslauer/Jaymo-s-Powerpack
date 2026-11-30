@@ -176,7 +176,8 @@ public final class ArsenalWingMoves {
 			float damage = (FirstTools.rock(blade.item()) ? Math.min(RING_DAMAGE, ArsenalWing.ROCK_DAMAGE) : RING_DAMAGE)
 				* (corrupted ? ArsenalVoid.DAMAGE_MULTIPLIER : 1.0F);
 			target.setInvulnerableTime(0);
-			if (target.hurtServer(level, source, damage) && corrupted) {
+			// (gore 6) in corrupted hands, the void unmakes what it kills
+			if (com.jaymospowers.core.Vaporize.strikes(corrupted ? player : null, () -> target.hurtServer(level, source, damage)) && corrupted) {
 				ArsenalVoid.voidHit(target, player, false);
 			}
 		}

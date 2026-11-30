@@ -34,8 +34,8 @@ import org.jspecify.annotations.Nullable;
  * ({@code CostumeCoverModelFeatureRendererMixin}), the body's parts that the suit covers whole are hidden on the models
  * that draw this player's skin (the renderer's own body and MCA's layers), and shown again once drawn.
  * <p>
- * A part counts as covered when the cut's two textures together leave none of it bare (read from the textures, so the
- * gi's bare forearms and the ragged cut's holes still show the skin). The head is never hidden: masks have eye holes.
+ * A part counts as covered when the cut leaves none of it bare (a generated cut's from its table, an older one's read
+ * from its textures), so the gi's bare forearms and the ragged cut's holes still show the skin. The head is never hidden: masks have eye holes.
  */
 public final class CostumeCover {
 	/** Below this alpha the cutout shader drops a pixel (0.1), so the skin would show there. */
@@ -64,8 +64,7 @@ public final class CostumeCover {
 	}
 
 	/** From the costume's layer, as it's submitted: which parts are covered and which models draw this player's skin. */
-	static void mark(EntityRenderState state, RenderLayerParent<?, PlayerModel> renderer, Identifier primary, Identifier secondary) {
-		int parts = coverage(primary, secondary);
+	static void mark(EntityRenderState state, RenderLayerParent<?, PlayerModel> renderer, int parts) {
 		if (parts == 0) {
 			state.setData(KEY, null);
 			return;
@@ -78,8 +77,7 @@ public final class CostumeCover {
 	}
 
 	/** (0.19.49) As {@link #mark}, for a body drawn on its own (a dead player's): {@code skin} is the one model that draws it. */
-	static void markSkin(EntityRenderState state, Model<?> skin, Identifier primary, Identifier secondary) {
-		int parts = coverage(primary, secondary);
+	static void markSkin(EntityRenderState state, Model<?> skin, int parts) {
 		state.setData(KEY, parts == 0 ? null : new Covered(parts, new Model<?>[] {skin}));
 	}
 
@@ -90,6 +88,10 @@ public final class CostumeCover {
 	 */
 	public static void beforeDraw(Model<?> model, Object state, int tint) {
 		if (model instanceof CostumeModels.Worn worn) {
+			worn.beforeDraw();
+			return;
+		}
+		if (model instanceof com.jaymospowers.client.wounds.DressingsLayer.MobWorn worn) {
 			worn.beforeDraw();
 			return;
 		}
@@ -155,6 +157,16 @@ public final class CostumeCover {
 			}
 			return models.toArray(new Model<?>[0]);
 		});
+	}
+
+	/**
+	 * The parts a cut covers whole: a generated cut's from its table ({@code CostumeMesh.covers}, worked out where it's
+	 * drawn), any other's read from its two textures.
+	 */
+	static int coverage(com.jaymospowers.costume.CostumeDesign.Cut cut, boolean slim, int torn, Identifier primary, Identifier secondary) {
+		// (a torn costume still covers what it did whole: a rip over the skin opens onto the cloth's dark inside, CostumeTears)
+		int parts = CostumeMesh.covers(cut, slim, torn);
+		return parts >= 0 ? parts : coverage(primary, secondary);
 	}
 
 	/** The parts a suit's two textures cover whole (cached; 0 if they can't be read). */

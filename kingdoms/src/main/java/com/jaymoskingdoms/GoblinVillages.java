@@ -13,6 +13,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -161,16 +162,18 @@ final class GoblinVillages {
 	}
 
 	/** One of the village's goblins at {@code at}, keeping {@code radius} of {@code home}, counted on its roster. */
-	static @Nullable Folk spawn(ServerLevel level, int id, int role, BlockPos at, BlockPos home, int radius) {
+	static @Nullable PathfinderMob spawn(ServerLevel level, int id, int role, BlockPos at, BlockPos home, int radius) {
 		Faction village = Factions.get(level.getServer(), id);
 		if (village == null) {
 			return null;
 		}
 		Folk goblin = make(level, village, role, at, home, radius);
-		if (goblin != null) {
-			Factions.update(level.getServer(), id, f -> f.withHoldings(f.holdings().adjust(role, 1)));
+		if (goblin == null) {
+			return null;
 		}
-		return goblin;
+		Factions.update(level.getServer(), id, f -> f.withHoldings(f.holdings().adjust(role, 1)));
+		// with MCA, one of MCA's villagers of the goblins' brood in its place from the start (Greenskins)
+		return McaCompat.handOver(level, goblin);
 	}
 
 	private static @Nullable Folk make(ServerLevel level, Faction village, int role, BlockPos at, BlockPos home, int radius) {

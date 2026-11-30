@@ -1,0 +1,7 @@
+{
+	"required": false,
+	"package": "com.jaymoskitchen.client.compat.alexsmobs",
+	"compatibilityLevel": "JAVA_25",
+	"client": ["AlexModelMixin", "AlexRendererMixin"],
+	"injectors": { "defaultRequire": 0 }
+}

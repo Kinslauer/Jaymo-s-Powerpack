@@ -1,5 +1,6 @@
 package com.jaymoskitchen.corpse;
 
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -7,42 +8,34 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemInstance;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Ash left where a burnt-away corpse lay: 1-8 layers (a zombie a small heap, a ghast or giant a big pile),
- * placed snow-style on the ground where it fell. Shaped like its layers, so it doesn't stand as a full block.
- * <p>
- * Andy: "the ashes should blow away in the wind unless collected". Ash under the open sky loses a layer now and then,
- * blown off as a puff of ash (Jaymo's Kingdoms carries the puff along its wind), sooner the harder the wind blows
- * ({@code Winds.strength}, read by reflection; an even breeze without Kingdoms) and sooner still in the rain, until
- * nothing is left. Under a roof it stays. Broken, it's gathered as an ash pile item, as before.
- * <p>
- * Andy: "ashpiles should disintegrate into dust if you punch them, and they should resemble mounded piles, adding more
- * for larger burned bodies. like the entrails, not sheets, until it starts to blow away and flatten out." Fresh ash lies
- * heaped (the mound models, {@code kitchen/tools/gen_ash_piles.py}: deeper ash a taller heap with more little heaps
- * round it); once the wind has taken a layer it's {@link #BLOWN} and lies flat, snow-style, as it always did. Punched
- * (anything but a shovel in hand) it crumbles away into dust; a shovel still gathers it.
+/**
+ * Ash scattered from a fully burned, disturbed corpse: 1-8 layers, from a small heap to a large mound. Fresh ash keeps
+ * the heaped models ({@code kitchen/tools/gen_ash_piles.py}); {@link #BLOWN} keeps old, wind-flattened piles compatible.
+ * Piles stay where they fall until gathered with a shovel or punched into dust. A shovel gathers one ash item a layer;
+ * every other tool gathers nothing.
  */
 public class AshPileBlock extends Block {
     public static final IntegerProperty LAYERS = BlockStateProperties.LAYERS;
-    /** The wind has started on it: it lies flat instead of heaped. */
+    /** Old ash flattened by the wind lies as layers instead of a heap. Newly scattered ash is always heaped. */
     public static final BooleanProperty BLOWN = BooleanProperty.create("blown");
-    /** The chance each random tick (about one a minute a block) that the open air takes a layer, at an even breeze; in rain times this. */
-    static final float BLOW_CHANCE = 0.35F, RAIN = 2.0F;
 
     public AshPileBlock(BlockBehaviour.Properties properties) {
         super(properties);
@@ -76,24 +69,13 @@ public class AshPileBlock extends Block {
         return layers <= 1 ? Shapes.empty() : Block.box(0, 0, 0, 16, (layers - 1) * 2, 16);
     }
 
+    /** Only a shovel gathers ash; its size is how much it gives. */
     @Override
-    protected boolean isRandomlyTicking(BlockState state) {
-        return true;
-    }
-
-    /** The open air takes a layer now and then, harder in wind and rain; the last layer goes and leaves bare ground. */
-    @Override
-    protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        if (!level.canSeeSky(pos.above())) {
-            return;
-        }
-        float chance = BLOW_CHANCE * wind(level, pos) * (level.isRainingAt(pos.above()) ? RAIN : 1.0F);
-        if (random.nextFloat() >= chance) {
-            return;
-        }
-        int layers = state.getValue(LAYERS);
-        level.sendParticles(ParticleTypes.ASH, pos.getX() + 0.5, pos.getY() + layers * 0.125, pos.getZ() + 0.5, 6 + layers * 2, 0.4, 0.1, 0.4, 0.02);
-        level.setBlockAndUpdate(pos, layers > 1 ? state.setValue(LAYERS, layers - 1).setValue(BLOWN, true) : Blocks.AIR.defaultBlockState());
+    protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+        ItemInstance tool = params.getOptionalParameter(LootContextParams.TOOL);
+        return tool != null && tool.is(ItemTags.SHOVELS)
+            ? List.of(new ItemStack(this, state.getValue(LAYERS)))
+            : List.of();
     }
 
     /** Punched (no shovel in hand): it crumbles into dust and is gone, nothing gathered. */
@@ -110,28 +92,5 @@ public class AshPileBlock extends Block {
         server.sendParticles(ParticleTypes.WHITE_ASH, pos.getX() + 0.5, pos.getY() + top, pos.getZ() + 0.5, 6 + layers * 2, 0.3, 0.2, 0.3, 0.02);
         server.playSound(null, pos, SoundEvents.SAND_BREAK, SoundSource.BLOCKS, 0.6F, 1.4F);
         server.removeBlock(pos, false);
-    }
-
-    private static java.lang.reflect.@org.jspecify.annotations.Nullable Method strength;
-    private static boolean looked;
-
-    /** How hard Jaymo's Kingdoms' wind blows here (about 0.45 to 1.5), or 1 without it. */
-    private static float wind(Level level, BlockPos pos) {
-        if (!looked) {
-            looked = true;
-            try {
-                strength = Class.forName("com.jaymoskingdoms.sailing.Winds").getMethod("strength", Level.class, double.class, double.class);
-            } catch (ReflectiveOperationException | LinkageError e) {
-                strength = null;
-            }
-        }
-        if (strength == null) {
-            return 1.0F;
-        }
-        try {
-            return ((Number) strength.invoke(null, level, pos.getX() + 0.5, pos.getZ() + 0.5)).floatValue();
-        } catch (ReflectiveOperationException | RuntimeException e) {
-            return 1.0F;
-        }
     }
 }

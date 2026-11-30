@@ -146,7 +146,7 @@ public class GibRenderer extends EntityRenderer<Gib, GibRenderer.State> {
 		state.piece = this.pieces.computeIfAbsent(gib, g -> piece(g, partialTicks));
 		state.tint = tint(gib);
 		// ice and sweets aren't gore: they're drawn whatever the blood setting says
-		state.hidden = (bloodOff() || StreamerSafe.on()) && !gib.clean();
+		state.hidden = (bloodOff() || StreamerSafe.on()) && !gib.clean() || gib.brutal() && !brutal();
 		state.flat = gib.flat();
 		this.shadowRadius = state.hidden ? 0.0F : 0.12F * state.size * (1.0F - state.sunk);
 	}
@@ -298,6 +298,35 @@ public class GibRenderer extends EntityRenderer<Gib, GibRenderer.State> {
 	private static boolean lookedForBloodOff;
 
 	/** Whether this player has blood turned off (Jaymo's Powers' {@code BloodSettings.off()}, by name; never without Powers). */
+	private static boolean lookedForGore;
+	private static java.lang.invoke.@org.jspecify.annotations.Nullable MethodHandle goreLevel;
+
+	/**
+	 * Whether this player is on Jaymo's Powers' Brutal gore preset (its gore level is HIGH): the only players who see guts
+	 * spilled from a living body ({@link Gib#brutal}). False without Powers (which is the only one to spill them).
+	 */
+	public static boolean brutal() {
+		if (!lookedForGore) {
+			lookedForGore = true;
+			try {
+				Class<?> settings = Class.forName("com.jaymospowers.client.blood.BloodSettings");
+				goreLevel = java.lang.invoke.MethodHandles.publicLookup().findStatic(settings, "gore",
+					java.lang.invoke.MethodType.methodType(Class.forName("com.jaymospowers.client.blood.BloodSettings$Gore")));
+			} catch (ReflectiveOperationException | LinkageError e) {
+				goreLevel = null;
+			}
+		}
+		if (goreLevel == null) {
+			return false;
+		}
+		try {
+			return goreLevel.invoke() instanceof Enum<?> level && "HIGH".equals(level.name());
+		} catch (Throwable e) {
+			goreLevel = null;
+			return false;
+		}
+	}
+
 	public static boolean bloodOff() {
 		if (!lookedForBloodOff) {
 			lookedForBloodOff = true;

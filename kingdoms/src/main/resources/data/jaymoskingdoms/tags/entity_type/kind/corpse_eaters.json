@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "alexsmobs:soul_vulture",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:river_wretch",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:mire_hag",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:grave_hag",
+      "required": false
+    }
+  ]
+}

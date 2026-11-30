@@ -532,7 +532,7 @@ public final class CrawlPose {
 		if (move != null) {
 			// (0.19.9) going down into the crawl or getting up: crouched, then onto the hands
 			PoseBlend.Frame f = new PoseBlend.Frame(h);
-			ProneTransition.pose(f, move);
+			ProneTransition.pose(f, move, Boolean.TRUE.equals(state.getData(ProneTransition.SLIDE_KEY)));
 			track.apply(h, f, 1.6F);
 			return;
 		}
