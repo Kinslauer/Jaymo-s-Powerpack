@@ -366,6 +366,8 @@ public final class Dismembered {
 		boolean walking = entity.onGround() && !entity.isPassenger() && !entity.isInWater() && !Downed.isDowned(entity)
 			&& !(entity instanceof Player player && Crawl.crawling(player));
 		state.setData(GAIT, left <= 0.0F && right <= 0.0F ? null : new float[] {left, right, walking ? 1.0F : 0.0F});
+		// (gore 6) a body being vaporized, unmade where it stands
+		Vaporized.extract(entity, state);
 	}
 
 	/** Which lost limbs in {@code stubs} have been bound in linen or a rag. */
@@ -412,6 +414,8 @@ public final class Dismembered {
 			return;
 		}
 		ModelPart root = model.root();
+		// (gore 6) vaporized: the parts the unmaking has reached shrink away
+		Vaporized.crumble(root, renderState);
 		Integer only = renderState.getData(ONLY);
 		if (only != null && (only & Dismember.SIDES) != 0) {
 			severedHalf(root, only);
@@ -532,6 +536,11 @@ public final class Dismembered {
 	/** Shows only the cross-section faces needed for {@code renderState} on our cut-face model. */
 	private static void prepareCutModel(Model<?> model, EntityRenderState renderState, boolean torsoPass) {
 		ModelPart root = model.root();
+		if (renderState.getData(Vaporized.PROGRESS) != null) {
+			// (a body crumbling to ash shows no cut faces)
+			hideAllCutFaces(root);
+			return;
+		}
 		Integer only = renderState.getData(ONLY);
 		if (only != null) {
 			for (ModelPart part : root.getAllParts()) {
@@ -799,6 +808,7 @@ public final class Dismembered {
 	/** Once the model's drawn: everything hidden for it shown again. */
 	public static void restore() {
 		Halves.restore();
+		Vaporized.restore();
 		if (!STUBBED.isEmpty()) {
 			for (int i = 0; i < STUBBED.size(); i++) {
 				STUBBED.get(i).yScale = STUBBED_SCALE.get(i);

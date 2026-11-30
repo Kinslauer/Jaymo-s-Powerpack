@@ -111,6 +111,24 @@ public final class RoyalRemains {
 		});
 	}
 
+	/**
+	 * Whether {@code entity} is a realm's ruler (its king or queen, a fiefdom's lord or lady): a body that's always brought
+	 * home and buried. Jaymo's Powers asks it by name before a kill that would leave no body (its vaporization).
+	 */
+	public static boolean ruler(Entity entity) {
+		MinecraftServer server = entity.level().getServer();
+		if (server == null) {
+			return false;
+		}
+		UUID id = entity.getUUID();
+		for (Faction faction : Factions.all(server)) {
+			if (faction.type().isRealm() && faction.leader().isPresent() && faction.leader().get().equals(id)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/** {@code ruler}, {@code faction}'s ruler, has died ({@link KingdomEvents}). */
 	static void fell(UUID ruler, int faction) {
 		FELL.put(ruler, faction);
