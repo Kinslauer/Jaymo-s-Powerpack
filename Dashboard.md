@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-11-30 05:23). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-30 04:48). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -51,7 +51,9 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 
 - [ ] #2415 Combat mode: the string loops, heavies knock back, poise, a launcher for everyone (Powers, Kingdoms, 2026-11-30)
 - [ ] #2414 Free a group of captives at once (Kingdoms, 2026-11-30)
+- [ ] #2412 Peterwolf's Forest Fire leaves the pack (Powers, Kingdoms, Kitchen, 2026-11-30)
 - [ ] #2411 One maggot item; our fish give their fish when picked up (Powers, Kingdoms, 2026-11-30)
+- [ ] #2410 falling block sounds by material, speed and fall (Kingdoms, 2026-11-30)
 - [ ] #2409 The space pod is the ship its icon shows (Powers, 2026-11-30)
 - [ ] #2408 Carry: a held right-click can be taken by another mod (Powers, Kingdoms, 2026-11-30)
 - [ ] #2407 Harness metal and mail worn over a costume (Powers, Kingdoms, 2026-11-30)
@@ -107,9 +109,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2348 fallen trees settle into real blocks, and wake when moved (Kingdoms, 2026-11-28)
 - [ ] #2347 quieter hurt lines and rarer leg knockdowns (Powers, Kitchen, 2026-11-28)
 - [ ] #2346 Players and NPCs floored less by sweeps, leg blows, wall slams and throws (Powers, Kitchen, 2026-11-28)
-- [ ] #2345 Combo Clash's air game is ours; moves cut a string short (Powers, Kingdoms, 2026-11-28)
-- [ ] #2344 smoother frames: the shared vertex buffer no longer regrows every frame (Powers, 2026-11-28)
-- …and 762 older ones.
+- …and 764 older ones.
 
 ## Health
 
