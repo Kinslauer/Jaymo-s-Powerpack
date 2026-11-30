@@ -119,9 +119,8 @@ public final class Bombardment {
 		/** The most blocks it may break (under water, {@link #UNDERWATER_MOST}); whether a shell's embers are set once it's dug. */
 		int most = Integer.MAX_VALUE;
 		boolean embers;
-		/** How many more real blocks a shell's crater throws ({@link #THROWN}); whether a player's gun dug it (for its mending). */
+		/** How many more real blocks a shell's crater throws ({@link #THROWN}). */
 		int throwsLeft;
-		boolean byPlayer;
 
 		Job(ServerLevel level, BlockPos centre, Crater crater, List<int[]> columns) {
 			this.level = level;
@@ -199,7 +198,6 @@ public final class Bombardment {
 		}
 		job.embers = shell && !under;
 		job.throwsLeft = shell && !under ? THROWN : 0;
-		job.byPlayer = by instanceof Player;
 		job.look = com.jaymoskingdoms.Collapse.before(level, at, crater.radius());
 		JOBS.add(job);
 		pending += columns.size();
@@ -398,12 +396,10 @@ public final class Bombardment {
 	/**
 	 * A shell throws the block at {@code pos} out of its crater, whole, on an arc away from the middle: heavy stone low and
 	 * short, wood, soil and sand higher. It falls as a falling block does: it lands as a block where there's room, or drops
-	 * as its item where there isn't. Where it was taken is noted first ({@link com.jaymoskingdoms.BlastMend#noted}: a
-	 * settlement's builders put it back, or the wild ground heals), as a vanilla blast's broken blocks are; one that lands
-	 * back in its own hole fills it, and is then left alone (both menders skip a filled spot).
+	 * as its item where there isn't. Nothing mends the hole it leaves, as nothing mends the rest of the crater: mending is
+	 * only for the great ultimates, a meteor's craters (Andy, 2026-11-30).
 	 */
 	private static void thrown(ServerLevel level, BlockPos pos, BlockState state, Job job) {
-		com.jaymoskingdoms.BlastMend.noted(level, Vec3.atCenterOf(job.centre), List.of(pos), job.byPlayer);
 		net.minecraft.world.entity.item.FallingBlockEntity block = net.minecraft.world.entity.item.FallingBlockEntity.fall(level, pos, state);
 		boolean heavy = state.getBlock().getExplosionResistance() >= HEAVY;
 		double out = (heavy ? HEAVY_OUT : LIGHT_OUT) + level.getRandom().triangle(0.0, THROW_JITTER);
