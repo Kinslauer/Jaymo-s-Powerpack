@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-11-30 04:53). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-30 09:53). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -39,10 +39,11 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 ## Stuck
 
 - [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]]: stalled, last change 2026-11-29. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
+- [[Agents/codex-mohknee-ores|codex-mohknee-ores]]: still `blocked`, but its task `structures-4-mohknee` is in Inbox/Done/.
 
 ## On the board
 
-8 waiting for a bot, 10 being built, 2 in review: see [[Kanban]].
+8 waiting for a bot, 9 being built, 2 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
@@ -112,7 +113,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 
 ## Health
 
-2 problems in the notes: [[Health]].
+3 problems in the notes: [[Health]].
 
 ## Last week
 
