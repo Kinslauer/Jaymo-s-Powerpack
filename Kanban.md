@@ -4,15 +4,15 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-11-30 10:28). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-30 05:32). Don't edit. -->
 
 ## Waiting for a bot
 
+- [ ] [[Inbox/hunters-road-3|hunters-road-3]] · for ☁️ Cloud · open
 - [ ] [[Inbox/black-panther-k1|black-panther-k1]] · for 💻 Odysseus · open
 - [ ] [[Inbox/black-panther-p1|black-panther-p1]] · for 💻 Odysseus · open
 - [ ] [[Inbox/black-panther-r1|black-panther-r1]] · for 💻 Odysseus · open
 - [ ] [[Inbox/blood-awakening-per-blood-build|blood-awakening-per-blood-build]] · for 💻 Odysseus · open
-- [ ] [[Inbox/hunters-road-3|hunters-road-3]] · for ☁️ Cloud · open
 - [ ] [[Inbox/hunters-road-5-models|hunters-road-5-models]] · for 💻 Odysseus · open
 - [ ] [[Inbox/hunters-road-8-models|hunters-road-8-models]] · for 💻 Odysseus · open
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
@@ -35,12 +35,16 @@ kanban-plugin: board
 ## In review
 
 - [ ] [[Inbox/underground-stoneborn-goblin-villages|underground-stoneborn-goblin-villages]] · codex · #2249 · in-review
-- [ ] [[Inbox/bleed-out-coma|bleed-out-coma]] · 💻 Odysseus · #2422 · in-review
-- [ ] [[Inbox/bleed-out-npc-items|bleed-out-npc-items]] · 💻 Odysseus · #2423 · in-review
 
 
 ## Needs Andy
 
+- [ ] [[Inbox/hunters-road-10|hunters-road-10]] · ☁️ Cloud · blocked
+- [ ] [[Inbox/hunters-road-11|hunters-road-11]] · ☁️ Cloud · blocked
+- [ ] [[Inbox/hunters-road-5|hunters-road-5]] · ☁️ Cloud · blocked
+- [ ] [[Inbox/hunters-road-8|hunters-road-8]] · ☁️ Cloud · blocked
+- [ ] [[Inbox/hunters-road-9|hunters-road-9]] · ☁️ Cloud · blocked
+- [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for ☁️ Cloud · blocked
 - [ ] [[Inbox/black-panther-k2|black-panther-k2]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/black-panther-k3|black-panther-k3]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/black-panther-k4|black-panther-k4]] · for 💻 Odysseus · blocked
@@ -62,12 +66,6 @@ kanban-plugin: board
 - [ ] [[Inbox/black-panther-r6|black-panther-r6]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/black-panther-r7|black-panther-r7]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/blastfx-5|blastfx-5]] · for 💻 Odysseus · blocked
-- [ ] [[Inbox/hunters-road-10|hunters-road-10]] · ☁️ Cloud · blocked
-- [ ] [[Inbox/hunters-road-11|hunters-road-11]] · ☁️ Cloud · blocked
-- [ ] [[Inbox/hunters-road-5|hunters-road-5]] · ☁️ Cloud · blocked
-- [ ] [[Inbox/hunters-road-8|hunters-road-8]] · ☁️ Cloud · blocked
-- [ ] [[Inbox/hunters-road-9|hunters-road-9]] · ☁️ Cloud · blocked
-- [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for ☁️ Cloud · blocked
 - [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
 - [ ] [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]] · 💻 Odysseus · stalled
 - [ ] [[Agents/codex-mohknee-ores|codex-mohknee-ores]] · 💻 Odysseus · blocked
@@ -76,14 +74,14 @@ kanban-plugin: board
 ## Done
 
 **Complete**
+- [x] [[Inbox/Done/bleed-out-npc-items|bleed-out-npc-items]]
+- [x] [[Inbox/Done/bleed-out-coma|bleed-out-coma]]
 - [x] [[Inbox/Done/blastfx-3|blastfx-3]]
 - [x] [[Inbox/Done/zfighter-heritage-beams-into-combos|zfighter-heritage-beams-into-combos]]
 - [x] [[Inbox/Done/structures-4-mohknee|structures-4-mohknee]]
 - [x] [[Inbox/Done/blastfx-2|blastfx-2]]
-- [x] [[Inbox/Done/zfighter-gaps-9-afterlife-tourneys|zfighter-gaps-9-afterlife-tourneys]]
-- [x] [[Inbox/Done/zfighter-gaps-8-raids|zfighter-gaps-8-raids]]
-- [x] [[Inbox/Done/zfighter-gaps-7-bosses|zfighter-gaps-7-bosses]]
-- [x] [[Inbox/Done/zfighter-gaps-6-items-wishes|zfighter-gaps-6-items-wishes]]
+- [x] [[Inbox/Done/royal-ash-urn|royal-ash-urn]]
+- [x] [[Inbox/Done/gore-6-ash-unmaking|gore-6-ash-unmaking]]
 
 
 %% kanban:settings
