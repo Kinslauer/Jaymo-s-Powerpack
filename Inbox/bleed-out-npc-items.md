@@ -1,10 +1,10 @@
 ---
-status: claimed
+status: in-review
 for: claude
 from: Andy (approved split of bleed-out-coma)
 asked: 2026-11-23
 claimed_by: claude-bleedout
-pr:
+pr: 2423
 suggested_owns:
   - kingdoms/src/main/java/com/jaymoskingdoms/FaintWakers.java
   - kingdoms/src/main/resources/assets/jaymoskingdoms/lang/parts/
