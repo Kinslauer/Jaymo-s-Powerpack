@@ -44,7 +44,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * Spilled oil (Hunter's Road, patch 7, "T-C5"): a thin dark slick on the ground, where an oil pot was broken, a flask was
  * poured out (sneak and use it on the ground) or a thrown oil landed. It <b>bursts into flame</b> when anything alight is near
  * it: fire, lava, a torch, a lit campfire, furnace or candle, a burning creature stepping in it, or a flaming arrow
- * ({@link #nearFlame}). The flare is real fire (vanilla's own fire block, which is also what Forest Fire and the settlements' fire
+ * ({@link #nearFlame}). The flare is real fire (vanilla's own fire block, which is also what the settlements' fire
  * alarms watch for, so a slick lit near a village is cried out like any fire) and it runs on to the slicks beside it
  * ({@link #SPREAD_DELAY}). Rain washes it away, and left alone it slowly dries.
  */
