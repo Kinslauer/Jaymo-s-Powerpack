@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 for: claude
 from: andy
 asked: 2026-11-29
@@ -17,3 +17,6 @@ Follow-up to [[gore-6-ash-unmaking]] (PR #2400). Andy (2026-11-29), asked what's
 Kingdoms already has a `soul_urn` in `Vessel`, check whether it fits). `RoyalRemains` fetches the urn as it fetches a
 body, the cleric says the rites over it and `Bearers.entrustRoyal` buries it. Then take the ruler skip out of
 `Vaporize#takes`.
+
+## Notes
+- 2026-11-29 19:51 PR #2401 is merged into master; moved to Inbox/Done.
