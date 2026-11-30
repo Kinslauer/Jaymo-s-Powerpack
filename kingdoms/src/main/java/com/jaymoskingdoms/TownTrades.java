@@ -123,6 +123,10 @@ public final class TownTrades {
 		if (watered(level, f.seat())) {
 			out.add(VillagerProfession.FISHERMAN);
 		}
+		// and a powder maker, once the realm has a powder garrison to keep (PowderMakers)
+		if (PowderMagazine.nearest(level, f, f.seat()) != null) {
+			out.add(BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(Professions.POWDER_MAKER).orElseThrow());
+		}
 		return out;
 	}
 

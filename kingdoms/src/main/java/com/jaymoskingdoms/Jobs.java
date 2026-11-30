@@ -95,6 +95,11 @@ final class Jobs {
 				Holder<VillagerProfession> trade = v.getVillagerData().profession();
 				if (trade.is(VillagerProfession.NONE)) {
 					place(level, v, built);
+				} else if (trade.value() == Professions.POWDER_MAKER) {
+					// (no job-site block: they work at the realm's powder garrison)
+					if (hours) {
+						PowderMakers.work(level, f, v, now);
+					}
 				} else if (hours && !trade.is(VillagerProfession.NITWIT)) {
 					work(level, f, v, trade, now);
 				}
@@ -275,7 +280,8 @@ final class Jobs {
 			}
 			return left < traded.getCount();
 		}
-		if (Storage.count(level, f, Items.BONE) == 0 || Storage.count(level, f, s -> s.is(Items.COAL) || s.is(Items.CHARCOAL)) == 0) {
+		// (the milling is the powder maker's, when the realm has one: PowderMakers)
+		if (PowderMakers.any(level, f) || Storage.count(level, f, Items.BONE) == 0 || Storage.count(level, f, s -> s.is(Items.COAL) || s.is(Items.CHARCOAL)) == 0) {
 			return false;
 		}
 		Storage.take(level, f, Items.BONE, 1);

@@ -1,0 +1,10 @@
+{
+  "item.jaymoskingdoms.sticky_charge": "Sticky Charge",
+  "entity.minecraft.villager.jaymoskingdoms.powder_maker": "Powder Maker",
+  "trades.jaymoskingdoms.powder_maker.took_up.0": "The garrison's barrels won't fill themselves. I'll see to them.",
+  "trades.jaymoskingdoms.powder_maker.took_up.1": "Charcoal, bone meal and a steady hand. I'll grind the powder.",
+  "trades.jaymoskingdoms.powder_maker.took_up.2": "No fire near the garrison, and no friend in front of a gun. I know the rules.",
+  "trades.jaymoskingdoms.powder_maker.moved_in.0": "Word was this realm wanted powder ground. I've brought my mortar.",
+  "trades.jaymoskingdoms.powder_maker.moved_in.1": "I grind powder. Show me the garrison and keep your lanterns outside.",
+  "trades.jaymoskingdoms.powder_maker.moved_in.2": "A realm with guns needs powder, and powder needs a grinder. Here I am."
+}
