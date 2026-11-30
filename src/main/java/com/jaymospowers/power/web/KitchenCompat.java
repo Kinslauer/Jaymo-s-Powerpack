@@ -18,6 +18,35 @@ public final class KitchenCompat {
 	private KitchenCompat() {
 	}
 
+	private static java.lang.invoke.@Nullable MethodHandle livingGuts;
+	private static boolean livingGutsLooked;
+
+	/**
+	 * Kitchen's {@code Gibs.livingGuts}: guts spilled from a living body cut through the trunk, toward {@code away}, seen only
+	 * by players on the Brutal gore preset (gore 5). Nothing without Kitchen, or with one too old to know it.
+	 */
+	public static void livingGuts(net.minecraft.world.entity.LivingEntity body, net.minecraft.world.phys.Vec3 away) {
+		if (!LOADED) {
+			return;
+		}
+		if (!livingGutsLooked) {
+			livingGutsLooked = true;
+			try {
+				livingGuts = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymoskitchen.corpse.Gibs"), "livingGuts",
+					java.lang.invoke.MethodType.methodType(void.class, net.minecraft.world.entity.LivingEntity.class, net.minecraft.world.phys.Vec3.class));
+			} catch (ReflectiveOperationException | LinkageError e) {
+				livingGuts = null;
+			}
+		}
+		if (livingGuts != null) {
+			try {
+				livingGuts.invoke(body, away);
+			} catch (Throwable e) {
+				livingGuts = null;
+			}
+		}
+	}
+
 	/** Kitchen's {@code Gnawing.feed}: what a mob eating at a body is doing, so it's drawn down over it ({@code GnawPose}). */
 	private static java.lang.invoke.@Nullable MethodHandle gnawFeed;
 	private static boolean gnawLooked;
@@ -732,6 +761,21 @@ public final class KitchenCompat {
 			com.jaymoskitchen.ragdoll.LivingRagdolls.knock(player, vx, vy, vz);
 		} catch (LinkageError e) {
 			// an older Kitchen without living ragdolls: they fly as they are
+		}
+	}
+
+	/**
+	 * Kitchen's {@code Corpses.addNoCorpseZone}: whoever {@code where} says yes to leaves no corpse when they die (their
+	 * items drop loose). Nothing without Kitchen, or with one too old to have it.
+	 */
+	public static void noCorpseWhere(java.util.function.Predicate<Entity> where) {
+		if (!LOADED) {
+			return;
+		}
+		try {
+			Class.forName("com.jaymoskitchen.corpse.Corpses").getMethod("addNoCorpseZone", java.util.function.Predicate.class).invoke(null, where);
+		} catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+			// (an older Kitchen: a vaporized body leaves its corpse after all)
 		}
 	}
 

@@ -9679,14 +9679,14 @@ strongest forms".
 - Built; not played. Not seen in game: the uniforms on MCA bodies, slim arms, the first-person sleeves, armour stands
   and corpses (they all go through the same draw), and the Rig's Forge paints over the new sheets.
 
-## 0.28.78 (2026-11-29): costume pieces - a pointed hood, a Scarlet Spider web mask, battle armour on the weighted gi (#2388)
+## 0.28.78 (2026-11-29): costume pieces - a pointed hood, a big-eyed web mask, battle armour on the weighted gi (#2388)
 
 - **The Peaked Hood is now the Pointed Hood**: Kingdoms' harness hood made a costume piece, deep enough to go over a
   helm, the face open in a shadowed rim, pleated cloth, its point hanging down behind and a short cape over the
   shoulders, all in the costume's primary.
 - **The Web Mask** loses its webbing (Andy: it looked like a cross): a plain mask in the primary with two big white
-  lenses swept up at the outside and narrowing toward the nose, in thick black rims, like the Scarlet Spider's.
-- **The Weighted Gi is battle armour now** (Andy: "more like saiyan battle armor"): a fitted undersuit in the primary,
+  lenses swept up at the outside and narrowing toward the nose, in thick black rims.
+- **The Weighted Gi is battle armour now** (Andy: made into battle armour): a fitted undersuit in the primary,
   a hard chest plate rounded over the chest in the secondary, shoulder straps and a banded skirt of plates at the waist
   in the trim, long gloves and tall boots in the secondary with trim toe caps. The emblem sits on the plate.
 - Classes: `tools/costume_gen/masks.py`, `tools/costume_gen/cuts.py`, `CostumeModels.emblemLift` (writes `CostumeMesh` and the sheets).
@@ -9729,4 +9729,160 @@ strongest forms".
   down to it and the lining showing along it in the trim colour; the eyes are in its shadow, only the nose and mouth
   show. Nothing stands out from the hood: it's all on its own front.
 - Classes: `tools/costume_gen/masks.py` (the sheets and `CostumeMesh`).
+- Built; not played.
+
+## 0.28.82 (2026-11-30): Butterfingers joins the pack, hidden like TaCZ (machines for the future's survivors) (#2402)
+
+- **Butterfingers** 0.8.7 (mod id `vectorbots`, by **VECTOR**, custom EULA; shipped as the untouched jar fetched from
+  curseforge.com/minecraft/mc-mods/butterfingers, credited to VECTOR on the pack page): sentry turrets, missile batteries,
+  Spider Quads and Nightjars, the Cradle mechs, security cameras, servo arms, crop bots, an armoured train and monorail, and
+  the UDF Combat Jacket. They belong to the Los Perrito survivors of the Chrono future, who come later
+  (`docs/Butterfingers-Faction-Plan.md`).
+- **Not in creative or JEI at all**, like TaCZ: its tab isn't shown, none of its items are in any tab or the search, and
+  JEI shows none of its items or recipes (`compat/ButterfingersFuture`, `client/jei/ButterfingersHiddenJei`).
+- **Faction-only machines can't be crafted**: the Cradles, Nightjars, Spider Quad Mortar, train, monorail, stations and
+  relays, Control Pod, Terminal, Proximity Mine, Longhammer, Longknife, the Combat Jacket with its ammo and upgrades, and
+  the machine kits. Players get them from the survivors (later). The Sentry Turret, Missile Battery, Spider Quad, cameras
+  and monitor, Servo Arm and Crop Bot keep Butterfingers' own recipes; they can still be crafted outside the future for
+  now (future-only crafting comes later). Dropped through `tinkering/Uncraftable`.
+- Its jar was read (ids, how its machines pick targets, which mobs can crew them, its recipes and config) and written into
+  the plan under "What the jar says".
+- Not played.
+
+## 0.28.83 (2026-11-30): Gore 4: a body split head to toe (#2396)
+
+- **Split down the middle**: a hard overhead chop from an axe or a greatsword (16 damage or more, the same weapons and
+  force as cutting someone in half at the waist) can now cleave a body from the crown down, at a low chance (1 in 20,
+  1 in 8 on zombies; Grim Hand, Rubber-folk and small bodies raise it, a helmet lowers it). A player's chop has to land
+  on the head, or on someone lying down; a mob's can land anywhere. A strong power cut can do it too (12 damage or
+  more): the Darktide katana's Crescent slash and the symbiote's Scythe and Axe blows. The Frost Beam never cuts.
+- **What you see**: one half, its arm, its leg and half the head and trunk, topples away, and the body keeps the other
+  half. Both are cut clean down the middle, the skin cut with them, and show the meat and organs of the cut face
+  (Gore 2's cross-section, at every blood setting but Off). The body falls where it stood, as a corpse with Jaymo's
+  Kitchen. With Streamer safe on, bodies are drawn whole as before.
+- **The rules**: it's a gib, so the body is dead and never downed. Players are split only once they're down. A player
+  split in two comes back with only the limbs they'd lost before it. Stoneborn are never split. Bosses are spared (they
+  take the damage only) unless `gore_bosses=true` is set in `config/jaymospowers-server.properties` (off by default).
+  Rubber-folk go down instead and mend with a swallow, as from a halving: the half comes back with its arm or its leg.
+  Held items in the lost hand and all worn armour fall.
+- GeckoLib mobs (a Kingdoms Imp) can't be cut down the middle: their half is drawn as just its arm and leg, and the
+  body keeps its whole head and trunk.
+- Classes: `Dismember` (`splitHeadToToe`, `RIGHT_SIDE`/`LEFT_SIDE`), `Downed`, `Wounds`, `SeveredPart`,
+  `ZFighterRealism` (`gore_bosses`), new client `Halves`, `Dismembered` (cut faces down the trunk and head).
+- Built; not played.
+
+## 0.28.84 (2026-11-30): Rarer dismemberment; blunt blows cave in armour instead (#2399)
+
+- **Rarer**: every chance to take a part off is halved again. A blade that overkills a limb now severs at a quarter of
+  its old base rate. A blade's killing blow takes the head 25% of the time and a limb 12.5% (daggers 37.5% and 6.25%).
+  Halving at the waist is 10% (zombies 25%) and a double-leg cleave 12.5% (zombies 30%). Undead knocked apart, blast
+  limbs (at most 25% at a blast's centre, 50% on the downed) and crushing blows' limbs are all half as likely.
+- **Blunt blows don't dismember**: a club's, mace's, hammer's or fist's killing blow breaks the limb or caves in the
+  skull, and never takes the part off. A knock only takes an undead limb off behind a blade, a power's cut, a crushing
+  blow or a blast, or when the knock alone is extreme (power 2 or more). Crushing blows (a slam, a blow of 18 or more,
+  or one from something far bigger) still tear parts off, and so do blasts.
+- **Armour caves in**: a blunt blow of 8 or more on an armoured part (the helmet over the head, the chestplate over an
+  arm, the leggings over a leg) costs that piece 15% of its whole durability, up to 30% for a blow twice as hard, with
+  a clang and flakes of metal. It can break. Nothing is drawn dented yet.
+- Kept as they were: skeletons' bones still shatter under a blunt blow (they're only bone), animals still eat limbs off
+  the downed (`LimbEaters`), and Nadir's grip still tears a body apart.
+- Classes: `Dismember` (`RATE`, the lethal, halving, cleave and knock chances, `tears`, `KNOCK_EXTREME_POWER`),
+  `BlastGore` (`LIMB_FROM`, `LIMB_MAX`, `CRUSH_SEVER`, `CRUSH_LIMB`), `Fractures#caveIn`.
+- Built; not played.
+
+## 0.28.85 (2026-11-30): Z Fighter: the X screen no longer crashes on the Strike stat (#2374)
+
+- **Training screen**: pressing X as a Z Fighter crashed the game when the stats tab drew its sixth row, Strike. The screen kept its own list of five stat names; it now uses the stat list from `ZFighterTraining`, so all six rows show.
+- Built by CI; not played.
+
+## 0.28.86 (2026-11-30): Carrying a block, both arms hold it up (#2372)
+
+- Andy: "when carrying blocks players should animate both hands forward and supporting it ... it shouldnt just be floating infront of them."
+- Carry On raises both arms under a block it carries, but Fresh Animations then animated the arms back down, leaving the block floating in front of the player. `PoseTakeover.carryingBlock` reads Carry On's render state (by reflection; nothing without Carry On). While a block is carried, Fresh Animations steps aside, as it does for our own poses, and so do our arm poses (the armed stance, boxing guard, parry, the arms' body weight). Carry On's arms hold the block.
+- Built in CI; not played. Not checked: crouching while carrying (our crouch pose may still move the arms), and your own arms in first person under First-person Model.
+
+## 0.28.87 (2026-11-30): Blood Awakening per-blood upgrades, Patch 1 (Frostborn, Stormborn & Dawnborn) (#2251)
+
+- Every upgrade adds on top of PR #2117's shared rule and applies only while Blood Awakening is learned (`core.TreeLocks.awakened`).
+- **Frostborn** (`power/zfighter/FrostBeam`): while holding the frost beam, frost spreads outward in a growing radius around its tip (1 to 4 blocks over 3 s), chilling and freezing nearby foes and water; carries scoreboard tag `jaymospowers_frost_beaming` while active so Kingdoms eases Fire Frail.
+- **Stormborn** (`power/heritage/HeritageMoves`): Thunderclap chains lightning from the strike point to up to 2 nearby mobs with spark trails.
+- **Dawnborn** (`power/heritage/HeritageMoves`): Sunflare blinds mobs twice as long and deals direct radiant damage to undead on top of igniting them.
+- Built; not played in game.
+
+## 0.28.88 (2026-11-30): Gore 4: a body split head to toe (#2398)
+
+- **Split down the middle**: a hard overhead chop from an axe or a greatsword (16 damage or more, the same weapons and
+  force as cutting someone in half at the waist) can now cleave a body from the crown down, at a low chance (1 in 20,
+  1 in 8 on zombies; Grim Hand, Rubber-folk and small bodies raise it, a helmet lowers it). A player's chop has to land
+  on the head, or on someone lying down; a mob's can land anywhere. A strong power cut can do it too (12 damage or
+  more): the Darktide katana's Crescent slash and the symbiote's Scythe and Axe blows. The Frost Beam never cuts.
+- **What you see**: one half, its arm, its leg and half the head and trunk, topples away, and the body keeps the other
+  half. Both are cut clean down the middle, the skin cut with them, and show the meat and organs of the cut face
+  (Gore 2's cross-section, at every blood setting but Off). The body falls where it stood, as a corpse with Jaymo's
+  Kitchen. With Streamer safe on, bodies are drawn whole as before.
+- **The rules**: it's a gib, so the body is dead and never downed. Players are split only once they're down. A player
+  split in two comes back with only the limbs they'd lost before it. Stoneborn are never split. Bosses are spared (they
+  take the damage only) unless `gore_bosses=true` is set in `config/jaymospowers-server.properties` (off by default).
+  Rubber-folk go down instead and mend with a swallow, as from a halving: the half comes back with its arm or its leg.
+  Held items in the lost hand and all worn armour fall.
+- GeckoLib mobs (a Kingdoms Imp) can't be cut down the middle: their half is drawn as just its arm and leg, and the
+  body keeps its whole head and trunk.
+- Classes: `Dismember` (`splitHeadToToe`, `RIGHT_SIDE`/`LEFT_SIDE`), `Downed`, `Wounds`, `SeveredPart`,
+  `ZFighterRealism` (`gore_bosses`), new client `Halves`, `Dismembered` (cut faces down the trunk and head).
+- Built; not played.
+
+## 0.28.89 (2026-11-30): Gore 5: guts from a living body, at Brutal (#2398)
+
+- **Guts spill from the living**: cutting a body in half at the waist, splitting it head to toe, or a deep cut to the
+  trunk (a blade, or a power's cut that can sever, for 12 damage or more landing on the torso) spills its guts:
+  Jaymo's Kitchen's organs and ropes of gut fall out of it, away from the blow, and lie a few minutes. Once a body.
+- Only players on the **Brutal** gore preset see them; everyone else sees the cut as before. No gut piles are laid
+  (they're blocks, which everyone would see). Bodies that don't bleed (skeletons, golems, machines, slimes) spill
+  nothing, and without Kitchen nothing spills.
+- Classes: `Dismember` (`spillGuts`, `deepCut`, `DEEP_CUT_DAMAGE`), `Wounds`, `KitchenCompat#livingGuts`.
+- Built; not played.
+
+## 0.28.90 (2026-11-30): Gore 4: a body split head to toe (#2400)
+
+- **Split down the middle**: a hard overhead chop from an axe or a greatsword (16 damage or more, the same weapons and
+  force as cutting someone in half at the waist) can now cleave a body from the crown down, at a low chance (1 in 20,
+  1 in 8 on zombies; Grim Hand, Rubber-folk and small bodies raise it, a helmet lowers it). A player's chop has to land
+  on the head, or on someone lying down; a mob's can land anywhere. A strong power cut can do it too (12 damage or
+  more): the Darktide katana's Crescent slash and the symbiote's Scythe and Axe blows. The Frost Beam never cuts.
+- **What you see**: one half, its arm, its leg and half the head and trunk, topples away, and the body keeps the other
+  half. Both are cut clean down the middle, the skin cut with them, and show the meat and organs of the cut face
+  (Gore 2's cross-section, at every blood setting but Off). The body falls where it stood, as a corpse with Jaymo's
+  Kitchen. With Streamer safe on, bodies are drawn whole as before.
+- **The rules**: it's a gib, so the body is dead and never downed. Players are split only once they're down. A player
+  split in two comes back with only the limbs they'd lost before it. Stoneborn are never split. Bosses are spared (they
+  take the damage only) unless `gore_bosses=true` is set in `config/jaymospowers-server.properties` (off by default).
+  Rubber-folk go down instead and mend with a swallow, as from a halving: the half comes back with its arm or its leg.
+  Held items in the lost hand and all worn armour fall.
+- GeckoLib mobs (a Kingdoms Imp) can't be cut down the middle: their half is drawn as just its arm and leg, and the
+  body keeps its whole head and trunk.
+- Classes: `Dismember` (`splitHeadToToe`, `RIGHT_SIDE`/`LEFT_SIDE`), `Downed`, `Wounds`, `SeveredPart`,
+  `ZFighterRealism` (`gore_bosses`), new client `Halves`, `Dismembered` (cut faces down the trunk and head).
+- Built; not played.
+
+## 0.28.91 (2026-11-30): Gore 6: vaporized to ash (#2400)
+
+- **Vaporization**: some kills unmake the body into ash where it stands. Over its death, about a second, it doesn't
+  topple. The arms and legs shrink away from the hands and feet to the shoulders and hips, then the trunk goes from the
+  waist up, and the head goes last, each part giving off grey ash that drifts down, with a few wisps of smoke. A hiss
+  and a soul's cry mark it. No corpse is left (with Jaymo's Kitchen), but its items still drop.
+- **What vaporizes, always**: the Z Fighter ki beams (the Ki Wave and every lineage's charged beam, the beam and its
+  burst), the Void Arsenal in corrupted hands (its summoned weapons, Rift Blades, cannonballs, the Storm, the Wing's
+  guns and ring, and the Sword of Damocles), Nadir's blows struck by hand, Smoke's Pyroclasm cloud and the Ash
+  Storm's lightning.
+- **And any energy attack that overkills**: ki, fire and sun magic (Kingdoms' Fire Blast, Fire Lance and Sun Decay),
+  Darktide's Dawn and lightning, when the killing blow goes past the health left by half the body's whole health
+  (at least 4). The list is the `jaymospowers:energy` damage type tag.
+- **The rules**: it's a gib, so the body is dead and never downed. People and things built like them only. Stoneborn
+  never. Bosses only with `gore_bosses=true`. A realm's ruler isn't vaporized yet: they die as before and their
+  body is brought home. Andy wants their ash recovered in an urn, which comes in a later patch. A body saved at the
+  last moment (a totem) is left whole.
+- Classes: new `Vaporize` (server), client `Vaporized`, `Downed`, `Dismember`, `Dismembered`, `ArsenalVoid`
+  (`voidWeaponHit` public), `ZFighterWaveBeam`, `ArsenalDamocles`, `ArsenalStorm`, `ArsenalWingKit`,
+  `ArsenalWingMoves`, `RiftBlade`, `RiftCannonball`, `SmokePyroclasm`, `SmokeAshStorm`, `KitchenCompat#noCorpseWhere`.
+- GeckoLib mobs aren't drawn crumbling (their bones can't be shrunk this way): they die as before, but leave no corpse.
 - Built; not played.

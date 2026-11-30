@@ -38,6 +38,8 @@ public class Gib extends SpiderLeg {
 	/** Squashed flat by something falling on the body ({@link Gibs#crushed}): drawn wide and thin. */
 	private static final EntityDataAccessor<Boolean> FLAT = SynchedEntityData.defineId(Gib.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<String> OWNER = SynchedEntityData.defineId(Gib.class, EntityDataSerializers.STRING);
+	/** Spilled from a living body (Jaymo's Powers' gore 5): drawn only for players on the Brutal gore preset. */
+	private static final EntityDataAccessor<Boolean> BRUTAL = SynchedEntityData.defineId(Gib.class, EntityDataSerializers.BOOLEAN);
 
 	public Gib(EntityType<? extends Gib> type, Level level) {
 		super(type, level);
@@ -108,6 +110,15 @@ public class Gib extends SpiderLeg {
 		return this.entityData.get(PIECE);
 	}
 
+	/** Whether only players on the Brutal gore preset see it (guts spilled from a living body, {@link Gibs#livingGuts}). */
+	public boolean brutal() {
+		return this.entityData.get(BRUTAL);
+	}
+
+	void setBrutal(boolean brutal) {
+		this.entityData.set(BRUTAL, brutal);
+	}
+
 	/** Its body's blood colour (RGB), for the soft pieces. */
 	public int tint() {
 		return this.entityData.get(TINT);
@@ -120,6 +131,7 @@ public class Gib extends SpiderLeg {
 		builder.define(TINT, com.jaymoskitchen.KitchenBlood.RED);
 		builder.define(OWNER, "");
 		builder.define(FLAT, false);
+		builder.define(BRUTAL, false);
 	}
 
 	@Override
@@ -129,6 +141,7 @@ public class Gib extends SpiderLeg {
 		this.entityData.set(TINT, input.getIntOr("Tint", com.jaymoskitchen.KitchenBlood.RED));
 		this.entityData.set(OWNER, input.getStringOr("Owner", ""));
 		this.entityData.set(FLAT, input.getBooleanOr("Flat", false));
+		this.entityData.set(BRUTAL, input.getBooleanOr("Brutal", false));
 	}
 
 	@Override
@@ -138,5 +151,6 @@ public class Gib extends SpiderLeg {
 		output.putInt("Tint", this.entityData.get(TINT));
 		output.putString("Owner", this.entityData.get(OWNER));
 		output.putBoolean("Flat", this.entityData.get(FLAT));
+		output.putBoolean("Brutal", this.entityData.get(BRUTAL));
 	}
 }

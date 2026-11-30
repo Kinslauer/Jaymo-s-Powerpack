@@ -99,6 +99,11 @@ public final class Corpses {
 	 * rabbits, chickens and frogs still leave a body to butcher.
 	 */
 	public static final float SMALL_CRITTER_SIZE = 0.5F;
+	/**
+	 * Birds, whatever their size: never a small critter nor picked up as an item (Andy: "birds are not small enough"), and
+	 * drawn lying on their side when dead. A small one is carried by the neck, like a chicken.
+	 */
+	public static final TagKey<EntityType<?>> BIRDS = tag("birds");
 	/** (0.5.5) Villagers, whose bodies zombies go for first and whose graves (MCA's) a zombie's meal empties ({@link Scavengers}). */
 	public static final TagKey<EntityType<?>> VILLAGERS = tag("villagers");
 
@@ -322,6 +327,13 @@ public final class Corpses {
 				missing |= 1 << i;
 			}
 		}
+		// split head to toe (Jaymo's Powers): the half of the head and trunk that's gone, drawn by Powers
+		if (entity.entityTags().contains(MISSING_TAG + "right_side")) {
+			missing |= CorpseEntity.PART_RIGHT_SIDE;
+		}
+		if (entity.entityTags().contains(MISSING_TAG + "left_side")) {
+			missing |= CorpseEntity.PART_LEFT_SIDE;
+		}
 		return missing;
 	}
 
@@ -340,6 +352,9 @@ public final class Corpses {
 			return false;
 		}
 		var holder = type.builtInRegistryHolder();
+		if (holder.is(BIRDS)) {
+			return false;
+		}
 		if (holder.is(SMALL_CORPSES)) {
 			return true;
 		}
@@ -349,6 +364,11 @@ public final class Corpses {
 		}
 		var size = type.getDimensions();
 		return size.width() < SMALL_CRITTER_SIZE && size.height() < SMALL_CRITTER_SIZE;
+	}
+
+	/** A bird ({@link #BIRDS}). */
+	public static boolean isBird(@org.jspecify.annotations.Nullable EntityType<?> type) {
+		return type != null && type.builtInRegistryHolder().is(BIRDS);
 	}
 
 	/** Whether this entity leaves a corpse when it dies (players, listed mobs and tagged ones don't). */

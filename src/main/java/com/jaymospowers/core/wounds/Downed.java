@@ -442,6 +442,8 @@ public final class Downed {
 			if (!(entity.level() instanceof ServerLevel level) || FINISHING.contains(entity)) {
 				return true;
 			}
+			// (gore 6) vaporized: a gib, unmade where it stands (downed or not), never downed
+			boolean vaporized = com.jaymospowers.core.Vaporize.takes(entity, source, amount);
 			if (isDowned(entity)) {
 				// (a mob, fire, a fall, the void: they die as anyone would, body and all; no second downing)
 				// ((0.20.26) what downed them is the cause the death is rolled on, Mortality)
@@ -452,8 +454,27 @@ public final class Downed {
 				forget(entity);
 				return true;
 			}
-			if (!downable(entity) || !spared(entity, source)) {
+			if (vaporized || !downable(entity) || !spared(entity, source)) {
 				return true;
+			}
+			// (gore 4) split head to toe by a blow that wasn't killing (Dismember ends them a tick later): a gib, nothing
+			// to get up; Rubber-folk go down and mend, as from a halving
+			if (Dismember.cleft(entity)) {
+				if (!Dismember.rubber(entity)) {
+					return true;
+				}
+				goDown(level, entity, source, false);
+				Dismember.split(entity);
+				return false;
+			}
+			// (gore 4) split head to toe: a gib, nothing left to get up (Rubber-folk go down and mend, as from a halving)
+			if (Dismember.splitHeadToToe(entity, source, amount, null)) {
+				if (!Dismember.rubber(entity)) {
+					return true;
+				}
+				goDown(level, entity, source, false);
+				Dismember.split(entity);
+				return false;
 			}
 			// (0.20.67) blown apart by a blast, by how close it was: nothing left to get up either
 			if (com.jaymospowers.core.BlastGore.gibs(entity, source, amount)) {

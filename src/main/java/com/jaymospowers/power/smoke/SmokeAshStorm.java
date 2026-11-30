@@ -222,7 +222,8 @@ final class SmokeAshStorm {
 			at.x + LIGHTNING_REACH, at.y + 4.0 + LIGHTNING_REACH, at.z + LIGHTNING_REACH);
 		DamageSource source = caster.damageSources().source(DamageTypes.LIGHTNING_BOLT, caster);
 		for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, area, e -> e.isAlive() && e != caster && !e.isSpectator())) {
-			target.hurtServer(level, source, LIGHTNING_DAMAGE);
+			// (gore 6) the Ash Storm's lightning unmakes what it kills
+			com.jaymospowers.core.Vaporize.strike(caster, () -> target.hurtServer(level, source, LIGHTNING_DAMAGE));
 		}
 		com.jaymospowers.core.Shakes.around(level, at, 20.0, 1.0F);
 	}

@@ -18757,3 +18757,51 @@ Every realm now keeps a patron of its own. A Faith realm keeps the Truth and a h
 - **Hands** takes gauntlets, hidden blades (one or two: they stack to a pair) and, with Jaymo's Powers, its shooters, fist weapons, claws and gloves. One kind at a time; putting another on swaps. Blades worn with gauntlets from before come off into the pack (`HandPlace`).
 - Hidden blades sit out over sleeves of armour, and hide with the place's square unless a blade is out.
 - Built; not played.
+
+## 0.14.39 (2026-11-30): word of your crimes comes by gossip and post, not chat (#2403)
+
+- **No chat when you're reported**: a witness running for the guard, the law hearing of it ("You were seen!"), being made
+  an outlaw, and word of it reaching other realms down the King's Roads no longer put a line in chat.
+- **Gossip instead**: when a medium or heavy crime reaches the law, the next time you're near two of that town's folk they
+  stop and gossip about you, by name (or your mask's name if you were masked) and what you did. News that comes down the
+  road to another realm is gossiped about there too, naming the town it came from.
+- **Anyone can hear it**: the gossip is kept on the town for 12 days, not on the player who did it. Any player who comes
+  near two of its folk hears it once (and so does everyone standing near), so friends can warn each other and bounty
+  hunters can pick up a name.
+- **By post**: a new bounty on your head no longer shows in chat; a copy of the wanted notice reaches you a while later as
+  Word by the post.
+- **Missing goods**: a theft nobody saw that's later noticed no longer shows in chat. Two townsfolk talk about the stores
+  coming up short where you can hear, and for three days the town's folk mention it when asked for news or rumours (chat
+  talk and "Have a word").
+- Classes: Theft (gossip, missingTalk, MISSING), CrimeWord, Bounties, Overheard (gossip, kept per town, heard once per player), ChatTalk, Talks. New lang part crime-gossip.json.
+- Not built (the build's dependencies couldn't be fetched in the cloud session) and not played.
+
+## 0.14.40 (2026-11-30): Blood Awakening per-blood upgrades, Patch 1 (Plain, Mountain & Elemental/Sky bloods) (#2251)
+
+- Added `docs/Blood-Awakening-Per-Blood-Plan.md` splitting all 48 heritages and looks into 5 patches (2 tracks per patch). Every upgrade adds on top of PR #2117's shared rule (halved waits, 1.5x durations) and applies only while Blood Awakening is learned.
+- **Heartlander** (`HeritageKits`): extra Luck and bonus kill-loot drops via `LootTableEvents.MODIFY_DROPS`; critical strikes shave 3 s off Stroke of Fortune's remaining wait. **Sunfreckled**: Messenger's Dash travels farther with extra cooldown reduction. **Skymarked**: Unbreakable Stand lasts longer without Slowness, and Heavy Footed is halved.
+- **Stoneborn** (`HeritageKits`): Shield Wall lasts longer and blocks knockback while active. **Obsidian** (`HeritageKits`, `BlastMend`): Rune of Warding lasts longer, shields allies in a 10-block ward circle, and rewinds explosion block damage inside the ward back into place over a few seconds without duplicating drops. **Magmavein**: Mountain Leap jumps higher and can leap twice in quick succession before cooldown starts.
+- **Earthling** (`HeritageKits`): Second Wind heals more and pauses the Hungry flaw briefly. **Inkmarked**: Arcane Overflow blasts and shoves nearby foes in a wide arcane burst, and Frail is halved. **Warriorborn**: War Cry also grants Resistance to nearby allies (players, kingdom folk, owned pets) and frightens (`Fear.expose`) hostile mobs over a wider area.
+- **Emberborn** (`HeritageKits`, retry picks): while Forge Blessing lasts, **Steam stride** boils off water and lifts Heavy Water on both sides (`STEAM_STRIDE` attachment), and **A forge-hot edge** sparks the held weapon and briefly sets struck foes alight.
+- **Frostborn** (`FrostPrison`, `HeritageKits`): Frostbind's ice prison chills nearby hostile foes, and Fire Frail eases while an ice prison or FrostBeam (`jaymospowers_frost_beaming`) is active. **Stormborn**: Wet Grounded does not apply in the rain. **Nightborn** (`HeritageKits`, `Darkvision`, `DarkvisionClient`, `darkvision_far.json`): Shadowmeld doubles Darkvision reach to 32 blocks while active, and killing a mob while melded halves Shadowmeld's remaining wait.
+- **Skill screen** (`SkillScreen`, `lang/parts/blood-awakening-upgrades.json`): Blood Awakening displays each blood's awakened bonus line.
+- Built; not played in game.
+
+## 0.14.41 (2026-11-30): Mohknee lets rare mainland villages and surface structures generate (#2250)
+
+- **Rare outsider structures on Mohknee**: Mainland villages and other mods' surface structures are no longer banned outright on Mohknee. Distance keeps them rare instead, letting a small share of valid starts through (`MohkneeStructureMixin`: 1 in 10 mainland village starts, 1 in 12 other-mod surface starts) while crossing islands still keep only their own village.
+- Built in `kingdoms/`; not played in game (new Mohknee chunks and `/locate` checks not run in a live world).
+
+## 0.14.42 (2026-11-30): Changelings borrow voices (#2248)
+
+Disguised Sylvan changeling kidnappers follow lone players and call in another online player's voice from their own position. Everyone nearby can hear the lure. They call at most three times, fifteen seconds apart, then reveal themselves and flee when approached or after a minute. Grey shapeshifters keep their existing behavior.
+
+ChangelingVoices keeps up to three short microphone clips per player in memory, never on disk. Clips are discarded when voice chat is disabled or disconnected and when the voice server stops. Silent without Simple Voice Chat or a recorded speaker. ChangelingLures handles the stalking, through Doubles and BorrowedFaces; ChangelingVoiceCompat keeps the voice API optional.
+
+No in-game or multiplayer voice test performed. The player's eventual grab/abduction behavior still needs Andy's decision; this change uses the existing reveal-and-flee path.
+
+## 0.14.43 (2026-11-30): A realm's ruler is known to Jaymo's Powers (#2400)
+
+- `RoyalRemains#ruler`: whether a body is a realm's ruler (its king or queen, a fiefdom's lord or lady). Jaymo's Powers
+  asks it by name so it never vaporizes a ruler, whose body is always brought home and buried.
+- Built; not played.
