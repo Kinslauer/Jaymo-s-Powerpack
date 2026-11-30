@@ -58,6 +58,18 @@ public final class TownWakes {
 	private record Waiting(String town, ChunkPos chunk, long since) {
 	}
 
+	/**
+	 * The search for the next land's nearest town, done a little each step ({@link #SEARCH_NANOS}): in one go it held the
+	 * server thread past its watchdog (crash 2026-11-29 20:17, Steam Deck: each spot still in the village draw is laid out
+	 * whole to see which town wins it). Null: none under way.
+	 */
+	private static @Nullable Searching searching;
+	/** How long each step may look for the next town (nanoseconds; at least one spot a step). */
+	static final long SEARCH_NANOS = 15_000_000L;
+
+	private record Searching(String town, Scout.Search search) {
+	}
+
 	private TownWakes() {
 	}
 
@@ -68,6 +80,7 @@ public final class TownWakes {
 			EXHAUSTED.clear();
 			waiting = null;
 			starts = null;
+			searching = null;
 		});
 	}
 
@@ -82,9 +95,23 @@ public final class TownWakes {
 		if (waiting == null) {
 			String town = nextLand(level);
 			if (town == null) {
+				searching = null;
 				return;
 			}
-			Pair<BlockPos, Holder<Structure>> next = nearest(level, town);
+			if (searching == null || !searching.town().equals(town)) {
+				Scout.Search search = search(level, town);
+				if (search == null) {
+					EXHAUSTED.add(town);
+					return;
+				}
+				searching = new Searching(town, search);
+			}
+			if (!searching.search().advance(SEARCH_NANOS)) {
+				// (more to look at next step)
+				return;
+			}
+			Pair<BlockPos, Holder<Structure>> next = searching.search().result();
+			searching = null;
 			if (next == null) {
 				JaymosKingdoms.LOGGER.info("No {} left within {} spacings of spawn to raise a kingdom in", town, RINGS);
 				EXHAUSTED.add(town);
@@ -117,14 +144,14 @@ public final class TownWakes {
 		return n;
 	}
 
-	/** The nearest start of {@code town} round the world's spawn not founded in or passed over yet. */
-	private static @Nullable Pair<BlockPos, Holder<Structure>> nearest(ServerLevel level, String town) {
+	/** A search for the nearest start of {@code town} round the world's spawn not founded in or passed over yet (null: no such town). */
+	private static Scout.@Nullable Search search(ServerLevel level, String town) {
 		Optional<Holder.Reference<Structure>> structure = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(Identifier.parse(town));
 		if (structure.isEmpty()) {
 			return null;
 		}
 		BlockPos spawn = level.getRespawnData().pos();
-		return Scout.find(level, HolderSet.direct(List.of(structure.get())), spawn, RINGS, chunk -> PASSED.contains(chunk.pack()));
+		return Scout.search(level, HolderSet.direct(List.of(structure.get())), spawn, RINGS, chunk -> PASSED.contains(chunk.pack()));
 	}
 
 	/** Its land made a step further; once it stands whole, the kingdom is founded or the town passed over. */
