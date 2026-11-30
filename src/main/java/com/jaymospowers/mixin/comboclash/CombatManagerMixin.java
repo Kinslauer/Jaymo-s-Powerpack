@@ -163,8 +163,14 @@ abstract class CombatManagerMixin {
 		ComboClashCompat.feel(kind, first, second);
 	}
 
-	@Inject(method = DASH, at = @At("HEAD"))
+	/** In a Time Flow stun its dash is the evasive, if the meter's full, and nothing otherwise ({@code ChronoFlow#escape}). */
+	@Inject(method = DASH, at = @At("HEAD"), cancellable = true)
 	private static void jaymospowers$dashCancels(ServerPlayer player, int dir, CallbackInfo ci) {
+		if (com.jaymospowers.power.chrono.ChronoFlow.stunned(player)) {
+			com.jaymospowers.power.chrono.ChronoFlow.escape(player);
+			ci.cancel();
+			return;
+		}
 		ComboClashCompat.beforeDash(player, dir);
 	}
 

@@ -181,6 +181,14 @@ public final class DodgeClient {
 			landingRoll = 0;
 		}
 		boolean clash = com.jaymospowers.client.compat.ComboClashClient.active();
+		if (wanted && com.jaymospowers.power.chrono.ChronoFlow.stunned(player)) {
+			// in a Time Flow stun Alt is the evasive and nothing else (in combat mode Combo Clash's own dash key asks for it)
+			if (!clash && ClientPlayNetworking.canSend(com.jaymospowers.power.chrono.ChronoFlow.Escape.TYPE)) {
+				ClientPlayNetworking.send(new com.jaymospowers.power.chrono.ChronoFlow.Escape());
+			}
+			wanted = false;
+			landingRoll = 0;
+		}
 		if (wanted && clash) {
 			// Combo Clash's combat mode: Alt is its dash and evasive (it sits on the same key, and the server cuts the dash
 			// short); held on the ground, our long roll takes over from it ({@link #tickClashHold})
