@@ -1,28 +1,28 @@
 ---
-updated: 2026-11-29 23:49
+updated: 2026-11-30 04:48
 ---
 # Open PRs
 
-11 open, as of 2026-11-29 23:49. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+12 open, as of 2026-11-30 04:48. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#2209](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2209) Structures 1: siege camps spawn in groups; muster period; supply-dependent sieges; victor takes all
-- **Branch:** `claude/structures-1-siege-camps` · **Updated:** 2026-11-27 (2 days ago)
+- **Branch:** `claude/structures-1-siege-camps` · **Updated:** 2026-11-27 (3 days ago)
 - **Checks:** ✅ 5 passed
 - **Agent:** no agent note
 
 ## [#2216](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2216) Structures 5: faction table and relations
-- **Branch:** `claude/structures-5-faction-table` · **Updated:** 2026-11-27 (2 days ago)
+- **Branch:** `claude/structures-5-faction-table` · **Updated:** 2026-11-27 (3 days ago)
 - **Checks:** ✅ 5 passed
 - **Agent:** no agent note
 
 ## [#2217](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2217) Structures 6: stable, mine and farm (Kingdoms)
-- **Branch:** `claude/structures-6-stable-mine-farm` · **Updated:** 2026-11-27 (2 days ago)
+- **Branch:** `claude/structures-6-stable-mine-farm` · **Updated:** 2026-11-27 (3 days ago)
 - **Checks:** ✅ 5 passed
 - **Agent:** [[structures-6-stable-mine-farm]]
 
 ## [#2245](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2245) Hollow captains: 12 per player, own ladders, intersecting captains
-- **Branch:** `claude/hollow-captains-fix` · **Updated:** 2026-11-27 (2 days ago)
+- **Branch:** `claude/hollow-captains-fix` · **Updated:** 2026-11-27 (3 days ago)
 - **Checks:** ❌ failing: Build Kingdoms
 - **Agent:** [[hollow-captains-fix]]
 
@@ -56,7 +56,12 @@ Andy merges only on "merge", one at a time.
 - **Checks:** ❌ failing: Change notes, libs jars, item models
 - **Agent:** no agent note
 
-## [#2410](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2410) Kingdoms: falling block sounds by material, speed and fall distance
-- **Branch:** `claude/determined-einstein-tx0vr4` · **Updated:** 2026-11-30 (today)
+## [#2416](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2416) Blast effects 2: water splashes, grape and chain looks, shell embers, blasts under water
+- **Branch:** `claude/zen-tesla-uigimg` · **Updated:** 2026-11-30 (today)
+- **Checks:** ✅ 5 passed
+- **Agent:** no agent note
+
+## [#2417](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2417) Frost-born beam and Emberborn Kindle worked into the combo
+- **Branch:** `claude/heritage-beams-combo` · **Updated:** 2026-11-30 (today)
 - **Checks:** ⏳ 1 of 4 running
 - **Agent:** no agent note
