@@ -127,6 +127,8 @@ public final class Captives {
 	static final int FAVOURS_MOST = 3;
 	/** (0.7.340) How near (blocks) a guard of theirs must be to tell you they're letting an arrest go. */
 	static final double PARDON_RANGE = 24.0;
+	/** Freeing them all from one captive's talk card frees every captive still in chains this near them (blocks). */
+	static final double GROUP_RANGE = 10.0;
 	/** (0.7.340) The MCA {@code main} menu answer (our dialogue data): "Speak of the rescue". */
 	public static final String ANSWER = "jaymoskingdoms_rescue";
 
@@ -487,12 +489,27 @@ public final class Captives {
 				take = Component.translatable("talk.jaymoskingdoms.captive.take.nowhere");
 			}
 		}
-		Menus.ask(player, v, words, List.of(
-			Menus.Choice.of(take, p -> {
+		List<Menus.Choice> choices = new ArrayList<>();
+		choices.add(Menus.Choice.of(take, p -> {
+			if (bound(v) && v.isAlive()) {
+				free(level, p, v);
+			}
+		}));
+		// (Andy: "if you encounter a group of captives, you can free them all after the first introduction") every other
+		// captive in chains close by has their chains broken too, and they all follow you
+		int others = boundNear(v).size();
+		if (others > 0) {
+			choices.add(Menus.Choice.of(Component.translatable("talk.jaymoskingdoms.captive.free_all", others + 1), p -> {
 				if (bound(v) && v.isAlive()) {
+					List<Villager> rest = boundNear(v);
 					free(level, p, v);
+					for (Villager o : rest) {
+						free(level, p, o);
+					}
 				}
-			}),
+			}));
+		}
+		choices.addAll(List.of(
 			// (Andy, 2026-11-27: "you should be able to carry prisoners") the chains broken and up into your arms at once (Powers'
 			// Carry; too far off or too heavy in their armour, they follow on foot and can be lifted later: sneak + hold use)
 			Menus.Choice.of(Component.translatable("talk.jaymoskingdoms.captive.carry"), p -> {
@@ -508,6 +525,20 @@ public final class Captives {
 					level.playSound(null, v.getX(), v.getY(), v.getZ(), SoundEvents.VILLAGER_NO, SoundSource.NEUTRAL, 1.0F, 0.9F);
 				}
 			})));
+		Menus.ask(player, v, words, choices);
+	}
+
+	/** The other captives still in chains within {@link #GROUP_RANGE} of {@code v}. */
+	private static List<Villager> boundNear(Villager v) {
+		List<Villager> near = new ArrayList<>();
+		for (Villager o : LOADED) {
+			Captive c = o.getAttached(CAPTIVE);
+			if (o != v && o.isAlive() && o.level() == v.level() && bound(o) && c != null && c.rescuer().isEmpty()
+				&& o.distanceToSqr(v) <= GROUP_RANGE * GROUP_RANGE) {
+				near.add(o);
+			}
+		}
+		return near;
 	}
 
 	/** How far {@code to}'s seat is from {@code v}, as they'd say it: a stone's throw, or about so many paces. */
