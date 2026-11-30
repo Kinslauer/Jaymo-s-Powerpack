@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-11-30 06:12). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-30 06:16). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -32,7 +32,6 @@ kanban-plugin: board
 ## In review
 
 - [ ] [[Inbox/underground-stoneborn-goblin-villages|underground-stoneborn-goblin-villages]] · codex · #2249 · in-review
-- [ ] [[Inbox/hunters-road-3|hunters-road-3]] · 💻 Odysseus · #2428 · in-review
 
 
 ## Needs Andy
@@ -71,6 +70,7 @@ kanban-plugin: board
 ## Done
 
 **Complete**
+- [x] [[Inbox/Done/hunters-road-3|hunters-road-3]]
 - [x] [[Inbox/Done/bleed-out-npc-items|bleed-out-npc-items]]
 - [x] [[Inbox/Done/bleed-out-coma|bleed-out-coma]]
 - [x] [[Inbox/Done/blastfx-3|blastfx-3]]
@@ -78,7 +78,6 @@ kanban-plugin: board
 - [x] [[Inbox/Done/structures-4-mohknee|structures-4-mohknee]]
 - [x] [[Inbox/Done/blastfx-2|blastfx-2]]
 - [x] [[Inbox/Done/royal-ash-urn|royal-ash-urn]]
-- [x] [[Inbox/Done/gore-6-ash-unmaking|gore-6-ash-unmaking]]
 
 
 %% kanban:settings
