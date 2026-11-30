@@ -91,8 +91,8 @@ import org.jspecify.annotations.Nullable;
  * <p>
  * Single blocks can be carried too, held in front in both arms ({@link #BLOCK}, see {@link CarryBlock}).
  * <p>
- * So can a severed head or limb ({@link SeveredPart}), dangling from one hand ({@link #PART}): right-click it with an
- * empty hand (or sneak + right-click), the same controls to drop or throw it.
+ * So can a severed head or limb ({@link SeveredPart}), dangling from one hand ({@link #PART}): a right-click on it takes
+ * it at once ({@link #takesParts}), through grass and the like too, the same controls to drop or throw it.
  * <p>
  * (0.14.1) And anyone downed ({@link Downed}), whatever they are. A downed player can't pick anything up, nor struggle free.
  * <p>
@@ -138,7 +138,7 @@ public final class Carry {
 	public static final double DRAG_GRIP_SIDE = 0.3, DRAG_GRIP_BACK = 0.55, DRAG_SLACK = 0.12, DRAG_BODY = 0.8;
 	static final double DRAG_WEIGHT = 0.3;
 	/** (0.15.114) A severed part lying in a body is found this far past reach (blocks), its box grown this much to aim at. */
-	static final double PART_REACH_SLACK = 0.5, PART_PICK_INFLATE = 0.15;
+	static final double PART_REACH_SLACK = 0.5, PART_PICK_INFLATE = 0.22;
 	/** On foot only the first two are rolled; in flight any of the four. */
 	public static final int FOOT_HOLDS = 2, FLIGHT_HOLDS = 4;
 	/** Weight: the carrier walks this much slower (share of their speed) with a person, or with a small animal. */
@@ -199,6 +199,10 @@ public final class Carry {
 	public static final int FREE_ARMOUR = 12, ARMOUR_PER_BRAWN = 6;
 	/** After being let go, how long before the same one can be picked up again (ticks). */
 	static final int REGRAB_TICKS = 20;
+	/** The same for a severed part: long enough that the click that dropped it doesn't take it again, and a held one never does. */
+	static final int PART_REGRAB_TICKS = 6;
+	/** A severed part is clicked through what can't be bumped into, and this far into what can (blocks). */
+	static final double PART_THROUGH = 0.15;
 	/** Let go: a drop carries on with the carrier's momentum, nudged ahead (b/t); a throw, see {@link #THROW_SPEED}. */
 	static final double DROP_AHEAD = 0.12, DROP_UP = 0.08;
 	/** (0.19.62) How far a carried head reaches a wall to be mounted on it, and how far out from the face it hangs. */
@@ -481,6 +485,7 @@ public final class Carry {
 		AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> isCarried(player) ? InteractionResult.FAIL : InteractionResult.PASS);
 		AttackBlockCallback.EVENT.register((player, level, hand, pos, direction) -> isCarried(player) ? InteractionResult.FAIL : InteractionResult.PASS);
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> isCarried(player) ? InteractionResult.FAIL : InteractionResult.PASS);
+		UseBlockCallback.EVENT.register(Carry::onUseBlock);
 		UseItemCallback.EVENT.register((player, level, hand) -> isCarried(player) ? InteractionResult.FAIL : InteractionResult.PASS);
 		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> !isCarried(player));
 		ServerTickEvents.END_SERVER_TICK.register(Carry::tick);
@@ -741,8 +746,8 @@ public final class Carry {
 				target = part;
 			}
 		}
-		// a severed part is taken with a plain right-click too, as long as the hand is empty
-		boolean grab = player.isShiftKeyDown() || target instanceof SeveredPart && player.getMainHandItem().isEmpty();
+		// a severed part is taken with a plain right-click too, unless what is in hand has a held use of its own
+		boolean grab = player.isShiftKeyDown() || target instanceof SeveredPart && takesParts(player);
 		if (hand != InteractionHand.MAIN_HAND || !grab || player.isSpectator() || !canBeCarriedBy(player, target)) {
 			return InteractionResult.PASS;
 		}
@@ -764,6 +769,10 @@ public final class Carry {
 		if (level instanceof ServerLevel server && player instanceof ServerPlayer carrier) {
 			Long ready = REGRAB.get(target.getUUID());
 			if (ready != null && server.getGameTime() < ready) {
+				if (target instanceof SeveredPart) {
+					// still the hold that let it go: let go of right-click first
+					REGRAB.put(target.getUUID(), server.getGameTime() + PART_REGRAB_TICKS);
+				}
 				return InteractionResult.FAIL;
 			}
 			if (bound(target) && !TreeLocks.check(carrier, TreeLocks.HAUL_BOUND)) {
@@ -1021,6 +1030,40 @@ public final class Carry {
 			}
 		}
 		return best;
+	}
+
+	/**
+	 * Andy: "picking up limbs should be an instand right click, like placing rocks". Whether a plain right-click takes a
+	 * severed part: with anything in hand, or nothing, but not what is itself used by holding it (a shield, a bow, food).
+	 */
+	static boolean takesParts(Player player) {
+		return player.getMainHandItem().getUseDuration(player) <= 0;
+	}
+
+	/**
+	 * An empty-handed right-click that met a block: a severed part on the way there, behind grass or the like (what can't be
+	 * bumped into; not a button or a lever) or lying against the block, is taken instead.
+	 */
+	private static InteractionResult onUseBlock(Player player, Level level, InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit) {
+		if (hand != InteractionHand.MAIN_HAND || !player.getMainHandItem().isEmpty() || player.isSpectator() || isCarrying(player)
+			|| level.getBlockState(hit.getBlockPos()).isSignalSource()) {
+			return InteractionResult.PASS;
+		}
+		Vec3 eye = player.getEyePosition();
+		Vec3 end = eye.add(player.getViewVector(1.0F).scale(player.entityInteractionRange()));
+		Vec3 wall = level.clip(new net.minecraft.world.level.ClipContext(eye, end, net.minecraft.world.level.ClipContext.Block.COLLIDER,
+			net.minecraft.world.level.ClipContext.Fluid.NONE, player)).getLocation();
+		SeveredPart best = null;
+		double bestAt = wall.distanceTo(eye) + PART_THROUGH;
+		for (SeveredPart part : level.getEntitiesOfClass(SeveredPart.class, new AABB(eye, end).inflate(1.0), p -> !isCarried(p))) {
+			AABB box = part.getBoundingBox().inflate(part.getPickRadius());
+			var at = box.contains(eye) ? java.util.Optional.of(eye) : box.clip(eye, end);
+			if (at.isPresent() && at.get().distanceTo(eye) <= bestAt) {
+				best = part;
+				bestAt = at.get().distanceTo(eye);
+			}
+		}
+		return best == null ? InteractionResult.PASS : onUseEntity(player, level, hand, best, null);
 	}
 
 	/** (0.19.55) Takes {@code target} (someone downed) by the shoulder, to drag along the ground behind {@code carrier}. */
@@ -1434,7 +1477,7 @@ public final class Carry {
 			return;
 		}
 		long now = level.getGameTime();
-		REGRAB.put(carried.getUUID(), now + REGRAB_TICKS);
+		REGRAB.put(carried.getUUID(), now + (carried instanceof SeveredPart ? PART_REGRAB_TICKS : REGRAB_TICKS));
 		if (carrier != null) {
 			SETTING_DOWN.remove(carrier.getUUID());
 		}
@@ -1840,7 +1883,7 @@ public final class Carry {
 			return;
 		}
 		long now = level.getGameTime();
-		REGRAB.put(carried.getUUID(), now + REGRAB_TICKS);
+		REGRAB.put(carried.getUUID(), now + (carried instanceof SeveredPart ? PART_REGRAB_TICKS : REGRAB_TICKS));
 		carried.resetFallDistance();
 		if (carried instanceof ServerPlayer player) {
 			GRACE.put(player.getUUID(), now + RELEASE_GRACE_TICKS);

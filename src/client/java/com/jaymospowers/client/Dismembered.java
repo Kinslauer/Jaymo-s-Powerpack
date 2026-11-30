@@ -430,6 +430,14 @@ public final class Dismembered {
 			}
 			// every part but the severed one (and what hangs off it) draws nothing of its own
 			Set<ModelPart> keep = Collections.newSetFromMap(new IdentityHashMap<>());
+			ModelPart own = limb(root, only);
+			if (own != null) {
+				// (an animal's leg goes by none of the names)
+				keep.addAll(own.getAllParts());
+				own.xRot = 0.0F;
+				own.yRot = 0.0F;
+				own.zRot = 0.0F;
+			}
 			for (String name : names(only)) {
 				ModelPart part = find(root, name);
 				if (part != null) {
@@ -833,7 +841,7 @@ public final class Dismembered {
 	/** The head cam looks out this far ahead of the head's middle (blocks), from just behind the face. */
 	private static final float HEAD_CAM_FORWARD = 0.12F;
 	/** The severed head's middle sits this high over its entity's feet (as {@link SeveredPartRenderer} draws it). */
-	private static final float HEAD_CAM_LIFT = 0.17F;
+	private static final float HEAD_CAM_LIFT = 0.17F, HEAD_CAM_LYING = 0.245F;
 
 	/**
 	 * The fallen head's view, for the camera, or null when the camera isn't on one of these heads: the head's own
@@ -844,13 +852,14 @@ public final class Dismembered {
 		if (!(camera instanceof SeveredPart head) || head.part() != Dismember.HEAD) {
 			return null;
 		}
-		float axis = head.spinAxis * Mth.DEG_TO_RAD;
+		float axis = head.axis() * Mth.DEG_TO_RAD;
 		float spin = Mth.lerp(partialTicks, head.spinO, head.spin) * Mth.DEG_TO_RAD;
 		Quaternionf view = new Quaternionf().rotationY(-head.getYRot(partialTicks) * Mth.DEG_TO_RAD)
 			.rotateAxis(spin, Mth.cos(axis), 0.0F, Mth.sin(axis));
 		Vector3f ahead = new Vector3f(0.0F, 0.0F, -HEAD_CAM_FORWARD).rotate(view);
 		eye.set(Mth.lerp(partialTicks, head.xo, head.getX()) + ahead.x,
-			Mth.lerp(partialTicks, head.yo, head.getY()) + HEAD_CAM_LIFT + ahead.y,
+			Mth.lerp(partialTicks, head.yo, head.getY())
+				+ Mth.lerp(Mth.lerp(partialTicks, head.layO, head.lay), HEAD_CAM_LIFT, HEAD_CAM_LYING) + ahead.y,
 			Mth.lerp(partialTicks, head.zo, head.getZ()) + ahead.z);
 		return view;
 	}
