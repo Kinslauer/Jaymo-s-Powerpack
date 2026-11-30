@@ -17,3 +17,4 @@ pr:
 
 - ON HOLD: opens when blastfx-3 merges (one at a time on Kingdoms; no parallel merges on one mod).
 - 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
+- 2026-11-30 10:23 2026-11-30 blastfx-3 merged (#2421): opened.
