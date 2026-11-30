@@ -10078,3 +10078,29 @@ strongest forms".
 - The bar grows with Kingdoms' Endurance.
 - Classes: `Feathers`, `FeathersHud`, `PassiveBlocks`, `ReflexBlock`, `ReflexBlockPose`, `ClashPoise`.
 - Built; not played.
+
+## 0.29.11 (2026-11-30): Harness tab opens, downed options show, heavies fire on release, fist stance only in combat mode (#2438)
+
+- **Harness**: clicking the harness tab beside the baubles opens it in the same panel (the tabs and the hide squares listened for mouse button 0; 26.3's left button is 1). `BaublesScreen`.
+- **Downed**: an empty-handed right-click tap on someone downed opens the options whatever else takes the click. `BodyMenu`.
+- **Heavy attacks**: in combat mode a held blow stays wound up until let go, 8 seconds at most, and you can walk with it. Holding the button never throws another blow. `ComboClashCompat`, `ComboClashClient`, `ClientCombatMixin`.
+- **Fist gear**: gauntlets, bracers and cestus (and boxing's styles) only take up their stance in combat mode, or while guarding or punching; out of it the empty off arm no longer hangs at the screen's edge. New `CombatStance`; `FangGauntletsClient`, `BoxingPoses`.
+- Built; not played.
+
+## 0.29.12 (2026-11-30): The dodge, rebuilt from the ground up (#2437)
+
+- **One dodge everywhere**: our dash and rolls, and Combo Clash's dashes and sidesteps on the ground, are gone. Tap Left Alt: a
+  low skidding dash the way you hold, any way, locked on or not, as often as you have stamina (4 each). Hold it: the dash goes
+  on into a roll over your hands and shoulders and up onto your feet (6 in all), once until you're back upright. Still held as
+  you come up: on down into prone. A back dash then Jump is still the backflip.
+- The body turns to face where it's going, and never sinks into the ground: it's measured every frame.
+- In combat mode dashing costs stamina now. A dodge ends your swing and keeps your place in the string, as before. In the air Alt
+  is still Combo Clash's air dash, and stunned it's still the evasive.
+- Air flips, tricks, dives, the shield vault, boxing's evades and the powers' dodges are as they were. A landing roll is the new roll.
+  `stamina/Dodge`, `client/stamina/DodgeClient`, `EvadePose`, `EvadeKeys`, `compat/ComboClashCompat` (`dodged`), `tools/evade_preview.py`.
+- Built; poses checked in the preview tool; not played.
+
+## 0.29.13 (2026-11-30): Powers builds again (#2440)
+
+- The dodge rebuild and the heavies that fire on release each built alone and not together (a Combo Clash lookup one removed and
+  the other used). Put back; nothing plays differently. `compat/ComboClashCompat`.

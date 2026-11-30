@@ -189,6 +189,6 @@ abstract class CombatManagerMixin {
 
 	@Inject(method = DASH, at = @At("RETURN"))
 	private static void jaymospowers$dashClearsWait(ServerPlayer player, int dir, CallbackInfo ci) {
-		ComboClashCompat.afterDash(player, dir);
+		ComboClashCompat.afterDash(player);
 	}
 }

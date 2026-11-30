@@ -19100,3 +19100,11 @@ Factions now belong to a people — Human, Nonhuman, Bandit, Pirate, Greenskin, 
 - **Enemies' blocks** no longer show as pips; you see the shield or weapon come up instead (`MobBlocks`; `MobBlocksHud` is gone).
 - Text that said feathers says stamina.
 - Built; not played.
+
+## 0.14.69 (2026-11-30): The close fighting hint tells of the heavy blow let go (#2438)
+
+- **Hint**: the loading tip on close fighting says each click is a blow, and a heavy is wound up and let go. `lang/parts/combo-clash.json`.
+
+## 0.14.70 (2026-11-30): The Backflip perk's words: no lock-on needed (#2437)
+
+- The Backflip perk's description: a back dash no longer needs a lock-on.
