@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-11-30 05:32). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-30 05:33). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -27,8 +27,6 @@ kanban-plugin: board
 - [ ] [[Inbox/structures-5-faction-table|structures-5-faction-table]] · for 💻 Odysseus · #2216 · changes · fixing review notes
 - [ ] [[Inbox/structures-6-stable-mine-farm|structures-6-stable-mine-farm]] · for 💻 Odysseus · #2217 · changes · fixing review notes
 - [ ] [[Inbox/blastfx-4|blastfx-4]] · 💻 Odysseus · claimed
-- [ ] [[Agents/butterfingers-patch-1|butterfingers-patch-1]] · 💻 Odysseus · running
-- [ ] [[Agents/costume-rig-overhaul|costume-rig-overhaul]] · 💻 Odysseus · running
 - [ ] [[Agents/hud-declutter|hud-declutter]] · 💻 Odysseus · running
 
 
@@ -68,7 +66,6 @@ kanban-plugin: board
 - [ ] [[Inbox/blastfx-5|blastfx-5]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
 - [ ] [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]] · 💻 Odysseus · stalled
-- [ ] [[Agents/codex-mohknee-ores|codex-mohknee-ores]] · 💻 Odysseus · blocked
 
 
 ## Done
