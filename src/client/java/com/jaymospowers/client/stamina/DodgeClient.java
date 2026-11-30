@@ -38,6 +38,8 @@ public final class DodgeClient {
 	public static int sinceDodge = Integer.MAX_VALUE;
 	/** A press this close to the cooldown's end (ticks) is kept, and goes as it ends. */
 	private static final int BUFFER = 4;
+	/** A fall past this hurts (blocks; a hop's drop doesn't); a foe of an air combo this near keeps Alt the air dash. */
+	private static final double HARD_FALL = 2.5, COMBO_NEAR = 6.0;
 	/** The server's copy of a dodge of ours starts at most about this much after ours (ticks). */
 	private static final int SERVER_BEHIND = 10;
 	/** Our own dodge: its kind, when it started (client game time; MIN_VALUE: none) and its way. Drawn at once ({@link EvadePose}). */
@@ -158,6 +160,11 @@ public final class DodgeClient {
 			}
 			wanted = false;
 			landingRoll = 0;
+		}
+		if (wanted && clash && landingSoon(player)) {
+			// in combat mode too, a fall about to land is the landing roll's (its air dash stands aside: ClientCombatMixin)
+			wanted = false;
+			landingRoll = LandingRoll.EARLY_TICKS;
 		}
 		if (wanted && (clash && !player.onGround() || com.jaymospowers.client.compat.ComboClashClient.stunned())) {
 			// Combo Clash's: its dash in the air (the air combo's cancel), or stunned, its evasive
@@ -417,6 +424,18 @@ public final class DodgeClient {
 			ClientPlayNetworking.send(new Dodge.Flip((float)dir.x, (float)dir.z));
 		}
 		return true;
+	}
+
+	/**
+	 * Andy (2026-11-30): the landing roll in combat mode, where Alt in the air is Combo Clash's air dash. A fall that would hurt
+	 * ({@link #HARD_FALL}), close enough to the ground to roll out of, and no foe of an air combo up beside us: Alt is the roll.
+	 */
+	public static boolean landingSoon(LocalPlayer player) {
+		return !player.onGround() && player.getDeltaMovement().y < 0.0 && player.fallDistance > HARD_FALL && !player.isInWater() && !player.isPassenger()
+			&& !player.getAbilities().flying && !player.isFallFlying() && !com.jaymospowers.client.compat.ComboClashClient.stunned()
+			&& com.jaymospowers.client.freerun.moves.AcrobaticsClient.ticksToGround(player) <= LandingRoll.EARLY_TICKS
+			&& player.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, player.getBoundingBox().inflate(COMBO_NEAR),
+				e -> e != player && Boolean.TRUE.equals(e.getAttached(com.jaymospowers.mortal.AirCombo.STEPPABLE))).isEmpty();
 	}
 
 	/** {@code landing}: a landing roll, which goes forward when no movement key is held. */

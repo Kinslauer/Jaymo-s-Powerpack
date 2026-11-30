@@ -95,7 +95,7 @@ public final class AcrobaticsClient {
 	}
 
 	/** Ticks until the player's feet reach the ground below at the speed they fall now (vanilla's gravity and drag), or {@link #MAX_FALL_TICKS}. */
-	static int ticksToGround(LocalPlayer player) {
+	public static int ticksToGround(LocalPlayer player) {
 		AABB box = player.getBoundingBox();
 		double drop = LOOK_DOWN;
 		for (double d = 0.25; d <= LOOK_DOWN; d += 0.25) {
