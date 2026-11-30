@@ -1282,3 +1282,5 @@ Andy: "Merge" (PR #2177, The Last Lantern). Includes its required written-start 
 - 2026-11-30 (Andy, ki wave clip): "The Ki wave is far too large in the player's FOV, reduce it by 3/4s and the current size can be the ape ki wave or for larger characters." "the elephant is NOT a carnivore, only carnivores and scavengers should be eating entrails and bodies." Branch claude/ki-wave-size. Claude's reading: drawn size only, hits unchanged; vaporization extended to animals.
 
 - 2026-11-30 (Andy, ki wave thread): "Id like the vaporization to only effect the limbs that it hits, I dont like the fact that nothing is left, If the blast were to engulf the entire body then so be it, it entirely gone". And elephants: "Leave it". Branch claude/ki-wave-size.
+
+- 2026-11-30 (Andy, HUD-less play): build the HUD-less design next? "Yes, after 2433 merges". Boards saved in `Assets/hudless/` (the canvas link no longer opens from this account). Claude's readings, unconfirmed: stamina gets a breath and posture cue; the detection eye stays on screen; the stamina bar, poise pips and what holds stamina back go in Glance, each with a body cue.

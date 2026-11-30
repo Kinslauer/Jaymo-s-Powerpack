@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Three layers</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;family=Space+Grotesk:wght@500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#9fc3ff}a:hover{color:#cfe0ff}
+</style>
+</helmet>
+<div style="width: 1280px; height: 900px; box-sizing: border-box; padding: 56px 64px; background: #121417; color: #e8e6e1; font-family: Inter, sans-serif; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 44px; font-weight: 700">Nothing on screen until it matters</h1>
+<p style="margin: 0; font-size: 18px; color: #b9b6ae; max-width: 900px">Ace's test showed 20+ readouts at once. The body, the world and sound carry the state; a held Glance key shows the numbers; one line speaks at a time.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px">
+<div style="background: #1b1e22; border: 1px solid #2c3036; border-radius: 10px; padding: 22px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; letter-spacing: 0.08em; color: #8fd19e">LAYER 0 · ALWAYS</div>
+<div style="font-size: 22px; font-weight: 600">The world, and your hands</div>
+<div style="font-size: 15px; color: #c9c6be; line-height: 1.5">No bars, no map, no badges. The crosshair only while a weapon or power is drawn. The hotbar slides in only while you scroll or swap, then away.</div>
+</div>
+<div style="background: #1b1e22; border: 1px solid #2c3036; border-radius: 10px; padding: 22px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; letter-spacing: 0.08em; color: #f2b56b">LAYER 1 · WHEN IT CHANGES</div>
+<div style="font-size: 22px; font-weight: 600">The body tells you</div>
+<div style="font-size: 15px; color: #c9c6be; line-height: 1.5">Hurt: red edges and a heartbeat. Winded: breath, a soft blur. Cold: frost creeps in. Ki: your hands glow brighter as it fills, a chime when a move is ready. Each fades when it stops changing.</div>
+</div>
+<div style="background: #1b1e22; border: 1px solid #2c3036; border-radius: 10px; padding: 22px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; letter-spacing: 0.08em; color: #9fc3ff">LAYER 2 · ON DEMAND</div>
+<div style="font-size: 22px; font-weight: 600">Hold Glance</div>
+<div style="font-size: 15px; color: #c9c6be; line-height: 1.5">Hold one key (Left Alt today is zoom, so a new key) and every number fades in, in today's zones: health, ki, stomach, effects, map, Toll. Let go and it's gone. Time doesn't stop.</div>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700">What moves where (everything in the 05:54 clip)</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; row-gap: 6px; font-size: 14px; line-height: 1.45">
+<div><span style="color: #e8e6e1; font-weight: 600">Minimap and coords</span> <span style="color: #a8a59d">→ Glance, or the map in hand</span></div>
+<div><span style="color: #e8e6e1; font-weight: 600">Jade panel</span> <span style="color: #a8a59d">→ one word under the crosshair after a half-second look ("Unknown", "Cultist"); task and health in Glance</span></div>
+<div><span style="color: #e8e6e1; font-weight: 600">Power badge "Z Fighter ····"</span> <span style="color: #a8a59d">→ Glance</span></div>
+<div><span style="color: #e8e6e1; font-weight: 600">Effect icons</span> <span style="color: #a8a59d">→ Glance; shown on the body (wet, burning, poisoned)</span></div>
+<div><span style="color: #e8e6e1; font-weight: 600">Tip card</span> <span style="color: #a8a59d">→ first time only, never in a fight; then the journal</span></div>
+<div><span style="color: #e8e6e1; font-weight: 600">"Right Button: greet / busy"</span> <span style="color: #a8a59d">→ one prompt, the main action only; none in a fight or while down</span></div>
+<div><span style="color: #e8e6e1; font-weight: 600">Target hearts</span> <span style="color: #a8a59d">→ their stagger, limp and blood; numbers in Glance</span></div>
+<div><span style="color: #e8e6e1; font-weight: 600">"I'm hit!" callouts</span> <span style="color: #a8a59d">→ voice from the speaker, a word over their head at most</span></div>
+<div><span style="color: #e8e6e1; font-weight: 600">Reaper "Toll 22 Dead 0"</span> <span style="color: #a8a59d">→ only when the Toll changes (the hud-declutter branch already does this)</span></div>
+<div><span style="color: #e8e6e1; font-weight: 600">Fury bar</span> <span style="color: #a8a59d">→ heartbeat and red tint grow with it; pips in Glance</span></div>
+<div><span style="color: #e8e6e1; font-weight: 600">Stacked action-bar lines</span> <span style="color: #a8a59d">→ one line at a time, most urgent first</span></div>
+<div><span style="color: #e8e6e1; font-weight: 600">Stance bar "Evasive"</span> <span style="color: #a8a59d">→ the body's stance shows it; the name only on a change</span></div>
+<div><span style="color: #e8e6e1; font-weight: 600">Food timers, body doll, thirst, heat</span> <span style="color: #a8a59d">→ stomach growl, limp, shiver, dry-mouth sound; Glance</span></div>
+<div><span style="color: #e8e6e1; font-weight: 600">Ki bar and B·G·V·B·Z·X chips</span> <span style="color: #a8a59d">→ hand glow and ready chime; chips while a power key is held</span></div>
+<div><span style="color: #e8e6e1; font-weight: 600">Chat death lines</span> <span style="color: #a8a59d">→ said once on the downed screen, not in chat</span></div>
+<div><span style="color: #e8e6e1; font-weight: 600">Health, armour, hunger rows</span> <span style="color: #a8a59d">→ Layer 1 cues; Glance for numbers</span></div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

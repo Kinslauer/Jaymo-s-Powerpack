@@ -1,9 +1,9 @@
 ---
-updated: 2026-11-30 15:17
+updated: 2026-11-30 16:27
 ---
 # Open PRs
 
-7 open, as of 2026-11-30 15:17. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+6 open, as of 2026-11-30 16:27. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#2245](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2245) Hollow captains: 12 per player, own ladders, intersecting captains
@@ -27,16 +27,11 @@ Andy merges only on "merge", one at a time.
 - **Agent:** no agent note
 
 ## [#2361](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2361) block-choice-box: Remove cooking blocks from Carry On no-lift and add choice box
-- **Branch:** `claude/block-choice-box` · **Updated:** 2026-11-28 (1 day ago)
+- **Branch:** `claude/block-choice-box` · **Updated:** 2026-11-28 (2 days ago)
 - **Checks:** ✅ 5 passed
 - **Agent:** no agent note
 
 ## [#2397](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2397) Aether spawns evened out; Aether port and Butterfingers faction plans
 - **Branch:** `claude/aether-port-picks` · **Updated:** 2026-11-30 (today)
 - **Checks:** ❌ failing: Change notes, libs jars, item models
-- **Agent:** no agent note
-
-## [#2433](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2433) One stamina bar, poise pips, visible enemy blocks and a decluttered HUD
-- **Branch:** `claude/hud-declutter` · **Updated:** 2026-11-30 (today)
-- **Checks:** ⏳ 4 of 4 running
 - **Agent:** no agent note
