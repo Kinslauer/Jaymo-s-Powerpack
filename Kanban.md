@@ -26,7 +26,6 @@ kanban-plugin: board
 - [ ] [[Inbox/structures-1-siege-camps|structures-1-siege-camps]] · for 💻 Odysseus · #2209 · changes · fixing review notes
 - [ ] [[Inbox/structures-5-faction-table|structures-5-faction-table]] · for 💻 Odysseus · #2216 · changes · fixing review notes
 - [ ] [[Inbox/structures-6-stable-mine-farm|structures-6-stable-mine-farm]] · for 💻 Odysseus · #2217 · changes · fixing review notes
-- [ ] [[Inbox/structures-4-mohknee|structures-4-mohknee]] · 💻 Odysseus · claimed
 - [ ] [[Inbox/bleed-out-coma|bleed-out-coma]] · 💻 Odysseus · claimed
 - [ ] [[Inbox/bleed-out-npc-items|bleed-out-npc-items]] · 💻 Odysseus · claimed
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · 💻 Odysseus · claimed
@@ -72,11 +71,13 @@ kanban-plugin: board
 - [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for ☁️ Cloud · blocked
 - [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
 - [ ] [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]] · 💻 Odysseus · stalled
+- [ ] [[Agents/codex-mohknee-ores|codex-mohknee-ores]] · 💻 Odysseus · blocked
 
 
 ## Done
 
 **Complete**
+- [x] [[Inbox/Done/structures-4-mohknee|structures-4-mohknee]]
 - [x] [[Inbox/Done/blastfx-2|blastfx-2]]
 - [x] [[Inbox/Done/zfighter-gaps-9-afterlife-tourneys|zfighter-gaps-9-afterlife-tourneys]]
 - [x] [[Inbox/Done/zfighter-gaps-8-raids|zfighter-gaps-8-raids]]
@@ -84,7 +85,6 @@ kanban-plugin: board
 - [x] [[Inbox/Done/zfighter-gaps-6-items-wishes|zfighter-gaps-6-items-wishes]]
 - [x] [[Inbox/Done/zfighter-gaps-5-training|zfighter-gaps-5-training]]
 - [x] [[Inbox/Done/zfighter-gaps-4-forms|zfighter-gaps-4-forms]]
-- [x] [[Inbox/Done/zfighter-gaps-3-techniques|zfighter-gaps-3-techniques]]
 
 
 %% kanban:settings
