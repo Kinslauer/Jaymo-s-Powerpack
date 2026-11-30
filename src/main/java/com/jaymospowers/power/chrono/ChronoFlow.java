@@ -49,8 +49,8 @@ import net.minecraft.world.phys.Vec3;
  * <li><b>Strikes:</b> attack toward an enemy (within {@link #RANGE}, roughly where you look) and you're carried to it:
  * a jab, hook or uppercut up close, a lunging punch from further, a flying kick from far. Each landed blow raises the
  * combo, and the combo raises the damage.</li>
- * <li><b>Counters:</b> an enemy's blow doesn't land at once. Time holds it for {@link #PARRY_WINDOW} ticks, a white
- * flash over the attacker; right click inside that window (or just before the blow) and you counter it: the blow is
+ * <li><b>Counters:</b> an enemy's blow doesn't land at once. Time holds it for {@link #PARRY_WINDOW} ticks, a diamond with
+ * your guard key in it over the attacker ({@link #MARKS}; others see a white flash); press it inside that window (or just before the blow) and you counter it: the blow is
  * turned aside and they're struck and staggered. Every blow held at that moment is countered together.</li>
  * <li><b>Sets of four:</b> blows 1-3 of every four landed don't shove: they stun ({@link #STUN_TICKS}, refreshed each
  * blow: a mob's AI and movement stop, a player's movement keys go dead). Blow 4 is the finisher, the style's full push
@@ -226,6 +226,15 @@ public final class ChronoFlow {
 	/** (0.11.40) A blow passed through an intangible player: the Space cue is up until this game time (synced to all, who see it). */
 	public static final AttachmentType<Long> DODGE = AttachmentRegistry.create(JaymosPowers.id("chrono_flow_dodge"),
 		builder -> builder.syncWith(ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.all()));
+	/** An attacker (entity id) whose blow time is holding off someone, and when it lands (game time). */
+	public record Mark(int attacker, long due) {
+		public static final StreamCodec<ByteBuf, Mark> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Mark::attacker,
+			ByteBufCodecs.VAR_LONG, Mark::due, Mark::new);
+	}
+
+	/** The blows held off a player in Time Flow (synced to them alone, whose client marks each attacker with the counter's key). */
+	public static final AttachmentType<List<Mark>> MARKS = AttachmentRegistry.create(JaymosPowers.id("chrono_flow_marks"),
+		builder -> builder.syncWith(Mark.STREAM_CODEC.apply(ByteBufCodecs.list()), AttachmentSyncPredicate.targetOnly()));
 	/** Roll charges left (synced to its owner, for the HUD). */
 	public static final AttachmentType<Integer> CHARGES = AttachmentRegistry.create(JaymosPowers.id("chrono_flow_charges"),
 		builder -> builder.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly()));
@@ -686,6 +695,7 @@ public final class ChronoFlow {
 			}
 		}
 		HELD.add(new Held(player.getUUID(), attacker.getId(), source, amount, now + PARRY_WINDOW));
+		mark(player);
 		flash(level, player, attacker);
 		player.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
 			SoundEvents.NOTE_BLOCK_BELL, SoundSource.PLAYERS, player.getX(), player.getY(), player.getZ(), 0.8F, 1.9F,
@@ -871,6 +881,7 @@ public final class ChronoFlow {
 				}
 			}
 		}
+		mark(player);
 		if (!attackers.isEmpty()) {
 			counter(player, attackers);
 		} else if (level.getGameTime() >= fighter.busyUntil) {
@@ -1172,15 +1183,37 @@ public final class ChronoFlow {
 		}
 	}
 
+	/** The blows held off {@code player} as they stand now, told to their client ({@link #MARKS}). */
+	private static void mark(ServerPlayer player) {
+		List<Mark> marks = new ArrayList<>();
+		for (Held held : HELD) {
+			if (held.victim().equals(player.getUUID())) {
+				marks.add(new Mark(held.attacker(), held.due()));
+			}
+		}
+		if (marks.isEmpty()) {
+			player.removeAttached(MARKS);
+		} else if (!marks.equals(player.getAttached(MARKS))) {
+			player.setAttached(MARKS, List.copyOf(marks));
+		}
+	}
+
+	/** A flash over {@code attacker}, its blow held, for everyone near but {@code player}, who sees the counter's mark there. */
 	private static void flash(ServerLevel level, ServerPlayer player, LivingEntity attacker) {
-		ChronoFx.particles(level, player, FLASH, attacker.getX(), attacker.getY() + attacker.getBbHeight() + 0.6, attacker.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
-		ChronoFx.particles(level, player, MagicFx.LIGHT, attacker.getX(), attacker.getY() + attacker.getBbHeight() + 0.6, attacker.getZ(), 3, 0.1, 0.1, 0.1, 0.01);
+		double x = attacker.getX(), y = attacker.getY() + attacker.getBbHeight() + 0.6, z = attacker.getZ();
+		for (ServerPlayer viewer : level.players()) {
+			if (viewer != player) {
+				level.sendParticles(viewer, FLASH, false, false, x, y, z, 1, 0.0, 0.0, 0.0, 0.0);
+				level.sendParticles(viewer, MagicFx.LIGHT, false, false, x, y, z, 3, 0.1, 0.1, 0.1, 0.01);
+			}
+		}
 	}
 
 	/** Everything held on {@code player} lands now (the mode ended). */
 	private static void release(ServerPlayer player) {
 		List<Held> due = new ArrayList<>();
 		HELD.removeIf(h -> h.victim().equals(player.getUUID()) && due.add(h));
+		mark(player);
 		for (Held held : due) {
 			hit(player, held);
 		}
@@ -1225,6 +1258,9 @@ public final class ChronoFlow {
 				ServerPlayer player = server.getPlayerList().getPlayer(held.victim());
 				if (player == null || !player.isAlive()) {
 					it.remove();
+					if (player != null) {
+						mark(player);
+					}
 					continue;
 				}
 				ServerLevel level = player.level();
@@ -1232,6 +1268,7 @@ public final class ChronoFlow {
 				long now = level.getGameTime();
 				if (attacker == null || !attacker.isAlive()) {
 					it.remove();
+					mark(player);
 					continue;
 				}
 				if (now < held.due()) {
@@ -1242,6 +1279,7 @@ public final class ChronoFlow {
 				}
 				// too late: it lands, and the combo breaks
 				it.remove();
+				mark(player);
 				hit(player, held);
 				Fighter fighter = FIGHTERS.get(player.getUUID());
 				if (fighter != null) {
