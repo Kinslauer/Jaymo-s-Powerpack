@@ -17,6 +17,7 @@ kanban-plugin: board
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/evenfall-1-place-films|evenfall-1-place-films]] · for 💻 Odysseus · open
 - [ ] [[Inbox/evenfall-2-drift|evenfall-2-drift]] · for 💻 Odysseus · open
+- [ ] [[Inbox/evenfall-3-cloud-floor|evenfall-3-cloud-floor]] · for 💻 Odysseus · open
 
 
 ## Being built
