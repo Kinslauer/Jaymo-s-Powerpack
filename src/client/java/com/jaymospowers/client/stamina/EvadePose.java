@@ -181,6 +181,11 @@ public final class EvadePose {
 				track.cut = Float.NaN;
 			}
 		}
+		com.jaymospowers.combat.HeavyHold.Hold heavy = player.getAttached(com.jaymospowers.combat.HeavyHold.HOLD);
+		if (heavy != null && heavy.released() >= now.start()) {
+			// a heavy carried through the dodge is let go: it's a blow thrown out of it, though its swing began before
+			track.busyBefore = false;
+		}
 		if (track.busyBefore && !striking) {
 			track.busyBefore = false;
 		} else if (!track.busyBefore && striking && Float.isNaN(track.cut) && t > 0.5F) {

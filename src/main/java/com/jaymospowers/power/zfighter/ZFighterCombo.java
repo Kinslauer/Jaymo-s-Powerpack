@@ -475,7 +475,7 @@ public final class ZFighterCombo {
 
 	/**
 	 * From {@code ComboClashCompat}: his blow turned held, {@code left} ticks before it lands (its wind-up already made
-	 * longer). A Verdant's limb goes out to the foe; anyone else puts ki behind it. The move starts over, slower, for everyone.
+	 * longer). A Verdant's limb goes out to the foe; anyone else puts ki behind it.
 	 */
 	public static void clashHeld(ServerPlayer player, int left) {
 		Clash clash = CLASH.get(player.getUUID());
@@ -499,11 +499,6 @@ public final class ZFighterCombo {
 			level.sendParticles(ZFighterPower.dust(live), true, false, at.x, at.y, at.z, 14, 0.4, 0.6, 0.4, 0.05);
 			level.playSound(null, at.x, at.y, at.z, SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 0.4F, 1.6F);
 		}
-		// the same move again, drawn slower: the wind-up is longer now
-		int ticks = Math.max(MIN_STEP_TICKS, 2 * left);
-		clash.serial = clash.serial + 1 & 0x7FFF;
-		clash.until = level.getGameTime() + ticks;
-		player.setAttached(MOVE, clash.serial << 16 | Math.min(255, ticks) << 8 | clash.move);
 	}
 
 	/**
@@ -558,7 +553,7 @@ public final class ZFighterCombo {
 	/** Every tick: a blow of Combo Clash's string that's done stops being drawn (the cycle keeps its place). */
 	private static void clashTick(ServerPlayer player) {
 		Clash clash = CLASH.get(player.getUUID());
-		if (clash != null && clash.move >= 0 && player.level().getGameTime() > clash.until && !running(player)) {
+		if (clash != null && clash.move >= 0 && player.level().getGameTime() - com.jaymospowers.combat.HeavyHold.delay(player, 0.0F) > clash.until && !running(player)) {
 			clash.move = -1;
 			clash.limb = -1;
 			player.removeAttached(MOVE);

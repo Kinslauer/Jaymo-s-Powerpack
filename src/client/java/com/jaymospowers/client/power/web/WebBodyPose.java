@@ -85,7 +85,7 @@ public final class WebBodyPose {
 			return;
 		}
 		float time = entity.level().getGameTime() + partialTicks;
-		float p = pose.progress(time);
+		float p = pose.progress(time - com.jaymospowers.combat.HeavyHold.delay(entity, pose.start(), partialTicks));
 		net.minecraft.client.Minecraft minecraft = net.minecraft.client.Minecraft.getInstance();
 		boolean ownView = entity == minecraft.player && minecraft.options.getCameraType().isFirstPerson();
 		boolean show = p >= 0.0F && p < 1.0F && !(ownView && WebPose.trick(pose.kind()));

@@ -450,7 +450,7 @@ public final class ApeMoves {
 		Action action = player.getAttached(ACTION);
 		if (action != null && action.kind() != LEAP_AIR) {
 			int len = duration(action.kind());
-			if (now - action.start() >= len) {
+			if (now - action.start() - com.jaymospowers.combat.HeavyHold.delay(player, action.start(), 0.0F) >= len) {
 				player.removeAttached(ACTION);
 			}
 		}

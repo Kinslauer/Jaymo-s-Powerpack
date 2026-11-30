@@ -679,7 +679,7 @@ public final class WebPower implements Power {
 		WebStunts.tick(player, swingingNow);
 		WebSkim.tick(player);
 		WebPose pose = player.getAttached(POSE);
-		if (pose != null && player.level().getGameTime() - pose.start() >= pose.ticks()) {
+		if (pose != null && player.level().getGameTime() - pose.start() - com.jaymospowers.combat.HeavyHold.delay(player, pose.start(), 0.0F) >= pose.ticks()) {
 			player.removeAttached(POSE);
 		}
 		if (state == null) {

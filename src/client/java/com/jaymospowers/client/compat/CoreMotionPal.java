@@ -86,6 +86,10 @@ public final class CoreMotionPal {
 			}
 			Move move = player == minecraft.player && minecraft.options.getCameraType().isFirstPerson() ? null : move(player, layer);
 			if (Objects.equals(layer.shown, move)) {
+				if (move != null && move.group().equals("katana")) {
+					// (a heavy held waits at the end of its wind-up)
+					layer.speed.speed = com.jaymospowers.combat.HeavyHold.rate(player);
+				}
 				continue;
 			}
 			layer.stopTriggeredAnimation();
@@ -109,7 +113,7 @@ public final class CoreMotionPal {
 		}
 		long now = player.level().getGameTime();
 		CoreMotion.Clip clip = player.getAttached(CoreMotion.CLIP);
-		if (clip != null && now < clip.until() && clip.animation().getPath().startsWith("katana_form.")
+		if (clip != null && now - com.jaymospowers.combat.HeavyHold.delay(player, 0.0F) < clip.until() && clip.animation().getPath().startsWith("katana_form.")
 			&& com.jaymospowers.combat.KatanaForms.isKatana(player.getMainHandItem())) {
 			return new Move(clip.animation(), "katana", clip.until(), 0, player.getMainArm() == HumanoidArm.LEFT);
 		}
