@@ -1,5 +1,5 @@
 ---
-status: running
+status: done
 task: zfighter-heritage-beams-into-combos
 branch: claude/heritage-beams-combo
 with:
