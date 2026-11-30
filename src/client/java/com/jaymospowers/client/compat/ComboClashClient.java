@@ -169,6 +169,35 @@ public final class ComboClashClient {
 		}
 	}
 
+	/** Whether Combo Clash is playing a dash on {@code player} (its sidesteps, or our forward and back ones). */
+	public static boolean dashing(AbstractClientPlayer player) {
+		String name = motion(player);
+		return name != null && (name.startsWith("dash_") || name.startsWith("jaymospowers:dash_"));
+	}
+
+	/** A dash cut short by the next blow eases out over this many ticks, as that blow's pose comes on. */
+	private static final int DASH_EASE = 3;
+	private static Method stop;
+
+	/**
+	 * From {@code CombatAnimMixin}: {@code player}'s motion is giving way to ours. Combo Clash drops it in one frame; a
+	 * dash eases out instead ({@link #DASH_EASE}), so a blow out of a dash doesn't snap upright first. False: drop it.
+	 */
+	public static boolean easeOut(AbstractClientPlayer player, Object animation) {
+		if (!dashing(player)) {
+			return false;
+		}
+		try {
+			if (stop == null) {
+				stop = animation.getClass().getMethod("stop", int.class);
+			}
+			stop.invoke(animation, DASH_EASE);
+			return true;
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return false;
+		}
+	}
+
 	/** Whether Combo Clash's block (on F) stands aside for a power's own guard or counter, or our raise of what's held, just now. */
 	public static boolean blockYields() {
 		LocalPlayer player = Minecraft.getInstance().player;

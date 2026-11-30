@@ -23,6 +23,10 @@ public interface ClashMoveSet {
 	default void held(ServerPlayer player, int left) {
 	}
 
+	/** The blow was cut short by a dash before it was done: stop drawing it, and anything it still had to come. */
+	default void cancelled(ServerPlayer player) {
+	}
+
 	/** As the blow lands, before Combo Clash's own hit: for blows that reach past Combo Clash's (a stretch, a giant's arc). */
 	default void reach(ServerPlayer player) {
 	}

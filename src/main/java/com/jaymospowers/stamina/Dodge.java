@@ -66,7 +66,7 @@ public final class Dodge {
 	/** Ticks from the start in which a blow or projectile misses. */
 	public static final int EVADE_TICKS = 5;
 	/** A hop is backward when it points more than 120 degrees from where the dodger faces (cosine of that angle). */
-	static final double BACKWARD_COS = -0.5;
+	public static final double BACKWARD_COS = -0.5;
 	/** A full mailed-leather set's backward evade knocks an arrow aside at this share of its speed, then rests this long (ticks), less each Projectile Protection level worn by this much, and never less than the minimum. */
 	static final double KNOCK_SPEED = 0.4;
 	static final int KNOCK_REST = 20 * 15, KNOCK_PROTECTION = 10, KNOCK_REST_MIN = 20 * 5;
@@ -416,6 +416,8 @@ public final class Dodge {
 		if (!Feathers.canSpend(player, COST) || !dodgeBy(player, dir)) {
 			return;
 		}
+		// (its dash motion eases out under the roll coming on, rather than both setting the body)
+		com.jaymospowers.compat.ComboClashCompat.endDash(player);
 		Feathers.spend(player, COST);
 		BACKWARD.put(player.getUUID(), dir.dot(Vec3.directionFromRotation(0.0F, player.getYRot())) < BACKWARD_COS);
 		player.setAttached(ROLLING, new Rolling(now, (float)dir.x, (float)dir.z, false, true, false, true));
@@ -462,6 +464,40 @@ public final class Dodge {
 		}
 		LAST.put(player.getUUID(), now);
 		player.causeFoodExhaustion(EXHAUSTION);
+		for (Listener listener : LISTENERS) {
+			listener.dodged(player, direction);
+		}
+		return true;
+	}
+
+	/**
+	 * A move chained onto a backward dash (the backflip: Jump pressed this soon after it): no later than {@code window}
+	 * ticks (plus the clocks' slack) after a dash that went backward, it opens the evasion window and the cooldown afresh
+	 * from now and tells the listeners, as {@link #dodgeBy} does, though the dash is still cooling down. False (and nothing
+	 * done) otherwise.
+	 */
+	public static boolean chainOnBackDash(ServerPlayer player, Vec3 direction, int window) {
+		long now = player.level().getGameTime();
+		Long last = LAST.get(player.getUUID());
+		if (com.jaymospowers.compat.ComboClashCompat.backDashed(player, window + COOLDOWN_SLACK)) {
+			// Combo Clash's dash, the one Alt throws in its combat mode: that dash ends here
+			com.jaymospowers.compat.ComboClashCompat.endDash(player);
+			LAST.put(player.getUUID(), now);
+			BACKWARD.put(player.getUUID(), true);
+			player.causeFoodExhaustion(EXHAUSTION);
+			for (Listener listener : LISTENERS) {
+				listener.dodged(player, direction);
+			}
+			return true;
+		}
+		Rolling rolling = player.getAttached(ROLLING);
+		if (last == null || now - last > window + COOLDOWN_SLACK || !Boolean.TRUE.equals(BACKWARD.get(player.getUUID()))
+			|| rolling == null || !rolling.dash()) {
+			return false;
+		}
+		LAST.put(player.getUUID(), now);
+		// (the dash is over: the backflip draws now)
+		player.removeAttached(ROLLING);
 		for (Listener listener : LISTENERS) {
 			listener.dodged(player, direction);
 		}
