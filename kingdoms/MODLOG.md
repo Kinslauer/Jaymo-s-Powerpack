@@ -19034,3 +19034,8 @@ Hunter's Road 3 (plan rows B1, B5, B6, B7, F1, F2), on the models from #2331 (`m
 - **The villages know them** (`DeadWord`): whoever sees one of the dead lying in a settlement cries it out, and the word goes door to door like a fire alarm. While the word is out, and everywhere at dusk, the bearers fetch the dead sooner, more at once, and at a run (`Bearers`, `Undertakers.walk`).
 - Kinds: the gnawers and burrowers are corpse-eaters; the bloated dead and the brute are the dead. Seven spawn eggs, a story hint, and seven (new) Lore.md paragraphs for Andy to approve.
 - Not played and no server booted. Not done: old bones in ruins (caves only so far); elders telling what gnawers fear (the herbalist already does, for every kind met).
+
+## 0.14.62 (2026-11-30): Stable, mine and farm structures for Kingdoms (#2217)
+
+- Three new small worldgen structures generate in the wild: a horse stable by towns, a fenced open quarry near buyers, and farmland beside homes, each in the biomes it suits.
+- Built; not played.
