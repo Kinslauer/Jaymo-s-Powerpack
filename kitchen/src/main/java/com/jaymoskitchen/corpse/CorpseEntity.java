@@ -4218,13 +4218,15 @@ public class CorpseEntity extends Entity {
 	/**
 	 * Andy (2026-11-27, of a dead fly): "Things this small should be picked up as items, there shouldnt be a lift prompt
 	 * for something so light you could grab in hand like any other item". A fish, or a body under {@link #HAND_SIZE} both
-	 * ways (a fly, a cricket, a mouse, a mole, a maggot, a chick), goes straight into your pack on a click of an empty hand
-	 * ({@link #pickUp}): no hold, no drag, no lift. A rabbit, a frog, a chicken or a snake is still taken by the neck. Never
-	 * a player's body, a machine, or a zombie's or skeleton's (those get up again). Worked out once, on either side.
+	 * ways (a fly, a cricket, a mouse, a mole), goes straight into your pack on a click of an empty hand
+	 * ({@link #pickUp}): no hold, no drag, no lift. A rabbit, a frog, a snake or a bird ({@link Corpses#BIRDS}, a chick
+	 * too) is still taken by the neck. Never a player's body, a machine, or a zombie's or skeleton's (those get up again).
+	 * Worked out once, on either side.
 	 */
 	public boolean handSized() {
 		if (handCache == null) {
-			if (kind == CorpseKind.PLAYER || kind == CorpseKind.ZOMBIE || kind == CorpseKind.SKELETON || isPlayerCorpse() || isMachine()) {
+			if (kind == CorpseKind.PLAYER || kind == CorpseKind.ZOMBIE || kind == CorpseKind.SKELETON || isPlayerCorpse() || isMachine()
+				|| Corpses.isBird(sourceType())) {
 				handCache = false;
 			} else if (isFish()) {
 				handCache = true;
@@ -5234,6 +5236,10 @@ public class CorpseEntity extends Entity {
 	protected void readAdditionalSaveData(ValueInput input) {
 		this.entityData.set(LOOK, input.getStringOr("Look", ""));
 		this.kind = CorpseKind.byName(input.getStringOr("Kind", CorpseKind.OTHER.name()));
+		if (this.kind == CorpseKind.FISH && Corpses.isBird(sourceType())) {
+			// a small bird's body saved while it still counted as a critter
+			this.kind = CorpseKind.ANIMAL;
+		}
 		this.loot = new ArrayList<>(input.read("Loot", ItemStack.CODEC.listOf()).orElse(List.of()));
 		this.bones = input.getIntOr("Bones", 0);
 		this.searched = input.getBooleanOr("Searched", false);
