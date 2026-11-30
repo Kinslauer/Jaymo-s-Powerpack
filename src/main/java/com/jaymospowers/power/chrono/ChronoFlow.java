@@ -303,6 +303,21 @@ public final class ChronoFlow {
 		}
 	}
 
+	/** The close camera on a killing blow lasts this long (ticks), and the crowd holds its wind-ups for as long. */
+	public static final int KILL_SHOT_TICKS = 12;
+
+	/** Server → the killer: the last killing blow fell on whoever stood at {@code (x, y, z)}; their view comes in on it. */
+	public record KillShot(double x, double y, double z) implements CustomPacketPayload {
+		public static final Type<KillShot> TYPE = new Type<>(JaymosPowers.id("chrono_kill_shot"));
+		public static final StreamCodec<ByteBuf, KillShot> CODEC = StreamCodec.composite(ByteBufCodecs.DOUBLE, KillShot::x,
+			ByteBufCodecs.DOUBLE, KillShot::y, ByteBufCodecs.DOUBLE, KillShot::z, KillShot::new);
+
+		@Override
+		public Type<KillShot> type() {
+			return TYPE;
+		}
+	}
+
 	/** A blow held in time, waiting for the counter. */
 	private record Held(UUID victim, int attacker, DamageSource source, float amount, long due) {
 	}
@@ -371,6 +386,8 @@ public final class ChronoFlow {
 		PayloadTypeRegistry.serverboundPlay().register(Escape.TYPE, Escape.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Escape.TYPE, (payload, ctx) -> escape(ctx.player()));
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register(ChronoFlow::allowDamage);
+		PayloadTypeRegistry.clientboundPlay().register(KillShot.TYPE, KillShot.CODEC);
+		ServerLivingEntityEvents.AFTER_DEATH.register(ChronoFlow::killed);
 		ServerTickEvents.END_SERVER_TICK.register(ChronoFlow::tick);
 	}
 
@@ -403,6 +420,27 @@ public final class ChronoFlow {
 	private static Entity attackOf(DamageSource source) {
 		return source.is(net.minecraft.world.damagesource.DamageTypes.THORNS) || source.is(net.minecraft.tags.DamageTypeTags.IS_EXPLOSION)
 			|| source.is(net.minecraft.tags.DamageTypeTags.IS_PROJECTILE) || source.getDirectEntity() != source.getEntity() ? null : source.getEntity();
+	}
+
+	/**
+	 * Andy (2026-11-30), on what the close camera goes on: "Last killing blow". A foe killed by your own blow in Time Flow
+	 * (Combo Clash's string close in too) while no one else's blow is held off you.
+	 */
+	private static void killed(LivingEntity victim, DamageSource source) {
+		if (!(attackOf(source) instanceof ServerPlayer player) || player == victim || !on(player)
+			|| !(victim instanceof ServerPlayer || victim instanceof net.minecraft.world.entity.monster.Enemy
+				|| victim instanceof net.minecraft.world.entity.Mob mob && mob.getTarget() == player)) {
+			return;
+		}
+		for (Held held : HELD) {
+			if (held.victim().equals(player.getUUID()) && held.attacker() != victim.getId()) {
+				return;
+			}
+		}
+		com.jaymospowers.combat.Crowds.hold(player, KILL_SHOT_TICKS);
+		if (ServerPlayNetworking.canSend(player, KillShot.TYPE)) {
+			ServerPlayNetworking.send(player, new KillShot(victim.getX(), victim.getY(), victim.getZ()));
+		}
 	}
 
 	private static boolean escaped(Entity entity) {
