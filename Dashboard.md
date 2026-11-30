@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-11-30 05:13). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-30 05:14). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -43,12 +43,13 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-8 waiting for a bot, 7 being built, 3 in review: see [[Kanban]].
+8 waiting for a bot, 6 being built, 4 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2420 villagers moving away: one horse, and a steady walk (Kingdoms, 2026-11-30)
 - [ ] #2419 Time Flow: your guard key over every attacker (Powers, 2026-11-30)
 - [ ] #2417 Frost-born beam and Emberborn Kindle worked into the combo (Powers, Kingdoms, 2026-11-30)
 - [ ] #2416 Blast effects 2: water splashes, grape and chain looks, shell embers, blasts under water (Kingdoms, 2026-11-30)
@@ -108,8 +109,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2352 Smoother blood on your screen (Powers, 2026-11-28)
 - [ ] #2351 Rig Octo Core: the tendrils' controls, Core Only, a full fold, hidden plates come off (Powers, 2026-11-28)
 - [ ] #2350 The Cordon are MCA people, at a person's pace (Kingdoms, 2026-11-28)
-- [ ] #2349 NPCs knocked down 1 in 2, players stay 1 in 5 (Powers, Kitchen, 2026-11-28)
-- …and 767 older ones.
+- …and 768 older ones.
 
 ## Health
 

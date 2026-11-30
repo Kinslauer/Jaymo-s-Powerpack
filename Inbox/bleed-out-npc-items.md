@@ -1,10 +1,10 @@
 ---
-status: claimed
+status: in-review
 for: claude
 from: Andy (approved split of bleed-out-coma)
 asked: 2026-11-23
 claimed_by: claude-bleedout
-pr:
+pr: 2423
 suggested_owns:
   - kingdoms/src/main/java/com/jaymoskingdoms/FaintWakers.java
   - kingdoms/src/main/resources/assets/jaymoskingdoms/lang/parts/
@@ -27,3 +27,4 @@ Use actual carried items; preserve villager temperaments. Search all NPC feeding
 
 ## Notes
 - 2026-11-29 Reassigned from `coordinator` to Claude (Andy, vault cleanup: the bots are stopped).
+- 2026-11-30 05:14 2026-11-30 05:14 PR #2423 (claude/bleed-out-npc-items): FaintWakers hand items, waterskin lent and asked back; Kingdoms builds locally; not played. Open choice for Andy: villagers with no waterskin lend a new full leather one (lore says 'their own').
