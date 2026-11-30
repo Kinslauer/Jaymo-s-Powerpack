@@ -81,11 +81,6 @@ final class WarParties {
 	/** (0.5.28) A party called up by a player: it musters within this of their realm's seat; its march may take this long, the whole outing this long (ticks). */
 	static final double CALL_RANGE = 64.0;
 	static final long JOINED_MARCH_TICKS = 20 * 60 * 8, JOINED_MAX_TICKS = 20 * 60 * 40;
-	/** The spoils: this share of the enemy's treasury, and up to this many stacks of goods from its storehouse. */
-	static final float SPOILS_SHARE = 0.3F;
-	/** Without a cart, the silver each soldier can carry home from a sack. */
-	static final int SOLDIER_CARRIES = 8;
-	static final int SPOILS_STACKS = 9;
 	/** Its spoils cart keeps this far behind the party's lead on the march, and this far back from the siege. */
 	static final double CART_BEHIND = 6.0, CART_SIEGE_BACK = 12.0;
 	/** Marching soldiers wait for their cart when they're this far ahead of it; it's steered this far ahead at a time. */
@@ -136,11 +131,18 @@ final class WarParties {
 		/**
 		 * (am-sieges) Its siege's waves ({@link Sieges}): the wave it's on (0 before the first), whether it's the lull after
 		 * it, and since when; where it falls back to in a lull; whether the siege is over; each player's side in it.
+		 * Muster period before the first wave: true while the siege is mustering and drawing supplies from camps.
 		 */
 		int wave;
-		boolean lull, siegeOver, siegeEnded;
+		boolean lull, siegeOver, siegeEnded, muster;
 		long waveAt;
 		@Nullable BlockPos camp;
+		/**
+		 * Supplies drawn from the raider camps near its goal during the muster ({@link Sieges}); -1 while no camp has supplied
+		 * it (its reinforcements come as they always have). The camps that gave, so one cleared mid-siege weakens it.
+		 */
+		int supply = -1;
+		final List<Integer> supplyCamps = new ArrayList<>();
 		final Map<UUID, Integer> sides = new HashMap<>();
 		/** (am-warchest) The guards the besieged's war chest took on, the gate it shut (place, block), what the siege broke (place, what stood). */
 		final List<UUID> levies = new ArrayList<>();
@@ -520,27 +522,24 @@ final class WarParties {
 		return new Joined(false, Component.translatable("message.jaymoskingdoms.war.join_none", mine.name()));
 	}
 
-	/** Its siege over, a party with players in it takes the enemy's riches: a share of its treasury and goods from its storehouse. */
+	/**
+	 * Its siege over, a party with players in it takes the enemy's riches: all of its treasury, and (with a cart to haul
+	 * them) everything in its storehouse (Andy: "their resources go to the victor"). The town's guards are routed.
+	 */
 	private static void seize(ServerLevel level, Party party, Faction target) {
 		party.sacked = true;
 		MinecraftServer server = level.getServer();
 		boolean cart = cart(level, party) != null;
-		long share = Math.round(target.treasury() * SPOILS_SHARE);
-		// (no cart to haul it: only what the soldiers can carry, and no goods)
-		long silver = cart ? share : Math.min(share, (long)party.soldiers.size() * SOLDIER_CARRIES);
+		long silver = target.treasury();
 		if (silver > 0) {
-			Factions.update(server, target.id(), f -> f.withTreasury(Math.max(0L, f.treasury() - silver)));
+			Factions.update(server, target.id(), f -> f.withTreasury(0L));
 			party.spoilsSilver += silver;
 		}
 		int goods = 0;
 		if (cart && Storage.loaded(level, target)) {
-			for (int i = 0; i < SPOILS_STACKS; i++) {
-				List<ItemStack> contents = Storage.contents(level, target);
-				if (contents.isEmpty()) {
-					break;
-				}
-				ItemStack pick = contents.get(level.getRandom().nextInt(contents.size()));
-				ItemStack taken = Storage.take(level, target, x -> ItemStack.isSameItemSameComponents(x, pick), pick.getMaxStackSize());
+			List<ItemStack> contents = Storage.contents(level, target);
+			for (ItemStack stack : contents) {
+				ItemStack taken = Storage.take(level, target, x -> ItemStack.isSameItemSameComponents(x, stack), stack.getCount());
 				if (!taken.isEmpty()) {
 					goods += taken.getCount();
 					party.spoils.add(taken);
@@ -549,6 +548,8 @@ final class WarParties {
 		}
 		tellPlayers(level, party, Component.translatable(cart ? "message.jaymoskingdoms.war.seized" : "message.jaymoskingdoms.war.seized_no_cart",
 			target.name(), silver, goods).withStyle(ChatFormatting.GOLD));
+		// the town's guards break and run from the victors (the land goes by the banner on the seat, as it always has)
+		Sieges.routDefender(level, party, target);
 		// (0.7.530) the sacked town is in trouble
 		TownTroubles.event(server, target.id(), TownTroubles.WAR, Integer.toString(party.faction));
 		// (0.5.29) a warlord's war-party decree done
