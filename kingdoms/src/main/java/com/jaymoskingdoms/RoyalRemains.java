@@ -160,6 +160,9 @@ public final class RoyalRemains {
 
 	/** {@code mob} is bearing a ruler's body (or the cleric saying the rites over it). */
 	static boolean busy(Entity mob) {
+		if (AshUrns.busy(mob)) {
+			return true;
+		}
 		UUID id = mob.getUUID();
 		if (DUTIES.containsKey(id)) {
 			return true;
@@ -235,7 +238,7 @@ public final class RoyalRemains {
 	}
 
 	/** A foe, or anyone fighting, right over the body (they'd only be cut down beside it). */
-	private static boolean danger(ServerLevel level, BlockPos at) {
+	static boolean danger(ServerLevel level, BlockPos at) {
 		AABB box = new AABB(at).inflate(DANGER, 4.0, DANGER);
 		return !level.getEntitiesOfClass(Mob.class, box, m -> m.isAlive() && (m instanceof Enemy || m.getTarget() != null && m.getTarget().isAlive())).isEmpty();
 	}
@@ -245,13 +248,20 @@ public final class RoyalRemains {
 	 * (with no fighting over the body) the nearest free grown townsperson.
 	 */
 	private static @Nullable PathfinderMob bearer(ServerLevel level, Faction f, Entity corpse, boolean danger) {
-		AABB box = corpse.getBoundingBox().inflate(SEARCH, 16.0, SEARCH);
+		return bearer(level, f, corpse.blockPosition(), danger);
+	}
+
+	/** As for a body, for remains at {@code at} with no body to them (an urn of ashes, {@link AshUrns}). */
+	static @Nullable PathfinderMob bearer(ServerLevel level, Faction f, BlockPos at, boolean danger) {
+		Vec3 centre = Vec3.atCenterOf(at);
+		AABB box = new AABB(at).inflate(SEARCH, 16.0, SEARCH);
 		PathfinderMob guard = null, other = null;
 		double guardD = Double.MAX_VALUE, otherD = Double.MAX_VALUE;
 		for (Villager v : level.getEntitiesOfClass(Villager.class, box, v -> v.isAlive() && !v.isBaby() && !v.isSleeping())) {
 			boolean sworn = v instanceof Worker w && w.factionId() == f.id();
 			boolean guarding = sworn && Rulers.role(v) == Folk.GUARD;
-			if (Rulers.is(v) || Downed.isDowned(v) || (guarding ? Bearers.busy(v) || Undertakers.busy(v) || Looters.busy(v) : !Bearers.freeVillager(v))) {
+			if (Rulers.is(v) || Downed.isDowned(v) || AshUrns.busy(v)
+				|| (guarding ? Bearers.busy(v) || Undertakers.busy(v) || Looters.busy(v) : !Bearers.freeVillager(v))) {
 				continue;
 			}
 			Faction theirs = Theft.lawAt(level, v.blockPosition());
@@ -259,7 +269,7 @@ public final class RoyalRemains {
 				// not one of theirs (in a realm in ruin, anyone living about it is)
 				continue;
 			}
-			double d = v.distanceToSqr(corpse);
+			double d = v.distanceToSqr(centre);
 			if (guarding) {
 				if (d < guardD) {
 					guardD = d;
@@ -273,10 +283,11 @@ public final class RoyalRemains {
 		for (Folk folk : level.getEntitiesOfClass(Folk.class, box, x -> x.isAlive() && x.factionId() == f.id() && !x.isSleeping() && !x.isBaby())) {
 			int role = folk.role();
 			if (folk.leader() || Downed.isDowned(folk) || !folk.combatant() && folk.getTarget() != null || Bearers.busy(folk) || Undertakers.busy(folk) || busy(folk)
+				|| AshUrns.busy(folk)
 				|| role == Folk.CARTER || role == Folk.PULLER || role == Folk.STABLEHAND || role == Folk.FARRIER) {
 				continue;
 			}
-			double d = folk.distanceToSqr(corpse);
+			double d = folk.distanceToSqr(centre);
 			if (folk.combatant()) {
 				if (d < guardD) {
 					guardD = d;
@@ -291,12 +302,12 @@ public final class RoyalRemains {
 	}
 
 	/** {@code d}'s bearer is one of the realm's fighters (who doesn't stop for a fight while they bear the body). */
-	private static boolean guard(PathfinderMob bearer) {
+	static boolean guard(PathfinderMob bearer) {
 		return bearer instanceof Folk folk ? folk.combatant() : Rulers.role(bearer) == Folk.GUARD;
 	}
 
 	/** A guard drops the fight they're in, for the body. */
-	private static void disengage(PathfinderMob guard) {
+	static void disengage(PathfinderMob guard) {
 		guard.setTarget(null);
 		if (guard instanceof Villager v) {
 			v.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);
@@ -304,7 +315,7 @@ public final class RoyalRemains {
 	}
 
 	/** Walks {@code mob} to {@code to}: a guard runs. */
-	private static void go(PathfinderMob mob, BlockPos to) {
+	static void go(PathfinderMob mob, BlockPos to) {
 		if (!guard(mob)) {
 			Undertakers.walk(mob, to);
 		} else if (mob instanceof Villager v) {
@@ -315,7 +326,7 @@ public final class RoyalRemains {
 	}
 
 	/** The cleric nearest {@code near} who serves {@code f}'s town (in its land, or close by its seat), or null. */
-	private static @Nullable Villager cleric(ServerLevel level, Faction f, Entity near) {
+	static @Nullable Villager cleric(ServerLevel level, Faction f, Entity near) {
 		AABB box = new AABB(f.seat()).inflate(CLERIC_REACH, 24.0, CLERIC_REACH);
 		Villager best = null;
 		double bestD = Double.MAX_VALUE;
