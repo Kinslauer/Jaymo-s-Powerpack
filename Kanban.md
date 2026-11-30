@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-11-30 05:16). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-30 05:23). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -19,7 +19,6 @@ kanban-plugin: board
 - [ ] [[Inbox/hunters-road-8-models|hunters-road-8-models]] · for 💻 Odysseus · open
 - [ ] [[Inbox/structures-4-mohknee|structures-4-mohknee]] · for 💻 Odysseus · open
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
-- [ ] [[Inbox/zfighter-heritage-beams-into-combos|zfighter-heritage-beams-into-combos]] · for 💻 Odysseus · open
 
 
 ## Being built
@@ -38,6 +37,7 @@ kanban-plugin: board
 
 - [ ] [[Inbox/underground-stoneborn-goblin-villages|underground-stoneborn-goblin-villages]] · codex · #2249 · in-review
 - [ ] [[Inbox/blastfx-2|blastfx-2]] · 💻 Odysseus · #2416 · in-review
+- [ ] [[Inbox/zfighter-heritage-beams-into-combos|zfighter-heritage-beams-into-combos]] · 💻 Odysseus · #2417 · in-review
 
 
 ## Needs Andy
