@@ -29,7 +29,7 @@ import net.minecraft.world.phys.Vec3;
  * whole-body pose ({@link WebPower#POSE}, {@code WebBodyPose}), which draws for anyone it's set on.
  * <ul>
  * <li>The backflip: Andy (2026-11-29): "backflip should be acquired with agility stat, and activated with a backward
- * dodge and jumping shortly after initiating the dodge". A backward dash (the dodge key with Back held, while locked on),
+ * dodge and jumping shortly after initiating the dodge". A backward dash (the dodge key with Back held),
  * then Jump within {@link #BACKFLIP_WINDOW} ticks, throws you up and over backwards, landing on your feet facing the
  * way you were. It is a dodge chained on the dash ({@link Dodge#chainOnBackDash}: the evasion window opens afresh). It's
  * yours at {@link #BACKFLIP_AGILITY} Agility (Kingdoms' attribute); the Backflip perk in Kingdoms' Freerun tree

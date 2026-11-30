@@ -299,7 +299,8 @@ public final class ZFighterComboPose {
 				// on through the move (let go, it finishes as it fades)
 				s[2]++;
 			}
-			if (player instanceof AbstractClientPlayer dasher && com.jaymospowers.client.compat.ComboClashClient.dashing(dasher)) {
+			if (player instanceof AbstractClientPlayer dasher && (com.jaymospowers.client.compat.ComboClashClient.dashing(dasher)
+				|| com.jaymospowers.client.stamina.EvadePose.holdsBody(dasher))) {
 				if (packed == null) {
 					s[5] = Float.NaN;
 				}

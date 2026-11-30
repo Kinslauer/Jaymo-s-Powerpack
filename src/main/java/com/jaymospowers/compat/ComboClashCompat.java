@@ -31,8 +31,8 @@ import net.minecraft.world.phys.Vec3;
  * <p>
  * Andy (2026-11-28): "their dash was too long, the dash i want should be quick and short, and holding the button should
  * extend it into the long roll". Its dash is cut to {@link #DASH_TICKS} ticks at {@link #DASH_SCALE} of its speed (about
- * 2.3 blocks, where its own went nearly 5), the tick it starts and before it moves anyone; held, our long roll takes over
- * from it ({@code stamina.Dodge#clashRoll}).
+ * 2.3 blocks, where its own went nearly 5), the tick it starts and before it moves anyone; It's the air's alone now: on the
+ * ground Alt is our own dodge ({@code stamina.Dodge}, {@link #dodged}).
  * <p>
  * Andy, the same day: "i like everything about except the air combos ... along with or enemy step for air combat". Its
  * air game is ours ({@code CombatManagerMixin}): every blow of its string counts as one on the ground (no hover in the
@@ -142,7 +142,6 @@ public final class ComboClashCompat {
 			Class<?> state = Class.forName("com.comboclash.combat.CombatState");
 			dashTicks = state.getField("dashTicks");
 			dashVec = state.getField("dashVec");
-			anim = Class.forName("com.comboclash.combat.CombatManager").getMethod("anim", LivingEntity.class, String.class);
 		} catch (ReflectiveOperationException | LinkageError e) {
 			JaymosPowers.LOGGER.warn("Couldn't reach Combo Clash's dash (a newer Combo Clash?); it keeps its own length", e);
 			return;
@@ -187,7 +186,6 @@ public final class ComboClashCompat {
 		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			JUMP_FINISHER.remove(handler.player.getUUID());
 			DASHED_FORWARD.remove(handler.player.getUUID());
-			BACK_DASHED.remove(handler.player.getUUID());
 			HELD_DOWN.remove(handler.player.getUUID());
 			HELD_JUMP.remove(handler.player.getUUID());
 			SWINGS.remove(handler.player.getUUID());
@@ -821,9 +819,6 @@ public final class ComboClashCompat {
 
 	/** Our forward and back dash's motions ({@code assets/jaymospowers/animations/clash_dash.json}, tools/gen_clash_dash.py). */
 	public static final String DASH_FRONT = "jaymospowers:dash_front", DASH_BACK = "jaymospowers:dash_back";
-	/** Server: when each player's last dash went, if it went back (the backflip is chained on it). */
-	private static final java.util.Map<java.util.UUID, Long> BACK_DASHED = new java.util.HashMap<>();
-
 	/**
 	 * From {@code CombatManagerMixin}: the motion Combo Clash is about to play for a dash, and the one it plays. Andy
 	 * (2026-11-29): dashes are "not very smooth other than the sidesteps and backflip". Its forward motion is 7 ticks and
@@ -838,36 +833,62 @@ public final class ComboClashCompat {
 		};
 	}
 
-	/** Whether {@code player} dashed back in Combo Clash's combat mode no more than {@code ticks} ago (server). */
-	public static boolean backDashed(ServerPlayer player, int ticks) {
-		Long at = BACK_DASHED.get(player.getUUID());
-		return at != null && player.level().getGameTime() - at <= ticks;
+	/** Whether Combo Clash has {@code player} stunned (server): the way out of that is its evasive. */
+	public static boolean clashStunned(ServerPlayer player) {
+		if (action == null || peek == null) {
+			return false;
+		}
+		try {
+			Object state = peek.invoke(null, player);
+			return state != null && (boolean)stunned.invoke(state, (long)now.invoke(null, player));
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return false;
+		}
 	}
 
-	/** A dash of Combo Clash's under way ends here (the backflip off it goes now): it pushes no further, and its motion eases out. */
-	public static void endDash(ServerPlayer player) {
-		BACK_DASHED.remove(player.getUUID());
-		if (peek == null || anim == null) {
+	/**
+	 * {@code player} dodges on the ground (our own dodge, in its dash's place): a swing of theirs under way ends, the string
+	 * keeping its place, and there's no wait before the next blow. {@code forward}: the blow after it is a lunge.
+	 */
+	public static void dodged(ServerPlayer player, boolean forward) {
+		if (action == null || peek == null) {
 			return;
 		}
 		try {
 			Object state = peek.invoke(null, player);
-			if (state != null) {
-				dashTicks.setInt(state, 0);
+			if (state == null) {
+				return;
 			}
-			anim.invoke(null, player, GIVE_WAY);
+			long at = (long)now.invoke(null, player);
+			if (action.get(state) == actionM1) {
+				giveWay(player);
+				cancelAction.invoke(state);
+			}
+			if (blocking.getBoolean(state)) {
+				blocking.setBoolean(state, false);
+			}
+			ClashMoveSet owner = owner(player);
+			SWINGS.remove(player.getUUID());
+			if (owner != null) {
+				owner.cancelled(player);
+			}
+			if (m1Ready.getLong(state) > at) {
+				m1Ready.setLong(state, at);
+			}
+			if (forward) {
+				DASHED_FORWARD.put(player.getUUID(), player.level().getGameTime());
+			}
 		} catch (ReflectiveOperationException | RuntimeException e) {
-			JaymosPowers.LOGGER.warn("Couldn't end Combo Clash's dash", e);
-			anim = null;
+			JaymosPowers.LOGGER.warn("Couldn't cancel Combo Clash's blow for a dodge", e);
+			action = null;
 		}
 	}
 
-	private static Method anim;
 	/** Combo Clash's own "stop the motion" clip name (its clients end whatever is playing on it). */
 	public static final String GIVE_WAY = "!give_way";
 
 	/** From {@code CombatManagerMixin}, as the dash call ends: a dash that went clears the wait before the next blow. */
-	public static void afterDash(ServerPlayer player, int dir) {
+	public static void afterDash(ServerPlayer player) {
 		if (action == null || peek == null) {
 			return;
 		}
@@ -879,10 +900,6 @@ public final class ComboClashCompat {
 			long at = (long)now.invoke(null, player);
 			if (m1Ready.getLong(state) > at) {
 				m1Ready.setLong(state, at);
-			}
-			BACK_DASHED.remove(player.getUUID());
-			if (dir == 1) {
-				BACK_DASHED.put(player.getUUID(), player.level().getGameTime());
 			}
 			if (!player.onGround()) {
 				// (Andy, 2026-11-29: "they can enemy step or air dash cancel and continue comboing from there")
