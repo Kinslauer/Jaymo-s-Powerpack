@@ -18957,3 +18957,10 @@ No in-game or multiplayer voice test performed. The player's eventual grab/abduc
   talk of the east names a neighbour within 48 blocks who went, and what they brought back.
 - Built; not booted or played. Not checked in game: seam frequency on a real Mohknee map, the cut beside a camp, MCA
   barbarians and the band side by side, the mixed raid party, the Interact button.
+
+## 0.14.57 (2026-11-30): Frostborn's beam comes with Blood Awakening, Emberborn's Kindle is a combo blow (#2417)
+
+- Blood Awakening unlocks a Frostborn's beam, a blow of the combo string (Jaymo's Powers). Kindle is one too, for every Emberborn from the start. The perk's text, the heritage text and the ice prison's say so.
+- With the day's ice prison spent, the hold says how long is left instead of firing the beam.
+- **Ember touch and Frost touch on the Magic screen**: Andy: "their utilities should be added to the magic screen. they get the utility before unlocking the awakening". An Emberborn lights, melts or starts a fire where they look; a Frostborn freezes still water for a moment and puts fires out. No class or perk needed: someone who casts nothing else opens the screen to that alone (`BloodTouch`).
+- Built; not played.
