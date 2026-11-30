@@ -1,18 +1,18 @@
 ---
-updated: 2026-11-30 06:09
+updated: 2026-11-30 09:46
 ---
 # Open PRs
 
-15 open, as of 2026-11-30 06:09. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+14 open, as of 2026-11-30 09:46. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#2209](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2209) Structures 1: siege camps spawn in groups; muster period; supply-dependent sieges; victor takes all
-- **Branch:** `claude/structures-1-siege-camps` · **Updated:** 2026-11-27 (2 days ago)
+- **Branch:** `claude/structures-1-siege-camps` · **Updated:** 2026-11-27 (3 days ago)
 - **Checks:** ✅ 5 passed
 - **Agent:** no agent note
 
 ## [#2216](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2216) Structures 5: faction table and relations
-- **Branch:** `claude/structures-5-faction-table` · **Updated:** 2026-11-27 (2 days ago)
+- **Branch:** `claude/structures-5-faction-table` · **Updated:** 2026-11-27 (3 days ago)
 - **Checks:** ✅ 5 passed
 - **Agent:** no agent note
 
@@ -22,7 +22,7 @@ Andy merges only on "merge", one at a time.
 - **Agent:** [[structures-6-stable-mine-farm]]
 
 ## [#2245](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2245) Hollow captains: 12 per player, own ladders, intersecting captains
-- **Branch:** `claude/hollow-captains-fix` · **Updated:** 2026-11-27 (2 days ago)
+- **Branch:** `claude/hollow-captains-fix` · **Updated:** 2026-11-27 (3 days ago)
 - **Checks:** ❌ failing: Build Kingdoms
 - **Agent:** [[hollow-captains-fix]]
 
@@ -66,11 +66,6 @@ Andy merges only on "merge", one at a time.
 - **Checks:** ✅ 5 passed
 - **Agent:** no agent note
 
-## [#2413](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2413) Crowd fights plan: Decisions, Lore and Andy's rulings
-- **Branch:** `claude/crowd-fights-plan-decisions` · **Updated:** 2026-11-30 (today)
-- **Checks:** ✅ 5 passed
-- **Agent:** no agent note
-
 ## [#2416](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2416) Blast effects 2: water splashes, grape and chain looks, shell embers, blasts under water
 - **Branch:** `claude/zen-tesla-uigimg` · **Updated:** 2026-11-30 (today)
 - **Checks:** ✅ 5 passed
@@ -79,4 +74,4 @@ Andy merges only on "merge", one at a time.
 ## [#2417](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2417) Frost-born beam and Emberborn Kindle: heritage unlocks in the combo
 - **Branch:** `claude/heritage-beams-combo` · **Updated:** 2026-11-30 (today)
 - **Checks:** ✅ 5 passed
-- **Agent:** no agent note
+- **Agent:** [[zfighter-heritage-beams-into-combos]]
