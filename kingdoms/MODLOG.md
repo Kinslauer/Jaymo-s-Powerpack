@@ -18827,3 +18827,9 @@ No in-game or multiplayer voice test performed. The player's eventual grab/abduc
   walking helpers shared with the urn), `JaymosKingdoms`. Assets: `ash_urn` blockstate, model (vanilla terracotta and
   smooth stone textures), item, loot table and lang.
 - Built; not played.
+
+## 0.14.46 (2026-11-30): Backflip perk text: Jump after a back dodge, or 20 Agility (#2405)
+
+- The Backflip perk's description and story hint 206 say how the backflip goes now (dodge backwards, then Jump) and
+  that 20 Agility gives it without the perk (Jaymo's Powers' `Acrobatics.BACKFLIP_AGILITY`).
+- Built; not played.
