@@ -4,20 +4,19 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-11-30 09:48). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-30 04:52). Don't edit. -->
 
 ## Waiting for a bot
 
+- [ ] [[Inbox/hunters-road-3|hunters-road-3]] · for ☁️ Cloud · open
 - [ ] [[Inbox/black-panther-k1|black-panther-k1]] · for 💻 Odysseus · open
 - [ ] [[Inbox/black-panther-p1|black-panther-p1]] · for 💻 Odysseus · open
 - [ ] [[Inbox/black-panther-r1|black-panther-r1]] · for 💻 Odysseus · open
 - [ ] [[Inbox/bleed-out-coma|bleed-out-coma]] · for 💻 Odysseus · open
 - [ ] [[Inbox/bleed-out-npc-items|bleed-out-npc-items]] · for 💻 Odysseus · open
 - [ ] [[Inbox/blood-awakening-per-blood-build|blood-awakening-per-blood-build]] · for 💻 Odysseus · open
-- [ ] [[Inbox/hunters-road-3|hunters-road-3]] · for ☁️ Cloud · open
 - [ ] [[Inbox/hunters-road-5-models|hunters-road-5-models]] · for 💻 Odysseus · open
 - [ ] [[Inbox/hunters-road-8-models|hunters-road-8-models]] · for 💻 Odysseus · open
-- [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 
 
 ## Being built
@@ -29,6 +28,7 @@ kanban-plugin: board
 - [ ] [[Inbox/structures-5-faction-table|structures-5-faction-table]] · for 💻 Odysseus · #2216 · changes · fixing review notes
 - [ ] [[Inbox/structures-6-stable-mine-farm|structures-6-stable-mine-farm]] · for 💻 Odysseus · #2217 · changes · fixing review notes
 - [ ] [[Inbox/structures-4-mohknee|structures-4-mohknee]] · 💻 Odysseus · claimed
+- [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · 💻 Odysseus · claimed
 - [ ] [[Agents/butterfingers-patch-1|butterfingers-patch-1]] · 💻 Odysseus · running
 - [ ] [[Agents/costume-rig-overhaul|costume-rig-overhaul]] · 💻 Odysseus · running
 
@@ -42,6 +42,12 @@ kanban-plugin: board
 
 ## Needs Andy
 
+- [ ] [[Inbox/hunters-road-10|hunters-road-10]] · ☁️ Cloud · blocked
+- [ ] [[Inbox/hunters-road-11|hunters-road-11]] · ☁️ Cloud · blocked
+- [ ] [[Inbox/hunters-road-5|hunters-road-5]] · ☁️ Cloud · blocked
+- [ ] [[Inbox/hunters-road-8|hunters-road-8]] · ☁️ Cloud · blocked
+- [ ] [[Inbox/hunters-road-9|hunters-road-9]] · ☁️ Cloud · blocked
+- [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for ☁️ Cloud · blocked
 - [ ] [[Inbox/black-panther-k2|black-panther-k2]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/black-panther-k3|black-panther-k3]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/black-panther-k4|black-panther-k4]] · for 💻 Odysseus · blocked
@@ -65,12 +71,6 @@ kanban-plugin: board
 - [ ] [[Inbox/blastfx-3|blastfx-3]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/blastfx-4|blastfx-4]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/blastfx-5|blastfx-5]] · for 💻 Odysseus · blocked
-- [ ] [[Inbox/hunters-road-10|hunters-road-10]] · ☁️ Cloud · blocked
-- [ ] [[Inbox/hunters-road-11|hunters-road-11]] · ☁️ Cloud · blocked
-- [ ] [[Inbox/hunters-road-5|hunters-road-5]] · ☁️ Cloud · blocked
-- [ ] [[Inbox/hunters-road-8|hunters-road-8]] · ☁️ Cloud · blocked
-- [ ] [[Inbox/hunters-road-9|hunters-road-9]] · ☁️ Cloud · blocked
-- [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for ☁️ Cloud · blocked
 - [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
 - [ ] [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]] · 💻 Odysseus · stalled
 
@@ -78,14 +78,14 @@ kanban-plugin: board
 ## Done
 
 **Complete**
-- [x] [[Inbox/Done/zfighter-gaps-9-afterlife-tourneys|zfighter-gaps-9-afterlife-tourneys]]
-- [x] [[Inbox/Done/zfighter-gaps-8-raids|zfighter-gaps-8-raids]]
-- [x] [[Inbox/Done/zfighter-gaps-7-bosses|zfighter-gaps-7-bosses]]
-- [x] [[Inbox/Done/zfighter-gaps-6-items-wishes|zfighter-gaps-6-items-wishes]]
-- [x] [[Inbox/Done/zfighter-gaps-5-training|zfighter-gaps-5-training]]
-- [x] [[Inbox/Done/zfighter-gaps-4-forms|zfighter-gaps-4-forms]]
-- [x] [[Inbox/Done/zfighter-gaps-3-techniques|zfighter-gaps-3-techniques]]
-- [x] [[Inbox/Done/zfighter-gaps-2-power|zfighter-gaps-2-power]]
+- [x] [[Inbox/Done/royal-ash-urn|royal-ash-urn]]
+- [x] [[Inbox/Done/gore-6-ash-unmaking|gore-6-ash-unmaking]]
+- [x] [[Inbox/Done/gore-5-living-guts|gore-5-living-guts]]
+- [x] [[Inbox/Done/gore-4-head-to-toe-split|gore-4-head-to-toe-split]]
+- [x] [[Inbox/Done/changeling-voice-mimic|changeling-voice-mimic]]
+- [x] [[Inbox/Done/scavenger-empty-meat-particle-crash|scavenger-empty-meat-particle-crash]]
+- [x] [[Inbox/Done/block-choice-box|block-choice-box]]
+- [x] [[Inbox/Done/wrist-table-ui-mockup|wrist-table-ui-mockup]]
 
 
 %% kanban:settings
