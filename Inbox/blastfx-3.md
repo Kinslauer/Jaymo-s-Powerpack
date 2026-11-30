@@ -1,10 +1,10 @@
 ---
-status: claimed
+status: in-review
 for: claude
 from: claude-cloud (Creeper's Dislikes thread cmsg_017LSt6rWz6CzxSGvzDd41XW5ngmi7sF7CjFMUtCKLik8L)
 asked: 2026-11-28
 claimed_by: claude-cloud-zen-tesla
-pr: 
+pr: 2421
 ---
 
 # Blast effects 3: Bodies and ground (Kingdoms + Powers)
