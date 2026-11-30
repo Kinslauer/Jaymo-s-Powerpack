@@ -10104,3 +10104,10 @@ strongest forms".
 
 - The dodge rebuild and the heavies that fire on release each built alone and not together (a Combo Clash lookup one removed and
   the other used). Put back; nothing plays differently. `compat/ComboClashCompat`.
+
+## 0.29.14 (2026-11-30): The landing roll works in combat mode (#2441)
+
+- In combat mode Alt in the air was always Combo Clash's air dash, so nobody could roll out of a fall. Now, falling far enough to be
+  hurt and within half a second of the ground, Alt is the landing roll (or the safety tap with no direction held). A foe in your air
+  combo beside you keeps it the air dash, and so does a short hop. `client/stamina/DodgeClient` (`landingSoon`).
+- Built; not played.
