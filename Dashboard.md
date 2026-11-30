@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-11-30 10:28). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-30 05:32). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -42,12 +42,15 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-8 waiting for a bot, 7 being built, 3 in review: see [[Kanban]].
+8 waiting for a bot, 7 being built, 1 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2426 Severed limbs lie flat and come up with one click (Powers, 2026-11-30)
+- [ ] #2425 Holding someone draws its bar; speed widens the view half as much (Powers, 2026-11-30)
+- [ ] #2424 Time Flow loops; the evasive breaks it (Powers, 2026-11-30)
 - [ ] #2421 Blast effects 3: the shockwave lifts bodies, big blasts concuss, shells throw blocks (Kingdoms, 2026-11-30)
 - [ ] #2420 villagers moving away: one horse, and a steady walk (Kingdoms, 2026-11-30)
 - [ ] #2419 Time Flow: your guard key over every attacker (Powers, 2026-11-30)
@@ -105,10 +108,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2356 Hunter's Road 4 - the drowned, hags and fog models, textures and animations (Kingdoms, 2026-11-28)
 - [ ] #2355 armless mobs and NPCs stop hand and weapon attacks (Powers, 2026-11-28)
 - [ ] #2354 Shift + Left Alt zooms again, and never dashes in Combo Clash's combat mode (Powers, 2026-11-28)
-- [ ] #2353 cannon, mortar and mangonel hit effects (Kingdoms, 2026-11-28)
-- [ ] #2352 Smoother blood on your screen (Powers, 2026-11-28)
-- [ ] #2351 Rig Octo Core: the tendrils' controls, Core Only, a full fold, hidden plates come off (Powers, 2026-11-28)
-- …and 769 older ones.
+- …and 772 older ones.
 
 ## Health
 
