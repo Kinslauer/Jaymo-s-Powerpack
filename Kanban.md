@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-11-30 00:07). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-29 19:51). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -38,12 +38,7 @@ kanban-plugin: board
 
 ## In review
 
-- [ ] [[Inbox/changeling-voice-mimic|changeling-voice-mimic]] · codex · #2248 · in-review
-- [ ] [[Inbox/gore-4-head-to-toe-split|gore-4-head-to-toe-split]] · 💻 Odysseus · #2396 · in-review
-- [ ] [[Inbox/gore-5-living-guts|gore-5-living-guts]] · 💻 Odysseus · #2398 · in-review
 - [ ] [[Inbox/underground-stoneborn-goblin-villages|underground-stoneborn-goblin-villages]] · codex · #2249 · in-review
-- [ ] [[Inbox/gore-6-ash-unmaking|gore-6-ash-unmaking]] · 💻 Odysseus · #2400 · in-review
-- [ ] [[Inbox/royal-ash-urn|royal-ash-urn]] · 💻 Odysseus · #2401 · in-review
 
 
 ## Needs Andy
@@ -84,14 +79,14 @@ kanban-plugin: board
 ## Done
 
 **Complete**
+- [x] [[Inbox/Done/royal-ash-urn|royal-ash-urn]]
+- [x] [[Inbox/Done/gore-6-ash-unmaking|gore-6-ash-unmaking]]
+- [x] [[Inbox/Done/gore-5-living-guts|gore-5-living-guts]]
+- [x] [[Inbox/Done/gore-4-head-to-toe-split|gore-4-head-to-toe-split]]
+- [x] [[Inbox/Done/changeling-voice-mimic|changeling-voice-mimic]]
+- [x] [[Inbox/Done/scavenger-empty-meat-particle-crash|scavenger-empty-meat-particle-crash]]
+- [x] [[Inbox/Done/block-choice-box|block-choice-box]]
 - [x] [[Inbox/Done/wrist-table-ui-mockup|wrist-table-ui-mockup]]
-- [x] [[Inbox/Done/villager-dialogue-talk|villager-dialogue-talk]]
-- [x] [[Inbox/Done/village-mods-9-own-company|village-mods-9-own-company]]
-- [x] [[Inbox/Done/village-mods-8-swamp-goblins|village-mods-8-swamp-goblins]]
-- [x] [[Inbox/Done/village-mods-7-ctov-tidal-towns|village-mods-7-ctov-tidal-towns]]
-- [x] [[Inbox/Done/village-mines-job-buildings|village-mines-job-buildings]]
-- [x] [[Inbox/Done/varasuchus-geckolib|varasuchus-geckolib]]
-- [x] [[Inbox/Done/vanilla-plus-l-carts-check|vanilla-plus-l-carts-check]]
 
 
 %% kanban:settings
