@@ -1,5 +1,5 @@
 ---
-status: review
+status: done
 task: Clip bugs (2026-11-30): NPC pathing, talk wheel/strikes/facing, captives near home, red GeckoLib corpses
 branch: claude/clip-bugs-talk-path-captive
 with: Claude Code (stopped at its 5-hour limit), finished by Antigravity
@@ -25,3 +25,6 @@ owns:
 - Pathing: villagers going home or to work, and folk out of a fight, break a wall up to 2 thick, set a step, or lay a plank where their path stops short. Blocks taken from buildings are put back. Shelter is only picked where they can walk to.
 - Corpses: GeckoLib mobs' corpses keep their own colours.
 - Kingdoms and Kitchen build, and pr_checks passes. Not played in game.
+
+## Notes
+- 2026-11-30 21:04 PR #2436 is merged into master; moved to Agents/Done.
