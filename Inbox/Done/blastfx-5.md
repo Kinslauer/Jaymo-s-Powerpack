@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 for: claude
 from: claude-cloud (Creeper's Dislikes thread cmsg_017LSt6rWz6CzxSGvzDd41XW5ngmi7sF7CjFMUtCKLik8L)
 asked: 2026-11-28
@@ -18,3 +18,4 @@ pr: 2434
 - ON HOLD: opens when blastfx-4 merges (one at a time on Kingdoms; no parallel merges on one mod).
 - 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
 - 2026-11-30 15:01 2026-11-30 blastfx-4 merged (#2431): opened.
+- 2026-11-30 15:27 PR #2434 is merged into master; moved to Inbox/Done.

@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: blastfx-5
 branch: claude/zen-tesla-uigimg
 with: 
@@ -21,3 +21,6 @@ owns:
 ## Notes
 - Lore placement added to Lore.md as (new), next to "Sulphur and saltpetre", for Andy to approve.
 - Built; not played.
+
+## Done
+Merged as #2434 (2026-11-30). Sticky charge, powder maker, sweet powder. All five blast effects patches merged. Not played.
