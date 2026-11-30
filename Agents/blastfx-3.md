@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: blastfx-3
 branch: claude/zen-tesla-uigimg
 with: 
@@ -21,3 +21,6 @@ owns:
 ## Notes
 - No Powers change: TerrainReturn never covered cannon craters.
 - Pre-existing gap flagged on the PR: cannon craters aren't noted in BlastMend/Craters; only thrown blocks are.
+
+## Done
+Merged as #2421 (2026-11-30). Shockwave lift, blast concussion, shell-thrown blocks, one ringing per player, wild craters no longer heal, warded craters mend themselves (WardMend). Not played.
