@@ -9679,14 +9679,14 @@ strongest forms".
 - Built; not played. Not seen in game: the uniforms on MCA bodies, slim arms, the first-person sleeves, armour stands
   and corpses (they all go through the same draw), and the Rig's Forge paints over the new sheets.
 
-## 0.28.78 (2026-11-29): costume pieces - a pointed hood, a Scarlet Spider web mask, battle armour on the weighted gi (#2388)
+## 0.28.78 (2026-11-29): costume pieces - a pointed hood, a big-eyed web mask, battle armour on the weighted gi (#2388)
 
 - **The Peaked Hood is now the Pointed Hood**: Kingdoms' harness hood made a costume piece, deep enough to go over a
   helm, the face open in a shadowed rim, pleated cloth, its point hanging down behind and a short cape over the
   shoulders, all in the costume's primary.
 - **The Web Mask** loses its webbing (Andy: it looked like a cross): a plain mask in the primary with two big white
-  lenses swept up at the outside and narrowing toward the nose, in thick black rims, like the Scarlet Spider's.
-- **The Weighted Gi is battle armour now** (Andy: "more like saiyan battle armor"): a fitted undersuit in the primary,
+  lenses swept up at the outside and narrowing toward the nose, in thick black rims.
+- **The Weighted Gi is battle armour now** (Andy: made into battle armour): a fitted undersuit in the primary,
   a hard chest plate rounded over the chest in the secondary, shoulder straps and a banded skirt of plates at the waist
   in the trim, long gloves and tall boots in the secondary with trim toe caps. The emblem sits on the plate.
 - Classes: `tools/costume_gen/masks.py`, `tools/costume_gen/cuts.py`, `CostumeModels.emblemLift` (writes `CostumeMesh` and the sheets).
@@ -9730,3 +9730,21 @@ strongest forms".
   show. Nothing stands out from the hood: it's all on its own front.
 - Classes: `tools/costume_gen/masks.py` (the sheets and `CostumeMesh`).
 - Built; not played.
+
+## 0.28.82 (2026-11-30): Butterfingers joins the pack, hidden like TaCZ (machines for the future's survivors) (#2402)
+
+- **Butterfingers** 0.8.7 (mod id `vectorbots`, by **VECTOR**, custom EULA; shipped as the untouched jar fetched from
+  curseforge.com/minecraft/mc-mods/butterfingers, credited to VECTOR on the pack page): sentry turrets, missile batteries,
+  Spider Quads and Nightjars, the Cradle mechs, security cameras, servo arms, crop bots, an armoured train and monorail, and
+  the UDF Combat Jacket. They belong to the Los Perrito survivors of the Chrono future, who come later
+  (`docs/Butterfingers-Faction-Plan.md`).
+- **Not in creative or JEI at all**, like TaCZ: its tab isn't shown, none of its items are in any tab or the search, and
+  JEI shows none of its items or recipes (`compat/ButterfingersFuture`, `client/jei/ButterfingersHiddenJei`).
+- **Faction-only machines can't be crafted**: the Cradles, Nightjars, Spider Quad Mortar, train, monorail, stations and
+  relays, Control Pod, Terminal, Proximity Mine, Longhammer, Longknife, the Combat Jacket with its ammo and upgrades, and
+  the machine kits. Players get them from the survivors (later). The Sentry Turret, Missile Battery, Spider Quad, cameras
+  and monitor, Servo Arm and Crop Bot keep Butterfingers' own recipes; they can still be crafted outside the future for
+  now (future-only crafting comes later). Dropped through `tinkering/Uncraftable`.
+- Its jar was read (ids, how its machines pick targets, which mobs can crew them, its recipes and config) and written into
+  the plan under "What the jar says".
+- Not played.
