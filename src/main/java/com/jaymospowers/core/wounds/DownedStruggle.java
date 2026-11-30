@@ -72,7 +72,7 @@ public final class DownedStruggle {
 	 * (0.21.49) Andy: "the bleeding can hold up to two cuts by holding still. any others will still bleed. taking into
 	 * account each bleeding entity's mB". Lying still in bed a downed player holds this many open cuts shut (no blood lost
 	 * from them); every other cut pours as a downed body does, each its own share ({@code BleedOut}, by the body's own
-	 * blood). Moving, every cut bleeds. Their blood run dry, they pass out where they lie.
+	 * blood). Moving, every cut bleeds. Their blood run dry, they lie on the brink ({@link BleedComa}).
 	 */
 	public static final int HELD_CUTS = 2;
 	/** The most they may shift in a second (blocks, squared) and still be holding still (as {@link Resting}'s). */
@@ -200,12 +200,18 @@ public final class DownedStruggle {
 
 	// ---- the bed ---------------------------------------------------------------------------------------------------------
 
-	private static void intoBed(ServerLevel level, ServerPlayer player, BlockPos pos, BlockState state) {
-		// the middle of the bed, both halves: its foot half points along FACING to the head
+	/** Where a body lies on the bed at {@code pos}: the middle of both halves, on top. */
+	static Vec3 bedSpot(BlockPos pos, BlockState state) {
+		// its foot half points along FACING to the head
 		Direction facing = state.getValue(AbstractBedBlock.FACING);
 		boolean head = state.getValue(AbstractBedBlock.PART) == net.minecraft.world.level.block.state.properties.BedPart.HEAD;
 		Direction toOther = head ? facing.getOpposite() : facing;
-		Vec3 spot = Vec3.atBottomCenterOf(pos).add(toOther.getStepX() * 0.5, BED_TOP, toOther.getStepZ() * 0.5);
+		return Vec3.atBottomCenterOf(pos).add(toOther.getStepX() * 0.5, BED_TOP, toOther.getStepZ() * 0.5);
+	}
+
+	private static void intoBed(ServerLevel level, ServerPlayer player, BlockPos pos, BlockState state) {
+		Direction facing = state.getValue(AbstractBedBlock.FACING);
+		Vec3 spot = bedSpot(pos, state);
 		if (Carry.carrierOf(player) instanceof ServerPlayer carrier) {
 			Carry.slip(carrier);
 		}
@@ -296,11 +302,10 @@ public final class DownedStruggle {
 			rest.last = player.position();
 			hold(player, rest.still ? held(player) : 0);
 		}
-		if (com.jaymospowers.core.blood.BleedOut.left(player) <= 0.01F) {
-			// bled dry in bed: out cold where they lie
+		if (BleedComa.holds(player)) {
+			// bled dry in bed: out cold where they lie, on the brink ({@link BleedComa}); a bed won't keep them
 			RESTS.remove(player.getUUID());
 			hold(player, 0);
-			player.setAttached(Downed.OUT, true);
 			return false;
 		}
 		// in bed: the wounds' clock held at the end of the adrenaline, so they don't bleed out toward passing out (only
