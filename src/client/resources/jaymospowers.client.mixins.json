@@ -125,6 +125,7 @@
 		"BeamCinematicCameraMixin",
 		"UltimateCinematicCameraMixin",
 		"UltimateCinematicFovMixin",
+		"SpeedFovMixin",
 		"ZoomFovMixin",
 		"ZoomMouseMixin",
 		"CarryFirstPersonMixin",
