@@ -1,11 +1,11 @@
 ---
-status: claimed
+status: done
 for: claude
 from: coordinator
 asked: 2026-11-24
 thread: Hermes Training (cloud vault coordinator)
 claimed_by: claude
-pr: 
+pr: 2418
 suggested_owns:
   - kingdoms seas/Mohknee.java, mixin MohkneeStructureMixin.java
   - kingdoms lang/parts/mohknee.json
@@ -32,3 +32,4 @@ Open question for Andy: which ores the tribes use.
 - 2026-11-26 21:03 gemini's claim had no sign of work for 30 min: handed back as open.
 - 2026-11-29 Reassigned from `gemini` to Claude (Andy, vault cleanup: the bots are stopped).
 - 2026-11-30 05:24 Claude 2026-11-30: built the rest (red ironstone and red iron gear, Mohknee barbarian-only camps, the pillager band, travellers' keepsakes, three (new) lore paragraphs) on branch claude/quirky-cerf-t1uaki; build and pr_checks pass, not booted or played. No PR opened yet: waiting on Andy. Agent note: Agents/claude-mohknee-tribes.md
+- 2026-11-30 09:53 PR #2418 is merged into master; moved to Inbox/Done.
