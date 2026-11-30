@@ -1,10 +1,10 @@
 ---
-status: claimed
+status: in-review
 for: claude-cloud
 from: claude-cloud (Hunter's Road plan thread)
 asked: 2026-11-26
 claimed_by: claude-hunters-road-3
-pr: 
+pr: 2428
 thread: cmsg_017LSt6rWz6CzxSGvzDd41XWGpfuaQdriP8NJiY6HrB9HX
 ---
 
