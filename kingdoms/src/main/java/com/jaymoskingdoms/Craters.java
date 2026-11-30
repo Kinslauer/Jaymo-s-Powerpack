@@ -30,7 +30,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
 /**
- * Craters heal in the wild (village mods patch 2, ideas from Guard Villagers' mending; our own code). A blast away from any settlement
+ * No longer fed (Andy, 2026-11-30: mending is only for the great ultimates): {@link BlastMend} marks no new cells, and the
+ * cells marked before still heal out as below.
+ * <p>Craters heal in the wild (village mods patch 2, ideas from Guard Villagers' mending; our own code). A blast away from any settlement
  * leaves the soft ground it took (dirt, grass, podzol, mud: never stone or ore, which stay as they were left) marked, and the land
  * mends it over a few days in three stages ({@link #STAGE_TICKS} each): <b>dirt</b> back into the hole (from the bottom up, onto
  * firm ground), <b>grass</b> over the dirt, then <b>sprouts</b> (short grass, or the flower already growing nearby). Run from

@@ -32,7 +32,7 @@ import org.jspecify.annotations.Nullable;
  * chest's masons).</li>
  * </ul>
  * Blocks that hold things (chests, signs, beds) and anything with no item to put back are never noted; a hole someone else filled
- * is forgotten.
+ * is forgotten. A blast away from any settlement is not noted at all: its crater stays.
  */
 public final class BlastMend {
 	/** What the town pays out of its treasury for each block of a player's blast it mends, and the most holes kept for a settlement. */
@@ -82,7 +82,8 @@ public final class BlastMend {
 		BlockPos at = BlockPos.containing(center);
 		Faction f = level == Factions.level(server) ? Factions.around(server, level, at, Upkeep.NOTE_RADIUS) : null;
 		if (f == null || f.fallen()) {
-			Craters.mark(level, targets);
+			// away from any settlement the hole stays: the wild doesn't heal a blast's crater (Andy, 2026-11-30: mending is only
+			// for the great ultimates, a meteor's craters; Craters still finishes the cells marked before)
 			return;
 		}
 		if (siege(level, center)) {

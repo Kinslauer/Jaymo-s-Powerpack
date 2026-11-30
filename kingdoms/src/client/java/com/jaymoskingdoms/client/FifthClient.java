@@ -17,6 +17,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
@@ -31,7 +32,8 @@ import net.minecraft.world.phys.Vec3;
  * {@code LockedActionsMixin}); the eyes stay free.</li>
  * <li><b>Frightened</b>: motion toward what scares you is cut to a crawl, and while it is in view the aim shakes.</li>
  * <li><b>Poisoned</b>: the hands shake, a little ({@link #POISON_SHAKE}).</li>
- * <li><b>Deafened</b>: every sound goes muffled ({@code SoundEngineMixin}) under a high thin whine that fades with it.</li>
+ * <li><b>Deafened</b>: every sound goes muffled ({@code SoundEngineMixin}) under a high thin whine that fades with it. With
+ * Jaymo's Powers ringing the ears too, only one of the two ringings plays on ({@link #BOTH_TICKS}).</li>
  * <li>The shove key (default Insert), pressed to shove or trip ({@link Shoves}).</li>
  * </ul>
  */
@@ -47,9 +49,18 @@ public final class FifthClient {
 	static final int RECOVER = 60;
 	/** The whine's volume at the deepest. */
 	static final float WHINE = 0.1F;
+	/**
+	 * Jaymo's Powers rings the ears too, after a blast right beside you (its {@code blast.ring}). Only one ringing wins
+	 * (Andy, 2026-11-30): for half of all players the ring, and the whine sounds only for its first {@link #BOTH_TICKS};
+	 * for the other half the whine, and the ring is cut off after as long. Which half is fixed for each player.
+	 */
+	static final int BOTH_TICKS = 30;
+	static final Identifier POWERS_RING = Identifier.fromNamespaceAndPath("jaymospowers", "blast.ring");
 
 	private static KeyMapping shoveKey;
 	private static Whine whine;
+	/** When Powers' ring last started (game time, -1 none), and until when the whine keeps quiet for it. */
+	private static long ringAt = -1L, hushedUntil;
 
 	private FifthClient() {
 	}
@@ -72,6 +83,8 @@ public final class FifthClient {
 	private static void clear() {
 		Afflictions.clientLocked = false;
 		Afflictions.clientDeafUntil = 0L;
+		ringAt = -1L;
+		hushedUntil = 0L;
 		Afflictions.clientFearSource = -1;
 		Afflictions.clientFearUntil = 0L;
 	}
@@ -85,6 +98,11 @@ public final class FifthClient {
 	public static float muffle(SoundInstance sound) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.level == null || sound instanceof Whine) {
+			return 1.0F;
+		}
+		if (POWERS_RING.equals(sound.getIdentifier())) {
+			// Powers' ring is itself the ringing: noted for the hand-off below, never muffled
+			ringAt = mc.level.getGameTime();
 			return 1.0F;
 		}
 		long left = Afflictions.clientDeafUntil - mc.level.getGameTime();
@@ -113,7 +131,19 @@ public final class FifthClient {
 		if (player.hasEffect(MobEffects.POISON)) {
 			shake(player, POISON_SHAKE);
 		}
-		if (now < Afflictions.clientDeafUntil && (whine == null || whine.isStopped())) {
+		if (ringAt >= 0L && now - ringAt >= BOTH_TICKS) {
+			// both have rung together long enough: one of them stops
+			ringAt = -1L;
+			if (now >= Afflictions.clientDeafUntil) {
+				// (not deafened here: the ring is the only ringing, and plays out)
+			} else if (ringWins(player)) {
+				// (the whine sees it's hushed on its next tick and stops)
+				hushedUntil = Afflictions.clientDeafUntil;
+			} else {
+				mc.getSoundManager().stop(POWERS_RING, null);
+			}
+		}
+		if (now < Afflictions.clientDeafUntil && Afflictions.clientDeafUntil > hushedUntil && (whine == null || whine.isStopped())) {
 			whine = new Whine();
 			mc.getSoundManager().play(whine);
 		}
@@ -122,6 +152,11 @@ public final class FifthClient {
 				ClientPlayNetworking.send(new Shoves.Press());
 			}
 		}
+	}
+
+	/** Whether Powers' ring wins over the whine for {@code player} (half of all players, fixed for each). */
+	static boolean ringWins(LocalPlayer player) {
+		return (player.getUUID().getLeastSignificantBits() & 1L) == 0L;
 	}
 
 	/** Takes most of the way {@code player} is moving toward {@code scare}. */
@@ -164,7 +199,7 @@ public final class FifthClient {
 				return;
 			}
 			long left = Afflictions.clientDeafUntil - mc.level.getGameTime();
-			if (left <= 0L) {
+			if (left <= 0L || Afflictions.clientDeafUntil <= hushedUntil) {
 				this.stop();
 				return;
 			}
