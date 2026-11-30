@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-11-30 04:53). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-30 04:54). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -26,9 +26,9 @@ kanban-plugin: board
 - [ ] [[Inbox/structures-1-siege-camps|structures-1-siege-camps]] · for 💻 Odysseus · #2209 · changes · fixing review notes
 - [ ] [[Inbox/structures-5-faction-table|structures-5-faction-table]] · for 💻 Odysseus · #2216 · changes · fixing review notes
 - [ ] [[Inbox/structures-6-stable-mine-farm|structures-6-stable-mine-farm]] · for 💻 Odysseus · #2217 · changes · fixing review notes
+- [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · 💻 Odysseus · claimed
 - [ ] [[Inbox/bleed-out-coma|bleed-out-coma]] · 💻 Odysseus · claimed
 - [ ] [[Inbox/bleed-out-npc-items|bleed-out-npc-items]] · 💻 Odysseus · claimed
-- [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · 💻 Odysseus · claimed
 - [ ] [[Agents/butterfingers-patch-1|butterfingers-patch-1]] · 💻 Odysseus · running
 - [ ] [[Agents/costume-rig-overhaul|costume-rig-overhaul]] · 💻 Odysseus · running
 
@@ -85,7 +85,6 @@ kanban-plugin: board
 - [x] [[Inbox/Done/gore-4-head-to-toe-split|gore-4-head-to-toe-split]]
 - [x] [[Inbox/Done/changeling-voice-mimic|changeling-voice-mimic]]
 - [x] [[Inbox/Done/scavenger-empty-meat-particle-crash|scavenger-empty-meat-particle-crash]]
-- [x] [[Inbox/Done/block-choice-box|block-choice-box]]
 
 
 %% kanban:settings
