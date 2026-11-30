@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: hud-declutter
 branch: claude/hud-declutter
 with: 
@@ -21,3 +21,4 @@ owns:
 ## Notes
 - New HudZones zone TOP; the same edit in all three copies. Not played.
 - Grew to one stamina bar, poise pips, visible enemy blocks and a cure for drowned lungs. PR 2433.
+- 2026-11-30 11:29 PR #2433 is merged into master; moved to Agents/Done.
