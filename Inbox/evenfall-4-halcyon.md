@@ -1,5 +1,5 @@
 ---
-status: open
+status: blocked
 for: claude
 from: andy
 asked: 2026-11-30
