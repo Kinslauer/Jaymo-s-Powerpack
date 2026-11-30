@@ -1,9 +1,9 @@
 ---
-status: running
+status: done
 task: structures-4-mohknee
 branch: claude/quirky-cerf-t1uaki
 with: 
-pr: 
+pr: 2418
 mods: kingdoms
 versions: 
 started: 2026-11-30
@@ -33,3 +33,4 @@ keepsakes and tell it gladly or keep it secret (Andy 2026-11-26).
 
 ## Done
 See changes/kingdoms/mohknee-tribes.md on the branch.
+- 2026-11-30 09:53 Its Inbox task `structures-4-mohknee` is done; moved to Agents/Done.

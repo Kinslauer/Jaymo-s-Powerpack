@@ -1,14 +1,18 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-11-30 09:53). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-30 04:54). Don't edit. -->
 # Vault health
 
 Problems in the live notes, found on every sync. Nothing here is fixed by itself: whoever reads it (the coordinator's hourly check, a bot, Andy) fixes the note, and the line goes away on the next sync. `python tools/vault_sync.py --health` prints the same list.
 
-**2 problems.**
+**3 problems.**
 
 ## Stalled agent notes
 
 - [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]]: stalled, last change 2026-11-29. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 
+## Agent notes whose task is done
+
+- [[Agents/codex-mohknee-ores|codex-mohknee-ores]]: still `blocked`, but its task `structures-4-mohknee` is in Inbox/Done/.
+
 ## Questions waiting on Andy
 
-- [[Inbox/lore-quill-rewrite|lore-quill-rewrite]]: blocked since 2026-11-26: 2026-11-25 11:01 PM: Approved cleanup: excluded from automatic bot pickup, reserved for cloud Claude. Existing Lore-rewritten.md and backup do not establish co…
+- [[Inbox/lore-quill-rewrite|lore-quill-rewrite]]: blocked since 2026-11-25: 2026-11-25 11:01 PM: Approved cleanup: excluded from automatic bot pickup, reserved for cloud Claude. Existing Lore-rewritten.md and backup do not establish co…
