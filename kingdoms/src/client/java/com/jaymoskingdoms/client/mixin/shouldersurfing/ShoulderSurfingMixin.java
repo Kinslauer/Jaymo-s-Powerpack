@@ -18,14 +18,14 @@ import org.spongepowered.asm.mixin.injection.At;
 abstract class ShoulderSurfingMixin {
 	@WrapOperation(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;setXRot(F)V"), require = 0)
 	private void jaymoskingdoms$freeReinPitch(LocalPlayer player, float pitch, Operation<Void> original) {
-		if (!FreeReinClient.on()) {
+		if (!FreeReinClient.on() && !com.jaymoskingdoms.client.DialogueCinematic.on()) {
 			original.call(player, pitch);
 		}
 	}
 
 	@WrapOperation(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;setYRot(F)V"), require = 0)
 	private void jaymoskingdoms$freeReinYaw(LocalPlayer player, float yaw, Operation<Void> original) {
-		if (!FreeReinClient.on()) {
+		if (!FreeReinClient.on() && !com.jaymoskingdoms.client.DialogueCinematic.on()) {
 			original.call(player, yaw);
 		}
 	}

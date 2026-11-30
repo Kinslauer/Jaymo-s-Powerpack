@@ -39,8 +39,8 @@ abstract class TalkClickMixin {
 		}
 	}
 
-	/** Whether a talk's line is up waiting for a click with no screen open. */
+	/** Whether a click now is the talk's, with no screen open ({@link DialogueCinematic#holdsClicks}). */
 	private boolean jaymoskingdoms$line() {
-		return ((Minecraft)(Object)this).gui.screen() == null && DialogueCinematic.awaitingClick();
+		return DialogueCinematic.holdsClicks();
 	}
 }

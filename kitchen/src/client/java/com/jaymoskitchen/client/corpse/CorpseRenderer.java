@@ -428,7 +428,13 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
 			}
 		}
 		try {
-			return renderer.createRenderState(body, partialTicks);
+			EntityRenderState made = renderer.createRenderState(body, partialTicks);
+			if (made instanceof com.geckolib.renderer.base.GeoRenderState geo) {
+				// (Andy 2026-11-30: "the new mobs drop with a red tint") GeckoLib keeps the red of the dying in its own data,
+				// not in hasRedOverlay
+				geo.addGeckolibData(com.geckolib.constant.DataTickets.PACKED_OVERLAY, OverlayTexture.NO_OVERLAY);
+			}
+			return made;
 		} finally {
 			for (String tag : added) {
 				body.removeTag(tag);

@@ -354,7 +354,11 @@ public final class Doubles {
 		if (v.hasAttached(STOLEN) || v.hasAttached(Captives.CAPTIVE) || !stealable(v)) {
 			return;
 		}
-		Faction home = Captives.nearestSettlement(level.getServer(), v.blockPosition());
+		if (Theft.lawAt(level, v.blockPosition()) != null) {
+			// (in a living settlement they're one of its people, not a captive)
+			return;
+		}
+		Faction home = Captives.farSettlement(level.getServer(), v.blockPosition());
 		if (!mayTake(level, home)) {
 			return;
 		}
