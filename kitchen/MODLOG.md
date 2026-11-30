@@ -3153,3 +3153,9 @@ Andy: "there should be a way to dismember them from the inventory screen so you 
 - **Birds are never picked up as an item**, chicks and hummingbirds included: new tag `jaymoskitchen:birds`. A small one is
   carried by the neck and can be butchered. A small bird's body from before becomes an animal's carcass.
 - Built; not played.
+
+## 0.7.28 (2026-11-30): Forest Fire dry-season mixin removed (#2412)
+
+- Peterwolf's Forest Fire left the pack, so `ForestFireDryMixin` (its air drier in the tropics' dry season) and
+  `Tropics.DRY_HUMIDITY` are gone. Vanilla fire still spreads faster in the dry season (`FireDryMixin`).
+- Built; not played.

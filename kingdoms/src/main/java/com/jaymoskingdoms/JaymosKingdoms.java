@@ -194,8 +194,6 @@ public final class JaymosKingdoms implements ModInitializer {
 		// 0.5.11: lost buildings put up again; the settlement's people answer fires
 		Rebuilds.register();
 		Firefighting.register();
-		// Peterwolf's Forest Fire (when it's in the pack): its fire runs our wildfires, its wind follows ours
-		ForestFireCompat.register();
 		// Psithurism (when it's in the pack): a soak in its onsen water lifts the winter cold
 		PsithurismCompat.register();
 		// 0.7.31: disasters strike settlements: news, repairs, tempers, relief quests
@@ -231,6 +229,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		// blasts that undercut a building bring down what's over the hole (chests ride down whole)
 		Collapse.register();
 		LooseWood.register();
+		// falling blocks strike with their material's sound, by how hard and far they came down
+		FallSounds.register();
 		// a wood's sticks, saplings and apples nobody threw go after a minute (a burning wood drops hundreds)
 		Windfall.register();
 		// 0.7.588: mob griefing always on (Andy)

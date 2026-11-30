@@ -27,8 +27,8 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
  * <li>When a built block does burn away, what it held up comes down, still burning ({@link Collapse#burnt}), and the
  * spot gives off a grey puff and black soot.</li>
  * </ul>
- * Rain, the fire-spread gamerule and everything else about vanilla fire are as before; Forest Fire leaves fire to
- * vanilla (its port's PORT.md), so this is the one place fire's pace is set.
+ * Rain, the fire-spread gamerule and everything else about vanilla fire are as before; this is the one place fire's
+ * pace is set.
  */
 @Mixin(FireBlock.class)
 abstract class FireBlockBurnMixin {
