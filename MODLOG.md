@@ -10041,3 +10041,8 @@ strongest forms".
 - **Seared stumps**: a limb it takes off flares and hisses instead of spurting, its stump doesn't bleed, and the limb trails embers from its cut end instead of dripping blood (`Dismember`, `SeveredPart`).
 - No added damage or stun (those stay silver's).
 - Built; not played.
+
+## 0.29.7 (2026-11-30): The server no longer crashes when a boat ticks (Smooth Sail) (#2430)
+
+- **A boat no longer takes a dedicated server down.** Smooth Sail's boat hooks read client-only classes (its client entrypoint and `Minecraft`) on every boat tick, and a server has neither: the first boat to tick threw `NoClassDefFoundError` and crashed it. On a dedicated server those three hooks (the head and tail of a boat's tick, and its rotation clamp) are now skipped and the boat ticks as vanilla's; in singleplayer and on clients Smooth Sail's steering works as before. `mixin/smoothsail/SmoothSailServerMixin` (MixinSquared, as `LithostitchedBandsMixin`).
+- Built; not reproduced in game.
