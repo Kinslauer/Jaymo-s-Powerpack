@@ -344,12 +344,22 @@ public final class MenuCompat {
 		if (com.jaymoskingdoms.LivingNightmare.nights(player) > 0) {
 			rows.add(row("menu.jaymoskingdoms.character.sleep", Component.translatable("menu.jaymoskingdoms.character.sleep.haunted")));
 		}
+		tollRow(player, rows);
 		MenuNet.Info info = FactionScreen.info;
 		if (info != null) {
 			rows.add(row("menu.jaymoskingdoms.character.realm", info.sworn()
 				? Component.translatable("menu.jaymoskingdoms.character.realm_rank", Component.translatable(info.rank()), info.name()) : none));
 		}
 		return rows;
+	}
+
+	/** The Reaper's stage and its Toll, for whoever bears one (the HUD's own line fades away). */
+	private static void tollRow(LocalPlayer player, List<Component[]> rows) {
+		com.jaymoskingdoms.Reaper.State state = player.getAttached(com.jaymoskingdoms.Reaper.REAPER);
+		if (state != null) {
+			rows.add(row("menu.jaymoskingdoms.character.toll", Component.translatable("menu.jaymoskingdoms.character.toll.value",
+				Component.translatable("gui.jaymoskingdoms.reaper.stage." + com.jaymoskingdoms.Reaper.stage(state)), state.toll())));
+		}
 	}
 
 	/** The Character page's Kingdoms section. */
@@ -395,6 +405,7 @@ public final class MenuCompat {
 		if (com.jaymoskingdoms.LivingNightmare.nights(player) > 0) {
 			rows.add(row("menu.jaymoskingdoms.character.sleep", Component.translatable("menu.jaymoskingdoms.character.sleep.haunted")));
 		}
+		tollRow(player, rows);
 		MenuNet.Info info = FactionScreen.info;
 		if (info != null) {
 			rows.add(row("menu.jaymoskingdoms.character.realm", info.sworn()

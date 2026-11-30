@@ -44,9 +44,8 @@ public final class Disciplines {
 	/** Blocks by level (index: 0, 3, 5, 8, 10 and up): inclined, and trained. */
 	static final int[] LEVEL_STEPS = {0, 3, 5, 8, 10};
 	static final int[] INCLINED_BLOCKS = {1, 1, 2, 2, 3}, TRAINED_BLOCKS = {0, 1, 1, 2, 2};
-	/** A ward's mana; a monk's ki ward takes one ki; anyone else with Ki and no ki of their own pays a half-feather. */
+	/** A ward's mana; a monk's ki ward takes one ki; anyone else with Ki and no ki of their own pays in stamina, slowly, for the concentration. */
 	static final float WARD_MANA = 2.0F;
-	static final int OTHER_KI_FEATHERS = 1;
 
 	/** The skill keys (Skills.Perk, and the Thief's tree node). */
 	static final String KEEN = "keen_timing", IRON = "iron_guard", SNATCH = "snatch";
@@ -212,7 +211,7 @@ public final class Disciplines {
 		if (ki > 0) {
 			return Rests.spend(player, Rests.KI, 1, ki);
 		}
-		return PowersCompat.spendFeathers(player, OTHER_KI_FEATHERS);
+		return PowersCompat.concentrate(player);
 	}
 
 	/** Whether {@code player}'s bare fists are Valor-coated (Armament): they block at the full share. */

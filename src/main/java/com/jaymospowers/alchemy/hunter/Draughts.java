@@ -331,6 +331,8 @@ public final class Draughts {
 				if (player.isUnderWater()) {
 					player.addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING, 60, 0, true, false, false));
 					player.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 60, tier - 1, true, false, false));
+					// (it makes drowned lungs whole)
+					com.jaymospowers.core.wounds.Scars.breathe(player);
 				}
 			}
 			case THIN_VENOM -> {

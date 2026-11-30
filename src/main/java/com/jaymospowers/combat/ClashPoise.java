@@ -23,7 +23,7 @@ import net.minecraft.world.entity.monster.zombie.Zombie;
  * dont feel pain, starting with 5 and up to 10 for the mutants. mechs and golems have much higher, like 30"): mechs and
  * golems {@link #MACHINE}, Mutant Monsters' mutants {@link #MUTANT}, the rest of the undead {@link #UNDEAD}, anyone else
  * {@link #HITS}; one less for anything shorter than whoever strikes it. Skeletons and baby zombies have none (Andy,
- * 2026-11-30): every blow staggers them.
+ * 2026-11-30): every blow staggers them. An armed foe's blocks (Kingdoms' {@code MobBlocks}) are hits on top of that.
  */
 public final class ClashPoise {
 	/** Hits a mob stands through before the next one staggers it: anyone, the undead, Mutant Monsters' mutants, mechs and golems. */
@@ -59,6 +59,13 @@ public final class ClashPoise {
 		}
 		bar.left = Math.min(bar.left, whole);
 		bar.last = now;
+		// (an armed foe's blocks are poise on top: a blow its weapon or shield just caught costs it none of its own)
+		if (PassiveBlocks.foeCaught((Mob)target)) {
+			if (!heavy) {
+				return true;
+			}
+			PassiveBlocks.foeParried(target);
+		}
 		if (heavy || bar.left <= 0) {
 			bar.left = whole;
 			return false;

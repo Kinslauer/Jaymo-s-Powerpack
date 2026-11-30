@@ -35,6 +35,7 @@ public final class UiTips {
 		new String[] {"body", HudZones.DOCK_LEFT},
 		new String[] {"right", HudZones.DOCK_RIGHT},
 		new String[] {"crosshair", HudZones.ABOVE, HudZones.BELOW, HudZones.INSPECT},
+		new String[] {"top", HudZones.TOP},
 		new String[] {"focus", HudZones.FOCUS},
 		new String[] {"rail", HudZones.RAIL});
 	private static final Identifier JOURNAL = Identifier.fromNamespaceAndPath("jaymoskingdoms", "journal");

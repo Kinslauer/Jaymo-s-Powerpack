@@ -469,6 +469,11 @@ public final class ComboClashCompat {
 		return entity != hitOn || hitBy == null || !com.jaymospowers.combat.ClashPoise.absorbs(entity, hitBy, hitHeavy);
 	}
 
+	/** Whether a Combo Clash blow is landing on {@code entity} right now (its poise answers for the flinch). */
+	public static boolean landingOn(LivingEntity entity) {
+		return entity == hitOn;
+	}
+
 	/** From {@code CombatManagerMixin}: the sound Combo Clash plays for the blow landing now, or null for none. */
 	public static net.minecraft.sounds.@org.jspecify.annotations.Nullable SoundEvent hitSound(net.minecraft.sounds.SoundEvent sound) {
 		if (hitHeavy || sound == net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_STRONG || sound == net.minecraft.sounds.SoundEvents.ANVIL_PLACE) {

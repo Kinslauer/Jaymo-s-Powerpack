@@ -182,6 +182,20 @@ public class CharacterScreen extends Screen {
 		rows.add(Row.of(t("felled"), num(stats.getValue(Stats.CUSTOM.get(Stats.MOB_KILLS)))));
 		rows.add(Row.of(t("fallen"), num(stats.getValue(Stats.CUSTOM.get(Stats.DEATHS)))));
 		rows.add(Row.of(t("days"), num(stats.getValue(Stats.CUSTOM.get(Stats.PLAY_TIME)) / 24000)));
+		// what keeps part of the stamina bar from you, and what would give it back
+		Feathers.View stamina = Feathers.view(player);
+		if (stamina.heat() > 0) {
+			rows.add(Row.of(t("stamina.heat"), t("stamina.heat.fix", stamina.heat())));
+		}
+		if (stamina.water() > 0) {
+			rows.add(Row.of(t("stamina.water"), t("stamina.water.fix", stamina.water())));
+		}
+		if (stamina.hunger() > 0) {
+			rows.add(Row.of(t("stamina.hunger"), t("stamina.hunger.fix", stamina.hunger())));
+		}
+		if (stamina.cold()) {
+			rows.add(Row.of(t("stamina.cold"), t("stamina.cold.fix")));
+		}
 		rows.addAll(rows("record"));
 		return rows;
 	}
