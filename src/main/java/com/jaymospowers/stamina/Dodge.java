@@ -416,6 +416,8 @@ public final class Dodge {
 		if (!Feathers.canSpend(player, COST) || !dodgeBy(player, dir)) {
 			return;
 		}
+		// (its dash motion eases out under the roll coming on, rather than both setting the body)
+		com.jaymospowers.compat.ComboClashCompat.endDash(player);
 		Feathers.spend(player, COST);
 		BACKWARD.put(player.getUUID(), dir.dot(Vec3.directionFromRotation(0.0F, player.getYRot())) < BACKWARD_COS);
 		player.setAttached(ROLLING, new Rolling(now, (float)dir.x, (float)dir.z, false, true, false, true));
@@ -477,6 +479,17 @@ public final class Dodge {
 	public static boolean chainOnBackDash(ServerPlayer player, Vec3 direction, int window) {
 		long now = player.level().getGameTime();
 		Long last = LAST.get(player.getUUID());
+		if (com.jaymospowers.compat.ComboClashCompat.backDashed(player, window + COOLDOWN_SLACK)) {
+			// Combo Clash's dash, the one Alt throws in its combat mode: that dash ends here
+			com.jaymospowers.compat.ComboClashCompat.endDash(player);
+			LAST.put(player.getUUID(), now);
+			BACKWARD.put(player.getUUID(), true);
+			player.causeFoodExhaustion(EXHAUSTION);
+			for (Listener listener : LISTENERS) {
+				listener.dodged(player, direction);
+			}
+			return true;
+		}
 		Rolling rolling = player.getAttached(ROLLING);
 		if (last == null || now - last > window + COOLDOWN_SLACK || !Boolean.TRUE.equals(BACKWARD.get(player.getUUID()))
 			|| rolling == null || !rolling.dash()) {

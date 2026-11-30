@@ -76,7 +76,7 @@ public final class DodgeClient {
 	static long dashDrawStart = Long.MIN_VALUE;
 	/** Client game time our own last backward dash started (MIN_VALUE: none); Jump was down last tick. */
 	private static long backDashAt = Long.MIN_VALUE;
-	private static boolean jumpWasDown;
+	private static boolean jumpWasDown, clashBackWas;
 	/** The Dodge key was down last tick: a press is the key going down, once, however long it's held. */
 	private static boolean keyWasDown;
 	/** Client game time of a press that started Combo Clash's dash on the ground (it may go on into our long roll), or MIN_VALUE. */
@@ -346,6 +346,13 @@ public final class DodgeClient {
 		boolean jump = minecraft.options.keyJump.isDown();
 		boolean pressed = jump && !jumpWasDown;
 		jumpWasDown = jump;
+		// Combo Clash's dash is the one Alt throws in its combat mode: it's known to have gone back by its motion starting
+		boolean clashBack = com.jaymospowers.compat.ComboClashCompat.DASH_BACK.equals(com.jaymospowers.client.compat.ComboClashClient.motion(player));
+		if (clashBack && !clashBackWas) {
+			backDashAt = player.level().getGameTime();
+			rollLong = false;
+		}
+		clashBackWas = clashBack;
 		if (backDashAt == Long.MIN_VALUE) {
 			return;
 		}
@@ -360,6 +367,8 @@ public final class DodgeClient {
 			dashStart = Long.MIN_VALUE;
 			dashDrawStart = Long.MIN_VALUE;
 			proneAtEnd = false;
+			// (nor does Combo Clash's dash, the key still down, go on into the long roll)
+			clashPress = Long.MIN_VALUE;
 			cooldown = Math.max(cooldown, Dodge.COOLDOWN);
 			sinceDodge = 0;
 		}

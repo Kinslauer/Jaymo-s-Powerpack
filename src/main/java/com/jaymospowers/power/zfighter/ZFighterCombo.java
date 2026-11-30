@@ -332,6 +332,15 @@ public final class ZFighterCombo {
 		}
 
 		@Override
+		public void cancelled(ServerPlayer player) {
+			Clash clash = CLASH.get(player.getUUID());
+			if (clash != null) {
+				clash.until = Long.MIN_VALUE;
+				clashTick(player);
+			}
+		}
+
+		@Override
 		public void reach(ServerPlayer player) {
 			clashReach(player);
 		}

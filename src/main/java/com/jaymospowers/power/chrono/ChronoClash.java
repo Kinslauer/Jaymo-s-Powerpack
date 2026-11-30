@@ -86,6 +86,19 @@ public final class ChronoClash {
 		}
 
 		@Override
+		public void cancelled(ServerPlayer player) {
+			State state = STATES.get(player.getUUID());
+			if (state != null) {
+				// no more jabs rain in, and the blow isn't drawn over the dash
+				state.jabsUntil = -1;
+				ChronoFlow.Move move = player.getAttached(ChronoFlow.MOVE);
+				if (move != null && (move.style() == ChronoFlow.RAPID || move.style() == ChronoFlow.UPPERCUT)) {
+					player.removeAttached(ChronoFlow.MOVE);
+				}
+			}
+		}
+
+		@Override
 		public void landed(ServerPlayer player, LivingEntity target, int variant, float damage) {
 			State state = STATES.get(player.getUUID());
 			if (state == null) {

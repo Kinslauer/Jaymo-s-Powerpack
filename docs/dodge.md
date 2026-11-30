@@ -135,3 +135,15 @@ initiating the dodge"; dashes were "still disjointed mid combo". A backward dash
 `Acrobatics.BACKFLIP_WINDOW` (6 ticks) throws the backflip (`Dodge.chainOnBackDash`); 20 Agility (`BACKFLIP_AGILITY`), the
 Backflip perk or a power gives it. The dash no longer takes over the body (`DodgeRollPose.takesOver`): weapon stance,
 parry, swings and Fresh Animations carry on under its legs and lean.
+
+## Combo Clash's dash (2026-11-29, from Andy's dashing clip)
+Combo Clash's combat mode is on for everyone, and in it Alt throws *its* dash, not the one above: `DodgeRollPose` and the
+10-tick dash are only seen with that mode off. What was disjointed was its dash against our swings, and is fixed there:
+- Its motion turns every part about the feet; a swing of ours still being drawn then set the limbs over that, and the body
+  came apart. A dash now ends the swing's drawing (`ClashMoveSet.cancelled`, `ComboClashClient.dashing`).
+- The next blow dropped the dash's motion in one frame; it eases out over 3 ticks (`CombatAnimMixin`).
+- Its forward motion is 7 ticks where its sidesteps are 10, and its back one a backflip for everyone. Both are our own upright
+  motions, 10 ticks (`ComboClashCompat.dashMotion`, `animations/clash_dash.json`, `tools/gen_clash_dash.py`).
+- The backflip (Jump within 6 ticks) chains on its back dash too (`ComboClashCompat.backDashed`), and a dash held into the long
+  roll lets its motion go (`endDash`).
+- Its dash has no evasion window of ours; only the backflip and the long roll off it do.

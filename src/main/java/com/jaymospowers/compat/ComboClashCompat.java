@@ -134,6 +134,7 @@ public final class ComboClashCompat {
 			Class<?> state = Class.forName("com.comboclash.combat.CombatState");
 			dashTicks = state.getField("dashTicks");
 			dashVec = state.getField("dashVec");
+			anim = Class.forName("com.comboclash.combat.CombatManager").getMethod("anim", LivingEntity.class, String.class);
 		} catch (ReflectiveOperationException | LinkageError e) {
 			JaymosPowers.LOGGER.warn("Couldn't reach Combo Clash's dash (a newer Combo Clash?); it keeps its own length", e);
 			return;
@@ -164,6 +165,7 @@ public final class ComboClashCompat {
 		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			JUMP_FINISHER.remove(handler.player.getUUID());
 			DASHED_FORWARD.remove(handler.player.getUUID());
+			BACK_DASHED.remove(handler.player.getUUID());
 			HELD_DOWN.remove(handler.player.getUUID());
 			SWINGS.remove(handler.player.getUUID());
 			OWNERS.remove(handler.player.getUUID());
@@ -571,6 +573,12 @@ public final class ComboClashCompat {
 				giveWay(player);
 				cancelAction.invoke(state);
 			}
+			// the body is the dash's now: a blow of ours still being drawn would set the limbs over a leaning body
+			ClashMoveSet owner = owner(player);
+			SWINGS.remove(player.getUUID());
+			if (owner != null) {
+				owner.cancelled(player);
+			}
 			if (dir == 0) {
 				DASHED_FORWARD.put(player.getUUID(), player.level().getGameTime());
 			}
@@ -585,8 +593,55 @@ public final class ComboClashCompat {
 		return dashInString ? STRING_DASH_COOLDOWN : DASH_COOLDOWN;
 	}
 
+	/** Our forward and back dash's motions ({@code assets/jaymospowers/animations/clash_dash.json}, tools/gen_clash_dash.py). */
+	public static final String DASH_FRONT = "jaymospowers:dash_front", DASH_BACK = "jaymospowers:dash_back";
+	/** Server: when each player's last dash went, if it went back (the backflip is chained on it). */
+	private static final java.util.Map<java.util.UUID, Long> BACK_DASHED = new java.util.HashMap<>();
+
+	/**
+	 * From {@code CombatManagerMixin}: the motion Combo Clash is about to play for a dash, and the one it plays. Andy
+	 * (2026-11-29): dashes are "not very smooth other than the sidesteps and backflip". Its forward motion is 7 ticks and
+	 * starts settling at 5, over before the glide is, where its sidesteps' is 10; and its back one is a backflip for everyone, which is
+	 * ours to learn (20 Agility, Jump just after). Both are our own upright motions, as long as its sidesteps.
+	 */
+	public static String dashMotion(String clip) {
+		return switch (clip) {
+			case "dash_front" -> DASH_FRONT;
+			case "dash_back" -> DASH_BACK;
+			default -> clip;
+		};
+	}
+
+	/** Whether {@code player} dashed back in Combo Clash's combat mode no more than {@code ticks} ago (server). */
+	public static boolean backDashed(ServerPlayer player, int ticks) {
+		Long at = BACK_DASHED.get(player.getUUID());
+		return at != null && player.level().getGameTime() - at <= ticks;
+	}
+
+	/** A dash of Combo Clash's under way ends here (the backflip off it goes now): it pushes no further, and its motion eases out. */
+	public static void endDash(ServerPlayer player) {
+		BACK_DASHED.remove(player.getUUID());
+		if (peek == null || anim == null) {
+			return;
+		}
+		try {
+			Object state = peek.invoke(null, player);
+			if (state != null) {
+				dashTicks.setInt(state, 0);
+			}
+			anim.invoke(null, player, GIVE_WAY);
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			JaymosPowers.LOGGER.warn("Couldn't end Combo Clash's dash", e);
+			anim = null;
+		}
+	}
+
+	private static Method anim;
+	/** Combo Clash's own "stop the motion" clip name (its clients end whatever is playing on it). */
+	public static final String GIVE_WAY = "!give_way";
+
 	/** From {@code CombatManagerMixin}, as the dash call ends: a dash that went clears the wait before the next blow. */
-	public static void afterDash(ServerPlayer player) {
+	public static void afterDash(ServerPlayer player, int dir) {
 		if (action == null || peek == null) {
 			return;
 		}
@@ -598,6 +653,10 @@ public final class ComboClashCompat {
 			long at = (long)now.invoke(null, player);
 			if (m1Ready.getLong(state) > at) {
 				m1Ready.setLong(state, at);
+			}
+			BACK_DASHED.remove(player.getUUID());
+			if (dir == 1) {
+				BACK_DASHED.put(player.getUUID(), player.level().getGameTime());
 			}
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			JaymosPowers.LOGGER.warn("Couldn't clear Combo Clash's blow wait after a dash", e);

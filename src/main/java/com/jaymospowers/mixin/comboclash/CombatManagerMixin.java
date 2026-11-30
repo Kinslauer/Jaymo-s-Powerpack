@@ -66,11 +66,8 @@ abstract class CombatManagerMixin {
 		target = "Lcom/comboclash/combat/CombatManager;anim(Lnet/minecraft/world/entity/LivingEntity;Ljava/lang/String;F)V"))
 	private static void jaymospowers$ownSwing(LivingEntity entity, String clip, float rate, Operation<Void> original) {
 		boolean ours = entity instanceof ServerPlayer player && ComboClashCompat.ownSwing(player, rate);
-		original.call(entity, ours ? GIVE_WAY : clip, rate);
+		original.call(entity, ours ? ComboClashCompat.GIVE_WAY : clip, rate);
 	}
-
-	/** Combo Clash's own "stop the motion" clip name (its clients end whatever is playing on it). */
-	private static final String GIVE_WAY = "!give_way";
 
 	/** Its fourth blow's throw along (its only 1.45 in {@code m1Hit})... */
 	@ModifyConstant(method = M1_HIT, constant = @Constant(doubleValue = 1.45))
@@ -119,8 +116,15 @@ abstract class CombatManagerMixin {
 		return original.call(ComboClashCompat.dashCooldown(), scale);
 	}
 
+	/** Its dash's motion: forward and back are our own ({@link ComboClashCompat#dashMotion}). */
+	@WrapOperation(method = DASH, at = @At(value = "INVOKE",
+		target = "Lcom/comboclash/combat/CombatManager;anim(Lnet/minecraft/world/entity/LivingEntity;Ljava/lang/String;)V"))
+	private static void jaymospowers$dashMotion(LivingEntity entity, String clip, Operation<Void> original) {
+		original.call(entity, ComboClashCompat.dashMotion(clip));
+	}
+
 	@Inject(method = DASH, at = @At("RETURN"))
 	private static void jaymospowers$dashClearsWait(ServerPlayer player, int dir, CallbackInfo ci) {
-		ComboClashCompat.afterDash(player);
+		ComboClashCompat.afterDash(player, dir);
 	}
 }
