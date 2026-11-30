@@ -18,6 +18,35 @@ public final class KitchenCompat {
 	private KitchenCompat() {
 	}
 
+	private static java.lang.invoke.@Nullable MethodHandle livingGuts;
+	private static boolean livingGutsLooked;
+
+	/**
+	 * Kitchen's {@code Gibs.livingGuts}: guts spilled from a living body cut through the trunk, toward {@code away}, seen only
+	 * by players on the Brutal gore preset (gore 5). Nothing without Kitchen, or with one too old to know it.
+	 */
+	public static void livingGuts(net.minecraft.world.entity.LivingEntity body, net.minecraft.world.phys.Vec3 away) {
+		if (!LOADED) {
+			return;
+		}
+		if (!livingGutsLooked) {
+			livingGutsLooked = true;
+			try {
+				livingGuts = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymoskitchen.corpse.Gibs"), "livingGuts",
+					java.lang.invoke.MethodType.methodType(void.class, net.minecraft.world.entity.LivingEntity.class, net.minecraft.world.phys.Vec3.class));
+			} catch (ReflectiveOperationException | LinkageError e) {
+				livingGuts = null;
+			}
+		}
+		if (livingGuts != null) {
+			try {
+				livingGuts.invoke(body, away);
+			} catch (Throwable e) {
+				livingGuts = null;
+			}
+		}
+	}
+
 	/** Kitchen's {@code Gnawing.feed}: what a mob eating at a body is doing, so it's drawn down over it ({@code GnawPose}). */
 	private static java.lang.invoke.@Nullable MethodHandle gnawFeed;
 	private static boolean gnawLooked;

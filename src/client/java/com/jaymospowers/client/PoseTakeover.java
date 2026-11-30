@@ -197,6 +197,40 @@ public final class PoseTakeover {
 		return false;
 	}
 
+	/**
+	 * Andy: "when carrying blocks players should animate both hands forward and supporting it ... it shouldnt just be
+	 * floating infront of them." Carry On (optional) raises both arms under the block it carries, at the end of the model's
+	 * own animation, but Fresh Animations then animated the arms back down. Carry On's render state says whether this
+	 * player carries something ({@code ICarryOnRenderState.getCarryOnData().isCarrying()}, read by reflection, looked up
+	 * once; false without Carry On).
+	 */
+	private static java.lang.reflect.@Nullable Method carryOnData, carryOnCarrying;
+	private static @Nullable Class<?> carryOnState;
+	private static boolean carryOnLooked;
+
+	static boolean carryingBlock(net.minecraft.client.renderer.entity.state.EntityRenderState s) {
+		if (!carryOnLooked) {
+			carryOnLooked = true;
+			try {
+				carryOnState = Class.forName("tschipp.carryon.client.render.ICarryOnRenderState");
+				carryOnData = carryOnState.getMethod("getCarryOnData");
+				carryOnCarrying = Class.forName("tschipp.carryon.common.carry.CarryOnData").getMethod("isCarrying");
+			} catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+				// (no Carry On)
+				carryOnState = null;
+			}
+		}
+		if (carryOnState == null || !carryOnState.isInstance(s)) {
+			return false;
+		}
+		try {
+			Object data = carryOnData.invoke(s);
+			return data != null && (boolean) carryOnCarrying.invoke(data);
+		} catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+			return false;
+		}
+	}
+
 	public static boolean posed(AvatarRenderState s) {
 		return posedOtherwise(s) || s.getData(com.jaymospowers.client.wounds.WoundNursePose.KEY) != null
 			// worn fist gear (the Fang Gauntlets, boxing's wraps, cestus and bracers), whether in the guard or not: the gear
@@ -221,7 +255,7 @@ public final class PoseTakeover {
 	 * motions is: ours give way to it.
 	 */
 	public static boolean posedOtherwise(AvatarRenderState s) {
-		return aiming(s) || ragdolled(s) || kitchenPosed(s) || s.getData(CrawlPose.KEY) != null || s.getData(LedgePose.KEY) != null
+		return aiming(s) || ragdolled(s) || kitchenPosed(s) || carryingBlock(s) || s.getData(CrawlPose.KEY) != null || s.getData(LedgePose.KEY) != null
 			|| s.getData(com.jaymospowers.client.freerun.RunPose.SLIDE) != null || s.getData(com.jaymospowers.client.freerun.BalancePose.KEY) != null || s.getData(com.jaymospowers.client.water.SwimStrokePose.KEY) != null || s.getData(com.jaymospowers.client.freerun.UpRunPose.KEY) != null || s.getData(com.jaymospowers.client.freerun.BarHangPose.KEY) != null || s.getData(MeditatePose.KEY) != null || s.getData(com.jaymospowers.client.wounds.TendPose.KEY) != null || s.getData(CrouchPose.KEY) != null || s.getData(FreefallPose.KEY) != null
 			|| s.getData(com.jaymospowers.client.stamina.DodgeRollPose.KEY) != null
 			|| s.getData(com.jaymospowers.client.freerun.moves.RunMovesPose.KEY) != null

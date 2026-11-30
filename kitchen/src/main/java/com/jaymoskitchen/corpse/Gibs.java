@@ -239,6 +239,36 @@ public final class Gibs {
 		guts(level, corpse.position().add(0.0, 0.2, 0.0), width, insides, goreSize(width), life, level.getRandom());
 	}
 
+	/**
+	 * Gore 5 (Jaymo's Powers, Andy 2026-11-27): a living body cut through the trunk (halved at the waist, split head to
+	 * toe, or a deep cut to the torso) spills its guts: organs and ropes of gut fall out of it toward {@code away} (flat),
+	 * a man's {@link #LIVING_ORGANS} and {@link #LIVING_GUT_ROPES}, more or fewer by size. They're seen only by players on
+	 * the Brutal gore preset ({@link Gib#brutal}), so no gut piles: those are blocks, seen by everyone. A body with nothing
+	 * soft inside (bones, machines, slimes and the like, or one that doesn't bleed) spills nothing. Powers calls it by name.
+	 */
+	public static void livingGuts(LivingEntity mob, Vec3 away) {
+		if (!(mob.level() instanceof ServerLevel level)) {
+			return;
+		}
+		Insides insides = Insides.of(mob, CorpseKind.of(mob), mob.getType(), mob instanceof Player, false, "", "");
+		double width = mob.getBbWidth();
+		if (!insides.soft() || width < GORE_MIN_WIDTH) {
+			return;
+		}
+		RandomSource random = level.getRandom();
+		Vec3 at = mob.position().add(0.0, mob.getBbHeight() * 0.45, 0.0);
+		float size = goreSize(width);
+		for (int i = scaled(LIVING_ORGANS, width); i > 0; i--) {
+			throwPiece(level, at, away, width, Gib.ORGAN, insides, size, REMAINS_LIFE, REMAINS_SPEED).setBrutal(true);
+		}
+		for (int i = scaled(LIVING_GUT_ROPES, width) + random.nextInt(2); i > 0; i--) {
+			throwPiece(level, at, away, width, Gib.GUTS, insides, size, REMAINS_LIFE, REMAINS_SPEED).setBrutal(true);
+		}
+	}
+
+	/** Guts a man's living body spills cut through the trunk ({@link #livingGuts}): organs, and ropes of gut (one more at random). */
+	static final int LIVING_ORGANS = 2, LIVING_GUT_ROPES = 2;
+
 	/** The guts an eaten body leaves ({@link #eaten}, {@link #gutsPulled}). */
 	private static void guts(ServerLevel level, Vec3 at, double width, Insides insides, float size, int life, RandomSource random) {
 		for (int i = scaled(EATEN_ORGANS_MIN + random.nextInt(EATEN_ORGANS_MAX - EATEN_ORGANS_MIN + 1), width); i > 0; i--) {

@@ -89,8 +89,11 @@ public final class Dismember {
 	public static final float BLADE_CHANCE = 0.05F, KATANA_CHANCE = 0.20F, PLAYER_CHANCE = 0.05F;
 	/** Skeletons (dry bones, brittle joints) lose parts this many times as often (before {@link #RATE}). */
 	public static final float SKELETON_CHANCE_SCALE = 3.0F;
-	/** (0.11.101) Every chance to sever, times this (Andy: "way too many dismemberments and decapitations ... 50%"). */
-	public static final float RATE = 0.5F;
+	/**
+	 * (0.11.101) Every chance to sever, times this (Andy: "way too many dismemberments and decapitations ... 50%"); halved
+	 * again (Andy, 2026-11-29: "further increase dismember rarity").
+	 */
+	public static final float RATE = 0.25F;
 	/** A blow has to land at least this hard (after armour) to sever anything: no taking heads with a tap. */
 	public static final float MIN_DAMAGE = 3.0F;
 	/** Share of the body from the top that's the head, and from the feet up that's the legs. */
@@ -142,9 +145,9 @@ public final class Dismember {
 	 * (0.20.61) A double leg cleave ({@link #cleave}): an axe or greatsword blow of at least this much damage that cuts off one
 	 * leg takes the other too at this chance (zombies at the zombie one).
 	 */
-	public static final float CLEAVE_DAMAGE = 10.0F, CLEAVE_CHANCE = 0.25F, ZOMBIE_CLEAVE_CHANCE = 0.6F;
+	public static final float CLEAVE_DAMAGE = 10.0F, CLEAVE_CHANCE = 0.125F, ZOMBIE_CLEAVE_CHANCE = 0.3F;
 	/** (0.20.61) Cut in half at the waist ({@link #halve}): an axe or greatsword blow to the torso this hard, at this chance. */
-	public static final float HALVE_DAMAGE = 16.0F, HALVE_CHANCE = 0.2F, ZOMBIE_HALVE_CHANCE = 0.5F;
+	public static final float HALVE_DAMAGE = 16.0F, HALVE_CHANCE = 0.1F, ZOMBIE_HALVE_CHANCE = 0.25F;
 	/**
 	 * (0.20.61) Andy: "rubber folk can survive any of these dismemberments ... as long as they absorb within 10s of a torso
 	 * chop, they will start to regenerate. it is slow, so it takes them out of the fight". Cut in half, Rubber-folk go down
@@ -169,6 +172,11 @@ public final class Dismember {
 	 * chance (zombies at the zombie one), times Grim Hand, Rubber-folk, a small body and the helmet's guard. Lower than a
 	 * halving's: it takes a chop square down through the crown (and halved, Andy 2026-11-29: "further increase dismember rarity").
 	 */
+	/**
+	 * Gore 5: a blade's blow (or a power's cut) to the trunk at least this hard is a deep cut, and spills the guts of a
+	 * living body ({@link #spillGuts}), once a body.
+	 */
+	public static final float DEEP_CUT_DAMAGE = 12.0F;
 	public static final float SPLIT_DAMAGE = HALVE_DAMAGE, POWER_SPLIT_DAMAGE = 12.0F, SPLIT_CHANCE = 0.05F, ZOMBIE_SPLIT_CHANCE = 0.125F;
 	public static final AttachmentType<Integer> MISSING = AttachmentRegistry.create(JaymosPowers.id("missing_parts"),
 		builder -> builder.persistent(Codec.INT).copyOnDeath().syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
@@ -197,6 +205,8 @@ public final class Dismember {
 	private static final Map<LivingEntity, Object[]> HALVED = new java.util.WeakHashMap<>();
 	/** A player split head to toe ({@link #splitHeadToToe}) → the parts they'd lost before it (all they come back without). */
 	private static final Map<java.util.UUID, Integer> SPLIT_BEFORE = new HashMap<>();
+	/** Bodies that have spilled their guts already ({@link #spillGuts}): once a body. */
+	private static final Set<LivingEntity> SPILLED = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
 	/** Split head to toe by a blow that didn't kill: the body → who split it, ended on the next tick. */
 	private static final Map<LivingEntity, LivingEntity> SPLIT_DEATHS = new java.util.WeakHashMap<>();
 	/** Players missing an arm (their hand is kept empty). */
@@ -625,6 +635,9 @@ public final class Dismember {
 		}
 		boolean right = sever(target, RIGHT_LEG, striker);
 		boolean left = sever(target, LEFT_LEG, striker);
+		if (right || left) {
+			spillGuts(target, striker);
+		}
 		if ((right || left) && !rubber(target) && !zombie(target) && target.isAlive()) {
 			// (0.20.95) nobody lives long cut in two: dead within the bleed-out, whatever the blow left (a killing one ends it now)
 			HALVED.put(target, new Object[] {target.level().getGameTime() + HALVE_BLEED_OUT_TICKS, striker});
@@ -718,6 +731,46 @@ public final class Dismember {
 		return kind == com.jaymospowers.core.finisher.Finishers.Kind.AXE || kind == com.jaymospowers.core.finisher.Finishers.Kind.GREATSWORD;
 	}
 
+	/**
+	 * Gore 5 (Andy, 2026-11-27): a body cut through the trunk (halved, split head to toe, or a deep cut, {@link #deepCut})
+	 * spills its guts out of the living body, not only from eaten corpses: Kitchen's organs and ropes of gut fall from it,
+	 * away from {@code by}, seen only by players on the Brutal gore preset. Once a body; never one that doesn't bleed;
+	 * nothing without Kitchen.
+	 */
+	public static void spillGuts(LivingEntity target, @Nullable Entity by) {
+		if (!(target.level() instanceof ServerLevel) || !BladeBlood.bleeds(target) || !SPILLED.add(target)) {
+			return;
+		}
+		Vec3 away = by == null ? Vec3.ZERO : target.position().subtract(by.position()).multiply(1.0, 0.0, 1.0);
+		com.jaymospowers.power.web.KitchenCompat.livingGuts(target, away.lengthSqr() < 1.0E-4 ? Vec3.ZERO : away.normalize());
+	}
+
+	/**
+	 * Gore 5: a blow that landed on the trunk ({@code torso}) and cut deep: a blade in the striking hand, or a power's own
+	 * cut, of at least {@link #DEEP_CUT_DAMAGE}. True if it spilled the guts ({@link #spillGuts}).
+	 */
+	public static boolean deepCut(LivingEntity target, DamageSource source, float amount, boolean torso) {
+		if (!torso || amount < DEEP_CUT_DAMAGE || !canLoseParts(target) || SPILLED.contains(target)
+			|| target instanceof Player p && (p.isCreative() || p.isSpectator())) {
+			return false;
+		}
+		Cut cut = cutting;
+		LivingEntity by;
+		if (cut != null && cut.target == target) {
+			if (cut.scale <= 0.0F) {
+				return false;
+			}
+			by = cut.attacker;
+		} else if (source.getDirectEntity() instanceof LivingEntity striker && source.getEntity() == striker && striker != target
+			&& blade(striker.getMainHandItem())) {
+			by = striker;
+		} else {
+			return false;
+		}
+		spillGuts(target, by);
+		return true;
+	}
+
 	/** Whether {@code target} has been split head to toe ({@link #splitHeadToToe}): one of its sides is gone. */
 	public static boolean cleft(LivingEntity target) {
 		return (missing(target) & SIDES) != 0;
@@ -751,6 +804,7 @@ public final class Dismember {
 		}
 		// it falls away from the half the body keeps
 		SeveredPart.spawn(level, target, side, target.position());
+		spillGuts(target, by);
 		if (target.getType().builtInRegistryHolder().is(BladeBlood.METAL_BODIES)) {
 			Vec3 at = stump(target, side);
 			level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 30, 0.15, 0.5, 0.15, 0.25);
@@ -878,8 +932,14 @@ public final class Dismember {
 	 * back: any of them, a zombie, and a husk or a weakened zombie (under {@link #KNOCK_WEAK_HEALTH} of its health, or
 	 * under Weakness); and the least push that can do it.
 	 */
-	public static final float KNOCK_UNDEAD_CHANCE = 0.06F, KNOCK_ZOMBIE_CHANCE = 0.12F, KNOCK_WEAK_CHANCE = 0.35F, KNOCK_WEAK_HEALTH = 0.5F;
+	public static final float KNOCK_UNDEAD_CHANCE = 0.03F, KNOCK_ZOMBIE_CHANCE = 0.06F, KNOCK_WEAK_CHANCE = 0.175F, KNOCK_WEAK_HEALTH = 0.5F;
 	public static final double KNOCK_MIN_POWER = 0.3;
+	/**
+	 * Andy (2026-11-29): "blunt attacks dont really have a way to dismember ... limited to extreme speed impacts, slashing,
+	 * lasers, beams, and crushing". A knock takes a limb off only behind a cutting or crushing blow ({@link #tears}), or
+	 * when it's this hard by itself (an extreme-speed impact: far past any weapon's knockback).
+	 */
+	public static final double KNOCK_EXTREME_POWER = 2.0;
 	private static final int LIMBS = RIGHT_ARM | LEFT_ARM | RIGHT_LEG | LEFT_LEG;
 
 	/**
@@ -888,7 +948,8 @@ public final class Dismember {
 	 * and never the newly turned (MCA's villager zombies: they are still whole).
 	 */
 	public static boolean knockedApart(LivingEntity target, double power, double xd, double zd, @Nullable DamageSource source) {
-		if (!(target.level() instanceof ServerLevel) || power < KNOCK_MIN_POWER || target instanceof Player || !target.isAlive()
+		if (!(target.level() instanceof ServerLevel) || power < KNOCK_MIN_POWER || power < KNOCK_EXTREME_POWER && !tears(target, source)
+			|| target instanceof Player || !target.isAlive()
 			|| !target.getType().builtInRegistryHolder().is(EntityTypeTags.UNDEAD) || !canLoseParts(target)
 			|| "mca".equals(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(target.getType()).getNamespace())) {
 			return false;
@@ -918,14 +979,14 @@ public final class Dismember {
 	 * very low dismember chance. Also daggers and short blades do this less but 75% to the head, change other dismembers down
 	 * to 25%". A hit that kills a humanoid mob, or downs it (it would have killed), may take off the part it landed on: a head
 	 * at {@link #LETHAL_HEAD_CHANCE}, an arm or a leg at {@link #LETHAL_LIMB_CHANCE}; daggers and short blades
-	 * ({@link #shortBlade}) at their own. A blunt blow (or a bare fist) breaks the part instead, and severs it only at
-	 * {@link #LETHAL_BLUNT_SEVER}. Every chance is lowered by the armour over the part ({@link #armourGuard}). A hit on the
+	 * ({@link #shortBlade}) at their own (all halved, Andy 2026-11-29: "further increase dismember rarity"). A blunt blow (or
+	 * a bare fist) breaks the part instead and never severs it (Andy, 2026-11-29: "blunt attacks dont really have a way to
+	 * dismember"); only a crushing blow tears it off ({@link BlastGore#CRUSH_SEVER}). Every chance is lowered by the armour over the part ({@link #armourGuard}). A hit on the
 	 * body picks an arm or a leg (after a halving's own roll), and so does one on a part already gone. A beheaded humanoid
 	 * isn't downed: it dies. Players, village children, shots and blasts keep their own rules.
 	 */
-	public static final float LETHAL_HEAD_CHANCE = 0.5F, LETHAL_LIMB_CHANCE = 0.25F;
-	public static final float LETHAL_SHORT_HEAD_CHANCE = 0.75F, LETHAL_SHORT_LIMB_CHANCE = 0.125F;
-	public static final float LETHAL_BLUNT_SEVER = 0.05F;
+	public static final float LETHAL_HEAD_CHANCE = 0.25F, LETHAL_LIMB_CHANCE = 0.125F;
+	public static final float LETHAL_SHORT_HEAD_CHANCE = 0.375F, LETHAL_SHORT_LIMB_CHANCE = 0.0625F;
 	/** Set on {@link #lethalPart}'s answer: break the part, don't sever it. */
 	public static final int LETHAL_BREAK = 1 << 8;
 	/** Set on {@link #lethalPart}'s answer (with {@link #HEAD}): crush the skull ({@link #crushSkull}). */
@@ -937,6 +998,21 @@ public final class Dismember {
 	public static boolean lethalRolled(LivingEntity target) {
 		Long at = LETHAL_ROLLED.get(target);
 		return at != null && at == target.level().getGameTime();
+	}
+
+	/**
+	 * Andy (2026-11-29): dismemberment is "limited to extreme speed impacts, slashing, lasers, beams, and crushing damage
+	 * types". Whether {@code source} (on {@code target}) is a blow that can tear a part off: a blade in the striking hand, a
+	 * power's own cut, a crushing blow ({@link BlastGore#crushing}) or a blast. Null (a knock with no blow behind it): no.
+	 */
+	public static boolean tears(LivingEntity target, @Nullable DamageSource source) {
+		if (source == null) {
+			return false;
+		}
+		if (cutting != null && cutting.target == target || BlastGore.blast(source) || BlastGore.crushedNow(target)) {
+			return true;
+		}
+		return source.getDirectEntity() instanceof LivingEntity striker && source.getEntity() == striker && blade(striker.getMainHandItem());
 	}
 
 	/** Whether {@code source} is a hit that dismembers {@code target} when it kills ({@link #LETHAL_HEAD_CHANCE}): a blow struck by hand, or a power's cut. */
@@ -988,8 +1064,10 @@ public final class Dismember {
 		if (part == HEAD && !cut && Fractures.blunt(weapon) && target.getRandom().nextFloat() < armourGuard(target, HEAD)) {
 			return HEAD | LETHAL_CRUSH;
 		}
-		// (Andy, 2026-11-18) a crushing blow (a mutant's slam) tears off what it lands on far more often than a club
-		float chance = BlastGore.crushedNow(target) ? BlastGore.CRUSH_SEVER : blunt ? LETHAL_BLUNT_SEVER : shortBlade(weapon) ? (part == HEAD ? LETHAL_SHORT_HEAD_CHANCE : LETHAL_SHORT_LIMB_CHANCE)
+		// (Andy, 2026-11-18) a crushing blow (a mutant's slam) tears off what it lands on; (Andy, 2026-11-29) "blunt attacks
+		// dont really have a way to dismember": anything else that doesn't cut (a club, a fist, a tool) takes nothing off
+		float chance = BlastGore.crushedNow(target) ? BlastGore.CRUSH_SEVER : !cut ? 0.0F
+			: shortBlade(weapon) ? (part == HEAD ? LETHAL_SHORT_HEAD_CHANCE : LETHAL_SHORT_LIMB_CHANCE)
 			: part == HEAD ? LETHAL_HEAD_CHANCE : LETHAL_LIMB_CHANCE;
 		float guard = armourGuard(target, part);
 		if (target.getRandom().nextFloat() < chance * guard) {
