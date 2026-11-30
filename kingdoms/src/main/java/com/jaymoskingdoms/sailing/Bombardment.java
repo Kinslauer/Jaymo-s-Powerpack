@@ -370,6 +370,10 @@ public final class Bombardment {
 		Crater c = job.crater;
 		// (am-sieges) a breach in a besieged seat's walls, kept for its masons
 		com.jaymoskingdoms.Sieges.broken(level, pos, state);
+		if (com.jaymoskingdoms.WardMend.warded(level, pos) && com.jaymoskingdoms.WardMend.take(level, pos, state)) {
+			// inside a ward the crater mends itself: taken whole (nothing dropped or thrown), to come back
+			return;
+		}
 		if (job.throwsLeft > 0 && throwable(level, pos, state) && level.getRandom().nextFloat() < THROW_CHANCE) {
 			thrown(level, pos, state, job);
 			return;

@@ -1014,6 +1014,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		IllagerHolds.register();
 		BlastMend.register();
 		Craters.register();
+		WardMend.register();
 		IllagerTalk.register();
 		// (0.6.9) tag, little ones, daily routines, suspicion in their homes
 		Tag.register();

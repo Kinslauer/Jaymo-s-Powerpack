@@ -14,10 +14,15 @@
 - **Wild craters no longer heal**: a blast away from any settlement (TNT, a creeper) leaves its crater as it is; the dirt,
   grass and sprouts no longer grow back over it. Craters already healing finish. Settlement builders still put back
   what a blast broke on their land, out of the storehouse, as before.
+- **Warded ground mends itself**: inside a court wizard's warded plot or an Obsidian-born's Rune of Warding, a crater
+  repairs itself: what a cannon, mangonel, mortar or TNT blast broke is taken without dropping anything, and after half a
+  minute it comes back as it was, from the bottom of the hole up, about 8 blocks a second, each with a blue shimmer. A
+  spot someone filled meanwhile stays theirs. Saved across restarts. A creeper in a court wizard's ward keeps that ward's
+  own quick rewind, and a Rune of Warding still rewinds TNT at once. A shell throws no blocks inside a ward.
 - **One ringing**: with Jaymo's Powers, a blast right beside you used to play Powers' ear ring and the deafness whine
   together. Now one wins: for half of all players (fixed for each) Powers' ring plays on and the whine sounds only for its
   first 1.5 seconds; for the other half the whine plays on and the ring is cut off after 1.5 seconds. Powers' ring is no
   longer muffled by the deafness it belongs to.
 - Classes: `BlastWave` (new), `sailing.ImpactFx` (each look's lift, throw and concussion), `sailing.Bombardment`
-  (thrown blocks), `mixin.fifth.ExplosionRingMixin`, `client.inhabitants.Concussed`, `client.mixin.ConcussionSoundMixin`, `client.FifthClient`, `BlastMend`, `Craters`.
+  (thrown blocks), `mixin.fifth.ExplosionRingMixin`, `client.inhabitants.Concussed`, `client.mixin.ConcussionSoundMixin`, `client.FifthClient`, `BlastMend`, `Craters`, `WardMend` (new), `HeritageKits.obsidianWarded`, `mixin.equestrian.ServerExplosionMixin`.
 - Built; not played.

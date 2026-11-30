@@ -1931,6 +1931,20 @@ public final class HeritageKits {
 	 * Obsidian Rune of Warding circle is cleared without dropping items and queued to rewind back into place like the court
 	 * wizard's ward.
 	 */
+	/** Whether {@code pos} lies inside a live Rune of Warding's circle ({@link WardMend}: a crater there repairs itself). */
+	static boolean obsidianWarded(ServerLevel level, BlockPos pos) {
+		if (OBSIDIAN_WARDS.isEmpty()) {
+			return false;
+		}
+		long now = level.getGameTime();
+		for (ObsidianWard w : OBSIDIAN_WARDS.values()) {
+			if (w.level() == level && now < w.until() && pos.distToCenterSqr(w.at()) <= WARD_AURA_RADIUS * WARD_AURA_RADIUS) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	static void obsidianWardBlast(ServerLevel level, Vec3 center, List<BlockPos> targets) {
 		if (OBSIDIAN_WARDS.isEmpty() || targets.isEmpty()) {
 			return;
