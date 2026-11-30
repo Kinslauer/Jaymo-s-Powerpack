@@ -287,6 +287,8 @@ public class JaymosPowers implements ModInitializer {
 		com.jaymospowers.compat.AlexsMobsCompat.init();
 		// (RPG Series) Spell Engine's spell books, scrolls and quivers work worn in bauble slots
 		com.jaymospowers.compat.SpellEngineCompat.init();
+		// Butterfingers is the future survivors': out of every creative tab (and JEI), faction-only recipes dropped
+		com.jaymospowers.compat.ButterfingersFuture.init();
 		// (0.20.30) One Dimension's default stack: the Aether over the Overworld over the Nether (compat.Stacked)
 		com.jaymospowers.compat.OneDimensionDefaults.init();
 		// (0.20.51) Subtle Effects' bone sprites on hurt skeletons off; our splinters instead

@@ -232,6 +232,11 @@ public class CorpseEntity extends Entity {
 	/** The parts a body can lose, as {@link #missing()} bits (the same bits Jaymo's Powers' Dismember uses). */
 	public static final int PART_HEAD = 1, PART_RIGHT_ARM = 2, PART_LEFT_ARM = 4, PART_RIGHT_LEG = 8, PART_LEFT_LEG = 16;
 	public static final int LIMBS = PART_RIGHT_ARM | PART_LEFT_ARM | PART_RIGHT_LEG | PART_LEFT_LEG, ALL_PARTS = LIMBS | PART_HEAD;
+	/**
+	 * Jaymo's Powers' split head to toe: the right or left half of the head and trunk is gone (with that side's arm and leg,
+	 * which have their own bits). Powers draws the half that's left; nothing here takes or puts back a half.
+	 */
+	public static final int PART_RIGHT_SIDE = 64, PART_LEFT_SIDE = 128;
 	/** {@link #nextPart}: not a part but the belly, torn open and its guts pulled out (the body is gutted, nothing is missing). */
 	static final int GUTS = 32;
 	/**

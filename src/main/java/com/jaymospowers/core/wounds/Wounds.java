@@ -573,6 +573,10 @@ public final class Wounds {
 		} else {
 			landed = HitRouting.route(victim, plan, blow.source(), points, poolMax(victim), loss);
 		}
+		// (gore 4) a hard chop down through the crown, or a power's strong cut, may split the body head to toe
+		if (Dismember.splitHeadToToe(victim, blow.source(), loss, null)) {
+			return;
+		}
 		// (0.20.61) a heavy chop to the torso may cut the body in half (Downed already tried it on the downable)
 		if (Dismember.halve(victim, blow.source(), loss, landed == BodyPart.BODY)) {
 			return;
