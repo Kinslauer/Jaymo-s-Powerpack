@@ -116,6 +116,12 @@ public final class CostumeModels {
 		private boolean mcaBody;
 		/** (0.15.123) For a model worn by another feature ({@link #worn}): run last as it animates, with the wearer's state. */
 		private final @Nullable BiConsumer<PlayerModel, AvatarRenderState> after;
+		/**
+		 * The trim on the body, right arm, left arm, right leg and left leg: each piece standing out past the suit (a pad, a
+		 * bracer, a belt, a boot cuff, a sewn plate), with the heights it spans on its bone. Hidden where Kingdoms' harness
+		 * puts metal over it ({@link KingdomsHarness#bands}), so it doesn't poke through the plate.
+		 */
+		private final Trim[][] trim;
 
 		Worn(ModelPart root, boolean slim, Supplier<PlayerModel> wearer) {
 			this(root, slim, wearer, null);
@@ -131,7 +137,69 @@ public final class CostumeModels {
 			this.tailFront = this.body.hasChild("tail_front") ? this.body.getChild("tail_front") : null;
 			this.tailBack = this.body.hasChild("tail_back") ? this.body.getChild("tail_back") : null;
 			this.halfCape = this.body.hasChild("half_cape") ? this.body.getChild("half_cape") : null;
+			this.trim = after == null ? trim() : new Trim[0][];
 			hideSkinLayers();
+		}
+
+		/** One piece of trim and the heights it spans on its bone (pixels). */
+		private record Trim(ModelPart part, float minY, float maxY) {
+		}
+
+		/** The trim on each limb ({@link #trim}): every part with cubes but no box the bone's full height (the suit's own). */
+		private Trim[][] trim() {
+			java.util.Set<ModelPart> skip = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+			for (ModelPart special : new ModelPart[] {this.cape, this.bust, this.emblem, this.tailFront, this.tailBack, this.halfCape}) {
+				if (special != null) {
+					skip.addAll(special.getAllParts());
+				}
+			}
+			ModelPart[] limbs = {this.body, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg};
+			Trim[][] out = new Trim[limbs.length][];
+			for (int i = 0; i < limbs.length; i++) {
+				java.util.List<Trim> found = new java.util.ArrayList<>();
+				for (ModelPart part : limbs[i].getAllParts()) {
+					if (part == limbs[i] || skip.contains(part)) {
+						continue;
+					}
+					java.util.List<ModelPart.Cube> cubes = ((com.jaymospowers.client.mixin.ModelPartCubesAccessor)(Object)part).jaymospowers$cubes();
+					float min = Float.MAX_VALUE, max = -Float.MAX_VALUE;
+					boolean suit = false;
+					for (ModelPart.Cube cube : cubes) {
+						suit |= cube.maxY - cube.minY >= 11.9F;
+						min = Math.min(min, cube.minY);
+						max = Math.max(max, cube.maxY);
+					}
+					if (!cubes.isEmpty() && !suit) {
+						float y = part.getInitialPose().y();
+						found.add(new Trim(part, min + y, max + y));
+					}
+				}
+				out[i] = found.toArray(new Trim[0]);
+			}
+			return out;
+		}
+
+		/** Each frame (the model is shared by everyone drawn with this renderer): the trim under the harness's metal hidden, the rest shown. */
+		private void trimUnderHarness(AvatarRenderState state) {
+			if (this.trim.length == 0) {
+				return;
+			}
+			float[][] bands = KingdomsHarness.bands(state);
+			for (int i = 0; i < this.trim.length; i++) {
+				float[] covered = bands == null || i >= bands.length ? null : bands[i];
+				for (Trim t : this.trim[i]) {
+					t.part().visible = covered == null || !overlaps(covered, t.minY(), t.maxY());
+				}
+			}
+		}
+
+		private static boolean overlaps(float[] bands, float min, float max) {
+			for (int j = 0; j + 1 < bands.length; j += 2) {
+				if (Math.min(max, bands[j + 1]) - Math.max(min, bands[j]) > 0.05F) {
+					return true;
+				}
+			}
+			return false;
 		}
 
 		@Override
@@ -208,6 +276,7 @@ public final class CostumeModels {
 				// the rest of it hangs as cloth, turned round: lags, swings on turns, billows in a fall, spreads on a glide
 				ClothCape.pose(this.cape, state, -1);
 			}
+			trimUnderHarness(state);
 			float[] laid = CostumeClient.laid(state);
 			if (laid != null) {
 				// a symbiote's suit in this shape, being called or withdrawn: each part folds out from its joint as the

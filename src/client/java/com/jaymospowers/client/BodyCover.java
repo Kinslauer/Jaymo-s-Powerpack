@@ -23,21 +23,21 @@ import org.jspecify.annotations.Nullable;
  * <li>what hangs off the body is checked by its layer: a Warrior-born's tail, the Xeno-Band ({@link #body}); Super
  * hair, antennae, head fins ({@link #head}); glowing eyes and marks on the face ({@link #face}).</li>
  * </ul>
- * Jaymo's Kingdoms reads the same answers by reflection (its {@code PowersCover}) for the heritage looks, so these
- * three take the render state as an Object and never change their signatures.
+ * Jaymo's Kingdoms reads the same answers by reflection (its {@code PowersCover}) for the heritage looks and the harness,
+ * so these four take the render state as an Object and never change their signatures.
  */
 public final class BodyCover {
 	/**
 	 * What's covered: the skin's hat layer (any mask), the head and hair (a mask that covers the whole head, a hood), the
 	 * face (a mask that hides who you are), the body and limbs (a costume's suit, the symbiote's).
 	 */
-	public record Cover(boolean hat, boolean head, boolean face, boolean body) {
-		static final Cover NONE = new Cover(false, false, false, false);
-		static final Cover ALL = new Cover(true, true, true, true);
+	public record Cover(boolean hat, boolean head, boolean face, boolean body, boolean costume) {
+		static final Cover NONE = new Cover(false, false, false, false, false);
+		static final Cover ALL = new Cover(true, true, true, true, false);
 	}
 
 	/** (0.13.23) The symbiote's suit with its mask off: the body covered, the head and face bare. */
-	private static final Cover FACE_BARE = new Cover(false, false, false, true);
+	private static final Cover FACE_BARE = new Cover(false, false, false, true, false);
 
 	public static final RenderStateDataKey<Cover> KEY = RenderStateDataKey.create(() -> "jaymospowers:body_cover");
 
@@ -75,7 +75,7 @@ public final class BodyCover {
 		}
 		CostumeDesign.Mask mask = design.mask();
 		boolean head = mask.hidesFace || mask.isHood();
-		return new Cover(mask != CostumeDesign.Mask.NONE, head, mask.hidesFace, true);
+		return new Cover(mask != CostumeDesign.Mask.NONE, head, mask.hidesFace, true, true);
 	}
 
 	private static Cover get(@Nullable Object state) {
@@ -96,6 +96,14 @@ public final class BodyCover {
 	/** Whether the body and limbs are covered: nothing on them, nor hanging off them (a tail), is drawn. */
 	public static boolean body(@Nullable Object state) {
 		return get(state).body();
+	}
+
+	/**
+	 * Whether what covers the body is a worn costume (not the symbiote's own suit): Jaymo's Kingdoms draws the metal and
+	 * mail of its harness over it, and nothing else of it ({@code HeraldryLayer}, {@code UnderArmourLayer}).
+	 */
+	public static boolean costume(@Nullable Object state) {
+		return get(state).costume();
 	}
 
 	/**
