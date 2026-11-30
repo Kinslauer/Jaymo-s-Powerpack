@@ -18863,3 +18863,11 @@ No in-game or multiplayer voice test performed. The player's eventual grab/abduc
 - **The other whales take irons like ours**: harpooned, they run out the line while they have a quarter of their health left, and taut lines hold them back.
 - **Their carcasses**: killed at sea, each becomes a whale carcass to tow, cut in and try out, in the look nearest its own and at its own size: a cachalot at 0.9 of a great whale (sperm look, may hold ambergris), Naturalist's whale at 0.75, an orca at 0.35. Its yield is scaled to match (`WhaleCarcass` size), and Jaymo's Kitchen leaves no second body for it.
 - **Naturalist's whale spawns again** in the oceans, beside the great whales (`Encounters` no longer keeps it out).
+
+## 0.14.51 (2026-11-30): Free a group of captives at once (#2414)
+
+- **Free them all**: talking to a chained captive (sneak + right-click) who has other captives in chains within 10 blocks
+  adds a choice to the card, "Break all their chains and take the N of them home". It breaks every one's chains at once
+  (the same as freeing each, rewards and deeds included), and they all follow you, each to their own home. Gagged ones
+  nearby are freed too. The choice only shows when there's more than one. `Captives#talk`, `Captives#boundNear`.
+- Built; not played.
