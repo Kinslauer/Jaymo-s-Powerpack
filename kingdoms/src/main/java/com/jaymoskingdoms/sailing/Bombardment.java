@@ -78,9 +78,9 @@ public final class Bombardment {
 	static final int MOST_EMBERS = 4, EMBER_TRIES = 24;
 	static final double EMBER_INNER = 0.7, EMBER_OUTER = 1.05;
 	/**
-	 * Water soaks up a blast: a crater (or a vanilla explosion, {@code mixin.UnderwaterBlastMixin}) set off under water reaches
-	 * only this share as far, and breaks at most {@link #UNDERWATER_MOST} blocks. A ship struck under her waterline loses each
-	 * plank past the first only with this chance ({@link ShipShot}).
+	 * Water soaks up a blast: a crater set off under water reaches only this share as far, and breaks at most
+	 * {@link #UNDERWATER_MOST} blocks. A ship struck under her waterline loses each plank past the first only with this
+	 * chance ({@link ShipShot}). Vanilla explosions under water are left as they are: they break nothing (Andy, 2026-11-30).
 	 */
 	public static final float UNDERWATER_REACH = 0.6F;
 	public static final int UNDERWATER_MOST = 40;

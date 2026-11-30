@@ -11,10 +11,9 @@
   left burning on its outer ring, only where fire may spread and never under water. No fires where the crater itself
   isn't dug (mob griefing off, a wall gun's own land).
 - **Water soaks up blasts**: a cannon or mangonel crater under water reaches 60% as far and breaks at most 40 blocks.
-  Vanilla TNT and creepers under water, which broke nothing before, now break the blocks within 60% of their reach that
-  they can beat, nearest first, at most 40 (`mobGriefing` off still keeps a creeper's blocks). A ship struck below her
+  Vanilla TNT and creepers under water are unchanged: they still break nothing. A ship struck below her
   waterline is still holed, but each plank past the first (heavy shot's pierce, a shell's burst) goes only 60% of the time.
 - Classes: `sailing.ImpactFx` (water and ship flags, `surface`, `hitShip`), `client.ImpactFxClient` (column, ring,
   grape kicks, splinters), `sailing.Bombardment` (embers, underwater craters), `sailing.ShipShot`, `sailing.Ship.pieceAt`,
-  `Cannonball`, `SiegeStone`, `mixin.sailing.UnderwaterBlastMixin`.
+  `Cannonball`, `SiegeStone`.
 - Built; not played.

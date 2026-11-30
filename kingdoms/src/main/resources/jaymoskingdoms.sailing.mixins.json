@@ -18,8 +18,7 @@
 		"BlockEntityShipWorksMixin",
 		"HighSeaLevelMixin",
 		"HighSeaStructureMixin",
-		"MohkneeStructureMixin",
-		"UnderwaterBlastMixin"
+		"MohkneeStructureMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
