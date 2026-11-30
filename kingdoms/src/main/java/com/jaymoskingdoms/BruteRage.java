@@ -27,7 +27,7 @@ import java.util.UUID;
 /**
  * (0.7.517) The Brute's rage (Andy: "Brute needs a type of rage"; the idea from Warrior Rage, which is all rights reserved,
  * so nothing taken but the idea). Blows given and taken in melee, and kills, fill a rage meter; it empties again a few
- * seconds after the fight ends. Full, the Brute roars and rages: harder blows that set alight what can burn, hard to shove,
+ * seconds after the fight ends. Full, the Brute roars and rages: harder blows, hard to shove (no fire: it told players they were alight),
  * and every kill keeps it burning longer. When it burns out they are spent for a few seconds.
  */
 public final class BruteRage {
@@ -38,10 +38,9 @@ public final class BruteRage {
 	static final float DRAIN = 0.01F;
 	/** How long a rage lasts (ticks), what each kill adds, and the most it can hold. */
 	public static final int RAGE_TICKS = 20 * 12, KILL_EXTEND = 20 * 3, RAGE_MAX = 20 * 20;
-	/** While raging: melee blows this much harder (a share), knockback resistance, and enemies set alight (ticks). */
+	/** While raging: melee blows this much harder (a share), and knockback resistance. */
 	static final float RAGE_DAMAGE = 0.25F;
 	static final double RAGE_KNOCKBACK = 0.5;
-	static final int RAGE_BURN_SECONDS = 2;
 	/** Spent afterwards: Slowness and Mining Fatigue for this long (ticks). */
 	static final int SPENT_TICKS = 20 * 6;
 
@@ -83,10 +82,6 @@ public final class BruteRage {
 			if (raging(brute) > 0) {
 				// (class trees) practice: the rage grows with the Brute's level
 				amount *= 1.0F + RAGE_DAMAGE * ClassTrees.practice(brute, PlayerClass.BRUTE);
-				// (no flames round the Brute, and none on what can't burn: they told players they were on fire)
-				if (burns(target)) {
-					target.igniteForSeconds(RAGE_BURN_SECONDS);
-				}
 			} else {
 				fill(brute, FILL_HIT);
 			}
@@ -99,11 +94,6 @@ public final class BruteRage {
 			}
 		}
 		return amount;
-	}
-
-	/** Whether fire would take on {@code target} where it is: not fireproof, and not in water, rain or powder snow. */
-	private static boolean burns(LivingEntity target) {
-		return !target.fireImmune() && !target.hasEffect(MobEffects.FIRE_RESISTANCE) && !target.isInWaterOrRain() && !target.isInPowderSnow;
 	}
 
 	private static void died(LivingEntity dead, DamageSource source) {

@@ -442,6 +442,26 @@ public final class ComboClashCompat {
 	/** The blow Combo Clash is landing just now ({@code CombatManager.hit}): by whom, on whom, its damage, and whether held. */
 	private static @org.jspecify.annotations.Nullable LivingEntity hitBy, hitOn;
 	private static float hitDamage;
+	/** How that foe was moving before the blow (kept till the next one lands, for {@link #landed}). */
+	private static Vec3 hitMoving = Vec3.ZERO;
+
+	/**
+	 * Andy (2026-11-30): "they should get invulnerability from knockback for 5s after a knockback". Thrown back by a heavy
+	 * blow, nothing knocks them back again for this long (ticks): no heavy, no blow of a string, no plain knockback
+	 * ({@code KnockApartMixin}). The launcher still lifts them.
+	 */
+	public static final int STEADY_TICKS = 100;
+	/** Server: until when (game time) each foe thrown back can't be knocked back again. */
+	private static final java.util.Map<LivingEntity, Long> STEADY = new java.util.WeakHashMap<>();
+
+	/** Whether {@code target} was thrown back so lately that nothing knocks it back ({@link #STEADY_TICKS}). */
+	public static boolean steady(LivingEntity target) {
+		if (STEADY.isEmpty()) {
+			return false;
+		}
+		Long until = STEADY.get(target);
+		return until != null && target.level().getGameTime() < until;
+	}
 	private static boolean hitHeavy;
 	private static Method specDamage, specImpact;
 
@@ -449,6 +469,7 @@ public final class ComboClashCompat {
 	public static void hitting(LivingEntity attacker, LivingEntity target, Object spec) {
 		hitBy = attacker;
 		hitOn = target;
+		hitMoving = target.getDeltaMovement();
 		hitDamage = HIT_FULL_DAMAGE;
 		boolean heavyKind = true;
 		try {
@@ -933,6 +954,11 @@ public final class ComboClashCompat {
 			owner.landed(player, target, variant, damage);
 		}
 		JUMP_FINISHER.remove(player.getUUID());
+		boolean steady = target != player && steady(target);
+		if (steady && !launching(player)) {
+			hold(target);
+			return;
+		}
 		if (!held(player) || target == player) {
 			return;
 		}
@@ -944,6 +970,12 @@ public final class ComboClashCompat {
 				return;
 			}
 		}
+		if (steady) {
+			// (it couldn't be launched, and isn't thrown back instead)
+			hold(target);
+			return;
+		}
+		STEADY.put(target, target.level().getGameTime() + STEADY_TICKS);
 		Vec3 away = target.position().subtract(player.position());
 		away = new Vec3(away.x, 0.0, away.z);
 		away = away.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0.0F, player.getYRot()) : away.normalize();
@@ -959,6 +991,13 @@ public final class ComboClashCompat {
 			thrown.x * HEAVY_LIMP, thrownAs[0].y, thrown.z * HEAVY_LIMP)) {
 			dropKnock(target);
 		}
+	}
+
+	/** The blow that just landed doesn't move {@code target}: it goes on as it was (a ragdoll in flight flies on). */
+	private static void hold(LivingEntity target) {
+		dropKnock(target);
+		target.setDeltaMovement(hitMoving);
+		target.syncVelocity = true;
 	}
 
 	/** Combo Clash lets go of {@code target}: its held throw (and the stillness before it) would stop the ragdoll in the air. */
