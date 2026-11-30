@@ -138,6 +138,7 @@ public final class ComboClashClient {
 			playerOff = false;
 			heldSent = false;
 			heldJumpSent = false;
+			stanceSent = false;
 		});
 	}
 
@@ -274,7 +275,13 @@ public final class ComboClashClient {
 		}
 		seen = want;
 		// the attack key held in combat mode makes a blow a held one (ComboClashCompat.Held), and Jump held with it the launcher
-		boolean down = want && minecraft.options.keyAttack.isDown() && minecraft.gui.screen() == null && !yieldsAttack();
+		// (once it's held it stays so till let go: looking at a block, say, doesn't let a heavy fly)
+		boolean down = want && minecraft.options.keyAttack.isDown() && minecraft.gui.screen() == null && (heldSent || !yieldsAttack());
+		boolean stance = want;
+		if (stance != stanceSent && net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.canSend(com.jaymospowers.combat.CombatStance.Mode.TYPE)) {
+			stanceSent = stance;
+			net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new com.jaymospowers.combat.CombatStance.Mode(stance));
+		}
 		boolean jump = down && minecraft.options.keyJump.isDown();
 		if ((down != heldSent || jump != heldJumpSent)
 			&& net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.canSend(ComboClashCompat.Held.TYPE)) {
@@ -286,6 +293,8 @@ public final class ComboClashClient {
 
 	/** Whether the server was last told the attack key is held, and Jump with it. */
 	private static boolean heldSent, heldJumpSent;
+	/** Whether the server was last told combat mode is on ({@code CombatStance}). */
+	private static boolean stanceSent;
 
 	/**
 	 * Whether Jump held now is the launcher's (Andy, 2026-11-29: "holding jump and the click hold"): in combat mode, on the

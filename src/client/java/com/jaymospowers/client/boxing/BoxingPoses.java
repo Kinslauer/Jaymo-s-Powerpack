@@ -330,6 +330,11 @@ public final class BoxingPoses {
 		} else {
 			punch = null;
 		}
+		if (punch == null && move == null && !player.isBlocking() && !com.jaymospowers.combat.CombatStance.on(player)) {
+			// (Andy, 2026-11-30: "you should only enter the stance within combat mode")
+			state.setData(KEY, null);
+			return;
+		}
 		state.setData(KEY, new Look(style, Boxing.spent(player), punch, wind, punchAt, slipped, move, age, player.isBlocking()));
 	}
 

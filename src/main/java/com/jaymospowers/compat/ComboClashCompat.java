@@ -109,6 +109,7 @@ public final class ComboClashCompat {
 		if (!FabricLoader.getInstance().isModLoaded(MOD_ID)) {
 			return;
 		}
+		com.jaymospowers.combat.CombatStance.init();
 		addSets();
 		try {
 			Class<?> api = Class.forName("com.comboclash.api.ComboAPI");
@@ -246,6 +247,8 @@ public final class ComboClashCompat {
 
 	/** Held this long into a swing (ticks), it's a held blow; that blow's wind-up is this much longer. */
 	public static final int HOLD_TICKS = 3, HELD_EXTRA = 6;
+	/** A heavy wound up this long (ticks: 8 s) goes by itself; its star is shown again this often while it's held. */
+	public static final int CHARGE_MOST = 160, CHARGE_TELL = 20;
 	/** How far round the striker a block is looked for as a held blow or a lunge lands (blocks). */
 	static final double BLOCK_SEARCH = 9.0;
 	private static final java.util.Set<java.util.UUID> HELD_DOWN = new java.util.HashSet<>();
@@ -259,6 +262,9 @@ public final class ComboClashCompat {
 		boolean held;
 		/** Held with Jump held as well, at some point before it lands: the launcher. */
 		boolean launch;
+		/** A heavy still wound up (the key not yet let go), since when, and how long after it lands the next blow may go. */
+		boolean charging;
+		long chargedAt, gap;
 
 		Swing(long started, boolean lunge) {
 			this.started = started;
@@ -312,7 +318,9 @@ public final class ComboClashCompat {
 
 	/**
 	 * Every tick, per player: a blow with the key still down {@link #HOLD_TICKS} in turns held; a held one with Jump held
-	 * too, any tick before it lands, is the launcher.
+	 * too, any tick before it lands, is the launcher. Andy (2026-11-30): "heavy attacks should fire when released, and can be
+	 * held up to 8s": it stays wound up, {@link #HELD_EXTRA} ticks from landing, until the key is let go ({@link #release})
+	 * or for {@link #CHARGE_MOST}. You can walk with it; a dash, a stun or a move ends it as it does any blow.
 	 */
 	private static void heldTick(ServerPlayer player) {
 		Swing swing = SWINGS.get(player.getUUID());
@@ -328,6 +336,23 @@ public final class ComboClashCompat {
 			long at = (long)now.invoke(null, player);
 			long age = at - actionStart.getLong(state);
 			int impact = m1Impact.getInt(state);
+			if (swing.charging) {
+				boolean down = HELD_DOWN.contains(player.getUUID());
+				if (down) {
+					swing.launch = HELD_JUMP.contains(player.getUUID());
+				}
+				// (however long it's been held, it lands this long from now)
+				m1Impact.setInt(state, (int)age + HELD_EXTRA);
+				m1Ready.setLong(state, at + HELD_EXTRA + swing.gap);
+				long charged = at - swing.chargedAt;
+				if (!down || charged >= CHARGE_MOST) {
+					swing.charging = false;
+					release(player, state, at);
+				} else if (charged % CHARGE_TELL == 0) {
+					com.jaymospowers.combat.AttackTells.tell(player.level(), player, true, CHARGE_TELL);
+				}
+				return;
+			}
 			if (swing.held && age < impact && HELD_JUMP.contains(player.getUUID())) {
 				swing.launch = true;
 			}
@@ -336,18 +361,36 @@ public final class ComboClashCompat {
 			}
 			swing.launch = HELD_JUMP.contains(player.getUUID());
 			swing.held = true;
-			m1Impact.setInt(state, impact + HELD_EXTRA);
-			lockUntil.setLong(state, lockUntil.getLong(state) + HELD_EXTRA);
-			m1Ready.setLong(state, m1Ready.getLong(state) + HELD_EXTRA);
-			int left = (int)(impact + HELD_EXTRA - age);
-			com.jaymospowers.combat.AttackTells.tell(player.level(), player, true, left);
-			ClashMoveSet owner = owner(player);
-			if (owner != null) {
-				owner.held(player, left);
-			}
+			swing.charging = true;
+			swing.chargedAt = at;
+			swing.gap = Math.max(0L, m1Ready.getLong(state) - (actionStart.getLong(state) + impact));
+			m1Impact.setInt(state, (int)age + HELD_EXTRA);
+			m1Ready.setLong(state, at + HELD_EXTRA + swing.gap);
+			com.jaymospowers.combat.AttackTells.tell(player.level(), player, true, CHARGE_TELL);
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			JaymosPowers.LOGGER.warn("Couldn't hold Combo Clash's blow", e);
 			action = null;
+		}
+	}
+
+	/** {@code player}'s heavy is let go: its motion is thrown now, and lands {@link #HELD_EXTRA} ticks on. */
+	private static void release(ServerPlayer player, Object state, long at) throws ReflectiveOperationException {
+		lockUntil.setLong(state, Math.max(lockUntil.getLong(state), at + HELD_EXTRA));
+		com.jaymospowers.combat.AttackTells.tell(player.level(), player, true, HELD_EXTRA);
+		int variant = state.getClass().getField("variant").getInt(state);
+		Owned owned = OWNERS.get(player.getUUID());
+		if (owned != null) {
+			// (the set's again, though it was wound up longer than a blow is its set's)
+			OWNERS.put(player.getUUID(), new Owned(owned.set(), player.level().getGameTime()));
+			// its swing played as the key went down and is long over: drawn again for the blow itself
+			owned.set().redraw(player, new ClashMoveSet.Blow(variant >= FOURTH, false, 1.0F, false, HELD_EXTRA));
+			owned.set().held(player, HELD_EXTRA);
+			return;
+		}
+		Object moveset = state.getClass().getField("moveset").get(state);
+		if (anim != null && moveset != null) {
+			Object clip = moveset.getClass().getMethod("clip", int.class).invoke(moveset, variant);
+			anim.invoke(null, player, clip);
 		}
 	}
 

@@ -68,6 +68,8 @@ public final class BodyMenu {
 	public static final String SHARE = "jaymos:body_menu";
 	/** After every other mod's use on an entity, before Downed's catch-all (which swallows the rest). */
 	static final Identifier PHASE = JaymosPowers.id("body_menu");
+	/** Before every other mod's use on an entity: a click with an empty hand is noted here, and goes on. */
+	static final Identifier SEEN = JaymosPowers.id("body_menu_seen");
 
 	/**
 	 * One thing to do to a body. {@code offered}: whether it's on the menu for this player and body now. {@code step}: one
@@ -149,6 +151,15 @@ public final class BodyMenu {
 		UseEntityCallback.EVENT.addPhaseOrdering(Event.DEFAULT_PHASE, PHASE);
 		UseEntityCallback.EVENT.addPhaseOrdering(PHASE, Downed.lastPhase());
 		UseEntityCallback.EVENT.register(PHASE, BodyMenu::onUse);
+		// (Andy, 2026-11-30: "right clicking downed npcs doesnt present more options like it prompts") with an empty hand
+		// there's no medicine, limb, gag or lasso whose click this could be: seen before anyone else takes it
+		UseEntityCallback.EVENT.addPhaseOrdering(SEEN, Event.DEFAULT_PHASE);
+		UseEntityCallback.EVENT.register(SEEN, (player, level, hand, entity, hit) -> {
+			if (player.getMainHandItem().isEmpty() && !Carry.isCarrying(player) && !Carry.isCarried(entity) && !Downed.claimed(player, entity)) {
+				onUse(player, level, hand, entity, hit);
+			}
+			return InteractionResult.PASS;
+		});
 		ServerTickEvents.END_SERVER_TICK.register(BodyMenu::tick);
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			TASKS.clear();

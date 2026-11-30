@@ -144,6 +144,10 @@ public final class FangGauntletsClient {
 
 	/** Whether the arms are up in the guard: a gauntlet in the main hand, or one worn over an empty hand by a boxer or with the guard raised. */
 	private static boolean up(Player player) {
+		if (!com.jaymospowers.combat.CombatStance.on(player) && !player.isUsingItem()) {
+			// (out of combat mode the arms hang: no stance)
+			return false;
+		}
 		return isGauntlets(player.getMainHandItem()) || player.getMainHandItem().isEmpty() && !HandPlace.hidden(player) && !HandPlace.covered(player)
 			&& isGauntlets(HandPlace.fists(player)) && (com.jaymospowers.boxing.Boxing.style(player) != null || player.isUsingItem());
 	}
@@ -270,7 +274,11 @@ public final class FangGauntletsClient {
 		int[] kinds = kinds(player.getMainHandItem(), player.getOffhandItem());
 		if (shown.isEmpty() && kinds[0] == 0 && player.getMainHandItem().isEmpty()) {
 			// (worn over empty hands: both arms are drawn while they are up)
-			return up(player) || hand == InteractionHand.OFF_HAND && kinds[1] != 0;
+			return up(player);
+		}
+		if (hand == InteractionHand.OFF_HAND && shown.isEmpty() && !up(player)) {
+			// (out of the stance an empty off hand isn't drawn: it stood at the screen's edge)
+			return false;
 		}
 		return hand == InteractionHand.MAIN_HAND ? kinds[0] != 0 && isGauntlets(shown) : kinds[1] != 0 && (shown.isEmpty() || isGauntlets(shown));
 	}
