@@ -15,7 +15,8 @@ import net.minecraft.world.item.component.SwingAnimation;
  * Blow {@link #BLOW} of each bare-handed string is a Frost-born's beam ({@link FrostBeam}), once Blood Awakening is learned,
  * or an Emberborn's Kindle ({@link EmberKindle}), from the start, whatever power throws the other blows (a Great
  * Ape's are all its own). It goes off as the blow lands, from the open hand, on top of Combo Clash's own hit: a tap is a
- * short burst, a held blow a longer one. Not out of a dash: that blow is the other sets' lunge. A dash cuts it short.
+ * short burst, a held blow a longer one. While the beam can't bite yet, that blow is the other sets' (Andy, 2026-11-30:
+ * "only show the beam when it is real"). Not out of a dash: that blow is the other sets' lunge. A dash cuts it short.
  */
 public final class BloodClash {
 	/** Which blow of the string it is (never the fourth: the finishers stay the other sets'). */
@@ -27,7 +28,7 @@ public final class BloodClash {
 		@Override
 		public int swing(ServerPlayer player, Blow blow) {
 			if (blow.fourth() || blow.outOfDash() || ComboClashCompat.blowNumber(player) != BLOW || ZFighterLineage.ape(player)
-				|| !FrostBeam.ready(player) && !EmberKindle.usable(player)) {
+				|| !(FrostBeam.ready(player) && FrostBeam.canBite(player)) && !EmberKindle.usable(player)) {
 				return ComboClashCompat.NOT_OURS;
 			}
 			player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
@@ -40,7 +41,7 @@ public final class BloodClash {
 			if (EmberKindle.usable(player)) {
 				EmberKindle.blow(player, held ? FLAME_HELD_TICKS : FLAME_TICKS);
 			} else {
-				FrostBeam.blow(player, held ? BEAM_HELD_TICKS : BEAM_TICKS);
+				FrostBeam.blow(player, held ? BEAM_HELD_TICKS : BEAM_TICKS, held);
 			}
 		}
 

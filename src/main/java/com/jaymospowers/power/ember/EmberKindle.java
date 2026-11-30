@@ -259,6 +259,50 @@ public final class EmberKindle {
 		}
 	}
 
+	/**
+	 * The Emberborn's gift on Kingdoms' Magic screen (Andy, 2026-11-30: "their utilities should be added to the magic
+	 * screen"), by reflection: what they look at, within {@link #FULL_REACH}, is lit (a campfire, a candle, TNT), or snow and
+	 * ice round it melt, or else a fire starts on it; freezing fog on the way thaws. True if it did anything.
+	 */
+	public static boolean touch(ServerPlayer player) {
+		if (!ember(player) || !player.isAlive() || player.isSpectator() || !player.mayBuild() || player.isInWaterOrRain()
+			|| com.jaymospowers.core.wet.Wet.soaked(player)
+			|| !com.jaymospowers.core.wounds.LimbUse.usable(player, com.jaymospowers.core.wounds.LimbUse.MAIN_ARM)) {
+			return false;
+		}
+		ServerLevel level = player.level();
+		Vec3 eye = player.getEyePosition(), look = player.getViewVector(1.0F);
+		BlockHitResult hit = level.clip(new ClipContext(eye, eye.add(look.scale(FULL_REACH)), ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
+		double reach = hit.getLocation().distanceTo(eye);
+		for (double t = 0.5; t <= reach; t += THAW_STEP) {
+			SmokeField.thaw(level, eye.add(look.scale(t)), THAW_RADIUS + t * 0.15);
+		}
+		if (hit.getType() != HitResult.Type.BLOCK || !level.mayInteract(player, hit.getBlockPos())) {
+			return false;
+		}
+		BlockPos at = hit.getBlockPos();
+		BlockState before = level.getBlockState(at), above = level.getBlockState(at.above());
+		touch(level, at, player);
+		boolean done = level.getBlockState(at) != before || level.getBlockState(at.above()) != above;
+		if (!done || !lightable(before) && !before.is(Blocks.TNT)) {
+			for (BlockPos near : BlockPos.betweenClosed(at.offset(-1, -1, -1), at.offset(1, 1, 1))) {
+				if (level.mayInteract(player, near)) {
+					done |= melt(level, near.immutable());
+				}
+			}
+		}
+		BlockPos face = at.relative(hit.getDirection());
+		if (!done && level.mayInteract(player, face)) {
+			done = ignite(level, face);
+		}
+		if (done) {
+			Vec3 spot = hit.getLocation();
+			level.sendParticles(ParticleTypes.FLAME, spot.x, spot.y, spot.z, 10, 0.15, 0.15, 0.15, 0.02);
+			level.playSound(null, spot.x, spot.y, spot.z, SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.5F, 1.2F);
+		}
+		return done;
+	}
+
 	/** The gush was cut short (a dash): the flame goes out, nothing thrown. */
 	public static void end(ServerPlayer player) {
 		Live live = LIVE.get(player.getUUID());

@@ -76,6 +76,8 @@ public final class FrostBeam {
 	public static final double HAND_OUT = 0.55, HAND_SIDE = 0.32, HAND_DOWN = 0.38;
 	/** The hum while it's held (every this many ticks), and how long water it crosses stays frozen (ticks, then it melts). */
 	public static final int HUM_EVERY = 12, FROST_TICKS = 60;
+	/** The Magic screen's gift: how far round where they look it reaches (blocks). */
+	static final int TOUCH_RADIUS = 2;
 	/** A hit's chance to take or cripple the part it lands on, and a limb's share of those that cripple (not sever). */
 	public static final float WOUND_CHANCE = 0.4F, CRIPPLE_SHARE = 0.5F;
 	/** Held on a Frost-born while their frost beam runs, so Kingdoms knows Frostbind is active (e.g. eased Fire Frail). */
@@ -113,6 +115,8 @@ public final class FrostBeam {
 	private static final Map<UUID, Long> LAST = new HashMap<>();
 	/** Who has the beam out, and until when (game time). */
 	private static final Map<UUID, Long> ON = new HashMap<>();
+	/** Whose beam out now is a held blow's. */
+	private static final java.util.Set<UUID> HELD = new java.util.HashSet<>();
 	/** When each Frost-born started their current held beam (game time), for awakened growing frost radius. */
 	private static final Map<UUID, Long> HELD_SINCE = new HashMap<>();
 	/** (0.21.30) Whose eye laser is out, and until when (game time). */
@@ -144,11 +148,69 @@ public final class FrostBeam {
 			&& com.jaymospowers.core.wounds.LimbUse.usable(player, com.jaymospowers.core.wounds.LimbUse.MAIN_ARM);
 	}
 
-	/** The beam goes out as one blow of {@code player}'s string ({@code BloodClash}), for {@code ticks}. */
-	public static void blow(ServerPlayer player, int ticks) {
-		if (ready(player)) {
+	/** Whether the beam can bite again: its wait since the last bite is over. */
+	public static boolean canBite(ServerPlayer player) {
+		boolean fighter = com.jaymospowers.core.Powers.has(player, ZFighterPower.INSTANCE);
+		Long last = LAST.get(player.getUUID());
+		long now = player.level().getGameTime();
+		// (Blood Awakening) awakened, a Frost-born's beam bites in half the time (a Z Fighter's has its own pace)
+		return last == null || now < last || now - last >= (fighter ? Z_COOLDOWN : com.jaymospowers.core.TreeLocks.wait(player, COOLDOWN));
+	}
+
+	/**
+	 * The beam goes out as one blow of {@code player}'s string ({@code BloodClash}), for {@code ticks}; {@code held}, a held
+	 * blow's. Andy (2026-11-30): "only show the beam when it is real": never while it can't bite.
+	 */
+	public static void blow(ServerPlayer player, int ticks, boolean held) {
+		if (ready(player) && canBite(player)) {
+			if (held) {
+				HELD.add(player.getUUID());
+			} else {
+				HELD.remove(player.getUUID());
+			}
 			fire(player, ticks);
 		}
+	}
+
+	/**
+	 * The Frost-born's gift on Kingdoms' Magic screen (Andy, 2026-11-30: "their utilities should be added to the magic
+	 * screen. they get the utility before unlocking the awakening"), by reflection: still water where they look freezes for
+	 * a moment, {@link #TOUCH_RADIUS} blocks round, and fires there go out. No beam, no harm. True if it did anything.
+	 */
+	public static boolean touch(ServerPlayer player) {
+		if (!player.isAlive() || player.isSpectator() || !player.mayBuild()
+			|| !com.jaymospowers.core.wounds.LimbUse.usable(player, com.jaymospowers.core.wounds.LimbUse.MAIN_ARM)) {
+			return false;
+		}
+		ServerLevel level = player.level();
+		Vec3 eye = player.getEyePosition();
+		Vec3 end = eye.add(player.getViewVector(1.0F).scale(RANGE));
+		BlockHitResult hit = level.clip(new ClipContext(eye, end, ClipContext.Block.OUTLINE, ClipContext.Fluid.SOURCE_ONLY, player));
+		if (hit.getType() != HitResult.Type.BLOCK) {
+			return false;
+		}
+		boolean done = false;
+		BlockPos middle = hit.getBlockPos();
+		for (BlockPos at : BlockPos.betweenClosed(middle.offset(-TOUCH_RADIUS, -1, -TOUCH_RADIUS), middle.offset(TOUCH_RADIUS, 1, TOUCH_RADIUS))) {
+			if (!com.jaymospowers.core.Loaded.made(level, at) || !level.mayInteract(player, at)) {
+				continue;
+			}
+			if (level.getBlockState(at).is(net.minecraft.tags.BlockTags.FIRE)) {
+				level.removeBlock(at, false);
+				level.playSound(null, at, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.6F, 1.6F);
+				done = true;
+			} else if (level.getBlockState(at).is(Blocks.WATER) && level.getFluidState(at).isSource() && level.getBlockState(at.above()).isAir()) {
+				level.setBlockAndUpdate(at, Blocks.FROSTED_ICE.defaultBlockState());
+				level.scheduleTick(at.immutable(), Blocks.FROSTED_ICE, FROST_TICKS);
+				done = true;
+			}
+		}
+		if (done) {
+			Vec3 at = hit.getLocation();
+			level.sendParticles(ParticleTypes.SNOWFLAKE, at.x, at.y + 0.2, at.z, 16, 0.8, 0.2, 0.8, 0.02);
+			level.playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_HURT_FREEZE, SoundSource.PLAYERS, 0.5F, 1.5F);
+		}
+		return done;
 	}
 
 	/** The beam's blow was cut short (a dash): it goes out. */
@@ -187,6 +249,7 @@ public final class FrostBeam {
 				|| player.level().getGameTime() > on.getValue()) {
 				it.remove();
 				HELD_SINCE.remove(on.getKey());
+				HELD.remove(on.getKey());
 				if (player != null) {
 					if (player.hasAttached(BEAMING)) {
 						player.removeAttached(BEAMING);
@@ -262,15 +325,22 @@ public final class FrostBeam {
 			return;
 		}
 		boolean fighter = com.jaymospowers.core.Powers.has(player, ZFighterPower.INSTANCE);
-		Long last = LAST.get(player.getUUID());
-		// (Blood Awakening) awakened, a Frost-born's beam bites in half the time (a Z Fighter's has its own pace)
-		if (last != null && now - last < (fighter ? Z_COOLDOWN : com.jaymospowers.core.TreeLocks.wait(player, COOLDOWN)) && now >= last) {
+		if (!canBite(player)) {
 			return;
 		}
 		LAST.put(player.getUUID(), now);
 		level.playSound(null, end.x, end.y, end.z, gaze ? SoundEvents.PLAYER_HURT_ON_FIRE : SoundEvents.PLAYER_HURT_FREEZE, SoundSource.PLAYERS, 0.8F, 1.4F);
 		level.sendParticles(gaze ? GAZE_DUST : ParticleTypes.SNOWFLAKE, end.x, end.y, end.z, 12, 0.15, 0.15, 0.15, 0.05);
+		if (!gaze) {
+			// it's a blow of a string: the blow before it doesn't shield them from it (as Combo Clash's own blows do)
+			target.setInvulnerableTime(0);
+			target.damageCooldownTime = 0;
+		}
 		strike(player, target, fighter ? Z_DAMAGE + Z_PER_MASTERY * com.jaymospowers.core.Mastery.unlocked(player) : DAMAGE);
+		if (!gaze && !(HELD.contains(player.getUUID()) && com.jaymospowers.core.TreeLocks.awakened(player))) {
+			// spent: it can't bite again in time, so only this shot's flash is left (an awakened held one's frost still spreads and hurts)
+			ON.computeIfPresent(player.getUUID(), (id, until) -> Math.min(until, now + SHOWN_TICKS));
+		}
 	}
 
 	/** Where it rests on a block: ice (or embers) thrown off the face, and now and then a mark left on it. */
