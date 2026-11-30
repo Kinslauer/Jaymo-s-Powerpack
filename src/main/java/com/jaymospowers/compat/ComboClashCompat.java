@@ -143,6 +143,7 @@ public final class ComboClashCompat {
 			Class<?> state = Class.forName("com.comboclash.combat.CombatState");
 			dashTicks = state.getField("dashTicks");
 			dashVec = state.getField("dashVec");
+			anim = Class.forName("com.comboclash.combat.CombatManager").getMethod("anim", LivingEntity.class, String.class);
 		} catch (ReflectiveOperationException | LinkageError e) {
 			JaymosPowers.LOGGER.warn("Couldn't reach Combo Clash's dash (a newer Combo Clash?); it keeps its own length", e);
 			return;
@@ -927,6 +928,8 @@ public final class ComboClashCompat {
 		}
 	}
 
+	/** Combo Clash's way to play a motion on someone, for everyone. */
+	private static Method anim;
 	/** Combo Clash's own "stop the motion" clip name (its clients end whatever is playing on it). */
 	public static final String GIVE_WAY = "!give_way";
 
