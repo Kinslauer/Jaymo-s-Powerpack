@@ -84,7 +84,7 @@ public final class ZFighterPodTrip {
 	static final float HARD_LANDING_DAMAGE = 6.0F;
 	static final int SHAKEN_MIN = 1, SHAKEN_MAX = 2;
 	/** How big a pod is to find room for it (blocks): its width and height. */
-	static final double POD_WIDTH = 2.0, POD_HEIGHT = 3.5;
+	static final double POD_WIDTH = 2.0, POD_HEIGHT = 2.0;
 	/** Where on a far world the pod may come down: within this many blocks of the middle, tried this many times. */
 	static final int LAND_RANGE = 360, LAND_TRIES = 40;
 
