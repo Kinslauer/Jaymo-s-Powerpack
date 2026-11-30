@@ -43,6 +43,9 @@ import org.jspecify.annotations.Nullable;
  * <p><b>Town talk</b>: when a tale ends, or a town is held through the night, its people have things to say of it
  * ({@link #townTalk}). Each line is said once, by whoever of that town next sees the player near; if it went well the
  * first of them is a cheer from everyone about, if badly a shake of the head.
+ *
+ * <p><b>Gossip</b>: what a town has going round ({@link #gossip}: a crime, goods gone missing) is kept on the town for a
+ * few days; any player near two of its folk hears them talk it over, once, and so does everyone standing near.
  */
 final class Overheard {
 	// ---- tuning ----
@@ -75,17 +78,35 @@ final class Overheard {
 	static final AttachmentType<List<Talk>> TALK = AttachmentRegistry.create(JaymosKingdoms.id("town_talk"),
 		builder -> builder.persistent(Talk.CODEC.listOf()).copyOnDeath());
 
-	/**
-	 * A scene two of a town owe a player ({@link #owe}): whose town, and its lines ({@code a|words}); or, for gossip about
-	 * the player ({@link #gossip}), its lines as words to translate, said by each of the two in turn.
-	 */
-	record Owed(int faction, List<String> lines, List<Component> said) {
+	/** A scene two of a town owe a player ({@link #owe}): whose town, and its lines. */
+	record Owed(int faction, List<String> lines) {
 		static final Codec<Owed> CODEC = RecordCodecBuilder.create(i -> i.group(
 				Codec.INT.fieldOf("faction").forGetter(Owed::faction),
-				Codec.STRING.listOf().fieldOf("lines").forGetter(Owed::lines),
-				ComponentSerialization.CODEC.listOf().optionalFieldOf("said", List.of()).forGetter(Owed::said))
+				Codec.STRING.listOf().fieldOf("lines").forGetter(Owed::lines))
 			.apply(i, Owed::new));
 	}
+
+	/**
+	 * Gossip going round a town ({@link #gossip}): its id, whose town, the words (said by each of the two in turn), and the
+	 * last day it's still talked of. Kept on the town, not on any player: whoever is near two of its folk hears it.
+	 */
+	record Gossip(String id, int faction, List<Component> said, long until) {
+		static final Codec<Gossip> CODEC = RecordCodecBuilder.create(i -> i.group(
+				Codec.STRING.fieldOf("id").forGetter(Gossip::id),
+				Codec.INT.fieldOf("faction").forGetter(Gossip::faction),
+				ComponentSerialization.CODEC.listOf().fieldOf("said").forGetter(Gossip::said),
+				Codec.LONG.fieldOf("until").forGetter(Gossip::until))
+			.apply(i, Gossip::new));
+	}
+
+	/** Every town's gossip, on the overworld. */
+	static final AttachmentType<List<Gossip>> GOSSIP = AttachmentRegistry.create(JaymosKingdoms.id("town_gossip"),
+		builder -> builder.persistent(Gossip.CODEC.listOf()));
+	/** Per player: the ids of the gossip they've heard (each is heard once). */
+	static final AttachmentType<List<String>> HEARD_GOSSIP = AttachmentRegistry.create(JaymosKingdoms.id("town_gossip_heard"),
+		builder -> builder.persistent(Codec.STRING.listOf()).copyOnDeath());
+	/** At most this much gossip kept across all towns, and this many heard ids per player (the oldest go). */
+	static final int GOSSIP_MOST = 48, HEARD_MOST = 96;
 
 	static final AttachmentType<List<Owed>> OWED = AttachmentRegistry.create(JaymosKingdoms.id("town_scenes_owed"),
 		builder -> builder.persistent(Owed.CODEC.listOf()).copyOnDeath());
@@ -158,35 +179,97 @@ final class Overheard {
 			return;
 		}
 		List<Owed> owed = new ArrayList<>(player.getAttachedOrElse(OWED, List.of()));
-		owed.add(new Owed(faction, lines, List.of()));
-		trimAndKeep(player, owed);
-	}
-
-	/**
-	 * Two of settlement {@code faction} gossip about {@code player} (or what was done there) where they can hear, when two
-	 * of them are next near: {@code said} is said by each of the two in turn. How word of a crime reaches the one who did it
-	 * (Theft, CrimeWord), rather than a line of chat.
-	 */
-	static void gossip(ServerPlayer player, int faction, List<Component> said) {
-		if (said.isEmpty()) {
-			return;
-		}
-		List<Owed> owed = new ArrayList<>(player.getAttachedOrElse(OWED, List.of()));
-		owed.add(new Owed(faction, List.of(), List.copyOf(said)));
-		trimAndKeep(player, owed);
-	}
-
-	private static void trimAndKeep(ServerPlayer player, List<Owed> owed) {
+		owed.add(new Owed(faction, lines));
 		while (owed.size() > OWED_MOST) {
 			owed.remove(0);
 		}
 		player.setAttached(OWED, List.copyOf(owed));
 	}
 
+	/**
+	 * Settlement {@code faction}'s folk have {@code said} going round (each line said by one of two of them in turn): for
+	 * the next {@link #TOWN_DAYS} days, any player who comes near two of them hears it once, and so does everyone else
+	 * standing near enough to see the words. How word of a crime gets about (Theft, CrimeWord), rather than a line of chat:
+	 * the one who did it hears it, and so can anyone who'd warn them or come looking for them.
+	 */
+	static void gossip(MinecraftServer server, int faction, List<Component> said) {
+		if (said.isEmpty()) {
+			return;
+		}
+		ServerLevel level = server.overworld();
+		List<Gossip> all = new ArrayList<>(level.getAttachedOrElse(GOSSIP, List.of()));
+		all.add(new Gossip(UUID.randomUUID().toString(), faction, List.copyOf(said), Tales.day(level) + TOWN_DAYS));
+		while (all.size() > GOSSIP_MOST) {
+			all.remove(0);
+		}
+		level.setAttached(GOSSIP, List.copyOf(all));
+	}
+
+	/** Gossip of a town near {@code player} they haven't heard yet, between two free folk of it near them: it begins. */
+	private static void gossiped(ServerLevel level, ServerPlayer player, int tick) {
+		ServerLevel overworld = level.getServer().overworld();
+		List<Gossip> all = overworld.getAttachedOrElse(GOSSIP, List.of());
+		if (all.isEmpty() || SCENES.stream().anyMatch(s -> s.a.distanceToSqr(player) < SCENE_RANGE * SCENE_RANGE * 4.0)) {
+			return;
+		}
+		long today = Tales.day(overworld);
+		if (all.stream().anyMatch(g -> g.until() < today)) {
+			overworld.setAttached(GOSSIP, all.stream().filter(g -> g.until() >= today).toList());
+			return;
+		}
+		List<String> heard = player.getAttachedOrElse(HEARD_GOSSIP, List.of());
+		List<Villager> folk = level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(SCENE_RANGE), v -> free(v) && !v.isBaby());
+		for (Gossip g : all) {
+			if (heard.contains(g.id())) {
+				continue;
+			}
+			Villager[] pair = pair(level, folk, g.faction());
+			if (pair == null) {
+				continue;
+			}
+			List<Line> lines = new ArrayList<>();
+			for (int i = 0; i < g.said().size(); i++) {
+				lines.add(new Line(i % 2 == 0 ? "a" : "b", g.said().get(i)));
+			}
+			SCENES.add(new Scene(pair[0], pair[1], lines, tick));
+			RESTING.put(pair[0].getUUID(), tick);
+			RESTING.put(pair[1].getUUID(), tick);
+			// (everyone near enough to see the words has heard it, not just the one it began for)
+			for (ServerPlayer near : level.players()) {
+				if (near == player || near.distanceToSqr(pair[0]) <= SCENE_RANGE * SCENE_RANGE) {
+					List<String> theirs = new ArrayList<>(near.getAttachedOrElse(HEARD_GOSSIP, List.of()));
+					theirs.add(g.id());
+					while (theirs.size() > HEARD_MOST) {
+						theirs.remove(0);
+					}
+					near.setAttached(HEARD_GOSSIP, List.copyOf(theirs));
+				}
+			}
+			return;
+		}
+	}
+
+	/** Two of {@code folk} of settlement {@code faction} near enough each other to talk; or null. */
+	private static Villager @Nullable [] pair(ServerLevel level, List<Villager> folk, int faction) {
+		List<Villager> theirs = folk.stream().filter(v -> {
+			Faction f = Quests.settlement(level, v);
+			return f != null && f.id() == faction;
+		}).toList();
+		for (Villager a : theirs) {
+			for (Villager b : theirs) {
+				if (a != b && a.distanceToSqr(b) <= PAIR_RANGE * PAIR_RANGE) {
+					return new Villager[] {a, b};
+				}
+			}
+		}
+		return null;
+	}
+
 	/** One who's died for good starts over: nobody has anything to say to them. */
 	static void reborn(ServerPlayer player) {
 		player.removeAttached(TALK);
 		player.removeAttached(OWED);
+		player.removeAttached(HEARD_GOSSIP);
 	}
 
 	/** The first scene owed to {@code player} that two free folk of its town near them can have now: it begins. */
@@ -212,9 +295,6 @@ final class Overheard {
 						if (bar > 0) {
 							lines.add(new Line(line.substring(0, bar), Component.literal(line.substring(bar + 1))));
 						}
-					}
-					for (int i = 0; i < o.said().size(); i++) {
-						lines.add(new Line(i % 2 == 0 ? "a" : "b", o.said().get(i)));
 					}
 					if (!lines.isEmpty()) {
 						SCENES.add(new Scene(a, b, lines, tick));
@@ -461,6 +541,7 @@ final class Overheard {
 		for (ServerPlayer player : level.players()) {
 			townTalk(level, player, tick);
 			owed(level, player, tick);
+			gossiped(level, player, tick);
 			if (level.getRandom().nextFloat() < SCENE_CHANCE && !player.isSpectator()
 				&& SCENES.stream().noneMatch(s -> s.a.distanceToSqr(player) < SCENE_RANGE * SCENE_RANGE * 4.0)) {
 				begin(level, player, tick);

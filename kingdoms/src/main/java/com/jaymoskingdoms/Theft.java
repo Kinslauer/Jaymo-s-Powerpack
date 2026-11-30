@@ -781,7 +781,7 @@ public final class Theft {
 		// (0.7.509) the Ash Whisperer's Short Memories
 		long until = level.getGameTime() + Blessings.wantedTicks(player, w == Weight.HEAVY ? OUTLAW_TICKS : HUNT_TICKS);
 		markWanted(player, f.id(), until);
-		// no chat line: they hear the town gossiping about them by name (or by the mask's), next time two of its folk are near
+		// no chat line: the town gossips about them by name (or by the mask's), heard by any player who comes near two of its folk
 		gossip(player, f, w == Weight.HEAVY ? "outlaw" : "wanted", Component.translatable("recall.jaymoskingdoms.crime." + cry));
 		if (w == Weight.HEAVY) {
 			// word of it goes down the King's Roads to the towns beyond
@@ -799,7 +799,7 @@ public final class Theft {
 	static void gossip(ServerPlayer player, Faction f, String kind, Component what) {
 		Component name = Identities.nameTo(player, f.id());
 		net.minecraft.util.RandomSource random = player.getRandom();
-		Overheard.gossip(player, f.id(), List.of(
+		Overheard.gossip(player.level().getServer(), f.id(), List.of(
 			Component.translatable("talk.jaymoskingdoms.crime_gossip." + kind + "." + random.nextInt(GOSSIP_LINES), name, what, f.name()),
 			Component.translatable("talk.jaymoskingdoms.crime_gossip." + kind + ".reply." + random.nextInt(GOSSIP_LINES), name, what, f.name())));
 	}
@@ -1020,13 +1020,13 @@ public final class Theft {
 				Map<String, Long> missing = new HashMap<>(server.overworld().getAttachedOrElse(MISSING, Map.<String, Long>of()));
 				missing.put(Integer.toString(f.id()), Math.floorDiv(server.overworld().getOverworldClockTime(), 24000L));
 				server.overworld().setAttached(MISSING, Map.copyOf(missing));
+				Overheard.gossip(server, f.id(), List.of(
+					Component.translatable("talk.jaymoskingdoms.crime_gossip.missing." + server.overworld().getRandom().nextInt(GOSSIP_LINES)),
+					Component.translatable("talk.jaymoskingdoms.crime_gossip.missing.reply." + server.overworld().getRandom().nextInt(GOSSIP_LINES))));
 			}
 			if (player != null && f != null) {
 				Reputation.change(player, f, REP_UNSEEN);
 				Approaches.suspect(player, f.id(), now);
-				Overheard.gossip(player, f.id(), List.of(
-					Component.translatable("talk.jaymoskingdoms.crime_gossip.missing." + server.overworld().getRandom().nextInt(GOSSIP_LINES)),
-					Component.translatable("talk.jaymoskingdoms.crime_gossip.missing.reply." + server.overworld().getRandom().nextInt(GOSSIP_LINES))));
 			}
 		}
 		// the hunt
