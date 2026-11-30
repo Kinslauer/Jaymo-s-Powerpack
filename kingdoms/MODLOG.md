@@ -18833,3 +18833,12 @@ No in-game or multiplayer voice test performed. The player's eventual grab/abduc
 - The Backflip perk's description and story hint 206 say how the backflip goes now (dodge backwards, then Jump) and
   that 20 Agility gives it without the perk (Jaymo's Powers' `Acrobatics.BACKFLIP_AGILITY`).
 - Built; not played.
+
+## 0.14.47 (2026-11-30): Waking towns into kingdoms no longer freezes the server while it looks for the next town (#2406)
+
+- The search for the next Epic town to wake into a kingdom is done a little each step (about 15 ms every 2 seconds),
+  not in one go. In one go it took the server past its 60 s watchdog (Deck crash 2026-11-29 20:17): every village spot
+  still in the draw within eight spacings of spawn is laid out in full to see which town wins it. The answer is the
+  same: the nearest town first.
+- Classes: `Scout` (`Search`, `search`; `find` uses the same search in one go), `TownWakes`.
+- Built; not played.
