@@ -3,7 +3,7 @@ status: done
 task: Butterfingers faction, patch 1 (add the mod, read the jar)
 branch: claude/adoring-goldberg-iap78d
 with: 
-pr: 
+pr: 2402
 mods: powers
 versions: 
 started: 2026-11-29

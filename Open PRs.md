@@ -1,9 +1,9 @@
 ---
-updated: 2026-11-30 05:15
+updated: 2026-11-30 05:36
 ---
 # Open PRs
 
-13 open, as of 2026-11-30 05:15. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+10 open, as of 2026-11-30 05:36. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#2209](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2209) Structures 1: siege camps spawn in groups; muster period; supply-dependent sieges; victor takes all
@@ -54,19 +54,4 @@ Andy merges only on "merge", one at a time.
 ## [#2397](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2397) Aether spawns evened out; Aether port and Butterfingers faction plans
 - **Branch:** `claude/aether-port-picks` · **Updated:** 2026-11-30 (today)
 - **Checks:** ❌ failing: Change notes, libs jars, item models
-- **Agent:** no agent note
-
-## [#2421](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2421) Blast effects 3: the shockwave lifts bodies, big blasts concuss, shells throw blocks
-- **Branch:** `claude/zen-tesla-uigimg` · **Updated:** 2026-11-30 (today)
-- **Checks:** ⏳ 1 of 5 running
-- **Agent:** [[blastfx-3]]
-
-## [#2422](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2422) Bleeding dry is a death; brought back from the brink, a coma until tended (Powers)
-- **Branch:** `claude/bleed-out-coma` · **Updated:** 2026-11-30 (today)
-- **Checks:** ✅ 5 passed
-- **Agent:** no agent note
-
-## [#2423](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2423) Fainted: helpers hand you food and water, and lend their waterskin (Kingdoms)
-- **Branch:** `claude/bleed-out-npc-items` · **Updated:** 2026-11-30 (today)
-- **Checks:** ⏳ 1 of 5 running
 - **Agent:** no agent note
