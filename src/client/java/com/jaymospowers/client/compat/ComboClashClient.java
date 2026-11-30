@@ -45,7 +45,9 @@ import net.minecraft.world.phys.HitResult;
  * Andy (2026-11-28): "the "combat mode" should be standard, and what chrono drops into when he uses time flow". Its
  * combat mode is on for everyone who can fight, from the moment they join; its own key (the grave key, set by
  * {@code KeyConflicts}) still turns it off and on again for the rest of the session. Chrono's Time Flow puts it on
- * whatever that key said, and when the flow ends it goes back to the player's choice. Anyone who can't fight just now
+ * whatever that key said, and when the flow ends it goes back to the player's choice. Andy (2026-11-29): "combat mode
+ * should be enabled whenever you lock on, if it wasnt already. and it should turn back off after the lock on if you had
+ * it disabled": a lock-on ({@link LockOnClient#locked}) puts it on the same way. Anyone who can't fight just now
  * ({@link ComboClashCompat#cantFight}: downed, carried, fainting, tied hand and foot, crippled) is out of it until they can.
  * It's set straight on its own flag (Combo Clash tells its server itself), so the camera is left as the player has it.
  * <p>
@@ -135,6 +137,7 @@ public final class ComboClashClient {
 			seen = false;
 			playerOff = false;
 			heldSent = false;
+			heldJumpSent = false;
 		});
 	}
 
@@ -259,7 +262,7 @@ public final class ComboClashClient {
 			playerOff = !mode;
 		}
 		boolean fit = !player.isSpectator() && !ComboClashCompat.cantFight(player);
-		boolean want = fit && (!playerOff || ChronoFlow.on(player));
+		boolean want = fit && (!playerOff || ChronoFlow.on(player) || LockOnClient.locked() != null);
 		if (want != mode) {
 			try {
 				combatMode.setBoolean(null, want);
@@ -270,14 +273,28 @@ public final class ComboClashClient {
 			}
 		}
 		seen = want;
-		// the attack key held in combat mode makes a blow of ours a held one (ComboClashCompat.Held)
+		// the attack key held in combat mode makes a blow a held one (ComboClashCompat.Held), and Jump held with it the launcher
 		boolean down = want && minecraft.options.keyAttack.isDown() && minecraft.gui.screen() == null && !yieldsAttack();
-		if (down != heldSent && net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.canSend(ComboClashCompat.Held.TYPE)) {
+		boolean jump = down && minecraft.options.keyJump.isDown();
+		if ((down != heldSent || jump != heldJumpSent)
+			&& net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.canSend(ComboClashCompat.Held.TYPE)) {
 			heldSent = down;
-			net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new ComboClashCompat.Held(down));
+			heldJumpSent = jump;
+			net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new ComboClashCompat.Held(down, jump));
 		}
 	}
 
-	/** Whether the server was last told the attack key is held. */
-	private static boolean heldSent;
+	/** Whether the server was last told the attack key is held, and Jump with it. */
+	private static boolean heldSent, heldJumpSent;
+
+	/**
+	 * Whether Jump held now is the launcher's (Andy, 2026-11-29: "holding jump and the click hold"): in combat mode, on the
+	 * ground, with the attack key held for Combo Clash's string. The jump itself is left out then ({@code
+	 * ClashLauncherInputMixin}), so holding both doesn't hop you off the ground and out of the string.
+	 */
+	public static boolean launcherHold(LocalPlayer player) {
+		Minecraft minecraft = Minecraft.getInstance();
+		return combatMode != null && active() && player.onGround() && minecraft.gui.screen() == null && minecraft.options.keyAttack.isDown()
+			&& minecraft.options.keyJump.isDown() && !yieldsAttack();
+	}
 }

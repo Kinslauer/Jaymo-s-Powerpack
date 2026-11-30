@@ -15,8 +15,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Clearable;
@@ -213,6 +211,9 @@ public final class Collapse {
 		BitSet now = held(look);
 		BitSet before = look.before;
 		int fell = 0;
+		// (what most of it is made of, for the sound of it giving way)
+		java.util.Map<FallSounds.Kind, Integer> made = new java.util.EnumMap<>(FallSounds.Kind.class);
+		java.util.Map<FallSounds.Kind, BlockState> sample = new java.util.EnumMap<>(FallSounds.Kind.class);
 		BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
 		for (int y = 0; y < look.sy && fell < MOST; y++) {
 			for (int z = 0; z < look.sz && fell < MOST; z++) {
@@ -227,18 +228,21 @@ public final class Collapse {
 					if (kind != BUILT && kind != BEAM) {
 						continue;
 					}
+					FallSounds.Kind made1 = FallSounds.kind(state);
+					if (made1 != null) {
+						made.merge(made1, 1, Integer::sum);
+						sample.putIfAbsent(made1, state);
+					}
 					drop(level, p.immutable(), state, look.fire);
 					fell++;
 				}
 			}
 		}
-		if (fell > 0 && look.fire) {
+		if (fell > 0 && !made.isEmpty()) {
+			// it gives way in the voice of what most of it is made of; each block strikes again as it lands (FallSounds)
+			FallSounds.Kind most = java.util.Collections.max(made.entrySet(), java.util.Map.Entry.comparingByValue()).getKey();
 			Vec3 mid = Vec3.atCenterOf(look.min.offset(look.sx / 2, 0, look.sz / 2));
-			level.playSound(null, mid.x, mid.y + 2.0, mid.z, SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, SoundSource.BLOCKS, 0.7F, 0.6F);
-		} else if (fell > 0) {
-			Vec3 mid = Vec3.atCenterOf(look.min.offset(look.sx / 2, 0, look.sz / 2));
-			level.playSound(null, mid.x, mid.y + 2.0, mid.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 0.8F, 0.5F);
-			level.playSound(null, mid.x, mid.y + 2.0, mid.z, SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, SoundSource.BLOCKS, 1.0F, 0.5F);
+			FallSounds.givingWay(level, mid.add(0.0, 2.0, 0.0), sample.get(most), fell, look.fire);
 		}
 	}
 

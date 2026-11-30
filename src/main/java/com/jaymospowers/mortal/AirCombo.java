@@ -53,14 +53,13 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Launcher, juggle and slam, for those who can follow a foe into the air: the powers that fly (Wind, Z Fighter, Smoke,
- * Xenoform), Web, Darktide and Gravity, and anyone a symbiote rides ({@link #can}). All three ride on a plain melee blow:
+ * Launcher, juggle and slam. All three ride on a melee blow:
  * <ul>
- * <li><b>Launcher:</b> sneaking, on the ground, a blow at something on the ground throws it {@link #LAUNCH} up and you
- * after it ({@link #LAUNCH_WAIT} ticks between launches). Nothing too big ({@link #BIGGEST} blocks tall) or that
- * cannot be shoved. Learned in Jaymo's Kingdoms' skill tree (Might's Air Combo, {@link com.jaymospowers.core.TreeLocks#AIR_COMBO}),
- * or by a web slinger with the Agility {@link WebUptilt#AGILITY_POINTS} asks;
- * the juggle and slam only follow a launch (or a pull-up, below).</li>
+ * <li><b>Launcher:</b> everyone's, the held launcher below ({@link #launcher}): it throws the foe {@link #LAUNCH} up
+ * ({@link #LAUNCH_WAIT} ticks between launches). Nothing too big ({@link #BIGGEST} blocks tall) or that cannot be
+ * shoved. (Andy, 2026-11-29: "make the flyers use the same launcher logic": the powers that fly, Web, Darktide, Gravity
+ * and anyone a symbiote rides ({@link #can}) used to launch with a sneaking blow and be flung up after it; they launch
+ * as everyone does now, and follow with Jump.) The juggle and slam only follow a launch (or a pull-up, below).</li>
  * <li><b>Juggle:</b> each further blow on it before it lands bumps it back up, up to {@link #JUGGLES} times, and holds
  * you up with it.</li>
  * <li><b>Slam:</b> a sneaking blow on it in the air drives it down; where it lands it takes {@link #SLAM_DAMAGE} and
@@ -84,9 +83,21 @@ import org.jspecify.annotations.Nullable;
  * ({@link #pullUp}): it's hauled up to just in front of you and is in your combo (a fresh one, or the one it was in, its
  * time started again), ready to be hit.</li>
  * </ul>
+ * Andy (2026-11-29): "now everyone should get access to the launcher, by holding jump and the click hold, on connection
+ * the enemy is launched and double jump characters can follow them up with a single press of spacebar, they can enemy
+ * step or air dash cancel and continue comboing from there."
+ * <ul>
+ * <li><b>The held launcher</b> ({@link #launcher}, from {@code ComboClashCompat}): a held blow of Combo Clash's string
+ * with Jump held, for anyone. It throws the foe up and leaves you where you stand.</li>
+ * <li><b>Follow-up:</b> the launcher is told the foe it threw ({@link Launched}); anyone with a second jump who presses
+ * Jump on the ground within {@link #FOLLOW_WINDOW} ticks, the foe still up and within {@link #FOLLOW_REACH}, springs up
+ * to it (the client's leap, {@code EnemyStepClient}; the server is told, {@link Follow}).</li>
+ * <li><b>Air dash:</b> Combo Clash's dash in the air during your air combo ({@link #airDash}) gives the combo its time
+ * again and the foe can be stepped off again: you go on comboing from there.</li>
+ * </ul>
  */
 public final class AirCombo {
-	static final double LAUNCH = 0.95, FOLLOW = 0.9, BUMP = 0.5, HOVER = 0.35, DRIVE = -1.8, BIGGEST = 3.5;
+	static final double LAUNCH = 0.95, BUMP = 0.5, HOVER = 0.35, DRIVE = -1.8, BIGGEST = 3.5;
 	static final int LAUNCH_WAIT = 120, AIRBORNE = 60, JUGGLES = 5, SLAM_TICKS = 60;
 	static final float SLAM_DAMAGE = 6.0F, SLAM_PER_JUGGLE = 1.0F, SLAM_SPLASH = 3.0F;
 	static final double SLAM_WIDE = 2.5;
@@ -109,7 +120,15 @@ public final class AirCombo {
 	static final double HAUL_AHEAD = 1.6, HAUL_RISE = 0.2, HAUL_SPEED = 1.3;
 	static final int HAUL_MIN_TICKS = 5, HAUL_MAX_TICKS = 14;
 	/** A body's fall and its drag along the ground and up, each tick in the air (vanilla's, for living things). */
-	static final double GRAVITY = 0.08, AIR_DRAG = 0.91;
+	public static final double GRAVITY = 0.08, AIR_DRAG = 0.91;
+	/**
+	 * The follow-up to the held launcher: how long after it (ticks) a press of Jump springs you up after the foe, how far
+	 * off it may be (blocks, across), the slack the server allows past that, the spring's least and most speed up and most
+	 * across (blocks a tick), and how far above the foe's feet it aims (blocks).
+	 */
+	public static final int FOLLOW_WINDOW = AIRBORNE;
+	public static final double FOLLOW_REACH = 8.0, FOLLOW_SLACK = 2.0, FOLLOW_UP_MIN = 0.6, FOLLOW_UP_MAX = 1.3, FOLLOW_ACROSS = 0.7,
+		FOLLOW_ABOVE = 0.5;
 
 	/** {@code since}: the game time it went up (a launch or a pull-up). */
 	private record Up(UUID by, long since, long until, int juggles) {
@@ -137,12 +156,37 @@ public final class AirCombo {
 		}
 	}
 
+	/** Server to the launcher: "you launched this foe" (entity id), for the follow-up's press of Jump. */
+	public record Launched(int entityId) implements CustomPacketPayload {
+		public static final Type<Launched> TYPE = new Type<>(JaymosPowers.id("air_combo_launched"));
+		public static final StreamCodec<ByteBuf, Launched> CODEC = ByteBufCodecs.VAR_INT.map(Launched::new, Launched::entityId);
+
+		@Override
+		public Type<Launched> type() {
+			return TYPE;
+		}
+	}
+
+	/** Client to server: "I sprang up after the foe I launched" (entity id). */
+	public record Follow(int entityId) implements CustomPacketPayload {
+		public static final Type<Follow> TYPE = new Type<>(JaymosPowers.id("air_combo_follow"));
+		public static final StreamCodec<ByteBuf, Follow> CODEC = ByteBufCodecs.VAR_INT.map(Follow::new, Follow::entityId);
+
+		@Override
+		public Type<Follow> type() {
+			return TYPE;
+		}
+	}
+
 	private AirCombo() {
 	}
 
 	static void init() {
 		PayloadTypeRegistry.serverboundPlay().register(Step.TYPE, Step.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Step.TYPE, (payload, context) -> step(context.player(), payload.entityId()));
+		PayloadTypeRegistry.clientboundPlay().register(Launched.TYPE, Launched.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Follow.TYPE, Follow.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(Follow.TYPE, (payload, context) -> follow(context.player(), payload.entityId()));
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
 			if (!FallingAttacks.landing && !Lash.noAirCombo && taken > 0.0F && source.is(DamageTypes.PLAYER_ATTACK) && source.getDirectEntity() instanceof ServerPlayer player && entity != player
 				&& entity.isAlive() && entity.level() instanceof ServerLevel level) {
@@ -183,6 +227,14 @@ public final class AirCombo {
 			|| Boolean.TRUE.equals(com.jaymospowers.compat.KingdomsCompat.call("SorcererJump", "has", new Class<?>[] {Player.class}, false, player));
 	}
 
+	/**
+	 * Whether {@code player} can spring up after the foe their launcher threw (either side): anyone with a second jump, and
+	 * the flyers and the rest who fight in the air ({@link #can}; Andy, 2026-11-29: "make the flyers use the same launcher logic").
+	 */
+	public static boolean canFollow(Player player) {
+		return hasAirJump(player) || can(player);
+	}
+
 	/** Whether {@code target} is something the combo can throw about at all. */
 	private static boolean takes(LivingEntity target) {
 		return target.isAlive() && !target.isSpectator() && target.getBbHeight() <= BIGGEST
@@ -220,39 +272,94 @@ public final class AirCombo {
 			}
 			return;
 		}
-		if (player.isShiftKeyDown() && player.onGround() && target.onGround()) {
-			launch(level, player, target, now);
-		}
+		// (Andy, 2026-11-29: "make the flyers use the same launcher logic": a sneaking blow no longer launches; everyone's
+		// launcher is the held blow with Jump held, #launcher)
 	}
 
 	/**
-	 * Andy (2026-11-28), of Combo Clash: "i like everything about except the air combos ... along with or enemy step for
-	 * air combat". Its uppercut (jump held as a string's fourth blow lands) is our launcher now, from {@code
-	 * ComboClashCompat}: off the ground with {@code player} after it, the juggle, slam and enemy step to follow. For
-	 * those who can't fight in the air (or haven't learned it) it stays a plain fourth blow.
+	 * The held launcher (Andy, 2026-11-29: "everyone should get access to the launcher, by holding jump and the click
+	 * hold"), from {@code ComboClashCompat} as a held blow with Jump held lands on {@code target}: for anyone, off the
+	 * ground, with {@link #LAUNCH_WAIT} ticks between launches. {@code target} is thrown up and the juggle, slam and enemy
+	 * step follow; {@code player} stays down, and is told so a press of Jump can spring them after it ({@link Launched}).
+	 * The throw it's given (for Combo Clash's held knock to match), or null when it isn't launched (too big, already up,
+	 * too soon).
 	 */
-	public static void finisherLaunch(ServerPlayer player, LivingEntity target) {
-		if (player.onGround() && target != player && player.level() instanceof ServerLevel level && !UP.containsKey(target)) {
-			launch(level, player, target, level.getGameTime());
+	public static @Nullable Vec3 launcher(ServerPlayer player, LivingEntity target) {
+		if (target == player || !(player.level() instanceof ServerLevel level) || !takes(target) || UP.containsKey(target)) {
+			return null;
 		}
-	}
-
-	/** The launcher, if {@code player} can and has it ready: {@code target} thrown up and {@code player} after it. */
-	private static boolean launch(ServerLevel level, ServerPlayer player, LivingEntity target, long now) {
-		if (!can(player) || now < READY.getOrDefault(player.getUUID(), 0L) || !takes(target)
-			|| !(WebUptilt.unlocked(player) || com.jaymospowers.core.TreeLocks.check(player, com.jaymospowers.core.TreeLocks.AIR_COMBO))) {
-			return false;
+		long now = level.getGameTime();
+		if (now < READY.getOrDefault(player.getUUID(), 0L)) {
+			return null;
 		}
-		// a Combo Clash string under way gives way to it
-		com.jaymospowers.compat.ComboClashCompat.giveWay(player);
 		READY.put(player.getUUID(), now + LAUNCH_WAIT);
 		UP.put(target, new Up(player.getUUID(), now, now + AIRBORNE, 0));
+		DOWN.remove(target);
 		target.setAttached(STEPPABLE, true);
-		throwBody(target, 0.0, LAUNCH, 0.0);
-		fling(player, new Vec3(player.getDeltaMovement().x, FOLLOW, player.getDeltaMovement().z));
+		Vec3 up = new Vec3(0.0, LAUNCH, 0.0);
+		throwBody(target, up.x, up.y, up.z);
 		level.sendParticles(ParticleTypes.CLOUD, target.getX(), target.getY() + 0.1, target.getZ(), 10, 0.3, 0.05, 0.3, 0.05);
 		level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 1.2F, 1.2F);
-		return true;
+		if (ServerPlayNetworking.canSend(player, Launched.TYPE)) {
+			ServerPlayNetworking.send(player, new Launched(target.getId()));
+		}
+		return up;
+	}
+
+	/** The follow-up, as the client made it: checked, then the foe's combo is given its time again. */
+	private static void follow(ServerPlayer player, int id) {
+		if (player.isSpectator() || player.isPassenger() || !canFollow(player) || !(player.level() instanceof ServerLevel level)
+			|| !(level.getEntity(id) instanceof LivingEntity foe)) {
+			return;
+		}
+		Up up = UP.get(foe);
+		if (up == null || !up.by().equals(player.getUUID()) || foe.onGround()) {
+			return;
+		}
+		double dx = foe.getX() - player.getX(), dz = foe.getZ() - player.getZ();
+		if (dx * dx + dz * dz > (FOLLOW_REACH + FOLLOW_SLACK) * (FOLLOW_REACH + FOLLOW_SLACK)) {
+			return;
+		}
+		long now = level.getGameTime();
+		UP.put(foe, new Up(up.by(), up.since(), now + AIRBORNE, up.juggles()));
+		player.resetFallDistance();
+		level.sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY() + 0.1, player.getZ(), 8, 0.3, 0.05, 0.3, 0.04);
+		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BREEZE_JUMP, SoundSource.PLAYERS, 0.7F, 1.2F);
+	}
+
+	/** Whether {@code player} has a foe up in their air combo within reach of them just now (server). */
+	public static boolean inCombo(ServerPlayer player) {
+		for (Map.Entry<LivingEntity, Up> e : UP.entrySet()) {
+			LivingEntity foe = e.getKey();
+			if (e.getValue().by().equals(player.getUUID()) && foe.isAlive() && foe.level() == player.level()
+				&& foe.distanceToSqr(player) <= FOLLOW_REACH * FOLLOW_REACH) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Combo Clash's dash, made in the air by {@code player} (Andy, 2026-11-29: "they can enemy step or air dash cancel and
+	 * continue comboing from there"): each foe up in their combo within reach is given its time again and can be stepped
+	 * off again.
+	 */
+	public static void airDash(ServerPlayer player) {
+		long now = player.level().getGameTime();
+		boolean any = false;
+		for (Map.Entry<LivingEntity, Up> e : UP.entrySet()) {
+			LivingEntity foe = e.getKey();
+			Up up = e.getValue();
+			if (up.by().equals(player.getUUID()) && foe.isAlive() && foe.level() == player.level()
+				&& foe.distanceToSqr(player) <= FOLLOW_REACH * FOLLOW_REACH) {
+				e.setValue(new Up(up.by(), up.since(), now + AIRBORNE, up.juggles()));
+				foe.setAttached(STEPPABLE, true);
+				any = true;
+			}
+		}
+		if (any) {
+			player.resetFallDistance();
+		}
 	}
 
 	/**

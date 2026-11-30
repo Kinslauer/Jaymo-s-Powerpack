@@ -4,7 +4,9 @@ import com.jaymospowers.compat.ComboClashCompat;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
@@ -14,14 +16,17 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyConstant;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * Combo Clash's air game gives way to ours (Andy, 2026-11-28: "i like everything about except the air combos"). As its
  * server starts a blow of a string ({@code CombatManager.startM1}): whether the player is off the ground (its local 7)
  * is always no, so no blow hovers you, strings in the air or slams down; and its uppercut and downslam variants (its
- * local 8) are a plain fourth blow, the uppercut's jump becoming our launcher as it lands ({@link ComboClashCompat#variant}).
+ * local 8) are a plain fourth blow ({@link ComboClashCompat#variant}).
  * <p>
- * Andy (2026-11-29): its fourth blow throws the foe far less ({@code m1Hit}'s throw, {@link ComboClashCompat#FINISHER_ALONG});
+ * Andy (2026-11-29): its fourth blow only nudges the foe, as its other blows do ({@code m1Hit}'s throw and its "knockback"
+ * reaction, {@link ComboClashCompat#FINISHER_ALONG}), and has no finisher's wait after it ({@link ComboClashCompat#started}),
+ * so the string loops; held blows throw the foe instead ({@code ComboClashCompat#landed});
  * a dash ends a swing under way and clears the wait before the next blow, and its cooldown is ours
  * ({@link ComboClashCompat#beforeDash}, {@link ComboClashCompat#dashCooldown}, {@link ComboClashCompat#afterDash}); and a
  * blow one of our move sets throws plays our move, not its motion ({@link ComboClashCompat#ownSwing}).
@@ -37,6 +42,11 @@ abstract class CombatManagerMixin {
 	@Inject(method = START_M1, at = @At("HEAD"))
 	private static void jaymospowers$starting(ServerPlayer player, @Coerce Object state, long now, boolean jump, CallbackInfo ci) {
 		ComboClashCompat.starting(player);
+	}
+
+	@Inject(method = START_M1, at = @At("RETURN"))
+	private static void jaymospowers$started(ServerPlayer player, @Coerce Object state, long now, boolean jump, CallbackInfo ci) {
+		ComboClashCompat.started(player);
 	}
 
 	/**
@@ -87,6 +97,12 @@ abstract class CombatManagerMixin {
 		return ComboClashCompat.FINISHER_KNOCKBACK_LEVEL;
 	}
 
+	/** ...and the foe doesn't play its thrown-back reaction (its only "knockback"): it flinches as from any other blow. */
+	@ModifyConstant(method = M1_HIT, constant = @Constant(stringValue = "knockback"))
+	private static String jaymospowers$finisherFlinch(String reaction) {
+		return null;
+	}
+
 	/** A held blow or a lunge of ours goes through blocks as it lands ({@link ComboClashCompat#beforeHit})... */
 	@Inject(method = M1_HIT, at = @At("HEAD"))
 	private static void jaymospowers$heldLands(ServerPlayer player, @Coerce Object state, CallbackInfo ci) {
@@ -97,6 +113,48 @@ abstract class CombatManagerMixin {
 	@Inject(method = M1_HIT, at = @At("RETURN"))
 	private static void jaymospowers$heldLanded(ServerPlayer player, @Coerce Object state, CallbackInfo ci) {
 		ComboClashCompat.afterHit(player);
+	}
+
+	private static final String HIT = "hit(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/LivingEntity;Lcom/comboclash/combat/HitSpec;Lnet/minecraft/world/phys/Vec3;)Z";
+
+	/** A blow landing (anyone's, on anyone): what it is, for the poise and the sounds below ({@link ComboClashCompat#hitting})... */
+	@Inject(method = HIT, at = @At("HEAD"))
+	private static void jaymospowers$hitting(LivingEntity attacker, LivingEntity target, @Coerce Object spec, Vec3 knock,
+		CallbackInfoReturnable<Boolean> cir) {
+		ComboClashCompat.hitting(attacker, target, spec);
+	}
+
+	@Inject(method = HIT, at = @At("RETURN"))
+	private static void jaymospowers$hitDone(LivingEntity attacker, LivingEntity target, @Coerce Object spec, Vec3 knock,
+		CallbackInfoReturnable<Boolean> cir) {
+		ComboClashCompat.hitDone();
+	}
+
+	/** ...a mob's poise takes the flinch and stun of its first few (Andy, 2026-11-29: "a hidden poise")... */
+	@WrapOperation(method = HIT, at = @At(value = "INVOKE",
+		target = "Lcom/comboclash/combat/CombatManager;stun(Lnet/minecraft/world/entity/LivingEntity;ILjava/lang/String;)V"))
+	private static void jaymospowers$poise(LivingEntity entity, int ticks, String reaction, Operation<Void> original) {
+		if (ComboClashCompat.staggers(entity)) {
+			original.call(entity, ticks, reaction);
+		}
+	}
+
+	/** ...every client feels it as heavy only if it is ({@link ComboClashCompat#hitKind}: its fourth blow is a plain one now)... */
+	@WrapOperation(method = HIT, at = @At(value = "INVOKE",
+		target = "Lcom/comboclash/combat/CombatManager;feel(Lcom/comboclash/net/S2CHit$Kind;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/LivingEntity;I)V"))
+	private static void jaymospowers$hitKind(@Coerce Object kind, LivingEntity first, LivingEntity second, int stop, Operation<Void> original) {
+		Object felt = ComboClashCompat.hitKind(kind);
+		original.call(felt, first, second, felt == kind ? stop : Math.min(stop, ComboClashCompat.LIGHT_STOP));
+	}
+
+	/** ...and its sounds are quieter, and as loud as the blow is heavy ({@link ComboClashCompat#HIT_VOLUME}). */
+	@WrapOperation(method = HIT, at = @At(value = "INVOKE",
+		target = "Lcom/comboclash/combat/CombatManager;sound(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/sounds/SoundEvent;FF)V"))
+	private static void jaymospowers$hitSound(LivingEntity entity, SoundEvent sound, float volume, float pitch, Operation<Void> original) {
+		SoundEvent played = ComboClashCompat.hitSound(sound);
+		if (played != null) {
+			original.call(entity, played, volume * ComboClashCompat.hitVolume(), pitch + ComboClashCompat.hitPitch());
+		}
 	}
 
 	/** Its block or its perfect block met a blow: what the held weapon throws off ({@link ComboClashCompat#feel}). */

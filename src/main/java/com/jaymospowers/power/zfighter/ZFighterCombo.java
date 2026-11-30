@@ -598,9 +598,12 @@ public final class ZFighterCombo {
 				com.jaymospowers.core.trials.PowerTrials.count(player, "zfighter.finisher", 1);
 			}
 			if (move == DRAGON_FIST) {
-				// up off the rising fist (Combo Clash's own throw is a low one)
-				com.jaymospowers.compat.ComboClashCompat.knock(target,
-					v -> new Vec3(v.x * CLASH_DRAGON_ALONG, Math.max(v.y, CLASH_DRAGON_LIFT), v.z * CLASH_DRAGON_ALONG));
+				// (Andy, 2026-11-29: the 4th blow throws no one) only a held one lifts it, and the heavy's throw carries
+				// it back from there (ComboClashCompat#landed)
+				if (com.jaymospowers.compat.ComboClashCompat.held(player)) {
+					com.jaymospowers.compat.ComboClashCompat.knock(target,
+						v -> new Vec3(v.x * CLASH_DRAGON_ALONG, Math.max(v.y, CLASH_DRAGON_LIFT), v.z * CLASH_DRAGON_ALONG));
+				}
 				level.sendParticles(ZFighterPower.dust(live), true, false, at.x, at.y + 0.8, at.z, 20, 0.15, 1.0, 0.15, 0.05);
 			}
 			level.sendParticles(ZFighterPower.dust(live), true, false, at.x, at.y, at.z, 16 + 4 * tier, 0.3, 0.3, 0.3, 0.2);

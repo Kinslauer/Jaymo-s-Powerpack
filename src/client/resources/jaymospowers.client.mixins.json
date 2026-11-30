@@ -29,6 +29,7 @@
 		"DarkPanelsTextureMixin",
 		"DarkPanelsTextMixin",
 		"FaintInputMixin",
+		"ClashLauncherInputMixin",
 		"AutoWalkInputMixin",
 		"WetCoatTintMixin",
 		"SheepUndercoatMixin",

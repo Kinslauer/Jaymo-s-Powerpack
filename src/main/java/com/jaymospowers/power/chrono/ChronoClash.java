@@ -25,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Chrono's overclocked flurry ({@link ChronoFlurry}) in Combo Clash's 4-hit string (Andy, 2026-11-29). Overclocked, with
  * fists (an empty hand or fist gear) and not in Time Flow, each blow of the string is a flurry blow: the first three
- * quick jabs from alternating fists, the fourth the uppercut that throws the foe limp. A jab pins its foe where it stands
+ * quick jabs from alternating fists, the fourth the uppercut, which throws the foe limp when it's held. A jab pins its foe where it stands
  * (Combo Clash's own little shove is mostly taken back), and while time is slowed it poses and disarms as the flurry's
  * own blows do ({@link ChronoBlitz}). Combo Clash keeps the timing, reach and damage, and its soft finisher throw.
  * <p>
@@ -112,7 +112,10 @@ public final class ChronoClash {
 				ChronoBlitz.struck(player, target, false);
 			}
 			if (state.fourth) {
-				ChronoFlow.reel(target, ChronoFlow.FLUNG, 0);
+				if (ComboClashCompat.held(player)) {
+					// (Andy, 2026-11-29: the 4th blow throws no one, heavies do) thrown limp only by a held uppercut
+					ChronoFlow.reel(target, ChronoFlow.FLUNG, 0);
+				}
 				ChronoFx.crackSound(level, player, at.x, at.y, at.z);
 				ChronoFx.particles(level, player, MagicFx.spark(ChronoFlurry.STROKE_COLOR, 1.0F), at.x, at.y, at.z, 6, 0.2, 0.2, 0.2, 0.2);
 				MagicFx.ring(level, target.position().add(0.0, 0.1, 0.0), 1.2F, 0xFFFFFF);
