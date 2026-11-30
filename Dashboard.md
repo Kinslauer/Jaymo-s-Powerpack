@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-11-29 22:43). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-29 23:41). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -49,6 +49,9 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2409 The space pod is the ship its icon shows (Powers, 2026-11-30)
+- [ ] #2408 Carry: a held right-click can be taken by another mod (Powers, Kingdoms, 2026-11-30)
+- [ ] #2407 Harness metal and mail worn over a costume (Powers, Kingdoms, 2026-11-30)
 - [ ] #2406 Waking towns into kingdoms no longer freezes the server while it looks for the next town (Kingdoms, 2026-11-30)
 - [ ] #2405 Backflip off a back dash, unlocked by Agility; dashes no longer break a combo (Powers, Kingdoms, 2026-11-30)
 - [ ] #2404 maggots pop, smaller and slower (Kingdoms, Kitchen, 2026-11-30)
@@ -106,10 +109,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2343 Rig menu (Sneak+J) in groups (Powers, 2026-11-28)
 - [ ] #2342 Limp body in the Octo arms (Powers, 2026-11-28)
 - [ ] #2341 Combo Clash combat for everyone: block and counters on F, a short dash that holds into the long roll (Powers, Kingdoms, 2026-11-28)
-- [ ] #2340 Vanilla spears held out again (Powers, 2026-11-28)
-- [ ] #2339 Flies only at bodies rotting 3 minutes, or at piles of the dead (Kingdoms, Kitchen, 2026-11-28)
-- [ ] #2338 horse keys only in the saddle (Kingdoms, 2026-11-28)
-- …and 756 older ones.
+- …and 759 older ones.
 
 ## Health
 
