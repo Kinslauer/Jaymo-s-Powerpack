@@ -18895,3 +18895,11 @@ No in-game or multiplayer voice test performed. The player's eventual grab/abduc
 - Anvils and pointed dripstone keep vanilla's own landing sounds. Vanilla sound events only, no new audio files.
 - New: `FallSounds`, `mixin/FallingBlockLandMixin` (disasters mixins). Changed: `Collapse`, `FallingTree`, `JaymosKingdoms`.
 - Built (PR CI: all three mods build, the pack starts together); not played, volumes untuned.
+
+## 0.14.54 (2026-11-30): Forest Fire tie-ins removed (#2412)
+
+- Peterwolf's Forest Fire left the pack, so its tie-ins went with it: `ForestFireCompat` (its wind following ours,
+  dousing its fire with ours, its heat in body heat), the firefighter HUD readout (`client/ForestFireHud`, its lang
+  part), and the splash-douses mixin (`jaymoskingdoms.forestfire.mixins.json`). Firefighting puts vanilla fire out
+  just as before.
+- Built; not played.
