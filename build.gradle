@@ -62,6 +62,12 @@ def packMods = [
 	// strings, uppercuts, downslams, block, perfect block, dashes and the evasive. Our side, by reflection only:
 	// compat/ComboClashCompat and client/compat/ComboClashClient (our swings, Alt dodge and poses step aside in its mode).
 	[dep: "curse.maven:combo-clash-1823955:9844958", cf: [1823955, 9844958]],
+	// Butterfingers 0.8.7 (mod id vectorbots, jar vector-bots-0.8.7-fabric-26.3.jar; by VECTOR, custom EULA): a modpack may
+	// include it if it credits "VECTOR" and links curseforge.com/minecraft/mc-mods/butterfingers. Never reuploaded or
+	// mirrored, and none of its code, geometry or art copied into ours: fetched by CurseForge from its own page, and our
+	// code only drives its machines. Its turrets, Spider Quads, Cradles, Nightjars, rail and the UDF Combat Jacket are for
+	// the Los Perrito survivors in the Chrono future (docs/Butterfingers-Faction-Plan.md). Server and client.
+	[dep: "curse.maven:butterfingers-1674395:9886805", cf: [1674395, 9886805]],
 	// the extras from the friends' server (Modrinth version ids, matched by file hash)
 	[dep: "maven.modrinth:pantry-for-blockheads:JsGFynFi", cf: [1514716, 8893586]],
 	[dep: "maven.modrinth:natures-compass:pHan4UQ9", cf: [252848, 8916820]],
