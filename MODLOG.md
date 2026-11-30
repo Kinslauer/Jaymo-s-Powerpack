@@ -10046,3 +10046,11 @@ strongest forms".
 
 - **A boat no longer takes a dedicated server down.** Smooth Sail's boat hooks read client-only classes (its client entrypoint and `Minecraft`) on every boat tick, and a server has neither: the first boat to tick threw `NoClassDefFoundError` and crashed it. On a dedicated server those three hooks (the head and tail of a boat's tick, and its rotation clamp) are now skipped and the boat ticks as vanilla's; in singleplayer and on clients Smooth Sail's steering works as before. `mixin/smoothsail/SmoothSailServerMixin` (MixinSquared, as `LithostitchedBandsMixin`).
 - Built; not reproduced in game.
+
+## 0.29.8 (2026-11-30): Time Flow: the close camera on the last killing blow (#2432)
+
+- **Time Flow**: kill a foe with your own blow while no other blow is held off you, and the view comes in low beside the two of
+  you and goes back out, over 12 ticks. Your aim, movement and field of view don't change. The melee foes after you start no
+  blow meanwhile; one already winding up still comes, and the view goes straight back if it's held on you.
+  `power/chrono/ChronoFlow` (`killed`, `KillShot`), `client/power/chrono/ChronoKillShot`, `combat/Crowds` (`hold`).
+- Built; not played.
