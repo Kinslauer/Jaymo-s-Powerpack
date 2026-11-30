@@ -4,7 +4,8 @@
 	"compatibilityLevel": "JAVA_25",
 	"client": [
 		"ClientCombatMixin",
-		"CombatAnimMixin"
+		"CombatAnimMixin",
+		"HitFeelMixin"
 	],
 	"injectors": {
 		"defaultRequire": 0

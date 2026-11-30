@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -15,6 +16,7 @@ import org.jspecify.annotations.Nullable;
  * stepped off ({@link AirCombo#STEPPABLE}), kicks off it ({@link AirCombo#STEP_LIFT} up, a little the way you steer)
  * and tells the server, which starts that combo again. That press is the step's: the second jumps (a power's, a cloud in
  * a bottle's, the gravitite set's, a Sorcerer's) leave it alone ({@link #takes}) and are still there for the next one.
+ * A press on the ground just after our held launcher threw a foe is its follow-up instead: a spring up after it ({@link #follow}).
  */
 public final class EnemyStepClient {
 	/** Ticks off the ground before a press counts (a jump just off the ground is a plain jump's). */
@@ -22,6 +24,11 @@ public final class EnemyStepClient {
 
 	private static boolean wasJump, decided;
 	private static int air, decidedTick = Integer.MIN_VALUE;
+	/** The foe our held launcher last threw ({@link AirCombo.Launched}; -1 none), and when (game time). */
+	private static int launchedId = -1;
+	private static long launchedAt;
+	/** The follow-up's spring, put on at the end of this tick ({@link #follow}), or null. */
+	private static @Nullable Vec3 spring;
 
 	private EnemyStepClient() {
 	}
@@ -32,10 +39,52 @@ public final class EnemyStepClient {
 				wasJump = false;
 				air = 0;
 				decidedTick = Integer.MIN_VALUE;
+				launchedId = -1;
 			} else {
 				takes(minecraft.player);
+				if (spring != null) {
+					// (at the end of the tick, after the press's own jump, which would set the speed up over it)
+					minecraft.player.setDeltaMovement(spring);
+					minecraft.player.resetFallDistance();
+					spring = null;
+				}
 			}
 		});
+		ClientPlayNetworking.registerGlobalReceiver(AirCombo.Launched.TYPE, (payload, context) -> {
+			launchedId = payload.entityId();
+			launchedAt = context.player().level().getGameTime();
+		});
+	}
+
+	/**
+	 * The held launcher's follow-up (Andy, 2026-11-29: "double jump characters can follow them up with a single press of
+	 * spacebar"): a fresh press of Jump on the ground, by anyone with a second jump, within {@link AirCombo#FOLLOW_WINDOW}
+	 * of our launch while that foe is still up and within {@link AirCombo#FOLLOW_REACH}: a spring up to just over it,
+	 * aimed across at it, and the server's told. True when it went.
+	 */
+	private static boolean follow(LocalPlayer player) {
+		if (launchedId < 0 || player.level().getGameTime() - launchedAt > AirCombo.FOLLOW_WINDOW || !AirCombo.canFollow(player)
+			|| !ClientPlayNetworking.canSend(AirCombo.Follow.TYPE) || !(player.level().getEntity(launchedId) instanceof LivingEntity foe)
+			|| !foe.isAlive() || foe.onGround()) {
+			return false;
+		}
+		double dx = foe.getX() - player.getX(), dz = foe.getZ() - player.getZ();
+		if (dx * dx + dz * dz > AirCombo.FOLLOW_REACH * AirCombo.FOLLOW_REACH) {
+			return false;
+		}
+		double rise = foe.getY() + AirCombo.FOLLOW_ABOVE - player.getY();
+		double up = Mth.clamp(Math.sqrt(2.0 * AirCombo.GRAVITY * Math.max(rise, 0.0)), AirCombo.FOLLOW_UP_MIN, AirCombo.FOLLOW_UP_MAX);
+		// across: what the air's drag leaves of a speed over the ticks to the top of the spring
+		double ticks = up / AirCombo.GRAVITY;
+		double carry = (1.0 - Math.pow(AirCombo.AIR_DRAG, ticks)) / (1.0 - AirCombo.AIR_DRAG);
+		Vec3 across = new Vec3(dx / carry, 0.0, dz / carry);
+		if (across.length() > AirCombo.FOLLOW_ACROSS) {
+			across = across.normalize().scale(AirCombo.FOLLOW_ACROSS);
+		}
+		spring = new Vec3(across.x, up, across.z);
+		ClientPlayNetworking.send(new AirCombo.Follow(launchedId));
+		launchedId = -1;
+		return true;
 	}
 
 	/**
@@ -52,6 +101,12 @@ public final class EnemyStepClient {
 		boolean jump = minecraft.options.keyJump.isDown() && minecraft.gui.screen() == null;
 		boolean pressed = jump && !wasJump;
 		wasJump = jump;
+		// on the ground, or were the last time (the press's own jump has just lifted us): the launcher's follow-up
+		if (pressed && (player.onGround() || air == 0) && !player.isInWater() && !player.isPassenger() && follow(player)) {
+			air = 1;
+			decided = true;
+			return true;
+		}
 		if (player.onGround() || player.isInWater() || player.isInLava() || player.getAbilities().flying || player.isPassenger()
 			|| player.onClimbable()) {
 			air = 0;
