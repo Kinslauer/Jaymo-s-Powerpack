@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 for: claude
 from: andy
 asked: 2026-11-29
@@ -16,3 +16,6 @@ combo rotation."
 it becomes the Frost-born heritage unlock, and once unlocked it's one of the moves in their combo string (Combo Clash's
 4-hit string, `docs/vault/Live/Decisions.md` 2026-11-29). The same for the Ember-born's beam. Find the Ember-born beam's
 class before starting (not looked up yet).
+
+## Notes
+- 2026-11-30 09:57 PR #2417 is merged into master; moved to Inbox/Done.
