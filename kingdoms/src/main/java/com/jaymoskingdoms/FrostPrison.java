@@ -35,8 +35,8 @@ import net.minecraft.world.phys.AABB;
  * (0.7.75) A Frostborn's gift of the day: holding left mouse bare-handed (Jaymo's Powers sends it as the tag
  * {@link #ASK_TAG}; the Frost-born race) locks the living thing they look at in a block
  * of packed ice for a while: a shell of ice round it, frozen through (held still, can't strike out, the cold biting), then
- * the ice falls away. Once a day (a Minecraft day of game time); the ice can be broken out early. (0.7.153) A hold while
- * the day's ice is spent is handed back to Jaymo's Powers as {@link #BEAM_TAG}: a thin white beam instead.
+ * the ice falls away. Once a day (a Minecraft day of game time); the ice can be broken out early. A hold while
+ * the day's ice is spent only says how long is left.
  * <p>
  * (0.7.301) The cold works like 26.4's Potion of Freezing now (Andy, 2026-10-28: "I just really want the way the chilling
  * potion works transferred to frostborn's prison"): the prisoner gets Jaymo's Powers' {@code jaymospowers:freezing} at
@@ -82,8 +82,6 @@ public final class FrostPrison {
 	private static final List<Prison> PRISONS = new ArrayList<>();
 	/** Jaymo's Powers puts this on a Frostborn who held left mouse at something (its RaceMoves); taken off here. */
 	static final String ASK_TAG = "jaymoskingdoms_frost_prison";
-	/** Put on a Frost-born whose hold came while the day's ice is spent; Jaymo's Powers fires its beam and takes it off. */
-	static final String BEAM_TAG = "jaymospowers_frost_beam";
 
 	private FrostPrison() {
 	}
@@ -112,8 +110,8 @@ public final class FrostPrison {
 		// (Blood Awakening) awakened, the ice comes back twice a day
 		long cooldown = awakened ? Math.round(COOLDOWN_TICKS * TreeLocks.AWAKENED_WAIT) : COOLDOWN_TICKS;
 		if (last != null && now - last < cooldown && now >= last) {
-			// (0.7.153) the day's ice is spent: Jaymo's Powers fires its thin white beam instead (FrostBeam)
-			player.addTag(BEAM_TAG);
+			long minutes = Math.max(1L, (cooldown - (now - last) + 1199L) / 1200L);
+			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.frost_prison.wait", minutes).withStyle(ChatFormatting.GRAY), true);
 			return;
 		}
 		LivingEntity target = Arcana.sighted(player);

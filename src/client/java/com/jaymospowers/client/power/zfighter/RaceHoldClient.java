@@ -5,8 +5,6 @@ import com.jaymospowers.client.power.heritage.HeritageMovesClient;
 import com.jaymospowers.core.Powers;
 import com.jaymospowers.power.ember.EmberKindle;
 import com.jaymospowers.power.heritage.HeritageMoves;
-import com.jaymospowers.power.smoke.SmokePower;
-import com.jaymospowers.power.zfighter.FrostBeam;
 import com.jaymospowers.power.zfighter.RaceMoves;
 import com.jaymospowers.power.zfighter.ZFighterCombo;
 import com.jaymospowers.power.zfighter.ZFighterLineage;
@@ -40,17 +38,14 @@ import org.jspecify.annotations.Nullable;
  * click ({@link #powerWants}), the plain left hold is the power's and the race's move is sneak + left hold
  * ({@link #secondary}, {@link #yielded}).
  * <p>
- * (0.14.0) An Emberborn's <b>Kindle</b> is held here too ({@link EmberKindleClient} keeps its own timing and packets):
- * the same rules, except that an Emberborn with the Smoke power keeps Kindle on the plain hold (Smoke has no left-click
- * hold). Once the flame runs it keeps the click even when the crosshair meets a block (to light a campfire, or melt snow).
+ * An Emberborn's <b>Backdraft</b> is held here too, always sneak + left hold ({@link EmberKindleClient} keeps its own timing
+ * and packets). Kindle itself and a Frost-born's beam are blows of Combo Clash's string.
  * <p>
  * (0.15.72) A Stormborn's Thunderclap and a Dawnborn's Sunflare ({@link HeritageMovesClient}) are held here the same way;
  * once the charge runs it keeps the click at a block too (so looking down to call the bolt at your feet doesn't drop it).
  */
 public final class RaceHoldClient {
 	static final int STRETCH_HOLD = 4, FROST_HOLD = 12;
-	/** (0.16.12) While a Frost-born's beam is held, how often the server is told so (ticks; see FrostBeam.KEEP_TICKS). */
-	static final int FROST_KEEP = 4;
 	public static final RenderStateDataKey<Float> STRETCH = RenderStateDataKey.create(() -> "jaymospowers:verdant_stretch");
 	/** A Frost-born's beam is out: the right arm points along the look, where the beam leaves the hand. */
 	public static final RenderStateDataKey<Boolean> FROST_ARM = RenderStateDataKey.create(() -> "jaymospowers:frost_beam_arm");
@@ -96,9 +91,6 @@ public final class RaceHoldClient {
 		} else if (!fired && held >= FROST_HOLD) {
 			fired = true;
 			ClientPlayNetworking.send(new RaceMoves.Hold());
-		} else if (fired && (held - FROST_HOLD) % FROST_KEEP == 0 && ClientPlayNetworking.canSend(FrostBeam.Keep.TYPE)) {
-			// (0.16.12) the beam stays out for as long as it's held, wherever the crosshair goes (FrostBeam)
-			ClientPlayNetworking.send(new FrostBeam.Keep());
 		}
 	}
 
@@ -136,10 +128,6 @@ public final class RaceHoldClient {
 		if (Powers.has(player, ZFighterPower.INSTANCE)) {
 			return false;
 		}
-		if (EmberKindle.ember(player) && Powers.has(player, SmokePower.INSTANCE)) {
-			// (0.14.0) smoke merged into fire: for an Emberborn Smoke user the plain hold stays Kindle
-			return false;
-		}
 		if (Powers.of(player) != null) {
 			return true;
 		}
@@ -151,9 +139,14 @@ public final class RaceHoldClient {
 		return false;
 	}
 
-	/** The race stands aside for this click: its move is secondary ({@link #secondary}) and he isn't sneaking. */
+	/**
+	 * The race stands aside for this click: he isn't sneaking, and its move is secondary ({@link #secondary}), or the click
+	 * is his string's. An Emberborn's only hold is Backdraft (sneak + left hold), and in combat mode a Frost-born's ice
+	 * prison is sneak + left hold too: their flame and beam are blows of the string ({@code compat.BloodClash}).
+	 */
 	public static boolean yielded(Player player) {
-		return secondary(player) && !player.isShiftKeyDown();
+		return !player.isShiftKeyDown() && (secondary(player) || EmberKindle.ember(player)
+			|| ZFighterLineage.of(player) == ZFighterLineage.FROST && com.jaymospowers.client.compat.ComboClashClient.active());
 	}
 
 	/**
@@ -180,8 +173,8 @@ public final class RaceHoldClient {
 	}
 
 	/**
-	 * (0.16.12) A Frost-born's hold has gone off and is still held: the beam (or the prison it froze someone in) keeps the
-	 * click, so sweeping onto a block doesn't dig at it.
+	 * A Frost-born's hold has gone off and is still held: it keeps the click, so sweeping onto a block (or the prison's own
+	 * ice) doesn't dig at it.
 	 */
 	public static boolean frostBeaming() {
 		Minecraft minecraft = Minecraft.getInstance();

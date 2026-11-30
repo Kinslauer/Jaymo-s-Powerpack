@@ -573,6 +573,11 @@ public final class ComboClashCompat {
 		return index;
 	}
 
+	/** Which blow of the string {@code player}'s is, counting from 1 (server; the blow being started, as a set is asked for it). */
+	static int blowNumber(ServerPlayer player) {
+		return STRING_BLOWS.getOrDefault(player.getUUID(), 0);
+	}
+
 	/** Server: how many blows each player's string under way has thrown, this one included ({@link #comboIndex}). */
 	private static final java.util.Map<java.util.UUID, Integer> STRING_BLOWS = new java.util.HashMap<>();
 
@@ -647,6 +652,8 @@ public final class ComboClashCompat {
 	/** Our move sets, in the order they're asked ({@link #SETS}). */
 	private static void addSets() {
 		addSet(com.jaymospowers.power.zfighter.ApeClash.SET);
+		// (a blood's own move is one blow of any bare-handed string, whatever power the rest of it comes from)
+		addSet(BloodClash.SET);
 		addSet(com.jaymospowers.power.chrono.ChronoClash.SET);
 		addSet(com.jaymospowers.power.web.WebClash.SET);
 		addSet(com.jaymospowers.boxing.BoxingClash.SET);
