@@ -274,6 +274,11 @@ public final class BladeBlood {
 		}
 		ItemStack weapon = source.getWeaponItem();
 		if (weapon != null && Dismember.blade(weapon)) {
+			if (com.jaymospowers.combat.FireSear.sears(target, source)) {
+				// a hot blade's wound throws flames, not blood (FireSear), and the blade stays clean
+				com.jaymospowers.combat.FireSear.flare(target, damage);
+				return;
+			}
 			if (spray(target, damage, 1.0F)) {
 				Bloodied.struck(target, source, damage, color(target));
 				wetHit(target, damage);

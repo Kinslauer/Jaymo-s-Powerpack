@@ -115,6 +115,12 @@ public class SeveredPart extends Entity {
 	private int kickCooldown;
 	/** (0.21.50) The blood of whoever lost it (RGB), or {@code BladeBlood.NO_BLOOD}: a skeleton's head never drips. */
 	private int blood = 0x7A0000;
+	/** Cut off by a hot blade ({@code FireSear}): the cut end is seared shut, so it never drips or leaks (inside, it's still flesh). */
+	private boolean seared;
+	/** The next part {@link #spawn}ed was cut off by a hot blade (set by {@code Dismember} just before). */
+	static boolean searNext;
+	/** How long fire's motes trail off a seared cut end (ticks). */
+	static final int SEAR_TRAIL_TICKS = 20;
 	/** Bites taken out of it so far, and what it came off (looked up from {@link #look()} once). */
 	private int bitten;
 	private @org.jspecify.annotations.Nullable EntityType<?> was;
@@ -170,6 +176,8 @@ public class SeveredPart extends Entity {
 		severed.entityData.set(PART, part);
 		severed.entityData.set(HEIGHT, body.getBbHeight());
 		severed.blood = BladeBlood.bleeds(body) ? BladeBlood.color(body) : BladeBlood.NO_BLOOD;
+		severed.seared = searNext;
+		searNext = false;
 		if (part == Dismember.HEAD && pinNextAt != null) {
 			// (0.15.148) the arrow carries it into the wall behind and nails it there
 			severed.setPos(pinNextAt.x, pinNextAt.y - MIDDLE, pinNextAt.z);
@@ -504,7 +512,7 @@ public class SeveredPart extends Entity {
 					this.discard();
 					return;
 				}
-				if (this.age < 200 && this.age % 8 == 0 && this.blood != BladeBlood.NO_BLOOD) {
+				if (this.age < 200 && this.age % 8 == 0 && this.blood != BladeBlood.NO_BLOOD && !this.seared) {
 					level.sendParticles(com.jaymospowers.core.blood.BloodParticles.fleck(this.blood, 1.0F), this.getX(), this.getY(), this.getZ(), 1, 0.03, 0.0, 0.03, 0.0);
 				}
 			} else {
@@ -554,10 +562,14 @@ public class SeveredPart extends Entity {
 			if (this.onGround() && --this.kickCooldown <= 0) {
 				kickedBy(level);
 			}
-			if (this.age < 40 && this.age % 3 == 0 && this.blood != BladeBlood.NO_BLOOD) {
+			if (this.seared && this.age < SEAR_TRAIL_TICKS && this.age % 3 == 0) {
+				// seared shut: fire's motes trail off the cut instead of blood (FireSear)
+				level.sendParticles(com.jaymospowers.core.fx.MagicFx.mote(com.jaymospowers.core.fx.MagicFx.EMBER_COLOR, 0.5F), this.getX(), this.getY() + 0.1,
+					this.getZ(), 1, 0.05, 0.05, 0.05, 0.01);
+			} else if (this.age < 40 && this.age % 3 == 0 && this.blood != BladeBlood.NO_BLOOD && !this.seared) {
 				// a trail of blood off the cut
 				level.sendParticles(com.jaymospowers.core.blood.BloodParticles.fleck(this.blood, 1.0F), this.getX(), this.getY() + 0.1, this.getZ(), 2, 0.05, 0.05, 0.05, 0.0);
-			} else if (this.age < LEAK_TICKS && this.onGround() && this.blood != BladeBlood.NO_BLOOD && this.age % leakEvery() == 0) {
+			} else if (this.age < LEAK_TICKS && this.onGround() && this.blood != BladeBlood.NO_BLOOD && !this.seared && this.age % leakEvery() == 0) {
 				// Andy's Cruor pick: lying still, it goes on leaking from the cut for a while, slower and slower, into a
 				// small pool that lasts (BloodTrail), then crusts over
 				level.sendParticles(com.jaymospowers.core.blood.BloodParticles.fleck(this.blood, 0.8F), this.getX(), this.getY() + 0.05, this.getZ(), 1, 0.04, 0.0, 0.04, 0.0);
@@ -806,6 +818,7 @@ public class SeveredPart extends Entity {
 		this.age = input.getIntOr("Age", 0);
 		this.trophy = input.getBooleanOr("Trophy", false);
 		this.blood = input.getIntOr("Blood", 0x7A0000);
+		this.seared = input.getBooleanOr("Seared", false);
 		this.entityData.set(PINNED, input.getBooleanOr("Pinned", false));
 		this.entityData.set(DRESSED, input.getIntOr("Dressed", -1));
 		this.entityData.set(WEAR, input.getIntOr("Wear", 0));
@@ -820,6 +833,9 @@ public class SeveredPart extends Entity {
 		output.putFloat("BodyHeight", bodyHeight());
 		output.putInt("Age", this.age);
 		output.putInt("Blood", this.blood);
+		if (this.seared) {
+			output.putBoolean("Seared", true);
+		}
 		if (this.trophy) {
 			output.putBoolean("Trophy", true);
 		}

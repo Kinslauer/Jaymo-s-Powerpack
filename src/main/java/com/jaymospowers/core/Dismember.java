@@ -1301,6 +1301,8 @@ public final class Dismember {
 		int mask = missing(target) | part;
 		target.setAttached(MISSING, mask);
 		target.addTag(tag(part));
+		// taken off by a hot blade (FireSear): the stump is seared shut as it goes, and neither spurts nor bleeds
+		boolean seared = blast == null && com.jaymospowers.combat.FireSear.searsStump(target, by);
 		if (shattered) {
 			Fractures.crack(level, target, part);
 			Vec3 at = stump(target, part);
@@ -1310,6 +1312,7 @@ public final class Dismember {
 			drop(level, target, new ItemStack(net.minecraft.world.item.Items.BONE, 1 + target.getRandom().nextInt(2)));
 		} else {
 			Vec3 from = blast != null ? blast : by != null ? by.position() : target.position().add(target.getLookAngle().scale(-1.0));
+			SeveredPart.searNext = seared;
 			SeveredPart.spawn(level, target, part, from);
 			if (target.getType().builtInRegistryHolder().is(BladeBlood.METAL_BODIES)) {
 				// a machine (the future's androids) loses the part in sparks and torn metal, nothing bleeds
@@ -1325,6 +1328,12 @@ public final class Dismember {
 				Vec3 at = stump(target, part);
 				level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.BONE_BLOCK.defaultBlockState()), at.x, at.y, at.z,
 					quiet ? 6 : 16, 0.15, 0.15, 0.15, 0.2);
+			} else if (seared) {
+				// a hot blade's cut: the stump flares and is seared shut, no blood (FireSear)
+				Vec3 at = stump(target, part);
+				com.jaymospowers.combat.FireSear.flare(level, at, 6.0F, 0.15);
+				level.playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.HOSTILE, 1.0F, 0.6F);
+				level.playSound(null, at.x, at.y, at.z, SoundEvents.FIRE_EXTINGUISH, SoundSource.HOSTILE, 1.0F, 0.8F);
 			} else if (quiet) {
 				// (0.20.67) one of a blown-apart body's parts: a fleck or two, no sounds of its own (the blast is loud enough)
 				Vec3 at = stump(target, part);
@@ -1333,7 +1342,7 @@ public final class Dismember {
 			} else {
 				gore(level, target, part);
 			}
-			if (target.isAlive() && BladeBlood.bleeds(target)) {
+			if (target.isAlive() && BladeBlood.bleeds(target) && !seared) {
 				BLEEDING.put(target, level.getGameTime() + BLEED_TICKS);
 			}
 		}
@@ -1343,7 +1352,7 @@ public final class Dismember {
 			com.jaymospowers.core.wounds.BodyPart lost = com.jaymospowers.core.wounds.Breaks.part(part);
 			if (lost != null) {
 				com.jaymospowers.core.wounds.Wounds.breakPart(target, lost, by);
-				if (!shattered) {
+				if (!shattered && !seared) {
 					// (0.14.4) and the stump bleeds until it's seared shut (cautery)
 					com.jaymospowers.core.wounds.Bleeding.stump(target, lost);
 				}
