@@ -359,7 +359,7 @@ final class CrimeWord {
 			Reputation.change(player, to, ROAD_REP);
 			Approaches.suspect(player, to.id(), now);
 			// (no word to the player: they find out from how its folk treat them, and hear them gossip of it)
-			Theft.gossip(player, to, "road", from.name());
+			Theft.gossip(player, to, "road", Component.literal(from.name()));
 		}
 	}
 
