@@ -1,9 +1,9 @@
 ---
-status: running
+status: in-review
 task: hunters-road-3
 branch: claude/hunters-road-3
 with: 
-pr: 
+pr: 2428
 mods: kingdoms, kitchen
 versions: 
 started: 2026-11-30
