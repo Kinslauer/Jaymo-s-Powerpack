@@ -9921,3 +9921,17 @@ strongest forms".
 
 - **Carry**: a new `Carry.HELD_USES` hook is asked on each beat of right-click held while carrying someone in your arms, before it sets them down. Jaymo's Kingdoms uses it to cut a hogtied body free with a blade in hand; the tip "Hold [use] with a blade in hand to cut them free" is a tip card (`hint_keys.txt`).
 - Built; not played.
+
+## 0.28.95 (2026-11-30): Harness metal and mail worn over a costume (#2407)
+
+- **Harness over costumes**: a costume no longer takes Jaymo's Kingdoms' metal cuirass and sabatons off the body, and the costume hides its own pads, bracers, belts, boot cuffs and sewn plates wherever the harness's metal sits, so the plate doesn't clip through them (`CostumeClient`, `CostumeModels`, new `KingdomsHarness`).
+- `BodyCover.costume` says when the body is covered by a costume, not by the symbiote's suit, for Kingdoms to read.
+- Built; not played.
+
+## 0.28.96 (2026-11-30): The space pod is the ship its icon shows (#2409)
+
+- **Space pod**: in the world it's now a ship to match its icon (Master484's CC0 Ship Collection), not Alex's Caves' submarine. It lies flat with its nose forward: a white hull, a blue two-step glass canopy over the cockpit, an engine pod with a yellow band on either side, a tail fin, a stern thruster and the beacon mast. Every piece still comes off and goes on in its own slot (`PodModel`, `tools/gen_pod.py`).
+- The canopy tilts open on its hinge as someone climbs in or out. The pilot sits in the seat facing the bow, and a second seat sits beside them.
+- The pod is now 2 by 2 blocks (was 3.5 high). The landing room check, the finishing sparks over the mast and the chute are lowered to match.
+- The submarine renderer and its canopy (`PodSubmarine`, `PodCanopy`, `gen_pod_canopy.py`) are removed.
+- Built; not played.
