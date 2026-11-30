@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-11-30 10:16). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-30 10:23). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -34,7 +34,6 @@ kanban-plugin: board
 ## In review
 
 - [ ] [[Inbox/underground-stoneborn-goblin-villages|underground-stoneborn-goblin-villages]] · codex · #2249 · in-review
-- [ ] [[Inbox/blastfx-3|blastfx-3]] · 💻 Odysseus · #2421 · in-review
 - [ ] [[Inbox/bleed-out-coma|bleed-out-coma]] · 💻 Odysseus · #2422 · in-review
 - [ ] [[Inbox/bleed-out-npc-items|bleed-out-npc-items]] · 💻 Odysseus · #2423 · in-review
 
@@ -77,6 +76,7 @@ kanban-plugin: board
 ## Done
 
 **Complete**
+- [x] [[Inbox/Done/blastfx-3|blastfx-3]]
 - [x] [[Inbox/Done/zfighter-heritage-beams-into-combos|zfighter-heritage-beams-into-combos]]
 - [x] [[Inbox/Done/structures-4-mohknee|structures-4-mohknee]]
 - [x] [[Inbox/Done/blastfx-2|blastfx-2]]
@@ -84,7 +84,6 @@ kanban-plugin: board
 - [x] [[Inbox/Done/zfighter-gaps-8-raids|zfighter-gaps-8-raids]]
 - [x] [[Inbox/Done/zfighter-gaps-7-bosses|zfighter-gaps-7-bosses]]
 - [x] [[Inbox/Done/zfighter-gaps-6-items-wishes|zfighter-gaps-6-items-wishes]]
-- [x] [[Inbox/Done/zfighter-gaps-5-training|zfighter-gaps-5-training]]
 
 
 %% kanban:settings
