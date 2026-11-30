@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: blastfx-4
 branch: claude/zen-tesla-uigimg
 with: 
@@ -20,3 +20,6 @@ owns:
 
 ## Notes
 - Built; not played.
+
+## Done
+Merged as #2431 (2026-11-30). Wet creepers fizzle; animals flee danger. Not played.
