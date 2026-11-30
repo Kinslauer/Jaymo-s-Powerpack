@@ -1,9 +1,9 @@
 ---
-status: running
+status: in-review
 task: blastfx-2
 branch: claude/zen-tesla-uigimg
 with: 
-pr: 
+pr: 2416
 mods: kingdoms
 versions: 
 started: 2026-11-30
