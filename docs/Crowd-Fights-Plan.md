@@ -103,10 +103,10 @@ Every step stands alone. Sizes: S under a day's patch, M one PR, L more than one
 | 3 | **Red asks for something else.** A red blow's mark is a red crown with your Dodge key in it. F doesn't answer it; Alt does, and slips you round to its back. (M) | `AttackTells` tag read in `ChronoFlow.allowDamage`, `DodgeClient` | a ravager: F fails, Alt works |
 | 4 | **Cues follow the body and stop when the blow does.** The star rides its owner's hand or head, and goes when the blow is cancelled. Every power. (M) | `AttackTells.Glint` gets the entity's id; `TellGlintParticle` | dash out of a held blow: no star left |
 | 5 | **Counter to counter.** After a Time Flow counter, with another blow coming, the next F slides you to *that* attacker, up to 5 blocks. (M) | `ChronoFlow.counter`, `Crowds.INCOMING`, `ChronoFlowClient.dash` | three zombies: three F presses, three foes |
-| 6 | **The set's last blow gets the camera.** *Waits on question 6.* Third person only: in and low for 12 ticks, the pair in frame, out again; the crowd can't start a wind-up during it. No FOV change. (M) | the over-the-shoulder view in `ChronoFlowClient`; a hold in `Crowds` | watch it |
+| 6 | **Time Flow loops too.** No fourth-blow finisher: every blow stuns and holds its foe, and only counters and the barrage's last punch throw (Andy, 2026-11-30: "no, time flow should infinite loop as well"). Step 6b, after it: the close camera (third person, 12 ticks, no FOV change; the crowd holds its wind-ups) on whatever question 6 picks. (S, then M) | `ChronoFlow.land` (`SET_SIZE`, `FINISHER_PUSH`), then `ChronoFlowClient` and `Crowds` | ten blows on one zombie: none throws it |
 | 7 | **Other powers: cues, sharper.** A second star's ring pulses when two blows land within 6 ticks of each other; the parry's turn eases over 4 ticks instead of snapping. No letters. (S) | `IncomingBlowsClient`, `Crowds.counter` | parry one of two |
-| 8 | **The spirit takes the body.** In `AsOne`, each blow of yours flashes *you* into your spirit (its colour, see-through, its weapon long and bright) for about 8 ticks, then drains back from the head down. Between blows you look like yourself. **Only the mana-attuned see it** (Andy, 2026-11-08); to everyone else you look like yourself throughout. **The Quiet One never shows a body** (same day): with him only the large arms flare. (L) | `SpiritManifest`, `SpiritFigure`, a render layer on the keeper | watch it, as another attuned player, as one who isn't, and with the Quiet One |
-| 9 | **It stays on the last one.** When `AsOne` takes you to the next foe, the spirit's figure stays 20 ticks on the one you left, finishing its swing. Looks only, for the attuned only; the Quiet One leaves only his arms. (M) | `SpiritManifest` (a second, placed figure) | kill one, watch behind |
+| 8 | **The spirit strikes in your place.** In `AsOne`, each blow of yours draws **your mana spirit itself** striking, for about 8 ticks, its weapon long and bright; then it drains away (Andy, 2026-11-30: "it draws your mana spirit, and the non attuned just see the enemy reaction to the hit"). The unattuned get no spirit and no light, only the foe reacting. **The Quiet One** is the white-hooded figure of the Long Defence film (Andy, same day). (L) | `SpiritManifest`, `SpiritFigure`; for the Quiet One the film's look (`LoreFilmClient.QUIET_RAGS`, its white hooded cloak) | watch it as the keeper, as another attuned player, as one who isn't, and with the Quiet One |
+| 9 | **It stays on the last one.** When `AsOne` takes you to the next foe, the spirit's figure (the hooded figure for the Quiet One) stays 20 ticks on the one you left, finishing its swing. Looks only, for the attuned only. (M) | `SpiritManifest` (a second, placed figure) | kill one, watch behind |
 | 10 | **Knees before the sweep.** Grimsby's Pale Glaive: foes hit sink to a knee for 15 ticks, so a second sweep takes them together. (S) | `GrimsbyArts.glaiveNow`, `Staggered` | four zombies |
 
 **Simplest first step: 1.** It's playable by itself and shows whether letters over heads feel right before more hangs on them.
@@ -126,10 +126,13 @@ Every step stands alone. Sizes: S under a day's patch, M one PR, L more than one
 - **PvP**: step 1 shows a Chrono a player's blow as it's held. They're shown one already (the flash), so no new knowledge.
 - **The look**: our own diamond and crown, drawn, not traced; never that game's four-pointed star with a face button in it. Note ours:
   `TellGlintParticle`'s star is four-pointed too, and white. It's been ours since 0.20.4 and has no letter, so leave it.
-- **Clash with Andy's combat-mode ruling (2026-11-29)**: "the 4th hit should no longer knockback, instead the heavy attacks should
-  knockback, meaning the combo now infinitely loops". It doesn't name Time Flow, whose sets of four end in a finisher that shoves
-  (`SET_SIZE`, `FINISHER_PUSH`). Step 6 hangs its camera on that blow: question 6.
-- **Clashes found and fixed in the steps**: who sees a spirit, and the Quiet One's body (steps 8 and 9).
+- **Looping Time Flow can lock a foe for good.** Every blow would stun for 15 ticks, refreshed by the next, while the combo climbs to
+  triple damage. Today's fourth blow is what lets a foe out. Others still come at you, but a lone foe, or a player, may never act.
+  Suggest: the stun shortens as it repeats on the same foe, and a player breaks out after the fourth.
+- **The Quiet One's body overrules 2026-11-08** ("never manifests a body, only its large arms"). Read here as: in Two as One only.
+  `SpiritManifest` still says "no body, ever" and stays so everywhere else unless Andy says otherwise.
+- **The film has two looks for him**: the white hooded cloak, and Fantasy Armor's Redeemer plate woven over it when that mod is in.
+  Read here as the hood, which is what Andy named.
 - **Missed chance**: `PromptClient` draws a key and a timer bar already. Steps 1 and 3 should share its art.
 
 ## 7. Choices
@@ -141,9 +144,8 @@ first person would change this.
 **What a mark means in Time Flow.** (a) "a blow is held, press now" (today's rule, step 1) or (b) "a blow is coming, meet it"
 (the clip, step 2). *Recommended: 1 first, then 2; they share the art.* (b) alone means touching Time Flow's core twice.
 
-**The spirit's body.** (a) redraw the keeper's own model in the spirit's shader for a few ticks, or (b) hide the keeper and
-draw the spirit's figure in the keeper's pose. *Recommended: (a)*: the pose can't slip, and armour and weapon come along.
-(b) if it must look like Grimsby himself rather than you made of light.
+**The spirit's body.** Decided (Andy, 2026-11-30): the spirit's own figure, not you redrawn in its light. For the attuned it stands
+where you stand, in the pose of your blow, and you aren't drawn under it for those ticks; the unattuned see you as ever (my reading).
 
 ## 8. Lore placement
 
@@ -159,15 +161,15 @@ the keeper and work with the keeper's own hands"), and step 8 only draws it. For
 3. Does the spirit take the body only in Two as One, or for every spirit move? *Recommended: Two as One only, at first.*
 4. Should prompts also show for Web's counters? You said every other power relies on cues. *Recommended: no, cues only.*
 5. The finisher camera (step 6): third person only? *Recommended: yes.*
-6. Does Time Flow keep its fourth-blow finisher, now combat mode's string loops with none? *Recommended: yes: it's a mode of its own
-   you go into, and the set's end is what the camera is for. If not, the camera goes on a heavy blow instead.*
+6. Does Time Flow keep its fourth-blow finisher? **Answered (Andy, 2026-11-30): no, it loops too.** Left open by that: what does the close
+   camera go on, with no finisher? Time Flow has no heavy blow of its own. *Recommended: a killing blow when no other blow is held on you.*
 
 ## 10. Checked
 
 - **Confirmed**: the clips, frame by frame at 4 a second. Read in full or in the part named: `Crowds`, `AttackTells`, `IncomingBlows`,
   `ChronoFlow.allowDamage` and `flash`, `AsOne`; the head of `ChronoSpaceCue`, `PromptClient`, `Prompts`, `Turns`, `SpiritManifest`,
   `GrimsbyArts`. Gaps 1 to 3 and 6 are read from that code.
-- **Assumed or inferred**: that step 8(a) can be done with a render layer; that `ChronoFlowClient.dash` can be aimed at any
+- **Assumed or inferred**: that the spirit's figure can take your blow's pose, and that the film's hooded look can be drawn outside the film; that `ChronoFlowClient.dash` can be aimed at any
   foe; what each button press was; the sizes. From the codemap only: `Dread`, `LockOn`, `TellGlintParticle`, `SpiritFigure`, `Staggered`.
 - **Decisions and Lore**: searched by keyword on the `vault-live` branch on 2026-11-30 (Time Flow, prompts, spirits, Two as One,
   crowds, dodges, Combo Clash); not read line by line. An earlier version of this doc said they weren't on this PC: they were.
