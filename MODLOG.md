@@ -10312,3 +10312,11 @@ Not tested in game.
   - Calm, everyone keeps the old 2-block pull-up, so villagers going about their day still use doors and stairs.
 - Seen by everyone (`NpcClimbPose`): arms thrown up in the jump, hand over hand with the knees stepping up the face, the player's hang from the edge, then the player's mantle clip.
 - Built; not played. Pathing up tall walls and the new poses are untested in game.
+
+## 0.29.38 (2026-12-01): Black Panther r3 - Helm senses and the hex guard (#2486)
+
+- **Blood Sense** (Rig menu, Helm group; Helm and Core, Mind level 3): everything within 24 blocks that is hurt and has blood, or is bleeding, pulses blood red through walls on your screen until the wound closes (`RigSenses`, `RigNet.Bleeders`). Draws 1 charge a second like night vision; your own pets aren't followed.
+- **Sonar** (Helm group): pings the stone for ore only, out to 24 blocks each way (the scan's sweep is 12), marking up to 128 on the HUD; the creatures a scan lit stay lit. 60 charge, 15 s cooldown; the Mind says how much it found (`RigScan.sonar`, sharing the scan's block search).
+- **Threat scanner**: every scan now weighs the hostiles it found (max health + 4x attack + armour) and names the heaviest on the Rig HUD with 1-5 pips while the scan's finds are lit (`RigScan.weight/rating`, `RigNet.Scan` carries it).
+- **Hex Guard** (Suit group; the plain Arms, no Octo Core, and a Core): a six-sided lattice that turns every shot coming at you within 2.6 blocks back at its shooter, using the Octo pinwheel's own `RigOcto.reflect`. 12 charge a shot, 1 a second while up; drops when the charge runs out (`RigHex`).
+- Built; not played. Not checked in game: the pulse's look through walls, the threat pips' glyphs in the HUD font, the hex sigil's facing.
