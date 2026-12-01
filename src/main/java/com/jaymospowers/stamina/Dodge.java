@@ -322,8 +322,9 @@ public final class Dodge {
 		Long last = LAST.get(player.getUUID());
 		// the client checked the ground as it went; by now the server may already have it in the air
 		if (last != null && now - last < COOLDOWN - COOLDOWN_SLACK || !(Ledge.canHang(player) && !Ledge.onLedge(player) && Breaks.legsUsable(player))
-			|| Crawl.crawling(player) || com.jaymospowers.compat.ComboClashCompat.clashStunned(player)) {
-			// (never from prone, nor out of a stun: that's the evasive's)
+			|| Crawl.crawling(player) || com.jaymospowers.compat.ComboClashCompat.clashStunned(player)
+			|| com.jaymospowers.combat.Tempo.dodgeLocked(player)) {
+			// (never from prone, nor out of a stun: that's the evasive's; nor out of a flinch or a miss's recovery, Tempo)
 			return;
 		}
 		if (!low(player, now)) {

@@ -99,6 +99,11 @@ final class PalMobAnimator {
 		}
 	}
 
+	/** The mob's swing playing stops where it is (a feint drawn back). */
+	static void stop(int entityId) {
+		PLAYING.remove(entityId);
+	}
+
 	/** Starts {@code animation} on the mob, stretched over {@code length} ticks; {@code mirror}ed (left for right) for an off-hand blade. */
 	static void play(int entityId, String animation, int length, boolean mirror) {
 		Identifier id = Identifier.tryParse(animation);

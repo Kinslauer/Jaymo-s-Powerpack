@@ -45,7 +45,10 @@ public final class MobAnimations {
 				NpcRollPose.start(context.client(), payload.entityId(), payload.length(), payload.mirror());
 				return;
 			}
-			if (PAL) {
+			if (PAL && MobCombat.STOP_ANIMATION.equals(payload.animation())) {
+				// (a feint drawn back: MobCombat.feint)
+				PalMobAnimator.stop(payload.entityId());
+			} else if (PAL) {
 				PalMobAnimator.play(payload.entityId(), payload.animation(), payload.length(), payload.mirror());
 			}
 		});
