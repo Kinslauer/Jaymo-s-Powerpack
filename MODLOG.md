@@ -10411,3 +10411,14 @@ Not tested in game.
   setting back when it goes off (`client/LowEndMode`, through DH's API by name).
 - Built; not played. Frame rates, memory and the pack's own fogs (sea fog, dark moons, calamities) over far terrain are
   untested.
+
+## 0.29.48 (2026-12-01): Black Panther p5 - the symbiote meteor and its hive (#2495)
+
+- **Hive meteors** (`WebHive`): once the world reaches Dread, one in 4 falling stars (`FallingStars`) lands as a symbiote hive instead of a star. Its crater holds a Hive Heart under a crooked spire of Living Stone. Nothing of it comes down before Dread.
+- **The spread**: Living Stone creeps over natural ground next to what it already holds (earth, sand, gravel, the land's stone; never anything built). It reaches 4 blocks at first, plus 1 for every 12 it holds, up to 28. It grows only while a player is within 96 blocks. Picks break it but it grows back.
+- **Crawlers and brutes**: taken spiders, and once the hive holds 40 blocks, swollen taken zombies (1.6x size, +30 health), come up out of the stone with the symbiote's own look and strength (`WebInhabit`). There are 2 to start, up to 8 as the hive grows. They go after villagers and herds. Near the heart they never waste; away from it they do. When they die they leave no loose symbiote.
+- **Taken, not killed**: a villager or farm animal (never a player or a tamed pet) beaten below half health by one of them is wound into a Husk by the spire and kept alive, up to 12. This is the feedback loop: every villager it holds counts 3 and every animal 1, which means more spreading tries and more crawlers. A day without a catch costs it 1. Cutting a Husk open frees whoever is inside.
+- **Purifying**: only the white strain's pale wash (Burst) or thrown Purifying Salts within reach of the heart cleanse it. Both also kill any Living Stone they reach.
+- **Stewardship**: a cleansed heart lets every captive go. Villagers remember who freed them (major positive gossip). Its crawlers become plain beasts, the spire falls, and its Living Stone dies back into grass, with flowers and grass on 1 in 5 open blocks (dirt or stone where it's covered). A pale (white) symbiote is left in the heart, free to bond.
+- Op test command: `/powerdebug xenoform hive` roots a hive 12 blocks ahead.
+- Built; not played. Stand-in art: Living Stone uses the symbiote goo texture, the Heart crying obsidian, the Husk black wool. Not checked in game: the spread's pace, the brute's size, MCA villagers coming back whole from a Husk.
