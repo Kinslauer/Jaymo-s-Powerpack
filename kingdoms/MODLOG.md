@@ -19557,3 +19557,12 @@ Factions now belong to a people — Human, Nonhuman, Bandit, Pirate, Greenskin, 
   Hollow dies or is taken out of the world: a captain through the ladder he's on, a plain Hollow through the player he
   walks for (`HollowCaptains.ownerOf`, now shared by all three). A bad stored player id no longer throws either.
 - Built; not played.
+
+## 0.15.19 (2026-12-01): creeper ward no longer crashes the server (#2521)
+
+- **Court wizard creeper ward**: when the ward fizzled a creeper, the server crashed (the blast hook tried to cancel an
+  explosion it was not allowed to cancel). The ward now stops the creeper itself just before it goes off, so the fizzle
+  plays and nothing blows up. Creepers that get through still blow up and the ward still puts the blocks back.
+- New `CreeperWardMixin` (cancellable, on `Creeper.explodeCreeper`); `ServerExplosionMixin` keeps the horse and
+  villager reactions only.
+- Built; not reproduced or played in game.
