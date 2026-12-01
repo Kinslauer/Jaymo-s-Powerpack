@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-01 04:43). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-01 16:16). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -27,11 +27,9 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 - [[Inbox/black-panther-r6|black-panther-r6]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
 - [[Inbox/black-panther-r7|black-panther-r7]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
 - [[Inbox/evenfall-4-halcyon|evenfall-4-halcyon]] · see the note
-- [[Inbox/hunters-road-10|hunters-road-10]] · 2026-11-27 11:01 Andy 2026-11-27: build in the Hunter's Road thread (cmsg_017LSt6rWz6CzxSGvzDd41XWGpfuaQdriP8NJiY6HrB9HX), not by bots. Wave holds unchanged.
 - [[Inbox/hunters-road-11|hunters-road-11]] · 2026-11-27 11:01 Andy 2026-11-27: build in the Hunter's Road thread (cmsg_017LSt6rWz6CzxSGvzDd41XWGpfuaQdriP8NJiY6HrB9HX), not by bots. Wave holds unchanged.
 - [[Inbox/hunters-road-5|hunters-road-5]] · 2026-11-27 12:22 Kitchen now has a `monster_organs` data table (from #2289, hunters-road-6): add one entry per monster this patch adds (mire hag, grave hag, gn…
 - [[Inbox/hunters-road-8|hunters-road-8]] · 2026-11-27 11:01 Andy 2026-11-27: build in the Hunter's Road thread (cmsg_017LSt6rWz6CzxSGvzDd41XWGpfuaQdriP8NJiY6HrB9HX), not by bots. Wave holds unchanged.
-- [[Inbox/hunters-road-9|hunters-road-9]] · 2026-11-27 11:01 Andy 2026-11-27: build in the Hunter's Road thread (cmsg_017LSt6rWz6CzxSGvzDd41XWGpfuaQdriP8NJiY6HrB9HX), not by bots. Wave holds unchanged.
 - [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · 2026-11-25 11:01 PM: Approved cleanup: excluded from automatic bot pickup, reserved for cloud Claude. Existing Lore-rewritten.md and backup do not establish co…
 - [[Inbox/narrator-missing-lines|narrator-missing-lines]] · 2026-11-29 Reassigned from `hermes` to Claude (Andy, vault cleanup: the bots are stopped).
 
@@ -41,12 +39,17 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-10 waiting for a bot, 3 being built, 0 in review: see [[Kanban]].
+10 waiting for a bot, 5 being built, 0 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2456 Reel n Creel's fish: 44 new kinds, and its models for the ones we had (Powers, Kingdoms, Kitchen, 2026-12-01)
+- [ ] #2455 a crafting wheel you can switch on, and throws that grow with Strength (Powers, Kingdoms, 2026-12-01)
+- [ ] #2454 Tavern life: classes and levels, hunts for the chef, the spit; barbarians' beast and hook every night (Kingdoms, 2026-12-01)
+- [ ] #2453 Adventurers of every heritage at the taverns (Kingdoms, 2026-12-01)
+- [ ] #2452 NPCs act on what they say: run for help, work, bury the dead, hold umbrellas; diggers only want a body (Kingdoms, 2026-12-01)
 - [ ] #2451 The loot gesture on the downed, and its hint on bodies (Powers, Kitchen, 2026-12-01)
 - [ ] #2450 Darkvision's grey screen can be switched off (Kingdoms, 2026-12-01)
 - [ ] #2449 right-click pickup can be switched off; shorter info on ground items (Powers, 2026-12-01)
@@ -102,16 +105,11 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2372 Carrying a block, both arms hold it up (Powers, 2026-11-30)
 - [ ] #2251 Blood Awakening per-blood upgrades, Patch 1 (Frostborn, Stormborn & Dawnborn) (Powers, Kingdoms, 2026-11-30)
 - [ ] #2250 Mohknee lets rare mainland villages and surface structures generate (Kingdoms, 2026-11-30)
-- [ ] #2217 Stable, mine and farm structures for Kingdoms (Kingdoms, 2026-11-30)
-- [ ] #2209 Structures 1: siege camps in rings; sieges supplied by their camps; victor takes the spoils (Kingdoms, 2026-11-30)
-- [ ] #2391 costume fixes - torn cloth keeps the skin hidden, kit pieces tear, four cuts redrawn, the symbiote takes a costume over a minute and wears its emblem (Powers, 2026-11-29)
-- [ ] #2390 one Hands place for everything worn on the hands (Powers, Kingdoms, 2026-11-29)
-- [ ] #2389 pointed hood - hangs over the face (Powers, 2026-11-29)
-- …and 799 older ones.
+- …and 804 older ones.
 
 ## Health
 
-7 problems in the notes: [[Health]].
+9 problems in the notes: [[Health]].
 
 ## Last week
 

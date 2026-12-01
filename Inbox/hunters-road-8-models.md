@@ -27,3 +27,4 @@ thread: t3 mcp:a702d48f-4420-4429-be7a-54786d6548e5
 - 2026-11-27 14:56 t3's claim had no sign of work for 30 min: handed back as open.
 - 2026-11-28 08:41 Held for Codex from Dec 1 (Hunter's Road thread, 2026-11-28).
 - 2026-11-29 Reassigned from `antigravity` to Claude (Andy, vault cleanup: the bots are stopped).
+- 2026-12-01 16:16 Andy 2026-12-01: Hunter's Road to be built in the cloud; Codex goes to Black Panther instead. Hunter's Road thread builds these models after 9+10.

@@ -13,4 +13,4 @@ Docs-only design; location and buildings await Andy. No local Gradle.
 Done: plan PR #2249; local PR checks passed. No Gradle or game tests.
 
 ## Notes
-- 2026-12-01 03:55 PR #2249 is merged into master; moved to Agents/Done.
+- 2026-12-01 16:04 PR #2249 is merged into master; moved to Agents/Done.
