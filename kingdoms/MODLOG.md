@@ -19549,3 +19549,11 @@ Factions now belong to a people — Human, Nonhuman, Bandit, Pirate, Greenskin, 
   - they remember you: every villager there gains a vanilla villager's good gossip or an MCA villager's 10 hearts, the settlement's good name for you rises by 40, and from then on its people now and then greet you in the street as the one who stood with them
 - New item: Wagon Plate. It's a stand-in drawn as the heavy weighted pressure plate until the art agent draws its own.
 - Built; not played.
+
+## 0.15.18 (2026-12-01): Hollow taking a villager no longer crashes the server (#2520)
+
+- A villager killed by a plain Hollow or a Raised roamer (not a captain) crashed the server whenever a player was online: the
+  killer's player was looked up by a captain id that was null. The killer's player is now found the same way as when a
+  Hollow dies or is taken out of the world: a captain through the ladder he's on, a plain Hollow through the player he
+  walks for (`HollowCaptains.ownerOf`, now shared by all three). A bad stored player id no longer throws either.
+- Built; not played.
