@@ -280,6 +280,15 @@ public final class RagdollBody {
 	 * head points), face up or down, limbs splayed a little: how a body lies after it's been set down or carried.
 	 */
 	public static RagdollBody lying(RagdollRig rig, double fx, double fy, double fz, float yaw, boolean faceUp, long seed) {
+		return lying(rig, fx, fy, fz, yaw, faceUp, seed, null);
+	}
+
+	/**
+	 * As above; a four-legged body lies with its right side up ({@code rightUp} true) or its left, not whichever its seed
+	 * picks (null): Andy (2026-12-01), an animal rolled over from the body menu ends on its other side.
+	 */
+	public static RagdollBody lying(RagdollRig rig, double fx, double fy, double fz, float yaw, boolean faceUp, long seed,
+		Boolean rightUp) {
 		RagdollBody body = new RagdollBody(rig);
 		Random random = new Random(seed);
 		int n = rig.count;
@@ -321,6 +330,9 @@ public final class RagdollBody {
 		float[] wx = new float[n], wy = new float[n], wz = new float[n];
 		boolean humanoid = rig.shape == RagdollRig.Shape.HUMANOID;
 		boolean side = random.nextBoolean();
+		if (rightUp != null) {
+			side = rightUp;
+		}
 		for (int i = 0; i < n; i++) {
 			float lx, ly, lz;
 			if (humanoid) {
