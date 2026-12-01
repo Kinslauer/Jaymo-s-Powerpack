@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-01 17:42). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-01 18:08). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -25,14 +25,12 @@ kanban-plugin: board
 
 ## In review
 
-- [ ] [[Inbox/hunters-road-8-models|hunters-road-8-models]] · ☁️ Cloud · #2479 · in-review
-- [ ] [[Inbox/hunters-road-5|hunters-road-5]] · ☁️ Cloud · #2484 · in-review
+- [ ] [[Inbox/hunters-road-11|hunters-road-11]] · ☁️ Cloud · #2490 · in-review
 
 
 ## Needs Andy
 
 - [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for ☁️ Cloud · blocked
-- [ ] [[Inbox/hunters-road-11|hunters-road-11]] · ☁️ Cloud · blocked
 - [ ] [[Inbox/hunters-road-8|hunters-road-8]] · ☁️ Cloud · blocked
 - [ ] [[Inbox/black-panther-k2|black-panther-k2]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/black-panther-k3|black-panther-k3]] · for 💻 Odysseus · blocked
@@ -60,14 +58,14 @@ kanban-plugin: board
 ## Done
 
 **Complete**
+- [x] [[Inbox/Done/hunters-road-8-models|hunters-road-8-models]]
+- [x] [[Inbox/Done/hunters-road-5|hunters-road-5]]
 - [x] [[Inbox/Done/hunters-road-9|hunters-road-9]]
 - [x] [[Inbox/Done/hunters-road-5-models|hunters-road-5-models]]
 - [x] [[Inbox/Done/hunters-road-10|hunters-road-10]]
 - [x] [[Inbox/Done/underground-stoneborn-goblin-villages|underground-stoneborn-goblin-villages]]
 - [x] [[Inbox/Done/structures-6-stable-mine-farm|structures-6-stable-mine-farm]]
 - [x] [[Inbox/Done/structures-5-faction-table|structures-5-faction-table]]
-- [x] [[Inbox/Done/structures-1-siege-camps|structures-1-siege-camps]]
-- [x] [[Inbox/Done/small-armies-picks|small-armies-picks]]
 
 
 %% kanban:settings
