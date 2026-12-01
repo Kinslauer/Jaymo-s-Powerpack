@@ -6229,4 +6229,109 @@ public final class PowersCompat {
 	public static boolean canTearUp() {
 		return cluster();
 	}
+
+	// ---- the blunt and axe forms: a daze, locked dodges and guards, a crushing blow, a head off ----------------------------
+
+	/** Powers' {@code Tempo.daze}, {@code Tempo.lockDodge}, {@code Tempo.lockGuard}, {@code BlastGore.crushes} and {@code Dismember.sever}. */
+	private static java.lang.invoke.@Nullable MethodHandle dazeOf, lockDodgeOf, lockGuardOf, crushesOf, severOf;
+	private static boolean lookedForHeavyForms;
+	/** Powers' {@code Dismember.HEAD}: the head, as a part to take off. */
+	public static final int HEAD_PART = 1;
+
+	private static void lookForHeavyForms() {
+		if (lookedForHeavyForms) {
+			return;
+		}
+		lookedForHeavyForms = true;
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		java.lang.invoke.MethodHandles.Lookup lookup = java.lang.invoke.MethodHandles.publicLookup();
+		try {
+			Class<?> tempo = Class.forName("com.jaymospowers.combat.Tempo");
+			lockDodgeOf = lookup.findStatic(tempo, "lockDodge", java.lang.invoke.MethodType.methodType(void.class,
+				net.minecraft.server.level.ServerPlayer.class, int.class));
+			lockGuardOf = lookup.findStatic(tempo, "lockGuard", java.lang.invoke.MethodType.methodType(void.class,
+				net.minecraft.server.level.ServerPlayer.class, int.class, boolean.class));
+			crushesOf = lookup.findStatic(Class.forName("com.jaymospowers.core.BlastGore"), "crushes",
+				java.lang.invoke.MethodType.methodType(void.class, LivingEntity.class));
+			severOf = lookup.findStatic(Class.forName("com.jaymospowers.core.Dismember"), "sever",
+				java.lang.invoke.MethodType.methodType(boolean.class, LivingEntity.class, int.class, LivingEntity.class));
+			dazeOf = lookup.findStatic(tempo, "daze", java.lang.invoke.MethodType.methodType(void.class, LivingEntity.class, int.class));
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't find all of Jaymo's Powers' fight timing and gore (older Powers?)", e);
+		}
+	}
+
+	/**
+	 * {@code target} is dazed for {@code ticks} (Powers' {@code Tempo.daze}): it can't start a swing, and a player's view
+	 * sways. Without Powers (or an older one): slowed and weakened for as long, a player's view swaying.
+	 */
+	public static void daze(LivingEntity target, int ticks) {
+		lookForHeavyForms();
+		try {
+			if (dazeOf != null) {
+				dazeOf.invoke(target, ticks);
+				return;
+			}
+		} catch (Throwable e) {
+			// fall through to the plain daze
+		}
+		target.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, ticks, 2, false, false));
+		target.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WEAKNESS, ticks, 2, false, false));
+		if (target instanceof Player) {
+			target.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NAUSEA, ticks + 20, 0, false, false));
+		}
+	}
+
+	/** No dodge (Powers' dash or roll) for {@code player} for {@code ticks} (at least). Nothing without Powers. */
+	public static void lockDodge(net.minecraft.server.level.ServerPlayer player, int ticks) {
+		lookForHeavyForms();
+		try {
+			if (lockDodgeOf != null) {
+				lockDodgeOf.invoke(player, ticks);
+			}
+		} catch (Throwable e) {
+			// no dodge to lock
+		}
+	}
+
+	/** {@code player}'s guard key raises nothing for {@code ticks} (at least). Nothing without Powers. */
+	public static void lockGuard(net.minecraft.server.level.ServerPlayer player, int ticks) {
+		lookForHeavyForms();
+		try {
+			if (lockGuardOf != null) {
+				lockGuardOf.invoke(player, ticks, false);
+			}
+		} catch (Throwable e) {
+			// no guard to lock
+		}
+	}
+
+	/**
+	 * The blow about to land on {@code target} this tick is a crushing one (Powers' {@code BlastGore.crushes}): a downed
+	 * body bursts (not a Stoneborn), a standing one loses a limb and is thrown. False without Powers.
+	 */
+	public static boolean crushes(LivingEntity target) {
+		lookForHeavyForms();
+		try {
+			if (crushesOf != null) {
+				crushesOf.invoke(target);
+				return true;
+			}
+		} catch (Throwable e) {
+			// no crushing blows
+		}
+		return false;
+	}
+
+	/** Takes {@code part} ({@link #HEAD_PART}) off {@code target}, {@code by} striking (Powers' {@code Dismember.sever}). False without Powers, or if it didn't come off. */
+	public static boolean sever(LivingEntity target, int part, @Nullable LivingEntity by) {
+		lookForHeavyForms();
+		try {
+			return severOf != null && (boolean)severOf.invoke(target, part, by);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
 }

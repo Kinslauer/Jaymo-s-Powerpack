@@ -667,6 +667,38 @@ public final class ComboClashCompat {
 	}
 
 	/**
+	 * {@code player} is dazed ({@code combat.Tempo#daze}): no attack for {@code ticks}, and a swing they were winding up is
+	 * lost (a riposte's too: a daze isn't a flinch).
+	 */
+	public static void daze(ServerPlayer player, int ticks) {
+		if (action == null || peek == null) {
+			return;
+		}
+		try {
+			Object state = peek.invoke(null, player);
+			if (state == null) {
+				return;
+			}
+			long at = (long)now.invoke(null, player);
+			if (action.get(state) == actionM1) {
+				giveWay(player);
+				cancelAction.invoke(state);
+				ClashMoveSet owner = owner(player);
+				SWINGS.remove(player.getUUID());
+				player.removeAttached(com.jaymospowers.combat.HeavyHold.HOLD);
+				if (owner != null) {
+					owner.cancelled(player);
+				}
+			}
+			if (m1Ready.getLong(state) < at + ticks) {
+				m1Ready.setLong(state, at + ticks);
+			}
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			JaymosPowers.LOGGER.warn("Couldn't daze a player in Combo Clash", e);
+		}
+	}
+
+	/**
 	 * A mob's blow landed on {@code player} (not blocked; {@code combat.Tempo}). A riposte's wind-up goes on; a blow in its
 	 * release trades (both land, neither is spoiled); otherwise they flinch, and a swing they were winding up is spoiled.
 	 */

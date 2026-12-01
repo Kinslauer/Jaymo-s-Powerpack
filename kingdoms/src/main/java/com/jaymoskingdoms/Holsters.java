@@ -136,6 +136,24 @@ public final class Holsters {
 		return taken;
 	}
 
+	/**
+	 * Jaymo's Powers' NPCs holster their weapons while calm and draw them when roused ({@code NpcHolster}). A folk who isn't
+	 * a fighter (a woodcutter) works with its axe: tagged so it keeps it in hand. Tools are never holstered anyway.
+	 */
+	static final String WORKING_TAG = "jaymospowers.working_hands";
+
+	/** From {@link Sidearms}' look at the NPCs near players: whether {@code mob}'s axe is a working tool. */
+	static void working(LivingEntity mob) {
+		boolean working = mob instanceof Folk folk && !folk.combatant();
+		if (working != mob.entityTags().contains(WORKING_TAG)) {
+			if (working) {
+				mob.addTag(WORKING_TAG);
+			} else {
+				mob.removeTag(WORKING_TAG);
+			}
+		}
+	}
+
 	private static List<ItemStack> putBy(LivingEntity mob) {
 		List<ItemStack> putBy = mob.getAttached(PUT_BY);
 		return putBy == null ? List.of() : putBy;

@@ -30,6 +30,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.component.SwingAnimation;
@@ -417,8 +418,10 @@ final class DarktideMoves {
 		boolean spring = DarktidePower.springTide(player);
 		Vec3 eye = player.getEyePosition();
 		Vec3 end = eye.add(player.getLookAngle().scale(range));
-		BlockHitResult hit = level.clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, player));
-		Vec3 to = destination(player, level, hit);
+		// aimed at one of your own risen shadows: you trade places with it, anywhere (the shadow is the shade)
+		Mob swap = DarktideTide.aimedRisen(player, range);
+		Vec3 to = swap != null ? swap.position()
+			: destination(player, level, level.clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, player)));
 		if (to == null) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.darktide.no_shadow").withStyle(ChatFormatting.GRAY));
 			return;
@@ -430,6 +433,10 @@ final class DarktideMoves {
 		// straight out of a parry (the special cancel) you go under in half the time
 		int delay = Math.round(UNDERTOW_DELAY * com.jaymospowers.combat.Tempo.specialCancel(player));
 		live.undertow = new DarktideLive.Undertow(to, level.getGameTime() + delay);
+		if (swap != null) {
+			live.undertow.swap = swap.getId();
+			live.undertow.from = player.position();
+		}
 		if (spring) {
 			for (LivingEntity near : around(player, player.getBoundingBox().inflate(AbilityPower.size(player, UNDERTOW_DRAG_RADIUS), 1.0, AbilityPower.size(player, UNDERTOW_DRAG_RADIUS)))) {
 				live.undertow.dragged.add(near.getId());
@@ -486,6 +493,14 @@ final class DarktideMoves {
 	private static void surface(ServerPlayer player, DarktideLive.Undertow undertow) {
 		ServerLevel level = player.level();
 		Vec3 to = undertow.to;
+		if (undertow.swap >= 0 && undertow.from != null && level.getEntity(undertow.swap) instanceof Mob swapped && swapped.isAlive()) {
+			// you come up where the shadow stands now, and it comes up where you went under
+			to = swapped.position();
+			swapped.snapTo(undertow.from.x, undertow.from.y, undertow.from.z);
+			swapped.getNavigation().stop();
+			swapped.resetFallDistance();
+			DarktideLooks.ink(level, undertow.from.add(0.0, 0.5, 0.0), 8, 0.3);
+		}
 		player.teleportTo(level, to.x, to.y, to.z, Set.of(), player.getYRot(), player.getXRot(), false);
 		// out in a burst of spray
 		DarktideLooks.spray(level, to, (float) (Fate.isAscended(player) ? AbilityPower.size(player, UNDERTOW_SURFACE_RADIUS_MASTERED) : AbilityPower.size(player, UNDERTOW_SURFACE_RADIUS)) + 0.5F);

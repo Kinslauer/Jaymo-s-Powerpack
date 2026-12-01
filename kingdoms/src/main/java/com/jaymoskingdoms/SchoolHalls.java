@@ -11,6 +11,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -109,7 +111,12 @@ final class SchoolHalls {
 		}
 		Schools.School school = Schools.ofRealm(f.id());
 		BlockPos at = Construction.standable(level, spot, 2);
-		McaBridge.master(level, Vec3.atBottomCenterOf(at), level.getRandom().nextFloat() * 360.0F,
+		PathfinderMob master = McaBridge.master(level, Vec3.atBottomCenterOf(at), level.getRandom().nextFloat() * 360.0F,
 			List.of(Schools.MASTER_TAG, Schools.SCHOOL_TAG_PREFIX + school.key(), tag));
+		ItemStack weapon = master == null ? ItemStack.EMPTY : Schools.masterWeapon(school);
+		if (!weapon.isEmpty()) {
+			// (Andy, 2026-12-01) the blunt school's master carries a warhammer, the axe school's a war axe
+			McaBridge.arm(master, EquipmentSlot.MAINHAND, weapon);
+		}
 	}
 }

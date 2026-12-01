@@ -1,6 +1,6 @@
 # Agent board
 
-Every agent writes its note straight into the live folder, `E:/Jaymo Vault Live/Agents/` (outside git; it shows here as
+Every agent writes its note straight into the live folder, `C:/Users/toopo/Jaymo Vault Live/Agents/` (outside git; it shows here as
 `Live/Agents/`), so the table shows an agent the moment it starts. Notes are made from `Templates/Agent.md`; the
 table reads their properties (`status`, `task`, `branch`, `pr`, `versions`, `owns`). Finished ones move to
 `Live/Agents/Done/`.

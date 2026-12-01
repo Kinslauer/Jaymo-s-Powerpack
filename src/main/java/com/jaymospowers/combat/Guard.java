@@ -262,6 +262,8 @@ public final class Guard {
 				Optional.of(SoundEvents.SHIELD_BREAK)))));
 		// (a sneaking join or parting of a Twinblade comes before a raised guard)
 		com.jaymospowers.armory.Twinblade.init();
+		// (and a twin batons move, aimed at something it fits, before the guard)
+		com.jaymospowers.armory.TwinBatons.init();
 		UseItemCallback.EVENT.register(Guard::use);
 		ServerTickEvents.END_SERVER_TICK.register(Guard::echoes);
 		Swat.init();

@@ -1,5 +1,9 @@
 package com.jaymoskingdoms.dragons;
 
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.util.GeckoLibUtil;
 import com.jaymoskingdoms.Heritage;
 import java.util.ArrayList;
 import java.util.List;
@@ -24,10 +28,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * (0.7.522) Ignivorus, the Nether's fire dragon ({@code docs/SaintsDragons-Plan.md}): its moves and numbers after Saint's
- * Dragons' Ignivorus by Leon Saint (MIT code; none of its art, models or sounds are used). Andy: "put the effects onto
- * Kintsugi's model then put that in the nether", so it's drawn as eanncrod's Kintsugi wyvern (CC BY 4.0, as Eurus and
- * Aeolus) cooled from lava: obsidian, ash, ember or crimson hide, its seams glowing lava cracks
- * ({@code tools/gen_kintsugi_dragons.py}). Big (about 4.3 blocks tall, 14 across the wings).
+ * Dragons' Ignivorus by Leon Saint (MIT code), and drawn with Saint's own model, animations and textures, used with his
+ * permission ({@link SaintsArt}, {@link IgnivorusAnimations}), at 0.55 of Saint's size so it fills the body it always had.
  * <p>
  * It flies about anywhere in the Nether ({@link Dragons}, any {@code #minecraft:is_nether} biome) and leaves players be
  * until one hurts it. Then, besides the swoop, the hover, the bite and the tail sweep every dragon has:
@@ -39,14 +41,17 @@ import net.minecraft.world.phys.Vec3;
  * </ul>
  * Fire can't hurt it. Cooked porkchop is its favourite; Emberborn win it over twice as fast; ridden, R is its breath.
  */
-public class IgnivorusDragon extends WindDragon {
+public class IgnivorusDragon extends WindDragon implements GeoEntity {
 	// ---- body ----
 	static final double HEALTH = 450.0, ARMOR = 12.0, TOUGHNESS = 6.0, SPEED = 0.24, BITE = 22.0;
 	/** Wild: a heavy flier, slower to circle than Notus, a hard dive. */
 	static final double CRUISE = 0.5, SWOOP = 1.3;
-	/** Its riders' seat and its mouth: the Kintsugi wyvern drawn at 0.55 (Eurus's at 0.28, scaled). */
-	static final double SEAT_HEIGHT = 3.25, SEAT_FRONT = 0.4, SEAT_BACK = -0.9;
-	static final double MOUTH_AHEAD_GROUND = 3.3, MOUTH_UP_GROUND = 2.95, MOUTH_AHEAD_AIR = 3.7, MOUTH_UP_AIR = 2.0;
+	/**
+	 * Its riders' seat, on its shoulders between the wings (Saint's model carries its rider on its head, which swings too far
+	 * from flap to hover for a fixed seat), and its mouth, Saint's model drawn at 0.55.
+	 */
+	static final double SEAT_HEIGHT = 3.0, SEAT_FRONT = 1.6, SEAT_BACK = 0.6;
+	static final double MOUTH_AHEAD_GROUND = 7.5, MOUTH_UP_GROUND = 1.9, MOUTH_AHEAD_AIR = 7.5, MOUTH_UP_AIR = 1.9;
 	/** Ridden: stamina a second flapping and gliding (Notus 1.6 and 0.25: it's heavier). */
 	static final float FLAP_DRAIN = 1.8F, GLIDE_DRAIN = 0.3F;
 
@@ -67,6 +72,7 @@ public class IgnivorusDragon extends WindDragon {
 	static final int[] ACTION_TICKS = {0, 60, 50, 32, 42};
 	private static final EntityDataAccessor<Integer> DATA_ACTION = SynchedEntityData.defineId(IgnivorusDragon.class, EntityDataSerializers.INT);
 	private int actionLeft;
+	private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
 	private int volleyIn = VOLLEY_EVERY / 2, pillarIn = PILLAR_EVERY / 2;
 	/** Shots still to fire in this volley, and ticks till the next. */
@@ -314,5 +320,47 @@ public class IgnivorusDragon extends WindDragon {
 	@Override
 	public boolean removeWhenFarAway(double distance) {
 		return super.removeWhenFarAway(distance) && !fighting();
+	}
+
+	@Override
+	public int actionTicks(int action) {
+		return action > 0 && action < ACTION_TICKS.length ? ACTION_TICKS[action] : 0;
+	}
+
+	@Override
+	public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+		IgnivorusAnimations.register(controllers);
+	}
+
+	@Override
+	public AnimatableInstanceCache getAnimatableInstanceCache() {
+		return this.cache;
+	}
+
+	// Saint's Dragons' own sounds (SaintsSounds): its steps are keyed in its walk and run
+
+	@Override
+	protected net.minecraft.sounds.SoundEvent getAmbientSound() {
+		// its grumbles are keyed in its idle animations (SaintsSounds)
+		return null;
+	}
+
+	@Override
+	protected net.minecraft.sounds.SoundEvent getHurtSound(net.minecraft.world.damagesource.DamageSource source) {
+		return SaintsSounds.registered("ignivorus_hurt");
+	}
+
+	@Override
+	protected net.minecraft.sounds.SoundEvent getDeathSound() {
+		return SaintsSounds.registered("ignivorus_die");
+	}
+
+	@Override
+	public float getVoicePitch() {
+		return this.isBaby() ? 1.5F : 1.0F;
+	}
+
+	@Override
+	protected void playStepSound(net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
 	}
 }

@@ -202,6 +202,13 @@ public abstract class WindDragon extends AbstractHorse {
 	public float standAnim, standAnimO;
 	/** (0.7.522) The move the model is playing ({@link #action}) and how many ticks it has been playing it. */
 	public int actionSeen, actionAge;
+	/** The move whose starting sound this client has played (the Saint's Dragons models, {@link SaintsSounds}). */
+	public int actionHeard;
+
+	/** How long its move {@code action} lasts (ticks), 0 if it has no such move; the models fit their animation to it. */
+	public int actionTicks(int action) {
+		return 0;
+	}
 
 	/** The breaths, after Dragonforge's elements (RochStudio): what a dive slam does and which roar goes with it ({@link #element}). */
 	public enum Element { FIRE, FROST, STORM, ACID, EARTH }

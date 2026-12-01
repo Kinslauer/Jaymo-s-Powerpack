@@ -184,17 +184,18 @@ public class StegonautDragon extends WindDragon implements GeoEntity {
 
 	@Override
 	protected Vec3 seat(int index) {
-		return new Vec3(0.0, 3.0, index == 0 ? 0.2 : -0.75);
+		// on its shoulders, where Saint's model carries its rider (its passenger bone in the idle)
+		return new Vec3(0.0, 1.55, index == 0 ? 2.0 : 1.1);
 	}
 
 	@Override
 	protected double mouthAhead(boolean flying) {
-		return 4.4;
+		return 3.6;
 	}
 
 	@Override
 	protected double mouthUp(boolean flying) {
-		return 3.0;
+		return 1.0;
 	}
 
 	@Override
@@ -474,5 +475,37 @@ public class StegonautDragon extends WindDragon implements GeoEntity {
 			this.triggerAnim("action", "death");
 		}
 		super.die(source);
+	}
+
+	@Override
+	public int actionTicks(int action) {
+		return action > 0 && action < ACTION_TICKS.length ? ACTION_TICKS[action] : 0;
+	}
+
+	// Saint's Dragons' own sounds (SaintsSounds): its steps are keyed in its walk and run
+
+	@Override
+	protected net.minecraft.sounds.SoundEvent getAmbientSound() {
+		// its grumbles are keyed in its idle animations (SaintsSounds)
+		return null;
+	}
+
+	@Override
+	protected net.minecraft.sounds.SoundEvent getHurtSound(net.minecraft.world.damagesource.DamageSource source) {
+		return SaintsSounds.registered("stegonaut_hurt");
+	}
+
+	@Override
+	protected net.minecraft.sounds.SoundEvent getDeathSound() {
+		return SaintsSounds.registered("stegonaut_die");
+	}
+
+	@Override
+	public float getVoicePitch() {
+		return this.isBaby() ? 1.5F : 1.0F;
+	}
+
+	@Override
+	protected void playStepSound(net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
 	}
 }

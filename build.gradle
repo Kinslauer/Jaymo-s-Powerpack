@@ -252,7 +252,8 @@ def packMods = [
 	// request (2026-12-01, a stronger PC). Client-only in this pack: kept off the Deck server (notOnServer), where in
 	// 0.8.118 its server-side world-gen queue beside Chunky hung a new world at "Selecting global world spawn". On the
 	// friends' server it only keeps land players have already seen; in single player it builds its own far terrain.
-	// Low-end mode turns its drawing off (client/LowEndMode).
+	// Low-end mode turns its drawing off (client/LowEndMode). Turbo for Distant Horizons (packModsNoCf) fills the horizon
+	// from the seed.
 	[dep: "maven.modrinth:distanthorizons:TGgEbP9A", cf: [508933, 9005667], dev: false],
 	// Shoulder Surfing Reloaded (MIT, by Exopandora): the third-person camera for everyone, over the shoulder with a
 	// crosshair, free look (Right Alt), swap shoulder (O) and adaptive see-through when the view is blocked. Replaced Camera
@@ -550,6 +551,14 @@ def packModsNoCf = [
 	// Runes (all rights reserved, Zsolt Molnar; shipped unchanged): the rune reagents Wizards' spells use up, and its
 	// Rune Crafting Altar. No CurseForge page found.
 	[dep: "maven.modrinth:runes:PwSpmtFJ", cf: null],
+	// Turbo for Distant Horizons 1.6.1 (MIT, by Pocky; shipped unchanged): builds Distant Horizons' far terrain straight
+	// from the world's noise and seed, many times faster, with trees and structures from the game's own rules. Andy asked
+	// for it 2026-12-01. On the Deck server it runs without Distant Horizons and only shares the world seed, so each
+	// player's own PC draws the whole horizon, not only land already seen; the server does no far-terrain work. Worlds
+	// with their own chunk generator (Lost Cities' future) are left to plain Distant Horizons. Needs Fabric API and Forge
+	// Config API Port (both above). Low-end mode switches its generation off with Distant Horizons'. Modrinth hPK04GEA;
+	// CurseForge [project id, file id] to look up from the home PC (cloud can't reach it).
+	[dep: "maven.modrinth:turbo-for-distant-horizons:7cdAin48", cf: null],
 	// Grim Kingdoms, Vanilla Edition (all rights reserved; "feel free to add to any modpack"): castles, citadels and
 	// ruins from vanilla blocks. Server-side worldgen, so the server having it is what counts. No CurseForge page found.
 	[dep: "maven.modrinth:grim-kingdoms-lost-structures-ruins-vanilla-edition:Hn8zuckE", cf: null],

@@ -47,6 +47,7 @@
 		"PlayerCritMixin",
 		"PlayerCritAttributesMixin",
 		"ArmourWearMobMixin",
+		"NpcHolsterMobMixin",
 		"ArmourWearEnchantMixin",
 		"ArmourHolesRepairMixin",
 		"ArmourWearRepairMixin",
