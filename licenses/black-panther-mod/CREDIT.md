@@ -8,3 +8,7 @@ Each ported class names its source class in its javadoc. Thank you, Riley.
 
 Not ported, and not ours to copy: the GeckoLib and player-animation-lib jars nested in it (their own licences),
 and anything that is a Marvel name, character or likeness. Our names and our looks only.
+
+Ported for the twin batons (Black Panther track r5): the club's item model and texture
+(`models/item/armory/twin_batons.json`, `textures/item/armory/twin_batons.png`) and eight player animation clips
+(`player_animations/baton_*.json`, renamed, their descriptions rewritten without Marvel names).

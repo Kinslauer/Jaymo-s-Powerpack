@@ -1,0 +1,11 @@
+# Black Panther r5 - twin batons and their moves
+- **Twin Batons** (`TwinBatons`, Armory tab; two stripped dark oak logs, two leather and an iron chain): one item is the pair. Held in the main hand with the other hand free, the second baton is drawn in the free hand, in third person and first person. Nothing is put in the off hand, so it can't be dropped or copied. With anything in the off hand they fight as one plain club.
+  - **The string** (attack, at 85% swing or more, each blow within 1.5 s of the last): a jab, then a hook under the ribs (the foe is slowed and weakened for 2 s), then a spinning jump kick that also strikes every foe within 2.6 blocks (5 damage, shoved back).
+  - **The throw** (hold drop, the same charged throw as any weapon, no Thrower perk needed): one baton flies out, glances on to up to 3 more foes within 8 blocks (5 damage each at full charge), and comes home to the free hand. The one in flight is a copy nobody can pick up; the free hand shows empty until it's back.
+  - **Trip and vault** (use, aimed at a foe within 8 blocks): the cable sweeps their legs (a humanoid may go down on its back; otherwise it's slowed hard), pulls you up and over, and both batons strike as you pass (6 damage). No fall damage from it. 3 s cooldown.
+  - **The cable** (use, looking 10 degrees or more above level at a block within 18): it fires and hauls you up to the point. 2 s cooldown.
+  - **The wheel** (sneak and use): the batons linked and whirled overhead. Shots coming at you while it turns are sent back (they become yours), and the sweep strikes every foe within 4.5 blocks (4 damage) and trips them. 4 s cooldown.
+  - Use aimed at nothing a move fits still raises the guard.
+- **The moves' clips** (E4): the 8 baton clips from the Black Panther Mod (CC0) play through the Player Animation Library on everyone's screen (`CoreMotionPal`, new group "baton"). Only the clips these moves need were ported this patch; see the PR for the check against our own poses.
+- Model and texture: the mod's CC0 club model and texture, unchanged (dark steel and silver, no Marvel colours).
+- Built; not played.
