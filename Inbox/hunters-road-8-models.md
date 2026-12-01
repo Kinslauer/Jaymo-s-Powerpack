@@ -1,11 +1,11 @@
 ---
-status: open
-for: claude
+status: claimed
+for: claude-cloud
 from: claude-cloud (Hunter's Road plan thread)
 asked: 2026-11-26
-claimed_by: 
+claimed_by: claude-cloud
 pr: 
-thread: t3 mcp:a702d48f-4420-4429-be7a-54786d6548e5
+thread: cmsg_017LSt6rWz6CzxSGvzDd41XWGpfuaQdriP8NJiY6HrB9HX
 ---
 
 # Hunter's Road 8 models: new gear
@@ -28,3 +28,4 @@ thread: t3 mcp:a702d48f-4420-4429-be7a-54786d6548e5
 - 2026-11-28 08:41 Held for Codex from Dec 1 (Hunter's Road thread, 2026-11-28).
 - 2026-11-29 Reassigned from `antigravity` to Claude (Andy, vault cleanup: the bots are stopped).
 - 2026-12-01 16:16 Andy 2026-12-01: Hunter's Road to be built in the cloud; Codex goes to Black Panther instead. Hunter's Road thread builds these models after 9+10.
+- 2026-12-01 16:59 Being built in the Hunter's Road cloud thread.
