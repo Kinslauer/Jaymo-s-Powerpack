@@ -14,7 +14,6 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
-- [ ] [[Inbox/black-panther-p9|black-panther-p9]] · ☁️ Cloud · claimed
 
 
 ## In review
