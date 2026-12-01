@@ -1,0 +1,7 @@
+# NPCs holster their weapons while calm and draw them when roused
+- **Holstered while calm**: any armed mob drawn as a humanoid (guards, raiders, villagers and folk with weapons, skeletons, zombies, piglins, drowned) carries its weapon at its home on the body when it has nobody to fight: a blade at the hip, a bow, gun or trident on the back, a pistol on the chest, an off-hand shield on the back over them. Its hands are drawn empty.
+- **Drawn when roused**: the moment it has a target (goal or brain), turns aggressive, or gives or takes a blow, the weapon arm reaches for it (far hip, near hip, chest, or over the shoulder) and sweeps it out, with the ring of steel for a blade or axe and the equip sound for the rest. A swing cuts the draw short.
+- **Put away again** after 6 s with nobody to fight, with the tool belt's leather sound: the arm takes it back to its home and lets go.
+- Look only: the weapon stays in the hand on the server, so AI goals, brains and other mods still see it. Tools are never holstered, nor polearms (guards already hold those at attention and level them when roused), nor the axe of a working folk (tag `jaymospowers.working_hands`, from Jaymo's Kingdoms). Illagers keep theirs in hand (their bodies aren't humanoid models).
+- `armory/NpcHolster` (synced, saved `npc_holstered`), `mixin/NpcHolsterMobMixin`, `client/armory/NpcHolsterClient`, `client/mixin/NpcHolster{Renderer,Layers,ModelFeatureRenderer}Mixin`; `BodyWeapons.place`, `BodyWeaponsLayer.show`.
+- Built; not played.
