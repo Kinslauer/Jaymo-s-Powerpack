@@ -5,5 +5,7 @@
 - **Mounted fights**: short foes and riders can reach each other (mounts up to 2.5 blocks tall). `MobMountedReachMixin`.
 - **The dead**: one called to a fire no longer says they are burying the dead. Gravediggers stick to it, hold a shovel, fetch the body and carry it to the hole. `Gravediggers`.
 - **Trades**: anyone with a workplace near a player is seen working in any town and world, modded trades too, and is sent to work if dawdling. Butchers cut meat. `WorkScenes`. Soldiers on the march no longer carry letters.
+- **Work is real, everywhere**: a villager is shown working only while a batch has really been made: goods out of the town's stores, better ones back in. A realm's stores are its own; a town of no realm's are the barrels and chests near the workplace that no player placed (a farmer, shepherd or fisher with none sets a barrel down). Smiths smelt and forge, butchers cook, masons cut, shepherds shear, farmers hand in crops and bake, fishers fish, and so on. `TownWork`.
+- **Growth**: what the work adds in worth pays the realm's treasury 25%, and every 20 emeralds' worth draws a new villager, while there's food put by for everyone and a free bed (not under attack). `TownWork.added`.
 - **Umbrellas and tools** stay in hand (MCA emptied them), and an open umbrella is held upright. `Parasols.keepsHand`, `UmbrellaArmMixin`.
 - Built; not played.

@@ -70,8 +70,8 @@ import org.jspecify.annotations.Nullable;
  * <li><b>the cook at the stove</b> ({@link #cook}, from {@link Meals#cookAt}): the raw food cut up at the counter, cooked at
  * the lit smoker (or furnace or fire), then set out on the counter as a dish you can see lying there a while.</li>
  * </ul>
- * It is all to be seen: what is made is still {@link Jobs}' and {@link Meals}' batches from the storehouse, so nothing comes
- * from nowhere. A furnace is lit only while it is empty (nobody's smelting in it) and put out again after; the tools are only
+ * It is only shown while there is work: each batch is real goods out of the town's stores and back into them ({@link
+ * TownWork}; the cook's are {@link Meals}'), so nothing comes from nowhere. A furnace is lit only while it is empty (nobody's smelting in it) and put out again after; the tools are only
  * put in an empty hand and taken back only if they are still there, and never dropped when a villager dies.
  */
 final class WorkScenes {
@@ -280,10 +280,14 @@ final class WorkScenes {
 		double far = s == null ? START_AT : FORGE_REACH + 2.0;
 		if (v.position().distanceToSqr(Vec3.atCenterOf(site)) > far * far) {
 			// (dawdling in working hours: off to work, unless they've somewhere to be already)
-			if (s == null && !Routines.busy(v) && v.position().distanceToSqr(Vec3.atCenterOf(site)) < TO_WORK * TO_WORK
+			if (s == null && !Routines.busy(v) && !TownWork.nothingToDo(v) && v.position().distanceToSqr(Vec3.atCenterOf(site)) < TO_WORK * TO_WORK
 				&& !v.getBrain().hasMemoryValue(MemoryModuleType.WALK_TARGET)) {
 				BehaviorUtils.setWalkAndLookTargetMemories(v, site, (float) WALK, 1);
 			}
+			return;
+		}
+		// (nothing to work on, nothing to show: TownWork)
+		if (!TownWork.working(level, v, trade, site)) {
 			return;
 		}
 		if (s == null) {
