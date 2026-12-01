@@ -195,7 +195,7 @@ public final class WebInhabit {
 		long now = level.getGameTime();
 		long until = host.getAttachedOrElse(HOST, now);
 		// (a hive's own, near it: kept whole, never wasting: WebHive)
-		boolean hive = WebHive.kept(level, host);
+		boolean hive = WebHive.kept(level, host) || WebHiveBoss.is(host);
 		if (hive && host.tickCount % 20 == 0) {
 			until = now + HOSTILE_MIN;
 			host.setAttached(HOST, until);
@@ -206,7 +206,7 @@ public final class WebInhabit {
 			WebBehemoth.lash(level, host, now);
 			WebBehemoth.fury(level, host, host.getTarget(), now);
 			boolean hunting = false;
-			if (WebSymbioteStrains.of(host) == WebSymbioteStrain.RED && humanoid(host)) {
+			if (WebSymbioteStrains.of(host) == WebSymbioteStrain.RED && humanoid(host) && !WebHiveBoss.is(host)) {
 				// the red one in a humanoid hunts all it can find (WebRedHunt), and wastes slower while it does
 				WebRedHunt.tick(level, host);
 				hunting = WebRedHunt.hunting(host);
