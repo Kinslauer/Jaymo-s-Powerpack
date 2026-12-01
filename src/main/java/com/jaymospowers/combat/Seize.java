@@ -123,6 +123,14 @@ public final class Seize {
 	static final double THROW_BRAWN = 0.15, THROW_BRAWN_MIN = 0.7, THROW_BRAWN_MAX = 1.3;
 	/** How far the held foe may be dragged from your hands before it slips out (blocks). */
 	static final double SLIP = 3.0;
+	/**
+	 * A held player (Andy: "remove control from the player until they hit a minigame to break out or are released"): their
+	 * keys do nothing and the hold has no time limit; they break out by mashing Sneak ({@link Struggle}), {@code STRUGGLE_PRESSES}
+	 * presses counted no closer than {@code STRUGGLE_GAP} ticks apart, one lost for every {@code STRUGGLE_FADE} ticks without one.
+	 */
+	public static final int STRUGGLE_PRESSES = 12, STRUGGLE_GAP = 3, STRUGGLE_FADE = 20;
+	/** Breaking out shoves the held player this hard away from the holder (blocks a tick), and a little up. */
+	static final double BREAK_SHOVE = 0.5, BREAK_LIFT = 0.25;
 	/** A held player (whose motion is their own client's) is steered: this share of the gap a tick, at most this fast. */
 	static final double PLAYER_STEER = 0.8, PLAYER_STEER_MAX = 1.6;
 
@@ -156,6 +164,17 @@ public final class Seize {
 		}
 	}
 
+	/** Client to server: a held player pressed Sneak, a heave against the hold. */
+	public record Struggle() implements CustomPacketPayload {
+		public static final Type<Struggle> TYPE = new Type<>(JaymosPowers.id("grapple_struggle"));
+		public static final StreamCodec<ByteBuf, Struggle> CODEC = StreamCodec.unit(new Struggle());
+
+		@Override
+		public Type<Struggle> type() {
+			return TYPE;
+		}
+	}
+
 	private static final Identifier SLOW_ID = JaymosPowers.id("grapple_charge");
 
 	private static final class State {
@@ -169,6 +188,9 @@ public final class Seize {
 		long jabReady;
 		/** A slam's strength, kept while it's heaved up. */
 		float slamPower;
+		/** A held player's struggle: presses counted, and when the last was. */
+		int struggle;
+		long lastStruggle;
 
 		State(UUID foe, long since, boolean both) {
 			this.foe = foe;
@@ -188,8 +210,10 @@ public final class Seize {
 	public static void init() {
 		PayloadTypeRegistry.serverboundPlay().register(Press.TYPE, Press.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Press.TYPE, (payload, ctx) -> pressed(ctx.player(), payload.button(), payload.down()));
+		PayloadTypeRegistry.serverboundPlay().register(Struggle.TYPE, Struggle.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(Struggle.TYPE, (payload, ctx) -> struggle(ctx.player()));
 		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
-			if (grappling(player)) {
+			if (grappling(player) || held(player)) {
 				// the hands are the grapple's: use is its throw, sent on its own
 				return InteractionResult.FAIL;
 			}
@@ -214,8 +238,9 @@ public final class Seize {
 			return InteractionResult.SUCCESS;
 		});
 		// while grappling, use does nothing else (no guard, no eating): it's the throw
-		UseItemCallback.EVENT.register((player, level, hand) -> grappling(player) ? InteractionResult.FAIL : InteractionResult.PASS);
-		UseBlockCallback.EVENT.register((player, level, hand, hit) -> grappling(player) ? InteractionResult.FAIL : InteractionResult.PASS);
+		// (and a held player's hands are pinned: nothing)
+		UseItemCallback.EVENT.register((player, level, hand) -> grappling(player) || held(player) ? InteractionResult.FAIL : InteractionResult.PASS);
+		UseBlockCallback.EVENT.register((player, level, hand, hit) -> grappling(player) || held(player) ? InteractionResult.FAIL : InteractionResult.PASS);
 		// what is held can't hurt anyone
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
 			var attacker = source.getEntity();
@@ -368,7 +393,14 @@ public final class Seize {
 				take(holder, foe, state, now);
 				continue;
 			}
-			if (state.phase == HOLD && now - state.since >= HOLD_TICKS) {
+			if (foe instanceof ServerPlayer held && state.phase == HOLD) {
+				// a held player: no time limit, only their struggle (fading while they don't heave)
+				if (state.struggle > 0 && now - state.lastStruggle > STRUGGLE_FADE && (now - state.lastStruggle) % STRUGGLE_FADE == 0) {
+					state.struggle--;
+				}
+				HudBar.hold(held, "seize_held", state.struggle / (float) STRUGGLE_PRESSES, HudBar.RED,
+					Component.translatable("bar.jaymospowers.grapple.held", holder.getDisplayName()), true);
+			} else if (state.phase == HOLD && now - state.since >= HOLD_TICKS) {
 				// it wriggles free
 				it.remove();
 				end(entry.getKey(), state, holder, foe, LOCKED_TICKS);
@@ -395,10 +427,54 @@ public final class Seize {
 					: holder.getXRot() >= SLAM_PITCH ? "bar.jaymospowers.grapple.slam" : "bar.jaymospowers.grapple.punch";
 				HudBar.hold(holder, "seize", wound, HudBar.GOLD, Component.translatable(what), false);
 			} else {
-				HudBar.hold(holder, "seize", 1.0F - (float) (now - state.since) / HOLD_TICKS, HudBar.GOLD,
-					Component.translatable("bar.jaymospowers.seize", foe.getDisplayName()), false);
+				// how long it has left in the hands (a player: how far their struggle has to go)
+				float left = foe instanceof Player ? 1.0F - state.struggle / (float) STRUGGLE_PRESSES : 1.0F - (float) (now - state.since) / HOLD_TICKS;
+				HudBar.hold(holder, "seize", left, HudBar.GOLD, Component.translatable("bar.jaymospowers.seize", foe.getDisplayName()), false);
 			}
 		}
+	}
+
+	/** Whoever holds {@code player} in a grapple (the grab landed), else null. Either side (the grab is synced to everyone). */
+	public static @Nullable Player holderOf(Player player) {
+		for (Player other : player.level().players()) {
+			Grab grab = other.getAttached(GRAB);
+			if (grab != null && grab.phase() != CHARGE && grab.target() == player.getId()) {
+				return other;
+			}
+		}
+		return null;
+	}
+
+	/** A held player heaved against the hold (Sneak): enough and they break out, shoved free. */
+	private static void struggle(ServerPlayer held) {
+		Player found = holderOf(held);
+		if (!(found instanceof ServerPlayer holder)) {
+			return;
+		}
+		State state = HOLDS.get(holder.getUUID());
+		if (state == null || state.phase != HOLD || !state.foe.equals(held.getUUID())) {
+			return;
+		}
+		ServerLevel level = held.level();
+		long now = level.getGameTime();
+		if (now - state.lastStruggle < STRUGGLE_GAP) {
+			return;
+		}
+		state.lastStruggle = now;
+		state.struggle++;
+		level.playSound(null, held.getX(), held.getY(), held.getZ(), SoundEvents.PLAYER_ATTACK_WEAK, SoundSource.PLAYERS, 0.6F,
+			0.8F + 0.4F * state.struggle / STRUGGLE_PRESSES);
+		com.jaymospowers.core.Shakes.send(held, 0.15F);
+		if (state.struggle < STRUGGLE_PRESSES) {
+			return;
+		}
+		// broken out: shoved off the holder, both of you staggered apart
+		HOLDS.remove(holder.getUUID());
+		Vec3 away = held.position().subtract(holder.position()).horizontal();
+		away = away.lengthSqr() < 1.0E-4 ? holder.getLookAngle().horizontal() : away.normalize();
+		release(holder, held, state, away.x * BREAK_SHOVE, BREAK_LIFT, away.z * BREAK_SHOVE);
+		level.playSound(null, held.getX(), held.getY(), held.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 1.0F, 1.1F);
+		end(holder.getUUID(), state, holder, held, LOCKED_TICKS);
 	}
 
 	/** The grab lands: it's in your hands, limp if it can be. */

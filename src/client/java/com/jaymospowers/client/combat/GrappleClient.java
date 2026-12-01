@@ -27,8 +27,42 @@ public final class GrappleClient {
 	}
 
 	public static void init() {
-		ClientPreAttackCallback.EVENT.register(ComboClashClient.BEFORE_CLASH, (minecraft, player, clicks) -> Seize.grappling(player));
+		ClientPreAttackCallback.EVENT.register(ComboClashClient.BEFORE_CLASH, (minecraft, player, clicks) -> Seize.grappling(player) || pinned);
 		ClientTickEvents.START_CLIENT_TICK.register(ComboClashClient.BEFORE_CLASH, GrappleClient::tick);
+		ClientTickEvents.START_CLIENT_TICK.register(ComboClashClient.BEFORE_CLASH, GrappleClient::held);
+	}
+
+	/** Whether you're held in someone's grapple now (your keys do nothing but Sneak, the struggle). */
+	public static boolean pinned() {
+		return pinned;
+	}
+
+	private static boolean pinned;
+
+	/**
+	 * Held in a player's grapple (Seize): no key answers (GrappledInputMixin stops the walk), the clicks are dropped,
+	 * and each press of Sneak is a heave against the hold, sent to the server, which counts them.
+	 */
+	private static void held(Minecraft minecraft) {
+		LocalPlayer player = minecraft.player;
+		pinned = player != null && Seize.holderOf(player) != null;
+		if (!pinned) {
+			return;
+		}
+		while (minecraft.options.keyAttack.consumeClick()) {
+			// dropped
+		}
+		while (minecraft.options.keyUse.consumeClick()) {
+			// dropped
+		}
+		minecraft.options.keyUse.setDown(false);
+		boolean heave = false;
+		while (minecraft.options.keyShift.consumeClick()) {
+			heave = true;
+		}
+		if (heave && minecraft.gui.screen() == null) {
+			ClientPlayNetworking.send(new Seize.Struggle());
+		}
 	}
 
 	private static void tick(Minecraft minecraft) {

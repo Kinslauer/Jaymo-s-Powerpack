@@ -1,6 +1,7 @@
 {
   "bar.jaymospowers.seize": "Holding %s",
   "bar.jaymospowers.grab": "Grabbing %s",
+  "bar.jaymospowers.grapple.held": "%s has you! Mash Sneak to break free",
   "bar.jaymospowers.grapple.punch": "Punch",
   "bar.jaymospowers.grapple.slam": "Slam",
   "bar.jaymospowers.grapple.throw": "Throw",
