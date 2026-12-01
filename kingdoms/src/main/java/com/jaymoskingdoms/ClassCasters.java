@@ -59,7 +59,7 @@ public final class ClassCasters {
 
 	/**
 	 * Whether {@code player} pays for {@code spell} from a Warlock's pact: always for a first-class Warlock; for one who
-	 * learned the pact second, only the patron's own spells, and only when their first class has no mana of its own to cast with.
+	 * learned the pact second, only the pact's own spells, and only when their first class has no mana of its own to cast with.
 	 */
 	static boolean pact(Player player, String spell) {
 		PlayerClass first = Classes.classOf(player);
@@ -75,7 +75,7 @@ public final class ClassCasters {
 		return Classes.is(player, PlayerClass.CLERIC) || Classes.is(player, PlayerClass.DRUID);
 	}
 
-	/** The spells {@code cls} begins with; a Warlock's second is the patron's own ({@link Warlocks#patronSpell}). */
+	/** The spells {@code cls} begins with; a Warlock's second is the demon's own ({@link Warlocks#patronSpell}). */
 	static List<String> starting(PlayerClass cls, String option) {
 		List<String> out = new ArrayList<>();
 		switch (cls) {
@@ -137,7 +137,7 @@ public final class ClassCasters {
 				case DRUID -> DRUID_POWER;
 				// practice: a Warlock's pact casts grow harder with the class level
 				// (class trees: and a fifth harder under Usury while they owe)
-				case WARLOCK -> Warlocks.POWER * ClassTrees.practice(player, PlayerClass.WARLOCK) * ArcaneExtras.usury(player);
+				case WARLOCK -> Warlocks.POWER * ClassTrees.practice(player, PlayerClass.WARLOCK) * ArcaneExtras.usury(player) * DemonFire.power(player);
 				default -> attuned;
 			};
 			best = Math.max(best, attuned + (v - attuned) * Classes.share(player, cls));

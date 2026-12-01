@@ -10283,3 +10283,68 @@ Not tested in game.
 - **Falling suit-up into flight** (row A11, `RigSuitUp.autoFall`): wearing only the Core with the other pieces parked and 100 charge or more, a fall of 6 blocks or more calls the suit by itself. It builds on through the fall and, once whole, goes straight into flight (hover below the Mind's flight level). If the ground comes up too soon it brakes and lands as before.
 - Art: `tools/gen_rig_frames.py` (new `suit_woven`) and `tools/gen_rig_paint.py` colour the standard suit's sheets, as for the Scrap, Shade and Siege frames.
 - Built; not played.
+
+## 0.29.34 (2026-12-01): Washing a rag: the bar never empties for nothing (#2476)
+
+- **Rag washing**: a rag no longer comes out "still dirty" after a full bar (Andy: "Progress bars for ... washing rags dont stay progressed"). The luck is drawn as a rag's wash begins: one in four rags is filthy, its bar reads "Washing a filthy rag" and fills half as fast, and every full bar now gives a clean rag. Letting go still keeps the bar for the next hold, as before. Same slowness on average, no lost bars.
+- JEI's washing note says 25% are filthy and take twice as long; the unused "That one is still dirty" line is gone.
+- Classes: `core.wounds.RagWashing` (new `FILTHY_TIMES`, `WASH_NEED` kept in `HoldProgress`).
+- Built; not played.
+
+## 0.29.35 (2026-12-01): Black Panther p3 - the danger sense, the shock tripwire, wild crater spiders (#2473)
+
+- **The danger sense's window** (row A3, `WebSenseCue`; Andy: "more skill based and fair"): Spider-Sense no longer dodges for you. Just before a blow can land it tingles: the sense bolts flash, your screen's edges give a quick gold flare, and a soft chime plays (a mob at you within its melee reach, at most every 0.8 s, or a shot headed straight at you from within 8 blocks). Dodge (dash, roll or flip) within half a second of the tingle and for half a second every blow misses, with the web sidestep, and opens the counter, up to your sense charges. A dodge with no tingle is only a dodge, and a blow you didn't dodge for lands. The pack's `Dodge` now tells listeners which blows it made miss (`Dodge.onEvade`), so a slip inside the dodge's own frames opens the counter too.
+- **Shock tripwire** (row A4, `WebBridges.trip`): string a webline (B on one block, let go on another) while sneaking as you let go, and it is a bare tripwire up to 12 blocks long that sparks now and then. The first thing other than you to walk through it is jolted (3 magic damage, a moment's heavy Slowness) and stuck in web for 4 s, and the line snaps. It frays after 5 minutes, burns and cuts like any webline. The key guide says so.
+- **Wild crater spiders** (row C7, `CraterSpider`): every fallen star is remembered on its level. A player in the dark underground, below and within 64 blocks of one, has a small chance every 30 s of a wild crater spider turning up 10 to 20 blocks off (never two about at once). Its bite wakes the Web like the jarred one's.
+- Built; not played.
+
+## 0.29.36 (2026-12-01): Hunter's Road 8 models: art for bolts, crossbow, armour, blades, forge and the cyclebow (#2479)
+
+- **Art only** (no gameplay code): five bolts (plain, blunt, piercing, exploding, broadhead) with oiled looks and in-flight textures; the hunter's crossbow with a dyeable tiller layer and winding, spanned and loaded states; three armour sets (hunter's leathers, alchemist's coat, hunter's mail); four named blades, venom club, bone saw, flail (ball-less held model), toxin blade, injecting scalpel, endless bandolier (item and worn look), alchemical forge (two blocks, lit state) and its plans, silver steel ingot and nugget; the animated cyclebow GeckoLib gun (load, cycle, fire, cartridge load).
+- Generators in `tools/hr8_models`, sources in `art/hunters-road-8`, previews in `docs/previews/hunters-road-8-models/`.
+- Built; not played.
+
+## 0.29.37 (2026-12-01): NPCs jump, catch and climb walls like a player (#2480)
+
+- Andy: "EVERYONE including mobs should have access to the block grab and climb. as long as they are humanoid and otherwise able". Every humanoid mob (villagers, guards, illagers, zombies, skeletons, piglins) with a foe now gets up walls the ways a player does, and plans its path up them (`NpcClimb.reach`, `WalkNodeClimbMixin`):
+  - **Jump and catch**: a wall up to 3 blocks is jumped at, the edge caught and hung from a moment, then the pull-up (any armour).
+  - **Wall climb**: higher than that, the body clings after the jump and climbs the face hand over hand at the player's no-perk climb speed and grip (0.05 blocks a tick, 60 ticks), plate cutting the grip as it does a player's, then catches the edge and pulls up. About 6 blocks bare or light. Half or more of the armour's load in plate is too heavy: no wall climb.
+  - Calm, everyone keeps the old 2-block pull-up, so villagers going about their day still use doors and stairs.
+- Seen by everyone (`NpcClimbPose`): arms thrown up in the jump, hand over hand with the knees stepping up the face, the player's hang from the edge, then the player's mantle clip.
+- Built; not played. Pathing up tall walls and the new poses are untested in game.
+
+## 0.29.38 (2026-12-01): Black Panther r3 - Helm senses and the hex guard (#2486)
+
+- **Blood Sense** (Rig menu, Helm group; Helm and Core, Mind level 3): everything within 24 blocks that is hurt and has blood, or is bleeding, pulses blood red through walls on your screen until the wound closes (`RigSenses`, `RigNet.Bleeders`). Draws 1 charge a second like night vision; your own pets aren't followed.
+- **Sonar** (Helm group): pings the stone for ore only, out to 24 blocks each way (the scan's sweep is 12), marking up to 128 on the HUD; the creatures a scan lit stay lit. 60 charge, 15 s cooldown; the Mind says how much it found (`RigScan.sonar`, sharing the scan's block search).
+- **Threat scanner**: every scan now weighs the hostiles it found (max health + 4x attack + armour) and names the heaviest on the Rig HUD with 1-5 pips while the scan's finds are lit (`RigScan.weight/rating`, `RigNet.Scan` carries it).
+- **Hex Guard** (Suit group; the plain Arms, no Octo Core, and a Core): a six-sided lattice that turns every shot coming at you within 2.6 blocks back at its shooter, using the Octo pinwheel's own `RigOcto.reflect`. 12 charge a shot, 1 a second while up; drops when the charge runs out (`RigHex`).
+- Built; not played. Not checked in game: the pulse's look through walls, the threat pips' glyphs in the HUD font, the hex sigil's facing.
+
+## 0.29.39 (2026-12-01): Body menu opens on things too (corpses from Jaymo's Kitchen) (#2488)
+
+- `BodyMenu` takes options for non-living bodies through two object shares: `jaymos:body_menu_thing_kinds` (which
+  entities count) and `jaymos:body_menu_things` (rows: id, order, offered, step). A tap on one opens the same menu
+  beside the crosshair; a hold passes through so the mod's own drag still starts. `BodyMenuScreen` stays open for them.
+- Kitchen uses it for corpses (pull arrow, search, take bone, drag, lift, throw, let go).
+- Built (compileJava + client); not played.
+
+## 0.29.40 (2026-12-01): Black Panther p4 - Symbiote hunger and the containment canister (#2487)
+
+- **The more it is used**: every symbiote ability that answers adds to its hold on you (2, the tendril grab 1), and the armour or big suit worn adds 1 every 10 s (`WebSymbioteHunger`, 0-100, synced). Unused for a minute it quietens by 1 every 30 s; with no symbiote on, by 1 every 5 s.
+- From 25 it murmurs on its own, on the whisper plate (never chat): low, mid and high lines, more often the deeper it goes (about every 2, 1 and 0.5 minutes, half the time). Its words on the plate grow up to 1.6x larger as it climbs, and tremble near the top.
+- From 50 it takes the wheel for no reason but that it can: up to 12% a takeover roll at 100, joined to the neglect takeover (so not the white strain, not while sulking or gorging, and trust can still hold it back).
+- **Containment canister** (`containment_canister`, `WebSymbioteCanister`): use it on a loose symbiote to seal it in (its strain, a fresh bond, or the old bond and your things back if it was yours). Hold use for 2 s with a symbiote on to tear it off at any bond: 6 damage, -40 trust, -20 bond kept, and it takes 30 of its hold with it. The **sealed canister** lets it back in like the jar (same `Jarred` data, now `WebSymbioteJar.letIn` hands back the empty canister) and remembers whose hands sealed it.
+- Stand-in art: the canister borrows the glass bottle, the sealed one the jarred symbiote's icon, until the art agent draws them.
+- Built; not played.
+
+## 0.29.41 (2026-12-01): Mordhau-style push and pull in combat (#2481)
+
+- **No more true combos**: a landed light blow flinches the foe for 8 ticks (no attacking) but they can raise F or dodge after 3, so the next blow of a string can be parried, blocked or dodged, not out-swung. A hit during your windup spoils your swing; a hit on its last tick is a trade.
+- **Recovery**: 6 ticks after a light hit, 12 after a miss (heavies 10 and 16). F does nothing from the start of your windup to the end of release, comes back 3 ticks into a hit's recovery and stays off through a miss's. A dodge still cancels a windup and either recovery.
+- **Riposte**: a parry readies a riposte, your next blow winds up in 3 ticks and can't be spoiled. A grab right after a parry (takedown, Great Ape grab) keeps half its windup instead (special cancel).
+- **Feints**: F during your windup (not its last tick) draws the swing back for 1 feather, raises your guard, and you can swing again 4 ticks later. Works on held heavies.
+- **Mobs fight back**: a melee mob with poise left answers your hit at once (at most once a second); breaking its poise flinches it 8 ticks and spoils its swing. Miss near one and it punishes with a quick 6-tick swing.
+- **Darktide**: a parry with Darktide's guard or in Gedan now readies the riposte too. Dark Strike (R) started right after starts half charged, the blade or fist already halfway back; Undertow (V) sinks you in 4 ticks instead of 8.
+- Classes: `combat/Tempo` (new), `ComboClashCompat`, `CombatManagerMixin`, `AttackTells`, `GuardKey`, `GuardKeyClient`, `Dodge`, `DodgeClient`, `Wrestle`, `ApeGrab`, `DarktideMoves`, `DarktideGuard`, `DarktideGedan`.
+- Built; not played. Of the powers only Darktide takes the special cancel so far; piglins and hoglins don't answer.

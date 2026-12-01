@@ -51,6 +51,8 @@ import net.minecraft.world.phys.Vec3;
  * a no ends it for the night, a yes brings them to their knees to say the words back.</li>
  * <li><b>The seal:</b> once said, the bargain is made ({@link #MADE}) and paid for as every pact is, later.</li>
  * </ol>
+ * Whatever answers is the Warlock's demon ({@link Demon}). A yes to the Master of the Abyss brings hellfire and his reapers;
+ * a no to him, then beating him on his throne, makes the bargain without the words, in blue flame ({@link DemonFire}).
  * <b>Spoken spells:</b> after the bargain, while the seal is in a hand, the Warlock's game is told the spells they know
  * ({@link Words}); saying one's name aloud (the client's {@code SpokenSpells}, with the microphone switched on) casts it
  * straight away, whatever the seal is turned to ({@link Spoken}), on the same slots and debts as a tap. The name is heard
@@ -114,6 +116,7 @@ public final class MidnightBargain {
 		StoryScenes.outcome("midnight.kneel", (player, playing) -> kneel(player, playing, true));
 		StoryScenes.outcome("midnight.rise", (player, playing) -> kneel(player, playing, false));
 		StoryScenes.outcome("midnight.sealed", MidnightBargain::sealed);
+		StoryScenes.outcome("midnight.refused", (player, playing) -> DemonFire.refused(player));
 		CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> dispatcher.register(Commands.literal("kingdom")
 			.then(Commands.literal("scene").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 				.then(Commands.literal("forget").executes(c -> forget(c.getSource())))
@@ -171,8 +174,11 @@ public final class MidnightBargain {
 		Fx.blast(level, at.add(0.0, 0.4, 0.0), 1.4F, COLOR);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS, 1.0F, 0.5F);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.0F, 0.5F);
-		return List.of(Component.translatable("story.jaymoskingdoms.midnight_bargain.gift.made").withStyle(ChatFormatting.LIGHT_PURPLE),
-			Component.translatable("story.jaymoskingdoms.midnight_bargain.gift.spoken"));
+		List<Component> gifts = new java.util.ArrayList<>(List.of(Component.translatable("story.jaymoskingdoms.midnight_bargain.gift.made").withStyle(ChatFormatting.LIGHT_PURPLE),
+			Component.translatable("story.jaymoskingdoms.midnight_bargain.gift.spoken")));
+		// (Black Panther pick A8) the Master of the Abyss gives hellfire, and sends his reapers for it
+		gifts.addAll(DemonFire.signed(player));
+		return gifts;
 	}
 
 	// ---- spoken spells ------------------------------------------------------------------------------------------------

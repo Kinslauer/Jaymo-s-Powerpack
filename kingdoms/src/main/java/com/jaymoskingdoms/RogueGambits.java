@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -38,7 +39,8 @@ import org.jspecify.annotations.Nullable;
  * <ul>
  * <li><b>Watched</b> ({@link Skills.Perk#WATCHED}): keep a target in your crosshair while it hasn't noticed you and the
  * bonus on your next blow builds, up to {@link #WATCHED_CAP} (a share of the blow) at rank 2 and half that at rank 1. A mob
- * that turns on you, or a player that looks your way, breaks it. The blow spends it.</li>
+ * that turns on you, or a player that looks your way, breaks it. The blow spends it. Looking away (or at someone else) keeps
+ * what was built on each target (up to {@link #GAZES_KEPT} of them): look back and it carries on from there.</li>
  * <li><b>The Stare</b> ({@link Skills.Perk#THE_STARE}): the same unnoticed gaze, held {@link #STARE_TICKS} ticks while you
  * sneak, closes the target's sight in: a player is struck by darkness, a mob's follow range is cut for a while.</li>
  * <li><b>Slip</b> ({@link Skills.Perk#SLIP_BEHIND}): tap sneak just before a blow lands ({@link #SLIP_WINDOW} ticks) and the
@@ -53,8 +55,12 @@ public final class RogueGambits {
 	/** Watched: how far the crosshair reaches (blocks), the most the bonus reaches (share of the blow) at rank 2, ticks to build to the cap. */
 	static final double GAZE_RANGE = 24.0, WATCHED_CAP = 0.5;
 	static final int WATCHED_BUILD_TICKS = 120;
-	/** Ticks a lost crosshair is forgiven before the bonus is lost. */
-	static final int GAZE_GRACE = 10;
+	/**
+	 * (0.14.82) Andy: "Progress bars for watching ... dont stay progressed". A target out of the crosshair for half a second
+	 * (or a glance at someone else) threw the whole build away. Now each target keeps its own build until it notices you,
+	 * dies, or your blow spends it; this many targets are kept per player, the oldest dropped first.
+	 */
+	static final int GAZES_KEPT = 8;
 	/** How a player must face you (cosine) to count as seeing you. */
 	static final double SEEN_COS = 0.35;
 	/** The Stare: ticks held to close the sight in, the darkness on a player, the follow range cut on a mob (share) and for how long, the wait before the same target again. */
@@ -69,20 +75,19 @@ public final class RogueGambits {
 
 	private static final net.minecraft.resources.Identifier STARE_ID = JaymosKingdoms.id("stare_follow");
 
-	/** What a player keeps in their crosshair: who, since when, when last seen in it, whether the stare has fired. */
+	/** A target a player has watched: who, how long it has been held in the crosshair unnoticed (ticks), whether the stare has fired. */
 	private static final class Gaze {
 		final UUID target;
-		long since, last;
+		int built;
 		boolean stared;
 
-		Gaze(UUID target, long now) {
+		Gaze(UUID target) {
 			this.target = target;
-			this.since = now;
-			this.last = now;
 		}
 	}
 
-	private static final Map<UUID, Gaze> GAZES = new HashMap<>();
+	/** player → the targets they have watched, by target id, the last looked at last. */
+	private static final Map<UUID, LinkedHashMap<UUID, Gaze>> GAZES = new HashMap<>();
 	private static final Map<UUID, Long> PRESSED = new HashMap<>(), SLIPPED = new HashMap<>();
 	private static final Set<UUID> SNEAKING = new HashSet<>();
 	private static final Map<UUID, List<Long>> KILLS = new HashMap<>();
@@ -198,41 +203,61 @@ public final class RogueGambits {
 		}
 	}
 
+	/** Every other tick: the target in {@code player}'s crosshair builds on its own kept gaze, or breaks it if it noticed them. */
 	private static void gaze(ServerLevel level, ServerPlayer player, long now, int watched, int stare) {
 		UUID id = player.getUUID();
-		Gaze gaze = GAZES.get(id);
 		LivingEntity looked = crosshair(level, player);
-		if (looked != null && unnoticed(looked, player)) {
-			if (gaze == null || !gaze.target.equals(looked.getUUID())) {
-				gaze = new Gaze(looked.getUUID(), now);
-				GAZES.put(id, gaze);
+		if (looked == null) {
+			// (looked away: every build is kept for when you look back)
+			return;
+		}
+		if (!unnoticed(looked, player)) {
+			// (it noticed you: what you built on it is gone)
+			drop(id, looked.getUUID());
+			return;
+		}
+		LinkedHashMap<UUID, Gaze> kept = GAZES.computeIfAbsent(id, k -> new LinkedHashMap<>());
+		Gaze gaze = kept.remove(looked.getUUID());
+		if (gaze == null) {
+			gaze = new Gaze(looked.getUUID());
+		}
+		kept.put(looked.getUUID(), gaze);
+		while (kept.size() > GAZES_KEPT) {
+			kept.remove(kept.keySet().iterator().next());
+		}
+		gaze.built += 2;
+		if (now % 4 == 0 && watched > 0) {
+			float cap = cap(player);
+			float bonus = bonus(player, gaze);
+			if (bonus > 0.0F && cap > 0.0F) {
+				HudBars.hold(player, "watched", bonus / cap, HudBars.PURPLE,
+					Component.translatable("message.jaymoskingdoms.gambit.watched", Math.round(bonus * 100.0F)), false);
 			}
-			gaze.last = now;
-			if (now % 10 == 0 && watched > 0) {
-				int pct = Math.round(bonus(player, gaze, now) * 100.0F);
-				if (pct > 0) {
-					player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.gambit.watched", pct).withStyle(ChatFormatting.GRAY));
-				}
-			}
-			if (stare > 0 && !gaze.stared && player.isShiftKeyDown() && now - gaze.since >= STARE_TICKS && STARED.getOrDefault(looked.getUUID(), 0L) <= now) {
-				gaze.stared = true;
-				STARED.put(looked.getUUID(), now + STARE_AGAIN_TICKS);
-				close(level, player, looked, now);
-			}
-		} else if (gaze != null && (looked != null && gaze.target.equals(looked.getUUID()) || now - gaze.last > GAZE_GRACE)) {
-			// (it noticed you, or you looked away too long)
-			GAZES.remove(id);
+		}
+		if (stare > 0 && !gaze.stared && player.isShiftKeyDown() && gaze.built >= STARE_TICKS && STARED.getOrDefault(looked.getUUID(), 0L) <= now) {
+			gaze.stared = true;
+			STARED.put(looked.getUUID(), now + STARE_AGAIN_TICKS);
+			close(level, player, looked, now);
 		}
 	}
 
-	/** The share of the blow the gaze has built, by Watched's ranks. */
-	private static float bonus(ServerPlayer player, Gaze gaze, long now) {
-		int rank = Skills.rank(player, Skills.Perk.WATCHED);
-		if (rank <= 0) {
-			return 0.0F;
+	/** {@code player}'s gaze on {@code target} is gone (it noticed them, it died, a blow spent it). */
+	private static void drop(UUID player, UUID target) {
+		Map<UUID, Gaze> kept = GAZES.get(player);
+		if (kept != null && kept.remove(target) != null && kept.isEmpty()) {
+			GAZES.remove(player);
 		}
-		float cap = (float)(WATCHED_CAP * rank / 2.0);
-		return Math.min(cap, cap * (now - gaze.since) / WATCHED_BUILD_TICKS);
+	}
+
+	/** The most Watched builds to, by its ranks (share of the blow). */
+	private static float cap(ServerPlayer player) {
+		return (float)(WATCHED_CAP * Skills.rank(player, Skills.Perk.WATCHED) / 2.0);
+	}
+
+	/** The share of the blow the gaze has built, by Watched's ranks. */
+	private static float bonus(ServerPlayer player, Gaze gaze) {
+		float cap = cap(player);
+		return cap <= 0.0F ? 0.0F : Math.min(cap, cap * gaze.built / WATCHED_BUILD_TICKS);
 	}
 
 	/** The Stare lands: {@code looked} has its sight closed in. */
@@ -263,14 +288,15 @@ public final class RogueGambits {
 			return amount;
 		}
 		boolean hidden = false;
-		Gaze gaze = GAZES.get(sp.getUUID());
-		if (gaze != null && gaze.target.equals(target.getUUID())) {
-			float bonus = bonus(sp, gaze, level.getGameTime());
+		Map<UUID, Gaze> kept = GAZES.get(sp.getUUID());
+		Gaze gaze = kept == null ? null : kept.get(target.getUUID());
+		if (gaze != null) {
+			float bonus = unnoticed(target, sp) ? bonus(sp, gaze) : 0.0F;
 			if (bonus > 0.0F) {
 				amount *= 1.0F + bonus;
 				hidden = true;
 			}
-			GAZES.remove(sp.getUUID());
+			drop(sp.getUUID(), target.getUUID());
 		}
 		if (!hidden && target instanceof Mob && Senses.unaware(target, sp)) {
 			hidden = true;
@@ -283,6 +309,13 @@ public final class RogueGambits {
 
 	/** A kill that followed a blow struck from hiding: the more of them in a short while, the more it heals. */
 	private static void died(LivingEntity victim, DamageSource source) {
+		// (no one keeps a build on the dead)
+		for (Iterator<LinkedHashMap<UUID, Gaze>> it = GAZES.values().iterator(); it.hasNext();) {
+			LinkedHashMap<UUID, Gaze> kept = it.next();
+			if (kept.remove(victim.getUUID()) != null && kept.isEmpty()) {
+				it.remove();
+			}
+		}
 		if (!(source.getEntity() instanceof ServerPlayer sp) || !(sp.level() instanceof ServerLevel level)) {
 			return;
 		}

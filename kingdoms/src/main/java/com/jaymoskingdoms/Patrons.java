@@ -403,7 +403,10 @@ public final class Patrons {
 		HolyDread.rite(sp, shrine);
 		met(sp, shrine, pos);
 		Paladins.prayed(sp);
-		Warlocks.prayed(sp, shrine);
+		// (Black Panther pick A8) every patron despises a demon's Warlock: no streak toward swearing, no favour
+		if (Warlocks.despised(sp)) {
+			return;
+		}
 		State s = state(sp);
 		if (!s.sworn()) {
 			Streak st = s.streak;
@@ -477,6 +480,10 @@ public final class Patrons {
 	}
 
 	static void swear(ServerPlayer sp, Patron p, int favour, long today) {
+		// (a demon's Warlock is sworn to no god)
+		if (Warlocks.despised(sp)) {
+			return;
+		}
 		HolyDread.rite(sp, p);
 		State s = state(sp);
 		State next = s.sworn(p, favour, today);
@@ -491,6 +498,11 @@ public final class Patrons {
 		HolyDread.rite(sp, p);
 		State s = state(sp);
 		long today = today(sp.level().getServer());
+		if (Warlocks.despised(sp)) {
+			sp.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.shrine.refused", coloured(p)));
+			sp.level().playSound(null, sp.blockPosition(), SoundEvents.CANDLE_EXTINGUISH, SoundSource.BLOCKS, 0.8F, 0.6F);
+			return;
+		}
 		if (!s.sworn() || !p.key.equals(s.patron)) {
 			sp.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.shrine.theirs_only", coloured(p)));
 			return;
@@ -674,7 +686,7 @@ public final class Patrons {
 		}
 		if (raised != null) {
 			mine = raised;
-			if (!state(sp).sworn()) {
+			if (!state(sp).sworn() && !Warlocks.despised(sp)) {
 				boolean devout = PlayerTemperaments.of(sp) == Temperaments.Temperament.DEVOUT;
 				swear(sp, mine, devout ? FAVOUR_DEVOUT : FAVOUR_SWORN, today(sp.level().getServer()));
 				if (devout) {

@@ -437,11 +437,6 @@ public final class Undertakers {
 				if (d.dig == null) {
 					return false;
 				}
-				if (d.dig.stage != Pits.Stage.FILL && d.dig.stage != Pits.Stage.LAY && !holding) {
-					// dropped (it slipped their arms): back to fetch it
-					d.stage = Stage.FETCH;
-					return true;
-				}
 				Pits.Result result = Pits.work(level, guard, corpse, d.dig, now);
 				if (result == Pits.Result.FAILED) {
 					KitchenCompat.throwAt(corpse, guard.position());

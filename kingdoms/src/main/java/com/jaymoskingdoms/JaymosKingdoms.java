@@ -238,6 +238,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		Trees.register();
 		// felling: cut through the trunk, cracks and creaks, the ground's thump, half-cut trees that give way
 		Felling.register();
+		ClawMarks.register();
 		// blasts that undercut a building bring down what's over the hole (chests ride down whole)
 		Collapse.register();
 		LooseWood.register();
@@ -913,6 +914,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		Callouts.register();
 		FieldMedics.register();
 		BandLeaders.register();
+		LeaderRule.register();
 		// no knots of fighters: a fight among people takes turns, the rest hold off on a ring
 		Turns.register();
 		BreakOff.register();

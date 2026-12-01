@@ -41,7 +41,7 @@ import net.minecraft.world.phys.Vec3;
  * <li><b>Patient Creditor</b> (3): debts fall due two days later.</li>
  * <li><b>Eldritch Bolt</b> (3): the class key with the seal in hand and nothing owed throws a weak bolt from it, no slot spent; it
  * grows with the Warlock's level.</li>
- * <li><b>In Kind</b> (5): the key with the patron's own offerings in hand pays any debt with them.</li>
+ * <li><b>In Kind</b> (5): the key with the demon's own offerings in hand pays any debt with them ({@link Demon#offering}).</li>
  * <li><b>Renege</b> (8): sneak and the key while owing opens a menu ({@link Offer}) to pick another kind for what's asked,
  * once a debt.</li>
  * <li><b>Pact of the Blade</b>, <b>of the Chain</b> or <b>of the Tome</b> (10): the seal in your off hand makes what's in the
@@ -171,11 +171,11 @@ public final class PactArts {
 		return true;
 	}
 
-	/** The key while owing, with the patron's offerings in hand: In Kind. False when it isn't that. */
+	/** The key while owing, with the demon's offerings in hand: In Kind. False when it isn't that. */
 	static boolean inKind(ServerPlayer warlock) {
-		Patron patron = Patrons.of(warlock);
+		Demon demon = Warlocks.demon(warlock);
 		ItemStack held = warlock.getMainHandItem();
-		if (!has(warlock, KIND) || patron == null || !held.is(patron.offerings) || held.getCount() < KIND_COUNT) {
+		if (!has(warlock, KIND) || demon == null || demon.offering == null || !held.is(demon.offering) || held.getCount() < KIND_COUNT) {
 			return false;
 		}
 		held.shrink(KIND_COUNT);

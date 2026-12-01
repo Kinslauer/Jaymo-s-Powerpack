@@ -119,6 +119,7 @@ public final class ComboClashCompat {
 			return;
 		}
 		com.jaymospowers.combat.CombatStance.init();
+		com.jaymospowers.combat.Tempo.init();
 		addSets();
 		try {
 			Class<?> api = Class.forName("com.comboclash.api.ComboAPI");
@@ -189,6 +190,12 @@ public final class ComboClashCompat {
 			now = manager.getMethod("now", LivingEntity.class);
 			evasiveMeter = state.getField("evasive");
 			evasivePerHit = Class.forName("com.comboclash.combat.CombatConfig").getField("evasivePerHit");
+			try {
+				clashStun = manager.getMethod("stun", LivingEntity.class, int.class, String.class);
+				clashBlock = manager.getMethod("block", ServerPlayer.class, boolean.class);
+			} catch (NoSuchMethodException e) {
+				JaymosPowers.LOGGER.warn("Couldn't reach Combo Clash's stun (a newer Combo Clash?); a mob's blow won't spoil a swing", e);
+			}
 			Method method = manager.getDeclaredMethod("evasive", ServerPlayer.class, state, long.class);
 			method.setAccessible(true);
 			evade = method;
@@ -290,6 +297,8 @@ public final class ComboClashCompat {
 		boolean setAside;
 		/** That dash was Combo Clash's own, whose clip takes the place of the swing's. */
 		boolean airDash;
+		/** A riposte ({@code combat.Tempo}): quicker, and nothing spoils its wind-up. */
+		boolean riposte;
 
 		Swing(long started, boolean lunge) {
 			this.started = started;
@@ -331,7 +340,11 @@ public final class ComboClashCompat {
 				return;
 			}
 			long at = (long)now.invoke(null, player);
-			SWINGS.put(player.getUUID(), new Swing(at, lunge));
+			Swing swing = new Swing(at, lunge);
+			swing.riposte = riposting;
+			SWINGS.put(player.getUUID(), swing);
+			// (committed: no guard from here to its blow)
+			com.jaymospowers.combat.Tempo.lockGuard(player, Math.max(1, m1Impact.getInt(state)) + 1, true);
 			if (lunge) {
 				com.jaymospowers.combat.AttackTells.tellYellow(player.level(), player, Math.max(1, m1Impact.getInt(state)));
 			}
@@ -375,6 +388,9 @@ public final class ComboClashCompat {
 			long at = (long)now.invoke(null, player);
 			long age = at - actionStart.getLong(state);
 			int impact = m1Impact.getInt(state);
+			if (age < impact) {
+				com.jaymospowers.combat.Tempo.lockGuard(player, (int)(impact - age) + 1, true);
+			}
 			boolean down = HELD_DOWN.contains(player.getUUID());
 			if (!swing.charging) {
 				if (!swing.let && down && age >= com.jaymospowers.combat.HeavyHold.CATCH && age < impact) {
@@ -474,6 +490,8 @@ public final class ComboClashCompat {
 	 * the set's own reach (a Verdant's stretch) lands its blow.
 	 */
 	public static void beforeHit(ServerPlayer player) {
+		stringBlow = player;
+		stringLanded = false;
 		Swing swing = SWINGS.get(player.getUUID());
 		if (swing == null) {
 			return;
@@ -533,7 +551,159 @@ public final class ComboClashCompat {
 			player.removeTag(com.jaymospowers.combat.Guard.UNPARRYABLE_TAG);
 		}
 		taggedBlock = taggedParry = false;
+		boolean landed = stringLanded;
+		stringBlow = null;
+		stringLanded = false;
+		recover(player, landed);
 	}
+
+	/** Server: the player whose string blow is landing just now ({@code m1Hit}), and whether it met anyone. */
+	private static @org.jspecify.annotations.Nullable ServerPlayer stringBlow;
+	private static boolean stringLanded;
+	/** Combo Clash's own stun ({@code CombatManager.stun}): its flinch, which cuts a blow under way short. */
+	private static @org.jspecify.annotations.Nullable Method clashStun;
+
+	/**
+	 * {@code player}'s blow has landed ({@code met}: on someone, blocked or not) or missed: the recovery before the next
+	 * ({@code combat.Tempo}). After a hit the guard is back a few ticks in; after a miss there's no guard and no dodge for
+	 * all of it, and the mobs after them punish it.
+	 */
+	private static void recover(ServerPlayer player, boolean met) {
+		if (action == null || peek == null) {
+			return;
+		}
+		try {
+			Object state = peek.invoke(null, player);
+			if (state == null) {
+				return;
+			}
+			boolean heavy = held(player);
+			int recovery = met ? heavy ? com.jaymospowers.combat.Tempo.HEAVY_RECOVERY_HIT : com.jaymospowers.combat.Tempo.RECOVERY_HIT
+				: heavy ? com.jaymospowers.combat.Tempo.HEAVY_RECOVERY_MISS : com.jaymospowers.combat.Tempo.RECOVERY_MISS;
+			long at = (long)now.invoke(null, player);
+			if (m1Ready.getLong(state) < at + recovery) {
+				m1Ready.setLong(state, at + recovery);
+			}
+			if (met) {
+				com.jaymospowers.combat.Tempo.lockGuard(player, com.jaymospowers.combat.Tempo.GUARD_BACK, true);
+			} else {
+				// (Andy, 2026-12-01: a dash still cancels it, "cancelling windups and recoveries with dashes")
+				com.jaymospowers.combat.Tempo.lockGuard(player, recovery, true);
+				com.jaymospowers.combat.Tempo.punish(player);
+			}
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			JaymosPowers.LOGGER.warn("Couldn't set Combo Clash's recovery", e);
+			action = null;
+		}
+	}
+
+	/**
+	 * {@code player} pressed the guard key mid wind-up ({@code combat.Tempo#FEINT_COST}): the swing is drawn back unthrown,
+	 * for its feathers, and the guard is free at once (a hand with nothing that blocks raises Combo Clash's block). Too late
+	 * (its release), not swinging, or short of feathers: nothing.
+	 */
+	public static void feint(ServerPlayer player) {
+		if (action == null || peek == null || !com.jaymospowers.combat.CombatStance.on(player)) {
+			return;
+		}
+		try {
+			Object state = peek.invoke(null, player);
+			if (state == null || action.get(state) != actionM1) {
+				return;
+			}
+			long at = (long)now.invoke(null, player);
+			if (at - actionStart.getLong(state) >= m1Impact.getInt(state) - com.jaymospowers.combat.Tempo.FEINT_LATE
+				|| !com.jaymospowers.stamina.Feathers.spend(player, com.jaymospowers.combat.Tempo.FEINT_COST)) {
+				return;
+			}
+			giveWay(player);
+			cancelAction.invoke(state);
+			ClashMoveSet owner = owner(player);
+			SWINGS.remove(player.getUUID());
+			player.removeAttached(com.jaymospowers.combat.HeavyHold.HOLD);
+			if (owner != null) {
+				owner.cancelled(player);
+			}
+			m1Ready.setLong(state, at + com.jaymospowers.combat.Tempo.FEINT_RECOVERY);
+			com.jaymospowers.combat.Tempo.freeGuard(player);
+			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_NODAMAGE,
+				net.minecraft.sounds.SoundSource.PLAYERS, 0.5F, 1.3F);
+			if (!com.jaymospowers.combat.GuardKey.guards(player) && clashBlock != null) {
+				clashBlock.invoke(null, player, true);
+			}
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			JaymosPowers.LOGGER.warn("Couldn't feint Combo Clash's blow", e);
+			clashBlock = null;
+		}
+	}
+
+	/** Combo Clash's block ({@code CombatManager.block}), raised after a feint by a hand with nothing that blocks. */
+	private static @org.jspecify.annotations.Nullable Method clashBlock;
+
+	/** Whether {@code player} is winding up a riposte just now (nothing spoils it). */
+	private static boolean riposting(ServerPlayer player, Object state, long at) throws ReflectiveOperationException {
+		Swing swing = SWINGS.get(player.getUUID());
+		return swing != null && swing.riposte && action.get(state) == actionM1 && at - actionStart.getLong(state) < m1Impact.getInt(state);
+	}
+
+	/**
+	 * {@code player} flinches ({@code combat.Tempo}): no attack for {@code FLINCH_ATTACK} ticks, no guard or dodge for
+	 * {@code FLINCH_GUARD}. {@code spoiled}: the swing they were winding up is lost (Combo Clash's stun cuts it).
+	 */
+	private static void flinch(ServerPlayer player, Object state, long at, boolean spoiled) throws ReflectiveOperationException {
+		if (m1Ready.getLong(state) < at + com.jaymospowers.combat.Tempo.FLINCH_ATTACK) {
+			m1Ready.setLong(state, at + com.jaymospowers.combat.Tempo.FLINCH_ATTACK);
+		}
+		com.jaymospowers.combat.Tempo.lockGuard(player, com.jaymospowers.combat.Tempo.FLINCH_GUARD, spoiled);
+		com.jaymospowers.combat.Tempo.lockDodge(player, com.jaymospowers.combat.Tempo.FLINCH_GUARD);
+		if (spoiled) {
+			ClashMoveSet owner = owner(player);
+			SWINGS.remove(player.getUUID());
+			player.removeAttached(com.jaymospowers.combat.HeavyHold.HOLD);
+			if (owner != null) {
+				owner.cancelled(player);
+			}
+		}
+	}
+
+	/**
+	 * A mob's blow landed on {@code player} (not blocked; {@code combat.Tempo}). A riposte's wind-up goes on; a blow in its
+	 * release trades (both land, neither is spoiled); otherwise they flinch, and a swing they were winding up is spoiled.
+	 */
+	public static void struck(ServerPlayer player) {
+		if (action == null || peek == null || landingOn(player) || !com.jaymospowers.combat.CombatStance.on(player)) {
+			return;
+		}
+		try {
+			Object state = peek.invoke(null, player);
+			if (state == null) {
+				return;
+			}
+			long at = (long)now.invoke(null, player);
+			boolean swinging = action.get(state) == actionM1;
+			if (swinging) {
+				if (riposting(player, state, at)) {
+					return;
+				}
+				if (at - actionStart.getLong(state) >= m1Impact.getInt(state) - 1) {
+					// its release: a trade
+					return;
+				}
+			}
+			Method stun = clashStun;
+			if (stun != null) {
+				stun.invoke(null, player, com.jaymospowers.combat.Tempo.FLINCH_GUARD, null);
+			} else if (swinging) {
+				giveWay(player);
+				cancelAction.invoke(state);
+			}
+			flinch(player, state, at, swinging);
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			JaymosPowers.LOGGER.warn("Couldn't flinch a player in Combo Clash", e);
+			clashStun = null;
+		}
+	}
+
 
 	// ---- the blow landing: poise, and how loud it is ----
 
@@ -574,6 +744,9 @@ public final class ComboClashCompat {
 
 	/** From {@code CombatManagerMixin}, as Combo Clash lands a blow ({@code spec}, its {@code HitSpec}) of {@code attacker}'s on {@code target}. */
 	public static void hitting(LivingEntity attacker, LivingEntity target, Object spec) {
+		if (attacker == stringBlow && target != attacker) {
+			stringLanded = true;
+		}
 		hitBy = attacker;
 		hitOn = target;
 		hitMoving = target.getDeltaMovement();
@@ -599,12 +772,50 @@ public final class ComboClashCompat {
 	}
 
 	/**
-	 * From {@code CombatManagerMixin}: Combo Clash would stagger {@code entity} (its flinch and stun). False when that's
-	 * the foe of the blow landing now and its poise takes the blow ({@link com.jaymospowers.combat.ClashPoise}).
+	 * From {@code CombatManagerMixin}: Combo Clash would stagger {@code entity} for {@code ticks} (its flinch and stun); the
+	 * ticks it gets, or -1 for none. For the foe of the blow landing now ({@code combat.Tempo}): a light blow of a player's
+	 * string flinches a player only {@code FLINCH_GUARD} ticks (and no attack for longer), never one winding up a riposte;
+	 * a mob's poise takes the blow ({@link com.jaymospowers.combat.ClashPoise}) and it swings back, and the blow that breaks
+	 * it flinches it {@code MOB_FLINCH} ticks and spoils its wind-up. Heavies stagger as Combo Clash has it.
 	 */
-	public static boolean staggers(LivingEntity entity) {
-		return entity != hitOn || hitBy == null || !com.jaymospowers.combat.ClashPoise.absorbs(entity, hitBy, hitHeavy);
+	public static int stunTicks(LivingEntity entity, int ticks) {
+		if (entity != hitOn || hitBy == null) {
+			return ticks;
+		}
+		boolean light = hitBy == stringBlow && !hitHeavy;
+		if (entity instanceof ServerPlayer victim) {
+			if (action == null || peek == null) {
+				return ticks;
+			}
+			try {
+				Object state = peek.invoke(null, victim);
+				if (state == null) {
+					return ticks;
+				}
+				long at = (long)now.invoke(null, victim);
+				if (riposting(victim, state, at)) {
+					return -1;
+				}
+				flinch(victim, state, at, action.get(state) == actionM1);
+				return light ? com.jaymospowers.combat.Tempo.FLINCH_GUARD : ticks;
+			} catch (ReflectiveOperationException | RuntimeException e) {
+				JaymosPowers.LOGGER.warn("Couldn't flinch a player in Combo Clash", e);
+				action = null;
+				return ticks;
+			}
+		}
+		if (!com.jaymospowers.combat.ClashPoise.absorbs(entity, hitBy, hitHeavy)) {
+			if (entity instanceof net.minecraft.world.entity.Mob mob) {
+				com.jaymospowers.combat.Tempo.spoil(mob);
+			}
+			return light ? com.jaymospowers.combat.Tempo.MOB_FLINCH : ticks;
+		}
+		if (entity instanceof net.minecraft.world.entity.Mob mob) {
+			com.jaymospowers.combat.Tempo.answer(mob, hitBy);
+		}
+		return -1;
 	}
+
 
 	/** Whether a Combo Clash blow is landing on {@code entity} right now (its poise answers for the flinch). */
 	public static boolean landingOn(LivingEntity entity) {
@@ -750,8 +961,40 @@ public final class ComboClashCompat {
 		return startingVariant;
 	}
 
+	/** Whether the blow being started now is a riposte ({@link #swingRate}), for {@link #swingStarted}. */
+	private static boolean riposting;
+
+	/**
+	 * From {@code CombatManagerMixin}, as Combo Clash is about to play its motion for the blow it's starting on
+	 * {@code player}: the rate it plays at. A riposte ({@code combat.Tempo#takeRiposte}) lands in
+	 * {@code Tempo.RIPOSTE_WINDUP} ticks, its motion played that much quicker.
+	 */
+	public static float swingRate(ServerPlayer player, float rate) {
+		riposting = false;
+		if (action == null || peek == null || !com.jaymospowers.combat.Tempo.takeRiposte(player)) {
+			return rate;
+		}
+		try {
+			Object state = peek.invoke(null, player);
+			if (state == null) {
+				return rate;
+			}
+			riposting = true;
+			int impact = m1Impact.getInt(state);
+			if (impact <= com.jaymospowers.combat.Tempo.RIPOSTE_WINDUP) {
+				return rate;
+			}
+			m1Impact.setInt(state, com.jaymospowers.combat.Tempo.RIPOSTE_WINDUP);
+			return rate * impact / com.jaymospowers.combat.Tempo.RIPOSTE_WINDUP;
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			JaymosPowers.LOGGER.warn("Couldn't quicken a riposte", e);
+			return rate;
+		}
+	}
+
 	/**
 	 * From {@code CombatManagerMixin}: Combo Clash is about to play its motion for the blow it's starting on {@code player}.
+
 	 * True when one of our own move sets throws it instead ({@link #SETS}, asked in order, the first to take it owning the
 	 * blow), so its motion is left out.
 	 */
@@ -860,20 +1103,24 @@ public final class ComboClashCompat {
 	 * working: a swing under way ends (nothing buffered follows, the string keeps its place, so the next click throws the
 	 * next blow), and inside a string the dash is ready again {@link #STRING_DASH_COOLDOWN} ticks after the last one.
 	 */
-	public static void beforeDash(ServerPlayer player, int dir) {
+	public static boolean beforeDash(ServerPlayer player, int dir) {
 		dashInString = false;
+		if (com.jaymospowers.combat.Tempo.dodgeLocked(player) && !clashStunned(player)) {
+			// (a miss's recovery, or a flinch: no dash out of it; stunned, its dash is the evasive, which still goes)
+			return false;
+		}
 		if (action == null || peek == null) {
-			return;
+			return true;
 		}
 		try {
 			Object state = peek.invoke(null, player);
 			if (state == null) {
-				return;
+				return true;
 			}
 			long at = (long)now.invoke(null, player);
 			if ((boolean)stunned.invoke(state, at)) {
 				// stunned, its dash is the evasive: left as it is
-				return;
+				return true;
 			}
 			long last = lastM1.getLong(state);
 			// (a dash in the air in your own air combo is a cancel inside it, as one in a string is)
@@ -885,7 +1132,7 @@ public final class ComboClashCompat {
 			}
 			if (at < ready) {
 				// still cooling down: no dash, and the swing goes on
-				return;
+				return true;
 			}
 			Swing swing = SWINGS.get(player.getUUID());
 			if (swing != null && swing.charging && swing.held && action.get(state) == actionM1) {
@@ -894,13 +1141,14 @@ public final class ComboClashCompat {
 				swing.setAside = true;
 				action.set(state, actionNone);
 				// (its motion isn't cut: the dash is drawn over it, and it's there again after)
-				return;
+				return true;
 			}
 			if (action.get(state) == actionM1) {
 				giveWay(player);
 				cancelAction.invoke(state);
 			}
 			// the body is the dash's now: a blow of ours still being drawn would set the limbs over a leaning body
+			com.jaymospowers.combat.Tempo.freeGuard(player);
 			ClashMoveSet owner = owner(player);
 			SWINGS.remove(player.getUUID());
 			player.removeAttached(com.jaymospowers.combat.HeavyHold.HOLD);
@@ -914,6 +1162,7 @@ public final class ComboClashCompat {
 			JaymosPowers.LOGGER.warn("Couldn't cancel Combo Clash's blow for a dash", e);
 			action = null;
 		}
+		return true;
 	}
 
 	private static Field evasiveMeter, evasivePerHit;
@@ -1024,6 +1273,7 @@ public final class ComboClashCompat {
 			if (blocking.getBoolean(state)) {
 				blocking.setBoolean(state, false);
 			}
+			com.jaymospowers.combat.Tempo.freeGuard(player);
 			ClashMoveSet owner = owner(player);
 			SWINGS.remove(player.getUUID());
 			player.removeAttached(com.jaymospowers.combat.HeavyHold.HOLD);
@@ -1198,6 +1448,10 @@ public final class ComboClashCompat {
 			return;
 		}
 		LivingEntity defender = parry ? first : second, attacker = parry ? second : first;
+		if (parry && defender instanceof ServerPlayer parrier) {
+			// (its perfect block is a parry: the next blow is a riposte)
+			com.jaymospowers.combat.Tempo.riposteReady(parrier, com.jaymospowers.combat.Guard.PARRY_RIPOSTE_TICKS);
+		}
 		net.minecraft.world.item.ItemStack guard = defender.getMainHandItem();
 		if (!guard.has(net.minecraft.core.component.DataComponents.WEAPON) || !(defender.level() instanceof net.minecraft.server.level.ServerLevel level)) {
 			return;
