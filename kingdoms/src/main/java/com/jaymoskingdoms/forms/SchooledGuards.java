@@ -46,10 +46,12 @@ import org.jspecify.annotations.Nullable;
  * <li><b>spear</b>: a lunge that carries the guard forward and runs through the foe and one behind it;</li>
  * <li><b>fist</b>: a stomp, a ring that shoves foes back and slows them;</li>
  * <li><b>knife</b>: two quick stabs;</li>
- * <li><b>claw</b>: two rakes.</li>
+ * <li><b>claw</b>: two rakes;</li>
+ * <li><b>blunt</b>: one heavy overhead that wears the foe's poise (red, as the stomp);</li>
+ * <li><b>axe</b>: a sweep across the front arc, as the blade's.</li>
  * </ul>
  * These are simple versions written for mobs, not the player forms' own code. Every move is shown first (a glint at the weapon
- * and a pause of {@link #WIND_UP} ticks, the stomp's red), so it can be dodged. A move only ever strikes the guard's target
+ * and a pause of {@link #WIND_UP} ticks, the stomp's and the smash's red), so it can be dodged. A move only ever strikes the guard's target
  * and monsters near it (never villagers, folk or other players), is capped at {@link #MAX_DAMAGE}, and is dropped if the fight
  * is over before it lands. Nothing is saved.
  */
@@ -71,7 +73,9 @@ public final class SchooledGuards {
 	/** Damage when the guard has no attack damage of its own, and the most one blow of a move may do. */
 	static final float FALLBACK_DAMAGE = 4.0F, MAX_DAMAGE = 14.0F;
 	/** Each move's share of the guard's attack damage (per hit). */
-	static final float SWEEP = 1.3F, LUNGE = 1.4F, STOMP = 1.0F, STAB = 0.7F, RAKE = 0.8F;
+	static final float SWEEP = 1.3F, LUNGE = 1.4F, STOMP = 1.0F, STAB = 0.7F, RAKE = 0.8F, SMASH = 1.5F;
+	/** A blunt school's smash: the poise it wears (Powers). */
+	static final float SMASH_POISE = 12.0F;
 	/** The sweep's reach and half-arc (degrees); the lunge's reach and the guard's dash (blocks a tick); the stomp's radius. */
 	static final double SWEEP_REACH = 3.2, SWEEP_HALF = 65.0, LUNGE_REACH = 4.5, LUNGE_DASH = 0.85, LUNGE_WIDTH = 0.9, STOMP_RADIUS = 3.5;
 	/** The stomp's shove and lift on a foe, and the slowness it leaves (ticks). */
@@ -232,7 +236,7 @@ public final class SchooledGuards {
 		READY.put(mob, now + gap + level.getRandom().nextInt(GAP_JITTER + 1));
 		mob.getNavigation().stop();
 		mob.getLookControl().setLookAt(target, 60.0F, 60.0F);
-		tell(level, mob, family == Family.FIST);
+		tell(level, mob, family == Family.FIST || family == Family.BLUNT);
 		PENDING.add(new Pending(mob, target.getUUID(), family, now + WIND_UP, duel, 0));
 	}
 
@@ -268,9 +272,9 @@ public final class SchooledGuards {
 		Vec3 facing = horizontal(target.position().subtract(mob.position()));
 		mob.getLookControl().setLookAt(target, 60.0F, 60.0F);
 		switch (p.family) {
-			case BLADE -> {
+			case BLADE, AXE -> {
 				List<LivingEntity> hit = foes(level, mob, target, SWEEP_REACH, facing, SWEEP_HALF);
-				side(level, mob, facing, Family.BLADE);
+				side(level, mob, facing, p.family);
 				hurtAll(level, mob, hit, base * SWEEP, 0.4, 0.15);
 				sound(level, mob, SoundEvents.PLAYER_ATTACK_SWEEP, 1.0F);
 			}
@@ -287,6 +291,14 @@ public final class SchooledGuards {
 			}
 			case FIST -> {
 				stomp(level, mob, target, base * STOMP);
+			}
+			case BLUNT -> {
+				// one heavy overhead at the foe
+				if (gap(mob, target) <= SWEEP_REACH) {
+					hurtAll(level, mob, List.of(target), base * SMASH, 0.6, 0.2);
+					com.jaymoskingdoms.PowersCompat.wearPoise(target, SMASH_POISE);
+					sound(level, mob, SoundEvents.MACE_SMASH_AIR, 0.9F);
+				}
 			}
 			case KNIFE, CLAW -> {
 				float share = p.family == Family.KNIFE ? STAB : RAKE;

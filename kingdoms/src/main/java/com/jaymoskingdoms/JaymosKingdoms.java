@@ -490,7 +490,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		Skills.register();
 		// (0.7.353) Might and Packhorse ease hauling bodies in Kitchen
 		KitchenCompat.registerBrawn();
-		// (0.7.381) Weapon Forms: forms learned by practice, the Five-Art Belt, the Battle Stance (and its attachment)
+		// (0.7.381) Weapon Forms: forms learned by practice, the forms loadout (once the Five-Art Belt), the Battle Stance (and its attachment)
 		com.jaymoskingdoms.forms.Forms.register();
 		LOGGER.debug("forms attachment: {}", com.jaymoskingdoms.forms.Forms.BOOK);
 		LOGGER.debug("skill attachments: {} {} {} {}", Skills.PROGRESS, SurvivalSkill.LAST_STAND, Renown.TITLE, Renown.KNOWN);

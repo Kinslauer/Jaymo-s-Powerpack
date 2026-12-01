@@ -19437,3 +19437,101 @@ Factions now belong to a people — Human, Nonhuman, Bandit, Pirate, Greenskin, 
 
 - **Art only**: the plague doctor's outfit (hood, coat, leggings, boots) as GeckoLib armour with a netherite-grade late look, and snow and knight's barding (worn layers for every horse build, plus icons).
 - Built; not played.
+
+## 0.15.9 (2026-12-01): Black Panther k4 - the mountain sanctum and the wayfarer's ring (#2496)
+
+- **Mountain sanctums** (`MountainShrine`, a new kind of `Outliers` building, a Mage site): now and then, high on a peak (ground at Y 120 or more, in a peaks or snowy slopes biome), a small open sanctum rises: stone brick under a slab roof, with an amethyst altar and candles. Behind the altar a chest keeps its relic, the Wayfarer's Ring, with amethyst, ender pearls, candles and books. They're rare, and never two within 1200 blocks.
+- **Wayfarer's Ring** (`WayRing`): it works only for someone with mana. Sneak + use turns it to its next working: Seek, Pair, Trap or Mirror. While it's on Seek, sneak + use looking up picks the land. Use works it:
+  - **Seek**: a pair of doors, one ahead of you and one on the nearest ground of that land (13 lands, searched out to 2400 blocks).
+  - **Pair**: sneak + use on a block marks it. Use then opens a pair of doors between you and the mark (same world, up to 2000 blocks).
+  - **Trap**: a tear opens under what you're looking at (up to 16 blocks). If it's still standing there after 12 ticks, it drops through and falls out of the sky 18 blocks away, from 18 blocks up.
+  - **Mirror**: one door ahead of you and its twin where you look (up to 24 blocks). Shots that go into the first come out of the second, flying back at whoever shot them.
+- **The cost, so it doesn't empty the roads and caravans**:
+  - Every Seek or Pair costs an ender pearl and 40 or 30 mana.
+  - The ring then rests 1 tick per half block folded: at least 1 minute, at most 20 minutes.
+  - Anyone who crosses comes out wayworn (Hunger II for 30 s, a moment of nausea).
+  - Only people on foot and their own pets go through. Riders, mounts, carts, boats, villagers and caravans can't.
+  - Doors stand for 10 s.
+  - Trap costs 20 mana with a 30 s rest; Mirror costs 25 mana with a 45 s rest.
+- The doors are drawn with the shared magic shapes (`Fx`: a standing ring with motes), not Arsenal's rift renderer: that lives in Powers' client code, which Kingdoms can't call.
+- Built; not played. Stand-in art: the ring shows a gold nugget. Not checked in game: the sanctum on real peaks, and how far-off Seek doors load.
+
+## 0.15.10 (2026-12-01): Weapon Forms: the Five-Art Belt is now the Forms loadout (#2498)
+
+- Andy (2026-12-01): the Five-Art Belt is renamed the **Forms loadout** (page title, the first-form message, "in the loadout" on a slotted form, and the empty-slot message), so it isn't mixed up with everyone's new toolbelt. Only the words changed.
+- Built; not played.
+
+## 0.15.11 (2026-12-01): Hunter's Road 8 (gear): the plague doctor's outfit, snow and knight's barding, the tailor's armour (#2499)
+
+- **Plague doctor's outfit** (hood, coat, leggings, boots) of toxin-hardened leather, worn as the same beaked, hooded look as the plague doctor's mask (GeckoLib armour). Each piece worn makes bad effects on you last 10 percent less. Made from leather armour and suspicious cloth at the crafting table. A netherite-grade set (`_netherite`, 15 percent a piece) is a smithing upgrade of each piece with a netherite ingot. Classes `PlagueOutfit`, `PlagueOutfitEffectMixin`, `FtsGearClient`.
+- **Snow barding**: a horse in it is 25 percent faster in snow (standing in or on snow layers, snow blocks or powder snow) and walks on powder snow. Crafted from leather, white wool and packed ice; a farrier in a prosperous kingdom sells it.
+- **Knight's barding**: an arrow or a blast does the horse half its damage. Forged at the Smithing Anvil from iron ingots (Powers' `HuntersGear`); a farrier in a wealthy kingdom sells it.
+- Both work on any horse's body slot, so they work with Icy's Better Horses; the breed-horse renderer already draws them per build. Classes `Barding`, `HorseBardingMixin`, `PowderSnowMixin`, `Tackroom`, `Stables`.
+- **The tailor** sews Powers' hunter's leathers and alchemist's coat for silver (button Sew Armour, `TailorWear`).
+- Built; not played.
+
+## 0.15.12 (2026-12-01): Working folk keep their axes in hand (#2505)
+
+- Jaymo's Powers now holsters NPCs' weapons while they're calm. A folk who isn't a fighter (a woodcutter) works with its axe, so `Holsters.working` tags it `jaymospowers.working_hands` (from `Sidearms`' look at the NPCs near players) and Powers leaves that axe in its hand.
+- Built; not played.
+
+## 0.15.13 (2026-12-01): Saint's own art for Stegonaut, Atroxiia, Varasuchus and Ignivorus (#2508)
+
+- Leon Saint gave Andy permission to use Saint's Dragons' art with credit. Stegonaut, Atroxiia, Varasuchus and Ignivorus
+  now wear Saint's own models, textures and animations (copied unchanged into `geckolib/*/entity/saints/` and
+  `textures/entity/saints/` by `kingdoms/tools/import_saints_art.py`), in place of our stand-in models (removed) and,
+  for Ignivorus, the Kintsugi wyvern.
+- One renderer for all four (`SaintsDragonRenderer`, species in `SaintsArt`): Saint's model at our body's width
+  (Stegonaut 1.0, Atroxiia 0.94, Varasuchus 0.89, Ignivorus 0.55), hides picked by its look from Saint's male, female
+  and rare skins (void-kissed Varasuchus, crimson Ignivorus), Saint's glowing sheets over them in the dark, Saint's
+  saddle sheet once saddled (Stegonaut, Atroxiia). The neck and head still turn where it looks, the jaw opens as it
+  breathes and the neck lowers for a climbing rider. No sideways flip at death: Saint's death animation plays instead.
+- Animations (`StegonautAnimations`, `AtroxiiaAnimations`, `VarasuchusAnimations`, new `IgnivorusAnimations`): Saint's
+  walk, run, swim, sit (settling down first), stunned, hurt and die, idles opened by Saint's grumbles, taunts and sniffs,
+  Varasuchus's upright stance as Saint's second stance, Ignivorus's flap kept in step with its wingbeat, glide, hover
+  and landing. Every move plays Saint's matching move, sped up or slowed (0.75x to 2.5x) to last as long as our move
+  does (`WindDragon.actionTicks`). Ignivorus is now a GeckoLib entity.
+- Riders' seats and the mouth (breath, bite) moved to where Saint's models have them; Ignivorus's riders sit on its
+  shoulders (Saint's seat on its head swings too far between flap and hover).
+- Credits: `textures/entity/saints/CREDITS.txt`, `licenses/saints-dragons-MIT.txt`, `fabric.mod.json` contributors,
+  and a pack page line in `docs/PackPage-Credits.md`. No Saint's Dragons sounds or unTied Games effects are used.
+- Built (compileClientJava). Not played: moves mapped by name and by which bones each animation moves, not watched;
+  seats worked out from Saint's passenger bone, not sat in. Hatchlings still use the adult model scaled down.
+
+## 0.15.14 (2026-12-01): Weapon Forms: the Blunt and Axe families (#2510)
+
+- **Two new form families** with their own tabs in the Forms loadout and their own schools. Maces, flanged maces, cudgels, the sledge hammer, the bec de corbin and Balkon's warhammers are now **Blunt** weapons (tag `form_blunt`, which also takes Powers' `#jaymospowers:crushing`: the Anvil-Father's hammer and the ogre king's maul). Axes, war axes, hatchets, the hand axe, the bearded axe and Balkon's battleaxes are **Axe** weapons (`form_axes`). Flanged maces and cudgels sit in the swords tag but no longer count as blades. Flails stay out.
+- **Blunt forms** (`BluntForms`): **Guardbreaker**, a heavy overhead no guard blocks (a parry still beats it); a raised guard or shield is knocked down for 2 s (more each rank), the foe loses 3 feathers, can't raise a guard for as long and loses poise. **Bell Ringer**, a head blow that dazes for 1.5 s: the foe can't start a swing (Combo Clash's string waits, a mob's wind-up is spoiled and its mind stops) and a player's view sways; a helmet takes 12 more wear (more each rank) and rings. **Kneecapper**, a low blow: slowed, no jumping and no dash or roll for 4 s, and a 20% chance (more each rank) of a broken leg. **Crown Crusher** (masterstroke, fallen foes only): always a crushing blow (Powers' `BlastGore`: the downed burst, the rest lose a limb and are thrown); a Stoneborn only takes the blow.
+- **Axe forms** (`AxeForms`): **Shield Hook**, the shield is yanked aside for 1.5 s (no guard blocks the hook, a parry beats it); with no shield the foe is dragged a step closer and loses poise. **Cleave**, an arc through up to 3 foes, each struck less hard (1.1, 0.8, 0.55 times your attack), and every one it lands on bleeds; a parry stops the arc. **Splitting Blow**, an overhead that takes a fifth (more each rank) of the helmet's or chestplate's durability and opens two cuts with a long bleed. **Headsman's Chop** (masterstroke): the fallen foe's head comes off; a Stoneborn only takes the blow.
+- **The fight's rules** (`FormBlows`): every blunt and axe art's wind-up shows the attack glint and Powers' incoming-blow cue to a player in front, so it can be parried or dodged, and only a blow that lands (not blocked, not parried) does its extra. A dash or roll during any form's wind-up now cancels it and gives its cooldown back (Andy's rule of 2026-11-29).
+- **Schools**: the Iron Bell (blunt; founder Odda Bellwright; its master carries a warhammer, else a mace; masterstroke Crown Crusher; signature blueprint the bec de corbin) and the Grey Wood (axe; founder Harl Greywood; its master carries a war axe, else an iron axe; masterstroke Headsman's Chop; signature blueprint the bearded axe). Manuals, master lines and masks (Iron Bell Mask, Grey Wood Mask). A Brute gains the class bonus standing in both. Neither school has a fighting style of its own yet, so their masters teach none; their guards keep the Iron Gate's pace. With seven schools, the school each realm teaches is drawn again.
+- Schooled guards with a blunt weapon swing one heavy overhead (red tell) that wears poise; with an axe they sweep as a blade does.
+- Spell Engine skill bar spells `form_<id>` for all eight, in `#jaymoskingdoms:weapon_forms`.
+- Built; not played.
+
+## 0.15.15 (2026-12-01): Saint's own sounds for Stegonaut, Atroxiia, Varasuchus and Ignivorus (#2513)
+
+- Leon Saint's permission covers his sounds too, so the four dragons on Saint's art now sound like Saint's Dragons:
+  steps, wingbeats, grumbles and attack sounds keyed in Saint's animations play as the animation reaches them
+  (`SaintsSounds.keyframe`, on every controller), a move with no keyed sound plays Saint's sound for it as it starts
+  (`SaintsArt.Species.moveSounds`, from the renderer), and hurt, death and Atroxiia's idle grumbles are Saint's. The
+  ender dragon growl, ravager steps and ravager death are gone from them. Varasuchus's animations still name Nulljaw's
+  sounds; they're played as Varasuchus's own.
+- 108 sound files copied unchanged into `sounds/saints/<species>/`, events `saints.<key>` added to sounds.json with
+  Saint's volumes and ranges (`kingdoms/tools/import_saints_art.py` now copies sounds too). Credits updated.
+- Built. Not played: no subtitles yet; the move sounds are matched by name.
+
+## 0.15.16 (2026-12-01): Raevyx, the storm flyer, on Saint's own art (#2516)
+
+- New dragon `jaymoskingdoms:raevyx_dragon` (`RaevyxDragon`, `RaevyxAnimations`, `SaintsArt.RAEVYX`): Saint's Dragons'
+  Raevyx model, animations, hides (plain, female, night gold) with their glowing sheets, and sounds, copied unchanged;
+  its spawn egg icon is Saint's Raevyx egg. Moves and numbers after Saint's MIT code: a lightning beam (its breath, R
+  ridden) that runs on its own charge (about 3.5 s, back in about 20 s), chain lightning off its bite (G ridden), a dive
+  impact when a swoop strikes at speed, horn gore, a ground rend, a roar that strikes its foe with lightning and dazes
+  them, and once a fight, when hurt, it calls a thunderstorm and is supercharged for a minute (double lightning damage).
+- It leaves players be until hurt. It comes flying over meadows, windswept hills, groves, cherry groves and savanna
+  plateaus (`has_raevyx_dragon`) in Overworld thunderstorms, once someone has killed a dragon. Mutton is its favourite;
+  Stormborn bond twice as fast. `/kingdom dragon raevyx [tame]` for ops.
+- `WindDragon.swooped` hook (a wild swoop that struck); `DragonStorm.chain` and `DragonStorm.sparks` for other storm moves.
+- Built. Not played: the seat and mouth come from Saint's bones in his idle pose, so a rider may sit a little off while
+  it hovers; no beam meter on the HUD yet.

@@ -305,7 +305,8 @@ public final class WebPowerClient implements PowerClient {
 			long now = player.level().getGameTime();
 			if (down) {
 				// (no shooter web, no charge: the server clicks dry and says why)
-				shotChargeStart = WebPower.shotLoaded(player) ? now : -1;
+				// out of a parry the server starts the shot half charged (the special cancel): the bar does too
+				shotChargeStart = WebPower.shotLoaded(player) ? now - com.jaymospowers.combat.Tempo.skipped(player, WebPower.SHOT_CHARGE_TICKS) : -1;
 			} else {
 				if (shotChargeStart >= 0) {
 					shotFiredAt = now;

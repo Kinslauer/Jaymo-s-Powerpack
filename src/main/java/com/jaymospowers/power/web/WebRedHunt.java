@@ -122,9 +122,13 @@ public final class WebRedHunt {
 			hunt.prey = null;
 			prey = null;
 		}
-		if (prey == null && host.tickCount % SCAN_EVERY == 0) {
-			prey = nearest(level, host);
-			hunt.prey = prey == null ? null : prey.getUUID();
+		if (host.tickCount % SCAN_EVERY == 0 && (prey == null || !WebHiveBoss.carriesBlack(prey))) {
+			// (whoever carries the black comes first: it would leave any other prey for them)
+			LivingEntity next = nearest(level, host);
+			if (next != null && (prey == null || WebHiveBoss.carriesBlack(next))) {
+				prey = next;
+				hunt.prey = prey.getUUID();
+			}
 		}
 		if (prey == null) {
 			// nothing to hunt: nothing held
@@ -195,10 +199,13 @@ public final class WebRedHunt {
 		return best;
 	}
 
-	/** The nearest prey within range: anything living it may hunt, anywhere loaded in its world. */
+	/**
+	 * Its prey within range: whoever carries the black symbiote, the nearest of them, first (Andy's pick B3: the red one
+	 * hunts the black); otherwise the nearest of anything living it may hunt, anywhere loaded in its world.
+	 */
 	private static @Nullable LivingEntity nearest(ServerLevel level, Mob host) {
-		LivingEntity best = null;
-		double bestDistance = RANGE * RANGE;
+		LivingEntity best = null, black = null;
+		double bestDistance = RANGE * RANGE, blackDistance = RANGE * RANGE;
 		for (Entity entity : level.getAllEntities()) {
 			if (entity instanceof LivingEntity living && entity != host) {
 				double d = living.distanceToSqr(host);
@@ -206,9 +213,13 @@ public final class WebRedHunt {
 					best = living;
 					bestDistance = d;
 				}
+				if (d < blackDistance && WebHiveBoss.carriesBlack(living) && WebBehemoth.prey(host, living)) {
+					black = living;
+					blackDistance = d;
+				}
 			}
 		}
-		return best;
+		return black != null ? black : best;
 	}
 
 	/** Its prey dead at its feet: it feeds on the body, and the host it wears lasts longer. */

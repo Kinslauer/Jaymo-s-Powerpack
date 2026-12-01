@@ -117,7 +117,7 @@ public final class DownedPose {
 	 * and what a finisher is doing to it just now ({@code react}, see {@link ExecutionReact}), if one is.
 	 */
 	record Down(float amount, boolean crawls, boolean person, int broken, float down, int id, boolean out, Kind kind, Style style,
-		ExecutionReact.@org.jspecify.annotations.Nullable React react, WallSit.@org.jspecify.annotations.Nullable Sit wall) {
+		ExecutionReact.@org.jspecify.annotations.Nullable React react, WallSit.@org.jspecify.annotations.Nullable Sit wall, float spin) {
 		boolean machine() {
 			return this.kind == Kind.MACHINE;
 		}
@@ -147,7 +147,7 @@ public final class DownedPose {
 		if (legless && !Downed.isDowned(entity)) {
 			// (Andy: legless mobs crawl) still up, but with no legs: it hauls itself along on its arms, as a downed crawler does
 			state.setData(KEY, new Down(1.0F, true, true, Wounds.brokenLimbs(entity), LEGLESS_DOWN, entity.getId(), false, Kind.PERSON,
-				Style.CRAWL, null, null));
+				Style.CRAWL, null, null, 0.0F));
 			return;
 		}
 		float down = entity.level().getGameTime() + partialTicks - Downed.since(entity);
@@ -164,9 +164,23 @@ public final class DownedPose {
 			// set against the wall by whoever carried it: stood there, it slides down it
 			fall = Math.min(fall, WallSit.setDown(propped, entity.level().getGameTime() + partialTicks));
 		}
+		Style style = wall != null ? Style.WALL : style(kind, person, crawls, entity.getId(), entity.isInWater());
+		// (Andy, 2026-12-01) rolled over from the body menu: the other way up, turned there about its length as it goes
+		float spin = 0.0F;
+		Long rolled = person && wall == null ? entity.getAttached(com.jaymospowers.core.wounds.DownedLie.ROLLED) : null;
+		if (rolled != null) {
+			Style turned = rolled(style);
+			if ((rolled & 1L) != 0L) {
+				spin = spinOf(style, turned);
+				style = turned;
+			} else {
+				spin = spinOf(turned, style);
+			}
+			float t = Mth.clamp((entity.level().getGameTime() - (rolled >> 1) + partialTicks) / com.jaymospowers.core.wounds.DownedLie.ROLL_TICKS, 0.0F, 1.0F);
+			spin *= 1.0F - PoseBlend.smooth(t);
+		}
 		Down pose = new Down(fall, crawls, person, Wounds.brokenLimbs(entity), Math.max(0.0F, down), entity.getId(),
-			Downed.passedOut(entity), kind, wall != null ? Style.WALL : style(kind, person, crawls, entity.getId(), entity.isInWater()),
-			ExecutionReact.of(entity, partialTicks), wall);
+			Downed.passedOut(entity), kind, style, ExecutionReact.of(entity, partialTicks), wall, spin);
 		state.setData(KEY, pose);
 		if (pose.react() != null && !person) {
 			// being finished: an animal, a bug, a bird kicks with its own legs under the blows, however it lies
@@ -250,6 +264,22 @@ public final class DownedPose {
 			case BLOB -> second ? Style.SHUDDER : Style.MELT;
 			case LUMP -> second ? Style.FACE : Style.TOPPLE;
 		};
+	}
+
+	/** (Andy, 2026-12-01) A person's way of lying rolled the other way up (one curled on its side rolls onto its back). */
+	static Style rolled(Style style) {
+		return switch (style) {
+			case CRAWL -> Style.SHUFFLE;
+			case SHUFFLE -> Style.CRAWL;
+			case FACE_DOWN, CURL -> Style.BACK;
+			case BACK -> Style.FACE_DOWN;
+			default -> style;
+		};
+	}
+
+	/** How far (degrees about its length) a body rolled from lying {@code from} to {@code to} turns: half over, or a quarter from its side. */
+	static float spinOf(Style from, Style to) {
+		return from == to ? 0.0F : from == Style.CURL || to == Style.CURL ? 90.0F : 180.0F;
 	}
 
 	/** A fixed value (0-1) for this body, the same every time it goes down. */
@@ -355,6 +385,10 @@ public final class DownedPose {
 				// (2026-11-11) the hips scoot toward the heels with each push, then the legs slide out again
 				poseStack.translate(0.0F, -SHUFFLE_SURGE * scoot(state, pose) * moving(state) * flat, 0.0F);
 			}
+		}
+		if (pose.spin() != 0.0F) {
+			// (2026-12-01) being rolled over: still turned part way back toward how it lay, about its length
+			poseStack.rotate(Axis.YP.rotationDegrees(pose.spin()));
 		}
 		if (pose.machine()) {
 			// (0.19.32) a fault jolts the whole frame in hard little jerks (any model, however it's built)

@@ -1,0 +1,82 @@
+{
+  "version": 3,
+  "name": "baton_catch",
+  "author": "Black Panther Mod (CC0), renamed for Jaymo's Powers",
+  "description": "Twin batons: the thrown baton caught on its way home.",
+  "emote": {
+    "beginTick": 0,
+    "endTick": 10,
+    "stopTick": 14,
+    "isLoop": false,
+    "returnTick": 0,
+    "degrees": true,
+    "easeBeforeKeyframe": true,
+    "moves": [
+      {
+        "tick": 0,
+        "easing": "easeOutCubic",
+        "rightArm": {
+          "pitch": -140,
+          "yaw": 10,
+          "roll": 15
+        }
+      },
+      {
+        "tick": 3,
+        "easing": "easeOutBack",
+        "body": {
+          "pitch": 4
+        },
+        "rightArm": {
+          "pitch": -165,
+          "yaw": 0,
+          "roll": 10
+        },
+        "rightLeg": {
+          "pitch": 3
+        },
+        "leftLeg": {
+          "pitch": 3
+        }
+      },
+      {
+        "tick": 6,
+        "easing": "easeInOutSine",
+        "body": {
+          "pitch": 0
+        },
+        "rightArm": {
+          "pitch": -70,
+          "yaw": -20,
+          "roll": 6
+        },
+        "rightLeg": {
+          "pitch": 0
+        },
+        "leftLeg": {
+          "pitch": 0
+        }
+      },
+      {
+        "tick": 10,
+        "easing": "easeInOutSine",
+        "leftArm": {
+          "pitch": -80,
+          "yaw": -18,
+          "roll": -8
+        },
+        "rightArm": {
+          "pitch": -86,
+          "yaw": -26,
+          "roll": 6
+        },
+        "rightLeg": {
+          "pitch": 0
+        },
+        "leftLeg": {
+          "pitch": 0
+        }
+      }
+    ]
+  }
+}

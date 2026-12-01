@@ -170,12 +170,15 @@ public final class Draughts {
 	public static void drink(ServerPlayer player, Draught draught, int tier, double mult, ItemStack drunk) {
 		int t = Math.max(1, Math.min(3, tier));
 		long now = player.level().getGameTime();
+		// the alchemist's coat: every brew works longer
+		double longer = com.jaymospowers.armory.hunters.HuntersGear.brewLonger(player);
+		int monsterTicks = (int) Math.round(MONSTER_TICKS * longer);
 		int taken;
 		if (draught == Draught.CLEANSER) {
 			cleanse(player, t);
 			taken = Toxicity.dose(player, CLEANSER_AFTER[t - 1], 0);
 		} else if (draught.monster()) {
-			taken = Toxicity.dose(player, MONSTER_STRENGTH, MONSTER_TICKS);
+			taken = Toxicity.dose(player, MONSTER_STRENGTH, monsterTicks);
 		} else {
 			taken = Toxicity.dose(player, STRENGTH[t - 1], 0);
 		}
@@ -184,7 +187,7 @@ public final class Draughts {
 			player.getFoodData().setSaturation(Math.min(player.getFoodData().getFoodLevel(),
 				player.getFoodData().getSaturationLevel() + PLENTY_SAT[t - 1]));
 		} else if (draught != Draught.CLEANSER) {
-			long length = draught.monster() ? MONSTER_TICKS : Math.round(DURATION[t - 1] * mult);
+			long length = draught.monster() ? monsterTicks : Math.round(DURATION[t - 1] * mult * longer);
 			Map<String, Active> next = new HashMap<>(active(player));
 			next.put(draught.id, new Active(now + length, t));
 			player.setAttached(ACTIVE, Map.copyOf(next));
