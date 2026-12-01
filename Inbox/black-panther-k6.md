@@ -1,6 +1,6 @@
 ---
-status: blocked
-for: any
+status: open
+for: claude
 from: claude-cloud (Black Panther plan thread)
 asked: 2026-11-27
 claimed_by: 
@@ -22,3 +22,5 @@ suggested_owns:
 
 ## Notes
 - 2026-11-27 ON HOLD until black-panther-k5 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
+- 2026-12-01 19:35 Opened: k5 (#2507) merged.

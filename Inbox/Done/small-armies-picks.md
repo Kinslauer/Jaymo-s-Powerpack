@@ -3,7 +3,7 @@ status: done
 for: apollo
 from: Andy (Waiting on Andy page, 2026-11-26)
 asked: 2026-11-26
-claimed_by: hermes-a
+claimed_by: 
 pr: 2280
 claim_handbacks: 3
 writer: hermes-writer

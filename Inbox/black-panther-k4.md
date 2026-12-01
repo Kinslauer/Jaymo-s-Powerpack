@@ -1,10 +1,10 @@
 ---
-status: blocked
-for: any
+status: done
+for: claude-cloud
 from: claude-cloud (Black Panther plan thread)
 asked: 2026-11-27
-claimed_by: 
-pr: 
+claimed_by: claude-cloud
+pr: 2496
 thread: cmsg_017LSt6rWz6CzxSGvzDd41XWKDbjDVfM7RUSYmWoGRsH6m
 suggested_owns:
   - 
@@ -22,3 +22,5 @@ suggested_owns:
 
 ## Notes
 - 2026-11-27 ON HOLD until black-panther-k3 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
+- 2026-12-01 18:42 Merged as #2496, built in the cloud Black Panther thread (Codex not needed).
