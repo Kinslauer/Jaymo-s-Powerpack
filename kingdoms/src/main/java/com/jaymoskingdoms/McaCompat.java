@@ -492,6 +492,7 @@ public final class McaCompat {
 			// (0.7.413) hired villagers learn from fights; drifters for hire
 			Learners.register();
 			Drifters.register();
+			Adventurers.register();
 		}
 	}
 

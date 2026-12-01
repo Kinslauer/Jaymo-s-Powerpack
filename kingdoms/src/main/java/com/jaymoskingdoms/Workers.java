@@ -124,6 +124,10 @@ public final class Workers {
 			// out of fire or lava, to water, or out of the water after a fight: its brain waits
 			return true;
 		}
+		if (McaCompat.LOADED && Adventurers.brainStep(mob)) {
+			// one of a tavern's company in its fight: its brain waits
+			return true;
+		}
 		if (BreakOff.brainStep(mob)) {
 			// badly hurt it has broken off (or a friend is stepping in front of one who has): its brain waits; before the
 			// captains', caravans' and crews' own steps, so they break off too (rulers and the like BreakOff leaves out itself)
