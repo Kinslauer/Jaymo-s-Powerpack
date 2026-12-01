@@ -19203,3 +19203,13 @@ Factions now belong to a people — Human, Nonhuman, Bandit, Pirate, Greenskin, 
 - **Chef**: every Dungeons and Taverns tavern has one. They serve whoever is sitting from the chests and barrels by their stove and nothing else. When there's too little for everyone they send one of the company to hunt, who brings the body back whole. It's skinned, hung on the yard's hook and worked at; by day it's cut up for the stores, from mid-afternoon it goes on the great spit, and at dusk everyone comes out to sit round the fire and eat it, you too. A yard with no fire or hook gets them. `Taverns`, `MeatHooks`.
 - **Camps**: hunt a beast every day, however full the larder; a camp no one was near by day has one of the real beasts round it by the fire at supper. The cook hangs it on a hook by the fire (put up if there's none) before it goes on the spit. `Hunters`, `Firesides`.
 - Built; not played.
+
+## 0.14.82 (2026-12-01): The Elder's offer happens in his talk, not in chat (#2458)
+
+- Andy: "the vampire interaction should be done through MCA talk not chat". When the vampire Elder comes to an unturned Nightborn at night, his talk screen now opens on them. He leans close and says his line in the talk box, and the wheel has only two spokes: **Bare your neck** and **Turn away**. The old chat lines with clickable `[Bare your neck]` / `[Turn away]` and the `/kingdom nightkin yes|no` command are gone.
+- Bare your neck: the talk ends and the same gentle bite as before lands (it turns them by Old Blood and feeds him). "The teeth are gentle. The cold that follows is not." shows above the hotbar.
+- Turn away: he says "Another night, then." in the talk box, the talk ends, and he leaves them be for three days, as before.
+- The offer stands while his talk is open. Closed without an answer, it lapses as before after 30 s or 14 blocks, with "You feel eyes on your back" above the hotbar instead of in chat. Talking to him again while it stands brings the offer back up.
+- He names himself as he comes close, so his talk opens even if you hadn't been introduced. Both answers work without his tongue. Without MCA he no longer courts them (he still never hunts them).
+- `NightbornBlood` (offer, `answered`, `offering`), `McaBridge`/`McaCompat` (`openNightkin`, `nightkinOpening`), `McaDialogueMixin`, `McaAnswersMixin`, `TalkFirst`, `Conversations#close`, `Languages`, dialogue data `main.json`.
+- Built; not played. Unchecked in game: that the talk screen opens cleanly from his approach, and the wheel showing only the two spokes for one who hadn't met him.
