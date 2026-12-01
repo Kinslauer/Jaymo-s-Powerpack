@@ -19229,3 +19229,11 @@ Factions now belong to a people — Human, Nonhuman, Bandit, Pirate, Greenskin, 
 - **Seen classes**: the classes you've seen at work (listed on the H menu's Class page once a second class is open) are now kept
   through the deaths you wake from. Only reincarnating forgets them, with the rest of the character (`ClassesSeen.SEEN`).
 - Built; not played.
+
+## 0.14.85 (2026-12-01): Black Panther k1 - binding bands and the hanging mantle for Mages (#2460)
+
+- **Binding Bands** (new Mage spell, `MageBands`, row A16): cast at the foe you look at (24 blocks), crimson rings hold it where it stands (HeldFast: no moving, blows or shots) for 5 s times the caster's power, cut short for big bodies (bulk over 1.0), at least 1 s. Takes beasts and monsters, not only people (unlike Hold); no concentration; skeletons and a great foe's first shrug are immune. 20 mana, 20 s wait. Scroll from a court wizard (Mages, 8 emeralds' worth) or now and then off a slain wizard caster.
+- **Hanging Mantle** (`MageMantle`, `MageMantleClient`): a cloth chest piece, dyed like leather at the crafting grid, (wool, amethyst, phantom membrane). A Mage wearing it double-taps Jump to hover (WASD drift, Jump rise, Sneak sink), up to 6 blocks above the ground, 1.5 mana a second, slow fall when the mana runs out; double tap again or land to stop. A court wizard teaches the weaving to Mages (12 emeralds' worth). Spread Thessaly wings take precedence; a Mage+Sorcerer's air jump steps aside while the mantle is worn. Powers' hover sway hangs the body (ManaWings.hovering).
+- Ported in idea from the Black Panther Mod (Riley, CC0): `licenses/black-panther-mod/`.
+- Placeholder looks: the mantle is drawn as a dyed leather coat and the scroll reuses the Hold scroll's art, until the art agent makes their own.
+- Built; not played.
