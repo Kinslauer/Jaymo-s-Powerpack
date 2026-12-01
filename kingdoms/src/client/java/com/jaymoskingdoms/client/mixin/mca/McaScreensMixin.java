@@ -43,6 +43,8 @@ abstract class McaScreensMixin {
 	private static final String COSTUME_MEND = "gui.button.costume_mend";
 	/** (Village mods patch 5) A tailor sews the trades' hats ({@code TailorHats}; only with Jaymo's Powers). */
 	private static final String TRADE_HAT = "gui.button.trade_hat";
+	/** A tailor sews the hunter's leathers and the alchemist's coat ({@code TailorWear}; only with Jaymo's Powers). */
+	private static final String TAILOR_WEAR = "gui.button.tailor_wear";
 	/** The monastery herbalist's belt charms ({@code HerbalistWares}; only with Jaymo's Powers). The client can't see a villager's role, so the server checks it. */
 	private static final String HERBALIST_WARES = "gui.button.herbalist_wares";
 	/** How many rows of buttons MCA's own main page has (talk ... family tree): Quests goes under them. */
@@ -107,6 +109,8 @@ abstract class McaScreensMixin {
 			+ "{\"identifier\":\"" + HERBALIST_WARES + "\",\"x\":-90,\"y\":10,\"row\":" + (row + 5)
 			+ ",\"width\":80,\"height\":20,\"notifyServer\":true,\"targetServer\":false,\"constraints\":\"adult\",\"hideOnFail\":true},"
 			+ "{\"identifier\":\"" + COSTUME_MEND + "\",\"x\":-90,\"y\":10,\"row\":" + (row + 6)
+			+ ",\"width\":80,\"height\":20,\"notifyServer\":true,\"targetServer\":false,\"constraints\":\"adult\",\"hideOnFail\":true},"
+			+ "{\"identifier\":\"" + TAILOR_WEAR + "\",\"x\":-90,\"y\":10,\"row\":" + (row + 7)
 			+ ",\"width\":80,\"height\":20,\"notifyServer\":true,\"targetServer\":false,\"constraints\":\"adult\",\"hideOnFail\":true}]";
 		List<MCAButton> all = new ArrayList<>(Arrays.asList(page));
 		all.addAll(Arrays.asList(Resources.GSON.fromJson(json, MCAButton[].class)));
