@@ -19349,3 +19349,8 @@ Factions now belong to a people — Human, Nonhuman, Bandit, Pirate, Greenskin, 
 - **Melee** (`Javelins`): those light enough climb (Powers' NPC climb makes it a way). Those who still can't get at a foe up high throw from as near as 1 block (straight up), stand at a spot with the whole foe in sight, and with no javelins go for loose rocks within 10 blocks (rock piles on the ground, dropped rocks and cobblestone), carry up to 4 and throw them. Each lands as a rock to be picked up again; with none about, nothing is conjured. A realm's MCA guards do the same with rocks only (`Javelins.rockThrower`, from `Workers`).
 - `Unstick` leaves a mob partway up a wall alone (`PowersCompat.climbing`).
 - Built; not played.
+
+## 0.14.98 (2026-12-01): A dead villager's made arm, scouter or wooden limb can be taken off its body (#2482)
+
+- Jaymo's Kitchen's loot screen reads what a dead villager wore of the Frostborn's work or a smith's limbs as items (`FrostTech.piecesOn`: a Rig arm or leg for a made one, an iron or wooden one for a smith's, Powers' scouter). A piece taken off marks the body with a tag (`FrostTech.TAKEN_TAG` and the piece's bit), and the body is drawn and talked of without it from then on.
+- Built; not played.

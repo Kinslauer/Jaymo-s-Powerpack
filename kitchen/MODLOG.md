@@ -3247,3 +3247,9 @@ Not tested in game.
   within your reach. `Payloads.DropCarried` carries it. The "Dragging it" line says the new controls.
 - Built (Kitchen compileJava + client); not played. Dragged downed people (Jaymo's Powers' carry) are unchanged: sneak +
   right-click still lifts them.
+
+## 0.7.40 (2026-12-01): Bodies stay where they lie; a dead villager's made arm, scouter or wooden limb can be taken off it (#2482)
+
+- **No more drifting bodies** (Andy, "the dead body was drifting"): someone walking up to a body, standing over it or stepping across it to loot it no longer shoves it along. A walker kicks a body only at a sprint or faster, or coming down on it hard, never while sneaking, and never the one dragging or carrying it. Carts, boats and galloping horses still kick bodies as before (`LevelRagdollWorld.stepsOver`).
+- **The Frostborn's work on the loot screen** (Andy, "no loot menu for the corpse, so i couldnt extract the cybernetic arm"): a dead villager's made arm or leg, scouter, or a smith's iron or wooden limb (Kingdoms' FrostTech) was only drawn, never an item on the body, so a body with nothing else on it read as bare and a tap said "Nothing left on it". Now the body counts it, the loot screen opens, and each piece sits in its own slot after the harness (titled "Fitted", or "Harness, fitted"). A made limb comes off as a Rig arm or leg, a smith's as an iron or wooden one, the scouter as a scouter. Taken, the body is drawn without it (`CorpseFitted`, `CorpseEntity.fittedPieces/takeFitted`, `CorpseLoot`, `CorpseLootMenu.fitted`).
+- Built; not played.
