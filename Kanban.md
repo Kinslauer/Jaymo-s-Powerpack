@@ -22,11 +22,11 @@ kanban-plugin: board
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
 - [ ] [[Inbox/hunters-road-8-models|hunters-road-8-models]] · ☁️ Cloud · claimed
+- [ ] [[Inbox/hunters-road-10|hunters-road-10]] · ☁️ Cloud · #2461 · changes · fixing review notes
 
 
 ## In review
 
-- [ ] [[Inbox/hunters-road-10|hunters-road-10]] · ☁️ Cloud · #2461 · in-review
 - [ ] [[Inbox/hunters-road-5-models|hunters-road-5-models]] · ☁️ Cloud · #2465 · in-review
 - [ ] [[Inbox/hunters-road-9|hunters-road-9]] · ☁️ Cloud · #2466 · in-review
 
