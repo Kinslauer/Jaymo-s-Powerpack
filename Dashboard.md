@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-01 17:42). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-01 18:08). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -25,7 +25,6 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 - [[Inbox/black-panther-r6|black-panther-r6]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
 - [[Inbox/black-panther-r7|black-panther-r7]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
 - [[Inbox/evenfall-4-halcyon|evenfall-4-halcyon]] · see the note
-- [[Inbox/hunters-road-11|hunters-road-11]] · 2026-11-27 11:01 Andy 2026-11-27: build in the Hunter's Road thread (cmsg_017LSt6rWz6CzxSGvzDd41XWGpfuaQdriP8NJiY6HrB9HX), not by bots. Wave holds unchanged.
 - [[Inbox/hunters-road-8|hunters-road-8]] · 2026-11-27 11:01 Andy 2026-11-27: build in the Hunter's Road thread (cmsg_017LSt6rWz6CzxSGvzDd41XWGpfuaQdriP8NJiY6HrB9HX), not by bots. Wave holds unchanged.
 - [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · 2026-11-25 11:01 PM: Approved cleanup: excluded from automatic bot pickup, reserved for cloud Claude. Existing Lore-rewritten.md and backup do not establish co…
 - [[Inbox/narrator-missing-lines|narrator-missing-lines]] · 2026-11-29 Reassigned from `hermes` to Claude (Andy, vault cleanup: the bots are stopped).
@@ -36,15 +35,27 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-8 waiting for a bot, 1 being built, 2 in review: see [[Kanban]].
+8 waiting for a bot, 1 being built, 1 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2489 Black Panther k3 - The orc rage form (Kingdoms, 2026-12-01)
+- [ ] #2488 Body menu opens on things too (corpses from Jaymo's Kitchen) (Powers, Kitchen, 2026-12-01)
+- [ ] #2487 Black Panther p4 - Symbiote hunger and the containment canister (Powers, Kingdoms, 2026-12-01)
+- [ ] #2486 Black Panther r3 - Helm senses and the hex guard (Powers, 2026-12-01)
+- [ ] #2484 Hunter's Road 5 models: trolls, burrow-imps, the frost giant and the frost anchor (Kingdoms, Kitchen, 2026-12-01)
+- [ ] #2483 Black Panther k2 - Warlocks pact with demons (Kingdoms, 2026-12-01)
+- [ ] #2482 A dead villager's made arm, scouter or wooden limb can be taken off its body (Kingdoms, Kitchen, 2026-12-01)
+- [ ] #2481 Mordhau-style push and pull in combat (Powers, Kingdoms, 2026-12-01)
+- [ ] #2480 NPCs jump, catch and climb walls like a player (Powers, Kingdoms, 2026-12-01)
+- [ ] #2479 Hunter's Road 8 models: art for bolts, crossbow, armour, blades, forge and the cyclebow (Powers, Kingdoms, 2026-12-01)
+- [ ] #2478 Diggers lay the body down while they dig (Kingdoms, Kitchen, 2026-12-01)
 - [ ] #2477 Claw marks on trees - bears and big cats rake gashes into trunks (Kingdoms, 2026-12-01)
 - [ ] #2476 Washing a rag: the bar never empties for nothing (Powers, Kingdoms, 2026-12-01)
 - [ ] #2474 drag bodies by the nearest part (Kitchen, 2026-12-01)
+- [ ] #2473 Black Panther p3 - the danger sense, the shock tripwire, wild crater spiders (Powers, 2026-12-01)
 - [ ] #2472 NPCs' put-away weapons hang on their bodies instead of vanishing (Kingdoms, 2026-12-01)
 - [ ] #2471 The dead are buried, not burned (and never lit in the rain) (Kingdoms, 2026-12-01)
 - [ ] #2470 Black Panther r2 - the Woven frame and the falling suit-up (Powers, 2026-12-01)
@@ -90,23 +101,11 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2429 /kingdom skills unlockall, the whole skill tree for testing (Kingdoms, 2026-11-30)
 - [ ] #2428 Hunter's Road 3: the corpse-eaters (Kingdoms, Kitchen, 2026-11-30)
 - [ ] #2427 Fire Aspect blades cauterize: seared cuts and flames, not blood (Powers, 2026-11-30)
-- [ ] #2426 Severed limbs lie flat and come up with one click (Powers, 2026-11-30)
-- [ ] #2425 Holding someone draws its bar; speed widens the view half as much (Powers, 2026-11-30)
-- [ ] #2424 Time Flow loops; the evasive breaks it (Powers, 2026-11-30)
-- [ ] #2423 Fainted: helpers hand you food and water, and lend their waterskin (Kingdoms, 2026-11-30)
-- [ ] #2422 Bleeding dry is a death; brought back from the brink, a coma until tended (Powers, 2026-11-30)
-- [ ] #2421 Blast effects 3: the shockwave lifts bodies, big blasts concuss, shells throw blocks (Kingdoms, 2026-11-30)
-- [ ] #2420 villagers moving away: one horse, and a steady walk (Kingdoms, 2026-11-30)
-- [ ] #2419 Time Flow: your guard key over every attacker (Powers, 2026-11-30)
-- [ ] #2417 Frost-born beam and Emberborn Kindle worked into the combo (Powers, Kingdoms, 2026-11-30)
-- [ ] #2416 Blast effects 2: water splashes, grape and chain looks, shell embers, blasts under water (Kingdoms, 2026-11-30)
-- [ ] #2415 Combat mode: the string loops, heavies knock back, poise, a launcher for everyone (Powers, Kingdoms, 2026-11-30)
-- [ ] #2414 Free a group of captives at once (Kingdoms, 2026-11-30)
-- …and 824 older ones.
+- …and 836 older ones.
 
 ## Health
 
-8 problems in the notes: [[Health]].
+7 problems in the notes: [[Health]].
 
 ## Last week
 
