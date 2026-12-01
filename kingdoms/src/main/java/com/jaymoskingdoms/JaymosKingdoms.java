@@ -1372,6 +1372,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		JoinHush.register();
 		AshRot.register();
 		ArtKeys.register();
+		// Hunter's Road 10: the Hunter's signs
+		HunterSigns.register();
 		// the Cleric's medallion board (the medallion key and the number keys as its marks)
 		MedallionBoard.register();
 		// (Awakening picks) the Cordon, who hunt the awakened (and its courts' attachment), and awakened strangers on the road

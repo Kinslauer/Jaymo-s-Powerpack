@@ -130,7 +130,7 @@ public class RigForgeBlock extends Block implements EntityBlock {
 			feed(player, held, forge, pos);
 			return;
 		}
-		if (held.getItem() instanceof RigItem && held.isDamaged()) {
+		if (held.getItem() instanceof RigItem && (held.isDamaged() || RigTiers.of(held) < forge.tier())) {
 			if (!player.isCreative() && points(player) + forge.fed() < REFIT_POINTS) {
 				player.sendSystemMessage(Component.translatable("message.jaymospowers.rig_forge.refit_missing", REFIT_POINTS).withStyle(ChatFormatting.RED));
 				return;
@@ -139,6 +139,10 @@ public class RigForgeBlock extends Block implements EntityBlock {
 				spendPoints(player, forge, REFIT_POINTS);
 			}
 			held.setDamageValue(0);
+			// a piece of a lower tier comes out at the Forge's
+			if (RigTiers.of(held) < forge.tier()) {
+				RigTiers.stamp(held, forge.tier());
+			}
 			player.level().playSound(null, pos, SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 1.0F, 0.8F);
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.rig_forge.refit", held.getHoverName()));
 			return;
@@ -202,6 +206,45 @@ public class RigForgeBlock extends Block implements EntityBlock {
 		if (set.build()) {
 			build(player, forge, pos);
 		}
+	}
+
+	/**
+	 * From the Forge's screen: raise the Forge one tier ({@link RigTiers}), for its two metals and {@link RigTiers#RAISE_POINTS}
+	 * salvage points (free in creative).
+	 */
+	static void raise(ServerPlayer player, BlockPos pos) {
+		if (player.distanceToSqr(Vec3.atCenterOf(pos)) > SCREEN_REACH_SQR || !com.jaymospowers.core.Loaded.made(player.level(), pos)) {
+			return;
+		}
+		BlockState state = player.level().getBlockState(pos);
+		if (!(state.getBlock() instanceof RigForgeBlock)) {
+			return;
+		}
+		RigForgeEntity forge = RigForgeEntity.of(player.level(), pos, state);
+		int next = forge.tier() + 1;
+		if (next > RigTiers.MAX_TIER) {
+			return;
+		}
+		RigTiers.Raise raise = RigTiers.raise(next);
+		boolean free = player.isCreative();
+		if (!free && (points(player) + forge.fed() < RigTiers.RAISE_POINTS || count(player, raise.first()) < raise.firstCount()
+			|| count(player, raise.second()) < raise.secondCount())) {
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.rig_forge.raise_missing").withStyle(ChatFormatting.RED));
+			return;
+		}
+		if (!free) {
+			spendPoints(player, forge, RigTiers.RAISE_POINTS);
+			take(player, raise.first(), raise.firstCount());
+			take(player, raise.second(), raise.secondCount());
+		}
+		forge.setTier(next);
+		player.level().playSound(null, pos, SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 1.0F, 0.7F);
+		player.level().playSound(null, pos, SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 0.6F, 1.2F);
+		if (player.level() instanceof ServerLevel level) {
+			Vec3 above = Vec3.atBottomCenterOf(pos).add(0.0, 1.0, 0.0);
+			MagicFx.ring(level, above, null, 1.2F, FX_COLOR, 16);
+		}
+		player.sendOverlayMessage(Component.translatable("message.jaymospowers.rig_forge.raised", next).withStyle(ChatFormatting.AQUA));
 	}
 
 	/** One dye of {@code colour} out of the pack; false if there is none. */
@@ -287,6 +330,9 @@ public class RigForgeBlock extends Block implements EntityBlock {
 		}
 		ItemStack made = new ItemStack(piece != null ? piece.item() : forge.limb() == RigForgeEntity.ARM ? Prosthetics.RIG_ARM_ITEM : Prosthetics.RIG_LEG_ITEM);
 		Rig.stamp(made, forge.frame());
+		if (piece != null) {
+			RigTiers.stamp(made, forge.tier());
+		}
 		if (forge.octo()) {
 			RigOcto.make(made);
 		}

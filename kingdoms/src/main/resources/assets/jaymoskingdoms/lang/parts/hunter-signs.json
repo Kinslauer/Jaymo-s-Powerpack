@@ -1,0 +1,23 @@
+{
+  "classtree.jaymoskingdoms.hunter_shove": "Shove",
+  "classtree.jaymoskingdoms.hunter_shove.desc": "A cone of force throws back the foes in front of you. Brutes go half as far; the very heavy hardly stir. Wait: 3 seconds. Costs a little wind.",
+  "classtree.jaymoskingdoms.hunter_flame": "Flame",
+  "classtree.jaymoskingdoms.hunter_flame.desc": "A short cone of fire: a little harm, and the foes in it catch alight. Wait: 4 seconds. Costs a little wind.",
+  "classtree.jaymoskingdoms.hunter_ward": "Ward",
+  "classtree.jaymoskingdoms.hunter_ward.desc": "A ward on yourself that soaks a few blows for half a minute. Wait: 40 seconds. Costs a little wind.",
+  "classtree.jaymoskingdoms.hunter_glyph": "Snaring glyph",
+  "classtree.jaymoskingdoms.hunter_glyph.desc": "Lay a glyph on the ground ahead. The first foe to step on it is rooted for a few seconds. Two at once, each lasting 45 seconds. Wait: 8 seconds. Costs a little wind.",
+  "classtree.jaymoskingdoms.hunter_charm": "Calming charm",
+  "classtree.jaymoskingdoms.hunter_charm.desc": "Calm the beast or person you are looking at: it forgets its quarrel for 20 seconds. The dead, spirits, the cursed, corpse-eaters and brutes cannot be calmed. Wait: 20 seconds. Costs a little wind.",
+  "key.category.jaymoskingdoms.hunter_signs": "Jaymo's Hunter's Signs",
+  "key.jaymoskingdoms.sign_shove": "Sign: Shove",
+  "key.jaymoskingdoms.sign_flame": "Sign: Flame",
+  "key.jaymoskingdoms.sign_ward": "Sign: Ward",
+  "key.jaymoskingdoms.sign_glyph": "Sign: Snaring glyph",
+  "key.jaymoskingdoms.sign_charm": "Sign: Calming charm",
+  "message.jaymoskingdoms.hunter.winded": "Too hungry to make a sign.",
+  "message.jaymoskingdoms.hunter.no_charm": "Nothing here to calm.",
+  "gui.jaymoskingdoms.story.hint.320": "A Hunter's signs need no weapon: shove, flame, ward, snaring glyph and calming charm, each on its own number pad key.",
+  "gui.jaymoskingdoms.story.hint.321": "A calming charm works on beasts and on people, not on the dead, spirits or brutes.",
+  "gui.jaymoskingdoms.story.hint.322": "Lay a snaring glyph where a foe must walk. Each sign costs a wait and a little wind, so eat before a hunt."
+}

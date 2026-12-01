@@ -6,6 +6,7 @@ import com.jaymospowers.rig.RigForgeBlock;
 import com.jaymospowers.rig.RigFinish;
 import com.jaymospowers.rig.RigForgeEntity;
 import com.jaymospowers.rig.RigFrame;
+import com.jaymospowers.rig.RigTiers;
 import com.jaymospowers.rig.RigNet;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import com.jaymospowers.client.ui.FlatButton;
@@ -76,7 +77,9 @@ public class RigForgeScreen extends Screen {
 	/** The finish shown on the preview: the one worn, until another is picked. */
 	private int finish = -1;
 	private boolean turning;
-	private Button pieceButton, frameButton, build, paint;
+	private Button pieceButton, frameButton, build, paint, raise;
+	/** The Forge's tier line and its Raise button, from the top of the middle column. */
+	private static final int TIER_Y = 112, RAISE_Y = 124;
 
 	public RigForgeScreen(BlockPos pos, boolean octo) {
 		super(Component.translatable("screen.jaymospowers.rig_forge.title"));
@@ -156,6 +159,8 @@ public class RigForgeScreen extends Screen {
 		this.paint = addRenderableWidget(FlatButton.builder(Component.translatable("screen.jaymospowers.rig_forge.paint"), b -> send(true, false))
 			.bounds(left() + W - 8 - 64 - 4 - 64, by, 64, 14).build());
 		this.paint.setTooltip(UiStyle.tipOf(Component.translatable("screen.jaymospowers.rig_forge.paint_tip")));
+		this.raise = addRenderableWidget(FlatButton.builder(Component.empty(), b -> ClientPlayNetworking.send(new RigNet.ForgeRaise(this.pos)))
+			.bounds(mx, y + RAISE_Y, MIDDLE_W, 14).build());
 		labels();
 	}
 
@@ -397,6 +402,7 @@ public class RigForgeScreen extends Screen {
 		paints(graphics, mouseX, mouseY);
 		finishes(graphics, player, mouseX, mouseY);
 		cost(graphics, player);
+		tier(graphics, player);
 		RigForgeEntity forge = forge();
 		this.paint.active = forge != null && changed(forge);
 		super.extractRenderState(graphics, mouseX, mouseY, a);
@@ -577,6 +583,29 @@ public class RigForgeScreen extends Screen {
 		if (hovered >= 0) {
 			UiStyle.tip(graphics, this.font, Component.translatable("gui.jaymospowers.rig_finish." + RigFinish.NAMES[hovered] + ".deed"), mouseX, mouseY);
 		}
+	}
+
+	/** The Forge's tier ({@link RigTiers}), and the Raise button: what the next tier takes, against what you carry. */
+	private void tier(GuiGraphicsExtractor graphics, LocalPlayer player) {
+		RigForgeEntity forge = forge();
+		int tier = forge == null ? 1 : forge.tier();
+		int mx = middleX(), y = contentY();
+		UiStyle.line(graphics, this.font, Component.translatable("screen.jaymospowers.rig_forge.tier", tier, RigTiers.MAX_TIER), mx, y + TIER_Y,
+			MIDDLE_W, UiStyle.TEXT);
+		if (tier >= RigTiers.MAX_TIER) {
+			this.raise.setMessage(Component.translatable("screen.jaymospowers.rig_forge.raise_max"));
+			this.raise.setTooltip(null);
+			this.raise.active = false;
+			return;
+		}
+		RigTiers.Raise raise = RigTiers.raise(tier + 1);
+		int fed = forge == null ? 0 : forge.fed();
+		boolean enough = player.isCreative() || RigForgeBlock.points(player) + fed >= RigTiers.RAISE_POINTS
+			&& RigForgeBlock.count(player, raise.first()) >= raise.firstCount() && RigForgeBlock.count(player, raise.second()) >= raise.secondCount();
+		this.raise.setMessage(Component.translatable("screen.jaymospowers.rig_forge.raise", tier + 1));
+		this.raise.setTooltip(UiStyle.tipOf(Component.translatable("screen.jaymospowers.rig_forge.raise_tip", RigTiers.RAISE_POINTS,
+			raise.firstCount(), new ItemStack(raise.first()).getHoverName(), raise.secondCount(), new ItemStack(raise.second()).getHoverName())));
+		this.raise.active = enough;
 	}
 
 	/** What the build takes, each against what you carry (salvage points count what is fed into the Forge); free in creative. */
