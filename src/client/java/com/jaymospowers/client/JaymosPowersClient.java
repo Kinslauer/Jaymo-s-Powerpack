@@ -303,6 +303,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.combat.BlowTooltips.init();
 		JeiCheats.init();
 		EmfCompat.init();
+		com.jaymospowers.client.compat.FreshAnimationsEnderman.init();
 		MountClimbPose.init();
 		SeatSteps.init();
 		com.jaymospowers.client.armory.TaczFirstPerson.init();
