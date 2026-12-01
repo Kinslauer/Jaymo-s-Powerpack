@@ -9,4 +9,8 @@
   with each roll (RagdollRig.sideUp/tie), not a coin toss on every jostle; the server picks the same side.
 - RagdollPose.limbDirection and lying() hand a body's leg and head directions to models that aren't the game's (Jaymo's
   Powers' dinosaurs). All ten dinosaurs are tagged ragdoll_quadruped.
+- Corpse paint (rot, bare bone, char, frost, roast, skinned hide) can now be put on a skin drawn without the game's
+  model parts (Dressed.texture(state, texture)); a belly cut and gutted ribs still need a model's trunk and aren't.
+- Gib chunks can come from a body's own renderer when it has no model parts to cut (GibRenderer.Chunk and
+  CHUNK_SOURCES); Jaymo's Powers' dinosaurs use it.
 - Built; not played.

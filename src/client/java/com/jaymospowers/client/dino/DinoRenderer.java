@@ -103,7 +103,10 @@ public class DinoRenderer extends EntityRenderer<Dinosaur, DinoRenderer.State> {
          int light = state.lightCoords;
          int overlay = state.overlay;
          collector.submitCustomGeometry(
-            ps, RenderTypes.entityCutout(entry.skin), (pose, buffer) -> DinoModels.draw(entry.model, bones, pose, buffer, -1, overlay, light)
+            ps,
+            // a corpse's rot, bare bone, char or frost painted on its skin (Jaymo's Kitchen's corpses)
+            RenderTypes.entityCutout(com.jaymoskitchen.client.corpse.Dressed.texture(state, entry.skin)),
+            (pose, buffer) -> DinoModels.draw(entry.model, bones, pose, buffer, -1, overlay, light)
          );
          ps.popPose();
       }
