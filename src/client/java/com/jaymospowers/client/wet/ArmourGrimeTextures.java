@@ -72,9 +72,14 @@ public final class ArmourGrimeTextures {
 	private static @Nullable Mask armourDust, armourMud, itemDust, itemMud, bodyDust, bodyMud;
 	/** (0.20.41) The blood masks: armour sheet, item icon, body skin. */
 	private static @Nullable Mask armourBlood, itemBlood, bodyBlood;
-	/** (0.20.41) Blood's steps of wetness (fresh to dried), how much of the mask's order soaked blood reaches, and how strong it is. */
+	/**
+	 * (0.20.41) Blood's steps of wetness (fresh to dried), how much of the mask's order soaked blood reaches, and how strong it is.
+	 * Andy: the gore "isn't readable": soaked through, a body was red from head to belt (the whole mask at the top step) and its
+	 * cuts, stumps and clothes were lost under it. Now the most a body takes is about seven pixels in eight of the mask, half
+	 * soaked about a third of it (was three quarters), and its edges let more of the cloth through.
+	 */
 	static final int DRY_STEPS = 2;
-	static final float MOST_BLOOD = 0.85F, BLOOD_EDGE = 0.6F, BLOOD_HEART = 0.95F;
+	static final float MOST_BLOOD = 0.6F, BLOOD_EDGE = 0.5F, BLOOD_HEART = 0.92F;
 	/** (0.20.41) Dried blood is this dark a share of the fresh colour, and this much browner. */
 	static final float DRIED = 0.5F;
 	static final int DRIED_TOWARD = 0x3B1E12;
