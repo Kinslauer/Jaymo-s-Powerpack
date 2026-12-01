@@ -13,6 +13,9 @@ kanban-plugin: board
 - [ ] [[Inbox/evenfall-2-drift|evenfall-2-drift]] · for 💻 Odysseus · open
 - [ ] [[Inbox/evenfall-3-cloud-floor|evenfall-3-cloud-floor]] · for 💻 Odysseus · open
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
+- [ ] [[Inbox/black-panther-r7|black-panther-r7]] · for 💻 Odysseus · open
+- [ ] [[Inbox/black-panther-p9|black-panther-p9]] · for 💻 Odysseus · open
+- [ ] [[Inbox/black-panther-k6|black-panther-k6]] · for 💻 Odysseus · open
 
 
 ## Being built
@@ -27,10 +30,7 @@ kanban-plugin: board
 ## Needs Andy
 
 - [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for ☁️ Cloud · blocked
-- [ ] [[Inbox/black-panther-k6|black-panther-k6]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/black-panther-k7|black-panther-k7]] · for 💻 Odysseus · blocked
-- [ ] [[Inbox/black-panther-p9|black-panther-p9]] · for 💻 Odysseus · blocked
-- [ ] [[Inbox/black-panther-r7|black-panther-r7]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/evenfall-4-halcyon|evenfall-4-halcyon]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
 - [ ] [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]] · 💻 Odysseus · stalled
