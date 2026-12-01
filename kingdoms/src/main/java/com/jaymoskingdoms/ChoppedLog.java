@@ -51,7 +51,8 @@ import org.jspecify.annotations.Nullable;
 public final class ChoppedLog extends BaseEntityBlock {
 	/** The most chops one log takes before it's cut through ({@link Trees#chop}). */
 	public static final int MOST = 12;
-	public static final IntegerProperty CHOPS = IntegerProperty.create("chops", 1, MOST);
+	/** Chops cut into it; 0 for a log only clawed ({@link #claw}), not cut at all. */
+	public static final IntegerProperty CHOPS = IntegerProperty.create("chops", 0, MOST);
 	public static final EnumProperty<Direction.Axis> AXIS = RotatedPillarBlock.AXIS;
 	/** Cut clean through: it no longer joins the trunk above to the one below ({@link Trees#chop}). */
 	public static final BooleanProperty THROUGH = BooleanProperty.create("through");
@@ -121,6 +122,38 @@ public final class ChoppedLog extends BaseEntityBlock {
 		}
 	}
 
+	/** How many cells claws may take from one log before it's left alone (a few rakes, never a cut). */
+	static final int MOST_CLAWED = 200;
+
+	/**
+	 * A beast rakes its claws down (or across) side {@code face} of the log at {@code pos} ({@link WoodVolume#gash}): a
+	 * whole log becomes a chopped one with no chops, so it's still whole to the axe and the tree, only marked. False if
+	 * nothing was taken (no log there, or it's marked enough already).
+	 */
+	static boolean claw(Level level, BlockPos pos, Direction face, boolean vertical, long seed) {
+		BlockState state = level.getBlockState(pos);
+		if (!state.is(BLOCK)) {
+			if (!state.is(net.minecraft.tags.BlockTags.LOGS)) {
+				return false;
+			}
+			Direction.Axis axis = state.hasProperty(AXIS) ? state.getValue(AXIS) : Direction.Axis.Y;
+			level.setBlock(pos, BLOCK.defaultBlockState().setValue(CHOPS, 0).setValue(AXIS, axis), Block.UPDATE_ALL);
+			if (level.getBlockEntity(pos) instanceof Entity e) {
+				e.log = state;
+			} else {
+				return false;
+			}
+		}
+		if (!(level.getBlockEntity(pos) instanceof Entity e) || WoodVolume.SIZE - e.wood.count() >= MOST_CLAWED
+			|| e.wood.gash(face, vertical, seed) == 0) {
+			return false;
+		}
+		e.setChanged();
+		BlockState now = level.getBlockState(pos);
+		level.sendBlockUpdated(pos, now, now, Block.UPDATE_ALL);
+		return true;
+	}
+
 	/** The chops in the log at {@code pos} (0 for a whole one). */
 	static int chops(BlockState state) {
 		return state.is(BLOCK) ? state.getValue(CHOPS) : 0;
@@ -159,7 +192,10 @@ public final class ChoppedLog extends BaseEntityBlock {
 	/** A half-cut tree is a danger to whoever walks under it: watched again after a restart ({@link Felling#remember}). */
 	@Override
 	protected void randomTick(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos, net.minecraft.util.RandomSource random) {
-		Felling.remember(level, pos);
+		// (a log only clawed isn't cut at all)
+		if (state.getValue(CHOPS) > 0) {
+			Felling.remember(level, pos);
+		}
 	}
 
 	@Override
