@@ -1,6 +1,7 @@
 package com.jaymospowers.client.power.web;
 
 import com.jaymospowers.power.web.WebCounter;
+import com.jaymospowers.power.web.WebSenseCue;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
@@ -20,6 +21,9 @@ import net.minecraft.world.phys.Vec3;
  *
  * <p>(0.11.32) And your own screen's edges flash white as the window opens, then glow faintly in time with the bolts
  * until it shuts (any camera): you can counter now.
+ *
+ * <p>(Black Panther port, row A3) The bolts also flash for the danger sense's tingle ({@link WebSenseCue}), just before a
+ * blow lands, and your screen's edges give one quick gold flare: dodge now.
  */
 final class WebSenseBolts {
 	/** Pale gold, and how faint it is at its brightest (alpha 0-255). */
@@ -39,6 +43,8 @@ final class WebSenseBolts {
 	private static final int EDGE_ALPHA = 170;
 	private static final float EDGE_FLARE_TICKS = 6.0F, EDGE_GLOW = 0.35F, EDGE_DEPTH = 0.22F;
 	private static final int EDGE_STEPS = 10;
+	/** The tingle's gold edge flare (ticks). */
+	private static final float CUE_FLARE_TICKS = 5.0F;
 
 	private WebSenseBolts() {
 	}
@@ -64,7 +70,7 @@ final class WebSenseBolts {
 		Vec3 camera = context.levelState().cameraRenderState.pos;
 		float width = minecraft.gameRenderer.gameRenderState().windowRenderState.appropriateLineWidth * 1.2F;
 		for (Player player : level.players()) {
-			float t = WebCounter.sensing(player, partialTick);
+			float t = sensed(player, partialTick);
 			if (t < 0.0F || player.isInvisible() || player == minecraft.player && minecraft.options.getCameraType().isFirstPerson()) {
 				continue;
 			}
@@ -105,11 +111,16 @@ final class WebSenseBolts {
 	/** First person: your own bolts, at the top of the screen. */
 	static void renderHud(GuiGraphicsExtractor graphics, Player player) {
 		Minecraft minecraft = Minecraft.getInstance();
-		float t = WebCounter.sensing(player, minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false));
-		if (t >= 0.0F) {
+		float partialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+		float counter = WebCounter.sensing(player, partialTick);
+		float t = sensed(player, partialTick);
+		if (counter >= 0.0F) {
 			// a white flare as it opens, then a faint glow in time with the bolts
-			float flare = t < EDGE_FLARE_TICKS ? 1.0F - t / EDGE_FLARE_TICKS : 0.0F;
-			edges(graphics, Math.max(flare, EDGE_GLOW * flash(t)));
+			float flare = counter < EDGE_FLARE_TICKS ? 1.0F - counter / EDGE_FLARE_TICKS : 0.0F;
+			edges(graphics, Math.max(flare, EDGE_GLOW * flash(counter)), 0xFFFFFF);
+		} else if (t >= 0.0F) {
+			// the tingle: one quick gold flare
+			edges(graphics, t < CUE_FLARE_TICKS ? 1.0F - t / CUE_FLARE_TICKS : 0.0F, RGB);
 		}
 		if (!minecraft.options.getCameraType().isFirstPerson()) {
 			return;
@@ -130,10 +141,18 @@ final class WebSenseBolts {
 				graphics.fill(px, y + i, px + 1, y + i + 1, color);
 			}
 		}
-	}
-
-	/** A white frame round the screen's edges, soft towards the middle, {@code strength} 0-1. */
-	private static void edges(GuiGraphicsExtractor graphics, float strength) {
+	}
+
+
+
+	/** The counter window's ticks in, else the danger sense's tingle's, else -1. */
+	private static float sensed(Player player, float partialTick) {
+		float t = WebCounter.sensing(player, partialTick);
+		return t >= 0.0F ? t : WebSenseCue.cueing(player, partialTick);
+	}
+
+	/** A frame round the screen's edges in {@code rgb}, soft towards the middle, {@code strength} 0-1. */
+	private static void edges(GuiGraphicsExtractor graphics, float strength, int rgb) {
 		int alpha = Math.round(EDGE_ALPHA * Mth.clamp(strength, 0.0F, 1.0F));
 		if (alpha <= 2) {
 			return;
@@ -145,7 +164,7 @@ final class WebSenseBolts {
 			if (a <= 0) {
 				break;
 			}
-			int c = ARGB.color(a, 0xFFFFFF);
+			int c = ARGB.color(a, rgb);
 			int o = i * step;
 			graphics.fill(o, o, width - o, o + step, c);
 			graphics.fill(o, height - o - step, width - o, height - o, c);

@@ -632,5 +632,7 @@ public final class FallingStars {
 		}
 		// (0.18.122) and one in StarReaders.ONE_IN draws a star-reader, a day or so later
 		StarReaders.crater(level, at);
+		// and the caves under it may draw a wild crater spider
+		com.jaymospowers.power.web.CraterSpider.fallen(level, at);
 	}
 }

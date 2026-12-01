@@ -36,9 +36,11 @@ import net.minecraft.world.phys.Vec3;
  * airborne on a swing web (from your position each tick: movement is client-authoritative), and once you've swung
  * {@link #ASCEND_DISTANCE} blocks with every ability mastered, the power ascends.
  *
- * <p>Spider-Sense grows with the power: hits miss you entirely, with a quick sidestep, as many as you have sense
- * charges ({@link #senseCharges}: one at the start, more as abilities unlock, {@link #DODGE_CHARGES} once ascended),
- * each charge back after {@link #DODGE_COOLDOWN} ticks. Right after a dodge, right click counters ({@link WebCounter}).
+ * <p>Spider-Sense grows with the power. (Black Panther port, row A3) It no longer dodges for you: a tingle just before a
+ * blow lands opens a short window ({@link WebSenseCue}); dodge in it and the blow misses, with a quick sidestep, as many
+ * times as you have sense charges ({@link #senseCharges}: one at the start, more as abilities unlock, {@link #DODGE_CHARGES}
+ * once ascended), each charge back after {@link #DODGE_COOLDOWN} ticks. Right after a slip, right click counters
+ * ({@link WebCounter}). A blow you didn't dodge for lands.
  * Ascended, creatures about to hurt you are outlined red on your screen too (the server tells your client which ones;
  * the client adds swelling creepers and drawn bows). The ascended ability is <b>Web Strike</b> (the ultimate key): zip
  * to whatever's under the crosshair and kick it.
@@ -103,6 +105,7 @@ public final class WebAscension {
 	static void register() {
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register(WebAscension::allowDamage);
 		WebCounter.register();
+		WebSenseCue.register();
 	}
 
 	/** Sense charges (dodges held at once): they grow with the power, to the most once it's ascended. */
@@ -201,14 +204,23 @@ public final class WebAscension {
 		live.sensing = !ids.isEmpty();
 	}
 
-	/** The first hit every so often never lands: a tingle, and you're already a step to the side. */
+	/** A blow landing while the sense's window is taken ({@link WebSenseCue#slipping}) misses: you're already a step to the side. */
 	private static boolean allowDamage(LivingEntity entity, DamageSource source, float amount) {
-		if (!(entity instanceof ServerPlayer player) || !Powers.has(player, WebPower.INSTANCE)) {
+		if (!(entity instanceof ServerPlayer player) || !Powers.has(player, WebPower.INSTANCE) || amount <= 0.0F || !WebSenseCue.slipping(player)) {
 			return true;
 		}
+		return !slip(player, source, true);
+	}
+
+	/**
+	 * The slip: if a sense charge is free, the blow misses, the counter opens, and (with {@code step}) a sidestep square to it.
+	 * Returns whether it slipped. Called for a blow in a taken window, and for one the dodge itself made miss
+	 * ({@link WebSenseCue}, with no step: the dodge is already moving you).
+	 */
+	static boolean slip(ServerPlayer player, DamageSource source, boolean step) {
 		Entity attacker = source.getEntity() != null ? source.getEntity() : source.getDirectEntity();
-		if (attacker == null || attacker == player || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || amount <= 0.0F) {
-			return true;
+		if (attacker == null || attacker == player || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+			return false;
 		}
 		Live live = live(player);
 		ServerLevel level = player.level();
@@ -221,7 +233,7 @@ public final class WebAscension {
 			}
 		}
 		if (charge < 0) {
-			return true;
+			return false;
 		}
 		live.dodgeReadyAt[charge] = now + DODGE_COOLDOWN;
 		WebCounter.opened(player, attacker, source.getDirectEntity());
@@ -243,11 +255,13 @@ public final class WebAscension {
 			default -> side.scale(DODGE_SIDESTEP).add(flat.scale(DODGE_SIDESTEP * 0.3)).add(0.0, DODGE_HOP, 0.0);
 		};
 		WebPower.pose(player, kind, sideSign);
-		ServerPlayNetworking.send(player, new WebNet.Nudge(velocity));
+		if (step) {
+			ServerPlayNetworking.send(player, new WebNet.Nudge(velocity));
+		}
 		level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.0F, 1.9F);
 		level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.0F, 2.0F);
 		level.sendParticles(ParticleTypes.ENCHANTED_HIT, player.getX(), player.getEyeY(), player.getZ(), 10, 0.3, 0.3, 0.3, 0.1);
-		return false;
+		return true;
 	}
 
 	// ---- Web Strike --------------------------------------------------------------------------------------------------
