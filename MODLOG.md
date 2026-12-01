@@ -10588,3 +10588,11 @@ A move started right after a parry keeps half its wind-up (or starts half charge
 - **Round shields** thrown with the shield-up throw (ShieldMoves) strike up to 5 foes at a full charge (was 3).
 - Classes: `HellfireChainsItem` (new), `Lash`, `Armory`, `ZFighterDemonThrone`, `ShieldMoves`; client `LashRenderer`. Lang `black-panther-r6.json`.
 - Built; not played.
+
+## 0.29.66 (2026-12-01): cyclebow - a three-bolt repeating crossbow and its cartridge (#2519)
+
+- **Cyclebow** (new model: recurved prod, round banded drum, cocking lever, trigger, cartridge): a one-handed crossbow holding three bolts of any kind, plain or oiled. Use it with bolts in your pack to load one at a time (the bolt in your other hand first, else the first in the pack; each one leaves the pack); the third spans the string. Use a spanned one to loose the first bolt loaded, as its own bolt with its own effect and oil, and the drum turns the next round. Sneak (or have no bolts left) to span a part-loaded gun on its one or two. Each move waits out its animation (`Cyclebow` tuning: speed 2.9, spread 1.5). Held bolts show in the tooltip, in the order they fire.
+- **Cartridge**: a clip of three bolts in a set order. Use it to put one bolt in (same choice of source, so the order is yours); sneak to take them out. Full, in the off hand, it loads an empty cyclebow at once and spans it.
+- **Made**: the cartridge in the grid (`recipe/armory/cyclebow_cartridge.json`: iron, copper, leather); the cyclebow at the Alchemical Forge from a heavy crossbow with 6 iron ingots, 4 copper ingots, 2 string and 2 redstone from the pack (a new fusion; the fumes tell as with the others).
+- **Client**: `GunState.Cycle`, a `move` controller in `GunAnimatable` plays the load, span, fire and cartridge animations the server sends (`Cyclebow.MOVED`), and the held pose follows what is in the drum. New animations `span_1`, `span_2`; new cartridge icon, model and item definition.
+- New components `cyclebow_load`, `cyclebow_clip`; attachment `cyclebow_move`. Built; not played (the animations, the held view and the shot were not seen in game).
