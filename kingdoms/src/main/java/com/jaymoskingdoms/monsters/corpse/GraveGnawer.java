@@ -56,8 +56,8 @@ import org.jspecify.annotations.Nullable;
  */
 public class GraveGnawer extends Monster implements GeoEntity {
 	// ---- tuning ----
-	static final double HEALTH = 18.0, SPEED = 0.3, DAMAGE = 4.0, ARMOR = 2.0, FOLLOW = 32.0;
-	static final double LEADER_HEALTH = 36.0, LEADER_DAMAGE = 6.0, LEADER_ARMOR = 5.0;
+	static final double HEALTH = 12.0, SPEED = 0.3, DAMAGE = 3.0, ARMOR = 0.0, FOLLOW = 32.0;
+	static final double LEADER_HEALTH = 24.0, LEADER_DAMAGE = 4.0, LEADER_ARMOR = 3.0, LEADER_KNOCKBACK_RESIST = 0.2;
 	/** Its leap: how high it throws itself (vanilla's leap, from up to its reach). */
 	static final float LEAP_RISE = 0.4F;
 	/** Hurt, it calls the pack within this far onto whoever hurt it; without a fight, it keeps within this far of its leader. */
@@ -90,7 +90,7 @@ public class GraveGnawer extends Monster implements GeoEntity {
 	public static AttributeSupplier.Builder createAttributes(boolean leader) {
 		return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, leader ? LEADER_HEALTH : HEALTH).add(Attributes.MOVEMENT_SPEED, SPEED)
 			.add(Attributes.ATTACK_DAMAGE, leader ? LEADER_DAMAGE : DAMAGE).add(Attributes.ARMOR, leader ? LEADER_ARMOR : ARMOR)
-			.add(Attributes.FOLLOW_RANGE, FOLLOW).add(Attributes.KNOCKBACK_RESISTANCE, leader ? 0.4 : 0.0);
+			.add(Attributes.FOLLOW_RANGE, FOLLOW).add(Attributes.KNOCKBACK_RESISTANCE, leader ? LEADER_KNOCKBACK_RESIST : 0.0);
 	}
 
 	/** Out at night on open ground (the monsters' rules, under the sky). */
@@ -165,7 +165,7 @@ public class GraveGnawer extends Monster implements GeoEntity {
 			}
 			if (this.tickCount % 8 == 0) {
 				level.playSound(null, this.blockPosition(), SoundEvents.SKELETON_STEP, this.getSoundSource(), 0.8F, 0.5F + this.random.nextFloat() * 0.3F);
-				level.sendParticles(PowersCompat.blood(0x4A1A12, 1.0F), this.getX(), this.getY() + 0.4, this.getZ(), 3, 0.3, 0.2, 0.3, 0.0);
+				level.sendParticles(PowersCompat.blood(0x4A1A12, 1.0F), this.getX(), this.getY() + 0.2, this.getZ(), 3, 0.15, 0.1, 0.15, 0.0);
 			}
 			if (--this.knitTicks == 0) {
 				this.entityData.set(KNITTING, false);

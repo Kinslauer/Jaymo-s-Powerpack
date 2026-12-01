@@ -14,15 +14,17 @@ import net.minecraft.client.renderer.entity.EntityRenderers;
  * isn't drawn. The nest and the old bones are plain block models (models/block/, cut out by their render_type).
  */
 public final class CorpseEatersClient {
-	/** Shadows (blocks), each drawn at its model's size. */
-	static final float GNAWER_SHADOW = 0.5F, LEADER_SHADOW = 0.7F, BLOATED_SHADOW = 0.6F, BRUTE_SHADOW = 1.2F, BURROWER_SHADOW = 0.5F;
+	/** The gnawers (and their leader) are drawn at half their model's size, matching their halved bodies. */
+	static final float GNAWER_SCALE = 0.5F;
+	/** Shadows (blocks), each drawn at its mob's drawn size. */
+	static final float GNAWER_SHADOW = 0.25F, LEADER_SHADOW = 0.35F, BLOATED_SHADOW = 0.6F, BRUTE_SHADOW = 1.2F, BURROWER_SHADOW = 0.5F;
 
 	private CorpseEatersClient() {
 	}
 
 	public static void register() {
-		EntityRenderers.register(CorpseEaters.GRAVE_GNAWER, context -> new InhabitantRenderer<GraveGnawer>(context, "grave_gnawer", 1.0F, GNAWER_SHADOW, "head"));
-		EntityRenderers.register(CorpseEaters.GRAVE_GNAWER_LEADER, context -> new InhabitantRenderer<GraveGnawer>(context, "grave_gnawer_leader", 1.0F,
+		EntityRenderers.register(CorpseEaters.GRAVE_GNAWER, context -> new InhabitantRenderer<GraveGnawer>(context, "grave_gnawer", GNAWER_SCALE, GNAWER_SHADOW, "head"));
+		EntityRenderers.register(CorpseEaters.GRAVE_GNAWER_LEADER, context -> new InhabitantRenderer<GraveGnawer>(context, "grave_gnawer_leader", GNAWER_SCALE,
 			LEADER_SHADOW, "head"));
 		EntityRenderers.register(CorpseEaters.BLOATED_DEAD, context -> new InhabitantRenderer<BloatedDead>(context, "bloated_dead", 1.0F, BLOATED_SHADOW, "head"));
 		EntityRenderers.register(CorpseEaters.BLOATED_DEAD_SPINED, context -> new InhabitantRenderer<BloatedDead>(context, "bloated_dead_spined", 1.0F,
