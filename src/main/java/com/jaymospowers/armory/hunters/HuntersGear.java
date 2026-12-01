@@ -55,6 +55,8 @@ import net.minecraft.world.item.ItemStack;
 public final class HuntersGear {
 	// ---- tuning (per piece worn) ----
 	public static final int CHECK_TICKS = 5;
+	/** Iron ingots Kingdoms' knight's barding takes at the Smithing Anvil. */
+	public static final int KNIGHT_BARDING_INGOTS = 9;
 	/** Leathers: the share of walking speed added, and the share cut off how far mobs notice. */
 	public static final double LEATHER_SPEED = 0.025;
 	public static final double LEATHER_QUIET = 0.05;
@@ -134,6 +136,12 @@ public final class HuntersGear {
 			// (armour/<metal>/<piece>: the piece is the blueprint's shape, as for iron armour)
 			out.add(new Forging.Option("armour/hunters_mail/" + HunterSet.NAMES[i], new ItemStack(HunterSet.MAIL.pieces[i]),
 				Molten.IRON, ArmourForging.INGOTS[i], Forging.hitsFor(ArmourForging.INGOTS[i])));
+		}
+		// Kingdoms' knight's barding (found by id; nothing to forge without Kingdoms): the most one anvil holds
+		Item knight = BuiltInRegistries.ITEM.getOptional(Identifier.fromNamespaceAndPath("jaymoskingdoms", "knight_barding")).orElse(null);
+		if (knight != null) {
+			out.add(new Forging.Option("barding/knight_barding/iron", new ItemStack(knight), Molten.IRON, KNIGHT_BARDING_INGOTS,
+				Forging.hitsFor(KNIGHT_BARDING_INGOTS)));
 		}
 		return out;
 	}
