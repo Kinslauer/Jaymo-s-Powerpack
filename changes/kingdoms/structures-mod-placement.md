@@ -13,9 +13,16 @@
     lived in.
   - **Shrines**: the mossy chick statues are harvest shrines, only within about 100 blocks of a farm's fields, and only one in four.
   - The Nether pit and End ship keep their own placement for now.
+- **Inside the buildings** (`StructuresModSites`, added to each Structures piece as it places, their files untouched):
+  - The tree swings come without their wild wolves (they'd be at the family's sheep), and the acacia swing's starter
+    bonus chest is an ordinary house chest.
+  - The silverfish keep is a Stormborn tomb now: its zombie spawners raise draugr, its skeleton spawners silver skeletons,
+    and a sleeping Skeleton Lord stands in the middle of its top floor.
+  - The illager fort's pillager and vindicator spawners are gone; two illagers stand where each one was and stay, so the
+    fort is held, not a mob farm.
 - `PlacementReasons`: four new rules (`shrines_by_fields`, `lairs_apart`, `holds_apart`, `sieges_by_holds`) and thinning
   (`thin_quarter` / `thin_third` / `thin_half`, a seed-and-chunk roll that leaves the structure's own layout alone).
 - Fix: the five old-age ruins (anvil, court, deep, pillared, truth) wrote their stone golem's spawn as `minCount`/`maxCount`,
   which 26.3 rejects ("No key count"), so the game refused Kingdoms' worldgen data. Now `count`.
 - Tested: a Kingdoms dev server boots with both jars, no data errors, and the start-up log lists no Structures building without
-  a reason; `locate` finds the cottage and trading house. Not played. Structures+'s nine buildings get their own pick list next.
+  a reason; `locate` finds the cottage and trading house (before the inside changes, which are built but not run). Not played. Structures+'s nine buildings get their own pick list next.
