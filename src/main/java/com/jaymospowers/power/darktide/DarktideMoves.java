@@ -30,6 +30,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.component.SwingAnimation;
@@ -248,9 +249,12 @@ final class DarktideMoves {
 			return;
 		}
 		ServerLevel level = player.level();
-		live.strikeStart = level.getGameTime();
+		// straight out of a parry (the special cancel) the charge starts part built: the blade or fist is already halfway back
+		int built = Math.round(DarktideMove.CHARGE_FULL_TICKS * (1.0F - com.jaymospowers.combat.Tempo.specialCancel(player)));
+		live.strikeStart = level.getGameTime() - built;
 		boolean fist = DarktideWeapons.kit(player) == DarktideWeapons.Kit.UNARMED;
-		DarktideMove.play(player, DarktideMove.CHARGE, DarktideMove.CHARGE_HOLD_MAX, fist ? DarktideMove.CHARGE_FIST : DarktideMove.CHARGE_BLADE);
+		player.setAttached(DarktideState.MOVE, new DarktideState.Move(DarktideMove.CHARGE, live.strikeStart, DarktideMove.CHARGE_HOLD_MAX,
+			fist ? DarktideMove.CHARGE_FIST : DarktideMove.CHARGE_BLADE));
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_GENERIC.value(), SoundSource.PLAYERS, 0.6F, 0.7F);
 	}
 
@@ -414,8 +418,10 @@ final class DarktideMoves {
 		boolean spring = DarktidePower.springTide(player);
 		Vec3 eye = player.getEyePosition();
 		Vec3 end = eye.add(player.getLookAngle().scale(range));
-		BlockHitResult hit = level.clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, player));
-		Vec3 to = destination(player, level, hit);
+		// aimed at one of your own risen shadows: you trade places with it, anywhere (the shadow is the shade)
+		Mob swap = DarktideTide.aimedRisen(player, range);
+		Vec3 to = swap != null ? swap.position()
+			: destination(player, level, level.clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, player)));
 		if (to == null) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.darktide.no_shadow").withStyle(ChatFormatting.GRAY));
 			return;
@@ -424,21 +430,27 @@ final class DarktideMoves {
 		if (!DarktideFlow.wet(player) && !DarktidePower.spend(player, UNDERTOW_FLOW)) {
 			return;
 		}
-		live.undertow = new DarktideLive.Undertow(to, level.getGameTime() + UNDERTOW_DELAY);
+		// straight out of a parry (the special cancel) you go under in half the time
+		int delay = Math.round(UNDERTOW_DELAY * com.jaymospowers.combat.Tempo.specialCancel(player));
+		live.undertow = new DarktideLive.Undertow(to, level.getGameTime() + delay);
+		if (swap != null) {
+			live.undertow.swap = swap.getId();
+			live.undertow.from = player.position();
+		}
 		if (spring) {
 			for (LivingEntity near : around(player, player.getBoundingBox().inflate(AbilityPower.size(player, UNDERTOW_DRAG_RADIUS), 1.0, AbilityPower.size(player, UNDERTOW_DRAG_RADIUS)))) {
 				live.undertow.dragged.add(near.getId());
 				com.jaymospowers.core.trials.PowerTrials.count(player, "darktide.undertow", 1);
-				DarktideStatus.stun(near, UNDERTOW_DELAY + 10);
-				DarktideLooks.pool(level, near.position(), DarktideLooks.BODY_POOL * 0.8F, UNDERTOW_DELAY + 12);
+				DarktideStatus.stun(near, delay + 10);
+				DarktideLooks.pool(level, near.position(), DarktideLooks.BODY_POOL * 0.8F, delay + 12);
 			}
 		}
-		DarktideMove.play(player, DarktideMove.SINK, UNDERTOW_DELAY, 0);
+		DarktideMove.play(player, DarktideMove.SINK, delay, 0);
 		// a pool opens under you and another where you'll rise, and a shadow runs over the ground between them
-		DarktideLooks.pool(level, player.position(), DarktideLooks.BODY_POOL, UNDERTOW_DELAY + 14);
-		DarktideLooks.pool(level, to, DarktideLooks.BODY_POOL, UNDERTOW_DELAY + 24);
+		DarktideLooks.pool(level, player.position(), DarktideLooks.BODY_POOL, delay + 14);
+		DarktideLooks.pool(level, to, DarktideLooks.BODY_POOL, delay + 24);
 		MagicFx.stroke(level, player.position().add(0.0, 0.08, 0.0), to.add(0.0, 0.08, 0.0), null, DarktideLooks.BLADE_STROKE, DarktideLooks.INK,
-			UNDERTOW_DELAY + 8);
+			delay + 8);
 		DarktideLooks.ink(level, player.position().add(0.0, 0.3, 0.0), 8, 0.3);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_SPLASH, SoundSource.PLAYERS, 0.8F, 0.7F);
 		DarktidePower.cooldown(player, DarktideState.UNDERTOW, UNDERTOW_COOLDOWN);
@@ -481,6 +493,14 @@ final class DarktideMoves {
 	private static void surface(ServerPlayer player, DarktideLive.Undertow undertow) {
 		ServerLevel level = player.level();
 		Vec3 to = undertow.to;
+		if (undertow.swap >= 0 && undertow.from != null && level.getEntity(undertow.swap) instanceof Mob swapped && swapped.isAlive()) {
+			// you come up where the shadow stands now, and it comes up where you went under
+			to = swapped.position();
+			swapped.snapTo(undertow.from.x, undertow.from.y, undertow.from.z);
+			swapped.getNavigation().stop();
+			swapped.resetFallDistance();
+			DarktideLooks.ink(level, undertow.from.add(0.0, 0.5, 0.0), 8, 0.3);
+		}
 		player.teleportTo(level, to.x, to.y, to.z, Set.of(), player.getYRot(), player.getXRot(), false);
 		// out in a burst of spray
 		DarktideLooks.spray(level, to, (float) (Fate.isAscended(player) ? AbilityPower.size(player, UNDERTOW_SURFACE_RADIUS_MASTERED) : AbilityPower.size(player, UNDERTOW_SURFACE_RADIUS)) + 0.5F);

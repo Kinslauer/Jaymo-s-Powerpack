@@ -758,8 +758,8 @@ public final class RigOcto {
 		}
 	}
 
-	/** A shot batted back the way it came: at whoever sent it, else straight away from you. */
-	private static void reflect(ServerPlayer player, Projectile p) {
+	/** A shot batted back the way it came: at whoever sent it, else straight away from you (the hex guard's too, {@link RigHex}). */
+	static void reflect(ServerPlayer player, Projectile p) {
 		Entity shooter = p.getOwner();
 		Vec3 dir = shooter != null && shooter.isAlive() ? shooter.position().add(0.0, shooter.getBbHeight() * 0.6, 0.0).subtract(p.position())
 			: p.position().subtract(player.position().add(0.0, 1.0, 0.0));

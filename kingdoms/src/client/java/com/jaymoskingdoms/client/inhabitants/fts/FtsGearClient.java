@@ -25,6 +25,9 @@ final class FtsGearClient {
 		GeoWeaponModel.init();
 		set("diabolium_armor", FtsGear.DIABOLIUM_HELMET, FtsGear.DIABOLIUM_CHEST, FtsGear.DIABOLIUM_LEGGINGS, FtsGear.DIABOLIUM_BOOTS);
 		set("crust_armor", FtsGear.CRUST_HELMET, FtsGear.CRUST_CHEST, FtsGear.CRUST_LEGGINGS);
+		// the plague doctor's outfit, leather and netherite grade (our own models, matching the mask)
+		set("plague_doctor_armor", com.jaymoskingdoms.inhabitants.fts.PlagueOutfit.LEATHER);
+		set("plague_doctor_armor_netherite", com.jaymoskingdoms.inhabitants.fts.PlagueOutfit.NETHERITE);
 	}
 
 	/** One model for the whole set: GeckoLib draws the bones of the slot being worn. */

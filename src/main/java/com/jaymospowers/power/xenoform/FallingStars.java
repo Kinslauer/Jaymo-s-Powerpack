@@ -605,20 +605,30 @@ public final class FallingStars {
 		BlockPos ground = BlockPos.containing(to).below();
 		BlockPos seat = ground.below(WebCraterFeature.DEPTH - 1);
 		boolean carved = WebCraterFeature.carve(level, level.getRandom(), ground, false);
+		// (after Dread, one in WebHive.ONE_IN is a symbiote hive's seed, not a star)
+		boolean hive = com.jaymospowers.power.web.WebHive.rolls(level);
 		if (carved && WebPower.GOO != null && level.getBlockState(seat).is(WebPower.GOO)) {
 			// the crater's heart is where the goo would sit: the star instead
-			starAt(level, seat);
+			heartAt(level, seat, hive);
 			return;
 		}
 		// odd ground: just set it down on top
 		BlockPos.MutableBlockPos pos = ground.above().mutable();
 		for (int i = 0; i < 8 && pos.getY() > level.getMinY(); i++, pos.move(0, -1, 0)) {
 			if (level.getBlockState(pos.below()).isSolid() && (level.getBlockState(pos).isAir() || level.getBlockState(pos).canBeReplaced())) {
-				starAt(level, pos);
+				heartAt(level, pos, hive);
 				return;
 			}
 		}
-		starAt(level, ground);
+		heartAt(level, ground, hive);
+	}
+
+	private static void heartAt(ServerLevel level, BlockPos pos, boolean hive) {
+		if (hive) {
+			com.jaymospowers.power.web.WebHive.seed(level, pos);
+		} else {
+			starAt(level, pos);
+		}
 	}
 
 	/** (0.18.122) The star set in its crater; one in {@link XenoFinds#WRECK_ONE_IN} came down a wreck. */
@@ -632,5 +642,7 @@ public final class FallingStars {
 		}
 		// (0.18.122) and one in StarReaders.ONE_IN draws a star-reader, a day or so later
 		StarReaders.crater(level, at);
+		// and the caves under it may draw a wild crater spider
+		com.jaymospowers.power.web.CraterSpider.fallen(level, at);
 	}
 }

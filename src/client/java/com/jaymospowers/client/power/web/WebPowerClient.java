@@ -295,6 +295,8 @@ public final class WebPowerClient implements PowerClient {
 	/** Game time the local player started charging a Web Shot (-1 when not), and when the last shot went off. */
 	private long shotChargeStart = -1;
 	private long shotFiredAt;
+	/** The V held now is organic web's Web Dressing (Sneak + V), whose bar fills over its own time. */
+	private boolean dressing;
 
 	@Override
 	public void onKey(LocalPlayer player, PowerKey key, boolean down) {
@@ -304,13 +306,30 @@ public final class WebPowerClient implements PowerClient {
 		if (key == PowerKey.ABILITY_3) {
 			long now = player.level().getGameTime();
 			if (down) {
-				// (no shooter web, no charge: the server clicks dry and says why)
-				shotChargeStart = WebPower.shotLoaded(player) ? now : -1;
+				dressing = false;
+				shotChargeStart = -1;
+				if (player.isShiftKeyDown()) {
+					// Sneak + V: the V wheel, to load a move on V
+					WebWheelScreen.open(player);
+					return;
+				}
+				int move = com.jaymospowers.power.web.WebWheel.current(player);
+				if (com.jaymospowers.power.web.WebWheel.charged(move)) {
+					// out of a parry the server starts the charge half way (the special cancel): the bar does too
+					shotChargeStart = now - com.jaymospowers.combat.Tempo.skipped(player, WebPower.SHOT_CHARGE_TICKS);
+				} else if (move == com.jaymospowers.power.web.WebWheel.DRESS) {
+					dressing = true;
+					shotChargeStart = now;
+				} else if (move >= 0 && move != com.jaymospowers.power.web.WebWheel.WEBLINE) {
+					// a quick one (snatch, pellets, bomb): no bar, but the chip's cooldown counts from it
+					shotChargeStart = Long.MAX_VALUE;
+				}
 			} else {
-				if (shotChargeStart >= 0) {
+				if (shotChargeStart >= 0 && !dressing) {
 					shotFiredAt = now;
 				}
 				shotChargeStart = -1;
+				dressing = false;
 			}
 			return;
 		}
@@ -662,15 +681,12 @@ public final class WebPowerClient implements PowerClient {
 			Long ready = player.getAttached(com.jaymospowers.power.web.WebAscension.STRIKE_READY);
 			strikeChip(graphics, font, x + (CHIP + CHIP_GAP) * 4, y, ready == null ? 0L : ready - now);
 		}
-		chip(graphics, font, x + CHIP + CHIP_GAP, y, PowerKey.ABILITY_3, Items.COBWEB, cooldowns.shot() - now, (int)Math.max(1L, cooldowns.shot() - shotFiredAt));
-		if (JaymosPowersClient.isUnlocked(PowerKey.ABILITY_3) && !WebPower.shotLoaded(player)) {
-			// on organic web (no shooters, or dry) V does nothing: the chip's icon is shaded out
-			int bx = x + CHIP + CHIP_GAP;
-			graphics.fill(bx + 2, y + 2, bx + 18, y + 18, 0xC0000000);
-		}
-		if (shotChargeStart >= 0 && now >= cooldowns.shot()) {
-			// charging: a bar fills under the chip, flashing when full
-			float charge = Math.min(1.0F, (now - shotChargeStart) / (float)WebPower.SHOT_CHARGE_TICKS);
+		// V: the move loaded from the V wheel (Sneak + V) shows on its chip
+		chip(graphics, font, x + CHIP + CHIP_GAP, y, PowerKey.ABILITY_3, WebWheelScreen.icon(com.jaymospowers.power.web.WebWheel.current(player)),
+			cooldowns.shot() - now, (int)Math.max(1L, cooldowns.shot() - shotFiredAt));
+		if (shotChargeStart >= 0 && shotChargeStart != Long.MAX_VALUE && (dressing || now >= cooldowns.shot())) {
+			// charging (or packing a Web Dressing on organic web): a bar fills under the chip, flashing when full
+			float charge = Math.min(1.0F, (now - shotChargeStart) / (float)(dressing ? com.jaymospowers.power.web.WebOrganic.DRESS_TICKS : WebPower.SHOT_CHARGE_TICKS));
 			int bx = x + CHIP + CHIP_GAP;
 			int barColor = charge >= 1.0F && (now / 3) % 2 == 0 ? 0xFFFFFFFF : 0xFF000000 | CHIP_COLOR;
 			graphics.fill(bx + 1, y + CHIP - 3, bx + 1 + Math.round((CHIP - 2) * charge), y + CHIP - 1, barColor);

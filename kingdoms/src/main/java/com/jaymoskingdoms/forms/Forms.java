@@ -63,7 +63,7 @@ import org.jspecify.annotations.Nullable;
  * unlocks it.
  *
  * <ul>
- * <li>The Five-Art Belt: {@value #BELT_SLOTS} slots in {@link Book}. Slots are changed in the belt menu (the character menu's Forms tab), or at a
+ * <li>The forms loadout (once "the Five-Art Belt"; Andy, 2026-12-01: "Forms loadout"): {@value #BELT_SLOTS} slots in {@link Book}. Slots are changed in the belt menu (the character menu's Forms tab), or at a
  * training post, a sparring dummy or any mannequin, by sneaking and using one with an empty hand (the belt screen opens).
  * <li>(0.7.550) The skill bar: with Spell Engine in the pack (the RPG Series), a form weapon in hand puts the forms you know
  * for it on Spell Engine's skill bar ({@link FormSkills}), belt order first, on its keys (1, 2, 3...; right-click stays the
@@ -72,7 +72,7 @@ import org.jspecify.annotations.Nullable;
  * {@value #DUMMY_PRACTICE}) and ranks it up to {@value #RANKS}; each rank hits a little harder and reaches a little further.
  * <li>Masterstrokes only fire on a fallen foe ({@link #masterTarget}): downed, or K.O.'d by Powers' poise.
  * <li>Form Cancels: a form pressed within {@value #CANCEL_TICKS} ticks of a landed chain blow ({@link CombatArts#sinceLanded})
- * skips its wind-up.
+ * skips its wind-up. A dash or roll (Powers' dodge) during a wind-up cancels it, and its cooldown is given back.
  * <li>The chain counter by the crosshair is fed from {@link #chained}.
  * </ul>
  * Powers' lock-on, poise and shake are reached through {@link PowersCompat}; Kingdoms runs without Powers.
@@ -114,15 +114,22 @@ public final class Forms {
 		FIST,
 		/** Daggers and the like: the {@code light_blades} tag the Thief class reads. */
 		KNIFE,
-		CLAW;
+		CLAW,
+		/** Maces, flanged maces, cudgels, warhammers ({@link #BLUNT_WEAPONS}): Andy, 2026-12-01. */
+		BLUNT,
+		/** Axes, war axes, hatchets, battleaxes ({@link #AXES}): Andy, 2026-12-01, a family of their own. */
+		AXE;
 
 		public boolean holds(ItemStack main) {
 			return switch (this) {
-				case BLADE -> main.is(BLADES);
+				// (a flanged mace or a cudgel is in the swords tag, but it's a blunt weapon)
+				case BLADE -> main.is(BLADES) && !main.is(BLUNT_WEAPONS) && !main.is(AXES);
 				case SPEAR -> main.is(SPEARS) || main.is(STAVES);
 				case FIST -> main.isEmpty() || main.is(FISTS);
 				case KNIFE -> main.is(ClassPerks.LIGHT_BLADES);
 				case CLAW -> main.is(CLAWS);
+				case BLUNT -> main.is(BLUNT_WEAPONS);
+				case AXE -> main.is(AXES) && !main.is(BLUNT_WEAPONS);
 			};
 		}
 
@@ -155,6 +162,9 @@ public final class Forms {
 	/** The long two-ended weapons of the spear family: quarterstaffs, glaives, halberds (what a Mill Charge turns). */
 	public static final TagKey<Item> STAVES = tag("form_staves");
 
+	/** The blunt family's weapons (maces, flanged maces, cudgels, the sledge hammer, the bec de corbin, warhammers; no flails), and the axe family's. */
+	public static final TagKey<Item> BLUNT_WEAPONS = tag("form_blunt"), AXES = tag("form_axes");
+
 	private static TagKey<Item> tag(String name) {
 		return TagKey.create(Registries.ITEM, JaymosKingdoms.id(name));
 	}
@@ -169,6 +179,8 @@ public final class Forms {
 		FistForms.addTo(FORMS);
 		KnifeForms.addTo(FORMS);
 		ClawForms.addTo(FORMS);
+		BluntForms.addTo(FORMS);
+		AxeForms.addTo(FORMS);
 	}
 
 	/**
@@ -314,6 +326,8 @@ public final class Forms {
 		FistForms.register();
 		KnifeForms.register();
 		ClawForms.register();
+		BluntForms.register();
+		FormBlows.register();
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			READY.remove(handler.player.getUUID());
 			WINDUPS.removeIf(w -> w.who().equals(handler.player.getUUID()));
@@ -718,6 +732,9 @@ public final class Forms {
 		}
 		WINDUPS.add(new Windup(player.getUUID(), form, now + form.windUp()));
 		SpecialCuts.windingUp(level, player, form);
+		if (FormBlows.heavy(form)) {
+			FormBlows.windingUp(level, player, form);
+		}
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 0.6F, 1.8F);
 		return true;
 	}
@@ -752,14 +769,20 @@ public final class Forms {
 		if (form.family() == Family.CLAW) {
 			ClawForms.perform(player, form, rank);
 		}
+		if (form.family() == Family.BLUNT) {
+			BluntForms.perform(player, form, rank);
+		}
+		if (form.family() == Family.AXE) {
+			AxeForms.perform(player, form, rank);
+		}
 	}
 
 	private static void tick(MinecraftServer server) {
 		for (Iterator<Windup> it = WINDUPS.iterator(); it.hasNext(); ) {
 			Windup w = it.next();
 			ServerPlayer player = server.getPlayerList().getPlayer(w.who());
-			// a form ends with its weapon out of the hand
-			if (player == null || !player.isAlive() || !w.form().family().holds(player.getMainHandItem())) {
+			// a form ends with its weapon out of the hand, and a dash cancels a wind-up (Andy's rule of 2026-11-29)
+			if (player == null || !player.isAlive() || !w.form().family().holds(player.getMainHandItem()) || PowersCompat.dodging(player)) {
 				it.remove();
 				if (player != null) {
 					SpecialCuts.cutShort(player, w.form());

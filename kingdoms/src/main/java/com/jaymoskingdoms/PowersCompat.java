@@ -34,6 +34,36 @@ public final class PowersCompat {
 	private PowersCompat() {
 	}
 
+	/** Powers' {@code NpcClimb.climbing(Mob)}, looked up once (null without Powers). */
+	private static java.lang.invoke.@Nullable MethodHandle npcClimbing;
+	private static boolean lookedForClimbing;
+
+	/**
+	 * Whether {@code mob} is partway up a wall just now (Jaymo's Powers' {@code NpcClimb}: the pull-up, the jump and catch, the
+	 * climb up a wall's face), going straight up with its path waiting; false without Powers.
+	 */
+	public static boolean climbing(net.minecraft.world.entity.Mob mob) {
+		if (!lookedForClimbing) {
+			lookedForClimbing = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					npcClimbing = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.freerun.moves.NpcClimb"),
+						"climbing", java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.world.entity.Mob.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Jaymo's Powers' NPC climbing isn't there (older Powers?)", e);
+				}
+			}
+		}
+		if (npcClimbing == null) {
+			return false;
+		}
+		try {
+			return (boolean)npcClimbing.invokeExact(mob);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
 	/** Powers' Soaked effect (or null before it's looked up, or without Powers). */
 	private static net.minecraft.core.@Nullable Holder<net.minecraft.world.effect.MobEffect> soakedEffect;
 	private static boolean lookedForSoaked;
@@ -117,6 +147,41 @@ public final class PowersCompat {
 
 	/** (0.7.505) Powers' {@code AttackTells.glint(ServerLevel, Vec3, boolean)}. */
 	private static java.lang.invoke.@Nullable MethodHandle tellGlint;
+	private static java.lang.invoke.@Nullable MethodHandle lordBeaten;
+	private static boolean lookedForLord;
+
+	/**
+	 * Whether {@code player} has beaten the Master of the Abyss on his throne (Jaymo's Powers' {@code ZFighterDemonThrone.beaten},
+	 * kept through death): a Warlock's hellfire hunt ends, and one who refused him takes the blue flame ({@link DemonFire}).
+	 * False without Powers.
+	 */
+	public static boolean demonLordBeaten(net.minecraft.server.level.ServerPlayer player) {
+		if (!lookedForLord) {
+			lookedForLord = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					lordBeaten = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.power.zfighter.ZFighterDemonThrone"),
+						"beaten", java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.server.level.ServerPlayer.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' demon throne", e);
+				}
+			}
+		}
+		if (lordBeaten == null) {
+			return false;
+		}
+		try {
+			return (boolean) lordBeaten.invoke(player);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	/** Whether the Master of the Abyss's throne is in this game at all (Jaymo's Powers is loaded). */
+	public static boolean demonThrone() {
+		return FabricLoader.getInstance().isModLoaded("jaymospowers");
+	}
+
 	private static boolean lookedForGlint;
 
 	/**
@@ -6086,6 +6151,187 @@ public final class PowersCompat {
 			} catch (Throwable e) {
 				// (as if none)
 			}
+		}
+	}
+
+	private static java.lang.invoke.@Nullable MethodHandle clusterCrater, clusterOf, clusterLaunch, clusterScript;
+	private static boolean lookedForCluster;
+
+	/** Jaymo's Powers' torn-out chunk of ground ({@code core.BlockCluster}), looked up once; false without Powers. */
+	private static boolean cluster() {
+		if (!lookedForCluster) {
+			lookedForCluster = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					var lookup = java.lang.invoke.MethodHandles.publicLookup();
+					Class<?> type = Class.forName("com.jaymospowers.core.BlockCluster");
+					clusterCrater = lookup.findStatic(type, "crater", java.lang.invoke.MethodType.methodType(java.util.List.class,
+						net.minecraft.server.level.ServerLevel.class, net.minecraft.core.BlockPos.class, int.class, float.class, net.minecraft.world.entity.player.Player.class));
+					clusterOf = lookup.findStatic(type, "of", java.lang.invoke.MethodType.methodType(type, net.minecraft.server.level.ServerLevel.class,
+						java.util.List.class, net.minecraft.world.phys.Vec3.class, net.minecraft.world.entity.player.Player.class));
+					clusterLaunch = lookup.findVirtual(type, "launch", java.lang.invoke.MethodType.methodType(void.class, net.minecraft.world.entity.Entity.class));
+					clusterScript = lookup.findVirtual(type, "script", java.lang.invoke.MethodType.methodType(void.class, boolean.class, boolean.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' torn-out ground", e);
+					clusterCrater = null;
+				}
+			}
+		}
+		return clusterCrater != null && clusterOf != null && clusterLaunch != null && clusterScript != null;
+	}
+
+	/**
+	 * The ground at {@code center} torn up as one chunk (Jaymo's Powers' {@code BlockCluster}): up to {@code max} blocks no harder
+	 * than {@code hardest}, nothing with contents. The chunk is held still where it rose (see {@link #hurl}); null if nothing
+	 * there comes loose, or without Powers.
+	 */
+	public static net.minecraft.world.entity.@Nullable Entity tearUp(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos center,
+		int max, float hardest) {
+		if (!cluster()) {
+			return null;
+		}
+		try {
+			java.util.List<?> taken = (java.util.List<?>) clusterCrater.invoke(level, center, max, hardest, (net.minecraft.world.entity.player.Player) null);
+			if (taken.isEmpty()) {
+				return null;
+			}
+			Object chunk = clusterOf.invoke(level, taken, new net.minecraft.world.phys.Vec3(0.0, 1.2, 0.0), (net.minecraft.world.entity.player.Player) null);
+			if (chunk == null) {
+				return null;
+			}
+			clusterScript.invoke(chunk, true, true);
+			return (net.minecraft.world.entity.Entity) chunk;
+		} catch (Throwable e) {
+			return null;
+		}
+	}
+
+	/** A chunk from {@link #tearUp} let go and thrown at {@code velocity} by {@code by}: it batters what it hits and breaks where it lands. */
+	public static void hurl(net.minecraft.world.entity.Entity chunk, net.minecraft.world.entity.Entity by, net.minecraft.world.phys.Vec3 velocity) {
+		if (!cluster()) {
+			return;
+		}
+		try {
+			clusterScript.invoke(chunk, false, false);
+			chunk.setDeltaMovement(velocity);
+			clusterLaunch.invoke(chunk, by);
+		} catch (Throwable e) {
+			chunk.discard();
+		}
+	}
+
+	/** Whether {@code e} is a torn-out chunk of ground that's still about. */
+	public static boolean chunkAbout(net.minecraft.world.entity.@Nullable Entity e) {
+		return e != null && e.isAlive() && !e.isRemoved();
+	}
+
+	/** Whether this game has Jaymo's Powers' torn-out ground. */
+	public static boolean canTearUp() {
+		return cluster();
+	}
+
+	// ---- the blunt and axe forms: a daze, locked dodges and guards, a crushing blow, a head off ----------------------------
+
+	/** Powers' {@code Tempo.daze}, {@code Tempo.lockDodge}, {@code Tempo.lockGuard}, {@code BlastGore.crushes} and {@code Dismember.sever}. */
+	private static java.lang.invoke.@Nullable MethodHandle dazeOf, lockDodgeOf, lockGuardOf, crushesOf, severOf;
+	private static boolean lookedForHeavyForms;
+	/** Powers' {@code Dismember.HEAD}: the head, as a part to take off. */
+	public static final int HEAD_PART = 1;
+
+	private static void lookForHeavyForms() {
+		if (lookedForHeavyForms) {
+			return;
+		}
+		lookedForHeavyForms = true;
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		java.lang.invoke.MethodHandles.Lookup lookup = java.lang.invoke.MethodHandles.publicLookup();
+		try {
+			Class<?> tempo = Class.forName("com.jaymospowers.combat.Tempo");
+			lockDodgeOf = lookup.findStatic(tempo, "lockDodge", java.lang.invoke.MethodType.methodType(void.class,
+				net.minecraft.server.level.ServerPlayer.class, int.class));
+			lockGuardOf = lookup.findStatic(tempo, "lockGuard", java.lang.invoke.MethodType.methodType(void.class,
+				net.minecraft.server.level.ServerPlayer.class, int.class, boolean.class));
+			crushesOf = lookup.findStatic(Class.forName("com.jaymospowers.core.BlastGore"), "crushes",
+				java.lang.invoke.MethodType.methodType(void.class, LivingEntity.class));
+			severOf = lookup.findStatic(Class.forName("com.jaymospowers.core.Dismember"), "sever",
+				java.lang.invoke.MethodType.methodType(boolean.class, LivingEntity.class, int.class, LivingEntity.class));
+			dazeOf = lookup.findStatic(tempo, "daze", java.lang.invoke.MethodType.methodType(void.class, LivingEntity.class, int.class));
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't find all of Jaymo's Powers' fight timing and gore (older Powers?)", e);
+		}
+	}
+
+	/**
+	 * {@code target} is dazed for {@code ticks} (Powers' {@code Tempo.daze}): it can't start a swing, and a player's view
+	 * sways. Without Powers (or an older one): slowed and weakened for as long, a player's view swaying.
+	 */
+	public static void daze(LivingEntity target, int ticks) {
+		lookForHeavyForms();
+		try {
+			if (dazeOf != null) {
+				dazeOf.invoke(target, ticks);
+				return;
+			}
+		} catch (Throwable e) {
+			// fall through to the plain daze
+		}
+		target.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, ticks, 2, false, false));
+		target.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WEAKNESS, ticks, 2, false, false));
+		if (target instanceof Player) {
+			target.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NAUSEA, ticks + 20, 0, false, false));
+		}
+	}
+
+	/** No dodge (Powers' dash or roll) for {@code player} for {@code ticks} (at least). Nothing without Powers. */
+	public static void lockDodge(net.minecraft.server.level.ServerPlayer player, int ticks) {
+		lookForHeavyForms();
+		try {
+			if (lockDodgeOf != null) {
+				lockDodgeOf.invoke(player, ticks);
+			}
+		} catch (Throwable e) {
+			// no dodge to lock
+		}
+	}
+
+	/** {@code player}'s guard key raises nothing for {@code ticks} (at least). Nothing without Powers. */
+	public static void lockGuard(net.minecraft.server.level.ServerPlayer player, int ticks) {
+		lookForHeavyForms();
+		try {
+			if (lockGuardOf != null) {
+				lockGuardOf.invoke(player, ticks, false);
+			}
+		} catch (Throwable e) {
+			// no guard to lock
+		}
+	}
+
+	/**
+	 * The blow about to land on {@code target} this tick is a crushing one (Powers' {@code BlastGore.crushes}): a downed
+	 * body bursts (not a Stoneborn), a standing one loses a limb and is thrown. False without Powers.
+	 */
+	public static boolean crushes(LivingEntity target) {
+		lookForHeavyForms();
+		try {
+			if (crushesOf != null) {
+				crushesOf.invoke(target);
+				return true;
+			}
+		} catch (Throwable e) {
+			// no crushing blows
+		}
+		return false;
+	}
+
+	/** Takes {@code part} ({@link #HEAD_PART}) off {@code target}, {@code by} striking (Powers' {@code Dismember.sever}). False without Powers, or if it didn't come off. */
+	public static boolean sever(LivingEntity target, int part, @Nullable LivingEntity by) {
+		lookForHeavyForms();
+		try {
+			return severOf != null && (boolean)severOf.invoke(target, part, by);
+		} catch (Throwable e) {
+			return false;
 		}
 	}
 }

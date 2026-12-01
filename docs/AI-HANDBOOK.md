@@ -267,7 +267,7 @@ These are game-design decisions Andy made. Keep them unless Andy changes them.
 **Mods that are out**
 - ARR mods remade ourselves instead of shipped: Palladium, Fisk's, Weather2, Physics Mod, Village Life, Legends
   Superheroes, Perception, Apotheosis art, Viltrumite, Courier Owls, Werewolves: Become a Beast art.
-- Don't re-add Alex's Mobs/Citadel or Distant Horizons. Can't use Create Aeronautics, ParCool, Nature X, Simple Clouds,
+- Don't re-add Alex's Mobs/Citadel. Distant Horizons is client-only: keep it off the Deck server. Can't use Create Aeronautics, ParCool, Nature X, Simple Clouds,
   Sleeping Overhaul 2, Real Camera.
 
 ## 8. Agents, verification and the Gemini second opinion

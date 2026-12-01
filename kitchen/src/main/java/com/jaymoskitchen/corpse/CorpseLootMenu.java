@@ -49,8 +49,13 @@ public class CorpseLootMenu extends AbstractContainerMenu {
 	private final Container container;
 	/** Client: the body, by its network id, for drawing (null if it isn't here). */
 	public final @Nullable CorpseEntity corpse;
-	/** How many places of harness this screen shows (0: none, the plain screen); decided when it opens, the same on both sides. */
+	/**
+	 * How many slots the block beside the pockets shows: the places of harness, then the pieces of the Frostborn's work or
+	 * a smith's limbs it wore ({@link #fitted} of them). 0: none, the plain screen. Decided when it opens, the same on both sides.
+	 */
 	public final int harnessPlaces;
+	/** How many of {@link #harnessPlaces} are the pieces it wore of the Frostborn's work or a smith's limbs ({@link CorpseFitted}). */
+	public final int fitted;
 
 	/** Client side. */
 	public CorpseLootMenu(int id, Inventory inventory, Integer corpseId) {
@@ -70,7 +75,8 @@ public class CorpseLootMenu extends AbstractContainerMenu {
 		this.corpse = corpse;
 		container.startOpen(inventory.player);
 		boolean player = isPlayer(corpse);
-		this.harnessPlaces = !player && corpse != null ? corpse.harnessPlaces() : 0;
+		this.fitted = !player && corpse != null ? corpse.fittedCount() : 0;
+		this.harnessPlaces = !player && corpse != null ? Math.min(corpse.harnessPlaces() + this.fitted, CorpseEntity.EXTRA_SLOTS) : 0;
 		for (int i = 0; i < CorpseLoot.GEAR; i++) {
 			// (a player's held item is in its hotbar row, and a player wears no body armour)
 			boolean shown = !player || i != MAIN_HAND && i != BODY_ARMOUR;

@@ -359,9 +359,14 @@ public final class StoneSwords {
 		final long start;
 
 		Task(ServerPlayer player) {
+			this(player, 0);
+		}
+
+		/** A move with a {@code windup}-tick wind-up: straight out of a parry (the special cancel) it starts half wound. */
+		Task(ServerPlayer player, int windup) {
 			this.player = player;
 			this.level = player.level();
-			this.start = this.level.getGameTime();
+			this.start = this.level.getGameTime() - (windup > 0 ? com.jaymospowers.combat.Tempo.skip(player, windup) : 0);
 		}
 
 		final boolean tick() {
@@ -383,7 +388,7 @@ public final class StoneSwords {
 	private static int plant(ServerLevel level, ServerPlayer player) {
 		windUp(player, PLANT_WINDUP_TICKS + 4);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_NETHERITE.value(), SoundSource.PLAYERS, 1.0F, 0.6F);
-		TASKS.add(new Task(player) {
+		TASKS.add(new Task(player, PLANT_WINDUP_TICKS) {
 			@Override
 			boolean step(long t) {
 				if (t < PLANT_WINDUP_TICKS) {
@@ -459,7 +464,7 @@ public final class StoneSwords {
 		Vec3 dir = look.normalize();
 		Vec3 origin = player.position();
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 1.0F, 0.7F);
-		TASKS.add(new Task(player) {
+		TASKS.add(new Task(player, FLAME_WINDUP_TICKS) {
 			final Set<Integer> hit = new HashSet<>();
 			final Set<Integer> lit = new HashSet<>();
 
@@ -525,7 +530,7 @@ public final class StoneSwords {
 		// sweeps from one side or the other, rolled each time
 		double side = level.getRandom().nextBoolean() ? 1.0 : -1.0;
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.5F, 1.4F);
-		TASKS.add(new Task(player) {
+		TASKS.add(new Task(player, RAINBOW_WINDUP_TICKS) {
 			final Set<Integer> hit = new HashSet<>();
 
 			@Override
@@ -594,7 +599,7 @@ public final class StoneSwords {
 		}
 		windUp(player, SUNDER_WINDUP_TICKS + 2);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS, 1.2F, 0.7F);
-		TASKS.add(new Task(player) {
+		TASKS.add(new Task(player, SUNDER_WINDUP_TICKS) {
 			@Override
 			boolean step(long t) {
 				if (t < SUNDER_WINDUP_TICKS) {

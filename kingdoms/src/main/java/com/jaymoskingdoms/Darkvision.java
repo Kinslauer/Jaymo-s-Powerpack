@@ -43,6 +43,10 @@ public final class Darkvision {
 		if (who == null) {
 			return false;
 		}
+		if (Mutagens.nightSight(who)) {
+			// a hollow mutation (Hunter's Road, mutagens) sees as the dead do
+			return true;
+		}
 		Heritage.Kind kind = VillagerHeritage.of(who);
 		return kind != null && has(kind, HeritageVariants.of(who));
 	}

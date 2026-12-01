@@ -149,6 +149,14 @@ public final class AttackTells {
 	 * (nothing landed yet); the callers drop the result, as vanilla does.
 	 */
 	public static boolean windUp(Mob mob, ServerLevel level, Entity target) {
+		return windUp(mob, level, target, 0);
+	}
+
+	/**
+	 * {@link #windUp(Mob, ServerLevel, Entity)}, but with {@code quick} above 0 a white blow that winds up only that many
+	 * ticks: a mob punishing a swing that missed ({@link Tempo#punish}).
+	 */
+	public static boolean windUp(Mob mob, ServerLevel level, Entity target, int quick) {
 		if (!Dismember.canAttack(mob)) {
 			return false;
 		}
@@ -162,8 +170,8 @@ public final class AttackTells {
 			// ((0.21.20) one waiting its turn holds its blow, Crowds)
 			return false;
 		}
-		boolean heavy = red(mob);
-		int windup = heavy ? HEAVY_WINDUP : WINDUP;
+		boolean heavy = quick <= 0 && red(mob);
+		int windup = quick > 0 ? quick : heavy ? HEAVY_WINDUP : WINDUP;
 		tell(level, mob, heavy, windup);
 		IncomingBlows.aimed(mob, living, windup, heavy);
 		PENDING.put(mob, new Pending(living, level.getGameTime() + windup, heavy));
@@ -190,6 +198,23 @@ public final class AttackTells {
 		}
 		double reach = (range == null ? DEFAULT_REACH : range.effectiveMaxRange(mob)) * START_REACH_SHARE;
 		return mob.getBoundingBox().inflate(reach, 0.0, reach).intersects(target.getBoundingBox());
+	}
+
+	/** Whether {@code mob} is winding up a blow just now. */
+	public static boolean windingUp(Mob mob) {
+		return PENDING.containsKey(mob);
+	}
+
+	/** {@code mob}'s blow being wound up is spoiled (it flinched): it never lands. False if it had none. */
+	public static boolean spoil(Mob mob) {
+		return PENDING.remove(mob) != null;
+	}
+
+	/** Whether {@code target} is inside {@code mob}'s full reach and {@code slack} blocks more. */
+	public static boolean withinReach(Mob mob, LivingEntity target, double slack) {
+		AttackRange range = mob.getActiveItem().get(DataComponents.ATTACK_RANGE);
+		double reach = (range == null ? DEFAULT_REACH : range.effectiveMaxRange(mob)) + slack;
+		return mob.getBoundingBox().inflate(reach, 0.5, reach).intersects(target.getBoundingBox());
 	}
 
 	/** Whether {@code mob}'s blows are too heavy to parry. */

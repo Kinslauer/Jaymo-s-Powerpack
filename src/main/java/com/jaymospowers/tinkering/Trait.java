@@ -51,6 +51,8 @@ public enum Trait {
 	AERODYNAMIC("aerodynamic", ChatFormatting.WHITE),
 	// (0.18.56) back home: star metal's own trait, and the two edges a quench in a far world's cold or ember gives
 	STARLIT("starlit", ChatFormatting.LIGHT_PURPLE),
+	/** Null iron's: a blow strips a magic boon off what it hits ({@link StarMetals#nulling}). */
+	NULLING("nulling", ChatFormatting.DARK_GRAY),
 	COLD_EDGE("cold_edge", ChatFormatting.AQUA),
 	HOT_EDGE("hot_edge", ChatFormatting.GOLD),
 	// the great ones' leavings: a dragon's bone keeps its breath (one trait a breath), a deep tooth holds in the water

@@ -42,6 +42,10 @@
       "required": false
     },
     {
+      "id": "jaymoskingdoms:raevyx_dragon",
+      "required": false
+    },
+    {
       "id": "jaymoskingdoms:aetherion_dragon",
       "required": false
     }

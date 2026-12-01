@@ -18,6 +18,9 @@ import org.jspecify.annotations.Nullable;
  * standard frame in another suit, white plate as the Frostborn build them, or the Mad Tinkerer's gunmetal copy. Looks
  * only; every number is the standard's. Their textures are other artists' armour laid onto the plates
  * ({@code tools/open_art/rig_suits.py}).</li>
+ * <li><b>Woven</b> (Black Panther port, row A1): a woven make of the Frostborn suit, close-fitting and dark. Quiet like the
+ * Shade, silent underfoot, no fall damage; blows taken fill its weave ({@link RigWoven}), which it lets out as a shockwave,
+ * and it alone can cloak ({@link RigCloak}).</li>
  * </ul>
  * Every number is per frame, in the constructor's order: armour points and toughness (whole suit; fewer worn pieces,
  * a share), ground speed (a share of walking speed), air speed (a share of hover and flight speed), hover drain,
@@ -29,7 +32,8 @@ public enum RigFrame {
 	SHADE(-2.0, 0.0, 0.04, 1.1, 0.9, 1.0, 0, 0.45, 1.25, 1.0),
 	SIEGE(4.0, 2.0, -0.05, 0.7, 1.2, 1.0, 2, 1.0, 1.5, 1.75),
 	HAIL(0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 0, 1.0, 1.0, 1.0),
-	TINKER(0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 0, 1.0, 1.0, 1.0);
+	TINKER(0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 0, 1.0, 1.0, 1.0),
+	WOVEN(-1.0, 0.0, 0.03, 1.05, 1.0, 0.95, 0, 0.5, 1.25, 1.0);
 
 	/** A Shade suit sneaking is harder to see still (a share of {@link #detect}). */
 	public static final double SNEAK_SHARE = 0.6;

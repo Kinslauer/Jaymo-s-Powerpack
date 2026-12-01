@@ -2,7 +2,7 @@
 
     python -I tools/gen_rig_frames.py
 
-- the Scrap, Shade and Siege suit textures and their glow passes (colour changes of the standard suit's, so every plate
+- the Scrap, Shade, Siege and Woven suit textures and their glow passes (colour changes of the standard suit's, so every plate
   and UV stays where `tools/gen_rig.py` put it), and `suit_trim.png`, the trim plates alone, which the client tints with
   the trim paint picked at the Forge;
 - the Rig arm and leg: the item icons, their item models and definitions, and the worn limb's texture;
@@ -64,6 +64,13 @@ def recoloured_glow(im, mapping):
     return out
 
 
+def suit_woven(suit, glow):
+    """Woven (Black Panther port, row A1): near-black, faintly violet plates and violet seams (the client brightens them as
+    the weave fills). Its own random stream, so the other frames come out as before."""
+    tinted(suit, (0.34, 0.32, 0.42), random.Random(0xB1A7)).save(os.path.join(RIG, "suit_woven.png"))
+    recoloured_glow(glow, lambda r, g, b: (b * 0.82, g * 0.5, b)).save(os.path.join(RIG, "suit_glow_woven.png"))
+
+
 def suit_frames():
     suit = Image.open(os.path.join(RIG, "suit.png")).convert("RGBA")
     glow = Image.open(os.path.join(RIG, "suit_glow.png")).convert("RGBA")
@@ -77,6 +84,7 @@ def suit_frames():
     # siege: drab green armour, a hot orange glow
     tinted(suit, (0.84, 1.0, 0.72), rng, scorch=0.03).save(os.path.join(RIG, "suit_siege.png"))
     recoloured_glow(glow, lambda r, g, b: (b, g * 0.45, r * 0.4)).save(os.path.join(RIG, "suit_glow_siege.png"))
+    suit_woven(suit, glow)
     # the trim alone, in plain light grey for the client to tint
     gen_rig.suit_pack()
     trim = Image.new("RGBA", suit.size, (0, 0, 0, 0))

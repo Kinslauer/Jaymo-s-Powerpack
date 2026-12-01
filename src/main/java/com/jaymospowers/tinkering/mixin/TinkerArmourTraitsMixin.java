@@ -13,6 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class TinkerArmourTraitsMixin {
 	@Inject(method = "getDamageAfterMagicAbsorb", at = @At("RETURN"), cancellable = true)
 	private void jaymospowers$armourTraits(DamageSource source, float amount, CallbackInfoReturnable<Float> cir) {
-		cir.setReturnValue(ArmourTraits.taken((LivingEntity) (Object) this, source, cir.getReturnValueF()));
+		LivingEntity self = (LivingEntity) (Object) this;
+		cir.setReturnValue(com.jaymospowers.tinkering.StarMetals.taken(self, source, ArmourTraits.taken(self, source, cir.getReturnValueF())));
 	}
 }

@@ -192,6 +192,27 @@
                 "type": "minecraft:model",
                 "model": "jaymospowers:item/tinkering/longbow/limb_bottom_bronze"
               }
+            },
+            {
+              "when": "glimmer",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/longbow/limb_bottom_glimmer"
+              }
+            },
+            {
+              "when": "null_iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/longbow/limb_bottom_null_iron"
+              }
+            },
+            {
+              "when": "silver_steel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/longbow/limb_bottom_silver_steel"
+              }
             }
           ],
           "fallback": {
@@ -384,6 +405,27 @@
               "model": {
                 "type": "minecraft:model",
                 "model": "jaymospowers:item/tinkering/longbow/limb_top_bronze"
+              }
+            },
+            {
+              "when": "glimmer",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/longbow/limb_top_glimmer"
+              }
+            },
+            {
+              "when": "null_iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/longbow/limb_top_null_iron"
+              }
+            },
+            {
+              "when": "silver_steel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/longbow/limb_top_silver_steel"
               }
             }
           ],
@@ -610,6 +652,27 @@
                 "type": "minecraft:model",
                 "model": "jaymospowers:item/tinkering/longbow/grip_bronze"
               }
+            },
+            {
+              "when": "glimmer",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/longbow/grip_glimmer"
+              }
+            },
+            {
+              "when": "null_iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/longbow/grip_null_iron"
+              }
+            },
+            {
+              "when": "silver_steel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/longbow/grip_silver_steel"
+              }
             }
           ],
           "fallback": {
@@ -811,6 +874,27 @@
                   "type": "minecraft:model",
                   "model": "jaymospowers:item/tinkering/longbow/limb_bottom_bronze"
                 }
+              },
+              {
+                "when": "glimmer",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/longbow/limb_bottom_glimmer"
+                }
+              },
+              {
+                "when": "null_iron",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/longbow/limb_bottom_null_iron"
+                }
+              },
+              {
+                "when": "silver_steel",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/longbow/limb_bottom_silver_steel"
+                }
               }
             ],
             "fallback": {
@@ -1003,6 +1087,27 @@
                 "model": {
                   "type": "minecraft:model",
                   "model": "jaymospowers:item/tinkering/longbow/limb_top_bronze"
+                }
+              },
+              {
+                "when": "glimmer",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/longbow/limb_top_glimmer"
+                }
+              },
+              {
+                "when": "null_iron",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/longbow/limb_top_null_iron"
+                }
+              },
+              {
+                "when": "silver_steel",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/longbow/limb_top_silver_steel"
                 }
               }
             ],
@@ -1229,6 +1334,27 @@
                   "type": "minecraft:model",
                   "model": "jaymospowers:item/tinkering/longbow/grip_bronze"
                 }
+              },
+              {
+                "when": "glimmer",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/longbow/grip_glimmer"
+                }
+              },
+              {
+                "when": "null_iron",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/longbow/grip_null_iron"
+                }
+              },
+              {
+                "when": "silver_steel",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/longbow/grip_silver_steel"
+                }
               }
             ],
             "fallback": {
@@ -1433,6 +1559,27 @@
                         "type": "minecraft:model",
                         "model": "jaymospowers:item/tinkering/longbow/limb_bottom_2_bronze"
                       }
+                    },
+                    {
+                      "when": "glimmer",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "jaymospowers:item/tinkering/longbow/limb_bottom_2_glimmer"
+                      }
+                    },
+                    {
+                      "when": "null_iron",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "jaymospowers:item/tinkering/longbow/limb_bottom_2_null_iron"
+                      }
+                    },
+                    {
+                      "when": "silver_steel",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "jaymospowers:item/tinkering/longbow/limb_bottom_2_silver_steel"
+                      }
                     }
                   ],
                   "fallback": {
@@ -1625,6 +1772,27 @@
                       "model": {
                         "type": "minecraft:model",
                         "model": "jaymospowers:item/tinkering/longbow/limb_top_2_bronze"
+                      }
+                    },
+                    {
+                      "when": "glimmer",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "jaymospowers:item/tinkering/longbow/limb_top_2_glimmer"
+                      }
+                    },
+                    {
+                      "when": "null_iron",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "jaymospowers:item/tinkering/longbow/limb_top_2_null_iron"
+                      }
+                    },
+                    {
+                      "when": "silver_steel",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "jaymospowers:item/tinkering/longbow/limb_top_2_silver_steel"
                       }
                     }
                   ],
@@ -1851,6 +2019,27 @@
                         "type": "minecraft:model",
                         "model": "jaymospowers:item/tinkering/longbow/grip_bronze"
                       }
+                    },
+                    {
+                      "when": "glimmer",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "jaymospowers:item/tinkering/longbow/grip_glimmer"
+                      }
+                    },
+                    {
+                      "when": "null_iron",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "jaymospowers:item/tinkering/longbow/grip_null_iron"
+                      }
+                    },
+                    {
+                      "when": "silver_steel",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "jaymospowers:item/tinkering/longbow/grip_silver_steel"
+                      }
                     }
                   ],
                   "fallback": {
@@ -2052,6 +2241,27 @@
                         "type": "minecraft:model",
                         "model": "jaymospowers:item/tinkering/longbow/limb_bottom_3_bronze"
                       }
+                    },
+                    {
+                      "when": "glimmer",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "jaymospowers:item/tinkering/longbow/limb_bottom_3_glimmer"
+                      }
+                    },
+                    {
+                      "when": "null_iron",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "jaymospowers:item/tinkering/longbow/limb_bottom_3_null_iron"
+                      }
+                    },
+                    {
+                      "when": "silver_steel",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "jaymospowers:item/tinkering/longbow/limb_bottom_3_silver_steel"
+                      }
                     }
                   ],
                   "fallback": {
@@ -2244,6 +2454,27 @@
                       "model": {
                         "type": "minecraft:model",
                         "model": "jaymospowers:item/tinkering/longbow/limb_top_3_bronze"
+                      }
+                    },
+                    {
+                      "when": "glimmer",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "jaymospowers:item/tinkering/longbow/limb_top_3_glimmer"
+                      }
+                    },
+                    {
+                      "when": "null_iron",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "jaymospowers:item/tinkering/longbow/limb_top_3_null_iron"
+                      }
+                    },
+                    {
+                      "when": "silver_steel",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "jaymospowers:item/tinkering/longbow/limb_top_3_silver_steel"
                       }
                     }
                   ],
@@ -2470,6 +2701,27 @@
                         "type": "minecraft:model",
                         "model": "jaymospowers:item/tinkering/longbow/grip_bronze"
                       }
+                    },
+                    {
+                      "when": "glimmer",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "jaymospowers:item/tinkering/longbow/grip_glimmer"
+                      }
+                    },
+                    {
+                      "when": "null_iron",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "jaymospowers:item/tinkering/longbow/grip_null_iron"
+                      }
+                    },
+                    {
+                      "when": "silver_steel",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "jaymospowers:item/tinkering/longbow/grip_silver_steel"
+                      }
                     }
                   ],
                   "fallback": {
@@ -2670,6 +2922,27 @@
                     "type": "minecraft:model",
                     "model": "jaymospowers:item/tinkering/longbow/limb_bottom_1_bronze"
                   }
+                },
+                {
+                  "when": "glimmer",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/longbow/limb_bottom_1_glimmer"
+                  }
+                },
+                {
+                  "when": "null_iron",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/longbow/limb_bottom_1_null_iron"
+                  }
+                },
+                {
+                  "when": "silver_steel",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/longbow/limb_bottom_1_silver_steel"
+                  }
                 }
               ],
               "fallback": {
@@ -2862,6 +3135,27 @@
                   "model": {
                     "type": "minecraft:model",
                     "model": "jaymospowers:item/tinkering/longbow/limb_top_1_bronze"
+                  }
+                },
+                {
+                  "when": "glimmer",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/longbow/limb_top_1_glimmer"
+                  }
+                },
+                {
+                  "when": "null_iron",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/longbow/limb_top_1_null_iron"
+                  }
+                },
+                {
+                  "when": "silver_steel",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/longbow/limb_top_1_silver_steel"
                   }
                 }
               ],
@@ -3087,6 +3381,27 @@
                   "model": {
                     "type": "minecraft:model",
                     "model": "jaymospowers:item/tinkering/longbow/grip_bronze"
+                  }
+                },
+                {
+                  "when": "glimmer",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/longbow/grip_glimmer"
+                  }
+                },
+                {
+                  "when": "null_iron",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/longbow/grip_null_iron"
+                  }
+                },
+                {
+                  "when": "silver_steel",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/longbow/grip_silver_steel"
                   }
                 }
               ],

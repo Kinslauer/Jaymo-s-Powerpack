@@ -141,6 +141,8 @@ public final class Armory {
 	static final Map<Tier, Item> LANCES = new EnumMap<>(Tier.class);
 	/** (Strains C) The bomb glider's item: placed like a boat, it's the {@link BombGlider}. */
 	public static Item BOMB_GLIDER;
+	/** The hellfire chains ({@link HellfireChainsItem}). */
+	public static Item HELLFIRE_CHAINS;
 	/** The future's hoverboard (on the bomb glider's hull), and the bench it is built at. */
 	public static Item HOVERBOARD;
 	public static Block FUTURE_WORKBENCH;
@@ -193,6 +195,9 @@ public final class Armory {
 		Twinblade.item = item("twinblade", Item::new, p -> staffBlock(p.sword(ToolMaterial.IRON, 4.0F, Twinblade.ATTACK_SPEED)
 			.component(DataComponents.LORE, new ItemLore(List.of(Component.translatable("item.jaymospowers.twinblade.hint").withStyle(ChatFormatting.GRAY),
 				Component.translatable("item.jaymospowers.twinblade.old").withStyle(ChatFormatting.DARK_GRAY))))));
+		// the twin batons: one item is the pair, the second drawn in the free hand (TwinBatons)
+		TwinBatons.item = item("twin_batons", TwinBatons.BatonsItem::new, p -> p.sword(ToolMaterial.STONE, TWIN_BATONS_DAMAGE, TWIN_BATONS_SPEED).durability(TWIN_BATONS_DURABILITY)
+			.repairable(net.minecraft.world.item.Items.LEATHER));
 		Twinblade.schematic = item("twinblade_schematic", Item::new, p -> p.stacksTo(1).rarity(net.minecraft.world.item.Rarity.UNCOMMON)
 			.component(DataComponents.LORE, new ItemLore(List.of(Component.translatable("item.jaymospowers.twinblade_schematic.hint").withStyle(ChatFormatting.GRAY),
 				Component.translatable("item.jaymospowers.twinblade_schematic.old").withStyle(ChatFormatting.DARK_GRAY)))));
@@ -220,8 +225,12 @@ public final class Armory {
 		// the pitchfork: a farm tool (hay, leaves and undergrowth go fast), forged at the Tool Station, and held back and thrown like a
 		// trident; the thrown fork is the item itself (spent from the hand, lying where it lands to be picked up), never a free shot
 		throwing("pitchfork", p -> p.sword(ToolMaterial.IRON, 3.0F, -2.7F).component(DataComponents.TOOL, pitchforkTool()), PITCHFORK_THROWN, false);
+		// the crossbow's bolts, plain, blunt, piercing, exploding and broadhead, each with an oiled twin
+		Bolts.init();
 		// the armoured wars' bec de corbin, war dart and heavy crossbow
 		WarArms.init();
+		// (Hunter's Road, patch 8) the alchemical forge, its plans and the toxin-fed arms it makes
+		AlchemicalForge.init();
 		// (medieval picks) the old age's peoples' arms, found in their ruins and forged from their patterns
 		OldAgeArms.init();
 		// (0.18.47) the Fang Gauntlets: claws for Weapon Forms' Claw family (Kingdoms' form_claws tag); forged only (tinkering/WeaponParts)
@@ -248,6 +257,11 @@ public final class Armory {
 		item("leather_whip", LeatherWhipItem::new, p -> p.durability(LeatherWhipItem.DURABILITY).repairable(net.minecraft.world.item.Items.LEATHER)
 			.component(DataComponents.LORE, new ItemLore(List.of(
 				Component.translatable("item.jaymospowers.leather_whip.hint").withStyle(ChatFormatting.GRAY)))));
+		// (Black Panther r6) the hellfire chains: a whip of burning chain, the Master of the Abyss's own
+		HELLFIRE_CHAINS = item("hellfire_chains", HellfireChainsItem::new, p -> p.durability(HellfireChainsItem.DURABILITY).fireResistant()
+			.repairable(net.minecraft.world.item.Items.IRON_CHAIN).rarity(net.minecraft.world.item.Rarity.RARE)
+			.component(DataComponents.LORE, new ItemLore(List.of(
+				Component.translatable("item.jaymospowers.hellfire_chains.hint").withStyle(ChatFormatting.GRAY)))));
 		// (Strains C) the bomb glider: a bat-winged board that drops dynamite
 		BOMB_GLIDER = item("bomb_glider", BombGliderItem::new, p -> p.stacksTo(1));
 		BombGliderNet.init();
@@ -380,6 +394,10 @@ public final class Armory {
 		ITEMS.put(id, item);
 		return item;
 	}
+
+	/** The twin batons: their attack damage bonus over the hand, attack speed modifier (a sword's is -2.4), and how many blows they last. */
+	static final float TWIN_BATONS_DAMAGE = 2.5F, TWIN_BATONS_SPEED = -1.8F;
+	static final int TWIN_BATONS_DURABILITY = 420;
 
 	/** What a thrown pitchfork does when it hits. */
 	static final float PITCHFORK_THROWN = 6.0F;

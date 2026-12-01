@@ -42,7 +42,8 @@ import org.jspecify.annotations.Nullable;
  * guard or the parry work ({@link Guard#raised}):
  * <ul>
  * <li><b>Throw</b> (attack held and let go, shield up: {@code combat.ShieldBang} times the hold): the shield flies at the nearest foe in
- * front, ricochets to up to {@link #HOPS} of them (at a full charge) and comes back. A round shield throws best.</li>
+ * front, ricochets to up to {@link #HOPS} of them (at a full charge) and comes back. A round shield throws best: harder, and on
+ * to {@link #ROUND_HOPS} foes.</li>
  * <li><b>Slam</b> (sneak + attack, shield up): brought down on the ground, it stuns and launches everyone round you.</li>
  * <li><b>Charge</b> (sprint, shield up): a short rush behind the shield that knocks aside whoever it meets.</li>
  * <li><b>Slam from the air</b> (sneak + attack, shield up, off the ground): you drive down, and the slam lands on impact, wider and
@@ -58,6 +59,8 @@ public final class ShieldMoves {
 	// ---- tuning ----
 	/** Throw: foes it reaches, how far it looks for the first and for each hop (blocks), speed (blocks/tick), the wait before the next throw (ticks), feathers. */
 	public static final int HOPS = 3, THROW_COOLDOWN = 80, THROW_FEATHERS = 2;
+	/** A round shield thrown at a full charge strikes this many foes (Black Panther pick A7). */
+	public static final int ROUND_HOPS = 5;
 	public static final double THROW_RANGE = 14.0, HOP_RANGE = 8.0, THROW_SPEED = 1.3, THROW_FRONT_DOT = 0.5, OUT_REACH = 8.0;
 	public static final float THROW_DAMAGE = 7.0F, ROUND_BONUS = 1.5F;
 	/** A throw let go as soon as it charges: its share of a full one's harm and range. */
@@ -209,7 +212,7 @@ public final class ShieldMoves {
 		ThrownGear gear = new ThrownGear(level, player, thrown);
 		Vec3 eye = player.getEyePosition();
 		gear.setPos(eye.x, eye.y - 0.3, eye.z);
-		gear.follow(new Flight(thrown, hand, first, eye.add(look.scale(OUT_REACH * share)), damage, 1 + Math.round((HOPS - 1) * charge)));
+		gear.follow(new Flight(thrown, hand, first, eye.add(look.scale(OUT_REACH * share)), damage, 1 + Math.round(((round(thrown) ? ROUND_HOPS : HOPS) - 1) * charge)));
 		level.addFreshEntity(gear);
 		level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.TRIDENT_THROW.value(), SoundSource.PLAYERS, 1.0F, 0.8F);
 		player.swing(hand, SwingAnimation.DEFAULT, true);

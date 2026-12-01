@@ -1,0 +1,117 @@
+{
+  "version": 3,
+  "name": "baton_throw",
+  "author": "Black Panther Mod (CC0), renamed for Jaymo's Powers",
+  "description": "Twin batons: a sidearm throw of one baton, released at tick 5.",
+  "emote": {
+    "beginTick": 0,
+    "endTick": 13,
+    "stopTick": 18,
+    "isLoop": false,
+    "returnTick": 0,
+    "degrees": true,
+    "easeBeforeKeyframe": true,
+    "moves": [
+      {
+        "tick": 0,
+        "easing": "easeOutCubic",
+        "body": {
+          "yaw": 0
+        },
+        "leftArm": {
+          "pitch": -80,
+          "yaw": -18,
+          "roll": -8
+        },
+        "rightArm": {
+          "pitch": -86,
+          "yaw": -26,
+          "roll": 6
+        }
+      },
+      {
+        "tick": 3,
+        "easing": "easeInOutSine",
+        "body": {
+          "yaw": 45,
+          "pitch": 4
+        },
+        "rightArm": {
+          "pitch": -62,
+          "yaw": 80,
+          "roll": 35
+        },
+        "leftArm": {
+          "pitch": -55,
+          "roll": -20
+        },
+        "rightLeg": {
+          "pitch": 14
+        },
+        "leftLeg": {
+          "pitch": -10
+        }
+      },
+      {
+        "tick": 5,
+        "easing": "easeOutBack",
+        "body": {
+          "yaw": -38,
+          "pitch": -10
+        },
+        "rightArm": {
+          "pitch": -94,
+          "yaw": -50,
+          "roll": 8
+        },
+        "leftArm": {
+          "pitch": 15,
+          "roll": -22
+        },
+        "rightLeg": {
+          "pitch": -16
+        },
+        "leftLeg": {
+          "pitch": 14
+        }
+      },
+      {
+        "tick": 8,
+        "easing": "easeOutQuad",
+        "body": {
+          "yaw": -46,
+          "pitch": -8
+        },
+        "rightArm": {
+          "pitch": -60,
+          "yaw": -72,
+          "roll": 4
+        }
+      },
+      {
+        "tick": 13,
+        "easing": "easeInOutSine",
+        "body": {
+          "yaw": 10,
+          "pitch": 0
+        },
+        "leftArm": {
+          "pitch": -80,
+          "yaw": -18,
+          "roll": -8
+        },
+        "rightArm": {
+          "pitch": -86,
+          "yaw": -26,
+          "roll": 6
+        },
+        "rightLeg": {
+          "pitch": 10
+        },
+        "leftLeg": {
+          "pitch": -12
+        }
+      }
+    ]
+  }
+}

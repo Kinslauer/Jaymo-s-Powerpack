@@ -1,0 +1,191 @@
+package com.jaymoskingdoms.client.dragons;
+
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.constant.dataticket.DataTicket;
+import com.geckolib.model.DefaultedEntityGeoModel;
+import com.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.renderer.base.BoneSnapshots;
+import com.geckolib.renderer.base.GeoRenderState;
+import com.geckolib.renderer.base.RenderPassInfo;
+import com.geckolib.renderer.layer.builtin.TextureLayerGeoLayer;
+import com.jaymoskingdoms.JaymosKingdoms;
+import com.jaymoskingdoms.dragons.DragonLook;
+import com.jaymoskingdoms.dragons.SaintsArt;
+import com.jaymoskingdoms.dragons.SaintsSounds;
+import com.jaymoskingdoms.dragons.WindDragon;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.AABB;
+
+/**
+ * A lesser dragon drawn with Saint's Dragons' own model, animations and textures, by Leon Saint (used with his permission,
+ * credited in {@code textures/entity/saints/CREDITS.txt}; copied unchanged by {@code kingdoms/tools/import_saints_art.py}).
+ * The animations are picked by the species' {@link SaintsArt.Species} from our dragon's state. On top of them, as Saint's
+ * models do with their controller bones: the neck and head turn and tip where it looks, the jaw drops at a breath, and the
+ * neck lowers for someone climbing on ({@link DragonBoarding}). Its hide is one of Saint's for the species, picked by its
+ * {@link DragonLook}; the glowing parts (Saint's emissive sheets) are drawn over it in the dark, and the saddle sheet over
+ * it once it's saddled. A move from the server is played sped up or slowed to fit how long that move takes here.
+ */
+final class SaintsDragonRenderer<T extends WindDragon & GeoEntity> extends GeoEntityRenderer<T, LivingEntityRenderState> {
+	/** How far it looks (degrees): side to side, and up and down. */
+	static final float LOOK_YAW = 50.0F, LOOK_PITCH = 30.0F;
+	/** Of where it looks, the share the whole neck turns (spread over its bones) and the head on top; how much the head tips. */
+	static final float NECK_TURN = 0.6F, HEAD_TURN = 0.3F, HEAD_TIP = 0.6F;
+	/** How wide the jaw opens at a breath (radians). */
+	static final float JAW_OPEN = 0.45F;
+
+	static final DataTicket<DragonLook> LOOK = DataTicket.create("jaymoskingdoms_saints_look", DragonLook.class);
+	static final DataTicket<Boolean> SADDLED = DataTicket.create("jaymoskingdoms_saints_saddled", Boolean.class);
+	static final DataTicket<Float> BREATH = DataTicket.create("jaymoskingdoms_saints_breath", Float.class);
+	static final DataTicket<Boolean> STILL = DataTicket.create("jaymoskingdoms_saints_still", Boolean.class);
+
+	private final SaintsArt.Species species;
+	private final float scale, reach;
+
+	SaintsDragonRenderer(EntityRendererProvider.Context context, SaintsArt.Species species, float shadow, float scale, float reach) {
+		super(context, new Model<>(species));
+		this.species = species;
+		this.scale = scale;
+		this.reach = reach;
+		this.shadowRadius = shadow;
+		if (species.saddleSheet()) {
+			this.withRenderLayer(new Saddle<>(this, species));
+		}
+		this.withRenderLayer(new Glow<>(this, species));
+	}
+
+	@Override
+	public void addRenderData(T dragon, Void related, LivingEntityRenderState state, float partialTick) {
+		super.addRenderData(dragon, related, state, partialTick);
+		DragonBoarding.extract(dragon, state, partialTick);
+		state.addGeckolibData(LOOK, dragon.look());
+		state.addGeckolibData(SADDLED, dragon.saddled());
+		state.addGeckolibData(BREATH, Mth.lerp(partialTick, dragon.breathAnimO, dragon.breathAnim));
+		state.addGeckolibData(STILL, dragon.deathTime > 0 || dragon.sitAnim > 0.5F || dragon.crashAnim > 0.5F);
+		// a move whose animation has no sound of its own is heard as it starts
+		if (dragon.actionSeen != dragon.actionHeard) {
+			dragon.actionHeard = dragon.actionSeen;
+			SaintsSounds.play(dragon, this.species.moveSound(dragon.actionSeen));
+		}
+		// a move from the server plays at the pace that fits it here (Saint's lengths differ from our moves')
+		AnimationController<?> action = dragon.getAnimatableInstanceCache().getManagerForId(dragon.getId()).getAnimationControllers().get("action");
+		if (action != null) {
+			action.setAnimationSpeed(this.species.pace(dragon.actionSeen, dragon.actionTicks(dragon.actionSeen)));
+		}
+	}
+
+	@Override
+	public void scaleModelForRender(RenderPassInfo<LivingEntityRenderState> info, float widthScale, float heightScale) {
+		float s = this.scale * (info.renderState().isBaby ? WindDragonRenderer.HATCHLING_SCALE : 1.0F);
+		super.scaleModelForRender(info, widthScale * s, heightScale * s);
+	}
+
+	@Override
+	public void adjustModelBonesForRender(RenderPassInfo<LivingEntityRenderState> info, BoneSnapshots snapshots) {
+		super.adjustModelBonesForRender(info, snapshots);
+		SaintsArt.Species s = this.species;
+		DragonBoarding.apply(info, snapshots, s.neck(), s.head());
+		LivingEntityRenderState state = info.renderState();
+		boolean still = info.getOrDefaultGeckolibData(STILL, false);
+		float yaw = still ? 0.0F : Mth.clamp(state.yRot, -LOOK_YAW, LOOK_YAW) * Mth.DEG_TO_RAD;
+		float tip = still ? 0.0F : Mth.clamp(state.xRot, -LOOK_PITCH, LOOK_PITCH) * Mth.DEG_TO_RAD;
+		float each = NECK_TURN / s.neck().length;
+		// GeckoLib turns x and y the other way round from a ModelPart
+		for (String bone : s.neck()) {
+			snapshots.ifPresent(bone, b -> b.setRotY(b.getRotY() - yaw * each));
+		}
+		snapshots.ifPresent(s.head(), b -> b.setRotY(b.getRotY() - yaw * HEAD_TURN).setRotX(b.getRotX() - tip * HEAD_TIP));
+		float breath = info.getOrDefaultGeckolibData(BREATH, 0.0F);
+		if (breath > 0.0F) {
+			snapshots.ifPresent(s.jaw(), b -> b.setRotX(b.getRotX() - breath * JAW_OPEN));
+		}
+		boolean saddled = info.getOrDefaultGeckolibData(SADDLED, false);
+		for (String bone : s.saddleBones()) {
+			snapshots.ifPresent(bone, b -> b.skipRender(!saddled));
+		}
+		// we have no saddlebags
+		for (String bone : s.chestBones()) {
+			snapshots.ifPresent(bone, b -> b.skipRender(true));
+		}
+	}
+
+	/** Saint's dragons play a death of their own: they aren't flipped onto their side as well. */
+	@Override
+	protected float getDeathMaxRotation(GeoRenderState state) {
+		return 0.0F;
+	}
+
+	@Override
+	protected AABB getBoundingBoxForCulling(T dragon, float partialTicks) {
+		double up = Math.max(WindDragonRenderer.REACH_UP, this.reach * 0.5);
+		return dragon.getBoundingBox().inflate(this.reach * this.scale, up * this.scale, this.reach * this.scale);
+	}
+
+	private static Identifier texture(SaintsArt.Species species, String name) {
+		return JaymosKingdoms.id("textures/entity/saints/" + species.id() + "/" + name + ".png");
+	}
+
+	private static final class Model<T extends WindDragon & GeoEntity> extends DefaultedEntityGeoModel<T> {
+		private final SaintsArt.Species species;
+		private final Identifier[] hides;
+
+		Model(SaintsArt.Species species) {
+			super(JaymosKingdoms.id("saints/" + species.id()));
+			this.species = species;
+			this.hides = new Identifier[DragonLook.HIDES];
+			for (int i = 0; i < DragonLook.HIDES; i++) {
+				this.hides[i] = texture(species, species.hide(i));
+			}
+		}
+
+		@Override
+		public Identifier getTextureResource(GeoRenderState state) {
+			return this.hides[state.getOrDefaultGeckolibData(LOOK, DragonLook.decode(0)).hide()];
+		}
+	}
+
+	/** Its glowing parts (eyes, markings), drawn bright so they show in the dark; nothing for a hide that has none. */
+	private static final class Glow<T extends WindDragon & GeoEntity> extends TextureLayerGeoLayer<T, Void, LivingEntityRenderState> {
+		private final Identifier[] glows;
+
+		Glow(SaintsDragonRenderer<T> renderer, SaintsArt.Species species) {
+			super(renderer, texture(species, species.hide(0)), RenderTypes::eyes);
+			this.glows = new Identifier[DragonLook.HIDES];
+			for (int i = 0; i < DragonLook.HIDES; i++) {
+				String glow = species.glow(i);
+				this.glows[i] = glow == null ? null : texture(species, glow);
+			}
+		}
+
+		@Override
+		protected Identifier getTextureResource(LivingEntityRenderState state) {
+			return this.glows[state.getOrDefaultGeckolibData(LOOK, DragonLook.decode(0)).hide()];
+		}
+
+		@Override
+		public void submitRenderTask(RenderPassInfo<LivingEntityRenderState> info, SubmitNodeCollector collector) {
+			if (getTextureResource(info.renderState()) != null) {
+				super.submitRenderTask(info, collector);
+			}
+		}
+	}
+
+	/** Saint's saddle sheet over the hide, once it's saddled. */
+	private static final class Saddle<T extends WindDragon & GeoEntity> extends TextureLayerGeoLayer<T, Void, LivingEntityRenderState> {
+		Saddle(SaintsDragonRenderer<T> renderer, SaintsArt.Species species) {
+			super(renderer, texture(species, species.id() + "_saddle_layer"), RenderTypes::entityCutout);
+		}
+
+		@Override
+		public void submitRenderTask(RenderPassInfo<LivingEntityRenderState> info, SubmitNodeCollector collector) {
+			if (info.getOrDefaultGeckolibData(SADDLED, false)) {
+				super.submitRenderTask(info, collector);
+			}
+		}
+	}
+}

@@ -67,7 +67,7 @@ public final class TrialLadders {
 			Trial.feat("web.hitch", 5, 2),
 			Trial.feat("web.hang", 60),
 			Trial.feat("web.shot", 20, 3),
-			Trial.feat("web.bridge", 5, 2),
+			Trial.feat("web.bridge", 5, 3),
 			Trial.feat("web.parkour", 20),
 			Trial.feat("web.string_up", 5, 2),
 			Trial.shared(Kind.NETHER, 1),

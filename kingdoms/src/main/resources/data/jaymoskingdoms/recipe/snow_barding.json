@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "I": "minecraft:packed_ice",
+    "W": "minecraft:white_wool",
+    "L": "minecraft:leather"
+  },
+  "pattern": [
+    "  I",
+    "WLW",
+    "W W"
+  ],
+  "result": {
+    "id": "jaymoskingdoms:snow_barding"
+  }
+}

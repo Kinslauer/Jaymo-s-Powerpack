@@ -26,11 +26,17 @@ import net.minecraft.world.phys.Vec3;
 public final class Liars {
 	/** What is lied about. */
 	public enum Kind {
-		PRICE, LEAD, ALIBI
+		PRICE, LEAD, ALIBI,
+		/** (Hunter's Road) A contract's poster names the fee lower than it is. */
+		FEE,
+		/** (Hunter's Road) An innkeeper says there is no room, to one the town fears, when there is. */
+		ROOM
 	}
 
 	/** The chance a villager would lie about a thing on a given day, before their nature leans it. */
 	static final float LIE_CHANCE = 0.18F, GUARD_LIE_CHANCE = 0.4F;
+	/** (Hunter's Road) An alderman is likelier to underplay a fee than a trader is to cheat. */
+	static final float FEE_LIE_CHANCE = 0.3F;
 	/** The chance a player with no Wits sees the tell, and what each Wits point adds. */
 	static final float SEE_BASE = 0.15F, SEE_PER_WIT = 0.007F;
 	/** A liar's price goes up by this share. */
@@ -92,7 +98,7 @@ public final class Liars {
 		h *= 0x9E3779B97F4A7C15L;
 		h ^= h >>> 32;
 		float roll = (h & 0xFFFFL) / 65536.0F;
-		float chance = kind == Kind.ALIBI ? GUARD_LIE_CHANCE : LIE_CHANCE;
+		float chance = kind == Kind.ALIBI ? GUARD_LIE_CHANCE : kind == Kind.FEE ? FEE_LIE_CHANCE : LIE_CHANCE;
 		String lean = who instanceof Villager v ? McaCompat.personality(v) : "";
 		chance += switch (lean) {
 			case "greedy", "crabby", "odd" -> 0.12F;

@@ -1155,6 +1155,7 @@ final class Caravans {
 		// ((0.7.490) a trade's carts go by the rig it travels in: wagons, handcarts, or skiffs where there is water under it)
 		int rig = TradeRoutes.rigNow(level, c);
 		live.rig = rig;
+		Entity plated = null;
 		for (int i = 0; i < c.carts().size(); i++) {
 			BlockPos spot = ground(level, at.subtract(facing.scale(i * SPACING)));
 			if (rig == TradeRoutes.BOAT && i > 0 && !Wagon.water(level, spot.getX() + 0.5, spot.getZ() + 0.5)) {
@@ -1217,6 +1218,11 @@ final class Caravans {
 			wagon.addTag(TAG);
 			wagon.addTag(live.stamp);
 			wagon.setLoad(look(c.carts().get(i)));
+			if (i == 0 && wagon.kind() == Wagon.CART && Convoys.plated(c, home, lord)) {
+				// (Black Panther k5: the convoy's lead cart is plated, Convoys)
+				wagon.setArmoured(true);
+				plated = carter;
+			}
 			live.carts.add(new UUID[] {carter.getUUID(), pull.getUUID(), wagon.getUUID()});
 		}
 		for (int i = 0; i < c.guards() && rig != TradeRoutes.BOAT && c.hold() < 0; i++) {
@@ -1244,6 +1250,8 @@ final class Caravans {
 			}
 			live.guards.add(guard.getUUID());
 		}
+		// (and a plated crown convoy may be waited for: Convoys)
+		Convoys.appeared(level, c, home, lord, plated, at, facing);
 	}
 
 	/**
@@ -1454,6 +1462,9 @@ final class Caravans {
 		level.levelEvent(2001, wagon.blockPosition(), Block.getId(net.minecraft.world.level.block.Blocks.BARREL.defaultBlockState()));
 		if (wagon.caravan() == Wagon.WAR_CART) {
 			WarParties.cartBroken(level, wagon);
+		}
+		if (wagon.armoured()) {
+			Convoys.plates(level, wagon);
 		}
 		// ((0.7.490) a greenskin cart may have a war journal among its goods)
 		Faction owner = Factions.get(server, wagon.faction());

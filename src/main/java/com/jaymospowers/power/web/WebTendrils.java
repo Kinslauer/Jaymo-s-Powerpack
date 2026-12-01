@@ -489,7 +489,9 @@ public final class WebTendrils {
 			return;
 		}
 		if (player.level().getEntity(grips.get(hand)) instanceof com.jaymospowers.core.BlockCluster chunk && reached(player, hand)) {
-			CROSSES.put(player.getUUID(), new Cross(hand, chunk.getId(), player.level().getGameTime()));
+			// straight out of a parry (the special cancel) the chunk is already half hauled back
+			long start = player.level().getGameTime() - Math.round(CROSS_WINDUP * (1.0F - com.jaymospowers.combat.Tempo.specialCancel(player)));
+			CROSSES.put(player.getUUID(), new Cross(hand, chunk.getId(), start));
 			// the weight of it, dragged back
 			ServerLevel level = player.level();
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WARDEN_TENDRIL_CLICKS, SoundSource.PLAYERS, 1.0F, 0.4F);

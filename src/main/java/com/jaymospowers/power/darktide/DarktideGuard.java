@@ -261,6 +261,8 @@ public final class DarktideGuard {
 		Guard.cue(player, attacker, false);
 		DarktidePower.addFlow(player, PARRY_FLOW);
 		live.empoweredUntil = now + EMPOWER_TICKS;
+		// the next blow is a riposte, and a move started now keeps half its wind-up (the special cancel)
+		com.jaymospowers.combat.Tempo.riposteReady(player, Guard.PARRY_RIPOSTE_TICKS);
 		Mastery.used(player);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 0.35F, 1.9F);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.TRIDENT_RETURN, SoundSource.PLAYERS, 0.8F, 1.4F);

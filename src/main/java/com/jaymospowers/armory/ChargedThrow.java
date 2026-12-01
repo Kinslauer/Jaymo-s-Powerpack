@@ -44,6 +44,10 @@ public final class ChargedThrow {
 			return false;
 		}
 		ItemStack held = player.getMainHandItem();
+		// twin batons in a pair: one is thrown and glances home on its own (no Thrower needed, it's the batons' own throw)
+		if (TwinBatons.paired(player)) {
+			return TwinBatons.throwOne(player, Math.clamp((power - LEAST) / (FULL - LEAST), 0.0F, 1.0F));
+		}
 		boolean lobbed = held.getItem() instanceof Throwables.ThrowableItem;
 		if (held.isEmpty() || !lobbed && !weapon(held) || held.nextDamageWillBreak() || player.getCooldowns().isOnCooldown(held)
 			|| held.getItem() instanceof TinkerTool && (ToolStats.isBroken(held) || Ranged.broken(held))

@@ -1,0 +1,15 @@
+{
+  "block.jaymospowers.rig_stand": "Rig Stand",
+  "tooltip.jaymospowers.rig.tier": "Tier: %s of %s",
+  "screen.jaymospowers.rig_forge.tier": "Forge tier: %s of %s",
+  "screen.jaymospowers.rig_forge.raise": "Raise to tier %s",
+  "screen.jaymospowers.rig_forge.raise_max": "Highest tier",
+  "screen.jaymospowers.rig_forge.raise_tip": "Takes %s salvage points, %s %s and %s %s. Every piece the Forge builds after is of its tier, and a piece of a lower tier brought back is refitted up to it.",
+  "message.jaymospowers.rig_forge.raise_missing": "Raising the Forge takes more than you carry",
+  "message.jaymospowers.rig_forge.raised": "The Forge is now tier %s",
+  "message.jaymospowers.rig_stand.racked": "The suit is on the stand",
+  "message.jaymospowers.rig_stand.suited": "Suited up from the stand",
+  "message.jaymospowers.rig_stand.swapped": "Swapped with the stand",
+  "message.jaymospowers.rig_stand.none_worn": "You aren't wearing any Rig pieces",
+  "message.jaymospowers.rig_stand.slots_full": "Take off what you're wearing first, or sneak to swap"
+}

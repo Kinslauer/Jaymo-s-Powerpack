@@ -4,6 +4,7 @@ import static com.jaymoskingdoms.Classes.PlayerClass.RANGER;
 
 import com.jaymoskingdoms.ClassForks;
 import com.jaymoskingdoms.ClassTrees;
+import com.jaymoskingdoms.HunterSigns;
 import com.jaymoskingdoms.RogueExtras;
 import com.jaymoskingdoms.Skills.Perk;
 import java.util.List;
@@ -34,5 +35,12 @@ final class RangerTree {
 		ClassTrees.add(RogueExtras.STALKER, Set.of(RANGER), 1, 3, 18, 6, 1, List.of(), List.of(RogueExtras.WARDEN));
 		ClassTrees.add(RogueExtras.WARDEN, Set.of(RANGER), 1, 3, 18, 6, 3, List.of(), List.of(RogueExtras.STALKER));
 		ClassTrees.add(RogueExtras.HEART, Set.of(RANGER), 1, 3, 22, 7, 2, List.of(), List.of());
+		// Hunter's Road 10: the Hunter's signs, a row of five under the Hunter's crossroads (only the Hunter's road opens them)
+		List<String> road = List.of(ClassForks.HUNTER);
+		ClassTrees.add(HunterSigns.SHOVE, Set.of(RANGER), 1, 1, 10, 8, 0, road, List.of());
+		ClassTrees.add(HunterSigns.FLAME, Set.of(RANGER), 1, 1, 12, 8, 1, road, List.of());
+		ClassTrees.add(HunterSigns.WARD, Set.of(RANGER), 1, 2, 14, 8, 2, road, List.of());
+		ClassTrees.add(HunterSigns.GLYPH, Set.of(RANGER), 1, 2, 16, 8, 3, road, List.of());
+		ClassTrees.add(HunterSigns.CHARM, Set.of(RANGER), 1, 2, 18, 8, 4, road, List.of());
 	}
 }

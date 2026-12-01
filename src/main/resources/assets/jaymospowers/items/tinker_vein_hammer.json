@@ -240,6 +240,27 @@
                     "type": "minecraft:model",
                     "model": "jaymospowers:item/tinkering/vein_hammer/handle_bronze"
                   }
+                },
+                {
+                  "when": "glimmer",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/vein_hammer/handle_glimmer"
+                  }
+                },
+                {
+                  "when": "null_iron",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/vein_hammer/handle_null_iron"
+                  }
+                },
+                {
+                  "when": "silver_steel",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/vein_hammer/handle_silver_steel"
+                  }
                 }
               ],
               "fallback": {
@@ -479,6 +500,27 @@
                       "type": "minecraft:model",
                       "model": "jaymospowers:item/tinkering/vein_hammer/head_broken_bronze"
                     }
+                  },
+                  {
+                    "when": "glimmer",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/vein_hammer/head_broken_glimmer"
+                    }
+                  },
+                  {
+                    "when": "null_iron",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/vein_hammer/head_broken_null_iron"
+                    }
+                  },
+                  {
+                    "when": "silver_steel",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/vein_hammer/head_broken_silver_steel"
+                    }
                   }
                 ],
                 "fallback": {
@@ -713,6 +755,27 @@
                     "model": {
                       "type": "minecraft:model",
                       "model": "jaymospowers:item/tinkering/vein_hammer/head_bronze"
+                    }
+                  },
+                  {
+                    "when": "glimmer",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/vein_hammer/head_glimmer"
+                    }
+                  },
+                  {
+                    "when": "null_iron",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/vein_hammer/head_null_iron"
+                    }
+                  },
+                  {
+                    "when": "silver_steel",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/vein_hammer/head_silver_steel"
                     }
                   }
                 ],
@@ -971,6 +1034,27 @@
                     "type": "minecraft:model",
                     "model": "jaymospowers:item/tinkering/vein_hammer/grip_bronze"
                   }
+                },
+                {
+                  "when": "glimmer",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/vein_hammer/grip_glimmer"
+                  }
+                },
+                {
+                  "when": "null_iron",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/vein_hammer/grip_null_iron"
+                  }
+                },
+                {
+                  "when": "silver_steel",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/vein_hammer/grip_silver_steel"
+                  }
                 }
               ],
               "fallback": {
@@ -1210,6 +1294,27 @@
                       "type": "minecraft:model",
                       "model": "jaymospowers:item/tinkering/vein_hammer/front_broken_bronze"
                     }
+                  },
+                  {
+                    "when": "glimmer",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/vein_hammer/front_broken_glimmer"
+                    }
+                  },
+                  {
+                    "when": "null_iron",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/vein_hammer/front_broken_null_iron"
+                    }
+                  },
+                  {
+                    "when": "silver_steel",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/vein_hammer/front_broken_silver_steel"
+                    }
                   }
                 ],
                 "fallback": {
@@ -1444,6 +1549,27 @@
                     "model": {
                       "type": "minecraft:model",
                       "model": "jaymospowers:item/tinkering/vein_hammer/front_bronze"
+                    }
+                  },
+                  {
+                    "when": "glimmer",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/vein_hammer/front_glimmer"
+                    }
+                  },
+                  {
+                    "when": "null_iron",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/vein_hammer/front_null_iron"
+                    }
+                  },
+                  {
+                    "when": "silver_steel",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/vein_hammer/front_silver_steel"
                     }
                   }
                 ],
@@ -1688,6 +1814,27 @@
                 "type": "minecraft:model",
                 "model": "jaymospowers:item/tinkering/vein_hammer/large/handle_bronze"
               }
+            },
+            {
+              "when": "glimmer",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/vein_hammer/large/handle_glimmer"
+              }
+            },
+            {
+              "when": "null_iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/vein_hammer/large/handle_null_iron"
+              }
+            },
+            {
+              "when": "silver_steel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/vein_hammer/large/handle_silver_steel"
+              }
             }
           ],
           "fallback": {
@@ -1927,6 +2074,27 @@
                   "type": "minecraft:model",
                   "model": "jaymospowers:item/tinkering/vein_hammer/large/head_broken_bronze"
                 }
+              },
+              {
+                "when": "glimmer",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/vein_hammer/large/head_broken_glimmer"
+                }
+              },
+              {
+                "when": "null_iron",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/vein_hammer/large/head_broken_null_iron"
+                }
+              },
+              {
+                "when": "silver_steel",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/vein_hammer/large/head_broken_silver_steel"
+                }
               }
             ],
             "fallback": {
@@ -2161,6 +2329,27 @@
                 "model": {
                   "type": "minecraft:model",
                   "model": "jaymospowers:item/tinkering/vein_hammer/large/head_bronze"
+                }
+              },
+              {
+                "when": "glimmer",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/vein_hammer/large/head_glimmer"
+                }
+              },
+              {
+                "when": "null_iron",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/vein_hammer/large/head_null_iron"
+                }
+              },
+              {
+                "when": "silver_steel",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/vein_hammer/large/head_silver_steel"
                 }
               }
             ],
@@ -2419,6 +2608,27 @@
                 "type": "minecraft:model",
                 "model": "jaymospowers:item/tinkering/vein_hammer/large/grip_bronze"
               }
+            },
+            {
+              "when": "glimmer",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/vein_hammer/large/grip_glimmer"
+              }
+            },
+            {
+              "when": "null_iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/vein_hammer/large/grip_null_iron"
+              }
+            },
+            {
+              "when": "silver_steel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/vein_hammer/large/grip_silver_steel"
+              }
             }
           ],
           "fallback": {
@@ -2658,6 +2868,27 @@
                   "type": "minecraft:model",
                   "model": "jaymospowers:item/tinkering/vein_hammer/large/front_broken_bronze"
                 }
+              },
+              {
+                "when": "glimmer",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/vein_hammer/large/front_broken_glimmer"
+                }
+              },
+              {
+                "when": "null_iron",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/vein_hammer/large/front_broken_null_iron"
+                }
+              },
+              {
+                "when": "silver_steel",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/vein_hammer/large/front_broken_silver_steel"
+                }
               }
             ],
             "fallback": {
@@ -2892,6 +3123,27 @@
                 "model": {
                   "type": "minecraft:model",
                   "model": "jaymospowers:item/tinkering/vein_hammer/large/front_bronze"
+                }
+              },
+              {
+                "when": "glimmer",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/vein_hammer/large/front_glimmer"
+                }
+              },
+              {
+                "when": "null_iron",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/vein_hammer/large/front_null_iron"
+                }
+              },
+              {
+                "when": "silver_steel",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/vein_hammer/large/front_silver_steel"
                 }
               }
             ],

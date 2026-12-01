@@ -8,45 +8,44 @@ import com.geckolib.animation.state.AnimationTest;
 import net.minecraft.util.Mth;
 
 /**
- * Stegonaut's GeckoLib animations, keyed from its old model's pose equations into {@code kingdoms/art/stegonaut.bbmodel}
- * by {@code kingdoms/tools/gen_stegonaut_geo.py}. It never flies, so it has no fly, glide or land. A {@code move}
- * controller picks the state from the dragon's client-side easing (crashed, swimming, sitting, walking or galloping,
- * standing with a grumble now and then); a {@code hurt} controller plays the flinch; an {@code action} controller plays
- * the moves the server starts (chin slam, ground slam, ground eating, roar, bite, grazing, tail sweep) and the death.
- * Each move keys only the bones it uses, so the legs go on walking under a bite.
+ * Stegonaut's GeckoLib animations: Saint's Dragons' own (Leon Saint's, used with his permission, {@link SaintsArt}). It never
+ * flies. A {@code move} controller picks the state from the dragon's client-side easing (crashed, swimming, sitting,
+ * walking or running, or stood with a grumble opening each idle); a {@code hurt} controller plays the flinch; an
+ * {@code action} controller plays the moves the server starts (chin slam, ground slam, the spit after ground eating, the
+ * roar as Saint's flex, the bite, grazing as its eat, the tail sweep as its second ground slam) and the death.
  */
 public final class StegonautAnimations {
 	/** Over this much of an easing (0 to 1), its animation is the one played. */
 	static final float SHOWN = 0.5F;
 	static final int BLEND = 5, ACTION_BLEND = 3;
-	/** The walk speeds the walk and the gallop are keyed at, and the speed it breaks into a gallop. */
+	/** The walk speeds Saint's walk and run are keyed at, and the speed it breaks into a run. */
 	static final float WALK_AT = 0.5F, RUN_AT = 1.0F, RUN_WHEN = 0.72F;
-	/** One idle loop (ticks; a grumble opens each) and how the grumbles fall, as the old model had them. */
+	/** One idle loop (ticks; a grumble opens each) and how the grumbles fall. */
 	static final int IDLE_TICKS = 260, IDLE_OFFSET = 100;
 
-	static final RawAnimation IDLE_TOSS = RawAnimation.begin().thenLoop("idle_toss");
-	static final RawAnimation IDLE_TILT = RawAnimation.begin().thenLoop("idle_tilt");
-	static final RawAnimation IDLE_RAISE = RawAnimation.begin().thenLoop("idle_raise");
-	static final RawAnimation WALK = RawAnimation.begin().thenLoop("walk");
-	static final RawAnimation RUN = RawAnimation.begin().thenLoop("run");
-	static final RawAnimation SIT = RawAnimation.begin().thenLoop("sit");
-	static final RawAnimation CRASH = RawAnimation.begin().thenLoop("crash");
-	static final RawAnimation SWIM = RawAnimation.begin().thenLoop("swim");
-	static final RawAnimation HURT = RawAnimation.begin().thenPlay("hurt");
-	static final RawAnimation DEATH = RawAnimation.begin().thenPlayAndHold("death");
+	static final SaintsArt.Species ART = SaintsArt.STEGONAUT;
+	static final RawAnimation[] IDLES = {SaintsArt.playThenLoop(ART, "grumble1", "idle"), SaintsArt.playThenLoop(ART, "grumble2", "idle"),
+		SaintsArt.playThenLoop(ART, "grumble3", "idle")};
+	static final RawAnimation WALK = SaintsArt.loop(ART, "walk");
+	static final RawAnimation RUN = SaintsArt.loop(ART, "run");
+	static final RawAnimation SIT = SaintsArt.playThenLoop(ART, "down", "sit");
+	static final RawAnimation CRASH = SaintsArt.playAndHold(ART, "down");
+	static final RawAnimation SWIM = SaintsArt.loop(ART, "swim");
+	static final RawAnimation HURT = SaintsArt.play(ART, "hurt");
+	static final RawAnimation DEATH = SaintsArt.playAndHold(ART, "die");
 
 	private StegonautAnimations() {
 	}
 
 	static void register(AnimatableManager.ControllerRegistrar controllers) {
-		controllers.add(new AnimationController<StegonautDragon>("move", BLEND, StegonautAnimations::move));
-		controllers.add(new AnimationController<StegonautDragon>("hurt", ACTION_BLEND, test -> PlayState.STOP).triggerableAnim("hurt", HURT));
+		controllers.add(SaintsSounds.heard(new AnimationController<StegonautDragon>("move", BLEND, StegonautAnimations::move)));
+		controllers.add(SaintsSounds.heard(new AnimationController<StegonautDragon>("hurt", ACTION_BLEND, test -> PlayState.STOP).triggerableAnim("hurt", HURT)));
 		AnimationController<StegonautDragon> action = new AnimationController<StegonautDragon>("action", ACTION_BLEND, test -> PlayState.STOP)
-			.triggerableAnim("death", DEATH).triggerableAnim("sweep", RawAnimation.begin().thenPlay("sweep"));
+			.triggerableAnim("death", DEATH).triggerableAnim("sweep", SaintsArt.play(ART, "ground_slam2"));
 		for (int move = StegonautDragon.CHIN_SLAM; move <= StegonautDragon.GRAZE; move++) {
-			action.triggerableAnim(name(move), RawAnimation.begin().thenPlay(name(move)));
+			action.triggerableAnim(name(move), SaintsArt.play(ART, saints(move)));
 		}
-		controllers.add(action);
+		controllers.add(SaintsSounds.heard(action));
 	}
 
 	/** The animation of one of its moves ({@link StegonautDragon#action}). */
@@ -59,6 +58,16 @@ public final class StegonautAnimations {
 			case StegonautDragon.BITE_MOVE -> "bite";
 			case StegonautDragon.GRAZE -> "graze";
 			default -> throw new IllegalArgumentException("Unknown Stegonaut move " + move);
+		};
+	}
+
+	/** Saint's animation for one of its moves. */
+	private static String saints(int move) {
+		return switch (move) {
+			case StegonautDragon.CHEW -> "ground_eating_shoot";
+			case StegonautDragon.ROAR -> "flex";
+			case StegonautDragon.GRAZE -> "eat";
+			default -> name(move);
 		};
 	}
 
@@ -77,12 +86,8 @@ public final class StegonautAnimations {
 			anim = running ? RUN : WALK;
 			speed = Math.max(0.4F, dragon.walkAnimation.speed() / (running ? RUN_AT : WALK_AT));
 		} else {
-			// a grumble opens each loop, one of three in turn: a head toss, a head tilt, the neck lifted
-			anim = switch (Math.floorMod(Math.floorDiv(dragon.tickCount + IDLE_OFFSET, IDLE_TICKS), 3)) {
-				case 0 -> IDLE_TOSS;
-				case 1 -> IDLE_TILT;
-				default -> IDLE_RAISE;
-			};
+			// a grumble opens each loop, one of Saint's three in turn
+			anim = IDLES[Math.floorMod(Math.floorDiv(dragon.tickCount + IDLE_OFFSET, IDLE_TICKS), IDLES.length)];
 		}
 		test.setControllerSpeed(Mth.clamp(speed, 0.2F, 3.0F));
 		return test.setAndContinue(anim);

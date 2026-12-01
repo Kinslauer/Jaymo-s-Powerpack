@@ -184,7 +184,7 @@ public final class RigStrikes {
 			Vec3 look = player.getLookAngle();
 			Vec3 dir = player.onGround() ? new Vec3(look.x, 0.0, look.z) : look;
 			dir = dir.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0.0F, player.getYRot()) : dir.normalize();
-			double speed = DASH_SPEED * Rig.frame(player).airSpeed;
+			double speed = DASH_SPEED * RigTiers.airSpeed(player);
 			player.setDeltaMovement(dir.scale(speed).add(0.0, player.onGround() ? 0.12 : 0.0, 0.0));
 			player.syncVelocity = true;
 			player.resetFallDistance();
@@ -219,7 +219,7 @@ public final class RigStrikes {
 			if (!state.rammed.add(target.getId())) {
 				continue;
 			}
-			if (target.hurtServer(level, source, DASH_DAMAGE * Rig.frame(player).shotDamage)) {
+			if (target.hurtServer(level, source, DASH_DAMAGE * RigTiers.shotDamage(player))) {
 				target.knockback(DASH_KNOCKBACK, -dir.x, -dir.z, source, DASH_DAMAGE);
 				target.syncVelocity = true;
 				MagicFx.blast(level, target.getBoundingBox().getCenter(), 0.6F, RigForgeBlock.FX_COLOR);

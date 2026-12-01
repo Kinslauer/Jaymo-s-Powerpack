@@ -59,15 +59,15 @@ public final class WebPower implements Power {
 	public static final int SHOT_CHARGE_TICKS = 60;
 	public static final int SHOT_COOLDOWN_MAX = 100;
 	/**
-	 * Let go of V before {@code SHOT_TAP_TICKS} (a second) and it's a webshooter pellet instead: {@code PELLET_SPEED},
-	 * one per tap, as fast as you can tap (Andy): only {@code PELLET_COOLDOWN} ticks apart at least, an anti-spam floor
-	 * of the pellet's own that doesn't touch V's cooldown (so the chip doesn't flicker). Pellet hits stack, and five
-	 * web the target up (see {@link WebStrength#shotHit}). Held longer, it's the charged blast, charging from when it was
-	 * pressed. In the symbiote there's no pellet: V only ever charges the black blast.
-	 * <p>Web Shot only leaves a web shooter (Andy: "only when you have web shooters equipped and spare web in the
-	 * canisters"; organic web disables V): every pellet, bomb and blast uses one web from a wrist with fluid (the main
-	 * hand's first, see {@link WebShooters#shotHand}). Without shooters, or dry, V clicks and says why. The symbiote's
-	 * black mass isn't web, so the suit's V needs no shooters.
+	 * The V wheel's shots ({@link WebWheel}). Pellets: {@code PELLET_SPEED}, one per tap, as fast as you can tap (Andy):
+	 * only {@code PELLET_COOLDOWN} ticks apart at least, an anti-spam floor of the pellet's own that doesn't touch V's
+	 * cooldown (so the chip doesn't flicker). Pellet hits stack, and five web the target up (see
+	 * {@link WebStrength#shotHit}). The blast (or the suit's black mass) charges from when V was pressed. A V press let go
+	 * before {@code SHOT_TAP_TICKS} is a tap (Web Snatch's, on your own web).
+	 * <p>Shots only leave a web shooter (Andy: "only when you have web shooters equipped and spare web in the
+	 * canisters"): every pellet, bomb and blast uses one web from a wrist with fluid (the main hand's first, see
+	 * {@link WebShooters#shotHand}); without, the wheel has only your own web's moves. The symbiote's black mass isn't
+	 * web, so the suit's needs no shooters.
 	 */
 	public static final int SHOT_TAP_TICKS = 20, PELLET_COOLDOWN = 2;
 	public static final float PELLET_SPEED = 3.6F;
@@ -228,6 +228,8 @@ public final class WebPower implements Power {
 		boolean chargeHold;
 		/** A webline's first end, while B is held aimed at a block (null otherwise). */
 		@org.jspecify.annotations.Nullable Vec3 weblineFrom;
+		/** The webline being strung was started on V (organic web, {@link WebOrganic}), so V's release ends it, not B's. */
+		boolean weblineOnV;
 		/** Game time a Web Shot charge started, or -1. */
 		long shotChargeStart = -1;
 		/** Game time the next pellet may go (the anti-spam floor, {@link #PELLET_COOLDOWN}). */
@@ -362,6 +364,7 @@ public final class WebPower implements Power {
 			WebSymbioteCollect.forget(handler.player);
 			WebSymbioteWings.forget(handler.player);
 			WebSymbioteJar.forget(handler.player);
+			WebSymbioteHunger.forget(handler.player);
 			WebSymbioteSteed.forget(handler.player);
 			SWUNG.remove(handler.player.getUUID());
 		});
@@ -373,11 +376,14 @@ public final class WebPower implements Power {
 		WebSymbioteBlob.init();
 		WebBehemoth.register();
 		WebInhabit.register();
+		WebHive.register();
 		WebRedHunt.register();
 		WebAscension.register();
 		WebDarkSense.register();
 		WebShield.register();
 		WebBlossom.register();
+		WebOrganic.register();
+		WebWheel.register();
 		WebAttacks.register();
 		WebDebugCommand.register();
 		ServerPlayNetworking.registerGlobalReceiver(WebNet.Swing.TYPE, (payload, ctx) -> INSTANCE.onSwing(ctx.player(), payload));
@@ -508,6 +514,7 @@ public final class WebPower implements Power {
 		WebSkim.forget(player);
 		WebAirStrikes.forget(player);
 		WebBlossom.forget(player);
+		WebOrganic.forget(player);
 		WebAttacks.forget(player);
 	}
 
@@ -669,6 +676,7 @@ public final class WebPower implements Power {
 		WebImpacts.tick(player);
 		WebWhip.tick(player);
 		WebBlossom.tick(player);
+		WebOrganic.tick(player);
 		WebAttacks.tick(player);
 		WebSlam.tick(player);
 		WebBrute.tick(player);
@@ -1112,16 +1120,27 @@ public final class WebPower implements Power {
 					}
 					return;
 				}
-				startShot(player);
-			} else {
-				shoot(player);
+				if (player.isShiftKeyDown()) {
+					// Sneak + V is the V wheel's (client side): the move it loads is what V does (WebWheel)
+					return;
+				}
+				int move = WebWheel.current(player);
+				if (move == WebWheel.WEBLINE) {
+					startWeblineOnV(player);
+				} else if (WebWheel.shot(move)) {
+					startShot(player, move);
+				} else if (move >= 0) {
+					WebOrganic.press(player, move);
+				}
+			} else if (!WebOrganic.release(player)) {
+				shoot(player, WebWheel.current(player));
 			}
 			return;
 		}
 		if (key == PowerKey.ABILITY_4 && !down) {
 			State state = player.getAttached(STATE);
-			// a webline being strung: let go aimed at its other end
-			if (state != null && state.weblineFrom != null) {
+			// a webline being strung: let go aimed at its other end (one started on V ends on V's release)
+			if (state != null && state.weblineFrom != null && !state.weblineOnV) {
 				finishWebline(player, state);
 				return;
 			}
@@ -1154,8 +1173,7 @@ public final class WebPower implements Power {
 			return;
 		}
 		if (key == PowerKey.ABILITY_4 && !com.jaymospowers.core.Mastery.isUnlocked(player, PowerKey.ABILITY_4)) {
-			// from level 1 until Yank unlocks, B only strings weblines (they're kept: Yank builds on them)
-			startWebline(player);
+			// (the weblines B strung before Yank are the V wheel's now)
 			return;
 		}
 		switch (key) {
@@ -1184,14 +1202,25 @@ public final class WebPower implements Power {
 		return null;
 	}
 
-	/** B strings weblines from level 1, before Yank unlocks (it used to be the starter, and was lost at level 1). */
+	/**
+	 * V strings weblines from level 1, before its own moves unlock (they were B's: B was the starter, and lost them at
+	 * level 1; now they're on the V wheel, {@link WebWheel#WEBLINE}, kept when V unlocks).
+	 */
 	@Override
 	public boolean usableEarly(Player player, PowerKey key) {
-		return key == PowerKey.ABILITY_4 && com.jaymospowers.core.Mastery.unlocked(player) >= WEBLINE_LEVEL;
+		return key == PowerKey.ABILITY_3 && com.jaymospowers.core.Mastery.unlocked(player) >= WEBLINE_LEVEL;
 	}
 
-	/** B down aimed at a block: the webline's first end sticks there, and the line pays out from your hand. */
-	private static void startWebline(ServerPlayer player) {
+	/**
+	 * Organic web: no shooter with web to fire and no suit, so the V wheel has only your own web's moves
+	 * ({@link WebOrganic}). Both sides.
+	 */
+	public static boolean organicV(Player player) {
+		return !shotLoaded(player);
+	}
+
+	/** V down with the webline loaded, aimed at a block: the webline's first end sticks there, and the line pays out from your hand. */
+	static void startWebline(ServerPlayer player) {
 		long now = player.level().getGameTime();
 		if (now < cooldowns(player).yank()) {
 			return;
@@ -1208,16 +1237,45 @@ public final class WebPower implements Power {
 		thwip(player);
 	}
 
-	/** B let go: aimed at a second block within reach, the line is pulled taut between the two and becomes walkable. */
-	private static void finishWebline(ServerPlayer player, State state) {
+	/** V down with the webline loaded ({@link WebWheel#WEBLINE}): a webline's first end, which V's release finishes. */
+	static void startWeblineOnV(ServerPlayer player) {
+		startWebline(player);
+		State state = player.getAttached(STATE);
+		if (state != null) {
+			state.weblineOnV = state.weblineFrom != null;
+		}
+	}
+
+	/** V let go: finishes a webline started on V. Returns whether there was one. */
+	static boolean finishWeblineOnV(ServerPlayer player) {
+		State state = player.getAttached(STATE);
+		if (state == null || state.weblineFrom == null || !state.weblineOnV) {
+			return false;
+		}
+		finishWebline(player, state);
+		return true;
+	}
+
+	/** V's cooldown (Web Shot's, which the organic moves share) runs until {@code until}. */
+	static void shotCooldown(ServerPlayer player, long until) {
+		WebCooldowns cooldowns = cooldowns(player);
+		player.setAttached(COOLDOWNS, new WebCooldowns(cooldowns.zip(), until, cooldowns.yank()));
+	}
+
+	/** B (or V) let go: aimed at a second block within reach, the line is pulled taut between the two and becomes walkable. */
+	static void finishWebline(ServerPlayer player, State state) {
 		Vec3 from = state.weblineFrom;
 		state.weblineFrom = null;
+		state.weblineOnV = false;
 		state.lineTicks = 1;
 		Vec3 eye = player.getEyePosition();
 		BlockHitResult hit = WebAnchors.clip(player, eye, eye.add(player.getViewVector(1.0F).scale(WebBridges.REACH * WebSymbiote.reachScale(player))));
 		// a symbiote strings its own: black rope from the suit, tendrils from Living Armor
 		int style = WebSymbiote.armored(player) ? WebBridgeBlock.TENDRIL : WebSymbiote.suitShown(player) ? WebBridgeBlock.ROPE : WebBridgeBlock.WEB;
-		if (from == null || hit.getType() != HitResult.Type.BLOCK || !WebBridges.string(player.level(), from, hit.getLocation(), style)) {
+		// (Black Panther port, row A4) strung while sneaking, it's a shock tripwire: a bare line that springs on whatever crosses it
+		boolean trip = player.isShiftKeyDown();
+		if (from == null || hit.getType() != HitResult.Type.BLOCK
+			|| !(trip ? WebBridges.trip(player.level(), from, hit.getLocation(), player) : WebBridges.string(player.level(), from, hit.getLocation(), style))) {
 			fwip(player);
 			return;
 		}
@@ -1228,12 +1286,12 @@ public final class WebPower implements Power {
 		thwip(player);
 	}
 
-	private static WebCooldowns cooldowns(ServerPlayer player) {
+	static WebCooldowns cooldowns(ServerPlayer player) {
 		WebCooldowns cooldowns = player.getAttached(COOLDOWNS);
 		return cooldowns == null ? WebCooldowns.NONE : cooldowns;
 	}
 
-	private static void fwip(ServerPlayer player) {
+	static void fwip(ServerPlayer player) {
 		player.level().playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.FISHING_BOBBER_THROW, SoundSource.PLAYERS, 0.4F, 2.0F);
 	}
 
@@ -1478,7 +1536,7 @@ public final class WebPower implements Power {
 	}
 
 	/** The suit's V: the symbiote's black mass (not web, so no shooters needed). */
-	private static boolean darkShot(Player player) {
+	static boolean darkShot(Player player) {
 		return WebSymbiote.suitShown(player) || WebSymbiote.isToggled(player, WebSymbioteState.ARMOR);
 	}
 
@@ -1495,8 +1553,8 @@ public final class WebPower implements Power {
 		player.level().playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.DISPENSER_FAIL, SoundSource.PLAYERS, 0.35F, 1.8F);
 	}
 
-	/** V down: start charging a web blast (if it's ready, and there's shooter web to fire). */
-	private void startShot(ServerPlayer player) {
+	/** V down with a shot loaded ({@link WebWheel}): start charging (if it's ready, and there's shooter web or the suit's mass to fire). */
+	private void startShot(ServerPlayer player, int move) {
 		long now = player.level().getGameTime();
 		if (now < cooldowns(player).shot()) {
 			return;
@@ -1505,12 +1563,15 @@ public final class WebPower implements Power {
 			dryShot(player);
 			return;
 		}
-		state(player).shotChargeStart = now;
-		player.level().playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.CROSSBOW_LOADING_START.value(), SoundSource.PLAYERS, 0.6F, 1.4F);
+		// straight out of a parry (the special cancel) the shot starts half charged (the client's bar asks Tempo.skipped too)
+		state(player).shotChargeStart = now - Math.round(SHOT_CHARGE_TICKS * (1.0F - com.jaymospowers.combat.Tempo.specialCancel(player)));
+		if (WebWheel.charged(move)) {
+			player.level().playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.CROSSBOW_LOADING_START.value(), SoundSource.PLAYERS, 0.6F, 1.4F);
+		}
 	}
 
-	/** V up: fire the web blast, as strong as it was charged. */
-	private void shoot(ServerPlayer player) {
+	/** V up: fire the loaded shot ({@link WebWheel}): a pellet, a bomb, or the blast (or the suit's mass) as strong as it was charged. */
+	private void shoot(ServerPlayer player, int move) {
 		ServerLevel level = player.level();
 		long now = level.getGameTime();
 		State state = player.getAttached(STATE);
@@ -1528,7 +1589,8 @@ public final class WebPower implements Power {
 		}
 		// wearing the suit, it's a black mass of the symbiote instead
 		boolean dark = darkShot(player);
-		boolean pellet = held < SHOT_TAP_TICKS && !player.isShiftKeyDown() && !dark;
+		boolean pellet = move == WebWheel.PELLETS && !dark;
+		boolean bomb = move == WebWheel.BOMB;
 		if (pellet && now < state.pelletReady) {
 			// tapped faster than the anti-spam floor
 			return;
@@ -1544,8 +1606,8 @@ public final class WebPower implements Power {
 			}
 			WebShooters.fire(player, wrist, false);
 		}
-		if (held < SHOT_TAP_TICKS && player.isShiftKeyDown()) {
-			// Sneak + tap: a web bomb, lobbed
+		if (bomb) {
+			// the Web Bomb, lobbed
 			Projectile.spawnProjectileFromRotation((lvl, owner, stack) -> new WebBall(lvl, owner, stack).bomb(), level,
 				new ItemStack(dark ? SYMBIOTE_MASS_ITEM : WEB_BALL_ITEM), player, -8.0F, WebStrength.BOMB_SPEED, 0.5F);
 			player.setAttached(COOLDOWNS, new WebCooldowns(cooldowns.zip(), now + WebStrength.BOMB_COOLDOWN, cooldowns.yank()));
@@ -1553,7 +1615,7 @@ public final class WebPower implements Power {
 			return;
 		}
 		if (pellet) {
-			// a tap: a quick webshooter pellet, one per tap (no V cooldown, just the floor)
+			// the pellets: one per tap (no V cooldown, just the floor)
 			Projectile.spawnProjectileFromRotation((lvl, owner, stack) -> new WebBall(lvl, owner, stack).pellet().kind(kind), level,
 				new ItemStack(WEB_BALL_ITEM), player, 0.0F, PELLET_SPEED, 0.3F);
 			state.pelletReady = now + PELLET_COOLDOWN;
@@ -1588,7 +1650,7 @@ public final class WebPower implements Power {
 	}
 
 	/** Yank's pull: {@code target} flies on a rough ballistic arc to land a couple of blocks in front of {@code player}. */
-	private static void pullIn(Entity target, ServerPlayer player) {
+	static void pullIn(Entity target, ServerPlayer player) {
 		Vec3 to = player.position().subtract(target.position());
 		double horizontal = to.horizontalDistance();
 		double speed = Math.min(2.0, Math.max(0.0, horizontal - 2.0) * 0.14 + 0.15);
@@ -1621,12 +1683,12 @@ public final class WebPower implements Power {
 		// (aimed like a swing web: the creature nearest the crosshair, not only one dead under it)
 		Entity target = WebLead.aim(player, YANK_RANGE * WebSymbiote.reachScale(player) * WebShooters.rangeScale(player, WebNet.MAIN));
 		if (target == null) {
-			// aimed at a torch, lantern or bell, the web tears it off; at any other block, B starts a webline
+			// aimed at a torch, lantern or bell, the web tears it off (weblines are the V wheel's: at any other block B misses)
 			if (WebHeft.ripOut(player)) {
 				player.setAttached(COOLDOWNS, new WebCooldowns(cooldowns.zip(), cooldowns.shot(), now + Math.min(yankCooldown(player), WebHeft.RIP_COOLDOWN)));
 				thwip(player);
 			} else {
-				startWebline(player);
+				fwip(player);
 			}
 			return;
 		}

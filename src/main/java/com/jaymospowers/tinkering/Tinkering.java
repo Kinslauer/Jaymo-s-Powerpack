@@ -102,6 +102,8 @@ public final class Tinkering {
 	/** (Smithing) Steel: its ingot (in {@link #ALLOY_INGOTS}), nugget and block, and the crucible blend a kiln fires into it. */
 	public static Block STEEL_BLOCK;
 	public static Item STEEL_INGOT, STEEL_NUGGET, STEEL_BLEND;
+	/** (Hunter's Road, patch 8) Silver steel's nugget (its ingot is in {@link #ALLOY_INGOTS}). */
+	public static Item SILVER_STEEL_NUGGET;
 	/** (0.18.56) Star metal: the ore a fallen star leaves (Jaymo's Kingdoms' falling stars place it), and the ingot it melts to and casts. */
 	public static Block STAR_METAL_ORE;
 	public static Item STAR_METAL_INGOT;
@@ -241,6 +243,7 @@ public final class Tinkering {
 			output.accept(SILVER_NUGGET);
 			ALLOY_INGOTS.values().forEach(output::accept);
 			output.accept(STEEL_NUGGET);
+			output.accept(SILVER_STEEL_NUGGET);
 			output.accept(STEEL_BLOCK);
 			output.accept(STEEL_BLEND);
 			output.accept(STAR_METAL_ORE);
@@ -250,6 +253,7 @@ public final class Tinkering {
 			for (Item piece : BOG_IRON_ARMOUR) {
 				output.accept(piece);
 			}
+			StarMetals.creative(output);
 			CASTS.forEach((shape, cast) -> {
 				if (shape != CastItem.Shape.WEAPON) {
 					output.accept(cast);
@@ -325,7 +329,9 @@ public final class Tinkering {
 			// (0.18.55) the six first metals of the far worlds
 			Molten.PALE_ALLOY, Molten.RUST_IRON, Molten.ICE_IRON, Molten.CINDER_BRONZE, Molten.VOID_SHARD, Molten.AMBER_BRONZE,
 			// (GTNH picks) bronze, alloyed from copper and tin (Tin)
-			Molten.BRONZE)) {
+			Molten.BRONZE,
+			// (Hunter's Road, patch 8) silver steel (steel and silver; its nugget is below)
+			Molten.SILVER_STEEL)) {
 			com.jaymospowers.power.zfighter.farworld.FarWorld firstOf = com.jaymospowers.power.zfighter.farworld.FarWorld.ofMolten(alloy);
 			// (0.18.55) a far world's first metal tells the Prospecting career when it is first knapped
 			Item ingot = item(alloy.id + "_ingot", firstOf == null ? Item::new : p -> new com.jaymospowers.power.zfighter.farworld.FirstMetalIngot(p, firstOf),
@@ -334,8 +340,11 @@ public final class Tinkering {
 			TinkerMaterial.own(alloy.material, 1, ingot);
 		}
 		registerSteel();
+		SILVER_STEEL_NUGGET = item("silver_steel_nugget", Item::new, Function.identity());
+		Melting.alloyNugget(Molten.SILVER_STEEL, SILVER_STEEL_NUGGET);
 		registerStarMetal();
 		registerBogIron();
+		StarMetals.register();
 		Tin.register();
 		for (CastItem.Shape shape : CastItem.Shape.values()) {
 			CASTS.put(shape, item(shape.id + "_cast", p -> new CastItem(p, shape), Function.identity()));
@@ -464,7 +473,7 @@ public final class Tinkering {
 		BiomeModifications.addFeature(BiomeSelectors.foundInTheNether(), GenerationStep.Decoration.UNDERGROUND_ORES, COBALT_ORE_FEATURE);
 	}
 
-	private static Block block(String id, Function<BlockBehaviour.Properties, Block> factory, BlockBehaviour.Properties properties) {
+	static Block block(String id, Function<BlockBehaviour.Properties, Block> factory, BlockBehaviour.Properties properties) {
 		ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, JaymosPowers.id(id));
 		Block block = Registry.register(BuiltInRegistries.BLOCK, key, factory.apply(properties.setId(key)));
 		ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, JaymosPowers.id(id));

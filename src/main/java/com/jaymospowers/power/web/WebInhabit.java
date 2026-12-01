@@ -15,6 +15,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.Holder;
+import com.jaymospowers.core.fx.MagicFx;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.server.level.ServerLevel;
@@ -128,6 +129,13 @@ public final class WebInhabit {
 			}
 		});
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+			if (isHost(entity) && entity.level() instanceof ServerLevel level && WebHive.spawned(entity)) {
+				// a hive's own sinks back into its stone: no loose symbiote
+				entity.removeAttached(HOST);
+				WebSymbioteStrains.oddUnmark(entity);
+				level.sendParticles(ParticleTypes.SQUID_INK, entity.getX(), entity.getY() + entity.getBbHeight() * 0.5, entity.getZ(), 30, 0.4, 0.4, 0.4, 0.06);
+				return;
+			}
 			if (isHost(entity) && entity.level() instanceof ServerLevel level) {
 				if (entity instanceof Mob mob) {
 					WebRedHunt.end(level, mob);
@@ -186,13 +194,19 @@ public final class WebInhabit {
 		ServerLevel level = (ServerLevel)host.level();
 		long now = level.getGameTime();
 		long until = host.getAttachedOrElse(HOST, now);
+		// (a hive's own, near it: kept whole, never wasting: WebHive)
+		boolean hive = WebHive.kept(level, host) || WebHiveBoss.is(host);
+		if (hive && host.tickCount % 20 == 0) {
+			until = now + HOSTILE_MIN;
+			host.setAttached(HOST, until);
+		}
 		if (fierce(host)) {
 			// lashing at everything near (the black only for its needs, WebBehemoth#needs), and wasting away, faster toward the end
 			// (and, as it weakens, the frenzy, the roar and the Shroud: WebBehemoth#HURT_HASTE)
 			WebBehemoth.lash(level, host, now);
 			WebBehemoth.fury(level, host, host.getTarget(), now);
 			boolean hunting = false;
-			if (WebSymbioteStrains.of(host) == WebSymbioteStrain.RED && humanoid(host)) {
+			if (WebSymbioteStrains.of(host) == WebSymbioteStrain.RED && humanoid(host) && !WebHiveBoss.is(host)) {
 				// the red one in a humanoid hunts all it can find (WebRedHunt), and wastes slower while it does
 				WebRedHunt.tick(level, host);
 				hunting = WebRedHunt.hunting(host);
@@ -211,7 +225,7 @@ public final class WebInhabit {
 				}
 				return;
 			}
-			if (host.tickCount % 20 == 0 && !webUser(host)) {
+			if (host.tickCount % 20 == 0 && !webUser(host) && !hive) {
 				long left = until - now;
 				float urgency = 1.0F + 2.0F * (1.0F - Math.min(1.0F, left / (float)HOSTILE_MIN));
 				host.hurtServer(level, level.damageSources().magic(), host.getMaxHealth() * DECAY * FOREIGN_HOST_DPS_MULT * urgency
@@ -224,7 +238,7 @@ public final class WebInhabit {
 			// it isn't made for this either: it wastes as it waits to be spat out
 			host.hurtServer(level, level.damageSources().magic(), host.getMaxHealth() * DECAY * FOREIGN_HOST_DPS_MULT * CALM_DECAY_SHARE);
 		}
-		if (WebSymbioteStrains.of(host) != WebSymbioteStrain.RED && !webUser(host) && host.tickCount % SEEK_EVERY == 0 && webHostNear(level, host)) {
+		if (WebSymbioteStrains.of(host) != WebSymbioteStrain.RED && !webUser(host) && !hive && host.tickCount % SEEK_EVERY == 0 && webHostNear(level, host)) {
 			// the black (and the white) only make do with a mob: a web slinger near with no symbiote of their own is the host
 			// it wants, and it drops off to go to them (WebSymbioteBlob goes for a web slinger first)
 			reject(level, host);
@@ -259,6 +273,16 @@ public final class WebInhabit {
 		return entity instanceof net.minecraft.world.entity.npc.villager.AbstractVillager || entity instanceof net.minecraft.world.entity.monster.zombie.Zombie
 			|| entity instanceof net.minecraft.world.entity.monster.skeleton.AbstractSkeleton || entity instanceof net.minecraft.world.entity.monster.illager.AbstractIllager
 			|| entity instanceof net.minecraft.world.entity.monster.Witch || entity instanceof net.minecraft.world.entity.monster.piglin.AbstractPiglin;
+	}
+
+	/** A cleansed hive's crawler or brute: the symbiote goes out of it and into nothing, and it's a plain beast again. */
+	static void loosen(ServerLevel level, Mob host) {
+		host.removeAttached(HOST);
+		host.removeAttached(WebSymbioteStrains.KIND);
+		WebSymbioteStrains.oddUnmark(host);
+		HOSTS.remove(host);
+		host.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, REJECT_REEL, 1));
+		level.sendParticles(MagicFx.LIGHT, host.getX(), host.getY() + host.getBbHeight() * 0.5, host.getZ(), 12, 0.4, 0.4, 0.4, 0.02);
 	}
 
 	/** Not good enough: it spits the mob out (reeling, but alive) and drops off to look again. */

@@ -58,6 +58,7 @@ import org.jspecify.annotations.Nullable;
  * his library and his laboratory. Why: he hides his studies from his own kind, where no raider goes for the cold.</li>
  * <li><b>An exile's cabin</b> (V20): in dark forest at least {@link #EXILE_CLEAR} blocks from any settlement, a cabin with one
  * vindicator. Why: he was driven out of his camp, and nobody else lives where the trees shut out the sky.</li>
+ * <li><b>A mountain sanctum</b> (Black Panther port, row D1): see {@link MountainShrine}.</li>
  * </ul>
  * Each is built once, remembered in {@link #SITES} (for spacing and for the towers' watch).
  */
@@ -96,7 +97,8 @@ final class Outliers {
 
 	enum Kind {
 		FARMHOUSE("farmhouse"), SHEPHERD("shepherd"), WOODCUTTER("woodcutter"), TRADING_POST("trading_post"), VILLAGE_TOWER("village_tower"),
-		LOOKOUT("illager_lookout"), EVOKER_TOWER("evoker_tower"), EXILE_CABIN("exile_cabin");
+		LOOKOUT("illager_lookout"), EVOKER_TOWER("evoker_tower"), EXILE_CABIN("exile_cabin"),
+		ALCHEMIST_HOUSE("alchemist_house"), HUNTER_WATCH("hunter_watch"), SILVER_MINE("silver_mine"), MOUNTAIN_SHRINE("mountain_shrine");
 
 		final String id;
 
@@ -140,7 +142,7 @@ final class Outliers {
 
 	// ---- the record ----------------------------------------------------------------------------------------------------
 
-	private static Map<String, String> sites(ServerLevel level) {
+	static Map<String, String> sites(ServerLevel level) {
 		return level.getAttachedOrElse(SITES, Map.of());
 	}
 
@@ -148,19 +150,19 @@ final class Outliers {
 		return at.getX() + "," + at.getZ();
 	}
 
-	private static BlockPos keyPos(String key, int y) {
+	static BlockPos keyPos(String key, int y) {
 		String[] p = key.split(",");
 		return new BlockPos(Integer.parseInt(p[0]), y, Integer.parseInt(p[1]));
 	}
 
-	private static void mark(ServerLevel level, BlockPos at, Kind kind, int settlement) {
+	static void mark(ServerLevel level, BlockPos at, Kind kind, int settlement) {
 		Map<String, String> next = new HashMap<>(sites(level));
 		next.put(key(at), kind.id + ":" + settlement + ":" + at.getY());
 		level.setAttached(SITES, Map.copyOf(next));
 	}
 
 	/** Outlying buildings (of {@code kind}, or any if null) standing within {@code range} of {@code at}. */
-	private static int near(ServerLevel level, BlockPos at, @Nullable Kind kind, double range) {
+	static int near(ServerLevel level, BlockPos at, @Nullable Kind kind, double range) {
 		int n = 0;
 		for (var e : sites(level).entrySet()) {
 			BlockPos p = keyPos(e.getKey(), at.getY());
@@ -203,6 +205,10 @@ final class Outliers {
 				case LOOKOUT -> lookout(level, player, random);
 				case EVOKER_TOWER -> evokerTower(level, player, random);
 				case EXILE_CABIN -> exileCabin(level, player, random);
+				case ALCHEMIST_HOUSE -> HunterPlaces.alchemist(level, player, random);
+				case HUNTER_WATCH -> HunterPlaces.watch(level, player, random);
+				case SILVER_MINE -> HunterPlaces.mine(level, player, random);
+				case MOUNTAIN_SHRINE -> MountainShrine.rise(level, player, random);
 			};
 			if (built) {
 				return;
@@ -211,7 +217,7 @@ final class Outliers {
 	}
 
 	/** {@code at} is free for an outlying building: loaded and entity-ticking, no realm's land, nobody watching, nothing of ours close. */
-	private static boolean free(ServerLevel level, BlockPos at, Kind kind) {
+	static boolean free(ServerLevel level, BlockPos at, Kind kind) {
 		MinecraftServer server = level.getServer();
 		if (!level.isPositionEntityTicking(at) || Raids.playerNear(level, at, HIDE_RANGE)) {
 			return false;
@@ -225,7 +231,7 @@ final class Outliers {
 	}
 
 	/** The ground round {@code center} (within {@code half}) is loaded, dry and no more than {@code spread} high from lowest to highest. */
-	private static boolean flat(ServerLevel level, BlockPos center, int half, int spread) {
+	static boolean flat(ServerLevel level, BlockPos center, int half, int spread) {
 		int lo = Integer.MAX_VALUE, hi = Integer.MIN_VALUE;
 		for (int dx = -half; dx <= half; dx += 3) {
 			for (int dz = -half; dz <= half; dz += 3) {
@@ -246,7 +252,7 @@ final class Outliers {
 	}
 
 	/** Standing trees (leaves or logs on top of the ground) among 16 points eight blocks round {@code at}. */
-	private static int trees(ServerLevel level, BlockPos at) {
+	static int trees(ServerLevel level, BlockPos at) {
 		int n = 0;
 		for (int i = 0; i < 16; i++) {
 			double a = Math.PI * 2.0 * i / 16.0;
@@ -263,13 +269,13 @@ final class Outliers {
 	}
 
 	/** Stamps {@code bp}, its front middle at {@code at} (on the ground there), its front toward {@code facing}. */
-	private static CampBuildings.Placer stamp(ServerLevel level, Blueprint bp, BlockPos at, Direction facing) {
+	static CampBuildings.Placer stamp(ServerLevel level, Blueprint bp, BlockPos at, Direction facing) {
 		BlockPos anchor = at.atY(VillageStyles.groundY(level, at.getX(), at.getZ()));
 		VillageStyles.stamp(level, bp, anchor, facing, Blocks.COBBLESTONE.defaultBlockState());
 		return new CampBuildings.Placer(anchor, facing, bp.width());
 	}
 
-	private static @Nullable Faction settlementNear(ServerLevel level, ServerPlayer player, RandomSource random, int reach) {
+	static @Nullable Faction settlementNear(ServerLevel level, ServerPlayer player, RandomSource random, int reach) {
 		List<Faction> near = new ArrayList<>();
 		for (Faction f : Factions.all(level.getServer())) {
 			if (!f.fallen() && f.type() != FactionType.BARBARIAN && Raids.horizontal(f.seat(), player.blockPosition()) <= (double)reach * reach) {
@@ -399,7 +405,7 @@ final class Outliers {
 	// ---- V17: watchtowers on both sides ---------------------------------------------------------------------------------
 
 	/** The highest ground within {@link #HIGH_LOOK} of {@code around} (a 5 x 5 spread of columns), or null if any is unloaded. */
-	private static @Nullable BlockPos high(ServerLevel level, BlockPos around) {
+	static @Nullable BlockPos high(ServerLevel level, BlockPos around) {
 		BlockPos best = null;
 		for (int dx = -HIGH_LOOK; dx <= HIGH_LOOK; dx += 6) {
 			for (int dz = -HIGH_LOOK; dz <= HIGH_LOOK; dz += 6) {

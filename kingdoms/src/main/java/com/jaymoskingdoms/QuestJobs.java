@@ -171,6 +171,7 @@ public final class QuestJobs {
 			case Quest.CAPTURE -> "capture";
 			case Quest.CURE_SICK -> "cure_sick";
 			case Quest.BURN_DEAD -> "burn_dead";
+			case Quest.CONTRACT -> "contract";
 			default -> "stash";
 		};
 	}
@@ -243,12 +244,18 @@ public final class QuestJobs {
 	}
 
 	static Component text(Quest q) {
+		if (q.kind() == Quest.CONTRACT) {
+			return Contracts.text(q);
+		}
 		Quest.Objective o = q.objective();
 		String key = "work.jaymoskingdoms." + name(q.kind()) + (q.kind() == Quest.INCURSION || q.kind() == Quest.STASH ? "." + variant(q) : "") + ".text";
 		return Component.translatable(key, o.count(), thing(o.target()), o.place(), x(q), z(q), who(q), extra(q));
 	}
 
 	static Component objective(ServerLevel level, ServerPlayer player, Quest q) {
+		if (q.kind() == Quest.CONTRACT) {
+			return Contracts.objective(q);
+		}
 		Quest.Objective o = q.objective();
 		String key = "work.jaymoskingdoms." + name(q.kind()) + ".objective";
 		if (q.kind() == Quest.INCURSION && variant(q).equals("nest") && o.progress() >= o.count() - 1) {
@@ -268,7 +275,7 @@ public final class QuestJobs {
 		return q.withObjective(new Quest.Objective(o.target(), o.count(), Math.min(progress, o.count()), pos, other, otherName, o.place(), spawned));
 	}
 
-	private static Quest progress(Quest q, int progress) {
+	static Quest progress(Quest q, int progress) {
 		return with(q, progress, q.objective().otherName(), q.objective().spawned(), q.objective().pos(), q.objective().other());
 	}
 
@@ -276,13 +283,13 @@ public final class QuestJobs {
 		return with(q, q.objective().progress(), otherName, spawned, q.objective().pos(), q.objective().other());
 	}
 
-	private static void save(ServerPlayer player, Quest q) {
+	static void save(ServerPlayer player, Quest q) {
 		Quests.put(player, q);
 		Quests.sync(player, true);
 	}
 
 	/** {@code q}'s count is made up: a tale goes on; board work is to be brought back to whoever posted it. */
-	private static void done(ServerLevel level, ServerPlayer player, Quest q) {
+	static void done(ServerLevel level, ServerPlayer player, Quest q) {
 		level.playSound(null, player.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.8F, 0.8F);
 		if (Tales.ofTale(q)) {
 			Tales.jobDone(player, q);
@@ -292,7 +299,7 @@ public final class QuestJobs {
 	}
 
 	/** {@code q} can't be done any more ({@code why}: a key under {@code work.jaymoskingdoms.failed.}). */
-	private static void fail(ServerLevel level, ServerPlayer player, Quest q, String why) {
+	static void fail(ServerLevel level, ServerPlayer player, Quest q, String why) {
 		player.sendOverlayMessage(Component.translatable("work.jaymoskingdoms.failed." + why).withStyle(ChatFormatting.RED));
 		if (Tales.ofTale(q)) {
 			over(level, player, q);
@@ -393,7 +400,7 @@ public final class QuestJobs {
 	}
 
 	/** One of a job's foes at {@code at}: made tougher by the job's {@code stars}, the {@code leader} more so and named. */
-	private static @Nullable Mob foe(ServerLevel level, ServerPlayer owner, Quest q, EntityType<?> type, BlockPos at, int stars, boolean leader, @Nullable Component name) {
+	static @Nullable Mob foe(ServerLevel level, ServerPlayer owner, Quest q, EntityType<?> type, BlockPos at, int stars, boolean leader, @Nullable Component name) {
 		if (!(type.create(level, EntitySpawnReason.EVENT) instanceof Mob mob)) {
 			return null;
 		}
@@ -447,6 +454,11 @@ public final class QuestJobs {
 			boolean finished = false;
 			for (ServerPlayer holder : server.getPlayerList().getPlayers()) {
 				Quest q = Quests.quest(holder, mark.quest());
+				if (q != null && q.kind() == Quest.CONTRACT && !q.counted() && mark.leader()) {
+					// (a contract's quarry: the hunt is its one kill)
+					Contracts.slain(level, holder, q, entity);
+					continue;
+				}
 				if (q == null || q.counted() || q.kind() == Quest.DEFEND || q.kind() < Quest.PACK || q.kind() > Quest.STASH) {
 					continue;
 				}
@@ -507,7 +519,7 @@ public final class QuestJobs {
 				continue;
 			}
 			for (Quest q : new ArrayList<>(Quests.log(player))) {
-				if (q.kind() >= Quest.PACK && q.kind() <= Quest.BURN_DEAD && !q.counted() && q.objective().pos().isPresent()) {
+				if (q.kind() >= Quest.PACK && q.kind() <= Quest.CONTRACT && !q.counted() && q.objective().pos().isPresent()) {
 					ServerPlayer best = nearest.get(q.id());
 					if (best == null || flat(player, q.objective().pos().get()) < flat(best, q.objective().pos().get())) {
 						nearest.put(q.id(), player);
@@ -531,6 +543,10 @@ public final class QuestJobs {
 	private static void watch(ServerLevel level, ServerPlayer player, Quest q, int tick) {
 		BlockPos at = q.objective().pos().get();
 		double far = flat(player, at);
+		if (q.kind() == Quest.CONTRACT) {
+			Contracts.watch(level, player, q, tick);
+			return;
+		}
 		if (q.kind() == Quest.TREK) {
 			trek(level, player, q, at);
 			return;

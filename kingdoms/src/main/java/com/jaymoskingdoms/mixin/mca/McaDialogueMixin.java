@@ -102,6 +102,17 @@ abstract class McaDialogueMixin {
 			ci.cancel();
 			return;
 		}
+		if ("root".equals(question) && McaCompat.nightkinOpening(villager, player)) {
+			// the Elder's offer to one of the Nightborn: he says it, and only its two answers show (NightbornBlood)
+			ci.cancel();
+			return;
+		}
+		if ("main".equals(question) && com.jaymoskingdoms.NightbornBlood.ANSWERS.contains(answer)) {
+			// a neck bared, or a back turned
+			com.jaymoskingdoms.NightbornBlood.answered(player, villager, answer);
+			ci.cancel();
+			return;
+		}
 		if ("root".equals(question) && McaCompat.shunOpening(villager, player)) {
 			// one who turned their back on you for pestering them won't talk yet (Introductions#shunned)
 			com.jaymoskingdoms.Conversations.refusedTalk(player, villager);
@@ -424,6 +435,13 @@ abstract class McaDialogueMixin {
 			// (Andy, 2026-11-24) a newborn Rubber-folk's request: take it to a town, or point the way
 			villager.getInteractions().stopInteracting();
 			com.jaymoskingdoms.RubberNewborns.open(player, villager);
+			ci.cancel();
+			return;
+		}
+		if ("main".equals(question) && com.jaymoskingdoms.HuntTalk.ANSWER.equals(answer)) {
+			// (Hunter's Road) a monster contract's questions, answers and fee
+			villager.getInteractions().stopInteracting();
+			com.jaymoskingdoms.HuntTalk.open(player, villager);
 			ci.cancel();
 			return;
 		}

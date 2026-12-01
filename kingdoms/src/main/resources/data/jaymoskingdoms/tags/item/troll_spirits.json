@@ -1,0 +1,9 @@
+{
+	"replace": false,
+	"values": [
+		{
+			"id": "jaymoskitchen:strong_spirits",
+			"required": false
+		}
+	]
+}

@@ -75,11 +75,30 @@ public final class Payloads {
 		}
 	}
 
-	/** Client → server: let go of the corpse being carried: it drops from the arms, or ({@code toss}) is thrown. */
-	public record DropCarried(boolean toss) implements CustomPacketPayload {
+	/**
+	 * Client → server: let go of the corpse being carried or dragged: it drops from the arms (a dragged one where it is), or
+	 * ({@code toss}) is thrown, or ({@code aimed}) is set down at {@code x, y, z}, the block pointed at.
+	 */
+	public record DropCarried(boolean toss, boolean aimed, double x, double y, double z) implements CustomPacketPayload {
 		public static final Type<DropCarried> TYPE = new Type<>(JaymosKitchen.id("drop_carried"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, DropCarried> CODEC = CustomPacketPayload.codec(
-			(p, buf) -> buf.writeBoolean(p.toss), buf -> new DropCarried(buf.readBoolean()));
+			(p, buf) -> {
+				buf.writeBoolean(p.toss);
+				buf.writeBoolean(p.aimed);
+				buf.writeDouble(p.x);
+				buf.writeDouble(p.y);
+				buf.writeDouble(p.z);
+			}, buf -> new DropCarried(buf.readBoolean(), buf.readBoolean(), buf.readDouble(), buf.readDouble(), buf.readDouble()));
+
+		/** Let go of with no spot pointed at: dropped (or, {@code toss}, thrown). */
+		public DropCarried(boolean toss) {
+			this(toss, false, 0.0, 0.0, 0.0);
+		}
+
+		/** Set down at {@code at}, the block pointed at. */
+		public static DropCarried at(net.minecraft.world.phys.Vec3 at) {
+			return new DropCarried(false, true, at.x, at.y, at.z);
+		}
 
 		@Override
 		public Type<DropCarried> type() {

@@ -52,7 +52,7 @@ import net.minecraft.world.phys.Vec3;
  * shells. One leads a patrol now and then, and the Mad Tinkerer sets one on you as his test unit. Both are drawn on our own
  * mech model in one of four builds (tools/gen_android_mech.py).
  */
-public class FutureMech extends Monster implements GeoEntity {
+public class FutureMech extends Monster implements GeoEntity, MechLook {
 	/** GeckoLib blends and walk playback speed; animation names match art/android_mech.bbmodel. */
 	static final int ANIMATION_BLEND = 4, ACTION_BLEND = 2;
 	static final float WALK_AT = 0.6F, WALK_FLOOR = 0.5F;

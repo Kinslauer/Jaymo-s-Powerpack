@@ -782,7 +782,8 @@ public final class GravityPower implements Power {
 						// (0.18.48) sprint+B: Comet Ram (wrap yourself in gravity and ram forward, carrying what's in the way); Crush keeps B
 						// otherwise, always inside your own Well, and whenever the ram can't start (waiting, hungry, in water, riding)
 					} else if (ready(player, CRUSH) || ownWell(player) != null) {
-						state.crushFrom = player.level().getGameTime();
+						// straight out of a parry (the special cancel) it starts half charged (the client's bar asks Tempo.skipped too)
+						state.crushFrom = player.level().getGameTime() - com.jaymospowers.combat.Tempo.skip(player, CRUSH_FULL_CHARGE);
 						player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WARDEN_SONIC_CHARGE, SoundSource.PLAYERS, 0.5F, 1.6F);
 					}
 				} else if (state.crushFrom >= 0) {

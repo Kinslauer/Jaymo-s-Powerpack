@@ -157,6 +157,15 @@ public final class ComboClashClient {
 		}
 	}
 
+	/**
+	 * Into combat mode (Andy, 2026-12-01: "selecting a weapon from that menu should put you into combat mode"): from the
+	 * toolbelt menu and the weapon wheel when a weapon, a shield or bare hands is picked. It undoes turning it off with its
+	 * key; the next tick puts it on, if the player is fit to fight.
+	 */
+	public static void enter() {
+		playerOff = false;
+	}
+
 	/** Whether Combo Clash has us stunned: Alt is its evasive then, not our dodge. */
 	public static boolean stunned() {
 		if (combatMode == null || syncStun == null) {
