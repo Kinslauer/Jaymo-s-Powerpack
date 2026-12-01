@@ -10715,3 +10715,13 @@ A move started right after a parry keeps half its wind-up (or starts half charge
 - **No dash while zoomed in** (Andy: "dash should not fire when zoomed"): Alt throws no dash, roll or dive while any zoom is on or still easing out: the Shift + Alt zoom, a spyglass to the eye, a TaCZ gun aimed down its sights or scope, the scouter's scan lens, OK Zoomer's zoom however its key is set (hold or toggle, read from OK Zoomer itself), or Camera Utils' zoom key held. Combo Clash's dash on the same key holds off too. A press kept for the end of the cooldown, or a landing roll, is dropped while zoomed, and a dash you zoom into midway no longer goes on into the roll. `SneakZoom#zoomed` (with `GunHandling#aimingDownSights`, `ZFighterScanClient#zooming`), `DodgeClient`.
 - Power moves that dash (Rig's Dash pick, Z Fighter legend dash, Wind) are their own keys and left as they are.
 - Built; not played.
+
+## 0.29.81 (2026-12-01): Distant Horizons draws the Overworld, not the Aether overhead (#2543)
+
+- In a stacked (One Dimension) world the Overworld, Cloud Sea, Aether and high sky are one tall level, and Distant Horizons
+  read each chunk's whole column, so its far terrain was the Aether's islands and the Cloud Sea's banks in the sky instead
+  of land out to the horizon. `mixin/distanthorizons/DhChunkBandMixin` clips ChunkWrapper's lowest/highest non-empty heights
+  to the Overworld band (`compat/DhBand`, read through `Stacked.realm`), which also bounds DH's height maps and light.
+  Non-stacked worlds and other dimensions are left whole; nothing happens without Distant Horizons.
+- Far terrain already saved keeps the old shapes until the Distant Horizons data folder is deleted.
+- Built; not played.
