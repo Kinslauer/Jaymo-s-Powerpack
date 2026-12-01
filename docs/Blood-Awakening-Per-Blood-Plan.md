@@ -65,6 +65,7 @@ Split of Andy's 2026-11-26 Blood Awakening pick list (`Picklists/Blood awakening
 ---
 
 ## Patch 2 — Tideborn (All 16 Looks), Deepborn, Endborn, Divine & Dragonblood (9 bloods/looks + 16 Tideborn variants, 18 rows)
+**Status:** Built in `claude/project-thread-a8j4g3` (Patch 1 merged as #2251).
 
 ### Track 2A — Sea & Deep (Kingdoms)
 15. **Tideborn** — Tidal Breath (`40s`, flaw `LANDBOUND`)

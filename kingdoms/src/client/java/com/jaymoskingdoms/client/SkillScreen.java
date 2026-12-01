@@ -1072,6 +1072,15 @@ final class SkillScreen extends Screen {
 				if (net.minecraft.locale.Language.getInstance().has(upKey)) {
 					text.add(Component.translatable(upKey).withColor(Ui.GOLD));
 				}
+				if (kit.move() == com.jaymoskingdoms.HeritageKits.Move.TIDAL_BREATH) {
+					// each Tideborn look's breath carries its own sea (Andy: "each look needs their own")
+					com.jaymoskingdoms.HeritageVariants.Variant look = com.jaymoskingdoms.HeritageVariants.of(player);
+					String lookKey = upKey + "." + (look != null && look.heritage == com.jaymoskingdoms.Heritage.Kind.TIDEBORN
+						? look.name().toLowerCase(java.util.Locale.ROOT) : "shoalkin");
+					if (net.minecraft.locale.Language.getInstance().has(lookKey)) {
+						text.add(Component.translatable(lookKey).withColor(Ui.GOLD));
+					}
+				}
 			}
 		}
 		Component cost = Component.translatable("gui.jaymoskingdoms.skills.cost", perk.cost);
