@@ -1,21 +1,18 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-01 13:10). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-01 18:42). Don't edit. -->
 # Vault health
 
 Problems in the live notes, found on every sync. Nothing here is fixed by itself: whoever reads it (the coordinator's hourly check, a bot, Andy) fixes the note, and the line goes away on the next sync. `python tools/vault_sync.py --health` prints the same list.
 
-**6 problems.**
+**3 problems.**
 
 ## Stalled agent notes
 
 - [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]]: stalled, last change 2026-11-29. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 
-## Tasks for nobody
-
-- [[Inbox/black-panther-k1|black-panther-k1]]: `for: codex` matches no bot or agent, so no one will claim it.
-- [[Inbox/black-panther-p1|black-panther-p1]]: `for: codex` matches no bot or agent, so no one will claim it.
-- [[Inbox/black-panther-r1|black-panther-r1]]: `for: codex` matches no bot or agent, so no one will claim it.
-
 ## Questions waiting on Andy
 
-- [[Inbox/hunters-road-8|hunters-road-8]]: blocked since 2026-11-27: 2026-11-27 11:01 Andy 2026-11-27: build in the Hunter's Road thread (cmsg_017LSt6rWz6CzxSGvzDd41XWGpfuaQdriP8NJiY6HrB9HX), not by bots. Wave holds unchanged.
-- [[Inbox/lore-quill-rewrite|lore-quill-rewrite]]: blocked since 2026-11-25: 2026-11-25 11:01 PM: Approved cleanup: excluded from automatic bot pickup, reserved for cloud Claude. Existing Lore-rewritten.md and backup do not establish co…
+- [[Inbox/lore-quill-rewrite|lore-quill-rewrite]]: blocked since 2026-11-26: 2026-11-25 11:01 PM: Approved cleanup: excluded from automatic bot pickup, reserved for cloud Claude. Existing Lore-rewritten.md and backup do not establish co…
+
+## Project memory
+
+- 5 index lines are over 300 characters (lines 23, 24, 25, 26, 73): move their detail into topic files.

@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-01 13:10). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-01 18:42). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -6,26 +6,17 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 ## Waiting on you
 
 **Questions for you:**
-- [[Inbox/black-panther-k2|black-panther-k2]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
-- [[Inbox/black-panther-k3|black-panther-k3]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
-- [[Inbox/black-panther-k4|black-panther-k4]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
 - [[Inbox/black-panther-k5|black-panther-k5]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
 - [[Inbox/black-panther-k6|black-panther-k6]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
 - [[Inbox/black-panther-k7|black-panther-k7]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
-- [[Inbox/black-panther-p3|black-panther-p3]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
-- [[Inbox/black-panther-p4|black-panther-p4]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
-- [[Inbox/black-panther-p5|black-panther-p5]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
 - [[Inbox/black-panther-p6|black-panther-p6]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
 - [[Inbox/black-panther-p7|black-panther-p7]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
 - [[Inbox/black-panther-p8|black-panther-p8]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
 - [[Inbox/black-panther-p9|black-panther-p9]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
-- [[Inbox/black-panther-r3|black-panther-r3]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
-- [[Inbox/black-panther-r4|black-panther-r4]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
 - [[Inbox/black-panther-r5|black-panther-r5]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
 - [[Inbox/black-panther-r6|black-panther-r6]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
 - [[Inbox/black-panther-r7|black-panther-r7]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
 - [[Inbox/evenfall-4-halcyon|evenfall-4-halcyon]] · see the note
-- [[Inbox/hunters-road-8|hunters-road-8]] · 2026-11-27 11:01 Andy 2026-11-27: build in the Hunter's Road thread (cmsg_017LSt6rWz6CzxSGvzDd41XWGpfuaQdriP8NJiY6HrB9HX), not by bots. Wave holds unchanged.
 - [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · 2026-11-25 11:01 PM: Approved cleanup: excluded from automatic bot pickup, reserved for cloud Claude. Existing Lore-rewritten.md and backup do not establish co…
 - [[Inbox/narrator-missing-lines|narrator-missing-lines]] · 2026-11-29 Reassigned from `hermes` to Claude (Andy, vault cleanup: the bots are stopped).
 
@@ -35,16 +26,27 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-8 waiting for a bot, 1 being built, 1 in review: see [[Kanban]].
+5 waiting for a bot, 1 being built, 0 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2499 Hunter's Road 8 (gear): the hunter's armour sets (Powers, Kingdoms, 2026-12-01)
+- [ ] #2498 The stamina tip says "forms loadout" (Powers, Kingdoms, 2026-12-01)
+- [ ] #2497 body menu: roll over (Powers, Kitchen, 2026-12-01)
+- [ ] #2496 Black Panther k4 - the mountain sanctum and the wayfarer's ring (Kingdoms, 2026-12-01)
+- [ ] #2495 Black Panther p5 - the symbiote meteor and its hive (Powers, 2026-12-01)
+- [ ] #2494 Distant Horizons back, client-only (Powers, 2026-12-01)
+- [ ] #2493 downed bodies fall face up or down, a tap of sneak rolls you over (Powers, 2026-12-01)
+- [ ] #2492 Hunter's Road 8 models: art for bolts, crossbow, armour, blades, forge and the cyclebow (Powers, Kingdoms, Kitchen, 2026-12-01)
+- [ ] #2491 Black Panther r4 - the heavy frame (Powers, 2026-12-01)
+- [ ] #2490 Hunter's Road 11: a deep necrotic wake is slower (Powers, Kingdoms, 2026-12-01)
 - [ ] #2489 Black Panther k3 - The orc rage form (Kingdoms, 2026-12-01)
 - [ ] #2488 Body menu opens on things too (corpses from Jaymo's Kitchen) (Powers, Kitchen, 2026-12-01)
 - [ ] #2487 Black Panther p4 - Symbiote hunger and the containment canister (Powers, Kingdoms, 2026-12-01)
 - [ ] #2486 Black Panther r3 - Helm senses and the hex guard (Powers, 2026-12-01)
+- [ ] #2485 Everyone's toolbelt: two slots, bare hands, and into combat mode (Powers, Kingdoms, 2026-12-01)
 - [ ] #2484 Hunter's Road 5 models: trolls, burrow-imps, the frost giant and the frost anchor (Kingdoms, Kitchen, 2026-12-01)
 - [ ] #2483 Black Panther k2 - Warlocks pact with demons (Kingdoms, 2026-12-01)
 - [ ] #2482 A dead villager's made arm, scouter or wooden limb can be taken off its body (Kingdoms, Kitchen, 2026-12-01)
@@ -90,22 +92,11 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2442 A held heavy waits in its own wind-up, goes along through a dash, and finishes as the attack it began (Powers, 2026-11-30)
 - [ ] #2441 The landing roll works in combat mode (Powers, 2026-11-30)
 - [ ] #2439 heavy blows throw less, and ragdoll (Powers, Kingdoms, Kitchen, 2026-11-30)
-- [ ] #2438 Harness tab opens, downed options show, heavies fire on release, fist stance only in combat mode (Powers, Kingdoms, 2026-11-30)
-- [ ] #2437 The dodge, rebuilt from the ground up (Powers, Kingdoms, 2026-11-30)
-- [ ] #2436 Talks loop and hold your blows, captives never held at home, NPCs open blocked ways (Kingdoms, Kitchen, 2026-11-30)
-- [ ] #2435 the Ki Wave a quarter the size, and animals vaporize too (Powers, 2026-11-30)
-- [ ] #2434 Blast effects 5: the sticky charge, the powder maker, sweet powder (Kingdoms, 2026-11-30)
-- [ ] #2433 One stamina bar, poise pips, and a top middle HUD zone (Powers, Kingdoms, Kitchen, 2026-11-30)
-- [ ] #2432 Time Flow: the close camera on the last killing blow (Powers, 2026-11-30)
-- [ ] #2431 Blast effects 4: wet creepers fizzle, animals flee danger (Kingdoms, 2026-11-30)
-- [ ] #2429 /kingdom skills unlockall, the whole skill tree for testing (Kingdoms, 2026-11-30)
-- [ ] #2428 Hunter's Road 3: the corpse-eaters (Kingdoms, Kitchen, 2026-11-30)
-- [ ] #2427 Fire Aspect blades cauterize: seared cuts and flames, not blood (Powers, 2026-11-30)
-- …and 836 older ones.
+- …and 847 older ones.
 
 ## Health
 
-6 problems in the notes: [[Health]].
+3 problems in the notes: [[Health]].
 
 ## Last week
 
