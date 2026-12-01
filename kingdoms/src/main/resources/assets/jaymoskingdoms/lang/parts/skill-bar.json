@@ -1,0 +1,16 @@
+{
+  "gui.jaymoskingdoms.belt.bar": "Skill Bar",
+  "gui.jaymoskingdoms.belt.bar.show": "SHOW",
+  "gui.jaymoskingdoms.belt.bar.hide": "HIDE",
+  "gui.jaymoskingdoms.belt.bar.up": "^",
+  "gui.jaymoskingdoms.belt.bar.down": "v",
+  "gui.jaymoskingdoms.belt.bar.nokey": "-",
+  "gui.jaymoskingdoms.belt.bar.press": "> ? <",
+  "gui.jaymoskingdoms.belt.bar.arts": "Art keys",
+  "gui.jaymoskingdoms.belt.bar.use.on": "R-click: skill",
+  "gui.jaymoskingdoms.belt.bar.use.off": "R-click: item",
+  "gui.jaymoskingdoms.belt.bar.use.tip": "Whether the first skill takes right click when the held item leaves it free.",
+  "gui.jaymoskingdoms.belt.bar.hint": "Click a key to change it. Dim: not ready now.",
+  "gui.jaymoskingdoms.belt.bar.hint.press": "Press a key. Esc: keep. Backspace: clear.",
+  "gui.jaymoskingdoms.belt.bar.clash": "Also on this key: %s"
+}

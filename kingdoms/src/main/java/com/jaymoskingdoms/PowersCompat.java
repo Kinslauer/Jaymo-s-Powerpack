@@ -3932,40 +3932,6 @@ public final class PowersCompat {
 		}
 	}
 
-	/**
-	 * (0.7.381) Client side, for the Battle Stance: locks Powers' lock-on onto the foe nearest the crosshair, if it isn't
-	 * locked already. Takes the client ({@code Minecraft}) and its player as plain objects, since this class is common code.
-	 * The packet to send the server ({@code LockOn.Packet}), or null if nothing was locked (no Powers, or nothing in sight).
-	 */
-	public static @Nullable CustomPacketPayload lockOnNearest(Object minecraft, Object player) {
-		lookForLock();
-		try {
-			if (lockPick == null || lockLocked.getInt(null) >= 0 || !(lockPick.invoke(null, minecraft, player) instanceof LivingEntity foe)) {
-				return null;
-			}
-			lockLocked.setInt(null, foe.getId());
-			lockBlind.setInt(null, 0);
-			return (CustomPacketPayload)lockPacket.newInstance(foe.getId());
-		} catch (ReflectiveOperationException | RuntimeException e) {
-			return null;
-		}
-	}
-
-	/** (0.7.381) Client side: lets go of the lock {@link #lockOnNearest} took on {@code id}. The packet to send, or null if it isn't held any more. */
-	public static @Nullable CustomPacketPayload lockOff(int id) {
-		lookForLock();
-		try {
-			if (lockLocked == null || lockLocked.getInt(null) != id) {
-				return null;
-			}
-			lockLocked.setInt(null, -1);
-			lockBlind.setInt(null, 0);
-			return (CustomPacketPayload)lockPacket.newInstance(-1);
-		} catch (ReflectiveOperationException | RuntimeException e) {
-			return null;
-		}
-	}
-
 	/** (0.7.381) The id of the foe Powers' client has locked, or -1 (none, or without Powers). */
 	public static int lockedId() {
 		lookForLock();

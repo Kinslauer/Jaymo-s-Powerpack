@@ -2,11 +2,19 @@ package com.jaymoskingdoms.client.forms;
 
 import com.jaymoskingdoms.client.Ui;
 import com.jaymoskingdoms.client.ui.FlatButton;
+import com.jaymoskingdoms.client.ArtKeysClient;
+import com.jaymoskingdoms.client.hud.HudStyle;
+import com.jaymoskingdoms.forms.BarLoadout;
 import com.jaymoskingdoms.forms.Forms;
+import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
@@ -24,7 +32,9 @@ import org.jspecify.annotations.Nullable;
  * <li>A last tab, Spells, once Spell Engine gives you any: the spells of your spell book, weapon and gear, to read (point at
  * one for what it does); they are bound at the Spell Binding Table as before.</li>
  * </ul>
- * Only what is on the belt shows on the skill bar and in the stance ({@link Forms#barForms}).
+ * The first tab, Skill Bar (with Spell Engine), is the whole bar: every skill on it in order, whatever gives it, to move,
+ * hide and put on another key, and the art keys under them ({@link SkillBar}). Of the forms, only those on the belt are there
+ * ({@link Forms#barForms}).
  */
 public final class BeltScreen extends Screen {
 	static final int WIDTH = 340, HEIGHT = 214, PAD = 8, HEAD = 22, TAB_H = 16, TAB_GAP = 3, ROW = 20, BUTTON_H = 17, LIST_ROWS = 6;
@@ -40,6 +50,18 @@ public final class BeltScreen extends Screen {
 	private int picked, scroll;
 	/** Whether the Spells tab is the one open (the spells Spell Engine gives you now, to read, {@link SpellList}). */
 	private boolean spells;
+
+	/** Whether the Skill Bar tab is the one open: where the page starts, with Spell Engine. */
+	private boolean bar = SpellList.LOADED;
+	/** The key being rebound (its next press is its new key), or null. */
+	private @Nullable KeyMapping capturing;
+	/** Whether the skill being rebound is on right click now. */
+	private boolean capturingUse;
+	private boolean keysHooked;
+	/** What the Skill Bar's rows were last built from, so they are rebuilt only when that changes. */
+	private String barShown = "";
+	/** The Skill Bar's columns: the key, then the arrows and the hide button at the right. */
+	static final int KEY_W = 64, ARROW_W = 16, USE_W = 92;
 
 	public BeltScreen() {
 		super(Component.translatable("gui.jaymoskingdoms.belt.title"));
@@ -98,7 +120,7 @@ public final class BeltScreen extends Screen {
 
 	/** The forms list's width: all of the page for the spells, which have no belt beside them. */
 	private int listW() {
-		return this.spells ? WIDTH - 2 * PAD - 8 : LIST_W;
+		return this.spells || this.bar ? WIDTH - 2 * PAD - 8 : LIST_W;
 	}
 
 	private int slotX() {
@@ -121,8 +143,13 @@ public final class BeltScreen extends Screen {
 		}
 		List<Forms.Family> families = families(book);
 		List<SpellList.Row> spellRows = SpellList.of(this.minecraft.player);
+		// (E closes the menu before a page's keyPressed: a key being rebound is taken ahead of it)
+		if (!this.keysHooked) {
+			this.keysHooked = true;
+			ScreenKeyboardEvents.allowKeyPress(this).register((screen, event) -> !capture(event));
+		}
 		// with spells but no forms, the Spells tab is the page
-		this.spells = !spellRows.isEmpty() && (this.spells || families.isEmpty());
+		this.spells = !this.bar && !spellRows.isEmpty() && (this.spells || families.isEmpty());
 		if (this.tab == null || !families.contains(this.tab)) {
 			// the family of what is in your hand, else the first you know
 			this.tab = families.isEmpty() ? null : families.getFirst();
@@ -133,23 +160,35 @@ public final class BeltScreen extends Screen {
 			}
 		}
 		int x = left() + PAD, y = top() + HEAD;
-		int tabs = families.size() + (spellRows.isEmpty() ? 0 : 1);
+		int first = SpellList.LOADED ? 1 : 0;
+		int tabs = first + families.size() + (spellRows.isEmpty() ? 0 : 1);
 		int tabW = tabs == 0 ? 0 : Math.min(72, (WIDTH - 2 * PAD - (tabs - 1) * TAB_GAP) / tabs);
+		if (first > 0) {
+			addRenderableWidget(FlatButton.builder(Component.translatable("gui.jaymoskingdoms.belt.bar"), b -> {
+				this.bar = true;
+				this.spells = false;
+				turned();
+			}).bounds(x, y, tabW, TAB_H).build()).accent(this.bar ? Ui.GOLD : Ui.DIM);
+		}
 		for (int i = 0; i < families.size(); i++) {
 			Forms.Family family = families.get(i);
 			addRenderableWidget(FlatButton.builder(Component.translatable("gui.jaymoskingdoms.belt.family." + family.key()), b -> {
 				this.tab = family;
 				this.spells = false;
-				this.scroll = 0;
-				rebuildWidgets();
-			}).bounds(x + i * (tabW + TAB_GAP), y, tabW, TAB_H).build()).accent(family == this.tab && !this.spells ? Ui.GOLD : Ui.DIM);
+				this.bar = false;
+				turned();
+			}).bounds(x + (first + i) * (tabW + TAB_GAP), y, tabW, TAB_H).build()).accent(family == this.tab && !this.spells && !this.bar ? Ui.GOLD : Ui.DIM);
 		}
 		if (!spellRows.isEmpty()) {
 			addRenderableWidget(FlatButton.builder(Component.translatable("gui.jaymoskingdoms.belt.spells"), b -> {
 				this.spells = true;
-				this.scroll = 0;
-				rebuildWidgets();
-			}).bounds(x + families.size() * (tabW + TAB_GAP), y, tabW, TAB_H).build()).accent(this.spells ? Ui.GOLD : Ui.DIM);
+				this.bar = false;
+				turned();
+			}).bounds(x + (first + families.size()) * (tabW + TAB_GAP), y, tabW, TAB_H).build()).accent(this.spells ? Ui.GOLD : Ui.DIM);
+		}
+		if (this.bar) {
+			barWidgets();
+			return;
 		}
 		for (int i = 0; i < (this.spells ? 0 : Forms.BELT_SLOTS); i++) {
 			int slot = i;
@@ -179,8 +218,168 @@ public final class BeltScreen extends Screen {
 				rebuildWidgets();
 			}).bounds(listX() + listW() - CHIP_W - 1, bodyY() + i * ROW, CHIP_W, BUTTON_H).build()).accent(on >= 0 ? Ui.GOLD : Ui.DIM);
 		}
+		doneButton();
+	}
+
+	private void doneButton() {
 		addRenderableWidget(FlatButton.builder(Component.translatable("gui.jaymoskingdoms.belt.done"), b -> onClose())
 			.bounds(left() + WIDTH - PAD - 60, top() + HEIGHT - 22, 60, 16).build());
+	}
+
+	/** Another tab: from its top, and no key half rebound. */
+	private void turned() {
+		this.scroll = 0;
+		this.capturing = null;
+		rebuildWidgets();
+	}
+
+	// ---- the Skill Bar tab ---------------------------------------------------------------------------------------------
+
+	/** The bar's lines: its skills, the art keys' heading, the art keys. */
+	private int barLines(List<SkillBar.Row> rows) {
+		return rows.size() + 1 + ArtKeysClient.keys().size();
+	}
+
+	private void barWidgets() {
+		List<SkillBar.Row> rows = SkillBar.rows(this.minecraft.player);
+		this.scroll = Math.max(0, Math.min(this.scroll, barLines(rows) - LIST_ROWS));
+		this.barShown = barState(rows);
+		int right = listX() + listW();
+		for (int i = 0; i < LIST_ROWS && this.scroll + i < barLines(rows); i++) {
+			int at = this.scroll + i, y = bodyY() + i * ROW;
+			if (at >= rows.size()) {
+				int art = at - rows.size() - 1;
+				if (art >= 0) {
+					KeyMapping key = ArtKeysClient.keys().get(art);
+					keyButton(key, key, y, false);
+				}
+				continue;
+			}
+			SkillBar.Row row = rows.get(at);
+			KeyMapping slot = SkillBar.slotKey(row.slot());
+			if (slot != null) {
+				keyButton(row.key(), slot, y, row.use());
+			}
+			FlatButton up = addRenderableWidget(FlatButton.builder(Component.translatable("gui.jaymoskingdoms.belt.bar.up"), b -> move(rows, at, -1))
+				.bounds(right - CHIP_W - 2 * ARROW_W - 4, y, ARROW_W, BUTTON_H).build());
+			up.active = at > 0;
+			FlatButton down = addRenderableWidget(FlatButton.builder(Component.translatable("gui.jaymoskingdoms.belt.bar.down"), b -> move(rows, at, 1))
+				.bounds(right - CHIP_W - ARROW_W - 3, y, ARROW_W, BUTTON_H).build());
+			down.active = at < rows.size() - 1;
+			addRenderableWidget(FlatButton.builder(Component.translatable(row.hidden() ? "gui.jaymoskingdoms.belt.bar.show" : "gui.jaymoskingdoms.belt.bar.hide"),
+				b -> hide(row)).bounds(right - CHIP_W - 1, y, CHIP_W, BUTTON_H).build()).accent(row.hidden() ? Ui.GOLD : Ui.DIM);
+		}
+		addRenderableWidget(FlatButton.builder(Component.translatable(SkillBar.useKey() ? "gui.jaymoskingdoms.belt.bar.use.on" : "gui.jaymoskingdoms.belt.bar.use.off"),
+			b -> {
+				SkillBar.useKey(!SkillBar.useKey());
+				rebuildWidgets();
+			}).bounds(left() + WIDTH - PAD - 60 - 4 - USE_W, top() + HEIGHT - 22, USE_W, 16)
+			.tooltip(Ui.tipOf(Component.translatable("gui.jaymoskingdoms.belt.bar.use.tip"))).build());
+		doneButton();
+	}
+
+	/** A row's key: {@code shown} is what fires it now, {@code binds} what a click rebinds. Red when another mod's key is there too. */
+	private void keyButton(@Nullable KeyMapping shown, KeyMapping binds, int y, boolean use) {
+		Component clash = shown == null ? null : clash(shown, binds);
+		Component label = this.capturing == binds ? Component.translatable("gui.jaymoskingdoms.belt.bar.press")
+			: shown == null ? Component.translatable("gui.jaymoskingdoms.belt.bar.nokey") : shown.getTranslatedKeyMessage();
+		var builder = FlatButton.builder(label, b -> {
+			this.capturing = binds;
+			this.capturingUse = use;
+			rebuildWidgets();
+		}).bounds(listX(), y, KEY_W, BUTTON_H);
+		if (clash != null) {
+			builder.tooltip(Ui.tipOf(Component.translatable("gui.jaymoskingdoms.belt.bar.clash", clash)));
+		}
+		addRenderableWidget(builder.build()).accent(this.capturing == binds ? Ui.GOLD : clash != null ? HudStyle.WARN : Ui.DIM);
+	}
+
+	/** The other keys bound where {@code shown} is (the hotbar's and the use key apart: the bar takes turns with those), or null. */
+	private @Nullable Component clash(KeyMapping shown, KeyMapping binds) {
+		if (shown.isUnbound()) {
+			return null;
+		}
+		List<Component> names = new ArrayList<>();
+		for (KeyMapping other : this.minecraft.options.keyMappings) {
+			if (other != shown && other != binds && other != this.minecraft.options.keyUse
+				&& !java.util.Arrays.asList(this.minecraft.options.keyHotbarSlots).contains(other)
+				&& shown != this.minecraft.options.keyUse && other.saveString().equals(shown.saveString())) {
+				names.add(Component.translatable(other.getName()));
+			}
+		}
+		return names.isEmpty() ? null : net.minecraft.network.chat.ComponentUtils.formatList(names, Component.literal(", "));
+	}
+
+	private void move(List<SkillBar.Row> rows, int at, int by) {
+		List<String> order = new ArrayList<>(rows.stream().map(SkillBar.Row::id).toList());
+		java.util.Collections.swap(order, at, at + by);
+		save(new BarLoadout(BarLoadout.clean(order), loadout().hidden()));
+	}
+
+	private void hide(SkillBar.Row row) {
+		List<String> hidden = new ArrayList<>(loadout().hidden());
+		if (!hidden.remove(row.id())) {
+			hidden.add(row.id());
+		}
+		save(new BarLoadout(loadout().order(), BarLoadout.clean(hidden)));
+	}
+
+	private BarLoadout loadout() {
+		return BarLoadout.of(this.minecraft.player);
+	}
+
+	/** To the server; it comes back a moment later ({@link #tick} redraws then). */
+	private void save(BarLoadout loadout) {
+		if (ClientPlayNetworking.canSend(BarLoadout.Save.TYPE)) {
+			ClientPlayNetworking.send(new BarLoadout.Save(loadout));
+		}
+	}
+
+	private static String barState(List<SkillBar.Row> rows) {
+		StringBuilder out = new StringBuilder();
+		for (SkillBar.Row row : rows) {
+			out.append(row.id()).append(row.hidden()).append(row.slot()).append(row.key() == null ? "" : row.key().saveString()).append(';');
+		}
+		return out.toString();
+	}
+
+	private boolean capture(KeyEvent event) {
+		if (this.capturing == null) {
+			return false;
+		}
+		if (event.key() == InputConstants.KEY_ESCAPE) {
+			this.capturing = null;
+			rebuildWidgets();
+		} else {
+			bind(event.key() == InputConstants.KEY_BACKSPACE ? InputConstants.UNKNOWN : InputConstants.getKey(event));
+		}
+		return true;
+	}
+
+	private void bind(InputConstants.Key key) {
+		if (this.capturingUse && !key.equals(InputConstants.UNKNOWN)) {
+			// a key of its own, so no longer right click
+			SkillBar.useKey(false);
+		}
+		this.capturing.setKey(key);
+		this.capturing = null;
+		KeyMapping.resetMapping();
+		this.minecraft.options.save();
+		rebuildWidgets();
+	}
+
+	@Override
+	public boolean keyPressed(KeyEvent event) {
+		return capture(event) || super.keyPressed(event);
+	}
+
+	@Override
+	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+		if (this.capturing != null) {
+			bind(InputConstants.Type.MOUSE.getOrCreate(event.button()));
+			return true;
+		}
+		return super.mouseClicked(event, doubleClick);
 	}
 
 	private void assign(int slot, String form) {
@@ -193,7 +392,7 @@ public final class BeltScreen extends Screen {
 	public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
 		Forms.Book book = book();
 		if (book != null && scrollY != 0.0) {
-			int max = Math.max(0, (this.spells ? SpellList.of(this.minecraft.player).size() : listed(book).size()) - LIST_ROWS);
+			int max = Math.max(0, (this.bar ? barLines(SkillBar.rows(this.minecraft.player)) : this.spells ? SpellList.of(this.minecraft.player).size() : listed(book).size()) - LIST_ROWS);
 			int next = Math.max(0, Math.min(max, this.scroll + (scrollY > 0.0 ? -1 : 1)));
 			if (next != this.scroll) {
 				this.scroll = next;
@@ -210,6 +409,12 @@ public final class BeltScreen extends Screen {
 	public void tick() {
 		// the belt comes back from the server a moment after a click: keep the buttons in step
 		Forms.Book book = book();
+		if (this.bar && book != null) {
+			if (!barState(SkillBar.rows(this.minecraft.player)).equals(this.barShown)) {
+				rebuildWidgets();
+			}
+			return;
+		}
 		if (book != null && !book.belt().equals(this.shown)) {
 			this.shown = book.belt();
 			rebuildWidgets();
@@ -223,7 +428,29 @@ public final class BeltScreen extends Screen {
 		Ui.line(graphics, this.font, this.title, x + 14, y + 8, WIDTH - 28, Ui.GOLD);
 		Forms.Book book = book();
 		List<Component> tip = null;
-		if (book != null && this.spells) {
+		if (book != null && this.bar) {
+			List<SkillBar.Row> rows = SkillBar.rows(this.minecraft.player);
+			int tx = listX() + KEY_W + 3, tr = listX() + listW();
+			for (int i = 0; i < LIST_ROWS && this.scroll + i < barLines(rows); i++) {
+				int at = this.scroll + i, ry = bodyY() + i * ROW;
+				if (at == rows.size()) {
+					Ui.line(graphics, this.font, Component.translatable("gui.jaymoskingdoms.belt.bar.arts"), listX() + 2, ry + 5, listW(), Ui.GOLD);
+					continue;
+				}
+				SkillBar.Row row = at < rows.size() ? rows.get(at) : null;
+				int end = row == null ? tr : tr - CHIP_W - 2 * ARROW_W - 7;
+				boolean over = Ui.over(mouseX, mouseY, tx, ry, end - tx, BUTTON_H);
+				Ui.row(graphics, tx, ry, end, ry + BUTTON_H, at, over);
+				Component name = row == null ? Component.translatable(ArtKeysClient.keys().get(at - rows.size() - 1).getName()) : row.name();
+				Ui.line(graphics, this.font, name, tx + 4, ry + 5, end - tx - 8, row == null || row.slot() >= 0 ? Ui.TEXT : Ui.DIM);
+				if (over && row != null) {
+					tip = SkillBar.describe(row, this.minecraft.player);
+				}
+			}
+			if (barLines(rows) > LIST_ROWS) {
+				Ui.scrollbar(graphics, x + WIDTH - PAD - 4, bodyY(), LIST_ROWS * ROW - 3, LIST_ROWS, barLines(rows), this.scroll);
+			}
+		} else if (book != null && this.spells) {
 			// the spells you have now, the passive ones dim; pointing at one reads it out
 			List<SpellList.Row> rows = SpellList.of(this.minecraft.player);
 			for (int i = 0; i < LIST_ROWS && this.scroll + i < rows.size(); i++) {
@@ -270,15 +497,17 @@ public final class BeltScreen extends Screen {
 				Ui.scrollbar(graphics, listX() + LIST_W + 2, bodyY(), LIST_ROWS * ROW - 3, LIST_ROWS, size, this.scroll);
 			}
 		}
-		Ui.line(graphics, this.font, Component.translatable(this.spells ? "gui.jaymoskingdoms.belt.spells.hint" : "gui.jaymoskingdoms.belt.hint"), x + PAD, y + HEIGHT - 18, WIDTH - 2 * PAD - 68, Ui.DIM);
+		Ui.line(graphics, this.font, Component.translatable(this.bar ? this.capturing != null ? "gui.jaymoskingdoms.belt.bar.hint.press"
+			: "gui.jaymoskingdoms.belt.bar.hint" : this.spells ? "gui.jaymoskingdoms.belt.spells.hint" : "gui.jaymoskingdoms.belt.hint"), x + PAD, y + HEIGHT - 18,
+			WIDTH - 2 * PAD - 68 - (this.bar ? USE_W + 4 : 0), Ui.DIM);
 		super.extractRenderState(graphics, mouseX, mouseY, a);
 		if (tip != null) {
 			Ui.tip(graphics, this.font, tip, mouseX, mouseY);
 		}
 	}
 
-	/** Whether the player has a Spell Engine spell to show, so the menu's tab is there for a caster who knows no form. */
+	/** Whether the menu's tab is there for someone who knows no form: for the Skill Bar page and its art keys, with Spell Engine. */
 	public static boolean hasSpells(net.minecraft.world.entity.player.Player player) {
-		return !SpellList.of(player).isEmpty();
+		return SpellList.LOADED || !SpellList.of(player).isEmpty();
 	}
 }
