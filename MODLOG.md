@@ -10686,3 +10686,10 @@ A move started right after a parry keeps half its wind-up (or starts half charge
 - **The cloud floor** (Andy: "the visual of endless clouds while looking down from the aether is what im after"): from an Aether island, or anywhere up through the Cloud Sea's overcast, the cloud floor no longer stops at the render distance. The game's own cloud layer is moved down into the overcast, so near you it's hidden inside the solid cloud and past the overcast's edge it carries the heaped cloud on out to the cloud distance (Options > Video > Cloud Distance). It's lit the way the game lights its clouds: white at noon, gold at sunset, grey-blue at night. Back under the overcast the clouds are where they always were (`client/aether/CloudFloor`, `CloudFloorMixin`, `AetherVeil.overOvercast`).
 - Follows the cloud setting (clouds off: no floor), off in low-end mode. A shader pack that draws its own clouds is left alone.
 - Built; not played. Screenshots from an island at noon and at dusk wanted.
+
+## 0.29.77 (2026-12-01): Black Panther p9 - the Black Reef (#2527)
+
+- The Black Reef, a ninth far world on the pod's star map, out past the Hollow: no air, black living stone grown with bone ribcages and spires. It goes on your star map when you stand by a hive's red one as it is beaten.
+- The Reef King rises on its throne north of the landing pad: a giant black-symbiote host with a telegraphed slam, spear lines and a tendril draw; it staggers when it misses. Downed, it drops the Living Blade, a sword that grows keener with every kill and bites a hand that keeps it hungry. It rises again after seven days.
+- Reef drakes circle over the Reef, hang in the air to mark a spot, then dive at it; a dive that misses leaves them stunned on the ground. Their scales make the Rebreather, the longest-lasting air gear (head slot).
+- Test hooks: /powerdebug xenoform reef chart|king|drake.
