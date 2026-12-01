@@ -62,6 +62,8 @@ public final class Corpses {
 	public static final TagKey<EntityType<?>> COMES_APART = tag("comes_apart");
 	/** Animals too big for one butcher block: they need a 2x2 table, and are heavier to carry. */
 	public static final TagKey<EntityType<?>> BIG_CARCASSES = tag("big_carcasses");
+	/** Bodies so big that eaters go for the belly, not the limbs (Jaymo's Powers' big dinosaurs): {@code CorpseEntity.gutsFirst}. */
+	public static final TagKey<EntityType<?>> GUTS_FIRST = tag("guts_first");
 	/** Giants and sea beasts: their big bones are left when they are cut up (see {@code CorpseEntity.GIANT_BONES}). */
 	public static final TagKey<EntityType<?>> GIANT_CARCASSES = tag("giant_carcasses");
 	/**

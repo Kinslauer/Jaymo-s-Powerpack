@@ -3918,10 +3918,13 @@ public class CorpseEntity extends Entity {
 	 * ({@link #brainsFirst}) the head, then the belly ({@link #GUTS}, if it isn't gutted yet), then the limbs; for anyone
 	 * else an arm or a leg (any), then the belly, then the head. Past the belly only a horde or a blood moon goes on
 	 * ({@link #pickedOver}). 0 once only the trunk is left, or for a body not built with limbs (a fish, a critter, a slime,
-	 * a snake), which is torn open whole.
+	 * a snake), which is torn open whole. A body that's {@link #gutsFirst} loses its guts before anything else.
 	 */
 	int nextPart(net.minecraft.world.entity.@org.jspecify.annotations.Nullable Entity eater) {
 		RagdollRig.Shape shape = rig().shape;
+		if (gutsFirst() && !gutted) {
+			return GUTS;
+		}
 		if (isFish() || shape != RagdollRig.Shape.HUMANOID && shape != RagdollRig.Shape.QUADRUPED) {
 			return 0;
 		}
@@ -3944,6 +3947,17 @@ public class CorpseEntity extends Entity {
 		return part;
 	}
 
+	/**
+	 * Andy (2026-12-01): "the larger dinos should get their insides eaten instead of the limbs, as they are much smaller
+	 * and less of a target for the hungry". A body of a kind in {@link Corpses#GUTS_FIRST} is torn open at the belly
+	 * first by every eater, and once gutted it's picked over ({@link #pickedOver}); only a horde or a blood moon goes on
+	 * to the rest.
+	 */
+	boolean gutsFirst() {
+		EntityType<?> type = sourceType();
+		return type != null && type.builtInRegistryHolder().is(Corpses.GUTS_FIRST);
+	}
+
 	/** Whether {@code eater} goes for the head first: a monster (a zombie, an ogre), after the brains. */
 	static boolean brainsFirst(net.minecraft.world.entity.@org.jspecify.annotations.Nullable Entity eater) {
 		return eater instanceof net.minecraft.world.entity.monster.Enemy;
@@ -3959,6 +3973,9 @@ public class CorpseEntity extends Entity {
 	 * the rest and the trunk ({@link Scavengers}).
 	 */
 	boolean pickedOver(net.minecraft.world.entity.@org.jspecify.annotations.Nullable Entity eater) {
+		if (gutsFirst()) {
+			return !isFish() && gutted;
+		}
 		RagdollRig.Shape shape = rig().shape;
 		int first = brainsFirst(eater) ? PART_HEAD : LIMBS;
 		return !isFish() && (shape == RagdollRig.Shape.HUMANOID || shape == RagdollRig.Shape.QUADRUPED)
