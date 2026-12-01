@@ -148,7 +148,8 @@ public final class GravityPowerClient implements PowerClient {
 			// (0.21.10) B+G: the rocks, not a Crush (the held B lands nothing); B+V: Overturn, likewise
 			crushFrom = -1;
 		} else if (key == PowerKey.ABILITY_4) {
-			crushFrom = down && now >= cooldowns.crush() ? now : -1;
+			// out of a parry the server starts the Crush half charged (the special cancel): the bar does too
+			crushFrom = down && now >= cooldowns.crush() ? now - com.jaymospowers.combat.Tempo.skipped(player, GravityPower.CRUSH_FULL_CHARGE) : -1;
 		} else if (key == PowerKey.ABILITY_1) {
 			// (0.21.10) sneak+R with rocks out throws them, no lift
 			boolean throwsRocks = player.isShiftKeyDown() && player.getAttached(com.jaymospowers.power.gravity.GravityRocks.ROCKS) != null;

@@ -19497,3 +19497,41 @@ Factions now belong to a people — Human, Nonhuman, Bandit, Pirate, Greenskin, 
   and a pack page line in `docs/PackPage-Credits.md`. No Saint's Dragons sounds or unTied Games effects are used.
 - Built (compileClientJava). Not played: moves mapped by name and by which bones each animation moves, not watched;
   seats worked out from Saint's passenger bone, not sat in. Hatchlings still use the adult model scaled down.
+
+## 0.15.14 (2026-12-01): Weapon Forms: the Blunt and Axe families (#2510)
+
+- **Two new form families** with their own tabs in the Forms loadout and their own schools. Maces, flanged maces, cudgels, the sledge hammer, the bec de corbin and Balkon's warhammers are now **Blunt** weapons (tag `form_blunt`, which also takes Powers' `#jaymospowers:crushing`: the Anvil-Father's hammer and the ogre king's maul). Axes, war axes, hatchets, the hand axe, the bearded axe and Balkon's battleaxes are **Axe** weapons (`form_axes`). Flanged maces and cudgels sit in the swords tag but no longer count as blades. Flails stay out.
+- **Blunt forms** (`BluntForms`): **Guardbreaker**, a heavy overhead no guard blocks (a parry still beats it); a raised guard or shield is knocked down for 2 s (more each rank), the foe loses 3 feathers, can't raise a guard for as long and loses poise. **Bell Ringer**, a head blow that dazes for 1.5 s: the foe can't start a swing (Combo Clash's string waits, a mob's wind-up is spoiled and its mind stops) and a player's view sways; a helmet takes 12 more wear (more each rank) and rings. **Kneecapper**, a low blow: slowed, no jumping and no dash or roll for 4 s, and a 20% chance (more each rank) of a broken leg. **Crown Crusher** (masterstroke, fallen foes only): always a crushing blow (Powers' `BlastGore`: the downed burst, the rest lose a limb and are thrown); a Stoneborn only takes the blow.
+- **Axe forms** (`AxeForms`): **Shield Hook**, the shield is yanked aside for 1.5 s (no guard blocks the hook, a parry beats it); with no shield the foe is dragged a step closer and loses poise. **Cleave**, an arc through up to 3 foes, each struck less hard (1.1, 0.8, 0.55 times your attack), and every one it lands on bleeds; a parry stops the arc. **Splitting Blow**, an overhead that takes a fifth (more each rank) of the helmet's or chestplate's durability and opens two cuts with a long bleed. **Headsman's Chop** (masterstroke): the fallen foe's head comes off; a Stoneborn only takes the blow.
+- **The fight's rules** (`FormBlows`): every blunt and axe art's wind-up shows the attack glint and Powers' incoming-blow cue to a player in front, so it can be parried or dodged, and only a blow that lands (not blocked, not parried) does its extra. A dash or roll during any form's wind-up now cancels it and gives its cooldown back (Andy's rule of 2026-11-29).
+- **Schools**: the Iron Bell (blunt; founder Odda Bellwright; its master carries a warhammer, else a mace; masterstroke Crown Crusher; signature blueprint the bec de corbin) and the Grey Wood (axe; founder Harl Greywood; its master carries a war axe, else an iron axe; masterstroke Headsman's Chop; signature blueprint the bearded axe). Manuals, master lines and masks (Iron Bell Mask, Grey Wood Mask). A Brute gains the class bonus standing in both. Neither school has a fighting style of its own yet, so their masters teach none; their guards keep the Iron Gate's pace. With seven schools, the school each realm teaches is drawn again.
+- Schooled guards with a blunt weapon swing one heavy overhead (red tell) that wears poise; with an axe they sweep as a blade does.
+- Spell Engine skill bar spells `form_<id>` for all eight, in `#jaymoskingdoms:weapon_forms`.
+- Built; not played.
+
+## 0.15.15 (2026-12-01): Saint's own sounds for Stegonaut, Atroxiia, Varasuchus and Ignivorus (#2513)
+
+- Leon Saint's permission covers his sounds too, so the four dragons on Saint's art now sound like Saint's Dragons:
+  steps, wingbeats, grumbles and attack sounds keyed in Saint's animations play as the animation reaches them
+  (`SaintsSounds.keyframe`, on every controller), a move with no keyed sound plays Saint's sound for it as it starts
+  (`SaintsArt.Species.moveSounds`, from the renderer), and hurt, death and Atroxiia's idle grumbles are Saint's. The
+  ender dragon growl, ravager steps and ravager death are gone from them. Varasuchus's animations still name Nulljaw's
+  sounds; they're played as Varasuchus's own.
+- 108 sound files copied unchanged into `sounds/saints/<species>/`, events `saints.<key>` added to sounds.json with
+  Saint's volumes and ranges (`kingdoms/tools/import_saints_art.py` now copies sounds too). Credits updated.
+- Built. Not played: no subtitles yet; the move sounds are matched by name.
+
+## 0.15.16 (2026-12-01): Raevyx, the storm flyer, on Saint's own art (#2516)
+
+- New dragon `jaymoskingdoms:raevyx_dragon` (`RaevyxDragon`, `RaevyxAnimations`, `SaintsArt.RAEVYX`): Saint's Dragons'
+  Raevyx model, animations, hides (plain, female, night gold) with their glowing sheets, and sounds, copied unchanged;
+  its spawn egg icon is Saint's Raevyx egg. Moves and numbers after Saint's MIT code: a lightning beam (its breath, R
+  ridden) that runs on its own charge (about 3.5 s, back in about 20 s), chain lightning off its bite (G ridden), a dive
+  impact when a swoop strikes at speed, horn gore, a ground rend, a roar that strikes its foe with lightning and dazes
+  them, and once a fight, when hurt, it calls a thunderstorm and is supercharged for a minute (double lightning damage).
+- It leaves players be until hurt. It comes flying over meadows, windswept hills, groves, cherry groves and savanna
+  plateaus (`has_raevyx_dragon`) in Overworld thunderstorms, once someone has killed a dragon. Mutton is its favourite;
+  Stormborn bond twice as fast. `/kingdom dragon raevyx [tame]` for ops.
+- `WindDragon.swooped` hook (a wild swoop that struck); `DragonStorm.chain` and `DragonStorm.sparks` for other storm moves.
+- Built. Not played: the seat and mouth come from Saint's bones in his idle pose, so a rider may sit a little off while
+  it hovers; no beam meter on the HUD yet.

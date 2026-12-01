@@ -567,7 +567,8 @@ public final class WebBrute {
 		run.groundY = player.getY();
 		run.missed = 0;
 		run.hurt.clear();
-		set(player, run, TEAR, now);
+		// straight out of a parry (the special cancel) the tear comes in half the wind-up
+		set(player, run, TEAR, now - Math.round(TEAR_WINDUP * (1.0F - com.jaymospowers.combat.Tempo.specialCancel(player))));
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WARDEN_TENDRIL_CLICKS, SoundSource.PLAYERS, 1.0F, 0.4F);
 		Shakes.send(player, 0.4F);
 	}

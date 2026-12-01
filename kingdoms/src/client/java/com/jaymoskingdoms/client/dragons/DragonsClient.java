@@ -79,6 +79,8 @@ public final class DragonsClient {
 	static final float VARASUCHUS_SHADOW = 2.4F, VARASUCHUS_SCALE = 0.89F, VARASUCHUS_REACH = 13.5F;
 	/** Ignivorus, the Nether's fire dragon on Saint's model: shadow, drawn size, reach (its tail, 23 blocks back at full size). */
 	static final float IGNIVORUS_SHADOW = 3.6F, IGNIVORUS_SCALE = 0.55F, IGNIVORUS_REACH = 23.5F;
+	/** Raevyx, the storm flyer on Saint's model at its own size: shadow, drawn size, reach (its wings and tail). */
+	static final float RAEVYX_SHADOW = 2.4F, RAEVYX_SCALE = 1.0F, RAEVYX_REACH = 16.0F;
 	/** (0.7.522) Aetherion, the star dragon: shadow, drawn size, reach (its wings: about 17 blocks across). */
 	static final float AETHERION_SHADOW = 2.8F, AETHERION_SCALE = 1.25F, AETHERION_REACH = 9.0F;
 	static final int STAMINA_COLOR = 0xFF9A3A, LOW_COLOR = 0xFFD45A, EXHAUSTED_COLOR = 0xE04040, TRUST_COLOR = 0xFFC86A;
@@ -115,6 +117,7 @@ public final class DragonsClient {
 		// Ignivorus: Saint's own too, at 0.55 of its size (our body is 4.4 wide, Saint's 8)
 		EntityRenderers.register(Dragons.IGNIVORUS_DRAGON, c -> new SaintsDragonRenderer<>(c, SaintsArt.IGNIVORUS, IGNIVORUS_SHADOW, IGNIVORUS_SCALE,
 			IGNIVORUS_REACH));
+		EntityRenderers.register(Dragons.RAEVYX_DRAGON, c -> new SaintsDragonRenderer<>(c, SaintsArt.RAEVYX, RAEVYX_SHADOW, RAEVYX_SCALE, RAEVYX_REACH));
 		EntityRenderers.register(Dragons.AETHERION_DRAGON, c -> new AetherionDragonRenderer(c, AETHERION_SHADOW, AETHERION_SCALE, AETHERION_REACH));
 		// one category for both keys: registering it twice stops the game starting
 		KeyMapping.Category category = KeyMapping.Category.register(JaymosKingdoms.id("dragons"));

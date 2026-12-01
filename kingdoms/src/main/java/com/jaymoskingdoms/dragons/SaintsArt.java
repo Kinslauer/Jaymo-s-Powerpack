@@ -20,13 +20,19 @@ public final class SaintsArt {
 	/**
 	 * One species. {@code neck}: its neck's controller bones, root to head; {@code hides} and {@code glows}: the texture
 	 * (in {@code textures/entity/saints/<id>/}) for each of the four {@link DragonLook} hides, a glow null for none;
-	 * {@code moveSeconds}: Saint's animation length for each of our moves, by move number (0 for none).
+	 * {@code moveSeconds}: Saint's animation length for each of our moves, by move number (0 for none); {@code moveSounds}:
+	 * Saint's sound for each move as it starts, null where the move's animation keys its own ({@link SaintsSounds}).
 	 */
 	public record Species(String id, String[] neck, String head, String jaw, String[] saddleBones, String[] chestBones,
-		boolean saddleSheet, String[] hides, String[] glows, float[] moveSeconds) {
+		boolean saddleSheet, String[] hides, String[] glows, float[] moveSeconds, String[] moveSounds) {
 
 		public String hide(int look) {
 			return this.hides[Math.floorMod(look, this.hides.length)];
+		}
+
+		/** Saint's sound for {@code move} as it starts, or null. */
+		public String moveSound(int move) {
+			return move > 0 && move < this.moveSounds.length ? this.moveSounds[move] : null;
 		}
 
 		public String glow(int look) {
@@ -46,27 +52,41 @@ public final class SaintsArt {
 		"lowerjawController", new String[0], new String[] {"chestsLayer", "chestsLayer2"}, true,
 		new String[] {"stegonaut", "stegonaut_female", "stegonaut", "stegonaut_female"}, new String[] {null},
 		// none, chin slam, ground slam, chew (the spit), roar (the flex), bite, graze (eat)
-		new float[] {0.0F, 0.83F, 0.88F, 1.25F, 5.0F, 1.04F, 1.04F});
+		new float[] {0.0F, 0.83F, 0.88F, 1.25F, 5.0F, 1.04F, 1.04F},
+		new String[] {null, "stegonaut_chin_slam", null, "stegonaut_ground_eating_shoot", "stegonaut_flex", "stegonaut_bite", "stegonaut_eat"});
 
 	public static final Species ATROXIIA = new Species("atroxiia", new String[] {"neck1Controller", "neck2Controller"}, "headController",
 		"lowerJawController", new String[] {"saddle", "saddle2"}, new String[] {"chests"}, true,
 		new String[] {"atroxiia", "atroxiia_female", "atroxiia", "atroxiia_female"}, new String[] {"atroxiia_emissive"},
 		// none, slam, swipe, precise strike, Gungnir, devastating sweep, Helheim quake, bite, lash
-		new float[] {0.0F, 1.25F, 0.96F, 4.67F, 2.0F, 1.33F, 1.71F, 1.12F, 1.25F});
+		new float[] {0.0F, 1.25F, 0.96F, 4.67F, 2.0F, 1.33F, 1.71F, 1.12F, 1.25F},
+		new String[] {null, "atroxiia_slam", "atroxiia_swipe", "atroxiia_precise_strike", "atroxiia_gungnir_stab", "atroxiia_devastating_sweep",
+			"atroxiia_helheim_quake1", "atroxiia_underwater_bite", "atroxiia_slam"});
 
 	public static final Species VARASUCHUS = new Species("varasuchus",
 		new String[] {"neck1Controller", "neck2Controller", "neck3Controller"}, "headController", "jawController", new String[0], new String[0],
 		false, new String[] {"varasuchus", "varasuchus_female", "varasuchus", "varasuchus_void_kissed"},
 		new String[] {"varasuchus_emissive", "varasuchus_emissive", "varasuchus_emissive", "varasuchus_void_kissed_emissive"},
 		// none, claw, horn, dash, barrage, shift, guard, parry, rage, bite, sweep
-		new float[] {0.0F, 0.54F, 0.83F, 1.33F, 4.62F, 1.33F, 0.84F, 0.83F, 3.42F, 0.83F, 2.33F});
+		new float[] {0.0F, 0.54F, 0.83F, 1.33F, 4.62F, 1.33F, 0.84F, 0.83F, 3.42F, 0.83F, 2.33F},
+		new String[] {null, null, null, "varasuchus_phase2_dash", "varasuchus_slash_barrage", "varasuchus_phase2_dash", "varasuchus_guarding",
+			"varasuchus_parry", "varasuchus_roar", null, null});
 
 	public static final Species IGNIVORUS = new Species("ignivorus",
 		new String[] {"neck1Controller", "neck2Controller", "neck3Controller", "neck4Controller"}, "headController", "lowerJawController",
 		new String[0], new String[0], false, new String[] {"ignivorus", "ignivorus_female", "ignivorus", "crimson_ignivorus"},
 		new String[] {"ignivorus_emissive", "ignivorus_emissive", "ignivorus_emissive", "crimson_ignivorus_emissive"},
 		// none, fireball volley (charged, then loosed), stamp, bite, wing sweep
-		new float[] {0.0F, 3.27F, 1.67F, 1.42F, 1.67F});
+		new float[] {0.0F, 3.27F, 1.67F, 1.42F, 1.67F},
+		new String[] {null, null, "ignivorus_stomp", "ignivorus_bite", "ignivorus_wing_swipe"});
+
+	public static final Species RAEVYX = new Species("raevyx", new String[] {"neck1Controller", "neck2Controller", "neck3Controller"},
+		"headController", "lowerjawController", new String[0], new String[0], false,
+		new String[] {"raevyx", "raevyx_female", "raevyx", "raevyx_night_gold"},
+		new String[] {"raevyx_emissive", "raevyx_emissive", "raevyx_emissive", "raevyx_night_gold_emissive"},
+		// none, horn gore, ground rend, roar, storm call (on the ground, aloft), lightning bite
+		new float[] {0.0F, 0.625F, 3.83F, 2.0F, 6.25F, 5.42F, 0.7F},
+		new String[] {null, "raevyx_horngore", "raevyx_ground_rend", "raevyx_roar", "raevyx_summon_storm", null, "raevyx_bite"});
 
 	/** Saint's animation {@code name} of {@code species}, as its file keys it. */
 	public static String name(Species species, String name) {

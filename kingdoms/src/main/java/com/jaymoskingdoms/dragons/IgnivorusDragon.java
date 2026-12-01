@@ -336,4 +336,31 @@ public class IgnivorusDragon extends WindDragon implements GeoEntity {
 	public AnimatableInstanceCache getAnimatableInstanceCache() {
 		return this.cache;
 	}
+
+	// Saint's Dragons' own sounds (SaintsSounds): its steps are keyed in its walk and run
+
+	@Override
+	protected net.minecraft.sounds.SoundEvent getAmbientSound() {
+		// its grumbles are keyed in its idle animations (SaintsSounds)
+		return null;
+	}
+
+	@Override
+	protected net.minecraft.sounds.SoundEvent getHurtSound(net.minecraft.world.damagesource.DamageSource source) {
+		return SaintsSounds.registered("ignivorus_hurt");
+	}
+
+	@Override
+	protected net.minecraft.sounds.SoundEvent getDeathSound() {
+		return SaintsSounds.registered("ignivorus_die");
+	}
+
+	@Override
+	public float getVoicePitch() {
+		return this.isBaby() ? 1.5F : 1.0F;
+	}
+
+	@Override
+	protected void playStepSound(net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
+	}
 }

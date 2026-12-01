@@ -29,8 +29,12 @@ public final class DarktideDark {
 
 	/** How much harder {@code player}'s harm lands for the light where they stand (1 between dark and bright's middle). */
 	public static float factor(Player player) {
-		Level level = player.level();
-		int light = level.getMaxLocalRawBrightness(BlockPos.containing(player.getEyePosition()));
+		return factorAt(player.level(), player.getEyePosition());
+	}
+
+	/** The same, for whoever stands with their eyes at {@code eye}. */
+	static float factorAt(Level level, net.minecraft.world.phys.Vec3 eye) {
+		int light = level.getMaxLocalRawBrightness(BlockPos.containing(eye));
 		if (light <= DARK_LIGHT) {
 			return DARK_BONUS;
 		}
@@ -48,7 +52,15 @@ public final class DarktideDark {
 
 	/** From the hurt path: harm by a Darktide or Smoke user, for the light (and Darktide's for the wet). */
 	public static float incoming(LivingEntity target, DamageSource source, float amount) {
-		if (amount <= 0.0F || target.level().isClientSide() || !(source.getEntity() instanceof Player player) || player == target) {
+		if (amount <= 0.0F || target.level().isClientSide()) {
+			return amount;
+		}
+		if (source.getEntity() instanceof net.minecraft.world.entity.Mob risen && DarktideTide.ownerId(risen) != null) {
+			// a risen shadow's blows are fed by the dark and the wet where it stands, as its master's are
+			float out = amount * factorAt(risen.level(), risen.getEyePosition());
+			return risen.isInWaterOrRain() ? out * WET_BONUS : out;
+		}
+		if (!(source.getEntity() instanceof Player player) || player == target) {
 			return amount;
 		}
 		boolean darktide = DarktidePower.has(player);

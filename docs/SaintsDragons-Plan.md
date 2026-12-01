@@ -4,17 +4,20 @@ Andy, 2026-11-04: "we NEED these dragons" (Saint's Dragons, CurseForge 1358098, 
 
 ## Permission for the art (2026-12-01)
 Andy: "we have permission to use Saint's dragon as long as we provide credit". Leon Saint has allowed us to use Saint's
-Dragons' art, on condition that he is credited. Read as covering his dragons' models, textures and animations; sounds
-were not mentioned, so none are used until Andy says they're covered. The unTied Games effects in its `CREDIT.md` are
-bought assets, not Leon Saint's to give, and stay unused.
+Dragons' art, on condition that he is credited: his dragons' models, textures, animations and (Andy, same day) sounds.
+The unTied Games effects in its `CREDIT.md` are Will Tice's; Andy read their licence as allowing use with credit to
+Will Tice (2026-12-01), so they may be used, each credited.
 - Done: Stegonaut, Atroxiia, Varasuchus and Ignivorus now wear Saint's own model, animations and textures, copied
   unchanged by `kingdoms/tools/import_saints_art.py` into `geckolib/*/entity/saints/` and `textures/entity/saints/`,
   drawn by `SaintsDragonRenderer` (our bodies, moves and numbers unchanged; Saint's model scaled to our body's width).
   Our stand-in models and hides for them were removed (they're in git history; `kingdoms/art/` keeps the Blockbench files).
 - Credit (required): `textures/entity/saints/CREDITS.txt`, `licenses/saints-dragons-MIT.txt`, `fabric.mod.json`
   contributors, and the pack page line in `docs/PackPage-Credits.md`. Keep all four when adding a species.
-- Next: Raevyx, Cindervane, Volitans and Nulljaw can now be built on Saint's own art too (their behaviour still has to
-  be ported from the MIT code, so each is still real work).
+- Raevyx is ported (`RaevyxDragon`, `RaevyxAnimations`): Saint's art, animations and sounds, its moves from the MIT
+  code (beam on its own charge, chain lightning on the bite, dive impact, horn gore, ground rend, roar, storm call). It
+  comes over its hills (`has_raevyx_dragon`) in Overworld thunderstorms once dragons are open there.
+- Next: Cindervane, Volitans and Nulljaw can be built on Saint's own art too (their behaviour still has to be ported
+  from the MIT code, so each is still real work).
 
 The sections below are the original reasoning from before the permission.
 

@@ -39,9 +39,10 @@ import net.minecraft.world.phys.Vec3;
  * <li><b>They cost stamina to keep.</b> Every risen shadow wears {@link #UPKEEP} of a feather a tick off your row. Run dry
  * and the newest sinks back into the dark: it is not lost, and neither is one that melts when the corruption lifts or you
  * leave. One that <b>dies</b> is gone for good.</li>
- * <li><b>The soul menu</b> (sprint + Z) lists the shadows you hold; pick up to {@link DarktideTide#MAX_RISEN} as your
- * <b>wave</b>, and a tap of C raises all of the wave that is not up yet (with no wave set, the last shadow taken, as
- * before).</li>
+ * <li><b>The soul menu</b> (sprint + Z) lists the shadows you hold, with their ranks. Name them, give each an order and a
+ * temper, give one up into another of its kind, and keep up to {@link #WAVES} <b>waves</b> of as many as may stand at once
+ * ({@link DarktideTide#mostRisen}). A tap of C raises all of the chosen wave that is not up yet (with no wave set, the
+ * last shadow taken).</li>
  * </ul>
  */
 public final class DarktideSouls {
@@ -57,11 +58,25 @@ public final class DarktideSouls {
 	/** A corpse whose shadow a kill already gave up. Kept on the corpse for good: it stays true. */
 	static final String TAKEN_TAG = "jaymospowers_shadow_taken";
 
-	/** The wave picked in the soul menu (shadows as they are stored). Saved, kept through death. */
+	/** The single wave kept before there were three ({@link #WAVE_SETS}); still declared so older saves load, never read. */
 	static final AttachmentType<List<String>> WAVE = AttachmentRegistry.create(JaymosPowers.id("darktide_wave"),
 		builder -> builder.persistent(Codec.STRING.listOf()).copyOnDeath());
 
 	private record Kill(ServerLevel level, Vec3 at, EntityType<?> type, long until) {
+	}
+
+	/** How many shadows {@code player} has taken over a life (the army grows with it, {@link DarktideTide#mostRisen}). */
+	static final AttachmentType<Integer> TAKEN = AttachmentRegistry.create(JaymosPowers.id("darktide_taken"),
+		builder -> builder.persistent(Codec.INT).copyOnDeath());
+
+	static int takenCount(ServerPlayer player) {
+		Integer n = player.getAttached(TAKEN);
+		return n == null ? 0 : n;
+	}
+
+	/** One more shadow taken. */
+	static void counted(ServerPlayer player) {
+		player.setAttached(TAKEN, takenCount(player) + 1);
 	}
 
 	private static final List<Kill> KILLS = new ArrayList<>();
@@ -72,7 +87,7 @@ public final class DarktideSouls {
 	static void init() {
 		ServerLivingEntityEvents.AFTER_DEATH.register(DarktideSouls::afterDeath);
 		ServerTickEvents.END_SERVER_TICK.register(DarktideSouls::tick);
-		ServerPlayNetworking.registerGlobalReceiver(DarktideNet.SetWave.TYPE, (payload, ctx) -> setWave(ctx.player(), payload.picked()));
+		ServerPlayNetworking.registerGlobalReceiver(DarktideNet.SoulsDone.TYPE, (payload, ctx) -> done(ctx.player(), payload));
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> KILLS.clear());
 	}
 
@@ -93,7 +108,8 @@ public final class DarktideSouls {
 		if (shadows.size() + DarktideTide.risenShadows(killer).size() >= DarktideTide.MAX_SHADOWS) {
 			return;
 		}
-		shadows.add(BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).toString());
+		shadows.add(DarktideShadow.fresh(BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).toString(), null).write());
+		counted(killer);
 		com.jaymospowers.core.trials.PowerTrials.count(killer, "darktide.shadow", 1);
 		killer.setAttached(DarktideState.SAVE, DarktideState.save(killer).withShadows(shadows));
 		KILLS.add(new Kill(level, mob.position(), mob.getType(), level.getGameTime() + CORPSE_TICKS));
@@ -133,11 +149,33 @@ public final class DarktideSouls {
 		}
 	}
 
-	// ---- the wave -----------------------------------------------------------------------------------------------------
+	// ---- the waves ----------------------------------------------------------------------------------------------------
 
+	/** How many waves can be kept; a wave is a list of shadow keys ({@link DarktideShadow#key}). */
+	static final int WAVES = 3;
+	/** The waves kept in the soul menu, and which one C raises. Saved, kept through death. */
+	static final AttachmentType<List<List<String>>> WAVE_SETS = AttachmentRegistry.create(JaymosPowers.id("darktide_waves"),
+		builder -> builder.persistent(Codec.STRING.listOf().listOf()).copyOnDeath());
+	static final AttachmentType<Integer> ACTIVE_WAVE = AttachmentRegistry.create(JaymosPowers.id("darktide_active_wave"),
+		builder -> builder.persistent(Codec.INT).copyOnDeath());
+
+	static List<List<String>> waves(ServerPlayer player) {
+		List<List<String>> stored = player.getAttached(WAVE_SETS);
+		List<List<String>> out = new ArrayList<>();
+		for (int i = 0; i < WAVES; i++) {
+			out.add(stored != null && i < stored.size() ? new ArrayList<>(stored.get(i)) : new ArrayList<>());
+		}
+		return out;
+	}
+
+	static int active(ServerPlayer player) {
+		Integer active = player.getAttached(ACTIVE_WAVE);
+		return active == null ? 0 : Math.floorMod(active, WAVES);
+	}
+
+	/** The wave C raises. */
 	static List<String> wave(ServerPlayer player) {
-		List<String> wave = player.getAttached(WAVE);
-		return wave == null ? List.of() : wave;
+		return waves(player).get(active(player));
 	}
 
 	/**
@@ -146,16 +184,15 @@ public final class DarktideSouls {
 	 */
 	static List<String> pending(ServerPlayer player, List<String> shadows, int room) {
 		List<String> want = new ArrayList<>(wave(player));
-		for (String up : DarktideTide.risenShadows(player)) {
-			want.remove(up);
-		}
+		want.removeAll(DarktideTide.risenShadows(player));
 		List<String> out = new ArrayList<>();
-		for (String id : want) {
+		for (String key : want) {
 			if (out.size() >= room) {
 				break;
 			}
-			if (shadows.remove(id)) {
-				out.add(id);
+			int at = DarktideShadow.find(shadows, key);
+			if (at >= 0) {
+				out.add(shadows.remove(at));
 			}
 		}
 		return out;
@@ -171,72 +208,152 @@ public final class DarktideSouls {
 		if (!DarktidePower.corrupted(player) || shadows.isEmpty() || DarktideTide.aimedCorpse(player) != null) {
 			return false;
 		}
-		List<String> names = new ArrayList<>();
-		for (String shadow : shadows) {
-			names.add(typeOf(shadow));
+		List<String> upgraded = DarktideShadow.upgrade(shadows);
+		if (upgraded != shadows) {
+			// shadows kept the old way get records (and keys); the waves that named them the old way are let go
+			shadows = upgraded;
+			player.setAttached(DarktideState.SAVE, DarktideState.save(player).withShadows(shadows));
+			player.removeAttached(WAVE_SETS);
 		}
-		// which of them the wave holds: each wave entry marks one shadow
-		List<String> want = new ArrayList<>(wave(player));
-		for (String up : DarktideTide.risenShadows(player)) {
-			want.remove(up);
+		List<DarktideNet.Soul> souls = new ArrayList<>();
+		List<String> keys = new ArrayList<>();
+		for (String stored : shadows) {
+			DarktideShadow shadow = DarktideShadow.read(stored);
+			keys.add(shadow.key);
+			souls.add(new DarktideNet.Soul(shadow.type, shadow.name, shadow.kills, shadow.rank(), shadow.order, shadow.temper, shadow.look != null));
 		}
-		List<Integer> picked = new ArrayList<>();
-		for (int i = 0; i < shadows.size(); i++) {
-			if (want.remove(shadows.get(i))) {
-				picked.add(i);
+		List<List<Integer>> picked = new ArrayList<>();
+		// how many of each wave are up already (they stay in it, and take room)
+		List<String> risen = DarktideTide.risenShadows(player);
+		List<Integer> up = new ArrayList<>();
+		for (List<String> wave : waves(player)) {
+			int n = 0;
+			for (String key : wave) {
+				if (risen.contains(key)) {
+					n++;
+				}
 			}
+			up.add(n);
 		}
-		ServerPlayNetworking.send(player, new DarktideNet.Souls(names, picked, DarktideTide.MAX_RISEN));
+		for (List<String> wave : waves(player)) {
+			List<Integer> in = new ArrayList<>();
+			for (int i = 0; i < keys.size(); i++) {
+				if (wave.contains(keys.get(i))) {
+					in.add(i);
+				}
+			}
+			picked.add(in);
+		}
+		DarktidePower.live(player).menuKeys = keys;
+		ServerPlayNetworking.send(player, new DarktideNet.Souls(souls, picked, up, active(player), DarktideTide.mostRisen(player)));
 		return true;
 	}
 
-	/** The entity type id a stored shadow is of (a villager's shadow is its whole saved data). */
-	private static String typeOf(String shadow) {
-		if (!shadow.startsWith("{")) {
-			return shadow;
-		}
-		try {
-			return net.minecraft.nbt.TagParser.parseCompoundFully(shadow).getStringOr("id", "minecraft:villager");
-		} catch (Exception e) {
-			return "minecraft:villager";
-		}
-	}
-
-	/** The menu closed: the wave is the shadows picked there, and those of the old wave that are up now. */
-	private static void setWave(ServerPlayer player, List<Integer> picked) {
-		if (!DarktidePower.has(player)) {
+	/** The menu closed: names, orders and tempers set, shadows given up into others, the waves picked. */
+	private static void done(ServerPlayer player, DarktideNet.SoulsDone done) {
+		DarktideLive live = DarktidePower.liveIfAny(player);
+		if (live == null || live.menuKeys == null || !DarktidePower.has(player)) {
 			return;
 		}
-		List<String> shadows = DarktideState.save(player).shadows();
-		List<String> old = new ArrayList<>(wave(player));
-		List<String> wave = new ArrayList<>();
-		for (String up : DarktideTide.risenShadows(player)) {
-			if (old.remove(up)) {
-				wave.add(up);
+		List<String> keys = live.menuKeys;
+		live.menuKeys = null;
+		List<String> shadows = DarktideState.mutable(DarktideState.save(player).shadows());
+		for (int i = 0; i < keys.size(); i++) {
+			int at = DarktideShadow.find(shadows, keys.get(i));
+			if (at < 0) {
+				continue;
 			}
-		}
-		for (int i : new java.util.TreeSet<>(picked)) {
-			if (i >= 0 && i < shadows.size() && wave.size() < DarktideTide.MAX_RISEN) {
-				wave.add(shadows.get(i));
+			DarktideShadow shadow = DarktideShadow.read(shadows.get(at));
+			if (i < done.names().size()) {
+				shadow.name = cleanName(done.names().get(i));
 			}
+			if (i < done.orders().size()) {
+				shadow.order = Math.floorMod(done.orders().get(i), DarktideShadow.ORDERS);
+			}
+			if (i < done.tempers().size()) {
+				shadow.temper = Math.floorMod(done.tempers().get(i), DarktideShadow.TEMPERS);
+			}
+			shadows.set(at, shadow.write());
 		}
-		if (wave.isEmpty()) {
-			player.removeAttached(WAVE);
-		} else {
-			player.setAttached(WAVE, List.copyOf(wave));
+		// a shadow given up into another of its kind adds half its kills to it
+		List<String> gone = new ArrayList<>();
+		List<Integer> fusions = done.fusions();
+		for (int f = 0; f + 1 < fusions.size(); f += 2) {
+			int from = fusions.get(f), into = fusions.get(f + 1);
+			if (from == into || from < 0 || into < 0 || from >= keys.size() || into >= keys.size()) {
+				continue;
+			}
+			int a = DarktideShadow.find(shadows, keys.get(from));
+			int b = DarktideShadow.find(shadows, keys.get(into));
+			if (a < 0 || b < 0) {
+				continue;
+			}
+			DarktideShadow donor = DarktideShadow.read(shadows.get(a));
+			DarktideShadow kept = DarktideShadow.read(shadows.get(b));
+			if (!donor.type.equals(kept.type) || donor.look != null || kept.look != null) {
+				continue;
+			}
+			kept.kills += donor.kills / 2;
+			// what it was handed comes back to you
+			donor.items(player.level().registryAccess()).values().forEach(stack -> DarktideArmy.give(player, stack));
+			shadows.set(b, kept.write());
+			shadows.remove(a);
+			gone.add(donor.key);
 		}
-		player.sendOverlayMessage(Component.translatable("message.jaymospowers.darktide.wave_set", wave.size(), DarktideTide.MAX_RISEN)
+		if (!gone.isEmpty()) {
+			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS, 0.8F, 0.5F);
+			player.level().sendParticles(MagicFx.miasma(DarktideLooks.INK, 1.6F), player.getX(), player.getY() + 1.0, player.getZ(), 12, 0.4, 0.5, 0.4, 0.02);
+		}
+		player.setAttached(DarktideState.SAVE, DarktideState.save(player).withShadows(shadows));
+		// the waves: those of each old wave that are up now stay in it, then the shadows picked there
+		int most = DarktideTide.mostRisen(player);
+		List<String> up = DarktideTide.risenShadows(player);
+		List<List<String>> old = waves(player);
+		List<List<String>> waves = new ArrayList<>();
+		for (int w = 0; w < WAVES; w++) {
+			List<String> wave = new ArrayList<>();
+			for (String key : old.get(w)) {
+				if (up.contains(key)) {
+					wave.add(key);
+				}
+			}
+			List<Integer> picked = w < done.waves().size() ? done.waves().get(w) : List.of();
+			for (int i : new java.util.TreeSet<>(picked)) {
+				if (i >= 0 && i < keys.size() && wave.size() < most && !gone.contains(keys.get(i)) && !wave.contains(keys.get(i))) {
+					wave.add(keys.get(i));
+				}
+			}
+			waves.add(List.copyOf(wave));
+		}
+		player.setAttached(WAVE_SETS, List.copyOf(waves));
+		int active = Math.floorMod(done.active(), WAVES);
+		player.setAttached(ACTIVE_WAVE, active);
+		player.sendOverlayMessage(Component.translatable("message.jaymospowers.darktide.wave_set", waves.get(active).size(), most)
 			.withStyle(ChatFormatting.DARK_AQUA));
+	}
+
+	/** A name typed in the menu, made safe: no formatting codes or control characters, at most {@link DarktideShadow#MAX_NAME}. */
+	private static String cleanName(String typed) {
+		String name = ChatFormatting.stripFormatting(typed);
+		StringBuilder out = new StringBuilder();
+		for (int i = 0; name != null && i < name.length() && out.length() < DarktideShadow.MAX_NAME; i++) {
+			char c = name.charAt(i);
+			if (c >= ' ' && c != 127) {
+				out.append(c);
+			}
+		}
+		return out.toString().strip();
 	}
 
 	// ---- upkeep -------------------------------------------------------------------------------------------------------
 
 	/** Each tick for a Darktide user with shadows up: they wear the stamina down, and a spent master loses the newest. */
 	static void upkeep(ServerPlayer player, DarktideLive live) {
-		if (live.risen.isEmpty()) {
+		int kept = live.risen.size() + DarktideArmy.bondCount(player);
+		if (kept == 0) {
 			return;
 		}
-		Feathers.drain(player, UPKEEP * live.risen.size());
+		Feathers.drain(player, UPKEEP * kept);
 		if (player.tickCount % SINK_EVERY == 0 && !player.isCreative() && !player.isSpectator() && Feathers.view(player).exhausted()
 			&& DarktideTide.sinkNewest(player)) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.darktide.shadow_sinks").withStyle(ChatFormatting.DARK_AQUA, ChatFormatting.ITALIC));

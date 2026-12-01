@@ -80,6 +80,8 @@ public class Unseeing extends PathfinderMob {
 	/** Ticks left till madness (gouged only; -1 for none). */
 	private int madness = -1;
 	private boolean elder;
+	/** A midnight rite's high priest ({@link UnseeingMidnight}). */
+	private boolean priest;
 	/** The tick (of its own life) a zealot may next Pulse. */
 	private int pulseAt;
 
@@ -140,6 +142,14 @@ public class Unseeing extends PathfinderMob {
 
 	void setElder(boolean elder) {
 		this.elder = elder;
+	}
+
+	public boolean priest() {
+		return this.priest;
+	}
+
+	void setPriest(boolean priest) {
+		this.priest = priest;
 	}
 
 	/** Sets the look; a fresh gouging starts the clock to madness. */
@@ -228,7 +238,7 @@ public class Unseeing extends PathfinderMob {
 
 	@Override
 	public Component getTypeName() {
-		return Component.translatable(this.elder ? "entity.jaymospowers.unseeing.elder" : switch (look()) {
+		return Component.translatable(this.priest ? "entity.jaymospowers.unseeing.priest" : this.elder ? "entity.jaymospowers.unseeing.elder" : switch (look()) {
 			case FOLLOWER -> "entity.jaymospowers.unseeing.follower";
 			case ZEALOUS -> "entity.jaymospowers.unseeing.zealot";
 			default -> "entity.jaymospowers.unseeing";
@@ -241,6 +251,7 @@ public class Unseeing extends PathfinderMob {
 		output.putInt("look", look().ordinal());
 		output.putInt("madness", this.madness);
 		output.putBoolean("elder", this.elder);
+		output.putBoolean("priest", this.priest);
 	}
 
 	@Override
@@ -249,6 +260,7 @@ public class Unseeing extends PathfinderMob {
 		this.entityData.set(LOOK, Look.byIndex(input.getIntOr("look", Look.BLINDFOLD.ordinal())).ordinal());
 		this.madness = input.getIntOr("madness", -1);
 		this.elder = input.getBooleanOr("elder", false);
+		this.priest = input.getBooleanOr("priest", false);
 		getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(look() == Look.ZEALOUS ? ZEALOT_DAMAGE : DAMAGE);
 	}
 

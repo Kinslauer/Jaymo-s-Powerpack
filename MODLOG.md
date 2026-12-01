@@ -10521,3 +10521,53 @@ Not tested in game.
   nothing on a weak PC (`client/LowEndMode`).
 - Built; not played. Frame rate and how closely the far land matches our worldgen (Kingdoms' settlements, TRMT
   erosion, Dynamic Waters) are untested.
+
+## 0.29.59 (2026-12-01): A daze for Kingdoms' Bell Ringer (#2510)
+
+- `Tempo.daze(LivingEntity, ticks)`: a player can't start a Combo Clash swing for that long and loses one they were winding up (`ComboClashCompat.daze`), is weakened for a plain swing, and their view sways; a mob's wind-up is spoiled and it is stunned as Darktide stuns. Kingdoms' Bell Ringer form calls it by reflection.
+- Built; not played.
+
+## 0.29.60 (2026-12-01): The midnight rite and the tear in the sky (#2512)
+
+- **The midnight rite**: at midnight, near a village, the Unseeing may gather on open ground 24-40 blocks off: a high priest (gouged, shears in hand, 50 health), five keepers in a ring, two kneeling villagers, eight candles. The chant runs 90 s, shown by a sigil that darkens from grey to blood, and the priest's hush silences every power within 12 blocks. Strike a keeper and the ring wakes and fights; the priest keeps chanting. Down the priest before the chant ends and the kneeling ones get up as villagers and run home (the keepers turn on you). Let it finish and they are gouged, and everyone watching within 24 blocks goes dark for 20 s. About once in four days per player at most. Test: `/powerdebug unseeing midnight`.
+- **The tear in the sky**: from world tier Dread, some nights the sky tears 26 blocks over the land near someone under it: a void rift that drops the hollow (tall void shapes on the enderman's frame, filled with the starfield) every 12 s while fewer than 4 walk below. Hollow strike anything alive, take no fall harm, never go down and leave no body. The tear never closes on its own: it has 160 strength, lost to arrows, shot and blasts and 20 per hollow put down; a bar shows it within 80 blocks. Closing it leaves 60 experience. Test: `/powerdebug xenoform tear`.
+- Classes: `UnseeingMidnight` (new), `Unseeing` (priest), `Blind`; `SkyTear`, `Hollow` (new), `XenoformPower`; client `SkyTearRenderer`, `HollowRenderer` (new), `RiftPortals` (public), `XenoformPowerClient`. Tags: `body/simple`, `jaymoskitchen:no_corpse`. Lang `black-panther-p7.json`.
+- Built; not played.
+
+## 0.29.61 (2026-12-01): Web moves take the special cancel after a parry (#2511)
+
+- **Web Shot** (V held) started right after a parry begins half charged, and the charge bar under its chip shows it.
+- **Big suit**: the ground tear comes in half its wind-up, and so does the Clap.
+- **Tendrils**: a heavy cross with a held chunk starts with the chunk already half hauled back.
+- The waiting riposte is now told to the player's client too (`Tempo.RIPOSTE`), so a move the client draws can start as far along as the server has it.
+- Classes: `Tempo`, `WebPower`, `WebPowerClient`, `WebBrute`, `WebBruteArts`, `WebTendrils`.
+- Built; not played. Left as they are: the Nova (an ultimate with its own film), the leap's charge (a jump, not a blow), and moves that fire at once.
+
+## 0.29.62 (2026-12-01): Darktide's shadow army: orders, ranks, names, gear, guards, waves (#2503)
+
+- **Send them in, call them back**: sneak + Z with risen shadows up (no corpse in the sights, out of water) sends every risen shadow at the creature you look at (32 blocks) for 20 s or until it falls; at nothing, they break off and come to heel, and a second call within 2 s sinks them all back into the dark (not lost).
+- **Trade places**: Undertow (V) aimed at one of your own risen shadows swaps you with it, anywhere; same Flow and cooldown.
+- **Shadows keep their shape**: a risen shadow or a hollow never converts (no drowned zombie, no struck pig or villager, no frozen skeleton); piglin and hoglin shadows never zombify.
+- **Mounts and pets**: horse, donkey, mule, camel and llama shadows rise tamed to you (saddle and ride; ridden, it follows no one); wolf, cat and parrot shadows rise as your pets.
+- A risen Wither shows no boss bar.
+- **The master's presence**: ascended, your risen within 10 blocks get hidden Resistance I and Regeneration I.
+- **Ranks**: your shadows count their kills; at 5, 15 and 40 they rise a rank (more health, harder hits, armour), and keep it when they sink.
+- **Soul menu**: three saved waves (C raises the open tab), names, orders (follow, hold, guard a spot), tempers (fight what you fight, go for monsters, never fight), and giving one shadow up into another of its kind for half its kills.
+- **Gear**: sneak + use an item on your risen shadow to hand it over; empty-handed takes it back. It drops only if the shadow dies.
+- **Guard bond**: sneak + Z at a villager, a player or your animal: a shadow sinks into their shadow and surfaces to fight when they're hurt.
+- **Spoils** of your shadows' kills land at your feet; a shadow that dies blinds the foes around it; witch shadows splash you with regeneration when you're hurt; evoker shadows' vexes fight for you.
+- Taking a great body's (100+ health) or a villager's shadow can fail: three tries, better with Flow and in the dark. Bodies keep their shadows 5 minutes, shown to corrupted Darktide users as ink wisps.
+- Ascended, the army grows: 4 up at once after 100 shadows taken, 5 after 300. Your shadows' blows get the dark and wet bonus too.
+- Ideas from ShadowsZ (All Rights Reserved, ideas only). Classes: `DarktideArmy`, `DarktideShadow`, `DarktideSouls` (waves, menu), client `DarktideSoulScreen`, `DarktideTide` (`order`, `aimedRisen`), `DarktideMoves.undertow`, `DarktidePower.keepsShape`; mixins `DarktideKeepShapeMixin`, `DarktideKeepShapeTrackerMixin`, `DarktideWitherBarAccessor`.
+- Built; not played.
+
+## 0.29.63 (2026-12-01): More powers take the special cancel after a parry (#2515)
+
+A move started right after a parry keeps half its wind-up (or starts half charged):
+- **Stone Swords**: Durandal's Plant, the flame sweep, the rainbow blade and Gram's Sunder.
+- **Wind**: the Wind Kick (its pose and crescent both start further on; in the cold too) and the Cyclone Lance.
+- **Gravity**: Crush starts half charged, and its charge bar shows it.
+- **Heritage**: the charged bare-handed blow starts half built.
+- **Resonance**: the Gauge Shriek starts half full.
+- Classes: `Tempo.skip`, `StoneSwords`, `WindKick`, `WindMoves`, `GravityPower`, `GravityPowerClient`, `HeritageMoves`, `ResonancePicks`.
+- Built; not played. Left as they are: ultimates (Meteor, Pyroclasm, Storm Road, Sonic Boom), Chrono (its Time Flow counters already answer at once), and powers whose moves fire at once (Blindness, Cryo, Ember, Hand of God, Smoke, Xenoform).

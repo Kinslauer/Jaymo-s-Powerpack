@@ -37,13 +37,13 @@ public final class AtroxiiaAnimations {
 	}
 
 	static void register(AnimatableManager.ControllerRegistrar controllers) {
-		controllers.add(new AnimationController<AtroxiiaDragon>("move", BLEND, AtroxiiaAnimations::move));
+		controllers.add(SaintsSounds.heard(new AnimationController<AtroxiiaDragon>("move", BLEND, AtroxiiaAnimations::move)));
 		AnimationController<AtroxiiaDragon> action = new AnimationController<AtroxiiaDragon>("action", ACTION_BLEND, test -> PlayState.STOP)
 			.triggerableAnim("hurt", HURT).triggerableAnim("death", DEATH);
 		for (int move = AtroxiiaDragon.SLAM_MOVE; move <= AtroxiiaDragon.LASH_MOVE; move++) {
 			action.triggerableAnim(name(move), SaintsArt.play(ART, saints(move)));
 		}
-		controllers.add(action);
+		controllers.add(SaintsSounds.heard(action));
 	}
 
 	private static String name(int move) {
