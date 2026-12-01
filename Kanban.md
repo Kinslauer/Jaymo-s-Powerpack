@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-01 20:11). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-01 20:16). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -23,9 +23,9 @@ kanban-plugin: board
 ## In review
 
 - [ ] [[Inbox/evenfall-2-drift|evenfall-2-drift]] · 💻 Odysseus · #2523 · in-review
-- [ ] [[Inbox/blood-awakening-per-blood-build|blood-awakening-per-blood-build]] · ☁️ Cloud · #2526 · in-review
-- [ ] [[Inbox/evenfall-4-halcyon|evenfall-4-halcyon]] · 💻 Odysseus · #2528 · in-review
 - [ ] [[Inbox/evenfall-1-place-films|evenfall-1-place-films]] · 💻 Odysseus · #2530 · in-review
+- [ ] [[Inbox/evenfall-4-halcyon|evenfall-4-halcyon]] · 💻 Odysseus · #2528 · in-review
+- [ ] [[Inbox/blood-awakening-per-blood-build|blood-awakening-per-blood-build]] · ☁️ Cloud · #2526 · in-review
 
 
 ## Needs Andy
