@@ -96,6 +96,14 @@
     {
       "id": "structory:jungle_ruin",
       "required": false
+    },
+    {
+      "id": "structures:ruin2",
+      "required": false
+    },
+    {
+      "id": "structures:ruin3",
+      "required": false
     }
   ]
 }

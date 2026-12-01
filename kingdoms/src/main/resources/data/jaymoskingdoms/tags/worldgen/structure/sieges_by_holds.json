@@ -1,0 +1,6 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "structures:castle_war", "required": false}
+  ]
+}
