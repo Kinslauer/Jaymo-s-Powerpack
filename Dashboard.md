@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-11-30 09:53). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-30 22:21). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -26,8 +26,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 - [[Inbox/black-panther-r5|black-panther-r5]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
 - [[Inbox/black-panther-r6|black-panther-r6]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
 - [[Inbox/black-panther-r7|black-panther-r7]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
-- [[Inbox/blastfx-4|blastfx-4]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
-- [[Inbox/blastfx-5|blastfx-5]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
+- [[Inbox/evenfall-4-halcyon|evenfall-4-halcyon]] · see the note
 - [[Inbox/hunters-road-10|hunters-road-10]] · 2026-11-27 11:01 Andy 2026-11-27: build in the Hunter's Road thread (cmsg_017LSt6rWz6CzxSGvzDd41XWGpfuaQdriP8NJiY6HrB9HX), not by bots. Wave holds unchanged.
 - [[Inbox/hunters-road-11|hunters-road-11]] · 2026-11-27 11:01 Andy 2026-11-27: build in the Hunter's Road thread (cmsg_017LSt6rWz6CzxSGvzDd41XWGpfuaQdriP8NJiY6HrB9HX), not by bots. Wave holds unchanged.
 - [[Inbox/hunters-road-5|hunters-road-5]] · 2026-11-27 12:22 Kitchen now has a `monster_organs` data table (from #2289, hunters-road-6): add one entry per monster this patch adds (mire hag, grave hag, gn…
@@ -39,16 +38,42 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 ## Stuck
 
 - [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]]: stalled, last change 2026-11-29. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
-- [[Agents/codex-mohknee-ores|codex-mohknee-ores]]: still `blocked`, but its task `structures-4-mohknee` is in Inbox/Done/.
 
 ## On the board
 
-8 waiting for a bot, 9 being built, 2 in review: see [[Kanban]].
+10 waiting for a bot, 3 being built, 0 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2446 one Skill Bar page; the Battle Stance controls are gone (Kingdoms, 2026-12-01)
+- [ ] #2445 The server no longer waits for land still being made (fishing ripples, gas vents, campfires) (Powers, Kingdoms, 2026-12-01)
+- [ ] #2444 Darktide's blade is a tap of X; no hand swap in combat mode (Powers, 2026-12-01)
+- [ ] #2443 Darktide: the blade blocks, Drown is earned, corpses rise; downed GeckoLib mobs lie down (Powers, Kitchen, 2026-12-01)
+- [ ] #2442 A held heavy waits in its own wind-up, goes along through a dash, and finishes as the attack it began (Powers, 2026-11-30)
+- [ ] #2441 The landing roll works in combat mode (Powers, 2026-11-30)
+- [ ] #2439 heavy blows throw less, and ragdoll (Powers, Kingdoms, Kitchen, 2026-11-30)
+- [ ] #2438 Harness tab opens, downed options show, heavies fire on release, fist stance only in combat mode (Powers, Kingdoms, 2026-11-30)
+- [ ] #2437 The dodge, rebuilt from the ground up (Powers, Kingdoms, 2026-11-30)
+- [ ] #2436 Talks loop and hold your blows, captives never held at home, NPCs open blocked ways (Kingdoms, Kitchen, 2026-11-30)
+- [ ] #2435 the Ki Wave a quarter the size, and animals vaporize too (Powers, 2026-11-30)
+- [ ] #2434 Blast effects 5: the sticky charge, the powder maker, sweet powder (Kingdoms, 2026-11-30)
+- [ ] #2433 One stamina bar, poise pips, and a top middle HUD zone (Powers, Kingdoms, Kitchen, 2026-11-30)
+- [ ] #2432 Time Flow: the close camera on the last killing blow (Powers, 2026-11-30)
+- [ ] #2431 Blast effects 4: wet creepers fizzle, animals flee danger (Kingdoms, 2026-11-30)
+- [ ] #2429 /kingdom skills unlockall, the whole skill tree for testing (Kingdoms, 2026-11-30)
+- [ ] #2428 Hunter's Road 3: the corpse-eaters (Kingdoms, Kitchen, 2026-11-30)
+- [ ] #2427 Fire Aspect blades cauterize: seared cuts and flames, not blood (Powers, 2026-11-30)
+- [ ] #2426 Severed limbs lie flat and come up with one click (Powers, 2026-11-30)
+- [ ] #2425 Holding someone draws its bar; speed widens the view half as much (Powers, 2026-11-30)
+- [ ] #2424 Time Flow loops; the evasive breaks it (Powers, 2026-11-30)
+- [ ] #2423 Fainted: helpers hand you food and water, and lend their waterskin (Kingdoms, 2026-11-30)
+- [ ] #2422 Bleeding dry is a death; brought back from the brink, a coma until tended (Powers, 2026-11-30)
+- [ ] #2421 Blast effects 3: the shockwave lifts bodies, big blasts concuss, shells throw blocks (Kingdoms, 2026-11-30)
+- [ ] #2420 villagers moving away: one horse, and a steady walk (Kingdoms, 2026-11-30)
+- [ ] #2419 Time Flow: your guard key over every attacker (Powers, 2026-11-30)
+- [ ] #2417 Frost-born beam and Emberborn Kindle worked into the combo (Powers, Kingdoms, 2026-11-30)
 - [ ] #2416 Blast effects 2: water splashes, grape and chain looks, shell embers, blasts under water (Kingdoms, 2026-11-30)
 - [ ] #2415 Combat mode: the string loops, heavies knock back, poise, a launcher for everyone (Powers, Kingdoms, 2026-11-30)
 - [ ] #2414 Free a group of captives at once (Kingdoms, 2026-11-30)
@@ -72,6 +97,8 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2372 Carrying a block, both arms hold it up (Powers, 2026-11-30)
 - [ ] #2251 Blood Awakening per-blood upgrades, Patch 1 (Frostborn, Stormborn & Dawnborn) (Powers, Kingdoms, 2026-11-30)
 - [ ] #2250 Mohknee lets rare mainland villages and surface structures generate (Kingdoms, 2026-11-30)
+- [ ] #2217 Stable, mine and farm structures for Kingdoms (Kingdoms, 2026-11-30)
+- [ ] #2209 Structures 1: siege camps in rings; sieges supplied by their camps; victor takes the spoils (Kingdoms, 2026-11-30)
 - [ ] #2391 costume fixes - torn cloth keeps the skin hidden, kit pieces tear, four cuts redrawn, the symbiote takes a costume over a minute and wears its emblem (Powers, 2026-11-29)
 - [ ] #2390 one Hands place for everything worn on the hands (Powers, Kingdoms, 2026-11-29)
 - [ ] #2389 pointed hood - hangs over the face (Powers, 2026-11-29)
@@ -80,40 +107,11 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2386 Ashen bodies and scattered ash (Kitchen, 2026-11-29)
 - [ ] #2384 A hint card for a second class opening (Powers, Kingdoms, 2026-11-29)
 - [ ] #2383 web zip is a tug (Powers, 2026-11-29)
-- [ ] #2382 Block what you hold, click to bash, charge to throw, sparks and parry impact back (Powers, Kingdoms, 2026-11-29)
-- [ ] #2381 worn panel: baubles and harness beside the inventory (Powers, Kingdoms, 2026-11-29)
-- [ ] #2380 webbed fists you can see, wall crawl that lasts with them, ceilings (Powers, 2026-11-29)
-- [ ] #2377 Hunter's Road 4 - the drowned, hags and fog (Kingdoms, Kitchen, 2026-11-29)
-- [ ] #2375 Combo Clash: the other move sets in the 4-hit string (Powers, 2026-11-29)
-- [ ] #2371 Falls hurt from twice as high, for players and every creature (Powers, 2026-11-29)
-- [ ] #2370 Fresh Animations steps aside for Kitchen's corpses and drags (Powers, 2026-11-29)
-- [ ] #2369 Sneak-click a liftable block for a choice box: "Use (bake)", "Lift" (Powers, 2026-11-29)
-- [ ] #2368 Shift + Left Alt zoom, take three: zoomed where the projection is built (Powers, 2026-11-28)
-- [ ] #2367 A held roll slides straight onto the belly, MGSV-style (Powers, 2026-11-28)
-- [ ] #2366 every non-boss folk is an MCA villager now (Kingdoms, 2026-11-28)
-- [ ] #2365 a dead or ragdolled villager's cuts and bandages lie on the body, not standing beside it (Powers, 2026-11-28)
-- [ ] #2364 Frostborn troopers are MCA people of the Frostborn blood (Powers, Kingdoms, 2026-11-28)
-- [ ] #2363 No more talk card: every question is a talk, and every line waits for your click (Kingdoms, 2026-11-28)
-- [ ] #2362 Shift-click puts on every harness piece, swapping out what's worn (Kingdoms, 2026-11-28)
-- [ ] #2360 diggers drag corpses into pits, sated warrens (Kingdoms, Kitchen, 2026-11-28)
-- [ ] #2359 Shift + Left Alt zooms for real, and no dash while prone (Powers, 2026-11-28)
-- [ ] #2358 Cross-section cut faces on severed limbs, necks and waist halvings (Powers, 2026-11-28)
-- [ ] #2357 A shield on F is held up in front again; shield bash and bang are back, and bash works bare-handed (Powers, 2026-11-28)
-- [ ] #2356 Hunter's Road 4 - the drowned, hags and fog models, textures and animations (Kingdoms, 2026-11-28)
-- [ ] #2355 armless mobs and NPCs stop hand and weapon attacks (Powers, 2026-11-28)
-- [ ] #2354 Shift + Left Alt zooms again, and never dashes in Combo Clash's combat mode (Powers, 2026-11-28)
-- [ ] #2353 cannon, mortar and mangonel hit effects (Kingdoms, 2026-11-28)
-- [ ] #2352 Smoother blood on your screen (Powers, 2026-11-28)
-- [ ] #2351 Rig Octo Core: the tendrils' controls, Core Only, a full fold, hidden plates come off (Powers, 2026-11-28)
-- [ ] #2350 The Cordon are MCA people, at a person's pace (Kingdoms, 2026-11-28)
-- [ ] #2349 NPCs knocked down 1 in 2, players stay 1 in 5 (Powers, Kitchen, 2026-11-28)
-- [ ] #2348 fallen trees settle into real blocks, and wake when moved (Kingdoms, 2026-11-28)
-- [ ] #2347 quieter hurt lines and rarer leg knockdowns (Powers, Kitchen, 2026-11-28)
-- …and 765 older ones.
+- …and 794 older ones.
 
 ## Health
 
-3 problems in the notes: [[Health]].
+7 problems in the notes: [[Health]].
 
 ## Last week
 

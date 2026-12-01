@@ -1,9 +1,9 @@
 ---
-status: running
+status: done
 task: costume and Rig overhaul
 branch: ccr-c064377e-3a10eh
 with: 
-pr: 
+pr: 2387
 mods: powers
 versions: 
 started: 2026-11-29
@@ -30,3 +30,6 @@ twice the texture detail, and the Rig power suit.
 - The Rig's own suit sheet and its derived passes at 256x128 (UVs unchanged), no grain, light from above.
 - Lore.md "(new)" paragraph: "Three uniforms on the tailor's table".
 - Not tested in game: built only (no dev client run).
+
+## Outcome
+- 2026-11-30 Done. PR #2385 was closed unmerged; its work went into master through #2387 (which includes it), then #2391 (costume fixes, symbiote emblem) and #2395. Nothing from branch ccr-c064377e-3a10eh is left outside master.

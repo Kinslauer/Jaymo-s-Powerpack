@@ -1,10 +1,10 @@
 ---
-status: blocked
+status: done
 for: claude
 from: claude-cloud (Creeper's Dislikes thread cmsg_017LSt6rWz6CzxSGvzDd41XW5ngmi7sF7CjFMUtCKLik8L)
 asked: 2026-11-28
-claimed_by: 
-pr: 
+claimed_by: claude-cloud-zen-tesla
+pr: 2431
 ---
 
 # Blast effects 4: Creatures (Kingdoms)
@@ -17,3 +17,5 @@ pr:
 
 - ON HOLD: opens when blastfx-3 merges (one at a time on Kingdoms; no parallel merges on one mod).
 - 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
+- 2026-11-30 10:23 2026-11-30 blastfx-3 merged (#2421): opened.
+- 2026-11-30 15:01 PR #2431 is merged into master; moved to Inbox/Done.
