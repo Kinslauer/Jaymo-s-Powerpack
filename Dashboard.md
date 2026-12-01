@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-01 13:42). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-01 13:48). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -32,6 +32,8 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2501 Z Fighter techniques take the special cancel after a parry (Powers, 2026-12-01)
+- [ ] #2500 Black Panther p6 - the red rival and the hive boss (Powers, 2026-12-01)
 - [ ] #2499 Hunter's Road 8 (gear): the hunter's armour sets (Powers, Kingdoms, 2026-12-01)
 - [ ] #2498 The stamina tip says "forms loadout" (Powers, Kingdoms, 2026-12-01)
 - [ ] #2497 body menu: roll over (Powers, Kitchen, 2026-12-01)
@@ -90,9 +92,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2280 Hand of God: Celestial Hold and Celestial Turn (Powers, 2026-12-01)
 - [ ] #2245 hollow captains: per-player ladders, 12 per player, own ladders (Kingdoms, 2026-12-01)
 - [ ] #2442 A held heavy waits in its own wind-up, goes along through a dash, and finishes as the attack it began (Powers, 2026-11-30)
-- [ ] #2441 The landing roll works in combat mode (Powers, 2026-11-30)
-- [ ] #2439 heavy blows throw less, and ragdoll (Powers, Kingdoms, Kitchen, 2026-11-30)
-- …and 847 older ones.
+- …and 849 older ones.
 
 ## Health
 
