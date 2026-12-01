@@ -63,7 +63,7 @@ import org.jspecify.annotations.Nullable;
  * unlocks it.
  *
  * <ul>
- * <li>The Five-Art Belt: {@value #BELT_SLOTS} slots in {@link Book}. Slots are changed in the belt menu (the character menu's Forms tab), or at a
+ * <li>The forms loadout (once "the Five-Art Belt"; Andy, 2026-12-01: "Forms loadout"): {@value #BELT_SLOTS} slots in {@link Book}. Slots are changed in the belt menu (the character menu's Forms tab), or at a
  * training post, a sparring dummy or any mannequin, by sneaking and using one with an empty hand (the belt screen opens).
  * <li>(0.7.550) The skill bar: with Spell Engine in the pack (the RPG Series), a form weapon in hand puts the forms you know
  * for it on Spell Engine's skill bar ({@link FormSkills}), belt order first, on its keys (1, 2, 3...; right-click stays the
