@@ -41,8 +41,10 @@ final class KeyConflicts {
 	 * mode ({@code ComboClashClient}); its "Move HUD" key comes off H, the character menu (unbound, Controls can set it).
 	 * v15: Andy (2026-11-28): "move blocking to f as well". F is the guard key now ({@code GuardKeyClient}, with Combo
 	 * Clash's block on it too), so vanilla's swap-hands comes off F (unbound, Controls can set it again).
+	 * v16: everyone's toolbelt menu ({@code ToolbeltScreen}) takes Caps Lock and shows a worn Traveler Tool Belt's slots
+	 * too, so the belt mod's own menu key comes off Caps Lock (or R) (unbound, Controls can set it again).
 	 */
-	private static final String MARKER = "jaymospowers-keys-v15";
+	private static final String MARKER = "jaymospowers-keys-v16";
 
 	/** Key mapping name → where it goes (unknown = unbound), applied only while it's still on {@code from} (or one of several, split by |). */
 	private record Move(String from, String to) {
@@ -57,7 +59,7 @@ final class KeyConflicts {
 		Map.entry("key.saveToolbarActivator", new Move("key.keyboard.c", "key.keyboard.unknown")),
 		Map.entry("key.loadToolbarActivator", new Move("key.keyboard.x", "key.keyboard.unknown")),
 		Map.entry("key.camerautils.zoom", new Move("key.keyboard.z", "key.keyboard.unknown")),
-		Map.entry("key.travelertoolbelt.open_toolbelt", new Move("key.keyboard.r", "key.keyboard.caps.lock")),
+		Map.entry("key.travelertoolbelt.open_toolbelt", new Move("key.keyboard.r|key.keyboard.caps.lock", "key.keyboard.unknown")),
 		Map.entry("key.shouldersurfing.free_look", new Move("key.keyboard.left.alt", "key.keyboard.right.alt")),
 		Map.entry("key.shouldersurfing.swap_shoulder", new Move("key.keyboard.u|key.keyboard.o", "key.keyboard.period")),
 		Map.entry("key.socialInteractions", new Move("key.keyboard.p", "key.keyboard.unknown")),
