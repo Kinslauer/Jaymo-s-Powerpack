@@ -169,10 +169,14 @@ public final class ContextHints {
 				? "jaymospowers.context.pull_arrow" : "jaymospowers.context.pick_up", "key.use"));
 			return;
 		}
+		// Andy (2026-12-01): "there needs to be consistency": what's on it, always the same way, arrows in it or not
+		int tap = tapDoes(corpse);
+		if (!animal && tap == CORPSE_LOOT) {
+			list.add(line(TAP, "jaymospowers.context.loot_always", "key.sneak", "key.use"));
+		}
 		if (com.jaymoskitchen.archery.StuckArrows.total(corpse.arrows()) > 0) {
 			list.add(line(TAP, "jaymospowers.context.pull_arrow", "key.use"));
 		} else if (!animal) {
-			int tap = tapDoes(corpse);
 			if (tap == CORPSE_LOOT) {
 				list.add(line(TAP, "jaymospowers.context.loot", "key.use"));
 			} else if (tap == CORPSE_BONE) {
@@ -202,6 +206,7 @@ public final class ContextHints {
 			list.add(line(HOLD, "jaymospowers.context.revive", "key.sneak", "key.use"));
 			list.add(line(HOLD, "jaymospowers.context.drag", "key.use"));
 		}
+		list.add(line(TAP, "jaymospowers.context.loot_always", "key.sneak", "key.use"));
 		list.add(line(TAP, "jaymospowers.context.body_menu", "key.use"));
 	}
 

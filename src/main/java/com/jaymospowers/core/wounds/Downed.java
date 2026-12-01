@@ -277,6 +277,11 @@ public final class Downed {
 	/** After Downed's verdict: a player dying flat is marked to lie ({@link DownedLie#markPlayer}). */
 	static final Identifier LIE_PHASE = JaymosPowers.id("downed_lie");
 
+	/** The phase its own clicks come in, before every other mod's. */
+	public static Identifier firstPhase() {
+		return FIRST;
+	}
+
 	/** (0.20.67) The death event's phase Downed decides in (others that must see its verdict order after it). */
 	public static Identifier lastPhase() {
 		return LAST;
