@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-11-30 21:48). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-30 22:21). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -47,6 +47,9 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2446 one Skill Bar page; the Battle Stance controls are gone (Kingdoms, 2026-12-01)
+- [ ] #2445 The server no longer waits for land still being made (fishing ripples, gas vents, campfires) (Powers, Kingdoms, 2026-12-01)
+- [ ] #2444 Darktide's blade is a tap of X; no hand swap in combat mode (Powers, 2026-12-01)
 - [ ] #2443 Darktide: the blade blocks, Drown is earned, corpses rise; downed GeckoLib mobs lie down (Powers, Kitchen, 2026-12-01)
 - [ ] #2442 A held heavy waits in its own wind-up, goes along through a dash, and finishes as the attack it began (Powers, 2026-11-30)
 - [ ] #2441 The landing roll works in combat mode (Powers, 2026-11-30)
@@ -104,10 +107,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2386 Ashen bodies and scattered ash (Kitchen, 2026-11-29)
 - [ ] #2384 A hint card for a second class opening (Powers, Kingdoms, 2026-11-29)
 - [ ] #2383 web zip is a tug (Powers, 2026-11-29)
-- [ ] #2382 Block what you hold, click to bash, charge to throw, sparks and parry impact back (Powers, Kingdoms, 2026-11-29)
-- [ ] #2381 worn panel: baubles and harness beside the inventory (Powers, Kingdoms, 2026-11-29)
-- [ ] #2380 webbed fists you can see, wall crawl that lasts with them, ceilings (Powers, 2026-11-29)
-- …and 791 older ones.
+- …and 794 older ones.
 
 ## Health
 
