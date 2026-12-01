@@ -35,4 +35,4 @@ owns:
 
 ## Done
 What a player will see: nothing until the Hunter's Road 4 patch lands; then four new Kingdoms monsters (river drowned, mire hag with her mud scoop block, grave hag, fog-wight with decoy wisp) with our own models, textures and move sets. Not tested in game: assets only, nothing references them yet.
-- 2026-11-28 08:41 PR #2356 is merged into master; moved to Agents/Done.
+- 2026-11-28 03:42 PR #2356 is merged into master; moved to Agents/Done.
