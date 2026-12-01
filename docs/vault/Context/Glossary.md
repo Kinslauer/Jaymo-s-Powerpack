@@ -42,3 +42,5 @@ PR, like any reference note), and only from something Andy actually said or conf
 | "the human bloods" | Heartlander, Nightborn, Earthling, Stormborn, Dawnborn (`Faiths.human`); every other blood meets prejudice. |
 | "Grim keeps", "citadels" (Winterhold and the like) | Grim strongholds: only ever fiefs or allies of small villages, never kingdoms. |
 | "Epic villages" | The only villages that found kingdoms. |
+| "forms loadout" (once "the Five-Art Belt") | Kingdoms Weapon Forms' five slots (`forms/Forms`, `BELT_SLOTS`, `gui.jaymoskingdoms.belt.*`), set in the character menu's Forms page. Not the toolbelt. |
+| "the toolbelt" | Everyone's two belt slots plus a worn Traveler Tool Belt's (`armory/Toolbelt`), Caps Lock tap opens its menu. |
