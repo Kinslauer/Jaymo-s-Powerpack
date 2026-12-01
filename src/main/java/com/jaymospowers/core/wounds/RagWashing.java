@@ -43,7 +43,8 @@ import net.minecraft.world.phys.HitResult;
  * clean one ({@link MedicineItems#CLEAN_RAG}) dresses the same and never does. Two ways, both slow on purpose:
  * <ul>
  * <li><b>Washing:</b> hold use with rags while standing in water or facing it (without sneaking: sneak + use still
- * treats). One rag every {@link #WASH_TICKS} of washing (let go and the bar stays: the next hold carries on); {@link #STAYS_DIRTY} of the time it comes out still dirty and is kept.</li>
+ * treats). One rag every {@link #WASH_TICKS} of washing (let go and the bar stays: the next hold carries on); {@link #STAYS_DIRTY} of rags are
+ * filthy and take {@link #FILTHY_TIMES} as long (the bar says so from the start and never goes back).</li>
  * <li><b>Boiling:</b> use rags on a water cauldron with a heat source under it (a fire, soul fire, lit campfire, magma or
  * lava). Up to {@link #RAGS_PER_LEVEL} rags per water level go in, and {@link #BOIL_TICKS} later they all come out clean,
  * always. The water is not used up. If the water or the heat goes first, the rags come out dirty again.</li>
@@ -54,6 +55,12 @@ public final class RagWashing {
 	/** (0.19.24) Washing: one rag every this many ticks, and the chance it comes out still dirty. */
 	public static final int WASH_TICKS = 80;
 	public static final float STAYS_DIRTY = 0.25F;
+	/**
+	 * (0.29.25) Andy: "Progress bars for ... washing rags dont stay progressed". A rag that came out "still dirty" threw a
+	 * whole full bar away. Now the luck is drawn as a rag's wash begins: a filthy one ({@link #STAYS_DIRTY} of them) takes
+	 * this many times {@link #WASH_TICKS}, its bar filling slower, and always comes out clean at the end.
+	 */
+	public static final int FILTHY_TIMES = 2;
 	/** (0.19.24) How far (blocks) you may face water to wash in it. */
 	public static final double WASH_REACH = 3.0;
 	/** (0.19.24) Boiling: a batch takes this many ticks, and holds this many rags per water level. */
@@ -62,6 +69,8 @@ public final class RagWashing {
 	public static final int USE_TICKS = 72000;
 	/** (0.21.39) The wash in {@link HoldProgress}: one rag's worth, kept between holds. */
 	static final String WASH_JOB = "wash_rag";
+	/** (0.29.25) How long the rag being washed takes in all (ticks), kept beside {@link #WASH_JOB}. */
+	static final String WASH_NEED = "wash_rag_need";
 
 	/** A batch of rags in a cauldron. */
 	private static final class Boil {
@@ -132,24 +141,29 @@ public final class RagWashing {
 				1.2F + level.getRandom().nextFloat() * 0.4F);
 		}
 		// (0.21.39) the wash's bar is kept when you let go (Andy: "the bar should stay where it is even after you stop"):
-		// the next hold carries on the same rag
-		int into = HoldProgress.add(player.getUUID(), WASH_JOB, 1);
-		if (into < WASH_TICKS) {
+		// the next hold carries on the same rag. (0.29.25) A filthy rag is known as its wash begins and just takes longer,
+		// so the bar only ever goes forward and every full bar is a clean rag.
+		UUID id = player.getUUID();
+		int need = HoldProgress.get(id, WASH_NEED);
+		if (need <= 0) {
+			need = level.getRandom().nextFloat() < STAYS_DIRTY ? WASH_TICKS * FILTHY_TIMES : WASH_TICKS;
+			HoldProgress.set(id, WASH_NEED, need);
+		}
+		int into = HoldProgress.add(id, WASH_JOB, 1);
+		if (into < need) {
 			if (into % 2 == 0) {
-				HudBar.hold(player, "washing", into / (float) WASH_TICKS, HudBar.AQUA, Component.translatable("bar.jaymospowers.washing"), true);
+				HudBar.hold(player, "washing", into / (float) need, HudBar.AQUA,
+					Component.translatable(need > WASH_TICKS ? "bar.jaymospowers.washing_filthy" : "bar.jaymospowers.washing"), true);
 			}
 			return;
 		}
-		HoldProgress.forget(player.getUUID(), WASH_JOB);
-		if (level.getRandom().nextFloat() < STAYS_DIRTY) {
-			player.sendOverlayMessage(Component.translatable("message.jaymospowers.wounds.wash_failed").withStyle(ChatFormatting.GRAY));
-		} else {
-			stack.shrink(1);
-			player.getInventory().placeItemBackInInventory(new ItemStack(MedicineItems.CLEAN_RAG), Prediction.SERVER_ONLY);
-			player.sendOverlayMessage(Component.translatable("message.jaymospowers.wounds.washed").withStyle(ChatFormatting.GREEN));
-			if (stack.isEmpty()) {
-				player.stopUsingItem();
-			}
+		HoldProgress.forget(id, WASH_JOB);
+		HoldProgress.forget(id, WASH_NEED);
+		stack.shrink(1);
+		player.getInventory().placeItemBackInInventory(new ItemStack(MedicineItems.CLEAN_RAG), Prediction.SERVER_ONLY);
+		player.sendOverlayMessage(Component.translatable("message.jaymospowers.wounds.washed").withStyle(ChatFormatting.GREEN));
+		if (stack.isEmpty()) {
+			player.stopUsingItem();
 		}
 		if (level instanceof ServerLevel server) {
 			server.sendParticles(ParticleTypes.SPLASH, player.getX(), player.getY(0.5), player.getZ(), 6, 0.3, 0.2, 0.3, 0.05);
