@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-01 03:56). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-30 22:56). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -33,6 +33,12 @@ kanban-plugin: board
 
 ## Needs Andy
 
+- [ ] [[Inbox/hunters-road-10|hunters-road-10]] · ☁️ Cloud · blocked
+- [ ] [[Inbox/hunters-road-11|hunters-road-11]] · ☁️ Cloud · blocked
+- [ ] [[Inbox/hunters-road-5|hunters-road-5]] · ☁️ Cloud · blocked
+- [ ] [[Inbox/hunters-road-8|hunters-road-8]] · ☁️ Cloud · blocked
+- [ ] [[Inbox/hunters-road-9|hunters-road-9]] · ☁️ Cloud · blocked
+- [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for ☁️ Cloud · blocked
 - [ ] [[Inbox/black-panther-k2|black-panther-k2]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/black-panther-k3|black-panther-k3]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/black-panther-k4|black-panther-k4]] · for 💻 Odysseus · blocked
@@ -53,12 +59,6 @@ kanban-plugin: board
 - [ ] [[Inbox/black-panther-r5|black-panther-r5]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/black-panther-r6|black-panther-r6]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/black-panther-r7|black-panther-r7]] · for 💻 Odysseus · blocked
-- [ ] [[Inbox/hunters-road-10|hunters-road-10]] · ☁️ Cloud · blocked
-- [ ] [[Inbox/hunters-road-11|hunters-road-11]] · ☁️ Cloud · blocked
-- [ ] [[Inbox/hunters-road-5|hunters-road-5]] · ☁️ Cloud · blocked
-- [ ] [[Inbox/hunters-road-8|hunters-road-8]] · ☁️ Cloud · blocked
-- [ ] [[Inbox/hunters-road-9|hunters-road-9]] · ☁️ Cloud · blocked
-- [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for ☁️ Cloud · blocked
 - [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/evenfall-4-halcyon|evenfall-4-halcyon]] · for 💻 Odysseus · blocked
 - [ ] [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]] · 💻 Odysseus · stalled
@@ -74,7 +74,7 @@ kanban-plugin: board
 - [x] [[Inbox/Done/structures-1-siege-camps|structures-1-siege-camps]]
 - [x] [[Inbox/Done/blastfx-5|blastfx-5]]
 - [x] [[Inbox/Done/blastfx-4|blastfx-4]]
-- [x] [[Inbox/Done/hunters-road-3|hunters-road-3]]
+- [x] [[Inbox/Done/bleed-out-npc-items|bleed-out-npc-items]]
 
 
 %% kanban:settings
