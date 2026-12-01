@@ -6,10 +6,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 ## Waiting on you
 
 **Questions for you:**
-- [[Inbox/black-panther-k6|black-panther-k6]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
 - [[Inbox/black-panther-k7|black-panther-k7]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
-- [[Inbox/black-panther-p9|black-panther-p9]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
-- [[Inbox/black-panther-r7|black-panther-r7]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
 - [[Inbox/evenfall-4-halcyon|evenfall-4-halcyon]] · see the note
 - [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · 2026-11-25 11:01 PM: Approved cleanup: excluded from automatic bot pickup, reserved for cloud Claude. Existing Lore-rewritten.md and backup do not establish co…
 - [[Inbox/narrator-missing-lines|narrator-missing-lines]] · 2026-11-29 Reassigned from `hermes` to Claude (Andy, vault cleanup: the bots are stopped).
@@ -20,7 +17,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-5 waiting for a bot, 1 being built, 0 in review: see [[Kanban]].
+8 waiting for a bot, 1 being built, 0 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
