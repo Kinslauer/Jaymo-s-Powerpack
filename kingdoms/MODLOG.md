@@ -19261,3 +19261,17 @@ Factions now belong to a people — Human, Nonhuman, Bandit, Pirate, Greenskin, 
 - Made by `kingdoms/tools/gen_hr5_models.py` (from `kingdoms/tools/hr5_models/`); the editable projects are in `kingdoms/art/`; the
   preview sheets are in `docs/previews/hunters-road-5-models/`.
 - Built; not seen in game (animations and held-item transforms are checked on the preview sheets only).
+
+## 0.14.88 (2026-12-01): Hunter's Road 9 - monster contracts, cursed people, the hunter's welcome, and places (#2466)
+
+- **Monster contracts (N1)**: a board work kind. A notice names what was lost (goats, a fisherman), not the monster. Ask around town (a liar points the wrong way), follow the tracks and blood to the lair, find the victim, name the beast from your bestiary to whoever posted it, then settle the fee (they may underplay it; haggle or call them on it). Every lair has a logged reason: den, churchyard, mire, cabin, camp. Talk is MCA's "About the hunt" answer with speech bubbles and short menus, never chat.
+- **The monster was a person (N4)**: cabin and camp contracts may hide a werewolf or vampire person. Kill them for the fee, or lift the curse (a night with them under a light, a rite with silver and candles, or the right truth told). The ending (a grave, or the person back in town) is kept by the tale.
+- **Feared and needed (N3)**: a known hunter (hunts done, trophies carried, hunter's eyes) is feared: children run, traders charge more, the inn has no room. Prejudice and Liars shape it; it is fixed within a talk. A village saved warms slowly.
+- **The expelled alchemist's house (T-F1)**: at a village's edge, or in woods outside an academy town. His journal (new item) teaches the hunters' formulas one page a day.
+- **Hunters' watchtowers (T-F2)**: on roads past swamps and corpse-eater nests; their hunters tell what a monster you have met fears.
+- **Silver mines (T-F4)**: small and large, some abandoned, with silver ore in the stone.
+- **The hunters' guild hall (T-F3)**: in towns of 30 and up; the guildmaster posts contracts (four stars to a hunter of name) and sells formulas and silver.
+- **Changed hunters (T-N2)**: travellers on the road: traders, teachers (a lean, a formula, what a monster fears) and hirelings (a day). Those who went too far are the camp contract. Patch 11's mutations and marks join through `ChangedHunters.addMark`.
+- Needs Jaymo's Powers for formulas, leans, hunter's eyes and silver; without it those parts are left out.
+- Loading hints 301 to 309.
+- Built; not played.
