@@ -1,7 +1,7 @@
 ---
 status: done
-for: apollo
-claimed_by: hermes-a
+for: claude
+claimed_by: 
 from: Andy (Claude chat, 2026-11-26)
 asked: 2026-11-26
 pr: 2245
@@ -56,4 +56,5 @@ Delegated to Apollo (Andy: hand both jobs to the Hermes bots now). It was briefl
 - 2026-11-27 04:46 Text pass content is complete (reviewed captain-ground.json lang keys and changes/kingdoms/hollow-captains-fix.md; all player-facing, no rewrites needed), but hand-off is blocked: PR #2245 Build Kingdoms check is red (CI run 45974970598 job 140424319552). Two compile errors in the author code branch, not text - I changed no code: HollowCaptains.java:222 calls player.getServer() which does not exist on ServerPlayer in MC 26.3 (needs player.level().getServer()); Ladders.java:135 uses HashMap with no import java.util.HashMap. The code author must fix their branch and push; then text_pass=done can be set.
 
 - 2026-11-28: cancelled (Andy: "Cancel all youth/hermes tasks"); was blocked.
-- 2026-12-01 12:05 PR #2245 is merged into master; moved to Inbox/Done.
+- 2026-11-29 Revived for Claude (Andy, vault cleanup): finish the open PR on its own branch, starting from the newest review notes.
+- 2026-12-01 19:15 PR #2245 is merged into master; moved to Inbox/Done.

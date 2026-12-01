@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-01 14:10). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-01 19:22). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -45,14 +45,14 @@ kanban-plugin: board
 ## Done
 
 **Complete**
-- [x] [[Inbox/Done/hunters-road-8-models|hunters-road-8-models]]
-- [x] [[Inbox/Done/hunters-road-8|hunters-road-8]]
-- [x] [[Inbox/Done/hunters-road-5|hunters-road-5]]
-- [x] [[Inbox/Done/hunters-road-11|hunters-road-11]]
+- [x] [[Inbox/Done/underground-stoneborn-goblin-villages|underground-stoneborn-goblin-villages]]
+- [x] [[Inbox/Done/structures-6-stable-mine-farm|structures-6-stable-mine-farm]]
+- [x] [[Inbox/Done/structures-5-faction-table|structures-5-faction-table]]
+- [x] [[Inbox/Done/structures-1-siege-camps|structures-1-siege-camps]]
+- [x] [[Inbox/Done/small-armies-picks|small-armies-picks]]
 - [x] [[Inbox/Done/hunters-road-9|hunters-road-9]]
+- [x] [[Inbox/Done/hunters-road-8-models|hunters-road-8-models]]
 - [x] [[Inbox/Done/hunters-road-5-models|hunters-road-5-models]]
-- [x] [[Inbox/Done/hunters-road-10|hunters-road-10]]
-- [x] [[Inbox/Done/zfighter-heritage-beams-into-combos|zfighter-heritage-beams-into-combos]]
 
 
 %% kanban:settings
