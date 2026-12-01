@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-01 17:25). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-01 17:32). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -21,11 +21,11 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
-- [ ] [[Inbox/hunters-road-8-models|hunters-road-8-models]] · ☁️ Cloud · claimed
 
 
 ## In review
 
+- [ ] [[Inbox/hunters-road-8-models|hunters-road-8-models]] · ☁️ Cloud · #2479 · in-review
 
 
 ## Needs Andy
