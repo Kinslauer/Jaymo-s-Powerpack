@@ -93,13 +93,15 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
 
 	/** A body flattened by a falling block is drawn this much wider and thinner. */
 	private static final float CRUSH_WIDE = 1.35F, CRUSH_THIN = 0.25F;
-	/** A fully burned body keeps this share of its original size. */
-	private static final float ASHEN_SCALE = 0.45F;
+	/**
+	 * Andy (2026-12-01): "I also didnt want burnt out corpses to shrink, just reduce in size, like get flatter not smaller":
+	 * a fully burned body keeps this share of its height off the ground, and all of its length and width.
+	 */
+	private static final float ASHEN_THIN = 0.35F;
 
-	private static void shrink(State state, PoseStack poseStack) {
+	private static void flatten(State state, PoseStack poseStack) {
 		if (state.burnShrink > 0.0F) {
-			float scale = 1.0F + (ASHEN_SCALE - 1.0F) * state.burnShrink;
-			poseStack.scale(scale, scale, scale);
+			poseStack.scale(1.0F, 1.0F + (ASHEN_THIN - 1.0F) * state.burnShrink, 1.0F);
 		}
 	}
 
@@ -176,7 +178,9 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
 		state.body = null;
 		state.bodyRenderer = null;
 		state.player = false;
-		state.burnShrink = corpse.burnShrink();
+		// (only as it lies: one hung, pinned upright, held or dragged would be squashed along its length)
+		state.burnShrink = corpse.carrier() != null || corpse.dragger() != null || corpse.pinned() >= 0 || corpse.onHook() || corpse.isPassenger()
+			|| corpse.slungOn() != null || corpse.isTumbling() || Wear.flag(corpse.wear(), Wear.STRUNG_BIT) ? 0.0F : corpse.burnShrink();
 		state.crumble = corpse.crumble(partialTicks);
 		state.sink = Wear.sunk(corpse.wear()) * Wear.SINK_BLOCKS;
 		state.crushed = Wear.crushed(corpse.wear());
@@ -560,7 +564,7 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
 	private static Matrix4f placement(State state) {
 		PoseStack poseStack = new PoseStack();
 		poseStack.translate(-state.anchorX, -state.anchorY, -state.anchorZ);
-		shrink(state, poseStack);
+		flatten(state, poseStack);
 		place(state, poseStack);
 		Matrix4f placement = new Matrix4f(poseStack.last().pose());
 		if (!state.player && state.body instanceof LivingEntityRenderState living) {
@@ -641,7 +645,7 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
 			// flattened: wide and thin, about where it lies
 			poseStack.scale(CRUSH_WIDE, CRUSH_THIN, CRUSH_WIDE);
 		}
-		shrink(state, poseStack);
+		flatten(state, poseStack);
 		if (state.pose != null) {
 			// (0.5.1) onto the ragdoll
 			poseStack.mulPose(state.pose.body);

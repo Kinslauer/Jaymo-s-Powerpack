@@ -595,7 +595,20 @@ public final class Payloads {
 		}
 	}
 
+	/** Client to server: the loot gesture on a body (a double tap of use on it, or sneak and a tap): {@code CorpseEntity#lootGesture}. */
+	public record LootBody(int entity) implements CustomPacketPayload {
+		public static final Type<LootBody> TYPE = new Type<>(JaymosKitchen.id("loot_body"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, LootBody> CODEC = CustomPacketPayload.codec(
+			(p, buf) -> buf.writeVarInt(p.entity), buf -> new LootBody(buf.readVarInt()));
+
+		@Override
+		public Type<LootBody> type() {
+			return TYPE;
+		}
+	}
+
 	public static void register() {
+		PayloadTypeRegistry.serverboundPlay().register(LootBody.TYPE, LootBody.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(HandsSync.TYPE, HandsSync.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(HandsInput.TYPE, HandsInput.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(HandsPick.TYPE, HandsPick.CODEC);

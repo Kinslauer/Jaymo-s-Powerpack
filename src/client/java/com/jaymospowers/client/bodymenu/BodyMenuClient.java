@@ -14,14 +14,25 @@ public final class BodyMenuClient {
 	/** The press being timed: on which entity, from which client tick; -1 for none. */
 	private static int pressed = -1;
 	private static long pressedAt, lastSeen, ticks;
+	/** A second press this soon after a tap (client ticks) is the loot gesture's: straight to what they carry. */
+	static final int DOUBLE_TICKS = 8;
+	/** The loot gesture's press: on which body, from which client tick, sneaking or not; and the last tap. -1 for none. */
+	private static int lootPress = -1, lootTapped = -1;
+	private static long lootAt, lootTappedAt;
+	private static boolean lootSneaking;
 	/** Whether use was down at the end of the last tick: a press then is a hold's repeat, not a fresh click. */
 	private static boolean useWasDown;
+	/** The press under way was a double tap's second: it opens no menu when it's let go. */
+	private static boolean spent;
 
 	private BodyMenuClient() {
 	}
 
 	public static void init() {
 		BodyMenu.clientPress = entity -> {
+			if (spent) {
+				return;
+			}
 			if (pressed == entity.getId() && ticks - lastSeen <= 6) {
 				lastSeen = ticks;
 			} else if (!useWasDown) {
@@ -29,6 +40,20 @@ public final class BodyMenuClient {
 				pressed = entity.getId();
 				pressedAt = ticks;
 				lastSeen = ticks;
+			}
+		};
+		BodyMenu.clientLootPress = entity -> {
+			Minecraft minecraft = Minecraft.getInstance();
+			if (useWasDown || minecraft.player == null) {
+				return;
+			}
+			lootPress = entity.getId();
+			lootAt = ticks;
+			lootSneaking = minecraft.player.isShiftKeyDown();
+			if (!lootSneaking && again(lootPress)) {
+				loot(lootPress);
+				lootPress = -1;
+				spent = true;
 			}
 		};
 		ClientPlayNetworking.registerGlobalReceiver(BodyMenu.Menu.TYPE, (menu, context) -> {
@@ -40,9 +65,38 @@ public final class BodyMenuClient {
 		ClientTickEvents.END_CLIENT_TICK.register(BodyMenuClient::tick);
 	}
 
+	/** Whether a press on {@code entity} now is the second of two quick taps on it. */
+	static boolean again(int entity) {
+		return entity == lootTapped && ticks - lootTappedAt <= DOUBLE_TICKS;
+	}
+
+	/** The loot gesture on {@code entity}, in place of the menu a tap opens. */
+	static void loot(int entity) {
+		lootTapped = -1;
+		pressed = -1;
+		ClientPlayNetworking.send(new BodyMenu.Loot(entity));
+	}
+
+	private static void tickLoot(Minecraft minecraft) {
+		if (lootPress < 0 || useWasDown) {
+			return;
+		}
+		if (minecraft.player != null && minecraft.gui.screen() == null && ticks - lootAt <= BodyMenu.TAP_TICKS) {
+			if (lootSneaking) {
+				loot(lootPress);
+			} else {
+				lootTapped = lootPress;
+				lootTappedAt = lootAt;
+			}
+		}
+		lootPress = -1;
+	}
+
 	private static void tick(Minecraft minecraft) {
 		ticks++;
 		useWasDown = minecraft.options.keyUse.isDown();
+		spent &= useWasDown;
+		tickLoot(minecraft);
 		if (pressed < 0) {
 			return;
 		}

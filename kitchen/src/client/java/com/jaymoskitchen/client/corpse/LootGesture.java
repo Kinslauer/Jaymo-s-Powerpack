@@ -1,0 +1,84 @@
+package com.jaymoskitchen.client.corpse;
+
+import com.jaymoskitchen.corpse.CorpseEntity;
+import com.jaymoskitchen.net.Payloads;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Andy (2026-12-01): "double tap right click should get you to the loot menu or shift right click. there needs to be consistency". A
+ * double tap of use on a body, or sneak and a tap, loots it ({@code CorpseEntity#lootGesture}), with arrows in it or not and
+ * whatever is in hand. It's told apart from a hold here: the server sees only use's repeats, and takes two quick taps for
+ * one press. The second tap comes within {@link CorpseEntity#HOLD_GRACE}, before the first has pulled an arrow.
+ */
+public final class LootGesture {
+	/** The press being timed: on which body, from which client tick, sneaking or not; -1 for none. */
+	private static int body = -1;
+	private static long at, ticks;
+	/** Whether use was down at the end of the last tick: a use then is a hold's repeat, not a fresh press. */
+	private static boolean sneaking, down;
+	/** The last tap: on which body and when it was pressed; -1 for none. */
+	private static int tapped = -1;
+	/** A double tap's body, told once its click has been sent (told first, the click after would count as a fresh tap); -1 for none. */
+	private static int again = -1;
+	private static long tappedAt;
+
+	private LootGesture() {
+	}
+
+	public static void register() {
+		ClientTickEvents.END_CLIENT_TICK.register(LootGesture::tick);
+	}
+
+	/** From {@code MinecraftUseMixin}: use was pressed, or repeats as it's held, with the crosshair on {@code aimed}. */
+	public static void use(Minecraft minecraft, @Nullable HitResult aimed) {
+		if (down || minecraft.player == null || minecraft.player.isSpectator() || !(aimed instanceof EntityHitResult hit)
+			|| !(hit.getEntity() instanceof CorpseEntity corpse)) {
+			return;
+		}
+		body = corpse.getId();
+		at = ticks;
+		sneaking = minecraft.player.isShiftKeyDown();
+		if (tapped == body && at - tappedAt < CorpseEntity.HOLD_GRACE && !sneaking) {
+			again = body;
+			body = -1;
+		}
+		tapped = -1;
+	}
+
+	private static void tick(Minecraft minecraft) {
+		ticks++;
+		down = minecraft.options.keyUse.isDown();
+		if (minecraft.player == null || minecraft.gui.screen() != null) {
+			body = tapped = again = -1;
+			return;
+		}
+		if (again >= 0) {
+			loot(minecraft, again);
+			again = -1;
+		}
+		if (body < 0 || down) {
+			return;
+		}
+		if (ticks - at <= CorpseEntity.TAP_TICKS) {
+			if (sneaking) {
+				loot(minecraft, body);
+			} else {
+				tapped = body;
+				tappedAt = at;
+			}
+		}
+		body = -1;
+	}
+
+	private static void loot(Minecraft minecraft, int id) {
+		if (minecraft.level != null && minecraft.level.getEntity(id) instanceof CorpseEntity corpse && corpse.tapDoes() == CorpseEntity.TAP_LOOT
+			&& ClientPlayNetworking.canSend(Payloads.LootBody.TYPE)) {
+			ClientPlayNetworking.send(new Payloads.LootBody(id));
+		}
+	}
+}
