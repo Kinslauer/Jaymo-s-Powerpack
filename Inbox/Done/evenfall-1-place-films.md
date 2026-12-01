@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 for: claude
 from: andy
 asked: 2026-11-30
@@ -14,3 +14,6 @@ pr: 2530
 **What's wanted:** docs/Evenfall-Picks-Plan.md, "Patch 1: Place films (Kingdoms)". A short establishing drift film the first time each kind of structure is written into the journal's places entry (`JournalLog.note`), built beside `films/BossIntros` and `client/films/BossIntroClient`. The place's name is written on at the end in a new handwriting font, with a music track per kind (the game's own soundtrack, falling back to the biome's music).
 
 Suggested owns: new `kingdoms/.../films/PlaceIntros.java`, new `kingdoms/.../client/films/PlaceIntroClient.java`, `JournalLog.java`, `SceneMusic.java`, the new `font/hand.json`.
+
+## Notes
+- 2026-12-01 16:04 PR #2530 is merged into master; moved to Inbox/Done.
