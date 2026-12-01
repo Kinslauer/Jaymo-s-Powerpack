@@ -23,6 +23,10 @@
     {"id": "mvs:mud_brick_house_1", "required": false},
     {"id": "mvs:small_swamp_house", "required": false},
     {"id": "mvs:deepslate_house", "required": false},
-    {"id": "mvs:diorite_and_deepslate_house", "required": false}
+    {"id": "mvs:diorite_and_deepslate_house", "required": false},
+    {"id": "structures:house", "required": false},
+    {"id": "structures:house2", "required": false},
+    {"id": "structures:mangrove_house", "required": false},
+    {"id": "structures:medium_house", "required": false}
   ]
 }

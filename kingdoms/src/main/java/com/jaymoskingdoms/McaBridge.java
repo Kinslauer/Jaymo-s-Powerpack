@@ -1661,16 +1661,21 @@ final class McaBridge {
 	 * keeper ({@link com.jaymoskingdoms.oldage.RuinFolk}): the next tale of their city, if you speak the old tongue
 	 * ({@link com.jaymoskingdoms.oldage.RuinFolk#tell}: one at first, another each time you come back having traded at their
 	 * stall), else a look and words you don't follow; on to the main menu. Not for one wary of you. True if so.
+	 * The ruined council chamber's keeper ({@link StructuresModSites#isKeeper}) opens the same way, with the next sitting of
+	 * the last council's minutes ({@link StructuresModSites#councilTale}).
 	 */
 	static boolean keeperOpening(LivingEntity mob, ServerPlayer player) {
-		if (!(mob instanceof VillagerEntityMCA villager) || !com.jaymoskingdoms.oldage.RuinFolk.is(villager) || Introductions.wary(player, villager)) {
+		boolean council = StructuresModSites.isKeeper(mob);
+		if (!(mob instanceof VillagerEntityMCA villager) || !(council || com.jaymoskingdoms.oldage.RuinFolk.is(villager)) || Introductions.wary(player, villager)) {
 			return false;
 		}
 		var main = net.conczin.mca.resources.Dialogues.getInstance().getQuestion("main");
 		if (main == null) {
 			return false;
 		}
-		Component line = Languages.understands(player, villager) ? com.jaymoskingdoms.oldage.RuinFolk.tell(villager, player)
+		// the council chamber's keeper reads the minutes in plain speech; a ruin keeper tells of their city in the old tongue
+		Component line = council ? StructuresModSites.councilTale(villager, player)
+			: Languages.understands(player, villager) ? com.jaymoskingdoms.oldage.RuinFolk.tell(villager, player)
 			: Component.translatable("dialogue.chat.jaymoskingdoms.keeper_wordless");
 		met(villager, player);
 		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueResponse(main, player, villager), player);

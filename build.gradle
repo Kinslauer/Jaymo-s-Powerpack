@@ -420,6 +420,12 @@ def packMods = [
 	// biome-themed watchtowers with light lore. 1.3.18 and 1.0.19. Server-side worldgen (medieval gap-fillers, below).
 	[dep: "maven.modrinth:structory:GjOkOVW4", cf: [636540, 8968053]],
 	[dep: "maven.modrinth:structory-towers:5ntmnN83", cf: [783522, 8968055]],
+	// Structures and Structures+ (GaraKrral's Project License 2.0: may ship in modpacks unmodified; never copy or edit
+	// its files). Lone homes, a trading house, camps, swings, log piles, towers, ruins, a siege castle, an illager fort, a
+	// silverfish keep, a Nether pit and an End ship (Andy's picks, 2026-12-01). Kingdoms places every one of them by its
+	// own tags (PlacementReasons): none of their files are changed. 4.6 and 3.2, server-side worldgen.
+	[dep: "maven.modrinth:structures-mod:btERVCeW", cf: [1391238, 9589861]],
+	[dep: "maven.modrinth:structures-pluss:KpknLHI9", cf: [1437556, 9887373]],
 	// Homesteads (all rights reserved; linked, never edited): lone farmsteads and hamlets out in the wilds, the
 	// countryside between our villages and towns. 3.0.0. Server-side worldgen.
 	[dep: "maven.modrinth:homesteads:xYCdL31w", cf: [1336255, 9234266]],

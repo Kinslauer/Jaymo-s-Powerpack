@@ -53,6 +53,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		LetterOfCredit.register();
 		Banks.register();
 		PlacementReasons.register();
+		StructuresModSites.register();
 		McaCompat.register();
 		// offline accounts sign in (EasyAuth, server only) before their character creation starts
 		SignIn.register();

@@ -1,0 +1,6 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "structures:log_of_pile", "required": false}
+  ]
+}

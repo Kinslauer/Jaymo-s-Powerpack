@@ -5,7 +5,9 @@
     "mixins": [
         "ServerExplosionNoBuildMixin",
         "StructureGivesWayMixin",
-        "PlacementReasonsMixin"
+        "PlacementReasonsMixin",
+        "StructuresModPieceMixin",
+        "StructuresModEntityMixin"
     ],
     "injectors": {
         "defaultRequire": 1
