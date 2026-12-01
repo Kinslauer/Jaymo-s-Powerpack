@@ -10,7 +10,7 @@ import net.minecraft.world.entity.Entity;
 /**
  * Andy (2026-12-01: "make it consistent and also the interact window with all the options"): with Jaymo's Powers, a tap of an
  * empty hand on a dead body opens the same menu a tap on someone downed does (Powers' {@code BodyMenu}), with every row that
- * fits the body now: pull out an arrow, search it (or take a bone), drag it, lift it. On the body you're dragging (tap it), lift
+ * fits the body now: pull out an arrow, search it (or take a bone), roll it over, drag it, lift it. On the body you're dragging (tap it), lift
  * it into your arms, throw it, or let go. The tap does nothing else then ({@link CorpseEntity#tapMenu}); a hold is still the
  * drag, and sneak + use while dragging lifts it, as it does someone downed. Reached through Fabric Loader's object share, so
  * neither mod needs the other; without Powers a tap does what it always did.
@@ -47,6 +47,8 @@ public final class CorpseMenu {
 					corpse.menuTap(player);
 					return false;
 				});
+			// (Andy, 2026-12-01) turned over to see who it is
+			row(add, "roll_over", 25, (player, corpse) -> corpse.rollable(), (player, corpse) -> corpse.rollStep(player));
 			row(add, "drag", 30, (player, corpse) -> corpse.lyingLoose() && !corpse.isHeavy() && free(player),
 				(player, corpse) -> corpse.menuTakeHold(player, false));
 			row(add, "lift", 40, (player, corpse) -> corpse.liftableBy(player) && (corpse.lyingLoose() && free(player) || corpse.dragger() == player),

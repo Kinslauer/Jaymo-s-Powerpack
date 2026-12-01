@@ -109,6 +109,22 @@ public final class DownedTurn {
 		return !turning;
 	}
 
+	/**
+	 * Andy (2026-12-01: "add an option to the window for rolling the body, so you can identify people on a battlefield")
+	 * Whether someone else can roll this downed player over from the body menu ({@code DownedLie#offersRoll}): out cold or
+	 * not, lying loose on the ground and not part way through a roll.
+	 */
+	static boolean canBeTurned(ServerPlayer player) {
+		Long last = LAST.get(player.getUUID());
+		return player.hasAttached(Crawl.CRAWLING) && Crawl.canCrawl(player) && !player.hasAttached(Downed.RISING)
+			&& (last == null || player.level().getGameTime() - last >= TURN_TICKS);
+	}
+
+	/** Rolled over by someone else (the body menu): the same turn as their own tap. */
+	static void turnedBy(ServerLevel level, ServerPlayer player) {
+		turn(level, player, level.getGameTime());
+	}
+
 	/** A held sneak forgotten (knocked out, in a coma: those presses are theirs), so letting go isn't taken for a tap. */
 	static void reset(Player player) {
 		SNEAK.remove(player.getUUID());

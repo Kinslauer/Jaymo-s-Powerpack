@@ -213,13 +213,18 @@ public final class BodyMenu {
 			REACHED.clear();
 		});
 		FabricLoaderShare.put();
-		// Powers' own: bring them round, drag them, lift them, shake a faint awake, pull out a blade stuck in them
+		// Powers' own: bring them round, roll them over, drag them, lift them, shake a faint awake, pull out a blade stuck in them
 		add("jaymospowers:revive", 10, (player, body) -> Downed.isDowned(body), Downed::reviveChosen);
 		add("jaymospowers:shake", 12, (player, body) -> body instanceof ServerPlayer lying && Fainting.out(lying),
 			(player, body) -> {
 				Fainting.shakeAwake(player, (ServerPlayer) body);
 				return false;
 			});
+		// (Andy, 2026-12-01) turned over to see who it is
+		add("jaymospowers:roll_over", 25, com.jaymospowers.core.wounds.DownedLie::offersRoll, (player, body) -> {
+			com.jaymospowers.core.wounds.DownedLie.roll(player, body);
+			return false;
+		});
 		add("jaymospowers:drag", 30, Carry::offersDrag, (player, body) -> {
 			if (!Carry.liftDowned(player, body)) {
 				player.sendOverlayMessage(Component.translatable("message.jaymospowers.downed.cant_take_hold", body.getDisplayName())

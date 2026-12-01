@@ -2579,6 +2579,83 @@ public class CorpseEntity extends Entity {
 	/** Set (both sides) when that menu is there: a tap on the body you're dragging opens it too (lift, throw, let go). */
 	public static boolean menuPresent;
 
+	/**
+	 * Andy (2026-12-01): "add an option to the window for rolling the body, so you can identify people on a battlefield". The
+	 * body menu's "roll over" row turns a body lying loose over onto its other side, rolled toward whoever turns it: a turn
+	 * of {@link #ROLL_STEP} radians a tick about its length (hips to shoulders) for {@link #ROLL_TICKS} ticks, kept on the
+	 * ground it lay on, then let fall and settle as it lands.
+	 */
+	public static final int ROLL_TICKS = 8;
+	static final double ROLL_STEP = Math.PI / ROLL_TICKS;
+	/** A roll under way: ticks of it done, and which way it turns (1 or -1). */
+	private int rollDone = -1, rollWay;
+
+	/** Whether the menu offers to roll it over: lying loose on the ground (not sat against a wall, keeling over or tied down). */
+	public boolean rollable() {
+		return lyingLoose() && !keeling() && (ragdoll == null || ragdoll.propped() == null && !ragdoll.body.pinned());
+	}
+
+	/** One tick of rolling it over for {@code player} ({@link #ROLL_TICKS}): true while the roll goes on. */
+	public boolean rollStep(net.minecraft.server.level.ServerPlayer player) {
+		if (!(level() instanceof ServerLevel level) || !rollable()) {
+			rollDone = -1;
+			return false;
+		}
+		ensureRagdoll();
+		RagdollBody body = ragdoll.body;
+		// its length: from the middle of the hips (the torso's far corners) to the middle of the shoulders (the near ones)
+		double hx = (body.x[RagdollRig.BOTTOM_RIGHT] + body.x[RagdollRig.BOTTOM_LEFT]) * 0.5, hy = (body.y[RagdollRig.BOTTOM_RIGHT] + body.y[RagdollRig.BOTTOM_LEFT]) * 0.5,
+			hz = (body.z[RagdollRig.BOTTOM_RIGHT] + body.z[RagdollRig.BOTTOM_LEFT]) * 0.5;
+		double sx = (body.x[RagdollRig.TOP_RIGHT] + body.x[RagdollRig.TOP_LEFT]) * 0.5, sy = (body.y[RagdollRig.TOP_RIGHT] + body.y[RagdollRig.TOP_LEFT]) * 0.5,
+			sz = (body.z[RagdollRig.TOP_RIGHT] + body.z[RagdollRig.TOP_LEFT]) * 0.5;
+		double ax = sx - hx, ay = sy - hy, az = sz - hz;
+		double len = Math.sqrt(ax * ax + ay * ay + az * az);
+		if (len < 1.0E-4) {
+			rollDone = -1;
+			return false;
+		}
+		ax /= len;
+		ay /= len;
+		az /= len;
+		double cx = (hx + sx) * 0.5, cy = (hy + sy) * 0.5, cz = (hz + sz) * 0.5;
+		if (rollDone < 0) {
+			// the side further from them comes up and over toward them
+			int far = player.distanceToSqr(body.x[RagdollRig.TOP_RIGHT], body.y[RagdollRig.TOP_RIGHT], body.z[RagdollRig.TOP_RIGHT])
+				> player.distanceToSqr(body.x[RagdollRig.TOP_LEFT], body.y[RagdollRig.TOP_LEFT], body.z[RagdollRig.TOP_LEFT])
+				? RagdollRig.TOP_RIGHT : RagdollRig.TOP_LEFT;
+			double fx = body.x[far] - cx, fy = body.y[far] - cy, fz = body.z[far] - cz;
+			// the far side's way under the turn (axis cross offset): up, for the roll to go toward them
+			double up = az * fx - ax * fz;
+			rollWay = up >= 0.0 ? 1 : -1;
+			rollDone = 0;
+			play(level, SoundEvents.ARMOR_EQUIP_LEATHER.value(), 0.7F);
+		}
+		double ground = body.bottom();
+		double angle = rollWay * ROLL_STEP;
+		double sin = Math.sin(angle), cos = Math.cos(angle);
+		for (int i = 0; i < body.rig.count; i++) {
+			double vx = body.x[i] - cx, vy = body.y[i] - cy, vz = body.z[i] - cz;
+			// Rodrigues: v cos + (a x v) sin + a (a . v)(1 - cos)
+			double dot = ax * vx + ay * vy + az * vz;
+			double kx = ay * vz - az * vy, ky = az * vx - ax * vz, kz = ax * vy - ay * vx;
+			body.x[i] = body.px[i] = cx + vx * cos + kx * sin + ax * dot * (1.0 - cos);
+			body.y[i] = body.py[i] = cy + vy * cos + ky * sin + ay * dot * (1.0 - cos);
+			body.z[i] = body.pz[i] = cz + vz * cos + kz * sin + az * dot * (1.0 - cos);
+		}
+		// kept on the ground it lay on, not swung down into it or up off it
+		body.translate(0.0, ground - body.bottom(), 0.0);
+		body.wake();
+		if (++rollDone < ROLL_TICKS) {
+			return true;
+		}
+		// over: it flops down onto its other side
+		rollDone = -1;
+		body.translate(0.0, 0.05, 0.0);
+		jolt(false);
+		play(level, SoundEvents.PLAYER_SMALL_FALL, 0.8F);
+		return false;
+	}
+
 	/** The menu's "search" row ({@link #tapped}): an arrow pulled, or what's on it. */
 	public void menuTap(Player player) {
 		if (level() instanceof ServerLevel level && carrier() == null && dragger() == null && player.isWithinEntityInteractionRange(this, 1.0)) {
