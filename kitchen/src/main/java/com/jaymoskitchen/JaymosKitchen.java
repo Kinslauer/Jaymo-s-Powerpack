@@ -274,6 +274,12 @@ public class JaymosKitchen implements ModInitializer {
 				corpse.lootGesture(ctx.player());
 			}
 		});
+		ServerPlayNetworking.registerGlobalReceiver(Payloads.TossHold.TYPE, (payload, ctx) -> {
+			CorpseEntity carried = CorpseEntity.carriedBy(ctx.player());
+			if (carried != null) {
+				carried.tossHold(ctx.player(), payload.down());
+			}
+		});
 		ServerPlayNetworking.registerGlobalReceiver(Payloads.DropCarried.TYPE, (payload, ctx) -> {
 			net.minecraft.server.level.ServerPlayer player = ctx.player();
 			// the spot pointed at, if any (and within reach: never further than the hand goes)

@@ -74,8 +74,9 @@ import org.jspecify.annotations.Nullable;
  * <li>Hold attack and let go: a charged punch that knocks it out of your hands, or, looking down past
  * {@link #SLAM_PITCH}, a slam: you heave it up and drive it into the ground, where it lies stunned (the old takedown's
  * {@link Wrestle#STUN_TICKS}). Harder the longer you held ({@link #WIND_TICKS} for full).</li>
- * <li>Use (right-click): a throw along your look, harder the longer you held it ({@link #WIND_TICKS}), and for brawn to
- * spare over its bulk ({@link Wrestle#brawn}, {@link Wrestle#need}).</li>
+ * <li>Sneak + use (right-click) held and let go: a throw along your look, harder the longer you held it
+ * ({@link #WIND_TICKS}), and for brawn to spare over its bulk ({@link Wrestle#brawn}, {@link Wrestle#need}). The same
+ * input throws whatever is in your hands elsewhere (Carry, Kitchen's corpses).</li>
  * </ul>
  * Anything bigger than a person wants brawn ({@link #strongEnough}). Players, villagers, pets, bosses and anything you
  * could lift ({@link Carry#canBeCarriedBy}: sneak + hold use) are left to the other sneak + use moves; a beast that isn't
@@ -488,7 +489,8 @@ public final class Seize {
 		long now = holder.level().getGameTime();
 		int wind = button == 0 ? WIND_ATTACK : WIND_THROW;
 		if (down) {
-			if (state.wind == WIND_NONE) {
+			// a throw is sneak + use held, as every throw from your hands (carrying, a corpse in your arms)
+			if (state.wind == WIND_NONE && (wind == WIND_ATTACK || holder.isShiftKeyDown())) {
 				state.wind = wind;
 				state.windSince = now;
 				sync(holder, foe, state);

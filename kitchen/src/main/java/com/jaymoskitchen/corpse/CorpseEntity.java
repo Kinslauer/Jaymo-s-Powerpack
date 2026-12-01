@@ -5031,17 +5031,60 @@ public class CorpseEntity extends Entity {
 	 * ({@link Hauling#brawn}: {@link #TOSS_BRAWN} more a point, up to {@link #TOSS_BRAWN_MAX}).
 	 */
 	public void toss(Player player) {
+		toss(player, 1.0);
+	}
+
+	/** As {@link #toss(Player)}, at {@code share} of a full throw's speed (a shorter hold). */
+	public void toss(Player player, double share) {
 		boolean oneHand = oneHanded();
 		float[] size = standingSize();
 		letGo(player);
 		double light = tossLightness(size[0], size[1]);
-		double fast = TOSS_SPEED * light * (1.0 + TOSS_BRAWN * Math.min(TOSS_BRAWN_MAX, Hauling.brawn(player)));
+		double fast = share * TOSS_SPEED * light * (1.0 + TOSS_BRAWN * Math.min(TOSS_BRAWN_MAX, Hauling.brawn(player)));
 		Vec3 look = player.getViewVector(1.0F);
 		setDeltaMovement(player.getDeltaMovement().multiply(1.0, 0.0, 1.0).add(look.scale(fast)).add(0.0, TOSS_LIFT * Math.sqrt(light), 0.0));
 		fallFromHold(getDeltaMovement(), oneHand);
 		if (level() instanceof ServerLevel level) {
 			play(level, SoundEvents.PLAYER_ATTACK_SWEEP, 0.7F);
 		}
+	}
+
+	/**
+	 * A throw from the arms is held for and goes when it's let go, as every throw from your hands across the mods (Andy,
+	 * 2026-12-01: "i need to condense some actions"): sneak + right-click held under {@link #TOSS_MIN_TICKS} throws
+	 * nothing; from there to {@link #TOSS_FULL_TICKS} it goes from {@link #TOSS_MIN_SHARE} of a full throw to all of it.
+	 * A gap in use's repeats past {@link #TOSS_GRACE} starts a fresh hold.
+	 */
+	static final int TOSS_MIN_TICKS = 5, TOSS_FULL_TICKS = 20, TOSS_GRACE = 8;
+	static final double TOSS_MIN_SHARE = 0.45;
+	/** Carrier -> their throw's hold: {when it began, when use last came} (game time). Not saved. */
+	private static final java.util.Map<java.util.UUID, long[]> TOSS_HOLDS = new java.util.HashMap<>();
+
+	/** Server: the carrier's sneak + right-click is held ({@code down}) or let go: a bar while held, the throw on letting go. */
+	public void tossHold(Player player, boolean down) {
+		long now = player.level().getGameTime();
+		long[] hold = TOSS_HOLDS.get(player.getUUID());
+		if (down) {
+			if (hold == null || now - hold[1] > TOSS_GRACE) {
+				hold = new long[] {now, now};
+				TOSS_HOLDS.put(player.getUUID(), hold);
+			}
+			hold[1] = now;
+			if (player instanceof net.minecraft.server.level.ServerPlayer server) {
+				com.jaymoskitchen.HudBars.hold(server, "corpse_toss", (now - hold[0]) / (float) TOSS_FULL_TICKS, com.jaymoskitchen.HudBars.GREY,
+					Component.translatable("bar.jaymoskitchen.corpse_toss"), true);
+			}
+			return;
+		}
+		TOSS_HOLDS.remove(player.getUUID());
+		if (hold == null || now - hold[1] > TOSS_GRACE) {
+			return;
+		}
+		long held = now - hold[0];
+		if (held < TOSS_MIN_TICKS) {
+			return;
+		}
+		toss(player, Mth.clampedMap(held, TOSS_MIN_TICKS, TOSS_FULL_TICKS, TOSS_MIN_SHARE, 1.0));
 	}
 
 	/** (0.5.76) A tossed body's speed along the look (b/t) and its lift; brawn's share; a person's bulk (w x w x h). */
