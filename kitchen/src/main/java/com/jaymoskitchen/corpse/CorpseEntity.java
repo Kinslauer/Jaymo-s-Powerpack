@@ -3080,6 +3080,80 @@ public class CorpseEntity extends Entity {
 	}
 
 	/**
+	 * Server: {@code player}, dragging this, heaves it away along their look (Andy, 2026-12-01: "I'd also like a way to throw
+	 * bodies from a drag"). It goes as a body thrown from the arms does ({@link #toss}: further the smaller it is and the more
+	 * brawn you have), a little short of that ({@link #HEAVE_FROM_DRAG}) since it's swung from one end, not held.
+	 */
+	public void heaveFromDrag(Player player) {
+		if (this.entityData.get(DRAGGER) != player.getId()) {
+			return;
+		}
+		float[] size = standingSize();
+		double light = tossLightness(size[0], size[1]);
+		double fast = HEAVE_FROM_DRAG * TOSS_SPEED * light * (1.0 + TOSS_BRAWN * Math.min(TOSS_BRAWN_MAX, Hauling.brawn(player)));
+		Vec3 look = player.getViewVector(1.0F);
+		flingFromDrag(player.getDeltaMovement().multiply(1.0, 0.0, 1.0).add(look.scale(fast)).add(0.0, TOSS_LIFT * Math.sqrt(light), 0.0));
+		if (level() instanceof ServerLevel level) {
+			play(level, SoundEvents.PLAYER_ATTACK_SWEEP, 0.7F);
+		}
+	}
+
+	/**
+	 * Server: {@code player}, dragging this, swings it over to {@code at} (the block they're pointing at, within reach) and
+	 * lets go, so it lands about there (Andy, 2026-12-01: "or at least dropping them where your cursor is").
+	 */
+	public void swingTo(Player player, Vec3 at) {
+		if (this.entityData.get(DRAGGER) != player.getId()) {
+			return;
+		}
+		flingFromDrag(setDownSpeed(at));
+		if (level() instanceof ServerLevel level) {
+			play(level, SoundEvents.ARMOR_EQUIP_LEATHER.value(), 0.6F);
+		}
+	}
+
+	/**
+	 * Server: {@code player}, carrying this, sets it down at {@code at} (the block they're pointing at, within reach): a short
+	 * lob from the arms that comes down about there, not dropped at their feet.
+	 */
+	public void setDownAt(Player player, Vec3 at) {
+		if (carrier() != player) {
+			return;
+		}
+		boolean oneHand = oneHanded();
+		letGo(player);
+		Vec3 speed = setDownSpeed(at);
+		setDeltaMovement(speed);
+		fallFromHold(speed, oneHand);
+	}
+
+	/** A speed (blocks a tick) that lobs the body from where it is now to come down about at {@code at}. */
+	private Vec3 setDownSpeed(Vec3 at) {
+		Vec3 off = at.subtract(position()).multiply(1.0, 0.0, 1.0);
+		// up at SET_DOWN_LIFT against gravity's 0.04 it's in the air ~10 ticks; with air drag that's about SET_DOWN_FLIGHT
+		// ticks' worth of its starting speed across
+		return new Vec3(off.x / SET_DOWN_FLIGHT, SET_DOWN_LIFT, off.z / SET_DOWN_FLIGHT);
+	}
+
+	/** Let go of from a drag with {@code speed}: its body flies on from the pose it was dragged in, tumbling. */
+	private void flingFromDrag(Vec3 speed) {
+		this.entityData.set(DRAGGER, -1);
+		grabCooldown = GRAB_COOLDOWN;
+		setOnGround(false);
+		this.entityData.set(TUMBLING, true);
+		setDeltaMovement(speed);
+		if (ragdoll != null) {
+			ragdoll.body.release();
+			ragdoll.body.setSpeed(speed.x, speed.y, speed.z);
+		} else {
+			lieDown(speed, false);
+		}
+	}
+
+	/** How far a body heaved from a drag goes against one thrown from the arms; the set-down lob's lift and its flight (ticks). */
+	static final double HEAVE_FROM_DRAG = 0.8, SET_DOWN_LIFT = 0.2, SET_DOWN_FLIGHT = 7.0;
+
+	/**
 	 * (0.5.31) Server, each tick it's dragged. (0.5.39) Its legs are put in your hands and the body is stepped: the rest
 	 * of it hangs from them and drags over the ground and whatever's in the way.
 	 */
