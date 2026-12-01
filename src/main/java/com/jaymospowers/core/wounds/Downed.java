@@ -988,6 +988,8 @@ public final class Downed {
 		entity.setAttached(DOWNED, level.getGameTime() << 1 | (crawler ? 1L : 0L));
 		entity.removeAttached(WOUNDS);
 		entity.removeAttached(OUT);
+		// (gone down afresh: lying however this fall leaves it, not as it was last rolled)
+		entity.removeAttached(DownedLie.ROLLED);
 		if (!keepHealth && entity instanceof ServerPlayer player) {
 			// going down is a rush of adrenaline, if it hasn't had one lately (a knock-out isn't)
 			Adrenaline.wentDown(player);
@@ -1050,6 +1052,7 @@ public final class Downed {
 		entity.removeAttached(KNOCKED);
 		entity.removeAttached(RISING);
 		entity.removeAttached(TOO_HURT);
+		entity.removeAttached(DownedLie.ROLLED);
 		entity.removeTag(DOWNED_TAG);
 		entity.removeTag(REVIVE_TAG);
 		BleedComa.forget(entity);

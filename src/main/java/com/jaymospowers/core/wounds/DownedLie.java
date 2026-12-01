@@ -78,6 +78,17 @@ public final class DownedLie {
 	 */
 	public static final AttachmentType<Long> PROPPED = AttachmentRegistry.create(JaymosPowers.id("downed_propped"),
 		builder -> builder.syncWith(ByteBufCodecs.VAR_LONG.cast(), AttachmentSyncPredicate.all()));
+	/**
+	 * Andy (2026-12-01): "add an option to the window for rolling the body, so you can identify people on a battlefield". On
+	 * a downed mob rolled over from the body menu ({@link #roll}): when (game time), shifted up a bit, the low bit set while
+	 * it lies the other way up from how it fell (face down to its back, its back to its face, curled to its back). Synced,
+	 * so everyone draws it so ({@code DownedPose}); gone once it's up again or goes down afresh.
+	 */
+	public static final AttachmentType<Long> ROLLED = AttachmentRegistry.create(JaymosPowers.id("downed_rolled"),
+		builder -> builder.syncWith(ByteBufCodecs.VAR_LONG.cast(), AttachmentSyncPredicate.all()));
+	/** A roll over from the body menu takes this long to draw (ticks), and none starts again sooner. */
+	public static final int ROLL_TICKS = 16;
+
 	/** Each propped body and where it was set (server side). */
 	private static final Map<LivingEntity, Vec3> PROPPED_AT = new WeakHashMap<>();
 	/**
@@ -99,6 +110,44 @@ public final class DownedLie {
 	/** A person lying still (not crawling, not curled up): whether they fell on their face rather than their back. */
 	public static boolean faceDown(int id) {
 		return pick(id * 17 + 5) < FACE_DOWN_SHARE;
+	}
+
+	/** Whether {@code entity} (a downed mob) has been rolled the other way up from how it fell ({@link #ROLLED}). */
+	public static boolean rolled(LivingEntity entity) {
+		Long rolled = entity.getAttached(ROLLED);
+		return rolled != null && (rolled & 1L) != 0L;
+	}
+
+	/**
+	 * Whether the body menu offers {@code player} to roll {@code body} over: someone downed built like a person (not a
+	 * machine), lying loose on the ground (not carried, sat against a wall, or pinned under an executioner), and not already
+	 * being turned. A player turns over as they would themselves ({@link DownedTurn}).
+	 */
+	public static boolean offersRoll(Player player, LivingEntity body) {
+		if (!Downed.isDowned(body) || BodyPlan.of(body) != BodyPlan.HUMANOID || Malfunction.is(body) || Carry.isCarried(body)
+			|| body.hasAttached(PROPPED) || MobExecutions.pinned(body) || body.isInWater()) {
+			return false;
+		}
+		if (body instanceof ServerPlayer lying) {
+			return DownedTurn.canBeTurned(lying);
+		}
+		Long rolled = body.getAttached(ROLLED);
+		return wall(body) == null && (rolled == null || body.level().getGameTime() - (rolled >> 1) >= ROLL_TICKS);
+	}
+
+	/** Rolls {@code body} (downed) over for {@code player}, from the body menu ({@link #offersRoll}). */
+	public static void roll(ServerPlayer player, LivingEntity body) {
+		if (!offersRoll(player, body) || !(body.level() instanceof ServerLevel level)) {
+			return;
+		}
+		if (body instanceof ServerPlayer lying) {
+			DownedTurn.turnedBy(level, lying);
+			return;
+		}
+		long now = level.getGameTime();
+		body.setAttached(ROLLED, now << 1 | (rolled(body) ? 0L : 1L));
+		level.playSound(null, body.getX(), body.getY(), body.getZ(), net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_LEATHER.value(),
+			net.minecraft.sounds.SoundSource.NEUTRAL, 0.6F, 0.7F);
 	}
 
 	/** A person curled on their side: which side they rolled to (1 or -1). */
@@ -134,19 +183,23 @@ public final class DownedLie {
 			if (Malfunction.is(entity)) {
 				// on its back, or sat slumped (it goes over backward)
 				yaw += 180.0F;
-			} else if (Downed.crawls(entity)) {
-				if (pick(id) < SHUFFLE_SHARE) {
+			} else {
+				// how it fell: on its back (the head behind where it stood), face down (the head ahead), or curled on its side;
+				// (Andy, 2026-12-01) rolled over since from the body menu, the other way up (curled, onto its back)
+				boolean crawls = Downed.crawls(entity);
+				boolean curled = !crawls && pick(id) < CURL_SHARE;
+				boolean onBack = crawls ? pick(id) < SHUFFLE_SHARE : !curled && !faceDown(id);
+				if (rolled(entity)) {
+					onBack = curled || !onBack;
+					curled = false;
+				}
+				if (curled) {
+					yaw -= curlSide(id) * 90.0F;
+				} else if (onBack) {
 					yaw += 180.0F;
 				} else {
 					faceUp = false;
 				}
-			} else if (pick(id) < CURL_SHARE) {
-				yaw -= curlSide(id) * 90.0F;
-			} else if (faceDown(id)) {
-				// fallen forward on their face, the head ahead
-				faceUp = false;
-			} else {
-				yaw += 180.0F;
 			}
 		}
 		clearBody(entity);
