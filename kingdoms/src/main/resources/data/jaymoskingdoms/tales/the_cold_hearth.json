@@ -371,10 +371,7 @@
         "?mark:ch_bought": "Cass Marten was bought out of the raiders' camp and said her village's names at the Hearthkeeper's fire. She keeps that fire now.",
         "?": "Cass Marten was taken out of the raiders' camp at a blade's point and said her village's names at the Hearthkeeper's fire. She keeps that fire now."
       },
-      "reward": { "coins": 10, "hearts": 10, "reputation": 8 },
-        "items": [
-          "jaymospowers:freezing_blade"
-        ],
+      "reward": { "coins": 10, "items": ["jaymospowers:freezing_blade"], "hearts": 10, "reputation": 8 },
       "marks": ["ch_larkfold_lit"],
       "town": ["There's a red-haired girl at the hearth-hall says names to the fire every night. Larkfold, she says. Never heard of it.", "Raiders' camp on the moor's been quiet. Counting their losses, I expect."],
       "returns": { "who": "cass", "as": "thanks", "days": [8, 12], "say": "The hall-keeper let me carry the coal at midwinter, to light the new year from it. I always wanted to, and Father never once let me. I have finished the bird. He did the wings. I did the head. It is not very good. It is yours.", "gift": ["minecraft:feather*1", "minecraft:bread*3"] }
