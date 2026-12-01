@@ -19591,3 +19591,8 @@ Factions now belong to a people — Human, Nonhuman, Bandit, Pirate, Greenskin, 
 - **How**: `PrimordialVerdant` (the layout; at server start it adds the biome to the Verdant World's possible biomes, so Alex's Dino Bowl hollows, volcanoes and plants follow it there), `mixin/alexscaves/VerdantPrimordialMixin` (the Verdant World's two biome resolvers), and `AlexsCavesCompat.keeps` turns every Overworld primordial cell down. The other five cave biomes are unchanged. Only new chunks: caves already made in the Overworld stay.
 - A Primordial Caves map now finds them only when used on the Verdant World.
 - Built; not played. World generation can't be load-tested in the cloud.
+
+## 0.15.23 (2026-12-01): Halcyon gets a boss intro (#2528)
+
+- Halcyon, the oldest whale (Jaymo's Powers), is added to the `boss_intro` tag, so the first time you see her she gets an entrance film. Optional entry: nothing changes without Powers.
+- Built; not played.
