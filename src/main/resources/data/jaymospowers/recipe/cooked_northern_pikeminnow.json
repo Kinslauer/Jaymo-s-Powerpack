@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "food",
+  "cookingtime": 200,
+  "experience": 0.35,
+  "ingredient": "jaymospowers:northern_pikeminnow",
+  "result": {
+    "id": "jaymospowers:cooked_northern_pikeminnow"
+  }
+}

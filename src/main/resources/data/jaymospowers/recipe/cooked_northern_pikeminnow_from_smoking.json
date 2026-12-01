@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smoking",
+  "category": "food",
+  "cookingtime": 100,
+  "experience": 0.35,
+  "ingredient": "jaymospowers:northern_pikeminnow",
+  "result": {
+    "id": "jaymospowers:cooked_northern_pikeminnow"
+  }
+}
