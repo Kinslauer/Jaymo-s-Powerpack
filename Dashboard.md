@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-01 23:18). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-01 23:26). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,7 +22,13 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2547 Lasers take off limbs (frost beams need a second's focus); ki blasts are explosives; execution films find a clear angle (Powers, Kingdoms, 2026-12-01)
+- [ ] #2546 First person: raised arms no longer show as two flat brown blocks (Powers, 2026-12-01)
+- [ ] #2545 Halcyon twice the size with real fins; Slow Falling only inside the Cloud Sea (Powers, Kingdoms, 2026-12-01)
+- [ ] #2544 whales and other sea giants spawn only in deep, open water (Kingdoms, 2026-12-01)
 - [ ] #2543 Distant Horizons draws the Overworld, not the Aether overhead (Powers, 2026-12-01)
+- [ ] #2542 dinosaur ragdolls (Powers, Kitchen, 2026-12-01)
+- [ ] #2541 dinosaurs leave bodies and eat their kills (Powers, Kitchen, 2026-12-01)
 - [ ] #2539 no dash while zoomed (Powers, 2026-12-01)
 - [ ] #2538 endermen drawn whole again (Powers, 2026-12-01)
 - [ ] #2537 emergency priorities - danger first, family first, guards by temper (Kingdoms, 2026-12-01)
@@ -76,13 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2484 Hunter's Road 5 models: trolls, burrow-imps, the frost giant and the frost anchor (Kingdoms, Kitchen, 2026-12-01)
 - [ ] #2483 Black Panther k2 - Warlocks pact with demons (Kingdoms, 2026-12-01)
 - [ ] #2482 A dead villager's made arm, scouter or wooden limb can be taken off its body (Kingdoms, Kitchen, 2026-12-01)
-- [ ] #2481 Mordhau-style push and pull in combat (Powers, Kingdoms, 2026-12-01)
-- [ ] #2480 NPCs jump, catch and climb walls like a player (Powers, Kingdoms, 2026-12-01)
-- [ ] #2479 Hunter's Road 8 models: art for bolts, crossbow, armour, blades, forge and the cyclebow (Powers, Kingdoms, 2026-12-01)
-- [ ] #2478 Diggers lay the body down while they dig (Kingdoms, Kitchen, 2026-12-01)
-- [ ] #2477 Claw marks on trees - bears and big cats rake gashes into trunks (Kingdoms, 2026-12-01)
-- [ ] #2476 Washing a rag: the bar never empties for nothing (Powers, Kingdoms, 2026-12-01)
-- …and 883 older ones.
+- …and 889 older ones.
 
 ## Health
 
