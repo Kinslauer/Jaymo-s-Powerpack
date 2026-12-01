@@ -30,9 +30,10 @@ import org.jspecify.annotations.Nullable;
 /**
  * The client half of {@link Hails}: while Powers' social lock (out of combat mode, a dot) holds someone the server says can
  * hear you, what you can say is listed to the left of the dot, the pick in white. The scroll wheel moves the pick (Powers hands
- * it the wheel then, {@code LockOnClient#softScroll}) and right click says it ({@code mixin.tweaks.HailUseMixin}). First on
- * the list, for one of MCA's folk, is what right click always did (talk, bow, introduce yourself), so a lock changes nothing
- * till you scroll. The dot turns amber, then red, as they grow tense with you ({@code LockOnClient#dotColour}). Kingdoms
+ * it the wheel then, {@code LockOnClient#softScroll}) and right click says it ({@code mixin.tweaks.HailUseMixin}), from as
+ * far off as {@link Hails#RANGE} (Andy: "the point is to be able to engage with villagers from a distance outside of talk
+ * range"). Greet is the first pick; last on the list, only within a plain right click's reach of one of MCA's folk, is what
+ * right click always did there (talk, bow, introduce yourself). The dot turns amber, then red, as they grow tense with you ({@code LockOnClient#dotColour}). Kingdoms
  * also tells Powers who a lock may stay social on ({@code LockOnClient#social}): people, its folk (raiders too, to get the
  * drop on), and anything not a monster.
  */
@@ -109,18 +110,28 @@ public final class HailsClient {
 		return e instanceof LivingEntity living && living.isAlive() ? living : null;
 	}
 
-	/** The list for {@code who}: the plain right click first (if it talks to them), then what the server offers. */
+	/**
+	 * The list for {@code who}: what the server offers, greeting first; then, only if they're within reach of a plain right
+	 * click that talks to them, that click (talk, bow, introduce yourself), last.
+	 */
 	private static List<Integer> options(LivingEntity who) {
 		List<Integer> list = new ArrayList<>();
-		if (Hails.talk(who) != null) {
-			list.add(TALK);
-		}
 		for (Act act : Act.values()) {
 			if ((offer.acts() & act.bit()) != 0) {
 				list.add(act.ordinal());
 			}
 		}
+		if (Hails.talk(who) != null && inReach(who)) {
+			list.add(TALK);
+		}
 		return list;
+	}
+
+	/** {@code who} is near enough for a plain right click to reach them. */
+	private static boolean inReach(LivingEntity who) {
+		var player = Minecraft.getInstance().player;
+		double reach = player.entityInteractionRange();
+		return who.getBoundingBox().distanceToSqr(player.getEyePosition()) <= reach * reach;
 	}
 
 	/** The pick for {@code who}: the top of the list on a fresh lock, or when what was picked is gone. */

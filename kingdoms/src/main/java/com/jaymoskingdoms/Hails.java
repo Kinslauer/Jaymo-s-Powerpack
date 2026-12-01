@@ -44,7 +44,8 @@ import org.jspecify.annotations.Nullable;
  * <p>
  * Out of combat mode Powers' lock-on is the social lock (a dot, {@code LockOnClient#soft}). Held on a humanoid within
  * {@link #RANGE}, the client lists what you can say beside the dot ({@code client.HailsClient}: the scroll wheel picks, right
- * click says it; first on the list, for someone you can talk to, is the usual right click). The server says which of
+ * click says it, from well outside talking reach; within reach of one you can talk to, the usual right click is last on the
+ * list). The server says which of
  * {@link Act} fit ({@link Offer}): you say your line in a bubble over your head, and a moment later ({@link #REPLY_TICKS})
  * they answer in their own manner ({@link Temperaments}), over theirs.
  * <p>
@@ -254,7 +255,7 @@ public final class Hails {
 	}
 
 	/**
-	 * What a plain right click does to {@code person}, first on the client's list so it stays the click it was (as
+	 * What a plain right click does to {@code person}, last on the client's list when they're within its reach (as
 	 * {@link ContextLines} has it): "talk" to one you know, "bow" to a ruler you don't, "introduce" yourself to anyone else of
 	 * MCA's; null for anyone right click doesn't talk to. Either side.
 	 */
