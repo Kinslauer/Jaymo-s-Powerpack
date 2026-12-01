@@ -1,82 +1,37 @@
 ---
-updated: 2026-11-29 06:32
+updated: 2026-12-01 12:03
 ---
 # Open PRs
 
-15 open, as of 2026-11-29 06:32. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+6 open, as of 2026-12-01 12:03. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
-## [#2209](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2209) Structures 1: siege camps spawn in groups; muster period; supply-dependent sieges; victor takes all
-- **Branch:** `claude/structures-1-siege-camps` · **Updated:** 2026-11-27 (2 days ago)
+## [#2461](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2461) Hunter's Road 10: the Hunter's signs
+- **Branch:** `claude/project-thread-oiiwvx-hr10` · **Updated:** 2026-12-01 (today)
 - **Checks:** ✅ 5 passed
 - **Agent:** no agent note
 
-## [#2216](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2216) Structures 5: faction table and relations
-- **Branch:** `claude/structures-5-faction-table` · **Updated:** 2026-11-27 (2 days ago)
+## [#2463](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2463) Ragdolls that weigh like bodies and don't pass through themselves; less blood over the gore
+- **Branch:** `claude/project-thread-l8mars` · **Updated:** 2026-12-01 (today)
 - **Checks:** ✅ 5 passed
 - **Agent:** no agent note
 
-## [#2217](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2217) Structures 6: stable, mine and farm (Kingdoms)
-- **Branch:** `claude/structures-6-stable-mine-farm` · **Updated:** 2026-11-27 (2 days ago)
+## [#2464](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2464) Black Panther r1: Rig Forge tiers and the Rig stand
+- **Branch:** `claude/project-thread-01eac9-r1` · **Updated:** 2026-12-01 (today)
 - **Checks:** ✅ 5 passed
 - **Agent:** no agent note
 
-## [#2245](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2245) Hollow captains: 12 per player, own ladders, intersecting captains
-- **Branch:** `claude/hollow-captains-fix` · **Updated:** 2026-11-27 (2 days ago)
-- **Checks:** ❌ failing: Build Kingdoms
+## [#2465](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2465) Hunter's Road 5 models: trolls, burrow-imps and the frost giant
+- **Branch:** `claude/project-thread-oiiwvx-hr5-models` · **Updated:** 2026-12-01 (today)
+- **Checks:** ⏳ 1 of 4 running
 - **Agent:** no agent note
 
-## [#2248](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2248) Let changelings mimic players' voices while stalking
-- **Branch:** `t3/changeling-voice-mimic` · **Updated:** 2026-11-26 (2 days ago)
-- **Checks:** ✅ 5 passed
+## [#2466](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2466) Hunter's Road 9: contracts, cursed people, the hunter's welcome, and places
+- **Branch:** `claude/project-thread-oiiwvx-hr9` · **Updated:** 2026-12-01 (today)
+- **Checks:** ⏳ 1 of 4 running
 - **Agent:** no agent note
 
-## [#2249](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2249) docs: plan underground Stoneborn holds and goblin villages
-- **Branch:** `codex/underground-settlements-plan` · **Updated:** 2026-11-26 (2 days ago)
-- **Checks:** ✅ 5 passed
-- **Agent:** no agent note
-
-## [#2250](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2250) Allow rare mainland villages and surface structures on Mohknee (structures-4-mohknee PR 1)
-- **Branch:** `t3/mohknee-rare-structure-starts` · **Updated:** 2026-11-26 (2 days ago)
-- **Checks:** ✅ 5 passed
-- **Agent:** no agent note
-
-## [#2251](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2251) Blood Awakening per-blood upgrades, Patch 1 (Plain, Mountain & Elemental/Sky)
-- **Branch:** `t3/blood-awakening-per-blood-patch-1` · **Updated:** 2026-11-26 (2 days ago)
-- **Checks:** ✅ 5 passed
-- **Agent:** no agent note
-
-## [#2259](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2259) Small Armies Picks: plan doc (4 rows)
-- **Branch:** `claude/small-armies-picks` · **Updated:** 2026-11-27 (2 days ago)
-- **Checks:** ✅ 5 passed
-- **Agent:** no agent note
-
-## [#2280](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2280) Hand of God: Celestial Hold and Celestial Turn
-- **Branch:** `claude/small-armies-picks-4` · **Updated:** 2026-11-27 (2 days ago)
-- **Checks:** ✅ 5 passed
-- **Agent:** no agent note
-
-## [#2332](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2332) feat: add corpse-eater models (grave_gnawer, bloated_dead, grave_brute, bone_burrower)
-- **Branch:** `claude/hunters-road-3-models` · **Updated:** 2026-11-27 (1 day ago)
-- **Checks:** ❌ failing: Change notes, libs jars, item models
-- **Agent:** no agent note
-
-## [#2361](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2361) block-choice-box: Remove cooking blocks from Carry On no-lift and add choice box
-- **Branch:** `claude/block-choice-box` · **Updated:** 2026-11-28 (today)
-- **Checks:** ✅ 5 passed
-- **Agent:** no agent note
-
-## [#2372](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2372) Carrying a block, both arms hold it up
-- **Branch:** `carry-block-arms` · **Updated:** 2026-11-29 (today)
-- **Checks:** ✅ 5 passed
-- **Agent:** no agent note
-
-## [#2373](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2373) Combo Clash: softer finisher, dashes cancel, Z Fighter moves in the 4-hit string
-- **Branch:** `claude/combo-clash-string-rework` · **Updated:** 2026-11-29 (today)
-- **Checks:** ✅ 5 passed
-- **Agent:** no agent note
-
-## [#2374](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2374) Z Fighter: X screen no longer crashes on the Strike stat
-- **Branch:** `fix/zfighter-training-strike-crash` · **Updated:** 2026-11-29 (today)
-- **Checks:** ✅ 5 passed
+## [#2467](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2467) Black Panther p2: the demon lord's throne
+- **Branch:** `claude/project-thread-01eac9-p2` · **Updated:** 2026-12-01 (today)
+- **Checks:** ⏳ 2 of 4 running
 - **Agent:** no agent note

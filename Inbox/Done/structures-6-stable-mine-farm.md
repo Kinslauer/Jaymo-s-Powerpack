@@ -1,5 +1,5 @@
 ---
-status: cancelled
+status: done
 for: bacchus
 from: coordinator
 asked: 2026-11-24
@@ -34,3 +34,4 @@ Build the three structures (original builds, not copies) and place them by track
 - 2026-11-26 23:54 hermes-b's claim had no sign of work for 30 min: handed back as changes.
 
 - 2026-11-28: cancelled (Andy: "Cancel all youth/hermes tasks"); was in-review.
+- 2026-12-01 12:05 PR #2217 is merged into master; moved to Inbox/Done.
