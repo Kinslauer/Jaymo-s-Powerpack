@@ -19306,3 +19306,8 @@ Factions now belong to a people — Human, Nonhuman, Bandit, Pirate, Greenskin, 
 - **Ships**: a crew's weapons stowed at sea (`Crewmen.STOWED`) show on their bodies the same way.
 - **Taking them**: disarming a downed body takes its put-by and stowed weapons; they drop with its gear when it dies (into the corpse's loot).
 - Built; not played.
+
+## 0.14.92 (2026-12-01): Carrion birds scatter and circle (#2475)
+
+- **Carrion birds scatter**: crows, vultures and eagles take to the air, up and away, when a person or a monster they can see comes within 12 blocks, wherever they are. Players, villagers and other folk, illagers, witches, piglins, traders and any hostile mob count; someone downed doesn't. A crow still lets a friend near, or someone holding out seeds or meat.
+- **They circle the dead instead of landing**: birds drawn to a body lying out now wheel round it high up (12 to 16 blocks, each on its own ring) for as long as it lies there, instead of hanging in one spot in the air or landing beside it. Anyone standing at the body is below their reach, so they keep circling overhead.
