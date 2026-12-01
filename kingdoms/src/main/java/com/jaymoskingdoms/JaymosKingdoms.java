@@ -89,6 +89,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		VillageStyles.register();
 		RoadOutposts.register();
 		Outliers.register();
+		Contracts.register();
 		CampExtras.register();
 		// 0.7.101: the hidden blade (Stealth 5), its leap and the Crippled status
 		HiddenBlade.register();

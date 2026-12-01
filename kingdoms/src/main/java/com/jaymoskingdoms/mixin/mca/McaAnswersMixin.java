@@ -114,6 +114,10 @@ abstract class McaAnswersMixin {
 			// (Andy, 2026-11-24) only a newborn Rubber-folk asks to be shown the way
 			cir.getReturnValue().remove(com.jaymoskingdoms.RubberNewborns.ANSWER);
 		}
+		if ("main".equals(name) && !com.jaymoskingdoms.HuntTalk.canAsk(player, villager)) {
+			// (Hunter's Road) only while a monster contract has something to ask of them
+			cir.getReturnValue().remove(com.jaymoskingdoms.HuntTalk.ANSWER);
+		}
 		if ("main".equals(name) && !com.jaymoskingdoms.Banks.canAsk(villager)) {
 			// (Andy, 2026-11-23) a money-changer at a bank's counter
 			cir.getReturnValue().remove(com.jaymoskingdoms.Banks.ANSWER);
