@@ -5,6 +5,7 @@
 	"client": [
 		"VertexBufferGrowthMixin",
 		"HalcyonCarryMixin",
+		"CloudFloorMixin",
 		"ByteBufferBuilderAccessor",
 		"StagedVertexBufferAccessor",
 		"SharedBufferLeakMixin",
