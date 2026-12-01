@@ -41,10 +41,12 @@ public final class HuntTalk {
 	}
 
 	/** Which contract of {@code player}'s {@code who} speaks to, and how. */
-	private record Pick(Quest q, int mode) {
+	private record Pick(@Nullable Quest q, int mode) {
 	}
 
-	private static final int ASKING = 0, POSTER = 1, PERSON = 2;
+	private static final int ASKING = 0, POSTER = 1, PERSON = 2, SCHOLAR = 3, WATCH = 4, GUILD = 5, TRAVELLER = 6;
+	/** How many lines the expelled alchemist has ({@code hunt.jaymoskingdoms.alchemist.*}). */
+	static final int SCHOLAR_LINES = 3;
 
 	private static @Nullable Pick relevant(ServerPlayer player, LivingEntity who) {
 		if (!(player.level() instanceof ServerLevel level) || who.level().isClientSide()) {
@@ -69,6 +71,18 @@ public final class HuntTalk {
 				}
 			}
 		}
+		if (who.entityTags().contains(HunterPlaces.ALCHEMIST_TAG)) {
+			return new Pick(null, SCHOLAR);
+		}
+		if (who.entityTags().contains(HunterPlaces.WATCH_TAG)) {
+			return new Pick(null, WATCH);
+		}
+		if (GuildHall.is(who)) {
+			return new Pick(null, GUILD);
+		}
+		if (ChangedHunters.is(who)) {
+			return new Pick(null, TRAVELLER);
+		}
 		return null;
 	}
 
@@ -85,8 +99,31 @@ public final class HuntTalk {
 		switch (p.mode()) {
 			case ASKING -> ask(level, player, who, p.q());
 			case POSTER -> poster(level, player, who, p.q());
-			default -> person(level, player, who, p.q());
+			case PERSON -> person(level, player, who, p.q());
+			case SCHOLAR -> scholar(level, player, who);
+			case WATCH -> watch(level, player, who);
+			case GUILD -> GuildHall.talk(level, player, who);
+			default -> ChangedHunters.talk(level, player, who);
 		}
+	}
+
+	// ---- the places of Hunter's Road ---------------------------------------------------------------------------------------
+
+	/** The expelled alchemist: why he was cast out, and where he keeps what he wrote (said in bubbles). */
+	private static void scholar(ServerLevel level, ServerPlayer player, LivingEntity who) {
+		Speech.tell(level, who, player, Component.translatable("hunt.jaymoskingdoms.alchemist." + level.getRandom().nextInt(SCHOLAR_LINES)), Speech.WHITE);
+	}
+
+	/** A watchtower's hunter: pick a kind of monster, and be told what one you have met of it fears. */
+	private static void watch(ServerLevel level, ServerPlayer player, LivingEntity who) {
+		List<Menus.Choice> choices = new ArrayList<>();
+		for (String kind : MonsterKinds.ALL) {
+			choices.add(Menus.Choice.of(Component.translatable("hunt.jaymoskingdoms.watch.kind." + kind), p -> {
+				boolean told = Bestiary.toldOfKind(p, kind);
+				Speech.tell(level, who, p, Component.translatable("hunt.jaymoskingdoms.watch." + (told ? "told" : "none")), told ? Speech.GOLD : Speech.WHITE);
+			}));
+		}
+		Menus.ask(player, who, Component.translatable("hunt.jaymoskingdoms.watch.hello." + level.getRandom().nextInt(3)), choices);
 	}
 
 	// ---- asking around ---------------------------------------------------------------------------------------------------

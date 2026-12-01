@@ -105,10 +105,12 @@ final class Contracts {
 			List.of("gravedigger", "buried"), 1, false),
 		new Lair("mire", List.of("jaymoskingdoms:river_wretch", "jaymoskingdoms:mire_hag", "minecraft:drowned"),
 			List.of("fisherman", "reedcutter"), 2, false),
-		new Lair("cabin", List.of("minecraft:villager"), List.of("woodsman", "pedlar"), 3, true)));
+		new Lair("cabin", List.of("minecraft:villager"), List.of("woodsman", "pedlar"), 3, true),
+		// (a changed hunter who went too far: ChangedHunters)
+		new Lair("camp", List.of("minecraft:villager"), List.of("hunter", "traveller"), 3, true)));
 
 	/** Who counts as a person (taken as a body of a villager) rather than stock. */
-	private static final List<String> PERSONS = List.of("shepherd", "gravedigger", "buried", "fisherman", "reedcutter", "woodsman", "pedlar");
+	private static final List<String> PERSONS = List.of("shepherd", "gravedigger", "buried", "fisherman", "reedcutter", "woodsman", "pedlar", "hunter", "traveller");
 
 	/** On the cursed person a contract hunts: the contract's id. Saved. */
 	static final AttachmentType<String> PERSON = AttachmentRegistry.create(JaymosKingdoms.id("contract_person"), builder -> builder.persistent(Codec.STRING));

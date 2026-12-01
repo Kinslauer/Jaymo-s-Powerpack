@@ -91,6 +91,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		Outliers.register();
 		Contracts.register();
 		HunterDread.register();
+		GuildHall.register();
+		ChangedHunters.register();
 		CampExtras.register();
 		// 0.7.101: the hidden blade (Stealth 5), its leap and the Crippled status
 		HiddenBlade.register();
@@ -518,6 +520,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		Tribes.register();
 		Pedlars.register();
 		Bestiary.register();
+		AlchemistJournal.register();
 		// (0.7.490) Hordes, Orc war journals: the journals orcs and goblins leave, the data books, the Lore Codex that keeps them
 		WarJournal.register();
 		LoreCodex.register();

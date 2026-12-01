@@ -17,6 +17,7 @@ import net.minecraft.world.level.block.Blocks;
  * flock drifts to the wood's edge, and whatever hunts the wood is drawn to it.</li>
  * <li><b>churchyard</b>: old stones with the earth heaped and dug under one. Why: what eats the dead goes where the dead are laid.</li>
  * <li><b>mire</b>: a rotted landing at a pool, a net torn on its posts. Why: whatever lives in the water takes who works at its edge.</li>
+ * <li><b>camp</b>: a hunter who went too far, camped ({@link HunterDesigns#camp}). Why: a changed hunter cannot go among people, and camps where the road does not pass.</li>
  * <li><b>cabin</b>: a woodsman's cabin gone quiet ({@link OutlyingDesigns#exileCabin}). Why: someone who must not be seen needs a roof the road does not pass.</li>
  * </ul>
  * Each faces the town it threatens. The troll holds (a later patch) add a design with {@link #design}.
@@ -30,6 +31,7 @@ final class ContractLairs {
 		DESIGNS.put("churchyard", ContractLairs::churchyard);
 		DESIGNS.put("mire", ContractLairs::mire);
 		DESIGNS.put("cabin", OutlyingDesigns::exileCabin);
+		DESIGNS.put("camp", HunterDesigns::camp);
 	}
 
 	private ContractLairs() {
@@ -70,6 +72,7 @@ final class ContractLairs {
 			case "churchyard" -> "what eats the dead goes where the dead are laid";
 			case "mire" -> "what lives in the water takes who works at its edge";
 			case "cabin" -> "someone who must not be seen needs a roof the road does not pass";
+			case "camp" -> "a hunter who took the craft too far cannot go among people, and camps where the road does not pass";
 			default -> "a hold chosen for what it keeps";
 		};
 	}
