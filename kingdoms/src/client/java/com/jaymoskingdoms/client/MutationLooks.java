@@ -7,6 +7,8 @@ import com.jaymoskingdoms.McaCompat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.player.PlayerModel;
@@ -38,7 +40,16 @@ public final class MutationLooks {
 	/** The glow's slow pulse: ticks to a full breath, and the dimmest share of the glow. */
 	static final float PULSE_TICKS = 70.0F, PULSE_LOW = 0.55F;
 
+	/** On a render state: the mutation and step to draw, {@code step | kind << 2}, or null for none. */
+	static final RenderStateDataKey<Integer> KEY = RenderStateDataKey.create(() -> "jaymoskingdoms:mutation_look");
+
 	private MutationLooks() {
+	}
+
+	/** From the living renderer's extractRenderState: the body's mutation, from its synced state. */
+	public static void extract(LivingEntity entity, LivingEntityRenderState state) {
+		Kind kind = Mutagens.kind(entity);
+		state.setData(KEY, kind == null ? null : Mutagens.step(entity) | kind.ordinal() << 2);
 	}
 
 	private static Identifier tex(Kind kind, String name) {
@@ -80,15 +91,12 @@ public final class MutationLooks {
 		@Override
 		@SuppressWarnings("unchecked")
 		public void submit(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, S state, float yRot, float xRot) {
-			Minecraft minecraft = Minecraft.getInstance();
-			if (state.isInvisible || minecraft.level == null || PowersCover.face(state) || !(minecraft.level.getEntity(state.id) instanceof LivingEntity entity)) {
+			Integer code = state.getData(KEY);
+			if (code == null || (code & 3) == 0 || state.isInvisible || PowersCover.face(state)) {
 				return;
 			}
-			Kind kind = Mutagens.kind(entity);
-			int step = Mutagens.step(entity);
-			if (kind == null || step == 0) {
-				return;
-			}
+			Kind kind = Kind.values()[code >> 2];
+			int step = code & 3;
 			HumanoidModel<S> model = this.getParentModel();
 			HumanoidModel<S> marks = model, glowing = model;
 			if (McaCompat.LOADED) {
@@ -106,7 +114,7 @@ public final class MutationLooks {
 				}
 			}
 			int i = kind.ordinal();
-			float breath = 0.5F + 0.5F * Mth.sin((state.ageInTicks + entity.getId() * 11) * Mth.TWO_PI / PULSE_TICKS);
+			float breath = 0.5F + 0.5F * Mth.sin((state.ageInTicks + (code >> 2) * 11) * Mth.TWO_PI / PULSE_TICKS);
 			int g = Math.round(255 * (PULSE_LOW + (1.0F - PULSE_LOW) * breath));
 			int tint = 0xFF000000 | g << 16 | g << 8 | g;
 			collector.order(1).submitModel(marks, state, poseStack, RenderTypes.entityTranslucent(SKIN[i][step]), lightCoords, OverlayTexture.NO_OVERLAY, -1, null,
