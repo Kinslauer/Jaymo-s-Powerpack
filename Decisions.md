@@ -1291,3 +1291,4 @@ Andy: "Merge" (PR #2177, The Last Lantern). Includes its required written-start 
 - 2026-11-30 (Andy, look and feel plan): asked who takes patch 0's screenshots and clips (docs/LookAndFeel-Plan.md), "I'll take them". Checklist: docs/LookAndFeel-Shots.md. The plan's other seven questions are still open.
 
 - 2026-11-30 (Andy): "i need every list you send me to be tickable". Applies to every list an agent sends him: a tickable page with saved ticks and notes, not chat bullets or a markdown checklist.
+- 2026-12-01 (Andy, cloud Claude, structures-4-mohknee after PR #2418): "approved" for the three lore paragraphs "Red ironstone and the hill tribes", "The band that crossed" and "Those who went east"; their (new) marks are off.
