@@ -100,6 +100,22 @@
 		{
 			"id": "minecraft:giant",
 			"required": false
+		},
+		{
+			"id": "graveyard:ghoul",
+			"required": false
+		},
+		{
+			"id": "graveyard:revenant",
+			"required": false
+		},
+		{
+			"id": "graveyard:corrupted_vindicator",
+			"required": false
+		},
+		{
+			"id": "graveyard:corrupted_pillager",
+			"required": false
 		}
 	]
 }

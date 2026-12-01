@@ -328,6 +328,29 @@ public final class RagdollPose {
 		}
 	}
 
+	/** The names a GeckoLib body's bones go by for each humanoid limb ({@link #HUMANOID}). */
+	private static final String[][] GEO_BONES = {{"head", "Head"}, {"right_arm", "rightArm", "RightArm"}, {"left_arm", "leftArm", "LeftArm"},
+		{"right_leg", "rightLeg", "RightLeg"}, {"left_leg", "leftLeg", "LeftLeg"}};
+
+	/**
+	 * A GeckoLib body's limbs follow the physics too, if it's built like a person and has bones by these names (they turn
+	 * the other way about x and y from the game's parts). Its animation goes no further.
+	 */
+	public static void geo(com.geckolib.renderer.base.RenderPassInfo<?> info) {
+		RagdollPose pose = (Object) info.renderState() instanceof EntityRenderState state ? state.getData(KEY) : null;
+		if (pose == null || pose.shape != RagdollRig.Shape.HUMANOID) {
+			return;
+		}
+		info.addBoneUpdater((pass, bones) -> {
+			for (int l = 0; l < pose.limbs.length && l < GEO_BONES.length; l++) {
+				float x = -pose.angles[l * 3], y = -pose.angles[l * 3 + 1], z = pose.angles[l * 3 + 2];
+				for (String name : GEO_BONES[l]) {
+					bones.ifPresent(name, bone -> bone.setRotation(x, y, z).setTranslation(0.0F, 0.0F, 0.0F));
+				}
+			}
+		});
+	}
+
 	private void pose(ModelPart root) {
 		if (root.hasChild("body")) {
 			// the torso is the whole model's turn: its own animation (crouching, breathing) is undone

@@ -12,8 +12,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * A GeckoLib mob lying limp (see LimpMobs) is laid on its ragdoll as a whole, in place of GeckoLib's own turn (its
- * bones aren't the model parts the ragdoll bends, so its limbs stay as its animation has them).
+ * A GeckoLib mob lying limp (see LimpMobs) is laid on its ragdoll as a whole, in place of GeckoLib's own turn. Built like
+ * a person, its limbs follow the physics too, limp or a corpse (RagdollPose#geo).
  */
 @Mixin(GeoEntityRenderer.class)
 abstract class GeoLimpMobMixin {
@@ -21,6 +21,11 @@ abstract class GeoLimpMobMixin {
 		at = @At("TAIL"))
 	private void jaymoskitchen$limpState(Entity entity, EntityRenderState state, float partialTicks, CallbackInfo ci) {
 		LimpMobs.extract(entity, state, partialTicks);
+	}
+
+	@Inject(method = "adjustRenderPose(Lcom/geckolib/renderer/base/RenderPassInfo;)V", at = @At("TAIL"))
+	private void jaymoskitchen$limbs(RenderPassInfo<?> info, CallbackInfo ci) {
+		com.jaymoskitchen.client.ragdoll.RagdollPose.geo(info);
 	}
 
 	@Inject(method = "applyRotations", at = @At("HEAD"), cancellable = true)
