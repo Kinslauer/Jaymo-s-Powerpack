@@ -32,6 +32,8 @@ final class ZFighterSpaceArt {
 			case ZFighterSpace.CINDER -> new Look(0xFF3A2A26, 0xFFFF7A1E, 30, 0xFF120A08);
 			case ZFighterSpace.VERDANT -> new Look(0xFF4FB84A, 0xFF2D7A2E, 45, 0xFF0E2A10);
 			case ZFighterSpace.GIANT -> new Look(0xFF5A8FDA, 0xFF3563B0, 50, 0xFF0C1A38);
+			// the Black Reef: black living stone veined with bone
+			case ZFighterSpace.REEF -> new Look(0xFF16131A, 0xFFD8D0C0, 14, 0xFF040306);
 			default -> new Look(0xFF606060, 0xFF404040, 20, 0xFF101010);
 		};
 	}

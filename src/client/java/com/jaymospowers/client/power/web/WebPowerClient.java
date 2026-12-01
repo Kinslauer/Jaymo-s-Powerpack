@@ -47,6 +47,8 @@ public final class WebPowerClient implements PowerClient {
 
 	/** Called once from {@link com.jaymospowers.client.JaymosPowersClient}: renderers, client packets, the PowerClient. */
 	public static void init() {
+		// (Black Panther port, row B7) the Black Reef's drakes
+		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.jaymospowers.power.web.ReefWorld.DRAKE, ReefDrakeRenderer::new);
 		WebCutClient.register();
 		WebFistsClient.register();
 		WebBruteClient.register();

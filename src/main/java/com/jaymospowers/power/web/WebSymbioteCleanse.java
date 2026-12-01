@@ -90,6 +90,9 @@ public final class WebSymbioteCleanse {
 				if (WebHiveBoss.is(mob)) {
 					// a hive's risen red one can't be torn out of the body it raised: it reels
 					WebHiveBoss.washed(level, mob);
+				} else if (ReefKing.is(mob)) {
+					// nor can the Reef King be torn out of the body it has worn so long
+					ReefKing.washed(level, mob);
 				} else if (WebInhabit.isHost(mob)) {
 					WebInhabit.reject(level, mob);
 				} else if (WebBehemoth.isHost(mob)) {

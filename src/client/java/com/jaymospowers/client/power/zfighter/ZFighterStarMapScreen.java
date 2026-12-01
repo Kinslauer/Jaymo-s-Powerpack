@@ -58,9 +58,11 @@ public class ZFighterStarMapScreen extends Screen {
 	private static final float GIANT_SIZE = 9.0F, GIANT_MOON_ORBIT = 15.0F, GIANT_MOON_SPEED = 1.5F;
 	/** The Hollow (the black hole past the outer worlds): where it hangs off the sun (pixels) and its size. No pod flies to it. */
 	private static final float HOLLOW_X = -80.0F, HOLLOW_Y = 78.0F, HOLLOW_SIZE = 5.0F;
+	/** The Black Reef, still, out past the Hollow in the far corner (pixels off the sun), and its size. */
+	private static final float REEF_X = -66.0F, REEF_Y = 90.0F, REEF_SIZE = 6.0F;
 	/** The map's order of worlds: Home first, then the destinations (the future left off). */
 	private static final int[] BODIES = {ZFighterSpace.HOME_INDEX, ZFighterSpace.CINDER, ZFighterSpace.MOON, ZFighterSpace.RUSTFALL, ZFighterSpace.GLACIA,
-		ZFighterSpace.GIANT, ZFighterSpace.VERDANT, ZFighterSpace.MAW};
+		ZFighterSpace.GIANT, ZFighterSpace.VERDANT, ZFighterSpace.MAW, ZFighterSpace.REEF};
 
 	private final int fuel;
 	/** The tank's size, the return stages packed, the pod's class, the worlds with a remembered landing, and whether the next landing is to be somewhere new. */
@@ -140,6 +142,9 @@ public class ZFighterStarMapScreen extends Screen {
 		float cx = 6 + MAP / 2.0F, cy = UiStyle.HEADER + MAP / 2.0F;
 		if (index == ZFighterSpace.MAW) {
 			return new float[] {cx + 78, cy - 76, ORBITS[ZFighterSpace.MAW][1]};
+		}
+		if (index == ZFighterSpace.REEF) {
+			return new float[] {cx + REEF_X, cy + REEF_Y, REEF_SIZE};
 		}
 		float[] home = place(HOME_ORBIT, cx, cy);
 		if (index == ZFighterSpace.HOME_INDEX) {

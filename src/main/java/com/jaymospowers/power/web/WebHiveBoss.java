@@ -464,6 +464,8 @@ public final class WebHiveBoss {
 			WebInhabit.loosen(level, boss);
 		}
 		WebHive.bossBeaten(level, heart);
+		// (Black Panther port, row B7) the beaten heart remembers the way home: the Black Reef goes on near players' star maps
+		ReefWorld.chartAround(level, boss.position());
 		BlockPos feet = boss.blockPosition();
 		for (BlockPos p : new BlockPos[] {feet, feet.north(), feet.south(), feet.east(), feet.west(), feet.above()}) {
 			if (WebPower.RED_GOO != null && level.getBlockState(p).isAir() && level.getBlockState(p.below()).isSolid()) {

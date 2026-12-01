@@ -1,0 +1,18 @@
+{
+	"space.jaymospowers.dest.reef": "The Black Reef",
+	"space.jaymospowers.dest.reef.light": "faint black-red light",
+	"space.jaymospowers.reef.gravity": "Gravity: like home's",
+	"space.jaymospowers.reef.about": "Far out past the Hollow, a world with no air under it. The ground is black and warm, and great bones stand up out of it: ribs arched over the plains, spires where nothing built them. Things fly over it.",
+	"block.jaymospowers.reef_bone": "Reef Bone",
+	"item.jaymospowers.reef_drake_scale": "Reef Drake Scale",
+	"item.jaymospowers.rebreather": "Rebreather",
+	"item.jaymospowers.rebreather.tooltip": "Worn on the head. The longest air there is; it never tears.",
+	"item.jaymospowers.living_blade": "Living Blade",
+	"item.jaymospowers.living_blade.desc": "Keener for every life it takes. Don't let it go hungry.",
+	"item.jaymospowers.living_blade.fed": "Fed: %s of %s",
+	"entity.jaymospowers.reef_drake": "Reef Drake",
+	"boss.jaymospowers.reef_king": "The Reef King",
+	"message.jaymospowers.reef.charted": "A far world has appeared on your pod's star map.",
+	"message.jaymospowers.living_blade.dull": "The blade grows dull in your hand. It is hungry.",
+	"message.jaymospowers.living_blade.bite": "The blade bites the hand that holds it."
+}
