@@ -10,7 +10,17 @@
         ],
         "model": {
           "type": "minecraft:model",
-          "model": "jaymospowers:item/armory/heavy_crossbow_spanned"
+          "model": "jaymospowers:item/hunters_gear/hunters_crossbow_spanned",
+          "tints": [
+            {
+              "type": "minecraft:dye",
+              "default": -6265536
+            },
+            {
+              "type": "minecraft:constant",
+              "value": -1
+            }
+          ]
         }
       }
     ],
@@ -19,7 +29,17 @@
       "property": "minecraft:using_item",
       "on_false": {
         "type": "minecraft:model",
-        "model": "jaymospowers:item/armory/heavy_crossbow"
+        "model": "jaymospowers:item/hunters_gear/hunters_crossbow",
+        "tints": [
+          {
+            "type": "minecraft:dye",
+            "default": -6265536
+          },
+          {
+            "type": "minecraft:constant",
+            "value": -1
+          }
+        ]
       },
       "on_true": {
         "type": "minecraft:range_dispatch",
@@ -30,20 +50,50 @@
             "threshold": 0.4,
             "model": {
               "type": "minecraft:model",
-              "model": "jaymospowers:item/armory/heavy_crossbow_winding_1"
+              "model": "jaymospowers:item/hunters_gear/hunters_crossbow_winding_1",
+              "tints": [
+                {
+                  "type": "minecraft:dye",
+                  "default": -6265536
+                },
+                {
+                  "type": "minecraft:constant",
+                  "value": -1
+                }
+              ]
             }
           },
           {
             "threshold": 0.8,
             "model": {
               "type": "minecraft:model",
-              "model": "jaymospowers:item/armory/heavy_crossbow_winding_2"
+              "model": "jaymospowers:item/hunters_gear/hunters_crossbow_winding_2",
+              "tints": [
+                {
+                  "type": "minecraft:dye",
+                  "default": -6265536
+                },
+                {
+                  "type": "minecraft:constant",
+                  "value": -1
+                }
+              ]
             }
           }
         ],
         "fallback": {
           "type": "minecraft:model",
-          "model": "jaymospowers:item/armory/heavy_crossbow_winding_0"
+          "model": "jaymospowers:item/hunters_gear/hunters_crossbow_winding_0",
+          "tints": [
+            {
+              "type": "minecraft:dye",
+              "default": -6265536
+            },
+            {
+              "type": "minecraft:constant",
+              "value": -1
+            }
+          ]
         }
       }
     }
