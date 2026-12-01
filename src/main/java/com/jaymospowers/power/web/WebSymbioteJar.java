@@ -96,6 +96,7 @@ public final class WebSymbioteJar {
 			jar(WebSymbioteStrain.BLACK.id(), WebSymbiote.BOND_MAX / 2, WebSymbiote.SATIETY_MAX, "")));
 		// a glass bottle, used on a stunned host
 		UseItemCallback.EVENT.register((player, level, hand) -> pour(player, level, hand));
+		WebSymbioteCanister.register();
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (!STUNNED.isEmpty()) {
 				for (ServerPlayer player : server.getPlayerList().getPlayers()) {
@@ -196,8 +197,8 @@ public final class WebSymbioteJar {
 		return InteractionResult.SUCCESS;
 	}
 
-	/** The jar used on yourself: the symbiote goes back in, if you have none. */
-	private static InteractionResult letIn(ServerPlayer player, ItemStack stack) {
+	/** The jar (or a sealed canister) used on yourself: the symbiote goes back in, if you have none, and {@code empty} is left in your hand. */
+	static InteractionResult letIn(ServerPlayer player, ItemStack stack, ItemStack empty) {
 		Jarred jarred = stack.get(JARRED);
 		if (jarred == null || WebSymbiote.isBonded(player)) {
 			return InteractionResult.PASS;
@@ -214,9 +215,8 @@ public final class WebSymbioteJar {
 		}
 		WebSymbiote.whisper(player, (keeper ? "jar.back.keeper." : "jar.back.stranger.") + (1 + player.getRandom().nextInt(LINES)));
 		stack.shrink(1);
-		ItemStack bottle = new ItemStack(Items.GLASS_BOTTLE);
-		if (!player.getInventory().add(bottle)) {
-			player.drop(bottle, false, net.minecraft.util.Prediction.SERVER_ONLY);
+		if (!player.getInventory().add(empty)) {
+			player.drop(empty, false, net.minecraft.util.Prediction.SERVER_ONLY);
 		}
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BOTTLE_EMPTY, SoundSource.PLAYERS, 1.0F, 0.6F);
 		return InteractionResult.SUCCESS;
@@ -231,7 +231,7 @@ public final class WebSymbioteJar {
 		@Override
 		public InteractionResult use(Level level, Player player, InteractionHand hand) {
 			if (player instanceof ServerPlayer server) {
-				return letIn(server, player.getItemInHand(hand));
+				return letIn(server, player.getItemInHand(hand), new ItemStack(Items.GLASS_BOTTLE));
 			}
 			return InteractionResult.SUCCESS;
 		}
