@@ -139,7 +139,7 @@ final class DarktideHud {
 			// C held: the Maelstrom
 			chips.add(new Chip(Items.DARK_PRISMARINE, DarktideState.MAELSTROM, c, true, false));
 		} else if (drowned) {
-			chips.add(new Chip(Items.PUFFERFISH, DarktideState.DROWN, c, true, false));
+			chips.add(new Chip(Items.PUFFERFISH, DarktideState.DROWN, c, Mastery.unlocked(player) >= Mastery.ALL, false));
 		}
 		return chips;
 	}

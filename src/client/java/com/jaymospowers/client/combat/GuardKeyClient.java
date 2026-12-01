@@ -54,6 +54,14 @@ public final class GuardKeyClient {
 			while (k != null && k.consumeClick()) {
 				presses++;
 			}
+			// (Andy, 2026-11-30: "darktide are unable to block with their conjured weapon") vanilla's swap-hands left or put back
+			// on the guard's key: it would swap the weapon out of the hand that guards (the blade of dark water is gone then)
+			KeyMapping swap = minecraft.options.keySwapOffhand;
+			if (k != null && !k.isUnbound() && swap.same(k)) {
+				while (swap.consumeClick()) {
+					// the guard's
+				}
+			}
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(GuardKeyClient::tick);
 		ClientPlayConnectionEvents.JOIN.register((handler, sender, minecraft) -> {

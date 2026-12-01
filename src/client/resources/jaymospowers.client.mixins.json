@@ -103,6 +103,7 @@
 		"DismemberLivingEntityRendererMixin",
 		"DismemberModelFeatureRendererMixin",
 		"DismemberGeoEntityRendererMixin",
+		"DownedGeoEntityRendererMixin",
 		"DownedLivingEntityRendererMixin",
 		"DownedModelFeatureRendererMixin",
 		"DownedKeysMixin",

@@ -70,6 +70,8 @@ final class DarktideTide {
 	static final double HARVEST_REACH = 5.0;
 	static final int HARVEST_TICKS = 30;
 	static final int MAX_SHADOWS = 15, MAX_RISEN = 3;
+	/** Before ascending, only this many may be up at once. */
+	static final int MAX_RISEN_FIRST = 1;
 	static final double RISE_REACH = 10.0;
 	/** (0.16.24) The films (ticks): pushing in on a shadow as it rises, and on a drowning as it opens. */
 	static final int RISE_FILM_TICKS = 36, DROWN_FILM_TICKS = 30;
@@ -119,6 +121,10 @@ final class DarktideTide {
 		DarktideLive live = DarktidePower.live(player);
 		if (!ascended) {
 			if (down && corrupted) {
+				if (!drownOpen(player)) {
+					player.sendOverlayMessage(Component.translatable("message.jaymospowers.darktide.drown_locked").withStyle(ChatFormatting.DARK_AQUA, ChatFormatting.ITALIC));
+					return;
+				}
 				drownKey(player, true);
 			}
 			return;
@@ -146,6 +152,19 @@ final class DarktideTide {
 		}
 	}
 
+	/**
+	 * Whether Drown answers (both sides): all four abilities unlocked. Darktide starts corrupted, so without this its
+	 * ultimate was there from the first minute (Andy, 2026-11-30: "gate it properly").
+	 */
+	public static boolean drownOpen(net.minecraft.world.entity.player.Player player) {
+		return com.jaymospowers.core.Mastery.unlocked(player) >= com.jaymospowers.core.Mastery.ALL;
+	}
+
+	/** How many risen shadows {@code player} may have at once. */
+	static int mostRisen(ServerPlayer player) {
+		return Fate.isAscended(player) ? MAX_RISEN : MAX_RISEN_FIRST;
+	}
+
 	/** C still down after {@link DarktideMaelstrom#HOLD_TICKS}: the Maelstrom. */
 	static void tickHold(ServerPlayer player, DarktideLive live) {
 		if (live.ultimateDown >= 0L && player.level().getGameTime() - live.ultimateDown >= DarktideMaelstrom.HOLD_TICKS) {
@@ -154,7 +173,11 @@ final class DarktideTide {
 		}
 	}
 
-	/** Z while corrupted (ascended or not): hold on a corpse to take its shadow. */
+	/**
+	 * Z while corrupted (ascended or not): hold on a corpse. Andy (2026-11-30): "allow the darktide to raise the corpses". A body
+	 * whose shadow a kill of yours already gave up gets up where it lies (that shadow goes back into it); so does any other,
+	 * before ascending, with none up yet. Otherwise its shadow is taken, to be raised later.
+	 */
 	static void modeKey(ServerPlayer player, boolean down) {
 		DarktideLive live = DarktidePower.live(player);
 		live.modeDown = down;
@@ -170,11 +193,17 @@ final class DarktideTide {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.darktide.no_corpse").withStyle(ChatFormatting.GRAY));
 			return;
 		}
-		if (DarktideSouls.taken(corpse)) {
+		boolean taken = DarktideSouls.taken(corpse);
+		EntityType<?> kind = KitchenCompat.freeCorpseOf(corpse);
+		if (taken && (kind == null || !DarktideState.save(player).shadows().contains(BuiltInRegistries.ENTITY_TYPE.getKey(kind).toString()))) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.darktide.shadow_gone").withStyle(ChatFormatting.GRAY));
 			return;
 		}
-		if (DarktideState.save(player).shadows().size() + risenShadows(player).size() >= MAX_SHADOWS) {
+		if (taken && risenShadows(player).size() >= mostRisen(player)) {
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.darktide.risen_full").withStyle(ChatFormatting.GRAY));
+			return;
+		}
+		if (!taken && DarktideState.save(player).shadows().size() + risenShadows(player).size() >= MAX_SHADOWS) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.darktide.shadows_full").withStyle(ChatFormatting.GRAY));
 			return;
 		}
@@ -470,18 +499,39 @@ final class DarktideTide {
 		if (t < HARVEST_TICKS) {
 			return;
 		}
+		boolean taken = DarktideSouls.taken(corpse);
+		List<String> shadows = DarktideState.mutable(DarktideState.save(player).shadows());
+		String plain = BuiltInRegistries.ENTITY_TYPE.getKey(type).toString();
+		boolean room = risenShadows(player).size() < mostRisen(player);
+		if (taken && (!room || !shadows.remove(plain))) {
+			// (its shadow was raised or lost while this went on)
+			player.sendOverlayMessage(Component.translatable(room ? "message.jaymospowers.darktide.shadow_gone" : "message.jaymospowers.darktide.risen_full")
+				.withStyle(ChatFormatting.GRAY));
+			live.harvesting = -1;
+			DarktideMove.clear(player);
+			return;
+		}
 		// the corpse crumbles; its shadow is yours
 		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SOUL_SAND.defaultBlockState()), from.x, from.y, from.z, 40,
 			corpse.getBbWidth() / 2.0, 0.3, corpse.getBbWidth() / 2.0, 0.1);
 		level.playSound(null, from.x, from.y, from.z, SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS, 1.0F, 0.7F);
+		BlockPos lay = corpse.blockPosition();
 		corpse.discard();
-		List<String> shadows = DarktideState.mutable(DarktideState.save(player).shadows());
 		// (0.11.103) a villager's shadow is the villager itself (its whole saved data), so the same one rises
 		String look = villagerLook(level, corpse, type);
-		shadows.add(look != null ? look : BuiltInRegistries.ENTITY_TYPE.getKey(type).toString());
+		String shadow = look != null && !taken ? look : plain;
+		boolean rises = taken || !Fate.isAscended(player) && room;
+		if (!rises) {
+			shadows.add(shadow);
+		}
 		player.setAttached(DarktideState.SAVE, DarktideState.save(player).withShadows(shadows));
 		live.harvesting = -1;
 		DarktideMove.clear(player);
+		if (rises) {
+			// it gets up where it lay
+			raiseOne(player, live, level, shadow, lay);
+			DarktideMove.play(player, DarktideMove.CAST, DarktideMove.CAST_TICKS, 4);
+		}
 	}
 
 	/** The corpse's look, if it was a villager's (vanilla or MCA) and the look kept its saved data; null otherwise. */

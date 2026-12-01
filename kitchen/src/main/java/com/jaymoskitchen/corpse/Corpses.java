@@ -48,6 +48,8 @@ import net.minecraft.world.level.storage.TagValueOutput;
  * {@link CorpseKind}). Registers the corpse entity, the carried-corpse item, the butcher block, and the tags.
  */
 public final class Corpses {
+	/** Mobs whose death is their own code (they never reach the game's) but leave a body all the same. */
+	public static final TagKey<EntityType<?>> OWN_DEATH = tag("own_death");
 	/** Mobs that die the vanilla way: bosses, slimes (they split), and so on. */
 	public static final TagKey<EntityType<?>> NO_CORPSE = tag("no_corpse");
 	public static final TagKey<EntityType<?>> ZOMBIE_CORPSES = tag("zombie_corpses");

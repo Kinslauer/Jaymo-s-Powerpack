@@ -406,6 +406,36 @@ public final class DownedPose {
 		}
 	}
 
+	/** The bones of a GeckoLib body built like a person, in {@link PoseBlend}'s order of parts (each by any of its names). */
+	private static final String[][] GEO_BONES = {{"head", "Head"}, {}, {"right_arm", "rightArm", "RightArm"}, {"left_arm", "leftArm", "LeftArm"},
+		{"right_leg", "rightLeg", "RightLeg"}, {"left_leg", "leftLeg", "LeftLeg"}};
+
+	/** A GeckoLib body's limbs, as it lies downed (its bones turn the other way about x and y from the game's parts). */
+	public static void geo(com.geckolib.renderer.base.RenderPassInfo<?> info) {
+		if (!((Object) info.renderState() instanceof LivingEntityRenderState living) || living.deathTime > 0.0F) {
+			return;
+		}
+		Down pose = living.getData(KEY);
+		if (pose == null || !pose.person()) {
+			return;
+		}
+		info.addBoneUpdater((pass, bones) -> {
+			ModelPart[] parts = new ModelPart[GEO_BONES.length];
+			for (int i = 0; i < parts.length; i++) {
+				parts[i] = new ModelPart(java.util.List.of(), java.util.Map.of());
+			}
+			PoseBlend.Frame f = new PoseBlend.Frame(parts);
+			pose(f, living, pose);
+			f.put(parts, 1.0F);
+			for (int i = 0; i < parts.length; i++) {
+				ModelPart part = parts[i];
+				for (String name : GEO_BONES[i]) {
+					bones.ifPresent(name, bone -> bone.setRotation(-part.xRot, -part.yRot, part.zRot));
+				}
+			}
+		});
+	}
+
 	/** The frame: crawling or lying, come with the fall (as it goes down the limbs go from standing to lying). */
 	private static void pose(PoseBlend.Frame f, LivingEntityRenderState living, Down pose) {
 		switch (pose.style()) {
