@@ -69,13 +69,85 @@ public final class SneakZoom {
 	}
 
 	/**
-	 * Alt is the zoom's just now, not a dash or a roll: Sneak is held with it, or a fishing line is out (Combo Clash's dash,
-	 * on the same key, holds off then; {@code ClientCombatMixin}).
+	 * Alt is the zoom's just now, not a dash or a roll: Sneak is held with it, a fishing line is out, or the view is zoomed
+	 * in already ({@link #zoomed}) (Combo Clash's dash, on the same key, holds off then; {@code ClientCombatMixin}).
 	 */
 	public static boolean ownsAlt() {
 		Minecraft minecraft = Minecraft.getInstance();
 		LocalPlayer player = minecraft.player;
-		return player != null && (sneakDown(minecraft) || lineOut(player));
+		return player != null && (sneakDown(minecraft) || lineOut(player) || zoomed(player));
+	}
+
+	/**
+	 * (Andy, 2026-12-01: "dash should not fire when zoomed") Any zoom is on, or still easing out: our Shift + Alt zoom, a
+	 * spyglass to the eye, a gun aimed down its sights or scope (TaCZ), the scouter's scan lens, or OK Zoomer's or Camera
+	 * Utils' zoom on (OK Zoomer's toggle too). No dash, roll or dive comes of Alt then ({@code DodgeClient}, and Combo Clash's dash through
+	 * {@link #ownsAlt}).
+	 */
+	public static boolean zoomed(LocalPlayer player) {
+		return zooming || progress > 0.0F || progressOld > 0.0F || player.isScoping()
+			|| com.jaymospowers.client.armory.GunHandling.aimingDownSights(player)
+			|| com.jaymospowers.client.power.zfighter.ZFighterScanClient.zooming()
+			|| otherZoomKeyDown(Minecraft.getInstance());
+	}
+
+	/** Other mods' zoom keys, found by name once the options are loaded (null: not looked for yet). */
+	private static KeyMapping @Nullable [] otherZoomKeys;
+
+	/** OK Zoomer's {@code Zoom#isZooming} (null: not looked up yet, or OK Zoomer isn't loaded). */
+	private static java.lang.invoke.@Nullable MethodHandle okZoomerZooming;
+	private static boolean okZoomerLooked;
+
+	/**
+	 * (Andy, 2026-12-01: "detect it") OK Zoomer's zoom is on, however its key is set (hold, toggle or persistent): asked of
+	 * its own {@code page.langeweile.ok_zoomer.zoom.Zoom#isZooming}, by reflection, so the pack runs without it.
+	 */
+	private static boolean okZoomerZooming() {
+		if (!okZoomerLooked) {
+			okZoomerLooked = true;
+			try {
+				okZoomerZooming = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("page.langeweile.ok_zoomer.zoom.Zoom"),
+					"isZooming", java.lang.invoke.MethodType.methodType(boolean.class));
+			} catch (ReflectiveOperationException | LinkageError e) {
+				okZoomerZooming = null;
+			}
+		}
+		java.lang.invoke.MethodHandle zooming = okZoomerZooming;
+		if (zooming == null) {
+			return false;
+		}
+		try {
+			return (boolean) zooming.invokeExact();
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	/** OK Zoomer's zoom is on (any key mode), or OK Zoomer's or Camera Utils' zoom key is held. */
+	private static boolean otherZoomKeyDown(Minecraft minecraft) {
+		if (okZoomerZooming()) {
+			return true;
+		}
+		KeyMapping[] keys = otherZoomKeys;
+		if (keys == null) {
+			if (minecraft.options == null) {
+				return false;
+			}
+			java.util.List<KeyMapping> found = new java.util.ArrayList<>();
+			for (KeyMapping key : minecraft.options.keyMappings) {
+				String name = key.getName();
+				if ("key.ok_zoomer.zoom".equals(name) || "key.camerautils.zoom".equals(name)) {
+					found.add(key);
+				}
+			}
+			keys = otherZoomKeys = found.toArray(new KeyMapping[0]);
+		}
+		for (KeyMapping key : keys) {
+			if (key.isDown()) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**
