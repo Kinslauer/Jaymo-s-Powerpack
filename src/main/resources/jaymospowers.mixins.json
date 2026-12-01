@@ -25,6 +25,7 @@
 		"TeamTimeMixin",
 		"TeamTimeFrozenMixin",
 		"AetherEdgeMixin",
+		"HalcyonDeckMixin",
 		"TemplateUpgradeMixin",
 		"BandSpawnNearPlayersMixin",
 		"BandSleepLevelMixin",
