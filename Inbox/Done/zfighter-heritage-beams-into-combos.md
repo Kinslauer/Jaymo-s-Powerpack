@@ -18,4 +18,4 @@ it becomes the Frost-born heritage unlock, and once unlocked it's one of the mov
 class before starting (not looked up yet).
 
 ## Notes
-- 2026-11-30 04:57 PR #2417 is merged into master; moved to Inbox/Done.
+- 2026-12-01 03:55 PR #2417 is merged into master; moved to Inbox/Done.

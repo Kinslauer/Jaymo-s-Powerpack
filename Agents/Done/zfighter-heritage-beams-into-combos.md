@@ -20,4 +20,4 @@ Worktree C:/Users/toopo/wt/heritage-beams. Reads "heritage unlock" as Blood Awak
 - PR 2417: builds and passes pr_checks, not played. The Ember-born beam is Kindle (power/ember/EmberKindle).
 
 ## Notes
-- 2026-11-30 04:57 PR #2417 is merged into master; moved to Agents/Done.
+- 2026-12-01 03:55 PR #2417 is merged into master; moved to Agents/Done.

@@ -35,4 +35,4 @@ Build the three structures (original builds, not copies) and place them by track
 
 - 2026-11-28: cancelled (Andy: "Cancel all youth/hermes tasks"); was in-review.
 - 2026-11-29 Revived for Claude (Andy, vault cleanup): finish the open PR on its own branch, starting from the newest review notes.
-- 2026-11-30 14:54 PR #2217 is merged into master; moved to Inbox/Done.
+- 2026-12-01 03:55 PR #2217 is merged into master; moved to Inbox/Done.

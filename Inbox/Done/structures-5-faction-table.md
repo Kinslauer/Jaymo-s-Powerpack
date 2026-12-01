@@ -31,4 +31,4 @@ Build the table (plan section 2) so placement and sieges can read it. Greenskins
 
 - 2026-11-28: cancelled (Andy: "Cancel all youth/hermes tasks"); was in-review.
 - 2026-11-29 Revived for Claude (Andy, vault cleanup): finish the open PR on its own branch, starting from the newest review notes.
-- 2026-11-30 14:54 PR #2216 is merged into master; moved to Inbox/Done.
+- 2026-12-01 03:55 PR #2216 is merged into master; moved to Inbox/Done.
