@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-01 11:40). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-01 11:49). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -45,6 +45,8 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2462 Black Panther p1 - star metals and the great crater (Powers, 2026-12-01)
+- [ ] #2460 Black Panther k1 - binding bands and the hanging mantle for Mages (Kingdoms, 2026-12-01)
 - [ ] #2459 Classes you've seen are kept for the whole life (Kingdoms, 2026-12-01)
 - [ ] #2458 The Elder's offer happens in his talk, not in chat (Kingdoms, 2026-12-01)
 - [ ] #2457 right click works again with a weapon, tool or shield in hand (Powers, 2026-12-01)
@@ -103,9 +105,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2403 word of your crimes comes by gossip and post, not chat (Kingdoms, 2026-11-30)
 - [ ] #2402 Butterfingers joins the pack, hidden like TaCZ (machines for the future's survivors) (Powers, 2026-11-30)
 - [ ] #2401 Vaporized rulers leave their ashes in an urn (Powers, Kingdoms, 2026-11-30)
-- [ ] #2400 Gore 4: a body split head to toe (Powers, Kingdoms, Kitchen, 2026-11-30)
-- [ ] #2399 Rarer dismemberment; blunt blows cave in armour instead (Powers, 2026-11-30)
-- …and 810 older ones.
+- …and 812 older ones.
 
 ## Health
 
