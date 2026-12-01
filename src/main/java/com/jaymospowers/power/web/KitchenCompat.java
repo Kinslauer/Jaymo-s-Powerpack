@@ -834,6 +834,63 @@ public final class KitchenCompat {
 		}
 	}
 
+	private static java.lang.reflect.@Nullable Method mobGrip, mobLetGo;
+	private static boolean gripLooked;
+
+	private static void lookGrip() {
+		if (gripLooked) {
+			return;
+		}
+		gripLooked = true;
+		try {
+			Class<?> ragdolls = Class.forName("com.jaymoskitchen.ragdoll.MobRagdolls");
+			mobGrip = ragdolls.getMethod("grip", net.minecraft.world.entity.Mob.class, boolean.class, double.class, double.class, double.class,
+				double.class, double.class, double.class);
+			mobLetGo = ragdolls.getMethod("letGo", net.minecraft.world.entity.Mob.class);
+		} catch (ReflectiveOperationException | LinkageError e) {
+			// a Kitchen too old for the grapple's hold
+			mobGrip = null;
+			mobLetGo = null;
+		}
+	}
+
+	/**
+	 * The grapple's hold (combat.Seize): {@code mob} hangs limp in Kitchen's ragdoll from the holder's hands, both
+	 * ({@code both}: right hand at {@code right}, left at {@code left}, a shoulder in each) or one ({@code right}, by the
+	 * scruff). Called every tick it's held. False when it can't go limp (a boss, in water, no such Kitchen).
+	 */
+	public static boolean gripLimp(net.minecraft.world.entity.Mob mob, boolean both, net.minecraft.world.phys.Vec3 right,
+		net.minecraft.world.phys.Vec3 left) {
+		if (!LOADED) {
+			return false;
+		}
+		lookGrip();
+		if (mobGrip == null) {
+			return false;
+		}
+		try {
+			return Boolean.TRUE.equals(mobGrip.invoke(null, mob, both, right.x, right.y, right.z, left.x, left.y, left.z));
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return false;
+		}
+	}
+
+	/** The grapple lets go of a limp {@code mob} (it drops and lies a while, then gets up). */
+	public static void letGoLimp(net.minecraft.world.entity.Mob mob) {
+		if (!LOADED) {
+			return;
+		}
+		lookGrip();
+		if (mobLetGo == null) {
+			return;
+		}
+		try {
+			mobLetGo.invoke(null, mob);
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			// nothing held
+		}
+	}
+
 	private static java.lang.reflect.@Nullable Method mobKnockedBack;
 	private static boolean knockedBackLooked;
 

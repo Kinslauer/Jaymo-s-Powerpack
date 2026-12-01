@@ -508,6 +508,11 @@ public final class RagdollBody {
 		wake();
 	}
 
+	/** Held in one hand only: the second hand lets go of whatever it had. */
+	public void gripOne() {
+		gripPoint[1] = -1;
+	}
+
 	/** (0.5.39) Let go of with both hands: it falls and slides as it was moving. */
 	public void release() {
 		gripPoint[0] = gripPoint[1] = -1;
