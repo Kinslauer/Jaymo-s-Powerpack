@@ -71,7 +71,7 @@ public final class GuardKeyClient {
 	}
 
 	/**
-	 * Whether a press of vanilla's swap-hands is spent unused. Andy (2026-12-01): "f swap should not fire when in combat mode
+	 * Whether a press of vanilla's swap-hands is spent unused. Andy (2026-11-30): "f swap should not fire when in combat mode
 	 * across the board": in combat mode always, whatever is held and whatever key it's on. Out of it, only where it's on the
 	 * guard's key and there's something for that to raise; otherwise it swaps as ever.
 	 */
