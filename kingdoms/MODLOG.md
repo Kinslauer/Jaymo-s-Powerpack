@@ -19408,3 +19408,10 @@ Factions now belong to a people — Human, Nonhuman, Bandit, Pirate, Greenskin, 
 - In the form, each on its own cooldown: the **leap** (foe 7-18 blocks off, 9 s) lands on them for 7 damage in 4 blocks, throws everyone off their feet and leaves a small crater of soft ground; the **thunderclap** (foe within 4, 10 s) hurts for 5, throws, slows and dizzies everyone within 6 and rings players' ears (`BlastWave`); the **boulder** (foe 6-24 off, 12 s) tears up the ground in front of it with Jaymo's Powers' torn-out ground (`PowersCompat.tearUp/hurl`), holds it overhead for 3/4 s and throws it.
 - Ground is only broken with mobGriefing on and outside realm and homestead land; the boulder needs Powers. The warchief keeps his ground slam. Players never take the form.
 - Built; not played.
+
+## 0.15.4 (2026-12-01): Fighters answer and feint in Mordhau-style combat (#2481)
+
+- **Answers**: Better Combat fighters and MCA villagers hit during a string start their swing at once, and punish a whiffed swing with their quick swing.
+- **Veterans feint**: experienced fighters (leaders, escorts, assassins, veterans) draw back a quarter of their white swings 3 ticks before they'd land, then swing again at once. Never a red swing, not twice within 4 seconds; the swing animation stops on the feint.
+- Classes: `MobCombat` (`answer`, `spoil`, feints), `MobAnimations`, `PalMobAnimator`.
+- Built; not played.
