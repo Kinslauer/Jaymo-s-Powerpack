@@ -19682,3 +19682,8 @@ Factions now belong to a people — Human, Nonhuman, Bandit, Pirate, Greenskin, 
 - Covers Kingdoms' great whales, Naturalist's whales, Alex's Mobs' cachalots, orcas and giant squid, and any other water mob 3 or more blocks wide. A manta ray (2.2 wide) is unaffected. Spawn eggs, spawners, commands and the whalers' pods are unaffected too.
 - `seas/DeepWaterGiants`, `mixin/tweaks/GiantsDeepWaterMixin` (on `SpawnPlacements.checkSpawnRules`, which both natural and chunk-generation spawning call in 26.3).
 - Built; not played. Not checked: the actual hitbox widths of Naturalist's and Alex's whales. They're caught by name either way.
+
+## 0.15.33 (2026-12-01): The Thirst for Blood laser takes off limbs on contact (#2547)
+
+- Andy: "lasers should now take off limbs on contact, but not the head unless downed". The Thirst for Blood weapon's laser (FtsWeapons) takes off every limb its line touches, and the head only when the target is downed, through Powers' dismemberment (`PowersCompat.laser`). Without Powers nothing changes.
+- Built; not played.
