@@ -1,6 +1,7 @@
 package com.jaymospowers.client.wet;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.client.blood.WoundBlood;
 import com.jaymospowers.core.blood.BloodParticles;
 import com.jaymospowers.core.blood.Bloodied;
 import com.jaymospowers.core.wet.ArmourGrime;
@@ -213,6 +214,14 @@ public final class ArmourGrimeTextures {
 	 * of the clothes and hair instead of showing only through their gaps (Andy: it "seemed to be under the skin").
 	 */
 	public static @Nullable Identifier skin(Identifier base, Bloodied.@Nullable Coat coat, boolean layered) {
+		return skin(base, coat, layered, null);
+	}
+
+	/**
+	 * The same, its blood running from the body's wounds ({@code wounds}, see {@link WoundBlood}) where it has any; null
+	 * for the old pattern all over.
+	 */
+	public static @Nullable Identifier skin(Identifier base, Bloodied.@Nullable Coat coat, boolean layered, @Nullable WoundBlood wounds) {
 		if (coat == null || coat.amount() <= 0) {
 			return null;
 		}
@@ -226,8 +235,9 @@ public final class ArmourGrimeTextures {
 		if (smear == null) {
 			return null;
 		}
-		Identifier painted = paint(base, null, null, null, smear, bodyBlood, true, false, layered);
-		return painted != null ? painted : paint(JaymosPowers.id("blood/whole_skin"), null, null, null, smear, bodyBlood, true, true);
+		Identifier painted = paint(base, null, null, null, smear, bodyBlood, true, false, layered, 0, NO_HOLES, wounds);
+		return painted != null ? painted : paint(JaymosPowers.id("blood/whole_skin"), null, null, null, smear, bodyBlood, true, true, false, 0,
+			NO_HOLES, wounds);
 	}
 
 	/**
@@ -240,6 +250,11 @@ public final class ArmourGrimeTextures {
 
 	/** (0.20.66) A corpse's blood over a layered skin ({@link #skin(Identifier, Bloodied.Coat, boolean)}). */
 	public static @Nullable Identifier skin(Identifier base, Bloodied.@Nullable Blood blood, boolean layered) {
+		return skin(base, blood, layered, null);
+	}
+
+	/** A corpse's blood, running from the wounds it died with ({@code wounds}, see {@link WoundBlood}). */
+	public static @Nullable Identifier skin(Identifier base, Bloodied.@Nullable Blood blood, boolean layered, @Nullable WoundBlood wounds) {
 		Smear smear = smear(blood);
 		if (smear == null) {
 			return null;
@@ -248,8 +263,9 @@ public final class ArmourGrimeTextures {
 		if (bodyBlood == null) {
 			return null;
 		}
-		Identifier painted = paint(base, null, null, null, smear, bodyBlood, true, false, layered);
-		return painted != null ? painted : paint(JaymosPowers.id("blood/whole_skin"), null, null, null, smear, bodyBlood, true, true);
+		Identifier painted = paint(base, null, null, null, smear, bodyBlood, true, false, layered, 0, NO_HOLES, wounds);
+		return painted != null ? painted : paint(JaymosPowers.id("blood/whole_skin"), null, null, null, smear, bodyBlood, true, true, false, 0,
+			NO_HOLES, wounds);
 	}
 
 	/**
@@ -381,6 +397,16 @@ public final class ArmourGrimeTextures {
 	/** {@code holes}: the spots of worn armour ({@link com.jaymospowers.core.ArmourHoles}) punched through the finished picture. */
 	private static @Nullable Identifier paint(Identifier base, ArmourGrime.@Nullable Grime grime, @Nullable Mask dust, @Nullable Mask mud,
 		@Nullable Smear smear, @Nullable Mask bloodMask, boolean overlay, boolean whole, boolean layered, int rust, int[] holes) {
+		return paint(base, grime, dust, mud, smear, bloodMask, overlay, whole, layered, rust, holes, null);
+	}
+
+	/**
+	 * {@code wounds}: a body's blood runs from its wounds ({@link WoundBlood}) on a square skin in the player's layout; the
+	 * mask's own pattern then shows only fainter, as blood splashed on from outside.
+	 */
+	private static @Nullable Identifier paint(Identifier base, ArmourGrime.@Nullable Grime grime, @Nullable Mask dust, @Nullable Mask mud,
+		@Nullable Smear smear, @Nullable Mask bloodMask, boolean overlay, boolean whole, boolean layered, int rust, int[] holes,
+		@Nullable WoundBlood wounds) {
 		if (UNREADABLE.contains(base)) {
 			return null;
 		}
@@ -390,7 +416,7 @@ public final class ArmourGrimeTextures {
 		int tint = grime == null || grime.tint() == 0 ? 0 : grime.tint() & 0xF0F0F0 | 0x080808;
 		boolean onBody = dust != null && dust == bodyDust;
 		Material material = onBody ? Material.CLOTH : Material.of(base);
-		String key = base + "|" + stage + "|" + mudStep + "|" + tint + (onBody ? "|s" : "") + (smear == null ? "" : "|b" + smear.stage() + ":" + smear.colour()) + (overlay ? "|o" : "") + (layered ? "|l" : "") + (rust > 0 ? "|r" + rust : "") + (holes.length > 0 ? "|h" + java.util.Arrays.hashCode(holes) : "");
+		String key = base + "|" + stage + "|" + mudStep + "|" + tint + (onBody ? "|s" : "") + (smear == null ? "" : "|b" + smear.stage() + ":" + smear.colour()) + (overlay ? "|o" : "") + (layered ? "|l" : "") + (rust > 0 ? "|r" + rust : "") + (holes.length > 0 ? "|h" + java.util.Arrays.hashCode(holes) : "") + (wounds != null && smear != null ? "|w" + wounds.key() : "");
 		Identifier done = MADE.get(key);
 		if (done != null) {
 			return done;
@@ -424,6 +450,8 @@ public final class ArmourGrimeTextures {
 		int w = image.getWidth(), h = image.getHeight();
 		// (0.20.66) only a square skin has the outer layer's layout (an old 64 by 32 one is made square before it's drawn)
 		boolean outer = layered && !whole && w == h && w >= 64;
+		// the wounds' runs need the player's layout: a square skin (or the plain whole one painted for an unreadable skin)
+		WoundBlood runs = wounds != null && bloodMask == bodyBlood && w == h && w >= 64 ? wounds : null;
 		for (int y = 0; y < h; y++) {
 			for (int x = 0; x < w; x++) {
 				int argb = image.getPixel(x, y);
@@ -456,8 +484,20 @@ public final class ArmourGrimeTextures {
 					// (0.20.41) blood first, so grime over it reads as grime and the blood's own pixels below it as blood
 					int bm = outer ? bloodMask.at(under(x, y, w), w, h) : bloodMask.at(x, y, w, h);
 					float order = (bm >>> 24) / 255.0F;
+					float shade = (bm & 0xFF) / 255.0F;
+					if (runs != null) {
+						// its own blood from its wounds, and the splashes from outside fainter
+						int packed = outer ? under(x, y, w) : y * w + x;
+						int u = Math.max(1, w / 64);
+						float grain = order > 0.0F ? order : WoundBlood.grain(packed % w / u, packed / w / u);
+						float own = runs.at(packed, w, h) * (0.75F + 0.25F * grain);
+						if (own > order * WoundBlood.SPATTER) {
+							// (where the mask has no pixel its shade is nothing: run blood has its own, a little grainy)
+							shade = (bm >>> 24) > 0 ? shade : 0.8F + 0.2F * grain;
+						}
+						order = Math.max(order * WoundBlood.SPATTER, own);
+					}
 					if (order > 0.0F && order > bloodThreshold) {
-						float shade = (bm & 0xFF) / 255.0F;
 						float strength = BLOOD_EDGE + (BLOOD_HEART - BLOOD_EDGE) * Math.min(1.0F, (order - bloodThreshold) * 4.0F);
 						float k = shade * (0.75F + 0.25F * lum / 255.0F);
 						int c = smear.colour();

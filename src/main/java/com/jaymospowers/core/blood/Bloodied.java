@@ -246,6 +246,8 @@ public final class Bloodied {
 
 	/** (0.20.55) {@code dead}'s blood stays on its new body {@code corpse}, drying from now. */
 	private static void toCorpse(LivingEntity dead, net.minecraft.world.entity.Entity corpse) {
+		// the wounds go too, so its blood still runs from them
+		com.jaymospowers.core.wounds.WoundMarks.toCorpse(dead, corpse);
 		Coat coat = coat(dead);
 		if (coat != null && coat.amount() > 0) {
 			// it keeps drying from when it was laid on the living body
