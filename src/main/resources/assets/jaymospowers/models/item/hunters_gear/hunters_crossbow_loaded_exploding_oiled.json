@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/crossbow",
+  "textures": {
+    "layer0": "jaymospowers:item/hunters_gear/hunters_crossbow_loaded_exploding_oiled_tiller",
+    "layer1": "jaymospowers:item/hunters_gear/hunters_crossbow_loaded_exploding_oiled"
+  }
+}

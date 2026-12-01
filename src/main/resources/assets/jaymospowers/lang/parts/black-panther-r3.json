@@ -1,0 +1,15 @@
+{
+  "gui.jaymospowers.rig_menu.blood_sense": "Blood Sense",
+  "gui.jaymospowers.rig_menu.sonar": "Sonar",
+  "gui.jaymospowers.rig_menu.hex": "Hex Guard",
+  "gui.jaymospowers.rig_menu.no_arms": "Needs the plain Arms and a Core",
+  "message.jaymospowers.rig.hex_needs": "The hex guard needs the plain Arms (no Octo Core) and a Core to feed them",
+  "message.jaymospowers.rig.sonar_wait": "Sonar recharging: %ss",
+  "rig.jaymospowers.hud.threat": "THREAT",
+  "rig.jaymospowers.mind.loyal.sonar": "Ping's back: %s ore in the stone round us. I've marked them.",
+  "rig.jaymospowers.mind.loyal.sonar_none": "Ping's back. No ore anywhere near, sorry.",
+  "rig.jaymospowers.mind.dry.sonar": "Sonar: %s ore. The rock talks, if you knock.",
+  "rig.jaymospowers.mind.dry.sonar_none": "Sonar: nothing. Just rock. Riveting.",
+  "rig.jaymospowers.mind.grim.sonar": "%s ore. Below.",
+  "rig.jaymospowers.mind.grim.sonar_none": "Stone. Only stone."
+}

@@ -92,6 +92,15 @@ final class MimicBenchScreen extends Screen {
 				addRenderableWidget(build);
 			}
 		}
+		if (shop() && this.data.canister()) {
+			// his containment canister, beside Done
+			FlatButton canister = FlatButton.builder(Component.translatable("gui.jaymoskingdoms.mimic.canister"),
+				b -> ClientPlayNetworking.send(new MimicBench.Act(MimicBench.BUY_CANISTER, "", this.data.npc())))
+				.bounds(x + (W - 80) / 2 - 4 - BUTTON_W - 30, top() + H - 22, BUTTON_W + 30, 16).build();
+			canister.active = this.data.canBuyCanister();
+			canister.setTooltip(Ui.tipOf(Component.translatable("gui.jaymoskingdoms.mimic.canister.tip", this.data.canisterPrice())));
+			addRenderableWidget(canister);
+		}
 		addRenderableWidget(FlatButton.builder(Component.translatable("gui.done"), b -> onClose())
 			.bounds(x + (W - 80) / 2, top() + H - 22, 80, 16).build());
 	}

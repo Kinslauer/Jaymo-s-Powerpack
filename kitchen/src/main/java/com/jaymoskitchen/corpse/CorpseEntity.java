@@ -133,6 +133,15 @@ public class CorpseEntity extends Entity {
 		EntityDataSerializers.INT);
 	public static final int TAP_NOTHING = 0, TAP_LOOT = 1, TAP_BONE = 2;
 	private static final int TAP_CHECK_TICKS = 5;
+	/**
+	 * What it still wears of the Frostborn's work or a smith's limbs ({@link CorpseFitted}: its bits), worked out by the
+	 * server from its look and kept here, so the loot screen has the same slots on both sides when it opens.
+	 */
+	private static final EntityDataAccessor<Integer> FITTED = SynchedEntityData.defineId(CorpseEntity.class,
+		EntityDataSerializers.INT);
+	/** The look {@link #fittedPieces} was read from (reading it rebuilds the body, so it's done once per look). */
+	private @Nullable String fittedLook;
+	private ItemStack[] fittedPieces = new ItemStack[0];
 	/** The look {@link #gearCached} was read from (reading it parses the look, so it's done once per look). */
 	private @Nullable String gearLook;
 	private boolean gearCached;
@@ -1123,6 +1132,7 @@ public class CorpseEntity extends Entity {
 		builder.define(LOOK_TAGS, "");
 		builder.define(CRUMBLING, false);
 		builder.define(TAP, TAP_LOOT);
+		builder.define(FITTED, 0);
 		builder.define(MISSING, 0);
 		builder.define(DRESSED, 0);
 		builder.define(BORN, 0L);
@@ -2152,6 +2162,7 @@ public class CorpseEntity extends Entity {
 		}
 		tickPress(level);
 		if (tickCount % TAP_CHECK_TICKS == 0) {
+			fittedPieces();
 			syncTap();
 		}
 		age++;
@@ -2553,7 +2564,82 @@ public class CorpseEntity extends Entity {
 			|| hook() != null || !player.isWithinEntityInteractionRange(this, 1.0)) {
 			return;
 		}
+		if (tapMenu.test(player)) {
+			// (Jaymo's Powers' body menu opens on the tap instead, with this among its rows: menuTap)
+			return;
+		}
 		tapped(level, player);
+	}
+
+	/**
+	 * Whether a plain tap on a body opens a menu of what can be done to it (Jaymo's Powers' body menu, Andy 2026-12-01: "make
+	 * it consistent and also the interact window with all the options"), so the tap itself does nothing here.
+	 */
+	public static java.util.function.Predicate<Player> tapMenu = player -> false;
+	/** Set (both sides) when that menu is there: a tap on the body you're dragging opens it too (lift, throw, let go). */
+	public static boolean menuPresent;
+
+	/** The menu's "search" row ({@link #tapped}): an arrow pulled, or what's on it. */
+	public void menuTap(Player player) {
+		if (level() instanceof ServerLevel level && carrier() == null && dragger() == null && player.isWithinEntityInteractionRange(this, 1.0)) {
+			tapped(level, player);
+		}
+	}
+
+	/** Arrows still stuck in it (the menu's "pull out an arrow" row). */
+	public int arrowsIn() {
+		return com.jaymoskitchen.archery.StuckArrows.total(arrows());
+	}
+
+	/** Lying loose for the menu's rows: not held, dragged, hung, burning, falling, fading or ash. */
+	public boolean lyingLoose() {
+		return !isRemoved() && carrier() == null && dragger() == null && hook() == null && !isPassenger() && !isTumbling() && !falling()
+			&& !(isOnFire() && burns()) && !ashen() && !Wear.fading(wear());
+	}
+
+	/** Whether {@code player} can take it up in their arms (not too big for them, not solid iron). */
+	public boolean liftableBy(Player player) {
+		return !isHeavy() && !(tooBigToLift() && !(Hauling.canLiftBig(player) && !isHuge()));
+	}
+
+	/**
+	 * One tick of the menu's "drag" ({@code lift} false) or "lift" row, as a hold of use would: the bar fills, then it's taken
+	 * hold of. True while it goes on.
+	 */
+	public boolean menuTakeHold(Player player, boolean lift) {
+		if (!(level() instanceof ServerLevel level) || carriedBy(player) == this || draggedBy(player) == this) {
+			return false;
+		}
+		if (isHeavy()) {
+			player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.corpse.too_heavy"));
+			return false;
+		}
+		if (touchGap(player) > LIFT_GAP) {
+			player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.corpse.too_far"));
+			return false;
+		}
+		if (!lift && kind != CorpseKind.PLAYER && fitsInPocket()) {
+			carry(level, player);
+			return false;
+		}
+		grab(level, player, !lift);
+		return carrier() == null && dragger() == null;
+	}
+
+	/**
+	 * Server: {@code player}, dragging this, takes it up into their arms (sneak + use while dragging, as with someone downed:
+	 * Andy, 2026-12-01, "make it consistent"). Too big for them, it's still dragged and they're told.
+	 */
+	public void liftFromDrag(Player player) {
+		if (this.entityData.get(DRAGGER) != player.getId() || !(level() instanceof ServerLevel level)) {
+			return;
+		}
+		if (!liftableBy(player)) {
+			player.sendOverlayMessage(Component.translatable(isHeavy() ? "message.jaymoskitchen.corpse.too_heavy" : "message.jaymoskitchen.corpse.too_big_lift"));
+			return;
+		}
+		this.entityData.set(DRAGGER, -1);
+		carry(level, player);
 	}
 
 	/**
@@ -2640,6 +2726,8 @@ public class CorpseEntity extends Entity {
 			return false;
 		}
 		loot.removeIf(ItemStack::isEmpty);
+		// (what it wears of the Frostborn's work counts too, read now if the body is fresh)
+		fittedPieces();
 		if (looting == null && nothingOn()) {
 			searched = true;
 			syncTap();
@@ -2648,7 +2736,14 @@ public class CorpseEntity extends Entity {
 		if (looting == null) {
 			// (the harness is worn first: wornGear marks the gear as worn, and the harness is worn by the same mark)
 			ItemStack[] harness = wornHarness();
-			looting = new CorpseLoot(this, wornGear(), harness);
+			ItemStack[] fitted = fittedPieces();
+			int[] bits = fittedBits();
+			ItemStack[] pieces = new ItemStack[bits.length];
+			for (int i = 0; i < bits.length; i++) {
+				int at = java.util.Arrays.stream(CorpseFitted.BITS).boxed().toList().indexOf(bits[i]);
+				pieces[i] = at >= 0 && at < fitted.length ? fitted[at].copy() : ItemStack.EMPTY;
+			}
+			looting = new CorpseLoot(this, wornGear(), harness, pieces, bits);
 		}
 		CorpseLoot shared = looting;
 		server.openMenu(new net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider<Integer>() {
@@ -2723,7 +2818,56 @@ public class CorpseEntity extends Entity {
 	/** Whether it still wears or holds anything. */
 	private boolean hasGear() {
 		CompoundTag tag = parse(look());
-		return tag != null && (!tag.getCompoundOrEmpty("equipment").isEmpty() || !isPlayerCorpse() && CorpseHarness.present(tag));
+		return tag != null && (!tag.getCompoundOrEmpty("equipment").isEmpty() || !isPlayerCorpse() && CorpseHarness.present(tag))
+			|| fittedCount() > 0;
+	}
+
+	/**
+	 * Server: what it still wears of the Frostborn's work or a smith's limbs, in {@link CorpseFitted#BITS} order (empty
+	 * where nothing), read from the body rebuilt from its look (once a look), and told to the clients ({@link #FITTED}).
+	 */
+	ItemStack[] fittedPieces() {
+		String look = look();
+		if (!look.equals(fittedLook)) {
+			fittedLook = look;
+			fittedPieces = isPlayerCorpse() || level().isClientSide() ? new ItemStack[0] : CorpseFitted.on(rebuild());
+			if (!level().isClientSide()) {
+				this.entityData.set(FITTED, CorpseFitted.mask(fittedPieces));
+			}
+		}
+		return fittedPieces;
+	}
+
+	/** How many pieces of the Frostborn's work or a smith's limbs it still wears (both sides: the loot screen's slots for them). */
+	public int fittedCount() {
+		return Integer.bitCount(this.entityData.get(FITTED));
+	}
+
+	/** The pieces it still wears, as {@link #fittedCount} counts them: their bits, in {@link CorpseFitted#BITS} order. */
+	int[] fittedBits() {
+		int mask = this.entityData.get(FITTED);
+		return java.util.Arrays.stream(CorpseFitted.BITS).filter(bit -> (mask & bit) != 0).toArray();
+	}
+
+	/** Server: the piece {@code bit} was taken off it on the loot screen: it's drawn without it from now on. */
+	void takeFitted(int bit) {
+		CompoundTag tag = parse(look());
+		if (tag == null) {
+			return;
+		}
+		CorpseFitted.take(tag, bit);
+		String look = tag.toString();
+		if (!look.equals(look())) {
+			this.entityData.set(LOOK, look);
+		}
+		this.entityData.set(FITTED, this.entityData.get(FITTED) & ~bit);
+		fittedLook = look;
+		fittedPieces = fittedPieces.clone();
+		for (int i = 0; i < CorpseFitted.BITS.length && i < fittedPieces.length; i++) {
+			if (CorpseFitted.BITS[i] == bit) {
+				fittedPieces[i] = ItemStack.EMPTY;
+			}
+		}
 	}
 
 	/**

@@ -115,7 +115,9 @@ public final class SecondClass {
 	public static boolean may(ServerPlayer player, PlayerClass cls) {
 		PlayerClass first = Classes.classOf(player);
 		// (Andy's skill-tree locks) a second-class perk (any pillar's, at level 15) stands in for the Skeleton Lord
-		return first != null && first != cls && Classes.second(player) == null && (player.isCreative() || unlocked(player));
+		// (Black Panther pick A8) a god's priest and a demon's Warlock are never one person
+		boolean godAndDemon = first == PlayerClass.CLERIC && cls == PlayerClass.WARLOCK || first == PlayerClass.WARLOCK && cls == PlayerClass.CLERIC;
+		return first != null && first != cls && !godAndDemon && Classes.second(player) == null && (player.isCreative() || unlocked(player));
 	}
 
 	/** Whether multiclassing is open to {@code player}: a second-class perk in any pillar (both sides). */
@@ -259,8 +261,8 @@ public final class SecondClass {
 			player.setAttached(Classes.CLASS, new Classes.Chosen(first.cls(), first.option(), List.copyOf(merged), first.selected()));
 		}
 		Classes.refresh(player);
-		// one patron at a time: the first one sworn keeps the oath
-		boolean patronClass = cls == PlayerClass.CLERIC || cls == PlayerClass.WARLOCK;
+		// one patron at a time: the first one sworn keeps the oath (a Warlock's pact is a demon's, and always its own)
+		boolean patronClass = cls == PlayerClass.CLERIC;
 		Classes.begin(player, cls, patronClass && Patrons.of(player) != null ? "" : option);
 		ServerLevel level = player.level();
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7F, 0.8F);

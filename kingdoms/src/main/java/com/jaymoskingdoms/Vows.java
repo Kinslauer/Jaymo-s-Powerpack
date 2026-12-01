@@ -77,15 +77,17 @@ public final class Vows {
 		"mercy", Set.of("helpless"),
 		"justice", Set.of("theft", "pickpocket", "lockpick", "vandal", "arson", "assault"),
 		"honour", Set.of("unprovoked", "theft", "pickpocket"));
-	/** What each patron's pact forbids. */
+	/** What each demon's pact forbids ({@link Demon}; the Reaper forbids nothing). */
 	static final Map<String, Set<String>> PACTS = Map.of(
-		"hearthkeeper", Set.of("downed", "indoors", "arson"),
-		"anvil_father", Set.of("trident", "sea_gear"),
-		"deep_mother", Set.of("ore", "sea_beast"),
-		"green_huntsman", Set.of("young_beast"),
-		"lantern_warden", Set.of("dark_arts", "feeding"),
-		"crowned_sun", Set.of("theft", "pickpocket", "lockpick", "guard"),
-		"ash_whisperer", Set.of("yield", "fine", "bounty", "good"));
+		"gloam", Set.of("yield", "good"),
+		"ash", Set.of("trident", "sea_gear", "fine"),
+		"abyss", Set.of("yield", "fine", "bounty"));
+	/**
+	 * Terms the book still lets anyone swear on top of their own: the patrons' old pact terms, from before the demon pacts
+	 * ({@link VowBook#swearable}).
+	 */
+	static final Set<String> WRITABLE = Set.of("downed", "indoors", "arson", "trident", "sea_gear", "ore", "sea_beast", "young_beast",
+		"dark_arts", "feeding", "theft", "pickpocket", "lockpick", "guard", "yield", "fine", "bounty", "good");
 	/** What the Truth forbids everyone sworn to it, and its Warlocks. */
 	static final Set<String> TRUTH = Set.of("kill");
 
@@ -137,8 +139,9 @@ public final class Vows {
 
 	private static @Nullable Vow vow(ServerPlayer player, String term) {
 		boolean warlock = Classes.is(player, PlayerClass.WARLOCK);
-		String patron = warlock ? Classes.optionOf(player, PlayerClass.WARLOCK) : "";
-		if (TRUTH.contains(term) && (Patrons.of(player) == Patron.TRUTH || patron.equals(Patron.TRUTH.key))) {
+		Demon demon = Warlocks.demon(player);
+		String patron = demon == null ? "" : demon.key;
+		if (TRUTH.contains(term) && Patrons.of(player) == Patron.TRUTH) {
 			return new Vow(Patron.TRUTH.key, Kind.TRUTH);
 		}
 		if (Paladins.keeping(player) && OATHS.getOrDefault(Paladins.oath(player), Set.of()).contains(term)) {
