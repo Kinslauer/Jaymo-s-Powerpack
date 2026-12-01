@@ -228,6 +228,8 @@ public final class WebPower implements Power {
 		boolean chargeHold;
 		/** A webline's first end, while B is held aimed at a block (null otherwise). */
 		@org.jspecify.annotations.Nullable Vec3 weblineFrom;
+		/** The webline being strung was started on V (organic web, {@link WebOrganic}), so V's release ends it, not B's. */
+		boolean weblineOnV;
 		/** Game time a Web Shot charge started, or -1. */
 		long shotChargeStart = -1;
 		/** Game time the next pellet may go (the anti-spam floor, {@link #PELLET_COOLDOWN}). */
@@ -380,6 +382,7 @@ public final class WebPower implements Power {
 		WebDarkSense.register();
 		WebShield.register();
 		WebBlossom.register();
+		WebOrganic.register();
 		WebAttacks.register();
 		WebDebugCommand.register();
 		ServerPlayNetworking.registerGlobalReceiver(WebNet.Swing.TYPE, (payload, ctx) -> INSTANCE.onSwing(ctx.player(), payload));
@@ -510,6 +513,7 @@ public final class WebPower implements Power {
 		WebSkim.forget(player);
 		WebAirStrikes.forget(player);
 		WebBlossom.forget(player);
+		WebOrganic.forget(player);
 		WebAttacks.forget(player);
 	}
 
@@ -671,6 +675,7 @@ public final class WebPower implements Power {
 		WebImpacts.tick(player);
 		WebWhip.tick(player);
 		WebBlossom.tick(player);
+		WebOrganic.tick(player);
 		WebAttacks.tick(player);
 		WebSlam.tick(player);
 		WebBrute.tick(player);
@@ -1114,16 +1119,21 @@ public final class WebPower implements Power {
 					}
 					return;
 				}
+				if (organicV(player)) {
+					// no shooter web and no suit: V is organic web's own (Snatch, Snare, Dressing, weblines)
+					WebOrganic.press(player);
+					return;
+				}
 				startShot(player);
-			} else {
+			} else if (!WebOrganic.release(player)) {
 				shoot(player);
 			}
 			return;
 		}
 		if (key == PowerKey.ABILITY_4 && !down) {
 			State state = player.getAttached(STATE);
-			// a webline being strung: let go aimed at its other end
-			if (state != null && state.weblineFrom != null) {
+			// a webline being strung: let go aimed at its other end (one started on V ends on V's release)
+			if (state != null && state.weblineFrom != null && !state.weblineOnV) {
 				finishWebline(player, state);
 				return;
 			}
@@ -1156,8 +1166,11 @@ public final class WebPower implements Power {
 			return;
 		}
 		if (key == PowerKey.ABILITY_4 && !com.jaymospowers.core.Mastery.isUnlocked(player, PowerKey.ABILITY_4)) {
-			// from level 1 until Yank unlocks, B only strings weblines (they're kept: Yank builds on them)
-			startWebline(player);
+			// from level 1 until Yank unlocks, B only strings weblines (they're kept: Yank builds on them); on organic web
+			// they're on V instead
+			if (!organicV(player)) {
+				startWebline(player);
+			}
 			return;
 		}
 		switch (key) {
@@ -1186,14 +1199,35 @@ public final class WebPower implements Power {
 		return null;
 	}
 
-	/** B strings weblines from level 1, before Yank unlocks (it used to be the starter, and was lost at level 1). */
+	/**
+	 * Weblines from level 1, before their key's ability unlocks (B used to be the starter, and was lost at level 1): on B
+	 * with shooter web or the suit, on V on organic web ({@link #organicV}), where V's own moves come later.
+	 */
 	@Override
 	public boolean usableEarly(Player player, PowerKey key) {
-		return key == PowerKey.ABILITY_4 && com.jaymospowers.core.Mastery.unlocked(player) >= WEBLINE_LEVEL;
+		if (com.jaymospowers.core.Mastery.unlocked(player) < WEBLINE_LEVEL) {
+			return false;
+		}
+		boolean organic = organicV(player);
+		return key == PowerKey.ABILITY_4 ? !organic : key == PowerKey.ABILITY_3 && organic;
 	}
 
-	/** B down aimed at a block: the webline's first end sticks there, and the line pays out from your hand. */
-	private static void startWebline(ServerPlayer player) {
+	/** On organic web, V and B have key guide lines of their own ({@code key.ability_3.organic}, {@code key.ability_4.organic}). */
+	@Override
+	public @org.jspecify.annotations.Nullable String keyVariant(Player player, PowerKey key) {
+		return (key == PowerKey.ABILITY_3 || key == PowerKey.ABILITY_4) && Powers.has(player, INSTANCE) && organicV(player) ? ".organic" : null;
+	}
+
+	/**
+	 * Organic web: no shooter with web to fire and no suit. V then has organic web's own moves ({@link WebOrganic}: Web
+	 * Snatch, Web Snare, Web Dressing) and strings the weblines, and B keeps only its moves on creatures. Both sides.
+	 */
+	public static boolean organicV(Player player) {
+		return !shotLoaded(player);
+	}
+
+	/** B down (V on organic web) aimed at a block: the webline's first end sticks there, and the line pays out from your hand. */
+	static void startWebline(ServerPlayer player) {
 		long now = player.level().getGameTime();
 		if (now < cooldowns(player).yank()) {
 			return;
@@ -1210,10 +1244,36 @@ public final class WebPower implements Power {
 		thwip(player);
 	}
 
-	/** B let go: aimed at a second block within reach, the line is pulled taut between the two and becomes walkable. */
-	private static void finishWebline(ServerPlayer player, State state) {
+	/** V down on organic web aimed at a block ({@link WebOrganic}): a webline's first end, which V's release finishes. */
+	static void startWeblineOnV(ServerPlayer player) {
+		startWebline(player);
+		State state = player.getAttached(STATE);
+		if (state != null) {
+			state.weblineOnV = state.weblineFrom != null;
+		}
+	}
+
+	/** V let go on organic web: finishes a webline started on V. Returns whether there was one. */
+	static boolean finishWeblineOnV(ServerPlayer player) {
+		State state = player.getAttached(STATE);
+		if (state == null || state.weblineFrom == null || !state.weblineOnV) {
+			return false;
+		}
+		finishWebline(player, state);
+		return true;
+	}
+
+	/** V's cooldown (Web Shot's, which the organic moves share) runs until {@code until}. */
+	static void shotCooldown(ServerPlayer player, long until) {
+		WebCooldowns cooldowns = cooldowns(player);
+		player.setAttached(COOLDOWNS, new WebCooldowns(cooldowns.zip(), until, cooldowns.yank()));
+	}
+
+	/** B (or V) let go: aimed at a second block within reach, the line is pulled taut between the two and becomes walkable. */
+	static void finishWebline(ServerPlayer player, State state) {
 		Vec3 from = state.weblineFrom;
 		state.weblineFrom = null;
+		state.weblineOnV = false;
 		state.lineTicks = 1;
 		Vec3 eye = player.getEyePosition();
 		BlockHitResult hit = WebAnchors.clip(player, eye, eye.add(player.getViewVector(1.0F).scale(WebBridges.REACH * WebSymbiote.reachScale(player))));
@@ -1233,12 +1293,12 @@ public final class WebPower implements Power {
 		thwip(player);
 	}
 
-	private static WebCooldowns cooldowns(ServerPlayer player) {
+	static WebCooldowns cooldowns(ServerPlayer player) {
 		WebCooldowns cooldowns = player.getAttached(COOLDOWNS);
 		return cooldowns == null ? WebCooldowns.NONE : cooldowns;
 	}
 
-	private static void fwip(ServerPlayer player) {
+	static void fwip(ServerPlayer player) {
 		player.level().playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.FISHING_BOBBER_THROW, SoundSource.PLAYERS, 0.4F, 2.0F);
 	}
 
@@ -1594,7 +1654,7 @@ public final class WebPower implements Power {
 	}
 
 	/** Yank's pull: {@code target} flies on a rough ballistic arc to land a couple of blocks in front of {@code player}. */
-	private static void pullIn(Entity target, ServerPlayer player) {
+	static void pullIn(Entity target, ServerPlayer player) {
 		Vec3 to = player.position().subtract(target.position());
 		double horizontal = to.horizontalDistance();
 		double speed = Math.min(2.0, Math.max(0.0, horizontal - 2.0) * 0.14 + 0.15);
@@ -1627,10 +1687,13 @@ public final class WebPower implements Power {
 		// (aimed like a swing web: the creature nearest the crosshair, not only one dead under it)
 		Entity target = WebLead.aim(player, YANK_RANGE * WebSymbiote.reachScale(player) * WebShooters.rangeScale(player, WebNet.MAIN));
 		if (target == null) {
-			// aimed at a torch, lantern or bell, the web tears it off; at any other block, B starts a webline
+			// aimed at a torch, lantern or bell, the web tears it off; at any other block, B starts a webline (on organic
+			// web the weblines are V's: B just misses)
 			if (WebHeft.ripOut(player)) {
 				player.setAttached(COOLDOWNS, new WebCooldowns(cooldowns.zip(), cooldowns.shot(), now + Math.min(yankCooldown(player), WebHeft.RIP_COOLDOWN)));
 				thwip(player);
+			} else if (organicV(player)) {
+				fwip(player);
 			} else {
 				startWebline(player);
 			}

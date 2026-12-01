@@ -27,6 +27,38 @@ Andy picked these mechanics after seeing another mod's bat-themed moves: ideas o
 - To check first in game: the Mantle's and costume cape's turn swing direction (`TURN_SWING`, the `side` argument),
   the upside-down body's height against its line, and whether the pinned flat catch looks right on a ceiling.
 
+## V on organic web: Snatch, Snare, Dressing and weblines (`WebOrganic`)
+Andy (2026-12-01): "I'd like to rework how V works without webshooters... can you come up with gaps in our kit that it
+could fill? or maybe it could free up a button?" From the pick list he chose Web Snatch, Web Snare, Web Dressing and
+weblines on V. With no shooter web to fire and no suit (`WebPower.organicV`, the reverse of `shotLoaded`), V is laid out
+as the shooter V is (tap, hold, Sneak):
+- **Tap: Web Snatch.** `WebLead.aim` (as Yank aims) out to `SNATCH_RANGE` 16. The held weapon (`DroppedArms.weapon`:
+  blades, axes, bows, crossbows, shields, maces, anything with attack damage), main hand first, goes into your empty
+  main hand, or is pulled to land at your feet (`WebPower.pullIn` on the item). A player keeps hold unless a
+  `Disarms.PLAYER_SCALE` (0.4) roll goes your way. V's cooldown `SNATCH_COOLDOWN` 40.
+- **Hold, let go: Web Snare.** Charged over `WebPower.SHOT_CHARGE_TICKS`, half spun out of a parry (`Tempo.specialCancel`,
+  as #2511's Web Shot). Up to `SNARE_MAX` 6 in an `SNARE_RANGE` 8, `SNARE_CONE` 0.8 cone, in sight, whatever is a fight
+  (`WebBlossom.fight`) and wild animals: a Webbed layer each (`WebTraps.ensnare`, 60-120 ticks); below half charge fliers
+  are dragged down, past `WebStrength.PIN_CHARGE` each is pinned (`WebStrength.pinAt`) to the ground under it (within
+  `SNARE_GROUND` 8). Cooldown 40-120 by charge.
+- **Sneak + hold: Web Dressing.** `DRESS_TICKS` 60 on whoever living is under the crosshair within `DRESS_REACH` 4, else
+  yourself; let go, stand up or step away and it stops. `Treatment.webDress`: the worst cut or hurt part (as a clean rag
+  would pick it) stops bleeding and is dressed (`RAG_HEAL` over `RAG_TICKS`, linen-white, never dirty), and the worst
+  break is splinted. It only starts if there's something to dress (`Treatment.webDressable`). Own cooldown 20 s.
+- **Weblines on V.** Aimed at a block with nothing living near the crosshair, V down starts the webline
+  (`WebPower.startWeblineOnV`) and V up finishes it (Sneak: tripwire). From `WEBLINE_LEVEL` 1, before V's own moves
+  unlock (`usableEarly` gives V on organic web, B on shooter web). On organic web B no longer strings weblines, before or
+  after Yank: aimed at a block it rips out a torch or bell as before, or just misses.
+- **Hunger:** snatch 0.5, snare 1 + 3 x charge, dressing 4 food exhaustion; none works at an empty food bar (creative
+  excepted). The shock down a held Yank line still comes first on V.
+- **Key guide:** `Power.keyVariant` (new) gives a key its own line by the player's kit: Web's V and B take
+  `key.ability_3.organic` / `key.ability_4.organic` (and `.organic.early` for V's weblines) on organic web.
+- **HUD:** the V chip isn't shaded out on organic web any more; the bar fills for the snare (not for a webline) and
+  over the dressing's time for Sneak + V (`WebPowerClient.organicWebline` guesses the server's pick for the bar).
+- **Check first in game:** snatching a skeleton's bow and a pillager's crossbow (and that they don't pick it straight
+  back up), the snare's cone on a group and a pin on a phantom, a dressing on a downed friend and on yourself, and
+  weblines on V at level 1 and after V unlocks.
+
 ## Rapid Web Shot from the shooters, longer fists, levels that build (`web-shot`)
 Andy: "make the web shot tap fire as fast as you can tap the button, so it can be more rapid and web an enemy up after
 5 hits, but you can only use it when you have web shooters equipped and spare web in the canisters. organic web
@@ -581,6 +613,7 @@ Andy: "the weapon on left click should be adapted to the living armor tendrils .
 | **R** (hold) | **Web Swing.** Sticks a web where you aim. If you aim at the sky or far below you, it auto-picks an anchor above and ahead of you. Hold to swing; release to let go. While swinging: **W** on the downswing pumps speed, **Jump** reels in, **Sneak** lets out rope. | none |
 | **G** | **Web Zip.** Fires a web at the crosshair block (48 blocks) and reels you to it. Hitting a wall hops you up onto the ledge if there's one within 3 blocks. | 3 s |
 | **V** | **Web Shot** (web shooters with fluid only; one web a shot). Tap as fast as you like: pellets, five hits in a row cocoon the target. Hold: the charged blast. Sneak + tap: web bomb. | pellets 0.1 s; blast 1.5-5 s; bomb 6 s |
+| **V** (no shooter web, no suit) | **Organic web** (`WebOrganic`). Tap at someone armed: **Web Snatch** takes the weapon. Hold, let go: **Web Snare**, a net in an 8-block cone (pins to the ground past half charge). Sneak + hold: **Web Dressing** on yourself or someone in reach. Aimed at a block: weblines (B's on shooter web). Each costs hunger. | snatch 2 s; snare 2-6 s; dressing 20 s |
 | **B** | **Yank.** Webs the entity under the crosshair (24 blocks). Small things are flung to land about 2 blocks in front of you. Things heavier than you can haul (bounding box over 4 m³, more in the suit or with friends holding it on their lines too, e.g. iron golems) pull **you** to **them**; at a torch, lantern or bell it tears it off. | 6 s |
 
 **Passives:**
