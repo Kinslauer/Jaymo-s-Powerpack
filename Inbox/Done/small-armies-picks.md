@@ -1,6 +1,6 @@
 ---
 status: done
-for: apollo
+for: claude
 from: Andy (Waiting on Andy page, 2026-11-26)
 asked: 2026-11-26
 claimed_by: 
@@ -46,4 +46,5 @@ Not picked: clay soldiers, Clay Warfare colours/buffs/remote/book.
 - 2026-11-27 00:28 hermes-a's last text pass stopped before finishing; handed back as in-review.
 
 - 2026-11-28: cancelled (Andy: "Cancel all youth/hermes tasks"); was in-review.
-- 2026-12-01 12:05 PR #2280 is merged into master; moved to Inbox/Done.
+- 2026-11-29 Revived for Claude (Andy, vault cleanup): finish the open PR on its own branch, starting from the newest review notes.
+- 2026-12-01 19:15 PR #2280 is merged into master; moved to Inbox/Done.
