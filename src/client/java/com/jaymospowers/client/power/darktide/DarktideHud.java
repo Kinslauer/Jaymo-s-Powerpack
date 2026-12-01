@@ -118,7 +118,12 @@ final class DarktideHud {
 		chips.add(new Chip(Items.HEART_OF_THE_SEA, DarktideState.UNDERTOW, keyName(PowerKey.ABILITY_3), JaymosPowersClient.isUnlocked(PowerKey.ABILITY_3), false));
 		chips.add(new Chip(knives ? Items.TRIDENT : Items.WATER_BUCKET, knives ? DarktideState.DASH : DarktideState.BLACK_TIDE, keyName(PowerKey.ABILITY_4),
 			JaymosPowersClient.isUnlocked(PowerKey.ABILITY_4), false));
-		if (Mastery.unlocked(player) >= Mastery.ALL) {
+		if (Mastery.unlocked(player) < Mastery.ALL) {
+			// X before Stillwater: the blade of dark water
+			KeyMapping key = DarktidePowerClient.skillKey(Minecraft.getInstance());
+			chips.add(new Chip(Items.IRON_SWORD, -1, key == null ? "X" : key.getTranslatedKeyMessage().getString(),
+				kit == DarktideWeapons.Kit.UNARMED || kit == DarktideWeapons.Kit.KATANA, kit == DarktideWeapons.Kit.KATANA));
+		} else {
 			KeyMapping skill = DarktidePowerClient.skillKey(Minecraft.getInstance());
 			chips.add(new Chip(Items.CONDUIT, DarktideState.GEDAN, skill == null ? "X" : skill.getTranslatedKeyMessage().getString(),
 				kit == DarktideWeapons.Kit.KATANA || kit == DarktideWeapons.Kit.UNARMED, DarktideMove.current(player) != null && DarktideMove.current(player).kind() == DarktideMove.STANCE));
