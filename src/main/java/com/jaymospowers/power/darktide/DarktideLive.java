@@ -53,6 +53,8 @@ final class DarktideLive {
 	final List<Integer> risen = new ArrayList<>();
 	/** When the risen were last called to heel (sneak + Z at nothing), so a second call sinks them. */
 	long heelAt = DarktideTide.NEVER;
+	/** The keys of the shadows the open soul menu lists, in its order (null: no menu open). */
+	@Nullable List<String> menuKeys;
 
 	// the cure: ticks of Conduit Power in a row
 	int conduitTicks;

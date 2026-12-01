@@ -1,9 +1,16 @@
-# Darktide shadows take orders, trade places and keep their shape
+# Darktide's shadow army: orders, ranks, names, gear, guards, waves
 - **Send them in, call them back**: sneak + Z with risen shadows up (no corpse in the sights, out of water) sends every risen shadow at the creature you look at (32 blocks) for 20 s or until it falls; at nothing, they break off and come to heel, and a second call within 2 s sinks them all back into the dark (not lost).
 - **Trade places**: Undertow (V) aimed at one of your own risen shadows swaps you with it, anywhere; same Flow and cooldown.
 - **Shadows keep their shape**: a risen shadow or a hollow never converts (no drowned zombie, no struck pig or villager, no frozen skeleton); piglin and hoglin shadows never zombify.
 - **Mounts and pets**: horse, donkey, mule, camel and llama shadows rise tamed to you (saddle and ride; ridden, it follows no one); wolf, cat and parrot shadows rise as your pets.
 - A risen Wither shows no boss bar.
 - **The master's presence**: ascended, your risen within 10 blocks get hidden Resistance I and Regeneration I.
-- Ideas from ShadowsZ (All Rights Reserved, ideas only). Classes: `DarktideTide` (`order`, `aimedRisen`), `DarktideMoves.undertow`, `DarktidePower.keepsShape`; mixins `DarktideKeepShapeMixin`, `DarktideKeepShapeTrackerMixin`, `DarktideWitherBarAccessor`.
+- **Ranks**: your shadows count their kills; at 5, 15 and 40 they rise a rank (more health, harder hits, armour), and keep it when they sink.
+- **Soul menu**: three saved waves (C raises the open tab), names, orders (follow, hold, guard a spot), tempers (fight what you fight, go for monsters, never fight), and giving one shadow up into another of its kind for half its kills.
+- **Gear**: sneak + use an item on your risen shadow to hand it over; empty-handed takes it back. It drops only if the shadow dies.
+- **Guard bond**: sneak + Z at a villager, a player or your animal: a shadow sinks into their shadow and surfaces to fight when they're hurt.
+- **Spoils** of your shadows' kills land at your feet; a shadow that dies blinds the foes around it; witch shadows splash you with regeneration when you're hurt; evoker shadows' vexes fight for you.
+- Taking a great body's (100+ health) or a villager's shadow can fail: three tries, better with Flow and in the dark. Bodies keep their shadows 5 minutes, shown to corrupted Darktide users as ink wisps.
+- Ascended, the army grows: 4 up at once after 100 shadows taken, 5 after 300. Your shadows' blows get the dark and wet bonus too.
+- Ideas from ShadowsZ (All Rights Reserved, ideas only). Classes: `DarktideArmy`, `DarktideShadow`, `DarktideSouls` (waves, menu), client `DarktideSoulScreen`, `DarktideTide` (`order`, `aimedRisen`), `DarktideMoves.undertow`, `DarktidePower.keepsShape`; mixins `DarktideKeepShapeMixin`, `DarktideKeepShapeTrackerMixin`, `DarktideWitherBarAccessor`.
 - Built; not played.

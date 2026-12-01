@@ -122,6 +122,7 @@ public final class DarktidePower implements Power {
 		DarktidePit.init();
 		// (Awakening pick, folded in) kills give shadows, the soul menu and its wave, the stamina they cost
 		DarktideSouls.init();
+		DarktideArmy.init();
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			ServerPlayer player = handler.player;
 			if (has(player)) {
