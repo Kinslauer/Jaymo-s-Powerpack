@@ -36,6 +36,9 @@ import org.jspecify.annotations.Nullable;
  * joined after that says so in chat. {@code /lowend on|off} switches it any time; off puts back the graphics preset,
  * render and simulation distance and shaders as they were before it went on (a Custom preset comes back as Fancy, since
  * the preset alone can't say what was customised).
+ *
+ * <p>While it's on, Distant Horizons draws no far terrain ({@link DistantHorizons}): its API override isn't saved to
+ * its config, so it's set again each launch and on joining a world, and cleared when low-end mode goes off.
  */
 public final class LowEndMode {
 	/** Java given less than this much memory (MB) counts as a weak PC. */
@@ -77,6 +80,7 @@ public final class LowEndMode {
 	public static void init() {
 		ClientLifecycleEvents.CLIENT_STARTED.register(LowEndMode::checkOnce);
 		ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
+			client.execute(() -> DistantHorizons.setRendering(!on));
 			String why = announce;
 			if (why != null) {
 				announce = null;
@@ -130,6 +134,7 @@ public final class LowEndMode {
 	private static void checkOnce(Minecraft client) {
 		Properties state = load();
 		on = Boolean.parseBoolean(state.getProperty("on", "false"));
+		DistantHorizons.setRendering(!on);
 		leavesOnce(client, state);
 		if (state.containsKey(CHECKED)) {
 			return;
@@ -210,6 +215,7 @@ public final class LowEndMode {
 		options.graphicsPreset().set(GraphicsPreset.FAST);
 		options.save();
 		Iris.setShaders(false);
+		DistantHorizons.setRendering(false);
 		state.setProperty("on", "true");
 		on = true;
 	}
@@ -229,6 +235,7 @@ public final class LowEndMode {
 		if (Boolean.parseBoolean(state.getProperty("before.shaders", "false"))) {
 			Iris.setShaders(true);
 		}
+		DistantHorizons.setRendering(true);
 		state.setProperty("on", "false");
 		on = false;
 	}
@@ -301,6 +308,40 @@ public final class LowEndMode {
 				}
 			} catch (ReflectiveOperationException e) {
 				JaymosPowers.LOGGER.warn("Couldn't switch Iris shaders {}", enabled ? "on" : "off", e);
+			}
+		}
+	}
+
+	/**
+	 * Distant Horizons' public API (com.seibel.distanthorizons.api), looked up by name so the game runs without it.
+	 * Off sets an API override on its rendering switch (not saved to config/DistantHorizons.toml); on clears the
+	 * override, so the player's own setting in its menu counts again. Does nothing before DH has set up its API.
+	 */
+	private static final class DistantHorizons {
+		private static final String DELAYED = "com.seibel.distanthorizons.api.DhApi$Delayed";
+		private static final String VALUE = "com.seibel.distanthorizons.api.interfaces.config.IDhApiConfigValue";
+
+		static void setRendering(boolean enabled) {
+			if (!FabricLoader.getInstance().isModLoaded("distanthorizons")) {
+				return;
+			}
+			try {
+				Object configs = Class.forName(DELAYED).getField("configs").get(null);
+				if (configs == null) {
+					return;
+				}
+				Class<?> configClass = Class.forName("com.seibel.distanthorizons.api.interfaces.config.IDhApiConfig");
+				Class<?> graphicsClass = Class.forName("com.seibel.distanthorizons.api.interfaces.config.client.IDhApiGraphicsConfig");
+				Object graphics = configClass.getMethod("graphics").invoke(configs);
+				Object value = graphicsClass.getMethod("renderingEnabled").invoke(graphics);
+				Class<?> valueClass = Class.forName(VALUE);
+				if (enabled) {
+					valueClass.getMethod("clearValue").invoke(value);
+				} else {
+					valueClass.getMethod("setValue", Object.class).invoke(value, Boolean.FALSE);
+				}
+			} catch (ReflectiveOperationException | LinkageError e) {
+				JaymosPowers.LOGGER.warn("Couldn't switch Distant Horizons {}", enabled ? "on" : "off", e);
 			}
 		}
 	}

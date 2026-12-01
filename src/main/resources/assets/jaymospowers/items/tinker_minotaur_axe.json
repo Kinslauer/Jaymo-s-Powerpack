@@ -244,6 +244,13 @@
               "type": "minecraft:model",
               "model": "jaymospowers:item/tinkering/minotaur_axe/handle_null_iron"
             }
+          },
+          {
+            "when": "silver_steel",
+            "model": {
+              "type": "minecraft:model",
+              "model": "jaymospowers:item/tinkering/minotaur_axe/handle_silver_steel"
+            }
           }
         ],
         "fallback": {
@@ -497,6 +504,13 @@
                 "type": "minecraft:model",
                 "model": "jaymospowers:item/tinkering/minotaur_axe/front_broken_null_iron"
               }
+            },
+            {
+              "when": "silver_steel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/minotaur_axe/front_broken_silver_steel"
+              }
             }
           ],
           "fallback": {
@@ -745,6 +759,13 @@
               "model": {
                 "type": "minecraft:model",
                 "model": "jaymospowers:item/tinkering/minotaur_axe/front_null_iron"
+              }
+            },
+            {
+              "when": "silver_steel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/minotaur_axe/front_silver_steel"
               }
             }
           ],
@@ -995,6 +1016,13 @@
             "model": {
               "type": "minecraft:model",
               "model": "jaymospowers:item/tinkering/minotaur_axe/back_null_iron"
+            }
+          },
+          {
+            "when": "silver_steel",
+            "model": {
+              "type": "minecraft:model",
+              "model": "jaymospowers:item/tinkering/minotaur_axe/back_silver_steel"
             }
           }
         ],

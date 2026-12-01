@@ -244,6 +244,13 @@
               "type": "minecraft:model",
               "model": "jaymospowers:item/tinkering/mattock/handle_null_iron"
             }
+          },
+          {
+            "when": "silver_steel",
+            "model": {
+              "type": "minecraft:model",
+              "model": "jaymospowers:item/tinkering/mattock/handle_silver_steel"
+            }
           }
         ],
         "fallback": {
@@ -497,6 +504,13 @@
                 "type": "minecraft:model",
                 "model": "jaymospowers:item/tinkering/mattock/axe_broken_null_iron"
               }
+            },
+            {
+              "when": "silver_steel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/mattock/axe_broken_silver_steel"
+              }
             }
           ],
           "fallback": {
@@ -745,6 +759,13 @@
               "model": {
                 "type": "minecraft:model",
                 "model": "jaymospowers:item/tinkering/mattock/axe_null_iron"
+              }
+            },
+            {
+              "when": "silver_steel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/mattock/axe_silver_steel"
               }
             }
           ],
@@ -1000,6 +1021,13 @@
                 "type": "minecraft:model",
                 "model": "jaymospowers:item/tinkering/mattock/pick_broken_null_iron"
               }
+            },
+            {
+              "when": "silver_steel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/mattock/pick_broken_silver_steel"
+              }
             }
           ],
           "fallback": {
@@ -1248,6 +1276,13 @@
               "model": {
                 "type": "minecraft:model",
                 "model": "jaymospowers:item/tinkering/mattock/pick_null_iron"
+              }
+            },
+            {
+              "when": "silver_steel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/mattock/pick_silver_steel"
               }
             }
           ],

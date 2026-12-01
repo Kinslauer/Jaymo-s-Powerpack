@@ -32,8 +32,12 @@ import org.jspecify.annotations.Nullable;
  * marked ({@link #markBody}) and the corpse starts lying where and how they lay.
  */
 public final class DownedLie {
-	/** Of crawling people, the share that shuffle along on their backs (the rest crawl face down); of the lying, the share curled on their side. */
-	public static final float SHUFFLE_SHARE = 0.3F, CURL_SHARE = 0.5F;
+	/**
+	 * Of crawling people, the share that shuffle along on their backs (the rest crawl face down); of the lying, the share
+	 * curled on their side, and (Andy, 2026-12-01: "randomly fall face down or up") of the rest, the share face down (the
+	 * others on their backs).
+	 */
+	public static final float SHUFFLE_SHARE = 0.3F, CURL_SHARE = 1.0F / 3.0F, FACE_DOWN_SHARE = 0.5F;
 	/** Jaymo's Kitchen's {@code Corpses.LYING_TAG}: then {@code u} or {@code d} (face up or down), a dot, and the way the head points (whole degrees). */
 	static final String LYING_TAG = "jaymoskitchen.lying.";
 	/** Jaymo's Kitchen's {@code Corpses.PROPPED_TAG}: then the wall's face (its 2D index, the way out of the wall). */
@@ -92,6 +96,11 @@ public final class DownedLie {
 		return (h & 0xFFFF) / 65536.0F;
 	}
 
+	/** A person lying still (not crawling, not curled up): whether they fell on their face rather than their back. */
+	public static boolean faceDown(int id) {
+		return pick(id * 17 + 5) < FACE_DOWN_SHARE;
+	}
+
 	/** A person curled on their side: which side they rolled to (1 or -1). */
 	public static float curlSide(int id) {
 		return pick(id * 31) < 0.5F ? 1.0F : -1.0F;
@@ -133,6 +142,9 @@ public final class DownedLie {
 				}
 			} else if (pick(id) < CURL_SHARE) {
 				yaw -= curlSide(id) * 90.0F;
+			} else if (faceDown(id)) {
+				// fallen forward on their face, the head ahead
+				faceUp = false;
 			} else {
 				yaw += 180.0F;
 			}
@@ -159,7 +171,9 @@ public final class DownedLie {
 		}
 		clearBody(player);
 		boolean faceUp = com.jaymospowers.core.Crawl.supine(player);
-		player.addTag(LYING_TAG + (faceUp ? "u." : "d.") + Math.round(net.minecraft.util.Mth.wrapDegrees(player.yBodyRot)));
+		// (on the back the head lies behind them: turned over feet toward where they looked)
+		float head = player.yBodyRot + (faceUp ? 180.0F : 0.0F);
+		player.addTag(LYING_TAG + (faceUp ? "u." : "d.") + Math.round(net.minecraft.util.Mth.wrapDegrees(head)));
 	}
 
 	/**

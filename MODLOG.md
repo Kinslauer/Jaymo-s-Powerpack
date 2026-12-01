@@ -10328,3 +10328,97 @@ Not tested in game.
   beside the crosshair; a hold passes through so the mod's own drag still starts. `BodyMenuScreen` stays open for them.
 - Kitchen uses it for corpses (pull arrow, search, take bone, drag, lift, throw, let go).
 - Built (compileJava + client); not played.
+
+## 0.29.40 (2026-12-01): Black Panther p4 - Symbiote hunger and the containment canister (#2487)
+
+- **The more it is used**: every symbiote ability that answers adds to its hold on you (2, the tendril grab 1), and the armour or big suit worn adds 1 every 10 s (`WebSymbioteHunger`, 0-100, synced). Unused for a minute it quietens by 1 every 30 s; with no symbiote on, by 1 every 5 s.
+- From 25 it murmurs on its own, on the whisper plate (never chat): low, mid and high lines, more often the deeper it goes (about every 2, 1 and 0.5 minutes, half the time). Its words on the plate grow up to 1.6x larger as it climbs, and tremble near the top.
+- From 50 it takes the wheel for no reason but that it can: up to 12% a takeover roll at 100, joined to the neglect takeover (so not the white strain, not while sulking or gorging, and trust can still hold it back).
+- **Containment canister** (`containment_canister`, `WebSymbioteCanister`): use it on a loose symbiote to seal it in (its strain, a fresh bond, or the old bond and your things back if it was yours). Hold use for 2 s with a symbiote on to tear it off at any bond: 6 damage, -40 trust, -20 bond kept, and it takes 30 of its hold with it. The **sealed canister** lets it back in like the jar (same `Jarred` data, now `WebSymbioteJar.letIn` hands back the empty canister) and remembers whose hands sealed it.
+- Stand-in art: the canister borrows the glass bottle, the sealed one the jarred symbiote's icon, until the art agent draws them.
+- Built; not played.
+
+## 0.29.41 (2026-12-01): Mordhau-style push and pull in combat (#2481)
+
+- **No more true combos**: a landed light blow flinches the foe for 8 ticks (no attacking) but they can raise F or dodge after 3, so the next blow of a string can be parried, blocked or dodged, not out-swung. A hit during your windup spoils your swing; a hit on its last tick is a trade.
+- **Recovery**: 6 ticks after a light hit, 12 after a miss (heavies 10 and 16). F does nothing from the start of your windup to the end of release, comes back 3 ticks into a hit's recovery and stays off through a miss's. A dodge still cancels a windup and either recovery.
+- **Riposte**: a parry readies a riposte, your next blow winds up in 3 ticks and can't be spoiled. A grab right after a parry (takedown, Great Ape grab) keeps half its windup instead (special cancel).
+- **Feints**: F during your windup (not its last tick) draws the swing back for 1 feather, raises your guard, and you can swing again 4 ticks later. Works on held heavies.
+- **Mobs fight back**: a melee mob with poise left answers your hit at once (at most once a second); breaking its poise flinches it 8 ticks and spoils its swing. Miss near one and it punishes with a quick 6-tick swing.
+- **Darktide**: a parry with Darktide's guard or in Gedan now readies the riposte too. Dark Strike (R) started right after starts half charged, the blade or fist already halfway back; Undertow (V) sinks you in 4 ticks instead of 8.
+- Classes: `combat/Tempo` (new), `ComboClashCompat`, `CombatManagerMixin`, `AttackTells`, `GuardKey`, `GuardKeyClient`, `Dodge`, `DodgeClient`, `Wrestle`, `ApeGrab`, `DarktideMoves`, `DarktideGuard`, `DarktideGedan`.
+- Built; not played. Of the powers only Darktide takes the special cancel so far; piglins and hoglins don't answer.
+
+## 0.29.42 (2026-12-01): Hunter's Road 11: a deep necrotic wake is slower (#2490)
+
+- **Mortality.LONGER_BLACK** (new hook): a death turned away can be given a longer black before the wake, under a vignette colour, by anything that answers it (Kingdoms' deep necrotic mutation does). It changes nothing about whether a player wakes: the sure wakes, the cause's roll, the come-to bar and the final death are decided as before.
+- Built; not played.
+
+## 0.29.43 (2026-12-01): Everyone's toolbelt: two slots, bare hands, and into combat mode (#2485)
+
+- **Toolbelt for everyone**: every player now has two belt slots without wearing any belt item, for a sword and a shield, say, or a bow. A Traveler Tool Belt worn in the Baubles belt slot adds its own slots after the two (`armory/Toolbelt`, attachment `jaymospowers:toolbelt`, saved).
+- **Toolbelt menu (tap Caps Lock)**: a ring with Fists, the two slots and any worn belt's slots. Hold something and pick an empty slot to hang it there; pick a full slot to draw it, and what you hold goes in its place (a shield comes out to the off hand). If what you hold can't hang from a belt, it moves to an empty hotbar slot first. Fists puts away what you hold (and an off-hand shield or weapon) on the belt where there's room, else it selects an empty hotbar slot. Only a tap opens it: holding Caps Lock is still the Kingdoms slow walk (`client/armory/ToolbeltScreen`).
+- **Into combat mode**: drawing a weapon or shield, or picking Fists, from the toolbelt menu or the weapon wheel (0) switches Combo Clash's combat mode back on, even after you turned it off with ` (`ComboClashClient.enter`). Picking a tool doesn't.
+- The weapon wheel's Tool belt kind lists the two base slots as well. What hangs in the base slots shows on the body like hotbar weapons (sword at the hip, shield and bow on the back), weighs on your carry weight, and drops where you die unless keepInventory is on (left on your body with Kitchen, like worn baubles).
+- Keys (once per install, v16): the Traveler Tool Belt's own menu key comes off Caps Lock (unbound), since this menu shows the worn belt's slots too.
+- Built; not played.
+
+## 0.29.44 (2026-12-01): Hunter's Road 8 models: art for bolts, crossbow, armour, blades, forge and the cyclebow (#2492)
+
+- **Art only** (no gameplay code): five bolts (plain, blunt, piercing, exploding, broadhead) with oiled looks and in-flight textures; the hunter's crossbow with a dyeable tiller layer and winding, spanned and loaded states; three armour sets (hunter's leathers, alchemist's coat, hunter's mail); four named blades, venom club, bone saw, flail (ball-less held model), toxin blade, injecting scalpel, endless bandolier (item and worn look), alchemical forge (two blocks, lit state) and its plans, silver steel ingot and nugget; the animated cyclebow GeckoLib gun (load, cycle, fire, cartridge load).
+- Generators in `tools/hr8_models`, sources in `art/hunters-road-8`, previews in `docs/previews/hunters-road-8-models/`.
+- Built; not played.
+
+## 0.29.45 (2026-12-01): Hunter's Road 8, part A: bolts, the hunter's crossbow, named and forged arms (#2492)
+
+- **Bolts** (E2): plain, blunt, piercing, exploding and broadhead, each its own projectile with its own in-flight texture, picked up like an arrow. They load into the heavy crossbow and the plain crossbow (not bows), and the arrow wheel lists them for a crossbow. Blunt knocks back and chips bone off skeletons; piercing goes through two bodies (more with Piercing); exploding makes a small blast and is spent; broadhead opens a cut (the bloodless do not bleed). Made at the Fletching Station (head, plank, feather: four bolts; iron nugget plain, cobblestone blunt, steel nugget piercing, gunpowder exploding, iron ingot broadhead) and bought from fletchers (levels 2 to 5, data-driven trades).
+- **Oiled bolts** (T-C4): dip up to eight plain bolts in a placed oil pot with a blade oil or an effect oil; the oiled bolts carry that oil on a hit as an oiled blade does, for one hit.
+- **The hunter's crossbow** (E3): the heavy crossbow is dyeable (crafting grid, washable in a cauldron), and its loaded look follows the bolt in it (plain, blunt, piercing, exploding, broadhead, each oiled or not).
+- **Named blades** (E6): armour-piercing blade (a thrust that does more against heavy armour), bleeding blade, bane blade (more against witches, spirits, cursed things and other magical kinds: `#jaymospowers:magical`), freezing blade (puts out its holder's flames; slows and frosts what it hits). Found in the Brexallen ruins and the watchtower chests, and as rewards of three Kingdoms tales.
+- **Venom club, bone saw, hunter's flail** (T-E6): the club poisons; the saw is a severing tool and a Kitchen butchery tool (cleavers, gutting blades, butchering tools); the flail whirls and slams like Balkon's through `Lash`, with the new Heavy Impact enchantment (harder, shoves further, shakes the ground). Grid recipes for all three.
+- **The alchemical forge** (T-D3): a two-block bench made from its plans (found in the Brexallen ruins). Use it holding a sword, a dagger or an oil bandolier, with reagents (pure toxin, toxic paste, a glass bottle) in your pack: toxin blade (keener with your toxic load), injecting scalpel (injects the whole brew you hold in the other hand), endless bandolier (throws for toxin instead of flasks until your load is full; wearable on the belt). The fumes add toxic load.
+- **Silver steel** (T-E2): steel and silver run together at the smeltery's alloyer (nine of each makes two ingots' worth); ingot, nugget, a full Tinkering material (parts, tools, armour plating, bow limbs, fishing rods) with Smite and the silver bonus against the kinds silver burns.
+- **Twin flintlocks** (T-E5): with a pistol in each hand, the loaded one fires first and the empty one loads itself fifty ticks later while its pair is in hand (WeaponMod's flintlock, and the Void Armory's pair).
+- **Not built:** the cyclebow item (its assets are left as they are); part B's armour sets, plague doctor's outfit and barding.
+- Built; not played.
+
+## 0.29.46 (2026-12-01): downed bodies fall face up or down, a tap of sneak rolls you over (#2493)
+
+- **Players**: going down from your feet you land on your back or on your face, half and half (already flat, you stay as
+  you lay). Landing on your back you fall backward about the feet instead of pitching forward. A **tap** of sneak (let go
+  within 5 ticks) rolls you over, belly to back or back to belly: a 2 s wounded roll (heaved onto your side, a stall there
+  straining with a hand pushing off the ground and the other arm clutched to your middle, then flopped the rest of the
+  way), a groan and a rustle. A longer hold is still getting up or giving up, counted from past the tap; holding to get up
+  while on your back rolls you onto your belly first. No roll while passed out, knocked out, carried or dragged, sat
+  against a wall, in water, getting up or pinned under an execution. Dragged by the shoulder, you're left on your back.
+  The first-person view follows the head through the roll. Hints: "tap it to roll over".
+- **Mobs**: a downed person lying still is now a third each curled on their side, on their back, or **face down** (new
+  style: one arm flung past the head, a leg drawn out, cheek on the ground; tries to push up now and then, claws and kicks
+  in its fits). Crawlers unchanged (face down or shuffling on their back). Corpses start lying the same way.
+- Fix: a player who died on their back left a corpse with the head pointing the wrong way.
+- `core/wounds/DownedTurn` (new), `Downed` (tap vs hold, rise), `DownedLie` (`faceDown`, shares, `markPlayer`),
+  client `CrawlPose` (slow wounded turn, backward fall, eye shift while downed), `DownedPose` (`FACE_DOWN`).
+- Built in the cloud; not played.
+
+## 0.29.47 (2026-12-01): Distant Horizons back, client-only (#2494)
+
+- **Distant Horizons 3.3.4** (LGPL-3.0, shipped unchanged by id) is in the pack again for players: far terrain drawn as
+  simplified chunks past the render distance, through Iris and Complementary Unbound. It stays off the Deck server and
+  Serverfiles (`notOnServer`), where its server side once hung a new world beside Chunky, and is marked client-only in
+  the testers' packwiz pack. On the friends' server it keeps far terrain of land players have already seen; in single
+  player it builds its own. Build Modpack no longer moves it out of the CurseForge profile.
+- **Low-end mode** (`/lowend`) now also turns Distant Horizons' drawing off while it's on, and gives the player's own
+  setting back when it goes off (`client/LowEndMode`, through DH's API by name).
+- Built; not played. Frame rates, memory and the pack's own fogs (sea fog, dark moons, calamities) over far terrain are
+  untested.
+
+## 0.29.48 (2026-12-01): Black Panther p5 - the symbiote meteor and its hive (#2495)
+
+- **Hive meteors** (`WebHive`): once the world reaches Dread, one in 4 falling stars (`FallingStars`) lands as a symbiote hive instead of a star. Its crater holds a Hive Heart under a crooked spire of Living Stone. Nothing of it comes down before Dread.
+- **The spread**: Living Stone creeps over natural ground next to what it already holds (earth, sand, gravel, the land's stone; never anything built). It reaches 4 blocks at first, plus 1 for every 12 it holds, up to 28. It grows only while a player is within 96 blocks. Picks break it but it grows back.
+- **Crawlers and brutes**: taken spiders, and once the hive holds 40 blocks, swollen taken zombies (1.6x size, +30 health), come up out of the stone with the symbiote's own look and strength (`WebInhabit`). There are 2 to start, up to 8 as the hive grows. They go after villagers and herds. Near the heart they never waste; away from it they do. When they die they leave no loose symbiote.
+- **Taken, not killed**: a villager or farm animal (never a player or a tamed pet) beaten below half health by one of them is wound into a Husk by the spire and kept alive, up to 12. This is the feedback loop: every villager it holds counts 3 and every animal 1, which means more spreading tries and more crawlers. A day without a catch costs it 1. Cutting a Husk open frees whoever is inside.
+- **Purifying**: only the white strain's pale wash (Burst) or thrown Purifying Salts within reach of the heart cleanse it. Both also kill any Living Stone they reach.
+- **Stewardship**: a cleansed heart lets every captive go. Villagers remember who freed them (major positive gossip). Its crawlers become plain beasts, the spire falls, and its Living Stone dies back into grass, with flowers and grass on 1 in 5 open blocks (dirt or stone where it's covered). A pale (white) symbiote is left in the heart, free to bond.
+- Op test command: `/powerdebug xenoform hive` roots a hive 12 blocks ahead.
+- Built; not played. Stand-in art: Living Stone uses the symbiote goo texture, the Heart crying obsidian, the Husk black wool. Not checked in game: the spread's pace, the brute's size, MCA villagers coming back whole from a Husk.

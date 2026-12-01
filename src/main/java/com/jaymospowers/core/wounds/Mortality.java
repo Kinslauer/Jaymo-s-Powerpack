@@ -278,6 +278,15 @@ public final class Mortality {
 	public static final List<java.util.function.Function<ServerPlayer, java.util.Map.@Nullable Entry<Integer, Runnable>>> MID_TURNS = new ArrayList<>();
 
 	/**
+	 * A longer black for those the grave lets go of slowly (Kingdoms: a deep necrotic mutation). Given the player as they are
+	 * left for dead, each may answer {@code {extra ticks, vignette colour (RGB)}} (or null): the black before they wake runs
+	 * that much longer, under that vignette. It changes nothing about whether they wake: the sure wakes, the cause's roll and
+	 * the final death are decided as ever, and a death turned away here is turned away the same, only slower. Not asked of a
+	 * mid-turn death ({@link #MID_TURNS}) or of {@link #DEATHLESS}, which have a long black of their own.
+	 */
+	public static final List<java.util.function.Function<ServerPlayer, int @Nullable []>> LONGER_BLACK = new ArrayList<>();
+
+	/**
 	 * Those the grave won't keep (Kingdoms: a Pallid Hollow; Andy: "he doesnt die under regular means"). Given the player as
 	 * they die, each may hand back how they come back; the first to answer has them. Asked after {@link #MID_TURNS} and before
 	 * {@link #TURNINGS}. Such a death is never final and never rolled: they lie in the black of a mid-turn death (its
@@ -845,6 +854,21 @@ public final class Mortality {
 		return null;
 	}
 
+	/** What the grave adds to {@code player}'s black ({@link #LONGER_BLACK}): {@code {extra ticks, vignette RGB}}, or null for none. */
+	private static int @Nullable [] longerBlack(ServerPlayer player) {
+		for (java.util.function.Function<ServerPlayer, int[]> answer : LONGER_BLACK) {
+			try {
+				int[] longer = answer.apply(player);
+				if (longer != null && longer.length >= 2 && longer[0] > 0) {
+					return longer;
+				}
+			} catch (RuntimeException e) {
+				JaymosPowers.LOGGER.warn("A longer black failed for {}", player.getScoreboardName(), e);
+			}
+		}
+		return null;
+	}
+
 	/** How {@code player} comes back from this death ({@link #DEATHLESS}), or null if they don't. */
 	private static @Nullable Deathless deathless(ServerPlayer player) {
 		for (java.util.function.Function<ServerPlayer, Deathless> answer : DEATHLESS) {
@@ -1023,21 +1047,27 @@ public final class Mortality {
 		// ((0.21.7) out cold where they fell until they come to by themselves, or someone brings them round; with nobody near
 		// to do either, they don't lie waiting for it: the black lifts onto wherever they were taken, HELP_RANGE)
 		boolean straight = turn != null || alone(player);
+		// a plain wake may be slowed by the grave (LONGER_BLACK): the same wake, the black just longer
+		int[] longer = midTurn || ownFading != null ? null : longerBlack(player);
+		int extra = longer == null ? 0 : longer[0];
 		String fading = midTurn && ownFading != null ? ownFading
 			: midTurn ? "message.jaymospowers.mortality.turning" : "message.jaymospowers.mortality.fading";
 		// (the line first: the black draws it, so the knock-out doesn't repeat it on the action bar)
 		player.setAttached(WAKE_LINE, fading);
-		Downed.knockOut(level, player, straight ? (midTurn ? TURN_DARK : OUT_BEFORE) + OUT_AFTER + 20 * 60 : LIE_TICKS, false, fading, false);
+		Downed.knockOut(level, player, straight ? (midTurn ? TURN_DARK : OUT_BEFORE + extra) + OUT_AFTER + 20 * 60 : LIE_TICKS, false, fading, false);
 		if (midTurn) {
 			player.setAttached(TURN_TINT, tint);
 			level.playSound(null, player.blockPosition(), SoundEvents.ZOMBIE_VILLAGER_CONVERTED, SoundSource.PLAYERS, 0.7F, 0.5F);
+		} else if (longer != null) {
+			player.setAttached(TURN_TINT, longer[1]);
+			level.playSound(null, player.blockPosition(), SoundEvents.ZOMBIE_VILLAGER_CURE, SoundSource.PLAYERS, 0.5F, 0.4F);
 		} else {
 			// (a turning's vignette belongs to that black alone: it stayed green through every wake after it)
 			player.removeAttached(TURN_TINT);
 		}
 		WOKE.remove(player.getUUID());
 		Wake wake = new Wake(cause, sub, level.dimension(), player.blockPosition(),
-			level.getServer().getTickCount() + (midTurn ? TURN_DARK : OUT_BEFORE), by, turn);
+			level.getServer().getTickCount() + (midTurn ? TURN_DARK : OUT_BEFORE + extra), by, turn);
 		wake.midTurn = midTurn;
 		wake.ownWake = midTurn ? ownWake : null;
 		wake.since = level.getServer().getTickCount();

@@ -206,6 +206,13 @@
                 "type": "minecraft:model",
                 "model": "jaymospowers:item/tinkering/crossbow/limb_null_iron"
               }
+            },
+            {
+              "when": "silver_steel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/crossbow/limb_silver_steel"
+              }
             }
           ],
           "fallback": {
@@ -412,6 +419,13 @@
               "model": {
                 "type": "minecraft:model",
                 "model": "jaymospowers:item/tinkering/crossbow/body_null_iron"
+              }
+            },
+            {
+              "when": "silver_steel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/crossbow/body_silver_steel"
               }
             }
           ],
@@ -663,6 +677,13 @@
                       "type": "minecraft:model",
                       "model": "jaymospowers:item/tinkering/crossbow/limb_null_iron"
                     }
+                  },
+                  {
+                    "when": "silver_steel",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/crossbow/limb_silver_steel"
+                    }
                   }
                 ],
                 "fallback": {
@@ -869,6 +890,13 @@
                     "model": {
                       "type": "minecraft:model",
                       "model": "jaymospowers:item/tinkering/crossbow/body_null_iron"
+                    }
+                  },
+                  {
+                    "when": "silver_steel",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/crossbow/body_silver_steel"
                     }
                   }
                 ],
@@ -1121,6 +1149,13 @@
                       "type": "minecraft:model",
                       "model": "jaymospowers:item/tinkering/crossbow/limb_null_iron"
                     }
+                  },
+                  {
+                    "when": "silver_steel",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/crossbow/limb_silver_steel"
+                    }
                   }
                 ],
                 "fallback": {
@@ -1327,6 +1362,13 @@
                     "model": {
                       "type": "minecraft:model",
                       "model": "jaymospowers:item/tinkering/crossbow/body_null_iron"
+                    }
+                  },
+                  {
+                    "when": "silver_steel",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/crossbow/body_silver_steel"
                     }
                   }
                 ],
@@ -1581,6 +1623,13 @@
                     "type": "minecraft:model",
                     "model": "jaymospowers:item/tinkering/crossbow/limb_null_iron"
                   }
+                },
+                {
+                  "when": "silver_steel",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/crossbow/limb_silver_steel"
+                  }
                 }
               ],
               "fallback": {
@@ -1787,6 +1836,13 @@
                   "model": {
                     "type": "minecraft:model",
                     "model": "jaymospowers:item/tinkering/crossbow/body_null_iron"
+                  }
+                },
+                {
+                  "when": "silver_steel",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/crossbow/body_silver_steel"
                   }
                 }
               ],
@@ -2038,6 +2094,13 @@
                           "type": "minecraft:model",
                           "model": "jaymospowers:item/tinkering/crossbow/limb_null_iron"
                         }
+                      },
+                      {
+                        "when": "silver_steel",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "jaymospowers:item/tinkering/crossbow/limb_silver_steel"
+                        }
                       }
                     ],
                     "fallback": {
@@ -2244,6 +2307,13 @@
                         "model": {
                           "type": "minecraft:model",
                           "model": "jaymospowers:item/tinkering/crossbow/body_null_iron"
+                        }
+                      },
+                      {
+                        "when": "silver_steel",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "jaymospowers:item/tinkering/crossbow/body_silver_steel"
                         }
                       }
                     ],
@@ -2492,6 +2562,13 @@
                           "type": "minecraft:model",
                           "model": "jaymospowers:item/tinkering/crossbow/limb_null_iron"
                         }
+                      },
+                      {
+                        "when": "silver_steel",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "jaymospowers:item/tinkering/crossbow/limb_silver_steel"
+                        }
                       }
                     ],
                     "fallback": {
@@ -2698,6 +2775,13 @@
                         "model": {
                           "type": "minecraft:model",
                           "model": "jaymospowers:item/tinkering/crossbow/body_null_iron"
+                        }
+                      },
+                      {
+                        "when": "silver_steel",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "jaymospowers:item/tinkering/crossbow/body_silver_steel"
                         }
                       }
                     ],
@@ -2945,6 +3029,13 @@
                       "type": "minecraft:model",
                       "model": "jaymospowers:item/tinkering/crossbow/limb_null_iron"
                     }
+                  },
+                  {
+                    "when": "silver_steel",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/crossbow/limb_silver_steel"
+                    }
                   }
                 ],
                 "fallback": {
@@ -3151,6 +3242,13 @@
                     "model": {
                       "type": "minecraft:model",
                       "model": "jaymospowers:item/tinkering/crossbow/body_null_iron"
+                    }
+                  },
+                  {
+                    "when": "silver_steel",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/crossbow/body_silver_steel"
                     }
                   }
                 ],

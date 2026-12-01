@@ -449,6 +449,19 @@
               }
             ]
           }
+        },
+        {
+          "when": "silver_steel",
+          "model": {
+            "type": "minecraft:model",
+            "model": "jaymospowers:item/tinkering/part/broad_blade_silver_steel",
+            "tints": [
+              {
+                "type": "minecraft:constant",
+                "value": -26040
+              }
+            ]
+          }
         }
       ],
       "fallback": {
@@ -703,6 +716,13 @@
           "model": {
             "type": "minecraft:model",
             "model": "jaymospowers:item/tinkering/part/broad_blade_null_iron"
+          }
+        },
+        {
+          "when": "silver_steel",
+          "model": {
+            "type": "minecraft:model",
+            "model": "jaymospowers:item/tinkering/part/broad_blade_silver_steel"
           }
         }
       ],

@@ -362,6 +362,7 @@ public final class WebPower implements Power {
 			WebSymbioteCollect.forget(handler.player);
 			WebSymbioteWings.forget(handler.player);
 			WebSymbioteJar.forget(handler.player);
+			WebSymbioteHunger.forget(handler.player);
 			WebSymbioteSteed.forget(handler.player);
 			SWUNG.remove(handler.player.getUUID());
 		});
@@ -373,6 +374,7 @@ public final class WebPower implements Power {
 		WebSymbioteBlob.init();
 		WebBehemoth.register();
 		WebInhabit.register();
+		WebHive.register();
 		WebRedHunt.register();
 		WebAscension.register();
 		WebDarkSense.register();

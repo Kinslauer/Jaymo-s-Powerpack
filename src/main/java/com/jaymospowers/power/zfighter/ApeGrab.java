@@ -149,7 +149,9 @@ public final class ApeGrab {
 		if (ape instanceof ServerPlayer sp) {
 			ApeMoves.clear(sp);
 		}
-		ape.setAttached(GRAB, new Grab(now, -1));
+		// (out of a parry the reach comes sooner: the special cancel, combat.Tempo; its motion starts partway in)
+		float share = ape instanceof ServerPlayer sp ? com.jaymospowers.combat.Tempo.specialCancel(sp) : 1.0F;
+		ape.setAttached(GRAB, new Grab(now - Math.round(WINDUP * (1.0F - share)), -1));
 		live.grabTarget = target == null ? -1 : target.getId();
 		live.grabReadyAt = now + TOTAL + WILD_GRAB_EVERY + ape.getRandom().nextInt(WILD_GRAB_EVERY / 2);
 		live.grabSnatchAt = null;

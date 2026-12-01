@@ -97,7 +97,9 @@ public final class Wrestle {
 			if (grab != null && grab.target == mob) {
 				grab.last = now;
 			} else {
-				GRABS.put(wrestler.getUUID(), new Grab(mob, now));
+				// (out of a parry, the hold is half as long: the special cancel, combat.Tempo)
+				float share = com.jaymospowers.combat.Tempo.specialCancel(wrestler);
+				GRABS.put(wrestler.getUUID(), new Grab(mob, now - Math.round(TAKEDOWN_TICKS * (1.0F - share))));
 			}
 			return InteractionResult.SUCCESS;
 		});
