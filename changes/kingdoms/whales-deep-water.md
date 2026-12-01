@@ -1,5 +1,0 @@
-# whales and other sea giants spawn only in deep, open water
-- **Deep water only**: whales and the sea's other giants no longer spawn on shallow banks inside deep-ocean biomes (Andy's clip: a whale over sand a few blocks deep). When they spawn naturally or with a new chunk, the water under them must be at least 14 blocks deep, surface to floor. At least 7 of 8 points in a 12-block ring around them must also be 10 or more blocks deep, so they don't spawn at the edge of a hole or a trench.
-- Covers Kingdoms' great whales, Naturalist's whales, Alex's Mobs' cachalots, orcas and giant squid, and any other water mob 3 or more blocks wide. A manta ray (2.2 wide) is unaffected. Spawn eggs, spawners, commands and the whalers' pods are unaffected too.
-- `seas/DeepWaterGiants`, `mixin/tweaks/GiantsDeepWaterMixin` (on `SpawnPlacements.checkSpawnRules`, which both natural and chunk-generation spawning call in 26.3).
-- Built; not played. Not checked: the actual hitbox widths of Naturalist's and Alex's whales. They're caught by name either way.
