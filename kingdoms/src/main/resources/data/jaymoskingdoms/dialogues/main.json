@@ -480,6 +480,38 @@
           "actions": {}
         }
       ]
+    },
+    {
+      "name": "jaymoskingdoms_ranger_hunt",
+      "results": [
+        {
+          "actions": {}
+        }
+      ]
+    },
+    {
+      "name": "jaymoskingdoms_ranger_way",
+      "results": [
+        {
+          "actions": {}
+        }
+      ]
+    },
+    {
+      "name": "jaymoskingdoms_leaf_cloak",
+      "results": [
+        {
+          "actions": {}
+        }
+      ]
+    },
+    {
+      "name": "jaymoskingdoms_bone_charm",
+      "results": [
+        {
+          "actions": {}
+        }
+      ]
     }
   ]
 }

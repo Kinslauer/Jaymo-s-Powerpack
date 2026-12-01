@@ -133,7 +133,7 @@ abstract class McaDialogueMixin {
 		if ("root".equals(question) && (McaCompat.keeperOpening(villager, player) || McaCompat.dealingOpening(villager, player) || McaCompat.outcryOpening(villager, player)
 			|| McaCompat.storyOpening(villager, player)
 			|| McaCompat.outlawOpening(villager, player) || McaCompat.zfighterOpening(villager, player)
-			|| McaCompat.druidOpening(villager, player) || McaCompat.waryOpening(villager, player))) {
+			|| McaCompat.druidOpening(villager, player) || McaCompat.rangerOpening(villager, player) || McaCompat.waryOpening(villager, player))) {
 			// (0.7.380) just after something passed between you: they open with that; (0.7.246) a shipmate, or one who knows
 			// how your story started: they open with that, and never as to a stranger; (0.7.397) an outlaw: a curt word;
 			// (0.7.405) a Z Fighter character: a line of their own; (0.7.597) one wary of you: the same cold word as for your name;
@@ -287,6 +287,13 @@ abstract class McaDialogueMixin {
 			// (0.7.204) a hand held out: they think it over, and take it or don't
 			villager.getInteractions().stopInteracting();
 			Handshakes.offerTo(player, villager);
+			ci.cancel();
+			return;
+		}
+		if ("main".equals(question) && com.jaymoskingdoms.ForestRangers.ANSWERS.contains(answer)) {
+			// (Andy, 2026-12-01) a forest ranger's own: a lesson, their trade, a leaf cloak, a bone charm; then back to the wheel
+			villager.getInteractions().stopInteracting();
+			com.jaymoskingdoms.ForestRangers.answered(player, villager, answer, words -> villager.sendChatMessage(words, player));
 			ci.cancel();
 			return;
 		}
