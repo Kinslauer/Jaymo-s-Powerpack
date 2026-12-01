@@ -250,6 +250,19 @@ public final class Dodge {
 		LISTENERS.add(listener);
 	}
 
+	/** Told of every blow a dodge made miss. */
+	@FunctionalInterface
+	public interface EvadeListener {
+		void evaded(ServerPlayer player, DamageSource source);
+	}
+
+	private static final List<EvadeListener> EVADE_LISTENERS = new ArrayList<>();
+
+	/** Tells {@code listener} of every blow a dodge makes miss from now on (Web's danger sense, {@code WebSenseCue}). */
+	public static void onEvade(EvadeListener listener) {
+		EVADE_LISTENERS.add(listener);
+	}
+
 	/**
 	 * Whether {@code player} may dodge now (both sides): on their own feet on the ground, in none of the powers' own
 	 * moves, and not on a broken leg out of a splint (Wounds' {@link Breaks#legsUsable}, synced). Never lying prone
@@ -449,6 +462,9 @@ public final class Dodge {
 		}
 		level.sendParticles(ParticleTypes.SWEEP_ATTACK, player.getX(), player.getY() + 1.0, player.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_WEAK, SoundSource.PLAYERS, 0.6F, 1.6F);
+		for (EvadeListener listener : EVADE_LISTENERS) {
+			listener.evaded(player, source);
+		}
 		return true;
 	}
 
