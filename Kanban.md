@@ -27,15 +27,9 @@ kanban-plugin: board
 ## Needs Andy
 
 - [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for ☁️ Cloud · blocked
-- [ ] [[Inbox/black-panther-k5|black-panther-k5]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/black-panther-k6|black-panther-k6]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/black-panther-k7|black-panther-k7]] · for 💻 Odysseus · blocked
-- [ ] [[Inbox/black-panther-p6|black-panther-p6]] · for 💻 Odysseus · blocked
-- [ ] [[Inbox/black-panther-p7|black-panther-p7]] · for 💻 Odysseus · blocked
-- [ ] [[Inbox/black-panther-p8|black-panther-p8]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/black-panther-p9|black-panther-p9]] · for 💻 Odysseus · blocked
-- [ ] [[Inbox/black-panther-r5|black-panther-r5]] · for 💻 Odysseus · blocked
-- [ ] [[Inbox/black-panther-r6|black-panther-r6]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/black-panther-r7|black-panther-r7]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/evenfall-4-halcyon|evenfall-4-halcyon]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
