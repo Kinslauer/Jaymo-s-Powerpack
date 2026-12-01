@@ -10208,3 +10208,35 @@ Not tested in game.
   stunned. Blocking stays on F (`GuardKey`); a shield or a guarding weapon still doesn't come up on right click.
   `ClientCombatMixin` (`useKey`).
 - Built; not played.
+
+## 0.29.26 (2026-12-01): Small Armies Picks (4 rows) (#2259)
+
+- **Symbiote Host**: new item `symbiote_host_goo`; right-click to bond a dark symbiote skin
+  over your body (+0.5 attack damage, poison on hit). Un-bond by right-clicking again.
+- **Living Tentacles**: xenoform and parasite mobs near a bonded symbiote player show
+  animated tentacle appendages (GeckoLib layer).
+- **Divine Power**: new power "Divine" (gold). 4 active abilities (Divine Flash, Time
+  Ripple, Storm Call, Matter Shift) + Celestial Judgment ultimate. 3 passives (Divine
+  Shell, Alight, Ward) carried over from the existing Divine-born system.
+- **Celestial Control**: with the Divine power, hold G to drag the sun (10× world-time
+  advance/reverse), press V looking at sky to freeze the clock for 10s. Affects all players
+  in the dimension.
+
+## 0.29.27 (2026-12-01): Hand of God: Celestial Hold and Celestial Turn (#2280)
+
+- **Hand of God** (`power/handofgod/`): a new power, the Hand of God — a patron god's favour, a fragment of
+  divine authority in a mortal's hands. Not a random awakening (`fated()` is false); it comes through a patron
+  god's calling. Icon: the Nether Star. Accent: gold.
+- **Celestial Hold (Q):** the Overworld's day time is held at its current value for 5 s: the Sun and Moon stop
+  moving, the light holds, the shadows stop. Everything else goes on. Global (the sky is one per level).
+  Cooldown 60 s.
+- **Celestial Turn (E):** the Overworld's day time jumps so the Sun stands where the player looks. The Moon
+  follows on its own orbit (Kingdoms' `SunMoon` elongation). Cooldown 30 s.
+- Built; not played.
+
+## 0.29.28 (2026-12-01): Aether spawns evened out (#2397)
+
+- Phygs, flying cows and sheepuffs now spawn as often as aerbunnies (they were rare), so aerbunnies no longer fill the islands.
+- Moas also spawn grown out in the open, alone or in pairs, and keep to the ground they spawned on; before, they only came from nests.
+- Moa nests are rarer (one chunk in 6 instead of 14) but more often guarded: 60% have a grown moa nearby (was 35%).
+- Not played yet.
