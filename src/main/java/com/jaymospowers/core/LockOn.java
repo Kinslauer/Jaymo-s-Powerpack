@@ -1,6 +1,7 @@
 package com.jaymospowers.core;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.combat.CombatStance;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -31,6 +32,10 @@ import org.jspecify.annotations.Nullable;
  * ({@link #target}, {@link #aim}). It lets go on its own past {@link #RANGE}, or after {@link #BLIND_TICKS} out of sight.
  * The packet also says which region of the target the scroll wheel picked ({@link LockOnRegions}): his hits on it land
  * there, and {@link #aim} goes there.
+ * <p>Out of Combo Clash's combat mode the lock is the social one (Andy, 2026-12-01: "outside of combat mode, the lock on is a
+ * single small dot, only to signify what you are looking at"): it is kept, and Kingdoms reads it ({@link #focus}) for whom
+ * you greet, compliment or antagonize, but {@link #target} says no one and {@link #LOCKED} is off, so nothing of a fight
+ * follows it. Turn combat mode on and the same lock is the fight's.
  */
 public final class LockOn {
 	public static final double RANGE = 32.0;
@@ -108,7 +113,7 @@ public final class LockOn {
 		}
 		if (player.level().getEntity(id) instanceof LivingEntity living && usable(player, living)) {
 			LOCKS.put(player.getUUID(), new Lock(living.getUUID(), LockOnRegions.Region.of(region)));
-			player.setAttached(LOCKED, true);
+			fighting(player, CombatStance.on(player));
 		}
 	}
 
@@ -131,6 +136,17 @@ public final class LockOn {
 		lock.blind = player.hasLineOfSight(living) ? 0 : lock.blind + 1;
 		if (lock.blind > BLIND_TICKS) {
 			drop(player);
+			return;
+		}
+		fighting(player, CombatStance.on(player));
+	}
+
+	/** {@link #LOCKED} follows whether the lock is a fight's (in combat mode) or the social one. */
+	private static void fighting(ServerPlayer player, boolean on) {
+		if (on && !player.hasAttached(LOCKED)) {
+			player.setAttached(LOCKED, true);
+		} else if (!on && player.hasAttached(LOCKED)) {
+			player.removeAttached(LOCKED);
 		}
 	}
 
@@ -146,8 +162,13 @@ public final class LockOn {
 		return Boolean.TRUE.equals(player.getAttached(LOCKED));
 	}
 
-	/** Who he's locked onto, or null. */
+	/** Who he's locked onto for a fight, or null (the social lock, out of combat mode, is no one's here: {@link #focus}). */
 	public static @Nullable LivingEntity target(ServerPlayer player) {
+		return CombatStance.on(player) ? focus(player) : null;
+	}
+
+	/** Who his lock is on, the social lock's or a fight's, or null (Kingdoms' greetings read it). */
+	public static @Nullable LivingEntity focus(ServerPlayer player) {
 		Lock lock = LOCKS.get(player.getUUID());
 		if (lock == null) {
 			return null;

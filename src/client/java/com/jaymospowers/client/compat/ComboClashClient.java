@@ -47,7 +47,10 @@ import net.minecraft.world.phys.HitResult;
  * {@code KeyConflicts}) still turns it off and on again for the rest of the session. Chrono's Time Flow puts it on
  * whatever that key said, and when the flow ends it goes back to the player's choice. Andy (2026-11-29): "combat mode
  * should be enabled whenever you lock on, if it wasnt already. and it should turn back off after the lock on if you had
- * it disabled": a lock-on ({@link LockOnClient#locked}) puts it on the same way. Anyone who can't fight just now
+ * it disabled": a lock-on puts it on the same way ({@link LockOnClient#fightLock}). Andy (2026-12-01): "outside of combat
+ * mode, the lock on is a single small dot, only to signify what you are looking at, from there you can greet antagonize or
+ * compliment npcs": so only a lock on a monster, or on someone already set on a fight, puts it on; a lock on someone you
+ * might talk to leaves it as the player has it, and the lock is the social one ({@link LockOnClient#soft}). Anyone who can't fight just now
  * ({@link ComboClashCompat#cantFight}: downed, carried, fainting, tied hand and foot, crippled) is out of it until they can.
  * It's set straight on its own flag (Combo Clash tells its server itself), so the camera is left as the player has it.
  * <p>
@@ -164,6 +167,11 @@ public final class ComboClashClient {
 	 */
 	public static void enter() {
 		playerOff = false;
+	}
+
+	/** Whether Combo Clash is here and its combat mode is off for us (the lock is then the social one, {@code LockOnClient#soft}). */
+	public static boolean off() {
+		return combatMode != null && !active();
 	}
 
 	/** Whether Combo Clash has us stunned: Alt is its evasive then, not our dodge. */
@@ -288,7 +296,9 @@ public final class ComboClashClient {
 			playerOff = !mode;
 		}
 		boolean fit = !player.isSpectator() && !ComboClashCompat.cantFight(player);
-		boolean want = fit && (!playerOff || ChronoFlow.on(player) || LockOnClient.locked() != null);
+		// a lock on someone who means to fight (a monster, or anyone set on a fight) puts it on; a lock on someone to talk to
+		// leaves it as the player has it, the social lock's dot (LockOnClient#soft)
+		boolean want = fit && (!playerOff || ChronoFlow.on(player) || LockOnClient.fightLock());
 		if (want != mode) {
 			try {
 				combatMode.setBoolean(null, want);

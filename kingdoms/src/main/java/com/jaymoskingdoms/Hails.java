@@ -1,0 +1,797 @@
+package com.jaymoskingdoms;
+
+import com.jaymoskingdoms.Temperaments.Temperament;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.util.DefaultRandomPos;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.component.SwingAnimation;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Andy (2026-12-01): "locking on to anyone, and outside of combat mode, the lock on is a single small dot, only to signify
+ * what you are looking at, from there you can greet antagonize or compliment npcs and humanoids you encounter. this way talk
+ * can ensue through chat bubbles, tensions can rise and fall, and fights can be ended before conflict arises, especially if
+ * you were to get the drop on them."
+ * <p>
+ * Out of combat mode Powers' lock-on is the social lock (a dot, {@code LockOnClient#soft}). Held on a humanoid within
+ * {@link #RANGE}, the client lists what you can say beside the dot ({@code client.HailsClient}: the scroll wheel picks, right
+ * click says it; first on the list, for someone you can talk to, is the usual right click). The server says which of
+ * {@link Act} fit ({@link Offer}): you say your line in a bubble over your head, and a moment later ({@link #REPLY_TICKS})
+ * they answer in their own manner ({@link Temperaments}), over theirs.
+ * <p>
+ * Each of them keeps a <b>tension</b> with you (0 to {@link #MOST}, in memory only, easing off by itself at their
+ * temperament's pace: {@link #coolTicks}), shown only by what they say and by the dot's colour on your screen.
+ * <ul>
+ * <li><b>Greet</b> eases it a little. Someone who can't stand you ({@link Recollections#refuses}) answers coldly.</li>
+ * <li><b>Compliment</b> eases it more as their nature takes praise ({@link #easing}); the first that lands each day is
+ * remembered as kind words ({@link Recollections.Kind#KIND}) and is worth a heart with MCA's folk. Past
+ * {@link #FLATTERY_MOST} in {@link #FLATTERY_TICKS} it's flattery and does nothing.</li>
+ * <li><b>Antagonize</b> raises it as their nature takes a slight ({@link #rising}); the first each day is remembered as
+ * rudeness ({@link Recollections.Kind#RUDE}) and costs a heart. Below {@link #TENSE} they answer back; to {@link #SQUARE}
+ * they warn you; past it they square up (they stop and face you, {@link #SQUARE_TICKS}), the timid run and the mild walk
+ * off; past {@link #BLOWS} the bold, proud and spiteful throw the first punch ({@link Retaliation#provoked}: one on one,
+ * and no crime of yours, since they started it), a guard shoves you back, and the rest are done with you.</li>
+ * <li><b>Defuse</b> (once it's {@link #TENSE}) brings it down if they'll have it ({@link #calming}): squaring up ends, and a
+ * fight they picked over words ends before it's begun ({@link Retaliation#talkedDown}).</li>
+ * <li><b>Stand down</b> (a weapon in hand, at a foe or anyone squaring up) makes them back off if they believe you. Got
+ * the drop on them (not yet set on you, and you behind them or them still thinking you over, {@link ThinkFirst}), most
+ * do ({@link #yieldingCaught}); face to face, few ({@link #yieldingFaced}). It's a threat all the same
+ * ({@link Recollections.Kind#THREATENED}).</li>
+ * </ul>
+ * A foe (a raider, an illager, anyone set on you: {@link #foe}) can be talked to as well: a greeting, a compliment or
+ * defusing is a parley ({@link #parleying}), and if it takes they leave you be for {@link #TRUCE_TICKS} ({@link #truce},
+ * which {@link ThinkFirst} heeds), until you strike them. Fail, or antagonize one, and they come for you.
+ * <p>
+ * Another player gets your line and answers for themselves.
+ */
+public final class Hails {
+	/** How near (blocks) someone must be to hear you. */
+	public static final double RANGE = 12.0;
+	/** The server allows this much more, so the two sides never disagree at the edge. */
+	static final double SLACK = 2.0;
+	/** How far (blocks) the words are seen, yours and theirs. */
+	static final double SPEECH_RANGE = 16.0;
+	/** Ticks between two things you say (and the most one held use key can say). */
+	static final int SAY_TICKS = 30;
+	/** Ticks before they answer. */
+	static final int REPLY_TICKS = 14;
+	/** Tension: the most, and where it's tense (defusing offered, a cool greeting), where they square up, where blows come. */
+	public static final int MOST = 6, TENSE = 2, SQUARE = 4, BLOWS = 6;
+	/** How long squaring up lasts (ticks), and past what distance it lapses. */
+	static final int SQUARE_TICKS = 20 * 12;
+	static final double SQUARE_REACH = 16.0;
+	/** Compliments past this many within this many ticks are flattery. */
+	static final int FLATTERY_MOST = 2, FLATTERY_TICKS = 20 * 120;
+	/** Ticks a parley or a stand-down buys from a foe. */
+	static final int TRUCE_TICKS = 20 * 60, TRUCE_YIELD_TICKS = 20 * 90;
+	/** How much one point of what they remember of you (leaning) eases a slight, and the most it can. */
+	static final float LEANING_EASE = 0.1F, LEANING_MOST = 1.0F;
+	/** A defusing is this much less likely for each point of tension past {@link #TENSE}. */
+	static final float CALM_PER_POINT = 0.08F;
+	/** A stand-down is this much likelier on one hurt to under half health. */
+	static final float HURT_YIELD = 0.15F;
+	/** How far (blocks) one who yields backs off. */
+	static final int BACK_OFF = 10;
+	/** Lines: your own for each act, theirs per temperament (greetings, compliments), retorts, and the rest. */
+	static final int YOU_LINES = 4, NATURE_LINES = 3, RETORT_LINES = 2, LINES = 3;
+
+	/** What you can say to someone you hold with the social lock. */
+	public enum Act {
+		GREET, COMPLIMENT, ANTAGONIZE, DEFUSE, STAND_DOWN;
+
+		public int bit() {
+			return 1 << this.ordinal();
+		}
+
+		public String key() {
+			return this.name().toLowerCase(java.util.Locale.ROOT);
+		}
+
+		static @Nullable Act of(int i) {
+			return i >= 0 && i < values().length ? values()[i] : null;
+		}
+	}
+
+	/** Client to server: say {@code act} to entity {@code id} (the one the social lock holds). */
+	public record Hail(int id, int act) implements CustomPacketPayload {
+		public static final Type<Hail> TYPE = new Type<>(JaymosKingdoms.id("hail"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Hail> CODEC = CustomPacketPayload.codec(
+			(p, buf) -> {
+				buf.writeVarInt(p.id);
+				buf.writeVarInt(p.act);
+			},
+			buf -> new Hail(buf.readVarInt(), buf.readVarInt()));
+
+		@Override
+		public Type<Hail> type() {
+			return TYPE;
+		}
+	}
+
+	/**
+	 * Server to client: what can be said to entity {@code id}, the one the social lock holds ({@code acts}: {@link Act#bit}s),
+	 * and how tense they are with you (0 to {@link #MOST}); {@code id} -1: no one.
+	 */
+	public record Offer(int id, int tension, int acts) implements CustomPacketPayload {
+		public static final Type<Offer> TYPE = new Type<>(JaymosKingdoms.id("hail_offer"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Offer> CODEC = CustomPacketPayload.codec(
+			(p, buf) -> {
+				buf.writeVarInt(p.id);
+				buf.writeVarInt(p.tension);
+				buf.writeVarInt(p.acts);
+			},
+			buf -> new Offer(buf.readVarInt(), buf.readVarInt(), buf.readVarInt()));
+
+		static final Offer NONE = new Offer(-1, 0, 0);
+
+		@Override
+		public Type<Offer> type() {
+			return TYPE;
+		}
+	}
+
+	/** One's tension with one player, and what's been said between them lately. */
+	private static final class Mood {
+		/** Tension as of {@link #at}; it eases from there. */
+		float level;
+		long at;
+		int flattery;
+		long flatteryAt;
+		long squaredUntil;
+		/** The days a compliment and a slight were last remembered (once a day each). */
+		long keptDay = -1L, rudeDay = -1L, threatDay = -1L;
+	}
+
+	private record Reply(UUID player, UUID who, Act act, long at) {
+	}
+
+	/** Someone → each player → their mood with them. */
+	private static final Map<UUID, Map<UUID, Mood>> MOODS = new HashMap<>();
+	/** A foe → each player → the game time the truce lasts till. */
+	private static final Map<UUID, Map<UUID, Long>> TRUCES = new HashMap<>();
+	private static final List<Reply> REPLIES = new ArrayList<>();
+	/** Player → when they last said something. */
+	private static final Map<UUID, Long> SAID = new HashMap<>();
+	/** Player → what they were last told they could say. */
+	private static final Map<UUID, Offer> OFFERED = new HashMap<>();
+
+	private Hails() {
+	}
+
+	static void register() {
+		PayloadTypeRegistry.serverboundPlay().register(Hail.TYPE, Hail.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(Offer.TYPE, Offer.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(Hail.TYPE, (payload, context) -> hail(context.player(), payload.id(), payload.act()));
+		ServerTickEvents.END_SERVER_TICK.register(Hails::tick);
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+			SAID.remove(handler.player.getUUID());
+			OFFERED.remove(handler.player.getUUID());
+		});
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			MOODS.clear();
+			TRUCES.clear();
+			REPLIES.clear();
+			SAID.clear();
+			OFFERED.clear();
+		});
+	}
+
+	// ---- who can be spoken to, and what to ---------------------------------------------------------------------------
+
+	/** {@code who}, held with {@code player}'s social lock, can hear them now: a player or a humanoid, awake and on its feet, near. */
+	static boolean hears(ServerPlayer player, LivingEntity who) {
+		if (!who.isAlive() || who == player || who.level() != player.level() || player.distanceTo(who) > RANGE + SLACK
+			|| !player.hasLineOfSight(who) || Downed.isDowned(player)) {
+			return false;
+		}
+		if (who instanceof Player other) {
+			return !other.isSpectator() && !Downed.isDowned(other);
+		}
+		return who instanceof Mob mob && Temperaments.humanoid(mob) && !mob.isNoAi() && !mob.isSleeping() && !Downed.isDowned(mob)
+			&& !mob.hasAttached(Captives.CAPTIVE) && !Thralls.isThrall(mob);
+	}
+
+	/** {@code mob} means {@code player} harm: set on them, or a monster, a raider, an illager. */
+	static boolean foe(Mob mob, ServerPlayer player) {
+		return Comrades.target(mob) == player || mob instanceof Enemy || mob instanceof Folk folk && Barbarians.isRaider(folk);
+	}
+
+	/** What {@code player} can say to {@code who} just now ({@link Act#bit}s). */
+	static int acts(ServerPlayer player, LivingEntity who) {
+		if (who instanceof Player) {
+			return Act.GREET.bit() | Act.COMPLIMENT.bit() | Act.ANTAGONIZE.bit();
+		}
+		if (!(who instanceof Mob mob)) {
+			return 0;
+		}
+		if (mob.isBaby()) {
+			return Act.GREET.bit() | Act.COMPLIMENT.bit();
+		}
+		long now = player.level().getGameTime();
+		Mood m = mood(mob, player, false);
+		float tension = m == null ? 0.0F : level(m, mob, now);
+		boolean squared = m != null && m.squaredUntil > now;
+		boolean foe = foe(mob, player);
+		int acts = Act.COMPLIMENT.bit() | Act.ANTAGONIZE.bit();
+		if (foe) {
+			acts |= Act.GREET.bit() | Act.DEFUSE.bit();
+		} else {
+			acts |= tension >= TENSE ? Act.DEFUSE.bit() : Act.GREET.bit();
+		}
+		if (TalkBusy.armed(player) && (foe || squared || tension >= SQUARE)) {
+			acts |= Act.STAND_DOWN.bit();
+		}
+		return acts;
+	}
+
+	/**
+	 * What a plain right click does to {@code person}, first on the client's list so it stays the click it was (as
+	 * {@link ContextLines} has it): "talk" to one you know, "bow" to a ruler you don't, "introduce" yourself to anyone else of
+	 * MCA's; null for anyone right click doesn't talk to. Either side.
+	 */
+	public static @Nullable String talk(LivingEntity person) {
+		if (person.isBaby() || person.isSleeping() || !(person instanceof Villager || person instanceof Folk) || !McaCompat.isMca(person)) {
+			return null;
+		}
+		boolean known = Introductions.knownHere(person);
+		return Rulers.is(person) ? known ? "talk" : "bow" : known || Outlaws.is(person) ? "talk" : "introduce";
+	}
+
+	/** {@code mob} won't set on {@code player} just now: a parley or a stand-down took ({@link ThinkFirst}). */
+	public static boolean truce(Mob mob, ServerPlayer player) {
+		Map<UUID, Long> truces = TRUCES.get(mob.getUUID());
+		Long until = truces == null ? null : truces.get(player.getUUID());
+		return until != null && until > mob.level().getGameTime();
+	}
+
+	// ---- tension ---------------------------------------------------------------------------------------------------
+
+	private static @Nullable Mood mood(LivingEntity who, ServerPlayer player, boolean make) {
+		Map<UUID, Mood> moods = make ? MOODS.computeIfAbsent(who.getUUID(), k -> new HashMap<>()) : MOODS.get(who.getUUID());
+		if (moods == null) {
+			return null;
+		}
+		return make ? moods.computeIfAbsent(player.getUUID(), k -> new Mood()) : moods.get(player.getUUID());
+	}
+
+	/** The tension now, eased since it was set. */
+	private static float level(Mood m, LivingEntity who, long now) {
+		return Math.max(0.0F, m.level - (now - m.at) / (float)coolTicks(who));
+	}
+
+	private static void set(Mood m, float level, long now) {
+		m.level = Mth.clamp(level, 0.0F, MOST);
+		m.at = now;
+	}
+
+	/**
+	 * Ticks for one point of tension to ease off, by nature: the cheerful and the hotheaded flare and cool fast, the
+	 * spiteful and the gloomy hold on to it, the proud a while.
+	 */
+	static int coolTicks(LivingEntity who) {
+		Temperament t = Temperaments.of(who);
+		return t == null ? 20 * 30 : switch (t) {
+			case CHEERFUL, HOTHEADED -> 20 * 15;
+			case KINDHEARTED -> 20 * 20;
+			case PROUD -> 20 * 45;
+			case GLOOMY -> 20 * 60;
+			case SPITEFUL -> 20 * 90;
+			default -> 20 * 30;
+		};
+	}
+
+	/** How much a slight raises it, by nature. */
+	static float rising(@Nullable Temperament t) {
+		return t == null ? 1.5F : switch (t) {
+			case HOTHEADED -> 3.0F;
+			case PROUD, SPITEFUL, BRAVE -> 2.0F;
+			case SUSPICIOUS, DUTIFUL, TIMID -> 1.5F;
+			default -> 1.0F;
+		};
+	}
+
+	/** How much a compliment eases it, by nature (0: it doesn't land). */
+	static float easing(@Nullable Temperament t, float tension) {
+		return t == null ? 1.0F : switch (t) {
+			case PROUD -> 3.0F;
+			case CHEERFUL, KINDHEARTED -> 2.0F;
+			case DEVOUT, TIMID -> 1.5F;
+			case DUTIFUL, BRAVE, GREEDY -> 1.0F;
+			case GLOOMY -> 0.5F;
+			case HOTHEADED -> tension < TENSE ? 1.0F : 0.0F;
+			case SUSPICIOUS, SPITEFUL -> 0.0F;
+		};
+	}
+
+	/** The chance they let it go when you try to defuse it, by nature. */
+	static float calming(@Nullable Temperament t) {
+		return t == null ? 0.6F : switch (t) {
+			case CHEERFUL, KINDHEARTED, TIMID -> 0.9F;
+			case DEVOUT -> 0.8F;
+			case DUTIFUL, GLOOMY -> 0.7F;
+			case GREEDY, BRAVE -> 0.6F;
+			case SUSPICIOUS -> 0.5F;
+			case PROUD -> 0.4F;
+			case HOTHEADED -> 0.35F;
+			case SPITEFUL -> 0.3F;
+		};
+	}
+
+	/** The chance a foe takes your parley, by nature. */
+	static float parleying(@Nullable Temperament t) {
+		return t == null ? 0.3F : switch (t) {
+			case KINDHEARTED -> 0.7F;
+			case CHEERFUL -> 0.6F;
+			case DEVOUT, TIMID -> 0.5F;
+			case GREEDY, GLOOMY -> 0.4F;
+			case DUTIFUL, BRAVE -> 0.3F;
+			case SUSPICIOUS, PROUD -> 0.2F;
+			case HOTHEADED, SPITEFUL -> 0.1F;
+		};
+	}
+
+	/** The chance they back down from a weapon when you've the drop on them, by nature. */
+	static float yieldingCaught(@Nullable Temperament t) {
+		return t == null ? 0.8F : switch (t) {
+			case TIMID -> 0.98F;
+			case CHEERFUL, KINDHEARTED -> 0.9F;
+			case DEVOUT, GLOOMY, GREEDY -> 0.85F;
+			case DUTIFUL, SUSPICIOUS -> 0.8F;
+			case PROUD, SPITEFUL -> 0.6F;
+			case BRAVE -> 0.55F;
+			case HOTHEADED -> 0.45F;
+		};
+	}
+
+	/** The chance they back down from a weapon face to face, by nature. */
+	static float yieldingFaced(@Nullable Temperament t) {
+		return t == null ? 0.3F : switch (t) {
+			case TIMID -> 0.7F;
+			case KINDHEARTED, GREEDY -> 0.45F;
+			case CHEERFUL, GLOOMY -> 0.4F;
+			case DEVOUT -> 0.35F;
+			case DUTIFUL, SUSPICIOUS -> 0.3F;
+			case SPITEFUL -> 0.2F;
+			case PROUD -> 0.15F;
+			case BRAVE -> 0.1F;
+			case HOTHEADED -> 0.05F;
+		};
+	}
+
+	/** They'll throw a punch over words: the bold (brave, hotheaded), the proud and the spiteful. */
+	static boolean fightsOverWords(Mob mob) {
+		return Temperaments.bold(mob) || Temperaments.is(mob, Temperament.PROUD) || Temperaments.is(mob, Temperament.SPITEFUL);
+	}
+
+	/** They walk away from a slight rather than square up: the kindhearted, cheerful, devout and gloomy. */
+	static boolean walksOff(@Nullable Temperament t) {
+		return t == Temperament.KINDHEARTED || t == Temperament.CHEERFUL || t == Temperament.DEVOUT || t == Temperament.GLOOMY;
+	}
+
+	// ---- saying it --------------------------------------------------------------------------------------------------
+
+	private static void hail(ServerPlayer player, int id, int actIndex) {
+		Act act = Act.of(actIndex);
+		ServerLevel level = player.level();
+		long now = level.getGameTime();
+		Long last = SAID.get(player.getUUID());
+		if (act == null || last != null && now - last < SAY_TICKS || player.isSpectator()) {
+			return;
+		}
+		// only to the one the social lock holds (a fight's lock is no one's here)
+		LivingEntity who = PowersCompat.lockFocus(player);
+		if (who == null || who.getId() != id || PowersCompat.lockTarget(player) != null || !hears(player, who)
+			|| (acts(player, who) & act.bit()) == 0) {
+			return;
+		}
+		SAID.put(player.getUUID(), now);
+		RandomSource random = level.getRandom();
+		int color = act == Act.ANTAGONIZE ? Speech.RED : act == Act.STAND_DOWN ? Speech.GOLD : Speech.WHITE;
+		Speech.say(level, player, Component.translatable("hail.jaymoskingdoms.you." + act.key() + "." + random.nextInt(YOU_LINES)), color, SPEECH_RANGE);
+		if (who instanceof Mob) {
+			REPLIES.add(new Reply(player.getUUID(), who.getUUID(), act, now + REPLY_TICKS));
+		}
+	}
+
+	/** {@code mob} answers {@code act} from {@code player}. */
+	private static void answer(ServerLevel level, ServerPlayer player, Mob mob, Act act) {
+		if (!hears(player, mob)) {
+			return;
+		}
+		if (mob instanceof PathfinderMob pm && TalkBusy.occupied(pm) && !foe(mob, player)) {
+			// in the middle of something that can't wait: it goes past them
+			return;
+		}
+		mob.getLookControl().setLookAt(player);
+		switch (act) {
+			case GREET -> greet(level, player, mob);
+			case COMPLIMENT -> compliment(level, player, mob);
+			case ANTAGONIZE -> antagonize(level, player, mob);
+			case DEFUSE -> defuse(level, player, mob);
+			case STAND_DOWN -> standDown(level, player, mob);
+		}
+	}
+
+	private static void greet(ServerLevel level, ServerPlayer player, Mob mob) {
+		if (foe(mob, player)) {
+			parley(level, player, mob, 1.0F);
+			return;
+		}
+		long now = level.getGameTime();
+		Mood m = mood(mob, player, true);
+		float tension = level(m, mob, now);
+		set(m, tension - 1.0F, now);
+		Temperament t = Temperaments.of(mob);
+		if (Recollections.rememberer(mob) && Recollections.refuses(mob, player)) {
+			say(level, player, mob, "greet.cold." + level.getRandom().nextInt(LINES), Speech.YELLOW);
+		} else if (tension >= TENSE) {
+			say(level, player, mob, "greet.tense." + level.getRandom().nextInt(LINES), Speech.YELLOW);
+		} else if (t != null) {
+			say(level, player, mob, "greet." + t.key() + "." + level.getRandom().nextInt(NATURE_LINES), Speech.WHITE);
+		}
+	}
+
+	private static void compliment(ServerLevel level, ServerPlayer player, Mob mob) {
+		if (foe(mob, player)) {
+			parley(level, player, mob, 0.8F);
+			return;
+		}
+		long now = level.getGameTime();
+		Mood m = mood(mob, player, true);
+		float tension = level(m, mob, now);
+		if (now - m.flatteryAt > FLATTERY_TICKS) {
+			m.flattery = 0;
+		}
+		m.flattery++;
+		m.flatteryAt = now;
+		Temperament t = Temperaments.of(mob);
+		boolean refuses = Recollections.rememberer(mob) && Recollections.refuses(mob, player);
+		if (refuses) {
+			say(level, player, mob, "greet.cold." + level.getRandom().nextInt(LINES), Speech.YELLOW);
+			return;
+		}
+		if (m.flattery > FLATTERY_MOST || t == Temperament.SUSPICIOUS && m.flattery > 1) {
+			say(level, player, mob, "compliment.flattery." + level.getRandom().nextInt(LINES), Speech.YELLOW);
+			return;
+		}
+		float ease = easing(t, tension);
+		set(m, tension - ease, now);
+		if (t != null) {
+			say(level, player, mob, "compliment." + t.key() + "." + level.getRandom().nextInt(NATURE_LINES), ease > 0.0F ? Speech.WHITE : Speech.YELLOW);
+		}
+		long day = Deeds.today(level.getServer());
+		if (ease >= 1.0F && m.keptDay != day) {
+			// the first that lands each day: kind words remembered, and a heart with MCA's folk
+			m.keptDay = day;
+			if (Recollections.rememberer(mob)) {
+				Recollections.remember(mob, player, Recollections.Kind.KIND, Component.empty());
+			}
+			McaCompat.hearts(mob, player, 1);
+		}
+	}
+
+	private static void antagonize(ServerLevel level, ServerPlayer player, Mob mob) {
+		RandomSource random = level.getRandom();
+		if (foe(mob, player)) {
+			// a foe needs no more reason than that
+			say(level, player, mob, "antagonize.foe." + random.nextInt(LINES), Speech.RED);
+			untruce(mob, player);
+			Comrades.aim(mob, player);
+			return;
+		}
+		long now = level.getGameTime();
+		Mood m = mood(mob, player, true);
+		float tension = level(m, mob, now);
+		Temperament t = Temperaments.of(mob);
+		// what they think of you takes the edge off a slight, or puts one on it
+		float lean = Recollections.rememberer(mob) ? Mth.clamp(Recollections.leaning(mob, player) * LEANING_EASE, -LEANING_MOST, LEANING_MOST) : 0.0F;
+		float rise = Math.max(0.5F, rising(t) - lean);
+		if (t == Temperament.CHEERFUL && tension < 0.5F) {
+			// the cheerful laugh off the first
+			rise = 0.5F;
+		}
+		float now2 = tension + rise;
+		set(m, now2, now);
+		long day = Deeds.today(level.getServer());
+		if (m.rudeDay != day) {
+			m.rudeDay = day;
+			if (Recollections.rememberer(mob)) {
+				Recollections.remember(mob, player, Recollections.Kind.RUDE, Component.empty());
+			}
+			McaCompat.hearts(mob, player, -1);
+		}
+		if (now2 >= BLOWS) {
+			blows(level, player, mob, m, t);
+		} else if (now2 >= SQUARE) {
+			squareUp(level, player, mob, m, t);
+		} else if (now2 >= TENSE) {
+			say(level, player, mob, "antagonize.warn." + random.nextInt(LINES), Speech.YELLOW);
+		} else if (t != null) {
+			say(level, player, mob, "antagonize." + t.key() + "." + random.nextInt(RETORT_LINES), Speech.YELLOW);
+		}
+	}
+
+	/** Pushed far enough: they square up, or (by nature) run or walk off. */
+	private static void squareUp(ServerLevel level, ServerPlayer player, Mob mob, Mood m, @Nullable Temperament t) {
+		RandomSource random = level.getRandom();
+		if (t == Temperament.TIMID) {
+			run(level, player, mob);
+			return;
+		}
+		if (walksOff(t)) {
+			say(level, player, mob, "antagonize.walk_off." + random.nextInt(LINES), Speech.YELLOW);
+			backOff(mob, player);
+			return;
+		}
+		say(level, player, mob, "antagonize.square." + random.nextInt(LINES), Speech.RED);
+		m.squaredUntil = level.getGameTime() + SQUARE_TICKS;
+		level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.VILLAGER_NO, SoundSource.NEUTRAL, 1.0F, 0.8F);
+	}
+
+	/** Past bearing: the bold, proud and spiteful swing first, a guard shoves you back, the rest are done with you. */
+	private static void blows(ServerLevel level, ServerPlayer player, Mob mob, Mood m, @Nullable Temperament t) {
+		RandomSource random = level.getRandom();
+		m.squaredUntil = 0L;
+		if (t == Temperament.TIMID) {
+			run(level, player, mob);
+			return;
+		}
+		if (mob instanceof Folk folk && folk.combatant()) {
+			shove(level, player, mob);
+			set(m, SQUARE, level.getGameTime());
+			return;
+		}
+		if (fightsOverWords(mob) && Retaliation.provoked(player, level, mob)) {
+			say(level, player, mob, "antagonize.punch." + random.nextInt(LINES), Speech.RED);
+			return;
+		}
+		say(level, player, mob, "antagonize.walk_off." + random.nextInt(LINES), Speech.YELLOW);
+		backOff(mob, player);
+	}
+
+	private static void defuse(ServerLevel level, ServerPlayer player, Mob mob) {
+		if (foe(mob, player)) {
+			parley(level, player, mob, 1.2F);
+			return;
+		}
+		long now = level.getGameTime();
+		Mood m = mood(mob, player, true);
+		float tension = level(m, mob, now);
+		float lean = Recollections.rememberer(mob) ? Mth.clamp(Recollections.leaning(mob, player) * 0.03F, -0.2F, 0.2F) : 0.0F;
+		float chance = calming(Temperaments.of(mob)) - CALM_PER_POINT * Math.max(0.0F, tension - TENSE) + lean;
+		if (level.getRandom().nextFloat() < chance) {
+			set(m, tension - 3.0F, now);
+			m.squaredUntil = 0L;
+			Retaliation.talkedDown(player, level, mob);
+			calm(mob);
+			say(level, player, mob, "defuse.ok." + level.getRandom().nextInt(LINES), Speech.WHITE);
+		} else {
+			set(m, tension + 0.5F, now);
+			say(level, player, mob, "defuse.no." + level.getRandom().nextInt(LINES), Speech.RED);
+		}
+	}
+
+	private static void standDown(ServerLevel level, ServerPlayer player, Mob mob) {
+		RandomSource random = level.getRandom();
+		long now = level.getGameTime();
+		boolean foe = foe(mob, player);
+		Temperament t = Temperaments.of(mob);
+		// got the drop on them: not set on you yet, and you behind them or them still making up their mind
+		boolean caught = Comrades.target(mob) != player && (behind(player, mob) || ThinkFirst.share(mob, player) > 0.0);
+		float chance = caught ? yieldingCaught(t) : yieldingFaced(t);
+		if (mob.getHealth() < mob.getMaxHealth() * 0.5F) {
+			chance += HURT_YIELD;
+		}
+		long day = Deeds.today(level.getServer());
+		Mood m = mood(mob, player, true);
+		if (!foe && m.threatDay != day) {
+			m.threatDay = day;
+			if (Recollections.rememberer(mob)) {
+				Recollections.remember(mob, player, Recollections.Kind.THREATENED, Component.empty());
+			}
+		}
+		if (random.nextFloat() < chance) {
+			say(level, player, mob, "stand_down.yield." + random.nextInt(LINES), Speech.YELLOW);
+			if (foe) {
+				truce(mob, player, TRUCE_YIELD_TICKS);
+			} else {
+				set(m, TENSE - 1, now);
+				m.squaredUntil = 0L;
+				Retaliation.talkedDown(player, level, mob);
+			}
+			calm(mob);
+			if (t == Temperament.TIMID && mob instanceof Villager v) {
+				Frights.scare(level, v, player.position());
+			} else {
+				backOff(mob, player);
+			}
+			return;
+		}
+		say(level, player, mob, "stand_down.no." + random.nextInt(LINES), Speech.RED);
+		if (foe) {
+			untruce(mob, player);
+			Comrades.aim(mob, player);
+		} else if (t == Temperament.TIMID) {
+			run(level, player, mob);
+		} else if (fightsOverWords(mob) && Retaliation.provoked(player, level, mob)) {
+			m.squaredUntil = 0L;
+		} else {
+			backOff(mob, player);
+		}
+	}
+
+	/** A foe's parley: if it takes ({@link #parleying}, halved for one already set on you), they leave you be a while. */
+	private static void parley(ServerLevel level, ServerPlayer player, Mob mob, float weight) {
+		RandomSource random = level.getRandom();
+		boolean after = Comrades.target(mob) == player;
+		float chance = parleying(Temperaments.of(mob)) * weight * (after ? 0.5F : 1.0F);
+		if (random.nextFloat() < chance) {
+			truce(mob, player, TRUCE_TICKS);
+			calm(mob);
+			say(level, player, mob, "parley.ok." + random.nextInt(LINES), Speech.WHITE);
+		} else {
+			say(level, player, mob, "parley.no." + random.nextInt(LINES), Speech.RED);
+			untruce(mob, player);
+			Comrades.aim(mob, player);
+		}
+	}
+
+	// ---- what they do ------------------------------------------------------------------------------------------------
+
+	private static void say(ServerLevel level, ServerPlayer player, Mob mob, String key, int color) {
+		// (in their tongue, a goblin's broken and an old-tongued knight's old: Speech.sayTo, Languages.heard)
+		Speech.sayTo(level, mob, player, Component.translatable("hail.jaymoskingdoms." + key), color);
+	}
+
+	private static void truce(Mob mob, ServerPlayer player, int ticks) {
+		TRUCES.computeIfAbsent(mob.getUUID(), k -> new HashMap<>()).put(player.getUUID(), mob.level().getGameTime() + ticks);
+		if (Comrades.target(mob) == player) {
+			Comrades.stand(mob);
+		}
+	}
+
+	private static void untruce(Mob mob, ServerPlayer player) {
+		Map<UUID, Long> truces = TRUCES.get(mob.getUUID());
+		if (truces != null) {
+			truces.remove(player.getUUID());
+		}
+	}
+
+	/** Back to their day: no squaring up, nowhere to walk to that was about you. */
+	private static void calm(Mob mob) {
+		if (mob instanceof Villager v) {
+			v.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+		} else {
+			mob.getNavigation().stop();
+		}
+	}
+
+	/** A timid one runs off with a cry. */
+	private static void run(ServerLevel level, ServerPlayer player, Mob mob) {
+		say(level, player, mob, "antagonize.flee." + level.getRandom().nextInt(LINES), Speech.YELLOW);
+		if (mob instanceof Villager v) {
+			Frights.scare(level, v, player.position());
+		} else {
+			backOff(mob, player);
+		}
+	}
+
+	/** They step away from you a few blocks. */
+	private static void backOff(Mob mob, ServerPlayer player) {
+		if (mob instanceof PathfinderMob pm && !(mob instanceof Villager)) {
+			Vec3 to = DefaultRandomPos.getPosAway(pm, BACK_OFF, 4, player.position());
+			if (to != null) {
+				pm.getNavigation().moveTo(to.x, to.y, to.z, 1.0);
+			}
+		}
+	}
+
+	/** A guard's shove: a push back and a word, no harm done. */
+	private static void shove(ServerLevel level, ServerPlayer player, Mob mob) {
+		say(level, player, mob, "antagonize.shove." + level.getRandom().nextInt(LINES), Speech.RED);
+		mob.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+		player.knockback(0.8, mob.getX() - player.getX(), mob.getZ() - player.getZ(), level.damageSources().mobAttack(mob), 0.0F);
+		player.needsSync = true;
+		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_WEAK, SoundSource.PLAYERS, 0.8F, 0.8F);
+	}
+
+	/** {@code player} stands behind {@code mob} (out of the front half of its view). */
+	private static boolean behind(ServerPlayer player, Mob mob) {
+		Vec3 facing = Vec3.directionFromRotation(0.0F, mob.getYHeadRot());
+		Vec3 to = player.position().subtract(mob.position()).multiply(1.0, 0.0, 1.0);
+		return to.lengthSqr() > 1.0E-4 && facing.dot(to.normalize()) < 0.0;
+	}
+
+	// ---- every tick --------------------------------------------------------------------------------------------------
+
+	private static void tick(MinecraftServer server) {
+		ServerLevel overworld = server.overworld();
+		long now = overworld.getGameTime();
+		// answers that are due
+		for (Iterator<Reply> it = REPLIES.iterator(); it.hasNext();) {
+			Reply r = it.next();
+			if (r.at > now) {
+				continue;
+			}
+			it.remove();
+			ServerPlayer player = server.getPlayerList().getPlayer(r.player);
+			if (player != null && player.level().getEntity(r.who) instanceof Mob mob) {
+				answer(player.level(), player, mob, r.act);
+			}
+		}
+		if (now % 5L != 0L) {
+			return;
+		}
+		// what each player can say to whom their social lock holds
+		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			LivingEntity who = PowersCompat.lockFocus(player);
+			Offer offer = Offer.NONE;
+			if (who != null && PowersCompat.lockTarget(player) == null && hears(player, who)) {
+				Mood m = mood(who, player, false);
+				int tension = m == null ? 0 : (int)level(m, who, player.level().getGameTime());
+				offer = new Offer(who.getId(), tension, acts(player, who));
+			}
+			if (!offer.equals(OFFERED.get(player.getUUID())) && ServerPlayNetworking.canSend(player, Offer.TYPE)) {
+				OFFERED.put(player.getUUID(), offer);
+				ServerPlayNetworking.send(player, offer);
+			}
+		}
+		// those squaring up stand and face you
+		for (var e : MOODS.entrySet()) {
+			for (var pm : e.getValue().entrySet()) {
+				Mood m = pm.getValue();
+				if (m.squaredUntil <= now) {
+					continue;
+				}
+				ServerPlayer player = server.getPlayerList().getPlayer(pm.getKey());
+				if (player == null || !(player.level().getEntity(e.getKey()) instanceof Mob mob) || !mob.isAlive() || mob.distanceTo(player) > SQUARE_REACH
+					|| Retaliation.brawling(mob)) {
+					m.squaredUntil = 0L;
+					continue;
+				}
+				mob.getLookControl().setLookAt(player);
+				calm(mob);
+			}
+		}
+		if (now % 1200L == 0L) {
+			// forget what has long cooled off, and truces run out
+			MOODS.values().removeIf(moods -> {
+				moods.values().removeIf(m -> now - m.at > 20L * 60 * 10 && m.squaredUntil <= now);
+				return moods.isEmpty();
+			});
+			TRUCES.values().removeIf(truces -> {
+				truces.values().removeIf(until -> until <= now);
+				return truces.isEmpty();
+			});
+		}
+	}
+}

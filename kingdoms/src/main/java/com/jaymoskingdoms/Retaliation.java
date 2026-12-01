@@ -75,6 +75,8 @@ final class Retaliation {
 		long nextPunch;
 		/** (gb-customs) a northern duel: one on one, and no crime. */
 		boolean duel;
+		/** (Hails) they threw the first punch over words: one on one, and no crime of the player's. */
+		boolean provoked;
 		/** Brawler → when they may next punch. */
 		final Map<UUID, Long> brawlers = new HashMap<>();
 
@@ -217,6 +219,41 @@ final class Retaliation {
 			// (0.7.570) downed in the fight, they're taken in for it, not cut down
 			HeldBack.assaulted(player, f, now);
 		}
+	}
+
+	/**
+	 * (Hails) Words, not a blow: {@code who}, antagonized past bearing, throws the first punch at {@code player}. One on one,
+	 * nobody else's business, and no crime of the player's (they started it); the player's blows back only keep them at it.
+	 * False if they're no brawler (a guard, a ruler, a child, someone down).
+	 */
+	static boolean provoked(ServerPlayer player, ServerLevel level, LivingEntity who) {
+		if (player.isCreative() || player.isSpectator() || level != Factions.level(level.getServer()) || !fighter(who) || Theft.rioting(who)) {
+			return false;
+		}
+		long now = level.getGameTime();
+		Brawl brawl = BRAWLS.get(player.getUUID());
+		if (brawl == null) {
+			brawl = new Brawl(factionOf(level, who), who.getUUID(), now);
+			brawl.provoked = true;
+			BRAWLS.put(player.getUUID(), brawl);
+		}
+		brawl.lastBlow = now;
+		// swinging at once
+		brawl.brawlers.put(who.getUUID(), now);
+		return true;
+	}
+
+	/**
+	 * (Hails) {@code player} talked {@code who} down: a fight picked over words ({@link #provoked}), with no more than one blow
+	 * of the player's in it, is over. False if there was no such fight.
+	 */
+	static boolean talkedDown(ServerPlayer player, ServerLevel level, LivingEntity who) {
+		Brawl brawl = BRAWLS.get(player.getUUID());
+		if (brawl == null || !brawl.provoked || brawl.blows > 1 || !brawl.brawlers.containsKey(who.getUUID())) {
+			return false;
+		}
+		end(level, player, brawl, null);
+		return true;
 	}
 
 	/** What it costs {@code player} to buy their way out of this fight. */
