@@ -119,6 +119,14 @@
     {
       "id": "alexsmobs:bone_serpent",
       "required": false
+    },
+    {
+      "id": "jaymoskingdoms:burrow_imp",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:burrow_imp_warrior",
+      "required": false
     }
   ]
 }

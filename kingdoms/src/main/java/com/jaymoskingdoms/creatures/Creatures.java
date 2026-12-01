@@ -72,13 +72,13 @@ public final class Creatures {
 	public static Item PUNJI_ITEM;
 
 	/** Spawn weights of the ones that wander in on their own. */
-	static final int TROLL_WEIGHT = 3, RUST_WEIGHT = 4, BAT_WEIGHT = 2;
+	static final int RUST_WEIGHT = 4, BAT_WEIGHT = 2;
 
 	private Creatures() {
 	}
 
 	public static void register() {
-		TROLL = type("troll", EntityType.Builder.of(Troll::new, MobCategory.MONSTER).sized(1.0F, 2.8F).clientTrackingRange(8));
+		TROLL = type("troll", EntityType.Builder.of(Troll::new, MobCategory.MONSTER).sized(1.2F, 3.0F).clientTrackingRange(8));
 		TROLL_LIMB = type("troll_limb", EntityType.Builder.of(TrollLimb::new, MobCategory.MONSTER).sized(0.5F, 0.6F).clientTrackingRange(6));
 		RUST_BEAST = type("rust_beast", EntityType.Builder.of(RustBeast::new, MobCategory.MONSTER).sized(1.3F, 1.1F).clientTrackingRange(8));
 		BASILISK = type("basilisk", EntityType.Builder.of(Basilisk::new, MobCategory.MONSTER).sized(1.6F, 1.1F).clientTrackingRange(10));
@@ -110,7 +110,8 @@ public final class Creatures {
 			(type, level, reason, pos, random) -> pos.getY() < 50 && !level.canSeeSky(pos) && Monster.checkMonsterSpawnRules(type, level, reason, pos, random));
 		SpawnPlacements.register(BLOOD_BAT, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
 			(type, level, reason, pos, random) -> level.getLevel().isDarkOutside() && Mob.checkMobSpawnRules(type, level, reason, pos, random));
-		BiomeModifications.addSpawn(BiomeSelectors.includeByKey(net.minecraft.world.level.biome.Biomes.SWAMP, net.minecraft.world.level.biome.Biomes.MANGROVE_SWAMP), MobCategory.MONSTER, TROLL, TROLL_WEIGHT, 1, 1);
+		// (trolls are met in every biome one of their kinds is raised in, Trolls)
+		Trolls.register();
 		BiomeModifications.addSpawn(BiomeSelectors.foundInOverworld(), MobCategory.MONSTER, RUST_BEAST, RUST_WEIGHT, 1, 1);
 		BiomeModifications.addSpawn(BiomeSelectors.foundInOverworld(), MobCategory.MONSTER, BLOOD_BAT, BAT_WEIGHT, 1, 3);
 
