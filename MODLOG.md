@@ -10813,3 +10813,9 @@ A move started right after a parry keeps half its wind-up (or starts half charge
 - While the lock is social, the scroll wheel goes to Kingdoms (to pick what to say) instead of body regions, and Kingdoms tints the dot by how tense they are with you (`LockOnClient.softScroll`, `dotColour`, `social`).
 - **The lock turns to a dot while they haven't seen you, even in combat mode** (Andy: "another good way to indicate whether a stealth kill is possible as you sneak up. even in combat mode, the lock on changes to a dot if you are unseen by the target, so that when you get close you get the stealth takedown/kill prompt"). The server checks every quarter second (`LockOn.unseen`; Kingdoms swaps in its senses for monsters) and tells only you (`LockOn.UNSEEN`); the bracket comes back the moment they see you.
 - Built; not played.
+
+## 0.29.90 (2026-12-01): Anyone's grapple takes players (#2551)
+
+- **Grapple**: every grappler can now take a player (Sneak + right click), not only Z Fighters, as long as they could hurt that player (not in creative). The held player still hangs limp in the ragdoll, loses control and mashes Sneak to break free.
+- `Seize.canSeize` checks the player itself; `ZFighterGrab.grapplesPlayer` removed.
+- Built; not played.
