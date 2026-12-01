@@ -3,9 +3,10 @@ behaviour from Saint's Dragons (https://github.com/LilRicefield/saints-dragons) 
 under the MIT License below.
 
 Saint's Dragons' art and audio are All Rights Reserved by Leon Saint. Leon Saint has given permission, on condition of
-credit, for Jaymo's Kingdoms to use the art of his dragons: the models, animations and textures of Stegonaut, Atroxiia,
-Varasuchus and Ignivorus are his, used unchanged (credits in assets/jaymoskingdoms/textures/entity/saints/CREDITS.txt).
-None of Saint's Dragons' sounds, and none of the unTied Games effects it lists in its CREDIT.md, are used.
+credit, for Jaymo's Kingdoms to use the art and sounds of his dragons: the models, animations, textures and sounds of
+Stegonaut, Atroxiia, Varasuchus and Ignivorus are his, used unchanged (credits in
+assets/jaymoskingdoms/textures/entity/saints/CREDITS.txt). The effects it lists in its CREDIT.md are Will Tice's
+(unTied Games), credited to him wherever used.
 
 MIT License below. Saint's Dragons' art and audio are All Rights Reserved and none of them is used here: every
 model, texture and sound of these dragons is Jaymo's Kingdoms' own.

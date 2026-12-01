@@ -50,12 +50,12 @@ public final class IgnivorusAnimations {
 	}
 
 	static void register(AnimatableManager.ControllerRegistrar controllers) {
-		controllers.add(new AnimationController<IgnivorusDragon>("move", BLEND, IgnivorusAnimations::move));
-		controllers.add(new AnimationController<IgnivorusDragon>("action", ACTION_BLEND, IgnivorusAnimations::action));
-		controllers.add(new AnimationController<IgnivorusDragon>("hurt", ACTION_BLEND, test -> {
+		controllers.add(SaintsSounds.heard(new AnimationController<IgnivorusDragon>("move", BLEND, IgnivorusAnimations::move)));
+		controllers.add(SaintsSounds.heard(new AnimationController<IgnivorusDragon>("action", ACTION_BLEND, IgnivorusAnimations::action)));
+		controllers.add(SaintsSounds.heard(new AnimationController<IgnivorusDragon>("hurt", ACTION_BLEND, test -> {
 			IgnivorusDragon dragon = test.animatable();
 			return dragon.hurtTime > 0 && dragon.deathTime <= 0 ? test.setAndContinue(HURT) : PlayState.STOP;
-		}));
+		})));
 	}
 
 	private static PlayState action(AnimationTest<IgnivorusDragon> test) {

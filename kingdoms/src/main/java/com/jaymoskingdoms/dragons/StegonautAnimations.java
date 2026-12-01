@@ -38,14 +38,14 @@ public final class StegonautAnimations {
 	}
 
 	static void register(AnimatableManager.ControllerRegistrar controllers) {
-		controllers.add(new AnimationController<StegonautDragon>("move", BLEND, StegonautAnimations::move));
-		controllers.add(new AnimationController<StegonautDragon>("hurt", ACTION_BLEND, test -> PlayState.STOP).triggerableAnim("hurt", HURT));
+		controllers.add(SaintsSounds.heard(new AnimationController<StegonautDragon>("move", BLEND, StegonautAnimations::move)));
+		controllers.add(SaintsSounds.heard(new AnimationController<StegonautDragon>("hurt", ACTION_BLEND, test -> PlayState.STOP).triggerableAnim("hurt", HURT)));
 		AnimationController<StegonautDragon> action = new AnimationController<StegonautDragon>("action", ACTION_BLEND, test -> PlayState.STOP)
 			.triggerableAnim("death", DEATH).triggerableAnim("sweep", SaintsArt.play(ART, "ground_slam2"));
 		for (int move = StegonautDragon.CHIN_SLAM; move <= StegonautDragon.GRAZE; move++) {
 			action.triggerableAnim(name(move), SaintsArt.play(ART, saints(move)));
 		}
-		controllers.add(action);
+		controllers.add(SaintsSounds.heard(action));
 	}
 
 	/** The animation of one of its moves ({@link StegonautDragon#action}). */

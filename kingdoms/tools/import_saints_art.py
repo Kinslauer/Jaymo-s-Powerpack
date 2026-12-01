@@ -1,7 +1,7 @@
 """
-Copies Saint's Dragons' own art for the lesser dragons into Kingdoms, unchanged (Leon Saint gave permission to use it with
-credit, see kingdoms/src/main/resources/assets/jaymoskingdoms/textures/entity/saints/CREDITS.txt and
-docs/SaintsDragons-Plan.md). Only the dragon's model, its animations and its body textures are taken: never the
+Copies Saint's Dragons' own art and sounds for the lesser dragons into Kingdoms, unchanged (Leon Saint gave permission to
+use them with credit, see kingdoms/src/main/resources/assets/jaymoskingdoms/textures/entity/saints/CREDITS.txt and
+docs/SaintsDragons-Plan.md). Only the dragon's model, its animations, its body textures and its sounds are taken: never the
 unTied Games effects listed in the mod's CREDIT.md (they aren't Leon Saint's to give).
 
     git clone --depth 1 https://github.com/LilRicefield/saints-dragons <dir>
@@ -11,7 +11,11 @@ Writes, for each species:
     geckolib/models/entity/saints/<species>.geo.json
     geckolib/animations/entity/saints/<species>.animation.json
     textures/entity/saints/<species>/<every png in its textures/entity/<species>/ folder>
+    sounds/saints/<species>/<every ogg in its sounds/entity/<species>/ folder>
+    sounds.json: Saint's events for the species (its keys starting "<species>_") as "saints.<key>", their volumes,
+    pitches and ranges kept, pointed at the copies above
 """
+import json
 import os
 import shutil
 import sys
@@ -32,6 +36,31 @@ def main():
 		for name in sorted(os.listdir(textures)):
 			if name.endswith(".png") and not name.startswith(SKIP):
 				copy(os.path.join(textures, name), os.path.join(OUT, "textures", "entity", "saints", species, name))
+		sounds = os.path.join(src, "sounds", "entity", species)
+		for name in sorted(os.listdir(sounds)):
+			if name.endswith(".ogg"):
+				copy(os.path.join(sounds, name), os.path.join(OUT, "sounds", "saints", species, name))
+		events(src, species)
+
+
+def events(src, species):
+	"""Saint's sound events for {species}, into our sounds.json as saints.<key> (kept tab-indented like the rest)."""
+	with open(os.path.join(src, "sounds.json")) as f:
+		theirs = json.load(f)
+	path = os.path.join(OUT, "sounds.json")
+	with open(path) as f:
+		ours = json.load(f)
+	for key, event in theirs.items():
+		if not key.startswith(species + "_"):
+			continue
+		sounds = []
+		for sound in event["sounds"]:
+			sound = dict(sound) if isinstance(sound, dict) else {"name": sound}
+			sound["name"] = sound["name"].replace("saintsdragons:entity/", "jaymoskingdoms:saints/")
+			sounds.append(sound)
+		ours["saints." + key] = {"sounds": sounds}
+	with open(path, "w") as f:
+		f.write(json.dumps(ours, indent="\t") + "\n")
 
 
 def copy(source, dest):

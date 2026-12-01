@@ -42,7 +42,7 @@ public final class VarasuchusAnimations {
 	}
 
 	static void register(AnimatableManager.ControllerRegistrar controllers) {
-		controllers.add(new AnimationController<VarasuchusDragon>("move", BLEND, VarasuchusAnimations::move));
+		controllers.add(SaintsSounds.heard(new AnimationController<VarasuchusDragon>("move", BLEND, VarasuchusAnimations::move)));
 		AnimationController<VarasuchusDragon> action = new AnimationController<VarasuchusDragon>("action", ACTION_BLEND, test -> PlayState.STOP)
 			.triggerableAnim("hurt", HURT).triggerableAnim("death", DEATH);
 		for (int move = VarasuchusDragon.CLAW_MOVE; move <= VarasuchusDragon.SWEEP_MOVE; move++) {
@@ -50,7 +50,7 @@ public final class VarasuchusAnimations {
 			action.triggerableAnim(name, SaintsArt.play(ART, saints(move, false)));
 			action.triggerableAnim(name + "_up", SaintsArt.play(ART, saints(move, true)));
 		}
-		controllers.add(action);
+		controllers.add(SaintsSounds.heard(action));
 	}
 
 	/** A move's animation: its name, with {@code _up} when it's made upright. */
