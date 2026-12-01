@@ -18,4 +18,5 @@ kingdoms/src/main/resources/assets/jaymoskingdoms/items/scroll_of_binding_bands.
 src/main/resources/assets/jaymospowers/items/sealed_canister.json  # placeholder: reuses the jarred symbiote's picture until the art agent draws the sealed canister (Black Panther p4, 2026-12-01)
 kingdoms/src/main/resources/assets/jaymoskingdoms/items/wagon_plate.json  # placeholder: drawn as the heavy weighted pressure plate until the art agent draws the wagon plate (Black Panther k5, 2026-12-01)
 src/main/resources/assets/jaymospowers/textures/item/armory/twin_batons.png  # the Black Panther Mod's CC0 club texture, unchanged (Claude threads don't repaint art; Black Panther r5, 2026-12-01)
+src/main/resources/assets/jaymospowers/textures/item/armory/hellfire_chains.png  # the Black Panther Mod's CC0 hellfire chains texture, unchanged (Claude threads don't repaint art; Black Panther r6, 2026-12-01)
 src/main/resources/assets/jaymospowers/textures/item/spirit_bloom.png  # the Black Panther Mod's CC0 flower texture, unchanged (Claude threads don't repaint art; Black Panther p8, 2026-12-01)

@@ -17,5 +17,7 @@ Followed for the tear in the sky (Black Panther track p7): the sky rift's design
 mindless things while it has strength, weakened by blows and by each one put down, with a bar). No code or art of it is
 copied: the rift is drawn with our own RiftPortals and its creatures are our own hollow, not the mod's.
 
+Ported for the hellfire chains (Black Panther track r6): the item texture (`textures/item/armory/hellfire_chains.png`,
+unchanged). The weapon's moves are our own Lash whip's.
 Ported for the ancestral dream (Black Panther track p8): the flower item texture (`textures/item/spirit_bloom.png`,
 unchanged), renamed the spirit bloom. The dream, the savanna mirage and the spirit panthers are our own.

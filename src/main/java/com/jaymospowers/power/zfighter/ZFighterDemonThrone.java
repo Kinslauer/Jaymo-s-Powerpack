@@ -369,7 +369,7 @@ public final class ZFighterDemonThrone {
 	// ---------------------------------------------------------------- beaten
 
 	/**
-	 * He went down: everyone who hurt him has beaten him ({@link #BEATEN}), he leaves a nether star and some netherite scrap,
+	 * He went down: everyone who hurt him has beaten him ({@link #BEATEN}), he leaves a nether star, some netherite scrap and his hellfire chains,
 	 * and his throne stands empty for {@link #EMPTY_TICKS}.
 	 */
 	static void beaten(ServerLevel level, DemonLord lord) {
@@ -384,6 +384,8 @@ public final class ZFighterDemonThrone {
 		}
 		lord.spawnAtLocation(level, new ItemStack(Items.NETHER_STAR));
 		lord.spawnAtLocation(level, new ItemStack(Items.NETHERITE_SCRAP, 1 + level.getRandom().nextInt(SCRAP_MAX)));
+		// and his chains (Black Panther r6: the hellfire chains, the pact's weapon)
+		lord.spawnAtLocation(level, new ItemStack(com.jaymospowers.armory.Armory.HELLFIRE_CHAINS));
 		level.playSound(null, lord.getX(), lord.getY(), lord.getZ(), SoundEvents.WITHER_DEATH, SoundSource.HOSTILE, 1.2F, 0.6F);
 		List<Throne> thrones = new ArrayList<>(level.getAttachedOrElse(THRONES, List.of()));
 		int nearest = -1;

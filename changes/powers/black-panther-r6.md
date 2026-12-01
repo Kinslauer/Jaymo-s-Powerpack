@@ -1,0 +1,5 @@
+# The hellfire chains, and round shields throw to five
+- **Hellfire chains**: a whip of burning chain on the leather whip's moves, reaching 5 blocks. What it lashes catches fire (5 s); held on, it binds the catch (Slowness IV and Weakness II, laid each second); let go, it hauls or yanks the catch as the whip does and bursts into shrapnel that strikes everyone within 3.5 blocks for 5 and sets them alight. A Warlock sworn to the Master of the Abyss who carries his fire (Kingdoms' `DemonFire.fire`) gets 1.4x burn time, shrapnel damage and burst radius; red for hellfire, blue for the blue flame. Drawn as chain, not leather. The Master of the Abyss drops it every time he goes down. Item art from the CC0 Black Panther Mod.
+- **Round shields** thrown with the shield-up throw (ShieldMoves) strike up to 5 foes at a full charge (was 3).
+- Classes: `HellfireChainsItem` (new), `Lash`, `Armory`, `ZFighterDemonThrone`, `ShieldMoves`; client `LashRenderer`. Lang `black-panther-r6.json`.
+- Built; not played.

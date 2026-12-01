@@ -46,7 +46,8 @@ import org.joml.Vector3f;
 /**
  * (0.7.3) Shield Throw, a Combat Art ({@link CombatArts}): with a shield in either hand, {@code Y} hurls it. It flies out
  * spinning flat, strikes the first creature in its way, ricochets on to the next foe (and off walls), and once it has
- * nothing left to hit it flies home to your hand. Each rank adds a ricochet.
+ * nothing left to hit it flies home to your hand. Each rank adds a ricochet; a round shield ({@link #round}) strikes
+ * {@link #ROUND_FOES} foes at any rank and always comes home.
  *
  * <p>The shield really leaves your hand while it flies (a spinning item display shows it). It's caught when it reaches you.
  * A plain shield that isn't caught (a wall in its way home, or you die, change dimension, log out, the server stops, it's
@@ -60,6 +61,11 @@ public final class ShieldThrow {
 	static final double HOME_SPEED = 1.5, CATCH_REACH = 1.4;
 	/** Hits: the first one plus this many ricochets per rank. A wall bounce counts as a ricochet too. */
 	static final int RICOCHETS_PER_RANK = 1;
+	/**
+	 * A round shield (any whose id names it one, as Powers' ShieldMoves reads it: the Armory's round shields and other
+	 * mods'): it strikes this many foes in all at any rank (Black Panther pick A7), and like a relic it always comes home.
+	 */
+	static final int ROUND_FOES = 5;
 	/** A ricochet looks for the next foe this far from the last thing it hit (and in sight of it). */
 	static final double RICOCHET_REACH = 9.0;
 	/** What a hit deals (times your attack damage, at least {@link #MIN_DAMAGE}), and how hard it shoves. */
@@ -91,7 +97,7 @@ public final class ShieldThrow {
 			this.owner = owner;
 			this.hand = hand;
 			this.shield = shield;
-			this.relic = relic(shield);
+			this.relic = relic(shield) || round(shield);
 			this.display = display;
 			this.pos = pos;
 			this.motion = motion;
@@ -148,6 +154,11 @@ public final class ShieldThrow {
 		return mark != null && stack.has(mark);
 	}
 
+	/** A round shield, by its id. */
+	static boolean round(ItemStack stack) {
+		return BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().contains("round_shield");
+	}
+
 	/** Whether {@code Y} should throw: the perk is known and a shield is in hand. */
 	static boolean wanted(ServerPlayer player) {
 		return Skills.rank(player, Skills.Perk.SHIELD_THROW) > 0 && (shieldHand(player) != null || FLIGHTS.containsKey(player.getUUID()));
@@ -187,8 +198,11 @@ public final class ShieldThrow {
 		level.addFreshEntity(display);
 
 		int rank = Skills.rank(player, Skills.Perk.SHIELD_THROW);
-		FLIGHTS.put(player.getUUID(), new Flight(player.getUUID(), hand, shield, display, start, look.normalize().scale(OUT_SPEED),
-			rank * RICOCHETS_PER_RANK));
+		int ricochets = rank * RICOCHETS_PER_RANK;
+		if (round(shield)) {
+			ricochets = Math.max(ricochets, ROUND_FOES - 1);
+		}
+		FLIGHTS.put(player.getUUID(), new Flight(player.getUUID(), hand, shield, display, start, look.normalize().scale(OUT_SPEED), ricochets));
 		READY.put(player.getUUID(), now + COOLDOWN);
 		player.causeFoodExhaustion(HUNGER);
 		player.swing(hand, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
