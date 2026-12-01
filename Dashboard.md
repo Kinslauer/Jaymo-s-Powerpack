@@ -5,6 +5,9 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## Waiting on you
 
+**Ready to merge** (say "merge" in the project chat):
+- [[Inbox/hunters-road-10|hunters-road-10]] · PR #2461 · sent
+
 **Questions for you:**
 - [[Inbox/black-panther-k2|black-panther-k2]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
 - [[Inbox/black-panther-k3|black-panther-k3]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
@@ -39,7 +42,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-8 waiting for a bot, 2 being built, 3 in review: see [[Kanban]].
+8 waiting for a bot, 2 being built, 2 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
