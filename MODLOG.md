@@ -10464,3 +10464,18 @@ Not tested in game.
 - **Ki Barrage** (V held) comes in 20 ticks instead of 40; a tap is still a Ki Blast. **Ki Disc** (G) starts half formed.
 - Classes: `ZFighterGuard`, `ZFighterKi`, `ZFighterDisc`.
 - Built; not played. Quick techniques that fire at once (Rising Dome, Afterimage, rushes, grab) have no wind-up to shorten.
+
+## 0.29.54 (2026-12-01): Black Panther p6 - the red rival and the hive boss (#2500)
+
+- **The red one hunts the black** (`WebRedHunt`): a red-strain hunter now goes for whoever carries the black symbiote first, nearest first. It drops any other prey when a black carrier comes within its 500-block range.
+- **The Red Risen** (`WebHiveBoss`): every symbiote hive carries the red strain asleep in its heart. It wakes once the hive holds 60 blocks of Living Stone, or as soon as a black-symbiote carrier comes within 32 blocks of the heart. It rises as a raider's body in the red one's slender shape (1.5x size), with 380 health and a boss bar.
+  - It hunts black carriers from up to 96 blocks off its heart. Otherwise it fights players near the hive and stays within 32 blocks of the heart.
+  - **Readable windups**: it has no plain swings. Every move is drawn back for 0.8 s first, with the landing marked on the ground (a sigil, a line, a ring) and a rising snarl:
+    - the **slam** (14 damage within 3.5 blocks)
+    - the **lunge** (a 10-block run, 11 damage to everyone in its path)
+    - the **lash** (8 damage in a 5-block ring, throws people back)
+  - **Punishable staggers**: a slam or lunge that catches nobody, a heavy blow (8+) during the windup, or the white strain's pale Burst leaves it reeling for 2.5 s. While reeling it stands still and takes 1.5x damage.
+  - **Frenzy** below half health: 35% faster, moves come twice as often, and 60% of moves chain straight into the next. The windup stays 0.8 s.
+  - **Goes down, not dies**: downed, the red one falls out of the body and pools as Red Ooze at its feet (a web slinger can take the red strain up from it). That hive never raises another.
+- Op test command: `/powerdebug xenoform hiveboss` roots a hive 12 blocks ahead with its red one already risen.
+- Built; not played. No new art: the body is a vindicator drawn in the red strain's existing slender shape. Not checked in game: the slender body at 1.5x, the windup marks' readability, and whether Kingdoms touches the vindicator.
