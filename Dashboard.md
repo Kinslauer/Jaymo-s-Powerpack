@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-01 17:32). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-01 17:42). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -26,7 +26,6 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 - [[Inbox/black-panther-r7|black-panther-r7]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
 - [[Inbox/evenfall-4-halcyon|evenfall-4-halcyon]] · see the note
 - [[Inbox/hunters-road-11|hunters-road-11]] · 2026-11-27 11:01 Andy 2026-11-27: build in the Hunter's Road thread (cmsg_017LSt6rWz6CzxSGvzDd41XWGpfuaQdriP8NJiY6HrB9HX), not by bots. Wave holds unchanged.
-- [[Inbox/hunters-road-5|hunters-road-5]] · 2026-11-27 12:22 Kitchen now has a `monster_organs` data table (from #2289, hunters-road-6): add one entry per monster this patch adds (mire hag, grave hag, gn…
 - [[Inbox/hunters-road-8|hunters-road-8]] · 2026-11-27 11:01 Andy 2026-11-27: build in the Hunter's Road thread (cmsg_017LSt6rWz6CzxSGvzDd41XWGpfuaQdriP8NJiY6HrB9HX), not by bots. Wave holds unchanged.
 - [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · 2026-11-25 11:01 PM: Approved cleanup: excluded from automatic bot pickup, reserved for cloud Claude. Existing Lore-rewritten.md and backup do not establish co…
 - [[Inbox/narrator-missing-lines|narrator-missing-lines]] · 2026-11-29 Reassigned from `hermes` to Claude (Andy, vault cleanup: the bots are stopped).
@@ -37,12 +36,15 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-8 waiting for a bot, 1 being built, 1 in review: see [[Kanban]].
+8 waiting for a bot, 1 being built, 2 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2477 Claw marks on trees - bears and big cats rake gashes into trunks (Kingdoms, 2026-12-01)
+- [ ] #2476 Washing a rag: the bar never empties for nothing (Powers, Kingdoms, 2026-12-01)
+- [ ] #2474 drag bodies by the nearest part (Kitchen, 2026-12-01)
 - [ ] #2472 NPCs' put-away weapons hang on their bodies instead of vanishing (Kingdoms, 2026-12-01)
 - [ ] #2471 The dead are buried, not burned (and never lit in the rain) (Kingdoms, 2026-12-01)
 - [ ] #2470 Black Panther r2 - the Woven frame and the falling suit-up (Powers, 2026-12-01)
@@ -100,14 +102,11 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2416 Blast effects 2: water splashes, grape and chain looks, shell embers, blasts under water (Kingdoms, 2026-11-30)
 - [ ] #2415 Combat mode: the string loops, heavies knock back, poise, a launcher for everyone (Powers, Kingdoms, 2026-11-30)
 - [ ] #2414 Free a group of captives at once (Kingdoms, 2026-11-30)
-- [ ] #2412 Peterwolf's Forest Fire leaves the pack (Powers, Kingdoms, Kitchen, 2026-11-30)
-- [ ] #2411 One maggot item; our fish give their fish when picked up (Powers, Kingdoms, 2026-11-30)
-- [ ] #2410 falling block sounds by material, speed and fall (Kingdoms, 2026-11-30)
-- …and 821 older ones.
+- …and 824 older ones.
 
 ## Health
 
-9 problems in the notes: [[Health]].
+8 problems in the notes: [[Health]].
 
 ## Last week
 
