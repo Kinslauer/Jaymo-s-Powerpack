@@ -252,6 +252,11 @@ public final class Melting {
 		add(Molten.STAR_METAL, Molten.INGOT, ore);
 	}
 
+	/** A great crater's ores (StarMetals): {@code ingots} ingots' worth of {@code molten} each. */
+	public static void craterOres(Molten molten, int ingots, Item... ores) {
+		add(molten, Molten.INGOT * ingots, ores);
+	}
+
 	/** (medieval picks, nd-meteor) A lump of a great star's iron heart: two ingots' worth of star metal. */
 	public static void meteoricIron(Item lump) {
 		add(Molten.STAR_METAL, Molten.INGOT * 2, lump);

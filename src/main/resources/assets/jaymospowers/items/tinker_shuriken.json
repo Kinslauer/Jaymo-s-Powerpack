@@ -230,6 +230,20 @@
               "type": "minecraft:model",
               "model": "jaymospowers:item/tinkering/shuriken/bottom_bronze"
             }
+          },
+          {
+            "when": "glimmer",
+            "model": {
+              "type": "minecraft:model",
+              "model": "jaymospowers:item/tinkering/shuriken/bottom_glimmer"
+            }
+          },
+          {
+            "when": "null_iron",
+            "model": {
+              "type": "minecraft:model",
+              "model": "jaymospowers:item/tinkering/shuriken/bottom_null_iron"
+            }
           }
         ],
         "fallback": {
@@ -464,6 +478,20 @@
             "model": {
               "type": "minecraft:model",
               "model": "jaymospowers:item/tinkering/shuriken/top_bronze"
+            }
+          },
+          {
+            "when": "glimmer",
+            "model": {
+              "type": "minecraft:model",
+              "model": "jaymospowers:item/tinkering/shuriken/top_glimmer"
+            }
+          },
+          {
+            "when": "null_iron",
+            "model": {
+              "type": "minecraft:model",
+              "model": "jaymospowers:item/tinkering/shuriken/top_null_iron"
             }
           }
         ],

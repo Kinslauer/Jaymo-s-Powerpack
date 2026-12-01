@@ -311,6 +311,20 @@
               "type": "minecraft:model",
               "model": "jaymospowers:item/tinkering/throwing_axe/head_bronze"
             }
+          },
+          {
+            "when": "glimmer",
+            "model": {
+              "type": "minecraft:model",
+              "model": "jaymospowers:item/tinkering/throwing_axe/head_glimmer"
+            }
+          },
+          {
+            "when": "null_iron",
+            "model": {
+              "type": "minecraft:model",
+              "model": "jaymospowers:item/tinkering/throwing_axe/head_null_iron"
+            }
           }
         ],
         "fallback": {

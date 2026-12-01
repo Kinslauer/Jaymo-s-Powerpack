@@ -230,6 +230,20 @@
               "type": "minecraft:model",
               "model": "jaymospowers:item/tinkering/war_pick/body_bronze"
             }
+          },
+          {
+            "when": "glimmer",
+            "model": {
+              "type": "minecraft:model",
+              "model": "jaymospowers:item/tinkering/war_pick/body_glimmer"
+            }
+          },
+          {
+            "when": "null_iron",
+            "model": {
+              "type": "minecraft:model",
+              "model": "jaymospowers:item/tinkering/war_pick/body_null_iron"
+            }
           }
         ],
         "fallback": {
@@ -464,6 +478,20 @@
             "model": {
               "type": "minecraft:model",
               "model": "jaymospowers:item/tinkering/war_pick/limb_bronze"
+            }
+          },
+          {
+            "when": "glimmer",
+            "model": {
+              "type": "minecraft:model",
+              "model": "jaymospowers:item/tinkering/war_pick/limb_glimmer"
+            }
+          },
+          {
+            "when": "null_iron",
+            "model": {
+              "type": "minecraft:model",
+              "model": "jaymospowers:item/tinkering/war_pick/limb_null_iron"
             }
           }
         ],

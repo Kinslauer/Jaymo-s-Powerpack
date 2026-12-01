@@ -192,6 +192,20 @@
                 "type": "minecraft:model",
                 "model": "jaymospowers:item/tinkering/crossbow/limb_bronze"
               }
+            },
+            {
+              "when": "glimmer",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/crossbow/limb_glimmer"
+              }
+            },
+            {
+              "when": "null_iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/crossbow/limb_null_iron"
+              }
             }
           ],
           "fallback": {
@@ -384,6 +398,20 @@
               "model": {
                 "type": "minecraft:model",
                 "model": "jaymospowers:item/tinkering/crossbow/body_bronze"
+              }
+            },
+            {
+              "when": "glimmer",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/crossbow/body_glimmer"
+              }
+            },
+            {
+              "when": "null_iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/crossbow/body_null_iron"
               }
             }
           ],
@@ -621,6 +649,20 @@
                       "type": "minecraft:model",
                       "model": "jaymospowers:item/tinkering/crossbow/limb_bronze"
                     }
+                  },
+                  {
+                    "when": "glimmer",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/crossbow/limb_glimmer"
+                    }
+                  },
+                  {
+                    "when": "null_iron",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/crossbow/limb_null_iron"
+                    }
                   }
                 ],
                 "fallback": {
@@ -813,6 +855,20 @@
                     "model": {
                       "type": "minecraft:model",
                       "model": "jaymospowers:item/tinkering/crossbow/body_bronze"
+                    }
+                  },
+                  {
+                    "when": "glimmer",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/crossbow/body_glimmer"
+                    }
+                  },
+                  {
+                    "when": "null_iron",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/crossbow/body_null_iron"
                     }
                   }
                 ],
@@ -1051,6 +1107,20 @@
                       "type": "minecraft:model",
                       "model": "jaymospowers:item/tinkering/crossbow/limb_bronze"
                     }
+                  },
+                  {
+                    "when": "glimmer",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/crossbow/limb_glimmer"
+                    }
+                  },
+                  {
+                    "when": "null_iron",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/crossbow/limb_null_iron"
+                    }
                   }
                 ],
                 "fallback": {
@@ -1243,6 +1313,20 @@
                     "model": {
                       "type": "minecraft:model",
                       "model": "jaymospowers:item/tinkering/crossbow/body_bronze"
+                    }
+                  },
+                  {
+                    "when": "glimmer",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/crossbow/body_glimmer"
+                    }
+                  },
+                  {
+                    "when": "null_iron",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/crossbow/body_null_iron"
                     }
                   }
                 ],
@@ -1483,6 +1567,20 @@
                     "type": "minecraft:model",
                     "model": "jaymospowers:item/tinkering/crossbow/limb_bronze"
                   }
+                },
+                {
+                  "when": "glimmer",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/crossbow/limb_glimmer"
+                  }
+                },
+                {
+                  "when": "null_iron",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/crossbow/limb_null_iron"
+                  }
                 }
               ],
               "fallback": {
@@ -1675,6 +1773,20 @@
                   "model": {
                     "type": "minecraft:model",
                     "model": "jaymospowers:item/tinkering/crossbow/body_bronze"
+                  }
+                },
+                {
+                  "when": "glimmer",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/crossbow/body_glimmer"
+                  }
+                },
+                {
+                  "when": "null_iron",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/crossbow/body_null_iron"
                   }
                 }
               ],
@@ -1912,6 +2024,20 @@
                           "type": "minecraft:model",
                           "model": "jaymospowers:item/tinkering/crossbow/limb_bronze"
                         }
+                      },
+                      {
+                        "when": "glimmer",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "jaymospowers:item/tinkering/crossbow/limb_glimmer"
+                        }
+                      },
+                      {
+                        "when": "null_iron",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "jaymospowers:item/tinkering/crossbow/limb_null_iron"
+                        }
                       }
                     ],
                     "fallback": {
@@ -2104,6 +2230,20 @@
                         "model": {
                           "type": "minecraft:model",
                           "model": "jaymospowers:item/tinkering/crossbow/body_bronze"
+                        }
+                      },
+                      {
+                        "when": "glimmer",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "jaymospowers:item/tinkering/crossbow/body_glimmer"
+                        }
+                      },
+                      {
+                        "when": "null_iron",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "jaymospowers:item/tinkering/crossbow/body_null_iron"
                         }
                       }
                     ],
@@ -2338,6 +2478,20 @@
                           "type": "minecraft:model",
                           "model": "jaymospowers:item/tinkering/crossbow/limb_bronze"
                         }
+                      },
+                      {
+                        "when": "glimmer",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "jaymospowers:item/tinkering/crossbow/limb_glimmer"
+                        }
+                      },
+                      {
+                        "when": "null_iron",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "jaymospowers:item/tinkering/crossbow/limb_null_iron"
+                        }
                       }
                     ],
                     "fallback": {
@@ -2530,6 +2684,20 @@
                         "model": {
                           "type": "minecraft:model",
                           "model": "jaymospowers:item/tinkering/crossbow/body_bronze"
+                        }
+                      },
+                      {
+                        "when": "glimmer",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "jaymospowers:item/tinkering/crossbow/body_glimmer"
+                        }
+                      },
+                      {
+                        "when": "null_iron",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "jaymospowers:item/tinkering/crossbow/body_null_iron"
                         }
                       }
                     ],
@@ -2763,6 +2931,20 @@
                       "type": "minecraft:model",
                       "model": "jaymospowers:item/tinkering/crossbow/limb_bronze"
                     }
+                  },
+                  {
+                    "when": "glimmer",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/crossbow/limb_glimmer"
+                    }
+                  },
+                  {
+                    "when": "null_iron",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/crossbow/limb_null_iron"
+                    }
                   }
                 ],
                 "fallback": {
@@ -2955,6 +3137,20 @@
                     "model": {
                       "type": "minecraft:model",
                       "model": "jaymospowers:item/tinkering/crossbow/body_bronze"
+                    }
+                  },
+                  {
+                    "when": "glimmer",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/crossbow/body_glimmer"
+                    }
+                  },
+                  {
+                    "when": "null_iron",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/crossbow/body_null_iron"
                     }
                   }
                 ],
