@@ -64,6 +64,9 @@ final class WayClear {
 	static final long MEND_TICKS = 200L;
 	static final double MEND_CLEAR = 2.0;
 	static final int LEFT_OPEN = 3;
+	/** A chaser's foe is at least this far (blocks); it cuts its next step this soon after the last (ticks). */
+	static final double CHASE_FAR = 5.0;
+	static final int CHASE_STEP = 15;
 
 	/** One walker's patience with a path that gives out, kept with its headway. */
 	static final class State {
@@ -100,27 +103,38 @@ final class WayClear {
 			return;
 		}
 		long now = level.getGameTime();
-		if (s.target == null || !s.target.closerThan(target, OWN)) {
-			s.target = target;
+		BlockPos end = path.getEndNode().asBlockPos();
+		// (a foe being chased moves about: for a chaser it's the spot it's held up at that counts)
+		BlockPos mark = chasing(mob) ? end : target;
+		if (s.target == null || !s.target.closerThan(mark, OWN)) {
+			s.target = mark;
 			s.waited = 0;
 		}
-		BlockPos end = path.getEndNode().asBlockPos();
 		if (now < s.rest || !mob.onGround() || !end.closerToCenterThan(mob.position(), AT_END) || ++s.waited < PATIENCE) {
 			return;
 		}
 		s.waited = 0;
 		s.rest = now + REST;
 		if (may(level, mob, target) && open(level, mob, end, target)) {
+			if (chasing(mob)) {
+				// (up the rest of the bank, a step at a time)
+				s.waited = PATIENCE - CHASE_STEP;
+				s.rest = now + CHASE_STEP;
+			}
 			nav.moveTo(nav.createPath(target, reach), speed);
 		}
 	}
 
 	/** Free to open its own way: a grown villager going home or to work, or one of our folk out of a fight; nobody holding it. */
 	private static boolean may(ServerLevel level, Mob mob, BlockPos target) {
-		if (mob.isBaby() || mob.isPassenger() || mob.isLeashed() || mob.isNoAi() || mob.getTarget() != null
+		boolean chasing = chasing(mob);
+		if (mob.isBaby() || mob.isPassenger() || mob.isLeashed() || mob.isNoAi() || mob.getTarget() != null && !chasing
 			|| mob.hasAttached(Captives.CAPTIVE) || HeldFast.locked(mob) || Downed.isDowned(mob) || Arrests.held(mob) || Attention.held(mob)
 			|| ShutIn.playerBuilt(level, mob.blockPosition())) {
 			return false;
+		}
+		if (chasing) {
+			return true;
 		}
 		if (mob instanceof Folk folk) {
 			return !Assault.attacker(folk) && !Caravans.isCaravanFolk(folk);
@@ -128,6 +142,12 @@ final class WayClear {
 		return mob instanceof Villager v && !KeepingCells.kept(v) && (own(level, v, MemoryModuleType.HOME, target)
 			|| own(level, v, MemoryModuleType.JOB_SITE, target)
 			|| McaCompat.home(v).filter(h -> h.dimension() == level.dimension() && h.pos().closerThan(target, OWN)).isPresent());
+	}
+
+	/** A guard after a foe it isn't at blows with: it climbs out of a pit and over a gap, but breaks through nothing built. */
+	private static boolean chasing(Mob mob) {
+		LivingEntity foe = mob instanceof Villager v && Downed.isGuard(v) ? Comrades.target(mob) : null;
+		return foe != null && foe.distanceToSqr(mob) > CHASE_FAR * CHASE_FAR && !Comrades.justHurt(mob);
 	}
 
 	private static boolean own(ServerLevel level, Villager v, MemoryModuleType<GlobalPos> type, BlockPos target) {
@@ -158,6 +178,26 @@ final class WayClear {
 			set(level, mob, end, Blocks.COBBLESTONE.defaultBlockState(), true);
 			mob.teleportTo(end.getX() + 0.5, end.getY() + 1.0, end.getZ() + 0.5);
 			return true;
+		}
+		// a bank higher than that, of the land's own: a step cut into it
+		if (target.getY() > end.getY() && mob.blockPosition().equals(end) && !clear(level, feet) && !clear(level, feet.above())) {
+			List<BlockPos> cut = new ArrayList<>();
+			boolean can = true;
+			for (BlockPos p : List.of(end.above(2), feet.above(2), feet.above())) {
+				if (!clear(level, p)) {
+					can &= earth(level.getBlockState(p)) && breakable(level, p);
+					cut.add(p);
+				}
+			}
+			if (can) {
+				for (BlockPos p : cut) {
+					take(level, mob, p.immutable());
+				}
+				return true;
+			}
+		}
+		if (chasing(mob)) {
+			return false;
 		}
 		// through it, when there's room on the other side
 		List<BlockPos> out = new ArrayList<>();
@@ -202,6 +242,12 @@ final class WayClear {
 
 	private static boolean clear(ServerLevel level, BlockPos at) {
 		return level.getBlockState(at).getCollisionShape(level, at).isEmpty();
+	}
+
+	/** The land's own: earth, stone, sand, gravel or clay. */
+	private static boolean earth(BlockState s) {
+		return s.is(BlockTags.DIRT) || s.is(BlockTags.BASE_STONE_OVERWORLD) || s.is(BlockTags.SAND) || s.is(Blocks.GRASS_BLOCK)
+			|| s.is(Blocks.GRAVEL) || s.is(Blocks.CLAY);
 	}
 
 	private static boolean breakable(ServerLevel level, BlockPos at) {

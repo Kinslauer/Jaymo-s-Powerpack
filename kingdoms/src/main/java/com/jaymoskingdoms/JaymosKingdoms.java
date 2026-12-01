@@ -944,6 +944,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		LOGGER.debug("troop attachments: {} {} {} {}", Ranks.RANK, Ranks.REALM, KeepColours.FLOWN, GuardKit.KIT);
 		Ranks.register();
 		Formations.register();
+		Sorties.register();
 		KeepColours.register();
 		RealmMap.register();
 		BandTallies.register();
