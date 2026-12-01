@@ -96,10 +96,11 @@ public final class Meals {
 	static final int SURPLUS_TIMES = 3, TRADE_MOST = 32, SELL_PER_EMERALD = 8;
 	/** The food trade's hour (time of day). */
 	static final long TRADE_AT = 1000L;
-	/** A cook: their hours (time of day), a batch per this many ticks, how near the eatery they're at work, how far they're sought. */
+	/** A cook: their hours (time of day), how near the eatery they're at work, how far they're sought. */
 	static final long COOK_FROM = 3000L, COOK_TO = 11800L;
-	static final int COOK_EVERY = 1200;
 	static final double AT_KITCHEN = 3.5;
+	/** A farmer takes on a kitchen only while there are more farmers than this. */
+	static final int FARMERS_KEPT = 3;
 	/** How often cooks are seen to (ticks). */
 	static final int STAFF_EVERY = 200;
 	/** A cook's wares: their uses before restocking (each dawn), and the xp a trade gives. */
@@ -109,7 +110,7 @@ public final class Meals {
 	static final double SPEECH_RANGE = 12.0;
 
 	/** Kitchen's hot blocks (a pot or pan over them is a stove), by tag; empty without Kitchen. */
-	private static final TagKey<net.minecraft.world.level.block.Block> HEAT = TagKey.create(net.minecraft.core.registries.Registries.BLOCK,
+	static final TagKey<net.minecraft.world.level.block.Block> HEAT = TagKey.create(net.minecraft.core.registries.Registries.BLOCK,
 		net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymoskitchen", "heat_sources"));
 
 	/** What a home cook takes for a meal, first to last (then anything edible). */
@@ -176,9 +177,10 @@ public final class Meals {
 	private static final Map<Integer, Item> POT_DISH = new HashMap<>();
 	private static final Map<Integer, Integer> TILL = new HashMap<>();
 	private static final Map<Integer, Long> TRADED = new HashMap<>();
-	/** A cook: the day their wares were last set out, and their last batch (game time). */
+	/** A cook: the day their wares were last set out. */
 	private static final Map<UUID, Long> WARES_DAY = new HashMap<>();
-	private static final Map<UUID, Long> LAST_BATCH = new HashMap<>();
+	/** Which of their settlement's eateries each cook keeps. */
+	private static final Map<UUID, Integer> COOKS = new HashMap<>();
 
 	private Meals() {
 	}
@@ -196,7 +198,7 @@ public final class Meals {
 			TILL.clear();
 			TRADED.clear();
 			WARES_DAY.clear();
-			LAST_BATCH.clear();
+			COOKS.clear();
 		});
 		CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> dispatcher.register(Commands.literal("kingdom")
 			.then(Commands.literal("larder").executes(Meals::larder))));
@@ -613,8 +615,10 @@ public final class Meals {
 		List<Villager> about = level.getEntitiesOfClass(Villager.class, new AABB(f.seat()).inflate(Economy.POPULATION_RANGE),
 			v -> v.isAlive() && !Visitors.is(v));
 		int cooks = 0;
+		long farmers = about.stream().filter(v -> !v.isBaby() && v.getVillagerData().profession().is(VillagerProfession.FARMER)).count();
 		for (Villager v : about) {
 			if (cook(v)) {
+				COOKS.put(v.getUUID(), cooks);
 				cooks++;
 				if (WARES_DAY.getOrDefault(v.getUUID(), -1L) != day) {
 					WARES_DAY.put(v.getUUID(), day);
@@ -626,7 +630,9 @@ public final class Meals {
 			return;
 		}
 		for (Villager v : about) {
-			if (!v.isBaby() && v.getVillagerData().profession().is(VillagerProfession.NONE) && !(v instanceof Worker w && w.role() >= 0) && !Rulers.is(v)
+			// (with nobody idle, a nitwit, or a farmer out of plenty: taverns stood without a cook)
+			if (!v.isBaby() && (v.getVillagerData().profession().is(VillagerProfession.NONE) || v.getVillagerData().profession().is(VillagerProfession.NITWIT)
+				|| v.getVillagerData().profession().is(VillagerProfession.FARMER) && farmers > FARMERS_KEPT) && !(v instanceof Worker w && w.role() >= 0) && !Rulers.is(v)
 				&& (f.leader().isEmpty() || !f.leader().get().equals(v.getUUID())) && !McaCompat.playerFamily(v) && McaCompat.following(v) == null
 				&& !v.hasAttached(Emigrants.MOVE)) {
 				v.setVillagerData(v.getVillagerData().withProfession(BuiltInRegistries.VILLAGER_PROFESSION.wrapAsHolder(Professions.COOK)));
@@ -648,7 +654,8 @@ public final class Meals {
 			|| v.getTradingPlayer() != null) {
 			return;
 		}
-		Eatery e = nearest(eateries, v);
+		// (each eatery has its own cook, not all of them in the nearest kitchen)
+		Eatery e = eateries.get(Math.floorMod(COOKS.getOrDefault(v.getUUID(), 0), eateries.size()));
 		Vec3 at = Vec3.atCenterOf(e.counter());
 		// (at the counter and the stove beside it, their work seen through WorkScenes, a step or two further)
 		double reach = WorkScenes.working(v) ? AT_KITCHEN + 2.0 : AT_KITCHEN;
@@ -658,23 +665,15 @@ public final class Meals {
 			}
 			return;
 		}
-		RandomSource random = level.getRandom();
-		// cutting, cooking and setting out the dishes, where a player is near enough to see it
-		if (!WorkScenes.cook(level, f, v, e.counter(), now)) {
+		// cutting, cooking and setting out the dishes, where a player is near enough to see it, and only what's really being
+		// made of the storehouse's food (TownWork)
+		if (!TownWork.cooking(level, v, e.counter()) || !WorkScenes.cook(level, v, e.counter(), v.getVillagerData().profession(), now)) {
 			v.getLookControl().setLookAt(at.x, at.y, at.z);
-		}
-		long last = LAST_BATCH.getOrDefault(v.getUUID(), 0L);
-		if (now - last < COOK_EVERY || !Storage.loaded(level, f)) {
-			return;
-		}
-		LAST_BATCH.put(v.getUUID(), now);
-		if (batch(level, f, random)) {
-			level.sendParticles(ParticleTypes.HAPPY_VILLAGER, v.getX(), v.getY() + 2.1, v.getZ(), 3, 0.2, 0.1, 0.2, 0.0);
 		}
 	}
 
 	/** A cook's batch of dishes from the storehouse's raw food, starting from a different dish each time (true if they made any). */
-	private static boolean batch(ServerLevel level, Faction f, RandomSource random) {
+	static boolean batch(ServerLevel level, Faction f, RandomSource random) {
 		int first = random.nextInt(5);
 		for (int i = 0; i < 5; i++) {
 			if (dish(level, f, (first + i) % 5)) {
@@ -693,6 +692,7 @@ public final class Meals {
 				}
 				Storage.take(level, f, Items.WHEAT, loaves * 3);
 				Storage.put(level, f, Items.BREAD, loaves);
+				TownWork.note(Items.WHEAT, Items.BREAD);
 				return true;
 			}
 			case 1 -> {
@@ -714,6 +714,7 @@ public final class Meals {
 					Storage.take(level, f, Items.BEETROOT, 6);
 					Storage.take(level, f, Items.BOWL, 1);
 					Storage.put(level, f, Items.BEETROOT_SOUP, 1);
+					TownWork.note(Items.BEETROOT, Items.BEETROOT_SOUP);
 					return true;
 				}
 				if (Storage.count(level, f, Items.RED_MUSHROOM) > 0 && Storage.count(level, f, Items.BROWN_MUSHROOM) > 0) {
@@ -721,6 +722,7 @@ public final class Meals {
 					Storage.take(level, f, Items.BROWN_MUSHROOM, 1);
 					Storage.take(level, f, Items.BOWL, 1);
 					Storage.put(level, f, Items.MUSHROOM_STEW, 1);
+					TownWork.note(Items.BROWN_MUSHROOM, Items.MUSHROOM_STEW);
 					return true;
 				}
 				return false;
@@ -731,6 +733,7 @@ public final class Meals {
 					Storage.take(level, f, Items.SUGAR, 1);
 					Storage.take(level, f, Items.EGG, 1);
 					Storage.put(level, f, Items.PUMPKIN_PIE, 1);
+					TownWork.note(Items.PUMPKIN, Items.PUMPKIN_PIE);
 					return true;
 				}
 				return false;
@@ -756,6 +759,7 @@ public final class Meals {
 		if (taken.isEmpty()) {
 			return false;
 		}
+		TownWork.note(from, to);
 		int left = Storage.put(level, f, to, taken.getCount());
 		if (left > 0) {
 			Storage.put(level, f, from, left);

@@ -813,7 +813,7 @@ public final class KitchenCompat {
 	}
 
 	/** (0.7.132) Any Kitchen corpse, lying free: nobody carrying it, not in a cart or on a horse. */
-	static boolean isFreeCorpse(Entity entity) {
+	public static boolean isFreeCorpse(Entity entity) {
 		return CORPSE != null && CORPSE.isInstance(entity) && !entity.isRemoved() && !entity.isPassenger() && call(CARRIER, entity) == null;
 	}
 
@@ -848,7 +848,7 @@ public final class KitchenCompat {
 		}
 	}
 
-	static boolean isPlayerCorpse(Entity corpse) {
+	public static boolean isPlayerCorpse(Entity corpse) {
 		return Boolean.TRUE.equals(call(PLAYER_CORPSE, corpse));
 	}
 
@@ -1053,17 +1053,17 @@ public final class KitchenCompat {
 	}
 
 	/** Who's carrying this corpse, if anyone. */
-	static @Nullable Entity carrier(Entity corpse) {
+	public static @Nullable Entity carrier(Entity corpse) {
 		return call(CARRIER, corpse) instanceof Entity e ? e : null;
 	}
 
 	/** {@code by} takes the corpse up in its arms; false if it couldn't (someone has it, it was just let go...). */
-	static boolean carry(Entity corpse, Entity by) {
+	public static boolean carry(Entity corpse, Entity by) {
 		return Boolean.TRUE.equals(call(CARRY_BY, corpse, by));
 	}
 
 	/** Whoever is carrying the corpse throws it at {@code at}. */
-	static void throwAt(Entity corpse, Vec3 at) {
+	public static void throwAt(Entity corpse, Vec3 at) {
 		call(THROW_AT, corpse, at);
 	}
 

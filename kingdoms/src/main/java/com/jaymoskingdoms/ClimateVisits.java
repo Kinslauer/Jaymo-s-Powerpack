@@ -107,7 +107,7 @@ final class ClimateVisits {
 
 	/** Sends {@code mob} over to {@code player}; false if either is already on an errand. */
 	static boolean start(ServerPlayer player, Mob mob, Script script) {
-		if (VISITS.containsKey(player.getUUID()) || !free(mob)) {
+		if (RunForHelp.upset(mob, player) || VISITS.containsKey(player.getUUID()) || !free(mob)) {
 			return false;
 		}
 		VISITS.put(player.getUUID(), new Visit(mob, player, script, player.level().getGameTime()));

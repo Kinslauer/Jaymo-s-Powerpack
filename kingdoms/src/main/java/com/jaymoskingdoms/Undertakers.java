@@ -239,6 +239,14 @@ public final class Undertakers {
 		return DUTIES.containsKey(mob.getUUID()) || BUSY.containsKey(mob.getUUID());
 	}
 
+	/**
+	 * {@code mob} has a body in hand or is on its way to one. Not {@link #busy}, which is also one called off to a fire: they
+	 * were told of as burying the dead all the while, beside bodies they never touched.
+	 */
+	static boolean burying(Entity mob) {
+		return DUTIES.containsKey(mob.getUUID());
+	}
+
 	private static boolean claimed(UUID corpse) {
 		for (Duty d : DUTIES.values()) {
 			if (d.corpse.equals(corpse)) {

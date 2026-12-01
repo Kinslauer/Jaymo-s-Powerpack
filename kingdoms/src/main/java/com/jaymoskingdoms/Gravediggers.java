@@ -42,7 +42,10 @@ public final class Gravediggers {
 	static final int DIG_TICKS = 30, LAY_TICKS = 25, FILL_TICKS = 30;
 
 	/** The steps: walk to the spot, dig the top block and the bottom block, lay the body in, fill the bottom, fill the top. */
-	enum Stage { WALK, DIG_TOP, DIG_BOTTOM, LAY, FILL_BOTTOM, FILL_TOP }
+	enum Stage { WALK, DIG_TOP, DIG_BOTTOM, FETCH, CARRY, LAY, FILL_BOTTOM, FILL_TOP }
+	/** How long fetching the body and carrying it back may each take before it's lowered in from where it lies (ticks). */
+	static final int CARRY_TICKS = 160;
+	private static final net.minecraft.world.item.Item SHOVEL = net.minecraft.world.item.Items.IRON_SHOVEL;
 
 	private static final class Job {
 		final UUID digger, body;
@@ -70,7 +73,12 @@ public final class Gravediggers {
 
 	static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(Gravediggers::tick);
-		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+			JOBS.keySet().forEach(id -> {
+				if (Factions.level(server).getEntity(id) instanceof Villager v) {
+					done(v);
+				}
+			});
 			JOBS.clear();
 			SEEN.clear();
 			LEFT.clear();
@@ -85,8 +93,15 @@ public final class Gravediggers {
 		long now = level.getGameTime();
 		if (now % STEP == 0 && !JOBS.isEmpty()) {
 			for (Iterator<Job> it = JOBS.values().iterator(); it.hasNext();) {
-				if (!step(level, it.next(), now)) {
+				Job job = it.next();
+				if (!step(level, job, now)) {
 					it.remove();
+					if (level.getEntity(job.digger) instanceof Villager v) {
+						if (level.getEntity(job.body) instanceof Entity body && KitchenCompat.carrier(body) == v) {
+							KitchenCompat.throwAt(body, v.position());
+						}
+						done(v);
+					}
 				}
 			}
 		}
@@ -104,7 +119,8 @@ public final class Gravediggers {
 			if (started >= MOST_PER_ROUND) {
 				return;
 			}
-			if (villager.isBaby() || villager.isSleeping() || JOBS.containsKey(villager.getUUID()) || Undertakers.busy(villager) || Bearers.busy(villager)
+			if (villager.isBaby() || villager.isSleeping() || !Routines.idle(villager) || !Bearers.freeVillager(villager) || villager instanceof Worker w && w.role() >= 0
+				|| McaCompat.isGuard(villager) || Downed.isDowned(villager) || McaCompat.following(villager) != null || JOBS.containsKey(villager.getUUID()) || Undertakers.busy(villager) || Bearers.busy(villager)
 				|| Looters.busy(villager) || !com.jaymoskingdoms.Loaded.made(level, villager.blockPosition())) {
 				continue;
 			}
@@ -126,6 +142,25 @@ public final class Gravediggers {
 				break;
 			}
 		}
+	}
+
+	/** {@code mob} is burying someone just now (its brain waits: {@link Workers#step}). */
+	static boolean busy(Entity mob) {
+		return JOBS.containsKey(mob.getUUID());
+	}
+
+	/** The shovel put away (only the one the work put there). */
+	private static void done(Villager v) {
+		if (WorkScenes.isMarked(v.getMainHandItem())) {
+			v.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, net.minecraft.world.item.ItemStack.EMPTY);
+		}
+		v.getNavigation().stop();
+	}
+
+	/** Walked by its legs: its brain waits while it digs (a villager without one of ours has its brain told too). */
+	private static void walk(Villager v, BlockPos to) {
+		Undertakers.walk(v, to);
+		v.getNavigation().moveTo(to.getX() + 0.5, to.getY(), to.getZ() + 0.5, 0.6);
 	}
 
 	private static boolean claimed(UUID body) {
@@ -205,7 +240,9 @@ public final class Gravediggers {
 	private static boolean step(ServerLevel level, Job job, long now) {
 		Entity body = level.getEntity(job.body);
 		if (!(level.getEntity(job.digger) instanceof Villager villager) || !villager.isAlive() || body == null || body.isRemoved()
-			|| !KitchenCompat.isFreeCorpse(body)) {
+			|| !KitchenCompat.isFreeCorpse(body) && KitchenCompat.carrier(body) != villager
+			// (struck, frightened or down: the dead can wait)
+			|| villager.hurtTime > 0 || Frights.scared(villager.getUUID()) || villager.getTarget() != null || Downed.isDowned(villager)) {
 			return false;
 		}
 		if (now > job.until) {
@@ -216,11 +253,32 @@ public final class Gravediggers {
 		BlockPos upper = top.below(), lower = top.below(2);
 		if (job.stage == Stage.WALK) {
 			if (villager.distanceToSqr(top.getX() + 0.5, top.getY(), top.getZ() + 0.5) > REACH * REACH) {
-				Undertakers.walk(villager, top);
+				walk(villager, top);
 				return true;
 			}
 			job.stage = Stage.DIG_TOP;
 			job.stageEnd = now + DIG_TICKS;
+		}
+		if (job.stage == Stage.FETCH || job.stage == Stage.CARRY) {
+			boolean fetch = job.stage == Stage.FETCH;
+			double d = fetch ? villager.distanceToSqr(body) : villager.distanceToSqr(top.getX() + 0.5, top.getY(), top.getZ() + 0.5);
+			if (now < job.stageEnd && d > REACH * REACH) {
+				walk(villager, fetch ? body.blockPosition() : top);
+				return true;
+			}
+			if (fetch && now < job.stageEnd && !KitchenCompat.carry(body, villager)) {
+				return true;
+			}
+			boolean carrying = KitchenCompat.carrier(body) == villager;
+			if (!fetch && carrying) {
+				KitchenCompat.throwAt(body, net.minecraft.world.phys.Vec3.atBottomCenterOf(top));
+			}
+			job.stage = fetch && carrying ? Stage.CARRY : Stage.LAY;
+			job.stageEnd = now + (job.stage == Stage.CARRY ? CARRY_TICKS : LAY_TICKS);
+			return true;
+		}
+		if (villager.getMainHandItem().isEmpty()) {
+			villager.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, WorkScenes.marked(SHOVEL));
 		}
 		villager.getNavigation().stop();
 		villager.getLookControl().setLookAt(top.getX() + 0.5, top.getY() - 0.5, top.getZ() + 0.5);
@@ -251,8 +309,8 @@ public final class Gravediggers {
 					return false;
 				}
 				level.destroyBlock(lower, false);
-				job.stage = Stage.LAY;
-				job.stageEnd = now + LAY_TICKS;
+				job.stage = Stage.FETCH;
+				job.stageEnd = now + CARRY_TICKS;
 			}
 			case LAY -> {
 				// the body is taken to the hole's edge and lowered in: it goes down into the ground, whole

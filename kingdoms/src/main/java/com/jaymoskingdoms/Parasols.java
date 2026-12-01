@@ -112,6 +112,16 @@ public final class Parasols {
 		return v.getItemBySlot(EquipmentSlot.OFFHAND).is(UMBRELLAS) || v.getItemBySlot(EquipmentSlot.MAINHAND).is(UMBRELLAS);
 	}
 
+	/**
+	 * Andy (2026-12-01): "they dont even hold their umbrellas up in the rain". MCA empties the hands of anyone off guard duty,
+	 * over and over, so an umbrella was gone as soon as it was given (and a trade's tool with it: {@link WorkScenes}). They
+	 * stay; one who is being armed takes the weapon.
+	 */
+	public static boolean keepsHand(LivingEntity v, EquipmentSlot slot, ItemStack stack) {
+		ItemStack held = v.getItemBySlot(slot);
+		return stack.isEmpty() && (held.is(UMBRELLAS) || WorkScenes.isMarked(held));
+	}
+
 	// ---- who carries one ----
 
 	private static void tick(MinecraftServer server) {
@@ -171,6 +181,7 @@ public final class Parasols {
 		if (stack != null) {
 			v.setItemSlot(EquipmentSlot.OFFHAND, stack);
 			v.setDropChance(EquipmentSlot.OFFHAND, 0.0F);
+			weather(level, v, stack);
 		}
 	}
 

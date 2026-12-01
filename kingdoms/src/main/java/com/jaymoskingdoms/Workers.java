@@ -116,6 +116,10 @@ public final class Workers {
 			Slaves.tick(level, w);
 			return true;
 		}
+		if (RunForHelp.running(mob) && mob.getTarget() == null || Gravediggers.busy(mob)) {
+			// running for a guard (or a guard on the way), or burying someone: both walk them, and their brain waits
+			return true;
+		}
 		if (DangerSense.brainStep(mob)) {
 			// out of fire or lava, to water, or out of the water after a fight: its brain waits
 			return true;
