@@ -1,6 +1,0 @@
-# Black Panther k3 - The orc rage form
-- Orc grunts and warchiefs (NPCs only) have a rage meter (`OrcRage`, 0-100): +3 per point of damage taken, +4 per blow landed, +0.6 every half second in a fight; it cools by 3 every half second out of one.
-- From 45 they take the **rage brute form**: 25% bigger, +30% blows, +4 armour, +10% pace and never knocked back; it burns the meter down and ends under 15. At a full 100 the **stronger form**: 50% bigger, +60% blows, +8 armour, Strength II, until the meter falls under 70. A roar and a shouted line on each change, and heat motes (`Fx.mote`) coming off them, more the fuller the meter.
-- In the form, each on its own cooldown: the **leap** (foe 7-18 blocks off, 9 s) lands on them for 7 damage in 4 blocks, throws everyone off their feet and leaves a small crater of soft ground; the **thunderclap** (foe within 4, 10 s) hurts for 5, throws, slows and dizzies everyone within 6 and rings players' ears (`BlastWave`); the **boulder** (foe 6-24 off, 12 s) tears up the ground in front of it with Jaymo's Powers' torn-out ground (`PowersCompat.tearUp/hurl`), holds it overhead for 3/4 s and throws it.
-- Ground is only broken with mobGriefing on and outside realm and homestead land; the boulder needs Powers. The warchief keeps his ground slam. Players never take the form.
-- Built; not played.
