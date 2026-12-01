@@ -1175,11 +1175,14 @@ public final class Dismember {
 
 	/**
 	 * The parts of {@code target} a laser's line touches ({@link #laser}): the ones still on, the head only if downed, and
-	 * none on a body that can't lose them (or is in creative, or a Stoneborn). {@code first}: only the first along the line.
+	 * none on a body that can't lose them (or is in creative, or a Stoneborn), nor on one still in the fight (over
+	 * {@link BlastGore#FIGHT_OVER_HEALTH} of its health and on its feet). {@code first}: only the first along the line.
 	 */
 	private static int laserTouches(LivingEntity target, Vec3 from, Vec3 to, double radius, boolean first) {
 		if (!(target.level() instanceof ServerLevel) || !canLoseParts(target) || !target.isAlive()
-			|| target instanceof Player p && (p.isCreative() || p.isSpectator()) || BlastGore.stone(target)) {
+			|| target instanceof Player p && (p.isCreative() || p.isSpectator()) || BlastGore.stone(target)
+			// (Andy: humanoids resist it "unless they are below 20% health, so it acts more like an execution/ fight ender")
+			|| !BlastGore.fightOver(target)) {
 			return 0;
 		}
 		Vec3 dir = to.subtract(from);
