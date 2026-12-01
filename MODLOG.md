@@ -10509,3 +10509,15 @@ Not tested in game.
 - Look only: the weapon stays in the hand on the server, so AI goals, brains and other mods still see it. Tools are never holstered, nor polearms (guards already hold those at attention and level them when roused), nor the axe of a working folk (tag `jaymospowers.working_hands`, from Jaymo's Kingdoms). Illagers keep theirs in hand (their bodies aren't humanoid models).
 - `armory/NpcHolster` (synced, saved `npc_holstered`), `mixin/NpcHolsterMobMixin`, `client/armory/NpcHolsterClient`, `client/mixin/NpcHolster{Renderer,Layers,ModelFeatureRenderer}Mixin`; `BodyWeapons.place`, `BodyWeaponsLayer.show`.
 - Built; not played.
+
+## 0.29.58 (2026-12-01): Turbo for Distant Horizons (#2506)
+
+- **Turbo for Distant Horizons 1.6.1** (MIT, by Pocky; shipped unchanged) joins the pack and the server: Distant
+  Horizons' far terrain is built straight from the world's noise and seed, the whole horizon in seconds, with trees and
+  structures from the game's own rules. On the friends' server the Deck runs it without Distant Horizons and only
+  shares the seed, so each player's PC draws the far land itself, explored or not. Worlds with their own chunk
+  generator (Lost Cities' future) fall back to plain Distant Horizons.
+- **Low-end mode** now also switches off Distant Horizons' far-terrain generation while it's on, so Turbo builds
+  nothing on a weak PC (`client/LowEndMode`).
+- Built; not played. Frame rate and how closely the far land matches our worldgen (Kingdoms' settlements, TRMT
+  erosion, Dynamic Waters) are untested.
