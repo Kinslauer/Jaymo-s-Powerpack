@@ -123,6 +123,8 @@ public final class Seize {
 	static final double THROW_BRAWN = 0.15, THROW_BRAWN_MIN = 0.7, THROW_BRAWN_MAX = 1.3;
 	/** How far the held foe may be dragged from your hands before it slips out (blocks). */
 	static final double SLIP = 3.0;
+	/** A held player (whose motion is their own client's) is steered: this share of the gap a tick, at most this fast. */
+	static final double PLAYER_STEER = 0.8, PLAYER_STEER_MAX = 1.6;
 
 	/** Phases of a grab. */
 	public static final int CHARGE = 0, HOLD = 1, SLAM = 2;
@@ -246,7 +248,9 @@ public final class Seize {
 	}
 
 	static boolean canSeize(ServerPlayer holder, LivingEntity foe) {
-		if (foe instanceof Player || foe instanceof ArmorStand || !foe.isAlive() || foe.isSpectator() || foe.isPassenger() || foe.isVehicle()
+		// players only for a Z Fighter, as his old grab took them (held upright: a player can't go limp)
+		boolean player = foe instanceof Player other && com.jaymospowers.power.zfighter.ZFighterGrab.grapplesPlayer(holder, other);
+		if (foe instanceof Player && !player || foe instanceof ArmorStand || !foe.isAlive() || foe.isSpectator() || foe.isPassenger() || foe.isVehicle()
 			|| HELD_FOES.contains(foe.getUUID()) || HOLDS.containsKey(holder.getUUID()) || Carry.isVillager(foe)
 			|| foe instanceof TamableAnimal pet && pet.isTame() || foe instanceof Mob m && m.isNoAi()
 			|| foe.getType().builtInRegistryHolder().is(com.jaymospowers.core.wounds.BodyPlan.BOSSES)) {
@@ -255,7 +259,7 @@ public final class Seize {
 		boolean after = foe instanceof Mob mob && mob.getTarget() == holder;
 		boolean bare = holder.getMainHandItem().isEmpty();
 		// a foe, or a beast taken bare-handed (food in hand still feeds it)
-		if (!(foe instanceof Enemy || after || foe instanceof Animal && bare)) {
+		if (!(player || foe instanceof Enemy || after || foe instanceof Animal && bare)) {
 			return false;
 		}
 		if (holder.isSpectator() || Downed.isDowned(holder) || Downed.isDowned(foe) || Carry.isCarried(holder) || Carry.isCarrying(holder)
@@ -468,6 +472,16 @@ public final class Seize {
 		Vec3 at = holder.position().add(flat.scale(DISTANCE * holder.getScale())).add(0.0, lift * SLAM_HIGH, 0.0);
 		Vec3 face = holder.position().subtract(at);
 		float yaw = (float) (Mth.atan2(face.z, face.x) * Mth.RAD_TO_DEG) - 90.0F;
+		if (foe instanceof ServerPlayer) {
+			// a player's motion is their own client's: steered there, not put there
+			Vec3 v = at.subtract(foe.position()).scale(PLAYER_STEER);
+			double speed = v.length();
+			foe.setDeltaMovement(speed > PLAYER_STEER_MAX ? v.scale(PLAYER_STEER_MAX / speed) : v);
+			foe.syncVelocity = true;
+			foe.needsSync = true;
+			foe.resetFallDistance();
+			return holder.distanceTo(foe) < DISTANCE + SLIP;
+		}
 		if (holder.level().noCollision(foe, foe.getBoundingBox().move(at.subtract(foe.position())))) {
 			foe.snapTo(at.x, at.y, at.z, yaw, 0.0F);
 		} else {
