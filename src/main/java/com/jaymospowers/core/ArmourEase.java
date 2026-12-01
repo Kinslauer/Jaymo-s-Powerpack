@@ -63,7 +63,7 @@ public final class ArmourEase {
 				case NONE -> 1.0F;
 			};
 		}
-		return factor;
+		return factor * com.jaymospowers.armory.hunters.HuntersGear.noticed(body);
 	}
 
 	/** Whether every piece {@code body} wears, in its slots and in Jaymo's Kingdoms' harness layers, is padding, mail or nothing: no plate anywhere. */

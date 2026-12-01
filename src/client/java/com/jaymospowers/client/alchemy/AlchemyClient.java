@@ -16,6 +16,7 @@ public final class AlchemyClient {
 		MettleJump.init();
 		ToxicityClient.init();
 		DarkSightClient.init();
+		MailMarkClient.init();
 		OilClient.init();
 	}
 }
