@@ -10422,3 +10422,11 @@ Not tested in game.
 - **Stewardship**: a cleansed heart lets every captive go. Villagers remember who freed them (major positive gossip). Its crawlers become plain beasts, the spire falls, and its Living Stone dies back into grass, with flowers and grass on 1 in 5 open blocks (dirt or stone where it's covered). A pale (white) symbiote is left in the heart, free to bond.
 - Op test command: `/powerdebug xenoform hive` roots a hive 12 blocks ahead.
 - Built; not played. Stand-in art: Living Stone uses the symbiote goo texture, the Heart crying obsidian, the Husk black wool. Not checked in game: the spread's pace, the brute's size, MCA villagers coming back whole from a Husk.
+
+## 0.29.49 (2026-12-01): Black Panther r4 - the heavy frame (#2491)
+
+- **Frame beacon** (new item, crafted from copper, a lightning rod, a redstone block, netherite scrap and Rig salvage): a Rig-wearer under open sky lights it once the world has reached Dread, and one of the Frostborn's spare frames falls burning 6 blocks ahead of them (`RigHeavy`). Before Dread the sky stays quiet. One frame to a Rig-wearer: calling another sends the first back up. The landing hurts and shoves everyone but its owner.
+- **Heavy frame** (`RigHeavyFrame`, 320 health): only its owner climbs in and steers it. Blows that would land on the pilot land on the frame. Broken, it throws its pilot clear and leaves 6-12 iron. Drawn with the future war mech's model at 1.6x in the Frostborn skin (`FutureMechRenderer.frame`; the model and renderer now take any `MechLook`).
+- **Frame group in the Rig menu** (only while piloting): Cannon, Minigun, Incendiary, Mortar, Turret, EMP, Call Stores, Hatch (`RigArmory`, `RigPicks` 46-53). No free rounds: the cannon and mortar fire Kingdoms cannon shot (each kind its own blast) plus powder, the minigun and turret eat musket shot, the incendiary fire shot or a fire charge plus powder, the EMP 4 redstone. The EMP slows and weakens machines and drains other Rigs' charge.
+- **Call Stores**: 6 iron ingots drop a pod of plate that mends the frame by 120 after 2 s; once a minute. **Hatch**: out and up, falling slowly.
+- Built; not played. Stand-in art: the beacon shows a lodestone. Not checked in game: the pilot's place inside the frame, the drop's landing, the frame's size against doors and trees.
