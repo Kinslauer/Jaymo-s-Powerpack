@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-01 11:40
+updated: 2026-12-01 11:49
 ---
 # Open PRs
 
-5 open, as of 2026-12-01 11:40. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+4 open, as of 2026-12-01 11:49. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#2332](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2332) feat: add corpse-eater models (grave_gnawer, bloated_dead, grave_brute, bone_burrower)
@@ -16,17 +16,12 @@ Andy merges only on "merge", one at a time.
 - **Checks:** ✅ 5 passed
 - **Agent:** no agent note
 
-## [#2460](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2460) Black Panther k1: binding bands and the hanging mantle for Mages
-- **Branch:** `claude/project-thread-01eac9` · **Updated:** 2026-12-01 (today)
-- **Checks:** ✅ 5 passed
-- **Agent:** no agent note
-
 ## [#2461](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2461) Hunter's Road 10: the Hunter's signs
 - **Branch:** `claude/project-thread-oiiwvx-hr10` · **Updated:** 2026-12-01 (today)
 - **Checks:** ✅ 5 passed
 - **Agent:** no agent note
 
-## [#2462](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2462) Black Panther p1: glimmer, null iron and the great crater
-- **Branch:** `claude/project-thread-01eac9-p1` · **Updated:** 2026-12-01 (today)
-- **Checks:** ✅ 5 passed
+## [#2463](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2463) Ragdolls that weigh like bodies and don't pass through themselves; less blood over the gore
+- **Branch:** `claude/project-thread-l8mars` · **Updated:** 2026-12-01 (today)
+- **Checks:** ⏳ 4 of 4 running
 - **Agent:** no agent note
