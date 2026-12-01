@@ -423,6 +423,32 @@
               }
             ]
           }
+        },
+        {
+          "when": "glimmer",
+          "model": {
+            "type": "minecraft:model",
+            "model": "jaymospowers:item/tinkering/part/broad_blade_glimmer",
+            "tints": [
+              {
+                "type": "minecraft:constant",
+                "value": -26040
+              }
+            ]
+          }
+        },
+        {
+          "when": "null_iron",
+          "model": {
+            "type": "minecraft:model",
+            "model": "jaymospowers:item/tinkering/part/broad_blade_null_iron",
+            "tints": [
+              {
+                "type": "minecraft:constant",
+                "value": -26040
+              }
+            ]
+          }
         }
       ],
       "fallback": {
@@ -663,6 +689,20 @@
           "model": {
             "type": "minecraft:model",
             "model": "jaymospowers:item/tinkering/part/broad_blade_bronze"
+          }
+        },
+        {
+          "when": "glimmer",
+          "model": {
+            "type": "minecraft:model",
+            "model": "jaymospowers:item/tinkering/part/broad_blade_glimmer"
+          }
+        },
+        {
+          "when": "null_iron",
+          "model": {
+            "type": "minecraft:model",
+            "model": "jaymospowers:item/tinkering/part/broad_blade_null_iron"
           }
         }
       ],

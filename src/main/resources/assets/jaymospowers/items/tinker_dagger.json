@@ -234,6 +234,20 @@
                 "type": "minecraft:model",
                 "model": "jaymospowers:item/tinkering/dagger/head_broken_bronze"
               }
+            },
+            {
+              "when": "glimmer",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/dagger/head_broken_glimmer"
+              }
+            },
+            {
+              "when": "null_iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/dagger/head_broken_null_iron"
+              }
             }
           ],
           "fallback": {
@@ -468,6 +482,20 @@
               "model": {
                 "type": "minecraft:model",
                 "model": "jaymospowers:item/tinkering/dagger/head_bronze"
+              }
+            },
+            {
+              "when": "glimmer",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/dagger/head_glimmer"
+              }
+            },
+            {
+              "when": "null_iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/dagger/head_null_iron"
               }
             }
           ],
@@ -704,6 +732,20 @@
             "model": {
               "type": "minecraft:model",
               "model": "jaymospowers:item/tinkering/dagger/crossguard_bronze"
+            }
+          },
+          {
+            "when": "glimmer",
+            "model": {
+              "type": "minecraft:model",
+              "model": "jaymospowers:item/tinkering/dagger/crossguard_glimmer"
+            }
+          },
+          {
+            "when": "null_iron",
+            "model": {
+              "type": "minecraft:model",
+              "model": "jaymospowers:item/tinkering/dagger/crossguard_null_iron"
             }
           }
         ],

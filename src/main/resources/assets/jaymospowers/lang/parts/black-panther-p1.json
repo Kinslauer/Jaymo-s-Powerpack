@@ -1,0 +1,18 @@
+{
+  "block.jaymospowers.glimmer_ore": "Glimmer Ore",
+  "block.jaymospowers.null_iron_heart": "Null Iron Heart",
+  "item.jaymospowers.glimmer_ingot": "Glimmer Ingot",
+  "item.jaymospowers.null_iron_ingot": "Null Iron Ingot",
+  "material.jaymospowers.glimmer": "Glimmer",
+  "material.jaymospowers.null_iron": "Null Iron",
+  "molten.jaymospowers.glimmer": "Molten Glimmer",
+  "molten.jaymospowers.null_iron": "Molten Null Iron",
+  "trait.jaymospowers.nulling": "Nulling",
+  "trait.jaymospowers.nulling.desc": "Each hit strips the strongest helpful effect from what it strikes.",
+  "item.jaymospowers.null_iron_helmet": "Null Iron Helmet",
+  "item.jaymospowers.null_iron_chestplate": "Null Iron Chestplate",
+  "item.jaymospowers.null_iron_leggings": "Null Iron Leggings",
+  "item.jaymospowers.null_iron_boots": "Null Iron Boots",
+  "jei.jaymospowers.found.glimmer_ore": "Grows only in the crystal spires of a great crater. Needs a diamond pick. It melts in a smeltery, one ore to one ingot's worth.",
+  "jei.jaymospowers.found.null_iron_heart": "One lies in the dark stone at the heart of each great crater. Needs a netherite-tier pick. It melts in a smeltery to eight ingots' worth."
+}

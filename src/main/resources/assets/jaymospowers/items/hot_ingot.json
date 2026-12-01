@@ -354,6 +354,32 @@
             }
           ]
         }
+      },
+      {
+        "when": "glimmer",
+        "model": {
+          "type": "minecraft:model",
+          "model": "jaymospowers:item/tinkering/glimmer_ingot",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -26040
+            }
+          ]
+        }
+      },
+      {
+        "when": "null_iron",
+        "model": {
+          "type": "minecraft:model",
+          "model": "jaymospowers:item/tinkering/null_iron_ingot",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -26040
+            }
+          ]
+        }
       }
     ],
     "fallback": {

@@ -10208,3 +10208,43 @@ Not tested in game.
   stunned. Blocking stays on F (`GuardKey`); a shield or a guarding weapon still doesn't come up on right click.
   `ClientCombatMixin` (`useKey`).
 - Built; not played.
+
+## 0.29.26 (2026-12-01): Small Armies Picks (4 rows) (#2259)
+
+- **Symbiote Host**: new item `symbiote_host_goo`; right-click to bond a dark symbiote skin
+  over your body (+0.5 attack damage, poison on hit). Un-bond by right-clicking again.
+- **Living Tentacles**: xenoform and parasite mobs near a bonded symbiote player show
+  animated tentacle appendages (GeckoLib layer).
+- **Divine Power**: new power "Divine" (gold). 4 active abilities (Divine Flash, Time
+  Ripple, Storm Call, Matter Shift) + Celestial Judgment ultimate. 3 passives (Divine
+  Shell, Alight, Ward) carried over from the existing Divine-born system.
+- **Celestial Control**: with the Divine power, hold G to drag the sun (10× world-time
+  advance/reverse), press V looking at sky to freeze the clock for 10s. Affects all players
+  in the dimension.
+
+## 0.29.27 (2026-12-01): Hand of God: Celestial Hold and Celestial Turn (#2280)
+
+- **Hand of God** (`power/handofgod/`): a new power, the Hand of God — a patron god's favour, a fragment of
+  divine authority in a mortal's hands. Not a random awakening (`fated()` is false); it comes through a patron
+  god's calling. Icon: the Nether Star. Accent: gold.
+- **Celestial Hold (Q):** the Overworld's day time is held at its current value for 5 s: the Sun and Moon stop
+  moving, the light holds, the shadows stop. Everything else goes on. Global (the sky is one per level).
+  Cooldown 60 s.
+- **Celestial Turn (E):** the Overworld's day time jumps so the Sun stands where the player looks. The Moon
+  follows on its own orbit (Kingdoms' `SunMoon` elongation). Cooldown 30 s.
+- Built; not played.
+
+## 0.29.28 (2026-12-01): Aether spawns evened out (#2397)
+
+- Phygs, flying cows and sheepuffs now spawn as often as aerbunnies (they were rare), so aerbunnies no longer fill the islands.
+- Moas also spawn grown out in the open, alone or in pairs, and keep to the ground they spawned on; before, they only came from nests.
+- Moa nests are rarer (one chunk in 6 instead of 14) but more often guarded: 60% have a grown moa nearby (was 35%).
+- Not played yet.
+
+## 0.29.29 (2026-12-01): Black Panther p1 - star metals and the great crater (#2462)
+
+- **Great craters** (`GreatCraterFeature`, row D2): very rarely (1 in 1200 chunks) on overworld land away from sea, river and beach, a scorched bowl 8-10 blocks across and 5 deep with a raised rim. 4-7 amethyst spires on calcite feet stand in it, and at the centre a lump of crying obsidian, obsidian and blackstone holds one null iron heart. Refuses water, steep ground and anything but natural ground.
+- **Glimmer** (row D5, `StarMetals`): its ore grows only in the spires' feet and needs a diamond pick. One ore melts to one ingot in the smeltery; the ingot casts and forges like any Tinkering metal (diamond tier, Enhanced trait). No grid or furnace recipe. The Rig Forge's second tier will be paid in it (R1).
+- **Null iron** (row A18): the heart needs a netherite-tier pick and melts to 8 ingots. Tools of it are netherite tier with the new **Nulling** trait (each hit strips the strongest helpful effect, with a dull ring). Its armour is forged on the Smithing Anvil: each piece turns aside a quarter of magic, wither and the Kingdoms fire spells (tag `jaymospowers:null_iron_wards`) and 8.75% of other blows (fire, falls, drowning, freezing, blasts and armour-piercing harm pass through), so a full set is immune to magic and takes 35% less from blows. A full set also clears the Wither off its wearer. Its greatsword is the Tinkers cleaver cast in null iron.
+- Assets: `tools/gen_star_metals.py` palette-swaps iron's parts, ingot, molten metal and armour; the two ore blocks are the Black Panther Mod's (Riley, CC0, `licenses/black-panther-mod/`), the glimmer ore cut to 48 colours to pass the art audit. JEI shows where each is found.
+- Built; not played.

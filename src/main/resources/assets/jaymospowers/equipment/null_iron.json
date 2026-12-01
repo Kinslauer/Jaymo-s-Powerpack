@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "jaymospowers:null_iron"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "jaymospowers:null_iron"
+      }
+    ]
+  }
+}
