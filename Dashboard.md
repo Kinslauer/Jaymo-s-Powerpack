@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-01 17:02). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-01 12:08). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -45,6 +45,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2464 Black Panther r1 - Rig Forge tiers and the Rig stand (Powers, 2026-12-01)
 - [ ] #2462 Black Panther p1 - star metals and the great crater (Powers, 2026-12-01)
 - [ ] #2460 Black Panther k1 - binding bands and the hanging mantle for Mages (Kingdoms, 2026-12-01)
 - [ ] #2459 Classes you've seen are kept for the whole life (Kingdoms, 2026-12-01)
@@ -104,12 +105,11 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2404 maggots pop, smaller and slower (Kingdoms, Kitchen, 2026-11-30)
 - [ ] #2403 word of your crimes comes by gossip and post, not chat (Kingdoms, 2026-11-30)
 - [ ] #2402 Butterfingers joins the pack, hidden like TaCZ (machines for the future's survivors) (Powers, 2026-11-30)
-- [ ] #2401 Vaporized rulers leave their ashes in an urn (Powers, Kingdoms, 2026-11-30)
-- …and 812 older ones.
+- …and 813 older ones.
 
 ## Health
 
-10 problems in the notes: [[Health]].
+8 problems in the notes: [[Health]].
 
 ## Last week
 
