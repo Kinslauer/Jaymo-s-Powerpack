@@ -267,6 +267,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		PaceKey.register();
 		FrostPrisonKey.register();
 		SorcererJumpClient.register();
+		MageMantleClient.register();
 		LeanClient.register();
 		NightGiftsClient.register();
 		VampireBloodHud.register();
