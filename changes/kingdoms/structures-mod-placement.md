@@ -23,7 +23,8 @@
     fort is held, not a mob farm. The villagers locked in it are real captives now, held for the nearest town, so
     freeing them works like any other captive.
   - The castle under siege waits, frozen, until a player first comes within about 80 blocks; then the battle starts in
-    front of them, and whoever wins holds the castle.
+    front of them, and whoever wins holds the castle. The castle keeps its iron golems (its own), and the illager army
+    brings two redstone golems, which go for the iron golems when the fight starts.
   - The stone turret's one barrel is the watch's powder store: gunpowder, round and stone shot, now and then grape shot,
     iron nuggets, paper, string and charcoal (a new loot table). The other barrel keeps its own loot.
   - The ruined council chamber's old librarian is the hall's keeper: talking to them, they read you the last council's

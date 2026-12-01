@@ -18,7 +18,11 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.phys.AABB;
+import com.jaymoskingdoms.beasts.Beasts;
+import com.jaymoskingdoms.beasts.RedstoneGolem;
 import com.jaymoskingdoms.nether.Nether;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.golem.IronGolem;
 import java.util.ArrayList;
 import java.util.HashMap;
 import net.minecraft.nbt.NbtOps;
@@ -60,7 +64,8 @@ import org.jspecify.annotations.Nullable;
  * ({@link #GARRISON} each) that stays, so the fort is held, not a mob farm. Its people are captives, chained as they
  * load and taken from the nearest settlement ({@link #prisoner}).</li>
  * <li><b>Castle under siege</b>: the fight saved in it (illagers and ravagers outside, iron golems inside) waits, held
- * still, until a player first comes near; then it is fought, and whoever is left holds the castle.</li>
+ * still, until a player first comes near; then it is fought, and whoever is left holds the castle. The illager army
+ * brings two redstone golems of its own ({@link #SIEGE_GOLEMS}).</li>
  * <li><b>Stone turret</b>: one of its two barrels is the watch's powder store ({@link #POWDER_STORE}: gunpowder, shot,
  * paper and string for cartridges; Andy: "also a gunpowder store").</li>
  * <li><b>Ruined council chamber</b>: its old librarian is the hall's keeper ({@link #KEEPER}), who reads a player the
@@ -90,6 +95,11 @@ public final class StructuresModSites {
 	static final Map<String, BlockPos> SHRINE_AT = Map.of(
 		"chick_statue", new BlockPos(2, 1, 0),
 		"chick_statue2", new BlockPos(4, 1, 0));
+	/**
+	 * Where the siege army's redstone golems stand among the illagers, in the castle's template frame (Andy, 2026-12-01:
+	 * "the evil magic has access to stronger golems anyway, like the redstone golem"); the iron golems are the castle's own.
+	 */
+	static final List<BlockPos> SIEGE_GOLEMS = List.of(new BlockPos(9, 1, 16), new BlockPos(11, 1, 13));
 	/** The lore book on the council chamber's lectern. */
 	static final String MINUTES = "the_last_sitting";
 
@@ -291,8 +301,15 @@ public final class StructuresModSites {
 	 * takes the site).
 	 */
 	static void visit(ServerLevel level, BoundingBox box) {
-		for (Mob mob : level.getEntitiesOfClass(Mob.class, AABB.of(box).inflate(SPREAD), m -> m.isNoAi() && !(m instanceof Villager))) {
+		AABB around = AABB.of(box).inflate(SPREAD);
+		for (Mob mob : level.getEntitiesOfClass(Mob.class, around, m -> m.isNoAi() && !(m instanceof Villager))) {
 			mob.setNoAi(false);
+		}
+		// the army's redstone golems go for the castle's iron golems (they'd only look for players otherwise)
+		for (RedstoneGolem golem : level.getEntitiesOfClass(RedstoneGolem.class, around, LivingEntity::isAlive)) {
+			level.getEntitiesOfClass(IronGolem.class, around, LivingEntity::isAlive).stream()
+				.min(java.util.Comparator.comparingDouble(golem::distanceToSqr))
+				.ifPresent(golem::setTarget);
 		}
 	}
 
@@ -357,6 +374,14 @@ public final class StructuresModSites {
 			BlockPos shrine = SHRINE_AT.get(this.template);
 			if (shrine != null) {
 				shrine(out, StructureTemplate.calculateRelativePosition(settings, shrine).offset(offset));
+			}
+			if (this.template.equals("castle_war") && level instanceof WorldGenLevel gen) {
+				for (BlockPos golem : SIEGE_GOLEMS) {
+					BlockPos at = StructureTemplate.calculateRelativePosition(settings, golem).offset(offset);
+					if (settings.getBoundingBox() != null && settings.getBoundingBox().isInside(at)) {
+						siegeGolem(gen, at);
+					}
+				}
 			}
 			if (this.template.equals("dungeon")) {
 				BlockPos at = StructureTemplate.calculateRelativePosition(settings, LORD_AT).offset(offset);
@@ -454,6 +479,20 @@ public final class StructuresModSites {
 			mob.finalizeSpawn(level, level.getCurrentDifficultyAt(at), EntitySpawnReason.STRUCTURE, null);
 			mob.setPersistenceRequired();
 			level.addFreshEntityWithPassengers(mob);
+		}
+	}
+
+	/** One of the siege army's redstone golems at {@code at}, held still and kept till a player comes, if it fits there. */
+	static void siegeGolem(WorldGenLevel level, BlockPos at) {
+		RedstoneGolem golem = Beasts.REDSTONE_GOLEM.create(level.getLevel(), EntitySpawnReason.STRUCTURE);
+		if (golem == null) {
+			return;
+		}
+		golem.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 90.0F, 0.0F);
+		if (level.noCollision(golem)) {
+			golem.setNoAi(true);
+			golem.setPersistenceRequired();
+			level.addFreshEntityWithPassengers(golem);
 		}
 	}
 
