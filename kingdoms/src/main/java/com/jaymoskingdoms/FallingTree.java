@@ -545,7 +545,7 @@ public final class FallingTree extends Entity {
 		for (BlockPos log : logs) {
 			for (Direction d : Direction.values()) {
 				BlockPos p = log.relative(d);
-				if (level.getBlockState(p).is(BlockTags.BEEHIVES)) {
+				if (Loaded.made(level, p) && level.getBlockState(p).is(BlockTags.BEEHIVES)) {
 					found.add(p.immutable());
 				}
 			}
