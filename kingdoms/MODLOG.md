@@ -19667,3 +19667,11 @@ Factions now belong to a people — Human, Nonhuman, Bandit, Pirate, Greenskin, 
 - Without MCA, the old talk card stays.
 - Classes: `ForestRangers` (`is`, `opening`, `answered`, `ANSWERS`), `McaBridge.rangerOpening`, `LeafCloak.sell`, `Conversations.inTalk`; filtered in `McaAnswersMixin`, answered in `McaDialogueMixin`; answers in `data/jaymoskingdoms/dialogues/main.json`.
 - Built; not played.
+
+## 0.15.31 (2026-12-01): Boss intro films frame creatures drawn bigger than their hit box (#2545)
+
+- Halcyon is a 100 block whale on a 6 block hit box, so the intro's creature shot was set back from the box and sat
+  inside her. `BossIntroClient.DRAWN` gives such a creature its drawn size and middle, every shot is placed from that,
+  and a creature over 12 blocks is never filmed from nearer than 0.8 of its size, nor pulled inside itself by an island
+  between the camera and it.
+- Built; not played.
