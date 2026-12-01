@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-01 17:24). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-01 17:25). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -40,7 +40,6 @@ kanban-plugin: board
 - [ ] [[Inbox/black-panther-k5|black-panther-k5]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/black-panther-k6|black-panther-k6]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/black-panther-k7|black-panther-k7]] · for 💻 Odysseus · blocked
-- [ ] [[Inbox/black-panther-p2|black-panther-p2]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/black-panther-p3|black-panther-p3]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/black-panther-p4|black-panther-p4]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/black-panther-p5|black-panther-p5]] · for 💻 Odysseus · blocked
@@ -48,7 +47,6 @@ kanban-plugin: board
 - [ ] [[Inbox/black-panther-p7|black-panther-p7]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/black-panther-p8|black-panther-p8]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/black-panther-p9|black-panther-p9]] · for 💻 Odysseus · blocked
-- [ ] [[Inbox/black-panther-r2|black-panther-r2]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/black-panther-r3|black-panther-r3]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/black-panther-r4|black-panther-r4]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/black-panther-r5|black-panther-r5]] · for 💻 Odysseus · blocked
