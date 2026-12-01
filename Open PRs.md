@@ -1,9 +1,9 @@
 ---
-updated: 2026-11-30 21:30
+updated: 2026-11-30 21:35
 ---
 # Open PRs
 
-6 open, as of 2026-11-30 21:30. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+6 open, as of 2026-11-30 21:35. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#2245](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2245) Hollow captains: 12 per player, own ladders, intersecting captains
