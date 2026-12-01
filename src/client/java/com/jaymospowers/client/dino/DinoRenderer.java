@@ -47,6 +47,11 @@ public class DinoRenderer extends EntityRenderer<Dinosaur, DinoRenderer.State> {
       this.fill(e, partial, state.bodyYaw);
       entry.anim.apply(this.in, entry.pose);
       state.bones = entry.solveInto(state.bones);
+      state.saddled = this.in.saddled;
+      state.baby = this.in.baby;
+      state.seed = this.in.seed;
+      // knocked limp (Jaymo's Kitchen's mob ragdolls): laid on its ragdoll, posed from it in submit (DinoLimp)
+      com.jaymoskitchen.client.ragdoll.LimpMobs.extract(e, state, partial);
    }
 
    private void fill(Dinosaur e, float partial, float bodyYaw) {
@@ -80,8 +85,19 @@ public class DinoRenderer extends EntityRenderer<Dinosaur, DinoRenderer.State> {
    public void submit(DinoRenderer.State state, PoseStack ps, SubmitNodeCollector collector, CameraRenderState camera) {
       if (state.bones != null && !state.isInvisible) {
          DinoModels.Entry entry = DinoModels.get(state.species);
+         com.jaymoskitchen.client.ragdoll.RagdollPose rag = state.getData(com.jaymoskitchen.client.ragdoll.RagdollPose.KEY);
+         if (rag != null) {
+            // a corpse, or knocked limp: its bones follow the ragdoll, not its animation
+            state.bones = DinoLimp.of(entry).solve(rag, state.saddled, state.baby, state.seed, state.bones);
+         }
+         org.joml.Matrix4f limp = state.getData(com.jaymoskitchen.client.ragdoll.LimpMobs.PLACE);
          ps.pushPose();
-         ps.rotateDegrees(Axis.YP, -state.bodyYaw);
+         if (limp != null) {
+            // laid on the ragdoll, standing model to lying body (it faces south standing, as a ragdoll's model does)
+            ps.mulPose(limp);
+         } else {
+            ps.rotateDegrees(Axis.YP, -state.bodyYaw);
+         }
          ps.scale(state.scale, state.scale, state.scale);
          float[] bones = state.bones;
          int light = state.lightCoords;
@@ -101,5 +117,8 @@ public class DinoRenderer extends EntityRenderer<Dinosaur, DinoRenderer.State> {
       public float bodyYaw;
       public float scale = 1.0F;
       public int overlay = OverlayTexture.NO_OVERLAY;
+      public boolean saddled;
+      public boolean baby;
+      public float seed;
    }
 }

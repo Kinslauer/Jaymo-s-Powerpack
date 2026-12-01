@@ -404,6 +404,27 @@ public final class RagdollRig {
 		return out;
 	}
 
+	/**
+	 * How far the torso's right must point up or down (the y of {@link #frame}'s right, 0 to 1) for a body drawn lying on its
+	 * side to count as on that side; less (on its back, its belly, sat up) and neither side is clearly the higher.
+	 */
+	private static final float SIDE_CLEAR = 0.3F;
+
+	/**
+	 * (Andy 2026-12-01: "sheep bodies should roll on the opposite axis") Which side is up for a body drawn lying on its side
+	 * (a four-legged corpse, see the client's RagdollPose): 1 its right, -1 its left. The higher side, if one clearly is;
+	 * otherwise {@link #tie}, which the server works out the same way, so a body rolled over from the body menu lands on the
+	 * side everyone draws it on. It used to be the sign of a right lying almost flat: a coin toss on every jostle.
+	 */
+	public static int sideUp(float[] frame9, int tie) {
+		return frame9[1] >= SIDE_CLEAR ? 1 : frame9[1] <= -SIDE_CLEAR ? -1 : tie;
+	}
+
+	/** The side up ({@link #sideUp}) when neither is clearly higher: fixed for each body, swapped each time it's rolled over. */
+	public static int tie(int id, int rolls) {
+		return ((id ^ rolls) & 1) == 0 ? 1 : -1;
+	}
+
 	/** The torso's frame at rest, as the renderer needs it: right, up (toward the head), forward. */
 	public void restFrame(float[] out9) {
 		frame(restX, restY, restZ, out9);
