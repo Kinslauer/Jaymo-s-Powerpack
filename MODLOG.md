@@ -10492,3 +10492,11 @@ Not tested in game.
 - **The moves' clips** (E4): the 8 baton clips from the Black Panther Mod (CC0) play through the Player Animation Library on everyone's screen (`CoreMotionPal`, new group "baton"). Only the clips these moves need were ported this patch; see the PR for the check against our own poses.
 - Model and texture: the mod's CC0 club model and texture, unchanged (dark steel and silver, no Marvel colours).
 - Built; not played.
+
+## 0.29.56 (2026-12-01): Ki Blasts burst on impact, Super ones tear the ground (#2504)
+
+- **Burst on impact**: a Ki Blast (G, or a tap of V) and every barrage bolt explode where they land, on a body or a block. Whoever else stands near takes half the blow, less further out. Out of form the burst shakes but breaks nothing.
+- **Super tears the ground**: from Super on, the burst breaks blocks (if mob griefing allows), bigger the higher your Ki Power, from power 1.5 up to 4 (a TNT's). Barrage bolts burst at half that.
+- **Trained Ki Power throws them faster** (like Vegeta): at the stat's cap the blast's cooldown is 60% shorter, bolts fly 60% faster, the barrage starts in 1 s instead of 2, and from half the cap on the barrage fires a bolt every tick instead of every other.
+- Classes: `ZFighterKi` (`arm`, `detonate`, `spec`), `ZFighterHands`, `ZFighterPower`; lang `zfighter.json`.
+- Built; not played.
