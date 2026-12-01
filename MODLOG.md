@@ -10132,3 +10132,9 @@ strongest forms".
 - **Raising**: hold Z on a corpse. Before ascending the body rises at once, one up at a time. A body your own kill already took the shadow of gets up where it lies, ascended or not. `DarktideTide`.
 - **Downed**: GeckoLib mobs (ghouls and the rest) are laid on the ground when downed instead of standing. New `DownedGeoEntityRendererMixin`; `DownedPose`.
 - Built; not played.
+
+## 0.29.18 (2026-12-01): The server no longer waits for land still being made (fishing ripples, gas vents, campfires) (#2445)
+
+- **Fishing ripples, gas vents**: they're looked for only in land that's ready. The game's own "is it loaded" is true of land still being made, and reading that held the whole server (seen on the Deck, 2026-11-30). `Flotsam`, `EdenCaves`.
+- **Comfortable Campfires**: its look round each player every tick did the same; it's left out while any land in its reach isn't ready. New `CampfireLookMixin`.
+- Built; not played.
