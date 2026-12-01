@@ -74,25 +74,14 @@ final class KeyGuide {
 				shortName(base + "starter"), Component.translatable(base + "starter", args), COLOR_STARTER, false, key == null ? OTHER : key.id()));
 		}
 		for (PowerKey key : PowerKey.values()) {
-			// a key whose moves change with the player's kit (Web's V and B without shooter web) has its own line first
-			String variant = player == null ? null : power.keyVariant(player, key);
-			Resolved line = variant == null ? null : resolve(base + key.id() + variant, suffixes, args);
-			if (line == null) {
-				line = resolve(base + key.id(), suffixes, args);
-			}
+			Resolved line = resolve(base + key.id(), suffixes, args);
 			if (line == null) {
 				continue;
 			}
 			// your own power's locked abilities show greyed out
 			boolean locked = mastering && !Mastery.isUnlocked(player, key);
 			// (a key that already does something before its ability unlocks, e.g. Web's weblines on B, says what: lang .early)
-			Resolved early = null;
-			if (locked && power.usableEarly(player, key)) {
-				early = variant == null ? null : resolve(base + key.id() + variant + ".early", suffixes, args);
-				if (early == null) {
-					early = resolve(base + key.id() + ".early", suffixes, args);
-				}
-			}
+			Resolved early = locked && power.usableEarly(player, key) ? resolve(base + key.id() + ".early", suffixes, args) : null;
 			if (early != null) {
 				lines.add(new Line(name(JaymosPowersClient.keyMapping(key)), early.name(), early.text(), COLOR_STARTER, false, key.id()));
 				continue;

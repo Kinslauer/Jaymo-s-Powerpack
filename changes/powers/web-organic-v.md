@@ -1,9 +1,8 @@
-# Web's V on organic web: Snatch, Snare, Dressing and weblines
-- With no shooter web loaded and no suit, V is now your own web's key instead of a dry click, laid out like the shooter V (tap, hold, Sneak):
-- **Tap: Web Snatch.** Pulls the weapon (blade, axe, bow, crossbow, shield, mace) out of the hand of whoever you aim at, into your empty hand or to land at your feet. Players keep hold more often. 2 s wait.
-- **Hold, let go: Web Snare.** Throws a net in an 8-block cone: up to 6 foes or wild animals get a layer of web and fliers are dragged down; past half charge they're pinned to the ground. Starts half spun right after a parry, like the Web Shot.
-- **Sneak + hold: Web Dressing.** 3 s on yourself or someone hurt or downed within 4 blocks: the worst cut stops bleeding and is dressed like a clean rag, and the worst broken limb gets a web splint. 20 s wait.
-- **Weblines** move from B to V on organic web (from level 1, as before); B keeps only its moves on creatures. With shooter web or the suit, weblines stay on B.
-- Each costs some hunger; none works on an empty food bar. The V chip is no longer shaded out on organic web, and the key guide (H) shows the organic lines for V and B (new `Power.keyVariant` hook).
-- Classes: `WebOrganic` (new), `WebPower`, `WebPowerClient`, `Treatment` (`webDress`, `webDressable`), `DroppedArms` (`weapon` public), `Power`, `KeyGuide`.
+# The V wheel: Web Snatch, Web Snare, Web Dressing and weblines, more with shooters
+- **Sneak + hold V opens the V wheel.** Point at a move and let go to load it on V; V then uses it (a tap for a quick move, a hold for a charged one). The loaded move is kept, and shows on the HUD's V chip.
+- **Always on the wheel, your own web:** **Web Snatch** (tap at someone armed: their weapon into your empty hand, or to your feet; players keep hold more often), **Web Snare** (hold, let go: a net in an 8-block cone that webs up to 6 foes or wild animals and drags fliers down; past half charge it pins them to the ground; half spun right after a parry), **Web Dressing** (hold 3 s on yourself or someone hurt or downed: the worst cut stops bleeding and is dressed, the worst broken limb splinted), and **Webline** (and tripwire). Each costs some hunger, and none works on an empty food bar.
+- **Shooter web loaded adds** Pellets, Web Blast and Web Bomb (the old Web Shot's tap, hold and Sneak + tap, now picked on the wheel). **The suit adds** Black Mass and its black bomb. A loaded move that isn't there (shooters dry, suit off) stands aside until it's back.
+- **Weblines moved from B to V** for everyone: V strings them from level 1, before its other moves. B is only Yank and its moves on creatures.
+- The "String weblines" trial now opens with V (level 1), where the weblines went.
+- Classes: `WebWheel`, `WebOrganic`, `WebWheelScreen` (new), `WebPower`, `WebPowerClient`, `Treatment` (`webDress`, `webDressable`), `DroppedArms` (`weapon` public), `TrialLadders`.
 - Built; not played.

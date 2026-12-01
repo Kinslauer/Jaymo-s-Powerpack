@@ -140,15 +140,6 @@ public interface Power {
 	}
 
 	/**
-	 * A lang suffix for one key's line in the key guide (H) that only that key takes, tried before the key's plain line
-	 * (e.g. {@code ".organic"}: {@code power.jaymospowers.web.key.ability_3.organic}), or null for none. For a key whose
-	 * moves change with the player's kit and not with the whole power's state ({@link #statusSuffix}). Client side.
-	 */
-	default @org.jspecify.annotations.Nullable String keyVariant(net.minecraft.world.entity.player.Player player, PowerKey key) {
-		return null;
-	}
-
-	/**
 	 * Whether the Z ({@code "mode"}) or X ({@code "special"}) key does anything yet for this player's mastery, for the
 	 * powers screen (H). Both sides.
 	 */

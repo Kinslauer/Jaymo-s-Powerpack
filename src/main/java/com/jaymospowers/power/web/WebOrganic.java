@@ -1,7 +1,6 @@
 package com.jaymospowers.power.web;
 
 import com.jaymospowers.api.PowerKey;
-import com.jaymospowers.core.Mastery;
 import com.jaymospowers.core.PowerInput;
 import com.jaymospowers.core.wounds.Disarms;
 import com.jaymospowers.core.wounds.DroppedArms;
@@ -35,21 +34,19 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * V on organic web (Andy, 2026-12-01: "rework how V works without webshooters"; his picks from the pick list): with no
- * shooter web to fire and no suit ({@link WebPower#organicV}), V is the body's own web, laid out as the shooter V is.
+ * Your own web's moves on the V wheel ({@link WebWheel}; Andy, 2026-12-01: "rework how V works without webshooters", his
+ * picks from the pick list). They're on the wheel whatever else you have: shooter web and the suit only add to it.
  * <ul>
- * <li><b>Tap: Web Snatch.</b> A strand pulls the weapon (or shield, bow) out of the hand of whatever is under the
+ * <li><b>Web Snatch</b> (V tap): a strand pulls the weapon (or shield, bow) out of the hand of whatever is under the
  * crosshair: into your empty main hand, else it flies to land at your feet. A player keeps hold more often
  * ({@link Disarms#PLAYER_SCALE}). Only a real held weapon ({@link DroppedArms#weapon}), never anything else they carry.</li>
- * <li><b>Hold, let go: Web Snare.</b> The charge spins a net between the palms; let go and it's thrown in a short cone
- * ({@link #SNARE_RANGE}): everything it catches gets a layer of web ({@link Webbed}), and fliers are dragged down. Past
- * {@link WebStrength#PIN_CHARGE} it pins them to the ground under them. It starts half spun straight out of a parry,
- * as the Web Shot does ({@code Tempo.specialCancel}).</li>
- * <li><b>Sneak + hold: Web Dressing.</b> Held {@link #DRESS_TICKS} on yourself or someone hurt or downed within
- * {@link #DRESS_REACH}: web packed into the worst cut stops its bleeding and heals it like a clean rag, and the worst
- * break gets a web splint ({@link Treatment#webDress}).</li>
- * <li><b>Weblines</b> are V's on organic web too (aimed at a block with nothing living near the crosshair): hold on one
- * block, let go on another; Sneak as you let go for a shock tripwire. B keeps only its moves on creatures.</li>
+ * <li><b>Web Snare</b> (V held, let go): the charge spins a net between the palms; let go and it's thrown in a short
+ * cone ({@link #SNARE_RANGE}): everything it catches gets a layer of web ({@link Webbed}), and fliers are dragged down.
+ * Past {@link WebStrength#PIN_CHARGE} it pins them to the ground under them. It starts half spun straight out of a
+ * parry, as the Web Shot does ({@code Tempo.specialCancel}).</li>
+ * <li><b>Web Dressing</b> (V held): {@link #DRESS_TICKS} on someone hurt or downed under the crosshair within
+ * {@link #DRESS_REACH}, else yourself: web packed into the worst cut stops its bleeding and heals it like a clean rag,
+ * and the worst break gets a web splint ({@link Treatment#webDress}).</li>
  * </ul>
  * The body spins all of it, so each costs some hunger (food exhaustion) and none works on an empty stomach. Snatch and
  * Snare share V's cooldown with the Web Shot; the Dressing has its own.
@@ -91,37 +88,32 @@ public final class WebOrganic {
 		});
 	}
 
-	/** V down on organic web. */
-	static void press(ServerPlayer player) {
+	/** V down with one of your own web's moves loaded ({@link WebWheel#SNATCH}, {@link WebWheel#SNARE}, {@link WebWheel#DRESS}). */
+	static void press(ServerPlayer player, int move) {
 		ServerLevel level = player.level();
 		long now = level.getGameTime();
 		PRESSES.remove(player.getUUID());
-		boolean moves = Mastery.isUnlocked(player, PowerKey.ABILITY_3);
-		if (moves && player.isShiftKeyDown()) {
-			startDressing(player, now);
-			return;
+		switch (move) {
+			case WebWheel.SNATCH -> snatch(player, now);
+			case WebWheel.DRESS -> startDressing(player, now);
+			case WebWheel.SNARE -> {
+				if (now < WebPower.cooldowns(player).shot() || hungry(player)) {
+					WebPower.fwip(player);
+					return;
+				}
+				// straight out of a parry the net starts half spun, as the Web Shot does
+				long from = now - Math.round(WebPower.SHOT_CHARGE_TICKS * (1.0F - com.jaymospowers.combat.Tempo.specialCancel(player)));
+				PRESSES.put(player.getUUID(), new Press(SNARE, now, from, -1));
+				level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.CROSSBOW_LOADING_START.value(), SoundSource.PLAYERS, 0.4F, 1.7F);
+			}
+			default -> {
+			}
 		}
-		Entity aimed = moves ? WebLead.aim(player, SNATCH_RANGE) : null;
-		if (aimed == null && Mastery.unlocked(player) >= WebPower.WEBLINE_LEVEL && aimsAtBlock(player)) {
-			WebPower.startWeblineOnV(player);
-			return;
-		}
-		if (!moves) {
-			return;
-		}
-		if (now < WebPower.cooldowns(player).shot() || hungry(player)) {
-			WebPower.fwip(player);
-			return;
-		}
-		// straight out of a parry the net starts half spun, as the Web Shot does
-		long from = now - Math.round(WebPower.SHOT_CHARGE_TICKS * (1.0F - com.jaymospowers.combat.Tempo.specialCancel(player)));
-		PRESSES.put(player.getUUID(), new Press(SNARE, now, from, -1));
-		level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.CROSSBOW_LOADING_START.value(), SoundSource.PLAYERS, 0.4F, 1.7F);
 	}
 
 	/**
-	 * V up. Returns whether organic web had V (then the Web Shot isn't fired): a webline finished, a snatch or a snare
-	 * thrown, a dressing let go of early, or nothing at all on organic web.
+	 * V up. Returns whether the press was your own web's (then no Web Shot is fired): a webline finished, a snare thrown,
+	 * a dressing let go of early, or a snatch (done on the way down).
 	 */
 	static boolean release(ServerPlayer player) {
 		if (WebPower.finishWeblineOnV(player)) {
@@ -129,26 +121,14 @@ public final class WebOrganic {
 		}
 		Press press = PRESSES.remove(player.getUUID());
 		if (press == null) {
-			return WebPower.organicV(player);
+			return !WebWheel.shot(WebWheel.current(player));
 		}
-		if (press.kind() == DRESS) {
-			// let go before it was done: nothing packed
-			return true;
-		}
-		long now = player.level().getGameTime();
-		if (now - press.down() < WebPower.SHOT_TAP_TICKS) {
-			snatch(player, now);
-		} else {
+		if (press.kind() == SNARE) {
+			long now = player.level().getGameTime();
 			snare(player, now, Math.min(1.0F, (now - press.chargeFrom()) / (float)WebPower.SHOT_CHARGE_TICKS));
 		}
+		// (a dressing let go before it was done: nothing packed)
 		return true;
-	}
-
-	/** Whether V is aimed at a block a webline could start on (with nothing living near the crosshair: that's checked first). */
-	private static boolean aimsAtBlock(ServerPlayer player) {
-		Vec3 eye = player.getEyePosition();
-		BlockHitResult hit = WebAnchors.clip(player, eye, eye.add(player.getViewVector(1.0F).scale(WebBridges.REACH * WebSymbiote.reachScale(player))));
-		return hit.getType() == HitResult.Type.BLOCK;
 	}
 
 	/** Too hungry to spin web (creative never is). */
@@ -316,7 +296,7 @@ public final class WebOrganic {
 		}
 		ServerLevel level = player.level();
 		Entity entity = level.getEntity(press.targetId());
-		if (!player.isAlive() || !player.isShiftKeyDown() || !PowerInput.isDown(player, PowerKey.ABILITY_3)
+		if (!player.isAlive() || !PowerInput.isDown(player, PowerKey.ABILITY_3)
 			|| !(entity instanceof LivingEntity body) || !body.isAlive() || body.distanceTo(player) > DRESS_REACH + 1.0) {
 			PRESSES.remove(player.getUUID());
 			return;

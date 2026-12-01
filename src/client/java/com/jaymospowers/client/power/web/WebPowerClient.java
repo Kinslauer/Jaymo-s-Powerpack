@@ -306,20 +306,23 @@ public final class WebPowerClient implements PowerClient {
 		if (key == PowerKey.ABILITY_3) {
 			long now = player.level().getGameTime();
 			if (down) {
-				// out of a parry the server starts the shot half charged (the special cancel): the bar does too
 				dressing = false;
-				shotChargeStart = now - com.jaymospowers.combat.Tempo.skipped(player, WebPower.SHOT_CHARGE_TICKS);
-				if (WebPower.organicV(player)) {
-					// organic web (WebOrganic): Sneak + V is the Web Dressing's bar; a webline (aimed at a block, nothing living
-					// near the crosshair) has none, nor does V before its own moves unlock
-					if (!JaymosPowersClient.isUnlocked(PowerKey.ABILITY_3)) {
-						shotChargeStart = -1;
-					} else if (player.isShiftKeyDown()) {
-						dressing = true;
-						shotChargeStart = now;
-					} else if (organicWebline(player)) {
-						shotChargeStart = -1;
-					}
+				shotChargeStart = -1;
+				if (player.isShiftKeyDown()) {
+					// Sneak + V: the V wheel, to load a move on V
+					WebWheelScreen.open(player);
+					return;
+				}
+				int move = com.jaymospowers.power.web.WebWheel.current(player);
+				if (com.jaymospowers.power.web.WebWheel.charged(move)) {
+					// out of a parry the server starts the charge half way (the special cancel): the bar does too
+					shotChargeStart = now - com.jaymospowers.combat.Tempo.skipped(player, WebPower.SHOT_CHARGE_TICKS);
+				} else if (move == com.jaymospowers.power.web.WebWheel.DRESS) {
+					dressing = true;
+					shotChargeStart = now;
+				} else if (move >= 0 && move != com.jaymospowers.power.web.WebWheel.WEBLINE) {
+					// a quick one (snatch, pellets, bomb): no bar, but the chip's cooldown counts from it
+					shotChargeStart = Long.MAX_VALUE;
 				}
 			} else {
 				if (shotChargeStart >= 0 && !dressing) {
@@ -423,25 +426,6 @@ public final class WebPowerClient implements PowerClient {
 		} else {
 			swing.releaseKey(player, hand);
 		}
-	}
-
-	/**
-	 * Whether V down on organic web strings a webline, as the server decides it ({@code WebOrganic.press}), near enough for
-	 * the bar: aimed at a block in webline reach with no creature near the crosshair.
-	 */
-	private static boolean organicWebline(LocalPlayer player) {
-		net.minecraft.world.phys.Vec3 eye = player.getEyePosition();
-		net.minecraft.world.phys.Vec3 look = player.getViewVector(1.0F);
-		net.minecraft.world.phys.Vec3 far = eye.add(look.scale(com.jaymospowers.power.web.WebOrganic.SNATCH_RANGE));
-		net.minecraft.world.phys.AABB search = player.getBoundingBox().expandTowards(look.scale(com.jaymospowers.power.web.WebOrganic.SNATCH_RANGE)).inflate(1.5);
-		for (net.minecraft.world.entity.LivingEntity e : player.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, search, e -> e != player && e.isAlive())) {
-			if (e.getBoundingBox().inflate(1.0).clip(eye, far).isPresent()) {
-				return false;
-			}
-		}
-		net.minecraft.world.phys.BlockHitResult hit = WebAnchors.clip(player, eye,
-			eye.add(look.scale(com.jaymospowers.power.web.WebBridges.REACH * com.jaymospowers.power.web.WebSymbiote.reachScale(player))));
-		return hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK;
 	}
 
 	/** R and G held by a symbiote host's tendrils ({@link #routeHostKey}), and whether each was down last tick. */
@@ -697,8 +681,10 @@ public final class WebPowerClient implements PowerClient {
 			Long ready = player.getAttached(com.jaymospowers.power.web.WebAscension.STRIKE_READY);
 			strikeChip(graphics, font, x + (CHIP + CHIP_GAP) * 4, y, ready == null ? 0L : ready - now);
 		}
-		chip(graphics, font, x + CHIP + CHIP_GAP, y, PowerKey.ABILITY_3, Items.COBWEB, cooldowns.shot() - now, (int)Math.max(1L, cooldowns.shot() - shotFiredAt));
-		if (shotChargeStart >= 0 && (dressing || now >= cooldowns.shot())) {
+		// V: the move loaded from the V wheel (Sneak + V) shows on its chip
+		chip(graphics, font, x + CHIP + CHIP_GAP, y, PowerKey.ABILITY_3, WebWheelScreen.icon(com.jaymospowers.power.web.WebWheel.current(player)),
+			cooldowns.shot() - now, (int)Math.max(1L, cooldowns.shot() - shotFiredAt));
+		if (shotChargeStart >= 0 && shotChargeStart != Long.MAX_VALUE && (dressing || now >= cooldowns.shot())) {
 			// charging (or packing a Web Dressing on organic web): a bar fills under the chip, flashing when full
 			float charge = Math.min(1.0F, (now - shotChargeStart) / (float)(dressing ? com.jaymospowers.power.web.WebOrganic.DRESS_TICKS : WebPower.SHOT_CHARGE_TICKS));
 			int bx = x + CHIP + CHIP_GAP;
