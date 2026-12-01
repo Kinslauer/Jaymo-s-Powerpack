@@ -4,5 +4,6 @@
 - **Riposte**: a parry readies a riposte, your next blow winds up in 3 ticks and can't be spoiled. A grab right after a parry (takedown, Great Ape grab) keeps half its windup instead (special cancel).
 - **Feints**: F during your windup (not its last tick) draws the swing back for 1 feather, raises your guard, and you can swing again 4 ticks later. Works on held heavies.
 - **Mobs fight back**: a melee mob with poise left answers your hit at once (at most once a second); breaking its poise flinches it 8 ticks and spoils its swing. Miss near one and it punishes with a quick 6-tick swing.
-- Classes: `combat/Tempo` (new), `ComboClashCompat`, `CombatManagerMixin`, `AttackTells`, `GuardKey`, `GuardKeyClient`, `Dodge`, `DodgeClient`, `Wrestle`, `ApeGrab`.
-- Built; not played. Power abilities don't take the special cancel yet; piglins and hoglins don't answer.
+- **Darktide**: a parry with Darktide's guard or in Gedan now readies the riposte too. Dark Strike (R) started right after starts half charged, the blade or fist already halfway back; Undertow (V) sinks you in 4 ticks instead of 8.
+- Classes: `combat/Tempo` (new), `ComboClashCompat`, `CombatManagerMixin`, `AttackTells`, `GuardKey`, `GuardKeyClient`, `Dodge`, `DodgeClient`, `Wrestle`, `ApeGrab`, `DarktideMoves`, `DarktideGuard`, `DarktideGedan`.
+- Built; not played. Of the powers only Darktide takes the special cancel so far; piglins and hoglins don't answer.
