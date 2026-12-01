@@ -1,13 +1,13 @@
 ---
-updated: 2026-12-01 04:02
+updated: 2026-12-01 04:43
 ---
 # Open PRs
 
-6 open, as of 2026-12-01 04:02. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+7 open, as of 2026-12-01 04:43. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#2245](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2245) Hollow captains: 12 per player, own ladders, intersecting captains
-- **Branch:** `claude/hollow-captains-fix` · **Updated:** 2026-11-27 (3 days ago)
+- **Branch:** `claude/hollow-captains-fix` · **Updated:** 2026-11-27 (4 days ago)
 - **Checks:** ❌ failing: Build Kingdoms
 - **Agent:** [[hollow-captains-fix]]
 
@@ -34,4 +34,9 @@ Andy merges only on "merge", one at a time.
 ## [#2397](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2397) Aether spawns evened out; Aether port and Butterfingers faction plans
 - **Branch:** `claude/aether-port-picks` · **Updated:** 2026-11-30 (1 day ago)
 - **Checks:** ❌ failing: Change notes, libs jars, item models
+- **Agent:** no agent note
+
+## [#2452](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2452) NPCs act on what they say; diggers only want a body
+- **Branch:** `claude/villagers-act` · **Updated:** 2026-12-01 (today)
+- **Checks:** ⏳ 1 of 5 running
 - **Agent:** no agent note
