@@ -5,7 +5,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.chat.Component;
@@ -19,22 +18,31 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.BlockPos;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The Warlock: a pact with a patron (picked with the class and sworn at once) buys their magic in pact slots rather than mana.
+ * The Warlock: a pact with a demon ({@link Demon}: picked with the class, sealed at midnight, {@link MidnightBargain}) buys their
+ * magic in pact slots rather than mana. Every patron god despises it ({@link #despised}): a Warlock is sworn to none of them,
+ * their shrines are cold and their offerings refused ({@link Patrons}), and their faithful mind one ({@link Faiths#minds}).
  *
  * <ul>
  * <li><b>Pact magic:</b> the pact seal in hand casts the spell it is turned to ({@link CastingFocus}), each cast spending one of
  * {@link #SLOTS} slots, and hits {@link #POWER} harder than a scroll. The slots come back after a short rest ({@link CatchBreath},
  * {@link Rests}).</li>
- * <li><b>The debt:</b> every {@link #CAST_PER_DEBT} casts, the patron asks something back, due within {@link #DEBT_DAYS} days: their
- * <i>favour</i> (spent with the class key), an <i>errand</i> (prayer at their shrine), <i>blood</i> ({@link #BLOOD} health, with the
- * key), or <i>coin</i> ({@link #COIN_SILVER} silver, with the key). While a debt is open the slots are withheld after
- * {@link #GRACE_CASTS} more casts; if it falls overdue, the patron collects: favour lost, the slots spent, a curse on the body.</li>
- * <li><b>The terms:</b> each patron forbids a few acts, and the pact binds: they're refused, and done again on purpose the
- * patron collects at once ({@link Vows#PACTS}).</li>
+ * <li><b>The debt:</b> every {@link #CAST_PER_DEBT} casts, the demon asks something back, due within {@link #DEBT_DAYS} days: an
+ * <i>errand</i> (a prayer at any shrine at midnight, where it takes its due through the stone), <i>blood</i> ({@link #BLOOD}
+ * health, with the key), <i>coin</i> ({@link #COIN_SILVER} silver, with the key) or a <i>death</i> by their hand. While a debt is
+ * open the slots are withheld after {@link #GRACE_CASTS} more casts; if it falls overdue, the demon collects: the slots spent, a
+ * curse on the body.</li>
+ * <li><b>The terms:</b> each demon forbids a few acts, and the pact binds: they're refused, and done again on purpose the
+ * demon collects at once ({@link Vows#PACTS}).</li>
+ * <li><b>Fire:</b> the Master of the Abyss alone gives it, hellfire or the blue flame ({@link DemonFire}).</li>
  * </ul>
  */
 public final class Warlocks {
@@ -47,9 +55,12 @@ public final class Warlocks {
 	/** What each debt takes: health, silver, favour. */
 	static final float BLOOD = 6.0F;
 	static final int COIN_SILVER = 6, FAVOUR_COST = 10;
-	/** What a collection takes: favour, and how long the curse lasts (ticks). */
-	static final int COLLECT_FAVOUR = 25, CURSE_TICKS = 20 * 60 * 4;
-	static final String[] KINDS = {"favour", "errand", "blood", "coin"};
+	/** How long a collection's curse lasts (ticks). */
+	static final int CURSE_TICKS = 20 * 60 * 4;
+	/** What a demon asks ("favour" was a patron's, and is only ever met in a debt from before the demon pacts). */
+	static final String[] KINDS = {"errand", "blood", "coin", "death"};
+	/** The hours an errand is paid in (day time: 18000 is midnight), the same as the bargain's. */
+	static final long ERRAND_FROM = MidnightBargain.MIDNIGHT_FROM, ERRAND_TO = MidnightBargain.MIDNIGHT_TO;
 	/** What the Reaper asks of those whose pact is with it (it has no favour to spend and no shrine): blood, or a death by their hand. */
 	static final String[] REAPER_KINDS = {"blood", "death"};
 
@@ -82,34 +93,55 @@ public final class Warlocks {
 		SEAL = Arcana.item("pact_seal", p -> new CastingFocus(p.stacksTo(1), false));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(output -> output.accept(SEAL));
 		ServerTickEvents.END_SERVER_TICK.register(Warlocks::tick);
+		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> server.execute(() -> settle(handler.player)));
+		DemonFire.register();
 	}
 
-	/** The spell a patron gives their Warlock to begin with besides the arcane one. */
-	static String patronSpell(String patron) {
-		return switch (patron) {
-			case "anvil_father" -> "fire";
-			case "deep_mother" -> "fog";
-			case "green_huntsman" -> "web";
-			case "lantern_warden" -> "darkness";
-			case "crowned_sun" -> "draining";
-			case "ash_whisperer" -> "silence";
-			case "truth" -> "command";
-			case "reaper" -> "blight";
-			default -> "charm";
-		};
+	/** The spell a demon gives their Warlock to begin with besides the arcane one. */
+	static String patronSpell(String demon) {
+		return Demon.fromPatron(demon).spell;
 	}
 
-	/** A new Warlock swears to the patron they picked. */
+	/** Whether {@code player} holds a demon's pact (first or second class), and so is despised by every patron god. */
+	public static boolean despised(Player player) {
+		return Classes.is(player, PlayerClass.WARLOCK);
+	}
+
+	/** The demon {@code player}'s pact is with, or null if they're no Warlock. */
+	public static @Nullable Demon demon(Player player) {
+		String option = Classes.optionOf(player, PlayerClass.WARLOCK);
+		return despised(player) ? Demon.fromPatron(option) : null;
+	}
+
+	/**
+	 * A Warlock's standing with the gods put right: one from before the demon pacts, pacted to a patron, is held to the demon
+	 * {@link Demon#fromPatron} names; and a Warlock sworn to a patron is cast off by it.
+	 */
+	static void settle(ServerPlayer player) {
+		if (!despised(player)) {
+			return;
+		}
+		for (AttachmentType<Classes.Chosen> slot : List.of(Classes.CLASS, Classes.SECOND)) {
+			Classes.Chosen chosen = player.getAttached(slot);
+			if (chosen != null && chosen.cls().equals(PlayerClass.WARLOCK.key()) && !Demon.KEYS.contains(chosen.option())) {
+				player.setAttached(slot, new Classes.Chosen(chosen.cls(), Demon.fromPatron(chosen.option()).key, chosen.spells(), chosen.selected()));
+			}
+		}
+		Patron sworn = Patrons.of(player);
+		if (sworn != null) {
+			Patrons.forsake(player);
+			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.warlock.forsaken", Patrons.coloured(sworn)).withStyle(net.minecraft.ChatFormatting.DARK_RED));
+		}
+	}
+
 	/** The pact slots {@code player} has (the second class has a share; the Tome path one more). */
 	static int slots(ServerPlayer player) {
 		return Classes.scaled(player, PlayerClass.WARLOCK, SLOTS) + Paths.extraSlots(player) + PactArts.slots(player);
 	}
 
+	/** A new Warlock: the pact is with the demon they picked, and the patron gods turn from them ({@link #settle}). */
 	static void begin(ServerPlayer player, String option) {
-		Patron patron = Patron.byKey(option);
-		if (patron != null && Patrons.of(player) != patron) {
-			Patrons.swear(player, patron, Patrons.FAVOUR_DEVOUT, Patrons.today(player.level().getServer()));
-		}
+		settle(player);
 		player.removeAttached(PACT);
 		// (the written pact) the book it's kept in
 		VowBook.give(player);
@@ -215,10 +247,8 @@ public final class Warlocks {
 			return;
 		}
 		boolean paid = switch (pact.kind()) {
-			case "favour" -> {
-				Patrons.lose(player, FAVOUR_COST);
-				yield true;
-			}
+			// (a patron's ask from before the demon pacts: there is no favour to take now, so it is let go)
+			case "favour" -> true;
 			case "blood" -> {
 				if (player.getHealth() <= BLOOD + 2.0F && !player.isCreative()) {
 					player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.warlock.too_weak"));
@@ -273,15 +303,27 @@ public final class Warlocks {
 		}
 	}
 
-	/** Prayer at {@code shrine}: an errand to the patron's shrine is done. Called from {@link Patrons#prayed}. */
-	static void prayed(ServerPlayer player, @Nullable Patron shrine) {
-		if (shrine == null || !Classes.is(player, PlayerClass.WARLOCK)) {
-			return;
+	/**
+	 * A prayer at any shrine: at midnight, an errand owed is paid, the demon taking its due through the stone. Called from
+	 * {@link Shrine}. True if it was.
+	 */
+	static boolean prayed(ServerPlayer player, BlockPos pos) {
+		if (!despised(player)) {
+			return false;
 		}
 		Pact pact = pact(player);
-		if (pact.owing() && pact.kind().equals("errand") && shrine == Patrons.of(player)) {
-			settled(player);
+		long t = Math.floorMod(player.level().getOverworldClockTime(), 24000L);
+		if (!pact.owing() || !pact.kind().equals("errand") || t < ERRAND_FROM || t > ERRAND_TO) {
+			return false;
 		}
+		if (player.level() instanceof ServerLevel level) {
+			Demon demon = demon(player);
+			level.sendParticles(Fx.miasma(0x1A0F24, 1.4F), pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5, 30, 0.3, 0.6, 0.3, 0.01);
+			Fx.sigil(level, Vec3.atBottomCenterOf(pos).add(0.0, 1.05, 0.0), 0.8F, demon == null ? MidnightBargain.COLOR : demon.colour, 40);
+			level.playSound(null, pos, SoundEvents.CANDLE_EXTINGUISH, SoundSource.BLOCKS, 1.0F, 0.6F);
+		}
+		settled(player);
+		return true;
 	}
 
 	/** {@code player} has killed: a death owed to the Reaper is paid ({@link Reaper}). */
@@ -314,10 +356,9 @@ public final class Warlocks {
 		}
 	}
 
-	/** The patron collects: favour lost, the slots spent, a curse on the body (also when a pact's term is broken on purpose, {@link Vows}). */
+	/** The demon collects: the slots spent, a curse on the body (also when a pact's term is broken on purpose, {@link Vows}). */
 	static void collect(ServerPlayer player) {
 		player.setAttached(PACT, Pact.NONE);
-		Patrons.lose(player, COLLECT_FAVOUR);
 		Rests.spend(player, Rests.PACT, slots(player), slots(player));
 		player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, CURSE_TICKS, 0));
 		player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 20 * 20, 0));

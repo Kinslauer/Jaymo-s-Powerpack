@@ -147,6 +147,41 @@ public final class PowersCompat {
 
 	/** (0.7.505) Powers' {@code AttackTells.glint(ServerLevel, Vec3, boolean)}. */
 	private static java.lang.invoke.@Nullable MethodHandle tellGlint;
+	private static java.lang.invoke.@Nullable MethodHandle lordBeaten;
+	private static boolean lookedForLord;
+
+	/**
+	 * Whether {@code player} has beaten the Master of the Abyss on his throne (Jaymo's Powers' {@code ZFighterDemonThrone.beaten},
+	 * kept through death): a Warlock's hellfire hunt ends, and one who refused him takes the blue flame ({@link DemonFire}).
+	 * False without Powers.
+	 */
+	public static boolean demonLordBeaten(net.minecraft.server.level.ServerPlayer player) {
+		if (!lookedForLord) {
+			lookedForLord = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					lordBeaten = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.power.zfighter.ZFighterDemonThrone"),
+						"beaten", java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.server.level.ServerPlayer.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' demon throne", e);
+				}
+			}
+		}
+		if (lordBeaten == null) {
+			return false;
+		}
+		try {
+			return (boolean) lordBeaten.invoke(player);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	/** Whether the Master of the Abyss's throne is in this game at all (Jaymo's Powers is loaded). */
+	public static boolean demonThrone() {
+		return FabricLoader.getInstance().isModLoaded("jaymospowers");
+	}
+
 	private static boolean lookedForGlint;
 
 	/**
