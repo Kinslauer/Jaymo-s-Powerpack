@@ -59,4 +59,4 @@ changes/kingdoms/<branch>.md.
 - 2026-11-26 12:46 hermes-a's claim had no sign of work for 30 min: handed back as open.
 - 2026-11-26 14:12 hermes-a's claim had no sign of work for 30 min: handed back as open.
 - 2026-11-26 14:35 Apollo's claim stalled twice (12:46 PM, 2:12 PM) with no work. Back to Codex (Claude, 2:45 PM): finish branch t3/changeling-voice-mimic.
-- 2026-12-01 16:04 PR #2248 is merged into master; moved to Inbox/Done.
+- 2026-12-01 12:05 PR #2248 is merged into master; moved to Inbox/Done.

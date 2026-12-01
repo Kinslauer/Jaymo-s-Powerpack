@@ -29,4 +29,4 @@ owns:
 
 ## Done
 Mainland villages and other mods' surface structures can now rarely generate on Mohknee (1 in 10 valid village starts, 1 in 12 other-mod surface structure starts) instead of being blocked outright, while crossing islands keep only their own Tideborn village. Built `kingdoms/` and passed `tools/pr_checks.py`; not booted or played in game (live Mohknee generation, `/locate`, and multiplayer not tested).
-- 2026-12-01 16:04 PR #2250 is merged into master; moved to Agents/Done.
+- 2026-12-01 12:05 PR #2250 is merged into master; moved to Agents/Done.

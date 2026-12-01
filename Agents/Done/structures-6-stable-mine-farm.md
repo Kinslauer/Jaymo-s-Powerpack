@@ -40,4 +40,4 @@ owns:
 - NBTs regenerated via tools/small_structures.py
 - Build passes (-x genSources, no Java changed), pr_checks.py passes
 - Pushed to PR #2217, set in-review
-- 2026-12-01 16:04 PR #2217 is merged into master; moved to Agents/Done.
+- 2026-12-01 12:05 PR #2217 is merged into master; moved to Agents/Done.

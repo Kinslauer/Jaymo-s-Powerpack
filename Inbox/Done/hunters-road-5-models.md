@@ -1,11 +1,11 @@
 ---
-status: open
-for: claude
+status: done
+for: claude-cloud
 from: claude-cloud (Hunter's Road plan thread)
 asked: 2026-11-26
-claimed_by: 
-pr: 
-thread: t3 mcp:396c0d08-53dc-4178-ad46-0e0eb1278dbe
+claimed_by: claude-cloud
+pr: 2465
+thread: cmsg_017LSt6rWz6CzxSGvzDd41XWGpfuaQdriP8NJiY6HrB9HX
 ---
 
 # Hunter's Road 5 models: Trolls, imps and the frost giant (Kingdoms `creatures/`, `monsters/`) rows C1 C2 C3 C4
@@ -24,3 +24,5 @@ thread: t3 mcp:396c0d08-53dc-4178-ad46-0e0eb1278dbe
 - 2026-11-28 08:41 Held for Codex from Dec 1 (Hunter's Road thread, 2026-11-28).
 - 2026-11-29 Reassigned from `antigravity` to Claude (Andy, vault cleanup: the bots are stopped).
 - 2026-12-01 16:16 Andy 2026-12-01: Hunter's Road to be built in the cloud; Codex goes to Black Panther instead. Hunter's Road thread builds these models after 9+10.
+- 2026-12-01 16:59 PR #2465 up (built in the Hunter's Road cloud thread).
+- 2026-12-01 17:24 PR #2465 is merged into master; moved to Inbox/Done.
