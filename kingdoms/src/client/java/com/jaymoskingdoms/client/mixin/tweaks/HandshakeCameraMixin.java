@@ -44,6 +44,10 @@ abstract class HandshakeCameraMixin {
 			view = com.jaymoskingdoms.client.films.BossIntroClient.view(this.minecraft, partialTicks);
 		}
 		if (view == null) {
+			// (a place's entrance: PlaceIntroClient)
+			view = com.jaymoskingdoms.client.films.PlaceIntroClient.view(this.minecraft, partialTicks);
+		}
+		if (view == null) {
 			// (the Family farmhand waking in the family's bed: FarmWakeFilmClient)
 			view = com.jaymoskingdoms.client.films.FarmWakeFilmClient.view(this.minecraft, partialTicks);
 		}
