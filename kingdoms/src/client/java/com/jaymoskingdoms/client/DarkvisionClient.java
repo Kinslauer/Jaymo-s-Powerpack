@@ -18,7 +18,7 @@ import org.jspecify.annotations.Nullable;
  * whatever is dim within sixteen blocks to grey shapes with no colour in them. Only the player's own view wears it, and
  * only through their own eyes: not while they watch through another's, nor with Night Vision on (that sees in colour).
  * And only where it is dark: standing in daylight or good lamplight the effect is off, since it can only tell "dim" by
- * how dark a pixel is, and would grey sunlit grass and dark stone.
+ * how dark a pixel is, and would grey sunlit grass and dark stone. The player can switch it off ({@link DarkvisionSetting}).
  */
 public final class DarkvisionClient {
 	/** The post effect ({@code assets/jaymoskingdoms/post_effect/darkvision.json}) and its extended Shadowmeld range. */
@@ -38,7 +38,7 @@ public final class DarkvisionClient {
 		Minecraft minecraft = Minecraft.getInstance();
 		LocalPlayer player = minecraft.player;
 		if (player == null || minecraft.level == null || minecraft.getCameraEntity() != player || player.isSpectator()
-			|| player.hasEffect(MobEffects.NIGHT_VISION) || !Darkvision.has(player)) {
+			|| player.hasEffect(MobEffects.NIGHT_VISION) || DarkvisionSetting.off() || !Darkvision.has(player)) {
 			return null;
 		}
 		Vec3 eye = minecraft.gameRenderer.mainCamera().position();
