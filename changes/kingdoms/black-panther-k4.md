@@ -1,0 +1,16 @@
+# Black Panther k4 - the mountain sanctum and the wayfarer's ring
+- **Mountain sanctums** (`MountainShrine`, a new kind of `Outliers` building, a Mage site): now and then, high on a peak (ground at Y 120 or more, in a peaks or snowy slopes biome), a small open sanctum rises: stone brick under a slab roof, with an amethyst altar and candles. Behind the altar a chest keeps its relic, the Wayfarer's Ring, with amethyst, ender pearls, candles and books. They're rare, and never two within 1200 blocks.
+- **Wayfarer's Ring** (`WayRing`): it works only for someone with mana. Sneak + use turns it to its next working: Seek, Pair, Trap or Mirror. While it's on Seek, sneak + use looking up picks the land. Use works it:
+  - **Seek**: a pair of doors, one ahead of you and one on the nearest ground of that land (13 lands, searched out to 2400 blocks).
+  - **Pair**: sneak + use on a block marks it. Use then opens a pair of doors between you and the mark (same world, up to 2000 blocks).
+  - **Trap**: a tear opens under what you're looking at (up to 16 blocks). If it's still standing there after 12 ticks, it drops through and falls out of the sky 18 blocks away, from 18 blocks up.
+  - **Mirror**: one door ahead of you and its twin where you look (up to 24 blocks). Shots that go into the first come out of the second, flying back at whoever shot them.
+- **The cost, so it doesn't empty the roads and caravans**:
+  - Every Seek or Pair costs an ender pearl and 40 or 30 mana.
+  - The ring then rests 1 tick per half block folded: at least 1 minute, at most 20 minutes.
+  - Anyone who crosses comes out wayworn (Hunger II for 30 s, a moment of nausea).
+  - Only people on foot and their own pets go through. Riders, mounts, carts, boats, villagers and caravans can't.
+  - Doors stand for 10 s.
+  - Trap costs 20 mana with a 30 s rest; Mirror costs 25 mana with a 45 s rest.
+- The doors are drawn with the shared magic shapes (`Fx`: a standing ring with motes), not Arsenal's rift renderer: that lives in Powers' client code, which Kingdoms can't call.
+- Built; not played. Stand-in art: the ring shows a gold nugget. Not checked in game: the sanctum on real peaks, and how far-off Seek doors load.
