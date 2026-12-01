@@ -166,6 +166,11 @@ public final class DodgeClient {
 			wanted = false;
 			landingRoll = LandingRoll.EARLY_TICKS;
 		}
+		if (wanted && com.jaymospowers.combat.Tempo.dodgeLocked(player)) {
+			// (a flinch, or the recovery after a miss: no dodge out of it, combat.Tempo)
+			wanted = false;
+			landingRoll = 0;
+		}
 		if (wanted && (clash && !player.onGround() || com.jaymospowers.client.compat.ComboClashClient.stunned())) {
 			// Combo Clash's: its dash in the air (the air combo's cancel), or stunned, its evasive
 			wanted = false;
