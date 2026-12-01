@@ -895,7 +895,7 @@ public final class ZFighterSpace {
 	}
 
 	/** A flat spot of open ground at column (x, z) for a pad (no water under it, no steep slope across it), or null. */
-	static @Nullable BlockPos surface(ServerLevel level, int x, int z) {
+	public static @Nullable BlockPos surface(ServerLevel level, int x, int z) {
 		int low = Integer.MAX_VALUE;
 		int high = Integer.MIN_VALUE;
 		int y = 0;
