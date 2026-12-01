@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: 
 branch: claude/right-click-pickup-setting
 with: 
@@ -18,3 +18,6 @@ owns:
 
 ## Done
 Built, not played. PR 2449. Test: the Controls button, walk-over pickup with it off, name + 2 lines on ground items.
+
+## Notes
+- 2026-12-01 03:46 PR #2449 is merged into master; moved to Agents/Done.
