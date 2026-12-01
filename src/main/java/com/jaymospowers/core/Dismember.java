@@ -240,6 +240,8 @@ public final class Dismember {
 		// (0.18.82) wooden and iron limbs
 		Prosthetics.init();
 		Fractures.init();
+		HangingLimbs.init();
+		com.jaymospowers.combat.HitShare.init();
 		BladeBlood.init();
 		// (gore 6) the vaporization
 		Vaporize.init();
@@ -552,7 +554,13 @@ public final class Dismember {
 		scale *= smallScale(target);
 		// (Andy) armour over the part guards it
 		scale *= armourGuard(target, part);
-		if (target.getRandom().nextFloat() >= Math.min(1.0F, SEVER_BASE * scale)) {
+		// (Andy's Visceral pick) a limb already hanging by a strip comes off at the next cut; a near miss leaves one hanging
+		float chance = Math.min(1.0F, SEVER_BASE * scale);
+		float roll = target.getRandom().nextFloat();
+		if (!HangingLimbs.hangs(target, part) && roll >= chance) {
+			if (roll < chance * HangingLimbs.NEAR && target.level() instanceof ServerLevel level) {
+				HangingLimbs.hang(level, target, part, attacker);
+			}
 			return false;
 		}
 		boolean severed = sever(target, part, attacker);
@@ -599,6 +607,37 @@ public final class Dismember {
 		return kind == com.jaymospowers.core.finisher.Finishers.Kind.AXE || kind == com.jaymospowers.core.finisher.Finishers.Kind.GREATSWORD;
 	}
 
+	/** Set while {@link #cutAlongSwing} cuts: the halving or split goes ahead without its weapon, aim or chance. */
+	private static boolean alongSwing;
+	/** A cut within this much of upright (of a half turn's 255) splits head to toe; anything flatter cuts across the waist. */
+	static final int UPRIGHT_WITHIN = 43;
+
+	/**
+	 * Andy's Visceral pick (2026-12-01): "cut in two along the swing". A blade's killing blow worth all of the body's most
+	 * health cuts it in two along the line the blade swung ({@code SwingCuts}): an upright or steep chop splits it head to
+	 * toe ({@link #splitHeadToToe}), a level or slanting cut takes it in two across the waist ({@link #halve}). No chance
+	 * rolled: a blow that heavy always goes through. A thrust, or a blow with no swing noted, cuts nothing this way. True if
+	 * it happened.
+	 */
+	public static boolean cutAlongSwing(LivingEntity target, DamageSource source, float amount) {
+		if (!(target.level() instanceof ServerLevel level) || !canLoseParts(target) || amount < target.getMaxHealth()
+			|| !(source.getDirectEntity() instanceof LivingEntity striker) || source.getEntity() != striker || striker == target
+			|| !blade(striker.getMainHandItem()) || BlastGore.stone(target) || !gibsBoss(target)) {
+			return false;
+		}
+		int angle = com.jaymospowers.core.wounds.SwingCuts.angle(striker, level.getGameTime());
+		if (angle < 0) {
+			return false;
+		}
+		boolean upright = Math.abs(angle - 128) <= UPRIGHT_WITHIN;
+		alongSwing = true;
+		try {
+			return upright ? splitHeadToToe(target, source, amount, true) : halve(target, source, amount, true);
+		} finally {
+			alongSwing = false;
+		}
+	}
+
 	/**
 	 * (0.20.61) Andy: "why not splitting a torso clean off too". A heavy axe or greatsword blow (at least
 	 * {@link #HALVE_DAMAGE}) that lands on the torso ({@code torso}; null: worked out from a player's aim, a mob's lands
@@ -614,8 +653,11 @@ public final class Dismember {
 			return false;
 		}
 		com.jaymospowers.core.finisher.Finishers.Kind kind = com.jaymospowers.core.finisher.Finishers.kind(striker.getMainHandItem());
-		if (kind != com.jaymospowers.core.finisher.Finishers.Kind.AXE && kind != com.jaymospowers.core.finisher.Finishers.Kind.GREATSWORD) {
+		if (!alongSwing && kind != com.jaymospowers.core.finisher.Finishers.Kind.AXE && kind != com.jaymospowers.core.finisher.Finishers.Kind.GREATSWORD) {
 			return false;
+		}
+		if (alongSwing) {
+			torso = true;
 		}
 		if (torso == null) {
 			torso = !(striker instanceof Player)
@@ -629,8 +671,8 @@ public final class Dismember {
 		extra *= smallScale(target);
 		// the chestplate guards the waist too
 		extra *= armourGuard(target, RIGHT_ARM);
-		float chance = zombie(target) ? ZOMBIE_HALVE_CHANCE : HALVE_CHANCE;
-		if (target.getRandom().nextFloat() >= Math.min(1.0F, chance * extra)) {
+		float chance = alongSwing ? 1.0F : zombie(target) ? ZOMBIE_HALVE_CHANCE : HALVE_CHANCE;
+		if (!alongSwing && target.getRandom().nextFloat() >= Math.min(1.0F, chance * extra)) {
 			return false;
 		}
 		boolean right = sever(target, RIGHT_LEG, striker);
@@ -690,6 +732,9 @@ public final class Dismember {
 			}
 			striker = cut.attacker;
 			chance = zombie(target) ? ZOMBIE_SPLIT_CHANCE : SPLIT_CHANCE;
+		} else if (alongSwing) {
+			striker = (LivingEntity) source.getDirectEntity();
+			chance = 1.0F;
 		} else {
 			if (rolling || !splitBlow(target, source, amount)) {
 				return false;
@@ -710,7 +755,7 @@ public final class Dismember {
 		extra *= smallScale(target);
 		// the helmet guards the crown the blow comes down on
 		extra *= armourGuard(target, HEAD);
-		if (target.getRandom().nextFloat() >= Math.min(1.0F, chance * extra)) {
+		if (!alongSwing && target.getRandom().nextFloat() >= Math.min(1.0F, chance * extra)) {
 			return false;
 		}
 		cleaveSide(level, target, striker);
@@ -1353,6 +1398,7 @@ public final class Dismember {
 		int mask = missing(target) | part;
 		target.setAttached(MISSING, mask);
 		target.addTag(tag(part));
+		HangingLimbs.clear(target, part);
 		// taken off by a hot blade (FireSear): the stump is seared shut as it goes, and neither spurts nor bleeds
 		boolean seared = blast == null && com.jaymospowers.combat.FireSear.searsStump(target, by);
 		if (shattered) {
@@ -1464,6 +1510,10 @@ public final class Dismember {
 
 	/** As {@link #regrow(LivingEntity, boolean)}, but the parts in {@code keep} stay missing. */
 	public static boolean regrow(LivingEntity target, boolean all, int keep) {
+		if (all) {
+			// (a limb hanging by a strip is mended with the rest)
+			HangingLimbs.clear(target, HangingLimbs.hanging(target) & ~keep);
+		}
 		int mask = missing(target);
 		if ((mask & ~keep) == 0) {
 			return false;

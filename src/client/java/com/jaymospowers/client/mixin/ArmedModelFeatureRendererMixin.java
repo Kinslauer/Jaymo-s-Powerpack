@@ -16,5 +16,7 @@ abstract class ArmedModelFeatureRendererMixin {
 	private void jaymospowers$armedPose(ModelFeatureRenderer.Submit<?> submit, CallbackInfo ci) {
 		ParryPose.applyModel(submit.model(), submit.state());
 		ArmedPose.applyModel(submit.model(), submit.state());
+		// a limb hanging by a strip does nothing it's told, whatever the pose
+		com.jaymospowers.client.wounds.HangingLimbPose.applyModel(submit.model(), submit.state());
 	}
 }

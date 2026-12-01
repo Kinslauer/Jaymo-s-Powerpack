@@ -90,5 +90,6 @@ public final class ModelPoses {
 		com.jaymospowers.client.combat.AttentionPose.applyModel(model, state);
 		// last, and only when none of the above has the arms: the Fang Gauntlets' guard
 		com.jaymospowers.client.armory.FangGauntletsClient.applyModel(model, state);
+		com.jaymospowers.client.wounds.HangingLimbPose.applyModel(model, state);
 	}
 }

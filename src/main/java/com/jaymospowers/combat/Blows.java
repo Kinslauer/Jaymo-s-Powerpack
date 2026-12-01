@@ -251,6 +251,9 @@ public final class Blows {
 		if (factor >= BITES || factor <= TURNED) {
 			tellArmour(level, victim, attacker, armour, factor >= BITES);
 		}
+		if (armour != ArmourKind.NONE) {
+			HitShare.tell(victim, attacker, factor);
+		}
 		// a blade through the armour over where it lands opens it up for all to see (Andy, 2026-12-01)
 		if (armour != ArmourKind.NONE && factor >= THROUGH && weapon != null && com.jaymospowers.core.Dismember.blade(weapon)) {
 			com.jaymospowers.core.blood.CutBurst.burst(victim, attacker, damage * factor);

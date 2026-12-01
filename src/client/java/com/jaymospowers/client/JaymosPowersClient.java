@@ -122,6 +122,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.wounds.WoundMarksLayer.register();
 		// a blunt blow's x-ray through the body (XRayHits)
 		com.jaymospowers.client.wounds.XRayLayer.register();
+		com.jaymospowers.client.combat.HitShareClient.register();
 		// (medieval picks) webbed up: the wrap everyone sees, the strands across your own view
 		com.jaymospowers.client.power.web.WebbedLook.register();
 		com.jaymospowers.client.power.web.WebbedView.register();

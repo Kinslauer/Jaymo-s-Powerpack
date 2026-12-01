@@ -183,6 +183,10 @@ public final class Fractures {
 			Dismember.shatter(target, part, attacker);
 		} else if (breakBone(target, part, attacker)) {
 			XRayHits.show(target, part, XRayHits.BREAK);
+			// (Andy's Visceral pick) a skull caved in kills outright (a player is downed by it)
+			if (part == Dismember.HEAD) {
+				com.jaymospowers.core.wounds.BrainShot.skull(target, attacker);
+			}
 		} else if (shown >= 0) {
 			XRayHits.show(target, part, shown);
 		}
