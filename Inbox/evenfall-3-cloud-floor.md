@@ -1,9 +1,9 @@
 ---
-status: open
+status: claimed
 for: claude
 from: andy
 asked: 2026-11-30
-claimed_by: 
+claimed_by: claude-thread
 pr: 
 ---
 
