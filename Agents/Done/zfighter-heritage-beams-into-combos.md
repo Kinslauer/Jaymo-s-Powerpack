@@ -1,5 +1,5 @@
 ---
-status: running
+status: done
 task: zfighter-heritage-beams-into-combos
 branch: claude/heritage-beams-combo
 with:
@@ -18,3 +18,6 @@ owns:
 Worktree C:/Users/toopo/wt/heritage-beams. Reads "heritage unlock" as Blood Awakening.
 
 - PR 2417: builds and passes pr_checks, not played. The Ember-born beam is Kindle (power/ember/EmberKindle).
+
+## Notes
+- 2026-12-01 03:55 PR #2417 is merged into master; moved to Agents/Done.
