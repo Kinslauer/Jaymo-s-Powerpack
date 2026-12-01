@@ -25,6 +25,90 @@
     {
       "id": "jaymoskingdoms:deep_fish",
       "required": false
+    },
+    {
+      "id": "jaymospowers:carp",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:pike",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:perch",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:zander",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:bream",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:tench",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:catfish",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:chub",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:grayling",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:whitefish",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:burbot",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:pollock",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:sea_bass",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:halibut",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:catshark",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:dogfish",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cavefish",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:olm",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:ash_molly",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cinder_pupfish",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:ember_tilapia",
+      "required": false
     }
   ]
 }

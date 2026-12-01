@@ -42,7 +42,7 @@ public final class CarryOnCompat {
 	public static final TagKey<Block> NO_LIFT = TagKey.create(Registries.BLOCK, JaymosPowers.id("carry_on_no_lift"));
 	private static final Identifier BUSY_PHASE = JaymosPowers.id("carry_on_busy");
 	private static final boolean LOADED = FabricLoader.getInstance().isModLoaded("carryon");
-	private static @Nullable Method getCarryData, isCarrying, isKeyPressed, isPermitted, tryPickUpBlock;
+	private static @Nullable Method getCarryData, isCarrying, getBlock, isKeyPressed, isPermitted, tryPickUpBlock;
 	private static boolean broken, liftBroken, listBroken;
 	/** True only while {@link #liftChosen} has Carry On lift (server thread). */
 	private static boolean chosen;
@@ -77,6 +77,21 @@ public final class CarryOnCompat {
 			broken = true;
 			JaymosPowers.LOGGER.warn("Couldn't read Carry On's carrying state; treating everyone as empty-handed", e);
 			return false;
+		}
+	}
+
+	/** The block Carry On has in this player's arms (either side), or null if it has none or it can't be read. */
+	public static @Nullable BlockState carriedBlock(Player player) {
+		if (!isCarrying(player)) {
+			return null;
+		}
+		try {
+			if (getBlock == null) {
+				getBlock = Class.forName("tschipp.carryon.common.carry.CarryOnData").getMethod("getBlock");
+			}
+			return (BlockState) getBlock.invoke(getCarryData.invoke(null, player));
+		} catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+			return null;
 		}
 	}
 

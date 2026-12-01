@@ -31,7 +31,8 @@ import org.jspecify.annotations.Nullable;
  * Track D: catch and release (Reel to Fish's idea, our own code). A fish lands alive ({@link FishCatch#ALIVE_TICKS}, longer
  * in a keepnet): use it on water (a river, the sea, a glass tank) and it swims off as itself, at its weight, and goes on
  * growing there ({@link WildFish}); a legend put back is its water's legend again. Sneak and use to look it over: what it
- * is, its weight and length, who caught it and when, and how long it has left out of the water.
+ * is, its weight and length, who caught it and when, and how long it has left out of the water; alive, it's held up in
+ * your arms ({@link LiveFish}).
  */
 public final class CatchRelease {
 	private CatchRelease() {
@@ -39,6 +40,7 @@ public final class CatchRelease {
 
 	static void init() {
 		UseItemCallback.EVENT.register(CatchRelease::use);
+		LiveFish.init();
 	}
 
 	private static InteractionResult use(Player player, Level level, InteractionHand hand) {
@@ -49,6 +51,10 @@ public final class CatchRelease {
 		}
 		if (player.isShiftKeyDown()) {
 			if (player instanceof ServerPlayer sp) {
+				// looked over, and held up for all to see while it lives
+				if (info.alive(level.getGameTime()) && hand == InteractionHand.MAIN_HAND) {
+					LiveFish.holdUp(sp, stack, info);
+				}
 				sp.sendOverlayMessage(describe(info, level.getGameTime()));
 			}
 			return InteractionResult.SUCCESS;
@@ -81,16 +87,27 @@ public final class CatchRelease {
 
 	/** Put the fish {@code info} back into the water at {@code pos}. False if it can't be (no live kind to make). */
 	static boolean release(ServerLevel level, BlockPos pos, FishCatch.Info info) {
-		Species sp = info.kind();
-		EntityType<?> type = sp == null ? null : typeOf(sp);
-		if (type == null) {
-			return false;
-		}
-		Entity e = type.create(level, EntitySpawnReason.BUCKET);
+		Entity e = make(level, Vec3.atBottomCenterOf(pos).add(0.0, 0.3, 0.0), info);
 		if (e == null) {
 			return false;
 		}
-		e.snapTo(pos.getX() + 0.5, pos.getY() + 0.3, pos.getZ() + 0.5, level.getRandom().nextFloat() * 360.0F, 0.0F);
+		level.addFreshEntity(e);
+		level.sendParticles(ParticleTypes.BUBBLE, e.getX(), e.getY(), e.getZ(), 10, 0.2, 0.1, 0.2, 0.05);
+		if (e instanceof WildFish fish && fish.legend()) {
+			FishLegends.released(level, fish);
+		}
+		return true;
+	}
+
+	/** The live fish {@code info} tells of, at {@code at}, not yet in the world; null if there's no live kind to make. */
+	static @Nullable Entity make(ServerLevel level, Vec3 at, FishCatch.Info info) {
+		Species sp = info.kind();
+		EntityType<?> type = sp == null ? null : typeOf(sp);
+		Entity e = type == null ? null : type.create(level, EntitySpawnReason.BUCKET);
+		if (e == null) {
+			return null;
+		}
+		e.snapTo(at.x, at.y, at.z, level.getRandom().nextFloat() * 360.0F, 0.0F);
 		if (e instanceof WildFish fish) {
 			if (!info.legend().isEmpty()) {
 				fish.makeLegend(info.legend(), info.kg());
@@ -109,12 +126,7 @@ public final class CatchRelease {
 				fish.setFromBucket(true);
 			}
 		}
-		level.addFreshEntity(e);
-		level.sendParticles(ParticleTypes.BUBBLE, e.getX(), e.getY(), e.getZ(), 10, 0.2, 0.1, 0.2, 0.05);
-		if (e instanceof WildFish fish && fish.legend()) {
-			FishLegends.released(level, fish);
-		}
-		return true;
+		return e;
 	}
 
 	/** The live entity for {@code sp}: ours, the skipjack, or vanilla's own fish. */

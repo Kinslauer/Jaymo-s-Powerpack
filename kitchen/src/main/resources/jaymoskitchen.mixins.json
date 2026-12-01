@@ -13,6 +13,7 @@
 		"BlockMixin",
 		"CakeDessertMixin",
 		"CampfireComfortMixin",
+		"CampfireCookingAccessor",
 		"ChickenMixin",
 		"CraftingMenuMixin",
 		"CraftingOperationAccessor",
