@@ -1064,7 +1064,7 @@ public final class Trees {
 			BlockPos at = grow.poll();
 			for (Direction d : Direction.values()) {
 				BlockPos n = at.relative(d);
-				if (!looked.add(n)) {
+				if (!looked.add(n) || !Loaded.made(level, n)) {
 					continue;
 				}
 				BlockState s = level.getBlockState(n);
@@ -1273,8 +1273,10 @@ public final class Trees {
 	 */
 	private static boolean heldElsewhere(ServerLevel level, BlockPos leaf, Set<BlockPos> felled) {
 		int ours = Integer.MAX_VALUE, theirs = Integer.MAX_VALUE;
+		// (land still being made is read as holding no wood: reading it would make the server wait for it)
+		boolean made = Loaded.made(level, leaf.offset(-3, 0, -3), leaf.offset(3, 0, 3));
 		for (BlockPos q : BlockPos.betweenClosed(leaf.offset(-3, -3, -3), leaf.offset(3, 3, 3))) {
-			if (!level.getBlockState(q).is(BlockTags.LOGS)) {
+			if (!made && !Loaded.made(level, q) || !level.getBlockState(q).is(BlockTags.LOGS)) {
 				continue;
 			}
 			int d = Math.abs(q.getX() - leaf.getX()) + Math.abs(q.getY() - leaf.getY()) + Math.abs(q.getZ() - leaf.getZ());

@@ -1,24 +1,33 @@
 package com.jaymoskingdoms;
 
-import com.mojang.datafixers.util.Pair;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeSet;
+import java.util.concurrent.ConcurrentHashMap;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import org.jspecify.annotations.Nullable;
 
@@ -31,7 +40,8 @@ import org.jspecify.annotations.Nullable;
  * {@link EpicTowns#foundFar} does for a story kingdom, and a kingdom is founded in each ({@link KingdomEvents#foundIn}),
  * until every land holds {@link #PER_LAND} kingdoms or none of its towns is left within {@link #RINGS} village spacings.
  * The ticket lapses once the town is founded or passed over, so its land then rests like any other unvisited land.
- * Which lands are done is read from the kingdoms that stand (the land round each seat), so nothing is saved.
+ * Which lands are done is read from the kingdoms that stand (the land round each seat); those with no town left are
+ * saved ({@link Saved}), so a restart doesn't look through them all again.
  */
 public final class TownWakes {
 	/** Kingdoms each land should hold before its towns are left to be found by players. */
@@ -58,16 +68,30 @@ public final class TownWakes {
 	private record Waiting(String town, ChunkPos chunk, long since) {
 	}
 
-	/**
-	 * The search for the next land's nearest town, done a little each step ({@link #SEARCH_NANOS}): in one go it held the
-	 * server thread past its watchdog (crash 2026-11-29 20:17, Steam Deck: each spot still in the village draw is laid out
-	 * whole to see which town wins it). Null: none under way.
-	 */
+	/** The search for the next land's nearest town, on a background thread ({@link TownSearch}). Null: none under way. */
 	private static @Nullable Searching searching;
-	/** How long each step may look for the next town (nanoseconds; at least one spot a step). */
-	static final long SEARCH_NANOS = 15_000_000L;
+	/** Each spot's winning village, found by this session's searches (the five lands' towns share their spots). */
+	private static Map<Long, Optional<Holder<Structure>>> winners = new ConcurrentHashMap<>();
+	/** Lands whose search can't be taken as final: a spot was passed over for a reason that may not hold next time. */
+	private static final Set<String> UNSURE = new HashSet<>();
+	/** Whether {@link #SAVED} has been read this session. */
+	private static boolean read;
 
-	private record Searching(String town, Scout.Search search) {
+	/**
+	 * What the searches found for good, kept with the world: the lands with nothing left (and how many kingdoms each held
+	 * then: one fallen since, and it's looked through again) and the start chunks where no such town stands. Only for the
+	 * same {@link #draw}: another set of villages, spawn or reach, and it's all looked through afresh.
+	 */
+	private record Saved(String draw, Map<String, Integer> lands, List<Long> passed) {
+		static final Codec<Saved> CODEC = RecordCodecBuilder.create(i -> i.group(
+			Codec.STRING.fieldOf("draw").forGetter(Saved::draw),
+			Codec.unboundedMap(Codec.STRING, Codec.INT).fieldOf("lands").forGetter(Saved::lands),
+			Codec.LONG.listOf().fieldOf("passed").forGetter(Saved::passed)).apply(i, Saved::new));
+	}
+
+	private static final AttachmentType<Saved> SAVED = AttachmentRegistry.create(JaymosKingdoms.id("town_wakes"), b -> b.persistent(Saved.CODEC));
+
+	private record Searching(String town, TownSearch search) {
 	}
 
 	private TownWakes() {
@@ -78,10 +102,16 @@ public final class TownWakes {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			PASSED.clear();
 			EXHAUSTED.clear();
+			UNSURE.clear();
+			read = false;
 			waiting = null;
 			starts = null;
-			searching = null;
+			stopSearch();
+			// (a new map: a search still at its last spot writes into the old one)
+			winners = new ConcurrentHashMap<>();
 		});
+		// (told to stop before the server waits for its background work)
+		ServerLifecycleEvents.SERVER_STOPPING.register(server -> stopSearch());
 	}
 
 	private static void tick(MinecraftServer server) {
@@ -92,33 +122,50 @@ public final class TownWakes {
 		if (!level.structureManager().shouldGenerateStructures()) {
 			return;
 		}
+		if (!read) {
+			read = true;
+			readSaved(level);
+		}
 		if (waiting == null) {
 			String town = nextLand(level);
 			if (town == null) {
-				searching = null;
+				stopSearch();
 				return;
 			}
 			if (searching == null || !searching.town().equals(town)) {
-				Scout.Search search = search(level, town);
-				if (search == null) {
+				stopSearch();
+				Optional<Holder.Reference<Structure>> structure = structure(level, town);
+				if (structure.isEmpty()) {
 					EXHAUSTED.add(town);
 					return;
 				}
-				searching = new Searching(town, search);
+				searching = new Searching(town, new TownSearch(level, structure.get(), ChunkPos.containing(level.getRespawnData().pos()), RINGS,
+					Set.copyOf(PASSED), winners));
 			}
-			if (!searching.search().advance(SEARCH_NANOS)) {
-				// (more to look at next step)
+			TownSearch search = searching.search();
+			if (!search.done()) {
 				return;
 			}
-			Pair<BlockPos, Holder<Structure>> next = searching.search().result();
 			searching = null;
-			if (next == null) {
-				JaymosKingdoms.LOGGER.info("No {} left within {} spacings of spawn to raise a kingdom in", town, RINGS);
+			if (search.failed()) {
+				JaymosKingdoms.LOGGER.error("The search for a {} to raise a kingdom in broke off", town, search.error());
 				EXHAUSTED.add(town);
 				return;
 			}
-			waiting = new Waiting(town, ChunkPos.containing(next.getFirst()), level.getGameTime());
-			JaymosKingdoms.LOGGER.info("Waking the {} at {} into a kingdom", town, next.getFirst());
+			ChunkPos next = search.found();
+			if (next == null) {
+				JaymosKingdoms.LOGGER.info("No {} left within {} spacings of spawn to raise a kingdom in", town, RINGS);
+				EXHAUSTED.add(town);
+				if (!UNSURE.contains(town)) {
+					Saved was = saved(level);
+					Map<String, Integer> lands = new HashMap<>(was.lands());
+					lands.put(town, kingdoms(level, town));
+					level.setAttached(SAVED, new Saved(was.draw(), Map.copyOf(lands), was.passed()));
+				}
+				return;
+			}
+			waiting = new Waiting(town, next, level.getGameTime());
+			JaymosKingdoms.LOGGER.info("Waking the {} at chunk {} into a kingdom", town, next);
 		}
 		step(level, waiting);
 	}
@@ -144,14 +191,47 @@ public final class TownWakes {
 		return n;
 	}
 
-	/** A search for the nearest start of {@code town} round the world's spawn not founded in or passed over yet (null: no such town). */
-	private static Scout.@Nullable Search search(ServerLevel level, String town) {
-		Optional<Holder.Reference<Structure>> structure = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(Identifier.parse(town));
-		if (structure.isEmpty()) {
-			return null;
+	private static Optional<Holder.Reference<Structure>> structure(ServerLevel level, String town) {
+		return level.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(Identifier.parse(town));
+	}
+
+	private static void stopSearch() {
+		if (searching != null) {
+			searching.search().cancel();
+			searching = null;
 		}
-		BlockPos spawn = level.getRespawnData().pos();
-		return Scout.search(level, HolderSet.direct(List.of(structure.get())), spawn, RINGS, chunk -> PASSED.contains(chunk.pack()));
+	}
+
+	/** What a search's answers hang on: the seed, the spawn, the reach, and every structure drawn at the towns' spots. */
+	private static String draw(ServerLevel level) {
+		ChunkGeneratorStructureState state = Stacked.overworldGround(level).structures();
+		Set<String> parts = new TreeSet<>();
+		for (Holder<StructureSet> set : state.possibleStructureSets()) {
+			List<StructureSet.StructureSelectionEntry> entries = set.value().structures();
+			if (entries.stream().anyMatch(e -> SharedPools.epicTown(e.structure()))) {
+				for (StructureSet.StructureSelectionEntry e : entries) {
+					parts.add(e.structure().unwrapKey().map(k -> k.identifier().toString()).orElse("?") + "=" + e.weight());
+				}
+			}
+		}
+		return state.getLevelSeed() + " " + level.getRespawnData().pos().toShortString() + " " + RINGS + " " + parts.hashCode();
+	}
+
+	/** What's kept with the world, or an empty one if its draw isn't today's. */
+	private static Saved saved(ServerLevel level) {
+		String draw = draw(level);
+		Saved s = level.getAttached(SAVED);
+		return s != null && s.draw().equals(draw) ? s : new Saved(draw, Map.of(), List.of());
+	}
+
+	private static void readSaved(ServerLevel level) {
+		Saved s = saved(level);
+		PASSED.addAll(s.passed());
+		s.lands().forEach((town, held) -> {
+			if (kingdoms(level, town) >= held) {
+				EXHAUSTED.add(town);
+			}
+		});
 	}
 
 	/** Its land made a step further; once it stands whole, the kingdom is founded or the town passed over. */
@@ -160,7 +240,7 @@ public final class TownWakes {
 			pass(w, "its land was not made in time");
 			return;
 		}
-		Optional<Holder.Reference<Structure>> wanted = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(Identifier.parse(w.town()));
+		Optional<Holder.Reference<Structure>> wanted = structure(level, w.town());
 		if (starts == null) {
 			starts = PoolPick.starts(level, w.chunk());
 		}
@@ -170,7 +250,7 @@ public final class TownWakes {
 		net.minecraft.world.level.chunk.ChunkAccess startsChunk = starts.join().orElse(null);
 		if (startsChunk != null && wanted.map(s -> startsChunk.getStartForStructure(s.value())).filter(StructureStart::isValid).isEmpty()) {
 			// another village won the spot: its land isn't made for nothing
-			pass(w, "no town started there");
+			passForGood(level, w, "no town started there");
 			return;
 		}
 		level.getChunkSource().addTicketWithRadius(WAKE, w.chunk(), LAND);
@@ -180,11 +260,11 @@ public final class TownWakes {
 		}
 		StructureStart start = wanted.map(s -> level.structureManager().getStartForStructure(s.value(), chunk)).orElse(null);
 		if (start == null || !start.isValid()) {
-			pass(w, "no town started there");
+			passForGood(level, w, "no town started there");
 			return;
 		}
 		if (!EpicTowns.surface(level, start)) {
-			pass(w, "it is not in the Overworld's band");
+			passForGood(level, w, "it is not in the Overworld's band");
 			return;
 		}
 		BoundingBox box = start.getBoundingBox();
@@ -211,7 +291,22 @@ public final class TownWakes {
 		starts = null;
 	}
 
+	/** Passed over for what won't change: kept with the world, so no later start makes its land to find out again. */
+	private static void passForGood(ServerLevel level, Waiting w, String why) {
+		Saved was = saved(level);
+		List<Long> passed = new ArrayList<>(was.passed());
+		passed.add(w.chunk().pack());
+		level.setAttached(SAVED, new Saved(was.draw(), was.lands(), List.copyOf(passed)));
+		drop(w, why);
+	}
+
+	/** Passed over for what may be otherwise at the next start: it's looked at again then. */
 	private static void pass(Waiting w, String why) {
+		UNSURE.add(w.town());
+		drop(w, why);
+	}
+
+	private static void drop(Waiting w, String why) {
 		JaymosKingdoms.LOGGER.info("The {} at chunk {} is not woken: {}", w.town(), w.chunk(), why);
 		PASSED.add(w.chunk().pack());
 		waiting = null;

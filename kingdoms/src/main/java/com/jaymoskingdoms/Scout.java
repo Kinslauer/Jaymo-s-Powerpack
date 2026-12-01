@@ -89,18 +89,12 @@ public final class Scout {
 	private static @Nullable Pair<BlockPos, Holder<Structure>> findHere(ServerLevel level, HolderSet<Structure> wanted, BlockPos from, int rings,
 		Predicate<ChunkPos> skip, boolean requireUnreferenced) {
 		Search search = new Search(level, wanted, from, rings, skip, requireUnreferenced);
-		search.run(Long.MAX_VALUE);
+		search.run();
 		return search.result;
 	}
 
-	/**
-	 * {@link #find(ServerLevel, HolderSet, BlockPos, int, Predicate)} done a little at a time ({@link #advance}), for a search
-	 * run on the server's tick. Each spot still in a village pool's draw is laid out in full to see which town wins it
-	 * ({@link PoolPick#winner}), every piece's ground sampled, and a ring of eight spacings holds 289 spots: done in one
-	 * go, the town waking's search held the server thread past its 60 s watchdog (crash 2026-11-29 20:17, Steam Deck).
-	 * Spread over ticks it gives the same answer: the spots are taken nearest first, and the search stops at the first hit.
-	 */
-	public static final class Search {
+	/** One {@link #find}: its spots taken nearest first, ending at the first hit. */
+	private static final class Search {
 		private final ServerLevel level;
 		private final HolderSet<Structure> wanted;
 		private final BlockPos from;
@@ -110,8 +104,6 @@ public final class Scout {
 		private @Nullable List<Spot> spots;
 		private Stacked.@Nullable Ground ground;
 		private net.minecraft.world.level.biome.Climate.@Nullable Sampler climate;
-		private int next;
-		private boolean done;
 		private @Nullable Pair<BlockPos, Holder<Structure>> result;
 
 		private Search(ServerLevel level, HolderSet<Structure> wanted, BlockPos from, int rings, Predicate<ChunkPos> skip, boolean requireUnreferenced) {
@@ -123,49 +115,15 @@ public final class Scout {
 			this.requireUnreferenced = requireUnreferenced;
 		}
 
-		/** Whether it has finished: found ({@link #result}) or looked everywhere. */
-		public boolean done() {
-			return this.done;
-		}
-
-		/** What it found, once {@link #done}: the start's place and which structure, or null for none. */
-		public @Nullable Pair<BlockPos, Holder<Structure>> result() {
-			return this.result;
-		}
-
-		/**
-		 * Looks at spots for about {@code budgetNanos} (at least one spot, which may take longer: a single draw is laid out
-		 * whole), in the Overworld's band of a One Dimension world as {@link #find} does. True once it's {@link #done}.
-		 */
-		public boolean advance(long budgetNanos) {
-			if (this.done) {
-				return true;
-			}
-			Stacked.searchingOverworld(this.level, () -> {
-				run(budgetNanos);
-				return null;
-			});
-			return this.done;
-		}
-
-		private void run(long budgetNanos) {
-			long start = System.nanoTime();
-			if (this.spots == null && !prepare()) {
-				this.done = true;
+		private void run() {
+			if (!prepare()) {
 				return;
 			}
-			List<Spot> all = this.spots;
-			while (this.next < all.size()) {
-				Spot spot = all.get(this.next++);
+			for (Spot spot : this.spots) {
 				if (test(spot)) {
-					this.done = true;
-					return;
-				}
-				if (System.nanoTime() - start >= budgetNanos) {
 					return;
 				}
 			}
-			this.done = true;
 		}
 
 		/** The spots to look at, nearest first. False if there are none (no structures here, or none of these placed by spacing). */
@@ -270,11 +228,6 @@ public final class Scout {
 			}
 			return false;
 		}
-	}
-
-	/** A search for {@link #find}'s answer, to be done a little at a time on the server's tick ({@link Search#advance}). */
-	public static Search search(ServerLevel level, HolderSet<Structure> wanted, BlockPos from, int rings, Predicate<ChunkPos> skip) {
-		return new Search(level, wanted, from, rings, skip, false);
 	}
 
 	/** Whether {@code structure} is placed underground, where the biome at the surface says nothing about its start. */

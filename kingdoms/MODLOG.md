@@ -19122,3 +19122,10 @@ Factions now belong to a people — Human, Nonhuman, Bandit, Pirate, Greenskin, 
 - **Captives**: camps, dungeons and ruins put nobody in chains on a settlement's ground, and nobody is taken from a settlement within 200 blocks; shallow graves and cellars are dug 200-320 blocks out. Any already held on a settlement's ground are let go. Stolen rulers, haven children and those in a taker's locked cellar stay held; a cellar's first captive is from another town. `Captives`, `Doubles`, `Haunts`, `TakersCellar`.
 - **Pathing**: villagers going home or to work, and our folk out of a fight, open the way where their path gives out: break a wall up to two thick, set a step, lay a plank. Built blocks are put back after (left open the third time); nothing near a player's blocks is touched. Villagers shelter only where they can walk to. New `WayClear`; `Unstick`, `TakeCover`.
 - Built; not played. Captives in a taker's cellar dug before this have no mark and are let go like the rest.
+
+## 0.14.73 (2026-12-01): The server no longer stops while it looks for towns to wake, or waits for land being made (#2445)
+
+- **Waking towns into kingdoms**: the search for each land's next town runs on a background thread. Laying out one village spot can't be left half done, so on the server's tick it stopped the game however small its share; on the Deck it was running through stalls of 20 s and more. The lands with no town left, and the spots where no such town starts, are saved with the world, so a restart doesn't look through them all again (a changed set of villages, spawn or seed starts afresh). New `TownSearch`; `TownWakes`; `Scout` (its sliced search is gone).
+- **Lightning, falling trees**: the look for a lightning rod, and for the leaves and bee nests of wood coming down, leaves out land still being made. `Storms`, `Trees`, `FallingTree`.
+- A land an already made town stands in is told by the seed's draw alone now, not by what's stored in the chunk.
+- Built; not played. Stalls measured on the Deck 2026-11-30 (flight recorder), not measured again with this.
