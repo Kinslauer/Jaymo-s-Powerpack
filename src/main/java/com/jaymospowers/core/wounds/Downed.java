@@ -1018,6 +1018,8 @@ public final class Downed {
 			mob.getNavigation().stop();
 		}
 		if (entity instanceof ServerPlayer player) {
+			// (Andy, 2026-12-01) down on their back or on their face, by chance
+			DownedTurn.fell(level, player);
 			// whatever they carried falls from their arms
 			Carry.slip(player);
 			player.setSprinting(false);
@@ -1064,9 +1066,11 @@ public final class Downed {
 			if (speed != null) {
 				speed.removeModifier(SLOW_ID);
 			}
+			DownedTurn.forget(player);
 			if (was) {
-				// (the crawl was the downed state's; they get up off the ground)
+				// (the crawl was the downed state's, on the back or the belly; they get up off the ground)
 				player.removeAttached(Crawl.CRAWLING);
+				player.removeAttached(Crawl.SUPINE);
 			}
 		}
 	}
@@ -1558,6 +1562,10 @@ public final class Downed {
 		} else if (!player.hasAttached(Crawl.CRAWLING) && Crawl.canCrawl(player)) {
 			player.setAttached(Crawl.CRAWLING, true);
 		}
+		if (Carry.isDragged(player) && !player.hasAttached(Crawl.SUPINE)) {
+			// dragged by the shoulder on their back, they're left lying on it
+			player.setAttached(Crawl.SUPINE, true);
+		}
 		// (Andy, 2026-11-19) crawled into a wall, they sit up against it ({@link DownedLie#crawlInto})
 		DownedLie.crawlInto(player);
 		player.setSprinting(false);
@@ -1575,12 +1583,14 @@ public final class Downed {
 			// (in the coma: no giving up and no mashing; a hold of sneak wakes them once they're ready, BleedComa)
 			GIVING_UP.remove(player.getUUID());
 			MASH_HELD.remove(player.getUUID());
+			DownedTurn.reset(player);
 			return;
 		}
 		Long knocked = player.getAttached(KNOCKED);
 		if (knocked != null) {
 			// (0.14.4) knocked out, not dying: nothing to give up, they'll come round
 			GIVING_UP.remove(player.getUUID());
+			DownedTurn.reset(player);
 			if (Mortality.lying(player)) {
 				// (0.21.7) left for dead where they fell: sneak held is coming to by themselves, not mashing
 				MASH_HELD.remove(player.getUUID());
@@ -1613,23 +1623,25 @@ public final class Downed {
 		}
 		MASH_HELD.remove(player.getUUID());
 		MASH_LENGTH.remove(player.getUUID());
+		// (Andy, 2026-12-01) a tap of sneak rolls them over (DownedTurn); held past the tap, it's the getting up or the giving up
+		boolean held = DownedTurn.held(level, player, now, DownedTurn.canTurn(player, out));
 		// (0.18.5) not too wounded: sneak gets them up instead (carried or adrift, they can't)
 		// (Andy, 2026-11-16) sat against a wall, the wall gets even the too wounded up, slower
 		if (!out && (!tooHurt(player) || DownedLie.satAgainst(player)) && !Dismember.halved(player) && !Carry.isCarried(player) && !adrift(player)) {
-			rise(level, player, now);
+			rise(level, player, now, held);
 			return;
 		}
 		stopRising(player);
 		// giving up: sneak held (server side, from the player's input). (0.21.39) Let go, the bar stays where it is (Andy:
 		// "every meter should work this way"); it's only emptied when they're up again or gone
-		boolean sneaking = player.isShiftKeyDown();
-		int held = sneaking ? GIVING_UP.merge(player.getUUID(), 1, Integer::sum) : GIVING_UP.getOrDefault(player.getUUID(), 0);
-		if (held >= GIVE_UP_TICKS) {
+		boolean sneaking = held;
+		int givingUp = sneaking ? GIVING_UP.merge(player.getUUID(), 1, Integer::sum) : GIVING_UP.getOrDefault(player.getUUID(), 0);
+		if (givingUp >= GIVE_UP_TICKS) {
 			GIVING_UP.remove(player.getUUID());
 			finish(level, player);
 			return;
 		}
-		if (sneaking ? held % 2 == 0 : now % HINT_TICKS == 0) {
+		if (sneaking ? givingUp % 2 == 0 : now % HINT_TICKS == 0) {
 			// (0.18.68) why they can't get up: the part at red, or being carried or in the water
 			BodyPart blocking = blocksRise(player);
 			Component message = out ? Component.translatable("message.jaymospowers.downed.give_up_out")
@@ -1638,8 +1650,8 @@ public final class Downed {
 				: blocking != null ? Component.translatable(feet(player, "message.jaymospowers.downed.give_up_hurt"), blocking.displayName())
 				: Component.translatable("message.jaymospowers.downed.give_up");
 			player.sendOverlayMessage(message.copy().withStyle(sneaking ? ChatFormatting.RED : ChatFormatting.GRAY));
-			if (held > 0) {
-				HudBar.hold(player, "give_up", held / (float) GIVE_UP_TICKS, HudBar.DARK_RED, Component.translatable("bar.jaymospowers.give_up"), true);
+			if (givingUp > 0) {
+				HudBar.hold(player, "give_up", givingUp / (float) GIVE_UP_TICKS, HudBar.DARK_RED, Component.translatable("bar.jaymospowers.give_up"), true);
 			}
 		}
 	}
@@ -1650,10 +1662,11 @@ public final class Downed {
 	 * the meter because the animation would break if not"): let go part way up and they drop back to the ground (the
 	 * client draws the fall, {@code CrawlPose}), and the next hold starts from the ground.
 	 */
-	private static void rise(ServerLevel level, ServerPlayer player, long now) {
+	private static void rise(ServerLevel level, ServerPlayer player, long now, boolean held) {
 		Rise r = RISES.get(player.getUUID());
 		// (Andy, 2026-11-26: an execution should finish) pinned under an executioner's blow, they can't get up either
-		if (!player.isShiftKeyDown() || MobExecutions.pinned(player)) {
+		// ((Andy, 2026-12-01) sneak counts as held only past a tap, which rolls them over: DownedTurn)
+		if (!held || MobExecutions.pinned(player)) {
 			if (r != null && r.ticks > 0 && !r.knocked && !DownedLie.satAgainst(player)) {
 				// (0.21.39) the body drops back down (up a wall, it slides back down it instead); it lands (the thud and the dust) as the drawing does
 				SINKING.put(player.getUUID(), now + SINK_TICKS);
@@ -1676,6 +1689,10 @@ public final class Downed {
 			return;
 		}
 		SINKING.remove(player.getUUID());
+		if (r == null && !DownedTurn.readyToRise(level, player, now)) {
+			// (Andy, 2026-12-01) on their back: over onto the belly first, then the push up
+			return;
+		}
 		if (r == null) {
 			r = new Rise();
 			RISES.put(player.getUUID(), r);
