@@ -13,7 +13,9 @@ abstract class StanceScrollMixin {
 	@Inject(method = "onScroll", at = @At("HEAD"), cancellable = true)
 	private void jaymospowers$stanceScroll(long window, double xOffset, double yOffset, CallbackInfo ci) {
 		// aiming down a gun's sights, the wheel is the scope's zoom (GunHandling), before the stances or the hotbar
-		if (com.jaymospowers.client.armory.GunHandling.scroll(yOffset) || StanceScroll.scroll(yOffset)) {
+		// with the guard key held, the wheel steps the guard's stance (GuardLineScroll), before anything else
+		if (com.jaymospowers.client.combat.GuardLineScroll.scroll(yOffset) || com.jaymospowers.client.armory.GunHandling.scroll(yOffset)
+			|| StanceScroll.scroll(yOffset)) {
 			ci.cancel();
 		}
 	}

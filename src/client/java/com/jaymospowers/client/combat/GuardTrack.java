@@ -21,6 +21,9 @@ public final class GuardTrack {
 	/** Turning: how much of a degree's turn carries into the blade (view units, and degrees of turn), the most it goes, and how fast it settles (a share a second). */
 	static final float TURN_MOVE = 0.004F, TURN_ANGLE = 0.35F, TURN_MOST = 0.12F, TURN_ANGLE_MOST = 18.0F, SETTLE = 9.0F;
 
+	/** (Guard stances) A high or low stance: how far up or down the view the guard sits, how much flatter or steeper, and how much of the look's follow it keeps. */
+	static final float STANCE_RISE = 0.14F, STANCE_TILT = 22.0F, STANCE_LOOK = 0.3F;
+
 	private static float lastYaw = Float.NaN, lastPitch, leadX, leadY;
 	private static long lastNanos;
 
@@ -57,8 +60,17 @@ public final class GuardTrack {
 			leadY *= keep;
 		}
 		float look = Mth.clamp(pitch / LOOK_FULL, -1.0F, 1.0F);
+		int stance = com.jaymospowers.combat.GuardStances.stance(player);
+		float baseY = 0.0F, baseTilt = 0.0F;
+		if (stance != com.jaymospowers.combat.GuardStances.MID) {
+			// (guard stances) held on its line: high up and laid flat over the head, low down and steep across the legs; the
+			// look only tips it within that line (further along it, or a little back toward the middle)
+			baseY = stance * STANCE_RISE;
+			baseTilt = -stance * STANCE_TILT;
+			look *= STANCE_LOOK;
+		}
 		float x = Mth.clamp(leadX * TURN_MOVE, -TURN_MOST, TURN_MOST);
-		float y = -look * LOOK_RISE - Mth.clamp(leadY * TURN_MOVE, -TURN_MOST, TURN_MOST);
-		return new float[] {x, y, -leadX * TURN_ANGLE, look * LOOK_TILT - leadY * TURN_ANGLE};
+		float y = baseY - look * LOOK_RISE - Mth.clamp(leadY * TURN_MOVE, -TURN_MOST, TURN_MOST);
+		return new float[] {x, y, -leadX * TURN_ANGLE, baseTilt + look * LOOK_TILT - leadY * TURN_ANGLE};
 	}
 }

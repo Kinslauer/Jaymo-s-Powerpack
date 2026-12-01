@@ -5,6 +5,7 @@ import com.jaymospowers.client.PoseTakeover;
 import com.jaymospowers.client.power.wind.CombatAnimCompat;
 import com.jaymospowers.combat.Armed;
 import com.jaymospowers.combat.Guard;
+import com.jaymospowers.combat.GuardStances;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.Model;
@@ -61,11 +62,13 @@ public final class ParryPose {
 	 * What's on a render state: whose it is (entity id), which arm guards, the line met ({@link Armed#HIGH}...; -1: only
 	 * held up), how long ago (ticks; -1: nothing lately) and whether that was a parry.
 	 */
-	public record Parry(int id, boolean right, int line, float since, boolean parried, boolean dual, boolean claw) {
+	public record Parry(int id, boolean right, int line, float since, boolean parried, boolean dual, boolean claw, int stance) {
 	}
 
 	/** How far up or down the eyes look (degrees) for the held guard to go all the way it follows, and how far toward the high or low line that is. */
 	static final float LOOK_FULL = 60.0F, LOOK_SHARE = 0.75F;
+	/** (Guard stances) How far toward its line a high or low stance holds the guard, and how much of the look's follow it keeps (only within the line). */
+	static final float STANCE_SHARE = 0.85F, STANCE_LOOK = 0.15F;
 
 	private static float[] mixed(float[] from, float[] to, float t) {
 		float[] out = new float[from.length];
@@ -105,7 +108,7 @@ public final class ParryPose {
 			right = !right;
 		}
 		return new Parry(entity.getId(), right, lately ? met.line() : -1, lately ? since : -1.0F, lately && met.parried(), Armed.dual(entity),
-			up && com.jaymospowers.power.arsenal.GlassGauntlet.clawed(entity.getUseItem()));
+			up && com.jaymospowers.power.arsenal.GlassGauntlet.clawed(entity.getUseItem()), GuardStances.stance(entity));
 	}
 
 	/** Right after a model is animated (for the layers, and as each model is drawn). */
@@ -146,7 +149,14 @@ public final class ParryPose {
 			default -> {
 				arms = parry.claw() ? CLAW : GUARD;
 				hips = parry.claw() ? CLAW_HIPS : GUARD_HIPS;
-				if (!parry.claw()) {
+				if (!parry.claw() && parry.stance() != GuardStances.MID) {
+					// (guard stances) held on its line, the look only tips it a little further along it
+					boolean high = parry.stance() == GuardStances.HIGH;
+					float look = Mth.clamp(state.xRot / LOOK_FULL, -1.0F, 1.0F) * (high ? -1.0F : 1.0F);
+					float t = Mth.clamp(STANCE_SHARE + look * STANCE_LOOK, 0.0F, 1.0F);
+					arms = mixed(arms, high ? HIGH : LOW, t);
+					hips = mixed(hips, high ? HIGH_HIPS : LOW_HIPS, t);
+				} else if (!parry.claw()) {
 					// (Andy, 2026-12-01: "the blade to track within the camera for blocking") held up, the guard follows the
 					// eyes: raised toward the high line looking up, dropped toward the low line looking down
 					float look = Mth.clamp(state.xRot / LOOK_FULL, -1.0F, 1.0F);

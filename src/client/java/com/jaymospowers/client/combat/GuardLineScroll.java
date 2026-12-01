@@ -1,0 +1,52 @@
+package com.jaymospowers.client.combat;
+
+import com.jaymospowers.combat.GuardKey;
+import com.jaymospowers.combat.GuardStances;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+
+/**
+ * The guard's stance on this side ({@link GuardStances}; Andy, 2026-12-01: "stances should be accessed with F and scroll
+ * up for high, down for middle, so you can still scroll and target limbs"). With the guard key held and something in
+ * hand that guards, a notch up raises the guard a line (low, middle, high) and a notch down lowers it; the wheel is the
+ * stance's then, not the hotbar's or the lock-on's. Without the key the wheel works as it always has. The stance shows
+ * over the hotbar as it changes, and on the guard itself.
+ */
+public final class GuardLineScroll {
+	/** The wheel turned so far toward the next notch (a trackpad scrolls in small bits). */
+	private static double wheel;
+
+	private GuardLineScroll() {
+	}
+
+	/** From {@code StanceScrollMixin}: the wheel turned. True if the guard's stance took it. */
+	public static boolean scroll(double amount) {
+		Minecraft minecraft = Minecraft.getInstance();
+		LocalPlayer player = minecraft.player;
+		if (amount == 0.0 || player == null || minecraft.gui.screen() != null || !GuardKeyClient.down() || !GuardKey.guards(player)
+			|| GuardKeyClient.powerOwns(player) || !ClientPlayNetworking.canSend(GuardStances.Step.TYPE)) {
+			wheel = 0.0;
+			return false;
+		}
+		wheel += amount;
+		if (Math.abs(wheel) < 1.0) {
+			return true;
+		}
+		int step = wheel > 0.0 ? 1 : -1;
+		wheel = 0.0;
+		int from = GuardStances.stance(player);
+		int to = Math.clamp(from + step, GuardStances.LOW, GuardStances.HIGH);
+		if (to != from) {
+			// told the server, and set here at once so the guard and the swings follow without waiting for the sync
+			ClientPlayNetworking.send(new GuardStances.Step(to));
+			GuardStances.set(player, to);
+			player.playSound(SoundEvents.ARMOR_EQUIP_GENERIC.value(), 0.4F, to == GuardStances.HIGH ? 1.4F : to == GuardStances.LOW ? 0.8F : 1.1F);
+		}
+		String name = to == GuardStances.HIGH ? "high" : to == GuardStances.LOW ? "low" : "middle";
+		player.sendOverlayMessage(Component.translatable("message.jaymospowers.guard_stance." + name));
+		return true;
+	}
+}

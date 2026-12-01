@@ -1,4 +1,7 @@
 {
 	"key.jaymospowers.dodge": "Dodge",
-	"key.jaymospowers.guard": "Guard / counter"
+	"key.jaymospowers.guard": "Guard / counter",
+	"message.jaymospowers.guard_stance.high": "▲ High guard",
+	"message.jaymospowers.guard_stance.middle": "◆ Middle guard",
+	"message.jaymospowers.guard_stance.low": "▼ Low guard"
 }

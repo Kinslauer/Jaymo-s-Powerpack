@@ -131,8 +131,16 @@ public final class AttackTells {
 	public static final ParticleType<Glint> GLINT_CORE = Registry.register(BuiltInRegistries.PARTICLE_TYPE, JaymosPowers.id("tell_glint_core"),
 		FabricParticleTypes.complex(true, Glint.CODEC, Glint.STREAM_CODEC));
 
-	private record Pending(LivingEntity target, long hitAt, boolean heavy) {
+	/** A blow on its way: on {@code line} ({@link GuardStances}), switched to {@code feintTo} at {@code feintAt} (-1: no feint). */
+	private record Pending(LivingEntity target, long hitAt, boolean heavy, int line, long feintAt, int feintTo) {
+		Pending(LivingEntity target, long hitAt, boolean heavy) {
+			this(target, hitAt, heavy, GuardStances.MID, -1L, GuardStances.MID);
+		}
 	}
+
+	/** A line's mark beside the glint: this many motes, this far apart (blocks), this far from the star. */
+	static final int MARK_MOTES = 4;
+	static final double MARK_STEP = 0.12, MARK_FROM = 0.22;
 
 	private static final Map<Mob, Pending> PENDING = new IdentityHashMap<>();
 
@@ -172,9 +180,20 @@ public final class AttackTells {
 		}
 		boolean heavy = quick <= 0 && red(mob);
 		int windup = quick > 0 ? quick : heavy ? HEAVY_WINDUP : WINDUP;
-		tell(level, mob, heavy, windup);
+		long hitAt = level.getGameTime() + windup;
+		if (living instanceof net.minecraft.world.entity.player.Player) {
+			// (guard stances) the blow comes on a line, shown by the glint; a veteran may show one and switch halfway
+			int line = GuardStances.pick(mob, living);
+			boolean feint = quick <= 0 && GuardStances.veteran(mob) && mob.getRandom().nextFloat() < GuardStances.FEINT_CHANCE;
+			glint(level, lineAt(mob, line), heavy, windup);
+			mark(level, lineAt(mob, line), line, heavy ? HEAVY_TELL_COLOR : TELL_COLOR);
+			PENDING.put(mob, new Pending(living, hitAt, heavy, line, feint ? hitAt - windup / 2 : -1L,
+				feint ? GuardStances.feintTo(mob, living, line) : line));
+		} else {
+			tell(level, mob, heavy, windup);
+			PENDING.put(mob, new Pending(living, hitAt, heavy));
+		}
 		IncomingBlows.aimed(mob, living, windup, heavy);
-		PENDING.put(mob, new Pending(living, level.getGameTime() + windup, heavy));
 		if (!Dismember.armless(mob)) {
 			mob.setAggressive(true);
 		}
@@ -244,6 +263,30 @@ public final class AttackTells {
 	/** A yellow tell (a blow that can't be blocked) at {@code mob}, the star held through {@code windup} ticks (0: {@link #WINDUP}). */
 	public static void tellYellow(ServerLevel level, LivingEntity mob, int windup) {
 		yellow(level, tellAt(mob), windup);
+	}
+
+	/** The glint for a blow on {@code line}: up by the head for a high blow, down by the knees for a low one, else as ever. */
+	private static Vec3 lineAt(LivingEntity mob, int line) {
+		Vec3 at = tellAt(mob);
+		if (line == GuardStances.HIGH) {
+			return at.add(0.0, 0.3, 0.0);
+		}
+		if (line == GuardStances.LOW) {
+			return new Vec3(at.x, mob.getY() + mob.getBbHeight() * 0.3, at.z);
+		}
+		return at;
+	}
+
+	/** The line's mark: a short streak of motes above a high glint or below a low one, pointing the way the blow comes. */
+	private static void mark(ServerLevel level, Vec3 at, int line, int color) {
+		if (line == GuardStances.MID) {
+			return;
+		}
+		DustParticleOptions dust = new DustParticleOptions(color, TELL_SIZE * 0.8F);
+		for (int i = 0; i < MARK_MOTES; i++) {
+			double y = at.y + line * (MARK_FROM + i * MARK_STEP);
+			level.sendParticles(dust, at.x, y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
+		}
 	}
 
 	private static Vec3 tellAt(LivingEntity mob) {
@@ -323,6 +366,16 @@ public final class AttackTells {
 				continue;
 			}
 			long now = level.getGameTime();
+			if (now == pending.feintAt()) {
+				// the veteran's feint: the blade turns to another line, and a quick second glint shows where
+				Pending turned = new Pending(pending.target(), pending.hitAt(), pending.heavy(), pending.feintTo(), -1L, pending.feintTo());
+				PENDING.put(mob, turned);
+				Vec3 at = lineAt(mob, turned.line());
+				glint(level, at, turned.heavy(), (int) (turned.hitAt() - now));
+				mark(level, at, turned.line(), turned.heavy() ? HEAVY_TELL_COLOR : TELL_COLOR);
+				level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, mob.getSoundSource(), 0.5F, 1.6F);
+				pending = turned;
+			}
 			if (now < pending.hitAt()) {
 				hold(mob, pending.target(), pending.hitAt() - now);
 				continue;
@@ -338,9 +391,13 @@ public final class AttackTells {
 			if (heavy) {
 				mob.addTag(Guard.UNPARRYABLE_TAG);
 			}
+			if (target instanceof net.minecraft.world.entity.player.Player) {
+				GuardStances.aim(mob, pending.line(), now + 1);
+			}
 			try {
 				mob.doHurtTarget(level, target);
 			} finally {
+				GuardStances.landed(mob);
 				if (heavy) {
 					mob.removeTag(Guard.UNPARRYABLE_TAG);
 				}

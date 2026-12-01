@@ -176,6 +176,60 @@ public final class RegionSwings {
 		return out.toArray(WeaponAttributes.Attack[]::new);
 	}
 
+	/** Whether a swing's animation comes down from above (an overhead, a slam, a downward diagonal), not up from below. */
+	static boolean downward(@Nullable String animation) {
+		String name = animation == null ? "" : animation.toLowerCase(Locale.ROOT);
+		return motion(animation) == Motion.VERTICAL && !name.contains("uppercut");
+	}
+
+	/** Whether a swing's animation rises from below (an uppercut, a rising cut). */
+	static boolean rising(@Nullable String animation) {
+		String name = animation == null ? "" : animation.toLowerCase(Locale.ROOT);
+		return name.contains("uppercut") || name.contains("rising");
+	}
+
+	/**
+	 * (Guard stances, Andy 2026-12-01) The combo from {@code attacks} that {@code stance} throws: the high guard overheads and
+	 * downward diagonals, the low guard rising cuts and sweeps at the legs (its side cuts), the middle guard side cuts and
+	 * thrusts. A swing the line wants that the weapon hasn't got is made from its first attack; a family that can't make
+	 * any of them (a spear high) keeps its combo.
+	 */
+	static WeaponAttributes.Attack[] byStance(WeaponAttributes.Attack[] attacks, Family family, boolean twoHanded, int stance) {
+		List<WeaponAttributes.Attack> out = new ArrayList<>();
+		for (WeaponAttributes.Attack attack : attacks) {
+			String animation = attack.animation();
+			Motion motion = motion(animation);
+			boolean fits = switch (stance) {
+				case GuardStances.HIGH -> downward(animation);
+				case GuardStances.LOW -> rising(animation) || motion == Motion.HORIZONTAL || motion == Motion.SWEEP;
+				default -> motion == Motion.HORIZONTAL || motion == Motion.THRUST || motion == Motion.SWEEP;
+			};
+			if (fits) {
+				out.add(attack);
+			}
+		}
+		if (stance == GuardStances.HIGH && family.can.contains(Motion.VERTICAL)) {
+			for (String animation : twoHanded ? List.of("bettercombat:two_handed_slash_vertical_right", "bettercombat:two_handed_slam",
+				"bettercombat:two_handed_slash_vertical_left") : List.of("bettercombat:one_handed_slam")) {
+				add(out, attacks[0], animation);
+			}
+		} else if (stance == GuardStances.LOW && !twoHanded && family != Family.SPEAR) {
+			add(out, attacks[0], "bettercombat:one_handed_uppercut_right");
+		}
+		return out.isEmpty() ? attacks : out.toArray(WeaponAttributes.Attack[]::new);
+	}
+
+	/** Adds a swing with {@code animation} drawn from {@code base}, unless one with that animation is there already. */
+	private static void add(List<WeaponAttributes.Attack> out, WeaponAttributes.Attack base, String animation) {
+		String bare = animation.substring(animation.indexOf(':') + 1);
+		for (WeaponAttributes.Attack attack : out) {
+			if (attack.animation() != null && attack.animation().substring(attack.animation().indexOf(':') + 1).equals(bare)) {
+				return;
+			}
+		}
+		out.add(made(base, animation, motion(animation)));
+	}
+
 	/** The stock swings from other angles a {@code family} weapon can add to its combo, in the order they're added. */
 	static List<String> directions(Family family, boolean twoHanded) {
 		String one = "bettercombat:one_handed_", two = "bettercombat:two_handed_";
@@ -243,8 +297,8 @@ public final class RegionSwings {
 			return attacks;
 		}
 		if (target == null) {
-			// not locked on: the combo swings from more angles (Andy, 2026-12-01)
-			return varied(attacks, family, weapon.isTwoHanded());
+			// not locked on: the combo swings from more angles (Andy, 2026-12-01), the ones the guard's stance throws
+			return byStance(varied(attacks, family, weapon.isTwoHanded()), family, weapon.isTwoHanded(), GuardStances.stance(player));
 		}
 		Region region = LockOnRegions.fit(target, LockOn.region(player));
 		Set<Motion> allowed = allowed(family, region);
