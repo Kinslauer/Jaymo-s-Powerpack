@@ -27,7 +27,7 @@ import org.jspecify.annotations.Nullable;
  * Hunter's Road, feared and needed (N3). Folk pay a known hunter and keep away from them. How well known a hunter is
  * is a score: each <b>hunt done</b> ({@link #HUNT_KINDS} board work brought back, up to {@link #HUNT_CAP}), each
  * <b>trophy carried</b> (a head, a fang, a gland: {@link #TROPHIES}, up to {@link #TROPHY_CAP}) and a <b>hunter's eyes</b>
- * ({@link HunterLink#eyes}) all count. From {@link #KNOWN} the town knows what you are; from {@link #FEARED} it is afraid.
+ * ({@link HunterLink#eyes}) all count, and so does each step of a <b>mutation</b> ({@link Mutagens}). From {@link #KNOWN} the town knows what you are; from {@link #FEARED} it is afraid.
  * Then, by who is looking:
  * <ul>
  * <li>children run from you ({@link Purists#slink}), and folk mutter ({@link #tick});</li>
@@ -45,6 +45,8 @@ public final class HunterDread {
 	static final java.util.List<String> HUNT_KINDS = java.util.List.of("pack", "elite", "incursion", "contract");
 	/** What each counts for in the score, and the most it can add. */
 	static final int HUNT_WEIGHT = 1, HUNT_CAP = 6, TROPHY_WEIGHT = 1, TROPHY_CAP = 4, EYES_WEIGHT = 3;
+	/** What each step of a mutation ({@link Mutagens}) counts for: a body that has changed is feared (three steps are six). */
+	static final int MUTATION_WEIGHT = 2;
 	/** From this score the town knows a hunter; from this, fears one. */
 	static final int KNOWN = 3, FEARED = 7;
 	/** What a town's warmth for each of its saved hunts takes off its score. */
@@ -109,7 +111,7 @@ public final class HunterDread {
 	/** How known a hunter {@code player} is, before any town's warmth. */
 	static int score(ServerPlayer player) {
 		return Math.min(HUNT_CAP, player.getAttachedOrElse(HUNTS, 0)) * HUNT_WEIGHT + Math.min(TROPHY_CAP, trophies(player)) * TROPHY_WEIGHT
-			+ (HunterLink.eyes(player) ? EYES_WEIGHT : 0);
+			+ (HunterLink.eyes(player) ? EYES_WEIGHT : 0) + Mutagens.step(player) * MUTATION_WEIGHT;
 	}
 
 	/** What the folk of {@code f} see: 0 nothing, 1 a hunter, 2 a hunter to be afraid of. */

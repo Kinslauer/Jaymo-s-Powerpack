@@ -383,6 +383,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		com.jaymoskingdoms.client.spirits.BarrageClient.register();
 		// villagers' heritage looks (MCA's and the folk)
 		VillagerLooks.register();
+		MutationLooks.register();
 		DarkEyes.register();
 		// the old dead's eyes that glow at night, and Tissou's Zombie Pack kept to the future
 		DeadEyes.register();

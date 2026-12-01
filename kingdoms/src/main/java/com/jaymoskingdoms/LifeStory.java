@@ -3752,6 +3752,8 @@ public final class LifeStory {
 		}
 		Classes.clear(p);
 		Heritage.clear(p);
+		// (a life's mutations are forgotten with the rest: Hunter's Road, mutagens)
+		Mutagens.clear(p);
 	}
 
 	/**
