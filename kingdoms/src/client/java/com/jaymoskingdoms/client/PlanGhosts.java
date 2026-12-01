@@ -193,12 +193,11 @@ public final class PlanGhosts {
 		}
 	}
 
-	/** Ctrl and scroll while holding a laid plan (and not in a stance, whose belt that is) steps its layer. True when it took the scroll. */
+	/** Ctrl and scroll while holding a laid plan steps its layer. True when it took the scroll. */
 	public static boolean scroll(double y) {
 		Minecraft minecraft = Minecraft.getInstance();
 		if (y == 0.0 || minecraft.player == null || minecraft.gui.screen() != null
-			|| !(InputConstants.isKeyDown(InputConstants.KEY_LCONTROL) || InputConstants.isKeyDown(InputConstants.KEY_RCONTROL))
-			|| com.jaymoskingdoms.forms.Forms.book(minecraft.player).stance()) {
+			|| !(InputConstants.isKeyDown(InputConstants.KEY_LCONTROL) || InputConstants.isKeyDown(InputConstants.KEY_RCONTROL))) {
 			return false;
 		}
 		UUID held = heldSite(minecraft.player);

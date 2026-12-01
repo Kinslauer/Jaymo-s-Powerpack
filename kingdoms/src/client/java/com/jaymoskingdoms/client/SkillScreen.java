@@ -959,7 +959,7 @@ final class SkillScreen extends Screen {
 			for (int i = 0; i < Forms.BELT_SLOTS; i++) {
 				Forms.Form form = Forms.get(book.belt().get(i));
 				int ry = ay + ARTS_HEAD + i * ARTS_ROW;
-				graphics.text(this.font, String.valueOf(i + 1), tx, ry, form == null ? Ui.HINT : Ui.GOLD);
+				graphics.text(this.font, "-", tx, ry, form == null ? Ui.HINT : Ui.GOLD);
 				Ui.line(graphics, this.font, form == null ? Component.translatable("gui.jaymoskingdoms.skills.web.arts.bare")
 					: Component.empty().append(form.name()).append("  " + book.rank(form.id())), tx + 9, ry, tw - 9,
 					form == null ? Ui.HINT : ready.contains(form.id()) ? Ui.TEXT : Ui.DIM);
