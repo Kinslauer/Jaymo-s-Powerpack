@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-01 17:25). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-01 17:31). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -43,6 +43,8 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2472 NPCs' put-away weapons hang on their bodies instead of vanishing (Kingdoms, 2026-12-01)
+- [ ] #2471 The dead are buried, not burned (and never lit in the rain) (Kingdoms, 2026-12-01)
 - [ ] #2470 Black Panther r2 - the Woven frame and the falling suit-up (Powers, 2026-12-01)
 - [ ] #2467 Black Panther p2 - the demon lord's throne (Powers, 2026-12-01)
 - [ ] #2466 Hunter's Road 9 - monster contracts, cursed people, the hunter's welcome, and places (Kingdoms, 2026-12-01)
@@ -101,9 +103,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2412 Peterwolf's Forest Fire leaves the pack (Powers, Kingdoms, Kitchen, 2026-11-30)
 - [ ] #2411 One maggot item; our fish give their fish when picked up (Powers, Kingdoms, 2026-11-30)
 - [ ] #2410 falling block sounds by material, speed and fall (Kingdoms, 2026-11-30)
-- [ ] #2409 The space pod is the ship its icon shows (Powers, 2026-11-30)
-- [ ] #2408 Carry: a held right-click can be taken by another mod (Powers, Kingdoms, 2026-11-30)
-- …and 819 older ones.
+- …and 821 older ones.
 
 ## Health
 
