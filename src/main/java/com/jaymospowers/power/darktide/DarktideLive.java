@@ -31,6 +31,9 @@ final class DarktideLive {
 	// the blade of dark water: until when it lasts without being used (0: none out)
 	long bladeUntil;
 
+	// X: since when it's held, not yet told from a tap (-1: not)
+	long skillDown = -1L;
+
 	// C: since when it's held (-1: not), and the Maelstrom running
 	long ultimateDown = -1L;
 	DarktideMaelstrom.@Nullable Dome maelstrom;

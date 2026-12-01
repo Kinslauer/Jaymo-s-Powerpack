@@ -57,7 +57,7 @@ public final class GuardKeyClient {
 			// (Andy, 2026-11-30: "darktide are unable to block with their conjured weapon") vanilla's swap-hands left or put back
 			// on the guard's key: it would swap the weapon out of the hand that guards (the blade of dark water is gone then)
 			KeyMapping swap = minecraft.options.keySwapOffhand;
-			if (k != null && !k.isUnbound() && swap.same(k)) {
+			if (noSwap(minecraft.player, k, swap)) {
 				while (swap.consumeClick()) {
 					// the guard's
 				}
@@ -68,6 +68,21 @@ public final class GuardKeyClient {
 			sent = false;
 			GuardKey.localHeld = false;
 		});
+	}
+
+	/**
+	 * Whether a press of vanilla's swap-hands is spent unused. Andy (2026-11-30): "f swap should not fire when in combat mode
+	 * across the board": in combat mode always, whatever is held and whatever key it's on. Out of it, only where it's on the
+	 * guard's key and there's something for that to raise; otherwise it swaps as ever.
+	 */
+	private static boolean noSwap(@Nullable LocalPlayer player, @Nullable KeyMapping guard, KeyMapping swap) {
+		if (player == null) {
+			return false;
+		}
+		if (ComboClashClient.active()) {
+			return true;
+		}
+		return guard != null && !guard.isUnbound() && swap.same(guard) && (GuardKey.guards(player) || powerOwns(player));
 	}
 
 	/** The key's mapping (hints name its binding), or null before {@link #init}. */
