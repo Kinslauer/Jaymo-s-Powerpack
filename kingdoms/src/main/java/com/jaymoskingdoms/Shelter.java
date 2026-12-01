@@ -79,8 +79,8 @@ public final class Shelter {
 		if (player.level() != level || player.getRandom().nextFloat() >= CHANCE) {
 			return null;
 		}
-		// (nobody carries one of the walking dead home to tend: HollowSighting)
-		if (Heritage.is(player, Heritage.Kind.HOLLOW)) {
+		// (nobody carries one of the walking dead home to tend: HollowSighting; but an awakened Hollow passes for living)
+		if (Heritage.is(player, Heritage.Kind.HOLLOW) && !Prejudice.passesAsHuman(player)) {
 			return null;
 		}
 		BlockPos fell = player.blockPosition();

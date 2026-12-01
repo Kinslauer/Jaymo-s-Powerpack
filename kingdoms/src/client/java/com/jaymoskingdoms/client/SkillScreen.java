@@ -1081,6 +1081,15 @@ final class SkillScreen extends Screen {
 						text.add(Component.translatable(lookKey).withColor(Ui.GOLD));
 					}
 				}
+				if (kit.move() == com.jaymoskingdoms.HeritageKits.Move.ENGULF) {
+					// the Bio-built and the Rubber-folk share the move but not its awakening
+					String bloodKey = upKey + "." + (com.jaymoskingdoms.Heritage.is(player, com.jaymoskingdoms.Heritage.Kind.BIOBUILT) ? "biobuilt" : "rubberfolk");
+					text.add(Component.translatable(bloodKey).withColor(Ui.GOLD));
+				}
+				if (com.jaymoskingdoms.Heritage.is(player, com.jaymoskingdoms.Heritage.Kind.HOLLOW)) {
+					// every Hollow look, awakened, passes as human (Andy: "they cant tell you're undead at all")
+					text.add(Component.translatable("gui.jaymoskingdoms.skills.blood.upgrade.hollow").withColor(Ui.GOLD));
+				}
 			}
 		}
 		Component cost = Component.translatable("gui.jaymoskingdoms.skills.cost", perk.cost);

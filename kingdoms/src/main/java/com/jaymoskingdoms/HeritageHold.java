@@ -143,6 +143,20 @@ public final class HeritageHold {
 		return true;
 	}
 
+	/**
+	 * (Blood Awakening) Starts {@code player} taking in {@code foe} at once (the Bio-built's tail grip turned into a swallow),
+	 * {@code bar} shown. False if they're already taking something in.
+	 */
+	static boolean begin(ServerPlayer player, LivingEntity foe, String bar) {
+		if (CHANNELS.containsKey(player.getUUID())) {
+			return false;
+		}
+		CHANNELS.put(player.getUUID(), new Channel(foe));
+		player.setAttached(ABSORBING, foe.getId());
+		player.sendOverlayMessage(Component.translatable(bar, 0));
+		return true;
+	}
+
 	/** Lets go of the foe being absorbed (if any): it grows back, and {@code why} says so (null: nothing said). */
 	static void stop(ServerPlayer player, @Nullable String why) {
 		Channel channel = CHANNELS.remove(player.getUUID());

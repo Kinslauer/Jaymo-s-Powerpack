@@ -101,6 +101,7 @@ Split of Andy's 2026-11-26 Blood Awakening pick list (`Picklists/Blood awakening
 ---
 
 ## Patch 3 — Sylvan, Fae & Elves (9 bloods/looks, 18 rows)
+**Status:** Built in `claude/project-thread-a8j4g3` with Patch 2 (PR #2526, Andy: "approve and continue, same PR").
 
 ### Track 3A — Sylvan Base & Fae (Kingdoms)
 24. **Sylvan (base)** — Root Snare (`35s`)
@@ -136,6 +137,7 @@ Split of Andy's 2026-11-26 Blood Awakening pick list (`Picklists/Blood awakening
 ---
 
 ## Patch 4 — Beastfolk & Kitsune Sorcery (8 bloods/looks, 16 rows)
+**Status:** Built in `claude/project-thread-a8j4g3` with Patch 2 (PR #2526, Andy: "approve and continue, same PR").
 
 ### Track 4A — Beastfolk Base & Wild Looks (Kingdoms)
 33. **Beastfolk (base / Tawny)** — Feral Sprint (`30s`, gift `SWIFT`, flaw `HUNGRY`)
@@ -168,6 +170,7 @@ Split of Andy's 2026-11-26 Blood Awakening pick list (`Picklists/Blood awakening
 ---
 
 ## Patch 5 — Made Bloods (Biobuilt & Rubberfolk) & The Hollow (7 bloods/looks, 14 rows)
+**Status:** Built in `claude/project-thread-a8j4g3` with Patch 2 (PR #2526, Andy: "approve and continue, same PR").
 
 ### Track 5A — Biobuilt & Rubberfolk (Kingdoms + client renders)
 41. **Biobuilt** — Engulf (held/toggle `BioBuilt` / `HeritageHold`)
