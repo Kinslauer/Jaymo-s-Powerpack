@@ -18,7 +18,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * (0.5.45) Andy: the dragged body "should move from that single point instead of jumping every movement". The server's
  * points come a round trip behind the hand you see (your own hand most of all), so a body being dragged is worked out
- * here instead, every tick after the players have moved: its one held point ({@link CorpseEntity#gripPoint}) is put in
+ * here instead, every tick after the players have moved: its one held point ({@link CorpseEntity#gripPoint}, the part taken hold of) is put in
  * the hand where this client draws it, and the rest hangs and drags from it over this client's blocks. It starts from
  * the points the server last sent; the server's own points for it are passed over while it's held, and once it's let go
  * they take over again.
@@ -67,7 +67,7 @@ public final class DragSim {
 				}
 				BODIES.put(id, body);
 			}
-			int point = CorpseEntity.gripPoint(body.rig);
+			int point = corpse.gripPoint(body.rig);
 			Vec3 hand = CorpseEntity.dragHand(player, corpse.dragHands(), new Vec3(body.x[point], body.y[point], body.z[point]));
 			body.grip(0, point, hand.x, hand.y, hand.z);
 			body.step(new LevelRagdollWorld(level, corpse), corpse.isNoGravity() ? 0.0F : RagdollBody.GRAVITY);
