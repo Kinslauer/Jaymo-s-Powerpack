@@ -13,7 +13,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * (0.5.39) A player dragging a body reaches back to it: each holding arm (the right alone for a small one, both for a cow
- * or a bear) points at the leg in hand, wherever the ragdoll has swung it, and the body leans into the pull with
+ * or a bear) points at the part in hand (a leg, an arm, a shoulder, the head), wherever the ragdoll has swung it, and the body leans into the pull with
  * a shortened stride. Worked out in {@code AvatarRendererMixin} from the body's points this frame; applied after the
  * model animates, like {@link CarryPose}.
  */
@@ -48,9 +48,9 @@ public final class DragPose {
 			float scale = state.scale;
 			// (0.5.45) one point held, by one hand or by both together
 			if (track != null) {
-				track.point(CorpseEntity.gripPoint(track.rig), partialTicks, at, 0);
+				track.point(corpse.gripPoint(track.rig), partialTicks, at, 0);
 			} else {
-				// fallback: use the corpse's position (the grip point is near the hind leg/foot)
+				// fallback: the corpse's position, a little up
 				at[0] = corpse.getX();
 				at[1] = corpse.getY() + corpse.getBbHeight() * 0.2;
 				at[2] = corpse.getZ();
