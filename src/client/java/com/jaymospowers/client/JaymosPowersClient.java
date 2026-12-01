@@ -177,6 +177,9 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.enchanting.InscriptionScreen.register(); // (medieval picks) the Inscription Table
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.jaymospowers.armory.ArmoryEntities.THROWN_WEAPON,
 			com.jaymospowers.client.armory.ThrownWeaponRenderer::new);
+		// (Hunter's Road 8) the crossbow bolts, each kind in its own texture
+		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.jaymospowers.armory.ArmoryEntities.BOLT,
+			com.jaymospowers.client.armory.BoltRenderer::new);
 		// (0.18.47) the clockwork hornets: small brass drones, drawn as their item sprite
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.jaymospowers.alchemy.gear.ClockworkHornets.TYPE,
 			context -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(context, 0.55F, true));

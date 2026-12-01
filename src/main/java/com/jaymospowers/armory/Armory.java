@@ -220,6 +220,8 @@ public final class Armory {
 		// the pitchfork: a farm tool (hay, leaves and undergrowth go fast), forged at the Tool Station, and held back and thrown like a
 		// trident; the thrown fork is the item itself (spent from the hand, lying where it lands to be picked up), never a free shot
 		throwing("pitchfork", p -> p.sword(ToolMaterial.IRON, 3.0F, -2.7F).component(DataComponents.TOOL, pitchforkTool()), PITCHFORK_THROWN, false);
+		// the crossbow's bolts, plain, blunt, piercing, exploding and broadhead, each with an oiled twin
+		Bolts.init();
 		// the armoured wars' bec de corbin, war dart and heavy crossbow
 		WarArms.init();
 		// (medieval picks) the old age's peoples' arms, found in their ruins and forged from their patterns

@@ -1,0 +1,19 @@
+{
+  "item.jaymospowers.bolt": "Bolt",
+  "item.jaymospowers.bolt_oiled": "Oiled Bolt",
+  "item.jaymospowers.blunt_bolt": "Blunt Bolt",
+  "item.jaymospowers.blunt_bolt_oiled": "Oiled Blunt Bolt",
+  "item.jaymospowers.piercing_bolt": "Piercing Bolt",
+  "item.jaymospowers.piercing_bolt_oiled": "Oiled Piercing Bolt",
+  "item.jaymospowers.exploding_bolt": "Exploding Bolt",
+  "item.jaymospowers.exploding_bolt_oiled": "Oiled Exploding Bolt",
+  "item.jaymospowers.broadhead_bolt": "Broadhead Bolt",
+  "item.jaymospowers.broadhead_bolt_oiled": "Oiled Broadhead Bolt",
+  "entity.jaymospowers.bolt": "Bolt",
+  "tooltip.jaymospowers.bolt.bolt": "Loads into any crossbow.",
+  "tooltip.jaymospowers.bolt.blunt_bolt": "Knocks back, and chips bone from skeletons.",
+  "tooltip.jaymospowers.bolt.piercing_bolt": "Goes through bodies; the Piercing enchantment adds more.",
+  "tooltip.jaymospowers.bolt.exploding_bolt": "A small blast on landing, and the bolt is spent.",
+  "tooltip.jaymospowers.bolt.broadhead_bolt": "Opens a bleeding wound. Skeletons and the bloodless do not bleed.",
+  "tooltip.jaymospowers.bolt.oiled": "Oiled: %s"
+}
