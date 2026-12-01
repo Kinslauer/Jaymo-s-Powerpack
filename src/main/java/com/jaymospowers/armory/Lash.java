@@ -511,6 +511,11 @@ public final class Lash {
 		return stack.getItem() instanceof LeatherWhipItem;
 	}
 
+	/** The hellfire chains: a whip of burning chain ({@link HellfireChainsItem}). */
+	public static boolean isHellfireChains(ItemStack stack) {
+		return stack.getItem() instanceof HellfireChainsItem;
+	}
+
 	// ---- the item's hooks (both sides) ------------------------------------------------------------------------------
 
 	/** Use pressed with a flail or whip: held for as long as use is (the release is what swings it). */
@@ -921,8 +926,10 @@ public final class Lash {
 			return;
 		}
 		// the whip cracks out at once, to what's under the crosshair (or as far as it reaches)
-		HitResult aim = aim(player, WHIP_REACH);
-		Vec3 at = aim == null ? player.getEyePosition().add(player.getLookAngle().scale(WHIP_REACH))
+		// (the hellfire chains lash shorter than the leather)
+		double reach = isHellfireChains(player.getMainHandItem()) ? HellfireChainsItem.REACH : WHIP_REACH;
+		HitResult aim = aim(player, reach);
+		Vec3 at = aim == null ? player.getEyePosition().add(player.getLookAngle().scale(reach))
 			: aim instanceof EntityHitResult hit ? hit.getEntity().getBoundingBox().getCenter() : aim.getLocation();
 		int target = aim instanceof EntityHitResult hit ? hit.getEntity().getId() : -1;
 		if (target < 0) {
@@ -1040,6 +1047,10 @@ public final class Lash {
 				hold(player, target);
 				if (burning(player) && t % BURN_EVERY == 0) {
 					target.igniteForSeconds(BURN_SECONDS);
+				}
+				if (t % BURN_EVERY == 0 && isHellfireChains(player.getMainHandItem()) && target instanceof LivingEntity bound) {
+					// wound round in burning chain: bound where it stands
+					HellfireChainsItem.bind(player, bound);
 				}
 			}
 			case HEAVE -> {
@@ -1200,6 +1211,10 @@ public final class Lash {
 		}
 		player.setAttached(STATE, state.to(YANK, now, target.getId(), head, head));
 		level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 1.0F, 0.8F);
+		if (isHellfireChains(player.getMainHandItem())) {
+			// the chains fly apart off it as they let go
+			HellfireChainsItem.burst(player, target);
+		}
 		Shakes.send(player, 0.4F, target.position());
 	}
 
@@ -1359,6 +1374,10 @@ public final class Lash {
 				living.setInvulnerableTime(0);
 				// (0.19.73) the lash curls round a guard
 				strike(player, living, CRACK_DAMAGE, guarding(living, player));
+				if (isHellfireChains(player.getMainHandItem())) {
+					// the hellfire chains set whatever they lash alight
+					HellfireChainsItem.kindle(player, living);
+				}
 			}
 			if (run.held && player.isUsingItem() && holdable(player, target)) {
 				player.setAttached(STATE, state.to(SNAG, now, target.getId(), at, at));
@@ -1455,6 +1474,10 @@ public final class Lash {
 			}
 		}
 		shove(target, target.getDeltaMovement().multiply(-0.8, 0.0, -0.8).add(0.0, 0.3 - target.getDeltaMovement().y, 0.0));
+		if (isHellfireChains(player.getMainHandItem())) {
+			// the chains fly apart off it as they let go
+			HellfireChainsItem.burst(player, target);
+		}
 	}
 
 	/**
@@ -2105,7 +2128,7 @@ public final class Lash {
 	}
 
 	/** Something a swung head can hit: alive, not you or your mount, not a stand, not someone in creative. */
-	private static boolean struck(Player player, LivingEntity entity) {
+	static boolean struck(Player player, LivingEntity entity) {
 		return entity != player && entity.isAlive() && !entity.isSpectator() && entity.isAttackable() && !(entity instanceof ArmorStand)
 			&& entity != player.getVehicle() && !player.hasPassenger(entity) && !player.isAlliedTo(entity)
 			&& !(entity instanceof Player other && (other.isCreative() || other.isSpectator()));
@@ -2152,7 +2175,7 @@ public final class Lash {
 
 	/** Whether {@code player}'s flail or whip burns: they are a Smoke user. */
 	public static boolean burning(Player player) {
-		return com.jaymospowers.core.Powers.has(player, com.jaymospowers.power.smoke.SmokePower.INSTANCE);
+		return com.jaymospowers.core.Powers.has(player, com.jaymospowers.power.smoke.SmokePower.INSTANCE) || isHellfireChains(player.getMainHandItem());
 	}
 
 	/** The burning head's glow: embers and a lick of flame where it is. */

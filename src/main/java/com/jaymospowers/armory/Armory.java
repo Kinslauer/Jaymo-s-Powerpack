@@ -141,6 +141,8 @@ public final class Armory {
 	static final Map<Tier, Item> LANCES = new EnumMap<>(Tier.class);
 	/** (Strains C) The bomb glider's item: placed like a boat, it's the {@link BombGlider}. */
 	public static Item BOMB_GLIDER;
+	/** The hellfire chains ({@link HellfireChainsItem}). */
+	public static Item HELLFIRE_CHAINS;
 	/** The future's hoverboard (on the bomb glider's hull), and the bench it is built at. */
 	public static Item HOVERBOARD;
 	public static Block FUTURE_WORKBENCH;
@@ -255,6 +257,11 @@ public final class Armory {
 		item("leather_whip", LeatherWhipItem::new, p -> p.durability(LeatherWhipItem.DURABILITY).repairable(net.minecraft.world.item.Items.LEATHER)
 			.component(DataComponents.LORE, new ItemLore(List.of(
 				Component.translatable("item.jaymospowers.leather_whip.hint").withStyle(ChatFormatting.GRAY)))));
+		// (Black Panther r6) the hellfire chains: a whip of burning chain, the Master of the Abyss's own
+		HELLFIRE_CHAINS = item("hellfire_chains", HellfireChainsItem::new, p -> p.durability(HellfireChainsItem.DURABILITY).fireResistant()
+			.repairable(net.minecraft.world.item.Items.IRON_CHAIN).rarity(net.minecraft.world.item.Rarity.RARE)
+			.component(DataComponents.LORE, new ItemLore(List.of(
+				Component.translatable("item.jaymospowers.hellfire_chains.hint").withStyle(ChatFormatting.GRAY)))));
 		// (Strains C) the bomb glider: a bat-winged board that drops dynamite
 		BOMB_GLIDER = item("bomb_glider", BombGliderItem::new, p -> p.stacksTo(1));
 		BombGliderNet.init();

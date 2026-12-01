@@ -12,3 +12,6 @@ and anything that is a Marvel name, character or likeness. Our names and our loo
 Ported for the twin batons (Black Panther track r5): the club's item model and texture
 (`models/item/armory/twin_batons.json`, `textures/item/armory/twin_batons.png`) and eight player animation clips
 (`player_animations/baton_*.json`, renamed, their descriptions rewritten without Marvel names).
+
+Ported for the hellfire chains (Black Panther track r6): the item texture (`textures/item/armory/hellfire_chains.png`,
+unchanged). The weapon's moves are our own Lash whip's.
