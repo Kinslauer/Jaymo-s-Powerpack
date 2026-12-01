@@ -4,7 +4,7 @@ import com.geckolib.renderer.GeoEntityRenderer;
 import com.geckolib.renderer.base.BoneSnapshots;
 import com.geckolib.renderer.base.RenderPassInfo;
 import com.geckolib.renderer.layer.builtin.TextureLayerGeoLayer;
-import com.jaymospowers.power.chrono.future.FutureMech;
+import com.jaymospowers.power.chrono.future.MechLook;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import java.util.Map;
@@ -19,7 +19,8 @@ import net.minecraft.util.Mth;
  * it), visor, core and lights aglow. The war mech is drawn bigger than the android mech the Mad Tinkerer sets on you. When
  * it fires, its cannon arms come up level at its target.
  */
-public class FutureMechRenderer extends GeoEntityRenderer<FutureMech, LivingEntityRenderState> {
+public class FutureMechRenderer<T extends net.minecraft.world.entity.LivingEntity & com.geckolib.animatable.GeoAnimatable & MechLook>
+	extends GeoEntityRenderer<T, LivingEntityRenderState> {
 	/** The cannons' old aiming pitch, and how much of the head's yaw they follow. */
 	static final float AIM = -1.45F, CANNON_YAW = 0.5F;
 	/** The old renderer's whole-mech roll during a heavy stride. */
@@ -28,30 +29,37 @@ public class FutureMechRenderer extends GeoEntityRenderer<FutureMech, LivingEnti
 	static final float WAR_SCALE = 1.3F, ANDROID_SCALE = 1.0F;
 	/** The giant rigs (FutureRig), about eight blocks tall. */
 	static final float RIG_SCALE = 2.5F;
+	/** The Rig's heavy frame, about five blocks tall. */
+	static final float FRAME_SCALE = 1.6F;
 
 	private final float scale;
 
-	public static FutureMechRenderer war(EntityRendererProvider.Context context) {
-		return new FutureMechRenderer(context, WAR_SCALE);
+	public static <T extends net.minecraft.world.entity.LivingEntity & com.geckolib.animatable.GeoAnimatable & MechLook> FutureMechRenderer<T> war(EntityRendererProvider.Context context) {
+		return new FutureMechRenderer<>(context, WAR_SCALE);
 	}
 
-	public static FutureMechRenderer rig(EntityRendererProvider.Context context) {
-		return new FutureMechRenderer(context, RIG_SCALE);
+	public static <T extends net.minecraft.world.entity.LivingEntity & com.geckolib.animatable.GeoAnimatable & MechLook> FutureMechRenderer<T> rig(EntityRendererProvider.Context context) {
+		return new FutureMechRenderer<>(context, RIG_SCALE);
 	}
 
-	public static FutureMechRenderer android(EntityRendererProvider.Context context) {
-		return new FutureMechRenderer(context, ANDROID_SCALE);
+	public static <T extends net.minecraft.world.entity.LivingEntity & com.geckolib.animatable.GeoAnimatable & MechLook> FutureMechRenderer<T> android(EntityRendererProvider.Context context) {
+		return new FutureMechRenderer<>(context, ANDROID_SCALE);
+	}
+
+	/** The Rig's heavy frame (RigHeavy), about five blocks tall. */
+	public static <T extends net.minecraft.world.entity.LivingEntity & com.geckolib.animatable.GeoAnimatable & MechLook> FutureMechRenderer<T> frame(EntityRendererProvider.Context context) {
+		return new FutureMechRenderer<>(context, FRAME_SCALE);
 	}
 
 	private FutureMechRenderer(EntityRendererProvider.Context context, float scale) {
-		super(context, new AndroidMechModel());
+		super(context, new AndroidMechModel<>());
 		this.scale = scale;
 		this.shadowRadius = 0.8F * scale;
-		this.withRenderLayer(new Glow(this));
+		this.withRenderLayer(new Glow<>(this));
 	}
 
 	@Override
-	public void addRenderData(FutureMech mech, Void related, LivingEntityRenderState state, float partialTick) {
+	public void addRenderData(T mech, Void related, LivingEntityRenderState state, float partialTick) {
 		super.addRenderData(mech, related, state, partialTick);
 		state.addGeckolibData(AndroidMechModel.BUILD, mech.build());
 		state.addGeckolibData(AndroidMechModel.AIMING, mech.aiming());
@@ -98,8 +106,9 @@ public class FutureMechRenderer extends GeoEntityRenderer<FutureMech, LivingEnti
 	}
 
 	/** The original visor, core and lights, still drawn at full brightness in the current build's colours. */
-	private static final class Glow extends TextureLayerGeoLayer<FutureMech, Void, LivingEntityRenderState> {
-		Glow(FutureMechRenderer renderer) {
+	private static final class Glow<T extends net.minecraft.world.entity.LivingEntity & com.geckolib.animatable.GeoAnimatable & MechLook>
+		extends TextureLayerGeoLayer<T, Void, LivingEntityRenderState> {
+		Glow(FutureMechRenderer<T> renderer) {
 			super(renderer, AndroidMechModel.GLOW[0], RenderTypes::eyes);
 		}
 
