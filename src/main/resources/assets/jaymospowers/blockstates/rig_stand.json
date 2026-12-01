@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "jaymospowers:block/rig_stand"
+    },
+    "facing=east": {
+      "model": "jaymospowers:block/rig_stand",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "jaymospowers:block/rig_stand",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "jaymospowers:block/rig_stand",
+      "y": 270
+    }
+  }
+}

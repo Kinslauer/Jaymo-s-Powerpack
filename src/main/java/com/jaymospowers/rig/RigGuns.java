@@ -141,7 +141,7 @@ public final class RigGuns {
             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1.0F, 1.5F + share * 0.5F);
             if (hit != null && hit.getEntity() instanceof LivingEntity target) {
                 DamageSource source = level.damageSources().playerAttack(player);
-                float damage = RigActives.PALM_DAMAGE * RigActives.levelDamage(player) * Rig.frame(player).shotDamage * (over ? RigActives.OVER_DAMAGE : 1.0F) * (0.5F + share * CHARGE_DAMAGE_MULT);
+                float damage = RigActives.PALM_DAMAGE * RigActives.levelDamage(player) * RigTiers.shotDamage(player) * (over ? RigActives.OVER_DAMAGE : 1.0F) * (0.5F + share * CHARGE_DAMAGE_MULT);
                 target.hurtServer(level, source, damage);
                 double knock = RigActives.PALM_KNOCKBACK * (augment == Rig.Augment.RESONANCE ? RigActives.RESONANCE_KNOCKBACK : 1.0) * (0.5F + share * CHARGE_KNOCKBACK_MULT);
                 target.knockback(knock, -look.x, -look.z, source, damage);
@@ -149,7 +149,7 @@ public final class RigGuns {
                 if (augment == Rig.Augment.WEB) { target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, RigActives.WEB_SLOW_TICKS, RigActives.WEB_SLOW_LEVEL), player); level.sendParticles(ParticleTypes.WHITE_SMOKE, end.x, end.y, end.z, 8, 0.4, 0.4, 0.4, 0.01); }
                 else if (augment == Rig.Augment.SMOKE) { target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, RigActives.SMOKE_BLIND_TICKS, 0), player); level.sendParticles(ParticleTypes.LARGE_SMOKE, end.x, end.y, end.z, 10, 0.4, 0.4, 0.4, 0.01); }
             } else if (hit == null && block.getType() != HitResult.Type.MISS) {
-                com.jaymospowers.rig.RigBank.palm(player, block.getLocation(), block.getDirection(), RigActives.PALM_DAMAGE * RigActives.levelDamage(player) * Rig.frame(player).shotDamage * (over ? RigActives.OVER_DAMAGE : 1.0F) * (0.5F + share * CHARGE_DAMAGE_MULT), RigForgeBlock.FX_COLOR);
+                com.jaymospowers.rig.RigBank.palm(player, block.getLocation(), block.getDirection(), RigActives.PALM_DAMAGE * RigActives.levelDamage(player) * RigTiers.shotDamage(player) * (over ? RigActives.OVER_DAMAGE : 1.0F) * (0.5F + share * CHARGE_DAMAGE_MULT), RigForgeBlock.FX_COLOR);
             }
         });
     }
@@ -195,7 +195,7 @@ public final class RigGuns {
             EntityHitResult hit = net.minecraft.world.entity.projectile.ProjectileUtil.getEntityHitResult(level, player, start, boltEnd, new AABB(start, boltEnd).inflate(0.5), e -> e instanceof LivingEntity && e.isAlive() && !e.isSpectator() && e != player, 0.3F);
             if (hit != null) boltEnd = hit.getLocation();
             MagicFx.beam(level, start, boltEnd, 0.04F, RigForgeBlock.FX_COLOR, 3);
-            if (hit != null && hit.getEntity() instanceof LivingEntity target) { DamageSource source = level.damageSources().playerAttack(player); float damage = GATLING_DAMAGE * Rig.frame(player).shotDamage; target.hurtServer(level, source, damage); target.knockback(0.3, -look.x, -look.z, source, damage); target.syncVelocity = true; }
+            if (hit != null && hit.getEntity() instanceof LivingEntity target) { DamageSource source = level.damageSources().playerAttack(player); float damage = GATLING_DAMAGE * RigTiers.shotDamage(player); target.hurtServer(level, source, damage); target.knockback(0.3, -look.x, -look.z, source, damage); target.syncVelocity = true; }
         }
         if (state.gatlingSpinTicks % 4 == 0) level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.CROSSBOW_SHOOT, SoundSource.PLAYERS, 0.3F, 1.8F);
         state.gatlingSpinTicks++;
@@ -298,7 +298,7 @@ public final class RigGuns {
             if (to.lengthSqr() > SONIC_LENGTH * SONIC_LENGTH) continue;
             double dot = to.normalize().dot(look);
             if (dot < Math.cos(angleRad)) continue;
-            target.hurtServer(level, source, SONIC_DAMAGE * Rig.frame(player).shotDamage);
+            target.hurtServer(level, source, SONIC_DAMAGE * RigTiers.shotDamage(player));
             target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, SONIC_STUN_TICKS, 4, false, false, false));
             target.addEffect(new MobEffectInstance(MobEffects.MINING_FATIGUE, SONIC_STUN_TICKS, 4, false, false, false));
             target.knockback((float)SONIC_KNOCKBACK, -look.x, -look.z, source, SONIC_DAMAGE);
@@ -349,7 +349,7 @@ public final class RigGuns {
         level.sendParticles(ParticleTypes.FLAME, end.x, end.y, end.z, 6, 0.3, 0.3, 0.3, 0.05);
         if (beam % 2 != 0) return;
         DamageSource source = level.damageSources().playerAttack(player);
-        for (LivingEntity target : caughtTwin(player, chest, end)) { target.hurtServer(level, source, TWIN_DAMAGE * Rig.frame(player).shotDamage); target.igniteForSeconds(TWIN_BURN_SECONDS); target.push(look.x * TWIN_PUSH, look.y * TWIN_PUSH * 0.5, look.z * TWIN_PUSH); target.syncVelocity = true; }
+        for (LivingEntity target : caughtTwin(player, chest, end)) { target.hurtServer(level, source, TWIN_DAMAGE * RigTiers.shotDamage(player)); target.igniteForSeconds(TWIN_BURN_SECONDS); target.push(look.x * TWIN_PUSH, look.y * TWIN_PUSH * 0.5, look.z * TWIN_PUSH); target.syncVelocity = true; }
     }
 
     private static Vec3 aimTwin(ServerPlayer player, Vec3 chest) { Vec3 look = player.getLookAngle(); LivingEntity lock = RigActives.locked(player); if (lock != null) { Vec3 to = lock.getBoundingBox().getCenter().subtract(chest); if (to.length() <= TWIN_RANGE && to.normalize().dot(look) > RigActives.PALM_LOCK_DOT && player.hasLineOfSight(lock)) return to.normalize(); } return look; }

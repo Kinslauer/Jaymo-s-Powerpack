@@ -70,7 +70,7 @@ public final class RigFlightFeel {
 			thrusting = RigClient.status.hovering() && Rig.fullSet(player) && !player.onGround();
 			flying = thrusting && RigClient.status.flying();
 			hyper = flying && RigClient.hyper();
-			double top = RigClient.FLIGHT_SPEED * RigClient.FLIGHT_SPRINT * Rig.frame(player).airSpeed * (hyper ? HYPER_SPEED : 1.0);
+			double top = RigClient.FLIGHT_SPEED * RigClient.FLIGHT_SPRINT * com.jaymospowers.rig.RigTiers.airSpeed(player) * (hyper ? HYPER_SPEED : 1.0);
 			speedShare = thrusting ? (float)Mth.clamp(player.getDeltaMovement().length() / top, 0.0, 1.0) : 0.0F;
 			fov += ((flying ? speedShare : 0.0F) - fov) * FOV_EASE;
 			lastCamera = camera;

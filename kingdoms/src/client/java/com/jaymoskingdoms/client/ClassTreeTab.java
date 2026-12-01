@@ -8,6 +8,8 @@ import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.resources.Identifier;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -120,6 +122,13 @@ final class ClassTreeTab {
 			g.fill(x, y, x + TILE, y + TILE, rim);
 			g.fill(x + 2, y + 2, x + TILE - 2, y + TILE - 2, rank > 0 ? darker(colour(cls)) : over ? 0xFF2A2A34 : 0xFF16161C);
 			String label = rank > 0 && n.maxRank() > 1 ? rank + "/" + n.maxRank() : n.maxRank() > 1 ? "0/" + n.maxRank() : rank > 0 ? "✓" : "";
+			Identifier icon = com.jaymoskingdoms.HunterSigns.SIGNS.contains(n.key())
+				? com.jaymoskingdoms.JaymosKingdoms.id("textures/gui/sign/" + n.key().substring("hunter_".length()) + ".png") : null;
+			if (icon != null) {
+				// a Hunter's sign: its picture on the tile, a ring when learned
+				g.blit(RenderPipelines.GUI_TEXTURED, icon, x + 4, y + 4, 0.0F, 0.0F, 16, 16, 16, 16);
+				label = "";
+			}
 			if (!label.isEmpty()) {
 				g.text(font, label, x + (TILE - font.width(label)) / 2, y + 8, rank > 0 ? Ui.GOLD : Ui.DIM);
 			}

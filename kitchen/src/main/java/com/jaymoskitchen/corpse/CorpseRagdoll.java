@@ -95,6 +95,14 @@ final class CorpseRagdoll {
 
 	/** One tick: take in what pushed the entity, step the body, put the entity where it ended up, tell the watchers. */
 	void tick(CorpseEntity corpse, net.minecraft.server.level.ServerLevel level) {
+		// the parts it has lost stop touching anything (cut off while it lies, too): it lies on what it has left
+		int missing = corpse.missing() & CorpseEntity.ALL_PARTS;
+		body.setLost(missing);
+		int legs = CorpseEntity.PART_RIGHT_LEG | CorpseEntity.PART_LEFT_LEG;
+		if (keel != null && (missing & legs) == legs) {
+			// nothing to keel over on: it falls
+			endKeel(corpse);
+		}
 		if (keel == null) {
 			// (ended by a blow or a jolt since last tick)
 			corpse.setKeeling(false);
