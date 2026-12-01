@@ -109,7 +109,11 @@ public final class BodyWeaponsLayer {
 	}
 
 	private static void extractBody(LivingEntity entity, LivingEntityRenderState state) {
-		List<ItemStack> homes = BodyWeapons.shown(entity);
+		show(entity, state, BodyWeapons.shown(entity));
+	}
+
+	/** {@code homes} (one item per home) on {@code entity}'s state, to draw: what it carries, and (NpcHolsterClient) its holstered hands. */
+	static void show(LivingEntity entity, LivingEntityRenderState state, List<ItemStack> homes) {
 		if (homes.isEmpty()) {
 			state.setData(KEY, null);
 			return;
