@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: realistic-pathable-archery-positions
 branch: claude/realistic-pathable-archery
 with: apollo
@@ -36,3 +36,4 @@ owns:
 - Filtered village seat rooftop posts to only those accessible from the building interior or with climbable blocks nearby
 - Validated posts have standing clearance (2 air blocks, solid floor) before placing archers
 - PR #2220 opened for review, compiles and passes PR checks
+- 2026-12-01 23:25 PR #2220 is merged into master; moved to Agents/Done.

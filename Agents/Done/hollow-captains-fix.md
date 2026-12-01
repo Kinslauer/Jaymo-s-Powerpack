@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: hollow-captains-fix
 branch: claude/hollow-captains-fix
 with:
@@ -47,3 +47,4 @@ What a player will see, and what wasn't tested.
   7. Fixed `MEND_THRESHOLD` javadoc to describe it as a health margin, not a frequency
 - Build passes (`sh ./gradlew build`), PR checks pass (`python tools/pr_checks.py`)
 - Not tested in game.
+- 2026-12-01 23:25 PR #2245 is merged into master; moved to Agents/Done.
