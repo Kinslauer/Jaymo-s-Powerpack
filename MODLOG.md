@@ -10124,3 +10124,11 @@ strongest forms".
 - A held (heavy) blow in combat mode throws a foe about half as far (`ComboClashCompat#landed`). Attack knockback (Bulldozer and the like) raises it, at all three ranks of Bulldozer to what it was before and never past it. Mobs thrown go limp and fly as their ragdoll; what can't (bosses, anything in water, players) is thrown standing.
 - Thrown back by a heavy blow, a foe can't be knocked back again for 5 s by heavies, string blows or plain knockback (`ComboClashCompat#steady`). The launcher still lifts it.
 - Built; not played.
+
+## 0.29.17 (2026-12-01): Darktide: the blade blocks, Drown is earned, corpses rise; downed GeckoLib mobs lie down (#2443)
+
+- **Block**: the guard key no longer also swaps hands when both are on one key (F); the swap took the blade of dark water out of the hand and it dissolved. `GuardKeyClient`.
+- **Ultimate**: Drown (C, before ascending) needs all four abilities unlocked. Its chip shows locked until then. `DarktideTide`, `DarktideHud`.
+- **Raising**: hold Z on a corpse. Before ascending the body rises at once, one up at a time. A body your own kill already took the shadow of gets up where it lies, ascended or not. `DarktideTide`.
+- **Downed**: GeckoLib mobs (ghouls and the rest) are laid on the ground when downed instead of standing. New `DownedGeoEntityRendererMixin`; `DownedPose`.
+- Built; not played.

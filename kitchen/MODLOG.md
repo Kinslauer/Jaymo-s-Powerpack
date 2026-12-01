@@ -3180,3 +3180,9 @@ Kingdoms' grave-gnawers and bone-burrowers join the scavengers tag, so they go t
 
 - **Corpses**: the new mobs (grave-gnawers, bloated dead and every other GeckoLib mob) leave a corpse in their own colours instead of tinted red. `CorpseRenderer`.
 - Built; not played.
+
+## 0.7.33 (2026-12-01): Ghouls leave bodies, and GeckoLib bodies' limbs follow the ragdoll (#2443)
+
+- **Bodies**: the Graveyard's ghouls, revenants and corrupted illagers leave a corpse (their own death code went round ours). Tag `own_death`; `LivingEntityMixin`, `Corpses`.
+- **Ragdoll**: GeckoLib mobs built like people go limp limb by limb, knocked down or dead, instead of stiff. `RagdollPose`, `GeoLimpMobMixin`.
+- Built; not played.
