@@ -4,19 +4,19 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-01 23:26). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-01 23:35). Don't edit. -->
 
 ## Waiting for a bot
 
 - [ ] [[Inbox/black-panther-k6|black-panther-k6]] · for 💻 Odysseus · open
 - [ ] [[Inbox/black-panther-p9|black-panther-p9]] · for 💻 Odysseus · open
-- [ ] [[Inbox/black-panther-r7|black-panther-r7]] · for 💻 Odysseus · open
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 
 
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
+- [ ] [[Inbox/black-panther-r7|black-panther-r7]] · ☁️ Cloud · claimed
 
 
 ## In review
