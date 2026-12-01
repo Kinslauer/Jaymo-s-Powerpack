@@ -90,7 +90,7 @@ public final class CorpseEaters {
 
 	// ---- tuning ----
 	/** Natural spawn weights (among the monsters) and group sizes. */
-	static final int GNAWER_WEIGHT = 6, GNAWER_MIN = 2, GNAWER_MAX = 4;
+	static final int GNAWER_WEIGHT = 6, GNAWER_MIN = 2, GNAWER_MAX = 3;
 	static final int BLOATED_WEIGHT = 5, SPINED_WEIGHT = 2;
 	static final int BURROWER_WEIGHT = 6, HEAVY_WEIGHT = 2;
 	static final int BRUTE_WEIGHT = 1;
@@ -104,7 +104,7 @@ public final class CorpseEaters {
 	/** The chance each look that the dead lying draw a pack, for each body (at most {@link #PACK_CHANCE_MOST}). */
 	static final float PACK_CHANCE_PER_BODY = 0.06F, PACK_CHANCE_MOST = 0.45F;
 	/** No more gnawers than this within {@link #PACK_CAP_REACH} for a new pack to come. */
-	static final int PACK_CAP = 6;
+	static final int PACK_CAP = 4;
 	static final double PACK_CAP_REACH = 64.0;
 	/** A pack comes in this far from the player at least and at most (blocks); a leader with it if this many bodies lie, at this chance. */
 	static final int PACK_NEAR = 20, PACK_FAR = 34, LEADER_BODIES = 3;
@@ -126,9 +126,9 @@ public final class CorpseEaters {
 	}
 
 	public static void register() {
-		GRAVE_GNAWER = Beasts.type("grave_gnawer", EntityType.Builder.of(GraveGnawer::new, MobCategory.MONSTER).sized(0.8F, 1.4F)
+		GRAVE_GNAWER = Beasts.type("grave_gnawer", EntityType.Builder.of(GraveGnawer::new, MobCategory.MONSTER).sized(0.4F, 0.7F)
 			.clientTrackingRange(10), GraveGnawer.createAttributes(false));
-		GRAVE_GNAWER_LEADER = Beasts.type("grave_gnawer_leader", EntityType.Builder.of(GraveGnawer::new, MobCategory.MONSTER).sized(1.0F, 2.0F)
+		GRAVE_GNAWER_LEADER = Beasts.type("grave_gnawer_leader", EntityType.Builder.of(GraveGnawer::new, MobCategory.MONSTER).sized(0.75F, 1.5F)
 			.clientTrackingRange(10), GraveGnawer.createAttributes(true));
 		BLOATED_DEAD = Beasts.type("bloated_dead", EntityType.Builder.of(BloatedDead::new, MobCategory.MONSTER).sized(1.0F, 2.2F)
 			.clientTrackingRange(10), BloatedDead.createAttributes(false));

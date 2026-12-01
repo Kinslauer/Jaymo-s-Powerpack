@@ -19275,3 +19275,46 @@ Factions now belong to a people — Human, Nonhuman, Bandit, Pirate, Greenskin, 
 - Needs Jaymo's Powers for formulas, leans, hunter's eyes and silver; without it those parts are left out.
 - Loading hints 301 to 309.
 - Built; not played.
+
+## 0.14.89 (2026-12-01): Smaller grave-gnawers (#2468)
+
+- **Grave-gnawers are half the size** (a gnawer now stands about 0.7 blocks); their pack leaders are three quarters of their old size (about 1.5 blocks).
+- **Weaker**: a gnawer has 10 health, hits for 2.5 and wears no armour (was 18, 4 and 2); a leader has 20 health, hits for 4, armour 2 (was 36, 6 and 5).
+- **Smaller packs**: 2 or 3 to a pack (was 2 to 4), at most 4 gnawers about a player (was 6), and a nest keeps at most 3 about it (was 4).
+
+## 0.14.90 (2026-12-01): The dead are buried, not burned (and never lit in the rain) (#2471)
+
+- Andy's clip (2026-12-01): a guard stood "Burying the dead" in the rain, lighting a body the rain put straight out, then
+  being handed it again every two seconds. Andy: "in most cases they should ACTUALLY bury the dead anyway, as the fires
+  spread far too easily."
+- **Burial first** (`Pits`, new): guards, sextons and iron golems (`Undertakers`) and the bearers who take up the enemy's
+  bodies (`Bearers`) carry a body to soft ground within 10 blocks (never a field, a path or a grave), dig a hole two
+  blocks deep with the body in their arms, drop it in and shovel the soil back, leaving a patch of coarse dirt. The body is
+  gone for good, as it was in ash before. What a monster wore and carried is taken off first: into the guard's realm's
+  stores (`Salvage`), or left at a golem's feet. Enemy bodies were already stripped by the bearer.
+- **Fire only as a fallback, only in the dry**: with no ground to dig, a body goes on a safe fire pit, campfire or lava
+  with no rain on it, then (guards and bearers, never golems) bare ground with nothing that catches about it. A fire duty
+  caught by rain puts the body down and plans again (into the ground); in the rain with nowhere to dig, the body is left
+  a minute instead of being re-handed out every two seconds. Rain is `isRainingAt`, so storm cells count.
+- The town's own dead still go to the graveyard (`Bearers` BURY) or a villager's hole (`Gravediggers`), unchanged.
+- Built (Kingdoms compileJava); not played.
+
+## 0.14.91 (2026-12-01): NPCs' put-away weapons hang on their bodies instead of vanishing (#2472)
+
+- **Off duty**: when MCA takes a guard or archer off duty and empties their hands, a weapon or shield that wasn't in their pack (a guard's paid-for kit blade, a sword or shield MCA made for the hand) used to be deleted. It's now put by (`Holsters`, saved, up to 4) and hung on the body by Powers' body homes: a blade at the hip, a bow or gun across the back, a shield on the back.
+- **Back on duty**: the same put-by stack (same wear) comes back to hand when MCA arms that hand with the same item; a hand MCA re-dresses with a new copy of what it already holds keeps its own.
+- **Ships**: a crew's weapons stowed at sea (`Crewmen.STOWED`) show on their bodies the same way.
+- **Taking them**: disarming a downed body takes its put-by and stowed weapons; they drop with its gear when it dies (into the corpse's loot).
+- Built; not played.
+
+## 0.14.92 (2026-12-01): Carrion birds scatter and circle (#2475)
+
+- **Carrion birds scatter**: crows, vultures and eagles take to the air, up and away, when a person or a monster they can see comes within 12 blocks, wherever they are. Players, villagers and other folk, illagers, witches, piglins, traders and any hostile mob count; someone downed doesn't. A crow still lets a friend near, or someone holding out seeds or meat.
+- **They circle the dead instead of landing**: birds drawn to a body lying out now wheel round it high up (12 to 16 blocks, each on its own ring) for as long as it lies there, instead of hanging in one spot in the air or landing beside it. Anyone standing at the body is below their reach, so they keep circling overhead.
+
+## 0.14.93 (2026-12-01): Watched keeps its build when you look away (#2476)
+
+- **Watched (Assassin gambit)**: the bonus built by keeping an unaware target in your crosshair no longer resets (Andy: "Progress bars for watching ... dont stay progressed"). Before, losing the target from the crosshair for half a second, or glancing at someone else, threw the whole build away. Now each target keeps its own build (up to 8 targets per player) until it notices you, dies, or your blow spends it; look back and it carries on. The blow only gets the bonus while the target still hasn't noticed you.
+- The "Watched +X%" readout is now a purple hold bar under the crosshair (caption keeps the percent) instead of action-bar text. The Stare counts the same kept build.
+- Classes: `RogueGambits` (`GAZES` now per target, `GAZES_KEPT`, `drop`, `cap`).
+- Built; not played.

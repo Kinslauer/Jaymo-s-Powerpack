@@ -10274,3 +10274,19 @@ Not tested in game.
 - Deeper wounds and exit holes bleed more; bruises, scorches and seared cuts don't bleed. Blood splashed on from a foe still shows in the old pattern, fainter. A body with no bleeding wound keeps the old pattern.
 - Works on players, MCA folk (over their clothes too) and any body in the player's skin layout. A corpse keeps the wounds it died with (`WoundMarks.CORPSE_MARKS`), so its blood runs from them too. Severed parts keep the old pattern.
 - Built; not played.
+
+## 0.29.33 (2026-12-01): Black Panther r2 - the Woven frame and the falling suit-up (#2470)
+
+- **Woven frame** (row A1, `RigFrame.WOVEN`, picked at the Rig Forge like any frame): near-black plate with violet seams, a little lighter (armour -1), a touch quicker, seen at half the usual range like the Shade. A whole Woven suit makes no footsteps and takes no fall damage (no landing cost).
+- **The weave** (`RigWoven`): every hit the wearer takes fills it (5 a point of damage, up to 100). From 40 the wearer has Resistance I. The suit's seams glow from dim to full as it fills. Out of a fight it slowly drains. **Release the Weave** (Rig menu, Suit group) lets it all out from 20 up: a shockwave of 3 to 7 blocks, 4 to 16 damage and a shove, by how full it was.
+- **Cloak** (Rig menu, Suit group; `RigCloak`, written before but never wired in): Woven only. Costs 120 charge and a little more while it lasts (up to 10 s); mobs on you lose you and see you at 15% of their range. The first blow out of it is an ambush: 2.5x damage, and it strips 6 armour off the foe for 6 s.
+- **Falling suit-up into flight** (row A11, `RigSuitUp.autoFall`): wearing only the Core with the other pieces parked and 100 charge or more, a fall of 6 blocks or more calls the suit by itself. It builds on through the fall and, once whole, goes straight into flight (hover below the Mind's flight level). If the ground comes up too soon it brakes and lands as before.
+- Art: `tools/gen_rig_frames.py` (new `suit_woven`) and `tools/gen_rig_paint.py` colour the standard suit's sheets, as for the Scrap, Shade and Siege frames.
+- Built; not played.
+
+## 0.29.34 (2026-12-01): Washing a rag: the bar never empties for nothing (#2476)
+
+- **Rag washing**: a rag no longer comes out "still dirty" after a full bar (Andy: "Progress bars for ... washing rags dont stay progressed"). The luck is drawn as a rag's wash begins: one in four rags is filthy, its bar reads "Washing a filthy rag" and fills half as fast, and every full bar now gives a clean rag. Letting go still keeps the bar for the next hold, as before. Same slowness on average, no lost bars.
+- JEI's washing note says 25% are filthy and take twice as long; the unused "That one is still dirty" line is gone.
+- Classes: `core.wounds.RagWashing` (new `FILTHY_TIMES`, `WASH_NEED` kept in `HoldProgress`).
+- Built; not played.

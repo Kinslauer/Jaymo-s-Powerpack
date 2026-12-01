@@ -155,10 +155,12 @@ public final class RigSuit {
 	/** The suit texture and its glow pass for each frame ({@link RigFrame} order), and the trim plates alone. */
 	static final Identifier[] TEXTURES = {JaymosPowers.id("textures/entity/rig/suit.png"), JaymosPowers.id("textures/entity/rig/suit_scrap.png"),
 		JaymosPowers.id("textures/entity/rig/suit_shade.png"), JaymosPowers.id("textures/entity/rig/suit_siege.png"),
-		JaymosPowers.id("textures/entity/rig/suit_hail.png"), JaymosPowers.id("textures/entity/rig/suit_tinker.png")};
+		JaymosPowers.id("textures/entity/rig/suit_hail.png"), JaymosPowers.id("textures/entity/rig/suit_tinker.png"),
+		JaymosPowers.id("textures/entity/rig/suit_woven.png")};
 	static final Identifier[] GLOW_TEXTURES = {JaymosPowers.id("textures/entity/rig/suit_glow.png"), JaymosPowers.id("textures/entity/rig/suit_glow_scrap.png"),
 		JaymosPowers.id("textures/entity/rig/suit_glow_shade.png"), JaymosPowers.id("textures/entity/rig/suit_glow_siege.png"),
-		JaymosPowers.id("textures/entity/rig/suit_glow_hail.png"), JaymosPowers.id("textures/entity/rig/suit_glow_tinker.png")};
+		JaymosPowers.id("textures/entity/rig/suit_glow_hail.png"), JaymosPowers.id("textures/entity/rig/suit_glow_tinker.png"),
+		JaymosPowers.id("textures/entity/rig/suit_glow_woven.png")};
 	/** A finish's painted layer ({@link RigFinish}'s order; none for the first), and which of them are drawn lit. */
 	static final Identifier[] FINISH_TEXTURES = {null, JaymosPowers.id("textures/entity/rig/finish_deepwalker.png"),
 		JaymosPowers.id("textures/entity/rig/finish_skybreaker.png"), JaymosPowers.id("textures/entity/rig/finish_last_stand.png")};
@@ -171,7 +173,8 @@ public final class RigSuit {
 	 */
 	static final Identifier[] PAINT_TEXTURES = {JaymosPowers.id("textures/entity/rig/suit_paint.png"), JaymosPowers.id("textures/entity/rig/suit_paint_scrap.png"),
 		JaymosPowers.id("textures/entity/rig/suit_paint_shade.png"), JaymosPowers.id("textures/entity/rig/suit_paint_siege.png"),
-		JaymosPowers.id("textures/entity/rig/suit_paint_hail.png"), JaymosPowers.id("textures/entity/rig/suit_paint_tinker.png")};
+		JaymosPowers.id("textures/entity/rig/suit_paint_hail.png"), JaymosPowers.id("textures/entity/rig/suit_paint_tinker.png"),
+		JaymosPowers.id("textures/entity/rig/suit_paint_woven.png")};
 	static final Identifier UNDER_TEXTURE = JaymosPowers.id("textures/entity/rig/suit_under.png");
 	static final Identifier LIGHTS_TEXTURE = JaymosPowers.id("textures/entity/rig/suit_lights.png");
 	static final Identifier TEXTURE = TEXTURES[0];
@@ -455,7 +458,7 @@ public final class RigSuit {
 		state.setData(COLORS, ages == null ? null : colors);
 		state.setData(POD, ages == null ? null : RigPose.pods(player, partialTicks));
 		state.setData(FACE, ages == null ? null : face(player, (float)time));
-		state.setData(GLOW, ages == null ? null : glow(reactor ? HAND_AGE : ages[Rig.Piece.CORE.ordinal()], (float)time));
+		state.setData(GLOW, ages == null ? null : woven(frame, player, glow(reactor ? HAND_AGE : ages[Rig.Piece.CORE.ordinal()], (float)time)));
 		state.setData(CHARGE, ages == null ? null : charge(player, (float)time));
 		if (ages != null) {
 			// the back rig's vanes, legs and pincers (RigBackClient)
@@ -614,6 +617,16 @@ public final class RigSuit {
 		return rgb < 0 ? TEXTURES[frame] : PAINT_TEXTURES[frame];
 	}
 
+	/** The Woven frame's seams: dim when its weave is empty, full when it is full ({@link com.jaymospowers.rig.RigWoven}). */
+	static final float WOVEN_DIM = 0.3F;
+
+	private static int woven(@Nullable RigFrame frame, net.minecraft.world.entity.player.Player player, int glow) {
+		if (frame != RigFrame.WOVEN) {
+			return glow;
+		}
+		return lit(glow, grey(WOVEN_DIM + (1.0F - WOVEN_DIM) * com.jaymospowers.rig.RigWoven.share(player)));
+	}
+
 	/** The lights' colour times how far they are up ({@code glow}, a grey). */
 	static int lit(int rgb, int glow) {
 		int v = glow & 0xFF;
@@ -668,7 +681,7 @@ public final class RigSuit {
 		}
 		Integer lights = stack.get(Rig.LIGHTS);
 		Identifier glowSheet = lights == null ? GLOW_TEXTURES[frame] : LIGHTS_TEXTURE;
-		int glowFull = lights == null ? 0xFFFFFFFF : tint(lights & 0xFFFFFF);
+		int glowFull = woven(RigFrame.of(stack), player, lights == null ? 0xFFFFFFFF : tint(lights & 0xFFFFFF));
 		int finish = RigFinish.of(stack);
 		if (finish != RigFinish.NONE) {
 			collector.submitModelPart(sleeve, poseStack, FINISH_LIT[finish] ? RenderTypes.eyes(FINISH_TEXTURES[finish])

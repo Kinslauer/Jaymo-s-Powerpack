@@ -405,6 +405,28 @@ public final class RigActives {
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 0.4F, 1.8F);
 	}
 
+	/**
+	 * (Black Panther port, row A11) A suit that called itself through a fall: hover on at once, and full flight if the Mind
+	 * has reached its level; the fall is over.
+	 */
+	static void takeFlight(ServerPlayer player) {
+		State state = state(player);
+		if (com.jaymospowers.core.FlightRoll.powerFlying(player)) {
+			return;
+		}
+		state.hovering = true;
+		state.hoverTicks = 0;
+		state.jetPos = null;
+		player.resetFallDistance();
+		if (Rig.level(player) >= Rig.FLIGHT_LEVEL) {
+			state.flying = true;
+			state.lastPos = null;
+		}
+		if (player.level() instanceof ServerLevel level) {
+			liftOff(level, player, FLIGHT_RING, FLIGHT_SHAKE);
+		}
+	}
+
 	/** (0.11.87) Double-tap Jump while hovering: full flight on, or back to hover. */
 	private static void toggleFlight(ServerPlayer player, State state) {
 		if (!state.hovering) {

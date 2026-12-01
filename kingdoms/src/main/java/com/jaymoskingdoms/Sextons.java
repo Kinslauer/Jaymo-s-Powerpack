@@ -67,7 +67,7 @@ import org.jspecify.annotations.Nullable;
  * with a sexton and a burying ground but no lantern gets one, set up by the sexton beside its first grave.</li>
  * <li><b>The day:</b> at dusk ({@link #LIGHT_FROM}) the sexton walks to the lantern and lights it, at dawn puts it out;
  * between, in the working day ({@link #WORK_FROM}-{@link #WORK_TO}), they see to the town.</li>
- * <li><b>The dead:</b> a free sexton is sent for a body before anyone else, to bury the town's own and burn the rest
+ * <li><b>The dead:</b> a free sexton is sent for a body before anyone else, to bury the town's own and put the rest in a pit
  * ({@link Bearers}, {@link Undertakers}: the guards keep their posts).</li>
  * <li><b>What's left lying:</b> a severed head or limb (Powers' parts) left a while ({@link #PART_SETTLE}, so it's yours
  * first) is buried where it lies, spade in hand, if the ground there takes a spade; on a street or a floor it goes in a

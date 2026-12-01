@@ -64,17 +64,23 @@ abstract class McaEquipmentMixin {
 			&& !com.jaymoskingdoms.WeaponSense.keeps(villager, slot) && !com.jaymoskingdoms.DualBlades.keeps(villager, slot, stack)) {
 			// (a recruit is armed only from their pack: Ranks; a settlement's guard with the blade it paid for: GuardKit)
 			// (and one a player disarmed only from their pack too: Downed)
-			villager.setItemSlot(slot, Downed.owned(villager, slot, com.jaymoskingdoms.Ranks.owned(villager, com.jaymoskingdoms.GuardKit.weapon(villager, slot, stack))));
+			// (and what it held is put by, not lost, and a put-by blade of the same kind comes back to hand: Holsters)
+			villager.setItemSlot(slot, com.jaymoskingdoms.Holsters.change(villager, slot,
+				Downed.owned(villager, slot, com.jaymoskingdoms.Ranks.owned(villager, com.jaymoskingdoms.GuardKit.weapon(villager, slot, stack)))));
 		}
 	}
 
-	/** Nor is it put away with a guard's off-duty hands, and what a carter, a fence or a wizard was dressed in isn't taken off them. */
+	/**
+	 * Nor is it put away with a guard's off-duty hands, and what a carter, a fence or a wizard was dressed in isn't taken off
+	 * them. A weapon or shield the off-duty hands give up is put by on the body ({@link com.jaymoskingdoms.Holsters}).
+	 */
 	@Redirect(method = "start(Lnet/minecraft/server/level/ServerLevel;Lnet/conczin/mca/entity/VillagerEntityMCA;J)V", at = @At(value = "INVOKE", target = "Lnet/conczin/mca/entity/VillagerEntityMCA;setItemSlot(Lnet/minecraft/world/entity/EquipmentSlot;Lnet/minecraft/world/item/ItemStack;)V"))
 	private void jaymoskingdoms$issueStays(VillagerEntityMCA villager, EquipmentSlot slot, ItemStack stack) {
 		// (nor is a new shield handed to one with a shield on its back: DualBlades)
 		if (!FrontierWear.keeps(villager, slot, villager.isGuard()) && !com.jaymoskingdoms.Ranks.keeps(villager, slot, stack)
 			&& !com.jaymoskingdoms.DualBlades.keeps(villager, slot, stack) && !com.jaymoskingdoms.Parasols.keepsHand(villager, slot, stack)) {
-			villager.setItemSlot(slot, Downed.owned(villager, slot, com.jaymoskingdoms.Ranks.owned(villager, stack)));
+			// (a weapon or shield its hands give up off duty is put by on its body, not lost: Holsters)
+			villager.setItemSlot(slot, com.jaymoskingdoms.Holsters.change(villager, slot, Downed.owned(villager, slot, com.jaymoskingdoms.Ranks.owned(villager, stack))));
 		}
 	}
 
@@ -83,7 +89,8 @@ abstract class McaEquipmentMixin {
 		EquipmentSlot slot = hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND;
 		if (!FrontierWear.keeps(villager, slot, villager.isGuard()) && !com.jaymoskingdoms.Ranks.keeps(villager, slot, stack)
 			&& !com.jaymoskingdoms.DualBlades.keeps(villager, slot, stack) && !com.jaymoskingdoms.Parasols.keepsHand(villager, slot, stack)) {
-			villager.setItemInHand(hand, stack);
+			// (off duty, the hands empty: what they held is put by on the body, not lost: Holsters)
+			villager.setItemInHand(hand, com.jaymoskingdoms.Holsters.change(villager, slot, stack));
 		}
 	}
 }

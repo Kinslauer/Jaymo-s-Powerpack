@@ -40,7 +40,7 @@ public class CorpseNestBlock extends Block {
 	/** One random tick in this many breeds one, while it is dark there and someone is within {@link #WAKES_FOR}. */
 	static final int BREED_ODDS = 6;
 	static final double WAKES_FOR = 48.0, CAP_REACH = 16.0;
-	static final int NEST_CAP = 4, DARK = 7;
+	static final int NEST_CAP = 3, DARK = 7;
 	/** How many come boiling out when it is broken (at most). */
 	static final int BROKEN_OUT = 3;
 
