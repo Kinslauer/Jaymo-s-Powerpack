@@ -91,10 +91,10 @@ public enum WeaponKind {
 	}
 
 	/** Words in an item's id for the kinds the other classifiers don't tell apart. */
-	private static final String[] DAGGER_WORDS = {"dagger", "knife", "kunai", "tanto", "stiletto", "dirk"},
+	private static final String[] DAGGER_WORDS = {"dagger", "knife", "kunai", "tanto", "stiletto", "dirk", "scalpel"},
 		CLAW_WORDS = {"claw", "fang_gauntlets", "talon", "sickle", "kama"},
 		FIST_WORDS = {"cestus", "knuckle", "gauntlet"},
-		RAPIER_WORDS = {"rapier", "estoc", "skewer", "foil"},
+		RAPIER_WORDS = {"rapier", "estoc", "skewer", "foil", "armour_piercing"},
 		GREAT_WORDS = {"claymore", "greatsword", "great_sword", "zweihander", "longsword", "bastardsword"},
 		SPEAR_WORDS = {"spear", "lance", "javelin", "trident", "harpoon", "pitchfork"},
 		HAMMER_WORDS = {"hammer", "maul", "sledge", "anchor"},

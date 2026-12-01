@@ -1,0 +1,4 @@
+# Hunter's Road 8 models: art for bolts, crossbow, armour, blades, forge and the cyclebow
+- **Art only** (no gameplay code): five bolts (plain, blunt, piercing, exploding, broadhead) with oiled looks and in-flight textures; the hunter's crossbow with a dyeable tiller layer and winding, spanned and loaded states; three armour sets (hunter's leathers, alchemist's coat, hunter's mail); four named blades, venom club, bone saw, flail (ball-less held model), toxin blade, injecting scalpel, endless bandolier (item and worn look), alchemical forge (two blocks, lit state) and its plans, silver steel ingot and nugget; the animated cyclebow GeckoLib gun (load, cycle, fire, cartridge load).
+- Generators in `tools/hr8_models`, sources in `art/hunters-road-8`, previews in `docs/previews/hunters-road-8-models/`.
+- Built; not played.

@@ -165,7 +165,9 @@ public final class Melting {
 		// the forest folk's bright steel, three of steel to one of silver; the orcs' crude bronze, bronze run with ash
 		new Alloy(Molten.DEEP_STEEL, 36, List.of(new Input(Molten.STEEL, 27), new Input(Molten.LEAD, 9))),
 		new Alloy(Molten.BRIGHT_STEEL, 36, List.of(new Input(Molten.STEEL, 27), new Input(Molten.SILVER, 9))),
-		new Alloy(Molten.ASH_BRONZE, 36, List.of(new Input(Molten.BRONZE, 27), new Input(Molten.ASH, 25))));
+		new Alloy(Molten.ASH_BRONZE, 36, List.of(new Input(Molten.BRONZE, 27), new Input(Molten.ASH, 25))),
+		// (Hunter's Road, patch 8) silver steel: steel and silver in equal parts
+		new Alloy(Molten.SILVER_STEEL, 18, List.of(new Input(Molten.STEEL, 9), new Input(Molten.SILVER, 9))));
 
 	private static final Map<Item, Result> ITEMS = new IdentityHashMap<>();
 	/** (GTNH picks) The dusts, which melt faster ({@link #DUST_SPEEDUP}). */
@@ -278,6 +280,11 @@ public final class Melting {
 	public static void alloyForms(Molten molten, Item nugget, Item block) {
 		add(molten, Molten.NUGGET, nugget);
 		add(molten, Molten.BLOCK, block);
+	}
+
+	/** (Hunter's Road, patch 8) An alloy's nugget, for one with no block (its ingot melts as one of {@link Tinkering#ALLOY_INGOTS}). */
+	public static void alloyNugget(Molten molten, Item nugget) {
+		add(molten, Molten.NUGGET, nugget);
 	}
 
 	/** An ingot, nugget, block and raw ore (doubled) of a metal. */
@@ -517,6 +524,7 @@ public final class Melting {
 			case COPPER -> new ItemStack(Items.COPPER_NUGGET);
 			case SILVER -> new ItemStack(Tinkering.SILVER_NUGGET);
 			case STEEL -> new ItemStack(Tinkering.STEEL_NUGGET);
+			case SILVER_STEEL -> new ItemStack(Tinkering.SILVER_STEEL_NUGGET);
 			case TIN -> new ItemStack(com.jaymospowers.tinkering.Tin.TIN_NUGGET);
 			case BRONZE -> new ItemStack(com.jaymospowers.tinkering.Tin.BRONZE_NUGGET);
 			// (GTNH picks, the forge's dangers) blaze powder, half a rod's worth (tableAmount)

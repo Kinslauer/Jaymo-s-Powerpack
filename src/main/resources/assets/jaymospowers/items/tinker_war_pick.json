@@ -244,6 +244,13 @@
               "type": "minecraft:model",
               "model": "jaymospowers:item/tinkering/war_pick/body_null_iron"
             }
+          },
+          {
+            "when": "silver_steel",
+            "model": {
+              "type": "minecraft:model",
+              "model": "jaymospowers:item/tinkering/war_pick/body_silver_steel"
+            }
           }
         ],
         "fallback": {
@@ -492,6 +499,13 @@
             "model": {
               "type": "minecraft:model",
               "model": "jaymospowers:item/tinkering/war_pick/limb_null_iron"
+            }
+          },
+          {
+            "when": "silver_steel",
+            "model": {
+              "type": "minecraft:model",
+              "model": "jaymospowers:item/tinkering/war_pick/limb_silver_steel"
             }
           }
         ],

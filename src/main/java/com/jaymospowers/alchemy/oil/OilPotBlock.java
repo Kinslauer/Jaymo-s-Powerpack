@@ -38,7 +38,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * ({@link #OIL}), up to {@link #FULL} measures ({@link #FILL}), as good as the poorest flask poured into it ({@link #GRADE}).
  * <ul>
  * <li>Pour a flask in ({@link #POUR} measures; a flask of another oil does not mix) and a glass bottle comes back.</li>
- * <li>Use a blade (or, for a mending oil, a tool) on it to <b>dip</b> it: the oil goes on, one measure down ({@link Oils#coat}).</li>
+ * <li>Use a blade (or, for a mending oil, a tool) on it to <b>dip</b> it: the oil goes on, one measure down ({@link Oils#coat}).
+ * Use a stack of plain crossbow bolts on it and up to {@link com.jaymospowers.armory.Bolts#BOLTS_PER_MEASURE} come out oiled, for the
+ * same measure.</li>
  * <li>Use a sash or bandolier on it to fill it ({@link OilSashItem}); use a glass bottle on it to draw a flask off
  * ({@link #POUR} measures).</li>
  * <li>The pot <b>stays and refills</b>: while it holds any oil it slowly makes up measures on its own, but only as far as
@@ -92,9 +94,10 @@ public final class OilPotBlock extends Block {
 		int fill = state.getValue(FILL);
 		OilKind held = state.getValue(OIL);
 		boolean dip = fill > 0 && Oils.fits(held, stack);
+		boolean bolts = fill > 0 && held.forBlades() && stack.getItem() instanceof com.jaymospowers.armory.BoltItem bolt && !bolt.oiled;
 		boolean draw = stack.is(Items.GLASS_BOTTLE) && fill >= POUR;
 		boolean pour = flask != null && fill < FULL && (fill == 0 || flask == held);
-		if (!(pour || dip || draw || sash && fill > 0) || flask != null && !pour) {
+		if (!(pour || dip || bolts || draw || sash && fill > 0) || flask != null && !pour) {
 			return InteractionResult.PASS;
 		}
 		if (!(level instanceof ServerLevel server) || !(player instanceof ServerPlayer sp)) {
@@ -123,6 +126,15 @@ public final class OilPotBlock extends Block {
 			player.getInventory().placeItemBackInInventory(out, Prediction.SERVER_ONLY);
 			level.setBlockAndUpdate(pos, state.setValue(FILL, fill - POUR));
 			server.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 0.8F, 1.1F);
+		} else if (bolts) {
+			// a stack of bolts dipped (patch 8, "T-C4"): up to a measure's worth come out oiled
+			ItemStack oiled = com.jaymospowers.armory.Bolts.dip(stack, held, state.getValue(GRADE));
+			if (oiled.isEmpty()) {
+				return InteractionResult.PASS;
+			}
+			player.getInventory().placeItemBackInInventory(oiled, Prediction.SERVER_ONLY);
+			level.setBlockAndUpdate(pos, state.setValue(FILL, fill - DIP));
+			server.playSound(null, pos, SoundEvents.HONEY_BLOCK_SLIDE, SoundSource.BLOCKS, 0.8F, 1.3F);
 		} else if (Oils.coat(sp, stack, held, state.getValue(GRADE))) {
 			level.setBlockAndUpdate(pos, state.setValue(FILL, fill - DIP));
 		} else {

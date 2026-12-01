@@ -56,7 +56,9 @@ public enum Molten {
 	ASH("ash", 0xFF8E8780, null),
 	DEEP_STEEL("deep_steel", 0xFF4E5868, null),
 	BRIGHT_STEEL("bright_steel", 0xFFE6EEF6, null),
-	ASH_BRONZE("ash_bronze", 0xFF8A5C34, null);
+	ASH_BRONZE("ash_bronze", 0xFF8A5C34, null),
+	// ---- (Hunter's Road, patch 8) silver steel: steel and silver run together at the Alloyer; cast and forged like any metal ----
+	SILVER_STEEL("silver_steel", 0xFFBFD3E6, TinkerMaterial.SILVER_STEEL);
 
 	/** mB in an ingot, a nugget and a block of metal (Tinkers' numbers). */
 	public static final int INGOT = 90, NUGGET = 10, BLOCK = 810;

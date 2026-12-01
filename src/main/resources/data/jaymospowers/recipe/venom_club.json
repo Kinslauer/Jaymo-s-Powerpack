@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "E",
+    "L",
+    "S"
+  ],
+  "key": {
+    "E": "minecraft:fermented_spider_eye",
+    "L": "#minecraft:logs",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "jaymospowers:venom_club"
+  }
+}

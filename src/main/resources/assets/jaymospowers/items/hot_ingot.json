@@ -380,6 +380,19 @@
             }
           ]
         }
+      },
+      {
+        "when": "silver_steel",
+        "model": {
+          "type": "minecraft:model",
+          "model": "jaymospowers:item/tinkering/silver_steel_ingot",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -26040
+            }
+          ]
+        }
       }
     ],
     "fallback": {
