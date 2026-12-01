@@ -78,7 +78,8 @@ import org.jspecify.annotations.Nullable;
  * ({@link #WIND_TICKS}), and for brawn to spare over its bulk ({@link Wrestle#brawn}, {@link Wrestle#need}). The same
  * input throws whatever is in your hands elsewhere (Carry, Kitchen's corpses).</li>
  * </ul>
- * Anything bigger than a person wants brawn ({@link #strongEnough}). Players, villagers, pets, bosses and anything you
+ * Anything bigger than a person wants brawn ({@link #strongEnough}). Any player you could hurt can be taken: they hang limp
+ * with no control and mash sneak to break free ({@link #STRUGGLE_PRESSES}). Villagers, pets, bosses and anything you
  * could lift ({@link Carry#canBeCarriedBy}: sneak + hold use) are left to the other sneak + use moves; a beast that isn't
  * after you is grabbed bare-handed only, so feeding and the like still work. When it ends a {@link #LOCKED_TICKS} (3 s)
  * window follows in which you can't grab again ({@link #MISS_LOCK} after grabbing air).
@@ -273,8 +274,8 @@ public final class Seize {
 	}
 
 	static boolean canSeize(ServerPlayer holder, LivingEntity foe) {
-		// players only for a Z Fighter, as his old grab took them (held upright: a player can't go limp)
-		boolean player = foe instanceof Player other && com.jaymospowers.power.zfighter.ZFighterGrab.grapplesPlayer(holder, other);
+		// any player you could hurt (not one in creative), held limp in their own ragdoll till they struggle free
+		boolean player = foe instanceof Player other && other != holder && !other.isCreative() && !other.isSpectator() && holder.canHarmPlayer(other);
 		if (foe instanceof Player && !player || foe instanceof ArmorStand || !foe.isAlive() || foe.isSpectator() || foe.isPassenger() || foe.isVehicle()
 			|| HELD_FOES.contains(foe.getUUID()) || HOLDS.containsKey(holder.getUUID()) || Carry.isVillager(foe)
 			|| foe instanceof TamableAnimal pet && pet.isTame() || foe instanceof Mob m && m.isNoAi()
