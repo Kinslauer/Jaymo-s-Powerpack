@@ -565,6 +565,19 @@ public final class ZFighterPatrol {
 		return flier;
 	}
 
+	/**
+	 * (Black Panther r7) A drop pod: a locked pod comes down out of the sky over {@code ground}, and {@code landed} runs with it
+	 * when it sets down (Future's strike teams).
+	 */
+	public static PodEntity dropPod(ServerLevel level, BlockPos ground, java.util.function.Consumer<PodEntity> landed) {
+		return land(level, ground, 0, f -> landed.accept(f.pod)).pod;
+	}
+
+	/** (Black Panther r7) A parked pod lifts off and is gone. */
+	public static void liftOff(ServerLevel level, PodEntity pod) {
+		takeOff(level, pod);
+	}
+
 	/** A parked pod at {@code at} goes up and away. */
 	static void takeOff(ServerLevel level, PodEntity pod) {
 		FLIERS.add(new Flier(pod, pod.blockPosition(), false, 0, null));
