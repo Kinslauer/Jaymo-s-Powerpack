@@ -193,6 +193,9 @@ public final class Armory {
 		Twinblade.item = item("twinblade", Item::new, p -> staffBlock(p.sword(ToolMaterial.IRON, 4.0F, Twinblade.ATTACK_SPEED)
 			.component(DataComponents.LORE, new ItemLore(List.of(Component.translatable("item.jaymospowers.twinblade.hint").withStyle(ChatFormatting.GRAY),
 				Component.translatable("item.jaymospowers.twinblade.old").withStyle(ChatFormatting.DARK_GRAY))))));
+		// the twin batons: one item is the pair, the second drawn in the free hand (TwinBatons)
+		TwinBatons.item = item("twin_batons", TwinBatons.BatonsItem::new, p -> p.sword(ToolMaterial.STONE, TWIN_BATONS_DAMAGE, TWIN_BATONS_SPEED).durability(TWIN_BATONS_DURABILITY)
+			.repairable(net.minecraft.world.item.Items.LEATHER));
 		Twinblade.schematic = item("twinblade_schematic", Item::new, p -> p.stacksTo(1).rarity(net.minecraft.world.item.Rarity.UNCOMMON)
 			.component(DataComponents.LORE, new ItemLore(List.of(Component.translatable("item.jaymospowers.twinblade_schematic.hint").withStyle(ChatFormatting.GRAY),
 				Component.translatable("item.jaymospowers.twinblade_schematic.old").withStyle(ChatFormatting.DARK_GRAY)))));
@@ -384,6 +387,10 @@ public final class Armory {
 		ITEMS.put(id, item);
 		return item;
 	}
+
+	/** The twin batons: their attack damage bonus over the hand, attack speed modifier (a sword's is -2.4), and how many blows they last. */
+	static final float TWIN_BATONS_DAMAGE = 2.5F, TWIN_BATONS_SPEED = -1.8F;
+	static final int TWIN_BATONS_DURABILITY = 420;
 
 	/** What a thrown pitchfork does when it hits. */
 	static final float PITCHFORK_THROWN = 6.0F;

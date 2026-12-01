@@ -64,6 +64,7 @@
 		"HammerPoseMixin",
 		"TranqRiflePoseMixin",
 		"LashSocketFirstPersonMixin",
+    "TwinBatonsFirstPersonMixin",
 		"LashSocketItemInHandLayerMixin",
 		"LashSocketItemLayerMixin",
 		"LashSocketLevelRendererMixin",

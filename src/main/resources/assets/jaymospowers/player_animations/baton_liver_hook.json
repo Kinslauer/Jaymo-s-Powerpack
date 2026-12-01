@@ -1,0 +1,125 @@
+{
+  "version": 3,
+  "name": "baton_liver_hook",
+  "author": "Black Panther Mod (CC0), renamed for Jaymo's Powers",
+  "description": "Twin batons 2/3: dip and coil, a low hook under the ribs.",
+  "emote": {
+    "beginTick": 0,
+    "endTick": 11,
+    "stopTick": 15,
+    "isLoop": false,
+    "returnTick": 0,
+    "degrees": true,
+    "easeBeforeKeyframe": true,
+    "moves": [
+      {
+        "tick": 0,
+        "easing": "easeOutCubic",
+        "body": {
+          "yaw": 10,
+          "pitch": 0,
+          "y": 0
+        },
+        "leftArm": {
+          "pitch": -80,
+          "yaw": -18,
+          "roll": -8
+        },
+        "rightArm": {
+          "pitch": -86,
+          "yaw": -26,
+          "roll": 6
+        },
+        "rightLeg": {
+          "pitch": 10
+        },
+        "leftLeg": {
+          "pitch": -12
+        }
+      },
+      {
+        "tick": 2,
+        "easing": "easeInOutSine",
+        "body": {
+          "yaw": 30,
+          "pitch": 10,
+          "y": -0.14
+        },
+        "rightArm": {
+          "pitch": -40,
+          "yaw": 30,
+          "roll": 22
+        },
+        "rightLeg": {
+          "pitch": -18
+        },
+        "leftLeg": {
+          "pitch": 6
+        }
+      },
+      {
+        "tick": 4,
+        "easing": "easeOutBack",
+        "body": {
+          "yaw": -32,
+          "pitch": -10,
+          "y": -0.08
+        },
+        "rightArm": {
+          "pitch": -68,
+          "yaw": -48,
+          "roll": 8
+        },
+        "leftArm": {
+          "pitch": -88,
+          "yaw": 22,
+          "roll": -6
+        },
+        "rightLeg": {
+          "pitch": 18
+        },
+        "leftLeg": {
+          "pitch": -20
+        }
+      },
+      {
+        "tick": 6,
+        "easing": "easeOutQuad",
+        "body": {
+          "yaw": -38,
+          "pitch": -8,
+          "y": -0.06
+        },
+        "rightArm": {
+          "pitch": -62,
+          "yaw": -58
+        }
+      },
+      {
+        "tick": 11,
+        "easing": "easeInOutSine",
+        "body": {
+          "yaw": 10,
+          "pitch": 0,
+          "y": 0
+        },
+        "leftArm": {
+          "pitch": -80,
+          "yaw": -18,
+          "roll": -8
+        },
+        "rightArm": {
+          "pitch": -86,
+          "yaw": -26,
+          "roll": 6
+        },
+        "rightLeg": {
+          "pitch": 10
+        },
+        "leftLeg": {
+          "pitch": -12
+        }
+      }
+    ]
+  }
+}

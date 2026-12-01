@@ -1,0 +1,154 @@
+{
+  "version": 3,
+  "name": "baton_tornado_kick",
+  "author": "Black Panther Mod (CC0), renamed for Jaymo's Powers",
+  "description": "Twin batons 3/3: a spinning jump kick; the area hit lands at tick 4.",
+  "emote": {
+    "beginTick": 0,
+    "endTick": 16,
+    "stopTick": 22,
+    "isLoop": false,
+    "returnTick": 0,
+    "degrees": true,
+    "easeBeforeKeyframe": true,
+    "moves": [
+      {
+        "tick": 0,
+        "easing": "easeOutCubic",
+        "body": {
+          "yaw": 0,
+          "pitch": 0,
+          "y": -0.16
+        },
+        "leftArm": {
+          "pitch": -80,
+          "yaw": -18,
+          "roll": -8
+        },
+        "rightArm": {
+          "pitch": -86,
+          "yaw": -26,
+          "roll": 6
+        },
+        "rightLeg": {
+          "pitch": -20
+        },
+        "leftLeg": {
+          "pitch": -10
+        }
+      },
+      {
+        "tick": 2,
+        "easing": "easeOutQuad",
+        "body": {
+          "yaw": 130,
+          "pitch": 6,
+          "y": 0.5
+        },
+        "rightArm": {
+          "pitch": -40,
+          "roll": 60
+        },
+        "leftArm": {
+          "pitch": -40,
+          "roll": -60
+        },
+        "rightLeg": {
+          "pitch": -40,
+          "roll": 20
+        },
+        "leftLeg": {
+          "pitch": -40
+        }
+      },
+      {
+        "tick": 4,
+        "easing": "easeOutBack",
+        "body": {
+          "yaw": 260,
+          "pitch": 10,
+          "roll": -14,
+          "y": 0.62
+        },
+        "rightLeg": {
+          "pitch": -90,
+          "roll": 65
+        },
+        "leftLeg": {
+          "pitch": -45
+        }
+      },
+      {
+        "tick": 6,
+        "easing": "linear",
+        "body": {
+          "yaw": 360,
+          "pitch": 4,
+          "roll": -4,
+          "y": 0.4
+        },
+        "rightLeg": {
+          "pitch": -50,
+          "roll": 30
+        }
+      },
+      {
+        "tick": 7,
+        "easing": "constant",
+        "body": {
+          "yaw": 0,
+          "pitch": 4,
+          "roll": 0,
+          "y": 0.34
+        }
+      },
+      {
+        "tick": 10,
+        "easing": "easeOutQuart",
+        "body": {
+          "pitch": -14,
+          "y": -0.2
+        },
+        "rightLeg": {
+          "pitch": -35,
+          "roll": 0
+        },
+        "leftLeg": {
+          "pitch": 18
+        },
+        "rightArm": {
+          "pitch": -60,
+          "roll": 25
+        },
+        "leftArm": {
+          "pitch": -60,
+          "roll": -25
+        }
+      },
+      {
+        "tick": 16,
+        "easing": "easeInOutSine",
+        "body": {
+          "pitch": 0,
+          "y": 0
+        },
+        "leftArm": {
+          "pitch": -80,
+          "yaw": -18,
+          "roll": -8
+        },
+        "rightArm": {
+          "pitch": -86,
+          "yaw": -26,
+          "roll": 6
+        },
+        "rightLeg": {
+          "pitch": 10
+        },
+        "leftLeg": {
+          "pitch": -12
+        }
+      }
+    ]
+  }
+}
