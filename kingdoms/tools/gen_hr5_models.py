@@ -11,6 +11,7 @@ Run from the repository root:
 """
 from __future__ import annotations
 
+import json
 import os
 import sys
 import tempfile
@@ -86,9 +87,14 @@ def do_troll(preview_dir):
 				pv.bake(art, tmp, f"troll_{kind}_rest", others | {"held_rock"})
 				pv.rest_sheet(tmp, f"troll_{kind}_rest", tex, os.path.join(preview_dir, f"troll_{kind}_rest.png"))
 			kinds_all = set(T.KIND_BONE.values())
-			pv.moves(art, tmp, "troll_rabid", os.path.join(TEX_DIR, "troll_forest.png"),
-				[("calm idle", "idle", 0.0, 2), ("rabid idle", "idle", 0.0, 2), ("rabid roar open", "roar", 0.55, 2), ("rabid roar side", "roar", 0.55, 1), ("rabid run", "run", 0.1, 1)],
-				os.path.join(preview_dir, "troll_rabid_variants.png"), "troll (forest) - calm, then rabid toggle on", drop=(kinds_all - {T.KIND_BONE["forest"]}) | {"held_rock"})
+			others = (kinds_all - {T.KIND_BONE["forest"]}) | {"held_rock"}
+			ftex = os.path.join(TEX_DIR, "troll_forest.png")
+			pv.bake(art, tmp, "troll_calm", others | {"rabid"})
+			pv.bake(art, tmp, "troll_rabid", others)
+			cards = [("calm idle", pv.panel(tmp, "troll_calm", "idle", 0.0, 2, ftex)), ("rabid idle", pv.panel(tmp, "troll_rabid", "idle", 0.0, 2, ftex)),
+				("rabid idle side", pv.panel(tmp, "troll_rabid", "idle", 0.8, 1, ftex)), ("rabid roar", pv.panel(tmp, "troll_rabid", "roar", 0.55, 2, ftex)),
+				("rabid run", pv.panel(tmp, "troll_rabid", "run", 0.1, 1, ftex))]
+			pv.strip(cards, os.path.join(preview_dir, "troll_rabid_variants.png"), "troll (forest) - calm, then the rabid toggle on")
 	return art
 
 
@@ -129,6 +135,153 @@ def do_imps(preview_dir):
 	return out
 
 
+def do_giant(preview_dir):
+	from hr5_models import mob_giant as G
+	rig, anims = G.build()
+	art = export_single(rig, anims, G.PALETTE, G.NAME)
+	if preview_dir:
+		tex = os.path.join(TEX_DIR, f"{G.NAME}.png")
+		with tempfile.TemporaryDirectory() as tmp:
+			groups = [
+				("moves", [("idle 0.0", "idle", 0.0, 2), ("idle 1.0", "idle", 1.0, 1), ("walk 0.0", "walk", 0.0, 1), ("walk 0.45", "walk", 0.45, 1),
+					("run 0.0", "run", 0.0, 1), ("run 0.25", "run", 0.25, 1), ("charge 0.0", "charge", 0.0, 1), ("charge 0.2", "charge", 0.2, 2)]),
+				("moves_anchor", [("swing windup", "anchor_swing", 0.7, 3), ("swing mid", "anchor_swing", 0.95, 3), ("swing end", "anchor_swing", 1.25, 3), ("swing follow", "anchor_swing", 1.5, 2),
+					("slam raised", "anchor_slam", 0.9, 1), ("slam impact", "anchor_slam", 1.18, 1), ("throw windup", "anchor_throw", 0.55, 1), ("throw out", "anchor_throw", 0.8, 1),
+					("throw hold", "anchor_throw", 1.2, 2), ("haul mid", "anchor_haul", 0.55, 1), ("haul home", "anchor_haul", 0.95, 1), ("haul catch", "anchor_haul", 1.2, 1)]),
+				("moves_leap", [("leap crouch", "leap", 0.42, 1), ("leap spring", "leap", 0.6, 1), ("leap air", "leap", 1.0, 1), ("land impact", "land", 0.16, 1),
+					("rage roar", "snow_rage", 0.5, 2), ("rage pound", "snow_rage", 0.85, 2), ("rage peak", "snow_rage", 2.2, 2), ("rage idle", "rage_idle", 0.4, 2)]),
+			]
+			for suffix, fr in groups:
+				pv.moves(art, tmp, f"{G.NAME}_{suffix}", tex, fr, os.path.join(preview_dir, f"{G.NAME}_{suffix}.png"), f"frost_giant - key frames")
+			pv.bake(art, tmp, G.NAME + "_rest")
+			pv.rest_sheet(tmp, G.NAME + "_rest", tex, os.path.join(preview_dir, f"{G.NAME}_rest.png"))
+	return art
+
+
+def write_json(path, data):
+	os.makedirs(os.path.dirname(path), exist_ok=True)
+	with open(path, "w", encoding="utf-8", newline="\n") as f:
+		json.dump(data, f, indent="\t")
+		f.write("\n")
+
+
+def do_anchor(preview_dir):
+	from hr5_models import anchor_item as AI
+	from hr5_models.common import export_java_block_json, to_bbmodel
+	tex_dir = os.path.join(ASSETS, "textures", "item")
+	os.makedirs(tex_dir, exist_ok=True)
+	ic = AI.icon()
+	ic.save(os.path.join(tex_dir, "frost_anchor.png"))
+	print(f"icon frost_anchor: {ic.width}x{ic.height}, {colours(ic)} colours")
+
+	rig = AI.build_item()
+	art_item = write_bbmodel(rig, [], AI.PALETTE, "frost_anchor")
+	img = rig.sheet.render(AI.PALETTE)
+	img.save(os.path.join(tex_dir, "frost_anchor_model.png"))
+	print(f"texture frost_anchor_model: {img.width}x{img.height}, {colours(img)} colours")
+	base = export_java_block_json(rig, "item/frost_anchor_model")
+	base.pop("parent", None)
+	held = dict(base)
+	held["display"] = {
+		"thirdperson_righthand": {"rotation": [0, 90, 0], "translation": [0, 3, 1], "scale": [1.0, 1.0, 1.0]},
+		"thirdperson_lefthand": {"rotation": [0, -90, 0], "translation": [0, 3, 1], "scale": [1.0, 1.0, 1.0]},
+		"firstperson_righthand": {"rotation": [0, 90, 10], "translation": [1.5, 3, 1], "scale": [0.9, 0.9, 0.9]},
+		"firstperson_lefthand": {"rotation": [0, -90, -10], "translation": [1.5, 3, 1], "scale": [0.9, 0.9, 0.9]},
+		"ground": {"rotation": [0, 0, 0], "translation": [0, 3, 0], "scale": [0.8, 0.8, 0.8]},
+		"fixed": {"rotation": [0, 180, 0], "translation": [0, 0, 0], "scale": [1.0, 1.0, 1.0]},
+		"on_shelf": {"rotation": [0, 180, 0], "translation": [0, 0, 0], "scale": [1.0, 1.0, 1.0]},
+	}
+	back = dict(base)
+	back["display"] = {
+		"fixed": {"rotation": [0, 90, 50], "translation": [0, 0, 0], "scale": [1.0, 1.0, 1.0]},
+		"thirdperson_righthand": {"rotation": [0, 90, 50], "translation": [0, 0, 0], "scale": [1.0, 1.0, 1.0]},
+	}
+	mdir = os.path.join(ASSETS, "models", "item")
+	write_json(os.path.join(mdir, "frost_anchor_held.json"), held)
+	write_json(os.path.join(mdir, "frost_anchor_back.json"), back)
+	write_json(os.path.join(mdir, "frost_anchor.json"), {"parent": "minecraft:item/generated", "textures": {"layer0": "jaymoskingdoms:item/frost_anchor"}})
+	write_json(os.path.join(ASSETS, "items", "frost_anchor.json"), {"model": {
+		"type": "minecraft:select", "property": "minecraft:display_context",
+		"cases": [{"when": ["gui"], "model": {"type": "minecraft:model", "model": "jaymoskingdoms:item/frost_anchor"}}],
+		"fallback": {"type": "minecraft:model", "model": "jaymoskingdoms:item/frost_anchor_held"}}})
+
+	trig, tanims = AI.build_thrown()
+	art_thrown = write_bbmodel(trig, tanims, AI.PALETTE, "frost_anchor_thrown")
+	run_geckolib(art_thrown, "frost_anchor_thrown", tanims)
+	timg = trig.sheet.render(AI.PALETTE)
+	timg.save(os.path.join(TEX_DIR, "frost_anchor_thrown.png"))
+	print(f"exported frost_anchor_thrown: {len(trig.bones)} bones, {len(trig.elements)} cubes, {timg.width}x{timg.height}, {colours(timg)} colours")
+	note(model="frost_anchor", geos=["models/item/frost_anchor_held.json", "models/item/frost_anchor_back.json", "models/item/frost_anchor.json (icon)"],
+		anim_file="", textures=["item/frost_anchor.png", "item/frost_anchor_model.png"], bones=list(rig.bones), bone_counts={"frost_anchor": len(rig.bones)}, anims=[])
+	note(model="frost_anchor_thrown", geos=["frost_anchor_thrown"], anim_file="frost_anchor_thrown.animation.json", textures=["frost_anchor_thrown.png"],
+		bones=list(trig.bones), bone_counts={"frost_anchor_thrown": len(trig.bones)}, anims=[(a["short"], a["length"], a["loop"]) for a in tanims])
+	if preview_dir:
+		with tempfile.TemporaryDirectory() as tmp:
+			pv.moves(art_thrown, tmp, "frost_anchor_thrown", os.path.join(TEX_DIR, "frost_anchor_thrown.png"),
+				[("fly 0.0", "fly", 0.0, 1), ("fly 0.125", "fly", 0.125, 1), ("fly 0.25", "fly", 0.25, 2), ("stuck 0.1", "stuck", 0.1, 1), ("stuck 0.4", "stuck", 0.4, 2), ("haul 0.17", "haul", 0.17, 1)],
+				os.path.join(preview_dir, "frost_anchor_thrown_moves.png"), "frost_anchor_thrown - key frames")
+		cards = []
+		from PIL import Image
+		sys.path.insert(0, os.path.join(ROOT, "kingdoms", "tools"))
+		import bbmodel_render
+		for yaw in (35, 90, 145, 0):
+			cards.append((f"held model yaw {yaw}", bbmodel_render.render(art_item, yaw=float(yaw), scale=14.0)))
+		cards.append(("inventory icon x16", ic.resize((256, 256), Image.NEAREST)))
+		pv.strip(cards, os.path.join(preview_dir, "frost_anchor_item.png"), "frost_anchor - item model and icon")
+	return art_item
+
+
+def do_props(preview_dir):
+	from hr5_models import props as PR
+	from hr5_models.common import export_java_block_json
+	out = {}
+	for rig in (PR.build_toll_sign(), PR.build_bone_pile()):
+		name = rig.name
+		pal = PR.PALETTES[name]
+		art = write_bbmodel(rig, [], pal, name)
+		img = rig.sheet.render(pal)
+		path = os.path.join(ASSETS, "textures", "block", f"{name}.png")
+		os.makedirs(os.path.dirname(path), exist_ok=True)
+		img.save(path)
+		write_json(os.path.join(ASSETS, "models", "block", f"{name}.json"), export_java_block_json(rig, f"block/{name}"))
+		print(f"exported {name}: {len(rig.elements)} cubes, {img.width}x{img.height}, {colours(img)} colours")
+		note(model=name, geos=[f"models/block/{name}.json"], anim_file="", textures=[f"block/{name}.png"], bones=list(rig.bones), bone_counts={name: len(rig.bones)}, anims=[])
+		out[name] = art
+	if preview_dir:
+		sys.path.insert(0, os.path.join(ROOT, "kingdoms", "tools"))
+		import bbmodel_render
+		cards = []
+		for name, art in out.items():
+			for yaw in (35, 125):
+				cards.append((f"{name} yaw {yaw}", bbmodel_render.render(art, yaw=float(yaw), scale=14.0)))
+		pv.strip(cards, os.path.join(preview_dir, "troll_props.png"), "troll hold props: toll sign and bone pile")
+	return out
+
+
+def do_lineup(preview_dir):
+	"""One lineup of every mob at the same scale, standing on one ground line, with block rulers."""
+	art = lambda n: os.path.join(ART_DIR, f"{n}.bbmodel")  # noqa: E731
+	tex = lambda n: os.path.join(TEX_DIR, f"{n}.png")  # noqa: E731
+	kinds = ("kind_rock", "kind_ice", "kind_forest")
+	def troll_hide(k):
+		return tuple(x for x in kinds if x != f"kind_{k}") + ("rabid", "held_rock")
+	items = [
+		("imp", art("burrow_imp"), ("dirt",), tex("burrow_imp")),
+		("imp warrior", art("burrow_imp_warrior"), ("dirt",), tex("burrow_imp_warrior")),
+		("troll rock", art("troll"), troll_hide("rock"), tex("troll_rock")),
+		("troll ice", art("troll"), troll_hide("ice"), tex("troll_ice")),
+		("troll forest", art("troll"), troll_hide("forest"), tex("troll_forest")),
+		("frost giant", art("frost_giant"), (), tex("frost_giant")),
+	]
+	pv.scale_lineup(items, os.path.join(preview_dir, "hunters_road_5_scale_lineup.png"),
+		"Hunter's Road 5 - imps, trolls and the frost giant at one scale (1 block = 16 units)", scale=5.0)
+
+
+def print_manifest():
+	for m in MANIFEST:
+		print("MANIFEST", m["model"], len(m["bones"]), "bones", m["bone_counts"])
+
+
 def main(argv):
 	only = set(argv[argv.index("--only") + 1].split(",")) if "--only" in argv else {"troll", "imp", "giant", "anchor", "props"}
 	pdir = argv[argv.index("--preview") + 1] if "--preview" in argv else None
@@ -138,6 +291,15 @@ def main(argv):
 		do_troll(pdir)
 	if "imp" in only:
 		do_imps(pdir)
+	if "giant" in only:
+		do_giant(pdir)
+	if "anchor" in only:
+		do_anchor(pdir)
+	if "props" in only:
+		do_props(pdir)
+	if pdir and {"troll", "imp", "giant"} <= only:
+		do_lineup(pdir)
+	print_manifest()
 
 
 if __name__ == "__main__":

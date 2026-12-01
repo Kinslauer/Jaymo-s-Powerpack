@@ -29,7 +29,7 @@ BARK = list(M["wood"])
 LICHEN = [M["stone"][1], M["stone"][2], M["stone"][3], M["stone"][4], M["stone"][5], M["stone"][6], M["iron"][5]]
 BONE = [M["stone"][0], M["stone"][1], M["stone"][2], M["stone"][3], M["stone"][4], M["stone"][5], M["iron"][5]]
 FOAM = [M["iron"][2], M["iron"][3], M["iron"][4], M["iron"][4], M["iron"][5], M["iron"][5], M["iron"][6]]
-BLOOD = list(M["copper"])
+BLOOD = [M["copper"][0], M["copper"][1], M["copper"][2], M["copper"][3], M["copper"][3], M["copper"][3], M["copper"][3]]
 AMBER = [M["gold"][0], M["gold"][1], M["gold"][2], M["gold"][3], M["gold"][4], M["gold"][4], M["gold"][5]]
 FROST_EYES = [M["diamond"][1], M["diamond"][2], M["diamond"][3], M["diamond"][4], M["diamond"][5], M["diamond"][5], M["diamond"][6]]
 RUST = [M["wood"][0], M["copper"][0], M["copper"][1], M["copper"][2], M["copper"][3], M["gold"][1], M["gold"][2]]
@@ -89,7 +89,7 @@ def p_folds(slot="hide", every=4):
 		for n, x0, y0, w, h in _faces(rects):
 			for ly in range(2, h - 1, every):
 				for lx in range(w):
-					sheet.put(x0 + lx, y0 + ly, slot, 1 if lx % 4 != 3 else 2)
+					sheet.put(x0 + lx, y0 + ly, slot, 2 if lx % 4 != 3 else 3)
 					sheet.put(x0 + lx, y0 + ly + 1, slot, 4)
 	return fn
 
@@ -151,15 +151,15 @@ def p_crystal(slot="growth"):
 
 
 def p_fur(slot="hide", lit=4):
-	"""Shaggy pelt: strand columns of two shades, a ragged zig-zag hem."""
+	"""Shaggy pelt: two-pixel strands in two near shades, a ragged zig-zag hem."""
 	@tag(f"fur{slot}{lit}")
 	def fn(sheet, rects):
 		for n, x0, y0, w, h in _faces(rects, ("north", "south", "east", "west", "up")):
 			for ly in range(h):
 				for lx in range(w):
-					step = lit if (lx + ly // 3) % 3 else lit - 2
-					if n != "up" and ly >= h - 2 and (lx + ly) % 3 == 0:
-						step = 1
+					step = lit if ((lx // 2) + (ly // 4)) % 3 else lit - 1
+					if n != "up" and ly >= h - 2 and (lx // 2 + ly) % 2 == 0:
+						step = max(1, lit - 2)
 					elif n != "up" and ly == 0:
 						step = lit + 1
 					sheet.put(x0 + lx, y0 + ly, slot, max(0, min(6, step)))
