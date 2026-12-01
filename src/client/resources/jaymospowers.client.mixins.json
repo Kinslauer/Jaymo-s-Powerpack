@@ -4,6 +4,7 @@
 	"compatibilityLevel": "JAVA_25",
 	"client": [
 		"VertexBufferGrowthMixin",
+		"CloudFloorMixin",
 		"ByteBufferBuilderAccessor",
 		"StagedVertexBufferAccessor",
 		"SharedBufferLeakMixin",
