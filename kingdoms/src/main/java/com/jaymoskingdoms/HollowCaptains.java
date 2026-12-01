@@ -182,21 +182,7 @@ public final class HollowCaptains {
 					if (is(entity) && why != null && why.shouldDestroy() && why != Entity.RemovalReason.KILLED) {
 						// (taken out of the world some other way: not dead, so the count stands, and another will walk in its place)
 						// Find the player this Hollow belongs to and remove from their walking list
-						Captain c = Captains.is(entity) ? Captains.of(entity) : null;
-						String captainId = c == null ? null : c.id();
-						ServerPlayer owner = null;
-					
-						if (captainId != null) {
-							// Captain: find owner through ladder
-							owner = findPlayerWithCaptain(level.getServer(), captainId);
-						} else {
-							// Plain Hollow: get owner from entity attachment
-							String ownerUuid = entity.getAttachedOrElse(HOLLOW_OWNER, null);
-							if (ownerUuid != null) {
-								owner = level.getServer().getPlayerList().getPlayer(java.util.UUID.fromString(ownerUuid));
-							}
-						}
-					
+						ServerPlayer owner = ownerOf(level.getServer(), entity);
 						if (owner != null) {
 							playerWalking(owner, entity, false);
 						} else {
@@ -538,13 +524,35 @@ public final class HollowCaptains {
 			}
 		}
 
+		/** The online player a Hollow walks for: a captain through the ladder he's on, a plain Hollow through
+		 *  {@link #HOLLOW_OWNER}. Null when neither finds one (not a Hollow, or the player is offline). */
+		static @Nullable ServerPlayer ownerOf(MinecraftServer server, Entity hollow) {
+			if (Captains.is(hollow)) {
+				Captain c = Captains.of(hollow);
+				return c == null ? null : findPlayerWithCaptain(server, c.id());
+			}
+			String ownerUuid = hollow.getAttachedOrElse(HOLLOW_OWNER, null);
+			if (ownerUuid == null) {
+				return null;
+			}
+			try {
+				return server.getPlayerList().getPlayer(java.util.UUID.fromString(ownerUuid));
+			} catch (IllegalArgumentException badUuid) {
+				return null;
+			}
+		}
+
 		/** Check if a captain is on a player's ladder. */
-		static boolean isOnLadder(ServerPlayer player, String captainId) {
-			return player.getAttachedOrElse(PLAYER_LADDER, List.of()).contains(captainId);
+		static boolean isOnLadder(ServerPlayer player, @Nullable String captainId) {
+			// The ladder is an immutable list, whose contains(null) throws
+			return captainId != null && player.getAttachedOrElse(PLAYER_LADDER, List.of()).contains(captainId);
 		}
 
 		/** Find a player who has this captain on their ladder. */
-		static @Nullable ServerPlayer findPlayerWithCaptain(MinecraftServer server, String captainId) {
+		static @Nullable ServerPlayer findPlayerWithCaptain(MinecraftServer server, @Nullable String captainId) {
+			if (captainId == null) {
+				return null;
+			}
 			for (ServerPlayer p : server.getPlayerList().getPlayers()) {
 				if (isOnLadder(p, captainId)) {
 					return p;
@@ -657,19 +665,7 @@ public final class HollowCaptains {
 					// Find which player this Hollow belongs to
 					Captain c = Captains.is(entity) ? Captains.of(entity) : null;
 					String captainId = c == null ? null : c.id();
-					ServerPlayer owner = null;
-				
-					if (captainId != null) {
-						// Captain: find owner through ladder
-						owner = findPlayerWithCaptain(server, captainId);
-					} else {
-						// Plain Hollow: get owner from entity attachment
-						String ownerUuid = entity.getAttachedOrElse(HOLLOW_OWNER, null);
-						if (ownerUuid != null) {
-							owner = server.getPlayerList().getPlayer(java.util.UUID.fromString(ownerUuid));
-						}
-					}
-
+					ServerPlayer owner = ownerOf(server, entity);
 					if (owner != null) {
 						playerWalking(owner, entity, false);
 						// If this captain is due back (fallen with back >= 0), they KEEP their place on the ladder
@@ -698,7 +694,7 @@ public final class HollowCaptains {
 			if (entity instanceof net.minecraft.world.entity.npc.villager.Villager && by != null && (is(by) || Rivals.roamer(by) == Rivals.Side.RAISED)
 				&& level.getRandom().nextFloat() < TAKE_CHANCE) {
 				// Villager taken by the dead: find the player this killer belongs to and increment their count
-				ServerPlayer owner = by instanceof ServerPlayer ? (ServerPlayer) by : findPlayerWithCaptain(server, Captains.is(by) ? Captains.of(by).id() : null);
+				ServerPlayer owner = by instanceof ServerPlayer ? (ServerPlayer) by : ownerOf(server, by);
 				if (owner != null) {
 					playerCount(owner, playerCount(owner) + 1);
 				} else {
