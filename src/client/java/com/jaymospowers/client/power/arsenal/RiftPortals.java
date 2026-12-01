@@ -16,7 +16,7 @@ import net.minecraft.world.phys.Vec3;
  * rim; the <b>void</b> one (a corrupted arsenal) is a window onto the End's starfield (the end-gateway shader) ringed in
  * deep purple fading to black. Shared by Reach Through, the Barrage rifts and the Hundred Blades sky.
  */
-final class RiftPortals {
+public final class RiftPortals {
 	private static final int SEGMENTS = 24;
 	static final int FULL_BRIGHT = 0xF000F0;
 	/** A void-drawn weapon is lit as if in near darkness: a dark tint, with its sheen (glint) still showing. */
@@ -42,7 +42,7 @@ final class RiftPortals {
 	 * One rift centred on {@code at} (relative to the pose stack's origin), spanning {@code right} × {@code up} with
 	 * radii {@code rx}/{@code ry}, facing {@code normal}; {@code spin} turns the swirl.
 	 */
-	static void disc(SubmitNodeCollector collector, PoseStack poseStack, Vec3 at, Vec3 right, Vec3 up, Vec3 normal, double rx, double ry,
+	public static void disc(SubmitNodeCollector collector, PoseStack poseStack, Vec3 at, Vec3 right, Vec3 up, Vec3 normal, double rx, double ry,
 		double spin, boolean voidRift) {
 		if (rx <= 0.005 || ry <= 0.005) {
 			return;
