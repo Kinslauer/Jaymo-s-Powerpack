@@ -91,7 +91,7 @@ public final class WebBruteArts {
 	private static final class Run {
 		final Art art;
 		final ServerLevel level;
-		final long start;
+		long start;
 		final Vec3 origin;
 		final Set<Integer> hit = new HashSet<>();
 		final List<Stone> stones = new ArrayList<>();
@@ -183,6 +183,11 @@ public final class WebBruteArts {
 		RUNS.put(player.getUUID(), run);
 		READY.put(player.getUUID(), now + art.cooldown);
 		pose(player, art.pose, 1);
+		if (art == Art.CLAP) {
+			// straight out of a parry (the special cancel) the clap comes in half the wind-up: the run and its pose start further back
+			run.start -= Math.round(CLAP_WINDUP * (1.0F - com.jaymospowers.combat.Tempo.specialCancel(player)));
+			player.setAttached(WebPower.POSE, new WebPose(art.pose, run.start, 1));
+		}
 		if (art == Art.NOVA) {
 			UltimateFilm.play(player, UltimateFilm.BRUTE_NOVA, NOVA_WINDUP + 5, 0.0);
 		}

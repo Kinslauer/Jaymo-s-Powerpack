@@ -87,6 +87,17 @@ public final class RagdollRig {
 	 */
 	public final int[] strutA, strutB;
 	public final float[] strutMin;
+	/**
+	 * How heavy each point is (a share of the body, roughly as a real one is shared out: the trunk heaviest, a leg
+	 * more than an arm, a hand light). A stick or a joint pulled straight moves the light end more than the heavy
+	 * one, so a flailing hand doesn't haul the trunk about and a body falls trunk first.
+	 */
+	public final float[] mass;
+	/**
+	 * Edges (pairs of points) whose middles are kept out of blocks too, not only their ends: the limbs, the head on its
+	 * neck and the rim of the torso (not a snake's: its links are short). Without them a leg lying across the corner of a block sinks into it to the knee.
+	 */
+	public final int[] edgeA, edgeB;
 
 	private RagdollRig(Shape shape, float width, float height, float[][] points, float[] radius, int[][] sticks,
 		float[][] cones, int pivot) {
@@ -146,6 +157,62 @@ public final class RagdollRig {
 			float dx = restX[a] - restX[b], dy = restY[a] - restY[b], dz = restZ[a] - restZ[b];
 			strutMin[i] = (float) Math.sqrt(dx * dx + dy * dy + dz * dz) * strutShare[i];
 		}
+		this.mass = new float[count];
+		java.util.Arrays.fill(mass, 1.0F);
+		int[][] edges;
+		switch (shape) {
+			case HUMANOID -> {
+				mass[R_SHOULDER] = mass[L_SHOULDER] = 1.4F;
+				mass[R_HIP] = mass[L_HIP] = 1.6F;
+				mass[CHEST] = 2.0F;
+				mass[NECK] = 0.8F;
+				mass[HEAD] = 1.0F;
+				mass[R_HAND] = mass[L_HAND] = 0.5F;
+				mass[R_FOOT] = mass[L_FOOT] = 1.1F;
+				edges = new int[][] {{R_SHOULDER, R_HAND}, {L_SHOULDER, L_HAND}, {R_HIP, R_FOOT}, {L_HIP, L_FOOT}, {NECK, HEAD},
+					{R_SHOULDER, L_SHOULDER}, {R_SHOULDER, R_HIP}, {L_SHOULDER, L_HIP}, {R_HIP, L_HIP}};
+			}
+			case QUADRUPED -> {
+				mass[FRONT_RIGHT] = mass[FRONT_LEFT] = mass[BACK_RIGHT] = mass[BACK_LEFT] = 1.5F;
+				mass[MIDDLE] = 2.0F;
+				mass[SNOUT] = 0.8F;
+				mass[MUZZLE] = 0.7F;
+				mass[FR_FOOT] = mass[FL_FOOT] = mass[BR_FOOT] = mass[BL_FOOT] = 0.5F;
+				edges = new int[][] {{FRONT_RIGHT, FR_FOOT}, {FRONT_LEFT, FL_FOOT}, {BACK_RIGHT, BR_FOOT}, {BACK_LEFT, BL_FOOT},
+					{SNOUT, MUZZLE}, {FRONT_RIGHT, FRONT_LEFT}, {BACK_RIGHT, BACK_LEFT}, {FRONT_RIGHT, BACK_RIGHT},
+					{FRONT_LEFT, BACK_LEFT}};
+			}
+			case BOX -> edges = new int[][] {{0, 1}, {2, 3}, {0, 2}, {1, 3}, {4, 5}, {6, 7}, {4, 6}, {5, 7}, {0, 4}, {1, 5},
+				{2, 6}, {3, 7}};
+			// a snake's links are short and close (its points already cover it), and a body this soft is pulled apart by them
+			default -> edges = new int[0][];
+		}
+		this.edgeA = new int[edges.length];
+		this.edgeB = new int[edges.length];
+		for (int i = 0; i < edges.length; i++) {
+			edgeA[i] = edges[i][0];
+			edgeB[i] = edges[i][1];
+		}
+	}
+
+	/**
+	 * The point at the end of a part a body can lose (the bits of Kitchen's CorpseEntity#missing and Powers' Dismember:
+	 * 1 head, 2 right arm, 4 left arm, 8 right leg, 16 left leg), or -1 if this shape has no such point. A four-legged
+	 * body's arms are its front legs, as Severed hides them. The same indices serve both shapes: head 5, hands or front
+	 * feet 6 and 7, feet or hind feet 8 and 9.
+	 */
+	public int partPoint(int bit) {
+		if (shape != Shape.HUMANOID && shape != Shape.QUADRUPED) {
+			return -1;
+		}
+		return switch (bit) {
+			case 1 -> HEAD;
+			case 2 -> R_HAND;
+			case 4 -> L_HAND;
+			case 8 -> R_FOOT;
+			case 16 -> L_FOOT;
+			default -> -1;
+		};
 	}
 
 	/** (0.5.47) True for a chain body (a snake): its joints run from {@link #CHAIN_FIRST} to the last point. */

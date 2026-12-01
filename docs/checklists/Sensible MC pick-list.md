@@ -308,7 +308,7 @@ All of these touch villagers, so check each with MCA and Kingdoms first.
 - Streams Reflowing (Dynamic Waters replaced it)
 
 **Clashes with a ruling or a removal:**
-- Distant Horizons (don't re-add)
+- Distant Horizons (back, client-only, 2026-12-01; keep it off the Deck server)
 - Camera Utils (breaks Shoulder Surfing)
 - ReArm: Combat Overhaul (Better Combat and our combat)
 - Damage Numbers

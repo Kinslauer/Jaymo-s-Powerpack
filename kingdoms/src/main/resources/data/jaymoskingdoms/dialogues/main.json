@@ -202,6 +202,14 @@
       ]
     },
     {
+      "name": "jaymoskingdoms_hunt",
+      "results": [
+        {
+          "actions": {}
+        }
+      ]
+    },
+    {
       "name": "jaymoskingdoms_banking",
       "results": [
         {
@@ -387,6 +395,22 @@
     },
     {
       "name": "jaymoskingdoms_q_captain",
+      "results": [
+        {
+          "actions": {}
+        }
+      ]
+    },
+    {
+      "name": "jaymoskingdoms_nightkin_yes",
+      "results": [
+        {
+          "actions": {}
+        }
+      ]
+    },
+    {
+      "name": "jaymoskingdoms_nightkin_no",
       "results": [
         {
           "actions": {}

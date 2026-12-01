@@ -1,11 +1,11 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.films.BossIntros;
+import com.jaymoskingdoms.films.PlaceIntros;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -31,7 +31,7 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
  * you have witnessed ({@link BossIntros}), and the structures you have walked into. Each is one entry on the quests
  * page; nothing is shown anywhere else, and the player does nothing to fill it.
  */
-final class JournalLog {
+public final class JournalLog {
 	// ---- tuning ----
 	/** How often (ticks) the structures under a player and the faces about them are looked at. */
 	static final int STRUCTURE_EVERY = 40, PEOPLE_EVERY = 100;
@@ -121,11 +121,16 @@ final class JournalLog {
 				// (our own settlements are written under the map)
 				continue;
 			}
-			note(player, id.toString(), at);
+			note(player, id.toString(), at, start);
 		}
 	}
 
-	private static void note(ServerPlayer player, String id, BlockPos at) {
+	/** The places {@code player} has walked into, oldest first, each {@code id|x|y|z}. */
+	public static List<String> places(ServerPlayer player) {
+		return player.getAttachedOrElse(PLACES, List.of());
+	}
+
+	private static void note(ServerPlayer player, String id, BlockPos at, StructureStart start) {
 		List<String> places = player.getAttachedOrElse(PLACES, List.of());
 		for (String p : places) {
 			String[] parts = p.split("\\|");
@@ -140,23 +145,15 @@ final class JournalLog {
 			next.remove(0);
 		}
 		player.setAttached(PLACES, next);
+		// (Evenfall picks) the first of each kind gets its film
+		PlaceIntros.noted(player, id, start);
 	}
 
 	// ---- the journal ----
 
 	/** "ogre_king" as "Ogre King". */
 	private static String pretty(String path) {
-		StringBuilder out = new StringBuilder();
-		for (String word : path.split("[_/]")) {
-			if (word.isEmpty()) {
-				continue;
-			}
-			if (out.length() > 0) {
-				out.append(' ');
-			}
-			out.append(word.substring(0, 1).toUpperCase(Locale.ROOT)).append(word.substring(1));
-		}
-		return out.toString();
+		return PlaceIntros.pretty(path);
 	}
 
 	private static Component list(List<String> names, Map<String, Integer> counts) {

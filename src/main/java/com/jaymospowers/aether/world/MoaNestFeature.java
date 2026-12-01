@@ -29,7 +29,7 @@ public record MoaNestFeature() implements Feature {
 	/** One ring block in this many is left out, so the nest looks woven rather than machined. */
 	public static final int GAP_ONE_IN = 6;
 	/** A nest has an egg in this share of cases, and a grown moa guarding it in this share. */
-	public static final float EGG_CHANCE = 0.75F, GUARD_CHANCE = 0.35F;
+	public static final float EGG_CHANCE = 0.75F, GUARD_CHANCE = 0.6F;
 
 	/** The nest follows ground that rises or falls this much across it. */
 	public static final int SLOPE = 1;

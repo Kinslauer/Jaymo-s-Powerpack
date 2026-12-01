@@ -81,6 +81,18 @@ public final class RigNet {
 		}
 	}
 
+	/** The Forge screen's "Raise": the Forge one tier up ({@link RigTiers}). */
+	public record ForgeRaise(net.minecraft.core.BlockPos pos) implements CustomPacketPayload {
+	public static final Type<ForgeRaise> TYPE = new Type<>(JaymosPowers.id("rig_forge_raise"));
+	public static final StreamCodec<ByteBuf, ForgeRaise> CODEC = StreamCodec.composite(net.minecraft.core.BlockPos.STREAM_CODEC, ForgeRaise::pos,
+		ForgeRaise::new);
+
+		@Override
+		public Type<ForgeRaise> type() {
+	return TYPE;
+		}
+	}
+
 	public static final int PAINT_WASH = -1, PAINT_LEAVE = -2;
 
 	/** {@link Scan} kinds. */
@@ -156,17 +168,37 @@ public final class RigNet {
 	 * (0.11.87) Server → client: what a scan found, for the wearer's eyes only: entities (by id) glow, blocks (packed
 	 * positions) are marked on the HUD; {@code kinds} holds a {@code FOUND_} kind for each, entities first.
 	 */
-	public record Scan(List<Integer> entities, List<Long> blocks, List<Integer> kinds) implements CustomPacketPayload {
+	/**
+	 * A scan's finds. {@code sonar}: an ore ping ({@link RigScan#sonar}), whose ores replace the last ones and leave the
+	 * creatures lit. {@code threat}: the heaviest threat the scan found (an entity id, -1 for none) and its rating 1 to
+	 * {@link RigScan#THREAT_MAX}.
+	 */
+	public record Scan(List<Integer> entities, List<Long> blocks, List<Integer> kinds, boolean sonar, int threat, int rating) implements CustomPacketPayload {
 	public static final Type<Scan> TYPE = new Type<>(JaymosPowers.id("rig_scan"));
 	public static final StreamCodec<ByteBuf, Scan> CODEC = StreamCodec.composite(
 	ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list()), Scan::entities,
 	ByteBufCodecs.LONG.apply(ByteBufCodecs.list()), Scan::blocks,
 	ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list()), Scan::kinds,
+	ByteBufCodecs.BOOL, Scan::sonar,
+	ByteBufCodecs.VAR_INT, Scan::threat,
+	ByteBufCodecs.VAR_INT, Scan::rating,
 	Scan::new);
 
 		@Override
 		public Type<Scan> type() {
 	return TYPE;
+		}
+	}
+
+	/** The Helm's blood sense ({@link RigSenses}): who bleeds near the wearer now (empty: the sense is off). */
+	public record Bleeders(List<Integer> entities) implements CustomPacketPayload {
+		public static final Type<Bleeders> TYPE = new Type<>(JaymosPowers.id("rig_bleeders"));
+		public static final StreamCodec<ByteBuf, Bleeders> CODEC = StreamCodec.composite(
+			ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list()), Bleeders::entities, Bleeders::new);
+
+		@Override
+		public Type<Bleeders> type() {
+			return TYPE;
 		}
 	}
 
@@ -193,8 +225,11 @@ public final class RigNet {
 		PayloadTypeRegistry.clientboundPlay().register(ForgeOpen.TYPE, ForgeOpen.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Finish.TYPE, (payload, context) -> RigFinish.set(context.player(), payload.pos(), payload.finish()));
 		ServerPlayNetworking.registerGlobalReceiver(ForgeSet.TYPE, (payload, context) -> RigForgeBlock.set(context.player(), payload));
+		PayloadTypeRegistry.serverboundPlay().register(ForgeRaise.TYPE, ForgeRaise.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(ForgeRaise.TYPE, (payload, context) -> RigForgeBlock.raise(context.player(), payload.pos()));
 		PayloadTypeRegistry.clientboundPlay().register(Status.TYPE, Status.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Scan.TYPE, Scan.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(Bleeders.TYPE, Bleeders.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Takeover.TYPE, Takeover.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Use.TYPE, (payload, context) -> RigActives.use(context.player(), payload.action()));
 		ServerPlayNetworking.registerGlobalReceiver(Lock.TYPE, (payload, context) -> RigActives.lock(context.player(), payload.entity()));

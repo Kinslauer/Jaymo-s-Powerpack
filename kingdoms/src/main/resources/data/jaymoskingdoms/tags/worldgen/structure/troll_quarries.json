@@ -1,0 +1,13 @@
+{
+	"replace": false,
+	"values": [
+		{
+			"id": "ati_structures:quarry",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:smalls/mine",
+			"required": false
+		}
+	]
+}

@@ -187,6 +187,9 @@ public final class TraitEffects {
 			target.hurtServer(level, level.damageSources().indirectMagic(attacker, attacker), pierce * PIERCE_DAMAGE);
 		}
 		marrow(stats, target, attacker, level);
+		if (stats.level(Trait.NULLING) > 0 && target.isAlive()) {
+			StarMetals.nulling(target, level);
+		}
 		int tempered = stats.level(Trait.TEMPERED);
 		if (tempered > 0 && target.isAlive() && target.getArmorValue() > 0) {
 			target.setInvulnerableTime(0);

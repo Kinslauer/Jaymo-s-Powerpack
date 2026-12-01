@@ -37,6 +37,10 @@
     {
       "id": "#c:tools/cleaver",
       "required": false
+    },
+    {
+      "id": "jaymospowers:bone_saw",
+      "required": false
     }
   ]
 }

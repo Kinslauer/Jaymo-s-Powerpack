@@ -1,0 +1,125 @@
+{
+  "version": 3,
+  "name": "baton_nunchaku",
+  "author": "Black Panther Mod (CC0), renamed for Jaymo's Powers",
+  "description": "Twin batons: linked on the cable, whirled overhead, swept down and round (impact tick 9).",
+  "emote": {
+    "beginTick": 0,
+    "endTick": 18,
+    "stopTick": 23,
+    "isLoop": false,
+    "returnTick": 0,
+    "degrees": true,
+    "easeBeforeKeyframe": true,
+    "moves": [
+      {
+        "tick": 0,
+        "easing": "easeOutCubic",
+        "body": {
+          "pitch": 6
+        },
+        "rightArm": {
+          "pitch": -170,
+          "roll": 30
+        },
+        "leftArm": {
+          "pitch": -160,
+          "roll": -30
+        },
+        "rightLeg": {
+          "pitch": -10
+        },
+        "leftLeg": {
+          "pitch": -10
+        }
+      },
+      {
+        "tick": 4,
+        "easing": "linear",
+        "body": {
+          "yaw": 120
+        },
+        "rightArm": {
+          "pitch": -150,
+          "roll": 80
+        }
+      },
+      {
+        "tick": 7,
+        "easing": "linear",
+        "body": {
+          "yaw": 240,
+          "y": 0.1
+        }
+      },
+      {
+        "tick": 9,
+        "easing": "easeOutExpo",
+        "body": {
+          "yaw": 360,
+          "pitch": -22,
+          "y": -0.1
+        },
+        "rightArm": {
+          "pitch": -40,
+          "yaw": -60,
+          "roll": 20
+        },
+        "leftArm": {
+          "pitch": -30,
+          "roll": -40
+        },
+        "rightLeg": {
+          "pitch": -24
+        },
+        "leftLeg": {
+          "pitch": 18
+        }
+      },
+      {
+        "tick": 10,
+        "easing": "constant",
+        "body": {
+          "yaw": 0
+        }
+      },
+      {
+        "tick": 13,
+        "easing": "easeOutQuart",
+        "body": {
+          "pitch": -18
+        }
+      },
+      {
+        "tick": 18,
+        "easing": "easeInOutSine",
+        "body": {
+          "pitch": 0,
+          "yaw": 0,
+          "roll": 0,
+          "y": 0
+        },
+        "rightArm": {
+          "pitch": 0,
+          "yaw": 0,
+          "roll": 0
+        },
+        "leftArm": {
+          "pitch": 0,
+          "yaw": 0,
+          "roll": 0
+        },
+        "rightLeg": {
+          "pitch": 0,
+          "yaw": 0,
+          "roll": 0
+        },
+        "leftLeg": {
+          "pitch": 0,
+          "yaw": 0,
+          "roll": 0
+        }
+      }
+    ]
+  }
+}

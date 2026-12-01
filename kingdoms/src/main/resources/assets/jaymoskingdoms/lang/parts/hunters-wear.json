@@ -1,0 +1,19 @@
+{
+  "item.jaymoskingdoms.plague_doctor_hood": "Plague Doctor's Hood",
+  "item.jaymoskingdoms.plague_doctor_hood_netherite": "Plague Doctor's Hood (Netherite)",
+  "item.jaymoskingdoms.plague_doctor_coat": "Plague Doctor's Coat",
+  "item.jaymoskingdoms.plague_doctor_coat_netherite": "Plague Doctor's Coat (Netherite)",
+  "item.jaymoskingdoms.plague_doctor_leggings": "Plague Doctor's Leggings",
+  "item.jaymoskingdoms.plague_doctor_leggings_netherite": "Plague Doctor's Leggings (Netherite)",
+  "item.jaymoskingdoms.plague_doctor_boots": "Plague Doctor's Boots",
+  "item.jaymoskingdoms.plague_doctor_boots_netherite": "Plague Doctor's Boots (Netherite)",
+  "tooltip.jaymoskingdoms.plague_outfit.1": "Each piece worn: bad effects on you",
+  "tooltip.jaymoskingdoms.plague_outfit.2": "last 10 percent less.",
+  "tooltip.jaymoskingdoms.plague_outfit_netherite.1": "Each piece worn: bad effects on you",
+  "tooltip.jaymoskingdoms.plague_outfit_netherite.2": "last 15 percent less.",
+  "gui.button.tailor_wear": "Sew Armour",
+  "tailor.jaymoskingdoms.wear_which": "Armour for a hunter? A leather suit for stalking, or a coat for the one who brews. Which?",
+  "tailor.jaymoskingdoms.wear_set.hunters_leathers": "Hunter's leathers",
+  "tailor.jaymoskingdoms.wear_set.alchemists_coat": "Alchemist's coat",
+  "tailor.jaymoskingdoms.wear_fee": "%s silver a piece. Which one?"
+}

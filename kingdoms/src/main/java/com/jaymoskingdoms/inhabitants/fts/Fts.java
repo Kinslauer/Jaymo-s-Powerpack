@@ -99,6 +99,7 @@ public final class Fts {
 			.repairable(SUSPICIOUS_CLOTH)));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(output -> output.insertAfter(Items.LEATHER_BOOTS, PLAGUE_DOCTOR_MASK));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(output -> output.accept(SUSPICIOUS_CLOTH));
+		PlagueOutfit.register();
 		PLAGUE_BEARER_IDLE = sound("plague_bearer.idle");
 		PLAGUE_BEARER_HURT = sound("plague_bearer.hurt");
 		PLAGUE_BEARER_DEATH = sound("plague_bearer.death");

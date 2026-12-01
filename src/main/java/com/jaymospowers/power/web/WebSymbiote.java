@@ -1794,6 +1794,8 @@ public final class WebSymbiote {
 			tickEffects(player, live);
 		}
 		WebSymbioteState state = player.getAttached(STATE);
+		// the more it is used, the louder it gets (and it quietens left alone)
+		WebSymbioteHunger.tick(player, state != null && state.bonded() && player.isAlive() && !player.isSpectator());
 		if (state == null || !state.bonded()) {
 			if (player.tickCount % 20 == 0) {
 				removeArmor(player);
@@ -2144,6 +2146,10 @@ public final class WebSymbiote {
 				// ((0.16.7) well fed, it's half as likely to feel ignored: WELL_FED_NEGLECT_MULT)
 				float neglect = next.bond() >= neglectBond || sulking(player) || live.gorging ? 0.0F
 					: NEGLECT_CHANCE * (1.0F - next.bond() / (float)neglectBond) * (wellFed(next) ? WELL_FED_NEGLECT_MULT : 1.0F);
+				if (!sulking(player) && !live.gorging) {
+					// used hard enough, it takes the wheel for no reason but that it can (WebSymbioteHunger)
+					neglect = Math.max(neglect, WebSymbioteHunger.takeoverChance(player));
+				}
 				LivingEntity hurt = strain == WebSymbioteStrain.WHITE && !live.gorging && !sulking(player) ? WebSymbioteStrains.mostHurt(player) : null;
 				LivingEntity blood = redFree && !live.gorging && !sulking(player)
 					&& player.getRandom().nextFloat() < WebSymbioteStrains.RED_HUNT_CHANCE ? prey(player, true) : null;
@@ -4710,6 +4716,7 @@ public final class WebSymbiote {
 			WebSymbioteState after = state(player);
 			set(player, after.withSatiety(Math.max(0, after.satiety() - COST[ability])));
 		}
+		WebSymbioteHunger.used(player, ability);
 	}
 
 	/** The forms the Suit slot climbs ({@link #suitPress}): bare skin, the plain suit, Living Armor (the thin armour) and the big suit. */

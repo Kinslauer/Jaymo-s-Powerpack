@@ -385,7 +385,7 @@ public final class RigDrones {
 	 * A drone is a cyan core, a thruster ring that spins round it (two motes opposite each other), a sensor eye that glints now and
 	 * then, and a glyph.
 	 */
-	private static void draw(ServerLevel level, Vec3 at, long t, int i) {
+	public static void draw(ServerLevel level, Vec3 at, long t, int i) {
 		level.sendParticles(MagicFx.mote(CYAN, 0.55F), at.x, at.y, at.z, 1, 0.02, 0.02, 0.02, 0.0);
 		double spin = t * 0.9 + i;
 		double rx = Math.cos(spin) * 0.24, rz = Math.sin(spin) * 0.24;

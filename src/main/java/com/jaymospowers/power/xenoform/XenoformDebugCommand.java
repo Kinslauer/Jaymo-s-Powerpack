@@ -73,6 +73,58 @@ final class XenoformDebugCommand {
 						c.getSource().sendSuccess(() -> Component.literal("A star is falling."), false);
 						return 1;
 					}))
+				.then(Commands.literal("hive")
+					.executes(c -> {
+						// a symbiote hive's heart and spire, 12 blocks ahead on the ground (no fall, no Dread check: for testing)
+						ServerPlayer player = c.getSource().getPlayerOrException();
+						Vec3 look = player.getLookAngle().horizontal();
+						look = look.lengthSqr() < 1.0E-4 ? new Vec3(0.0, 0.0, 1.0) : look.normalize();
+						Vec3 at = player.position().add(look.scale(12.0));
+						net.minecraft.core.BlockPos ground = player.level().getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+							net.minecraft.core.BlockPos.containing(at));
+						com.jaymospowers.power.web.WebHive.seed(player.level(), ground);
+						c.getSource().sendSuccess(() -> Component.literal("A hive has taken root."), false);
+						return 1;
+					}))
+				.then(Commands.literal("hiveboss")
+					.executes(c -> {
+						// a hive 12 blocks ahead with its red one already risen (for testing the fight)
+						ServerPlayer player = c.getSource().getPlayerOrException();
+						Vec3 look = player.getLookAngle().horizontal();
+						look = look.lengthSqr() < 1.0E-4 ? new Vec3(0.0, 0.0, 1.0) : look.normalize();
+						net.minecraft.core.BlockPos ground = player.level().getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+							net.minecraft.core.BlockPos.containing(player.position().add(look.scale(12.0))));
+						com.jaymospowers.power.web.WebHive.seedRisen(player.level(), ground);
+						c.getSource().sendSuccess(() -> Component.literal("A hive has taken root, and its red one has risen."), false);
+						return 1;
+					}))
+				.then(Commands.literal("reef")
+					.then(Commands.literal("chart").executes(c -> {
+						// the Black Reef on your star map, as if you had stood by a beaten hive's red one
+						boolean fresh = com.jaymospowers.power.web.ReefWorld.chart(c.getSource().getPlayerOrException());
+						c.getSource().sendSuccess(() -> Component.literal(fresh ? "The Black Reef is on your star map." : "The Black Reef was already on your star map."), false);
+						return 1;
+					}))
+					.then(Commands.literal("king").executes(c -> {
+						// the Reef King risen 10 blocks ahead, wherever you are (for testing the fight)
+						ServerPlayer player = c.getSource().getPlayerOrException();
+						Vec3 look = player.getLookAngle().horizontal();
+						look = look.lengthSqr() < 1.0E-4 ? new Vec3(0.0, 0.0, 1.0) : look.normalize();
+						net.minecraft.core.BlockPos ground = player.level().getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+							net.minecraft.core.BlockPos.containing(player.position().add(look.scale(10.0))));
+						boolean risen = com.jaymospowers.power.web.ReefKing.rise(player.level(), ground);
+						c.getSource().sendSuccess(() -> Component.literal(risen ? "The Reef King has risen." : "The Reef King couldn't rise there."), false);
+						return 1;
+					}))
+					.then(Commands.literal("drake").executes(c -> {
+						// a Reef drake 12 blocks ahead and 8 up
+						ServerPlayer player = c.getSource().getPlayerOrException();
+						Vec3 look = player.getLookAngle().horizontal();
+						look = look.lengthSqr() < 1.0E-4 ? new Vec3(0.0, 0.0, 1.0) : look.normalize();
+						com.jaymospowers.power.web.ReefWorld.spawnDrakeAt(player.level(), player.position().add(look.scale(12.0)).add(0.0, 8.0, 0.0));
+						c.getSource().sendSuccess(() -> Component.literal("A Reef drake is overhead."), false);
+						return 1;
+					})))
 				.then(Commands.literal("unlock")
 					.then(Commands.argument("alien", StringArgumentType.word())
 						.suggests((c, b) -> SharedSuggestionProvider.suggest(java.util.stream.Stream.concat(XenoForms.all().stream().map(f -> f.id),

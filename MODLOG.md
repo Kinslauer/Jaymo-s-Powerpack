@@ -10198,3 +10198,498 @@ Not tested in game.
 - Hammerheads can appear: they wanted a warmth no deep ocean has, and now live in deep lukewarm and warm oceans. Highland
   fish also live in streams within 96 blocks of mountains or hills. At start the server logs any fish no biome can hold.
 - Built; not played.
+
+## 0.29.25 (2026-12-01): right click works again with a weapon, tool or shield in hand (#2457)
+
+- **Right click** eats, drinks, opens doors and chests, places blocks and talks again in combat mode with a sword,
+  axe, pickaxe, any other tool or weapon, or a shield in either hand. Combo Clash's combat mode cancelled the whole
+  right click whenever a hand held something that blocks, and every weapon and tool here blocks (`Guard`), so with
+  combat mode on for everyone right click did nothing. Its hitstun still holds right click back for the moment you're
+  stunned. Blocking stays on F (`GuardKey`); a shield or a guarding weapon still doesn't come up on right click.
+  `ClientCombatMixin` (`useKey`).
+- Built; not played.
+
+## 0.29.26 (2026-12-01): Small Armies Picks (4 rows) (#2259)
+
+- **Symbiote Host**: new item `symbiote_host_goo`; right-click to bond a dark symbiote skin
+  over your body (+0.5 attack damage, poison on hit). Un-bond by right-clicking again.
+- **Living Tentacles**: xenoform and parasite mobs near a bonded symbiote player show
+  animated tentacle appendages (GeckoLib layer).
+- **Divine Power**: new power "Divine" (gold). 4 active abilities (Divine Flash, Time
+  Ripple, Storm Call, Matter Shift) + Celestial Judgment ultimate. 3 passives (Divine
+  Shell, Alight, Ward) carried over from the existing Divine-born system.
+- **Celestial Control**: with the Divine power, hold G to drag the sun (10× world-time
+  advance/reverse), press V looking at sky to freeze the clock for 10s. Affects all players
+  in the dimension.
+
+## 0.29.27 (2026-12-01): Hand of God: Celestial Hold and Celestial Turn (#2280)
+
+- **Hand of God** (`power/handofgod/`): a new power, the Hand of God — a patron god's favour, a fragment of
+  divine authority in a mortal's hands. Not a random awakening (`fated()` is false); it comes through a patron
+  god's calling. Icon: the Nether Star. Accent: gold.
+- **Celestial Hold (Q):** the Overworld's day time is held at its current value for 5 s: the Sun and Moon stop
+  moving, the light holds, the shadows stop. Everything else goes on. Global (the sky is one per level).
+  Cooldown 60 s.
+- **Celestial Turn (E):** the Overworld's day time jumps so the Sun stands where the player looks. The Moon
+  follows on its own orbit (Kingdoms' `SunMoon` elongation). Cooldown 30 s.
+- Built; not played.
+
+## 0.29.28 (2026-12-01): Aether spawns evened out (#2397)
+
+- Phygs, flying cows and sheepuffs now spawn as often as aerbunnies (they were rare), so aerbunnies no longer fill the islands.
+- Moas also spawn grown out in the open, alone or in pairs, and keep to the ground they spawned on; before, they only came from nests.
+- Moa nests are rarer (one chunk in 6 instead of 14) but more often guarded: 60% have a grown moa nearby (was 35%).
+- Not played yet.
+
+## 0.29.29 (2026-12-01): Black Panther p1 - star metals and the great crater (#2462)
+
+- **Great craters** (`GreatCraterFeature`, row D2): very rarely (1 in 1200 chunks) on overworld land away from sea, river and beach, a scorched bowl 8-10 blocks across and 5 deep with a raised rim. 4-7 amethyst spires on calcite feet stand in it, and at the centre a lump of crying obsidian, obsidian and blackstone holds one null iron heart. Refuses water, steep ground and anything but natural ground.
+- **Glimmer** (row D5, `StarMetals`): its ore grows only in the spires' feet and needs a diamond pick. One ore melts to one ingot in the smeltery; the ingot casts and forges like any Tinkering metal (diamond tier, Enhanced trait). No grid or furnace recipe. The Rig Forge's second tier will be paid in it (R1).
+- **Null iron** (row A18): the heart needs a netherite-tier pick and melts to 8 ingots. Tools of it are netherite tier with the new **Nulling** trait (each hit strips the strongest helpful effect, with a dull ring). Its armour is forged on the Smithing Anvil: each piece turns aside a quarter of magic, wither and the Kingdoms fire spells (tag `jaymospowers:null_iron_wards`) and 8.75% of other blows (fire, falls, drowning, freezing, blasts and armour-piercing harm pass through), so a full set is immune to magic and takes 35% less from blows. A full set also clears the Wither off its wearer. Its greatsword is the Tinkers cleaver cast in null iron.
+- Assets: `tools/gen_star_metals.py` palette-swaps iron's parts, ingot, molten metal and armour; the two ore blocks are the Black Panther Mod's (Riley, CC0, `licenses/black-panther-mod/`), the glimmer ore cut to 48 colours to pass the art audit. JEI shows where each is found.
+- Built; not played.
+
+## 0.29.30 (2026-12-01): Black Panther r1 - Rig Forge tiers and the Rig stand (#2464)
+
+- **Forge tiers** (`RigTiers`, row E1): a Rig Forge starts at tier 1 and is raised from its screen (new tier line and "Raise to tier N" button under the frame stats), one tier at a time, for 12 salvage points plus: tier 2, 8 glimmer ingots and 2 diamonds; tier 3, 6 steel ingots and 4 glimmer; tier 4, 4 null iron ingots and 2 netherite ingots; tier 5, a nether star and 4 null iron. Free in creative. Every piece it builds is stamped with its tier (shown on the tooltip); a lower-tier piece used on the Forge is refitted up to the Forge's tier for the usual refit points. Each tier past the first, on each piece worn, adds a quarter of: +1 armour, +0.5 toughness, +2 max health, +8% shot damage, +5% air speed and -6% hover drain (a whole tier-5 suit: +4 armour, +2 toughness, +8 health, +32% shots, +20% air, -24% drain). Frames are unchanged and stack with it. Rig limbs carry no tier.
+- **Rig stand** (`RigStandBlock`, `RigStandEntity`, client `RigStandRenderer`, row E2): a plate with an iron spine (iron ingots, iron bars, salvage, smooth stone slabs) that shows a racked Rig standing, facing the way it was set down. Free hand: an empty stand takes every Rig piece you wear; a full one puts on you each piece whose slot is free; Sneak swaps what you wear with what it holds (other armour is left alone). Broken, it drops the suit. It never builds or mends: the Forge does.
+- Ideas from the Black Panther Mod's hero forge and armour gantry (Riley, CC0, `licenses/black-panther-mod/`); the ladder, numbers and looks are ours. The stand's block uses vanilla smooth stone and iron textures; the suit on it is drawn by an unseen armour stand wearing the pieces.
+- Built; not played.
+
+## 0.29.31 (2026-12-01): Black Panther p2 - the demon lord's throne (#2467)
+
+- **The hellfire waste** (`ZFighterDemonThrone`, row D4): in some 512-block cells whose spot lies wholly in the Abyss, the first time a player comes within 80 blocks, a round floor 18 blocks in radius of blackstone, basalt and magma is cleared of headroom, ringed by seven basalt spires with soul fire on top, with a two-step polished-blackstone dais and a throne in the middle. Falling fire: every 8 seconds a player on the waste sees a glowing mark on the floor 5 to 14 blocks off, and a burst of fire lands on it 1.5 seconds later (burns, breaks no blocks).
+- **The Master of the Abyss** (`DemonLord`, row C9): 700 health, armour 10, sits the throne whenever a player is within 48 blocks and wakes when one comes within 9 or strikes him. Boss bar. His moves: a clawed swipe; the **soul chain** (a sigil, then the target is slowed and drained where they stand till they get 3 blocks from the spot); the **soul-drain nova** (kneels 3.5 s, then drains everyone within 12 and heals; one blow of 8 or more breaks it and staggers him 2 s, taking 25% more); **illusions** (four copies round the floor, a struck copy bursts and burns its striker, only he trails embers, striking him ends them). At half health he takes **wing** (an elytra), hovers, his moves come sooner and he calls the falling fire on his foes. He goes down, not dies; downed, he sinks after 10 s and the throne is empty for a day. A beheading or blast that kills him counts the same.
+- **Beaten**: everyone who hurt him gets the saved `zfighter_demon_lord_beaten` mark (kept through death), for the k2 pacts. He leaves a nether star and 1-3 netherite scrap.
+- His magic is magic, so null iron wards it. Look: `tools/gen_demon_lord.py` palette-swaps the rogue tyrant's skin as a stand-in until the art agent gives him his own.
+- Built; not played.
+
+## 0.29.32 (2026-12-01): Blood soaks less of a body, so the gore reads (#2463)
+
+- Andy: the gore "isn't readable". A fully bloodied body (living or dead, its clothes too on MCA folk) was painted red over the whole blood mask, hiding its cuts, stumps and clothes. Now the most it takes is about 7 pixels in 8 of the mask, a half-soaked body about a third (was three quarters), and the soaked edges let more of the cloth through (`ArmourGrimeTextures.MOST_BLOOD` 0.85 to 0.6, `BLOOD_EDGE` 0.6 to 0.5, `BLOOD_HEART` 0.95 to 0.92). The same numbers set blood on armour and weapons, so those soak a little less too.
+- Built; not played.
+
+# A body's blood runs down from its wounds
+- Andy ("build this", after Visceral's blood that "runs down from the wound"): a bloodied body's own blood now starts at its bleeding wound marks and runs down it, instead of lying in one fixed pattern whoever was cut where. Around each cut, claw, stab, bullet hole or blast wound it soaks a little (wider than tall, more below than above), and one to three runs trickle down from it, wandering a pixel now and then, over the edge of the part and on down the one below: a head wound runs onto the chest, a chest or back wound onto the leg under it. Arm and leg wounds drip off at the end. A little blood shows only round the wound; the runs lengthen as the body bleeds more (`WoundBlood`).
+- Deeper wounds and exit holes bleed more; bruises, scorches and seared cuts don't bleed. Blood splashed on from a foe still shows in the old pattern, fainter. A body with no bleeding wound keeps the old pattern.
+- Works on players, MCA folk (over their clothes too) and any body in the player's skin layout. A corpse keeps the wounds it died with (`WoundMarks.CORPSE_MARKS`), so its blood runs from them too. Severed parts keep the old pattern.
+- Built; not played.
+
+## 0.29.33 (2026-12-01): Black Panther r2 - the Woven frame and the falling suit-up (#2470)
+
+- **Woven frame** (row A1, `RigFrame.WOVEN`, picked at the Rig Forge like any frame): near-black plate with violet seams, a little lighter (armour -1), a touch quicker, seen at half the usual range like the Shade. A whole Woven suit makes no footsteps and takes no fall damage (no landing cost).
+- **The weave** (`RigWoven`): every hit the wearer takes fills it (5 a point of damage, up to 100). From 40 the wearer has Resistance I. The suit's seams glow from dim to full as it fills. Out of a fight it slowly drains. **Release the Weave** (Rig menu, Suit group) lets it all out from 20 up: a shockwave of 3 to 7 blocks, 4 to 16 damage and a shove, by how full it was.
+- **Cloak** (Rig menu, Suit group; `RigCloak`, written before but never wired in): Woven only. Costs 120 charge and a little more while it lasts (up to 10 s); mobs on you lose you and see you at 15% of their range. The first blow out of it is an ambush: 2.5x damage, and it strips 6 armour off the foe for 6 s.
+- **Falling suit-up into flight** (row A11, `RigSuitUp.autoFall`): wearing only the Core with the other pieces parked and 100 charge or more, a fall of 6 blocks or more calls the suit by itself. It builds on through the fall and, once whole, goes straight into flight (hover below the Mind's flight level). If the ground comes up too soon it brakes and lands as before.
+- Art: `tools/gen_rig_frames.py` (new `suit_woven`) and `tools/gen_rig_paint.py` colour the standard suit's sheets, as for the Scrap, Shade and Siege frames.
+- Built; not played.
+
+## 0.29.34 (2026-12-01): Washing a rag: the bar never empties for nothing (#2476)
+
+- **Rag washing**: a rag no longer comes out "still dirty" after a full bar (Andy: "Progress bars for ... washing rags dont stay progressed"). The luck is drawn as a rag's wash begins: one in four rags is filthy, its bar reads "Washing a filthy rag" and fills half as fast, and every full bar now gives a clean rag. Letting go still keeps the bar for the next hold, as before. Same slowness on average, no lost bars.
+- JEI's washing note says 25% are filthy and take twice as long; the unused "That one is still dirty" line is gone.
+- Classes: `core.wounds.RagWashing` (new `FILTHY_TIMES`, `WASH_NEED` kept in `HoldProgress`).
+- Built; not played.
+
+## 0.29.35 (2026-12-01): Black Panther p3 - the danger sense, the shock tripwire, wild crater spiders (#2473)
+
+- **The danger sense's window** (row A3, `WebSenseCue`; Andy: "more skill based and fair"): Spider-Sense no longer dodges for you. Just before a blow can land it tingles: the sense bolts flash, your screen's edges give a quick gold flare, and a soft chime plays (a mob at you within its melee reach, at most every 0.8 s, or a shot headed straight at you from within 8 blocks). Dodge (dash, roll or flip) within half a second of the tingle and for half a second every blow misses, with the web sidestep, and opens the counter, up to your sense charges. A dodge with no tingle is only a dodge, and a blow you didn't dodge for lands. The pack's `Dodge` now tells listeners which blows it made miss (`Dodge.onEvade`), so a slip inside the dodge's own frames opens the counter too.
+- **Shock tripwire** (row A4, `WebBridges.trip`): string a webline (B on one block, let go on another) while sneaking as you let go, and it is a bare tripwire up to 12 blocks long that sparks now and then. The first thing other than you to walk through it is jolted (3 magic damage, a moment's heavy Slowness) and stuck in web for 4 s, and the line snaps. It frays after 5 minutes, burns and cuts like any webline. The key guide says so.
+- **Wild crater spiders** (row C7, `CraterSpider`): every fallen star is remembered on its level. A player in the dark underground, below and within 64 blocks of one, has a small chance every 30 s of a wild crater spider turning up 10 to 20 blocks off (never two about at once). Its bite wakes the Web like the jarred one's.
+- Built; not played.
+
+## 0.29.36 (2026-12-01): Hunter's Road 8 models: art for bolts, crossbow, armour, blades, forge and the cyclebow (#2479)
+
+- **Art only** (no gameplay code): five bolts (plain, blunt, piercing, exploding, broadhead) with oiled looks and in-flight textures; the hunter's crossbow with a dyeable tiller layer and winding, spanned and loaded states; three armour sets (hunter's leathers, alchemist's coat, hunter's mail); four named blades, venom club, bone saw, flail (ball-less held model), toxin blade, injecting scalpel, endless bandolier (item and worn look), alchemical forge (two blocks, lit state) and its plans, silver steel ingot and nugget; the animated cyclebow GeckoLib gun (load, cycle, fire, cartridge load).
+- Generators in `tools/hr8_models`, sources in `art/hunters-road-8`, previews in `docs/previews/hunters-road-8-models/`.
+- Built; not played.
+
+## 0.29.37 (2026-12-01): NPCs jump, catch and climb walls like a player (#2480)
+
+- Andy: "EVERYONE including mobs should have access to the block grab and climb. as long as they are humanoid and otherwise able". Every humanoid mob (villagers, guards, illagers, zombies, skeletons, piglins) with a foe now gets up walls the ways a player does, and plans its path up them (`NpcClimb.reach`, `WalkNodeClimbMixin`):
+  - **Jump and catch**: a wall up to 3 blocks is jumped at, the edge caught and hung from a moment, then the pull-up (any armour).
+  - **Wall climb**: higher than that, the body clings after the jump and climbs the face hand over hand at the player's no-perk climb speed and grip (0.05 blocks a tick, 60 ticks), plate cutting the grip as it does a player's, then catches the edge and pulls up. About 6 blocks bare or light. Half or more of the armour's load in plate is too heavy: no wall climb.
+  - Calm, everyone keeps the old 2-block pull-up, so villagers going about their day still use doors and stairs.
+- Seen by everyone (`NpcClimbPose`): arms thrown up in the jump, hand over hand with the knees stepping up the face, the player's hang from the edge, then the player's mantle clip.
+- Built; not played. Pathing up tall walls and the new poses are untested in game.
+
+## 0.29.38 (2026-12-01): Black Panther r3 - Helm senses and the hex guard (#2486)
+
+- **Blood Sense** (Rig menu, Helm group; Helm and Core, Mind level 3): everything within 24 blocks that is hurt and has blood, or is bleeding, pulses blood red through walls on your screen until the wound closes (`RigSenses`, `RigNet.Bleeders`). Draws 1 charge a second like night vision; your own pets aren't followed.
+- **Sonar** (Helm group): pings the stone for ore only, out to 24 blocks each way (the scan's sweep is 12), marking up to 128 on the HUD; the creatures a scan lit stay lit. 60 charge, 15 s cooldown; the Mind says how much it found (`RigScan.sonar`, sharing the scan's block search).
+- **Threat scanner**: every scan now weighs the hostiles it found (max health + 4x attack + armour) and names the heaviest on the Rig HUD with 1-5 pips while the scan's finds are lit (`RigScan.weight/rating`, `RigNet.Scan` carries it).
+- **Hex Guard** (Suit group; the plain Arms, no Octo Core, and a Core): a six-sided lattice that turns every shot coming at you within 2.6 blocks back at its shooter, using the Octo pinwheel's own `RigOcto.reflect`. 12 charge a shot, 1 a second while up; drops when the charge runs out (`RigHex`).
+- Built; not played. Not checked in game: the pulse's look through walls, the threat pips' glyphs in the HUD font, the hex sigil's facing.
+
+## 0.29.39 (2026-12-01): Body menu opens on things too (corpses from Jaymo's Kitchen) (#2488)
+
+- `BodyMenu` takes options for non-living bodies through two object shares: `jaymos:body_menu_thing_kinds` (which
+  entities count) and `jaymos:body_menu_things` (rows: id, order, offered, step). A tap on one opens the same menu
+  beside the crosshair; a hold passes through so the mod's own drag still starts. `BodyMenuScreen` stays open for them.
+- Kitchen uses it for corpses (pull arrow, search, take bone, drag, lift, throw, let go).
+- Built (compileJava + client); not played.
+
+## 0.29.40 (2026-12-01): Black Panther p4 - Symbiote hunger and the containment canister (#2487)
+
+- **The more it is used**: every symbiote ability that answers adds to its hold on you (2, the tendril grab 1), and the armour or big suit worn adds 1 every 10 s (`WebSymbioteHunger`, 0-100, synced). Unused for a minute it quietens by 1 every 30 s; with no symbiote on, by 1 every 5 s.
+- From 25 it murmurs on its own, on the whisper plate (never chat): low, mid and high lines, more often the deeper it goes (about every 2, 1 and 0.5 minutes, half the time). Its words on the plate grow up to 1.6x larger as it climbs, and tremble near the top.
+- From 50 it takes the wheel for no reason but that it can: up to 12% a takeover roll at 100, joined to the neglect takeover (so not the white strain, not while sulking or gorging, and trust can still hold it back).
+- **Containment canister** (`containment_canister`, `WebSymbioteCanister`): use it on a loose symbiote to seal it in (its strain, a fresh bond, or the old bond and your things back if it was yours). Hold use for 2 s with a symbiote on to tear it off at any bond: 6 damage, -40 trust, -20 bond kept, and it takes 30 of its hold with it. The **sealed canister** lets it back in like the jar (same `Jarred` data, now `WebSymbioteJar.letIn` hands back the empty canister) and remembers whose hands sealed it.
+- Stand-in art: the canister borrows the glass bottle, the sealed one the jarred symbiote's icon, until the art agent draws them.
+- Built; not played.
+
+## 0.29.41 (2026-12-01): Mordhau-style push and pull in combat (#2481)
+
+- **No more true combos**: a landed light blow flinches the foe for 8 ticks (no attacking) but they can raise F or dodge after 3, so the next blow of a string can be parried, blocked or dodged, not out-swung. A hit during your windup spoils your swing; a hit on its last tick is a trade.
+- **Recovery**: 6 ticks after a light hit, 12 after a miss (heavies 10 and 16). F does nothing from the start of your windup to the end of release, comes back 3 ticks into a hit's recovery and stays off through a miss's. A dodge still cancels a windup and either recovery.
+- **Riposte**: a parry readies a riposte, your next blow winds up in 3 ticks and can't be spoiled. A grab right after a parry (takedown, Great Ape grab) keeps half its windup instead (special cancel).
+- **Feints**: F during your windup (not its last tick) draws the swing back for 1 feather, raises your guard, and you can swing again 4 ticks later. Works on held heavies.
+- **Mobs fight back**: a melee mob with poise left answers your hit at once (at most once a second); breaking its poise flinches it 8 ticks and spoils its swing. Miss near one and it punishes with a quick 6-tick swing.
+- **Darktide**: a parry with Darktide's guard or in Gedan now readies the riposte too. Dark Strike (R) started right after starts half charged, the blade or fist already halfway back; Undertow (V) sinks you in 4 ticks instead of 8.
+- Classes: `combat/Tempo` (new), `ComboClashCompat`, `CombatManagerMixin`, `AttackTells`, `GuardKey`, `GuardKeyClient`, `Dodge`, `DodgeClient`, `Wrestle`, `ApeGrab`, `DarktideMoves`, `DarktideGuard`, `DarktideGedan`.
+- Built; not played. Of the powers only Darktide takes the special cancel so far; piglins and hoglins don't answer.
+
+## 0.29.42 (2026-12-01): Hunter's Road 11: a deep necrotic wake is slower (#2490)
+
+- **Mortality.LONGER_BLACK** (new hook): a death turned away can be given a longer black before the wake, under a vignette colour, by anything that answers it (Kingdoms' deep necrotic mutation does). It changes nothing about whether a player wakes: the sure wakes, the cause's roll, the come-to bar and the final death are decided as before.
+- Built; not played.
+
+## 0.29.43 (2026-12-01): Everyone's toolbelt: two slots, bare hands, and into combat mode (#2485)
+
+- **Toolbelt for everyone**: every player now has two belt slots without wearing any belt item, for a sword and a shield, say, or a bow. A Traveler Tool Belt worn in the Baubles belt slot adds its own slots after the two (`armory/Toolbelt`, attachment `jaymospowers:toolbelt`, saved).
+- **Toolbelt menu (tap Caps Lock)**: a ring with Fists, the two slots and any worn belt's slots. Hold something and pick an empty slot to hang it there; pick a full slot to draw it, and what you hold goes in its place (a shield comes out to the off hand). If what you hold can't hang from a belt, it moves to an empty hotbar slot first. Fists puts away what you hold (and an off-hand shield or weapon) on the belt where there's room, else it selects an empty hotbar slot. Only a tap opens it: holding Caps Lock is still the Kingdoms slow walk (`client/armory/ToolbeltScreen`).
+- **Into combat mode**: drawing a weapon or shield, or picking Fists, from the toolbelt menu or the weapon wheel (0) switches Combo Clash's combat mode back on, even after you turned it off with ` (`ComboClashClient.enter`). Picking a tool doesn't.
+- The weapon wheel's Tool belt kind lists the two base slots as well. What hangs in the base slots shows on the body like hotbar weapons (sword at the hip, shield and bow on the back), weighs on your carry weight, and drops where you die unless keepInventory is on (left on your body with Kitchen, like worn baubles).
+- Keys (once per install, v16): the Traveler Tool Belt's own menu key comes off Caps Lock (unbound), since this menu shows the worn belt's slots too.
+- Built; not played.
+
+## 0.29.44 (2026-12-01): Hunter's Road 8 models: art for bolts, crossbow, armour, blades, forge and the cyclebow (#2492)
+
+- **Art only** (no gameplay code): five bolts (plain, blunt, piercing, exploding, broadhead) with oiled looks and in-flight textures; the hunter's crossbow with a dyeable tiller layer and winding, spanned and loaded states; three armour sets (hunter's leathers, alchemist's coat, hunter's mail); four named blades, venom club, bone saw, flail (ball-less held model), toxin blade, injecting scalpel, endless bandolier (item and worn look), alchemical forge (two blocks, lit state) and its plans, silver steel ingot and nugget; the animated cyclebow GeckoLib gun (load, cycle, fire, cartridge load).
+- Generators in `tools/hr8_models`, sources in `art/hunters-road-8`, previews in `docs/previews/hunters-road-8-models/`.
+- Built; not played.
+
+## 0.29.45 (2026-12-01): Hunter's Road 8, part A: bolts, the hunter's crossbow, named and forged arms (#2492)
+
+- **Bolts** (E2): plain, blunt, piercing, exploding and broadhead, each its own projectile with its own in-flight texture, picked up like an arrow. They load into the heavy crossbow and the plain crossbow (not bows), and the arrow wheel lists them for a crossbow. Blunt knocks back and chips bone off skeletons; piercing goes through two bodies (more with Piercing); exploding makes a small blast and is spent; broadhead opens a cut (the bloodless do not bleed). Made at the Fletching Station (head, plank, feather: four bolts; iron nugget plain, cobblestone blunt, steel nugget piercing, gunpowder exploding, iron ingot broadhead) and bought from fletchers (levels 2 to 5, data-driven trades).
+- **Oiled bolts** (T-C4): dip up to eight plain bolts in a placed oil pot with a blade oil or an effect oil; the oiled bolts carry that oil on a hit as an oiled blade does, for one hit.
+- **The hunter's crossbow** (E3): the heavy crossbow is dyeable (crafting grid, washable in a cauldron), and its loaded look follows the bolt in it (plain, blunt, piercing, exploding, broadhead, each oiled or not).
+- **Named blades** (E6): armour-piercing blade (a thrust that does more against heavy armour), bleeding blade, bane blade (more against witches, spirits, cursed things and other magical kinds: `#jaymospowers:magical`), freezing blade (puts out its holder's flames; slows and frosts what it hits). Found in the Brexallen ruins and the watchtower chests, and as rewards of three Kingdoms tales.
+- **Venom club, bone saw, hunter's flail** (T-E6): the club poisons; the saw is a severing tool and a Kitchen butchery tool (cleavers, gutting blades, butchering tools); the flail whirls and slams like Balkon's through `Lash`, with the new Heavy Impact enchantment (harder, shoves further, shakes the ground). Grid recipes for all three.
+- **The alchemical forge** (T-D3): a two-block bench made from its plans (found in the Brexallen ruins). Use it holding a sword, a dagger or an oil bandolier, with reagents (pure toxin, toxic paste, a glass bottle) in your pack: toxin blade (keener with your toxic load), injecting scalpel (injects the whole brew you hold in the other hand), endless bandolier (throws for toxin instead of flasks until your load is full; wearable on the belt). The fumes add toxic load.
+- **Silver steel** (T-E2): steel and silver run together at the smeltery's alloyer (nine of each makes two ingots' worth); ingot, nugget, a full Tinkering material (parts, tools, armour plating, bow limbs, fishing rods) with Smite and the silver bonus against the kinds silver burns.
+- **Twin flintlocks** (T-E5): with a pistol in each hand, the loaded one fires first and the empty one loads itself fifty ticks later while its pair is in hand (WeaponMod's flintlock, and the Void Armory's pair).
+- **Not built:** the cyclebow item (its assets are left as they are); part B's armour sets, plague doctor's outfit and barding.
+- Built; not played.
+
+## 0.29.46 (2026-12-01): downed bodies fall face up or down, a tap of sneak rolls you over (#2493)
+
+- **Players**: going down from your feet you land on your back or on your face, half and half (already flat, you stay as
+  you lay). Landing on your back you fall backward about the feet instead of pitching forward. A **tap** of sneak (let go
+  within 5 ticks) rolls you over, belly to back or back to belly: a 2 s wounded roll (heaved onto your side, a stall there
+  straining with a hand pushing off the ground and the other arm clutched to your middle, then flopped the rest of the
+  way), a groan and a rustle. A longer hold is still getting up or giving up, counted from past the tap; holding to get up
+  while on your back rolls you onto your belly first. No roll while passed out, knocked out, carried or dragged, sat
+  against a wall, in water, getting up or pinned under an execution. Dragged by the shoulder, you're left on your back.
+  The first-person view follows the head through the roll. Hints: "tap it to roll over".
+- **Mobs**: a downed person lying still is now a third each curled on their side, on their back, or **face down** (new
+  style: one arm flung past the head, a leg drawn out, cheek on the ground; tries to push up now and then, claws and kicks
+  in its fits). Crawlers unchanged (face down or shuffling on their back). Corpses start lying the same way.
+- Fix: a player who died on their back left a corpse with the head pointing the wrong way.
+- `core/wounds/DownedTurn` (new), `Downed` (tap vs hold, rise), `DownedLie` (`faceDown`, shares, `markPlayer`),
+  client `CrawlPose` (slow wounded turn, backward fall, eye shift while downed), `DownedPose` (`FACE_DOWN`).
+- Built in the cloud; not played.
+
+## 0.29.47 (2026-12-01): Distant Horizons back, client-only (#2494)
+
+- **Distant Horizons 3.3.4** (LGPL-3.0, shipped unchanged by id) is in the pack again for players: far terrain drawn as
+  simplified chunks past the render distance, through Iris and Complementary Unbound. It stays off the Deck server and
+  Serverfiles (`notOnServer`), where its server side once hung a new world beside Chunky, and is marked client-only in
+  the testers' packwiz pack. On the friends' server it keeps far terrain of land players have already seen; in single
+  player it builds its own. Build Modpack no longer moves it out of the CurseForge profile.
+- **Low-end mode** (`/lowend`) now also turns Distant Horizons' drawing off while it's on, and gives the player's own
+  setting back when it goes off (`client/LowEndMode`, through DH's API by name).
+- Built; not played. Frame rates, memory and the pack's own fogs (sea fog, dark moons, calamities) over far terrain are
+  untested.
+
+## 0.29.48 (2026-12-01): Black Panther p5 - the symbiote meteor and its hive (#2495)
+
+- **Hive meteors** (`WebHive`): once the world reaches Dread, one in 4 falling stars (`FallingStars`) lands as a symbiote hive instead of a star. Its crater holds a Hive Heart under a crooked spire of Living Stone. Nothing of it comes down before Dread.
+- **The spread**: Living Stone creeps over natural ground next to what it already holds (earth, sand, gravel, the land's stone; never anything built). It reaches 4 blocks at first, plus 1 for every 12 it holds, up to 28. It grows only while a player is within 96 blocks. Picks break it but it grows back.
+- **Crawlers and brutes**: taken spiders, and once the hive holds 40 blocks, swollen taken zombies (1.6x size, +30 health), come up out of the stone with the symbiote's own look and strength (`WebInhabit`). There are 2 to start, up to 8 as the hive grows. They go after villagers and herds. Near the heart they never waste; away from it they do. When they die they leave no loose symbiote.
+- **Taken, not killed**: a villager or farm animal (never a player or a tamed pet) beaten below half health by one of them is wound into a Husk by the spire and kept alive, up to 12. This is the feedback loop: every villager it holds counts 3 and every animal 1, which means more spreading tries and more crawlers. A day without a catch costs it 1. Cutting a Husk open frees whoever is inside.
+- **Purifying**: only the white strain's pale wash (Burst) or thrown Purifying Salts within reach of the heart cleanse it. Both also kill any Living Stone they reach.
+- **Stewardship**: a cleansed heart lets every captive go. Villagers remember who freed them (major positive gossip). Its crawlers become plain beasts, the spire falls, and its Living Stone dies back into grass, with flowers and grass on 1 in 5 open blocks (dirt or stone where it's covered). A pale (white) symbiote is left in the heart, free to bond.
+- Op test command: `/powerdebug xenoform hive` roots a hive 12 blocks ahead.
+- Built; not played. Stand-in art: Living Stone uses the symbiote goo texture, the Heart crying obsidian, the Husk black wool. Not checked in game: the spread's pace, the brute's size, MCA villagers coming back whole from a Husk.
+
+## 0.29.49 (2026-12-01): Black Panther r4 - the heavy frame (#2491)
+
+- **Frame beacon** (new item, crafted from copper, a lightning rod, a redstone block, netherite scrap and Rig salvage): a Rig-wearer under open sky lights it once the world has reached Dread, and one of the Frostborn's spare frames falls burning 6 blocks ahead of them (`RigHeavy`). Before Dread the sky stays quiet. One frame to a Rig-wearer: calling another sends the first back up. The landing hurts and shoves everyone but its owner.
+- **Heavy frame** (`RigHeavyFrame`, 320 health): only its owner climbs in and steers it. Blows that would land on the pilot land on the frame. Broken, it throws its pilot clear and leaves 6-12 iron. Drawn with the future war mech's model at 1.6x in the Frostborn skin (`FutureMechRenderer.frame`; the model and renderer now take any `MechLook`).
+- **Frame group in the Rig menu** (only while piloting): Cannon, Minigun, Incendiary, Mortar, Turret, EMP, Call Stores, Hatch (`RigArmory`, `RigPicks` 46-53). No free rounds: the cannon and mortar fire Kingdoms cannon shot (each kind its own blast) plus powder, the minigun and turret eat musket shot, the incendiary fire shot or a fire charge plus powder, the EMP 4 redstone. The EMP slows and weakens machines and drains other Rigs' charge.
+- **Call Stores**: 6 iron ingots drop a pod of plate that mends the frame by 120 after 2 s; once a minute. **Hatch**: out and up, falling slowly.
+- Built; not played. Stand-in art: the beacon shows a lodestone. Not checked in game: the pilot's place inside the frame, the drop's landing, the frame's size against doors and trees.
+
+## 0.29.50 (2026-12-01): body menu: roll over (#2497)
+
+- Andy: "add an option to the window for rolling the body, so you can identify people on a battlefield". The body menu
+  (tap use on someone downed) has **Roll over** for anyone downed who's built like a person (not a machine), lying loose:
+  not carried, sat against a wall, pinned under an execution or in water. Out cold counts.
+- A downed player is turned the way their own sneak tap turns them (`DownedTurn.turnedBy`, the slow 2 s roll).
+- A downed mob is drawn the other way up (`DownedLie.ROLLED`, synced): face down to its back, its back to its face,
+  curled onto its back, a crawler to a back shuffle and back; turned about its length over 16 ticks. Its corpse starts
+  lying the way it was rolled. Cleared when it goes down afresh or gets up.
+- `BodyMenu` row `jaymospowers:roll_over`, `DownedLie.offersRoll/roll/rolled`, client `DownedPose` (`rolled`, `spinOf`).
+- Built in the cloud; not played.
+
+## 0.29.51 (2026-12-01): The stamina tip says "forms loadout" (#2498)
+
+- The stamina bar's UI tip calls the Weapon Forms slots the forms loadout (once the Five-Art Belt), Andy's new name for them.
+- Built; not played.
+
+## 0.29.52 (2026-12-01): Hunter's Road 8 (gear): the hunter's armour sets (#2499)
+
+- **Hunter's leathers** (light, 4 pieces): each piece worn quickens the step and cuts how far mobs notice you. Chosen from quiet, quick, dodge: quick and quiet.
+- **The alchemist's coat** (4 pieces): each piece worn gives more room for toxin before harm, quicker drinking of hunter's brews and the flask, and longer brews (monster brews' ten minutes too); every second piece makes a bottle of spirit refill one more slot.
+- **Hunter's mail** (heavy, 4 pieces): each piece worn is faster than other heavy armour, hits monsters (Kingdoms' monster kinds, not people) harder, and outlines monsters under half health for the wearer alone, from further off with more pieces. Forged at the Smithing Anvil from iron ingots (no grid recipe).
+- The leathers and the coat are sold by tailors (Kingdoms).
+- Classes: `armory/hunters/HunterSet`, `HuntersGear`; client `MailMarkClient`. Hooks: `Toxicity.ROOM`, `Draughts#drink`, `Refills#refill`, `DraughtItem` and `HuntersFlask` use time, `ArmourEase#noticed`, `AlchemyPicks#incoming`.
+- Built; not played.
+
+## 0.29.53 (2026-12-01): Z Fighter techniques take the special cancel after a parry (#2501)
+
+- **Parries count**: a parry with the Z Fighter guard (right click held, bare-handed) now readies the riposte too: the next blow winds up in 3 ticks, or a technique started now keeps half its wind-up.
+- **Charged techniques** (sneak + V: Ki Wave, Ki Bomb, Drill Beam, Triangle Cannon, Nova Sphere, Self-Destruct, Eye Beams, Great Breath, Twin Discs, Ring Beam, Purging Beam and made techniques) start half gathered.
+- **Ki Barrage** (V held) comes in 20 ticks instead of 40; a tap is still a Ki Blast. **Ki Disc** (G) starts half formed.
+- Classes: `ZFighterGuard`, `ZFighterKi`, `ZFighterDisc`.
+- Built; not played. Quick techniques that fire at once (Rising Dome, Afterimage, rushes, grab) have no wind-up to shorten.
+
+## 0.29.54 (2026-12-01): Black Panther p6 - the red rival and the hive boss (#2500)
+
+- **The red one hunts the black** (`WebRedHunt`): a red-strain hunter now goes for whoever carries the black symbiote first, nearest first. It drops any other prey when a black carrier comes within its 500-block range.
+- **The Red Risen** (`WebHiveBoss`): every symbiote hive carries the red strain asleep in its heart. It wakes once the hive holds 60 blocks of Living Stone, or as soon as a black-symbiote carrier comes within 32 blocks of the heart. It rises as a raider's body in the red one's slender shape (1.5x size), with 380 health and a boss bar.
+  - It hunts black carriers from up to 96 blocks off its heart. Otherwise it fights players near the hive and stays within 32 blocks of the heart.
+  - **Readable windups**: it has no plain swings. Every move is drawn back for 0.8 s first, with the landing marked on the ground (a sigil, a line, a ring) and a rising snarl:
+    - the **slam** (14 damage within 3.5 blocks)
+    - the **lunge** (a 10-block run, 11 damage to everyone in its path)
+    - the **lash** (8 damage in a 5-block ring, throws people back)
+  - **Punishable staggers**: a slam or lunge that catches nobody, a heavy blow (8+) during the windup, or the white strain's pale Burst leaves it reeling for 2.5 s. While reeling it stands still and takes 1.5x damage.
+  - **Frenzy** below half health: 35% faster, moves come twice as often, and 60% of moves chain straight into the next. The windup stays 0.8 s.
+  - **Goes down, not dies**: downed, the red one falls out of the body and pools as Red Ooze at its feet (a web slinger can take the red strain up from it). That hive never raises another.
+- Op test command: `/powerdebug xenoform hiveboss` roots a hive 12 blocks ahead with its red one already risen.
+- Built; not played. No new art: the body is a vindicator drawn in the red strain's existing slender shape. Not checked in game: the slender body at 1.5x, the windup marks' readability, and whether Kingdoms touches the vindicator.
+
+## 0.29.55 (2026-12-01): Black Panther r5 - twin batons and their moves (#2502)
+
+- **Twin Batons** (`TwinBatons`, Armory tab; two stripped dark oak logs, two leather and an iron chain): one item is the pair. Held in the main hand with the other hand free, the second baton is drawn in the free hand, in third person and first person. Nothing is put in the off hand, so it can't be dropped or copied. With anything in the off hand they fight as one plain club.
+  - **The string** (attack, at 85% swing or more, each blow within 1.5 s of the last): a jab, then a hook under the ribs (the foe is slowed and weakened for 2 s), then a spinning jump kick that also strikes every foe within 2.6 blocks (5 damage, shoved back).
+  - **The throw** (hold drop, the same charged throw as any weapon, no Thrower perk needed): one baton flies out, glances on to up to 3 more foes within 8 blocks (5 damage each at full charge), and comes home to the free hand. The one in flight is a copy nobody can pick up; the free hand shows empty until it's back.
+  - **Trip and vault** (use, aimed at a foe within 8 blocks): the cable sweeps their legs (a humanoid may go down on its back; otherwise it's slowed hard), pulls you up and over, and both batons strike as you pass (6 damage). No fall damage from it. 3 s cooldown.
+  - **The cable** (use, looking 10 degrees or more above level at a block within 18): it fires and hauls you up to the point. 2 s cooldown.
+  - **The wheel** (sneak and use): the batons linked and whirled overhead. Shots coming at you while it turns are sent back (they become yours), and the sweep strikes every foe within 4.5 blocks (4 damage) and trips them. 4 s cooldown.
+  - Use aimed at nothing a move fits still raises the guard.
+- **The moves' clips** (E4): the 8 baton clips from the Black Panther Mod (CC0) play through the Player Animation Library on everyone's screen (`CoreMotionPal`, new group "baton"). Only the clips these moves need were ported this patch; see the PR for the check against our own poses.
+- Model and texture: the mod's CC0 club model and texture, unchanged (dark steel and silver, no Marvel colours).
+- Built; not played.
+
+## 0.29.56 (2026-12-01): Ki Blasts burst on impact, Super ones tear the ground (#2504)
+
+- **Burst on impact**: a Ki Blast (G, or a tap of V) and every barrage bolt explode where they land, on a body or a block. Whoever else stands near takes half the blow, less further out. Out of form the burst shakes but breaks nothing.
+- **Super tears the ground**: from Super on, the burst breaks blocks (if mob griefing allows), bigger the higher your Ki Power, from power 1.5 up to 4 (a TNT's). Barrage bolts burst at half that.
+- **Trained Ki Power throws them faster** (like Vegeta): at the stat's cap the blast's cooldown is 60% shorter, bolts fly 60% faster, the barrage starts in 1 s instead of 2, and from half the cap on the barrage fires a bolt every tick instead of every other.
+- Classes: `ZFighterKi` (`arm`, `detonate`, `spec`), `ZFighterHands`, `ZFighterPower`; lang `zfighter.json`.
+- Built; not played.
+
+## 0.29.57 (2026-12-01): NPCs holster their weapons while calm and draw them when roused (#2505)
+
+- **Holstered while calm**: any armed mob drawn as a humanoid (guards, raiders, villagers and folk with weapons, skeletons, zombies, piglins, drowned) carries its weapon at its home on the body when it has nobody to fight: a blade at the hip, a bow, gun or trident on the back, a pistol on the chest, an off-hand shield on the back over them. Its hands are drawn empty.
+- **Drawn when roused**: the moment it has a target (goal or brain), turns aggressive, or gives or takes a blow, the weapon arm reaches for it (far hip, near hip, chest, or over the shoulder) and sweeps it out, with the ring of steel for a blade or axe and the equip sound for the rest. A swing cuts the draw short.
+- **Put away again** after 6 s with nobody to fight, with the tool belt's leather sound: the arm takes it back to its home and lets go.
+- Look only: the weapon stays in the hand on the server, so AI goals, brains and other mods still see it. Tools are never holstered, nor polearms (guards already hold those at attention and level them when roused), nor the axe of a working folk (tag `jaymospowers.working_hands`, from Jaymo's Kingdoms). Illagers keep theirs in hand (their bodies aren't humanoid models).
+- `armory/NpcHolster` (synced, saved `npc_holstered`), `mixin/NpcHolsterMobMixin`, `client/armory/NpcHolsterClient`, `client/mixin/NpcHolster{Renderer,Layers,ModelFeatureRenderer}Mixin`; `BodyWeapons.place`, `BodyWeaponsLayer.show`.
+- Built; not played.
+
+## 0.29.58 (2026-12-01): Turbo for Distant Horizons (#2506)
+
+- **Turbo for Distant Horizons 1.6.1** (MIT, by Pocky; shipped unchanged) joins the pack and the server: Distant
+  Horizons' far terrain is built straight from the world's noise and seed, the whole horizon in seconds, with trees and
+  structures from the game's own rules. On the friends' server the Deck runs it without Distant Horizons and only
+  shares the seed, so each player's PC draws the far land itself, explored or not. Worlds with their own chunk
+  generator (Lost Cities' future) fall back to plain Distant Horizons.
+- **Low-end mode** now also switches off Distant Horizons' far-terrain generation while it's on, so Turbo builds
+  nothing on a weak PC (`client/LowEndMode`).
+- Built; not played. Frame rate and how closely the far land matches our worldgen (Kingdoms' settlements, TRMT
+  erosion, Dynamic Waters) are untested.
+
+## 0.29.59 (2026-12-01): A daze for Kingdoms' Bell Ringer (#2510)
+
+- `Tempo.daze(LivingEntity, ticks)`: a player can't start a Combo Clash swing for that long and loses one they were winding up (`ComboClashCompat.daze`), is weakened for a plain swing, and their view sways; a mob's wind-up is spoiled and it is stunned as Darktide stuns. Kingdoms' Bell Ringer form calls it by reflection.
+- Built; not played.
+
+## 0.29.60 (2026-12-01): The midnight rite and the tear in the sky (#2512)
+
+- **The midnight rite**: at midnight, near a village, the Unseeing may gather on open ground 24-40 blocks off: a high priest (gouged, shears in hand, 50 health), five keepers in a ring, two kneeling villagers, eight candles. The chant runs 90 s, shown by a sigil that darkens from grey to blood, and the priest's hush silences every power within 12 blocks. Strike a keeper and the ring wakes and fights; the priest keeps chanting. Down the priest before the chant ends and the kneeling ones get up as villagers and run home (the keepers turn on you). Let it finish and they are gouged, and everyone watching within 24 blocks goes dark for 20 s. About once in four days per player at most. Test: `/powerdebug unseeing midnight`.
+- **The tear in the sky**: from world tier Dread, some nights the sky tears 26 blocks over the land near someone under it: a void rift that drops the hollow (tall void shapes on the enderman's frame, filled with the starfield) every 12 s while fewer than 4 walk below. Hollow strike anything alive, take no fall harm, never go down and leave no body. The tear never closes on its own: it has 160 strength, lost to arrows, shot and blasts and 20 per hollow put down; a bar shows it within 80 blocks. Closing it leaves 60 experience. Test: `/powerdebug xenoform tear`.
+- Classes: `UnseeingMidnight` (new), `Unseeing` (priest), `Blind`; `SkyTear`, `Hollow` (new), `XenoformPower`; client `SkyTearRenderer`, `HollowRenderer` (new), `RiftPortals` (public), `XenoformPowerClient`. Tags: `body/simple`, `jaymoskitchen:no_corpse`. Lang `black-panther-p7.json`.
+- Built; not played.
+
+## 0.29.61 (2026-12-01): Web moves take the special cancel after a parry (#2511)
+
+- **Web Shot** (V held) started right after a parry begins half charged, and the charge bar under its chip shows it.
+- **Big suit**: the ground tear comes in half its wind-up, and so does the Clap.
+- **Tendrils**: a heavy cross with a held chunk starts with the chunk already half hauled back.
+- The waiting riposte is now told to the player's client too (`Tempo.RIPOSTE`), so a move the client draws can start as far along as the server has it.
+- Classes: `Tempo`, `WebPower`, `WebPowerClient`, `WebBrute`, `WebBruteArts`, `WebTendrils`.
+- Built; not played. Left as they are: the Nova (an ultimate with its own film), the leap's charge (a jump, not a blow), and moves that fire at once.
+
+## 0.29.62 (2026-12-01): Darktide's shadow army: orders, ranks, names, gear, guards, waves (#2503)
+
+- **Send them in, call them back**: sneak + Z with risen shadows up (no corpse in the sights, out of water) sends every risen shadow at the creature you look at (32 blocks) for 20 s or until it falls; at nothing, they break off and come to heel, and a second call within 2 s sinks them all back into the dark (not lost).
+- **Trade places**: Undertow (V) aimed at one of your own risen shadows swaps you with it, anywhere; same Flow and cooldown.
+- **Shadows keep their shape**: a risen shadow or a hollow never converts (no drowned zombie, no struck pig or villager, no frozen skeleton); piglin and hoglin shadows never zombify.
+- **Mounts and pets**: horse, donkey, mule, camel and llama shadows rise tamed to you (saddle and ride; ridden, it follows no one); wolf, cat and parrot shadows rise as your pets.
+- A risen Wither shows no boss bar.
+- **The master's presence**: ascended, your risen within 10 blocks get hidden Resistance I and Regeneration I.
+- **Ranks**: your shadows count their kills; at 5, 15 and 40 they rise a rank (more health, harder hits, armour), and keep it when they sink.
+- **Soul menu**: three saved waves (C raises the open tab), names, orders (follow, hold, guard a spot), tempers (fight what you fight, go for monsters, never fight), and giving one shadow up into another of its kind for half its kills.
+- **Gear**: sneak + use an item on your risen shadow to hand it over; empty-handed takes it back. It drops only if the shadow dies.
+- **Guard bond**: sneak + Z at a villager, a player or your animal: a shadow sinks into their shadow and surfaces to fight when they're hurt.
+- **Spoils** of your shadows' kills land at your feet; a shadow that dies blinds the foes around it; witch shadows splash you with regeneration when you're hurt; evoker shadows' vexes fight for you.
+- Taking a great body's (100+ health) or a villager's shadow can fail: three tries, better with Flow and in the dark. Bodies keep their shadows 5 minutes, shown to corrupted Darktide users as ink wisps.
+- Ascended, the army grows: 4 up at once after 100 shadows taken, 5 after 300. Your shadows' blows get the dark and wet bonus too.
+- Ideas from ShadowsZ (All Rights Reserved, ideas only). Classes: `DarktideArmy`, `DarktideShadow`, `DarktideSouls` (waves, menu), client `DarktideSoulScreen`, `DarktideTide` (`order`, `aimedRisen`), `DarktideMoves.undertow`, `DarktidePower.keepsShape`; mixins `DarktideKeepShapeMixin`, `DarktideKeepShapeTrackerMixin`, `DarktideWitherBarAccessor`.
+- Built; not played.
+
+## 0.29.63 (2026-12-01): More powers take the special cancel after a parry (#2515)
+
+A move started right after a parry keeps half its wind-up (or starts half charged):
+- **Stone Swords**: Durandal's Plant, the flame sweep, the rainbow blade and Gram's Sunder.
+- **Wind**: the Wind Kick (its pose and crescent both start further on; in the cold too) and the Cyclone Lance.
+- **Gravity**: Crush starts half charged, and its charge bar shows it.
+- **Heritage**: the charged bare-handed blow starts half built.
+- **Resonance**: the Gauge Shriek starts half full.
+- Classes: `Tempo.skip`, `StoneSwords`, `WindKick`, `WindMoves`, `GravityPower`, `GravityPowerClient`, `HeritageMoves`, `ResonancePicks`.
+- Built; not played. Left as they are: ultimates (Meteor, Pyroclasm, Storm Road, Sonic Boom), Chrono (its Time Flow counters already answer at once), and powers whose moves fire at once (Blindness, Cryo, Ember, Hand of God, Smoke, Xenoform).
+
+## 0.29.64 (2026-12-01): The ancestral dream (#2517)
+
+- **Spirit bloom**: a violet flower that drops from 3% of grass tufts broken in a savanna. Eat it, then sleep the same night.
+- **The dream**: a third kind of dream call. As sleep takes you the view lifts, then you start up into a mirage of the spirit savanna round your bed (acacias, an oasis pool, glowing crystal spires: display shapes only, no blocks changed, Andy's pick). The Green Huntsman's trial: spirit panthers come at you in three waves (2, 3, then one great one) within 2 minutes.
+- **Worthy**: a day of Speed, Night Vision and Jump Boost, and a powerless dreamer's power wakes. A blow that would leave you at 4 health or less, or the time running out, wakes you with nothing: it never kills. Eating a bloom inside the dream wakes you at once.
+- Spirit panthers: the ocelot's frame 1.5x (the great one 2.25x), the all-black cat coat drawn see-through and pale blue; no corpse, no loot. Bloom texture from the CC0 Black Panther Mod, unchanged.
+- Test: `/powerdebug dream ancestral`.
+- Classes: `AncestralDream`, `SpiritPanther` (new), `DreamCall` (ANCESTRAL kind; the other calls leave a bloomed sleeper be), `JaymosPowers`; client `SpiritPantherRenderer`. Lang `black-panther-p8.json`.
+- Built; not played.
+
+## 0.29.65 (2026-12-01): The hellfire chains, and round shields throw to five (#2514)
+
+- **Hellfire chains**: a whip of burning chain on the leather whip's moves, reaching 5 blocks. What it lashes catches fire (5 s); held on, it binds the catch (Slowness IV and Weakness II, laid each second); let go, it hauls or yanks the catch as the whip does and bursts into shrapnel that strikes everyone within 3.5 blocks for 5 and sets them alight. A Warlock sworn to the Master of the Abyss who carries his fire (Kingdoms' `DemonFire.fire`) gets 1.4x burn time, shrapnel damage and burst radius; red for hellfire, blue for the blue flame. Drawn as chain, not leather. The Master of the Abyss drops it every time he goes down. Item art from the CC0 Black Panther Mod.
+- **Round shields** thrown with the shield-up throw (ShieldMoves) strike up to 5 foes at a full charge (was 3).
+- Classes: `HellfireChainsItem` (new), `Lash`, `Armory`, `ZFighterDemonThrone`, `ShieldMoves`; client `LashRenderer`. Lang `black-panther-r6.json`.
+- Built; not played.
+
+## 0.29.66 (2026-12-01): cyclebow - a three-bolt repeating crossbow and its cartridge (#2519)
+
+- **Cyclebow** (new model: recurved prod, round banded drum, cocking lever, trigger, cartridge): a one-handed crossbow holding three bolts of any kind, plain or oiled. Use it with bolts in your pack to load one at a time (the bolt in your other hand first, else the first in the pack; each one leaves the pack); the third spans the string. Use a spanned one to loose the first bolt loaded, as its own bolt with its own effect and oil, and the drum turns the next round. Sneak (or have no bolts left) to span a part-loaded gun on its one or two. Each move waits out its animation (`Cyclebow` tuning: speed 2.9, spread 1.5). Held bolts show in the tooltip, in the order they fire.
+- **Cartridge**: a clip of three bolts in a set order. Use it to put one bolt in (same choice of source, so the order is yours); sneak to take them out. Full, in the off hand, it loads an empty cyclebow at once and spans it.
+- **Made**: the cartridge in the grid (`recipe/armory/cyclebow_cartridge.json`: iron, copper, leather); the cyclebow at the Alchemical Forge from a heavy crossbow with 6 iron ingots, 4 copper ingots, 2 string and 2 redstone from the pack (a new fusion; the fumes tell as with the others).
+- **Client**: `GunState.Cycle`, a `move` controller in `GunAnimatable` plays the load, span, fire and cartridge animations the server sends (`Cyclebow.MOVED`), and the held pose follows what is in the drum. New animations `span_1`, `span_2`; new cartridge icon, model and item definition.
+- New components `cyclebow_load`, `cyclebow_clip`; attachment `cyclebow_move`. Built; not played (the animations, the held view and the shot were not seen in game).
+
+## 0.29.67 (2026-12-01): The V wheel: Web Snatch, Web Snare, Web Dressing and weblines, more with shooters (#2518)
+
+- **Sneak + hold V opens the V wheel.** Point at a move and let go to load it on V; V then uses it (a tap for a quick move, a hold for a charged one). The loaded move is kept, and shows on the HUD's V chip.
+- **Always on the wheel, your own web:** **Web Snatch** (tap at someone armed: their weapon into your empty hand, or to your feet; players keep hold more often), **Web Snare** (hold, let go: a net in an 8-block cone that webs up to 6 foes or wild animals and drags fliers down; past half charge it pins them to the ground; half spun right after a parry), **Web Dressing** (hold 3 s on yourself or someone hurt or downed: the worst cut stops bleeding and is dressed, the worst broken limb splinted), and **Webline** (and tripwire). Each costs some hunger, and none works on an empty food bar.
+- **Shooter web loaded adds** Pellets, Web Blast and Web Bomb (the old Web Shot's tap, hold and Sneak + tap, now picked on the wheel). **The suit adds** Black Mass and its black bomb. A loaded move that isn't there (shooters dry, suit off) stands aside until it's back.
+- **Weblines moved from B to V** for everyone: V strings them from level 1, before its other moves. B is only Yank and its moves on creatures.
+- The "String weblines" trial now opens with V (level 1), where the weblines went.
+- Classes: `WebWheel`, `WebOrganic`, `WebWheelScreen` (new), `WebPower`, `WebPowerClient`, `Treatment` (`webDress`, `webDressable`), `DroppedArms` (`weapon` public), `TrialLadders`.
+- Built; not played.
+
+## 0.29.68 (2026-12-01): Black Panther k6 - the smoke bomb (#2522)
+
+- **Smoke Bomb** (`SmokeBombs`, new item): anyone can throw it from the hand, with no Thrower skill (a Thrower can also carry it on the thrower belt). It bursts into 110 of the Smoke power's own smoke, so it drifts, fills rooms and hides like that smoke does: mobs can't take or keep a target through it.
+  - Anyone within 2.5 blocks of the burst is blinded for 3 seconds, and any of them hunting the thrower loses them.
+  - For 25 seconds, anyone standing with their eyes in its thick smoke turns invisible and is lost by whatever was hunting them.
+  - The Mad Tinkerer sells them (Kingdoms), and the crimson gang carry them.
+- `Throwables#mobThrow`: Kingdoms' NPCs throw a star, a shuriken or a bomb they really carry.
+- Texture: the Black Panther Mod's CC0 ninja smoke bomb, unchanged.
+- Built; not played.
+
+## 0.29.69 (2026-12-01): dinosaurs and the cave band follow the Primordial Caves to the Verdant World (#2525)
+
+- The Primordial Caves lie under the Verdant World now (Kingdoms' `PrimordialVerdant`). `Dinosaur.checkSpawnRules` lets dinosaurs spawn in the dark caves there (it only allowed the dark outside the Verdant World), and `ZFighterCaveBand` looks for players in the caves on the Verdant World as well as the Overworld (whose old caves stay).
+- Built; not played.
+
+## 0.29.70 (2026-12-01): Evenfall 2: the drift - a slow fall in the sky, no potion (#2523)
+
+- **The drift** (Andy: "i like the cloud layer and slow falling", "drift no potion"): fall from an Aether island, or anywhere in the Cloud Sea, with 10 blocks of open air under you, and the fall eases into a slow drift (gravity as light as Slow Falling's, faster falls brought down to about 8 blocks a second over a second or so). No effect, no icon, nothing for milk to clear, and no fall damage. It lasts until you land, reach water, take to the air some other way or drop out of the sky into the Overworld's own sky, where the old Slow Falling takes over. Works in the Aether and Cloud Sea bands of a stacked world and in the Aether as a dimension of its own. Elytra, creative flight, the powers' flights, riding, climbing and a chosen sky dive are left alone (`aether/cloudsea/SkyDrift`, `mixin/SkyDriftMixin` on every player's tick, `mixin/SkyDriftGravityMixin`).
+- **Wind and sway**: while you drift the wind rises around you, louder and higher as the drift goes on, and the first-person view sways slowly, rolling and dipping. The aim and the field of view never move (`client/aether/CloudSeaWind`, with the hurt bob in `ScreenShakeMixin`).
+- In an Aether that isn't stacked, falling under the islands still takes you home to the Overworld as before (Wind's way home there); the drift only makes the fall slow.
+- Built; not played.
+
+## 0.29.71 (2026-12-01): fewer forest fires (#2529)
+
+- **Burning mobs** light far fewer fires: Inferno's chance a second that a burning mob sets the block it stands in
+  alight goes from 0.5 to 0.05, so zombies and skeletons burning at dawn under the trees no longer set the woods
+  ablaze. Installs and servers still on Inferno's old 0.5 are changed once; any other value someone chose is kept
+  (`core/InfernoPreset`).
+- **Trees** are slower to catch: leaves catch at 10 and burn at 30 (the game's 30 and 60), the overworld's tree trunks
+  catch at 2 (the game's 5). A canopy fire creeps instead of racing from crown to crown. Planks and wooden buildings
+  burn as before (`core/TreeFire`).
+- Built; not played.
+
+## 0.29.72 (2026-12-01): Turbo for Distant Horizons out (#2529)
+
+- **Turbo for Distant Horizons** leaves the pack and the server the day it came. Its far land, built from the world's
+  noise, came out as flat red and blue sheets and tall grey walls over the sea (Andy's clip, 2026-12-01), most likely
+  because Dynamic Waters wires its own density functions into the overworld's noise router. Build Modpack moves it out
+  of the CurseForge profile. Distant Horizons stays: on the friends' server it shows far land from chunks players have
+  really loaded, so it's always right.
+- Built; not played.
+
+## 0.29.73 (2026-12-01): Black Panther r7 - drop-pod strike teams (#2524)
+
+- **Strike teams** (`StrikeTeams`): from the Dread world tier on, now and then at night (5% a minute for a player between dusk and the small hours, at most once in 3 days), a single locked pod comes down 24 to 40 blocks from a player on the Overworld, in the same landing as the Galactic Patrol's pods. A strike team out of the ruined future steps out of it:
+  - either 3 Frostborn troopers in their Rigs (as in the future: MCA Frostborn with MCA, palm blasts, 6 teams in 10) or 3 of the Tinkerer's androids in gunmetal plate
+  - and 2 sentry drones
+  - The empty pod lifts off 3 seconds after landing. A team still standing after 5 minutes is gone. Leftovers after a restart go.
+- **Sentry drones** (`SentryDrone`, new mob): drawn as the Rig's own drones are. A drone hangs 3.5 blocks over its foe and circles it 6 blocks out. Its shots are charged, never free:
+  - it winds up for 1.5 seconds, with a growing orb and a whine
+  - it fixes its aim 0.4 seconds before firing, shown as a faint line, then fires a beam along that line for 5 damage, stopped by the first wall or body
+  - so a foe who steps aside after the lock is missed. It rests 2.5 seconds between shots.
+  - 12 health; it fights players and whatever the troopers fight.
+- **Shock grenades**: each of the men carries 2 and lobs one at a foe 5 to 16 blocks away, at most every 8 seconds. A grenade bursts where it lands, or after 2.5 seconds in the air, in a ring of cold light with arcs. Whoever stands within 3 blocks takes 4 damage, is stunned for 1.5 seconds and is slowed for 3.
+- Test: `/powerdebug future strike` brings a pod down near you now, whatever the tier or the hour.
+- Built; not played.
+
+## 0.29.74 (2026-12-01): Evenfall 4: Halcyon, the oldest whale, and Malgrin on her back (#2528)
+
+- **Halcyon** (from Duskreach, credited in `docs/licenses/Duskreach.md`): one great sky whale per world, fifty blocks nose to tail, swims slow circles high over the stacked Aether while players are up there. She's kept loaded only while someone is in the Aether. Her back is a deck you can walk on, and it carries you as she swims, turns and rolls (`aether/halcyon/Halcyon`, `HalcyonBody`, `HalcyonDeck`, `mixin/HalcyonDeckMixin` on entity collisions, client `HalcyonCarryMixin`).
+- **Calling her** (Andy: gravitite rings the bell): ring any sky town's plaza bell with gravitite ore or enchanted gravitite in your pack. She turns toward the town and comes to lie broadside off the island's edge, a short jump from it, for two minutes. Without gravitite the bell's note dies flat (`HalcyonDirector`).
+- **Malgrin, the Many-Eyed**: step onto her back and the thing rooted in it wakes (a short film, then the fight music). It has three parts. First, strike its eight glowing eyes. Then Halcyon fights it, rolling and diving to throw you off, so crouch to keep your grip. Last, its great eye opens for a moment at a time and that's the only place it can be hurt, while crystals rain and Gloamlings crawl out. It has a boss bar and talks all through the fight (first-pass lines in our voice, for Quill's text pass). Thrown off? You drift down and the clouds catch you back on the town's plaza, and she comes back to the bell for you. If everyone leaves her back for a while, she goes back to the bell too (`Malgrin`, `Gloamling`, `MalgrinShard`).
+- **Freed**: Malgrin withers, a film, everyone who fought on her back gets a **Whalesong Horn**, and the one who struck the last blow the **Eye of Malgrin** (a keepsake). Blow the horn anywhere in the Aether and she comes up beside you; anyone who fought may ride her (look to steer, forward to swim, jump to climb, sprint to soar). Only one rider at a time; she stays within the sky's band and keeps off the ground.
+- Halcyon's first sight gets a boss intro (Kingdoms' `boss_intro` tag).
+- Drawn as plain entity quads (`client/aether/halcyon/VoxelMesh`, `HalcyonRenderer`), not Duskreach's own shaders, so shader packs treat her like any other mob. The rot recedes cell by cell as she's freed.
+- Built; not played. Multiplayer deck clipping (standing on her while she rolls) needs a test on the Deck server.
+
+## 0.29.75 (2026-12-01): The ] wheel: heritage ability and emotes (sit, wave) (#2526)
+
+- **The ] wheel** (Andy: "] should give you a wheel, for now it can have two sides, the heritage ability, and emotes, for sitting and a wave"): hold the Sit key (`]`) a moment on the ground and a wheel opens; point at a slot and let go (or click). Left side, **Heritage**: your blood's own ability (named after your move), doing just what the heritage key `;` does; greyed out without a heritage or without Jaymo's Kingdoms. Right side, **Emotes**: **Sit** (as the Sit key always did) and **Wave**. `ActionWheelScreen`, `MeditateClient`.
+- **A quick tap** of `]` does whatever you picked last on the wheel (Andy: "it should remember what you selected last, then a quick tap would activate it"): Sit until you pick something else, so out of the box a tap still sits and changes how you sit. The pick is remembered between games (`config/jaymospowers/action_wheel.txt`) and shown on the wheel with a lit strip. In midair a tap still changes how you fall.
+- **Wave** (`core.Emotes`, client `EmotePose`): your main hand goes up and waves side to side for 2 s, eased in and out; everyone near sees it. Not while downed.
+- Built; not played.
+
+## 0.29.76 (2026-12-01): Evenfall 3: endless clouds under the Aether (#2531)
+
+- **The cloud floor** (Andy: "the visual of endless clouds while looking down from the aether is what im after"): from an Aether island, or anywhere up through the Cloud Sea's overcast, the cloud floor no longer stops at the render distance. The game's own cloud layer is moved down into the overcast, so near you it's hidden inside the solid cloud and past the overcast's edge it carries the heaped cloud on out to the cloud distance (Options > Video > Cloud Distance). It's lit the way the game lights its clouds: white at noon, gold at sunset, grey-blue at night. Back under the overcast the clouds are where they always were (`client/aether/CloudFloor`, `CloudFloorMixin`, `AetherVeil.overOvercast`).
+- Follows the cloud setting (clouds off: no floor), off in low-end mode. A shader pack that draws its own clouds is left alone.
+- Built; not played. Screenshots from an island at noon and at dusk wanted.
+
+## 0.29.77 (2026-12-01): Black Panther p9 - the Black Reef (#2527)
+
+- The Black Reef, a ninth far world on the pod's star map, out past the Hollow: no air, black living stone grown with bone ribcages and spires. It goes on your star map when you stand by a hive's red one as it is beaten.
+- The Reef King rises on its throne north of the landing pad: a giant black-symbiote host with a telegraphed slam, spear lines and a tendril draw; it staggers when it misses. Downed, it drops the Living Blade, a sword that grows keener with every kill and bites a hand that keeps it hungry. It rises again after seven days.
+- Reef drakes circle over the Reef, hang in the air to mark a spot, then dive at it; a dive that misses leaves them stunned on the ground. Their scales make the Rebreather, the longest-lasting air gear (head slot).
+- Test hooks: /powerdebug xenoform reef chart|king|drake.

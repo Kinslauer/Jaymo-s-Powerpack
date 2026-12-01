@@ -118,7 +118,7 @@ a third builder only once two have run for a day without hitting them.
 
 > Run `python tools/vault_sync.py --claim hermes-writer --writes` (it hands back a pass you left unfinished first). If it printed a task, make a worktree from its
 > PR's head branch (read it with `gh pr view <pr> --json headRefName`; `git fetch` first, then
-> `git worktree add E:/wt/<task>-text origin/<head>`) and go through every player-visible string the PR adds or changes,
+> `git worktree add C:/Users/toopo/wt/<task>-text origin/<head>`) and go through every player-visible string the PR adds or changes,
 > and only those (`git diff origin/master...HEAD`): lang parts, dialogue, hints, item and ability text, chat lines,
 > screens, change notes. Leave text the PR didn't touch alone, even if you'd word it better. Rewrite what needs it in
 > the speaker's voice, keep the lang keys and format codes, build the mod you touched, commit, and push to the PR's own

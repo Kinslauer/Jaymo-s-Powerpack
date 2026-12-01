@@ -101,6 +101,8 @@ public final class HeldItems {
 			: entity instanceof Mob mob && state instanceof HumanoidRenderState ? npcLantern(mob, state) : null);
 		// (0.20.90) the off hand rock throw
 		RockThrowPose.extract(entity, state, partialTicks);
+		// the twin batons' second, in the free hand
+		TwinBatonsClient.extract(entity, state);
 	}
 
 	private static @Nullable Held held(Player player, LivingEntityRenderState state, float partialTicks) {

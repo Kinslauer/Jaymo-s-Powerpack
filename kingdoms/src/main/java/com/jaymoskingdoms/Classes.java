@@ -113,7 +113,8 @@ public final class Classes {
 		// Andy: Clerics never pledge to the Ash Whisperer; she backs only death, blood and the evil sorceries (Warlocks keep her)
 		CLERIC("hearthkeeper", "anvil_father", "deep_mother", "green_huntsman", "lantern_warden", "crowned_sun", "truth"),
 		DRUID, MONK, PALADIN("mercy", "justice", "honour"), RANGER("undead", "raiders", "beasts", "spiders", "greenskins", "monsters"),
-		WARLOCK("hearthkeeper", "anvil_father", "deep_mother", "green_huntsman", "lantern_warden", "crowned_sun", "ash_whisperer", "truth", "reaper"),
+		// (Andy, Black Panther pick A8) a Warlock's pact is with a demon, never a patron god (Demon)
+		WARLOCK("gloam", "ash", "abyss", "reaper"),
 		TINKERER, ARTIFICER;
 
 		public final List<String> options;
@@ -289,6 +290,7 @@ public final class Classes {
 		}
 		Clerics.register();
 		Druids.register();
+		DruidCat.register();
 		Monks.register();
 		JaymosKingdoms.LOGGER.debug("disciplines attachments: {}", Disciplines.DATA);
 		Paladins.register();
@@ -484,7 +486,7 @@ public final class Classes {
 			SecondClass.chosen(player, cls, option);
 			return;
 		}
-		// (Andy, 2026-11-17) a first-class Cleric serves the patron their life story raised them to, if it names one; a Warlock's pact is with it too
+		// (Andy, 2026-11-17) a first-class Cleric serves the patron their life story raised them to, if it names one
 		String raised = storyPatron(player, cls);
 		if (raised != null) {
 			option = raised;
@@ -544,12 +546,12 @@ public final class Classes {
 	}
 
 	/**
-	 * The patron a first-class Cleric serves or a first-class Warlock is pacted to: the one their life story says they grew up
-	 * praying to; null for any other class, no faith, or one the class can't take (a Cleric never serves the Ash Whisperer).
+	 * The patron a first-class Cleric serves: the one their life story says they grew up praying to; null for any other class
+	 * (a Warlock's pact is with a demon, never a patron), no faith, or one the class can't take (a Cleric never serves the Ash Whisperer).
 	 */
 	public static @Nullable String storyPatron(Player player, PlayerClass cls) {
 		String faith = player.getAttached(LifeStory.FAITH);
-		return (cls == PlayerClass.CLERIC || cls == PlayerClass.WARLOCK) && faith != null && cls.options.contains(faith) ? faith : null;
+		return cls == PlayerClass.CLERIC && faith != null && cls.options.contains(faith) ? faith : null;
 	}
 
 	/** The spells a new {@code cls} starts with (a Mage's first, a Cleric's prayer, a Druid's rites, a Warlock's pact). */

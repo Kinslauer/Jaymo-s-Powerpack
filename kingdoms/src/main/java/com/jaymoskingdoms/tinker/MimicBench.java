@@ -38,6 +38,12 @@ import org.jspecify.annotations.Nullable;
 public final class MimicBench {
 	static final int BENCH_RANGE = 4;
 	public static final int BUY_SILVER = 12, LEARN_SILVER = 20;
+	/** His containment canister (Jaymo's Powers' symbiote canister), and its price. */
+	public static final int CANISTER_SILVER = 40;
+	static final Identifier CANISTER = Identifier.fromNamespaceAndPath("jaymospowers", "containment_canister");
+	/** (Black Panther k6) His smoke bombs (Jaymo's Powers'), so many for so much silver. */
+	public static final int SMOKE_SILVER = 6, SMOKE_COUNT = 2;
+	static final Identifier SMOKE = Identifier.fromNamespaceAndPath("jaymospowers", "smoke_bomb");
 	static final double SHOP_RANGE = 6.0;
 	public static final String MAD_TINKERER_TAG = "jaymospowers_scientist";
 	/** Jaymo's Powers' tinkering stations, and the plain benches. */
@@ -45,15 +51,17 @@ public final class MimicBench {
 	private static final Set<Identifier> BENCHES = Set.of(Identifier.withDefaultNamespace("crafting_table"), Identifier.withDefaultNamespace("smithing_table"));
 
 	public static final int NOTEBOOK = 0, SHOP = 1;
-	public static final int BUILD = 0, BUY = 1, LEARN = 2;
+	public static final int BUILD = 0, BUY = 1, LEARN = 2, BUY_CANISTER = 3, BUY_SMOKE = 4;
 
 	/**
 	 * Server → player: the notebook ({@link #NOTEBOOK}) or the Mad Tinkerer's trade ({@link #SHOP}, {@code npc} his entity id):
 	 * each ability's study (ticks, in {@link Mimic} order) and whether its parts are in the pack; whether a bench is near; the
-	 * prices, and whether they can be paid; the infusions line.
+	 * prices, and whether they can be paid; the infusions line; and whether he has a containment canister to sell (Jaymo's
+	 * Powers is in the pack), its price, and whether it can be paid; and the same for his smoke bombs.
 	 */
 	public record Open(int mode, int npc, int[] progress, boolean[] parts, boolean bench, Component buyPrice, Component learnPrice,
-		boolean canBuy, boolean canLearn, Component infusions) implements CustomPacketPayload {
+		boolean canBuy, boolean canLearn, Component infusions, boolean canister, Component canisterPrice, boolean canBuyCanister,
+		boolean smoke, Component smokePrice, boolean canBuySmoke) implements CustomPacketPayload {
 		public static final Type<Open> TYPE = new Type<>(JaymosKingdoms.id("mimic_open"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Open> CODEC = StreamCodec.of((buf, o) -> {
 			buf.writeVarInt(o.mode);
@@ -69,6 +77,12 @@ public final class MimicBench {
 			buf.writeBoolean(o.canBuy);
 			buf.writeBoolean(o.canLearn);
 			ComponentSerialization.STREAM_CODEC.encode(buf, o.infusions);
+			buf.writeBoolean(o.canister);
+			ComponentSerialization.STREAM_CODEC.encode(buf, o.canisterPrice);
+			buf.writeBoolean(o.canBuyCanister);
+			buf.writeBoolean(o.smoke);
+			ComponentSerialization.STREAM_CODEC.encode(buf, o.smokePrice);
+			buf.writeBoolean(o.canBuySmoke);
 		}, buf -> {
 			int mode = buf.readVarInt(), npc = buf.readVarInt(), n = Math.min(buf.readVarInt(), 256);
 			int[] progress = new int[n];
@@ -80,7 +94,13 @@ public final class MimicBench {
 			boolean bench = buf.readBoolean();
 			Component buy = ComponentSerialization.STREAM_CODEC.decode(buf), learn = ComponentSerialization.STREAM_CODEC.decode(buf);
 			boolean canBuy = buf.readBoolean(), canLearn = buf.readBoolean();
-			return new Open(mode, npc, progress, parts, bench, buy, learn, canBuy, canLearn, ComponentSerialization.STREAM_CODEC.decode(buf));
+			Component infusions = ComponentSerialization.STREAM_CODEC.decode(buf);
+			boolean canister = buf.readBoolean();
+			Component canisterPrice = ComponentSerialization.STREAM_CODEC.decode(buf);
+			boolean canBuyCanister = buf.readBoolean(), smoke = buf.readBoolean();
+			Component smokePrice = ComponentSerialization.STREAM_CODEC.decode(buf);
+			return new Open(mode, npc, progress, parts, bench, buy, learn, canBuy, canLearn, infusions, canister, canisterPrice, canBuyCanister,
+				smoke, smokePrice, buf.readBoolean());
 		});
 
 		@Override
@@ -148,12 +168,22 @@ public final class MimicBench {
 			progress[i] = MimicStudy.progress(player, all[i]);
 			parts[i] = hasParts(player, all[i]);
 		}
-		long buy = Money.worth(BUY_SILVER), learn = Money.worth(LEARN_SILVER);
+		long buy = Money.worth(BUY_SILVER), learn = Money.worth(LEARN_SILVER), canister = Money.worth(CANISTER_SILVER), smoke = Money.worth(SMOKE_SILVER);
 		ServerPlayNetworking.send(player, new Open(mode, npc, progress, parts, nearBench(player), Money.text(player, buy),
-			Money.text(player, learn), Money.canPay(player, buy), Money.canPay(player, learn), infusions));
+			Money.text(player, learn), Money.canPay(player, buy), Money.canPay(player, learn), infusions,
+			mode == SHOP && BuiltInRegistries.ITEM.containsKey(CANISTER), Money.text(player, canister), Money.canPay(player, canister),
+			mode == SHOP && BuiltInRegistries.ITEM.containsKey(SMOKE), Money.text(player, smoke), Money.canPay(player, smoke)));
 	}
 
 	private static void act(ServerPlayer player, Act act) {
+		if (act.action() == BUY_CANISTER) {
+			buyWare(player, act.npc(), CANISTER, CANISTER_SILVER, 1);
+			return;
+		}
+		if (act.action() == BUY_SMOKE) {
+			buyWare(player, act.npc(), SMOKE, SMOKE_SILVER, SMOKE_COUNT);
+			return;
+		}
 		Mimic m = Mimic.byKey(act.key());
 		if (m == null || !tinkerer(player) || !player.isAlive()) {
 			return;
@@ -211,6 +241,32 @@ public final class MimicBench {
 		}
 		player.sendOverlayMessage(said);
 		send(player, act.action() == BUILD ? NOTEBOOK : SHOP, act.npc(), Component.empty());
+	}
+
+	/**
+	 * One of his wares from Jaymo's Powers ({@code ware}: his containment canister, his smoke bombs), {@code count} of them for
+	 * {@code silver}: only from him, only with Jaymo's Powers in the pack.
+	 */
+	private static void buyWare(ServerPlayer player, int npcId, Identifier ware, int silver, int count) {
+		Entity npc = player.level().getEntity(npcId);
+		if (!tinkerer(player) || !player.isAlive() || !madTinkerer(player, npc) || !BuiltInRegistries.ITEM.containsKey(ware)) {
+			return;
+		}
+		ItemStack bought = new ItemStack(BuiltInRegistries.ITEM.getValue(ware), count);
+		Component said;
+		if (!Money.charge(player, Money.worth(silver))) {
+			said = Component.translatable("message.jaymoskingdoms.mimic.poor");
+		} else {
+			said = Component.translatable("message.jaymoskingdoms.mimic.bought", bought.getHoverName());
+			if (!player.getInventory().add(bought)) {
+				player.drop(bought, false, net.minecraft.util.Prediction.SERVER_ONLY);
+			}
+			if (player.level() instanceof ServerLevel level) {
+				level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.VILLAGER_YES, SoundSource.PLAYERS, 0.7F, 1.0F);
+			}
+		}
+		player.sendOverlayMessage(said);
+		send(player, SHOP, npcId, Component.empty());
 	}
 
 	private static Component gadgetName(Mimic m) {

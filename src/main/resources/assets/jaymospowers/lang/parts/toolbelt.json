@@ -1,0 +1,18 @@
+{
+	"key.jaymospowers.toolbelt": "Toolbelt (tap)",
+	"screen.jaymospowers.toolbelt": "Toolbelt",
+	"screen.jaymospowers.toolbelt.hands_short": "Fists",
+	"screen.jaymospowers.toolbelt.hands": "Bare hands",
+	"screen.jaymospowers.toolbelt.empty": "Empty slot",
+	"screen.jaymospowers.toolbelt.hint": "Point at a slot and click, or tap the key again",
+	"screen.jaymospowers.toolbelt.hands_free": "Your hands are free",
+	"screen.jaymospowers.toolbelt.put_away": "Put away what you hold, and fight bare-handed",
+	"screen.jaymospowers.toolbelt.stow": "Hang your %s here",
+	"screen.jaymospowers.toolbelt.empty_slot": "Hold a weapon or tool, then pick this to hang it here",
+	"screen.jaymospowers.toolbelt.empty_slot.worn": "Hold a tool, then pick this to hang it on your belt",
+	"screen.jaymospowers.toolbelt.no_fit": "What you hold won't hang from a belt",
+	"screen.jaymospowers.toolbelt.draw": "Into your hand (what you hold goes in its place)",
+	"screen.jaymospowers.toolbelt.draw_off_hand": "To your off hand",
+	"message.jaymospowers.toolbelt.no_fit": "%s won't hang from a belt",
+	"message.jaymospowers.toolbelt.no_room": "No free hotbar slot to put that away"
+}

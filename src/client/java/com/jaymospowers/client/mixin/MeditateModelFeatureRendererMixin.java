@@ -14,5 +14,6 @@ abstract class MeditateModelFeatureRendererMixin {
 		shift = At.Shift.AFTER))
 	private void jaymospowers$meditateLimbs(ModelFeatureRenderer.Submit<?> submit, CallbackInfo ci) {
 		MeditatePose.applyModel(submit.model(), submit.state());
+		com.jaymospowers.client.EmotePose.applyModel(submit.model(), submit.state());
 	}
 }

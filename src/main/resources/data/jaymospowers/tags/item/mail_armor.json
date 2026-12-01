@@ -12,6 +12,10 @@
 		"jaymospowers:mailed_cap",
 		"jaymospowers:mailed_jack",
 		"jaymospowers:mailed_chausses",
-		"jaymospowers:mailed_boots"
+		"jaymospowers:mailed_boots",
+		"jaymospowers:hunters_mail_helmet",
+		"jaymospowers:hunters_mail_chestplate",
+		"jaymospowers:hunters_mail_leggings",
+		"jaymospowers:hunters_mail_boots"
 	]
 }

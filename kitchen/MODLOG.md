@@ -3208,3 +3208,79 @@ Not tested in game.
 
 - Powers' 44 new fish, raw and cooked, count as white or oily fish in every dish that takes one.
 - Built; not played.
+
+## 0.7.37 (2026-12-01): Ragdolls that weigh like bodies and don't pass through themselves (#2463)
+
+- **Weight**: every ragdoll point has a mass (trunk heaviest, legs more than arms, hands light). Sticks and joints pulled straight move the light end more, so a flailing hand no longer hauls the trunk about and a body falls trunk first (`RagdollRig#mass`).
+- **Limbs stay out of the body**: a humanoid's hands, feet and the middles of its limbs can't sink into its own trunk (they rest at its side or lie over its chest or back), and arms and legs can't pass through each other (`RagdollBody#limbs`). In the offline sim, bodies flung onto flat ground came to rest with a limb sunk through the trunk 90 times in 120 before, 0 now; limbs crossed through each other 52 in 120 before, 2 now.
+- **Limbs stay out of blocks along their length**: the middles of limbs, the neck and the torso's rim are pushed out of blocks as the joints are, so a leg across a block's corner no longer sinks into it to the knee (`RagdollRig#edgeA`, `RagdollBody#edges`). On rubble: 7 in 120 before, 2 now.
+- **Settling**: a point resting on the ground and barely sliding grips (no creeping down slopes or shivering), and limbs' swing about their joints is damped, so thrown bodies flop and come to rest instead of windmilling.
+- **Lost parts weigh nothing and touch nothing**: a corpse's missing head, arms or legs (`CorpseEntity#missing`, also when cut off as it lies) no longer collide with the ground or walls or drag the body about (`RagdollBody#setLost`); a body with both legs gone doesn't keel over on them, it drops.
+- New offline check `tools/ragdoll_sim/RagdollRealismCheck.java` (flung bodies on flat ground and rubble, legless/armless bodies); `RagdollSimCheck` still passes in full.
+- Built; not played.
+
+## 0.7.38 (2026-12-01): drag bodies by the nearest part (#2474)
+
+- **Drag grip**: holding use on a body to drag it now takes it by whichever part is nearest your hand, not always the
+  right leg. A person by an ankle, a wrist, a shoulder or the head (hair); an animal by a leg or the scruff; a snake by
+  the tail or the head; anything else by a corner. A part you can't reach clearly past a block (a wall, the ground)
+  counts 2 blocks further off, so a body with its legs in a corner is taken by the shoulders or the head instead. Parts
+  the body has lost are never picked (a headless body isn't dragged by the hair, a legless one not by the ankle).
+- The hold bar names the part ("Taking hold of the head", "a shoulder", "an arm", "a leg", "the scruff", "the tail").
+- The chosen point is synced to clients (`CorpseEntity.GRIP`), so the client drag sim (`DragSim`) and the dragger's arm
+  pose (`DragPose`) hold the same part. `CorpseEntity.gripPoints`, `nearestGrip`, `gripName`; the old fixed grip is
+  `defaultGrip` (used until the grip arrives).
+- Downed (living) people are unchanged: Jaymo's Powers already drags them by the shoulder.
+- Built in the cloud; not played.
+
+## 0.7.39 (2026-12-01): Throw a dragged body, set a body down where you point (#2478)
+
+- Andy (2026-12-01): "I'd also like a way to throw bodies from a drag, or at least dropping them where your cursor is."
+- **Dragging a body:** sneak + right-click heaves it along your look (`CorpseEntity.heaveFromDrag`: the carried throw's
+  reach, 0.8 of it since it's swung from one end; smaller bodies and more brawn go further). A plain right-click on a
+  block swings it over and lets go so it lands on that spot (`swingTo`). A click at the air still just lets go; butcher
+  blocks, the great spit and meat hooks work as before.
+- **Carrying a body:** a plain right-click on a block now sets it down on that spot with a short lob (`setDownAt`)
+  instead of dropping it at your feet. A click at the air still drops it; sneak still throws; butcher blocks, campfires,
+  the great spit, hooks, horses and butchers work as before.
+- The spot is where the crosshair meets the block (its top, or just off the side clicked), checked on the server to be
+  within your reach. `Payloads.DropCarried` carries it. The "Dragging it" line says the new controls.
+- Built (Kitchen compileJava + client); not played. Dragged downed people (Jaymo's Powers' carry) are unchanged: sneak +
+  right-click still lifts them.
+
+## 0.7.40 (2026-12-01): Bodies stay where they lie; a dead villager's made arm, scouter or wooden limb can be taken off it (#2482)
+
+- **No more drifting bodies** (Andy, "the dead body was drifting"): someone walking up to a body, standing over it or stepping across it to loot it no longer shoves it along. A walker kicks a body only at a sprint or faster, or coming down on it hard, never while sneaking, and never the one dragging or carrying it. Carts, boats and galloping horses still kick bodies as before (`LevelRagdollWorld.stepsOver`).
+- **The Frostborn's work on the loot screen** (Andy, "no loot menu for the corpse, so i couldnt extract the cybernetic arm"): a dead villager's made arm or leg, scouter, or a smith's iron or wooden limb (Kingdoms' FrostTech) was only drawn, never an item on the body, so a body with nothing else on it read as bare and a tap said "Nothing left on it". Now the body counts it, the loot screen opens, and each piece sits in its own slot after the harness (titled "Fitted", or "Harness, fitted"). A made limb comes off as a Rig arm or leg, a smith's as an iron or wooden one, the scouter as a scouter. Taken, the body is drawn without it (`CorpseFitted`, `CorpseEntity.fittedPieces/takeFitted`, `CorpseLoot`, `CorpseLootMenu.fitted`).
+- Built; not played.
+
+## 0.7.41 (2026-12-01): Hunter's Road 5: a warrior imp's gizzard (#2484)
+
+- A grown imp warrior (Kingdoms' burrow-imp warrior) now gives the imp gizzard to a butcher's knife (`monster_organs/burrow_imp_warrior.json`), the stuff of the faster-mount monster brew. The troll's liver entry was already there.
+- Data only; not played.
+
+## 0.7.42 (2026-12-01): The dead get the same body controls as the downed: lift from a drag, tap for the body menu (#2488)
+
+- Andy (2026-12-01): "make it consistent and also the interact window with all the options".
+- **Sneak + right-click while dragging a corpse now lifts it into your arms**, like a dragged downed person
+  (`CorpseEntity.liftFromDrag`). Too heavy or too big to lift says so and you keep dragging. Throwing moved to the menu.
+- **A tap of use on a lying corpse opens Jaymo's Powers' body menu** by the crosshair (`CorpseMenu`, through the
+  `jaymos:body_menu_things` / `jaymos:body_menu_thing_kinds` shares) with what fits: Pull the arrow, Search / Take the
+  bone, Drag, Lift. Tapping the body you're dragging gives Lift, Throw (the old sneak heave) and Let go. Holding use
+  still starts the drag at once; a click on a block while dragging still swings it to that spot.
+- Pocket-sized bodies keep the old tap. Without Jaymo's Powers the tap works as before (`CorpseEntity.tapMenu`).
+- Carried bodies can't be pointed at, so they keep the click controls (block = set down there, air = drop, sneak = throw).
+- Built (Kitchen compileJava + client); not played.
+
+## 0.7.43 (2026-12-01): Hunter's Road 8, part A (#2492)
+
+- Powers' bone saw counts as a butchering tool, a cleaver and a gutting blade (tags only, optional when Powers is absent).
+- Built; not played.
+
+## 0.7.44 (2026-12-01): body menu: roll a dead body over (#2497)
+
+- The dead body's menu has **Roll <name> over** for a body lying loose (not sat against a wall, keeling over or tied
+  down on a table): it's turned about its length, the far side coming up and over toward you, over 8 ticks, kept on the
+  ground, then flops onto its other side. To see who it is.
+- `CorpseEntity.rollable/rollStep`, `CorpseMenu` row `jaymoskitchen:roll_over`.
+- Built in the cloud; not played.

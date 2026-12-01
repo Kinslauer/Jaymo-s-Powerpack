@@ -49,7 +49,10 @@
     },
     "ask": {
       "shot": "face",
-      "ask": {"question": "story.jaymoskingdoms.midnight_bargain.question", "yes": "kneel", "no": "leave"}
+      "ask": {"question": "story.jaymoskingdoms.midnight_bargain.question", "yes": "kneel", "no": "refuse"}
+    },
+    "refuse": {
+      "shot": "wide", "outcome": "midnight.refused", "say": "story.jaymoskingdoms.midnight_bargain.refuse", "end": true
     },
     "leave": {
       "shot": "wide", "say": "story.jaymoskingdoms.midnight_bargain.leave", "end": true

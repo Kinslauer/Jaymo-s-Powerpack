@@ -98,6 +98,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		EntityRenderers.register(com.jaymoskingdoms.films.FilmActor.TYPE, com.jaymoskingdoms.client.films.FilmActorRenderer::new);
 		com.jaymoskingdoms.client.films.LoreFilmClient.register();
 		com.jaymoskingdoms.client.films.BossIntroClient.register();
+		com.jaymoskingdoms.client.films.PlaceIntroClient.register();
 		// the Family farmhand's wake-up talk, letterboxed (FarmhandWake)
 		com.jaymoskingdoms.client.films.FarmWakeFilmClient.register();
 		com.jaymoskingdoms.client.scenes.StorySceneClient.register();
@@ -130,6 +131,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		com.jaymoskingdoms.client.monsters.MimeRenderer.register();
 		com.jaymoskingdoms.client.monsters.MireMonstersClient.register();
 		com.jaymoskingdoms.client.monsters.CorpseEatersClient.register();
+		com.jaymoskingdoms.client.monsters.BurrowImpsClient.register();
+		com.jaymoskingdoms.client.monsters.FrostGiantsClient.register();
 		// (0.7.145) the Aether's Giants
 		com.jaymoskingdoms.client.remnants.GiantRenderer.register();
 		com.jaymoskingdoms.client.nightfall.NightfallClient.register();
@@ -267,6 +270,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		PaceKey.register();
 		FrostPrisonKey.register();
 		SorcererJumpClient.register();
+		MageMantleClient.register();
 		LeanClient.register();
 		NightGiftsClient.register();
 		VampireBloodHud.register();
@@ -380,6 +384,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		com.jaymoskingdoms.client.spirits.BarrageClient.register();
 		// villagers' heritage looks (MCA's and the folk)
 		VillagerLooks.register();
+		MutationLooks.register();
 		DarkEyes.register();
 		// the old dead's eyes that glow at night, and Tissou's Zombie Pack kept to the future
 		DeadEyes.register();
@@ -427,6 +432,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		PatronKeys.register();
 		// the four art keys (Soul, Claw, Wild, Sun)
 		ArtKeysClient.register();
+		// the Hunter's five sign keys
+		HunterSignsClient.register();
 		com.jaymoskingdoms.client.nightforms.NightFormsClient.register();
 		// the Cleric's medallion board
 		MedallionClient.register();

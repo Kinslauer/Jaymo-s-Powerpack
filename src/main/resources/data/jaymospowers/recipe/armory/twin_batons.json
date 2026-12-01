@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "L": "minecraft:stripped_dark_oak_log",
+    "H": "minecraft:leather",
+    "C": "minecraft:iron_chain"
+  },
+  "pattern": [
+    "L L",
+    "HCH"
+  ],
+  "result": {
+    "id": "jaymospowers:twin_batons"
+  }
+}

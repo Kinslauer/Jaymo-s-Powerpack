@@ -3,6 +3,6 @@
 	"package": "com.jaymoskingdoms.mixin.alexscaves",
 	"plugin": "com.jaymoskingdoms.mixin.alexscaves.AlexsCavesMixinPlugin",
 	"compatibilityLevel": "JAVA_25",
-	"mixins": ["CaveBiomePlacementMixin", "SpelunkeryTableTongueMixin", "CabinMapScoutMixin"],
+	"mixins": ["CaveBiomePlacementMixin", "SpelunkeryTableTongueMixin", "CabinMapScoutMixin", "VerdantPrimordialMixin"],
 	"injectors": { "defaultRequire": 0 }
 }

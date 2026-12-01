@@ -1,0 +1,466 @@
+{
+  "credit": "Black Panther Mod (CC0): one baton of the pair (the other is drawn in the free hand, TwinBatonsClient).",
+  "gui_light": "front",
+  "textures": {
+    "club": "jaymospowers:item/armory/twin_batons",
+    "particle": "jaymospowers:item/armory/twin_batons"
+  },
+  "elements": [
+    {
+      "name": "shaft",
+      "from": [
+        7,
+        0.5,
+        7
+      ],
+      "to": [
+        9,
+        12,
+        9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            2,
+            11.5
+          ],
+          "texture": "#club"
+        },
+        "east": {
+          "uv": [
+            2,
+            0,
+            4,
+            11.5
+          ],
+          "texture": "#club"
+        },
+        "south": {
+          "uv": [
+            4,
+            0,
+            6,
+            11.5
+          ],
+          "texture": "#club"
+        },
+        "west": {
+          "uv": [
+            6,
+            0,
+            8,
+            11.5
+          ],
+          "texture": "#club"
+        },
+        "down": {
+          "uv": [
+            8,
+            8,
+            10,
+            10
+          ],
+          "texture": "#club"
+        }
+      }
+    },
+    {
+      "name": "grip_band",
+      "from": [
+        6.8,
+        3.2,
+        6.8
+      ],
+      "to": [
+        9.2,
+        3.8,
+        9.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8,
+            0,
+            10.4,
+            0.6
+          ],
+          "texture": "#club"
+        },
+        "east": {
+          "uv": [
+            8,
+            1,
+            10.4,
+            1.6
+          ],
+          "texture": "#club"
+        },
+        "south": {
+          "uv": [
+            8,
+            2,
+            10.4,
+            2.6
+          ],
+          "texture": "#club"
+        },
+        "west": {
+          "uv": [
+            8,
+            3,
+            10.4,
+            3.6
+          ],
+          "texture": "#club"
+        },
+        "up": {
+          "uv": [
+            10,
+            8,
+            12,
+            10
+          ],
+          "texture": "#club"
+        },
+        "down": {
+          "uv": [
+            10,
+            8,
+            12,
+            10
+          ],
+          "texture": "#club"
+        }
+      }
+    },
+    {
+      "name": "cap",
+      "from": [
+        6.85,
+        12,
+        6.85
+      ],
+      "to": [
+        9.15,
+        15,
+        9.15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12,
+            0,
+            14.3,
+            3
+          ],
+          "texture": "#club"
+        },
+        "east": {
+          "uv": [
+            12,
+            0,
+            14.3,
+            3
+          ],
+          "texture": "#club"
+        },
+        "south": {
+          "uv": [
+            12,
+            0,
+            14.3,
+            3
+          ],
+          "texture": "#club"
+        },
+        "west": {
+          "uv": [
+            12,
+            0,
+            14.3,
+            3
+          ],
+          "texture": "#club"
+        },
+        "up": {
+          "uv": [
+            8,
+            10,
+            10,
+            12
+          ],
+          "texture": "#club"
+        }
+      }
+    },
+    {
+      "name": "cap_ring",
+      "from": [
+        6.7,
+        13.1,
+        6.7
+      ],
+      "to": [
+        9.3,
+        13.6,
+        9.3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8,
+            4,
+            10.6,
+            4.5
+          ],
+          "texture": "#club"
+        },
+        "east": {
+          "uv": [
+            8,
+            5,
+            10.6,
+            5.5
+          ],
+          "texture": "#club"
+        },
+        "south": {
+          "uv": [
+            8,
+            6,
+            10.6,
+            6.5
+          ],
+          "texture": "#club"
+        },
+        "west": {
+          "uv": [
+            8,
+            7,
+            10.6,
+            7.5
+          ],
+          "texture": "#club"
+        },
+        "up": {
+          "uv": [
+            10,
+            10,
+            12,
+            12
+          ],
+          "texture": "#club"
+        },
+        "down": {
+          "uv": [
+            10,
+            10,
+            12,
+            12
+          ],
+          "texture": "#club"
+        }
+      }
+    },
+    {
+      "name": "cable_loop",
+      "from": [
+        7.6,
+        15,
+        7.6
+      ],
+      "to": [
+        8.4,
+        16,
+        8.4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12,
+            8,
+            13,
+            9
+          ],
+          "texture": "#club"
+        },
+        "east": {
+          "uv": [
+            13,
+            8,
+            14,
+            9
+          ],
+          "texture": "#club"
+        },
+        "south": {
+          "uv": [
+            14,
+            8,
+            15,
+            9
+          ],
+          "texture": "#club"
+        },
+        "west": {
+          "uv": [
+            15,
+            8,
+            16,
+            9
+          ],
+          "texture": "#club"
+        },
+        "up": {
+          "uv": [
+            12,
+            9,
+            13,
+            10
+          ],
+          "texture": "#club"
+        }
+      }
+    }
+  ],
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        3.5,
+        0.75
+      ],
+      "scale": [
+        0.85,
+        0.85,
+        0.85
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        3.5,
+        0.75
+      ],
+      "scale": [
+        0.85,
+        0.85,
+        0.85
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -90,
+        25
+      ],
+      "translation": [
+        1.13,
+        3.2,
+        1.13
+      ],
+      "scale": [
+        0.68,
+        0.68,
+        0.68
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        90,
+        -25
+      ],
+      "translation": [
+        1.13,
+        3.2,
+        1.13
+      ],
+      "scale": [
+        0.68,
+        0.68,
+        0.68
+      ]
+    },
+    "gui": {
+      "rotation": [
+        30,
+        45,
+        -40
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1.05,
+        1.05,
+        1.05
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        2,
+        0
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.9,
+        0.9,
+        0.9
+      ]
+    },
+    "head": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        4,
+        0
+      ],
+      "scale": [
+        0.8,
+        0.8,
+        0.8
+      ]
+    }
+  }
+}

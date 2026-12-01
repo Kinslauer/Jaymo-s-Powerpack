@@ -6,6 +6,7 @@ import com.jaymoskingdoms.client.equestrian.FreeReinClient;
 import com.jaymoskingdoms.client.hud.HudZones;
 import com.jaymoskingdoms.dragons.DragonBreath;
 import com.jaymoskingdoms.dragons.Dragons;
+import com.jaymoskingdoms.dragons.SaintsArt;
 import com.jaymoskingdoms.dragons.WindDragon;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -68,13 +69,18 @@ public final class DragonsClient {
 	static final float NOTUS_SCALE = 0.53F, BOREAS_SCALE = 0.45F;
 	/** (0.7.329) How big the Kintsugi wyvern is drawn for each (it stands 7.9 blocks, 25 across the wings), and how far it reaches from its middle at full size. */
 	static final float EURUS_SCALE = 0.28F, AEOLUS_SCALE = 0.75F, KINTSUGI_REACH = 13.0F;
-	/** (0.7.522) The lesser dragons ({@code docs/SaintsDragons-Plan.md}): Stegonaut's shadow, how big its model is drawn, its reach (head and tail). */
-	static final float STEGONAUT_SHADOW = 2.0F, STEGONAUT_SCALE = 1.3F, STEGONAUT_REACH = 4.5F;
-	/** (0.7.522) Atroxiia's and Varasuchus's: shadow, drawn size, reach (Atroxiia's neck and tail; Varasuchus's jaws and long tail). */
-	static final float ATROXIIA_SHADOW = 2.0F, ATROXIIA_SCALE = 1.15F, ATROXIIA_REACH = 4.5F;
-	static final float VARASUCHUS_SHADOW = 2.4F, VARASUCHUS_SCALE = 1.3F, VARASUCHUS_REACH = 9.0F;
-	/** (0.7.522) Ignivorus, the Nether's fire dragon on the Kintsugi wyvern: shadow, drawn size. */
-	static final float IGNIVORUS_SHADOW = 3.6F, IGNIVORUS_SCALE = 0.55F;
+	/**
+	 * The lesser dragons on Saint's Dragons' own models ({@code docs/SaintsDragons-Plan.md}): shadow, how big Saint's model is
+	 * drawn (our body's width over Saint's, so it fills the body we gave it), and how far it reaches from its middle (its
+	 * head and tail: Atroxiia's serpent tail and Varasuchus's are long).
+	 */
+	static final float STEGONAUT_SHADOW = 2.25F, STEGONAUT_SCALE = 1.0F, STEGONAUT_REACH = 4.6F;
+	static final float ATROXIIA_SHADOW = 2.0F, ATROXIIA_SCALE = 0.94F, ATROXIIA_REACH = 17.5F;
+	static final float VARASUCHUS_SHADOW = 2.4F, VARASUCHUS_SCALE = 0.89F, VARASUCHUS_REACH = 13.5F;
+	/** Ignivorus, the Nether's fire dragon on Saint's model: shadow, drawn size, reach (its tail, 23 blocks back at full size). */
+	static final float IGNIVORUS_SHADOW = 3.6F, IGNIVORUS_SCALE = 0.55F, IGNIVORUS_REACH = 23.5F;
+	/** Raevyx, the storm flyer on Saint's model at its own size: shadow, drawn size, reach (its wings and tail). */
+	static final float RAEVYX_SHADOW = 2.4F, RAEVYX_SCALE = 1.0F, RAEVYX_REACH = 16.0F;
 	/** (0.7.522) Aetherion, the star dragon: shadow, drawn size, reach (its wings: about 17 blocks across). */
 	static final float AETHERION_SHADOW = 2.8F, AETHERION_SCALE = 1.25F, AETHERION_REACH = 9.0F;
 	static final int STAMINA_COLOR = 0xFF9A3A, LOW_COLOR = 0xFFD45A, EXHAUSTED_COLOR = 0xE04040, TRUST_COLOR = 0xFFC86A;
@@ -101,15 +107,17 @@ public final class DragonsClient {
 			KINTSUGI_REACH).ownDeath());
 		EntityRenderers.register(Dragons.AEOLUS_DRAGON, c -> new WindDragonRenderer<>(c, "aeolus", new KintsugiDragonModel(), AEOLUS_SHADOW, AEOLUS_SCALE,
 			KINTSUGI_REACH).ownDeath());
-		// our own model of Saint's Dragons' Stegonaut (its art isn't used), drawn and animated by GeckoLib
-		EntityRenderers.register(Dragons.STEGONAUT_DRAGON, c -> new StegonautDragonRenderer(c, STEGONAUT_SHADOW, STEGONAUT_SCALE, STEGONAUT_REACH));
-		EntityRenderers.register(Dragons.ATROXIIA_DRAGON, c -> new AtroxiiaDragonRenderer(c, ATROXIIA_SHADOW, ATROXIIA_SCALE,
+		// Saint's Dragons' own Stegonaut, Atroxiia and Varasuchus (Leon Saint's art, used with his permission), by GeckoLib
+		EntityRenderers.register(Dragons.STEGONAUT_DRAGON, c -> new SaintsDragonRenderer<>(c, SaintsArt.STEGONAUT, STEGONAUT_SHADOW, STEGONAUT_SCALE,
+			STEGONAUT_REACH));
+		EntityRenderers.register(Dragons.ATROXIIA_DRAGON, c -> new SaintsDragonRenderer<>(c, SaintsArt.ATROXIIA, ATROXIIA_SHADOW, ATROXIIA_SCALE,
 			ATROXIIA_REACH));
-		EntityRenderers.register(Dragons.VARASUCHUS_DRAGON, c -> new VarasuchusDragonRenderer(c, VARASUCHUS_SHADOW, VARASUCHUS_SCALE,
-			VARASUCHUS_REACH));
-		// (0.7.522) Ignivorus: the Kintsugi wyvern again, cooled from lava
-		EntityRenderers.register(Dragons.IGNIVORUS_DRAGON, c -> new WindDragonRenderer<>(c, "ignivorus", new KintsugiDragonModel(true), IGNIVORUS_SHADOW,
-			IGNIVORUS_SCALE, KINTSUGI_REACH).ownDeath());
+		EntityRenderers.register(Dragons.VARASUCHUS_DRAGON, c -> new SaintsDragonRenderer<>(c, SaintsArt.VARASUCHUS, VARASUCHUS_SHADOW,
+			VARASUCHUS_SCALE, VARASUCHUS_REACH));
+		// Ignivorus: Saint's own too, at 0.55 of its size (our body is 4.4 wide, Saint's 8)
+		EntityRenderers.register(Dragons.IGNIVORUS_DRAGON, c -> new SaintsDragonRenderer<>(c, SaintsArt.IGNIVORUS, IGNIVORUS_SHADOW, IGNIVORUS_SCALE,
+			IGNIVORUS_REACH));
+		EntityRenderers.register(Dragons.RAEVYX_DRAGON, c -> new SaintsDragonRenderer<>(c, SaintsArt.RAEVYX, RAEVYX_SHADOW, RAEVYX_SCALE, RAEVYX_REACH));
 		EntityRenderers.register(Dragons.AETHERION_DRAGON, c -> new AetherionDragonRenderer(c, AETHERION_SHADOW, AETHERION_SCALE, AETHERION_REACH));
 		// one category for both keys: registering it twice stops the game starting
 		KeyMapping.Category category = KeyMapping.Category.register(JaymosKingdoms.id("dragons"));

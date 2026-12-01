@@ -580,7 +580,7 @@ def build_misc():
     placed('ferrosite_pillars', 'ferrosite_pillar', [rarity(3), IN_SQ] + surface('low', up=False) + [BIOME])
     placed('ferrosite_pillars_high', 'ferrosite_pillar', [rarity(4), IN_SQ] + surface('high', up=False) + [BIOME])
     feature('moa_nest', {'type': NS + ':moa_nest'})
-    placed('moa_nests', 'moa_nest', [rarity(14), IN_SQ] + surface('low') + [BIOME])
+    placed('moa_nests', 'moa_nest', [rarity(6), IN_SQ] + surface('low') + [BIOME])
     feature('pointed_holystone', {'type': NS + ':pointed_holystone'})
     placed('pointed_holystone', 'pointed_holystone', [rarity(75), IN_SQ] + surface('low') + [BIOME, count_uniform(64, 104), trap_offset(8, 3),
                                                                                               filt(all_of(AIR, any_of(blocks('holystone', offset=[0, -1, 0]), blocks('aether_grass_block', offset=[0, -1, 0]), blocks('aether_dirt', offset=[0, -1, 0]))))])

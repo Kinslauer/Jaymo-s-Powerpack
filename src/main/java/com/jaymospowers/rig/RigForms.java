@@ -233,7 +233,7 @@ public final class RigForms {
 						(float) from.distanceToSqr(end));
 		if (hit != null && hit.getEntity() instanceof LivingEntity target) {
 			DamageSource source = level.damageSources().playerAttack(player);
-			float damage = (float) (BLADE_DAMAGE * Rig.frame(player).shotDamage * RigActives.levelDamage(player));
+			float damage = (float) (BLADE_DAMAGE * RigTiers.shotDamage(player) * RigActives.levelDamage(player));
 			if (target.hurtServer(level, source, damage)) {
 				target.knockback(BLADE_KNOCKBACK, -look.x, -look.z, source, damage);
 				target.syncVelocity = true;
@@ -260,7 +260,7 @@ public final class RigForms {
 		level.playSound(null, feet.x, feet.y, feet.z, SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 1.0F, 0.7F);
 		Shakes.send(player, 1.0F, feet);
 		DamageSource source = level.damageSources().playerAttack(player);
-		float damage = (float) (MACE_DAMAGE * Rig.frame(player).shotDamage * RigActives.levelDamage(player));
+		float damage = (float) (MACE_DAMAGE * RigTiers.shotDamage(player) * RigActives.levelDamage(player));
 		for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class,
 			new AABB(feet.x - MACE_RADIUS, feet.y - 1.0, feet.z - MACE_RADIUS, feet.x + MACE_RADIUS, feet.y + 2.0, feet.z + MACE_RADIUS),
 			e -> e != player && e.isAlive() && !e.isSpectator() && e.isPickable() && !e.isAlliedTo(player))) {
@@ -288,7 +288,7 @@ public final class RigForms {
 						(float) from.distanceToSqr(end));
 		if (hit != null && hit.getEntity() instanceof LivingEntity target) {
 			DamageSource source = level.damageSources().playerAttack(player);
-			float damage = (float) (PILE_DAMAGE * Rig.frame(player).shotDamage * RigActives.levelDamage(player));
+			float damage = (float) (PILE_DAMAGE * RigTiers.shotDamage(player) * RigActives.levelDamage(player));
 			if (target.hurtServer(level, source, damage)) {
 				target.knockback(PILE_KNOCKBACK, -look.x, -look.z, source, damage);
 				target.syncVelocity = true;
@@ -372,7 +372,7 @@ public final class RigForms {
 			dir = Vec3.directionFromRotation(0.0F, player.getYRot());
 		}
 		dir = dir.normalize();
-		double speed = LANCE_SPEED * Rig.frame(player).airSpeed;
+		double speed = LANCE_SPEED * RigTiers.airSpeed(player);
 		player.setDeltaMovement(dir.scale(speed).add(0.0, player.onGround() ? 0.15 : 0.0, 0.0));
 		player.syncVelocity = true;
 		player.resetFallDistance();
@@ -400,7 +400,7 @@ public final class RigForms {
 			player.getBoundingBox().inflate(1.2),
 			e -> e != player && e.isAlive() && !e.isSpectator() && e.isPickable() && !e.isAlliedTo(player))) {
 			DamageSource source = level.damageSources().playerAttack(player);
-			if (target.hurtServer(level, source, (float) (LANCE_DAMAGE * Rig.frame(player).shotDamage))) {
+			if (target.hurtServer(level, source, (float) (LANCE_DAMAGE * RigTiers.shotDamage(player)))) {
 				target.knockback(0.0, dir.x, dir.z, source, 1.0F);
 				target.syncVelocity = true;
 				target.setDeltaMovement(dir.scale(0.4).add(0.0, 0.2, 0.0));
@@ -428,7 +428,7 @@ public final class RigForms {
 						(float) from.distanceToSqr(end));
 		if (hit != null && hit.getEntity() instanceof LivingEntity target) {
 			DamageSource source = level.damageSources().playerAttack(player);
-			float damage = (float) (LASH_DAMAGE * Rig.frame(player).shotDamage * RigActives.levelDamage(player));
+			float damage = (float) (LASH_DAMAGE * RigTiers.shotDamage(player) * RigActives.levelDamage(player));
 			if (target.hurtServer(level, source, damage)) {
 				Vec3 toPlayer = player.position().subtract(target.position()).normalize();
 				target.knockback(LASH_PULL, toPlayer.x, toPlayer.z, source, damage);

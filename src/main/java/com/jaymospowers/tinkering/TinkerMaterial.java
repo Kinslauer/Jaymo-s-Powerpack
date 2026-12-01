@@ -51,6 +51,11 @@ public enum TinkerMaterial {
 	/** (Smithing) Iron and pig iron alloyed, or crucible steel fired in a kiln: netherite-tier, Tempered. */
 	STEEL("steel", Stats.STEEL, Trait.TEMPERED, true),
 	/**
+	 * (Hunter's Road, patch 8) Steel and silver run together: diamond-tier, lasting, and Smite. Silver in its name, it burns what silver
+	 * burns ({@code combat/SilverSear}) in a tool, a part or an armour plate, and keeps steel's edge on people and beasts.
+	 */
+	SILVER_STEEL("silver_steel", Stats.SILVER_STEEL, Trait.SMITE, true),
+	/**
 	 * (0.18.55) The far worlds' first metals, one each (Moon, Rustfall, Glacia, Cinder, Maw, Verdant): knapped from the world's own
 	 * rocks at a field anvil, then cast and forged like any metal. Only a tool whose head is a world's first metal answers that
 	 * world's ore ({@code power/zfighter/farworld}).
@@ -74,6 +79,11 @@ public enum TinkerMaterial {
 	// ---- (0.18.102) bog iron (Jaymo's Kingdoms: swamp ore held by the Ogre Kings) ----
 	/** Melted from Kingdoms' raw bog iron or its ore, cast and forged only: heavy, tough, iron-tier, Jagged. */
 	BOG_IRON("bog_iron", Stats.BOG_IRON, Trait.JAGGED, true),
+	// ---- the great crater's two metals ({@link StarMetals}) ----
+	/** Melted from glimmer ore, which grows only in the crystal spires of a great crater: diamond-tier, quick, Enhanced. */
+	GLIMMER("glimmer", Stats.GLIMMER, Trait.ENHANCED, true),
+	/** Melted from the null iron heart in a great crater's meteor stone: netherite-tier, heavy, Nulling. */
+	NULL_IRON("null_iron", Stats.NULL_IRON, Trait.NULLING, true),
 	// ---- the great ones' leavings ({@link GreatParts}): shaped at the Part Builder like bone ----
 	/** A dragon's bone, one material a breath (fire, frost, acid, storm): diamond-tier, and it keeps the breath as its trait. */
 	EMBER_DRAGON_BONE("ember_dragon_bone", Stats.DRAGON_BONE, Trait.EMBER_MARROW),
@@ -126,10 +136,16 @@ public enum TinkerMaterial {
 		static final Stats QUEEN_SLIME = new Stats(520, 6.0F, 2.0F, Tier.IRON, 0.10F, 0.05F, 0.0F, 0.0F);
 		static final Stats HEPATIZON = new Stats(600, 7.0F, 2.5F, Tier.DIAMOND, -0.10F, 0.10F, 0.05F, 0.05F);
 		static final Stats STEEL = new Stats(1500, 7.0F, 4.0F, Tier.NETHERITE, 0.15F, 0.05F, 0.1F, 0.0F);
+		/** Silver steel: diamond-tier, lasting, a little short of steel's weight in the blow, and lighter in the hand. */
+		static final Stats SILVER_STEEL = new Stats(1100, 7.0F, 3.5F, Tier.DIAMOND, 0.1F, 0.05F, 0.05F, 0.05F);
 		/** (0.18.56) Star metal: diamond-tier, middling durability, light in the hand (a faster handle, no weight in the blow). */
 		static final Stats STAR_METAL = new Stats(640, 7.5F, 2.0F, Tier.DIAMOND, 0.0F, 0.1F, 0.0F, 0.1F);
 		/** (0.18.102) Bog iron: iron-tier, more durable and harder hitting than iron, slower in the hand. */
 		static final Stats BOG_IRON = new Stats(340, 5.5F, 2.5F, Tier.IRON, 0.15F, -0.05F, 0.05F, -0.05F);
+		/** Glimmer: diamond-tier, past star metal in everything, short of steel's durability; quick in the hand. */
+		static final Stats GLIMMER = new Stats(900, 8.5F, 3.0F, Tier.DIAMOND, 0.05F, 0.1F, 0.05F, 0.05F);
+		/** Null iron: netherite-tier, the most durable and hardest hitting metal there is, and slow in the hand. */
+		static final Stats NULL_IRON = new Stats(1900, 6.5F, 4.5F, Tier.NETHERITE, 0.2F, -0.1F, 0.15F, -0.1F);
 		/** (0.18.55) The first metals: iron-tier (the Cinder and Maw ones diamond-tier, for ancient debris), none beyond steel. */
 		static final Stats PALE_ALLOY = new Stats(300, 6.5F, 2.0F, Tier.IRON, 0.05F, 0.05F, 0.0F, 0.05F);
 		static final Stats RUST_IRON = new Stats(420, 6.0F, 2.5F, Tier.IRON, 0.1F, 0.0F, 0.05F, 0.0F);
@@ -166,7 +182,10 @@ public enum TinkerMaterial {
 		limb(Stats.PIG_IRON, new Limb(580, 0.0F, 0.0F, 0.1F), new Grip(0.1F, -0.15F, 2.5F));
 		limb(Stats.SLIMESTEEL, new Limb(1040, -0.05F, -0.05F, 0.15F), new Grip(0.2F, -0.1F, 2.5F));
 		limb(Stats.STEEL, new Limb(775, -0.2F, 0.2F, -0.1F), new Grip(0.05F, -0.05F, 2.75F));
+		limb(Stats.SILVER_STEEL, new Limb(560, -0.1F, 0.1F, 0.0F), new Grip(0.05F, 0.0F, 2.5F));
 		limb(Stats.BOG_IRON, new Limb(340, -0.25F, 0.1F, -0.05F), new Grip(0.15F, -0.05F, 2.5F));
+		limb(Stats.GLIMMER, new Limb(900, 0.1F, 0.1F, 0.1F), new Grip(0.05F, 0.1F, 2.5F));
+		limb(Stats.NULL_IRON, new Limb(1900, -0.3F, 0.25F, -0.1F), new Grip(0.2F, -0.1F, 3.5F));
 		limb(Stats.STAR_METAL, new Limb(640, 0.1F, 0.05F, 0.1F), new Grip(0.0F, 0.1F, 2.0F));
 		limb(Stats.DRAGON_BONE, new Limb(560, 0.0F, 0.15F, 0.05F), new Grip(0.05F, 0.05F, 2.75F));
 		limb(Stats.DEEP_TOOTH, new Limb(280, 0.1F, -0.05F, 0.05F), new Grip(-0.1F, 0.05F, 2.25F));
@@ -207,6 +226,7 @@ public enum TinkerMaterial {
 		plating(Stats.QUEEN_SLIME, 550, 800, 750, 650, 2, 7, 5, 2, 1.0F, 0.0F);
 		plating(Stats.HEPATIZON, 352, 512, 480, 416, 2, 7, 5, 2, 2.0F, 0.1F);
 		plating(Stats.STEEL, 319, 464, 435, 377, 2, 7, 5, 2, 2.0F, 0.0F);
+		plating(Stats.SILVER_STEEL, 242, 352, 330, 286, 2, 6, 5, 2, 1.0F, 0.0F);
 	}
 
 	private static void plating(Stats family, int helmet, int chest, int legs, int boots, float helmetArmour, float chestArmour,
@@ -293,7 +313,7 @@ public enum TinkerMaterial {
 		return switch (this) {
 			case COPPER -> Trait.DEPTH_PROTECTION;
 			case IRON -> Trait.PROJECTILE_PROTECTION;
-			case SILVER -> Trait.CONSECRATED;
+			case SILVER, SILVER_STEEL -> Trait.CONSECRATED;
 			case COBALT -> Trait.MELEE_PROTECTION;
 			case MANYULLYN -> Trait.WARDED;
 			case HEPATIZON -> Trait.RECURRENT_PROTECTION;

@@ -1,6 +1,8 @@
 package com.jaymospowers.client.armory.guns;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.armory.Cyclebow;
+import com.jaymospowers.armory.CyclebowItem;
 import com.jaymospowers.armory.GunBlast;
 import com.jaymospowers.power.arsenal.ArsenalFlintlock;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -123,13 +125,25 @@ public final class AnimatedGunModel implements ItemModel {
 			: Boolean.TRUE.equals(item.get(ArsenalFlintlock.SPENT)) ? GunState.Pose.SPENT : GunState.Pose.LOADED;
 		Boolean main = holder == null ? null : hand(holder, item);
 		if (main == null) {
-			return new GunState(this.renderer, 0L, pose, false, -1L, -1L, this.texture, this.hidden);
+			return new GunState(this.renderer, 0L, pose, false, -1L, -1L, this.texture, this.hidden, cycle(item, null, true));
 		}
 		long instance = (holder.getId() * 2L + (main ? 0 : 1)) + 1;
 		boolean aiming = pose != GunState.Pose.RELOAD && holder.isUsingItem() && holds(holder.getUseItem(), item);
 		GunBlast.Shot shot = holder.getAttached(GunBlast.SHOT);
 		long shotStart = shot != null && shot.mainHand() == main && ticksSince(shot.time()) < SHOT_WINDOW ? shot.time() : -1L;
-		return new GunState(this.renderer, instance, pose, aiming, shotStart, drawStart(instance, holder, main), this.texture, this.hidden);
+		return new GunState(this.renderer, instance, pose, aiming, shotStart, drawStart(instance, holder, main), this.texture, this.hidden,
+			cycle(item, holder, main));
+	}
+
+	/** The cyclebow's part of the state: its bolts and string, and the move its holder last made in this hand. */
+	private static GunState.Cycle cycle(ItemStack item, @Nullable LivingEntity holder, boolean main) {
+		if (!(item.getItem() instanceof CyclebowItem)) {
+			return GunState.Cycle.NONE;
+		}
+		Cyclebow.Load load = Cyclebow.load(item);
+		Cyclebow.Moved moved = holder == null ? null : holder.getAttached(Cyclebow.MOVED);
+		boolean live = moved != null && moved.mainHand() == main && ticksSince(moved.time()) >= 0 && ticksSince(moved.time()) < Cyclebow.MOVE_WINDOW;
+		return new GunState.Cycle(load.rounds(), load.drawn(), live ? moved.which().animation : "", live ? moved.time() : -1L);
 	}
 
 	/**

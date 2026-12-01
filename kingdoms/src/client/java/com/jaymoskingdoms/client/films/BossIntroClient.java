@@ -133,7 +133,7 @@ public final class BossIntroClient {
 		LocalPlayer self = minecraft.player;
 		Entity it = self == null || minecraft.level == null ? null : minecraft.level.getEntity(play.entity());
 		// another film, a screen, or nothing to film: not now (the server offers it again later)
-		if (running || it == null || minecraft.gui.screen() != null || LoreFilmClient.locked()
+		if (running || it == null || minecraft.gui.screen() != null || LoreFilmClient.locked() || PlaceIntroClient.locked()
 			|| com.jaymoskingdoms.client.spirits.ClashCinematic.locked() || minecraft.getCameraEntity() != self) {
 			if (!(running && boss == play.entity())) {
 				ClientPlayNetworking.send(new BossIntros.State(play.entity(), BossIntros.State.REFUSED));

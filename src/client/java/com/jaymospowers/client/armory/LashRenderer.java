@@ -517,6 +517,9 @@ public final class LashRenderer {
 				} else {
 					ball(context, last, last.subtract(before), turn, material(player), light[line.length - 1]);
 				}
+			} else if (Lash.isHellfireChains(player.getMainHandItem())) {
+				// the hellfire chains: chain, not leather
+				chain(context, line, light);
 			} else {
 				lash(context, line, light);
 				if (pull.neck() != null) {

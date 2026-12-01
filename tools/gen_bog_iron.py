@@ -82,7 +82,7 @@ def tinker_material():
     for folder in gen_steel.TINKER_DIRS:
         for name in sorted(os.listdir(os.path.join(tex, folder))):
             if not name.endswith("_iron.png") or name.endswith("_pig_iron.png") or name.endswith("_rust_iron.png") \
-                    or name.endswith("_ice_iron.png") or name.endswith("_bog_iron.png"):
+                    or name.endswith("_ice_iron.png") or name.endswith("_bog_iron.png") or name.endswith("_null_iron.png"):
                 continue
             base = name[:-len("_iron.png")]
             bogged(Image.open(os.path.join(tex, folder, name))).save(os.path.join(tex, folder, base + "_" + ID + ".png"))

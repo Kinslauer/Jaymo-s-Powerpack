@@ -6068,5 +6068,1318 @@
 		"sounds": [
 			"jaymoskingdoms:dragon/earth_breath"
 		]
+	},
+	"saints.stegonaut_grumble1": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/stegonaut/stegonaut_grumble1",
+				"volume": 1.0,
+				"pitch": 1.0,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"saints.stegonaut_grumble2": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/stegonaut/stegonaut_grumble2",
+				"volume": 1.0,
+				"pitch": 1.0,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"saints.stegonaut_grumble3": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/stegonaut/stegonaut_grumble3",
+				"volume": 1.0,
+				"pitch": 1.0,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"saints.stegonaut_flex": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/stegonaut/stegonaut_flex",
+				"volume": 1.4,
+				"pitch": 1.0,
+				"attenuation_distance": 40
+			}
+		]
+	},
+	"saints.stegonaut_bite": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/stegonaut/stegonaut_bite",
+				"volume": 1.0,
+				"pitch": 1.0,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"saints.stegonaut_chin_slam": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/stegonaut/stegonaut_chin_slam",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"saints.stegonaut_slam": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/stegonaut/stegonaut_slam",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"saints.stegonaut_slam2": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/stegonaut/stegonaut_slam2",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 40
+			}
+		]
+	},
+	"saints.stegonaut_ground_eating": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/stegonaut/stegonaut_ground_eating",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 16
+			}
+		]
+	},
+	"saints.stegonaut_ground_eating_cancel": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/stegonaut/stegonaut_ground_eating_cancel",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 16
+			}
+		]
+	},
+	"saints.stegonaut_ground_eating_shoot": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/stegonaut/stegonaut_ground_eating_shoot",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 16
+			}
+		]
+	},
+	"saints.stegonaut_die": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/stegonaut/stegonaut_die",
+				"volume": 2.0,
+				"pitch": 1.0
+			}
+		]
+	},
+	"saints.stegonaut_hurt": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/stegonaut/stegonaut_hurt",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"saints.stegonaut_eat": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/stegonaut/stegonaut_eat",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 16
+			}
+		]
+	},
+	"saints.stegonaut_step": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/stegonaut/stegonaut_step",
+				"volume": 2.0,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"saints.atroxiia_grumble1": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/atroxiia/atroxiia_grumble1",
+				"volume": 1.0,
+				"pitch": 1.0,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"saints.atroxiia_grumble2": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/atroxiia/atroxiia_grumble2",
+				"volume": 1.0,
+				"pitch": 1.0,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"saints.atroxiia_grumble3": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/atroxiia/atroxiia_grumble3",
+				"volume": 1.0,
+				"pitch": 1.0,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"saints.atroxiia_investigating": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/atroxiia/atroxiia_investigating",
+				"volume": 1.0,
+				"pitch": 1.0,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"saints.atroxiia_flex": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/atroxiia/atroxiia_flex",
+				"volume": 1.0,
+				"pitch": 1.0,
+				"attenuation_distance": 40
+			}
+		]
+	},
+	"saints.atroxiia_slam": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/atroxiia/atroxiia_slam",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"saints.atroxiia_underwater_bite": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/atroxiia/atroxiia_underwater_bite",
+				"volume": 1.0,
+				"pitch": 1.0,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"saints.atroxiia_swipe": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/atroxiia/atroxiia_swipe",
+				"volume": 1.0,
+				"pitch": 1.0,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"saints.atroxiia_precise_strike": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/atroxiia/atroxiia_precise_strike",
+				"volume": 1.4,
+				"pitch": 1.0,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"saints.atroxiia_gungnir_stab": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/atroxiia/atroxiia_gungnir_stab",
+				"volume": 1.4,
+				"pitch": 1.0,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"saints.atroxiia_slither": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/atroxiia/atroxiia_slither",
+				"volume": 1.4,
+				"pitch": 1.0,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"saints.atroxiia_devastating_sweep": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/atroxiia/atroxiia_devastating_sweep",
+				"volume": 1.5,
+				"pitch": 1.0,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"saints.atroxiia_helheim_quake1": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/atroxiia/atroxiia_helheim_quake1",
+				"volume": 1.5,
+				"pitch": 1.0,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"saints.atroxiia_helheim_quake2": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/atroxiia/atroxiia_helheim_quake2",
+				"volume": 1.5,
+				"pitch": 1.0,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"saints.atroxiia_hurt": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/atroxiia/atroxiia_hurt",
+				"volume": 1.2,
+				"pitch": 1.0,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"saints.atroxiia_die": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/atroxiia/atroxiia_die",
+				"volume": 1.5,
+				"pitch": 1.0,
+				"attenuation_distance": 40
+			}
+		]
+	},
+	"saints.atroxiia_eat": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/atroxiia/atroxiia_eat",
+				"volume": 1.0,
+				"pitch": 1.0,
+				"attenuation_distance": 24
+			}
+		]
+	},
+	"saints.atroxiia_step": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/atroxiia/atroxiia_step",
+				"volume": 2.0,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"saints.varasuchus_bucking": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/varasuchus/varasuchus_bucking",
+				"volume": 1.6,
+				"pitch": 1.0,
+				"attenuation_distance": 20
+			}
+		]
+	},
+	"saints.varasuchus_grumble1": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/varasuchus/varasuchus_grumble1",
+				"volume": 1.5,
+				"pitch": 1.0,
+				"attenuation_distance": 16
+			}
+		]
+	},
+	"saints.varasuchus_grumble2": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/varasuchus/varasuchus_grumble2",
+				"volume": 1.5,
+				"pitch": 1.0,
+				"attenuation_distance": 16
+			}
+		]
+	},
+	"saints.varasuchus_grumble3": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/varasuchus/varasuchus_grumble3",
+				"volume": 1.5,
+				"pitch": 1.0,
+				"attenuation_distance": 16
+			}
+		]
+	},
+	"saints.varasuchus_investigating": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/varasuchus/varasuchus_investigating",
+				"volume": 1.0,
+				"pitch": 1.0,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"saints.varasuchus_phase1": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/varasuchus/varasuchus_phase1",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 16
+			}
+		]
+	},
+	"saints.varasuchus_phase2_start": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/varasuchus/varasuchus_phase2_start",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"saints.varasuchus_phase2": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/varasuchus/varasuchus_phase2",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 16
+			}
+		]
+	},
+	"saints.varasuchus_phase2_end": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/varasuchus/varasuchus_phase2_end",
+				"volume": 1.8,
+				"pitch": 1.0,
+				"attenuation_distance": 16
+			}
+		]
+	},
+	"saints.varasuchus_roar": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/varasuchus/varasuchus_roar",
+				"volume": 2.5,
+				"pitch": 1.0,
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"saints.varasuchus_claw": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/varasuchus/varasuchus_claw",
+				"volume": 2.5,
+				"pitch": 1.0,
+				"attenuation_distance": 12
+			}
+		]
+	},
+	"saints.varasuchus_tail_swipe": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/varasuchus/varasuchus_tail_swipe",
+				"volume": 2.5,
+				"pitch": 1.0,
+				"attenuation_distance": 16
+			}
+		]
+	},
+	"saints.varasuchus_tail_attack": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/varasuchus/varasuchus_tail_attack",
+				"volume": 1.5,
+				"pitch": 1.0,
+				"attenuation_distance": 16
+			}
+		]
+	},
+	"saints.varasuchus_phase2_dash": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/varasuchus/varasuchus_phase2_dash",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"saints.varasuchus_bite1": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/varasuchus/varasuchus_bite1",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 16
+			}
+		]
+	},
+	"saints.varasuchus_bite2": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/varasuchus/varasuchus_bite2",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 16
+			}
+		]
+	},
+	"saints.varasuchus_slash_barrage": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/varasuchus/varasuchus_slash_barrage",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"saints.varasuchus_phase1_underwater": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/varasuchus/varasuchus_phase1_underwater",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"saints.varasuchus_phase2_underwater": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/varasuchus/varasuchus_phase2_underwater",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"saints.varasuchus_horngore": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/varasuchus/varasuchus_horngore",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 16
+			}
+		]
+	},
+	"saints.varasuchus_hurt": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/varasuchus/varasuchus_hurt",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 16
+			}
+		]
+	},
+	"saints.varasuchus_die": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/varasuchus/varasuchus_die",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"saints.varasuchus_eat": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/varasuchus/varasuchus_eat",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"saints.varasuchus_flex": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/varasuchus/varasuchus_flex",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 64
+			}
+		]
+	},
+	"saints.varasuchus_flex2": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/varasuchus/varasuchus_flex2",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 64
+			}
+		]
+	},
+	"saints.varasuchus_guarding": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/varasuchus/varasuchus_guarding",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"saints.varasuchus_parry": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/varasuchus/varasuchus_parry",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"saints.varasuchus_step": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/varasuchus/varasuchus_step",
+				"volume": 2.0,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"saints.ignivorus_bite": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_bite",
+				"volume": 2.5,
+				"pitch": 1.0,
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"saints.ignivorus_wing_swipe": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_wing_swipe",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"saints.ignivorus_bulldozing": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_bulldozing",
+				"volume": 2.5,
+				"pitch": 1.0,
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"saints.ignivorus_bulldozer_enter": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_bulldozer_enter",
+				"volume": 2.5,
+				"pitch": 1.0,
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"saints.ignivorus_bulldozer_exit": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_bulldozer_exit",
+				"volume": 2.5,
+				"pitch": 1.0,
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"saints.ignivorus_body_slam": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_body_slam",
+				"volume": 2.5,
+				"pitch": 1.0,
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"saints.ignivorus_impact": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_impact",
+				"volume": 2.5,
+				"pitch": 1.0,
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"saints.ignivorus_leap": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_leap",
+				"volume": 2.5,
+				"pitch": 1.0,
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"saints.ignivorus_roar": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_roar",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"saints.ignivorus_flex": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_flex",
+				"volume": 3.0,
+				"pitch": 1.0,
+				"attenuation_distance": 64
+			}
+		]
+	},
+	"saints.ignivorus_magma_pillar": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_magma_pillar",
+				"volume": 1.0,
+				"pitch": 1.0,
+				"attenuation_distance": 20
+			}
+		]
+	},
+	"saints.ignivorus_phase2_enter": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_phase2_enter",
+				"volume": 3.0,
+				"pitch": 1.0,
+				"attenuation_distance": 64
+			}
+		]
+	},
+	"saints.ignivorus_hurt": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_hurt",
+				"volume": 1.5,
+				"pitch": 1.0,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"saints.ignivorus_die": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_die",
+				"volume": 1.7,
+				"pitch": 1,
+				"attenuation_distance": 40
+			}
+		]
+	},
+	"saints.ignivorus_fire_breath_start": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_fire_breath_start",
+				"volume": 3.0,
+				"pitch": 1.0,
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"saints.ignivorus_fire_breathing": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_fire_breathing",
+				"volume": 3.0,
+				"pitch": 1.0,
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"saints.ignivorus_yol": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_yol",
+				"volume": 3.0,
+				"pitch": 1.0,
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"saints.ignivorus_toor_shul": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_toor_shul",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"saints.ignivorus_fire_breath_end": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_fire_breath_end",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"saints.ignivorus_level1_charge": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_level1_charge",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"saints.ignivorus_level1_shoots": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_level1_shoots",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"saints.ignivorus_level2_charge": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_level2_charge",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"saints.ignivorus_level2_shoots": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_level2_shoots",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"saints.ignivorus_level3_charge": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_level3_charge",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"saints.ignivorus_level3_shoots": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_level3_shoots",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"saints.ignivorus_grumble1": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_grumble1",
+				"volume": 2.5,
+				"pitch": 1.0,
+				"attenuation_distance": 30
+			}
+		]
+	},
+	"saints.ignivorus_grumble2": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_grumble2",
+				"volume": 2.5,
+				"pitch": 1.0,
+				"attenuation_distance": 30
+			}
+		]
+	},
+	"saints.ignivorus_grumble3": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_grumble3",
+				"volume": 1.5,
+				"pitch": 1.0,
+				"attenuation_distance": 30
+			}
+		]
+	},
+	"saints.ignivorus_takeoff": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_takeoff",
+				"volume": 3.0,
+				"pitch": 1.0,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"saints.ignivorus_flap": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_flap",
+				"volume": 3.0,
+				"pitch": 1.0,
+				"attenuation_distance": 20
+			}
+		]
+	},
+	"saints.ignivorus_investigating": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_investigating",
+				"volume": 1.0,
+				"pitch": 1.0,
+				"attenuation_distance": 40
+			}
+		]
+	},
+	"saints.ignivorus_skyfall": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_skyfall",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 64
+			}
+		]
+	},
+	"saints.ignivorus_skyfall_air": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_skyfall_air",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 64
+			}
+		]
+	},
+	"saints.ignivorus_skyfall_phase2": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_skyfall_phase2",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 64
+			}
+		]
+	},
+	"saints.ignivorus_ultimate_start": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_ultimate_start",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"saints.ignivorus_ultimate_start_air": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_ultimate_start_air",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"saints.ignivorus_ultimate": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_ultimate",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 64
+			}
+		]
+	},
+	"saints.ignivorus_ultimate_air": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_ultimate_air",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 64
+			}
+		]
+	},
+	"saints.ignivorus_ultimate_end": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_ultimate_end",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"saints.ignivorus_ultimate_end_air": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_ultimate_end_air",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"saints.ignivorus_stomp": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_stomp",
+				"volume": 2.5,
+				"pitch": 1.0,
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"saints.ignivorus_landed": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_landed",
+				"volume": 3.0,
+				"pitch": 1.0,
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"saints.ignivorus_phase2_landed": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_phase2_landed",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"saints.ignivorus_eat": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_eat",
+				"volume": 2.0,
+				"pitch": 1.0
+			}
+		]
+	},
+	"saints.ignivorus_phase2_exit": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_phase2_exit",
+				"volume": 3.0,
+				"pitch": 1.0,
+				"attenuation_distance": 64
+			}
+		]
+	},
+	"saints.ignivorus_step": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_step",
+				"volume": 2.0,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"saints.raevyx_dive_loop": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/raevyx/raevyx_dive",
+				"volume": 2.5,
+				"pitch": 1.0,
+				"attenuation_distance": 96
+			}
+		]
+	},
+	"saints.raevyx_dive_impact": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/raevyx/raevyx_dive_impact",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"saints.raevyx_grumble_1": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/raevyx/raevyx_grumble1",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 30
+			}
+		]
+	},
+	"saints.raevyx_grumble_2": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/raevyx/raevyx_grumble2",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 30
+			}
+		]
+	},
+	"saints.raevyx_grumble_3": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/raevyx/raevyx_grumble3",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 30
+			}
+		]
+	},
+	"saints.raevyx_investigating": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/raevyx/raevyx_investigating",
+				"volume": 1.25,
+				"pitch": 1.0,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"saints.raevyx_takeoff": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/raevyx/raevyx_takeoff",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 30
+			}
+		]
+	},
+	"saints.raevyx_eat": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/raevyx/raevyx_eat",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 30
+			}
+		]
+	},
+	"saints.raevyx_lightning_beam_start": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/raevyx/raevyx_lightning_beam_start",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"saints.raevyx_lightning_beaming": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/raevyx/raevyx_lightning_beaming",
+				"volume": 2.5,
+				"pitch": 1.0,
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"saints.raevyx_lightning_beam_stop": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/raevyx/raevyx_lightning_beam_stop",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"saints.raevyx_roar": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/raevyx/raevyx_roar",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"saints.raevyx_flex": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/raevyx/raevyx_flex",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 64
+			}
+		]
+	},
+	"saints.raevyx_bite": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/raevyx/raevyx_bite",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 16
+			}
+		]
+	},
+	"saints.raevyx_horngore": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/raevyx/raevyx_horngore",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 30
+			}
+		]
+	},
+	"saints.raevyx_hurt": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/raevyx/raevyx_hurt",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 30
+			}
+		]
+	},
+	"saints.raevyx_die": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/raevyx/raevyx_die",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"saints.raevyx_flap": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/raevyx/raevyx_flap",
+				"volume": 3.0,
+				"pitch": 1.0,
+				"attenuation_distance": 16
+			}
+		]
+	},
+	"saints.raevyx_summon_storm": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/raevyx/raevyx_summon_storm",
+				"volume": 4.0,
+				"pitch": 1.0,
+				"attenuation_distance": 64
+			}
+		]
+	},
+	"saints.raevyx_summon_storm_air": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/raevyx/raevyx_summon_storm_air",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 64
+			}
+		]
+	},
+	"saints.raevyx_landed": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/raevyx/raevyx_landed",
+				"volume": 3.0,
+				"pitch": 1.0,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"saints.raevyx_dodge": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/raevyx/raevyx_dodge",
+				"volume": 1.0,
+				"pitch": 1.0,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"saints.raevyx_dash": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/raevyx/raevyx_dash",
+				"volume": 1.0,
+				"pitch": 1.0,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"saints.raevyx_ground_rend": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/raevyx/raevyx_ground_rend",
+				"volume": 2.0,
+				"pitch": 1.0,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"saints.raevyx_step": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:saints/raevyx/raevyx_step",
+				"volume": 2.0,
+				"attenuation_distance": 32
+			}
+		]
 	}
 }

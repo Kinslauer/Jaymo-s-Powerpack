@@ -10,6 +10,7 @@
     { "id": "jaymospowers:iron_dagger", "required": false },
     { "id": "jaymospowers:golden_dagger", "required": false },
     { "id": "jaymospowers:diamond_dagger", "required": false },
-    { "id": "jaymospowers:netherite_dagger", "required": false }
+    { "id": "jaymospowers:netherite_dagger", "required": false },
+    { "id": "jaymospowers:bone_saw", "required": false }
   ]
 }

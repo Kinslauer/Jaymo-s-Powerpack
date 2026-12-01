@@ -119,6 +119,10 @@ abstract class McaAnswersMixin {
 			// (Andy, 2026-12-01) only a Green Huntsman's ranger talks of the woods (their calling, lessons, charms and cloaks)
 			cir.getReturnValue().remove(com.jaymoskingdoms.ForestRangers.ANSWER);
 		}
+		if ("main".equals(name) && !com.jaymoskingdoms.HuntTalk.canAsk(player, villager)) {
+			// (Hunter's Road) only while a monster contract has something to ask of them
+			cir.getReturnValue().remove(com.jaymoskingdoms.HuntTalk.ANSWER);
+		}
 		if ("main".equals(name) && !com.jaymoskingdoms.Banks.canAsk(villager)) {
 			// (Andy, 2026-11-23) a money-changer at a bank's counter
 			cir.getReturnValue().remove(com.jaymoskingdoms.Banks.ANSWER);
@@ -221,6 +225,14 @@ abstract class McaAnswersMixin {
 			}
 			if (!com.jaymoskingdoms.Tribes.takesTribute(player, villager)) {
 				cir.getReturnValue().remove(com.jaymoskingdoms.Pedlars.TRIBUTE_ANSWER);
+			}
+		}
+		if ("main".equals(name)) {
+			// the Elder's offer to one of the Nightborn: only its two answers; otherwise never them
+			if (com.jaymoskingdoms.NightbornBlood.offering(player, villager)) {
+				cir.getReturnValue().removeIf(answer -> !com.jaymoskingdoms.NightbornBlood.ANSWERS.contains(answer));
+			} else {
+				cir.getReturnValue().removeAll(com.jaymoskingdoms.NightbornBlood.ANSWERS);
 			}
 		}
 		if ("main".equals(name)) {

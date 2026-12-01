@@ -1,0 +1,17 @@
+{
+  "item.jaymospowers.hunters_leathers_helmet": "Hunter's Leather Hood",
+  "item.jaymospowers.hunters_leathers_chestplate": "Hunter's Leather Jerkin",
+  "item.jaymospowers.hunters_leathers_leggings": "Hunter's Leather Leggings",
+  "item.jaymospowers.hunters_leathers_boots": "Hunter's Leather Boots",
+  "item.jaymospowers.alchemists_coat_helmet": "Alchemist's Cowl",
+  "item.jaymospowers.alchemists_coat_chestplate": "Alchemist's Coat",
+  "item.jaymospowers.alchemists_coat_leggings": "Alchemist's Trousers",
+  "item.jaymospowers.alchemists_coat_boots": "Alchemist's Boots",
+  "item.jaymospowers.hunters_mail_helmet": "Hunter's Mail Coif",
+  "item.jaymospowers.hunters_mail_chestplate": "Hunter's Mail Hauberk",
+  "item.jaymospowers.hunters_mail_leggings": "Hunter's Mail Chausses",
+  "item.jaymospowers.hunters_mail_boots": "Hunter's Mail Boots",
+  "tooltip.jaymospowers.hunters_gear.hunters_leathers": "Each piece worn: quicker on your feet, and mobs notice you from less far.",
+  "tooltip.jaymospowers.hunters_gear.alchemists_coat": "Each piece worn: more room for toxin, quicker drinking, longer brews. Every second piece: a bottle of spirit refills one more.",
+  "tooltip.jaymospowers.hunters_gear.hunters_mail": "Each piece worn: quicker for heavy armour, harder blows on monsters, and monsters under half health are marked for you."
+}

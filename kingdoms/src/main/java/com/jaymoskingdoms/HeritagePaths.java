@@ -348,7 +348,7 @@ public final class HeritagePaths {
 		}
 	}
 
-	private static boolean ore(BlockState state) {
+	static boolean ore(BlockState state) {
 		return state.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags.ORES);
 	}
 

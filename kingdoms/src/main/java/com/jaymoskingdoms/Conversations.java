@@ -264,6 +264,11 @@ public final class Conversations {
 		}
 	}
 
+	/** {@code player}'s talk ends now, with no last word: the menu shuts and both are let go (the Elder's bite, given). */
+	public static void close(ServerPlayer player) {
+		end(player, true);
+	}
+
 	/** "Take your leave": {@code villager} bids {@code player} goodbye, and the talk ends after it. */
 	public static void goodbye(ServerPlayer player, Entity villager) {
 		// (a guard you keep walking off from tells you to speak plain instead: Quips)

@@ -36,7 +36,8 @@ import org.jspecify.annotations.Nullable;
  * in hotbar order: swords at the hips, flintlocks on the chest (two, crossed on the strap) and then in the sash at the
  * front of the belt (two more), long guns, bows, crossbows, tridents and spears crossed on the back, a shield on the back
  * over them, a tool at the small of the back. Homes are given out over the whole hotbar, the item in hand included, and
- * the one in hand leaves its home empty, so drawing a pistol never moves the others. The server works the homes out and
+ * the one in hand leaves its home empty, so drawing a pistol never moves the others. What hangs in everyone's tool
+ * belt's base slots ({@link Toolbelt}) takes its homes before the hotbar's, after the back slot's. The server works the homes out and
  * syncs them to everyone ({@link #SHOWN}); {@code client/armory/BodyWeaponsLayer} draws them. A hidden blade (Jaymo's
  * Kingdoms) is worn on the wrist and draws itself.
  * <p>The twin harness (Andy, 2026-11-25: "the sword should be able to sheathe along another on the back, giving the distinct
@@ -233,6 +234,22 @@ public final class BodyWeapons {
 			used[backHome.ordinal()] = true;
 		}
 		used[Home.TWIN_OUTER.ordinal()] = used[Home.TWIN_INNER.ordinal()] = true;
+		// (everyone's tool belt) what hangs in its base slots next: off the hotbar, so it never shows twice
+		List<ItemStack> belt = Toolbelt.base(player);
+		Home[] beltHomes = new Home[belt.size()];
+		for (int i = 0; i < belt.size(); i++) {
+			Kind kind = kind(belt.get(i));
+			if (kind == null) {
+				continue;
+			}
+			for (Home home : kind.homes) {
+				if (!used[home.ordinal()]) {
+					used[home.ordinal()] = true;
+					beltHomes[i] = home;
+					break;
+				}
+			}
+		}
 		for (int slot = 0; slot < taken.length; slot++) {
 			if (slot == silver || slot == partner) {
 				taken[slot] = slot == silver ? Home.TWIN_OUTER : Home.TWIN_INNER;
@@ -256,6 +273,12 @@ public final class BodyWeapons {
 			homes.set(backHome.ordinal(), back.copyWithCount(1));
 			shown++;
 		}
+		for (int i = 0; i < beltHomes.length && shown < cap; i++) {
+			if (beltHomes[i] != null) {
+				homes.set(beltHomes[i].ordinal(), belt.get(i).copyWithCount(1));
+				shown++;
+			}
+		}
 		for (int slot = 0; slot < taken.length && shown < cap; slot++) {
 			if (taken[slot] != null && slot != selected) {
 				homes.set(taken[slot].ordinal(), inventory.getItem(slot).copyWithCount(1));
@@ -276,6 +299,24 @@ public final class BodyWeapons {
 			}
 		}
 		return kind.homes[0];
+	}
+
+	/**
+	 * Hangs {@code stack} in the first free home of its kind in {@code homes} (one item per {@link Home}, in that order), for
+	 * an NPC's holstered hand ({@link NpcHolster}); the home it took, or null when its kind has none free (or isn't carried).
+	 */
+	public static @Nullable Home place(List<ItemStack> homes, ItemStack stack) {
+		Kind kind = kind(stack);
+		if (kind == null || homes.size() < Home.values().length) {
+			return null;
+		}
+		for (Home home : kind.homes) {
+			if (homes.get(home.ordinal()).isEmpty()) {
+				homes.set(home.ordinal(), stack.copyWithCount(1));
+				return home;
+			}
+		}
+		return null;
 	}
 
 	/** Whether {@code stack} is a weapon or tool the body carries (what the Baubles back slot takes). */

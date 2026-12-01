@@ -17,19 +17,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /** (0.5.34) Horses near a blast may shy ({@link Equestrian#blast}); (0.7.576) villagers who hear it run ({@link BlastFright}).
- * (0.7.x) Court wizard creeper ward: prevents/rewinds creeper explosions inside warded plots. */
+ * (0.7.x) Court wizard creeper ward: rewinds creeper explosions inside warded plots (the fizzle is in {@link CreeperWardMixin}). */
 @Mixin(ServerExplosion.class)
 abstract class ServerExplosionMixin {
 	@Inject(method = "explode", at = @At("HEAD"))
-	private void jaymoskingdoms$wardPrevent(CallbackInfoReturnable<Integer> cir) {
+	private void jaymoskingdoms$blast(CallbackInfoReturnable<Integer> cir) {
 		ServerExplosion self = (ServerExplosion)(Object)this;
-		// Court wizard creeper ward: cancel the blast entirely if the ward prevents it
-		if (self.getDirectSourceEntity() instanceof Creeper creeper && self.level() instanceof ServerLevel level) {
-			if (CreeperWard.tryPrevent(level, creeper)) {
-				cir.setReturnValue(0);
-				return;
-			}
-		}
 		Equestrian.blast(self.level(), self.center(), self.radius());
 		BlastFright.heard(self.level(), self.center());
 	}

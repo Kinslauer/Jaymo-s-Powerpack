@@ -131,7 +131,8 @@ public final class GuardKey {
 		if (!held(player)) {
 			return null;
 		}
-		if (hand != guardHand(player)) {
+		if (hand != guardHand(player) || Tempo.guardLocked(player)) {
+			// (mid-swing, flinching or after a miss, the guard is held back: Tempo)
 			return InteractionResult.FAIL;
 		}
 		if (com.jaymospowers.armory.KnifeGuard.guards(player.getItemInHand(hand).getItem())) {

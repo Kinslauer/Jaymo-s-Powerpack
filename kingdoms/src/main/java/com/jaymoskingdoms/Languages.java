@@ -117,7 +117,9 @@ public final class Languages {
 		// (0.7.254) thanks need no words
 		SharedHistory.THANK,
 		// (0.7.449) why they came over: they can show you
-		ComingOver.ANSWER);
+		ComingOver.ANSWER,
+		// the Elder's offer: a neck bared or a back turned says it plainly
+		NightbornBlood.YES, NightbornBlood.NO);
 	static final Set<String> SIMPLE_QUESTIONS = Set.of("root", "first", "greet", "hug", "kiss", "rock_paper_scissor");
 
 	/** Learning: what speaking a tongue takes; what each stretch among its speakers and each trade with one adds. */

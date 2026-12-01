@@ -58,6 +58,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		// (0.15.147) the inventory's tab to the powers screen
 		PowerInventoryTab.init();
 		DreamView.init();
+		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.jaymospowers.core.SpiritPanther.TYPE, SpiritPantherRenderer::new);
 		// Powers' training on the experience meter (Kingdoms' SkillMeter)
 		com.jaymospowers.client.hud.MeterFeed.init();
 		com.jaymospowers.client.hud.TipCard.init();
@@ -177,6 +178,9 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.enchanting.InscriptionScreen.register(); // (medieval picks) the Inscription Table
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.jaymospowers.armory.ArmoryEntities.THROWN_WEAPON,
 			com.jaymospowers.client.armory.ThrownWeaponRenderer::new);
+		// (Hunter's Road 8) the crossbow bolts, each kind in its own texture
+		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.jaymospowers.armory.ArmoryEntities.BOLT,
+			com.jaymospowers.client.armory.BoltRenderer::new);
 		// (0.18.47) the clockwork hornets: small brass drones, drawn as their item sprite
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.jaymospowers.alchemy.gear.ClockworkHornets.TYPE,
 			context -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(context, 0.55F, true));
@@ -307,6 +311,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.armory.MusketSights.init();
 		com.jaymospowers.client.armory.BodyWeaponsLayer.init();
 		com.jaymospowers.client.armory.WeaponWheelScreen.register();
+		com.jaymospowers.client.armory.ToolbeltScreen.register();
 		com.jaymospowers.client.armory.guns.AnimatedGunModel.init();
 		com.jaymospowers.client.armory.HeldItems.init();
 		// after every mod's main entrypoint (TaCZ adds its modern pack there), before resources load
@@ -370,6 +375,8 @@ public class JaymosPowersClient implements ClientModInitializer {
 		// (0.20.52) the stacked Aether hidden from under the clouds
 		com.jaymospowers.client.aether.AetherVeil.init();
 		com.jaymospowers.client.aether.CloudSeaWind.init();
+		com.jaymospowers.client.aether.halcyon.HalcyonClient.init();
+		com.jaymospowers.client.aether.CloudFloor.init();
 		com.jaymospowers.client.power.smoke.SmokePowerClient.init();
 		com.jaymospowers.client.power.cryo.CryoPowerClient.init();
 		com.jaymospowers.client.power.blindness.BlindnessPowerClient.init();

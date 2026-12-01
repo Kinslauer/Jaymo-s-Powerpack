@@ -746,7 +746,9 @@ public final class Heritage {
 	private static void look(ServerPlayer player, @Nullable Kind kind) {
 		int look = 0;
 		if (kind == Kind.TIDEBORN) {
-			int left = player.isInWaterOrRain() ? TIDE_WET_TICKS : Math.max(0, player.getAttachedOrElse(WET, 0) - TICK_EVERY);
+			// (Blood Awakening, Patch 2) rain soaks an awakened Tideborn through: they stay wet twice as long after it
+			int soak = TreeLocks.awakened(player) && !player.isInWater() && player.isInWaterOrRain() ? HeritageKits.TIDE_RAIN_SOAK : 1;
+			int left = player.isInWaterOrRain() ? TIDE_WET_TICKS * soak : Math.max(0, player.getAttachedOrElse(WET, 0) - TICK_EVERY);
 			player.setAttached(WET, left);
 			boolean wet = left > 0;
 			Skills.modifier(player, Attributes.ATTACK_DAMAGE, "heritage_tide", wet ? TIDE_WET_DAMAGE * grow(player) : 0.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);

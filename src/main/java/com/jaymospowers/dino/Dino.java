@@ -60,7 +60,7 @@ public final class Dino {
 		new Home("lakeside_desert", Species.GALLIMIMUS, 3), new Home("lakeside_desert", Species.DODO, 3));
 
 	/**
-	 * Alex's Caves' Primordial Caves, under the far land (Andy, 2026-11-24: "the same dinos in the prehistoric cave should
+	 * Alex's Caves' Primordial Caves, under the Verdant World (Kingdoms' PrimordialVerdant; Andy, 2026-11-24: "the same dinos in the prehistoric cave should
 	 * spawn on verdant and vice versa"; Lore.md, "The old fighters under the ferns"). Ours live there too ({@link #IN_THE_CAVES}),
 	 * and Alex's beasts walk the Verdant World ({@link #FROM_THE_CAVES}). Nothing here needs Alex's to load.
 	 */

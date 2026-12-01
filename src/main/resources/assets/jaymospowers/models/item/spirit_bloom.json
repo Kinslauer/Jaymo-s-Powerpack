@@ -1,0 +1,7 @@
+{
+  "credit": "Black Panther Mod (CC0): the flower item art, unchanged.",
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "jaymospowers:item/spirit_bloom"
+  }
+}

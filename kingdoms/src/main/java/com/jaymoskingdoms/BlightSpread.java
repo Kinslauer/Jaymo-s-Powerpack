@@ -222,7 +222,7 @@ public final class BlightSpread {
 				continue;
 			}
 			// a full mask over the face keeps the breath out, as the greying is kept in
-			float chance = COUGH_PASS * (near instanceof ServerPlayer p && Prejudice.masked(p) ? MASK_KEEPS : 1.0F);
+			float chance = COUGH_PASS * (near instanceof ServerPlayer p && Prejudice.behindMask(p) ? MASK_KEEPS : 1.0F);
 			if (near.getRandom().nextFloat() < chance) {
 				catchIt(near, turnIn(body), body);
 			}

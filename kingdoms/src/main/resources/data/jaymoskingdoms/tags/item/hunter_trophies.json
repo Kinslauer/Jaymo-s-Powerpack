@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:zombie_head",
+    "minecraft:skeleton_skull",
+    "minecraft:wither_skeleton_skull",
+    "minecraft:creeper_head",
+    "minecraft:piglin_head",
+    "minecraft:dragon_head",
+    {"id": "jaymoskitchen:mire_gall", "required": false},
+    {"id": "jaymoskitchen:grave_tongue", "required": false},
+    {"id": "jaymoskitchen:pack_marrow", "required": false},
+    {"id": "jaymoskitchen:wight_sac", "required": false},
+    {"id": "jaymoskitchen:imp_gizzard", "required": false},
+    {"id": "jaymoskitchen:troll_liver", "required": false}
+  ]
+}

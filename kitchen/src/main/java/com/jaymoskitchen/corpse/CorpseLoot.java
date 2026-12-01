@@ -18,6 +18,8 @@ import net.minecraft.world.item.ItemStack;
  * <p>
  * A mob's body shows the harness it wore ({@link CorpseHarness}) in those same last slots ({@link #HARNESS}), kept in the
  * body's look like its gear, so a take is written back at once: it is drawn without it, and nothing is taken twice.
+ * After the harness come the pieces of the Frostborn's work or a smith's limbs it wore ({@link CorpseFitted}: a scouter, a
+ * made arm), one slot each; one taken is marked on the look the same way.
  */
 final class CorpseLoot implements Container {
 	static final int GEAR = 7, POCKETS = 12, PLAYER_POCKETS = 36, SIZE = GEAR + PLAYER_POCKETS + CorpseEntity.EXTRA_SLOTS;
@@ -32,14 +34,22 @@ final class CorpseLoot implements Container {
 	private final ItemStack[] gear;
 	/** A mob's harness by place ({@link CorpseHarness}); no slots at all for a body that wore none. */
 	private final ItemStack[] harness;
+	/** The pieces of the Frostborn's work or a smith's limbs it wore, after the harness, and each one's bit ({@link CorpseFitted}). */
+	private final ItemStack[] fitted;
+	private final int[] fittedBits;
+	/** Which of {@link #fitted} have been marked taken on the look. */
+	private final boolean[] fittedTaken;
 	/** The look this last wrote: changed by anything else (an arm cut off, a blood mark), the screen closes. */
 	private String look;
 	private int users;
 
-	CorpseLoot(CorpseEntity corpse, ItemStack[] gear, ItemStack[] harness) {
+	CorpseLoot(CorpseEntity corpse, ItemStack[] gear, ItemStack[] harness, ItemStack[] fitted, int[] fittedBits) {
 		this.corpse = corpse;
 		this.gear = gear;
 		this.harness = harness;
+		this.fitted = fitted;
+		this.fittedBits = fittedBits;
+		this.fittedTaken = new boolean[fitted.length];
 		this.look = corpse.look();
 	}
 
@@ -68,7 +78,8 @@ final class CorpseLoot implements Container {
 			return slot >= 0 ? gear[slot] : ItemStack.EMPTY;
 		}
 		if (slot >= HARNESS) {
-			return slot - HARNESS < harness.length ? harness[slot - HARNESS] : ItemStack.EMPTY;
+			int i = slot - HARNESS;
+			return i < harness.length ? harness[i] : i - harness.length < fitted.length ? fitted[i - harness.length] : ItemStack.EMPTY;
 		}
 		List<ItemStack> pockets = corpse.pockets();
 		int i = slot - GEAR;
@@ -111,8 +122,11 @@ final class CorpseLoot implements Container {
 		if (slot < GEAR) {
 			gear[slot] = stack;
 		} else if (slot >= HARNESS) {
-			if (slot - HARNESS < harness.length) {
-				harness[slot - HARNESS] = stack;
+			int i = slot - HARNESS;
+			if (i < harness.length) {
+				harness[i] = stack;
+			} else if (i - harness.length < fitted.length) {
+				fitted[i - harness.length] = stack;
 			}
 		} else {
 			List<ItemStack> pockets = corpse.pockets();
@@ -145,6 +159,12 @@ final class CorpseLoot implements Container {
 		corpse.putGear(gear);
 		if (harness.length > 0) {
 			corpse.putHarness(harness);
+		}
+		for (int i = 0; i < fitted.length; i++) {
+			if (fitted[i].isEmpty() && !fittedTaken[i]) {
+				fittedTaken[i] = true;
+				corpse.takeFitted(fittedBits[i]);
+			}
 		}
 		look = corpse.look();
 	}

@@ -50,7 +50,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 
 /**
- * (0.18.50, SevTech picks) Breath. The Pale Moon, the Maw and the blue giant's ring ({@link #AIRLESS}) have no air to breathe. Out of the pod, with no
+ * (0.18.50, SevTech picks) Breath. The Pale Moon, the Maw, the blue giant's ring and (Black Panther port) the Black Reef ({@link #AIRLESS}) have no air to breathe. Out of the pod, with no
  * air to draw on, a player takes <b>thin air</b>: slowness after {@link #THIN_AFTER} seconds and a point of damage every
  * {@link #THIN_EVERY} seconds. Two things carry air with them, each a reserve of seconds spent one a second while on an airless
  * world, shown as the item's bar:
@@ -66,12 +66,14 @@ import net.minecraft.world.phys.AABB;
 public final class Breath {
 	// ---- tuning ----
 	/** The worlds with no air (destination indices). */
-	public static final int[] AIRLESS = {ZFighterSpace.MOON, ZFighterSpace.MAW, ZFighterSpace.GIANT};
+	public static final int[] AIRLESS = {ZFighterSpace.MOON, ZFighterSpace.MAW, ZFighterSpace.GIANT, ZFighterSpace.REEF};
 	/** Seconds out of the pod with no air before thin air bites, and the seconds between its hurts once it does. */
 	public static final int THIN_AFTER = 20, THIN_EVERY = 5;
 	public static final float THIN_DAMAGE = 1.0F;
 	/** How long the air skin and the sealed helm last (seconds of air). */
 	public static final int SKIN_SECONDS = 180, HELM_SECONDS = 480;
+	/** (Black Panther port, row B7) The rebreather, made with the Black Reef's drake scales: the longest air, worn on the head (seconds). */
+	public static final int REBREATHER_SECONDS = 900;
 	/** A single hit over this many points tears the air skin. */
 	public static final float TEAR_DAMAGE = 6.0F;
 	/** Seconds beside a pod (within this many blocks) that fill the gear again. */
@@ -85,7 +87,7 @@ public final class Breath {
 
 	/** Seconds of air a piece of gear has spent. */
 	public static DataComponentType<Integer> USED;
-	public static Item AIR_SKIN, SEALED_HELM;
+	public static Item AIR_SKIN, SEALED_HELM, REBREATHER;
 
 	/** Seconds each player has been out in the thin air, and beside a pod. Not saved. */
 	private static final Map<UUID, Integer> EXPOSED = new HashMap<>();
@@ -107,9 +109,17 @@ public final class Breath {
 		ResourceKey<Item> helmKey = ResourceKey.create(Registries.ITEM, JaymosPowers.id("sealed_helm"));
 		SEALED_HELM = Registry.register(BuiltInRegistries.ITEM, helmKey, new AirGear(new Item.Properties().setId(helmKey).rarity(Rarity.UNCOMMON)
 			.humanoidArmor(helmMaterial(), ArmorType.HELMET), HELM_SECONDS, "item.jaymospowers.sealed_helm.tooltip"));
+		// (the Black Panther Mod's rebreather picture, CC0 1.0; recipe/rebreather.json: copper, a glass pane, leather and two drake scales)
+		ResourceKey<Item> rebreatherKey = ResourceKey.create(Registries.ITEM, JaymosPowers.id("rebreather"));
+		REBREATHER = Registry.register(BuiltInRegistries.ITEM, rebreatherKey, new AirGear(new Item.Properties().setId(rebreatherKey).stacksTo(1).rarity(Rarity.RARE)
+			.component(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.HEAD)
+				.setEquipSound(SoundEvents.ARMOR_EQUIP_IRON)
+				.setAllowedEntities(EntityTypes.PLAYER)
+				.build()), REBREATHER_SECONDS, "item.jaymospowers.rebreather.tooltip"));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(output -> {
 			output.accept(AIR_SKIN);
 			output.accept(SEALED_HELM);
+			output.accept(REBREATHER);
 		});
 		ServerTickEvents.END_SERVER_TICK.register(Breath::tick);
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damage, blocked) -> {
@@ -152,7 +162,7 @@ public final class Breath {
 	}
 
 	private static boolean wearsGear(Player player) {
-		return player.getItemBySlot(EquipmentSlot.CHEST).is(AIR_SKIN) || player.getItemBySlot(EquipmentSlot.HEAD).is(SEALED_HELM);
+		return player.getItemBySlot(EquipmentSlot.CHEST).is(AIR_SKIN) || player.getItemBySlot(EquipmentSlot.HEAD).getItem() instanceof AirGear;
 	}
 
 	/** A hard hit: the skin is gone. */
@@ -285,6 +295,6 @@ public final class Breath {
 
 	/** The pieces of air gear, for the callers that list them. */
 	public static List<Item> gear() {
-		return List.of(AIR_SKIN, SEALED_HELM);
+		return List.of(AIR_SKIN, SEALED_HELM, REBREATHER);
 	}
 }

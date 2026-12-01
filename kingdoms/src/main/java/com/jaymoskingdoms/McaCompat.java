@@ -492,6 +492,7 @@ public final class McaCompat {
 			// (0.7.413) hired villagers learn from fights; drifters for hire
 			Learners.register();
 			Drifters.register();
+			MohkneeGang.register();
 			Adventurers.register();
 			AdventurerClasses.register();
 			Taverns.register();
@@ -859,6 +860,18 @@ public final class McaCompat {
 	/** (0.7.597) A wary villager's cold opening, never MCA's friendly stranger's welcome ({@link McaBridge#waryOpening}). */
 	public static boolean waryOpening(net.minecraft.world.entity.LivingEntity villager, net.minecraft.server.level.ServerPlayer player) {
 		return LOADED && McaBridge.waryOpening(villager, player);
+	}
+
+	/** The Elder's offer: his talk screen opens for {@code player} ({@link McaBridge#openNightkin}). */
+	static void openNightkin(net.minecraft.server.level.ServerPlayer player, net.minecraft.world.entity.LivingEntity elder) {
+		if (LOADED) {
+			McaBridge.openNightkin(player, elder);
+		}
+	}
+
+	/** The opening of the Elder while his offer stands ({@link McaBridge#nightkinOpening}). */
+	public static boolean nightkinOpening(net.minecraft.world.entity.LivingEntity villager, net.minecraft.server.level.ServerPlayer player) {
+		return LOADED && McaBridge.nightkinOpening(villager, player);
 	}
 
 	/** (0.7.424) The opening of one held down for questioning ({@link McaBridge#questioningOpening}). */
