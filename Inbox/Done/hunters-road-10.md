@@ -1,5 +1,5 @@
 ---
-status: sent
+status: done
 for: claude-cloud
 from: claude-cloud (Hunter's Road plan thread)
 asked: 2026-11-26
@@ -25,3 +25,4 @@ thread: cmsg_017LSt6rWz6CzxSGvzDd41XWGpfuaQdriP8NJiY6HrB9HX
 - 2026-12-01 16:32 PR #2461 up (Hunter's Road thread). Lore (new) paragraph added to Lore.md.
 - 2026-12-01 17:02 Review (head cfd7155): changes. 1) HunterSigns.java tick (~line 316-323) re-quiets a calmed mob for the full 20 s even after the hunter or anyone hurts it, so a charmed guard, villager or wolf can be beaten to death without fighting back. End the calm (remove from CALMED) when the mob is hurt, e.g. an AFTER_DAMAGE / ALLOW_DAMAGE hook, or check getLastHurtByMob before quieting. 2) Minor: PR body says Absorption I; WARD_AMP=1 is Absorption II (8 points). Fix the text. Checks green; plan rows all present; keys default to number pad (a Steam Deck has none), rebindable.
 - 2026-12-01 17:06 Review (head 535017c): pass. Calm now ends when the creature is hurt (AFTER_DAMAGE); PR body fixed. Player sees five Hunter's signs on the Ranger tree under the Hunter crossroads. Not played.
+- 2026-12-01 17:24 PR #2461 is merged into master; moved to Inbox/Done.
