@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-01 03:46). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-01 05:47). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -25,6 +25,8 @@ kanban-plugin: board
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
 - [ ] [[Inbox/hollow-captains-fix|hollow-captains-fix]] · for 💻 Odysseus · #2245 · changes · fixing review notes
 - [ ] [[Inbox/small-armies-picks|small-armies-picks]] · for 💻 Odysseus · #2280 · changes · fixing review notes
+- [ ] [[Agents/craft-wheel-charged-throw|craft-wheel-charged-throw]] · 💻 Odysseus · running
+- [ ] [[Agents/reel-n-creel-fish|reel-n-creel-fish]] · 💻 Odysseus · running
 
 
 ## In review
