@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 for: claude-cloud
 from: claude-cloud (Hunter's Road plan thread)
 asked: 2026-11-26
@@ -25,3 +25,4 @@ thread: cmsg_017LSt6rWz6CzxSGvzDd41XWGpfuaQdriP8NJiY6HrB9HX
 - 2026-11-26 21:08 Its new gear models come first from hermes-modeller (task hunters-road-8-models); build the cyclebow only if its model passes review, else say so in the PR.
 - 2026-11-27 11:01 Andy 2026-11-27: build in the Hunter's Road thread (cmsg_017LSt6rWz6CzxSGvzDd41XWGpfuaQdriP8NJiY6HrB9HX), not by bots. Wave holds unchanged.
 - 2026-12-01 18:14 Part A PR #2492 up (Hunter's Road thread); part B gets its own PR. Seven lore (new) paragraphs added to Lore.md.
+- 2026-12-01 18:29 PR #2492 is merged into master; moved to Inbox/Done.
