@@ -57,6 +57,8 @@ public class PurifyingSalts extends ThrowableItemProjectile {
 		super.onHit(hit);
 		if (this.level() instanceof ServerLevel level && !this.isRemoved()) {
 			cleanse(level, BlockPos.containing(hit.getLocation()));
+			// and a symbiote hive's heart or stone in reach
+			com.jaymospowers.power.web.WebHive.purify(level, BlockPos.containing(hit.getLocation()), RADIUS, this.getOwner());
 			this.discard();
 		}
 	}
