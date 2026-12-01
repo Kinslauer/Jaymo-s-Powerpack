@@ -19455,3 +19455,8 @@ Factions now belong to a people — Human, Nonhuman, Bandit, Pirate, Greenskin, 
   - Trap costs 20 mana with a 30 s rest; Mirror costs 25 mana with a 45 s rest.
 - The doors are drawn with the shared magic shapes (`Fx`: a standing ring with motes), not Arsenal's rift renderer: that lives in Powers' client code, which Kingdoms can't call.
 - Built; not played. Stand-in art: the ring shows a gold nugget. Not checked in game: the sanctum on real peaks, and how far-off Seek doors load.
+
+## 0.15.10 (2026-12-01): Weapon Forms: the Five-Art Belt is now the Forms loadout (#2498)
+
+- Andy (2026-12-01): the Five-Art Belt is renamed the **Forms loadout** (page title, the first-form message, "in the loadout" on a slotted form, and the empty-slot message), so it isn't mixed up with everyone's new toolbelt. Only the words changed.
+- Built; not played.

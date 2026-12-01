@@ -10442,3 +10442,8 @@ Not tested in game.
   lying the way it was rolled. Cleared when it goes down afresh or gets up.
 - `BodyMenu` row `jaymospowers:roll_over`, `DownedLie.offersRoll/roll/rolled`, client `DownedPose` (`rolled`, `spinOf`).
 - Built in the cloud; not played.
+
+## 0.29.51 (2026-12-01): The stamina tip says "forms loadout" (#2498)
+
+- The stamina bar's UI tip calls the Weapon Forms slots the forms loadout (once the Five-Art Belt), Andy's new name for them.
+- Built; not played.
