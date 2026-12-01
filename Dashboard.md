@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-01 13:10). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-01 18:14). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -25,7 +25,6 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 - [[Inbox/black-panther-r6|black-panther-r6]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
 - [[Inbox/black-panther-r7|black-panther-r7]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
 - [[Inbox/evenfall-4-halcyon|evenfall-4-halcyon]] · see the note
-- [[Inbox/hunters-road-8|hunters-road-8]] · 2026-11-27 11:01 Andy 2026-11-27: build in the Hunter's Road thread (cmsg_017LSt6rWz6CzxSGvzDd41XWGpfuaQdriP8NJiY6HrB9HX), not by bots. Wave holds unchanged.
 - [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · 2026-11-25 11:01 PM: Approved cleanup: excluded from automatic bot pickup, reserved for cloud Claude. Existing Lore-rewritten.md and backup do not establish co…
 - [[Inbox/narrator-missing-lines|narrator-missing-lines]] · 2026-11-29 Reassigned from `hermes` to Claude (Andy, vault cleanup: the bots are stopped).
 
@@ -41,6 +40,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2490 Hunter's Road 11: a deep necrotic wake is slower (Powers, Kingdoms, 2026-12-01)
 - [ ] #2489 Black Panther k3 - The orc rage form (Kingdoms, 2026-12-01)
 - [ ] #2488 Body menu opens on things too (corpses from Jaymo's Kitchen) (Powers, Kitchen, 2026-12-01)
 - [ ] #2487 Black Panther p4 - Symbiote hunger and the containment canister (Powers, Kingdoms, 2026-12-01)
@@ -100,8 +100,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2431 Blast effects 4: wet creepers fizzle, animals flee danger (Kingdoms, 2026-11-30)
 - [ ] #2429 /kingdom skills unlockall, the whole skill tree for testing (Kingdoms, 2026-11-30)
 - [ ] #2428 Hunter's Road 3: the corpse-eaters (Kingdoms, Kitchen, 2026-11-30)
-- [ ] #2427 Fire Aspect blades cauterize: seared cuts and flames, not blood (Powers, 2026-11-30)
-- …and 836 older ones.
+- …and 837 older ones.
 
 ## Health
 
