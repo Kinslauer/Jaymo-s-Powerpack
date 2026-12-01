@@ -6,5 +6,6 @@
 - **Defuse** (once they're tense) brings it down if their nature allows; it ends squaring up, and a fight they picked over words before more than one of your blows has landed (`Retaliation.talkedDown`).
 - **Stand down** (a weapon in hand, at a foe or anyone squaring up): if you got the drop on them (they aren't set on you yet, and you're behind them or they're still thinking you over), most back off; face to face, few do, the timid most and hotheads least. Remembered as a threat.
 - **Foes can be talked to too**: greeting, complimenting or defusing a raider, illager or anyone set on you is a parley. If it takes (by temperament, halved once they're after you) they leave you be for a minute (90 s after a stand-down), which `ThinkFirst` heeds, until you hit them. Fail, or antagonize one, and they come for you.
+- Powers' lock turns to a dot while the one locked hasn't seen you: for monsters it asks our senses (`Senses.unaware`: not after you, you out of its view or it searching), via `Hails.shareSenses`.
 - Not done: the temperament greetings as you pass, stares, slights and feuds from the temperament pick list (another thread, PR #2535).
 - Built; not played.

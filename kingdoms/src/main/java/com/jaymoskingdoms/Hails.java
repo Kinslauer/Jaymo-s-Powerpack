@@ -193,6 +193,7 @@ public final class Hails {
 		PayloadTypeRegistry.clientboundPlay().register(Offer.TYPE, Offer.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Hail.TYPE, (payload, context) -> hail(context.player(), payload.id(), payload.act()));
 		ServerTickEvents.END_SERVER_TICK.register(Hails::tick);
+		shareSenses();
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			SAID.remove(handler.player.getUUID());
 			OFFERED.remove(handler.player.getUUID());
@@ -204,6 +205,28 @@ public final class Hails {
 			SAID.clear();
 			OFFERED.clear();
 		});
+	}
+
+	/**
+	 * Andy (2026-12-01): "even in combat mode, the lock on changes to a dot if you are unseen by the target". Powers draws the
+	 * dot while {@code LockOn.unseen} says so; this hands it our senses for the mobs they watch over ({@link Senses#unaware}:
+	 * not after you, and you out of its view or it searching), and leaves Powers' own test for the rest.
+	 */
+	@SuppressWarnings("unchecked")
+	private static void shareSenses() {
+		if (!net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		try {
+			java.lang.reflect.Field field = Class.forName("com.jaymospowers.core.LockOn").getField("unseen");
+			java.util.function.BiPredicate<ServerPlayer, LivingEntity> theirs = (java.util.function.BiPredicate<ServerPlayer, LivingEntity>)field.get(null);
+			java.util.function.BiPredicate<ServerPlayer, LivingEntity> ours = (player, target) -> target instanceof Mob mob && Senses.sensing(mob)
+				? Senses.unaware(target, player) && mob.getLastHurtByMob() != player
+				: theirs.test(player, target);
+			field.set(null, ours);
+		} catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+			JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no unseen lock (older Powers?)", e);
+		}
 	}
 
 	// ---- who can be spoken to, and what to ---------------------------------------------------------------------------

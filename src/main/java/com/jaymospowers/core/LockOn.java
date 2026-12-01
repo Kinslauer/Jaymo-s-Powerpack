@@ -5,6 +5,7 @@ import com.jaymospowers.combat.CombatStance;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.BiPredicate;
 import java.util.function.Function;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
@@ -20,6 +21,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -36,6 +38,10 @@ import org.jspecify.annotations.Nullable;
  * single small dot, only to signify what you are looking at"): it is kept, and Kingdoms reads it ({@link #focus}) for whom
  * you greet, compliment or antagonize, but {@link #target} says no one and {@link #LOCKED} is off, so nothing of a fight
  * follows it. Turn combat mode on and the same lock is the fight's.
+ * <p>Andy (2026-12-01): "even in combat mode, the lock on changes to a dot if you are unseen by the target, so that when you
+ * get close you get the stealth takedown/kill prompt". While the one locked hasn't seen you ({@link #unseen}: Kingdoms'
+ * senses where it's loaded) the player carries {@link #UNSEEN}, and their client draws the dot instead of the bracket,
+ * combat mode or not.
  */
 public final class LockOn {
 	public static final double RANGE = 32.0;
@@ -86,6 +92,18 @@ public final class LockOn {
 	 */
 	public static final AttachmentType<Boolean> LOCKED = AttachmentRegistry.create(JaymosPowers.id("locked_on"),
 		builder -> builder.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
+	/** On a player whose locked target hasn't seen them, synced to that player alone: the lock is drawn as a dot. */
+	public static final AttachmentType<Boolean> UNSEEN = AttachmentRegistry.create(JaymosPowers.id("lock_unseen"),
+		builder -> builder.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.targetOnly()));
+	/** Ticks between checks of whether the locked one has seen you. */
+	static final int UNSEEN_EVERY = 5;
+	/** Out of the front of its view, past this cosine, a target doesn't see you (without Kingdoms). */
+	static final double BEHIND_COS = 0.0;
+	/**
+	 * Whether {@code target} hasn't seen {@code player}. Without Kingdoms: not set on them, not hurt by them lately, and them
+	 * behind it or out of its sight. Kingdoms swaps in its senses ({@code Senses.unaware}: the light, sneaking, its view cone).
+	 */
+	public static BiPredicate<ServerPlayer, LivingEntity> unseen = LockOn::unseenByDefault;
 	/** (0.17.130) The client's own lock (LockOnClient fills it in), so code run on both sides can ask either. */
 	public static Function<Player, @Nullable LivingEntity> clientTarget = player -> null;
 	/** The client's own picked region (LockOnClient fills it in). */
@@ -139,6 +157,30 @@ public final class LockOn {
 			return;
 		}
 		fighting(player, CombatStance.on(player));
+		if (player.tickCount % UNSEEN_EVERY == 0) {
+			boolean hidden = unseen.test(player, living);
+			if (hidden != player.hasAttached(UNSEEN)) {
+				if (hidden) {
+					player.setAttached(UNSEEN, true);
+				} else {
+					player.removeAttached(UNSEEN);
+				}
+			}
+		}
+	}
+
+	private static boolean unseenByDefault(ServerPlayer player, LivingEntity target) {
+		if (target instanceof Mob mob && mob.getTarget() == player || target.getLastHurtByMob() == player || target instanceof Player) {
+			return false;
+		}
+		Vec3 facing = Vec3.directionFromRotation(0.0F, target.getYHeadRot());
+		Vec3 to = player.position().subtract(target.position()).multiply(1.0, 0.0, 1.0);
+		return !target.hasLineOfSight(player) || to.lengthSqr() > 1.0E-4 && facing.dot(to.normalize()) < BEHIND_COS;
+	}
+
+	/** Whether {@code player}'s locked target hasn't seen them (either side; the client knows it only of its own player). */
+	public static boolean unseen(Player player) {
+		return Boolean.TRUE.equals(player.getAttached(UNSEEN));
 	}
 
 	/** {@link #LOCKED} follows whether the lock is a fight's (in combat mode) or the social one. */
@@ -152,6 +194,9 @@ public final class LockOn {
 
 	public static void drop(ServerPlayer player) {
 		LOCKS.remove(player.getUUID());
+		if (player.hasAttached(UNSEEN)) {
+			player.removeAttached(UNSEEN);
+		}
 		if (player.hasAttached(LOCKED)) {
 			player.removeAttached(LOCKED);
 		}

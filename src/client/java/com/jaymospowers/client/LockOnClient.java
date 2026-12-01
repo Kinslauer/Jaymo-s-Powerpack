@@ -62,6 +62,9 @@ import org.jspecify.annotations.Nullable;
  * skill bar. The camera still keeps to them. The scroll wheel is then Kingdoms' to pick what to say ({@link #softScroll}),
  * and Kingdoms tints the dot by how tense they are with you ({@link #dotColour}). A lock on a monster, or on anyone set on a
  * fight, puts combat mode on as before ({@link #fightLock}), and the lock is the fight's again.
+ * <p>Andy (2026-12-01): "even in combat mode, the lock on changes to a dot if you are unseen by the target, so that when you
+ * get close you get the stealth takedown/kill prompt": a fight's lock on one who hasn't seen you ({@code LockOn#unseen}) is
+ * drawn as the dot too (plain white), and goes back to the bracket the moment they see you.
  */
 public final class LockOnClient {
 	static final String KEY_NAME = "key.jaymospowers.lock_on";
@@ -407,12 +410,15 @@ public final class LockOnClient {
 		double tan = Math.tan(Math.toRadians(camera.getFov()) / 2.0);
 		int sx = (int)(w / 2.0 * (1.0 - x / z / (tan * w / h)));
 		int sy = (int)(h / 2.0 * (1.0 - y / z / tan));
-		if (soft()) {
-			// the social lock: one small dot, only to say who you're looking at
+		boolean unseen = LockOn.unseen(player);
+		if (soft() || unseen) {
+			// the social lock, or a lock on one who hasn't seen you (a stealth kill's chance, Andy): one small dot
 			graphics.fill(sx - DOT - 1, sy - DOT - 1, sx + DOT + 2, sy + DOT + 2, DOT_EDGE);
-			graphics.fill(sx - DOT, sy - DOT, sx + DOT + 1, sy + DOT + 1, dotColour.applyAsInt(target));
-			dotX = sx;
-			dotY = sy;
+			graphics.fill(sx - DOT, sy - DOT, sx + DOT + 1, sy + DOT + 1, soft() ? dotColour.applyAsInt(target) : DOT_COLOR);
+			if (soft()) {
+				dotX = sx;
+				dotY = sy;
+			}
 			return;
 		}
 		Integer form = player.getAttached(ZFighterPower.FORM);
