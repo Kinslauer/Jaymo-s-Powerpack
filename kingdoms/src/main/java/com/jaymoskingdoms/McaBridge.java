@@ -1711,6 +1711,31 @@ final class McaBridge {
 	}
 
 	/**
+	 * (Andy, 2026-12-01) The Huntsman's rangers ({@link ForestRangers}) talk as the rest of MCA's folk do. MCA's menu
+	 * opening on one: a word from the hunt, their trade offered to one with none, or a scolding for one who has killed too
+	 * much ({@link ForestRangers#opening}); a look if you share no tongue; on to the main menu, never MCA's stranger's
+	 * welcome. Rangers come and go in the woods, so they give their name as they hail you. A scolding comes even from one
+	 * wary of you; anything else from them is the wary word ({@link #waryOpening}). True if so.
+	 */
+	static boolean rangerOpening(LivingEntity mob, ServerPlayer player) {
+		if (!(mob instanceof VillagerEntityMCA villager) || !ForestRangers.is(villager)
+			|| Introductions.wary(player, villager) && ForestRangers.tally(player) < ForestRangers.SCOLD_FROM) {
+			return false;
+		}
+		var main = net.conczin.mca.resources.Dialogues.getInstance().getQuestion("main");
+		if (main == null) {
+			return false;
+		}
+		Component line = Languages.understands(player, villager) ? ForestRangers.opening(player, villager)
+			: Component.translatable("dialogue.chat.jaymoskingdoms.ranger_opening.wordless");
+		met(villager, player);
+		Introductions.learn(player, villager);
+		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueResponse(main, player, villager), player);
+		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueQuestionResponse(line, false), player);
+		return true;
+	}
+
+	/**
 	 * (0.7.597) Andy: "this villager talked to me then acted this way when i introduced myself, the interactions should be
 	 * consistent". MCA's menu opening on {@code villager} ("root") when they're {@linkplain Introductions#wary wary} of
 	 * you (they mind your blood, their people think ill of you, or they remember you coldly): the same cold word they'd

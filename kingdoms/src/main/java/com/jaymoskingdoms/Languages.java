@@ -113,7 +113,7 @@ public final class Languages {
 		// (0.7.424) a blade pressed closer, a hand let go, the blow: no words needed
 		Questioning.THREATEN, Questioning.STARE, Questioning.SPARE, Questioning.FINISH,
 		// (0.7.425) goods pointed at and emeralds held out
-		Pedlars.WARES_ANSWER, Pedlars.TRIBUTE_ANSWER,
+		Pedlars.WARES_ANSWER, Pedlars.TRIBUTE_ANSWER, ForestRangers.CLOAK_ANSWER, ForestRangers.CHARM_ANSWER,
 		// (0.7.254) thanks need no words
 		SharedHistory.THANK,
 		// (0.7.449) why they came over: they can show you

@@ -78,6 +78,15 @@ abstract class McaAnswersMixin {
 			// (0.7.215) only the floating islands' hermits talk alchemy
 			cir.getReturnValue().remove(HermitAlchemy.ANSWER);
 		}
+		if ("main".equals(name)) {
+			// (Andy, 2026-12-01) a forest ranger's own answers, only on a ranger (the trade only to one with none, the charm
+			// only with a bone in hand)
+			for (String answer : com.jaymoskingdoms.ForestRangers.ANSWERS) {
+				if (!com.jaymoskingdoms.ForestRangers.canAsk(player, villager, answer)) {
+					cir.getReturnValue().remove(answer);
+				}
+			}
+		}
 		if ("main".equals(name) && !com.jaymoskingdoms.FisherTalk.canAsk(villager)) {
 			// Powers' fishing: only a fisherman talks fish, the market and the contest
 			cir.getReturnValue().remove(com.jaymoskingdoms.FisherTalk.ANSWER);

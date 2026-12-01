@@ -1,0 +1,8 @@
+# Forest rangers talk like everyone else
+- **The Huntsman's rangers now open MCA's talk** (Andy: "Rangers you can buy leaf cloaks from should have the same general talk trees the rest of MCA have, they currently give a single message and you have a single reply"). Right-clicking a ranger no longer pops a one-line card: it opens MCA's talk wheel like any villager, with chat, jokes, stories, gifts and the rest. While a ranger is running down a poacher, they still have no time to talk.
+- **Their opening**: a word from the hunt (four of them) and their name, never MCA's stranger's welcome; to someone with no calling they add that they could teach theirs. Someone who has killed too many beasts today is scolded first, as before. A ranger who shares no tongue with you lowers the bow and waits. Wary of you, they give the wary word instead (unless they're scolding you).
+- **Their own spokes**: "Ask about the hunt" (a lesson, six of them, two new), "Ask to learn their trade" (only with no calling yet: opens the card with the six favoured foes, as before), "Buy a leaf cloak" (charged in the coin of the land; without the money they name the price), "Ask for a bone charm" (only with a bone in hand; without the emeralds they name the price). The cloak and the charm need no shared tongue. Each one goes back to the wheel after.
+- A ranger stops hunting while you talk to them.
+- Without MCA, the old talk card stays.
+- Classes: `ForestRangers` (`is`, `opening`, `answered`, `ANSWERS`), `McaBridge.rangerOpening`, `LeafCloak.sell`, `Conversations.inTalk`; filtered in `McaAnswersMixin`, answered in `McaDialogueMixin`; answers in `data/jaymoskingdoms/dialogues/main.json`.
+- Built; not played.

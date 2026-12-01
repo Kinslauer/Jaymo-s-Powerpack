@@ -54,8 +54,9 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Met in the woods:</b> a player in a forest, out of any realm, now and then meets a ranger (an MCA villager where
  * MCA is loaded) with a bow, hunting: it shoots an adult wild beast now and then, never more than the wood can spare.
  * A poacher is sought out at once.</li>
- * <li><b>Spoken to:</b> one with no calling is offered the Ranger's; a Ranger, or anyone else, gets a hunter's lesson. One
- * who has killed too much is scolded instead.</li>
+ * <li><b>Spoken to:</b> MCA's talk, as with anyone, opening with a word from the hunt ({@link #opening}); its wheel
+ * also has a hunter's lesson, a leaf cloak for sale, a bone charm carved, and for one with no calling the Ranger's trade
+ * ({@link #ANSWERS}). One who has killed too much is scolded first. Without MCA, a talk card of the same.</li>
  * <li><b>Poachers:</b> the ranger walks them down and hogties them ({@link Lasso#bind}), then carries them to the nearest
  * realm's seat and gives them over to its guards, who sentence them as for any crime ({@link Busts#sentence}). With no
  * guard there to take them, the realm hears of the poaching ({@link Theft.Crime#POACHING}) and its guards come.</li>
@@ -133,6 +134,15 @@ public final class ForestRangers {
 			if (hand != InteractionHand.MAIN_HAND || !(player instanceof ServerPlayer sp) || !(entity instanceof Villager v) || !RANGERS.containsKey(v.getUUID())) {
 				return InteractionResult.PASS;
 			}
+			if (RANGERS.get(v.getUUID()).poacher != null) {
+				// after a poacher: no time to talk
+				return InteractionResult.SUCCESS;
+			}
+			if (McaCompat.LOADED) {
+				// (Andy, 2026-12-01: "Rangers you can buy leaf cloaks from should have the same general talk trees the rest
+				// of MCA have") MCA's talk, as with anyone: the ranger's own opening and answers ride on it (#opening, #answered)
+				return InteractionResult.PASS;
+			}
 			talk(sp, v);
 			return InteractionResult.SUCCESS;
 		});
@@ -141,6 +151,17 @@ public final class ForestRangers {
 			KILLS.clear();
 			RANGERS.clear();
 		});
+	}
+
+	/** {@code e} is one of the Huntsman's rangers. */
+	public static boolean is(@Nullable Entity e) {
+		return e != null && e.entityTags().contains(TAG);
+	}
+
+	/** {@code e} is a ranger off after a poacher just now. */
+	static boolean busy(Entity e) {
+		Ranger r = RANGERS.get(e.getUUID());
+		return r != null && r.poacher != null;
 	}
 
 	/** A beast of the wilds, not someone's stock: not tame, leashed or named, not where a realm's law holds nor on a homestead. */
@@ -210,6 +231,9 @@ public final class ForestRangers {
 			}
 			if (r.poacher != null) {
 				chase(level, v, r, now);
+			} else if (Conversations.inTalk(v)) {
+				// standing to talk: the quarry can wait
+				v.getNavigation().stop();
 			} else {
 				hunt(level, v, r, now);
 			}
@@ -316,6 +340,77 @@ public final class ForestRangers {
 
 	// ---- talk -------------------------------------------------------------------------------------------------------
 
+	/**
+	 * MCA's {@code main} menu answers (our dialogue data) a ranger has besides MCA's own: a hunter's lesson, their trade
+	 * taught to one with none ({@link #WAY_ANSWER}), a leaf cloak bought ({@link LeafCloak}), and a bone carved into a charm
+	 * ({@link BoneCharm}).
+	 */
+	public static final String HUNT_ANSWER = "jaymoskingdoms_ranger_hunt", WAY_ANSWER = "jaymoskingdoms_ranger_way",
+		CLOAK_ANSWER = "jaymoskingdoms_leaf_cloak", CHARM_ANSWER = "jaymoskingdoms_bone_charm";
+	public static final Set<String> ANSWERS = Set.of(HUNT_ANSWER, WAY_ANSWER, CLOAK_ANSWER, CHARM_ANSWER);
+	/** Variants of a ranger's opening and of a lesson in the lang file ({@code dialogue.chat.jaymoskingdoms.ranger_opening.<n>}, {@code ranger_lesson.<n>}). */
+	static final int OPENINGS = 4, LESSONS = 6;
+
+	/** Whether {@code answer} (one of {@link #ANSWERS}) shows on {@code villager}'s menu for {@code player}. */
+	public static boolean canAsk(ServerPlayer player, Entity villager, String answer) {
+		if (!is(villager)) {
+			return false;
+		}
+		return switch (answer) {
+			case WAY_ANSWER -> Classes.classOf(player) == null;
+			case CLOAK_ANSWER -> LeafCloak.CLOAK != null;
+			case CHARM_ANSWER -> BoneCharm.EMPTY != null && player.getMainHandItem().is(Items.BONE);
+			default -> true;
+		};
+	}
+
+	/**
+	 * What a ranger opens MCA's talk with: a scolding if {@code player} has killed too much today ({@link #SCOLD_FROM}),
+	 * else a word from the hunt, with an offer of their trade to one who has none.
+	 */
+	public static Component opening(ServerPlayer player, Entity villager) {
+		int tally = tally(player);
+		if (tally >= SCOLD_FROM) {
+			return Component.translatable("dialogue.chat.jaymoskingdoms.ranger_scold", tally);
+		}
+		Component line = Component.translatable("dialogue.chat.jaymoskingdoms.ranger_opening." + player.getRandom().nextInt(OPENINGS));
+		if (Classes.classOf(player) == null) {
+			line = line.copy().append(" ").append(Component.translatable("dialogue.chat.jaymoskingdoms.ranger_offer"));
+		}
+		return line;
+	}
+
+	/** {@code player} picked one of a ranger's {@link #ANSWERS}; the ranger's words go to {@code say}. */
+	public static void answered(ServerPlayer player, LivingEntity villager, String answer, java.util.function.Consumer<Component> say) {
+		switch (answer) {
+			case HUNT_ANSWER -> say.accept(Component.translatable("dialogue.chat.jaymoskingdoms.ranger_lesson." + player.getRandom().nextInt(LESSONS)));
+			case WAY_ANSWER -> teach(player, villager);
+			case CLOAK_ANSWER -> say.accept(LeafCloak.sell(player));
+			case CHARM_ANSWER -> say.accept(Component.translatable(BoneCharm.carve(player) ? "dialogue.chat.jaymoskingdoms.ranger_charm_carved"
+				: "dialogue.chat.jaymoskingdoms.ranger_charm_price", BoneCharm.PRICE));
+			default -> {
+			}
+		}
+	}
+
+	/** A ranger's trade offered to {@code player}, who has none: which of the wild's enemies they'd hunt, on the talk card. */
+	private static void teach(ServerPlayer player, LivingEntity v) {
+		List<Menus.Choice> choices = new ArrayList<>();
+		for (String foe : PlayerClass.RANGER.options) {
+			choices.add(Menus.Choice.of(Component.translatable("speech.jaymoskingdoms.ranger.teach", Component.translatable("class.jaymoskingdoms.option." + foe)),
+				p -> {
+					if (Classes.classOf(p) == null) {
+						Classes.set(p, PlayerClass.RANGER, foe);
+						p.sendSystemMessage(Component.translatable("message.jaymoskingdoms.ranger.taught").withStyle(ChatFormatting.DARK_GREEN));
+					}
+				}));
+		}
+		choices.add(Menus.Choice.of(Component.translatable("speech.jaymoskingdoms.ranger.not_now"), p -> {
+		}));
+		Menus.ask(player, v, Component.translatable("speech.jaymoskingdoms.ranger.offer"), choices);
+	}
+
+	/** Without MCA: the ranger's own talk card. */
 	private static void talk(ServerPlayer player, Villager v) {
 		Ranger r = RANGERS.get(v.getUUID());
 		if (r.poacher != null) {
