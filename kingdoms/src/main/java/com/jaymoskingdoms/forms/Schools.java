@@ -60,8 +60,8 @@ import org.jspecify.annotations.Nullable;
  * duels ({@link #addStanding}). The master teaches one more of the school's arts on each visit once the standing reaches
  * its step ({@link #ART_STANDING}).</li>
  * <li><b>Mastery</b> ({@link #openMasterstroke}): with every art learnt and {@value #MASTERY_STANDING} standing, the master
- * opens the school's masterstroke form (blade: Rain of Cuts, spear: Pinning Throw; the fist, knife and claw schools have none
- * yet, and it only marks them mastered), and hands over the school's cosmetic mask and a Master-grade blueprint for its
+ * opens the school's masterstroke form (blade: Rain of Cuts, spear: Pinning Throw, blunt: Crown Crusher, axe: Headsman's
+ * Chop; the fist, knife and claw schools have none yet, and it only marks them mastered), and hands over the school's cosmetic mask and a Master-grade blueprint for its
  * signature weapon (forged through Tinkers; the fist school has none). Patch 5's duel with the master calls the same method.</li>
  * </ul>
  * Only a master's kindly <i>words</i> are shown: nothing here states lore on a screen, and the manuals only hint.
@@ -90,13 +90,17 @@ public final class Schools {
 	/** The MCA {@code main} menu answer (our dialogue data): "Speak of the school". */
 	public static final String ANSWER = "jaymoskingdoms_school";
 
-	/** The five schools, one for each weapon family. */
+	/** The schools, one for each weapon family. */
 	public enum School {
 		BLADE(Forms.Family.BLADE, "weapon/katana_blade", "rain_of_cuts", "sheath_draw", "crescent_sweep", "cross_slash", "wheel_cut", "figure_eight", "hurled_blade"),
 		SPEAR(Forms.Family.SPEAR, "weapon/spear_tip", "pinning_throw", "spear_lunge", "couched_lance", "mill_charge"),
 		FIST(Forms.Family.FIST, null, null, "ground_stomp", "falling_fist"),
 		KNIFE(Forms.Family.KNIFE, "weapon/kunai_blade", null, "marked_quarry", "cast_off_cloak", "tangle_cord", "disarm_rush", "dry_remark"),
-		CLAW(Forms.Family.CLAW, "weapon/fang_blades", null, "rending_claw", "feral_pounce");
+		CLAW(Forms.Family.CLAW, "weapon/fang_blades", null, "rending_claw", "feral_pounce"),
+		/** (Andy, 2026-12-01) The blunt school: its master carries a warhammer; its signature weapon is the bec de corbin. */
+		BLUNT(Forms.Family.BLUNT, "weapon/bec_de_corbin_head", "crown_crusher", "guardbreaker", "bell_ringer", "kneecapper"),
+		/** (Andy, 2026-12-01) The axe school: its master carries a war axe; its signature weapon is the bearded axe. */
+		AXE(Forms.Family.AXE, "weapon/bearded_axe_head", "headsmans_chop", "shield_hook", "cleave", "splitting_blow");
 
 		private final Forms.Family family;
 		private final @Nullable String weapon;
@@ -389,7 +393,7 @@ public final class Schools {
 		}
 	}
 
-	/** A class with its matching school: Warlord and blade, Brute and fist, Thief and knife, Rider and spear. */
+	/** A class with its matching school: Warlord and blade, Brute and fist (and the blunt and axe schools: a Brute fights with bludgeons), Thief and knife, Rider and spear. */
 	static boolean matchesClass(Player player, School s) {
 		Classes.PlayerClass cls = Classes.classOf(player);
 		return cls != null && switch (s) {
@@ -397,6 +401,7 @@ public final class Schools {
 			case FIST -> cls == Classes.PlayerClass.BRUTE;
 			case KNIFE -> cls == Classes.PlayerClass.THIEF;
 			case SPEAR -> cls == Classes.PlayerClass.RIDER;
+			case BLUNT, AXE -> cls == Classes.PlayerClass.BRUTE;
 			case CLAW -> false;
 		};
 	}
@@ -469,8 +474,8 @@ public final class Schools {
 		}
 		int standing = standing(player, s);
 		// the school's style first, once you've stood long enough in it (Styles: learnt, never given)
-		Styles.Style style = Styles.Style.of(s);
-		if (!Styles.knows(player, style)) {
+		Styles.Style style = Styles.Style.own(s);
+		if (style != null && !Styles.knows(player, style)) {
 			if (standing >= Styles.STYLE_STANDING && Styles.learn(player, style)) {
 				Styles.choose(player, style);
 				say(level, master, player, "school.jaymoskingdoms.taught", player.getDisplayName(), style.displayName());
@@ -519,6 +524,29 @@ public final class Schools {
 		}
 	}
 
+	/**
+	 * What {@code s}'s master carries in hand (Andy, 2026-12-01): the blunt school's a warhammer (Balkon's, else a mace),
+	 * the axe school's a war axe (Powers', else an iron axe). The older schools' masters carry nothing: empty.
+	 */
+	public static ItemStack masterWeapon(School s) {
+		return switch (s) {
+			case BLUNT -> first("weaponmod:warhammer.iron", "minecraft:mace");
+			case AXE -> first("jaymospowers:iron_war_axe", "minecraft:iron_axe");
+			default -> ItemStack.EMPTY;
+		};
+	}
+
+	/** The first of {@code ids} that is an item in this game, as a stack; empty if none is. */
+	private static ItemStack first(String... ids) {
+		for (String id : ids) {
+			var item = BuiltInRegistries.ITEM.getOptional(Identifier.parse(id));
+			if (item.isPresent()) {
+				return new ItemStack(item.get());
+			}
+		}
+		return ItemStack.EMPTY;
+	}
+
 	/** Founders (the manuals' authors) and the manuals' titles, by school. */
 	private static String author(School s) {
 		return switch (s) {
@@ -527,6 +555,8 @@ public final class Schools {
 			case FIST -> "Brann Hollowstone";
 			case KNIFE -> "Tamsin Quill";
 			case CLAW -> "Kesh of the Deep";
+			case BLUNT -> "Odda Bellwright";
+			case AXE -> "Harl Greywood";
 		};
 	}
 
@@ -537,6 +567,8 @@ public final class Schools {
 			case FIST -> "Sayings of the Stone Root";
 			case KNIFE -> "Sayings of the Low Lantern";
 			case CLAW -> "Sayings of the Ashen Fang";
+			case BLUNT -> "Sayings of the Iron Bell";
+			case AXE -> "Sayings of the Grey Wood";
 		};
 	}
 

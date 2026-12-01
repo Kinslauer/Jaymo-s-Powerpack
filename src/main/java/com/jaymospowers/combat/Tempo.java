@@ -175,6 +175,27 @@ public final class Tempo {
 		}
 	}
 
+	/**
+	 * Server: {@code target} is dazed for {@code ticks} (Kingdoms' Bell Ringer, a blunt blow to the head): it can't start a
+	 * swing. A player's Combo Clash string waits it out and a swing they were winding up is lost (a plain swing out of the
+	 * combat stance is weakened for as long), and their view sways; a mob's wind-up is spoiled and its mind stops, as
+	 * Darktide's stun does.
+	 */
+	public static void daze(LivingEntity target, int ticks) {
+		if (ticks <= 0 || !target.isAlive()) {
+			return;
+		}
+		if (target instanceof ServerPlayer player) {
+			com.jaymospowers.compat.ComboClashCompat.daze(player, ticks);
+			player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WEAKNESS, ticks, 2, false, false));
+			// (the sway eases in and out, so it runs a second past the daze)
+			player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NAUSEA, ticks + 20, 0, false, false));
+		} else if (target instanceof Mob mob) {
+			spoil(mob);
+			com.jaymospowers.power.darktide.DarktideStatus.stun(mob, ticks);
+		}
+	}
+
 	private static void set(ServerPlayer player, long guardUntil, long dodgeUntil) {
 		long now = player.level().getGameTime();
 		Commit commit = player.getAttached(COMMIT);
