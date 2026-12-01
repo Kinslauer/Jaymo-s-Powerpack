@@ -43,9 +43,10 @@ import org.jspecify.annotations.Nullable;
  * you were to get the drop on them."
  * <p>
  * Out of combat mode Powers' lock-on is the social lock (a dot, {@code LockOnClient#soft}). Held on a humanoid within
- * {@link #RANGE}, the client lists what you can say beside the dot ({@code client.HailsClient}: the scroll wheel picks, right
- * click says it, from well outside talking reach; within reach of one you can talk to, the usual right click is last on the
- * list). The server says which of
+ * {@link #RANGE}, a talk wheel beside the dot holds what you can say, by {@link Topic} ({@code client.HailsClient}: the
+ * scroll wheel turns it, right click opens a topic or says a line, from well outside talking reach; within reach of one you
+ * can talk to, the usual right click is its last spoke). MCA's talk wheel carries the acts it lacks too
+ * ({@code client.TalkFirst}). The server says which of
  * {@link Act} fit ({@link Offer}): you say your line in a bubble over your head, and a moment later ({@link #REPLY_TICKS})
  * they answer in their own manner ({@link Temperaments}), over theirs.
  * <p>
@@ -61,7 +62,10 @@ import org.jspecify.annotations.Nullable;
  * they warn you; past it they square up (they stop and face you, {@link #SQUARE_TICKS}), the timid run and the mild walk
  * off; past {@link #BLOWS} the bold, proud and spiteful throw the first punch ({@link Retaliation#provoked}: one on one,
  * and no crime of yours, since they started it), a guard shoves you back, and the rest are done with you.</li>
- * <li><b>Defuse</b> (once it's {@link #TENSE}) brings it down if they'll have it ({@link #calming}): squaring up ends, and a
+ * <li><b>Wave, thank, encourage, joke, tease</b> go down as their nature takes each ({@link #liking}): liked, they ease it
+ * and are worth a heart a day each; disliked, they put a little on (a tease taken badly costs a heart). The same again
+ * straight off wears thin. <b>Mock</b> and a <b>rude gesture</b> are slights, a mock deeper and a gesture less.</li>
+ * <li><b>Defuse</b> (once it's {@link #TENSE}), or <b>apologise</b> (a little likelier), brings it down if they'll have it ({@link #calming}): squaring up ends, and a
  * fight they picked over words ends before it's begun ({@link Retaliation#talkedDown}).</li>
  * <li><b>Stand down</b> (a weapon in hand, at a foe or anyone squaring up) makes them back off if they believe you. Got
  * the drop on them (not yet set on you, and you behind them or them still thinking you over, {@link ThinkFirst}), most
@@ -102,12 +106,40 @@ public final class Hails {
 	static final float HURT_YIELD = 0.15F;
 	/** How far (blocks) one who yields backs off. */
 	static final int BACK_OFF = 10;
+	/** The same act again within this many ticks wears thin. */
+	static final int AGAIN_TICKS = 20 * 40;
+	/** How much a mock and a rude gesture raise tension, against a plain slight. */
+	static final float MOCK_RISE = 1.25F, GESTURE_RISE = 0.75F;
+	/** An apology is this much likelier than a plain defusing to be taken. */
+	static final float APOLOGY_BONUS = 0.1F;
 	/** Lines: your own for each act, theirs per temperament (greetings, compliments), retorts, and the rest. */
 	static final int YOU_LINES = 4, NATURE_LINES = 3, RETORT_LINES = 2, LINES = 3;
 
-	/** What you can say to someone you hold with the social lock. */
+	/**
+	 * Andy (2026-12-01): "the sections of the talk wheel should branch based on topic like the gif instead of scrolling
+	 * tabs". What can be said, by topic: the wheel ({@code client.HailsClient}) shows the topics first and opens one to its
+	 * acts.
+	 */
+	public enum Topic {
+		FRIENDLY, FUNNY, MEAN, CALM;
+
+		public String key() {
+			return this.name().toLowerCase(java.util.Locale.ROOT);
+		}
+	}
+
+	/** What you can say to someone you hold with the social lock, in wheel order within each {@link Topic}. */
 	public enum Act {
-		GREET, COMPLIMENT, ANTAGONIZE, DEFUSE, STAND_DOWN;
+		GREET(Topic.FRIENDLY), WAVE(Topic.FRIENDLY), COMPLIMENT(Topic.FRIENDLY), THANK(Topic.FRIENDLY), ENCOURAGE(Topic.FRIENDLY),
+		JOKE(Topic.FUNNY), TEASE(Topic.FUNNY),
+		ANTAGONIZE(Topic.MEAN), MOCK(Topic.MEAN), RUDE_GESTURE(Topic.MEAN),
+		DEFUSE(Topic.CALM), APOLOGISE(Topic.CALM), STAND_DOWN(Topic.CALM);
+
+		public final Topic topic;
+
+		Act(Topic topic) {
+			this.topic = topic;
+		}
 
 		public int bit() {
 			return 1 << this.ordinal();
@@ -117,8 +149,23 @@ public final class Hails {
 			return this.name().toLowerCase(java.util.Locale.ROOT);
 		}
 
-		static @Nullable Act of(int i) {
+		public static @Nullable Act of(int i) {
 			return i >= 0 && i < values().length ? values()[i] : null;
+		}
+
+		/** The act named {@code key} ({@link #key}), or null. */
+		public static @Nullable Act of(String key) {
+			for (Act a : values()) {
+				if (a.key().equals(key)) {
+					return a;
+				}
+			}
+			return null;
+		}
+
+		/** A slight: said in red, and taken as one. */
+		public boolean mean() {
+			return this.topic == Topic.MEAN;
 		}
 	}
 
@@ -170,6 +217,12 @@ public final class Hails {
 		long squaredUntil;
 		/** The days a compliment and a slight were last remembered (once a day each). */
 		long keptDay = -1L, rudeDay = -1L, threatDay = -1L;
+		/** The last {@link Act} said to them and when (the same again straight off wears thin, {@link #AGAIN_TICKS}). */
+		int lastAct = -1;
+		long lastActAt;
+		/** The day the acts in {@link #heartActs} ({@link Act#bit}s) were each worth a heart (or cost one). */
+		long heartDay = -1L;
+		int heartActs;
 	}
 
 	private record Reply(UUID player, UUID who, Act act, long at) {
@@ -249,27 +302,38 @@ public final class Hails {
 		return Comrades.target(mob) == player || mob instanceof Enemy || mob instanceof Folk folk && Barbarians.isRaider(folk);
 	}
 
+	/** The friendly, funny and mean acts: there's always room for those. */
+	static final int FRIENDLY = Act.GREET.bit() | Act.WAVE.bit() | Act.COMPLIMENT.bit() | Act.THANK.bit() | Act.ENCOURAGE.bit(),
+		FUNNY = Act.JOKE.bit() | Act.TEASE.bit(), MEAN = Act.ANTAGONIZE.bit() | Act.MOCK.bit() | Act.RUDE_GESTURE.bit();
+
 	/** What {@code player} can say to {@code who} just now ({@link Act#bit}s). */
 	static int acts(ServerPlayer player, LivingEntity who) {
 		if (who instanceof Player) {
-			return Act.GREET.bit() | Act.COMPLIMENT.bit() | Act.ANTAGONIZE.bit();
+			return FRIENDLY | FUNNY | MEAN | Act.APOLOGISE.bit();
 		}
 		if (!(who instanceof Mob mob)) {
 			return 0;
 		}
 		if (mob.isBaby()) {
-			return Act.GREET.bit() | Act.COMPLIMENT.bit();
+			return Act.GREET.bit() | Act.WAVE.bit() | Act.COMPLIMENT.bit() | Act.JOKE.bit();
 		}
 		long now = player.level().getGameTime();
 		Mood m = mood(mob, player, false);
 		float tension = m == null ? 0.0F : level(m, mob, now);
 		boolean squared = m != null && m.squaredUntil > now;
 		boolean foe = foe(mob, player);
-		int acts = Act.COMPLIMENT.bit() | Act.ANTAGONIZE.bit();
+		int acts;
 		if (foe) {
-			acts |= Act.GREET.bit() | Act.DEFUSE.bit();
+			// a foe: a greeting, a compliment or a defusing is a parley, and the mean ones are what they'd expect
+			acts = Act.GREET.bit() | Act.COMPLIMENT.bit() | MEAN | Act.DEFUSE.bit();
 		} else {
-			acts |= tension >= TENSE ? Act.DEFUSE.bit() : Act.GREET.bit();
+			acts = FRIENDLY | FUNNY | MEAN;
+			if (tension >= TENSE) {
+				acts |= Act.DEFUSE.bit();
+			}
+			if (tension >= 1.0F) {
+				acts |= Act.APOLOGISE.bit();
+			}
 		}
 		if (TalkBusy.armed(player) && (foe || squared || tension >= SQUARE)) {
 			acts |= Act.STAND_DOWN.bit();
@@ -421,6 +485,44 @@ public final class Hails {
 		return t == Temperament.KINDHEARTED || t == Temperament.CHEERFUL || t == Temperament.DEVOUT || t == Temperament.GLOOMY;
 	}
 
+	/**
+	 * How {@code act} (wave, thank, encourage, joke, tease) goes down with their nature: 1 they like it, 0 it's neither here
+	 * nor there, -1 it rubs them up the wrong way.
+	 */
+	static int liking(Act act, @Nullable Temperament t) {
+		if (t == null) {
+			return act == Act.TEASE ? -1 : act == Act.WAVE ? 0 : 1;
+		}
+		return switch (act) {
+			case WAVE -> switch (t) {
+				case CHEERFUL, KINDHEARTED, TIMID -> 1;
+				case SPITEFUL, SUSPICIOUS -> -1;
+				default -> 0;
+			};
+			case THANK -> switch (t) {
+				case KINDHEARTED, DEVOUT, DUTIFUL, PROUD, GREEDY -> 1;
+				case SPITEFUL -> -1;
+				default -> 0;
+			};
+			case ENCOURAGE -> switch (t) {
+				case TIMID, GLOOMY, BRAVE, DUTIFUL, KINDHEARTED -> 1;
+				case PROUD, SPITEFUL -> -1;
+				default -> 0;
+			};
+			case JOKE -> switch (t) {
+				case CHEERFUL, HOTHEADED, GREEDY, BRAVE -> 1;
+				case GLOOMY, DEVOUT, PROUD -> -1;
+				default -> 0;
+			};
+			case TEASE -> switch (t) {
+				case CHEERFUL, BRAVE -> 1;
+				case PROUD, SPITEFUL, HOTHEADED, TIMID -> -1;
+				default -> 0;
+			};
+			default -> 0;
+		};
+	}
+
 	// ---- saying it --------------------------------------------------------------------------------------------------
 
 	private static void hail(ServerPlayer player, int id, int actIndex) {
@@ -431,15 +533,20 @@ public final class Hails {
 		if (act == null || last != null && now - last < SAY_TICKS || player.isSpectator()) {
 			return;
 		}
-		// only to the one the social lock holds (a fight's lock is no one's here)
+		// only to the one the social lock holds (a fight's lock is no one's here), or the one you're talking to (the talk
+		// wheel's topics carry these too)
 		LivingEntity who = PowersCompat.lockFocus(player);
-		if (who == null || who.getId() != id || PowersCompat.lockTarget(player) != null || !hears(player, who)
-			|| (acts(player, who) & act.bit()) == 0) {
+		boolean locked = who != null && who.getId() == id && PowersCompat.lockTarget(player) == null;
+		if (!locked && level.getEntity(id) instanceof LivingEntity talking && Conversations.talking(player, talking)) {
+			who = talking;
+			locked = true;
+		}
+		if (!locked || !hears(player, who) || (acts(player, who) & act.bit()) == 0) {
 			return;
 		}
 		SAID.put(player.getUUID(), now);
 		RandomSource random = level.getRandom();
-		int color = act == Act.ANTAGONIZE ? Speech.RED : act == Act.STAND_DOWN ? Speech.GOLD : Speech.WHITE;
+		int color = act.mean() ? Speech.RED : act == Act.STAND_DOWN ? Speech.GOLD : Speech.WHITE;
 		Speech.say(level, player, Component.translatable("hail.jaymoskingdoms.you." + act.key() + "." + random.nextInt(YOU_LINES)), color, SPEECH_RANGE);
 		if (who instanceof Mob) {
 			REPLIES.add(new Reply(player.getUUID(), who.getUUID(), act, now + REPLY_TICKS));
@@ -459,9 +566,67 @@ public final class Hails {
 		switch (act) {
 			case GREET -> greet(level, player, mob);
 			case COMPLIMENT -> compliment(level, player, mob);
-			case ANTAGONIZE -> antagonize(level, player, mob);
-			case DEFUSE -> defuse(level, player, mob);
+			case WAVE, THANK, ENCOURAGE, JOKE, TEASE -> social(level, player, mob, act);
+			case ANTAGONIZE -> antagonize(level, player, mob, 1.0F);
+			case MOCK -> antagonize(level, player, mob, MOCK_RISE);
+			case RUDE_GESTURE -> antagonize(level, player, mob, GESTURE_RISE);
+			case DEFUSE -> defuse(level, player, mob, 0.0F);
+			case APOLOGISE -> defuse(level, player, mob, APOLOGY_BONUS);
 			case STAND_DOWN -> standDown(level, player, mob);
+		}
+	}
+
+	/**
+	 * A wave, thanks, encouragement, a joke or a tease: how it goes down is their nature's ({@link #liking}). Liked, it eases
+	 * tension a point and (the first time each day for each act) is worth a heart with MCA's folk; neither here nor there,
+	 * half a point; disliked, it puts half a point on, and a tease that lands badly costs a heart. The same act again
+	 * straight off wears thin ({@link #AGAIN_TICKS}); someone who can't stand you, or already squaring up, isn't having it.
+	 */
+	private static void social(ServerLevel level, ServerPlayer player, Mob mob, Act act) {
+		RandomSource random = level.getRandom();
+		long now = level.getGameTime();
+		Mood m = mood(mob, player, true);
+		float tension = level(m, mob, now);
+		if (Recollections.rememberer(mob) && Recollections.refuses(mob, player)) {
+			say(level, player, mob, "greet.cold." + random.nextInt(LINES), Speech.YELLOW);
+			return;
+		}
+		if (tension >= SQUARE) {
+			say(level, player, mob, "greet.tense." + random.nextInt(LINES), Speech.YELLOW);
+			return;
+		}
+		boolean again = m.lastAct == act.ordinal() && now - m.lastActAt < AGAIN_TICKS;
+		m.lastAct = act.ordinal();
+		m.lastActAt = now;
+		if (again) {
+			say(level, player, mob, "again." + random.nextInt(LINES), Speech.YELLOW);
+			return;
+		}
+		int liking = liking(act, Temperaments.of(mob));
+		set(m, tension + (liking > 0 ? -1.0F : liking < 0 ? 0.5F : -0.5F), now);
+		String tone = liking > 0 ? "liked" : liking < 0 ? "disliked" : "flat";
+		say(level, player, mob, act.key() + "." + tone + "." + random.nextInt(LINES), liking < 0 ? Speech.YELLOW : Speech.WHITE);
+		long day = Deeds.today(level.getServer());
+		if (m.heartDay != day) {
+			m.heartDay = day;
+			m.heartActs = 0;
+		}
+		if (liking == 0 || (m.heartActs & act.bit()) != 0) {
+			return;
+		}
+		m.heartActs |= act.bit();
+		if (liking > 0) {
+			if (m.keptDay != day && Recollections.rememberer(mob)) {
+				Recollections.remember(mob, player, Recollections.Kind.KIND, Component.empty());
+			}
+			m.keptDay = day;
+			McaCompat.hearts(mob, player, 1);
+		} else if (act == Act.TEASE) {
+			if (m.rudeDay != day && Recollections.rememberer(mob)) {
+				Recollections.remember(mob, player, Recollections.Kind.RUDE, Component.empty());
+			}
+			m.rudeDay = day;
+			McaCompat.hearts(mob, player, -1);
 		}
 	}
 
@@ -523,7 +688,8 @@ public final class Hails {
 		}
 	}
 
-	private static void antagonize(ServerLevel level, ServerPlayer player, Mob mob) {
+	/** A slight ({@code weight}: a mock cuts deeper, a rude gesture less than words). */
+	private static void antagonize(ServerLevel level, ServerPlayer player, Mob mob, float weight) {
 		RandomSource random = level.getRandom();
 		if (foe(mob, player)) {
 			// a foe needs no more reason than that
@@ -538,7 +704,7 @@ public final class Hails {
 		Temperament t = Temperaments.of(mob);
 		// what they think of you takes the edge off a slight, or puts one on it
 		float lean = Recollections.rememberer(mob) ? Mth.clamp(Recollections.leaning(mob, player) * LEANING_EASE, -LEANING_MOST, LEANING_MOST) : 0.0F;
-		float rise = Math.max(0.5F, rising(t) - lean);
+		float rise = Math.max(0.5F, rising(t) - lean) * weight;
 		if (t == Temperament.CHEERFUL && tension < 0.5F) {
 			// the cheerful laugh off the first
 			rise = 0.5F;
@@ -566,6 +732,8 @@ public final class Hails {
 
 	/** Pushed far enough: they square up, or (by nature) run or walk off. */
 	private static void squareUp(ServerLevel level, ServerPlayer player, Mob mob, Mood m, @Nullable Temperament t) {
+		// (a talk under way ends here: no more chat once it has come to this)
+		Conversations.ends(player, mob);
 		RandomSource random = level.getRandom();
 		if (t == Temperament.TIMID) {
 			run(level, player, mob);
@@ -583,6 +751,8 @@ public final class Hails {
 
 	/** Past bearing: the bold, proud and spiteful swing first, a guard shoves you back, the rest are done with you. */
 	private static void blows(ServerLevel level, ServerPlayer player, Mob mob, Mood m, @Nullable Temperament t) {
+		// (a talk under way ends here: no more chat once it has come to this)
+		Conversations.ends(player, mob);
 		RandomSource random = level.getRandom();
 		m.squaredUntil = 0L;
 		if (t == Temperament.TIMID) {
@@ -602,7 +772,8 @@ public final class Hails {
 		backOff(mob, player);
 	}
 
-	private static void defuse(ServerLevel level, ServerPlayer player, Mob mob) {
+	/** Talking it down ({@code bonus}: an apology is likelier to be taken). */
+	private static void defuse(ServerLevel level, ServerPlayer player, Mob mob, float bonus) {
 		if (foe(mob, player)) {
 			parley(level, player, mob, 1.2F);
 			return;
@@ -611,7 +782,7 @@ public final class Hails {
 		Mood m = mood(mob, player, true);
 		float tension = level(m, mob, now);
 		float lean = Recollections.rememberer(mob) ? Mth.clamp(Recollections.leaning(mob, player) * 0.03F, -0.2F, 0.2F) : 0.0F;
-		float chance = calming(Temperaments.of(mob)) - CALM_PER_POINT * Math.max(0.0F, tension - TENSE) + lean;
+		float chance = calming(Temperaments.of(mob)) - CALM_PER_POINT * Math.max(0.0F, tension - TENSE) + lean + bonus;
 		if (level.getRandom().nextFloat() < chance) {
 			set(m, tension - 3.0F, now);
 			m.squaredUntil = 0L;
@@ -625,6 +796,8 @@ public final class Hails {
 	}
 
 	private static void standDown(ServerLevel level, ServerPlayer player, Mob mob) {
+		// (a talk under way ends here: no more chat once it has come to this)
+		Conversations.ends(player, mob);
 		RandomSource random = level.getRandom();
 		long now = level.getGameTime();
 		boolean foe = foe(mob, player);
@@ -721,6 +894,8 @@ public final class Hails {
 
 	/** A timid one runs off with a cry. */
 	private static void run(ServerLevel level, ServerPlayer player, Mob mob) {
+		// (a talk under way ends here: no more chat once it has come to this)
+		Conversations.ends(player, mob);
 		say(level, player, mob, "antagonize.flee." + level.getRandom().nextInt(LINES), Speech.YELLOW);
 		if (mob instanceof Villager v) {
 			Frights.scare(level, v, player.position());

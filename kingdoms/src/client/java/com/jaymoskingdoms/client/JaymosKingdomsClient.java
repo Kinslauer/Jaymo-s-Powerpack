@@ -40,6 +40,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		com.jaymoskingdoms.ContextLines.register();
 		// (Andy, 2026-12-01) what to say to whoever the social lock holds (Hails)
 		HailsClient.register();
+		HeartPopsClient.register();
 		// (Andy, 2026-11-26) and who is too busy to talk just now, as the server tells it
 		net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(com.jaymoskingdoms.ContextBusy.Busy.TYPE,
 			(payload, context) -> com.jaymoskingdoms.ContextBusy.heard(payload));

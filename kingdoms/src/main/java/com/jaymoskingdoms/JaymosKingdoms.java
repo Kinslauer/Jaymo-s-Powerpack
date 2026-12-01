@@ -399,6 +399,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		Retaliation.register();
 		// (Andy, 2026-12-01) greeting, complimenting and antagonizing whoever the social lock holds, and the tension it makes
 		Hails.register();
+		HeartPops.register();
 		Customs.register();
 		// (gb-tent) the tent, and the homestead it claims
 		Homesteads.register();
