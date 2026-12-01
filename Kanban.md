@@ -8,7 +8,6 @@ kanban-plugin: board
 
 ## Waiting for a bot
 
-- [ ] [[Inbox/black-panther-p9|black-panther-p9]] · for 💻 Odysseus · open
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 
 
@@ -17,6 +16,7 @@ kanban-plugin: board
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
 - [ ] [[Inbox/black-panther-r7|black-panther-r7]] · ☁️ Cloud · claimed
 - [ ] [[Inbox/black-panther-k6|black-panther-k6]] · ☁️ Cloud · claimed
+- [ ] [[Inbox/black-panther-p9|black-panther-p9]] · ☁️ Cloud · claimed
 
 
 ## In review
