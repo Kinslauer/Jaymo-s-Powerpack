@@ -19213,3 +19213,13 @@ Factions now belong to a people — Human, Nonhuman, Bandit, Pirate, Greenskin, 
 - He names himself as he comes close, so his talk opens even if you hadn't been introduced. Both answers work without his tongue. Without MCA he no longer courts them (he still never hunts them).
 - `NightbornBlood` (offer, `answered`, `offering`), `McaBridge`/`McaCompat` (`openNightkin`, `nightkinOpening`), `McaDialogueMixin`, `McaAnswersMixin`, `TalkFirst`, `Conversations#close`, `Languages`, dialogue data `main.json`.
 - Built; not played. Unchecked in game: that the talk screen opens cleanly from his approach, and the wheel showing only the two spokes for one who hadn't met him.
+
+## 0.14.83 (2026-12-01): hollow captains: per-player ladders, 12 per player, own ladders (#2245)
+
+- Each player now has their own ladder of up to 12 Hollow captains (was 6 across the whole world).
+  A captain joins a player's ladder when a Hollow they killed is promoted — promotion is kill-only, as before.
+  A captain who killed players for more than one person walks on more than one ladder, and captains from different ladders can meet and fight together.
+  While a player is offline, their Hollow keep walking and their ladder is kept. A captain due back keeps their place on the ladder; the count only drops when they're gone for good.
+- Bug fix: the captain count no longer goes over its limit when a captain due back falls (their body leaves the walking but their ladder spot stays reserved).
+- Tuning is in named constants at the top of the class: the 2.0F mend threshold, the 10-tick path refresh, and retreat (8-block radius, 3 attempts, 1.1 speed).
+- Built; not played yet.

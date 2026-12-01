@@ -10233,3 +10233,10 @@ Not tested in game.
 - **Celestial Turn (E):** the Overworld's day time jumps so the Sun stands where the player looks. The Moon
   follows on its own orbit (Kingdoms' `SunMoon` elongation). Cooldown 30 s.
 - Built; not played.
+
+## 0.29.28 (2026-12-01): Aether spawns evened out (#2397)
+
+- Phygs, flying cows and sheepuffs now spawn as often as aerbunnies (they were rare), so aerbunnies no longer fill the islands.
+- Moas also spawn grown out in the open, alone or in pairs, and keep to the ground they spawned on; before, they only came from nests.
+- Moa nests are rarer (one chunk in 6 instead of 14) but more often guarded: 60% have a grown moa nearby (was 35%).
+- Not played yet.
