@@ -1,0 +1,18 @@
+{
+  "entity.jaymoskingdoms.troll.rock": "Rock Troll",
+  "entity.jaymoskingdoms.troll.ice": "Ice Troll",
+  "entity.jaymoskingdoms.troll.forest": "Forest Troll",
+  "entity.jaymoskingdoms.troll.rock.rabid": "Rabid Rock Troll",
+  "entity.jaymoskingdoms.troll.ice.rabid": "Rabid Ice Troll",
+  "entity.jaymoskingdoms.troll.forest.rabid": "Rabid Forest Troll",
+  "entity.jaymoskingdoms.troll_rock": "Thrown Rock",
+  "block.jaymoskingdoms.troll_toll_sign": "Toll Sign",
+  "block.jaymoskingdoms.troll_bone_pile": "Pile of Bones",
+  "speech.jaymoskingdoms.troll.follow": "Troll come.",
+  "speech.jaymoskingdoms.troll.wait": "Troll wait.",
+  "speech.jaymoskingdoms.troll.guard": "Troll watch here.",
+  "speech.jaymoskingdoms.troll.wander": "Troll go.",
+  "speech.jaymoskingdoms.troll.trade": "Good toll.",
+  "speech.jaymoskingdoms.troll.drink": "Ahh. Good.",
+  "speech.jaymoskingdoms.troll.meal": "Good food."
+}
