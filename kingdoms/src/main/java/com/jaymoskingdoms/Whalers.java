@@ -688,7 +688,7 @@ public final class Whalers {
 			crew.bound = null;
 			v.huntFrom = now;
 		}
-		GreatWhale whale = sighted(level, ship);
+		LivingEntity whale = sighted(level, ship);
 		if (whale != null) {
 			// (one sighted on the way: hunt it)
 			crew.mode = "hunting";
@@ -719,7 +719,7 @@ public final class Whalers {
 			begin(level, ship, crew, carcass, true);
 			return hold(ship);
 		}
-		GreatWhale whale = sighted(level, ship);
+		LivingEntity whale = sighted(level, ship);
 		if (whale == null && !boats.isEmpty()) {
 			// lost it: hove to for her boats to come back
 			return hold(ship);
@@ -1303,10 +1303,15 @@ public final class Whalers {
 
 	// ---- what she sees ------------------------------------------------------------------------------------------------
 
-	private static @Nullable GreatWhale sighted(ServerLevel level, Ship ship) {
-		GreatWhale best = null;
+	/**
+	 * The nearest whale of the sea in her lookout's sight: a great whale, or (Andy, 2026-11-29: "make the whalers hunt all
+	 * 4") a cachalot, an orca or Naturalist's whale ({@link com.jaymoskingdoms.whaling.Quarry}). Never the sky's aerwhale.
+	 */
+	private static @Nullable LivingEntity sighted(ServerLevel level, Ship ship) {
+		LivingEntity best = null;
 		double bestD = SIGHT * SIGHT;
-		for (GreatWhale w : level.getEntitiesOfClass(GreatWhale.class, ship.getBoundingBox().inflate(SIGHT), GreatWhale::isAlive)) {
+		for (LivingEntity w : level.getEntitiesOfClass(LivingEntity.class, ship.getBoundingBox().inflate(SIGHT),
+			e -> e.isAlive() && com.jaymoskingdoms.whaling.Quarry.whale(e))) {
 			double d = w.distanceToSqr(ship);
 			if (d < bestD) {
 				best = w;

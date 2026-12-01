@@ -7,11 +7,16 @@ import java.util.Map;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.QuartPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -29,6 +34,7 @@ import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.component.Consumables;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.Heightmap;
 import org.jspecify.annotations.Nullable;
@@ -47,6 +53,13 @@ public final class FishSpecies {
 	/** Cave fish live only in pools this far (blocks) under the sea's level. */
 	static final int CAVE_DEPTH = 30;
 
+	/** A highland fish's water lies this far (blocks) over the sea's level, away from the mountains and hills. */
+	static final int HIGH_WATER = 40;
+	/** Low water counts as highland this near (blocks) to mountains or hills, looked for at this step: the streams that come down from them. */
+	static final int HILLS_NEAR = 96, HILLS_STEP = 32;
+	/** A big body needs this much water over and under it, and to each side (blocks). */
+	static final int ROOM_UP = 1, ROOM_DOWN = 2, ROOM_SIDE = 1;
+
 	private static final Map<EntityType<?>, Species> BY_TYPE = new HashMap<>();
 	private static final Map<Species, EntityType<?>> TYPES = new EnumMap<>(Species.class);
 	private static final Map<Species, Item> RAW = new EnumMap<>(Species.class);
@@ -59,6 +72,7 @@ public final class FishSpecies {
 	}
 
 	static void init() {
+		ServerLifecycleEvents.SERVER_STARTED.register(FishSpecies::checkWaters);
 		for (Species sp : Species.values()) {
 			if (!sp.ours()) {
 				continue;
@@ -173,9 +187,49 @@ public final class FishSpecies {
 		if (!level.getFluidState(pos.below()).is(FluidTags.WATER)) {
 			return false;
 		}
+		if (sp.highland() && pos.getY() < level.getSeaLevel() + HIGH_WATER && !nearHills(level, pos)) {
+			return false;
+		}
+		if (sp.room() && !roomy(level, pos)) {
+			return false;
+		}
 		if (sp.water == Species.Water.SEA) {
 			int sea = level.getSeaLevel();
 			return pos.getY() <= sea && pos.getY() >= sea - (sp.deep() ? 40 : 20);
+		}
+		return true;
+	}
+
+	/** Mountains or hills here or within {@link #HILLS_NEAR} (asked of the world's noise, so no chunk is loaded or waited for). */
+	private static boolean nearHills(ServerLevelAccessor level, BlockPos pos) {
+		for (int far = 0; far <= HILLS_NEAR; far += HILLS_STEP) {
+			for (int i = 0; i < (far == 0 ? 1 : 8); i++) {
+				double a = Math.PI / 4.0 * i;
+				Holder<Biome> biome = level.getLevel().getUncachedNoiseBiome(QuartPos.fromBlock(pos.getX() + (int) (Math.cos(a) * far)),
+					QuartPos.fromBlock(pos.getY()), QuartPos.fromBlock(pos.getZ() + (int) (Math.sin(a) * far)));
+				if (biome.is(BiomeTags.IS_MOUNTAIN) || biome.is(BiomeTags.IS_HILL)) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	/** Logs every species that none of this world's biomes could hold, so a fish that can never appear is noticed. */
+	private static void checkWaters(MinecraftServer server) {
+		var biomes = server.overworld().getChunkSource().getGenerator().getBiomeSource().possibleBiomes();
+		for (Species sp : TYPES.keySet()) {
+			if (!sp.lava() && biomes.stream().noneMatch(sp::livesIn)) {
+				JaymosPowers.LOGGER.warn("No biome of this world can hold the fish {}: it will never spawn", sp.id);
+			}
+		}
+	}
+
+	private static boolean roomy(ServerLevelAccessor level, BlockPos pos) {
+		for (BlockPos p : BlockPos.betweenClosed(pos.offset(-ROOM_SIDE, -ROOM_DOWN, -ROOM_SIDE), pos.offset(ROOM_SIDE, ROOM_UP, ROOM_SIDE))) {
+			if (!level.getFluidState(p).is(FluidTags.WATER)) {
+				return false;
+			}
 		}
 		return true;
 	}

@@ -193,6 +193,10 @@ final class Routines {
 		if (!idle(v) || Meals.eating(v) || Visitors.is(v)) {
 			return false;
 		}
+		if (v instanceof Worker soldier && WarParties.isSoldier(soldier)) {
+			// (a soldier on the march isn't off duty: one went from a siege to carry a letter)
+			return false;
+		}
 		if (v instanceof Worker w && w.role() >= 0) {
 			// (the realm's workers and guards have their own day; (0.7.175) its ruler and guards have hours off, and
 			// spend them among their people)
@@ -224,7 +228,7 @@ final class Routines {
 	 * ({@link Meals} asks this of a meal, which a trade breaks off for).
 	 */
 	static boolean idle(Villager v) {
-		return !(Neighbours.meeting(v) || Overheard.inScene(v) || Couriers.carrying(v) || Envoys.is(v) || Grudges.busy(v) || v.isSleeping() || v.isPassenger() || v.isNoAi() || v.getTarget() != null || v.hurtTime > 0 || Frights.afraid(v.getUUID())
+		return !(RunForHelp.running(v) || Gravediggers.busy(v) || Neighbours.meeting(v) || Overheard.inScene(v) || Couriers.carrying(v) || Envoys.is(v) || Grudges.busy(v) || v.isSleeping() || v.isPassenger() || v.isNoAi() || v.getTarget() != null || v.hurtTime > 0 || Frights.afraid(v.getUUID())
 			|| Theft.rioting(v) || Approaches.talking(v) || Quests.listening(v) || Tag.playing(v) || Trespass.watching(v) || McaCompat.busy(v)
 			|| McaCompat.panicking(v) || Hermits.is(v) || Rickshaws.onDuty(v) || WarAlert.carrying(v) || Downed.helping(v)
 			// (0.7.454) walking someone to where they asked, or pointing the way

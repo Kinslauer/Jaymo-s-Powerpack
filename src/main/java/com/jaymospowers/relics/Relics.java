@@ -205,10 +205,10 @@ public final class Relics {
 		return out;
 	}
 
-	/** What a relic of {@code kind} at {@code level} gives, as the tooltip shows it (shares as percents, feathers whole). */
+	/** What a relic of {@code kind} at {@code level} gives, as the tooltip shows it (shares as percents, stamina whole). */
 	static String amount(Kind kind, int level) {
 		double v = switch (kind) {
-			case WIND_KNOT -> level * WIND_PER_LEVEL / 2.0;
+			case WIND_KNOT -> level * WIND_PER_LEVEL;
 			case FOCUS_STONE -> level * FOCUS_PER_LEVEL * 100.0;
 			case TIDE_SCALE, STRIDE_SPUR -> level * kind.perLevel * 100.0;
 			default -> level * kind.perLevel;

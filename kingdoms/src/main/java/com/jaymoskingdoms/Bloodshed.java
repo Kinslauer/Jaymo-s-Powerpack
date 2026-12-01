@@ -328,7 +328,7 @@ public final class Bloodshed {
 	}
 
 	/** {@code pm} breaks and runs from {@code foe}. */
-	private static void rout(ServerLevel level, PathfinderMob pm, LivingEntity foe) {
+	static void rout(ServerLevel level, PathfinderMob pm, LivingEntity foe) {
 		ROUTED.put(pm, level.getGameTime() + ROUT_TICKS);
 		if (pm instanceof Villager v) {
 			v.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);

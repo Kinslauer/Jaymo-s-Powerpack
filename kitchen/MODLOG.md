@@ -3118,3 +3118,93 @@ Andy: "there should be a way to dismember them from the inventory screen so you 
 - Classes: `Corpses#missingParts` (reads Powers' `right_side` and `left_side` tags), `CorpseEntity` (`PART_RIGHT_SIDE`,
   `PART_LEFT_SIDE`).
 - Built; not played.
+
+## 0.7.24 (2026-11-30): A body split head to toe keeps its half as a corpse (#2398)
+
+- A body Jaymo's Powers split down the middle leaves a corpse of the half it kept: that side's arm and leg are gone, and
+  Powers draws its head and trunk cut down the middle. Butchering, dragging and loot work as on any body missing an
+  arm and a leg.
+- Classes: `Corpses#missingParts` (reads Powers' `right_side` and `left_side` tags), `CorpseEntity` (`PART_RIGHT_SIDE`,
+  `PART_LEFT_SIDE`).
+- Built; not played.
+
+## 0.7.25 (2026-11-30): Guts a living body spills, seen only at Brutal (#2398)
+
+- Jaymo's Powers can spill organs and ropes of gut from a living body cut through the trunk (`Gibs#livingGuts`, two of
+  each for a man, more or fewer by size). Those pieces are marked Brutal (`Gib#brutal`, saved) and drawn only for a
+  player whose Powers gore preset is Brutal (`GibRenderer#brutal`, reading Powers' setting by name).
+- Built; not played.
+
+## 0.7.26 (2026-11-30): A body split head to toe keeps its half as a corpse (#2400)
+
+- A body Jaymo's Powers split down the middle leaves a corpse of the half it kept: that side's arm and leg are gone, and
+  Powers draws its head and trunk cut down the middle. Butchering, dragging and loot work as on any body missing an
+  arm and a leg.
+- Classes: `Corpses#missingParts` (reads Powers' `right_side` and `left_side` tags), `CorpseEntity` (`PART_RIGHT_SIDE`,
+  `PART_LEFT_SIDE`).
+- Built; not played.
+
+## 0.7.27 (2026-11-30): dead birds look dead, and aren't pocketed (#2404)
+
+- **Alex's Mobs bodies** (a dead seagull sat up with its eyes open): Alex's Mobs draws its animals from its own boxes, so the
+  ragdoll, loose parts and shut eyes never reached them. `AlexBodies` copies each model as the game's parts, poses the copy
+  and puts the pose on Alex's boxes (`compat/alexsmobs/` mixins, skipped without the mod). All of its animals get it.
+- **Birds lie on their side** (chickens and parrots too) instead of sitting upright (`RagdollPose`).
+- **Birds are never picked up as an item**, chicks and hummingbirds included: new tag `jaymoskitchen:birds`. A small one is
+  carried by the neck and can be butchered. A small bird's body from before becomes an animal's carcass.
+- Built; not played.
+
+## 0.7.28 (2026-11-30): Forest Fire dry-season mixin removed (#2412)
+
+- Peterwolf's Forest Fire left the pack, so `ForestFireDryMixin` (its air drier in the tropics' dry season) and
+  `Tropics.DRY_HUMIDITY` are gone. Vanilla fire still spreads faster in the dry season (`FireDryMixin`).
+- Built; not played.
+
+## 0.7.29 (2026-11-30): Hunter's Road 3: corpse-eaters eat the dead (#2428)
+
+Kingdoms' grave-gnawers and bone-burrowers join the scavengers tag, so they go to the dead and eat them a limb at a time. A spined gnawer gives up its pack marrow to a skinning knife (`monster_organs/grave_gnawer_leader.json`). Data only, not played.
+
+## 0.7.30 (2026-11-30): One stamina bar, and a thermometer that hides (#2433)
+
+- The body heat thermometer fades out while you're comfortable. It comes back when you're hot or cold, when the air is taking you there, and while you hold a thermometer.
+- **Sprint wind** is part of Powers' stamina bar when Powers is there (`Stamina.MERGED`); alone, Kitchen keeps its own. Adrenaline fills and burns that bar.
+- The thirst row moved down into the feathers row's place.
+- Built; not played.
+
+## 0.7.31 (2026-11-30): mobs knocked back by a heavy blow ragdoll (#2439)
+
+- `MobRagdolls#knockedBack`, for Jaymo's Powers' heavy blows: thrown limp, even one that has only just got up.
+- Built; not played.
+
+## 0.7.32 (2026-11-30): GeckoLib mobs' corpses lose the red death tint (#2436)
+
+- **Corpses**: the new mobs (grave-gnawers, bloated dead and every other GeckoLib mob) leave a corpse in their own colours instead of tinted red. `CorpseRenderer`.
+- Built; not played.
+
+## 0.7.33 (2026-12-01): Ghouls leave bodies, and GeckoLib bodies' limbs follow the ragdoll (#2443)
+
+- **Bodies**: the Graveyard's ghouls, revenants and corrupted illagers leave a corpse (their own death code went round ours). Tag `own_death`; `LivingEntityMixin`, `Corpses`.
+- **Ragdoll**: GeckoLib mobs built like people go limp limb by limb, knocked down or dead, instead of stiff. `RagdollPose`, `GeoLimpMobMixin`.
+- Built; not played.
+
+## 0.7.34 (2026-12-01): Use (cook) opens the recipes, and the spit cooks everything it takes (#2447)
+
+- Sneak + right-click, empty-handed (or Use in the box), at any lit station, board or worktop opens its recipes; the one
+  picked is started by hand at the block. What lay there comes back first. A fire also says what is cooking on it
+  (`HandsOn#menu`, `prepMenu`, `hintFire`). A refusal keeps its own reason.
+- The spit gives every meat it takes cooked, by its campfire, smoking or smelting recipe (`SpitBlock#cooked`).
+- Powers' fish (carp, pike and the rest) count as white or oily fish: on the spit, and in dishes that want cod or salmon.
+
+Not tested in game.
+
+## 0.7.35 (2026-12-01): Loot any body the same way; burnt bodies go flat instead of small (#2451)
+
+- **Loot**: sneak + a tap of use, or a double tap, opens a body's loot screen every time, with arrows still in it and whatever is in hand (it still hands over a fish's or a machine's things at once). One tap still pulls an arrow, or loots once they're out; a hold still drags and sneak + hold still lifts. Two quick taps no longer read as a hold. Not on an animal's carcass, a body small enough to pocket, or one on fire or burnt out. `LootGesture`, `CorpseEntity.lootGesture`.
+- A click with something in hand opens the loot screen too; it used to spill the pockets on the ground or take the gear a piece at a time.
+- **Burnt bodies** flatten to 35% of their height and keep their length and width, instead of shrinking to 45% all over. One held, dragged, hung, pinned or in a cart isn't flattened. `CorpseRenderer`.
+- Built; not played.
+
+## 0.7.36 (2026-12-01): Reel n Creel's fish in the dishes (#2456)
+
+- Powers' 44 new fish, raw and cooked, count as white or oily fish in every dish that takes one.
+- Built; not played.

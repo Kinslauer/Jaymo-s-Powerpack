@@ -10,7 +10,7 @@
           "modifier": [
             {
               "type": "minecraft:set_count",
-              "count": 8
+              "count": 2
             },
             {
               "type": "minecraft:explosion_decay"

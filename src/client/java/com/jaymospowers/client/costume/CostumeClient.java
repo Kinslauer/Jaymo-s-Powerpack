@@ -212,11 +212,16 @@ public final class CostumeClient {
 		state.headItem.clear();
 		state.wornHeadType = null;
 		state.wornHeadProfile = null;
-		if (!state.chestEquipment.has(DataComponents.GLIDER)) {
+		// (Kingdoms' harness in metal stays on for its own layer to draw over the costume: KingdomsHarness)
+		if (!state.chestEquipment.has(DataComponents.GLIDER) && !KingdomsHarness.metal(state.chestEquipment)) {
 			state.chestEquipment = ItemStack.EMPTY;
 		}
-		state.legsEquipment = ItemStack.EMPTY;
-		state.feetEquipment = ItemStack.EMPTY;
+		if (!KingdomsHarness.metal(state.legsEquipment)) {
+			state.legsEquipment = ItemStack.EMPTY;
+		}
+		if (!KingdomsHarness.metal(state.feetEquipment)) {
+			state.feetEquipment = ItemStack.EMPTY;
+		}
 		if (design.cape() != CostumeDesign.Cape.NONE) {
 			state.showCape = false;
 		}

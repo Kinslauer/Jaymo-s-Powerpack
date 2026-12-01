@@ -154,7 +154,7 @@ public final class Drifters {
 				continue;
 			}
 			AABB box = new AABB(seat).inflate(AREA);
-			if (level.getEntitiesOfClass(VillagerEntityMCA.class, box, Drifters::unhired).size() >= AREA_CAP) {
+			if (level.getEntitiesOfClass(VillagerEntityMCA.class, box, v -> unhired(v) && !Adventurers.is(v)).size() >= AREA_CAP) {
 				continue;
 			}
 			arrive(level, f, now);
@@ -185,6 +185,10 @@ public final class Drifters {
 					continue;
 				}
 				v.discard();
+				continue;
+			}
+			if (Adventurers.is(v)) {
+				// (in a tavern's company: they're talked to, they don't hawk themselves)
 				continue;
 			}
 			Player near = level.getNearestPlayer(v, PITCH_RANGE);
@@ -310,12 +314,18 @@ public final class Drifters {
 			return InteractionResult.PASS;
 		}
 		VillagerEntityMCA v = (VillagerEntityMCA)entity;
-		int cost = Veterans.price(v);
+		int cost = v.hasAttached(AdventurerClasses.CLASS) ? AdventurerClasses.price(v) : Veterans.price(v);
 		if (!v.isAlive() || !Money.canPay(sp, Money.worth(cost))) {
 			Speech.sayTo(server, v, sp, Component.translatable("speech.jaymoskingdoms.drifter.short", Money.text(sp, Money.worth(cost))), Speech.WHITE);
 			return InteractionResult.SUCCESS;
 		}
 		Money.charge(sp, Money.worth(cost));
+		takeOn(server, sp, v, cost);
+		return InteractionResult.SUCCESS;
+	}
+
+	/** {@code v}, paid {@code cost} (already taken), is {@code sp}'s hired hand from now on. */
+	static void takeOn(ServerLevel server, ServerPlayer sp, VillagerEntityMCA v, int cost) {
 		String rags = v.getClothes();
 		v.makeMercenary();
 		// (making them a mercenary dresses them again, and so does the contract's end: keep their rags)
@@ -330,8 +340,9 @@ public final class Drifters {
 		v.removeAttached(DRIFTER);
 		LOADED.remove(v);
 		PITCHED.remove(v.getUUID());
-		sp.sendSystemMessage(Component.translatable("message.jaymoskingdoms.drifter.hired", v.getName(), cost).withStyle(ChatFormatting.GRAY), true);
+		if (cost > 0) {
+			sp.sendSystemMessage(Component.translatable("message.jaymoskingdoms.drifter.hired", v.getName(), cost).withStyle(ChatFormatting.GRAY), true);
+		}
 		Speech.sayTo(server, v, sp, Component.translatable("speech.jaymoskingdoms.drifter.hired." + server.getRandom().nextInt(LINES)), Speech.WHITE);
-		return InteractionResult.SUCCESS;
 	}
 }

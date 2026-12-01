@@ -64,6 +64,7 @@ abstract class MinecraftUseMixin {
 		jaymoskitchen$lastUse = now;
 		boolean dragging = CorpseEntity.draggedBy(player) != null;
 		if (CorpseEntity.carriedBy(player) == null && !dragging) {
+			com.jaymoskitchen.client.corpse.LootGesture.use((Minecraft) (Object) this, hitResult);
 			return;
 		}
 		if (sameHold) {

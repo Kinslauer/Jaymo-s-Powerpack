@@ -5,7 +5,6 @@ import com.jaymospowers.freerun.CoreMotion;
 import com.jaymospowers.freerun.Slide;
 import com.jaymospowers.power.web.WebPose;
 import com.jaymospowers.power.web.WebPower;
-import com.jaymospowers.stamina.Dodge;
 import com.zigythebird.playeranim.animation.PlayerAnimResources;
 import com.zigythebird.playeranim.animation.PlayerAnimationController;
 import com.zigythebird.playeranim.api.PlayerAnimationAccess;
@@ -21,7 +20,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /** PAL playback for shared moves and katana forms. Existing movement state drives the clips on every client. */
@@ -88,6 +86,10 @@ public final class CoreMotionPal {
 			}
 			Move move = player == minecraft.player && minecraft.options.getCameraType().isFirstPerson() ? null : move(player, layer);
 			if (Objects.equals(layer.shown, move)) {
+				if (move != null && move.group().equals("katana")) {
+					// (a heavy held waits at the end of its wind-up)
+					layer.speed.speed = com.jaymospowers.combat.HeavyHold.rate(player);
+				}
 				continue;
 			}
 			layer.stopTriggeredAnimation();
@@ -111,7 +113,7 @@ public final class CoreMotionPal {
 		}
 		long now = player.level().getGameTime();
 		CoreMotion.Clip clip = player.getAttached(CoreMotion.CLIP);
-		if (clip != null && now < clip.until() && clip.animation().getPath().startsWith("katana_form.")
+		if (clip != null && now - com.jaymospowers.combat.HeavyHold.delay(player, 0.0F) < clip.until() && clip.animation().getPath().startsWith("katana_form.")
 			&& com.jaymospowers.combat.KatanaForms.isKatana(player.getMainHandItem())) {
 			return new Move(clip.animation(), "katana", clip.until(), 0, player.getMainArm() == HumanoidArm.LEFT);
 		}
@@ -124,17 +126,6 @@ public final class CoreMotionPal {
 			};
 			if (flip != null && (!player.onGround() || pose.kind() == WebPose.STAND_BACKFLIP)) {
 				return core(flip, "flip", pose.start(), pose.ticks(), false);
-			}
-		}
-		Dodge.Rolling roll = player.getAttached(Dodge.ROLLING);
-		if (roll != null && !roll.flip() && !Boolean.TRUE.equals(player.getAttached(Dodge.STRETCHY))) {
-			int ticks = roll.dash() ? Dodge.DASH_TICKS : roll.extended() ? Dodge.LONG_ROLL_TICKS : Dodge.ROLL_TICKS;
-			if (now - roll.start() < ticks) {
-				Vec3 forward = Vec3.directionFromRotation(0.0F, player.getYRot());
-				double along = forward.x * roll.x() + forward.z * roll.z();
-				double side = forward.z * roll.x() - forward.x * roll.z();
-				String dodge = along > 0.7 ? "evade_one" : along < -0.7 ? "evade_two" : "evade_three";
-				return core(roll.dash() ? dodge : roll.extended() ? "longroll" : "roll", "dodge", roll.start(), ticks, side > 0);
 			}
 		}
 		// One clip per slide; a long slide (downhill, water skips) hands back to RunPose's own slide pose after it.

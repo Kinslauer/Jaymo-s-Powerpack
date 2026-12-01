@@ -58,8 +58,6 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		com.jaymoskingdoms.client.glowwood.GlowCreaturesClient.register();
 		LocksClient.register();
 		BoardTermsClient.register();
-		// (ff-kit) Peterwolf's firefighter readout on our HUD layout, only while carrying the kit
-		ForestFireHud.register();
 		ImpactFxClient.register();
 		// (0.7.329) the second batch of Blockbench Workshop creatures
 		com.jaymoskingdoms.client.beasts.BeastsClient.register();
@@ -131,6 +129,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		com.jaymoskingdoms.client.monsters.MocBeastsClient.register();
 		com.jaymoskingdoms.client.monsters.MimeRenderer.register();
 		com.jaymoskingdoms.client.monsters.MireMonstersClient.register();
+		com.jaymoskingdoms.client.monsters.CorpseEatersClient.register();
 		// (0.7.145) the Aether's Giants
 		com.jaymoskingdoms.client.remnants.GiantRenderer.register();
 		com.jaymoskingdoms.client.nightfall.NightfallClient.register();
@@ -299,7 +298,6 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		OwnSpeechHud.register();
 		BloodReservoirHud.register();
 		// (defence disciplines) a locked-on enemy's passive blocks
-		MobBlocksHud.register();
 		// BWM batch 5: the gloom's whispers and dark edges
 		GloomClient.register();
 		FifthClient.register();

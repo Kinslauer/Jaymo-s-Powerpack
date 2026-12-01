@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -23,13 +24,13 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Andy: "you can keep the 3 x 3 that you made for a larger bonfire type size requiring 9x the material". Nine
- * {@link FirepitBlock firepits} laid in a 3x3 ({@link #tryMerge}, unlit and without grates) become one bonfire: this
+ * Andy: "the multiblock should involve components like stones and logs not full built firepits". Five logs laid in a
+ * cross, with a full pile of 4 rocks (any kind) in each corner of the 3x3 ({@link #tryForm}), become one bonfire: this
  * centre block, holding the fire, its fuel and the campfire block entity, and eight {@link BonfireEdgeBlock edges} carrying
  * the big stone ring. Breaking any part breaks it all.
  * <p>
  * A campfire underneath like the firepit (lit the same ways, cooks four foods, the spit goes on top), but it gives full
- * light, burns harder, and eats its fuel {@link #HUNGER} times as fast as a firepit; it starts with the nine pits' fuel.
+ * light, burns harder, and eats its fuel {@link #HUNGER} times as fast as a firepit; it starts with its five logs' fuel.
  */
 public class BonfireBlock extends CampfireBlock {
 	// ---- tuning ----
@@ -38,6 +39,8 @@ public class BonfireBlock extends CampfireBlock {
 	public static final int HUNGER = 9;
 	public static final int BURN_TICKS = FirepitBlock.BURN_TICKS / HUNGER;
 	public static final int LIGHT = 15;
+	/** The logs it is built of. */
+	static final int LOGS = 5;
 
 	public static final IntegerProperty FUEL = IntegerProperty.create("fuel", 0, MAX_FUEL);
 	private static final VoxelShape SHAPE = Block.box(0.0, 0.0, 0.0, 16.0, 3.0, 16.0);
@@ -58,25 +61,40 @@ public class BonfireBlock extends CampfireBlock {
 		return SHAPE;
 	}
 
-	/** If the firepit at pos completes a 3x3 of unlit, grateless firepits, turns them into a bonfire. */
-	public static void tryMerge(Level level, BlockPos pos) {
+	/**
+	 * A block was just placed at pos: if that finishes five logs in a cross with a full pile of rocks in each of the four
+	 * corners, on the flat, they become a bonfire.
+	 */
+	public static void tryForm(Level level, BlockPos pos) {
 		for (int cx = -1; cx <= 1; cx++) {
 			for (int cz = -1; cz <= 1; cz++) {
 				BlockPos centre = pos.offset(cx, 0, cz);
-				if (allPits(level, centre)) {
-					merge(level, centre);
+				if (laid(level, centre)) {
+					form(level, centre);
 					return;
 				}
 			}
 		}
 	}
 
-	private static boolean allPits(Level level, BlockPos centre) {
+	/** Whether placing this could finish a bonfire. */
+	public static boolean partOf(BlockState state) {
+		return log(state) || state.getBlock() instanceof LooseStonesBlock.Rocks;
+	}
+
+	private static boolean log(BlockState state) {
+		return new ItemStack(state.getBlock()).is(ItemTags.LOGS_THAT_BURN);
+	}
+
+	private static boolean laid(Level level, BlockPos centre) {
 		for (int dx = -1; dx <= 1; dx++) {
 			for (int dz = -1; dz <= 1; dz++) {
 				BlockState state = level.getBlockState(centre.offset(dx, 0, dz));
-				if (!state.is(GroundSticks.FIREPIT) || state.getValue(LIT) || state.getValue(FirepitBlock.GRATE) != FirepitBlock.Grate.NONE
-					|| state.getValue(WATERLOGGED)) {
+				boolean right = dx != 0 && dz != 0
+					? state.getBlock() instanceof LooseStonesBlock.Rocks && state.getValue(LooseStonesBlock.ROCKS) == 4
+						&& !state.getValue(LooseStonesBlock.WATERLOGGED)
+					: log(state);
+				if (!right) {
 					return false;
 				}
 			}
@@ -84,18 +102,12 @@ public class BonfireBlock extends CampfireBlock {
 		return true;
 	}
 
-	private static void merge(Level level, BlockPos centre) {
-		int fuel = 0;
-		for (int dx = -1; dx <= 1; dx++) {
-			for (int dz = -1; dz <= 1; dz++) {
-				fuel += level.getBlockState(centre.offset(dx, 0, dz)).getValue(FirepitBlock.FUEL);
-			}
-		}
+	private static void form(Level level, BlockPos centre) {
 		for (BonfireEdgeBlock.Part part : BonfireEdgeBlock.Part.values()) {
 			level.setBlock(centre.offset(part.dx, 0, part.dz),
 				GroundSticks.BONFIRE_EDGE.defaultBlockState().setValue(BonfireEdgeBlock.PART, part), Block.UPDATE_ALL);
 		}
-		level.setBlock(centre, GroundSticks.BONFIRE.defaultBlockState().setValue(FUEL, Math.min(MAX_FUEL, fuel)), Block.UPDATE_ALL);
+		level.setBlock(centre, GroundSticks.BONFIRE.defaultBlockState().setValue(FUEL, LOGS * FirepitBlock.LOG_FUEL), Block.UPDATE_ALL);
 		level.playSound(null, centre, SoundEvents.STONE_PLACE, SoundSource.BLOCKS, 1.0F, 0.6F);
 		level.gameEvent(null, GameEvent.BLOCK_CHANGE, centre);
 	}

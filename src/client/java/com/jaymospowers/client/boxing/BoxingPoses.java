@@ -321,12 +321,22 @@ public final class BoxingPoses {
 			thrown = thrown.before();
 		}
 		Boxing.Punch punch = thrown.punch();
+		// (a heavy held waits at the end of its wind-up)
+		now -= com.jaymospowers.combat.HeavyHold.delay(player, partialTicks);
 		float since = now - thrown.at(), wind = 0.0F, punchAt = 0.0F;
-		if (punch != null && since >= 0.0F && now < thrown.end()) {
+		// (a dash out of a punch: the punch isn't drawn over it)
+		if (punch != null && since >= 0.0F && now < thrown.end()
+			&& !(player instanceof net.minecraft.client.player.AbstractClientPlayer dasher && (com.jaymospowers.client.compat.ComboClashClient.dashing(dasher)
+				|| com.jaymospowers.client.stamina.EvadePose.holdsBody(dasher)))) {
 			wind = Math.min(1.0F, since / thrown.windup());
 			punchAt = Math.max(0.0F, (since - thrown.windup()) / PUNCH_TICKS);
 		} else {
 			punch = null;
+		}
+		if (punch == null && move == null && !player.isBlocking() && !com.jaymospowers.combat.CombatStance.on(player)) {
+			// (Andy, 2026-11-30: "you should only enter the stance within combat mode")
+			state.setData(KEY, null);
+			return;
 		}
 		state.setData(KEY, new Look(style, Boxing.spent(player), punch, wind, punchAt, slipped, move, age, player.isBlocking()));
 	}

@@ -45,6 +45,8 @@ public class ThrownWeapon extends AbstractArrow implements ItemSupplier {
 	/** A blade hurled by {@code BladeThrow}: what it deals (negative: this weapon's own thrown damage), whether it flies back to the hand, and how long it has flown. */
 	private float hurled = -1.0F;
 	private boolean comesBack;
+	/** How hard it was thrown ({@link ThrowPower}): times its own thrown damage (a hurled blade's damage has it already). */
+	private float power = 1.0F;
 	private int flown;
 	/** A weapon that lies where it fell for good: no despawn timer (a storm hammer a Wind user will call back). */
 	private boolean lasting;
@@ -79,8 +81,13 @@ public class ThrownWeapon extends AbstractArrow implements ItemSupplier {
 	/** It tumbles end over end (until it lands). A sword always does (a hurled blade, {@code BladeThrow}). */
 	public boolean spins() {
 		ItemStack item = this.getItem();
-		return (item.getItem() instanceof ThrowingWeaponItem weapon ? weapon.spins() : Ranged.spins(item) || item.is(net.minecraft.tags.ItemTags.SWORDS)
+		return (item.getItem() instanceof ThrowingWeaponItem weapon ? weapon.spins() : Ranged.spins(item) || item.is(net.minecraft.tags.ItemTags.SWORDS) || item.is(net.minecraft.tags.ItemTags.AXES)
 			|| com.jaymospowers.power.arsenal.ArsenalAxeThrow.throwable(item)) && !this.isInGround();
+	}
+
+	/** It was thrown this hard: times its own thrown damage. */
+	public void power(float power) {
+		this.power = power;
 	}
 
 	/** This is a hurled blade ({@code BladeThrow}): it deals {@code damage}, and {@code comesBack} to its thrower's hand. */
@@ -171,7 +178,7 @@ public class ThrownWeapon extends AbstractArrow implements ItemSupplier {
 		Entity owner = this.getOwner();
 		// (0.15.x) Tinkering's javelin, throwing axes and shuriken are thrown as this too, with their materials' damage
 		float damage = this.hurled >= 0.0F ? this.hurled
-			: this.getItem().getItem() instanceof ThrowingWeaponItem weapon ? weapon.thrownDamage() : Ranged.thrownDamage(this.getItem());
+			: this.power * (this.getItem().getItem() instanceof ThrowingWeaponItem weapon ? weapon.thrownDamage() : Ranged.thrownDamage(this.getItem()));
 		DamageSource source = this.damageSources().thrown(this, owner == null ? this : owner);
 		if (this.level() instanceof ServerLevel serverLevel) {
 			damage = EnchantmentHelper.modifyDamage(serverLevel, this.getWeaponItem(), entity, source, damage);
@@ -274,6 +281,7 @@ public class ThrownWeapon extends AbstractArrow implements ItemSupplier {
 		this.dealtDamage = input.getBooleanOr("DealtDamage", false);
 		this.hurled = input.getFloatOr("Hurled", -1.0F);
 		this.comesBack = input.getBooleanOr("ComesBack", false);
+		this.power = input.getFloatOr("ThrowPower", 1.0F);
 		this.lasting = input.getBooleanOr("Lasting", false);
 		this.entityData.set(DATA_ITEM, this.getPickupItemStackOrigin().copyWithCount(1));
 	}
@@ -284,6 +292,7 @@ public class ThrownWeapon extends AbstractArrow implements ItemSupplier {
 		output.putBoolean("DealtDamage", this.dealtDamage);
 		output.putFloat("Hurled", this.hurled);
 		output.putBoolean("ComesBack", this.comesBack);
+		output.putFloat("ThrowPower", this.power);
 		output.putBoolean("Lasting", this.lasting);
 	}
 }

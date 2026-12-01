@@ -99,8 +99,6 @@ public final class DarktideGuard {
 			|| DarktideStatus.stunned(player) || live.gedan != null) {
 			return;
 		}
-		// both hands empty: a blade of dark water forms in them, and the guard is a katana's
-		DarktideBlade.draw(player, live);
 		live.guarding = true;
 		live.guardStart = now;
 		player.setAttached(DarktideState.GUARD, now);

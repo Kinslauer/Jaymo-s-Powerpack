@@ -28,6 +28,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -132,8 +134,10 @@ public final class ShipShot extends Projectile implements ItemSupplier {
 				if (ship.getId() == this.fromShip || !ship.getBoundingBox().inflate(0.5).contains(p)) {
 					continue;
 				}
+				// what of hers it meets, read before it is smashed: its splinters fly
+				BlockState timber = ship.pieceAt(p);
 				if (this.hitShip(level, ship, p, move, gunner, kind)) {
-					this.burst(level, gunner, p, null, false);
+					this.burst(level, gunner, p, null, false, null, timber != null ? timber : Blocks.SPRUCE_PLANKS.defaultBlockState());
 					return;
 				}
 			}
@@ -160,9 +164,10 @@ public final class ShipShot extends Projectile implements ItemSupplier {
 			return;
 		}
 		if (level.getFluidState(BlockPos.containing(next)).is(FluidTags.WATER)) {
-			level.sendParticles(ParticleTypes.SPLASH, next.x, next.y + 0.5, next.z, 40, 0.4, 0.3, 0.4, 0.3);
-			level.sendParticles(ParticleTypes.BUBBLE_COLUMN_UP, next.x, next.y, next.z, 12, 0.3, 0.2, 0.3, 0.1);
-			level.playSound(null, next.x, next.y, next.z, SoundEvents.PLAYER_SPLASH_HIGH_SPEED, SoundSource.BLOCKS, 1.6F, 0.6F);
+			// a miss into the sea: a white column and a ring on the water, drawn by each client
+			Vec3 top = ImpactFx.surface(level, next);
+			ImpactFx.hit(level, top, ImpactFx.Look.of(kind), kind.burst, null);
+			level.playSound(null, top.x, top.y, top.z, SoundEvents.PLAYER_SPLASH_HIGH_SPEED, SoundSource.BLOCKS, 1.6F, 0.6F);
 			this.discard();
 			return;
 		}
@@ -188,15 +193,21 @@ public final class ShipShot extends Projectile implements ItemSupplier {
 			return false;
 		}
 		Vec3 along = move.normalize();
+		// below the water the sea soaks up the blow: she is still holed, but each plank past the first goes only now and then
+		boolean under = level.getFluidState(BlockPos.containing(p)).is(FluidTags.WATER);
 		// heavy shot drives on through her planking
 		for (int j = 1; j <= kind.pierce; j++) {
-			ship.struck(p.add(along.scale(0.9 * j)), gunner);
+			if (!under || level.getRandom().nextFloat() < Bombardment.UNDERWATER_REACH) {
+				ship.struck(p.add(along.scale(0.9 * j)), gunner);
+			}
 		}
 		if (kind.splash) {
 			// a shell bursts in her: the planking all round goes too
 			for (Vec3 d : new Vec3[] {new Vec3(SPLASH, 0, 0), new Vec3(-SPLASH, 0, 0), new Vec3(0, 0, SPLASH), new Vec3(0, 0, -SPLASH),
 				new Vec3(0, SPLASH, 0), new Vec3(0, -SPLASH, 0)}) {
-				ship.struck(p.add(d), gunner);
+				if (!under || level.getRandom().nextFloat() < Bombardment.UNDERWATER_REACH) {
+					ship.struck(p.add(d), gunner);
+				}
 			}
 		}
 		return true;
@@ -232,6 +243,12 @@ public final class ShipShot extends Projectile implements ItemSupplier {
 
 	/** (0.7.490) As above; {@code struck}, when it hit a block, is that block, and the crater is centred on it. */
 	private void burst(ServerLevel level, @Nullable Entity gunner, Vec3 at, @Nullable Entity direct, boolean ground, @Nullable BlockPos struck) {
+		this.burst(level, gunner, at, direct, ground, struck, null);
+	}
+
+	/** As above; {@code timber}, when it struck a ship, is the block of hers it hit (her splinters are drawn from it). */
+	private void burst(ServerLevel level, @Nullable Entity gunner, Vec3 at, @Nullable Entity direct, boolean ground, @Nullable BlockPos struck,
+		@Nullable BlockState timber) {
 		ShotKind kind = this.kind();
 		double radius = kind.burst;
 		DamageSource source = this.damageSources().explosion(this, gunner);
@@ -257,9 +274,13 @@ public final class ShipShot extends Projectile implements ItemSupplier {
 		BlockPos land = !ground ? null : struck != null ? struck : this.land(level, at);
 		if (land != null) {
 			// (0.7.490) it struck land: the crater, centred on the block it hit
-			Bombardment.crater(level, Vec3.atCenterOf(land), kind.crater, gunner != null ? gunner : this);
+			Bombardment.crater(level, Vec3.atCenterOf(land), kind.crater, gunner != null ? gunner : this, kind == ShotKind.SHELL);
 		}
-		ImpactFx.hit(level, at, ImpactFx.Look.of(kind), radius, land != null ? land : struck);
+		if (timber != null) {
+			ImpactFx.hitShip(level, at, ImpactFx.Look.of(kind), radius, timber);
+		} else {
+			ImpactFx.hit(level, at, ImpactFx.Look.of(kind), radius, land != null ? land : struck);
+		}
 		switch (kind) {
 			case SHELL -> level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 3.0F, 0.8F);
 			case GRAPE -> level.playSound(null, at.x, at.y, at.z, SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, SoundSource.BLOCKS, 1.2F, 1.5F);

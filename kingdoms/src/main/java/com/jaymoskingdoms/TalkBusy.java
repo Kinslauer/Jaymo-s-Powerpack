@@ -87,7 +87,7 @@ public final class TalkBusy {
 		if (FieldMedics.busy(mob) || Downed.helping(mob)) {
 			return Why.TEND;
 		}
-		if (Bearers.busy(mob) || Undertakers.busy(mob) || RoyalRemains.busy(mob)) {
+		if (Bearers.busy(mob) || Undertakers.burying(mob) || Gravediggers.busy(mob) || RoyalRemains.busy(mob)) {
 			return Why.DEAD;
 		}
 		if (Arrests.busy(mob) || Unmasking.busy(mob) || Grapples.busy(mob)) {
@@ -109,7 +109,7 @@ public final class TalkBusy {
 	static boolean occupied(PathfinderMob mob) {
 		LivingEntity target = mob.getTarget();
 		return target != null && target.isAlive() || Duels.busy(mob.getUUID()) || GuardDrills.busy(mob.getUUID()) || SpiritBarrage.busy(mob)
-			|| McaCompat.busy(mob) || FieldMedics.busy(mob) || Downed.helping(mob) || Bearers.busy(mob) || Undertakers.busy(mob)
+			|| McaCompat.busy(mob) || FieldMedics.busy(mob) || Downed.helping(mob) || Bearers.busy(mob) || Undertakers.busy(mob) || Gravediggers.busy(mob)
 			|| RoyalRemains.busy(mob) || Arrests.busy(mob) || Unmasking.busy(mob) || Grapples.busy(mob) || Looters.busy(mob)
 			|| Scavengers.busy(mob);
 	}

@@ -116,8 +116,16 @@ public final class Workers {
 			Slaves.tick(level, w);
 			return true;
 		}
+		if (RunForHelp.running(mob) && mob.getTarget() == null || Gravediggers.busy(mob)) {
+			// running for a guard (or a guard on the way), or burying someone: both walk them, and their brain waits
+			return true;
+		}
 		if (DangerSense.brainStep(mob)) {
 			// out of fire or lava, to water, or out of the water after a fight: its brain waits
+			return true;
+		}
+		if (McaCompat.LOADED && Adventurers.brainStep(mob)) {
+			// one of a tavern's company in its fight: its brain waits
 			return true;
 		}
 		if (BreakOff.brainStep(mob)) {
@@ -135,6 +143,10 @@ public final class Workers {
 		}
 		if (Hitching.brainStep(mob) || MakeWay.brainStep(mob)) {
 			// a rider leading their horse to a fence or back to it, or anyone standing aside to let someone by: its brain waits
+			return true;
+		}
+		if (Emigrants.brainStep(mob)) {
+			// moving away with their household, packing or on the road (Emigrants walks them): their brain waits
 			return true;
 		}
 		if (SwornCaptains.free(mob)) {

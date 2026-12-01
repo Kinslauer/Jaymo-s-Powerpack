@@ -425,8 +425,8 @@ public final class Skills {
 		// Shadows: a beast stalking you shows on the awareness eye (Senses#feelsStalkers; Stealth 15 does it without). Last,
 		// so no ordinal moves
 		SIXTH_SENSE(Pillar.STEALTH, 1, 1, 5, 9, 1, SHADOWED),
-		// the standing backflip (Jaymo's Powers' Acrobatics): the dodge key with Back held alone flips you over backwards in place
-		// of the back roll. On Freerunning under Freerunner; last, so no ordinal moves
+		// the backflip (Jaymo's Powers' Acrobatics): Jump just after a backward dodge flips you over backwards (20 Agility gives
+		// it too). On Freerunning under Freerunner; last, so no ordinal moves
 		BACKFLIP(Pillar.STEALTH, 1, 1, 5, 5, 1, FREERUNNER),
 		// Might: the battle rhythm (Jaymo's Powers' BattleRhythm), attacks quickening a step at a time while you keep fighting. Last, so no ordinal moves
 		BATTLE_RHYTHM(Pillar.STRENGTH, 1, 1, 3, 2, 1),
@@ -906,6 +906,11 @@ public final class Skills {
 
 	static int rank(Player player, Perk perk) {
 		return of(player).rank(perk);
+	}
+
+	/** {@code player}'s Strength level: for other mods, by reflection (Jaymo's Powers' ThrowPower). */
+	public static int strengthLevel(Player player) {
+		return of(player).level(Pillar.STRENGTH);
 	}
 
 	/** {@code player}'s rank in the perk named {@code key} (0 for an unknown one): for other mods, by reflection (Jaymo's Powers' Meditate). */

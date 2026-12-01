@@ -357,11 +357,6 @@ public final class KitchenCompat {
 			// a warmed or chilled dish keeps the body so for a while, and a dome of force keeps the weather off it
 			bodyHeat.getMethod("addWeather", java.util.function.ToDoubleFunction.class)
 				.invoke(null, (java.util.function.ToDoubleFunction<net.minecraft.server.level.ServerPlayer>) Cantrips::bodyHeat);
-			// (ff-heat) the heat off Peterwolf's forest fire, when it's in the pack (ForestFireCompat)
-			if (ForestFireCompat.LOADED) {
-				bodyHeat.getMethod("addWeather", java.util.function.ToDoubleFunction.class)
-					.invoke(null, (java.util.function.ToDoubleFunction<net.minecraft.server.level.ServerPlayer>) ForestFireCompat::bodyHeat);
-			}
 			bodyHeat.getMethod("addTemperate", java.util.function.Predicate.class)
 				.invoke(null, (java.util.function.Predicate<net.minecraft.world.entity.player.Player>) CampSpells::domed);
 		} catch (ReflectiveOperationException e) {
@@ -425,6 +420,75 @@ public final class KitchenCompat {
 			return true;
 		} catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
 			return false;
+		}
+	}
+
+	/** Whether {@code player} drinks fire, not water (Kitchen's Emberborn hook); false without Kitchen. */
+	static boolean fireDrinker(net.minecraft.world.entity.player.Player player) {
+		try {
+			return (boolean) Class.forName("com.jaymoskitchen.climate.Thirst").getMethod("fireDrinker", net.minecraft.world.entity.player.Player.class)
+				.invoke(null, player);
+		} catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+			return false;
+		}
+	}
+
+	/** Whether {@code stack} is one of Kitchen's waterskins (any tier, full or empty). */
+	static boolean waterskin(net.minecraft.world.item.ItemStack stack) {
+		return !stack.isEmpty() && stack.getItem().getClass().getName().equals("com.jaymoskitchen.climate.WaterskinItem");
+	}
+
+	/** The sips left in a Kitchen waterskin (the first part of its {@code jaymoskitchen:waterskin_water}); 0 if none or not one. */
+	@SuppressWarnings({"unchecked", "rawtypes"})
+	static int waterskinSips(net.minecraft.world.item.ItemStack stack) {
+		if (!waterskin(stack)) {
+			return 0;
+		}
+		try {
+			net.minecraft.core.component.DataComponentType type = net.minecraft.core.registries.BuiltInRegistries.DATA_COMPONENT_TYPE
+				.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath(MOD, "waterskin_water"));
+			Object water = type == null ? null : stack.get(type);
+			if (water == null) {
+				return 0;
+			}
+			Object sips = water.getClass().getRecordComponents()[0].getAccessor().invoke(water);
+			return sips instanceof Integer n ? n : 0;
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return 0;
+		}
+	}
+
+	/** Whether {@code stack} is a bottle of Kitchen's clean (boiled) water. */
+	static boolean cleanWater(net.minecraft.world.item.ItemStack stack) {
+		return !stack.isEmpty() && net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem())
+			.equals(net.minecraft.resources.Identifier.fromNamespaceAndPath(MOD, "clean_water"));
+	}
+
+	/**
+	 * A villager's own leather waterskin, filled with clean water (Kitchen's {@code WaterskinItem.Water(sips, clean)});
+	 * empty without Kitchen.
+	 */
+	@SuppressWarnings({"unchecked", "rawtypes"})
+	static net.minecraft.world.item.ItemStack filledWaterskin() {
+		if (!FabricLoader.getInstance().isModLoaded(MOD)) {
+			return net.minecraft.world.item.ItemStack.EMPTY;
+		}
+		try {
+			net.minecraft.world.item.Item item = net.minecraft.core.registries.BuiltInRegistries.ITEM
+				.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath(MOD, "waterskin_leather"));
+			net.minecraft.core.component.DataComponentType type = net.minecraft.core.registries.BuiltInRegistries.DATA_COMPONENT_TYPE
+				.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath(MOD, "waterskin_water"));
+			if (item == null || type == null || item == net.minecraft.world.item.Items.AIR) {
+				return net.minecraft.world.item.ItemStack.EMPTY;
+			}
+			net.minecraft.world.item.ItemStack stack = new net.minecraft.world.item.ItemStack(item);
+			int sips = (int) item.getClass().getMethod("maxSips").invoke(item);
+			Object water = Class.forName("com.jaymoskitchen.climate.WaterskinItem$Water").getConstructor(int.class, boolean.class).newInstance(sips, true);
+			stack.set(type, water);
+			return stack;
+		} catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+			JaymosKingdoms.LOGGER.debug("Kitchen's waterskin couldn't be made: {}", e.toString());
+			return net.minecraft.world.item.ItemStack.EMPTY;
 		}
 	}
 
@@ -749,7 +813,7 @@ public final class KitchenCompat {
 	}
 
 	/** (0.7.132) Any Kitchen corpse, lying free: nobody carrying it, not in a cart or on a horse. */
-	static boolean isFreeCorpse(Entity entity) {
+	public static boolean isFreeCorpse(Entity entity) {
 		return CORPSE != null && CORPSE.isInstance(entity) && !entity.isRemoved() && !entity.isPassenger() && call(CARRIER, entity) == null;
 	}
 
@@ -784,7 +848,7 @@ public final class KitchenCompat {
 		}
 	}
 
-	static boolean isPlayerCorpse(Entity corpse) {
+	public static boolean isPlayerCorpse(Entity corpse) {
 		return Boolean.TRUE.equals(call(PLAYER_CORPSE, corpse));
 	}
 
@@ -842,7 +906,7 @@ public final class KitchenCompat {
 	}
 
 	/** (0.7.132) Ticks since it died (very large for a body that was lying there before a reload). */
-	static long sinceDeath(Entity corpse) {
+	public static long sinceDeath(Entity corpse) {
 		return call(SINCE_DEATH, corpse) instanceof Long ticks ? ticks : Long.MAX_VALUE;
 	}
 
@@ -850,7 +914,7 @@ public final class KitchenCompat {
 	 * Ticks the body has lain decaying (Kitchen's rot clock: kept with the body over a reload, and still while it is kept
 	 * fresh, hung or frozen). A Kitchen too old for it: {@link #sinceDeath}.
 	 */
-	static long decayTicks(Entity corpse) {
+	public static long decayTicks(Entity corpse) {
 		return call(DECAY_TICKS, corpse) instanceof Integer ticks ? ticks : sinceDeath(corpse);
 	}
 
@@ -965,6 +1029,28 @@ public final class KitchenCompat {
 		return spitMethods() && Boolean.TRUE.equals(call(DRESS_FOR_SPIT, corpse));
 	}
 
+	private static @Nullable Method HANG_ON;
+	private static boolean hangLooked;
+
+	/** {@code corpse} hung on the meat hook at {@code hook} (Kitchen's {@code CorpseEntity.hangOn}); false without it. */
+	static boolean hangOn(Entity corpse, net.minecraft.core.BlockPos hook) {
+		if (!hangLooked) {
+			hangLooked = true;
+			if (CORPSE != null) {
+				try {
+					HANG_ON = CORPSE.getMethod("hangOn", net.minecraft.core.BlockPos.class);
+				} catch (ReflectiveOperationException e) {
+					JaymosKingdoms.LOGGER.warn("Jaymo's Kitchen is too old to hang a beast on a hook: {}", e.toString());
+				}
+			}
+		}
+		if (HANG_ON == null) {
+			return false;
+		}
+		call(HANG_ON, corpse, hook);
+		return true;
+	}
+
 	private static @Nullable Method BUTCHER_HERE;
 	private static boolean butcherLooked;
 
@@ -989,17 +1075,17 @@ public final class KitchenCompat {
 	}
 
 	/** Who's carrying this corpse, if anyone. */
-	static @Nullable Entity carrier(Entity corpse) {
+	public static @Nullable Entity carrier(Entity corpse) {
 		return call(CARRIER, corpse) instanceof Entity e ? e : null;
 	}
 
 	/** {@code by} takes the corpse up in its arms; false if it couldn't (someone has it, it was just let go...). */
-	static boolean carry(Entity corpse, Entity by) {
+	public static boolean carry(Entity corpse, Entity by) {
 		return Boolean.TRUE.equals(call(CARRY_BY, corpse, by));
 	}
 
 	/** Whoever is carrying the corpse throws it at {@code at}. */
-	static void throwAt(Entity corpse, Vec3 at) {
+	public static void throwAt(Entity corpse, Vec3 at) {
 		call(THROW_AT, corpse, at);
 	}
 

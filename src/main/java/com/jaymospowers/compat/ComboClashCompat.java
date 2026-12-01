@@ -31,18 +31,21 @@ import net.minecraft.world.phys.Vec3;
  * <p>
  * Andy (2026-11-28): "their dash was too long, the dash i want should be quick and short, and holding the button should
  * extend it into the long roll". Its dash is cut to {@link #DASH_TICKS} ticks at {@link #DASH_SCALE} of its speed (about
- * 2.3 blocks, where its own went nearly 5), the tick it starts and before it moves anyone; held, our long roll takes over
- * from it ({@code stamina.Dodge#clashRoll}).
+ * 2.3 blocks, where its own went nearly 5), the tick it starts and before it moves anyone; It's the air's alone now: on the
+ * ground Alt is our own dodge ({@code stamina.Dodge}, {@link #dodged}).
  * <p>
  * Andy, the same day: "i like everything about except the air combos ... along with or enemy step for air combat". Its
  * air game is ours ({@code CombatManagerMixin}): every blow of its string counts as one on the ground (no hover in the
- * air, no air string, no downslam), its uppercut is our launcher ({@link #variant}, {@code mortal.AirCombo}), and up
+ * air, no air string, no downslam), its uppercut a plain blow ({@link #variant}; the launcher is a held blow with Jump held, {@link #landed}), and up
  * there the attack key is vanilla's and our air combo's (juggle, slam, enemy step; {@code ComboClashClient}). And "there
  * should also be ways to cancel your string into combos using moves": a move made mid-string cuts it ({@link #giveWay}).
  * <p>
- * Andy (2026-11-29): "far less knockback on the last hit in a combo": its fourth blow throws the foe
- * {@link #FINISHER_ALONG} along and {@link #FINISHER_UP} up (about 2 blocks; its own was 1.45 and 0.42), and the
- * Knockback enchantment adds {@link #FINISHER_KNOCKBACK_LEVEL} a level. "Dashes used to start or mid combo cancel the
+ * Andy (2026-11-29): "the 4th hit should no longer knockback, instead the heavy attacks should knockback, meaning the
+ * combo now infinitely loops through all your character's applicable combat animations". Its fourth blow only nudges
+ * the foe as the others do ({@link #FINISHER_ALONG}, {@link #FINISHER_UP}) and is followed at the string's own pace, with
+ * no finisher's wait ({@link #started}), so the string goes round and round. A held blow (a heavy, red) throws the foe
+ * back as a ragdoll, with upgrades as far as its fourth blow used to ({@link #HEAVY_ALONG}), whoever throws it; with Jump held too it's the
+ * launcher, for everyone ({@link #landed}, {@code mortal.AirCombo#launcher}). "Dashes used to start or mid combo cancel the
  * cooldown and hit recovery, so you can chain them together": a dash mid-swing ends the swing and goes, the string
  * keeping its place ({@link #beforeDash}), and a dash clears the wait before the next blow, the finisher's too
  * ({@link #afterDash}). The dash's own cooldown is {@link #DASH_COOLDOWN} ticks every way ("make it 30 standard"),
@@ -59,8 +62,22 @@ public final class ComboClashCompat {
 	static final double DASH_SCALE = 0.8;
 	/** The length Combo Clash sets a fresh dash to (a dash at this is one it has only just started). */
 	private static final int CLASH_DASH_TICKS = 5;
-	/** Its fourth blow's throw (blocks a tick along, up), and what each level of Knockback adds along. Its own: 1.45, 0.42, 0.45. */
-	public static final double FINISHER_ALONG = 0.5, FINISHER_UP = 0.2, FINISHER_KNOCKBACK_LEVEL = 0.15;
+	/**
+	 * Its fourth blow's throw (blocks a tick along, up), and what each level of Knockback adds along: no more than its other
+	 * blows' nudge. Its own: 1.45, 0.42, 0.45.
+	 */
+	public static final double FINISHER_ALONG = 0.18, FINISHER_UP = 0.0, FINISHER_KNOCKBACK_LEVEL = 0.0;
+	/**
+	 * A held (heavy) blow's throw of the foe it lands on (blocks a tick along, up) with no upgrades, the most it can be, and
+	 * the attack knockback that takes it there. Andy (2026-11-30): "knocked back less now. the current should be the maximum
+	 * with upgrades, and they should ragdoll upon knockback". All three ranks of Bulldozer are exactly {@link #HEAVY_FULL}.
+	 */
+	public static final double HEAVY_ALONG = 0.7, HEAVY_UP = 0.25, HEAVY_ALONG_MOST = 1.45, HEAVY_UP_MOST = 0.42, HEAVY_FULL = 0.75;
+	/**
+	 * A ragdoll's share of that speed along: it loses little to the air (0.985 a tick, a living thing 0.91), so at the same
+	 * speed it would fly half as far again.
+	 */
+	public static final double HEAVY_LIMP = 0.6;
 	/** The dash's cooldown (ticks): every way, and inside a string. Its own was 50 forward or back, 30 to the side. */
 	public static final int DASH_COOLDOWN = 30, STRING_DASH_COOLDOWN = 12;
 	/** A string is still going this long after its last blow (Combo Clash's own reset, {@code CombatTimings.M1_RESET}). */
@@ -81,8 +98,8 @@ public final class ComboClashCompat {
 	/** Its state's string fields, for the dash cancel and the knock riders. */
 	private static Field action, m1Ready, lastM1, dashReady, dashCooldown, heldKnock, m1Impact, lockUntil, actionStart, blocking,
 		blockStart, perfectBlock;
-	private static Object actionM1;
-	private static Method cancelAction, stunned, now;
+	private static Object actionM1, actionNone;
+	private static Method cancelAction, stunned, now, m1Interval;
 	/** Server: whether the dash Combo Clash is working out just now is inside a string, and when each last dashed forward. */
 	private static boolean dashInString;
 	private static final java.util.Map<java.util.UUID, Long> DASHED_FORWARD = new java.util.HashMap<>();
@@ -101,13 +118,14 @@ public final class ComboClashCompat {
 		if (!FabricLoader.getInstance().isModLoaded(MOD_ID)) {
 			return;
 		}
+		com.jaymospowers.combat.CombatStance.init();
 		addSets();
 		try {
 			Class<?> api = Class.forName("com.comboclash.api.ComboAPI");
 			Class<?> hook = Class.forName("com.comboclash.api.ComboAPI$M1Hook");
 			InvocationHandler handler = (proxy, method, args) -> {
 				if (method.getName().equals("allowed") && args != null && args.length == 1 && args[0] instanceof Player player) {
-					return !cantFight(player);
+					return !cantFight(player) && !com.jaymospowers.power.chrono.ChronoFlow.stunned(player);
 				}
 				if (method.getName().equals("damage") && args != null && args.length == 4 && args[0] instanceof ServerPlayer player
 					&& args[1] instanceof LivingEntity target && args[2] instanceof Integer variant && args[3] instanceof Float damage) {
@@ -134,6 +152,7 @@ public final class ComboClashCompat {
 			Class<?> state = Class.forName("com.comboclash.combat.CombatState");
 			dashTicks = state.getField("dashTicks");
 			dashVec = state.getField("dashVec");
+			anim = Class.forName("com.comboclash.combat.CombatManager").getMethod("anim", LivingEntity.class, String.class);
 		} catch (ReflectiveOperationException | LinkageError e) {
 			JaymosPowers.LOGGER.warn("Couldn't reach Combo Clash's dash (a newer Combo Clash?); it keeps its own length", e);
 			return;
@@ -155,16 +174,32 @@ public final class ComboClashCompat {
 			cancelAction = state.getMethod("cancelAction");
 			stunned = state.getMethod("stunned", long.class);
 			actionM1 = Class.forName("com.comboclash.combat.CombatState$Action").getField("M1").get(null);
+			actionNone = actionM1.getClass().getField("NONE").get(null);
 			now = Class.forName("com.comboclash.combat.CombatManager").getMethod("now", LivingEntity.class);
+			m1Interval = Class.forName("com.comboclash.combat.CombatManager").getMethod("m1Interval", LivingEntity.class);
 		} catch (ReflectiveOperationException | LinkageError e) {
 			JaymosPowers.LOGGER.warn("Couldn't reach Combo Clash's string (a newer Combo Clash?); dashes won't cancel blows", e);
 			action = null;
 			heldKnock = null;
 		}
+		try {
+			Class<?> manager = Class.forName("com.comboclash.combat.CombatManager");
+			Class<?> state = Class.forName("com.comboclash.combat.CombatState");
+			stateOf = manager.getMethod("state", LivingEntity.class);
+			now = manager.getMethod("now", LivingEntity.class);
+			evasiveMeter = state.getField("evasive");
+			evasivePerHit = Class.forName("com.comboclash.combat.CombatConfig").getField("evasivePerHit");
+			Method method = manager.getDeclaredMethod("evasive", ServerPlayer.class, state, long.class);
+			method.setAccessible(true);
+			evade = method;
+		} catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+			evasiveLost(new RuntimeException(e));
+		}
 		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			JUMP_FINISHER.remove(handler.player.getUUID());
 			DASHED_FORWARD.remove(handler.player.getUUID());
 			HELD_DOWN.remove(handler.player.getUUID());
+			HELD_JUMP.remove(handler.player.getUUID());
 			SWINGS.remove(handler.player.getUUID());
 			OWNERS.remove(handler.player.getUUID());
 			STRING_BLOWS.remove(handler.player.getUUID());
@@ -187,6 +222,11 @@ public final class ComboClashCompat {
 			} else {
 				HELD_DOWN.remove(ctx.player().getUUID());
 			}
+			if (payload.down() && payload.jump()) {
+				HELD_JUMP.add(ctx.player().getUUID());
+			} else {
+				HELD_JUMP.remove(ctx.player().getUUID());
+			}
 		});
 	}
 
@@ -195,16 +235,18 @@ public final class ComboClashCompat {
 	/**
 	 * Andy (2026-11-29): "hold click should have other functionality across the board" and "the held versions should be
 	 * unblockables (red) and the lunges yellow". The client says when the attack key goes down and up in combat mode
-	 * ({@link Held}); a blow of one of our move sets with it still down {@link #HOLD_TICKS} into the swing turns held: its
+	 * ({@link Held}); a blow (one of our move sets', or Combo Clash's own) with it still down {@link #HOLD_TICKS} into the swing turns held: its
 	 * wind-up lengthens by {@link #HELD_EXTRA} ticks, a red star warns of it, and as it lands no guard or block stops it and
 	 * it can't be parried, only dodged ({@link #beforeHit}). The set decides what else a held blow does
 	 * ({@code ZFighterCombo#clashHeld}). A blow thrown out of a forward dash (a lunge) shows a yellow star and goes through
-	 * a plain block, though a parry in its window still meets it.
+	 * a plain block, though a parry in its window still meets it. Andy (2026-11-29): a held blow throws the foe back
+	 * ({@link #HEAVY_ALONG}), and with Jump held as well ({@code jump}) it's the launcher ({@link #landed}).
 	 */
-	public record Held(boolean down) implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+	public record Held(boolean down, boolean jump) implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
 		public static final Type<Held> TYPE = new Type<>(JaymosPowers.id("combo_clash_held"));
 		public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, Held> CODEC =
-			net.minecraft.network.codec.StreamCodec.composite(net.minecraft.network.codec.ByteBufCodecs.BOOL, Held::down, Held::new);
+			net.minecraft.network.codec.StreamCodec.composite(net.minecraft.network.codec.ByteBufCodecs.BOOL, Held::down,
+				net.minecraft.network.codec.ByteBufCodecs.BOOL, Held::jump, Held::new);
 
 		@Override
 		public Type<Held> type() {
@@ -214,15 +256,40 @@ public final class ComboClashCompat {
 
 	/** Held this long into a swing (ticks), it's a held blow; that blow's wind-up is this much longer. */
 	public static final int HOLD_TICKS = 3, HELD_EXTRA = 6;
+	/** A heavy wound up this long (ticks: 8 s) goes by itself. */
+	public static final int CHARGE_MOST = 160;
+	/** A heavy's motion is over this long after its blow (ticks). */
+	static final int HOLD_OVER = 15;
+	/** A dash and its glide are over this long after it starts (ticks): a heavy carried through it lands then. */
+	static final int DASH_STOP = 10;
+	/** A dash held on into a roll is heard of by this long after it is (ticks). */
+	static final int ROLL_HEARD = 2;
 	/** How far round the striker a block is looked for as a held blow or a lunge lands (blocks). */
 	static final double BLOCK_SEARCH = 9.0;
 	private static final java.util.Set<java.util.UUID> HELD_DOWN = new java.util.HashSet<>();
+	/** Players holding Jump as well as the attack key (the launcher's hold). */
+	private static final java.util.Set<java.util.UUID> HELD_JUMP = new java.util.HashSet<>();
 
 	/** A blow of one of our move sets under way: when it started (Combo Clash's clock), and whether it's held or a lunge. */
 	private static final class Swing {
 		final long started;
 		final boolean lunge;
 		boolean held;
+		/** Held with Jump held as well, at some point before it lands: the launcher. */
+		boolean launch;
+		/** A heavy still wound up (the key not yet let go), since when, and how long after it lands the next blow may go. */
+		boolean charging;
+		long chargedAt, gap;
+		/** The swing's start (game time), its own ticks to the blow, and whether it has been let go (it's not caught again). */
+		long start;
+		int impact;
+		boolean let;
+		/** Wound up, a dash carried it along: when (game time; -1 none). It goes as that comes to a stop. */
+		long dashedAt = -1L;
+		/** The dash being worked out just now is this heavy's: its blow is set aside till the dash has gone. */
+		boolean setAside;
+		/** That dash was Combo Clash's own, whose clip takes the place of the swing's. */
+		boolean airDash;
 
 		Swing(long started, boolean lunge) {
 			this.started = started;
@@ -241,13 +308,19 @@ public final class ComboClashCompat {
 		return swing != null && swing.held;
 	}
 
+	/** Whether {@code player}'s blow under way is a held one thrown with Jump held: the launcher. */
+	public static boolean launching(ServerPlayer player) {
+		Swing swing = SWINGS.get(player.getUUID());
+		return swing != null && swing.held && swing.launch;
+	}
+
 	/** Whether {@code player}'s blow under way is a lunge (out of a forward dash). */
 	public static boolean lunge(ServerPlayer player) {
 		Swing swing = SWINGS.get(player.getUUID());
 		return swing != null && swing.lunge;
 	}
 
-	/** One of our move sets throws the blow Combo Clash just started on {@code player}; {@code lunge}, out of a dash. */
+	/** Combo Clash just started a blow on {@code player} (one of our move sets', or its own); {@code lunge}, out of a dash. */
 	private static void swingStarted(ServerPlayer player, boolean lunge) {
 		if (action == null) {
 			return;
@@ -268,8 +341,23 @@ public final class ComboClashCompat {
 		}
 	}
 
-	/** Every tick, per player: a blow of ours with the key still down {@link #HOLD_TICKS} in turns held. */
+	/**
+	 * Every tick, per player. Andy (2026-11-30): "heavy attacks should fire when released, and can be held up to 8s", "the hit
+	 * should be held, gradually getting to the end of the windup animation, then firing the damage window". A blow with the key
+	 * still down {@link HeavyHold#CATCH} ticks in slows where it is; with it down {@link #HOLD_TICKS} in it's a heavy (let go
+	 * before that, it goes on as the plain blow it was). It waits wound up until the key is let go or for {@link #CHARGE_MOST},
+	 * and the same motion runs on into its blow ({@link #release}). You can walk with it; a stun or a move ends it as it does
+	 * any blow. The same day: "you should be able to dash with a heavy held, but it fires as you come to a stop": a dash
+	 * carries it along ({@link #beforeDash}), and it goes as the dash, or the roll or flip it goes on into, ends
+	 * ({@link #stopping}). With Jump held too as it's let go it's the launcher.
+	 */
 	private static void heldTick(ServerPlayer player) {
+		com.jaymospowers.combat.HeavyHold.Hold hold = player.getAttached(com.jaymospowers.combat.HeavyHold.HOLD);
+		if (hold != null && (hold.released() >= 0L && player.level().getGameTime() - hold.released() - hold.left() > HOLD_OVER
+			|| hold.released() < 0L && !SWINGS.containsKey(player.getUUID()))) {
+			// its motion is long over: nothing after it is kept back
+			player.removeAttached(com.jaymospowers.combat.HeavyHold.HOLD);
+		}
 		Swing swing = SWINGS.get(player.getUUID());
 		if (swing == null || action == null) {
 			return;
@@ -278,27 +366,104 @@ public final class ComboClashCompat {
 			Object state = peek.invoke(null, player);
 			if (state == null || action.get(state) != actionM1) {
 				SWINGS.remove(player.getUUID());
+				if (swing.charging) {
+					// cut short: it isn't held any more
+					player.removeAttached(com.jaymospowers.combat.HeavyHold.HOLD);
+				}
 				return;
 			}
 			long at = (long)now.invoke(null, player);
 			long age = at - actionStart.getLong(state);
 			int impact = m1Impact.getInt(state);
-			if (swing.held || !HELD_DOWN.contains(player.getUUID()) || age < HOLD_TICKS || age >= impact) {
+			boolean down = HELD_DOWN.contains(player.getUUID());
+			if (!swing.charging) {
+				if (!swing.let && down && age >= com.jaymospowers.combat.HeavyHold.CATCH && age < impact) {
+					swing.charging = true;
+					swing.impact = impact;
+					swing.start = player.level().getGameTime() - age;
+					swing.chargedAt = at;
+					swing.gap = Math.max(0L, m1Ready.getLong(state) - (actionStart.getLong(state) + impact));
+					player.setAttached(com.jaymospowers.combat.HeavyHold.HOLD, new com.jaymospowers.combat.HeavyHold.Hold(swing.start, impact, -1L, 0));
+					wait(state, at, age, swing);
+				}
 				return;
 			}
-			swing.held = true;
-			m1Impact.setInt(state, impact + HELD_EXTRA);
-			lockUntil.setLong(state, lockUntil.getLong(state) + HELD_EXTRA);
-			m1Ready.setLong(state, m1Ready.getLong(state) + HELD_EXTRA);
-			int left = (int)(impact + HELD_EXTRA - age);
-			com.jaymospowers.combat.AttackTells.tell(player.level(), player, true, left);
-			ClashMoveSet owner = owner(player);
-			if (owner != null) {
-				owner.held(player, left);
+			if (!swing.held && down && age >= HOLD_TICKS) {
+				swing.held = true;
+				// one red star as it turns heavy, and no more
+				com.jaymospowers.combat.AttackTells.tell(player.level(), player, true, HELD_EXTRA);
+			}
+			if (down) {
+				swing.launch = HELD_JUMP.contains(player.getUUID());
+			}
+			if (swing.dashedAt >= 0L ? stopping(player, state, swing.dashedAt) : !down || at - swing.chargedAt >= CHARGE_MOST) {
+				release(player, state, swing, at, age);
+			} else {
+				wait(state, at, age, swing);
 			}
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			JaymosPowers.LOGGER.warn("Couldn't hold Combo Clash's blow", e);
 			action = null;
+		}
+	}
+
+	/** The held blow goes no nearer to landing this tick, and nothing follows it. */
+	private static void wait(Object state, long at, long age, Swing swing) throws ReflectiveOperationException {
+		m1Impact.setInt(state, (int)age + HELD_EXTRA);
+		m1Ready.setLong(state, at + HELD_EXTRA + swing.gap);
+	}
+
+	/**
+	 * Whether the dodge {@code player} made at {@code dashedAt} is so near its stop that a heavy let go now lands as it comes to
+	 * it: a dash not gone on into a roll by then, a roll as it's onto its feet, a flip turned. (A dash in the air, or one a
+	 * backflip took over, goes by the clock.)
+	 */
+	private static boolean stopping(ServerPlayer player, Object state, long dashedAt) throws ReflectiveOperationException {
+		long time = player.level().getGameTime();
+		int lead = com.jaymospowers.combat.HeavyHold.RELEASE;
+		com.jaymospowers.stamina.Dodge.Rolling roll = player.getAttached(com.jaymospowers.stamina.Dodge.ROLLING);
+		if (roll == null || roll.start() < dashedAt) {
+			return dashTicks.getInt(state) <= 0 && time - dashedAt >= DASH_STOP - lead;
+		}
+		int stop = switch (roll.kind()) {
+			// (the key held goes on into the roll: that has to have been heard first)
+			case com.jaymospowers.stamina.Dodge.DASH -> Math.max(com.jaymospowers.stamina.Dodge.DASH_SPEED.length - lead,
+				com.jaymospowers.stamina.Dodge.ROLL_HOLD_TICKS + ROLL_HEARD);
+			case com.jaymospowers.stamina.Dodge.ROLL -> com.jaymospowers.stamina.Dodge.ROLL_SPEED.length - lead;
+			default -> com.jaymospowers.stamina.Dodge.drawn(roll.kind()) - lead;
+		};
+		return time - roll.start() >= stop;
+	}
+
+	/** {@code player}'s held blow is let go: the same motion runs on from where it waited, into the blow. */
+	private static void release(ServerPlayer player, Object state, Swing swing, long at, long age) throws ReflectiveOperationException {
+		Owned owned = OWNERS.get(player.getUUID());
+		swing.charging = false;
+		swing.let = true;
+		// (a plain blow only lost the tick or two it was looked at)
+		int left = swing.held ? com.jaymospowers.combat.HeavyHold.RELEASE
+			: Math.max(1, swing.impact - com.jaymospowers.combat.HeavyHold.CATCH);
+		if (owned == null && swing.airDash) {
+			// Combo Clash's own clip gave way to the dash's: the same one again, from the start of its wind-up
+			left = Math.max(1, swing.impact);
+			player.removeAttached(com.jaymospowers.combat.HeavyHold.HOLD);
+			Object moveset = state.getClass().getField("moveset").get(state);
+			if (anim != null && moveset != null) {
+				anim.invoke(null, player, moveset.getClass().getMethod("clip", int.class).invoke(moveset, state.getClass().getField("variant").getInt(state)));
+			}
+		} else {
+			player.setAttached(com.jaymospowers.combat.HeavyHold.HOLD,
+				new com.jaymospowers.combat.HeavyHold.Hold(swing.start, swing.impact, player.level().getGameTime(), left));
+		}
+		m1Impact.setInt(state, (int)age + left);
+		m1Ready.setLong(state, at + left + swing.gap);
+		lockUntil.setLong(state, Math.max(lockUntil.getLong(state), at + left));
+		if (owned != null) {
+			// (the set's still, though it was held longer than a blow is its set's)
+			OWNERS.put(player.getUUID(), new Owned(owned.set(), player.level().getGameTime()));
+			if (swing.held) {
+				owned.set().held(player, left);
+			}
 		}
 	}
 
@@ -370,6 +535,126 @@ public final class ComboClashCompat {
 		taggedBlock = taggedParry = false;
 	}
 
+	// ---- the blow landing: poise, and how loud it is ----
+
+	/**
+	 * Andy (2026-11-29): "tame the hit sounds and reactions. they are quite loud and dont scale with impact". Combo
+	 * Clash's sounds for a blow landing are played at {@link #HIT_VOLUME} of their own, less again for a lighter blow
+	 * (down to {@link #HIT_LEAST} of it for one that does little, all of it at {@link #HIT_FULL_DAMAGE} and over), a
+	 * touch higher as they're lighter. Only a heavy (held) blow keeps its heavy thud and boom; any other, its fourth blow
+	 * too, sounds as a plain blow does.
+	 */
+	public static final float HIT_VOLUME = 0.5F, HIT_LEAST = 0.3F, HIT_FULL_DAMAGE = 8.0F, HIT_LIGHT_PITCH = 0.2F;
+
+	/** The blow Combo Clash is landing just now ({@code CombatManager.hit}): by whom, on whom, its damage, and whether held. */
+	private static @org.jspecify.annotations.Nullable LivingEntity hitBy, hitOn;
+	private static float hitDamage;
+	/** How that foe was moving before the blow (kept till the next one lands, for {@link #landed}). */
+	private static Vec3 hitMoving = Vec3.ZERO;
+
+	/**
+	 * Andy (2026-11-30): "they should get invulnerability from knockback for 5s after a knockback". Thrown back by a heavy
+	 * blow, nothing knocks them back again for this long (ticks): no heavy, no blow of a string, no plain knockback
+	 * ({@code KnockApartMixin}). The launcher still lifts them.
+	 */
+	public static final int STEADY_TICKS = 100;
+	/** Server: until when (game time) each foe thrown back can't be knocked back again. */
+	private static final java.util.Map<LivingEntity, Long> STEADY = new java.util.WeakHashMap<>();
+
+	/** Whether {@code target} was thrown back so lately that nothing knocks it back ({@link #STEADY_TICKS}). */
+	public static boolean steady(LivingEntity target) {
+		if (STEADY.isEmpty()) {
+			return false;
+		}
+		Long until = STEADY.get(target);
+		return until != null && target.level().getGameTime() < until;
+	}
+	private static boolean hitHeavy;
+	private static Method specDamage, specImpact;
+
+	/** From {@code CombatManagerMixin}, as Combo Clash lands a blow ({@code spec}, its {@code HitSpec}) of {@code attacker}'s on {@code target}. */
+	public static void hitting(LivingEntity attacker, LivingEntity target, Object spec) {
+		hitBy = attacker;
+		hitOn = target;
+		hitMoving = target.getDeltaMovement();
+		hitDamage = HIT_FULL_DAMAGE;
+		boolean heavyKind = true;
+		try {
+			if (specDamage == null) {
+				specDamage = spec.getClass().getMethod("damage");
+				specImpact = spec.getClass().getMethod("impact");
+			}
+			hitDamage = (float)specDamage.invoke(spec);
+			heavyKind = !String.valueOf(specImpact.invoke(spec)).equals("LIGHT");
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			// (its full weight, then)
+		}
+		// a player's blow is heavy when it's held; anyone else's (a fighter's skill) by its own kind
+		hitHeavy = attacker instanceof ServerPlayer player ? held(player) : heavyKind;
+	}
+
+	/** From {@code CombatManagerMixin}, as that blow is done. */
+	public static void hitDone() {
+		hitBy = hitOn = null;
+	}
+
+	/**
+	 * From {@code CombatManagerMixin}: Combo Clash would stagger {@code entity} (its flinch and stun). False when that's
+	 * the foe of the blow landing now and its poise takes the blow ({@link com.jaymospowers.combat.ClashPoise}).
+	 */
+	public static boolean staggers(LivingEntity entity) {
+		return entity != hitOn || hitBy == null || !com.jaymospowers.combat.ClashPoise.absorbs(entity, hitBy, hitHeavy);
+	}
+
+	/** Whether a Combo Clash blow is landing on {@code entity} right now (its poise answers for the flinch). */
+	public static boolean landingOn(LivingEntity entity) {
+		return entity == hitOn;
+	}
+
+	/** From {@code CombatManagerMixin}: the sound Combo Clash plays for the blow landing now, or null for none. */
+	public static net.minecraft.sounds.@org.jspecify.annotations.Nullable SoundEvent hitSound(net.minecraft.sounds.SoundEvent sound) {
+		if (hitHeavy || sound == net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_STRONG || sound == net.minecraft.sounds.SoundEvents.ANVIL_PLACE) {
+			return sound;
+		}
+		// a blow that isn't heavy: its heavy thud is a plain one's, and no boom
+		return sound == net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_KNOCKBACK ? net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_STRONG : null;
+	}
+
+	/** A plain blow's hit-stop as its clients feel it (Combo Clash's light one, ticks). */
+	public static final int LIGHT_STOP = 2;
+
+	/**
+	 * From {@code CombatManagerMixin}: the kind ({@code S2CHit.Kind}) every client is told the blow landing now was. A
+	 * heavy one that isn't (its fourth blow, unheld) is told as a plain one, so the shakes and the camera kick go by how
+	 * heavy the blow really is.
+	 */
+	@SuppressWarnings({"unchecked", "rawtypes"})
+	public static Object hitKind(Object kind) {
+		if (hitHeavy || !(kind instanceof Enum<?> e) || !e.name().equals("HEAVY")) {
+			return kind;
+		}
+		try {
+			return Enum.valueOf((Class)e.getDeclaringClass(), "LIGHT");
+		} catch (IllegalArgumentException ex) {
+			return kind;
+		}
+	}
+
+	/** How loud (a share of its own) the blow landing now is ({@link #HIT_VOLUME}). */
+	public static float hitVolume() {
+		return HIT_VOLUME * weight();
+	}
+
+	/** How much higher the blow landing now sounds (a lighter one higher). */
+	public static float hitPitch() {
+		return HIT_LIGHT_PITCH * (1.0F - weight());
+	}
+
+	/** The blow landing now, from {@link #HIT_LEAST} (it does little) to 1 ({@link #HIT_FULL_DAMAGE} and over, or heavy). */
+	private static float weight() {
+		return hitHeavy ? 1.0F : net.minecraft.util.Mth.clamp(hitDamage / HIT_FULL_DAMAGE, HIT_LEAST, 1.0F);
+	}
+
 	/** Combo Clash's damage for {@code player}'s blow {@code variant} on {@code target}, as our move sets change it. */
 	private static float damage(ServerPlayer player, LivingEntity target, int variant, float damage) {
 		ClashMoveSet owner = owner(player);
@@ -390,6 +675,29 @@ public final class ComboClashCompat {
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			JaymosPowers.LOGGER.warn("Couldn't cut Combo Clash's string short", e);
 			giveWay = null;
+		}
+	}
+
+	/**
+	 * From {@code CombatManagerMixin}, as Combo Clash has started a blow on {@code player}: a fourth blow is followed at the
+	 * string's own pace (Andy, 2026-11-29: "the combo now infinitely loops"), not after its finisher's wait.
+	 */
+	public static void started(ServerPlayer player) {
+		if (action == null || m1Interval == null || startingVariant < FOURTH) {
+			return;
+		}
+		try {
+			Object state = peek.invoke(null, player);
+			if (state == null || action.get(state) != actionM1) {
+				return;
+			}
+			long ready = actionStart.getLong(state) + (int)m1Interval.invoke(null, player);
+			if (m1Ready.getLong(state) > ready) {
+				m1Ready.setLong(state, ready);
+			}
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			JaymosPowers.LOGGER.warn("Couldn't take Combo Clash's finisher wait off", e);
+			m1Interval = null;
 		}
 	}
 
@@ -420,13 +728,19 @@ public final class ComboClashCompat {
 		return index;
 	}
 
+	/** Which blow of the string {@code player}'s is, counting from 1 (server; the blow being started, as a set is asked for it). */
+	static int blowNumber(ServerPlayer player) {
+		return STRING_BLOWS.getOrDefault(player.getUUID(), 0);
+	}
+
 	/** Server: how many blows each player's string under way has thrown, this one included ({@link #comboIndex}). */
 	private static final java.util.Map<java.util.UUID, Integer> STRING_BLOWS = new java.util.HashMap<>();
 
 	/**
 	 * From {@code CombatManagerMixin}: the variant Combo Clash picked for the blow it's starting, and the one it gets. Its
 	 * uppercut and downslam (Andy: "i like everything about except the air combos") are a plain fourth blow; the uppercut's
-	 * jump is remembered, and as that blow lands it's our launcher instead ({@link #landed}).
+	 * jump is remembered for the move sets ({@link ClashMoveSet.Blow#jump}). The launcher is a held blow with Jump held, on
+	 * any blow of the string ({@link #landed}).
 	 */
 	public static int variant(int variant) {
 		if (variant == UPPERCUT && starting != null) {
@@ -445,6 +759,7 @@ public final class ComboClashCompat {
 		java.util.UUID id = player.getUUID();
 		SWINGS.remove(id);
 		OWNERS.remove(id);
+		player.removeAttached(com.jaymospowers.combat.HeavyHold.HOLD);
 		Long jumped = JUMP_FINISHER.get(id);
 		boolean fourth = startingVariant >= FOURTH;
 		ClashMoveSet.Blow blow = new ClashMoveSet.Blow(fourth, fourth && jumped != null && jumped == player.level().getGameTime(),
@@ -463,6 +778,8 @@ public final class ComboClashCompat {
 				return true;
 			}
 		}
+		// (Combo Clash's own motion: it can still be held into a heavy, or the launcher)
+		swingStarted(player, false);
 		return false;
 	}
 
@@ -485,12 +802,14 @@ public final class ComboClashCompat {
 	/** The set that threw {@code player}'s blow under way, or null (none, or that blow is long over). */
 	private static ClashMoveSet owner(Player player) {
 		Owned owned = OWNERS.get(player.getUUID());
-		return owned == null || player.level().getGameTime() - owned.at() > OWNED_TICKS ? null : owned.set();
+		return owned == null || player.level().getGameTime() - owned.at() - com.jaymospowers.combat.HeavyHold.delay(player, owned.at(), 0.0F) > OWNED_TICKS ? null : owned.set();
 	}
 
 	/** Our move sets, in the order they're asked ({@link #SETS}). */
 	private static void addSets() {
 		addSet(com.jaymospowers.power.zfighter.ApeClash.SET);
+		// (a blood's own move is one blow of any bare-handed string, whatever power the rest of it comes from)
+		addSet(BloodClash.SET);
 		addSet(com.jaymospowers.power.chrono.ChronoClash.SET);
 		addSet(com.jaymospowers.power.web.WebClash.SET);
 		addSet(com.jaymospowers.boxing.BoxingClash.SET);
@@ -557,7 +876,8 @@ public final class ComboClashCompat {
 				return;
 			}
 			long last = lastM1.getLong(state);
-			dashInString = last > 0L && at - last <= STRING_TICKS;
+			// (a dash in the air in your own air combo is a cancel inside it, as one in a string is)
+			dashInString = last > 0L && at - last <= STRING_TICKS || !player.onGround() && com.jaymospowers.mortal.AirCombo.inCombo(player);
 			long ready = dashReady.getLong(state);
 			if (dashInString && ready > at) {
 				ready = Math.min(ready, ready - dashCooldown.getInt(state) + STRING_DASH_COOLDOWN);
@@ -567,9 +887,25 @@ public final class ComboClashCompat {
 				// still cooling down: no dash, and the swing goes on
 				return;
 			}
+			Swing swing = SWINGS.get(player.getUUID());
+			if (swing != null && swing.charging && swing.held && action.get(state) == actionM1) {
+				// a heavy still wound up goes along: Combo Clash dashes only with no blow under way, so it's set aside for this
+				// call and put back after it (afterDash)
+				swing.setAside = true;
+				action.set(state, actionNone);
+				// (its motion isn't cut: the dash is drawn over it, and it's there again after)
+				return;
+			}
 			if (action.get(state) == actionM1) {
 				giveWay(player);
 				cancelAction.invoke(state);
+			}
+			// the body is the dash's now: a blow of ours still being drawn would set the limbs over a leaning body
+			ClashMoveSet owner = owner(player);
+			SWINGS.remove(player.getUUID());
+			player.removeAttached(com.jaymospowers.combat.HeavyHold.HOLD);
+			if (owner != null) {
+				owner.cancelled(player);
 			}
 			if (dir == 0) {
 				DASHED_FORWARD.put(player.getUUID(), player.level().getGameTime());
@@ -580,10 +916,136 @@ public final class ComboClashCompat {
 		}
 	}
 
+	private static Field evasiveMeter, evasivePerHit;
+	private static Method stateOf, evade;
+	/** Combo Clash's full evasive meter. */
+	private static final float EVASIVE_FULL = 100.0F;
+
+	/** Whether there's an evasive meter to break a stun by: Combo Clash is here and its evasive can be reached. */
+	public static boolean hasEvasive() {
+		return evade != null;
+	}
+
+	/** A blow that isn't Combo Clash's landed on {@code player}: their evasive meter fills by what one of its blows fills it. */
+	public static void fillEvasive(ServerPlayer player) {
+		if (evade == null) {
+			return;
+		}
+		try {
+			Object state = stateOf.invoke(null, player);
+			evasiveMeter.setFloat(state, Math.min(EVASIVE_FULL, evasiveMeter.getFloat(state) + evasivePerHit.getFloat(null)));
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			evasiveLost(e);
+		}
+	}
+
+	/** {@code player}'s evasive goes, whatever holds them, if its meter is full (it's spent). False (and nothing done) if not. */
+	public static boolean evasive(ServerPlayer player) {
+		if (evade == null) {
+			return false;
+		}
+		try {
+			Object state = stateOf.invoke(null, player);
+			if (evasiveMeter.getFloat(state) < EVASIVE_FULL) {
+				return false;
+			}
+			evade.invoke(null, player, state, (long)now.invoke(null, player));
+			return true;
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			evasiveLost(e);
+			return false;
+		}
+	}
+
+	private static void evasiveLost(Exception e) {
+		JaymosPowers.LOGGER.warn("Couldn't use Combo Clash's evasive (a newer Combo Clash?); Time Flow throws a player every fourth blow instead", e);
+		evade = null;
+	}
+
 	/** From {@code CombatManagerMixin}: the cooldown (ticks, before its own config scale) for the dash being worked out. */
 	public static int dashCooldown() {
 		return dashInString ? STRING_DASH_COOLDOWN : DASH_COOLDOWN;
 	}
+
+	/** Our forward and back dash's motions ({@code assets/jaymospowers/animations/clash_dash.json}, tools/gen_clash_dash.py). */
+	public static final String DASH_FRONT = "jaymospowers:dash_front", DASH_BACK = "jaymospowers:dash_back";
+	/**
+	 * From {@code CombatManagerMixin}: the motion Combo Clash is about to play for a dash, and the one it plays. Andy
+	 * (2026-11-29): dashes are "not very smooth other than the sidesteps and backflip". Its forward motion is 7 ticks and
+	 * starts settling at 5, over before the glide is, where its sidesteps' is 10; and its back one is a backflip for everyone, which is
+	 * ours to learn (20 Agility, Jump just after). Both are our own upright motions, as long as its sidesteps.
+	 */
+	public static String dashMotion(String clip) {
+		return switch (clip) {
+			case "dash_front" -> DASH_FRONT;
+			case "dash_back" -> DASH_BACK;
+			default -> clip;
+		};
+	}
+
+	/** Whether Combo Clash has {@code player} stunned (server): the way out of that is its evasive. */
+	public static boolean clashStunned(ServerPlayer player) {
+		if (action == null || peek == null) {
+			return false;
+		}
+		try {
+			Object state = peek.invoke(null, player);
+			return state != null && (boolean)stunned.invoke(state, (long)now.invoke(null, player));
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return false;
+		}
+	}
+
+	/**
+	 * {@code player} dodges on the ground (our own dodge, in its dash's place): a swing of theirs under way ends, the string
+	 * keeping its place, and there's no wait before the next blow. {@code forward}: the blow after it is a lunge.
+	 */
+	public static void dodged(ServerPlayer player, boolean forward) {
+		if (action == null || peek == null) {
+			return;
+		}
+		try {
+			Object state = peek.invoke(null, player);
+			if (state == null) {
+				return;
+			}
+			Swing swing = SWINGS.get(player.getUUID());
+			if (swing != null && swing.charging && swing.held && action.get(state) == actionM1) {
+				// a heavy held goes along, and goes as the dodge comes to a stop
+				swing.dashedAt = player.level().getGameTime();
+				swing.airDash = false;
+				return;
+			}
+			long at = (long)now.invoke(null, player);
+			if (action.get(state) == actionM1) {
+				giveWay(player);
+				cancelAction.invoke(state);
+			}
+			if (blocking.getBoolean(state)) {
+				blocking.setBoolean(state, false);
+			}
+			ClashMoveSet owner = owner(player);
+			SWINGS.remove(player.getUUID());
+			player.removeAttached(com.jaymospowers.combat.HeavyHold.HOLD);
+			if (owner != null) {
+				owner.cancelled(player);
+			}
+			if (m1Ready.getLong(state) > at) {
+				m1Ready.setLong(state, at);
+			}
+			if (forward) {
+				DASHED_FORWARD.put(player.getUUID(), player.level().getGameTime());
+			}
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			JaymosPowers.LOGGER.warn("Couldn't cancel Combo Clash's blow for a dodge", e);
+			action = null;
+		}
+	}
+
+	/** Combo Clash's way to play a motion on someone, for everyone. */
+	private static Method anim;
+	/** Combo Clash's own "stop the motion" clip name (its clients end whatever is playing on it). */
+	public static final String GIVE_WAY = "!give_way";
 
 	/** From {@code CombatManagerMixin}, as the dash call ends: a dash that went clears the wait before the next blow. */
 	public static void afterDash(ServerPlayer player) {
@@ -592,12 +1054,25 @@ public final class ComboClashCompat {
 		}
 		try {
 			Object state = peek.invoke(null, player);
+			Swing swing = SWINGS.get(player.getUUID());
+			if (state != null && swing != null && swing.setAside) {
+				swing.setAside = false;
+				action.set(state, actionM1);
+				if (dashTicks.getInt(state) == CLASH_DASH_TICKS) {
+					swing.dashedAt = player.level().getGameTime();
+					swing.airDash = true;
+				}
+			}
 			if (state == null || dashTicks.getInt(state) != CLASH_DASH_TICKS) {
 				return;
 			}
 			long at = (long)now.invoke(null, player);
 			if (m1Ready.getLong(state) > at) {
 				m1Ready.setLong(state, at);
+			}
+			if (!player.onGround()) {
+				// (Andy, 2026-11-29: "they can enemy step or air dash cancel and continue comboing from there")
+				com.jaymospowers.mortal.AirCombo.airDash(player);
 			}
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			JaymosPowers.LOGGER.warn("Couldn't clear Combo Clash's blow wait after a dash", e);
@@ -624,19 +1099,73 @@ public final class ComboClashCompat {
 		target.syncVelocity = true;
 	}
 
-	/** One of its blows landed on {@code target}: a jump finisher launches it as our air combo does. */
+	/**
+	 * One of its blows landed on {@code target}. Andy (2026-11-29): "the heavy attacks should knockback ... everyone should
+	 * get access to the launcher, by holding jump and the click hold". A held blow throws it back ({@link #HEAVY_ALONG});
+	 * held with Jump held too, it's launched instead ({@code AirCombo#launcher}) if it can be, else thrown back.
+	 */
 	private static void landed(ServerPlayer player, LivingEntity target, int variant, float damage) {
 		ClashMoveSet owner = owner(player);
 		if (owner != null) {
 			owner.landed(player, target, variant, damage);
 		}
-		Long at = JUMP_FINISHER.get(player.getUUID());
-		if (variant != FOURTH || at == null) {
+		JUMP_FINISHER.remove(player.getUUID());
+		boolean steady = target != player && steady(target);
+		if (steady && !launching(player)) {
+			hold(target);
 			return;
 		}
-		JUMP_FINISHER.remove(player.getUUID());
-		if (player.level().getGameTime() - at <= 20) {
-			com.jaymospowers.mortal.AirCombo.finisherLaunch(player, target);
+		if (!held(player) || target == player) {
+			return;
+		}
+		if (launching(player)) {
+			Vec3 up = com.jaymospowers.mortal.AirCombo.launcher(player, target);
+			if (up != null) {
+				// (its own throw, let go after the hit-stop, would put it back down)
+				knock(target, v -> up);
+				return;
+			}
+		}
+		if (steady) {
+			// (it couldn't be launched, and isn't thrown back instead)
+			hold(target);
+			return;
+		}
+		STEADY.put(target, target.level().getGameTime() + STEADY_TICKS);
+		Vec3 away = target.position().subtract(player.position());
+		away = new Vec3(away.x, 0.0, away.z);
+		away = away.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0.0F, player.getYRot()) : away.normalize();
+		double upgrade = net.minecraft.util.Mth.clamp(
+			player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_KNOCKBACK) / HEAVY_FULL, 0.0, 1.0);
+		double along = net.minecraft.util.Mth.lerp(upgrade, HEAVY_ALONG, HEAVY_ALONG_MOST);
+		Vec3 thrown = new Vec3(away.x * along, net.minecraft.util.Mth.lerp(upgrade, HEAVY_UP, HEAVY_UP_MOST), away.z * along);
+		// (a set's lift on it, a held dragon fist's, is kept if it's higher)
+		Vec3[] thrownAs = {thrown};
+		knock(target, v -> thrownAs[0] = new Vec3(thrown.x, Math.max(v.y, thrown.y), thrown.z));
+		// it goes limp and is thrown as its ragdoll; what can't (a boss, a player, in water) is thrown standing
+		if (target instanceof net.minecraft.world.entity.Mob mob && com.jaymospowers.power.web.KitchenCompat.knockBackLimp(mob,
+			thrown.x * HEAVY_LIMP, thrownAs[0].y, thrown.z * HEAVY_LIMP)) {
+			dropKnock(target);
+		}
+	}
+
+	/** The blow that just landed doesn't move {@code target}: it goes on as it was (a ragdoll in flight flies on). */
+	private static void hold(LivingEntity target) {
+		dropKnock(target);
+		target.setDeltaMovement(hitMoving);
+		target.syncVelocity = true;
+	}
+
+	/** Combo Clash lets go of {@code target}: its held throw (and the stillness before it) would stop the ragdoll in the air. */
+	private static void dropKnock(LivingEntity target) {
+		try {
+			Object state = peek == null || heldKnock == null ? null : peek.invoke(null, target);
+			if (state != null) {
+				heldKnock.set(state, null);
+			}
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			JaymosPowers.LOGGER.warn("Couldn't let go of Combo Clash's knock", e);
+			heldKnock = null;
 		}
 	}
 

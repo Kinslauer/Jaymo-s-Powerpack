@@ -83,7 +83,7 @@ public final class SmallLife {
 	 * {@link KitchenCompat#decayTicks}), or to a pile: more than {@link #PILE_MORE_THAN} bodies within {@link #PILE_REACH}
 	 * blocks across ({@link #PILE_UP} up and down) of it, fresh or not. Tiny bodies (a dead fly, a mouse, under
 	 * {@link #TINY} blocks) make no pile. Andy, 2026-11-28: "they should only come around bodies that are decaying for over
-	 * 3m, and to piles of over 6 bodies." Maggots still come {@link #MAGGOT_AFTER} ticks after death.
+	 * 3m, and to piles of over 6 bodies." Maggots come once it has lain rotting {@link #MAGGOT_AFTER} ticks (10 minutes) by the same clock.
 	 */
 	static final long FLY_AFTER = 3600L, MAGGOT_AFTER = 12000L;
 	static final int PILE_MORE_THAN = 6;
@@ -225,8 +225,10 @@ public final class SmallLife {
 			if (Bearers.claimed(body.getUUID()) || BodyKeeping.isPreserved(body) || body.isPassenger()) {
 				continue;
 			}
-			long since = KitchenCompat.sinceDeath(body);
-			boolean fly = KitchenCompat.decayTicks(body) >= FLY_AFTER || pile(level, body);
+			// (Andy, 2026-11-29: "i was able to generate maggots instantly") maggots wait on the rot clock as the flies do: the
+			// time since death is forgotten by a body set down from its corpse item (or reloaded), which then read as long dead
+			long since = KitchenCompat.decayTicks(body);
+			boolean fly = since >= FLY_AFTER || pile(level, body);
 			if (!fly && since < MAGGOT_AFTER) {
 				continue;
 			}

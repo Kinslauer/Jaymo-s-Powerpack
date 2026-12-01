@@ -100,6 +100,11 @@ public final class DialogueCinematic {
 	/** Box fill and border, the dark purple of MCA's info tags and our answer column; the name's colour. */
 	public static final int BOX_FILL = 0xC0100010, BORDER_TOP = 0x905000FF, BORDER_BOTTOM = 0x9028007F, NAME_COLOR = 0xFFFFD27A;
 
+	/** How far your head turns from them with the mouse, across and up or down (degrees), and how much of the way a tick. */
+	static final float HEAD_YAW = 40.0F, HEAD_PITCH = 25.0F, HEAD_EASE = 0.4F;
+	/** A click within this long of the last line's acknowledgement (ticks) is still for the talk, not a blow. */
+	static final int SETTLE = 10;
+
 	private static final Identifier[] HIDDEN = { VanillaHudElements.CROSSHAIR, VanillaHudElements.HOTBAR,
 		VanillaHudElements.ARMOR_BAR, VanillaHudElements.HEALTH_BAR, VanillaHudElements.FOOD_BAR,
 		VanillaHudElements.AIR_BAR, VanillaHudElements.MOUNT_HEALTH, VanillaHudElements.INFO_BAR,
@@ -129,7 +134,9 @@ public final class DialogueCinematic {
 	/** Their lines that came while one was still up waiting for its click: each shows once the one before is acknowledged. */
 	private static final java.util.ArrayDeque<Component> QUEUE = new java.util.ArrayDeque<>();
 	/** The tick the talk began, and the tick the box's line was acknowledged. */
-	private static int startedAt, ackedAt;
+	private static int startedAt, ackedAt = Integer.MIN_VALUE / 2;
+	/** Where the mouse has turned your head, off from facing them (degrees): what it's easing to, and where it is. */
+	private static float wantYaw, wantPitch, headYaw, headPitch;
 	/** The box's line is the player's own (picked on the wheel), not the villager's. */
 	private static boolean lineMine;
 	/** Which side the player's side-on shot is from (flips each line); where the camera is and looks, eased (null: cut to the shot). */
@@ -173,6 +180,7 @@ public final class DialogueCinematic {
 		LINE.clear();
 		QUEUE.clear();
 		startedAt = ticks;
+		wantYaw = wantPitch = headYaw = headPitch = 0.0F;
 		camAt = null;
 		camLook = null;
 	}
@@ -301,6 +309,52 @@ public final class DialogueCinematic {
 		return running && LINE.waiting();
 	}
 
+	/** Whether the talk camera is running. */
+	public static boolean on() {
+		return running;
+	}
+
+	/**
+	 * Whether a click now is the talk's (Andy, 2026-11-30: "you also should not be able to strike until the window is
+	 * closed"): all through it, between lines and while the wheel is on its way back too, and a moment after its last line.
+	 */
+	public static boolean holdsClicks() {
+		return Minecraft.getInstance().gui.screen() == null && (running || ticks - ackedAt < SETTLE);
+	}
+
+	/** The mouse moved with no screen up: your head turns by it, the body held on them ({@link #face}). */
+	public static void look(double yaw, double pitch) {
+		wantYaw = Mth.clamp(wantYaw + (float) yaw, -HEAD_YAW, HEAD_YAW);
+		wantPitch = Mth.clamp(wantPitch + (float) pitch, -HEAD_PITCH, HEAD_PITCH);
+	}
+
+	/**
+	 * Andy (2026-11-30): "your character should also be locked in a certain degree angle facing who you are talking to, and
+	 * the mouse can move your head". Your body is turned to them, and your head too, off by where the cursor is on the
+	 * screen (its middle: straight at them; right is right, down is down), or by the mouse with no screen up.
+	 */
+	private static void face(Minecraft minecraft, LocalPlayer self, Entity them) {
+		Vec3 to = them.getEyePosition().subtract(self.getEyePosition());
+		double flat = Math.sqrt(to.x * to.x + to.z * to.z);
+		if (self.isPassenger() || flat < 1.0E-3) {
+			return;
+		}
+		if (minecraft.gui.screen() != null) {
+			int wide = Math.max(1, minecraft.getWindow().getScreenWidth()), high = Math.max(1, minecraft.getWindow().getScreenHeight());
+			wantYaw = Mth.clamp((float) (minecraft.mouseHandler.xpos() / wide * 2.0 - 1.0), -1.0F, 1.0F) * HEAD_YAW;
+			wantPitch = Mth.clamp((float) (minecraft.mouseHandler.ypos() / high * 2.0 - 1.0), -1.0F, 1.0F) * HEAD_PITCH;
+		}
+		headYaw += (wantYaw - headYaw) * HEAD_EASE;
+		headPitch += (wantPitch - headPitch) * HEAD_EASE;
+		float yaw = (float) Math.toDegrees(Math.atan2(-to.x, to.z)), pitch = (float) -Math.toDegrees(Math.atan2(to.y, flat));
+		// (the near way round, so nothing spins)
+		float head = self.getYRot() + Mth.wrapDegrees(yaw + headYaw - self.getYRot());
+		self.setYRot(head);
+		self.setXRot(Mth.clamp(pitch + headPitch, -90.0F, 90.0F));
+		self.setYHeadRot(head);
+		self.yBodyRot += Mth.wrapDegrees(yaw - self.yBodyRot);
+	}
+
 	/** The player picked a line on the wheel ({@link TalkWheel}): it's what they say, in the box under their name. */
 	public static void mine(Component text) {
 		if (running) {
@@ -407,6 +461,10 @@ public final class DialogueCinematic {
 		}
 		if (running) {
 			minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+			Entity them = minecraft.level.getEntity(villager);
+			if (them != null) {
+				face(minecraft, self, them);
+			}
 		}
 		bars += ((running ? 1.0F : 0.0F) - bars) * BAR_EASE;
 		if (!running && bars < 0.01F) {

@@ -34,6 +34,13 @@ public final class ApeClash {
 		}
 
 		@Override
+		public void cancelled(ServerPlayer player) {
+			if (LEFT.remove(player.getUUID()) != null) {
+				player.removeAttached(ApeMoves.ACTION);
+			}
+		}
+
+		@Override
 		public void reach(ServerPlayer player) {
 			Boolean left = LEFT.remove(player.getUUID());
 			if (left != null && ZFighterLineage.ape(player)) {

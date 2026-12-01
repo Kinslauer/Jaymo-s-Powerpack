@@ -404,7 +404,7 @@ public final class IllagerTalk {
 		int step = moodStep(s.mood());
 		IllagerCard.send(player, illager, List.of(who, kind, Component.translatable("illager_talk.jaymoskingdoms.nature." + s.nature()),
 			Component.translatable("illager_talk.jaymoskingdoms.attitude." + attitude.key()), Component.translatable("illager_talk.jaymoskingdoms.mood." + step)),
-			step, s.heartsOf(player.getUUID()), IllagerTongue.heard(player, illager, words), options);
+			step, s.heartsOf(player.getUUID()), MohkneeBands.heardInCampTongue(player, illager) ? words : IllagerTongue.heard(player, illager, words), options);
 	}
 
 	/** Mood in five steps: 0 spiteful .. 4 pleased. */
@@ -432,7 +432,8 @@ public final class IllagerTalk {
 		}
 		int known = IllagerTongue.points(player);
 		RandomSource random = level.getRandom();
-		if (known < IllagerTongue.TALK_FROM) {
+		// (a pillager band on Mohknee has learned its camp's tongue: whoever speaks that can talk with them, MohkneeBands)
+		if (known < IllagerTongue.TALK_FROM && !MohkneeBands.heardInCampTongue(player, illager)) {
 			// (they answer in their tongue, and you can't make yourself understood)
 			say(level, illager, player, line("unheard", random), IllagerTongue.COLOR);
 			player.sendOverlayMessage(Component.translatable("illager_talk.jaymoskingdoms.too_little", IllagerTongue.describe(known)).withStyle(ChatFormatting.GRAY));

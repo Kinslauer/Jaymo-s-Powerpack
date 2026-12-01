@@ -220,11 +220,15 @@ public class JaymosKitchen implements ModInitializer {
 				}
 				return InteractionResult.SUCCESS;
 			}
-			// cooking by hand: no screen; sneaking empty-handed says what is on the station and what it would make
+			// cooking by hand: sneaking empty-handed opens the station's recipes, and the one picked is done at the block
 			if (com.jaymoskitchen.cooking.hands.HandsOn.on(level)) {
 				if (sneakingEmptyHanded && (station != null || Prep.isPrepSurface(level, pos, state, hit.getDirection()))) {
 					if (player instanceof ServerPlayer serverPlayer) {
-						com.jaymoskitchen.cooking.hands.HandsOn.hintAt(serverPlayer, pos);
+						if (station != null && station != Station.BOARD) {
+							com.jaymoskitchen.cooking.hands.HandsOn.menu(serverPlayer, pos, station);
+						} else {
+							com.jaymoskitchen.cooking.hands.HandsOn.prepMenu(serverPlayer, pos);
+						}
 					}
 					return InteractionResult.SUCCESS;
 				}
@@ -262,6 +266,11 @@ public class JaymosKitchen implements ModInitializer {
 				carried.slingOnto(player, horse);
 			}
 			return InteractionResult.SUCCESS;
+		});
+		ServerPlayNetworking.registerGlobalReceiver(Payloads.LootBody.TYPE, (payload, ctx) -> {
+			if (ctx.player().level().getEntity(payload.entity()) instanceof CorpseEntity corpse) {
+				corpse.lootGesture(ctx.player());
+			}
 		});
 		ServerPlayNetworking.registerGlobalReceiver(Payloads.DropCarried.TYPE, (payload, ctx) -> {
 			CorpseEntity dragged = CorpseEntity.draggedBy(ctx.player());

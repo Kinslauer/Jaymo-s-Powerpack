@@ -581,6 +581,8 @@ public final class Wounds {
 		if (Dismember.halve(victim, blow.source(), loss, landed == BodyPart.BODY)) {
 			return;
 		}
+		// (gore 5) a deep cut to the trunk spills the living body's guts
+		Dismember.deepCut(victim, blow.source(), loss, landed == BodyPart.BODY);
 		// (Andy, 2026-11-16) a humanoid's killing hit takes the part it landed on, a head half the time (no overkill roll)
 		if (Dismember.lethalHit(victim, blow.source())) {
 			Dismember.lethalBlow(victim, blow.source(), landed);

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "#jaymoskingdoms:dynamite_sticks",
+    "minecraft:slime_ball"
+  ],
+  "result": {
+    "id": "jaymoskingdoms:sticky_charge"
+  }
+}

@@ -5,7 +5,6 @@ import com.jaymospowers.power.zfighter.ZFighterPatrol;
 import com.jaymospowers.power.zfighter.ZFighterPodTrip;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -76,20 +75,15 @@ public class PodEntity extends Entity {
 	static final EntityDataAccessor<Long> FORGED = SynchedEntityData.defineId(PodEntity.class, EntityDataSerializers.LONG);
 
 	// ---- tuning ----
-	/** Its size (blocks), and how far it is tracked. */
-	static final float WIDTH = 2.0F, HEIGHT = 3.5F;
-	/** The pilot's seat: how high above its feet (blocks), inside the hull. */
-	public static final double SEAT = 1.1;
-	/** (0.18.51) With two seated, how far (blocks) each sits from the middle. */
-	static final double SEAT_APART = 0.4;
+	/** Its size (blocks): the ship lies flat, its canopy's top 31 pixels up (client PodModel). */
+	static final float WIDTH = 2.0F, HEIGHT = 2.0F;
 	/**
-	 * Andy (2026-11-25): "you should be sitting in that cockpit". Drawn as Alex's Caves' submarine (client PodSubmarine),
-	 * the pilot sits in its seat under the glass: this high above the pod's feet (the seat's top, 1.0 blocks up, less a
-	 * seated body's 0.625 from its feet to the underside of its thighs), this far forward of the middle, and two this far
+	 * Andy (2026-11-25): "you should be sitting in that cockpit". The pilot sits in the ship's seat under the canopy
+	 * (client PodModel): this high above the pod's feet (the seat's top, 10 pixels up, less a seated body's 0.625 from its
+	 * feet to the underside of its thighs), this far forward of the middle, and (with a second seat, grade II) two this far
 	 * apart. Read on both sides, so the server puts the pilot where the client draws the seat.
 	 */
-	static final boolean SUBMARINE = FabricLoader.getInstance().isModLoaded("alexscaves");
-	public static final double SUB_SEAT = 0.38, SUB_SEAT_FORWARD = 0.31, SUB_SEAT_APART = 0.3;
+	public static final double SEAT = 0.0, SEAT_FORWARD = 0.375, SEAT_APART = 0.3;
 	/** A seated pilot can look this far round (degrees) from the pod's heading; their body keeps to it, legs under the panel. */
 	static final float LOOK_ROUND = 105.0F;
 	/** The canopy (client only): ticks to tilt open, when it starts to shut, and when it is shut, after someone gets in or out. */
@@ -244,18 +238,18 @@ public class PodEntity extends Entity {
 	/** The pilot sits inside the hull; with a second seat (grade II) the two sit side by side. */
 	@Override
 	protected void positionRider(Entity passenger, Entity.MoveFunction moveFunction) {
-		double apart = SUBMARINE ? SUB_SEAT_APART : SEAT_APART;
+		double apart = SEAT_APART;
 		double side = 0.0;
 		if (getPassengers().size() > 1) {
 			side = getPassengers().indexOf(passenger) == 0 ? -apart : apart;
 		}
-		double forward = SUBMARINE ? SUB_SEAT_FORWARD : 0.0;
+		double forward = SEAT_FORWARD;
 		float radians = getYRot() * Mth.DEG_TO_RAD;
 		float sin = Mth.sin(radians), cos = Mth.cos(radians);
 		// forward is (-sin, cos), the right hand (-cos, -sin)
-		moveFunction.accept(passenger, getX() - cos * side - sin * forward, getY() + (SUBMARINE ? SUB_SEAT : SEAT),
+		moveFunction.accept(passenger, getX() - cos * side - sin * forward, getY() + SEAT,
 			getZ() - sin * side + cos * forward);
-		if (SUBMARINE && passenger instanceof LivingEntity living) {
+		if (passenger instanceof LivingEntity living) {
 			living.setYBodyRot(getYRot());
 		}
 	}
@@ -263,9 +257,6 @@ public class PodEntity extends Entity {
 	/** Seated in the cockpit, the pilot's body faces the way the pod does and they can look about {@link #LOOK_ROUND} degrees. */
 	@Override
 	public void onPassengerTurned(Entity passenger) {
-		if (!SUBMARINE) {
-			return;
-		}
 		passenger.setYBodyRot(getYRot());
 		float off = Mth.wrapDegrees(passenger.getYRot() - getYRot());
 		float kept = Mth.clamp(off, -LOOK_ROUND, LOOK_ROUND);

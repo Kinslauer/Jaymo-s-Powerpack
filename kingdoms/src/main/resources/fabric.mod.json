@@ -13,7 +13,7 @@
 		"server": ["com.jaymoskingdoms.JaymosKingdomsServer"],
 		"jade": ["com.jaymoskingdoms.client.compat.JadeIntroductions"],
 		"jei_mod_plugin": ["com.jaymoskingdoms.client.compat.TierJei", "com.jaymoskingdoms.client.compat.ClassJei"],
-		"voicechat": ["com.jaymoskingdoms.VoiceRange"]
+		"voicechat": ["com.jaymoskingdoms.VoiceRange", "com.jaymoskingdoms.ChangelingVoices"]
 	},
 	"mixins": [
 		"jaymoskingdoms.combat.mixins.json",
@@ -51,10 +51,10 @@
 		"jaymoskingdoms.tinker.mixins.json",
 		"jaymoskingdoms.classtrees.mixins.json",
 		"jaymoskingdoms.awakened.mixins.json",
-		"jaymoskingdoms.forestfire.mixins.json",
 		"jaymoskingdoms.fts.mixins.json",
 		"jaymoskingdoms.provenance.mixins.json",
 		"jaymoskingdoms.eyes.mixins.json",
+		{ "config": "jaymoskingdoms.spellengine.client.mixins.json", "environment": "client" },
 		{ "config": "jaymoskingdoms.combat.client.mixins.json", "environment": "client" },
 		{ "config": "jaymoskingdoms.mca.client.mixins.json", "environment": "client" },
 		{ "config": "jaymoskingdoms.equestrian.client.mixins.json", "environment": "client" },
@@ -65,6 +65,7 @@
 		{ "config": "jaymoskingdoms.disasters.client.mixins.json", "environment": "client" },
 		{ "config": "jaymoskingdoms.tweaks.client.mixins.json", "environment": "client" },
 		{ "config": "jaymoskingdoms.tierhiding.client.mixins.json", "environment": "client" },
+		{ "config": "jaymoskingdoms.beezz.client.mixins.json", "environment": "client" },
 		{ "config": "jaymoskingdoms.heritage.client.mixins.json", "environment": "client" },
 		{ "config": "jaymoskingdoms.shouldersurfing.client.mixins.json", "environment": "client" },
 		{ "config": "jaymoskingdoms.horseexpert.client.mixins.json", "environment": "client" },

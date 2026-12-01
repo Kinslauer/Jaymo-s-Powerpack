@@ -152,6 +152,14 @@ public final class Conversations {
 			}
 			return false;
 		});
+		// (Andy 2026-11-30: "you should not be able to strike until the window is closed") nothing of yours harms the one you talk to
+		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
+			if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || !(source.getEntity() instanceof ServerPlayer player)) {
+				return true;
+			}
+			Talk talk = TALKS.get(player.getUUID());
+			return talk == null || talk.villager != entity;
+		});
 		// (the villager is hurt: they break off to see to it)
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
 			if (entity instanceof Mob mob && !TALKS.isEmpty()) {
@@ -254,6 +262,11 @@ public final class Conversations {
 		if (talk != null) {
 			talk.ending = End.PARTED;
 		}
+	}
+
+	/** {@code player}'s talk ends now, with no last word: the menu shuts and both are let go (the Elder's bite, given). */
+	public static void close(ServerPlayer player) {
+		end(player, true);
 	}
 
 	/** "Take your leave": {@code villager} bids {@code player} goodbye, and the talk ends after it. */

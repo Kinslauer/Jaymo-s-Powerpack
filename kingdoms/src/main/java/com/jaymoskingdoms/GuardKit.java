@@ -269,9 +269,10 @@ public final class GuardKit {
 
 	private static @Nullable Ctx ctx(ServerLevel level, Mob m, Faction f) {
 		int who = who(m, f);
-		if (who == 0) {
-			return null;
-		}
+		return who == 0 ? null : ctx(level, m, f, who);
+	}
+
+	private static Ctx ctx(ServerLevel level, LivingEntity m, Faction f, int who) {
 		MinecraftServer server = level.getServer();
 		boolean realm = f.type().isRealm();
 		int kind = f.type() == FactionType.KINGDOM ? KINGDOM : f.type() == FactionType.FIEFDOM ? FIEF : Havens.is(server, f) ? HAVEN : VILLAGE;
@@ -286,7 +287,7 @@ public final class GuardKit {
 	}
 
 	/** {@code m}'s lean in {@code land}: its land's ({@link #WARM} light, {@link #COLD} heavy), or now and then the other. */
-	private static int lean(int who, Climate land, Mob m) {
+	private static int lean(int who, Climate land, LivingEntity m) {
 		boolean warm = WARM.contains(land);
 		if (!warm && !COLD.contains(land)) {
 			return EVEN;
@@ -295,6 +296,35 @@ public final class GuardKit {
 		float roll = Math.floorMod(h ^ h >>> 32, 1000L) / 1000.0F;
 		float against = warm ? ((who & (SOL | KN)) != 0 ? SOUTH_LEGION : AGAINST) : (who & ARCH) != 0 ? NORTH_ARCHER : AGAINST;
 		return (roll < against) == warm ? HEAVY : LIGHT;
+	}
+
+	/**
+	 * What {@code f} issues {@code player}, newly sworn to it: what it could pay to put on a guard of its own as {@code who}
+	 * (it pays nothing for this), and never less than mail (an archer's leather) with the realm's own trim. {@code who} 0,
+	 * one who goes in robes: only the realm's tabard and hood. Armour first, then the harness.
+	 */
+	static List<ItemStack> recruit(ServerLevel level, LivingEntity player, Faction f, int who) {
+		Ctx c = ctx(level, player, f, who == 0 ? MIL : who);
+		Item[] mail = {Items.IRON_HELMET, Items.CHAINMAIL_CHESTPLATE, Items.CHAINMAIL_LEGGINGS, Items.CHAINMAIL_BOOTS};
+		List<ItemStack> out = new ArrayList<>();
+		preview(true);
+		try {
+			for (int i = 0; i < ARMOUR.length && who != 0; i++) {
+				ItemStack floor = c.is(ARCH) ? leather(c, i, ItemStack.EMPTY) : new ItemStack(mail[i]);
+				ItemStack piece = choose(c, armour(c, i, ItemStack.EMPTY), ItemStack.EMPTY, ItemStack.EMPTY, null, floor);
+				piece = marked(c, worth(piece, ARMOUR[i]) < worth(floor, ARMOUR[i]) ? floor : piece);
+				out.add(i == 0 ? HeraldryWear.ungilded(piece) : piece);
+			}
+			for (Harness.Slot slot : Harness.Slot.values()) {
+				if (who != 0 || slot == Harness.Slot.OVER || slot == Harness.Slot.HOOD) {
+					out.add(choose(c, harness(c, slot), ItemStack.EMPTY, ItemStack.EMPTY, null, cloth(c, slot)));
+				}
+			}
+		} finally {
+			preview(false);
+		}
+		out.removeIf(ItemStack::isEmpty);
+		return out;
 	}
 
 	// ---- putting it on -------------------------------------------------------------------------------------------------
@@ -447,6 +477,9 @@ public final class GuardKit {
 	private static void sweep(ServerLevel level) {
 		long now = level.getGameTime();
 		for (ServerPlayer player : level.players()) {
+			for (Villager v : level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(SWEEP_RANGE), v -> v.hasAttached(KIT))) {
+				civil(level, v);
+			}
 			for (Worker w : Workers.near(level, player.getBoundingBox().inflate(SWEEP_RANGE), x -> x.role() == Folk.GUARD || x.role() == Folk.ARCHER)) {
 				PathfinderMob m = w.mob();
 				ungild(m);
@@ -467,6 +500,40 @@ public final class GuardKit {
 				}
 			}
 		}
+	}
+
+	/**
+	 * Andy (2026-12-01): "non guards should not have that kind of armor. at the most civillians can keep mail, and wear
+	 * whatever thye come across". One who was a guard and isn't any more gives back what they were issued, but for mail:
+	 * only the kit's own pieces, so what they found or were given stays on them.
+	 */
+	private static void civil(ServerLevel level, Villager v) {
+		Kit kit = v.getAttached(KIT);
+		if (kit == null || role(v) >= 0 || v instanceof Worker w && w.role() >= 0 || v.hasAttached(Ranks.RANK) || Crewmen.tagged(v) || v.getTarget() != null) {
+			return;
+		}
+		Faction f = Factions.get(level.getServer(), kit.realm());
+		for (int i = 0; i < ARMOUR.length; i++) {
+			ItemStack worn = v.getItemBySlot(ARMOUR[i]), issued = kit.piece(i);
+			if (!issued.isEmpty() && worn.is(issued.getItem()) && !mail(worn)) {
+				v.setItemSlot(ARMOUR[i], ItemStack.EMPTY);
+				if (f != null && !f.fallen()) {
+					Storage.put(level, f, worn.copy());
+				}
+			}
+		}
+		for (Harness.Slot slot : Harness.Slot.values()) {
+			ItemStack worn = Harness.get(v, slot), issued = kit.piece(HARNESS + slot.ordinal());
+			if (!issued.isEmpty() && worn.is(issued.getItem()) && !mail(worn)) {
+				Harness.set(v, slot, ItemStack.EMPTY);
+			}
+		}
+		v.removeAttached(KIT);
+	}
+
+	private static boolean mail(ItemStack stack) {
+		String path = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
+		return path.contains("chainmail") || path.startsWith("mail_") || path.endsWith("_mail");
 	}
 
 	/**

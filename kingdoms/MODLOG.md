@@ -18757,3 +18757,459 @@ Every realm now keeps a patron of its own. A Faith realm keeps the Truth and a h
 - **Hands** takes gauntlets, hidden blades (one or two: they stack to a pair) and, with Jaymo's Powers, its shooters, fist weapons, claws and gloves. One kind at a time; putting another on swaps. Blades worn with gauntlets from before come off into the pack (`HandPlace`).
 - Hidden blades sit out over sleeves of armour, and hide with the place's square unless a blade is out.
 - Built; not played.
+
+## 0.14.39 (2026-11-30): word of your crimes comes by gossip and post, not chat (#2403)
+
+- **No chat when you're reported**: a witness running for the guard, the law hearing of it ("You were seen!"), being made
+  an outlaw, and word of it reaching other realms down the King's Roads no longer put a line in chat.
+- **Gossip instead**: when a medium or heavy crime reaches the law, the next time you're near two of that town's folk they
+  stop and gossip about you, by name (or your mask's name if you were masked) and what you did. News that comes down the
+  road to another realm is gossiped about there too, naming the town it came from.
+- **Anyone can hear it**: the gossip is kept on the town for 12 days, not on the player who did it. Any player who comes
+  near two of its folk hears it once (and so does everyone standing near), so friends can warn each other and bounty
+  hunters can pick up a name.
+- **By post**: a new bounty on your head no longer shows in chat; a copy of the wanted notice reaches you a while later as
+  Word by the post.
+- **Missing goods**: a theft nobody saw that's later noticed no longer shows in chat. Two townsfolk talk about the stores
+  coming up short where you can hear, and for three days the town's folk mention it when asked for news or rumours (chat
+  talk and "Have a word").
+- Classes: Theft (gossip, missingTalk, MISSING), CrimeWord, Bounties, Overheard (gossip, kept per town, heard once per player), ChatTalk, Talks. New lang part crime-gossip.json.
+- Not built (the build's dependencies couldn't be fetched in the cloud session) and not played.
+
+## 0.14.40 (2026-11-30): Blood Awakening per-blood upgrades, Patch 1 (Plain, Mountain & Elemental/Sky bloods) (#2251)
+
+- Added `docs/Blood-Awakening-Per-Blood-Plan.md` splitting all 48 heritages and looks into 5 patches (2 tracks per patch). Every upgrade adds on top of PR #2117's shared rule (halved waits, 1.5x durations) and applies only while Blood Awakening is learned.
+- **Heartlander** (`HeritageKits`): extra Luck and bonus kill-loot drops via `LootTableEvents.MODIFY_DROPS`; critical strikes shave 3 s off Stroke of Fortune's remaining wait. **Sunfreckled**: Messenger's Dash travels farther with extra cooldown reduction. **Skymarked**: Unbreakable Stand lasts longer without Slowness, and Heavy Footed is halved.
+- **Stoneborn** (`HeritageKits`): Shield Wall lasts longer and blocks knockback while active. **Obsidian** (`HeritageKits`, `BlastMend`): Rune of Warding lasts longer, shields allies in a 10-block ward circle, and rewinds explosion block damage inside the ward back into place over a few seconds without duplicating drops. **Magmavein**: Mountain Leap jumps higher and can leap twice in quick succession before cooldown starts.
+- **Earthling** (`HeritageKits`): Second Wind heals more and pauses the Hungry flaw briefly. **Inkmarked**: Arcane Overflow blasts and shoves nearby foes in a wide arcane burst, and Frail is halved. **Warriorborn**: War Cry also grants Resistance to nearby allies (players, kingdom folk, owned pets) and frightens (`Fear.expose`) hostile mobs over a wider area.
+- **Emberborn** (`HeritageKits`, retry picks): while Forge Blessing lasts, **Steam stride** boils off water and lifts Heavy Water on both sides (`STEAM_STRIDE` attachment), and **A forge-hot edge** sparks the held weapon and briefly sets struck foes alight.
+- **Frostborn** (`FrostPrison`, `HeritageKits`): Frostbind's ice prison chills nearby hostile foes, and Fire Frail eases while an ice prison or FrostBeam (`jaymospowers_frost_beaming`) is active. **Stormborn**: Wet Grounded does not apply in the rain. **Nightborn** (`HeritageKits`, `Darkvision`, `DarkvisionClient`, `darkvision_far.json`): Shadowmeld doubles Darkvision reach to 32 blocks while active, and killing a mob while melded halves Shadowmeld's remaining wait.
+- **Skill screen** (`SkillScreen`, `lang/parts/blood-awakening-upgrades.json`): Blood Awakening displays each blood's awakened bonus line.
+- Built; not played in game.
+
+## 0.14.41 (2026-11-30): Mohknee lets rare mainland villages and surface structures generate (#2250)
+
+- **Rare outsider structures on Mohknee**: Mainland villages and other mods' surface structures are no longer banned outright on Mohknee. Distance keeps them rare instead, letting a small share of valid starts through (`MohkneeStructureMixin`: 1 in 10 mainland village starts, 1 in 12 other-mod surface starts) while crossing islands still keep only their own village.
+- Built in `kingdoms/`; not played in game (new Mohknee chunks and `/locate` checks not run in a live world).
+
+## 0.14.42 (2026-11-30): Changelings borrow voices (#2248)
+
+Disguised Sylvan changeling kidnappers follow lone players and call in another online player's voice from their own position. Everyone nearby can hear the lure. They call at most three times, fifteen seconds apart, then reveal themselves and flee when approached or after a minute. Grey shapeshifters keep their existing behavior.
+
+ChangelingVoices keeps up to three short microphone clips per player in memory, never on disk. Clips are discarded when voice chat is disabled or disconnected and when the voice server stops. Silent without Simple Voice Chat or a recorded speaker. ChangelingLures handles the stalking, through Doubles and BorrowedFaces; ChangelingVoiceCompat keeps the voice API optional.
+
+No in-game or multiplayer voice test performed. The player's eventual grab/abduction behavior still needs Andy's decision; this change uses the existing reveal-and-flee path.
+
+## 0.14.43 (2026-11-30): A realm's ruler is known to Jaymo's Powers (#2400)
+
+- `RoyalRemains#ruler`: whether a body is a realm's ruler (its king or queen, a fiefdom's lord or lady). Jaymo's Powers
+  asks it by name so it never vaporizes a ruler, whose body is always brought home and buried.
+- Built; not played.
+
+## 0.14.44 (2026-11-30): maggots pop, smaller and slower (#2404)
+
+- However it dies, a maggot heap bursts at once (bug blood, pale flecks, a squish): no red flop, no body (`Critter.die`).
+- The heap is 0.6 of its old size (0.3 blocks across) and crawls at 0.06, from 0.2.
+- Built; not played.
+
+## 0.14.45 (2026-11-30): A vaporized ruler's ashes, in an urn, are brought home and buried (#2401)
+
+- When Jaymo's Powers vaporizes a realm's ruler (its king or queen, a fiefdom's lord or lady), an **Urn of Ashes**
+  stands where they fell. As with a ruler's body, one of the realm's own comes for it once no foe stands over it (a
+  guard first, who drops their fight for it), saying so. They take it up ("This is all that's left of..."), carry it
+  to the town's cleric (or the seat), the cleric says the rites over it, and it's buried in the graveyard: the next
+  grave, a headstone with a candle lit on it, the urn set on the grave, written down among the realm's graves and
+  mourned. With no ground for a grave it stands in state at the seat. Set upon on the way, the bearer puts it down
+  and it's fetched again later. Nobody of the realm near enough: it stays where it fell.
+- The urn is a block (a small grey urn, stoppered) that drops itself when broken, so a player can take it. Urns not
+  yet fetched when the server stops stay where they are, as keepsakes.
+- Classes: new `AshUrns` (the urn block, item and duty), `Bearers#buryUrn`, `RoyalRemains` (its bearer, cleric and
+  walking helpers shared with the urn), `JaymosKingdoms`. Assets: `ash_urn` blockstate, model (vanilla terracotta and
+  smooth stone textures), item, loot table and lang.
+- Built; not played.
+
+## 0.14.46 (2026-11-30): Backflip perk text: Jump after a back dodge, or 20 Agility (#2405)
+
+- The Backflip perk's description and story hint 206 say how the backflip goes now (dodge backwards, then Jump) and
+  that 20 Agility gives it without the perk (Jaymo's Powers' `Acrobatics.BACKFLIP_AGILITY`).
+- Built; not played.
+
+## 0.14.47 (2026-11-30): Waking towns into kingdoms no longer freezes the server while it looks for the next town (#2406)
+
+- The search for the next Epic town to wake into a kingdom is done a little each step (about 15 ms every 2 seconds),
+  not in one go. In one go it took the server past its 60 s watchdog (Deck crash 2026-11-29 20:17): every village spot
+  still in the draw within eight spacings of spawn is laid out in full to see which town wins it. The answer is the
+  same: the nearest town first.
+- Classes: `Scout` (`Search`, `search`; `find` uses the same search in one go), `TownWakes`.
+- Built; not played.
+
+## 0.14.48 (2026-11-30): Cut a hogtied body free in your arms (#2408)
+
+- **Cutting free while carrying**: Andy: "When another player is restrained, you should be able to cut them out, it should activate as soon as you lift them". With someone hogtied in your arms, hold right-click with a blade (sword, axe, shears) in your main hand and the "Cutting … free" bar fills; at the end they're cut loose where they are (same time, sound, message and quest credit as cutting them on the ground). The rest of that hold doesn't go on to set them down; without a blade, held right-click still sets them down. Lifting someone tied shows a tip card saying so. The wanted (bounties, capture jobs) are still talked to, not cut (`Captures#cutInArms`, `PowersCompat#carryHeldUse`).
+- Built; not played.
+
+## 0.14.49 (2026-11-30): Harness metal and mail worn over a Powers costume (#2407)
+
+- **Over a costume**: only the harness's metal and mail is drawn. That covers the cuirass, sabatons, spaulders and pauldrons, arm harness, gauntlets, cuisses, greaves, gorget, faulds and the mail shirt. The cloth, the hood, coif and crest, and the helm aren't drawn (the costume keeps the head) (`HeraldryLayer`, `UnderArmourLayer`).
+- `HeraldryArmour.metal`: plate pieces (not the hide or quilted chest pieces) and everything mended with iron (not the quilted coat).
+- `HeraldryLayer.costumeBands`: where that metal sits, so Powers' costume can hide its trim there.
+- Built; not played.
+
+## 0.14.50 (2026-11-30): Maggots wait on a body's rot clock; whalers hunt every sea whale (#2411)
+
+- **No more instant maggots**: maggots came to a body as soon as it was set down from its corpse item, or after a reload, because they went by the time since death, which such a body forgets. They now wait on Kitchen's rot clock, as the flies do: 10 minutes of lying out (`SmallLife`).
+- Built; not played.
+- **Whalers hunt every sea whale**: a realm's whaling crew now goes after Alex's Mobs' cachalot and orca and Naturalist's whale as well as our great whale (`Whalers`, new `whaling/Quarry`). The Aether's aerwhale stays the sky's quarry.
+- **The other whales take irons like ours**: harpooned, they run out the line while they have a quarter of their health left, and taut lines hold them back.
+- **Their carcasses**: killed at sea, each becomes a whale carcass to tow, cut in and try out, in the look nearest its own and at its own size: a cachalot at 0.9 of a great whale (sperm look, may hold ambergris), Naturalist's whale at 0.75, an orca at 0.35. Its yield is scaled to match (`WhaleCarcass` size), and Jaymo's Kitchen leaves no second body for it.
+- **Naturalist's whale spawns again** in the oceans, beside the great whales (`Encounters` no longer keeps it out).
+
+## 0.14.51 (2026-11-30): Free a group of captives at once (#2414)
+
+- **Free them all**: talking to a chained captive (sneak + right-click) who has other captives in chains within 10 blocks
+  adds a choice to the card, "Break all their chains and take the N of them home". It breaks every one's chains at once
+  (the same as freeing each, rewards and deeds included), and they all follow you, each to their own home. Gagged ones
+  nearby are freed too. The choice only shows when there's more than one. `Captives#talk`, `Captives#boundNear`.
+- Built; not played.
+
+## 0.14.52 (2026-11-30): Combat hints: the looping string, heavies, poise and the new launcher (#2415)
+
+- **Close fighting hint** (story hint 299) and the **Air Combo perk**'s description now tell Jaymo's Powers' new combat: the string goes on while you keep clicking, a held click is a heavy that throws the foe back, Jump held with it launches, Jump again springs you up after the foe, foes stand through a few blows before they stagger, and locking on puts combat mode on. The perk now only adds the pull-up (a Yank or tendril grab in mid-air): the launch and the follow-up are everyone's.
+- Built; not played.
+
+## 0.14.53 (2026-11-30): falling block sounds by material, speed and fall (#2410)
+
+- **Landing strikes**: every falling block that lands (a building brought down by a blast or fire, loose logs from a
+  burnt-out wood, sand, gravel, rubble) now makes a sound. Vanilla's land silently, and Kingdoms played the same zombie-door crash
+  at the same pitch for every collapse. The sound comes from the block's material (wood, stone, metal, glass, loose earth or
+  soft), built in layers from the block's own break, hit and fall sounds plus others of its kind, so spruce, brick and
+  deepslate each sound different. How fast it hit sets the volume and lowers the pitch: a one-block drop is a quiet,
+  high clatter; a block off a tower's top booms. A long fall (up to 16 blocks for the full effect) brings in a heavy thud.
+  Burning blocks crackle and hiss as they land.
+- **Many at once**: blocks landing in the same 4x4x4 cube in one tick strike as one sound, louder and lower the more there are,
+  so a falling house roars and can be heard further off instead of firing hundreds of clicks. At most 10 strikes play a tick
+  (the loudest).
+- **Giving way and tree crashes**: the moment a building gives way (Collapse) uses the material most of it is made of,
+  low and groaning, louder for more blocks, crackling when it's fire. A falling tree's crash (FallingTree) uses its wood,
+  log count and tip speed, with leaves when it has a crown. A hanging tree dropping loose (LooseWood) groans by its wood.
+- Anvils and pointed dripstone keep vanilla's own landing sounds. Vanilla sound events only, no new audio files.
+- New: `FallSounds`, `mixin/FallingBlockLandMixin` (disasters mixins). Changed: `Collapse`, `FallingTree`, `JaymosKingdoms`.
+- Built (PR CI: all three mods build, the pack starts together); not played, volumes untuned.
+
+## 0.14.54 (2026-11-30): Forest Fire tie-ins removed (#2412)
+
+- Peterwolf's Forest Fire left the pack, so its tie-ins went with it: `ForestFireCompat` (its wind following ours,
+  dousing its fire with ours, its heat in body heat), the firefighter HUD readout (`client/ForestFireHud`, its lang
+  part), and the splash-douses mixin (`jaymoskingdoms.forestfire.mixins.json`). Firefighting puts vanilla fire out
+  just as before.
+- Built; not played.
+
+## 0.14.55 (2026-11-30): Blast effects 2: water splashes, grape and chain looks, shell embers, blasts under water (#2416)
+
+- **Hits on water**: a cannonball, ship's shot, mortar shell or mangonel stone that comes down on water throws up a tall
+  white column of spray that rains back down, and a ring of foam spreads out on the surface. A shell's column is the
+  tallest (about 9 blocks), then mortar, heavy, stone, round, fire; grape and chain only spurt. Ship near-misses now
+  read from the deck this way, and they shake the deck a little. Wall cannons, field guns and mangonel stones used to fly
+  on through water to the bottom: now they burst on the surface. Shells keep their flash over the water; a fire ball
+  goes out in a puff of steam.
+- **Grape** kicks up a spray of small dirt puffs across its spread (little splashes on water). **Chain** that strikes
+  wood (logs, planks, wooden doors, fences, stairs, slabs, a ship's timbers) throws splinters of that wood.
+- **Shell embers**: once a shell's crater (cannon shell, ship's shell, field mortar shell) is dug, up to 4 fires are
+  left burning on its outer ring, only where fire may spread and never under water. No fires where the crater itself
+  isn't dug (mob griefing off, a wall gun's own land).
+- **Water soaks up blasts**: a cannon or mangonel crater under water reaches 60% as far and breaks at most 40 blocks.
+  Vanilla TNT and creepers under water are unchanged: they still break nothing. A ship struck below her
+  waterline is still holed, but each plank past the first (heavy shot's pierce, a shell's burst) goes only 60% of the time.
+- Classes: `sailing.ImpactFx` (water and ship flags, `surface`, `hitShip`), `client.ImpactFxClient` (column, ring,
+  grape kicks, splinters), `sailing.Bombardment` (embers, underwater craters), `sailing.ShipShot`, `sailing.Ship.pieceAt`,
+  `Cannonball`, `SiegeStone`.
+- Built; not played.
+
+## 0.14.56 (2026-11-30): Mohknee's tribes - red ironstone, the pillager band, those who went east (#2418)
+
+- **Red ironstone** (`RedIronstone`, Andy 2026-11-29: the tribes' scarce ore, players can mine it, it and everything
+  built from it carries a low-noise damascus streak of redstone and differs from iron only in looks). It lies only in
+  Mohknee's open hill country (meadows and windswept hills, 24-90 blocks above the sea, not forest): about one new such
+  chunk in 12 gets a seam bared across the slope, half of those a lump buried 8-28 blocks under it. Stone pick or
+  better; it drops raw red iron (fortune works as on iron ore), which smelts or blasts to a red iron ingot. The ingot
+  is in `c:ingots/iron` and crafts 1:1 into a plain iron ingot. The red iron sword, axe, pickaxe, shovel, hoe and four
+  armour pieces have iron's exact numbers and mend with either ingot (`jaymoskingdoms:red_iron_materials`). Red iron is
+  kept out of vanilla's `iron_tool_materials` tag on purpose: the iron sword recipe uses it, so red iron would match
+  both swords' recipes. Art from `tools/gen_red_ironstone.py` (vanilla iron art with the streak; rerun with a 26.3 jar).
+- **Mohknee tribes**: round a Mohknee realm only barbarian camps rise now (no illager, goblin, orc, pirate or sky
+  camps, and no bandit camps on Mohknee roads). A camp for a mainland realm never pitches on Mohknee, and the other
+  way round. A Mohknee camp pitches beside a cut of red ironstone (a few blocks bared just behind it) and starts with
+  6 raw red iron and 3 ingots in its stores. Half its raiders carry a red iron axe or sword, one in three wears the red
+  iron helm, and its chief has the red iron axe and chestplate.
+- **The pillager band** (`MohkneeBands`): one Mohknee camp in 5 has 2 pillagers and a vindicator living in it, as
+  camp illagers of the barbarians' own camp. They wear the tribe's hide jerkin and red iron helm, the vindicator a red
+  iron axe, and bring 16 arrows and a crossbow to the stores. While any of the band lives, every third member of the
+  camp's raid party is one of the band. The band and its camp never target each other (`ThrallTargetMixin`,
+  `Barbarians.prey`, the illagers' own hunt), and the band spares whoever its camp spares. Other Mohknee tribes keep the
+  mainland feud with them. The band understands the camp's tongue: a player who speaks it hears them plainly and can
+  talk with them without the illager tongue. The camp's barbarians understand illager talk: a player at the illager
+  tongue's talking level understands them. Half the band's chatter is new mixed lines, and time on a banded camp's land
+  teaches the illager tongue as an illager camp does.
+- **Those who went** (`MohkneeTravellers`, Andy 2026-11-26): a few home-continent villagers made the crossing (1 in 4
+  of a ship's crew, 1 in 20 by the shore, 1 in 150 inland; always the same villagers) and brought back a keepsake (iron
+  sand, raw red iron, a red iron ingot, a maple or ginkgo sapling, a red spider lily). "Ask About the East" on the
+  Interact page: half tell it gladly and name the keepsake, half deny they ever went. About a third of a villager's
+  talk of the east names a neighbour within 48 blocks who went, and what they brought back.
+- Built; not booted or played. Not checked in game: seam frequency on a real Mohknee map, the cut beside a camp, MCA
+  barbarians and the band side by side, the mixed raid party, the Interact button.
+
+## 0.14.57 (2026-11-30): Frostborn's beam comes with Blood Awakening, Emberborn's Kindle is a combo blow (#2417)
+
+- Blood Awakening unlocks a Frostborn's beam, a blow of the combo string (Jaymo's Powers). Kindle is one too, for every Emberborn from the start. The perk's text, the heritage text and the ice prison's say so.
+- With the day's ice prison spent, the hold says how long is left instead of firing the beam.
+- **Ember touch and Frost touch on the Magic screen**: Andy: "their utilities should be added to the magic screen. they get the utility before unlocking the awakening". An Emberborn lights, melts or starts a fire where they look; a Frostborn freezes still water for a moment and puts fires out. No class or perk needed: someone who casts nothing else opens the screen to that alone (`BloodTouch`).
+- Built; not played.
+
+## 0.14.58 (2026-11-30): villagers moving away: one horse, and a steady walk (#2420)
+
+- **One horse and cart**: a villager moving away got a new horse and cart every second (another coat each time), so it never
+  followed them. Each was put away as a stray because it wasn't known as theirs until after it was put in the world.
+- **They walk the road**: their brain waits while they pack and travel, so they don't wander or turn to look at you.
+  It's their own again while they're talked to, hurt, frightened, fighting, following someone, asleep, riding, carried or bound.
+- **Helped on only when stuck**: they were hopped 6 blocks on after a talk, or where a road bent away from where they were going.
+  It now goes by the ground they cover. The horse comes along on a hop, and one left behind is brought up before its lead snaps.
+- Classes: `Emigrants` (`cart`, `bring`, `brainStep`, `held`, `step`), `Workers.step`.
+- Built; not played.
+
+## 0.14.59 (2026-11-30): Blast effects 3: the shockwave lifts bodies, big blasts concuss, shells throw blocks (#2421)
+
+- **Shockwave**: every body near a blast, standing or downed, is lifted and thrown out from it, the nearer the harder and
+  less behind cover. Shells and mortar shells throw hardest, then heavy, round, stone and fire shot; chain and grape
+  don't. Vanilla explosions (TNT, creepers, beds, crystals; not wind charges or ghast fireballs) add the lift to their own
+  knockback. It stays inside the ragdoll caps (at most 0.45 blocks a tick added along the ground and up, never more than
+  0.6 a tick upward), so nobody is sent across the field. Nothing on water hits or blasts under water.
+- **Concussion**: a player right beside a big blast (a shell, a mortar shell, TNT or bigger) is concussed for 2 to 5
+  seconds: slower steps, the eyes lagging, the view swaying slowly (Powers' screen daze, when Powers is there). Their ears
+  ring for at least as long, and that ringing is the only one: the concussion's own buzz and muffle stay quiet while
+  you're deafened. (The Impaler's concussion sways the view now too.)
+- **Thrown blocks**: a shell's crater (cannon, ship or mortar shell) throws about 6 real blocks out on arcs as it's dug:
+  heavy stone low and short, wood, soil and sand higher. They land as blocks where there's room, or drop as items.
+  Nothing mends the hole (mending is only for the great ultimates, like gravity's meteor).
+- **Wild craters no longer heal**: a blast away from any settlement (TNT, a creeper) leaves its crater as it is; the dirt,
+  grass and sprouts no longer grow back over it. Craters already healing finish. Settlement builders still put back
+  what a blast broke on their land, out of the storehouse, as before.
+- **Warded ground mends itself**: inside a court wizard's warded plot or an Obsidian-born's Rune of Warding, a crater
+  repairs itself: what a cannon, mangonel, mortar or TNT blast broke is taken without dropping anything, and after half a
+  minute it comes back as it was, from the bottom of the hole up, about 8 blocks a second, each with a blue shimmer. A
+  spot someone filled meanwhile stays theirs. Saved across restarts. A creeper in a court wizard's ward keeps that ward's
+  own quick rewind, and a Rune of Warding still rewinds TNT at once. A shell throws no blocks inside a ward.
+- **One ringing**: with Jaymo's Powers, a blast right beside you used to play Powers' ear ring and the deafness whine
+  together. Now one wins: for half of all players (fixed for each) Powers' ring plays on and the whine sounds only for its
+  first 1.5 seconds; for the other half the whine plays on and the ring is cut off after 1.5 seconds. Powers' ring is no
+  longer muffled by the deafness it belongs to.
+- Classes: `BlastWave` (new), `sailing.ImpactFx` (each look's lift, throw and concussion), `sailing.Bombardment`
+  (thrown blocks), `mixin.fifth.ExplosionRingMixin`, `client.inhabitants.Concussed`, `client.mixin.ConcussionSoundMixin`, `client.FifthClient`, `BlastMend`, `Craters`, `WardMend` (new), `HeritageKits.obsidianWarded`, `mixin.equestrian.ServerExplosionMixin`.
+- Built; not played.
+
+## 0.14.60 (2026-11-30): Fainted: helpers hand you food and water, and lend their waterskin (#2423)
+
+- A villager or settlement worker who wakes you from a faint and helps (Tell and help) no longer puts thirst or food
+  straight into you. They hand you something from their own pack with their line: for thirst a bottle of water
+  (Kitchen's clean water first), else their waterskin; for hunger the first plain food they carry. A bottle or food is
+  yours to keep. An Emberborn is handed food, never water.
+- A waterskin is lent. About 20 s later they ask for it back, or call after you as soon as you walk off (10 blocks);
+  use it on them to hand it back, with thanks. A villager with no waterskin in their pack has their own (a full leather
+  one of clean water). After 10 minutes it's given up for lost; a server restart forgets the loan too.
+- With nothing on them to give, they say so (new lines by temperament) instead of the "here, drink" line.
+- Searched for other places villagers feed or water a player: FaintWakers was the only one (BloodAsk, Hemomancy and the
+  vampire drinks are the player's own drinking; Careers, Feasting, Herbalists and StartPerks aren't a villager giving).
+- `FaintWakers`, `KitchenCompat` (waterskin and Emberborn checks), `Approaches.NOT_FOOD` shared; lang part
+  `faint_handing.json`.
+- Built; not played.
+
+## 0.14.61 (2026-11-30): Hunter's Road 3: the corpse-eaters (#2428)
+
+Hunter's Road 3 (plan rows B1, B5, B6, B7, F1, F2), on the models from #2331 (`monsters/corpse/`, `CorpseEaters`).
+- **Grave-gnawers and the spined gnawer** (`GraveGnawer`): packs out at night on open ground. After dark, bodies left lying near a player draw a pack in from the dark, with a leader when there are many. Kitchen leads them to the dead and they eat a body a limb at a time (they're in Kitchen's scavengers tag). They leap with a gold glint, a hurt one calls its pack, and the pack keeps near its leader. Brought low but not killed, a gnawer drops and knits its bones back, then gets up mended, unless it's burning or dusted with the stopper. A blow while it lies there finishes it.
+- **Bloated dead, plain and spined** (`BloatedDead`): swamps after dark, and caves. Close in it swells with a red glint (it can't be parried) and slams. When it dies it bursts: gore, harm and a turned stomach for whoever is near. The spined one's splinters also cut.
+- **The grave-brute** (`GraveBrute`): a deep-cave miniboss below y 0 that walks with a band of bloated dead. A few blocks off it paws the ground (red glint), then charges through softer stone (when mob griefing is on), throwing whoever it hits. It's stunned if it hits a wall it can't break. It has a boss bar and counts for the world tiers, not the knowledge ladder.
+- **Bone-burrowers, plain and heavy** (`BoneBurrower`): caves. Diggable floor lets them go under and come up beside their prey, and they leap with a gold glint. Struck hard, they curl up and take little harm. The heavy one's bite gives **grave rot**, which eats at the stomach and cuts healing by 60%.
+- **Corpse nests** (`CorpseNestBlock`): one grows where a body has lain two days, and now and then under a hanging tree. In the dark it breeds gnawers, or burrowers underground (at most 4 about). Only a blast, a bomb or a shovel with Efficiency IV or better breaks it, and what was inside comes out. It drops bones and filth, and 15% of the time an enchanted book.
+- **Old bones** (`OldBonesBlock`, `OldBonesFeature`): a slumped skeleton or a kneeling fallen warrior on cave floors. A quarter still have their blade: take it with an empty hand (a worn stone or iron sword).
+- **The villages know them** (`DeadWord`): whoever sees one of the dead lying in a settlement cries it out, and the word goes door to door like a fire alarm. While the word is out, and everywhere at dusk, the bearers fetch the dead sooner, more at once, and at a run (`Bearers`, `Undertakers.walk`).
+- Kinds: the gnawers and burrowers are corpse-eaters; the bloated dead and the brute are the dead. Seven spawn eggs, a story hint, and seven (new) Lore.md paragraphs for Andy to approve.
+- Not played and no server booted. Not done: old bones in ruins (caves only so far); elders telling what gnawers fear (the herbalist already does, for every kind met).
+
+## 0.14.62 (2026-11-30): Stable, mine and farm structures for Kingdoms (#2217)
+
+- Three new small worldgen structures generate in the wild: a horse stable by towns, a fenced open quarry near buyers, and farmland beside homes, each in the biomes it suits.
+- Built; not played.
+
+## 0.14.63 (2026-11-30): Structures 5: faction table and relations (#2216)
+
+Factions now belong to a people — Human, Nonhuman, Bandit, Pirate, Greenskin, Pillager, Demon, Avatar or Pallid. A faction's starting stance toward every other faction is set by those peoples. Greenskins and Pillagers are sworn enemies: they can never ally or make peace.
+
+## 0.14.64 (2026-11-30): /kingdom skills unlockall, the whole skill tree for testing (#2429)
+
+- **`/kingdom skills unlockall <players>`** (ops): every pillar at its top level, the player's own classes at class level 25, every perk and every class-tree node (forks, other classes' nodes and locked pages included) at its top rank, and the forms those perks teach. The ranks are marked taught, so the levels' points are all still free for attributes. `/kingdom skills reset` takes it all back (a `respec` keeps every perk at rank 1, as it keeps a trainer's teaching). `SkillCommands.unlockAll`.
+- Built; not played.
+
+## 0.14.65 (2026-11-30): Blast effects 4: wet creepers fizzle, animals flee danger (#2431)
+
+- **Wet creepers**: a creeper out in the rain, in water, or splashed with a thrown bottle of water (or soaked by Jaymo's
+  Powers) stays soaked for half a minute after it dries off. It looks drenched (darker, grey-blue), its fuse sputters
+  and steams as it swells, and when it goes off the blast reaches only half as far, with a hiss and a puff of steam.
+  Lightning on a soaked creeper only sizzles; it still charges a dry one.
+- **Animals flee danger**: herds and pets bolt away for a few seconds from a creeper hissing to go off, lit TNT, a lit
+  stick of dynamite, a block falling near them, the bang of any blast (TNT, a creeper, a cannon's, mortar's or mangonel's
+  hit: farther for a bigger blast, up to 48 blocks) and a lightning strike (24 blocks). Animals that think with a brain
+  (goats, camels, armadillos) panic their own way. A ridden horse is left to its rider (horses already shy at blasts), a
+  pet told to sit stays sat, and hostile beasts (hoglins) aren't afraid. Villagers already run from blasts.
+- Classes: `WetCreepers`, `AnimalFright` (new), `mixin.fifth.WetCreeperMixin`, `mixin.fifth.WaterSplashMixin`,
+  `client.mixin.WetCreeperTintMixin`, `mixin.fifth.ExplosionRingMixin`, `mixin.fifth.BoltRingMixin`, `sailing.ImpactFx`.
+- Built; not played.
+
+## 0.14.66 (2026-11-30): Structures 1: siege camps in rings; sieges supplied by their camps; victor takes the spoils (#2209)
+
+- **Camp rings**: raider camps rise in rings of 3 or 4 (filled up over time as the land loads) round a kingdom or castle seat, like quickly thrown-up raid shelters before a siege (`Camps.trySiteGroup`). Illager camps, goblin villages, orc camps, pirate coves and sky coves still come one at a time.
+- **Muster**: a war party at its target musters at its own camp for 60 seconds before the first wave, drawing food, timber, iron and arrows from the raider camps within 360 blocks (`Sieges.drawFromCamps`). A siege its camps supplied runs on what it drew: each reinforcement costs 10, so fewer come as it runs short. A siege no camp supplied reinforces as before.
+- **A camp cleared mid-siege** halves what the siege has left, and its players are told.
+- **Victor takes the spoils**: a won siege takes all of the town's treasury, and with a cart everything in its storehouse. The town's guards and archers break and run from the victors (they can be caught); the town and its land go by the banner on the seat, as before.
+- **Clearing a camp** (killing its chief): the camp's land and stores go to the killer's realm, moved out of its chests (what doesn't fit stays there).
+- Built; not played.
+
+## 0.14.67 (2026-11-30): Blast effects 5: the sticky charge, the powder maker, sweet powder (#2434)
+
+- **Sticky Charge**: a stick of dynamite wrapped in slime or honey (crafted from a dynamite stick, Kingdoms' or WeaponMod's,
+  and a slimeball or a honey bottle). Throw it like dynamite: it doesn't bounce, but clings to the first block or creature
+  it hits, walls and ceilings too, and goes off there. On a creature it rides along until it goes off, or drops off if that
+  one dies first. A stuck charge can't be batted away. Our own name and texture (two slime wraps round the stick).
+- **Powder Maker**: once a realm has a powder garrison, the town takes on a powder maker. By day they walk to the garrison
+  and grind black powder there out of the storehouse: three saltpetre, a sulphur and a charcoal make 4 gunpowder (with
+  Jaymo's Powers' minerals), or a charcoal (or coal) and two bone meal make 2. The garrison is kept topped up to 48; they
+  carry over any gunpowder the storehouse got in trade first, and what the barrels can't hold goes to the storehouse.
+  With a powder maker at work the weaponsmith stops milling (it still carries traded powder over). They trade: buy
+  charcoal and bone meal, sell gunpowder (3 for an emerald, 16 for four at the second level).
+- **Sweet powder**: charcoal, sugar and sand craft into a gunpowder (shapeless), beside the two recipes already there.
+- Classes: `Dynamite` (sticky charge), `PowderMakers` (new), `Professions.POWDER_MAKER`, `TownTrades`, `Jobs`, `McaBridge`;
+  data: `sticky_charge_slime`, `sticky_charge_honey`, `sweet_powder` recipes, `#jaymoskingdoms:dynamite_sticks`, the
+  powder maker's trade sets.
+- Built; not played.
+
+## 0.14.68 (2026-11-30): HUD declutter, Endurance stamina and enemies that visibly block (#2433)
+
+- **Detection eye**: it and its noise and light bars are at the top middle, under boss bars and the experience meter, instead of over the crosshair. A spot you gave it with `/hudmove` doesn't carry over.
+- **Toll**: the Reaper's line over the hotbar shows when your Toll changes, when bodies come near after a while without any, and when you join, then fades after about four seconds. The character menu's Record always has your stage and Toll.
+- **Endurance** also lengthens the stamina bar: 1 for every 10 points, up to 10 on top of 20.
+- **Ki ward**: with no ki of your own, each blow it turns drains stamina slowly for 3 seconds of concentration, with no refill, instead of a lump at once.
+- **Enemies' blocks** no longer show as pips; you see the shield or weapon come up instead (`MobBlocks`; `MobBlocksHud` is gone).
+- Text that said feathers says stamina.
+- Built; not played.
+
+## 0.14.69 (2026-11-30): The close fighting hint tells of the heavy blow let go (#2438)
+
+- **Hint**: the loading tip on close fighting says each click is a blow, and a heavy is wound up and let go. `lang/parts/combo-clash.json`.
+
+## 0.14.70 (2026-11-30): The Backflip perk's words: no lock-on needed (#2437)
+
+- The Backflip perk's description: a back dash no longer needs a lock-on.
+
+## 0.14.71 (2026-11-30): burning trees fall and turn to coal; unlockall one tree; Rage without the flames (#2439)
+
+- **Burning trees** (`BurningTrees`, `FallingTree#burn`, `CharredLog`): the first log of a tree to burn through brings the whole tree down alight, with one crash, in place of fire eating it log by log with every loose piece cracking and crashing. On the ground it burns for 30 s, its leaves going and its logs charring, then lies as charred logs (the look of a coal block, one coal each). A log of a settled fallen tree chars where it lies. Rain or water puts it out. Placed logs, trees touching a build and trees of 200 logs or more burn as before.
+- **`/kingdom skills unlockall [players] [tree]`**: a tree is a pillar (survival, stealth, strength, scholar) or a class (brute, mage...). With no players named it's you.
+- **Brute's Rage** (`BruteRage`): no flames round the Brute any more, and raging blows no longer set foes alight.
+- Built; not played.
+
+## 0.14.72 (2026-11-30): Talks loop and hold your blows, captives never held at home, NPCs open blocked ways (#2436)
+
+- **Talks**: the wheel comes back after a reply (a resumed talk brought no words, so the wheel never drew). No click strikes, digs or uses anything until the talk is closed, and nothing of yours harms the villager you talk to. Your body is held facing them and the mouse turns your head up to 40 degrees across and 25 up or down (Shoulder Surfing was turning you to the cutscene camera's crosshair). `McaDialogueBoxMixin`, `DialogueCinematic`, `TalkClickMixin`, new `TalkMouseMixin`, `ShoulderSurfingMixin`, `Conversations`.
+- **Captives**: camps, dungeons and ruins put nobody in chains on a settlement's ground, and nobody is taken from a settlement within 200 blocks; shallow graves and cellars are dug 200-320 blocks out. Any already held on a settlement's ground are let go. Stolen rulers, haven children and those in a taker's locked cellar stay held; a cellar's first captive is from another town. `Captives`, `Doubles`, `Haunts`, `TakersCellar`.
+- **Pathing**: villagers going home or to work, and our folk out of a fight, open the way where their path gives out: break a wall up to two thick, set a step, lay a plank. Built blocks are put back after (left open the third time); nothing near a player's blocks is touched. Villagers shelter only where they can walk to. New `WayClear`; `Unstick`, `TakeCover`.
+- Built; not played. Captives in a taker's cellar dug before this have no mark and are let go like the rest.
+
+## 0.14.73 (2026-12-01): The server no longer stops while it looks for towns to wake, or waits for land being made (#2445)
+
+- **Waking towns into kingdoms**: the search for each land's next town runs on a background thread. Laying out one village spot can't be left half done, so on the server's tick it stopped the game however small its share; on the Deck it was running through stalls of 20 s and more. The lands with no town left, and the spots where no such town starts, are saved with the world, so a restart doesn't look through them all again (a changed set of villages, spawn or seed starts afresh). New `TownSearch`; `TownWakes`; `Scout` (its sliced search is gone).
+- **Lightning, falling trees**: the look for a lightning rod, and for the leaves and bee nests of wood coming down, leaves out land still being made. `Storms`, `Trees`, `FallingTree`.
+- A land an already made town stands in is told by the seed's draw alone now, not by what's stored in the chunk.
+- Built; not played. Stalls measured on the Deck 2026-11-30 (flight recorder), not measured again with this.
+
+## 0.14.74 (2026-12-01): one Skill Bar page; the Battle Stance controls are gone (#2446)
+
+- **Skill Bar page** (H, Forms, its first tab): every skill on the Spell Engine bar, whatever gives it (forms, spell book,
+  weapon skill, vampire gifts, takedowns): move it, hide it, or click its key to rebind it. The Soul, Wild and Sun keys are
+  there too. Saved with the player. Keys another control also uses are marked. A takedown or spell shows once the bar has
+  offered it.
+- **Removed**: the Battle Stance, its belt strip, Ctrl and scroll, and the F4 combat mode (belt and art keys on the
+  number keys). Without Spell Engine only Wheel Cut (attack held) can be used, of the forms.
+- Classes: `BarLoadout`, `SkillBar`, `SpellHotbarMixin`, `BeltScreen`, `Forms`, `FormsClient`.
+- Built; not played.
+
+## 0.14.75 (2026-12-01): guards go out together, climb out of pits, and the sworn wear their realm's armour (#2448)
+
+- **Guards move as a unit** (`Sorties`): a settlement's MCA guards and archers going for the same far foes gather on their
+  leader, go in line with him and wait for those who fall behind (10 seconds at most). One or two facing three foes or
+  more call idle guards near. They break ranks when they meet the foe, are hit, or the foe is on someone who is no guard.
+- **Guards no longer stay in pits** (`WayClear`): a guard chasing a foe cuts steps up an earth or stone bank, sets a step
+  at a two-high wall and planks a gap. Chasing, it breaks through nothing built. Villagers going home cut steps too.
+- **Ditches are walked round**: people's paths count a drop of two or more as dear.
+- **The Sworn road** (`GuardKit#recruit`): you wear what your realm puts on a guard who fights as your class does, with
+  its trim, harness and arms on the shield; never less than mail (archers leather). Robed classes keep their robes under
+  its tabard or cloak.
+- Built; not played.
+
+## 0.14.76 (2026-12-01): Darkvision's grey screen can be switched off (#2450)
+
+- **Darkvision: On / Off**, a button at the foot of the skill screen's Attributes tab (K), shown only to a blood that
+  sees in the dark. Off, the grey screen is never drawn; the blood still sees in the dark by the rules, so it isn't on
+  bad footing there. On by default, each player's own, saved in `config/jaymoskingdoms-darkvision.txt`.
+- Not covered: the real Night Vision of a Nightborn trace and of the Rubber Folk's adopted night eyes.
+- Classes: `DarkvisionSetting` (new), `DarkvisionClient`, `SkillScreen`; lang part `darkvision-switch.json`.
+- Client only. Built; not played.
+
+## 0.14.77 (2026-12-01): the crafting wheel keeps to your world tier; Thrower's charged throws (#2455)
+
+- Beezz Craft's wheel (Powers' pack) leaves out what is beyond your world tier, like JEI and the recipe book (`client/mixin/beezz`).
+- `Skills.strengthLevel` for Powers' charged throws; Thrower's description says how to throw harder.
+- Built; not played.
+
+## 0.14.78 (2026-12-01): NPCs act on what they say: run for help, work, bury the dead, hold umbrellas; diggers only want a body (#2452)
+
+- **Threatened**: someone you threaten runs to the nearest guard (64 blocks) and tells them, and the guard comes and warns you; with none about they run and hide. A guard you threaten answers back instead of calling for guards. Neither has small talk for you for 5 minutes. `RunForHelp`.
+- **Civilian armor**: one who is no longer a guard gives back their issued armor and harness, but for mail. What they found or were given stays. `GuardKit.civil`.
+- **Diggers** go for people only when unfed, with no body about and none of the pack hauling one. They carry a corpse, or drag off someone downed alive, to the warren or well away; that feeds the pack for a day. They still fight whoever strikes them, corners them or falls in a pit, and leave iron golems alone. `Digger`.
+- **Mounted fights**: short foes and riders can reach each other (mounts up to 2.5 blocks tall). `MobMountedReachMixin`.
+- **The dead**: one called to a fire no longer says they are burying the dead. Gravediggers stick to it, hold a shovel, fetch the body and carry it to the hole. `Gravediggers`.
+- **Trades**: anyone with a workplace near a player is seen working in any town and world, modded trades too, and is sent to work if dawdling. Butchers cut meat. `WorkScenes`. Soldiers on the march no longer carry letters.
+- **Work is real, everywhere**: a villager is shown working only while a batch has really been made: goods out of the town's stores, better ones back in. A realm's stores are its own; a town of no realm's are the barrels and chests near the workplace that no player placed (a farmer, shepherd or fisher with none sets a barrel down). Smiths smelt and forge, butchers cook, masons cut, shepherds shear, farmers hand in crops and bake, fishers fish, and so on. `TownWork`.
+- **Butchers** cut the meat up on the block (it lies there, and bits fly), smoke it and set it out, from what is really in the stores. With none, they go out to the herd, slaughter one to spare (4 grown of a kind are left; never a named, led or ridden one, nor in a player's build) and carry the meat back; with a free meat hook near, the carcass is left for it. `Slaughter`, `WorkScenes.cook`.
+- **Cooks** cook only what is really being made, and it counts toward the town's growth. Each tavern and cookhouse has its own cook, taken from nitwits or spare farmers if nobody is idle. Elsewhere (inns, villages of no realm, any world) a cook works at the nearest stove no player placed, and a town with a stove, food and no cook takes one on. `Kitchens`.
+- **Growth**: what the work adds in worth pays the realm's treasury 25%, and every 20 emeralds' worth draws a new villager, while there's food put by for everyone and a free bed (not under attack). `TownWork.added`.
+- **Umbrellas and tools** stay in hand (MCA emptied them), and an open umbrella is held upright. `Parasols.keepsHand`, `UmbrellaArmMixin`.
+- Built; not played.
+
+## 0.14.79 (2026-12-01): Adventurers of every heritage at the taverns (#2453)
+
+- **Who**: a Dungeons and Taverns tavern a player comes near has a company of 5 to 7 adventurers, no two of one heritage, goblins and orcs among them. A realm's tavern and a wayside inn have 2. They sit in threes, eat, stretch their legs and talk to each other. Lost or hired ones are made up for after 3 days. `Adventurers`.
+- **Truce**: within 24 blocks of their table nobody (villagers, guards, golems, illagers, camp folk) goes for them or they for anyone, whatever their peoples are to each other. Whatever attacks one, a player too, has the whole company to fight. It ends for one who leaves with you.
+- **Recruiting**: an empty hand on one opens a talk: ask where they've been (once a day), or have them come along for their price (2, 5 or 10 emeralds' worth by how seasoned they are). After three days' talks they come for nothing. They're hired hands from then on, as a drifter is.
+- MCA only. Built; not played.
+
+## 0.14.80 (2026-12-01): fish-eaters take the whole salmon family (#2456)
+
+- Animals that come to the rivers for salmon take Powers' seven new salmon too (`FishEaters`, the `jaymospowers:salmon` tag).
+- Built; not played.
+
+## 0.14.81 (2026-12-01): Tavern life: classes and levels, hunts for the chef, the spit; barbarians' beast and hook every night (#2454)
+
+- **Adventurers** have a class each (no two alike in a company), its kit, something it does in a fight (in the tavern or once hired), and a level from 4 under to 2 over the nearest player's. Price goes by level. They stay half a day to two days, take their leave and walk off; another comes in off the road. One you've talked to stays a day longer, and joins for nothing after two days' talks. `AdventurerClasses`, `Adventurers`.
+- **Seats**: they sit on the tavern's own stairs drawn up to a table, on the floor only where there are none.
+- **Chef**: every Dungeons and Taverns tavern has one. They serve whoever is sitting from the chests and barrels by their stove and nothing else. When there's too little for everyone they send one of the company to hunt, who brings the body back whole. It's skinned, hung on the yard's hook and worked at; by day it's cut up for the stores, from mid-afternoon it goes on the great spit, and at dusk everyone comes out to sit round the fire and eat it, you too. A yard with no fire or hook gets them. `Taverns`, `MeatHooks`.
+- **Camps**: hunt a beast every day, however full the larder; a camp no one was near by day has one of the real beasts round it by the fire at supper. The cook hangs it on a hook by the fire (put up if there's none) before it goes on the spit. `Hunters`, `Firesides`.
+- Built; not played.
+
+## 0.14.82 (2026-12-01): The Elder's offer happens in his talk, not in chat (#2458)
+
+- Andy: "the vampire interaction should be done through MCA talk not chat". When the vampire Elder comes to an unturned Nightborn at night, his talk screen now opens on them. He leans close and says his line in the talk box, and the wheel has only two spokes: **Bare your neck** and **Turn away**. The old chat lines with clickable `[Bare your neck]` / `[Turn away]` and the `/kingdom nightkin yes|no` command are gone.
+- Bare your neck: the talk ends and the same gentle bite as before lands (it turns them by Old Blood and feeds him). "The teeth are gentle. The cold that follows is not." shows above the hotbar.
+- Turn away: he says "Another night, then." in the talk box, the talk ends, and he leaves them be for three days, as before.
+- The offer stands while his talk is open. Closed without an answer, it lapses as before after 30 s or 14 blocks, with "You feel eyes on your back" above the hotbar instead of in chat. Talking to him again while it stands brings the offer back up.
+- He names himself as he comes close, so his talk opens even if you hadn't been introduced. Both answers work without his tongue. Without MCA he no longer courts them (he still never hunts them).
+- `NightbornBlood` (offer, `answered`, `offering`), `McaBridge`/`McaCompat` (`openNightkin`, `nightkinOpening`), `McaDialogueMixin`, `McaAnswersMixin`, `TalkFirst`, `Conversations#close`, `Languages`, dialogue data `main.json`.
+- Built; not played. Unchecked in game: that the talk screen opens cleanly from his approach, and the wheel showing only the two spokes for one who hadn't met him.

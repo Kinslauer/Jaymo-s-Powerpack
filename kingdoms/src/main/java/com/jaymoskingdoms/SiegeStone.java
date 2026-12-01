@@ -124,6 +124,11 @@ public final class SiegeStone extends Projectile implements ItemSupplier {
 			this.burst(level, thrower, hit.getLocation(), null, struck);
 			return;
 		}
+		if (!this.isInWater() && level.getFluidState(BlockPos.containing(next)).is(net.minecraft.tags.FluidTags.WATER)) {
+			// it comes down on water: a splash column and a ring, drawn by each client
+			this.burst(level, thrower, com.jaymoskingdoms.sailing.ImpactFx.surface(level, next), null, null);
+			return;
+		}
 		this.setPos(next);
 		this.setDeltaMovement(move.add(0.0, -GRAVITY, 0.0));
 	}

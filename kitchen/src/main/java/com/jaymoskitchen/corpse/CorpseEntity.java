@@ -150,7 +150,7 @@ public class CorpseEntity extends Entity {
 	/** How the body has weathered, painted by clients (see {@link Wear}): charred, rotting, greyed, sunk, frozen, fading, squashed. */
 	private static final EntityDataAccessor<Integer> WEAR = SynchedEntityData.defineId(CorpseEntity.class,
 		EntityDataSerializers.INT);
-	/** How far the fire has shrunk the body, 0-100; synced because burnTicks itself is server-side. */
+	/** How far the fire has flattened the body, 0-100; synced because burnTicks itself is server-side. */
 	private static final EntityDataAccessor<Integer> BURN_SHRINK = SynchedEntityData.defineId(CorpseEntity.class,
 		EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Long> BORN = SynchedEntityData.defineId(CorpseEntity.class,
@@ -1051,7 +1051,7 @@ public class CorpseEntity extends Entity {
 		return burnTicks;
 	}
 
-	/** How much the fire has shrunk it, 0 (whole) to 1 (fully ashen). Synced for the renderer. */
+	/** How far the fire has flattened it, 0 (whole) to 1 (fully ashen). Synced for the renderer. */
 	public float burnShrink() {
 		return this.entityData.get(BURN_SHRINK) / 100.0F;
 	}
@@ -2481,8 +2481,8 @@ public class CorpseEntity extends Entity {
 				return InteractionResult.SUCCESS_SERVER;
 			}
 			case SKELETON -> {
-				// its gear comes off first, then its bones
-				if (!takeGear(level, player)) {
+				// its gear comes off first (on the loot screen, as with an empty hand), then its bones
+				if (!openLoot(level, player)) {
 					pullBone(level);
 				}
 				return InteractionResult.SUCCESS_SERVER;
@@ -2490,7 +2490,11 @@ public class CorpseEntity extends Entity {
 			default -> {
 				// (Chest Cavity's organ sets) a blade held on a spider, a creeper or a ghast guts it, a stroke at a time
 				InteractionResult gutting = Gutting.use(this, level, player, held);
-				return gutting != null ? gutting : search(level, player);
+				if (gutting != null) {
+					return gutting;
+				}
+				// (the loot screen, as with an empty hand: it used to spill everything on the ground)
+				return openLoot(level, player) ? InteractionResult.SUCCESS_SERVER : search(level, player);
 			}
 		}
 	}
@@ -2554,6 +2558,35 @@ public class CorpseEntity extends Entity {
 			pullArrow(level, player);
 			return;
 		}
+		lootNow(level, player);
+	}
+
+	/**
+	 * Andy (2026-12-01): "double tap right click should get you to the loot menu or shift right click. there needs to be consistency". From the
+	 * client ({@code LootGesture}): use double tapped on it, or tapped sneaking, whatever is in hand and however many arrows
+	 * are still in it: what's on it. The press that came with it is spent, so it pulls no arrow and takes no hold.
+	 */
+	public void lootGesture(Player player) {
+		if (!(level() instanceof ServerLevel level) || isRemoved() || !player.isAlive() || player.isSpectator() || Wear.fading(wear()) || ashen()
+			|| isOnFire() && burns() || isTumbling() || falling() || carrier() != null || dragger() != null || kind == CorpseKind.ANIMAL
+			|| handSized() || carriedBy(player) != null || draggedBy(player) != null || player.containerMenu instanceof CorpseLootMenu
+			|| !player.isWithinEntityInteractionRange(this, 1.0)) {
+			return;
+		}
+		if (player.getUUID().equals(pressBy)) {
+			pressBy = null;
+		}
+		if (player.getUUID().equals(liftBy)) {
+			liftBy = null;
+		}
+		syncTap();
+		if (tapDoes() == TAP_LOOT) {
+			lootNow(level, player);
+		}
+	}
+
+	/** What's on it, arrows or no: {@link #tapped}'s answer once they're out. */
+	private void lootNow(ServerLevel level, Player player) {
 		if (isFish()) {
 			lootFish(level);
 			return;
@@ -2913,8 +2946,17 @@ public class CorpseEntity extends Entity {
 		}
 		if (touchGap(player) > LIFT_GAP) {
 			// Andy (2026-11-12): "you shouldnt be able to grab them unless you are able to touch it": the lift people have
-			liftBy = null;
-			player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.corpse.too_far"));
+			// (said once it's a hold: a tap of sneak + use is the loot gesture, done from as far as you reach)
+			long at = level.getGameTime();
+			if (!player.getUUID().equals(liftBy) || at - liftLast > HOLD_GRACE) {
+				liftBy = player.getUUID();
+				liftStart = at;
+			}
+			liftLast = at;
+			if (dragOnly || at - liftStart >= TAP_TICKS) {
+				liftBy = null;
+				player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.corpse.too_far"));
+			}
 			return InteractionResult.SUCCESS_SERVER;
 		}
 		long now = level.getGameTime();
@@ -4218,13 +4260,15 @@ public class CorpseEntity extends Entity {
 	/**
 	 * Andy (2026-11-27, of a dead fly): "Things this small should be picked up as items, there shouldnt be a lift prompt
 	 * for something so light you could grab in hand like any other item". A fish, or a body under {@link #HAND_SIZE} both
-	 * ways (a fly, a cricket, a mouse, a mole, a maggot, a chick), goes straight into your pack on a click of an empty hand
-	 * ({@link #pickUp}): no hold, no drag, no lift. A rabbit, a frog, a chicken or a snake is still taken by the neck. Never
-	 * a player's body, a machine, or a zombie's or skeleton's (those get up again). Worked out once, on either side.
+	 * ways (a fly, a cricket, a mouse, a mole), goes straight into your pack on a click of an empty hand
+	 * ({@link #pickUp}): no hold, no drag, no lift. A rabbit, a frog, a snake or a bird ({@link Corpses#BIRDS}, a chick
+	 * too) is still taken by the neck. Never a player's body, a machine, or a zombie's or skeleton's (those get up again).
+	 * Worked out once, on either side.
 	 */
 	public boolean handSized() {
 		if (handCache == null) {
-			if (kind == CorpseKind.PLAYER || kind == CorpseKind.ZOMBIE || kind == CorpseKind.SKELETON || isPlayerCorpse() || isMachine()) {
+			if (kind == CorpseKind.PLAYER || kind == CorpseKind.ZOMBIE || kind == CorpseKind.SKELETON || isPlayerCorpse() || isMachine()
+				|| Corpses.isBird(sourceType())) {
 				handCache = false;
 			} else if (isFish()) {
 				handCache = true;
@@ -5234,6 +5278,10 @@ public class CorpseEntity extends Entity {
 	protected void readAdditionalSaveData(ValueInput input) {
 		this.entityData.set(LOOK, input.getStringOr("Look", ""));
 		this.kind = CorpseKind.byName(input.getStringOr("Kind", CorpseKind.OTHER.name()));
+		if (this.kind == CorpseKind.FISH && Corpses.isBird(sourceType())) {
+			// a small bird's body saved while it still counted as a critter
+			this.kind = CorpseKind.ANIMAL;
+		}
 		this.loot = new ArrayList<>(input.read("Loot", ItemStack.CODEC.listOf()).orElse(List.of()));
 		this.bones = input.getIntOr("Bones", 0);
 		this.searched = input.getBooleanOr("Searched", false);

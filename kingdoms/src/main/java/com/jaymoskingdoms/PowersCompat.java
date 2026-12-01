@@ -3932,40 +3932,6 @@ public final class PowersCompat {
 		}
 	}
 
-	/**
-	 * (0.7.381) Client side, for the Battle Stance: locks Powers' lock-on onto the foe nearest the crosshair, if it isn't
-	 * locked already. Takes the client ({@code Minecraft}) and its player as plain objects, since this class is common code.
-	 * The packet to send the server ({@code LockOn.Packet}), or null if nothing was locked (no Powers, or nothing in sight).
-	 */
-	public static @Nullable CustomPacketPayload lockOnNearest(Object minecraft, Object player) {
-		lookForLock();
-		try {
-			if (lockPick == null || lockLocked.getInt(null) >= 0 || !(lockPick.invoke(null, minecraft, player) instanceof LivingEntity foe)) {
-				return null;
-			}
-			lockLocked.setInt(null, foe.getId());
-			lockBlind.setInt(null, 0);
-			return (CustomPacketPayload)lockPacket.newInstance(foe.getId());
-		} catch (ReflectiveOperationException | RuntimeException e) {
-			return null;
-		}
-	}
-
-	/** (0.7.381) Client side: lets go of the lock {@link #lockOnNearest} took on {@code id}. The packet to send, or null if it isn't held any more. */
-	public static @Nullable CustomPacketPayload lockOff(int id) {
-		lookForLock();
-		try {
-			if (lockLocked == null || lockLocked.getInt(null) != id) {
-				return null;
-			}
-			lockLocked.setInt(null, -1);
-			lockBlind.setInt(null, 0);
-			return (CustomPacketPayload)lockPacket.newInstance(-1);
-		} catch (ReflectiveOperationException | RuntimeException e) {
-			return null;
-		}
-	}
-
 	/** (0.7.381) The id of the foe Powers' client has locked, or -1 (none, or without Powers). */
 	public static int lockedId() {
 		lookForLock();
@@ -4402,6 +4368,24 @@ public final class PowersCompat {
 			((java.util.List<java.util.function.Predicate<net.minecraft.world.entity.Entity>>)list).add(check);
 		} catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
 			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' Carry.BOUND_CHECKS (older Powers?)", e);
+		}
+	}
+
+	/**
+	 * Adds {@code use} to Powers' {@code Carry.HELD_USES}: each beat of right-click held while carrying someone in the arms is
+	 * offered to it first, and when it says true the hold is its own (not a setting down). Nothing happens without Powers (or
+	 * an older one).
+	 */
+	@SuppressWarnings("unchecked")
+	public static void carryHeldUse(java.util.function.BiPredicate<net.minecraft.server.level.ServerPlayer, net.minecraft.world.entity.Entity> use) {
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		try {
+			Object list = Class.forName("com.jaymospowers.core.Carry").getField("HELD_USES").get(null);
+			((java.util.List<java.util.function.BiPredicate<net.minecraft.server.level.ServerPlayer, net.minecraft.world.entity.Entity>>)list).add(use);
+		} catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' Carry.HELD_USES (older Powers?)", e);
 		}
 	}
 
@@ -5308,6 +5292,16 @@ public final class PowersCompat {
 			JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no feathers (older Powers?)", e);
 		}
 		try {
+			concentrate = lookup.findStatic(Class.forName("com.jaymospowers.stamina.Feathers"), "concentrate",
+				java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.server.level.ServerPlayer.class));
+			reflexBlock = lookup.findStatic(Class.forName("com.jaymospowers.combat.ReflexBlock"), "show",
+				java.lang.invoke.MethodType.methodType(void.class, LivingEntity.class, boolean.class));
+			clashLanding = lookup.findStatic(Class.forName("com.jaymospowers.compat.ComboClashCompat"), "landingOn",
+				java.lang.invoke.MethodType.methodType(boolean.class, LivingEntity.class));
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no poise to share (older Powers?)", e);
+		}
+		try {
 			Class<?> armed = Class.forName("com.jaymospowers.combat.Armed");
 			cutPose = lookup.findStatic(armed, "cut", java.lang.invoke.MethodType.methodType(void.class, LivingEntity.class, int.class, int.class, int.class));
 			endCutPose = lookup.findStatic(armed, "endCut", java.lang.invoke.MethodType.methodType(void.class, LivingEntity.class));
@@ -5330,6 +5324,47 @@ public final class PowersCompat {
 				net.minecraft.server.level.ServerLevel.class, net.minecraft.world.phys.Vec3.class, int.class, float.class, float.class));
 		} catch (ReflectiveOperationException | LinkageError e) {
 			JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no blade sounds (older Powers?)", e);
+		}
+	}
+
+	private static java.lang.invoke.@Nullable MethodHandle concentrate, reflexBlock, clashLanding;
+
+	/** A ki ward held by one with no ki: Powers' stamina drains slowly for it. False if they're spent. True without Powers. */
+	public static boolean concentrate(net.minecraft.server.level.ServerPlayer player) {
+		lookForCuts();
+		if (concentrate == null || player.isCreative()) {
+			return true;
+		}
+		try {
+			return (boolean)concentrate.invoke(player);
+		} catch (Throwable e) {
+			return true;
+		}
+	}
+
+	/** {@code body} visibly raises its shield ({@code offHand}) or its weapon to a blow; nothing without Powers. */
+	public static void reflexBlock(LivingEntity body, boolean offHand) {
+		lookForCuts();
+		if (reflexBlock == null) {
+			return;
+		}
+		try {
+			reflexBlock.invoke(body, offHand);
+		} catch (Throwable e) {
+			JaymosKingdoms.LOGGER.debug("A reflex block wasn't shown", e);
+		}
+	}
+
+	/** Whether a Combo Clash blow is landing on {@code entity} right now (Powers' hidden poise decides its flinch). */
+	public static boolean clashLanding(LivingEntity entity) {
+		lookForCuts();
+		if (clashLanding == null) {
+			return false;
+		}
+		try {
+			return (boolean)clashLanding.invoke(entity);
+		} catch (Throwable e) {
+			return false;
 		}
 	}
 

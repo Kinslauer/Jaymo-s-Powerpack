@@ -123,6 +123,11 @@ abstract class McaDialogueBoxMixin extends Screen {
 	@Inject(method = "setDialogue", at = @At("TAIL"))
 	private void jaymoskingdoms$newQuestion(String question, List<String> answers, CallbackInfo ci) {
 		this.jaymoskingdoms$page = 0;
+		if (this.dialogQuestionText == null) {
+			// (a talk gone back to the wheel brings answers with no new words, and to MCA no words is no talk: the wheel
+			// stayed away and took no clicks)
+			this.dialogQuestionText = List.of();
+		}
 	}
 
 	/**

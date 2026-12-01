@@ -48,6 +48,7 @@ public final class Unstick {
 	public static final class State {
 		@Nullable Vec3 from;
 		int still;
+		final WayClear.State way = new WayClear.State();
 
 		void reset() {
 			this.from = null;
@@ -56,6 +57,13 @@ public final class Unstick {
 	}
 
 	private Unstick() {
+	}
+
+	/** From the start of {@link PathNavigation#tick}, path walked out or not: one that gives out short of its end is opened on ({@link WayClear}). */
+	public static void shortOf(Mob mob, PathNavigation nav, State s, double speed, int reach) {
+		if ((mob instanceof Villager || mob instanceof Folk) && mob.level() instanceof ServerLevel level) {
+			WayClear.tick(level, mob, nav, s.way, speed, reach);
+		}
 	}
 
 	/** From the end of {@link PathNavigation#tick}. */
@@ -202,6 +210,7 @@ public final class Unstick {
 	private static final java.util.Map<java.util.UUID, Still> STILLS = new java.util.HashMap<>();
 
 	public static void register() {
+		WayClear.register();
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(Unstick::watch);
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> STILLS.clear());
 	}

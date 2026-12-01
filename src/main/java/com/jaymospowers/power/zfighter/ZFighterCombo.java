@@ -332,6 +332,15 @@ public final class ZFighterCombo {
 		}
 
 		@Override
+		public void cancelled(ServerPlayer player) {
+			Clash clash = CLASH.get(player.getUUID());
+			if (clash != null) {
+				clash.until = Long.MIN_VALUE;
+				clashTick(player);
+			}
+		}
+
+		@Override
 		public void reach(ServerPlayer player) {
 			clashReach(player);
 		}
@@ -466,7 +475,7 @@ public final class ZFighterCombo {
 
 	/**
 	 * From {@code ComboClashCompat}: his blow turned held, {@code left} ticks before it lands (its wind-up already made
-	 * longer). A Verdant's limb goes out to the foe; anyone else puts ki behind it. The move starts over, slower, for everyone.
+	 * longer). A Verdant's limb goes out to the foe; anyone else puts ki behind it.
 	 */
 	public static void clashHeld(ServerPlayer player, int left) {
 		Clash clash = CLASH.get(player.getUUID());
@@ -490,11 +499,6 @@ public final class ZFighterCombo {
 			level.sendParticles(ZFighterPower.dust(live), true, false, at.x, at.y, at.z, 14, 0.4, 0.6, 0.4, 0.05);
 			level.playSound(null, at.x, at.y, at.z, SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 0.4F, 1.6F);
 		}
-		// the same move again, drawn slower: the wind-up is longer now
-		int ticks = Math.max(MIN_STEP_TICKS, 2 * left);
-		clash.serial = clash.serial + 1 & 0x7FFF;
-		clash.until = level.getGameTime() + ticks;
-		player.setAttached(MOVE, clash.serial << 16 | Math.min(255, ticks) << 8 | clash.move);
 	}
 
 	/**
@@ -549,7 +553,7 @@ public final class ZFighterCombo {
 	/** Every tick: a blow of Combo Clash's string that's done stops being drawn (the cycle keeps its place). */
 	private static void clashTick(ServerPlayer player) {
 		Clash clash = CLASH.get(player.getUUID());
-		if (clash != null && clash.move >= 0 && player.level().getGameTime() > clash.until && !running(player)) {
+		if (clash != null && clash.move >= 0 && player.level().getGameTime() - com.jaymospowers.combat.HeavyHold.delay(player, 0.0F) > clash.until && !running(player)) {
 			clash.move = -1;
 			clash.limb = -1;
 			player.removeAttached(MOVE);
@@ -589,9 +593,12 @@ public final class ZFighterCombo {
 				com.jaymospowers.core.trials.PowerTrials.count(player, "zfighter.finisher", 1);
 			}
 			if (move == DRAGON_FIST) {
-				// up off the rising fist (Combo Clash's own throw is a low one)
-				com.jaymospowers.compat.ComboClashCompat.knock(target,
-					v -> new Vec3(v.x * CLASH_DRAGON_ALONG, Math.max(v.y, CLASH_DRAGON_LIFT), v.z * CLASH_DRAGON_ALONG));
+				// (Andy, 2026-11-29: the 4th blow throws no one) only a held one lifts it, and the heavy's throw carries
+				// it back from there (ComboClashCompat#landed)
+				if (com.jaymospowers.compat.ComboClashCompat.held(player)) {
+					com.jaymospowers.compat.ComboClashCompat.knock(target,
+						v -> new Vec3(v.x * CLASH_DRAGON_ALONG, Math.max(v.y, CLASH_DRAGON_LIFT), v.z * CLASH_DRAGON_ALONG));
+				}
 				level.sendParticles(ZFighterPower.dust(live), true, false, at.x, at.y + 0.8, at.z, 20, 0.15, 1.0, 0.15, 0.05);
 			}
 			level.sendParticles(ZFighterPower.dust(live), true, false, at.x, at.y, at.z, 16 + 4 * tier, 0.3, 0.3, 0.3, 0.2);

@@ -102,6 +102,10 @@ public final class Barbarians {
 			if (folk.getRandom().nextInt(CAP_ONE_IN) == 0) {
 				folk.setItemSlot(EquipmentSlot.HEAD, dyed(Items.LEATHER_HELMET, DARK_FUR));
 			}
+			if (com.jaymoskingdoms.seas.Mohknee.on(faction.seat().getX(), faction.seat().getZ())) {
+				// (a Mohknee tribe's red iron, RedIronstone)
+				RedIronstone.arm(folk, false);
+			}
 			folk.setCustomName(Component.translatable("entity.jaymoskingdoms.barbarian_of", faction.name()));
 		}));
 		Folk.defineRole(new Folk.Role(Folk.CHIEF, "chief", true, true, BossEvent.BossBarColor.RED, (folk, faction) -> {
@@ -115,6 +119,10 @@ public final class Barbarians {
 			folk.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.CHAINMAIL_CHESTPLATE));
 			folk.setItemSlot(EquipmentSlot.LEGS, dyed(Items.LEATHER_LEGGINGS, faction.color().getTextureDiffuseColor() & 0xFFFFFF));
 			folk.setItemSlot(EquipmentSlot.FEET, dyed(Items.LEATHER_BOOTS, DARK_FUR));
+			if (com.jaymoskingdoms.seas.Mohknee.on(faction.seat().getX(), faction.seat().getZ())) {
+				// (a Mohknee chief's red iron axe and plate, RedIronstone)
+				RedIronstone.arm(folk, true);
+			}
 			// (0.5.9) a chief goes by his own name (Slavic or Norse, now and then with a byname), the same every time
 			folk.setCustomName(Component.literal(Names.chief(folk.getUUID().getLeastSignificantBits() ^ faction.id())));
 		}));
@@ -218,6 +226,10 @@ public final class Barbarians {
 		}
 		if (isCampVillager(target)) {
 			// (0.7.148) a camp's MCA villager: one of their own
+			return false;
+		}
+		if (MohkneeBands.ofBand(camp, target)) {
+			// (the pillager band living with this camp: one of their own, MohkneeBands)
 			return false;
 		}
 		// (and illagers: the camps' old feud)

@@ -92,6 +92,10 @@ final class BodyMenuScreen extends Screen {
 	public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
 		if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
 			onClose();
+			if (BodyMenuClient.again(entity) && rows.stream().anyMatch(row -> row.id().equals(BodyMenu.SEARCH))) {
+				// (the second of a double tap, the menu already up from the first)
+				BodyMenuClient.loot(entity);
+			}
 			return true;
 		}
 		int i = rowAt(event.x(), event.y());

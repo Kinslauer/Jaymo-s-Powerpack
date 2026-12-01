@@ -328,6 +328,15 @@ final class SkillScreen extends Screen {
 			if (tierShown(player)) {
 				x = foot(x, fy, 80, Component.translatable("gui.jaymoskingdoms.tier.button"), b -> this.minecraft.gui.setScreen(new TierScreen(this)));
 			}
+			// a blood that sees in the dark can switch its grey screen off, on the Attributes tab
+			if (stats && com.jaymoskingdoms.Darkvision.has(player)) {
+				int w = 100;
+				DarkvisionSetting.refresh(footButton(x, fy, w, DarkvisionSetting.label(), b -> {
+					DarkvisionSetting.flip();
+					DarkvisionSetting.refresh(b);
+				}));
+				x -= w + 4;
+			}
 			if (onWeb()) {
 				// (0.7.361) Valor's page, once your Valor has woken
 				if (valorShown(player)) {
@@ -341,8 +350,12 @@ final class SkillScreen extends Screen {
 
 	/** A button along the foot whose right edge is {@code right}; returns where the next one's right edge goes. */
 	private int foot(int right, int y, int w, Component label, Button.OnPress press) {
-		addRenderableWidget(FlatButton.builder(label, press).bounds(right - w, y, w, 16).build());
+		footButton(right, y, w, label, press);
 		return right - w - 4;
+	}
+
+	private Button footButton(int right, int y, int w, Component label, Button.OnPress press) {
+		return addRenderableWidget(FlatButton.builder(label, press).bounds(right - w, y, w, 16).build());
 	}
 
 	/** The tab shown: 0 the web, 1 Attributes, 2 Jobs & Standing, 3 the class's tree. */
@@ -959,7 +972,7 @@ final class SkillScreen extends Screen {
 			for (int i = 0; i < Forms.BELT_SLOTS; i++) {
 				Forms.Form form = Forms.get(book.belt().get(i));
 				int ry = ay + ARTS_HEAD + i * ARTS_ROW;
-				graphics.text(this.font, String.valueOf(i + 1), tx, ry, form == null ? Ui.HINT : Ui.GOLD);
+				graphics.text(this.font, "-", tx, ry, form == null ? Ui.HINT : Ui.GOLD);
 				Ui.line(graphics, this.font, form == null ? Component.translatable("gui.jaymoskingdoms.skills.web.arts.bare")
 					: Component.empty().append(form.name()).append("  " + book.rank(form.id())), tx + 9, ry, tw - 9,
 					form == null ? Ui.HINT : ready.contains(form.id()) ? Ui.TEXT : Ui.DIM);
@@ -1053,6 +1066,12 @@ final class SkillScreen extends Screen {
 			if (com.jaymoskingdoms.Heritage.is(player, com.jaymoskingdoms.Heritage.Kind.VERDANT)) {
 				// (Andy, 2026-11-23) and a Verdant's push-button regrowth
 				text.add(Component.translatable("gui.jaymoskingdoms.skills.blood.verdant").withColor(Ui.GOLD));
+			}
+			if (kit != null && kit.move() != com.jaymoskingdoms.HeritageKits.Move.NONE) {
+				String upKey = "gui.jaymoskingdoms.skills.blood.upgrade." + kit.move().key();
+				if (net.minecraft.locale.Language.getInstance().has(upKey)) {
+					text.add(Component.translatable(upKey).withColor(Ui.GOLD));
+				}
 			}
 		}
 		Component cost = Component.translatable("gui.jaymoskingdoms.skills.cost", perk.cost);

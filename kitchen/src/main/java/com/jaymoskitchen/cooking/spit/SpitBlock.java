@@ -164,14 +164,29 @@ public class SpitBlock extends BaseEntityBlock {
 				corpse.restore(data);
 				java.util.List<ItemStack> drops = new java.util.ArrayList<>();
 				for (ItemStack drop : corpse.butcheredDrops()) {
-					Item cooked = cookedOf(drop.getItem());
-					drops.add(cooked == null ? drop : new ItemStack(cooked, drop.getCount()));
+					drops.add(drop.has(net.minecraft.core.component.DataComponents.FOOD) ? cooked(drop, server) : drop);
 				}
 				return drops;
 			}
 		}
-		Item cooked = cookedOf(stack.getItem());
-		return java.util.List.of(cooked == null ? stack : new ItemStack(cooked, stack.getCount()));
+		return java.util.List.of(cooked(stack, server));
+	}
+
+	/** {@code stack} cooked: its own cooked counterpart, else what a campfire would make of it, else as it is. */
+	private static ItemStack cooked(ItemStack stack, ServerLevel server) {
+		Item item = cookedOf(stack.getItem());
+		if (item != null) {
+			return new ItemStack(item, stack.getCount());
+		}
+		var input = new net.minecraft.world.item.crafting.SingleRecipeInput(stack.copyWithCount(1));
+		for (var type : List.of(net.minecraft.world.item.crafting.RecipeType.CAMPFIRE_COOKING, net.minecraft.world.item.crafting.RecipeType.SMOKING,
+				net.minecraft.world.item.crafting.RecipeType.SMELTING)) {
+			ItemStack done = server.recipeAccess().getRecipeFor(type, input, server).map(recipe -> recipe.value().assemble(input)).orElse(ItemStack.EMPTY);
+			if (!done.isEmpty()) {
+				return done.copyWithCount(stack.getCount());
+			}
+		}
+		return stack;
 	}
 
 	private static @Nullable Item cookedOf(Item item) {

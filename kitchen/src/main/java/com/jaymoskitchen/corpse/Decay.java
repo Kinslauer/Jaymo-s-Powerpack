@@ -4,7 +4,7 @@ import net.minecraft.util.Mth;
 
 /**
  * How a body weathers while it lies ({@link Wear}), worked out on the server a few times a second. Fire blackens and
- * then greys it to ash while shrinking it, leaving a small ashen body at {@link CorpseEntity#burnEnd}. Rot, over the time
+ * then greys it to ash while flattening it, leaving a flat ashen body at {@link CorpseEntity#burnEnd}. Rot, over the time
  * it has before it rots away (or, for the dead that get up, before they do): the joints lock (rigor), the body goes grey,
  * patches darken, the patches fall away to bone (outer flesh first), and it sinks slowly into the ground.
  */
@@ -16,7 +16,7 @@ final class Decay {
 		SINK_FROM = 0.6F, SINK_TO = 1.0F;
 	/** The dead that get up never rot to bone, only this share of the way. */
 	static final float RISER_SHARE = 0.75F;
-	/** Shares of a burn at which the char finishes, the ash-grey wash starts, and shrinking starts. */
+	/** Shares of a burn at which the char finishes, the ash-grey wash starts, and flattening starts. */
 	static final float CHAR_TO = 0.6F, ASHEN_FROM = 0.62F, SHRINK_FROM = 0.3F;
 
 	private Decay() {
@@ -30,7 +30,7 @@ final class Decay {
 		return Math.min(Wear.LEVELS, 1 + (int) (Mth.clamp((at - from) / (to - from), 0.0F, 1.0F) * (Wear.LEVELS - 0.001F)));
 	}
 
-	/** How far to shrink a body at this share of its burn. */
+	/** How far to flatten a body at this share of its burn. */
 	static float shrink(float burn) {
 		return Mth.clamp((burn - SHRINK_FROM) / (1.0F - SHRINK_FROM), 0.0F, 1.0F);
 	}

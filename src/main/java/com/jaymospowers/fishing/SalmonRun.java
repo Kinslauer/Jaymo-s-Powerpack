@@ -25,10 +25,12 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.animal.fish.AbstractFish;
 import net.minecraft.world.entity.animal.fish.Salmon;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -41,7 +43,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * The salmon run (Andy's nature picks, 2026-11-26: "YES" to salmon swimming upriver in autumn; his note: "they should
- * deteriorate in the water after spawning like they do irl"). Vanilla salmon, nothing about the fish itself changed.
+ * deteriorate in the water after spawning like they do irl"). Vanilla's salmon and the seven of
+ * the salmon family ({@link Species#runs}), nothing about the fish themselves changed.
  * Living things' three rules:
  * <ul>
  * <li><b>Sympathy</b>: in autumn every grown salmon in a river swims against the flow ({@link RiverRun} says which way
@@ -84,6 +87,8 @@ public final class SalmonRun {
 	static final double SCHOOL_NEAR = 24.0, SCHOOL_FAR = 56.0;
 	/** Spring: the most young one bed sends down, and how near a player must be for it (blocks). */
 	static final int FRY_MOST = 8;
+	/** A young one of the family is this share of its kind's least weight. */
+	static final float FRY_WEIGHT = 0.5F;
 	static final double SPRING_NEAR = 64.0;
 	/** Spring banks: tries per salmon that died at the bed, at most, and how far round the bed (blocks). */
 	static final int BANK_PER_DEAD = 2, BANK_MOST = 30, BANK_RADIUS = 7;
@@ -123,8 +128,8 @@ public final class SalmonRun {
 	public static final AttachmentType<Map<String, Reach>> REACHES = AttachmentRegistry.create(JaymosPowers.id("salmon_reaches"),
 		b -> b.persistent(Codec.unboundedMap(Codec.STRING, Reach.CODEC).xmap(HashMap::new, m -> m)).initializer(HashMap::new));
 
-	private static final Set<Salmon> SALMON = Collections.newSetFromMap(new WeakHashMap<>());
-	private static final Map<Salmon, Long> LEAPT = new WeakHashMap<>();
+	private static final Set<AbstractFish> SALMON = Collections.newSetFromMap(new WeakHashMap<>());
+	private static final Map<AbstractFish, Long> LEAPT = new WeakHashMap<>();
 	private static final Map<ServerPlayer, Long> SCHOOLED = new WeakHashMap<>();
 
 	private SalmonRun() {
@@ -132,13 +137,13 @@ public final class SalmonRun {
 
 	static void init() {
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
-			if (entity instanceof Salmon s) {
+			if (entity instanceof AbstractFish s && salmon(s)) {
 				SALMON.add(s);
 			}
 		});
 		ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> SALMON.remove(entity));
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
-			if (entity instanceof Salmon s && s.hasAttached(SPENT) && s.level() instanceof ServerLevel level) {
+			if (entity instanceof AbstractFish s && salmon(s) && s.hasAttached(SPENT) && s.level() instanceof ServerLevel level) {
 				BlockPos at = s.blockPosition();
 				Reach r = reach(level, at);
 				put(level, at, new Reach(r.stock, r.brought, r.spawned, r.dead + 1, r.bed == 0L ? at.asLong() : r.bed, r.season));
@@ -147,8 +152,44 @@ public final class SalmonRun {
 		ServerTickEvents.END_SERVER_TICK.register(SalmonRun::tick);
 	}
 
+	/** {@code fish} is a salmon: vanilla's, or one of the salmon family. */
+	static boolean salmon(AbstractFish fish) {
+		return fish instanceof Salmon || fish instanceof WildFish w && w.species().runs();
+	}
+
+	/** Too young to run: a small vanilla salmon, or one of ours under its kind's least weight, as its bed sent it out. */
+	private static boolean young(AbstractFish s) {
+		return s instanceof Salmon v ? v.getVariant() == Salmon.Variant.SMALL : s instanceof WildFish w && w.weight() < w.species().kgMin;
+	}
+
+	/** A kind of salmon for the water at {@code at}: vanilla's, or one of the family that lives there. */
+	private static EntityType<?> kindAt(ServerLevel level, BlockPos at, RandomSource random) {
+		java.util.List<EntityType<?>> kinds = new java.util.ArrayList<>();
+		kinds.add(EntityTypes.SALMON);
+		for (Species sp : Species.values()) {
+			if (sp.runs() && sp.livesIn(level.getBiome(at))) {
+				kinds.add(FishSpecies.type(sp));
+			}
+		}
+		return kinds.get(random.nextInt(kinds.size()));
+	}
+
+	private static @org.jspecify.annotations.Nullable AbstractFish create(ServerLevel level, EntityType<?> kind) {
+		return kind.create(level, EntitySpawnReason.NATURAL) instanceof AbstractFish fish ? fish : null;
+	}
+
+	/** How big {@code fish} is: a bed's young, or one of the run. */
+	private static void size(AbstractFish fish, boolean young, RandomSource random) {
+		if (fish instanceof Salmon) {
+			fish.setComponent(DataComponents.SALMON_SIZE, young ? Salmon.Variant.SMALL
+				: random.nextInt(4) == 0 ? Salmon.Variant.LARGE : Salmon.Variant.MEDIUM);
+		} else if (young && fish instanceof WildFish w) {
+			w.setWeight(w.species().kgMin * FRY_WEIGHT);
+		}
+	}
+
 	/** Whether {@code s} has spawned and is wearing out (the bears and fishers of later patches can read this). */
-	public static boolean spent(Salmon s) {
+	public static boolean spent(AbstractFish s) {
 		return s.hasAttached(SPENT);
 	}
 
@@ -161,9 +202,9 @@ public final class SalmonRun {
 		if (season < 0) {
 			return;
 		}
-		for (Salmon s : SALMON.toArray(Salmon[]::new)) {
+		for (AbstractFish s : SALMON.toArray(AbstractFish[]::new)) {
 			if (s.isAlive() && s.isInWater() && s.level() instanceof ServerLevel level) {
-				salmon(level, s, season);
+				steer(level, s, season);
 			}
 		}
 		if (server.getTickCount() % 200 == 0) {
@@ -176,7 +217,7 @@ public final class SalmonRun {
 	}
 
 	/** One salmon's step: spent ones wear out, grown ones run in autumn, young ones drift down in spring. */
-	private static void salmon(ServerLevel level, Salmon s, int season) {
+	private static void steer(ServerLevel level, AbstractFish s, int season) {
 		long now = level.getGameTime();
 		BlockPos at = s.blockPosition();
 		Long spentAt = s.getAttached(SPENT);
@@ -186,7 +227,7 @@ public final class SalmonRun {
 			s.setDeltaMovement(s.getDeltaMovement().add(down.x * SPENT_DRIFT, 0.0, down.z * SPENT_DRIFT));
 			return;
 		}
-		boolean young = s.getVariant() == Salmon.Variant.SMALL;
+		boolean young = young(s);
 		if (young) {
 			if (season == SPRING) {
 				Vec3 down = RiverRun.downstream(level, at);
@@ -229,7 +270,7 @@ public final class SalmonRun {
 	}
 
 	/** At a step: it leaps up the fall, and makes it or drops back. */
-	private static void leap(ServerLevel level, Salmon s, Vec3 down) {
+	private static void leap(ServerLevel level, AbstractFish s, Vec3 down) {
 		LEAPT.put(s, level.getGameTime());
 		boolean makes = level.getRandom().nextFloat() < LEAP_MAKE;
 		double up = makes ? LEAP_UP : LEAP_UP * LEAP_SHORT;
@@ -254,7 +295,7 @@ public final class SalmonRun {
 	}
 
 	/** {@code s} has spawned here (or the run's over and it never did): it's spent from now on. */
-	private static void spend(ServerLevel level, Salmon s, boolean spawned) {
+	private static void spend(ServerLevel level, AbstractFish s, boolean spawned) {
 		s.setAttached(SPENT, level.getGameTime());
 		s.removeAttached(RAN_FROM);
 		AttributeInstance speed = s.getAttribute(Attributes.MOVEMENT_SPEED);
@@ -271,7 +312,7 @@ public final class SalmonRun {
 	}
 
 	/** A spent salmon wears out: a third of its health gone each third of {@link #SPENT_TICKS}, till it dies. */
-	private static void wearOut(ServerLevel level, Salmon s, long since) {
+	private static void wearOut(ServerLevel level, AbstractFish s, long since) {
 		long third = SPENT_TICKS / 3;
 		if (since > 0 && since % third < STEER_EVERY) {
 			s.hurtServer(level, level.damageSources().starve(), s.getMaxHealth() / 3.0F + 0.01F);
@@ -307,15 +348,15 @@ public final class SalmonRun {
 			return;
 		}
 		net.minecraft.world.phys.AABB round = p.getBoundingBox().inflate(FISHER_RANGE);
-		java.util.List<Salmon> run = level.getEntitiesOfClass(Salmon.class, round, s -> s.isAlive() && s.hasAttached(RAN_FROM));
+		java.util.List<AbstractFish> run = level.getEntitiesOfClass(AbstractFish.class, round, s -> s.isAlive() && s.hasAttached(RAN_FROM));
 		if (run.isEmpty()) {
 			return;
 		}
 		for (net.minecraft.world.entity.npc.villager.Villager v : level.getEntitiesOfClass(net.minecraft.world.entity.npc.villager.Villager.class, round,
 			v -> Fishermen.is(v) && v.isAlive() && !v.isSleeping() && !v.isPassenger())) {
-			Salmon near = null;
+			AbstractFish near = null;
 			double best = Double.MAX_VALUE;
-			for (Salmon s : run) {
+			for (AbstractFish s : run) {
 				double d = s.distanceToSqr(v);
 				if (d < best) {
 					best = d;
@@ -330,8 +371,8 @@ public final class SalmonRun {
 				continue;
 			}
 			v.getLookControl().setLookAt(near);
-			Salmon caught = near;
-			int school = level.getEntitiesOfClass(Salmon.class, near.getBoundingBox().inflate(8.0), s -> s.isAlive() && s.hasAttached(RAN_FROM)).size();
+			AbstractFish caught = near;
+			int school = level.getEntitiesOfClass(AbstractFish.class, near.getBoundingBox().inflate(8.0), s -> s.isAlive() && s.hasAttached(RAN_FROM)).size();
 			if (school > FISHER_LEAVES && level.getRandom().nextFloat() < FISHER_TAKES) {
 				v.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 				level.sendParticles(ParticleTypes.SPLASH, caught.getX(), caught.getY() + 0.4, caught.getZ(), 14, 0.3, 0.1, 0.3, 0.1);
@@ -396,11 +437,11 @@ public final class SalmonRun {
 			}
 			RandomSource random = level.getRandom();
 			for (int i = 0; i < Math.min(r.spawned, FRY_MOST); i++) {
-				Salmon fry = EntityTypes.SALMON.create(level, EntitySpawnReason.NATURAL);
+				AbstractFish fry = create(level, kindAt(level, bed, random));
 				if (fry != null) {
 					fry.snapTo(bed.getX() + 0.5 + random.nextGaussian(), bed.getY() + 0.3, bed.getZ() + 0.5 + random.nextGaussian(),
 						random.nextFloat() * 360.0F, 0.0F);
-					fry.setComponent(DataComponents.SALMON_SIZE, Salmon.Variant.SMALL);
+					size(fry, true, random);
 					if (level.getBlockState(fry.blockPosition()).getFluidState().isEmpty()) {
 						continue;
 					}
@@ -445,7 +486,7 @@ public final class SalmonRun {
 			|| !level.getBlockState(at.above()).getFluidState().isSource()) {
 			return;
 		}
-		if (level.getEntitiesOfClass(Salmon.class, new net.minecraft.world.phys.AABB(at).inflate(32.0)).size() >= CROWD) {
+		if (level.getEntitiesOfClass(AbstractFish.class, new net.minecraft.world.phys.AABB(at).inflate(32.0), SalmonRun::salmon).size() >= CROWD) {
 			return;
 		}
 		Reach r = reach(level, at);
@@ -454,14 +495,15 @@ public final class SalmonRun {
 			return;
 		}
 		int made = 0;
+		EntityType<?> kind = kindAt(level, at, random);
 		for (int i = 0; i < n; i++) {
-			Salmon s = EntityTypes.SALMON.create(level, EntitySpawnReason.NATURAL);
+			AbstractFish s = create(level, kind);
 			if (s == null) {
 				continue;
 			}
 			s.snapTo(at.getX() + 0.5 + random.nextGaussian() * 0.8, at.getY() + 0.2, at.getZ() + 0.5 + random.nextGaussian() * 0.8,
 				random.nextFloat() * 360.0F, 0.0F);
-			s.setComponent(DataComponents.SALMON_SIZE, random.nextInt(4) == 0 ? Salmon.Variant.LARGE : Salmon.Variant.MEDIUM);
+			size(s, false, random);
 			if (level.getBlockState(s.blockPosition()).getFluidState().isEmpty()) {
 				continue;
 			}

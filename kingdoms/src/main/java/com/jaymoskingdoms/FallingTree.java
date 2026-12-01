@@ -264,6 +264,13 @@ public final class FallingTree extends Entity {
 	private final Map<Piece, Integer> chops = new HashMap<>();
 	/** The last tick anything stirred it (it came down, someone pushed it or took an axe to it): it settles {@link #SETTLE_AFTER} after. */
 	private int stirredAt;
+	/** Alight ({@link BurningTrees}), and how long (ticks) it has burnt on the ground. Saved. */
+	private boolean burning;
+	private int burnt;
+	/** It burns this long on the ground (ticks), charring in this many steps, then lies as coal. */
+	static final int BURNS = 600, CHAR_STEPS = 4;
+	/** Alight: how many of its blocks flame, and how often (ticks) they do, leaves go, it lights what's beside it and it crackles. */
+	static final int FLAMES = 10, FLAME_TICKS = 3, LEAF_BURN_TICKS = 20, CATCH_TICKS = 30, CRACKLE_TICKS = 50;
 	/** (0.7.588) What its bounding box was last worked out from. */
 	private @Nullable List<Piece> boxPieces;
 	private float boxLean = Float.NaN, boxHeading = Float.NaN;
@@ -318,6 +325,84 @@ public final class FallingTree extends Entity {
 		return tree;
 	}
 
+	/** Set alight: it burns as it falls, and on the ground until it's coal. */
+	void ignite() {
+		this.burning = true;
+		BurningTrees.alight(this, true);
+	}
+
+	private void putOut() {
+		this.burning = false;
+		BurningTrees.alight(this, false);
+	}
+
+	/**
+	 * Alight for a tick: flames and smoke along it, its leaves going in silence; on the ground its logs char step by step
+	 * until it's all coal, and then it settles into blocks at its next look ({@link #rest}). Rain or water puts it out.
+	 */
+	private void burn(ServerLevel level) {
+		List<Piece> pieces = this.pieces();
+		Quaternionf turn = turn(this.lean(), this.heading());
+		BlockPos middle = BlockPos.containing(this.where(pieces.get(pieces.size() / 2), turn));
+		if (level.isRainingAt(middle.above()) || level.getFluidState(middle).is(FluidTags.WATER)) {
+			level.playSound(null, middle, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.6F, 0.8F);
+			this.putOut();
+			return;
+		}
+		var random = level.getRandom();
+		if (this.tickCount % FLAME_TICKS == 0) {
+			for (int i = 0; i < FLAMES; i++) {
+				Vec3 at = this.where(pieces.get(random.nextInt(pieces.size())), turn);
+				level.sendParticles(i % 4 == 0 ? ParticleTypes.LARGE_SMOKE : ParticleTypes.FLAME, at.x, at.y + 0.4, at.z, 2, 0.35, 0.3, 0.35, 0.01);
+			}
+		}
+		if (this.tickCount % CRACKLE_TICKS == 0) {
+			level.playSound(null, middle, SoundEvents.FIRE_AMBIENT, SoundSource.BLOCKS, 0.8F, 0.8F + random.nextFloat() * 0.3F);
+		}
+		if (!this.down) {
+			return;
+		}
+		this.burnt++;
+		boolean done = this.burnt >= BURNS;
+		boolean step = done || this.burnt % (BURNS / CHAR_STEPS) == 0;
+		boolean leaves = done || this.burnt % LEAF_BURN_TICKS == 0;
+		if (step || leaves) {
+			List<Piece> left = new ArrayList<>(pieces.size());
+			boolean changed = false;
+			for (Piece p : pieces) {
+				BlockState state = p.blockState();
+				if (!state.is(BlockTags.LOGS)) {
+					if (leaves && (done || random.nextInt(4) == 0)) {
+						changed = true;
+						continue;
+					}
+				} else if (step && !state.is(CharredLog.BLOCK) && (done || random.nextInt(CHAR_STEPS) == 0)) {
+					left.add(new Piece(Block.getId(CharredLog.of(state)), p.x(), p.y(), p.z()));
+					changed = true;
+					continue;
+				}
+				left.add(p);
+			}
+			if (changed) {
+				// (strokes are kept by piece, and the charred are new ones)
+				this.chops.keySet().retainAll(left);
+				this.setAttached(PIECES, List.copyOf(left));
+			}
+		}
+		if (done) {
+			this.putOut();
+			this.stirredAt = this.tickCount - SETTLE_AFTER;
+			return;
+		}
+		if (this.burnt % CATCH_TICKS == 0) {
+			BlockPos at = BlockPos.containing(this.where(pieces.get(random.nextInt(pieces.size())), turn))
+				.offset(random.nextInt(3) - 1, random.nextInt(2), random.nextInt(3) - 1);
+			if (level.canSpreadFireAround(at) && level.getBlockState(at).isAir() && Blocks.FIRE.defaultBlockState().canSurvive(level, at)) {
+				level.setBlockAndUpdate(at, net.minecraft.world.level.block.BaseFireBlock.getState(level, at));
+			}
+		}
+	}
+
 	/** A player caused its fall after all (a tree they felled with another mod knocked it over: FelledCompat). */
 	void markByPlayer() {
 		this.byPlayer = true;
@@ -353,11 +438,12 @@ public final class FallingTree extends Entity {
 	 * and crash as any falling tree does. Null if nothing was there.
 	 */
 	static @Nullable FallingTree drop(ServerLevel level, BlockPos foot, List<BlockPos> logs, List<BlockPos> leaves, float heading, float tumble) {
+		BlockState wood = level.getBlockState(foot);
 		FallingTree tree = loose(level, foot, logs, leaves, Vec3.ZERO, heading, tumble);
 		if (tree != null) {
 			// (it falls at once, and lands on the first thing under it: there's no hole of its own to clear)
 			hurl(tree, Vec3.ZERO, tumble, null);
-			level.playSound(null, foot, SoundEvents.WOOD_BREAK, SoundSource.BLOCKS, 1.4F, 0.5F);
+			FallSounds.givingWay(level, Vec3.atCenterOf(foot), wood, logs.size(), tree.isOnFire());
 		}
 		return tree;
 	}
@@ -459,7 +545,7 @@ public final class FallingTree extends Entity {
 		for (BlockPos log : logs) {
 			for (Direction d : Direction.values()) {
 				BlockPos p = log.relative(d);
-				if (level.getBlockState(p).is(BlockTags.BEEHIVES)) {
+				if (Loaded.made(level, p) && level.getBlockState(p).is(BlockTags.BEEHIVES)) {
 					found.add(p.immutable());
 				}
 			}
@@ -530,6 +616,14 @@ public final class FallingTree extends Entity {
 		if (pieces.isEmpty()) {
 			this.discard();
 			return;
+		}
+		if (this.burning) {
+			this.burn(level);
+			pieces = this.pieces();
+			if (pieces.isEmpty()) {
+				this.discard();
+				return;
+			}
 		}
 		if (this.held) {
 			// (0.7.588) let go of (its giant gone): it falls from where it was held
@@ -704,6 +798,12 @@ public final class FallingTree extends Entity {
 		for (SettledTrees.Log log : settled.logs()) {
 			if (log.placed() == null) {
 				kept.add(log.piece());
+			} else if (level.getBlockState(log.pos()).is(CharredLog.BLOCK) && !log.placed().is(CharredLog.BLOCK)) {
+				// (burnt where it lay since)
+				level.setBlock(log.pos(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+				Piece was = log.piece();
+				kept.add(new Piece(Block.getId(CharredLog.of(was.blockState())), was.x(), was.y(), was.z()));
+				seen = true;
 			} else if (level.getBlockState(log.pos()) == log.placed()) {
 				level.setBlock(log.pos(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
 				kept.add(log.piece());
@@ -1176,13 +1276,16 @@ public final class FallingTree extends Entity {
 		Vec3 middle = Vec3.ZERO;
 		int count = 0;
 		List<Vec3> wood = new ArrayList<>();
-		BlockState leaf = null;
+		BlockState leaf = null, woodState = null;
 		for (Piece p : pieces) {
 			if (!p.blockState().is(BlockTags.LOGS)) {
 				if (leaf == null && p.blockState().getBlock() instanceof LeavesBlock) {
 					leaf = p.blockState();
 				}
 				continue;
+			}
+			if (woodState == null) {
+				woodState = p.blockState();
 			}
 			Vec3 at = this.where(p, turn);
 			wood.add(at);
@@ -1193,8 +1296,8 @@ public final class FallingTree extends Entity {
 		Felling.landed(level, wood, leaf);
 		if (count > 0) {
 			middle = middle.scale(1.0 / count);
-			level.playSound(null, middle.x, middle.y, middle.z, SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, SoundSource.BLOCKS, 1.2F, 0.5F);
-			level.playSound(null, middle.x, middle.y, middle.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 0.4F, 1.7F);
+			// its crash by its wood, how much of it, and how fast its tip came down (FallSounds)
+			FallSounds.crash(level, middle, woodState, count, this.landFlat + this.landTurning * this.reach, leaf != null, this.burning || this.isOnFire());
 			level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, middle.x, middle.y, middle.z, 6, 1.5, 0.2, 1.5, 0.01);
 		}
 		this.splash(level, pieces, turn);
@@ -1665,6 +1768,10 @@ public final class FallingTree extends Entity {
 		tree.entityData.set(LEAN, this.lean());
 		tree.leanO = this.lean();
 		tree.reach = this.reach;
+		if (this.burning) {
+			tree.burnt = this.burnt;
+			tree.ignite();
+		}
 		if (free) {
 			tree.flying = true;
 			tree.flown = FLY_CLEAR + 1;
@@ -1805,6 +1912,10 @@ public final class FallingTree extends Entity {
 		this.tumble = input.getFloatOr("tumble", 0.0F);
 		this.reach = input.getFloatOr("reach", 2.0F);
 		this.byPlayer = input.getBooleanOr("by_player", false);
+		this.burnt = input.getIntOr("burnt", 0);
+		if (input.getBooleanOr("burning", false)) {
+			this.ignite();
+		}
 	}
 
 	@Override
@@ -1820,5 +1931,7 @@ public final class FallingTree extends Entity {
 		output.putFloat("tumble", this.tumble);
 		output.putFloat("reach", this.reach);
 		output.putBoolean("by_player", this.byPlayer);
+		output.putBoolean("burning", this.burning);
+		output.putInt("burnt", this.burnt);
 	}
 }

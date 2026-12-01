@@ -48,6 +48,11 @@ public final class Professions {
 	public static VillagerProfession HERBALIST;
 	/** A realm's dragon tamer ({@code dragons.RealmDragons}). */
 	public static VillagerProfession DRAGON_TAMER;
+	/**
+	 * A realm's powder maker, at its powder garrison ({@link PowderMakers}): taken on by the town once it has a garrison,
+	 * never a player's pick. Grinds black powder into the garrison and sells gunpowder (the data pack's trades).
+	 */
+	public static VillagerProfession POWDER_MAKER;
 
 	private Professions() {
 	}
@@ -83,6 +88,7 @@ public final class Professions {
 		SEXTON = Registry.register(BuiltInRegistries.VILLAGER_PROFESSION, JaymosKingdoms.id("sexton"), Sextons.profession());
 		HERBALIST = Registry.register(BuiltInRegistries.VILLAGER_PROFESSION, JaymosKingdoms.id("herbalist"), Herbalists.profession());
 		DRAGON_TAMER = register("dragon_tamer", SoundEvents.VILLAGER_WORK_LEATHERWORKER);
+		POWDER_MAKER = Registry.register(BuiltInRegistries.VILLAGER_PROFESSION, JaymosKingdoms.id("powder_maker"), PowderMakers.profession());
 	}
 
 	private static VillagerProfession register(String name, SoundEvent sound) {
@@ -144,6 +150,7 @@ public final class Professions {
 			case "jaymoskingdoms:wizard" -> "minecraft:cleric";
 			case "jaymoskingdoms:cook" -> "minecraft:butcher";
 			case "jaymoskingdoms:healer" -> "minecraft:cleric";
+			case "jaymoskingdoms:powder_maker" -> "minecraft:weaponsmith";
 			case "jaymoskingdoms:tinker" -> "minecraft:toolsmith";
 			case "jaymoskingdoms:engineer" -> "minecraft:armorer";
 			case "jaymoskingdoms:aeronaut" -> "minecraft:cartographer";

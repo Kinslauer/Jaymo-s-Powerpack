@@ -279,6 +279,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.sound.SceneMusic.register();
 		com.jaymospowers.client.compat.FreecamCompat.init();
 		com.jaymospowers.client.compat.ComboClashClient.init();
+		com.jaymospowers.client.combat.HeavyHoldClient.init();
 		FrontCamera.init();
 		AimCrosshair.init();
 		GreatHelmView.init();
@@ -342,6 +343,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		HitStopClient.init();
 		HitReactionsClient.init();
 		KillMomentClient.init();
+		PickupSettings.init();
 		com.jaymospowers.client.hud.HudArrange.register();
 		com.jaymospowers.client.backpack.BackpackClient.init();
 		com.jaymospowers.client.gear.GearClient.init();

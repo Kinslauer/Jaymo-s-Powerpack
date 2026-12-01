@@ -152,6 +152,7 @@ public final class FishingReal {
         // (0.21.64) Track B: rods, baits, lures and the rest of the tackle box
         Tackle.init();
         LooseMaggots.init();
+        OneMaggot.init();
         FishingGear.init();
         Crates.init();
         FishTackle.init();

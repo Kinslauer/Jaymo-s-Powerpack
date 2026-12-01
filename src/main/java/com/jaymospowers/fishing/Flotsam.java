@@ -73,7 +73,7 @@ public final class Flotsam {
         double x = cx * CELL + ((h >>> 16) & 7) + 0.5 + Math.cos(angle) * DRIFT * frac;
         double z = cz * CELL + ((h >>> 24) & 7) + 0.5 + Math.sin(angle) * DRIFT * frac;
         int bx = (int)Math.floor(x), bz = (int)Math.floor(z);
-        if (!level.hasChunkAt(new BlockPos(bx, level.getMinY(), bz))) {
+        if (!com.jaymospowers.core.Loaded.made(level, bx, bz)) {
             return null;
         }
         int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz) - 1;

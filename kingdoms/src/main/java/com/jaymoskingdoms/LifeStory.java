@@ -1726,7 +1726,7 @@ public final class LifeStory {
 		// (0.7.420) nothing but rags: no kit lines at all (the aim's Journal page below still comes)
 		RAGS_ONLY = Flaws.rags(player);
 		try {
-			kit(player, start, landed, raised, cls, option, random);
+			kit(player, start, landed, raised, cls, option, roadRealm, random);
 			// (0.7.649) Andy: "everyone spawns with a journal now", whatever the start (rags, chains and all)
 			Journal.handOut(player);
 			// (0.7.503) and the medicine that road would have left them (StoryMeds: a full satchel for the sworn, none at rock bottom)
@@ -2877,16 +2877,31 @@ public final class LifeStory {
 	 * Every start's small kit, and its own few things. {@code start} is the start the story chose (its gear comes even if
 	 * the place couldn't be found), {@code landed} where they woke (its place's things).
 	 */
-	private static void kit(ServerPlayer player, Start start, Start landed, Answer raised, Classes.PlayerClass cls, String option, RandomSource random) {
+	private static void kit(ServerPlayer player, Start start, Start landed, Answer raised, Classes.PlayerClass cls, String option,
+		@Nullable Faction realm, RandomSource random) {
 		if (landed == Start.WRITTEN && WrittenStarts.bare(player)) {
 			// (a written start that says so: only what its maker put in the build, and what its tale hands over)
 			return;
 		}
 		if (start == Start.SWORN) {
-			// a realm's sworn guard: an iron helmet, a chainmail chestplate, an iron sword and a shield
-			for (Item item : List.of(Items.IRON_HELMET, Items.CHAINMAIL_CHESTPLATE, Items.IRON_SWORD, Items.SHIELD)) {
-				equip(player, new ItemStack(item));
+			// a realm's sworn guard: an iron sword and a shield, and what that realm puts on those who fight as they do
+			ItemStack shield = new ItemStack(Items.SHIELD);
+			if (realm != null && !RAGS_ONLY) {
+				ServerLevel level = Factions.level(player.level().getServer());
+				for (ItemStack piece : GuardKit.recruit(level, player, realm, recruitAs(cls))) {
+					if (Harness.slotOf(piece) != null) {
+						Harness.give(player, piece);
+					} else {
+						equip(player, piece);
+					}
+				}
+				shield = Ranks.shield(level, Outfits.heraldry(realm, level.getServer()));
+			} else {
+				equip(player, new ItemStack(Items.IRON_HELMET));
+				equip(player, new ItemStack(Items.CHAINMAIL_CHESTPLATE));
 			}
+			equip(player, new ItemStack(Items.IRON_SWORD));
+			equip(player, shield);
 		}
 		if (GEARED.contains(start) && cls != null) {
 			// (a drifter with no class yet has no class's gear)
@@ -3030,6 +3045,18 @@ public final class LifeStory {
 				give(player, arm);
 			}
 		}
+	}
+
+	/** Which of a realm's guards a sworn recruit of {@code cls} is dressed as ({@link GuardKit#recruit}); 0, one who keeps their robes. */
+	private static int recruitAs(Classes.@Nullable PlayerClass cls) {
+		return cls == null ? GuardKit.SOL : switch (cls) {
+			case WARLORD, PALADIN, RIDER -> GuardKit.KN;
+			case BRUTE, CLERIC -> GuardKit.SOL;
+			case THIEF, RANGER -> GuardKit.ARCH;
+			case MARKSMAN -> GuardKit.GUN;
+			case TINKERER, ARTIFICER -> GuardKit.MIL;
+			case MAGE, SORCERER, WARLOCK, DRUID, MONK -> 0;
+		};
 	}
 
 	/** Puts on armour (and a shield in the off hand) where that slot is free; anything else goes in the pack. */

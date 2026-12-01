@@ -113,7 +113,9 @@ public final class Exertion {
 			}
 			float drain = jumped * JUMP_DRAIN;
 			if (player.isSprinting() && !player.isPassenger() && !player.isFallFlying()) {
-				drain += SPRINT_DRAIN / 20.0F;
+				float tired = cost(player, SPRINT_DRAIN / 20.0F);
+				// (a sprint that spends the row itself has paused the regrowth this drain is weighed against)
+				Feathers.drain(player, Feathers.sprintSpending(player) ? Math.max(0.0F, tired - 1.0F / Feathers.REGEN_TICKS) : tired);
 			}
 			if (drain > 0.0F) {
 				Feathers.drain(player, cost(player, drain));

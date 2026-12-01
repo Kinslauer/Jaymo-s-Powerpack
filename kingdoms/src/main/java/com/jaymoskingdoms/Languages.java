@@ -117,7 +117,9 @@ public final class Languages {
 		// (0.7.254) thanks need no words
 		SharedHistory.THANK,
 		// (0.7.449) why they came over: they can show you
-		ComingOver.ANSWER);
+		ComingOver.ANSWER,
+		// the Elder's offer: a neck bared or a back turned says it plainly
+		NightbornBlood.YES, NightbornBlood.NO);
 	static final Set<String> SIMPLE_QUESTIONS = Set.of("root", "first", "greet", "hug", "kiss", "rock_paper_scissor");
 
 	/** Learning: what speaking a tongue takes; what each stretch among its speakers and each trade with one adds. */
@@ -281,7 +283,9 @@ public final class Languages {
 		// (an old-tongued knight speaks the common speech of old, which anyone follows: OldKnights)
 		return t == null || Dialects.old(speaker) || speaks(player, t) || (speaker instanceof Villager v && McaCompat.family(v, player))
 			// (a tongue-speaker companion by you puts it into words you know: docs/Pawn-Plan.md row G2)
-			|| Specialties.translated(player);
+			|| Specialties.translated(player)
+			// (a banded camp's barbarian has picked up the illager tongue, which this player can talk in: MohkneeBands)
+			|| MohkneeBands.heardInIllagerTongue(player, speaker);
 	}
 
 	/** (0.7.61) MCA voice lines that are words (hello, yes, no, a cheer, an angry shout) → the plain grunt heard instead without the tongue. */
@@ -436,6 +440,10 @@ public final class Languages {
 		if (Dialects.old(speaker) || Dialects.oldLine(words)) {
 			// (an old-tongued knight: the common speech of old, anyone can follow it, OldKnights)
 			return Dialects.olden(words);
+		}
+		if (MohkneeBands.heardInCampTongue(player, speaker)) {
+			// (a pillager band's illager has learned its camp's tongue, which this player speaks: MohkneeBands)
+			return words;
 		}
 		if (IllagerTongue.speaker(speaker)) {
 			// (an illager: their own tongue, learned bit by bit, IllagerTongue)

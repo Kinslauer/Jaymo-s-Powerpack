@@ -3,6 +3,7 @@ package com.jaymoskingdoms.mixin;
 import com.jaymoskingdoms.Climbing;
 import com.jaymoskingdoms.Locks;
 import com.jaymoskingdoms.Passages;
+import com.jaymoskingdoms.Sorties;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.pathfinder.Node;
@@ -19,6 +20,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * The fighting AI's ways through (patch 6): a fighter's paths climb ladders and vines ({@link Climbing}), starting where it
  * hangs when it's on one, and go through shut fence gates, and iron doors with a switch beside them, that it can open
  * ({@link Passages}); a wooden door locked against it is an iron door to its path ({@link Locks#pathType}).
+ * A person's path counts a ditch dear ({@link Sorties#ditches}).
  */
 @Mixin(WalkNodeEvaluator.class)
 abstract class WalkNodeEvaluatorMixin {
@@ -28,6 +30,7 @@ abstract class WalkNodeEvaluatorMixin {
 	@Inject(method = "getNeighbors", at = @At("RETURN"), cancellable = true)
 	private void jaymoskingdoms$climbs(Node[] neighbors, Node pos, CallbackInfoReturnable<Integer> cir) {
 		int count = cir.getReturnValueI();
+		Sorties.ditches(((NodeEvaluatorAccessor)(Object)this).jaymoskingdoms$mob(), neighbors, count, pos);
 		int more = Climbing.neighbors((WalkNodeEvaluator)(Object)this, neighbors, count, pos);
 		if (more != count) {
 			cir.setReturnValue(more);

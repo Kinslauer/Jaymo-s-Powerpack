@@ -277,6 +277,11 @@ public final class Downed {
 	/** After Downed's verdict: a player dying flat is marked to lie ({@link DownedLie#markPlayer}). */
 	static final Identifier LIE_PHASE = JaymosPowers.id("downed_lie");
 
+	/** The phase its own clicks come in, before every other mod's. */
+	public static Identifier firstPhase() {
+		return FIRST;
+	}
+
 	/** (0.20.67) The death event's phase Downed decides in (others that must see its verdict order after it). */
 	public static Identifier lastPhase() {
 		return LAST;
@@ -442,6 +447,8 @@ public final class Downed {
 			if (!(entity.level() instanceof ServerLevel level) || FINISHING.contains(entity)) {
 				return true;
 			}
+			// (gore 6) vaporized: a gib, unmade where it stands (downed or not), never downed
+			boolean vaporized = com.jaymospowers.core.Vaporize.takes(entity, source, amount, Wounds.landed(entity, source));
 			if (isDowned(entity)) {
 				// (a mob, fire, a fall, the void: they die as anyone would, body and all; no second downing)
 				// ((0.20.26) what downed them is the cause the death is rolled on, Mortality)
@@ -452,7 +459,7 @@ public final class Downed {
 				forget(entity);
 				return true;
 			}
-			if (!downable(entity) || !spared(entity, source)) {
+			if (vaporized || !downable(entity) || !spared(entity, source)) {
 				return true;
 			}
 			// (gore 4) split head to toe by a blow that wasn't killing (Dismember ends them a tick later): a gib, nothing
@@ -595,6 +602,8 @@ public final class Downed {
 		});
 		UseEntityCallback.EVENT.addPhaseOrdering(FIRST, Event.DEFAULT_PHASE);
 		UseEntityCallback.EVENT.register(FIRST, Downed::onUseEntity);
+		// bled dry: the brink and the coma ({@link BleedComa})
+		BleedComa.register();
 		// and whatever right-click on a downed mob nobody else took (Kingdoms takes a guard's weapons) does nothing: no
 		// trading with a downed villager, no saddling a downed horse
 		UseEntityCallback.EVENT.addPhaseOrdering(Event.DEFAULT_PHASE, LAST);
@@ -1041,6 +1050,7 @@ public final class Downed {
 		entity.removeAttached(TOO_HURT);
 		entity.removeTag(DOWNED_TAG);
 		entity.removeTag(REVIVE_TAG);
+		BleedComa.forget(entity);
 		if (entity instanceof Player player) {
 			GIVING_UP.remove(player.getUUID());
 			RISES.remove(player.getUUID());
@@ -1077,6 +1087,10 @@ public final class Downed {
 	/** {@code battered}: (0.15.82) false for a knock-out from standing, which was no downing. */
 	private static void getUp(ServerLevel level, LivingEntity entity, boolean battered) {
 		if (!isDowned(entity)) {
+			return;
+		}
+		// bled dry, on the brink or in the coma after: only BleedComa gets them up ({@link BleedComa})
+		if (battered && BleedComa.holds(entity)) {
 			return;
 		}
 		// (0.17.183) Kingdoms' Will: No Getting Up while a player with it stands near ({@link WillSkill#heldDown})
@@ -1122,6 +1136,10 @@ public final class Downed {
 			entity.setAttached(OUT, true);
 			return;
 		}
+		if (BleedComa.holds(entity)) {
+			// (bled dry: no fire, Bloom or knock-out's end brings them round, {@link BleedComa})
+			return;
+		}
 		boolean wasOut = passedOut(entity);
 		entity.removeAttached(OUT);
 		entity.removeAttached(KNOCKED);
@@ -1142,7 +1160,8 @@ public final class Downed {
 	 * them; the rest is as it was). True if they were down.
 	 */
 	public static boolean rouse(ServerLevel level, LivingEntity entity, float vital) {
-		if (!isDowned(entity)) {
+		if (!isDowned(entity) || BleedComa.holds(entity)) {
+			// (bled dry: salts and the like can't put the blood back, {@link BleedComa})
 			return false;
 		}
 		if (Carry.carrierOf(entity) instanceof ServerPlayer carrier) {
@@ -1358,6 +1377,17 @@ public final class Downed {
 		finish(level, entity);
 	}
 
+	/**
+	 * Bled dry and nobody brought them back in time ({@link BleedComa}): their death now, by bleeding, credited to whoever
+	 * felled them; death by cause rolls on the bleeding ({@link Mortality}).
+	 */
+	static void bledOut(ServerLevel level, LivingEntity entity) {
+		DamageSource felled = FELLED_BY.get(entity);
+		FELLED_BY.put(entity, new DamageSource(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(Bleeding.BLEEDING_DAMAGE),
+			felled == null ? null : felled.getEntity()));
+		finish(level, entity);
+	}
+
 	/** (0.20.26) No longer down, quietly (Mortality moves one left for dead before laying them out again where they wake). */
 	static void forgetQuietly(LivingEntity entity) {
 		forget(entity);
@@ -1485,8 +1515,13 @@ public final class Downed {
 			return;
 		}
 		if (player.entityTags().contains(REVIVE_TAG)) {
-			getUp(level, player);
-			return;
+			if (!BleedComa.holds(player)) {
+				getUp(level, player);
+				return;
+			}
+			// (bled dry: Kingdoms' villagers tending them count as the revive; the coma isn't theirs to end)
+			player.removeTag(REVIVE_TAG);
+			BleedComa.revive(level, null, player);
 		}
 		// (0.14.4) a knock-out over: up, or still down if they were before it
 		if (comeRound(level, player) && !isDowned(player)) {
@@ -1497,6 +1532,11 @@ public final class Downed {
 			player.addTag(DOWNED_TAG);
 		}
 		long now = level.getGameTime();
+		// bled dry: the brink (a minute for a friend to bring them back) and the coma after ({@link BleedComa})
+		boolean coma = BleedComa.tick(level, player, now);
+		if (!player.isAlive() || !isDowned(player)) {
+			return;
+		}
 		// (0.21.49) lying in a bed they struggled into, mending: never bleeding out ({@link DownedStruggle})
 		boolean resting = DownedStruggle.tick(level, player, now);
 		// (Andy, 2026-11-12) or lying still by a lit fire, which mends them till they can rise ({@link Resting#downed})
@@ -1530,6 +1570,12 @@ public final class Downed {
 			if (current == null || current.amount() != slow) {
 				speed.addOrUpdateTransientModifier(new AttributeModifier(SLOW_ID, slow, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 			}
+		}
+		if (coma) {
+			// (in the coma: no giving up and no mashing; a hold of sneak wakes them once they're ready, BleedComa)
+			GIVING_UP.remove(player.getUUID());
+			MASH_HELD.remove(player.getUUID());
+			return;
 		}
 		Long knocked = player.getAttached(KNOCKED);
 		if (knocked != null) {
@@ -1806,6 +1852,11 @@ public final class Downed {
 			// a limb in hand that they lack: it's fitted to them (Prosthetics), not a revive
 			return InteractionResult.PASS;
 		}
+		// food or a drink given to one in the coma after bleeding dry, before the body menu ({@link BleedComa#feed})
+		InteractionResult fed = player instanceof ServerPlayer giver ? BleedComa.feed(giver, hand, entity) : null;
+		if (fed != null) {
+			return fed;
+		}
 		// Andy (2026-11-20): "right click hold should always be drag, tap can loot. and shift should revive. the binds got
 		// confusing". Standing, a hold of use drags them (Carry#liftDowned) and a tap takes what's in their hands (Kingdoms) or
 		// stuck in them (Lodged); sneaking, a hold brings them round. No low crouch or kneel needed first any more. Medicine
@@ -1884,6 +1935,13 @@ public final class Downed {
 			}
 			if (!r.begun) {
 				r.begun = true;
+				// bled dry: in the coma a revive does nothing (food, drink and a bed do); on the brink, once is enough
+				if (BleedComa.inComa(body) || BleedComa.revived(body)) {
+					r.over = true;
+					player.sendOverlayMessage(Component.translatable(BleedComa.inComa(body) ? "message.jaymospowers.bleed_coma.no_revive_coma"
+						: "message.jaymospowers.bleed_coma.no_revive_bind", body.getDisplayName()).withStyle(ChatFormatting.GRAY));
+					continue;
+				}
 				// (0.21.7) one left for dead is brought round only once they're somewhere safe: no hostile near
 				if (body instanceof Player lying && Mortality.lying(lying) && Mortality.unsafe(body)) {
 					r.over = true;
@@ -1955,6 +2013,12 @@ public final class Downed {
 					eaten = stack.getHoverName();
 					stack.consume(1, player);
 					player.getInventory().setChanged();
+				}
+				if (BleedComa.onBrink(body)) {
+					// bled dry: breathing again, not up; bound as well, the coma starts ({@link BleedComa})
+					BleedComa.revive(level, player, body);
+					MedicineSkill.treated(player);
+					continue;
 				}
 				if (body instanceof ServerPlayer patient) {
 					// (Andy, 2026-11-17) the limbs they carry, or that lie by them, are strapped on as they're got up

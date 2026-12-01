@@ -80,8 +80,20 @@ public class SeveredPart extends Entity {
 	 */
 	private static final EntityDataAccessor<Integer> DRESSED = SynchedEntityData.defineId(SeveredPart.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> WEAR = SynchedEntityData.defineId(SeveredPart.class, EntityDataSerializers.INT);
-	/** Looking for room for a part that would start inside the ground: this far up at a time, at most this far (blocks). */
-	static final double FREE_STEP = 0.05, FREE_MOST = 1.0;
+	/** Looking for room for a part that would start inside the ground: this far at a time, at most this far up, and to the side (blocks). */
+	static final double FREE_STEP = 0.05, FREE_MOST = 3.0, FREE_SIDE = 1.0;
+	/** The first, smallest step up: out of the sliver of a block a rounded position left it in (blocks). */
+	static final double FREE_NUDGE = 0.002;
+	/** With no room anywhere near, it looks again this often (ticks). */
+	static final int FREE_EVERY = 20;
+	/** A nailed up part needs a block within this far of it (blocks), looked for this often (ticks), or it falls. */
+	static final double NAIL_REACH = 0.25;
+	static final int NAIL_EVERY = 10;
+	/** Half a limb's length, and half a split body's, off a body 1.8 tall (blocks); how often a lying one looks for room for its ends (ticks). */
+	static final double LIMB_REACH = 0.34, SIDE_REACH = 0.85;
+	static final int LIE_EVERY = 10;
+	/** Aimed at, its box is this much bigger all round (blocks): a head, a limb lying along the ground, half a body. */
+	static final float PICK_HEAD = 0.12F, PICK_LIMB = 0.22F, PICK_SIDE = 0.4F;
 	/** (0.15.148) Where the next head to come off goes instead of flying: nailed at this spot, facing this way (see {@link Dismember#beheadPinned}). */
 	static @org.jspecify.annotations.Nullable Vec3 pinNextAt;
 	static float pinNextYaw;
@@ -93,9 +105,22 @@ public class SeveredPart extends Entity {
 	public float spin, spinO, spinAxis;
 	/** Client side: how fast it's turning over (degrees a tick). */
 	private float spinVel;
+	/** Client side: how far it has come to lie on the ground (0 in the air or a hand, 1 lying), this tick and last. */
+	public float lay, layO;
+	/** Client side: turned this far round (degrees) from its own heading, so its ends lie clear of walls, this tick and last. */
+	public float turn, turnO;
+	private float turnTo;
+	/** No room found for it in the ground it's in: no more looking until this tick count. */
+	private int freeAgain;
 	private int kickCooldown;
 	/** (0.21.50) The blood of whoever lost it (RGB), or {@code BladeBlood.NO_BLOOD}: a skeleton's head never drips. */
 	private int blood = 0x7A0000;
+	/** Cut off by a hot blade ({@code FireSear}): the cut end is seared shut, so it never drips or leaks (inside, it's still flesh). */
+	private boolean seared;
+	/** The next part {@link #spawn}ed was cut off by a hot blade (set by {@code Dismember} just before). */
+	static boolean searNext;
+	/** How long fire's motes trail off a seared cut end (ticks). */
+	static final int SEAR_TRAIL_TICKS = 20;
 	/** Bites taken out of it so far, and what it came off (looked up from {@link #look()} once). */
 	private int bitten;
 	private @org.jspecify.annotations.Nullable EntityType<?> was;
@@ -119,7 +144,8 @@ public class SeveredPart extends Entity {
 
 	public SeveredPart(EntityType<? extends SeveredPart> type, Level level) {
 		super(type, level);
-		this.spinAxis = this.random.nextFloat() * 360.0F;
+		// square on to its sides, so it comes to rest on a face and not on an edge
+		this.spinAxis = this.random.nextInt(4) * 90.0F;
 	}
 
 	static void register() {
@@ -146,10 +172,12 @@ public class SeveredPart extends Entity {
 		double fling = (part & Dismember.SIDES) != 0 ? SIDE_FLING : FLING, up = (part & Dismember.SIDES) != 0 ? SIDE_FLING_UP : FLING_UP;
 		away = away.normalize().scale(fling * (0.7 + body.getRandom().nextDouble() * 0.6));
 		severed.setDeltaMovement(away.x, up * (0.7 + body.getRandom().nextDouble() * 0.6), away.z);
-		severed.setYRot(body.yBodyRot);
+		severed.setYRot(heading(part, body.yBodyRot, severed));
 		severed.entityData.set(PART, part);
 		severed.entityData.set(HEIGHT, body.getBbHeight());
 		severed.blood = BladeBlood.bleeds(body) ? BladeBlood.color(body) : BladeBlood.NO_BLOOD;
+		severed.seared = searNext;
+		searNext = false;
 		if (part == Dismember.HEAD && pinNextAt != null) {
 			// (0.15.148) the arrow carries it into the wall behind and nails it there
 			severed.setPos(pinNextAt.x, pinNextAt.y - MIDDLE, pinNextAt.z);
@@ -220,7 +248,7 @@ public class SeveredPart extends Entity {
 		SeveredPart severed = new SeveredPart(TYPE, level);
 		severed.setPos(at.x, at.y, at.z);
 		severed.setDeltaMovement(velocity);
-		severed.setYRot(yaw);
+		severed.setYRot(heading(part, yaw, severed));
 		severed.entityData.set(PART, part);
 		severed.entityData.set(HEIGHT, height);
 		severed.entityData.set(LOOK, look.length() > MAX_LOOK ? "{}" : look);
@@ -255,17 +283,118 @@ public class SeveredPart extends Entity {
 	/**
 	 * Andy: limbs off dead zombies were "constantly floating or not rendered". A part starting inside the ground (a dead
 	 * body's hand lies against it, often a little into it) went on through it, since what it starts inside doesn't stop it,
-	 * and lay buried, only its outline showing. It starts in the first room above, a little at a time.
+	 * and lay buried, only its outline showing. It's put in the nearest room above or beside it. Looked at every tick, on
+	 * both sides: it can be let go in a wall, have a block set on it, or be a sliver into the ground on one client. False if
+	 * there's no room for it anywhere near.
 	 */
-	private void free() {
-		for (double up = 0.0; up <= FREE_MOST; up += FREE_STEP) {
-			if (this.level().noCollision(this, this.getBoundingBox().move(0.0, up, 0.0))) {
-				if (up > 0.0) {
-					this.setPos(this.getX(), this.getY() + up, this.getZ());
-				}
-				return;
+	private boolean free() {
+		if (clear(0.0, 0.0, 0.0)) {
+			return true;
+		}
+		if (this.tickCount < this.freeAgain) {
+			return false;
+		}
+		if (clear(0.0, FREE_NUDGE, 0.0)) {
+			this.setPos(this.getX(), this.getY() + FREE_NUDGE, this.getZ());
+			return true;
+		}
+		for (double far = FREE_STEP; far <= FREE_MOST; far += FREE_STEP) {
+			if (freeTo(0.0, far, 0.0) || far <= FREE_SIDE
+				&& (freeTo(far, 0.0, 0.0) || freeTo(-far, 0.0, 0.0) || freeTo(0.0, 0.0, far) || freeTo(0.0, 0.0, -far))) {
+				return true;
 			}
 		}
+		this.freeAgain = this.tickCount + FREE_EVERY;
+		return false;
+	}
+
+	/** Moves it there if there's room for it, losing most of its speed; true if there was. */
+	private boolean freeTo(double x, double y, double z) {
+		if (!clear(x, y, z)) {
+			return false;
+		}
+		this.setPos(this.getX() + x, this.getY() + y, this.getZ() + z);
+		if (this.tickCount > 0) {
+			// (one just come off keeps the fling it was given)
+			this.setDeltaMovement(this.getDeltaMovement().multiply(0.2, 0.0, 0.2));
+		}
+		this.needsSync = true;
+		return true;
+	}
+
+	/** Whether its box, moved this far, is out of every block. */
+	private boolean clear(double x, double y, double z) {
+		return this.level().noBlockCollision(this, this.getBoundingBox().deflate(1.0E-7).move(x, y, z));
+	}
+
+	/** Which way a part come off a body facing {@code yaw} faces: a limb any way, a head or a half as the body did. */
+	private static float heading(int part, float yaw, SeveredPart severed) {
+		return part == Dismember.HEAD || (part & Dismember.SIDES) != 0 ? yaw : yaw + severed.random.nextFloat() * 360.0F;
+	}
+
+	/** Which level axis it turns over about (degrees): half a body only onto its front or back, where it's flat. */
+	public float axis() {
+		return (part() & Dismember.SIDES) != 0 ? 0.0F : this.spinAxis;
+	}
+
+	/** Whether a block it can be nailed to is still by it. */
+	private boolean nailed() {
+		for (net.minecraft.core.BlockPos pos : net.minecraft.core.BlockPos.betweenClosed(this.getBoundingBox().inflate(NAIL_REACH))) {
+			net.minecraft.world.level.block.state.BlockState state = this.level().getBlockState(pos);
+			if (!state.canBeReplaced() && !state.getShape(this.level(), pos).isEmpty()) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Client side, lying on the ground: it swings round to the way it lies best, its ends clear of walls and over ground (a
+	 * limb's ends reach well past its box, and were drawn inside the block beside it).
+	 */
+	private void lie() {
+		if (part() == Dismember.HEAD) {
+			return;
+		}
+		if ((this.tickCount + this.getId()) % LIE_EVERY == 0) {
+			int best = Integer.MAX_VALUE;
+			float to = this.turnTo;
+			for (int i = 0; i < 8 && best > 0; i++) {
+				float way = this.turnTo + i * 22.5F;
+				int bad = badly(way);
+				if (bad < best) {
+					best = bad;
+					to = way;
+				}
+			}
+			this.turnTo = Mth.wrapDegrees(to);
+		}
+		this.turn += Mth.wrapDegrees(this.turnTo - this.turn) * 0.3F;
+	}
+
+	/** How badly it would lie, turned {@code way} (degrees) from its heading: 2 for an end in a block, 1 for an end over nothing. */
+	private int badly(float way) {
+		double reach = ((part() & Dismember.SIDES) != 0 ? SIDE_REACH : LIMB_REACH) * bodyHeight() / 1.8;
+		// where its upright length ends up, tipped over about its axis and turned
+		float axis = axis() * Mth.DEG_TO_RAD, yaw = -(this.getYRot() + way) * Mth.DEG_TO_RAD;
+		double x = -Mth.sin(axis), z = Mth.cos(axis);
+		double dx = (x * Mth.cos(yaw) + z * Mth.sin(yaw)) * reach, dz = (z * Mth.cos(yaw) - x * Mth.sin(yaw)) * reach;
+		int bad = 0;
+		for (int end = -1; end <= 1; end += 2) {
+			Vec3 at = this.position().add(dx * end, 0.12, dz * end);
+			if (!this.level().noBlockCollision(this, net.minecraft.world.phys.AABB.ofSize(at, 0.1, 0.1, 0.1))) {
+				bad += 2;
+			} else if (this.level().noBlockCollision(this, net.minecraft.world.phys.AABB.ofSize(at.add(0.0, -0.22, 0.0), 0.1, 0.2, 0.1))) {
+				bad += 1;
+			}
+		}
+		return bad;
+	}
+
+	@Override
+	public float getPickRadius() {
+		int part = part();
+		return part == Dismember.HEAD ? PICK_HEAD : (part & Dismember.SIDES) != 0 ? PICK_SIDE : PICK_LIMB;
 	}
 
 	/** How {@code body} looks, as saved data (without its gear and the things that don't show). */
@@ -344,7 +473,10 @@ public class SeveredPart extends Entity {
 	@Override
 	public void tick() {
 		super.tick();
+		this.layO = this.lay;
+		this.turnO = this.turn;
 		if (this.getVehicle() != null) {
+			this.lay = this.layO = 0.0F;
 			// in a carrion bird's talons (LimbEaters): it hangs under the bird, swaying as it flies
 			this.setDeltaMovement(Vec3.ZERO);
 			this.resetFallDistance();
@@ -356,6 +488,8 @@ public class SeveredPart extends Entity {
 		}
 		Player carrier = Carry.carrierOf(this);
 		if (carrier != null) {
+			this.lay = this.layO = 0.0F;
+			this.turn = this.turnO = this.turnTo = 0.0F;
 			if (pinned()) {
 				// pulled off the wall
 				this.entityData.set(PINNED, false);
@@ -364,7 +498,13 @@ public class SeveredPart extends Entity {
 			carried(carrier);
 			return;
 		}
+		if (pinned() && !this.level().isClientSide() && this.tickCount % NAIL_EVERY == 0 && !nailed()) {
+			// the wall it was nailed to is gone: it falls
+			this.entityData.set(PINNED, false);
+			this.setNoGravity(false);
+		}
 		if (pinned()) {
+			this.lay = this.layO = 0.0F;
 			// (0.15.148) nailed to the wall: it stays put, dripping a while, until someone takes it down
 			this.setDeltaMovement(Vec3.ZERO);
 			if (this.level() instanceof ServerLevel level) {
@@ -372,7 +512,7 @@ public class SeveredPart extends Entity {
 					this.discard();
 					return;
 				}
-				if (this.age < 200 && this.age % 8 == 0 && this.blood != BladeBlood.NO_BLOOD) {
+				if (this.age < 200 && this.age % 8 == 0 && this.blood != BladeBlood.NO_BLOOD && !this.seared) {
 					level.sendParticles(com.jaymospowers.core.blood.BloodParticles.fleck(this.blood, 1.0F), this.getX(), this.getY(), this.getZ(), 1, 0.03, 0.0, 0.03, 0.0);
 				}
 			} else {
@@ -381,6 +521,17 @@ public class SeveredPart extends Entity {
 			}
 			return;
 		}
+		if (free()) {
+			fall();
+		} else {
+			// no room anywhere near (walled in): it stays where it is rather than sinking through the world
+			this.setDeltaMovement(Vec3.ZERO);
+		}
+		lived();
+	}
+
+	/** Loose, a tick of falling, bouncing and sliding. */
+	private void fall() {
 		this.setDeltaMovement(this.getDeltaMovement().add(0.0, -GRAVITY, 0.0));
 		Vec3 before = this.getDeltaMovement();
 		if (this.thrower != null && this.level() instanceof ServerLevel level) {
@@ -399,6 +550,10 @@ public class SeveredPart extends Entity {
 			this.setDeltaMovement(-before.x * BOUNCE, this.getDeltaMovement().y, -before.z * BOUNCE);
 		}
 		this.setDeltaMovement(this.getDeltaMovement().scale(this.onGround() ? 0.55 : 0.98));
+	}
+
+	/** Loose, the rest of a tick: the server's blood, kicks and age; the client's tumble and how it lies. */
+	private void lived() {
 		if (this.level() instanceof ServerLevel level) {
 			if (++this.age > LIFETIME && !this.trophy) {
 				this.discard();
@@ -407,10 +562,14 @@ public class SeveredPart extends Entity {
 			if (this.onGround() && --this.kickCooldown <= 0) {
 				kickedBy(level);
 			}
-			if (this.age < 40 && this.age % 3 == 0 && this.blood != BladeBlood.NO_BLOOD) {
+			if (this.seared && this.age < SEAR_TRAIL_TICKS && this.age % 3 == 0) {
+				// seared shut: fire's motes trail off the cut instead of blood (FireSear)
+				level.sendParticles(com.jaymospowers.core.fx.MagicFx.mote(com.jaymospowers.core.fx.MagicFx.EMBER_COLOR, 0.5F), this.getX(), this.getY() + 0.1,
+					this.getZ(), 1, 0.05, 0.05, 0.05, 0.01);
+			} else if (this.age < 40 && this.age % 3 == 0 && this.blood != BladeBlood.NO_BLOOD && !this.seared) {
 				// a trail of blood off the cut
 				level.sendParticles(com.jaymospowers.core.blood.BloodParticles.fleck(this.blood, 1.0F), this.getX(), this.getY() + 0.1, this.getZ(), 2, 0.05, 0.05, 0.05, 0.0);
-			} else if (this.age < LEAK_TICKS && this.onGround() && this.blood != BladeBlood.NO_BLOOD && this.age % leakEvery() == 0) {
+			} else if (this.age < LEAK_TICKS && this.onGround() && this.blood != BladeBlood.NO_BLOOD && !this.seared && this.age % leakEvery() == 0) {
 				// Andy's Cruor pick: lying still, it goes on leaking from the cut for a while, slower and slower, into a
 				// small pool that lasts (BloodTrail), then crusts over
 				level.sendParticles(com.jaymospowers.core.blood.BloodParticles.fleck(this.blood, 0.8F), this.getX(), this.getY() + 0.05, this.getZ(), 1, 0.04, 0.0, 0.04, 0.0);
@@ -432,6 +591,10 @@ public class SeveredPart extends Entity {
 				this.spinVel = (this.spinVel + Mth.wrapDegrees(rest - this.spin) * SETTLE_PULL) * SETTLE_DAMPING;
 			}
 			this.spin += this.spinVel;
+			this.lay = Mth.clamp(this.lay + (this.onGround() ? 0.34F : -0.2F), 0.0F, 1.0F);
+			if (this.onGround()) {
+				lie();
+			}
 		}
 	}
 
@@ -655,6 +818,7 @@ public class SeveredPart extends Entity {
 		this.age = input.getIntOr("Age", 0);
 		this.trophy = input.getBooleanOr("Trophy", false);
 		this.blood = input.getIntOr("Blood", 0x7A0000);
+		this.seared = input.getBooleanOr("Seared", false);
 		this.entityData.set(PINNED, input.getBooleanOr("Pinned", false));
 		this.entityData.set(DRESSED, input.getIntOr("Dressed", -1));
 		this.entityData.set(WEAR, input.getIntOr("Wear", 0));
@@ -669,6 +833,9 @@ public class SeveredPart extends Entity {
 		output.putFloat("BodyHeight", bodyHeight());
 		output.putInt("Age", this.age);
 		output.putInt("Blood", this.blood);
+		if (this.seared) {
+			output.putBoolean("Seared", true);
+		}
 		if (this.trophy) {
 			output.putBoolean("Trophy", true);
 		}

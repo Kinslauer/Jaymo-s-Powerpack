@@ -86,10 +86,10 @@ public final class BlastGore {
 	/** Gibbed on death: none at or below this closeness, rising evenly to {@link #GIB_MAX} at the centre. */
 	public static final float GIB_FROM = 0.25F, GIB_MAX = 0.95F;
 	/** A survivor loses a limb: none at or below this closeness, rising evenly to {@link #LIMB_MAX} at the centre. */
-	public static final float LIMB_FROM = 0.3F, LIMB_MAX = 0.5F;
+	public static final float LIMB_FROM = 0.15F, LIMB_MAX = 0.25F;
 	/**
 	 * Andy (2026-11-24): "blasts on downed enemies should blow limbs off". A body already down when a blast hits it loses a
-	 * limb at this many times a standing survivor's chance ({@link #limbChance}): certain from about two thirds of the way in.
+	 * limb at this many times a standing survivor's chance ({@link #limbChance}): half the time at the blast's centre.
 	 */
 	public static final float DOWNED_LIMB_SCALE = 2.0F;
 	/** After one limb, a second goes at this share of the chance. */
@@ -119,10 +119,10 @@ public final class BlastGore {
 	public static final float CRUSH_DAMAGE = 9.0F, CRUSH_BULK = 3.0F, CRUSH_ANY = 18.0F;
 	/** A crushing blow bursts someone downed this often, and someone it kills (or downs) on their feet this often. */
 	public static final float CRUSH_DOWNED_GIB = 1.0F, CRUSH_GIB = 0.35F;
-	/** A crushing blow that kills or downs without bursting takes the part it landed on this often (a club's is {@link Dismember#LETHAL_BLUNT_SEVER}). */
-	public static final float CRUSH_SEVER = 0.5F;
+	/** A crushing blow that kills or downs without bursting takes the part it landed on this often (a club's never does: {@link Dismember#lethalPart}). */
+	public static final float CRUSH_SEVER = 0.25F;
 	/** Someone living through a crushing blow loses a limb this often (before small bodies, Rubber-folk and Grim Hand). */
-	public static final float CRUSH_LIMB = 0.35F;
+	public static final float CRUSH_LIMB = 0.175F;
 	/**
 	 * A crushing blow of {@link #CRUSH_DAMAGE} throws the body this fast across (blocks a tick; more for more, up to half
 	 * again) and up: a few blocks, not across the field (Andy, of ragdolls flung by a bear: "the super knockback ragdolls
@@ -614,7 +614,7 @@ public final class BlastGore {
 		long[] rolled = ROLLED.remove(entity);
 		boolean gib = rolled != null && rolled[1] != 0;
 		float closeness = rolled != null ? Float.intBitsToFloat((int) rolled[2]) : closeness(entity, source, 0.0F);
-		if (!Dismember.canLoseParts(entity) || entity instanceof Player p && (p.isCreative() || p.isSpectator())) {
+		if (!Dismember.canLoseParts(entity) || Vaporize.burnt(entity) || entity instanceof Player p && (p.isCreative() || p.isSpectator())) {
 			return;
 		}
 		LivingEntity by = source.getEntity() instanceof LivingEntity living ? living : null;

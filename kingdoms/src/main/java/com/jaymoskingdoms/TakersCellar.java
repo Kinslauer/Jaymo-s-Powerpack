@@ -105,7 +105,11 @@ final class TakersCellar {
 			} else if (i <= ROOMS) {
 				door(level, ox, y0, oz, air, e);
 				if (i <= PREFILLED) {
-					Captives.take(level, at, village, false);
+					// (taken from some other town: nobody starts out captive in their own)
+					Villager held = Captives.take(level, at, Captives.farSettlement(level.getServer(), at), false);
+					if (held != null) {
+						held.setAttached(Captives.CELLARED, true);
+					}
 				} else {
 					rooms.add(at.asLong());
 				}
@@ -261,6 +265,7 @@ final class TakersCellar {
 			v.teleportTo(at.x, at.y, at.z);
 			if (village != null) {
 				Captives.hold(level, v, village);
+				v.setAttached(Captives.CELLARED, true);
 			}
 		} else {
 			return false;

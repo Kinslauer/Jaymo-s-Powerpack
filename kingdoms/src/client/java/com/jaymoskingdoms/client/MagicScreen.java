@@ -156,6 +156,8 @@ final class MagicScreen extends Screen {
 			case "chill" -> Items.SNOWBALL;
 			case "whisper" -> Items.ECHO_SHARD;
 			case "weather" -> Items.SUNFLOWER;
+			case "ember_touch" -> Items.FLINT_AND_STEEL;
+			case "frost_touch" -> Items.ICE;
 			default -> Items.PAPER;
 		};
 	}

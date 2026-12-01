@@ -91,8 +91,8 @@ import org.jspecify.annotations.Nullable;
  * <p>
  * Single blocks can be carried too, held in front in both arms ({@link #BLOCK}, see {@link CarryBlock}).
  * <p>
- * So can a severed head or limb ({@link SeveredPart}), dangling from one hand ({@link #PART}): right-click it with an
- * empty hand (or sneak + right-click), the same controls to drop or throw it.
+ * So can a severed head or limb ({@link SeveredPart}), dangling from one hand ({@link #PART}): a right-click on it takes
+ * it at once ({@link #takesParts}), through grass and the like too, the same controls to drop or throw it.
  * <p>
  * (0.14.1) And anyone downed ({@link Downed}), whatever they are. A downed player can't pick anything up, nor struggle free.
  * <p>
@@ -138,7 +138,7 @@ public final class Carry {
 	public static final double DRAG_GRIP_SIDE = 0.3, DRAG_GRIP_BACK = 0.55, DRAG_SLACK = 0.12, DRAG_BODY = 0.8;
 	static final double DRAG_WEIGHT = 0.3;
 	/** (0.15.114) A severed part lying in a body is found this far past reach (blocks), its box grown this much to aim at. */
-	static final double PART_REACH_SLACK = 0.5, PART_PICK_INFLATE = 0.15;
+	static final double PART_REACH_SLACK = 0.5, PART_PICK_INFLATE = 0.22;
 	/** On foot only the first two are rolled; in flight any of the four. */
 	public static final int FOOT_HOLDS = 2, FLIGHT_HOLDS = 4;
 	/** Weight: the carrier walks this much slower (share of their speed) with a person, or with a small animal. */
@@ -199,6 +199,10 @@ public final class Carry {
 	public static final int FREE_ARMOUR = 12, ARMOUR_PER_BRAWN = 6;
 	/** After being let go, how long before the same one can be picked up again (ticks). */
 	static final int REGRAB_TICKS = 20;
+	/** The same for a severed part: long enough that the click that dropped it doesn't take it again, and a held one never does. */
+	static final int PART_REGRAB_TICKS = 6;
+	/** A severed part is clicked through what can't be bumped into, and this far into what can (blocks). */
+	static final double PART_THROUGH = 0.15;
 	/** Let go: a drop carries on with the carrier's momentum, nudged ahead (b/t); a throw, see {@link #THROW_SPEED}. */
 	static final double DROP_AHEAD = 0.12, DROP_UP = 0.08;
 	/** (0.19.62) How far a carried head reaches a wall to be mounted on it, and how far out from the face it hangs. */
@@ -378,6 +382,14 @@ public final class Carry {
 	 */
 	public static final List<java.util.function.Predicate<Entity>> BOUND_CHECKS = new ArrayList<>();
 
+	/**
+	 * Andy (2026-11-29, a hogtied player lifted): "you should be able to cut them out, it should activate as soon as you lift
+	 * them". Asked first of each beat of plain right-click held while carrying someone in your arms (not dragging): one that
+	 * takes it (Jaymo's Kingdoms' lasso cuts a tied body free with a blade, by reflection) does its beat and says true, and
+	 * the hold is not a setting down or a drop.
+	 */
+	public static final List<java.util.function.BiPredicate<ServerPlayer, Entity>> HELD_USES = new ArrayList<>();
+
 	/** Whether {@code entity} is tied hand and foot ({@link #BOUND_CHECKS}). */
 	public static boolean bound(Entity entity) {
 		for (java.util.function.Predicate<Entity> check : BOUND_CHECKS) {
@@ -473,6 +485,7 @@ public final class Carry {
 		AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> isCarried(player) ? InteractionResult.FAIL : InteractionResult.PASS);
 		AttackBlockCallback.EVENT.register((player, level, hand, pos, direction) -> isCarried(player) ? InteractionResult.FAIL : InteractionResult.PASS);
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> isCarried(player) ? InteractionResult.FAIL : InteractionResult.PASS);
+		UseBlockCallback.EVENT.register(Carry::onUseBlock);
 		UseItemCallback.EVENT.register((player, level, hand) -> isCarried(player) ? InteractionResult.FAIL : InteractionResult.PASS);
 		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> !isCarried(player));
 		ServerTickEvents.END_SERVER_TICK.register(Carry::tick);
@@ -590,7 +603,7 @@ public final class Carry {
 		}
 		if (entity.getType().builtInRegistryHolder().is(CARRYABLE) || entity instanceof Animal animal && animal.isBaby()
 			// ((0.21.7) Andy: "you can pick up live animals, but not all of them like it": any small one, CarryTemper)
-			|| CarryTemper.liftable(entity)) {
+			|| CarryTemper.liftable(entity) || com.jaymospowers.fishing.LiveFish.liftable(entity)) {
 			return true;
 		}
 		return Downed.isDowned(entity) && !(entity instanceof Animal) || bound(entity);
@@ -733,8 +746,8 @@ public final class Carry {
 				target = part;
 			}
 		}
-		// a severed part is taken with a plain right-click too, as long as the hand is empty
-		boolean grab = player.isShiftKeyDown() || target instanceof SeveredPart && player.getMainHandItem().isEmpty();
+		// a severed part is taken with a plain right-click too, unless what is in hand has a held use of its own
+		boolean grab = player.isShiftKeyDown() || target instanceof SeveredPart && takesParts(player);
 		if (hand != InteractionHand.MAIN_HAND || !grab || player.isSpectator() || !canBeCarriedBy(player, target)) {
 			return InteractionResult.PASS;
 		}
@@ -744,7 +757,11 @@ public final class Carry {
 		if (isCarried(target) || isCarrying(target) || target.isPassenger() || target.isVehicle()) {
 			return InteractionResult.PASS;
 		}
-		if (!(target instanceof SeveredPart) && !snatches(player, target) && liftGap(player, target) > LIFT_GAP) {
+		if (com.jaymospowers.fishing.LiveFish.isFish(target) && !player.getMainHandItem().isEmpty()) {
+			// a fish is grabbed with a bare hand (a bucket, a net or a rod does its own work on it)
+			return InteractionResult.PASS;
+		}
+		if (!(target instanceof SeveredPart) && !snatches(player, target) && liftGap(player, target) > reachOf(target)) {
 			// (0.17.18) too far off to lift: step in close first
 			return InteractionResult.PASS;
 		}
@@ -756,6 +773,10 @@ public final class Carry {
 		if (level instanceof ServerLevel server && player instanceof ServerPlayer carrier) {
 			Long ready = REGRAB.get(target.getUUID());
 			if (ready != null && server.getGameTime() < ready) {
+				if (target instanceof SeveredPart) {
+					// still the hold that let it go: let go of right-click first
+					REGRAB.put(target.getUUID(), server.getGameTime() + PART_REGRAB_TICKS);
+				}
 				return InteractionResult.FAIL;
 			}
 			if (bound(target) && !TreeLocks.check(carrier, TreeLocks.HAUL_BOUND)) {
@@ -798,7 +819,7 @@ public final class Carry {
 				continue;
 			}
 			long now = player.level().getGameTime();
-			if (now - lift.last > LIFT_GRACE || !player.isShiftKeyDown() || liftGap(player, target) > LIFT_GAP + LIFT_SLACK) {
+			if (now - lift.last > LIFT_GRACE || !player.isShiftKeyDown() || liftGap(player, target) > reachOf(target) + LIFT_SLACK) {
 				// let go too soon, stood up, or they slipped away: (0.21.39) the bar stays where it got to, for the next hold
 				it.remove();
 				HoldProgress.set(player.getUUID(), liftJob(target), (int) Math.min(liftTicks(target) - 1, lift.last - lift.start));
@@ -822,8 +843,43 @@ public final class Carry {
 	 * for a person (a player, or any living thing but an animal), {@link #LIFT_TICKS} for a small animal.
 	 */
 	static int liftTicks(Entity target) {
+		if (com.jaymospowers.fishing.LiveFish.isFish(target)) {
+			return com.jaymospowers.fishing.LiveFish.GRAB_TICKS;
+		}
 		return target instanceof Player || target instanceof LivingEntity && !(target instanceof Animal) && !(target instanceof SeveredPart)
 			? PERSON_LIFT_TICKS : LIFT_TICKS;
+	}
+
+	/** The most open air between you and {@code target} for a lift to start: a fish is grabbed from the bank. */
+	private static double reachOf(Entity target) {
+		return com.jaymospowers.fishing.LiveFish.isFish(target) ? com.jaymospowers.fishing.LiveFish.GRAB_GAP : LIFT_GAP;
+	}
+
+	/** Whether {@code player} has their arms free to take something up. */
+	public static boolean armsFree(ServerPlayer player) {
+		return !isCarrying(player) && !isCarried(player) && !Downed.isDowned(player) && !KitchenCompat.isCarryingCorpse(player)
+			&& !CarryOnCompat.isCarrying(player) && !player.isPassenger() && !player.isSleeping() && !player.isSpectator();
+	}
+
+	/** {@code player} takes up {@code target}, which is theirs to take (a fish held up out of the pack), if their arms are free. */
+	public static void takeUp(ServerPlayer player, Entity target) {
+		if (armsFree(player)) {
+			pickUp(player, target);
+		}
+	}
+
+	/** What {@code player} has in their arms (or drags), if anything. */
+	public static @Nullable Entity inArms(ServerPlayer player) {
+		Entry entry = CARRIES.get(player.getUUID());
+		return entry == null ? null : entry.carried;
+	}
+
+	/** {@code player} puts down what they carry where they stand, no push. */
+	public static void putBack(ServerPlayer player) {
+		Entry entry = CARRIES.get(player.getUUID());
+		if (entry != null) {
+			end(player, entry, Let.SET_DOWN);
+		}
 	}
 
 	/** The lift done: {@code player} takes {@code target} up, if both are still free to. */
@@ -1015,6 +1071,40 @@ public final class Carry {
 		return best;
 	}
 
+	/**
+	 * Andy: "picking up limbs should be an instand right click, like placing rocks". Whether a plain right-click takes a
+	 * severed part: with anything in hand, or nothing, but not what is itself used by holding it (a shield, a bow, food).
+	 */
+	static boolean takesParts(Player player) {
+		return player.getMainHandItem().getUseDuration(player) <= 0;
+	}
+
+	/**
+	 * An empty-handed right-click that met a block: a severed part on the way there, behind grass or the like (what can't be
+	 * bumped into; not a button or a lever) or lying against the block, is taken instead.
+	 */
+	private static InteractionResult onUseBlock(Player player, Level level, InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit) {
+		if (hand != InteractionHand.MAIN_HAND || !player.getMainHandItem().isEmpty() || player.isSpectator() || isCarrying(player)
+			|| level.getBlockState(hit.getBlockPos()).isSignalSource()) {
+			return InteractionResult.PASS;
+		}
+		Vec3 eye = player.getEyePosition();
+		Vec3 end = eye.add(player.getViewVector(1.0F).scale(player.entityInteractionRange()));
+		Vec3 wall = level.clip(new net.minecraft.world.level.ClipContext(eye, end, net.minecraft.world.level.ClipContext.Block.COLLIDER,
+			net.minecraft.world.level.ClipContext.Fluid.NONE, player)).getLocation();
+		SeveredPart best = null;
+		double bestAt = wall.distanceTo(eye) + PART_THROUGH;
+		for (SeveredPart part : level.getEntitiesOfClass(SeveredPart.class, new AABB(eye, end).inflate(1.0), p -> !isCarried(p))) {
+			AABB box = part.getBoundingBox().inflate(part.getPickRadius());
+			var at = box.contains(eye) ? java.util.Optional.of(eye) : box.clip(eye, end);
+			if (at.isPresent() && at.get().distanceTo(eye) <= bestAt) {
+				best = part;
+				bestAt = at.get().distanceTo(eye);
+			}
+		}
+		return best == null ? InteractionResult.PASS : onUseEntity(player, level, hand, best, null);
+	}
+
 	/** (0.19.55) Takes {@code target} (someone downed) by the shoulder, to drag along the ground behind {@code carrier}. */
 	static void drag(ServerPlayer carrier, Entity target) {
 		Entry entry = new Entry(carrier.getUUID(), target, DRAG, false, carrier.position(), false, false);
@@ -1079,9 +1169,9 @@ public final class Carry {
 		boolean light = GravityWeight.lightens(carrier);
 		boolean block = CarryBlock.is(target);
 		boolean part = target instanceof SeveredPart;
-		boolean overhead = light && !block && !part && GravityWeight.overhead(target);
+		boolean overhead = light && !block && !part && !com.jaymospowers.fishing.LiveFish.isFish(target) && GravityWeight.overhead(target);
 		// a web slinger holds whoever it is at its side the whole way, swinging or not (see webHold)
-		int hold = part ? PART : block ? BLOCK : overhead ? OVERHEAD : Powers.of(carrier) == WebPower.INSTANCE ? SHOULDER
+		int hold = part ? PART : block ? BLOCK : com.jaymospowers.fishing.LiveFish.isFish(target) ? BRIDAL : overhead ? OVERHEAD : Powers.of(carrier) == WebPower.INSTANCE ? SHOULDER
 			: carrier.getRandom().nextInt(flying ? FLIGHT_HOLDS : FOOT_HOLDS);
 		boolean outside = !block && !canBeCarried(target) && !willing(carrier, target);
 		Entry entry = new Entry(carrier.getUUID(), target, hold, flying, carrier.position(), outside && !windCarries(carrier, target) && !webCarries(carrier, target),
@@ -1103,7 +1193,8 @@ public final class Carry {
 			mob.setTarget(null);
 		}
 		carrier.sendOverlayMessage(Component.translatable(part ? "message.jaymospowers.carry.part" : block ? (CarryBlock.holdsContents(target) ? "message.jaymospowers.carry.container" : "message.jaymospowers.carry.block")
-			: overhead ? "message.jaymospowers.carry.lifting" : keptSafe(target) ? "message.jaymospowers.carry.carrying_person" : "message.jaymospowers.carry.carrying")
+			: overhead ? "message.jaymospowers.carry.lifting" : keptSafe(target) ? "message.jaymospowers.carry.carrying_person"
+			: com.jaymospowers.fishing.LiveFish.isFish(target) ? "message.jaymospowers.carry.carrying_fish" : "message.jaymospowers.carry.carrying")
 			.withStyle(ChatFormatting.GRAY));
 		AttributeInstance speed = carrier.getAttribute(Attributes.MOVEMENT_SPEED);
 		// a Gravity user feels no weight at all, and a head or a limb weighs nothing much
@@ -1149,6 +1240,19 @@ public final class Carry {
 				}
 			}
 			return;
+		}
+		if (!toss) {
+			// (Andy, 2026-11-29) a hold someone else takes: cutting a tied body free in your arms
+			for (java.util.function.BiPredicate<ServerPlayer, Entity> use : HELD_USES) {
+				try {
+					if (use.test(carrier, entry.carried)) {
+						SETTING_DOWN.remove(carrier.getUUID());
+						return;
+					}
+				} catch (RuntimeException e) {
+					JaymosPowers.LOGGER.warn("A carry's held use failed for {}", entry.carried, e);
+				}
+			}
 		}
 		if (!toss && keptSafe(entry.carried) && !settingDown(carrier, entry)) {
 			// (Andy, 2026-11-27: "you shouldnt be able to drop them") a person is set down with a held right-click, feet on the ground
@@ -1413,7 +1517,7 @@ public final class Carry {
 			return;
 		}
 		long now = level.getGameTime();
-		REGRAB.put(carried.getUUID(), now + REGRAB_TICKS);
+		REGRAB.put(carried.getUUID(), now + (carried instanceof SeveredPart ? PART_REGRAB_TICKS : REGRAB_TICKS));
 		if (carrier != null) {
 			SETTING_DOWN.remove(carrier.getUUID());
 		}
@@ -1483,6 +1587,9 @@ public final class Carry {
 			carried.setPos(at.x, at.y, at.z);
 			carried.setDeltaMovement(velocity);
 			carried.syncVelocity = true;
+			if (com.jaymospowers.fishing.LiveFish.isFish(carried)) {
+				com.jaymospowers.fishing.LiveFish.letGo(carrier, carried, how == Let.THROW, how == Let.DROP);
+			}
 		}
 		if (how == Let.THROW && entry.hold == OVERHEAD) {
 			// a heave: a heavy grunt of a swing, and the weight coming back as it leaves your hands
@@ -1663,6 +1770,13 @@ public final class Carry {
 				mob.getNavigation().stop();
 			}
 		}
+		// a live fish is kept breathing a while, always held up the one way
+		if (com.jaymospowers.fishing.LiveFish.isFish(carried)) {
+			if (com.jaymospowers.fishing.LiveFish.held(carrier, carried)) {
+				end(carrier, entry, Let.SET_DOWN);
+			}
+			return;
+		}
 		// take off and every hold is open (a new roll); land with a flight-only hold and it shifts to one for walking
 		boolean flying = flying(carrier);
 		if (flying != entry.flying && entry.hold != OVERHEAD && entry.hold != BLOCK && entry.hold != PART && !webHold(carrier, entry)) {
@@ -1819,7 +1933,7 @@ public final class Carry {
 			return;
 		}
 		long now = level.getGameTime();
-		REGRAB.put(carried.getUUID(), now + REGRAB_TICKS);
+		REGRAB.put(carried.getUUID(), now + (carried instanceof SeveredPart ? PART_REGRAB_TICKS : REGRAB_TICKS));
 		carried.resetFallDistance();
 		if (carried instanceof ServerPlayer player) {
 			GRACE.put(player.getUUID(), now + RELEASE_GRACE_TICKS);

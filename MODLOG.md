@@ -9770,3 +9770,441 @@ strongest forms".
 - Classes: `Dismember` (`splitHeadToToe`, `RIGHT_SIDE`/`LEFT_SIDE`), `Downed`, `Wounds`, `SeveredPart`,
   `ZFighterRealism` (`gore_bosses`), new client `Halves`, `Dismembered` (cut faces down the trunk and head).
 - Built; not played.
+
+## 0.28.84 (2026-11-30): Rarer dismemberment; blunt blows cave in armour instead (#2399)
+
+- **Rarer**: every chance to take a part off is halved again. A blade that overkills a limb now severs at a quarter of
+  its old base rate. A blade's killing blow takes the head 25% of the time and a limb 12.5% (daggers 37.5% and 6.25%).
+  Halving at the waist is 10% (zombies 25%) and a double-leg cleave 12.5% (zombies 30%). Undead knocked apart, blast
+  limbs (at most 25% at a blast's centre, 50% on the downed) and crushing blows' limbs are all half as likely.
+- **Blunt blows don't dismember**: a club's, mace's, hammer's or fist's killing blow breaks the limb or caves in the
+  skull, and never takes the part off. A knock only takes an undead limb off behind a blade, a power's cut, a crushing
+  blow or a blast, or when the knock alone is extreme (power 2 or more). Crushing blows (a slam, a blow of 18 or more,
+  or one from something far bigger) still tear parts off, and so do blasts.
+- **Armour caves in**: a blunt blow of 8 or more on an armoured part (the helmet over the head, the chestplate over an
+  arm, the leggings over a leg) costs that piece 15% of its whole durability, up to 30% for a blow twice as hard, with
+  a clang and flakes of metal. It can break. Nothing is drawn dented yet.
+- Kept as they were: skeletons' bones still shatter under a blunt blow (they're only bone), animals still eat limbs off
+  the downed (`LimbEaters`), and Nadir's grip still tears a body apart.
+- Classes: `Dismember` (`RATE`, the lethal, halving, cleave and knock chances, `tears`, `KNOCK_EXTREME_POWER`),
+  `BlastGore` (`LIMB_FROM`, `LIMB_MAX`, `CRUSH_SEVER`, `CRUSH_LIMB`), `Fractures#caveIn`.
+- Built; not played.
+
+## 0.28.85 (2026-11-30): Z Fighter: the X screen no longer crashes on the Strike stat (#2374)
+
+- **Training screen**: pressing X as a Z Fighter crashed the game when the stats tab drew its sixth row, Strike. The screen kept its own list of five stat names; it now uses the stat list from `ZFighterTraining`, so all six rows show.
+- Built by CI; not played.
+
+## 0.28.86 (2026-11-30): Carrying a block, both arms hold it up (#2372)
+
+- Andy: "when carrying blocks players should animate both hands forward and supporting it ... it shouldnt just be floating infront of them."
+- Carry On raises both arms under a block it carries, but Fresh Animations then animated the arms back down, leaving the block floating in front of the player. `PoseTakeover.carryingBlock` reads Carry On's render state (by reflection; nothing without Carry On). While a block is carried, Fresh Animations steps aside, as it does for our own poses, and so do our arm poses (the armed stance, boxing guard, parry, the arms' body weight). Carry On's arms hold the block.
+- Built in CI; not played. Not checked: crouching while carrying (our crouch pose may still move the arms), and your own arms in first person under First-person Model.
+
+## 0.28.87 (2026-11-30): Blood Awakening per-blood upgrades, Patch 1 (Frostborn, Stormborn & Dawnborn) (#2251)
+
+- Every upgrade adds on top of PR #2117's shared rule and applies only while Blood Awakening is learned (`core.TreeLocks.awakened`).
+- **Frostborn** (`power/zfighter/FrostBeam`): while holding the frost beam, frost spreads outward in a growing radius around its tip (1 to 4 blocks over 3 s), chilling and freezing nearby foes and water; carries scoreboard tag `jaymospowers_frost_beaming` while active so Kingdoms eases Fire Frail.
+- **Stormborn** (`power/heritage/HeritageMoves`): Thunderclap chains lightning from the strike point to up to 2 nearby mobs with spark trails.
+- **Dawnborn** (`power/heritage/HeritageMoves`): Sunflare blinds mobs twice as long and deals direct radiant damage to undead on top of igniting them.
+- Built; not played in game.
+
+## 0.28.88 (2026-11-30): Gore 4: a body split head to toe (#2398)
+
+- **Split down the middle**: a hard overhead chop from an axe or a greatsword (16 damage or more, the same weapons and
+  force as cutting someone in half at the waist) can now cleave a body from the crown down, at a low chance (1 in 20,
+  1 in 8 on zombies; Grim Hand, Rubber-folk and small bodies raise it, a helmet lowers it). A player's chop has to land
+  on the head, or on someone lying down; a mob's can land anywhere. A strong power cut can do it too (12 damage or
+  more): the Darktide katana's Crescent slash and the symbiote's Scythe and Axe blows. The Frost Beam never cuts.
+- **What you see**: one half, its arm, its leg and half the head and trunk, topples away, and the body keeps the other
+  half. Both are cut clean down the middle, the skin cut with them, and show the meat and organs of the cut face
+  (Gore 2's cross-section, at every blood setting but Off). The body falls where it stood, as a corpse with Jaymo's
+  Kitchen. With Streamer safe on, bodies are drawn whole as before.
+- **The rules**: it's a gib, so the body is dead and never downed. Players are split only once they're down. A player
+  split in two comes back with only the limbs they'd lost before it. Stoneborn are never split. Bosses are spared (they
+  take the damage only) unless `gore_bosses=true` is set in `config/jaymospowers-server.properties` (off by default).
+  Rubber-folk go down instead and mend with a swallow, as from a halving: the half comes back with its arm or its leg.
+  Held items in the lost hand and all worn armour fall.
+- GeckoLib mobs (a Kingdoms Imp) can't be cut down the middle: their half is drawn as just its arm and leg, and the
+  body keeps its whole head and trunk.
+- Classes: `Dismember` (`splitHeadToToe`, `RIGHT_SIDE`/`LEFT_SIDE`), `Downed`, `Wounds`, `SeveredPart`,
+  `ZFighterRealism` (`gore_bosses`), new client `Halves`, `Dismembered` (cut faces down the trunk and head).
+- Built; not played.
+
+## 0.28.89 (2026-11-30): Gore 5: guts from a living body, at Brutal (#2398)
+
+- **Guts spill from the living**: cutting a body in half at the waist, splitting it head to toe, or a deep cut to the
+  trunk (a blade, or a power's cut that can sever, for 12 damage or more landing on the torso) spills its guts:
+  Jaymo's Kitchen's organs and ropes of gut fall out of it, away from the blow, and lie a few minutes. Once a body.
+- Only players on the **Brutal** gore preset see them; everyone else sees the cut as before. No gut piles are laid
+  (they're blocks, which everyone would see). Bodies that don't bleed (skeletons, golems, machines, slimes) spill
+  nothing, and without Kitchen nothing spills.
+- Classes: `Dismember` (`spillGuts`, `deepCut`, `DEEP_CUT_DAMAGE`), `Wounds`, `KitchenCompat#livingGuts`.
+- Built; not played.
+
+## 0.28.90 (2026-11-30): Gore 4: a body split head to toe (#2400)
+
+- **Split down the middle**: a hard overhead chop from an axe or a greatsword (16 damage or more, the same weapons and
+  force as cutting someone in half at the waist) can now cleave a body from the crown down, at a low chance (1 in 20,
+  1 in 8 on zombies; Grim Hand, Rubber-folk and small bodies raise it, a helmet lowers it). A player's chop has to land
+  on the head, or on someone lying down; a mob's can land anywhere. A strong power cut can do it too (12 damage or
+  more): the Darktide katana's Crescent slash and the symbiote's Scythe and Axe blows. The Frost Beam never cuts.
+- **What you see**: one half, its arm, its leg and half the head and trunk, topples away, and the body keeps the other
+  half. Both are cut clean down the middle, the skin cut with them, and show the meat and organs of the cut face
+  (Gore 2's cross-section, at every blood setting but Off). The body falls where it stood, as a corpse with Jaymo's
+  Kitchen. With Streamer safe on, bodies are drawn whole as before.
+- **The rules**: it's a gib, so the body is dead and never downed. Players are split only once they're down. A player
+  split in two comes back with only the limbs they'd lost before it. Stoneborn are never split. Bosses are spared (they
+  take the damage only) unless `gore_bosses=true` is set in `config/jaymospowers-server.properties` (off by default).
+  Rubber-folk go down instead and mend with a swallow, as from a halving: the half comes back with its arm or its leg.
+  Held items in the lost hand and all worn armour fall.
+- GeckoLib mobs (a Kingdoms Imp) can't be cut down the middle: their half is drawn as just its arm and leg, and the
+  body keeps its whole head and trunk.
+- Classes: `Dismember` (`splitHeadToToe`, `RIGHT_SIDE`/`LEFT_SIDE`), `Downed`, `Wounds`, `SeveredPart`,
+  `ZFighterRealism` (`gore_bosses`), new client `Halves`, `Dismembered` (cut faces down the trunk and head).
+- Built; not played.
+
+## 0.28.91 (2026-11-30): Gore 6: vaporized to ash (#2400)
+
+- **Vaporization**: some kills unmake the body into ash where it stands. Over its death, about a second, it doesn't
+  topple. The arms and legs shrink away from the hands and feet to the shoulders and hips, then the trunk goes from the
+  waist up, and the head goes last, each part giving off grey ash that drifts down, with a few wisps of smoke. A hiss
+  and a soul's cry mark it. No corpse is left (with Jaymo's Kitchen), but its items still drop.
+- **What vaporizes, always**: the Z Fighter ki beams (the Ki Wave and every lineage's charged beam, the beam and its
+  burst), the Void Arsenal in corrupted hands (its summoned weapons, Rift Blades, cannonballs, the Storm, the Wing's
+  guns and ring, and the Sword of Damocles), Nadir's blows struck by hand, Smoke's Pyroclasm cloud and the Ash
+  Storm's lightning.
+- **And any energy attack that overkills**: ki, fire and sun magic (Kingdoms' Fire Blast, Fire Lance and Sun Decay),
+  Darktide's Dawn and lightning, when the killing blow goes past the health left by half the body's whole health
+  (at least 4). The list is the `jaymospowers:energy` damage type tag.
+- **The rules**: it's a gib, so the body is dead and never downed. People and things built like them only. Stoneborn
+  never. Bosses only with `gore_bosses=true`. A realm's ruler isn't vaporized yet: they die as before and their
+  body is brought home. Andy wants their ash recovered in an urn, which comes in a later patch. A body saved at the
+  last moment (a totem) is left whole.
+- Classes: new `Vaporize` (server), client `Vaporized`, `Downed`, `Dismember`, `Dismembered`, `ArsenalVoid`
+  (`voidWeaponHit` public), `ZFighterWaveBeam`, `ArsenalDamocles`, `ArsenalStorm`, `ArsenalWingKit`,
+  `ArsenalWingMoves`, `RiftBlade`, `RiftCannonball`, `SmokePyroclasm`, `SmokeAshStorm`, `KitchenCompat#noCorpseWhere`.
+- GeckoLib mobs aren't drawn crumbling (their bones can't be shrunk this way): they die as before, but leave no corpse.
+- Built; not played.
+
+## 0.28.92 (2026-11-30): Vaporized rulers leave their ashes in an urn (#2401)
+
+- A realm's ruler is no longer spared vaporization: they crumble to ash like anyone else, and with Jaymo's Kingdoms an
+  urn of their ashes stands where they fell, for their people to bring home and bury.
+- Classes: `Vaporize` (asks Kingdoms' `AshUrns#fell` by name).
+- Built; not played.
+
+## 0.28.93 (2026-11-30): Backflip off a back dash, unlocked by Agility; dashes no longer break a combo (#2405)
+
+- **Backflip**: dodge backwards (Back and Left Alt while locked on, or Alt alone while locked on), then press Jump
+  within 6 ticks: you flip over backwards instead of finishing the dash. It's a dodge chained on the dash (the evasion
+  window opens again) and costs its own 5 feathers on top of the dash's. Back alone + Alt no longer backflips. It's
+  yours at 20 Agility (Kingdoms' attribute); the Backflip perk and having a power still give it.
+  `freerun/moves/Acrobatics` (`BACKFLIP_AGILITY`, `BACKFLIP_WINDOW`), `stamina/Dodge.chainOnBackDash`,
+  `core/Agility.points`, `client/stamina/DodgeClient`, `client/freerun/moves/AcrobaticsClient`.
+- **Dashing mid-combo**: the upright dash no longer takes over the whole body for its 10 ticks. The weapon's stance,
+  a parry, Better Combat's swing and Fresh Animations carry on through it; the dash only sets the legs and the lean,
+  and the guard arms come up only with empty hands and no swing. The legs ease in from where they were over the first
+  ticks. `client/stamina/DodgeRollPose` (`takesOver`, `DASH_LEGS_IN`), `client/PoseTakeover`.
+- Built; not played.
+- **Dashes in combat mode** (from Andy's clip; Alt there is Combo Clash's dash, so none of the above showed in it):
+  - a dash out of a swing no longer pulls the body apart: the swing stops being drawn as the dash comes on, for a Z
+    Fighter, Great Ape, Chrono, Webbed Fists and a boxer (`ClashMoveSet.cancelled`, `ZFighterComboPose`, `BoxingPoses`);
+  - a blow out of a dash blends from it instead of snapping upright (`client/mixin/comboclash/CombatAnimMixin`);
+  - forward and back dashes have our own upright motions, as long as the sidesteps (`animations/clash_dash.json`,
+    `tools/gen_clash_dash.py`, `ComboClashCompat.dashMotion`). Back + Alt there is no longer a free backflip;
+  - the backflip (Jump within 6 ticks of a back dash) works in combat mode, where it didn't; and a dash held into the long roll
+    eases out under it (`ComboClashCompat.backDashed`, `endDash`, `Dodge`, `DodgeClient`).
+- Built; not played.
+
+## 0.28.94 (2026-11-30): Carry: a held right-click can be taken by another mod (#2408)
+
+- **Carry**: a new `Carry.HELD_USES` hook is asked on each beat of right-click held while carrying someone in your arms, before it sets them down. Jaymo's Kingdoms uses it to cut a hogtied body free with a blade in hand; the tip "Hold [use] with a blade in hand to cut them free" is a tip card (`hint_keys.txt`).
+- Built; not played.
+
+## 0.28.95 (2026-11-30): Harness metal and mail worn over a costume (#2407)
+
+- **Harness over costumes**: a costume no longer takes Jaymo's Kingdoms' metal cuirass and sabatons off the body, and the costume hides its own pads, bracers, belts, boot cuffs and sewn plates wherever the harness's metal sits, so the plate doesn't clip through them (`CostumeClient`, `CostumeModels`, new `KingdomsHarness`).
+- `BodyCover.costume` says when the body is covered by a costume, not by the symbiote's suit, for Kingdoms to read.
+- Built; not played.
+
+## 0.28.96 (2026-11-30): The space pod is the ship its icon shows (#2409)
+
+- **Space pod**: in the world it's now a ship to match its icon (Master484's CC0 Ship Collection), not Alex's Caves' submarine. It lies flat with its nose forward: a white hull, a blue two-step glass canopy over the cockpit, an engine pod with a yellow band on either side, a tail fin, a stern thruster and the beacon mast. Every piece still comes off and goes on in its own slot (`PodModel`, `tools/gen_pod.py`).
+- The canopy tilts open on its hinge as someone climbs in or out. The pilot sits in the seat facing the bow, and a second seat sits beside them.
+- The pod is now 2 by 2 blocks (was 3.5 high). The landing room check, the finishing sparks over the mast and the chute are lowered to match.
+- The submarine renderer and its canopy (`PodSubmarine`, `PodCanopy`, `gen_pod_canopy.py`) are removed.
+- Built; not played.
+
+## 0.28.97 (2026-11-30): One maggot item; our fish give their fish when picked up (#2411)
+
+- **One maggot item**: Alex's Mobs' Maggot is now our Maggots everywhere. Its flies, animal rewards and elephant traders drop ours instead (`OneMaggot`), and any of its maggots on the ground or in a player's pockets are swapped for ours. Ours count as insect food for its animals (`alexsmobs:insect_items`), and its Crimson Mosquito Larva recipe takes them.
+- **Our fish drop their fish**: each of our own species now has a loot table (`tools/gen_fish_loot.py`): one raw fish, cooked if it died burning, as vanilla's cod. Picking up a dead bream, pike or any other gives you a Bream (or that fish), not a "Bream Corpse". Clicking the body drops it, as with cod and salmon. The jellyfish drops its jelly.
+- Built; not played.
+
+## 0.28.98 (2026-11-30): Combat mode: the string loops, heavies knock back, poise, a launcher for everyone (#2415)
+
+- **The string loops**: Andy: "the 4th hit should no longer knockback, instead the heavy attacks should knockback, meaning the combo now infinitely loops through all your character's applicable combat animations". Combo Clash's fourth blow only nudges the foe like the others (no thrown-back reaction) and has no finisher's wait after it, so clicking goes round the string without a break. Chrono's flurry uppercut and a Z Fighter's dragon fist only throw when held (`ComboClashCompat#started`, `CombatManagerMixin`).
+- **Heavies knock back**: any held blow (hold the click: red, unblockable), Combo Clash's own swings as well as our move sets', throws the foe back as the old fourth blow did (`ComboClashCompat#landed`, `HEAVY_ALONG`).
+- **Hidden poise**: Andy: "the enemies should have a hidden poise, that absorbs a set amount of hits, so the attacker still has to worry about defense". A mob stands through a few of Combo Clash's blows with no flinch or stun and keeps fighting; the next staggers it and its poise is whole again. A heavy breaks it at once; 3 s without a hit and it's whole again. Players have none (`combat.ClashPoise`). How many (Andy: "anyone smaller than you gets 1 less poise, zombies and undead should get more ... starting with 5 and up to 10 for the mutants. mechs and golems have much higher, like 30"): 3 for most, 5 for the undead, 10 for Mutant Monsters' mutants, 30 for golems (vanilla, the clockwork golem, any "golem"), Butterfingers' machines and the future's mechs; one less for anything shorter than you. Skeletons and baby zombies have none (Andy: "baby zombies have no poise, neither do skeletons"): every blow staggers them.
+- **Quieter hits that scale**: Andy: "tame the hit sounds and reactions. they are quite loud and dont scale with impact". Combo Clash's hit sounds play at half volume and less again for a light blow (down to 30% for a weak one, full at 8 damage), a touch higher-pitched as they're lighter. Only a heavy keeps the heavy thud and the boom; the fourth blow is felt and heard as a plain one. The struck body's shake is cut to 60% and the camera kick to 55% (`HitFeelMixin`).
+- **Launcher for everyone**: hold Jump and hold the click: the held blow launches the foe straight up (6 s between launches, as before). You stay on the ground, and holding both doesn't hop you out of the string (`ClashLauncherInputMixin`). Anyone with a double jump, and the flyers (Wind, Z Fighter, Smoke, Xenoform, Web, Darktide, Gravity, symbiote hosts), press Space once within 3 s to spring up after it (`AirCombo#launcher`, `EnemyStepClient#follow`), then juggle, enemy step or air dash on.
+- **Flyers use the same launcher**: Andy: "make the flyers use the same launcher logic". The old sneak-and-strike launcher that flung them up with the foe is gone.
+- **Air dash cancel**: Combo Clash's dash in the air during your air combo gives the combo its time back, lets the foe be stepped off again, and uses the short in-string dash cooldown (`AirCombo#airDash`).
+- **Lock-on turns combat mode on**: locking on puts combat mode on if it was off, and it goes back off when the lock ends if you had it off (`ComboClashClient`).
+- The old jump-held fourth blow no longer launches.
+- Built; not played.
+
+## 0.28.99 (2026-11-30): Peterwolf's Forest Fire leaves the pack (#2412)
+
+- **Gone**: Peterwolf's Forest Fire & Firefighting (our 26.3 port in `ports/forestfire`) is out of the pack. Andy: none
+  of it was used, and it got in the way of the title screen (the port had its own `TitleScreenMixin`). Fire is
+  vanilla fire again, with nothing else on top.
+- Its preset (`core/ForestFirePreset`) is gone from the preLaunch entrypoints. The pack tasks no longer build or ship
+  its jar, and `profileMods` moves an old copy out of the CurseForge profile (mod id `peterwolfs_forestfire` in
+  `removedIdsFromProfile`). The Deck's server swaps its mods folder whole, so it drops the jar on the next deploy.
+- **Title screen**: Forest Fire's long dedication along the bottom (over the world panorama) is gone with it. The yellow
+  line by the logo (`ReasonSplashMixin`) still reads "what's yours" on the first title screen after the game starts;
+  each title screen after that (back from a world) picks one of: "Avast ye", "'least i always have some pmeh to
+  smoke", "Dedicated to all firefighters" (Forest Fire's dedication, shortened), "Dedicated to MOST white women",
+  "Dedicated to the game", "Nick cannon got nayn on me", never the one just shown.
+- A world that had its pumps, hoses or gear will lose those blocks and items.
+- Built; not played.
+
+## 0.29.0 (2026-11-30): Frost-born beam and Emberborn Kindle worked into the combo (#2417)
+
+- Andy: "frostborn's starter beam should instead be the heritage unlock, and even when unlocked it should work into combos, not it's own left click ability anymore. same with emberborn, it should instead work into their combo rotation."
+- **Unlock**: the beam comes with Blood Awakening (creative, or no Kingdoms: always on). Every Emberborn has Kindle from the start (Andy: "Free for Emberborn").
+- **In the combo**: in combat mode, bare-handed, the third blow of each string is the beam or the gush of flame, whatever power throws the other blows (`compat.BloodClash`). Hold that blow for a longer one; a dash cuts it short.
+- **Kindle's heat** builds from gush to gush while the string goes on (5 s), and a gush that finishes at full heat ends in the fireball, or the cluster shells if you're sneaking as it ends.
+- **Left click**: neither is a left-click hold any more, so a bare-handed Frost-born or Emberborn without a power throws strings in combat mode (the hold used to take every click). Backdraft stays sneak + left hold. The ice prison stays a left hold, and is sneak + left hold in combat mode.
+- **Only a real beam shows**: Andy: "only show the beam when it is real". While it can't bite yet, the third blow is an ordinary one. It goes out once it bites (an awakened held one stays, its frost still hurts), and the foe's moment of safety from the blow before doesn't swallow it.
+- **Utilities**: the flame's and the cold's everyday uses are on the Magic screen (Kingdoms calls `EmberKindle#touch`, `FrostBeam#touch`), with no unlock.
+- Built; not played.
+
+## 0.29.1 (2026-11-30): Time Flow: your guard key over every attacker (#2419)
+
+- **Time Flow**: a foe whose blow time is holding off you has a diamond over its head with your guard key in it (F, or what
+  you've bound). The edge runs out from the top as the moment to answer does, gold in the last stretch; one press answers every
+  one. Only you see it; it takes the place of the white flash for you, which others still see. Your ping is allowed for. The rules
+  of the counter haven't changed. `power/chrono/ChronoFlow` (`MARKS`), `client/power/chrono/ChronoPromptMarks`.
+- Built; not played.
+
+## 0.29.2 (2026-11-30): Holding someone draws its bar; speed widens the view half as much (#2425)
+
+- **Holding a foe** (sneak + use, `Seize`): the hold's countdown was still a line of text, `Holding [===---]`, on the action bar. It is now the drawn bar under the crosshair that lifting, reviving and takedowns use, in gold, "Holding <name>" under it. It doesn't lock your hands, so your blows still land.
+- **Speed and the view** (`SpeedFovMixin`): whatever makes you fast (Overclock, Velocity, Speed, Wind's and the Rig's flight) widens the view half as much, and at most by 25% where it was 50%. Plain sprinting, creative flight, bows and zooms look as before.
+- Built; not played.
+
+## 0.29.3 (2026-11-30): Severed limbs lie flat and come up with one click (#2426)
+
+- **Lying flat**: a head, limb or half a body is drawn from the real size of that part of that body, with its lowest side on the ground, so none sinks in or hovers. A limb comes to rest on a face, turns clear of walls and edges, and lies on top of thin snow (SeveredPartRenderer, SeveredMeasure, SeveredPart). GeckoLib mobs' parts still use a guessed size.
+- **Not stuck**: a part that ends up inside a block (let go in a wall, a block set on it, a client a hair into the ground) is moved to the nearest room. One nailed to a wall falls when the wall goes.
+- **Instant pick up**: one right-click, whatever is in hand unless it has a held use of its own (a shield, a bow, food). Its box is easier to hit and an empty hand reaches it through grass. A part just dropped can be taken again almost at once. Lifting whole bodies still takes a hold (Carry).
+- Built; not played.
+
+## 0.29.4 (2026-11-30): Time Flow loops; the evasive breaks it (#2424)
+
+- **Time Flow**: the fourth blow no longer throws the foe. Every blow stuns and holds it, round and round; only counters and
+  the barrage's last punch throw.
+- **A player stunned by a Chrono can't attack**: the attack key and Combo Clash's string do nothing, and a melee blow already
+  under way doesn't land. Arrows, explosions and thorns still hurt. A Chrono's counter frees them from a stun.
+- **The evasive breaks it**: each Time Flow blow fills the struck player's evasive meter (a whole barrage counts once), and
+  Alt with it full, in combat mode or out of it, breaks the stun; for 12 ticks no Time Flow blow or stun touches them. Any
+  Chrono stun is broken the same way, unless you're out cold or bound. With the meter short, Alt does nothing in the stun
+  (Combo Clash's dash used to slide you about in it). Without Combo Clash a player is still thrown every fourth blow.
+  `power/chrono/ChronoFlow` (`escape`), `compat/ComboClashCompat` (`evasive`, `fillEvasive`), `client/stamina/DodgeClient`.
+- Built; not played.
+
+## 0.29.5 (2026-11-30): Bleeding dry is a death; brought back from the brink, a coma until tended (#2422)
+
+- **The brink**: a downed player whose blood runs out goes out cold, can't mash awake, and has a minute. Nobody comes and
+  they die of bleeding, rolled on as any death (left for dead, or final), credited to whoever felled them. They can
+  still give up.
+- **Brought back**: within that minute a friend does the usual revive (sneak, kneel, hold use; it costs food as ever) and
+  binds every open cut, in either order. Both done, the death is stopped and the coma starts. Kingdoms' villagers tending
+  them count as the revive.
+- **The coma**: out cold, no bleeding out, no mashing, no giving up. A friend uses food and a drink on the body: the
+  patient eats or drinks it as their own (hunger, Kitchen thirst, effects), and the bowl, bottle or waterskin (a sip
+  less) goes back to the giver. Carrying them and using a bed lays them in it. Fed, watered and in a bed, they hold sneak
+  for 3 s to wake. Their blood comes back as anyone's does once they're up.
+- Smelling salts, a fire, a Time Bloom or a knock-out ending no longer bring a bled-dry player round; a bed's rest and a
+  fire's rest both leave them to the brink (the two old "bled dry" rules are gone).
+- `BleedComa` (new); `Downed`, `DownedStruggle`, `Resting`; lang in `wounds.json`.
+- Built; not played.
+
+## 0.29.6 (2026-11-30): Fire Aspect blades cauterize: seared cuts and flames, not blood (#2427)
+
+- **Cauterized**: a hot blade (Fire Aspect, or one heated in a fire) struck into anything that isn't fire-immune opens no bleeding cut, and a cut already open on the part it lands on is seared shut (`Bleeding.onHit`, `FireSear`).
+- **Scorched cut**: the cut it leaves is seared as a silver blade's is: charred, glowing hot along the swing's line, never dripping (`WoundMarks`).
+- **Flames, not blood**: the wound throws a small flare and fire's ember motes (`MagicFx.EMBER_COLOR`, the same motes every fire power and spell gives off) instead of a blood spray, and the blade isn't bloodied (`BladeBlood`, `FireSear.flare`).
+- **Seared stumps**: a limb it takes off flares and hisses instead of spurting, its stump doesn't bleed, and the limb trails embers from its cut end instead of dripping blood (`Dismember`, `SeveredPart`).
+- No added damage or stun (those stay silver's).
+- Built; not played.
+
+## 0.29.7 (2026-11-30): The server no longer crashes when a boat ticks (Smooth Sail) (#2430)
+
+- **A boat no longer takes a dedicated server down.** Smooth Sail's boat hooks read client-only classes (its client entrypoint and `Minecraft`) on every boat tick, and a server has neither: the first boat to tick threw `NoClassDefFoundError` and crashed it. On a dedicated server those three hooks (the head and tail of a boat's tick, and its rotation clamp) are now skipped and the boat ticks as vanilla's; in singleplayer and on clients Smooth Sail's steering works as before. `mixin/smoothsail/SmoothSailServerMixin` (MixinSquared, as `LithostitchedBandsMixin`).
+- Built; not reproduced in game.
+
+## 0.29.8 (2026-11-30): Time Flow: the close camera on the last killing blow (#2432)
+
+- **Time Flow**: kill a foe with your own blow while no other blow is held off you, and the view comes in low beside the two of
+  you and goes back out, over 12 ticks. Your aim, movement and field of view don't change. The melee foes after you start no
+  blow meanwhile; one already winding up still comes, and the view goes straight back if it's held on you.
+  `power/chrono/ChronoFlow` (`killed`, `KillShot`), `client/power/chrono/ChronoKillShot`, `combat/Crowds` (`hold`).
+- Built; not played.
+
+## 0.29.9 (2026-11-30): the Ki Wave a quarter the size, and animals vaporize too (#2435)
+
+- **Ki Wave**: every lineage's charged wave is drawn at a quarter of its thickness (beam, orbs, sparks, ground scars), so
+  you can see past it. A bigger fighter's is drawn bigger with their size, up to the old size. What it hits is unchanged.
+- **Great Ape**: the mouth beam has the full Ki Wave's old size (1.8 blocks, was 1.5).
+- **Vaporization burns only what it hits**: the limbs in the beam or blast go to ash and the corpse is left without them.
+  With the trunk burnt away, the parts it missed drop where they were. Only a blast that takes in the whole body leaves
+  nothing. A blow (a void blade, Nadir) burns the part it lands on.
+- **Animals vaporize too**: four-legged ones a leg or a head at a time; other shapes only when wholly inside the blast.
+- Built; not played.
+
+## 0.29.10 (2026-11-30): One stamina bar, poise pips, and a top middle HUD zone (#2433)
+
+- A new HUD zone at the top middle of the screen, under boss bars and the experience meter, for Kingdoms' detection eye. A first-time tip says what lives there, and the crosshair's tip no longer mentions the eye.
+- `/hudmove` still lists the Toll line and the thermometer while they are faded out.
+- **One stamina bar**: feathers and Kitchen's wind are one bar over the hotbar, hidden when full. Sprinting, dodging, parkour, guarding and powers all spend it. Sprinting stops at 6, so you can always dodge after a run. Armour no longer shrinks it, but still tires you. Running dry leaves you slowed for 3 seconds, with no sprinting or moves until 30% is back.
+- **What shrinks it shows**: the lost part stays on the bar, charred (heat), waterlogged (drowned lungs) or gnawed (hunger), and the bar frosts over in the cold. The character menu's Record says what would fix each.
+- **Poise**: your automatic blocks are pips beside the bar and no longer take stamina.
+- **Enemies**: an armed enemy's blocks are extra hits of its hidden poise, and you see it raise its shield or weapon to each one.
+- **Drowned lungs** can be cured: drink the Draught of the Deep Breath and stay under water 30 seconds on end. If there's still water in them, a healer draws that out first.
+- The bar grows with Kingdoms' Endurance.
+- Classes: `Feathers`, `FeathersHud`, `PassiveBlocks`, `ReflexBlock`, `ReflexBlockPose`, `ClashPoise`.
+- Built; not played.
+
+## 0.29.11 (2026-11-30): Harness tab opens, downed options show, heavies fire on release, fist stance only in combat mode (#2438)
+
+- **Harness**: clicking the harness tab beside the baubles opens it in the same panel (the tabs and the hide squares listened for mouse button 0; 26.3's left button is 1). `BaublesScreen`.
+- **Downed**: an empty-handed right-click tap on someone downed opens the options whatever else takes the click. `BodyMenu`.
+- **Heavy attacks**: in combat mode a held blow stays wound up until let go, 8 seconds at most, and you can walk with it. Holding the button never throws another blow. `ComboClashCompat`, `ComboClashClient`, `ClientCombatMixin`.
+- **Fist gear**: gauntlets, bracers and cestus (and boxing's styles) only take up their stance in combat mode, or while guarding or punching; out of it the empty off arm no longer hangs at the screen's edge. New `CombatStance`; `FangGauntletsClient`, `BoxingPoses`.
+- Built; not played.
+
+## 0.29.12 (2026-11-30): The dodge, rebuilt from the ground up (#2437)
+
+- **One dodge everywhere**: our dash and rolls, and Combo Clash's dashes and sidesteps on the ground, are gone. Tap Left Alt: a
+  low skidding dash the way you hold, any way, locked on or not, as often as you have stamina (4 each). Hold it: the dash goes
+  on into a roll over your hands and shoulders and up onto your feet (6 in all), once until you're back upright. Still held as
+  you come up: on down into prone. A back dash then Jump is still the backflip.
+- The body turns to face where it's going, and never sinks into the ground: it's measured every frame.
+- In combat mode dashing costs stamina now. A dodge ends your swing and keeps your place in the string, as before. In the air Alt
+  is still Combo Clash's air dash, and stunned it's still the evasive.
+- Air flips, tricks, dives, the shield vault, boxing's evades and the powers' dodges are as they were. A landing roll is the new roll.
+  `stamina/Dodge`, `client/stamina/DodgeClient`, `EvadePose`, `EvadeKeys`, `compat/ComboClashCompat` (`dodged`), `tools/evade_preview.py`.
+- Built; poses checked in the preview tool; not played.
+
+## 0.29.13 (2026-11-30): Powers builds again (#2440)
+
+- The dodge rebuild and the heavies that fire on release each built alone and not together (a Combo Clash lookup one removed and
+  the other used). Put back; nothing plays differently. `compat/ComboClashCompat`.
+
+## 0.29.14 (2026-11-30): The landing roll works in combat mode (#2441)
+
+- In combat mode Alt in the air was always Combo Clash's air dash, so nobody could roll out of a fall. Now, falling far enough to be
+  hurt and within half a second of the ground, Alt is the landing roll (or the safety tap with no direction held). A foe in your air
+  combo beside you keeps it the air dash, and so does a short hop. `client/stamina/DodgeClient` (`landingSoon`).
+- Built; not played.
+
+## 0.29.15 (2026-11-30): A held heavy waits in its own wind-up, goes along through a dash, and finishes as the attack it began (#2442)
+
+- **Heavy attacks**: the attack you start is the one that lands. Held, its motion creeps on to the end of its wind-up (over 2 seconds) and waits there; let go, it runs on into the blow 3 ticks later. One red star as it turns heavy, no repeating flash. Katana heavies keep the cut they began with (with the draw slash's damage) and Z Fighters' no longer start over. New `HeavyHold`, `HeavyHoldClient`, `AnimStateMixin`; `ComboClashCompat` and each set's pose.
+- **Dash**: you can dash (and roll or flip on from it) with a heavy wound up. It fires as you come to a stop, whether or not the button is still held.
+- A click let go before it's a heavy is a plain blow, held back by at most a tick.
+- Built; not played. A blood's own move (bite, beam) has no pose of ours to hold and draws the game's arm swing.
+
+## 0.29.16 (2026-11-30): heavy blows throw less, and ragdoll (#2439)
+
+- A held (heavy) blow in combat mode throws a foe about half as far (`ComboClashCompat#landed`). Attack knockback (Bulldozer and the like) raises it, at all three ranks of Bulldozer to what it was before and never past it. Mobs thrown go limp and fly as their ragdoll; what can't (bosses, anything in water, players) is thrown standing.
+- Thrown back by a heavy blow, a foe can't be knocked back again for 5 s by heavies, string blows or plain knockback (`ComboClashCompat#steady`). The launcher still lifts it.
+- Built; not played.
+
+## 0.29.17 (2026-12-01): Darktide: the blade blocks, Drown is earned, corpses rise; downed GeckoLib mobs lie down (#2443)
+
+- **Block**: the guard key no longer also swaps hands when both are on one key (F); the swap took the blade of dark water out of the hand and it dissolved. `GuardKeyClient`.
+- **Ultimate**: Drown (C, before ascending) needs all four abilities unlocked. Its chip shows locked until then. `DarktideTide`, `DarktideHud`.
+- **Raising**: hold Z on a corpse. Before ascending the body rises at once, one up at a time. A body your own kill already took the shadow of gets up where it lies, ascended or not. `DarktideTide`.
+- **Downed**: GeckoLib mobs (ghouls and the rest) are laid on the ground when downed instead of standing. New `DownedGeoEntityRendererMixin`; `DownedPose`.
+- Built; not played.
+
+## 0.29.18 (2026-12-01): The server no longer waits for land still being made (fishing ripples, gas vents, campfires) (#2445)
+
+- **Fishing ripples, gas vents**: they're looked for only in land that's ready. The game's own "is it loaded" is true of land still being made, and reading that held the whole server (seen on the Deck, 2026-11-30). `Flotsam`, `EdenCaves`.
+- **Comfortable Campfires**: its look round each player every tick did the same; it's left out while any land in its reach isn't ready. New `CampfireLookMixin`.
+- Built; not played.
+
+## 0.29.19 (2026-12-01): Darktide's blade is a tap of X; no hand swap in combat mode (#2444)
+
+- **X**: a tap draws the blade of dark water with both hands empty, or lets it go, from the start. Held (a quarter second), it's Stillwater as before, once every ability is unlocked; a tap no longer spends it. `DarktideGedan`.
+- **F**: the guard no longer draws the blade. Empty hands guard with the fists. `DarktideGuard`.
+- The X chip and key guide show it. `DarktideHud`, `DarktidePower`.
+- **Swap hands**: never fires in combat mode, whatever is held and whatever key it's on. Out of it, on the guard's key it only gives way when there's something to guard with. `GuardKeyClient`.
+- Built; not played.
+
+## 0.29.20 (2026-12-01): Live fish in your arms, a bonfire of logs and rocks, and no crash lifting a firepit (#2447)
+
+- **Live fish**: sneak + hold right-click, bare-handed, grabs a live fish (or crab, lobster...) and holds it up broadside.
+  Right-click water to let it go, sneak + hold to throw it back. Sneak + use a landed fish that's still alive holds it up
+  too; let go away from water, it goes back in your pack. Not legends, fish on a line, jellyfish or lava fish
+  (`LiveFish`, `Carry`, `CatchRelease#make`, `CarryPose`).
+- **Bonfire**: five logs in a cross and a full pile of 4 rocks in each corner of a flat 3x3 (`BonfireBlock#tryForm`,
+  `BonfirePlaceMixin`). Nine firepits no longer merge. Broken, it gives 16 rocks and its fuel in sticks; it can't be lifted.
+- **Crash**: Carry On failed drawing a lifted block with no item (the firepit), leaving the pose stack pushed: "Pose stack
+  not empty". `CarryOnDrawMixin` draws such a block as itself, on its own pose stack.
+
+Not tested in game.
+
+## 0.29.21 (2026-12-01): right-click pickup can be switched off; shorter info on ground items (#2449)
+
+- **Options > Controls > Right-click pickup: On / Off** (on by default, each player's own). Off, right-clicking never
+  picks up an item on the ground (Interactic Renewed), so the click goes to the block behind it or the item in hand,
+  and walking over items picks them up again, for that player only (Interactic's item filter still applies). Its
+  pickup key works either way. `PickupSettings`, `PickupChoice`, `PickupControlsMixin`, `InteracticConfigMixin`,
+  `InteracticHelpersMixin`; saved in `config/jaymospowers-pickup.properties`.
+- **Items on the ground** show their name and at most two lines under the crosshair, stopping before the attack and
+  armour numbers. Inventory tooltips are unchanged. `GroundTooltip`, `GroundTooltipItemStackMixin`.
+- Both sides need the update for walk-over pickup. Built; not played.
+
+## 0.29.22 (2026-12-01): The loot gesture on the downed, and its hint on bodies (#2451)
+
+- **Downed, tied or out cold**: sneak + a tap of use, or a double tap, empty-handed, goes straight to searching them; where they can't be searched, the body menu. A tap is still the menu, a hold the drag, sneak + hold the revive. `BodyMenu.Loot`, `BodyMenuClient`.
+- **Hint**: bodies always show "search (or double tap)" on sneak + use while there's something on them, arrows in or not. `ContextHints`.
+- Needs the Kitchen change with it.
+- Built; not played.
+
+## 0.29.23 (2026-12-01): a crafting wheel you can switch on, and throws that grow with Strength (#2455)
+
+- **Crafting wheel** (Beezz Craft (Extended) 1.1.2, MIT, shipped unchanged): Controls has a Crafting wheel On/Off button, off to begin with. On, Left Ctrl + right-click an item in the inventory or at a crafting table opens a wheel of what it makes. It leaves out TaCZ's and Butterfingers' things. `CraftWheelSettings`, `CraftWheelControlsMixin`, `client/mixin/beezz`.
+- **Charged throws**: holding Q (Interactic Renewed's own charge) with a weapon in hand now throws it as a weapon: throwing sticks, daggers, hatchets, spears, kunai, stars, Tinkering's throwing tools, and any sword, axe or other melee weapon (70% of its swing before the charge). Belt throwables are lobbed further. Needs Thrower; without it, and for anything else, Q throws as it did. `ChargedThrow`, `InteracticThrowMixin`.
+- **Scaled by Strength**: a full draw adds 10% damage and speed at Strength 0, up to 50% damage and 40% speed at Strength 25. Held-back right-click throws (throwing stick, spears, javelins, the Arsenal's axe) get it too, with a click when fully drawn; a quick throw is what it was. `ThrowPower`.
+- Thrown axes tumble.
+- Built; not played.
+
+## 0.29.24 (2026-12-01): Reel n Creel's fish: 44 new kinds, and its models for the ones we had (#2456)
+
+- All 53 fish of Reel n Creel (EsclovrRivulet, CC BY-SA 4.0), in our own fishing: its rods, fishing and food are not used.
+- Carp, pike, perch, trout (now Brown Trout), char, grayling, whitefish (now Lake Whitefish), herring and burbot have its
+  models, textures and icons; ids kept. Catfish, chub and zander have the nearest cousin's body, recoloured.
+- 44 new `Species`, each with its water, hours, depth, size, strength, baits, seasons, price, raw and cooked item. Highland
+  fish live high up or in or near mountains and hills; big bodies need room; new sea fish keep to warm or cold oceans.
+- The salmon family (seven kinds) joins `SalmonRun`: they run, leap, spawn, wear out and send their own young down.
+- Classes: `CreelLayers`, `CreelRigs`, `CreelFishModel`, `WildFishRenderer`, `Species`, `FishSpecies`, `SalmonRun`. Art: `tools/gen_fishing_species.py`, `art/reel-n-creel`.
+- Hammerheads can appear: they wanted a warmth no deep ocean has, and now live in deep lukewarm and warm oceans. Highland
+  fish also live in streams within 96 blocks of mountains or hills. At start the server logs any fish no biome can hold.
+- Built; not played.
+
+## 0.29.25 (2026-12-01): right click works again with a weapon, tool or shield in hand (#2457)
+
+- **Right click** eats, drinks, opens doors and chests, places blocks and talks again in combat mode with a sword,
+  axe, pickaxe, any other tool or weapon, or a shield in either hand. Combo Clash's combat mode cancelled the whole
+  right click whenever a hand held something that blocks, and every weapon and tool here blocks (`Guard`), so with
+  combat mode on for everyone right click did nothing. Its hitstun still holds right click back for the moment you're
+  stunned. Blocking stays on F (`GuardKey`); a shield or a guarding weapon still doesn't come up on right click.
+  `ClientCombatMixin` (`useKey`).
+- Built; not played.

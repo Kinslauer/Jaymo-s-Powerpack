@@ -1,0 +1,12 @@
+{
+	"required": false,
+	"package": "com.jaymospowers.client.mixin.interactic",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"InteracticConfigMixin",
+		"GroundTooltipItemStackMixin"
+	],
+	"injectors": {
+		"defaultRequire": 0
+	}
+}

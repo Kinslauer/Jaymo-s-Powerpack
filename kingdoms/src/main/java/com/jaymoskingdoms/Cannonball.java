@@ -210,9 +210,14 @@ public final class Cannonball extends Projectile implements ItemSupplier {
 			// (a player's hand gun spares nothing; a guard's spares what a wall gun does)
 			if (!(gunner instanceof Worker w) || (SiegeTrain.crew(gunner) ? !ownLand(level, w, struck) : !ownGround(level, w, struck))) {
 				com.jaymoskingdoms.sailing.Bombardment.crater(level, Vec3.atCenterOf(struck),
-					this.pit == null ? com.jaymoskingdoms.sailing.Bombardment.FIELD : this.pit, gunner);
+					this.pit == null ? com.jaymoskingdoms.sailing.Bombardment.FIELD : this.pit, gunner, this.mortar || this.kind() == ShotKind.SHELL);
 			}
 			this.burst(level, gunner, ((BlockHitResult) hit).getLocation(), null, struck);
+			return;
+		}
+		if (!this.isInWater() && level.getFluidState(net.minecraft.core.BlockPos.containing(next)).is(net.minecraft.tags.FluidTags.WATER)) {
+			// it comes down on water: it bursts there, a white column and a ring on the surface (a fired-out-of-water shot flies on)
+			this.burst(level, gunner, com.jaymoskingdoms.sailing.ImpactFx.surface(level, next), null);
 			return;
 		}
 		this.setPos(next);

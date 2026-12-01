@@ -45,7 +45,9 @@ import net.minecraft.world.phys.HitResult;
  * Andy (2026-11-28): "the "combat mode" should be standard, and what chrono drops into when he uses time flow". Its
  * combat mode is on for everyone who can fight, from the moment they join; its own key (the grave key, set by
  * {@code KeyConflicts}) still turns it off and on again for the rest of the session. Chrono's Time Flow puts it on
- * whatever that key said, and when the flow ends it goes back to the player's choice. Anyone who can't fight just now
+ * whatever that key said, and when the flow ends it goes back to the player's choice. Andy (2026-11-29): "combat mode
+ * should be enabled whenever you lock on, if it wasnt already. and it should turn back off after the lock on if you had
+ * it disabled": a lock-on ({@link LockOnClient#locked}) puts it on the same way. Anyone who can't fight just now
  * ({@link ComboClashCompat#cantFight}: downed, carried, fainting, tied hand and foot, crippled) is out of it until they can.
  * It's set straight on its own flag (Combo Clash tells its server itself), so the camera is left as the player has it.
  * <p>
@@ -92,7 +94,8 @@ public final class ComboClashClient {
 	/** How near a foe makes a click at a block the string's rather than a dig (blocks). */
 	private static final double FIGHT_NEAR = 6.0;
 
-	private static Field combatMode;
+	private static Field combatMode, syncState;
+	private static Method syncStun;
 	private static KeyMapping toggle;
 	private static Field clickCount;
 	private static Method playing;
@@ -115,6 +118,8 @@ public final class ComboClashClient {
 			toggle = (KeyMapping) combat.getField("TOGGLE").get(null);
 			clickCount = KeyMapping.class.getDeclaredField("clickCount");
 			clickCount.setAccessible(true);
+			syncState = combat.getField("state");
+			syncStun = Class.forName("com.comboclash.net.S2CSync").getMethod("stun");
 			playing = Class.forName("com.comboclash.client.CombatAnim").getMethod("playing", AbstractClientPlayer.class);
 		} catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
 			JaymosPowers.LOGGER.warn("Couldn't reach Combo Clash's client (a newer Combo Clash?); our combat won't step aside for it", e);
@@ -135,6 +140,8 @@ public final class ComboClashClient {
 			seen = false;
 			playerOff = false;
 			heldSent = false;
+			heldJumpSent = false;
+			stanceSent = false;
 		});
 	}
 
@@ -145,6 +152,19 @@ public final class ComboClashClient {
 		}
 		try {
 			return combatMode.getBoolean(null);
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return false;
+		}
+	}
+
+	/** Whether Combo Clash has us stunned: Alt is its evasive then, not our dodge. */
+	public static boolean stunned() {
+		if (combatMode == null || syncStun == null) {
+			return false;
+		}
+		try {
+			Object state = syncState.get(null);
+			return active() && state != null && (int)syncStun.invoke(state) > 0;
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			return false;
 		}
@@ -166,6 +186,35 @@ public final class ComboClashClient {
 			return name == null ? null : name.toString();
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			return null;
+		}
+	}
+
+	/** Whether Combo Clash is playing a dash on {@code player} (its sidesteps, or our forward and back ones). */
+	public static boolean dashing(AbstractClientPlayer player) {
+		String name = motion(player);
+		return name != null && (name.startsWith("dash_") || name.startsWith("jaymospowers:dash_"));
+	}
+
+	/** A dash cut short by the next blow eases out over this many ticks, as that blow's pose comes on. */
+	private static final int DASH_EASE = 3;
+	private static Method stop;
+
+	/**
+	 * From {@code CombatAnimMixin}: {@code player}'s motion is giving way to ours. Combo Clash drops it in one frame; a
+	 * dash eases out instead ({@link #DASH_EASE}), so a blow out of a dash doesn't snap upright first. False: drop it.
+	 */
+	public static boolean easeOut(AbstractClientPlayer player, Object animation) {
+		if (!dashing(player)) {
+			return false;
+		}
+		try {
+			if (stop == null) {
+				stop = animation.getClass().getMethod("stop", int.class);
+			}
+			stop.invoke(animation, DASH_EASE);
+			return true;
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return false;
 		}
 	}
 
@@ -230,7 +279,7 @@ public final class ComboClashClient {
 			playerOff = !mode;
 		}
 		boolean fit = !player.isSpectator() && !ComboClashCompat.cantFight(player);
-		boolean want = fit && (!playerOff || ChronoFlow.on(player));
+		boolean want = fit && (!playerOff || ChronoFlow.on(player) || LockOnClient.locked() != null);
 		if (want != mode) {
 			try {
 				combatMode.setBoolean(null, want);
@@ -241,14 +290,36 @@ public final class ComboClashClient {
 			}
 		}
 		seen = want;
-		// the attack key held in combat mode makes a blow of ours a held one (ComboClashCompat.Held)
-		boolean down = want && minecraft.options.keyAttack.isDown() && minecraft.gui.screen() == null && !yieldsAttack();
-		if (down != heldSent && net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.canSend(ComboClashCompat.Held.TYPE)) {
+		// the attack key held in combat mode makes a blow a held one (ComboClashCompat.Held), and Jump held with it the launcher
+		// (once it's held it stays so till let go: looking at a block, say, doesn't let a heavy fly)
+		boolean down = want && minecraft.options.keyAttack.isDown() && minecraft.gui.screen() == null && (heldSent || !yieldsAttack());
+		boolean stance = want;
+		if (stance != stanceSent && net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.canSend(com.jaymospowers.combat.CombatStance.Mode.TYPE)) {
+			stanceSent = stance;
+			net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new com.jaymospowers.combat.CombatStance.Mode(stance));
+		}
+		boolean jump = down && minecraft.options.keyJump.isDown();
+		if ((down != heldSent || jump != heldJumpSent)
+			&& net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.canSend(ComboClashCompat.Held.TYPE)) {
 			heldSent = down;
-			net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new ComboClashCompat.Held(down));
+			heldJumpSent = jump;
+			net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new ComboClashCompat.Held(down, jump));
 		}
 	}
 
-	/** Whether the server was last told the attack key is held. */
-	private static boolean heldSent;
+	/** Whether the server was last told the attack key is held, and Jump with it. */
+	private static boolean heldSent, heldJumpSent;
+	/** Whether the server was last told combat mode is on ({@code CombatStance}). */
+	private static boolean stanceSent;
+
+	/**
+	 * Whether Jump held now is the launcher's (Andy, 2026-11-29: "holding jump and the click hold"): in combat mode, on the
+	 * ground, with the attack key held for Combo Clash's string. The jump itself is left out then ({@code
+	 * ClashLauncherInputMixin}), so holding both doesn't hop you off the ground and out of the string.
+	 */
+	public static boolean launcherHold(LocalPlayer player) {
+		Minecraft minecraft = Minecraft.getInstance();
+		return combatMode != null && active() && player.onGround() && minecraft.gui.screen() == null && minecraft.options.keyAttack.isDown()
+			&& minecraft.options.keyJump.isDown() && !yieldsAttack();
+	}
 }

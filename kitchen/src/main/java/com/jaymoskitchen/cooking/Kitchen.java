@@ -120,7 +120,8 @@ public final class Kitchen {
 		boolean[] refused = {false};
 		if (com.jaymoskitchen.cooking.hands.HandsOn.fromScreen(player, pos, dish, refused)) {
 			if (refused[0]) {
-				reject(player, dishIndex, "message.jaymoskitchen.station_busy");
+				// (it has said why)
+				ServerPlayNetworking.send(player, new CookUpdate(dishIndex, 0, 0, CookUpdate.STATUS_REJECTED, 0, 0, 0));
 			} else {
 				ServerPlayNetworking.send(player, new CookUpdate(dishIndex, 0, 0, CookUpdate.STATUS_HANDS, 0, 0, 0));
 			}

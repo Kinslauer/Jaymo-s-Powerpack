@@ -89,6 +89,7 @@ public final class ChronoPowerClient implements PowerClient {
 	/** Called once from {@link com.jaymospowers.client.JaymosPowersClient}: renderers, client packets, the PowerClient. */
 	public static void init() {
 		PowerClients.register(ChronoPower.ID, INSTANCE);
+		ChronoKillShot.init();
 		ClientPlayNetworking.registerGlobalReceiver(ChronoSync.TYPE, (payload, ctx) -> INSTANCE.accept(payload));
 		EntityRendererRegistry.register(ChronoEchoes.ECHO, ChronoEchoRenderer::new);
 		EntityRendererRegistry.register(com.jaymospowers.power.chrono.future.FutureMachines.ANDROID, FutureAndroidRenderer::new);
@@ -114,6 +115,7 @@ public final class ChronoPowerClient implements PowerClient {
 		MuzzleFlashParticle.register();
 		FutureDeadLooks.register();
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(ChronoSpaceCue::render);
+		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(ChronoPromptMarks::render);
 	}
 
 	/** Every Timeless player in view gets two slow clock hands circling them (yours too, in third person). */

@@ -85,7 +85,7 @@ public final class IncomingBlowsClient {
 	}
 
 	/** Your round trip to the server, in ticks: your guard lands that much later than you raise it. */
-	private static int pingTicks(Minecraft minecraft, LocalPlayer player) {
+	public static int pingTicks(Minecraft minecraft, LocalPlayer player) {
 		if (minecraft.getConnection() == null) {
 			return 0;
 		}

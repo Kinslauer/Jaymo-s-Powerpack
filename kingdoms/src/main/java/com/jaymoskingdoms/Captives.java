@@ -81,6 +81,10 @@ public final class Captives {
 	static final double PUT_IN_RANGE = 64.0, CAMP_SPREAD = 9.0;
 	/** The settlement a captive was taken from: the nearest within this (blocks); with none, any settlement takes them in. */
 	static final double HOME_SEARCH = 1500.0;
+	/** Andy (2026-11-30): "they should never be captive so close to home": nobody is taken from a settlement whose seat is nearer than this. */
+	public static final double HOME_LEAST = 200.0;
+	/** On a villager held in a taker's locked cellar ({@link TakersCellar}): no neighbour knows to free them. Saved. */
+	static final AttachmentType<Boolean> CELLARED = AttachmentRegistry.create(JaymosKingdoms.id("captive_cellared"), builder -> builder.persistent(Codec.BOOL));
 	/** A bound captive cries out to anyone this near (blocks), at most this often (ticks). */
 	static final double PLEAD_RANGE = 12.0;
 	static final long PLEAD_GAP = 160L;
@@ -127,6 +131,8 @@ public final class Captives {
 	static final int FAVOURS_MOST = 3;
 	/** (0.7.340) How near (blocks) a guard of theirs must be to tell you they're letting an arrest go. */
 	static final double PARDON_RANGE = 24.0;
+	/** Freeing them all from one captive's talk card frees every captive still in chains this near them (blocks). */
+	static final double GROUP_RANGE = 10.0;
 	/** (0.7.340) The MCA {@code main} menu answer (our dialogue data): "Speak of the rescue". */
 	public static final String ANSWER = "jaymoskingdoms_rescue";
 
@@ -245,7 +251,11 @@ public final class Captives {
 
 	/** A villager taken from the settlement nearest {@code at}, put there in chains. */
 	static @Nullable Villager take(ServerLevel level, BlockPos at) {
-		return take(level, at, nearestSettlement(level.getServer(), at));
+		if (Theft.lawAt(level, at) != null) {
+			// (on a settlement's own ground its people would have them out of their chains)
+			return null;
+		}
+		return take(level, at, farSettlement(level.getServer(), at));
 	}
 
 	/** A villager taken from {@code home} (null: nowhere), put at {@code at} in chains. */
@@ -317,6 +327,15 @@ public final class Captives {
 	}
 
 	public static @Nullable Faction nearestSettlement(MinecraftServer server, BlockPos at) {
+		return nearest(server, at, 0.0);
+	}
+
+	/** The nearest settlement someone held at {@code at} may have been taken from: none within {@link #HOME_LEAST}. */
+	static @Nullable Faction farSettlement(MinecraftServer server, BlockPos at) {
+		return nearest(server, at, HOME_LEAST);
+	}
+
+	private static @Nullable Faction nearest(MinecraftServer server, BlockPos at, double least) {
 		Faction best = null;
 		double bestD = HOME_SEARCH * HOME_SEARCH;
 		for (Faction f : Factions.all(server)) {
@@ -324,7 +343,7 @@ public final class Captives {
 				continue;
 			}
 			double d = f.seat().distSqr(at);
-			if (d < bestD) {
+			if (d < bestD && d >= least * least) {
 				bestD = d;
 				best = f;
 			}
@@ -487,12 +506,27 @@ public final class Captives {
 				take = Component.translatable("talk.jaymoskingdoms.captive.take.nowhere");
 			}
 		}
-		Menus.ask(player, v, words, List.of(
-			Menus.Choice.of(take, p -> {
+		List<Menus.Choice> choices = new ArrayList<>();
+		choices.add(Menus.Choice.of(take, p -> {
+			if (bound(v) && v.isAlive()) {
+				free(level, p, v);
+			}
+		}));
+		// (Andy: "if you encounter a group of captives, you can free them all after the first introduction") every other
+		// captive in chains close by has their chains broken too, and they all follow you
+		int others = boundNear(v).size();
+		if (others > 0) {
+			choices.add(Menus.Choice.of(Component.translatable("talk.jaymoskingdoms.captive.free_all", others + 1), p -> {
 				if (bound(v) && v.isAlive()) {
+					List<Villager> rest = boundNear(v);
 					free(level, p, v);
+					for (Villager o : rest) {
+						free(level, p, o);
+					}
 				}
-			}),
+			}));
+		}
+		choices.addAll(List.of(
 			// (Andy, 2026-11-27: "you should be able to carry prisoners") the chains broken and up into your arms at once (Powers'
 			// Carry; too far off or too heavy in their armour, they follow on foot and can be lifted later: sneak + hold use)
 			Menus.Choice.of(Component.translatable("talk.jaymoskingdoms.captive.carry"), p -> {
@@ -508,6 +542,20 @@ public final class Captives {
 					level.playSound(null, v.getX(), v.getY(), v.getZ(), SoundEvents.VILLAGER_NO, SoundSource.NEUTRAL, 1.0F, 0.9F);
 				}
 			})));
+		Menus.ask(player, v, words, choices);
+	}
+
+	/** The other captives still in chains within {@link #GROUP_RANGE} of {@code v}. */
+	private static List<Villager> boundNear(Villager v) {
+		List<Villager> near = new ArrayList<>();
+		for (Villager o : LOADED) {
+			Captive c = o.getAttached(CAPTIVE);
+			if (o != v && o.isAlive() && o.level() == v.level() && bound(o) && c != null && c.rescuer().isEmpty()
+				&& o.distanceToSqr(v) <= GROUP_RANGE * GROUP_RANGE) {
+				near.add(o);
+			}
+		}
+		return near;
 	}
 
 	/** How far {@code to}'s seat is from {@code v}, as they'd say it: a stone's throw, or about so many paces. */
@@ -576,6 +624,11 @@ public final class Captives {
 				// (a ruler held as a captive is a mistake: Laila, crowned in her chains under her own market stall) out of it
 				walkFree(v);
 				Doubles.unsteal(level, v);
+			} else if (c.rescuer().isEmpty() && inReach(level, v, c)) {
+				// (held on a settlement's own ground, in plain reach of its people: one of them has the chains off)
+				TownTroubles.found(server, v.getUUID());
+				walkFree(v);
+				Doubles.unsteal(level, v);
 			} else if (c.rescuer().isEmpty()) {
 				if (bound(v) && v.isNoAi()) {
 					Player near = level.getNearestPlayer(v, PLEAD_RANGE);
@@ -588,6 +641,15 @@ public final class Captives {
 				lead(level, v, c, now);
 			}
 		}
+	}
+
+	/**
+	 * Andy (2026-11-30): "RIGHT next to the king ... any NPC could have freed him". {@code v} is in chains on a settlement's
+	 * own ground. Not one in a taker's locked cellar, a ruler whose life was stolen, or a haven's child at its takers'
+	 * muster: those are hidden or guarded, and a rescue hangs on them.
+	 */
+	private static boolean inReach(ServerLevel level, Villager v, Captive c) {
+		return !v.hasAttached(CELLARED) && c.standing() != ROYAL && !v.isBaby() && Theft.lawAt(level, v.blockPosition()) != null;
 	}
 
 	/** A captive in chains cries out to whoever's near. */
@@ -817,6 +879,7 @@ public final class Captives {
 			Doubles.unearth(level, v);
 		}
 		v.removeAttached(CAPTIVE);
+		v.removeAttached(CELLARED);
 		LOADED.remove(v);
 		PLEADED.remove(v.getUUID());
 		WAITED.remove(v.getUUID());

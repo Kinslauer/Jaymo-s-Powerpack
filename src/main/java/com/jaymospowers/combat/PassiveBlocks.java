@@ -4,7 +4,6 @@ import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.LockOn;
 import com.jaymospowers.core.wounds.Downed;
 import com.jaymospowers.core.wounds.ValorSkill;
-import com.jaymospowers.stamina.Feathers;
 import java.lang.reflect.Method;
 import java.util.HashMap;
 import java.util.Map;
@@ -39,9 +38,9 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The three disciplines of defence (Andy, 2026-11-22: "fights should be more decisive but also skillful"; the plan is the
- * vault's {@code defence-disciplines}). A player's <b>passive blocks</b>: a blow from the front, or from anywhere while
- * locked on, is caught by itself, {@link #SHARE} of it stopped, and one feather icon at the end of the row turns into that
- * discipline's shield ({@link Feathers#addPenalty}: it can't be spent and doesn't regrow). Once every block is a shield,
+ * vault's {@code defence-disciplines}). A player's <b>poise</b> (Andy, 2026-11-30: "the old shield and ward system, can be
+ * rolled into player poise"): a blow from the front, or from anywhere while locked on, is caught by itself, {@link #SHARE}
+ * of it stopped, and one pip of poise beside the stamina bar is spent. It costs no stamina. Once every pip is spent,
  * blows land in full (with a {@link #FLINCH} flinch) unless you guard or parry by hand. A parry gives them back (a perfect
  * one all, a plain one one, {@link Guard#PARRIED}); so do {@link #CALM_TICKS} out of the fight, one every
  * {@link #RETURN_TICKS}.
@@ -66,7 +65,7 @@ public final class PassiveBlocks {
 	public static final int MANA_COST = 2;
 	/** The reach round your front a block covers when not locked on (degrees each side, as the guard's). */
 	public static final double ANGLE = Guard.GUARD_ANGLE;
-	/** Out of the fight (not hit, not swinging) this long, the shields turn back into feathers, one every {@link #RETURN_TICKS}. */
+	/** Out of the fight (not hit, not swinging) this long, the spent pips come back, one every {@link #RETURN_TICKS}. */
 	public static final int CALM_TICKS = 120, RETURN_TICKS = 20;
 	/** A clean hit (no block left, no guard): the flinch, in ticks. */
 	public static final int FLINCH = 8;
@@ -87,9 +86,6 @@ public final class PassiveBlocks {
 		long lastReturn;
 		/** No blocks until then (a broken guard). */
 		long brokenUntil;
-		/** Feathers owed for shields given back, paid once the row's cap has risen to hold them. */
-		int owed;
-		long owedAt;
 	}
 
 	private static final Map<UUID, State> STATES = new HashMap<>();
@@ -98,10 +94,6 @@ public final class PassiveBlocks {
 	}
 
 	public static void init() {
-		Feathers.addPenalty(player -> {
-			State s = STATES.get(player.getUUID());
-			return s == null ? 0 : Integer.bitCount(s.used) * 2;
-		});
 		Guard.PARRIED.register((player, attacker, perfect) -> giveBack(player, perfect ? MAX : 1));
 		AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
 			if (player instanceof ServerPlayer server) {
@@ -124,10 +116,10 @@ public final class PassiveBlocks {
 
 	// ---- Kingdoms (com.jaymoskingdoms.Disciplines), by reflection ---------------------------------------------------
 
-	private static final @Nullable Method BLOCKS, SPEND, VALOR_FISTS, KEEN, SNATCH, IRON_GUARD, TRAINED, MOB_BROKEN;
+	private static final @Nullable Method BLOCKS, SPEND, VALOR_FISTS, KEEN, SNATCH, IRON_GUARD, TRAINED, MOB_BROKEN, MOB_CAUGHT;
 
 	static {
-		Method blocks = null, spend = null, valor = null, keen = null, snatch = null, iron = null, trained = null, mobBroken = null;
+		Method blocks = null, spend = null, valor = null, keen = null, snatch = null, iron = null, trained = null, mobBroken = null, mobCaught = null;
 		if (FabricLoader.getInstance().isModLoaded("jaymoskingdoms")) {
 			try {
 				Class<?> c = Class.forName("com.jaymoskingdoms.Disciplines");
@@ -139,6 +131,7 @@ public final class PassiveBlocks {
 				iron = c.getMethod("ironGuard", ServerPlayer.class);
 				trained = c.getMethod("trained", ServerPlayer.class, int.class);
 				mobBroken = Class.forName("com.jaymoskingdoms.MobBlocks").getMethod("broken", net.minecraft.world.entity.Mob.class);
+				mobCaught = Class.forName("com.jaymoskingdoms.MobBlocks").getMethod("caughtNow", net.minecraft.world.entity.Mob.class);
 			} catch (ReflectiveOperationException | LinkageError e) {
 				// (an older Kingdoms: no disciplines; the defaults below)
 			}
@@ -151,6 +144,7 @@ public final class PassiveBlocks {
 		IRON_GUARD = iron;
 		TRAINED = trained;
 		MOB_BROKEN = mobBroken;
+		MOB_CAUGHT = mobCaught;
 	}
 
 	private static @Nullable Object ask(@Nullable Method method, Object... args) {
@@ -317,7 +311,7 @@ public final class PassiveBlocks {
 		state(player).brokenUntil = player.level().getGameTime() + ticks;
 	}
 
-	/** {@code count} shields turn back into feathers (a parry: one, a perfect one {@link #MAX}). */
+	/** {@code count} spent pips come back (a parry: one, a perfect one {@link #MAX}). */
 	static void giveBack(ServerPlayer player, int count) {
 		State s = STATES.get(player.getUUID());
 		if (s == null || s.used == 0) {
@@ -331,9 +325,6 @@ public final class PassiveBlocks {
 			}
 		}
 		sync(player, s);
-		// the feathers they stood for, paid once the row's cap has risen (the next feathers tick)
-		s.owed += back * 2;
-		s.owedAt = player.level().getGameTime() + 2;
 	}
 
 	/** The slots Kingdoms gives now; a slot that's gone takes its shield with it. */
@@ -363,10 +354,6 @@ public final class PassiveBlocks {
 				s.lastReturn = now;
 				giveBack(player, 1);
 			}
-			if (s.owed > 0 && now >= s.owedAt) {
-				Feathers.refund(player, s.owed);
-				s.owed = 0;
-			}
 			if (player.getAttached(STATE) == null) {
 				sync(player, s);
 			}
@@ -394,6 +381,11 @@ public final class PassiveBlocks {
 	/** Whether slot {@code i} is used (a shield) in the synced state. */
 	public static boolean used(int packed, int i) {
 		return (packed >> 10 + i & 1) != 0;
+	}
+
+	/** Whether {@code mob}'s raised weapon or shield caught a blow this very tick (Kingdoms' MobBlocks). */
+	static boolean foeCaught(net.minecraft.world.entity.Mob mob) {
+		return ask(MOB_CAUGHT, mob) instanceof Boolean b && b;
 	}
 
 	/** A parry of a mob's blow takes all its passive blocks (Kingdoms' MobBlocks). */

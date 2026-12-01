@@ -688,6 +688,8 @@ final class McaBridge {
 		ProfessionsMCA.IS_IMPORTANT.add(BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(Professions.SEXTON).orElseThrow());
 		// and a town's herbalist (Herbalists; their trades are the data pack's)
 		ProfessionsMCA.IS_IMPORTANT.add(BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(Professions.HERBALIST).orElseThrow());
+		// and a realm's powder maker (PowderMakers; their trades are the data pack's)
+		ProfessionsMCA.IS_IMPORTANT.add(BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(Professions.POWDER_MAKER).orElseThrow());
 		// and a realm's dragon tamer (RealmDragons)
 		ProfessionsMCA.IS_IMPORTANT.add(BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(Professions.DRAGON_TAMER).orElseThrow());
 		// a villager that was unloaded when a player was reborn forgets them as it loads
@@ -1584,6 +1586,28 @@ final class McaBridge {
 			villager.getInteractions().stopInteracting();
 		}
 		Network.sendToPlayer(new net.conczin.mca.network.s2c.OpenGuiRequest(net.conczin.mca.network.s2c.OpenGuiRequest.Type.CLOSE), player);
+	}
+
+	/** The Elder's offer ({@link NightbornBlood}): MCA's talk screen on {@code elder} opens for {@code player}. */
+	static void openNightkin(ServerPlayer player, LivingEntity elder) {
+		if (elder instanceof VillagerEntityMCA villager && !interactingWith(villager, player)) {
+			villager.getInteractions().interactAt(player, villager.position(), net.minecraft.world.InteractionHand.MAIN_HAND);
+		}
+	}
+
+	/**
+	 * MCA's menu opening ("root") on the Elder while his offer to {@code player} stands ({@link NightbornBlood#offering}):
+	 * he says it, and the main menu shows only the two answers. True if so.
+	 */
+	static boolean nightkinOpening(LivingEntity mob, ServerPlayer player) {
+		var main = net.conczin.mca.resources.Dialogues.getInstance().getQuestion("main");
+		if (!(mob instanceof VillagerEntityMCA villager) || main == null || !NightbornBlood.offering(player, villager)) {
+			return false;
+		}
+		met(villager, player);
+		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueResponse(main, player, villager), player);
+		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueQuestionResponse(NightbornBlood.offerLine(), false), player);
+		return true;
 	}
 
 	/**

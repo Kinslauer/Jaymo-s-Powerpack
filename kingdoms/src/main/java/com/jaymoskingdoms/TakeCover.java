@@ -50,6 +50,8 @@ final class TakeCover {
 	static final long COVER_TICKS = 400L;
 	/** A roofed spot is looked for within this many blocks, in this many tries. */
 	static final int SEARCH = 12, TRIES = 30;
+	/** Of the roofed spots found, this many (nearest first) are tried for a way there. */
+	static final int PATHS = 4;
 	/** Home counts as near within this many blocks. */
 	static final int HOME_NEAR = 40;
 	/** A brave villager's blow: reach, damage, ticks between blows, speed going at it. */
@@ -136,18 +138,23 @@ final class TakeCover {
 		if (home != null && home.isPresent() && home.get().dimension() == level.dimension() && home.get().pos().closerThan(v.blockPosition(), HOME_NEAR)) {
 			return home.get().pos();
 		}
-		BlockPos best = null;
-		double bestD = Double.MAX_VALUE;
+		java.util.List<BlockPos> roofed = new java.util.ArrayList<>();
 		for (int i = 0; i < TRIES; i++) {
 			BlockPos spot = Construction.standable(level, v.blockPosition().offset(v.getRandom().nextInt(2 * SEARCH + 1) - SEARCH, 0,
 				v.getRandom().nextInt(2 * SEARCH + 1) - SEARCH), 1);
-			double d = spot.distSqr(v.blockPosition());
-			if (d < bestD && Math.abs(spot.getY() - v.getBlockY()) <= 3 && !level.canSeeSky(spot.above(2))) {
-				bestD = d;
-				best = spot;
+			if (Math.abs(spot.getY() - v.getBlockY()) <= 3 && !level.canSeeSky(spot.above(2))) {
+				roofed.add(spot);
 			}
 		}
-		return best;
+		// (the nearest it can walk to: a roof behind a wall had them pacing at the wall all night)
+		roofed.sort(java.util.Comparator.comparingDouble(p -> p.distSqr(v.blockPosition())));
+		for (int i = 0; i < Math.min(PATHS, roofed.size()); i++) {
+			net.minecraft.world.level.pathfinder.Path path = v.getNavigation().createPath(roofed.get(i), 1);
+			if (path != null && path.canReach()) {
+				return roofed.get(i);
+			}
+		}
+		return null;
 	}
 
 	// ---- hoods ----

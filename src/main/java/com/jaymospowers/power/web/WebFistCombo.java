@@ -43,6 +43,17 @@ public final class WebFistCombo {
 		WebPower.pose(player, POSES[i], i % 2 == 0 ? 1 : -1);
 	}
 
+	/** Stops drawing a blow of the combo still being drawn on {@code player} (a dash cut it short). */
+	static void unpose(ServerPlayer player) {
+		WebPose pose = player.getAttached(WebPower.POSE);
+		for (int kind : POSES) {
+			if (pose != null && pose.kind() == kind) {
+				player.removeAttached(WebPower.POSE);
+				return;
+			}
+		}
+	}
+
 	/**
 	 * Blow {@code n} (1 to {@link #BLOWS}) of the combo has just landed on {@code target}. {@code inString}: thrown as a blow
 	 * of Combo Clash's string ({@link WebClash}), already posed as it started, and its shove goes on Combo Clash's own

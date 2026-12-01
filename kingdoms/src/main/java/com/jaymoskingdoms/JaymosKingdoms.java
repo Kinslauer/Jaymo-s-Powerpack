@@ -131,6 +131,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		SitePlans.register();
 		// (0.7.578) the cafe: menu boards, customers, the innkeeper's trade
 		CafeBoard.register();
+		// a ruler vaporized by Jaymo's Powers: their ashes in an urn, fetched home and buried
+		AshUrns.register();
 		// the armillary sphere: an observatory instrument that reads the discovered sky
 		com.jaymoskingdoms.astronomy.ArmillarySphereBlock.register();
 		// the scrying orb: a crystal orb on a stand for place-scrying
@@ -192,8 +194,6 @@ public final class JaymosKingdoms implements ModInitializer {
 		// 0.5.11: lost buildings put up again; the settlement's people answer fires
 		Rebuilds.register();
 		Firefighting.register();
-		// Peterwolf's Forest Fire (when it's in the pack): its fire runs our wildfires, its wind follows ours
-		ForestFireCompat.register();
 		// Psithurism (when it's in the pack): a soak in its onsen water lifts the winter cold
 		PsithurismCompat.register();
 		// 0.7.31: disasters strike settlements: news, repairs, tempers, relief quests
@@ -201,9 +201,15 @@ public final class JaymosKingdoms implements ModInitializer {
 		// 0.5.23: guards burn monsters' corpses (with Jaymo's Kitchen), or throw them into a fire pit or lava
 		Undertakers.register();
 		Gravediggers.register();
+		RunForHelp.register();
+		TownWork.register();
+		Slaughter.register();
+		Kitchens.register();
 		// 0.7.132: townsfolk bury their dead in a graveyard (burn the enemy's), and mourn; looters and the poor rob the dead
 		LOGGER.debug("grave attachment: {}", Bearers.GRAVES);
 		Bearers.register();
+		// Hunter's Road 3: the word passed when a body is found, and the hurry to bury the dead before dark
+		DeadWord.register();
 		// the dead's gear goes into the stores, and guards brag about the spoils they wear
 		Salvage.register();
 		GuardKit.register();
@@ -221,6 +227,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		LOGGER.debug("falling tree attachments: {} {}", FallingTree.PIECES, FallingTree.HEADING);
 		// 0.5.25: trees take chops to fell (TreeChop's way), the chopped logs narrowing
 		ChoppedLog.register();
+		CharredLog.register();
 		// what a tree cut through leaves: a carved stump to sit on, dig out or leave to rot
 		TreeStump.register();
 		Trees.register();
@@ -229,6 +236,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		// blasts that undercut a building bring down what's over the hole (chests ride down whole)
 		Collapse.register();
 		LooseWood.register();
+		// falling blocks strike with their material's sound, by how hard and far they came down
+		FallSounds.register();
 		// a wood's sticks, saplings and apples nobody threw go after a minute (a burning wood drops hundreds)
 		Windfall.register();
 		// 0.7.588: mob griefing always on (Andy)
@@ -523,6 +532,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		// (0.7.426) Havens patch 2: the ogre outposts and holds, bog iron, crippling blows
 		OgreHolds.register();
 		BogIron.register();
+		// the Mohknee tribes' red ironstone and its iron (structures-4-mohknee)
+		RedIronstone.register();
 		CripplingBlows.register();
 		Trials.register();
 		Captains.register();
@@ -937,6 +948,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		LOGGER.debug("troop attachments: {} {} {} {}", Ranks.RANK, Ranks.REALM, KeepColours.FLOWN, GuardKit.KIT);
 		Ranks.register();
 		Formations.register();
+		Sorties.register();
 		KeepColours.register();
 		RealmMap.register();
 		BandTallies.register();
@@ -1010,6 +1022,10 @@ public final class JaymosKingdoms implements ModInitializer {
 		IllagerHolds.register();
 		BlastMend.register();
 		Craters.register();
+		WardMend.register();
+		WetCreepers.register();
+		AnimalFright.register();
+		PowderMakers.register();
 		IllagerTalk.register();
 		// (0.6.9) tag, little ones, daily routines, suspicion in their homes
 		Tag.register();
@@ -1219,6 +1235,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		com.jaymoskingdoms.sailing.Sailing.register();
 		// (0.7.206) whaling: great whales, roped harpoons, carcasses to tow and flense
 		com.jaymoskingdoms.whaling.Whaling.register();
+		com.jaymoskingdoms.whaling.Quarry.register();
 		// 0.7.633: shy deer (fewer, in herds, bolt from players, keep off a home once scared from it)
 		ShyDeer.register();
 		// 0.7.42: sailing, stage 3: ships with crews of their own (pirates, warships, merchantmen), pirate coves, harbours,

@@ -92,6 +92,35 @@ final class GroundSeats {
 		return true;
 	}
 
+	/** {@code m} sits on the seat at {@code pos} (a stair, a bench), {@code height} up it, facing {@code yaw}. True if it sat. */
+	static boolean sitOn(Mob m, BlockPos pos, double height, float yaw) {
+		if (!(m.level() instanceof ServerLevel level) || m.isPassenger() || m.isVehicle()) {
+			return m.getVehicle() instanceof Cushion;
+		}
+		Vec3 at = new Vec3(pos.getX() + 0.5, pos.getY() + height, pos.getZ() + 0.5);
+		if (!level.getEntitiesOfClass(Cushion.class, AABB.ofSize(at, 0.6, 0.8, 0.6), c -> c.isAlive() && c.isVehicle()).isEmpty()) {
+			return false;
+		}
+		Cushion seat = EntityTypes.CUSHION.create(level, EntitySpawnReason.TRIGGERED);
+		if (seat == null) {
+			return false;
+		}
+		seat.setColor(DyeColor.BROWN);
+		seat.setPermanentlyInvulnerable(true);
+		seat.setInvisible(true);
+		seat.setNoGravity(true);
+		seat.addTag(TAG);
+		seat.snapTo(at, yaw, 0.0F);
+		level.addFreshEntity(seat);
+		m.getNavigation().stop();
+		if (!m.startRiding(seat)) {
+			seat.discard();
+			return false;
+		}
+		SITTING.put(m, seat);
+		return true;
+	}
+
 	/** {@code m} gets up (if it sat down here); a cushion of its own goes. */
 	static void standUp(Mob m) {
 		Cushion seat = SITTING.remove(m);

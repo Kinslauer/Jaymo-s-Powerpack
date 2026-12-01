@@ -53,6 +53,15 @@ public final class WebClash {
 		}
 
 		@Override
+		public void cancelled(ServerPlayer player) {
+			State state = STATES.get(player.getUUID());
+			if (state != null && state.blow > 0) {
+				state.blow = 0;
+				WebFistCombo.unpose(player);
+			}
+		}
+
+		@Override
 		public void landed(ServerPlayer player, LivingEntity target, int variant, float damage) {
 			State state = STATES.get(player.getUUID());
 			if (state != null && state.blow > 0 && !state.hit.contains(target.getId()) && WebStrength.fistsOn(player)) {

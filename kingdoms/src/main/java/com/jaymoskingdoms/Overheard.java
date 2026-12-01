@@ -43,6 +43,9 @@ import org.jspecify.annotations.Nullable;
  * <p><b>Town talk</b>: when a tale ends, or a town is held through the night, its people have things to say of it
  * ({@link #townTalk}). Each line is said once, by whoever of that town next sees the player near; if it went well the
  * first of them is a cheer from everyone about, if badly a shake of the head.
+ *
+ * <p><b>Gossip</b>: what a town has going round ({@link #gossip}: a crime, goods gone missing) is kept on the town for a
+ * few days; any player near two of its folk hears them talk it over, once, and so does everyone standing near.
  */
 final class Overheard {
 	// ---- tuning ----
@@ -83,18 +86,44 @@ final class Overheard {
 			.apply(i, Owed::new));
 	}
 
+	/**
+	 * Gossip going round a town ({@link #gossip}): its id, whose town, the words (said by each of the two in turn), and the
+	 * last day it's still talked of. Kept on the town, not on any player: whoever is near two of its folk hears it.
+	 */
+	record Gossip(String id, int faction, List<Component> said, long until) {
+		static final Codec<Gossip> CODEC = RecordCodecBuilder.create(i -> i.group(
+				Codec.STRING.fieldOf("id").forGetter(Gossip::id),
+				Codec.INT.fieldOf("faction").forGetter(Gossip::faction),
+				ComponentSerialization.CODEC.listOf().fieldOf("said").forGetter(Gossip::said),
+				Codec.LONG.fieldOf("until").forGetter(Gossip::until))
+			.apply(i, Gossip::new));
+	}
+
+	/** Every town's gossip, on the overworld. */
+	static final AttachmentType<List<Gossip>> GOSSIP = AttachmentRegistry.create(JaymosKingdoms.id("town_gossip"),
+		builder -> builder.persistent(Gossip.CODEC.listOf()));
+	/** Per player: the ids of the gossip they've heard (each is heard once). */
+	static final AttachmentType<List<String>> HEARD_GOSSIP = AttachmentRegistry.create(JaymosKingdoms.id("town_gossip_heard"),
+		builder -> builder.persistent(Codec.STRING.listOf()).copyOnDeath());
+	/** At most this much gossip kept across all towns, and this many heard ids per player (the oldest go). */
+	static final int GOSSIP_MOST = 48, HEARD_MOST = 96;
+
 	static final AttachmentType<List<Owed>> OWED = AttachmentRegistry.create(JaymosKingdoms.id("town_scenes_owed"),
 		builder -> builder.persistent(Owed.CODEC.listOf()).copyOnDeath());
 	/** At most this many owed scenes are kept. */
 	static final int OWED_MOST = 8;
 
+	/** One line of a scene: who says it ({@code a} or {@code b}), and the words. */
+	private record Line(String who, Component words) {
+	}
+
 	private static final class Scene {
 		final Villager a, b;
-		final List<String[]> lines;
+		final List<Line> lines;
 		int line = -1, next;
 		final int until;
 
-		Scene(Villager a, Villager b, List<String[]> lines, int now) {
+		Scene(Villager a, Villager b, List<Line> lines, int now) {
 			this.a = a;
 			this.b = b;
 			this.lines = lines;
@@ -157,10 +186,90 @@ final class Overheard {
 		player.setAttached(OWED, List.copyOf(owed));
 	}
 
+	/**
+	 * Settlement {@code faction}'s folk have {@code said} going round (each line said by one of two of them in turn): for
+	 * the next {@link #TOWN_DAYS} days, any player who comes near two of them hears it once, and so does everyone else
+	 * standing near enough to see the words. How word of a crime gets about (Theft, CrimeWord), rather than a line of chat:
+	 * the one who did it hears it, and so can anyone who'd warn them or come looking for them.
+	 */
+	static void gossip(MinecraftServer server, int faction, List<Component> said) {
+		if (said.isEmpty()) {
+			return;
+		}
+		ServerLevel level = server.overworld();
+		List<Gossip> all = new ArrayList<>(level.getAttachedOrElse(GOSSIP, List.of()));
+		all.add(new Gossip(UUID.randomUUID().toString(), faction, List.copyOf(said), Tales.day(level) + TOWN_DAYS));
+		while (all.size() > GOSSIP_MOST) {
+			all.remove(0);
+		}
+		level.setAttached(GOSSIP, List.copyOf(all));
+	}
+
+	/** Gossip of a town near {@code player} they haven't heard yet, between two free folk of it near them: it begins. */
+	private static void gossiped(ServerLevel level, ServerPlayer player, int tick) {
+		ServerLevel overworld = level.getServer().overworld();
+		List<Gossip> all = overworld.getAttachedOrElse(GOSSIP, List.of());
+		if (all.isEmpty() || SCENES.stream().anyMatch(s -> s.a.distanceToSqr(player) < SCENE_RANGE * SCENE_RANGE * 4.0)) {
+			return;
+		}
+		long today = Tales.day(overworld);
+		if (all.stream().anyMatch(g -> g.until() < today)) {
+			overworld.setAttached(GOSSIP, all.stream().filter(g -> g.until() >= today).toList());
+			return;
+		}
+		List<String> heard = player.getAttachedOrElse(HEARD_GOSSIP, List.of());
+		List<Villager> folk = level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(SCENE_RANGE), v -> free(v) && !v.isBaby());
+		for (Gossip g : all) {
+			if (heard.contains(g.id())) {
+				continue;
+			}
+			Villager[] pair = pair(level, folk, g.faction());
+			if (pair == null) {
+				continue;
+			}
+			List<Line> lines = new ArrayList<>();
+			for (int i = 0; i < g.said().size(); i++) {
+				lines.add(new Line(i % 2 == 0 ? "a" : "b", g.said().get(i)));
+			}
+			SCENES.add(new Scene(pair[0], pair[1], lines, tick));
+			RESTING.put(pair[0].getUUID(), tick);
+			RESTING.put(pair[1].getUUID(), tick);
+			// (everyone near enough to see the words has heard it, not just the one it began for)
+			for (ServerPlayer near : level.players()) {
+				if (near == player || near.distanceToSqr(pair[0]) <= SCENE_RANGE * SCENE_RANGE) {
+					List<String> theirs = new ArrayList<>(near.getAttachedOrElse(HEARD_GOSSIP, List.of()));
+					theirs.add(g.id());
+					while (theirs.size() > HEARD_MOST) {
+						theirs.remove(0);
+					}
+					near.setAttached(HEARD_GOSSIP, List.copyOf(theirs));
+				}
+			}
+			return;
+		}
+	}
+
+	/** Two of {@code folk} of settlement {@code faction} near enough each other to talk; or null. */
+	private static Villager @Nullable [] pair(ServerLevel level, List<Villager> folk, int faction) {
+		List<Villager> theirs = folk.stream().filter(v -> {
+			Faction f = Quests.settlement(level, v);
+			return f != null && f.id() == faction;
+		}).toList();
+		for (Villager a : theirs) {
+			for (Villager b : theirs) {
+				if (a != b && a.distanceToSqr(b) <= PAIR_RANGE * PAIR_RANGE) {
+					return new Villager[] {a, b};
+				}
+			}
+		}
+		return null;
+	}
+
 	/** One who's died for good starts over: nobody has anything to say to them. */
 	static void reborn(ServerPlayer player) {
 		player.removeAttached(TALK);
 		player.removeAttached(OWED);
+		player.removeAttached(HEARD_GOSSIP);
 	}
 
 	/** The first scene owed to {@code player} that two free folk of its town near them can have now: it begins. */
@@ -180,11 +289,11 @@ final class Overheard {
 					if (a == b || a.distanceToSqr(b) > PAIR_RANGE * PAIR_RANGE) {
 						continue;
 					}
-					List<String[]> lines = new ArrayList<>();
+					List<Line> lines = new ArrayList<>();
 					for (String line : o.lines()) {
 						int bar = line.indexOf('|');
 						if (bar > 0) {
-							lines.add(new String[] {line.substring(0, bar), line.substring(bar + 1)});
+							lines.add(new Line(line.substring(0, bar), Component.literal(line.substring(bar + 1))));
 						}
 					}
 					if (!lines.isEmpty()) {
@@ -319,12 +428,12 @@ final class Overheard {
 			if (!straight && !(suits(ja, b) && suits(jb, a))) {
 				continue;
 			}
-			List<String[]> lines = new ArrayList<>();
+			List<Line> lines = new ArrayList<>();
 			JsonElement raw = scene.get("lines");
 			if (raw instanceof JsonArray array) {
 				for (JsonElement line : array) {
 					if (line instanceof JsonArray pair && pair.size() == 2) {
-						lines.add(new String[] {pair.get(0).getAsString(), pair.get(1).getAsString()});
+						lines.add(new Line(pair.get(0).getAsString(), Component.literal(pair.get(1).getAsString())));
 					}
 				}
 			}
@@ -397,10 +506,11 @@ final class Overheard {
 		if (s.line >= s.lines.size()) {
 			return false;
 		}
-		String[] line = s.lines.get(s.line);
-		Villager speaker = line[0].equals("b") ? s.b : s.a;
-		String words = line[1];
-		Speech.say(level, speaker, Component.literal(words), Speech.WHITE, HEARD);
+		Line line = s.lines.get(s.line);
+		Villager speaker = line.who().equals("b") ? s.b : s.a;
+		// (a line to translate reads as its key here: it only times the line and picks the gesture, and a key gets the plain one)
+		String words = line.words().getString();
+		Speech.say(level, speaker, line.words(), Speech.WHITE, HEARD);
 		// a voice and a small gesture to go with it: a shake of the head for a no, a nod's sound for a question answered, a hand for the rest
 		String low = words.toLowerCase(java.util.Locale.ROOT);
 		if (low.startsWith("no") || low.startsWith("never") || low.startsWith("not ")) {
@@ -431,6 +541,7 @@ final class Overheard {
 		for (ServerPlayer player : level.players()) {
 			townTalk(level, player, tick);
 			owed(level, player, tick);
+			gossiped(level, player, tick);
 			if (level.getRandom().nextFloat() < SCENE_CHANCE && !player.isSpectator()
 				&& SCENES.stream().noneMatch(s -> s.a.distanceToSqr(player) < SCENE_RANGE * SCENE_RANGE * 4.0)) {
 				begin(level, player, tick);

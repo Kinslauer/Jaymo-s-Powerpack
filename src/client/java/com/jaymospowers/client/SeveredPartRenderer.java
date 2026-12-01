@@ -1,11 +1,15 @@
 package com.jaymospowers.client;
 
 import com.jaymoskitchen.client.corpse.CorpseRenderer;
+import com.jaymospowers.core.Dismember;
 import com.jaymospowers.core.SeveredPart;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.WeakHashMap;
 import net.minecraft.client.Minecraft;
@@ -23,6 +27,8 @@ import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.DefaultPlayerSkin;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.TagParser;
@@ -37,6 +43,10 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.entity.player.PlayerSkin;
 import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import org.joml.Matrix3f;
+import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
@@ -59,6 +69,8 @@ public final class SeveredPartRenderer extends EntityRenderer<SeveredPart, Sever
 		float yaw;
 		float spin;
 		float spinAxis;
+		/** How far it has come to lie (0 to 1), and the snow lying over the ground it's on (blocks). */
+		float lay, snow;
 		/** Where the part's middle is, from the body's feet, as the body is drawn (blocks). */
 		final Vector3f centre = new Vector3f();
 		final AvatarRenderState avatar = new AvatarRenderState();
@@ -90,9 +102,11 @@ public final class SeveredPartRenderer extends EntityRenderer<SeveredPart, Sever
 		super.extractRenderState(entity, state, partialTicks);
 		state.displayFireAnimation = false;
 		state.hidden = entity == Minecraft.getInstance().getCameraEntity();
-		state.yaw = entity.getYRot();
+		state.yaw = entity.getYRot() + Mth.rotLerp(partialTicks, entity.turnO, entity.turn);
+		state.lay = Mth.lerp(partialTicks, entity.layO, entity.lay);
+		state.snow = snow(entity);
 		state.spin = Mth.lerp(partialTicks, entity.spinO, entity.spin);
-		state.spinAxis = entity.spinAxis;
+		state.spinAxis = entity.axis();
 		state.body = null;
 		state.bodyRenderer = null;
 		state.part = entity;
@@ -303,6 +317,144 @@ public final class SeveredPartRenderer extends EntityRenderer<SeveredPart, Sever
 		return mid;
 	}
 
+	/**
+	 * The box a severed part really fills, from the body's feet, as the body is drawn (blocks): its middle, half its size,
+	 * and the turn that stands its longest side upright (an arm or leg made level is laid down like any other).
+	 */
+	private record Shape(Vector3f centre, Vector3f half, Quaternionf upright) {
+	}
+
+	/** Severed part → its box, worked out the first time it's drawn. */
+	private static final Map<SeveredPart, Shape> SHAPES = new WeakHashMap<>();
+	/** Worn over a part (they're a little bigger than it): no part of the box it lies on. */
+	private static final String[] WORN = {"hat", "right_sleeve", "left_sleeve", "right_pants", "left_pants", "jacket"};
+	/** Half the size of a part whose model has no boxes to measure (a GeckoLib mob's), and how far above the ground one lies. */
+	private static final float GUESS_THICK = 0.12F, GUESS_LONG = 0.34F, GUESS_HEAD = 0.24F, OFF_GROUND = 0.01F;
+	/** A longest side this much longer than the part is tall is stood upright. */
+	private static final float LONGER = 1.2F;
+
+	private Shape shape(State state, SeveredPart part, CameraRenderState camera) {
+		Shape shape = SHAPES.get(part);
+		if (shape != null) {
+			return shape;
+		}
+		if (state.player) {
+			PoseStack pose = new PoseStack();
+			pose.scale(-0.9375F, -0.9375F, 0.9375F);
+			pose.translate(0.0F, -1.501F, 0.0F);
+			PlayerModel model = state.avatar.skin.model() == PlayerModelType.SLIM ? this.slim : this.wide;
+			shape = measure(model.root(), part.part(), pose.last().pose());
+		} else if (state.bodyRenderer instanceof LivingEntityRenderer<?, ?, ?>) {
+			SeveredMeasure measure = new SeveredMeasure(root -> Dismembered.limb(root, part.part()) != null);
+			try {
+				submitBody(state.bodyRenderer, state.body, new PoseStack(), measure, camera);
+				if (measure.model != null) {
+					shape = measure(measure.model.root(), part.part(), measure.pose);
+				}
+			} catch (RuntimeException e) {
+				// a renderer that won't be drawn this way: guessed
+			}
+		}
+		if (shape == null) {
+			float size = part.bodyHeight() / 1.8F;
+			Vector3f half = part.part() == Dismember.HEAD ? new Vector3f(GUESS_HEAD) : new Vector3f(GUESS_THICK, GUESS_LONG, GUESS_THICK);
+			shape = new Shape(new Vector3f(state.centre), half.mul(size), new Quaternionf());
+		}
+		SHAPES.put(part, shape);
+		return shape;
+	}
+
+	/** The box {@code part} of the model at {@code root} fills at rest, drawn with {@code pose}; null if it has none. */
+	private static @Nullable Shape measure(ModelPart root, int part, Matrix4f pose) {
+		// at rest, as Dismembered#hide draws it (every draw poses the model anew first)
+		for (ModelPart p : root.getAllParts()) {
+			p.resetPose();
+		}
+		boolean side = (part & Dismember.SIDES) != 0;
+		Set<ModelPart> parts = Collections.newSetFromMap(new IdentityHashMap<>());
+		if (side) {
+			// (its head and trunk only themselves: the other side's limbs may hang off the trunk)
+			for (String name : Halves.CUT) {
+				ModelPart found = Dismembered.find(root, name);
+				if (found != null) {
+					parts.add(found);
+				}
+			}
+			for (int limb : Dismember.PARTS) {
+				ModelPart found = (Dismembered.sideLimbs(part) & limb) != 0 ? Dismembered.limb(root, limb) : null;
+				if (found != null) {
+					parts.addAll(found.getAllParts());
+				}
+			}
+		} else {
+			ModelPart found = Dismembered.limb(root, part);
+			if (found == null) {
+				return null;
+			}
+			found.xRot = 0.0F;
+			found.yRot = 0.0F;
+			found.zRot = 0.0F;
+			parts.addAll(found.getAllParts());
+		}
+		for (String name : WORN) {
+			ModelPart found = Dismembered.find(root, name);
+			if (found != null) {
+				found.getAllParts().forEach(parts::remove);
+			}
+		}
+		Set<ModelPart.Cube> cubes = Collections.newSetFromMap(new IdentityHashMap<>());
+		for (ModelPart p : parts) {
+			if (p.visible) {
+				p.visit(new PoseStack(), (at, path, i, cube) -> {
+					if (path.isEmpty()) {
+						cubes.add(cube);
+					}
+				});
+			}
+		}
+		Vector3f min = new Vector3f(Float.MAX_VALUE), max = new Vector3f(-Float.MAX_VALUE), v = new Vector3f();
+		root.visit(new PoseStack(), (at, path, i, cube) -> {
+			if (!cubes.contains(cube)) {
+				return;
+			}
+			for (int corner = 0; corner < 8; corner++) {
+				v.set((corner & 1) == 0 ? cube.minX : cube.maxX, (corner & 2) == 0 ? cube.minY : cube.maxY,
+					(corner & 4) == 0 ? cube.minZ : cube.maxZ).div(16.0F);
+				at.pose().transformPosition(v);
+				if (side) {
+					// cut down the middle: the body's right is at -x
+					v.x = part == Dismember.RIGHT_SIDE ? Math.min(v.x, 0.0F) : Math.max(v.x, 0.0F);
+				}
+				pose.transformPosition(v);
+				min.min(v);
+				max.max(v);
+			}
+		});
+		if (min.x > max.x) {
+			return null;
+		}
+		Vector3f half = new Vector3f(max).sub(min).mul(0.5F);
+		Quaternionf upright = new Quaternionf();
+		if (!side && part != Dismember.HEAD && Math.max(half.x, half.z) > half.y * LONGER) {
+			if (half.x >= half.z) {
+				upright.rotationZ(Mth.HALF_PI);
+			} else {
+				upright.rotationX(Mth.HALF_PI);
+			}
+		}
+		return new Shape(new Vector3f(max).add(min).mul(0.5F), half, upright);
+	}
+
+	/** How much of the snow it lies in is over the ground that holds it up (a snow layer's last bit holds nothing up). */
+	private static float snow(SeveredPart entity) {
+		BlockPos pos = entity.blockPosition();
+		BlockState block = entity.level().getBlockState(pos);
+		if (!block.is(Blocks.SNOW)) {
+			return 0.0F;
+		}
+		return (float) Math.max(0.0, pos.getY() + block.getShape(entity.level(), pos).max(Direction.Axis.Y) - entity.getY());
+	}
+
 	private static @Nullable Entity body(SeveredPart entity) {
 		Entity body = BODIES.get(entity);
 		if (body != null) {
@@ -362,12 +514,23 @@ public final class SeveredPartRenderer extends EntityRenderer<SeveredPart, Sever
 		if (state.hidden || !state.player && (state.body == null || state.bodyRenderer == null)) {
 			return;
 		}
+		if (state.part == null) {
+			return;
+		}
+		Shape shape = shape(state, state.part, camera);
+		state.centre.set(shape.centre);
 		poseStack.pushPose();
-		// the part's middle on this entity's (lifted off the ground a little), turned its way and tumbling
-		poseStack.translate(0.0F, 0.17F, 0.0F);
+		// the part's middle on this entity's, turned its way and tumbling; on the ground, whatever its size and however it's
+		// turned, its lowest corner is what touches
+		float over = state.spinAxis * Mth.DEG_TO_RAD;
+		Matrix3f turned = new Quaternionf().rotationAxis(state.spin * Mth.DEG_TO_RAD, Mth.cos(over), 0.0F, Mth.sin(over))
+			.mul(shape.upright).get(new Matrix3f());
+		float low = Math.abs(turned.m01) * shape.half.x + Math.abs(turned.m11) * shape.half.y + Math.abs(turned.m21) * shape.half.z;
+		poseStack.translate(0.0F, Mth.lerp(state.lay, 0.17F, low + OFF_GROUND + state.snow), 0.0F);
 		poseStack.rotate(Axis.YP.rotationDegrees(-state.yaw));
 		float axis = state.spinAxis * Mth.DEG_TO_RAD;
 		poseStack.rotate(new Quaternionf().rotationAxis(state.spin * Mth.DEG_TO_RAD, Mth.cos(axis), 0.0F, Mth.sin(axis)));
+		poseStack.rotate(shape.upright);
 		poseStack.translate(-state.centre.x, -state.centre.y, -state.centre.z);
 		if (state.player) {
 			poseStack.scale(-0.9375F, -0.9375F, 0.9375F);

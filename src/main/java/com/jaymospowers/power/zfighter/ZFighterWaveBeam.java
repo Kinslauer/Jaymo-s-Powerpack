@@ -105,10 +105,21 @@ public final class ZFighterWaveBeam {
 	 * What a fired beam is: its reach and speed (blocks, blocks a tick), how thick, the hurt and push of what it reaches,
 	 * how long it chills (ticks), whether it bores through blocks, its burst (power, how it treats the ground, whether
 	 * the burst only shakes the ground), its colour and style, its strength in a clash (by charge; his ki power and
-	 * the ki left are added live), whether it's the Great Ape's, and its hum's pitch.
+	 * the ki left are added live), whether it's the Great Ape's, its hum's pitch, and the share of its thickness it's drawn at
+	 * (what it hits goes by the whole thickness).
 	 */
 	record Spec(double range, double speed, double radius, float damage, double push, int chill, boolean pierces, float blast,
-		Level.ExplosionInteraction interaction, boolean groundOnly, int color, int style, float strength, boolean ape, float pitch) {
+		Level.ExplosionInteraction interaction, boolean groundOnly, int color, int style, float strength, boolean ape, float pitch, float drawn) {
+		/** A beam drawn (and scarring the ground) as thick as it reaches. */
+		Spec(double range, double speed, double radius, float damage, double push, int chill, boolean pierces, float blast,
+			Level.ExplosionInteraction interaction, boolean groundOnly, int color, int style, float strength, boolean ape, float pitch) {
+			this(range, speed, radius, damage, push, chill, pierces, blast, interaction, groundOnly, color, style, strength, ape, pitch, 1.0F);
+		}
+
+		/** How thick it looks: {@code drawn} of what it reaches. */
+		double looks() {
+			return this.radius * this.drawn;
+		}
 	}
 
 	private static final class Wave {
@@ -348,12 +359,12 @@ public final class ZFighterWaveBeam {
 				if (hit.getType() != HitResult.Type.MISS) {
 					next = wave.start.distanceTo(hit.getLocation());
 					reached = true;
-					com.jaymospowers.core.BeamScars.touch(player, hit, spec.radius());
+					com.jaymospowers.core.BeamScars.touch(player, hit, spec.looks());
 				}
 			}
 			wave.length = next;
 			// a wave skimming soft ground leaves a groove along its path
-			com.jaymospowers.core.BeamScars.under(player, wave.start.add(wave.dir.scale(next)), spec.radius());
+			com.jaymospowers.core.BeamScars.under(player, wave.start.add(wave.dir.scale(next)), spec.looks());
 			reached |= wave.length >= spec.range() - 1.0E-3 || wave.age >= wave.maxAge;
 			Vec3 head = wave.head();
 			strike(player, wave, head);
@@ -368,7 +379,7 @@ public final class ZFighterWaveBeam {
 				setStage(player, STAGE_SUSTAIN);
 				// the tip bursts the moment it arrives, as ever; the sustain after it is the beam lingering
 				detonate(player, wave, head, false);
-				MagicFx.ring(level, head, (float)Math.max(1.5, spec.radius() * 1.8), spec.color());
+				MagicFx.ring(level, head, (float)Math.max(1.5 * spec.drawn(), spec.looks() * 1.8), spec.color());
 			}
 			return true;
 		}
@@ -384,7 +395,7 @@ public final class ZFighterWaveBeam {
 			if (hit.getType() != HitResult.Type.MISS) {
 				reach = wave.start.distanceTo(hit.getLocation());
 				if (wave.sustainTicks % 4 == 0) {
-					com.jaymospowers.core.BeamScars.touch(player, hit, spec.radius());
+					com.jaymospowers.core.BeamScars.touch(player, hit, spec.looks());
 				}
 			}
 		}
@@ -440,9 +451,15 @@ public final class ZFighterWaveBeam {
 				continue;
 			}
 			target.setInvulnerableTime(0);
-			target.hurtServer(level, source, tickDamage);
+			// (gore 6) a ki beam unmakes what it kills
+			com.jaymospowers.core.Vaporize.strike(player, burns(wave, head, target), () -> target.hurtServer(level, source, tickDamage));
 			ZFighterKi.push(target, wave.dir, spec.push() * 0.3, 0.08);
 		}
+	}
+
+	/** Where the beam burns {@code target}: as thick as it's drawn, and on through the body its head has just reached. */
+	private static com.jaymospowers.core.Vaporize.Zone burns(Wave wave, Vec3 head, LivingEntity target) {
+		return new com.jaymospowers.core.Vaporize.Zone(wave.start, head.add(wave.dir.scale(target.getBbWidth() * 1.5)), wave.spec.looks());
 	}
 
 	/** Entity ids of living targets currently inside the beam cylinder (sent to the firer to outline red). */
@@ -480,7 +497,7 @@ public final class ZFighterWaveBeam {
 			com.jaymospowers.core.trials.PowerTrials.count(player, "zfighter.wave_hit", 1);
 			com.jaymospowers.core.trials.PowerTrials.reach(player, "zfighter.wave_many", wave.struck.size());
 			target.setInvulnerableTime(0);
-			target.hurtServer(level, source, spec.damage());
+			com.jaymospowers.core.Vaporize.strike(player, burns(wave, head, target), () -> target.hurtServer(level, source, spec.damage()));
 			ZFighterKi.push(target, wave.dir, spec.push(), 0.3);
 			if (spec.chill() > 0) {
 				target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, spec.chill(), 2), player);
@@ -496,17 +513,17 @@ public final class ZFighterWaveBeam {
 		if (wave.age % SPARK_EVERY != 0 || wave.length < 0.5) {
 			return;
 		}
-		ParticleOptions glow = MagicFx.wisp(spec.color(), spec.style() == ZFighterKi.WAVE ? 3.0F : 1.2F);
+		ParticleOptions glow = MagicFx.wisp(spec.color(), (spec.style() == ZFighterKi.WAVE ? 3.0F : 1.2F) * Math.max(0.4F, spec.drawn()));
 		Vec3 side = wave.dir.cross(Math.abs(wave.dir.y) < 0.95 ? new Vec3(0.0, 1.0, 0.0) : new Vec3(1.0, 0.0, 0.0)).normalize();
 		Vec3 up = side.cross(wave.dir).normalize();
 		if (spec.style() == ZFighterKi.SPIRAL) {
 			for (double d = 0.0; d <= wave.length; d += COIL_STEP) {
 				double t = d * 1.6 - wave.age * 0.8;
-				Vec3 coil = wave.start.add(wave.dir.scale(d)).add(side.scale(Math.cos(t) * 0.5)).add(up.scale(Math.sin(t) * 0.5));
+				Vec3 coil = wave.start.add(wave.dir.scale(d)).add(side.scale(Math.cos(t) * 0.5 * spec.drawn())).add(up.scale(Math.sin(t) * 0.5 * spec.drawn()));
 				level.sendParticles(glow, true, false, coil.x, coil.y, coil.z, 1, 0.0, 0.0, 0.0, 0.0);
 			}
 		} else if (spec.style() == ZFighterKi.WAVE) {
-			double r = spec.radius() * 0.6;
+			double r = spec.looks() * 0.6;
 			for (double d = 0.0; d <= wave.length; d += CRACKLE_STEP) {
 				if (level.getRandom().nextInt(6) == 0) {
 					Vec3 at = wave.start.add(wave.dir.scale(d));
@@ -514,8 +531,8 @@ public final class ZFighterWaveBeam {
 				}
 			}
 		}
-		level.sendParticles(MagicFx.CRACKLE, true, false, head.x, head.y, head.z, 2, spec.radius() * 0.4, spec.radius() * 0.4,
-			spec.radius() * 0.4, 0.15);
+		level.sendParticles(MagicFx.CRACKLE, true, false, head.x, head.y, head.z, 2, spec.looks() * 0.4, spec.looks() * 0.4,
+			spec.looks() * 0.4, 0.15);
 	}
 
 	/** Where the head stops, it bursts (the beam's own blast); a clash's end only shakes the ground with it. */
@@ -534,8 +551,8 @@ public final class ZFighterWaveBeam {
 		ServerLevel level = wave.level;
 		Spec spec = wave.spec;
 		if (spec.blast() > 0.0F) {
-			level.explode(player, ZFighterKi.source(player), byClash || spec.groundOnly() ? ZFighterKi.GROUND_ONLY : null, at.x, at.y, at.z,
-				spec.blast() * (byClash ? CLASH_BURST : 1.0F), false, spec.interaction());
+			com.jaymospowers.core.Vaporize.strike(player, new com.jaymospowers.core.Vaporize.Zone(at, at, spec.blast() * (byClash ? CLASH_BURST : 1.0F)), () -> level.explode(player, ZFighterKi.source(player), byClash || spec.groundOnly() ? ZFighterKi.GROUND_ONLY : null,
+				at.x, at.y, at.z, spec.blast() * (byClash ? CLASH_BURST : 1.0F), false, spec.interaction()));
 		} else {
 			// the lance and the needle don't burst: they shatter into motes
 			MagicFx.burst(level, at.x, at.y, at.z, spec.color(), 1.5F, 24, 0.4, 0.4, 0.4);
@@ -562,7 +579,7 @@ public final class ZFighterWaveBeam {
 		ServerLevel level = wave.level;
 		ServerPlayer owner = level.getServer().getPlayerList().getPlayer(wave.owner);
 		Vec3 from = owner != null && owner.level() == level ? hands(owner, wave) : wave.start;
-		ZFighterNet.BeamHead fx = new ZFighterNet.BeamHead(wave.id, from.x, from.y, from.z, head.x, head.y, head.z, (float)wave.spec.radius(),
+		ZFighterNet.BeamHead fx = new ZFighterNet.BeamHead(wave.id, from.x, from.y, from.z, head.x, head.y, head.z, (float)wave.spec.looks(),
 			wave.spec.color(), wave.spec.style(), done ? ZFighterKi.BEAM_TICKS : 0);
 		Vec3 middle = from.lerp(head, 0.5);
 		double seen = ZFighterKi.BEAM_SEEN + wave.length * 0.5;
