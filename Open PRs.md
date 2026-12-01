@@ -1,9 +1,9 @@
 ---
-updated: 2026-11-30 21:48
+updated: 2026-11-30 22:21
 ---
 # Open PRs
 
-6 open, as of 2026-11-30 21:48. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+6 open, as of 2026-11-30 22:21. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#2245](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2245) Hollow captains: 12 per player, own ladders, intersecting captains
@@ -12,7 +12,7 @@ Andy merges only on "merge", one at a time.
 - **Agent:** [[hollow-captains-fix]]
 
 ## [#2259](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2259) Small Armies Picks: plan doc (4 rows)
-- **Branch:** `claude/small-armies-picks` · **Updated:** 2026-11-27 (3 days ago)
+- **Branch:** `claude/small-armies-picks` · **Updated:** 2026-11-27 (4 days ago)
 - **Checks:** ✅ 5 passed
 - **Agent:** no agent note
 
