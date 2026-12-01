@@ -1,0 +1,20 @@
+{
+  "class.jaymoskingdoms.option.gloam": "The Master of the Gloam",
+  "class.jaymoskingdoms.option.gloam.desc": "Strike your bargain with the Master of the Gloam. He begins you with Darkness, takes bones In Kind, and holds you to two terms: never yield to the crown's men, and show no mercy.",
+  "class.jaymoskingdoms.option.ash": "The Master of the Ash",
+  "class.jaymoskingdoms.option.ash.desc": "Strike your bargain with the Master of the Ash. He begins you with Fire, takes blaze powder In Kind, and holds you to his terms: no trident, no turtle's shell, and no crown's fine paid.",
+  "class.jaymoskingdoms.option.abyss": "The Master of the Abyss",
+  "class.jaymoskingdoms.option.abyss.desc": "Strike your bargain with the Master of the Abyss. He begins you with Draining, takes nether wart In Kind, and holds you to his terms: never yield, pay no fine, collect no bounty. Say yes to him at midnight and your spells burn with hellfire, but his reapers come for you at every nightfall until you beat him on his throne. Say no, beat him anyway, and the fire is yours in blue, with no hunt.",
+  "message.jaymoskingdoms.warlock.forsaken": "%s turns from you. No god keeps a demon's Warlock.",
+  "message.jaymoskingdoms.shrine.despised": "%s's shrine is cold to you.",
+  "message.jaymoskingdoms.shrine.refused": "%s will take nothing from your hand.",
+  "message.jaymoskingdoms.demon_fire.hunted": "Nightfall. His reapers are coming up out of the ground.",
+  "message.jaymoskingdoms.demon_fire.hunt_over": "You beat him on his throne. The reapers will not come again.",
+  "message.jaymoskingdoms.demon_fire.blue": "You beat him without a word given. His fire is yours, and it burns blue.",
+  "gui.jaymoskingdoms.story.demon": "Pick the demon you bargain with:",
+  "entity.jaymoskingdoms.abyss_reaper": "Reaper of the Abyss",
+  "story.jaymoskingdoms.midnight_bargain.refuse": "No? Then go. Another night, perhaps. Or come down and take it from me, if you can.",
+  "story.jaymoskingdoms.midnight_bargain.gift.hellfire": "Your spells burn with hellfire",
+  "story.jaymoskingdoms.midnight_bargain.gift.hunted": "His reapers come at every nightfall until you beat him on his throne",
+  "prompt.jaymoskingdoms.faith.warlock": "This person holds a Warlock's pact with a demon, and %s despises that; so do you."
+}

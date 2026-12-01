@@ -108,17 +108,12 @@ public final class VowBook {
 		"mercy", List.of(MEND, SWIFT, HARD, SLOW, GLOW),
 		"justice", List.of(GLOW, SLOW, WEAK, MUTE, BLIND),
 		"honour", List.of(STRONG, HARD, SWIFT, WEAK, GLOW));
-	/** What each patron lets its Warlock write as true. */
+	/** What each demon lets its Warlock write as true ({@link Demon}). */
 	static final Map<String, List<Integer>> PACT_RULES = Map.ofEntries(
-		Map.entry("hearthkeeper", List.of(MEND, HARD, SLOW, GLOW)),
-		Map.entry("anvil_father", List.of(HARD, STRONG, BURN, SLOW)),
-		Map.entry("deep_mother", List.of(FLOAT, SWIFT, SLOW, MEND, BLIND)),
-		Map.entry("green_huntsman", List.of(SWIFT, GLOW, SLOW, WEAK, MEND)),
-		Map.entry("lantern_warden", List.of(GLOW, BLIND, MUTE, MEND)),
-		Map.entry("crowned_sun", List.of(BURN, STRONG, GLOW, BLIND, MEND)),
-		Map.entry("ash_whisperer", List.of(WITHER, WEAK, BLIND, BURN, SLOW)),
-		Map.entry("reaper", List.of(WITHER, WEAK, SLOW, BLIND)),
-		Map.entry("truth", List.of(MEND, MUTE, GLOW, HARD)));
+		Map.entry("gloam", List.of(BLIND, MUTE, WEAK, SLOW, MEND)),
+		Map.entry("ash", List.of(BURN, STRONG, HARD, SLOW)),
+		Map.entry("abyss", List.of(BURN, WITHER, WEAK, STRONG, BLIND)),
+		Map.entry("reaper", List.of(WITHER, WEAK, SLOW, BLIND)));
 
 	/** The rules written, in order (saved, kept through death, seen by their writer's client). */
 	public static final AttachmentType<List<Integer>> RULES = AttachmentRegistry.create(JaymosKingdoms.id("vow_rules"),
@@ -214,9 +209,13 @@ public final class VowBook {
 		return Classes.is(player, PlayerClass.WARLOCK) ? PlayerClass.WARLOCK : null;
 	}
 
-	/** The oath ("mercy"...) or patron ("hearthkeeper"...) the book is of; "" if none. Both sides. */
+	/** The oath ("mercy"...) or demon ("gloam"...) the book is of; "" if none. Both sides. */
 	public static String vow(Player player) {
 		PlayerClass cls = vowClass(player);
+		if (cls == PlayerClass.WARLOCK) {
+			// (a Warlock from before the demon pacts reads as the demon they're held to, on the client too)
+			return Demon.fromPatron(Classes.optionOf(player, cls)).key;
+		}
 		return cls == null ? "" : Classes.optionOf(player, cls);
 	}
 
@@ -248,6 +247,7 @@ public final class VowBook {
 		Set<String> all = new java.util.TreeSet<>();
 		Vows.OATHS.values().forEach(all::addAll);
 		Vows.PACTS.values().forEach(all::addAll);
+		all.addAll(Vows.WRITABLE);
 		all.addAll(Vows.TRUTH);
 		all.removeAll(ownTerms(player));
 		return List.copyOf(all);
