@@ -1,9 +1,9 @@
 ---
-updated: 2026-11-30 23:03
+updated: 2026-12-01 04:02
 ---
 # Open PRs
 
-6 open, as of 2026-11-30 23:03. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+6 open, as of 2026-12-01 04:02. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#2245](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2245) Hollow captains: 12 per player, own ladders, intersecting captains
@@ -17,7 +17,7 @@ Andy merges only on "merge", one at a time.
 - **Agent:** no agent note
 
 ## [#2280](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2280) Hand of God: Celestial Hold and Celestial Turn
-- **Branch:** `claude/small-armies-picks-4` · **Updated:** 2026-11-27 (3 days ago)
+- **Branch:** `claude/small-armies-picks-4` · **Updated:** 2026-11-27 (4 days ago)
 - **Checks:** ✅ 5 passed
 - **Agent:** no agent note
 
