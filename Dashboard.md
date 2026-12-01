@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-01 04:43). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-01 16:04). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -47,6 +47,11 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2456 Reel n Creel's fish: 44 new kinds, and its models for the ones we had (Powers, Kingdoms, Kitchen, 2026-12-01)
+- [ ] #2455 a crafting wheel you can switch on, and throws that grow with Strength (Powers, Kingdoms, 2026-12-01)
+- [ ] #2454 Tavern life: classes and levels, hunts for the chef, the spit; barbarians' beast and hook every night (Kingdoms, 2026-12-01)
+- [ ] #2453 Adventurers of every heritage at the taverns (Kingdoms, 2026-12-01)
+- [ ] #2452 NPCs act on what they say: run for help, work, bury the dead, hold umbrellas; diggers only want a body (Kingdoms, 2026-12-01)
 - [ ] #2451 The loot gesture on the downed, and its hint on bodies (Powers, Kitchen, 2026-12-01)
 - [ ] #2450 Darkvision's grey screen can be switched off (Kingdoms, 2026-12-01)
 - [ ] #2449 right-click pickup can be switched off; shorter info on ground items (Powers, 2026-12-01)
@@ -102,16 +107,11 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2372 Carrying a block, both arms hold it up (Powers, 2026-11-30)
 - [ ] #2251 Blood Awakening per-blood upgrades, Patch 1 (Frostborn, Stormborn & Dawnborn) (Powers, Kingdoms, 2026-11-30)
 - [ ] #2250 Mohknee lets rare mainland villages and surface structures generate (Kingdoms, 2026-11-30)
-- [ ] #2217 Stable, mine and farm structures for Kingdoms (Kingdoms, 2026-11-30)
-- [ ] #2209 Structures 1: siege camps in rings; sieges supplied by their camps; victor takes the spoils (Kingdoms, 2026-11-30)
-- [ ] #2391 costume fixes - torn cloth keeps the skin hidden, kit pieces tear, four cuts redrawn, the symbiote takes a costume over a minute and wears its emblem (Powers, 2026-11-29)
-- [ ] #2390 one Hands place for everything worn on the hands (Powers, Kingdoms, 2026-11-29)
-- [ ] #2389 pointed hood - hangs over the face (Powers, 2026-11-29)
-- …and 799 older ones.
+- …and 804 older ones.
 
 ## Health
 
-7 problems in the notes: [[Health]].
+8 problems in the notes: [[Health]].
 
 ## Last week
 
