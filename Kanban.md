@@ -17,7 +17,6 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
-- [ ] [[Inbox/evenfall-1-place-films|evenfall-1-place-films]] · 💻 Odysseus · claimed
 - [ ] [[Inbox/evenfall-3-cloud-floor|evenfall-3-cloud-floor]] · 💻 Odysseus · claimed
 
 
@@ -26,6 +25,7 @@ kanban-plugin: board
 - [ ] [[Inbox/evenfall-2-drift|evenfall-2-drift]] · 💻 Odysseus · #2523 · in-review
 - [ ] [[Inbox/blood-awakening-per-blood-build|blood-awakening-per-blood-build]] · ☁️ Cloud · #2526 · in-review
 - [ ] [[Inbox/evenfall-4-halcyon|evenfall-4-halcyon]] · 💻 Odysseus · #2528 · in-review
+- [ ] [[Inbox/evenfall-1-place-films|evenfall-1-place-films]] · 💻 Odysseus · #2530 · in-review
 
 
 ## Needs Andy
