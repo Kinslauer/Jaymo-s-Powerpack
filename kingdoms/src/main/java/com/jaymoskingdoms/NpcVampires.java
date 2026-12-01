@@ -10,12 +10,18 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.WeakHashMap;
+import com.mojang.serialization.Codec;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -35,6 +41,8 @@ import net.minecraft.world.entity.ai.behavior.EntityTracker;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.raid.Raid;
+import net.minecraft.world.entity.raid.Raider;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -62,13 +70,23 @@ import org.jspecify.annotations.Nullable;
  * night until it has fed as the others do, and who keeps the Bleeder's ways: its bite carries the plague and heals it, in a
  * fight it calls up vampire bats and is gone from sight a moment, it leaps at prey a way off, the sun burns it and it runs
  * for shade unless it's fighting, a wooden blade hurts it badly ({@link NightBleeder#WOOD_FACTOR}), and brought down by
- * anything but a critical hit it breaks into a Blightwing that flies, and half a minute later is itself again. Not carried
- * over: the Bleeder's raid membership (a stranger joins no raid; it just hunts the town the raid is at) and its being unseen
- * through a spyglass (that was the Bleeder's own renderer).
+ * anything but a critical hit it breaks into a Blightwing that flies, and half a minute later is itself again.
+ * <p>
+ * Andy, on what wasn't carried over: the spyglass, "give it to them", and raids, "why not?". So <b>through a spyglass it
+ * isn't there</b> ({@link #SCOPE_UNSEEN}, synced; the client's BleederScopeMixin), and <b>one that comes in a raid's last
+ * waves is one of the raid</b> ({@link #raidOf}): the raiders and it never go for each other ({@link #raidSpares}), the
+ * raid's bar and its count of raiders left take it in, and the raid isn't won while it stands (RaidVampireMixin). It leaves
+ * the raid, as a raider does, when it strays too far from the town or the raid is over. A server restart forgets which
+ * raid it was with (it hunts on as a Bleeder).
  */
 public final class NpcVampires {
 	/** On a vampire villager who came as a Night Bleeder. */
 	public static final String BLEEDER_TAG = "jaymoskingdoms_night_bleeder";
+	/** A Bleeder villager, for every client: unseen through a spyglass. Saved. */
+	public static final AttachmentType<Boolean> SCOPE_UNSEEN = AttachmentRegistry.create(JaymosKingdoms.id("night_bleeder"),
+		builder -> builder.persistent(Codec.BOOL).syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
+	/** A Bleeder villager in a raid leaves it this far (squared) from the raid's town, as a raider does. */
+	static final double RAID_STRAY_SQR = Raid.RAID_REMOVAL_THRESHOLD_SQR;
 	/** The mist: how long (ticks), how long before the next, its colour. */
 	static final int MIST_TICKS = 100, MIST_COOLDOWN = 600, MIST_COLOUR = 0x3A0A14;
 	/** The stare: how far, from how near on it's not needed, how long the held walk to it, how often. */
@@ -105,6 +123,8 @@ public final class NpcVampires {
 	private static final Map<Villager, Held> HELD = new HashMap<>();
 	/** The Bleeders loaded now. */
 	private static final java.util.Set<PathfinderMob> BLEEDERS = new java.util.HashSet<>();
+	/** Bleeder villagers who came with a raid, by raid. */
+	private static final Map<Raid, java.util.Set<PathfinderMob>> RAIDING = new WeakHashMap<>();
 
 	private NpcVampires() {
 	}
@@ -115,6 +135,9 @@ public final class NpcVampires {
 				ARRIVING.add(bleeder);
 			} else if (entity instanceof PathfinderMob mob && mob.entityTags().contains(BLEEDER_TAG)) {
 				BLEEDERS.add(mob);
+				if (!Boolean.TRUE.equals(mob.getAttached(SCOPE_UNSEEN))) {
+					mob.setAttached(SCOPE_UNSEEN, true);
+				}
 			}
 		});
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register(NpcVampires::allowDamage);
@@ -136,6 +159,7 @@ public final class NpcVampires {
 			ARRIVING.clear();
 			HELD.clear();
 			BLEEDERS.clear();
+			RAIDING.clear();
 		});
 	}
 
@@ -396,6 +420,16 @@ public final class NpcVampires {
 				}
 			}
 		}
+		if (server.getTickCount() % SUN_EVERY == 0 && !RAIDING.isEmpty()) {
+			for (Map.Entry<Raid, java.util.Set<PathfinderMob>> e : new ArrayList<>(RAIDING.entrySet())) {
+				Raid raid = e.getKey();
+				e.getValue().removeIf(m -> m.isRemoved() || !m.isAlive() || raid.isOver()
+					|| m.blockPosition().distSqr(raid.getCenter()) >= RAID_STRAY_SQR);
+				if (e.getValue().isEmpty()) {
+					RAIDING.remove(raid);
+				}
+			}
+		}
 		if (server.getTickCount() % SUN_EVERY == 0 && !BLEEDERS.isEmpty()) {
 			for (PathfinderMob mob : new ArrayList<>(BLEEDERS)) {
 				if (mob.isRemoved() || !mob.isAlive() || !(mob.level() instanceof ServerLevel level)) {
@@ -408,6 +442,54 @@ public final class NpcVampires {
 				}
 			}
 		}
+	}
+
+	/** The raid a Bleeder villager came with, while it's still one of it. */
+	static @Nullable Raid raidOf(Entity e) {
+		if (RAIDING.isEmpty() || !(e instanceof PathfinderMob mob)) {
+			return null;
+		}
+		for (Map.Entry<Raid, java.util.Set<PathfinderMob>> r : RAIDING.entrySet()) {
+			if (r.getValue().contains(mob)) {
+				return r.getKey();
+			}
+		}
+		return null;
+	}
+
+	/** A raider and a Bleeder villager in a raid don't go for each other (ThrallTargetMixin). */
+	public static boolean raidSpares(LivingEntity attacker, LivingEntity target) {
+		return !RAIDING.isEmpty() && (attacker instanceof Raider && raidOf(target) != null || target instanceof Raider && raidOf(attacker) != null);
+	}
+
+	/** How many Bleeder villagers still stand in this raid (RaidVampireMixin adds them to its raiders left). */
+	public static int raidCount(Raid raid) {
+		java.util.Set<PathfinderMob> in = RAIDING.get(raid);
+		if (in == null) {
+			return 0;
+		}
+		int n = 0;
+		for (PathfinderMob m : in) {
+			if (m.isAlive() && !m.isRemoved()) {
+				n++;
+			}
+		}
+		return n;
+	}
+
+	/** Their health together, for the raid's bar. */
+	public static float raidHealth(Raid raid) {
+		java.util.Set<PathfinderMob> in = RAIDING.get(raid);
+		if (in == null) {
+			return 0.0F;
+		}
+		float h = 0.0F;
+		for (PathfinderMob m : in) {
+			if (m.isAlive() && !m.isRemoved()) {
+				h += m.getHealth();
+			}
+		}
+		return h;
 	}
 
 	/** Whoever has {@code mob} for a target near it loses it (nothing there to strike). */
@@ -485,7 +567,14 @@ public final class NpcVampires {
 		}
 		v.snapTo(bleeder.getX(), bleeder.getY(), bleeder.getZ(), bleeder.getYRot(), 0.0F);
 		v.addTag(BLEEDER_TAG);
+		v.setAttached(SCOPE_UNSEEN, true);
 		BLEEDERS.add(v);
+		Raid raid = bleeder.getCurrentRaid();
+		if (raid != null && !raid.isOver()) {
+			RAIDING.computeIfAbsent(raid, r -> new java.util.HashSet<>()).add(v);
+			// (the raid counted the Bleeder's health when it joined; it counts the person's from now on)
+			((com.jaymoskingdoms.mixin.RaidAccessor)raid).jaymoskingdoms$setTotalHealth(Math.max(0.0F, raid.getTotalHealth() - bleeder.getHealth()) + v.getMaxHealth());
+		}
 		Vampires.turn(level, v, Vampires.Kind.FEEDER);
 		for (MobEffectInstance effect : bleeder.getActiveEffects()) {
 			v.addEffect(new MobEffectInstance(effect));
