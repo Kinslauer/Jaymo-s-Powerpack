@@ -1,5 +1,5 @@
 ---
-status: changes
+status: done
 for: claude
 claimed_by: 
 from: Andy (Claude chat, 2026-11-26)
@@ -57,3 +57,4 @@ Delegated to Apollo (Andy: hand both jobs to the Hermes bots now). It was briefl
 
 - 2026-11-28: cancelled (Andy: "Cancel all youth/hermes tasks"); was blocked.
 - 2026-11-29 Revived for Claude (Andy, vault cleanup): finish the open PR on its own branch, starting from the newest review notes.
+- 2026-12-01 16:32 PR #2245 is merged into master; moved to Inbox/Done.
