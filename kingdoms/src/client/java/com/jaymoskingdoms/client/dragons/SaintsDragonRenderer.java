@@ -12,6 +12,7 @@ import com.geckolib.renderer.layer.builtin.TextureLayerGeoLayer;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.dragons.DragonLook;
 import com.jaymoskingdoms.dragons.SaintsArt;
+import com.jaymoskingdoms.dragons.SaintsSounds;
 import com.jaymoskingdoms.dragons.WindDragon;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -66,6 +67,11 @@ final class SaintsDragonRenderer<T extends WindDragon & GeoEntity> extends GeoEn
 		state.addGeckolibData(SADDLED, dragon.saddled());
 		state.addGeckolibData(BREATH, Mth.lerp(partialTick, dragon.breathAnimO, dragon.breathAnim));
 		state.addGeckolibData(STILL, dragon.deathTime > 0 || dragon.sitAnim > 0.5F || dragon.crashAnim > 0.5F);
+		// a move whose animation has no sound of its own is heard as it starts
+		if (dragon.actionSeen != dragon.actionHeard) {
+			dragon.actionHeard = dragon.actionSeen;
+			SaintsSounds.play(dragon, this.species.moveSound(dragon.actionSeen));
+		}
 		// a move from the server plays at the pace that fits it here (Saint's lengths differ from our moves')
 		AnimationController<?> action = dragon.getAnimatableInstanceCache().getManagerForId(dragon.getId()).getAnimationControllers().get("action");
 		if (action != null) {
