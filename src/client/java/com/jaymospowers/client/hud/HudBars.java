@@ -37,6 +37,8 @@ public final class HudBars {
 	static final int TUG_W = 60;
 	/** Gauges, marks and contests stay this long after their last word (ticks); a hold its gap between words and a bit. */
 	static final int SHOWN_TICKS = 60, HOLD_LEAST = 6, HOLD_FIRST = 25, HOLD_MOST = 45;
+	/** A bar this close to its fill is drawn at it (the easing only halves the gap each tick). */
+	static final float SNAP = 0.01F;
 	static final int BACK = 0x90000000, EMPTY = 0x60FFFFFF, CAPTION = 0xFFE0E0E0;
 	/** {filling, full} for each {@link HudBar} tint. */
 	static final int[][] TINTS = {
@@ -113,8 +115,9 @@ public final class HudBars {
 				continue;
 			}
 			bar.lastShown = bar.shown;
-			// (eases to the new fill; a fresh start drops straight back)
-			bar.shown = bar.fill < bar.shown - 0.25F ? bar.fill : bar.shown + (bar.fill - bar.shown) * 0.5F;
+			// (eases to the new fill; a fresh start drops straight back; the last sliver snaps, so a full bar shows full)
+			bar.shown = bar.fill < bar.shown - 0.25F || Math.abs(bar.fill - bar.shown) < SNAP ? bar.fill
+				: bar.shown + (bar.fill - bar.shown) * 0.5F;
 		}
 	}
 
@@ -140,9 +143,11 @@ public final class HudBars {
 
 	/** Bars of {@code w} each, filling in turn, each bright once full; the frame round each. */
 	private static void segments(GuiGraphicsExtractor graphics, int x, int y, int n, int w, float fill, int[] tint) {
-		float per = 1.0F / n;
+		// (Andy: "the third bar on every meter, never truly fills". (1 - 2 * (1/3)) / (1/3) comes to 0.99999994 in floats, so
+		// the last bar of a full meter stayed in its filling colour: scale the fill up instead, which a full meter keeps whole)
+		float scaled = fill * n;
 		for (int i = 0; i < n; i++, x += w + GAP) {
-			float share = Mth.clamp((fill - i * per) / per, 0.0F, 1.0F);
+			float share = Mth.clamp(scaled - i, 0.0F, 1.0F);
 			graphics.fill(x - 1, y - 1, x + w + 1, y + BAR_H + 1, BACK);
 			graphics.fill(x, y, x + w, y + BAR_H, EMPTY);
 			int filled = Math.round(w * share);
