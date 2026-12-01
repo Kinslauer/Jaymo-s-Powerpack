@@ -2,11 +2,13 @@ package com.jaymospowers.client;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.baubles.Baubles;
+import com.jaymospowers.baubles.WornSpyglass;
 import com.jaymospowers.client.freerun.FreerunClient;
 import com.jaymospowers.freerun.Slide;
 import com.jaymospowers.power.web.WebParkour;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -34,7 +36,7 @@ import org.jspecify.annotations.Nullable;
  * spyglass worn as a bauble (amulet or charm slot) turns the zoom into the spyglass's own view ({@link #spyglass}): the
  * spyglass's {@link #SPYGLASS_ZOOM} times, quick to come up, its sounds, and the game's own spyglass overlay, hidden
  * hands and slow mouse, because the local player counts as scoping meanwhile ({@code WornSpyglassMixin}). Whether a
- * spyglass is worn is read when the zoom starts.
+ * spyglass is worn is read when the zoom starts. Others see it raised to the eye ({@code WornSpyglass}).
  */
 public final class SneakZoom {
 	/** After a cling or bar hang, ticks on the ground before Sneak taps zoom again. */
@@ -114,6 +116,13 @@ public final class SneakZoom {
 		return zooming && glass;
 	}
 
+	/** Tells the server the worn spyglass went up to the eye or down, so others see it held up ({@code WornSpyglass}). */
+	private static void raise(boolean up) {
+		if (ClientPlayNetworking.canSend(WornSpyglass.Raise.TYPE)) {
+			ClientPlayNetworking.send(new WornSpyglass.Raise(up));
+		}
+	}
+
 	/** This frame's share of the way to the next tick (for {@code ZoomFovMixin}). */
 	public static float partialTicks() {
 		return Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true);
@@ -147,9 +156,13 @@ public final class SneakZoom {
 			glass = player != null && Baubles.wears(player, Items.SPYGLASS);
 			if (glass) {
 				player.playSound(SoundEvents.SPYGLASS_USE, 1.0F, 1.0F);
+				raise(true);
 			}
-		} else if (!zooming && was && glass && player != null) {
-			player.playSound(SoundEvents.SPYGLASS_STOP_USING, 1.0F, 1.0F);
+		} else if (!zooming && was && glass) {
+			if (player != null) {
+				player.playSound(SoundEvents.SPYGLASS_STOP_USING, 1.0F, 1.0F);
+			}
+			raise(false);
 		}
 		float step = 1.0F / (glass ? SPYGLASS_EASE_TICKS : EASE_TICKS);
 		progressOld = progress;
