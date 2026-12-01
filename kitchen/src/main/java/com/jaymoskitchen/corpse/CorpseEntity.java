@@ -439,6 +439,12 @@ public class CorpseEntity extends Entity {
 
 	/** (0.5.1) Server: its physics body (null while carried, slung or in a cart: those draw it limp instead). */
 	private @Nullable CorpseRagdoll ragdoll;
+
+	/** Server: its physics body as it lies now, or null (carried, slung, in a cart, or not yet built). */
+	public com.jaymoskitchen.ragdoll.@Nullable RagdollBody physicsBody() {
+		CorpseRagdoll doll = this.ragdoll;
+		return doll == null ? null : doll.body;
+	}
 	/** (0.5.1) Its rig, saved with it: shape id (-1 until known), and the standing size it was built for. */
 	private int rigShape = -1;
 	private float rigWidth, rigHeight;

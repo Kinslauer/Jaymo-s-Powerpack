@@ -62,6 +62,7 @@ public class JaymosKitchen implements ModInitializer {
 		com.jaymoskitchen.fishing.Bait.register();
 		Quivers.register();
 		com.jaymoskitchen.archery.LegShots.register();
+		com.jaymoskitchen.archery.WallPins.register();
 		// (0.5.84) the risen dead get up from where they lay
 		com.jaymoskitchen.corpse.Reanimation.register();
 		com.jaymoskitchen.archery.StuckArrows.register();

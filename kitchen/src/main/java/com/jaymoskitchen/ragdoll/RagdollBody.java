@@ -605,6 +605,68 @@ public final class RagdollBody {
 	// ---------------------------------------------------------------- reading it
 
 	/** The middle of the torso (the average of its four corners). */
+	/** A person floating: the trunk lifts this much more than the rest, the head this much, hands and feet this much (they hang). */
+	private static final double FLOAT_TRUNK = 1.4, FLOAT_HEAD = 0.5, FLOAT_ENDS = 0.15;
+	/** And the side that turns them over lifts this much more, until the chest faces down past {@link #FACE_DOWN}. */
+	private static final double FLOAT_ROLL = 0.9, FACE_DOWN = 0.75;
+
+	/**
+	 * Andy's Visceral pick (2026-12-01): "bodies float face down". A person's body in water: how much each point floats
+	 * (times {@link #WATER_LIFT}). The trunk floats high and the arms, legs and head hang under it, and one side lifts more
+	 * than the other, rolling the body over until its chest faces the bottom. Null (all alike) for any other shape, or a
+	 * body with its trunk out of the water.
+	 */
+	private double[] floating(int[] fluid) {
+		if (rig.shape != RagdollRig.Shape.HUMANOID || x.length <= RagdollRig.CHEST) {
+			return null;
+		}
+		boolean wet = false;
+		for (int i : new int[] {RagdollRig.CHEST, RagdollRig.R_SHOULDER, RagdollRig.L_SHOULDER, RagdollRig.R_HIP, RagdollRig.L_HIP}) {
+			wet |= fluid[i] == RagdollWorld.WATER;
+		}
+		if (!wet) {
+			return null;
+		}
+		double[] lift = new double[x.length];
+		java.util.Arrays.fill(lift, FLOAT_TRUNK);
+		lift[RagdollRig.HEAD] = FLOAT_HEAD;
+		lift[RagdollRig.R_HAND] = lift[RagdollRig.L_HAND] = lift[RagdollRig.R_FOOT] = lift[RagdollRig.L_FOOT] = FLOAT_ENDS;
+		// the spine (hips to neck) and across (left shoulder to right); the chest faces spine x across
+		double sx = x[RagdollRig.NECK] - (x[RagdollRig.R_HIP] + x[RagdollRig.L_HIP]) * 0.5;
+		double sy = y[RagdollRig.NECK] - (y[RagdollRig.R_HIP] + y[RagdollRig.L_HIP]) * 0.5;
+		double sz = z[RagdollRig.NECK] - (z[RagdollRig.R_HIP] + z[RagdollRig.L_HIP]) * 0.5;
+		double sl = Math.sqrt(sx * sx + sy * sy + sz * sz);
+		if (sl < 1.0E-4) {
+			return lift;
+		}
+		sx /= sl;
+		sy /= sl;
+		sz /= sl;
+		double ax = x[RagdollRig.R_SHOULDER] - x[RagdollRig.L_SHOULDER], ay = y[RagdollRig.R_SHOULDER] - y[RagdollRig.L_SHOULDER];
+		double az = z[RagdollRig.R_SHOULDER] - z[RagdollRig.L_SHOULDER];
+		double cx = sy * az - sz * ay, cy = sz * ax - sx * az, cz = sx * ay - sy * ax;
+		double cl = Math.sqrt(cx * cx + cy * cy + cz * cz);
+		if (cl < 1.0E-4 || cy / cl <= -FACE_DOWN) {
+			return lift;
+		}
+		cx /= cl;
+		cy /= cl;
+		cz /= cl;
+		// turning about the spine: how the chest's height and the right side's height change for a turn one way
+		double chestTurn = sz * cx - sx * cz;
+		double rightTurn = sz * ax - sx * az;
+		double way = Math.abs(chestTurn) < 1.0E-3 ? 1.0 : -Math.signum(chestTurn);
+		boolean liftRight = way * rightTurn > 0.0;
+		// one side lifts and the other is drawn under (at the surface the lifted side comes out of the water and stops lifting)
+		int shoulder = liftRight ? RagdollRig.R_SHOULDER : RagdollRig.L_SHOULDER, hip = liftRight ? RagdollRig.R_HIP : RagdollRig.L_HIP;
+		int under = liftRight ? RagdollRig.L_SHOULDER : RagdollRig.R_SHOULDER, underHip = liftRight ? RagdollRig.L_HIP : RagdollRig.R_HIP;
+		lift[shoulder] += FLOAT_ROLL;
+		lift[hip] += FLOAT_ROLL;
+		lift[under] -= FLOAT_ROLL * 4.0;
+		lift[underHip] -= FLOAT_ROLL * 4.0;
+		return lift;
+	}
+
 	public double[] middle() {
 		double mx = 0, my = 0, mz = 0;
 		for (int i = 0; i < 4; i++) {
@@ -765,13 +827,14 @@ public final class RagdollBody {
 			fluid[i] = world.fluid(x[i], y[i], z[i]);
 		}
 		java.util.Arrays.fill(touching, false);
+		double[] floats = floating(fluid);
 		for (int s = 0; s < substeps; s++) {
 			for (int i = 0; i < n; i++) {
 				double keep = drag;
 				double pull = -g;
 				if (fluid[i] == RagdollWorld.WATER) {
 					keep = Math.pow(WATER_DRAG, 1.0 / substeps);
-					pull = g * WATER_LIFT;
+					pull = g * WATER_LIFT * (floats == null ? 1.0 : floats[i]);
 				} else if (fluid[i] == RagdollWorld.LAVA) {
 					keep = Math.pow(LAVA_DRAG, 1.0 / substeps);
 					pull = -g * LAVA_SINK;

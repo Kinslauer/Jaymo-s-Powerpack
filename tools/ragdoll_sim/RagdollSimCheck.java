@@ -18,6 +18,17 @@ public final class RagdollSimCheck {
 	record Box(double minX, double minY, double minZ, double maxX, double maxY, double maxZ) {
 	}
 
+	/** Which way a person's chest faces, up (1) to down (-1): spine (hips to neck) x across (left shoulder to right). */
+	static double chestY(RagdollBody b) {
+		double sx = b.x[RagdollRig.NECK] - (b.x[RagdollRig.R_HIP] + b.x[RagdollRig.L_HIP]) * 0.5;
+		double sy = b.y[RagdollRig.NECK] - (b.y[RagdollRig.R_HIP] + b.y[RagdollRig.L_HIP]) * 0.5;
+		double sz = b.z[RagdollRig.NECK] - (b.z[RagdollRig.R_HIP] + b.z[RagdollRig.L_HIP]) * 0.5;
+		double ax = b.x[RagdollRig.R_SHOULDER] - b.x[RagdollRig.L_SHOULDER], ay = b.y[RagdollRig.R_SHOULDER] - b.y[RagdollRig.L_SHOULDER];
+		double az = b.z[RagdollRig.R_SHOULDER] - b.z[RagdollRig.L_SHOULDER];
+		double cx = sy * az - sz * ay, cy = sz * ax - sx * az, cz = sx * ay - sy * ax;
+		return cy / Math.max(1.0E-6, Math.sqrt(cx * cx + cy * cy + cz * cz));
+	}
+
 	static final class World implements RagdollWorld {
 		final List<Box> boxes = new ArrayList<>();
 		double waterBelow = Double.NEGATIVE_INFINITY;
@@ -216,6 +227,18 @@ public final class RagdollSimCheck {
 				b.step(w);
 			}
 			check("rises toward the surface", b.middle()[1] > 67, "middle y " + f(b.middle()[1]));
+		}
+
+		System.out.println("A person floats face down (Visceral pick)");
+		for (int seed = 1; seed <= 8; seed++) {
+			World w = ground();
+			w.waterBelow = 70;
+			RagdollBody b = RagdollBody.lying(player, 0, 66, 0, seed * 70, seed % 2 == 0, seed);
+			for (int t = 0; t < 600; t++) {
+				b.step(w);
+			}
+			double chest = chestY(b);
+			check("lying " + (seed % 2 == 0 ? "face up" : "face down") + " " + seed + ": ends face down", chest < -0.5, "chest y " + f(chest));
 		}
 
 		System.out.println("Kicked by a walker");
