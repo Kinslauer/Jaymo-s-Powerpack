@@ -1,9 +1,9 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-01 15:06). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-01 20:16). Don't edit. -->
 # Vault health
 
 Problems in the live notes, found on every sync. Nothing here is fixed by itself: whoever reads it (the coordinator's hourly check, a bot, Andy) fixes the note, and the line goes away on the next sync. `python tools/vault_sync.py --health` prints the same list.
 
-**2 problems.**
+**4 problems.**
 
 ## Stalled agent notes
 
@@ -11,4 +11,9 @@ Problems in the live notes, found on every sync. Nothing here is fixed by itself
 
 ## Questions waiting on Andy
 
-- [[Inbox/lore-quill-rewrite|lore-quill-rewrite]]: blocked since 2026-11-25: 2026-11-25 11:01 PM: Approved cleanup: excluded from automatic bot pickup, reserved for cloud Claude. Existing Lore-rewritten.md and backup do not establish co…
+- [[Inbox/lore-quill-rewrite|lore-quill-rewrite]]: blocked since 2026-11-26: 2026-11-25 11:01 PM: Approved cleanup: excluded from automatic bot pickup, reserved for cloud Claude. Existing Lore-rewritten.md and backup do not establish co…
+
+## Project memory
+
+- The memory index is 65 KB; only the first 16 KB load in a new thread. Shorten entries to one line and move detail into topic files.
+- 5 index lines are over 300 characters (lines 2, 54, 160, 212, 221): move their detail into topic files.
