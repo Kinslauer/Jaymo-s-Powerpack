@@ -10328,3 +10328,12 @@ Not tested in game.
   beside the crosshair; a hold passes through so the mod's own drag still starts. `BodyMenuScreen` stays open for them.
 - Kitchen uses it for corpses (pull arrow, search, take bone, drag, lift, throw, let go).
 - Built (compileJava + client); not played.
+
+## 0.29.40 (2026-12-01): Black Panther p4 - Symbiote hunger and the containment canister (#2487)
+
+- **The more it is used**: every symbiote ability that answers adds to its hold on you (2, the tendril grab 1), and the armour or big suit worn adds 1 every 10 s (`WebSymbioteHunger`, 0-100, synced). Unused for a minute it quietens by 1 every 30 s; with no symbiote on, by 1 every 5 s.
+- From 25 it murmurs on its own, on the whisper plate (never chat): low, mid and high lines, more often the deeper it goes (about every 2, 1 and 0.5 minutes, half the time). Its words on the plate grow up to 1.6x larger as it climbs, and tremble near the top.
+- From 50 it takes the wheel for no reason but that it can: up to 12% a takeover roll at 100, joined to the neglect takeover (so not the white strain, not while sulking or gorging, and trust can still hold it back).
+- **Containment canister** (`containment_canister`, `WebSymbioteCanister`): use it on a loose symbiote to seal it in (its strain, a fresh bond, or the old bond and your things back if it was yours). Hold use for 2 s with a symbiote on to tear it off at any bond: 6 damage, -40 trust, -20 bond kept, and it takes 30 of its hold with it. The **sealed canister** lets it back in like the jar (same `Jarred` data, now `WebSymbioteJar.letIn` hands back the empty canister) and remembers whose hands sealed it.
+- Stand-in art: the canister borrows the glass bottle, the sealed one the jarred symbiote's icon, until the art agent draws them.
+- Built; not played.

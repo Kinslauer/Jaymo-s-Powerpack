@@ -19395,3 +19395,8 @@ Factions now belong to a people — Human, Nonhuman, Bandit, Pirate, Greenskin, 
 - **Frost anchor** (item, rare drop): a heavy melee weapon. Used, it is thrown and is the one anchor (`FrostAnchorThrown`): it leaves the hand, sticks where it lands, and is hauled back with sneak and use (or use on it, or walk over it). Thrown from a height it hits harder; hauled, it tears through what is in the way.
 - Monster kinds: trolls and the frost giant are brutes, the imps beasts (Bestiary pages come from the kinds). Kitchen: a warrior imp's gizzard (see the Kitchen note). Loading hints 330 to 335.
 - Built; not played (the models' animations, the arena build and the rock, imp and anchor flights are not seen in game).
+
+## 0.15.2 (2026-12-01): Black Panther p4 - The Mad Tinkerer's canister (#2487)
+
+- The Mad Tinkerer's gadget trade (`MimicBench` SHOP) has a **Buy canister** button beside Done: a Jaymo's Powers containment canister for 40 silver (`CANISTER_SILVER`). Shown only when Powers is in the pack; like the rest of his trade, only for Tinkerers.
+- Built; not played.
