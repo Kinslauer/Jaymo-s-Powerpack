@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-11-30 21:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-11-30 21:48). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -47,6 +47,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2443 Darktide: the blade blocks, Drown is earned, corpses rise; downed GeckoLib mobs lie down (Powers, Kitchen, 2026-12-01)
 - [ ] #2442 A held heavy waits in its own wind-up, goes along through a dash, and finishes as the attack it began (Powers, 2026-11-30)
 - [ ] #2441 The landing roll works in combat mode (Powers, 2026-11-30)
 - [ ] #2439 heavy blows throw less, and ragdoll (Powers, Kingdoms, Kitchen, 2026-11-30)
@@ -106,8 +107,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2382 Block what you hold, click to bash, charge to throw, sparks and parry impact back (Powers, Kingdoms, 2026-11-29)
 - [ ] #2381 worn panel: baubles and harness beside the inventory (Powers, Kingdoms, 2026-11-29)
 - [ ] #2380 webbed fists you can see, wall crawl that lasts with them, ceilings (Powers, 2026-11-29)
-- [ ] #2377 Hunter's Road 4 - the drowned, hags and fog (Kingdoms, Kitchen, 2026-11-29)
-- …and 790 older ones.
+- …and 791 older ones.
 
 ## Health
 
