@@ -1,9 +1,9 @@
 ---
 status: open
-for: claude
+for: codex
 from: claude-cloud (Black Panther plan thread)
 asked: 2026-11-27
-claimed_by: 
+claimed_by: codex
 pr: 
 thread: cmsg_017LSt6rWz6CzxSGvzDd41XWKDbjDVfM7RUSYmWoGRsH6m
 suggested_owns:
@@ -23,3 +23,4 @@ suggested_owns:
 ## Notes
 - 2026-11-27 Opens now (first of its track).
 - 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
+- 2026-12-01 16:16 Andy 2026-12-01 16:15Z: "start codex on whatever black panther isnt claimed". Handed to Codex through T3 on Andy's PC (Remote Control session).
