@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-01 15:53). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-01 23:18). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,6 +22,13 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2543 Distant Horizons draws the Overworld, not the Aether overhead (Powers, 2026-12-01)
+- [ ] #2539 no dash while zoomed (Powers, 2026-12-01)
+- [ ] #2538 endermen drawn whole again (Powers, 2026-12-01)
+- [ ] #2537 emergency priorities - danger first, family first, guards by temper (Kingdoms, 2026-12-01)
+- [ ] #2536 charred logs fall to the ground and crumble to ash (Kingdoms, 2026-12-01)
+- [ ] #2534 Meters: the last bar fills and brightens (Powers, 2026-12-01)
+- [ ] #2533 Forest rangers talk like everyone else (Kingdoms, 2026-12-01)
 - [ ] #2531 Evenfall 3: endless clouds under the Aether (Powers, Kingdoms, 2026-12-01)
 - [ ] #2530 Evenfall 1: place films - the first of each kind of place gets its own entrance (Kingdoms, 2026-12-01)
 - [ ] #2529 fewer forest fires (Powers, 2026-12-01)
@@ -75,18 +82,11 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2478 Diggers lay the body down while they dig (Kingdoms, Kitchen, 2026-12-01)
 - [ ] #2477 Claw marks on trees - bears and big cats rake gashes into trunks (Kingdoms, 2026-12-01)
 - [ ] #2476 Washing a rag: the bar never empties for nothing (Powers, Kingdoms, 2026-12-01)
-- [ ] #2474 drag bodies by the nearest part (Kitchen, 2026-12-01)
-- [ ] #2473 Black Panther p3 - the danger sense, the shock tripwire, wild crater spiders (Powers, 2026-12-01)
-- [ ] #2472 NPCs' put-away weapons hang on their bodies instead of vanishing (Kingdoms, 2026-12-01)
-- [ ] #2471 The dead are buried, not burned (and never lit in the rain) (Kingdoms, 2026-12-01)
-- [ ] #2470 Black Panther r2 - the Woven frame and the falling suit-up (Powers, 2026-12-01)
-- [ ] #2467 Black Panther p2 - the demon lord's throne (Powers, 2026-12-01)
-- [ ] #2466 Hunter's Road 9 - monster contracts, cursed people, the hunter's welcome, and places (Kingdoms, 2026-12-01)
-- …and 876 older ones.
+- …and 883 older ones.
 
 ## Health
 
-2 problems in the notes: [[Health]].
+3 problems in the notes: [[Health]].
 
 ## Last week
 
