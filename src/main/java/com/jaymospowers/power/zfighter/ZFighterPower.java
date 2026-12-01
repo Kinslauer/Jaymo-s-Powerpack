@@ -1019,7 +1019,7 @@ public final class ZFighterPower implements Power {
 			}
 			default -> {
 				if (ZFighterKi.blast(player, live)) {
-					cooldown(player, ZFighterState.BLAST, ZFighterKi.BLAST_COOLDOWN);
+					cooldown(player, ZFighterState.BLAST, ZFighterKi.blastCooldown(player));
 				}
 			}
 		}
