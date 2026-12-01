@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-01 19:38). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-01 19:44). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -21,6 +21,7 @@ kanban-plugin: board
 - [ ] [[Inbox/evenfall-1-place-films|evenfall-1-place-films]] · 💻 Odysseus · claimed
 - [ ] [[Inbox/evenfall-2-drift|evenfall-2-drift]] · 💻 Odysseus · claimed
 - [ ] [[Inbox/evenfall-3-cloud-floor|evenfall-3-cloud-floor]] · 💻 Odysseus · claimed
+- [ ] [[Inbox/evenfall-4-halcyon|evenfall-4-halcyon]] · 💻 Odysseus · claimed
 
 
 ## In review
@@ -32,7 +33,6 @@ kanban-plugin: board
 - [ ] [[Inbox/black-panther-k7|black-panther-k7]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for ☁️ Cloud · blocked
 - [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
-- [ ] [[Inbox/evenfall-4-halcyon|evenfall-4-halcyon]] · for 💻 Odysseus · blocked
 - [ ] [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]] · 💻 Odysseus · stalled
 
 
