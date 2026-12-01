@@ -57,6 +57,9 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Distance bands</b> ({@link Arm}): each weapon has the range it likes. Too close it backs off, too far it closes in
  * ({@link RangedTactics.Plan#BAND}), to a spot that is a wall corner it can lean round ({@link Cover#corner}) first, else low cover
  * ({@link Cover#works}), else any clear line; never to a spot beside lava, and only along a path that exists.</li>
+ * <li><b>A foe up high</b>: one on a tower, a wall or a roof that it has a bad angle on (too steep, or its middle behind a
+ * parapet: {@link RangedTactics#badAngle}) sends it out to a spot in its band with the whole foe in sight
+ * ({@link RangedTactics#angleSpot}), higher ground first; and such a foe never counts as rushing it to its blade.</li>
  * <li><b>Strafe</b>: while it aims it sidesteps, changing side every {@link #STRAFE_LEAST} to {@link #STRAFE_MOST} ticks; at a corner it
  * leans out ({@link Lean#lean}) and back in instead of stepping out.</li>
  * <li><b>Throw and fetch</b>: javelin, trident and boomerang throwers throw from their band ({@link Javelins}, {@link Boomerangs});
@@ -423,7 +426,8 @@ public final class WeaponSense {
 			// (a gun fires from nearer than a bow, and a crossbow already loaded too: it changes when the foe is nearer)
 			double near = gun(bow) || bow.getItem() instanceof CrossbowItem && CrossbowItem.isCharged(bow) ? RUSHED_LOADED : RUSHED;
 			// (holding its blade already it keeps it till the foe is past the clear range or it has stepped clear)
-			boolean onTop = d < near || blade == MAIN && d <= CLEAR && !steppedClear(mob, foe, d);
+			// (a foe up high over it, on a tower or a wall, is not on top of it however near: it wants an angle, not a blade)
+			boolean onTop = (d < near || blade == MAIN && d <= CLEAR && !steppedClear(mob, foe, d)) && !RangedTactics.above(mob, foe);
 			s.rushed = onTop && blade != NONE;
 			want = s.rushed ? blade : ranged;
 		} else if (ranged != NONE) {
@@ -533,6 +537,15 @@ public final class WeaponSense {
 		if (!kites || now < s.nextBand || RangedTactics.active(mob)) {
 			return;
 		}
+		if (RangedTactics.badAngle(level, mob, foe)) {
+			// a foe up high, too steep from here or its middle behind a parapet: out to a proper angle on it, in the weapon's band
+			s.nextBand = now + BAND_COOLDOWN;
+			Vec3 spot = RangedTactics.angleSpot(level, mob, foe, arm.least, arm.most);
+			if (spot != null) {
+				RangedTactics.go(mob, RangedTactics.Plan.ANGLE, spot);
+				return;
+			}
+		}
 		boolean closer = d > arm.most + MARGIN, back = d < arm.least - MARGIN;
 		if (!closer && !back) {
 			return;
@@ -588,7 +601,7 @@ public final class WeaponSense {
 	}
 
 	/** Lava on the spot or next to it. */
-	private static boolean nearLava(ServerLevel level, BlockPos at) {
+	static boolean nearLava(ServerLevel level, BlockPos at) {
 		for (int dx = -1; dx <= 1; dx++) {
 			for (int dz = -1; dz <= 1; dz++) {
 				for (int dy = -1; dy <= 0; dy++) {
