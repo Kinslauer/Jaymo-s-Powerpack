@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-01 19:22). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-01 14:23). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -50,9 +50,9 @@ kanban-plugin: board
 - [x] [[Inbox/Done/structures-5-faction-table|structures-5-faction-table]]
 - [x] [[Inbox/Done/structures-1-siege-camps|structures-1-siege-camps]]
 - [x] [[Inbox/Done/small-armies-picks|small-armies-picks]]
-- [x] [[Inbox/Done/hunters-road-9|hunters-road-9]]
-- [x] [[Inbox/Done/hunters-road-8-models|hunters-road-8-models]]
-- [x] [[Inbox/Done/hunters-road-5-models|hunters-road-5-models]]
+- [x] [[Inbox/Done/hollow-captains-fix|hollow-captains-fix]]
+- [x] [[Inbox/Done/gore-5-living-guts|gore-5-living-guts]]
+- [x] [[Inbox/Done/gore-4-head-to-toe-split|gore-4-head-to-toe-split]]
 
 
 %% kanban:settings
