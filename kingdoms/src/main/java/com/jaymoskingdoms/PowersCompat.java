@@ -4621,6 +4621,66 @@ public final class PowersCompat {
 		}
 	}
 
+	private static @Nullable Object shurikenType;
+
+	/**
+	 * (Black Panther k6) A Tinkers shuriken of Jaymo's Powers put together as its Tool Station does, both blades of
+	 * {@code metal} ({@code "iron"}, {@code "steel"}), {@code count} of them. Null without Powers (or an older one): the
+	 * caller falls back to its throwing star.
+	 */
+	public static net.minecraft.world.item.@Nullable ItemStack tinkerShuriken(String metal, int count) {
+		tinkerSword(metal, "oak");
+		if (buildTool == null || materialById == null) {
+			return null;
+		}
+		try {
+			if (shurikenType == null) {
+				shurikenType = Class.forName("com.jaymospowers.tinkering.ToolType").getField("SHURIKEN").get(null);
+			}
+			Object blade = materialById.invoke(metal);
+			if (blade == null) {
+				return null;
+			}
+			net.minecraft.world.item.ItemStack built = (net.minecraft.world.item.ItemStack)buildTool.invoke(shurikenType, java.util.List.of(blade, blade));
+			return built == null || built.isEmpty() ? null : built.copyWithCount(Math.min(count, built.getMaxStackSize()));
+		} catch (Throwable e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't build a Tinkers shuriken of {}", metal, e);
+			return null;
+		}
+	}
+
+	private static java.lang.invoke.@Nullable MethodHandle mobThrow;
+	private static boolean lookedForMobThrow;
+
+	/**
+	 * (Black Panther k6) Powers' {@code Throwables.mobThrow}: {@code mob} throws {@code one} (already taken from what it
+	 * carries) at {@code at}, a star or shuriken straight, a smoke bomb lobbed. False without Powers (nothing is thrown).
+	 */
+	public static boolean mobThrow(net.minecraft.server.level.ServerLevel level, LivingEntity mob, net.minecraft.world.item.ItemStack one, net.minecraft.world.phys.Vec3 at) {
+		if (!lookedForMobThrow) {
+			lookedForMobThrow = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					mobThrow = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.gear.belt.Throwables"), "mobThrow",
+						java.lang.invoke.MethodType.methodType(void.class, net.minecraft.server.level.ServerLevel.class, LivingEntity.class, net.minecraft.world.item.ItemStack.class,
+							net.minecraft.world.phys.Vec3.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' mob throw (older Powers?)", e);
+				}
+			}
+		}
+		if (mobThrow == null) {
+			return false;
+		}
+		try {
+			mobThrow.invoke(level, mob, one, at);
+			return true;
+		} catch (Throwable e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't throw for {}", mob, e);
+			return false;
+		}
+	}
+
 	private static java.lang.invoke.@Nullable MethodHandle questionDone;
 	private static boolean lookedForQuestionDone;
 
