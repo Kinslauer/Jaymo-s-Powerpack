@@ -19469,3 +19469,8 @@ Factions now belong to a people — Human, Nonhuman, Bandit, Pirate, Greenskin, 
 - Both work on any horse's body slot, so they work with Icy's Better Horses; the breed-horse renderer already draws them per build. Classes `Barding`, `HorseBardingMixin`, `PowderSnowMixin`, `Tackroom`, `Stables`.
 - **The tailor** sews Powers' hunter's leathers and alchemist's coat for silver (button Sew Armour, `TailorWear`).
 - Built; not played.
+
+## 0.15.12 (2026-12-01): Working folk keep their axes in hand (#2505)
+
+- Jaymo's Powers now holsters NPCs' weapons while they're calm. A folk who isn't a fighter (a woodcutter) works with its axe, so `Holsters.working` tags it `jaymospowers.working_hands` (from `Sidearms`' look at the NPCs near players) and Powers leaves that axe in its hand.
+- Built; not played.
