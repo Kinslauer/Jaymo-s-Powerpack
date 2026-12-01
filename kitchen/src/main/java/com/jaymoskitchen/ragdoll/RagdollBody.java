@@ -508,6 +508,14 @@ public final class RagdollBody {
 		wake();
 	}
 
+	/** A kick to one point (blocks a tick): a hand or foot thrashing, the rest only dragged after it. */
+	public void kick(int point, double vx, double vy, double vz) {
+		px[point] -= vx;
+		py[point] -= vy;
+		pz[point] -= vz;
+		wake();
+	}
+
 	/** Held in one hand only: the second hand lets go of whatever it had. */
 	public void gripOne() {
 		gripPoint[1] = -1;

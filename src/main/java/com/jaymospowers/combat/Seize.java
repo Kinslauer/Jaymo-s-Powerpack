@@ -445,6 +445,21 @@ public final class Seize {
 		return null;
 	}
 
+	/**
+	 * On a held player's own client, for Kitchen's limp body (KitchenCompat.registerRagdollHolds): where the holder's hands
+	 * are, {@code {right xyz, left xyz, both}}, so the body hangs from them; null when no one holds them.
+	 */
+	public static double @Nullable [] gripOn(Player player) {
+		Player holder = holderOf(player);
+		Grab grab = holder == null ? null : holder.getAttached(GRAB);
+		if (grab == null) {
+			return null;
+		}
+		float lift = grab.phase() == SLAM ? Mth.clamp((player.level().getGameTime() - grab.since()) / (float) SLAM_LIFT_TICKS, 0.0F, 1.0F) : 0.0F;
+		Vec3[] hands = hands(holder, grab.both(), lift);
+		return new double[] {hands[0].x, hands[0].y, hands[0].z, hands[1].x, hands[1].y, hands[1].z, grab.both() ? 1.0 : 0.0};
+	}
+
 	/** A held player heaved against the hold (Sneak): enough and they break out, shoved free. */
 	private static void struggle(ServerPlayer held) {
 		Player found = holderOf(held);
@@ -472,7 +487,11 @@ public final class Seize {
 		HOLDS.remove(holder.getUUID());
 		Vec3 away = held.position().subtract(holder.position()).horizontal();
 		away = away.lengthSqr() < 1.0E-4 ? holder.getLookAngle().horizontal() : away.normalize();
-		release(holder, held, state, away.x * BREAK_SHOVE, BREAK_LIFT, away.z * BREAK_SHOVE);
+		// (not release: no fling into the ragdoll, they come up on their feet)
+		HELD_FOES.remove(held.getUUID());
+		held.setDeltaMovement(away.x * BREAK_SHOVE, BREAK_LIFT, away.z * BREAK_SHOVE);
+		held.syncVelocity = true;
+		held.needsSync = true;
 		level.playSound(null, held.getX(), held.getY(), held.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 1.0F, 1.1F);
 		end(holder.getUUID(), state, holder, held, LOCKED_TICKS);
 	}
@@ -548,6 +567,11 @@ public final class Seize {
 		Vec3 at = holder.position().add(flat.scale(DISTANCE * holder.getScale())).add(0.0, lift * SLAM_HIGH, 0.0);
 		Vec3 face = holder.position().subtract(at);
 		float yaw = (float) (Mth.atan2(face.z, face.x) * Mth.RAD_TO_DEG) - 90.0F;
+		if (foe instanceof ServerPlayer && KitchenCompat.limp(foe)) {
+			// limp in Kitchen's ragdoll: their own client hangs the body from the hands (gripOn)
+			foe.resetFallDistance();
+			return holder.distanceTo(foe) < DISTANCE + SLIP;
+		}
 		if (foe instanceof ServerPlayer) {
 			// a player's motion is their own client's: steered there, not put there
 			Vec3 v = at.subtract(foe.position()).scale(PLAYER_STEER);
@@ -695,6 +719,10 @@ public final class Seize {
 			if (KitchenCompat.throwLimp(mob, vx, vy, vz)) {
 				return;
 			}
+		}
+		if (foe instanceof ServerPlayer player && KitchenCompat.limp(player)) {
+			// limp from the hands: their client flings the body (and they lie a moment where it lands)
+			KitchenCompat.knockLimp(player, vx, vy, vz);
 		}
 		foe.setDeltaMovement(vx, vy, vz);
 		foe.needsSync = true;

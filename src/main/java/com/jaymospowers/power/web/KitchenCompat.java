@@ -687,12 +687,21 @@ public final class KitchenCompat {
 		}
 		try {
 			// (0.20.111) and someone passed out from hunger or thirst lies where they fell till they come round
+			// and someone held in a grapple (combat.Seize) hangs limp from the hands (the grip, below)
 			java.util.function.Predicate<Player> adrift = player -> com.jaymospowers.core.wounds.Downed.isDowned(player)
-				&& com.jaymospowers.core.wounds.Downed.adrift(player) || com.jaymospowers.core.wounds.Fainting.heldDown(player);
+				&& com.jaymospowers.core.wounds.Downed.adrift(player) || com.jaymospowers.core.wounds.Fainting.heldDown(player)
+				|| com.jaymospowers.combat.Seize.holderOf(player) != null;
 			Class.forName("com.jaymoskitchen.ragdoll.LivingRagdolls").getMethod("addHold", java.util.function.Predicate.class)
 				.invoke(null, adrift);
 		} catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
 			// an older Kitchen without holds: the keys still stop the swimming (DownedKeysMixin)
+		}
+		try {
+			java.util.function.Function<Player, double[]> grip = com.jaymospowers.combat.Seize::gripOn;
+			Class.forName("com.jaymoskitchen.ragdoll.LivingRagdolls").getMethod("addGrip", java.util.function.Function.class)
+				.invoke(null, grip);
+		} catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+			// an older Kitchen without grips: a grappled player lies limp where they were caught
 		}
 	}
 
@@ -934,6 +943,18 @@ public final class KitchenCompat {
 			return Boolean.TRUE.equals(mobLimp.invoke(null, entity));
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			return false;
+		}
+	}
+
+	/** On a grappled player's own client: they heaved against the hands (0 to 1), so their limp limbs thrash. */
+	public static void flailLimp(float strength) {
+		if (!LOADED) {
+			return;
+		}
+		try {
+			Class.forName("com.jaymoskitchen.ragdoll.LivingRagdolls").getMethod("flail", float.class).invoke(null, strength);
+		} catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+			// an older Kitchen: no thrash
 		}
 	}
 
