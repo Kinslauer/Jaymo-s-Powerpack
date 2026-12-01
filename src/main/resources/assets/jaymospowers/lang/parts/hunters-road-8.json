@@ -30,5 +30,18 @@
   "item.jaymospowers.bone_saw.hint": "A butcher's saw for bone and limb. Cuts through where a knife will not.",
   "item.jaymospowers.hunters_flail": "Hunter's Flail",
   "item.jaymospowers.hunters_flail.hint": "A ball on a chain: hold to whirl it, let go to bring it down. Take Heavy Impact.",
-  "enchantment.jaymospowers.heavy_impact": "Heavy Impact"
+  "enchantment.jaymospowers.heavy_impact": "Heavy Impact",
+  "block.jaymospowers.alchemical_forge": "Alchemical Forge",
+  "block.jaymospowers.alchemical_forge.hint": "Fuses a weapon with toxins into toxin-fed arms. Hold the weapon and use it; the reagents come from your pack. The fumes tell on you.",
+  "item.jaymospowers.alchemical_forge_plans": "Alchemical Forge Plans",
+  "item.jaymospowers.alchemical_forge_plans.hint": "Drawn by a hand that worked with poisons. Put in the grid with iron, a cauldron and glass, they make the forge.",
+  "item.jaymospowers.toxin_blade": "Toxin Blade",
+  "item.jaymospowers.toxin_blade.hint": "Keener the more toxin your own blood carries.",
+  "item.jaymospowers.injecting_scalpel": "Injecting Scalpel",
+  "item.jaymospowers.injecting_scalpel.hint": "A hollow edge. With a brew in your other hand, use it on a creature (or in the air, on yourself) to inject the whole brew.",
+  "tooltip.jaymospowers.injecting_scalpel": "Brew in the other hand, then use.",
+  "item.jaymospowers.endless_bandolier": "Endless Bandolier",
+  "message.jaymospowers.alchemical_forge.hold": "Use it holding a weapon to fuse: a sword, a dagger or an oil bandolier.",
+  "message.jaymospowers.alchemical_forge.needs": "It wants, in your pack: %s",
+  "message.jaymospowers.alchemical_forge.fused": "Fused: %s"
 }

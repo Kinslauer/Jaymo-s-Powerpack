@@ -52,6 +52,8 @@ public final class NamedArms {
 	public static final float BANE_DAMAGE = 4.0F;
 	/** Freezing blade: ticks of slowness (and its level), and the frost beyond the freezing point it leaves. */
 	public static final int FREEZE_SLOW_TICKS = 100, FREEZE_SLOW_LEVEL = 1, FREEZE_EXTRA = 60;
+	/** Toxin blade: health points added at a full toxic load (less as the load is less), before armour. */
+	public static final float TOXIN_KEEN = 6.0F;
 	/** Venom club: ticks of poison. */
 	public static final int VENOM_TICKS = 120;
 	/** Heavy Impact: the share of the head's blow added per level, and the shove per level (blocks a tick). */
@@ -113,6 +115,14 @@ public final class NamedArms {
 			victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, FREEZE_SLOW_TICKS, FREEZE_SLOW_LEVEL), by);
 			victim.setTicksFrozen(Math.max(victim.getTicksFrozen(), victim.getTicksRequiredToFreeze() + FREEZE_EXTRA));
 			level.sendParticles(ParticleTypes.SNOWFLAKE, victim.getX(), victim.getY(0.6), victim.getZ(), 10, 0.3, 0.4, 0.3, 0.02);
+		} else if (weapon.is(AlchemicalForge.TOXIN_BLADE)) {
+			if (by instanceof net.minecraft.world.entity.player.Player player) {
+				float keen = TOXIN_KEEN * Math.min(1.0F, com.jaymospowers.alchemy.toxic.Toxicity.fraction(player));
+				if (keen > 0.0F) {
+					extra(level, victim, by, keen);
+					level.sendParticles(ParticleTypes.SNEEZE, victim.getX(), victim.getY(0.6), victim.getZ(), 6, 0.2, 0.3, 0.2, 0.02);
+				}
+			}
 		} else if (weapon.is(WarArms.VENOM_CLUB)) {
 			victim.addEffect(new MobEffectInstance(MobEffects.POISON, VENOM_TICKS, 0), by);
 		}
