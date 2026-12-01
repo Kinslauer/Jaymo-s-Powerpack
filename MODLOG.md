@@ -10221,3 +10221,15 @@ Not tested in game.
 - **Celestial Control**: with the Divine power, hold G to drag the sun (10× world-time
   advance/reverse), press V looking at sky to freeze the clock for 10s. Affects all players
   in the dimension.
+
+## 0.29.27 (2026-12-01): Hand of God: Celestial Hold and Celestial Turn (#2280)
+
+- **Hand of God** (`power/handofgod/`): a new power, the Hand of God — a patron god's favour, a fragment of
+  divine authority in a mortal's hands. Not a random awakening (`fated()` is false); it comes through a patron
+  god's calling. Icon: the Nether Star. Accent: gold.
+- **Celestial Hold (Q):** the Overworld's day time is held at its current value for 5 s: the Sun and Moon stop
+  moving, the light holds, the shadows stop. Everything else goes on. Global (the sky is one per level).
+  Cooldown 60 s.
+- **Celestial Turn (E):** the Overworld's day time jumps so the Sun stands where the player looks. The Moon
+  follows on its own orbit (Kingdoms' `SunMoon` elongation). Cooldown 30 s.
+- Built; not played.
