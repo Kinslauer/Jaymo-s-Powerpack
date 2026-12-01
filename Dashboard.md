@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-01 18:14). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-01 18:29). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -34,17 +34,22 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-8 waiting for a bot, 1 being built, 1 in review: see [[Kanban]].
+8 waiting for a bot, 1 being built, 0 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2495 Black Panther p5 - the symbiote meteor and its hive (Powers, 2026-12-01)
+- [ ] #2494 Distant Horizons back, client-only (Powers, 2026-12-01)
+- [ ] #2493 downed bodies fall face up or down, a tap of sneak rolls you over (Powers, 2026-12-01)
+- [ ] #2492 Hunter's Road 8 models: art for bolts, crossbow, armour, blades, forge and the cyclebow (Powers, Kingdoms, Kitchen, 2026-12-01)
 - [ ] #2490 Hunter's Road 11: a deep necrotic wake is slower (Powers, Kingdoms, 2026-12-01)
 - [ ] #2489 Black Panther k3 - The orc rage form (Kingdoms, 2026-12-01)
 - [ ] #2488 Body menu opens on things too (corpses from Jaymo's Kitchen) (Powers, Kitchen, 2026-12-01)
 - [ ] #2487 Black Panther p4 - Symbiote hunger and the containment canister (Powers, Kingdoms, 2026-12-01)
 - [ ] #2486 Black Panther r3 - Helm senses and the hex guard (Powers, 2026-12-01)
+- [ ] #2485 Everyone's toolbelt: two slots, bare hands, and into combat mode (Powers, Kingdoms, 2026-12-01)
 - [ ] #2484 Hunter's Road 5 models: trolls, burrow-imps, the frost giant and the frost anchor (Kingdoms, Kitchen, 2026-12-01)
 - [ ] #2483 Black Panther k2 - Warlocks pact with demons (Kingdoms, 2026-12-01)
 - [ ] #2482 A dead villager's made arm, scouter or wooden limb can be taken off its body (Kingdoms, Kitchen, 2026-12-01)
@@ -95,12 +100,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2436 Talks loop and hold your blows, captives never held at home, NPCs open blocked ways (Kingdoms, Kitchen, 2026-11-30)
 - [ ] #2435 the Ki Wave a quarter the size, and animals vaporize too (Powers, 2026-11-30)
 - [ ] #2434 Blast effects 5: the sticky charge, the powder maker, sweet powder (Kingdoms, 2026-11-30)
-- [ ] #2433 One stamina bar, poise pips, and a top middle HUD zone (Powers, Kingdoms, Kitchen, 2026-11-30)
-- [ ] #2432 Time Flow: the close camera on the last killing blow (Powers, 2026-11-30)
-- [ ] #2431 Blast effects 4: wet creepers fizzle, animals flee danger (Kingdoms, 2026-11-30)
-- [ ] #2429 /kingdom skills unlockall, the whole skill tree for testing (Kingdoms, 2026-11-30)
-- [ ] #2428 Hunter's Road 3: the corpse-eaters (Kingdoms, Kitchen, 2026-11-30)
-- …and 837 older ones.
+- …and 842 older ones.
 
 ## Health
 
