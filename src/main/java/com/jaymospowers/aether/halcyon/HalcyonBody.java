@@ -3,12 +3,20 @@ package com.jaymospowers.aether.halcyon;
 import net.minecraft.world.phys.Vec3;
 
 public final class HalcyonBody {
-	public static final float LENGTH = 50.0F;
-	public static final float HALF = 25.0F;
-	public static final float DECK_MIN_X = -14.0F;
-	public static final float DECK_MAX_X = 18.0F;
-	public static final Vec3 PARASITE_ROOT = new Vec3(5.0, 0.0, 0.0);
-	public static final Vec3 SADDLE = new Vec3(9.0, 0.0, 0.0);
+	/**
+	 * How many blocks one unit of her shape is. The shape below is drawn up for a 50 unit whale; at 2 she is 100 blocks nose
+	 * to flukes (Andy: "the model for the whale is not large enough"). Every local position in blocks (deck, saddle, where
+	 * Malgrin roots) comes out of these functions, so the deck, the rider and Malgrin all grow with her.
+	 */
+	public static final float SCALE = 2.0F;
+	public static final float LENGTH = 50.0F * SCALE;
+	public static final float HALF = 25.0F * SCALE;
+	public static final float DECK_MIN_X = -14.0F * SCALE;
+	public static final float DECK_MAX_X = 18.0F * SCALE;
+	/** Her widest half-width (blocks), for searches over her back. */
+	public static final float MAX_HALF_WIDTH = 8.0F * SCALE;
+	public static final Vec3 PARASITE_ROOT = new Vec3(5.0 * SCALE, 0.0, 0.0);
+	public static final Vec3 SADDLE = new Vec3(9.0 * SCALE, 0.0, 0.0);
 
 	private HalcyonBody() {
 	}
@@ -20,11 +28,14 @@ public final class HalcyonBody {
 	}
 
 	public static float s(float x) {
-		return (x + 25.0F) / 50.0F;
+		return (x + HALF) / LENGTH;
 	}
 
 	public static float halfHeight(float x) {
-		float s = s(x);
+		return SCALE * unitHalfHeight(s(x));
+	}
+
+	private static float unitHalfHeight(float s) {
 		if (s < 0.0F || s > 1.0F) {
 			return 0.0F;
 		} else if (s < 0.1F) {
@@ -39,7 +50,10 @@ public final class HalcyonBody {
 	}
 
 	public static float halfWidth(float x) {
-		float s = s(x);
+		return SCALE * unitHalfWidth(s(x));
+	}
+
+	private static float unitHalfWidth(float s) {
 		if (s < 0.0F || s > 1.0F) {
 			return 0.0F;
 		} else if (s < 0.1F) {
@@ -55,13 +69,13 @@ public final class HalcyonBody {
 
 	public static float centerY(float x) {
 		float s = s(x);
-		return (s - 0.55F) * 1.6F;
+		return (s - 0.55F) * 1.6F * SCALE;
 	}
 
 	public static boolean inside(float x, float y, float z) {
 		float hh = halfHeight(x);
 		float hw = halfWidth(x);
-		if (!(hh <= 0.1F) && !(hw <= 0.1F)) {
+		if (!(hh <= 0.1F * SCALE) && !(hw <= 0.1F * SCALE)) {
 			float dy = (y - centerY(x)) / hh;
 			float dz = z / hw;
 			if (dy < 0.0F) {
@@ -86,7 +100,7 @@ public final class HalcyonBody {
 	}
 
 	public static boolean walkable(float x, float z) {
-		return !(x < -14.0F) && !(x > 18.0F) ? Math.abs(z) < halfWidth(x) * 0.78F : false;
+		return !(x < DECK_MIN_X) && !(x > DECK_MAX_X) ? Math.abs(z) < halfWidth(x) * 0.78F : false;
 	}
 
 	public static float deckHeight(float x, float z) {

@@ -70,9 +70,9 @@ public final class HalcyonDirector {
 	/** Looking for the island's edge from the bell: how far out (blocks), the step, and the open air a column needs under and over the plaza's height. */
 	static final int DOCK_REACH = 192, DOCK_STEP = 4, DOCK_CLEAR_BELOW = 30, DOCK_CLEAR_ABOVE = 16;
 	/** Her middle lies this far out past the first open column, and her back's top this far below her middle (so it's level with the plaza). */
-	static final double DOCK_OUT = 8.0, DOCK_SINK = 6.0;
+	static final double DOCK_OUT = 8.0 * HalcyonBody.SCALE, DOCK_SINK = 6.0 * HalcyonBody.SCALE;
 	/** With no edge found: she hangs this far over the bell. */
-	static final double DOCK_OVERHEAD = 22.0;
+	static final double DOCK_OVERHEAD = 16.0 + 6.0 * HalcyonBody.SCALE;
 	/** Who hears Malgrin, sees the films and gets the boss bar (blocks). */
 	static final double SAY_RANGE = 120.0, FILM_RANGE = 120.0, BAR_RANGE = 96.0;
 	/** Fallen this far (blocks) under her back during the fight: the clouds catch you. */
@@ -499,7 +499,7 @@ public final class HalcyonDirector {
 			return;
 		}
 		Vec3 look = player.getViewVector(1.0F);
-		Vec3 at = player.position().add(look.x * 18.0, -8.0, look.z * 18.0);
+		Vec3 at = player.position().add(look.x * 18.0 * HalcyonBody.SCALE, -8.0 * HalcyonBody.SCALE, look.z * 18.0 * HalcyonBody.SCALE);
 		whale.snapTo(at.x, at.y, at.z, player.getYRot(), 0.0F);
 		level.playSound(null, whale.blockPosition(), HalcyonSounds.WHALE_SONG, SoundSource.NEUTRAL, 10.0F, 1.0F);
 		Halcyon w = whale;

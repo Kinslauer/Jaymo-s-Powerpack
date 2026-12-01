@@ -35,6 +35,8 @@ public final class HalcyonRenderer extends EntityRenderer<Halcyon, HalcyonRender
 	private static final RenderType TYPE = RenderTypes.entityCutout(ATLAS);
 	/** The swim wave's strength. */
 	private static final float SWIM = 0.9F;
+	/** The fins: how far they swing out from hanging straight down (radians; 1.57 is level), and how far back they sweep. */
+	private static final float FIN_OUT = 1.25F, FIN_SWEEP = 0.45F;
 	/** The tentacles' roots on Malgrin's body: x, y, z, side. */
 	private static final float[][] ARM_ROOTS = {{2.6F, 2.4F, -0.2F, 1.0F}, {-2.6F, 2.4F, -0.2F, -1.0F}, {1.9F, 1.4F, -1.2F, 1.0F}, {-1.9F, 1.4F, -1.2F, -1.0F}};
 
@@ -78,8 +80,8 @@ public final class HalcyonRenderer extends EntityRenderer<Halcyon, HalcyonRender
 
 	@Override
 	protected AABB getBoundingBoxForCulling(Halcyon whale, float partial) {
-		// she's 50 blocks long and her fins reach far below; Malgrin stands on her back
-		return super.getBoundingBoxForCulling(whale, partial).inflate(28.0, 22.0, 28.0);
+		// she's 100 blocks long and her fins reach out past her sides; Malgrin stands on her back
+		return super.getBoundingBoxForCulling(whale, partial).inflate(HalcyonBody.HALF + 6.0, 22.0 * HalcyonBody.SCALE, HalcyonBody.HALF + 6.0);
 	}
 
 	@Override
@@ -146,23 +148,22 @@ public final class HalcyonRenderer extends EntityRenderer<Halcyon, HalcyonRender
 		PoseStack ps = new PoseStack();
 		ps.last().set(root);
 
-		HalcyonModel.body.draw(ps.last(), vc, look, (x, y, z) -> {
-			float k = Mth.clamp((x - 8.0F) / -33.0F, 0.0F, 1.0F);
-			float tailWeight = k * k * (3.0F - 2.0F * k);
-			return SWIM * Mth.sin(x * 0.16F - t * 1.4F) * tailWeight * 1.6F;
-		});
-		float flap = Mth.sin(t * 1.4F + 1.2F) * 0.22F;
+		final float k0 = HalcyonBody.SCALE;
+		HalcyonModel.body.draw(ps.last(), vc, look, (x, y, z) -> wave(x, t));
+		// the fins are built hanging down (-y); swung out to her sides, a little below level, and swept back. Each side
+		// turns the other way, so the left one goes out to +z and the right one to -z (the old turn tucked both under her)
+		float flap = Mth.sin(t * 1.4F + 1.2F) * 0.16F;
 		ps.pushPose();
-		ps.mulPose(new Matrix4f().translate(12.0F, -2.5F, 6.6F).rotateX(0.55F + flap).rotateZ(0.25F));
+		ps.mulPose(new Matrix4f().translate(12.0F * k0, -3.0F * k0, 6.0F * k0).rotateY(-FIN_SWEEP).rotateX(-(FIN_OUT + flap)));
 		HalcyonModel.finLeft.draw(ps.last(), vc, look, null);
 		ps.popPose();
 		ps.pushPose();
-		ps.mulPose(new Matrix4f().translate(12.0F, -2.5F, -6.6F).rotateX(-0.55F - flap).rotateZ(0.25F));
+		ps.mulPose(new Matrix4f().translate(12.0F * k0, -3.0F * k0, -6.0F * k0).rotateY(FIN_SWEEP).rotateX(FIN_OUT + flap));
 		HalcyonModel.finRight.draw(ps.last(), vc, look, null);
 		ps.popPose();
-		float tx = -24.5F;
-		float disp = SWIM * Mth.sin(tx * 0.16F - t * 1.4F) * 1.6F;
-		float slope = SWIM * 0.16F * Mth.cos(tx * 0.16F - t * 1.4F) * 1.6F;
+		float tx = -24.5F * k0;
+		float disp = wave(tx, t);
+		float slope = SWIM * 0.16F * Mth.cos(tx * 0.16F / k0 - t * 1.4F) * 1.6F;
 		ps.pushPose();
 		ps.mulPose(new Matrix4f().translate(tx, HalcyonBody.centerY(tx) + disp, 0.0F).rotateZ((float) Math.atan(slope) * 1.6F));
 		HalcyonModel.flukes.draw(ps.last(), vc, look, null);
@@ -192,6 +193,14 @@ public final class HalcyonRenderer extends EntityRenderer<Halcyon, HalcyonRender
 			unitRing.draw(ps.last(), vc, glow, null);
 			ps.popPose();
 		}
+	}
+
+	/** The swim wave: how far (blocks) her body at x is lifted, rising toward the tail. */
+	private static float wave(float x, float t) {
+		float k0 = HalcyonBody.SCALE;
+		float k = Mth.clamp((x - 8.0F * k0) / (-33.0F * k0), 0.0F, 1.0F);
+		float tailWeight = k * k * (3.0F - 2.0F * k);
+		return SWIM * Mth.sin(x * 0.16F / k0 - t * 1.4F) * tailWeight * 1.6F * k0;
 	}
 
 	private static void drawMalgrin(MalgrinState mg, PoseStack ps, com.mojang.blaze3d.vertex.VertexConsumer vc, float time, int light) {
