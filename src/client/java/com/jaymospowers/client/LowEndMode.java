@@ -37,7 +37,8 @@ import org.jspecify.annotations.Nullable;
  * render and simulation distance and shaders as they were before it went on (a Custom preset comes back as Fancy, since
  * the preset alone can't say what was customised).
  *
- * <p>While it's on, Distant Horizons draws no far terrain ({@link DistantHorizons}): its API override isn't saved to
+ * <p>While it's on, Distant Horizons draws and generates no far terrain ({@link DistantHorizons}), so Turbo for Distant
+ * Horizons doesn't build any on this PC either: its API overrides aren't saved to
  * its config, so it's set again each launch and on joining a world, and cleared when low-end mode goes off.
  */
 public final class LowEndMode {
@@ -314,8 +315,8 @@ public final class LowEndMode {
 
 	/**
 	 * Distant Horizons' public API (com.seibel.distanthorizons.api), looked up by name so the game runs without it.
-	 * Off sets an API override on its rendering switch (not saved to config/DistantHorizons.toml); on clears the
-	 * override, so the player's own setting in its menu counts again. Does nothing before DH has set up its API.
+	 * Off sets API overrides on its rendering and distant generation switches (not saved to config/DistantHorizons.toml);
+	 * on clears them, so the player's own settings in its menu count again. Does nothing before DH has set up its API.
 	 */
 	private static final class DistantHorizons {
 		private static final String DELAYED = "com.seibel.distanthorizons.api.DhApi$Delayed";
@@ -332,13 +333,17 @@ public final class LowEndMode {
 				}
 				Class<?> configClass = Class.forName("com.seibel.distanthorizons.api.interfaces.config.IDhApiConfig");
 				Class<?> graphicsClass = Class.forName("com.seibel.distanthorizons.api.interfaces.config.client.IDhApiGraphicsConfig");
+				Class<?> generationClass = Class.forName("com.seibel.distanthorizons.api.interfaces.config.both.IDhApiWorldGenerationConfig");
 				Object graphics = configClass.getMethod("graphics").invoke(configs);
-				Object value = graphicsClass.getMethod("renderingEnabled").invoke(graphics);
+				Object generation = configClass.getMethod("worldGenerator").invoke(configs);
 				Class<?> valueClass = Class.forName(VALUE);
-				if (enabled) {
-					valueClass.getMethod("clearValue").invoke(value);
-				} else {
-					valueClass.getMethod("setValue", Object.class).invoke(value, Boolean.FALSE);
+				for (Object value : new Object[] {graphicsClass.getMethod("renderingEnabled").invoke(graphics),
+					generationClass.getMethod("enableDistantWorldGeneration").invoke(generation)}) {
+					if (enabled) {
+						valueClass.getMethod("clearValue").invoke(value);
+					} else {
+						valueClass.getMethod("setValue", Object.class).invoke(value, Boolean.FALSE);
+					}
 				}
 			} catch (ReflectiveOperationException | LinkageError e) {
 				JaymosPowers.LOGGER.warn("Couldn't switch Distant Horizons {}", enabled ? "on" : "off", e);
