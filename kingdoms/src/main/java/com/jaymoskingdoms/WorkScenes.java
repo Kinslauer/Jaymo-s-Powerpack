@@ -272,6 +272,14 @@ final class WorkScenes {
 			&& !Meals.eating(v) && !Downed.isDowned(v) && !(v instanceof Worker w && w.role() >= 0) && !KitchenCompat.butchering(v);
 	}
 
+	/** {@code v} is called away from their work: the scene ends, their hands as they were. */
+	static void drop(Villager v) {
+		Scene s = SCENES.remove(v.getUUID());
+		if (s != null) {
+			end(v, s);
+		}
+	}
+
 	/** {@code v} is seen at their work just now. */
 	static boolean working(Villager v) {
 		return SCENES.containsKey(v.getUUID());

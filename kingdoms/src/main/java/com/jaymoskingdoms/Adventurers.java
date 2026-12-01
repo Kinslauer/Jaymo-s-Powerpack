@@ -39,10 +39,12 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.behavior.BehaviorUtils;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.npc.villager.Villager;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.SwingAnimation;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.FenceBlock;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
@@ -60,12 +62,22 @@ import com.jaymoskingdoms.money.Money;
  * whatever their peoples make of each other; what attacks one has all of them to deal with, and so has a player who does.
  * They are {@link Drifters}: an empty hand has a word with one, and they come along for their price, or for nothing once
  * you've come to know each other ({@link #KNOWN}). Those taken on or killed are made up for in time ({@link #REFILL}).
+ * <p>
+ * Andy (2026-12-01): they "leave to go back to their adventures, cycling new characters through constantly". Each stays a
+ * while ({@link #STAY}), takes their leave and walks off, and another comes in off the road in their place. Their classes and
+ * levels are {@link AdventurerClasses}', what they eat and hunt {@link Taverns}'.
  */
 public final class Adventurers {
 	static final TagKey<Structure> TAVERNS = TagKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath("nova_structures", "taverns"));
 	/** How many: a great tavern's company, a realm's tavern's or an inn's. How long till lost ones are made up for (ticks). */
 	static final int MANY = 5, MANY_MORE = 2, FEW = 2;
-	static final long REFILL = 72000L;
+	static final long REFILL = 4800L;
+	/** How long one stays before going back to their adventures (ticks: half a day, and up to a day and a half more); one you've talked to, this much longer. */
+	static final int STAY = 12000, STAY_MORE = 36000, STAY_TALKED = 24000;
+	/** A newcomer sets out this far from the house; one leaving is gone this far off and out of sight, or after this long (ticks). */
+	static final int FROM = 26;
+	static final double GONE = 40.0;
+	static final int LEAVING = 1200;
 	/** How often taverns near players are looked for (ticks), and how near (chunks; blocks for a realm's). */
 	static final int LOOK_EVERY = 100, CHUNKS = 3, NEAR = 64;
 	/** At a table: so many, this far round it. How long they sit, and stretch their legs (ticks). */
@@ -78,11 +90,8 @@ public final class Adventurers {
 	/** They talk this often (ticks, and up to so much more), heard this far; the answer comes this long after. */
 	static final int TALK = 160, TALK_MORE = 200, ANSWER = 70, LINES = 16, ANSWERS = 8;
 	static final double HEARD = 12.0;
-	/** One in so many looks, one of them eats something. */
-	static final int EAT_ONE_IN = 40;
 	/** Talks (one a day) after which one comes along for nothing. */
-	static final int KNOWN = 3;
-	private static final List<Item> FOOD = List.of(Items.BREAD, Items.COOKED_BEEF, Items.COOKED_MUTTON, Items.COOKED_CHICKEN, Items.BAKED_POTATO, Items.PUMPKIN_PIE);
+	static final int KNOWN = 2;
 	private static final String[] CLOTHES = {"archer", "fletcher", "leatherworker", "cartographer", "guard", "miner", "weaponsmith", "fisherman"};
 
 	/** On an adventurer: the middle of the table they sit at, and their place by it. */
@@ -92,6 +101,8 @@ public final class Adventurers {
 	}
 
 	public static final AttachmentType<Place> PLACE = AttachmentRegistry.create(JaymosKingdoms.id("adventurer"), builder -> builder.persistent(Place.CODEC));
+	/** On an adventurer: when they go back to their adventures (game time). */
+	static final AttachmentType<Long> LEAVES = AttachmentRegistry.create(JaymosKingdoms.id("adventurer_leaves"), builder -> builder.persistent(Codec.LONG));
 	/** On an adventurer: "player: talks * 100000 + the day of the last". */
 	static final AttachmentType<Map<String, Long>> TALKED = AttachmentRegistry.create(JaymosKingdoms.id("adventurer_talks"),
 		builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, Codec.LONG)));
@@ -134,6 +145,7 @@ public final class Adventurers {
 			TALKS.clear();
 			ANSWERS_DUE.clear();
 			SAT.clear();
+			GOING.clear();
 		});
 		Identifier first = JaymosKingdoms.id("adventurer_talk");
 		UseEntityCallback.EVENT.addPhaseOrdering(first, Event.DEFAULT_PHASE);
@@ -180,7 +192,7 @@ public final class Adventurers {
 
 	/** {@code mob} is in a fight of the company's: {@link #tick} moves it, and its brain waits ({@link Workers#step}). */
 	static boolean brainStep(Mob mob) {
-		return FOES.containsKey(mob.getUUID());
+		return FOES.containsKey(mob.getUUID()) || GOING.containsKey(mob.getUUID()) || Taverns.busy(mob);
 	}
 
 	/** Whoever is at one of {@code v}'s company, or about to be: a monster after someone under their roof, or anyone who has struck one of them. */
@@ -203,6 +215,7 @@ public final class Adventurers {
 	private static void fight(ServerLevel level, Villager v, LivingEntity foe, long now) {
 		GroundSeats.standUp(v);
 		v.getLookControl().setLookAt(foe, 30.0F, 30.0F);
+		AdventurerClasses.act(level, v, foe);
 		double reach = REACH + foe.getBbWidth() / 2.0;
 		if (v.distanceToSqr(foe) > reach * reach) {
 			v.getNavigation().moveTo(foe, RUN);
@@ -236,6 +249,8 @@ public final class Adventurers {
 			if (!is(v)) {
 				// (taken on: their own from here)
 				GroundSeats.standUp(v);
+				Taverns.forget(v);
+				GOING.remove(v.getUUID());
 				v.removeAttached(PLACE);
 				LOADED.remove(v);
 				FOES.remove(v.getUUID());
@@ -255,6 +270,12 @@ public final class Adventurers {
 			if (FOES.remove(v.getUUID()) != null) {
 				v.getNavigation().stop();
 			}
+			if (Hunters.busy(v) || Taverns.busy(v)) {
+				continue;
+			}
+			if (tick % 20 == 0 && leave(level, v, now)) {
+				continue;
+			}
 			if (tick % 20 == 0 && !v.isSleeping() && !McaCompat.busy(v)) {
 				table(level, v, now);
 			}
@@ -272,9 +293,6 @@ public final class Adventurers {
 				return;
 			}
 			v.getLookControl().setLookAt(table.x, table.y + 1.0, table.z);
-			if (v.getRandom().nextInt(EAT_ONE_IN) == 0 && !HandedFood.eating(v)) {
-				HandedFood.eat(v, new ItemStack(FOOD.get(v.getRandom().nextInt(FOOD.size()))));
-			}
 			talk(level, place.table(), now);
 			return;
 		}
@@ -283,11 +301,13 @@ public final class Adventurers {
 			return;
 		}
 		Vec3 seat = Vec3.atBottomCenterOf(place.seat());
-		if (v.position().distanceToSqr(seat) > 1.5 * 1.5) {
+		if (v.position().distanceToSqr(seat) > 1.9 * 1.9) {
 			BehaviorUtils.setWalkAndLookTargetMemories(v, place.seat(), 0.5F, 0);
 			return;
 		}
-		if (GroundSeats.sitDown(v, table)) {
+		BlockState chair = level.getBlockState(place.seat());
+		boolean stair = chair.getBlock() instanceof StairBlock;
+		if (stair ? GroundSeats.sitOn(v, place.seat(), 0.5, chair.getValue(StairBlock.FACING).getOpposite().toYRot()) : GroundSeats.sitDown(v, table)) {
 			SAT.add(v.getUUID());
 			MOVES.put(v.getUUID(), now + SIT + v.getRandom().nextInt(SIT));
 		}
@@ -308,6 +328,13 @@ public final class Adventurers {
 				there.add(v);
 			}
 		}
+		talkRound(level, table, there, now);
+	}
+
+	/** As {@link #talk}, those {@code there} round {@code table} (or the yard's fire: {@link Taverns}). */
+	static void talkRound(ServerLevel level, BlockPos table, List<Villager> all, long now) {
+		List<Villager> there = new ArrayList<>(all);
+		there.removeIf(v -> !GroundSeats.sitting(v));
 		Due due = ANSWERS_DUE.get(table);
 		if (due != null && now >= due.at()) {
 			ANSWERS_DUE.remove(table);
@@ -397,35 +424,65 @@ public final class Adventurers {
 	/** Tavern {@code key}'s company, if it's due: as many of {@code most} as are missing, each of a blood not there yet. */
 	private static void fill(ServerLevel level, String key, BoundingBox house, int most) {
 		long now = level.getGameTime();
+		Taverns.known(level, key, house);
 		if (now < level.getAttachedOrElse(SEEN, Map.<String, Long>of()).getOrDefault(key, 0L)
 			|| !Loaded.made(level, house.minX(), house.minZ(), house.maxX(), house.maxZ()) || !level.isPositionEntityTicking(house.getCenter())) {
 			return;
 		}
 		Set<Heritage.Kind> there = EnumSet.noneOf(Heritage.Kind.class);
+		List<Classes.PlayerClass> classes = new ArrayList<>(List.of(Classes.PlayerClass.values()));
 		int count = 0;
-		for (Villager v : level.getEntitiesOfClass(Villager.class, net.minecraft.world.phys.AABB.of(house).inflate(TRUCE), Adventurers::is)) {
+		Set<BlockPos> taken = new HashSet<>();
+		// (wherever they are: one may be off hunting for the chef)
+		for (Villager v : LOADED) {
+			if (v.level() != level || !v.isAlive() || !is(v) || !(v.getAttached(PLACE) instanceof Place at) || !house.isInside(at.seat())) {
+				continue;
+			}
 			count++;
 			Heritage.Kind k = VillagerHeritage.of(v);
 			if (k != null) {
 				there.add(k);
+			}
+			classes.remove(AdventurerClasses.of(v));
+			if (v.getAttached(PLACE) instanceof Place p) {
+				taken.add(p.seat());
 			}
 		}
 		List<Heritage.Kind> kinds = new ArrayList<>(List.of(Heritage.Kind.values()));
 		kinds.removeAll(there);
 		RandomSource random = level.getRandom();
 		Collections.shuffle(kinds, new java.util.Random(random.nextLong()));
-		List<BlockPos> floor = floor(level, house);
+		// the first time they're all there; after that each comes in off the road
+		boolean first = !level.getAttachedOrElse(SEEN, Map.<String, Long>of()).containsKey(key);
+		Collections.shuffle(classes, new java.util.Random(random.nextLong()));
 		int made = 0;
-		while (count < most && !kinds.isEmpty() && !floor.isEmpty()) {
+		List<BlockPos> chairs = chairs(level, house);
+		chairs.removeAll(taken);
+		while (count < most && !kinds.isEmpty() && !classes.isEmpty() && !chairs.isEmpty() && (first || made == 0)) {
+			// a table: a chair, and those near it
+			BlockPos one = chairs.get(random.nextInt(chairs.size()));
+			List<BlockPos> set = new ArrayList<>(chairs.stream().filter(p -> p.closerThan(one, 3.6)).toList());
+			BlockPos table = table(level, one);
+			for (int i = 0; i < Math.min(TABLE, set.size()) && count < most && !kinds.isEmpty() && !classes.isEmpty() && (first || made == 0); i++) {
+				chairs.remove(set.get(i));
+				if (make(level, house, table, set.get(i), kinds.removeLast(), classes.removeLast(), first, now)) {
+					count++;
+					made++;
+				}
+			}
+		}
+		List<BlockPos> floor = floor(level, house);
+		floor.removeAll(taken);
+		while (count < most && !kinds.isEmpty() && !classes.isEmpty() && !floor.isEmpty() && (first || made == 0)) {
 			// a table: an open spot of the floor, and places round it
 			BlockPos table = floor.get(random.nextInt(floor.size()));
 			List<BlockPos> seats = new ArrayList<>(floor.stream().filter(p -> !p.equals(table) && p.getY() == table.getY()
 				&& Math.abs(p.getX() - table.getX()) <= TABLE_REACH && Math.abs(p.getZ() - table.getZ()) <= TABLE_REACH).toList());
 			Collections.shuffle(seats, new java.util.Random(random.nextLong()));
 			floor.remove(table);
-			for (int i = 0; i < Math.min(TABLE, seats.size()) && count < most && !kinds.isEmpty(); i++) {
+			for (int i = 0; i < Math.min(TABLE, seats.size()) && count < most && !kinds.isEmpty() && !classes.isEmpty() && (first || made == 0); i++) {
 				floor.remove(seats.get(i));
-				if (make(level, table, seats.get(i), kinds.removeLast(), now)) {
+				if (make(level, house, table, seats.get(i), kinds.removeLast(), classes.removeLast(), first, now)) {
 					count++;
 					made++;
 				}
@@ -436,7 +493,7 @@ public final class Adventurers {
 			JaymosKingdoms.LOGGER.debug("No room for adventurers in the tavern at {}", house.getCenter());
 		}
 		Map<String, Long> seen = new HashMap<>(level.getAttachedOrElse(SEEN, Map.of()));
-		seen.put(key, now + (made == 0 && count < most ? REFILL / 12L : REFILL));
+		seen.put(key, now + (made == 0 && count < most ? 6000L : REFILL));
 		level.setAttached(SEEN, Map.copyOf(seen));
 	}
 
@@ -453,10 +510,118 @@ public final class Adventurers {
 		return out;
 	}
 
-	private static boolean make(ServerLevel level, BlockPos table, BlockPos seat, Heritage.Kind kind, long now) {
+	/**
+	 * The house's chairs: bottom stairs under its roof with room over them, no step of a staircase, drawn up to a table (its
+	 * front, or a side, is something to set a plate on: a fence or a block with nothing over it but a plate, a candle or a carpet).
+	 */
+	private static List<BlockPos> chairs(ServerLevel level, BoundingBox house) {
+		List<BlockPos> out = new ArrayList<>();
+		for (BlockPos p : BlockPos.betweenClosed(house.minX(), house.minY(), house.minZ(), house.maxX(), house.maxY() - 1, house.maxZ())) {
+			BlockState s = level.getBlockState(p);
+			if (!(s.getBlock() instanceof StairBlock) || s.getValue(StairBlock.HALF) != Half.BOTTOM || !level.getBlockState(p.above()).isAir()
+				|| !level.getBlockState(p.above(2)).getCollisionShape(level, p.above(2)).isEmpty() || level.canSeeSky(p.above())) {
+				continue;
+			}
+			Direction back = s.getValue(StairBlock.FACING);
+			if (level.getBlockState(p.relative(back).above()).getBlock() instanceof StairBlock
+				|| level.getBlockState(p.relative(back.getOpposite()).below()).getBlock() instanceof StairBlock) {
+				continue;
+			}
+			if (!table(level, p).equals(p)) {
+				out.add(p.immutable());
+			}
+		}
+		return out;
+	}
+
+	/** The table drawn up to chair {@code p}; itself if there's none. */
+	private static BlockPos table(ServerLevel level, BlockPos p) {
+		Direction back = level.getBlockState(p).getValue(StairBlock.FACING);
+		for (Direction side : new Direction[] {back.getOpposite(), back.getClockWise(), back.getCounterClockWise()}) {
+			BlockPos at = p.relative(side);
+			BlockState s = level.getBlockState(at), over = level.getBlockState(at.above());
+			boolean top = s.getBlock() instanceof FenceBlock && !over.isAir() && over.getCollisionShape(level, at.above()).max(Direction.Axis.Y) < 0.3
+				|| !(s.getBlock() instanceof StairBlock) && s.isFaceSturdy(level, at, Direction.UP) && over.getCollisionShape(level, at.above()).max(Direction.Axis.Y) < 0.5
+				|| s.getBlock() instanceof com.jaymoskingdoms.carpentry.FurnitureBlock;
+			if (top) {
+				return at.immutable();
+			}
+		}
+		return p.immutable();
+	}
+
+	/** {@code v}'s time is up: they take their leave and walk off. True while they're at it. */
+	private static boolean leave(ServerLevel level, Villager v, long now) {
+		long due = v.getAttachedOrElse(LEAVES, 0L);
+		if (due == 0L) {
+			v.setAttached(LEAVES, now + STAY);
+			return false;
+		}
+		if (now < due || McaCompat.busy(v)) {
+			return false;
+		}
+		Place place = v.getAttached(PLACE);
+		Long since = GOING.get(v.getUUID());
+		if (since == null) {
+			GOING.put(v.getUUID(), now);
+			GroundSeats.standUp(v);
+			say(level, v, "leaving." + v.getRandom().nextInt(4));
+			return true;
+		}
+		double far = place == null ? GONE : Math.sqrt(v.position().distanceToSqr(Vec3.atCenterOf(place.table())));
+		ServerPlayer near = level.getNearestPlayer(v, GONE) instanceof ServerPlayer p ? p : null;
+		if ((far > GONE * 0.7 || now - since > LEAVING) && (near == null || !near.hasLineOfSight(v) || now - since > LEAVING * 2L)) {
+			GOING.remove(v.getUUID());
+			LOADED.remove(v);
+			McaCompat.vanish(v);
+			return true;
+		}
+		if (v.getNavigation().isDone() && place != null) {
+			double a = Math.floorMod(v.getUUID().hashCode(), 628) / 100.0;
+			BlockPos out = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+				place.table().offset((int)(Math.cos(a) * GONE), 0, (int)(Math.sin(a) * GONE)));
+			if (!v.getNavigation().moveTo(out.getX() + 0.5, out.getY(), out.getZ() + 0.5, 0.6)) {
+				Vec3 to = net.minecraft.world.entity.ai.util.DefaultRandomPos.getPosAway(v, 16, 6, Vec3.atCenterOf(place.table()));
+				if (to != null) {
+					v.getNavigation().moveTo(to.x, to.y, to.z, 0.6);
+				}
+			}
+		}
+		return true;
+	}
+
+	/** Those on their way out, and since when. */
+	private static final Map<UUID, Long> GOING = new HashMap<>();
+
+	/** {@code v} is in a fight of the company's. */
+	static boolean fighting(Villager v) {
+		return FOES.containsKey(v.getUUID());
+	}
+
+	static boolean leaving(Villager v) {
+		return GOING.containsKey(v.getUUID());
+	}
+
+	/** Where one comes in off the road: open ground a way from the house; the seat itself if there's none. */
+	private static BlockPos road(ServerLevel level, BoundingBox house, BlockPos seat) {
+		for (int i = 0; i < 12; i++) {
+			double a = level.getRandom().nextDouble() * Math.PI * 2.0;
+			BlockPos p = house.getCenter().offset((int)(Math.cos(a) * FROM), 0, (int)(Math.sin(a) * FROM));
+			if (!Loaded.made(level, p) || !level.isPositionEntityTicking(p)) {
+				continue;
+			}
+			BlockPos top = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p);
+			if (Math.abs(top.getY() - house.minY()) < 8 && level.getFluidState(top.below()).isEmpty() && level.getNearestPlayer(top.getX(), top.getY(), top.getZ(), 10.0, false) == null) {
+				return top;
+			}
+		}
+		return seat;
+	}
+
+	private static boolean make(ServerLevel level, BoundingBox house, BlockPos table, BlockPos seat, Heritage.Kind kind, Classes.PlayerClass cls, boolean first, long now) {
 		RandomSource random = level.getRandom();
-		float r = random.nextFloat();
-		VillagerEntityMCA v = Drifters.make(level, Vec3.atBottomCenterOf(seat), null, r < 0.15F ? Veterans.KNIGHT : r < 0.7F ? Veterans.VETERAN : Veterans.GREEN, now);
+		BlockPos at = first ? Construction.standable(level, seat, 1) : road(level, house, seat);
+		VillagerEntityMCA v = Drifters.make(level, Vec3.atBottomCenterOf(at), null, Veterans.GREEN, now);
 		if (v == null) {
 			return false;
 		}
@@ -468,6 +633,8 @@ public final class Adventurers {
 		v.setAttached(Drifters.DRIFTER, Long.MAX_VALUE / 2);
 		v.setPersistenceRequired();
 		v.setHomeTo(table, 12);
+		AdventurerClasses.make(v, cls, AdventurerClasses.roll(level.getNearestPlayer(table.getX(), table.getY(), table.getZ(), 128.0, false) instanceof ServerPlayer p ? p : null, random));
+		v.setAttached(LEAVES, now + STAY + random.nextInt(STAY_MORE));
 		LOADED.add(v);
 		return true;
 	}
@@ -484,11 +651,15 @@ public final class Adventurers {
 		int talks = talks(v, player);
 		Component words = Component.translatable("adventurer.jaymoskingdoms.greet." + (talks >= KNOWN ? "friend" : talks > 0 ? "known" : "new." + v.getRandom().nextInt(4)),
 			kind == null ? Component.empty() : heritage(kind));
+		Classes.PlayerClass cls = AdventurerClasses.of(v);
+		if (cls != null) {
+			words = Component.translatable("adventurer.jaymoskingdoms.card", words, AdventurerClasses.level(v), Component.translatable("class.jaymoskingdoms." + cls.key()));
+		}
 		long today = v.level().getOverworldClockTime() / 24000L;
 		Map<String, Long> all = v.getAttachedOrElse(TALKED, Map.of());
 		long had = all.getOrDefault(player.getStringUUID(), 0L);
 		boolean fresh = had == 0L || had % 100000L != today % 100000L;
-		int price = Veterans.price(v);
+		int price = AdventurerClasses.price(v);
 		List<Menus.Choice> choices = new ArrayList<>();
 		choices.add(Menus.Choice.of(Component.translatable("adventurer.jaymoskingdoms.ask.story"), fresh, p -> story(p, v, today)));
 		if (talks >= KNOWN) {
@@ -510,8 +681,11 @@ public final class Adventurers {
 		long n = all.getOrDefault(player.getStringUUID(), 0L) / 100000L + 1L;
 		all.put(player.getStringUUID(), n * 100000L + today % 100000L);
 		v.setAttached(TALKED, Map.copyOf(all));
+		// (they stay on a while for someone who's taken an interest)
+		v.setAttached(LEAVES, Math.max(v.getAttachedOrElse(LEAVES, 0L), level.getGameTime() + STAY_TALKED));
+		GOING.remove(v.getUUID());
 		McaCompat.hearts(v, player, 3);
-		Speech.sayTo(level, v, player, Component.translatable("adventurer.jaymoskingdoms.story." + Veterans.grade(v) + "." + (n - 1L) % 3L), Speech.WHITE);
+		Speech.sayTo(level, v, player, Component.translatable("adventurer.jaymoskingdoms.story." + Math.min(2, AdventurerClasses.level(v) / 8) + "." + (n - 1L) % 3L), Speech.WHITE);
 	}
 
 	private static void join(ServerPlayer player, VillagerEntityMCA v, int price) {
@@ -526,6 +700,8 @@ public final class Adventurers {
 		}
 		GroundSeats.standUp(v);
 		v.clearHome();
+		Taverns.forget(v);
+		GOING.remove(v.getUUID());
 		Drifters.takeOn(level, player, v, price);
 		v.removeAttached(PLACE);
 		LOADED.remove(v);

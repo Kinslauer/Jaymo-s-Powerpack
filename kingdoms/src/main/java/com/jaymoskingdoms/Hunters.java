@@ -134,7 +134,53 @@ final class Hunters {
 	/** When each camp or town may next send someone out (game time). */
 	private static final Map<String, Long> NEXT = new HashMap<>();
 
+	/** The day each camp last had a beast brought in. */
+	private static final Map<String, Long> BROUGHT = new HashMap<>();
+
 	private Hunters() {
+	}
+
+	/**
+	 * One sent out by a tavern's chef ({@link Taverns}): {@code who} hunts game round {@code center} and brings the body whole to
+	 * {@code drop}. False with no game about, or somebody out for it already.
+	 */
+	static boolean send(ServerLevel level, String key, BlockPos center, BlockPos drop, Mob who, long now) {
+		if (OUT.containsKey(key) || NEXT.getOrDefault(key, Long.MIN_VALUE) > now || BY_WHO.containsKey(who)) {
+			return false;
+		}
+		Home home = new Home(key, center, drop, null);
+		LivingEntity quarry = quarry(level, home);
+		NEXT.put(key, now + GAP / 2);
+		if (quarry == null) {
+			return false;
+		}
+		Outing o = new Outing(home, who, quarry, now);
+		OUT.put(key, o);
+		BY_WHO.put(who, o);
+		walk(who, quarry.position(), CREEP_PACE);
+		return true;
+	}
+
+	/**
+	 * A camp at supper with no beast, whose people no one was there to see hunt today: one of the real beasts round it is what
+	 * they brought in, lying by the fire when someone comes upon them (never in sight of a player). Nothing with none about.
+	 */
+	static void broughtEarlier(ServerLevel level, String camp, BlockPos center, BlockPos fire) {
+		long day = level.getOverworldClockTime() / 24000L;
+		String key = "c:" + camp;
+		if (!KitchenCompat.makesCorpses() || BROUGHT.getOrDefault(key, -1L) == day || OUT.containsKey(key)
+			|| KitchenCompat.spitCarcassNear(level, Vec3.atCenterOf(fire), Firesides.CARCASS_NEAR) != null
+			|| level.getNearestPlayer(fire.getX(), fire.getY(), fire.getZ(), RANGE, false) != null) {
+			return;
+		}
+		LivingEntity beast = quarry(level, new Home(key, center, fire, null));
+		if (beast == null || level.getNearestPlayer(beast, RANGE) != null) {
+			return;
+		}
+		BROUGHT.put(key, day);
+		BlockPos by = Construction.standable(level, fire.offset(2, 0, 2), 2);
+		beast.teleportTo(by.getX() + 0.5, by.getY(), by.getZ() + 0.5);
+		beast.hurtServer(level, level.damageSources().generic(), beast.getMaxHealth() * 4.0F);
 	}
 
 	static void register() {
@@ -146,6 +192,7 @@ final class Hunters {
 			OUT.clear();
 			BY_WHO.clear();
 			NEXT.clear();
+			BROUGHT.clear();
 		});
 	}
 
@@ -218,6 +265,8 @@ final class Hunters {
 		boolean short_ = home.town == null
 			? CampLarder.count(level, home.drop, stack -> stack.is(KitchenSpits.ROASTABLE)) < folk.size()
 				&& KitchenCompat.spitCarcassNear(level, Vec3.atCenterOf(home.drop), Firesides.CARCASS_NEAR) == null
+				// (Andy, 2026-12-01: "they should have an animal from earlier in the day every night": every day, however full the larder)
+				|| BROUGHT.getOrDefault(home.key, -1L) != level.getOverworldClockTime() / 24000L
 			: Storage.food(level, home.town) < Meals.want(home.town);
 		if (!short_ && random.nextFloat() >= OWN_CHANCE) {
 			return;
@@ -567,6 +616,9 @@ final class Hunters {
 		who.getNavigation().stop();
 		if (o.body != null && KitchenCompat.carrier(o.body) == who) {
 			KitchenCompat.throwAt(o.body, home ? setDown(o.home.drop, who) : who.position());
+			if (home) {
+				BROUGHT.put(o.home.key, level.getOverworldClockTime() / 24000L);
+			}
 		}
 		if (!o.spoils.isEmpty()) {
 			if (who.getItemBySlot(EquipmentSlot.OFFHAND).is(o.spoils.get(0).getItem())) {

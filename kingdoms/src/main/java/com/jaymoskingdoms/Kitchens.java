@@ -40,6 +40,9 @@ final class Kitchens {
 
 	/** One think of cook {@code v} in the hours they cook. */
 	static void cook(ServerLevel level, Villager v, long now) {
+		if (McaCompat.LOADED && Taverns.busy(v)) {
+			return;
+		}
 		Faction f = TownWork.realm(level, v.blockPosition());
 		if (f != null && f.type() != FactionType.BARBARIAN && !Meals.eateries(level, f).isEmpty()) {
 			return;

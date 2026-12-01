@@ -1029,6 +1029,28 @@ public final class KitchenCompat {
 		return spitMethods() && Boolean.TRUE.equals(call(DRESS_FOR_SPIT, corpse));
 	}
 
+	private static @Nullable Method HANG_ON;
+	private static boolean hangLooked;
+
+	/** {@code corpse} hung on the meat hook at {@code hook} (Kitchen's {@code CorpseEntity.hangOn}); false without it. */
+	static boolean hangOn(Entity corpse, net.minecraft.core.BlockPos hook) {
+		if (!hangLooked) {
+			hangLooked = true;
+			if (CORPSE != null) {
+				try {
+					HANG_ON = CORPSE.getMethod("hangOn", net.minecraft.core.BlockPos.class);
+				} catch (ReflectiveOperationException e) {
+					JaymosKingdoms.LOGGER.warn("Jaymo's Kitchen is too old to hang a beast on a hook: {}", e.toString());
+				}
+			}
+		}
+		if (HANG_ON == null) {
+			return false;
+		}
+		call(HANG_ON, corpse, hook);
+		return true;
+	}
+
 	private static @Nullable Method BUTCHER_HERE;
 	private static boolean butcherLooked;
 
