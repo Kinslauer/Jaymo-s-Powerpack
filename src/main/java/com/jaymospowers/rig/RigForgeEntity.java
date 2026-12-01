@@ -29,6 +29,8 @@ public class RigForgeEntity extends BlockEntity {
 	public static final int NO_PAINT = -1;
 
 	private int fed;
+	/** The Forge's tier ({@link RigTiers}): what it stamps on what it builds. */
+	private int tier = 1;
 	private int selection;
 	private RigFrame frame = RigFrame.STANDARD;
 	/** The paints, by {@link #PLATES}, {@link #TRIM}, {@link #UNDER}, {@link #LIGHTS}: rgb or {@link #NO_PAINT}. */
@@ -106,6 +108,15 @@ public class RigForgeEntity extends BlockEntity {
 		return this.paints[which];
 	}
 
+	public int tier() {
+		return this.tier;
+	}
+
+	public void setTier(int tier) {
+		this.tier = Math.max(1, Math.min(RigTiers.MAX_TIER, tier));
+		changed();
+	}
+
 	public void setFed(int fed) {
 		this.fed = Math.max(0, Math.min(MAX_FED, fed));
 		changed();
@@ -138,6 +149,7 @@ public class RigForgeEntity extends BlockEntity {
 	protected void loadAdditional(ValueInput input) {
 		super.loadAdditional(input);
 		this.fed = input.getIntOr("fed", 0);
+		this.tier = Math.max(1, Math.min(RigTiers.MAX_TIER, input.getIntOr("tier", 1)));
 		this.selection = input.getIntOr("piece", 0);
 		this.frame = RigFrame.byId(input.getStringOr("frame", ""));
 		for (int i = 0; i < PAINTS; i++) {
@@ -149,6 +161,7 @@ public class RigForgeEntity extends BlockEntity {
 	protected void saveAdditional(ValueOutput output) {
 		super.saveAdditional(output);
 		output.putInt("fed", this.fed);
+		output.putInt("tier", this.tier);
 		output.putInt("piece", this.selection);
 		output.putString("frame", this.frame.id());
 		for (int i = 0; i < PAINTS; i++) {

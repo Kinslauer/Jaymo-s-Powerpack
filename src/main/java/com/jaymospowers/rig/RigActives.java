@@ -442,7 +442,7 @@ public final class RigActives {
 		if (state.hoverTicks % HOVER_DRAIN_EVERY == 0) {
 	int base = state.flying ? FLIGHT_COST : HOVER_COST;
 	int cost = Rig.augment(player) == Rig.Augment.WIND ? Math.max(1, Math.round(base * WIND_HOVER_SHARE)) : base;
-	cost = Math.max(1, Math.round(cost * Rig.frame(player).hoverDrain));
+	cost = Math.max(1, Math.round(cost * RigTiers.hoverDrain(player)));
 	if (!Rig.spend(player, cost)) {
 				boolean airborne = !player.onGround();
 				stopHover(player, state);
@@ -538,7 +538,7 @@ public final class RigActives {
 	state.flying = false;
 		}
 		// breaking into sprint speed cracks the air, for everyone near
-	double sonic = SONIC_SPEED * Rig.frame(player).airSpeed;
+	double sonic = SONIC_SPEED * RigTiers.airSpeed(player);
 		if (state.lastPos != null && speed >= sonic && state.lastSpeed < sonic && player.level().getGameTime() >= state.crackAt) {
 	state.crackAt = player.level().getGameTime() + CRACK_GAP;
 	ServerLevel level = player.level();
@@ -610,7 +610,7 @@ public final class RigActives {
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.8F, 1.9F);
 		if (hit != null && hit.getEntity() instanceof LivingEntity target) {
 	DamageSource source = level.damageSources().playerAttack(player);
-	float damage = PALM_DAMAGE * levelDamage(player) * Rig.frame(player).shotDamage * (over ? OVER_DAMAGE : 1.0F);
+	float damage = PALM_DAMAGE * levelDamage(player) * RigTiers.shotDamage(player) * (over ? OVER_DAMAGE : 1.0F);
 	target.hurtServer(level, source, damage);
 	double knock = PALM_KNOCKBACK * (augment == Rig.Augment.RESONANCE ? RESONANCE_KNOCKBACK : 1.0);
 	target.knockback(knock, -look.x, -look.z, source, damage);
@@ -623,7 +623,7 @@ public final class RigActives {
 				level.sendParticles(ParticleTypes.LARGE_SMOKE, end.x, end.y, end.z, 8, 0.3, 0.3, 0.3, 0.01);
 	}
 		} else if (hit == null && block.getType() != HitResult.Type.MISS) {
-	RigBank.palm(player, block.getLocation(), block.getDirection(), PALM_DAMAGE * levelDamage(player) * Rig.frame(player).shotDamage * (over ? OVER_DAMAGE : 1.0F), RigForgeBlock.FX_COLOR);
+	RigBank.palm(player, block.getLocation(), block.getDirection(), PALM_DAMAGE * levelDamage(player) * RigTiers.shotDamage(player) * (over ? OVER_DAMAGE : 1.0F), RigForgeBlock.FX_COLOR);
 		}
 	}
 

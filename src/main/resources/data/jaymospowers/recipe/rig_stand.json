@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:iron_bars",
+    "I": "minecraft:iron_ingot",
+    "S": "#jaymospowers:rig_salvage",
+    "P": "minecraft:smooth_stone_slab"
+  },
+  "pattern": [
+    "IBI",
+    " B ",
+    "PSP"
+  ],
+  "result": {
+    "id": "jaymospowers:rig_stand"
+  }
+}
