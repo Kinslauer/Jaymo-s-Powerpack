@@ -292,6 +292,12 @@ public final class Temperaments {
 	/** {@code helper} comes over to downed {@code player}: a word in their own manner. */
 	static void comes(ServerLevel level, LivingEntity helper, ServerPlayer player) {
 		Temperament t = of(helper);
+		if (t == Temperament.KINDHEARTED && helper instanceof Villager v && Prejudice.minds(v, player) > 0.0F) {
+			// (temperament picks) a kindhearted one who minds your blood comes all the same, and says so
+			Speech.sayTo(level, helper, player, Dialects.trShared(helper, "temperament.jaymoskingdoms.ways.kindhearted.feud_help." + level.getRandom().nextInt(LINES)),
+				Speech.WHITE);
+			return;
+		}
 		if (t != null) {
 			// (0.7.490) an orc or goblin helper speaks in its own dialect
 			Speech.sayTo(level, helper, player, Dialects.trShared(helper, "temperament.jaymoskingdoms." + t.key() + ".help." + level.getRandom().nextInt(LINES)),

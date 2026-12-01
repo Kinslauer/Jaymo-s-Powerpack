@@ -50,6 +50,17 @@ abstract class McaAnswersMixin {
 	@Inject(method = "getValidAnswers", at = @At("RETURN"))
 	private void jaymoskingdoms$tail(ServerPlayer player, VillagerEntityMCA villager, CallbackInfoReturnable<List<String>> cir) {
 		String name = ((Question)(Object)this).getName();
+		if ("main".equals(name) && !com.jaymoskingdoms.TemperamentWays.awaitsBusiness(player, villager)) {
+			// (temperament picks) only while a suspicious one waits to hear your business
+			cir.getReturnValue().remove(com.jaymoskingdoms.TemperamentWays.BUSINESS);
+			cir.getReturnValue().remove(com.jaymoskingdoms.TemperamentWays.NO_BUSINESS);
+		}
+		if ("main".equals(name) && !com.jaymoskingdoms.TemperamentWays.sellsNews(player, villager)) {
+			cir.getReturnValue().remove(com.jaymoskingdoms.TemperamentWays.PAY_NEWS);
+		}
+		if ("main".equals(name) && !com.jaymoskingdoms.TemperamentWays.offersDuel(player, villager)) {
+			cir.getReturnValue().remove(com.jaymoskingdoms.TemperamentWays.FEUD_DUEL);
+		}
 		if ("main".equals(name) && !Tails.canExplain(player, villager)) {
 			cir.getReturnValue().remove(Tails.ANSWER);
 		}

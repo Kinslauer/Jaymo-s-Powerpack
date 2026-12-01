@@ -341,6 +341,8 @@ public final class Recollections {
 		remember(who, key(player, who), nameTo(player, who).getString(), kind, detail, "");
 		// (0.7.523) a wrong done within a promised peace breaks that promise
 		Promises.wronged(player, who, kind);
+		// (temperament picks) a gift, an apology or the air cleared with a spiteful teller ends their tales of you
+		TemperamentWays.remembered(who, player, kind.key());
 	}
 
 	/** (0.7.523) {@code who} heard (from {@code from}) that {@code player} did {@code kind}: it counts half toward how they bear. */
@@ -462,14 +464,29 @@ public final class Recollections {
 			return List.of();
 		}
 		long day = today(who);
-		return p.memories().stream().filter(r -> !forgotten(r, day)).toList();
+		return p.memories().stream().filter(r -> !forgotten(who, r, day)).toList();
+	}
+
+	/**
+	 * (temperament picks) {@link #forgotten}, with a slight (a memory against you) kept as long as {@code who}'s temperament
+	 * keeps one ({@link TemperamentWays#forgetsIn}).
+	 */
+	private static boolean forgotten(LivingEntity who, Recollection r, long today) {
+		Kind k = r.type();
+		if (k == null || k.weight >= 0) {
+			return forgotten(r, today);
+		}
+		int days = TemperamentWays.forgetsIn(who, k.days);
+		return days > 0 && today - r.day() > days;
 	}
 
 	/** How {@code who} leans towards {@code player}, all they remember summed (0: nothing, or nothing either way). */
 	static int leaning(LivingEntity who, ServerPlayer player) {
 		int sum = 0;
+		long day = today(who);
 		for (Recollection r : of(who, player)) {
-			sum += r.sway();
+			// (temperament picks) a hothead flares at today's slights
+			sum += TemperamentWays.sway(who, r.sway(), r.day(), day);
 		}
 		return sum;
 	}
@@ -674,7 +691,8 @@ public final class Recollections {
 		if (trust <= Bearings.GUARDED_TRUST) {
 			return null;
 		}
-		if (random.nextFloat() >= GOSSIP_CHANCE * (trust >= Bearings.CONFIDE_TRUST ? Bearings.CONFIDE_GOSSIP : 1.0F)) {
+		// (temperament picks) the cheerful and the greedy talk more, the gloomy and the suspicious less
+		if (random.nextFloat() >= GOSSIP_CHANCE * TemperamentWays.gossip(who) * (trust >= Bearings.CONFIDE_TRUST ? Bearings.CONFIDE_GOSSIP : 1.0F)) {
 			return null;
 		}
 		return gossipLine(who, listener, random);
@@ -706,7 +724,8 @@ public final class Recollections {
 
 	/** (Neighbours) Two friends met: {@code teller} may pass on to {@code listener} one weighty thing they saw a player do. */
 	static void share(Villager teller, Villager listener, RandomSource random) {
-		if (random.nextFloat() >= SHARE_CHANCE) {
+		// (temperament picks) news goes round faster through the cheerful and the greedy
+		if (random.nextFloat() >= SHARE_CHANCE * TemperamentWays.gossip(teller)) {
 			return;
 		}
 		long day = today(teller);

@@ -342,6 +342,14 @@ public final class Duels {
 		return true;
 	}
 
+	/**
+	 * (Andy's temperament picks) A brave one who minds {@code player}'s blood settles it with a fair fight: an unranked duel
+	 * (no school standing, no reputation), fists and blade as in any other, told how it ended.
+	 */
+	public static boolean feud(ServerLevel level, ServerPlayer player, PathfinderMob foe, Consumer<Outcome> done) {
+		return begin(level, player, foe, School.FIST, false, done);
+	}
+
 	/** The students who may challenge a player just now, asked of each player every {@link #OFFER_EVERY} ticks. */
 	private static void challenge(MinecraftServer server, ServerPlayer player, ServerLevel level) {
 		long now = level.getGameTime();

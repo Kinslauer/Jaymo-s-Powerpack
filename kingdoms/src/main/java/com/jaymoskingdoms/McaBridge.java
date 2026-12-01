@@ -1737,6 +1737,33 @@ final class McaBridge {
 		return true;
 	}
 
+	/**
+	 * (Andy's temperament picks, 2026-12-01) A temperament's own opening ({@link TemperamentWays#opening}): a feud's dare,
+	 * joke, tales or god; a hothead's shove or a timid one running for kin (the talk ends); a gloomy one turning away; a
+	 * spiteful one caught lying.
+	 */
+	static boolean temperOpening(LivingEntity mob, ServerPlayer player) {
+		if (!(mob instanceof VillagerEntityMCA villager) || villager.isBaby() || Outlaws.is(villager) || ZFighterFolk.is(villager)
+			|| Recollections.refuses(villager, player) || !Languages.understands(player, villager)) {
+			return false;
+		}
+		TemperamentWays.Opening o = TemperamentWays.opening(player, villager);
+		if (o == null) {
+			return false;
+		}
+		if (o.line() == null) {
+			return true;
+		}
+		var main = net.conczin.mca.resources.Dialogues.getInstance().getQuestion("main");
+		if (main == null) {
+			return false;
+		}
+		met(villager, player);
+		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueResponse(main, player, villager), player);
+		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueQuestionResponse(o.line(), false), player);
+		return true;
+	}
+
 	/** How many ways each forward temperament gives its name unasked ({@link #forwardOpening}). */
 	static final int FORWARD_LINES = 3;
 

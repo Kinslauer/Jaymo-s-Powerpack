@@ -1256,6 +1256,8 @@ public final class HeritageKits {
 				READY.put(player.getUUID(), now + cooldown);
 			}
 			settle(player);
+			// (temperament picks) those who saw it say what they make of it
+			TemperamentWays.sawPower(player, level);
 			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.kit.cast", Component.translatable("kit.jaymoskingdoms.move." + move.key()))
 				.withStyle(ChatFormatting.GOLD), true);
 		}

@@ -442,9 +442,11 @@ public final class Downed {
 		for (Villager v : level.getEntitiesOfClass(Villager.class, body.getBoundingBox().inflate(reach), v -> canHelp(v, body) && !HELPING.containsKey(v))) {
 			double d = v.distanceToSqr(body);
 			double range = Temperaments.helpRange(v);
-			if (d < best && d <= range * range
+			// (temperament picks) the kindhearted and the brave come first
+			double rank = player != null ? TemperamentWays.helperRank(v, d) : d;
+			if (rank < best && d <= range * range
 				&& (player != null ? Temperaments.helpsPlayer(level, v, player, place) : Temperaments.tendsMob(level, v, body, kin))) {
-				best = d;
+				best = rank;
 				helper = v;
 			}
 		}

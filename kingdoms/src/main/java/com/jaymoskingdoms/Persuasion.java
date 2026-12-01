@@ -94,6 +94,8 @@ public final class Persuasion {
 		if (Downed.isGuard(v)) {
 			c += GUARD_LEAN;
 		}
+		// (temperament picks) the proud won't be talked down, the greedy push back, the timid give way, the kind go easy on the poor
+		c += TemperamentWays.haggleLean(player, v, move);
 		for (Recollections.Recollection r : Recollections.of(v, player)) {
 			if (move == Move.LIE && "lied".equals(r.kind()) || move == Move.THREATEN && "threatened".equals(r.kind())) {
 				c += MEMORY_LEAN;
@@ -145,7 +147,7 @@ public final class Persuasion {
 	private static void won(ServerLevel level, ServerPlayer player, Villager v, Move move, long day, Component detail) {
 		level.playSound(null, v.getX(), v.getY(), v.getZ(), SoundEvents.VILLAGER_YES, SoundSource.NEUTRAL, 1.0F, 1.0F);
 		if (move.discount > 0.0F) {
-			DEALS.put(v.getUUID(), new Deal(player.getUUID(), move.discount, day));
+			DEALS.put(v.getUUID(), new Deal(player.getUUID(), TemperamentWays.haggleWon(level, player, v, move, move.discount), day));
 		}
 		switch (move) {
 			case PERSUADE -> {
@@ -172,6 +174,11 @@ public final class Persuasion {
 	private static void lost(ServerLevel level, ServerPlayer player, Villager v, Move move, Component detail) {
 		level.playSound(null, v.getX(), v.getY(), v.getZ(), SoundEvents.VILLAGER_NO, SoundSource.NEUTRAL, 1.0F, 1.0F);
 		McaCompat.hearts(v, player, move.failHearts);
+		// (temperament picks) a greedy one asks more of you for the rest of the day
+		float more = TemperamentWays.haggleLost(level, player, v, move);
+		if (more > 0.0F) {
+			DEALS.put(v.getUUID(), new Deal(player.getUUID(), -more, level.getGameTime() / 24000L));
+		}
 		switch (move) {
 			case PERSUADE -> Recollections.remember(v, player, Recollections.Kind.REBUFFED, detail);
 			case LIE -> {
@@ -200,7 +207,9 @@ public final class Persuasion {
 			return;
 		}
 		for (MerchantOffer offer : villager.getOffers()) {
-			offer.addToSpecialPriceDiff(-Math.max(1, Math.round(offer.getBaseCostA().getCount() * d.share())));
+			// (a negative share: a greedy one's prices up after a haggle lost)
+			int off = Math.round(offer.getBaseCostA().getCount() * d.share());
+			offer.addToSpecialPriceDiff(d.share() > 0.0F ? -Math.max(1, off) : Math.max(1, -off));
 		}
 	}
 }

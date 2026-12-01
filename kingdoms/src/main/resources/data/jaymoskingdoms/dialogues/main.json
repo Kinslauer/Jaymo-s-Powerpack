@@ -480,6 +480,38 @@
           "actions": {}
         }
       ]
+    },
+    {
+      "name": "jaymoskingdoms_business",
+      "results": [
+        {
+          "actions": {}
+        }
+      ]
+    },
+    {
+      "name": "jaymoskingdoms_no_business",
+      "results": [
+        {
+          "actions": {}
+        }
+      ]
+    },
+    {
+      "name": "jaymoskingdoms_pay_news",
+      "results": [
+        {
+          "actions": {}
+        }
+      ]
+    },
+    {
+      "name": "jaymoskingdoms_feud_duel",
+      "results": [
+        {
+          "actions": {}
+        }
+      ]
     }
   ]
 }

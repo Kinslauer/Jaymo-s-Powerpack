@@ -148,6 +148,10 @@ final class Retaliation {
 		if (!fighter(victim) || Theft.rioting(victim)) {
 			return;
 		}
+		if (brawl == null && TemperamentWays.answersShove(player, victim)) {
+			// (temperament picks) a hothead shoved you a moment ago: hitting back is their scrap, not your assault
+			return;
+		}
 		if (Crooks.fairGame(victim, player)) {
 			// (0.7.126) a known criminal, or the crook who robbed you: nobody takes their side, and it's no assault
 			return;
@@ -217,6 +221,25 @@ final class Retaliation {
 			// (0.7.570) downed in the fight, they're taken in for it, not cut down
 			HeldBack.assaulted(player, f, now);
 		}
+	}
+
+	/**
+	 * (temperament picks) A hothead throws the first punch at {@code player} (a stare held too long, a shove answered, a hand
+	 * caught in their pocket): a scrap one on one, of their making, so no assault of yours. False if it can't start.
+	 */
+	static boolean pickFight(ServerPlayer player, ServerLevel level, LivingEntity hothead) {
+		if (player.isCreative() || player.isSpectator() || BRAWLS.containsKey(player.getUUID()) || !fighter(hothead)) {
+			return false;
+		}
+		long now = level.getGameTime();
+		Brawl brawl = new Brawl(factionOf(level, hothead), hothead.getUUID(), now);
+		brawl.duel = true;
+		brawl.blows = 1;
+		brawl.brawlers.put(hothead.getUUID(), now + PUNCH_TICKS / 2);
+		BRAWLS.put(player.getUUID(), brawl);
+		player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.retaliation.start").withStyle(ChatFormatting.RED));
+		say(level, hothead, "square");
+		return true;
 	}
 
 	/** What it costs {@code player} to buy their way out of this fight. */
