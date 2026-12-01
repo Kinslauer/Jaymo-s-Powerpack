@@ -19129,3 +19129,14 @@ Factions now belong to a people — Human, Nonhuman, Bandit, Pirate, Greenskin, 
 - **Lightning, falling trees**: the look for a lightning rod, and for the leaves and bee nests of wood coming down, leaves out land still being made. `Storms`, `Trees`, `FallingTree`.
 - A land an already made town stands in is told by the seed's draw alone now, not by what's stored in the chunk.
 - Built; not played. Stalls measured on the Deck 2026-11-30 (flight recorder), not measured again with this.
+
+## 0.14.74 (2026-12-01): one Skill Bar page; the Battle Stance controls are gone (#2446)
+
+- **Skill Bar page** (H, Forms, its first tab): every skill on the Spell Engine bar, whatever gives it (forms, spell book,
+  weapon skill, vampire gifts, takedowns): move it, hide it, or click its key to rebind it. The Soul, Wild and Sun keys are
+  there too. Saved with the player. Keys another control also uses are marked. A takedown or spell shows once the bar has
+  offered it.
+- **Removed**: the Battle Stance, its belt strip, Ctrl and scroll, and the F4 combat mode (belt and art keys on the
+  number keys). Without Spell Engine only Wheel Cut (attack held) can be used, of the forms.
+- Classes: `BarLoadout`, `SkillBar`, `SpellHotbarMixin`, `BeltScreen`, `Forms`, `FormsClient`.
+- Built; not played.
