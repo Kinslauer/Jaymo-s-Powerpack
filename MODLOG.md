@@ -10693,3 +10693,10 @@ A move started right after a parry keeps half its wind-up (or starts half charge
 - The Reef King rises on its throne north of the landing pad: a giant black-symbiote host with a telegraphed slam, spear lines and a tendril draw; it staggers when it misses. Downed, it drops the Living Blade, a sword that grows keener with every kill and bites a hand that keeps it hungry. It rises again after seven days.
 - Reef drakes circle over the Reef, hang in the air to mark a spot, then dive at it; a dive that misses leaves them stunned on the ground. Their scales make the Rebreather, the longest-lasting air gear (head slot).
 - Test hooks: /powerdebug xenoform reef chart|king|drake.
+
+## 0.29.78 (2026-12-01): endermen drawn whole again (#2538)
+
+- **Endermen** keep the game's own model: Fresh Animations' jointed enderman came out as a big head over a short body
+  with its arms and legs floating loose below. Its model is switched off in Entity Model Features each launch; every
+  other Fresh Animations animal and mob stays (`client/compat/FreshAnimationsEnderman`).
+- Built; not played.
