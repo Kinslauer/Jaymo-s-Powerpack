@@ -10348,3 +10348,8 @@ Not tested in game.
 - **Darktide**: a parry with Darktide's guard or in Gedan now readies the riposte too. Dark Strike (R) started right after starts half charged, the blade or fist already halfway back; Undertow (V) sinks you in 4 ticks instead of 8.
 - Classes: `combat/Tempo` (new), `ComboClashCompat`, `CombatManagerMixin`, `AttackTells`, `GuardKey`, `GuardKeyClient`, `Dodge`, `DodgeClient`, `Wrestle`, `ApeGrab`, `DarktideMoves`, `DarktideGuard`, `DarktideGedan`.
 - Built; not played. Of the powers only Darktide takes the special cancel so far; piglins and hoglins don't answer.
+
+## 0.29.42 (2026-12-01): Hunter's Road 11: a deep necrotic wake is slower (#2490)
+
+- **Mortality.LONGER_BLACK** (new hook): a death turned away can be given a longer black before the wake, under a vignette colour, by anything that answers it (Kingdoms' deep necrotic mutation does). It changes nothing about whether a player wakes: the sure wakes, the cause's roll, the come-to bar and the final death are decided as before.
+- Built; not played.
