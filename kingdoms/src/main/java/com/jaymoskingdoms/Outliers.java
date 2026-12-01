@@ -58,6 +58,7 @@ import org.jspecify.annotations.Nullable;
  * his library and his laboratory. Why: he hides his studies from his own kind, where no raider goes for the cold.</li>
  * <li><b>An exile's cabin</b> (V20): in dark forest at least {@link #EXILE_CLEAR} blocks from any settlement, a cabin with one
  * vindicator. Why: he was driven out of his camp, and nobody else lives where the trees shut out the sky.</li>
+ * <li><b>A mountain sanctum</b> (Black Panther port, row D1): see {@link MountainShrine}.</li>
  * </ul>
  * Each is built once, remembered in {@link #SITES} (for spacing and for the towers' watch).
  */
@@ -97,7 +98,7 @@ final class Outliers {
 	enum Kind {
 		FARMHOUSE("farmhouse"), SHEPHERD("shepherd"), WOODCUTTER("woodcutter"), TRADING_POST("trading_post"), VILLAGE_TOWER("village_tower"),
 		LOOKOUT("illager_lookout"), EVOKER_TOWER("evoker_tower"), EXILE_CABIN("exile_cabin"),
-		ALCHEMIST_HOUSE("alchemist_house"), HUNTER_WATCH("hunter_watch"), SILVER_MINE("silver_mine");
+		ALCHEMIST_HOUSE("alchemist_house"), HUNTER_WATCH("hunter_watch"), SILVER_MINE("silver_mine"), MOUNTAIN_SHRINE("mountain_shrine");
 
 		final String id;
 
@@ -207,6 +208,7 @@ final class Outliers {
 				case ALCHEMIST_HOUSE -> HunterPlaces.alchemist(level, player, random);
 				case HUNTER_WATCH -> HunterPlaces.watch(level, player, random);
 				case SILVER_MINE -> HunterPlaces.mine(level, player, random);
+				case MOUNTAIN_SHRINE -> MountainShrine.rise(level, player, random);
 			};
 			if (built) {
 				return;

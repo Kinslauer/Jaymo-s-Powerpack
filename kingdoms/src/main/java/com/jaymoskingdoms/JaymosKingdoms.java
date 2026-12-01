@@ -181,6 +181,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		// clothes for the sun, the ranger's leaf cloak, and the herbalist's belt charms
 		LeafCloak.register();
 		MageMantle.register();
+		// the mountain sanctum's relic (Black Panther k4)
+		WayRing.register();
 		ClimateWear.register();
 		ClimateVisits.register();
 		WeatherWise.register();
