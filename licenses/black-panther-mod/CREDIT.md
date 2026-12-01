@@ -30,3 +30,10 @@ the rebreather's and the dragon scale's pictures (`textures/item/reef/rebreather
 Klyntar land's density (its gradient and noise mix, in `worldgen/noise_settings/black_reef.json`). Followed, not copied:
 the ribcage and spire features (rewritten as our own `ReefWorld.Bones`) and the god-king (our own Reef King fight on a
 black-symbiote host; the mod's Marvel-likeness boss model is not used).
+Followed for the drop-pod strike teams (Black Panther track r7): the strike's design (a pod lands and troopers, drones
+and grenades come out). No code or art of it is copied: the pod is our space pod, the troopers and androids our future's,
+and the drones are drawn as our Rig's.
+
+Ported for the smoke bomb (Black Panther track k6): the item texture (`textures/item/gear/smoke_bomb.png`, unchanged)
+and the bomb's design (thrown smoke that blinds and hides whoever stands in it). The smoke itself is our Smoke power's,
+and the crimson gang who carry it are our own blossom folk.

@@ -27,3 +27,4 @@ src/main/resources/assets/jaymospowers/textures/block/reef/reef_bone_top.png  # 
 src/main/resources/assets/jaymospowers/textures/item/reef/living_blade.png  # the Black Panther Mod's CC0 texture, unchanged (Claude threads don't repaint art; Black Panther p9, 2026-12-01)
 src/main/resources/assets/jaymospowers/textures/item/reef/rebreather.png  # the Black Panther Mod's CC0 texture, unchanged (Claude threads don't repaint art; Black Panther p9, 2026-12-01)
 src/main/resources/assets/jaymospowers/textures/item/reef/reef_drake_scale.png  # the Black Panther Mod's CC0 texture, unchanged (Claude threads don't repaint art; Black Panther p9, 2026-12-01)
+src/main/resources/assets/jaymospowers/textures/item/gear/smoke_bomb.png  # the Black Panther Mod's CC0 ninja smoke bomb texture, unchanged (Claude threads don't repaint art; Black Panther k6, 2026-12-01)

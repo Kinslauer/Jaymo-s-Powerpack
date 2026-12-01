@@ -10606,3 +10606,60 @@ A move started right after a parry keeps half its wind-up (or starts half charge
 - The "String weblines" trial now opens with V (level 1), where the weblines went.
 - Classes: `WebWheel`, `WebOrganic`, `WebWheelScreen` (new), `WebPower`, `WebPowerClient`, `Treatment` (`webDress`, `webDressable`), `DroppedArms` (`weapon` public), `TrialLadders`.
 - Built; not played.
+
+## 0.29.68 (2026-12-01): Black Panther k6 - the smoke bomb (#2522)
+
+- **Smoke Bomb** (`SmokeBombs`, new item): anyone can throw it from the hand, with no Thrower skill (a Thrower can also carry it on the thrower belt). It bursts into 110 of the Smoke power's own smoke, so it drifts, fills rooms and hides like that smoke does: mobs can't take or keep a target through it.
+  - Anyone within 2.5 blocks of the burst is blinded for 3 seconds, and any of them hunting the thrower loses them.
+  - For 25 seconds, anyone standing with their eyes in its thick smoke turns invisible and is lost by whatever was hunting them.
+  - The Mad Tinkerer sells them (Kingdoms), and the crimson gang carry them.
+- `Throwables#mobThrow`: Kingdoms' NPCs throw a star, a shuriken or a bomb they really carry.
+- Texture: the Black Panther Mod's CC0 ninja smoke bomb, unchanged.
+- Built; not played.
+
+## 0.29.69 (2026-12-01): dinosaurs and the cave band follow the Primordial Caves to the Verdant World (#2525)
+
+- The Primordial Caves lie under the Verdant World now (Kingdoms' `PrimordialVerdant`). `Dinosaur.checkSpawnRules` lets dinosaurs spawn in the dark caves there (it only allowed the dark outside the Verdant World), and `ZFighterCaveBand` looks for players in the caves on the Verdant World as well as the Overworld (whose old caves stay).
+- Built; not played.
+
+## 0.29.70 (2026-12-01): Evenfall 2: the drift - a slow fall in the sky, no potion (#2523)
+
+- **The drift** (Andy: "i like the cloud layer and slow falling", "drift no potion"): fall from an Aether island, or anywhere in the Cloud Sea, with 10 blocks of open air under you, and the fall eases into a slow drift (gravity as light as Slow Falling's, faster falls brought down to about 8 blocks a second over a second or so). No effect, no icon, nothing for milk to clear, and no fall damage. It lasts until you land, reach water, take to the air some other way or drop out of the sky into the Overworld's own sky, where the old Slow Falling takes over. Works in the Aether and Cloud Sea bands of a stacked world and in the Aether as a dimension of its own. Elytra, creative flight, the powers' flights, riding, climbing and a chosen sky dive are left alone (`aether/cloudsea/SkyDrift`, `mixin/SkyDriftMixin` on every player's tick, `mixin/SkyDriftGravityMixin`).
+- **Wind and sway**: while you drift the wind rises around you, louder and higher as the drift goes on, and the first-person view sways slowly, rolling and dipping. The aim and the field of view never move (`client/aether/CloudSeaWind`, with the hurt bob in `ScreenShakeMixin`).
+- In an Aether that isn't stacked, falling under the islands still takes you home to the Overworld as before (Wind's way home there); the drift only makes the fall slow.
+- Built; not played.
+
+## 0.29.71 (2026-12-01): fewer forest fires (#2529)
+
+- **Burning mobs** light far fewer fires: Inferno's chance a second that a burning mob sets the block it stands in
+  alight goes from 0.5 to 0.05, so zombies and skeletons burning at dawn under the trees no longer set the woods
+  ablaze. Installs and servers still on Inferno's old 0.5 are changed once; any other value someone chose is kept
+  (`core/InfernoPreset`).
+- **Trees** are slower to catch: leaves catch at 10 and burn at 30 (the game's 30 and 60), the overworld's tree trunks
+  catch at 2 (the game's 5). A canopy fire creeps instead of racing from crown to crown. Planks and wooden buildings
+  burn as before (`core/TreeFire`).
+- Built; not played.
+
+## 0.29.72 (2026-12-01): Turbo for Distant Horizons out (#2529)
+
+- **Turbo for Distant Horizons** leaves the pack and the server the day it came. Its far land, built from the world's
+  noise, came out as flat red and blue sheets and tall grey walls over the sea (Andy's clip, 2026-12-01), most likely
+  because Dynamic Waters wires its own density functions into the overworld's noise router. Build Modpack moves it out
+  of the CurseForge profile. Distant Horizons stays: on the friends' server it shows far land from chunks players have
+  really loaded, so it's always right.
+- Built; not played.
+
+## 0.29.73 (2026-12-01): Black Panther r7 - drop-pod strike teams (#2524)
+
+- **Strike teams** (`StrikeTeams`): from the Dread world tier on, now and then at night (5% a minute for a player between dusk and the small hours, at most once in 3 days), a single locked pod comes down 24 to 40 blocks from a player on the Overworld, in the same landing as the Galactic Patrol's pods. A strike team out of the ruined future steps out of it:
+  - either 3 Frostborn troopers in their Rigs (as in the future: MCA Frostborn with MCA, palm blasts, 6 teams in 10) or 3 of the Tinkerer's androids in gunmetal plate
+  - and 2 sentry drones
+  - The empty pod lifts off 3 seconds after landing. A team still standing after 5 minutes is gone. Leftovers after a restart go.
+- **Sentry drones** (`SentryDrone`, new mob): drawn as the Rig's own drones are. A drone hangs 3.5 blocks over its foe and circles it 6 blocks out. Its shots are charged, never free:
+  - it winds up for 1.5 seconds, with a growing orb and a whine
+  - it fixes its aim 0.4 seconds before firing, shown as a faint line, then fires a beam along that line for 5 damage, stopped by the first wall or body
+  - so a foe who steps aside after the lock is missed. It rests 2.5 seconds between shots.
+  - 12 health; it fights players and whatever the troopers fight.
+- **Shock grenades**: each of the men carries 2 and lobs one at a foe 5 to 16 blocks away, at most every 8 seconds. A grenade bursts where it lands, or after 2.5 seconds in the air, in a ring of cold light with arcs. Whoever stands within 3 blocks takes 4 damage, is stunned for 1.5 seconds and is slowed for 3.
+- Test: `/powerdebug future strike` brings a pod down near you now, whatever the tier or the hour.
+- Built; not played.

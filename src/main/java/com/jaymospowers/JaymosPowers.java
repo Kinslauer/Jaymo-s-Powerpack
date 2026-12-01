@@ -155,6 +155,7 @@ public class JaymosPowers implements ModInitializer {
 		com.jaymospowers.core.LimbEaters.init();
 		com.jaymospowers.core.PortalSpreadQuiet.init();
 		com.jaymospowers.core.InfernoPreset.init();
+		com.jaymospowers.core.TreeFire.init();
 		// (0.15.143) giants (the Great Ape, a Behemoth...) reach as far as they've grown
 		com.jaymospowers.core.GiantReach.init();
 		// (0.17.3) gifted villagers: powers held by those who aren't players (who awakens is Kingdoms')
@@ -306,6 +307,8 @@ public class JaymosPowers implements ModInitializer {
 		com.jaymospowers.compat.HomesteadsCompat.init();
 		// (0.15.58) the Aether's blocks and items (its dimension and the way in are Wind's, power/wind/aether)
 		com.jaymospowers.aether.Aether.init();
+		// (Evenfall patch 2) falling in the sky's bands eases into a slow drift with no fall damage
+		com.jaymospowers.aether.cloudsea.SkyDrift.init();
 		// Alex's Caves: its Magnetic Caves in the Aether's magnetic stone (needs the Aether's blocks)
 		com.jaymospowers.compat.AlexsCavesCompat.init();
 		// Combo Clash (shipped unchanged): no M1 strings for someone downed, carried, fainting, tied or crippled
