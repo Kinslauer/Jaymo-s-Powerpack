@@ -130,7 +130,7 @@ public final class CorpseEaters {
 	public static void register() {
 		GRAVE_GNAWER = Beasts.type("grave_gnawer", EntityType.Builder.of(GraveGnawer::new, MobCategory.MONSTER).sized(0.4F, 0.7F)
 			.clientTrackingRange(10), GraveGnawer.createAttributes(false));
-		GRAVE_GNAWER_LEADER = Beasts.type("grave_gnawer_leader", EntityType.Builder.of(GraveGnawer::new, MobCategory.MONSTER).sized(0.5F, 1.0F)
+		GRAVE_GNAWER_LEADER = Beasts.type("grave_gnawer_leader", EntityType.Builder.of(GraveGnawer::new, MobCategory.MONSTER).sized(0.75F, 1.5F)
 			.clientTrackingRange(10), GraveGnawer.createAttributes(true));
 		BLOATED_DEAD = Beasts.type("bloated_dead", EntityType.Builder.of(BloatedDead::new, MobCategory.MONSTER).sized(1.0F, 2.2F)
 			.clientTrackingRange(10), BloatedDead.createAttributes(false));
