@@ -2553,7 +2553,82 @@ public class CorpseEntity extends Entity {
 			|| hook() != null || !player.isWithinEntityInteractionRange(this, 1.0)) {
 			return;
 		}
+		if (tapMenu.test(player)) {
+			// (Jaymo's Powers' body menu opens on the tap instead, with this among its rows: menuTap)
+			return;
+		}
 		tapped(level, player);
+	}
+
+	/**
+	 * Whether a plain tap on a body opens a menu of what can be done to it (Jaymo's Powers' body menu, Andy 2026-12-01: "make
+	 * it consistent and also the interact window with all the options"), so the tap itself does nothing here.
+	 */
+	public static java.util.function.Predicate<Player> tapMenu = player -> false;
+	/** Set (both sides) when that menu is there: a tap on the body you're dragging opens it too (lift, throw, let go). */
+	public static boolean menuPresent;
+
+	/** The menu's "search" row ({@link #tapped}): an arrow pulled, or what's on it. */
+	public void menuTap(Player player) {
+		if (level() instanceof ServerLevel level && carrier() == null && dragger() == null && player.isWithinEntityInteractionRange(this, 1.0)) {
+			tapped(level, player);
+		}
+	}
+
+	/** Arrows still stuck in it (the menu's "pull out an arrow" row). */
+	public int arrowsIn() {
+		return com.jaymoskitchen.archery.StuckArrows.total(arrows());
+	}
+
+	/** Lying loose for the menu's rows: not held, dragged, hung, burning, falling, fading or ash. */
+	public boolean lyingLoose() {
+		return !isRemoved() && carrier() == null && dragger() == null && hook() == null && !isPassenger() && !isTumbling() && !falling()
+			&& !(isOnFire() && burns()) && !ashen() && !Wear.fading(wear());
+	}
+
+	/** Whether {@code player} can take it up in their arms (not too big for them, not solid iron). */
+	public boolean liftableBy(Player player) {
+		return !isHeavy() && !(tooBigToLift() && !(Hauling.canLiftBig(player) && !isHuge()));
+	}
+
+	/**
+	 * One tick of the menu's "drag" ({@code lift} false) or "lift" row, as a hold of use would: the bar fills, then it's taken
+	 * hold of. True while it goes on.
+	 */
+	public boolean menuTakeHold(Player player, boolean lift) {
+		if (!(level() instanceof ServerLevel level) || carriedBy(player) == this || draggedBy(player) == this) {
+			return false;
+		}
+		if (isHeavy()) {
+			player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.corpse.too_heavy"));
+			return false;
+		}
+		if (touchGap(player) > LIFT_GAP) {
+			player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.corpse.too_far"));
+			return false;
+		}
+		if (!lift && kind != CorpseKind.PLAYER && fitsInPocket()) {
+			carry(level, player);
+			return false;
+		}
+		grab(level, player, !lift);
+		return carrier() == null && dragger() == null;
+	}
+
+	/**
+	 * Server: {@code player}, dragging this, takes it up into their arms (sneak + use while dragging, as with someone downed:
+	 * Andy, 2026-12-01, "make it consistent"). Too big for them, it's still dragged and they're told.
+	 */
+	public void liftFromDrag(Player player) {
+		if (this.entityData.get(DRAGGER) != player.getId() || !(level() instanceof ServerLevel level)) {
+			return;
+		}
+		if (!liftableBy(player)) {
+			player.sendOverlayMessage(Component.translatable(isHeavy() ? "message.jaymoskitchen.corpse.too_heavy" : "message.jaymoskitchen.corpse.too_big_lift"));
+			return;
+		}
+		this.entityData.set(DRAGGER, -1);
+		carry(level, player);
 	}
 
 	/**
