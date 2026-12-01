@@ -1291,3 +1291,4 @@ Andy: "Merge" (PR #2177, The Last Lantern). Includes its required written-start 
 - 2026-11-30 (Andy, look and feel plan): asked who takes patch 0's screenshots and clips (docs/LookAndFeel-Plan.md), "I'll take them". Checklist: docs/LookAndFeel-Shots.md. The plan's other seven questions are still open.
 
 - 2026-11-30 (Andy): "i need every list you send me to be tickable". Applies to every list an agent sends him: a tickable page with saved ticks and notes, not chat bullets or a markdown checklist.
+- 2026-11-30 (Andy, clip of guards at a pillager fort): the Sworn start "should recieve their class equivalent's armor from that realm"; guards must "move as a unit", not go one by one, and not get stuck. Merged as PR #2448: Sorties, WayClear, GuardKit#recruit.
