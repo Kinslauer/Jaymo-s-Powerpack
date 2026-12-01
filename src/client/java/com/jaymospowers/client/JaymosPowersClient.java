@@ -343,6 +343,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		HitStopClient.init();
 		HitReactionsClient.init();
 		KillMomentClient.init();
+		PickupSettings.init();
 		com.jaymospowers.client.hud.HudArrange.register();
 		com.jaymospowers.client.backpack.BackpackClient.init();
 		com.jaymospowers.client.gear.GearClient.init();

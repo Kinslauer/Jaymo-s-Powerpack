@@ -1,0 +1,11 @@
+{
+	"required": false,
+	"package": "com.jaymospowers.mixin.interactic",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"InteracticHelpersMixin"
+	],
+	"injectors": {
+		"defaultRequire": 0
+	}
+}

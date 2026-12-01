@@ -1,0 +1,4 @@
+{
+  "options.jaymospowers.pickup": "Right-click pickup",
+  "options.jaymospowers.pickup.tooltip": "Right-clicking an item on the ground picks it up. When off, you pick items up by walking over them."
+}

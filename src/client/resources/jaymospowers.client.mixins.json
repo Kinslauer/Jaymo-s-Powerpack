@@ -49,6 +49,7 @@
 		"BloodItemOverlayMixin",
 		"BloodVideoSettingsMixin",
 		"MotionVideoSettingsMixin",
+		"PickupControlsMixin",
 		"HitPoseModelFeatureRendererMixin",
 		"BloodDebugLineMixin",
 		"FaceLivingEntityRendererMixin",
