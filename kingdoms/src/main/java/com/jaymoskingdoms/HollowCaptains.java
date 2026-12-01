@@ -219,7 +219,7 @@ public final class HollowCaptains {
 					if (!live()) {
 						return;
 					}
-					MinecraftServer server = player.getServer();
+					MinecraftServer server = player.level().getServer();
 					ServerLevel level = server.overworld();
 					for (String captainId : player.getAttachedOrElse(PLAYER_LADDER, List.of())) {
 						Captain c = Captains.get(server, captainId);
