@@ -1,12 +1,9 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-01 17:10). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-01 17:25). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
 
 ## Waiting on you
-
-**Ready to merge** (say "merge" in the project chat):
-- [[Inbox/hunters-road-10|hunters-road-10]] · PR #2461 · sent
 
 **Questions for you:**
 - [[Inbox/black-panther-k2|black-panther-k2]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
@@ -42,15 +39,20 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-8 waiting for a bot, 2 being built, 2 in review: see [[Kanban]].
+8 waiting for a bot, 2 being built, 0 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2470 Black Panther r2 - the Woven frame and the falling suit-up (Powers, 2026-12-01)
 - [ ] #2467 Black Panther p2 - the demon lord's throne (Powers, 2026-12-01)
+- [ ] #2466 Hunter's Road 9 - monster contracts, cursed people, the hunter's welcome, and places (Kingdoms, 2026-12-01)
+- [ ] #2465 Hunter's Road 5 models: trolls, burrow-imps, the frost giant and the frost anchor (Kingdoms, 2026-12-01)
 - [ ] #2464 Black Panther r1 - Rig Forge tiers and the Rig stand (Powers, 2026-12-01)
+- [ ] #2463 Blood soaks less of a body, so the gore reads (Powers, Kitchen, 2026-12-01)
 - [ ] #2462 Black Panther p1 - star metals and the great crater (Powers, 2026-12-01)
+- [ ] #2461 Hunter's Road 10: the Hunter's signs (Kingdoms, 2026-12-01)
 - [ ] #2460 Black Panther k1 - binding bands and the hanging mantle for Mages (Kingdoms, 2026-12-01)
 - [ ] #2459 Classes you've seen are kept for the whole life (Kingdoms, 2026-12-01)
 - [ ] #2458 The Elder's offer happens in his talk, not in chat (Kingdoms, 2026-12-01)
@@ -103,12 +105,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2410 falling block sounds by material, speed and fall (Kingdoms, 2026-11-30)
 - [ ] #2409 The space pod is the ship its icon shows (Powers, 2026-11-30)
 - [ ] #2408 Carry: a held right-click can be taken by another mod (Powers, Kingdoms, 2026-11-30)
-- [ ] #2407 Harness metal and mail worn over a costume (Powers, Kingdoms, 2026-11-30)
-- [ ] #2406 Waking towns into kingdoms no longer freezes the server while it looks for the next town (Kingdoms, 2026-11-30)
-- [ ] #2405 Backflip off a back dash, unlocked by Agility; dashes no longer break a combo (Powers, Kingdoms, 2026-11-30)
-- [ ] #2404 maggots pop, smaller and slower (Kingdoms, Kitchen, 2026-11-30)
-- [ ] #2403 word of your crimes comes by gossip and post, not chat (Kingdoms, 2026-11-30)
-- …and 814 older ones.
+- …and 819 older ones.
 
 ## Health
 
