@@ -10353,3 +10353,12 @@ Not tested in game.
 
 - **Mortality.LONGER_BLACK** (new hook): a death turned away can be given a longer black before the wake, under a vignette colour, by anything that answers it (Kingdoms' deep necrotic mutation does). It changes nothing about whether a player wakes: the sure wakes, the cause's roll, the come-to bar and the final death are decided as before.
 - Built; not played.
+
+## 0.29.43 (2026-12-01): Everyone's toolbelt: two slots, bare hands, and into combat mode (#2485)
+
+- **Toolbelt for everyone**: every player now has two belt slots without wearing any belt item, for a sword and a shield, say, or a bow. A Traveler Tool Belt worn in the Baubles belt slot adds its own slots after the two (`armory/Toolbelt`, attachment `jaymospowers:toolbelt`, saved).
+- **Toolbelt menu (tap Caps Lock)**: a ring with Fists, the two slots and any worn belt's slots. Hold something and pick an empty slot to hang it there; pick a full slot to draw it, and what you hold goes in its place (a shield comes out to the off hand). If what you hold can't hang from a belt, it moves to an empty hotbar slot first. Fists puts away what you hold (and an off-hand shield or weapon) on the belt where there's room, else it selects an empty hotbar slot. Only a tap opens it: holding Caps Lock is still the Kingdoms slow walk (`client/armory/ToolbeltScreen`).
+- **Into combat mode**: drawing a weapon or shield, or picking Fists, from the toolbelt menu or the weapon wheel (0) switches Combo Clash's combat mode back on, even after you turned it off with ` (`ComboClashClient.enter`). Picking a tool doesn't.
+- The weapon wheel's Tool belt kind lists the two base slots as well. What hangs in the base slots shows on the body like hotbar weapons (sword at the hip, shield and bow on the back), weighs on your carry weight, and drops where you die unless keepInventory is on (left on your body with Kitchen, like worn baubles).
+- Keys (once per install, v16): the Traveler Tool Belt's own menu key comes off Caps Lock (unbound), since this menu shows the worn belt's slots too.
+- Built; not played.
