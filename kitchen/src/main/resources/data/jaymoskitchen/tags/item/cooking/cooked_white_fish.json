@@ -109,6 +109,106 @@
     {
       "id": "jaymospowers:cooked_ember_tilapia",
       "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_yellow_perch",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_walleye",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_smallmouth_bass",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_largemouth_bass",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_white_bass",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_striped_bass",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_yelloweye_rockfish",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_lingcod",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_mountain_whitefish",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_bluegill_sunfish",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_rock_bass",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_crappie",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_muskie",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_bullhead_catfish",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_channel_catfish",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_white_sucker",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_shorthead_redhorse",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_northern_pikeminnow",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_creek_chub",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_longnose_dace",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_white_sturgeon",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_mahi_mahi",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_tarpon",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_barracuda",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_alligator_gar",
+      "required": false
     }
   ]
 }
