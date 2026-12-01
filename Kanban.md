@@ -13,8 +13,6 @@ kanban-plugin: board
 - [ ] [[Inbox/evenfall-2-drift|evenfall-2-drift]] · for 💻 Odysseus · open
 - [ ] [[Inbox/evenfall-3-cloud-floor|evenfall-3-cloud-floor]] · for 💻 Odysseus · open
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
-- [ ] [[Inbox/hunters-road-5-models|hunters-road-5-models]] · for 💻 Odysseus · open
-- [ ] [[Inbox/hunters-road-8-models|hunters-road-8-models]] · for 💻 Odysseus · open
 - [ ] [[Inbox/black-panther-r1|black-panther-r1]] · codex · open
 - [ ] [[Inbox/black-panther-p1|black-panther-p1]] · codex · open
 - [ ] [[Inbox/black-panther-k1|black-panther-k1]] · codex · open
@@ -24,11 +22,13 @@ kanban-plugin: board
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
 - [ ] [[Inbox/hunters-road-9|hunters-road-9]] · ☁️ Cloud · claimed
+- [ ] [[Inbox/hunters-road-8-models|hunters-road-8-models]] · ☁️ Cloud · claimed
 
 
 ## In review
 
 - [ ] [[Inbox/hunters-road-10|hunters-road-10]] · ☁️ Cloud · #2461 · in-review
+- [ ] [[Inbox/hunters-road-5-models|hunters-road-5-models]] · ☁️ Cloud · #2465 · in-review
 
 
 ## Needs Andy
