@@ -19190,3 +19190,8 @@ Factions now belong to a people — Human, Nonhuman, Bandit, Pirate, Greenskin, 
 - **Truce**: within 24 blocks of their table nobody (villagers, guards, golems, illagers, camp folk) goes for them or they for anyone, whatever their peoples are to each other. Whatever attacks one, a player too, has the whole company to fight. It ends for one who leaves with you.
 - **Recruiting**: an empty hand on one opens a talk: ask where they've been (once a day), or have them come along for their price (2, 5 or 10 emeralds' worth by how seasoned they are). After three days' talks they come for nothing. They're hired hands from then on, as a drifter is.
 - MCA only. Built; not played.
+
+## 0.14.80 (2026-12-01): fish-eaters take the whole salmon family (#2456)
+
+- Animals that come to the rivers for salmon take Powers' seven new salmon too (`FishEaters`, the `jaymospowers:salmon` tag).
+- Built; not played.

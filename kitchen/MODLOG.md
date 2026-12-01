@@ -3203,3 +3203,8 @@ Not tested in game.
 - A click with something in hand opens the loot screen too; it used to spill the pockets on the ground or take the gear a piece at a time.
 - **Burnt bodies** flatten to 35% of their height and keep their length and width, instead of shrinking to 45% all over. One held, dragged, hung, pinned or in a cart isn't flattened. `CorpseRenderer`.
 - Built; not played.
+
+## 0.7.36 (2026-12-01): Reel n Creel's fish in the dishes (#2456)
+
+- Powers' 44 new fish, raw and cooked, count as white or oily fish in every dish that takes one.
+- Built; not played.
