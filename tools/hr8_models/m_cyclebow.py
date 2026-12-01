@@ -52,7 +52,7 @@ Y_LINE = AY - R_CH           # the bolt line, the nut and the string all ride at
 NUT_DRAWN = 6.0
 RISER_X = 20.0               # the prod's middle
 LIMB_Z0 = 3.0                # where the limbs leave the riser (half the riser's width)
-SEG = ((2.6, 16.0), (2.4, 12.0), (2.2, 10.0), (2.0, -46.0))     # limb segment: length and how far it turns back (degrees, relative)
+SEG = ((3.0, 16.0), (2.8, 12.0), (2.6, 10.0), (2.2, -46.0))     # limb segment: length and how far it turns back (degrees, relative)
 BEND = (10.0, 12.0, 12.0, 10.0)      # how much further each limb joint turns back when the string is drawn (degrees)
 
 
@@ -188,7 +188,7 @@ def collar():
 		for f, (x0, y0, x1, y1) in r.items():
 			for j in range(y1 - y0):
 				for i in range(x1 - x0):
-					sheet.put(x0 + i, y0 + j, "brass", 4 if f in ("east", "west") and (i + j) % 2 == 0 else 3)
+					sheet.put(x0 + i, y0 + j, "steel", 4 if f in ("east", "west") and (i + j) % 2 == 0 else 3)
 		for f in ("east", "west"):
 			x0, y0, x1, y1 = r[f]
 			if x1 - x0 >= 2 and y1 - y0 >= 2:
@@ -246,14 +246,14 @@ def build_rig():
 	Bx(b, "gun", "butt_a", (0, 4, -1.5), (3, 8, 1.5), "wood", GRAINX)
 	Bx(b, "gun", "butt_b", (3, 5, -1.5), (6, 8, 1.5), "wood", GRAINX)
 	Bx(b, "gun", "neck", (6, 5, -1.5), (8, 8, 1.5), "wood", GRAINX)
-	Bx(b, "gun", "band_neck", (2.6, 3.6, -2), (3.6, 8.4, 2), "brass", BRASS_PLAIN)
+	Bx(b, "gun", "band_neck", (2.6, 3.6, -2), (3.6, 8.4, 2), "dsteel", DSTEEL_X)
 	Bx(b, "gun", "saddle", (8, 5, -2), (14, 7.3, 2), "dsteel", DSTEEL_X)
 	Bx(b, "gun", "foreend", (14, 5, -2), (18.5, 8, 2), "wood", GRAINX)
-	Bx(b, "gun", "band_fore", (14, 4.6, -2.5), (15, 8.4, 2.5), "brass", BRASS_PLAIN)
+	Bx(b, "gun", "band_fore", (14, 4.6, -2.5), (15, 8.4, 2.5), "dsteel", DSTEEL_X)
 	# ---- the pistol grip, leaning back, leather-wrapped, a brass cap
 	org = (6.5, 5.0, 0)
 	Bx(b, "gun", "grip", (5, -1, -1.5), (8, 5, 1.5), "grip", wrap(), rotation=(0, 0, -16), origin=org)
-	Bx(b, "gun", "grip_cap", (4.6, -1.8, -2), (8.4, -0.8, 2), "brass", BRASS_PLAIN, rotation=(0, 0, -16), origin=org)
+	Bx(b, "gun", "grip_cap", (4.6, -1.8, -2), (8.4, -0.8, 2), "dsteel", DSTEEL_X, rotation=(0, 0, -16), origin=org)
 	Bx(b, "gun", "grip_back", (4.2, 1.5, -1), (5, 4.5, 1), "wood", GRAINY, rotation=(0, 0, -16), origin=org)
 	# ---- the cocking lever: the guard loop under the tiller, hinged at its rear top; and the trigger inside it
 	b.bone("lever", "gun", (8.8, 5.0, Z0))
@@ -261,7 +261,7 @@ def build_rig():
 	Bx(b, "lever", "lever_front", (13, 3, -0.5), (14, 5, 0.5), "dsteel", DSTEEL_X)
 	Bx(b, "lever", "lever_knob", (14, 2, -1), (15.2, 3.2, 1), "wood", GRAINX)
 	b.bone("trigger", "gun", (10.0, 5.0, Z0))
-	Bx(b, "trigger", "trig", (9.5, 3.2, -0.5), (10.5, 5, 0.5), "steel", STEEL_X)
+	Bx(b, "trigger", "trig", (9.5, 3.2, -0.5), (10.5, 5, 0.5), "brass", BRASS_PLAIN)
 	# ---- the drum: twelve flats, two brass bands, a core, three chambers each with a collar front and back and a bolt
 	b.bone("drum", "gun", (AX, AY, Z0))
 	Bx(b, "drum", "core", (8, AY - 1, -1), (14, AY + 1, 1), "dsteel", DSTEEL_X)
@@ -270,19 +270,19 @@ def build_rig():
 	for k in range(12):
 		Bx(b, "drum", f"bandf{k}", (13, AY + R_DRUM - 0.5, -1.0), (14, AY + R_DRUM + 0.4, 1.0), "brass", ring(), rotation=(30.0 * k, 0, 0), origin=(AX, AY, 0))
 		Bx(b, "drum", f"bandr{k}", (8, AY + R_DRUM - 0.5, -1.0), (9, AY + R_DRUM + 0.4, 1.0), "brass", ring(), rotation=(30.0 * k, 0, 0), origin=(AX, AY, 0))
-	Bx(b, "drum", "hub_f", (14, AY - 1, -1), (14.8, AY + 1, 1), "brass", BRASS_PLAIN)
-	Bx(b, "drum", "hub_r", (7.2, AY - 1, -1), (8, AY + 1, 1), "brass", BRASS_PLAIN)
+	Bx(b, "drum", "hub_f", (14, AY - 1, -1), (14.8, AY + 1, 1), "steel", STEEL_X)
+	Bx(b, "drum", "hub_r", (7.2, AY - 1, -1), (8, AY + 1, 1), "steel", STEEL_X)
 	for n, ang in CH_POS.items():
 		cy, cz = chamber(ang)
-		Bx(b, "drum", f"mouth_{n}", (14, cy - 1.2, cz - 1.2), (14.8, cy + 1.2, cz + 1.2), "brass", collar())
+		Bx(b, "drum", f"mouth_{n}", (14, cy - 1.2, cz - 1.2), (14.8, cy + 1.2, cz + 1.2), "steel", collar())
 		Bx(b, "drum", f"tail_{n}", (7.3, cy - 1.2, cz - 1.2), (8, cy + 1.2, cz + 1.2), "dsteel", DSTEEL_X)
 		b.bone(f"bolt_{n}", "drum", (11, cy, cz + Z0))
 		bolt(b, f"bolt_{n}", n, cy, cz, 7.0)
 	# ---- the cartridge: a brass disc held behind the drum with a leather pull and three bolts
 	b.bone("cartridge", "gun", (AX, AY, Z0))
-	Bx(b, "cartridge", "disc_a", (5.5, AY - 1.5, -3), (7.5, AY + 1.5, 3), "brass", BRASS_PLAIN)
-	Bx(b, "cartridge", "disc_b", (5.5, AY - 3, -1.5), (7.5, AY + 3, 1.5), "brass", BRASS_PLAIN)
-	Bx(b, "cartridge", "disc_c", (5.5, AY - 2.4, -2.4), (7.5, AY + 2.4, 2.4), "brass", BRASS_PLAIN)
+	Bx(b, "cartridge", "disc_a", (5.5, AY - 1.5, -3), (7.5, AY + 1.5, 3), "dsteel", DSTEEL_X)
+	Bx(b, "cartridge", "disc_b", (5.5, AY - 3, -1.5), (7.5, AY + 3, 1.5), "dsteel", DSTEEL_X)
+	Bx(b, "cartridge", "disc_c", (5.5, AY - 2.4, -2.4), (7.5, AY + 2.4, 2.4), "dsteel", DSTEEL_X)
 	Bx(b, "cartridge", "pull", (3.5, AY - 0.5, -2), (5.5, AY + 0.5, 2), "grip", wrap())
 	Bx(b, "cartridge", "pull_post", (4.5, AY - 1, -0.5), (5.5, AY + 1, 0.5), "dsteel", DSTEEL_X)
 	for n, ang in CH_POS.items():
@@ -292,21 +292,21 @@ def build_rig():
 	# ---- the string's nut: it rides on the tiller in line with the bolts
 	b.bone("nut", "gun", (NUT_REST, Y_LINE, Z0))
 	Bx(b, "nut", "nut_block", (NUT_REST - 1, Y_LINE - 0.5, -0.5), (NUT_REST + 1, Y_LINE + 0.5, 0.5), "steel", STEEL_X)
-	Bx(b, "nut", "nut_hook", (NUT_REST - 1.6, Y_LINE - 0.5, -1), (NUT_REST - 1, Y_LINE + 0.5, 1), "brass", BRASS_PLAIN)
+	Bx(b, "nut", "nut_hook", (NUT_REST - 1.6, Y_LINE - 0.5, -1), (NUT_REST - 1, Y_LINE + 0.5, 1), "dsteel", DSTEEL_X)
 	# ---- the prod: a riser with a slot for the nut and the bolts, two recurved limbs, the string
 	b.bone("prod", "gun", (RISER_X, Y_LINE, Z0))
 	Bx(b, "prod", "riser_floor", (RISER_X - 1.5, 5, -1), (RISER_X + 1.5, 7.5, 1), "dsteel", DSTEEL_X)
 	for sz in (1, -1):
 		z0, z1 = (1, LIMB_Z0) if sz > 0 else (-LIMB_Z0, -1)
 		Bx(b, "prod", f"riser_{'r' if sz > 0 else 'l'}", (RISER_X - 1.5, 5, z0), (RISER_X + 1.5, 11, z1), "dsteel", plate())
-	Bx(b, "prod", "riser_cap", (RISER_X + 1.5, 5, -1), (RISER_X + 2.5, 7, 1), "brass", BRASS_PLAIN)
+	Bx(b, "prod", "riser_cap", (RISER_X + 1.5, 5, -1), (RISER_X + 2.5, 7, 1), "dsteel", DSTEEL_X)
 	# stirrup under the front of the riser, for the foot that spans it
 	Bx(b, "prod", "stirrup_bar", (RISER_X + 0.5, 1.5, -3.5), (RISER_X + 2.5, 2.5, 3.5), "dsteel", DSTEEL_X)
 	for sz, nm in ((1, "r"), (-1, "l")):
 		z0, z1 = (2.5, 3.5) if sz > 0 else (-3.5, -2.5)
 		Bx(b, "prod", f"stirrup_{nm}", (RISER_X + 0.5, 2.5, z0), (RISER_X + 2.5, 5, z1), "dsteel", DSTEEL_X)
 	rest, _ = limb_rest(1)
-	heights = ((6.5, 10.5, 2), (7, 10, 2), (7.2, 9.8, 2), (7.5, 9.5, 1))
+	heights = ((6, 11, 3), (6.5, 10.5, 3), (7, 10, 2), (7.5, 9.5, 2))
 	for side, sz, nm in ((1, 1, "r"), (-1, -1, "l")):
 		parent = "prod"
 		for i, ((px, pz), turn, _) in enumerate(rest):
@@ -532,12 +532,12 @@ def frame_matrix(frame, pivot, centre, scale):
 
 
 # the item's hand display: third person as the dueling pistol's (a little larger, the gun is scaled to fill the 16 cube); first
-# person turned so the muzzle points ahead and a little left with the top toward the camera, so the tiller, drum and prod show
+# person turned so the muzzle points ahead and well to the left with the top toward the camera, so the whole bow arc shows
 DISPLAY = {
 	"thirdperson_righthand": {"rotation": [10, -90, 55], "translation": [0, 2.0, 0.5], "scale": [0.95, 0.95, 0.95]},
 	"thirdperson_lefthand": {"rotation": [10, 90, -55], "translation": [0, 2.0, 0.5], "scale": [0.95, 0.95, 0.95]},
-	"firstperson_righthand": {"rotation": [0.2, -44.6, 33.6], "translation": [-2, 4, 0], "scale": [0.6, 0.6, 0.6]},
-	"firstperson_lefthand": {"rotation": [0.2, 44.6, -33.6], "translation": [-2, 4, 0], "scale": [0.6, 0.6, 0.6]},
+	"firstperson_righthand": {"rotation": [42.3, -25.2, 73.4], "translation": [-2, 4, 0], "scale": [0.6, 0.6, 0.6]},
+	"firstperson_lefthand": {"rotation": [42.3, 25.2, -73.4], "translation": [-2, 4, 0], "scale": [0.6, 0.6, 0.6]},
 }
 
 
