@@ -36,6 +36,7 @@
 		{
 			"id": "jaymoskingdoms:shadow",
 			"required": false
-		}
+		},
+		"jaymospowers:hollow"
 	]
 }

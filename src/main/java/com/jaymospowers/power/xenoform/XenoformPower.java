@@ -543,6 +543,8 @@ public final class XenoformPower implements Power {
 		// (0.18.123, patch 7) the band's reforge, modules and skills
 		BandUpgrades.init();
 		FallingStars.init();
+		// the tear in the sky and its hollow (after Dread)
+		SkyTear.init();
 		XenoBands.init();
 		XenoJam.register();
 		// the alien's health is a second life bar: at zero you're knocked back into your own body instead of dying
