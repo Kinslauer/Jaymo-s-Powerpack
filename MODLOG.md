@@ -10521,3 +10521,8 @@ Not tested in game.
   nothing on a weak PC (`client/LowEndMode`).
 - Built; not played. Frame rate and how closely the far land matches our worldgen (Kingdoms' settlements, TRMT
   erosion, Dynamic Waters) are untested.
+
+## 0.29.59 (2026-12-01): A daze for Kingdoms' Bell Ringer (#2510)
+
+- `Tempo.daze(LivingEntity, ticks)`: a player can't start a Combo Clash swing for that long and loses one they were winding up (`ComboClashCompat.daze`), is weakened for a plain swing, and their view sways; a mob's wind-up is spoiled and it is stunned as Darktide stuns. Kingdoms' Bell Ringer form calls it by reflection.
+- Built; not played.
