@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-11-30 15:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-01 03:55). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -46,6 +46,21 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2448 guards go out together, climb out of pits, and the sworn wear their realm's armour (Kingdoms, 2026-12-01)
+- [ ] #2447 Live fish in your arms, a bonfire of logs and rocks, and no crash lifting a firepit (Powers, Kitchen, 2026-12-01)
+- [ ] #2446 one Skill Bar page; the Battle Stance controls are gone (Kingdoms, 2026-12-01)
+- [ ] #2445 The server no longer waits for land still being made (fishing ripples, gas vents, campfires) (Powers, Kingdoms, 2026-12-01)
+- [ ] #2444 Darktide's blade is a tap of X; no hand swap in combat mode (Powers, 2026-12-01)
+- [ ] #2443 Darktide: the blade blocks, Drown is earned, corpses rise; downed GeckoLib mobs lie down (Powers, Kitchen, 2026-12-01)
+- [ ] #2442 A held heavy waits in its own wind-up, goes along through a dash, and finishes as the attack it began (Powers, 2026-11-30)
+- [ ] #2441 The landing roll works in combat mode (Powers, 2026-11-30)
+- [ ] #2439 heavy blows throw less, and ragdoll (Powers, Kingdoms, Kitchen, 2026-11-30)
+- [ ] #2438 Harness tab opens, downed options show, heavies fire on release, fist stance only in combat mode (Powers, Kingdoms, 2026-11-30)
+- [ ] #2437 The dodge, rebuilt from the ground up (Powers, Kingdoms, 2026-11-30)
+- [ ] #2436 Talks loop and hold your blows, captives never held at home, NPCs open blocked ways (Kingdoms, Kitchen, 2026-11-30)
+- [ ] #2435 the Ki Wave a quarter the size, and animals vaporize too (Powers, 2026-11-30)
+- [ ] #2434 Blast effects 5: the sticky charge, the powder maker, sweet powder (Kingdoms, 2026-11-30)
+- [ ] #2433 One stamina bar, poise pips, and a top middle HUD zone (Powers, Kingdoms, Kitchen, 2026-11-30)
 - [ ] #2432 Time Flow: the close camera on the last killing blow (Powers, 2026-11-30)
 - [ ] #2431 Blast effects 4: wet creepers fizzle, animals flee danger (Kingdoms, 2026-11-30)
 - [ ] #2429 /kingdom skills unlockall, the whole skill tree for testing (Kingdoms, 2026-11-30)
@@ -91,22 +106,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2388 costume pieces - a pointed hood, a big-eyed web mask, battle armour on the weighted gi (Powers, 2026-11-29)
 - [ ] #2387 costume redo - every costume piece at the uniforms' quality; costumes tear, break and are mended (Powers, Kingdoms, 2026-11-29)
 - [ ] #2386 Ashen bodies and scattered ash (Kitchen, 2026-11-29)
-- [ ] #2384 A hint card for a second class opening (Powers, Kingdoms, 2026-11-29)
-- [ ] #2383 web zip is a tug (Powers, 2026-11-29)
-- [ ] #2382 Block what you hold, click to bash, charge to throw, sparks and parry impact back (Powers, Kingdoms, 2026-11-29)
-- [ ] #2381 worn panel: baubles and harness beside the inventory (Powers, Kingdoms, 2026-11-29)
-- [ ] #2380 webbed fists you can see, wall crawl that lasts with them, ceilings (Powers, 2026-11-29)
-- [ ] #2377 Hunter's Road 4 - the drowned, hags and fog (Kingdoms, Kitchen, 2026-11-29)
-- [ ] #2375 Combo Clash: the other move sets in the 4-hit string (Powers, 2026-11-29)
-- [ ] #2371 Falls hurt from twice as high, for players and every creature (Powers, 2026-11-29)
-- [ ] #2370 Fresh Animations steps aside for Kitchen's corpses and drags (Powers, 2026-11-29)
-- [ ] #2369 Sneak-click a liftable block for a choice box: "Use (bake)", "Lift" (Powers, 2026-11-29)
-- [ ] #2368 Shift + Left Alt zoom, take three: zoomed where the projection is built (Powers, 2026-11-28)
-- [ ] #2367 A held roll slides straight onto the belly, MGSV-style (Powers, 2026-11-28)
-- [ ] #2366 every non-boss folk is an MCA villager now (Kingdoms, 2026-11-28)
-- [ ] #2365 a dead or ragdolled villager's cuts and bandages lie on the body, not standing beside it (Powers, 2026-11-28)
-- [ ] #2364 Frostborn troopers are MCA people of the Frostborn blood (Powers, Kingdoms, 2026-11-28)
-- …and 781 older ones.
+- …and 796 older ones.
 
 ## Health
 
