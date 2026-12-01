@@ -902,6 +902,9 @@
     "hunted_down": {
       "text": "I went into the hollow after dark and killed the wolf that was {wife}. The hunt came up with their fire and found it done.",
       "reward": {
+        "items": [
+          "jaymospowers:bleeding_blade"
+        ],
         "coins": 14,
         "reputation": 8
       },

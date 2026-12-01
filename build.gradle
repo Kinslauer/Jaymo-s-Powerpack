@@ -247,6 +247,13 @@ def packMods = [
 	// (the Deck sends 12), so explored land stays in sight further out. Nothing for land nobody has visited yet; works
 	// with Sodium and Iris. Client-only: the server ignores it.
 	[dep: "maven.modrinth:bobby:J7YnfCss", cf: [409301, 9077335], dev: false],
+	// Distant Horizons 3.3.4 (LGPL-3.0, James Seibel and the DH team; shipped unchanged): far terrain drawn as simplified
+	// chunks well past the render distance, through Iris and Complementary Unbound (which supports it). Back at Andy's
+	// request (2026-12-01, a stronger PC). Client-only in this pack: kept off the Deck server (notOnServer), where in
+	// 0.8.118 its server-side world-gen queue beside Chunky hung a new world at "Selecting global world spawn". On the
+	// friends' server it only keeps land players have already seen; in single player it builds its own far terrain.
+	// Low-end mode turns its drawing off (client/LowEndMode).
+	[dep: "maven.modrinth:distanthorizons:TGgEbP9A", cf: [508933, 9005667], dev: false],
 	// Shoulder Surfing Reloaded (MIT, by Exopandora): the third-person camera for everyone, over the shoulder with a
 	// crosshair, free look (Right Alt), swap shoulder (O) and adaptive see-through when the view is blocked. Replaced Camera
 	// Utils (it refuses to load beside it) and our own power-only shoulder view in 0.10.57. Jaymo's Powers sets Andy's
@@ -1008,7 +1015,7 @@ def packShaderPacks = [
 def removedFromProfile = ["t_and_t-", "towns-and-towers-", "travelersbackpack-", "alexs-mobs-", "citadel-", "sodium-fabric-0.9.3", "sodium-2MZWfUts"]
 // the same, by Fabric mod id, for mods whose CurseForge file names we don't know: Citadel (0.8.107, with the old Alex's Mobs port;
 // their models drew black slabs and streaks across the screen with Iris shaders), Distant Horizons (0.9.6, taken out
-// at Andy's request; a new world on the Deck's server had hung at startup with it), Camera Utils (0.10.57, Shoulder
+// at Andy's request; a new world on the Deck's server had hung at startup with it; back, client-only, 2026-12-01), Camera Utils (0.10.57, Shoulder
 // Surfing Reloaded won't load beside it), Combat Roll (0.15.16: it left the pack in 0.15.5 for our own feathers and
 // dodge, but stayed in the profile and still drew its roll arrows and key hint beside the hotbar);
 // (CTOV left this list when its 26.3 build came into the pack);
@@ -1022,7 +1029,7 @@ def removedFromProfile = ["t_and_t-", "towns-and-towers-", "travelersbackpack-",
 // VO: Better Dogs and Dasik Library (its wolves stopped the server, see the pack list); Tectonic (its trial ended: Andy,
 // 2026-11-25, it broke the caves and the climate map); Peterwolf's Forest Fire (Andy, 2026-11-30: none of it was used,
 // and it got in the way of the title screen)
-def removedIdsFromProfile = ["tectonic", "horseexpert", "kaffees_dual_ride", "ultimate_horseshoes", "citadel", "distanthorizons", "camerautils", "combat_roll", "immersivevfx", "immersivefx", "streamsreflowing",
+def removedIdsFromProfile = ["tectonic", "horseexpert", "kaffees_dual_ride", "ultimate_horseshoes", "citadel", "camerautils", "combat_roll", "immersivevfx", "immersivefx", "streamsreflowing",
 	"grassiergrass", "punchy", "punchy_moves", "punchy_expressions", "ragdollified", "ragdollifiedreactions",
 	"vanilla-outsider-better-dogs", "dasik-library", "scalablelux", "peterwolfs_forestfire"]
 // a jar's fabric.mod.json (null if it isn't a Fabric mod): the profile's CurseForge file names differ from the pack's
@@ -1270,6 +1277,12 @@ tasks.register("curseforgePack", Zip) {
 		from dwJar
 		}
 }
+// Mods that say they run on both sides but break a dedicated server (client classes in their common mixins): kept out of
+// the server's mods (and marked client-only in the testers' packwiz pack). SWAY API's LevelRendererMixin stopped the Deck
+// server starting (2026-11-19 7:36 AM), and Interactive Foliage needs SWAY and only draws on the client. Distant
+// Horizons runs fine on a server, but its server side hung a new world on the Deck beside Chunky (0.8.118), so the pack
+// keeps it client-only.
+def notOnServer = ["sway-*.jar", "mc2-interactive-foliage-*.jar", "DistantHorizons-*.jar", "distanthorizons-*.jar"]
 // gradlew packwizList: every file of the testers' packwiz pack (docs/Tester-Pack.md), written to
 // build/packwiz-list.json for tools/packwiz_pack.py, which .github/workflows/tester-pack.yml runs after each release.
 // Each mod's side comes from its fabric.mod.json "environment", so client-only mods stay off a packwiz server install.
@@ -1281,6 +1294,9 @@ tasks.register("packwizList") {
 	doLast {
 		def side = { File jar ->
 			def env = modJson(jar)?.environment
+			if (notOnServer.any { java.nio.file.FileSystems.default.getPathMatcher("glob:" + it).matches(java.nio.file.Paths.get(jar.name)) }) {
+				return "client"
+			}
 			env == "client" ? "client" : env == "server" ? "server" : "both"
 		}
 		def mods = []
@@ -1323,10 +1339,6 @@ def serverRunning = {
 		false
 	}
 }
-// Mods that say they run on both sides but break a dedicated server (client classes in their common mixins): kept out of
-// the server's mods. SWAY API's LevelRendererMixin stopped the Deck server starting (2026-11-19 7:36 AM), and
-// Interactive Foliage needs SWAY and only draws on the client.
-def notOnServer = ["sway-*.jar", "mc2-interactive-foliage-*.jar"]
 tasks.register("serverMods", Sync) {
 	onlyIf {
 		if (!serverDir.isDirectory()) {

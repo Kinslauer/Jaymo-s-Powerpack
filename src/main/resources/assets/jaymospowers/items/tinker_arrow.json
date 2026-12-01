@@ -325,6 +325,13 @@
               "type": "minecraft:model",
               "model": "jaymospowers:item/tinkering/arrow/head_null_iron"
             }
+          },
+          {
+            "when": "silver_steel",
+            "model": {
+              "type": "minecraft:model",
+              "model": "jaymospowers:item/tinkering/arrow/head_silver_steel"
+            }
           }
         ],
         "fallback": {

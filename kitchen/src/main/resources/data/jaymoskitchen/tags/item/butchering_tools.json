@@ -14,6 +14,10 @@
     "jaymoskitchen:copper_knife",
     "jaymoskitchen:golden_knife",
     "jaymoskitchen:diamond_knife",
-    "jaymoskitchen:netherite_knife"
+    "jaymoskitchen:netherite_knife",
+    {
+      "id": "jaymospowers:bone_saw",
+      "required": false
+    }
   ]
 }

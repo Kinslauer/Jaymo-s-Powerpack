@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_dye",
+  "dye": "#minecraft:dyes",
+  "group": "dyed_crossbow",
+  "result": {
+    "id": "jaymospowers:heavy_crossbow"
+  },
+  "target": "jaymospowers:heavy_crossbow"
+}

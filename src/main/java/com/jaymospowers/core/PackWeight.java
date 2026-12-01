@@ -164,6 +164,9 @@ public final class PackWeight {
 		List<ItemStack> worn = Baubles.worn(player);
 		kg += stackKilograms(worn.get(Baubles.BACK_SLOT));
 		kg += stackKilograms(worn.get(Baubles.BELT_SLOT));
+		for (ItemStack hung : com.jaymospowers.armory.Toolbelt.base(player)) {
+			kg += stackKilograms(hung);
+		}
 		ItemStack backpack = player.getAttached(com.jaymospowers.backpack.Backpack.WORN);
 		if (backpack != null) {
 			kg += stackKilograms(backpack);

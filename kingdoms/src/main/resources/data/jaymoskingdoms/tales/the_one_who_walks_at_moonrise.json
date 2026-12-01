@@ -428,7 +428,7 @@
     },
     "killed": {
       "text": "I met the one who walks at the pond at moonrise, and in the morning it was {sleeper}. He had asked to be stopped. His mother does not speak to me, and has not said I was wrong.",
-      "reward": { "coins": 20, "hearts": 6, "reputation": 12 },
+      "reward": { "coins": 20, "items": ["jaymospowers:bane_blade"], "hearts": 6, "reputation": 12 },
       "marks": ["moon_killed_cursed"],
       "town": ["It was the fletcher's boy all along. He asked for it to be done, they say. Asked. I couldn't have.", "There's a lantern on the pond wall every dusk now. Nobody's said who lights it."]
     },

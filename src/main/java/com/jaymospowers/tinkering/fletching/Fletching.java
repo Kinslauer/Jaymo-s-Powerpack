@@ -38,6 +38,8 @@ import org.jspecify.annotations.Nullable;
  * ({@code tinkering/ranged/TinkerArrowItem}), four at a time as at the Tool Station;</li>
  * <li>a lingering potion in the potion slot turns the flint arrows it makes into lingering arrows ({@link LingeringArrow}), or
  * dips up to {@link #ARROWS_PER_POTION} plain arrows put in the head slot.</li>
+ * <li>a plank in place of the stick makes crossbow bolts ({@code armory/Bolts}, {@link #BOLTS_PER_SET} a set): an iron nugget a
+ * plain bolt, a cobblestone a blunt one, a steel nugget a piercing one, gunpowder an exploding one, an iron ingot a broadhead.</li>
  * </ul>
  */
 public final class Fletching {
@@ -48,6 +50,8 @@ public final class Fletching {
 	 * Fletcher; by itself, nobody gets more.
 	 */
 	public static java.util.function.ToDoubleFunction<net.minecraft.world.entity.player.Player> more = player -> 0.0;
+	/** Crossbow bolts one set of head, plank and feather makes. */
+	public static final int BOLTS_PER_SET = 4;
 	/** Plain arrows one lingering potion dips. */
 	public static final int ARROWS_PER_POTION = 8;
 
@@ -93,12 +97,12 @@ public final class Fletching {
 	// --- what the station accepts ---
 
 	public static boolean isHead(ItemStack stack) {
-		return stack.is(Items.FLINT) || stack.is(Items.ARROW) || metalHead(stack) != null
+		return stack.is(Items.FLINT) || stack.is(Items.ARROW) || metalHead(stack) != null || boltKind(stack) != null
 			|| stack.getItem() instanceof ToolPartItem part && part.part.kind == PartType.Kind.ARROW_HEAD;
 	}
 
 	public static boolean isShaft(ItemStack stack) {
-		return stack.is(Items.STICK) || com.jaymospowers.gear.arrow.Fitting.isHead(stack)
+		return stack.is(Items.STICK) || stack.is(net.minecraft.tags.ItemTags.PLANKS) || com.jaymospowers.gear.arrow.Fitting.isHead(stack)
 			|| stack.getItem() instanceof ToolPartItem part && part.part.kind == PartType.Kind.ARROW_SHAFT;
 	}
 
@@ -108,6 +112,23 @@ public final class Fletching {
 
 	public static boolean isPotion(ItemStack stack) {
 		return stack.is(Items.LINGERING_POTION);
+	}
+
+	/** The kind of crossbow bolt this head makes (with a plank and a feather), or null. */
+	private static com.jaymospowers.armory.Bolts.@Nullable Kind boltKind(ItemStack head) {
+		if (head.is(Items.IRON_NUGGET)) {
+			return com.jaymospowers.armory.Bolts.Kind.PLAIN;
+		}
+		if (head.is(Items.COBBLESTONE)) {
+			return com.jaymospowers.armory.Bolts.Kind.BLUNT;
+		}
+		if (Tinkering.STEEL_NUGGET != null && head.is(Tinkering.STEEL_NUGGET)) {
+			return com.jaymospowers.armory.Bolts.Kind.PIERCING;
+		}
+		if (head.is(Items.GUNPOWDER)) {
+			return com.jaymospowers.armory.Bolts.Kind.EXPLODING;
+		}
+		return head.is(Items.IRON_INGOT) ? com.jaymospowers.armory.Bolts.Kind.BROADHEAD : null;
 	}
 
 	/** The arrow an iron or steel nugget heads, or null. */
@@ -150,6 +171,11 @@ public final class Fletching {
 		}
 		if (head.isEmpty() || shaft.isEmpty() || fletching.isEmpty()) {
 			return null;
+		}
+		com.jaymospowers.armory.Bolts.Kind bolt = boltKind(head);
+		if (bolt != null && shaft.is(net.minecraft.tags.ItemTags.PLANKS)) {
+			// a short stout shaft cut from a plank: crossbow bolts, by their head
+			return fletching.is(Items.FEATHER) && potion.isEmpty() ? new Craft(new ItemStack(bolt.plain, BOLTS_PER_SET), 1, 1, 1, 0) : null;
 		}
 		Item metal = metalHead(head);
 		if (metal != null) {

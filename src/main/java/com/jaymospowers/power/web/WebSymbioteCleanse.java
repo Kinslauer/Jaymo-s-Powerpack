@@ -72,6 +72,8 @@ public final class WebSymbioteCleanse {
 		Soundscape.play(level, at, SoundSource.PLAYERS, HISS);
 		com.jaymospowers.core.Shakes.send(player, 0.5F, null);
 		WebSymbiote.whisper(player, "cleanse.1");
+		// a symbiote hive's heart or stone in reach is cleansed too
+		WebHive.purify(level, player.blockPosition(), RANGE, player);
 
 		AABB box = player.getBoundingBox().inflate(RANGE);
 		List<Entity> near = level.getEntities(player, box, e -> e.distanceToSqr(player) <= RANGE * RANGE);

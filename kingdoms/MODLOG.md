@@ -19415,3 +19415,25 @@ Factions now belong to a people — Human, Nonhuman, Bandit, Pirate, Greenskin, 
 - **Veterans feint**: experienced fighters (leaders, escorts, assassins, veterans) draw back a quarter of their white swings 3 ticks before they'd land, then swing again at once. Never a red swing, not twice within 4 seconds; the swing animation stops on the feint.
 - Classes: `MobCombat` (`answer`, `spoil`, feints), `MobAnimations`, `PalMobAnimator`.
 - Built; not played.
+
+## 0.15.5 (2026-12-01): Hunter's Road 11: mutagens (#2490)
+
+- **Mutagens** (T-A2): hold enough toxin for long enough (Powers' load past 550, 650 and 750 of 1000 for 45, 90 and 150 seconds) and the body mutates, three steps deep, in the direction of the poison leans taken lately: forest to beast, sea to water, cold to hollow, decay to necrotic, heat to infernal, Nether to spirit. Under 150 load it changes back, a step per 150 seconds; a hot spring soak or a seat by a fire (T-N1) counts 4 more seconds each second. Kept for the life, through the wake-ups; a reincarnation wipes it (`LifeStory.unmake`, and the attachment is ours, wiped as the rest are).
+- **Gifts** (`MutationGifts`, per step): beast (damage, meat feeds more, speed burst on hit, faster at night, glowing mark at night); water (breath, swim speed, regeneration in water, heavy knockback; fire hurts more); hollow (night sight, less damage taken, knockback resistance, slower hunger, a wall climb at 0.09 and 0.12 blocks a tick against the symbiote's about 0.2; weak in the sun); necrotic (raw meat heals, no hunger effect, smite bites, undead mobs let it be unless provoked, poison and wither can't take hold, poisons its attacker, healing and harm inverted, wither on hit, a much longer black wake-up; weak in the sun); infernal (less burn, attackers set alight, logs charred by hand when sneaking, fire and lava immunity and burning hits at the third step; weak in water and rain); spirit (less harm from phantoms and vexes, half fall damage, slow falling, a chance to slip a blow and go unseen a moment, the strike echoes a second time at the third step; magic hurts more).
+- **The body shows it** (`MutationLooks`, `gen_mutation_looks.py`): marks, lit parts and slit eyes per mutation and step on players, MCA villagers and folk; motes drift off. The toxin gauge lists the mutation. A first mutation earns hunter's eyes. Each step counts 2 towards how folk fear a known hunter (`HunterDread`). Changed hunters on the road carry a mutation (step by their kind).
+- Hollow night sight joins `Darkvision`. Built (Kingdoms build); not played.
+
+## 0.15.6 (2026-12-01): Loading hint for everyone's toolbelt (#2485)
+
+- New loading hint 324: everyone's two-slot belt, the Caps Lock toolbelt menu, Fists, and drawing a weapon putting you in your fighting stance.
+- Built; not played.
+
+## 0.15.7 (2026-12-01): Hunter's Road 8, part A (#2492)
+
+- Three tales now give a Powers blade among their rewards: the bleeding blade (The Wolf in the Wood, hunted down), the bane blade (The One Who Walks at Moonrise, killed) and the freezing blade (The Cold Hearth, homecoming).
+- Built; not played.
+
+## 0.15.8 (2026-12-01): Hunter's Road 8 models: plague doctor's outfit and horse barding (#2492)
+
+- **Art only**: the plague doctor's outfit (hood, coat, leggings, boots) as GeckoLib armour with a netherite-grade late look, and snow and knight's barding (worn layers for every horse build, plus icons).
+- Built; not played.
