@@ -19162,3 +19162,31 @@ Factions now belong to a people — Human, Nonhuman, Bandit, Pirate, Greenskin, 
 - Not covered: the real Night Vision of a Nightborn trace and of the Rubber Folk's adopted night eyes.
 - Classes: `DarkvisionSetting` (new), `DarkvisionClient`, `SkillScreen`; lang part `darkvision-switch.json`.
 - Client only. Built; not played.
+
+## 0.14.77 (2026-12-01): the crafting wheel keeps to your world tier; Thrower's charged throws (#2455)
+
+- Beezz Craft's wheel (Powers' pack) leaves out what is beyond your world tier, like JEI and the recipe book (`client/mixin/beezz`).
+- `Skills.strengthLevel` for Powers' charged throws; Thrower's description says how to throw harder.
+- Built; not played.
+
+## 0.14.78 (2026-12-01): NPCs act on what they say: run for help, work, bury the dead, hold umbrellas; diggers only want a body (#2452)
+
+- **Threatened**: someone you threaten runs to the nearest guard (64 blocks) and tells them, and the guard comes and warns you; with none about they run and hide. A guard you threaten answers back instead of calling for guards. Neither has small talk for you for 5 minutes. `RunForHelp`.
+- **Civilian armor**: one who is no longer a guard gives back their issued armor and harness, but for mail. What they found or were given stays. `GuardKit.civil`.
+- **Diggers** go for people only when unfed, with no body about and none of the pack hauling one. They carry a corpse, or drag off someone downed alive, to the warren or well away; that feeds the pack for a day. They still fight whoever strikes them, corners them or falls in a pit, and leave iron golems alone. `Digger`.
+- **Mounted fights**: short foes and riders can reach each other (mounts up to 2.5 blocks tall). `MobMountedReachMixin`.
+- **The dead**: one called to a fire no longer says they are burying the dead. Gravediggers stick to it, hold a shovel, fetch the body and carry it to the hole. `Gravediggers`.
+- **Trades**: anyone with a workplace near a player is seen working in any town and world, modded trades too, and is sent to work if dawdling. Butchers cut meat. `WorkScenes`. Soldiers on the march no longer carry letters.
+- **Work is real, everywhere**: a villager is shown working only while a batch has really been made: goods out of the town's stores, better ones back in. A realm's stores are its own; a town of no realm's are the barrels and chests near the workplace that no player placed (a farmer, shepherd or fisher with none sets a barrel down). Smiths smelt and forge, butchers cook, masons cut, shepherds shear, farmers hand in crops and bake, fishers fish, and so on. `TownWork`.
+- **Butchers** cut the meat up on the block (it lies there, and bits fly), smoke it and set it out, from what is really in the stores. With none, they go out to the herd, slaughter one to spare (4 grown of a kind are left; never a named, led or ridden one, nor in a player's build) and carry the meat back; with a free meat hook near, the carcass is left for it. `Slaughter`, `WorkScenes.cook`.
+- **Cooks** cook only what is really being made, and it counts toward the town's growth. Each tavern and cookhouse has its own cook, taken from nitwits or spare farmers if nobody is idle. Elsewhere (inns, villages of no realm, any world) a cook works at the nearest stove no player placed, and a town with a stove, food and no cook takes one on. `Kitchens`.
+- **Growth**: what the work adds in worth pays the realm's treasury 25%, and every 20 emeralds' worth draws a new villager, while there's food put by for everyone and a free bed (not under attack). `TownWork.added`.
+- **Umbrellas and tools** stay in hand (MCA emptied them), and an open umbrella is held upright. `Parasols.keepsHand`, `UmbrellaArmMixin`.
+- Built; not played.
+
+## 0.14.79 (2026-12-01): Adventurers of every heritage at the taverns (#2453)
+
+- **Who**: a Dungeons and Taverns tavern a player comes near has a company of 5 to 7 adventurers, no two of one heritage, goblins and orcs among them. A realm's tavern and a wayside inn have 2. They sit in threes, eat, stretch their legs and talk to each other. Lost or hired ones are made up for after 3 days. `Adventurers`.
+- **Truce**: within 24 blocks of their table nobody (villagers, guards, golems, illagers, camp folk) goes for them or they for anyone, whatever their peoples are to each other. Whatever attacks one, a player too, has the whole company to fight. It ends for one who leaves with you.
+- **Recruiting**: an empty hand on one opens a talk: ask where they've been (once a day), or have them come along for their price (2, 5 or 10 emeralds' worth by how seasoned they are). After three days' talks they come for nothing. They're hired hands from then on, as a drifter is.
+- MCA only. Built; not played.

@@ -50,6 +50,7 @@
 		"BloodVideoSettingsMixin",
 		"MotionVideoSettingsMixin",
 		"PickupControlsMixin",
+		"CraftWheelControlsMixin",
 		"HitPoseModelFeatureRendererMixin",
 		"BloodDebugLineMixin",
 		"FaceLivingEntityRendererMixin",

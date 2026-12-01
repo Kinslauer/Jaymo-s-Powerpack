@@ -65,6 +65,7 @@
 		{ "config": "jaymoskingdoms.disasters.client.mixins.json", "environment": "client" },
 		{ "config": "jaymoskingdoms.tweaks.client.mixins.json", "environment": "client" },
 		{ "config": "jaymoskingdoms.tierhiding.client.mixins.json", "environment": "client" },
+		{ "config": "jaymoskingdoms.beezz.client.mixins.json", "environment": "client" },
 		{ "config": "jaymoskingdoms.heritage.client.mixins.json", "environment": "client" },
 		{ "config": "jaymoskingdoms.shouldersurfing.client.mixins.json", "environment": "client" },
 		{ "config": "jaymoskingdoms.horseexpert.client.mixins.json", "environment": "client" },
