@@ -23,7 +23,6 @@ kanban-plugin: board
 ## Needs Andy
 
 - [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for ☁️ Cloud · blocked
-- [ ] [[Inbox/black-panther-k7|black-panther-k7]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
 - [ ] [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]] · 💻 Odysseus · stalled
 
