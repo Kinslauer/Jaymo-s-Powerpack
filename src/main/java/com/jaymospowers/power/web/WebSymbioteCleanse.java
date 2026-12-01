@@ -87,7 +87,10 @@ public final class WebSymbioteCleanse {
 				host.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 200, 0, false, false));
 				level.sendParticles(ParticleTypes.SQUID_INK, host.getX(), host.getY() + 1.0, host.getZ(), 30, 0.4, 0.7, 0.4, 0.06);
 			} else if (entity instanceof Mob mob && mob.isAlive() && WebSymbioteStrains.of(mob) != WebSymbioteStrain.WHITE) {
-				if (WebInhabit.isHost(mob)) {
+				if (WebHiveBoss.is(mob)) {
+					// a hive's risen red one can't be torn out of the body it raised: it reels
+					WebHiveBoss.washed(level, mob);
+				} else if (WebInhabit.isHost(mob)) {
 					WebInhabit.reject(level, mob);
 				} else if (WebBehemoth.isHost(mob)) {
 					// the risen body it swelled falls when the symbiote is torn out of it (it leaves as it falls)

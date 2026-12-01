@@ -86,6 +86,18 @@ final class XenoformDebugCommand {
 						c.getSource().sendSuccess(() -> Component.literal("A hive has taken root."), false);
 						return 1;
 					}))
+				.then(Commands.literal("hiveboss")
+					.executes(c -> {
+						// a hive 12 blocks ahead with its red one already risen (for testing the fight)
+						ServerPlayer player = c.getSource().getPlayerOrException();
+						Vec3 look = player.getLookAngle().horizontal();
+						look = look.lengthSqr() < 1.0E-4 ? new Vec3(0.0, 0.0, 1.0) : look.normalize();
+						net.minecraft.core.BlockPos ground = player.level().getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+							net.minecraft.core.BlockPos.containing(player.position().add(look.scale(12.0))));
+						com.jaymospowers.power.web.WebHive.seedRisen(player.level(), ground);
+						c.getSource().sendSuccess(() -> Component.literal("A hive has taken root, and its red one has risen."), false);
+						return 1;
+					}))
 				.then(Commands.literal("unlock")
 					.then(Commands.argument("alien", StringArgumentType.word())
 						.suggests((c, b) -> SharedSuggestionProvider.suggest(java.util.stream.Stream.concat(XenoForms.all().stream().map(f -> f.id),

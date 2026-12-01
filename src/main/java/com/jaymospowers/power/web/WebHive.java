@@ -124,14 +124,18 @@ public final class WebHive {
 
 	public static Block STONE, HEART, COCOON;
 
-	/** One hive: its heart, the blocks it holds, how strong what it holds makes it, when it last caught something, and its captives by cocoon. */
-	record Hive(BlockPos heart, int mass, int fed, long lastFed, Map<String, CompoundTag> captives) {
+	/**
+	 * One hive: its heart, the blocks it holds, how strong what it holds makes it, when it last caught something, its
+	 * captives by cocoon, and its red one ({@link WebHiveBoss}: 0 asleep in the heart, 1 risen, 2 beaten).
+	 */
+	record Hive(BlockPos heart, int mass, int fed, long lastFed, Map<String, CompoundTag> captives, int boss) {
 		static final Codec<Hive> CODEC = RecordCodecBuilder.create(i -> i.group(
 			BlockPos.CODEC.fieldOf("heart").forGetter(Hive::heart),
 			Codec.INT.fieldOf("mass").forGetter(Hive::mass),
 			Codec.INT.fieldOf("fed").forGetter(Hive::fed),
 			Codec.LONG.fieldOf("last_fed").forGetter(Hive::lastFed),
-			Codec.unboundedMap(Codec.STRING, CompoundTag.CODEC).fieldOf("captives").forGetter(Hive::captives)
+			Codec.unboundedMap(Codec.STRING, CompoundTag.CODEC).fieldOf("captives").forGetter(Hive::captives),
+			Codec.INT.optionalFieldOf("boss", 0).forGetter(Hive::boss)
 		).apply(i, Hive::new));
 
 		String key() {
@@ -139,11 +143,15 @@ public final class WebHive {
 		}
 
 		Hive with(int mass, int fed, long lastFed) {
-			return new Hive(this.heart, mass, fed, lastFed, this.captives);
+			return new Hive(this.heart, mass, fed, lastFed, this.captives, this.boss);
+		}
+
+		Hive boss(int boss) {
+			return new Hive(this.heart, this.mass, this.fed, this.lastFed, this.captives, boss);
 		}
 
 		Hive captives(Map<String, CompoundTag> captives) {
-			return new Hive(this.heart, this.mass, this.fed, this.lastFed, captives);
+			return new Hive(this.heart, this.mass, this.fed, this.lastFed, captives, this.boss);
 		}
 	}
 
@@ -181,6 +189,7 @@ public final class WebHive {
 			.strength(2.0F, 1200.0F).noLootTable().sound(SoundType.WOOL).pushReaction(PushReaction.IMMOVEABLE).setId(cocoonKey)));
 
 		ServerTickEvents.END_SERVER_TICK.register(WebHive::tick);
+		WebHiveBoss.register();
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> HEALING.clear());
 		// its crawlers and brutes go after herds and folk (goals aren't saved: given again on every load)
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
@@ -251,13 +260,26 @@ public final class WebHive {
 			}
 		}
 		Map<String, Hive> all = hives(level);
-		Hive hive = new Hive(heart, mass, 0, level.getGameTime(), new HashMap<>());
+		Hive hive = new Hive(heart, mass, 0, level.getGameTime(), new HashMap<>(), 0);
 		all.put(hive.key(), hive);
 		level.setAttached(HIVES, all);
 		Vec3 c = Vec3.atCenterOf(heart);
 		level.playSound(null, c.x, c.y, c.z, SoundEvents.SCULK_BLOCK_SPREAD, SoundSource.HOSTILE, 3.0F, 0.5F);
 		level.playSound(null, c.x, c.y, c.z, SoundEvents.WARDEN_HEARTBEAT, SoundSource.HOSTILE, 3.0F, 0.6F);
 		level.sendParticles(ParticleTypes.SQUID_INK, c.x, c.y + 2.0, c.z, 60, 1.0, 2.0, 1.0, 0.08);
+	}
+
+	/** A hive with its red one already risen (the debug command). */
+	public static void seedRisen(ServerLevel level, BlockPos at) {
+		seed(level, at);
+		if (WebHiveBoss.rise(level, at.immutable())) {
+			Map<String, Hive> all = hives(level);
+			Hive hive = all.get(Long.toString(at.asLong()));
+			if (hive != null) {
+				all.put(hive.key(), hive.boss(1));
+				level.setAttached(HIVES, all);
+			}
+		}
 	}
 
 	// ---- living ----------------------------------------------------------------------------------------------------
@@ -304,8 +326,13 @@ public final class WebHive {
 			if (spawn) {
 				breed(level, hive);
 			}
-			if (mass != hive.mass() || fed != hive.fed() || lastFed != hive.lastFed()) {
-				entry.setValue(hive.with(mass, fed, lastFed));
+			int boss = hive.boss();
+			if (spread && boss == 0 && WebHiveBoss.wakes(level, hive) && WebHiveBoss.rise(level, heart)) {
+				// the red one in its heart rises (WebHiveBoss)
+				boss = 1;
+			}
+			if (mass != hive.mass() || fed != hive.fed() || lastFed != hive.lastFed() || boss != hive.boss()) {
+				entry.setValue(hive.with(mass, fed, lastFed).boss(boss));
 				changed = true;
 			}
 		}
@@ -434,6 +461,16 @@ public final class WebHive {
 		}
 		Hive hive = hiveOf(level, host);
 		return hive != null && host.distanceToSqr(Vec3.atCenterOf(hive.heart())) <= LEASH * LEASH;
+	}
+
+	/** The red one of the hive at {@code heart} beaten ({@link WebHiveBoss}): it never rises from that heart again. */
+	static void bossBeaten(ServerLevel level, long heart) {
+		Map<String, Hive> all = hives(level);
+		Hive hive = all.get(Long.toString(heart));
+		if (hive != null) {
+			all.put(hive.key(), hive.boss(2));
+			level.getServer().overworld().setAttached(HIVES, all);
+		}
 	}
 
 	/** Came out of a hive (its death leaves no loose symbiote: it sinks back into the stone). */
