@@ -42,7 +42,7 @@
 	"key.jaymospowers.crawl": "Crawl (go prone / get up)",
 	"message.jaymospowers.meditate.locked": "Learn Meditation in the Survival tree (K) first.",
 	"message.jaymospowers.meditate.sit": "To sit and meditate, press the Sit key (]), or stand still, sneak and look down for a few seconds.",
-	"key.jaymospowers.sit": "Sit (again: change how you sit; in midair: change how you fall)",
+	"key.jaymospowers.sit": "Sit / action wheel (tap: the last pick, Sit at first; hold: the wheel; in midair: change how you fall)",
 	"message.jaymospowers.fall_pose.0": "Falling: windmilling (kept for your next falls)",
 	"message.jaymospowers.fall_pose.1": "Falling: running on air (kept for your next falls)",
 	"message.jaymospowers.fall_pose.2": "Falling: arms out wide (kept for your next falls)",
