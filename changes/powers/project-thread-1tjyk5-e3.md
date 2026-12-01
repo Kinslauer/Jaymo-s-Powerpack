@@ -1,4 +1,0 @@
-# Evenfall 3: endless clouds under the Aether
-- **The cloud floor** (Andy: "the visual of endless clouds while looking down from the aether is what im after"): from an Aether island, or anywhere up through the Cloud Sea's overcast, the cloud floor no longer stops at the render distance. The game's own cloud layer is moved down into the overcast, so near you it's hidden inside the solid cloud and past the overcast's edge it carries the heaped cloud on out to the cloud distance (Options > Video > Cloud Distance). It's lit the way the game lights its clouds: white at noon, gold at sunset, grey-blue at night. Back under the overcast the clouds are where they always were (`client/aether/CloudFloor`, `CloudFloorMixin`, `AetherVeil.overOvercast`).
-- Follows the cloud setting (clouds off: no floor), off in low-end mode. A shader pack that draws its own clouds is left alone.
-- Built; not played. Screenshots from an island at noon and at dusk wanted.

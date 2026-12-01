@@ -10673,3 +10673,16 @@ A move started right after a parry keeps half its wind-up (or starts half charge
 - Halcyon's first sight gets a boss intro (Kingdoms' `boss_intro` tag).
 - Drawn as plain entity quads (`client/aether/halcyon/VoxelMesh`, `HalcyonRenderer`), not Duskreach's own shaders, so shader packs treat her like any other mob. The rot recedes cell by cell as she's freed.
 - Built; not played. Multiplayer deck clipping (standing on her while she rolls) needs a test on the Deck server.
+
+## 0.29.75 (2026-12-01): The ] wheel: heritage ability and emotes (sit, wave) (#2526)
+
+- **The ] wheel** (Andy: "] should give you a wheel, for now it can have two sides, the heritage ability, and emotes, for sitting and a wave"): hold the Sit key (`]`) a moment on the ground and a wheel opens; point at a slot and let go (or click). Left side, **Heritage**: your blood's own ability (named after your move), doing just what the heritage key `;` does; greyed out without a heritage or without Jaymo's Kingdoms. Right side, **Emotes**: **Sit** (as the Sit key always did) and **Wave**. `ActionWheelScreen`, `MeditateClient`.
+- **A quick tap** of `]` does whatever you picked last on the wheel (Andy: "it should remember what you selected last, then a quick tap would activate it"): Sit until you pick something else, so out of the box a tap still sits and changes how you sit. The pick is remembered between games (`config/jaymospowers/action_wheel.txt`) and shown on the wheel with a lit strip. In midair a tap still changes how you fall.
+- **Wave** (`core.Emotes`, client `EmotePose`): your main hand goes up and waves side to side for 2 s, eased in and out; everyone near sees it. Not while downed.
+- Built; not played.
+
+## 0.29.76 (2026-12-01): Evenfall 3: endless clouds under the Aether (#2531)
+
+- **The cloud floor** (Andy: "the visual of endless clouds while looking down from the aether is what im after"): from an Aether island, or anywhere up through the Cloud Sea's overcast, the cloud floor no longer stops at the render distance. The game's own cloud layer is moved down into the overcast, so near you it's hidden inside the solid cloud and past the overcast's edge it carries the heaped cloud on out to the cloud distance (Options > Video > Cloud Distance). It's lit the way the game lights its clouds: white at noon, gold at sunset, grey-blue at night. Back under the overcast the clouds are where they always were (`client/aether/CloudFloor`, `CloudFloorMixin`, `AetherVeil.overOvercast`).
+- Follows the cloud setting (clouds off: no floor), off in low-end mode. A shader pack that draws its own clouds is left alone.
+- Built; not played. Screenshots from an island at noon and at dusk wanted.
