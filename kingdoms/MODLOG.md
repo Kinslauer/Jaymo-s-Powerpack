@@ -19657,3 +19657,13 @@ Factions now belong to a people — Human, Nonhuman, Bandit, Pirate, Greenskin, 
 - **Guards by temper** (`Emergencies`, `McaGuardFoesMixin`, `Folk`): most guards treat a monster at a villager or a player as pressing as one at themselves, and the realms' guards and archers turn on the nearest such monster they can see within 24 blocks. Timid, gloomy, greedy and spiteful guards look to themselves first: they fight a monster that's after them, hurt them, or is within 8 blocks, and leave the rest.
 - **Refused clicks show it** (`TalkBusy.react`): every right-click a busy or fleeing person won't stop for gets a visible answer (at most every half second): a head shake, a hand waving you off and a short grunt, a glance at you unless they're fighting, and someone running for their life sprints off faster. The bubble line still comes at most every 2 seconds.
 - Built; not played.
+
+## 0.15.30 (2026-12-01): Forest rangers talk like everyone else (#2533)
+
+- **The Huntsman's rangers now open MCA's talk** (Andy: "Rangers you can buy leaf cloaks from should have the same general talk trees the rest of MCA have, they currently give a single message and you have a single reply"). Right-clicking a ranger no longer pops a one-line card: it opens MCA's talk wheel like any villager, with chat, jokes, stories, gifts and the rest. While a ranger is running down a poacher, they still have no time to talk.
+- **Their opening**: a word from the hunt (four of them) and their name, never MCA's stranger's welcome; to someone with no calling they add that they could teach theirs. Someone who has killed too many beasts today is scolded first, as before. A ranger who shares no tongue with you lowers the bow and waits. Wary of you, they give the wary word instead (unless they're scolding you).
+- **Their own spokes**: "Ask about the hunt" (a lesson, six of them, two new), "Ask to learn their trade" (only with no calling yet: opens the card with the six favoured foes, as before), "Buy a leaf cloak" (charged in the coin of the land; without the money they name the price), "Ask for a bone charm" (only with a bone in hand; without the emeralds they name the price). The cloak and the charm need no shared tongue. Each one goes back to the wheel after.
+- A ranger stops hunting while you talk to them.
+- Without MCA, the old talk card stays.
+- Classes: `ForestRangers` (`is`, `opening`, `answered`, `ANSWERS`), `McaBridge.rangerOpening`, `LeafCloak.sell`, `Conversations.inTalk`; filtered in `McaAnswersMixin`, answered in `McaDialogueMixin`; answers in `data/jaymoskingdoms/dialogues/main.json`.
+- Built; not played.
