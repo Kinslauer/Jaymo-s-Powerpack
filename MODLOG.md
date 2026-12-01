@@ -10263,3 +10263,14 @@ Not tested in game.
 - **Beaten**: everyone who hurt him gets the saved `zfighter_demon_lord_beaten` mark (kept through death), for the k2 pacts. He leaves a nether star and 1-3 netherite scrap.
 - His magic is magic, so null iron wards it. Look: `tools/gen_demon_lord.py` palette-swaps the rogue tyrant's skin as a stand-in until the art agent gives him his own.
 - Built; not played.
+
+## 0.29.32 (2026-12-01): Blood soaks less of a body, so the gore reads (#2463)
+
+- Andy: the gore "isn't readable". A fully bloodied body (living or dead, its clothes too on MCA folk) was painted red over the whole blood mask, hiding its cuts, stumps and clothes. Now the most it takes is about 7 pixels in 8 of the mask, a half-soaked body about a third (was three quarters), and the soaked edges let more of the cloth through (`ArmourGrimeTextures.MOST_BLOOD` 0.85 to 0.6, `BLOOD_EDGE` 0.6 to 0.5, `BLOOD_HEART` 0.95 to 0.92). The same numbers set blood on armour and weapons, so those soak a little less too.
+- Built; not played.
+
+# A body's blood runs down from its wounds
+- Andy ("build this", after Visceral's blood that "runs down from the wound"): a bloodied body's own blood now starts at its bleeding wound marks and runs down it, instead of lying in one fixed pattern whoever was cut where. Around each cut, claw, stab, bullet hole or blast wound it soaks a little (wider than tall, more below than above), and one to three runs trickle down from it, wandering a pixel now and then, over the edge of the part and on down the one below: a head wound runs onto the chest, a chest or back wound onto the leg under it. Arm and leg wounds drip off at the end. A little blood shows only round the wound; the runs lengthen as the body bleeds more (`WoundBlood`).
+- Deeper wounds and exit holes bleed more; bruises, scorches and seared cuts don't bleed. Blood splashed on from a foe still shows in the old pattern, fainter. A body with no bleeding wound keeps the old pattern.
+- Works on players, MCA folk (over their clothes too) and any body in the player's skin layout. A corpse keeps the wounds it died with (`WoundMarks.CORPSE_MARKS`), so its blood runs from them too. Severed parts keep the old pattern.
+- Built; not played.

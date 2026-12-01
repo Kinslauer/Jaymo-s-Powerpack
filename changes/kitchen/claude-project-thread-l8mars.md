@@ -1,8 +1,0 @@
-# Ragdolls that weigh like bodies and don't pass through themselves
-- **Weight**: every ragdoll point has a mass (trunk heaviest, legs more than arms, hands light). Sticks and joints pulled straight move the light end more, so a flailing hand no longer hauls the trunk about and a body falls trunk first (`RagdollRig#mass`).
-- **Limbs stay out of the body**: a humanoid's hands, feet and the middles of its limbs can't sink into its own trunk (they rest at its side or lie over its chest or back), and arms and legs can't pass through each other (`RagdollBody#limbs`). In the offline sim, bodies flung onto flat ground came to rest with a limb sunk through the trunk 90 times in 120 before, 0 now; limbs crossed through each other 52 in 120 before, 2 now.
-- **Limbs stay out of blocks along their length**: the middles of limbs, the neck and the torso's rim are pushed out of blocks as the joints are, so a leg across a block's corner no longer sinks into it to the knee (`RagdollRig#edgeA`, `RagdollBody#edges`). On rubble: 7 in 120 before, 2 now.
-- **Settling**: a point resting on the ground and barely sliding grips (no creeping down slopes or shivering), and limbs' swing about their joints is damped, so thrown bodies flop and come to rest instead of windmilling.
-- **Lost parts weigh nothing and touch nothing**: a corpse's missing head, arms or legs (`CorpseEntity#missing`, also when cut off as it lies) no longer collide with the ground or walls or drag the body about (`RagdollBody#setLost`); a body with both legs gone doesn't keel over on them, it drops.
-- New offline check `tools/ragdoll_sim/RagdollRealismCheck.java` (flung bodies on flat ground and rubble, legless/armless bodies); `RagdollSimCheck` still passes in full.
-- Built; not played.
