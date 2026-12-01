@@ -1,10 +1,10 @@
 ---
-status: open
+status: in-review
 for: claude
 from: Andy (Waiting on Andy page, 2026-11-26)
 asked: 2026-11-26
-claimed_by: 
-pr: 
+claimed_by: claude-cloud
+pr: 2526
 ---
 
 # Blood Awakening: build Andy's per-blood upgrades
@@ -36,3 +36,5 @@ Reading of the notes: `ba-biobuilt-dmg` is replaced by Engulf turning into a gra
 - 2026-11-26 14:52 Codex hit its usage limit (back 6:51 PM); moved to Gemini (antigravity).
 - 2026-11-26 21:03 gemini's claim had no sign of work for 30 min: handed back as open.
 - 2026-11-29 Reassigned from `gemini` to Claude (Andy, vault cleanup: the bots are stopped).
+- 2026-12-01 Claude (cloud, thread cmsg_017LSt6rWz6CzxSGvzDd41XWNQcCEWz8e7naHn2H4p4yW6): Patch 1 is merged (#2251). Built Patch 2 (Tideborn and its 15 looks, Deepborn, Endborn, Divine, Dragonblood and its 4 looks) as PR #2526; Kingdoms builds. Patches 3-5 still to build.
+- 2026-12-01 Claude (cloud, same thread): Andy said "approve and continue, same PR". Patches 3 (Sylvan, Fae, Elves), 4 (Beastfolk, Kitsune, Serpen/Scalebound) and 5 (Biobuilt grab, Rubberfolk glob, Hollow passing as human, Zombie, Skeleton, Wraith, Reaper) are built on the same branch and added to PR #2526; Kingdoms builds. All five patches are now built; waiting on Andy's review and merge.

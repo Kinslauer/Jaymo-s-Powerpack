@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-01 14:23). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-01 15:18). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -6,17 +6,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 ## Waiting on you
 
 **Questions for you:**
-- [[Inbox/black-panther-k5|black-panther-k5]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
-- [[Inbox/black-panther-k6|black-panther-k6]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
 - [[Inbox/black-panther-k7|black-panther-k7]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
-- [[Inbox/black-panther-p6|black-panther-p6]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
-- [[Inbox/black-panther-p7|black-panther-p7]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
-- [[Inbox/black-panther-p8|black-panther-p8]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
-- [[Inbox/black-panther-p9|black-panther-p9]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
-- [[Inbox/black-panther-r5|black-panther-r5]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
-- [[Inbox/black-panther-r6|black-panther-r6]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
-- [[Inbox/black-panther-r7|black-panther-r7]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
-- [[Inbox/evenfall-4-halcyon|evenfall-4-halcyon]] · see the note
 - [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · 2026-11-25 11:01 PM: Approved cleanup: excluded from automatic bot pickup, reserved for cloud Claude. Existing Lore-rewritten.md and backup do not establish co…
 - [[Inbox/narrator-missing-lines|narrator-missing-lines]] · 2026-11-29 Reassigned from `hermes` to Claude (Andy, vault cleanup: the bots are stopped).
 
@@ -26,17 +16,29 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-5 waiting for a bot, 1 being built, 0 in review: see [[Kanban]].
+4 waiting for a bot, 1 being built, 5 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2520 Hollow taking a villager no longer crashes the server (Kingdoms, 2026-12-01)
+- [ ] #2519 cyclebow - a three-bolt repeating crossbow and its cartridge (Powers, 2026-12-01)
+- [ ] #2518 The V wheel: Web Snatch, Web Snare, Web Dressing and weblines, more with shooters (Powers, 2026-12-01)
+- [ ] #2517 The ancestral dream (Powers, 2026-12-01)
+- [ ] #2516 Raevyx, the storm flyer, on Saint's own art (Kingdoms, 2026-12-01)
+- [ ] #2515 More powers take the special cancel after a parry (Powers, 2026-12-01)
+- [ ] #2514 The hellfire chains, and round shields throw to five (Powers, Kingdoms, 2026-12-01)
+- [ ] #2513 Saint's own sounds for Stegonaut, Atroxiia, Varasuchus and Ignivorus (Kingdoms, 2026-12-01)
+- [ ] #2512 The midnight rite and the tear in the sky (Powers, 2026-12-01)
+- [ ] #2511 Web moves take the special cancel after a parry (Powers, 2026-12-01)
 - [ ] #2510 A daze for Kingdoms' Bell Ringer (Powers, Kingdoms, 2026-12-01)
 - [ ] #2508 Saint's own art for Stegonaut, Atroxiia, Varasuchus and Ignivorus (Kingdoms, 2026-12-01)
+- [ ] #2507 Black Panther k5 - armoured convoys and a saved village's thanks (Kingdoms, 2026-12-01)
 - [ ] #2506 Turbo for Distant Horizons (Powers, 2026-12-01)
 - [ ] #2505 NPCs holster their weapons while calm and draw them when roused (Powers, Kingdoms, 2026-12-01)
 - [ ] #2504 Ki Blasts burst on impact, Super ones tear the ground (Powers, 2026-12-01)
+- [ ] #2503 Darktide's shadow army: orders, ranks, names, gear, guards, waves (Powers, 2026-12-01)
 - [ ] #2502 Black Panther r5 - twin batons and their moves (Powers, 2026-12-01)
 - [ ] #2501 Z Fighter techniques take the special cancel after a parry (Powers, 2026-12-01)
 - [ ] #2500 Black Panther p6 - the red rival and the hive boss (Powers, 2026-12-01)
@@ -80,19 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2459 Classes you've seen are kept for the whole life (Kingdoms, 2026-12-01)
 - [ ] #2458 The Elder's offer happens in his talk, not in chat (Kingdoms, 2026-12-01)
 - [ ] #2457 right click works again with a weapon, tool or shield in hand (Powers, 2026-12-01)
-- [ ] #2456 Reel n Creel's fish: 44 new kinds, and its models for the ones we had (Powers, Kingdoms, Kitchen, 2026-12-01)
-- [ ] #2455 a crafting wheel you can switch on, and throws that grow with Strength (Powers, Kingdoms, 2026-12-01)
-- [ ] #2454 Tavern life: classes and levels, hunts for the chef, the spit; barbarians' beast and hook every night (Kingdoms, 2026-12-01)
-- [ ] #2453 Adventurers of every heritage at the taverns (Kingdoms, 2026-12-01)
-- [ ] #2452 NPCs act on what they say: run for help, work, bury the dead, hold umbrellas; diggers only want a body (Kingdoms, 2026-12-01)
-- [ ] #2451 The loot gesture on the downed, and its hint on bodies (Powers, Kitchen, 2026-12-01)
-- [ ] #2450 Darkvision's grey screen can be switched off (Kingdoms, 2026-12-01)
-- [ ] #2449 right-click pickup can be switched off; shorter info on ground items (Powers, 2026-12-01)
-- [ ] #2448 guards go out together, climb out of pits, and the sworn wear their realm's armour (Kingdoms, 2026-12-01)
-- [ ] #2447 Live fish in your arms, a bonfire of logs and rocks, and no crash lifting a firepit (Powers, Kitchen, 2026-12-01)
-- [ ] #2446 one Skill Bar page; the Battle Stance controls are gone (Kingdoms, 2026-12-01)
-- [ ] #2445 The server no longer waits for land still being made (fishing ripples, gas vents, campfires) (Powers, Kingdoms, 2026-12-01)
-- …and 855 older ones.
+- …and 867 older ones.
 
 ## Health
 
