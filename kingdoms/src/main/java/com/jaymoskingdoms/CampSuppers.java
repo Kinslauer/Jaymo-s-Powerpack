@@ -185,6 +185,8 @@ public final class CampSuppers {
 	private static void start(ServerLevel level, int id, BlockPos center, long day) {
 		String side = "f:" + id;
 		BlockPos fire = fire(level, center);
+		Hunters.broughtEarlier(level, Integer.toString(id), center, fire);
+		MeatHooks.ensure(level, fire);
 		Supper s = new Supper(id, fire, day);
 		for (Mob m : level.getEntitiesOfClass(Mob.class, new net.minecraft.world.phys.AABB(fire).inflate(BAND),
 			m -> m.isAlive() && !m.isBaby() && !Downed.isDowned(m) && Temperaments.humanoid(m) && Comrades.side(m).equals(side)

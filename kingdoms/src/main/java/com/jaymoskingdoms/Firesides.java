@@ -141,6 +141,8 @@ public final class Firesides {
 		CARRY,
 		/** Skinning and gutting a beast's body lying in camp, for the great spit. */
 		DRESS,
+		/** Hanging it on the hook by the fire, and working at it there. */
+		HANG,
 		/** Carrying it, dressed, to the fire. */
 		BRING
 	}
@@ -186,6 +188,7 @@ public final class Firesides {
 		boolean outOfFood;
 		/** A beast's body the cook is readying for the great spit; knife strokes into it; no other looked for till then. */
 		@Nullable Entity carcass;
+		@Nullable BlockPos hook;
 		int strokes;
 		long carcassAfter;
 
@@ -904,8 +907,46 @@ public final class Firesides {
 					return;
 				}
 				f.strokes = 0;
-				f.step = Step.BRING;
+				f.hook = MeatHooks.ensure(level, f.fire);
+				f.step = f.hook != null ? Step.HANG : Step.BRING;
 				f.stepAt = now;
+			}
+			case HANG -> {
+				Entity carcass = f.carcass;
+				BlockPos hook = f.hook;
+				if (carcass == null || carcass.isRemoved() || hook == null || now - f.stepAt > CARCASS_GIVE_UP) {
+					giveUpCarcass(f, now);
+					return;
+				}
+				BlockPos stand = MeatHooks.stand(level, hook);
+				if (cook.position().distanceTo(Vec3.atBottomCenterOf(stand)) > DRESS_REACH + 0.5) {
+					if (cook.getNavigation().isDone()) {
+						cook.getNavigation().moveTo(stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, 0.55);
+					}
+					return;
+				}
+				cook.getNavigation().stop();
+				cook.getLookControl().setLookAt(hook.getX() + 0.5, hook.getY() - 0.5, hook.getZ() + 0.5);
+				if (f.strokes == 0 && (KitchenCompat.carrier(carcass) != cook || !KitchenCompat.hangOn(carcass, hook))) {
+					giveUpCarcass(f, now);
+					return;
+				}
+				if (f.strokes == 0 || (now - f.stepAt) % 20 < EVERY) {
+					cook.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+					level.playSound(null, hook, f.strokes == 0 ? SoundEvents.CHAIN_PLACE : SoundEvents.AXE_STRIP.value(), SoundSource.NEUTRAL, 0.7F,
+						0.8F + random.nextFloat() * 0.2F);
+					level.sendParticles(ParticleTypes.CRIT, hook.getX() + 0.5, hook.getY() - 0.7, hook.getZ() + 0.5, 3, 0.2, 0.3, 0.2, 0.05);
+					if (++f.strokes <= DRESS_STROKES) {
+						return;
+					}
+					if (!KitchenCompat.carry(carcass, cook)) {
+						giveUpCarcass(f, now);
+						return;
+					}
+					f.strokes = 0;
+					f.step = Step.BRING;
+					f.stepAt = now;
+				}
 			}
 			case BRING -> {
 				Entity carcass = f.carcass;

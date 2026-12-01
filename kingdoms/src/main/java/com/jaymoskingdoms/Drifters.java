@@ -314,7 +314,7 @@ public final class Drifters {
 			return InteractionResult.PASS;
 		}
 		VillagerEntityMCA v = (VillagerEntityMCA)entity;
-		int cost = Veterans.price(v);
+		int cost = v.hasAttached(AdventurerClasses.CLASS) ? AdventurerClasses.price(v) : Veterans.price(v);
 		if (!v.isAlive() || !Money.canPay(sp, Money.worth(cost))) {
 			Speech.sayTo(server, v, sp, Component.translatable("speech.jaymoskingdoms.drifter.short", Money.text(sp, Money.worth(cost))), Speech.WHITE);
 			return InteractionResult.SUCCESS;

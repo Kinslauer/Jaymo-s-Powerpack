@@ -429,6 +429,50 @@ final class TownWork {
 		return false;
 	}
 
+	/** How many meals (cooked food, bread, stew) are in the stores about {@code stove}; {@code raw}: and what could be cooked. */
+	static int meals(ServerLevel level, BlockPos stove, boolean raw) {
+		int n = 0;
+		for (Container c : larderOf(level, stove)) {
+			for (int i = 0; i < c.getContainerSize(); i++) {
+				ItemStack s = c.getItem(i);
+				if (Storage.isFood(s) && (raw || !raw(s))) {
+					n += s.getCount();
+				}
+			}
+		}
+		return n;
+	}
+
+	/** One meal out of the stores about {@code stove}, or empty. */
+	static ItemStack serve(ServerLevel level, BlockPos stove) {
+		for (Container c : larderOf(level, stove)) {
+			for (int i = 0; i < c.getContainerSize(); i++) {
+				ItemStack s = c.getItem(i);
+				if (Storage.isFood(s) && !raw(s)) {
+					ItemStack one = c.removeItem(i, 1);
+					c.setChanged();
+					return one;
+				}
+			}
+		}
+		return ItemStack.EMPTY;
+	}
+
+	private static List<Container> larderOf(ServerLevel level, BlockPos stove) {
+		Faction f = realm(level, stove);
+		return f == null ? stores(level, stove) : Storage.loaded(level, f) ? Storage.containers(level, f) : List.of();
+	}
+
+	/** Meat, fish and the like that goes through the kitchen first. */
+	private static boolean raw(ItemStack s) {
+		for (Make m : CHEF) {
+			if (s.is(m.in())) {
+				return true;
+			}
+		}
+		return s.is(Items.ROTTEN_FLESH) || s.is(Items.SPIDER_EYE) || s.is(Items.POISONOUS_POTATO);
+	}
+
 	/** There's something a cook could cook in the stores about {@code stove}. */
 	static boolean larder(ServerLevel level, BlockPos stove) {
 		Faction f = realm(level, stove);

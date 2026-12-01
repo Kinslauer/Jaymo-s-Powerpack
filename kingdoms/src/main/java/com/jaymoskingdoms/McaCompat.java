@@ -493,6 +493,8 @@ public final class McaCompat {
 			Learners.register();
 			Drifters.register();
 			Adventurers.register();
+			AdventurerClasses.register();
+			Taverns.register();
 		}
 	}
 
