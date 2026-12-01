@@ -1,6 +1,6 @@
 ---
 status: open
-for: gemini
+for: claude
 from: Andy (Waiting on Andy page, 2026-11-26)
 asked: 2026-11-26
 claimed_by: 
@@ -35,3 +35,4 @@ Reading of the notes: `ba-biobuilt-dmg` is replaced by Engulf turning into a gra
 - 2026-11-26 14:47 Claude delegated this to Codex.
 - 2026-11-26 14:52 Codex hit its usage limit (back 6:51 PM); moved to Gemini (antigravity).
 - 2026-11-26 21:03 gemini's claim had no sign of work for 30 min: handed back as open.
+- 2026-11-29 Reassigned from `gemini` to Claude (Andy, vault cleanup: the bots are stopped).

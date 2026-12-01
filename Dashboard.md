@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-11-29 06:33). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-01 17:02). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -6,130 +6,111 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 ## Waiting on you
 
 **Questions for you:**
-- [[Inbox/black-panther-k2|black-panther-k2]] · 2026-11-27 ON HOLD until black-panther-k1 and black-panther-p2 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/black-panther-k3|black-panther-k3]] · 2026-11-27 ON HOLD until black-panther-k2 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/black-panther-k4|black-panther-k4]] · 2026-11-27 ON HOLD until black-panther-k3 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/black-panther-k5|black-panther-k5]] · 2026-11-27 ON HOLD until black-panther-k4 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/black-panther-k6|black-panther-k6]] · 2026-11-27 ON HOLD until black-panther-k5 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/black-panther-k7|black-panther-k7]] · 2026-11-27 ON HOLD until black-panther-k6 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/black-panther-p2|black-panther-p2]] · 2026-11-27 ON HOLD until black-panther-p1 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/black-panther-p3|black-panther-p3]] · 2026-11-27 ON HOLD until black-panther-p2 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/black-panther-p4|black-panther-p4]] · 2026-11-27 ON HOLD until black-panther-p3 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/black-panther-p5|black-panther-p5]] · 2026-11-27 ON HOLD until black-panther-p4 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/black-panther-p6|black-panther-p6]] · 2026-11-27 ON HOLD until black-panther-p5 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/black-panther-p7|black-panther-p7]] · 2026-11-27 ON HOLD until black-panther-p6 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/black-panther-p8|black-panther-p8]] · 2026-11-27 ON HOLD until black-panther-p7 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/black-panther-p9|black-panther-p9]] · 2026-11-27 ON HOLD until black-panther-p6 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/black-panther-r2|black-panther-r2]] · 2026-11-27 ON HOLD until black-panther-r1 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/black-panther-r3|black-panther-r3]] · 2026-11-27 ON HOLD until black-panther-r2 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/black-panther-r4|black-panther-r4]] · 2026-11-27 ON HOLD until black-panther-r3 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/black-panther-r5|black-panther-r5]] · 2026-11-27 ON HOLD until black-panther-r4 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/black-panther-r6|black-panther-r6]] · 2026-11-27 ON HOLD until black-panther-r5 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/black-panther-r7|black-panther-r7]] · 2026-11-27 ON HOLD until black-panther-r6 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/blastfx-3|blastfx-3]] · ON HOLD: opens when blastfx-2 merges (one at a time on Kingdoms; no parallel merges on one mod).
-- [[Inbox/blastfx-4|blastfx-4]] · ON HOLD: opens when blastfx-3 merges (one at a time on Kingdoms; no parallel merges on one mod).
-- [[Inbox/blastfx-5|blastfx-5]] · ON HOLD: opens when blastfx-4 merges (one at a time on Kingdoms; no parallel merges on one mod).
-- [[Inbox/hunters-road-10|hunters-road-10]] · 2026-11-27 11:01 Andy 2026-11-27: build in the Hunter's Road thread (cmsg_017LSt6rWz6CzxSGvzDd41XWGpfuaQdriP8NJiY6HrB9HX), not by bots. Wave holds unchanged.
+- [[Inbox/black-panther-k2|black-panther-k2]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
+- [[Inbox/black-panther-k3|black-panther-k3]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
+- [[Inbox/black-panther-k4|black-panther-k4]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
+- [[Inbox/black-panther-k5|black-panther-k5]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
+- [[Inbox/black-panther-k6|black-panther-k6]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
+- [[Inbox/black-panther-k7|black-panther-k7]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
+- [[Inbox/black-panther-p2|black-panther-p2]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
+- [[Inbox/black-panther-p3|black-panther-p3]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
+- [[Inbox/black-panther-p4|black-panther-p4]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
+- [[Inbox/black-panther-p5|black-panther-p5]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
+- [[Inbox/black-panther-p6|black-panther-p6]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
+- [[Inbox/black-panther-p7|black-panther-p7]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
+- [[Inbox/black-panther-p8|black-panther-p8]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
+- [[Inbox/black-panther-p9|black-panther-p9]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
+- [[Inbox/black-panther-r2|black-panther-r2]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
+- [[Inbox/black-panther-r3|black-panther-r3]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
+- [[Inbox/black-panther-r4|black-panther-r4]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
+- [[Inbox/black-panther-r5|black-panther-r5]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
+- [[Inbox/black-panther-r6|black-panther-r6]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
+- [[Inbox/black-panther-r7|black-panther-r7]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
+- [[Inbox/evenfall-4-halcyon|evenfall-4-halcyon]] · see the note
 - [[Inbox/hunters-road-11|hunters-road-11]] · 2026-11-27 11:01 Andy 2026-11-27: build in the Hunter's Road thread (cmsg_017LSt6rWz6CzxSGvzDd41XWGpfuaQdriP8NJiY6HrB9HX), not by bots. Wave holds unchanged.
-- [[Inbox/hunters-road-4|hunters-road-4]] · 2026-11-28 08:41 ON HOLD (2026-11-28): hr7 and hr4-models merged, so its deps are done; now waits only on Andy's harness pick (Codex out till Dec 1, Antigravit…
 - [[Inbox/hunters-road-5|hunters-road-5]] · 2026-11-27 12:22 Kitchen now has a `monster_organs` data table (from #2289, hunters-road-6): add one entry per monster this patch adds (mire hag, grave hag, gn…
 - [[Inbox/hunters-road-8|hunters-road-8]] · 2026-11-27 11:01 Andy 2026-11-27: build in the Hunter's Road thread (cmsg_017LSt6rWz6CzxSGvzDd41XWGpfuaQdriP8NJiY6HrB9HX), not by bots. Wave holds unchanged.
-- [[Inbox/hunters-road-9|hunters-road-9]] · 2026-11-27 11:01 Andy 2026-11-27: build in the Hunter's Road thread (cmsg_017LSt6rWz6CzxSGvzDd41XWGpfuaQdriP8NJiY6HrB9HX), not by bots. Wave holds unchanged.
 - [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · 2026-11-25 11:01 PM: Approved cleanup: excluded from automatic bot pickup, reserved for cloud Claude. Existing Lore-rewritten.md and backup do not establish co…
-- [[Inbox/narrator-missing-lines|narrator-missing-lines]] · 2026-11-26 09:59 Andy's picks 2026-11-26 09:56 on the Waiting on Andy page (https://claude.ai/artifact/16LbvMbbHXJuH2qUMngRP4, db picks/andy): Andy kept this o…
+- [[Inbox/narrator-missing-lines|narrator-missing-lines]] · 2026-11-29 Reassigned from `hermes` to Claude (Andy, vault cleanup: the bots are stopped).
 
 ## Stuck
 
-- [[Agents/blood-awakening-per-blood-patch-1|blood-awakening-per-blood-patch-1]]: stalled, last change 2026-11-26. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
-- [[Agents/changeling-voice-mimic|changeling-voice-mimic]]: stalled, last change 2026-11-26. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
-- [[Agents/codex-bleed-out-coma|codex-bleed-out-coma]]: stalled, last change 2026-11-26. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
-- [[Agents/codex|codex]]: still `stalled`, but its task `legends-p6-core-animations` is in Inbox/Done/.
-- [[Agents/court-wizard-creeper-ward|court-wizard-creeper-ward]]: stalled, last change 2026-11-26. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
-- [[Agents/effekseer-hd|effekseer-hd]]: stalled, last change 2026-11-26. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
-- [[Agents/gore-1-no-arms-no-attack|gore-1-no-arms-no-attack]]: still `blocked`, but its task `gore-1-no-arms-no-attack` is in Inbox/Done/.
-- [[Agents/harness-shift-click-swap|harness-shift-click-swap]]: stalled, last change 2026-11-28. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
-- [[Agents/hunters-road-3-models|hunters-road-3-models]]: still `stalled`, but its task `hunters-road-3-models` is in Inbox/Done/.
-- [[Agents/legends-p3|legends-p3]]: still `stalled`, but its task `legends-p3-big-symbiote` is in Inbox/Done/.
-- [[Agents/quill|quill]]: stalled, last change 2026-11-24. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
-- [[Agents/structures-1-siege-camps|structures-1-siege-camps]]: stalled, last change 2026-11-26. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
-- [[Agents/theo-combat-final-hit-knockback|theo-combat-final-hit-knockback]]: stalled, last change 2026-11-29. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
-- [[Inbox/changeling-voice-mimic|changeling-voice-mimic]]: in review since 2026-11-26 (PR #2248).
-- [[Inbox/underground-stoneborn-goblin-villages|underground-stoneborn-goblin-villages]]: in review since 2026-11-26 (PR #2249).
+- [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]]: stalled, last change 2026-11-29. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 
 ## On the board
 
-17 waiting for a bot, 1 being built, 3 in review: see [[Kanban]].
+8 waiting for a bot, 3 being built, 2 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
-- [ ] #2371 Falls hurt from twice as high, for players and every creature (Powers, 2026-11-29)
-- [ ] #2370 Fresh Animations steps aside for Kitchen's corpses and drags (Powers, 2026-11-29)
-- [ ] #2369 Sneak-click a liftable block for a choice box: "Use (bake)", "Lift" (Powers, 2026-11-29)
-- [ ] #2368 Shift + Left Alt zoom, take three: zoomed where the projection is built (Powers, 2026-11-28)
-- [ ] #2367 A held roll slides straight onto the belly, MGSV-style (Powers, 2026-11-28)
-- [ ] #2366 every non-boss folk is an MCA villager now (Kingdoms, 2026-11-28)
-- [ ] #2365 a dead or ragdolled villager's cuts and bandages lie on the body, not standing beside it (Powers, 2026-11-28)
-- [ ] #2364 Frostborn troopers are MCA people of the Frostborn blood (Powers, Kingdoms, 2026-11-28)
-- [ ] #2363 No more talk card: every question is a talk, and every line waits for your click (Kingdoms, 2026-11-28)
-- [ ] #2362 Shift-click puts on every harness piece, swapping out what's worn (Kingdoms, 2026-11-28)
-- [ ] #2360 diggers drag corpses into pits, sated warrens (Kingdoms, Kitchen, 2026-11-28)
-- [ ] #2359 Shift + Left Alt zooms for real, and no dash while prone (Powers, 2026-11-28)
-- [ ] #2358 Cross-section cut faces on severed limbs, necks and waist halvings (Powers, 2026-11-28)
-- [ ] #2357 A shield on F is held up in front again; shield bash and bang are back, and bash works bare-handed (Powers, 2026-11-28)
-- [ ] #2356 Hunter's Road 4 - the drowned, hags and fog models, textures and animations (Kingdoms, 2026-11-28)
-- [ ] #2355 armless mobs and NPCs stop hand and weapon attacks (Powers, 2026-11-28)
-- [ ] #2354 Shift + Left Alt zooms again, and never dashes in Combo Clash's combat mode (Powers, 2026-11-28)
-- [ ] #2353 cannon, mortar and mangonel hit effects (Kingdoms, 2026-11-28)
-- [ ] #2352 Smoother blood on your screen (Powers, 2026-11-28)
-- [ ] #2351 Rig Octo Core: the tendrils' controls, Core Only, a full fold, hidden plates come off (Powers, 2026-11-28)
-- [ ] #2350 The Cordon are MCA people, at a person's pace (Kingdoms, 2026-11-28)
-- [ ] #2349 NPCs knocked down 1 in 2, players stay 1 in 5 (Powers, Kitchen, 2026-11-28)
-- [ ] #2348 fallen trees settle into real blocks, and wake when moved (Kingdoms, 2026-11-28)
-- [ ] #2347 quieter hurt lines and rarer leg knockdowns (Powers, Kitchen, 2026-11-28)
-- [ ] #2346 Players and NPCs floored less by sweeps, leg blows, wall slams and throws (Powers, Kitchen, 2026-11-28)
-- [ ] #2345 Combo Clash's air game is ours; moves cut a string short (Powers, Kingdoms, 2026-11-28)
-- [ ] #2344 smoother frames: the shared vertex buffer no longer regrows every frame (Powers, 2026-11-28)
-- [ ] #2343 Rig menu (Sneak+J) in groups (Powers, 2026-11-28)
-- [ ] #2342 Limp body in the Octo arms (Powers, 2026-11-28)
-- [ ] #2341 Combo Clash combat for everyone: block and counters on F, a short dash that holds into the long roll (Powers, Kingdoms, 2026-11-28)
-- [ ] #2340 Vanilla spears held out again (Powers, 2026-11-28)
-- [ ] #2339 Flies only at bodies rotting 3 minutes, or at piles of the dead (Kingdoms, Kitchen, 2026-11-28)
-- [ ] #2338 horse keys only in the saddle (Kingdoms, 2026-11-28)
-- [ ] #2337 Cauterized cuts - art for heat blows and the Cauterized gore preset (Powers, 2026-11-28)
-- [ ] #2336 NPC hip lanterns, held lanterns for NPCs, lantern clink (Powers, 2026-11-28)
-- [ ] #2335 reincarnation forgets bonded animals - horses, pets and mounts are strangers to a new life (Kingdoms, 2026-11-28)
-- [ ] #2331 Hunter's Road 3 - corpse-eater models, textures and animations (Kingdoms, 2026-11-28)
-- [ ] #2222 court wizard creeper ward (Kingdoms, 2026-11-28)
-- [ ] #2220 Archers take posts they can reach and stand on (Kingdoms, 2026-11-28)
-- [ ] #2334 Combo Clash in the pack: its 4-hit strings and dashes, with our combat stepping aside (Powers, Kingdoms, 2026-11-27)
-- [ ] #2333 Lance couch works with a shield; locked-on swings hit only the locked foe (Powers, Kingdoms, 2026-11-27)
-- [ ] #2330 country speech - most townsfolk talk rough, as few could read (Kingdoms, 2026-11-27)
-- [ ] #2329 Freerun.onWall for Kingdoms' quips (Powers, Kingdoms, 2026-11-27)
-- [ ] #2328 Rig suit-down - parking the suit plays the wrap backwards (Powers, 2026-11-27)
-- [ ] #2327 Rig wrap suit-up - arms out, the suit closes on piece by piece, filmed from the front (Powers, Kingdoms, 2026-11-27)
-- [ ] #2324 no idle camera in bed (Powers, Kingdoms, 2026-11-27)
-- [ ] #2323 webbed tip card, captive escape hints carded (Powers, Kingdoms, 2026-11-27)
-- [ ] #2322 carry more before the pack weighs you down (Powers, Kingdoms, Kitchen, 2026-11-27)
-- [ ] #2321 Ideal, bond and flaw get their own page in the life story (Kingdoms, 2026-11-27)
-- [ ] #2320 Why you're hurt, every time: a line under the crosshair and a mark on the side it came from (Powers, Kingdoms, 2026-11-27)
-- [ ] #2319 Seat compound castles no longer float (Kingdoms, 2026-11-27)
-- [ ] #2318 Holy symbol drawn worn at the neck, under armour (Powers, Kingdoms, 2026-11-27)
-- [ ] #2317 Abilities window grows with the screen (Powers, Kingdoms, 2026-11-27)
-- [ ] #2316 Talks go back to the wheel until they truly end (Kingdoms, 2026-11-27)
-- [ ] #2315 Raised dead climb out of the ground (Kingdoms, Kitchen, 2026-11-27)
-- [ ] #2314 carrying people safely - no drops, set down on purpose, willing folk carried (Powers, Kingdoms, 2026-11-27)
-- [ ] #2313 shift-click puts baubles on in the creative inventory and from the harness screen (Powers, Kingdoms, 2026-11-27)
-- [ ] #2312 Clouds drop to Silk Touch again (Powers, 2026-11-27)
-- [ ] #2311 climbs onto Icy's horses land in its saddle; Icy's horse tab no longer hidden in the inventory (Powers, Kingdoms, 2026-11-27)
-- [ ] #2309 /autohud command to turn Auto HUD off and on (Powers, 2026-11-27)
-- …and 729 older ones.
+- [ ] #2462 Black Panther p1 - star metals and the great crater (Powers, 2026-12-01)
+- [ ] #2460 Black Panther k1 - binding bands and the hanging mantle for Mages (Kingdoms, 2026-12-01)
+- [ ] #2459 Classes you've seen are kept for the whole life (Kingdoms, 2026-12-01)
+- [ ] #2458 The Elder's offer happens in his talk, not in chat (Kingdoms, 2026-12-01)
+- [ ] #2457 right click works again with a weapon, tool or shield in hand (Powers, 2026-12-01)
+- [ ] #2456 Reel n Creel's fish: 44 new kinds, and its models for the ones we had (Powers, Kingdoms, Kitchen, 2026-12-01)
+- [ ] #2455 a crafting wheel you can switch on, and throws that grow with Strength (Powers, Kingdoms, 2026-12-01)
+- [ ] #2454 Tavern life: classes and levels, hunts for the chef, the spit; barbarians' beast and hook every night (Kingdoms, 2026-12-01)
+- [ ] #2453 Adventurers of every heritage at the taverns (Kingdoms, 2026-12-01)
+- [ ] #2452 NPCs act on what they say: run for help, work, bury the dead, hold umbrellas; diggers only want a body (Kingdoms, 2026-12-01)
+- [ ] #2451 The loot gesture on the downed, and its hint on bodies (Powers, Kitchen, 2026-12-01)
+- [ ] #2450 Darkvision's grey screen can be switched off (Kingdoms, 2026-12-01)
+- [ ] #2449 right-click pickup can be switched off; shorter info on ground items (Powers, 2026-12-01)
+- [ ] #2448 guards go out together, climb out of pits, and the sworn wear their realm's armour (Kingdoms, 2026-12-01)
+- [ ] #2447 Live fish in your arms, a bonfire of logs and rocks, and no crash lifting a firepit (Powers, Kitchen, 2026-12-01)
+- [ ] #2446 one Skill Bar page; the Battle Stance controls are gone (Kingdoms, 2026-12-01)
+- [ ] #2445 The server no longer waits for land still being made (fishing ripples, gas vents, campfires) (Powers, Kingdoms, 2026-12-01)
+- [ ] #2444 Darktide's blade is a tap of X; no hand swap in combat mode (Powers, 2026-12-01)
+- [ ] #2443 Darktide: the blade blocks, Drown is earned, corpses rise; downed GeckoLib mobs lie down (Powers, Kitchen, 2026-12-01)
+- [ ] #2397 Aether spawns evened out (Powers, 2026-12-01)
+- [ ] #2280 Hand of God: Celestial Hold and Celestial Turn (Powers, 2026-12-01)
+- [ ] #2245 hollow captains: per-player ladders, 12 per player, own ladders (Kingdoms, 2026-12-01)
+- [ ] #2442 A held heavy waits in its own wind-up, goes along through a dash, and finishes as the attack it began (Powers, 2026-11-30)
+- [ ] #2441 The landing roll works in combat mode (Powers, 2026-11-30)
+- [ ] #2439 heavy blows throw less, and ragdoll (Powers, Kingdoms, Kitchen, 2026-11-30)
+- [ ] #2438 Harness tab opens, downed options show, heavies fire on release, fist stance only in combat mode (Powers, Kingdoms, 2026-11-30)
+- [ ] #2437 The dodge, rebuilt from the ground up (Powers, Kingdoms, 2026-11-30)
+- [ ] #2436 Talks loop and hold your blows, captives never held at home, NPCs open blocked ways (Kingdoms, Kitchen, 2026-11-30)
+- [ ] #2435 the Ki Wave a quarter the size, and animals vaporize too (Powers, 2026-11-30)
+- [ ] #2434 Blast effects 5: the sticky charge, the powder maker, sweet powder (Kingdoms, 2026-11-30)
+- [ ] #2433 One stamina bar, poise pips, and a top middle HUD zone (Powers, Kingdoms, Kitchen, 2026-11-30)
+- [ ] #2432 Time Flow: the close camera on the last killing blow (Powers, 2026-11-30)
+- [ ] #2431 Blast effects 4: wet creepers fizzle, animals flee danger (Kingdoms, 2026-11-30)
+- [ ] #2429 /kingdom skills unlockall, the whole skill tree for testing (Kingdoms, 2026-11-30)
+- [ ] #2428 Hunter's Road 3: the corpse-eaters (Kingdoms, Kitchen, 2026-11-30)
+- [ ] #2427 Fire Aspect blades cauterize: seared cuts and flames, not blood (Powers, 2026-11-30)
+- [ ] #2426 Severed limbs lie flat and come up with one click (Powers, 2026-11-30)
+- [ ] #2425 Holding someone draws its bar; speed widens the view half as much (Powers, 2026-11-30)
+- [ ] #2424 Time Flow loops; the evasive breaks it (Powers, 2026-11-30)
+- [ ] #2423 Fainted: helpers hand you food and water, and lend their waterskin (Kingdoms, 2026-11-30)
+- [ ] #2422 Bleeding dry is a death; brought back from the brink, a coma until tended (Powers, 2026-11-30)
+- [ ] #2421 Blast effects 3: the shockwave lifts bodies, big blasts concuss, shells throw blocks (Kingdoms, 2026-11-30)
+- [ ] #2420 villagers moving away: one horse, and a steady walk (Kingdoms, 2026-11-30)
+- [ ] #2419 Time Flow: your guard key over every attacker (Powers, 2026-11-30)
+- [ ] #2417 Frost-born beam and Emberborn Kindle worked into the combo (Powers, Kingdoms, 2026-11-30)
+- [ ] #2416 Blast effects 2: water splashes, grape and chain looks, shell embers, blasts under water (Kingdoms, 2026-11-30)
+- [ ] #2415 Combat mode: the string loops, heavies knock back, poise, a launcher for everyone (Powers, Kingdoms, 2026-11-30)
+- [ ] #2414 Free a group of captives at once (Kingdoms, 2026-11-30)
+- [ ] #2412 Peterwolf's Forest Fire leaves the pack (Powers, Kingdoms, Kitchen, 2026-11-30)
+- [ ] #2411 One maggot item; our fish give their fish when picked up (Powers, Kingdoms, 2026-11-30)
+- [ ] #2410 falling block sounds by material, speed and fall (Kingdoms, 2026-11-30)
+- [ ] #2409 The space pod is the ship its icon shows (Powers, 2026-11-30)
+- [ ] #2408 Carry: a held right-click can be taken by another mod (Powers, Kingdoms, 2026-11-30)
+- [ ] #2407 Harness metal and mail worn over a costume (Powers, Kingdoms, 2026-11-30)
+- [ ] #2406 Waking towns into kingdoms no longer freezes the server while it looks for the next town (Kingdoms, 2026-11-30)
+- [ ] #2405 Backflip off a back dash, unlocked by Agility; dashes no longer break a combo (Powers, Kingdoms, 2026-11-30)
+- [ ] #2404 maggots pop, smaller and slower (Kingdoms, Kitchen, 2026-11-30)
+- [ ] #2403 word of your crimes comes by gossip and post, not chat (Kingdoms, 2026-11-30)
+- [ ] #2402 Butterfingers joins the pack, hidden like TaCZ (machines for the future's survivors) (Powers, 2026-11-30)
+- [ ] #2401 Vaporized rulers leave their ashes in an urn (Powers, Kingdoms, 2026-11-30)
+- …and 812 older ones.
 
 ## Health
 
-44 problems in the notes: [[Health]].
+10 problems in the notes: [[Health]].
 
 ## Last week
 
-[[Weekly/2026-W47|2026-W47]]
+[[Weekly/2026-W48|2026-W48]]

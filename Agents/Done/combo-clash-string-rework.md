@@ -3,7 +3,7 @@ status: done
 task: combo-clash-string-rework
 branch: claude/combo-clash-string-rework (worktree E:/wt/combo-string)
 with:
-pr: 2373 (part 1); part 2 (the other seven move sets) not started
+pr: 2373 (part 1; closed 2026-11-29, landed in #2375 with part 2)
 mods: powers
 versions: powers 0.28.67
 started: 2026-11-29

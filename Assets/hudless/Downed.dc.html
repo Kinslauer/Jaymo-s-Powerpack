@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Downed by people</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;family=Space+Grotesk:wght@500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#9fc3ff}a:hover{color:#cfe0ff}
+</style>
+</helmet>
+<div style="width: 1280px; height: 900px; box-sizing: border-box; padding: 40px 64px; background: #121417; color: #e8e6e1; font-family: Inter, sans-serif; display: flex; flex-direction: column; gap: 20px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 32px">Downed by people: one screen, one choice</h2>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="position: relative; height: 250px; border-radius: 8px; overflow: hidden; background: #22261f; box-shadow: inset 0 0 120px 50px rgba(0,0,0,0.85)">
+<div style="position: absolute; left: 150px; top: 40px; width: 60px; height: 130px; background: #3a3e45; border-radius: 6px"></div>
+<div style="position: absolute; left: 0; right: 0; bottom: 30px; text-align: center; font-size: 14px; color: #e8e6e1">You're down. Hold Sneak to give up.</div>
+</div>
+<div style="font-size: 14px; line-height: 1.5; color: #c9c6be"><b style="color: #e8e6e1">1 · Down.</b> Grey, dark edges, heartbeat. One line, gone after 3 s (Sneak brings it back). No tip card, no Jade, no greet or busy prompts, no chat lines. (Prompts while down: fixed on this branch.)</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="position: relative; height: 250px; border-radius: 8px; overflow: hidden; background: #22261f; box-shadow: inset 0 0 120px 50px rgba(0,0,0,0.85)">
+<div style="position: absolute; left: 130px; top: 30px; width: 90px; height: 160px; background: #3a3e45; border-radius: 6px"></div>
+<div style="position: absolute; left: 40px; right: 40px; top: 18px; padding: 6px 10px; background: rgba(0,0,0,0.6); border-radius: 4px; font-size: 13px; font-style: italic; color: #d8d2c4">"Hold still. The Mantle wants what's in you."</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 30px; text-align: center; font-size: 14px; color: #e8e6e1">Right click · Plead</div>
+</div>
+<div style="font-size: 14px; line-height: 1.5; color: #c9c6be"><b style="color: #e8e6e1">2 · They stand over you.</b> Whoever downed you says why (taking you, finishing you, or leaving you), in their own tongue if foreign, with your understanding as today. One prompt: Plead. It opens a short talk to make your case, or ask what they want.</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="position: relative; height: 250px; border-radius: 8px; overflow: hidden; background: #1a1d19; box-shadow: inset 0 0 120px 60px rgba(0,0,0,0.9)">
+<div style="position: absolute; left: 60px; right: 60px; top: 110px; height: 8px; background: #6b5a3e; border-radius: 4px"></div>
+<div style="position: absolute; left: 0; right: 0; bottom: 30px; text-align: center; font-size: 14px; color: #e8e6e1">Hogtied. Carried off.</div>
+</div>
+<div style="font-size: 14px; line-height: 1.5; color: #c9c6be"><b style="color: #e8e6e1">3 · Taken.</b> Cultists who want you alive hogtie you (the lasso's pose) and carry you to a lair nearby. The screen bobs with their steps; a struggle key shows only when it can work. What waits at the lair needs your call (right).</div>
+</div>
+</div>
+<div style="background: #1b1e22; border: 1px solid #2c3036; border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.55; color: #c9c6be">
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 700; color: #e8e6e1">Needs your call before it's built</div>
+<div><b style="color: #e8e6e1">Whose cultists are they?</b> MCA's cultist trade has no place in Lore.md yet. Nearest fits: the Unseeing (a feral cult already in the lore) or a new sect. Power-removal rites need a reason in the lore: who takes powers, and where they go.</div>
+<div><b style="color: #e8e6e1">What the rite does.</b> Takes one power for good, seals it until you break the seal, or takes it unless you escape or are rescued in time.</div>
+<div><b style="color: #e8e6e1">The lair.</b> A new structure, or reuse an existing captive camp (Captives, TakenAlive) dressed for the cult.</div>
+<div><b style="color: #e8e6e1">Plead.</b> A new short talk, or Questioning turned round (you're the one on the ground).</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
