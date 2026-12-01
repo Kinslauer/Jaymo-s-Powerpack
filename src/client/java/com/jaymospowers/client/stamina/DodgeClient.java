@@ -139,6 +139,7 @@ public final class DodgeClient {
 		// one press, one move: the key going down (or a tap quicker than a tick), never its repeats while held;
 		// (0.20.74) Sneak + Alt is the zoom (SneakZoom), not a dodge
 		// (Andy, 2026-11-26) with a fishing line out, Alt is the zoom alone (SneakZoom): no dash, roll or dive to drop the cast
+		// (Andy, 2026-12-01) and none while zoomed in by anything: a spyglass, a gun's sights, the scan lens (SneakZoom#zoomed)
 		boolean wanted = (down || clicked) && !keyWasDown && !com.jaymospowers.client.SneakZoom.ownsAlt();
 		keyWasDown = down;
 		if (wanted && com.jaymospowers.client.CrawlTaps.rollUp(player)) {
@@ -310,7 +311,8 @@ public final class DodgeClient {
 	 * roll still held as it comes onto its feet on down into prone, sliding on along its way ({@code ProneTransition}'s slide).
 	 */
 	private static void tickGround(LocalPlayer player, boolean down) {
-		if (!down) {
+		if (!down || com.jaymospowers.client.SneakZoom.zoomed(player)) {
+			// a dash zoomed into midway (Shift joined a held Alt, a sight raised) doesn't go on into the roll
 			holding = false;
 		}
 		if (start == Long.MIN_VALUE) {
@@ -445,6 +447,12 @@ public final class DodgeClient {
 
 	/** {@code landing}: a landing roll, which goes forward when no movement key is held. */
 	private static void tryDodge(LocalPlayer player, boolean landing) {
+		if (com.jaymospowers.client.SneakZoom.zoomed(player)) {
+			// (Andy, 2026-12-01: "dash should not fire when zoomed") a press kept for the cooldown's end, or a roll as you
+			// land, goes nowhere while zoomed in
+			buffered = false;
+			return;
+		}
 		if (cooldown > 0 && cooldown <= BUFFER && !landing) {
 			buffered = true;
 			return;
