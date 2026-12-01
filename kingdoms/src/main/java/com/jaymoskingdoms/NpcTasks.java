@@ -120,7 +120,7 @@ public final class NpcTasks {
 		if (SmithMending.working(v)) {
 			return "mending";
 		}
-		if (KitchenCompat.butchering(v)) {
+		if (KitchenCompat.butchering(v) || Slaughter.busy(v)) {
 			return "butchering";
 		}
 		if (WorkScenes.working(v)) {

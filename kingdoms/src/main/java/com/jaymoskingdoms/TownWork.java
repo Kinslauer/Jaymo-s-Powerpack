@@ -98,6 +98,10 @@ final class TownWork {
 	private static final Make[] CLERIC = {Make.of(Items.GLASS, 3, Items.GLASS_BOTTLE, 3, 1), new Make(Items.SAND, 8, Items.COAL, 1, Items.GLASS, 8, 16, 1),
 		Make.of(Items.BONE, 1, Items.BONE_MEAL, 3, 2)};
 	private static final Make[] BAKE = {new Make(Items.WHEAT, 3, null, 0, Items.BREAD, 1, 12, 4)};
+	private static final Make[] CHEF = {Make.of(Items.BEEF, 1, Items.COOKED_BEEF, 1, 4), Make.of(Items.PORKCHOP, 1, Items.COOKED_PORKCHOP, 1, 4),
+		Make.of(Items.MUTTON, 1, Items.COOKED_MUTTON, 1, 4), Make.of(Items.CHICKEN, 1, Items.COOKED_CHICKEN, 1, 4),
+		Make.of(Items.RABBIT, 1, Items.COOKED_RABBIT, 1, 4), Make.of(Items.COD, 1, Items.COOKED_COD, 1, 4), Make.of(Items.SALMON, 1, Items.COOKED_SALMON, 1, 4),
+		Make.of(Items.POTATO, 1, Items.BAKED_POTATO, 1, 6), Make.of(Items.WHEAT, 3, Items.BREAD, 1, 4), Make.of(Items.KELP, 1, Items.DRIED_KELP, 1, 6)};
 	/** A trade another mod adds, that we know nothing of: the town's common work. */
 	private static final Make[] ANY = {new Make(Items.GRAVEL, 4, null, 0, Items.FLINT, 1, 0, 1), Make.of(Items.BONE, 1, Items.BONE_MEAL, 3, 2),
 		new Make(Items.SAND, 8, Items.COAL, 1, Items.GLASS, 8, 16, 1)};
@@ -105,7 +109,12 @@ final class TownWork {
 	private static final class State {
 		long next;
 		boolean worked;
+		/** What the batch was made of, and what it made (to be seen on the board and the stove), or null. */
+		Item @Nullable [] dish;
 	}
+
+	/** What the batch being made now is of and makes ({@link #note}). */
+	private static Item @Nullable [] noted;
 
 	private static final Map<UUID, State> STATES = new HashMap<>();
 
@@ -128,12 +137,36 @@ final class TownWork {
 	 * takes. Makes the next when that's up. False with nothing to work on.
 	 */
 	static boolean working(ServerLevel level, Villager v, Holder<VillagerProfession> trade, BlockPos site) {
+		return working(level, v, trade, site, false);
+	}
+
+	/** As {@link #working}, a cook at {@code kitchen}. */
+	static boolean cooking(ServerLevel level, Villager v, BlockPos kitchen) {
+		return working(level, v, v.getVillagerData().profession(), kitchen, true);
+	}
+
+	/** {@code in} was made into {@code out} in the batch being made. */
+	static void note(Item in, Item out) {
+		if (noted == null) {
+			noted = new Item[] {in, out};
+		}
+	}
+
+	/** What {@code v} is working on: the raw goods and what they become, or null if nobody said. */
+	static Item @Nullable [] dish(Villager v) {
+		State s = STATES.get(v.getUUID());
+		return s == null ? null : s.dish;
+	}
+
+	private static boolean working(ServerLevel level, Villager v, Holder<VillagerProfession> trade, BlockPos site, boolean cook) {
 		long now = level.getGameTime();
 		State s = STATES.computeIfAbsent(v.getUUID(), id -> new State());
 		if (now < s.next && s.next - now <= BATCH) {
 			return s.worked;
 		}
-		s.worked = batch(level, v, trade, site);
+		noted = null;
+		s.worked = batch(level, v, trade, site, cook);
+		s.dish = noted;
 		s.next = now + (s.worked ? BATCH : LOOK_AGAIN);
 		if (s.worked) {
 			level.sendParticles(ParticleTypes.HAPPY_VILLAGER, v.getX(), v.getY() + 2.1, v.getZ(), 3, 0.2, 0.1, 0.2, 0.0);
@@ -141,12 +174,12 @@ final class TownWork {
 		return s.worked;
 	}
 
-	private static @Nullable Faction realm(ServerLevel level, BlockPos at) {
+	static @Nullable Faction realm(ServerLevel level, BlockPos at) {
 		Faction f = level == Factions.level(level.getServer()) ? Factions.around(level.getServer(), level, at, Economy.POPULATION_RANGE) : null;
 		return f == null || f.fallen() ? null : f;
 	}
 
-	private static boolean batch(ServerLevel level, Villager v, Holder<VillagerProfession> trade, BlockPos site) {
+	private static boolean batch(ServerLevel level, Villager v, Holder<VillagerProfession> trade, BlockPos site, boolean cook) {
 		Faction f = realm(level, site);
 		List<Container> stores;
 		if (f != null) {
@@ -158,7 +191,8 @@ final class TownWork {
 			stores = stores(level, site);
 		}
 		long before = worth(level.getServer(), stores);
-		boolean made = f != null && Jobs.batch(level, f, v, trade) || craft(level, v, trade, site, stores, f);
+		boolean made = cook ? f != null ? Meals.batch(level, f, level.getRandom()) : make(stores, CHEF)
+			: f != null && Jobs.batch(level, f, v, trade) || craft(level, v, trade, site, stores, f);
 		if (made) {
 			added(level, f, site, worth(level.getServer(), stores) - before);
 		}
@@ -327,6 +361,7 @@ final class TownWork {
 			if (m.in2() != null) {
 				take(stores, m.in2(), m.n2() * times);
 			}
+			note(m.in(), m.out());
 			for (int left = m.m() * times; left > 0;) {
 				int n = Math.min(left, m.out().getDefaultMaxStackSize());
 				put(stores, new ItemStack(m.out(), n));
@@ -392,6 +427,28 @@ final class TownWork {
 			}
 		}
 		return false;
+	}
+
+	/** There's something a cook could cook in the stores about {@code stove}. */
+	static boolean larder(ServerLevel level, BlockPos stove) {
+		Faction f = realm(level, stove);
+		List<Container> stores = f == null ? stores(level, stove) : Storage.containers(level, f);
+		for (Make m : CHEF) {
+			if (count(stores, m.in()) >= m.n()) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** {@code stack} brought in to {@code site}'s stores: what didn't fit. Its worth is the town's. */
+	static ItemStack bring(ServerLevel level, BlockPos site, ItemStack stack) {
+		Faction f = realm(level, site);
+		ItemStack left = put(f != null ? Storage.containers(level, f) : storesFor(level, site, stores(level, site), null), stack);
+		added(level, f, site, Economy.worth(level.getServer(), stack.getItem()) * (stack.getCount() - left.getCount()));
+		// (there's meat now: no waiting to look again)
+		STATES.values().removeIf(s -> !s.worked);
+		return left;
 	}
 
 	// ---- what comes of it --------------------------------------------------------------------------------------------

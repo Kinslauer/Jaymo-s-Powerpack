@@ -288,6 +288,7 @@ final class Jobs {
 		if (taken.isEmpty()) {
 			return false;
 		}
+		TownWork.note(from, to);
 		int left = Storage.put(level, f, to, taken.getCount());
 		if (left > 0) {
 			Storage.put(level, f, from, left);

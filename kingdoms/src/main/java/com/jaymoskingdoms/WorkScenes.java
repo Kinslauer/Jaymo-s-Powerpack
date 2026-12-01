@@ -80,6 +80,8 @@ final class WorkScenes {
 	static final double WATCHED = 48.0;
 	/** One this near their workplace (blocks) and at nothing else in working hours is sent to it. */
 	static final double TO_WORK = 64.0;
+	/** How often an idle villager may take on a kitchen (ticks; {@link Kitchens}). */
+	static final int HIRE_EVERY = 200;
 	/** Starting work this near the workstation; the forge's furnace, anvil and water this near it. */
 	static final double START_AT = Jobs.AT_SITE + 1.0;
 	static final int FORGE_REACH = 6;
@@ -145,12 +147,6 @@ final class WorkScenes {
 	private static final Map<BlockPos, List<Plate>> PLATED = new HashMap<>();
 	private static final Set<UUID> LIVE_PLATES = new HashSet<>();
 
-	/** The raw food a cook works and what it becomes, the first the storehouse has. */
-	private static final Item[][] DISHES = {
-		{Items.BEEF, Items.COOKED_BEEF}, {Items.PORKCHOP, Items.COOKED_PORKCHOP}, {Items.MUTTON, Items.COOKED_MUTTON},
-		{Items.CHICKEN, Items.COOKED_CHICKEN}, {Items.RABBIT, Items.COOKED_RABBIT}, {Items.COD, Items.COOKED_COD},
-		{Items.SALMON, Items.COOKED_SALMON}, {Items.POTATO, Items.BAKED_POTATO}, {Items.WHEAT, Items.BREAD}};
-
 	private WorkScenes() {
 	}
 
@@ -202,18 +198,34 @@ final class WorkScenes {
 		long t = Royals.timeOfDay(level);
 		boolean hours = t >= Jobs.WORK_FROM && t < Jobs.WORK_TO;
 		if (hours) {
-			// Andy (2026-12-01): "I havent seen a single butcher or blacksmith working": only a realm's own in the overworld, and
+			// (a cook's hours are their own, longer: below) Andy (2026-12-01): "I havent seen a single butcher or blacksmith working": only a realm's own in the overworld, and
 			// only the game's trades, had anything to show. Everyone with a workplace near a player now, wherever they live
 			for (ServerLevel world : server.getAllLevels()) {
 				Set<UUID> seen = new HashSet<>();
 				for (net.minecraft.server.level.ServerPlayer player : world.players()) {
 					for (Villager v : world.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(WATCHED),
-						v -> v.isAlive() && !v.isBaby() && !Visitors.is(v) && !Envoys.is(v))) {
+						v -> v.isAlive() && !v.isBaby() && (!Visitors.is(v) && !Envoys.is(v) || Meals.cook(v)))) {
 						Holder<VillagerProfession> trade = v.getVillagerData().profession();
 						// (the cook's scene is the kitchen's, from Meals; a guard's work is no workbench)
+						if (now % HIRE_EVERY == 0) {
+							Kitchens.hire(world, v, now);
+						}
 						if (seen.add(v.getUUID()) && trade.value() != Professions.COOK && !trade.is(VillagerProfession.NONE)
 							&& !trade.is(VillagerProfession.NITWIT) && !Downed.isGuard(v)) {
 							work(world, v, trade, now);
+						}
+					}
+				}
+			}
+		}
+		// cooks, wherever there's a stove (a realm's eateries' are Meals')
+		if (t >= Meals.COOK_FROM && t < Meals.COOK_TO) {
+			for (ServerLevel world : server.getAllLevels()) {
+				Set<UUID> seen = new HashSet<>();
+				for (net.minecraft.server.level.ServerPlayer player : world.players()) {
+					for (Villager v : world.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(WATCHED), v -> v.isAlive() && !v.isBaby() && Meals.cook(v))) {
+						if (seen.add(v.getUUID()) && free(v)) {
+							Kitchens.cook(world, v, now);
 						}
 					}
 				}
@@ -277,6 +289,11 @@ final class WorkScenes {
 			return;
 		}
 		BlockPos site = held.get().pos();
+		// (a butcher with no meat is out at the herd for some: Slaughter)
+		if (trade.is(VillagerProfession.BUTCHER) && (Slaughter.busy(v) || TownWork.nothingToDo(v)) && !KitchenCompat.butchering(v)
+			&& (Slaughter.busy(v) || v.position().distanceToSqr(Vec3.atCenterOf(site)) < TO_WORK * TO_WORK) && Slaughter.step(level, v, site, now)) {
+			return;
+		}
 		double far = s == null ? START_AT : FORGE_REACH + 2.0;
 		if (v.position().distanceToSqr(Vec3.atCenterOf(site)) > far * far) {
 			// (dawdling in working hours: off to work, unless they've somewhere to be already)
@@ -290,13 +307,15 @@ final class WorkScenes {
 		if (!TownWork.working(level, v, trade, site)) {
 			return;
 		}
+		if (trade.is(VillagerProfession.BUTCHER)) {
+			// the meat cut up on the block, smoked, and set out
+			cook(level, v, site, trade, now);
+			return;
+		}
 		if (s == null) {
 			s = begin(level, v, trade, site, now);
 			SCENES.put(v.getUUID(), s);
 			hold(v, s, EquipmentSlot.MAINHAND, tool(trade));
-			if (trade.is(VillagerProfession.BUTCHER)) {
-				hold(v, s, EquipmentSlot.OFFHAND, Items.BEEF);
-			}
 		}
 		s.touched = now;
 		keepTool(v, s, tool(trade));
@@ -345,9 +364,6 @@ final class WorkScenes {
 			RandomSource random = v.getRandom();
 			s.next = now + STROKE_MIN + random.nextInt(STROKE_MORE);
 			v.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
-			if (v.getVillagerData().profession().is(VillagerProfession.BUTCHER)) {
-				level.playSound(null, s.at, SoundEvents.AXE_STRIP.value(), SoundSource.BLOCKS, 0.5F, 0.7F + random.nextFloat() * 0.2F);
-			}
 			if (random.nextInt(3) == 0) {
 				v.playWorkSound();
 			}
@@ -473,7 +489,7 @@ final class WorkScenes {
 	 * (From {@link Meals#cookAt}, the cook at work by {@code kitchen}, where an eatery's meals are handed over.) The food cut
 	 * up at the counter, cooked at the stove, set out on the counter, and again.
 	 */
-	static boolean cook(ServerLevel level, Faction f, Villager v, BlockPos kitchen, long now) {
+	static boolean cook(ServerLevel level, Villager v, BlockPos kitchen, Holder<VillagerProfession> trade, long now) {
 		if (!watched(level, v)) {
 			return false;
 		}
@@ -484,17 +500,22 @@ final class WorkScenes {
 			if (counter != null && !level.getBlockState(counter.above()).isAir()) {
 				counter = null;
 			}
+			if (counter == null && stove != null && level.getBlockState(stove.above()).isAir()) {
+				// (no board to work on: the top of the stove)
+				counter = stove;
+			}
 			BlockPos first = counter != null ? counter : stove != null ? stove : kitchen;
 			s = new Scene(PREP, first, stand(level, first, v), now);
 			s.stove = stove;
 			s.counter = counter;
 			SCENES.put(v.getUUID(), s);
-			pickDish(level, f, s);
-			hold(v, s, EquipmentSlot.MAINHAND, tool(Holder.direct(Professions.COOK)));
+			pickDish(v, s);
+			hold(v, s, EquipmentSlot.MAINHAND, tool(trade));
 			hold(v, s, EquipmentSlot.OFFHAND, s.raw);
 		}
 		s.touched = now;
-		keepTool(v, s, tool(Holder.direct(Professions.COOK)));
+		boolean butcher = trade.is(VillagerProfession.BUTCHER);
+		keepTool(v, s, tool(trade));
 		RandomSource random = v.getRandom();
 		switch (s.phase) {
 			case PREP -> {
@@ -502,8 +523,17 @@ final class WorkScenes {
 					return true;
 				}
 				look(v, s.at, 1.0);
+				if (s.counter != null && now == s.arrived) {
+					// (the raw food lies on the board while it's cut)
+					plate(level, s.stove != null ? s.stove : kitchen, s.counter, s.raw, now - PLATE_TICKS + PREP_TICKS);
+				}
 				if (now >= s.next) {
 					s.next = now + 12 + random.nextInt(8);
+					level.sendParticles(new net.minecraft.core.particles.ItemParticleOption(ParticleTypes.ITEM, new net.minecraft.world.item.ItemStackTemplate(s.raw)),
+						s.at.getX() + 0.5, s.at.getY() + 1.1, s.at.getZ() + 0.5, 5, 0.12, 0.05, 0.12, 0.04);
+					if (butcher) {
+						level.playSound(null, s.at, SoundEvents.AXE_STRIP.value(), SoundSource.BLOCKS, 0.5F, 0.7F + random.nextFloat() * 0.2F);
+					}
 					v.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 					level.playSound(null, s.at, SoundEvents.WOOD_HIT, SoundSource.BLOCKS, 0.4F, 1.3F + random.nextFloat() * 0.3F);
 				}
@@ -563,7 +593,7 @@ final class WorkScenes {
 					s.arrived = now;
 				}
 				if (now - s.arrived >= COOK_REST) {
-					pickDish(level, f, s);
+					pickDish(v, s);
 					hold(v, s, EquipmentSlot.OFFHAND, s.raw);
 					BlockPos first = s.counter != null ? s.counter : s.stove != null ? s.stove : kitchen;
 					s.at = first;
@@ -575,27 +605,30 @@ final class WorkScenes {
 		return true;
 	}
 
-	private static boolean isStove(BlockState st) {
-		return st.is(Blocks.SMOKER) || st.is(Blocks.FURNACE) || st.getBlock() instanceof CampfireBlock && st.getValue(CampfireBlock.LIT);
+	static boolean isStove(BlockState st) {
+		return st.is(Meals.HEAT) && !st.is(Blocks.LAVA) && !st.is(BlockTags.FIRE) && !st.is(Blocks.MAGMA_BLOCK)
+			&& !st.is(Blocks.BLAST_FURNACE) && !(st.getBlock() instanceof CampfireBlock) || st.is(Blocks.SMOKER) || st.is(Blocks.FURNACE) || st.getBlock() instanceof CampfireBlock && st.getValue(CampfireBlock.LIT);
 	}
 
 	/** A counter to set a dish on: the top of a raised slab or a full table-high block (a barrel's lid will do). */
 	private static boolean counterTop(BlockState st) {
-		return st.getBlock() instanceof SlabBlock && st.getValue(SlabBlock.TYPE) == SlabType.TOP || st.is(Blocks.BARREL);
+		return st.getBlock() instanceof SlabBlock && st.getValue(SlabBlock.TYPE) == SlabType.TOP || st.is(Blocks.BARREL) || st.is(Blocks.CRAFTING_TABLE)
+			|| st.is(BUTCHER_BLOCKS);
 	}
 
-	/** What the cook works next: the first raw food the storehouse has (as {@link Meals}' batches cook), else a joint of beef. */
-	private static void pickDish(ServerLevel level, Faction f, Scene s) {
-		boolean stocked = Storage.loaded(level, f);
-		for (Item[] dish : DISHES) {
-			if (stocked && Storage.count(level, f, dish[0]) > 0) {
-				s.raw = dish[0];
-				s.cooked = dish[1];
-				return;
-			}
-		}
-		s.raw = Items.BEEF;
-		s.cooked = Items.COOKED_BEEF;
+	/** Kitchen's butcher blocks, by tag; empty without Kitchen. */
+	private static final net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> BUTCHER_BLOCKS = net.minecraft.tags.TagKey.create(
+		net.minecraft.core.registries.Registries.BLOCK, Identifier.fromNamespaceAndPath("jaymoskitchen", "butcher_blocks"));
+
+	static Item cleaver() {
+		return item("jaymospowers:iron_cleaver", Items.IRON_AXE);
+	}
+
+	/** What they work next: what the batch they're at is made of ({@link TownWork#dish}), else a joint of beef. */
+	private static void pickDish(Villager v, Scene s) {
+		Item[] dish = TownWork.dish(v);
+		s.raw = dish != null ? dish[0] : Items.BEEF;
+		s.cooked = dish != null ? dish[1] : Items.COOKED_BEEF;
 	}
 
 	/** The dish lying on the counter at {@code counter} for a while; the oldest taken away when there are {@link #PLATES}. */
