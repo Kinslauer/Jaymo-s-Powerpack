@@ -22,5 +22,11 @@
   "gui.jaymoskingdoms.story.hint.330": "A troll is no friend of a stranger, but it is not blind to a gift. Offer it a drink or a meal and see what it makes of you.",
   "gui.jaymoskingdoms.story.hint.331": "Trolls settle where they can take a toll: under a bridge, in a pass, by an old quarry. Look for the sign.",
   "gui.jaymoskingdoms.story.hint.332": "A pack of burrow-imps fights harder with its warrior near. Strike the warrior down first and the rest will run.",
-  "gui.jaymoskingdoms.story.hint.333": "The same goes for goblins: a goblin village fights harder with its king beside it, and loses heart when he falls."
+  "gui.jaymoskingdoms.story.hint.333": "The same goes for goblins: a goblin village fights harder with its king beside it, and loses heart when he falls.",
+  "entity.jaymoskingdoms.frost_giant": "Frost Giant",
+  "entity.jaymoskingdoms.frost_anchor_thrown": "Frost Anchor",
+  "item.jaymoskingdoms.frost_anchor": "Frost Anchor",
+  "item.jaymoskingdoms.frost_giant_spawn_egg": "Frost Giant Spawn Egg",
+  "gui.jaymoskingdoms.story.hint.334": "A frost giant grows stronger while it snows over the mountain. Choose your day to climb to its cave.",
+  "gui.jaymoskingdoms.story.hint.335": "A frost anchor can be thrown and hauled back: sneak and use to call it home. Thrown from a height, it lands harder."
 }
