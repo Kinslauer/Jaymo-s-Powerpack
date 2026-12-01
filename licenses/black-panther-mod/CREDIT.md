@@ -21,3 +21,10 @@ Ported for the hellfire chains (Black Panther track r6): the item texture (`text
 unchanged). The weapon's moves are our own Lash whip's.
 Ported for the ancestral dream (Black Panther track p8): the flower item texture (`textures/item/spirit_bloom.png`,
 unchanged), renamed the spirit bloom. The dream, the savanna mirage and the spirit panthers are our own.
+Followed for the drop-pod strike teams (Black Panther track r7): the strike's design (a pod lands and troopers, drones
+and grenades come out). No code or art of it is copied: the pod is our space pod, the troopers and androids our future's,
+and the drones are drawn as our Rig's.
+
+Ported for the smoke bomb (Black Panther track k6): the item texture (`textures/item/gear/smoke_bomb.png`, unchanged)
+and the bomb's design (thrown smoke that blinds and hides whoever stands in it). The smoke itself is our Smoke power's,
+and the crimson gang who carry it are our own blossom folk.

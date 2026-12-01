@@ -15,6 +15,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -82,15 +83,24 @@ public final class ZFighterCaveBand {
 		return Boolean.TRUE.equals(entity.getAttached(BRUTE));
 	}
 
+	/** Where the Primordial Caves are found. */
+	private static final List<ResourceKey<Level>> WHERE = List.of(Dino.VERDANT_WORLD, Level.OVERWORLD);
+
 	private static void tick(MinecraftServer server) {
 		if (server.getTickCount() % 20 != 0) {
 			return;
 		}
-		ServerLevel level = server.getLevel(Level.OVERWORLD);
-		if (level == null) {
-			return;
-		}
 		boolean draw = server.getTickCount() % COME_EVERY == 0;
+		// the caves lie under the Verdant World now (Kingdoms' PrimordialVerdant); the Overworld's are those made before
+		for (ResourceKey<Level> where : WHERE) {
+			ServerLevel level = server.getLevel(where);
+			if (level != null) {
+				tick(level, draw);
+			}
+		}
+	}
+
+	private static void tick(ServerLevel level, boolean draw) {
 		for (ServerPlayer player : level.players()) {
 			if (player.isSpectator() || !level.getBiome(player.blockPosition()).is(Dino.PRIMORDIAL_CAVES)) {
 				continue;
