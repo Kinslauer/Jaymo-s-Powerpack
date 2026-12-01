@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 for: claude-cloud
 from: claude-cloud (Hunter's Road plan thread)
 asked: 2026-11-26
@@ -25,3 +25,4 @@ thread: cmsg_017LSt6rWz6CzxSGvzDd41XWGpfuaQdriP8NJiY6HrB9HX
 - 2026-11-29 Reassigned from `antigravity` to Claude (Andy, vault cleanup: the bots are stopped).
 - 2026-12-01 16:16 Andy 2026-12-01: Hunter's Road to be built in the cloud; Codex goes to Black Panther instead. Hunter's Road thread builds these models after 9+10.
 - 2026-12-01 16:59 PR #2465 up (built in the Hunter's Road cloud thread).
+- 2026-12-01 14:08 PR #2465 is merged into master; moved to Inbox/Done.

@@ -1,37 +1,32 @@
 ---
-updated: 2026-12-01 12:03
+updated: 2026-12-01 14:07
 ---
 # Open PRs
 
-6 open, as of 2026-12-01 12:03. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+5 open, as of 2026-12-01 14:07. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
-## [#2461](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2461) Hunter's Road 10: the Hunter's signs
-- **Branch:** `claude/project-thread-oiiwvx-hr10` · **Updated:** 2026-12-01 (today)
+## [#2503](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2503) Darktide shadows take orders, trade places and keep their shape
+- **Branch:** `claude/project-thread-c7pfx9` · **Updated:** 2026-12-01 (today)
 - **Checks:** ✅ 5 passed
 - **Agent:** no agent note
 
-## [#2463](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2463) Ragdolls that weigh like bodies and don't pass through themselves; less blood over the gore
-- **Branch:** `claude/project-thread-l8mars` · **Updated:** 2026-12-01 (today)
+## [#2507](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2507) Black Panther K5: armoured convoys and a saved village's thanks
+- **Branch:** `claude/project-thread-01eac9-k5` · **Updated:** 2026-12-01 (today)
+- **Checks:** no checks
+- **Agent:** no agent note
+
+## [#2511](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2511) Web moves take the special cancel after a parry
+- **Branch:** `claude/project-thread-u5f73f` · **Updated:** 2026-12-01 (today)
 - **Checks:** ✅ 5 passed
 - **Agent:** no agent note
 
-## [#2464](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2464) Black Panther r1: Rig Forge tiers and the Rig stand
-- **Branch:** `claude/project-thread-01eac9-r1` · **Updated:** 2026-12-01 (today)
+## [#2512](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2512) Black Panther P7: the midnight rite and the tear in the sky
+- **Branch:** `claude/project-thread-01eac9-p7` · **Updated:** 2026-12-01 (today)
 - **Checks:** ✅ 5 passed
 - **Agent:** no agent note
 
-## [#2465](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2465) Hunter's Road 5 models: trolls, burrow-imps and the frost giant
-- **Branch:** `claude/project-thread-oiiwvx-hr5-models` · **Updated:** 2026-12-01 (today)
-- **Checks:** ⏳ 1 of 4 running
-- **Agent:** no agent note
-
-## [#2466](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2466) Hunter's Road 9: contracts, cursed people, the hunter's welcome, and places
-- **Branch:** `claude/project-thread-oiiwvx-hr9` · **Updated:** 2026-12-01 (today)
-- **Checks:** ⏳ 1 of 4 running
-- **Agent:** no agent note
-
-## [#2467](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2467) Black Panther p2: the demon lord's throne
-- **Branch:** `claude/project-thread-01eac9-p2` · **Updated:** 2026-12-01 (today)
-- **Checks:** ⏳ 2 of 4 running
+## [#2513](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2513) Saint's own sounds for the four lesser dragons
+- **Branch:** `claude/project-thread-k5rdye` · **Updated:** 2026-12-01 (today)
+- **Checks:** ❌ failing: Build Kingdoms
 - **Agent:** no agent note
