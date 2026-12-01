@@ -19327,3 +19327,12 @@ Factions now belong to a people — Human, Nonhuman, Bandit, Pirate, Greenskin, 
 - A clawed log is a `chopped_log` with `chops=0` (the property now runs 0-12): the axe and felling treat it as uncut, and its half-cut hazard check is skipped.
 - `ClawMarks`, `WoodVolume.gash`, `ChoppedLog.claw`; loading hint 323.
 - Built; not played.
+
+## 0.14.95 (2026-12-01): Diggers lay the body down while they dig (#2478)
+
+- Andy (2026-12-01): "humanoids would leave the body on the ground while they dig, then pick it up or throw it in."
+- `Pits`: whoever buries a monster or an enemy (guard, sexton, golem, bearer) now lays the body at their feet beside the
+  hole, digs both spits with free hands, then takes it up again (walking to it if it rolled) and drops it in before
+  filling. A body they can't get back within 10 s is pushed in from the edge if it's beside the hole; otherwise the hole is
+  filled back and the body seen to again. Someone else picking it up ends the burial.
+- Built (Kingdoms compileJava); not played.
