@@ -17,6 +17,7 @@ import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.Enderman;
@@ -30,6 +31,9 @@ import org.jspecify.annotations.Nullable;
  * mobs and other players glow and marks chests and ores on the HUD for a few seconds (client: {@code RigScanClient}).
  * The Mind sums up what it found, in its own voice, and says what the target (the lock, else the nearest hostile) is
  * weak to. With no power: hold B. With one: the Rig key's Scan.
+ * <p>It also weighs what it found and names the heaviest threat ({@link #threat}, rated 1 to {@link #THREAT_MAX} on the HUD).
+ * The Helm's <b>sonar</b> ({@link #sonar}, a Rig menu pick) pings the stone for ore only, out to {@link #SONAR_RANGE}, and
+ * leaves the creatures a scan lit as they are.
  */
 public final class RigScan {
 	/** Charge, cooldown (ticks). */
@@ -39,6 +43,15 @@ public final class RigScan {
 	static final int BLOCK_RANGE = 12;
 	/** The most it marks (nearest first). */
 	static final int MAX_ENTITIES = 48, MAX_BLOCKS = 96;
+	/** The sonar: charge, cooldown (ticks), reach (a cube this many blocks each way), the most ores it marks. */
+	public static final int SONAR_COST = 60, SONAR_COOLDOWN = 300;
+	static final int SONAR_RANGE = 24, SONAR_MAX = 128;
+	/** The threat rating's top, and the weight at which each step past 1 begins (max health + 4x attack + armour). */
+	public static final int THREAT_MAX = 5;
+	static final double[] THREAT_STEPS = {30.0, 60.0, 120.0, 240.0};
+
+	/** When each player's sonar is ready again (game time). */
+	private static final java.util.Map<java.util.UUID, Long> SONAR_READY = new java.util.HashMap<>();
 
 	private record Found(BlockPos pos, int kind, double distance) {
 	}
@@ -87,33 +100,30 @@ public final class RigScan {
 			}
 		}
 
-		List<Found> found = new ArrayList<>();
+		List<Found> found = blocks(level, player.blockPosition(), BLOCK_RANGE, false);
 		int chests = 0, ores = 0;
-		BlockPos centre = player.blockPosition();
-		for (BlockPos pos : BlockPos.betweenClosed(centre.offset(-BLOCK_RANGE, -BLOCK_RANGE, -BLOCK_RANGE), centre.offset(BLOCK_RANGE, BLOCK_RANGE, BLOCK_RANGE))) {
-			BlockState block = level.getBlockState(pos);
-			if (block.isAir()) {
-				continue;
-			}
-			int kind;
-			if (block.is(ConventionalBlockTags.ORES)) {
+		for (Found f : found) {
+			if (f.kind() == RigNet.FOUND_ORE) {
 				ores++;
-				kind = RigNet.FOUND_ORE;
-			} else if (block.is(ConventionalBlockTags.CHESTS) || block.is(ConventionalBlockTags.BARRELS) || block.getBlock() instanceof ShulkerBoxBlock) {
-				chests++;
-				kind = RigNet.FOUND_CHEST;
 			} else {
-				continue;
+				chests++;
 			}
-			found.add(new Found(pos.immutable(), kind, pos.distSqr(centre)));
 		}
-		found.sort(Comparator.comparingDouble(Found::distance));
 		List<Long> blocks = new ArrayList<>();
 		for (int i = 0; i < found.size() && i < MAX_BLOCKS; i++) {
 			blocks.add(found.get(i).pos().asLong());
 			kinds.add(found.get(i).kind());
 		}
-		ServerPlayNetworking.send(player, new RigNet.Scan(ids, blocks, kinds));
+		// the heaviest threat among the hostiles it saw
+		LivingEntity worst = null;
+		double worstWeight = 0.0;
+		for (LivingEntity entity : seen) {
+			if (entity instanceof Enemy && entity.distanceToSqr(player) <= ENTITY_RANGE * ENTITY_RANGE && weight(entity) > worstWeight) {
+				worstWeight = weight(entity);
+				worst = entity;
+			}
+		}
+		ServerPlayNetworking.send(player, new RigNet.Scan(ids, blocks, kinds, false, worst == null ? -1 : worst.getId(), worst == null ? 0 : rating(worstWeight)));
 		// the hostiles it found are tagged: missiles find them and the suit hits them harder ({@link RigStrikes})
 		List<Integer> hostile = new ArrayList<>();
 		for (int i = 0; i < ids.size(); i++) {
@@ -145,6 +155,88 @@ public final class RigScan {
 			player.sendSystemMessage(Component.translatable("rig.jaymospowers.scan.weak", target.getDisplayName(), Math.round(target.getHealth()),
 				Math.round(target.getMaxHealth()), Component.translatable("rig.jaymospowers.weak." + weakness(target))).withStyle(ChatFormatting.DARK_AQUA));
 		}
+	}
+
+	/** Chests and ores (or ores only) in a cube {@code range} blocks each way round {@code centre}, nearest first. */
+	private static List<Found> blocks(ServerLevel level, BlockPos centre, int range, boolean oresOnly) {
+		List<Found> found = new ArrayList<>();
+		for (BlockPos pos : BlockPos.betweenClosed(centre.offset(-range, -range, -range), centre.offset(range, range, range))) {
+			BlockState block = level.getBlockState(pos);
+			if (block.isAir()) {
+				continue;
+			}
+			int kind;
+			if (block.is(ConventionalBlockTags.ORES)) {
+				kind = RigNet.FOUND_ORE;
+			} else if (!oresOnly && (block.is(ConventionalBlockTags.CHESTS) || block.is(ConventionalBlockTags.BARRELS) || block.getBlock() instanceof ShulkerBoxBlock)) {
+				kind = RigNet.FOUND_CHEST;
+			} else {
+				continue;
+			}
+			found.add(new Found(pos.immutable(), kind, pos.distSqr(centre)));
+		}
+		found.sort(Comparator.comparingDouble(Found::distance));
+		return found;
+	}
+
+	/**
+	 * The Helm's sonar: a ping through the stone that marks the ores out to {@link #SONAR_RANGE} (Helm and Core). The
+	 * creatures a scan lit stay lit.
+	 */
+	static void sonar(ServerPlayer player) {
+		if (!Rig.wears(player, Rig.Piece.HELM) || Rig.core(player).isEmpty()) {
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.rig.night_needs"));
+			return;
+		}
+		long now = player.level().getGameTime();
+		Long ready = SONAR_READY.get(player.getUUID());
+		if (ready != null && now < ready) {
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.rig.sonar_wait", (ready - now + 19) / 20));
+			return;
+		}
+		if (!Rig.spend(player, SONAR_COST)) {
+			RigMind.empty(player);
+			return;
+		}
+		SONAR_READY.put(player.getUUID(), now + SONAR_COOLDOWN);
+		ServerLevel level = player.level();
+		List<Found> found = blocks(level, player.blockPosition(), SONAR_RANGE, true);
+		List<Long> blocks = new ArrayList<>();
+		List<Integer> kinds = new ArrayList<>();
+		for (int i = 0; i < found.size() && i < SONAR_MAX; i++) {
+			blocks.add(found.get(i).pos().asLong());
+			kinds.add(RigNet.FOUND_ORE);
+		}
+		ServerPlayNetworking.send(player, new RigNet.Scan(List.of(), blocks, kinds, true, -1, 0));
+		// the ping: a ring of sparks along the ground going out, and a bright knock everyone near hears
+		for (int i = 0; i < 40; i++) {
+			double a = i * Math.PI * 2.0 / 40.0;
+			level.sendParticles(player, ParticleTypes.ELECTRIC_SPARK, true, false, player.getX() + Math.cos(a) * 0.8, player.getY() + 0.1,
+				player.getZ() + Math.sin(a) * 0.8, 0, Math.cos(a), 0.0, Math.sin(a), 0.9);
+		}
+		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 0.8F, 2.0F);
+		RigMind.tell(player, Rig.core(player), found.isEmpty() ? "sonar_none" : "sonar", found.size());
+	}
+
+	static void forget(java.util.UUID id) {
+		SONAR_READY.remove(id);
+	}
+
+	/** How heavy a threat {@code e} is: its health, four times its blow, and its armour. */
+	static double weight(LivingEntity e) {
+		double attack = e.getAttributes().hasAttribute(Attributes.ATTACK_DAMAGE) ? e.getAttributeValue(Attributes.ATTACK_DAMAGE) : 0.0;
+		return e.getMaxHealth() + 4.0 * attack + e.getArmorValue();
+	}
+
+	/** A threat's weight as a rating, 1 to {@link #THREAT_MAX}. */
+	static int rating(double weight) {
+		int r = 1;
+		for (double step : THREAT_STEPS) {
+			if (weight >= step) {
+				r++;
+			}
+		}
+		return Math.min(THREAT_MAX, r);
 	}
 
 	/** What the Mind says {@code target} is weak to (lang {@code rig.jaymospowers.weak.<it>}). */
