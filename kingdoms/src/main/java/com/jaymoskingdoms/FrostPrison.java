@@ -123,6 +123,32 @@ public final class FrostPrison {
 			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.frost_prison.big").withStyle(ChatFormatting.GRAY), true);
 			return;
 		}
+		player.setAttached(LAST, now);
+		jail(level, player, target, awakened);
+	}
+
+	/**
+	 * A Frostborn villager or folk ({@link NpcKits}) locks its foe in ice, once a day as a player does (the same
+	 * {@link #LAST}); false while the day's ice is spent, or when the foe is jailed already or too big.
+	 */
+	static boolean castNpc(LivingEntity caster, LivingEntity target) {
+		if (!(caster.level() instanceof ServerLevel level) || caster instanceof net.minecraft.world.entity.player.Player || jailed(target)
+			|| target.getBbWidth() > MAX_WIDTH || target.getBbHeight() > MAX_HEIGHT) {
+			return false;
+		}
+		long now = level.getGameTime();
+		Long last = caster.getAttached(LAST);
+		if (last != null && now - last < COOLDOWN_TICKS && now >= last) {
+			return false;
+		}
+		caster.setAttached(LAST, now);
+		jail(level, caster, target, false);
+		return true;
+	}
+
+	/** The ice goes up round {@code target}: the shell, the Freezing, (awakened) the chill splashed round it. */
+	private static void jail(ServerLevel level, LivingEntity player, LivingEntity target, boolean awakened) {
+		long now = level.getGameTime();
 		// a shell of ice round where it stands, in the air only (nothing is broken to make it)
 		AABB box = target.getBoundingBox();
 		BlockPos lo = BlockPos.containing(box.minX, box.minY, box.minZ), hi = BlockPos.containing(box.maxX - 1.0E-4, box.maxY - 1.0E-4, box.maxZ - 1.0E-4);
@@ -135,7 +161,6 @@ public final class FrostPrison {
 				ice.add(pos.immutable());
 			}
 		}
-		player.setAttached(LAST, now);
 		PRISONS.add(new Prison(level, player.getUUID(), target, ice, now + HOLD_TICKS));
 		Holder<MobEffect> freezing = BuiltInRegistries.MOB_EFFECT.get(FREEZING).orElse(null);
 		if (freezing != null) {

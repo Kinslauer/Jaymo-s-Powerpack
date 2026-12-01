@@ -427,6 +427,13 @@ abstract class McaDialogueMixin {
 			ci.cancel();
 			return;
 		}
+		if ("main".equals(question) && com.jaymoskingdoms.ForestRangers.ANSWER.equals(answer)) {
+			// (Andy, 2026-12-01) a ranger's business, from their MCA talk like anyone's
+			villager.getInteractions().stopInteracting();
+			com.jaymoskingdoms.ForestRangers.talk(player, villager);
+			ci.cancel();
+			return;
+		}
 		if ("main".equals(question) && com.jaymoskingdoms.Banks.ANSWER.equals(answer)) {
 			// (Andy, 2026-11-23) banking at the counter
 			villager.getInteractions().stopInteracting();

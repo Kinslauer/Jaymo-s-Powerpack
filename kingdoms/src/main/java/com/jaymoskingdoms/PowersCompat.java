@@ -541,6 +541,54 @@ public final class PowersCompat {
 		}
 	}
 
+	/** Powers' {@code HeritageMoves.npcSunflare(LivingEntity, LivingEntity)} and {@code npcThunderclap(LivingEntity, LivingEntity)}. */
+	private static java.lang.invoke.@Nullable MethodHandle npcSunflare, npcThunderclap;
+	private static boolean lookedForBloodHolds;
+
+	private static void lookForBloodHolds() {
+		if (lookedForBloodHolds) {
+			return;
+		}
+		lookedForBloodHolds = true;
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		try {
+			Class<?> moves = Class.forName("com.jaymospowers.power.heritage.HeritageMoves");
+			java.lang.invoke.MethodType type = java.lang.invoke.MethodType.methodType(boolean.class, LivingEntity.class, LivingEntity.class);
+			npcSunflare = java.lang.invoke.MethodHandles.publicLookup().findStatic(moves, "npcSunflare", type);
+			npcThunderclap = java.lang.invoke.MethodHandles.publicLookup().findStatic(moves, "npcThunderclap", type);
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' heritage holds for villagers", e);
+		}
+	}
+
+	/** A Dawnborn villager's Sunflare (Powers' left hold, {@link NpcKits}). False without Powers, or by night. */
+	public static boolean npcSunflare(LivingEntity caster, @Nullable LivingEntity foe) {
+		lookForBloodHolds();
+		if (npcSunflare == null) {
+			return false;
+		}
+		try {
+			return (boolean)npcSunflare.invoke(caster, foe);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	/** A Stormborn villager's Thunderclap on {@code foe} (Powers' left hold, {@link NpcKits}). False without Powers, or with no sky. */
+	public static boolean npcThunderclap(LivingEntity caster, LivingEntity foe) {
+		lookForBloodHolds();
+		if (npcThunderclap == null) {
+			return false;
+		}
+		try {
+			return (boolean)npcThunderclap.invoke(caster, foe);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
 	/** Powers' {@code UndeadLeaps.leap(Mob, Vec3, Vec3)}. */
 	private static java.lang.invoke.@Nullable MethodHandle undeadLeap;
 	private static boolean lookedForUndeadLeap;

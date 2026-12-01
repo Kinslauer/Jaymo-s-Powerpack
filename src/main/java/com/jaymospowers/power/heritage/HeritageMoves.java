@@ -89,6 +89,9 @@ public final class HeritageMoves {
 	static final float FLARE_AWAKENED_BLIND_MULT = 2.0F, FLARE_AWAKENED_UNDEAD_DAMAGE = 6.0F;
 	/** The client's word lasts this long (ticks). */
 	static final int TIMEOUT = 40;
+	/** A villager's Thunderclap ({@link #npcThunderclap}): the harm a bolt does, and how long its foe burns (seconds). */
+	static final float NPC_CLAP_DAMAGE = 5.0F;
+	static final int NPC_CLAP_BURN = 8;
 	/** How often (ticks) the heritage is read off the Kingdoms tags. */
 	static final int READ_EVERY = 20;
 	/** Wood path: how long (ticks) it can be walked, its cooldown, and how long a block of wood is lent before it comes back (it waits longer while anything stands in it). */
@@ -292,6 +295,11 @@ public final class HeritageMoves {
 		}
 	}
 
+	/** For a villager's flash: its foe, anything set on it, or a monster. */
+	private static boolean npcFoe(LivingEntity caster, @org.jspecify.annotations.Nullable LivingEntity foe, LivingEntity e) {
+		return e == foe || e instanceof Mob mob && (mob.getTarget() == caster || e instanceof net.minecraft.world.entity.monster.Enemy);
+	}
+
 	/** Lightning where they look: the first creature or block in the line, else the ground under its end. */
 	private static boolean thunderclap(ServerPlayer player, ServerLevel level) {
 		Vec3 eye = player.getEyePosition();
@@ -409,7 +417,47 @@ public final class HeritageMoves {
 
 	/** The flash: the undead set alight, other mobs blinded, friends healed a little. */
 	private static boolean sunflare(ServerPlayer player, ServerLevel level) {
-		boolean awakened = com.jaymospowers.core.TreeLocks.awakened(player);
+		return sunflare(player, level, com.jaymospowers.core.TreeLocks.awakened(player), null);
+	}
+
+	/**
+	 * A Dawnborn villager's or folk's Sunflare (Jaymo's Kingdoms' NpcKits asks for it, by day, in a fight or with the
+	 * undead near): the player's flash, its numbers and its look, never awakened. Who it heals and who it blinds is
+	 * the villager's side: the foe it fights and anything set on it, and every monster, are blinded; players and
+	 * villagers not set on it are healed. False by night.
+	 */
+	public static boolean npcSunflare(LivingEntity caster, @org.jspecify.annotations.Nullable LivingEntity foe) {
+		if (caster instanceof Player || !(caster.level() instanceof ServerLevel level) || !level.isBrightOutside() || !caster.isAlive()) {
+			return false;
+		}
+		return sunflare(caster, level, false, foe);
+	}
+
+	/**
+	 * A Stormborn villager's or folk's Thunderclap, called down on {@code foe}: by Jaymo's Kingdoms' NpcKits, under open
+	 * sky. Its bolt only shows and thunders: the strike's harm and fire are laid on the foe alone, so no roof is set alight
+	 * and no neighbour standing by is turned to a witch.
+	 */
+	public static boolean npcThunderclap(LivingEntity caster, LivingEntity foe) {
+		if (caster instanceof Player || !(caster.level() instanceof ServerLevel level) || !caster.isAlive() || !foe.isAlive()
+			|| !level.canSeeSky(foe.blockPosition().above()) || caster.distanceToSqr(foe) > CLAP_RANGE * CLAP_RANGE) {
+			return false;
+		}
+		LightningBolt bolt = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
+		if (bolt == null) {
+			return false;
+		}
+		bolt.snapTo(foe.getX(), foe.getY(), foe.getZ());
+		bolt.setVisualOnly(true);
+		level.addFreshEntity(bolt);
+		foe.hurtServer(level, level.damageSources().lightningBolt(), NPC_CLAP_DAMAGE);
+		foe.igniteForSeconds(NPC_CLAP_BURN);
+		level.sendParticles(MagicFx.CRACKLE, foe.getX(), foe.getY(0.5), foe.getZ(), 16, 0.3, 0.6, 0.3, 0.05);
+		caster.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+		return true;
+	}
+
+	private static boolean sunflare(LivingEntity player, ServerLevel level, boolean awakened, @org.jspecify.annotations.Nullable LivingEntity foe) {
 		int blindTicks = awakened ? Math.round(FLARE_BLIND_TICKS * FLARE_AWAKENED_BLIND_MULT) : FLARE_BLIND_TICKS;
 		Vec3 center = player.position().add(0.0, player.getBbHeight() * 0.6, 0.0);
 		AABB box = player.getBoundingBox().inflate(AbilityPower.size(player, FLARE_RADIUS));
@@ -425,10 +473,11 @@ public final class HeritageMoves {
 					e.hurtServer(level, level.damageSources().indirectMagic(player, player), FLARE_AWAKENED_UNDEAD_DAMAGE);
 					level.sendParticles(MagicFx.LIGHT, e.getX(), e.getY(0.6), e.getZ(), 10, 0.3, 0.4, 0.3, 0.05);
 				}
-			} else if (e instanceof Player || e instanceof OwnableEntity owned && player.equals(owned.getOwner())) {
+			} else if (player instanceof Player ? e instanceof Player || e instanceof OwnableEntity owned && player.equals(owned.getOwner())
+				: !npcFoe(player, foe, e) && (e instanceof Player || e instanceof net.minecraft.world.entity.npc.villager.AbstractVillager)) {
 				e.heal(FLARE_HEAL);
 				level.sendParticles(ParticleTypes.HAPPY_VILLAGER, e.getX(), e.getY(0.8), e.getZ(), 4, 0.3, 0.3, 0.3, 0.0);
-			} else if (e instanceof Mob) {
+			} else if (player instanceof Player ? e instanceof Mob : npcFoe(player, foe, e)) {
 				e.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, blindTicks, 0), player);
 			}
 		}

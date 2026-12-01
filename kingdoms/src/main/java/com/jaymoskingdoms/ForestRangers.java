@@ -54,7 +54,8 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Met in the woods:</b> a player in a forest, out of any realm, now and then meets a ranger (an MCA villager where
  * MCA is loaded) with a bow, hunting: it shoots an adult wild beast now and then, never more than the wood can spare.
  * A poacher is sought out at once.</li>
- * <li><b>Spoken to:</b> one with no calling is offered the Ranger's; a Ranger, or anyone else, gets a hunter's lesson. One
+ * <li><b>Spoken to:</b> (Andy, 2026-12-01) MCA's own talk opens as with any villager (introductions, chat, the rest); "Ask
+ * about the woods" ({@link #ANSWER}) is their business: one with no calling is offered the Ranger's; a Ranger, or anyone else, gets a hunter's lesson. One
  * who has killed too much is scolded instead.</li>
  * <li><b>Poachers:</b> the ranger walks them down and hogties them ({@link Lasso#bind}), then carries them to the nearest
  * realm's seat and gives them over to its guards, who sentence them as for any crime ({@link Busts#sentence}). With no
@@ -132,6 +133,12 @@ public final class ForestRangers {
 		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
 			if (hand != InteractionHand.MAIN_HAND || !(player instanceof ServerPlayer sp) || !(entity instanceof Villager v) || !RANGERS.containsKey(v.getUUID())) {
 				return InteractionResult.PASS;
+			}
+			if (McaCompat.isMca(v)) {
+				// (Andy, 2026-12-01: "Rangers ... should have the same general talk trees the rest of MCA have") MCA's own talk
+				// opens, as with anyone, and the ranger's business is one of its answers ({@link #ANSWER}); not while they're
+				// walking a poacher down
+				return RANGERS.get(v.getUUID()).poacher != null ? InteractionResult.SUCCESS : InteractionResult.PASS;
 			}
 			talk(sp, v);
 			return InteractionResult.SUCCESS;
@@ -316,9 +323,18 @@ public final class ForestRangers {
 
 	// ---- talk -------------------------------------------------------------------------------------------------------
 
-	private static void talk(ServerPlayer player, Villager v) {
+	/** "Ask about the woods", in MCA's main talk menu (our dialogue data): only a ranger's. */
+	public static final String ANSWER = "jaymoskingdoms_ranger";
+
+	/** A Green Huntsman's ranger, out in the woods now. */
+	public static boolean is(Entity v) {
+		return RANGERS.containsKey(v.getUUID());
+	}
+
+	/** The ranger's business, asked for in MCA's talk ({@link #ANSWER}): their scolding, their calling, their lesson and their wares. */
+	public static void talk(ServerPlayer player, Villager v) {
 		Ranger r = RANGERS.get(v.getUUID());
-		if (r.poacher != null) {
+		if (r == null || r.poacher != null) {
 			return;
 		}
 		int tally = tally(player);
