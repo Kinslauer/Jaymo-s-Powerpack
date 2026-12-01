@@ -477,6 +477,9 @@ public final class GuardKit {
 	private static void sweep(ServerLevel level) {
 		long now = level.getGameTime();
 		for (ServerPlayer player : level.players()) {
+			for (Villager v : level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(SWEEP_RANGE), v -> v.hasAttached(KIT))) {
+				civil(level, v);
+			}
 			for (Worker w : Workers.near(level, player.getBoundingBox().inflate(SWEEP_RANGE), x -> x.role() == Folk.GUARD || x.role() == Folk.ARCHER)) {
 				PathfinderMob m = w.mob();
 				ungild(m);
@@ -497,6 +500,40 @@ public final class GuardKit {
 				}
 			}
 		}
+	}
+
+	/**
+	 * Andy (2026-12-01): "non guards should not have that kind of armor. at the most civillians can keep mail, and wear
+	 * whatever thye come across". One who was a guard and isn't any more gives back what they were issued, but for mail:
+	 * only the kit's own pieces, so what they found or were given stays on them.
+	 */
+	private static void civil(ServerLevel level, Villager v) {
+		Kit kit = v.getAttached(KIT);
+		if (kit == null || role(v) >= 0 || v instanceof Worker w && w.role() >= 0 || v.hasAttached(Ranks.RANK) || Crewmen.tagged(v) || v.getTarget() != null) {
+			return;
+		}
+		Faction f = Factions.get(level.getServer(), kit.realm());
+		for (int i = 0; i < ARMOUR.length; i++) {
+			ItemStack worn = v.getItemBySlot(ARMOUR[i]), issued = kit.piece(i);
+			if (!issued.isEmpty() && worn.is(issued.getItem()) && !mail(worn)) {
+				v.setItemSlot(ARMOUR[i], ItemStack.EMPTY);
+				if (f != null && !f.fallen()) {
+					Storage.put(level, f, worn.copy());
+				}
+			}
+		}
+		for (Harness.Slot slot : Harness.Slot.values()) {
+			ItemStack worn = Harness.get(v, slot), issued = kit.piece(HARNESS + slot.ordinal());
+			if (!issued.isEmpty() && worn.is(issued.getItem()) && !mail(worn)) {
+				Harness.set(v, slot, ItemStack.EMPTY);
+			}
+		}
+		v.removeAttached(KIT);
+	}
+
+	private static boolean mail(ItemStack stack) {
+		String path = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
+		return path.contains("chainmail") || path.startsWith("mail_") || path.endsWith("_mail");
 	}
 
 	/**
