@@ -96,7 +96,8 @@ final class Outliers {
 
 	enum Kind {
 		FARMHOUSE("farmhouse"), SHEPHERD("shepherd"), WOODCUTTER("woodcutter"), TRADING_POST("trading_post"), VILLAGE_TOWER("village_tower"),
-		LOOKOUT("illager_lookout"), EVOKER_TOWER("evoker_tower"), EXILE_CABIN("exile_cabin");
+		LOOKOUT("illager_lookout"), EVOKER_TOWER("evoker_tower"), EXILE_CABIN("exile_cabin"),
+		ALCHEMIST_HOUSE("alchemist_house"), HUNTER_WATCH("hunter_watch"), SILVER_MINE("silver_mine");
 
 		final String id;
 
@@ -203,6 +204,9 @@ final class Outliers {
 				case LOOKOUT -> lookout(level, player, random);
 				case EVOKER_TOWER -> evokerTower(level, player, random);
 				case EXILE_CABIN -> exileCabin(level, player, random);
+				case ALCHEMIST_HOUSE -> HunterPlaces.alchemist(level, player, random);
+				case HUNTER_WATCH -> HunterPlaces.watch(level, player, random);
+				case SILVER_MINE -> HunterPlaces.mine(level, player, random);
 			};
 			if (built) {
 				return;
