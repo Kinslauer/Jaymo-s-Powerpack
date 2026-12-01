@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-01 23:36). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-01 23:37). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -14,7 +14,6 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
-- [ ] [[Inbox/black-panther-k6|black-panther-k6]] · ☁️ Cloud · claimed
 - [ ] [[Inbox/black-panther-p9|black-panther-p9]] · ☁️ Cloud · claimed
 
 
