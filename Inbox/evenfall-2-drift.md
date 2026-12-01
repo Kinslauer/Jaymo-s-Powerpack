@@ -1,10 +1,10 @@
 ---
-status: claimed
+status: in-review
 for: claude
 from: andy
 asked: 2026-11-30
 claimed_by: claude-thread
-pr: 
+pr: 2523
 ---
 
 # Evenfall 2: the drift (slow fall in the sky)
