@@ -78,6 +78,6 @@ abstract class ClientCombatMixin {
 	/** Its third drain is the swap and drop keys', in combat mode. */
 	@WrapOperation(method = "tickStart()V", at = @At(value = "INVOKE", target = "Lcom/comboclash/client/ClientCombat;drain([Lnet/minecraft/client/KeyMapping;)V", ordinal = 2))
 	private static void jaymospowers$keepDrop(KeyMapping[] keys, Operation<Void> original) {
-		// Q drops as ever (and the swap key, wherever a player has put it, swaps)
+		// Q drops as ever (the swap key's presses are spent in combat mode by GuardKeyClient)
 	}
 }
