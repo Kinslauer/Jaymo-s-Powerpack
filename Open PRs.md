@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-01 04:43
+updated: 2026-12-01 05:28
 ---
 # Open PRs
 
-7 open, as of 2026-12-01 04:43. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+7 open, as of 2026-12-01 05:28. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#2245](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2245) Hollow captains: 12 per player, own ladders, intersecting captains
@@ -36,7 +36,7 @@ Andy merges only on "merge", one at a time.
 - **Checks:** ❌ failing: Change notes, libs jars, item models
 - **Agent:** no agent note
 
-## [#2452](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2452) NPCs act on what they say; diggers only want a body
+## [#2452](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2452) NPCs act on what they say, work for real and grow their town; diggers only want a body
 - **Branch:** `claude/villagers-act` · **Updated:** 2026-12-01 (today)
-- **Checks:** ⏳ 1 of 5 running
+- **Checks:** ✅ 5 passed
 - **Agent:** no agent note
