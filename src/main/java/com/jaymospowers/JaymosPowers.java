@@ -306,6 +306,8 @@ public class JaymosPowers implements ModInitializer {
 		com.jaymospowers.compat.HomesteadsCompat.init();
 		// (0.15.58) the Aether's blocks and items (its dimension and the way in are Wind's, power/wind/aether)
 		com.jaymospowers.aether.Aether.init();
+		// (Evenfall patch 2) falling in the sky's bands eases into a slow drift with no fall damage
+		com.jaymospowers.aether.cloudsea.SkyDrift.init();
 		// Alex's Caves: its Magnetic Caves in the Aether's magnetic stone (needs the Aether's blocks)
 		com.jaymospowers.compat.AlexsCavesCompat.init();
 		// Combo Clash (shipped unchanged): no M1 strings for someone downed, carried, fainting, tied or crippled
