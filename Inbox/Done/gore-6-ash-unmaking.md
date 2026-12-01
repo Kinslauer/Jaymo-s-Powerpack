@@ -1,11 +1,11 @@
 ---
-status: open
+status: done
 for: claude
 from: coordinator (Strange Supreme gore study)
 asked: 2026-11-27
 thread: Power-pack Supplement
-claimed_by: 
-pr: 
+claimed_by: claude-pc
+pr: 2400
 suggested_owns:
   - src/main/java/com/jaymospowers/core/ (a new class for the unmaking)
   - src/client/java/com/jaymospowers/client/ (its look)
@@ -33,3 +33,4 @@ out in about 8-10 s; ragdolls drop where they stand (#1020).
 - 2026-11-27 19:38 Andy (2026-11-27): 'Use t3'. Moved from Prometheus to Antigravity (Gemini) in T3 Code; Codex is at its usage limit until Dec 1.
 - 2026-11-29 Reassigned from `antigravity` to Claude (Andy, vault cleanup: the bots are stopped).
 - 2026-11-29 17:45 Andy 2026-11-29: vaporization, from Z Fighter ki beams, Void Arsenal/Corrupted (hits, Sword of Damocles), Nadir's blows, Pyroclasm/Ash Storm, and any energy attack that overkills. Royals: ash in an urn, recovered as usual.
+- 2026-11-29 19:51 PR #2400 is merged into master; moved to Inbox/Done.

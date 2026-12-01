@@ -4,7 +4,7 @@ for: claude
 from: coordinator
 asked: 2026-11-24
 thread: Hermes Training (cloud vault coordinator)
-claimed_by: 
+claimed_by: claude (paused 2026-11-30, see last note)
 pr: 2209
 suggested_owns:
   - kingdoms Camps.java, Sieges.java, SiegeTrain.java
