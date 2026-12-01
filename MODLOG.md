@@ -10283,3 +10283,10 @@ Not tested in game.
 - **Falling suit-up into flight** (row A11, `RigSuitUp.autoFall`): wearing only the Core with the other pieces parked and 100 charge or more, a fall of 6 blocks or more calls the suit by itself. It builds on through the fall and, once whole, goes straight into flight (hover below the Mind's flight level). If the ground comes up too soon it brakes and lands as before.
 - Art: `tools/gen_rig_frames.py` (new `suit_woven`) and `tools/gen_rig_paint.py` colour the standard suit's sheets, as for the Scrap, Shade and Siege frames.
 - Built; not played.
+
+## 0.29.34 (2026-12-01): Washing a rag: the bar never empties for nothing (#2476)
+
+- **Rag washing**: a rag no longer comes out "still dirty" after a full bar (Andy: "Progress bars for ... washing rags dont stay progressed"). The luck is drawn as a rag's wash begins: one in four rags is filthy, its bar reads "Washing a filthy rag" and fills half as fast, and every full bar now gives a clean rag. Letting go still keeps the bar for the next hold, as before. Same slowness on average, no lost bars.
+- JEI's washing note says 25% are filthy and take twice as long; the unused "That one is still dirty" line is gone.
+- Classes: `core.wounds.RagWashing` (new `FILTHY_TIMES`, `WASH_NEED` kept in `HoldProgress`).
+- Built; not played.
