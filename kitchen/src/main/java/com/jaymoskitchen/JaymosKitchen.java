@@ -273,21 +273,39 @@ public class JaymosKitchen implements ModInitializer {
 			}
 		});
 		ServerPlayNetworking.registerGlobalReceiver(Payloads.DropCarried.TYPE, (payload, ctx) -> {
-			CorpseEntity dragged = CorpseEntity.draggedBy(ctx.player());
+			net.minecraft.server.level.ServerPlayer player = ctx.player();
+			// the spot pointed at, if any (and within reach: never further than the hand goes)
+			Vec3 at = payload.aimed() ? new Vec3(payload.x(), payload.y(), payload.z()) : null;
+			if (at != null && (!Double.isFinite(at.x) || !Double.isFinite(at.y) || !Double.isFinite(at.z)
+				|| player.getEyePosition().distanceTo(at) > player.blockInteractionRange() + 1.0)) {
+				at = null;
+			}
+			CorpseEntity dragged = CorpseEntity.draggedBy(player);
 			if (dragged != null) {
-				// (0.5.31) let go of a carcass being dragged
-				dragged.stopDrag();
+				if (payload.toss()) {
+					// Andy (2026-12-01): "a way to throw bodies from a drag": sneak + click heaves it along your look
+					dragged.heaveFromDrag(player);
+				} else if (at != null) {
+					// "or at least dropping them where your cursor is": swung over onto the block pointed at
+					dragged.swingTo(player, at);
+				} else {
+					// (0.5.31) let go of a carcass being dragged
+					dragged.stopDrag();
+				}
 				return;
 			}
-			CorpseEntity carried = CorpseEntity.carriedBy(ctx.player());
+			CorpseEntity carried = CorpseEntity.carriedBy(player);
 			if (carried != null) {
-				if (!payload.toss() && ctx.player().getVehicle() instanceof net.minecraft.world.entity.animal.equine.AbstractHorse horse) {
+				if (!payload.toss() && player.getVehicle() instanceof net.minecraft.world.entity.animal.equine.AbstractHorse horse) {
 					// (0.4.48) in the saddle: thrown up over your horse's back behind you (or, too big, it stays in your arms)
-					carried.slingOnto(ctx.player(), horse);
+					carried.slingOnto(player, horse);
 				} else if (payload.toss()) {
-					carried.toss(ctx.player());
+					carried.toss(player);
+				} else if (at != null) {
+					// set down on the block pointed at, not at your feet
+					carried.setDownAt(player, at);
 				} else {
-					carried.drop(ctx.player());
+					carried.drop(player);
 				}
 			}
 		});

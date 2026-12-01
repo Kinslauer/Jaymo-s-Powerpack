@@ -691,10 +691,6 @@ public final class Bearers {
 				if (d.pit == null) {
 					return false;
 				}
-				if (d.pit.stage != Pits.Stage.FILL && d.pit.stage != Pits.Stage.LAY && !holding) {
-					d.stage = Stage.FETCH;
-					return true;
-				}
 				Pits.Result result = Pits.work(level, bearer, corpse, d.pit, now);
 				if (result == Pits.Result.FAILED) {
 					KitchenCompat.throwAt(corpse, bearer.position());
