@@ -37,9 +37,9 @@ import org.jspecify.annotations.Nullable;
  * render and simulation distance and shaders as they were before it went on (a Custom preset comes back as Fancy, since
  * the preset alone can't say what was customised).
  *
- * <p>While it's on, Distant Horizons draws and generates no far terrain ({@link DistantHorizons}), so Turbo for Distant
- * Horizons doesn't build any on this PC either: its API overrides aren't saved to
- * its config, so it's set again each launch and on joining a world, and cleared when low-end mode goes off.
+ * <p>While it's on, Distant Horizons draws and generates no far terrain ({@link DistantHorizons}): its API overrides
+ * aren't saved to its config, so they're set again each launch and on joining a world, and cleared when low-end mode
+ * goes off.
  */
 public final class LowEndMode {
 	/** Java given less than this much memory (MB) counts as a weak PC. */

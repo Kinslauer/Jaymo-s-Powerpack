@@ -10581,3 +10581,70 @@ A move started right after a parry keeps half its wind-up (or starts half charge
 - Test: `/powerdebug dream ancestral`.
 - Classes: `AncestralDream`, `SpiritPanther` (new), `DreamCall` (ANCESTRAL kind; the other calls leave a bloomed sleeper be), `JaymosPowers`; client `SpiritPantherRenderer`. Lang `black-panther-p8.json`.
 - Built; not played.
+
+## 0.29.65 (2026-12-01): The hellfire chains, and round shields throw to five (#2514)
+
+- **Hellfire chains**: a whip of burning chain on the leather whip's moves, reaching 5 blocks. What it lashes catches fire (5 s); held on, it binds the catch (Slowness IV and Weakness II, laid each second); let go, it hauls or yanks the catch as the whip does and bursts into shrapnel that strikes everyone within 3.5 blocks for 5 and sets them alight. A Warlock sworn to the Master of the Abyss who carries his fire (Kingdoms' `DemonFire.fire`) gets 1.4x burn time, shrapnel damage and burst radius; red for hellfire, blue for the blue flame. Drawn as chain, not leather. The Master of the Abyss drops it every time he goes down. Item art from the CC0 Black Panther Mod.
+- **Round shields** thrown with the shield-up throw (ShieldMoves) strike up to 5 foes at a full charge (was 3).
+- Classes: `HellfireChainsItem` (new), `Lash`, `Armory`, `ZFighterDemonThrone`, `ShieldMoves`; client `LashRenderer`. Lang `black-panther-r6.json`.
+- Built; not played.
+
+## 0.29.66 (2026-12-01): cyclebow - a three-bolt repeating crossbow and its cartridge (#2519)
+
+- **Cyclebow** (new model: recurved prod, round banded drum, cocking lever, trigger, cartridge): a one-handed crossbow holding three bolts of any kind, plain or oiled. Use it with bolts in your pack to load one at a time (the bolt in your other hand first, else the first in the pack; each one leaves the pack); the third spans the string. Use a spanned one to loose the first bolt loaded, as its own bolt with its own effect and oil, and the drum turns the next round. Sneak (or have no bolts left) to span a part-loaded gun on its one or two. Each move waits out its animation (`Cyclebow` tuning: speed 2.9, spread 1.5). Held bolts show in the tooltip, in the order they fire.
+- **Cartridge**: a clip of three bolts in a set order. Use it to put one bolt in (same choice of source, so the order is yours); sneak to take them out. Full, in the off hand, it loads an empty cyclebow at once and spans it.
+- **Made**: the cartridge in the grid (`recipe/armory/cyclebow_cartridge.json`: iron, copper, leather); the cyclebow at the Alchemical Forge from a heavy crossbow with 6 iron ingots, 4 copper ingots, 2 string and 2 redstone from the pack (a new fusion; the fumes tell as with the others).
+- **Client**: `GunState.Cycle`, a `move` controller in `GunAnimatable` plays the load, span, fire and cartridge animations the server sends (`Cyclebow.MOVED`), and the held pose follows what is in the drum. New animations `span_1`, `span_2`; new cartridge icon, model and item definition.
+- New components `cyclebow_load`, `cyclebow_clip`; attachment `cyclebow_move`. Built; not played (the animations, the held view and the shot were not seen in game).
+
+## 0.29.67 (2026-12-01): The V wheel: Web Snatch, Web Snare, Web Dressing and weblines, more with shooters (#2518)
+
+- **Sneak + hold V opens the V wheel.** Point at a move and let go to load it on V; V then uses it (a tap for a quick move, a hold for a charged one). The loaded move is kept, and shows on the HUD's V chip.
+- **Always on the wheel, your own web:** **Web Snatch** (tap at someone armed: their weapon into your empty hand, or to your feet; players keep hold more often), **Web Snare** (hold, let go: a net in an 8-block cone that webs up to 6 foes or wild animals and drags fliers down; past half charge it pins them to the ground; half spun right after a parry), **Web Dressing** (hold 3 s on yourself or someone hurt or downed: the worst cut stops bleeding and is dressed, the worst broken limb splinted), and **Webline** (and tripwire). Each costs some hunger, and none works on an empty food bar.
+- **Shooter web loaded adds** Pellets, Web Blast and Web Bomb (the old Web Shot's tap, hold and Sneak + tap, now picked on the wheel). **The suit adds** Black Mass and its black bomb. A loaded move that isn't there (shooters dry, suit off) stands aside until it's back.
+- **Weblines moved from B to V** for everyone: V strings them from level 1, before its other moves. B is only Yank and its moves on creatures.
+- The "String weblines" trial now opens with V (level 1), where the weblines went.
+- Classes: `WebWheel`, `WebOrganic`, `WebWheelScreen` (new), `WebPower`, `WebPowerClient`, `Treatment` (`webDress`, `webDressable`), `DroppedArms` (`weapon` public), `TrialLadders`.
+- Built; not played.
+
+## 0.29.68 (2026-12-01): Black Panther k6 - the smoke bomb (#2522)
+
+- **Smoke Bomb** (`SmokeBombs`, new item): anyone can throw it from the hand, with no Thrower skill (a Thrower can also carry it on the thrower belt). It bursts into 110 of the Smoke power's own smoke, so it drifts, fills rooms and hides like that smoke does: mobs can't take or keep a target through it.
+  - Anyone within 2.5 blocks of the burst is blinded for 3 seconds, and any of them hunting the thrower loses them.
+  - For 25 seconds, anyone standing with their eyes in its thick smoke turns invisible and is lost by whatever was hunting them.
+  - The Mad Tinkerer sells them (Kingdoms), and the crimson gang carry them.
+- `Throwables#mobThrow`: Kingdoms' NPCs throw a star, a shuriken or a bomb they really carry.
+- Texture: the Black Panther Mod's CC0 ninja smoke bomb, unchanged.
+- Built; not played.
+
+## 0.29.69 (2026-12-01): dinosaurs and the cave band follow the Primordial Caves to the Verdant World (#2525)
+
+- The Primordial Caves lie under the Verdant World now (Kingdoms' `PrimordialVerdant`). `Dinosaur.checkSpawnRules` lets dinosaurs spawn in the dark caves there (it only allowed the dark outside the Verdant World), and `ZFighterCaveBand` looks for players in the caves on the Verdant World as well as the Overworld (whose old caves stay).
+- Built; not played.
+
+## 0.29.70 (2026-12-01): Evenfall 2: the drift - a slow fall in the sky, no potion (#2523)
+
+- **The drift** (Andy: "i like the cloud layer and slow falling", "drift no potion"): fall from an Aether island, or anywhere in the Cloud Sea, with 10 blocks of open air under you, and the fall eases into a slow drift (gravity as light as Slow Falling's, faster falls brought down to about 8 blocks a second over a second or so). No effect, no icon, nothing for milk to clear, and no fall damage. It lasts until you land, reach water, take to the air some other way or drop out of the sky into the Overworld's own sky, where the old Slow Falling takes over. Works in the Aether and Cloud Sea bands of a stacked world and in the Aether as a dimension of its own. Elytra, creative flight, the powers' flights, riding, climbing and a chosen sky dive are left alone (`aether/cloudsea/SkyDrift`, `mixin/SkyDriftMixin` on every player's tick, `mixin/SkyDriftGravityMixin`).
+- **Wind and sway**: while you drift the wind rises around you, louder and higher as the drift goes on, and the first-person view sways slowly, rolling and dipping. The aim and the field of view never move (`client/aether/CloudSeaWind`, with the hurt bob in `ScreenShakeMixin`).
+- In an Aether that isn't stacked, falling under the islands still takes you home to the Overworld as before (Wind's way home there); the drift only makes the fall slow.
+- Built; not played.
+
+## 0.29.71 (2026-12-01): fewer forest fires (#2529)
+
+- **Burning mobs** light far fewer fires: Inferno's chance a second that a burning mob sets the block it stands in
+  alight goes from 0.5 to 0.05, so zombies and skeletons burning at dawn under the trees no longer set the woods
+  ablaze. Installs and servers still on Inferno's old 0.5 are changed once; any other value someone chose is kept
+  (`core/InfernoPreset`).
+- **Trees** are slower to catch: leaves catch at 10 and burn at 30 (the game's 30 and 60), the overworld's tree trunks
+  catch at 2 (the game's 5). A canopy fire creeps instead of racing from crown to crown. Planks and wooden buildings
+  burn as before (`core/TreeFire`).
+- Built; not played.
+
+## 0.29.72 (2026-12-01): Turbo for Distant Horizons out (#2529)
+
+- **Turbo for Distant Horizons** leaves the pack and the server the day it came. Its far land, built from the world's
+  noise, came out as flat red and blue sheets and tall grey walls over the sea (Andy's clip, 2026-12-01), most likely
+  because Dynamic Waters wires its own density functions into the overworld's noise router. Build Modpack moves it out
+  of the CurseForge profile. Distant Horizons stays: on the friends' server it shows far land from chunks players have
+  really loaded, so it's always right.
+- Built; not played.

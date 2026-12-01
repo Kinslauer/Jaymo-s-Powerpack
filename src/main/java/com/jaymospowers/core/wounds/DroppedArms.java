@@ -113,7 +113,7 @@ public final class DroppedArms {
 	}
 
 	/** Something held to fight with: anything that adds to attack damage, a bow or crossbow, a shield, a blade or a mace. */
-	static boolean weapon(ItemStack stack) {
+	public static boolean weapon(ItemStack stack) {
 		if (stack.isEmpty() || stack.is(Items.TOTEM_OF_UNDYING)) {
 			return false;
 		}

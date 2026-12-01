@@ -276,6 +276,10 @@ public final class Crooks {
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damage, blocked) -> {
 			if (entity instanceof Villager crook && entity.level() instanceof ServerLevel level && JOBS.containsKey(crook.getUUID())) {
 				JOBS.remove(crook.getUUID());
+				if (MohkneeGang.is(crook)) {
+					// (the crimson gang stand and fight from a distance: MohkneeGang)
+					return;
+				}
 				Entity from = source.getEntity();
 				run(level, crook, from != null ? from.position() : crook.position());
 			}
@@ -478,9 +482,44 @@ public final class Crooks {
 		return f == null || f.fallen() || f.type() == FactionType.BARBARIAN ? null : f;
 	}
 
+	/** (Black Panther k6) {@code crook} is gone for good (the crimson gang, leaving at dawn): what they took goes with them. */
+	static void vanish(Villager crook) {
+		JOBS.remove(crook.getUUID());
+		POCKETS.remove(crook.getUUID());
+		RUNS.remove(crook.getUUID());
+		if (REACHES.remove(crook) != null) {
+			Pickpocket.reach(crook, -1, false);
+		}
+	}
+
 	/** {@code crook} picks something to do (if there's anything to do) and sets about it. */
 	private static void start(ServerLevel level, Villager crook, Faction f, long now, RandomSource random) {
-		boolean night = night(level);
+		start(level, crook, f, now, random, false);
+	}
+
+	/**
+	 * (Black Panther k6) The crimson gang's ({@link MohkneeGang}): {@code crook} sets about a quiet theft now, a neighbour's
+	 * pack or a player's pocket, in a town or a camp alike. False if they're not free or there's no one to rob.
+	 */
+	static boolean setAboutQuietly(ServerLevel level, Villager crook) {
+		if (!free(crook)) {
+			return false;
+		}
+		MinecraftServer server = level.getServer();
+		Faction f = Factions.around(server, level, crook.blockPosition(), Villages.VILLAGE_RADIUS);
+		if (f == null || f.fallen()) {
+			f = Factions.at(server, level, crook.blockPosition());
+		}
+		if (f == null || f.fallen()) {
+			return false;
+		}
+		start(level, crook, f, level.getGameTime(), level.getRandom(), true);
+		return JOBS.containsKey(crook.getUUID());
+	}
+
+	/** {@code quiet}: only stealing and picking pockets, never a mugging or a fire. */
+	private static void start(ServerLevel level, Villager crook, Faction f, long now, RandomSource random, boolean quiet) {
+		boolean night = !quiet && night(level);
 		List<Villager> neighbours = level.getEntitiesOfClass(Villager.class, crook.getBoundingBox().inflate(MARK_RANGE),
 			v -> v != crook && v.isAlive() && !v.isBaby() && !v.isSleeping() && !Downed.isDowned(v) && !isCrook(v));
 		List<ServerPlayer> players = level.getEntitiesOfClass(ServerPlayer.class, crook.getBoundingBox().inflate(MARK_RANGE),
@@ -500,7 +539,7 @@ public final class Crooks {
 					break;
 				}
 			}
-			if (lone != null) {
+			if (lone != null && !quiet) {
 				options.add(new Job(crook, Kind.MUG, f.id(), lone, null, until));
 				weights.add(MUG_W * 100);
 			}

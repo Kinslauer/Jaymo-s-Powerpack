@@ -173,35 +173,63 @@ def forge():
 	keep(sheet_grid(tiles, out("alchemical_forge.png"), 5, (w, h), "T-D3 the alchemical forge: both halves stacked, unlit and lit, and its found plans"))
 
 
-def cyclebow():
-	from . import m_cyclebow as M
-	rig = M.build_rig()
-	an = M.anims()
-	by = {a["short"]: a for a in an}
-	art = os.path.join(ART_DIR, "gun_cyclebow.bbmodel")
+OLD_CYCLEBOW_COMMIT = "35ac7a0721"   # the release before the remodel: its model is drawn in cyclebow_compare.png
 
-	def shot(name, t, yaw):
-		hid = hidden_at(by[name], t)
-		return bbmodel_render.render(art, hide=tuple(hid), anim=name, t=t, yaw=yaw, scale=15.0)
-	tiles = [(f"idle yaw {y}", shot("idle", 0.0, y)) for y in (0, 40, 90, 140, 180)] + [(f"spent yaw {y}", shot("spent", 0.0, y)) for y in (0, 40)]
+
+def cyclebow():
+	import subprocess
+	import tempfile
+
+	from . import m_cyclebow as M
+	from . import pv_cyclebow as P
+	art = os.path.join(ART_DIR, "gun_cyclebow.bbmodel")
+	mod = P.Model(art)
+	pivot, centre, scale = M.fit_frame(art)
+	SC = 17.0
+	three_q, top = (-50.0, -30.0), (0.0, -90.0)
+
+	def strip(title, fname, picks, cols=4, cam=three_q):
+		frame = P.common_frame(mod, [("idle", 0.0), ("spent", 0.0), ("cartridge_load", 0.4)] + [(n, t) for n, t in picks if not (n.startswith("fire") and 0.12 < t < 0.2)], cam[0], cam[1], SC)
+		cards = [(f"{n} {t:.2f}s", P.sheet_view(mod, n, t, cam[0], cam[1], SC, frame=frame)) for n, t in picks]
+		keep(sheet_grid(cards, out(fname), cols, (frame[2], frame[3]), title))
+	# at rest, from every side, loaded with the string drawn and spent with it slack
+	rest = [("idle", 0.0, -40, -25), ("idle", 0.0, 0, -12), ("idle", 0.0, 180, -12), ("idle", 0.0, -90, -12), ("idle", 0.0, 0, -90),
+		("spent", 0.0, -40, -25), ("spent", 0.0, 0, -90)]
+	tiles = []
+	for n, t, yaw, pitch in rest:
+		tiles.append((f"{n} yaw {yaw} pitch {pitch}", P.sheet_view(mod, n, t, yaw, pitch, 14.0)))
 	tiles.append(("icon", M.icon().resize((128, 128), Image.NEAREST)))
 	w = max(t.width for _, t in tiles)
 	h = max(t.height for _, t in tiles)
-	keep(sheet_grid(tiles, out("cyclebow_rest.png"), 4, (w, h), "T-E4 the cyclebow, loaded (three bolts, string drawn) and spent, from every side"))
-
-	def strip(title, fname, picks, yaw=0, cols=4):
-		cards = [(f"{n} {t:.2f}s", shot(n, t, yaw)) for n, t in picks]
-		w = max(c[1].width for c in cards)
-		h = max(c[1].height for c in cards)
-		keep(sheet_grid(cards, out(fname), cols, (w, h), title))
-	strip("T-E4 fire: trigger, string snaps and the bolt leaves, limbs spring, lever throws and the drum turns, string draws again (three bolts to two)",
-		"cyclebow_fire.png", [("fire", t) for t in (0.0, 0.05, 0.09, 0.13, 0.30, 0.50, 0.62, 0.74, 0.86, 0.95)] + [("fire_1", 0.09), ("fire_1", 0.2)], cols=4)
-	strip("T-E4 loading each bolt: the bolt slides into the top chamber, the drum turns; the third load draws the string",
-		"cyclebow_load.png", [("load_1", t) for t in (0.0, 0.2, 0.3, 0.6, 0.78)] + [("load_2", t) for t in (0.2, 0.6, 0.78)] + [("load_3", t) for t in (0.2, 0.6, 0.9, 1.05)], cols=4)
-	strip("T-E4 cartridge load (all three at once) and cycle (the drum turns a third)",
-		"cyclebow_cartridge_cycle.png", [("cartridge_load", t) for t in (0.0, 0.2, 0.3, 0.4, 0.5, 0.65, 0.85, 1.2)] + [("cycle", t) for t in (0.0, 0.1, 0.25, 0.4)], cols=4)
+	keep(sheet_grid(tiles, out("cyclebow_rest.png"), 4, (w, h), "T-E4 the cyclebow remodelled: loaded (three bolts, string drawn) and spent (string slack), from the sides, back, front and above"))
+	strip("T-E4 fire: trigger, nut and string spring, the bolt leaves, limbs snap past straight and settle, lever throws, drum turns, string draws again (three bolts to two)",
+		"cyclebow_fire.png", [("fire", t) for t in (0.0, 0.06, 0.085, 0.11, 0.14, 0.26, 0.44, 0.56, 0.66, 0.76, 0.84, 1.0)] + [("fire_1", 0.11), ("fire_1", 0.14), ("fire_1", 0.34)])
+	strip("T-E4 loading each bolt: pushed home into the front chamber from behind with a small shove, lever throws, drum turns; the third load draws the string",
+		"cyclebow_load.png", [("load_1", t) for t in (0.0, 0.22, 0.29, 0.5, 0.74, 0.8)] + [("load_2", t) for t in (0.22, 0.29, 0.8)] + [("load_3", t) for t in (0.29, 0.8, 1.05, 1.3)])
+	strip("T-E4 cartridge load (all three bolts at once, the cartridge falls away, the lever draws the string) and cycle (the drum turns a third)",
+		"cyclebow_cartridge_cycle.png", [("cartridge_load", t) for t in (0.0, 0.3, 0.4, 0.46, 0.5, 0.58, 0.72, 0.98, 1.18, 1.4)] + [("cycle", t) for t in (0.0, 0.1, 0.25, 0.38)])
 	strip("T-E4 draw (swung into the hand), aim and the reload loop", "cyclebow_draw_aim_reload.png",
-		[("draw", t) for t in (0.0, 0.15, 0.25, 0.36, 0.45)] + [("aim", 0.5)] + [("reload", t) for t in (0.0, 0.55, 0.95, 1.2, 1.6, 1.8)], cols=4)
+		[("draw", t) for t in (0.0, 0.15, 0.25, 0.36, 0.45)] + [("aim", 0.5)] + [("reload", t) for t in (0.0, 0.55, 0.95, 1.2, 1.6, 1.8)])
+	# held in the right hand in first person (the item's display matrix, vanilla's hand offset, a 1440p frame, lower right of it)
+	fp = []
+	for n, t, label in (("idle", 0.0, "loaded, drawn"), ("fire", 0.11, "fire 0.11s: limbs snapping"), ("spent", 0.0, "spent, string slack"),
+			("cartridge_load", 0.4, "cartridge going in"), ("load_1", 0.22, "bolt going in"), ("fire", 0.66, "lever throw, string drawing")):
+		im = P.held(mod, M.PISTOL, pivot, centre, scale, M.DISPLAY["firstperson_righthand"], n, t)
+		fp.append((label, im.crop((900, 300, 2560, 1440)).resize((830, 570), Image.LANCZOS)))
+	keep(sheet_grid(fp, out("cyclebow_first_person.png"), 3, (830, 570), "T-E4 the cyclebow as held in first person, right hand (1440p frame, lower right; vanilla's hand offset and this item's display matrix)"))
+	# old and new at rest, side by side
+	with tempfile.TemporaryDirectory() as tmp:
+		old_path = os.path.join(tmp, "old.bbmodel")
+		with open(old_path, "wb") as f:
+			f.write(subprocess.run(["git", "show", f"{OLD_CYCLEBOW_COMMIT}:art/hunters-road-8/gun_cyclebow.bbmodel"], check=True, capture_output=True, cwd=ROOT).stdout)
+		old = P.Model(old_path)
+		cards = []
+		for label, m, cam in (("old, 3/4 view", old, three_q), ("new, 3/4 view", mod, three_q), ("old, from above", old, top), ("new, from above", mod, top),
+				("old, from behind", old, (-90.0, -12.0)), ("new, from behind", mod, (-90.0, -12.0))):
+			cards.append((label, P.sheet_view(m, "idle", 0.0, cam[0], cam[1], 14.0)))
+	w = max(t.width for _, t in cards)
+	h = max(t.height for _, t in cards)
+	keep(sheet_grid(cards, out("cyclebow_compare.png"), 2, (w, h), "T-E4 the cyclebow at rest, loaded with the string drawn: the first model (left) and the remodel (right)"))
 
 
 def run():

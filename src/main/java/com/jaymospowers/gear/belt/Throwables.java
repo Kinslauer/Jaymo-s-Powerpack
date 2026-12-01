@@ -59,6 +59,8 @@ public final class Throwables {
 	public static final int THROW_COOLDOWN = 8;
 	/** A knife thrown from the belt flies at this speed. */
 	public static final float KNIFE_SPEED = 2.0F;
+	/** A mob's throw: how much it aims up per block away (a throwing weapon), and its spread. */
+	public static final float MOB_ARC = 0.06F, MOB_SPREAD = 4.0F;
 	/** Sneezing powder: the cloud's reach (blocks). */
 	public static final double POWDER_RADIUS = 3.0;
 	/** Acid: reach (blocks), the share of an armour piece's durability it eats, the harm it does, and how long its pool shows (ticks). */
@@ -124,6 +126,7 @@ public final class Throwables {
 		CALTROPS = item("caltrops", 16);
 		BEAR_TRAP = item("bear_trap", 4);
 		FROST_BOMB = item("frost_bomb", 8);
+		SmokeBombs.register();
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, baseDamage, damageTaken, blocked) -> {
 			if (damageTaken > 0.0F && !blocked && source.getDirectEntity() != null && source.getDirectEntity().entityTags().contains(KNIFE_TAG)) {
 				Bleeding.open(victim, BodyPart.BODY, false);
@@ -138,7 +141,8 @@ public final class Throwables {
 
 	/** Whether the belt may hold this: one of ours, or a throwing weapon. */
 	public static boolean isThrowable(ItemStack stack) {
-		return !stack.isEmpty() && (stack.getItem() instanceof ThrowableItem || stack.getItem() instanceof ThrowingWeaponItem);
+		return !stack.isEmpty() && (stack.getItem() instanceof ThrowableItem || stack.getItem() instanceof ThrowingWeaponItem
+			|| stack.is(SmokeBombs.BOMB));
 	}
 
 	/** Throws one {@code thrown} from {@code player}: a knife-like weapon flies as itself, anything of ours is lobbed. */
@@ -165,6 +169,31 @@ public final class Throwables {
 		gear.shoot(look.x, look.y + 0.1, look.z, LOB_SPEED * hard, 1.0F);
 		level.addFreshEntity(gear);
 		level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.SNOWBALL_THROW, SoundSource.PLAYERS, 0.6F, 0.9F);
+	}
+
+	/**
+	 * (Jaymo's Kingdoms calls this by reflection: the crimson gang.) {@code mob} throws {@code one} (taken from what it
+	 * carries) at {@code at}: a throwing weapon (a throwing star, a Tinkering shuriken) flies straight and lies where it
+	 * lands for anyone to pick up, anything of ours is lobbed and bursts there.
+	 */
+	public static void mobThrow(ServerLevel level, LivingEntity mob, ItemStack one, Vec3 at) {
+		Vec3 eye = mob.getEyePosition();
+		Vec3 d = at.subtract(eye);
+		double flat = Math.sqrt(d.x * d.x + d.z * d.z);
+		if (one.getItem() instanceof ThrowingWeaponItem || com.jaymospowers.tinkering.ranged.Ranged.throwable(one)) {
+			ThrownWeapon weapon = new ThrownWeapon(level, mob, one);
+			weapon.setPos(eye.x, eye.y - 0.1, eye.z);
+			weapon.pickup = AbstractArrow.Pickup.ALLOWED;
+			weapon.shoot(d.x, d.y + flat * MOB_ARC, d.z, KNIFE_SPEED, MOB_SPREAD);
+			level.addFreshEntity(weapon);
+			level.playSound(null, mob.getX(), mob.getEyeY(), mob.getZ(), SoundEvents.TRIDENT_THROW.value(), SoundSource.HOSTILE, 0.8F, 1.5F);
+			return;
+		}
+		ThrownGear gear = new ThrownGear(level, mob, one);
+		gear.setPos(eye.x, eye.y - 0.2, eye.z);
+		gear.shoot(d.x, d.y + flat * 0.25, d.z, Math.max(0.4F, (float)Math.min(LOB_SPEED, flat * 0.12)), MOB_SPREAD);
+		level.addFreshEntity(gear);
+		level.playSound(null, mob.getX(), mob.getEyeY(), mob.getZ(), SoundEvents.SNOWBALL_THROW, SoundSource.HOSTILE, 0.6F, 0.9F);
 	}
 
 	/**
@@ -198,6 +227,8 @@ public final class Throwables {
 			com.jaymospowers.gear.ThrowingCards.hit(level, owner, hit);
 		} else if (kind == FROST_BOMB) {
 			frost(level, at, owner);
+		} else if (kind == SmokeBombs.BOMB) {
+			SmokeBombs.burst(level, at, owner);
 		} else {
 			return false;
 		}

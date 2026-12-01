@@ -82,6 +82,7 @@ public final class GearPicks {
 			output.accept(new ItemStack(Throwables.CALTROPS));
 			output.accept(new ItemStack(Throwables.BEAR_TRAP));
 			output.accept(new ItemStack(Throwables.FROST_BOMB));
+			output.accept(new ItemStack(com.jaymospowers.gear.belt.SmokeBombs.BOMB));
 			output.accept(new ItemStack(SeekingChip.ITEM));
 			output.accept(new ItemStack(ThrowingCards.DECK_ITEM));
 		});

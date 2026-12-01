@@ -70,5 +70,6 @@ public final class WarArms {
 		HUNTERS_FLAIL = Armory.item("hunters_flail", HuntersFlailItem::new, p -> p.sword(ToolMaterial.IRON, 4.0F, -3.1F).rarity(Rarity.UNCOMMON).enchantable(10)
 			.component(DataComponents.LORE, new ItemLore(List.of(Component.translatable("item.jaymospowers.hunters_flail.hint").withStyle(ChatFormatting.GRAY)))));
 		NamedArms.init();
+		Cyclebow.init();
 	}
 }
