@@ -19281,3 +19281,20 @@ Factions now belong to a people — Human, Nonhuman, Bandit, Pirate, Greenskin, 
 - **Grave-gnawers are half the size** (a gnawer now stands about 0.7 blocks); their pack leaders are three quarters of their old size (about 1.5 blocks).
 - **Weaker**: a gnawer has 10 health, hits for 2.5 and wears no armour (was 18, 4 and 2); a leader has 20 health, hits for 4, armour 2 (was 36, 6 and 5).
 - **Smaller packs**: 2 or 3 to a pack (was 2 to 4), at most 4 gnawers about a player (was 6), and a nest keeps at most 3 about it (was 4).
+
+## 0.14.90 (2026-12-01): The dead are buried, not burned (and never lit in the rain) (#2471)
+
+- Andy's clip (2026-12-01): a guard stood "Burying the dead" in the rain, lighting a body the rain put straight out, then
+  being handed it again every two seconds. Andy: "in most cases they should ACTUALLY bury the dead anyway, as the fires
+  spread far too easily."
+- **Burial first** (`Pits`, new): guards, sextons and iron golems (`Undertakers`) and the bearers who take up the enemy's
+  bodies (`Bearers`) carry a body to soft ground within 10 blocks (never a field, a path or a grave), dig a hole two
+  blocks deep with the body in their arms, drop it in and shovel the soil back, leaving a patch of coarse dirt. The body is
+  gone for good, as it was in ash before. What a monster wore and carried is taken off first: into the guard's realm's
+  stores (`Salvage`), or left at a golem's feet. Enemy bodies were already stripped by the bearer.
+- **Fire only as a fallback, only in the dry**: with no ground to dig, a body goes on a safe fire pit, campfire or lava
+  with no rain on it, then (guards and bearers, never golems) bare ground with nothing that catches about it. A fire duty
+  caught by rain puts the body down and plans again (into the ground); in the rain with nowhere to dig, the body is left
+  a minute instead of being re-handed out every two seconds. Rain is `isRainingAt`, so storm cells count.
+- The town's own dead still go to the graveyard (`Bearers` BURY) or a villager's hole (`Gravediggers`), unchanged.
+- Built (Kingdoms compileJava); not played.
