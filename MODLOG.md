@@ -10725,3 +10725,18 @@ A move started right after a parry keeps half its wind-up (or starts half charge
   Non-stacked worlds and other dimensions are left whole; nothing happens without Distant Horizons.
 - Far terrain already saved keeps the old shapes until the Distant Horizons data folder is deleted.
 - Built; not played.
+
+## 0.29.82 (2026-12-01): dinosaurs leave bodies and eat their kills (#2541)
+
+- Andy (2026-12-01, a clip of velociraptors mauling a parasaurolophus): "the dinosaurs need to be eating each other ... there was no eating and the other dino had no corpse".
+- A dinosaur's death runs its own countdown and never reached Kitchen's, so it vanished with no body. All dinosaurs are now in Kitchen's `own_death` tag and leave a corpse, which lies down whole (`ragdoll_box`, since their model isn't a vanilla one with limbs the ragdoll can bend).
+- The tyrannosaurus, triceratops, parasaurolophus, brachiosaurus, spinosaurus and carnotaurus are big carcasses (2x2 butcher table); the tyrannosaurus, brachiosaurus and spinosaurus leave giant bones too.
+- The meat eaters (tyrannosaurus, velociraptor, dilophosaurus, spinosaurus, carnotaurus) and the gallimimus are Kitchen scavengers: they go to their kills, and any other body, and tear them apart limb by limb as wolves and bears do. The gallimimus is a skittish one and bolts from players and bigger eaters. Tame dinosaurs don't scavenge.
+- Built; not played.
+- The big dinosaurs (the tyrannosaurus, triceratops, parasaurolophus, brachiosaurus, spinosaurus and carnotaurus) are in Kitchen's `guts_first` tag: eaters go for their insides first, not their limbs (Andy: "the larger dinos should get their insides eaten instead of the limbs"). A lone eater or two leave the gutted body; a horde or a blood moon finishes it.
+
+## 0.29.83 (2026-12-01): more dinosaurs on the Verdant World (#2541)
+
+- The Verdant World's biomes name no creatures of their own, so the pigs, sheep, cows and chickens other mods add to every biome took most of its spawns, and big dinosaurs lost out in the forests (Andy, 2026-12-01: "didnt find any"; a count on the Deck found 2 gallimimus, 1 velociraptor and 4 dodos round him among pigs, sheep and cows).
+- `Dino`: pigs, sheep, cows and chickens no longer spawn in the Verdant biomes that keep dinosaurs (removed last, after every mod has added its own), and a freshly generated chunk there grows a herd one time in two instead of one in four. The brainstorm keeps none, as before.
+- Only new chunks get herds; natural spawning tops up everywhere. Built; not played.

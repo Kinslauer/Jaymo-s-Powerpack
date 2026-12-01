@@ -3284,3 +3284,9 @@ Not tested in game.
   ground, then flops onto its other side. To see who it is.
 - `CorpseEntity.rollable/rollStep`, `CorpseMenu` row `jaymoskitchen:roll_over`.
 - Built in the cloud; not played.
+
+## 0.7.45 (2026-12-01): big bodies eaten from the belly (#2541)
+
+- Andy (2026-12-01): "the larger dinos should get their insides eaten instead of the limbs, as they are much smaller and less of a target for the hungry".
+- New entity tag `jaymoskitchen:guts_first`: every scavenger tears such a body open at the belly first, and once its guts are out it's picked over and left lying. Only a horde or a blood moon goes on to finish it (`CorpseEntity.gutsFirst`, used by `nextPart` and `pickedOver`). Empty in Kitchen; Jaymo's Powers fills it.
+- Built; not played.
