@@ -94,6 +94,7 @@ public final class RigClient {
 		ClientPlayNetworking.registerGlobalReceiver(RigNet.Status.TYPE, (payload, context) -> status = payload);
 		ClientPlayNetworking.registerGlobalReceiver(RigNet.ForgeOpen.TYPE, (payload, context) -> context.client().gui.setScreen(new RigForgeScreen(payload.pos(), payload.octo())));
 		ClientPlayNetworking.registerGlobalReceiver(RigNet.Scan.TYPE, (payload, context) -> RigScanClient.accept(payload));
+		ClientPlayNetworking.registerGlobalReceiver(RigNet.Bleeders.TYPE, (payload, context) -> RigScanClient.bleeders(payload));
 		ClientPlayNetworking.registerGlobalReceiver(com.jaymospowers.rig.RigTable.Show.TYPE, (payload, context) -> RigTableScreen.receive(context.client(), payload));
 		ClientPlayNetworking.registerGlobalReceiver(RigNet.Takeover.TYPE, (payload, context) -> {
 			takeoverTicks = TAKEOVER_SCREEN;
