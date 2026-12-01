@@ -37,6 +37,8 @@ import org.jspecify.annotations.Nullable;
  * third-person timing (jab, quick jab, hook, uppercut, lunge, the barrage's alternating fists, the time-stop push and
  * the counters' block and palm strike).</li>
  * <li>Gravity's Lift: the main arm reaches out at the held creature, following it, straining.</li>
+ * <li>The grapple (combat.Seize): both hands (one for a small foe) reach out as the grab winds up and hold it once caught;
+ * a punch's fist draws back, a throw or slam heaves both up.</li>
  * <li>Cryokinesis: Frost Breath's hand to the mouth, then thrown out; Ice Shards' sweep across (the off hand aiming);
  * Flash Freeze's two hands to the chest and pushed out; the Ice Wall's palms dipped low and driven up out of view; the
  * Blizzard's arms raised to the top of the view and spread, swaying.</li>
@@ -101,6 +103,11 @@ public final class FirstPersonArms {
 	static final float GRIP_FOLLOW = 0.6F, GRIP_AIM_MAX = 40.0F;
 	static final float GRIP_STRAIN = 1.2F, GRIP_STRAIN_BEAT = 1.7F, GRIP_TREMOR = 0.004F;
 
+	/** The grapple: the hands out on the foe, the punch's fist drawn back, both heaved up for a throw or slam. */
+	static final float[] GRAPPLE_REACH = {0.3F, 0.12F, 0.38F, 22.0F, 14.0F, 10.0F};
+	static final float[] GRAPPLE_COCK = {0.05F, -0.05F, -0.22F, 2.0F, 0.0F, 0.0F};
+	static final float[] GRAPPLE_HEAVE = {0.15F, 0.5F, 0.15F, 62.0F, 6.0F, 4.0F};
+
 	/** Frost Breath: the hand at the mouth, thrown out; ticks for each (as CryoPose's); the tremble (degrees, blocks). */
 	static final float[] BREATH_MOUTH = {0.5F, 0.05F, -0.2F, 25.0F, 25.0F, 40.0F};
 	static final float[] BREATH_OUT = {0.3F, 0.16F, 0.35F, 24.0F, 10.0F, 10.0F};
@@ -141,6 +148,7 @@ public final class FirstPersonArms {
 	private static final PoseBlend.Channel CHRONO = PoseBlend.channel("first_person_chrono_flow");
 	private static final PoseBlend.Channel GRIP = PoseBlend.channel("first_person_gravity_grip");
 	private static final PoseBlend.Channel CARRY = PoseBlend.channel("first_person_carry");
+	private static final PoseBlend.Channel GRAPPLE = PoseBlend.channel("first_person_grapple");
 
 	/** Each hand's springs (0 the main hand, 1 the off hand). */
 	private static final Arm[] ARMS = {new Arm(), new Arm()};
@@ -170,6 +178,7 @@ public final class FirstPersonArms {
 		kindle(mix, self, avatar, main);
 		chrono(mix, avatar, right);
 		grip(mix, self, avatar, main, right, partialTicks);
+		grapple(mix, self, avatar, main, partialTicks);
 		cryo(mix, avatar, main);
 		zfighter(mix, self, avatar, main, right);
 		float w = mix.weight;
@@ -378,6 +387,36 @@ public final class FirstPersonArms {
 		mix.shake(w, PITCH, Mth.sin(time * GRIP_STRAIN_BEAT) * GRIP_STRAIN);
 		mix.shake(w, X, Mth.sin(time * 9.0F) * GRIP_TREMOR);
 		mix.shake(w, Y, Mth.sin(time * 7.3F + 1.0F) * GRIP_TREMOR);
+	}
+
+	/** The grapple's hands (combat.Seize): out on the foe, both for a person's size or one, as the third-person pose. */
+	private static void grapple(Mix mix, LocalPlayer self, AvatarRenderState avatar, boolean main, float partial) {
+		com.jaymospowers.combat.Seize.Grab grab = self.getAttached(com.jaymospowers.combat.Seize.GRAB);
+		boolean on = grab != null && avatar.deathTime <= 0.0F;
+		PoseBlend.Track track = GRAPPLE.track(avatar.id * 2 + (main ? 0 : 1), on && (main || grab.both()));
+		if (track == null) {
+			return;
+		}
+		float w = track.weight();
+		if (grab == null) {
+			mix.add(w, GRAPPLE_REACH);
+			return;
+		}
+		float now = self.level().getGameTime() + partial;
+		float reach = grab.phase() == com.jaymospowers.combat.Seize.CHARGE
+			? easeOut((now - grab.since()) / com.jaymospowers.combat.Seize.CHARGE_TICKS) : 1.0F;
+		float[] pose = lerp(reach, new float[SLOTS], GRAPPLE_REACH);
+		float wound = grab.wind() == com.jaymospowers.combat.Seize.WIND_NONE ? 0.0F
+			: Mth.clamp((now - grab.windSince()) / com.jaymospowers.combat.Seize.WIND_TICKS, 0.0F, 1.0F);
+		if (grab.phase() == com.jaymospowers.combat.Seize.SLAM) {
+			pose = lerp(easeOut((now - grab.since()) / com.jaymospowers.combat.Seize.SLAM_LIFT_TICKS), pose, GRAPPLE_HEAVE);
+		} else if (grab.wind() == com.jaymospowers.combat.Seize.WIND_THROW) {
+			pose = lerp(wound * 0.8F, pose, GRAPPLE_HEAVE);
+		} else if (grab.wind() == com.jaymospowers.combat.Seize.WIND_ATTACK && main) {
+			pose = lerp(Math.min(1.0F, wound * 1.5F), pose, GRAPPLE_COCK);
+		}
+		mix.add(w, pose);
+		mix.shake(w * reach, PITCH, Mth.sin(avatar.ageInTicks * GRIP_STRAIN_BEAT + (main ? 0.0F : 1.3F)) * GRIP_STRAIN);
 	}
 
 	/** Cryokinesis' moves (CryoPose's state: its springs for the held ones, its curves for the one-shots). */

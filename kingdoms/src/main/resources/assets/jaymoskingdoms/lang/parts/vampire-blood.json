@@ -18,7 +18,7 @@
   "gui.jaymoskingdoms.controls.vampire.gaze": "Blood Gaze",
   "gui.jaymoskingdoms.controls.vampire.gaze.text": "A red laser out of the eyes.",
   "gui.jaymoskingdoms.controls.vampire.feed": "Feed",
-  "gui.jaymoskingdoms.controls.vampire.feed.text": "Grab and drink; again to throw.",
+  "gui.jaymoskingdoms.controls.vampire.feed.text": "Grab and drink; right click to throw.",
   "gui.jaymoskingdoms.controls.vampire.bat": "Bat",
   "gui.jaymoskingdoms.controls.vampire.bat.text": "A small flying body. Again: back.",
   "gui.jaymoskingdoms.controls.vampire.colony": "Colony",

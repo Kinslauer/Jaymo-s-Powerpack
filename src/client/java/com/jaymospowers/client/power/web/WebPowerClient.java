@@ -72,8 +72,9 @@ public final class WebPowerClient implements PowerClient {
 				return true;
 			}
 			if (com.jaymospowers.power.web.WebHeldGrab.holding(player) || com.jaymospowers.power.web.WebLatch.latched(player)) {
-				// something held up in the left hand: the click mauls it (or throws a friend carried over the shoulders); latched on a mount's back: it bites
-				if (clicks > 0) {
+				// something held up in the left hand: the click mauls it; latched on a mount's back: it bites (a friend
+				// over the shoulders is thrown with right click instead, and left click does nothing)
+				if (clicks > 0 && !com.jaymospowers.power.web.WebHeldGrab.carrying(player)) {
 					ClientPlayNetworking.send(new WebNet.HeldAttack());
 				}
 				return true;
@@ -174,6 +175,22 @@ public final class WebPowerClient implements PowerClient {
 				ClientPlayNetworking.send(new com.jaymospowers.power.web.WebCounter.Strike());
 			}
 		});
+		// a friend over the shoulders: right click throws them (the server's HeldAttack throws a carried friend)
+		ClientTickEvents.START_CLIENT_TICK.register(minecraft -> {
+			LocalPlayer player = minecraft.player;
+			if (player == null || minecraft.gui.screen() != null || WebSymbioteClient.inputLocked()
+				|| !com.jaymospowers.power.web.WebHeldGrab.carrying(player)) {
+				return;
+			}
+			boolean pressed = false;
+			while (minecraft.options.keyUse.consumeClick()) {
+				pressed = true;
+			}
+			minecraft.options.keyUse.setDown(false);
+			if (pressed) {
+				ClientPlayNetworking.send(new WebNet.HeldAttack());
+			}
+		});
 		// a tendril holding a corpse: plain right click takes it into your arms
 		ClientTickEvents.START_CLIENT_TICK.register(minecraft -> {
 			LocalPlayer player = minecraft.player;
@@ -197,7 +214,9 @@ public final class WebPowerClient implements PowerClient {
 		});
 		ClientTickEvents.START_CLIENT_TICK.register(minecraft -> {
 			LocalPlayer player = minecraft.player;
-			if (player == null || minecraft.gui.screen() != null || WebSymbioteClient.inputLocked() || !holdsChunk(player, WebNet.OFF)) {
+			// (the Octo Core's arms: right click is the throw's, RigOctoClient.throwKey)
+			if (player == null || minecraft.gui.screen() != null || WebSymbioteClient.inputLocked() || !holdsChunk(player, WebNet.OFF)
+				|| com.jaymospowers.power.web.WebTendrils.machine(player)) {
 				return;
 			}
 			boolean pressed = false;
@@ -518,7 +537,7 @@ public final class WebPowerClient implements PowerClient {
 			&& player.level().getEntity(grips.get(hand)) instanceof com.jaymospowers.core.BlockCluster;
 	}
 
-	static boolean holdsCorpse(LocalPlayer player, int hand) {
+	public static boolean holdsCorpse(LocalPlayer player, int hand) {
 		com.jaymospowers.power.web.WebTendrils.Grips grips = player.getAttached(com.jaymospowers.power.web.WebTendrils.GRIPS);
 		return grips != null && grips.get(hand) >= 0 && player.level().getEntity(grips.get(hand)) instanceof net.minecraft.world.entity.Entity held
 			&& com.jaymospowers.power.gravity.GravityPower.isCorpse(held);

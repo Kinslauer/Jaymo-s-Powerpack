@@ -65,16 +65,16 @@ import org.jspecify.annotations.Nullable;
  * launch in turn, the tendril whip's combo), and R and G are the upper arms, worked as the symbiote's tendrils are (Andy:
  * "they should be the same as the tendrils"; the grips, tears, throws and combos are the tendrils' own, run in
  * {@code WebTendrils}): hold R (upper right) or G (upper left) on a creature, a player, an item or a corpse and the claw
- * takes it and holds it up ahead; let go and it is hurled where you look. Sneak + R or G at a wall or the ground tears a
+ * takes it and holds it up ahead, until you press the key again (a toggle); right click draws it back and hurls it where you look ({@link #wind}). Sneak + R or G at a wall or the ground tears a
  * chunk loose. Each arm holds its own, so two at once, and left click with them full is a combo (clap, crush, shatter,
  * thrash, barrage). Rig hover and the palm blast stay in the Rig menu.</li>
  * <li><b>Core only</b> ({@link #CORE_ONLY}): every other Rig piece worn blasts off and parks, leaving the Core and its arms
  * (Andy: "choose to have only the chest piece equipped, and still use the arms"); again, they're called back.</li>
  * <li><b>Arm grab</b> ({@link #GRAB}): the upper arms snatch what you look at (a creature, a player, an item, a corpse) and
- * hold it up in front of you; pressed again, they hurl it, and it hurts what it hits. With Sneak, aimed at a wall or the
+ * hold it up in front of you; pressed again, they set it down, and right click hurls it, and it hurts what it hits. With Sneak, aimed at a wall or the
  * ground, they tear a chunk loose to hold and throw instead (the symbiote's rip). Someone downed (Andy's pick from the
  * Black Panther list: "Octo arms carry a downed body") is slung on your back instead, held there by the upper arms with
- * your hands free, for as long as you like: pressed again, they lay them down behind you (with Sneak, they're hurled).
+ * your hands free, for as long as you like: pressed again, they lay them down behind you (right click hurls them).
  * They let go if whoever it is comes to.</li>
  * <li><b>Skewer and hoist</b> ({@link #SKEWER}): the lower arms run the foe through, lift it over your head and slam it
  * down.</li>
@@ -107,17 +107,26 @@ public final class RigOcto {
 	/** Synced moves ({@link RigMoves}). */
 	public static final int MOVE_GRAB = 80, MOVE_HOLD = 81, MOVE_HURL = 82, MOVE_SKEWER = 83, MOVE_PINWHEEL = 84, MOVE_VAULT = 85,
 		MOVE_DIVE = 86, MOVE_ANCHOR = 87, MOVE_LANCE = 88, MOVE_CRESCENT = 89, MOVE_CLAMP = 90, MOVE_LAUNCH = 91, MOVE_WATCH = 92,
-		MOVE_JAB = 93, MOVE_CROSS = 94, MOVE_BLAST = 95;
+		MOVE_JAB = 93, MOVE_CROSS = 94, MOVE_BLAST = 95, MOVE_WIND = 96;
 	public static final int GRAB_TICKS = 8, HOLD_TICKS = 300, HURL_TICKS = 8, SKEWER_TICKS = 22, PINWHEEL_TICKS = 50, VAULT_TICKS = 14,
 		DIVE_TICKS = 30, ANCHOR_TICKS = 16, STRIKE_TICKS = 8, WATCH_STRIKE_TICKS = 6, JAB_TICKS = 7, CROSS_TICKS = 8, BLAST_TICKS = 16;
+	/**
+	 * The arms' throw (Andy: "the throw should again be a right click or hold, whatever is free. with a quick windup, and
+	 * powerful toss"): right click with anything in the arms draws it back over your shoulder for this many ticks, then it's
+	 * flung the way you look this hard, this much upward. Let go of right click before it's drawn back and it still goes once it is.
+	 */
+	public static final int WIND_TICKS = 6;
+	static final double TOSS_SPEED = 3.2, TOSS_LIFT = 0.25;
+	/** How far back (blocks, behind the eyes) and up the wind-up draws what the arms hold. */
+	static final double WIND_BACK = 2.6, WIND_UP = 1.4;
 	/** Mind levels. */
 	public static final int ARMS_LEVEL = 1, GRAB_LEVEL = 1, SKEWER_LEVEL = 2, PINWHEEL_LEVEL = 3, VAULT_LEVEL = 2, ANCHOR_LEVEL = 2, WATCH_LEVEL = 3, WALK_LEVEL = 1,
 		COMBO_LEVEL = 2;
 	/** Charge each costs (the flurry and the watch per blow or shot). */
 	static final int GRAB_COST = 20, RIP_COST = 30, SKEWER_COST = 45, PINWHEEL_COST = 50, VAULT_COST = 20, DIVE_COST = 25, ANCHOR_COST = 20,
 		FLURRY_COST = 4, WATCH_COST = 3, COMBO_COST = 50;
-	/** Arm grab: reach (blocks), how far ahead it is held and how far down, the steer toward that spot, the hurl's speed; the rip. */
-	static final double GRAB_RANGE = 14.0, HOLD_FORWARD = 2.1, HOLD_DROP = 0.4, HOLD_STEER = 0.45, HOLD_MAX_SPEED = 1.4, HURL_SPEED = 2.2;
+	/** Arm grab: reach (blocks), how far ahead it is held and how far down, the steer toward that spot; the rip. */
+	static final double GRAB_RANGE = 14.0, HOLD_FORWARD = 2.1, HOLD_DROP = 0.4, HOLD_STEER = 0.45, HOLD_MAX_SPEED = 1.4;
 	/** Someone downed carried on your back: this far behind you and this high (blocks, at your size), steered there this hard. */
 	static final double BACK_BEHIND = 0.6, BACK_UP = 1.2, BACK_STEER = 0.7;
 	/** Who can be slung on your back: no wider or taller than this (blocks), a person's size. */
@@ -208,6 +217,21 @@ public final class RigOcto {
 	private static final List<Thrown> THROWN = new ArrayList<>();
 	/** When each wearer's combo may go again (game time). */
 	private static final Map<UUID, Long> COMBO_READY = new HashMap<>();
+	/** Wearers drawing the arms back for a throw (since when), and those who let go of right click before it was drawn back. */
+	private static final Map<UUID, Long> WINDING = new HashMap<>();
+	private static final Set<UUID> TOSS_READY = new HashSet<>();
+
+	/** Client to server: right click pressed ({@code down}) or let go with something in the arms: the throw's wind-up and toss. */
+	public record Wind(boolean down) implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+		public static final Type<Wind> TYPE = new Type<>(JaymosPowers.id("rig_octo_wind"));
+		public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, Wind> CODEC =
+			net.minecraft.network.codec.StreamCodec.composite(ByteBufCodecs.BOOL, Wind::down, Wind::new);
+
+		@Override
+		public Type<Wind> type() {
+			return TYPE;
+		}
+	}
 
 	private RigOcto() {
 	}
@@ -223,7 +247,11 @@ public final class RigOcto {
 			}
 			return InteractionResult.PASS;
 		});
+		net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.serverboundPlay().register(Wind.TYPE, Wind.CODEC);
+		net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.registerGlobalReceiver(Wind.TYPE, (payload, context) -> wind(context.player(), payload.down()));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			WINDING.clear();
+			TOSS_READY.clear();
 			HOISTS.clear();
 			SPINS.clear();
 			VAULTED.clear();
@@ -367,6 +395,7 @@ public final class RigOcto {
 			case MOVE_GRAB -> GRAB_TICKS;
 			case MOVE_HOLD -> HOLD_TICKS;
 			case MOVE_HURL -> HURL_TICKS;
+			case MOVE_WIND -> HOLD_TICKS;
 			case MOVE_SKEWER -> SKEWER_TICKS;
 			case MOVE_PINWHEEL -> PINWHEEL_TICKS;
 			case MOVE_VAULT -> VAULT_TICKS;
@@ -497,11 +526,8 @@ public final class RigOcto {
 		}
 		Entity held = held(player);
 		if (held != null) {
-			if (ON_BACK.contains(player.getUUID()) && !player.isShiftKeyDown()) {
-				layDown(player, held);
-			} else {
-				hurl(player, held);
-			}
+			// the grab is a toggle (Andy): pressed again, the arms set it down; right click throws it (wind)
+			layDown(player, held);
 			return;
 		}
 		if (player.isShiftKeyDown()) {
@@ -531,7 +557,7 @@ public final class RigOcto {
 			&& target.getBbWidth() <= BACK_WIDEST && target.getBbHeight() <= BACK_TALLEST;
 	}
 
-	/** Carrying someone on your back, the grab again: the arms lay them down behind you. */
+	/** The grab again: the arms set down what they hold (someone on your back, behind you). */
 	private static void layDown(ServerPlayer player, Entity held) {
 		letGo(player, true);
 		RigMoves.start(player, MOVE_GRAB);
@@ -583,16 +609,110 @@ public final class RigOcto {
 		return e != null && e.isAlive() ? e : null;
 	}
 
-	private static void hurl(ServerPlayer player, Entity held) {
+	private static void hurl(ServerPlayer player, Entity held, Vec3 velocity) {
 		letGo(player, false);
 		RigMoves.start(player, MOVE_HURL);
-		held.setDeltaMovement(player.getLookAngle().scale(HURL_SPEED).add(0.0, 0.2, 0.0));
+		held.setDeltaMovement(velocity);
 		held.needsSync = true;
 		held.syncVelocity = true;
 		if (held instanceof LivingEntity) {
 			THROWN.add(new Thrown(held.getUUID(), player.getUUID(), player.level().getGameTime() + THROWN_TICKS));
 		}
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 1.0F, 0.6F);
+	}
+
+	// ---- the throw: right click, a quick wind-up, a hard toss ----------------------------------------------------------------
+
+	/** Whether the arms hold anything to throw: the Rig menu's grab, or R or G's claws. */
+	private static boolean holdsAny(ServerPlayer player) {
+		com.jaymospowers.power.web.WebTendrils.Grips grips = player.getAttached(com.jaymospowers.power.web.WebTendrils.GRIPS);
+		return held(player) != null || grips != null && (grips.right() >= 0 || grips.left() >= 0);
+	}
+
+	/** Right click pressed or let go: the wind-up starts, and the toss goes once it's drawn back and right click is up. */
+	static void wind(ServerPlayer player, boolean down) {
+		UUID id = player.getUUID();
+		long now = player.level().getGameTime();
+		if (down) {
+			if (WINDING.containsKey(id) || !wears(player) || !holdsAny(player)) {
+				return;
+			}
+			WINDING.put(id, now);
+			TOSS_READY.remove(id);
+			RigMoves.start(player, MOVE_WIND);
+			servo(player, 0.7F);
+			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PISTON_EXTEND, SoundSource.PLAYERS, 0.8F, 0.6F);
+			return;
+		}
+		Long since = WINDING.get(id);
+		if (since == null) {
+			return;
+		}
+		if (now - since >= WIND_TICKS) {
+			toss(player);
+		} else {
+			TOSS_READY.add(id);
+		}
+	}
+
+	/** Every tick while winding: what's held lets go, or the toss goes once drawn back if right click was already let go. */
+	private static void tickWind(ServerPlayer player, long now) {
+		UUID id = player.getUUID();
+		Long since = WINDING.get(id);
+		if (since == null) {
+			return;
+		}
+		if (!holdsAny(player)) {
+			// nothing left to throw: the arms come back from the wind-up
+			WINDING.remove(id);
+			TOSS_READY.remove(id);
+			RigMoves.Move move = RigMoves.get(player);
+			if (move != null && move.kind() == MOVE_WIND) {
+				player.removeAttached(RigMoves.MOVE);
+			}
+			return;
+		}
+		if (TOSS_READY.contains(id) && now - since >= WIND_TICKS) {
+			toss(player);
+		}
+	}
+
+	/** Everything in the arms flung the way you look, hard. */
+	private static void toss(ServerPlayer player) {
+		WINDING.remove(player.getUUID());
+		TOSS_READY.remove(player.getUUID());
+		Vec3 velocity = player.getLookAngle().scale(TOSS_SPEED).add(0.0, TOSS_LIFT, 0.0);
+		com.jaymospowers.power.web.WebTendrils.Grips grips = player.getAttached(com.jaymospowers.power.web.WebTendrils.GRIPS);
+		if (grips != null) {
+			for (int hand = com.jaymospowers.power.web.WebNet.MAIN; hand <= com.jaymospowers.power.web.WebNet.OFF; hand++) {
+				if (grips.get(hand) >= 0) {
+					com.jaymospowers.power.web.WebTendrils.fling(player, hand, velocity);
+				}
+			}
+		}
+		Entity held = held(player);
+		if (held != null) {
+			hurl(player, held, velocity);
+		}
+		RigMoves.start(player, MOVE_HURL);
+		com.jaymospowers.core.Shakes.send(player, 0.35F, player.position());
+	}
+
+	/**
+	 * While winding, how far what the arms hold is drawn back and up from where it's held (null when not winding): back over
+	 * the shoulder through {@link #WIND_TICKS}. For R and G's holds (WebTendrils) and the menu grab's.
+	 */
+	public static @Nullable Vec3 drawnBack(Player player, long now) {
+		Long since = WINDING.get(player.getUUID());
+		if (since == null) {
+			return null;
+		}
+		float k = Mth.clamp((now - since) / (float) WIND_TICKS, 0.0F, 1.0F);
+		k = 1.0F - (1.0F - k) * (1.0F - k);
+		Vec3 flat = player.getLookAngle().horizontal();
+		flat = flat.lengthSqr() < 1.0E-4 ? Vec3.ZERO : flat.normalize();
+		double scale = player.getScale();
+		return flat.scale(-WIND_BACK * k * scale).add(0.0, WIND_UP * k * scale, 0.0);
 	}
 
 	/** Lets go of what's held (it drops where it is). */
@@ -615,7 +735,7 @@ public final class RigOcto {
 			return;
 		}
 		RigMoves.Move move = RigMoves.get(player);
-		if (move == null || move.kind() != MOVE_GRAB && move.kind() != MOVE_HOLD) {
+		if (move == null || move.kind() != MOVE_GRAB && move.kind() != MOVE_HOLD && move.kind() != MOVE_WIND) {
 			RigMoves.start(player, MOVE_HOLD);
 		}
 		if (now - since < 3) {
@@ -629,6 +749,10 @@ public final class RigOcto {
 			point = player.position().add(Math.sin(yaw) * BACK_BEHIND * scale, BACK_UP * scale, -Math.cos(yaw) * BACK_BEHIND * scale);
 		} else {
 			point = player.getEyePosition().add(player.getLookAngle().scale(HOLD_FORWARD + held.getBbWidth() * 0.5)).subtract(0.0, HOLD_DROP, 0.0);
+		}
+		Vec3 drawn = drawnBack(player, now);
+		if (drawn != null) {
+			point = point.add(drawn);
 		}
 		Vec3 v = point.subtract(held.getBoundingBox().getCenter()).scale(back ? BACK_STEER : HOLD_STEER);
 		if (v.length() > HOLD_MAX_SPEED) {
@@ -1140,6 +1264,7 @@ public final class RigOcto {
 		if (player.getAttached(HELD) != null) {
 			tickHeld(player, now);
 		}
+		tickWind(player, now);
 		if (out(player) || gripping(player)) {
 			// R and G's holds, tears, throws and combos (the tendrils' own; once a tick, however many ask)
 			com.jaymospowers.power.web.WebTendrils.tickArms(player);

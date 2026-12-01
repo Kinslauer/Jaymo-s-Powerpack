@@ -13,8 +13,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Carrying someone, right-click (anywhere, at the air too) lets go: they drop from your arms, or (Andy, 2026-11-20:
- * "throwing needs to be more deliberate") with sneak and right-click held they're thrown a short way ahead once the
- * wind-up fills ({@code Carry.THROW_TICKS}). The same controls as Jaymo's Kitchen's corpses. (0.17.7) Only a fresh press: the
+ * "throwing needs to be more deliberate") with sneak and right-click held they're thrown a short way ahead when it's let
+ * go, harder the longer it was held (full at {@code Carry.THROW_TICKS}; Andy, 2026-12-01: one throw input everywhere). The same controls as Jaymo's Kitchen's corpses. (0.17.7) Only a fresh press: the
  * held right-click that lifted them doesn't put them straight back down. (Andy, 2026-11-27: "you shouldnt be able to drop
  * them") A person is set down with right-click held too ({@code Carry.SET_DOWN_TICKS}): every repeat of the hold goes to
  * the server, which lays them down once it's been held long enough.
@@ -90,6 +90,8 @@ abstract class CarryUseMixin {
 		boolean toss = this.player.isShiftKeyDown();
 		ClientPlayNetworking.send(new Carry.Release(toss));
 		jaymospowers$tossHold = toss;
+		// (Andy, 2026-12-01) a throw goes when this hold is let go (CarryClient sends it)
+		com.jaymospowers.client.CarryClient.tossHeld = toss;
 		// (Andy, 2026-11-20) a throw is held for now: the first beat of its wind-up; (2026-11-27) and so is setting a person
 		// down (anything else is let go on this first beat, and the server pays the repeats no mind)
 		jaymospowers$windingUp = true;

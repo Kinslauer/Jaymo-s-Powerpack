@@ -1,0 +1,5 @@
+# grappled mobs hang limp from the holder's hands
+- MobRagdolls.grip / letGo: Jaymo's Powers' grapple holds a mob limp by its two top torso corners (a person's shoulders) or one hand by the scruff; it doesn't get up while held, and drops and lies a while when let go. RagdollBody.gripOne.
+- **A corpse in your arms throws like everything else in your hands**: sneak + hold right click, let go (it was a sneak click). A bar shows the wind-up; under 0.25 s nothing is thrown, then 45% of the old throw rising to all of it at 1 s. Payloads.TossHold, CorpseEntity.tossHold, client corpse.TossHoldClient.
+- **A grappled player hangs limp from the hands too** (Andy: "yes do it, their legs and arms should flail as they struggle out"): LivingRagdolls.addGrip gives another mod's hands on a limp player, asked on their client; LimpController pins the body's shoulders (or neck) to them, the arms and legs writhing and kicking out at each heave (LivingRagdolls.flail, RagdollBody.kick). Let go with a throw's fling (LivingRagdolls.knock), the body flies and lies as any knock leaves it; let go without one (broken free), they get straight up.
+- Built (compiles); not played.
