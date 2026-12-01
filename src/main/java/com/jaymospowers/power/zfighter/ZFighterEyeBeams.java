@@ -206,7 +206,7 @@ final class ZFighterEyeBeams {
 			struck = held;
 			if (now - eyes.lastHit >= HIT_EVERY) {
 				eyes.lastHit = now;
-				hit(level, player, held, DAMAGE * HELD_SHARE * power);
+				hit(level, player, held, DAMAGE * HELD_SHARE * power, eye, face);
 			}
 		} else {
 			Vec3 dir = LockOn.aim(player);
@@ -215,7 +215,7 @@ final class ZFighterEyeBeams {
 			struck = strike.target;
 			if (struck != null && now - eyes.lastHit >= HIT_EVERY) {
 				eyes.lastHit = now;
-				hit(level, player, struck, DAMAGE * power);
+				hit(level, player, struck, DAMAGE * power, eye, strike.end);
 			}
 			if (strike.target == null && strike.wall && now % 3 == 0) {
 				level.sendParticles(MagicFx.spark(color, 0.8F), true, false, strike.end.x, strike.end.y, strike.end.z, 2, 0.1, 0.1, 0.1, 0.1);
@@ -250,7 +250,7 @@ final class ZFighterEyeBeams {
 			Strike strike = trace(player, eye, dir, SPIN_RANGE);
 			MagicFx.beam(level, eye.add(dir.scale(EYE_OUT)), strike.end, RADIUS * 1.4F, color, BEAM_TICKS);
 			if (strike.target != null && now % HIT_EVERY == i % HIT_EVERY) {
-				hit(level, player, strike.target, DAMAGE * SPIN_SHARE * power);
+				hit(level, player, strike.target, DAMAGE * SPIN_SHARE * power, eye, strike.end);
 			}
 		}
 	}
@@ -266,7 +266,12 @@ final class ZFighterEyeBeams {
 		}
 	}
 
-	private static void hit(ServerLevel level, ServerPlayer player, LivingEntity foe, float damage) {
+	/**
+	 * A beam's bite on {@code foe}. Andy (2026-12-01): "lasers should now take off limbs on contact, but not the head unless
+	 * downed": the limbs the beams' line ({@code from} to {@code to}) touches come off first ({@link com.jaymospowers.core.Dismember#laser}).
+	 */
+	private static void hit(ServerLevel level, ServerPlayer player, LivingEntity foe, float damage, Vec3 from, Vec3 to) {
+		com.jaymospowers.core.Dismember.laser(foe, player, from, to, RADIUS);
 		foe.setInvulnerableTime(0);
 		foe.hurtServer(level, ZFighterKi.source(player), damage);
 		ZFighterPoise.wear(foe, POISE_WEAR);

@@ -606,6 +606,40 @@ public final class PowersCompat {
 		}
 	}
 
+	/** Powers' {@code Dismember.laser(LivingEntity, LivingEntity, Vec3, Vec3, double)}. */
+	private static java.lang.invoke.@Nullable MethodHandle laser;
+	private static boolean lookedForLaser;
+
+	/**
+	 * Andy (2026-12-01): "lasers should now take off limbs on contact, but not the head unless downed". A laser's line from
+	 * {@code from} to {@code to} ({@code radius} either side) takes off every limb of {@code target} it touches, and the head
+	 * only if {@code target} is downed, by Jaymo's Powers' dismemberment. False without Powers, or if nothing came off.
+	 */
+	public static boolean laser(net.minecraft.world.entity.LivingEntity target, net.minecraft.world.entity.@Nullable LivingEntity by,
+		net.minecraft.world.phys.Vec3 from, net.minecraft.world.phys.Vec3 to, double radius) {
+		if (!lookedForLaser) {
+			lookedForLaser = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					laser = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.core.Dismember"), "laser",
+						java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.world.entity.LivingEntity.class,
+							net.minecraft.world.entity.LivingEntity.class, net.minecraft.world.phys.Vec3.class, net.minecraft.world.phys.Vec3.class,
+							double.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' laser cuts", e);
+				}
+			}
+		}
+		if (laser == null) {
+			return false;
+		}
+		try {
+			return (boolean)laser.invoke(target, by, from, to, radius);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
 	/** Powers' {@code UndeadLeaps.leap(Mob, Vec3, Vec3)}. */
 	private static java.lang.invoke.@Nullable MethodHandle undeadLeap;
 	private static boolean lookedForUndeadLeap;

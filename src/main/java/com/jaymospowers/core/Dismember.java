@@ -1128,6 +1128,81 @@ public final class Dismember {
 	}
 
 	/**
+	 * Andy (2026-12-01): "lasers should now take off limbs on contact, but not the head unless downed". A laser's line from
+	 * {@code from} toward {@code to} (run on through the body, as a laser cuts clean through) takes off every arm and leg of
+	 * {@code target} it touches, {@code radius} blocks either side of the line counting as touching ({@link LimbBoxes}; a
+	 * body without parts falls back to its plain box by height, as {@link #aimedPart} does). The head goes only when
+	 * {@code target} is downed. A laser's cut is seared shut as it goes: the stump flares and doesn't bleed. Never in
+	 * creative or spectator, never a Stoneborn. True if anything came off.
+	 */
+	public static boolean laser(LivingEntity target, @Nullable LivingEntity by, Vec3 from, Vec3 to, double radius) {
+		if (!(target.level() instanceof ServerLevel) || !canLoseParts(target) || !target.isAlive()
+			|| target instanceof Player p && (p.isCreative() || p.isSpectator()) || BlastGore.stone(target)) {
+			return false;
+		}
+		Vec3 dir = to.subtract(from);
+		double length = dir.length();
+		if (length < 1.0E-4) {
+			return false;
+		}
+		dir = dir.scale(1.0 / length);
+		// through the body and out the other side
+		double through = Math.max(length, from.distanceTo(target.getBoundingBox().getCenter())) + target.getBbWidth() + target.getBbHeight();
+		Vec3 end = from.add(dir.scale(through));
+		boolean head = Downed.isDowned(target);
+		int touched = 0;
+		java.util.List<LimbBoxes.Box> boxes = LimbBoxes.of(target);
+		if (!boxes.isEmpty()) {
+			for (LimbBoxes.Box box : boxes) {
+				if (box.part() == LimbBoxes.TORSO) {
+					continue;
+				}
+				double[] half = box.half();
+				LimbBoxes.Box wide = new LimbBoxes.Box(box.part(), box.center(), box.axes(),
+					new double[] {half[0] + radius, half[1] + radius, half[2] + radius});
+				if (wide.clip(from, end) >= 0.0) {
+					touched |= box.part();
+				}
+			}
+		} else {
+			// (a body hit by its box) where the line crosses it, by height and side
+			AABB box = target.getBoundingBox().inflate(radius);
+			Vec3 at = box.clip(from, end).orElse(null);
+			if (at != null) {
+				double share = (at.y - box.minY) / Math.max(0.01, box.getYsize());
+				Vec3 right = Vec3.directionFromRotation(0.0F, target.yBodyRot + 90.0F);
+				boolean onRight = at.subtract(target.position()).dot(right) < 0.0;
+				touched = share >= 1.0 - HEAD_SHARE ? HEAD : share <= LEG_SHARE ? (onRight ? RIGHT_LEG : LEFT_LEG) : (onRight ? RIGHT_ARM : LEFT_ARM);
+			}
+		}
+		if (!head) {
+			touched &= ~HEAD;
+		}
+		touched &= ~missing(target);
+		if (touched == 0) {
+			return false;
+		}
+		boolean bones = target.getType().builtInRegistryHolder().is(EntityTypeTags.SKELETONS);
+		boolean any = false;
+		boolean was = laserCut;
+		laserCut = true;
+		try {
+			// limbs first, the head (which ends a downed body) last
+			for (int part : new int[] {RIGHT_ARM, LEFT_ARM, RIGHT_LEG, LEFT_LEG, HEAD}) {
+				if ((touched & part) != 0 && target.isAlive()) {
+					any |= bones ? shatter(target, part, by) : sever(target, part, by);
+				}
+			}
+		} finally {
+			laserCut = was;
+		}
+		return any;
+	}
+
+	/** While a laser ({@link #laser}) takes a part off: the stump is seared shut as by a hot blade. */
+	private static boolean laserCut;
+
+	/**
 	 * Cuts that added up on one limb ({@code CutTotals}) tear {@code part} off, by the same rules as any severing: a body
 	 * that can lose parts, a player only while downed, never the head. True if it came off.
 	 */
@@ -1354,7 +1429,7 @@ public final class Dismember {
 		target.setAttached(MISSING, mask);
 		target.addTag(tag(part));
 		// taken off by a hot blade (FireSear): the stump is seared shut as it goes, and neither spurts nor bleeds
-		boolean seared = blast == null && com.jaymospowers.combat.FireSear.searsStump(target, by);
+		boolean seared = blast == null && (laserCut || com.jaymospowers.combat.FireSear.searsStump(target, by));
 		if (shattered) {
 			Fractures.crack(level, target, part);
 			Vec3 at = stump(target, part);
