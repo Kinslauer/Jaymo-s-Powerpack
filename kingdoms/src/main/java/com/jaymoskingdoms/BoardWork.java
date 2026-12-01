@@ -131,6 +131,8 @@ final class BoardWork {
 		}
 		// (village mods 4) hard work done may earn a decree of its trade
 		Decrees.earned(level, player, f, kind, stars(q.template()));
+		// (Hunter's Road) a hunt done warms the town to the hunter, slowly, and makes them known: HunterDread
+		HunterDread.hunted(player, f, kind);
 		if (kind.equals("defend")) {
 			// (a town held through the night talks of who held it)
 			List<Component> thanks = new ArrayList<>();
