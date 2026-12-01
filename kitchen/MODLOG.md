@@ -3271,3 +3271,8 @@ Not tested in game.
 - Pocket-sized bodies keep the old tap. Without Jaymo's Powers the tap works as before (`CorpseEntity.tapMenu`).
 - Carried bodies can't be pointed at, so they keep the click controls (block = set down there, air = drop, sneak = throw).
 - Built (Kitchen compileJava + client); not played.
+
+## 0.7.43 (2026-12-01): Hunter's Road 8, part A (#2492)
+
+- Powers' bone saw counts as a butchering tool, a cleaver and a gutting blade (tags only, optional when Powers is absent).
+- Built; not played.

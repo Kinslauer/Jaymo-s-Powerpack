@@ -10362,3 +10362,22 @@ Not tested in game.
 - The weapon wheel's Tool belt kind lists the two base slots as well. What hangs in the base slots shows on the body like hotbar weapons (sword at the hip, shield and bow on the back), weighs on your carry weight, and drops where you die unless keepInventory is on (left on your body with Kitchen, like worn baubles).
 - Keys (once per install, v16): the Traveler Tool Belt's own menu key comes off Caps Lock (unbound), since this menu shows the worn belt's slots too.
 - Built; not played.
+
+## 0.29.44 (2026-12-01): Hunter's Road 8 models: art for bolts, crossbow, armour, blades, forge and the cyclebow (#2492)
+
+- **Art only** (no gameplay code): five bolts (plain, blunt, piercing, exploding, broadhead) with oiled looks and in-flight textures; the hunter's crossbow with a dyeable tiller layer and winding, spanned and loaded states; three armour sets (hunter's leathers, alchemist's coat, hunter's mail); four named blades, venom club, bone saw, flail (ball-less held model), toxin blade, injecting scalpel, endless bandolier (item and worn look), alchemical forge (two blocks, lit state) and its plans, silver steel ingot and nugget; the animated cyclebow GeckoLib gun (load, cycle, fire, cartridge load).
+- Generators in `tools/hr8_models`, sources in `art/hunters-road-8`, previews in `docs/previews/hunters-road-8-models/`.
+- Built; not played.
+
+## 0.29.45 (2026-12-01): Hunter's Road 8, part A: bolts, the hunter's crossbow, named and forged arms (#2492)
+
+- **Bolts** (E2): plain, blunt, piercing, exploding and broadhead, each its own projectile with its own in-flight texture, picked up like an arrow. They load into the heavy crossbow and the plain crossbow (not bows), and the arrow wheel lists them for a crossbow. Blunt knocks back and chips bone off skeletons; piercing goes through two bodies (more with Piercing); exploding makes a small blast and is spent; broadhead opens a cut (the bloodless do not bleed). Made at the Fletching Station (head, plank, feather: four bolts; iron nugget plain, cobblestone blunt, steel nugget piercing, gunpowder exploding, iron ingot broadhead) and bought from fletchers (levels 2 to 5, data-driven trades).
+- **Oiled bolts** (T-C4): dip up to eight plain bolts in a placed oil pot with a blade oil or an effect oil; the oiled bolts carry that oil on a hit as an oiled blade does, for one hit.
+- **The hunter's crossbow** (E3): the heavy crossbow is dyeable (crafting grid, washable in a cauldron), and its loaded look follows the bolt in it (plain, blunt, piercing, exploding, broadhead, each oiled or not).
+- **Named blades** (E6): armour-piercing blade (a thrust that does more against heavy armour), bleeding blade, bane blade (more against witches, spirits, cursed things and other magical kinds: `#jaymospowers:magical`), freezing blade (puts out its holder's flames; slows and frosts what it hits). Found in the Brexallen ruins and the watchtower chests, and as rewards of three Kingdoms tales.
+- **Venom club, bone saw, hunter's flail** (T-E6): the club poisons; the saw is a severing tool and a Kitchen butchery tool (cleavers, gutting blades, butchering tools); the flail whirls and slams like Balkon's through `Lash`, with the new Heavy Impact enchantment (harder, shoves further, shakes the ground). Grid recipes for all three.
+- **The alchemical forge** (T-D3): a two-block bench made from its plans (found in the Brexallen ruins). Use it holding a sword, a dagger or an oil bandolier, with reagents (pure toxin, toxic paste, a glass bottle) in your pack: toxin blade (keener with your toxic load), injecting scalpel (injects the whole brew you hold in the other hand), endless bandolier (throws for toxin instead of flasks until your load is full; wearable on the belt). The fumes add toxic load.
+- **Silver steel** (T-E2): steel and silver run together at the smeltery's alloyer (nine of each makes two ingots' worth); ingot, nugget, a full Tinkering material (parts, tools, armour plating, bow limbs, fishing rods) with Smite and the silver bonus against the kinds silver burns.
+- **Twin flintlocks** (T-E5): with a pistol in each hand, the loaded one fires first and the empty one loads itself fifty ticks later while its pair is in hand (WeaponMod's flintlock, and the Void Armory's pair).
+- **Not built:** the cyclebow item (its assets are left as they are); part B's armour sets, plague doctor's outfit and barding.
+- Built; not played.

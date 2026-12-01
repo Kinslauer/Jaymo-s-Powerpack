@@ -19427,3 +19427,13 @@ Factions now belong to a people — Human, Nonhuman, Bandit, Pirate, Greenskin, 
 
 - New loading hint 324: everyone's two-slot belt, the Caps Lock toolbelt menu, Fists, and drawing a weapon putting you in your fighting stance.
 - Built; not played.
+
+## 0.15.7 (2026-12-01): Hunter's Road 8, part A (#2492)
+
+- Three tales now give a Powers blade among their rewards: the bleeding blade (The Wolf in the Wood, hunted down), the bane blade (The One Who Walks at Moonrise, killed) and the freezing blade (The Cold Hearth, homecoming).
+- Built; not played.
+
+## 0.15.8 (2026-12-01): Hunter's Road 8 models: plague doctor's outfit and horse barding (#2492)
+
+- **Art only**: the plague doctor's outfit (hood, coat, leggings, boots) as GeckoLib armour with a netherite-grade late look, and snow and knight's barding (worn layers for every horse build, plus icons).
+- Built; not played.
