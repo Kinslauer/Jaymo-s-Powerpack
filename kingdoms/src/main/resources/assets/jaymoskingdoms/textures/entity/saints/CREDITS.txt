@@ -1,7 +1,7 @@
-Saint's Dragons art and sounds: Stegonaut, Atroxiia, Varasuchus and Ignivorus
-=============================================================================
+Saint's Dragons art and sounds: Stegonaut, Atroxiia, Varasuchus, Ignivorus and Raevyx
+====================================================================================
 
-The models, animations, textures and sounds of these four dragons are from Saint's Dragons by Leon Saint
+The models, animations, textures and sounds of these five dragons are from Saint's Dragons by Leon Saint
 (CurseForge project 1358098, source https://github.com/LilRicefield/saints-dragons), used in Jaymo's Kingdoms with
 Leon Saint's permission, given to Andy (Kinslauer) on the condition that Leon Saint is credited. They remain
 Leon Saint's work; Jaymo's Kingdoms claims no authorship of them.
@@ -12,6 +12,7 @@ Files (copied unchanged by kingdoms/tools/import_saints_art.py from Saint's Drag
   textures/entity/saints/<species>/*.png                    from textures/entity/<species>/*.png
   sounds/saints/<species>/*.ogg                             from sounds/entity/<species>/*.ogg
   sounds.json events saints.<species>_*                     from its sounds.json (volumes and ranges kept)
+  textures/item/raevyx_dragon_spawn_egg.png                 from textures/item/raevyx/raevyx_egg_item.png
 
 What Jaymo's Kingdoms does with them: draws them at the size of its own dragon bodies, picks which of Saint's
 animations plays from its own dragon behaviour, turns the neck and head where the dragon looks, opens the jaw as it

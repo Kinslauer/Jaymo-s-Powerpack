@@ -25,7 +25,8 @@ import org.jspecify.annotations.Nullable;
  * dragon is, on each client, as the animation reaches them.</li>
  * <li>A move whose animation has no sound of its own plays its {@link SaintsArt.Species#moveSounds} sound as it starts
  * (the renderer, {@link #play}).</li>
- * <li>Hurt, death and Atroxiia's idle grumbles go through the entity's usual sounds, so they're registered here.</li>
+ * <li>Hurt, death and Atroxiia's idle grumbles go through the entity's usual sounds, and Raevyx's beam and dive impact are
+ * played from the server, so they're registered here.</li>
  * </ul>
  * Saint's Varasuchus animations still name Nulljaw's sounds (left from when it shared Nulljaw's): those are played as
  * Varasuchus's own.
@@ -53,13 +54,16 @@ public final class SaintsSounds {
 	}
 
 	static void register() {
-		for (String species : new String[] {"stegonaut", "atroxiia", "varasuchus", "ignivorus"}) {
+		for (String species : new String[] {"stegonaut", "atroxiia", "varasuchus", "ignivorus", "raevyx"}) {
 			register(species + "_hurt");
 			register(species + "_die");
 		}
 		for (int i = 1; i <= 3; i++) {
 			register("atroxiia_grumble" + i);
 		}
+		// Raevyx's beam and dive impact, played from the server
+		register("raevyx_lightning_beaming");
+		register("raevyx_dive_impact");
 	}
 
 	private static void register(String key) {
@@ -98,6 +102,9 @@ public final class SaintsSounds {
 		String key = event.keyframeData().getSound();
 		if (dragon instanceof VarasuchusDragon && VARASUCHUS.containsKey(key)) {
 			key = VARASUCHUS.get(key);
+		} else if (dragon instanceof RaevyxDragon && key != null && key.startsWith("raevyx_grumble")) {
+			// its animations name its grumbles raevyx_grumble1-3, its sounds raevyx_grumble_1-3
+			key = "raevyx_grumble_" + key.substring("raevyx_grumble".length());
 		}
 		play(dragon, key);
 	}

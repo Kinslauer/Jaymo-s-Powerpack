@@ -1,0 +1,43 @@
+{
+	"values": [
+		"minecraft:meadow",
+		"minecraft:windswept_hills",
+		"minecraft:windswept_gravelly_hills",
+		"minecraft:cherry_grove",
+		"minecraft:windswept_forest",
+		"minecraft:grove",
+		"minecraft:savanna_plateau",
+		{
+			"id": "terralith:yosemite_lowlands",
+			"required": false
+		},
+		{
+			"id": "terralith:highlands",
+			"required": false
+		},
+		{
+			"id": "terralith:amethyst_canyon",
+			"required": false
+		},
+		{
+			"id": "biomesoplenty:moor",
+			"required": false
+		},
+		{
+			"id": "biomesoplenty:highland",
+			"required": false
+		},
+		{
+			"id": "regions_unexplored:pine_slopes",
+			"required": false
+		},
+		{
+			"id": "natures_spirit:sugi_forest",
+			"required": false
+		},
+		{
+			"id": "natures_spirit:windswept_sugi_forest",
+			"required": false
+		}
+	]
+}

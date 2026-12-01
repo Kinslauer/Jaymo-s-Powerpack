@@ -5,7 +5,7 @@ for. The page itself isn't in this repo: paste these into its description when t
 
 ## Saint's Dragons (Leon Saint)
 
-> **Dragons by Leon Saint.** Stegonaut, Atroxiia, Varasuchus and Ignivorus use the models, animations, textures and sounds of
+> **Dragons by Leon Saint.** Stegonaut, Atroxiia, Varasuchus, Ignivorus and Raevyx use the models, animations, textures and sounds of
 > [Saint's Dragons](https://www.curseforge.com/minecraft/mc-mods/saints-dragons) by Leon Saint, with his permission. Their
 > behaviour is ported from its MIT-licensed code. Thank you, Leon!
 
