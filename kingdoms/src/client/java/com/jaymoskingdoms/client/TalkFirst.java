@@ -2,6 +2,7 @@ package com.jaymoskingdoms.client;
 
 import com.jaymoskingdoms.Conversations;
 import com.jaymoskingdoms.Introductions;
+import com.jaymoskingdoms.NightbornBlood;
 import com.jaymoskingdoms.Questioning;
 import com.jaymoskingdoms.Replies;
 import com.jaymoskingdoms.ZFighterFolk;
@@ -43,7 +44,8 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>Kept from before: one you haven't been introduced to gets only Introduce yourself on the wheel (with Gift and Trade);
  * the talk starts once they've told you who they are. The Judge, the Keeper and the masters get only their own talk, no
- * Gift. Held down for questioning, only the questions.
+ * Gift. Held down for questioning, only the questions; the vampire Elder making his offer to one of the Nightborn, only
+ * its two answers ({@link NightbornBlood}).
  *
  * <p>Andy (2026-11-27): "there should always be an option to address what they say here. either the first on the tree
  * or a button". First on the talk's first ring: a reply to the line they opened with ({@link Replies}).
@@ -196,7 +198,10 @@ public final class TalkFirst {
 			out.add(BACK);
 			return out;
 		}
-		if (stranger(v)) {
+		// held down for questioning, or the Elder's offer to one of the Nightborn: only those answers
+		boolean questioned = answers != null && !answers.isEmpty()
+			&& (Questioning.ANSWERS.containsAll(answers) || NightbornBlood.ANSWERS.containsAll(answers));
+		if (stranger(v) && !questioned) {
 			// (Andy: "no options but gift trade or introduce")
 			out.add(INTRODUCE);
 			return out;
@@ -205,7 +210,6 @@ public final class TalkFirst {
 			// their first words aren't in yet
 			return out;
 		}
-		boolean questioned = answers != null && !answers.isEmpty() && Questioning.ANSWERS.containsAll(answers);
 		if ((question == null || MAIN.equals(question)) && !questioned) {
 			if (questsUp(v)) {
 				// (Andy 2026-11-27) one with a ! or a ? over them: Quests on the first ring, not only under Ask of them...

@@ -219,6 +219,14 @@ abstract class McaAnswersMixin {
 			}
 		}
 		if ("main".equals(name)) {
+			// the Elder's offer to one of the Nightborn: only its two answers; otherwise never them
+			if (com.jaymoskingdoms.NightbornBlood.offering(player, villager)) {
+				cir.getReturnValue().removeIf(answer -> !com.jaymoskingdoms.NightbornBlood.ANSWERS.contains(answer));
+			} else {
+				cir.getReturnValue().removeAll(com.jaymoskingdoms.NightbornBlood.ANSWERS);
+			}
+		}
+		if ("main".equals(name)) {
 			// (0.7.424) held down for questioning: only the questions (those not yet asked); otherwise never them
 			if (com.jaymoskingdoms.Questioning.active(player, villager)) {
 				cir.getReturnValue().removeIf(answer -> !com.jaymoskingdoms.Questioning.offers(player, villager, answer));
