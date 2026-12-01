@@ -43,6 +43,8 @@ public class JaymosKitchen implements ModInitializer {
 		// payload types first: Fabric refuses a receiver for a payload it doesn't know yet (Butchers' butcher_deal
 		// crashed the game at startup in 0.4.32)
 		Payloads.register();
+		// (with Jaymo's Powers) a tap on a dead body opens the body menu, with the rows the dead have
+		com.jaymoskitchen.corpse.CorpseMenu.register();
 		com.jaymoskitchen.cooking.PlacedSlabs.register();
 		com.jaymoskitchen.cooking.hands.HandsOn.register();
 		com.jaymoskitchen.ragdoll.RagdollNet.register();
@@ -283,8 +285,9 @@ public class JaymosKitchen implements ModInitializer {
 			CorpseEntity dragged = CorpseEntity.draggedBy(player);
 			if (dragged != null) {
 				if (payload.toss()) {
-					// Andy (2026-12-01): "a way to throw bodies from a drag": sneak + click heaves it along your look
-					dragged.heaveFromDrag(player);
+					// Andy (2026-12-01): "make it consistent": sneak + click while dragging takes it up into your arms, as it does
+					// someone downed (thrown from there; or "Throw" on the body menu, tapping the body being dragged)
+					dragged.liftFromDrag(player);
 				} else if (at != null) {
 					// "or at least dropping them where your cursor is": swung over onto the block pointed at
 					dragged.swingTo(player, at);

@@ -29,7 +29,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /**
  * Carrying a corpse, right-clicking anywhere (at the air too, which normally sends nothing with an empty hand) lets go
  * of it: on a block it's set down on that spot, at the air it drops from the arms, or with sneak held it's thrown a little
- * way ahead. Dragging one, sneak + click heaves it along your look and a click on a block swings it over onto that spot. Only a plain right-click on a
+ * way ahead. Dragging one, sneak + click takes it up into your arms and a click on a block swings it over onto that spot. Only a plain right-click on a
  * butcher block goes through as usual, to lay it on top (the great spit and a campfire too), and one on a butcher villager, to offer it to them. Carried or
  * dragged, a click in a meat hook's block space hangs it on the hook.
  */
@@ -89,8 +89,12 @@ abstract class MinecraftUseMixin {
 				&& jaymoskitchen$takesBody(player.level().getBlockState(block.getBlockPos()), false)) {
 				return;
 			}
-			// Andy (2026-12-01): sneaking heaves it away along your look; a click on a block swings it over onto that spot;
-			// any other lets go where it is
+			// (with Jaymo's Powers' body menu) a tap on the body itself opens the menu: lift, throw, let go
+			if (!toss && CorpseEntity.menuPresent && hitResult instanceof EntityHitResult on && on.getEntity() == CorpseEntity.draggedBy(player)) {
+				return;
+			}
+			// Andy (2026-12-01): sneaking takes it up into your arms, as with someone downed ("make it consistent"); a click
+			// on a block swings it over onto that spot; any other lets go where it is
 			Vec3 spot = toss ? null : jaymoskitchen$spot(hitResult);
 			ClientPlayNetworking.send(spot != null ? Payloads.DropCarried.at(spot) : new Payloads.DropCarried(toss));
 			player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false);
