@@ -176,6 +176,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		QiviutClothes.register();
 		// clothes for the sun, the ranger's leaf cloak, and the herbalist's belt charms
 		LeafCloak.register();
+		MageMantle.register();
 		ClimateWear.register();
 		ClimateVisits.register();
 		WeatherWise.register();

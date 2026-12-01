@@ -230,6 +230,20 @@
               "type": "minecraft:model",
               "model": "jaymospowers:item/tinkering/minotaur_axe/handle_bronze"
             }
+          },
+          {
+            "when": "glimmer",
+            "model": {
+              "type": "minecraft:model",
+              "model": "jaymospowers:item/tinkering/minotaur_axe/handle_glimmer"
+            }
+          },
+          {
+            "when": "null_iron",
+            "model": {
+              "type": "minecraft:model",
+              "model": "jaymospowers:item/tinkering/minotaur_axe/handle_null_iron"
+            }
           }
         ],
         "fallback": {
@@ -469,6 +483,20 @@
                 "type": "minecraft:model",
                 "model": "jaymospowers:item/tinkering/minotaur_axe/front_broken_bronze"
               }
+            },
+            {
+              "when": "glimmer",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/minotaur_axe/front_broken_glimmer"
+              }
+            },
+            {
+              "when": "null_iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/minotaur_axe/front_broken_null_iron"
+              }
             }
           ],
           "fallback": {
@@ -703,6 +731,20 @@
               "model": {
                 "type": "minecraft:model",
                 "model": "jaymospowers:item/tinkering/minotaur_axe/front_bronze"
+              }
+            },
+            {
+              "when": "glimmer",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/minotaur_axe/front_glimmer"
+              }
+            },
+            {
+              "when": "null_iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/minotaur_axe/front_null_iron"
               }
             }
           ],
@@ -939,6 +981,20 @@
             "model": {
               "type": "minecraft:model",
               "model": "jaymospowers:item/tinkering/minotaur_axe/back_bronze"
+            }
+          },
+          {
+            "when": "glimmer",
+            "model": {
+              "type": "minecraft:model",
+              "model": "jaymospowers:item/tinkering/minotaur_axe/back_glimmer"
+            }
+          },
+          {
+            "when": "null_iron",
+            "model": {
+              "type": "minecraft:model",
+              "model": "jaymospowers:item/tinkering/minotaur_axe/back_null_iron"
             }
           }
         ],

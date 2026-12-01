@@ -156,7 +156,11 @@ public final class ManaWings {
 	public static boolean hovering(Player player) {
 		Minecraft minecraft = Minecraft.getInstance();
 		if (player == minecraft.player) {
-			return localHovering;
+			// (or on a Mage's hanging mantle, which hangs the body the same way)
+			return localHovering || com.jaymoskingdoms.client.MageMantleClient.hovering();
+		}
+		if (com.jaymoskingdoms.MageMantle.aloft(player) && !player.onGround()) {
+			return true;
 		}
 		return spread(player) && !player.onGround() && !player.isInWater() && !player.isFallFlying() && !player.isPassenger()
 			&& !player.getAbilities().flying;

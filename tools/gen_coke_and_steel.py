@@ -482,7 +482,7 @@ def bronze_material():
     count = 0
 
     def iron_sprite(name):
-        return name.endswith("_iron.png") and not any(name.endswith(o) for o in ("_pig_iron.png", "_rust_iron.png", "_ice_iron.png", "_bog_iron.png"))
+        return name.endswith("_iron.png") and not any(name.endswith(o) for o in ("_pig_iron.png", "_rust_iron.png", "_ice_iron.png", "_bog_iron.png", "_null_iron.png"))
 
     def copy_folder(tex, models):
         nonlocal count

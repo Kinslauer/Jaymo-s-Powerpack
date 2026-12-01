@@ -1,0 +1,17 @@
+{
+  "values": [
+    "minecraft:magic",
+    "minecraft:indirect_magic",
+    "minecraft:wither",
+    "minecraft:wither_skull",
+    "minecraft:dragon_breath",
+    {
+      "id": "jaymoskingdoms:fire_lance",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:fire_blast",
+      "required": false
+    }
+  ]
+}

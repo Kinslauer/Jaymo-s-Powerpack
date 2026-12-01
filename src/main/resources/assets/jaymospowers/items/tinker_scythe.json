@@ -240,6 +240,20 @@
                     "type": "minecraft:model",
                     "model": "jaymospowers:item/tinkering/scythe/accessory_bronze"
                   }
+                },
+                {
+                  "when": "glimmer",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/scythe/accessory_glimmer"
+                  }
+                },
+                {
+                  "when": "null_iron",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/scythe/accessory_null_iron"
+                  }
                 }
               ],
               "fallback": {
@@ -474,6 +488,20 @@
                   "model": {
                     "type": "minecraft:model",
                     "model": "jaymospowers:item/tinkering/scythe/handle_bronze"
+                  }
+                },
+                {
+                  "when": "glimmer",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/scythe/handle_glimmer"
+                  }
+                },
+                {
+                  "when": "null_iron",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/scythe/handle_null_iron"
                   }
                 }
               ],
@@ -714,6 +742,20 @@
                       "type": "minecraft:model",
                       "model": "jaymospowers:item/tinkering/scythe/head_broken_bronze"
                     }
+                  },
+                  {
+                    "when": "glimmer",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/scythe/head_broken_glimmer"
+                    }
+                  },
+                  {
+                    "when": "null_iron",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/scythe/head_broken_null_iron"
+                    }
                   }
                 ],
                 "fallback": {
@@ -948,6 +990,20 @@
                     "model": {
                       "type": "minecraft:model",
                       "model": "jaymospowers:item/tinkering/scythe/head_bronze"
+                    }
+                  },
+                  {
+                    "when": "glimmer",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/scythe/head_glimmer"
+                    }
+                  },
+                  {
+                    "when": "null_iron",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/scythe/head_null_iron"
                     }
                   }
                 ],
@@ -1206,6 +1262,20 @@
                     "type": "minecraft:model",
                     "model": "jaymospowers:item/tinkering/scythe/binding_bronze"
                   }
+                },
+                {
+                  "when": "glimmer",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/scythe/binding_glimmer"
+                  }
+                },
+                {
+                  "when": "null_iron",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/scythe/binding_null_iron"
+                  }
                 }
               ],
               "fallback": {
@@ -1448,6 +1518,20 @@
                 "type": "minecraft:model",
                 "model": "jaymospowers:item/tinkering/scythe/large/accessory_bronze"
               }
+            },
+            {
+              "when": "glimmer",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/scythe/large/accessory_glimmer"
+              }
+            },
+            {
+              "when": "null_iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/scythe/large/accessory_null_iron"
+              }
             }
           ],
           "fallback": {
@@ -1682,6 +1766,20 @@
               "model": {
                 "type": "minecraft:model",
                 "model": "jaymospowers:item/tinkering/scythe/large/handle_bronze"
+              }
+            },
+            {
+              "when": "glimmer",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/scythe/large/handle_glimmer"
+              }
+            },
+            {
+              "when": "null_iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/scythe/large/handle_null_iron"
               }
             }
           ],
@@ -1922,6 +2020,20 @@
                   "type": "minecraft:model",
                   "model": "jaymospowers:item/tinkering/scythe/large/head_broken_bronze"
                 }
+              },
+              {
+                "when": "glimmer",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/scythe/large/head_broken_glimmer"
+                }
+              },
+              {
+                "when": "null_iron",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/scythe/large/head_broken_null_iron"
+                }
               }
             ],
             "fallback": {
@@ -2156,6 +2268,20 @@
                 "model": {
                   "type": "minecraft:model",
                   "model": "jaymospowers:item/tinkering/scythe/large/head_bronze"
+                }
+              },
+              {
+                "when": "glimmer",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/scythe/large/head_glimmer"
+                }
+              },
+              {
+                "when": "null_iron",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/scythe/large/head_null_iron"
                 }
               }
             ],
@@ -2413,6 +2539,20 @@
               "model": {
                 "type": "minecraft:model",
                 "model": "jaymospowers:item/tinkering/scythe/large/binding_bronze"
+              }
+            },
+            {
+              "when": "glimmer",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/scythe/large/binding_glimmer"
+              }
+            },
+            {
+              "when": "null_iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/scythe/large/binding_null_iron"
               }
             }
           ],
