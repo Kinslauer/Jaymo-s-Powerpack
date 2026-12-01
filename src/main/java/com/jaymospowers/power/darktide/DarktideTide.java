@@ -38,7 +38,10 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.animal.equine.AbstractHorse;
+import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Inventory;
@@ -80,6 +83,14 @@ final class DarktideTide {
 	/** How long a risen shadow keeps after what you fought (ticks). */
 	static final int ENEMY_MEMORY = 200;
 	static final int RAISE_COOLDOWN = 20;
+	/** Sneak + Z, the order: how far you can send them (blocks), how long they keep at it (ticks), and how soon a second
+	 * call to heel sends them back into the dark instead (ticks). */
+	static final double ORDER_REACH = 32.0;
+	static final int ORDER_MEMORY = 400, SINK_ALL_WINDOW = 40;
+	/** Ascended: risen within this many blocks of their master take less harm and slowly heal. */
+	static final double PRESENCE_RADIUS = 10.0;
+	/** No call to heel yet. */
+	static final long NEVER = -1_000_000L;
 	/** A villager's shadow keeps its whole saved data up to this long (characters; Kitchen's own cap). */
 	static final int MAX_LOOK = 30000;
 	// ---- Drown ----
@@ -658,6 +669,22 @@ final class DarktideTide {
 			return;
 		}
 		mob.setAttached(DarktideState.RISEN, player.getId());
+		// a mount's shadow rises broken to you (saddle it and ride), a pet's as your pet
+		if (mob instanceof AbstractHorse horse) {
+			horse.tameWithName(player);
+		} else if (mob instanceof TamableAnimal pet) {
+			pet.tame(player);
+		}
+		// a piglin or hoglin shadow is the shadow of what it was, wherever it walks
+		if (mob instanceof net.minecraft.world.entity.monster.piglin.AbstractPiglin piglin) {
+			piglin.setImmuneToZombification(true);
+		} else if (mob instanceof net.minecraft.world.entity.monster.hoglin.Hoglin hoglin) {
+			hoglin.setImmuneToZombification(true);
+		}
+		// a risen boss walks at your side, not over everyone's screen
+		if (mob instanceof WitherBoss wither) {
+			((com.jaymospowers.power.darktide.mixin.DarktideWitherBarAccessor) wither).jaymospowers$bossEvent().setVisible(false);
+		}
 		RISEN_OWNER.put(mob.getUUID(), player.getUUID());
 		RISEN_SHADOW.put(mob.getUUID(), id);
 		RISEN.add(mob);
@@ -735,6 +762,75 @@ final class DarktideTide {
 		ENEMIES.put(player.getUUID(), new Enemy(entity.getId(), player.level().getGameTime() + ENEMY_MEMORY));
 	}
 
+	/**
+	 * Sneak + Z with shadows up: aimed at a creature, all of them go for it ({@link #ORDER_MEMORY}, or until it falls); aimed at
+	 * nothing, they break off and come to heel, and a second call within {@link #SINK_ALL_WINDOW} sends them back into the
+	 * dark (not lost). False with none up, so the key does what it did before.
+	 */
+	static boolean order(ServerPlayer player) {
+		DarktideLive live = DarktidePower.live(player);
+		if (risenShadows(player).isEmpty()) {
+			return false;
+		}
+		ServerLevel level = player.level();
+		long now = level.getGameTime();
+		LivingEntity target = DarktideMoves.pick(player, ORDER_REACH);
+		if (target != null) {
+			ENEMIES.put(player.getUUID(), new Enemy(target.getId(), now + ORDER_MEMORY));
+			live.heelAt = NEVER;
+			Vec3 at = target.getBoundingBox().getCenter();
+			MagicFx.stroke(level, player.getEyePosition().add(0.0, -0.3, 0.0), at, 0.06F, DarktideLooks.INK);
+			level.sendParticles(MagicFx.miasma(DarktideLooks.INK, 1.4F), at.x, at.y, at.z, 10, 0.3, 0.4, 0.3, 0.02);
+			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WARDEN_SONIC_CHARGE, SoundSource.PLAYERS, 0.4F, 1.6F);
+			DarktideMove.play(player, DarktideMove.CAST, DarktideMove.CAST_TICKS, 1);
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.darktide.order_attack", target.getDisplayName())
+				.withStyle(ChatFormatting.DARK_AQUA, ChatFormatting.ITALIC));
+			return true;
+		}
+		ENEMIES.remove(player.getUUID());
+		if (now - live.heelAt <= SINK_ALL_WINDOW) {
+			live.heelAt = NEVER;
+			meltAll(player);
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.darktide.order_sink").withStyle(ChatFormatting.DARK_AQUA, ChatFormatting.ITALIC));
+			return true;
+		}
+		live.heelAt = now;
+		for (Mob mob : RISEN) {
+			if (risenOf(mob, player) && mob.isAlive()) {
+				mob.setTarget(null);
+				mob.getNavigation().moveTo(player, RISEN_SPEED);
+			}
+		}
+		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS, 0.6F, 1.2F);
+		player.sendOverlayMessage(Component.translatable("message.jaymospowers.darktide.order_heel").withStyle(ChatFormatting.DARK_AQUA, ChatFormatting.ITALIC));
+		return true;
+	}
+
+	/** The risen shadow of {@code player}'s nearest the crosshair within {@code range} that they can see, or null (Undertow's swap). */
+	static @Nullable Mob aimedRisen(ServerPlayer player, double range) {
+		Vec3 eye = player.getEyePosition();
+		Vec3 look = player.getLookAngle();
+		Mob best = null;
+		double bestOff = Double.MAX_VALUE;
+		for (Mob mob : RISEN) {
+			if (!risenOf(mob, player) || !mob.isAlive() || mob.level() != player.level() || mob.isVehicle() && mob.hasPassenger(player)) {
+				continue;
+			}
+			Vec3 to = mob.getBoundingBox().getCenter().subtract(eye);
+			double along = to.dot(look);
+			if (along <= 0.0 || along > range) {
+				continue;
+			}
+			// how far off the line of sight, allowing for the body's own width
+			double off = to.subtract(look.scale(along)).length() - mob.getBbWidth() * 0.5;
+			if (off < 1.0 && off < bestOff && player.hasLineOfSight(mob)) {
+				best = mob;
+				bestOff = off;
+			}
+		}
+		return best;
+	}
+
 	private static void melt(Mob mob) {
 		if (mob.level() instanceof ServerLevel level) {
 			level.sendParticles(MagicFx.miasma(DarktideLooks.INK, 1.6F), mob.getX(), mob.getY() + mob.getBbHeight() / 2.0, mob.getZ(), 15, 0.3, 0.5, 0.3, 0.04);
@@ -795,6 +891,18 @@ final class DarktideTide {
 				mob.setTarget(null);
 				mob.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);
 				mob.getBrain().eraseMemory(MemoryModuleType.ANGRY_AT);
+			}
+			if (mob.tickCount % 20 == 0 && Fate.isAscended(owner) && mob.distanceTo(owner) <= PRESENCE_RADIUS) {
+				// the master's presence: hidden effects, no swirl over them
+				mob.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 40, 0, true, false), owner);
+				mob.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 40, 0, true, false), owner);
+			}
+			if (mob.hasPassenger(owner)) {
+				// ridden: it goes where it's ridden, not after anyone
+				if (mob.getTarget() != null) {
+					mob.setTarget(null);
+				}
+				continue;
 			}
 			Enemy enemy = ENEMIES.get(owner.getUUID());
 			LivingEntity foe = null;

@@ -294,6 +294,11 @@ public final class DarktidePower implements Power {
 	// ---- cooldowns ----------------------------------------------------------------------------------------------------
 
 	/** Whether {@code mob} is a risen shadow that must never target {@code target} (its master or a fellow shadow). */
+	/** Whether {@code mob} is a risen shadow or a hollow, which keep the shape they rose in ({@code DarktideKeepShapeMixin}). */
+	public static boolean keepsShape(Mob mob) {
+		return DarktideTide.hollow(mob) || mob.getAttached(DarktideState.RISEN) != null;
+	}
+
 	public static boolean risenSpares(Mob mob, @Nullable LivingEntity target) {
 		return DarktideTide.spares(mob, target);
 	}
@@ -385,6 +390,10 @@ public final class DarktidePower implements Power {
 		}
 		// sprint + Z: the soul menu
 		if (down && player.isSprinting() && !player.isShiftKeyDown() && DarktideSouls.openMenu(player)) {
+			return;
+		}
+		// sneak + Z with shadows up (and no corpse in the sights): send them at what you look at, or call them to heel
+		if (down && player.isShiftKeyDown() && DarktideTide.aimedCorpse(player) == null && DarktideTide.order(player)) {
 			return;
 		}
 		if (!down) {
