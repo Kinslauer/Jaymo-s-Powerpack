@@ -6,7 +6,6 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 ## Waiting on you
 
 **Questions for you:**
-- [[Inbox/black-panther-k7|black-panther-k7]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
 - [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · 2026-11-25 11:01 PM: Approved cleanup: excluded from automatic bot pickup, reserved for cloud Claude. Existing Lore-rewritten.md and backup do not establish co…
 - [[Inbox/narrator-missing-lines|narrator-missing-lines]] · 2026-11-29 Reassigned from `hermes` to Claude (Andy, vault cleanup: the bots are stopped).
 
