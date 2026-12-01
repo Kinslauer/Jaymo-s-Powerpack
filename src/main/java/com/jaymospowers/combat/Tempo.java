@@ -5,16 +5,13 @@ import io.netty.buffer.ByteBuf;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
-import java.util.HashMap;
 import java.util.Map;
-import java.util.UUID;
 import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -100,8 +97,12 @@ public final class Tempo {
 	public static final AttachmentType<Commit> COMMIT = AttachmentRegistry.create(JaymosPowers.id("swing_commit"),
 		builder -> builder.syncWith(Commit.CODEC, AttachmentSyncPredicate.targetOnly()));
 
-	/** Server: until when (game time) each player's next blow is a riposte. */
-	private static final Map<UUID, Long> RIPOSTES = new HashMap<>();
+	/**
+	 * Until when (game time) a player's next blow is a riposte; told only to them, so their client can draw a move it starts
+	 * out of the parry (the special cancel) as far along as the server has it ({@link #riposteWaiting}).
+	 */
+	public static final AttachmentType<Long> RIPOSTE = AttachmentRegistry.create(JaymosPowers.id("riposte_until"),
+		builder -> builder.syncWith(ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.targetOnly()));
 	/** Server: when each mob last answered a blow (game time). */
 	private static final Map<Mob, Long> ANSWERED = new WeakHashMap<>();
 
@@ -122,11 +123,7 @@ public final class Tempo {
 				com.jaymospowers.compat.ComboClashCompat.struck(player);
 			}
 		});
-		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> RIPOSTES.remove(handler.player.getUUID()));
-		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
-			RIPOSTES.clear();
-			ANSWERED.clear();
-		});
+		ServerLifecycleEvents.SERVER_STOPPING.register(server -> ANSWERED.clear());
 		if (FabricLoader.getInstance().isModLoaded("jaymoskingdoms")) {
 			try {
 				Class<?> combat = Class.forName("com.jaymoskingdoms.MobCombat");
@@ -192,7 +189,7 @@ public final class Tempo {
 
 	/** Server: {@code player} parried; their next blow within {@code ticks} is a riposte. */
 	public static void riposteReady(ServerPlayer player, int ticks) {
-		RIPOSTES.put(player.getUUID(), player.level().getGameTime() + ticks);
+		player.setAttached(RIPOSTE, player.level().getGameTime() + ticks);
 		// (the parry was the guard's: it's up, nothing holds it)
 		freeGuard(player);
 	}
@@ -212,8 +209,19 @@ public final class Tempo {
 
 	/** Server: whether the blow {@code player} is starting now is a riposte (asked once a blow: it's spent). */
 	public static boolean takeRiposte(ServerPlayer player) {
-		Long until = RIPOSTES.remove(player.getUUID());
+		Long until = player.removeAttached(RIPOSTE);
 		return until != null && player.level().getGameTime() <= until;
+	}
+
+	/** Either side: whether {@code player}'s next blow (or move, {@link #specialCancel}) would be a riposte. Doesn't spend it. */
+	public static boolean riposteWaiting(Player player) {
+		Long until = player.getAttached(RIPOSTE);
+		return until != null && player.level().getGameTime() <= until;
+	}
+
+	/** Either side: the ticks of a {@code windup}-tick move's wind-up that a special cancel skips (0 with no riposte waiting). */
+	public static int skipped(Player player, int windup) {
+		return riposteWaiting(player) ? Math.round(windup * (1.0F - SPECIAL_SHARE)) : 0;
 	}
 
 	// ---- mobs ----
