@@ -4,14 +4,13 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-01 19:44). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-01 19:57). Don't edit. -->
 
 ## Waiting for a bot
 
 - [ ] [[Inbox/black-panther-k6|black-panther-k6]] · for 💻 Odysseus · open
 - [ ] [[Inbox/black-panther-p9|black-panther-p9]] · for 💻 Odysseus · open
 - [ ] [[Inbox/black-panther-r7|black-panther-r7]] · for 💻 Odysseus · open
-- [ ] [[Inbox/blood-awakening-per-blood-build|blood-awakening-per-blood-build]] · for 💻 Odysseus · open
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 
 
@@ -26,6 +25,7 @@ kanban-plugin: board
 ## In review
 
 - [ ] [[Inbox/evenfall-2-drift|evenfall-2-drift]] · 💻 Odysseus · #2523 · in-review
+- [ ] [[Inbox/blood-awakening-per-blood-build|blood-awakening-per-blood-build]] · ☁️ Cloud · #2526 · in-review
 
 
 ## Needs Andy
