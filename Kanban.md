@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-01 18:14). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-01 18:29). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -25,7 +25,6 @@ kanban-plugin: board
 
 ## In review
 
-- [ ] [[Inbox/hunters-road-8|hunters-road-8]] · ☁️ Cloud · #2492 · in-review
 
 
 ## Needs Andy
@@ -57,6 +56,7 @@ kanban-plugin: board
 ## Done
 
 **Complete**
+- [x] [[Inbox/Done/hunters-road-8|hunters-road-8]]
 - [x] [[Inbox/Done/hunters-road-10|hunters-road-10]]
 - [x] [[Inbox/Done/hunters-road-11|hunters-road-11]]
 - [x] [[Inbox/Done/hunters-road-8-models|hunters-road-8-models]]
@@ -64,7 +64,6 @@ kanban-plugin: board
 - [x] [[Inbox/Done/hunters-road-9|hunters-road-9]]
 - [x] [[Inbox/Done/hunters-road-5-models|hunters-road-5-models]]
 - [x] [[Inbox/Done/underground-stoneborn-goblin-villages|underground-stoneborn-goblin-villages]]
-- [x] [[Inbox/Done/structures-6-stable-mine-farm|structures-6-stable-mine-farm]]
 
 
 %% kanban:settings
