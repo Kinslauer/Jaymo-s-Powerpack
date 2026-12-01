@@ -17,3 +17,4 @@ Suggested owns: new `src/main/java/com/jaymospowers/aether/halcyon/`, new `src/c
 
 ## Notes
 - 2026-12-01 19:38 Claude thread (2026-12-01): taking the Evenfall track; asked Andy Q-W1..5 again in the project thread.
+- 2026-12-01 19:44 Andy answered Q-W1..5 on 2026-12-01 (Decisions.md): keep names; gravitite rings the bell; crown tie untold; keep lines, Quill rewrite; everyone who took part rides.
