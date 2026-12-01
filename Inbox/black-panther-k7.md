@@ -23,3 +23,4 @@ suggested_owns:
 ## Notes
 - 2026-11-27 ON HOLD until black-panther-k6 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 - 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
+- 2026-12-01 23:37 Merged #2532 (found in master's log 2026-12-01 23:40Z; the task hadn't been updated).
