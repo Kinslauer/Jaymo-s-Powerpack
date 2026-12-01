@@ -19223,3 +19223,9 @@ Factions now belong to a people — Human, Nonhuman, Bandit, Pirate, Greenskin, 
 - Bug fix: the captain count no longer goes over its limit when a captain due back falls (their body leaves the walking but their ladder spot stays reserved).
 - Tuning is in named constants at the top of the class: the 2.0F mend threshold, the 10-tick path refresh, and retreat (8-block radius, 3 attempts, 1.1 speed).
 - Built; not played yet.
+
+## 0.14.84 (2026-12-01): Classes you've seen are kept for the whole life (#2459)
+
+- **Seen classes**: the classes you've seen at work (listed on the H menu's Class page once a second class is open) are now kept
+  through the deaths you wake from. Only reincarnating forgets them, with the rest of the character (`ClassesSeen.SEEN`).
+- Built; not played.
