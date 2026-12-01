@@ -10303,3 +10303,12 @@ Not tested in game.
 - **Art only** (no gameplay code): five bolts (plain, blunt, piercing, exploding, broadhead) with oiled looks and in-flight textures; the hunter's crossbow with a dyeable tiller layer and winding, spanned and loaded states; three armour sets (hunter's leathers, alchemist's coat, hunter's mail); four named blades, venom club, bone saw, flail (ball-less held model), toxin blade, injecting scalpel, endless bandolier (item and worn look), alchemical forge (two blocks, lit state) and its plans, silver steel ingot and nugget; the animated cyclebow GeckoLib gun (load, cycle, fire, cartridge load).
 - Generators in `tools/hr8_models`, sources in `art/hunters-road-8`, previews in `docs/previews/hunters-road-8-models/`.
 - Built; not played.
+
+## 0.29.37 (2026-12-01): NPCs jump, catch and climb walls like a player (#2480)
+
+- Andy: "EVERYONE including mobs should have access to the block grab and climb. as long as they are humanoid and otherwise able". Every humanoid mob (villagers, guards, illagers, zombies, skeletons, piglins) with a foe now gets up walls the ways a player does, and plans its path up them (`NpcClimb.reach`, `WalkNodeClimbMixin`):
+  - **Jump and catch**: a wall up to 3 blocks is jumped at, the edge caught and hung from a moment, then the pull-up (any armour).
+  - **Wall climb**: higher than that, the body clings after the jump and climbs the face hand over hand at the player's no-perk climb speed and grip (0.05 blocks a tick, 60 ticks), plate cutting the grip as it does a player's, then catches the edge and pulls up. About 6 blocks bare or light. Half or more of the armour's load in plate is too heavy: no wall climb.
+  - Calm, everyone keeps the old 2-block pull-up, so villagers going about their day still use doors and stairs.
+- Seen by everyone (`NpcClimbPose`): arms thrown up in the jump, hand over hand with the knees stepping up the face, the player's hang from the edge, then the player's mantle clip.
+- Built; not played. Pathing up tall walls and the new poses are untested in game.
