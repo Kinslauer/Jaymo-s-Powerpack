@@ -1253,6 +1253,7 @@ public abstract class WindDragon extends AbstractHorse {
 				face(this.getDeltaMovement());
 				if (this.getBoundingBox().inflate(1.0).intersects(target.getBoundingBox())) {
 					claw(level, target);
+					swooped(level, target);
 					this.setDeltaMovement(this.getDeltaMovement().add(0.0, 0.9, 0.0));
 					next(level, target);
 				} else if (this.wildTicks > 80 || this.horizontalCollision) {
@@ -1323,6 +1324,10 @@ public abstract class WindDragon extends AbstractHorse {
 
 	/** (0.7.612) Its tail sweep just landed (in {@link #groundFight}), for a model to play it. */
 	protected void swept() {
+	}
+
+	/** Its wild swoop just struck {@code target} (clawed, before it pulls up), at the speed it's still diving at. */
+	protected void swooped(ServerLevel level, LivingEntity target) {
 	}
 
 	protected void groundFight(ServerLevel level, LivingEntity target, boolean breathe) {
