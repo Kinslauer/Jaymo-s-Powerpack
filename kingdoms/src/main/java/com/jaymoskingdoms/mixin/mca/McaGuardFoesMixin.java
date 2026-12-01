@@ -44,5 +44,10 @@ abstract class McaGuardFoesMixin {
 		if (cir.getReturnValueI() < FOE_PRIORITY && guard != null && (McaCompat.foe(guard, entity) || com.jaymoskingdoms.Bloodshed.attacker(entity))) {
 			cir.setReturnValue(FOE_PRIORITY);
 		}
+		// (Andy, 2026-12-01: "guards prioritize defending the people, or themselves still depending on their temper") most
+		// guards go for a monster at the people as for one at themselves; the self-first leave one that isn't after them
+		if (guard != null && entity != null) {
+			cir.setReturnValue(com.jaymoskingdoms.Emergencies.guardPriority(guard, entity, cir.getReturnValueI()));
+		}
 	}
 }

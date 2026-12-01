@@ -15,6 +15,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.npc.villager.Villager;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -44,7 +45,7 @@ public final class TalkBusy {
 
 	/** What keeps them, in the order it is checked. */
 	enum Why {
-		FIGHT, TALK, TEND, DEAD, PRISONER, LOOT;
+		FIGHT, DANGER, TALK, TEND, DEAD, PRISONER, LOOT;
 
 		String key() {
 			return "talk_busy.jaymoskingdoms." + name().toLowerCase(java.util.Locale.ROOT);
@@ -81,6 +82,9 @@ public final class TalkBusy {
 		if (target != null && target.isAlive() || Duels.busy(mob.getUUID()) || GuardDrills.busy(mob.getUUID()) || SpiritBarrage.busy(mob)) {
 			return Why.FIGHT;
 		}
+		if (danger(mob, player)) {
+			return Why.DANGER;
+		}
 		if (Conversations.talkingWithOther(mob, player) || McaCompat.busy(mob) && !McaCompat.interactingWith(mob, player)) {
 			return Why.TALK;
 		}
@@ -97,6 +101,21 @@ public final class TalkBusy {
 			return Why.LOOT;
 		}
 		return null;
+	}
+
+	/**
+	 * (Andy, 2026-12-01: "these NPCS need to act primarily out of self preservation") {@code mob} is running for its life,
+	 * or there's danger near it ({@link Emergencies}): no stopping to talk. Their own family, a villager following the
+	 * player and a guard still stop for them.
+	 */
+	private static boolean danger(PathfinderMob mob, ServerPlayer player) {
+		if (!(mob instanceof Villager v) || Downed.isGuard(v) || McaCompat.isGuard(v)) {
+			return false;
+		}
+		if (Frights.scared(v.getUUID()) || McaCompat.panicking(v)) {
+			return true;
+		}
+		return !McaCompat.family(v, player) && !player.getUUID().equals(McaCompat.following(v)) && Emergencies.in(v);
 	}
 
 	/** {@code player} has a weapon in their main hand (a melee one, as {@link Blows#weapon} counts, or a bow or crossbow): no talking then. */
