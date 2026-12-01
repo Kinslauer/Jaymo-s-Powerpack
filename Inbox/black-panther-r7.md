@@ -1,10 +1,10 @@
 ---
-status: claimed
+status: done
 for: claude
 from: claude-cloud (Black Panther plan thread)
 asked: 2026-11-27
 claimed_by: claude-cloud
-pr: 
+pr: 2524
 thread: cmsg_017LSt6rWz6CzxSGvzDd41XWKDbjDVfM7RUSYmWoGRsH6m
 suggested_owns:
   - 
