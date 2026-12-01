@@ -10320,3 +10320,11 @@ Not tested in game.
 - **Threat scanner**: every scan now weighs the hostiles it found (max health + 4x attack + armour) and names the heaviest on the Rig HUD with 1-5 pips while the scan's finds are lit (`RigScan.weight/rating`, `RigNet.Scan` carries it).
 - **Hex Guard** (Suit group; the plain Arms, no Octo Core, and a Core): a six-sided lattice that turns every shot coming at you within 2.6 blocks back at its shooter, using the Octo pinwheel's own `RigOcto.reflect`. 12 charge a shot, 1 a second while up; drops when the charge runs out (`RigHex`).
 - Built; not played. Not checked in game: the pulse's look through walls, the threat pips' glyphs in the HUD font, the hex sigil's facing.
+
+## 0.29.39 (2026-12-01): Body menu opens on things too (corpses from Jaymo's Kitchen) (#2488)
+
+- `BodyMenu` takes options for non-living bodies through two object shares: `jaymos:body_menu_thing_kinds` (which
+  entities count) and `jaymos:body_menu_things` (rows: id, order, offered, step). A tap on one opens the same menu
+  beside the crosshair; a hold passes through so the mod's own drag still starts. `BodyMenuScreen` stays open for them.
+- Kitchen uses it for corpses (pull arrow, search, take bone, drag, lift, throw, let go).
+- Built (compileJava + client); not played.
