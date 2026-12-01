@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-01 18:29). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-01 18:42). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -13,9 +13,6 @@ kanban-plugin: board
 - [ ] [[Inbox/evenfall-2-drift|evenfall-2-drift]] · for 💻 Odysseus · open
 - [ ] [[Inbox/evenfall-3-cloud-floor|evenfall-3-cloud-floor]] · for 💻 Odysseus · open
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
-- [ ] [[Inbox/black-panther-r1|black-panther-r1]] · codex · open
-- [ ] [[Inbox/black-panther-p1|black-panther-p1]] · codex · open
-- [ ] [[Inbox/black-panther-k1|black-panther-k1]] · codex · open
 
 
 ## Being built
@@ -30,21 +27,13 @@ kanban-plugin: board
 ## Needs Andy
 
 - [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for ☁️ Cloud · blocked
-- [ ] [[Inbox/black-panther-k2|black-panther-k2]] · for 💻 Odysseus · blocked
-- [ ] [[Inbox/black-panther-k3|black-panther-k3]] · for 💻 Odysseus · blocked
-- [ ] [[Inbox/black-panther-k4|black-panther-k4]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/black-panther-k5|black-panther-k5]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/black-panther-k6|black-panther-k6]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/black-panther-k7|black-panther-k7]] · for 💻 Odysseus · blocked
-- [ ] [[Inbox/black-panther-p3|black-panther-p3]] · for 💻 Odysseus · blocked
-- [ ] [[Inbox/black-panther-p4|black-panther-p4]] · for 💻 Odysseus · blocked
-- [ ] [[Inbox/black-panther-p5|black-panther-p5]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/black-panther-p6|black-panther-p6]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/black-panther-p7|black-panther-p7]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/black-panther-p8|black-panther-p8]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/black-panther-p9|black-panther-p9]] · for 💻 Odysseus · blocked
-- [ ] [[Inbox/black-panther-r3|black-panther-r3]] · for 💻 Odysseus · blocked
-- [ ] [[Inbox/black-panther-r4|black-panther-r4]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/black-panther-r5|black-panther-r5]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/black-panther-r6|black-panther-r6]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/black-panther-r7|black-panther-r7]] · for 💻 Odysseus · blocked
