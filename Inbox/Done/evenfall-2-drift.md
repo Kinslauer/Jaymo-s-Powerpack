@@ -16,4 +16,4 @@ pr: 2523
 Suggested owns: new `src/main/java/com/jaymospowers/aether/cloudsea/SkyDrift.java`, `src/client/java/com/jaymospowers/client/aether/CloudSeaWind.java`.
 
 ## Notes
-- 2026-12-01 15:49 PR #2523 is merged into master; moved to Inbox/Done.
+- 2026-12-01 16:04 PR #2523 is merged into master; moved to Inbox/Done.

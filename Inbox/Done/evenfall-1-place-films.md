@@ -16,4 +16,4 @@ pr: 2530
 Suggested owns: new `kingdoms/.../films/PlaceIntros.java`, new `kingdoms/.../client/films/PlaceIntroClient.java`, `JournalLog.java`, `SceneMusic.java`, the new `font/hand.json`.
 
 ## Notes
-- 2026-12-01 15:53 PR #2530 is merged into master; moved to Inbox/Done.
+- 2026-12-01 16:04 PR #2530 is merged into master; moved to Inbox/Done.
