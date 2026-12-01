@@ -25,7 +25,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The ] wheel (Andy, 2026-12-01: "] should give you a wheel, for now it can have two sides, the heritage ability, and
- * emotes, for sitting and a wave"). Hold ] to open it, point the mouse at a slot and let go (or click). The left side is
+ * emotes, for sitting and a wave"). Hold ] to open it, point the mouse at a slot and let go (or click); a tap of ] does
+ * whatever was picked last ({@link #tap}). The left side is
  * the heritage ability (Jaymo's Kingdoms' heritage key, shared as {@link #HERITAGE_NAME} and {@link #HERITAGE_CAST}); the
  * right side the emotes: sit ({@link Sitting}) and wave ({@link Emotes}). It doesn't pause, and the world stays in view.
  */
@@ -42,6 +43,12 @@ final class ActionWheelScreen extends Screen {
 	private static final int ACCENT = 0xFFD8A040;
 	private static final int INFO_W = 220;
 	private static final int INFO_H = 30;
+
+	/**
+	 * (Andy: "it should remember what you selected last, then a quick tap would activate it") The last slot picked, which a
+	 * tap of ] uses; Sit until anything else is picked. Kept in {@code config/jaymospowers/action_wheel.txt}.
+	 */
+	private static int last = -1;
 
 	private final KeyMapping key;
 	private int selected = -1;
@@ -123,15 +130,60 @@ final class ActionWheelScreen extends Screen {
 		if (player == null || slot < 0) {
 			return;
 		}
+		if (slot != last()) {
+			last = slot;
+			save();
+		}
+		use(player, slot);
+	}
+
+	/** A tap of ]: whatever was picked last on the wheel (Sit at first). */
+	static void tap(Player player) {
+		use(player, last());
+	}
+
+	private static void use(Player player, int slot) {
 		switch (slot) {
 			case HERITAGE -> {
 				if (heritage(player) != null && FabricLoader.getInstance().getObjectShare().get(HERITAGE_CAST) instanceof Runnable cast) {
 					cast.run();
 				}
 			}
-			case SIT -> ClientPlayNetworking.send(new Sitting.Key());
-			default -> ClientPlayNetworking.send(new Emotes.Play(Emotes.WAVE));
+			case WAVE -> ClientPlayNetworking.send(new Emotes.Play(Emotes.WAVE));
+			default -> ClientPlayNetworking.send(new Sitting.Key());
 		}
+	}
+
+	private static int last() {
+		if (last < 0) {
+			last = SIT;
+			try {
+				java.nio.file.Path file = file();
+				if (java.nio.file.Files.exists(file)) {
+					int read = Integer.parseInt(java.nio.file.Files.readString(file).trim());
+					if (read >= 0 && read < IDS.length) {
+						last = read;
+					}
+				}
+			} catch (Exception e) {
+				// (unreadable: Sit)
+			}
+		}
+		return last;
+	}
+
+	private static void save() {
+		try {
+			java.nio.file.Path file = file();
+			java.nio.file.Files.createDirectories(file.getParent());
+			java.nio.file.Files.writeString(file, Integer.toString(last));
+		} catch (Exception e) {
+			// (not kept past this session)
+		}
+	}
+
+	private static java.nio.file.Path file() {
+		return FabricLoader.getInstance().getConfigDir().resolve("jaymospowers").resolve("action_wheel.txt");
 	}
 
 	@Override
@@ -182,8 +234,13 @@ final class ActionWheelScreen extends Screen {
 			int y = cy + (int)Math.round(Math.sin(t) * RADIUS) - TILE / 2;
 			boolean picked = i == selected;
 			boolean off = i == HERITAGE && heritage == null;
-			UiStyle.wheelTile(graphics, x, y, TILE, i, picked, picked ? ACCENT : off ? 0x30FFFFFF : 0x60FFFFFF);
+			boolean on = i == last();
+			UiStyle.wheelTile(graphics, x, y, TILE, i, picked, picked ? ACCENT : off ? 0x30FFFFFF : on ? 0xA0D8A040 : 0x60FFFFFF);
 			graphics.item(new ItemStack(icon(i)), x + (TILE - 16) / 2, y + (TILE - 16) / 2);
+			if (on) {
+				// a lit strip under what a tap of ] does
+				graphics.fill(x + 2, y + TILE - 3, x + TILE - 2, y + TILE - 1, ACCENT);
+			}
 		}
 
 		// the middle: the pick's name; under the ring, what it does

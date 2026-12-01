@@ -19,7 +19,7 @@ final class MeditateClient {
 	private static KeyMapping key;
 	private static KeyMapping sit;
 	private static boolean wasDown;
-	/** (Andy, 2026-12-01) Held this long (ticks), ] opens the wheel ({@link ActionWheelScreen}); let go sooner, it sits as before. */
+	/** (Andy, 2026-12-01) Held this long (ticks), ] opens the wheel ({@link ActionWheelScreen}); let go sooner, it does the last pick. */
 	private static final int WHEEL_HOLD = 6;
 	/** How long ] has been held since a press on the ground (ticks), or -1 when it isn't. */
 	private static int held = -1;
@@ -63,9 +63,9 @@ final class MeditateClient {
 					ActionWheelScreen.open(sit);
 				}
 			} else {
-				// a tap: sit (or change how you sit), as it always did
+				// a tap: whatever was last picked on the wheel (Sit, or change how you sit, until something else is)
 				held = -1;
-				ClientPlayNetworking.send(new Sitting.Key());
+				ActionWheelScreen.tap(minecraft.player);
 			}
 		}
 		boolean down = key.isDown() && minecraft.gui.screen() == null;
