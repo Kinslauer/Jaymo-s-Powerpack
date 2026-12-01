@@ -19298,3 +19298,41 @@ Factions now belong to a people — Human, Nonhuman, Bandit, Pirate, Greenskin, 
   a minute instead of being re-handed out every two seconds. Rain is `isRainingAt`, so storm cells count.
 - The town's own dead still go to the graveyard (`Bearers` BURY) or a villager's hole (`Gravediggers`), unchanged.
 - Built (Kingdoms compileJava); not played.
+
+## 0.14.91 (2026-12-01): NPCs' put-away weapons hang on their bodies instead of vanishing (#2472)
+
+- **Off duty**: when MCA takes a guard or archer off duty and empties their hands, a weapon or shield that wasn't in their pack (a guard's paid-for kit blade, a sword or shield MCA made for the hand) used to be deleted. It's now put by (`Holsters`, saved, up to 4) and hung on the body by Powers' body homes: a blade at the hip, a bow or gun across the back, a shield on the back.
+- **Back on duty**: the same put-by stack (same wear) comes back to hand when MCA arms that hand with the same item; a hand MCA re-dresses with a new copy of what it already holds keeps its own.
+- **Ships**: a crew's weapons stowed at sea (`Crewmen.STOWED`) show on their bodies the same way.
+- **Taking them**: disarming a downed body takes its put-by and stowed weapons; they drop with its gear when it dies (into the corpse's loot).
+- Built; not played.
+
+## 0.14.92 (2026-12-01): Carrion birds scatter and circle (#2475)
+
+- **Carrion birds scatter**: crows, vultures and eagles take to the air, up and away, when a person or a monster they can see comes within 12 blocks, wherever they are. Players, villagers and other folk, illagers, witches, piglins, traders and any hostile mob count; someone downed doesn't. A crow still lets a friend near, or someone holding out seeds or meat.
+- **They circle the dead instead of landing**: birds drawn to a body lying out now wheel round it high up (12 to 16 blocks, each on its own ring) for as long as it lies there, instead of hanging in one spot in the air or landing beside it. Anyone standing at the body is below their reach, so they keep circling overhead.
+
+## 0.14.93 (2026-12-01): Watched keeps its build when you look away (#2476)
+
+- **Watched (Assassin gambit)**: the bonus built by keeping an unaware target in your crosshair no longer resets (Andy: "Progress bars for watching ... dont stay progressed"). Before, losing the target from the crosshair for half a second, or glancing at someone else, threw the whole build away. Now each target keeps its own build (up to 8 targets per player) until it notices you, dies, or your blow spends it; look back and it carries on. The blow only gets the bonus while the target still hasn't noticed you.
+- The "Watched +X%" readout is now a purple hold bar under the crosshair (caption keeps the percent) instead of action-bar text. The Stare counts the same kept build.
+- Classes: `RogueGambits` (`GAZES` now per target, `GAZES_KEPT`, `drop`, `cap`).
+- Built; not played.
+
+## 0.14.94 (2026-12-01): Claw marks on trees - bears and big cats rake gashes into trunks (#2477)
+
+- **Claw marks**: a bear or big cat at ease beside a living tree now and then rakes its claws down the trunk (7 times in 10) or across it, cutting three or four thin parallel grooves into the bark with our tree carving: bark outside, pale wood in the groove, deeper in the middle, the middle claws longest. The marks stay. A log takes a few rakes at most, never enough to weaken it.
+- Who claws: tag `jaymoskingdoms:tree_clawers` (polar bear, grizzly, werewolf, and Naturalist / Cube Animals / Bear Minimum bears, tigers, lions, snow leopards, caracals when present). Only grown beasts on the ground with no target and not just hurt; only living trees' upright trunks (leaves up the trunk), never a build's logs; scrape sound and a few wood chips.
+- Cheap: every 5 s the tagged beasts within 64 blocks of a player get a 12% chance each, and look at the 5x5 around them at three heights.
+- A clawed log is a `chopped_log` with `chops=0` (the property now runs 0-12): the axe and felling treat it as uncut, and its half-cut hazard check is skipped.
+- `ClawMarks`, `WoodVolume.gash`, `ChoppedLog.claw`; loading hint 323.
+- Built; not played.
+
+## 0.14.95 (2026-12-01): Diggers lay the body down while they dig (#2478)
+
+- Andy (2026-12-01): "humanoids would leave the body on the ground while they dig, then pick it up or throw it in."
+- `Pits`: whoever buries a monster or an enemy (guard, sexton, golem, bearer) now lays the body at their feet beside the
+  hole, digs both spits with free hands, then takes it up again (walking to it if it rolled) and drops it in before
+  filling. A body they can't get back within 10 s is pushed in from the edge if it's beside the hole; otherwise the hole is
+  filled back and the body seen to again. Someone else picking it up ends the burial.
+- Built (Kingdoms compileJava); not played.

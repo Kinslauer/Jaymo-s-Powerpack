@@ -27,8 +27,8 @@ import org.jspecify.annotations.Nullable;
  * (Andy, 2026-12-01: a guard went on "burying the dead" in the rain, and fires spread far too easily: "in most cases they
  * should ACTUALLY bury the dead anyway") The pit the dead who aren't the town's own go into: a monster a guard, a sexton or an
  * iron golem clears away ({@link Undertakers}), an enemy's body a bearer takes up ({@link Bearers}). Close to where the body
- * lay, on soft ground (not a field, a path or a grave), the one carrying it digs a hole two blocks deep with the body still in
- * their arms, drops it in, and shovels the soil back over it, leaving a patch of turned earth. The body is in the ground for
+ * lay, on soft ground (not a field, a path or a grave), the one carrying it lays it down, digs a hole two blocks deep, takes
+ * it up again and drops it in, and shovels the soil back over it, leaving a patch of turned earth. The body is in the ground for
  * good, as it was in ash before; what it wore and carried was taken off it first (a bearer's {@link Salvage}, or left at the
  * graveside). Burning is only for where no hole can be dug, and only in the dry.
  */
@@ -38,15 +38,17 @@ public final class Pits {
 	static final double GRAVESIDE = 2.0;
 	/** Ticks each spit of soil takes to dig out, the body to settle in the hole, and the hole to be filled. */
 	static final int DIG_TICKS = 40, LAY_TICKS = 15, FILL_TICKS = 40, SWING_EVERY = 10;
+	/** How long the digger may take to take the body up again from where it was laid before it's pushed in from the edge. */
+	static final int TAKE_UP_TICKS = 200;
 
-	enum Stage { DIG_TOP, DIG_BOTTOM, LAY, FILL }
+	enum Stage { SET_DOWN, DIG_TOP, DIG_BOTTOM, TAKE_UP, LAY, FILL }
 
 	enum Result { WORKING, DONE, FAILED }
 
 	/** One pit being dug: its mouth ({@code top}, the air over the first spit), where the work is, and till when. */
 	static final class Dig {
 		final BlockPos top;
-		Stage stage = Stage.DIG_TOP;
+		Stage stage = Stage.SET_DOWN;
 		long stageEnd = -1L;
 
 		Dig(BlockPos top) {
@@ -141,14 +143,77 @@ public final class Pits {
 	}
 
 	/**
-	 * One step of {@code mob} digging {@code dig} for {@code corpse} (in its arms, or just dropped in the hole), standing at its
-	 * mouth. {@link Result#DONE} once the body is in the ground and the soil back over it; {@link Result#FAILED} if the ground
-	 * turned out not to take a hole (whatever was dug is put back).
+	 * One step of {@code mob} burying {@code corpse} in {@code dig}, standing at its mouth with the body in its arms. It's laid
+	 * on the ground at their feet while they dig (Andy, 2026-12-01: "humanoids would leave the body on the ground while they
+	 * dig, then pick it up or throw it in"), taken up again once the hole is deep enough, and dropped in; the soil goes back
+	 * over it. {@link Result#DONE} once the body is in the ground; {@link Result#FAILED} if the ground turned out not to take a
+	 * hole (whatever was dug is put back) or someone else took the body.
 	 */
 	static Result work(ServerLevel level, PathfinderMob mob, Entity corpse, Dig dig, long now) {
 		BlockPos top = dig.top, upper = top.below(), lower = top.below(2);
-		if (dig.stageEnd < 0L) {
-			dig.stageEnd = now + DIG_TICKS;
+		Entity carrier = KitchenCompat.carrier(corpse);
+		if (carrier != null && carrier != mob) {
+			return Result.FAILED;
+		}
+		boolean holding = carrier == mob;
+		switch (dig.stage) {
+			case SET_DOWN -> {
+				// the body is laid down beside the hole, out of the way of the spade
+				mob.getNavigation().stop();
+				if (holding) {
+					KitchenCompat.throwAt(corpse, mob.position());
+				}
+				dig.stage = Stage.DIG_TOP;
+				dig.stageEnd = now + DIG_TICKS;
+				return Result.WORKING;
+			}
+			case TAKE_UP -> {
+				if (!holding) {
+					if (now > dig.stageEnd) {
+						if (corpse.distanceToSqr(Vec3.atBottomCenterOf(lower)) <= 9.0) {
+							// it can't be taken up (wedged at the edge): pushed in from there instead
+							dig.stage = Stage.FILL;
+							dig.stageEnd = now + FILL_TICKS;
+							return Result.WORKING;
+						}
+						// it can't be got at: the hole is filled back in, and the body seen to again
+						level.setBlockAndUpdate(lower, Graves.soilAround(level, lower));
+						level.setBlockAndUpdate(upper, Graves.soilAround(level, upper));
+						return Result.FAILED;
+					}
+					if (mob.distanceToSqr(corpse) > Undertakers.REACH * Undertakers.REACH) {
+						Undertakers.walk(mob, corpse.blockPosition());
+						return Result.WORKING;
+					}
+					mob.getNavigation().stop();
+					mob.getLookControl().setLookAt(corpse);
+					if (!KitchenCompat.carry(corpse, mob)) {
+						// still settling from being put down: taken up next time round
+						return Result.WORKING;
+					}
+					swing(level, mob);
+					return Result.WORKING;
+				}
+				if (!atMouth(mob, top)) {
+					Undertakers.walk(mob, approach(mob, top));
+					return Result.WORKING;
+				}
+				// in it goes from their arms
+				mob.getNavigation().stop();
+				mob.getLookControl().setLookAt(top.getX() + 0.5, top.getY() - 1.0, top.getZ() + 0.5);
+				swing(level, mob);
+				KitchenCompat.throwAt(corpse, Vec3.atBottomCenterOf(lower));
+				level.playSound(null, lower, SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.NEUTRAL, 0.8F, 0.7F);
+				dig.stage = Stage.LAY;
+				dig.stageEnd = now + LAY_TICKS;
+				return Result.WORKING;
+			}
+			default -> {
+			}
+		}
+		if (holding && dig.stage != Stage.LAY) {
+			// (picked up again somehow mid-dig: put down once more)
+			KitchenCompat.throwAt(corpse, mob.position());
 		}
 		mob.getNavigation().stop();
 		mob.getLookControl().setLookAt(top.getX() + 0.5, top.getY() - 0.5, top.getZ() + 0.5);
@@ -183,12 +248,8 @@ public final class Pits {
 					return Result.FAILED;
 				}
 				level.destroyBlock(lower, false);
-				// the body goes in from their arms
-				swing(level, mob);
-				KitchenCompat.throwAt(corpse, Vec3.atBottomCenterOf(lower));
-				level.playSound(null, lower, SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.NEUTRAL, 0.8F, 0.7F);
-				dig.stage = Stage.LAY;
-				dig.stageEnd = now + LAY_TICKS;
+				dig.stage = Stage.TAKE_UP;
+				dig.stageEnd = now + TAKE_UP_TICKS;
 			}
 			case LAY -> {
 				dig.stage = Stage.FILL;
@@ -203,6 +264,8 @@ public final class Pits {
 					top.getX() + 0.5, top.getY() + 0.1, top.getZ() + 0.5, 16, 0.35, 0.1, 0.35, 0.1);
 				level.playSound(null, top, SoundEvents.ROOTED_DIRT_PLACE, SoundSource.NEUTRAL, 1.0F, 0.8F);
 				return Result.DONE;
+			}
+			default -> {
 			}
 		}
 		return Result.WORKING;

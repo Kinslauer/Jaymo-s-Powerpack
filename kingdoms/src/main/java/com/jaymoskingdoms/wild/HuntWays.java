@@ -1,6 +1,8 @@
 package com.jaymoskingdoms.wild;
 
+import com.jaymoskingdoms.Downed;
 import com.jaymoskingdoms.JaymosKingdoms;
+import com.jaymoskingdoms.Temperaments;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -22,16 +24,22 @@ import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.animal.fox.Fox;
 import net.minecraft.world.entity.animal.wolf.Wolf;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Hunter and hunted (Andy's nature picks, 2026-11-26; {@link Nature}).
  * <ul>
  * <li><b>Birds over a kill</b>: a body lying out (Jaymo's Kitchen's) draws the carrion birds within {@link #CIRCLE_DRAW}
- * to circle over it ({@link #CIRCLE_HIGH} up) and then come down to it; by day, where there are none, a few crows come
- * ({@link #CROWS_COME}). Hungry hunters within {@link #CIRCLE_SEEN} see the circling and come over.</li>
+ * to circle over it ({@link #CIRCLE_HIGH} up and higher) for as long as it lies there: they wheel round it on the wing,
+ * never hanging in one spot or landing beside it; by day, where there are none, a few crows come ({@link #CROWS_COME}).
+ * Hungry hunters within {@link #CIRCLE_SEEN} see the circling and come over.</li>
+ * <li><b>Carrion birds scatter</b> (Andy, 2026-12-01: "scatter when near any humanoids or hostile mobs, for pure self
+ * preservation"): a person or a monster within {@link #SCATTER_NEAR} that the bird can see puts it to flight, up and away
+ * from them, wherever it is. Once clear it goes back to its ring, high enough to be out of reach of anyone at the body.</li>
  * <li><b>The bigger one takes the kill</b>: two hunters at one body, the smaller is driven off and goes hungry.</li>
  * <li><b>Foxes pounce for mice</b> and crickets ({@code nature/fox_prey}), and <b>owls hunt at dusk</b>: barn owls drop
  * on mice and rats ({@code nature/owl_prey}) from dusk to dawn, so a farm with owls keeps fewer rats.</li>
@@ -44,7 +52,13 @@ import net.minecraft.world.phys.Vec3;
 final class HuntWays {
 	static final int STEP_EVERY = 20;
 	static final double CIRCLE_DRAW = 64.0, CIRCLE_SEEN = 48.0, CIRCLE_HIGH = 12.0, CIRCLE_RADIUS = 6.0;
-	static final long CIRCLE_TICKS = 20L * 25, KILL_KEPT = 20L * 60 * 4;
+	/** How far ahead round the ring (radians) a circling bird is sent each time, so it never reaches its point and hangs there. */
+	static final double CIRCLE_LEAD = 1.2;
+	/** Birds are steered this often (ticks): a scattering bird reacts within half a second, a circling one turns smoothly. */
+	static final int BIRD_EVERY = 10;
+	/** A person or a monster this near (blocks) puts a carrion bird to flight; it makes for a spot this far off and this far up. */
+	static final double SCATTER_NEAR = 12.0, SCATTER_FAR = 16.0, SCATTER_RISE = 8.0;
+	static final long KILL_KEPT = 20L * 60 * 4;
 	static final int CROWS_COME = 3;
 	static final double KILL_NEAR = 5.0;
 	static final double FOX_LOOK = 10.0, OWL_LOOK = 16.0, STRIKE_REACH = 1.6;
@@ -70,10 +84,12 @@ final class HuntWays {
 
 	private static void tick(MinecraftServer server) {
 		int t = server.getTickCount();
+		if (t % BIRD_EVERY == 0) {
+			birds();
+		}
 		if (t % STEP_EVERY != 0) {
 			return;
 		}
-		// (every step, so a circling bird is always given its next point on the ring and never left hanging at the last one)
 		for (ServerPlayer p : server.getPlayerList().getPlayers()) {
 			if (p.level() instanceof ServerLevel level) {
 				kills(level, p);
@@ -123,13 +139,22 @@ final class HuntWays {
 
 	// ---- bodies: the birds, the hunters, the bigger one ------------------------------------------------------------
 
+	private static @Nullable EntityType<?> corpse() {
+		return BuiltInRegistries.ENTITY_TYPE.getOptional(CORPSE).orElse(null);
+	}
+
+	/** A body lying out under the open sky, near {@code p}. */
+	private static List<? extends Entity> bodies(ServerLevel level, ServerPlayer p, EntityType<?> corpse) {
+		return level.getEntities(corpse, p.getBoundingBox().inflate(Nature.NEAR), e -> e.isAlive() && level.canSeeSky(e.blockPosition().above()));
+	}
+
 	private static void kills(ServerLevel level, ServerPlayer p) {
-		EntityType<?> corpse = BuiltInRegistries.ENTITY_TYPE.getOptional(CORPSE).orElse(null);
+		EntityType<?> corpse = corpse();
 		if (corpse == null) {
 			return;
 		}
 		long now = level.getGameTime();
-		for (Entity body : level.getEntities(corpse, p.getBoundingBox().inflate(Nature.NEAR), e -> e.isAlive() && level.canSeeSky(e.blockPosition().above()))) {
+		for (Entity body : bodies(level, p, corpse)) {
 			Long found = FOUND.get(body);
 			if (found == null) {
 				FOUND.put(body, now);
@@ -138,17 +163,6 @@ final class HuntWays {
 			}
 			if (now - found > KILL_KEPT) {
 				continue;
-			}
-			boolean circling = now - found < CIRCLE_TICKS;
-			for (Mob bird : Nature.of(Nature.CARRION_BIRDS)) {
-				if (bird.level() == level && Nature.free(bird) && !gone(bird) && bird.distanceToSqr(body) < CIRCLE_DRAW * CIRCLE_DRAW) {
-					if (circling) {
-						double a = (now / 20.0 + bird.getId()) * 0.4;
-						Nature.go(bird, body.position().add(Math.cos(a) * CIRCLE_RADIUS, CIRCLE_HIGH, Math.sin(a) * CIRCLE_RADIUS), 1.2);
-					} else if (bird.distanceToSqr(body) > 4.0) {
-						Nature.go(bird, body.position(), 1.0);
-					}
-				}
 			}
 			for (Mob h : level.getEntitiesOfClass(Mob.class, body.getBoundingBox().inflate(CIRCLE_SEEN),
 				m -> (Nature.is(m, Nature.HERD_HUNTERS) || Nature.is(m, Nature.BEARS)) && Nature.free(m) && !FedPredators.fed(m))) {
@@ -160,9 +174,107 @@ final class HuntWays {
 		}
 	}
 
-	/** A crow that has had its fill and is flying off for good: not called back to the body. */
-	private static boolean gone(Mob bird) {
-		return bird instanceof com.jaymoskingdoms.Crow crow && crow.isLeaving();
+	// ---- carrion birds: scattering, and circling a body ------------------------------------------------------------
+
+	/**
+	 * Every carrion bird near a player: one with a person or a monster near scatters; else, with a body lying out within
+	 * {@link #CIRCLE_DRAW}, it circles the nearest.
+	 */
+	private static void birds() {
+		for (Mob bird : Nature.of(Nature.CARRION_BIRDS)) {
+			if (!(bird.level() instanceof ServerLevel level) || !Nature.free(bird) || ownCourse(bird)) {
+				continue;
+			}
+			LivingEntity threat = threat(level, bird);
+			if (threat != null) {
+				scatter(bird, threat);
+				continue;
+			}
+			if (bird instanceof com.jaymoskingdoms.Crow crow && crow.tempted()) {
+				continue;
+			}
+			// (the bodies found lying out under the open sky, see kills)
+			Entity body = null;
+			double best = CIRCLE_DRAW * CIRCLE_DRAW;
+			for (Entity e : FOUND.keySet()) {
+				if (!e.isAlive() || e.level() != level || !level.canSeeSky(e.blockPosition().above())) {
+					continue;
+				}
+				double d = e.distanceToSqr(bird);
+				if (d < best) {
+					best = d;
+					body = e;
+				}
+			}
+			if (body != null) {
+				circle(bird, body);
+			}
+		}
+	}
+
+	/** A crow minding its own tree, or flying off for good: the hunt leaves it be (its own goals fly it from strangers). */
+	private static boolean ownCourse(Mob bird) {
+		return bird instanceof com.jaymoskingdoms.Crow crow && crow.ownCourse();
+	}
+
+	/**
+	 * The nearest person or monster the bird can see within {@link #SCATTER_NEAR}, or null. People are players (not a
+	 * crow's friend, nor one holding out food to it) and the humanoids ({@link Temperaments#humanoid}); someone downed,
+	 * lying still, is no threat.
+	 */
+	private static @Nullable LivingEntity threat(ServerLevel level, Mob bird) {
+		LivingEntity threat = null;
+		double best = SCATTER_NEAR * SCATTER_NEAR;
+		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, bird.getBoundingBox().inflate(SCATTER_NEAR),
+			e -> e != bird && e.isAlive() && !e.isInvisible() && frightens(bird, e))) {
+			double d = e.distanceToSqr(bird);
+			if (d < best && bird.hasLineOfSight(e)) {
+				best = d;
+				threat = e;
+			}
+		}
+		return threat;
+	}
+
+	private static boolean frightens(Mob bird, LivingEntity e) {
+		if (Downed.isDowned(e) || Nature.is(e, Nature.CARRION_BIRDS)) {
+			return false;
+		}
+		if (e instanceof Player p) {
+			return !p.isSpectator() && !(bird instanceof com.jaymoskingdoms.Crow crow && !crow.shuns(p));
+		}
+		return e instanceof Enemy || Temperaments.humanoid(e);
+	}
+
+	/** Up and away from {@code threat}, beating hard. */
+	private static void scatter(Mob bird, LivingEntity threat) {
+		Vec3 dir = bird.position().subtract(threat.position()).multiply(1.0, 0.0, 1.0);
+		if (dir.lengthSqr() < 1.0E-4) {
+			double a = bird.getRandom().nextDouble() * Math.PI * 2.0;
+			dir = new Vec3(Math.cos(a), 0.0, Math.sin(a));
+		}
+		Vec3 to = bird.position().add(dir.normalize().scale(SCATTER_FAR)).add(0.0, SCATTER_RISE, 0.0);
+		fly(bird, new Vec3(to.x, Math.min(to.y, bird.level().getMaxY() - 2.0), to.z), 1.5);
+	}
+
+	/**
+	 * Round {@code body} on the wing: each bird keeps its own ring ({@link #CIRCLE_RADIUS} to 2 blocks wider,
+	 * {@link #CIRCLE_HIGH} up to 4.5 higher, so the flock doesn't fly as one) and is sent {@link #CIRCLE_LEAD} ahead of where
+	 * it is round it, all the same way round.
+	 */
+	private static void circle(Mob bird, Entity body) {
+		int id = bird.getId();
+		double r = CIRCLE_RADIUS + Math.floorMod(id, 3);
+		double h = CIRCLE_HIGH + Math.floorMod(id, 4) * 1.5;
+		double a = Math.atan2(bird.getZ() - body.getZ(), bird.getX() - body.getX()) + CIRCLE_LEAD;
+		fly(bird, body.position().add(Math.cos(a) * r, h, Math.sin(a) * r), 1.1);
+	}
+
+	/** By the air's paths, or straight there if it has none (a bird sitting on the ground). */
+	private static void fly(Mob bird, Vec3 to, double pace) {
+		if (!bird.getNavigation().moveTo(to.x, to.y, to.z, pace)) {
+			bird.getMoveControl().setWantedPosition(to.x, to.y, to.z, pace);
+		}
 	}
 
 	/** A body with no carrion birds about: by day, a few crows come down. */

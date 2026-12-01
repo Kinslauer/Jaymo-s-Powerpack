@@ -74,6 +74,9 @@ public class CorpseEntity extends Entity {
 	/** (0.5.31) Entity id of the player dragging this (big) carcass along the ground behind them, or -1. Never saved. */
 	private static final EntityDataAccessor<Integer> DRAGGER = SynchedEntityData.defineId(CorpseEntity.class,
 		net.minecraft.network.syncher.EntityDataSerializers.INT);
+	/** The point of its ragdoll the dragger has hold of ({@link #nearestGrip}), or -1 (the legs, {@link #defaultGrip}). Never saved. */
+	private static final EntityDataAccessor<Integer> GRIP = SynchedEntityData.defineId(CorpseEntity.class,
+		net.minecraft.network.syncher.EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> CARRIER = SynchedEntityData.defineId(CorpseEntity.class,
 		EntityDataSerializers.INT);
 	/** A player's corpse: whose it is (UUID as text, and name), so clients can draw them. */
@@ -294,6 +297,11 @@ public class CorpseEntity extends Entity {
 	public static final float TWO_HANDED_WIDTH = 0.9F, TWO_HANDED_HEIGHT = 1.6F;
 	/** (0.5.31) Every this many ticks of hauling, a scrape in the dirt; (0.5.39) only while it moves this fast (blocks a tick). */
 	private static final int DRAG_SCRAPE_EVERY = 8;
+	/**
+	 * Choosing where to take hold: a part you can't get a clear reach to (a wall, a block, the ground between your eye and
+	 * it) counts as this much further away (blocks).
+	 */
+	private static final double GRIP_BLOCKED = 2.0;
 	private static final double DRAG_SCRAPE_SPEED = 0.05;
 
 	private CorpseKind kind = CorpseKind.OTHER;
@@ -1105,6 +1113,7 @@ public class CorpseEntity extends Entity {
 		builder.define(LOOK, "");
 		builder.define(CARRIER, -1);
 		builder.define(DRAGGER, -1);
+		builder.define(GRIP, -1);
 		builder.define(OWNER, "");
 		builder.define(POSE, 0);
 		builder.define(TUMBLING, false);
@@ -2981,8 +2990,16 @@ public class CorpseEntity extends Entity {
 			return drags ? drag(level, player) : carry(level, player);
 		}
 		if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
-			HudBars.hold(sp, "corpse_lift", held / (float) LIFT_TICKS, HudBars.GREY,
-				Component.translatable(drags ? "bar.jaymoskitchen.taking_hold" : "bar.jaymoskitchen.lifting"), true);
+			Component bar;
+			if (drags) {
+				// the part nearest to hand, the one the drag will take
+				ensureRagdoll();
+				bar = Component.translatable("bar.jaymoskitchen.taking_hold",
+					Component.translatable(gripName(ragdoll.body.rig, nearestGrip(player))));
+			} else {
+				bar = Component.translatable("bar.jaymoskitchen.lifting");
+			}
+			HudBars.hold(sp, "corpse_lift", held / (float) LIFT_TICKS, HudBars.GREY, bar, true);
 		}
 		return InteractionResult.SUCCESS_SERVER;
 	}
@@ -3002,7 +3019,10 @@ public class CorpseEntity extends Entity {
 		return Math.sqrt(dx * dx + dy * dy + dz * dz);
 	}
 
-	/** (0.5.31) Taken by the legs and dragged behind {@code player} (one thing at a time, in the arms or behind). */
+	/**
+	 * (0.5.31) Taken hold of and dragged behind {@code player} (one thing at a time, in the arms or behind): by whichever
+	 * part is nearest to hand ({@link #nearestGrip}).
+	 */
 	private InteractionResult drag(ServerLevel level, Player player) {
 		if (carriedBy(player) != null || draggedBy(player) != null) {
 			player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.corpse.one_at_a_time"));
@@ -3017,6 +3037,8 @@ public class CorpseEntity extends Entity {
 		this.entityData.set(TUMBLING, false);
 		// (0.5.51) pulled down off a meat hook
 		unhook();
+		ensureRagdoll();
+		this.entityData.set(GRIP, nearestGrip(player));
 		this.entityData.set(DRAGGER, player.getId());
 		play(level, SoundEvents.ARMOR_EQUIP_LEATHER.value(), 0.6F);
 		player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.corpse.dragging"));
@@ -3056,6 +3078,80 @@ public class CorpseEntity extends Entity {
 			play(level, SoundEvents.ARMOR_EQUIP_LEATHER.value(), 0.5F);
 		}
 	}
+
+	/**
+	 * Server: {@code player}, dragging this, heaves it away along their look (Andy, 2026-12-01: "I'd also like a way to throw
+	 * bodies from a drag"). It goes as a body thrown from the arms does ({@link #toss}: further the smaller it is and the more
+	 * brawn you have), a little short of that ({@link #HEAVE_FROM_DRAG}) since it's swung from one end, not held.
+	 */
+	public void heaveFromDrag(Player player) {
+		if (this.entityData.get(DRAGGER) != player.getId()) {
+			return;
+		}
+		float[] size = standingSize();
+		double light = tossLightness(size[0], size[1]);
+		double fast = HEAVE_FROM_DRAG * TOSS_SPEED * light * (1.0 + TOSS_BRAWN * Math.min(TOSS_BRAWN_MAX, Hauling.brawn(player)));
+		Vec3 look = player.getViewVector(1.0F);
+		flingFromDrag(player.getDeltaMovement().multiply(1.0, 0.0, 1.0).add(look.scale(fast)).add(0.0, TOSS_LIFT * Math.sqrt(light), 0.0));
+		if (level() instanceof ServerLevel level) {
+			play(level, SoundEvents.PLAYER_ATTACK_SWEEP, 0.7F);
+		}
+	}
+
+	/**
+	 * Server: {@code player}, dragging this, swings it over to {@code at} (the block they're pointing at, within reach) and
+	 * lets go, so it lands about there (Andy, 2026-12-01: "or at least dropping them where your cursor is").
+	 */
+	public void swingTo(Player player, Vec3 at) {
+		if (this.entityData.get(DRAGGER) != player.getId()) {
+			return;
+		}
+		flingFromDrag(setDownSpeed(at));
+		if (level() instanceof ServerLevel level) {
+			play(level, SoundEvents.ARMOR_EQUIP_LEATHER.value(), 0.6F);
+		}
+	}
+
+	/**
+	 * Server: {@code player}, carrying this, sets it down at {@code at} (the block they're pointing at, within reach): a short
+	 * lob from the arms that comes down about there, not dropped at their feet.
+	 */
+	public void setDownAt(Player player, Vec3 at) {
+		if (carrier() != player) {
+			return;
+		}
+		boolean oneHand = oneHanded();
+		letGo(player);
+		Vec3 speed = setDownSpeed(at);
+		setDeltaMovement(speed);
+		fallFromHold(speed, oneHand);
+	}
+
+	/** A speed (blocks a tick) that lobs the body from where it is now to come down about at {@code at}. */
+	private Vec3 setDownSpeed(Vec3 at) {
+		Vec3 off = at.subtract(position()).multiply(1.0, 0.0, 1.0);
+		// up at SET_DOWN_LIFT against gravity's 0.04 it's in the air ~10 ticks; with air drag that's about SET_DOWN_FLIGHT
+		// ticks' worth of its starting speed across
+		return new Vec3(off.x / SET_DOWN_FLIGHT, SET_DOWN_LIFT, off.z / SET_DOWN_FLIGHT);
+	}
+
+	/** Let go of from a drag with {@code speed}: its body flies on from the pose it was dragged in, tumbling. */
+	private void flingFromDrag(Vec3 speed) {
+		this.entityData.set(DRAGGER, -1);
+		grabCooldown = GRAB_COOLDOWN;
+		setOnGround(false);
+		this.entityData.set(TUMBLING, true);
+		setDeltaMovement(speed);
+		if (ragdoll != null) {
+			ragdoll.body.release();
+			ragdoll.body.setSpeed(speed.x, speed.y, speed.z);
+		} else {
+			lieDown(speed, false);
+		}
+	}
+
+	/** How far a body heaved from a drag goes against one thrown from the arms; the set-down lob's lift and its flight (ticks). */
+	static final double HEAVE_FROM_DRAG = 0.8, SET_DOWN_LIFT = 0.2, SET_DOWN_FLIGHT = 7.0;
 
 	/**
 	 * (0.5.31) Server, each tick it's dragged. (0.5.39) Its legs are put in your hands and the body is stepped: the rest
@@ -3102,8 +3198,11 @@ public class CorpseEntity extends Entity {
 		return size.width() > TWO_HANDED_WIDTH || kind == CorpseKind.ANIMAL && size.height() > TWO_HANDED_HEIGHT ? 2 : 1;
 	}
 
-	/** (0.5.39) The one point of {@code rig} it's held by, (0.5.45) whatever the hands: a hind leg, an ankle, a corner. */
-	public static int gripPoint(RagdollRig rig) {
+	/**
+	 * (0.5.39) The point of {@code rig} it's held by when no other was chosen, (0.5.45) whatever the hands: a hind leg, an
+	 * ankle, a corner.
+	 */
+	public static int defaultGrip(RagdollRig rig) {
 		return switch (rig.shape) {
 			case QUADRUPED -> RagdollRig.BR_FOOT;
 			case HUMANOID -> RagdollRig.R_FOOT;
@@ -3111,6 +3210,118 @@ public class CorpseEntity extends Entity {
 			// (0.5.47) a snake by the tip of its tail, hanging
 			case CHAIN -> rig.tailTip();
 		};
+	}
+
+	/** The one point of {@code rig} this body is held by while it's dragged (either side): the one taken hold of. */
+	public int gripPoint(RagdollRig rig) {
+		int grip = this.entityData.get(GRIP);
+		return grip >= 0 && grip < rig.count ? grip : defaultGrip(rig);
+	}
+
+	/**
+	 * The points of {@code rig} a body can be taken hold of by to drag, the parts it still has ({@code missing} bits): a
+	 * person by an ankle, a wrist, a shoulder or the head (the hair); an animal by a leg or the scruff; a snake by the tail
+	 * or the head; anything else by a corner.
+	 */
+	static int[] gripPoints(RagdollRig rig, int missing) {
+		it.unimi.dsi.fastutil.ints.IntArrayList points = new it.unimi.dsi.fastutil.ints.IntArrayList();
+		switch (rig.shape) {
+			case HUMANOID -> {
+				if ((missing & PART_RIGHT_LEG) == 0) {
+					points.add(RagdollRig.R_FOOT);
+				}
+				if ((missing & PART_LEFT_LEG) == 0) {
+					points.add(RagdollRig.L_FOOT);
+				}
+				if ((missing & PART_RIGHT_ARM) == 0) {
+					points.add(RagdollRig.R_HAND);
+				}
+				if ((missing & PART_LEFT_ARM) == 0) {
+					points.add(RagdollRig.L_HAND);
+				}
+				if ((missing & PART_RIGHT_SIDE) == 0) {
+					points.add(RagdollRig.R_SHOULDER);
+				}
+				if ((missing & PART_LEFT_SIDE) == 0) {
+					points.add(RagdollRig.L_SHOULDER);
+				}
+				if ((missing & PART_HEAD) == 0) {
+					points.add(RagdollRig.HEAD);
+				}
+			}
+			case QUADRUPED -> {
+				points.add(RagdollRig.BR_FOOT);
+				points.add(RagdollRig.BL_FOOT);
+				points.add(RagdollRig.FR_FOOT);
+				points.add(RagdollRig.FL_FOOT);
+				if ((missing & PART_HEAD) == 0) {
+					points.add(RagdollRig.SNOUT);
+				}
+			}
+			case BOX -> {
+				for (int corner = 0; corner < RagdollRig.BOX_MIDDLE; corner++) {
+					points.add(corner);
+				}
+			}
+			case CHAIN -> {
+				points.add(rig.tailTip());
+				if ((missing & PART_HEAD) == 0) {
+					points.add(RagdollRig.TOP_RIGHT);
+				}
+			}
+		}
+		if (points.isEmpty()) {
+			// (nothing left to hold but the trunk)
+			points.add(RagdollRig.TOP_RIGHT);
+		}
+		return points.toIntArray();
+	}
+
+	/**
+	 * Andy (2026-12-01): "I'd also like a drag that attaches from wherever is closest? not just the legs, especially if it
+	 * would be harder to reach the legs than say the shoulders, or the top of the head (hair)". Server: the part of this
+	 * body ({@link #gripPoints}) nearest the hand {@code player} drags with, one they can't reach clearly past a block
+	 * counting {@link #GRIP_BLOCKED} further off. Needs the ragdoll ({@link #ensureRagdoll}).
+	 */
+	int nearestGrip(Player player) {
+		RagdollBody body = ragdoll.body;
+		RagdollRig rig = body.rig;
+		Vec3 shoulder = dragShoulder(player, dragHands() > 1 ? 0 : 1);
+		Vec3 eye = player.getEyePosition();
+		int best = -1;
+		double bestAt = Double.MAX_VALUE;
+		for (int point : gripPoints(rig, missing())) {
+			Vec3 at = new Vec3(body.x[point], body.y[point], body.z[point]);
+			double score = at.distanceTo(shoulder);
+			net.minecraft.world.phys.BlockHitResult hit = level().clip(new net.minecraft.world.level.ClipContext(eye, at,
+				net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, player));
+			if (hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK && hit.getLocation().distanceTo(at) > rig.radius[point] + 0.05) {
+				// something in the way of the reach
+				score += GRIP_BLOCKED;
+			}
+			if (score < bestAt) {
+				best = point;
+				bestAt = score;
+			}
+		}
+		return best;
+	}
+
+	/** The lang key naming the part {@code point} of {@code rig} is ("Taking hold of the head"). */
+	static String gripName(RagdollRig rig, int point) {
+		String part = switch (rig.shape) {
+			case HUMANOID -> switch (point) {
+				case RagdollRig.HEAD -> "head";
+				case RagdollRig.R_SHOULDER, RagdollRig.L_SHOULDER -> "shoulder";
+				case RagdollRig.R_HAND, RagdollRig.L_HAND -> "arm";
+				case RagdollRig.R_FOOT, RagdollRig.L_FOOT -> "leg";
+				default -> "body";
+			};
+			case QUADRUPED -> point == RagdollRig.SNOUT ? "scruff" : "leg";
+			case CHAIN -> point == rig.tailTip() ? "tail" : "head";
+			case BOX -> "body";
+		};
+		return "grip.jaymoskitchen." + part;
 	}
 
 	/**

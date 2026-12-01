@@ -3218,3 +3218,32 @@ Not tested in game.
 - **Lost parts weigh nothing and touch nothing**: a corpse's missing head, arms or legs (`CorpseEntity#missing`, also when cut off as it lies) no longer collide with the ground or walls or drag the body about (`RagdollBody#setLost`); a body with both legs gone doesn't keel over on them, it drops.
 - New offline check `tools/ragdoll_sim/RagdollRealismCheck.java` (flung bodies on flat ground and rubble, legless/armless bodies); `RagdollSimCheck` still passes in full.
 - Built; not played.
+
+## 0.7.38 (2026-12-01): drag bodies by the nearest part (#2474)
+
+- **Drag grip**: holding use on a body to drag it now takes it by whichever part is nearest your hand, not always the
+  right leg. A person by an ankle, a wrist, a shoulder or the head (hair); an animal by a leg or the scruff; a snake by
+  the tail or the head; anything else by a corner. A part you can't reach clearly past a block (a wall, the ground)
+  counts 2 blocks further off, so a body with its legs in a corner is taken by the shoulders or the head instead. Parts
+  the body has lost are never picked (a headless body isn't dragged by the hair, a legless one not by the ankle).
+- The hold bar names the part ("Taking hold of the head", "a shoulder", "an arm", "a leg", "the scruff", "the tail").
+- The chosen point is synced to clients (`CorpseEntity.GRIP`), so the client drag sim (`DragSim`) and the dragger's arm
+  pose (`DragPose`) hold the same part. `CorpseEntity.gripPoints`, `nearestGrip`, `gripName`; the old fixed grip is
+  `defaultGrip` (used until the grip arrives).
+- Downed (living) people are unchanged: Jaymo's Powers already drags them by the shoulder.
+- Built in the cloud; not played.
+
+## 0.7.39 (2026-12-01): Throw a dragged body, set a body down where you point (#2478)
+
+- Andy (2026-12-01): "I'd also like a way to throw bodies from a drag, or at least dropping them where your cursor is."
+- **Dragging a body:** sneak + right-click heaves it along your look (`CorpseEntity.heaveFromDrag`: the carried throw's
+  reach, 0.8 of it since it's swung from one end; smaller bodies and more brawn go further). A plain right-click on a
+  block swings it over and lets go so it lands on that spot (`swingTo`). A click at the air still just lets go; butcher
+  blocks, the great spit and meat hooks work as before.
+- **Carrying a body:** a plain right-click on a block now sets it down on that spot with a short lob (`setDownAt`)
+  instead of dropping it at your feet. A click at the air still drops it; sneak still throws; butcher blocks, campfires,
+  the great spit, hooks, horses and butchers work as before.
+- The spot is where the crosshair meets the block (its top, or just off the side clicked), checked on the server to be
+  within your reach. `Payloads.DropCarried` carries it. The "Dragging it" line says the new controls.
+- Built (Kitchen compileJava + client); not played. Dragged downed people (Jaymo's Powers' carry) are unchanged: sneak +
+  right-click still lifts them.

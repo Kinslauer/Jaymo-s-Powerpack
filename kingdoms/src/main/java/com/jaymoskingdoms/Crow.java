@@ -58,9 +58,9 @@ import org.jspecify.annotations.Nullable;
  * fled from, and once a day, when near its tree, is brought a small trinket and dropped at their feet. Nobody who leaves
  * it alone is punished.</li>
  * </ul>
- * <p>A crow with neither a tree nor a field (one come down to a body lying out, {@code wild.HuntWays}) has no perch: it
- * circles and lands where the body draws it, and goes for good once the body is gone, at dusk, or after
- * {@link #CARRION_LIFE}.
+ * <p>A crow with neither a tree nor a field (one come to a body lying out, {@code wild.HuntWays}) has no perch: it
+ * circles high over the body rather than land beside it, scatters from people and monsters that come near, and goes for
+ * good once the body is gone, at dusk, or after {@link #CARRION_LIFE}.
  */
 public final class Crow extends Parrot {
 	// ---- tuning ----
@@ -158,6 +158,21 @@ public final class Crow extends Parrot {
 	/** Flying off for good (the hunt's circling lets it go). */
 	public boolean isLeaving() {
 		return this.leaving;
+	}
+
+	/** Minding its own business, not the hunt's: a tree's crow (it keeps its bough) or one flying off for good. */
+	public boolean ownCourse() {
+		return this.leaving || this.hanged != null;
+	}
+
+	/** Someone near holds out seeds or meat: it comes down to them rather than circle. */
+	public boolean tempted() {
+		return this.baiter() != null;
+	}
+
+	/** {@code player} is someone it flies from: not a friend, and not holding out food. */
+	public boolean shuns(Player player) {
+		return this.strange(player);
 	}
 
 	/** A body lying out within {@link #CARRION_REACH}: something for a carrion crow to stay for. */
