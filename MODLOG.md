@@ -10430,3 +10430,15 @@ Not tested in game.
 - **Frame group in the Rig menu** (only while piloting): Cannon, Minigun, Incendiary, Mortar, Turret, EMP, Call Stores, Hatch (`RigArmory`, `RigPicks` 46-53). No free rounds: the cannon and mortar fire Kingdoms cannon shot (each kind its own blast) plus powder, the minigun and turret eat musket shot, the incendiary fire shot or a fire charge plus powder, the EMP 4 redstone. The EMP slows and weakens machines and drains other Rigs' charge.
 - **Call Stores**: 6 iron ingots drop a pod of plate that mends the frame by 120 after 2 s; once a minute. **Hatch**: out and up, falling slowly.
 - Built; not played. Stand-in art: the beacon shows a lodestone. Not checked in game: the pilot's place inside the frame, the drop's landing, the frame's size against doors and trees.
+
+## 0.29.50 (2026-12-01): body menu: roll over (#2497)
+
+- Andy: "add an option to the window for rolling the body, so you can identify people on a battlefield". The body menu
+  (tap use on someone downed) has **Roll over** for anyone downed who's built like a person (not a machine), lying loose:
+  not carried, sat against a wall, pinned under an execution or in water. Out cold counts.
+- A downed player is turned the way their own sneak tap turns them (`DownedTurn.turnedBy`, the slow 2 s roll).
+- A downed mob is drawn the other way up (`DownedLie.ROLLED`, synced): face down to its back, its back to its face,
+  curled onto its back, a crawler to a back shuffle and back; turned about its length over 16 ticks. Its corpse starts
+  lying the way it was rolled. Cleared when it goes down afresh or gets up.
+- `BodyMenu` row `jaymospowers:roll_over`, `DownedLie.offersRoll/roll/rolled`, client `DownedPose` (`rolled`, `spinOf`).
+- Built in the cloud; not played.
