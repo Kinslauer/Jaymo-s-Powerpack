@@ -1,6 +1,7 @@
 package com.jaymospowers.power.arsenal;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.armory.ThrowPower;
 import com.jaymospowers.combat.BladeThrow;
 import com.jaymospowers.core.Powers;
 import com.jaymospowers.core.TreeLocks;
@@ -90,6 +91,7 @@ public final class ArsenalAxeThrow {
 
 	/** Drawn back {@code held} ticks: the ready click, once, in the thrower's ears. */
 	public static void drawing(LivingEntity user, ItemStack stack, int held) {
+		ThrowPower.drawing(user, held, drawTicks(stack, user));
 		if (user instanceof ServerPlayer player && held == drawTicks(stack, user)) {
 			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.CROSSBOW_LOADING_END.value(), SoundSource.PLAYERS, 0.4F, 1.3F);
 		}
@@ -108,10 +110,12 @@ public final class ArsenalAxeThrow {
 			return false;
 		}
 		double swing = modifiers(stack).compute(Attributes.ATTACK_DAMAGE, server.getAttributeBaseValue(Attributes.ATTACK_DAMAGE), EquipmentSlot.MAINHAND);
+		float charge = ThrowPower.charge(held, drawTicks(stack, user));
 		stack.hurtWithoutBreaking(1, server);
 		ItemStack axe = stack.consumeAndReturn(1, server);
 		boolean home = Powers.has(server, ArsenalPower.INSTANCE);
-		if (!BladeThrow.hurl(server, axe, (float)swing * THROWN_SHARE, THROW_SPEED, home)) {
+		if (!BladeThrow.hurl(server, axe, (float)swing * THROWN_SHARE * ThrowPower.damage(server, charge),
+			THROW_SPEED * ThrowPower.speed(server, charge), home)) {
 			// (nothing flew: the axe goes back where it was)
 			server.getInventory().add(axe);
 			return false;

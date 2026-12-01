@@ -1,0 +1,12 @@
+{
+	"required": false,
+	"package": "com.jaymoskingdoms.client.mixin.beezz",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"BeezzOptionAccessor",
+		"BeezzRecipesMixin"
+	],
+	"injectors": {
+		"defaultRequire": 0
+	}
+}
