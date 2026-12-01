@@ -21,7 +21,9 @@ import net.minecraft.world.entity.player.Player;
  * appear."
  * <ul>
  * <li>A class is seen by coming near, in sight, someone who practises it: a grown villager of a trade that grows it
- * ({@link SecondClass#grows}), or a player who holds it. It is forgotten on death.</li>
+ * ({@link SecondClass#grows}), or a player who holds it. It is kept for the whole life, through the deaths you wake from
+ * (Andy, 2026-12-01: "classes should persist per life, when you reincarnate all is forgotten"); a new life forgets it with
+ * the rest of the character (Jaymo's Powers' Mortality wipes every attachment of ours).</li>
  * <li>When multiclassing opens ({@link SecondClass#unlocked}) a hint names the Class page, and H opens it there
  * (client {@code HintLinks}).</li>
  * </ul>
@@ -31,9 +33,9 @@ public final class ClassesSeen {
 	static final double RANGE = 10.0;
 	static final int EVERY = 20;
 
-	/** The keys of the classes seen this life. Saved, lost on death, synced to its own player. */
+	/** The keys of the classes seen this life. Saved, kept through death (a new life wipes it), synced to its own player. */
 	public static final AttachmentType<List<String>> SEEN = AttachmentRegistry.create(JaymosKingdoms.id("classes_seen"),
-		builder -> builder.persistent(Codec.STRING.listOf()).syncWith(ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), AttachmentSyncPredicate.targetOnly()));
+		builder -> builder.persistent(Codec.STRING.listOf()).copyOnDeath().syncWith(ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), AttachmentSyncPredicate.targetOnly()));
 	/** Set once the hint that multiclassing opened was given (cleared if it shuts again, a Writ's). Saved, kept through death. */
 	static final AttachmentType<Boolean> TOLD = AttachmentRegistry.create(JaymosKingdoms.id("second_class_told"),
 		builder -> builder.persistent(Codec.BOOL).copyOnDeath());
