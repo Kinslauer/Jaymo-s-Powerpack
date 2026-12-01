@@ -10740,3 +10740,12 @@ A move started right after a parry keeps half its wind-up (or starts half charge
 - The Verdant World's biomes name no creatures of their own, so the pigs, sheep, cows and chickens other mods add to every biome took most of its spawns, and big dinosaurs lost out in the forests (Andy, 2026-12-01: "didnt find any"; a count on the Deck found 2 gallimimus, 1 velociraptor and 4 dodos round him among pigs, sheep and cows).
 - `Dino`: pigs, sheep, cows and chickens no longer spawn in the Verdant biomes that keep dinosaurs (removed last, after every mod has added its own), and a freshly generated chunk there grows a herd one time in two instead of one in four. The brainstorm keeps none, as before.
 - Only new chunks get herds; natural spawning tops up everywhere. Built; not played.
+
+## 0.29.84 (2026-12-01): First person: raised arms no longer show as two flat brown blocks (#2546)
+
+- With First-person Model drawing your body, arms raised toward the view (the Z Fighter ki barrage's palms held out, a
+  two-handed push, a guard) filled the screen with two big flat blocks in the shoulder's plain colour. FirstPersonTrim cuts
+  the arms 4 px down and caps the cut so looking down shows a closed sleeve; with the arm raised, that cap turned to face
+  the camera. Now an arm is only capped while it hangs (within 60 degrees of straight down); a raised arm is cut open, so
+  you see your sleeve and skin along the arm's length.
+- `client/FirstPersonTrim` (hanging check, open arm cut cache). Built; not played.
