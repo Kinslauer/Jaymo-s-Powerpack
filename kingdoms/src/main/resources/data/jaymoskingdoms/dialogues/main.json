@@ -386,6 +386,22 @@
       ]
     },
     {
+      "name": "jaymoskingdoms_nightkin_yes",
+      "results": [
+        {
+          "actions": {}
+        }
+      ]
+    },
+    {
+      "name": "jaymoskingdoms_nightkin_no",
+      "results": [
+        {
+          "actions": {}
+        }
+      ]
+    },
+    {
       "name": "jaymoskingdoms_pedlar_wares",
       "results": [
         {

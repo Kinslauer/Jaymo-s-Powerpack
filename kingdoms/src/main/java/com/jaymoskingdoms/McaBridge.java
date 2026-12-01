@@ -1588,6 +1588,28 @@ final class McaBridge {
 		Network.sendToPlayer(new net.conczin.mca.network.s2c.OpenGuiRequest(net.conczin.mca.network.s2c.OpenGuiRequest.Type.CLOSE), player);
 	}
 
+	/** The Elder's offer ({@link NightbornBlood}): MCA's talk screen on {@code elder} opens for {@code player}. */
+	static void openNightkin(ServerPlayer player, LivingEntity elder) {
+		if (elder instanceof VillagerEntityMCA villager && !interactingWith(villager, player)) {
+			villager.getInteractions().interactAt(player, villager.position(), net.minecraft.world.InteractionHand.MAIN_HAND);
+		}
+	}
+
+	/**
+	 * MCA's menu opening ("root") on the Elder while his offer to {@code player} stands ({@link NightbornBlood#offering}):
+	 * he says it, and the main menu shows only the two answers. True if so.
+	 */
+	static boolean nightkinOpening(LivingEntity mob, ServerPlayer player) {
+		var main = net.conczin.mca.resources.Dialogues.getInstance().getQuestion("main");
+		if (!(mob instanceof VillagerEntityMCA villager) || main == null || !NightbornBlood.offering(player, villager)) {
+			return false;
+		}
+		met(villager, player);
+		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueResponse(main, player, villager), player);
+		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueQuestionResponse(NightbornBlood.offerLine(), false), player);
+		return true;
+	}
+
 	/**
 	 * (0.7.424) MCA's menu opening ("root") on one {@code player} holds down to question ({@link Questioning}): they beg or
 	 * glare, and the main menu shows only the questions. True if so.
