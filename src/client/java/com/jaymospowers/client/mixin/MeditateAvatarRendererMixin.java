@@ -18,6 +18,7 @@ abstract class MeditateAvatarRendererMixin {
 		at = @At("TAIL"))
 	private void jaymospowers$meditateState(Avatar entity, AvatarRenderState state, float partialTicks, CallbackInfo ci) {
 		MeditatePose.extract(entity, state, partialTicks);
+		com.jaymospowers.client.EmotePose.extract(entity, state, partialTicks);
 	}
 
 	@Inject(
