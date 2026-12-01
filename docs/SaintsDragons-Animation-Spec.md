@@ -1,5 +1,8 @@
 # Saint's Dragons animation spec (REA method)
 
+> Superseded 2026-12-01: Leon Saint gave permission to use his art, so Stegonaut, Atroxiia, Varasuchus and Ignivorus now
+> play Saint's own animations (`docs/SaintsDragons-Plan.md`, "Permission for the art"). Kept for its history.
+
 Andy (2026-11-06): "saint's dragons?" then "i really just want animations". The models stay as they are. This spec
 covers how our four lesser dragons move. It follows REA-Prompts (https://github.com/JoasASantos/REA-Prompts),
 section 4 "Software & feature cloning": study the reference from the outside, write down what is seen (facts with their

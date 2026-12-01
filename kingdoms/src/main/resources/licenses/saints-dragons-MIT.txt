@@ -1,6 +1,13 @@
 Jaymo's Kingdoms' lesser dragons (com.jaymoskingdoms.dragons: StegonautDragon and the species that follow it) port
 behaviour from Saint's Dragons (https://github.com/LilRicefield/saints-dragons) by Leon Saint, whose source code is
-under the MIT License below. Saint's Dragons' art and audio are All Rights Reserved and none of them is used here: every
+under the MIT License below.
+
+Saint's Dragons' art and audio are All Rights Reserved by Leon Saint. Leon Saint has given permission, on condition of
+credit, for Jaymo's Kingdoms to use the art of his dragons: the models, animations and textures of Stegonaut, Atroxiia,
+Varasuchus and Ignivorus are his, used unchanged (credits in assets/jaymoskingdoms/textures/entity/saints/CREDITS.txt).
+None of Saint's Dragons' sounds, and none of the unTied Games effects it lists in its CREDIT.md, are used.
+
+MIT License below. Saint's Dragons' art and audio are All Rights Reserved and none of them is used here: every
 model, texture and sound of these dragons is Jaymo's Kingdoms' own.
 
 MIT License

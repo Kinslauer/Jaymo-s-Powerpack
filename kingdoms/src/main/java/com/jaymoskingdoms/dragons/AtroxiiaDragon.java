@@ -188,17 +188,18 @@ public class AtroxiiaDragon extends WindDragon implements GeoEntity {
 
 	@Override
 	protected Vec3 seat(int index) {
-		return new Vec3(0.0, index == 0 ? 3.5 : 3.3, index == 0 ? 0.36 : -0.9);
+		// behind its raised neck, where Saint's model carries its rider (its passenger bone in the idle)
+		return new Vec3(0.0, index == 0 ? 4.1 : 3.9, index == 0 ? 0.75 : -0.2);
 	}
 
 	@Override
 	protected double mouthAhead(boolean flying) {
-		return 3.3;
+		return 3.9;
 	}
 
 	@Override
 	protected double mouthUp(boolean flying) {
-		return 4.1;
+		return 3.0;
 	}
 
 	@Override
@@ -566,5 +567,10 @@ public class AtroxiiaDragon extends WindDragon implements GeoEntity {
 	public static float actionShare(int action, float age) {
 		int length = action <= 0 || action >= ACTION_TICKS.length ? 1 : ACTION_TICKS[action];
 		return Mth.clamp(age / length, 0.0F, 1.0F);
+	}
+
+	@Override
+	public int actionTicks(int action) {
+		return action > 0 && action < ACTION_TICKS.length ? ACTION_TICKS[action] : 0;
 	}
 }
