@@ -15,5 +15,20 @@
   "tooltip.jaymospowers.bolt.piercing_bolt": "Goes through bodies; the Piercing enchantment adds more.",
   "tooltip.jaymospowers.bolt.exploding_bolt": "A small blast on landing, and the bolt is spent.",
   "tooltip.jaymospowers.bolt.broadhead_bolt": "Opens a bleeding wound. Skeletons and the bloodless do not bleed.",
-  "tooltip.jaymospowers.bolt.oiled": "Oiled: %s"
+  "tooltip.jaymospowers.bolt.oiled": "Oiled: %s",
+  "item.jaymospowers.armour_piercing_blade": "Armour-Piercing Blade",
+  "item.jaymospowers.armour_piercing_blade.hint": "A narrow thrusting blade: it finds the gaps, and does more the heavier the armour it meets.",
+  "item.jaymospowers.bleeding_blade": "Bleeding Blade",
+  "item.jaymospowers.bleeding_blade.hint": "Every cut it makes stays open. The bloodless do not bleed.",
+  "item.jaymospowers.bane_blade": "Bane Blade",
+  "item.jaymospowers.bane_blade.hint": "Bites deeper into witches, spirits, cursed things and all that is made of magic.",
+  "item.jaymospowers.freezing_blade": "Freezing Blade",
+  "item.jaymospowers.freezing_blade.hint": "Puts out its holder's flames. What it strikes is slowed and frosted over.",
+  "item.jaymospowers.venom_club": "Venom Club",
+  "item.jaymospowers.venom_club.hint": "A club steeped in spoiled spider venom: its blow poisons.",
+  "item.jaymospowers.bone_saw": "Bone Saw",
+  "item.jaymospowers.bone_saw.hint": "A butcher's saw for bone and limb. Cuts through where a knife will not.",
+  "item.jaymospowers.hunters_flail": "Hunter's Flail",
+  "item.jaymospowers.hunters_flail.hint": "A ball on a chain: hold to whirl it, let go to bring it down. Take Heavy Impact.",
+  "enchantment.jaymospowers.heavy_impact": "Heavy Impact"
 }

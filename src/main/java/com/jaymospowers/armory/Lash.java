@@ -487,7 +487,7 @@ public final class Lash {
 	 * WeaponMod), or our axe on a chain.
 	 */
 	public static boolean isFlail(Item item) {
-		if (item instanceof com.jaymospowers.mortal.ChainAxeItem) {
+		if (item instanceof com.jaymospowers.mortal.ChainAxeItem || item instanceof HuntersFlailItem) {
 			return true;
 		}
 		Identifier id = BuiltInRegistries.ITEM.getKey(item);
@@ -2134,6 +2134,9 @@ public final class Lash {
 			boolean hurt = other.hurtServer(level, level.damageSources().playerAttack(player), damage);
 			if (hurt && burning(player)) {
 				other.igniteForSeconds(BURN_SECONDS);
+			}
+			if (hurt) {
+				NamedArms.heavyImpact(player, other, damage);
 			}
 			return hurt;
 		}
