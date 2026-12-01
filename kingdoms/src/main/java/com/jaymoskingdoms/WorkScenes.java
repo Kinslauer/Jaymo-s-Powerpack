@@ -78,6 +78,8 @@ final class WorkScenes {
 	/** How often the scenes move on (ticks); how near a player must be for a villager's work to be shown. */
 	static final int EVERY = 5;
 	static final double WATCHED = 48.0;
+	/** One this near their workplace (blocks) and at nothing else in working hours is sent to it. */
+	static final double TO_WORK = 64.0;
 	/** Starting work this near the workstation; the forge's furnace, anvil and water this near it. */
 	static final double START_AT = Jobs.AT_SITE + 1.0;
 	static final int FORGE_REACH = 6;
@@ -178,11 +180,7 @@ final class WorkScenes {
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			ServerLevel level = Factions.level(server);
 			for (Map.Entry<UUID, Scene> e : SCENES.entrySet()) {
-				if (level.getEntity(e.getKey()) instanceof Villager v) {
-					end(v, e.getValue());
-				} else {
-					unlight(level, e.getValue());
-				}
+				finish(server, e.getKey(), e.getValue());
 			}
 			SCENES.clear();
 			for (List<Plate> plates : PLATED.values()) {
@@ -204,18 +202,20 @@ final class WorkScenes {
 		long t = Royals.timeOfDay(level);
 		boolean hours = t >= Jobs.WORK_FROM && t < Jobs.WORK_TO;
 		if (hours) {
-			for (Faction f : Factions.all(server)) {
-				if (f.fallen() || f.type() == FactionType.BARBARIAN || !level.isPositionEntityTicking(f.seat())) {
-					continue;
-				}
-				for (Villager v : level.getEntitiesOfClass(Villager.class, new AABB(f.seat()).inflate(Economy.POPULATION_RANGE),
-					v -> v.isAlive() && !v.isBaby() && !Visitors.is(v) && !Envoys.is(v))) {
-					Holder<VillagerProfession> trade = v.getVillagerData().profession();
-					if (trade.value() == Professions.COOK || tool(trade) == null) {
-						// (the cook's scene is the kitchen's, from Meals)
-						continue;
+			// Andy (2026-12-01): "I havent seen a single butcher or blacksmith working": only a realm's own in the overworld, and
+			// only the game's trades, had anything to show. Everyone with a workplace near a player now, wherever they live
+			for (ServerLevel world : server.getAllLevels()) {
+				Set<UUID> seen = new HashSet<>();
+				for (net.minecraft.server.level.ServerPlayer player : world.players()) {
+					for (Villager v : world.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(WATCHED),
+						v -> v.isAlive() && !v.isBaby() && !Visitors.is(v) && !Envoys.is(v))) {
+						Holder<VillagerProfession> trade = v.getVillagerData().profession();
+						// (the cook's scene is the kitchen's, from Meals; a guard's work is no workbench)
+						if (seen.add(v.getUUID()) && trade.value() != Professions.COOK && !trade.is(VillagerProfession.NONE)
+							&& !trade.is(VillagerProfession.NITWIT) && !Downed.isGuard(v)) {
+							work(world, v, trade, now);
+						}
 					}
-					work(level, v, trade, now);
 				}
 			}
 		}
@@ -223,11 +223,7 @@ final class WorkScenes {
 		for (Iterator<Map.Entry<UUID, Scene>> it = SCENES.entrySet().iterator(); it.hasNext();) {
 			Map.Entry<UUID, Scene> e = it.next();
 			if (now - e.getValue().touched > STALE) {
-				if (level.getEntity(e.getKey()) instanceof Villager v) {
-					end(v, e.getValue());
-				} else {
-					unlight(level, e.getValue());
-				}
+				finish(server, e.getKey(), e.getValue());
 				it.remove();
 			}
 		}
@@ -245,6 +241,17 @@ final class WorkScenes {
 				it.remove();
 			}
 		}
+	}
+
+	/** {@code id}'s scene is over, whichever world they're in. */
+	private static void finish(MinecraftServer server, UUID id, Scene s) {
+		for (ServerLevel world : server.getAllLevels()) {
+			if (world.getEntity(id) instanceof Villager v) {
+				end(v, s);
+				return;
+			}
+		}
+		unlight(Factions.level(server), s);
 	}
 
 	/** Free to be seen at work: awake, not busy with anything else, not a settlement's worker (who has its own work). */
@@ -272,12 +279,20 @@ final class WorkScenes {
 		BlockPos site = held.get().pos();
 		double far = s == null ? START_AT : FORGE_REACH + 2.0;
 		if (v.position().distanceToSqr(Vec3.atCenterOf(site)) > far * far) {
+			// (dawdling in working hours: off to work, unless they've somewhere to be already)
+			if (s == null && !Routines.busy(v) && v.position().distanceToSqr(Vec3.atCenterOf(site)) < TO_WORK * TO_WORK
+				&& !v.getBrain().hasMemoryValue(MemoryModuleType.WALK_TARGET)) {
+				BehaviorUtils.setWalkAndLookTargetMemories(v, site, (float) WALK, 1);
+			}
 			return;
 		}
 		if (s == null) {
 			s = begin(level, v, trade, site, now);
 			SCENES.put(v.getUUID(), s);
 			hold(v, s, EquipmentSlot.MAINHAND, tool(trade));
+			if (trade.is(VillagerProfession.BUTCHER)) {
+				hold(v, s, EquipmentSlot.OFFHAND, Items.BEEF);
+			}
 		}
 		s.touched = now;
 		keepTool(v, s, tool(trade));
@@ -318,11 +333,17 @@ final class WorkScenes {
 	/** Their tool worked at the workstation: a stroke now and then, the trade's own sound with every few. */
 	private static void stroke(ServerLevel level, Villager v, Scene s, long now) {
 		Vec3 at = Vec3.atCenterOf(s.at);
+		// (at it, not on the way: the walk to the workplace ended a block short and was begun again for ever)
+		v.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+		v.getNavigation().stop();
 		v.getLookControl().setLookAt(at.x, at.y, at.z);
 		if (now >= s.next) {
 			RandomSource random = v.getRandom();
 			s.next = now + STROKE_MIN + random.nextInt(STROKE_MORE);
 			v.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+			if (v.getVillagerData().profession().is(VillagerProfession.BUTCHER)) {
+				level.playSound(null, s.at, SoundEvents.AXE_STRIP.value(), SoundSource.BLOCKS, 0.5F, 0.7F + random.nextFloat() * 0.2F);
+			}
 			if (random.nextInt(3) == 0) {
 				v.playWorkSound();
 			}

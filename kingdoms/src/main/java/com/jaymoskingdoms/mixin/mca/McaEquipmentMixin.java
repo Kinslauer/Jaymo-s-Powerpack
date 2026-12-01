@@ -73,7 +73,7 @@ abstract class McaEquipmentMixin {
 	private void jaymoskingdoms$issueStays(VillagerEntityMCA villager, EquipmentSlot slot, ItemStack stack) {
 		// (nor is a new shield handed to one with a shield on its back: DualBlades)
 		if (!FrontierWear.keeps(villager, slot, villager.isGuard()) && !com.jaymoskingdoms.Ranks.keeps(villager, slot, stack)
-			&& !com.jaymoskingdoms.DualBlades.keeps(villager, slot, stack)) {
+			&& !com.jaymoskingdoms.DualBlades.keeps(villager, slot, stack) && !com.jaymoskingdoms.Parasols.keepsHand(villager, slot, stack)) {
 			villager.setItemSlot(slot, Downed.owned(villager, slot, com.jaymoskingdoms.Ranks.owned(villager, stack)));
 		}
 	}
@@ -82,7 +82,7 @@ abstract class McaEquipmentMixin {
 	private void jaymoskingdoms$handStays(VillagerEntityMCA villager, InteractionHand hand, ItemStack stack) {
 		EquipmentSlot slot = hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND;
 		if (!FrontierWear.keeps(villager, slot, villager.isGuard()) && !com.jaymoskingdoms.Ranks.keeps(villager, slot, stack)
-			&& !com.jaymoskingdoms.DualBlades.keeps(villager, slot, stack)) {
+			&& !com.jaymoskingdoms.DualBlades.keeps(villager, slot, stack) && !com.jaymoskingdoms.Parasols.keepsHand(villager, slot, stack)) {
 			villager.setItemInHand(hand, stack);
 		}
 	}

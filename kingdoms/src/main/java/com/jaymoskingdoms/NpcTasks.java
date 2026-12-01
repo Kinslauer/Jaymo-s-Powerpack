@@ -96,7 +96,7 @@ public final class NpcTasks {
 		if (Bearers.busy(v) || RoyalRemains.busy(v)) {
 			return "bearing";
 		}
-		if (Undertakers.busy(v)) {
+		if (Undertakers.burying(v) || Gravediggers.busy(v)) {
 			return "burying";
 		}
 		if (Arrests.busy(v) || Grapples.busy(v)) {

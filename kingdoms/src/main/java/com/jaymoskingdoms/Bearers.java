@@ -542,7 +542,7 @@ public final class Bearers {
 	/** A villager with nothing else on: not panicking, not talking to a player, not in a quarrel, a riot or a theft of its own. */
 	static boolean freeVillager(Villager v) {
 		return v.getTarget() == null && !McaCompat.panicking(v) && !McaCompat.busy(v) && !Neighbours.meeting(v) && !Theft.rioting(v)
-			&& !busy(v) && !Looters.busy(v) && !Undertakers.busy(v) && !Sextons.busy(v);
+			&& !busy(v) && !Looters.busy(v) && !Undertakers.busy(v) && !Gravediggers.busy(v) && !Sextons.busy(v);
 	}
 
 	/** The headstone of {@code realm}'s first grave (where its burying ground began), or null if it has buried nobody yet. */

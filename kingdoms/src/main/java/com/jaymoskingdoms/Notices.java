@@ -104,7 +104,7 @@ public final class Notices {
 
 	/** Whether {@code m} would bother with {@code player} at all (they've nothing against them, and bind them to nothing). */
 	private static boolean notices(Mob m, ServerPlayer player) {
-		return Recollections.rememberer(m) && m.hasLineOfSight(player) && ClimateVisits.free(m) && !Captors.sentient(m) && !HeldBack.wants(player, m)
+		return !RunForHelp.upset(m, player) && Recollections.rememberer(m) && m.hasLineOfSight(player) && ClimateVisits.free(m) && !Captors.sentient(m) && !HeldBack.wants(player, m)
 			&& (!(m instanceof Villager v) || McaCompat.heartsOf(v, player) >= SOUR);
 	}
 

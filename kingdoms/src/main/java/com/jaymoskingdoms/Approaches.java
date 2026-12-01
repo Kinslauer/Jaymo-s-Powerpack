@@ -633,7 +633,7 @@ public final class Approaches {
 	private static int @Nullable [] pick(ServerLevel level, Mob mob, Faction f, ServerPlayer player, long now, RandomSource random, int only) {
 		MinecraftServer server = level.getServer();
 		int rep = Reputation.get(player, f.id());
-		if (rep <= Reputation.HOSTILE || Theft.wanted(player, f.id())) {
+		if (rep <= Reputation.HOSTILE || Theft.wanted(player, f.id()) || RunForHelp.upset(mob, player)) {
 			// (they hate you, or their guards are after you: nobody stops for a chat)
 			return null;
 		}
@@ -1317,8 +1317,9 @@ public final class Approaches {
 					}
 				} else {
 					Reputation.change(player, f, THREATEN_REP);
-					reply(level, a, k + "threatened", Speech.RED);
-					flee(a.mob, player);
+					// (a guard doesn't call for guards: RunForHelp)
+					reply(level, a, k + (Downed.isGuard(a.mob) ? "threatened_guard" : "threatened"), Speech.RED);
+					RunForHelp.threatened(level, a.mob, player);
 				}
 			}
 			case HALT -> {
@@ -1682,17 +1683,6 @@ public final class Approaches {
 				}
 			}
 			default -> reply(level, a, a.mob.isBaby() ? "talk.jaymoskingdoms.child.ignored" : "talk.jaymoskingdoms.ignored", Speech.WHITE);
-		}
-	}
-
-	/** {@code mob} runs off away from {@code player} (a scared accuser). */
-	private static void flee(Mob mob, ServerPlayer player) {
-		Vec3 away = mob.position().subtract(player.position()).normalize().scale(10.0).add(mob.position());
-		BlockPos to = BlockPos.containing(away);
-		if (mob instanceof Villager v) {
-			BehaviorUtils.setWalkAndLookTargetMemories(v, to, 0.75F, 1);
-		} else {
-			mob.getNavigation().moveTo(to.getX() + 0.5, to.getY(), to.getZ() + 0.5, 1.2);
 		}
 	}
 
