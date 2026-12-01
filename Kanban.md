@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-01 23:18). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-01 23:26). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -25,8 +25,8 @@ kanban-plugin: board
 
 ## Needs Andy
 
-- [ ] [[Inbox/black-panther-k7|black-panther-k7]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for ☁️ Cloud · blocked
+- [ ] [[Inbox/black-panther-k7|black-panther-k7]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
 - [ ] [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]] · 💻 Odysseus · stalled
 
@@ -35,13 +35,13 @@ kanban-plugin: board
 
 **Complete**
 - [x] [[Inbox/Done/zfighter-heritage-beams-into-combos|zfighter-heritage-beams-into-combos]]
-- [x] [[Inbox/Done/zfighter-gaps-9-afterlife-tourneys|zfighter-gaps-9-afterlife-tourneys]]
-- [x] [[Inbox/Done/zfighter-gaps-8-raids|zfighter-gaps-8-raids]]
-- [x] [[Inbox/Done/zfighter-gaps-7-bosses|zfighter-gaps-7-bosses]]
-- [x] [[Inbox/Done/zfighter-gaps-6-items-wishes|zfighter-gaps-6-items-wishes]]
-- [x] [[Inbox/Done/zfighter-gaps-5-training|zfighter-gaps-5-training]]
-- [x] [[Inbox/Done/zfighter-gaps-4-forms|zfighter-gaps-4-forms]]
-- [x] [[Inbox/Done/zfighter-gaps-3-techniques|zfighter-gaps-3-techniques]]
+- [x] [[Inbox/Done/wrist-table-ui-mockup|wrist-table-ui-mockup]]
+- [x] [[Inbox/Done/villager-dialogue-talk|villager-dialogue-talk]]
+- [x] [[Inbox/Done/village-mods-9-own-company|village-mods-9-own-company]]
+- [x] [[Inbox/Done/village-mods-8-swamp-goblins|village-mods-8-swamp-goblins]]
+- [x] [[Inbox/Done/village-mods-7-ctov-tidal-towns|village-mods-7-ctov-tidal-towns]]
+- [x] [[Inbox/Done/village-mines-job-buildings|village-mines-job-buildings]]
+- [x] [[Inbox/Done/varasuchus-geckolib|varasuchus-geckolib]]
 
 
 %% kanban:settings
