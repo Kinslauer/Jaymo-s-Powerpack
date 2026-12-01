@@ -908,6 +908,11 @@ public final class Skills {
 		return of(player).rank(perk);
 	}
 
+	/** {@code player}'s Strength level: for other mods, by reflection (Jaymo's Powers' ThrowPower). */
+	public static int strengthLevel(Player player) {
+		return of(player).level(Pillar.STRENGTH);
+	}
+
 	/** {@code player}'s rank in the perk named {@code key} (0 for an unknown one): for other mods, by reflection (Jaymo's Powers' Meditate). */
 	public static int rank(Player player, String key) {
 		for (Perk perk : Perk.values()) {

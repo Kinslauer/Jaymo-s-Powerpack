@@ -72,6 +72,10 @@ def packMods = [
 	[dep: "maven.modrinth:pantry-for-blockheads:JsGFynFi", cf: [1514716, 8893586]],
 	[dep: "maven.modrinth:natures-compass:pHan4UQ9", cf: [252848, 8916820]],
 	[dep: "maven.modrinth:jei:wQJNj1C5", cf: [238222, 9255015]],
+	// Beezz Craft (Extended) 1.1.2 (MIT, erkinpaw and Mr712; CurseForge only): a crafting wheel, an alternative to JEI and the
+	// crafting book. Client-only. Off until a player turns it on in Controls (client/CraftWheelSettings); what JEI hides it
+	// leaves out too (client/mixin/beezz here and in Kingdoms).
+	[dep: "curse.maven:beezz-craft-extended-1817202:9721844", cf: [1817202, 9721844]],
 	[dep: "maven.modrinth:mezzconfig:GKiA7PV4", cf: [1689768, 9048674]],
 	[dep: "maven.modrinth:xaeros-minimap:eUEhnw8G", cf: [263420, 9265879]],
 	[dep: "maven.modrinth:sodium:bAZQdGpg", cf: [394468, 8888037]],
@@ -1089,6 +1093,8 @@ dependencies {
 	compileOnly "maven.modrinth:jade:71CTWqdE"
 	// (RPG Series) compiled against to wear spell books, scrolls and quivers in bauble slots; touched only via compat/SpellEngineCompat
 	compileOnly "maven.modrinth:spell-engine:kgVsejrW"
+	// compiled against for its throw message only; touched only via mixin/interactic (an optional mixin config)
+	compileOnly "maven.modrinth:interactic-renewed:B6iZXYFE"
 	// Alex's Caves Continued (packModsOverride): compat/AlexsCavesCompat builds its cave stone rules once our blocks exist
 	compileOnly "maven.modrinth:alexs-caves-continued:dq5bmMF9"
 	// (0.20.52) compiled against to keep the Aether out of its chunk culling from under the clouds; touched only via

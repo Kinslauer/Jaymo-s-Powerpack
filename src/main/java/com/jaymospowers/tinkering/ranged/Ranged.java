@@ -1,5 +1,6 @@
 package com.jaymospowers.tinkering.ranged;
 
+import com.jaymospowers.armory.ThrowPower;
 import com.jaymospowers.armory.ThrownWeapon;
 import com.jaymospowers.tinkering.TinkerTool;
 import com.jaymospowers.tinkering.ToolStats;
@@ -54,7 +55,7 @@ public final class Ranged {
 		}
 		player.getCooldowns().addCooldown(stack, type.ranged.cooldown());
 		if (level instanceof ServerLevel serverLevel) {
-			throwFrom(serverLevel, player, stack.consumeAndReturn(1, player), type);
+			throwFrom(serverLevel, player, stack.consumeAndReturn(1, player), type, 0.0F);
 		}
 		player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
 		return InteractionResult.SUCCESS;
@@ -68,17 +69,30 @@ public final class Ranged {
 		}
 		if (level instanceof ServerLevel serverLevel) {
 			stack.hurtAndBreak(1, player, user.getUsedItemHand());
-			throwFrom(serverLevel, player, stack.consumeAndReturn(1, player), type);
+			throwFrom(serverLevel, player, stack.consumeAndReturn(1, player), type, ThrowPower.charge(held, type.ranged.cooldown()));
 		}
 		player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
 		return true;
 	}
 
-	private static void throwFrom(ServerLevel level, Player player, ItemStack thrown, ToolType type) {
+	/** Whether {@code stack} is a Tinkering tool made to be thrown. */
+	public static boolean throwable(ItemStack stack) {
+		return stack.getItem() instanceof TinkerTool tool && tool.type().style.thrown();
+	}
+
+	/** Thrown by the drop key ({@code ChargedThrow}): {@code thrown} has left the hand already. */
+	public static void throwCharged(net.minecraft.server.level.ServerPlayer player, ItemStack thrown, float charge) {
+		ToolType type = ((TinkerTool) thrown.getItem()).type();
+		throwFrom(player.level(), player, thrown, type, charge);
+		player.getCooldowns().addCooldown(thrown, type.ranged.cooldown());
+	}
+
+	private static void throwFrom(ServerLevel level, Player player, ItemStack thrown, ToolType type, float charge) {
 		ToolStats.Ranged stats = ToolStats.ranged(type, ToolStats.materials(thrown));
-		float speed = stats.throwSpeed() * stats.velocity();
+		float speed = stats.throwSpeed() * stats.velocity() * ThrowPower.speed(player, charge);
 		ThrownWeapon weapon = Projectile.spawnProjectileFromRotation(
 			(l, owner, stack) -> new ThrownWeapon(l, owner, stack), level, thrown, player, 0.0F, speed, stats.spread());
+		weapon.power(ThrowPower.damage(player, charge));
 		if (player.hasInfiniteMaterials()) {
 			weapon.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
 		}

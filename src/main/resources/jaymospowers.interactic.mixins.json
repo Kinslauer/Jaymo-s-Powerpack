@@ -3,7 +3,8 @@
 	"package": "com.jaymospowers.mixin.interactic",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
-		"InteracticHelpersMixin"
+		"InteracticHelpersMixin",
+		"InteracticThrowMixin"
 	],
 	"injectors": {
 		"defaultRequire": 0

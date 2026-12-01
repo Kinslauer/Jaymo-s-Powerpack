@@ -92,6 +92,16 @@ public final class KingdomsCompat {
 		return call("AshRot", "rot", new Class<?>[] {LivingEntity.class, LivingEntity.class, int.class}, Boolean.FALSE, target, by, stacks) == null;
 	}
 
+	/** {@code player}'s Strength level (Kingdoms' {@code Skills.strengthLevel}, 0 to 25); 0 without Kingdoms. */
+	public static int strengthLevel(Player player) {
+		return call("Skills", "strengthLevel", new Class<?>[] {Player.class}, 0, player) instanceof Integer level ? level : 0;
+	}
+
+	/** Whether {@code stack} is under the clinging curse, so {@code player} can't let go of it (false without Kingdoms). */
+	public static boolean clings(Player player, net.minecraft.world.item.ItemStack stack) {
+		return Boolean.TRUE.equals(call("RelicCurses", "clings", new Class<?>[] {Player.class, net.minecraft.world.item.ItemStack.class}, false, player, stack));
+	}
+
 	/**
 	 * {@code player}'s Knowledge level (Kingdoms' boss ladder, {@code Knowledge.level}, 0 to 5; server side). Without
 	 * Kingdoms (or if it can't be read) {@link Integer#MAX_VALUE}: there is nothing to earn, so nothing is held back.
