@@ -168,6 +168,10 @@ public final class Carousing {
 		if (!offers(player, host)) {
 			return;
 		}
+		// (Hunter's Road) a keeper afraid of a known hunter says there is no room: HunterDread
+		if (player.level() instanceof ServerLevel room && HunterDread.noRoom(room, player, host)) {
+			return;
+		}
 		List<Menus.Choice> choices = new ArrayList<>();
 		for (int n = 0; n < COST.length; n++) {
 			int night = n;

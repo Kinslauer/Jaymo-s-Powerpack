@@ -155,6 +155,11 @@ public final class Bestiary extends Item {
 		write(player, MEMBER + id, player.getAttachedOrElse(NOTES, Map.of()).getOrDefault(MEMBER + id, 0), MET | FEARED);
 	}
 
+	/** Whether {@code player} has met the member {@code id} (an entity type id, or {@link #VAMPIRE}): its page is more than a smudge. */
+	public static boolean met(ServerPlayer player, String id) {
+		return (player.getAttachedOrElse(NOTES, Map.of()).getOrDefault(MEMBER + id, 0) & MET) != 0;
+	}
+
 	/** The talk line hook: someone in talk tells {@code player} what {@code type} fears (the same as {@link #learnFear(ServerPlayer, EntityType)}). */
 	public static void told(ServerPlayer player, EntityType<?> type) {
 		learnFear(player, type);

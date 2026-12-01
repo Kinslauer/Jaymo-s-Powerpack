@@ -80,6 +80,8 @@ final class Buildings {
 			realm(type, "barracks", Buildings::barracks, 1, 32);
 			// (0.7.384) the school's hall, its master at the middle ({@link SchoolHalls}; Weapon Forms)
 			realm(type, "training_hall", JobHalls::trainingHall, 1, 34);
+			// the old hunters' guild hall, its guildmaster at the middle ({@link GuildHall})
+			hall(type, GuildHall.ID, HunterDesigns::guildHall, 1, GuildHall.MIN_SIZE);
 			// (0.7.441) a Warrior-born (or mixed) haven's fighting ring ({@link Planner#eligible} keeps it to them)
 			realm(type, HavenBuildings.RING, HavenBuildings::ring, 1, 30);
 			realm(type, "house", Buildings::house, 7, 36);
