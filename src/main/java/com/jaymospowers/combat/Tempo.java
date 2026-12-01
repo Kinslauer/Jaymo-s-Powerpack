@@ -225,6 +225,14 @@ public final class Tempo {
 		return takeRiposte(player) ? SPECIAL_SHARE : 1.0F;
 	}
 
+	/**
+	 * Server: how many ticks of a {@code windup}-tick move's wind-up {@code player} skips, starting it now: half of it if a
+	 * parry's riposte is waiting (spent on this move), else none. A move starts its clock this far back.
+	 */
+	public static int skip(ServerPlayer player, int windup) {
+		return Math.round(windup * (1.0F - specialCancel(player)));
+	}
+
 	/** A move started out of a parry keeps this share of its wind-up ({@link #specialCancel}). */
 	public static final float SPECIAL_SHARE = 0.5F;
 
