@@ -4,18 +4,18 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-01 12:09). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-01 17:10). Don't edit. -->
 
 ## Waiting for a bot
 
-- [ ] [[Inbox/black-panther-k1|black-panther-k1]] · codex · open
-- [ ] [[Inbox/black-panther-p1|black-panther-p1]] · codex · open
-- [ ] [[Inbox/black-panther-r1|black-panther-r1]] · codex · open
 - [ ] [[Inbox/blood-awakening-per-blood-build|blood-awakening-per-blood-build]] · for 💻 Odysseus · open
 - [ ] [[Inbox/evenfall-1-place-films|evenfall-1-place-films]] · for 💻 Odysseus · open
 - [ ] [[Inbox/evenfall-2-drift|evenfall-2-drift]] · for 💻 Odysseus · open
 - [ ] [[Inbox/evenfall-3-cloud-floor|evenfall-3-cloud-floor]] · for 💻 Odysseus · open
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
+- [ ] [[Inbox/black-panther-r1|black-panther-r1]] · codex · open
+- [ ] [[Inbox/black-panther-p1|black-panther-p1]] · codex · open
+- [ ] [[Inbox/black-panther-k1|black-panther-k1]] · codex · open
 
 
 ## Being built
@@ -65,14 +65,14 @@ kanban-plugin: board
 ## Done
 
 **Complete**
+- [x] [[Inbox/Done/underground-stoneborn-goblin-villages|underground-stoneborn-goblin-villages]]
+- [x] [[Inbox/Done/structures-6-stable-mine-farm|structures-6-stable-mine-farm]]
+- [x] [[Inbox/Done/structures-5-faction-table|structures-5-faction-table]]
+- [x] [[Inbox/Done/structures-1-siege-camps|structures-1-siege-camps]]
+- [x] [[Inbox/Done/small-armies-picks|small-armies-picks]]
+- [x] [[Inbox/Done/hollow-captains-fix|hollow-captains-fix]]
+- [x] [[Inbox/Done/changeling-voice-mimic|changeling-voice-mimic]]
 - [x] [[Inbox/Done/zfighter-heritage-beams-into-combos|zfighter-heritage-beams-into-combos]]
-- [x] [[Inbox/Done/wrist-table-ui-mockup|wrist-table-ui-mockup]]
-- [x] [[Inbox/Done/villager-dialogue-talk|villager-dialogue-talk]]
-- [x] [[Inbox/Done/village-mods-9-own-company|village-mods-9-own-company]]
-- [x] [[Inbox/Done/village-mods-8-swamp-goblins|village-mods-8-swamp-goblins]]
-- [x] [[Inbox/Done/village-mods-7-ctov-tidal-towns|village-mods-7-ctov-tidal-towns]]
-- [x] [[Inbox/Done/village-mines-job-buildings|village-mines-job-buildings]]
-- [x] [[Inbox/Done/varasuchus-geckolib|varasuchus-geckolib]]
 
 
 %% kanban:settings
