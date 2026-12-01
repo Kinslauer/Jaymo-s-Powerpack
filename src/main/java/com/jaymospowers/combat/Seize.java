@@ -128,7 +128,7 @@ public final class Seize {
 	 * keys do nothing and the hold has no time limit; they break out by mashing Sneak ({@link Struggle}), {@code STRUGGLE_PRESSES}
 	 * presses counted no closer than {@code STRUGGLE_GAP} ticks apart, one lost for every {@code STRUGGLE_FADE} ticks without one.
 	 */
-	public static final int STRUGGLE_PRESSES = 12, STRUGGLE_GAP = 3, STRUGGLE_FADE = 20;
+	public static final int STRUGGLE_PRESSES = 6, STRUGGLE_GAP = 3, STRUGGLE_FADE = 20;
 	/** Breaking out shoves the held player this hard away from the holder (blocks a tick), and a little up. */
 	static final double BREAK_SHOVE = 0.5, BREAK_LIFT = 0.25;
 	/** A held player (whose motion is their own client's) is steered: this share of the gap a tick, at most this fast. */
