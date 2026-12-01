@@ -16,3 +16,4 @@ kingdoms/src/main/resources/assets/jaymoskingdoms/items/shambler_spawn_egg.json 
 kingdoms/src/main/resources/assets/jaymoskingdoms/items/myceliarch_spawn_egg.json  # Spore & Stem's tinted egg: one model, its own two colours per creature (fae woods, 2026-11-25)
 kingdoms/src/main/resources/assets/jaymoskingdoms/items/scroll_of_binding_bands.json  # placeholder: reuses the Hold scroll's picture until the art agent draws its own (Black Panther k1, 2026-12-01)
 src/main/resources/assets/jaymospowers/items/sealed_canister.json  # placeholder: reuses the jarred symbiote's picture until the art agent draws the sealed canister (Black Panther p4, 2026-12-01)
+kingdoms/src/main/resources/assets/jaymoskingdoms/items/wagon_plate.json  # placeholder: drawn as the heavy weighted pressure plate until the art agent draws the wagon plate (Black Panther k5, 2026-12-01)

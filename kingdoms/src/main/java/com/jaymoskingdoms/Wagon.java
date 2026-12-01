@@ -81,6 +81,8 @@ public final class Wagon extends Entity {
 	/** (0.5.26) A rickshaw's puller (entity id, -1 for none) and how worn out they are (0 fresh to 1 spent): how the client poses them. */
 	private static final EntityDataAccessor<Integer> PULLER = SynchedEntityData.defineId(Wagon.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Float> TIRED = SynchedEntityData.defineId(Wagon.class, EntityDataSerializers.FLOAT);
+	/** A plated cart ({@link Convoys}): drawn with iron sheets over its bed, harder to break, and shots ring off it. */
+	private static final EntityDataAccessor<Boolean> ARMOURED = SynchedEntityData.defineId(Wagon.class, EntityDataSerializers.BOOLEAN);
 
 	private @Nullable UUID horse;
 	private int faction = -1;
@@ -486,11 +488,16 @@ public final class Wagon extends Entity {
 		if (this.isRemoved() || this.kind() != CART && this.kind() != HANDCART && this.kind() != SKIFF || !(source.getEntity() instanceof ServerPlayer player) || player.isSpectator()) {
 			return false;
 		}
+		if (this.armoured() && source.getDirectEntity() != source.getEntity()) {
+			// (an arrow or a shot rings off the plating)
+			level.playSound(null, this.blockPosition(), SoundEvents.ANVIL_LAND, SoundSource.NEUTRAL, 0.4F, 1.8F);
+			return false;
+		}
 		this.damage += amount;
-		level.playSound(null, this.blockPosition(), SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR, SoundSource.NEUTRAL, 0.6F, 1.2F);
+		level.playSound(null, this.blockPosition(), this.armoured() ? SoundEvents.ANVIL_PLACE : SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR, SoundSource.NEUTRAL, 0.6F, 1.2F);
 		level.sendParticles(ParticleTypes.CRIT, this.getX(), this.getY() + 1.0, this.getZ(), 6, 0.5, 0.4, 0.5, 0.1);
 		Caravans.struck(level, this, player);
-		if (this.damage >= (this.kind() == HANDCART ? HAND_HEALTH : CART_HEALTH)) {
+		if (this.damage >= (this.kind() == HANDCART ? HAND_HEALTH : this.armoured() ? Convoys.PLATED_HEALTH : CART_HEALTH)) {
 			Caravans.robbed(level, this, player);
 		}
 		return true;
@@ -532,6 +539,16 @@ public final class Wagon extends Entity {
 		entityData.define(LOAD, EMPTY);
 		entityData.define(PULLER, -1);
 		entityData.define(TIRED, 0.0F);
+		entityData.define(ARMOURED, false);
+	}
+
+	/** Whether it is plated ({@link Convoys}). */
+	public boolean armoured() {
+		return this.entityData.get(ARMOURED);
+	}
+
+	void setArmoured(boolean armoured) {
+		this.entityData.set(ARMOURED, armoured);
 	}
 
 	@Override
@@ -548,6 +565,7 @@ public final class Wagon extends Entity {
 		this.parked = input.getBooleanOr("parked", false);
 		this.ride = input.getIntOr("ride", -1);
 		this.entityData.set(TIRED, input.getFloatOr("tired", 0.0F));
+		this.entityData.set(ARMOURED, input.getBooleanOr("armoured", false));
 	}
 
 	@Override
@@ -567,5 +585,6 @@ public final class Wagon extends Entity {
 		output.putBoolean("parked", this.parked);
 		output.putInt("ride", this.ride);
 		output.putFloat("tired", this.tired());
+		output.putBoolean("armoured", this.armoured());
 	}
 }
