@@ -4483,5 +4483,152 @@
 				"pitch": 1.6
 			}
 		]
+	},
+	"halcyon.song": {
+		"sounds": [
+			"jaymospowers:halcyon/whale_song1",
+			"jaymospowers:halcyon/whale_song2",
+			"jaymospowers:halcyon/whale_song3"
+		],
+		"subtitle": "subtitles.jaymospowers.halcyon.song"
+	},
+	"halcyon.groan": {
+		"sounds": [
+			"jaymospowers:halcyon/whale_groan1",
+			"jaymospowers:halcyon/whale_groan2"
+		],
+		"subtitle": "subtitles.jaymospowers.halcyon.groan"
+	},
+	"halcyon.whoosh": {
+		"sounds": [
+			"jaymospowers:halcyon/whale_whoosh1"
+		]
+	},
+	"halcyon.freed": {
+		"sounds": [
+			"jaymospowers:halcyon/whale_freed1"
+		],
+		"subtitle": "subtitles.jaymospowers.halcyon.freed"
+	},
+	"halcyon.bell": {
+		"sounds": [
+			"jaymospowers:halcyon/bell_ring1"
+		],
+		"subtitle": "subtitles.jaymospowers.halcyon.bell"
+	},
+	"halcyon.malgrin.voice": {
+		"sounds": [
+			"jaymospowers:halcyon/malgrin_voice1",
+			"jaymospowers:halcyon/malgrin_voice2",
+			"jaymospowers:halcyon/malgrin_voice3",
+			"jaymospowers:halcyon/malgrin_voice4",
+			"jaymospowers:halcyon/malgrin_voice5",
+			"jaymospowers:halcyon/malgrin_voice6"
+		],
+		"subtitle": "subtitles.jaymospowers.halcyon.malgrin.voice"
+	},
+	"halcyon.malgrin.laugh": {
+		"sounds": [
+			"jaymospowers:halcyon/malgrin_laugh1",
+			"jaymospowers:halcyon/malgrin_laugh2"
+		],
+		"subtitle": "subtitles.jaymospowers.halcyon.malgrin.laugh"
+	},
+	"halcyon.malgrin.hurt": {
+		"sounds": [
+			"jaymospowers:halcyon/malgrin_hurt1",
+			"jaymospowers:halcyon/malgrin_hurt2",
+			"jaymospowers:halcyon/malgrin_hurt3"
+		],
+		"subtitle": "subtitles.jaymospowers.halcyon.malgrin.hurt"
+	},
+	"halcyon.malgrin.eye_pop": {
+		"sounds": [
+			"jaymospowers:halcyon/malgrin_eye_pop1",
+			"jaymospowers:halcyon/malgrin_eye_pop2",
+			"jaymospowers:halcyon/malgrin_eye_pop3"
+		],
+		"subtitle": "subtitles.jaymospowers.halcyon.malgrin.eye_pop"
+	},
+	"halcyon.malgrin.roar": {
+		"sounds": [
+			"jaymospowers:halcyon/malgrin_roar1"
+		],
+		"subtitle": "subtitles.jaymospowers.halcyon.malgrin.roar"
+	},
+	"halcyon.malgrin.death": {
+		"sounds": [
+			"jaymospowers:halcyon/malgrin_death1"
+		],
+		"subtitle": "subtitles.jaymospowers.halcyon.malgrin.death"
+	},
+	"halcyon.malgrin.charge": {
+		"sounds": [
+			"jaymospowers:halcyon/malgrin_charge1"
+		],
+		"subtitle": "subtitles.jaymospowers.halcyon.malgrin.charge"
+	},
+	"halcyon.malgrin.slam": {
+		"sounds": [
+			"jaymospowers:halcyon/malgrin_slam1",
+			"jaymospowers:halcyon/malgrin_slam2",
+			"jaymospowers:halcyon/malgrin_slam3"
+		],
+		"subtitle": "subtitles.jaymospowers.halcyon.malgrin.slam"
+	},
+	"halcyon.malgrin.clang": {
+		"sounds": [
+			"jaymospowers:halcyon/malgrin_clang1",
+			"jaymospowers:halcyon/malgrin_clang2",
+			"jaymospowers:halcyon/malgrin_clang3",
+			"jaymospowers:halcyon/malgrin_clang4"
+		],
+		"subtitle": "subtitles.jaymospowers.halcyon.malgrin.clang"
+	},
+	"halcyon.gloamling.ambient": {
+		"sounds": [
+			"jaymospowers:halcyon/gloamling_ambient1",
+			"jaymospowers:halcyon/gloamling_ambient2",
+			"jaymospowers:halcyon/gloamling_ambient3"
+		],
+		"subtitle": "subtitles.jaymospowers.halcyon.gloamling.ambient"
+	},
+	"halcyon.gloamling.hurt": {
+		"sounds": [
+			"jaymospowers:halcyon/gloamling_hurt1",
+			"jaymospowers:halcyon/gloamling_hurt2"
+		],
+		"subtitle": "subtitles.jaymospowers.halcyon.gloamling.hurt"
+	},
+	"halcyon.gloamling.death": {
+		"sounds": [
+			"jaymospowers:halcyon/gloamling_death1"
+		],
+		"subtitle": "subtitles.jaymospowers.halcyon.gloamling.death"
+	},
+	"halcyon.shard": {
+		"sounds": [
+			"jaymospowers:halcyon/shard_break1",
+			"jaymospowers:halcyon/shard_break2"
+		],
+		"subtitle": "subtitles.jaymospowers.halcyon.shard"
+	},
+	"halcyon.reveal": {
+		"sounds": [
+			"jaymospowers:halcyon/reveal_sting1"
+		]
+	},
+	"halcyon.victory": {
+		"sounds": [
+			"jaymospowers:halcyon/fight_victory1"
+		]
+	},
+	"halcyon.music.fight": {
+		"sounds": [
+			{
+				"name": "jaymospowers:halcyon/music_boss1",
+				"stream": true
+			}
+		]
 	}
 }
