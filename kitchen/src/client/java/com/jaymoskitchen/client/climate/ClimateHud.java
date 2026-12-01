@@ -17,7 +17,6 @@ import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -39,7 +38,7 @@ import net.minecraft.world.phys.HitResult;
 
 /**
  * (0.5.25) Thirst and body heat on the screen. The thirst row sits in vanilla's place for such things, above the hunger
- * bar (above Jaymo's Powers' feathers when they're there, the air bubbles when they show and a mount's hearts), ten
+ * bar (above the air bubbles when they show and a mount's hearts), ten
  * drops draining as hunger does, murky while dirty water sits badly (hunger effect). Body heat is a little thermometer
  * between the hearts and the hunger bar, with an arrow while it's moving; the frost on the screen is the game's own
  * freezing, and overheating reddens the edges. Sneaking with an empty hand at water out of a block's reach (deep
@@ -68,6 +67,12 @@ public final class ClimateHud {
 	/** The freezing thermometer's shake: ms between jolts at freezing and at the coldest; and its frost. */
 	static final int SHAKE_SLOWEST = 140, SHAKE_FASTEST = 40, FROST = 0xE0DFF4FF;
 
+	/** The thermometer goes while you are comfortable: how long it stays after (ticks), how fast it fades (per tick), the give at the edge. */
+	static final int HEAT_HOLD = 60;
+	static final float HEAT_FADE = 0.1F, HEAT_SLACK = 5.0F;
+
+	private static int heatHold;
+	private static float heatAlpha;
 	private static int sipWait;
 
 	private ClimateHud() {
@@ -78,6 +83,7 @@ public final class ClimateHud {
 		HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, JaymosKitchen.id("body_heat"), ClimateHud::heat);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, JaymosKitchen.id("wind"), ClimateHud::wind);
 		ClientTickEvents.END_CLIENT_TICK.register(ClimateHud::tick);
+		ClientTickEvents.END_CLIENT_TICK.register(ClimateHud::heatTick);
 		// the hearth's and the icebox's screen, with its fuel bar
 		net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(com.jaymoskitchen.net.Payloads.OpenHearth.TYPE,
 			(payload, ctx) -> ctx.client().gui.setScreen(new HearthScreen(payload)));
@@ -170,10 +176,6 @@ public final class ClimateHud {
 		LocalPlayer player = minecraft.player;
 		int right = graphics.guiWidth() / 2 + 91;
 		int y = graphics.guiHeight() - 49;
-		if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
-			// Jaymo's Powers' feathers have the row above the hunger bar
-			y -= 10;
-		}
 		if (player.getVehicle() instanceof LivingEntity mount) {
 			int hearts = Mth.ceil(mount.getMaxHealth() / 2.0F);
 			y -= (Math.max(1, Mth.ceil(Math.min(hearts, 30) / 10.0F)) - 1) * 10;
@@ -273,7 +275,7 @@ public final class ClimateHud {
 	 */
 	private static void wind(GuiGraphicsExtractor graphics, DeltaTracker delta) {
 		Minecraft minecraft = Minecraft.getInstance();
-		if (!shown(minecraft) || !minecraft.player.hasAttached(Stamina.WIND)) {
+		if (Stamina.MERGED || !shown(minecraft) || !minecraft.player.hasAttached(Stamina.WIND)) {
 			return;
 		}
 		Stamina.Wind wind = Stamina.wind(minecraft.player);
@@ -315,10 +317,47 @@ public final class ClimateHud {
 		}
 	}
 
+	/** A fill of the thermometer's, as faded as it is. */
+	private static void paint(GuiGraphicsExtractor graphics, int x0, int y0, int x1, int y1, int colour) {
+		graphics.fill(x0, y0, x1, y1, ARGB.multiplyAlpha(colour, heatAlpha));
+	}
+
+	/** Whether the thermometer has something to say: you are hot or cold, the air is taking you there, or you hold a thermometer. */
+	private static boolean heatMatters(LocalPlayer player) {
+		BodyHeat.Heat heat = BodyHeat.heat(player);
+		// (once up it stays until you are well inside comfort, so it doesn't blink at the edge)
+		float slack = heatHold > 0 ? HEAT_SLACK : 0.0F;
+		float hot = BodyHeat.WARM - slack, cold = BodyHeat.CHILLY + slack;
+		return heat.body() >= hot || heat.body() <= cold || heat.ambient() >= hot || heat.ambient() <= cold
+			|| player.getMainHandItem().is(Warmth.THERMOMETER) || player.getOffhandItem().is(Warmth.THERMOMETER);
+	}
+
+	/** Fades the thermometer in while it matters, and out {@link #HEAT_HOLD} ticks after. */
+	private static void heatTick(Minecraft minecraft) {
+		if (minecraft.player == null) {
+			heatHold = 0;
+			heatAlpha = 0.0F;
+			return;
+		}
+		if (minecraft.isPaused()) {
+			return;
+		}
+		if (heatMatters(minecraft.player)) {
+			heatHold = HEAT_HOLD;
+		} else if (heatHold > 0) {
+			heatHold--;
+		}
+		heatAlpha = Mth.clamp(heatAlpha + (heatHold > 0 ? HEAT_FADE : -HEAT_FADE), 0.0F, 1.0F);
+	}
+
 	/** Between the hearts and the hunger bar: a tube that fills from blue to red, and which way it's going. */
 	private static void thermometer(GuiGraphicsExtractor graphics, float body, float ambient) {
 		// (HUD rework) left dock, row 30 (the body row): a 12 wide box, tube centre 3 px in, bulb at the bottom, arrow out to +9
 		int boxH = TUBE + 6;
+		if (heatAlpha <= 0.01F) {
+			HudZones.rest(HudZones.DOCK_LEFT, "jaymoskitchen:body_heat", 30, 12, boxH);
+			return;
+		}
 		int[] at = HudZones.place(HudZones.DOCK_LEFT, "jaymoskitchen:body_heat", 30, 12, boxH);
 		if (at == null) {
 			return;
@@ -342,19 +381,19 @@ public final class ClimateHud {
 			flames(graphics, cx, top, hot, now);
 		}
 		// glass
-		graphics.fill(cx - 2, top - 1, cx + 2, bottom - 4, 0xFF1A1A1A);
-		graphics.fill(cx - 3, bottom - 6, cx + 3, bottom, 0xFF1A1A1A);
-		graphics.fill(cx - 1, top, cx + 1, bottom - 4, 0xFF505050);
+		paint(graphics, cx - 2, top - 1, cx + 2, bottom - 4, 0xFF1A1A1A);
+		paint(graphics, cx - 3, bottom - 6, cx + 3, bottom, 0xFF1A1A1A);
+		paint(graphics, cx - 1, top, cx + 1, bottom - 4, 0xFF505050);
 		// what's in it
 		int filled = Math.round(TUBE * Mth.clamp((body - BodyHeat.MIN) / (BodyHeat.MAX - BodyHeat.MIN), 0.0F, 1.0F));
-		graphics.fill(cx - 1, bottom - 5 - filled, cx + 1, bottom - 4, colour);
-		graphics.fill(cx - 2, bottom - 5, cx + 2, bottom - 1, colour);
+		paint(graphics, cx - 1, bottom - 5 - filled, cx + 1, bottom - 4, colour);
+		paint(graphics, cx - 2, bottom - 5, cx + 2, bottom - 1, colour);
 		if (body <= BodyHeat.FREEZING) {
 			frost(graphics, cx, top, bottom, cold);
 		}
 		// marks where trouble starts
 		int comfort = bottom - 5 - TUBE / 2;
-		graphics.fill(cx + 2, comfort, cx + 3, comfort + 1, 0xA0FFFFFF);
+		paint(graphics, cx + 2, comfort, cx + 3, comfort + 1, 0xA0FFFFFF);
 		if (ambient > body + TREND) {
 			arrow(graphics, cx + 4, top + 2, true, colour(Math.max(body, 0.0F) + 30.0F));
 		} else if (ambient < body - TREND) {
@@ -379,10 +418,10 @@ public final class ClimateHud {
 			}
 			int x = cx + c;
 			// red tips, orange body, a yellow heart low in the middle columns
-			graphics.fill(x, base - h, x + 1, base, 0xFFE0401A);
-			graphics.fill(x, base - h + Math.max(1, h / 3), x + 1, base, 0xFFFF8A1E);
+			paint(graphics, x, base - h, x + 1, base, 0xFFE0401A);
+			paint(graphics, x, base - h + Math.max(1, h / 3), x + 1, base, 0xFFFF8A1E);
 			if (Math.abs(c + 0.5F) < 2.0F && h > 3) {
-				graphics.fill(x, base - h / 2, x + 1, base, 0xFFFFE15A);
+				paint(graphics, x, base - h / 2, x + 1, base, 0xFFFFE15A);
 			}
 		}
 	}
@@ -397,21 +436,21 @@ public final class ClimateHud {
 			// rime on both sides of the glass, every other pixel, offset side to side
 			int side = (y & 1) == 0 ? cx - 2 : cx + 1;
 			if (y < bottom - 6) {
-				graphics.fill(side, y, side + 1, y + 1, FROST);
+				paint(graphics, side, y, side + 1, y + 1, FROST);
 			} else {
-				graphics.fill((y & 1) == 0 ? cx - 3 : cx + 2, y, ((y & 1) == 0 ? cx - 3 : cx + 2) + 1, y + 1, FROST);
+				paint(graphics, (y & 1) == 0 ? cx - 3 : cx + 2, y, ((y & 1) == 0 ? cx - 3 : cx + 2) + 1, y + 1, FROST);
 			}
 		}
 		if (cold > 0.4F) {
-			graphics.fill(cx - 2, bottom, cx - 1, bottom + 1 + (cold > 0.8F ? 1 : 0), FROST);
-			graphics.fill(cx + 1, bottom, cx + 2, bottom + 2, FROST);
+			paint(graphics, cx - 2, bottom, cx - 1, bottom + 1 + (cold > 0.8F ? 1 : 0), FROST);
+			paint(graphics, cx + 1, bottom, cx + 2, bottom + 2, FROST);
 		}
 	}
 
 	private static void arrow(GuiGraphicsExtractor graphics, int x, int y, boolean up, int colour) {
 		for (int row = 0; row < 3; row++) {
 			int width = up ? row : 2 - row;
-			graphics.fill(x + 2 - width, y + row, x + 3 + width, y + row + 1, colour);
+			paint(graphics, x + 2 - width, y + row, x + 3 + width, y + row + 1, colour);
 		}
 	}
 

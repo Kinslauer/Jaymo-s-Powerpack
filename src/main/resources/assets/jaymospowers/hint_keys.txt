@@ -2,6 +2,16 @@
 # the line over the hotbar, each is shown as a tip card in the top right (client.hud.HintCards). One translation key a
 # line; Kingdoms' and Kitchen's keys are here too. A line not listed stays on the action bar.
 cafe.jaymoskingdoms.placed
+captive.jaymoskingdoms.cut_in_arms
+captive_tip.jaymoskingdoms.cell
+captive_tip.jaymoskingdoms.cell_door
+captive_tip.jaymoskingdoms.cell_out
+captive_tip.jaymoskingdoms.chain
+captive_tip.jaymoskingdoms.chained
+captive_tip.jaymoskingdoms.hogtied
+captive_tip.jaymoskingdoms.pick
+captive_tip.jaymoskingdoms.rope
+captive_tip.jaymoskingdoms.slip
 fightpit.jaymoskingdoms.you.step_in
 illager_talk.jaymoskingdoms.too_little
 item.jaymoskitchen.frying_pan.how_to_cook
@@ -61,6 +71,7 @@ message.jaymoskingdoms.paladin.no_smite
 message.jaymoskingdoms.parts.gagged
 message.jaymoskingdoms.parts.needs
 message.jaymoskingdoms.path.owed
+message.jaymoskingdoms.class.second_open
 message.jaymoskingdoms.phantom.grabbed
 message.jaymoskingdoms.pinned
 message.jaymoskingdoms.plan.blank
@@ -83,6 +94,14 @@ message.jaymoskingdoms.spell.only
 message.jaymoskingdoms.spirit.hold.nothing
 message.jaymoskingdoms.spirit.unlock.beyond
 message.jaymoskingdoms.stake.tied
+message.jaymoskingdoms.station.field_forge
+message.jaymoskingdoms.station.research_shelves
+message.jaymoskingdoms.station.tryworks_boiling
+message.jaymoskingdoms.station.tryworks_empty
+message.jaymoskingdoms.station.tryworks_full
+message.jaymoskingdoms.station.tryworks_load
+message.jaymoskingdoms.station.tryworks_oil
+message.jaymoskingdoms.station.tryworks_unlit
 message.jaymoskingdoms.steel.unknown
 message.jaymoskingdoms.stitch.unready
 message.jaymoskingdoms.stitch.wants
@@ -93,6 +112,7 @@ message.jaymoskingdoms.tinkerer.most
 message.jaymoskingdoms.too_heavy
 message.jaymoskingdoms.tree_lock.locked
 message.jaymoskingdoms.tree_lock.path
+message.jaymoskingdoms.tree_lock.rank
 message.jaymoskingdoms.trick_needs_bridle
 message.jaymoskingdoms.trick_slide_locked
 message.jaymoskingdoms.valor.kings_closed
@@ -138,6 +158,8 @@ message.jaymoskitchen.oven_off
 message.jaymoskitchen.potters_wheel.nothing
 message.jaymoskitchen.power.no_room
 message.jaymoskitchen.power.on_shaft
+message.jaymoskitchen.station.board_empty
+message.jaymoskitchen.station.mincer
 message.jaymoskitchen.still.cold
 message.jaymoskitchen.still.empty
 message.jaymoskitchen.still.ready
@@ -244,6 +266,20 @@ message.jaymospowers.space_no_pod
 message.jaymospowers.speed_marked
 message.jaymospowers.speed_no_mark
 message.jaymospowers.speed_prism.useless
+message.jaymospowers.station.blast_furnace.takes
+message.jaymospowers.station.blast_furnace.unformed
+message.jaymospowers.station.casting.basin
+message.jaymospowers.station.casting.table
+message.jaymospowers.station.chopping_block.empty
+message.jaymospowers.station.coke_oven.takes
+message.jaymospowers.station.coke_oven.unformed
+message.jaymospowers.station.forge_hearth.full
+message.jaymospowers.station.forge_hearth.lit
+message.jaymospowers.station.forge_hearth.no_fuel
+message.jaymospowers.station.forge_hearth.unlit
+message.jaymospowers.station.inscription.empty
+message.jaymospowers.station.inscription.takes
+message.jaymospowers.station.smithing_anvil.empty
 message.jaymospowers.takedown.short
 message.jaymospowers.takedown.unmarked
 message.jaymospowers.trade.again

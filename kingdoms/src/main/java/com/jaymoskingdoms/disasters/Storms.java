@@ -337,7 +337,7 @@ public final class Storms {
 		BlockPos rod = worst ? HighGround.rod(level, top) : null;
 		if (rod == null) {
 			rod = BlockPos.betweenClosedStream(seekFrom.offset(-8, -6, -8), seekFrom.offset(8, 10, 8))
-				.filter(p -> level.getBlockState(p).is(BlockTags.LIGHTNING_RODS)).findFirst().map(BlockPos::immutable).orElse(null);
+				.filter(p -> com.jaymoskingdoms.Loaded.made(level, p) && level.getBlockState(p).is(BlockTags.LIGHTNING_RODS)).findFirst().map(BlockPos::immutable).orElse(null);
 		}
 		LightningBolt bolt = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.EVENT);
 		if (bolt != null) {

@@ -530,6 +530,9 @@ public final class Trees {
 
 	/** Living (not placed) leaves round a log: it's a tree, not a building. */
 	static boolean natural(ServerLevel level, BlockPos log) {
+		if (SettledTrees.settled(level, log)) {
+			return false;
+		}
 		for (BlockPos q : BlockPos.betweenClosed(log.offset(-2, -2, -2), log.offset(2, 2, 2))) {
 			BlockState state = level.getBlockState(q);
 			if (state.getBlock() instanceof LeavesBlock && !state.getValue(LeavesBlock.PERSISTENT)) {
@@ -859,7 +862,7 @@ public final class Trees {
 	static final int BRANCH_REACH = 2, BRANCH_DROP = 4;
 
 	/** The nearest upright log a branch at {@code branch} grows from (beside or below it), or null if none is near. */
-	private static @Nullable BlockPos trunkOf(ServerLevel level, BlockPos branch) {
+	static @Nullable BlockPos trunkOf(ServerLevel level, BlockPos branch) {
 		BlockPos best = null;
 		int bestD = Integer.MAX_VALUE;
 		for (BlockPos q : BlockPos.betweenClosed(branch.offset(-BRANCH_REACH, -BRANCH_DROP, -BRANCH_REACH), branch.offset(BRANCH_REACH, 0, BRANCH_REACH))) {
@@ -877,7 +880,7 @@ public final class Trees {
 	}
 
 	/** The lowest log of the upright run {@code log} is in. */
-	private static BlockPos foot(ServerLevel level, BlockPos log) {
+	static BlockPos foot(ServerLevel level, BlockPos log) {
 		BlockPos p = log;
 		while (log.getY() - p.getY() < FELL_SPREAD * 4 && level.getBlockState(p.below()).is(BlockTags.LOGS)) {
 			p = p.below();
@@ -1061,7 +1064,7 @@ public final class Trees {
 			BlockPos at = grow.poll();
 			for (Direction d : Direction.values()) {
 				BlockPos n = at.relative(d);
-				if (!looked.add(n)) {
+				if (!looked.add(n) || !Loaded.made(level, n)) {
 					continue;
 				}
 				BlockState s = level.getBlockState(n);
@@ -1270,8 +1273,10 @@ public final class Trees {
 	 */
 	private static boolean heldElsewhere(ServerLevel level, BlockPos leaf, Set<BlockPos> felled) {
 		int ours = Integer.MAX_VALUE, theirs = Integer.MAX_VALUE;
+		// (land still being made is read as holding no wood: reading it would make the server wait for it)
+		boolean made = Loaded.made(level, leaf.offset(-3, 0, -3), leaf.offset(3, 0, 3));
 		for (BlockPos q : BlockPos.betweenClosed(leaf.offset(-3, -3, -3), leaf.offset(3, 3, 3))) {
-			if (!level.getBlockState(q).is(BlockTags.LOGS)) {
+			if (!made && !Loaded.made(level, q) || !level.getBlockState(q).is(BlockTags.LOGS)) {
 				continue;
 			}
 			int d = Math.abs(q.getX() - leaf.getX()) + Math.abs(q.getY() - leaf.getY()) + Math.abs(q.getZ() - leaf.getZ());

@@ -74,6 +74,14 @@
       ]
     },
     {
+      "name": "jaymoskingdoms_ask_drink",
+      "results": [
+        {
+          "actions": {}
+        }
+      ]
+    },
+    {
       "name": "jaymoskingdoms_gift",
       "results": [
         {
@@ -131,6 +139,14 @@
     },
     {
       "name": "jaymoskingdoms_clear_air",
+      "results": [
+        {
+          "actions": {}
+        }
+      ]
+    },
+    {
+      "name": "jaymoskingdoms_bargain",
       "results": [
         {
           "actions": {}
@@ -363,6 +379,22 @@
     },
     {
       "name": "jaymoskingdoms_q_captain",
+      "results": [
+        {
+          "actions": {}
+        }
+      ]
+    },
+    {
+      "name": "jaymoskingdoms_nightkin_yes",
+      "results": [
+        {
+          "actions": {}
+        }
+      ]
+    },
+    {
+      "name": "jaymoskingdoms_nightkin_no",
       "results": [
         {
           "actions": {}

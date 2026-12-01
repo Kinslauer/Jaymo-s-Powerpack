@@ -100,6 +100,10 @@ public final class HiddenBladeClient {
 	/** (0.7.122) Player → each wrist's spring {main, off} now, then {main, off} a tick ago (players seen wearing a blade). */
 	private static final Map<Player, float[]> SPRINGS = new WeakHashMap<>();
 
+	/** On a player's render state: pieces of the harness cover the forearms, so the bracer sits out over them, this much wider. */
+	private static final RenderStateDataKey<Boolean> SLEEVED = RenderStateDataKey.create(() -> "jaymoskingdoms:hidden_blades_sleeved");
+	static final float OVER_SLEEVE = 1.15F;
+
 	private static ModelPart rightBracer, leftBracer, rightBlade, leftBlade;
 	/** Use was let go since the last spring (holding it repeats the click every few ticks; one spring a press). */
 	private static boolean released = true;
@@ -195,13 +199,15 @@ public final class HiddenBladeClient {
 
 	/** From the avatar renderer's extractRenderState: which blades this player has on, and how far each is sprung. */
 	public static void extract(Avatar entity, AvatarRenderState state, float partialTicks) {
-		int bits = entity instanceof Player player ? HiddenBlade.bits(player) : 0;
+		// (hidden in the worn panel or under a held gauntlet, unless a blade is out)
+		int bits = entity instanceof Player worn && ((HiddenBlade.bits(worn) & 12) != 0 || !com.jaymoskingdoms.HandPlace.unseen(worn)) ? HiddenBlade.bits(worn) : 0;
 		state.setData(KEY, bits == 0 ? null : bits);
 		if (bits == 0) {
 			state.setData(SPRUNG, null);
 			return;
 		}
 		Player player = (Player) entity;
+		state.setData(SLEEVED, com.jaymoskingdoms.HandPlace.sleeved(player) ? Boolean.TRUE : null);
 		float main = sprung(player, HiddenBlade.MAIN, partialTicks), off = sprung(player, HiddenBlade.OFF, partialTicks);
 		state.setData(SPRUNG, main == 0.0F && off == 0.0F ? null : new float[] {main, off});
 	}
@@ -314,11 +320,14 @@ public final class HiddenBladeClient {
 	}
 
 	/** One blade, on the arm the pose stack is at (its pivot), sprung {@code sprung} (0 sheathed to 1 out). */
-	private static void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, boolean right, boolean slim, float sprung) {
+	private static void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, boolean right, boolean slim, float sprung, boolean sleeved) {
 		build();
 		poseStack.pushPose();
 		float middle = slim ? SLIM_ARM_MIDDLE : WIDE_ARM_MIDDLE;
 		poseStack.translate((right ? -middle : middle) / 16.0F, 0.0F, 0.0F);
+		if (sleeved) {
+			poseStack.scale(OVER_SLEEVE, 1.0F, OVER_SLEEVE);
+		}
 		collector.submitModelPart(right ? rightBracer : leftBracer, poseStack, RenderTypes.entityCutout(TEXTURE), light, OverlayTexture.NO_OVERLAY, null);
 		float extend = extend(sprung);
 		if (extend > 0.0F) {
@@ -346,13 +355,13 @@ public final class HiddenBladeClient {
 		}
 		boolean right = arm == source.rightArm;
 		int wrist = wrist(right, player.getMainArm());
-		if (!HiddenBlade.worn(player, wrist)) {
+		if (!HiddenBlade.worn(player, wrist) || !HiddenBlade.out(player, wrist) && com.jaymoskingdoms.HandPlace.unseen(player)) {
 			return;
 		}
 		poseStack.pushPose();
 		arm.translateAndRotate(poseStack);
 		submit(poseStack, collector, light, right, player.getSkin().model() == PlayerModelType.SLIM,
-			sprung(player, wrist, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false)));
+			sprung(player, wrist, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false)), false);
 		poseStack.popPose();
 	}
 
@@ -381,7 +390,8 @@ public final class HiddenBladeClient {
 				poseStack.pushPose();
 				body.root().translateAndRotate(poseStack);
 				arm.translateAndRotate(poseStack);
-				HiddenBladeClient.submit(poseStack, collector, lightCoords, right, slim, sprung == null ? 0.0F : sprung[wrist]);
+				HiddenBladeClient.submit(poseStack, collector, lightCoords, right, slim, sprung == null ? 0.0F : sprung[wrist],
+					!state.chestEquipment.isEmpty() || state.getData(SLEEVED) != null);
 				poseStack.popPose();
 			}
 		}

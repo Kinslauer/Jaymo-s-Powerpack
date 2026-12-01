@@ -105,6 +105,9 @@ public final class Followers {
 
 	static void register() {
 		JaymosKingdoms.LOGGER.debug("follower attachment: {}", ORDER);
+		// (Andy, 2026-11-27: "you should be able to carry ... anyone willing") anyone who takes your orders lets you carry them
+		// (Powers' Carry: sneak + hold use)
+		PowersCompat.willingCheck((player, entity) -> player instanceof ServerPlayer sp && takesOrders(entity, sp));
 		PayloadTypeRegistry.serverboundPlay().register(Give.TYPE, Give.CODEC);
 		if (!McaCompat.LOADED) {
 			return;
@@ -138,7 +141,9 @@ public final class Followers {
 			return false;
 		}
 		return McaBridge.involved(villager, player) || Loans.borrowedBy(villager, player) || RivalParties.hiredBy(villager, player)
-			|| player.getUUID().equals(McaCompat.following(villager)) || crewOf(villager, player) || Company.ownedBy(villager, player);
+			|| player.getUUID().equals(McaCompat.following(villager)) || crewOf(villager, player) || Company.ownedBy(villager, player)
+			// (Night's Blood) a vampire's thrall, and their fledgling by night
+			|| Servants.ownedBy(villager, player) || Fledglings.heeds(villager, player);
 	}
 
 	/** {@code v} is one of the hands of a ship {@code player} has the helm of (aboard her). */

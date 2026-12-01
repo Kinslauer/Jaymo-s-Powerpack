@@ -35,7 +35,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * closer surrounded by stone. it can accomodate the spit and a pan raised on a grate made from sticks or iron bars."
  * <p>
  * A full pile of 4 {@link LooseSticksBlock loose sticks} with a full ring of {@link LooseSticksBlock#RING} rocks set
- * round it (rocks right-clicked onto the pile) becomes a firepit ({@link #form}). Nine firepits in a 3x3 become a
+ * round it (rocks right-clicked onto the pile) becomes a firepit ({@link #form}). A bigger fire is a
  * {@link BonfireBlock bonfire}.
  * <p>
  * It is a campfire underneath (in the campfires tag, sharing the vanilla campfire block entity): flint and steel, a flint
@@ -205,9 +205,6 @@ public class FirepitBlock extends CampfireBlock {
 		if (state.getValue(LIT) && !wasLit) {
 			// nothing to burn: the sparks die at once
 			level.scheduleTick(pos, this, state.getValue(FUEL) == 0 ? 10 : BURN_TICKS);
-		}
-		if (!oldState.is(this) && !level.isClientSide()) {
-			BonfireBlock.tryMerge(level, pos);
 		}
 	}
 

@@ -5,6 +5,7 @@ import com.jaymospowers.combat.Armed;
 import com.jaymospowers.compat.KingdomsCompat;
 import com.jaymospowers.core.ArmourEase;
 import com.jaymospowers.core.ArmourKind;
+import com.jaymospowers.core.Crawl;
 import com.jaymospowers.core.Ledge;
 import com.jaymospowers.core.wounds.Breaks;
 import com.jaymospowers.tinkering.smithing.LightArmour;
@@ -43,29 +44,41 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * (0.15.5) The dodge, replacing Combat Roll: our own after Elenai Dodge 2's ideas (see {@code docs/dodge.md}). Left
- * Alt, or Sneak tapped twice, hops you {@link #SPEED} along the way you're holding (back if you hold nothing), on the
- * ground only, for {@link #COST} of your {@link Feathers}. For the first {@link #EVADE_TICKS} of it a melee blow or a
- * projectile misses you. Hunger: {@link #EXHAUSTION}.
- * <p>Movement is the client's: it hops at once and tells the server ({@link Start}); the server checks the rules
- * ({@link #canDodge}, the cooldown, the feathers), spends, opens the evasion window, plays the whoosh for everyone and
- * tells the powers ({@link #onDodge}: Darktide's evasions, the Corrupted blink).
- * <p>(0.15.74) The roll: {@link #ROLLING} is synced to everyone so they see the body tumble the way you went
- * ({@code DodgeRollPose}); your own client draws it at once. While it rolls the body is a block high at most
- * ({@link #rollingLow}), so a roll goes under a low gap.
+ * The dodge, from the ground up (Andy, 2026-11-30, with a clip of the way he wants it): one system for every way and every
+ * mode, in place of our dash and rolls and of Combo Clash's dashes on the ground (see {@code docs/dodge.md}).
+ * <ul>
+ * <li><b>A tap is a dash</b> ({@link #DASH}): a low skid the way you hold, any way, as many as you have stamina for, one every
+ * {@link #COOLDOWN} ticks.</li>
+ * <li><b>Held {@link #ROLL_HOLD_TICKS}, it goes on into a roll</b> ({@link #ROLL}): over the hands and shoulders and up onto
+ * the feet. Once: no roll comes out of a roll, nor out of a dash chained on one, till you're back upright.</li>
+ * <li>Still held as the roll comes onto its feet, it goes on down into prone ({@code DodgeClient}).</li>
+ * <li>A backward dash and then Jump is the backflip ({@link #chainOnBackDash}).</li>
+ * </ul>
+ * For {@link #EVADE_TICKS} of a dash and {@link #EVADE_ROLL_TICKS} of a roll a melee blow or a projectile misses you. A dash ends
+ * a swing under way, Combo Clash's string keeping its place ({@code ComboClashCompat#dodged}).
+ * <p>Movement is the client's: it goes at once and tells the server ({@link Start}, {@link Extend}); the server checks the
+ * rules, spends, opens the evasion, and tells the powers ({@link #onDodge}). {@link #ROLLING} is synced, so everyone sees it
+ * ({@code EvadePose}). While it rolls the body is a block high at most ({@link #rollingLow}), so a roll goes under a low gap.
  */
 public final class Dodge {
 	// ===== the knobs ================================================================================================
-	/** Feathers a dodge costs (half-feathers: 6 is three icons). */
-	public static final int COST = 6;
-	/** The hop: speed along the ground and up (blocks/tick). */
-	public static final double SPEED = 0.85, UP = 0.2;
+	/** A dodge's kinds: the dash, the roll, and the flip in the air. */
+	public static final int DASH = 0, ROLL = 1, FLIP = 2;
+	/** Feathers (half-feathers: 6 is three icons): a dash, and a roll in all (a dash held into one pays the difference). */
+	public static final int DASH_COST = 4, COST = 6;
+	/** A dash's and a roll's speed along the ground, tick by tick (blocks/tick): about 2.6 and 4.1 blocks. */
+	public static final double[] DASH_SPEED = {0.62, 0.58, 0.50, 0.40, 0.28, 0.16},
+		ROLL_SPEED = {0.50, 0.54, 0.52, 0.48, 0.44, 0.40, 0.36, 0.30, 0.22, 0.15, 0.10, 0.06};
+	/** How long a dash is drawn; a roll till it's on its feet, and then till it's upright (ticks). */
+	public static final int DASH_TICKS = 14, ROLL_TICKS = 12, RISE_TICKS = 7;
+	/** A dash's key held this long goes on into the roll (ticks). */
+	public static final int ROLL_HOLD_TICKS = 5;
 	/** Ticks between dodges. */
-	public static final int COOLDOWN = 10;
-	/** Ticks from the start in which a blow or projectile misses. */
-	public static final int EVADE_TICKS = 5;
+	public static final int COOLDOWN = 12;
+	/** Ticks from the start of a dash, and of a roll, in which a blow or projectile misses. */
+	public static final int EVADE_TICKS = 5, EVADE_ROLL_TICKS = 8;
 	/** A hop is backward when it points more than 120 degrees from where the dodger faces (cosine of that angle). */
-	static final double BACKWARD_COS = -0.5;
+	public static final double BACKWARD_COS = -0.5;
 	/** A full mailed-leather set's backward evade knocks an arrow aside at this share of its speed, then rests this long (ticks), less each Projectile Protection level worn by this much, and never less than the minimum. */
 	static final double KNOCK_SPEED = 0.4;
 	static final int KNOCK_REST = 20 * 15, KNOCK_PROTECTION = 10, KNOCK_REST_MIN = 20 * 5;
@@ -73,41 +86,11 @@ public final class Dodge {
 	public static final float EXHAUSTION = 0.4F;
 	/** The server lets a dodge through this many ticks early (client and server clocks differ a little). */
 	static final int COOLDOWN_SLACK = 3;
-	/** How long the drawn roll takes (ticks): one full tumble. */
-	public static final int ROLL_TICKS = 5;
 	/**
-	 * Andy: "holding the button should make you cover a bit more ground, then gradually transition to prone". The Dodge
-	 * key held into a roll ({@link #ROLL_HOLD_TICKS}, {@link #LANDING_HOLD_TICKS}) makes it the long roll: the tumble lasts
-	 * {@link #LONG_ROLL_TICKS} in all, carried along the ground at {@link #LONG_SPEED_START} easing to {@link #LONG_SPEED_END}
-	 * (blocks/tick), and if the key is still held as it ends you crouch, then go on down into prone ({@code DodgeClient}).
+	 * (Andy, 2026-11-28, MGSV's prone) A roll held all the way through goes straight on into prone as it comes onto its feet:
+	 * the push along the roll's way it slides onto the belly with (blocks/tick), left to the ground's friction.
 	 */
-	public static final int LONG_ROLL_TICKS = 9;
-	public static final double LONG_SPEED_START = 0.24, LONG_SPEED_END = 0.08;
-	/**
-	 * Andy (2026-11-25): "extend the required hold time for alt to go prone ... maybe make it more akin to arc raiders,
-	 * where they tap for a dodge and hold for a roll". The three lengths of one press of the Dodge key, counted from the
-	 * press (ticks; 20 a second):
-	 * <ul>
-	 * <li>let go before {@link #ROLL_HOLD_TICKS}: a tap, the upright dodge (the dash);</li>
-	 * <li>still held at {@link #ROLL_HOLD_TICKS}: the dash goes on into the long roll, and let go any time after that you
-	 * come up on your feet;</li>
-	 * <li>still held as the roll ends you come up into a crouch and stay in it while the key is held; still held at
-	 * {@link #PRONE_HOLD_TICKS} you go on down into prone. Let go in the crouch and you stand.</li>
-	 * </ul>
-	 * A landing roll is a roll from the start: held {@link #LANDING_HOLD_TICKS} into it, it goes long, then the same
-	 * crouch and prone (counted from the press in the air).
-	 */
-	public static final int ROLL_HOLD_TICKS = 5, PRONE_HOLD_TICKS = 26, LANDING_HOLD_TICKS = 3;
-	/**
-	 * Andy (2026-11-23): "pressing the alt key and a direction should make you do a short dash, saving the hold for our
-	 * current combat roll, and releasing it before the end to stay on your feet, holding longer retains the prone", so a
-	 * heavy (red-glint) blow can be slipped and answered on your feet. A tap on the ground is the dash: a skim along the
-	 * ground at {@link #DASH_SPEED} with {@link #DASH_UP} lift, upright, with the dodge's evasion window and cost. Still
-	 * held {@link #ROLL_HOLD_TICKS} into it, the dash goes on into the long roll ({@link #LONG_ROLL_TICKS}).
-	 */
-	public static final double DASH_SPEED = 0.7, DASH_UP = 0.08;
-	/** How long a dash counts as one (ticks): the server turns it into a roll only this soon after it began. */
-	public static final int DASH_TICKS = 10;
+	public static final double PRONE_SLIDE_SPEED = 0.2;
 	/** The flip: feathers it costs, the push along the way you hold and up (blocks/tick), how much of your own speed is kept, and how long the turn takes (ticks). */
 	public static final int FLIP_COST = 4;
 	public static final double FLIP_SPEED = 0.42, FLIP_UP = 0.3, FLIP_KEEP = 0.6;
@@ -116,7 +99,7 @@ public final class Dodge {
 	public static final java.util.Set<String> LIFT_POWERS = java.util.Set.of("web", "gravity", "darktide", "wind", "zfighter", "smoke");
 	// ================================================================================================================
 
-	/** Client → server: a dodge started along {@code (x, z)} (a unit vector on the ground): the upright dash, or a roll (a landing roll). */
+	/** Client → server: a dodge started along {@code (x, z)} (a unit vector on the ground): a dash, or a landing roll. */
 	public record Start(float x, float z, boolean dash) implements CustomPacketPayload {
 		public static final Type<Start> TYPE = new Type<>(JaymosPowers.id("dodge"));
 		public static final StreamCodec<ByteBuf, Start> CODEC = StreamCodec.composite(ByteBufCodecs.FLOAT, Start::x, ByteBufCodecs.FLOAT, Start::z,
@@ -139,7 +122,7 @@ public final class Dodge {
 		}
 	}
 
-	/** Client → server: the Dodge key is still held {@link #ROLL_HOLD_TICKS} in: a dash goes on into the long roll ({@link #LANDING_HOLD_TICKS}: a landing roll goes long). */
+	/** Client → server: the Dodge key is still held {@link #ROLL_HOLD_TICKS} into a dash: it goes on into the roll. */
 	public record Extend() implements CustomPacketPayload {
 		public static final Type<Extend> TYPE = new Type<>(JaymosPowers.id("dodge_extend"));
 		public static final StreamCodec<ByteBuf, Extend> CODEC = StreamCodec.unit(new Extend());
@@ -150,47 +133,19 @@ public final class Dodge {
 		}
 	}
 
-	/**
-	 * A dodge's roll: when it started, which way it went (a unit vector on the ground), whether it's the flip in the air,
-	 * whether the key was held into it so it's the long roll ({@link #LONG_ROLL_TICKS}), whether it's the upright dash
-	 * (no tumble, the body stays standing: nothing drawn, not low), and whether it's a long roll a held dash went on
-	 * into ({@code fromDash}: long from its first tick, and drawn coming out of the dash's stance, {@code DodgeRollPose}).
-	 */
-	public record Rolling(long start, float x, float z, boolean flip, boolean extended, boolean dash, boolean fromDash) {
+	/** A dodge: when it started, which way it goes (a unit vector on the ground), and its kind ({@link #DASH}, {@link #ROLL}, {@link #FLIP}). */
+	public record Rolling(long start, float x, float z, int kind) {
 		public static final StreamCodec<ByteBuf, Rolling> STREAM_CODEC = StreamCodec.composite(
 			ByteBufCodecs.VAR_LONG, Rolling::start,
 			ByteBufCodecs.FLOAT, Rolling::x,
 			ByteBufCodecs.FLOAT, Rolling::z,
-			ByteBufCodecs.BOOL, Rolling::flip,
-			ByteBufCodecs.BOOL, Rolling::extended,
-			ByteBufCodecs.BOOL, Rolling::dash,
-			ByteBufCodecs.BOOL, Rolling::fromDash,
+			ByteBufCodecs.VAR_INT, Rolling::kind,
 			Rolling::new);
-
-		public Rolling(long start, float x, float z, boolean flip) {
-			this(start, x, z, flip, false, false, false);
-		}
-
-		/** How long this one's turn takes (ticks). */
-		public int ticks() {
-			return this.dash ? DASH_TICKS : this.flip ? FLIP_TICKS : this.extended ? LONG_ROLL_TICKS : ROLL_TICKS;
-		}
 	}
 
-	/**
-	 * How far through its one tumble a ground roll is drawn (0 to 1), {@code elapsed} ticks in. A roll a held dash went on
-	 * into ({@code fromDash}) is long from its first tick, so it turns evenly over {@link #LONG_ROLL_TICKS}. A landing roll
-	 * made long goes as a short one does for its first {@link #LANDING_HOLD_TICKS} (it's only known to be long then), then
-	 * turns slower to end at {@link #LONG_ROLL_TICKS}, so nothing jumps when it becomes long.
-	 */
-	public static float rollShare(float elapsed, boolean extended, boolean fromDash) {
-		if (extended && fromDash) {
-			return elapsed / LONG_ROLL_TICKS;
-		}
-		if (extended && elapsed > LANDING_HOLD_TICKS) {
-			elapsed = LANDING_HOLD_TICKS + (elapsed - LANDING_HOLD_TICKS) * (ROLL_TICKS - LANDING_HOLD_TICKS) / (float)(LONG_ROLL_TICKS - LANDING_HOLD_TICKS);
-		}
-		return elapsed / ROLL_TICKS;
+	/** How long a dodge of this kind is drawn, till the body is back as it was (ticks). */
+	public static int drawn(int kind) {
+		return kind == DASH ? DASH_TICKS : kind == FLIP ? FLIP_TICKS : ROLL_TICKS + RISE_TICKS;
 	}
 
 	/** (0.15.74) On a player who's dodging (or last did): synced to everyone, who draw the roll. */
@@ -199,7 +154,7 @@ public final class Dodge {
 
 	/**
 	 * Rubber-folk and Verdants (Kingdoms' heritage tags) do not tumble: their dodge is a long lean away, the body drawn
-	 * out thin ({@code DodgeRollPose}). Seen by all, set by the server every {@link #STRETCHY_EVERY} ticks; not saved.
+	 * out thin ({@code EvadePose}). Seen by all, set by the server every {@link #STRETCHY_EVERY} ticks; not saved.
 	 */
 	public static final AttachmentType<Boolean> STRETCHY = AttachmentRegistry.create(JaymosPowers.id("dodge_stretchy"),
 		builder -> builder.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
@@ -212,21 +167,19 @@ public final class Dodge {
 	 */
 	public static volatile int localRollId = -1;
 	public static volatile long localRollStart = Long.MIN_VALUE / 2;
-	/** Client only: how long the local player's own roll keeps the low body ({@link #ROLL_TICKS}, or the long roll's). */
-	public static volatile int localRollTicks = ROLL_TICKS;
 
 	/**
 	 * Whether {@code player} is in a dodge's roll on the ground (not the flip in the air), rolled up small: for those
-	 * {@link #ROLL_TICKS} ticks (a long roll's {@link #LONG_ROLL_TICKS}) the body is the crawl's low one ({@code CrawlPlayerMixin}), so a roll goes under a gap a block
+	 * {@link #ROLL_TICKS} ticks the body is the crawl's low one ({@code CrawlPlayerMixin}), so a roll goes under a gap a block
 	 * and a half high. Standing up afterwards is vanilla's: a crouch or crawl is kept until there's room. Either side.
 	 */
 	public static boolean rollingLow(Player player) {
 		long now = player.level().getGameTime();
-		if (player.level().isClientSide() && player.getId() == localRollId && now - localRollStart < localRollTicks) {
+		if (player.level().isClientSide() && player.getId() == localRollId && now - localRollStart < ROLL_TICKS) {
 			return true;
 		}
 		Rolling rolling = player.getAttached(ROLLING);
-		return rolling != null && !rolling.flip() && !rolling.dash() && now - rolling.start() < rolling.ticks();
+		return rolling != null && rolling.kind() == ROLL && now - rolling.start() < ROLL_TICKS;
 	}
 
 	/** Told of every dodge the server lets through. */
@@ -242,6 +195,10 @@ public final class Dodge {
 	private static final List<Listener> LISTENERS = new ArrayList<>();
 	/** Server: game time of each player's last dodge. */
 	private static final Map<UUID, Long> LAST = new HashMap<>();
+	/** Server: until when (game time) blows miss each player. */
+	private static final Map<UUID, Long> EVADES_UNTIL = new HashMap<>();
+	/** Server: who has rolled since they were last upright. */
+	private static final java.util.Set<UUID> ROLLED = new java.util.HashSet<>();
 
 	private Dodge() {
 	}
@@ -256,6 +213,8 @@ public final class Dodge {
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !(entity instanceof ServerPlayer player && evades(player, source)));
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			LAST.remove(handler.player.getUUID());
+			EVADES_UNTIL.remove(handler.player.getUUID());
+			ROLLED.remove(handler.player.getUUID());
 			BACKWARD.remove(handler.player.getUUID());
 			KNOCK_READY.remove(handler.player.getUUID());
 		});
@@ -279,6 +238,8 @@ public final class Dodge {
 		});
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			LAST.clear();
+			EVADES_UNTIL.clear();
+			ROLLED.clear();
 			BACKWARD.clear();
 			KNOCK_READY.clear();
 		});
@@ -291,10 +252,12 @@ public final class Dodge {
 
 	/**
 	 * Whether {@code player} may dodge now (both sides): on their own feet on the ground, in none of the powers' own
-	 * moves, and not on a broken leg out of a splint (Wounds' {@link Breaks#legsUsable}, synced).
+	 * moves, and not on a broken leg out of a splint (Wounds' {@link Breaks#legsUsable}, synced). Never lying prone
+	 * ({@link Crawl#crawling}; Andy, 2026-11-28: "you shouldnt be able to dash while prone").
 	 */
 	public static boolean canDodge(Player player) {
-		return player.onGround() && Ledge.canHang(player) && !Ledge.onLedge(player) && !player.isUsingItem() && Breaks.legsUsable(player);
+		return player.onGround() && Ledge.canHang(player) && !Ledge.onLedge(player) && !player.isUsingItem() && Breaks.legsUsable(player)
+			&& !Crawl.crawling(player);
 	}
 
 	/**
@@ -334,11 +297,12 @@ public final class Dodge {
 			return;
 		}
 		LAST.put(player.getUUID(), now);
+		EVADES_UNTIL.put(player.getUUID(), now + EVADE_TICKS);
 		BACKWARD.put(player.getUUID(), false);
 		player.causeFoodExhaustion(EXHAUSTION);
 		Vec3 dir = new Vec3(flip.x(), 0.0, flip.z());
 		dir = dir.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0.0F, player.getYRot()) : dir.normalize();
-		player.setAttached(ROLLING, new Rolling(now, (float)dir.x, (float)dir.z, true));
+		player.setAttached(ROLLING, new Rolling(now, (float)dir.x, (float)dir.z, FLIP));
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.5F, 1.5F);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WOOL_STEP, SoundSource.PLAYERS, 0.5F, 1.1F);
 		for (Listener listener : LISTENERS) {
@@ -346,50 +310,72 @@ public final class Dodge {
 		}
 	}
 
-	/**
-	 * The key held into a dash: it goes on into the long roll from now, the way the dash went (everyone sees the tumble,
-	 * the body goes low). Held into a landing roll still under way: it goes long, and the low body lasts as long.
-	 */
-	private static void extend(ServerPlayer player) {
+	/** Whether {@code player} is in a dodge on the ground, not yet back upright. */
+	private static boolean low(Player player, long now) {
 		Rolling rolling = player.getAttached(ROLLING);
-		long now = player.level().getGameTime();
-		if (rolling == null || rolling.flip() || rolling.extended()) {
-			return;
-		}
-		if (rolling.dash()) {
-			if (now - rolling.start() < DASH_TICKS) {
-				player.setAttached(ROLLING, new Rolling(now, rolling.x(), rolling.z(), false, true, false, true));
-			}
-			return;
-		}
-		if (now - rolling.start() < LONG_ROLL_TICKS) {
-			player.setAttached(ROLLING, new Rolling(rolling.start(), rolling.x(), rolling.z(), false, true, false, false));
-		}
+		return rolling != null && rolling.kind() != FLIP && now - rolling.start() < drawn(rolling.kind());
 	}
 
 	private static void start(ServerPlayer player, Start start) {
 		ServerLevel level = player.level();
 		long now = level.getGameTime();
 		Long last = LAST.get(player.getUUID());
-		// the client checked the ground as it hopped; by now the server may already have it in the air
-		if (last != null && now - last < COOLDOWN - COOLDOWN_SLACK || !(Ledge.canHang(player) && !Ledge.onLedge(player) && Breaks.legsUsable(player))) {
+		// the client checked the ground as it went; by now the server may already have it in the air
+		if (last != null && now - last < COOLDOWN - COOLDOWN_SLACK || !(Ledge.canHang(player) && !Ledge.onLedge(player) && Breaks.legsUsable(player))
+			|| Crawl.crawling(player) || com.jaymospowers.compat.ComboClashCompat.clashStunned(player)) {
+			// (never from prone, nor out of a stun: that's the evasive's)
 			return;
 		}
-		if (!Feathers.spend(player, COST)) {
+		if (!low(player, now)) {
+			ROLLED.remove(player.getUUID());
+		}
+		// (a landing roll is the landing's: it goes whatever came before it)
+		if (!Feathers.spend(player, start.dash() ? DASH_COST : COST)) {
 			return;
 		}
 		LAST.put(player.getUUID(), now);
+		EVADES_UNTIL.put(player.getUUID(), now + (start.dash() ? EVADE_TICKS : EVADE_ROLL_TICKS));
+		if (!start.dash()) {
+			ROLLED.add(player.getUUID());
+		}
 		player.causeFoodExhaustion(EXHAUSTION);
+		Vec3 facing = Vec3.directionFromRotation(0.0F, player.getYRot());
 		Vec3 dir = new Vec3(start.x(), 0.0, start.z());
-		dir = dir.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0.0F, player.getYRot()).reverse() : dir.normalize();
-		BACKWARD.put(player.getUUID(), dir.dot(Vec3.directionFromRotation(0.0F, player.getYRot())) < BACKWARD_COS);
-		player.setAttached(ROLLING, new Rolling(now, (float)dir.x, (float)dir.z, false, false, start.dash(), false));
+		dir = dir.lengthSqr() < 1.0E-4 ? facing.reverse() : dir.normalize();
+		BACKWARD.put(player.getUUID(), dir.dot(facing) < BACKWARD_COS);
+		player.setAttached(ROLLING, new Rolling(now, (float)dir.x, (float)dir.z, start.dash() ? DASH : ROLL));
+		com.jaymospowers.compat.ComboClashCompat.dodged(player, dir.dot(facing) > -BACKWARD_COS);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_NODAMAGE, SoundSource.PLAYERS, 0.7F, 1.4F);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WOOL_STEP, SoundSource.PLAYERS, 0.6F, 0.8F);
-		level.sendParticles(ParticleTypes.POOF, player.getX(), player.getY() + 0.1, player.getZ(), 4, 0.25, 0.02, 0.25, 0.02);
+		skid(level, player, dir);
 		for (Listener listener : LISTENERS) {
 			listener.dodged(player, dir);
 		}
+	}
+
+	/** The ground kicked up as the feet skid: bits of whatever they're on. */
+	private static void skid(ServerLevel level, ServerPlayer player, Vec3 dir) {
+		net.minecraft.world.level.block.state.BlockState floor = level.getBlockState(net.minecraft.core.BlockPos.containing(player.getX(), player.getY() - 0.2, player.getZ()));
+		level.sendParticles(ParticleTypes.POOF, player.getX(), player.getY() + 0.1, player.getZ(), 3, 0.2, 0.02, 0.2, 0.02);
+		if (!floor.isAir()) {
+			level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, floor), player.getX() - dir.x * 0.3, player.getY() + 0.05,
+				player.getZ() - dir.z * 0.3, 8, 0.2, 0.02, 0.2, 0.1);
+		}
+	}
+
+	/** The key held into a dash: it goes on into the roll from now, the way the dash went. Once, till they're upright again. */
+	private static void extend(ServerPlayer player) {
+		Rolling rolling = player.getAttached(ROLLING);
+		long now = player.level().getGameTime();
+		if (rolling == null || rolling.kind() != DASH || now - rolling.start() >= DASH_TICKS || ROLLED.contains(player.getUUID())
+			|| !Feathers.spend(player, COST - DASH_COST)) {
+			return;
+		}
+		ROLLED.add(player.getUUID());
+		LAST.put(player.getUUID(), now);
+		EVADES_UNTIL.put(player.getUUID(), now + EVADE_ROLL_TICKS);
+		player.setAttached(ROLLING, new Rolling(now, rolling.x(), rolling.z(), ROLL));
+		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WOOL_STEP, SoundSource.PLAYERS, 0.7F, 0.7F);
 	}
 
 	/**
@@ -404,7 +390,32 @@ public final class Dodge {
 			return false;
 		}
 		LAST.put(player.getUUID(), now);
+		EVADES_UNTIL.put(player.getUUID(), now + EVADE_TICKS);
 		player.causeFoodExhaustion(EXHAUSTION);
+		for (Listener listener : LISTENERS) {
+			listener.dodged(player, direction);
+		}
+		return true;
+	}
+
+	/**
+	 * A move chained onto a backward dash (the backflip: Jump pressed this soon after it): no later than {@code window}
+	 * ticks (plus the clocks' slack) after a dash that went backward, it opens the evasion window and the cooldown afresh
+	 * from now and tells the listeners, as {@link #dodgeBy} does, though the dash is still cooling down. False (and nothing
+	 * done) otherwise.
+	 */
+	public static boolean chainOnBackDash(ServerPlayer player, Vec3 direction, int window) {
+		long now = player.level().getGameTime();
+		Long last = LAST.get(player.getUUID());
+		Rolling rolling = player.getAttached(ROLLING);
+		if (last == null || now - last > window + COOLDOWN_SLACK || !Boolean.TRUE.equals(BACKWARD.get(player.getUUID()))
+			|| rolling == null || rolling.kind() != DASH) {
+			return false;
+		}
+		LAST.put(player.getUUID(), now);
+		EVADES_UNTIL.put(player.getUUID(), now + EVADE_TICKS);
+		// (the dash is over: the backflip draws now)
+		player.removeAttached(ROLLING);
 		for (Listener listener : LISTENERS) {
 			listener.dodged(player, direction);
 		}
@@ -413,8 +424,8 @@ public final class Dodge {
 
 	/** Whether {@code player} is in a dodge's first ticks. */
 	public static boolean evading(ServerPlayer player) {
-		Long last = LAST.get(player.getUUID());
-		return last != null && player.level().getGameTime() - last <= EVADE_TICKS;
+		Long until = EVADES_UNTIL.get(player.getUUID());
+		return until != null && player.level().getGameTime() <= until;
 	}
 
 	/** A melee blow from something living, or a projectile, landing in the evasion window misses. */

@@ -29,8 +29,12 @@ import net.minecraft.world.level.biome.Biome;
  * Fatigue (both Forge/NeoForge only and GPL / NC-SA, so nothing of theirs is copied; see {@code docs/dodge.md}). A row
  * of feathers above the hunger bar, two to an icon, that dodges ({@link Dodge}) and powers spend.
  * <ul>
- * <li><b>Armour weight</b>: every armour point holds back {@link #ARMOR_WEIGHT} of a feather; the held-back ones show
- * grey at the left end of the row.</li>
+ * <li><b>One bar</b> (Andy, 2026-11-30: "having two stamina systems doesnt make sense"): sprinting spends it too, in place
+ * of Jaymo's Kitchen's own wind ({@link #breathe}), down to {@link #SPRINT_FLOOR}, so a run never leaves you unable to
+ * dodge. Armour no longer shrinks it (it still tires you, {@link Exertion}).</li>
+ * <li><b>Held back</b>: hunger, heat and drowned lungs each keep part of it from you, and the bar shows which
+ * ({@link #HUNGER}, {@link #HEAT}, {@link #WATER}).</li>
+ * <li><b>Endurance</b> (Jaymo's Kingdoms' attribute) makes it longer, up to {@link #ENDURANCE_MAX} more.</li>
  * <li><b>Regeneration</b>: one feather every {@link #REGEN_TICKS}, after a pause ({@link #REGEN_DELAY}) that grows with
  * each spend in a row ({@link #REGEN_DELAY_STEP}, at most {@link #REGEN_DELAY_MAX}). Cold (snowy ground, freezing)
  * and hunger ({@link #HUNGRY_FOOD} or less) each halve it. A long enough sleep refills everything.</li>
@@ -51,8 +55,24 @@ public final class Feathers {
 	// ===== the knobs ================================================================================================
 	/** A full row (half-feathers: 20 is ten icons, like hunger). */
 	public static final int MAX = 20;
-	/** Feathers held back per armour point (full netherite, 20 points: 7). */
-	public static final float ARMOR_WEIGHT = 0.35F;
+	/** The most Endurance adds to a full row. */
+	public static final int ENDURANCE_MAX = 10;
+	/** Sprinting: spent a tick (a full row lasts twenty seconds), and where it stops (or this share of what you can hold, if less). */
+	static final float SPRINT_COST = 0.05F, SPRINT_FLOOR_SHARE = 0.3F;
+	static final int SPRINT_FLOOR = 6;
+	/** Stopped by the floor, you sprint again once this much over it; and no regrowth for this long after a sprint (ticks). */
+	static final int SPRINT_AGAIN = 2, SPRINT_DELAY = 20;
+	/** Adrenaline burns the row: a full one lasts about 30 seconds standing (spent a tick). */
+	static final float BURN = MAX / 600.0F;
+	/** Run dry, you're slowed this long (ticks). */
+	static final int WINDED_TICKS = 60;
+	/** Hunger holds back its share of the row, at most this much of it. */
+	static final float HUNGER_MOST = 0.75F;
+	/** A ki ward held by someone with no ki: concentration for this long (ticks), spending this a tick with no regrowth. */
+	static final int CONCENTRATE_TICKS = 60;
+	static final float CONCENTRATE_COST = 0.025F;
+	/** What holds part of the row back, for {@link #addPenalty} and the HUD. */
+	public static final int HEAT = 0, WATER = 1, HUNGER = 2;
 	/** Ticks per feather regrown, and the pause after a spend before regrowth starts (ticks). */
 	public static final int REGEN_TICKS = 10;
 	public static final int REGEN_DELAY = 20, REGEN_DELAY_STEP = 10, REGEN_DELAY_MAX = 60;
@@ -74,7 +94,7 @@ public final class Feathers {
 
 	/**
 	 * The owner's feathers, for their HUD and their own client's checks: {@link #pack}ed into one long (feathers, cap,
-	 * bonus, bonus cap, strain, weight, exhausted and cold flags). Missing: no numbers yet (spending is allowed).
+	 * bonus, bonus cap, strain, a whole row, the flags and what's held back). Missing: no numbers yet (spending is allowed).
 	 */
 	public static final AttachmentType<Long> STATE = AttachmentRegistry.create(JaymosPowers.id("feathers"),
 		builder -> builder.syncWith(ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.targetOnly()));
@@ -83,6 +103,8 @@ public final class Feathers {
 	private static final List<ToIntFunction<ServerPlayer>> BONUSES = new ArrayList<>();
 	/** (0.20.26) What holds feathers back for good (half-feathers): drowned lungs ({@code Scars}). */
 	private static final List<ToIntFunction<ServerPlayer>> PENALTIES = new ArrayList<>();
+	/** What each of {@link #PENALTIES} is, for the HUD ({@link #HEAT}, {@link #WATER}, {@link #HUNGER}). */
+	private static final List<Integer> CAUSES = new ArrayList<>();
 
 	/** Server: a player's feathers. */
 	private static final class State {
@@ -94,7 +116,15 @@ public final class Feathers {
 		/** Part of a feather regrown so far; below zero, part of one worn away ({@link #drain}). */
 		float growth;
 		/** The last cap and bonus cap worked out (for clamping between ticks). */
-		int cap = MAX, bonusCap, weight;
+		int cap = MAX, bonusCap, max = MAX;
+		/** Held back, by what does it. */
+		int heat, water, hunger;
+		/** Sprinted down to the floor: no sprinting till there's a little more. */
+		boolean shortOfBreath;
+		/** Already slowed and told for running dry this time. */
+		boolean winded;
+		/** The last tick Kitchen kept the breath ({@link #breathe}), the last tick it was spent sprinting, and concentrating until. */
+		long breathAt = Long.MIN_VALUE / 2, sprintAt = Long.MIN_VALUE / 2, concentrateUntil = Long.MIN_VALUE / 2;
 		boolean cold;
 		/** Exhausted, and the weapon not yet knocked from the hand for it ({@link #spent}). */
 		boolean loose;
@@ -111,9 +141,10 @@ public final class Feathers {
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> STATES.clear());
 	}
 
-	/** (0.20.26) Holds back {@code penalty} (half-feathers) of each player's row, as armour weight does. */
-	public static void addPenalty(ToIntFunction<ServerPlayer> penalty) {
+	/** Holds back {@code penalty} of each player's row; {@code cause} is how the bar shows it. */
+	public static void addPenalty(int cause, ToIntFunction<ServerPlayer> penalty) {
 		PENALTIES.add(penalty);
+		CAUSES.add(cause);
 	}
 
 	/** Gives players golden feathers on top of their row: {@code bonus} says how many (half-feathers) for each player. */
@@ -123,10 +154,14 @@ public final class Feathers {
 
 	// ---- reading (both sides) ---------------------------------------------------------------------------------------
 
-	/** Feathers, cap, bonus, bonus cap, strain and weight, and the flags, in one long (8 bits each, flags above). */
+	/**
+	 * Feathers, cap, bonus, bonus cap, strain and a whole row in one long (8 bits each); above them the flags (3 bits) and
+	 * what heat (4 bits), drowned lungs (4) and hunger (5) hold back.
+	 */
 	static long pack(State s) {
 		return (long)(s.feathers & 0xFF) | (long)(s.cap & 0xFF) << 8 | (long)(s.bonus & 0xFF) << 16 | (long)(s.bonusCap & 0xFF) << 24
-			| (long)(s.strain & 0xFF) << 32 | (long)(s.weight & 0xFF) << 40 | (s.exhausted ? 1L << 48 : 0L) | (s.cold ? 1L << 49 : 0L);
+			| (long)(s.strain & 0xFF) << 32 | (long)(s.max & 0xFF) << 40 | (s.exhausted ? 1L << 48 : 0L) | (s.cold ? 1L << 49 : 0L)
+			| (s.shortOfBreath ? 1L << 50 : 0L) | (long)Math.min(15, s.heat) << 51 | (long)Math.min(15, s.water) << 55 | (long)Math.min(31, s.hunger) << 59;
 	}
 
 	private static int field(long packed, int index) {
@@ -137,17 +172,19 @@ public final class Feathers {
 	public static View view(Player player) {
 		Long packed = player.getAttached(STATE);
 		if (packed == null) {
-			return new View(MAX, MAX, 0, 0, 0, 0, false, false);
+			return new View(MAX, MAX, 0, 0, 0, MAX, false, false, false, 0, 0, 0);
 		}
 		long p = packed;
-		return new View(field(p, 0), field(p, 1), field(p, 2), field(p, 3), field(p, 4), field(p, 5), (p & 1L << 48) != 0, (p & 1L << 49) != 0);
+		return new View(field(p, 0), field(p, 1), field(p, 2), field(p, 3), field(p, 4), field(p, 5), (p & 1L << 48) != 0, (p & 1L << 49) != 0,
+			(p & 1L << 50) != 0, (int)(p >>> 51 & 15), (int)(p >>> 55 & 15), (int)(p >>> 59 & 31));
 	}
 
 	/**
-	 * A player's feathers: {@code feathers} of {@code cap} in the row (the rest of {@link #MAX} is held back:
-	 * {@code weight} by armour, the remainder by heat), {@code bonus} golden of {@code bonusCap}, {@code strain} red.
+	 * A player's feathers: {@code feathers} of {@code cap} in the row (the rest of {@code max} is held back, by
+	 * {@code heat}, {@code water} and {@code hunger}), {@code bonus} golden of {@code bonusCap}, {@code strain} red.
 	 */
-	public record View(int feathers, int cap, int bonus, int bonusCap, int strain, int weight, boolean exhausted, boolean cold) {
+	public record View(int feathers, int cap, int bonus, int bonusCap, int strain, int max, boolean exhausted, boolean cold,
+		boolean shortOfBreath, int heat, int water, int hunger) {
 		/** How much can still be spent, strain included. */
 		public int spendable() {
 			return exhausted ? 0 : bonus + feathers + Math.max(0, STRAIN_MAX - strain);
@@ -185,6 +222,110 @@ public final class Feathers {
 		s.growth = 0.0F;
 		sync(player, s);
 		return true;
+	}
+
+	// ---- breath (Jaymo's Kitchen's sprint stamina, by reflection) ----------------------------------------------------
+
+	/** Whether {@code player} has run dry. Both sides. */
+	public static boolean exhausted(Player player) {
+		return view(player).exhausted();
+	}
+
+	/** Whether {@code player} may not sprint: run dry, or down to what's kept for a dodge. Both sides. */
+	public static boolean outOfBreath(Player player) {
+		View v = view(player);
+		return v.exhausted() || v.shortOfBreath();
+	}
+
+	/** Every tick while Kitchen's stamina rule is on: {@code sprinting} (and tiring of it), and whether adrenaline burns. */
+	public static void breathe(ServerPlayer player, boolean sprinting, boolean burning) {
+		State s = state(player);
+		long now = player.level().getGameTime();
+		s.breathAt = now;
+		if (s.exhausted || !sprinting && !burning) {
+			return;
+		}
+		s.pausedUntil = Math.max(s.pausedUntil, now + SPRINT_DELAY);
+		float cost = burning ? BURN : 0.0F;
+		if (sprinting) {
+			if (!burning && s.bonus + s.feathers <= sprintFloor(s)) {
+				s.shortOfBreath = true;
+				player.setSprinting(false);
+				sync(player, s);
+				return;
+			}
+			s.sprintAt = now;
+			cost += SPRINT_COST;
+		}
+		drain(player, cost);
+		if (burning && s.bonus + s.feathers <= 0 && !s.exhausted) {
+			// (the rush ends with the row: no red strain on adrenaline)
+			s.strain = STRAIN_MAX;
+			s.exhausted = true;
+			s.loose = true;
+			sync(player, s);
+		}
+	}
+
+	private static int sprintFloor(State s) {
+		return Math.min(SPRINT_FLOOR, (int)Math.ceil(s.cap * SPRINT_FLOOR_SHARE));
+	}
+
+	/** Whether {@code player} is spending the row on a sprint right now ({@link Exertion}: the regrowth is paused for it). */
+	static boolean sprintSpending(ServerPlayer player) {
+		State s = STATES.get(player.getUUID());
+		return s != null && player.level().getGameTime() - s.sprintAt <= 2L;
+	}
+
+	/** Adrenaline: the whole row back at once, and the strain and exhaustion gone. */
+	public static void fill(ServerPlayer player) {
+		State s = state(player);
+		s.strain = 0;
+		s.feathers = s.cap;
+		s.exhausted = s.loose = s.shortOfBreath = false;
+		s.growth = 0.0F;
+		sync(player, s);
+	}
+
+	/** A ki ward held by one with no ki of their own: the concentration drains the row slowly. False if they're spent. */
+	public static boolean concentrate(ServerPlayer player) {
+		if (!canSpendNow(player)) {
+			return false;
+		}
+		state(player).concentrateUntil = player.level().getGameTime() + CONCENTRATE_TICKS;
+		return true;
+	}
+
+	private static boolean canSpendNow(ServerPlayer player) {
+		State s = state(player);
+		return player.isCreative() || !s.exhausted && s.bonus + s.feathers + Math.max(0, STRAIN_MAX - s.strain) > 0;
+	}
+
+	// ---- Endurance (com.jaymoskingdoms.Stats, by reflection) ---------------------------------------------------------
+
+	private static final java.lang.reflect.@org.jspecify.annotations.Nullable Method ENDURANCE = endurance();
+
+	private static java.lang.reflect.@org.jspecify.annotations.Nullable Method endurance() {
+		if (!net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("jaymoskingdoms")) {
+			return null;
+		}
+		try {
+			return Class.forName("com.jaymoskingdoms.Stats").getMethod("stamina", Player.class);
+		} catch (ReflectiveOperationException | LinkageError e) {
+			return null;
+		}
+	}
+
+	/** A whole row for {@code player}: {@link #MAX}, and what their Endurance adds. */
+	private static int whole(ServerPlayer player) {
+		if (ENDURANCE == null) {
+			return MAX;
+		}
+		try {
+			return MAX + Math.clamp((Integer)ENDURANCE.invoke(null, player), 0, ENDURANCE_MAX);
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return MAX;
+		}
 	}
 
 	/** Takes {@code cost} from {@code s}: golden first, then the row, then strain; past the strain, exhausted (and the grip loose). */
@@ -292,13 +433,31 @@ public final class Feathers {
 
 	private static void update(ServerPlayer player, State s) {
 		ServerLevel level = player.level();
-		s.weight = Math.min(MAX, Math.round(player.getArmorValue() * ARMOR_WEIGHT));
+		long now = level.getGameTime();
+		s.max = whole(player);
 		int heat = Stacked.in(player, Level.NETHER) && !player.hasEffect(MobEffects.FIRE_RESISTANCE) ? NETHER_PENALTY : 0;
-		int held = 0;
-		for (ToIntFunction<ServerPlayer> penalty : PENALTIES) {
-			held += Math.max(0, penalty.applyAsInt(player));
+		int water = 0, hunger = now - s.breathAt <= 2L
+			? Math.round(s.max * Math.min(HUNGER_MOST, (20 - player.getFoodData().getFoodLevel()) / 20.0F)) : 0;
+		for (int i = 0; i < PENALTIES.size(); i++) {
+			int held = Math.max(0, PENALTIES.get(i).applyAsInt(player));
+			switch (CAUSES.get(i)) {
+				case HEAT -> heat += held;
+				case HUNGER -> hunger += held;
+				default -> water += held;
+			}
 		}
-		s.cap = Math.max(0, MAX - s.weight - heat - held);
+		// (never more held back than there is, so the bar's parts add up)
+		s.heat = Math.min(heat, s.max);
+		s.water = Math.min(water, s.max - s.heat);
+		s.hunger = Math.min(hunger, s.max - s.heat - s.water);
+		s.cap = s.max - s.heat - s.water - s.hunger;
+		if (s.shortOfBreath && (now - s.breathAt > 2L || s.bonus + s.feathers >= Math.min(s.cap, sprintFloor(s) + SPRINT_AGAIN) && s.cap > 0)) {
+			s.shortOfBreath = false;
+		}
+		if (s.exhausted && !s.winded) {
+			winded(player);
+		}
+		s.winded = s.exhausted;
 		int bonusCap = 0;
 		for (ToIntFunction<ServerPlayer> bonus : BONUSES) {
 			bonusCap += Math.max(0, bonus.applyAsInt(player));
@@ -319,7 +478,11 @@ public final class Feathers {
 		BlockPos feet = player.blockPosition();
 		s.cold = player.getTicksFrozen() > 0
 			|| level.getBiome(feet).value().getPrecipitationAt(feet, level.getSeaLevel()) == Biome.Precipitation.SNOW;
-		if (level.getGameTime() < s.pausedUntil) {
+		if (now < s.concentrateUntil) {
+			drain(player, CONCENTRATE_COST);
+			return;
+		}
+		if (now < s.pausedUntil) {
 			return;
 		}
 		float rate = 1.0F / REGEN_TICKS;
@@ -341,6 +504,19 @@ public final class Feathers {
 			s.growth -= whole;
 			grow(s, whole);
 		}
+	}
+
+	/** Run dry: slowed, the sprint stopped, a gasp. */
+	private static void winded(ServerPlayer player) {
+		if (player.isCreative() || player.isSpectator()) {
+			return;
+		}
+		player.setSprinting(false);
+		player.addEffect(new net.minecraft.world.effect.MobEffectInstance(MobEffects.SLOWNESS, WINDED_TICKS, 0, false, false, true));
+		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), net.minecraft.sounds.SoundEvents.PLAYER_BREATH,
+			net.minecraft.sounds.SoundSource.PLAYERS, 0.8F, 0.9F);
+		player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.jaymospowers.stamina.winded")
+			.withStyle(net.minecraft.ChatFormatting.GRAY));
 	}
 
 	private static void sync(ServerPlayer player, State s) {

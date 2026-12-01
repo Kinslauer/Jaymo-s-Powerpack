@@ -40,7 +40,9 @@ import org.jspecify.annotations.Nullable;
  * <ul>
  * <li><b>Freeing them.</b> Use held on them (not sneaking, which lifts them) with a blade, an axe or shears cuts the
  * knots ({@link #CUT_TICKS}); with an empty hand you untie them, slower ({@link #UNTIE_TICKS}). That's how a captive
- * held by outlaws is freed ({@link QuestJobs}, {@link Quest#HOSTAGE}), or a friend someone tied up.</li>
+ * held by outlaws is freed ({@link QuestJobs}, {@link Quest#HOSTAGE}), or a friend someone tied up. Andy (2026-11-29, a
+ * hogtied player lifted): "you should be able to cut them out, it should activate as soon as you lift them": with them
+ * in your arms, right-click held with a blade cuts them free there ({@link #cutInArms}), and lifting them says so.</li>
  * <li><b>The wanted.</b> Someone with a bounty on them, or a criminal a board's capture job wants alive
  * ({@link Quest#CAPTURE}), lying tied: use them with an empty hand and they talk, and what they offer is in their
  * temperament (one offer each, once): the kindhearted ask to make amends, the cheerful to be let off and owe you, the
@@ -86,6 +88,8 @@ final class Captures {
 	private static final Map<UUID, Cutting> CUTTING = new HashMap<>();
 	/** When each player last used a tied body (game time): a fresh click talks, a held one goes on cutting. */
 	private static final Map<UUID, Long> LAST_USE = new HashMap<>();
+	/** Carriers who just cut someone free in their arms → the last beat of that hold (game time): it isn't a setting down too. */
+	private static final Map<UUID, Long> CUT_IN_ARMS = new HashMap<>();
 	/** Fair fights under way: the captive, the one they fight; townspeople's next swing. */
 	private record Duel(ServerLevel level, UUID player) {
 	}
@@ -108,10 +112,19 @@ final class Captures {
 				talk(player.level(), player, body);
 				return false;
 			});
+		// (Andy, 2026-11-29) a tied body in your arms: right-click held with a blade cuts them free, and lifting them says so
+		PowersCompat.carryHeldUse(Captures::cutInArms);
+		PowersCompat.listen("com.jaymospowers.core.Carry", "PICKED_UP_LISTENERS", (ServerPlayer carrier, Entity carried) -> {
+			if (carried instanceof LivingEntity body && freeable(carrier, body)) {
+				carrier.sendOverlayMessage(Component.translatable("captive.jaymoskingdoms.cut_in_arms", Component.keybind("key.use"),
+					body.getDisplayName()));
+			}
+		});
 		ServerTickEvents.END_SERVER_TICK.register(Captures::duels);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			CUTTING.clear();
 			LAST_USE.clear();
+			CUT_IN_ARMS.clear();
 			DUELS.clear();
 			SWINGS.clear();
 		});
@@ -200,6 +213,30 @@ final class Captures {
 		p.sendOverlayMessage(Component.translatable(blade ? "captive.jaymoskingdoms.cut" : "captive.jaymoskingdoms.untied", body.getDisplayName()).withStyle(ChatFormatting.GOLD));
 		QuestJobs.freed(server, p, body);
 		return false;
+	}
+
+	/**
+	 * One beat of right-click held by {@code carrier} with {@code carried} in their arms (Powers' {@code Carry.HELD_USES}): a
+	 * tied body and a blade in the main hand, and it's a beat of cutting them free (the same bar and time as on the ground).
+	 * The rest of the hold that freed them is kept too, so it doesn't go on to set them down. False: not this one's to take.
+	 */
+	private static boolean cutInArms(ServerPlayer carrier, Entity carried) {
+		long now = carrier.level().getGameTime();
+		Long done = CUT_IN_ARMS.get(carrier.getUUID());
+		if (done != null) {
+			if (now - done <= GAP) {
+				CUT_IN_ARMS.put(carrier.getUUID(), now);
+				return true;
+			}
+			CUT_IN_ARMS.remove(carrier.getUUID());
+		}
+		if (!(carried instanceof LivingEntity body) || !freeable(carrier, body) || !Nets.blade(carrier.getMainHandItem())) {
+			return false;
+		}
+		if (!freeing(carrier.level(), carrier, body, true)) {
+			CUT_IN_ARMS.put(carrier.getUUID(), now);
+		}
+		return true;
 	}
 
 	/** Whether {@code body} lies hogtied and can be freed by {@code player} from the body menu (the wanted are talked to instead). */

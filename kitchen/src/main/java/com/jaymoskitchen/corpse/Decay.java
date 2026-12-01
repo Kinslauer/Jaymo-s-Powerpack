@@ -3,10 +3,10 @@ package com.jaymoskitchen.corpse;
 import net.minecraft.util.Mth;
 
 /**
- * How a body weathers while it lies ({@link Wear}), worked out on the server a few times a second. Fire blackens it in
- * stages and, near the end of a long burn, leaves bare bone before the ash ({@link CorpseEntity#burnEnd}). Rot, over the
- * time it has before it rots away (or, for the dead that get up, before they do): the joints lock (rigor), the body goes
- * grey, patches darken, the patches fall away to bone (outer flesh first), and it sinks slowly into the ground.
+ * How a body weathers while it lies ({@link Wear}), worked out on the server a few times a second. Fire blackens and
+ * then greys it to ash while flattening it, leaving a flat ashen body at {@link CorpseEntity#burnEnd}. Rot, over the time
+ * it has before it rots away (or, for the dead that get up, before they do): the joints lock (rigor), the body goes grey,
+ * patches darken, the patches fall away to bone (outer flesh first), and it sinks slowly into the ground.
  */
 final class Decay {
 	/** How often (ticks) a body's wear is worked out. */
@@ -16,8 +16,8 @@ final class Decay {
 		SINK_FROM = 0.6F, SINK_TO = 1.0F;
 	/** The dead that get up never rot to bone, only this share of the way. */
 	static final float RISER_SHARE = 0.75F;
-	/** Shares of a burn at which the char finishes and the bone begins. */
-	static final float CHAR_TO = 0.6F, BONE_FROM = 0.75F;
+	/** Shares of a burn at which the char finishes, the ash-grey wash starts, and flattening starts. */
+	static final float CHAR_TO = 0.6F, ASHEN_FROM = 0.62F, SHRINK_FROM = 0.3F;
 
 	private Decay() {
 	}
@@ -28,6 +28,11 @@ final class Decay {
 			return 0;
 		}
 		return Math.min(Wear.LEVELS, 1 + (int) (Mth.clamp((at - from) / (to - from), 0.0F, 1.0F) * (Wear.LEVELS - 0.001F)));
+	}
+
+	/** How far to flatten a body at this share of its burn. */
+	static float shrink(float burn) {
+		return Mth.clamp((burn - SHRINK_FROM) / (1.0F - SHRINK_FROM), 0.0F, 1.0F);
 	}
 
 	/** Works out {@code corpse}'s wear from its age and its burn, and stiffens its joints; sets it if it changed. */
@@ -43,9 +48,11 @@ final class Decay {
 		float rot = limit <= 0 ? 0.0F : Math.min(1.0F, corpse.age() / (float) limit) * (corpse.rises() ? RISER_SHARE : 1.0F);
 		float burn = corpse.burnTicks() <= 0 ? 0.0F : Math.min(1.0F, corpse.burnTicks() / (float) corpse.burnEnd());
 		int charred = level(burn, 0.0F, CHAR_TO);
-		int bare = Math.max(level(rot, BARE_FROM, BARE_TO), level(burn, BONE_FROM, 1.0F));
-		int dark = Math.max(level(rot, DARK_FROM, DARK_TO), bare > 0 ? Wear.LEVELS : 0);
-		int grey = level(rot, GREY_FROM, GREY_TO);
+		// fire leaves ash-grey skin, not the bare-bone stage that belongs to rot
+		int bare = level(rot, BARE_FROM, BARE_TO);
+		int dark = level(rot, DARK_FROM, DARK_TO);
+		int grey = Math.max(level(rot, GREY_FROM, GREY_TO), level(burn, ASHEN_FROM, 1.0F));
+		corpse.setBurnShrink(shrink(burn));
 		int sink = (int) (Mth.clamp((rot - SINK_FROM) / (SINK_TO - SINK_FROM), 0.0F, 1.0F) * Wear.SINK_PERCENT);
 		// (never less than it was: a fire put out leaves the char, and the burnt stay burnt)
 		int now = wear;

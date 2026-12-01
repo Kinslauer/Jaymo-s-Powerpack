@@ -98,6 +98,10 @@ abstract class McaAnswersMixin {
 			// (0.7.361) only one who's told you their tale, once you have Valor of your own
 			cir.getReturnValue().remove(com.jaymoskingdoms.ValorFolk.SPAR);
 		}
+		if ("main".equals(name) && !com.jaymoskingdoms.BloodAsk.canAsk(player, villager)) {
+			// (Night's Blood) only a vampire, with a villager who knows or half-knows what they are
+			cir.getReturnValue().remove(com.jaymoskingdoms.BloodAsk.ANSWER);
+		}
 		if ("main".equals(name) && !GiftTales.canAsk(player, villager)) {
 			// (0.7.227) only a gift you've seen at work, and only until they've told you
 			cir.getReturnValue().remove(GiftTales.ANSWER);
@@ -125,6 +129,10 @@ abstract class McaAnswersMixin {
 		if ("main".equals(name) && !com.jaymoskingdoms.Mourning.canAsk(villager)) {
 			// (Andy, 2026-11-12) only one who buried a companion speaks of their old adventures
 			cir.getReturnValue().remove(com.jaymoskingdoms.Mourning.ANSWER);
+		}
+		if ("main".equals(name) && !com.jaymoskingdoms.OldBlood.canAsk(player, villager)) {
+			// (Night's Blood) only the Elder, and only to one who has seen enough of the other side
+			cir.getReturnValue().remove(com.jaymoskingdoms.OldBlood.ANSWER);
 		}
 		if ("main".equals(name) && !com.jaymoskingdoms.Accusations.canAccuse(player, villager)) {
 			// (0.7.332) only a priest, with someone here to accuse
@@ -208,6 +216,14 @@ abstract class McaAnswersMixin {
 			}
 			if (!com.jaymoskingdoms.Tribes.takesTribute(player, villager)) {
 				cir.getReturnValue().remove(com.jaymoskingdoms.Pedlars.TRIBUTE_ANSWER);
+			}
+		}
+		if ("main".equals(name)) {
+			// the Elder's offer to one of the Nightborn: only its two answers; otherwise never them
+			if (com.jaymoskingdoms.NightbornBlood.offering(player, villager)) {
+				cir.getReturnValue().removeIf(answer -> !com.jaymoskingdoms.NightbornBlood.ANSWERS.contains(answer));
+			} else {
+				cir.getReturnValue().removeAll(com.jaymoskingdoms.NightbornBlood.ANSWERS);
 			}
 		}
 		if ("main".equals(name)) {

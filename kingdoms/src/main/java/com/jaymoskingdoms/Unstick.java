@@ -16,7 +16,8 @@ import org.jspecify.annotations.Nullable;
  * itself loose: first a hop toward its next step (a slab, a carpet, a fence post's corner), then a step back to the
  * middle of its block and a fresh path, and at last the walk is dropped so its AI picks something else. Our own folk,
  * out of a fight, turn up where they were going in a puff instead, as builders always have. One swimming against a bank
- * its path climbs is heaved up onto it ({@link #WADE_HEAVE}).
+ * its path climbs is heaved up onto it ({@link #WADE_HEAVE}). A villager or one of our folk whose fresh path still can't
+ * get there brushes aside the wild leaves and cobwebs where it gives out ({@link Overgrowth#pushThrough}).
  *
  * <p>Vanilla's own check can't see this: it resets every time a goal asks for the path again, and chasing or
  * wandering goals ask every few ticks, so a mob snagged on a corner stays snagged.
@@ -47,6 +48,7 @@ public final class Unstick {
 	public static final class State {
 		@Nullable Vec3 from;
 		int still;
+		final WayClear.State way = new WayClear.State();
 
 		void reset() {
 			this.from = null;
@@ -55,6 +57,13 @@ public final class Unstick {
 	}
 
 	private Unstick() {
+	}
+
+	/** From the start of {@link PathNavigation#tick}, path walked out or not: one that gives out short of its end is opened on ({@link WayClear}). */
+	public static void shortOf(Mob mob, PathNavigation nav, State s, double speed, int reach) {
+		if ((mob instanceof Villager || mob instanceof Folk) && mob.level() instanceof ServerLevel level) {
+			WayClear.tick(level, mob, nav, s.way, speed, reach);
+		}
 	}
 
 	/** From the end of {@link PathNavigation#tick}. */
@@ -80,6 +89,10 @@ public final class Unstick {
 			return;
 		}
 		s.still++;
+		if (s.still % HOP_TICKS == 0 && s.still <= GIVE_UP_TICKS) {
+			// (someone standing in the way, a rider in a doorway: asked to move, and they do: MakeWay)
+			MakeWay.stalled(level, mob, nav.getPath());
+		}
 		if (mob instanceof Folk folk && s.still >= PUFF_TICKS && puff(level, folk, target)) {
 			s.reset();
 			return;
@@ -89,7 +102,13 @@ public final class Unstick {
 				push(mob, Vec3.atBottomCenterOf(mob.blockPosition()).subtract(here), CENTRE_PUSH, false);
 			}
 			nav.stop();
-			nav.moveTo(nav.createPath(target, reach), speed);
+			Path fresh = nav.createPath(target, reach);
+			// (a villager or one of our folk with no way through wild leaves or cobwebs brushes them aside: Overgrowth)
+			if ((fresh == null || !fresh.canReach()) && (mob instanceof Villager || mob instanceof Folk)
+				&& Overgrowth.pushThrough(level, mob, fresh)) {
+				fresh = nav.createPath(target, reach);
+			}
+			nav.moveTo(fresh, speed);
 			return;
 		}
 		if (s.still >= GIVE_UP_TICKS && !(mob instanceof Folk)) {
@@ -191,6 +210,7 @@ public final class Unstick {
 	private static final java.util.Map<java.util.UUID, Still> STILLS = new java.util.HashMap<>();
 
 	public static void register() {
+		WayClear.register();
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(Unstick::watch);
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> STILLS.clear());
 	}
@@ -300,6 +320,10 @@ public final class Unstick {
 				door.setOpen(v, level, state, p.immutable(), true);
 				why += ", opened a door";
 			}
+		}
+		// (wild leaves or cobwebs round it, grown into a house or an alley: brushed aside, Overgrowth)
+		if (Overgrowth.brushAround(level, at)) {
+			why += ", pushed through the overgrowth";
 		}
 		// (boxed in, as ShutIn reckons it: no way even to the open ground nearby; out there in a puff, and on from there)
 		Path out = open == null ? null : v.getNavigation().createPath(open, 1);

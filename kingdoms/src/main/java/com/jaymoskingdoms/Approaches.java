@@ -270,7 +270,8 @@ public final class Approaches {
 		() -> Items.CAKE);
 
 	/** Food nobody hands over to the hungry (it's bad for them, or too dear). */
-	private static final Set<Item> NOT_FOOD = Set.of(Items.ROTTEN_FLESH, Items.SPIDER_EYE, Items.POISONOUS_POTATO, Items.PUFFERFISH, Items.CHORUS_FRUIT,
+	/** Food nobody would hand over or take as a meal (spoiled, poisonous, too precious). */
+	static final Set<Item> NOT_FOOD = Set.of(Items.ROTTEN_FLESH, Items.SPIDER_EYE, Items.POISONOUS_POTATO, Items.PUFFERFISH, Items.CHORUS_FRUIT,
 		Items.GOLDEN_APPLE, Items.ENCHANTED_GOLDEN_APPLE, Items.GOLDEN_CARROT, Items.SUSPICIOUS_STEW);
 
 	private Approaches() {
@@ -632,7 +633,7 @@ public final class Approaches {
 	private static int @Nullable [] pick(ServerLevel level, Mob mob, Faction f, ServerPlayer player, long now, RandomSource random, int only) {
 		MinecraftServer server = level.getServer();
 		int rep = Reputation.get(player, f.id());
-		if (rep <= Reputation.HOSTILE || Theft.wanted(player, f.id())) {
+		if (rep <= Reputation.HOSTILE || Theft.wanted(player, f.id()) || RunForHelp.upset(mob, player)) {
 			// (they hate you, or their guards are after you: nobody stops for a chat)
 			return null;
 		}
@@ -1006,6 +1007,10 @@ public final class Approaches {
 					said = NightGifts.gossip(level, player);
 				}
 				if (said == null) {
+					// (Night's Blood) half-heard tales of the old blood, never more than a hint
+					said = OldBlood.gossip(level, a.mob);
+				}
+				if (said == null) {
 					// the horn nobody was blowing (the Reaper's host), never more than a hint
 					said = ReapedHost.gossip(level, a.mob.blockPosition());
 				}
@@ -1079,7 +1084,7 @@ public final class Approaches {
 	}
 
 	private static Component goblin(Approach a, Component words) {
-		return words != null && Dialects.goblin(a.mob) ? Dialects.broken(words) : words;
+		return words != null ? Dialects.voiced(a.mob, words) : null;
 	}
 
 	// ---- (0.6.2) begging their pardon --------------------------------------------------------------------------------
@@ -1199,10 +1204,6 @@ public final class Approaches {
 			// a short menu of a feature (talking people round, a night out, lessons, papers)
 			return;
 		}
-		if (com.jaymoskingdoms.nightforms.NightForms.answer(player, answer)) {
-			// a vampire's shape menu
-			return;
-		}
 		if (Talks.answer(player, answer)) {
 			// (0.7.523) a talk that matters: their answer to your reply
 			return;
@@ -1316,8 +1317,9 @@ public final class Approaches {
 					}
 				} else {
 					Reputation.change(player, f, THREATEN_REP);
-					reply(level, a, k + "threatened", Speech.RED);
-					flee(a.mob, player);
+					// (a guard doesn't call for guards: RunForHelp)
+					reply(level, a, k + (Downed.isGuard(a.mob) ? "threatened_guard" : "threatened"), Speech.RED);
+					RunForHelp.threatened(level, a.mob, player);
 				}
 			}
 			case HALT -> {
@@ -1352,11 +1354,11 @@ public final class Approaches {
 			case HUNGRY -> {
 				ItemStack food = food(player);
 				if (option == 0 && !food.isEmpty()) {
+					// (Andy, 2026-11-26: "they should [eat] after receiving your items") they eat it there and then
+					HandedFood.eat(a.mob, food);
 					food.shrink(1);
 					McaCompat.hearts(a.mob, player, FED_HEARTS);
 					Reputation.change(player, f, FED_REP);
-					a.mob.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
-					level.playSound(null, a.mob.getX(), a.mob.getY(), a.mob.getZ(), SoundEvents.GENERIC_EAT.value(), SoundSource.NEUTRAL, 0.8F, 1.0F);
 					reply(level, a, k + "fed", Speech.GOLD);
 				} else {
 					reply(level, a, k + "refused", Speech.WHITE);
@@ -1681,17 +1683,6 @@ public final class Approaches {
 				}
 			}
 			default -> reply(level, a, a.mob.isBaby() ? "talk.jaymoskingdoms.child.ignored" : "talk.jaymoskingdoms.ignored", Speech.WHITE);
-		}
-	}
-
-	/** {@code mob} runs off away from {@code player} (a scared accuser). */
-	private static void flee(Mob mob, ServerPlayer player) {
-		Vec3 away = mob.position().subtract(player.position()).normalize().scale(10.0).add(mob.position());
-		BlockPos to = BlockPos.containing(away);
-		if (mob instanceof Villager v) {
-			BehaviorUtils.setWalkAndLookTargetMemories(v, to, 0.75F, 1);
-		} else {
-			mob.getNavigation().moveTo(to.getX() + 0.5, to.getY(), to.getZ() + 0.5, 1.2);
 		}
 	}
 

@@ -43,7 +43,7 @@ public final class GroundSticks {
 	public static Block LOOSE_STICKS;
 	/** A full stick pile in a full ring of rocks (FirepitBlock). */
 	public static Block FIREPIT;
-	/** Nine firepits in a 3x3: the centre (BonfireBlock) and its eight ring blocks (BonfireEdgeBlock). */
+	/** Logs and rock piles laid in a 3x3: the centre (BonfireBlock) and its eight ring blocks (BonfireEdgeBlock). */
 	public static Block BONFIRE;
 	public static Block BONFIRE_EDGE;
 

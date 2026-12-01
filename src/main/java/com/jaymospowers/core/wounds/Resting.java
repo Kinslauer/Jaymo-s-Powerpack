@@ -158,8 +158,8 @@ public final class Resting {
 				return false;
 			}
 		}
-		if (com.jaymospowers.core.blood.BleedOut.left(player) <= 0.01F) {
-			// bled dry: a fire can't put the blood back
+		if (BleedComa.holds(player)) {
+			// bled dry: a fire can't put the blood back ({@link BleedComa})
 			return false;
 		}
 		long lain = now - since[0];

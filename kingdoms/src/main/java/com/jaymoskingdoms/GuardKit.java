@@ -130,7 +130,8 @@ public final class GuardKit {
 	private static final ArmorType[] TYPES = {ArmorType.HELMET, ArmorType.CHESTPLATE, ArmorType.LEGGINGS, ArmorType.BOOTS};
 	private static final int MAINHAND = 4, OFFHAND = 5, HARNESS = 6, SIZE = HARNESS + Harness.SLOTS;
 
-	private static final Predicate<ItemStack> IRON = s -> s.is(Items.IRON_INGOT) || s.is(Armory.STEEL_INGOTS), COPPER = s -> s.is(Items.COPPER_INGOT),
+	// (steel pays only for steel, a steel realm's: SteelRealms)
+	private static final Predicate<ItemStack> IRON = s -> s.is(Items.IRON_INGOT), STEEL = s -> s.is(Armory.STEEL_INGOTS), COPPER = s -> s.is(Items.COPPER_INGOT),
 		LEATHER = s -> s.is(Items.LEATHER), WOOL = s -> s.is(ItemTags.WOOL);
 
 	/** What a guard was issued (by place), for which settlement, as who, and when he was last looked over. */
@@ -167,7 +168,7 @@ public final class GuardKit {
 
 	/** One guard's settlement, as his kit is chosen for it. */
 	private record Ctx(ServerLevel level, Faction f, int who, Climate land, int kind, boolean templar, boolean grim, GreatWars.@Nullable Creed creed,
-		boolean ironRich, int field, long hash, int helmCut, @Nullable String tag, String finish, int lean) {
+		boolean ironRich, int field, long hash, int helmCut, @Nullable String tag, String finish, int lean, boolean steel) {
 		boolean is(int mask) {
 			return (this.who & mask) != 0;
 		}
@@ -268,9 +269,10 @@ public final class GuardKit {
 
 	private static @Nullable Ctx ctx(ServerLevel level, Mob m, Faction f) {
 		int who = who(m, f);
-		if (who == 0) {
-			return null;
-		}
+		return who == 0 ? null : ctx(level, m, f, who);
+	}
+
+	private static Ctx ctx(ServerLevel level, LivingEntity m, Faction f, int who) {
 		MinecraftServer server = level.getServer();
 		boolean realm = f.type().isRealm();
 		int kind = f.type() == FactionType.KINGDOM ? KINGDOM : f.type() == FactionType.FIEFDOM ? FIEF : Havens.is(server, f) ? HAVEN : VILLAGE;
@@ -280,11 +282,12 @@ public final class GuardKit {
 		h = (h ^ h >>> 31) * 0xBF58476D1CE4E5B9L;
 		return new Ctx(level, f, who, land, kind, realm && FrontierWear.templar(server, f), hold != null && hold.isGrim(),
 			realm ? GreatWars.creed(server, f) : null, IronVeins.near(level, f), Outfits.rgb(Outfits.heraldry(f, server).field()), h ^ h >>> 29, Math.floorMod(m.getUUID().hashCode(), 3),
-			realm ? HeraldryWear.realmTag(server, f) : null, realm ? HeraldryWear.knightFinish(server, f, land) : "", lean(who, land, m));
+			realm ? HeraldryWear.realmTag(server, f) : null, realm ? HeraldryWear.knightFinish(server, f, land) : "", lean(who, land, m),
+			SteelRealms.steel(server, f));
 	}
 
 	/** {@code m}'s lean in {@code land}: its land's ({@link #WARM} light, {@link #COLD} heavy), or now and then the other. */
-	private static int lean(int who, Climate land, Mob m) {
+	private static int lean(int who, Climate land, LivingEntity m) {
 		boolean warm = WARM.contains(land);
 		if (!warm && !COLD.contains(land)) {
 			return EVEN;
@@ -293,6 +296,35 @@ public final class GuardKit {
 		float roll = Math.floorMod(h ^ h >>> 32, 1000L) / 1000.0F;
 		float against = warm ? ((who & (SOL | KN)) != 0 ? SOUTH_LEGION : AGAINST) : (who & ARCH) != 0 ? NORTH_ARCHER : AGAINST;
 		return (roll < against) == warm ? HEAVY : LIGHT;
+	}
+
+	/**
+	 * What {@code f} issues {@code player}, newly sworn to it: what it could pay to put on a guard of its own as {@code who}
+	 * (it pays nothing for this), and never less than mail (an archer's leather) with the realm's own trim. {@code who} 0,
+	 * one who goes in robes: only the realm's tabard and hood. Armour first, then the harness.
+	 */
+	static List<ItemStack> recruit(ServerLevel level, LivingEntity player, Faction f, int who) {
+		Ctx c = ctx(level, player, f, who == 0 ? MIL : who);
+		Item[] mail = {Items.IRON_HELMET, Items.CHAINMAIL_CHESTPLATE, Items.CHAINMAIL_LEGGINGS, Items.CHAINMAIL_BOOTS};
+		List<ItemStack> out = new ArrayList<>();
+		preview(true);
+		try {
+			for (int i = 0; i < ARMOUR.length && who != 0; i++) {
+				ItemStack floor = c.is(ARCH) ? leather(c, i, ItemStack.EMPTY) : new ItemStack(mail[i]);
+				ItemStack piece = choose(c, armour(c, i, ItemStack.EMPTY), ItemStack.EMPTY, ItemStack.EMPTY, null, floor);
+				piece = marked(c, worth(piece, ARMOUR[i]) < worth(floor, ARMOUR[i]) ? floor : piece);
+				out.add(i == 0 ? HeraldryWear.ungilded(piece) : piece);
+			}
+			for (Harness.Slot slot : Harness.Slot.values()) {
+				if (who != 0 || slot == Harness.Slot.OVER || slot == Harness.Slot.HOOD) {
+					out.add(choose(c, harness(c, slot), ItemStack.EMPTY, ItemStack.EMPTY, null, cloth(c, slot)));
+				}
+			}
+		} finally {
+			preview(false);
+		}
+		out.removeIf(ItemStack::isEmpty);
+		return out;
 	}
 
 	// ---- putting it on -------------------------------------------------------------------------------------------------
@@ -445,6 +477,9 @@ public final class GuardKit {
 	private static void sweep(ServerLevel level) {
 		long now = level.getGameTime();
 		for (ServerPlayer player : level.players()) {
+			for (Villager v : level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(SWEEP_RANGE), v -> v.hasAttached(KIT))) {
+				civil(level, v);
+			}
 			for (Worker w : Workers.near(level, player.getBoundingBox().inflate(SWEEP_RANGE), x -> x.role() == Folk.GUARD || x.role() == Folk.ARCHER)) {
 				PathfinderMob m = w.mob();
 				ungild(m);
@@ -465,6 +500,40 @@ public final class GuardKit {
 				}
 			}
 		}
+	}
+
+	/**
+	 * Andy (2026-12-01): "non guards should not have that kind of armor. at the most civillians can keep mail, and wear
+	 * whatever thye come across". One who was a guard and isn't any more gives back what they were issued, but for mail:
+	 * only the kit's own pieces, so what they found or were given stays on them.
+	 */
+	private static void civil(ServerLevel level, Villager v) {
+		Kit kit = v.getAttached(KIT);
+		if (kit == null || role(v) >= 0 || v instanceof Worker w && w.role() >= 0 || v.hasAttached(Ranks.RANK) || Crewmen.tagged(v) || v.getTarget() != null) {
+			return;
+		}
+		Faction f = Factions.get(level.getServer(), kit.realm());
+		for (int i = 0; i < ARMOUR.length; i++) {
+			ItemStack worn = v.getItemBySlot(ARMOUR[i]), issued = kit.piece(i);
+			if (!issued.isEmpty() && worn.is(issued.getItem()) && !mail(worn)) {
+				v.setItemSlot(ARMOUR[i], ItemStack.EMPTY);
+				if (f != null && !f.fallen()) {
+					Storage.put(level, f, worn.copy());
+				}
+			}
+		}
+		for (Harness.Slot slot : Harness.Slot.values()) {
+			ItemStack worn = Harness.get(v, slot), issued = kit.piece(HARNESS + slot.ordinal());
+			if (!issued.isEmpty() && worn.is(issued.getItem()) && !mail(worn)) {
+				Harness.set(v, slot, ItemStack.EMPTY);
+			}
+		}
+		v.removeAttached(KIT);
+	}
+
+	private static boolean mail(ItemStack stack) {
+		String path = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
+		return path.contains("chainmail") || path.startsWith("mail_") || path.endsWith("_mail");
 	}
 
 	/**
@@ -743,20 +812,29 @@ public final class GuardKit {
 		// whole sets: the Templars', the gunners' harness, the land's champions', the villages' settler gear
 		// (Andy: "only melee guards should get this plate, its too heavy for gunners or archers")
 		if (c.is(SOL | KN | VET | LEAD) && c.templar()) {
-			if (c.grim()) {
-				add(out, FrontierArmour.stack("templar_steel", type), IRON, INGOTS[i], FrontierWear.TEMPLAR_PRICE[i] + STEEL_EXTRA);
+			if (c.grim() && c.steel()) {
+				add(out, FrontierArmour.stack("templar_steel", type), STEEL, INGOTS[i], FrontierWear.TEMPLAR_PRICE[i] + STEEL_EXTRA);
 			}
 			add(out, FrontierArmour.stack("templar", type), IRON, INGOTS[i], FrontierWear.TEMPLAR_PRICE[i]);
 		}
 		// (a Templar realm's gunner may wear its tassets and sabatons, never its surcoat or great helm)
 		if (c.is(GUN) && c.templar() && i >= 2) {
-			if (c.grim()) {
-				add(out, FrontierArmour.stack("templar_steel", type), IRON, INGOTS[i], FrontierWear.TEMPLAR_PRICE[i] + STEEL_EXTRA);
+			if (c.grim() && c.steel()) {
+				add(out, FrontierArmour.stack("templar_steel", type), STEEL, INGOTS[i], FrontierWear.TEMPLAR_PRICE[i] + STEEL_EXTRA);
 			}
 			add(out, FrontierArmour.stack("templar", type), IRON, INGOTS[i], FrontierWear.TEMPLAR_PRICE[i]);
 		}
+		// (Andy: steel "only the absolute richest and warmongers": SteelRealms) a steel realm's plate for its ranks
+		if (c.steel() && !c.templar() && (c.is(KN | VET | LEAD) && c.plate() || c.heavy() && c.is(SOL))) {
+			Item steel = Armory.STEEL_PLATE_PIECES.get(type);
+			if (steel != null) {
+				add(out, new ItemStack(steel), STEEL, INGOTS[i], IRON_PRICE[i] + STEEL_EXTRA);
+			}
+		}
+		if (c.is(GUN) && c.steel()) {
+			add(out, FrontierArmour.stack("ranger_steel", type), STEEL, INGOTS[i], RANGER_PRICE[i] + STEEL_EXTRA);
+		}
 		if (c.is(GUN)) {
-			add(out, FrontierArmour.stack("ranger_steel", type), IRON, INGOTS[i], RANGER_PRICE[i] + STEEL_EXTRA);
 			add(out, FrontierArmour.stack("ranger", type), IRON, INGOTS[i], RANGER_PRICE[i]);
 		}
 		if (c.is(VET | LEAD)) {
@@ -1099,6 +1177,9 @@ public final class GuardKit {
 		}
 		int k = kind(given);
 		Item[] iron = {Items.IRON_SWORD, Items.IRON_SPEAR, Items.IRON_AXE}, copper = {Items.COPPER_SWORD, Items.COPPER_SPEAR, Items.COPPER_AXE};
+		if (c.steel() && c.is(SOL | KN | VET | LEAD)) {
+			add(out, SteelRealms.blade(plain(given, iron[k])), STEEL, WEAPON_INGOTS[k], IRON_WEAPON[k] + STEEL_EXTRA);
+		}
 		add(out, plain(given, iron[k]), IRON, WEAPON_INGOTS[k], IRON_WEAPON[k]);
 		add(out, plain(given, copper[k]), COPPER, WEAPON_INGOTS[k], COPPER_WEAPON[k]);
 		return out;

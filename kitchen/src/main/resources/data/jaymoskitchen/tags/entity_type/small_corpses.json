@@ -16,7 +16,6 @@
 		{ "id": "alexsmobs:cockroach", "required": false },
 		{ "id": "alexsmobs:fly", "required": false },
 		{ "id": "alexsmobs:crimson_mosquito", "required": false },
-		{ "id": "alexsmobs:hummingbird", "required": false },
 		{ "id": "alexsmobs:leafcutter_ant", "required": false }
 	]
 }

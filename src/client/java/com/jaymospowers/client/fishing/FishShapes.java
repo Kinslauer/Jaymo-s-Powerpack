@@ -21,58 +21,6 @@ final class FishShapes {
 	private FishShapes() {
 	}
 
-	private static Shape CARP() {
-		return new Shape(64, 32, List.of(
-			new P("body", null, 0, 0, -1.75F, -3F, 0F, 3.5F, 6F, 10F, 0F, 20.5F, -6F, 0F, 0F, 0F, 0, 0),
-			new P("head", null, 46, 0, -1.575F, -2.5F, -3F, 3.15F, 5F, 3F, 0F, 20.35F, -6F, 0F, 0F, 0F, 0, 0),
-			new P("stalk", null, 0, 16, -0.875F, -1.5F, 0F, 1.75F, 3F, 2F, 0F, 20.2F, 4F, 0F, 0F, 0F, 1, 0),
-			new P("tail", "stalk", 28, 0, 0F, -3F, 0F, 0F, 6F, 3F, 0F, 0F, 1.7F, 0F, 0F, 0F, 2, 0),
-			new P("dorsal", null, 34, 0, 0F, -2.5F, 0F, 0F, 2.5F, 6F, 0F, 17.5F, -4.5F, 0F, 0F, 0F, 0, 0),
-			new P("left_fin", null, 24, 16, 0F, 0F, 0F, 2F, 0F, 1.6F, 1.75F, 22F, -5.5F, 0F, 0F, 0.628F, 3, 0),
-			new P("right_fin", null, 32, 16, -2F, 0F, 0F, 2F, 0F, 1.6F, -1.75F, 22F, -5.5F, 0F, 0F, -0.628F, 4, 0),
-			new P("anal", null, 8, 16, 0F, 0F, 0F, 0F, 1.5F, 2F, 0F, 23.5F, 0F, 0F, 0F, 0F, 0, 0),
-			new P("barbel0", null, 12, 16, -0.25F, -0.25F, 0F, 0.5F, 0.5F, 1.5F, -1.275F, 22.5F, -8.6F, 0.3F, -2.6F, 0F, 0, 0),
-			new P("barbel1", null, 18, 16, -0.25F, -0.25F, 0F, 0.5F, 0.5F, 1.5F, 1.275F, 22.5F, -8.6F, 0.3F, 2.6F, 0F, 0, 0)));
-	}
-
-	private static Shape PIKE() {
-		return new Shape(64, 32, List.of(
-			new P("body", null, 0, 0, -1.5F, -1.75F, 0F, 3F, 3.5F, 13F, 0F, 21F, -6.5F, 0F, 0F, 0F, 0, 0),
-			new P("head", null, 32, 0, -1.35F, -1.25F, -5F, 2.7F, 2.5F, 5F, 0F, 20.85F, -6.5F, 0F, 0F, 0F, 0, 0),
-			new P("stalk", null, 0, 17, -0.75F, -1.25F, 0F, 1.5F, 2.5F, 2F, 0F, 20.9F, 6.5F, 0F, 0F, 0F, 1, 0),
-			new P("tail", "stalk", 48, 0, 0F, -2.5F, 0F, 0F, 5F, 3F, 0F, 0F, 1.7F, 0F, 0F, 0F, 2, 0),
-			new P("dorsal", null, 54, 0, 0F, -2.5F, 0F, 0F, 2.5F, 3F, 0F, 19.25F, 3.25F, 0F, 0F, 0F, 0, 0),
-			new P("left_fin", null, 12, 17, 0F, 0F, 0F, 2F, 0F, 1.6F, 1.5F, 21.875F, -6F, 0F, 0F, 0.628F, 3, 0),
-			new P("right_fin", null, 20, 17, -2F, 0F, 0F, 2F, 0F, 1.6F, -1.5F, 21.875F, -6F, 0F, 0F, -0.628F, 4, 0),
-			new P("anal", null, 8, 17, 0F, 0F, 0F, 0F, 1.5F, 2F, 0F, 22.75F, 3.25F, 0F, 0F, 0F, 0, 0)));
-	}
-
-	private static Shape PERCH() {
-		return new Shape(64, 32, List.of(
-			new P("body", null, 0, 0, -1.25F, -2.25F, 0F, 2.5F, 4.5F, 7F, 0F, 21.25F, -4F, 0F, 0F, 0F, 0, 0),
-			new P("head", null, 20, 0, -1.125F, -2F, -3F, 2.25F, 4F, 3F, 0F, 21.175F, -4F, 0F, 0F, 0F, 0, 0),
-			new P("stalk", null, 54, 0, -0.625F, -1F, 0F, 1.25F, 2F, 1.5F, 0F, 21F, 3F, 0F, 0F, 0F, 1, 0),
-			new P("tail", "stalk", 32, 0, 0F, -2F, 0F, 0F, 4F, 2.5F, 0F, 0F, 1.2F, 0F, 0F, 0F, 2, 0),
-			new P("dorsal", null, 38, 0, 0F, -2.5F, 0F, 0F, 2.5F, 4F, 0F, 19F, -3.3F, 0F, 0F, 0F, 0, 0),
-			new P("dorsal2", null, 46, 0, 0F, -1.5F, 0F, 0F, 1.5F, 3.2F, 0F, 19F, -0.15F, 0F, 0F, 0F, 0, 0),
-			new P("left_fin", null, 4, 12, 0F, 0F, 0F, 2F, 0F, 1.6F, 1.25F, 22.375F, -3.5F, 0F, 0F, 0.628F, 3, 0),
-			new P("right_fin", null, 12, 12, -2F, 0F, 0F, 2F, 0F, 1.6F, -1.25F, 22.375F, -3.5F, 0F, 0F, -0.628F, 4, 0),
-			new P("anal", null, 0, 12, 0F, 0F, 0F, 0F, 1.5F, 2F, 0F, 23.5F, 0.2F, 0F, 0F, 0F, 0, 0)));
-	}
-
-	private static Shape ZANDER() {
-		return new Shape(64, 32, List.of(
-			new P("body", null, 0, 0, -1.25F, -1.75F, 0F, 2.5F, 3.5F, 11F, 0F, 21.25F, -6F, 0F, 0F, 0F, 0, 0),
-			new P("head", null, 34, 0, -1.125F, -1.5F, -4F, 2.25F, 3F, 4F, 0F, 21.175F, -6F, 0F, 0F, 0F, 0, 0),
-			new P("stalk", null, 0, 15, -0.625F, -1F, 0F, 1.25F, 2F, 2F, 0F, 21.1F, 5F, 0F, 0F, 0F, 1, 0),
-			new P("tail", "stalk", 28, 0, 0F, -2.25F, 0F, 0F, 4.5F, 3F, 0F, 0F, 1.7F, 0F, 0F, 0F, 2, 0),
-			new P("dorsal", null, 48, 0, 0F, -2.5F, 0F, 0F, 2.5F, 3.5F, 0F, 19.5F, -4.9F, 0F, 0F, 0F, 0, 0),
-			new P("dorsal2", null, 56, 0, 0F, -1.5F, 0F, 0F, 1.5F, 2.8F, 0F, 19.5F, 0.05F, 0F, 0F, 0F, 0, 0),
-			new P("left_fin", null, 12, 15, 0F, 0F, 0F, 2F, 0F, 1.6F, 1.25F, 22.125F, -5.5F, 0F, 0F, 0.628F, 3, 0),
-			new P("right_fin", null, 20, 15, -2F, 0F, 0F, 2F, 0F, 1.6F, -1.25F, 22.125F, -5.5F, 0F, 0F, -0.628F, 4, 0),
-			new P("anal", null, 8, 15, 0F, 0F, 0F, 0F, 1.5F, 2F, 0F, 23F, 0.6F, 0F, 0F, 0F, 0, 0)));
-	}
-
 	private static Shape BREAM() {
 		return new Shape(64, 32, List.of(
 			new P("body", null, 0, 0, -1F, -3.5F, 0F, 2F, 7F, 8F, 0F, 20F, -5F, 0F, 0F, 0F, 0, 0),
@@ -99,22 +47,6 @@ final class FishShapes {
 			new P("barbel1", null, 0, 13, -0.25F, -0.25F, 0F, 0.5F, 0.5F, 1.5F, 1.05F, 22.75F, -7.35F, 0.3F, 2.6F, 0F, 0, 0)));
 	}
 
-	private static Shape CATFISH() {
-		return new Shape(64, 64, List.of(
-			new P("body", null, 0, 0, -2F, -2F, 0F, 4F, 4F, 16F, 0F, 21.5F, -8.75F, 0F, 0F, 0F, 0, 0),
-			new P("head", null, 0, 20, -2.5F, -1.75F, -4F, 5F, 3.5F, 4F, 0F, 21.425F, -8.75F, 0F, 0F, 0F, 0, 0),
-			new P("stalk", null, 28, 28, -1F, -1.5F, 0F, 2F, 3F, 3F, 0F, 21.4F, 7.25F, 0F, 0F, 0F, 1, 0),
-			new P("tail", "stalk", 18, 20, 0F, -1.75F, 0F, 0F, 3.5F, 2.5F, 0F, 0F, 2.7F, 0F, 0F, 0F, 2, 0),
-			new P("dorsal", null, 38, 28, 0F, -1.5F, 0F, 0F, 1.5F, 1.5F, 0F, 19.5F, -6.83F, 0F, 0F, 0F, 0, 0),
-			new P("left_fin", null, 42, 28, 0F, 0F, 0F, 2F, 0F, 1.6F, 2F, 22.5F, -8.25F, 0F, 0F, 0.628F, 3, 0),
-			new P("right_fin", null, 50, 28, -2F, 0F, 0F, 2F, 0F, 1.6F, -2F, 22.5F, -8.25F, 0F, 0F, -0.628F, 4, 0),
-			new P("anal", null, 40, 0, 0F, 0F, 0F, 0F, 1.5F, 11F, 0F, 23.5F, -3.95F, 0F, 0F, 0F, 0, 0),
-			new P("barbel0", null, 24, 20, -0.25F, -0.25F, 0F, 0.5F, 0.5F, 6F, -2.2F, 22.75F, -12.35F, 0.3F, -2.6F, 0F, 0, 0),
-			new P("barbel1", null, 38, 20, -0.25F, -0.25F, 0F, 0.5F, 0.5F, 6F, 2.2F, 22.75F, -12.35F, 0.3F, 2.6F, 0F, 0, 0),
-			new P("barbel2", null, 0, 28, -0.25F, -0.25F, 0F, 0.5F, 0.5F, 6F, -2.2F, 21.75F, -12.35F, 0.3F, -2.6F, 0F, 0, 0),
-			new P("barbel3", null, 14, 28, -0.25F, -0.25F, 0F, 0.5F, 0.5F, 6F, 2.2F, 21.75F, -12.35F, 0.3F, 2.6F, 0F, 0, 0)));
-	}
-
 	private static Shape EEL() {
 		return new Shape(64, 32, List.of(
 			new P("head", null, 32, 8, -0.75F, -1F, -2.5F, 1.5F, 2F, 2.5F, 0F, 22.5F, -8.75F, 0F, 0F, 0F, 0, 0),
@@ -129,83 +61,6 @@ final class FishShapes {
 			new P("fin4", "seg4", 24, 0, 0F, -1.32F, 0F, 0F, 2.64F, 4F, 0F, 0F, 0F, 0F, 0F, 0F, 0, 0)));
 	}
 
-	private static Shape TROUT() {
-		return new Shape(64, 32, List.of(
-			new P("body", null, 0, 0, -1.25F, -1.75F, 0F, 2.5F, 3.5F, 9F, 0F, 21.5F, -5.25F, 0F, 0F, 0F, 0, 0),
-			new P("head", null, 30, 0, -1.125F, -1.5F, -3F, 2.25F, 3F, 3F, 0F, 21.425F, -5.25F, 0F, 0F, 0F, 0, 0),
-			new P("stalk", null, 48, 0, -0.625F, -1F, 0F, 1.25F, 2F, 2F, 0F, 21.35F, 3.75F, 0F, 0F, 0F, 1, 0),
-			new P("tail", "stalk", 24, 0, 0F, -2F, 0F, 0F, 4F, 2.5F, 0F, 0F, 1.7F, 0F, 0F, 0F, 2, 0),
-			new P("dorsal", null, 42, 0, 0F, -2.5F, 0F, 0F, 2.5F, 3F, 0F, 19.75F, -2.55F, 0F, 0F, 0F, 0, 0),
-			new P("adipose", null, 60, 0, 0F, -1F, 0F, 0F, 1F, 1.5F, 0F, 19.75F, 2.4F, 0F, 0F, 0F, 0, 0),
-			new P("left_fin", null, 0, 13, 0F, 0F, 0F, 2F, 0F, 1.6F, 1.25F, 22.375F, -4.75F, 0F, 0F, 0.628F, 3, 0),
-			new P("right_fin", null, 8, 13, -2F, 0F, 0F, 2F, 0F, 1.6F, -1.25F, 22.375F, -4.75F, 0F, 0F, -0.628F, 4, 0),
-			new P("anal", null, 56, 0, 0F, 0F, 0F, 0F, 1.5F, 2F, 0F, 23.25F, 0.15F, 0F, 0F, 0F, 0, 0)));
-	}
-
-	private static Shape CHUB() {
-		return new Shape(64, 32, List.of(
-			new P("body", null, 0, 0, -1.5F, -1.75F, 0F, 3F, 3.5F, 8F, 0F, 21.5F, -4.75F, 0F, 0F, 0F, 0, 0),
-			new P("head", null, 28, 0, -1.35F, -1.5F, -3F, 2.7F, 3F, 3F, 0F, 21.425F, -4.75F, 0F, 0F, 0F, 0, 0),
-			new P("stalk", null, 46, 0, -0.75F, -1F, 0F, 1.5F, 2F, 2F, 0F, 21.35F, 3.25F, 0F, 0F, 0F, 1, 0),
-			new P("tail", "stalk", 22, 0, 0F, -2F, 0F, 0F, 4F, 2.5F, 0F, 0F, 1.7F, 0F, 0F, 0F, 2, 0),
-			new P("dorsal", null, 40, 0, 0F, -2.5F, 0F, 0F, 2.5F, 2.5F, 0F, 19.75F, -1.55F, 0F, 0F, 0F, 0, 0),
-			new P("left_fin", null, 0, 12, 0F, 0F, 0F, 2F, 0F, 1.6F, 1.5F, 22.375F, -4.25F, 0F, 0F, 0.628F, 3, 0),
-			new P("right_fin", null, 8, 12, -2F, 0F, 0F, 2F, 0F, 1.6F, -1.5F, 22.375F, -4.25F, 0F, 0F, -0.628F, 4, 0),
-			new P("anal", null, 54, 0, 0F, 0F, 0F, 0F, 1.5F, 2F, 0F, 23.25F, 0.05F, 0F, 0F, 0F, 0, 0)));
-	}
-
-	private static Shape CHAR() {
-		return new Shape(64, 32, List.of(
-			new P("body", null, 0, 0, -1.25F, -1.75F, 0F, 2.5F, 3.5F, 9F, 0F, 21.5F, -5.25F, 0F, 0F, 0F, 0, 0),
-			new P("head", null, 30, 0, -1.125F, -1.5F, -3F, 2.25F, 3F, 3F, 0F, 21.425F, -5.25F, 0F, 0F, 0F, 0, 0),
-			new P("stalk", null, 48, 0, -0.625F, -1F, 0F, 1.25F, 2F, 2F, 0F, 21.35F, 3.75F, 0F, 0F, 0F, 1, 0),
-			new P("tail", "stalk", 24, 0, 0F, -2F, 0F, 0F, 4F, 2.5F, 0F, 0F, 1.7F, 0F, 0F, 0F, 2, 0),
-			new P("dorsal", null, 42, 0, 0F, -2.5F, 0F, 0F, 2.5F, 3F, 0F, 19.75F, -2.55F, 0F, 0F, 0F, 0, 0),
-			new P("adipose", null, 60, 0, 0F, -1F, 0F, 0F, 1F, 1.5F, 0F, 19.75F, 2.4F, 0F, 0F, 0F, 0, 0),
-			new P("left_fin", null, 0, 13, 0F, 0F, 0F, 2F, 0F, 1.6F, 1.25F, 22.375F, -4.75F, 0F, 0F, 0.628F, 3, 0),
-			new P("right_fin", null, 8, 13, -2F, 0F, 0F, 2F, 0F, 1.6F, -1.25F, 22.375F, -4.75F, 0F, 0F, -0.628F, 4, 0),
-			new P("anal", null, 56, 0, 0F, 0F, 0F, 0F, 1.5F, 2F, 0F, 23.25F, 0.15F, 0F, 0F, 0F, 0, 0)));
-	}
-
-	private static Shape GRAYLING() {
-		return new Shape(64, 32, List.of(
-			new P("body", null, 0, 0, -1F, -1.5F, 0F, 2F, 3F, 8F, 0F, 21.5F, -5F, 0F, 0F, 0F, 0, 0),
-			new P("head", null, 36, 0, -0.9F, -1.25F, -2.5F, 1.8F, 2.5F, 2.5F, 0F, 21.425F, -5F, 0F, 0F, 0F, 0, 0),
-			new P("stalk", null, 46, 0, -0.5F, -1F, 0F, 1F, 2F, 2F, 0F, 21.4F, 3F, 0F, 0F, 0F, 1, 0),
-			new P("tail", "stalk", 30, 0, 0F, -2F, 0F, 0F, 4F, 2.5F, 0F, 0F, 1.7F, 0F, 0F, 0F, 2, 0),
-			new P("dorsal", null, 20, 0, 0F, -4.5F, 0F, 0F, 4.5F, 5F, 0F, 20F, -4.2F, 0F, 0F, 0F, 0, 0),
-			new P("adipose", null, 56, 0, 0F, -1F, 0F, 0F, 1F, 1.5F, 0F, 20F, 1.8F, 0F, 0F, 0F, 0, 0),
-			new P("left_fin", null, 0, 11, 0F, 0F, 0F, 2F, 0F, 1.6F, 1F, 22.25F, -4.5F, 0F, 0F, 0.628F, 3, 0),
-			new P("right_fin", null, 8, 11, -2F, 0F, 0F, 2F, 0F, 1.6F, -1F, 22.25F, -4.5F, 0F, 0F, -0.628F, 4, 0),
-			new P("anal", null, 52, 0, 0F, 0F, 0F, 0F, 1.5F, 2F, 0F, 23F, -0.2F, 0F, 0F, 0F, 0, 0)));
-	}
-
-	private static Shape WHITEFISH() {
-		return new Shape(64, 32, List.of(
-			new P("body", null, 0, 0, -1.25F, -1.75F, 0F, 2.5F, 3.5F, 8F, 0F, 21.25F, -5.5F, 0F, 0F, 0F, 0, 0),
-			new P("head", null, 34, 0, -1.125F, -1.25F, -2F, 2.25F, 2.5F, 2F, 0F, 21.1F, -5.5F, 0F, 0F, 0F, 0, 0),
-			new P("stalk", null, 44, 0, -0.625F, -1F, 0F, 1.25F, 2F, 2F, 0F, 21.1F, 2.5F, 0F, 0F, 0F, 1, 0),
-			new P("tail", "stalk", 22, 0, 0F, -2.25F, 0F, 0F, 4.5F, 3F, 0F, 0F, 1.7F, 0F, 0F, 0F, 2, 0),
-			new P("dorsal", null, 28, 0, 0F, -2.5F, 0F, 0F, 2.5F, 2.5F, 0F, 19.5F, -2.7F, 0F, 0F, 0F, 0, 0),
-			new P("adipose", null, 56, 0, 0F, -1F, 0F, 0F, 1F, 1.5F, 0F, 19.5F, 1.3F, 0F, 0F, 0F, 0, 0),
-			new P("left_fin", null, 0, 12, 0F, 0F, 0F, 2F, 0F, 1.6F, 1.25F, 22.125F, -5F, 0F, 0F, 0.628F, 3, 0),
-			new P("right_fin", null, 8, 12, -2F, 0F, 0F, 2F, 0F, 1.6F, -1.25F, 22.125F, -5F, 0F, 0F, -0.628F, 4, 0),
-			new P("anal", null, 52, 0, 0F, 0F, 0F, 0F, 1.5F, 2F, 0F, 23F, -0.7F, 0F, 0F, 0F, 0, 0)));
-	}
-
-	private static Shape BURBOT() {
-		return new Shape(64, 32, List.of(
-			new P("body", null, 0, 0, -1.5F, -1.5F, 0F, 3F, 3F, 11F, 0F, 22F, -6F, 0F, 0F, 0F, 0, 0),
-			new P("head", null, 0, 14, -1.75F, -1.25F, -3F, 3.5F, 2.5F, 3F, 0F, 21.925F, -6F, 0F, 0F, 0F, 0, 0),
-			new P("stalk", null, 18, 14, -0.75F, -1F, 0F, 1.5F, 2F, 2F, 0F, 21.9F, 5F, 0F, 0F, 0F, 1, 0),
-			new P("tail", "stalk", 14, 14, 0F, -1.5F, 0F, 0F, 3F, 2F, 0F, 0F, 1.7F, 0F, 0F, 0F, 2, 0),
-			new P("dorsal", null, 28, 0, 0F, -1.5F, 0F, 0F, 1.5F, 8F, 0F, 20.5F, -2.7F, 0F, 0F, 0F, 0, 0),
-			new P("left_fin", null, 30, 14, 0F, 0F, 0F, 2F, 0F, 1.6F, 1.5F, 22.75F, -5.5F, 0F, 0F, 0.628F, 3, 0),
-			new P("right_fin", null, 38, 14, -2F, 0F, 0F, 2F, 0F, 1.6F, -1.5F, 22.75F, -5.5F, 0F, 0F, -0.628F, 4, 0),
-			new P("anal", null, 44, 0, 0F, 0F, 0F, 0F, 1.5F, 7F, 0F, 23.5F, -2.15F, 0F, 0F, 0F, 0, 0),
-			new P("barbel0", null, 26, 14, -0.25F, 0F, -0.25F, 0.5F, 1.5F, 0.5F, 0F, 22.75F, -8.2F, 0F, 0F, 0F, 0, 0)));
-	}
-
 	private static Shape MACKEREL() {
 		return new Shape(64, 32, List.of(
 			new P("body", null, 0, 0, -1.25F, -1.5F, 0F, 2.5F, 3F, 9F, 0F, 21F, -5.75F, 0F, 0F, 0F, 0, 0),
@@ -217,18 +72,6 @@ final class FishShapes {
 			new P("left_fin", null, 0, 12, 0F, 0F, 0F, 2F, 0F, 1.6F, 1.25F, 21.75F, -5.25F, 0F, 0F, 0.628F, 3, 0),
 			new P("right_fin", null, 8, 12, -2F, 0F, 0F, 2F, 0F, 1.6F, -1.25F, 21.75F, -5.25F, 0F, 0F, -0.628F, 4, 0),
 			new P("anal", null, 60, 0, 0F, 0F, 0F, 0F, 1.5F, 2F, 0F, 22.5F, -0.35F, 0F, 0F, 0F, 0, 0)));
-	}
-
-	private static Shape HERRING() {
-		return new Shape(64, 32, List.of(
-			new P("body", null, 0, 0, -0.75F, -1.25F, 0F, 1.5F, 2.5F, 7F, 0F, 21.75F, -4.5F, 0F, 0F, 0F, 0, 0),
-			new P("head", null, 24, 0, -0.675F, -1F, -2F, 1.35F, 2F, 2F, 0F, 21.675F, -4.5F, 0F, 0F, 0F, 0, 0),
-			new P("stalk", null, 40, 0, -0.5F, -0.5F, 0F, 1F, 1F, 1.5F, 0F, 21.6F, 2.5F, 0F, 0F, 0F, 1, 0),
-			new P("tail", "stalk", 18, 0, 0F, -1.75F, 0F, 0F, 3.5F, 2.5F, 0F, 0F, 1.2F, 0F, 0F, 0F, 2, 0),
-			new P("dorsal", null, 32, 0, 0F, -2F, 0F, 0F, 2F, 2F, 0F, 20.5F, -1.7F, 0F, 0F, 0F, 0, 0),
-			new P("left_fin", null, 46, 0, 0F, 0F, 0F, 2F, 0F, 1.6F, 0.75F, 22.375F, -4F, 0F, 0F, 0.628F, 3, 0),
-			new P("right_fin", null, 54, 0, -2F, 0F, 0F, 2F, 0F, 1.6F, -0.75F, 22.375F, -4F, 0F, 0F, -0.628F, 4, 0),
-			new P("anal", null, 36, 0, 0F, 0F, 0F, 0F, 1.5F, 2F, 0F, 23F, -0.3F, 0F, 0F, 0F, 0, 0)));
 	}
 
 	private static Shape POLLOCK() {
@@ -500,22 +343,10 @@ final class FishShapes {
 	}
 
 	static final Map<String, Shape> ALL = Map.ofEntries(
-		Map.entry("carp", CARP()),
-		Map.entry("pike", PIKE()),
-		Map.entry("perch", PERCH()),
-		Map.entry("zander", ZANDER()),
 		Map.entry("bream", BREAM()),
 		Map.entry("tench", TENCH()),
-		Map.entry("catfish", CATFISH()),
 		Map.entry("eel", EEL()),
-		Map.entry("trout", TROUT()),
-		Map.entry("chub", CHUB()),
-		Map.entry("char", CHAR()),
-		Map.entry("grayling", GRAYLING()),
-		Map.entry("whitefish", WHITEFISH()),
-		Map.entry("burbot", BURBOT()),
 		Map.entry("mackerel", MACKEREL()),
-		Map.entry("herring", HERRING()),
 		Map.entry("pollock", POLLOCK()),
 		Map.entry("sea_bass", SEA_BASS()),
 		Map.entry("halibut", HALIBUT()),

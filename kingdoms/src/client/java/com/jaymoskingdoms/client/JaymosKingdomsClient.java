@@ -38,6 +38,10 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		com.jaymoskingdoms.Introductions.viewer = () -> net.minecraft.client.Minecraft.getInstance().player;
 		// (Andy, 2026-11-23) greeting, bowing, talking and pickpocketing in Powers' list of keys by the crosshair
 		com.jaymoskingdoms.ContextLines.register();
+		// (Andy, 2026-11-26) and who is too busy to talk just now, as the server tells it
+		net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(com.jaymoskingdoms.ContextBusy.Busy.TYPE,
+			(payload, context) -> com.jaymoskingdoms.ContextBusy.heard(payload));
+		net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> com.jaymoskingdoms.ContextBusy.clear());
 		// and lines naming someone they don't know call them what they are
 		IntroNames.register();
 		// great foes' themes, and the trophy stand's item
@@ -54,8 +58,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		com.jaymoskingdoms.client.glowwood.GlowCreaturesClient.register();
 		LocksClient.register();
 		BoardTermsClient.register();
-		// (ff-kit) Peterwolf's firefighter readout on our HUD layout, only while carrying the kit
-		ForestFireHud.register();
+		ImpactFxClient.register();
 		// (0.7.329) the second batch of Blockbench Workshop creatures
 		com.jaymoskingdoms.client.beasts.BeastsClient.register();
 		EntityRenderers.register(com.jaymoskingdoms.FallingTree.TYPE, FallingTreeRenderer::new);
@@ -125,6 +128,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		com.jaymoskingdoms.client.monsters.LegendRenderer.register();
 		com.jaymoskingdoms.client.monsters.MocBeastsClient.register();
 		com.jaymoskingdoms.client.monsters.MimeRenderer.register();
+		com.jaymoskingdoms.client.monsters.MireMonstersClient.register();
+		com.jaymoskingdoms.client.monsters.CorpseEatersClient.register();
 		// (0.7.145) the Aether's Giants
 		com.jaymoskingdoms.client.remnants.GiantRenderer.register();
 		com.jaymoskingdoms.client.nightfall.NightfallClient.register();
@@ -237,6 +242,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		// where a thing came from, stolen marks, heirlooms (Provenance)
 		ProvenanceTooltips.register();
 		FamiliarClient.register();
+		ThrallRideClient.register();
 		// the hanging tree's crows, in the familiar raven's coat
 		EntityRenderers.register(com.jaymoskingdoms.Crow.TYPE, CrowRenderer::new);
 		com.jaymoskingdoms.client.harvest.HarvestClient.register();
@@ -263,6 +269,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		SorcererJumpClient.register();
 		LeanClient.register();
 		NightGiftsClient.register();
+		VampireBloodHud.register();
 		BloodVision.register();
 		// (0.7.471) blood thirst: veins creep in from the screen edges
 		ThirstVeins.register();
@@ -291,7 +298,6 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		OwnSpeechHud.register();
 		BloodReservoirHud.register();
 		// (defence disciplines) a locked-on enemy's passive blocks
-		MobBlocksHud.register();
 		// BWM batch 5: the gloom's whispers and dark edges
 		GloomClient.register();
 		FifthClient.register();
@@ -421,6 +427,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		PatronKeys.register();
 		// the four art keys (Soul, Claw, Wild, Sun)
 		ArtKeysClient.register();
+		com.jaymoskingdoms.client.nightforms.NightFormsClient.register();
 		// the Cleric's medallion board
 		MedallionClient.register();
 		// 0.5.47: stablehands' and farriers' screens (the scroll kept when one comes again after a button)

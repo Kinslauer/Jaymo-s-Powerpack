@@ -5,7 +5,6 @@ import com.jaymospowers.armory.HammerSlam;
 import com.jaymospowers.armory.KnifeGuard;
 import com.jaymospowers.armory.PatronWeaponItem;
 import com.jaymospowers.core.LockOn;
-import com.jaymospowers.core.Shakes;
 import com.jaymospowers.power.darktide.DarktidePower;
 import com.jaymospowers.power.darktide.DarktideStatus;
 import com.jaymospowers.power.darktide.DarktideWeapons;
@@ -88,6 +87,8 @@ import org.jspecify.annotations.Nullable;
  * <li>Locked on (middle mouse) to the one swinging, both windows are longer ({@link #LOCK_PERFECT_BONUS},
  * {@link #LOCK_PARRY_BONUS}): watch your foe and the timing is easier.</li>
  * <li>A heavy blow (a fighter's, warned of by a red glint as it winds up: see Kingdoms' MobCombat) can't be parried.</li>
+ * <li>A yellow blow ({@link #UNBLOCKABLE_TAG}: a zombie's lunge, a spider's pounce) can't be blocked, only parried (the
+ * windows above) or dodged: a raised guard is knocked aside and the hit lands.</li>
  * <li>Mashing doesn't work: a raise within {@link #EAGER_TICKS} of the last one, when that one parried nothing, is only
  * a block. A parry clears it, so a combo can be parried blow by blow.</li>
  * </ul>
@@ -158,6 +159,17 @@ public final class Guard {
 	 * it on a fighter's heavy blows, the ones its red glint warns of).
 	 */
 	public static final String UNPARRYABLE_TAG = "jaymospowers.unparryable";
+	/**
+	 * Andy (2026-11-26): "you should dodge or parry, but you cant block. so now there will be three teirs of attack, white,
+	 * yellow and red". An attacker carrying this tag while its blow lands can't be blocked: a raised guard or shield is
+	 * knocked aside ({@link #knockAside}) and the hit lands, unless it lands inside the parry window, which parries it as
+	 * ever (a perfect parry throws the attacker down). Rolling or stepping out of the way dodges it. Yellow glint
+	 * ({@link AttackTells#YELLOW_TELL_COLOR}); {@link #unblockable(LivingEntity, java.util.function.BooleanSupplier)} puts
+	 * it on for one blow.
+	 */
+	public static final String UNBLOCKABLE_TAG = "jaymospowers.unblockable";
+	/** How long (seconds) a raised guard or shield stays knocked aside after an unblockable blow lands on it. */
+	public static final float KNOCK_ASIDE_SECONDS = 1.5F;
 
 	/** (0.18.24) What a blow on a raised guard meets. */
 	public enum Timing {
@@ -314,11 +326,27 @@ public final class Guard {
 	}
 
 	/**
-	 * Right click with a guarding weapon in the main hand (both sides). It stands aside, so the off hand gets its turn
-	 * (a torch, food, a shield, a bow), when the off hand holds something that isn't a weapon; and for a Darktide's own
-	 * guard.
+	 * Right click (both sides), and the guard key's raise ({@link GuardKey}, asked first). Andy (2026-11-28): "move
+	 * blocking to f". With the guard key held, the hand it chose raises its guard. Without it, nothing that blocks comes
+	 * up on right click: a shield stands aside, and so does a guarding weapon whose only right click was the guard, so the
+	 * other hand gets its turn (a torch, food, a bow). A blocking item with a right click of its own (a warhammer's smash,
+	 * Sora's Dagger, the glass gauntlet's turn, a knife's sneaking throw, a lance's couch) keeps it; a guard that comes up
+	 * from one is let down again ({@link GuardKey#strayGuard}). A Darktide's own guard stands aside as before.
 	 */
 	private static InteractionResult use(Player player, Level level, InteractionHand hand) {
+		InteractionResult keyed = GuardKey.use(player, hand);
+		if (keyed != null) {
+			return keyed;
+		}
+		ItemStack inHand = player.getItemInHand(hand);
+		if (!player.isSpectator() && GuardKey.blocks(inHand) && !ownUse(inHand.getItem()) && !HammerSlam.isWarhammer(inHand.getItem())) {
+			// a shield, or a weapon whose only right click is the guard, in either hand: it comes up on the guard key only
+			return InteractionResult.FAIL;
+		}
+		if (com.jaymospowers.armory.LanceCouch.couches(player, hand)) {
+			// a lance from the saddle couches (LanceCouch), whatever is in the off hand: a rider's shield mustn't stop it
+			return InteractionResult.PASS;
+		}
 		// (0.20.118) every guarding WeaponMod weapon (knife, katana, battleaxe, halberd, spear) goes through KnifeGuard
 		boolean knife = hand == InteractionHand.MAIN_HAND && !player.isSpectator() && KnifeGuard.guards(player.getMainHandItem().getItem());
 		if (!knife && (hand != InteractionHand.MAIN_HAND || !weaponGuard(player.getMainHandItem()) || player.isSpectator()
@@ -350,10 +378,20 @@ public final class Guard {
 			return InteractionResult.FAIL;
 		}
 		if (knife) {
-			// (0.18.64) a WeaponMod knife's own use throws it; here it raises the guard instead
-			return KnifeGuard.use(player, hand);
+			// (0.18.64) a WeaponMod knife's own use throws it (sneaking, above); its guard is the guard key's now
+			return InteractionResult.FAIL;
 		}
-		return InteractionResult.PASS;
+		// a weapon whose only right click was the guard stands aside; one with its own (Sora's Dagger, the gauntlet) keeps it
+		return ownUse(player.getMainHandItem().getItem()) ? InteractionResult.PASS : InteractionResult.FAIL;
+	}
+
+	/** Whether {@code item}'s class has a right click of its own (not just vanilla's, which for a blocking item is the block). */
+	private static boolean ownUse(Item item) {
+		try {
+			return item.getClass().getMethod("use", Level.class, Player.class, InteractionHand.class).getDeclaringClass() != Item.class;
+		} catch (NoSuchMethodException | SecurityException e) {
+			return true;
+		}
 	}
 
 	/**
@@ -501,6 +539,10 @@ public final class Guard {
 			return true;
 		}
 		ItemStack guard = player.getUseItem();
+		if (unblockable(source)) {
+			// a yellow blow passes the guard whole: it costs nothing to hold, and it is knocked aside as the blow lands
+			return false;
+		}
 		// (a boxer's block costs by the blow, not by its weight: Boxing.blockCost)
 		if (melee && weaponGuard(guard) && player.isBlocking() && !(com.jaymospowers.boxing.Boxing.boxing(player)
 			? com.jaymospowers.boxing.Boxing.spend(player, com.jaymospowers.boxing.Boxing.blockCost(player))
@@ -509,6 +551,50 @@ public final class Guard {
 			guardBreak(player, guard);
 		}
 		return false;
+	}
+
+	/** Whether {@code source} is a blow thrown with {@link #UNBLOCKABLE_TAG} on its attacker (or its projectile). */
+	public static boolean unblockable(DamageSource source) {
+		Entity attacker = source.getEntity();
+		Entity direct = source.getDirectEntity();
+		return attacker != null && attacker.entityTags().contains(UNBLOCKABLE_TAG)
+			|| direct != null && direct.entityTags().contains(UNBLOCKABLE_TAG);
+	}
+
+	/**
+	 * Runs {@code blow} (a call to {@code doHurtTarget}) with {@code attacker} tagged {@link #UNBLOCKABLE_TAG}: whatever it
+	 * lands on passes a guard. Public for the monsters that throw yellow blows.
+	 */
+	public static boolean unblockable(LivingEntity attacker, java.util.function.BooleanSupplier blow) {
+		boolean tagged = attacker.addTag(UNBLOCKABLE_TAG);
+		try {
+			return blow.getAsBoolean();
+		} finally {
+			if (tagged) {
+				attacker.removeTag(UNBLOCKABLE_TAG);
+			}
+		}
+	}
+
+	/**
+	 * An unblockable blow reached {@code victim}'s raised guard (from {@code LivingEntity.applyItemBlocking}, see
+	 * {@code UnblockableMixin}): the guard is knocked aside for {@link #KNOCK_ASIDE_SECONDS} and the blow lands whole.
+	 * True when {@code source} is such a blow.
+	 */
+	public static boolean knockAside(ServerLevel level, LivingEntity victim, DamageSource source) {
+		if (!unblockable(source)) {
+			return false;
+		}
+		ItemStack guard = victim.getItemBlockingWith();
+		if (guard != null && !guard.isEmpty()) {
+			BlocksAttacks blocks = guard.get(DataComponents.BLOCKS_ATTACKS);
+			if (blocks != null) {
+				blocks.disable(level, victim, KNOCK_ASIDE_SECONDS, guard);
+			}
+			victim.stopUsingItem();
+			level.sendParticles(ParticleTypes.CRIT, victim.getX(), victim.getEyeY() - 0.3, victim.getZ(), 6, 0.3, 0.2, 0.3, 0.15);
+		}
+		return true;
 	}
 
 	private static boolean inFront(ServerPlayer player, Vec3 from, double degrees) {
@@ -550,7 +636,8 @@ public final class Guard {
 		}
 		// ((0.21.20) turned to the next blow coming; a chain of parries makes the riposte harder, Crowds)
 		float chain = Crowds.counter(player, attacker);
-		Shakes.send(player, perfect ? 1.2F : 0.6F, from);
+		// the jolt of it, by what the guard is made of
+		ParryImpact impact = ParryImpact.felt(player, guard, attacker, from, perfect);
 		Feathers.refund(player, perfect ? PERFECT_REFUND : PARRY_REFUND);
 		if (attacker == null || !attacker.isAlive()) {
 			return;
@@ -558,12 +645,12 @@ public final class Guard {
 		Vec3 away = attacker.position().subtract(player.position()).multiply(1.0, 0.0, 1.0);
 		if (away.lengthSqr() > 1.0E-4) {
 			// (a raised shield's Pummelling shoves much harder: ShieldCraft)
-			double shove = ShieldCraft.shove(player, perfect ? PERFECT_SHOVE : PARRY_SHOVE);
+			double shove = ShieldCraft.shove(player, perfect ? PERFECT_SHOVE : PARRY_SHOVE) * impact.shove;
 			away = away.normalize();
-			attacker.push(away.x * shove, 0.15, away.z * shove);
+			attacker.push(away.x * shove, impact.lift, away.z * shove);
 		}
 		attacker.needsSync = true;
-		stagger(attacker, perfect ? PERFECT_STUN : PARRY_STUN);
+		stagger(attacker, Math.round((perfect ? PERFECT_STUN : PARRY_STUN) * impact.stun));
 		// (defence disciplines) a fist parry knocks the weapon out of the attacker's hand (Snatch: into yours)
 		PassiveBlocks.disarm(player, attacker, perfect);
 		PassiveBlocks.foeParried(attacker);

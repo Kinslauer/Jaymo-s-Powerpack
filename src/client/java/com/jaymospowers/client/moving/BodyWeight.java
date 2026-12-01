@@ -234,6 +234,10 @@ public final class BodyWeight {
 	// ---- drawing ----------------------------------------------------------------------------------------------------
 
 	public static void extract(LivingEntity entity, LivingEntityRenderState state, float partialTicks) {
+		if (entity instanceof Player player && com.jaymospowers.client.freerun.CoreMotionClient.active(player)) {
+			state.setData(KEY, null);
+			return;
+		}
 		Body body = entity instanceof Player ? BODIES.get(entity.getId()) : null;
 		if (body == null || !(state instanceof AvatarRenderState) || state.deathTime > 0.0F || LowEndMode.on()) {
 			state.setData(KEY, null);
@@ -260,19 +264,19 @@ public final class BodyWeight {
 			return null;
 		}
 		// (Andy, 2026-11-25, ironing out the dodge) a dodge's dash or roll doesn't drop the weight in one frame: it fades out
-		// as the dodge's pose comes on and back in as it lets go (DodgeRollPose#weightKept); every other pose of ours still
+		// as the dodge's pose comes on and back in as it lets go (EvadePose#weightKept); every other pose of ours still
 		// has the whole body
-		com.jaymospowers.client.stamina.DodgeRollPose.Roll roll = avatar.getData(com.jaymospowers.client.stamina.DodgeRollPose.KEY);
+		com.jaymospowers.client.stamina.EvadePose.Evade roll = avatar.getData(com.jaymospowers.client.stamina.EvadePose.KEY);
 		if (roll == null) {
 			return PoseTakeover.posedOtherwise(avatar) ? null : w;
 		}
-		float kept = com.jaymospowers.client.stamina.DodgeRollPose.weightKept(roll);
+		float kept = com.jaymospowers.client.stamina.EvadePose.weightKept(roll);
 		if (kept <= 0.01F) {
 			return null;
 		}
-		avatar.setData(com.jaymospowers.client.stamina.DodgeRollPose.KEY, null);
+		avatar.setData(com.jaymospowers.client.stamina.EvadePose.KEY, null);
 		boolean other = PoseTakeover.posedOtherwise(avatar);
-		avatar.setData(com.jaymospowers.client.stamina.DodgeRollPose.KEY, roll);
+		avatar.setData(com.jaymospowers.client.stamina.EvadePose.KEY, roll);
 		return other ? null : new Weight(w.lean() * kept, w.squash() * kept, w.tuck() * kept, w.weight(), w.ground(), w.ownView(), kept);
 	}
 

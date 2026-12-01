@@ -343,7 +343,7 @@ final class GearTalk {
 			return ARMS | LEGS;
 		}
 		boolean armsHidden = !player.getItemBySlot(EquipmentSlot.CHEST).isEmpty() || !Harness.get(player, Harness.Slot.ARMS).isEmpty()
-			|| !Harness.get(player, Harness.Slot.HANDS).isEmpty();
+			|| !HandPlace.get(player).isEmpty();
 		boolean legsHidden = !player.getItemBySlot(EquipmentSlot.LEGS).isEmpty() || !Harness.get(player, Harness.Slot.THIGHS).isEmpty()
 			|| !Harness.get(player, Harness.Slot.SHINS).isEmpty();
 		// (a costume's suit or the symbiote's covers every limb)
@@ -554,7 +554,8 @@ final class GearTalk {
 	// ---- remarking on sight -------------------------------------------------------------------------------------------------
 
 	private static boolean mayRemark(ServerPlayer player, Villager v) {
-		return v.isAlive() && !v.isBaby() && !v.isSleeping() && McaCompat.isMca(v) && !Approaches.talking(v)
+		// (one still shaken from crying out has no mind for your clothes: Outcry)
+		return v.isAlive() && !v.isBaby() && !v.isSleeping() && McaCompat.isMca(v) && !Approaches.talking(v) && !Outcry.upset(v)
 			&& !Bearings.cold(v, player) && v.hasLineOfSight(player);
 	}
 

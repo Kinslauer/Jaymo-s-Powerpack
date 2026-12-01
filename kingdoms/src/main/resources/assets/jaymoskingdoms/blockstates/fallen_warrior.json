@@ -1,0 +1,34 @@
+{
+	"variants": {
+		"blade=false,facing=north": {
+			"model": "jaymoskingdoms:block/fallen_warrior"
+		},
+		"blade=true,facing=north": {
+			"model": "jaymoskingdoms:block/fallen_warrior_blade"
+		},
+		"blade=false,facing=east": {
+			"model": "jaymoskingdoms:block/fallen_warrior",
+			"y": 90
+		},
+		"blade=true,facing=east": {
+			"model": "jaymoskingdoms:block/fallen_warrior_blade",
+			"y": 90
+		},
+		"blade=false,facing=south": {
+			"model": "jaymoskingdoms:block/fallen_warrior",
+			"y": 180
+		},
+		"blade=true,facing=south": {
+			"model": "jaymoskingdoms:block/fallen_warrior_blade",
+			"y": 180
+		},
+		"blade=false,facing=west": {
+			"model": "jaymoskingdoms:block/fallen_warrior",
+			"y": 270
+		},
+		"blade=true,facing=west": {
+			"model": "jaymoskingdoms:block/fallen_warrior_blade",
+			"y": 270
+		}
+	}
+}

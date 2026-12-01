@@ -128,11 +128,15 @@ final class FishEaters {
 		return false;
 	}
 
+	/** Powers' salmon family (empty without it). */
+	private static final net.minecraft.tags.TagKey<net.minecraft.world.entity.EntityType<?>> SALMON = net.minecraft.tags.TagKey.create(
+		net.minecraft.core.registries.Registries.ENTITY_TYPE, net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymospowers", "salmon"));
+
 	private static AbstractFish nearestFish(ServerLevel level, Mob by, double look, boolean salmonOnly) {
 		AbstractFish best = null;
 		double bestD = look * look;
 		for (AbstractFish f : level.getEntitiesOfClass(AbstractFish.class, by.getBoundingBox().inflate(look),
-			f -> f.isAlive() && f.isInWater() && (!salmonOnly || f instanceof Salmon))) {
+			f -> f.isAlive() && f.isInWater() && (!salmonOnly || f instanceof Salmon || f.getType().builtInRegistryHolder().is(SALMON)))) {
 			double d = f.distanceToSqr(by);
 			if (d < bestD) {
 				bestD = d;

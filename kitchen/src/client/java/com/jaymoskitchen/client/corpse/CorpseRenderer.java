@@ -66,6 +66,8 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
 		float tumbleRoll;
 		float yaw;
 		boolean faceUp;
+		/** How far the fire has shrunk it: 0 whole, 1 a small ashen body. */
+		float burnShrink;
 		/** A heavy (iron) corpse falling apart: 0 whole, 1 gone. It shakes, slumps and sinks as it goes. */
 		float crumble;
 		/** How far it has sunk into the ground (blocks), and whether a falling block flattened it. */
@@ -91,6 +93,17 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
 
 	/** A body flattened by a falling block is drawn this much wider and thinner. */
 	private static final float CRUSH_WIDE = 1.35F, CRUSH_THIN = 0.25F;
+	/**
+	 * Andy (2026-12-01): "I also didnt want burnt out corpses to shrink, just reduce in size, like get flatter not smaller":
+	 * a fully burned body keeps this share of its height off the ground, and all of its length and width.
+	 */
+	private static final float ASHEN_THIN = 0.35F;
+
+	private static void flatten(State state, PoseStack poseStack) {
+		if (state.burnShrink > 0.0F) {
+			poseStack.scale(1.0F, 1.0F + (ASHEN_THIN - 1.0F) * state.burnShrink, 1.0F);
+		}
+	}
 
 	/** How the body has weathered ({@link Wear}), as Dressed paints it; with streamer safe on, no rotten patches or bare bone. */
 	private static int paint(CorpseEntity corpse) {
@@ -165,6 +178,9 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
 		state.body = null;
 		state.bodyRenderer = null;
 		state.player = false;
+		// (only as it lies: one hung, pinned upright, held or dragged would be squashed along its length)
+		state.burnShrink = corpse.carrier() != null || corpse.dragger() != null || corpse.pinned() >= 0 || corpse.onHook() || corpse.isPassenger()
+			|| corpse.slungOn() != null || corpse.isTumbling() || Wear.flag(corpse.wear(), Wear.STRUNG_BIT) ? 0.0F : corpse.burnShrink();
 		state.crumble = corpse.crumble(partialTicks);
 		state.sink = Wear.sunk(corpse.wear()) * Wear.SINK_BLOCKS;
 		state.crushed = Wear.crushed(corpse.wear());
@@ -416,7 +432,13 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
 			}
 		}
 		try {
-			return renderer.createRenderState(body, partialTicks);
+			EntityRenderState made = renderer.createRenderState(body, partialTicks);
+			if (made instanceof com.geckolib.renderer.base.GeoRenderState geo) {
+				// (Andy 2026-11-30: "the new mobs drop with a red tint") GeckoLib keeps the red of the dying in its own data,
+				// not in hasRedOverlay
+				geo.addGeckolibData(com.geckolib.constant.DataTickets.PACKED_OVERLAY, OverlayTexture.NO_OVERLAY);
+			}
+			return made;
 		} finally {
 			for (String tag : added) {
 				body.removeTag(tag);
@@ -445,7 +467,7 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
 		state.lift[0] = 0.0F;
 		// (0.5.16) a dead animal settles onto its side, not propped belly down on its legs
 		RagdollPose pose = RagdollPose.of(track.rig, track.points(partialTicks), state.x, state.y, state.z,
-			track.side(partialTicks), track.sideUp(), false);
+			track.side(partialTicks), track.sideUp(), false, com.jaymoskitchen.corpse.Corpses.isBird(corpse.sourceType()));
 		state.pose = pose;
 		Entity look = corpse.isPlayerCorpse() && !CorpseDressing.plain(corpse) ? McaLooks.of(corpse.owner()) : null;
 		if (corpse.isPlayerCorpse() && look == null) {
@@ -542,6 +564,7 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
 	private static Matrix4f placement(State state) {
 		PoseStack poseStack = new PoseStack();
 		poseStack.translate(-state.anchorX, -state.anchorY, -state.anchorZ);
+		flatten(state, poseStack);
 		place(state, poseStack);
 		Matrix4f placement = new Matrix4f(poseStack.last().pose());
 		if (!state.player && state.body instanceof LivingEntityRenderState living) {
@@ -622,6 +645,7 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
 			// flattened: wide and thin, about where it lies
 			poseStack.scale(CRUSH_WIDE, CRUSH_THIN, CRUSH_WIDE);
 		}
+		flatten(state, poseStack);
 		if (state.pose != null) {
 			// (0.5.1) onto the ragdoll
 			poseStack.mulPose(state.pose.body);

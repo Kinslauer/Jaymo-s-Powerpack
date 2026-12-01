@@ -5,6 +5,106 @@
     {
       "id": "jaymospowers:cooked_tuna_steak",
       "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_eel",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_trout",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_char",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_mackerel",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_herring",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_swordfish",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_rainbow_trout",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_steelhead",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_cutthroat_trout",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_brook_trout",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_tiger_trout",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_lake_trout",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_atlantic_salmon",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_king_salmon",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_coho_salmon",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_chum_salmon",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_pink_salmon",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_masu_salmon",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_american_shad",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_threadfin_shad",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_goldeye",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_capelin",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_bluefin_tuna",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_yellowfin_tuna",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_sailfish",
+      "required": false
     }
   ]
 }

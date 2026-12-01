@@ -28,9 +28,12 @@ import net.minecraft.world.phys.Vec3;
  * from the dodge key in {@code DodgeClient}), checked and charged here, and drawn for everyone by the web slinger's
  * whole-body pose ({@link WebPower#POSE}, {@code WebBodyPose}), which draws for anyone it's set on.
  * <ul>
- * <li>The standing backflip: on the ground, Back held and nothing else, the dodge key throws you up and over backwards
- * instead of the back roll, landing on your feet facing the way you were. It is a dodge (the roll's evasion window and
- * cooldown, {@link Dodge#dodgeBy}) and needs the Backflip perk in Kingdoms' Freerun tree ({@link Freerun.Perk#BACKFLIP}).</li>
+ * <li>The backflip: Andy (2026-11-29): "backflip should be acquired with agility stat, and activated with a backward
+ * dodge and jumping shortly after initiating the dodge". A backward dash (the dodge key with Back held),
+ * then Jump within {@link #BACKFLIP_WINDOW} ticks, throws you up and over backwards, landing on your feet facing the
+ * way you were. It is a dodge chained on the dash ({@link Dodge#chainOnBackDash}: the evasion window opens afresh). It's
+ * yours at {@link #BACKFLIP_AGILITY} Agility (Kingdoms' attribute); the Backflip perk in Kingdoms' Freerun tree
+ * ({@link Freerun.Perk#BACKFLIP}) and having a power still give it too.</li>
  * <li>Mid-air tricks: in the air, the dodge key throws a trick, for show like the Sneak-tap air flip (no push, no damage).
  * The movement keys pick the family ({@link Trick#dir}), a random one of it is thrown, never the one just thrown, and only one
  * that has time to finish before you land (the client works out the fall). Freerunner rank 1 (or the web power) opens the
@@ -42,6 +45,8 @@ public final class Acrobatics {
 	// ===== the knobs ================================================================================================
 	/** Feathers a standing backflip costs. */
 	public static final int BACKFLIP_COST = 5;
+	/** The backflip: Agility points that give it (Kingdoms' attribute, 0 to 100), and how soon after a backward dash Jump must come (ticks). */
+	public static final int BACKFLIP_AGILITY = 20, BACKFLIP_WINDOW = 6;
 	/** The backflip's hop: up (blocks a tick; a jump is 0.42) and back along the way you face (blocks a tick). */
 	public static final double BACKFLIP_UP = 0.52, BACKFLIP_BACK = 0.24;
 	/** Feathers a plain trick and a rank-2 trick cost. */
@@ -119,9 +124,10 @@ public final class Acrobatics {
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> THROWN.clear());
 	}
 
-	/** Whether {@code player} has learnt the standing backflip (both sides: the client reads the synced ranks). */
+	/** Whether {@code player} has the backflip (both sides: the client reads the synced ranks and attributes). */
 	public static boolean backflipLearnt(Player player) {
-		return Freerun.perk(player, Freerun.Perk.BACKFLIP) > 0;
+		return Powers.of(player) != null || Freerun.perk(player, Freerun.Perk.BACKFLIP) > 0
+			|| com.jaymospowers.core.Agility.points(player) >= BACKFLIP_AGILITY;
 	}
 
 	/** {@code player}'s trick rank as last synced (both sides): Freerunner's rank, at least 1 for a web slinger, at most 2. */
@@ -184,12 +190,12 @@ public final class Acrobatics {
 	}
 
 	static void backflip(ServerPlayer player) {
-		if (Freerun.rank(player, Freerun.Perk.BACKFLIP) < 1 || !Freerun.canMove(player) || player.isPassenger() || player.isInWater()
+		if ((!backflipLearnt(player) && Freerun.rank(player, Freerun.Perk.BACKFLIP) < 1) || !Freerun.canMove(player) || player.isPassenger() || player.isInWater()
 			|| !Feathers.canSpend(player, BACKFLIP_COST)) {
 			return;
 		}
 		Vec3 back = Vec3.directionFromRotation(0.0F, player.getYRot()).reverse();
-		if (!Dodge.dodgeBy(player, back)) {
+		if (!Dodge.chainOnBackDash(player, back, BACKFLIP_WINDOW)) {
 			return;
 		}
 		Feathers.spend(player, BACKFLIP_COST);

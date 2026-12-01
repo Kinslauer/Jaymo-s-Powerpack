@@ -18,9 +18,9 @@ import net.minecraft.world.phys.Vec3;
  * <ul>
  * <li><b>Wall run:</b> the view rolls a little away from the wall while you run along it ({@link Freerun#WALL},
  * {@code WebWallRun#WALL}), eased in and out. {@link #WALL_RUN_ROLL}.</li>
- * <li><b>Landing roll:</b> the dip and <b>dodge roll:</b> the roll-turn were already there: {@code DodgeRollPose#applyCamera}
+ * <li><b>Landing roll:</b> the dip and <b>dodge roll:</b> the roll-turn were already there: {@code EvadePose#applyCamera}
  * turns the view over with every roll (a landing roll is the dodge), dipping at its middle; their own constants are
- * {@code DodgeRollPose.VIEW_DIP} (blocks) and {@code VIEW_ROLL} (share of the full turn), 0 for none.</li>
+ * {@code EvadePose.VIEW_DIP} (blocks) and {@code VIEW_ROLL} (share of the full turn), 0 for none.</li>
  * </ul>
  */
 public final class CameraFollow {

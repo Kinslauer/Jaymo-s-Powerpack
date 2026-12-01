@@ -1,12 +1,8 @@
 package com.jaymoskingdoms;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.UUID;
 
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
@@ -31,14 +27,12 @@ import net.minecraft.world.phys.Vec3;
  * (0.5.5) A settlement's villagers at work. One without a trade is sent to a free job site in one of the settlement's
  * own buildings (its smithy, mason's yard, farm, stall, stable...), and takes that trade. By day, one at its job site
  * is seen working there (its trade's sound, smoke from a forge) and turns what's in the storehouse into goods: smiths
- * smelt the miners' raw ore with coal, the butcher cooks the farmer's meat, the mason cuts spare cobblestone into
+ * forge the town's working tools ({@link ToolGrades}), make a steel realm's steel ({@link SteelRealms}) and smelt the miners' raw ore with coal, the butcher cooks the farmer's meat, the mason cuts spare cobblestone into
  * bricks, the fletcher makes arrows, the fisherman fishes the water by their barrel (none near, no fish), and a farmer hands over the harvest it doesn't need.
  */
 final class Jobs {
 	/** How often the villagers are looked over (ticks). */
 	static final int CHECK_TICKS = 100;
-	/** A worker turns out one batch per this many ticks at its job site. */
-	static final int WORK_EVERY = 1200;
 	/** Working hours (time of day; vanilla villagers work from about 2000 to 9000). */
 	static final long WORK_FROM = 2000L, WORK_TO = 9000L;
 	/** How near its job site a villager counts as at work. */
@@ -60,8 +54,6 @@ final class Jobs {
 	/** A farmer keeps this many of each crop for sowing and bread; the rest goes to storage. */
 	static final int FARMER_KEEPS = 12;
 
-	private static final Map<UUID, Long> LAST_BATCH = new HashMap<>();
-
 	private static final Item[][] SMELTS = {
 		{Items.RAW_IRON, Items.IRON_INGOT}, {Items.RAW_COPPER, Items.COPPER_INGOT}, {Items.RAW_GOLD, Items.GOLD_INGOT}};
 	private static final Item[][] COOKS = {
@@ -75,7 +67,6 @@ final class Jobs {
 
 	static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(Jobs::tick);
-		ServerLifecycleEvents.SERVER_STOPPED.register(server -> LAST_BATCH.clear());
 	}
 
 	private static void tick(MinecraftServer server) {
@@ -95,6 +86,11 @@ final class Jobs {
 				Holder<VillagerProfession> trade = v.getVillagerData().profession();
 				if (trade.is(VillagerProfession.NONE)) {
 					place(level, v, built);
+				} else if (trade.value() == Professions.POWDER_MAKER) {
+					// (no job-site block: they work at the realm's powder garrison)
+					if (hours) {
+						PowderMakers.work(level, f, v, now);
+					}
 				} else if (hours && !trade.is(VillagerProfession.NITWIT)) {
 					work(level, f, v, trade, now);
 				}
@@ -137,18 +133,14 @@ final class Jobs {
 		if (v.distanceToSqr(at) > AT_SITE * AT_SITE || v.isSleeping()) {
 			return;
 		}
+		// (only while there's something to work on, and what's made is counted toward the town's growth: TownWork)
+		if (!TownWork.working(level, v, trade, site)) {
+			return;
+		}
 		v.getLookControl().setLookAt(at.x, at.y, at.z);
 		if (level.getRandom().nextBoolean()) {
 			v.playWorkSound();
 			level.sendParticles(particle(trade), at.x, at.y + 0.6, at.z, 4, 0.25, 0.1, 0.25, 0.01);
-		}
-		long last = LAST_BATCH.getOrDefault(v.getUUID(), 0L);
-		if (now - last < WORK_EVERY || !Storage.loaded(level, f)) {
-			return;
-		}
-		LAST_BATCH.put(v.getUUID(), now);
-		if (batch(level, f, v, trade)) {
-			level.sendParticles(ParticleTypes.HAPPY_VILLAGER, v.getX(), v.getY() + 2.1, v.getZ(), 3, 0.2, 0.1, 0.2, 0.0);
 		}
 	}
 
@@ -174,11 +166,19 @@ final class Jobs {
 	}
 
 	/** Its trade's batch of goods (true if it made any). */
-	private static boolean batch(ServerLevel level, Faction f, Villager v, Holder<VillagerProfession> trade) {
+	static boolean batch(ServerLevel level, Faction f, Villager v, Holder<VillagerProfession> trade) {
 		if (trade.is(VillagerProfession.WEAPONSMITH) && f.type().isRealm() && powder(level, f)) {
 			return true;
 		}
 		if (trade.is(VillagerProfession.ARMORER) || trade.is(VillagerProfession.TOOLSMITH) || trade.is(VillagerProfession.WEAPONSMITH)) {
+			// the town's working tools forged first, as the stores run short of them (ToolGrades)
+			if (ToolGrades.forge(level, f, v)) {
+				return true;
+			}
+			// a steel realm's iron made steel (SteelRealms)
+			if (SteelRealms.smelt(level, f, v)) {
+				return true;
+			}
 			// raw ore smelted, a coal a batch
 			for (Item[] smelt : SMELTS) {
 				if (Storage.count(level, f, smelt[0]) == 0) {
@@ -225,7 +225,10 @@ final class Jobs {
 				return false;
 			}
 			net.minecraft.world.phys.Vec3 spot = new net.minecraft.world.phys.Vec3(water.getX() + 0.5, water.getY() + 0.9, water.getZ() + 0.5);
-			return Anglers.cast(level, v, spot, fish -> Storage.put(level, f, fish));
+			return Anglers.cast(level, v, spot, fish -> {
+				Storage.put(level, f, fish);
+				TownWork.added(level, f, v.blockPosition(), Economy.worth(level.getServer(), fish.getItem()) * fish.getCount());
+			});
 		}
 		if (trade.is(VillagerProfession.FARMER)) {
 			// the harvest it carries, but for what it keeps to sow and bake
@@ -267,7 +270,8 @@ final class Jobs {
 			}
 			return left < traded.getCount();
 		}
-		if (Storage.count(level, f, Items.BONE) == 0 || Storage.count(level, f, s -> s.is(Items.COAL) || s.is(Items.CHARCOAL)) == 0) {
+		// (the milling is the powder maker's, when the realm has one: PowderMakers)
+		if (PowderMakers.any(level, f) || Storage.count(level, f, Items.BONE) == 0 || Storage.count(level, f, s -> s.is(Items.COAL) || s.is(Items.CHARCOAL)) == 0) {
 			return false;
 		}
 		Storage.take(level, f, Items.BONE, 1);
@@ -284,6 +288,7 @@ final class Jobs {
 		if (taken.isEmpty()) {
 			return false;
 		}
+		TownWork.note(from, to);
 		int left = Storage.put(level, f, to, taken.getCount());
 		if (left > 0) {
 			Storage.put(level, f, from, left);

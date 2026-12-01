@@ -134,6 +134,12 @@ public final class ZFighterKi {
 	/** The charged wave's recoil (blocks/tick) from a tap to a full charge, the share of it that lifts him when aimed down, and the aim (sine of the angle below level, 50 degrees) that counts as down. */
 	static final double RECOIL_MIN = 0.25, RECOIL_MAX = 0.9, RECOIL_LIFT = 0.8, RECOIL_DOWN_SIN = 0.766;
 	static final double WAVE_RADIUS_MAX = 1.8;
+	/**
+	 * Andy (2026-11-30): "The Ki wave is far too large in the player's FOV, reduce it by 3/4s and the current size can be
+	 * the ape ki wave or for larger characters." The share of its thickness a man-sized fighter's wave is drawn at; a bigger
+	 * fighter's is drawn bigger by their size, up to the whole of it. What it hits doesn't change.
+	 */
+	static final float WAVE_DRAWN = 0.25F;
 	static final float WAVE_BLAST_MIN = 1.0F;
 	static final float WAVE_BLAST_MAX = 3.0F;
 	static final float WAVE_EXHAUSTION = 2.0F;
@@ -222,7 +228,7 @@ public final class ZFighterKi {
 
 	// ---- the Great Ape's mouth beam (V) ----
 	static final double APE_BEAM_RANGE = 28.0;
-	static final double APE_BEAM_RADIUS = 1.5;
+	static final double APE_BEAM_RADIUS = WAVE_RADIUS_MAX;
 	static final float APE_BEAM_DAMAGE = 16.0F;
 	static final float APE_BEAM_BLAST = 2.5F;
 	static final int APE_BEAM_COLOR = 0xFF6A3A;
@@ -1054,6 +1060,7 @@ public final class ZFighterKi {
 			return;
 		}
 		live.waveFrom = player.level().getGameTime();
+		ZFighterWaveBeam.setStage(player, ZFighterWaveBeam.STAGE_GATHER);
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1.0F, 1.8F);
 	}
 
@@ -1080,6 +1087,7 @@ public final class ZFighterKi {
 		ServerLevel level = player.level();
 		long now = level.getGameTime();
 		float charge = charge(player, live, now);
+		ZFighterWaveBeam.setStage(player, charge >= 1.0F ? ZFighterWaveBeam.STAGE_HOLD : ZFighterWaveBeam.STAGE_GATHER);
 		int type = ZFighterTraining.of(player).charged();
 		if (ZFighterArts.charged(type)) {
 			// (0.17.46) the drill beam, triangle cannon and nova sphere gather their own way
@@ -1127,17 +1135,23 @@ public final class ZFighterKi {
 		boolean bomb = type == ZFighterTraining.KI_BOMB;
 		boolean art = ZFighterArts.charged(type);
 		if (art && ZFighterArts.blocker(player, live, type) != null) {
+			ZFighterWaveBeam.setStage(player, ZFighterWaveBeam.STAGE_NONE);
 			return false;
 		}
 		float cost = art ? Mth.lerp(charge, ZFighterArts.min(player, type), ZFighterArts.max(player, type))
 			: bomb ? Mth.lerp(charge, BOMB_MIN_KI, BOMB_MAX_KI) : Mth.lerp(charge, WAVE_MIN_KI, WAVE_MAX_KI) * signature(live).ki();
 		if (!ZFighterPower.spend(player, live, cost)) {
+			ZFighterWaveBeam.setStage(player, ZFighterWaveBeam.STAGE_NONE);
 			return false;
 		}
 		if (art) {
 			ZFighterArts.release(player, live, type, charge);
+			if (!ZFighterWaveBeam.out(player)) {
+				ZFighterWaveBeam.setStage(player, ZFighterWaveBeam.STAGE_NONE);
+			}
 		} else if (bomb) {
 			fireBomb(player, live, charge);
+			ZFighterWaveBeam.setStage(player, ZFighterWaveBeam.STAGE_NONE);
 		} else {
 			fireWave(player, live, charge);
 		}
@@ -1211,7 +1225,8 @@ public final class ZFighterKi {
 		};
 		ZFighterWaveBeam.fire(player, from, look, new ZFighterWaveBeam.Spec(sig.range(), sig.speed(), radius, damage,
 			(0.8 + charge * 1.2) * (sig.style() == NEEDLE ? 0.3 : 1.0), sig.chill(), sig.pierces(), power, interaction, false,
-			super_ ? formColor(live) : baseColor(live, sig.color()), sig.style(), ZFighterWaveBeam.strength(charge), false, pitch));
+			super_ ? formColor(live) : baseColor(live, sig.color()), sig.style(), ZFighterWaveBeam.strength(charge), false, pitch,
+			Mth.clamp(WAVE_DRAWN * player.getScale(), WAVE_DRAWN, 1.0F)));
 		switch (sig.style()) {
 			case NEEDLE -> {
 				level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.PLAYERS, 1.2F, 1.8F);

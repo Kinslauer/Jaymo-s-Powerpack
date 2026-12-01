@@ -61,6 +61,8 @@ public class JaymosPowersClient implements ClientModInitializer {
 		// Powers' training on the experience meter (Kingdoms' SkillMeter)
 		com.jaymospowers.client.hud.MeterFeed.init();
 		com.jaymospowers.client.hud.TipCard.init();
+		// (Andy, 2026-11-27) /autohud on|off
+		com.jaymospowers.client.compat.AutoHudToggle.init();
 		com.jaymospowers.client.hud.PowerTips.init();
 		// the UI tutorial: a card the first time each part of the screen shows
 		com.jaymospowers.client.hud.UiTips.init();
@@ -83,6 +85,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		AfkCinematicFishing.init();
 		com.jaymospowers.client.bits.Mentions.init();
 		com.jaymospowers.client.bits.ItemShareClient.init();
+		com.jaymospowers.client.bits.PullApartClient.init();
 		// the Verdant World's sky: the blue giant and its ring
 		com.jaymospowers.client.eden.VerdantSkyClient.init();
 		com.jaymospowers.client.eden.EdenWindClient.init();
@@ -140,6 +143,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.power.web.FirstPersonCompat.hideInPanoramas();
 		LockOnClient.init();
 		com.jaymospowers.client.combat.GuardClient.init();
+		com.jaymospowers.client.combat.GuardKeyClient.init();
 		com.jaymospowers.client.combat.CritPunchClient.init();
 		com.jaymospowers.client.combat.IncomingBlowsClient.init();
 		com.jaymospowers.client.combat.TellGlintParticle.register(); // (0.20.4)
@@ -182,10 +186,15 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.armory.LashRenderer.init();
 		// (0.17.98) the warhammer smash swings down from overhead
 		com.jaymospowers.client.armory.HammerSlamClient.init();
+		// a Better Combat swing thrown as a blow of Combo Clash's string, on your own player
+		com.jaymospowers.client.compat.BetterCombatClashClient.init();
 		// (0.18.75) the Fang Gauntlets worn on the hands
 		com.jaymospowers.client.armory.FangGauntletsClient.init();
 		// once per install: move other mods' (and vanilla's) defaults off the power keys
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STARTED.register(KeyConflicts::resolveOnce);
+		// a new install starts with low-end mode on and the vanilla texture look; registered first, so it runs before
+		// the pack's resource packs are switched on and before low-end mode's own first-launch check
+		NewPlayerDefaults.init();
 		// once per install: switch on the pack's resource packs (medieval MCA villagers, Fresh Animations' player) the
 		// CurseForge import downloaded
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STARTED.register(PackResourcePacks::enableOnce);
@@ -269,6 +278,8 @@ public class JaymosPowersClient implements ClientModInitializer {
 		UltimateCinematic.init();
 		com.jaymospowers.client.sound.SceneMusic.register();
 		com.jaymospowers.client.compat.FreecamCompat.init();
+		com.jaymospowers.client.compat.ComboClashClient.init();
+		com.jaymospowers.client.combat.HeavyHoldClient.init();
 		FrontCamera.init();
 		AimCrosshair.init();
 		GreatHelmView.init();
@@ -277,6 +288,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.sound.ImmersiveSounds.init();
 		LeafRustle.init();
 		CarryClient.init();
+		BlockChoiceScreen.register();
 		SlingPose.init();
 		PerchClient.init();
 		com.jaymospowers.client.stamina.DodgeClient.init();
@@ -303,6 +315,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.moving.LateJumps.init();
 		com.jaymospowers.client.moving.BodyWeight.init();
 		com.jaymospowers.client.jump.PowerJumpClient.init();
+		com.jaymospowers.client.jump.EnemyStepClient.init();
 		com.jaymospowers.client.moving.AutoWalk.init();
 		StanceScroll.init();
 		ProneTransition.init();
@@ -330,6 +343,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		HitStopClient.init();
 		HitReactionsClient.init();
 		KillMomentClient.init();
+		PickupSettings.init();
 		com.jaymospowers.client.hud.HudArrange.register();
 		com.jaymospowers.client.backpack.BackpackClient.init();
 		com.jaymospowers.client.gear.GearClient.init();
@@ -363,6 +377,8 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.fishing.FishingRealClient.init();
 		// (0.14.3) freerunning: after the powers' own tick (a web slinger's parkour goes first) and the ledge grab's
 		com.jaymospowers.client.freerun.FreerunClient.init();
+		com.jaymospowers.client.freerun.CoreMotionClient.init();
+		com.jaymospowers.client.combat.KatanaFormsClient.init();
 		com.jaymospowers.client.freerun.moves.RunMovesClient.init();
 		com.jaymospowers.client.freerun.CameraFollow.init();
 		// (0.19.24) campfire embers and hot spring steam
@@ -382,6 +398,24 @@ public class JaymosPowersClient implements ClientModInitializer {
 	/** The key mapping for an ability key (to show its bound key in a HUD, say). */
 	public static KeyMapping keyMapping(PowerKey key) {
 		return ABILITY_KEYS[key.ordinal()];
+	}
+
+	/**
+	 * Whether any power key (an ability, Power Mode or the ascended ability) is held or being tapped for you this tick; a
+	 * Sneak press with one of them is a combo's, not a tap on its own ({@code AirFlipClient}).
+	 */
+	public static boolean anyPowerKeyDown() {
+		for (KeyMapping key : ABILITY_KEYS) {
+			if (key != null && key.isDown()) {
+				return true;
+			}
+		}
+		for (int tap : tapped) {
+			if (tap > 0) {
+				return true;
+			}
+		}
+		return modeKey != null && modeKey.isDown() || ultimateKey != null && ultimateKey.isDown();
 	}
 
 	/** The Power Mode key mapping. */
@@ -487,7 +521,10 @@ public class JaymosPowersClient implements ClientModInitializer {
 			// a symbiote host who isn't a web slinger: with the tendrils out, R and G are theirs
 			boolean tendrils = !avatar && !sensing
 				&& com.jaymospowers.client.power.web.WebPowerClient.routeHostKey(player, key, physical, wasDown[key.ordinal()]);
-			boolean down = power != null && physical && !avatar && !sensing && !tendrils
+			// the Octo Core's arms out (and no symbiote tendrils): R and G are the upper arms, as the tendrils' keys
+			boolean arms = !avatar && !sensing && !tendrils
+				&& com.jaymospowers.client.rig.RigOctoClient.routeKey(player, key, physical, wasDown[key.ordinal()]);
+			boolean down = power != null && physical && !avatar && !sensing && !tendrils && !arms
 				&& !(key == PowerKey.ABILITY_1 && com.jaymospowers.client.armory.BombGliderClient.riding(player) != null)
 				// (0.15.53) steering a Kingdoms dragon, ability 1's key (R) is its breath
 				&& !(key == PowerKey.ABILITY_1 && steeringDragon(player));

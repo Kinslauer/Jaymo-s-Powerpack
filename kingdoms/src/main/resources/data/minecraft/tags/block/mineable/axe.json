@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "jaymoskingdoms:chopped_log",
+    "jaymoskingdoms:charred_log",
     "jaymoskingdoms:punji_stakes",
     "jaymoskingdoms:ship_helm",
     "jaymoskingdoms:bomb_hatch",
@@ -70,6 +71,7 @@
     "jaymoskingdoms:red_toadstool_cap",
     "jaymoskingdoms:brown_toadstool_cap",
     "jaymoskingdoms:toadstool_stem",
-    "jaymoskingdoms:mossy_oak_planks"
+    "jaymoskingdoms:mossy_oak_planks",
+    "jaymoskingdoms:herbalist_table"
   ]
 }

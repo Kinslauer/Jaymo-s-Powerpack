@@ -183,6 +183,10 @@ public final class DarktidePower implements Power {
 	@Override
 	public boolean slotUnlocked(Player player, String slot) {
 		// Z: the shadow harvest while corrupted, the Veil once ascended and cured; nothing otherwise
+		if ("special".equals(slot)) {
+			// X: a tap draws the blade of dark water from the start (held, Stillwater once everything is unlocked)
+			return true;
+		}
 		return "mode".equals(slot) ? corrupted(player) || Fate.isAscended(player) : Mastery.unlocked(player) >= Mastery.ALL;
 	}
 

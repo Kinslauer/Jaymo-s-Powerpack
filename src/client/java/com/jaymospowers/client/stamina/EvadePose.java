@@ -1,0 +1,428 @@
+package com.jaymospowers.client.stamina;
+
+import com.jaymospowers.client.KneeBend;
+import com.jaymospowers.client.PoseBlend;
+import com.jaymospowers.client.compat.ComboClashClient;
+import com.jaymospowers.client.power.web.FirstPersonCompat;
+import com.jaymospowers.client.power.wind.CombatAnimCompat;
+import com.jaymospowers.power.zfighter.ZFighterCombo;
+import com.jaymospowers.stamina.Dodge;
+import com.mojang.blaze3d.vertex.PoseStack;
+import java.util.HashMap;
+import java.util.Map;
+import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.Model;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.player.Player;
+import org.joml.Quaternionf;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * How a dodge looks, for everyone (Andy, 2026-11-30, with a clip: "this is perfect ... as you can see it doesnt clip through
+ * the ground or clothing"). The motions are {@link EvadeKeys}'; our own, after what the clip shows: a tap drops the body into a
+ * low skidding lunge the way it goes, and held it dives on over its hands and shoulders, comes up low on its feet and rises.
+ * <ul>
+ * <li><b>One motion for every way</b>: the body turns to face where it's going, as in the clip, and back as it rises. Only
+ * a dash backward doesn't: it goes back facing what it's dodging.</li>
+ * <li><b>Never in the ground</b>: every frame the pose's own boxes are measured and the body stood with the lowest of them on
+ * the ground ({@link EvadeKeys#lowest}), armour's thickness allowed for as it goes over.</li>
+ * <li><b>Nothing snaps</b>: a dodge starts from however the last one had the body ({@link Track}), and if a blow is thrown
+ * out of one, the dodge lets the body go over {@link #CUT_TICKS}.</li>
+ * </ul>
+ * The flip in the air ({@link Dodge#FLIP}) and the stretch of Rubber-folk and Verdants are drawn here too, as they were.
+ * Your own dodge draws at once from {@link DodgeClient}; everyone else's from the synced {@link Dodge#ROLLING}.
+ */
+public final class EvadePose {
+	/** From one dodge into the next, and out of one for a blow (ticks). */
+	static final float BLEND_TICKS = 3.0F, CUT_TICKS = 3.0F;
+	/** The body turns to its way over this long, and back over this long as it rises (ticks). */
+	static final float TURN_IN = 2.0F, TURN_OUT = 6.0F;
+	/** A dash further round than this is a dash backward (radians off where it faces). */
+	static final float BACKWARD = 1.95F;
+	/** A dash turns the body this share of the way to where it goes (a roll all of it). */
+	static final float DASH_TURN = 0.8F;
+	/** The walk gives way to the dodge's legs over this long, and comes back over this long (ticks). */
+	static final float LIMBS_IN = 2.0F, LIMBS_OUT = 4.0F;
+	/** Worn armour's thickness (pixels), kept off the ground as the body goes over. */
+	static final float ARMOUR = 1.0F;
+	/** The renderer draws a player this much smaller than its pixels, with the model's hips this far up (blocks). */
+	static final float DRAWN = 0.9375F, HIPS = (1.501F - 12.0F / 16.0F) * DRAWN;
+	/** First person: how far the view dips in a dash and a roll (blocks), and leans into a dash to the side (radians). */
+	static final float VIEW_DIP_DASH = 0.14F, VIEW_DIP_ROLL = 0.35F, VIEW_TILT = 0.06F;
+	/** The flip in the air: thighs, arms and back of its tuck, the knees' and elbows' fold (radians), and its tuck's way in and out. */
+	static final float FLIP_LEGS = -1.33F, FLIP_ARMS = -0.25F, FLIP_CURL = 0.22F, FLIP_KNEES = 1.54F, FLIP_ELBOWS = 0.28F, FLIP_IN = 0.15F, FLIP_OUT = 0.3F;
+	/** The flip turns round this share of the body's height up it. */
+	static final float FLIP_CENTRE = 0.72F;
+	/** The stretch of Rubber-folk and Verdants: the lean, longer, thinner, and the arms thrown up along it. */
+	static final float STRETCH_LEAN = 0.95F, STRETCH_LONGER = 0.7F, STRETCH_THINNER = 0.18F, STRETCH_ARMS = -2.9F;
+	private static final float ELBOW = EvadeKeys.ELBOW;
+
+	/**
+	 * A dodge as drawn this frame. {@code t}: ticks into it; {@code share}: how far through (0 to 1); {@code (x, z)}: its
+	 * way; {@code frame}: the keyed body ({@link EvadeKeys}); {@code body}: how much of it shows; {@code limbs}: the limbs'.
+	 */
+	public record Evade(int kind, float t, float share, float x, float z, float[] frame, float body, float limbs, boolean stretch) {
+	}
+
+	public static final RenderStateDataKey<Evade> KEY = RenderStateDataKey.create(() -> "jaymospowers:evade");
+
+	/** How one player's dodges run on into each other. */
+	private static final class Track {
+		long start = Long.MIN_VALUE;
+		int kind = -1;
+		/** The body as last drawn, its turn (radians), and when. */
+		final float[] shown = new float[EvadeKeys.SLOTS];
+		float turn, at = Float.NEGATIVE_INFINITY;
+		/** Which way this dodge goes from where the body faces (followed on, so straight behind never swaps sides), and whether it's a dash back. */
+		float way = Float.NaN;
+		boolean back;
+		/** The body this dodge started from, if it ran on from another. */
+		final float[] from = new float[EvadeKeys.SLOTS];
+		float fromTurn;
+		boolean carried;
+		/** A blow was already under way as it started; when one was thrown out of it (NaN: none). */
+		boolean busyBefore;
+		float cut = Float.NaN;
+	}
+
+	private static final Map<Integer, Track> TRACKS = new HashMap<>();
+
+	private EvadePose() {
+	}
+
+	// ---- what's going on ---------------------------------------------------------------------------------------------
+
+	private record Now(int kind, long start, float x, float z) {
+	}
+
+	private static @Nullable Now now(Player player) {
+		if (player.isPassenger() || player.isSwimming() || player.isFallFlying()) {
+			return null;
+		}
+		Now own = player == Minecraft.getInstance().player ? own() : null;
+		if (own == null) {
+			Dodge.Rolling rolling = player.getAttached(Dodge.ROLLING);
+			// (our own dodge, over here already, isn't drawn again from the server's later copy of it)
+			own = rolling == null || player == Minecraft.getInstance().player && rolling.start() <= DodgeClient.ended ? null : new Now(rolling.kind(), rolling.start(), rolling.x(), rolling.z());
+		}
+		long elapsed = own == null ? 0 : player.level().getGameTime() - own.start();
+		return own == null || elapsed < 0 || elapsed >= Dodge.drawn(own.kind()) ? null : own;
+	}
+
+	private static @Nullable Now own() {
+		return DodgeClient.start == Long.MIN_VALUE ? null : new Now(DodgeClient.kind, DodgeClient.start, DodgeClient.wayX, DodgeClient.wayZ);
+	}
+
+	/** Whether a dodge has this player's body now, no blow thrown out of it: a swing still being drawn lets go. */
+	public static boolean holdsBody(Player player) {
+		Now now = now(player);
+		if (now == null || now.kind() == Dodge.FLIP) {
+			return false;
+		}
+		Track track = TRACKS.get(player.getId());
+		return track == null || track.start != now.start() || Float.isNaN(track.cut);
+	}
+
+	/** A blow of some kind is being drawn on {@code player}. */
+	private static boolean striking(Player player, AvatarRenderState state) {
+		if (state.swingAnimation > 0.0F || CombatAnimCompat.attack(player) != null || player.getAttached(ZFighterCombo.MOVE) != null) {
+			return true;
+		}
+		String clash = player instanceof AbstractClientPlayer client ? ComboClashClient.motion(client) : null;
+		return clash != null && !clash.equals("run") && !clash.equals("jump") && !clash.equals("fall");
+	}
+
+	/** From the avatar renderer's extractRenderState. */
+	public static void extract(Entity entity, AvatarRenderState state, float partialTicks) {
+		state.setData(KEY, null);
+		Now now = entity instanceof Player player ? now(player) : null;
+		if (now == null) {
+			if (TRACKS.size() > 256) {
+				TRACKS.clear();
+			}
+			return;
+		}
+		Player player = (Player)entity;
+		float time = player.level().getGameTime() + partialTicks;
+		float t = time - now.start();
+		float length = Dodge.drawn(now.kind());
+		if (t >= length) {
+			return;
+		}
+		boolean stretch = now.kind() != Dodge.FLIP && Boolean.TRUE.equals(player.getAttached(Dodge.STRETCHY));
+		float[] frame = new float[EvadeKeys.SLOTS];
+		if (now.kind() == Dodge.FLIP || stretch) {
+			state.setData(KEY, new Evade(now.kind(), t, t / length, now.x(), now.z(), frame, 1.0F, 1.0F, stretch));
+			return;
+		}
+		Track track = TRACKS.computeIfAbsent(player.getId(), id -> new Track());
+		boolean striking = striking(player, state);
+		if (track.start != now.start() || track.kind != now.kind()) {
+			// a new dodge: from however the last one still had the body, if it did
+			track.carried = time - track.at < 2.0F;
+			System.arraycopy(track.shown, 0, track.from, 0, EvadeKeys.SLOTS);
+			track.from[EvadeKeys.SPIN] -= Math.round(track.from[EvadeKeys.SPIN] / Mth.TWO_PI) * Mth.TWO_PI;
+			track.fromTurn = track.turn;
+			// (the server's copy of our own dodge starts a tick or so later than ours: not a new one)
+			boolean same = track.kind == now.kind() && Math.abs(track.start - now.start()) <= 3;
+			track.start = now.start();
+			track.kind = now.kind();
+			if (!same) {
+				track.way = Float.NaN;
+				track.busyBefore = striking;
+				track.cut = Float.NaN;
+			}
+		}
+		com.jaymospowers.combat.HeavyHold.Hold heavy = player.getAttached(com.jaymospowers.combat.HeavyHold.HOLD);
+		if (heavy != null && heavy.released() >= now.start()) {
+			// a heavy carried through the dodge is let go: it's a blow thrown out of it, though its swing began before
+			track.busyBefore = false;
+		}
+		if (track.busyBefore && !striking) {
+			track.busyBefore = false;
+		} else if (!track.busyBefore && striking && Float.isNaN(track.cut) && t > 0.5F) {
+			track.cut = time;
+		}
+		// which way it goes from where the body faces: 0 ahead, + to the right
+		float yaw = state.bodyRot * Mth.DEG_TO_RAD;
+		float ahead = -now.x() * Mth.sin(yaw) + now.z() * Mth.cos(yaw), right = -now.x() * Mth.cos(yaw) - now.z() * Mth.sin(yaw);
+		float way = (float)Mth.atan2(right, ahead);
+		boolean roll = now.kind() == Dodge.ROLL;
+		if (Float.isNaN(track.way)) {
+			track.back = !roll && Math.abs(way) > BACKWARD;
+		} else {
+			way = track.way + wrap(way - track.way);
+		}
+		track.way = way;
+		boolean back = track.back && !roll;
+		float turn;
+		if (roll) {
+			turn = way;
+		} else if (back) {
+			turn = (way - Math.signum(way) * Mth.PI) * DASH_TURN;
+		} else {
+			turn = way * DASH_TURN;
+		}
+		turn *= smooth(Math.min(1.0F, Math.min(track.carried ? 1.0F : t / TURN_IN, (length - t) / TURN_OUT)));
+		EvadeKeys.at(roll ? EvadeKeys.ROLL : back ? EvadeKeys.BACK : EvadeKeys.DASH, t, frame);
+		if (track.carried && t < BLEND_TICKS) {
+			float k = smooth(t / BLEND_TICKS);
+			for (int i = EvadeKeys.SPIN; i < EvadeKeys.SLOTS; i++) {
+				frame[i] = Mth.lerp(k, track.from[i], frame[i]);
+			}
+			turn = track.fromTurn + wrap(turn - track.fromTurn) * k;
+		}
+		float body = Float.isNaN(track.cut) ? 1.0F : 1.0F - smooth(Mth.clamp((time - track.cut) / CUT_TICKS, 0.0F, 1.0F));
+		float limbs = body * smooth(Mth.clamp(Math.min(track.carried ? 1.0F : t / LIMBS_IN, (length - t) / LIMBS_OUT), 0.0F, 1.0F));
+		System.arraycopy(frame, 0, track.shown, 0, EvadeKeys.SLOTS);
+		track.turn = turn;
+		track.at = time;
+		if (body <= 0.001F) {
+			return;
+		}
+		if (body < 1.0F && frame[EvadeKeys.SPIN] > Mth.PI) {
+			// let go part-way over, it finishes the turn rather than unwinding it
+			frame[EvadeKeys.SPIN] -= Mth.TWO_PI;
+		}
+		// the body is the low one for a roll (so it goes under a gap); it's drawn standing, not laid flat as a crawl is
+		if (roll) {
+			state.pose = Pose.STANDING;
+			state.isVisuallySwimming = false;
+			state.swimAmount = 0.0F;
+		}
+		state.isCrouching = false;
+		if (!ownFirstPerson(state)) {
+			float degrees = turn * body * Mth.RAD_TO_DEG;
+			state.bodyRot += degrees;
+			// the eyes stay on what they were on, as far as a neck turns; in a roll they go with it
+			state.yRot = roll ? state.yRot * (1.0F - limbs) : Mth.clamp(Mth.wrapDegrees(state.yRot - degrees), -75.0F, 75.0F);
+		}
+		state.setData(KEY, new Evade(now.kind(), t, t / length, now.x(), now.z(), frame, body, limbs, false));
+	}
+
+	private static float smooth(float k) {
+		k = Mth.clamp(k, 0.0F, 1.0F);
+		return k * k * (3.0F - 2.0F * k);
+	}
+
+	private static float wrap(float angle) {
+		return angle - Math.round(angle / Mth.TWO_PI) * Mth.TWO_PI;
+	}
+
+	/** Whether a dodge has the whole body: other poses and Fresh Animations stand aside ({@code PoseTakeover}). */
+	public static boolean takesOver(AvatarRenderState state) {
+		Evade evade = state.getData(KEY);
+		return evade != null && evade.body() > 0.5F;
+	}
+
+	/** How much of the weighty walk ({@code BodyWeight}) is kept under {@code evade} (0 to 1). */
+	public static float weightKept(Evade evade) {
+		return evade.stretch() ? 1.0F - Mth.sin(Mth.PI * evade.share()) : evade.kind() == Dodge.FLIP ? 1.0F - flipTuck(evade.share()) : 1.0F - evade.limbs();
+	}
+
+	private static float flipTuck(float share) {
+		return Mth.clamp(Math.min(share / FLIP_IN, (1.0F - share) / FLIP_OUT), 0.0F, 1.0F);
+	}
+
+	// ---- the whole body ----------------------------------------------------------------------------------------------
+
+	/** From setupRotations, after the body has been turned to face its way ({@code bodyRot}, degrees). */
+	public static void rotate(AvatarRenderState state, PoseStack poseStack, float bodyRot, float entityScale) {
+		Evade evade = state.getData(KEY);
+		if (evade == null || CombatAnimCompat.firstPersonPass(state) || ownFirstPerson(state)) {
+			return;
+		}
+		if (evade.stretch() || evade.kind() == Dodge.FLIP) {
+			float yaw = bodyRot * Mth.DEG_TO_RAD;
+			float forward = -evade.x() * Mth.sin(yaw) + evade.z() * Mth.cos(yaw), right = -evade.x() * Mth.cos(yaw) - evade.z() * Mth.sin(yaw);
+			float length = Mth.sqrt(forward * forward + right * right);
+			if (length < 1.0E-4F) {
+				return;
+			}
+			if (evade.stretch()) {
+				// no tumble: out from the feet the way of the dodge, long and thin, and back
+				float out = Mth.sin(Mth.PI * evade.share());
+				poseStack.rotateAround(new Quaternionf().rotateAxis(STRETCH_LEAN * out, -forward / length, 0.0F, -right / length), 0.0F, 0.0F, 0.0F);
+				poseStack.scale(1.0F - STRETCH_THINNER * out, 1.0F + STRETCH_LONGER * out, 1.0F - STRETCH_THINNER * out);
+				return;
+			}
+			float middle = state.boundingBoxHeight / Math.max(entityScale, 0.01F) * FLIP_CENTRE;
+			poseStack.rotateAround(new Quaternionf().rotateAxis(smooth(evade.share()) * Mth.TWO_PI, -forward / length, 0.0F, -right / length), 0.0F, middle, 0.0F);
+			return;
+		}
+		float[] f = evade.frame();
+		float spin = f[EvadeKeys.SPIN] * evade.body();
+		float over = 0.5F - 0.5F * Mth.cos(spin);
+		float lift = EvadeKeys.lowest(f, evade.body(), evade.limbs()) - 24.0F + Math.max(0.0F, f[EvadeKeys.HOP]) * evade.body() + ARMOUR * over;
+		poseStack.translate(0.0F, lift / 16.0F * DRAWN, 0.0F);
+		// the top tips toward where the body faces, about the hips
+		poseStack.rotateAround(new Quaternionf().rotateAxis(spin, -1.0F, 0.0F, 0.0F), 0.0F, HIPS, 0.0F);
+	}
+
+	// ---- the limbs ---------------------------------------------------------------------------------------------------
+
+	/** After the model animates. */
+	public static void applyModel(Model<?> model, Object state) {
+		if (!(state instanceof LivingEntityRenderState living) || !(model instanceof HumanoidModel<?> h)) {
+			return;
+		}
+		Evade evade = living.getData(KEY);
+		if (evade == null) {
+			return;
+		}
+		if (evade.stretch()) {
+			float out = Mth.sin(Mth.PI * evade.share());
+			set(h.rightArm, STRETCH_ARMS, 0.1F, out);
+			set(h.leftArm, STRETCH_ARMS, -0.1F, out);
+			set(h.rightLeg, 0.0F, 0.02F, out);
+			set(h.leftLeg, 0.0F, -0.02F, out);
+			return;
+		}
+		if (evade.kind() == Dodge.FLIP) {
+			// knees up, the back barely rounded, the arms left nearly as they are so the weapon stays out
+			float w = flipTuck(evade.share());
+			set(h.rightLeg, FLIP_LEGS, 0.05F, w);
+			set(h.leftLeg, FLIP_LEGS, -0.05F, w);
+			h.rightArm.xRot += FLIP_ARMS * w;
+			h.leftArm.xRot += FLIP_ARMS * w;
+			PoseBlend.bend(h, FLIP_CURL * w, 0.0F, 0.0F, 0.0F, 0.0F);
+			return;
+		}
+		float[] f = evade.frame();
+		float limbs = evade.limbs();
+		leg(h.rightLeg, f[EvadeKeys.THIGH_R], 1.0F, limbs);
+		leg(h.leftLeg, f[EvadeKeys.THIGH_L], -1.0F, limbs);
+		set(h.rightArm, f[EvadeKeys.ARM_R], f[EvadeKeys.OUT], limbs);
+		set(h.leftArm, f[EvadeKeys.ARM_L], -f[EvadeKeys.OUT], limbs);
+		// (a dash keeps some of the look up or down; a roll's chin is its own)
+		float look = evade.kind() == Dodge.ROLL ? 0.0F : h.head.xRot * 0.5F;
+		h.head.xRot = Mth.lerp(limbs, h.head.xRot, look + f[EvadeKeys.HEAD]);
+		h.body.xRot = Mth.lerp(limbs, h.body.xRot, 0.0F);
+		h.body.yRot = Mth.lerp(limbs, h.body.yRot, 0.0F);
+		PoseBlend.bend(h, f[EvadeKeys.LEAN] * evade.body(), 0.0F, 0.0F, 0.0F, 0.0F);
+	}
+
+	private static void leg(ModelPart leg, float thigh, float side, float limbs) {
+		set(leg, thigh, side * EvadeKeys.SPLAY * Mth.clamp(-thigh, 0.0F, 1.0F), limbs);
+		// (on the hips, whatever a walk or a crouch did with them)
+		leg.y = Mth.lerp(limbs, leg.y, 12.0F);
+		leg.z = Mth.lerp(limbs, leg.z, 0.0F);
+	}
+
+	/** Last thing before the model is drawn: the knees and the elbows. */
+	public static void bendLimbs(Model<?> model, Object state) {
+		if (!(state instanceof LivingEntityRenderState living) || !(model instanceof HumanoidModel<?> h)) {
+			return;
+		}
+		Evade evade = living.getData(KEY);
+		if (evade == null || evade.stretch()) {
+			return;
+		}
+		if (evade.kind() == Dodge.FLIP) {
+			float w = flipTuck(evade.share());
+			KneeBend.bend(h.rightLeg, FLIP_KNEES * w);
+			KneeBend.bend(h.leftLeg, FLIP_KNEES * w);
+			KneeBend.bend(h.rightArm, -FLIP_ELBOWS * w, ELBOW, false);
+			KneeBend.bend(h.leftArm, -FLIP_ELBOWS * w, ELBOW, false);
+			return;
+		}
+		float[] f = evade.frame();
+		float limbs = evade.limbs();
+		KneeBend.bend(h.rightLeg, Math.max(0.0F, f[EvadeKeys.KNEE_R]) * limbs);
+		KneeBend.bend(h.leftLeg, Math.max(0.0F, f[EvadeKeys.KNEE_L]) * limbs);
+		// (KneeBend's + swings the lower half back: a forearm comes forward on a -)
+		KneeBend.bend(h.rightArm, -f[EvadeKeys.ELBOW_R] * limbs, ELBOW, false);
+		KneeBend.bend(h.leftArm, -f[EvadeKeys.ELBOW_L] * limbs, ELBOW, false);
+	}
+
+	private static void set(ModelPart part, float x, float z, float amount) {
+		part.xRot = Mth.lerp(amount, part.xRot, x);
+		part.yRot = Mth.lerp(amount, part.yRot, 0.0F);
+		part.zRot = Mth.lerp(amount, part.zRot, z);
+	}
+
+	// ---- first person ------------------------------------------------------------------------------------------------
+
+	/** Our own body drawn round the camera in first person: it stays upright (the view doesn't tumble with it). */
+	private static boolean ownFirstPerson(AvatarRenderState state) {
+		Minecraft minecraft = Minecraft.getInstance();
+		return minecraft.player != null && state.id == minecraft.player.getId() && FirstPersonCompat.bodyShown();
+	}
+
+	/** First person, with the hurt bob (ScreenShakeMixin): the view dips and leans with a dash, and goes over with a roll or a flip. */
+	public static void applyCamera(PoseStack poseStack, float partialTicks) {
+		Minecraft minecraft = Minecraft.getInstance();
+		Player player = minecraft.player;
+		Now now = player == null || !minecraft.options.getCameraType().isFirstPerson() ? null : now(player);
+		if (now == null || Boolean.TRUE.equals(player.getAttached(Dodge.STRETCHY)) && now.kind() != Dodge.FLIP) {
+			return;
+		}
+		float yaw = player.getViewYRot(partialTicks) * Mth.DEG_TO_RAD;
+		float forward = -now.x() * Mth.sin(yaw) + now.z() * Mth.cos(yaw), right = -now.x() * Mth.cos(yaw) - now.z() * Mth.sin(yaw);
+		float length = Mth.sqrt(forward * forward + right * right);
+		float t = player.level().getGameTime() + partialTicks - now.start();
+		if (length < 1.0E-4F) {
+			return;
+		}
+		if (now.kind() == Dodge.DASH) {
+			float e = smooth(Math.min(1.0F, Math.min(t / 2.0F, (Dodge.drawn(Dodge.DASH) - t) / 7.0F)));
+			poseStack.translate(0.0F, VIEW_DIP_DASH * e, 0.0F);
+			poseStack.rotate(new Quaternionf().rotateZ(VIEW_TILT * right / length * e));
+			return;
+		}
+		float over = Mth.clamp(t / (now.kind() == Dodge.FLIP ? Dodge.FLIP_TICKS : Dodge.ROLL_TICKS), 0.0F, 1.0F);
+		if (now.kind() == Dodge.ROLL) {
+			poseStack.translate(0.0F, VIEW_DIP_ROLL * Mth.sin(Mth.PI * over), 0.0F);
+		}
+		// (the view turns the opposite way to the body: the world swings round the other way)
+		poseStack.rotate(new Quaternionf().rotateAxis(-smooth(over) * Mth.TWO_PI, -forward / length, 0.0F, -right / length));
+	}
+}

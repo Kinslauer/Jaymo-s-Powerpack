@@ -19,7 +19,7 @@ import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The blade of dark water ({@code jaymospowers:tide_blade}): a Darktide user who raises the guard with both hands empty
+ * The blade of dark water ({@code jaymospowers:tide_blade}): a Darktide user who taps X with both hands empty
  * draws a katana out of the water in them, so the whole kit (the katana guard, the riposte, Crescent, Stillwater, the
  * parries that ascend) works with no blade of their own and without WeaponMod. It hits like an iron sword, counts as a
  * katana everywhere Darktide asks ({@link DarktideWeapons#isKatana}), can't be dropped or put away (it carries Arsenal's

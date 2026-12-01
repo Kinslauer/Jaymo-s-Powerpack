@@ -66,8 +66,14 @@ public final class BodyMenu {
 
 	/** Where Kingdoms (and anyone else) adds its options: an {@code Object[]} of {id, order, offered, step}. */
 	public static final String SHARE = "jaymos:body_menu";
+	/** Kingdoms' option that goes through what they carry: what the loot gesture does. */
+	public static final String SEARCH = "jaymoskingdoms:search";
+	/** First of all, on the client: the loot gesture's press is timed whoever takes the click. */
+	static final Identifier PRESSED = JaymosPowers.id("body_menu_pressed");
 	/** After every other mod's use on an entity, before Downed's catch-all (which swallows the rest). */
 	static final Identifier PHASE = JaymosPowers.id("body_menu");
+	/** Before every other mod's use on an entity: a click with an empty hand is noted here, and goes on. */
+	static final Identifier SEEN = JaymosPowers.id("body_menu_seen");
 
 	/**
 	 * One thing to do to a body. {@code offered}: whether it's on the menu for this player and body now. {@code step}: one
@@ -87,6 +93,17 @@ public final class BodyMenu {
 
 		@Override
 		public Type<Tap> type() {
+			return TYPE;
+		}
+	}
+
+	/** Client → server: the loot gesture on {@code entity} (use double tapped, or tapped sneaking): {@link #SEARCH} at once, else the menu. */
+	public record Loot(int entity) implements CustomPacketPayload {
+		public static final Type<Loot> TYPE = new Type<>(JaymosPowers.id("body_menu_loot"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Loot> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Loot::entity, Loot::new);
+
+		@Override
+		public Type<Loot> type() {
 			return TYPE;
 		}
 	}
@@ -136,6 +153,8 @@ public final class BodyMenu {
 
 	/** The client's side ({@code BodyMenuClient}): told of each untaken click on a body, on the client. */
 	public static @Nullable Consumer<Entity> clientPress;
+	/** And of every empty-handed click on a body, whoever takes it (the loot gesture's: {@link Loot}). */
+	public static @Nullable Consumer<Entity> clientLootPress;
 
 	private BodyMenu() {
 	}
@@ -143,12 +162,34 @@ public final class BodyMenu {
 	public static void init() {
 		PayloadTypeRegistry.serverboundPlay().register(Tap.TYPE, Tap.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Choose.TYPE, Choose.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Loot.TYPE, Loot.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Menu.TYPE, Menu.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Tap.TYPE, (payload, ctx) -> tapped(ctx.player(), payload.entity()));
 		ServerPlayNetworking.registerGlobalReceiver(Choose.TYPE, (payload, ctx) -> chosen(ctx.player(), payload.entity(), payload.id()));
+		ServerPlayNetworking.registerGlobalReceiver(Loot.TYPE, (payload, ctx) -> looted(ctx.player(), payload.entity()));
+		// (Andy, 2026-12-01: "double tap right click should get you to the loot menu or shift right click. there needs to be
+		// consistency") before even Downed's, which takes sneak + use for the revive
+		UseEntityCallback.EVENT.addPhaseOrdering(PRESSED, Downed.firstPhase());
+		UseEntityCallback.EVENT.register(PRESSED, (player, level, hand, entity, hit) -> {
+			if (level.isClientSide() && hand == InteractionHand.MAIN_HAND && clientLootPress != null && entity != player && body(entity)
+				&& player.getMainHandItem().isEmpty() && !player.isSpectator() && !Downed.isDowned(player) && !Carry.isCarried(player)
+				&& !Carry.isCarrying(player) && !Carry.isCarried(entity)) {
+				clientLootPress.accept(entity);
+			}
+			return InteractionResult.PASS;
+		});
 		UseEntityCallback.EVENT.addPhaseOrdering(Event.DEFAULT_PHASE, PHASE);
 		UseEntityCallback.EVENT.addPhaseOrdering(PHASE, Downed.lastPhase());
 		UseEntityCallback.EVENT.register(PHASE, BodyMenu::onUse);
+		// (Andy, 2026-11-30: "right clicking downed npcs doesnt present more options like it prompts") with an empty hand
+		// there's no medicine, limb, gag or lasso whose click this could be: seen before anyone else takes it
+		UseEntityCallback.EVENT.addPhaseOrdering(SEEN, Event.DEFAULT_PHASE);
+		UseEntityCallback.EVENT.register(SEEN, (player, level, hand, entity, hit) -> {
+			if (player.getMainHandItem().isEmpty() && !Carry.isCarrying(player) && !Carry.isCarried(entity) && !Downed.claimed(player, entity)) {
+				onUse(player, level, hand, entity, hit);
+			}
+			return InteractionResult.PASS;
+		});
 		ServerTickEvents.END_SERVER_TICK.register(BodyMenu::tick);
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			TASKS.clear();
@@ -248,6 +289,26 @@ public final class BodyMenu {
 		if (body == null || reached == null || reached.entity() != entityId || player.level().getGameTime() - reached.at() > REACHED_TICKS) {
 			return;
 		}
+		show(player, body);
+	}
+
+	/** The loot gesture: straight to going through what they carry, or, where that isn't on offer, the menu. */
+	private static void looted(ServerPlayer player, int entityId) {
+		REACHED.remove(player.getUUID());
+		LivingEntity body = within(player, entityId);
+		if (body == null || player.isSpectator() || !player.getMainHandItem().isEmpty() || Carry.isCarried(player) || Carry.isCarrying(player)
+			|| Carry.isCarried(body)) {
+			return;
+		}
+		if (offered(player, body).stream().anyMatch(option -> option.id().equals(SEARCH))) {
+			chosen(player, entityId, SEARCH);
+		} else {
+			show(player, body);
+		}
+	}
+
+	/** Opens the menu on {@code body}: what can be done to them now. */
+	private static void show(ServerPlayer player, LivingEntity body) {
 		// (a new menu stops what the last one began)
 		TASKS.remove(player.getUUID());
 		List<Option> options = offered(player, body);
@@ -260,7 +321,7 @@ public final class BodyMenu {
 		for (Option option : options) {
 			rows.add(new Row(option.id(), option.label(body)));
 		}
-		ServerPlayNetworking.send(player, new Menu(entityId, body.getDisplayName(), rows));
+		ServerPlayNetworking.send(player, new Menu(body.getId(), body.getDisplayName(), rows));
 	}
 
 	/** {@code id} chosen on {@code entityId}: begun, if it's still on offer. */

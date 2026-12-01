@@ -88,9 +88,14 @@ public final class WebShootersClient {
 		}
 	}
 
+	/** Not hidden in the worn panel, nor under a held gauntlet or webbed fists. */
+	private static boolean shown(Player player) {
+		return !com.jaymospowers.baubles.HandPlace.hidden(player) && !com.jaymospowers.baubles.HandPlace.covered(player);
+	}
+
 	/** From the avatar renderer's extractRenderState: whether (and how loaded) this player's shooters are drawn. */
 	public static void extract(Avatar entity, AvatarRenderState state) {
-		WebShooters.Load load = entity instanceof Player player && !WebSymbiote.suitShown(player) ? WebShooters.worn(player) : null;
+		WebShooters.Load load = entity instanceof Player player && !WebSymbiote.suitShown(player) && shown(player) ? WebShooters.worn(player) : null;
 		state.setData(KEY, load == null ? null : new int[] {load.main(), load.off()});
 	}
 
@@ -119,11 +124,14 @@ public final class WebShootersClient {
 	}
 
 	/** One shooter, on the arm the pose stack is at (its pivot): {@code fluid} &lt; 0 has no cartridge to show. */
-	private static void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, boolean right, boolean slim, int fluid) {
+	private static void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, boolean right, boolean slim, int fluid, AvatarRenderState fit) {
 		build();
 		poseStack.pushPose();
 		float middle = slim ? SLIM_ARM_MIDDLE : WIDE_ARM_MIDDLE;
 		poseStack.translate((right ? -middle : middle) / 16.0F, 0.0F, 0.0F);
+		if (fit != null) {
+			com.jaymospowers.client.baubles.HandFit.apply(poseStack, fit);
+		}
 		collector.submitModelPart(right ? rightCuff : leftCuff, poseStack, RenderTypes.entityCutout(TEXTURE), light, OverlayTexture.NO_OVERLAY, null);
 		if (fluid >= 0) {
 			collector.submitModelPart(right ? rightCartridge : leftCartridge, poseStack, RenderTypes.entityCutout(TEXTURE), light,
@@ -135,7 +143,7 @@ public final class WebShootersClient {
 	/** First person: after the game draws your own arm, your shooter on its wrist. */
 	public static void firstPersonHand(PoseStack poseStack, SubmitNodeCollector collector, int light, ModelPart arm, PlayerModel source) {
 		LocalPlayer player = Minecraft.getInstance().player;
-		WebShooters.Load load = player == null || WebSymbiote.suitShown(player) ? null : WebShooters.worn(player);
+		WebShooters.Load load = player == null || WebSymbiote.suitShown(player) || !shown(player) ? null : WebShooters.worn(player);
 		if (load == null) {
 			return;
 		}
@@ -143,7 +151,7 @@ public final class WebShootersClient {
 		int hand = right == (player.getMainArm() == HumanoidArm.RIGHT) ? WebNet.MAIN : WebNet.OFF;
 		poseStack.pushPose();
 		arm.translateAndRotate(poseStack);
-		submit(poseStack, collector, light, right, player.getSkin().model() == PlayerModelType.SLIM, load.fluid(hand));
+		submit(poseStack, collector, light, right, player.getSkin().model() == PlayerModelType.SLIM, load.fluid(hand), null);
 		poseStack.popPose();
 	}
 
@@ -204,7 +212,7 @@ public final class WebShootersClient {
 				poseStack.pushPose();
 				body.root().translateAndRotate(poseStack);
 				arm.translateAndRotate(poseStack);
-				WebShootersClient.submit(poseStack, collector, lightCoords, right, slim, fluid[right == mainRight ? 0 : 1]);
+				WebShootersClient.submit(poseStack, collector, lightCoords, right, slim, fluid[right == mainRight ? 0 : 1], state);
 				poseStack.popPose();
 			}
 		}

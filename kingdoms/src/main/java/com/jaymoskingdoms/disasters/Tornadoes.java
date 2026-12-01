@@ -83,6 +83,8 @@ public final class Tornadoes {
 	static final int TWISTER_LINES = 6, DEVIL_LINES = 4;
 	/** When each tornado (by id) last had someone cry out about it. */
 	private static final java.util.Map<Integer, Long> CRIED = new java.util.HashMap<>();
+	/** Guards this near a touchdown shout everyone under cover ({@link com.jaymoskingdoms.GuardCries#disaster}). */
+	static final double TOUCHDOWN_CRY_REACH = 48.0;
 	/** Players hear of a touchdown within this distance. */
 	static final double NEWS_RANGE = 320.0;
 	/** Jaymo's Powers' tags: a Wind user, and a Cyclone Lance cast (followed by the game time). */
@@ -131,6 +133,8 @@ public final class Tornadoes {
 		t.water = onWater(level, x, y, z);
 		SERVER.add(t);
 		if (size != Tornado.DUST_DEVIL && !quiet) {
+			// (Andy, 2026-11-27) the guards near it shout everyone to the cellars
+			com.jaymoskingdoms.GuardCries.disaster(level, x, z, TOUCHDOWN_CRY_REACH, "tornado");
 			// over the sea it's a waterspout: the same funnel, its foot on the water
 			String news = t.water ? "disaster.jaymoskingdoms.touchdown.waterspout." + Tornado.NAMES[size] : "disaster.jaymoskingdoms.touchdown." + Tornado.NAMES[size];
 			for (ServerPlayer p : level.players()) {
@@ -358,6 +362,14 @@ public final class Tornadoes {
 				continue;
 			}
 			double nx = (x - t.x) / Math.max(0.5, r), nz = (z - t.z) / Math.max(0.5, r);
+			if (state.is(BlockTags.LOGS) && trees.size() < TREES_MOST[t.size] && com.jaymoskingdoms.SettledTrees.settled(level, pos)) {
+				// a fallen tree lying settled as blocks: it wakes, and the winds take it as they take any fallen tree
+				FallingTree woken = com.jaymoskingdoms.SettledTrees.wake(level, pos);
+				if (woken != null) {
+					trees.add(woken);
+					continue;
+				}
+			}
 			if ((state.is(BlockTags.LOGS) || state.is(BlockTags.LEAVES)) && trees.size() < TREES_MOST[t.size]
 				&& random.nextFloat() < UPROOT[t.size] * t.formed()) {
 				FallingTree tree = uproot(level, t, pos, nx, nz, random);

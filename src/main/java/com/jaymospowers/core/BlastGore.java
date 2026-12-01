@@ -86,10 +86,10 @@ public final class BlastGore {
 	/** Gibbed on death: none at or below this closeness, rising evenly to {@link #GIB_MAX} at the centre. */
 	public static final float GIB_FROM = 0.25F, GIB_MAX = 0.95F;
 	/** A survivor loses a limb: none at or below this closeness, rising evenly to {@link #LIMB_MAX} at the centre. */
-	public static final float LIMB_FROM = 0.3F, LIMB_MAX = 0.5F;
+	public static final float LIMB_FROM = 0.15F, LIMB_MAX = 0.25F;
 	/**
 	 * Andy (2026-11-24): "blasts on downed enemies should blow limbs off". A body already down when a blast hits it loses a
-	 * limb at this many times a standing survivor's chance ({@link #limbChance}): certain from about two thirds of the way in.
+	 * limb at this many times a standing survivor's chance ({@link #limbChance}): half the time at the blast's centre.
 	 */
 	public static final float DOWNED_LIMB_SCALE = 2.0F;
 	/** After one limb, a second goes at this share of the chance. */
@@ -119,10 +119,10 @@ public final class BlastGore {
 	public static final float CRUSH_DAMAGE = 9.0F, CRUSH_BULK = 3.0F, CRUSH_ANY = 18.0F;
 	/** A crushing blow bursts someone downed this often, and someone it kills (or downs) on their feet this often. */
 	public static final float CRUSH_DOWNED_GIB = 1.0F, CRUSH_GIB = 0.35F;
-	/** A crushing blow that kills or downs without bursting takes the part it landed on this often (a club's is {@link Dismember#LETHAL_BLUNT_SEVER}). */
-	public static final float CRUSH_SEVER = 0.5F;
+	/** A crushing blow that kills or downs without bursting takes the part it landed on this often (a club's never does: {@link Dismember#lethalPart}). */
+	public static final float CRUSH_SEVER = 0.25F;
 	/** Someone living through a crushing blow loses a limb this often (before small bodies, Rubber-folk and Grim Hand). */
-	public static final float CRUSH_LIMB = 0.35F;
+	public static final float CRUSH_LIMB = 0.175F;
 	/**
 	 * A crushing blow of {@link #CRUSH_DAMAGE} throws the body this fast across (blocks a tick; more for more, up to half
 	 * again) and up: a few blocks, not across the field (Andy, of ragdolls flung by a bear: "the super knockback ragdolls
@@ -156,6 +156,15 @@ public final class BlastGore {
 	private static final Map<LivingEntity, Long> CRUSHING = new WeakHashMap<>();
 	/** Bodies a crushing blow throws at the end of this tick: the way across (a unit vector) and how fast. */
 	private static final Map<LivingEntity, double[]> THROWS = new WeakHashMap<>();
+	/**
+	 * A player or an NPC (built like a person) a crushing blow throws is floored this often, as the throw is real knockback
+	 * (Andy, "lower that chance by 80% and require targeted hits to the legs, knockback or explosions", then "npcs can get
+	 * the same resilience", then "players 1 in 5, npcs 1 in 2"). Only when Kitchen's own heavy-blow roll didn't
+	 * count the blow as knockback already ({@link #kitchenCounts}), so no blow gets two rolls. The topple is small: the
+	 * throw itself is in their speed, which Kitchen's limp carries on.
+	 */
+	public static final float PLAYER_THROW_FLOOR_CHANCE = 0.2F, NPC_THROW_FLOOR_CHANCE = 0.5F;
+	private static final double THROW_TOPPLE = 0.1, THROW_TOPPLE_LIFT = 0.04;
 	/** A player blown apart → the parts they'd lost before it (all they come back without). */
 	private static final Map<UUID, Integer> BEFORE = new HashMap<>();
 
@@ -250,6 +259,11 @@ public final class BlastGore {
 		if (!(target.level() instanceof ServerLevel) || blast(source) || blunderShot(source) || source.getEntity() == target) {
 			return false;
 		}
+		if (bookkept(source, amount)) {
+			// (Andy: a digger "has no realistic way" to burst someone) a death let come, credited to whoever felled them, is
+			// dealt as one endless blow; it is no blow of theirs, so their size and strength decide nothing here
+			return false;
+		}
 		if (source.is(CRUSHING_TYPES)) {
 			return true;
 		}
@@ -257,6 +271,26 @@ public final class BlastGore {
 			return false;
 		}
 		return amount >= CRUSH_ANY || bulk(by) >= CRUSH_BULK * bulk(target);
+	}
+
+	/**
+	 * Whether this is no blow at all but a death dealt by the rules: a downed body finished ({@code Downed}), a head or body
+	 * gone black ({@code Wounds}), a bleed-out, or any kill dealt as {@code Float.MAX_VALUE}. A crushing blow that led to it
+	 * was already counted when it landed ({@link #crushedNow}, the same tick).
+	 */
+	private static boolean bookkept(DamageSource source, float amount) {
+		return amount >= Float.MAX_VALUE || source.is(com.jaymospowers.core.wounds.Wounds.WOUNDS_DAMAGE)
+			|| source.is(com.jaymospowers.core.wounds.Bleeding.BLEEDING_DAMAGE);
+	}
+
+	/**
+	 * {@code target} dies under something's whole weight this tick (a ravager's or the warden's execution,
+	 * {@code MobExecutions}): its death is a crushing one, as a slam's is.
+	 */
+	public static void crushes(LivingEntity target) {
+		if (target.level() instanceof ServerLevel) {
+			CRUSHING.put(target, target.level().getGameTime());
+		}
 	}
 
 	/** Whether {@code source}'s blow was struck with a blade (a sword or an axe), which cuts and never crushes. */
@@ -314,7 +348,10 @@ public final class BlastGore {
 		double speed = CRUSH_THROW * Mth.clamp(base / CRUSH_DAMAGE, 1.0F, 1.5F) * (1.0 - resist);
 		// (the way across, how fast, and how much of the lift: what it doesn't resist)
 		if (speed > 0.05) {
-			THROWS.put(entity, new double[] {dx / length, dz / length, speed, 1.0 - resist});
+			boolean person = entity instanceof ServerPlayer
+				|| entity instanceof net.minecraft.world.entity.Mob && com.jaymospowers.core.wounds.Wounds.plan(entity) == BodyPlan.HUMANOID;
+			boolean floor = person && !source.is(DamageTypeTags.IS_EXPLOSION) && !kitchenCounts(entity, source);
+			THROWS.put(entity, new double[] {dx / length, dz / length, speed, 1.0 - resist, floor ? 1.0 : 0.0});
 		}
 	}
 
@@ -335,8 +372,39 @@ public final class BlastGore {
 			}
 			body.setDeltaMovement(t[0] * t[2], Math.max(v.y, CRUSH_LIFT * t[3]), t[1] * t[2]);
 			body.needsSync = true;
+			if (t[4] > 0.0 && body.getRandom().nextFloat() < (body instanceof Player ? PLAYER_THROW_FLOOR_CHANCE : NPC_THROW_FLOOR_CHANCE)) {
+				if (body instanceof ServerPlayer player) {
+					com.jaymospowers.power.web.KitchenCompat.knockLimp(player, t[0] * THROW_TOPPLE, THROW_TOPPLE_LIFT, t[1] * THROW_TOPPLE);
+				} else if (body instanceof net.minecraft.world.entity.Mob mob) {
+					// (floored from the way the blow came: the throw it's already taking carries the body on)
+					com.jaymospowers.power.web.KitchenCompat.floorMob(mob, mob.position().subtract(t[0], 0.0, t[1]));
+				}
+			}
 		}
 		THROWS.clear();
+	}
+
+	/**
+	 * Whether Kitchen's heavy-blow check (its LivingRagdolls.knocksBack) already counts this blow as knockback: the
+	 * attacker's own attack knockback, a player's sprinting swing, or a Knockback weapon. Kept the same as Kitchen's.
+	 */
+	private static boolean kitchenCounts(LivingEntity target, DamageSource source) {
+		float knock = 0.0F;
+		if (source.getEntity() instanceof LivingEntity attacker && source.getDirectEntity() == attacker) {
+			net.minecraft.world.entity.ai.attributes.AttributeInstance attribute =
+				attacker.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_KNOCKBACK);
+			if (attribute != null) {
+				knock += (float) attribute.getValue();
+			}
+			if (attacker instanceof Player hitter && hitter.isSprinting()) {
+				knock += 1.0F;
+			}
+		}
+		net.minecraft.world.item.ItemStack weapon = source.getWeaponItem();
+		if (weapon != null && !weapon.isEmpty() && target.level() instanceof ServerLevel level) {
+			knock = net.minecraft.world.item.enchantment.EnchantmentHelper.modifyKnockback(level, weapon, target, source, knock);
+		}
+		return knock > 0.0F;
 	}
 
 	/** A WeaponMod blunderbuss's shot, fired by someone (the closeness is measured from them). */
@@ -546,7 +614,7 @@ public final class BlastGore {
 		long[] rolled = ROLLED.remove(entity);
 		boolean gib = rolled != null && rolled[1] != 0;
 		float closeness = rolled != null ? Float.intBitsToFloat((int) rolled[2]) : closeness(entity, source, 0.0F);
-		if (!Dismember.canLoseParts(entity) || entity instanceof Player p && (p.isCreative() || p.isSpectator())) {
+		if (!Dismember.canLoseParts(entity) || Vaporize.burnt(entity) || entity instanceof Player p && (p.isCreative() || p.isSpectator())) {
 			return;
 		}
 		LivingEntity by = source.getEntity() instanceof LivingEntity living ? living : null;

@@ -82,7 +82,38 @@ public final class Crowds {
 
 	private static final Map<UUID, Chain> CHAINS = new HashMap<>();
 
+	/** Players whose crowd all waits just now, and until when (game time): {@link #hold}. */
+	private static final Map<UUID, Long> HOLDS = new HashMap<>();
+
 	private Crowds() {
+	}
+
+	/**
+	 * Every melee foe after {@code player} waits for {@code ticks} (a step more at most), however few they are: none starts
+	 * a wind-up. A blow already winding up still comes. (Time Flow's close camera.)
+	 */
+	public static void hold(ServerPlayer player, int ticks) {
+		HOLDS.put(player.getUUID(), player.level().getGameTime() + ticks);
+		for (Mob m : crowd(player)) {
+			if (WAITING.add(m)) {
+				m.addTag(WAITING_TAG);
+				m.getNavigation().stop();
+			}
+		}
+	}
+
+	/** Whether {@code player}'s whole crowd is held just now. */
+	private static boolean holding(ServerPlayer player, long now) {
+		Long until = HOLDS.get(player.getUUID());
+		if (until != null && now >= until) {
+			HOLDS.remove(player.getUUID());
+			return false;
+		}
+		return until != null;
+	}
+
+	private static List<Mob> crowd(ServerPlayer p) {
+		return p.level().getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(RANGE), m -> m.isAlive() && m.getTarget() == p && melee(m));
 	}
 
 	public static void init() {
@@ -95,6 +126,7 @@ public final class Crowds {
 			TURNS.clear();
 			WAITING.clear();
 			INCOMING.clear();
+			HOLDS.clear();
 			CHAINS.clear();
 		});
 	}
@@ -113,7 +145,11 @@ public final class Crowds {
 			if (!p.isAlive() || p.isSpectator() || p.isCreative()) {
 				continue;
 			}
-			List<Mob> crowd = level.getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(RANGE), m -> m.isAlive() && m.getTarget() == p && melee(m));
+			List<Mob> crowd = crowd(p);
+			if (holding(p, now)) {
+				waitingNow.addAll(crowd);
+				continue;
+			}
 			if (crowd.size() <= ACTIVE) {
 				continue;
 			}

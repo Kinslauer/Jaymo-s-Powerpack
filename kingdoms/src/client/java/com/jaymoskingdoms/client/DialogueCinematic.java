@@ -15,19 +15,16 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import java.util.List;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -46,7 +43,7 @@ import org.jspecify.annotations.Nullable;
  * <p>Andy (2026-11-21): "a lot of text is over the villager's head and the framing of the convo window occludes it ...
  * keep the framing, just put the villager's text in a box on the left side of the screen, and then a list of responses
  * on the right that pops up after the villager finishes their sentence." While the cutscene runs, what the villager
- * says goes in a box low on the left, under their name, a few letters a tick ({@link #CHARS_PER_TICK}), not over their
+ * says goes in a box low on the left, under their name, a few letters a tick ({@link TypedLine#CHARS_PER_TICK}), not over their
  * head. MCA's answers and its button column on the right ({@code McaDialogueBoxMixin}, {@code McaButtonColumnMixin})
  * show only once the line is all out ({@link #answersUp}).
  *
@@ -59,6 +56,21 @@ import org.jspecify.annotations.Nullable;
  * <p>Andy (2026-11-21): the answers as a wheel worded by your origin ({@link TalkWheel}), and "the chat should also be
  * hidden for the duration of the interaction". The line you pick is what you say: it goes in the box under your own name
  * ({@link #mine}) until the villager answers. Chat isn't drawn while the talk runs; what was said there is still in it after.
+ *
+ * <p>Andy (2026-11-27): "conversations end prematurely it should go back to the wheel unless you end the conversation,
+ * they get bored or refuse talking to you, or something outside influences it". When MCA's menu shuts after any talk
+ * action (not by Esc: {@link #left}), the reply plays out as above and then the client asks for the talk again
+ * ({@link DialogueCue.Again}): the menu opens back on the wheel, the camera staying on them throughout. The server ends it
+ * instead when it's over ({@link com.jaymoskingdoms.Conversations}), with their last word shown first
+ * ({@link DialogueCue.Speaker#LAST}). Family Tree, or one of our talk screens opened on them, sets the talk aside
+ * ({@link DialogueCue.Aside}) and it carries on when that shuts.
+ *
+ * <p>Andy (2026-11-28): every line in the box, theirs and yours, is a {@link TypedLine}: a click while it types finishes
+ * it, and once it's out it stays with "Click to continue" until a click acknowledges it ({@link #click}). Nothing moves on
+ * by itself: the answers wait for it, their reply waits for your line to be acknowledged (a line that comes while one is
+ * up waits behind it, {@link #QUEUE}), and the talk goes back to the wheel or ends only once their reply is. With no
+ * screen up (their reply after MCA's menu shut) the click is caught before it can swing at them ({@code TalkClickMixin}).
+ * A talk screen of ours opened by itself (someone asking you something, {@link TalkScreen}) gets the camera too.
  */
 public final class DialogueCinematic {
 	/** Each bar's height, as a share of the screen; how much of the way they slide a tick. */
@@ -79,15 +91,19 @@ public final class DialogueCinematic {
 	static final int REPLY_WINDOW = 10;
 	/** The villager's reply shot after the menu has shut: at least this long, at most this long (ticks). */
 	static final int REPLY_MIN = 40, REPLY_MAX = 20 * 12;
-	/** The villager's box: how fast their words come out (letters a tick), and how long a reply stays up once it's all out (ticks). */
-	static final float CHARS_PER_TICK = 1.5F;
-	static final int READ_TICKS = 50;
+	/** Asked for the talk again, the menu not open this long after (ticks): the talk is over. */
+	static final int AGAIN_WAIT = 40;
 	/** With nothing said yet, the answers come up this long after the talk opens (ticks), in case a greeting is on its way. */
 	static final int OPEN_WAIT = 10;
 	/** The box: its left margin, its width at most and its text's wrap width, its padding, and its gap above the bottom bar (GUI pixels). */
 	public static final int BOX_MARGIN = 10, BOX_WIDTH = 220, BOX_PAD = 6, BOX_GAP = 8;
 	/** Box fill and border, the dark purple of MCA's info tags and our answer column; the name's colour. */
 	public static final int BOX_FILL = 0xC0100010, BORDER_TOP = 0x905000FF, BORDER_BOTTOM = 0x9028007F, NAME_COLOR = 0xFFFFD27A;
+
+	/** How far your head turns from them with the mouse, across and up or down (degrees), and how much of the way a tick. */
+	static final float HEAD_YAW = 40.0F, HEAD_PITCH = 25.0F, HEAD_EASE = 0.4F;
+	/** A click within this long of the last line's acknowledgement (ticks) is still for the talk, not a blow. */
+	static final int SETTLE = 10;
 
 	private static final Identifier[] HIDDEN = { VanillaHudElements.CROSSHAIR, VanillaHudElements.HOTBAR,
 		VanillaHudElements.ARMOR_BAR, VanillaHudElements.HEALTH_BAR, VanillaHudElements.FOOD_BAR,
@@ -105,11 +121,22 @@ public final class DialogueCinematic {
 	private static int ticks, holdUntil;
 	/** The menu has shut after a pick: the reply plays out (from {@code replyFrom}) with no screen up. */
 	private static boolean replying;
+	/**
+	 * The player left the talk (Esc), or the villager's last word is in: no going back to the wheel after the reply. The
+	 * talk was MCA's (not an illager's, which ends as before). The talk has been asked for again (since {@code againFrom}).
+	 * It's set aside for another screen on them.
+	 */
+	private static boolean leaving, mca, again, aside;
+	private static int againFrom;
 	private static int replyFrom, lastCue = Integer.MIN_VALUE / 2;
-	/** What the villager is saying in the box (null: nothing yet, or the player's turn), its rows, its letters, and the tick it began. */
-	private static @Nullable Component line;
-	private static List<FormattedCharSequence> rows = List.of();
-	private static int letters, lineFrom, startedAt;
+	/** What is said in the box (no text: nothing yet, or the player's turn). */
+	private static final TypedLine LINE = new TypedLine();
+	/** Their lines that came while one was still up waiting for its click: each shows once the one before is acknowledged. */
+	private static final java.util.ArrayDeque<Component> QUEUE = new java.util.ArrayDeque<>();
+	/** The tick the talk began, and the tick the box's line was acknowledged. */
+	private static int startedAt, ackedAt = Integer.MIN_VALUE / 2;
+	/** Where the mouse has turned your head, off from facing them (degrees): what it's easing to, and where it is. */
+	private static float wantYaw, wantPitch, headYaw, headPitch;
 	/** The box's line is the player's own (picked on the wheel), not the villager's. */
 	private static boolean lineMine;
 	/** Which side the player's side-on shot is from (flips each line); where the camera is and looks, eased (null: cut to the shot). */
@@ -144,11 +171,16 @@ public final class DialogueCinematic {
 		stop(minecraft);
 		running = true;
 		replying = false;
+		leaving = false;
+		again = false;
+		aside = false;
 		speaker = Speaker.VILLAGER;
 		DialogueCinematic.villager = villager;
 		viewBefore = minecraft.options.getCameraType();
-		line = null;
+		LINE.clear();
+		QUEUE.clear();
 		startedAt = ticks;
+		wantYaw = wantPitch = headYaw = headPitch = 0.0F;
 		camAt = null;
 		camLook = null;
 	}
@@ -160,13 +192,21 @@ public final class DialogueCinematic {
 		}
 		DialogueCinematic.villager = villager;
 		lastCue = ticks;
+		if (speaker == Speaker.LAST) {
+			// their last word: shown from their shot, then the talk is over
+			leaving = true;
+			again = false;
+			replying = true;
+			replyFrom = ticks;
+			speaker = Speaker.VILLAGER;
+		}
 		if (speaker == Speaker.PLAYER) {
 			// the player's line gets its moment on camera; a reply sent the same tick waits for it
 			DialogueCinematic.speaker = speaker;
 			pending = null;
 			holdUntil = ticks + PLAYER_HOLD;
-			if (!lineMine) {
-				line = null; // their last line is answered: the box waits for the next (or shows yours)
+			if (!lineMine && !LINE.waiting()) {
+				LINE.clear(); // their last line is answered: the box waits for the next (or shows yours)
 			}
 			leftSide = !leftSide;
 		} else if (ticks < holdUntil) {
@@ -190,16 +230,29 @@ public final class DialogueCinematic {
 		}
 		running = false;
 		replying = false;
+		leaving = false;
+		again = false;
+		aside = false;
 		speaker = null;
 		pending = null;
 		holdUntil = 0;
 		villager = -1;
 		viewBefore = null;
-		line = null;
+		LINE.clear();
+		QUEUE.clear();
 		lineMine = false;
-		rows = List.of();
 		camAt = null;
 		camLook = null;
+	}
+
+	/** The player shut the talk menu themselves (Esc): the talk ends after any reply, and doesn't go back to the wheel. */
+	public static void left() {
+		leaving = true;
+	}
+
+	/** What the villager last said in the box, if it's theirs and the talk is on (the wheel's reply answers it): else null. */
+	public static @Nullable Component lastLine(int villagerId) {
+		return running && villagerId == villager && !lineMine ? LINE.text() : null;
 	}
 
 	/** Whether {@code entity} isn't drawn now: the player, while the villager is speaking to them. */
@@ -215,11 +268,91 @@ public final class DialogueCinematic {
 		if (!running || entityId != villager) {
 			return false;
 		}
-		if (line != null && !lineMine && line.getString().equals(text.getString())) {
+		Component last = QUEUE.isEmpty() ? (lineMine ? null : LINE.text()) : QUEUE.peekLast();
+		if (last != null && last.getString().equals(text.getString())) {
+			return true;
+		}
+		if (LINE.waiting()) {
+			QUEUE.add(text); // the line up now is still to be read: this one waits for its click
 			return true;
 		}
 		show(text, false);
 		return true;
+	}
+
+	/**
+	 * A click with the talk on: the box's line all out at once while it types, else acknowledged (and the next line that was
+	 * waiting comes up). False when no line wants a click, so the click goes on to whatever it was for.
+	 */
+	public static boolean click() {
+		if (!running || !LINE.click()) {
+			return false;
+		}
+		if (LINE.acked()) {
+			ackedAt = ticks;
+			Component next = QUEUE.poll();
+			if (next != null) {
+				show(next, false);
+				if (pending != null) {
+					speaker = pending;
+					pending = null;
+				} else if (speaker == Speaker.PLAYER) {
+					speaker = Speaker.VILLAGER;
+				}
+			}
+		}
+		return true;
+	}
+
+	/** Whether a line in the box wants a click now (typing, or out and not yet acknowledged). */
+	public static boolean awaitingClick() {
+		return running && LINE.waiting();
+	}
+
+	/** Whether the talk camera is running. */
+	public static boolean on() {
+		return running;
+	}
+
+	/**
+	 * Whether a click now is the talk's (Andy, 2026-11-30: "you also should not be able to strike until the window is
+	 * closed"): all through it, between lines and while the wheel is on its way back too, and a moment after its last line.
+	 */
+	public static boolean holdsClicks() {
+		return Minecraft.getInstance().gui.screen() == null && (running || ticks - ackedAt < SETTLE);
+	}
+
+	/** The mouse moved with no screen up: your head turns by it, the body held on them ({@link #face}). */
+	public static void look(double yaw, double pitch) {
+		wantYaw = Mth.clamp(wantYaw + (float) yaw, -HEAD_YAW, HEAD_YAW);
+		wantPitch = Mth.clamp(wantPitch + (float) pitch, -HEAD_PITCH, HEAD_PITCH);
+	}
+
+	/**
+	 * Andy (2026-11-30): "your character should also be locked in a certain degree angle facing who you are talking to, and
+	 * the mouse can move your head". Your body is turned to them, and your head too, off by where the cursor is on the
+	 * screen (its middle: straight at them; right is right, down is down), or by the mouse with no screen up.
+	 */
+	private static void face(Minecraft minecraft, LocalPlayer self, Entity them) {
+		Vec3 to = them.getEyePosition().subtract(self.getEyePosition());
+		double flat = Math.sqrt(to.x * to.x + to.z * to.z);
+		if (self.isPassenger() || flat < 1.0E-3) {
+			return;
+		}
+		if (minecraft.gui.screen() != null) {
+			int wide = Math.max(1, minecraft.getWindow().getScreenWidth()), high = Math.max(1, minecraft.getWindow().getScreenHeight());
+			wantYaw = Mth.clamp((float) (minecraft.mouseHandler.xpos() / wide * 2.0 - 1.0), -1.0F, 1.0F) * HEAD_YAW;
+			wantPitch = Mth.clamp((float) (minecraft.mouseHandler.ypos() / high * 2.0 - 1.0), -1.0F, 1.0F) * HEAD_PITCH;
+		}
+		headYaw += (wantYaw - headYaw) * HEAD_EASE;
+		headPitch += (wantPitch - headPitch) * HEAD_EASE;
+		float yaw = (float) Math.toDegrees(Math.atan2(-to.x, to.z)), pitch = (float) -Math.toDegrees(Math.atan2(to.y, flat));
+		// (the near way round, so nothing spins)
+		float head = self.getYRot() + Mth.wrapDegrees(yaw + headYaw - self.getYRot());
+		self.setYRot(head);
+		self.setXRot(Mth.clamp(pitch + headPitch, -90.0F, 90.0F));
+		self.setYHeadRot(head);
+		self.yBodyRot += Mth.wrapDegrees(yaw - self.yBodyRot);
 	}
 
 	/** The player picked a line on the wheel ({@link TalkWheel}): it's what they say, in the box under their name. */
@@ -230,50 +363,46 @@ public final class DialogueCinematic {
 	}
 
 	private static void show(Component text, boolean own) {
-		line = text;
 		lineMine = own;
-		rows = Minecraft.getInstance().font.split(text, BOX_WIDTH - BOX_PAD * 2);
-		int n = 0;
-		for (FormattedCharSequence row : rows) {
-			int[] count = { 0 };
-			row.accept((index, style, codePoint) -> {
-				count[0]++;
-				return true;
-			});
-			n += count[0];
-		}
-		letters = n;
-		lineFrom = ticks;
+		LINE.set(text, Minecraft.getInstance().font, BOX_WIDTH - BOX_PAD * 2);
 	}
 
-	/** The tick the villager's line is all out. */
-	private static int lineDoneAt() {
-		return lineFrom + Mth.ceil(letters / CHARS_PER_TICK);
-	}
-
-	/** Whether the answers may show: no talk on, or the villager's line is all out (or nothing said a moment after opening). */
+	/**
+	 * Whether the answers may show: no talk on, or the box's line is out and acknowledged with nothing waiting behind it
+	 * (or nothing said a moment after opening).
+	 */
 	public static boolean answersUp() {
 		if (!running) {
 			return true;
 		}
-		if (lineMine) {
-			// your own line: the villager's answer replaces it; should none come, the wheel comes back after a while
-			return ticks >= lineDoneAt() + PLAYER_HOLD;
+		if (LINE.waiting() || !QUEUE.isEmpty()) {
+			return false;
 		}
-		return line == null ? ticks - startedAt >= OPEN_WAIT && speaker != Speaker.PLAYER : ticks >= lineDoneAt();
+		if (LINE.text() == null) {
+			return ticks - startedAt >= OPEN_WAIT && speaker != Speaker.PLAYER;
+		}
+		if (lineMine) {
+			// your own line, acknowledged: the villager's answer replaces it; should none come, the answers come back after a while
+			return ticks >= ackedAt + PLAYER_HOLD;
+		}
+		return true;
 	}
 
 	private static void tick(Minecraft minecraft) {
 		ticks++;
 		barsO = bars;
-		if (pending != null && ticks >= holdUntil) {
+		LINE.tick();
+		boolean yoursUp = lineMine && LINE.waiting();
+		if (pending != null && ticks >= holdUntil && !yoursUp) {
 			speaker = pending;
 			pending = null;
 		}
 		LocalPlayer self = minecraft.player;
 		Screen screen = minecraft.gui.screen();
-		// (an illager's talk screen too: it is laid out as MCA's and gets the same camera, IllagerTalkScreen)
-		boolean talking = self != null && minecraft.level != null && (screen instanceof InteractScreen || screen instanceof IllagerTalkScreen);
+		// (an illager's talk screen too: it is laid out as MCA's and gets the same camera, IllagerTalkScreen; and one of our
+		// talk screens opened by itself, TalkScreen, not one set aside from MCA's talk on the same person)
+		boolean talking = self != null && minecraft.level != null && (screen instanceof InteractScreen || screen instanceof IllagerTalkScreen
+			|| screen instanceof TalkScreen && !(running && mca && aside(screen)));
 		if (talking && !running) {
 			Entity v = villagerOf(screen);
 			if (v != null) {
@@ -282,20 +411,60 @@ public final class DialogueCinematic {
 		}
 		if (talking) {
 			replying = false;
-		} else if (running && !replying && screen == null && self != null && minecraft.level != null && ticks - lastCue <= REPLY_WINDOW) {
-			// the menu shut just after a pick: their reply is still to come
+			again = false;
+			leaving = false;
+			mca = screen instanceof InteractScreen;
+			if (aside) {
+				// (back from Family Tree: the talk goes on; the server is told so)
+				aside = false;
+				if (ClientPlayNetworking.canSend(DialogueCue.Again.TYPE)) {
+					ClientPlayNetworking.send(new DialogueCue.Again(villager));
+				}
+			}
+		} else if (running && mca && !leaving && aside(screen)) {
+			// Family Tree, or one of our talk screens on them: the talk waits for it
+			if (!aside) {
+				aside = true;
+				replying = false;
+				again = false;
+				if (ClientPlayNetworking.canSend(DialogueCue.Aside.TYPE)) {
+					ClientPlayNetworking.send(new DialogueCue.Aside(villager));
+				}
+			}
+		} else if (running && !replying && !again && screen == null && self != null && minecraft.level != null
+			&& (mca && !leaving || ticks - lastCue <= REPLY_WINDOW)) {
+			// the menu shut after a pick (or, Andy 2026-11-27, any talk action, or a screen set aside): their reply is still
+			// to come, and then the talk goes on
 			replying = true;
 			replyFrom = ticks;
+			aside = false;
 		}
-		if (replying && pending == null && speaker == Speaker.PLAYER && ticks >= holdUntil) {
+		if (replying && pending == null && speaker == Speaker.PLAYER && ticks >= holdUntil && !yoursUp) {
 			// (nothing more came from the server: it's their turn all the same)
 			speaker = Speaker.VILLAGER;
 		}
-		if (running && (!(talking || replying && screen == null) || self == null || minecraft.level == null || replying && replied(minecraft))) {
+		if (running && replying && mca && !leaving && replied(minecraft)) {
+			// (Andy 2026-11-27) said and read: back to the wheel, unless the server says the talk is over
+			replying = false;
+			again = true;
+			againFrom = ticks;
+			if (ClientPlayNetworking.canSend(DialogueCue.Again.TYPE)) {
+				ClientPlayNetworking.send(new DialogueCue.Again(villager));
+			} else {
+				stop(minecraft);
+			}
+		}
+		boolean waiting = (replying || again) && screen == null;
+		if (running && (!(talking || waiting || aside && aside(screen)) || self == null || minecraft.level == null
+			|| replying && replied(minecraft) || again && ticks - againFrom > AGAIN_WAIT)) {
 			stop(minecraft);
 		}
 		if (running) {
 			minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+			Entity them = minecraft.level.getEntity(villager);
+			if (them != null) {
+				face(minecraft, self, them);
+			}
 		}
 		bars += ((running ? 1.0F : 0.0F) - bars) * BAR_EASE;
 		if (!running && bars < 0.01F) {
@@ -303,17 +472,28 @@ public final class DialogueCinematic {
 		}
 	}
 
-	/** The reply has been said: shown for its time, and their words gone from over their head (or the longest wait). */
+	/**
+	 * The reply has been said and read: their line in the box, all out and acknowledged with nothing waiting behind it (or,
+	 * when no reply ever came, the longest wait).
+	 */
 	private static boolean replied(Minecraft minecraft) {
 		Entity them = minecraft.level == null ? null : minecraft.level.getEntity(villager);
 		if (them == null || !them.isAlive()) {
 			return true;
 		}
+		if (LINE.waiting() || !QUEUE.isEmpty()) {
+			return false;
+		}
 		int shot = Math.max(replyFrom, holdUntil);
 		if (ticks < shot + REPLY_MIN) {
 			return false;
 		}
-		return ticks >= shot + REPLY_MAX || line != null && !lineMine && ticks >= lineDoneAt() + READ_TICKS;
+		return LINE.text() != null && !lineMine || ticks >= shot + REPLY_MAX;
+	}
+
+	/** Whether {@code screen} is one that belongs to the talk on now: MCA's Family Tree, or one of our talk screens on them. */
+	private static boolean aside(@Nullable Screen screen) {
+		return screen instanceof net.conczin.mca.client.gui.FamilyTreeScreen || screen instanceof TalkScreen talk && talk.entityId() == villager;
 	}
 
 	@Nullable
@@ -323,6 +503,9 @@ public final class DialogueCinematic {
 		}
 		if (screen instanceof IllagerTalkScreen talk && Minecraft.getInstance().level != null) {
 			return Minecraft.getInstance().level.getEntity(talk.speaker());
+		}
+		if (screen instanceof TalkScreen talk && Minecraft.getInstance().level != null) {
+			return Minecraft.getInstance().level.getEntity(talk.entityId());
 		}
 		return null;
 	}
@@ -418,55 +601,17 @@ public final class DialogueCinematic {
 		int bar = Math.round(height * BAR_SHARE * shown);
 		graphics.fill(0, 0, width, bar, 0xFF000000);
 		graphics.fill(0, height - bar, width, height, 0xFF000000);
-		if (running && line != null && !rows.isEmpty()) {
+		if (running && LINE.text() != null) {
 			box(graphics, delta.getGameTimeDeltaPartialTick(false), height - bar);
 		}
 	}
 
-	/** The villager's name and words, typed out, in a box low on the left with its foot {@link #BOX_GAP} over {@code floor}. */
+	/** The speaker's name and words, typed out, in a box low on the left with its foot {@link #BOX_GAP} over {@code floor}. */
 	private static void box(GuiGraphicsExtractor graphics, float partial, int floor) {
 		Minecraft minecraft = Minecraft.getInstance();
-		Font font = minecraft.font;
 		Entity them = minecraft.level == null ? null : minecraft.level.getEntity(villager);
 		Entity speaking = lineMine ? minecraft.player : them;
 		Component name = speaking == null ? null : speaking.getDisplayName();
-		int rowHeight = font.lineHeight + 1;
-		int textWidth = 0;
-		for (FormattedCharSequence row : rows) {
-			textWidth = Math.max(textWidth, font.width(row));
-		}
-		if (name != null) {
-			textWidth = Math.max(textWidth, font.width(name));
-		}
-		int x0 = BOX_MARGIN, x1 = x0 + textWidth + BOX_PAD * 2;
-		int high = BOX_PAD * 2 + rows.size() * rowHeight + (name != null ? rowHeight + 2 : 0);
-		int y1 = floor - BOX_GAP, y0 = y1 - high;
-		graphics.fill(x0, y0, x1, y1, BOX_FILL);
-		graphics.fillGradient(x0, y0, x0 + 1, y1, BORDER_TOP, BORDER_BOTTOM);
-		graphics.fillGradient(x1 - 1, y0, x1, y1, BORDER_TOP, BORDER_BOTTOM);
-		graphics.fill(x0, y0, x1, y0 + 1, BORDER_TOP);
-		graphics.fill(x0, y1 - 1, x1, y1, BORDER_BOTTOM);
-		int y = y0 + BOX_PAD;
-		if (name != null) {
-			graphics.text(font, name.getVisualOrderText(), x0 + BOX_PAD, y, NAME_COLOR);
-			y += rowHeight + 2;
-		}
-		// the words come out a few letters a tick
-		int left = (int) ((ticks - lineFrom + partial) * CHARS_PER_TICK);
-		for (FormattedCharSequence row : rows) {
-			if (left <= 0) {
-				break;
-			}
-			int[] room = { left };
-			FormattedCharSequence shown = sink -> row.accept((index, style, codePoint) -> room[0]-- > 0 && sink.accept(index, style, codePoint));
-			graphics.text(font, shown, x0 + BOX_PAD, y, 0xFFFFFFFF);
-			int[] count = { 0 };
-			row.accept((index, style, codePoint) -> {
-				count[0]++;
-				return true;
-			});
-			left -= count[0];
-			y += rowHeight;
-		}
+		LINE.draw(graphics, minecraft.font, name, NAME_COLOR, partial, BOX_MARGIN, floor - BOX_GAP);
 	}
 }

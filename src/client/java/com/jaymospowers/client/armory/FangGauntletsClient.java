@@ -2,6 +2,7 @@ package com.jaymospowers.client.armory;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.armory.Armory;
+import com.jaymospowers.baubles.HandPlace;
 import com.jaymospowers.boxing.BoxingGear;
 import com.jaymospowers.client.PoseTakeover;
 import com.jaymospowers.client.power.wind.CombatAnimCompat;
@@ -34,6 +35,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.PlayerModelType;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
@@ -89,6 +91,8 @@ public final class FangGauntletsClient {
 
 	/** Bits on a render state: the right arm wears a gauntlet, the left does, and (4) they're in the guard (no attack swinging). */
 	private static final int RIGHT = 1, LEFT = 2, GUARD = 4;
+	/** More bits: a gauntlet is held, or the arms are up with a worn one; and the arms whose hand holds nothing else (the guard is theirs). */
+	private static final int IN_HAND = 8, FREE_RIGHT = 16, FREE_LEFT = 32;
 	public static final RenderStateDataKey<Integer> KEY = RenderStateDataKey.create(() -> "jaymospowers:fang_gauntlets");
 
 	/** The Fang Gauntlets' shapes: the spikes are on the back of the hand, so one for each arm. */
@@ -131,11 +135,29 @@ public final class FangGauntletsClient {
 		return new int[] {mainKind, offKind == 0 && off.isEmpty() ? mainKind : offKind};
 	}
 
+	/** The kinds drawn on the main hand's arm and the off hand's: what is held, else (seen) the fist weapon worn on the hands. */
+	private static int[] kinds(Player player) {
+		int[] kinds = kinds(player.getMainHandItem(), player.getOffhandItem());
+		int worn = HandPlace.hidden(player) || HandPlace.covered(player) ? 0 : wornKind(HandPlace.fists(player));
+		return new int[] {kinds[0] == 0 ? worn : kinds[0], kinds[1] == 0 ? worn : kinds[1]};
+	}
+
+	/** Whether the arms are up in the guard: a gauntlet in the main hand, or one worn over an empty hand by a boxer or with the guard raised. */
+	private static boolean up(Player player) {
+		if (!com.jaymospowers.combat.CombatStance.on(player) && !player.isUsingItem()) {
+			// (out of combat mode the arms hang: no stance)
+			return false;
+		}
+		return isGauntlets(player.getMainHandItem()) || player.getMainHandItem().isEmpty() && !HandPlace.hidden(player) && !HandPlace.covered(player)
+			&& isGauntlets(HandPlace.fists(player)) && (com.jaymospowers.boxing.Boxing.style(player) != null || player.isUsingItem());
+	}
+
 	/** From the avatar renderer's extractRenderState: which arms wear a gauntlet, which one, and whether they're in the guard. */
 	public static void extract(Avatar entity, AvatarRenderState state, float partialTicks) {
 		// (a boxer's style, punch, evade and tiredness ride along: boxing/BoxingPoses)
 		com.jaymospowers.client.boxing.BoxingPoses.extract(entity, state, partialTicks);
-		int[] kinds = kinds(entity.getMainHandItem(), entity.getOffhandItem());
+		com.jaymospowers.client.baubles.HandFit.extract(entity, state);
+		int[] kinds = entity instanceof Player player ? kinds(player) : kinds(entity.getMainHandItem(), entity.getOffhandItem());
 		if (kinds[0] == 0 && kinds[1] == 0) {
 			state.setData(KEY, null);
 			return;
@@ -143,8 +165,15 @@ public final class FangGauntletsClient {
 		boolean mainRight = entity.getMainArm() == HumanoidArm.RIGHT;
 		int right = mainRight ? kinds[0] : kinds[1], left = mainRight ? kinds[1] : kinds[0];
 		int bits = (right != 0 ? RIGHT : 0) | (left != 0 ? LEFT : 0);
+		ItemStack main = entity.getMainHandItem(), off = entity.getOffhandItem();
+		boolean mainFree = main.isEmpty() || isGauntlets(main), offFree = off.isEmpty() || isGauntlets(off);
+		bits |= ((mainRight ? mainFree : offFree) ? FREE_RIGHT : 0) | ((mainRight ? offFree : mainFree) ? FREE_LEFT : 0);
 		boolean swinging = state.currentSwing != null && state.swingAnimation > 0.0F;
-		if (kinds[0] != 0 && !swinging && CombatAnimCompat.attack(entity) == null && !entity.isUsingItem()) {
+		boolean up = entity instanceof Player player ? up(player) : kinds[0] != 0;
+		if (up || isGauntlets(main) || isGauntlets(off)) {
+			bits |= IN_HAND;
+		}
+		if (up && !swinging && CombatAnimCompat.attack(entity) == null && (!entity.isUsingItem() || entity.getMainHandItem().isEmpty() && entity.getUsedItemHand() == InteractionHand.MAIN_HAND)) {
 			bits |= GUARD;
 		}
 		state.setData(KEY, bits | right << RIGHT_SHIFT | left << LEFT_SHIFT);
@@ -156,9 +185,10 @@ public final class FangGauntletsClient {
 		return bits != null && (bits & GUARD) != 0;
 	}
 
-	/** Whether this state wears gauntlets on either arm (PoseTakeover pauses Entity Model Features for it). */
+	/** Whether this state holds gauntlets, or has worn ones up (a pair only worn leaves the arms alone; PoseTakeover pauses Entity Model Features for it). */
 	public static boolean worn(AvatarRenderState state) {
-		return state.getData(KEY) != null;
+		Integer bits = state.getData(KEY);
+		return bits != null && (bits & IN_HAND) != 0;
 	}
 
 	/** Whether the arm {@code arm} wears a gauntlet on this state (what that hand holds is then not drawn). */
@@ -188,7 +218,7 @@ public final class FangGauntletsClient {
 		float turn = Mth.clamp(state.yRot * Mth.DEG_TO_RAD, -0.5F, 0.5F) * 0.5F;
 		for (int side = 0; side < 2; side++) {
 			boolean right = side == 0;
-			if ((bits & (right ? RIGHT : LEFT)) == 0) {
+			if ((bits & (right ? RIGHT : LEFT)) == 0 || (bits & (right ? FREE_RIGHT : FREE_LEFT)) == 0) {
 				continue;
 			}
 			ModelPart arm = right ? model.rightArm : model.leftArm;
@@ -209,7 +239,7 @@ public final class FangGauntletsClient {
 	 */
 	public static boolean firstPersonGuard(PoseStack poseStack, AvatarRenderState avatar, InteractionHand hand, float attack, float inverseArmHeight) {
 		LocalPlayer player = Minecraft.getInstance().player;
-		if (player == null || avatar.id != player.getId() || !isGauntlets(player.getMainHandItem())) {
+		if (player == null || avatar.id != player.getId() || !up(player)) {
 			return false;
 		}
 		boolean main = hand == InteractionHand.MAIN_HAND;
@@ -242,6 +272,14 @@ public final class FangGauntletsClient {
 			return false;
 		}
 		int[] kinds = kinds(player.getMainHandItem(), player.getOffhandItem());
+		if (shown.isEmpty() && kinds[0] == 0 && player.getMainHandItem().isEmpty()) {
+			// (worn over empty hands: both arms are drawn while they are up)
+			return up(player);
+		}
+		if (hand == InteractionHand.OFF_HAND && shown.isEmpty() && !up(player)) {
+			// (out of the stance an empty off hand isn't drawn: it stood at the screen's edge)
+			return false;
+		}
 		return hand == InteractionHand.MAIN_HAND ? kinds[0] != 0 && isGauntlets(shown) : kinds[1] != 0 && (shown.isEmpty() || isGauntlets(shown));
 	}
 
@@ -287,7 +325,7 @@ public final class FangGauntletsClient {
 
 	/** One piece of {@code kind} ({@link #wornKind}), on the arm the pose stack is at (its pivot). */
 	private static void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, boolean right, boolean slim, int kind, float fold,
-		boolean across) {
+		boolean across, @Nullable AvatarRenderState fit) {
 		if (kind <= 0 || kind > TEXTURES.length) {
 			return;
 		}
@@ -301,6 +339,9 @@ public final class FangGauntletsClient {
 			poseStack.translate(0.0F, elbow, 0.0F);
 			poseStack.rotateDegrees(across ? Axis.ZP : Axis.XP, fold * Mth.RAD_TO_DEG);
 			poseStack.translate(0.0F, -elbow, 0.0F);
+		}
+		if (fit != null) {
+			com.jaymospowers.client.baubles.HandFit.apply(poseStack, fit);
 		}
 		if (slim) {
 			poseStack.scale(SLIM_GEAR, 1.0F, 1.0F);
@@ -322,7 +363,7 @@ public final class FangGauntletsClient {
 		if (player == null) {
 			return;
 		}
-		int[] kinds = kinds(player.getMainHandItem(), player.getOffhandItem());
+		int[] kinds = kinds(player);
 		boolean right = arm == source.rightArm;
 		boolean mainArm = right == (player.getMainArm() == HumanoidArm.RIGHT);
 		int kind = kinds[mainArm ? 0 : 1];
@@ -331,7 +372,7 @@ public final class FangGauntletsClient {
 		}
 		poseStack.pushPose();
 		arm.translateAndRotate(poseStack);
-		submit(poseStack, collector, light, right, player.getSkin().model() == PlayerModelType.SLIM, kind, 0.0F, false);
+		submit(poseStack, collector, light, right, player.getSkin().model() == PlayerModelType.SLIM, kind, 0.0F, false, null);
 		poseStack.popPose();
 	}
 
@@ -362,7 +403,7 @@ public final class FangGauntletsClient {
 				float fold = bends == null ? 0.0F : right ? bends.right() : bends.left();
 				boolean across = bends != null && (right ? bends.rightAcross() : bends.leftAcross());
 				int kind = bits >> (right ? RIGHT_SHIFT : LEFT_SHIFT) & KIND_MASK;
-				FangGauntletsClient.submit(poseStack, collector, lightCoords, right, slim, kind, fold, across);
+				FangGauntletsClient.submit(poseStack, collector, lightCoords, right, slim, kind, fold, across, state);
 				poseStack.popPose();
 			}
 		}

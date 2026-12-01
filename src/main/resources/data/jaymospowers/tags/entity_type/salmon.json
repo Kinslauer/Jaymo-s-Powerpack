@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "jaymospowers:steelhead",
+    "jaymospowers:atlantic_salmon",
+    "jaymospowers:king_salmon",
+    "jaymospowers:coho_salmon",
+    "jaymospowers:chum_salmon",
+    "jaymospowers:pink_salmon",
+    "jaymospowers:masu_salmon"
+  ]
+}

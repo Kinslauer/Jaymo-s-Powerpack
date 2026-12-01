@@ -46,6 +46,9 @@ import org.jspecify.annotations.Nullable;
  * mastery); between blows the foe is held reeling so the string lands. The leg sweep trips it, the double palm shoves it
  * back, knees pop it up. Everyone sees the moves ({@link #MOVE}); the client draws them ({@code ZFighterComboPose}), and
  * shadowboxing ({@code Shadowbox}) practises the same set.
+ * <p>
+ * With Combo Clash's combat mode on, the hold combo stands aside: his moves are thrown as its 4-hit string's blows
+ * instead ({@link #clashSwing}).
  */
 public final class ZFighterCombo {
 	/**
@@ -267,7 +270,376 @@ public final class ZFighterCombo {
 			HELD.remove(handler.player.getUUID());
 			RUNS.remove(handler.player.getUUID());
 			DASHED.remove(handler.player.getUUID());
+			CLASH.remove(handler.player.getUUID());
 		});
+	}
+
+	// ---- in Combo Clash's string ----
+
+	/**
+	 * Andy (2026-11-29): "the z fighter hold attack animations should instead be mapped into the 4 hit combo system, and
+	 * loop through their unlocked animations". With Combo Clash's combat mode on, his blows are its 4-hit string (its
+	 * timing, reach and damage), each thrown as one of his moves: the first three step through the light moves he has
+	 * unlocked ({@link #clashMoves}), the fourth through his finishers, each picking up where the last string left off. A
+	 * blow thrown out of a forward dash is the running jump kick ("the jump kick works as a dash extender",
+	 * {@link #CLASH_DASH_SPEED}). The moves keep what they do as they land ({@link #clashLanded}).
+	 */
+	private static final class Clash {
+		int light;
+		int finisher;
+		/** The move his last blow threw (-1: none yet), whether it was the fourth, and until when it's drawn. */
+		int move = -1;
+		boolean fourth;
+		long until;
+		int serial;
+		/** The blow whose tornado kick has already caught everyone round him (it hits several foes, the ring once). */
+		int ringSerial = -1;
+		/** The blow whose food, mastery and trial count are already paid (it may land on several foes). */
+		int paidSerial = -1;
+		/** A Verdant's limb stretching out on this blow (-1: none), the foe it's going for, and whether it has struck. */
+		int limb = -1;
+		@Nullable UUID reachFor;
+		boolean reached;
+		/** This blow is held, with ki behind it (paid). */
+		boolean kiCharged;
+	}
+
+	/**
+	 * Andy (2026-11-29): "the verdant should have the flashy stretches in his strings, by holding the button it should
+	 * extend the limb per strike, so they can alternate on the fly", and every set's held blow is red and gets through
+	 * guards ({@code ComboClashCompat}). A Verdant's held blow shoots its arm (a leg for kicks, both arms for the double
+	 * palm and the finishers) out to the foe he's on, up to {@link ZFighterStretchCombo#STRETCH_RANGE} blocks, and lands
+	 * there; a tap stays a plain blow in reach. Anyone else's held blow is ki-charged: {@link #HELD_KI} ki for
+	 * {@link #HELD_KI_DAMAGE} more, with a flash of his aura. A Verdant's dash attack is the jump kick with the leg stretched
+	 * out to the foe.
+	 */
+	static final float HELD_KI = 4.0F, HELD_KI_DAMAGE = 0.3F;
+	/** Closer than this (blocks, to the foe's edge) Combo Clash's own blow hits it, so a stretch leaves it to that. */
+	static final double CLASH_REACH = 2.0;
+
+	private static final Map<UUID, Clash> CLASH = new HashMap<>();
+
+	/** His martial arts as a move set of Combo Clash's string ({@code ComboClashCompat}): bare-handed, not the Great Ape. */
+	public static final com.jaymospowers.compat.ClashMoveSet CLASH_SET = new com.jaymospowers.compat.ClashMoveSet() {
+		@Override
+		public int swing(ServerPlayer player, Blow blow) {
+			return clashSwing(player, blow.variant(), blow.rate(), blow.outOfDash());
+		}
+
+		@Override
+		public void held(ServerPlayer player, int left) {
+			clashHeld(player, left);
+		}
+
+		@Override
+		public void cancelled(ServerPlayer player) {
+			Clash clash = CLASH.get(player.getUUID());
+			if (clash != null) {
+				clash.until = Long.MIN_VALUE;
+				clashTick(player);
+			}
+		}
+
+		@Override
+		public void reach(ServerPlayer player) {
+			clashReach(player);
+		}
+
+		@Override
+		public float damage(ServerPlayer player, LivingEntity target, int variant, float damage, boolean held) {
+			return clashDamage(player, target, variant, damage, held);
+		}
+
+		@Override
+		public void landed(ServerPlayer player, LivingEntity target, int variant, float damage) {
+			clashLanded(player, target, variant, damage);
+		}
+	};
+	/** A blow is drawn this long, a fourth this long, at Combo Clash's own speed (its blow lands halfway, as ours do). */
+	static final int CLASH_BLOW_TICKS = 10, CLASH_FOURTH_TICKS = 12;
+	/**
+	 * The running jump kick out of a forward dash: how fast it carries him on at most (blocks a tick; less as the foe is
+	 * nearer) and the hop into it, kept low so he's down again before the next click (off the ground three ticks, the
+	 * attack key is the air combo's, {@code ComboClashClient}).
+	 */
+	static final double CLASH_DASH_SPEED = 0.5, CLASH_DASH_HOP = 0.12;
+	/** The rising dragon fist as a fourth blow: what's left of the throw along, and the lift (Combo Clash's throw is low). */
+	static final double CLASH_DRAGON_ALONG = 0.5, CLASH_DRAGON_LIFT = 0.55;
+
+	/**
+	 * His moves at his tier, in the order the strings bring them in (each once): the light ones (every move of a string
+	 * but its last) or the finishers (each string's last). Kicks only with no arms to strike with, or both full.
+	 */
+	static int[] clashMoves(ServerPlayer player, int tier, boolean finishers) {
+		int[][] strings = Breaks.armless(player) || com.jaymospowers.core.ArmsFull.both(player) ? KICK_STRINGS : STRINGS;
+		java.util.LinkedHashSet<Integer> moves = new java.util.LinkedHashSet<>();
+		for (int t = 0; t <= tier; t++) {
+			int[] string = strings[t];
+			if (finishers) {
+				moves.add(string[string.length - 1]);
+			} else {
+				for (int i = 0; i < string.length - 1; i++) {
+					moves.add(string[i]);
+				}
+			}
+		}
+		return moves.stream().mapToInt(Integer::intValue).toArray();
+	}
+
+	/**
+	 * Andy (2026-11-29): "When z fighters enter a mode they get an extra attack per string". The blows a Z Fighter's mode
+	 * adds to each of Combo Clash's strings before its finisher ({@code ComboClashCompat#comboIndex}): one a tier of the form
+	 * he's in (Super 1 one, Super 2 two, and so on; the newer forms their set tier, {@link ZFighterForms#tier}), none in
+	 * base form. Whatever he holds and whichever move set throws the blows.
+	 */
+	public static int clashExtraBlows(ServerPlayer player) {
+		if (!Powers.has(player, ZFighterPower.INSTANCE)) {
+			return 0;
+		}
+		ZFighterPower.Live live = ZFighterPower.live(player);
+		return live.form == 0 ? 0 : Math.max(0, live.tier());
+	}
+
+	/** Whether Combo Clash's blow is his to throw as one of his moves: a Z Fighter, bare-handed, not the Great Ape. */
+	private static boolean clashes(ServerPlayer player) {
+		return Powers.has(player, ZFighterPower.INSTANCE) && player.getMainHandItem().isEmpty() && !ZFighterLineage.ape(player)
+			&& !Powers.silenced(player) && !running(player);
+	}
+
+	/**
+	 * From {@code ComboClashCompat#ownSwing}: Combo Clash is starting blow {@code variant} (3 the fourth) at {@code rate}
+	 * (its speed, 1 normal); {@code outOfDash}, he dashed forward a moment ago. True if he throws it as one of his moves
+	 * (drawn on everyone's client through {@link #MOVE}), so its own motion is left out: {@code ComboClashCompat.THROWN},
+	 * or {@code LUNGE} for the jump kick out of a dash; {@code NOT_OURS} if it isn't his.
+	 */
+	public static int clashSwing(ServerPlayer player, int variant, float rate, boolean outOfDash) {
+		if (!clashes(player)) {
+			return com.jaymospowers.compat.ComboClashCompat.NOT_OURS;
+		}
+		Clash clash = CLASH.computeIfAbsent(player.getUUID(), id -> new Clash());
+		int tier = tier(player);
+		boolean fourth = variant >= com.jaymospowers.compat.ComboClashCompat.FOURTH;
+		int move;
+		boolean lunge = outOfDash && tier >= 1 && player.onGround();
+		ZFighterStretchCombo.clear(player);
+		clash.limb = -1;
+		clash.reachFor = null;
+		clash.reached = false;
+		clash.kiCharged = false;
+		if (lunge) {
+			// the running jump kick, carried on out of the dash: no further than the foe, never over a ledge
+			move = FLYING_DOUBLE_KICK;
+			boolean verdant = ZFighterStretchCombo.verdant(player);
+			LivingEntity foe = inFront(player, verdant ? ZFighterStretchCombo.STRETCH_RANGE : far(player));
+			if (verdant && foe != null) {
+				// a Verdant's leg goes the rest of the way
+				stretchAt(player, clash, foe, ZFighterStretchCombo.RIGHT_LEG, Math.round(2 * CLASH_BLOW_TICKS / Math.max(0.1F, rate)));
+			}
+			Vec3 dir = foe == null ? Vec3.directionFromRotation(0.0F, player.getYRot()) : foe.position().subtract(player.position());
+			dir = new Vec3(dir.x, 0.0, dir.z);
+			double speed = CLASH_DASH_SPEED;
+			if (foe != null) {
+				double gap = player.position().distanceTo(foe.position()) - foe.getBbWidth() * 0.5;
+				speed = net.minecraft.util.Mth.clamp((gap - STEP_MIN_GAP) / STEP_PROBE, 0.0, CLASH_DASH_SPEED);
+			}
+			if (dir.lengthSqr() < 1.0E-4 || !footing(player, dir.normalize(), speed * HOP_PROBE + player.getBbWidth() * 0.5)) {
+				speed = 0.0;
+			} else {
+				dir = dir.normalize();
+			}
+			player.setDeltaMovement(player.getDeltaMovement().add(dir.x * speed, CLASH_DASH_HOP, dir.z * speed));
+			player.syncVelocity = true;
+		} else {
+			int[] moves = clashMoves(player, tier, fourth);
+			int at = fourth ? clash.finisher++ : clash.light++;
+			move = moves[Math.floorMod(at, moves.length)];
+		}
+		int ticks = Math.max(MIN_STEP_TICKS, Math.round((fourth ? CLASH_FOURTH_TICKS : CLASH_BLOW_TICKS) / Math.max(0.1F, rate)));
+		clash.serial = clash.serial + 1 & 0x7FFF;
+		clash.move = move;
+		clash.fourth = fourth;
+		clash.until = player.level().getGameTime() + ticks;
+		player.setAttached(MOVE, clash.serial << 16 | Math.min(255, ticks) << 8 | move);
+		if (!kick(move)) {
+			player.swing(move == JAB ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+		}
+		return lunge ? com.jaymospowers.compat.ComboClashCompat.LUNGE : com.jaymospowers.compat.ComboClashCompat.THROWN;
+	}
+
+	/** His limb starts out toward {@code foe} over {@code ticks} (it's furthest out halfway, as the blow lands). */
+	private static void stretchAt(ServerPlayer player, Clash clash, LivingEntity foe, int limb, int ticks) {
+		clash.limb = limb;
+		clash.reachFor = foe.getUUID();
+		ZFighterStretchCombo.begin(player, limb, Math.max(MIN_STEP_TICKS, ticks), foe);
+	}
+
+	/**
+	 * From {@code ComboClashCompat}: his blow turned held, {@code left} ticks before it lands (its wind-up already made
+	 * longer). A Verdant's limb goes out to the foe; anyone else puts ki behind it.
+	 */
+	public static void clashHeld(ServerPlayer player, int left) {
+		Clash clash = CLASH.get(player.getUUID());
+		if (clash == null || clash.move < 0 || !Powers.has(player, ZFighterPower.INSTANCE)) {
+			return;
+		}
+		ServerLevel level = player.level();
+		ZFighterPower.Live live = ZFighterPower.live(player);
+		if (ZFighterStretchCombo.verdant(player)) {
+			LivingEntity locked = LockOn.target(player);
+			LivingEntity foe = locked != null && valid(player, locked) && ZFighterStretchCombo.reaches(player, locked) ? locked
+				: inFront(player, ZFighterStretchCombo.STRETCH_RANGE);
+			if (foe != null) {
+				int limb = clash.fourth && clash.move != DRAGON_FIST || clash.move == DOUBLE_PALM ? ZFighterStretchCombo.BOTH_ARMS
+					: kick(clash.move) ? ZFighterStretchCombo.RIGHT_LEG : clash.move == JAB ? ZFighterStretchCombo.LEFT_ARM : ZFighterStretchCombo.RIGHT_ARM;
+				stretchAt(player, clash, foe, limb, 2 * left);
+			}
+		} else if (ZFighterPower.spend(player, live, HELD_KI)) {
+			clash.kiCharged = true;
+			Vec3 at = player.getBoundingBox().getCenter();
+			level.sendParticles(ZFighterPower.dust(live), true, false, at.x, at.y, at.z, 14, 0.4, 0.6, 0.4, 0.05);
+			level.playSound(null, at.x, at.y, at.z, SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 0.4F, 1.6F);
+		}
+	}
+
+	/**
+	 * From {@code ComboClashCompat}, as his blow lands (before Combo Clash's own hit): a stretched limb strikes the foe it
+	 * went out to, if that's past Combo Clash's reach and still in sight (one in reach is Combo Clash's to hit). Its damage
+	 * is the hold combo's stretched blow's.
+	 */
+	public static void clashReach(ServerPlayer player) {
+		Clash clash = CLASH.get(player.getUUID());
+		if (clash == null || clash.limb < 0 || clash.reached || clash.reachFor == null) {
+			return;
+		}
+		clash.reached = true;
+		ServerLevel level = player.level();
+		LivingEntity foe = level.getEntity(clash.reachFor) instanceof LivingEntity living && valid(player, living) ? living : null;
+		ZFighterStretchCombo.Reach reach = player.getAttached(ZFighterStretchCombo.REACH);
+		if (foe == null || !ZFighterStretchCombo.reaches(player, foe)) {
+			if (reach != null) {
+				ZFighterStretchCombo.whiff(player, reach);
+			}
+			ZFighterStretchCombo.snap(player);
+			return;
+		}
+		ZFighterStretchCombo.snap(player);
+		if (player.distanceTo(foe) - foe.getBbWidth() * 0.5 <= CLASH_REACH) {
+			// close enough for Combo Clash's own blow
+			return;
+		}
+		int tier = tier(player);
+		double fists = fists(player, clash.move);
+		float damage = (float)fists * (clash.fourth ? FINISHER_SHARE[tier] : HIT_SHARE[tier] * MOVE_WEIGHT[clash.move]) * ZFighterStretchCombo.STRETCH_DAMAGE;
+		Vec3 at = foe.getBoundingBox().getCenter();
+		foe.setInvulnerableTime(0);
+		if (!foe.hurtServer(level, player.damageSources().playerAttack(player), damage)) {
+			return;
+		}
+		ZFighterStretchCombo.impact(player, clash.limb, at, clash.fourth);
+		if (clash.fourth) {
+			// struck from afar: thrown along the line from him, as Combo Clash's finisher throws
+			Vec3 line = at.subtract(player.getEyePosition());
+			ZFighterKi.push(foe, line, com.jaymospowers.compat.ComboClashCompat.FINISHER_ALONG, com.jaymospowers.compat.ComboClashCompat.FINISHER_UP);
+		}
+		clashLanded(player, foe, clash.fourth ? com.jaymospowers.compat.ComboClashCompat.FOURTH : 0, damage);
+	}
+
+	/** Combo Clash's damage for his blow, from {@code ComboClashCompat}: a ki-charged held blow hits harder. */
+	public static float clashDamage(ServerPlayer player, LivingEntity target, int variant, float damage, boolean held) {
+		Clash clash = CLASH.get(player.getUUID());
+		return clash != null && held && clash.kiCharged ? damage * (1.0F + HELD_KI_DAMAGE) : damage;
+	}
+
+	/** Every tick: a blow of Combo Clash's string that's done stops being drawn (the cycle keeps its place). */
+	private static void clashTick(ServerPlayer player) {
+		Clash clash = CLASH.get(player.getUUID());
+		if (clash != null && clash.move >= 0 && player.level().getGameTime() - com.jaymospowers.combat.HeavyHold.delay(player, 0.0F) > clash.until && !running(player)) {
+			clash.move = -1;
+			clash.limb = -1;
+			player.removeAttached(MOVE);
+			ZFighterStretchCombo.clear(player);
+		}
+	}
+
+	/**
+	 * From {@code ComboClashCompat}: one of Combo Clash's blows landed on {@code target} for {@code damage}. If it was one of
+	 * his moves, it does what that move does: the sweep trips, knees pop the foe up, the double palm shoves it, the hooking
+	 * kicks drag it in, the tornado kick catches everyone round him, the chi palm puffs light, the dragon fist lifts it.
+	 */
+	public static void clashLanded(ServerPlayer player, LivingEntity target, int variant, float damage) {
+		Clash clash = CLASH.get(player.getUUID());
+		if (clash == null || clash.move < 0 || !Powers.has(player, ZFighterPower.INSTANCE)) {
+			return;
+		}
+		ServerLevel level = player.level();
+		ZFighterPower.Live live = ZFighterPower.live(player);
+		int move = clash.move;
+		int tier = tier(player);
+		Vec3 look = player.getViewVector(1.0F);
+		Vec3 at = target.getBoundingBox().getCenter();
+		boolean first = clash.paidSerial != clash.serial;
+		if (first) {
+			clash.paidSerial = clash.serial;
+			if (!player.isCreative()) {
+				player.causeFoodExhaustion(EXHAUSTION);
+			}
+			Mastery.used(player);
+		}
+		if (move == CHI_PALM) {
+			chi(level, live, at, look, clash.fourth);
+		}
+		if (clash.fourth) {
+			if (first) {
+				com.jaymospowers.core.trials.PowerTrials.count(player, "zfighter.finisher", 1);
+			}
+			if (move == DRAGON_FIST) {
+				// (Andy, 2026-11-29: the 4th blow throws no one) only a held one lifts it, and the heavy's throw carries
+				// it back from there (ComboClashCompat#landed)
+				if (com.jaymospowers.compat.ComboClashCompat.held(player)) {
+					com.jaymospowers.compat.ComboClashCompat.knock(target,
+						v -> new Vec3(v.x * CLASH_DRAGON_ALONG, Math.max(v.y, CLASH_DRAGON_LIFT), v.z * CLASH_DRAGON_ALONG));
+				}
+				level.sendParticles(ZFighterPower.dust(live), true, false, at.x, at.y + 0.8, at.z, 20, 0.15, 1.0, 0.15, 0.05);
+			}
+			level.sendParticles(ZFighterPower.dust(live), true, false, at.x, at.y, at.z, 16 + 4 * tier, 0.3, 0.3, 0.3, 0.2);
+			Shakes.felt(player, at, 12.0, FINISHER_SHAKE + FINISHER_SHAKE_PER_TIER * tier, Shakes.ticksFor(FINISHER_SHAKE));
+			ZFighterSenses.impactFrame(level, at);
+			// thrown into a wall or the ground, it takes the slam too
+			ZFighterImpact.launched(target, player, (float)fists(player, move) * SLAM_SHARE);
+			return;
+		}
+		if (move == LEG_SWEEP) {
+			// tripped: swept off its feet, its sliding stopped, slowed hard while it gets up
+			com.jaymospowers.compat.ComboClashCompat.knock(target, v -> new Vec3(v.x * REEL, SWEEP_POP, v.z * REEL));
+			target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, SWEEP_TICKS, SWEEP_SLOW, false, false), player);
+			if (target instanceof Mob mob) {
+				mob.getNavigation().stop();
+			}
+			level.sendParticles(ParticleTypes.SWEEP_ATTACK, true, false, target.getX(), target.getY() + 0.2, target.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
+		} else if (move == DOUBLE_PALM) {
+			// a heavy shove: back it goes
+			Vec3 flat = new Vec3(look.x, 0.0, look.z);
+			Vec3 shove = flat.lengthSqr() < 1.0E-6 ? Vec3.ZERO : flat.normalize().scale(PALM_SHOVE);
+			com.jaymospowers.compat.ComboClashCompat.knock(target, v -> new Vec3(v.x * REEL + shove.x, PALM_SHOVE_LIFT, v.z * REEL + shove.z));
+			level.sendParticles(ParticleTypes.CLOUD, true, false, at.x, at.y, at.z, 6, 0.2, 0.2, 0.2, 0.08);
+		} else if (move == RISING_KNEE || move == FLYING_KNEE) {
+			double lift = move == RISING_KNEE ? KNEE_LIFT : FLYING_KNEE_LIFT;
+			com.jaymospowers.compat.ComboClashCompat.knock(target, v -> new Vec3(v.x, Math.max(v.y, lift), v.z));
+		}
+		double pull = move == CRESCENT_KICK ? PULL_CRESCENT : move == SPIN_HOOK_KICK ? PULL_HOOK : move == TORNADO_KICK ? PULL_TORNADO : 0.0;
+		Vec3 toward = player.position().subtract(target.position()).multiply(1.0, 0.0, 1.0);
+		if (pull > 0.0 && toward.length() > PULL_MIN_GAP) {
+			// a hooking kick drags the foe in toward him
+			Vec3 drag = toward.normalize().scale(pull);
+			com.jaymospowers.compat.ComboClashCompat.knock(target, v -> v.add(drag.x, 0.0, drag.z));
+		}
+		if (move == TORNADO_KICK && clash.ringSerial != clash.serial) {
+			clash.ringSerial = clash.serial;
+			tornado(player, level, target, damage, live);
+		}
+		if (tier >= 3) {
+			level.sendParticles(ZFighterPower.dust(live), true, false, at.x, at.y, at.z, 3, 0.15, 0.15, 0.15, 0.05);
+		}
 	}
 
 	/** How far along his fists are (0-4): abilities unlocked, then ascension, then Super 2. */
@@ -313,6 +685,7 @@ public final class ZFighterCombo {
 
 	/** Every tick, from {@link ZFighterPower#tick}. */
 	static void tick(ServerPlayer player, ZFighterPower.Live live) {
+		clashTick(player);
 		UUID id = player.getUUID();
 		Run run = RUNS.get(id);
 		boolean held = HELD.containsKey(id) && able(player, live);
@@ -713,6 +1086,7 @@ public final class ZFighterCombo {
 	/** The power went, or he died. */
 	static void drop(ServerPlayer player) {
 		HELD.remove(player.getUUID());
+		CLASH.remove(player.getUUID());
 		stop(player);
 	}
 }

@@ -68,7 +68,7 @@ public class ThrowingWeaponItem extends Item {
 		if (!this.held) {
 			if (level instanceof ServerLevel serverLevel) {
 				ItemStack thrown = stack.consumeAndReturn(1, player);
-				throwFrom(serverLevel, player, thrown, FLICK_SPEED);
+				throwFrom(serverLevel, player, thrown, FLICK_SPEED, 0.0F);
 			}
 			player.getCooldowns().addCooldown(stack, FLICK_COOLDOWN);
 			player.awardStat(Stats.ITEM_USED.get(this));
@@ -116,15 +116,32 @@ public class ThrowingWeaponItem extends Item {
 		}
 		if (level instanceof ServerLevel serverLevel) {
 			stack.hurtWithoutBreaking(1, player);
-			throwFrom(serverLevel, player, stack.consumeAndReturn(1, player), HELD_SPEED);
+			throwFrom(serverLevel, player, stack.consumeAndReturn(1, player), HELD_SPEED,
+				ThrowPower.charge(this.getUseDuration(stack, user) - remainingTime, HOLD_TICKS));
 		}
 		player.awardStat(Stats.ITEM_USED.get(this));
 		return true;
 	}
 
-	private static void throwFrom(ServerLevel level, Player player, ItemStack thrown, float speed) {
+	@Override
+	public void onUseTick(Level level, LivingEntity user, ItemStack stack, int ticksRemaining) {
+		super.onUseTick(level, user, stack, ticksRemaining);
+		if (this.held) {
+			ThrowPower.drawing(user, this.getUseDuration(stack, user) - ticksRemaining, HOLD_TICKS);
+		}
+	}
+
+	/** Thrown by the drop key ({@link ChargedThrow}): {@code thrown} has left the hand already. */
+	void throwCharged(net.minecraft.server.level.ServerPlayer player, ItemStack thrown, float charge) {
+		throwFrom(player.level(), player, thrown, this.held ? HELD_SPEED : FLICK_SPEED, charge);
+		player.getCooldowns().addCooldown(thrown, FLICK_COOLDOWN);
+	}
+
+	private static void throwFrom(ServerLevel level, Player player, ItemStack thrown, float speed, float charge) {
 		ThrownWeapon weapon = Projectile.spawnProjectileFromRotation(
-			(l, owner, stack) -> new ThrownWeapon(l, owner, stack), level, thrown, player, 0.0F, speed, 1.0F);
+			(l, owner, stack) -> new ThrownWeapon(l, owner, stack), level, thrown, player, 0.0F,
+			speed * ThrowPower.speed(player, charge), 1.0F);
+		weapon.power(ThrowPower.damage(player, charge));
 		if (player.hasInfiniteMaterials()) {
 			weapon.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
 		}

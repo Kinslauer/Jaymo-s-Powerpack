@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smoking",
+  "category": "food",
+  "cookingtime": 100,
+  "experience": 0.35,
+  "ingredient": "jaymospowers:largemouth_bass",
+  "result": {
+    "id": "jaymospowers:cooked_largemouth_bass"
+  }
+}

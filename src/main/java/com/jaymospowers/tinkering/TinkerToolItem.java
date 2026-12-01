@@ -95,6 +95,15 @@ public class TinkerToolItem extends Item implements TinkerTool {
 		return type.style == ToolType.Style.JAVELIN ? Ranged.HOLD_DURATION : super.getUseDuration(stack, user);
 	}
 
+	/** A drawn javelin clicks when it's fully drawn. */
+	@Override
+	public void onUseTick(Level level, LivingEntity user, ItemStack stack, int ticksRemaining) {
+		super.onUseTick(level, user, stack, ticksRemaining);
+		if (type.style == ToolType.Style.JAVELIN) {
+			com.jaymospowers.armory.ThrowPower.drawing(user, getUseDuration(stack, user) - ticksRemaining, type.ranged.cooldown());
+		}
+	}
+
 	/** (0.15.x) Shears: right mouse on a sheep that's ready. */
 	@Override
 	public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity target, InteractionHand hand) {

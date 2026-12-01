@@ -1124,6 +1124,7 @@
 	"hud.jaymoskitchen.hands.done.1": "Made",
 	"hud.jaymoskitchen.hands.done.2": "Made well",
 	"message.jaymoskitchen.hands.empty": "Nothing on it.",
+	"message.jaymoskitchen.hands.on_fire": "%s on the fire. First off: %s, in %s s.",
 	"message.jaymoskitchen.hands.nothing_yet": "%1$s on it: nothing it makes yet.",
 	"message.jaymoskitchen.hands.picked": "%1$s (%2$s of %3$s): start it with %4$s",
 	"message.jaymoskitchen.hands.wrong_tool": "%1$s wants %2$s.",

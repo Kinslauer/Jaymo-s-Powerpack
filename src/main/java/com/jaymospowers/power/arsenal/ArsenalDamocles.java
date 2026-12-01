@@ -456,7 +456,10 @@ public final class ArsenalDamocles {
 		AABB box = new AABB(fall.x() - r, tip - 0.5, fall.z() - r, fall.x() + r, hilt, fall.z() + r);
 		for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, box, e -> e != player && e.isAlive() && !e.isSpectator())) {
 			if (live.hit.add(victim.getId())) {
-				victim.hurtServer(level, level.damageSources().playerAttack(player), FALL_DAMAGE);
+				// (gore 6) the void's sword unmakes what it kills
+				com.jaymospowers.core.Vaporize.strike(player,
+					new com.jaymospowers.core.Vaporize.Zone(new Vec3(fall.x(), tip, fall.z()), new Vec3(fall.x(), hilt, fall.z()), BLADE_HALF_WIDTH),
+					() -> victim.hurtServer(level, level.damageSources().playerAttack(player), FALL_DAMAGE));
 				ArsenalVoid.voidHit(victim, player, true);
 			}
 		}
@@ -496,7 +499,9 @@ public final class ArsenalDamocles {
 			}
 			float share = (float) (1.0 - d / AbilityPower.size(player, IMPACT_RADIUS));
 			if (!live.hit.contains(victim.getId())) {
-				victim.hurtServer(level, level.damageSources().playerAttack(player), IMPACT_DAMAGE * share);
+				com.jaymospowers.core.Vaporize.strike(player,
+					new com.jaymospowers.core.Vaporize.Zone(at, at, AbilityPower.size(player, IMPACT_RADIUS) * 0.5),
+					() -> victim.hurtServer(level, level.damageSources().playerAttack(player), IMPACT_DAMAGE * share));
 				ArsenalVoid.voidHit(victim, player, false);
 			}
 			double resist = 1.0 - victim.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE);

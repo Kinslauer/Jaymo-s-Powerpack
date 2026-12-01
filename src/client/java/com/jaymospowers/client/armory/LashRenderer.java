@@ -124,7 +124,7 @@ public final class LashRenderer {
 		// (0.19.73) every swing starts from where the head really is, and goes the way the mouse was moving
 		Lash.clientPress = (player, kind) -> press(player, kind == Lash.FLAIL);
 		FlailSwingClient.init();
-		net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback.EVENT.register((minecraft, player, clicks) -> {
+		net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback.EVENT.register(com.jaymospowers.client.compat.ComboClashClient.BEFORE_CLASH, (minecraft, player, clicks) -> {
 			if (FlailSwingClient.takes(player)) {
 				// Balkon's flail's left click is its wind-up and jab: no plain swing, hit or digging with it
 				return true;
@@ -147,6 +147,8 @@ public final class LashRenderer {
 				if (Lash.isChainAxe(stack)) {
 					lines.add(Component.translatable("item.jaymospowers.chain_axe.chop").withStyle(ChatFormatting.GRAY));
 					lines.add(Component.translatable("item.jaymospowers.chain_axe.buried").withStyle(ChatFormatting.GRAY));
+					lines.add(Component.translatable("item.jaymospowers.chain_axe.pull").withStyle(ChatFormatting.GRAY));
+					lines.add(Component.translatable("item.jaymospowers.chain_axe.cyclone").withStyle(ChatFormatting.GRAY));
 				}
 			}
 		});
@@ -498,6 +500,20 @@ public final class LashRenderer {
 				double turn = state != null && state.phase() == Lash.WHIRL ? Lash.spinAngle(time - state.since()) : 0.0;
 				if (Lash.isChainAxe(player.getMainHandItem())) {
 					axeHead(context, level, last, last.subtract(before), light[line.length - 1]);
+					if (state != null && state.phase() == Lash.CYCLONE) {
+						// second spinning chained blade 180 degrees opposite for the full cyclone around you
+						Vec3 mirrorTip = Lash.cyclonePoint(player, Math.max(0.0, time - state.since()), partialTick, Math.PI);
+						Vec3[] mirror = new Vec3[CHAIN_POINTS];
+						int[] mLight = new int[CHAIN_POINTS];
+						for (int i = 0; i < CHAIN_POINTS; i++) {
+							Vec3 pt = handle.lerp(mirrorTip, i / (double)(CHAIN_POINTS - 1));
+							mLight[i] = lightAt(level, pt);
+							mirror[i] = pt.subtract(camera);
+						}
+						chain(context, mirror, mLight);
+						axeHead(context, level, mirror[CHAIN_POINTS - 1], mirror[CHAIN_POINTS - 1].subtract(mirror[CHAIN_POINTS - 2]),
+							mLight[CHAIN_POINTS - 1]);
+					}
 				} else {
 					ball(context, last, last.subtract(before), turn, material(player), light[line.length - 1]);
 				}

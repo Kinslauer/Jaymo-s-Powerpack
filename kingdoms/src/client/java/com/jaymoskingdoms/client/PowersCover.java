@@ -12,10 +12,10 @@ import net.fabricmc.loader.api.FabricLoader;
  * costume no arm fins. Without Powers nothing is ever covered.
  */
 final class PowersCover {
-	private static final MethodHandle HEAD, FACE, BODY;
+	private static final MethodHandle HEAD, FACE, BODY, COSTUME;
 
 	static {
-		MethodHandle head = null, face = null, body = null;
+		MethodHandle head = null, face = null, body = null, costume = null;
 		if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
 			try {
 				Class<?> cover = Class.forName("com.jaymospowers.client.BodyCover");
@@ -24,13 +24,15 @@ final class PowersCover {
 				head = lookup.findStatic(cover, "head", type);
 				face = lookup.findStatic(cover, "face", type);
 				body = lookup.findStatic(cover, "body", type);
+				costume = lookup.findStatic(cover, "costume", type);
 			} catch (ReflectiveOperationException | LinkageError e) {
-				head = face = body = null;
+				head = face = body = costume = null;
 			}
 		}
 		HEAD = head;
 		FACE = face;
 		BODY = body;
+		COSTUME = costume;
 	}
 
 	private PowersCover() {
@@ -49,6 +51,11 @@ final class PowersCover {
 	/** Whether the body and limbs are covered (a costume, the symbiote). */
 	static boolean body(Object state) {
 		return ask(BODY, state);
+	}
+
+	/** Whether what covers the body is a worn costume (not the symbiote's suit): the harness's metal and mail go on over it. */
+	static boolean costume(Object state) {
+		return ask(COSTUME, state);
 	}
 
 	private static boolean ask(MethodHandle handle, Object state) {
