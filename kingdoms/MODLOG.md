@@ -19336,3 +19336,8 @@ Factions now belong to a people — Human, Nonhuman, Bandit, Pirate, Greenskin, 
   filling. A body they can't get back within 10 s is pushed in from the edge if it's beside the hole; otherwise the hole is
   filled back and the body seen to again. Someone else picking it up ends the burial.
 - Built (Kingdoms compileJava); not played.
+
+## 0.14.96 (2026-12-01): Hunter's Road 8 models: plague doctor's outfit and horse barding (#2479)
+
+- **Art only**: the plague doctor's outfit (hood, coat, leggings, boots) as GeckoLib armour with a netherite-grade late look, and snow and knight's barding (worn layers for every horse build, plus icons).
+- Built; not played.

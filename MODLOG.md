@@ -10297,3 +10297,9 @@ Not tested in game.
 - **Shock tripwire** (row A4, `WebBridges.trip`): string a webline (B on one block, let go on another) while sneaking as you let go, and it is a bare tripwire up to 12 blocks long that sparks now and then. The first thing other than you to walk through it is jolted (3 magic damage, a moment's heavy Slowness) and stuck in web for 4 s, and the line snaps. It frays after 5 minutes, burns and cuts like any webline. The key guide says so.
 - **Wild crater spiders** (row C7, `CraterSpider`): every fallen star is remembered on its level. A player in the dark underground, below and within 64 blocks of one, has a small chance every 30 s of a wild crater spider turning up 10 to 20 blocks off (never two about at once). Its bite wakes the Web like the jarred one's.
 - Built; not played.
+
+## 0.29.36 (2026-12-01): Hunter's Road 8 models: art for bolts, crossbow, armour, blades, forge and the cyclebow (#2479)
+
+- **Art only** (no gameplay code): five bolts (plain, blunt, piercing, exploding, broadhead) with oiled looks and in-flight textures; the hunter's crossbow with a dyeable tiller layer and winding, spanned and loaded states; three armour sets (hunter's leathers, alchemist's coat, hunter's mail); four named blades, venom club, bone saw, flail (ball-less held model), toxin blade, injecting scalpel, endless bandolier (item and worn look), alchemical forge (two blocks, lit state) and its plans, silver steel ingot and nugget; the animated cyclebow GeckoLib gun (load, cycle, fire, cartridge load).
+- Generators in `tools/hr8_models`, sources in `art/hunters-road-8`, previews in `docs/previews/hunters-road-8-models/`.
+- Built; not played.
