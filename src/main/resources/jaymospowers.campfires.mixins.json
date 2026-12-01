@@ -1,0 +1,11 @@
+{
+	"required": false,
+	"package": "com.jaymospowers.mixin.campfires",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"CampfireLookMixin"
+	],
+	"injectors": {
+		"defaultRequire": 0
+	}
+}
