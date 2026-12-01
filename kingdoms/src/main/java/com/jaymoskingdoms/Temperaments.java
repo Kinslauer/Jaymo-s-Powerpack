@@ -178,6 +178,19 @@ public final class Temperaments {
 		return t;
 	}
 
+	/**
+	 * (Andy, 2026-12-01: "everyone should have responses and interactions based on temperament, some may skip the
+	 * introductions") The cheerful and the kindhearted don't wait to be asked: they talk with a stranger straight away and
+	 * give their name as they start ({@code McaBridge#forwardOpening}). Read on the client too (the talk wheel's stranger page).
+	 */
+	public static boolean forward(Entity e) {
+		Temperament t = humanoid(e) ? Temperament.byKey(e.getAttached(TEMPERAMENT)) : null;
+		return t == Temperament.CHEERFUL || t == Temperament.KINDHEARTED;
+	}
+
+	/** A greedy one overlooks your blood while you carry this much (silver), as {@link Introductions#wary} has it. */
+	static final int GREEDY_OVERLOOKS = 20;
+
 	static boolean is(Entity e, Temperament t) {
 		return humanoid(e) && Temperament.byKey(e.getAttached(TEMPERAMENT)) == t;
 	}

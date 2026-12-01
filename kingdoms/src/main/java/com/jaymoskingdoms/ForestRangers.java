@@ -54,8 +54,7 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Met in the woods:</b> a player in a forest, out of any realm, now and then meets a ranger (an MCA villager where
  * MCA is loaded) with a bow, hunting: it shoots an adult wild beast now and then, never more than the wood can spare.
  * A poacher is sought out at once.</li>
- * <li><b>Spoken to:</b> (Andy, 2026-12-01) MCA's own talk opens as with any villager (introductions, chat, the rest); "Ask
- * about the woods" ({@link #ANSWER}) is their business: one with no calling is offered the Ranger's; a Ranger, or anyone else, gets a hunter's lesson. One
+ * <li><b>Spoken to:</b> one with no calling is offered the Ranger's; a Ranger, or anyone else, gets a hunter's lesson. One
  * who has killed too much is scolded instead.</li>
  * <li><b>Poachers:</b> the ranger walks them down and hogties them ({@link Lasso#bind}), then carries them to the nearest
  * realm's seat and gives them over to its guards, who sentence them as for any crime ({@link Busts#sentence}). With no
@@ -81,6 +80,11 @@ public final class ForestRangers {
 	static final int MEET_DISTANCE = 24, CROWD = 96;
 	/** The share of rangers who are seasoned, in a mailed jack and cap rather than studded leather. */
 	static final float SEASONED_RANGER = 0.3F;
+	/**
+	 * The share of rangers born Sylvan, the wood's own blood, who take the wood path through the trees ({@link NpcKits})
+	 * (Andy, 2026-12-01: "maybe the ranger npcs, that can randomly spawn sylvan").
+	 */
+	static final float SYLVAN_RANGER = 0.35F;
 	static final long STAY_TICKS = 12000L;
 	/** Hunting: how far it looks for quarry, how close it shoots from, ticks between shots, a shot's speed and how many beasts in its sight it leaves alone. */
 	static final double QUARRY_RANGE = 20.0, SHOT_RANGE = 14.0;
@@ -133,12 +137,6 @@ public final class ForestRangers {
 		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
 			if (hand != InteractionHand.MAIN_HAND || !(player instanceof ServerPlayer sp) || !(entity instanceof Villager v) || !RANGERS.containsKey(v.getUUID())) {
 				return InteractionResult.PASS;
-			}
-			if (McaCompat.isMca(v)) {
-				// (Andy, 2026-12-01: "Rangers ... should have the same general talk trees the rest of MCA have") MCA's own talk
-				// opens, as with anyone, and the ranger's business is one of its answers ({@link #ANSWER}); not while they're
-				// walking a poacher down
-				return RANGERS.get(v.getUUID()).poacher != null ? InteractionResult.SUCCESS : InteractionResult.PASS;
 			}
 			talk(sp, v);
 			return InteractionResult.SUCCESS;
@@ -262,6 +260,9 @@ public final class ForestRangers {
 			return;
 		}
 		v.addTag(TAG);
+		if (random.nextFloat() < SYLVAN_RANGER) {
+			VillagerHeritage.born(v, Heritage.Kind.SYLVAN, null);
+		}
 		v.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
 		// the Huntsman's rangers go in leather: studded for most, a mailed jack for a seasoned one (a poacher's hunter is always seasoned)
 		String set = poacher || random.nextFloat() < SEASONED_RANGER ? LightLeather.MAILED : LightLeather.STUDDED;
@@ -301,7 +302,9 @@ public final class ForestRangers {
 		}
 		v.getLookControl().setLookAt(quarry);
 		if (v.distanceTo(quarry) > SHOT_RANGE || !v.hasLineOfSight(quarry)) {
-			v.getNavigation().moveTo(quarry, 0.6);
+			if (!PowersCompat.npcWalking(v)) {
+				v.getNavigation().moveTo(quarry, 0.6);
+			}
 			return;
 		}
 		v.getNavigation().stop();
@@ -323,18 +326,9 @@ public final class ForestRangers {
 
 	// ---- talk -------------------------------------------------------------------------------------------------------
 
-	/** "Ask about the woods", in MCA's main talk menu (our dialogue data): only a ranger's. */
-	public static final String ANSWER = "jaymoskingdoms_ranger";
-
-	/** A Green Huntsman's ranger, out in the woods now. */
-	public static boolean is(Entity v) {
-		return RANGERS.containsKey(v.getUUID());
-	}
-
-	/** The ranger's business, asked for in MCA's talk ({@link #ANSWER}): their scolding, their calling, their lesson and their wares. */
-	public static void talk(ServerPlayer player, Villager v) {
+	private static void talk(ServerPlayer player, Villager v) {
 		Ranger r = RANGERS.get(v.getUUID());
-		if (r == null || r.poacher != null) {
+		if (r.poacher != null) {
 			return;
 		}
 		int tally = tally(player);
@@ -399,7 +393,9 @@ public final class ForestRangers {
 		v.getLookControl().setLookAt(poacher);
 		if (r.caught < 0L) {
 			if (v.distanceTo(poacher) > TIE_REACH) {
-				v.getNavigation().moveTo(poacher, 0.9);
+				if (!PowersCompat.npcWalking(v)) {
+					v.getNavigation().moveTo(poacher, 0.9);
+				}
 				return;
 			}
 			v.getNavigation().stop();
@@ -426,7 +422,9 @@ public final class ForestRangers {
 		v.getLookControl().setLookAt(folk);
 		if (r.caught < 0L) {
 			if (v.distanceTo(folk) > TIE_REACH) {
-				v.getNavigation().moveTo(folk, 0.9);
+				if (!PowersCompat.npcWalking(v)) {
+					v.getNavigation().moveTo(folk, 0.9);
+				}
 				return;
 			}
 			v.getNavigation().stop();

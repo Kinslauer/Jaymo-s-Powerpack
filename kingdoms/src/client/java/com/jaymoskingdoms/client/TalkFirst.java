@@ -112,9 +112,12 @@ public final class TalkFirst {
 		return v.getAttached(ZFighterFolk.PART) != null;
 	}
 
-	/** One you haven't been introduced to (and not one of those, who are never shown the stranger's page). */
+	/**
+	 * One you haven't been introduced to (and not one of those, who are never shown the stranger's page; nor a cheerful or
+	 * kindhearted one, who talks with you straight away and gives their name as it starts, {@code Temperaments#forward}).
+	 */
 	static boolean stranger(Entity v) {
-		return !Introductions.knownHere(v) && !special(v);
+		return !Introductions.knownHere(v) && !special(v) && !com.jaymoskingdoms.Temperaments.forward(v);
 	}
 
 	/**

@@ -213,6 +213,108 @@ public final class FrostBeam {
 		return done;
 	}
 
+	/** A villager's or folk's beam under way ({@link #npcBeam}): at whom, a vampire's gaze or not, until when, and its last bite. */
+	private static final class NpcBeam {
+		final LivingEntity caster, foe;
+		final boolean gaze;
+		final long until, since;
+		long bit = Long.MIN_VALUE;
+
+		NpcBeam(LivingEntity caster, LivingEntity foe, boolean gaze, long since, long until) {
+			this.caster = caster;
+			this.foe = foe;
+			this.gaze = gaze;
+			this.since = since;
+			this.until = until;
+		}
+	}
+
+	private static final Map<UUID, NpcBeam> NPC_BEAMS = new HashMap<>();
+
+	/**
+	 * A villager or folk's beam at {@code foe} (Jaymo's Kingdoms asks): a Frostborn's from the right hand, awakened by long
+	 * life (Andy, 2026-12-01: "sufficiently advanced npcs ... should gain awakening unlocks"), or a vampire's red {@code gaze}
+	 * from both eyes ("well they should"). The player's beam, its look, reach, harm, pace and wound roll, held on the foe
+	 * for {@code ticks}; an awakened Frostborn's frost spreads round its tip as a player's held one's does. False for a
+	 * player, or while one is out.
+	 */
+	public static boolean npcBeam(LivingEntity caster, LivingEntity foe, boolean gaze, int ticks, boolean awakened) {
+		if (caster instanceof Player || !(caster.level() instanceof ServerLevel level) || !caster.isAlive() || NPC_BEAMS.containsKey(caster.getUUID())) {
+			return false;
+		}
+		long now = level.getGameTime();
+		NpcBeam b = new NpcBeam(caster, foe, gaze, now, now + ticks);
+		NPC_BEAMS.put(caster.getUUID(), b);
+		HELD_SINCE.put(caster.getUUID(), now);
+		if (awakened && !gaze) {
+			HELD.add(caster.getUUID());
+		}
+		level.playSound(null, caster.getX(), caster.getEyeY(), caster.getZ(), gaze ? SoundEvents.FIRECHARGE_USE : SoundEvents.AMETHYST_BLOCK_CHIME,
+			SoundSource.HOSTILE, 1.0F, gaze ? 1.6F : 1.8F);
+		return true;
+	}
+
+	/** Whether {@code caster}'s beam is out now. */
+	public static boolean npcBeaming(LivingEntity caster) {
+		return NPC_BEAMS.containsKey(caster.getUUID());
+	}
+
+	/** One tick of each villager's beam: turned on its foe, drawn to it or to what stands between, a bite each {@link #COOLDOWN}. */
+	private static void npcTick() {
+		for (Iterator<NpcBeam> it = NPC_BEAMS.values().iterator(); it.hasNext(); ) {
+			NpcBeam b = it.next();
+			LivingEntity caster = b.caster;
+			if (caster.isRemoved() || !caster.isAlive() || !(caster.level() instanceof ServerLevel level) || level.getGameTime() > b.until
+				|| !b.foe.isAlive() || b.foe.level() != level || caster.distanceToSqr(b.foe) > RANGE * RANGE) {
+				it.remove();
+				HELD_SINCE.remove(caster.getUUID());
+				HELD.remove(caster.getUUID());
+				continue;
+			}
+			long now = level.getGameTime();
+			Vec3 eye = caster.getEyePosition();
+			Vec3 aim = b.foe.getBoundingBox().getCenter();
+			Vec3 look = aim.subtract(eye).normalize();
+			if (caster instanceof net.minecraft.world.entity.Mob mob) {
+				mob.getLookControl().setLookAt(b.foe, 360.0F, 360.0F);
+			}
+			HitResult wall = level.clip(new ClipContext(eye, aim, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster));
+			boolean blocked = wall.getType() != HitResult.Type.MISS;
+			Vec3 end = blocked ? wall.getLocation() : aim;
+			Vec3 right = look.cross(new Vec3(0.0, 1.0, 0.0));
+			right = right.lengthSqr() < 1.0E-6 ? Vec3.directionFromRotation(0.0F, caster.getYRot() + 90.0F) : right.normalize();
+			if (b.gaze) {
+				Vec3 eyes = eye.add(look.scale(EYE_OUT));
+				show(level, eyes.add(right.scale(EYE_SIDE)), end, GAZE_COLOR);
+				show(level, eyes.add(right.scale(-EYE_SIDE)), end, GAZE_COLOR);
+			} else {
+				show(level, eye.add(look.scale(HAND_OUT)).add(right.scale(HAND_SIDE)).add(0.0, -HAND_DOWN, 0.0), end, COLOR);
+			}
+			if (now % 2L == 0L) {
+				level.sendParticles(b.gaze ? GAZE_DUST : ParticleTypes.SNOWFLAKE, end.x, end.y, end.z, 3, 0.08, 0.08, 0.08, 0.02);
+			}
+			if (now % HUM_EVERY == 0L) {
+				level.playSound(null, caster.getX(), caster.getEyeY(), caster.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.HOSTILE, 0.5F, b.gaze ? 0.9F : 1.9F);
+			}
+			if (!b.gaze && HELD.contains(caster.getUUID()) && now % AWAKENED_CHILL_EVERY == 0L) {
+				spread(caster, level, end, now);
+			}
+			if (blocked) {
+				if (wall instanceof BlockHitResult block) {
+					mark(caster, level, end, block, b.gaze, now);
+				}
+				continue;
+			}
+			if (now - b.bit < COOLDOWN) {
+				continue;
+			}
+			b.bit = now;
+			level.playSound(null, end.x, end.y, end.z, b.gaze ? SoundEvents.PLAYER_HURT_ON_FIRE : SoundEvents.PLAYER_HURT_FREEZE, SoundSource.HOSTILE, 0.8F, 1.4F);
+			level.sendParticles(b.gaze ? GAZE_DUST : ParticleTypes.SNOWFLAKE, end.x, end.y, end.z, 12, 0.15, 0.15, 0.15, 0.05);
+			strike(caster, b.foe, DAMAGE);
+		}
+	}
+
 	/** The beam's blow was cut short (a dash): it goes out. */
 	public static void end(ServerPlayer player) {
 		if (ON.containsKey(player.getUUID())) {
@@ -221,6 +323,7 @@ public final class FrostBeam {
 	}
 
 	private static void tick(MinecraftServer server) {
+		npcTick();
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			if (!ON.containsKey(player.getUUID()) && player.entityTags().contains(BEAMING_TAG)) {
 				player.removeTag(BEAMING_TAG);
@@ -344,7 +447,7 @@ public final class FrostBeam {
 	}
 
 	/** Where it rests on a block: ice (or embers) thrown off the face, and now and then a mark left on it. */
-	private static void mark(ServerPlayer player, ServerLevel level, Vec3 end, BlockHitResult block, boolean gaze, long now) {
+	private static void mark(LivingEntity player, ServerLevel level, Vec3 end, BlockHitResult block, boolean gaze, long now) {
 		Vec3 n = Vec3.atLowerCornerOf(block.getDirection().getUnitVec3i());
 		level.sendParticles(gaze ? MagicFx.EMBER : MagicFx.mote(FROST_GLOW, 0.8F), end.x + n.x * 0.05, end.y + n.y * 0.05, end.z + n.z * 0.05, SPRAY,
 			0.05 + n.x * 0.1, 0.05 + n.y * 0.1, 0.05 + n.z * 0.1, 0.04);
@@ -360,7 +463,7 @@ public final class FrostBeam {
 	}
 
 	/** Blood Awakening (Frostborn): while the beam is held, frost spreads outward in a growing radius round its tip. */
-	private static void spread(ServerPlayer player, ServerLevel level, Vec3 end, long now) {
+	private static void spread(LivingEntity player, ServerLevel level, Vec3 end, long now) {
 		long held = Math.max(0L, now - HELD_SINCE.getOrDefault(player.getUUID(), now));
 		double frac = Math.min(1.0, held / (double) AWAKENED_RADIUS_GROW_TICKS);
 		double radius = AWAKENED_RADIUS_MIN + (AWAKENED_RADIUS_MAX - AWAKENED_RADIUS_MIN) * frac;
@@ -372,7 +475,7 @@ public final class FrostBeam {
 				&& e.distanceToSqr(end) <= radius * radius)) {
 			e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, AWAKENED_SLOW_TICKS, 1), player);
 			e.setTicksFrozen(Math.max(e.getTicksFrozen(), e.getTicksRequiredToFreeze()));
-			e.hurtServer(level, ZFighterKi.source(player), AWAKENED_AURA_DAMAGE);
+			e.hurtServer(level, player instanceof ServerPlayer sp ? ZFighterKi.source(sp) : level.damageSources().indirectMagic(player, player), AWAKENED_AURA_DAMAGE);
 		}
 		int r = (int) Math.floor(radius);
 		BlockPos origin = BlockPos.containing(end);
@@ -406,11 +509,13 @@ public final class FrostBeam {
 	}
 
 	/** The beam lands on the part the crosshair crosses: {@code damage} there, then the roll to wound it. */
-	private static void strike(ServerPlayer player, LivingEntity target, float damage) {
-		ServerLevel level = player.level();
+	private static void strike(LivingEntity player, LivingEntity target, float damage) {
+		ServerLevel level = (ServerLevel) player.level();
 		int part = Dismember.aimedPart(player, target);
+		net.minecraft.world.damagesource.DamageSource source = player instanceof ServerPlayer sp ? ZFighterKi.source(sp)
+			: level.damageSources().indirectMagic(player, player);
 		// (Wounds lands a power's cut on its part; this one never severs on overkill by itself)
-		Dismember.cut(player, target, part, 0.0F, () -> target.hurtServer(level, ZFighterKi.source(player), damage));
+		Dismember.cut(player, target, part, 0.0F, () -> target.hurtServer(level, source, damage));
 		if (!target.isAlive() || target instanceof Player p && (p.isCreative() || p.isSpectator())
 			|| target.getRandom().nextFloat() >= WOUND_CHANCE) {
 			return;
@@ -424,7 +529,7 @@ public final class FrostBeam {
 	}
 
 	/** Breaks the limb it hit, or for a head (or a body without that limb) a leg, whichever the body has. */
-	private static void cripple(LivingEntity target, int part, ServerPlayer by) {
+	private static void cripple(LivingEntity target, int part, LivingEntity by) {
 		BodyPart aimed = part == Dismember.HEAD ? null : Breaks.part(part);
 		BodyPart[] tries = {aimed, target.getRandom().nextBoolean() ? BodyPart.LEFT_LEG : BodyPart.RIGHT_LEG, BodyPart.LEGS, BodyPart.HIND_LEGS};
 		for (BodyPart limb : tries) {

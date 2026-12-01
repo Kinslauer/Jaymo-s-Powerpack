@@ -668,7 +668,7 @@ public final class NightForms {
 
 	// ---- bats ----
 
-	public static @Nullable Bat swarmBat(ServerLevel level, ServerPlayer owner, Vec3 at) {
+	public static @Nullable Bat swarmBat(ServerLevel level, LivingEntity owner, Vec3 at) {
 		Bat bat = EntityTypes.BAT.create(level, EntitySpawnReason.EVENT);
 		if (bat == null) {
 			return null;
@@ -741,9 +741,40 @@ public final class NightForms {
 		level.sendParticles(Fx.miasma(0x2A0A12, 1.2F), from.x, from.y, from.z, 20, 0.5, 0.5, 0.5, 0.03);
 	}
 
+	/**
+	 * A vampire villager's or folk's colony ({@code NpcVampires}; Andy, 2026-12-01: NPC vampires "should" use the night's
+	 * shapes): the player's swarm, its bats and its lift, on {@code foe}. False if it found no bats to send.
+	 */
+	public static boolean npcColony(ServerLevel level, LivingEntity owner, LivingEntity foe) {
+		Vec3 from = owner.position().add(0.0, owner.getBbHeight() * 0.6, 0.0);
+		Swarm swarm = new Swarm(owner.getUUID(), foe.getId(), level.getGameTime(), from);
+		for (int i = 0; i < COLONY_BATS; i++) {
+			Bat bat = swarmBat(level, owner, from);
+			if (bat != null) {
+				swarm.bats.add(bat);
+			}
+		}
+		if (swarm.bats.isEmpty()) {
+			return false;
+		}
+		SWARMS.add(swarm);
+		level.playSound(null, owner.blockPosition(), SoundEvents.BAT_TAKEOFF, SoundSource.HOSTILE, 1.2F, 0.7F);
+		level.sendParticles(Fx.miasma(0x2A0A12, 1.2F), from.x, from.y, from.z, 20, 0.5, 0.5, 0.5, 0.03);
+		return true;
+	}
+
 	private static void tickSwarms(MinecraftServer server) {
 		for (Swarm s : new ArrayList<>(SWARMS)) {
-			ServerPlayer owner = server.getPlayerList().getPlayer(s.owner);
+			LivingEntity owner = server.getPlayerList().getPlayer(s.owner);
+			if (owner == null) {
+				// (a vampire villager's)
+				for (ServerLevel l : server.getAllLevels()) {
+					if (l.getEntity(s.owner) instanceof LivingEntity e && e.isAlive()) {
+						owner = e;
+						break;
+					}
+				}
+			}
 			if (owner == null || !(owner.level() instanceof ServerLevel level)) {
 				clear(s);
 				continue;

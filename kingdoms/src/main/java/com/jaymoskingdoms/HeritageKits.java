@@ -570,7 +570,7 @@ public final class HeritageKits {
 			if (source.getEntity() instanceof LivingEntity killer && killer != entity && killer.isAlive()) {
 				Kit kit = kit(killer);
 				if (kit != null && kit.has(Perk.SOUL_TAKER)) {
-					killer.heal(killer instanceof Player kp && TreeLocks.awakened(kp) ? SOUL_TAKER_AWAKENED_HEAL : SOUL_TAKER_HEAL);
+					killer.heal(awake(killer) ? SOUL_TAKER_AWAKENED_HEAL : SOUL_TAKER_HEAL);
 					if (killer.level() instanceof ServerLevel level) {
 						level.sendParticles(ParticleTypes.SOUL, killer.getX(), killer.getY(0.6), killer.getZ(), 6, 0.3, 0.4, 0.3, 0.02);
 					}
@@ -689,7 +689,7 @@ public final class HeritageKits {
 	/** Puts the kit's plain attribute changes on {@code entity}, and takes any other's off. */
 	public static void attributes(LivingEntity entity) {
 		Kit kit = kit(entity);
-		boolean awakened = entity instanceof Player p && TreeLocks.awakened(p);
+		boolean awakened = awake(entity);
 		for (Holder<Attribute> attribute : TRACKED) {
 			for (AttributeModifier.Operation op : new AttributeModifier.Operation[] {AttributeModifier.Operation.ADD_VALUE, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL}) {
 				double amount = 0.0;
@@ -882,7 +882,7 @@ public final class HeritageKits {
 	/** The shares off blows and speed, and off swimming, that change with the weather and the land: set, or taken off, together. */
 	private static void dynamics(LivingEntity entity, @Nullable Kit kit) {
 		double damage = 0.0, speed = 0.0;
-		boolean awakened = entity instanceof Player ap && TreeLocks.awakened(ap);
+		boolean awakened = awake(entity);
 		if (kit != null) {
 			boolean sunny = kit.has(Perk.SUN_WEAK) || kit.has(Perk.SUN_HOLY) ? sun(entity) : false;
 			// (Blood Awakening, Patches 3-5) awakened, the moon elf's and the wraith's sun and the feline's wet bite half as hard
@@ -961,7 +961,7 @@ public final class HeritageKits {
 			return false;
 		}
 		// (Patch 3) an awakened Nymph lasts twice as long away from water
-		long limit = entity instanceof Player p && TreeLocks.awakened(p) ? (long) DRY_LIMIT_TICKS * DRY_AWAKENED_FACTOR : DRY_LIMIT_TICKS;
+		long limit = awake(entity) ? (long) DRY_LIMIT_TICKS * DRY_AWAKENED_FACTOR : DRY_LIMIT_TICKS;
 		return entity.level().getGameTime() - last > limit;
 	}
 
@@ -1035,7 +1035,7 @@ public final class HeritageKits {
 			if (target instanceof ServerPlayer p && Heritage.is(p, Heritage.Kind.FROSTBORN) && TreeLocks.awakened(p)
 				&& (FrostPrison.active(p) || p.entityTags().contains(FROST_BEAMING_TAG) || p.getTicksFrozen() > 0)) {
 				amount *= FROST_AWAKENED_FIRE_TAKEN;
-			} else if (target instanceof ServerPlayer p && kit.move == Move.FROST_BREATH && TreeLocks.awakened(p)) {
+			} else if (kit.move == Move.FROST_BREATH && awake(target)) {
 				// (Patch 2) an awakened Rimewyrm's scales take fire less badly
 				amount *= RIMEWYRM_FIRE_TAKEN;
 			} else {
@@ -1048,7 +1048,7 @@ public final class HeritageKits {
 		if (kit.has(Perk.STORM_SCALES) && source.is(DamageTypeTags.IS_LIGHTNING)) {
 			amount *= STORM_SCALES_TAKEN;
 		}
-		boolean awake = target instanceof Player tp && TreeLocks.awakened(tp);
+		boolean awake = awake(target);
 		if (kit.has(Perk.COLD_IRON) && ironBlow(source)) {
 			// (Patch 3) cold iron burns an awakened Faerie less
 			amount *= awake ? FAERIE_IRON_TAKEN : COLD_IRON_TAKEN;
@@ -1132,7 +1132,7 @@ public final class HeritageKits {
 		}
 		if (kit.has(Perk.VENOM) && target.isAlive()) {
 			// (Patch 4) an awakened Arachnid's venom is stronger and longer
-			boolean strong = striker instanceof Player sp && TreeLocks.awakened(sp);
+			boolean strong = awake(striker);
 			target.addEffect(new MobEffectInstance(MobEffects.POISON, strong ? VENOM_AWAKENED_TICKS : VENOM_TICKS, strong ? VENOM_AWAKENED_LEVEL : 0), striker);
 		}
 		POUNCED.remove(striker.getUUID());
@@ -1164,7 +1164,7 @@ public final class HeritageKits {
 			return;
 		}
 		Vec3 away = striker.position().subtract(player.position()).multiply(1.0, 0.0, 1.0);
-		away = away.lengthSqr() < 1.0E-4 ? Vec3.ZERO : away.normalize().scale(player instanceof ServerPlayer sp && TreeLocks.awakened(sp) ? REFLEX_AWAKENED_SHOVE : REFLEX_SHOVE);
+		away = away.lengthSqr() < 1.0E-4 ? Vec3.ZERO : away.normalize().scale(awake(player) ? REFLEX_AWAKENED_SHOVE : REFLEX_SHOVE);
 		striker.setDeltaMovement(striker.getDeltaMovement().add(away.x, REFLEX_LIFT, away.z));
 		striker.syncVelocity = true;
 	}
@@ -1263,7 +1263,7 @@ public final class HeritageKits {
 
 	/**
 	 * The ability goes off for {@code p}: a player (from the heritage key) or a villager ({@link #castNpc}, aimed at {@code aim}).
-	 * Only a player is ever {@code awakened}, so the Blood Awakening branches take {@code p} as one.
+	 * A player, or a villager or folk who has lived long enough ({@link NpcKits#awakened}), may be {@code awakened}.
 	 */
 	private static boolean cast(LivingEntity p, ServerLevel level, Move move, long now, boolean awakened, @Nullable LivingEntity aim) {
 		switch (move) {
@@ -1285,7 +1285,9 @@ public final class HeritageKits {
 				}
 				if (awakened) {
 					// Deepborn Blood Awakening: the ore round them is felt through the stone, outlined on their screen alone
-					oreSense((ServerPlayer) p, level, now + Math.round(TREMOR_SECONDS * 20 * longer));
+					if (p instanceof ServerPlayer sp) {
+						oreSense(sp, level, now + Math.round(TREMOR_SECONDS * 20 * longer));
+					}
 				}
 				ring(p, ParticleTypes.SCULK_SOUL, 20);
 				sound(p, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.8F, 0.5F);
@@ -1357,7 +1359,7 @@ public final class HeritageKits {
 				breath(p, level, ParticleTypes.FLAME, FIRE_BREATH_DAMAGE, reach, e -> e.igniteForSeconds(FIRE_BREATH_BURN));
 				if (awakened) {
 					// Dragonblood Blood Awakening: the stream leaves the ground burning behind it a while
-					fireTrail((ServerPlayer) p, level, reach, now + Math.round(FIRE_TRAIL_SECONDS * 20 * longer));
+					fireTrail(p, level, reach, now + Math.round(FIRE_TRAIL_SECONDS * 20 * longer));
 				}
 				sound(p, SoundEvents.FIRECHARGE_USE, 1.0F, 0.6F);
 			}
@@ -1377,7 +1379,7 @@ public final class HeritageKits {
 				});
 				if (awakened) {
 					// Stormwyrm Blood Awakening: the lightning jumps on from each foe it strikes
-					chainLightning((ServerPlayer) p, level, struck);
+					chainLightning(p, level, struck);
 				}
 				sound(p, SoundEvents.LIGHTNING_BOLT_THUNDER, 0.6F, 1.6F);
 			}
@@ -1385,7 +1387,7 @@ public final class HeritageKits {
 				breath(p, level, ParticleTypes.SNEEZE, ACID_BREATH_DAMAGE, BREATH_RANGE, e -> fx(e, MobEffects.POISON, ACID_BREATH_SECONDS, 1));
 				if (awakened) {
 					// Venomscale Blood Awakening: the acid lies on the ground in a pool a while
-					acidPool((ServerPlayer) p, level, now + Math.round(ACID_POOL_SECONDS * 20 * longer));
+					acidPool(p, level, now + Math.round(ACID_POOL_SECONDS * 20 * longer));
 				}
 				sound(p, SoundEvents.SPIDER_HURT, 1.0F, 0.5F);
 			}
@@ -1416,7 +1418,7 @@ public final class HeritageKits {
 				}
 				if (awakened) {
 					// Tideborn Blood Awakening: the breath leaves water behind, and each look's breath carries its own sea
-					tideLook((ServerPlayer) p, level, now);
+					tideLook(p, level, now);
 				}
 				sound(p, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.8F, 1.6F);
 			}
@@ -1568,7 +1570,7 @@ public final class HeritageKits {
 				fx(target, MobEffects.WEAKNESS, webSecs, 0);
 				if (awakened) {
 					// the Arachnid's own run: they skitter off up the strand
-					beastRun((ServerPlayer) p, 0, true);
+					beastRun(p, 0, true);
 				}
 				burst(target, ParticleTypes.ITEM_COBWEB, 30);
 				sound(p, SoundEvents.SPIDER_AMBIENT, 0.8F, 1.4F);
@@ -1582,7 +1584,7 @@ public final class HeritageKits {
 						shove(e, p.position(), WIND_PUSH, 0.5);
 					}
 					Fx.ring(level, p.position().add(0.0, 0.2, 0.0), (float) WIND_PUSH_RANGE, 0xE8F4FF);
-					beastRun((ServerPlayer) p, BEAST_RUN_LEVEL, false);
+					beastRun(p, BEAST_RUN_LEVEL, false);
 				}
 				ring(p, ParticleTypes.POOF, 16);
 				sound(p, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), 0.9F, 1.2F);
@@ -1594,7 +1596,7 @@ public final class HeritageKits {
 					fx(e, MobEffects.SPEED, CRY_SECONDS, awakened ? 1 : 0);
 				}
 				if (awakened) {
-					beastRun((ServerPlayer) p, BEAST_RUN_LEVEL, false);
+					beastRun(p, BEAST_RUN_LEVEL, false);
 				}
 				for (LivingEntity e : around(p, WOLF_RANGE, e -> e instanceof Wolf)) {
 					fx(e, MobEffects.STRENGTH, CRY_SECONDS + 5, 1);
@@ -1611,7 +1613,7 @@ public final class HeritageKits {
 				launch(p, look.x * reach, awakened ? POUNCE_UP * 1.2 : POUNCE_UP, look.z * reach);
 				if (awakened) {
 					// the Feline's own run, after it lands
-					beastRun((ServerPlayer) p, BEAST_RUN_LEVEL, false);
+					beastRun(p, BEAST_RUN_LEVEL, false);
 				}
 				POUNCED.put(p.getUUID(), now + POUNCE_TICKS);
 				burst(p, ParticleTypes.CRIT, 10);
@@ -1628,7 +1630,7 @@ public final class HeritageKits {
 				fx(p, MobEffects.SPEED, 5, awakened ? BEAST_RUN_LEVEL : 0);
 				if (awakened) {
 					// Kitsune Blood Awakening (Andy: "flames should be blue, and kitsune are VERY powerful sorcerers"): blue foxfire seeks the foes round them
-					foxfire((ServerPlayer) p, level);
+					foxfire(p, level);
 				}
 				ring(p, ParticleTypes.SOUL_FIRE_FLAME, awakened ? 48 : 24);
 				sound(p, SoundEvents.EVOKER_CAST_SPELL, 0.7F, 1.6F);
@@ -1647,7 +1649,7 @@ public final class HeritageKits {
 					p.setTicksFrozen(0);
 					p.removeEffect(MobEffects.HUNGER);
 					fx(p, MobEffects.REGENERATION, SHED_REGEN, 0);
-					beastRun((ServerPlayer) p, BEAST_RUN_LEVEL, false);
+					beastRun(p, BEAST_RUN_LEVEL, false);
 					Kit own = kit(p);
 					if (own != null && own.has(Perk.ARCHER)) {
 						// the Scalebound's eye is keen fresh from the shed: truer, quicker, harder shots
@@ -1836,14 +1838,19 @@ public final class HeritageKits {
 
 	/**
 	 * {@code npc} (a villager or a realm's folk of this blood, never a player) uses its kit's ability on {@code foe}, as a
-	 * player's heritage key would: the same move, the same numbers, never awakened. {@link NpcKits} picks when.
+	 * player's heritage key would: the same move, the same numbers, and awakened as a player's is once it has lived long
+	 * enough ({@link NpcKits#awakened}). {@link NpcKits} picks when.
 	 */
-	static boolean castNpc(Mob npc, ServerLevel level, Move move, LivingEntity foe) {
+	static boolean castNpc(Mob npc, ServerLevel level, Move move, LivingEntity foe, boolean awakened) {
 		if (move == Move.NONE || move.existing()) {
 			return false;
 		}
-		longer = 1.0F;
-		return cast(npc, level, move, level.getGameTime(), false, foe);
+		longer = awakened ? TreeLocks.AWAKENED_LONGER : 1.0F;
+		try {
+			return cast(npc, level, move, level.getGameTime(), awakened, foe);
+		} finally {
+			longer = 1.0F;
+		}
 	}
 
 	/** The windows a villager's ability opened, dropped once it is gone. */
@@ -2208,11 +2215,30 @@ public final class HeritageKits {
 		sound(killer, SoundEvents.AMETHYST_BLOCK_CHIME, 0.6F, 0.7F);
 	}
 
+	/** Whether {@code e} has woken its blood: a player by the Blood Awakening, a villager or folk by long life ({@link NpcKits#awakened}). */
+	static boolean awake(@Nullable Entity e) {
+		return e instanceof Player p ? TreeLocks.awakened(p) : e != null && NpcKits.awakened(e);
+	}
+
+	/** The player, or a villager or folk (awakened by long life, {@link NpcKits#awakened}), of {@code id}, wherever they are loaded. */
+	private static @Nullable LivingEntity living(MinecraftServer server, UUID id) {
+		ServerPlayer player = server.getPlayerList().getPlayer(id);
+		if (player != null) {
+			return player;
+		}
+		for (ServerLevel level : server.getAllLevels()) {
+			if (level.getEntity(id) instanceof LivingEntity e) {
+				return e;
+			}
+		}
+		return null;
+	}
+
 	/** Every 4 ticks: maintains active Blood Awakening windows (Shield Wall knockback block, Emberborn steam/edge, Nightborn meld sight). */
 	private static void tickAwakenedWindows(MinecraftServer server, int tick) {
 		if (!SHIELD_WALL_UNTIL.isEmpty()) {
 			for (UUID id : new ArrayList<>(SHIELD_WALL_UNTIL.keySet())) {
-				ServerPlayer p = server.getPlayerList().getPlayer(id);
+				LivingEntity p = living(server, id);
 				if (p == null || !p.isAlive() || p.level().getGameTime() >= SHIELD_WALL_UNTIL.get(id)) {
 					SHIELD_WALL_UNTIL.remove(id);
 					if (p != null) {
@@ -2224,8 +2250,8 @@ public final class HeritageKits {
 		}
 		if (!FORGE_BLESSING_UNTIL.isEmpty()) {
 			for (UUID id : new ArrayList<>(FORGE_BLESSING_UNTIL.keySet())) {
-				ServerPlayer p = server.getPlayerList().getPlayer(id);
-				if (p == null || !p.isAlive() || !Heritage.is(p, Heritage.Kind.EMBERBORN)
+				LivingEntity p = living(server, id);
+				if (p == null || !p.isAlive() || !(p instanceof Player pl ? Heritage.is(pl, Heritage.Kind.EMBERBORN) : VillagerHeritage.of(p) == Heritage.Kind.EMBERBORN)
 					|| p.level().getGameTime() >= FORGE_BLESSING_UNTIL.get(id)) {
 					FORGE_BLESSING_UNTIL.remove(id);
 					if (p != null && p.hasAttached(STEAM_STRIDE)) {
@@ -2233,7 +2259,7 @@ public final class HeritageKits {
 					}
 					continue;
 				}
-				ServerLevel level = p.level();
+				ServerLevel level = (ServerLevel) p.level();
 				if (p.isInWaterOrRain()) {
 					// Steam stride: water boils off in rising steam while Forge Blessing holds
 					level.sendParticles(ParticleTypes.CLOUD, p.getX(), p.getY(0.5), p.getZ(), 4, 0.35, 0.4, 0.35, 0.02);
@@ -2252,9 +2278,9 @@ public final class HeritageKits {
 		}
 		if (!MELDED_UNTIL.isEmpty()) {
 			for (UUID id : new ArrayList<>(MELDED_UNTIL.keySet())) {
-				ServerPlayer p = server.getPlayerList().getPlayer(id);
+				LivingEntity p = living(server, id);
 				long[] meld = MELDED_UNTIL.get(id);
-				if (p == null || !p.isAlive() || !Heritage.is(p, Heritage.Kind.NIGHTBORN)
+				if (p == null || !p.isAlive() || !(p instanceof Player pl ? Heritage.is(pl, Heritage.Kind.NIGHTBORN) : VillagerHeritage.of(p) == Heritage.Kind.NIGHTBORN)
 					|| p.level().getGameTime() >= meld[0]) {
 					MELDED_UNTIL.remove(id);
 					if (p != null && p.hasAttached(MELD_VISION)) {
@@ -2310,7 +2336,7 @@ public final class HeritageKits {
 		}
 		for (UUID id : new ArrayList<>(OBSIDIAN_WARDS.keySet())) {
 			ObsidianWard ward = OBSIDIAN_WARDS.get(id);
-			ServerPlayer owner = server.getPlayerList().getPlayer(id);
+			LivingEntity owner = living(server, id);
 			if (owner == null || !owner.isAlive() || ward.level().getGameTime() >= ward.until()) {
 				OBSIDIAN_WARDS.remove(id);
 				continue;
@@ -2465,7 +2491,7 @@ public final class HeritageKits {
 	 * Tideborn Blood Awakening (Andy: "each look needs their own"): Tidal Breath leaves a water source where they stand, and
 	 * every Tideborn look's breath carries the sea it came from. The Shoalkin (no look) opens a little spring of five.
 	 */
-	private static void tideLook(ServerPlayer p, ServerLevel level, long now) {
+	private static void tideLook(LivingEntity p, ServerLevel level, long now) {
 		HeritageVariants.Variant look = HeritageVariants.of(p);
 		if (look != null && look.heritage != Heritage.Kind.TIDEBORN) {
 			look = null;
@@ -2579,7 +2605,7 @@ public final class HeritageKits {
 				for (LivingEntity e : around(p, 4.0, e -> foe(p, e))) {
 					Vec3 to = e.getBoundingBox().getCenter().subtract(p.getEyePosition());
 					if (to.lengthSqr() > 1.0E-4 && to.normalize().dot(dir) >= 0.6) {
-						e.hurtServer(level, level.damageSources().playerAttack(p), TIDE_LUNGE_DAMAGE);
+						e.hurtServer(level, attack(level, p), TIDE_LUNGE_DAMAGE);
 					}
 				}
 			}
@@ -2728,7 +2754,7 @@ public final class HeritageKits {
 	}
 
 	/** Dragonblood Blood Awakening: patches of burning ground along the breath's line, no real fire set (it burns foes, not the land). */
-	private static void fireTrail(ServerPlayer p, ServerLevel level, double reach, long until) {
+	private static void fireTrail(LivingEntity p, ServerLevel level, double reach, long until) {
 		Vec3 fwd = flat(p);
 		for (double d = 2.0; d <= reach; d += 2.5) {
 			Vec3 on = ground(level, p.position().add(fwd.scale(d)));
@@ -2740,7 +2766,7 @@ public final class HeritageKits {
 	}
 
 	/** Venomscale Blood Awakening: a pool of acid where the breath lands, about halfway along it. */
-	private static void acidPool(ServerPlayer p, ServerLevel level, long until) {
+	private static void acidPool(LivingEntity p, ServerLevel level, long until) {
 		Vec3 on = ground(level, p.position().add(flat(p).scale(BREATH_RANGE * 0.5)));
 		if (on == null) {
 			return;
@@ -2787,7 +2813,7 @@ public final class HeritageKits {
 	}
 
 	/** Stormwyrm Blood Awakening: from each foe the breath struck, lightning jumps on to the nearest others, foe to foe. */
-	private static void chainLightning(ServerPlayer p, ServerLevel level, List<LivingEntity> struck) {
+	private static void chainLightning(LivingEntity p, ServerLevel level, List<LivingEntity> struck) {
 		Set<UUID> hit = new java.util.HashSet<>();
 		for (LivingEntity e : struck) {
 			hit.add(e.getUUID());
@@ -2812,7 +2838,7 @@ public final class HeritageKits {
 				}
 				hit.add(next.getUUID());
 				Fx.stroke(level, src.getBoundingBox().getCenter(), next.getBoundingBox().getCenter(), 0.12F, STORM_COLOUR);
-				next.hurtServer(level, level.damageSources().playerAttack(p), STORM_CHAIN_DAMAGE);
+				next.hurtServer(level, attack(level, p), STORM_CHAIN_DAMAGE);
 				fx(next, MobEffects.SLOWNESS, STORM_BREATH_SECONDS, 0);
 				level.sendParticles(ParticleTypes.ELECTRIC_SPARK, next.getX(), next.getY(0.5), next.getZ(), 10, 0.3, 0.4, 0.3, 0.1);
 				from = next;
@@ -2831,7 +2857,7 @@ public final class HeritageKits {
 	 * gets its own run after its own move: Speed at {@code level} for {@link #BEAST_RUN_SECONDS} (the Arachnid's a skitter
 	 * with a spring in it, {@code jump}).
 	 */
-	private static void beastRun(ServerPlayer p, int level, boolean jump) {
+	private static void beastRun(LivingEntity p, int level, boolean jump) {
 		fx(p, MobEffects.SPEED, BEAST_RUN_SECONDS, level);
 		if (jump) {
 			fx(p, MobEffects.JUMP_BOOST, BEAST_RUN_SECONDS, 1);
@@ -2840,7 +2866,7 @@ public final class HeritageKits {
 	}
 
 	/** Kitsune Blood Awakening: blue foxfire leaps from them to the nearest foes, searing and blinding each. */
-	private static void foxfire(ServerPlayer p, ServerLevel level) {
+	private static void foxfire(LivingEntity p, ServerLevel level) {
 		List<LivingEntity> foes = around(p, FOXFIRE_RANGE, e -> foe(p, e));
 		foes.sort(Comparator.comparingDouble(e -> e.distanceToSqr(p)));
 		Vec3 from = p.getEyePosition().subtract(0.0, 0.3, 0.0);
@@ -2850,7 +2876,7 @@ public final class HeritageKits {
 			Fx.beam(level, from, to, 0.12F, FOXFIRE_BLUE, 8);
 			Fx.orb(level, to, 0.5F, FOXFIRE_BLUE, 12);
 			level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, to.x, to.y, to.z, 14, 0.3, 0.4, 0.3, 0.03);
-			e.hurtServer(level, level.damageSources().indirectMagic(p, p), FOXFIRE_DAMAGE * kitsuneSorcery(p));
+			e.hurtServer(level, level.damageSources().indirectMagic(p, p), FOXFIRE_DAMAGE * (p instanceof Player pl ? kitsuneSorcery(pl) : KITSUNE_SPELL_POWER));
 			fx(e, MobEffects.BLINDNESS, FOXFIRE_BLIND, 0);
 		}
 	}

@@ -129,20 +129,22 @@ public final class FrostPrison {
 
 	/**
 	 * A Frostborn villager or folk ({@link NpcKits}) locks its foe in ice, once a day as a player does (the same
-	 * {@link #LAST}); false while the day's ice is spent, or when the foe is jailed already or too big.
+	 * {@link #LAST}; twice a day, with the chill splashed round, once its blood is {@code awakened}); false while the day's
+	 * ice is spent, or when the foe is jailed already or too big.
 	 */
-	static boolean castNpc(LivingEntity caster, LivingEntity target) {
+	static boolean castNpc(LivingEntity caster, LivingEntity target, boolean awakened) {
 		if (!(caster.level() instanceof ServerLevel level) || caster instanceof net.minecraft.world.entity.player.Player || jailed(target)
 			|| target.getBbWidth() > MAX_WIDTH || target.getBbHeight() > MAX_HEIGHT) {
 			return false;
 		}
 		long now = level.getGameTime();
 		Long last = caster.getAttached(LAST);
-		if (last != null && now - last < COOLDOWN_TICKS && now >= last) {
+		long cooldown = awakened ? Math.round(COOLDOWN_TICKS * TreeLocks.AWAKENED_WAIT) : COOLDOWN_TICKS;
+		if (last != null && now - last < cooldown && now >= last) {
 			return false;
 		}
 		caster.setAttached(LAST, now);
-		jail(level, caster, target, false);
+		jail(level, caster, target, awakened);
 		return true;
 	}
 

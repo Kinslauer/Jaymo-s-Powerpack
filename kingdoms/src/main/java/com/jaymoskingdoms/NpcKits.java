@@ -1,20 +1,25 @@
 package com.jaymoskingdoms;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.OwnableEntity;
@@ -23,6 +28,12 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.ai.village.poi.PoiManager;
+import net.minecraft.world.entity.ai.village.poi.PoiTypes;
+import net.minecraft.world.level.block.BaseFireBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -40,12 +51,27 @@ import org.jspecify.annotations.Nullable;
  * when the undead come near (a guard, or anyone of that blood, whether or not it is fighting them yet) or its foe is
  * close; a Stormborn's <b>Thunderclap</b> on a foe under open sky a way off; a Frostborn's <b>ice prison</b> on its foe,
  * once a day as a player's; a Verdant's <b>stretch punch</b> at a foe just out of reach; an Emberborn's <b>Kindle</b>, a
- * gush of flame from the palm at a foe up close (only the foe catches: no fires started in town).</li>
+ * gush of flame from the palm at a foe up close, which sets the ground about it alight too, so (Andy, 2026-12-01: "it
+ * should definetly set blocks alight, so the npc should only ever use it away from home") it is used only away from any
+ * settlement or bed; a fire it spreads past what it meant to light it turns and beats out, with a word in its own
+ * temperament ("they should fight the flame, and comment about it based on temperament"), and what it lit it puts out
+ * before it moves on.</li>
  * <li><b>Engulfing</b> (the Bio-built and the Rubber-folk): a monster that is down or weak enough close by is drawn in and
  * shrinks away over a few seconds, and mends them as it does a player; harm breaks it off. Never a person.</li>
  * </ul>
  * The sunflare and the thunderclap gather for a second first ({@link #WINDUP}), so they are seen coming. A child, the downed
- * and the bound use nothing. The Sylvan's wood path (a way through the trees, not a fighting move) is not used.
+ * and the bound use nothing.
+ * <p>
+ * A <b>Sylvan</b> on its way somewhere out in the wilds, or after a foe, with trees in the straight line there, takes the
+ * <b>wood path</b> through them (Powers' {@code npcWoodPath}; "you should still be able to see them using it, maybe the
+ * ranger npcs, that can randomly spawn sylvan": some of the Huntsman's rangers are, {@link ForestRangers#SYLVAN_RANGER}).
+ * <p>
+ * <b>Grown long, they wake their blood</b> (Andy, 2026-12-01: "sufficiently advanced npcs, (ones that live a certain amount
+ * of days, so you can see them grow ) should gain awakening unlocks"): one grown {@link #AWAKEN_DAYS} days wakes it, with
+ * a flare of light round them, and from then on everything they use is the awakened one, as a player's Blood Awakening:
+ * the kit's move with its awakened gifts and half the wait, an arcing Thunderclap, a Sunflare that sears the dead, an ice
+ * prison that chills those round it, and a Frostborn's beam ({@link #BEAM_TICKS}), and their kit's awakened gifts and eased
+ * flaws ({@link HeritageKits#awake}).
  */
 final class NpcKits {
 	/** How far off a foe may be for anything to be used on it (blocks). */
@@ -68,9 +94,32 @@ final class NpcKits {
 	static final float KINDLE_DAMAGE = 2.0F;
 	/** Engulfing: how long it takes (ticks), and how often. */
 	static final int ENGULF_TICKS = 60, ENGULF_COOLDOWN = 600;
+	/** Kindle sets this many blocks about its foe alight; it's kept from any settlement this far off and any bed this near (blocks). */
+	static final int KINDLE_FIRES = 2;
+	static final double KINDLE_HOME = 96.0;
+	static final int KINDLE_BED = 48;
+	/** A stray fire: looked for this far round what they lit; beaten out from this near; given up on after this long (ticks). */
+	static final double STRAY_REACH = 10.0, BEAT_REACH = 2.6;
+	static final int STRAY_TICKS = 1200;
+	/** Lines for each temperament on a stray fire (and for one with none). */
+	static final int STRAY_LINES = 2;
+	/** Grown this many days, a villager or folk wakes its blood (an elder at {@link CourtWizards#ELDER_DAYS}; old age from {@link OldAge#OLD_AGE_DAYS}). */
+	static final int AWAKEN_DAYS = 12;
+	/** On a villager or folk whose blood is woken. */
+	static final String AWAKENED_TAG = "jaymoskingdoms_blood_woken";
+	/** An awakened Frostborn's beam: how far, how long it's held on the foe (ticks), and how often. */
+	static final double BEAM_RANGE = 24.0;
+	static final int BEAM_TICKS = 30, BEAM_COOLDOWN = 160;
+	/** The wood path (Powers' HeritageMoves: PATH_COOLDOWN): how often; how far on it goes at most; how near it's worth it; how many trees on the way. */
+	static final int PATH_COOLDOWN = 800;
+	static final double PATH_FAR = 16.0, PATH_NEAR = 5.0;
+	static final int PATH_WOOD = 2;
+	/** No wood path this near a settlement's seat (its houses are planks). */
+	static final double PATH_TOWN = 64.0;
 
 	/** The keys of the cooldowns kept for each villager beside their kit's move. */
-	private static final String FLARE = "sunflare", CLAP = "thunderclap", FROST = "frostbind", STRETCH = "stretch", KINDLE = "kindle", ENGULF = "engulf";
+	private static final String FLARE = "sunflare", CLAP = "thunderclap", FROST = "frostbind", STRETCH = "stretch", KINDLE = "kindle", ENGULF = "engulf",
+		BEAM = "beam", PATH = "wood_path";
 	/** A cast gathering: what, at whom, and when it goes off. */
 	private record Gathering(String what, LivingEntity foe, long at) {
 	}
@@ -83,6 +132,15 @@ final class NpcKits {
 	private static final Map<UUID, Long> NEXT = new HashMap<>();
 	private static final Map<UUID, Gathering> GATHERING = new HashMap<>();
 	private static final Map<UUID, Engulfing> ENGULFING = new HashMap<>();
+
+	/** The fires an Emberborn's Kindle lit: where, since when, and whether it has had its word on a stray one yet. */
+	private static final class Kindled {
+		final List<BlockPos> lit = new ArrayList<>();
+		long since;
+		boolean spoke;
+	}
+
+	private static final Map<UUID, Kindled> KINDLED = new HashMap<>();
 	private static final DustParticleOptions SLIME_GREEN = new DustParticleOptions(0x6FBF3A, 0.9F);
 	private static final DustParticleOptions BIO = new DustParticleOptions(0xE8A23C, 0.8F), PINK = new DustParticleOptions(0xF08CB8, 0.8F);
 
@@ -99,6 +157,7 @@ final class NpcKits {
 			NEXT.clear();
 			GATHERING.clear();
 			ENGULFING.clear();
+			KINDLED.clear();
 		});
 	}
 
@@ -106,6 +165,7 @@ final class NpcKits {
 		READY.remove(id);
 		NEXT.remove(id);
 		GATHERING.remove(id);
+		KINDLED.remove(id);
 		Engulfing e = ENGULFING.remove(id);
 		if (e != null) {
 			HeritageHold.shrink(e.foe(), 0.0);
@@ -174,6 +234,7 @@ final class NpcKits {
 		}
 		long now = level.getGameTime();
 		UUID id = npc.getUUID();
+		ripen(level, npc, kind);
 		if (engulfing(level, npc, kind, now)) {
 			return;
 		}
@@ -186,6 +247,15 @@ final class NpcKits {
 			return;
 		}
 		LivingEntity foe = foeOf(npc);
+		// an Emberborn's fire got away from it: it turns to beat it out
+		if (kind == Heritage.Kind.EMBERBORN && strayFire(level, npc, foe, now)) {
+			return;
+		}
+		// a Sylvan takes the wood path through the trees in its way
+		if (kind == Heritage.Kind.SYLVAN && ready(id, PATH, now) && woodPath(level, npc, foe)) {
+			cool(id, PATH, now + wait(npc, PATH_COOLDOWN));
+			return;
+		}
 		// a Dawnborn's light goes up against the undead coming, whether or not it's fighting them yet
 		if (kind == Heritage.Kind.DAWNBORN && ready(id, FLARE, now) && level.isBrightOutside()) {
 			LivingEntity dead = nearestUndead(level, npc);
@@ -208,6 +278,33 @@ final class NpcKits {
 
 	private static void cool(UUID id, String what, long until) {
 		READY.computeIfAbsent(id, k -> new HashMap<>()).put(what, until);
+	}
+
+	/** The wait after a use: halved for one whose blood is woken, as a player's is ({@link TreeLocks#AWAKENED_WAIT}). */
+	private static long wait(Mob npc, long ticks) {
+		return awakened(npc) ? Math.round(ticks * TreeLocks.AWAKENED_WAIT) : ticks;
+	}
+
+	// ---- waking the blood -----------------------------------------------------------------------------------------------
+
+	/** Whether {@code e}, a villager or folk, has woken its blood by long life. */
+	static boolean awakened(Entity e) {
+		return e.entityTags().contains(AWAKENED_TAG);
+	}
+
+	/** Grown {@link #AWAKEN_DAYS} days, {@code npc}'s blood wakes: seen, a column of light and a ring round them, and heard. */
+	private static void ripen(ServerLevel level, Mob npc, Heritage.Kind kind) {
+		if (awakened(npc) || kind.brood || !(npc instanceof Aging a) || CourtWizards.grownDays(level, a) < AWAKEN_DAYS) {
+			// (a goblin's or orc's brood blood never wakes, as a player's can't)
+			return;
+		}
+		npc.addTag(AWAKENED_TAG);
+		int colour = 0xFFE9A0;
+		Casting.gesture(npc, Casting.Gesture.RAISE, colour);
+		Fx.ring(level, npc.position().add(0.0, 0.1, 0.0), 2.5F, colour);
+		level.sendParticles(Fx.LIGHT, npc.getX(), npc.getY(0.5), npc.getZ(), 40, 0.3, 1.2, 0.3, 0.05);
+		level.playSound(null, npc.getX(), npc.getY(), npc.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.NEUTRAL, 0.8F, 1.3F);
+		Speech.say(level, npc, Dialects.trShared(npc, "npc_kits.jaymoskingdoms.awakened." + level.getRandom().nextInt(STRAY_LINES)), Speech.GOLD, 16.0);
 	}
 
 	private static @Nullable LivingEntity nearestUndead(ServerLevel level, Mob npc) {
@@ -257,26 +354,41 @@ final class NpcKits {
 			case FROSTBORN -> {
 				if (ready(id, FROST, now) && seen && d <= 16.0 && !FrostPrison.jailed(foe)) {
 					face(npc, foe);
-					if (FrostPrison.castNpc(npc, foe)) {
+					if (FrostPrison.castNpc(npc, foe, awakened(npc))) {
 						npc.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 						return true;
 					}
 					// the day's ice is spent: asked again in a while, not every second
 					cool(id, FROST, now + 1200);
 				}
+				// woken, the beam from the hand, held on the foe a moment
+				if (awakened(npc) && ready(id, BEAM, now) && seen && d <= BEAM_RANGE) {
+					face(npc, foe);
+					if (PowersCompat.npcBeam(npc, foe, false, BEAM_TICKS, true)) {
+						npc.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+						cool(id, BEAM, now + wait(npc, BEAM_COOLDOWN));
+						return true;
+					}
+					cool(id, BEAM, now + 200);
+				}
 			}
 			case VERDANT -> {
 				if (ready(id, STRETCH, now) && seen && d >= STRETCH_MIN && d <= STRETCH_RANGE) {
 					stretch(level, npc, foe);
-					cool(id, STRETCH, now + STRETCH_COOLDOWN);
+					cool(id, STRETCH, now + wait(npc, STRETCH_COOLDOWN));
 					// the stretch is a blow, not a power: it doesn't hold back the next one
 					return false;
 				}
 			}
 			case EMBERBORN -> {
 				if (ready(id, KINDLE, now) && seen && d <= KINDLE_RANGE && !npc.isInWaterOrRain()) {
-					kindle(level, npc, foe);
-					cool(id, KINDLE, now + KINDLE_COOLDOWN);
+					if (!awayFromHome(level, npc)) {
+						// (it lights what it touches: never where anyone lives)
+						cool(id, KINDLE, now + 200);
+						return false;
+					}
+					kindle(level, npc, foe, now);
+					cool(id, KINDLE, now + wait(npc, KINDLE_COOLDOWN));
 					return true;
 				}
 			}
@@ -286,7 +398,7 @@ final class NpcKits {
 					if (meal != null) {
 						ENGULFING.put(id, new Engulfing(meal, now, npc.getHealth()));
 						npc.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
-						cool(id, ENGULF, now + ENGULF_COOLDOWN);
+						cool(id, ENGULF, now + wait(npc, ENGULF_COOLDOWN));
 						return true;
 					}
 				}
@@ -313,16 +425,16 @@ final class NpcKits {
 	private static void release(ServerLevel level, Mob npc, Gathering g, long now) {
 		UUID id = npc.getUUID();
 		if (FLARE.equals(g.what())) {
-			if (PowersCompat.npcSunflare(npc, foeOf(npc))) {
-				cool(id, FLARE, now + FLARE_COOLDOWN);
+			if (PowersCompat.npcSunflare(npc, foeOf(npc), awakened(npc))) {
+				cool(id, FLARE, now + wait(npc, FLARE_COOLDOWN));
 			} else {
 				// (no Powers, or the sun went down) not asked again every second
 				cool(id, FLARE, now + 200);
 			}
 		} else if (g.foe().isAlive() && !Downed.isDowned(g.foe())) {
 			face(npc, g.foe());
-			if (PowersCompat.npcThunderclap(npc, g.foe())) {
-				cool(id, CLAP, now + (level.isThundering() ? CLAP_STORM_COOLDOWN : CLAP_COOLDOWN));
+			if (PowersCompat.npcThunderclap(npc, g.foe(), awakened(npc))) {
+				cool(id, CLAP, now + wait(npc, level.isThundering() ? CLAP_STORM_COOLDOWN : CLAP_COOLDOWN));
 			} else {
 				cool(id, CLAP, now + 200);
 			}
@@ -342,8 +454,11 @@ final class NpcKits {
 		npc.doHurtTarget(level, foe);
 	}
 
-	/** An Emberborn's palm gushes flame at a foe up close: it catches, and takes a little harm; nothing else is lit. */
-	private static void kindle(ServerLevel level, Mob npc, LivingEntity foe) {
+	/**
+	 * An Emberborn's palm gushes flame at a foe up close: it catches and takes a little harm, and the ground about it is set
+	 * alight ({@link #KINDLE_FIRES} blocks), remembered so that what spreads past them is put out ({@link #strayFire}).
+	 */
+	private static void kindle(ServerLevel level, Mob npc, LivingEntity foe, long now) {
 		face(npc, foe);
 		npc.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 		Vec3 from = npc.getEyePosition().add(0.0, -0.4, 0.0), to = foe.getBoundingBox().getCenter();
@@ -355,6 +470,155 @@ final class NpcKits {
 		level.playSound(null, npc.getX(), npc.getY(), npc.getZ(), SoundEvents.FIRECHARGE_USE, SoundSource.HOSTILE, 0.8F, 1.2F);
 		foe.igniteForSeconds(KINDLE_BURN);
 		foe.hurtServer(level, level.damageSources().onFire(), KINDLE_DAMAGE);
+		Kindled k = KINDLED.computeIfAbsent(npc.getUUID(), id -> new Kindled());
+		k.since = now;
+		BlockPos feet = foe.blockPosition();
+		int lit = 0;
+		for (int tries = 0; tries < 8 && lit < KINDLE_FIRES; tries++) {
+			BlockPos at = tries == 0 ? feet : feet.offset(level.getRandom().nextInt(3) - 1, 0, level.getRandom().nextInt(3) - 1);
+			if (level.getBlockState(at).isAir() && BaseFireBlock.canBePlacedAt(level, at, Direction.UP) && level.mayInteract(npc, at)) {
+				level.setBlock(at, BaseFireBlock.getState(level, at), Block.UPDATE_ALL);
+				k.lit.add(at.immutable());
+				lit++;
+			}
+		}
+	}
+
+	/** Away from home: no settlement within {@link #KINDLE_HOME}, no bed within {@link #KINDLE_BED}. */
+	private static boolean awayFromHome(ServerLevel level, Mob npc) {
+		BlockPos at = npc.blockPosition();
+		return Factions.around(level.getServer(), level, at, KINDLE_HOME) == null
+			&& level.getPoiManager().findAll(type -> type.is(PoiTypes.HOME), p -> true, at, KINDLE_BED, PoiManager.Occupancy.ANY).findAny().isEmpty();
+	}
+
+	/**
+	 * An Emberborn's fires after a Kindle: one that spread past what it lit (a stray: grass, a tree) it goes to and beats
+	 * out, the first time with a word in its own temperament; once the fight is done, what it lit itself goes out too.
+	 * True while it's at it (nothing else is used meanwhile).
+	 */
+	private static boolean strayFire(ServerLevel level, Mob npc, @Nullable LivingEntity foe, long now) {
+		Kindled k = KINDLED.get(npc.getUUID());
+		if (k == null) {
+			return false;
+		}
+		if (now - k.since > STRAY_TICKS) {
+			KINDLED.remove(npc.getUUID());
+			return false;
+		}
+		boolean fighting = foe != null && npc.distanceTo(foe) <= 6.0;
+		BlockPos stray = null, own = null;
+		double strayD = Double.MAX_VALUE, ownD = Double.MAX_VALUE;
+		int r = (int)Math.ceil(STRAY_REACH);
+		java.util.Set<BlockPos> seen = new java.util.HashSet<>();
+		for (BlockPos centre : k.lit) {
+			for (BlockPos p : BlockPos.betweenClosed(centre.offset(-r, -3, -r), centre.offset(r, 6, r))) {
+				if (!level.isLoaded(p) || !level.getBlockState(p).is(BlockTags.FIRE) || !seen.add(p.immutable())) {
+					continue;
+				}
+				double d = p.distToCenterSqr(npc.position());
+				if (k.lit.contains(p)) {
+					if (d < ownD) {
+						ownD = d;
+						own = p.immutable();
+					}
+				} else if (d < strayD) {
+					strayD = d;
+					stray = p.immutable();
+				}
+			}
+		}
+		if (stray == null && own == null) {
+			if (!fighting) {
+				KINDLED.remove(npc.getUUID());
+			}
+			return false;
+		}
+		if (stray == null && fighting) {
+			// its own fires burn on while the fight lasts
+			return false;
+		}
+		if (stray != null && !k.spoke) {
+			k.spoke = true;
+			Temperaments.Temperament t = Temperaments.of(npc);
+			String who = t == null ? "none" : t.key();
+			Speech.say(level, npc, Dialects.trShared(npc, "npc_kits.jaymoskingdoms.stray_fire." + who + "." + level.getRandom().nextInt(STRAY_LINES)),
+				t == Temperaments.Temperament.HOTHEADED || t == Temperaments.Temperament.SPITEFUL ? Speech.RED : Speech.YELLOW, 16.0);
+		}
+		BlockPos fire = stray != null ? stray : own;
+		Vec3 at = Vec3.atCenterOf(fire);
+		if (npc.position().distanceTo(at) > BEAT_REACH) {
+			npc.getNavigation().moveTo(at.x, at.y, at.z, 1.0);
+			return true;
+		}
+		npc.getNavigation().stop();
+		npc.getLookControl().setLookAt(at.x, at.y, at.z);
+		npc.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+		level.setBlock(fire, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+		level.playSound(null, fire, SoundEvents.FIRE_EXTINGUISH, SoundSource.NEUTRAL, 0.7F, 1.4F);
+		level.sendParticles(ParticleTypes.SMOKE, at.x, at.y, at.z, 8, 0.3, 0.2, 0.3, 0.02);
+		k.lit.remove(fire);
+		if (k.lit.isEmpty()) {
+			// (it still looks round where the last one was: a stray may be burning on)
+			k.lit.add(fire);
+		}
+		return true;
+	}
+
+	// ---- the wood path --------------------------------------------------------------------------------------------------
+
+	/**
+	 * A Sylvan on its way (where it's walking to, or at its foe) with trees straight between: out in the wilds (no
+	 * settlement within {@link #PATH_TOWN}), {@link #PATH_WOOD} or more logs or leaves at its body's height on the line
+	 * there, and nothing else solid in it. It walks the line through them, up to {@link #PATH_FAR} on. True if it went.
+	 */
+	private static boolean woodPath(ServerLevel level, Mob npc, @Nullable LivingEntity foe) {
+		if (PowersCompat.npcWalking(npc) || !npc.onGround() || npc.isInWater()) {
+			return false;
+		}
+		Vec3 goal;
+		if (foe != null) {
+			goal = foe.position();
+		} else {
+			BlockPos target = npc.getNavigation().isInProgress() ? npc.getNavigation().getTargetPos() : null;
+			if (target == null) {
+				return false;
+			}
+			goal = Vec3.atBottomCenterOf(target);
+		}
+		Vec3 from = npc.position();
+		Vec3 flat = new Vec3(goal.x - from.x, 0.0, goal.z - from.z);
+		double far = flat.length();
+		if (far < PATH_NEAR || Math.abs(goal.y - from.y) > 3.0) {
+			return false;
+		}
+		Vec3 dir = flat.scale(1.0 / far);
+		double reach = Math.min(far, PATH_FAR);
+		Vec3 to = new Vec3(from.x + dir.x * reach, far <= PATH_FAR ? goal.y : from.y, from.z + dir.z * reach);
+		if (Factions.around(level.getServer(), level, npc.blockPosition(), PATH_TOWN) != null) {
+			return false;
+		}
+		int wood = 0;
+		java.util.Set<BlockPos> looked = new java.util.HashSet<>();
+		for (double t = 0.5; t <= reach; t += 0.5) {
+			Vec3 on = from.add(dir.scale(t));
+			for (int up = 0; up <= 1; up++) {
+				BlockPos p = BlockPos.containing(on.x, Math.floor(from.y) + up + 0.1, on.z);
+				if (!looked.add(p)) {
+					continue;
+				}
+				BlockState state = level.getBlockState(p);
+				if (state.is(BlockTags.LOGS) || state.is(BlockTags.LEAVES)) {
+					wood++;
+				} else if (!state.getCollisionShape(level, p).isEmpty()) {
+					// stone, earth, a wall: the wood path is no way through that
+					return false;
+				}
+			}
+		}
+		if (wood < PATH_WOOD) {
+			return false;
+		}
+		return PowersCompat.npcWoodPath(npc, to, foe != null ? 1.2 : 0.8);
 	}
 
 	/** A monster close by that a Bio-built may take in (down or crippled) or a Rubber-folk swallow (small, or down). */
@@ -420,12 +684,12 @@ final class NpcKits {
 		} else {
 			face(npc, foe);
 		}
-		if (!HeritageKits.castNpc(npc, level, move, foe)) {
+		if (!HeritageKits.castNpc(npc, level, move, foe, awakened(npc))) {
 			// it found nothing to work on: asked again in a few seconds
 			cool(id, move.key(), now + 100);
 			return false;
 		}
-		cool(id, move.key(), now + move.cooldown * 20L);
+		cool(id, move.key(), now + wait(npc, move.cooldown * 20L));
 		Casting.Gesture gesture = gesture(move);
 		if (gesture != null) {
 			Casting.gesture(npc, gesture, 0xE4DCFF);

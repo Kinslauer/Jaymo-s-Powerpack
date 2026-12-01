@@ -884,6 +884,11 @@ public final class McaCompat {
 		return LOADED && McaBridge.keeperOpening(villager, player);
 	}
 
+	/** A cheerful or kindhearted stranger gives their name unasked as the talk starts ({@link McaBridge#forwardOpening}). */
+	public static boolean forwardOpening(net.minecraft.world.entity.LivingEntity villager, net.minecraft.server.level.ServerPlayer player) {
+		return LOADED && McaBridge.forwardOpening(villager, player);
+	}
+
 	/** (2026-11-19) An old druid's own opening: who she is, her grove, her want ({@link McaBridge#druidOpening}). */
 	public static boolean druidOpening(net.minecraft.world.entity.LivingEntity villager, net.minecraft.server.level.ServerPlayer player) {
 		return LOADED && McaBridge.druidOpening(villager, player);

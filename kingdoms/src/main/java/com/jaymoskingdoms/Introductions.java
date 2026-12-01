@@ -319,11 +319,23 @@ public final class Introductions {
 		}
 		int hearts = McaCompat.heartsOf(villager, player);
 		float minds = Prejudice.minds(villager, player);
-		if (minds > 0.0F && hearts < Math.min(Strangers.TRUSTED_HEARTS, Math.round(minds * PROVEN_HEARTS_PER_DEGREE))) {
+		Faction f = Approaches.home(player.level(), villager);
+		if (minds > 0.0F && hearts < Math.min(Strangers.TRUSTED_HEARTS, Math.round(minds * PROVEN_HEARTS_PER_DEGREE)) && !overlooksBlood(player, villager, f)) {
 			return true;
 		}
-		Faction f = Approaches.home(player.level(), villager);
 		return f != null && Reputation.get(player, f.id()) < Reputation.WELCOME && hearts < PROVEN_HEARTS_REP;
+	}
+
+	/**
+	 * (Andy, 2026-12-01: some should "engage with you despite the blood fueds") One who minds your blood who'll deal with you
+	 * all the same: a greedy one while you've coin on you ({@link Temperaments#GREEDY_OVERLOOKS}), a proud one once you're
+	 * of real standing with their people ({@link Temperaments#PROUD_REP}). They still mind it (their prices, their hearts).
+	 */
+	static boolean overlooksBlood(ServerPlayer player, Villager villager, @Nullable Faction f) {
+		if (Temperaments.is(villager, Temperaments.Temperament.GREEDY)) {
+			return com.jaymoskingdoms.money.Money.count(player) >= com.jaymoskingdoms.money.Money.worth(Temperaments.GREEDY_OVERLOOKS);
+		}
+		return Temperaments.is(villager, Temperaments.Temperament.PROUD) && f != null && Reputation.get(player, f.id()) >= Temperaments.PROUD_REP;
 	}
 
 	/**

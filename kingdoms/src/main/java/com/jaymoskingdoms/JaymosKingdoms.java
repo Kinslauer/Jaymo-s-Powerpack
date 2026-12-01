@@ -1149,6 +1149,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		// 0.7.0: vampires: the Elder, the bite and the turned (their attachments)
 		LOGGER.debug("vampire attachments: {} {} {}", Vampires.VAMPIRE, Vampires.BITTEN, Vampires.ELDER);
 		Vampires.register();
+		// the night's shapes for vampire villagers, and the Night Bleeder as one of them (Andy, 2026-12-01)
+		NpcVampires.register();
 		VampireAlarm.register();
 		CrocWatch.register();
 		// a taker hides among a village's people; its cellar; a night when anger spills over; a rope lead tied off on a post
