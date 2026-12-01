@@ -19336,3 +19336,82 @@ Factions now belong to a people — Human, Nonhuman, Bandit, Pirate, Greenskin, 
   filling. A body they can't get back within 10 s is pushed in from the edge if it's beside the hole; otherwise the hole is
   filled back and the body seen to again. Someone else picking it up ends the burial.
 - Built (Kingdoms compileJava); not played.
+
+## 0.14.96 (2026-12-01): Hunter's Road 8 models: plague doctor's outfit and horse barding (#2479)
+
+- **Art only**: the plague doctor's outfit (hood, coat, leggings, boots) as GeckoLib armour with a netherite-grade late look, and snow and knight's barding (worn layers for every horse build, plus icons).
+- Built; not played.
+
+## 0.14.97 (2026-12-01): Archers take an angle on foes up high; stuck guards throw rocks (#2480)
+
+- Andy (clip of guards under a raider in a watchtower): "Archers and gunmen should take a different position to get a proper angle", and the melee guards who couldn't path up "should either try throwing rocks on the ground nearby or climbing if their armor isnt too heavy".
+- **Ranged** (`WeaponSense`, `RangedTactics.badAngle/angleSpot`): a foe 2+ blocks up, shot at too steeply (more than 45 degrees) or with its middle hidden behind a railing, sends archers, crossbowmen and gunmen (folk, a realm's and a camp's MCA fighters, pillagers) at once to a spot in their weapon's band with the whole foe in sight, higher ground first. A foe up high no longer counts as rushing a shooter to its blade. Posted wall archers and cannon gunners stay at their posts.
+- **Melee** (`Javelins`): those light enough climb (Powers' NPC climb makes it a way). Those who still can't get at a foe up high throw from as near as 1 block (straight up), stand at a spot with the whole foe in sight, and with no javelins go for loose rocks within 10 blocks (rock piles on the ground, dropped rocks and cobblestone), carry up to 4 and throw them. Each lands as a rock to be picked up again; with none about, nothing is conjured. A realm's MCA guards do the same with rocks only (`Javelins.rockThrower`, from `Workers`).
+- `Unstick` leaves a mob partway up a wall alone (`PowersCompat.climbing`).
+- Built; not played.
+
+## 0.14.98 (2026-12-01): A dead villager's made arm, scouter or wooden limb can be taken off its body (#2482)
+
+- Jaymo's Kitchen's loot screen reads what a dead villager wore of the Frostborn's work or a smith's limbs as items (`FrostTech.piecesOn`: a Rig arm or leg for a made one, an iron or wooden one for a smith's, Powers' scouter). A piece taken off marks the body with a tag (`FrostTech.TAKEN_TAG` and the piece's bit), and the body is drawn and talked of without it from then on.
+- Built; not played.
+
+## 0.14.99 (2026-12-01): Black Panther k2 - Warlocks pact with demons (#2483)
+
+- **Demons, not patrons**: a Warlock's pact is now with a demon (`Demon`): the Master of the Gloam (Darkness, bones In Kind, never yield / no mercy), the Master of the Ash (Fire, blaze powder, no trident / turtle shell / crown fines) or the Master of the Abyss (Draining, nether wart, never yield / no fines / no bounties), or the Reaper as before. Class screen and life story pick a demon; the faith page no longer decides a Warlock's pact.
+- **Every patron despises it** (`Warlocks.despised`): a Warlock is never sworn to a god, and one already sworn is cast off when they become a Warlock or next join. A god's shrine is cold to them (no heal, no streak, no favour), offerings are refused, every faith's villagers mind them as a rival faith (priests 1.5x: dearer trades, fewer hearts, slower reputation), and MCA's chat is told. A Cleric can't take Warlock as a second class, nor a Warlock Cleric.
+- **Debts**: demons ask an errand (pray at any shrine at midnight), blood, coin or a death; collection no longer takes favour. Renege, In Kind (the demon's offering), Borrowed Time, Tithe and the spoken spells work as before. Old patron debts of "favour" are let go.
+- **Old Warlocks** are held to a demon on join (Ash Whisperer -> Ash, Crowned Sun / Anvil-Father -> Abyss, any other god -> Gloam); their spells, bargain, slots and tree stay. They get no fire.
+- **Hellfire and the blue flame** (`DemonFire`): a Warlock of the Abyss who says yes at midnight gets hellfire (pact spells 1.2x and set targets alight 4 s). At every nightfall 3 Reapers of the Abyss (wither skeletons with a hoe, 30 HP, Strength I) come up 14-22 blocks away and hunt them until dawn, until they beat the Master of the Abyss on his throne (Powers' `ZFighterDemonThrone.beaten`, read by `PowersCompat.demonLordBeaten`). One who says no and beats him anyway gets the bargain made without the words and blue fire, with no hunt. Without Powers there's no hunt and no blue flame. `DemonFire.fire(player)` is for r6's hellfire chains.
+- Vow book: demons' own terms and rules; the patrons' old pact terms can still be sworn on top.
+- Built; not played. Not checked in game: the reapers' spawning spots, the life story demon chips, the migration of an old Warlock save.
+
+## 0.15.0 (2026-12-01): Hunter's Road 5 models: trolls, burrow-imps, the frost giant and the frost anchor (#2484)
+
+- **Art only, no gameplay**: GeckoLib models, textures and animations for the patch 5 creatures, for the gameplay patch to wire in.
+- **Troll** (new GeckoLib model in our look, base for the existing troll): rock, ice and forest kinds on one shared texture layout, each
+  with a calm and a rabid model (bloodshot eyes, froth, matted ridge); a rock bone it pries up and throws. Moves: idle, walk, run,
+  attack (two-handed smash), throw, drink, sit, wait, guard, barter, roar.
+- **Burrow-imp** (small, wiry, long picking claws, swept ears, spurred tail) and **burrow-imp warrior** (bigger, in a bucket helm,
+  plates, lid-shield and cleaver). Imp moves: idle, walk, run, attack, burrow, emerge, flee. Warrior moves: idle, walk, run,
+  attack, rally, emerge.
+- **Frost giant**: a stooped hulk in a white pelt with a beard, antlers of ice and a growing crest of ice, an anchor on a four-bone
+  chain. Moves: idle, walk, run, anchor_swing, anchor_slam, anchor_throw, anchor_haul, charge, leap, land, snow_rage, rage_idle.
+- **Frost anchor**: inventory icon, held and on-the-back item models, and a thrown model with its chain (fly, stuck, haul).
+- **Troll hold props**: a toll sign and a pile of gnawed bones, as block models.
+- Made by `kingdoms/tools/gen_hr5_models.py` (from `kingdoms/tools/hr5_models/`); the editable projects are in `kingdoms/art/`; the
+  preview sheets are in `docs/previews/hunters-road-5-models/`.
+- Built; not seen in game (animations and held-item transforms are checked on the preview sheets only).
+
+## 0.15.1 (2026-12-01): Hunter's Road 5: trolls and their holds, burrow-imps, the frost giant and the frost anchor (#2484)
+
+- **Trolls** (the existing troll, on the new GeckoLib models): three kinds by biome (rock of the hills and mountains, ice of the snows, forest of the woods and swamps), each with a rabid model. Rabid ones only fight. Others leave an unarmed player with a good name alone.
+  - A troll keeps a **reputation per player** (`TrollGossips`, after TrollGossips in The Conjunction of the Spheres by Tenebris Mors, MIT): a drink (Kitchen ale, cider, mead, wines, strong spirits, the goblins' mushroom ale; spirits are worth more) or a meal raises it (drink animation), a blow or a killed troll lowers it, it fades by the day and trolls tell the trolls they meet.
+  - Above the line a troll **barters** (its kind's toll: raw copper, amethyst shard, honeycomb, for a roll on `gameplay/troll_barter_<kind>`), further up **follows**, **waits** and then sits, or **guards** a spot you point at while sneaking.
+  - It **throws rocks** pried out of the ground: the very block, so the thrown rock leaves a hole and lands as the item again (`TrollRock`). Drops, spawn weights and sounds are vanilla.
+- **Troll holds** (`TrollHolds`): one to three trolls in a small half-buried home with barrels (`chests/troll_hold`), a toll sign and a bone pile (two new blocks). A troll settles where it can take a toll, so a hold is raised near a player by the bank at the foot of a road's bridge, in a mountain pass on a road, or by an old quarry (`troll_quarries` tag: ati_structures quarry, our mines). Roads here bridge with spruce planks over water, not stone, so the bank at the foot is used.
+- **Burrow-imps and imp warrens** (`BurrowImp`, `BurrowImps`, `ImpWarrens`): small packs that dive into diggable ground a way off from their prey and come up beside it (burrow, emerge). The imp warrior is the big one: it rallies the pack and does not dive. Warrens (a mound of turned earth with holes and a buried barrel, `chests/burrow_warren`) are raised in dry open ground, and a wild pack has a warrior with it now and then.
+- **The leader rule** (`LeaderRule`): a band with its big one fighting near hits harder (the upper hand), and when the big one falls the band within 16 blocks runs for eight seconds. Applied to burrow-imp packs (the warrior) and to goblin villages (the goblin king). Goblin kings and imp warriors also shout a rally.
+- **Frost giant** (`FrostGiant`): lord of an ice cave dug into the wall of a high snowy mountain pass (`FrostArenas`: the cave is the giant's hold over a frozen pass). Moves: anchor swing and slam on the chain, a hook that drags a foe in, a charge through soft snow and ice (needs mob griefing), a leap with a shock ring, and a snow rage while it snows over it. Yellow and red tells as for the other bosses. Boss bar, counts for world tiers only, never the knowledge ladder. Not the Arctic Giant: different look, no aura or stomp.
+- **Frost anchor** (item, rare drop): a heavy melee weapon. Used, it is thrown and is the one anchor (`FrostAnchorThrown`): it leaves the hand, sticks where it lands, and is hauled back with sneak and use (or use on it, or walk over it). Thrown from a height it hits harder; hauled, it tears through what is in the way.
+- Monster kinds: trolls and the frost giant are brutes, the imps beasts (Bestiary pages come from the kinds). Kitchen: a warrior imp's gizzard (see the Kitchen note). Loading hints 330 to 335.
+- Built; not played (the models' animations, the arena build and the rock, imp and anchor flights are not seen in game).
+
+## 0.15.2 (2026-12-01): Black Panther p4 - The Mad Tinkerer's canister (#2487)
+
+- The Mad Tinkerer's gadget trade (`MimicBench` SHOP) has a **Buy canister** button beside Done: a Jaymo's Powers containment canister for 40 silver (`CANISTER_SILVER`). Shown only when Powers is in the pack; like the rest of his trade, only for Tinkerers.
+- Built; not played.
+
+## 0.15.3 (2026-12-01): Black Panther k3 - The orc rage form (#2489)
+
+- Orc grunts and warchiefs (NPCs only) have a rage meter (`OrcRage`, 0-100): +3 per point of damage taken, +4 per blow landed, +0.6 every half second in a fight; it cools by 3 every half second out of one.
+- From 45 they take the **rage brute form**: 25% bigger, +30% blows, +4 armour, +10% pace and never knocked back; it burns the meter down and ends under 15. At a full 100 the **stronger form**: 50% bigger, +60% blows, +8 armour, Strength II, until the meter falls under 70. A roar and a shouted line on each change, and heat motes (`Fx.mote`) coming off them, more the fuller the meter.
+- In the form, each on its own cooldown: the **leap** (foe 7-18 blocks off, 9 s) lands on them for 7 damage in 4 blocks, throws everyone off their feet and leaves a small crater of soft ground; the **thunderclap** (foe within 4, 10 s) hurts for 5, throws, slows and dizzies everyone within 6 and rings players' ears (`BlastWave`); the **boulder** (foe 6-24 off, 12 s) tears up the ground in front of it with Jaymo's Powers' torn-out ground (`PowersCompat.tearUp/hurl`), holds it overhead for 3/4 s and throws it.
+- Ground is only broken with mobGriefing on and outside realm and homestead land; the boulder needs Powers. The warchief keeps his ground slam. Players never take the form.
+- Built; not played.
+
+## 0.15.4 (2026-12-01): Fighters answer and feint in Mordhau-style combat (#2481)
+
+- **Answers**: Better Combat fighters and MCA villagers hit during a string start their swing at once, and punish a whiffed swing with their quick swing.
+- **Veterans feint**: experienced fighters (leaders, escorts, assassins, veterans) draw back a quarter of their white swings 3 ticks before they'd land, then swing again at once. Never a red swing, not twice within 4 seconds; the swing animation stops on the feint.
+- Classes: `MobCombat` (`answer`, `spoil`, feints), `MobAnimations`, `PalMobAnimator`.
+- Built; not played.

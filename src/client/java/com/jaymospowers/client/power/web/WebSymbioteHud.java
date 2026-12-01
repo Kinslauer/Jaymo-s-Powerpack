@@ -5,6 +5,7 @@ import com.jaymospowers.client.hud.HudStyle;
 import com.jaymospowers.client.hud.HudZones;
 import com.jaymospowers.power.web.WebStamina;
 import com.jaymospowers.power.web.WebSymbiote;
+import com.jaymospowers.power.web.WebSymbioteHunger;
 import com.jaymospowers.power.web.WebSymbioteMind;
 import com.jaymospowers.power.web.WebSymbioteState;
 import com.jaymospowers.power.web.WebSymbioteWords;
@@ -39,6 +40,8 @@ final class WebSymbioteHud {
 	/** The plate: widest it gets (gui pixels), the padding round the text, the line height, and the bottom's distance from the screen's bottom. */
 	private static final int PLATE_MAX_W = 260, PLATE_PAD = 4, PLATE_LINE = 10, PLATE_BOTTOM = 70;
 	private static final int PLATE_FILL = 0xB0000000, PLATE_RIM = 0x60404050;
+	/** How much larger its words are drawn at full hold on the host (WebSymbioteHunger.loudness), and the shake then (gui pixels). */
+	private static final float PLATE_LOUD_SCALE = 0.6F, PLATE_LOUD_SHAKE = 0.8F;
 	/** How long a line stays: a base, and more for each character (ms), the cap, and the fade in and out. */
 	private static final long PLATE_BASE_MS = 2500L, PLATE_CHAR_MS = 45L, PLATE_MAX_MS = 9000L, PLATE_FADE_IN_MS = 150L, PLATE_FADE_OUT_MS = 700L;
 
@@ -141,7 +144,10 @@ final class WebSymbioteHud {
 		if (text < 8) {
 			return;
 		}
-		int width = Math.min(PLATE_MAX_W, graphics.guiWidth() - 40);
+		// the more it is used, the louder it is: its words grow on the plate (and tremble at the top of it)
+		float loud = minecraft.player == null ? 0.0F : WebSymbioteHunger.loudness(minecraft.player);
+		float scale = 1.0F + PLATE_LOUD_SCALE * loud;
+		int width = Math.min(PLATE_MAX_W, (int)((graphics.guiWidth() - 40) / scale));
 		List<FormattedCharSequence> lines = font.split(words, width);
 		int widest = 0;
 		for (FormattedCharSequence line : lines) {
@@ -149,14 +155,20 @@ final class WebSymbioteHud {
 		}
 		int w = widest + PLATE_PAD * 2;
 		int h = lines.size() * PLATE_LINE + PLATE_PAD * 2 - 1;
-		int x = (graphics.guiWidth() - w) / 2;
-		int y = graphics.guiHeight() - PLATE_BOTTOM - h;
+		float shake = loud >= 0.66F ? PLATE_LOUD_SHAKE * (float)Math.sin(Util.getMillis() / 37.0) : 0.0F;
+		graphics.pose().pushMatrix();
+		// anchored at the plate's bottom centre, so it grows up and out
+		graphics.pose().translate(graphics.guiWidth() / 2.0F + shake, graphics.guiHeight() - PLATE_BOTTOM);
+		graphics.pose().scale(scale, scale);
+		int x = -w / 2;
+		int y = -h;
 		graphics.fill(x, y, x + w, y + h, fade(PLATE_FILL, alpha));
 		graphics.outline(x, y, w, h, fade(PLATE_RIM, alpha));
 		for (int i = 0; i < lines.size(); i++) {
 			FormattedCharSequence line = lines.get(i);
-			graphics.text(font, line, (graphics.guiWidth() - font.width(line)) / 2, y + PLATE_PAD + i * PLATE_LINE, text << 24 | 0xFFFFFF, true);
+			graphics.text(font, line, -font.width(line) / 2, y + PLATE_PAD + i * PLATE_LINE, text << 24 | 0xFFFFFF, true);
 		}
+		graphics.pose().popMatrix();
 	}
 
 	private static int fade(int argb, float alpha) {

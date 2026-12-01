@@ -362,6 +362,7 @@ public final class WebPower implements Power {
 			WebSymbioteCollect.forget(handler.player);
 			WebSymbioteWings.forget(handler.player);
 			WebSymbioteJar.forget(handler.player);
+			WebSymbioteHunger.forget(handler.player);
 			WebSymbioteSteed.forget(handler.player);
 			SWUNG.remove(handler.player.getUUID());
 		});

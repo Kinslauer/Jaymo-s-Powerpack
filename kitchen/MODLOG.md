@@ -3247,3 +3247,27 @@ Not tested in game.
   within your reach. `Payloads.DropCarried` carries it. The "Dragging it" line says the new controls.
 - Built (Kitchen compileJava + client); not played. Dragged downed people (Jaymo's Powers' carry) are unchanged: sneak +
   right-click still lifts them.
+
+## 0.7.40 (2026-12-01): Bodies stay where they lie; a dead villager's made arm, scouter or wooden limb can be taken off it (#2482)
+
+- **No more drifting bodies** (Andy, "the dead body was drifting"): someone walking up to a body, standing over it or stepping across it to loot it no longer shoves it along. A walker kicks a body only at a sprint or faster, or coming down on it hard, never while sneaking, and never the one dragging or carrying it. Carts, boats and galloping horses still kick bodies as before (`LevelRagdollWorld.stepsOver`).
+- **The Frostborn's work on the loot screen** (Andy, "no loot menu for the corpse, so i couldnt extract the cybernetic arm"): a dead villager's made arm or leg, scouter, or a smith's iron or wooden limb (Kingdoms' FrostTech) was only drawn, never an item on the body, so a body with nothing else on it read as bare and a tap said "Nothing left on it". Now the body counts it, the loot screen opens, and each piece sits in its own slot after the harness (titled "Fitted", or "Harness, fitted"). A made limb comes off as a Rig arm or leg, a smith's as an iron or wooden one, the scouter as a scouter. Taken, the body is drawn without it (`CorpseFitted`, `CorpseEntity.fittedPieces/takeFitted`, `CorpseLoot`, `CorpseLootMenu.fitted`).
+- Built; not played.
+
+## 0.7.41 (2026-12-01): Hunter's Road 5: a warrior imp's gizzard (#2484)
+
+- A grown imp warrior (Kingdoms' burrow-imp warrior) now gives the imp gizzard to a butcher's knife (`monster_organs/burrow_imp_warrior.json`), the stuff of the faster-mount monster brew. The troll's liver entry was already there.
+- Data only; not played.
+
+## 0.7.42 (2026-12-01): The dead get the same body controls as the downed: lift from a drag, tap for the body menu (#2488)
+
+- Andy (2026-12-01): "make it consistent and also the interact window with all the options".
+- **Sneak + right-click while dragging a corpse now lifts it into your arms**, like a dragged downed person
+  (`CorpseEntity.liftFromDrag`). Too heavy or too big to lift says so and you keep dragging. Throwing moved to the menu.
+- **A tap of use on a lying corpse opens Jaymo's Powers' body menu** by the crosshair (`CorpseMenu`, through the
+  `jaymos:body_menu_things` / `jaymos:body_menu_thing_kinds` shares) with what fits: Pull the arrow, Search / Take the
+  bone, Drag, Lift. Tapping the body you're dragging gives Lift, Throw (the old sneak heave) and Let go. Holding use
+  still starts the drag at once; a click on a block while dragging still swings it to that spot.
+- Pocket-sized bodies keep the old tap. Without Jaymo's Powers the tap works as before (`CorpseEntity.tapMenu`).
+- Carried bodies can't be pointed at, so they keep the click controls (block = set down there, air = drop, sneak = throw).
+- Built (Kitchen compileJava + client); not played.

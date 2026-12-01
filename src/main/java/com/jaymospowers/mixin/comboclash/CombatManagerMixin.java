@@ -75,8 +75,10 @@ abstract class CombatManagerMixin {
 	@WrapOperation(method = START_M1, at = @At(value = "INVOKE",
 		target = "Lcom/comboclash/combat/CombatManager;anim(Lnet/minecraft/world/entity/LivingEntity;Ljava/lang/String;F)V"))
 	private static void jaymospowers$ownSwing(LivingEntity entity, String clip, float rate, Operation<Void> original) {
-		boolean ours = entity instanceof ServerPlayer player && ComboClashCompat.ownSwing(player, rate);
-		original.call(entity, ours ? ComboClashCompat.GIVE_WAY : clip, rate);
+		// (a riposte is quicker: combat.Tempo)
+		float played = entity instanceof ServerPlayer player ? ComboClashCompat.swingRate(player, rate) : rate;
+		boolean ours = entity instanceof ServerPlayer player && ComboClashCompat.ownSwing(player, played);
+		original.call(entity, ours ? ComboClashCompat.GIVE_WAY : clip, played);
 	}
 
 	/** Its fourth blow's throw along (its only 1.45 in {@code m1Hit})... */
@@ -130,12 +132,16 @@ abstract class CombatManagerMixin {
 		ComboClashCompat.hitDone();
 	}
 
-	/** ...a mob's poise takes the flinch and stun of its first few (Andy, 2026-11-29: "a hidden poise")... */
+	/**
+	 * ...a mob's poise takes the flinch and stun of its first few (Andy, 2026-11-29: "a hidden poise"), and a light blow's
+	 * flinch is short enough to answer the next one (Andy, 2026-12-01; {@link ComboClashCompat#stunTicks})...
+	 */
 	@WrapOperation(method = HIT, at = @At(value = "INVOKE",
 		target = "Lcom/comboclash/combat/CombatManager;stun(Lnet/minecraft/world/entity/LivingEntity;ILjava/lang/String;)V"))
 	private static void jaymospowers$poise(LivingEntity entity, int ticks, String reaction, Operation<Void> original) {
-		if (ComboClashCompat.staggers(entity)) {
-			original.call(entity, ticks, reaction);
+		int stun = ComboClashCompat.stunTicks(entity, ticks);
+		if (stun >= 0) {
+			original.call(entity, stun, reaction);
 		}
 	}
 
@@ -171,7 +177,18 @@ abstract class CombatManagerMixin {
 			ci.cancel();
 			return;
 		}
-		ComboClashCompat.beforeDash(player, dir);
+		if (!ComboClashCompat.beforeDash(player, dir)) {
+			// (a miss's recovery or a flinch: no dash, combat.Tempo)
+			ci.cancel();
+		}
+	}
+
+	/** Its block doesn't come up while the guard is held back: mid-swing, flinching, or after a miss ({@code combat.Tempo}). */
+	@Inject(method = "block(Lnet/minecraft/server/level/ServerPlayer;Z)V", at = @At("HEAD"), cancellable = true)
+	private static void jaymospowers$committed(ServerPlayer player, boolean down, CallbackInfo ci) {
+		if (down && com.jaymospowers.combat.Tempo.guardLocked(player)) {
+			ci.cancel();
+		}
 	}
 
 	/** Its dash cooldown (50 ticks forward or back, 30 to the side, through its config's scale) is ours. */

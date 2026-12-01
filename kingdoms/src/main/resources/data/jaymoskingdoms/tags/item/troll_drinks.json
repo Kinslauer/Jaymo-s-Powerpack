@@ -1,0 +1,37 @@
+{
+	"replace": false,
+	"values": [
+		{
+			"id": "jaymoskitchen:ale",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cider",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:mead",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:berry_wine",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:grape_wine",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:black_wine",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:strong_spirits",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:mushroom_ale",
+			"required": false
+		}
+	]
+}

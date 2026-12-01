@@ -286,6 +286,8 @@ public final class Rig {
 			RigWoven.tick(player);
 			RigCloak.tick(player);
 			RigHelm.tick(player);
+			RigSenses.tick(player);
+			RigHex.tick(player);
 			RigPassives.tick(player, any && !player.isSpectator());
 			RigActives.tick(player, any && !player.isSpectator());
 		}

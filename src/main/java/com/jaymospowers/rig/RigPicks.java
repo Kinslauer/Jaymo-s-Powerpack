@@ -21,6 +21,8 @@ import net.minecraft.server.level.ServerPlayer;
  * <li>{@link #METEOR} meteor dive ({@link RigDive}).</li>
  * <li>{@link #SMOOTH} smooth other flyers ({@link RigActives}).</li>
  * <li>{@link #WOVEN_RELEASE} the Woven weave's release ({@link RigWoven}) and {@link #CLOAK} its cloak ({@link RigCloak}).</li>
+ * <li>{@link #BLOOD_SENSE} the Helm's blood sense ({@link RigSenses}), {@link #SONAR} its ore ping ({@link RigScan#sonar}),
+ * {@link #HEX} the plain Arms' hex guard ({@link RigHex}).</li>
  * <li>The Octo Core's arms ({@link RigOcto}), shown only while one is worn.</li>
  * </ul>
  * These actions share {@link RigNet.Use} with the Rig's own, numbered from {@link #FIRST}.
@@ -39,6 +41,8 @@ public final class RigPicks {
 	public static final int PULLUP = 36, HYPER = 37, BANK_TURN = 38, METEOR = 39, SMOOTH = 40;
 	/** The Woven frame's release and its cloak ({@link RigWoven}, {@link RigCloak}). */
 	public static final int WOVEN_RELEASE = 41, CLOAK = 42;
+	/** The Helm's blood sense and sonar, the Arms' hex guard. */
+	public static final int BLOOD_SENSE = 43, SONAR = 44, HEX = 45;
 
 	private RigPicks() {
 	}
@@ -70,7 +74,7 @@ public final class RigPicks {
 
 	/** Whether {@code action} is one of these. */
 	public static boolean is(int action) {
-		return action >= FIRST && action <= CLOAK || RigBack.is(action) || RigOcto.is(action);
+		return action >= FIRST && action <= HEX || RigBack.is(action) || RigOcto.is(action);
 	}
 
 	/** A Rig menu entry from the client. */
@@ -108,6 +112,9 @@ public final class RigPicks {
 			case SMOOTH -> RigActives.toggleSmoothOthers(player);
 			case WOVEN_RELEASE -> RigWoven.release(player);
 			case CLOAK -> RigCloak.toggle(player);
+			case BLOOD_SENSE -> RigSenses.toggle(player);
+			case SONAR -> RigScan.sonar(player);
+			case HEX -> RigHex.toggle(player);
 			case RigBack.WINGSLASH, RigBack.SPEARS, RigBack.PINCER, RigBack.GRAPPLE, RigBack.HORNS -> RigBack.use(player, action);
 			default -> {
 			}

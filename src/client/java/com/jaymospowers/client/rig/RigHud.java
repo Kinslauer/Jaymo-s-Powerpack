@@ -83,7 +83,8 @@ final class RigHud {
 		int warnings = status.warnings();
 		int level = Rig.level(player);
 		boolean second = level >= Rig.SCAN_LEVEL;
-		int lines = 2 + (second ? 1 : 0) + (target != null ? 1 : 0) + (warnings != 0 ? 1 : 0) + RigLogClient.lines();
+		LivingEntity threat = RigScanClient.threat(minecraft);
+		int lines = 2 + (second ? 1 : 0) + (target != null ? 1 : 0) + (threat != null ? 1 : 0) + (warnings != 0 ? 1 : 0) + RigLogClient.lines();
 		// (HUD rework) the top row of the right dock, over the power's chips and any mount bar (it sat in the corner, over the wounds doll)
 		int[] at = com.jaymospowers.client.hud.HudZones.place(com.jaymospowers.client.hud.HudZones.DOCK_RIGHT, "jaymospowers:rig", 50, WIDTH,
 			lines * LINE + 4);
@@ -217,6 +218,20 @@ final class RigHud {
 			int hpWidth = font.width(hp);
 			graphics.text(font, cut(font, name, WIDTH - hpWidth - 10), x + 3, row, target == lock ? 0xFF000000 | RigScanClient.LOCK_COLOR : 0xFFE0E0E0);
 			graphics.text(font, hp, x + WIDTH - 3 - hpWidth, row, 0xFFFF7070);
+			row += LINE;
+		}
+
+		// the scan's heaviest threat, rated in pips
+		if (threat != null) {
+			StringBuilder pips = new StringBuilder();
+			for (int i = 1; i <= com.jaymospowers.rig.RigScan.THREAT_MAX; i++) {
+				pips.append(i <= RigScanClient.rating() ? '\u25AE' : '\u25AF');
+			}
+			String label = Component.translatable("rig.jaymospowers.hud.threat").getString() + " ";
+			int pipsWidth = font.width(pips.toString());
+			graphics.text(font, label, x + 3, row, ACCENT);
+			graphics.text(font, cut(font, threat.getDisplayName().getString(), WIDTH - font.width(label) - pipsWidth - 10), x + 3 + font.width(label), row, 0xFFE0E0E0);
+			graphics.text(font, pips.toString(), x + WIDTH - 3 - pipsWidth, row, RigScanClient.rating() >= 4 ? LOW : 0xFFFFB0A0);
 			row += LINE;
 		}
 

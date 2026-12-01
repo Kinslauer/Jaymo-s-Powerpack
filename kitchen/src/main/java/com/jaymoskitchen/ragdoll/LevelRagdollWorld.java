@@ -22,6 +22,13 @@ public final class LevelRagdollWorld implements RagdollWorld {
 	private static final int MAX_BLOCKS = 6000;
 	/** Something moving slower than this (blocks a tick) doesn't kick a body. */
 	private static final double MOVER_MIN_SPEED = 0.02;
+	/**
+	 * Andy (2026-12-01, "the dead body was drifting"): someone walking up to a body, standing over it or stepping across it
+	 * to loot it shoved it along a little every tick their feet were in it, so it crept off ahead of them. A walker kicks a
+	 * body only going faster than this across the ground (blocks a tick: a sprint is about 0.28, a walk 0.22) or coming
+	 * down onto it faster than {@link #WALKER_DROP_SPEED}; never sneaking, unless falling onto it.
+	 */
+	private static final double WALKER_KICK_SPEED = 0.3, WALKER_DROP_SPEED = 0.4;
 
 	private final Level level;
 	/** Never counted as moving into the body: the body's own entity (a corpse, or a living player ragdolling). */
@@ -76,12 +83,29 @@ public final class LevelRagdollWorld implements RagdollWorld {
 		AABB area = new AABB(minX, minY, minZ, maxX, maxY, maxZ);
 		for (Entity entity : level.getEntities(self, area, LevelRagdollWorld::moves)) {
 			double vx = entity.getX() - entity.xo, vy = entity.getY() - entity.yo, vz = entity.getZ() - entity.zo;
-			if (vx * vx + vy * vy + vz * vz < MOVER_MIN_SPEED * MOVER_MIN_SPEED) {
+			if (vx * vx + vy * vy + vz * vz < MOVER_MIN_SPEED * MOVER_MIN_SPEED || stepsOver(entity, vx, vy, vz)) {
 				continue;
 			}
 			AABB box = entity.getBoundingBox();
 			out.add(box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ, vx, vy, vz);
 		}
+	}
+
+	/**
+	 * Whether a living walker passes over the body without moving it: at a walk or slower, or sneaking, and not coming down
+	 * on it hard; and never the one dragging or carrying it.
+	 */
+	private boolean stepsOver(Entity entity, double vx, double vy, double vz) {
+		if (!(entity instanceof LivingEntity walker)) {
+			return false;
+		}
+		if (self instanceof CorpseEntity corpse && (entity == corpse.dragger() || entity == corpse.carrier())) {
+			return true;
+		}
+		if (vy < -WALKER_DROP_SPEED) {
+			return false;
+		}
+		return walker.isShiftKeyDown() || vx * vx + vz * vz < WALKER_KICK_SPEED * WALKER_KICK_SPEED;
 	}
 
 	/** Walkers, riders and vehicles kick bodies; other bodies, items, arrows and the like don't. */
