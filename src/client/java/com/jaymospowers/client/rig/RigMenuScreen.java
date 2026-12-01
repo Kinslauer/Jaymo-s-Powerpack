@@ -62,11 +62,14 @@ final class RigMenuScreen extends Screen {
 		RigPicks.WOVEN_RELEASE, RigPicks.CLOAK,
 		// the Helm's blood sense and sonar, the Arms' hex guard (RigSenses, RigScan, RigHex)
 		RigPicks.BLOOD_SENSE, RigPicks.SONAR, RigPicks.HEX,
+		// the heavy frame's armory, stores and hatch (RigArmory, RigHeavy): only while piloting it
+		RigPicks.FRAME_CANNON, RigPicks.MINIGUN, RigPicks.INCENDIARY, RigPicks.MORTAR, RigPicks.TURRET, RigPicks.EMP, RigPicks.FRAME_MEND, RigPicks.FRAME_EJECT,
 		// the Octo Core's arms (RigOcto): shown only while one is worn
 		RigOcto.ARMS, RigOcto.GRAB, RigOcto.SKEWER, RigOcto.PINWHEEL, RigOcto.VAULT, RigOcto.ANCHOR, RigOcto.WATCH, RigOcto.WALK, RigOcto.COMBO, RigOcto.CORE_ONLY};
 	private static final String[] NAMES = {"hover", "palm", "launcher", "unibeam", "scan", "call", "sentry", "faceplate", "night", "drones", "mark", "table", "decoy", "field", "bank", "jet_start", "dash", "barrage",
 		"slow_beat", "failsafe", "blade", "mace", "pile", "drill", "lance", "lash", "mimic", "wingslash", "spears", "pincer", "grapple", "horns",
 		"palm_charge", "gatling", "railgun", "sonic", "twin", "siege", "pullup", "hyper", "bank_turn", "meteor", "smooth", "woven_release", "cloak", "blood_sense", "sonar", "hex",
+		"frame_cannon", "frame_minigun", "frame_incendiary", "frame_mortar", "frame_turret", "frame_emp", "frame_mend", "frame_eject",
 		"octo_arms", "octo_grab", "octo_skewer", "octo_pinwheel", "octo_vault", "octo_anchor", "octo_watch", "octo_walk", "octo_combo", "octo_core_only"};
 	private static final int[] LEVEL = {1, 1, 1, Rig.UNIBEAM_LEVEL, Rig.SCAN_LEVEL, Rig.CALL_LEVEL, Rig.CALL_LEVEL, 1, 1, 1, 1, 1, 1, 1, 1, Rig.FLIGHT_LEVEL, 1, Rig.MAX_LEVEL, Rig.UNIBEAM_LEVEL, 1,
 		RigForms.BLADE_LEVEL, RigForms.MACE_LEVEL, RigForms.PILE_LEVEL, RigForms.DRILL_LEVEL, RigForms.LANCE_LEVEL, RigForms.LASH_LEVEL, RigForms.MIMIC_LEVEL,
@@ -74,6 +77,7 @@ final class RigMenuScreen extends Screen {
 		Rig.LOCK_LEVEL, Rig.SCAN_LEVEL, Rig.UNIBEAM_LEVEL, Rig.UNIBEAM_LEVEL, Rig.MAX_LEVEL, Rig.MAX_LEVEL,
 		Rig.FLIGHT_LEVEL, Rig.FLIGHT_LEVEL, Rig.FLIGHT_LEVEL, Rig.FLIGHT_LEVEL, Rig.FLIGHT_LEVEL, 1, 1,
 		Rig.SCAN_LEVEL, Rig.SCAN_LEVEL, 1,
+		1, 1, 1, 1, 1, 1, 1, 1,
 		RigOcto.ARMS_LEVEL, RigOcto.GRAB_LEVEL, RigOcto.SKEWER_LEVEL, RigOcto.PINWHEEL_LEVEL, RigOcto.VAULT_LEVEL, RigOcto.ANCHOR_LEVEL, RigOcto.WATCH_LEVEL,
 		RigOcto.WALK_LEVEL, RigOcto.COMBO_LEVEL, 1};
 	/** Cooldowns' full lengths (ticks), for the shading; 0 for none. */
@@ -81,6 +85,7 @@ final class RigMenuScreen extends Screen {
 		RigForms.BLADE_COOLDOWN, RigForms.MACE_COOLDOWN, RigForms.PILE_COOLDOWN, RigForms.DRILL_COOLDOWN, RigForms.LANCE_COOLDOWN, RigForms.LASH_COOLDOWN, RigForms.MIMIC_COOLDOWN,
 		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 		0, 0, 0,
+		0, 0, 0, 0, 0, 0, 0, 0,
 		0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 	/**
 	 * The groups on the inner ring, clockwise from the top: a lang key (gui.jaymospowers.rig_menu.group.*), the icon, and
@@ -97,6 +102,7 @@ final class RigMenuScreen extends Screen {
 		groupOf("back", Items.PHANTOM_MEMBRANE, "wingslash", "spears", "pincer", "grapple", "horns"),
 		groupOf("helm", Items.SPYGLASS, "faceplate", "night", "scan", "mark", "table", "bank", "blood_sense", "sonar"),
 		groupOf("suit", Items.ARMOR_STAND, "call", "sentry", "failsafe", "drones", "decoy", "field", "woven_release", "cloak", "hex"),
+		groupOf("frame", Items.IRON_BLOCK, "frame_cannon", "frame_minigun", "frame_incendiary", "frame_mortar", "frame_turret", "frame_emp", "frame_mend", "frame_eject"),
 		groupOf("octo", Items.PISTON, "octo_arms", "octo_grab", "octo_skewer", "octo_pinwheel", "octo_vault", "octo_anchor", "octo_watch", "octo_walk", "octo_combo", "octo_core_only")};
 
 	static {
@@ -124,7 +130,7 @@ final class RigMenuScreen extends Screen {
 		return new Group(key, icon, entries);
 	}
 
-	/** The groups on the inner ring now (indices into {@link #GROUPS}): the Octo Arms only while an Octo Core is worn. */
+	/** The groups on the inner ring now (indices into {@link #GROUPS}): the Octo Arms only while an Octo Core is worn, the heavy frame's only while piloting one. */
 	private int[] shown = new int[0];
 	private double slice = 360.0;
 	/** The inner ring's radius: the groups' tiles. ({@link #radius} is the outer ring's: the entries'.) */
@@ -139,10 +145,11 @@ final class RigMenuScreen extends Screen {
 		super(Component.translatable("screen.jaymospowers.rig_menu"));
 		LocalPlayer player = net.minecraft.client.Minecraft.getInstance().player;
 		boolean octo = player != null && RigOcto.wears(player);
+		boolean frame = player != null && com.jaymospowers.rig.RigHeavy.piloting(player) != null;
 		int[] list = new int[GROUPS.length];
 		int n = 0;
 		for (int g = 0; g < GROUPS.length; g++) {
-			if (octo || !"octo".equals(GROUPS[g].key())) {
+			if ((octo || !"octo".equals(GROUPS[g].key())) && (frame || !"frame".equals(GROUPS[g].key()))) {
 				list[n++] = g;
 			}
 		}
@@ -320,6 +327,10 @@ final class RigMenuScreen extends Screen {
 			if ((action == RigPicks.WOVEN_RELEASE || action == RigPicks.CLOAK) && !com.jaymospowers.rig.RigWoven.woven(player)) {
 				return Component.translatable("gui.jaymospowers.rig_menu.woven");
 			}
+			if (action >= RigPicks.FRAME_CANNON && action <= RigPicks.FRAME_EJECT && action != RigPicks.FRAME_MEND
+				&& com.jaymospowers.rig.RigHeavy.piloting(player) == null) {
+				return Component.translatable("gui.jaymospowers.rig_menu.no_frame");
+			}
 			if (action == RigNet.FACEPLATE && !helm) {
 				return Component.translatable("gui.jaymospowers.rig_menu.no_helm");
 			}
@@ -360,6 +371,7 @@ final class RigMenuScreen extends Screen {
 				case RigNet.NIGHT -> RigHelm.night(player);
 				case RigPicks.BLOOD_SENSE -> com.jaymospowers.rig.RigSenses.blood(player);
 				case RigPicks.HEX -> com.jaymospowers.rig.RigHex.up(player);
+				case RigPicks.TURRET -> com.jaymospowers.rig.RigArmory.turretOn(player);
 				case RigClient.JET_START -> RigFlightFeel.jetStart();
 				case RigClient.SLOW_BEAT -> RigImpact.slowBeat();
 				case RigPicks.FAILSAFE -> com.jaymospowers.rig.RigCall.failsafeOn(player);

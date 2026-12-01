@@ -90,6 +90,8 @@ public final class RigClient {
 	}
 
 	public static void init() {
+		// the heavy frame from the cold, on the android mech's model (RigHeavy)
+		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.jaymospowers.rig.RigHeavy.TYPE, com.jaymospowers.client.power.chrono.FutureMechRenderer::frame);
 		rigKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymospowers.rig", InputConstants.KEY_J, JaymosPowersClient.CATEGORY));
 		ClientPlayNetworking.registerGlobalReceiver(RigNet.Status.TYPE, (payload, context) -> status = payload);
 		ClientPlayNetworking.registerGlobalReceiver(RigNet.ForgeOpen.TYPE, (payload, context) -> context.client().gui.setScreen(new RigForgeScreen(payload.pos(), payload.octo())));

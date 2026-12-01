@@ -209,6 +209,8 @@ public final class RigActives {
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 	STATES.remove(handler.player.getUUID());
 	RigMind.forget(handler.player.getUUID());
+	RigHeavy.forget(handler.player);
+	RigArmory.forget(handler.player);
 		});
 	}
 
