@@ -70,6 +70,8 @@
 		"jaymospowers.ember.mixins.json",
 		"jaymospowers.carryon.mixins.json",
 		{ "config": "jaymospowers.carryon.client.mixins.json", "environment": "client" },
+		"jaymospowers.interactic.mixins.json",
+		{ "config": "jaymospowers.interactic.client.mixins.json", "environment": "client" },
 		"jaymospowers.alexscaves.mixins.json",
 		"jaymospowers.felled.mixins.json",
 		"jaymospowers.immersivesnow.mixins.json",

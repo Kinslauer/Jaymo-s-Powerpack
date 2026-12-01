@@ -56,6 +56,7 @@ public final class PowerEvents {
 		AwakeningDeeds.register();
 		com.jaymospowers.power.web.CraterSpider.register();
 		OneHolder.register();
+		PickupChoice.register();
 		ServerTickEvents.END_SERVER_TICK.register(Powers::tick);
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> PowerCommand.register(dispatcher));
 	}
