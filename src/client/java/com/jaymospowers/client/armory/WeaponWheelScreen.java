@@ -5,7 +5,8 @@ import com.jaymospowers.armory.WeaponWheel;
 import com.jaymospowers.baubles.Baubles;
 import com.jaymospowers.client.JaymosPowersClient;
 import com.jaymospowers.client.UiStyle;
-import com.jaymospowers.compat.ToolBeltCompat;
+import com.jaymospowers.armory.Toolbelt;
+import com.jaymospowers.client.compat.ComboClashClient;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.List;
@@ -28,8 +29,9 @@ import org.jspecify.annotations.Nullable;
 /**
  * The weapon wheel (Weapon Wheel's idea, CC0, by henalne; the server side is {@link WeaponWheel}). The 0 key, held: a
  * ring of eight kinds, clockwise from the top (blades, axes, long arms, pistols, bare fists, the off hand's shields and
- * arrows, tools, the worn tool belt), each showing one of what the body carries of that kind: the hotbar's weapons and tools, the back slot's
- * item and the belt's tools. Point at a kind and let go (or click) to bring it to hand; Q and E, or the mouse wheel,
+ * arrows, tools, the tool belt), each showing one of what the body carries of that kind: the hotbar's weapons and tools, the back slot's
+ * item and the belt's tools (everyone's base slots and a worn belt's). A weapon, a shield or bare fists picked puts
+ * Combo Clash's combat mode on. Point at a kind and let go (or click) to bring it to hand; Q and E, or the mouse wheel,
  * step through a kind with more than one. A quick tap leaves the wheel open until a click, the key again, or Escape. In
  * the middle, the pick's name, where it's carried and how worn it is. It doesn't pause, and the world stays in view.
  * <p>The key is 0: every key the left hand reaches is already a power's, a Kingdoms key or vanilla's (the mod's own Tab is
@@ -114,7 +116,7 @@ public final class WeaponWheelScreen extends Screen {
 			add(WeaponWheel.HOTBAR, slot, inventory.getItem(slot));
 		}
 		add(WeaponWheel.BACK, 0, Baubles.back(player));
-		List<ItemStack> tools = ToolBeltCompat.tools(player);
+		List<ItemStack> tools = Toolbelt.all(player);
 		for (int slot = 0; slot < tools.size(); slot++) {
 			if (!tools.get(slot).isEmpty()) {
 				entries.get(Slice.BELT.ordinal()).add(new Entry(WeaponWheel.BELT, slot, tools.get(slot)));
@@ -250,6 +252,10 @@ public final class WeaponWheelScreen extends Screen {
 		if (entry != null && !inHand(entry)) {
 			ClientPlayNetworking.send(new WeaponWheel.Pick(entry.source(), entry.index()));
 		}
+		if (entry != null && ToolbeltScreen.fighting(entry.stack())) {
+			// a weapon, a shield or bare fists picked: into combat mode
+			ComboClashClient.enter();
+		}
 		onClose();
 	}
 
@@ -351,8 +357,8 @@ public final class WeaponWheelScreen extends Screen {
 		if (selected < 0) {
 			status = Component.translatable("screen.jaymospowers.weapon_wheel.hint");
 		} else if (entry == null) {
-			status = Component.translatable(selected == Slice.BELT.ordinal() && !ToolBeltCompat.wears(player)
-				? "screen.jaymospowers.weapon_wheel.no_belt" : "screen.jaymospowers.weapon_wheel.none");
+			status = Component.translatable(selected == Slice.BELT.ordinal()
+				? "screen.jaymospowers.weapon_wheel.empty_belt" : "screen.jaymospowers.weapon_wheel.none");
 		} else if (inHand(entry)) {
 			status = Component.translatable("screen.jaymospowers.weapon_wheel.in_hand");
 		} else {
