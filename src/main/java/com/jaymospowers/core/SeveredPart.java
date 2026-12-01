@@ -119,6 +119,10 @@ public class SeveredPart extends Entity {
 	private boolean seared;
 	/** The next part {@link #spawn}ed was cut off by a hot blade (set by {@code Dismember} just before). */
 	static boolean searNext;
+	/** Its cut end is frosted shut (a Frost-born's beam, {@code Dismember#laser}), not seared: rime trails off it, not embers. */
+	private boolean frosted;
+	/** The next part {@link #spawn}ed was cut off by a frost beam (with {@link #searNext}, set by {@code Dismember} just before). */
+	static boolean frostNext;
 	/** How long fire's motes trail off a seared cut end (ticks). */
 	static final int SEAR_TRAIL_TICKS = 20;
 	/** Bites taken out of it so far, and what it came off (looked up from {@link #look()} once). */
@@ -177,7 +181,9 @@ public class SeveredPart extends Entity {
 		severed.entityData.set(HEIGHT, body.getBbHeight());
 		severed.blood = BladeBlood.bleeds(body) ? BladeBlood.color(body) : BladeBlood.NO_BLOOD;
 		severed.seared = searNext;
+		severed.frosted = searNext && frostNext;
 		searNext = false;
+		frostNext = false;
 		if (part == Dismember.HEAD && pinNextAt != null) {
 			// (0.15.148) the arrow carries it into the wall behind and nails it there
 			severed.setPos(pinNextAt.x, pinNextAt.y - MIDDLE, pinNextAt.z);
@@ -562,7 +568,10 @@ public class SeveredPart extends Entity {
 			if (this.onGround() && --this.kickCooldown <= 0) {
 				kickedBy(level);
 			}
-			if (this.seared && this.age < SEAR_TRAIL_TICKS && this.age % 3 == 0) {
+			if (this.frosted && this.age < SEAR_TRAIL_TICKS && this.age % 3 == 0) {
+				// frosted shut: snow trails off the cut instead of blood
+				level.sendParticles(net.minecraft.core.particles.ParticleTypes.SNOWFLAKE, this.getX(), this.getY() + 0.1, this.getZ(), 1, 0.05, 0.05, 0.05, 0.01);
+			} else if (this.seared && this.age < SEAR_TRAIL_TICKS && this.age % 3 == 0) {
 				// seared shut: fire's motes trail off the cut instead of blood (FireSear)
 				level.sendParticles(com.jaymospowers.core.fx.MagicFx.mote(com.jaymospowers.core.fx.MagicFx.EMBER_COLOR, 0.5F), this.getX(), this.getY() + 0.1,
 					this.getZ(), 1, 0.05, 0.05, 0.05, 0.01);
@@ -819,6 +828,7 @@ public class SeveredPart extends Entity {
 		this.trophy = input.getBooleanOr("Trophy", false);
 		this.blood = input.getIntOr("Blood", 0x7A0000);
 		this.seared = input.getBooleanOr("Seared", false);
+		this.frosted = input.getBooleanOr("Frosted", false);
 		this.entityData.set(PINNED, input.getBooleanOr("Pinned", false));
 		this.entityData.set(DRESSED, input.getIntOr("Dressed", -1));
 		this.entityData.set(WEAR, input.getIntOr("Wear", 0));
@@ -835,6 +845,9 @@ public class SeveredPart extends Entity {
 		output.putInt("Blood", this.blood);
 		if (this.seared) {
 			output.putBoolean("Seared", true);
+		}
+		if (this.frosted) {
+			output.putBoolean("Frosted", true);
 		}
 		if (this.trophy) {
 			output.putBoolean("Trophy", true);

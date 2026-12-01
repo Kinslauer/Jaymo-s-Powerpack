@@ -3284,3 +3284,34 @@ Not tested in game.
   ground, then flops onto its other side. To see who it is.
 - `CorpseEntity.rollable/rollStep`, `CorpseMenu` row `jaymoskitchen:roll_over`.
 - Built in the cloud; not played.
+
+## 0.7.45 (2026-12-01): big bodies eaten from the belly (#2541)
+
+- Andy (2026-12-01): "the larger dinos should get their insides eaten instead of the limbs, as they are much smaller and less of a target for the hungry".
+- New entity tag `jaymoskitchen:guts_first`: every scavenger tears such a body open at the belly first, and once its guts are out it's picked over and left lying. Only a horde or a blood moon goes on to finish it (`CorpseEntity.gutsFirst`, used by `nextPart` and `pickedOver`). Empty in Kitchen; Jaymo's Powers fills it.
+- Built; not played.
+
+## 0.7.46 (2026-12-01): rolled animals turn over along their length; ragdoll limbs for other models (#2542)
+
+- **Rolling an animal over** (body menu "Roll over"): a dead sheep, cow, horse, raptor or bird now turns over its back
+  along its length and lands on its other side. It used to turn its physics body, which under the drawn side-lying pose
+  often sat up on its rump or lay on its back, so a sheep flipped end over end and stood on its head for a few seconds
+  before dropping back on the same side. Now the roll is drawn from how the body lies (ClientRagdolls.Track.spin,
+  RagdollPose.of's spin), and at the end the physics is laid down on the new side, still (CorpseEntity.rollSide,
+  RagdollBody.lying with a chosen side). A synced roll count (CorpseEntity ROLLS, saved as "Rolls") tells everyone.
+- Which side an animal is drawn lying on, when its physics lies on its back or belly, is now fixed per body and flips
+  with each roll (RagdollRig.sideUp/tie), not a coin toss on every jostle; the server picks the same side.
+- RagdollPose.limbDirection and lying() hand a body's leg and head directions to models that aren't the game's (Jaymo's
+  Powers' dinosaurs). All ten dinosaurs are tagged ragdoll_quadruped.
+- Corpse paint (rot, bare bone, char, frost, roast, skinned hide) can now be put on a skin drawn without the game's
+  model parts (Dressed.texture(state, texture)); a belly cut and gutted ribs still need a model's trunk and aren't.
+- Gib chunks can come from a body's own renderer when it has no model parts to cut (GibRenderer.Chunk and
+  CHUNK_SOURCES); Jaymo's Powers' dinosaurs use it.
+- Built; not played.
+
+## 0.7.47 (2026-12-01): grappled mobs hang limp from the holder's hands (#2540)
+
+- MobRagdolls.grip / letGo: Jaymo's Powers' grapple holds a mob limp by its two top torso corners (a person's shoulders) or one hand by the scruff; it doesn't get up while held, and drops and lies a while when let go. RagdollBody.gripOne.
+- **A corpse in your arms throws like everything else in your hands**: sneak + hold right click, let go (it was a sneak click). A bar shows the wind-up; under 0.25 s nothing is thrown, then 45% of the old throw rising to all of it at 1 s. Payloads.TossHold, CorpseEntity.tossHold, client corpse.TossHoldClient.
+- **A grappled player hangs limp from the hands too** (Andy: "yes do it, their legs and arms should flail as they struggle out"): LivingRagdolls.addGrip gives another mod's hands on a limp player, asked on their client; LimpController pins the body's shoulders (or neck) to them, the arms and legs writhing and kicking out at each heave (LivingRagdolls.flail, RagdollBody.kick). Let go with a throw's fling (LivingRagdolls.knock), the body flies and lies as any knock leaves it; let go without one (broken free), they get straight up.
+- Built (compiles); not played.

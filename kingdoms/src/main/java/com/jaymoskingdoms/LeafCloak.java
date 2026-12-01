@@ -65,7 +65,16 @@ public final class LeafCloak {
 		return level.getBiome(feet).is(BiomeTags.IS_FOREST) ? IN_FOREST : 1.0;
 	}
 
-	/** A ranger's offer of a cloak, among their other choices ({@link ForestRangers}). */
+	/** A cloak bought from a ranger in MCA's talk ({@link ForestRangers#CLOAK_ANSWER}): what the ranger says to it. */
+	static Component sell(ServerPlayer player) {
+		if (CLOAK == null || !Money.charge(player, Money.worth(PRICE))) {
+			return Component.translatable("dialogue.chat.jaymoskingdoms.ranger_cloak_price", Money.text(player, Money.worth(PRICE)));
+		}
+		player.getInventory().placeItemBackInInventory(new ItemStack(CLOAK), Prediction.SERVER_ONLY);
+		return Component.translatable("dialogue.chat.jaymoskingdoms.ranger_cloak_sold");
+	}
+
+	/** A ranger's offer of a cloak, among their other choices, on their talk card without MCA ({@link ForestRangers}). */
 	static void offer(ServerPlayer player, List<Menus.Choice> choices) {
 		if (CLOAK == null) {
 			return;

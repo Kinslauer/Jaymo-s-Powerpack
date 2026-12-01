@@ -191,7 +191,8 @@ public final class Stench {
 	 * in blood. What happened?").
 	 */
 	private static boolean calm(Mob m, ServerPlayer player) {
-		return m.getTarget() != player && !Downed.isDowned(m) && !Outlaws.is(m);
+		// (Andy, 2026-12-01: "Get away! I'll lose my supper" with the village burning) and nobody minds a smell with danger about
+		return m.getTarget() != player && !Downed.isDowned(m) && !Outlaws.is(m) && !Emergencies.in(m);
 	}
 
 	private static String pair(UUID speaker, UUID player) {

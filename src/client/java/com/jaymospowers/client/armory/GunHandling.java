@@ -382,6 +382,11 @@ public final class GunHandling {
 		}
 	}
 
+	/** A TaCZ gun is aimed down its sights or scope, or still on its way up or down (the dodge stands aside: SneakZoom#zoomed). */
+	public static boolean aimingDownSights(LocalPlayer player) {
+		return aiming(player) || aimed(player, 1.0F) > 0.0F;
+	}
+
 	/** How far up to the sights the gun is (0-1). */
 	private static float aimed(LocalPlayer player, float pt) {
 		if (!look()) {

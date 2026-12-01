@@ -506,7 +506,7 @@ public final class GravityPower implements Power {
 		net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.registerGlobalReceiver(GravityGrip.TYPE, (payload, ctx) -> {
 			ServerPlayer player = ctx.player();
 			if (Powers.has(player, INSTANCE) && player.isAlive() && !player.isSpectator()) {
-				grip(player, state(player), payload.left());
+				grip(player, state(player), payload.push());
 			}
 		});
 		GravityWalk.register();
@@ -1121,16 +1121,16 @@ public final class GravityPower implements Power {
 	// ---------------------------------------------------------------- Choke and Slam
 
 	/**
-	 * Right click while holding something with Lift (R unlocked; the starter's Lift can't): the first pulls it in by the
+	 * Left click while holding something with Lift (R unlocked; the starter's Lift can't): the first pulls it in by the
 	 * throat, the second slams it into the ground. The slam grows with the power: more damage and more weight per
 	 * ability unlocked (and ascended), and from three abilities up, the block it hits breaks.
 	 */
-	private static void grip(ServerPlayer player, State state, boolean left) {
+	private static void grip(ServerPlayer player, State state, boolean push) {
 		if (state.liftTarget < 0) {
 			return;
 		}
 		Entity entity = player.level().getEntity(state.liftTarget);
-		if (left) {
+		if (push) {
 			if (entity != null && throwable(entity)) {
 				// (0.21.8) Andy: "gravity users throw instantly": the arm draws back first (tickLift lets go)
 				if (state.hurlAt < 0) {
@@ -1169,7 +1169,7 @@ public final class GravityPower implements Power {
 			return;
 		}
 		if (player.isShiftKeyDown() && !state.choking) {
-			// sneak + right click: Tear Loose, the metal in its hands torn out to your feet (GravityMetal); you keep your hold
+			// sneak + left click: Tear Loose, the metal in its hands torn out to your feet (GravityMetal); you keep your hold
 			GravityMetal.tear(player, target);
 			return;
 		}
@@ -1366,7 +1366,7 @@ public final class GravityPower implements Power {
 		return !(entity instanceof ItemEntity) && !isCorpse(entity) && (!(entity instanceof LivingEntity) || entity instanceof ArmorStand);
 	}
 
-	/** Right click on such a thing: let go and hurl it where you look, hard. */
+	/** Left click on such a thing: let go and hurl it where you look, hard. */
 	private static void hurl(ServerPlayer player, State state, Entity entity) {
 		dropLift(player, state, true);
 		// (0.21.8) the arm whips through with it, as a thrown rock's does (RockThrowPose)

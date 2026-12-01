@@ -405,7 +405,9 @@ public final class Approaches {
 	private static boolean step(MinecraftServer server, ServerLevel level, Approach a, long now) {
 		ServerPlayer player = server.getPlayerList().getPlayer(a.player);
 		if (player == null || !a.mob.isAlive() || a.mob.isRemoved() || player.level() != level || !player.isAlive() || player.isSpectator()
-			|| a.mob.getTarget() != null || unreachable(player) || PowersCompat.outOfPlay(a.mob) || Captives.bound(a.mob)) {
+			|| a.mob.getTarget() != null || unreachable(player) || PowersCompat.outOfPlay(a.mob) || Captives.bound(a.mob)
+			// (Andy, 2026-12-01: "someone offers me a wrestle" in a burning village) danger breaks off any talk: they see to themselves
+			|| Emergencies.in(a.mob) || Emergencies.near(level, player.position())) {
 			return false;
 		}
 		double d = a.mob.distanceTo(player);
@@ -490,6 +492,10 @@ public final class Approaches {
 		// (0.7.337) not while a villager's coming over to introduce themselves (Handshakes)
 		if (ACTIVE.containsKey(id) || Handshakes.awaited(player) || !player.isAlive() || player.isSpectator() || player.isSleeping() || fighting(player)
 			|| (!forced && player.containerMenu != player.inventoryMenu) || unreachable(player)) {
+			return false;
+		}
+		if (!forced && Emergencies.near(level, player.position())) {
+			// nobody comes over with gossip, a toll or a bout while there's danger about (Emergencies)
 			return false;
 		}
 		if (!forced) {
@@ -577,7 +583,9 @@ public final class Approaches {
 			|| PowersCompat.outOfPlay(mob) || Captives.bound(mob)
 			|| Theft.rioting(mob) || CrimeWord.running(mob) || Quests.listening(mob) || talking(mob) || Rickshaws.onDuty(mob) || Handshakes.engaged(mob)
 			// (0.7.141) a wind dragon in disguise keeps its own counsel
-			|| mob.getAttached(com.jaymoskingdoms.dragons.Disguises.DISGUISE) != null) {
+			|| mob.getAttached(com.jaymoskingdoms.dragons.Disguises.DISGUISE) != null
+			// nor anyone in danger, or near it: they're seeing to themselves and their own (Emergencies)
+			|| Emergencies.in(mob)) {
 			return false;
 		}
 		if (mob instanceof PathfinderMob pm && McaCompat.busy(pm) || Hermits.is(mob) || Tag.playing(mob) || Trespass.watching(mob)) {

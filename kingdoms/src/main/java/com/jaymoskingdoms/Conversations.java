@@ -469,6 +469,16 @@ public final class Conversations {
 			&& m.isAlive() && (m.getTarget() == player || m.getTarget() == mob || m.distanceTo(mob) < DANGER_CLOSE)).isEmpty();
 	}
 
+	/** Whether {@code mob} is in a talk with anyone. */
+	static boolean inTalk(Mob mob) {
+		for (Talk t : TALKS.values()) {
+			if (t.villager == mob) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/** Whether {@code mob} is in a talk with someone other than {@code player}. */
 	static boolean talkingWithOther(Mob mob, ServerPlayer player) {
 		for (Map.Entry<UUID, Talk> e : TALKS.entrySet()) {

@@ -32,6 +32,8 @@ public final class RigUnibeam {
 	static final double SCAR_RADIUS = 0.8;
 	/** Reach (blocks), how wide it catches (blocks either side), and a hit every this many ticks. */
 	static final double RANGE = 40.0, WIDTH = 0.6;
+	/** How far either side of its line the beam takes off a limb it touches (blocks; its white-hot core, narrower than the burn). */
+	static final double CUT = 0.3;
 	static final int HIT_EVERY = 2;
 	/** Each hit's damage, the fire it leaves (seconds) and its push (blocks/tick along the beam). */
 	static final float DAMAGE = 3.0F, BURN_SECONDS = 4.0F;
@@ -124,6 +126,8 @@ public final class RigUnibeam {
 		}
 		DamageSource source = level.damageSources().playerAttack(player);
 		for (LivingEntity target : caught(player, chest, end)) {
+			// Andy (2026-12-01): "lasers should now take off limbs on contact, but not the head unless downed"
+			com.jaymospowers.core.Dismember.laser(target, player, chest, end, CUT);
 			target.hurtServer(level, source, DAMAGE);
 			target.igniteForSeconds(BURN_SECONDS);
 			target.push(look.x * PUSH, look.y * PUSH * 0.5, look.z * PUSH);

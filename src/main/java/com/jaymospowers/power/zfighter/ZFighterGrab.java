@@ -13,44 +13,37 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
-import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * (0.17.45, Andy's NOEA picks) Grab and throw: sneak and left click, bare-handed, at a creature in plain reach and he
- * takes hold of it, held out in front of him, unable to act ({@link #HOLD_MAX_TICKS} at most). Let go of sneak, or left
- * click again ({@link Throw}), and he throws it the way he looks, harder the stronger his fists; it slams into whatever it
- * meets ({@link ZFighterImpact}). The rush attacks reuse the hold ({@link #seize} with {@code scripted}).
+ * The rush attacks' hold ({@link #seize}): a foe taken mid-rush hangs in front of him, unable to act, until the rush throws
+ * it ({@link #throwHeld}), harder the stronger his fists; it slams into whatever it meets ({@link ZFighterImpact}).
+ * <p>
+ * His own grab is everyone's grapple now ({@link com.jaymospowers.combat.Seize}: sneak + right click on a foe; Andy: the
+ * old sneak + left click grab "should get the same grapple rework, it doesnt work well at all on these binds"). A Z
+ * Fighter's grapple keeps what was his: he can take anything up to {@link #MAX_VOLUME} whatever his brawn
+ * ({@link #grappleStrong}), throws harder the stronger his fists and the thrown body slams into what it meets
+ * ({@link #grappleThrow}), and at full fury the grapple is the pounding ({@link #grappleFury}).
  */
 public final class ZFighterGrab {
-	/** Longest he holds on. */
-	static final int HOLD_MAX_TICKS = 60;
 	/** Biggest he can lift: a bounding box volume (an iron golem is about 5). */
 	static final double MAX_VOLUME = 6.0;
-	static final double GRAB_REACH = 4.0;
 	/** Where it hangs: this far ahead of the eyes (plus half its width) and this far down to its middle. */
 	static final double HOLD_FORWARD = 1.0, HOLD_DROP = 0.55;
 	/** A held player is steered: this share of the gap a tick, at most this fast. */
@@ -59,57 +52,24 @@ public final class ZFighterGrab {
 	static final double THROW_BASE = 0.9, THROW_PER_FIST = 0.12, THROW_MAX = 2.4, THROW_LIFT = 0.12;
 	static final float SLAM_SHARE = 0.9F;
 	static final float THROW_POISE = 8.0F;
-	/** Ticks after a throw before he can grab again. */
-	static final int REGRAB_TICKS = 20;
+	/** His grapple's throw: as fast as everyone's, times this much more per point of fists, at most {@link #GRAPPLE_THROW_MOST} times. */
+	static final double GRAPPLE_THROW_PER_FIST = 0.06, GRAPPLE_THROW_MOST = 2.0;
 
-	/** Client to server: left click while holding something: throw it. */
-	public record Throw() implements CustomPacketPayload {
-		public static final Type<Throw> TYPE = new Type<>(JaymosPowers.id("zfighter_throw"));
-		public static final StreamCodec<RegistryFriendlyByteBuf, Throw> CODEC = StreamCodec.unit(new Throw());
-
-		@Override
-		public Type<Throw> type() {
-			return TYPE;
-		}
-	}
-
-	/** What he holds (its entity id), for his own client (it takes his left click for the throw). Not saved. */
+	/** What he holds (its entity id), for his own client. Not saved. */
 	public static final AttachmentType<Integer> HELD = AttachmentRegistry.create(JaymosPowers.id("zfighter_grab"),
 		builder -> builder.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly()));
 
-	private record Hold(UUID foe, long since, boolean scripted) {
+	private record Hold(UUID foe, long since) {
 	}
 
 	private static final Map<UUID, Hold> HOLDS = new HashMap<>();
 	private static final Set<UUID> HELD_FOES = new HashSet<>();
-	private static final Map<UUID, Long> REGRAB = new HashMap<>();
 
 	private ZFighterGrab() {
 	}
 
 	static void init() {
-		PayloadTypeRegistry.serverboundPlay().register(Throw.TYPE, Throw.CODEC);
 		ZFighterBowl.init();
-		ServerPlayNetworking.registerGlobalReceiver(Throw.TYPE, (payload, ctx) -> {
-			if (!HOLDS.getOrDefault(ctx.player().getUUID(), new Hold(null, 0L, true)).scripted()) {
-				throwHeld(ctx.player(), 1.0F);
-			}
-		});
-		AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
-			if (level.isClientSide() || hand != InteractionHand.MAIN_HAND || !(player instanceof ServerPlayer sp) || !(entity instanceof LivingEntity foe)) {
-				return InteractionResult.PASS;
-			}
-			if (!sp.isShiftKeyDown() || !sp.getMainHandItem().isEmpty() || !Powers.has(sp, ZFighterPower.INSTANCE) || !canGrab(sp, foe)) {
-				return InteractionResult.PASS;
-			}
-			if (ZFighterFury.full(sp)) {
-				// (Awakening pick) at full fury the grab is a pounding
-				ZFighterFury.seize(sp, foe);
-				return InteractionResult.SUCCESS;
-			}
-			seize(sp, foe, false);
-			return InteractionResult.SUCCESS;
-		});
 		// held out in front of him, it can't hurt anyone
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
 			var attacker = source.getEntity();
@@ -122,26 +82,10 @@ public final class ZFighterGrab {
 		return player.hasAttached(HELD);
 	}
 
-	static boolean canGrab(ServerPlayer player, LivingEntity foe) {
-		if (foe == player || !foe.isAlive() || foe.isSpectator() || foe instanceof ArmorStand || foe.isPassenger() || foe.isVehicle()
-			|| HELD_FOES.contains(foe.getUUID()) || holding(player) || ZFighterLineage.ape(player) || ZFighterRush.active(player)
-			|| ZFighterPoise.stunned(player) || foe instanceof Player other && other.isCreative()
-			// the downed and crippled are the finishers' (sneak + left click held), not a grab's
-			|| com.jaymospowers.core.finisher.Finishers.helpless(foe)) {
-			return false;
-		}
-		long now = player.level().getGameTime();
-		if (now < REGRAB.getOrDefault(player.getUUID(), 0L) || player.distanceTo(foe) > GRAB_REACH + foe.getBbWidth() * 0.5) {
-			return false;
-		}
-		var box = foe.getBoundingBox();
-		return box.getXsize() * box.getYsize() * box.getZsize() <= MAX_VOLUME;
-	}
-
-	/** He takes hold of {@code foe}. Scripted (a rush's grab): no sneak needed, no left click throws, no time limit but the rush's. */
-	static void seize(ServerPlayer player, LivingEntity foe, boolean scripted) {
+	/** He takes hold of {@code foe} (a rush's grab): no time limit but the rush's. */
+	static void seize(ServerPlayer player, LivingEntity foe) {
 		ServerLevel level = player.level();
-		HOLDS.put(player.getUUID(), new Hold(foe.getUUID(), level.getGameTime(), scripted));
+		HOLDS.put(player.getUUID(), new Hold(foe.getUUID(), level.getGameTime()));
 		HELD_FOES.add(foe.getUUID());
 		player.setAttached(HELD, foe.getId());
 		lock(foe);
@@ -156,7 +100,7 @@ public final class ZFighterGrab {
 		return hold != null && player.level().getEntity(hold.foe()) instanceof LivingEntity living ? living : null;
 	}
 
-	/** Every tick, per Z Fighter: the foe hangs in front of him; sneak let go or the time out ends it. */
+	/** Every tick, per Z Fighter: the foe hangs in front of him. */
 	static void tick(ServerPlayer player) {
 		Hold hold = HOLDS.get(player.getUUID());
 		if (hold == null) {
@@ -169,16 +113,6 @@ public final class ZFighterGrab {
 		if (!fine) {
 			release(player);
 			return;
-		}
-		if (!hold.scripted()) {
-			if (level.getGameTime() - hold.since() > HOLD_MAX_TICKS || !player.getMainHandItem().isEmpty()) {
-				release(player);
-				return;
-			}
-			if (!player.isShiftKeyDown() && level.getGameTime() - hold.since() > 2) {
-				throwHeld(player, 1.0F);
-				return;
-			}
 		}
 		Vec3 look = player.getLookAngle();
 		Vec3 flat = new Vec3(look.x, 0.0, look.z);
@@ -212,7 +146,6 @@ public final class ZFighterGrab {
 		player.removeAttached(HELD);
 		if (hold != null) {
 			HELD_FOES.remove(hold.foe());
-			REGRAB.put(player.getUUID(), player.level().getGameTime() + REGRAB_TICKS);
 			if (player.level().getEntity(hold.foe()) instanceof LivingEntity foe) {
 				foe.setDeltaMovement(Vec3.ZERO);
 				foe.syncVelocity = true;
@@ -275,8 +208,55 @@ public final class ZFighterGrab {
 		}
 	}
 
+	// ---- his grapple (Seize) ----------------------------------------------------------------------------------------------
+
+	/** A Z Fighter's grapple takes anything no bigger than {@link #MAX_VOLUME}, whatever his brawn. */
+	public static boolean grappleStrong(ServerPlayer player, LivingEntity foe) {
+		if (!Powers.has(player, ZFighterPower.INSTANCE)) {
+			return false;
+		}
+		var box = foe.getBoundingBox();
+		return box.getXsize() * box.getYsize() * box.getZsize() <= MAX_VOLUME;
+	}
+
+	/** A Z Fighter's grapple takes players too, as his old grab did (not one in creative, nor one he couldn't hurt). */
+	public static boolean grapplesPlayer(ServerPlayer player, net.minecraft.world.entity.player.Player other) {
+		return Powers.has(player, ZFighterPower.INSTANCE) && other != player && !other.isCreative() && !other.isSpectator() && player.canHarmPlayer(other);
+	}
+
+	/** At full fury his grapple, landing, is the pounding instead of a hold. Whether it was. */
+	public static boolean grappleFury(ServerPlayer player, LivingEntity foe) {
+		if (!Powers.has(player, ZFighterPower.INSTANCE) || !ZFighterFury.full(player)) {
+			return false;
+		}
+		ZFighterFury.seize(player, foe);
+		return true;
+	}
+
+	/** How much harder his grapple throws than anyone's: by his fists (1 for anyone else). */
+	public static double grappleThrowScale(ServerPlayer player) {
+		if (!Powers.has(player, ZFighterPower.INSTANCE)) {
+			return 1.0;
+		}
+		return Math.min(GRAPPLE_THROW_MOST, 1.0 + ZFighterTraining.strikeFists(player) * GRAPPLE_THROW_PER_FIST);
+	}
+
+	/** His grapple threw {@code foe} ({@code power}: the wind-up, 0-1): it bowls through and slams into what it meets, as his throws do. */
+	public static void grappleThrow(ServerPlayer player, LivingEntity foe, float power) {
+		if (!Powers.has(player, ZFighterPower.INSTANCE)) {
+			return;
+		}
+		double fists = ZFighterTraining.strikeFists(player);
+		float share = 0.5F + 0.5F * power;
+		boolean willing = ZFighterBowl.willing(player, foe);
+		ZFighterBowl.thrown(foe, player, (float) fists * share, willing);
+		if (!willing) {
+			ZFighterImpact.launched(foe, player, (float) fists * SLAM_SHARE * share);
+			ZFighterPoise.wear(foe, THROW_POISE * share);
+		}
+	}
+
 	static void drop(ServerPlayer player) {
 		release(player);
-		REGRAB.remove(player.getUUID());
 	}
 }

@@ -258,7 +258,7 @@ public final class ComboClashClient {
 			|| DinoClient.riddenDino() != null || player.getAttached(GravityPower.GRIP) != null || Ledge.onLedge(player)
 			|| WebSymbioteClient.inputLocked()
 			|| ZFighterGrab.holding(player) || ApeSmashClient.holdsAttack(minecraft) || RaceHoldClient.holding() || ZFighterPowerClient.holdCombo()
-			|| ChronoFlowClient.ownsAttack(player) || WindStaffSurge.eligible(player);
+			|| ChronoFlowClient.ownsAttack(player) || WindStaffSurge.eligible(player) || com.jaymospowers.combat.Seize.grappling(player);
 	}
 
 	/** At a block: a pick, shovel or hoe always digs it; anything else does when there's no fight about. */

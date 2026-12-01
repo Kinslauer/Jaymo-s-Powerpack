@@ -144,6 +144,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.power.web.FirstPersonCompat.hideInPanoramas();
 		LockOnClient.init();
 		com.jaymospowers.client.combat.GuardClient.init();
+		com.jaymospowers.client.combat.GrappleClient.init();
 		com.jaymospowers.client.combat.GuardKeyClient.init();
 		com.jaymospowers.client.combat.CritPunchClient.init();
 		com.jaymospowers.client.combat.IncomingBlowsClient.init();
@@ -303,6 +304,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.combat.BlowTooltips.init();
 		JeiCheats.init();
 		EmfCompat.init();
+		com.jaymospowers.client.compat.FreshAnimationsEnderman.init();
 		MountClimbPose.init();
 		SeatSteps.init();
 		com.jaymospowers.client.armory.TaczFirstPerson.init();

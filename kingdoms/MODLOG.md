@@ -19641,3 +19641,55 @@ Factions now belong to a people — Human, Nonhuman, Bandit, Pirate, Greenskin, 
   - With Jaymo's Powers a killing blow downs it, to be bound and fed back up like a hound. If it dies, it is gone: a new cat has to be won.
   - One cat at a time: winning a new one lets the old one go wild.
 - Test hook: `/kingdom cat` (gamemasters).
+
+## 0.15.28 (2026-12-01): charred logs fall to the ground and crumble to ash (#2536)
+
+- **Burnt-out trees come apart**: a fallen tree that has burned down to charred logs no longer settles as a stiff shape hanging in the air (a propped one no longer stands there for ever either). Lowest log first, each charred log either crumbles to ash (1 in 3: a puff of ash and soot, a soft crunch, and a thin drift of ash on the ground under it) or becomes a block where it lies, and one with nothing solid under it drops to the ground like sand. A log with no room where it lies crumbles. (`FallingTree.burntOut`, `CharredLog.crumble`)
+- **Loose charred logs** that lose their support (`LooseWood`) also crumble to ash 1 time in 3 instead of falling whole.
+- Ash heaps up to 3 layers deep where logs crumble on one spot (the volcano ash layer block).
+- Built; not played.
+
+## 0.15.29 (2026-12-01): emergency priorities - danger first, family first, guards by temper (#2537)
+
+- **No idle talk in danger** (`Emergencies`): with a monster loose within 24 blocks, a fire the town is answering within 20, or people running scared, nobody walks up with gossip, a toll, a guard's bout or a gift (`Approaches`), and one already on its way or waiting for your answer breaks off. Nobody remarks on your smell or blood (`Stench`). Right-click someone running for their life, or a stranger in the danger, and they wave you off ("Run! Don't stand there talking!") instead of opening the talk menu (`TalkBusy`, new DANGER reason); your own family, a villager following you and guards still stop.
+- **Running with urgency** (`Frights`): frightened villagers sprint (sprinting on, a faster pace) and so does the child they take; monsters frighten from 16 blocks (was 12). Fright spreads: a villager who sees a neighbour within 10 blocks run from something runs from it too (word heard second-hand isn't passed on again).
+- **Family first** (`Frights`, `Firefighting`): a parent with their own child within 24 blocks (MCA's family tree) always goes for that child before running, and at a fire gets their own child away instead of fighting it, whatever their nature (guards keep their post). Everyone answering a fire, to fight it or flee it, sprints.
+- **Guards by temper** (`Emergencies`, `McaGuardFoesMixin`, `Folk`): most guards treat a monster at a villager or a player as pressing as one at themselves, and the realms' guards and archers turn on the nearest such monster they can see within 24 blocks. Timid, gloomy, greedy and spiteful guards look to themselves first: they fight a monster that's after them, hurt them, or is within 8 blocks, and leave the rest.
+- **Refused clicks show it** (`TalkBusy.react`): every right-click a busy or fleeing person won't stop for gets a visible answer (at most every half second): a head shake, a hand waving you off and a short grunt, a glance at you unless they're fighting, and someone running for their life sprints off faster. The bubble line still comes at most every 2 seconds.
+- Built; not played.
+
+## 0.15.30 (2026-12-01): Forest rangers talk like everyone else (#2533)
+
+- **The Huntsman's rangers now open MCA's talk** (Andy: "Rangers you can buy leaf cloaks from should have the same general talk trees the rest of MCA have, they currently give a single message and you have a single reply"). Right-clicking a ranger no longer pops a one-line card: it opens MCA's talk wheel like any villager, with chat, jokes, stories, gifts and the rest. While a ranger is running down a poacher, they still have no time to talk.
+- **Their opening**: a word from the hunt (four of them) and their name, never MCA's stranger's welcome; to someone with no calling they add that they could teach theirs. Someone who has killed too many beasts today is scolded first, as before. A ranger who shares no tongue with you lowers the bow and waits. Wary of you, they give the wary word instead (unless they're scolding you).
+- **Their own spokes**: "Ask about the hunt" (a lesson, six of them, two new), "Ask to learn their trade" (only with no calling yet: opens the card with the six favoured foes, as before), "Buy a leaf cloak" (charged in the coin of the land; without the money they name the price), "Ask for a bone charm" (only with a bone in hand; without the emeralds they name the price). The cloak and the charm need no shared tongue. Each one goes back to the wheel after.
+- A ranger stops hunting while you talk to them.
+- Without MCA, the old talk card stays.
+- Classes: `ForestRangers` (`is`, `opening`, `answered`, `ANSWERS`), `McaBridge.rangerOpening`, `LeafCloak.sell`, `Conversations.inTalk`; filtered in `McaAnswersMixin`, answered in `McaDialogueMixin`; answers in `data/jaymoskingdoms/dialogues/main.json`.
+- Built; not played.
+
+## 0.15.31 (2026-12-01): Boss intro films frame creatures drawn bigger than their hit box (#2545)
+
+- Halcyon is a 100 block whale on a 6 block hit box, so the intro's creature shot was set back from the box and sat
+  inside her. `BossIntroClient.DRAWN` gives such a creature its drawn size and middle, every shot is placed from that,
+  and a creature over 12 blocks is never filmed from nearer than 0.8 of its size, nor pulled inside itself by an island
+  between the camera and it.
+- Built; not played.
+
+## 0.15.32 (2026-12-01): whales and other sea giants spawn only in deep, open water (#2544)
+
+- **Deep water only**: whales and the sea's other giants no longer spawn on shallow banks inside deep-ocean biomes (Andy's clip: a whale over sand a few blocks deep). When they spawn naturally or with a new chunk, the water under them must be at least 14 blocks deep, surface to floor. At least 7 of 8 points in a 12-block ring around them must also be 10 or more blocks deep, so they don't spawn at the edge of a hole or a trench.
+- Covers Kingdoms' great whales, Naturalist's whales, Alex's Mobs' cachalots, orcas and giant squid, and any other water mob 3 or more blocks wide. A manta ray (2.2 wide) is unaffected. Spawn eggs, spawners, commands and the whalers' pods are unaffected too.
+- `seas/DeepWaterGiants`, `mixin/tweaks/GiantsDeepWaterMixin` (on `SpawnPlacements.checkSpawnRules`, which both natural and chunk-generation spawning call in 26.3).
+- Built; not played. Not checked: the actual hitbox widths of Naturalist's and Alex's whales. They're caught by name either way.
+
+## 0.15.33 (2026-12-01): The Thirst for Blood laser takes off limbs on contact (#2547)
+
+- Andy: "lasers should now take off limbs on contact, but not the head unless downed". The Thirst for Blood weapon's laser (FtsWeapons) takes off every limb its line touches, and the head only when the target is downed, through Powers' dismemberment (`PowersCompat.laser`). Without Powers nothing changes.
+- Built; not played.
+
+## 0.15.34 (2026-12-01): loading hint for the grapple; right click throws a vampire's prey and a big Druid's grab (#2540)
+
+- Hint 336: how to grapple (sneak + right-click within 2 blocks, 1.2 s wind-up) and the jab, punch, slam and throw.
+- **Right click throws what a key put in your hand** (Andy: "this should get the right click to throw, but stay as a key to activate"): a vampire's prey held by the throat (Feed still grabs; Feed again still throws too) and a big Druid's creature in hand (the size key still grabs; holding it again still throws). BloodGrab.Release is now sent (it never was), SizeArts.HOLDING (synced) and SizeArts.Hurl, client HeldThrowClient. Feed's, the controls' and the Sizes' text and hint 120 say right click.
+- Built (compiles); not played.

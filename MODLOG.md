@@ -10693,3 +10693,114 @@ A move started right after a parry keeps half its wind-up (or starts half charge
 - The Reef King rises on its throne north of the landing pad: a giant black-symbiote host with a telegraphed slam, spear lines and a tendril draw; it staggers when it misses. Downed, it drops the Living Blade, a sword that grows keener with every kill and bites a hand that keeps it hungry. It rises again after seven days.
 - Reef drakes circle over the Reef, hang in the air to mark a spot, then dive at it; a dive that misses leaves them stunned on the ground. Their scales make the Rebreather, the longest-lasting air gear (head slot).
 - Test hooks: /powerdebug xenoform reef chart|king|drake.
+
+## 0.29.78 (2026-12-01): endermen drawn whole again (#2538)
+
+- **Endermen** keep the game's own model: Fresh Animations' jointed enderman came out as a big head over a short body
+  with its arms and legs floating loose below. Its model is switched off in Entity Model Features each launch; every
+  other Fresh Animations animal and mob stays (`client/compat/FreshAnimationsEnderman`).
+- Built; not played.
+
+## 0.29.79 (2026-12-01): Meters: the last bar fills and brightens (#2534)
+
+- **Three-bar holds and five-segment gauges** (Watched, reviving, lifting, untying, ink, heat, fuel and the rest drawn by
+  `HudBars`): the last bar of a full meter now turns its bright full colour. Before, a float rounding slip left it at
+  0.99999994 of full, so it stayed in the dim filling colour forever.
+- The bar's easing now snaps the last 1% to where it is going, so a meter that reaches full shows full straight away.
+- The execution bars (`FinisherClient`) were never affected: they count whole ticks.
+- Built; not played.
+
+## 0.29.80 (2026-12-01): no dash while zoomed (#2539)
+
+- **No dash while zoomed in** (Andy: "dash should not fire when zoomed"): Alt throws no dash, roll or dive while any zoom is on or still easing out: the Shift + Alt zoom, a spyglass to the eye, a TaCZ gun aimed down its sights or scope, the scouter's scan lens, OK Zoomer's zoom however its key is set (hold or toggle, read from OK Zoomer itself), or Camera Utils' zoom key held. Combo Clash's dash on the same key holds off too. A press kept for the end of the cooldown, or a landing roll, is dropped while zoomed, and a dash you zoom into midway no longer goes on into the roll. `SneakZoom#zoomed` (with `GunHandling#aimingDownSights`, `ZFighterScanClient#zooming`), `DodgeClient`.
+- Power moves that dash (Rig's Dash pick, Z Fighter legend dash, Wind) are their own keys and left as they are.
+- Built; not played.
+
+## 0.29.81 (2026-12-01): Distant Horizons draws the Overworld, not the Aether overhead (#2543)
+
+- In a stacked (One Dimension) world the Overworld, Cloud Sea, Aether and high sky are one tall level, and Distant Horizons
+  read each chunk's whole column, so its far terrain was the Aether's islands and the Cloud Sea's banks in the sky instead
+  of land out to the horizon. `mixin/distanthorizons/DhChunkBandMixin` clips ChunkWrapper's lowest/highest non-empty heights
+  to the Overworld band (`compat/DhBand`, read through `Stacked.realm`), which also bounds DH's height maps and light.
+  Non-stacked worlds and other dimensions are left whole; nothing happens without Distant Horizons.
+- Far terrain already saved keeps the old shapes until the Distant Horizons data folder is deleted.
+- Built; not played.
+
+## 0.29.82 (2026-12-01): dinosaurs leave bodies and eat their kills (#2541)
+
+- Andy (2026-12-01, a clip of velociraptors mauling a parasaurolophus): "the dinosaurs need to be eating each other ... there was no eating and the other dino had no corpse".
+- A dinosaur's death runs its own countdown and never reached Kitchen's, so it vanished with no body. All dinosaurs are now in Kitchen's `own_death` tag and leave a corpse, which lies down whole (`ragdoll_box`, since their model isn't a vanilla one with limbs the ragdoll can bend).
+- The tyrannosaurus, triceratops, parasaurolophus, brachiosaurus, spinosaurus and carnotaurus are big carcasses (2x2 butcher table); the tyrannosaurus, brachiosaurus and spinosaurus leave giant bones too.
+- The meat eaters (tyrannosaurus, velociraptor, dilophosaurus, spinosaurus, carnotaurus) and the gallimimus are Kitchen scavengers: they go to their kills, and any other body, and tear them apart limb by limb as wolves and bears do. The gallimimus is a skittish one and bolts from players and bigger eaters. Tame dinosaurs don't scavenge.
+- Built; not played.
+- The big dinosaurs (the tyrannosaurus, triceratops, parasaurolophus, brachiosaurus, spinosaurus and carnotaurus) are in Kitchen's `guts_first` tag: eaters go for their insides first, not their limbs (Andy: "the larger dinos should get their insides eaten instead of the limbs"). A lone eater or two leave the gutted body; a horde or a blood moon finishes it.
+
+## 0.29.83 (2026-12-01): more dinosaurs on the Verdant World (#2541)
+
+- The Verdant World's biomes name no creatures of their own, so the pigs, sheep, cows and chickens other mods add to every biome took most of its spawns, and big dinosaurs lost out in the forests (Andy, 2026-12-01: "didnt find any"; a count on the Deck found 2 gallimimus, 1 velociraptor and 4 dodos round him among pigs, sheep and cows).
+- `Dino`: pigs, sheep, cows and chickens no longer spawn in the Verdant biomes that keep dinosaurs (removed last, after every mod has added its own), and a freshly generated chunk there grows a herd one time in two instead of one in four. The brainstorm keeps none, as before.
+- Only new chunks get herds; natural spawning tops up everywhere. Built; not played.
+
+## 0.29.84 (2026-12-01): First person: raised arms no longer show as two flat brown blocks (#2546)
+
+- With First-person Model drawing your body, arms raised toward the view (the Z Fighter ki barrage's palms held out, a
+  two-handed push, a guard) filled the screen with two big flat blocks in the shoulder's plain colour. FirstPersonTrim cuts
+  the arms 4 px down and caps the cut so looking down shows a closed sleeve; with the arm raised, that cap turned to face
+  the camera. Now an arm is only capped while it hangs (within 60 degrees of straight down); a raised arm is cut open, so
+  you see your sleeve and skin along the arm's length.
+- `client/FirstPersonTrim` (hanging check, open arm cut cache). Built; not played.
+
+## 0.29.85 (2026-12-01): Halcyon twice the size with real fins; Slow Falling only inside the Cloud Sea (#2545)
+
+- **Halcyon is 100 blocks long** (was 50). `HalcyonBody.SCALE` (2) grows her shape, and with it her deck, the saddle,
+  where Malgrin roots, Malgrin's strike area, her deck collision search, the dock's set-back, her fight and free flying
+  heights, and the rider's look-ahead for ground. Her voxels stay one block each (`HalcyonModel` builds the body in
+  blocks and grows the fins, flukes, spikes and markings by the scale), about 13,000 quads.
+- **Fins fixed**: both pectoral fins were turned under her belly and hung down like legs. They now swing out to her
+  sides, a little below level, swept back, and lie flat (`HalcyonRenderer.FIN_OUT`, `FIN_SWEEP`).
+- **Slow Falling only in the Cloud Sea** (Andy: "slowfalling should just activate for the cloud sea, it should not be
+  active in the aether it self or in the overworld after you fall out of the cloud sea"): `WindAether.cloudFloat` tops
+  up a 2 s Slow Falling while you fall through the Cloud Sea band and takes it off the moment you leave it, up or down.
+  The 30 s Slow Falling on dropping into the Overworld's sky is gone, so free fall and dive poses work there again.
+  A longer Slow Falling from a potion or a power is left alone. The fall from the Overworld's sky to the ground is now a
+  real fall.
+- Built; checked her shape in an offline render of the voxel meshes. Not played.
+
+## 0.29.86 (2026-12-01): dinosaur ragdolls (#2542)
+
+- **Dinosaurs go limp**: a dinosaur's corpse, or one knocked limp, now poses its own skeleton from Kitchen's ragdoll
+  instead of lying there stiff in its standing pose. Its legs (and a four-legged one's arms) swing where the ragdoll's
+  legs swing, its neck and head follow where the head lolls, its neck and tail sag toward the ground whichever way it
+  lies or is held, and its jaw hangs slack. Lying still on its side it settles into the dead lie its death animation
+  ends in, mirrored when it lies on its other side. A knocked-limp dinosaur is laid on its ragdoll as other mobs are
+  (it stood upright before). DinoLimp, DinoRenderer.
+- **Dinosaur corpses decompose**: a dead dinosaur now shows Kitchen's corpse paint on its skin as it lies: rot, then bare
+  bone, char after a fire, frost, a roast, a skinned hide (it kept its fresh skin before). A belly cut and gutted ribs
+  aren't painted on dinosaurs yet. DinoRenderer.
+- **Dinosaur gib chunks**: a dinosaur blown or cut apart throws chunks of its own hide and shape (a slab of thigh, a
+  length of tail, its head), cut from its model, instead of plain meat lumps. DinoChunk.
+- Built; not played.
+
+## 0.29.87 (2026-12-01): Lasers take off limbs (frost beams need a second's focus); ki blasts are explosives; execution films find a clear angle (#2547)
+
+- **Lasers cut** (Andy: "lasers should now take off limbs on contact, but not the head unless downed"): Eye Beams, the Drill Beam and the Rig's Unibeam take off every arm and leg their line touches (`Dismember.laser`, by LimbBoxes; a body without parts goes by height). The head only goes when the target is downed. The stump is seared shut (it flares, no bleeding).
+- **Frost-born beams focus** (Andy: "these beams should frost the wounds shut and they have to focus on the limb for a second to get the dismember, otherwise it deals damage and chills like before"): the Frost-born beam (FrostBeam) and a Frost-born's Eye Beams take a limb only once held on that same limb for a second (`Dismember.laserFocus`, 20 ticks, a gap of up to 3 allowed); the stump is frosted shut (snow and ice, a freeze crack, no bleeding; the severed part trails snow). The vampire eye laser shares FrostBeam's focus rule but sears instead. A plain hit only hurts and may break a limb (the old crippling share); it never takes a limb or a head by itself.
+- **Ki blasts are explosives** (Andy: a Z Fighter ki blast "should just operate like an explosive"): a bursting Ki Blast's direct hit, its splash and its blast, and a Ki Bomb's or the Spirit Bomb's burst, count as an explosion for gore (`BlastGore.asBlast`): bodies killed close in may be blown apart, survivors may lose limbs, as under any explosion of that size. The struck body is at the blast's heart.
+- **Fight enders only** (Andy: "humanoids resist the gibbing and laser dismember unless they are below 20% health, so it acts more like an execution/ fight ender"): anyone built like a person (players, villagers, illagers, zombies, skeletons: `Dismember.canLoseParts`) is burst apart, or loses a limb to a laser, a blast, a ki blast or a blunderbuss shot, only when downed or at or under 20% of their health as the blow lands (`BlastGore.fightOver`, health taken before the tick's first gore blow). Animals and monsters of other shapes are unchanged.
+- **Execution and ultimate films** (Andy: the Cupped Wave execution "didnt capture any of the player, or execution, there needs to be a better angle, or blocks in the way should fade"): as a film starts, `UltimateCinematic.pickFrame` tries the shot as made, then turns round the subject (35 to 180 degrees) and lifts above it (25 to 72 degrees), nearest first, and takes the first from which the camera has room and sees both you and the one it's on all through the film. With no clear angle at all (a cave, a house), the best one is kept and the blocks between it and you are cut away (the near plane is pushed out past them, `UltimateCinematicCameraMixin`) instead of the camera sinking into a wall.
+- Built; not played. Not checked: how the cut away looks with Iris shaders on.
+
+## 0.29.88 (2026-12-01): grapple reworked - reaching hands, ragdoll holds, jab, punch, slam, throw (#2540)
+
+- **Grab**: sneak + right-click a foe within 2 blocks. Like Gravity's Lift, your hands reach out for it: both (one on each shoulder) for anything a person's size or bigger, one (by the scruff) for anything smaller. The grab lands 1.2 s after the press (half that straight after a parry). From the press you're committed: your view turns onto the foe, you're slowed, and letting go or looking away doesn't cancel it. If the foe is more than 2 blocks away or out from in front of you when it lands, you grab air (1 s before you can try again).
+- **Held limp**: a caught foe goes limp in Kitchen's ragdoll and hangs from your hands, swinging as you move, instead of floating upright in front of you (the old upright hold is kept only where a ragdoll can't be: bosses, in water, without Kitchen). It can't hurt anyone while held and wriggles free after 3 s.
+- **While holding**: tap left click to jab; hold left click and let go for a charged punch that knocks it out of your hands (harder the longer you held, full at 1 s), or look down while you let go to slam it: you heave it over your head and drive it into the ground, where it lies stunned 3.5 s. Sneak, hold right click and let go to throw it along your look, harder the longer you held (full at 1 s), and harder with brawn to spare and for smaller foes. The attack and use buttons do nothing else while you grapple.
+- The old sneak + hold right-click takedown bar ("Taking down", look up to throw) is folded into this grab: the slam is the takedown and right click is the throw. Anything bulkier than a person still wants brawn ("too strong to take down").
+- Classes: combat.Seize (the grapple), core.Wrestle (now only brawn and the takedown stun), client combat.GrappleClient (input, view turn) and GrapplePose (third-person arms), FirstPersonArms (your own hands), KitchenCompat.gripLimp/letGoLimp. Combo Clash and the armed stance stand aside while grappling.
+- **One throw input for whatever is in your hands** (Andy: "i need to condense some actions"): sneak + hold right click, let go. Carrying someone, an animal, a block, a severed part or a fish now throws when you let go instead of when the bar fills, and harder the longer you held (under 0.25 s nothing; 45% of the old throw rising to all of it at 1 s). The bar still shows the wind-up. Carry.LetGo, Carry.THROW_MIN_TICKS, CarryClient.tossHeld. Heaving someone dragged up into your arms is unchanged (fires when full).
+- **Gravity's Lift, clicks swapped** (Andy: "put push on right click"): right click pushes a held creature or throws a held chunk or thing; left click chokes, then slams (sneak + left click tears its metal out), pockets a chunk, or draws in a dropped item or a body. GravityGrip's flag is now `push`; the Lift's key text and tip say so.
+- **Web**: a friend carried over your shoulders is thrown with right click (left click does nothing then). WebHeldGrab.carrying.
+- **Rig octo arms** (Andy: "holding enemies should be a toggle, and the throw should again be a right click"): R and G are toggles now: press to grab, press again to set it down (WebTendrils.GRAB_DROP). Arm Grab from the Rig menu: again sets it down. Right click with anything in the arms draws it back over your shoulder (0.3 s, the arms' own pose, RigOcto.MOVE_WIND) and hurls everything they hold, harder than before (3.2 against 2.2-2.4); let go sooner and it goes as soon as it's drawn back. RigOcto.Wind, RigOctoClient.throwKey. A corpse in a claw still goes into your arms on right click.
+- **Z Fighter grab is the grapple** (Andy: "this should get the same grapple rework"): the sneak + left click grab and its left click throw are gone; a Z Fighter grapples with sneak + right click like everyone, but takes anything up to an iron golem's bulk whatever his brawn, throws harder with his fists (up to twice as hard) and the thrown body bowls through and slams into what it meets, as his throws did. At full fury the grapple, landing, is the pounding. The rushes' scripted holds are unchanged. ZFighterGrab.grappleStrong/grappleFury/grappleThrowScale/grappleThrow. A Z Fighter's grapple also takes players, as his old grab did (not in creative, nor one he couldn't hurt), held upright and steered since a player can't go limp; everyone else's grapple takes only mobs. ZFighterGrab.grapplesPlayer. A held player loses control (Andy: "remove control from the player until they hit a minigame to break out or are released"): no keys, no clicks, no time limit on the hold; mashing Sneak fills a red bar (6 presses, one lost per second idle) and breaks them out, shoved free. Seize.Struggle, Seize.holderOf, GrappleClient.pinned, GrappledInputMixin. Held, the player goes limp in Kitchen's ragdoll, hanging from the holder's hands (Seize.gripOn), arms and legs thrashing at each heave (KitchenCompat.flailLimp); a throw, punch or slam flings the limp body; breaking free puts them on their feet. Upright and steered only without Kitchen.
+- **Oils, bombs, the oil sash and throwing cards: hold use, let go** (Andy: "also hold click, with a windup animation like rocks"): use draws the main arm back as a rock's (ThrownRocks.hurling, drawn by RockThrowPose); letting go after 0.4 s throws, up to 10-40% harder (by Strength) held longer, like the throwing weapons; let go sooner and nothing goes. A coating oil with nothing in the other hand throws the same way, as its tooltip said. armory.HeldToss, ThrownRocks.hurlKept, Bombs.throwFrom with a speed. Tooltips updated.
+- Built (compiles); not played.

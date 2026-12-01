@@ -35,7 +35,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * one another (corners too) that touches nothing solid but other wood and leaves comes down. A piece that's a tree (it
  * has leaves left, or more than {@link #LOOSE_LOGS} logs) drops as a falling tree ({@link FallingTree#drop}), tumbling to
  * its heavier side, crashing and striking what it lands on; a few bare logs fall as loose blocks do, like sand, and land
- * as logs.
+ * as logs (a charred one may crumble to ash instead, {@link CharredLog#crumble}).
  * <p>
  * Builds never come down: a piece with any log a player placed ({@link Placed}) or any stripped log is left as it is,
  * and logs in a building touch its planks, stone or earth, which hold them. Leaves, vines, fire, cocoa pods and bee
@@ -215,6 +215,12 @@ public final class LooseWood {
 		List<BlockPos> nests = FallingTree.hives(level, logs, null);
 		if (logs.size() <= LOOSE_LOGS && leaves.isEmpty() && nests.isEmpty()) {
 			for (BlockPos log : logs) {
+				// (a charred log may crumble to ash as it comes down: CharredLog)
+				if (level.getBlockState(log).is(CharredLog.BLOCK) && CharredLog.crumbles(level)) {
+					level.setBlockAndUpdate(log, Blocks.AIR.defaultBlockState());
+					CharredLog.crumble(level, log);
+					continue;
+				}
 				FallingBlockEntity loose = FallingBlockEntity.fall(level, log, level.getBlockState(log));
 				loose.setHurtsEntities(HURT_PER_BLOCK, HURT_MOST);
 				// (nobody felled it: if it can't land as a block it's gone, not left as a drop, FallingTree#byPlayer)

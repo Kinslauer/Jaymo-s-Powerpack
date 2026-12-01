@@ -93,11 +93,20 @@ public final class BossIntroClient {
 	 * the server leaves their own call out: {@code BossIntros.BREACHERS}). It plays at full loudness wherever the camera is,
 	 * from where the creature is, starting {@link #BREACH_LEAD} ticks before the call so the crash lands on it. */
 	static final Set<String> BREACHERS = Set.of("jaymospowers:aerwhale");
+	/**
+	 * Creatures drawn far bigger than their hit box: their drawn size (width, height in blocks) and how far their middle is
+	 * above their feet, so every shot is set back from what you see, not from the box. Halcyon is a 100 block whale on a 6
+	 * block box: framed by the box the creature's shot sat inside her.
+	 */
+	static final Map<String, double[]> DRAWN = Map.of("jaymospowers:halcyon", new double[] {100.0, 30.0, -15.0});
+	/** A creature this big (blocks) is never filmed from nearer than this share of its size, whatever the gap to you. */
+	static final double HUGE = 12.0, HUGE_CLEAR = 0.8;
 	static final int BREACH_LEAD = 12;
 	static final float BREACH_VOLUME = 1.0F;
 	private static final Identifier BREACH = JaymosKingdoms.id("film.whale_breach");
 	/** Whether this film's creature breaches. */
 	private static boolean breaches;
+	private static double @Nullable [] drawn;
 
 	private BossIntroClient() {
 	}
@@ -155,14 +164,20 @@ public final class BossIntroClient {
 		String kind = BuiltInRegistries.ENTITY_TYPE.getKey(it.getType()).toString();
 		music = OWN_MUSIC.get(kind);
 		breaches = BREACHERS.contains(kind) && play.roarAt() >= 0 && mode == BossIntros.Play.INTRO;
+		drawn = DRAWN.get(kind);
 		seen(it);
 		ClientPlayNetworking.send(new BossIntros.State(boss, BossIntros.State.BEGAN));
 	}
 
 	private static void seen(Entity it) {
-		bossAt = it.position();
-		wide = Math.max(0.6, it.getBbWidth());
-		tall = Math.max(0.9, it.getBbHeight());
+		bossAt = feet(it, it.position());
+		wide = drawn != null ? drawn[0] : Math.max(0.6, it.getBbWidth());
+		tall = drawn != null ? drawn[1] : Math.max(0.9, it.getBbHeight());
+	}
+
+	/** Where the bottom of what you see of it is: its feet, or for a drawn-big creature, under its drawn middle. */
+	private static Vec3 feet(Entity it, Vec3 at) {
+		return drawn != null ? at.add(0.0, drawn[2], 0.0) : at;
 	}
 
 	private static void tick(Minecraft minecraft) {
@@ -237,7 +252,7 @@ public final class BossIntroClient {
 		}
 		Entity it = minecraft.level.getEntity(boss);
 		Vec3 me = self.getPosition(partialTicks);
-		Vec3 feet = it != null ? it.getPosition(partialTicks) : bossAt;
+		Vec3 feet = it != null ? feet(it, it.getPosition(partialTicks)) : bossAt;
 		Vec3 body = feet.add(0.0, tall * 0.6, 0.0);
 		Vec3 flat = new Vec3(feet.x - me.x, 0.0, feet.z - me.z);
 		double gap = Math.max(0.5, flat.length());
@@ -261,10 +276,16 @@ public final class BossIntroClient {
 			// the creature alone: from the ground in front of it, pushing in; it stands on the far third, looking into the frame
 			double s = smooth((k - REVEAL_END) / (HERO_END - REVEAL_END));
 			double out = Math.min((size * HERO_OUT + HERO_OUT_PLUS) * (1.0 - HERO_PUSH * s), gap * HERO_MAX_SHARE);
+			if (size > HUGE) {
+				// a creature this big is shot from outside itself, even when you stand right under it
+				out = Math.max(out, size * HUGE_CLEAR * (1.0 - HERO_PUSH * 0.5 * s));
+			}
 			pos = feet.add(axis.scale(-out)).add(across.scale(size * HERO_SIDE + HERO_SIDE_PLUS)).add(0.0, Math.max(0.4, tall * HERO_UP), 0.0);
 			Vec3 head = feet.add(0.0, tall * 0.75, 0.0);
 			look = head.add(across.scale(pos.distanceTo(head) * THIRD));
-			pos = clipped(self, head, pos);
+			Vec3 kept = clipped(self, head, pos);
+			// (pulled in by an island between, a huge creature's shot would end up inside it: past the island is better)
+			pos = size > HUGE && kept.distanceTo(head) < size * 0.5 ? pos : kept;
 		} else {
 			// the two of you: side on and wide, drifting back, each on a third
 			double s = smooth((k - HERO_END) / (1.0 - HERO_END));

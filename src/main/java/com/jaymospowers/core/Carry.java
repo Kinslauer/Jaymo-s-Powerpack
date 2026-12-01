@@ -170,6 +170,13 @@ public final class Carry {
 	 */
 	public static final int THROW_TICKS = 20, THROW_READY = 20, HOIST_TICKS = 30, WIND_UP_GRACE = 8;
 	/**
+	 * Andy (2026-12-01: "i need to condense some actions"): a throw from your hands is one input everywhere, sneak + right
+	 * click held and let go (the grapple's, Kitchen's corpses'). Held less than this (ticks) it's no throw; from there to
+	 * {@link #THROW_TICKS} it goes from this share of a full throw's speed to all of it.
+	 */
+	public static final int THROW_MIN_TICKS = 5;
+	static final double THROW_MIN_SHARE = 0.45;
+	/**
 	 * Andy (2026-11-27, a freed prisoner set down by a stray click, then dragged downhill till he died): "you should be able
 	 * to carry prisoners and anyone willing, and you shouldnt be able to drop them". A person in your arms ({@link #keptSafe})
 	 * is set down with plain right-click <i>held</i> this long (ticks), never with a click, and only with your feet on the
@@ -285,6 +292,20 @@ public final class Carry {
 		}
 	}
 
+	/**
+	 * Client → server: the sneak + right-click held while carrying was let go. A throw goes now, harder the longer it was
+	 * held ({@link #THROW_MIN_TICKS} at the least, full at {@link #THROW_TICKS}).
+	 */
+	public record LetGo() implements CustomPacketPayload {
+		public static final Type<LetGo> TYPE = new Type<>(JaymosPowers.id("carry_let_go"));
+		public static final StreamCodec<ByteBuf, LetGo> CODEC = StreamCodec.unit(new LetGo());
+
+		@Override
+		public Type<LetGo> type() {
+			return TYPE;
+		}
+	}
+
 	/** Client → server: a carried player jumps to get free. */
 	public record Struggle() implements CustomPacketPayload {
 		public static final Type<Struggle> TYPE = new Type<>(JaymosPowers.id("carry_struggle"));
@@ -345,6 +366,8 @@ public final class Carry {
 		@Nullable Mob npc;
 		/** When it was taken up or taken hold of (game time): no throw before {@link #THROW_READY} after. */
 		long since;
+		/** A throw's strength, from how long it was wound up (a share of a full throw's speed). */
+		double throwShare = 1.0;
 
 		Entry(UUID carrier, Entity carried, int hold, boolean flying, Vec3 at, boolean gravityOnly, boolean windOnly) {
 			this.carrier = carrier;
@@ -472,7 +495,9 @@ public final class Carry {
 		PayloadTypeRegistry.serverboundPlay().register(Release.TYPE, Release.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Struggle.TYPE, Struggle.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Self.TYPE, Self.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(LetGo.TYPE, LetGo.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Release.TYPE, (payload, ctx) -> release(ctx.player(), payload.toss()));
+		ServerPlayNetworking.registerGlobalReceiver(LetGo.TYPE, (payload, ctx) -> letGoThrow(ctx.player()));
 		ServerPlayNetworking.registerGlobalReceiver(Struggle.TYPE, (payload, ctx) -> struggle(ctx.player()));
 		UseEntityCallback.EVENT.register(Carry::onUseEntity);
 		UseEntityCallback.EVENT.addPhaseOrdering(WIND_GRAB_PHASE, Event.DEFAULT_PHASE);
@@ -1224,8 +1249,12 @@ public final class Carry {
 		if (entry == null) {
 			return;
 		}
-		if (toss && !woundUp(carrier, entry)) {
-			// (Andy, 2026-11-20) a throw, or a heave up out of a drag, is held for, not clicked
+		if (toss && (entry.hold != DRAG || !woundUp(carrier, entry))) {
+			// (Andy, 2026-11-20) a throw, or a heave up out of a drag, is held for, not clicked; a throw goes when it's let go
+			// (letGoThrow), a heave once it's full
+			if (entry.hold != DRAG) {
+				woundUp(carrier, entry);
+			}
 			return;
 		}
 		if (entry.hold == DRAG) {
@@ -1399,6 +1428,22 @@ public final class Carry {
 	 * {@link #HOIST_TICKS} to heave someone dragged up into the arms; a throw's wind-up only counts from {@link #THROW_READY}
 	 * after they were taken up. Until then a bar fills.
 	 */
+	/** The sneak + right-click held while carrying was let go: thrown now, by how long it was held. */
+	private static void letGoThrow(ServerPlayer carrier) {
+		Entry entry = CARRIES.get(carrier.getUUID());
+		long[] wind = WIND_UPS.remove(carrier.getUUID());
+		if (entry == null || entry.hold == DRAG || wind == null) {
+			return;
+		}
+		long now = carrier.level().getGameTime();
+		long held = wind[1] - wind[0] + (now - wind[1] <= WIND_UP_GRACE ? now - wind[1] : 0L);
+		if (now - entry.since < THROW_READY || held < THROW_MIN_TICKS) {
+			return;
+		}
+		entry.throwShare = Mth.clampedMap(held, THROW_MIN_TICKS, THROW_TICKS, THROW_MIN_SHARE, 1.0);
+		end(carrier, entry, CarryBlock.holdsContents(entry.carried) ? Let.DROP : Let.THROW);
+	}
+
 	private static boolean woundUp(ServerPlayer carrier, Entry entry) {
 		long now = carrier.level().getGameTime();
 		boolean heave = entry.hold == DRAG;
@@ -1411,12 +1456,13 @@ public final class Carry {
 		wind[1] = now;
 		int need = heave ? HOIST_TICKS : THROW_TICKS;
 		long held = now - wind[0];
-		if (held >= need) {
+		if (heave && held >= need) {
 			WIND_UPS.remove(carrier.getUUID());
 			return true;
 		}
-		HudBar.hold(carrier, "carry_wind_up", held / (float) need, HudBar.GREY,
-			Component.translatable(heave ? "bar.jaymospowers.heaving" : "bar.jaymospowers.winding_up", entry.carried.getDisplayName()), true);
+		HudBar.hold(carrier, "carry_wind_up", Math.min(1.0F, held / (float) need), HudBar.GREY,
+			Component.translatable(heave ? "bar.jaymospowers.heaving" : "bar.jaymospowers.winding_up", entry.carried.getDisplayName()),
+			true);
 		return false;
 	}
 
@@ -1546,7 +1592,8 @@ public final class Carry {
 			velocity = switch (how) {
 				case DROP -> momentum.add(ahead.scale(DROP_AHEAD)).add(0.0, DROP_UP, 0.0);
 				// (0.20.103) along the look, further the lighter it is and the stronger you are
-				case THROW -> momentum.multiply(1.0, 0.0, 1.0).add(fling(carrier, carried, entry.hold == OVERHEAD ? HEAVE_SPEED : THROW_SPEED));
+				case THROW -> momentum.multiply(1.0, 0.0, 1.0).add(fling(carrier, carried,
+					(entry.hold == OVERHEAD ? HEAVE_SPEED : THROW_SPEED) * entry.throwShare));
 				case ESCAPE -> momentum.multiply(1.0, 0.0, 1.0).add(ahead.scale(-ESCAPE_BACK)).add(0.0, ESCAPE_UP, 0.0);
 				default -> Vec3.ZERO;
 			};

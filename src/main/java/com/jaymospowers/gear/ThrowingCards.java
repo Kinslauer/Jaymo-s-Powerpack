@@ -71,10 +71,38 @@ public final class ThrowingCards {
 
 		@Override
 		public InteractionResult use(Level level, Player player, InteractionHand hand) {
-			ItemStack deck = player.getItemInHand(hand);
 			if (!TreeLocks.check(player, TreeLocks.THROWER)) {
 				return InteractionResult.FAIL;
 			}
+			// held and let go, the arm drawn back first (releaseUsing)
+			return com.jaymospowers.armory.HeldToss.start(player, hand);
+		}
+
+		@Override
+		public net.minecraft.world.item.ItemUseAnimation getUseAnimation(ItemStack stack) {
+			// the arm's wind-up is the rock's (HeldToss)
+			return net.minecraft.world.item.ItemUseAnimation.NONE;
+		}
+
+		@Override
+		public int getUseDuration(ItemStack stack, LivingEntity user) {
+			return com.jaymospowers.armory.HeldToss.USE_TICKS;
+		}
+
+		@Override
+		public void onUseTick(Level level, LivingEntity user, ItemStack stack, int ticksRemaining) {
+			super.onUseTick(level, user, stack, ticksRemaining);
+			com.jaymospowers.armory.HeldToss.tick(user, this.getUseDuration(stack, user) - ticksRemaining);
+		}
+
+		@Override
+		public boolean releaseUsing(ItemStack deck, Level level, LivingEntity user, int remainingTime) {
+			float charge = com.jaymospowers.armory.HeldToss.release(user, this.getUseDuration(deck, user) - remainingTime);
+			if (charge < 0.0F || !(user instanceof Player player)) {
+				return false;
+			}
+			InteractionHand hand = player.getUsedItemHand();
+			float speed = SPEED * com.jaymospowers.armory.HeldToss.speed(player, charge);
 			if (level instanceof ServerLevel server) {
 				int cards = Math.min(VOLLEY, deck.getMaxDamage() - deck.getDamageValue());
 				for (int i = 0; i < cards; i++) {
@@ -83,14 +111,14 @@ public final class ThrowingCards {
 					Vec3 eye = player.getEyePosition();
 					card.setPos(eye.x, eye.y - 0.2, eye.z);
 					Vec3 aim = Vec3.directionFromRotation(player.getXRot(), player.getYRot() + turn);
-					card.shoot(aim.x, aim.y, aim.z, SPEED, 0.5F);
+					card.shoot(aim.x, aim.y, aim.z, speed, 0.5F);
 					server.addFreshEntity(card);
 				}
 				deck.hurtAndBreak(cards, player, hand);
 				server.playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 0.8F, 1.6F);
 			}
 			player.getCooldowns().addCooldown(deck, COOLDOWN);
-			return InteractionResult.SUCCESS;
+			return true;
 		}
 
 		@Override
