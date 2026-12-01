@@ -72,21 +72,21 @@ public final class GravityPowerClient implements PowerClient {
 			GravityWalkClient.tick(player);
 			liftMark = liftMark(player);
 		});
-		// left click while Lift holds a chunk of the world (or anything else that can't be choked): it's thrown
+		// left click while Lift holds something: choke, then slam (sneak: tear its metal out); a chunk is pocketed, a
+		// dropped item or a body drawn in. Andy wanted push and throw on right click, so the two clicks swapped.
 		net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback.EVENT.register(com.jaymospowers.client.compat.ComboClashClient.BEFORE_CLASH, (minecraft, player, clicks) -> {
 			Integer grip = player.getAttached(GravityPower.GRIP);
 			if (clicks <= 0 || grip == null || !Powers.has(player, GravityPower.INSTANCE)) {
 				return false;
 			}
-			net.minecraft.world.entity.Entity held = player.level().getEntity(grip);
-			if (held instanceof net.minecraft.world.entity.item.ItemEntity || held == null) {
+			if (player.level().getEntity(grip) == null) {
 				return false;
 			}
-			// a creature is pushed away; anything else is thrown
-			net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new com.jaymospowers.power.gravity.GravityGrip(true));
+			net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new com.jaymospowers.power.gravity.GravityGrip(false));
 			return true;
 		});
-		// right click while holding something with Lift: choke, then slam (and the click does nothing else)
+		// right click while holding something with Lift: a creature is pushed away, anything else thrown (and the click
+		// does nothing else)
 		ClientTickEvents.START_CLIENT_TICK.register(minecraft -> {
 			LocalPlayer player = minecraft.player;
 			if (player == null || !Powers.has(player, GravityPower.INSTANCE) || player.getAttached(GravityPower.GRIP) == null
@@ -94,7 +94,7 @@ public final class GravityPowerClient implements PowerClient {
 				return;
 			}
 			while (minecraft.options.keyUse.consumeClick()) {
-				net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new com.jaymospowers.power.gravity.GravityGrip(false));
+				net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new com.jaymospowers.power.gravity.GravityGrip(true));
 			}
 			minecraft.options.keyUse.setDown(false);
 		});

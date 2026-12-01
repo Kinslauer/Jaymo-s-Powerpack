@@ -432,6 +432,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		PatronKeys.register();
 		// the four art keys (Soul, Claw, Wild, Sun)
 		ArtKeysClient.register();
+		HeldThrowClient.register();
 		// the Hunter's five sign keys
 		HunterSignsClient.register();
 		com.jaymoskingdoms.client.nightforms.NightFormsClient.register();

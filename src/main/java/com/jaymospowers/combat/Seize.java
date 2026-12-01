@@ -268,7 +268,8 @@ public final class Seize {
 
 	/** Anyone can grapple a person's bulk or less; each further man's bulk wants one more brawn (the old takedown's rule). */
 	static boolean strongEnough(ServerPlayer holder, LivingEntity foe) {
-		return !(foe instanceof Mob mob) || Wrestle.need(mob) - Wrestle.BASE_BRAWN <= Wrestle.brawn(holder);
+		return !(foe instanceof Mob mob) || Wrestle.need(mob) - Wrestle.BASE_BRAWN <= Wrestle.brawn(holder)
+			|| com.jaymospowers.power.zfighter.ZFighterGrab.grappleStrong(holder, foe);
 	}
 
 	private static boolean inRange(ServerPlayer holder, LivingEntity foe) {
@@ -352,6 +353,12 @@ public final class Seize {
 					holder.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 					holder.level().playSound(null, holder.getX(), holder.getY(), holder.getZ(), SoundEvents.PLAYER_ATTACK_NODAMAGE, SoundSource.PLAYERS, 0.9F, 0.8F);
 					end(entry.getKey(), state, holder, null, MISS_LOCK);
+					continue;
+				}
+				if (com.jaymospowers.power.zfighter.ZFighterGrab.grappleFury(holder, foe)) {
+					// a Z Fighter at full fury: the grapple is his pounding instead
+					it.remove();
+					end(entry.getKey(), state, holder, null, LOCKED_TICKS);
 					continue;
 				}
 				take(holder, foe, state, now);
@@ -580,9 +587,12 @@ public final class Seize {
 		double strength = Mth.clamp(1.0 + spare * THROW_BRAWN - THROW_BRAWN, THROW_BRAWN_MIN, THROW_BRAWN_MAX);
 		// a small thing flies further than a big one
 		double bulk = Mth.clamp(BlastGore.MAN_BULK / Math.max(0.1, BlastGore.bulk(foe)), 0.6, 1.5);
-		double speed = Math.min(THROW_CAP, Mth.lerp(power, THROW_MIN, THROW_MAX) * strength * bulk);
+		// a Z Fighter's fists throw harder (ZFighterGrab)
+		double fists = com.jaymospowers.power.zfighter.ZFighterGrab.grappleThrowScale(holder);
+		double speed = Math.min(THROW_CAP * fists, Mth.lerp(power, THROW_MIN, THROW_MAX) * strength * bulk * fists);
 		Vec3 look = holder.getLookAngle();
 		release(holder, foe, state, look.x * speed, Math.max(look.y * speed, 0.0) + THROW_LIFT, look.z * speed);
+		com.jaymospowers.power.zfighter.ZFighterGrab.grappleThrow(holder, foe, power);
 		level.playSound(null, foe.getX(), foe.getY(), foe.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1.0F, 0.6F + 0.3F * (1.0F - power));
 		end(holder.getUUID(), state, holder, foe, LOCKED_TICKS);
 	}

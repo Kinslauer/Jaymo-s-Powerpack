@@ -116,6 +116,8 @@ public final class WebTendrils {
 	static final float RIP_HARDEST = 4.0F;
 	/** The {@link Grab} entity id that means "the block I'm aiming at". */
 	public static final int GRAB_BLOCK = -2;
+	/** {@link Grab}'s entity for "let go, no throw" (the Octo Core's arms: R and G toggle the hold; right click throws). */
+	public static final int GRAB_DROP = -3;
 	/**
 	 * Tearing a chunk loose isn't instant: the tendril reaches the wall, digs in and struggles with it, the blocks
 	 * cracking and your view jarring, for {@code TUG_MIN} + {@code TUG_PER_HARDNESS} x the hardest block's hardness + up
@@ -268,6 +270,14 @@ public final class WebTendrils {
 			int hand = payload.hand() == WebNet.OFF ? WebNet.OFF : WebNet.MAIN;
 			if (WebSymbiote.driving(player)) {
 				// a takeover has your hands: nothing you press reaches them
+				return;
+			}
+			if (payload.entityId() == GRAB_DROP) {
+				if (tugging(player, hand)) {
+					cancelTug(player, hand);
+				} else {
+					release(player, hand, false);
+				}
 				return;
 			}
 			if (payload.entityId() < 0 && payload.entityId() != GRAB_BLOCK && tugging(player, hand)) {
@@ -849,7 +859,7 @@ public final class WebTendrils {
 	}
 
 	/** Lets go of what a tendril holds, flung at {@code v} (blocks/tick) instead of where you look. */
-	static void fling(ServerPlayer player, int hand, Vec3 v) {
+	public static void fling(ServerPlayer player, int hand, Vec3 v) {
 		letGo(player, hand, v);
 	}
 
@@ -1015,6 +1025,11 @@ public final class WebTendrils {
 			double up = both && hold != null ? hold.up() : 0.0;
 			Vec3 point = player.getEyePosition().add(look.scale(HOLD_FORWARD + target.getBbWidth() * 0.5)).add(right.scale(side))
 				.add(0.0, up - HOLD_DROP, 0.0);
+			// the Octo Core's arms winding up a throw: drawn back over the shoulder
+			Vec3 drawn = com.jaymospowers.rig.RigOcto.drawnBack(player, now);
+			if (drawn != null) {
+				point = point.add(drawn);
+			}
 			// held debris is swung along with a heavy strike (see WebSymbiote.debrisStrikePoint)
 			Vec3 swing = WebSymbiote.debrisStrikePoint(player, target, now);
 			double maxSpeed = HOLD_MAX_SPEED;
