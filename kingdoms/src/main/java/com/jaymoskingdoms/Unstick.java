@@ -82,8 +82,9 @@ public final class Unstick {
 		if (ground && mob.isInWater() && mob.horizontalCollision) {
 			wadeOut(level, mob, nav, here);
 		}
-		// (up or down a ladder counts as headway too: Climbing)
-		if (s.from == null || horizontal(here, s.from) > HEADWAY || mob.onClimbable() && Math.abs(here.y - s.from.y) > HEADWAY) {
+		// (up or down a ladder counts as headway too: Climbing; and partway up a wall, Powers' NPC climb)
+		if (s.from == null || horizontal(here, s.from) > HEADWAY || mob.onClimbable() && Math.abs(here.y - s.from.y) > HEADWAY
+			|| PowersCompat.climbing(mob)) {
 			s.from = here;
 			s.still = 0;
 			return;
