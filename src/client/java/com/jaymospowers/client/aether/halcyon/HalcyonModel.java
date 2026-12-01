@@ -2,7 +2,13 @@ package com.jaymospowers.client.aether.halcyon;
 
 import com.jaymospowers.aether.halcyon.HalcyonBody;
 
+/**
+ * Halcyon's voxel shapes, one cell a block. The body follows {@link HalcyonBody}, which is already in blocks; the fins,
+ * flukes, spikes and markings are drawn up in the shape's own units and grown by {@link #S}.
+ */
 public final class HalcyonModel {
+	/** Blocks per unit of the shape. */
+	static final float S = HalcyonBody.SCALE;
 	public static VoxelMesh body;
 	public static VoxelMesh finLeft;
 	public static VoxelMesh finRight;
@@ -13,10 +19,10 @@ public final class HalcyonModel {
 	}
 
 	public static void build() {
-		body = VoxelMesh.build(new HalcyonModel.BodyGrid(), -26, -10, -10, 27, 11, 11, 1.0F, 0.0F, 0.0F, 0.0F);
-		finLeft = VoxelMesh.build(new HalcyonModel.FinGrid(1), -4, -22, -2, 4, 2, 3, 1.0F, 0.0F, 0.0F, 0.0F);
-		finRight = VoxelMesh.build(new HalcyonModel.FinGrid(-1), -4, -22, -3, 4, 2, 2, 1.0F, 0.0F, 0.0F, 0.0F);
-		flukes = VoxelMesh.build(new HalcyonModel.FlukeGrid(), -9, -2, -13, 2, 3, 14, 1.0F, 0.0F, 0.0F, 0.0F);
+		body = VoxelMesh.build(new HalcyonModel.BodyGrid(), n(-26), n(-10), n(-10), n(27), n(11), n(11), 1.0F, 0.0F, 0.0F, 0.0F);
+		finLeft = VoxelMesh.build(new HalcyonModel.FinGrid(1), n(-5), n(-22), n(-2), n(5), 2, n(2), 1.0F, 0.0F, 0.0F, 0.0F);
+		finRight = VoxelMesh.build(new HalcyonModel.FinGrid(-1), n(-5), n(-22), n(-2), n(5), 2, n(2), 1.0F, 0.0F, 0.0F, 0.0F);
+		flukes = VoxelMesh.build(new HalcyonModel.FlukeGrid(), n(-9), -3, n(-13), n(2), 3, n(14), 1.0F, 0.0F, 0.0F, 0.0F);
 		saddle = VoxelMesh.build((x, y, z) -> {
 			if (y == 0 && Math.abs(x) <= 1 && Math.abs(z) <= 1) {
 				return 24;
@@ -26,9 +32,18 @@ public final class HalcyonModel {
 		}, -2, 0, -2, 3, 2, 3, 1.0F, 0.0F, 0.0F, 0.0F);
 	}
 
+	/** A shape-unit bound in blocks, rounded outward. */
+	private static int n(int units) {
+		return (int) (units < 0 ? Math.floor(units * S) : Math.ceil(units * S));
+	}
+
+	/** How far (in shape units) a point is from the heart of Malgrin's rot, ragged with noise. */
 	private static float rot(float x, float y, float z) {
-		float dx = x - (float)HalcyonBody.PARASITE_ROOT.x;
-		float top = y - HalcyonBody.centerY(x);
+		x /= S;
+		y /= S;
+		z /= S;
+		float dx = x - (float)HalcyonBody.PARASITE_ROOT.x / S;
+		float top = y - HalcyonBody.centerY(x * S) / S;
 		float d = (float)Math.sqrt(dx * dx * 0.6F + z * z * 0.8F) - Math.max(0.0F, top) * 0.4F;
 		float n = VoxelNoise.fbm3(x * 0.15F, y * 0.15F, z * 0.15F, 911, 3);
 		return d - n * 6.0F;
@@ -53,16 +68,16 @@ public final class HalcyonModel {
 
 		private boolean spike(float cx, float cy, float cz) {
 			for (int i = 0; i < SPIKES.length; i++) {
-				float sx = SPIKES[i][0];
+				float sx = SPIKES[i][0] * S;
 				float side = SPIKES[i][1];
 				float sz = side * HalcyonBody.halfWidth(sx) * 0.74F;
 				float base = HalcyonBody.backTop(sx, sz);
 				if (!Float.isNaN(base)) {
-					float h = SPIKES[i][2];
+					float h = SPIKES[i][2] * S;
 					float t = (cy - base) / h;
 					if (!(t < -0.2F) && !(t > 1.0F)) {
 						float lean = side * 0.4F * t * h;
-						float r = 1.3F * (1.0F - t) + 0.25F;
+						float r = (1.3F * (1.0F - t) + 0.25F) * S;
 						if ((cx - sx) * (cx - sx) + (cz - sz - lean) * (cz - sz - lean) < r * r) {
 							return true;
 						}
@@ -78,9 +93,9 @@ public final class HalcyonModel {
 			float yr = (cy - HalcyonBody.centerY(cx)) / Math.max(hh, 0.1F);
 			float s = HalcyonBody.s(cx);
 			float side = Math.abs(cz) / Math.max(HalcyonBody.halfWidth(cx), 0.1F);
-			if (Math.abs(cx - 17.5F) < 1.1F && Math.abs(yr + 0.12F) < 0.16F && side > 0.8F) {
+			if (Math.abs(cx - 17.5F * S) < 1.1F * S && Math.abs(yr + 0.12F) < 0.16F && side > 0.8F) {
 				return 8;
-			} else if (Math.abs(cx - 17.5F) < 1.8F && Math.abs(yr + 0.12F) < 0.26F && side > 0.82F) {
+			} else if (Math.abs(cx - 17.5F * S) < 1.8F * S && Math.abs(yr + 0.12F) < 0.26F && side > 0.82F) {
 				return 1;
 			} else if (s > 0.74F && Math.abs(yr - (-0.3F + (s - 0.74F) * 0.9F)) < 0.07F && side > 0.6F) {
 				return 9;
@@ -90,7 +105,7 @@ public final class HalcyonModel {
 				} else if (yr < -0.12F) {
 					return 2;
 				} else {
-					float moss = VoxelNoise.fbm2(cx * 0.12F, cz * 0.12F, 77, 3);
+					float moss = VoxelNoise.fbm2(cx * 0.12F / S, cz * 0.12F / S, 77, 3);
 					if (yr > 0.55F && moss > 0.25F) {
 						return 5;
 					} else if (s > 0.8F && yr > 0.2F && VoxelNoise.rand(x, y, z, 5) < 0.12F) {
@@ -117,7 +132,7 @@ public final class HalcyonModel {
 				if (r < 1.5F && yr > -0.1F) {
 					return VoxelNoise.rand(x, y, z, 3) < 0.25F ? 12 : 11;
 				} else {
-					float vein = Math.abs(VoxelNoise.value3(cx * 0.18F, cy * 0.25F, cz * 0.18F, 41));
+					float vein = Math.abs(VoxelNoise.value3(cx * 0.18F / S, cy * 0.25F / S, cz * 0.18F / S, 41));
 					if (r < 13.0F && vein < 0.05F) {
 						return 12;
 					} else {
@@ -143,15 +158,16 @@ public final class HalcyonModel {
 
 		@Override
 		public int material(int x, int y, int z) {
-			float t = -y / 20.0F;
+			// span down -y (the renderer swings it out to her side), chord along x, thin across z
+			float t = -y / (20.0F * S);
 			if (!(t < 0.0F) && !(t > 1.0F)) {
-				float half = 3.2F * (1.0F - t * 0.75F) + (Math.floorMod(-y, 3) == 0 ? 0.6F : 0.0F);
-				float thick = 1.2F * (1.0F - t * 0.5F);
+				float half = (3.2F * (1.0F - t * 0.75F)) * S + (Math.floorMod(-y, 3) == 0 ? 0.6F : 0.0F);
+				float thick = Math.max(0.5F, 1.2F * (1.0F - t * 0.6F) * S * 0.6F);
 				float cx = x + 0.5F;
 				float cz = z + 0.5F;
-				float sweep = t * t * 3.0F;
+				float sweep = t * t * 3.0F * S;
 				if (!(Math.abs(cx + sweep) > half) && !(Math.abs(cz) > thick)) {
-					boolean edge = cx + sweep > half - 1.1F;
+					boolean edge = cx + sweep > half - 1.1F * S;
 					if (edge) {
 						return 10;
 					} else if (cz * this.side > 0.0F) {
@@ -171,9 +187,9 @@ public final class HalcyonModel {
 	static final class FlukeGrid implements VoxelMesh.Grid {
 		@Override
 		public int material(int x, int y, int z) {
-			float cx = x + 0.5F;
-			float cy = y + 0.5F;
-			float cz = z + 0.5F;
+			float cx = (x + 0.5F) / S;
+			float cy = (y + 0.5F) / S;
+			float cz = (z + 0.5F) / S;
 			float az = Math.abs(cz);
 			if (az > 12.5F) {
 				return 0;
