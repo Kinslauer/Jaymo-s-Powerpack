@@ -10533,3 +10533,12 @@ Not tested in game.
 - **The tear in the sky**: from world tier Dread, some nights the sky tears 26 blocks over the land near someone under it: a void rift that drops the hollow (tall void shapes on the enderman's frame, filled with the starfield) every 12 s while fewer than 4 walk below. Hollow strike anything alive, take no fall harm, never go down and leave no body. The tear never closes on its own: it has 160 strength, lost to arrows, shot and blasts and 20 per hollow put down; a bar shows it within 80 blocks. Closing it leaves 60 experience. Test: `/powerdebug xenoform tear`.
 - Classes: `UnseeingMidnight` (new), `Unseeing` (priest), `Blind`; `SkyTear`, `Hollow` (new), `XenoformPower`; client `SkyTearRenderer`, `HollowRenderer` (new), `RiftPortals` (public), `XenoformPowerClient`. Tags: `body/simple`, `jaymoskitchen:no_corpse`. Lang `black-panther-p7.json`.
 - Built; not played.
+
+## 0.29.61 (2026-12-01): Web moves take the special cancel after a parry (#2511)
+
+- **Web Shot** (V held) started right after a parry begins half charged, and the charge bar under its chip shows it.
+- **Big suit**: the ground tear comes in half its wind-up, and so does the Clap.
+- **Tendrils**: a heavy cross with a held chunk starts with the chunk already half hauled back.
+- The waiting riposte is now told to the player's client too (`Tempo.RIPOSTE`), so a move the client draws can start as far along as the server has it.
+- Classes: `Tempo`, `WebPower`, `WebPowerClient`, `WebBrute`, `WebBruteArts`, `WebTendrils`.
+- Built; not played. Left as they are: the Nova (an ultimate with its own film), the leap's charge (a jump, not a blow), and moves that fire at once.
