@@ -25,6 +25,90 @@
     {
       "id": "cubeanimals:cooked_shark_meat",
       "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_carp",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_pike",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_perch",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_zander",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_bream",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_tench",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_catfish",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_chub",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_grayling",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_whitefish",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_burbot",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_pollock",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_sea_bass",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_halibut",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_catshark",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_dogfish",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_cavefish",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_olm",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_ash_molly",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_cinder_pupfish",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_ember_tilapia",
+      "required": false
     }
   ]
 }

@@ -603,7 +603,7 @@ public final class Carry {
 		}
 		if (entity.getType().builtInRegistryHolder().is(CARRYABLE) || entity instanceof Animal animal && animal.isBaby()
 			// ((0.21.7) Andy: "you can pick up live animals, but not all of them like it": any small one, CarryTemper)
-			|| CarryTemper.liftable(entity)) {
+			|| CarryTemper.liftable(entity) || com.jaymospowers.fishing.LiveFish.liftable(entity)) {
 			return true;
 		}
 		return Downed.isDowned(entity) && !(entity instanceof Animal) || bound(entity);
@@ -757,7 +757,11 @@ public final class Carry {
 		if (isCarried(target) || isCarrying(target) || target.isPassenger() || target.isVehicle()) {
 			return InteractionResult.PASS;
 		}
-		if (!(target instanceof SeveredPart) && !snatches(player, target) && liftGap(player, target) > LIFT_GAP) {
+		if (com.jaymospowers.fishing.LiveFish.isFish(target) && !player.getMainHandItem().isEmpty()) {
+			// a fish is grabbed with a bare hand (a bucket, a net or a rod does its own work on it)
+			return InteractionResult.PASS;
+		}
+		if (!(target instanceof SeveredPart) && !snatches(player, target) && liftGap(player, target) > reachOf(target)) {
 			// (0.17.18) too far off to lift: step in close first
 			return InteractionResult.PASS;
 		}
@@ -815,7 +819,7 @@ public final class Carry {
 				continue;
 			}
 			long now = player.level().getGameTime();
-			if (now - lift.last > LIFT_GRACE || !player.isShiftKeyDown() || liftGap(player, target) > LIFT_GAP + LIFT_SLACK) {
+			if (now - lift.last > LIFT_GRACE || !player.isShiftKeyDown() || liftGap(player, target) > reachOf(target) + LIFT_SLACK) {
 				// let go too soon, stood up, or they slipped away: (0.21.39) the bar stays where it got to, for the next hold
 				it.remove();
 				HoldProgress.set(player.getUUID(), liftJob(target), (int) Math.min(liftTicks(target) - 1, lift.last - lift.start));
@@ -839,8 +843,43 @@ public final class Carry {
 	 * for a person (a player, or any living thing but an animal), {@link #LIFT_TICKS} for a small animal.
 	 */
 	static int liftTicks(Entity target) {
+		if (com.jaymospowers.fishing.LiveFish.isFish(target)) {
+			return com.jaymospowers.fishing.LiveFish.GRAB_TICKS;
+		}
 		return target instanceof Player || target instanceof LivingEntity && !(target instanceof Animal) && !(target instanceof SeveredPart)
 			? PERSON_LIFT_TICKS : LIFT_TICKS;
+	}
+
+	/** The most open air between you and {@code target} for a lift to start: a fish is grabbed from the bank. */
+	private static double reachOf(Entity target) {
+		return com.jaymospowers.fishing.LiveFish.isFish(target) ? com.jaymospowers.fishing.LiveFish.GRAB_GAP : LIFT_GAP;
+	}
+
+	/** Whether {@code player} has their arms free to take something up. */
+	public static boolean armsFree(ServerPlayer player) {
+		return !isCarrying(player) && !isCarried(player) && !Downed.isDowned(player) && !KitchenCompat.isCarryingCorpse(player)
+			&& !CarryOnCompat.isCarrying(player) && !player.isPassenger() && !player.isSleeping() && !player.isSpectator();
+	}
+
+	/** {@code player} takes up {@code target}, which is theirs to take (a fish held up out of the pack), if their arms are free. */
+	public static void takeUp(ServerPlayer player, Entity target) {
+		if (armsFree(player)) {
+			pickUp(player, target);
+		}
+	}
+
+	/** What {@code player} has in their arms (or drags), if anything. */
+	public static @Nullable Entity inArms(ServerPlayer player) {
+		Entry entry = CARRIES.get(player.getUUID());
+		return entry == null ? null : entry.carried;
+	}
+
+	/** {@code player} puts down what they carry where they stand, no push. */
+	public static void putBack(ServerPlayer player) {
+		Entry entry = CARRIES.get(player.getUUID());
+		if (entry != null) {
+			end(player, entry, Let.SET_DOWN);
+		}
 	}
 
 	/** The lift done: {@code player} takes {@code target} up, if both are still free to. */
@@ -1130,9 +1169,9 @@ public final class Carry {
 		boolean light = GravityWeight.lightens(carrier);
 		boolean block = CarryBlock.is(target);
 		boolean part = target instanceof SeveredPart;
-		boolean overhead = light && !block && !part && GravityWeight.overhead(target);
+		boolean overhead = light && !block && !part && !com.jaymospowers.fishing.LiveFish.isFish(target) && GravityWeight.overhead(target);
 		// a web slinger holds whoever it is at its side the whole way, swinging or not (see webHold)
-		int hold = part ? PART : block ? BLOCK : overhead ? OVERHEAD : Powers.of(carrier) == WebPower.INSTANCE ? SHOULDER
+		int hold = part ? PART : block ? BLOCK : com.jaymospowers.fishing.LiveFish.isFish(target) ? BRIDAL : overhead ? OVERHEAD : Powers.of(carrier) == WebPower.INSTANCE ? SHOULDER
 			: carrier.getRandom().nextInt(flying ? FLIGHT_HOLDS : FOOT_HOLDS);
 		boolean outside = !block && !canBeCarried(target) && !willing(carrier, target);
 		Entry entry = new Entry(carrier.getUUID(), target, hold, flying, carrier.position(), outside && !windCarries(carrier, target) && !webCarries(carrier, target),
@@ -1154,7 +1193,8 @@ public final class Carry {
 			mob.setTarget(null);
 		}
 		carrier.sendOverlayMessage(Component.translatable(part ? "message.jaymospowers.carry.part" : block ? (CarryBlock.holdsContents(target) ? "message.jaymospowers.carry.container" : "message.jaymospowers.carry.block")
-			: overhead ? "message.jaymospowers.carry.lifting" : keptSafe(target) ? "message.jaymospowers.carry.carrying_person" : "message.jaymospowers.carry.carrying")
+			: overhead ? "message.jaymospowers.carry.lifting" : keptSafe(target) ? "message.jaymospowers.carry.carrying_person"
+			: com.jaymospowers.fishing.LiveFish.isFish(target) ? "message.jaymospowers.carry.carrying_fish" : "message.jaymospowers.carry.carrying")
 			.withStyle(ChatFormatting.GRAY));
 		AttributeInstance speed = carrier.getAttribute(Attributes.MOVEMENT_SPEED);
 		// a Gravity user feels no weight at all, and a head or a limb weighs nothing much
@@ -1547,6 +1587,9 @@ public final class Carry {
 			carried.setPos(at.x, at.y, at.z);
 			carried.setDeltaMovement(velocity);
 			carried.syncVelocity = true;
+			if (com.jaymospowers.fishing.LiveFish.isFish(carried)) {
+				com.jaymospowers.fishing.LiveFish.letGo(carrier, carried, how == Let.THROW, how == Let.DROP);
+			}
 		}
 		if (how == Let.THROW && entry.hold == OVERHEAD) {
 			// a heave: a heavy grunt of a swing, and the weight coming back as it leaves your hands
@@ -1726,6 +1769,13 @@ public final class Carry {
 			if (carried instanceof Mob mob) {
 				mob.getNavigation().stop();
 			}
+		}
+		// a live fish is kept breathing a while, always held up the one way
+		if (com.jaymospowers.fishing.LiveFish.isFish(carried)) {
+			if (com.jaymospowers.fishing.LiveFish.held(carrier, carried)) {
+				end(carrier, entry, Let.SET_DOWN);
+			}
+			return;
 		}
 		// take off and every hold is open (a new roll); land with a flight-only hold and it shifts to one for walking
 		boolean flying = flying(carrier);

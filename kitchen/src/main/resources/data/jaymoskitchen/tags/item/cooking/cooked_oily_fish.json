@@ -5,6 +5,30 @@
     {
       "id": "jaymospowers:cooked_tuna_steak",
       "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_eel",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_trout",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_char",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_mackerel",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_herring",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cooked_swordfish",
+      "required": false
     }
   ]
 }
