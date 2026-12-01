@@ -50,6 +50,10 @@ public class ThrownWeapon extends AbstractArrow implements ItemSupplier {
 	private int flown;
 	/** A weapon that lies where it fell for good: no despawn timer (a storm hammer a Wind user will call back). */
 	private boolean lasting;
+	/** A glancing throw (a twin baton, {@link TwinBatons}): how many more foes it goes on to, how far it looks for the next, and who it has struck. */
+	private int ricochets;
+	private double ricochetRange;
+	private final java.util.Set<Integer> struckIds = new java.util.HashSet<>();
 
 	public ThrownWeapon(EntityType<? extends ThrownWeapon> type, Level level) {
 		super(type, level);
@@ -96,6 +100,17 @@ public class ThrownWeapon extends AbstractArrow implements ItemSupplier {
 		this.comesBack = comesBack || returning(this.getItem());
 	}
 
+	/** After each foe it strikes, it glances on to the next one its thrower is fighting, {@code hits} more times, looking {@code range} blocks for them. */
+	public void ricochet(int hits, double range) {
+		this.ricochets = hits;
+		this.ricochetRange = range;
+	}
+
+	/** The pair's second baton, thrown ({@link TwinBatons#throwOne}): a copy nobody picks up, that goes home to the free hand. */
+	private boolean baton() {
+		return this.pickup == AbstractArrow.Pickup.DISALLOWED && TwinBatons.is(this.getPickupItemStackOrigin());
+	}
+
 	/** A blade that comes back: once it has struck, stuck or flown its length it turns and flies home through anything. True when it was caught (and is gone). */
 	private boolean flyHome() {
 		this.flown++;
@@ -103,6 +118,12 @@ public class ThrownWeapon extends AbstractArrow implements ItemSupplier {
 			return false;
 		}
 		if (!(this.getOwner() instanceof Player owner) || !owner.isAlive() || owner.isSpectator() || owner.level() != this.level()) {
+			if (this.baton()) {
+				// (a baton's copy has nothing to lie for: the pair is whole again in its owner's hand)
+				TwinBatons.home(this.getOwner() instanceof Player gone ? gone : null);
+				this.discard();
+				return true;
+			}
 			// nobody to fly to: it falls and lies like any other
 			this.comesBack = false;
 			this.setNoPhysics(false);
@@ -121,6 +142,9 @@ public class ThrownWeapon extends AbstractArrow implements ItemSupplier {
 				}
 			}
 			this.playSound(SoundEvents.TRIDENT_RETURN, 0.8F, 1.3F);
+			if (this.baton()) {
+				TwinBatons.home(owner);
+			}
 			this.discard();
 			return true;
 		}
@@ -159,6 +183,12 @@ public class ThrownWeapon extends AbstractArrow implements ItemSupplier {
 			com.jaymospowers.gear.SeekingChip.steer(this);
 		}
 		super.tick();
+	}
+
+	@Override
+	protected boolean canHitEntity(Entity entity) {
+		// (a glancing throw doesn't strike the same one twice)
+		return super.canHitEntity(entity) && !this.struckIds.contains(entity.getId());
 	}
 
 	@Override
@@ -211,10 +241,33 @@ public class ThrownWeapon extends AbstractArrow implements ItemSupplier {
 			this.discard();
 			return;
 		}
+		if (hurt && this.glance(entity)) {
+			return;
+		}
 		if (entity.projectileReceivesSideEffectsOnHit(hurt)) {
 			this.playSound(SoundEvents.TRIDENT_HIT, 0.8F, 1.2F);
 			this.deflect(ProjectileDeflection.REVERSE, entity, this.owner, false, new Vec3(0.02, 0.2, 0.02));
 		}
+	}
+
+	/** A glancing throw goes on from {@code struck} to the next foe: true if it did. */
+	private boolean glance(Entity struck) {
+		this.struckIds.add(struck.getId());
+		if (this.ricochets <= 0 || !(this.getOwner() instanceof Player owner) || this.level().isClientSide()) {
+			return false;
+		}
+		LivingEntity next = TwinBatons.nextFoe(this, owner, this.struckIds, this.ricochetRange);
+		if (next == null) {
+			return false;
+		}
+		this.ricochets--;
+		this.dealtDamage = false;
+		this.flown = 0;
+		double speed = Math.max(this.getDeltaMovement().length(), 1.2);
+		this.setDeltaMovement(next.getBoundingBox().getCenter().subtract(this.position()).normalize().scale(speed));
+		this.needsSync = true;
+		this.playSound(SoundEvents.SHIELD_BLOCK.value(), 0.7F, 1.6F);
+		return true;
 	}
 
 	/** It never despawns: it lies where it fell until someone picks it up or calls it home. */

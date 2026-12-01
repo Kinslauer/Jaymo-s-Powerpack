@@ -127,7 +127,7 @@ public final class ZFighterHands {
 			}
 		} else if (live.barrageFrom >= 0) {
 			long held = player.level().getGameTime() - live.barrageFrom;
-			pose = held < 5 ? NONE : held < ZFighterKi.BARRAGE_WINDUP ? PALMS : VOLLEY;
+			pose = held < 5 ? NONE : held < ZFighterKi.barrageWindup(player) ? PALMS : VOLLEY;
 		}
 		pose(player, pose);
 	}

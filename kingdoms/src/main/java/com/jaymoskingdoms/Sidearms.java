@@ -481,6 +481,7 @@ public final class Sidearms {
 						}
 					}
 					show(mob);
+					Holsters.working(mob);
 				}
 			}
 		}

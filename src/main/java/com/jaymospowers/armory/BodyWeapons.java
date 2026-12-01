@@ -301,6 +301,24 @@ public final class BodyWeapons {
 		return kind.homes[0];
 	}
 
+	/**
+	 * Hangs {@code stack} in the first free home of its kind in {@code homes} (one item per {@link Home}, in that order), for
+	 * an NPC's holstered hand ({@link NpcHolster}); the home it took, or null when its kind has none free (or isn't carried).
+	 */
+	public static @Nullable Home place(List<ItemStack> homes, ItemStack stack) {
+		Kind kind = kind(stack);
+		if (kind == null || homes.size() < Home.values().length) {
+			return null;
+		}
+		for (Home home : kind.homes) {
+			if (homes.get(home.ordinal()).isEmpty()) {
+				homes.set(home.ordinal(), stack.copyWithCount(1));
+				return home;
+			}
+		}
+		return null;
+	}
+
 	/** Whether {@code stack} is a weapon or tool the body carries (what the Baubles back slot takes). */
 	public static boolean carriedOnBody(ItemStack stack) {
 		return kind(stack) != null;

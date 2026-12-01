@@ -1,0 +1,105 @@
+{
+  "version": 3,
+  "name": "baton_zip",
+  "author": "Black Panther Mod (CC0), renamed for Jaymo's Powers",
+  "description": "Twin batons: the cable fired at a high point and the pull up to it.",
+  "emote": {
+    "beginTick": 0,
+    "endTick": 24,
+    "stopTick": 30,
+    "isLoop": false,
+    "returnTick": 0,
+    "degrees": true,
+    "easeBeforeKeyframe": true,
+    "moves": [
+      {
+        "tick": 0,
+        "easing": "easeOutCubic",
+        "body": {
+          "pitch": -5
+        },
+        "rightArm": {
+          "pitch": -70,
+          "yaw": 10
+        },
+        "leftArm": {
+          "pitch": -40,
+          "roll": -10
+        }
+      },
+      {
+        "tick": 2,
+        "easing": "easeOutBack",
+        "body": {
+          "pitch": -12
+        },
+        "rightArm": {
+          "pitch": -150,
+          "yaw": 0,
+          "roll": 5
+        },
+        "leftArm": {
+          "pitch": -60,
+          "roll": -15
+        }
+      },
+      {
+        "tick": 5,
+        "easing": "easeInOutSine",
+        "body": {
+          "pitch": -35
+        },
+        "rightArm": {
+          "pitch": -165,
+          "roll": 8
+        },
+        "leftArm": {
+          "pitch": -160,
+          "roll": -12
+        },
+        "rightLeg": {
+          "pitch": -55
+        },
+        "leftLeg": {
+          "pitch": -35
+        }
+      },
+      {
+        "tick": 14,
+        "easing": "easeInOutSine",
+        "body": {
+          "pitch": -38,
+          "roll": 4
+        },
+        "rightLeg": {
+          "pitch": -50
+        },
+        "leftLeg": {
+          "pitch": -40
+        }
+      },
+      {
+        "tick": 24,
+        "easing": "easeInOutSine",
+        "body": {
+          "pitch": -35,
+          "roll": -3
+        },
+        "rightArm": {
+          "pitch": -165,
+          "roll": 8
+        },
+        "leftArm": {
+          "pitch": -160,
+          "roll": -12
+        },
+        "rightLeg": {
+          "pitch": -55
+        },
+        "leftLeg": {
+          "pitch": -35
+        }
+      }
+    ]
+  }
+}

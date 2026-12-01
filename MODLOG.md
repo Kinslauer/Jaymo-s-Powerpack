@@ -10447,3 +10447,65 @@ Not tested in game.
 
 - The stamina bar's UI tip calls the Weapon Forms slots the forms loadout (once the Five-Art Belt), Andy's new name for them.
 - Built; not played.
+
+## 0.29.52 (2026-12-01): Hunter's Road 8 (gear): the hunter's armour sets (#2499)
+
+- **Hunter's leathers** (light, 4 pieces): each piece worn quickens the step and cuts how far mobs notice you. Chosen from quiet, quick, dodge: quick and quiet.
+- **The alchemist's coat** (4 pieces): each piece worn gives more room for toxin before harm, quicker drinking of hunter's brews and the flask, and longer brews (monster brews' ten minutes too); every second piece makes a bottle of spirit refill one more slot.
+- **Hunter's mail** (heavy, 4 pieces): each piece worn is faster than other heavy armour, hits monsters (Kingdoms' monster kinds, not people) harder, and outlines monsters under half health for the wearer alone, from further off with more pieces. Forged at the Smithing Anvil from iron ingots (no grid recipe).
+- The leathers and the coat are sold by tailors (Kingdoms).
+- Classes: `armory/hunters/HunterSet`, `HuntersGear`; client `MailMarkClient`. Hooks: `Toxicity.ROOM`, `Draughts#drink`, `Refills#refill`, `DraughtItem` and `HuntersFlask` use time, `ArmourEase#noticed`, `AlchemyPicks#incoming`.
+- Built; not played.
+
+## 0.29.53 (2026-12-01): Z Fighter techniques take the special cancel after a parry (#2501)
+
+- **Parries count**: a parry with the Z Fighter guard (right click held, bare-handed) now readies the riposte too: the next blow winds up in 3 ticks, or a technique started now keeps half its wind-up.
+- **Charged techniques** (sneak + V: Ki Wave, Ki Bomb, Drill Beam, Triangle Cannon, Nova Sphere, Self-Destruct, Eye Beams, Great Breath, Twin Discs, Ring Beam, Purging Beam and made techniques) start half gathered.
+- **Ki Barrage** (V held) comes in 20 ticks instead of 40; a tap is still a Ki Blast. **Ki Disc** (G) starts half formed.
+- Classes: `ZFighterGuard`, `ZFighterKi`, `ZFighterDisc`.
+- Built; not played. Quick techniques that fire at once (Rising Dome, Afterimage, rushes, grab) have no wind-up to shorten.
+
+## 0.29.54 (2026-12-01): Black Panther p6 - the red rival and the hive boss (#2500)
+
+- **The red one hunts the black** (`WebRedHunt`): a red-strain hunter now goes for whoever carries the black symbiote first, nearest first. It drops any other prey when a black carrier comes within its 500-block range.
+- **The Red Risen** (`WebHiveBoss`): every symbiote hive carries the red strain asleep in its heart. It wakes once the hive holds 60 blocks of Living Stone, or as soon as a black-symbiote carrier comes within 32 blocks of the heart. It rises as a raider's body in the red one's slender shape (1.5x size), with 380 health and a boss bar.
+  - It hunts black carriers from up to 96 blocks off its heart. Otherwise it fights players near the hive and stays within 32 blocks of the heart.
+  - **Readable windups**: it has no plain swings. Every move is drawn back for 0.8 s first, with the landing marked on the ground (a sigil, a line, a ring) and a rising snarl:
+    - the **slam** (14 damage within 3.5 blocks)
+    - the **lunge** (a 10-block run, 11 damage to everyone in its path)
+    - the **lash** (8 damage in a 5-block ring, throws people back)
+  - **Punishable staggers**: a slam or lunge that catches nobody, a heavy blow (8+) during the windup, or the white strain's pale Burst leaves it reeling for 2.5 s. While reeling it stands still and takes 1.5x damage.
+  - **Frenzy** below half health: 35% faster, moves come twice as often, and 60% of moves chain straight into the next. The windup stays 0.8 s.
+  - **Goes down, not dies**: downed, the red one falls out of the body and pools as Red Ooze at its feet (a web slinger can take the red strain up from it). That hive never raises another.
+- Op test command: `/powerdebug xenoform hiveboss` roots a hive 12 blocks ahead with its red one already risen.
+- Built; not played. No new art: the body is a vindicator drawn in the red strain's existing slender shape. Not checked in game: the slender body at 1.5x, the windup marks' readability, and whether Kingdoms touches the vindicator.
+
+## 0.29.55 (2026-12-01): Black Panther r5 - twin batons and their moves (#2502)
+
+- **Twin Batons** (`TwinBatons`, Armory tab; two stripped dark oak logs, two leather and an iron chain): one item is the pair. Held in the main hand with the other hand free, the second baton is drawn in the free hand, in third person and first person. Nothing is put in the off hand, so it can't be dropped or copied. With anything in the off hand they fight as one plain club.
+  - **The string** (attack, at 85% swing or more, each blow within 1.5 s of the last): a jab, then a hook under the ribs (the foe is slowed and weakened for 2 s), then a spinning jump kick that also strikes every foe within 2.6 blocks (5 damage, shoved back).
+  - **The throw** (hold drop, the same charged throw as any weapon, no Thrower perk needed): one baton flies out, glances on to up to 3 more foes within 8 blocks (5 damage each at full charge), and comes home to the free hand. The one in flight is a copy nobody can pick up; the free hand shows empty until it's back.
+  - **Trip and vault** (use, aimed at a foe within 8 blocks): the cable sweeps their legs (a humanoid may go down on its back; otherwise it's slowed hard), pulls you up and over, and both batons strike as you pass (6 damage). No fall damage from it. 3 s cooldown.
+  - **The cable** (use, looking 10 degrees or more above level at a block within 18): it fires and hauls you up to the point. 2 s cooldown.
+  - **The wheel** (sneak and use): the batons linked and whirled overhead. Shots coming at you while it turns are sent back (they become yours), and the sweep strikes every foe within 4.5 blocks (4 damage) and trips them. 4 s cooldown.
+  - Use aimed at nothing a move fits still raises the guard.
+- **The moves' clips** (E4): the 8 baton clips from the Black Panther Mod (CC0) play through the Player Animation Library on everyone's screen (`CoreMotionPal`, new group "baton"). Only the clips these moves need were ported this patch; see the PR for the check against our own poses.
+- Model and texture: the mod's CC0 club model and texture, unchanged (dark steel and silver, no Marvel colours).
+- Built; not played.
+
+## 0.29.56 (2026-12-01): Ki Blasts burst on impact, Super ones tear the ground (#2504)
+
+- **Burst on impact**: a Ki Blast (G, or a tap of V) and every barrage bolt explode where they land, on a body or a block. Whoever else stands near takes half the blow, less further out. Out of form the burst shakes but breaks nothing.
+- **Super tears the ground**: from Super on, the burst breaks blocks (if mob griefing allows), bigger the higher your Ki Power, from power 1.5 up to 4 (a TNT's). Barrage bolts burst at half that.
+- **Trained Ki Power throws them faster** (like Vegeta): at the stat's cap the blast's cooldown is 60% shorter, bolts fly 60% faster, the barrage starts in 1 s instead of 2, and from half the cap on the barrage fires a bolt every tick instead of every other.
+- Classes: `ZFighterKi` (`arm`, `detonate`, `spec`), `ZFighterHands`, `ZFighterPower`; lang `zfighter.json`.
+- Built; not played.
+
+## 0.29.57 (2026-12-01): NPCs holster their weapons while calm and draw them when roused (#2505)
+
+- **Holstered while calm**: any armed mob drawn as a humanoid (guards, raiders, villagers and folk with weapons, skeletons, zombies, piglins, drowned) carries its weapon at its home on the body when it has nobody to fight: a blade at the hip, a bow, gun or trident on the back, a pistol on the chest, an off-hand shield on the back over them. Its hands are drawn empty.
+- **Drawn when roused**: the moment it has a target (goal or brain), turns aggressive, or gives or takes a blow, the weapon arm reaches for it (far hip, near hip, chest, or over the shoulder) and sweeps it out, with the ring of steel for a blade or axe and the equip sound for the rest. A swing cuts the draw short.
+- **Put away again** after 6 s with nobody to fight, with the tool belt's leather sound: the arm takes it back to its home and lets go.
+- Look only: the weapon stays in the hand on the server, so AI goals, brains and other mods still see it. Tools are never holstered, nor polearms (guards already hold those at attention and level them when roused), nor the axe of a working folk (tag `jaymospowers.working_hands`, from Jaymo's Kingdoms). Illagers keep theirs in hand (their bodies aren't humanoid models).
+- `armory/NpcHolster` (synced, saved `npc_holstered`), `mixin/NpcHolsterMobMixin`, `client/armory/NpcHolsterClient`, `client/mixin/NpcHolster{Renderer,Layers,ModelFeatureRenderer}Mixin`; `BodyWeapons.place`, `BodyWeaponsLayer.show`.
+- Built; not played.
