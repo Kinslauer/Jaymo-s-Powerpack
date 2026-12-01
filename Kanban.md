@@ -29,7 +29,6 @@ kanban-plugin: board
 
 ## In review
 
-- [ ] [[Agents/right-click-pickup-setting|right-click-pickup-setting]] · 💻 Odysseus · #2449 · in-review
 
 
 ## Needs Andy
