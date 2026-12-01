@@ -35,25 +35,37 @@ import org.jspecify.annotations.Nullable;
  * someone timid but they were all doing it". Not everyone runs ({@link #standsFirm}): whoever keeps a post or is already
  * in a fight ({@link BlastFright#standsGround}), and the people of a camp (barbarians, orcs, goblins, pirates), who
  * aren't village folk, unless they're timid. Nor does anyone take fright at their own side's people.
+ * <p>Andy (2026-12-01), a village burning with skeletons in it and nobody hurrying: "these NPCS need to act primarily out
+ * of self preservation, or their family if they have one". The frightened sprint ({@link Emergencies#hurry}); fright
+ * spreads, so whoever sees a neighbour within {@link #SPREAD} run from something runs from it too (once removed: word
+ * heard second-hand isn't passed on again); and a parent with their own child near goes for that child first, always,
+ * before running ({@link #ownChild}).
  */
 public final class Frights {
 	/** How often villagers look about them (ticks); how close a monster frightens them; how close to a seat they're watched. */
 	static final int EVERY = 10;
-	static final double FRIGHT = 12.0, WATCHED = 96.0;
+	static final double FRIGHT = 16.0, WATCHED = 96.0;
+	/** How near a neighbour running scared must be (and in sight) for the fright to pass on; how near one's own child must be to go for it. */
+	static final double SPREAD = 10.0, OWN_CHILD = 24.0;
 	/** How far they run; how near home must be to run there; how long they keep hiding (ticks). */
 	static final int RUN = 14, HOME_NEAR = 40;
 	static final long HIDE_TICKS = 200L;
 	/** The share of grown villagers who take a child along, and their pace; the pace of one only going in out of the night. */
-	static final float TAKE_CHILD = 0.35F, SPEED = 0.75F, WALK = 0.5F;
+	static final float TAKE_CHILD = 0.35F, SPEED = 0.85F, WALK = 0.5F;
 
 	/**
 	 * Where it runs, with which child, until when, and at what pace. {@code cover}: it's only going in out of the rain or
 	 * the night ({@link #cover}), not frightened: Jade says it's going home or sheltering, and a monster that turns up
-	 * frightens it at once.
+	 * frightens it at once. {@code from}: what it's running from (null if nowhere in particular), and {@code heard}: it only
+	 * caught the fright from a neighbour, so doesn't pass it on.
 	 */
-	private record Fright(BlockPos to, @Nullable UUID child, long until, boolean cover, float speed) {
+	private record Fright(BlockPos to, @Nullable UUID child, long until, boolean cover, float speed, @Nullable Vec3 from, boolean heard) {
 		Fright(BlockPos to, @Nullable UUID child, long until) {
-			this(to, child, until, false, SPEED);
+			this(to, child, until, false, SPEED, null, false);
+		}
+
+		Fright(BlockPos to, @Nullable UUID child, long until, Vec3 from) {
+			this(to, child, until, false, SPEED, from, false);
 		}
 	}
 
@@ -108,8 +120,14 @@ public final class Frights {
 						Oddities.cry(level, v, monster, f);
 					}
 					// (one only going in out of the night takes fright at once, and runs from it, not on to where it was going)
-					if (fright == null || fright.cover() || fright.until() - now < HIDE_TICKS / 2) {
-						fright = frighten(level, v, monster, now);
+					if (fright == null || fright.cover() || fright.heard() || fright.until() - now < HIDE_TICKS / 2) {
+						fright = frighten(level, v, monster.position(), now, false);
+					}
+				} else if (fright == null || fright.cover()) {
+					// a neighbour running from something: run from it too
+					Vec3 from = caught(level, v);
+					if (from != null) {
+						fright = frighten(level, v, from, now, true);
 					}
 				}
 				if (fright != null) {
@@ -117,6 +135,17 @@ public final class Frights {
 				}
 			}
 		}
+	}
+
+	/** What a neighbour of {@code v}'s within {@link #SPREAD}, in sight, is running from (not word they only heard); null if none is. */
+	private static @Nullable Vec3 caught(ServerLevel level, Villager v) {
+		for (Villager n : level.getEntitiesOfClass(Villager.class, v.getBoundingBox().inflate(SPREAD), n -> n != v && n.isAlive())) {
+			Fright f = FRIGHTS.get(n.getUUID());
+			if (f != null && !f.cover() && !f.heard() && f.from() != null && n.distanceToSqr(v) < SPREAD * SPREAD && v.hasLineOfSight(n)) {
+				return f.from();
+			}
+		}
+		return null;
 	}
 
 	/** {@code v} doesn't run from monsters: it keeps a post or is fighting, or it's one of a camp's people and not timid. */
@@ -165,7 +194,7 @@ public final class Frights {
 		return v instanceof Worker a && m instanceof Worker b && a.factionId() >= 0 && a.factionId() == b.factionId() || CampBeasts.spares(v, m);
 	}
 
-	private static boolean frightful(Mob m) {
+	static boolean frightful(Mob m) {
 		if (m instanceof Folk folk) {
 			return Assault.attacker(folk) || folk.role() == Folk.BARBARIAN || folk.role() == Folk.CHIEF || Orcs.isOrc(folk);
 		}
@@ -184,7 +213,7 @@ public final class Frights {
 		if (!scared(v.getUUID())) {
 			level.playSound(null, v.blockPosition(), SoundEvents.VILLAGER_HURT, SoundSource.NEUTRAL, 0.6F, 1.3F);
 		}
-		Fright fright = new Fright(away(level, v, at), null, now + HIDE_TICKS);
+		Fright fright = new Fright(away(level, v, at), null, now + HIDE_TICKS, at);
 		FRIGHTS.put(v.getUUID(), fright);
 		flee(level, v, fright);
 	}
@@ -208,7 +237,7 @@ public final class Frights {
 				level.playSound(null, v.blockPosition(), SoundEvents.VILLAGER_HURT, SoundSource.NEUTRAL, 0.6F, 1.3F);
 			}
 			Fright fright = new Fright(away(level, v, at), had != null ? had.child() : null,
-				Math.max(had != null ? had.until() : 0L, now + Temperaments.hideTicks(v, HIDE_TICKS)));
+				Math.max(had != null ? had.until() : 0L, now + Temperaments.hideTicks(v, HIDE_TICKS)), at);
 			FRIGHTS.put(v.getUUID(), fright);
 			flee(level, v, fright);
 		}
@@ -252,38 +281,73 @@ public final class Frights {
 		if (had != null && (!had.cover() || had.until() >= until)) {
 			return;
 		}
-		Fright fright = new Fright(had != null ? had.to() : to, had != null ? had.child() : null, until, true, hurry ? SPEED : WALK);
+		Fright fright = new Fright(had != null ? had.to() : to, had != null ? had.child() : null, until, true, hurry ? SPEED : WALK, null, false);
 		FRIGHTS.put(v.getUUID(), fright);
 		flee(level, v, fright);
 	}
 
-	/** It takes fright: where it'll run (home if that's near and not toward the monster, else away), and with which child. */
-	private static Fright frighten(ServerLevel level, Villager v, LivingEntity monster, long now) {
-		BlockPos to = away(level, v, monster.position());
+	/**
+	 * It takes fright from something at {@code from}: where it'll run (home if that's near and not toward it, else away),
+	 * and with which child: its own if one is near (always), else now and then the nearest. {@code heard}: it caught the
+	 * fright from a neighbour.
+	 */
+	private static Fright frighten(ServerLevel level, Villager v, Vec3 from, long now, boolean heard) {
+		BlockPos to = away(level, v, from);
+		BlockPos danger = BlockPos.containing(from);
 		Optional<GlobalPos> home = v.getBrain().getMemoryInternal(MemoryModuleType.HOME);
 		if (home == null) {
 			home = Optional.empty();
 		}
 		if (home.isPresent() && home.get().dimension() == level.dimension() && home.get().pos().closerThan(v.blockPosition(), HOME_NEAR)
-			&& home.get().pos().distSqr(monster.blockPosition()) > v.blockPosition().distSqr(monster.blockPosition())) {
+			&& home.get().pos().distSqr(danger) > v.blockPosition().distSqr(danger)) {
 			to = home.get().pos();
 		}
 		UUID child = null;
-		if (!v.isBaby() && level.getRandom().nextFloat() < TAKE_CHILD) {
-			Villager c = level.getEntitiesOfClass(Villager.class, v.getBoundingBox().inflate(FRIGHT), x -> x.isAlive() && x.isBaby()).stream()
-				.min((a, b) -> Double.compare(a.distanceToSqr(v), b.distanceToSqr(v))).orElse(null);
-			child = c == null ? null : c.getUUID();
+		if (!v.isBaby()) {
+			Villager own = ownChild(level, v);
+			if (own != null) {
+				child = own.getUUID();
+			} else if (level.getRandom().nextFloat() < TAKE_CHILD) {
+				Villager c = level.getEntitiesOfClass(Villager.class, v.getBoundingBox().inflate(FRIGHT), x -> x.isAlive() && x.isBaby()).stream()
+					.min((a, b) -> Double.compare(a.distanceToSqr(v), b.distanceToSqr(v))).orElse(null);
+				child = c == null ? null : c.getUUID();
+			}
 		}
 		if (!scared(v.getUUID())) {
 			level.playSound(null, v.blockPosition(), SoundEvents.VILLAGER_HURT, SoundSource.NEUTRAL, 0.6F, 1.3F);
 		}
-		Fright fright = new Fright(to, child, now + Temperaments.hideTicks(v, HIDE_TICKS));
+		Fright fright = new Fright(to, child, now + Temperaments.hideTicks(v, HIDE_TICKS), false, SPEED, from, heard);
 		FRIGHTS.put(v.getUUID(), fright);
 		return fright;
 	}
 
+	/** {@code v}'s own child (MCA's family tree) within {@link #OWN_CHILD}, the nearest; null if none (or without MCA). */
+	static @Nullable Villager ownChild(ServerLevel level, Villager v) {
+		if (v.isBaby()) {
+			return null;
+		}
+		UUID id = v.getUUID();
+		Villager best = null;
+		double bestD = OWN_CHILD * OWN_CHILD;
+		for (Villager c : level.getEntitiesOfClass(Villager.class, v.getBoundingBox().inflate(OWN_CHILD), x -> x.isAlive() && x.isBaby() && !Downed.isDowned(x))) {
+			double d = c.distanceToSqr(v);
+			if (d < bestD && McaCompat.parents(c).contains(id)) {
+				bestD = d;
+				best = c;
+			}
+		}
+		return best;
+	}
+
 	private static void flee(ServerLevel level, Villager v, Fright fright) {
+		if (!fright.cover()) {
+			// running for its life: it sprints (and so does the child it takes)
+			Emergencies.hurry(v);
+		}
 		if (fright.child() != null && level.getEntity(fright.child()) instanceof Villager c && c.isAlive()) {
+			if (!fright.cover()) {
+				Emergencies.hurry(c);
+			}
 			if (v.distanceToSqr(c) > 4.0) {
 				BehaviorUtils.setWalkAndLookTargetMemories(v, new EntityTracker(c, false), fright.speed(), 1);
 				return;

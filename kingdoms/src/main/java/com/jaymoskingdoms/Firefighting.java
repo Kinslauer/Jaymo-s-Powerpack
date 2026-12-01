@@ -61,6 +61,10 @@ import org.jspecify.annotations.Nullable;
  * children away from it. With {@link #LINE_MIN} or more at one fire and water within {@link #LINE_WATER}, the ones past
  * the front {@link #FRONT} form a bucket line from the water: each pass runs down the line hand to hand and the front
  * one throws it. Anyone already running from a monster or a twister ({@link Frights}) leaves the fire to the others.
+ * <p>
+ * Andy (2026-12-01): "these NPCS need to act primarily out of self preservation, or their family if they have one". A
+ * parent with their own child near gets that child away first, whatever their nature ({@link Frights#ownChild}); and
+ * everyone answering a fire, to fight it or to get away from it, sprints ({@link Emergencies#hurry}).
  */
 public final class Firefighting {
 	/** Villagers and folk this close to a fire answer it; a fire this close to a settlement's seat is watched. */
@@ -79,7 +83,7 @@ public final class Firefighting {
 	static final float WILDFIRE_FIGHT = 0.8F;
 	static final long CHOICE_TICKS = 600L;
 	/** How fast they go: villagers fighting or fleeing, and folk. */
-	static final float VILLAGER_SPEED = 0.7F;
+	static final float VILLAGER_SPEED = 0.85F;
 	static final double FOLK_SPEED = 1.15;
 	/** How fast golems go to a fire. */
 	static final double GOLEM_SPEED = 1.0;
@@ -223,6 +227,7 @@ public final class Firefighting {
 						return;
 					}
 					BehaviorUtils.setWalkAndLookTargetMemories(v, beside(v, fire), VILLAGER_SPEED, 0);
+					Emergencies.hurry(v);
 				}
 				case GUARD -> guard(level, v, fire);
 				default -> run(level, v, fire);
@@ -287,6 +292,10 @@ public final class Firefighting {
 	 * the guards always fight, the timid take a child away if one's near, and of the rest only a few do.
 	 */
 	private static Answer choose(ServerLevel level, Villager v) {
+		if (!BlastFright.standsGround(v) && Frights.ownChild(level, v) != null) {
+			// their own child comes first, even for the brave (a guard keeps their post)
+			return Answer.GUARD;
+		}
 		if (Temperaments.fearless(v) || BlastFright.standsGround(v)) {
 			return Answer.FIGHT;
 		}
@@ -308,12 +317,18 @@ public final class Firefighting {
 		if (choice.answer() == Answer.FIGHT) {
 			Undertakers.calledAway(level, v);
 			BehaviorUtils.setWalkAndLookTargetMemories(v, to, speed, 0);
+			Emergencies.hurry(v);
 		} else if (choice.answer() == Answer.GUARD) {
 			guard(level, v, fire);
 		}
 	}
 
+	/** The child {@code v} looks after: its own if one is near ({@link Frights#ownChild}), else the nearest. */
 	private static @Nullable Villager child(ServerLevel level, Villager v) {
+		Villager own = Frights.ownChild(level, v);
+		if (own != null) {
+			return own;
+		}
 		Villager best = null;
 		double bestD = REACH * REACH;
 		for (Villager c : level.getEntitiesOfClass(Villager.class, v.getBoundingBox().inflate(REACH), x -> x.isAlive() && x.isBaby())) {
@@ -347,10 +362,12 @@ public final class Firefighting {
 			run(level, v, fire);
 			return;
 		}
+		Emergencies.hurry(v);
 		if (v.distanceToSqr(c) > 4.0) {
 			BehaviorUtils.setWalkAndLookTargetMemories(v, new EntityTracker(c, false), VILLAGER_SPEED, 1);
 			return;
 		}
+		Emergencies.hurry(c);
 		BlockPos away = away(level, c, fire);
 		BehaviorUtils.setWalkAndLookTargetMemories(v, away, VILLAGER_SPEED, 2);
 		BehaviorUtils.setWalkAndLookTargetMemories(c, away, VILLAGER_SPEED, 2);
@@ -358,6 +375,7 @@ public final class Firefighting {
 
 	private static void run(ServerLevel level, Villager v, BlockPos fire) {
 		BehaviorUtils.setWalkAndLookTargetMemories(v, away(level, v, fire), VILLAGER_SPEED, 2);
+		Emergencies.hurry(v);
 	}
 
 	/** A spot on the ground {@link #RUN} blocks from {@code fire}, the way {@code who} already is from it. */
