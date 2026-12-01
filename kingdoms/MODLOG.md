@@ -19162,3 +19162,9 @@ Factions now belong to a people — Human, Nonhuman, Bandit, Pirate, Greenskin, 
 - Not covered: the real Night Vision of a Nightborn trace and of the Rubber Folk's adopted night eyes.
 - Classes: `DarkvisionSetting` (new), `DarkvisionClient`, `SkillScreen`; lang part `darkvision-switch.json`.
 - Client only. Built; not played.
+
+## 0.14.77 (2026-12-01): the crafting wheel keeps to your world tier; Thrower's charged throws (#2455)
+
+- Beezz Craft's wheel (Powers' pack) leaves out what is beyond your world tier, like JEI and the recipe book (`client/mixin/beezz`).
+- `Skills.strengthLevel` for Powers' charged throws; Thrower's description says how to throw harder.
+- Built; not played.

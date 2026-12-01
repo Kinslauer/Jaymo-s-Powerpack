@@ -10177,3 +10177,11 @@ Not tested in game.
 - **Hint**: bodies always show "search (or double tap)" on sneak + use while there's something on them, arrows in or not. `ContextHints`.
 - Needs the Kitchen change with it.
 - Built; not played.
+
+## 0.29.23 (2026-12-01): a crafting wheel you can switch on, and throws that grow with Strength (#2455)
+
+- **Crafting wheel** (Beezz Craft (Extended) 1.1.2, MIT, shipped unchanged): Controls has a Crafting wheel On/Off button, off to begin with. On, Left Ctrl + right-click an item in the inventory or at a crafting table opens a wheel of what it makes. It leaves out TaCZ's and Butterfingers' things. `CraftWheelSettings`, `CraftWheelControlsMixin`, `client/mixin/beezz`.
+- **Charged throws**: holding Q (Interactic Renewed's own charge) with a weapon in hand now throws it as a weapon: throwing sticks, daggers, hatchets, spears, kunai, stars, Tinkering's throwing tools, and any sword, axe or other melee weapon (70% of its swing before the charge). Belt throwables are lobbed further. Needs Thrower; without it, and for anything else, Q throws as it did. `ChargedThrow`, `InteracticThrowMixin`.
+- **Scaled by Strength**: a full draw adds 10% damage and speed at Strength 0, up to 50% damage and 40% speed at Strength 25. Held-back right-click throws (throwing stick, spears, javelins, the Arsenal's axe) get it too, with a click when fully drawn; a quick throw is what it was. `ThrowPower`.
+- Thrown axes tumble.
+- Built; not played.
