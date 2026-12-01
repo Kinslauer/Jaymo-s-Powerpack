@@ -89,6 +89,14 @@ public final class FrostTech {
 	public static final AttachmentType<Integer> FITTED = AttachmentRegistry.create(JaymosKingdoms.id("fitted_limbs"),
 		builder -> builder.persistent(Codec.INT).syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
 
+	/**
+	 * Andy (2026-12-01): "there was no loot menu for the corpse, so i couldnt extract the cybernetic arm". A piece taken off
+	 * a dead body (Jaymo's Kitchen's loot screen, {@link #piecesOn}) is marked on the body by a tag of this, then the
+	 * piece's bit ({@link #SCOUTER_BIT} or a limb's): a tag, not an attachment, so the body Kitchen rebuilds from its saved
+	 * data to draw it carries the mark on the client too. It is drawn without it from then on.
+	 */
+	public static final String TAKEN_TAG = "jaymoskingdoms_tech_off_";
+
 	/** Jaymo's Powers' scouter and iron arm, for the player raised among the starwrights. */
 	private static final String SCOUTER_ITEM = "jaymospowers:scouter", ARM_ITEM = "jaymospowers:iron_arm";
 
@@ -159,14 +167,32 @@ public final class FrostTech {
 		return mask == null ? 0 : mask;
 	}
 
+	/** The pieces taken off this (dead) body ({@link #TAKEN_TAG}): their bits, 0 for none. */
+	private static int taken(Entity entity) {
+		int off = 0;
+		for (String tag : entity.entityTags()) {
+			if (tag.startsWith(TAKEN_TAG)) {
+				try {
+					off |= Integer.parseInt(tag.substring(TAKEN_TAG.length()));
+				} catch (NumberFormatException e) {
+					// someone else's tag that only starts the same
+				}
+			}
+		}
+		return off;
+	}
+
 	/** What {@code entity} wears: {@link #SCOUTER_BIT} and every limb that is a stand-in of any make, 0 for none. */
 	public static int of(Entity entity) {
 		int fitted = fitted(entity);
-		return innate(entity) | (fitted | fitted >> IRON_SHIFT | fitted >> MADE_SHIFT) & LIMBS;
+		return (innate(entity) | (fitted | fitted >> IRON_SHIFT | fitted >> MADE_SHIFT) & LIMBS) & ~taken(entity);
 	}
 
 	/** What the stand-in on {@code limb} (one limb bit) is made of: {@link #WOOD}, {@link #IRON}, {@link #MADE}, or {@link #NONE}. */
 	public static int kind(Entity entity, int limb) {
+		if ((taken(entity) & limb) != 0) {
+			return NONE;
+		}
 		int fitted = fitted(entity);
 		if ((fitted & limb) != 0) {
 			return WOOD;
@@ -184,10 +210,11 @@ public final class FrostTech {
 
 	/** Whether {@code entity} wears Frostborn work: a scouter or a made limb (not a smith's wood or iron). */
 	public static boolean wearsWork(Entity entity) {
-		if ((innate(entity)) != 0) {
+		int off = taken(entity);
+		if ((innate(entity) & ~off) != 0) {
 			return true;
 		}
-		return (fitted(entity) >> MADE_SHIFT & LIMBS) != 0;
+		return (fitted(entity) >> MADE_SHIFT & LIMBS & ~off) != 0;
 	}
 
 	/** Whether {@code entity} has a wooden limb. */
@@ -331,6 +358,35 @@ public final class FrostTech {
 		body.level().playSound(null, body.getX(), body.getY(), body.getZ(), fit[1] == WOOD ? SoundEvents.WOOD_PLACE : SoundEvents.ANVIL_USE,
 			SoundSource.NEUTRAL, 0.7F, fit[1] == WOOD ? 0.9F : 1.4F);
 		return true;
+	}
+
+	// ---- taken off the dead -------------------------------------------------------------------------------------------
+
+	/** The pieces in {@link #piecesOn}'s order: the scouter, the right arm, left arm, right leg and left leg. */
+	public static final int[] PIECES = {SCOUTER_BIT, RIGHT_ARM, LEFT_ARM, RIGHT_LEG, LEFT_LEG};
+
+	/**
+	 * What {@code body} (a dead one, rebuilt from its saved data by Jaymo's Kitchen, which reads this by name) wears of
+	 * this, as the items they are, in {@link #PIECES} order, empty where it has none: Jaymo's Powers' scouter, and each
+	 * limb's stand-in by its make (a made one is a Rig limb, the Frostborn's work; a smith's iron or wood its own). Taken
+	 * off on the loot screen, the body is marked ({@link #TAKEN_TAG}) and drawn without it. All empty without Powers.
+	 */
+	public static ItemStack[] piecesOn(Entity body) {
+		ItemStack[] out = new ItemStack[PIECES.length];
+		java.util.Arrays.fill(out, ItemStack.EMPTY);
+		int worn = of(body);
+		if ((worn & SCOUTER_BIT) != 0) {
+			out[0] = scouter();
+		}
+		for (int i = 1; i < PIECES.length; i++) {
+			int make = kind(body, PIECES[i]);
+			if (make == NONE || (worn & PIECES[i]) == 0) {
+				continue;
+			}
+			String limb = (PIECES[i] & ARMS) != 0 ? "_arm" : "_leg";
+			out[i] = item("jaymospowers:" + (make == WOOD ? "wooden" : make == IRON ? "iron" : "rig") + limb);
+		}
+		return out;
 	}
 
 	// ---- the player raised among the starwrights -----------------------------------------------------------------------
