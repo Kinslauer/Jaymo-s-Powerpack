@@ -34,6 +34,9 @@ public final class ArmourForging {
 		if (com.jaymospowers.tinkering.Tinkering.BOG_IRON_ARMOUR[0] != null) {
 			add(out, Molten.BOG_IRON, com.jaymospowers.tinkering.Tinkering.BOG_IRON_ARMOUR);
 		}
+		if (com.jaymospowers.tinkering.StarMetals.NULL_IRON_ARMOUR[0] != null) {
+			add(out, Molten.NULL_IRON, com.jaymospowers.tinkering.StarMetals.NULL_IRON_ARMOUR);
+		}
 		return out;
 	}
 

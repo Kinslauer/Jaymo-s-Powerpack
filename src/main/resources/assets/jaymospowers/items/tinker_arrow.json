@@ -311,6 +311,20 @@
               "type": "minecraft:model",
               "model": "jaymospowers:item/tinkering/arrow/head_bronze"
             }
+          },
+          {
+            "when": "glimmer",
+            "model": {
+              "type": "minecraft:model",
+              "model": "jaymospowers:item/tinkering/arrow/head_glimmer"
+            }
+          },
+          {
+            "when": "null_iron",
+            "model": {
+              "type": "minecraft:model",
+              "model": "jaymospowers:item/tinkering/arrow/head_null_iron"
+            }
           }
         ],
         "fallback": {

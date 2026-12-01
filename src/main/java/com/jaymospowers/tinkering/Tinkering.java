@@ -250,6 +250,7 @@ public final class Tinkering {
 			for (Item piece : BOG_IRON_ARMOUR) {
 				output.accept(piece);
 			}
+			StarMetals.creative(output);
 			CASTS.forEach((shape, cast) -> {
 				if (shape != CastItem.Shape.WEAPON) {
 					output.accept(cast);
@@ -336,6 +337,7 @@ public final class Tinkering {
 		registerSteel();
 		registerStarMetal();
 		registerBogIron();
+		StarMetals.register();
 		Tin.register();
 		for (CastItem.Shape shape : CastItem.Shape.values()) {
 			CASTS.put(shape, item(shape.id + "_cast", p -> new CastItem(p, shape), Function.identity()));
@@ -464,7 +466,7 @@ public final class Tinkering {
 		BiomeModifications.addFeature(BiomeSelectors.foundInTheNether(), GenerationStep.Decoration.UNDERGROUND_ORES, COBALT_ORE_FEATURE);
 	}
 
-	private static Block block(String id, Function<BlockBehaviour.Properties, Block> factory, BlockBehaviour.Properties properties) {
+	static Block block(String id, Function<BlockBehaviour.Properties, Block> factory, BlockBehaviour.Properties properties) {
 		ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, JaymosPowers.id(id));
 		Block block = Registry.register(BuiltInRegistries.BLOCK, key, factory.apply(properties.setId(key)));
 		ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, JaymosPowers.id(id));

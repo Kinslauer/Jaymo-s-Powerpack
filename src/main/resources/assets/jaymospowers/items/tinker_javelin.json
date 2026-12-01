@@ -244,6 +244,20 @@
                       "type": "minecraft:model",
                       "model": "jaymospowers:item/tinkering/javelin/handle_bronze"
                     }
+                  },
+                  {
+                    "when": "glimmer",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/javelin/handle_glimmer"
+                    }
+                  },
+                  {
+                    "when": "null_iron",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/javelin/handle_null_iron"
+                    }
                   }
                 ],
                 "fallback": {
@@ -436,6 +450,20 @@
                     "model": {
                       "type": "minecraft:model",
                       "model": "jaymospowers:item/tinkering/javelin/grip_bronze"
+                    }
+                  },
+                  {
+                    "when": "glimmer",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/javelin/grip_glimmer"
+                    }
+                  },
+                  {
+                    "when": "null_iron",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/javelin/grip_null_iron"
                     }
                   }
                 ],
@@ -672,6 +700,20 @@
                       "type": "minecraft:model",
                       "model": "jaymospowers:item/tinkering/javelin/head_broken_bronze"
                     }
+                  },
+                  {
+                    "when": "glimmer",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/javelin/head_broken_glimmer"
+                    }
+                  },
+                  {
+                    "when": "null_iron",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/javelin/head_broken_null_iron"
+                    }
                   }
                 ],
                 "fallback": {
@@ -864,6 +906,20 @@
                     "model": {
                       "type": "minecraft:model",
                       "model": "jaymospowers:item/tinkering/javelin/guard_bronze"
+                    }
+                  },
+                  {
+                    "when": "glimmer",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/javelin/guard_glimmer"
+                    }
+                  },
+                  {
+                    "when": "null_iron",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/javelin/guard_null_iron"
                     }
                   }
                 ],
@@ -1105,6 +1161,20 @@
                       "type": "minecraft:model",
                       "model": "jaymospowers:item/tinkering/javelin/handle_bronze"
                     }
+                  },
+                  {
+                    "when": "glimmer",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/javelin/handle_glimmer"
+                    }
+                  },
+                  {
+                    "when": "null_iron",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/javelin/handle_null_iron"
+                    }
                   }
                 ],
                 "fallback": {
@@ -1297,6 +1367,20 @@
                     "model": {
                       "type": "minecraft:model",
                       "model": "jaymospowers:item/tinkering/javelin/grip_bronze"
+                    }
+                  },
+                  {
+                    "when": "glimmer",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/javelin/grip_glimmer"
+                    }
+                  },
+                  {
+                    "when": "null_iron",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/javelin/grip_null_iron"
                     }
                   }
                 ],
@@ -1533,6 +1617,20 @@
                       "type": "minecraft:model",
                       "model": "jaymospowers:item/tinkering/javelin/head_bronze"
                     }
+                  },
+                  {
+                    "when": "glimmer",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/javelin/head_glimmer"
+                    }
+                  },
+                  {
+                    "when": "null_iron",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/javelin/head_null_iron"
+                    }
                   }
                 ],
                 "fallback": {
@@ -1725,6 +1823,20 @@
                     "model": {
                       "type": "minecraft:model",
                       "model": "jaymospowers:item/tinkering/javelin/guard_bronze"
+                    }
+                  },
+                  {
+                    "when": "glimmer",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/javelin/guard_glimmer"
+                    }
+                  },
+                  {
+                    "when": "null_iron",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/javelin/guard_null_iron"
                     }
                   }
                 ],
@@ -1973,6 +2085,20 @@
                   "type": "minecraft:model",
                   "model": "jaymospowers:item/tinkering/javelin/handle_large_bronze"
                 }
+              },
+              {
+                "when": "glimmer",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/javelin/handle_large_glimmer"
+                }
+              },
+              {
+                "when": "null_iron",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/javelin/handle_large_null_iron"
+                }
               }
             ],
             "fallback": {
@@ -2165,6 +2291,20 @@
                 "model": {
                   "type": "minecraft:model",
                   "model": "jaymospowers:item/tinkering/javelin/grip_large_bronze"
+                }
+              },
+              {
+                "when": "glimmer",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/javelin/grip_large_glimmer"
+                }
+              },
+              {
+                "when": "null_iron",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/javelin/grip_large_null_iron"
                 }
               }
             ],
@@ -2401,6 +2541,20 @@
                   "type": "minecraft:model",
                   "model": "jaymospowers:item/tinkering/javelin/head_broken_large_bronze"
                 }
+              },
+              {
+                "when": "glimmer",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/javelin/head_broken_large_glimmer"
+                }
+              },
+              {
+                "when": "null_iron",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/javelin/head_broken_large_null_iron"
+                }
               }
             ],
             "fallback": {
@@ -2593,6 +2747,20 @@
                 "model": {
                   "type": "minecraft:model",
                   "model": "jaymospowers:item/tinkering/javelin/guard_large_bronze"
+                }
+              },
+              {
+                "when": "glimmer",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/javelin/guard_large_glimmer"
+                }
+              },
+              {
+                "when": "null_iron",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/javelin/guard_large_null_iron"
                 }
               }
             ],
@@ -2834,6 +3002,20 @@
                   "type": "minecraft:model",
                   "model": "jaymospowers:item/tinkering/javelin/handle_large_bronze"
                 }
+              },
+              {
+                "when": "glimmer",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/javelin/handle_large_glimmer"
+                }
+              },
+              {
+                "when": "null_iron",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/javelin/handle_large_null_iron"
+                }
               }
             ],
             "fallback": {
@@ -3026,6 +3208,20 @@
                 "model": {
                   "type": "minecraft:model",
                   "model": "jaymospowers:item/tinkering/javelin/grip_large_bronze"
+                }
+              },
+              {
+                "when": "glimmer",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/javelin/grip_large_glimmer"
+                }
+              },
+              {
+                "when": "null_iron",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/javelin/grip_large_null_iron"
                 }
               }
             ],
@@ -3262,6 +3458,20 @@
                   "type": "minecraft:model",
                   "model": "jaymospowers:item/tinkering/javelin/head_large_bronze"
                 }
+              },
+              {
+                "when": "glimmer",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/javelin/head_large_glimmer"
+                }
+              },
+              {
+                "when": "null_iron",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/javelin/head_large_null_iron"
+                }
               }
             ],
             "fallback": {
@@ -3454,6 +3664,20 @@
                 "model": {
                   "type": "minecraft:model",
                   "model": "jaymospowers:item/tinkering/javelin/guard_large_bronze"
+                }
+              },
+              {
+                "when": "glimmer",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/javelin/guard_large_glimmer"
+                }
+              },
+              {
+                "when": "null_iron",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/javelin/guard_large_null_iron"
                 }
               }
             ],

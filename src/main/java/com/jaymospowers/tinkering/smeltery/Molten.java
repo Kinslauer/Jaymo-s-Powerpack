@@ -33,6 +33,9 @@ public enum Molten {
 	STAR_METAL("star_metal", 0xFFC9C2FF, TinkerMaterial.STAR_METAL),
 	// ---- (0.18.102) bog iron (Jaymo's Kingdoms' raw bog iron melts into it: data/jaymoskingdoms/tinkering_melting) ----
 	BOG_IRON("bog_iron", 0xFF9A5428, TinkerMaterial.BOG_IRON),
+	// ---- the great crater's metals (StarMetals): glimmer from the spires' ore, null iron from the meteor stone's heart ----
+	GLIMMER("glimmer", 0xFFB58CFF, TinkerMaterial.GLIMMER),
+	NULL_IRON("null_iron", 0xFF5C6470, TinkerMaterial.NULL_IRON),
 	// ---- the knife metals: cobalt from its Nether ore, the other three alloyed from it. They cast into ingots only
 	// (no material here, so no cast parts: their parts are knife parts, made from the ingot at the Part Builder) ----
 	COBALT("cobalt", 0xFF2E6FD9, null),

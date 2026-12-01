@@ -74,6 +74,11 @@ public enum TinkerMaterial {
 	// ---- (0.18.102) bog iron (Jaymo's Kingdoms: swamp ore held by the Ogre Kings) ----
 	/** Melted from Kingdoms' raw bog iron or its ore, cast and forged only: heavy, tough, iron-tier, Jagged. */
 	BOG_IRON("bog_iron", Stats.BOG_IRON, Trait.JAGGED, true),
+	// ---- the great crater's two metals ({@link StarMetals}) ----
+	/** Melted from glimmer ore, which grows only in the crystal spires of a great crater: diamond-tier, quick, Enhanced. */
+	GLIMMER("glimmer", Stats.GLIMMER, Trait.ENHANCED, true),
+	/** Melted from the null iron heart in a great crater's meteor stone: netherite-tier, heavy, Nulling. */
+	NULL_IRON("null_iron", Stats.NULL_IRON, Trait.NULLING, true),
 	// ---- the great ones' leavings ({@link GreatParts}): shaped at the Part Builder like bone ----
 	/** A dragon's bone, one material a breath (fire, frost, acid, storm): diamond-tier, and it keeps the breath as its trait. */
 	EMBER_DRAGON_BONE("ember_dragon_bone", Stats.DRAGON_BONE, Trait.EMBER_MARROW),
@@ -130,6 +135,10 @@ public enum TinkerMaterial {
 		static final Stats STAR_METAL = new Stats(640, 7.5F, 2.0F, Tier.DIAMOND, 0.0F, 0.1F, 0.0F, 0.1F);
 		/** (0.18.102) Bog iron: iron-tier, more durable and harder hitting than iron, slower in the hand. */
 		static final Stats BOG_IRON = new Stats(340, 5.5F, 2.5F, Tier.IRON, 0.15F, -0.05F, 0.05F, -0.05F);
+		/** Glimmer: diamond-tier, past star metal in everything, short of steel's durability; quick in the hand. */
+		static final Stats GLIMMER = new Stats(900, 8.5F, 3.0F, Tier.DIAMOND, 0.05F, 0.1F, 0.05F, 0.05F);
+		/** Null iron: netherite-tier, the most durable and hardest hitting metal there is, and slow in the hand. */
+		static final Stats NULL_IRON = new Stats(1900, 6.5F, 4.5F, Tier.NETHERITE, 0.2F, -0.1F, 0.15F, -0.1F);
 		/** (0.18.55) The first metals: iron-tier (the Cinder and Maw ones diamond-tier, for ancient debris), none beyond steel. */
 		static final Stats PALE_ALLOY = new Stats(300, 6.5F, 2.0F, Tier.IRON, 0.05F, 0.05F, 0.0F, 0.05F);
 		static final Stats RUST_IRON = new Stats(420, 6.0F, 2.5F, Tier.IRON, 0.1F, 0.0F, 0.05F, 0.0F);
@@ -167,6 +176,8 @@ public enum TinkerMaterial {
 		limb(Stats.SLIMESTEEL, new Limb(1040, -0.05F, -0.05F, 0.15F), new Grip(0.2F, -0.1F, 2.5F));
 		limb(Stats.STEEL, new Limb(775, -0.2F, 0.2F, -0.1F), new Grip(0.05F, -0.05F, 2.75F));
 		limb(Stats.BOG_IRON, new Limb(340, -0.25F, 0.1F, -0.05F), new Grip(0.15F, -0.05F, 2.5F));
+		limb(Stats.GLIMMER, new Limb(900, 0.1F, 0.1F, 0.1F), new Grip(0.05F, 0.1F, 2.5F));
+		limb(Stats.NULL_IRON, new Limb(1900, -0.3F, 0.25F, -0.1F), new Grip(0.2F, -0.1F, 3.5F));
 		limb(Stats.STAR_METAL, new Limb(640, 0.1F, 0.05F, 0.1F), new Grip(0.0F, 0.1F, 2.0F));
 		limb(Stats.DRAGON_BONE, new Limb(560, 0.0F, 0.15F, 0.05F), new Grip(0.05F, 0.05F, 2.75F));
 		limb(Stats.DEEP_TOOTH, new Limb(280, 0.1F, -0.05F, 0.05F), new Grip(-0.1F, 0.05F, 2.25F));

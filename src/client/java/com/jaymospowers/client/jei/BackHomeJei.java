@@ -72,6 +72,8 @@ public final class BackHomeJei implements IModPlugin {
 		registration.addIngredientInfo(Tinkering.STAR_METAL_ORE, Component.translatable("jei.jaymospowers.found.star_metal_ore"));
 		registration.addIngredientInfo(Tinkering.METEORIC_IRON_HEART, Component.translatable("jei.jaymospowers.found.meteoric_iron_heart"));
 		registration.addIngredientInfo(Tinkering.METEORIC_IRON, Component.translatable("jei.jaymospowers.found.meteoric_iron"));
+		registration.addIngredientInfo(com.jaymospowers.tinkering.StarMetals.GLIMMER_ORE, Component.translatable("jei.jaymospowers.found.glimmer_ore"));
+		registration.addIngredientInfo(com.jaymospowers.tinkering.StarMetals.NULL_IRON_HEART, Component.translatable("jei.jaymospowers.found.null_iron_heart"));
 		SimpleCategory.addRecipes(registration, LENS, List.of(new SimpleCategory.Recipe(List.of(List.of(new ItemStack(BackHome.STARLIT_LENS)), List.of(PodParts.itemOf(PodPart.MAST, false))),
 			List.of(PodParts.itemOf(PodPart.MAST, false)), List.of(Component.translatable("jei.jaymospowers.star_lens.how"), Component.translatable("jei.jaymospowers.star_lens.shows")))));
 	}
