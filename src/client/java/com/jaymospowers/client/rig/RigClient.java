@@ -108,6 +108,7 @@ public final class RigClient {
 		RigSuit.init();
 		// the Forge's hologram
 		net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(com.jaymospowers.rig.RigForgeEntity.TYPE, RigForgeRenderer::new);
+		net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(com.jaymospowers.rig.RigStandEntity.TYPE, RigStandRenderer::new);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, JaymosPowers.id("rig_hud"), RigHud::render);
 	}
 
@@ -439,7 +440,7 @@ public final class RigClient {
 		if (hoverTicks == 1) {
 			launching = player.onGround();
 		}
-		float air = Rig.frame(player).airSpeed;
+		float air = com.jaymospowers.rig.RigTiers.airSpeed(player);
 		Vec3 motion = player.getDeltaMovement();
 		double vy;
 		int crouch = com.jaymospowers.rig.RigMoves.TAKEOFF_CROUCH;
@@ -478,7 +479,7 @@ public final class RigClient {
 	/** Full flight: where you look, with some weight to it; let go and it slows to a hold. */
 		private static void flight(Minecraft minecraft, LocalPlayer player) {
 			hoverTicks++;
-			float air = Rig.frame(player).airSpeed;
+			float air = com.jaymospowers.rig.RigTiers.airSpeed(player);
 			boolean hyper = RigFlightFeel.hyper;
 			Vec3 look = player.getLookAngle();
 			Vec3 want = Vec3.ZERO;
