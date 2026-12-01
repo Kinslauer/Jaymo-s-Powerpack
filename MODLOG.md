@@ -10560,3 +10560,14 @@ Not tested in game.
 - Ascended, the army grows: 4 up at once after 100 shadows taken, 5 after 300. Your shadows' blows get the dark and wet bonus too.
 - Ideas from ShadowsZ (All Rights Reserved, ideas only). Classes: `DarktideArmy`, `DarktideShadow`, `DarktideSouls` (waves, menu), client `DarktideSoulScreen`, `DarktideTide` (`order`, `aimedRisen`), `DarktideMoves.undertow`, `DarktidePower.keepsShape`; mixins `DarktideKeepShapeMixin`, `DarktideKeepShapeTrackerMixin`, `DarktideWitherBarAccessor`.
 - Built; not played.
+
+## 0.29.63 (2026-12-01): More powers take the special cancel after a parry (#2515)
+
+A move started right after a parry keeps half its wind-up (or starts half charged):
+- **Stone Swords**: Durandal's Plant, the flame sweep, the rainbow blade and Gram's Sunder.
+- **Wind**: the Wind Kick (its pose and crescent both start further on; in the cold too) and the Cyclone Lance.
+- **Gravity**: Crush starts half charged, and its charge bar shows it.
+- **Heritage**: the charged bare-handed blow starts half built.
+- **Resonance**: the Gauge Shriek starts half full.
+- Classes: `Tempo.skip`, `StoneSwords`, `WindKick`, `WindMoves`, `GravityPower`, `GravityPowerClient`, `HeritageMoves`, `ResonancePicks`.
+- Built; not played. Left as they are: ultimates (Meteor, Pyroclasm, Storm Road, Sonic Boom), Chrono (its Time Flow counters already answer at once), and powers whose moves fire at once (Blindness, Cryo, Ember, Hand of God, Smoke, Xenoform).
