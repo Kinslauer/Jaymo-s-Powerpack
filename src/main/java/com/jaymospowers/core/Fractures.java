@@ -82,6 +82,7 @@ public final class Fractures {
 	}
 
 	public static void init() {
+		XRayHits.init();
 		ServerLivingEntityEvents.AFTER_DAMAGE.addPhaseOrdering(Event.DEFAULT_PHASE, AFTER_WOUNDS);
 		ServerLivingEntityEvents.AFTER_DAMAGE.register(AFTER_WOUNDS, Fractures::afterDamage);
 		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
@@ -164,19 +165,26 @@ public final class Fractures {
 			return;
 		}
 		int part = Dismember.aimedPart(attacker, target);
-		caveIn(target, part, damage);
+		boolean dented = caveIn(target, part, damage);
+		// (Andy, 2026-12-01) a dent, a break or a critical hit is shown through the body (XRayHits)
+		int shown = dented ? XRayHits.DENT : XRayHits.critical(attacker) ? XRayHits.CRIT : -1;
 		float chance = target instanceof Player ? PLAYER_CHANCE : Math.min(MAX_CHANCE, BREAK_CHANCE + PER_DAMAGE * (damage - MIN_DAMAGE));
 		boolean bones = target.getType().builtInRegistryHolder().is(EntityTypeTags.SKELETONS);
 		if (bones) {
 			chance = Math.min(1.0F, chance * SKELETON_SCALE);
 		}
 		if (target.getRandom().nextFloat() >= chance) {
+			if (shown >= 0 && !bones) {
+				XRayHits.show(target, part, shown);
+			}
 			return;
 		}
 		if (bones) {
 			Dismember.shatter(target, part, attacker);
-		} else {
-			breakBone(target, part, attacker);
+		} else if (breakBone(target, part, attacker)) {
+			XRayHits.show(target, part, XRayHits.BREAK);
+		} else if (shown >= 0) {
+			XRayHits.show(target, part, shown);
 		}
 	}
 
@@ -186,15 +194,15 @@ public final class Fractures {
 	 * over the head, the chestplate over an arm, the leggings over a leg): it loses {@link #CAVE_SHARE} of its whole
 	 * durability, twice that for a blow twice as hard, with a clang and flakes of metal. It can break.
 	 */
-	static void caveIn(LivingEntity target, int part, float damage) {
+	static boolean caveIn(LivingEntity target, int part, float damage) {
 		if (damage < CAVE_DAMAGE || !(target.level() instanceof ServerLevel level)) {
-			return;
+			return false;
 		}
 		EquipmentSlot slot = part == Dismember.HEAD ? EquipmentSlot.HEAD
 			: (part & Dismember.ARMS) != 0 ? EquipmentSlot.CHEST : EquipmentSlot.LEGS;
 		ItemStack piece = target.getItemBySlot(slot);
 		if (piece.isEmpty() || !piece.isDamageableItem()) {
-			return;
+			return false;
 		}
 		int dent = Math.max(1, Math.round(piece.getMaxDamage() * CAVE_SHARE * Math.min(2.0F, damage / CAVE_DAMAGE)));
 		piece.hurtAndBreak(dent, target, slot);
@@ -202,6 +210,7 @@ public final class Fractures {
 		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.IRON_BLOCK.defaultBlockState()), target.getX(), y, target.getZ(),
 			10, 0.2, 0.15, 0.2, 0.15);
 		level.playSound(null, target.getX(), y, target.getZ(), SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 0.5F, 1.3F);
+		return true;
 	}
 
 	/** Breaks {@code part} (a {@link Dismember} bit; a head is dazed instead). True if something happened. (0.14.2) The break is Wounds'. */

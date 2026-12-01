@@ -64,6 +64,17 @@ public final class ParryPose {
 	public record Parry(int id, boolean right, int line, float since, boolean parried, boolean dual, boolean claw) {
 	}
 
+	/** How far up or down the eyes look (degrees) for the held guard to go all the way it follows, and how far toward the high or low line that is. */
+	static final float LOOK_FULL = 60.0F, LOOK_SHARE = 0.75F;
+
+	private static float[] mixed(float[] from, float[] to, float t) {
+		float[] out = new float[from.length];
+		for (int i = 0; i < out.length; i++) {
+			out[i] = from[i] + (to[i] - from[i]) * t;
+		}
+		return out;
+	}
+
 	/** Two blades guard crossed: how much lower the second arm is held than the first, and how much further across the body. */
 	static final float CROSS_LOWER = 0.2F, CROSS_OVER = 0.25F;
 
@@ -135,6 +146,15 @@ public final class ParryPose {
 			default -> {
 				arms = parry.claw() ? CLAW : GUARD;
 				hips = parry.claw() ? CLAW_HIPS : GUARD_HIPS;
+				if (!parry.claw()) {
+					// (Andy, 2026-12-01: "the blade to track within the camera for blocking") held up, the guard follows the
+					// eyes: raised toward the high line looking up, dropped toward the low line looking down
+					float look = Mth.clamp(state.xRot / LOOK_FULL, -1.0F, 1.0F);
+					float[] toward = look < 0.0F ? HIGH : LOW, towardHips = look < 0.0F ? HIGH_HIPS : LOW_HIPS;
+					float t = Math.abs(look) * LOOK_SHARE;
+					arms = mixed(arms, toward, t);
+					hips = mixed(hips, towardHips, t);
+				}
 			}
 		}
 		// the rock back: sharp at the blow, gone by RECOIL_TICKS

@@ -90,6 +90,7 @@ public final class ZFighterGrab {
 	static void init() {
 		PayloadTypeRegistry.serverboundPlay().register(Throw.TYPE, Throw.CODEC);
 		ZFighterBowl.init();
+		ZFighterAirSlam.init();
 		ServerPlayNetworking.registerGlobalReceiver(Throw.TYPE, (payload, ctx) -> {
 			if (!HOLDS.getOrDefault(ctx.player().getUUID(), new Hold(null, 0L, true)).scripted()) {
 				throwHeld(ctx.player(), 1.0F);
@@ -99,7 +100,18 @@ public final class ZFighterGrab {
 			if (level.isClientSide() || hand != InteractionHand.MAIN_HAND || !(player instanceof ServerPlayer sp) || !(entity instanceof LivingEntity foe)) {
 				return InteractionResult.PASS;
 			}
-			if (!sp.isShiftKeyDown() || !sp.getMainHandItem().isEmpty() || !Powers.has(sp, ZFighterPower.INSTANCE) || !canGrab(sp, foe)) {
+			if (!sp.isShiftKeyDown() || !sp.getMainHandItem().isEmpty() || !Powers.has(sp, ZFighterPower.INSTANCE)) {
+				return InteractionResult.PASS;
+			}
+			// both off the ground: he catches it and drives it down (ZFighterAirSlam)
+			if (ZFighterAirSlam.airborne(sp, foe)) {
+				if (!canGrab(sp, foe, ZFighterAirSlam.reach(foe))) {
+					return InteractionResult.PASS;
+				}
+				ZFighterAirSlam.start(sp, foe);
+				return InteractionResult.SUCCESS;
+			}
+			if (!canGrab(sp, foe)) {
 				return InteractionResult.PASS;
 			}
 			if (ZFighterFury.full(sp)) {
@@ -123,7 +135,12 @@ public final class ZFighterGrab {
 	}
 
 	static boolean canGrab(ServerPlayer player, LivingEntity foe) {
-		if (foe == player || !foe.isAlive() || foe.isSpectator() || foe instanceof ArmorStand || foe.isPassenger() || foe.isVehicle()
+		return canGrab(player, foe, GRAB_REACH + foe.getBbWidth() * 0.5);
+	}
+
+	/** Whether {@code player} can take hold of {@code foe}, within {@code reach} of it. */
+	static boolean canGrab(ServerPlayer player, LivingEntity foe, double reach) {
+		if (ZFighterAirSlam.diving(player) || foe == player || !foe.isAlive() || foe.isSpectator() || foe instanceof ArmorStand || foe.isPassenger() || foe.isVehicle()
 			|| HELD_FOES.contains(foe.getUUID()) || holding(player) || ZFighterLineage.ape(player) || ZFighterRush.active(player)
 			|| ZFighterPoise.stunned(player) || foe instanceof Player other && other.isCreative()
 			// the downed and crippled are the finishers' (sneak + left click held), not a grab's
@@ -131,7 +148,7 @@ public final class ZFighterGrab {
 			return false;
 		}
 		long now = player.level().getGameTime();
-		if (now < REGRAB.getOrDefault(player.getUUID(), 0L) || player.distanceTo(foe) > GRAB_REACH + foe.getBbWidth() * 0.5) {
+		if (now < REGRAB.getOrDefault(player.getUUID(), 0L) || player.distanceTo(foe) > reach) {
 			return false;
 		}
 		var box = foe.getBoundingBox();
@@ -204,6 +221,15 @@ public final class ZFighterGrab {
 		float yaw = (float)(Mth.atan2(face.z, face.x) * Mth.RAD_TO_DEG) - 90.0F;
 		foe.setYRot(yaw);
 		foe.setYHeadRot(yaw);
+	}
+
+	/** Marks {@code foe} as held (it can't hurt anyone while held) or lets that go. */
+	static void hold(LivingEntity foe, boolean held) {
+		if (held) {
+			HELD_FOES.add(foe.getUUID());
+		} else {
+			HELD_FOES.remove(foe.getUUID());
+		}
 	}
 
 	/** He lets go: it falls where it is. */
