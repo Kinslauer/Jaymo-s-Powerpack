@@ -133,6 +133,15 @@ public class CorpseEntity extends Entity {
 		EntityDataSerializers.INT);
 	public static final int TAP_NOTHING = 0, TAP_LOOT = 1, TAP_BONE = 2;
 	private static final int TAP_CHECK_TICKS = 5;
+	/**
+	 * What it still wears of the Frostborn's work or a smith's limbs ({@link CorpseFitted}: its bits), worked out by the
+	 * server from its look and kept here, so the loot screen has the same slots on both sides when it opens.
+	 */
+	private static final EntityDataAccessor<Integer> FITTED = SynchedEntityData.defineId(CorpseEntity.class,
+		EntityDataSerializers.INT);
+	/** The look {@link #fittedPieces} was read from (reading it rebuilds the body, so it's done once per look). */
+	private @Nullable String fittedLook;
+	private ItemStack[] fittedPieces = new ItemStack[0];
 	/** The look {@link #gearCached} was read from (reading it parses the look, so it's done once per look). */
 	private @Nullable String gearLook;
 	private boolean gearCached;
@@ -1123,6 +1132,7 @@ public class CorpseEntity extends Entity {
 		builder.define(LOOK_TAGS, "");
 		builder.define(CRUMBLING, false);
 		builder.define(TAP, TAP_LOOT);
+		builder.define(FITTED, 0);
 		builder.define(MISSING, 0);
 		builder.define(DRESSED, 0);
 		builder.define(BORN, 0L);
@@ -2152,6 +2162,7 @@ public class CorpseEntity extends Entity {
 		}
 		tickPress(level);
 		if (tickCount % TAP_CHECK_TICKS == 0) {
+			fittedPieces();
 			syncTap();
 		}
 		age++;
@@ -2640,6 +2651,8 @@ public class CorpseEntity extends Entity {
 			return false;
 		}
 		loot.removeIf(ItemStack::isEmpty);
+		// (what it wears of the Frostborn's work counts too, read now if the body is fresh)
+		fittedPieces();
 		if (looting == null && nothingOn()) {
 			searched = true;
 			syncTap();
@@ -2648,7 +2661,14 @@ public class CorpseEntity extends Entity {
 		if (looting == null) {
 			// (the harness is worn first: wornGear marks the gear as worn, and the harness is worn by the same mark)
 			ItemStack[] harness = wornHarness();
-			looting = new CorpseLoot(this, wornGear(), harness);
+			ItemStack[] fitted = fittedPieces();
+			int[] bits = fittedBits();
+			ItemStack[] pieces = new ItemStack[bits.length];
+			for (int i = 0; i < bits.length; i++) {
+				int at = java.util.Arrays.stream(CorpseFitted.BITS).boxed().toList().indexOf(bits[i]);
+				pieces[i] = at >= 0 && at < fitted.length ? fitted[at].copy() : ItemStack.EMPTY;
+			}
+			looting = new CorpseLoot(this, wornGear(), harness, pieces, bits);
 		}
 		CorpseLoot shared = looting;
 		server.openMenu(new net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider<Integer>() {
@@ -2723,7 +2743,56 @@ public class CorpseEntity extends Entity {
 	/** Whether it still wears or holds anything. */
 	private boolean hasGear() {
 		CompoundTag tag = parse(look());
-		return tag != null && (!tag.getCompoundOrEmpty("equipment").isEmpty() || !isPlayerCorpse() && CorpseHarness.present(tag));
+		return tag != null && (!tag.getCompoundOrEmpty("equipment").isEmpty() || !isPlayerCorpse() && CorpseHarness.present(tag))
+			|| fittedCount() > 0;
+	}
+
+	/**
+	 * Server: what it still wears of the Frostborn's work or a smith's limbs, in {@link CorpseFitted#BITS} order (empty
+	 * where nothing), read from the body rebuilt from its look (once a look), and told to the clients ({@link #FITTED}).
+	 */
+	ItemStack[] fittedPieces() {
+		String look = look();
+		if (!look.equals(fittedLook)) {
+			fittedLook = look;
+			fittedPieces = isPlayerCorpse() || level().isClientSide() ? new ItemStack[0] : CorpseFitted.on(rebuild());
+			if (!level().isClientSide()) {
+				this.entityData.set(FITTED, CorpseFitted.mask(fittedPieces));
+			}
+		}
+		return fittedPieces;
+	}
+
+	/** How many pieces of the Frostborn's work or a smith's limbs it still wears (both sides: the loot screen's slots for them). */
+	public int fittedCount() {
+		return Integer.bitCount(this.entityData.get(FITTED));
+	}
+
+	/** The pieces it still wears, as {@link #fittedCount} counts them: their bits, in {@link CorpseFitted#BITS} order. */
+	int[] fittedBits() {
+		int mask = this.entityData.get(FITTED);
+		return java.util.Arrays.stream(CorpseFitted.BITS).filter(bit -> (mask & bit) != 0).toArray();
+	}
+
+	/** Server: the piece {@code bit} was taken off it on the loot screen: it's drawn without it from now on. */
+	void takeFitted(int bit) {
+		CompoundTag tag = parse(look());
+		if (tag == null) {
+			return;
+		}
+		CorpseFitted.take(tag, bit);
+		String look = tag.toString();
+		if (!look.equals(look())) {
+			this.entityData.set(LOOK, look);
+		}
+		this.entityData.set(FITTED, this.entityData.get(FITTED) & ~bit);
+		fittedLook = look;
+		fittedPieces = fittedPieces.clone();
+		for (int i = 0; i < CorpseFitted.BITS.length && i < fittedPieces.length; i++) {
+			if (CorpseFitted.BITS[i] == bit) {
+				fittedPieces[i] = ItemStack.EMPTY;
+			}
+		}
 	}
 
 	/**
