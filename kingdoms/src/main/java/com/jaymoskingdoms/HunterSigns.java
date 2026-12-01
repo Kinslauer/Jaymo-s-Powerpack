@@ -8,6 +8,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -107,7 +108,7 @@ public final class HunterSigns {
 	}
 
 	private static final List<Laid> GLYPHS = new ArrayList<>();
-	/** Creatures calmed, until when (game time); kept by id, cleared when they die or the time is up. */
+	/** Creatures calmed, until when (game time); kept by id, cleared when they die, are hurt, or the time is up. */
 	private static final Map<UUID, Calmed> CALMED = new HashMap<>();
 	/** When each sign is ready again, per player (game time). */
 	private static final Map<UUID, long[]> READY = new HashMap<>();
@@ -122,6 +123,12 @@ public final class HunterSigns {
 		PayloadTypeRegistry.serverboundPlay().register(Sign.TYPE, Sign.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Sign.TYPE, (payload, context) -> make(context.player(), payload.which()));
 		ServerTickEvents.END_SERVER_TICK.register(HunterSigns::tick);
+		// a calm holds only while it is let be: hurt a calmed creature and it fights back
+		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
+			if (taken > 0.0F && !CALMED.isEmpty()) {
+				CALMED.remove(entity.getUUID());
+			}
+		});
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			READY.remove(handler.player.getUUID());
 			GLYPHS.removeIf(g -> g.owner().equals(handler.player.getUUID()));
