@@ -34,7 +34,9 @@ public final class RigPassives {
 
 	private static final Identifier PUNCH_ID = JaymosPowers.id("rig_punch"), PUNCH_KNOCK_ID = JaymosPowers.id("rig_punch_knockback"),
 		JUMP_ID = JaymosPowers.id("rig_jump"), FRAME_ARMOR_ID = JaymosPowers.id("rig_frame_armor"),
-		FRAME_TOUGH_ID = JaymosPowers.id("rig_frame_toughness"), FRAME_SPEED_ID = JaymosPowers.id("rig_frame_speed");
+		FRAME_TOUGH_ID = JaymosPowers.id("rig_frame_toughness"), FRAME_SPEED_ID = JaymosPowers.id("rig_frame_speed"),
+		TIER_ARMOR_ID = JaymosPowers.id("rig_tier_armor"), TIER_TOUGH_ID = JaymosPowers.id("rig_tier_toughness"),
+		TIER_HEALTH_ID = JaymosPowers.id("rig_tier_health");
 
 	private RigPassives() {
 	}
@@ -69,7 +71,7 @@ public final class RigPassives {
 		frame(player, wearing);
 	}
 
-	/** The frame's plates and weight: armour, toughness and walking speed, a share for each piece worn. */
+	/** The frame's plates and weight: armour, toughness and walking speed, a share for each piece worn; and the tier's plates. */
 	private static void frame(ServerPlayer player, boolean wearing) {
 		RigFrame frame = wearing ? Rig.frame(player) : RigFrame.STANDARD;
 		int worn = 0;
@@ -79,6 +81,14 @@ public final class RigPassives {
 		double share = worn / (double)Rig.Piece.values().length;
 		set(player, Attributes.ARMOR, FRAME_ARMOR_ID, frame.armor * share);
 		set(player, Attributes.ARMOR_TOUGHNESS, FRAME_TOUGH_ID, frame.toughness * share);
+		// the Forge's tier on each piece worn (RigTiers)
+		double steps = wearing ? RigTiers.steps(player) : 0.0;
+		set(player, Attributes.ARMOR, TIER_ARMOR_ID, RigTiers.ARMOR * steps);
+		set(player, Attributes.ARMOR_TOUGHNESS, TIER_TOUGH_ID, RigTiers.TOUGHNESS * steps);
+		set(player, Attributes.MAX_HEALTH, TIER_HEALTH_ID, RigTiers.HEALTH * steps);
+		if (player.getHealth() > player.getMaxHealth()) {
+			player.setHealth(player.getMaxHealth());
+		}
 		AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
 		if (speed != null) {
 			double amount = frame.speed * share;

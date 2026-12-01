@@ -10240,3 +10240,11 @@ Not tested in game.
 - Moas also spawn grown out in the open, alone or in pairs, and keep to the ground they spawned on; before, they only came from nests.
 - Moa nests are rarer (one chunk in 6 instead of 14) but more often guarded: 60% have a grown moa nearby (was 35%).
 - Not played yet.
+
+## 0.29.29 (2026-12-01): Black Panther p1 - star metals and the great crater (#2462)
+
+- **Great craters** (`GreatCraterFeature`, row D2): very rarely (1 in 1200 chunks) on overworld land away from sea, river and beach, a scorched bowl 8-10 blocks across and 5 deep with a raised rim. 4-7 amethyst spires on calcite feet stand in it, and at the centre a lump of crying obsidian, obsidian and blackstone holds one null iron heart. Refuses water, steep ground and anything but natural ground.
+- **Glimmer** (row D5, `StarMetals`): its ore grows only in the spires' feet and needs a diamond pick. One ore melts to one ingot in the smeltery; the ingot casts and forges like any Tinkering metal (diamond tier, Enhanced trait). No grid or furnace recipe. The Rig Forge's second tier will be paid in it (R1).
+- **Null iron** (row A18): the heart needs a netherite-tier pick and melts to 8 ingots. Tools of it are netherite tier with the new **Nulling** trait (each hit strips the strongest helpful effect, with a dull ring). Its armour is forged on the Smithing Anvil: each piece turns aside a quarter of magic, wither and the Kingdoms fire spells (tag `jaymospowers:null_iron_wards`) and 8.75% of other blows (fire, falls, drowning, freezing, blasts and armour-piercing harm pass through), so a full set is immune to magic and takes 35% less from blows. A full set also clears the Wither off its wearer. Its greatsword is the Tinkers cleaver cast in null iron.
+- Assets: `tools/gen_star_metals.py` palette-swaps iron's parts, ingot, molten metal and armour; the two ore blocks are the Black Panther Mod's (Riley, CC0, `licenses/black-panther-mod/`), the glimmer ore cut to 48 colours to pass the art audit. JEI shows where each is found.
+- Built; not played.

@@ -99,7 +99,7 @@ public final class Rig {
 	public static final int UNIBEAM_LEVEL = 4;
 
 	public static Item HELM, CORE, ARMS, THRUSTERS, SALVAGE, SCRAP;
-	public static Block FORGE, DEAD_RIG, FALLEN_RIG;
+	public static Block FORGE, DEAD_RIG, FALLEN_RIG, STAND;
 
 	/** The four pieces and the slot each is worn in. */
 	public enum Piece {
@@ -188,6 +188,7 @@ public final class Rig {
 			DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
 		LIGHTS = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, JaymosPowers.id("rig_lights"),
 			DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
+		RigTiers.init();
 		FINISH = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, JaymosPowers.id("rig_finish"),
 			DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
 
@@ -215,6 +216,11 @@ public final class Rig {
 		RigForgeEntity.TYPE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, JaymosPowers.id("rig_forge"),
 			new net.minecraft.world.level.block.entity.BlockEntityType<>(RigForgeEntity::new, java.util.Set.of(FORGE)));
 		item("rig_forge", p -> new BlockItem(FORGE, p.useBlockDescriptionPrefix()));
+		STAND = block("rig_stand", p -> new RigStandBlock(p.mapColor(MapColor.METAL).strength(3.0F, 6.0F).sound(SoundType.NETHERITE_BLOCK)
+			.noOcclusion()));
+		RigStandEntity.TYPE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, JaymosPowers.id("rig_stand"),
+			new net.minecraft.world.level.block.entity.BlockEntityType<>(RigStandEntity::new, java.util.Set.of(STAND)));
+		item("rig_stand", p -> new BlockItem(STAND, p.useBlockDescriptionPrefix()));
 		item("dead_rig", p -> new BlockItem(DEAD_RIG, p.useBlockDescriptionPrefix()));
 		item("fallen_rig", p -> new BlockItem(FALLEN_RIG, p.useBlockDescriptionPrefix()));
 
@@ -231,6 +237,7 @@ public final class Rig {
 		});
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(output -> {
 			output.accept(FORGE);
+			output.accept(STAND);
 			output.accept(DEAD_RIG);
 			output.accept(FALLEN_RIG);
 		});

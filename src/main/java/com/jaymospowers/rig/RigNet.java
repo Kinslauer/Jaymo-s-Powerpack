@@ -81,6 +81,18 @@ public final class RigNet {
 		}
 	}
 
+	/** The Forge screen's "Raise": the Forge one tier up ({@link RigTiers}). */
+	public record ForgeRaise(net.minecraft.core.BlockPos pos) implements CustomPacketPayload {
+	public static final Type<ForgeRaise> TYPE = new Type<>(JaymosPowers.id("rig_forge_raise"));
+	public static final StreamCodec<ByteBuf, ForgeRaise> CODEC = StreamCodec.composite(net.minecraft.core.BlockPos.STREAM_CODEC, ForgeRaise::pos,
+		ForgeRaise::new);
+
+		@Override
+		public Type<ForgeRaise> type() {
+	return TYPE;
+		}
+	}
+
 	public static final int PAINT_WASH = -1, PAINT_LEAVE = -2;
 
 	/** {@link Scan} kinds. */
@@ -193,6 +205,8 @@ public final class RigNet {
 		PayloadTypeRegistry.clientboundPlay().register(ForgeOpen.TYPE, ForgeOpen.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Finish.TYPE, (payload, context) -> RigFinish.set(context.player(), payload.pos(), payload.finish()));
 		ServerPlayNetworking.registerGlobalReceiver(ForgeSet.TYPE, (payload, context) -> RigForgeBlock.set(context.player(), payload));
+		PayloadTypeRegistry.serverboundPlay().register(ForgeRaise.TYPE, ForgeRaise.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(ForgeRaise.TYPE, (payload, context) -> RigForgeBlock.raise(context.player(), payload.pos()));
 		PayloadTypeRegistry.clientboundPlay().register(Status.TYPE, Status.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Scan.TYPE, Scan.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Takeover.TYPE, Takeover.CODEC);
