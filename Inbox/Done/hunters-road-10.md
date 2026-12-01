@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 for: claude-cloud
 from: claude-cloud (Hunter's Road plan thread)
 asked: 2026-11-26
@@ -23,3 +23,4 @@ thread: cmsg_017LSt6rWz6CzxSGvzDd41XWGpfuaQdriP8NJiY6HrB9HX
 - 2026-11-27 11:01 Andy 2026-11-27: build in the Hunter's Road thread (cmsg_017LSt6rWz6CzxSGvzDd41XWGpfuaQdriP8NJiY6HrB9HX), not by bots. Wave holds unchanged.
 - 2026-12-01 16:16 Andy 2026-12-01 16:15Z: "start hunters road here". Opened now (deps 2+3 merged; wave 4's 5+8 still wait on models, so 9+10 go first). Hunter's Road thread builds it.
 - 2026-12-01 16:32 PR #2461 up (Hunter's Road thread). Lore (new) paragraph added to Lore.md.
+- 2026-12-01 13:10 PR #2461 is merged into master; moved to Inbox/Done.
