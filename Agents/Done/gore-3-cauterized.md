@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: gore-3-cauterized
 branch: claude/gore-3-cauterized
 with: cauterized cut face texture + spark/smoke particle sprites
@@ -36,3 +36,4 @@ owns:
 - Delivered the orange-to-black cauterized cut overlay and spark/smoke particle sprites as PR #2337.
 - All new particle sprites pass texture_lint.py; the 64x64 overlay matches the existing cut texture.
 - Build passes; not tested in game (art-only branch, gameplay wiring separate).
+- 2026-12-01 16:04 PR #2337 is merged into master; moved to Agents/Done.
