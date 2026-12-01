@@ -30,6 +30,10 @@
 		{ "id": "naturalist:deer", "required": false },
 		{ "id": "cubeanimals:reddeer", "required": false },
 		{ "id": "cubeanimals:roedeer", "required": false },
-		{ "id": "cubeanimals:reindeer", "required": false }
+		{ "id": "cubeanimals:reindeer", "required": false },
+		{ "id": "jaymoskingdoms:grave_gnawer", "required": false },
+		{ "id": "jaymoskingdoms:grave_gnawer_leader", "required": false },
+		{ "id": "jaymoskingdoms:bone_burrower", "required": false },
+		{ "id": "jaymoskingdoms:bone_burrower_heavy", "required": false }
 	]
 }

@@ -42,6 +42,7 @@ public class JaymosKitchenClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		// a corpse is named to the one looking at it only if they can read it (CorpseEntity#reads)
 		com.jaymoskitchen.corpse.CorpseEntity.viewer = () -> net.minecraft.client.Minecraft.getInstance().player;
+		com.jaymoskitchen.client.corpse.LootGesture.register();
 		com.jaymoskitchen.client.hands.HandsClient.register();
 		com.jaymoskitchen.client.stomach.StomachHud.register();
 		com.jaymoskitchen.client.stomach.BitesHud.register();
@@ -107,6 +108,9 @@ public class JaymosKitchenClient implements ClientModInitializer {
 		BlockEntityRenderers.register(com.jaymoskitchen.delight.Delight.CUTTING_BOARD_ENTITY,
 			com.jaymoskitchen.client.delight.CuttingBoardRenderer::new);
 		com.jaymoskitchen.client.delight.DelightFarmClient.register();
+		// the thrown toxic cake, drawn as the cake item
+		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.jaymoskitchen.cooking.PoisonedSweets.CAKE_ENTITY,
+			net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
 		// the stove's grill, and the skillet's models
 		com.jaymoskitchen.client.delight.DelightHomeClient.register();
 		// (0.5.27) hides hanging on drying racks

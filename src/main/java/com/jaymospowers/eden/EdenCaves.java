@@ -104,7 +104,7 @@ public final class EdenCaves {
 		ServerLevel level = player.level();
 		BlockPos at = player.blockPosition();
 		for (BlockPos pos : BlockPos.betweenClosed(at.offset(-REACH, -REACH, -REACH), at.offset(REACH, REACH, REACH))) {
-			if (level.getBlockState(pos).is(GAS_VENT)) {
+			if (com.jaymospowers.core.Loaded.made(level, pos) && level.getBlockState(pos).is(GAS_VENT)) {
 				return true;
 			}
 		}

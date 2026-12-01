@@ -290,7 +290,7 @@ public final class Classes {
 		Clerics.register();
 		Druids.register();
 		Monks.register();
-		JaymosKingdoms.LOGGER.debug("disciplines attachments: {} {}", Disciplines.DATA, MobBlocks.SHOWN);
+		JaymosKingdoms.LOGGER.debug("disciplines attachments: {}", Disciplines.DATA);
 		Paladins.register();
 		Rangers.register();
 		Warlocks.register();
@@ -345,6 +345,7 @@ public final class Classes {
 			}
 			if (player.isAlive() && !player.isSpectator()) {
 				ClassPerks.tick(player);
+				ClassesSeen.tick(player);
 				Paths.tick(player);
 				Spellcraft.tick(player);
 				Mana.tick(player);

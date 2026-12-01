@@ -155,7 +155,7 @@ public final class MountLeap {
 		Vec3 way = new Vec3(moved.x, 0.0, moved.z);
 		way = way.lengthSqr() > 1.0E-4 ? way.normalize() : leap.way;
 		if (Dodge.dodgeBy(player, way)) {
-			player.setAttached(Dodge.ROLLING, new Dodge.Rolling(player.level().getGameTime(), (float)way.x, (float)way.z, false));
+			player.setAttached(Dodge.ROLLING, new Dodge.Rolling(player.level().getGameTime(), (float)way.x, (float)way.z, Dodge.ROLL));
 			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WOOL_STEP, SoundSource.PLAYERS, 0.6F, 0.8F);
 		}
 	}

@@ -118,7 +118,7 @@ public final class Detours {
 		if (foe == null || Downed.isDowned(foe) || foe.level() != m.level() || Comrades.ranged(m)) {
 			return null;
 		}
-		if (BreakOff.away(m) || DangerSense.running(m) || Hiding.hiding(m) || RangedTactics.active(m) || Comrades.busy(m) || Arrests.busy(m)
+		if (Sorties.ordered(m) || BreakOff.away(m) || DangerSense.running(m) || Hiding.hiding(m) || RangedTactics.active(m) || Comrades.busy(m) || Arrests.busy(m)
 			|| m instanceof PathfinderMob pm && CreeperFlight.fleeing(pm)) {
 			return null;
 		}

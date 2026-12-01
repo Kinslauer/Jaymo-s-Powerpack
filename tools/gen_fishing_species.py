@@ -2,7 +2,7 @@
 
 Run from the repo root: python -I tools/gen_fishing_species.py
 
-Writes (all our own art, made here from scratch):
+Writes (our own art, made here from scratch, but for the fish in CREEL below, whose art is Reel n Creel's):
 - src/client/java/com/jaymospowers/client/fishing/FishShapes.java  (the boxes of every species' model, generated)
 - src/main/java/com/jaymospowers/fishing/SpeciesSizes.java          (hitbox and draw scale per species, generated)
 - textures/entity/fish/<id>.png, textures/item/<id>.png (+ cooked_<id>, <id>_spawn_egg), item models and item defs
@@ -15,6 +15,7 @@ import json
 import math
 import os
 import random
+import re
 import sys
 
 from PIL import Image
@@ -77,7 +78,7 @@ SPECIES = [
     dict(id="eel", name="Eel", fillet="oily", len=0.65,
          shape=dict(kind="eel", segs=5, Lseg=4, H=2, W=1.5, Lh=2.5),
          pal=dict(back=0x383220, flank=0x686030, belly=0xc6b658, fin=0x4a4426, pattern="smooth", pc=0x383220)),
-    dict(id="trout", name="Trout", fillet="oily", len=0.42,
+    dict(id="trout", name="Brown Trout", fillet="oily", len=0.42,
          shape=dict(kind="fish", L=9, H=3.5, W=2.5, Lh=3, Hh=3, Ls=2, Hs=2, Lt=2.5, Ht=4, Hd=2.5, Ld=3, dpos=0.3, adipose=1),
          pal=dict(back=0x584828, flank=0xae8e4e, belly=0xf0e4c0, fin=0x8a6a3a, pattern="trout", pc=0x1e1a14, pc2=0xc03a22)),
     dict(id="chub", name="Chub", fillet="white", len=0.38,
@@ -90,7 +91,7 @@ SPECIES = [
     dict(id="grayling", name="Grayling", fillet="white", len=0.36,
          shape=dict(kind="fish", L=8, H=3, W=2, Lh=2.5, Hh=2.5, Ls=2, Hs=2, Lt=2.5, Ht=4, Hd=4.5, Ld=5, dpos=0.1, adipose=1),
          pal=dict(back=0x585662, flank=0xb6b8c0, belly=0xeeeef2, fin=0x88385a, pattern="spots", pc=0x2a2a32)),
-    dict(id="whitefish", name="Whitefish", fillet="white", len=0.38,
+    dict(id="whitefish", name="Lake Whitefish", fillet="white", len=0.38,
          shape=dict(kind="fish", L=8, H=3.5, W=2.5, Lh=2, Hh=2.5, Ls=2, Hs=2, Lt=3, Ht=4.5, Hd=2.5, Ld=2.5, dpos=0.35, adipose=1),
          pal=dict(back=0x58687a, flank=0xc6ced6, belly=0xfafafa, fin=0x8a96a0, pattern="scales", pc=0xa8b2bc)),
     dict(id="burbot", name="Burbot", fillet="white", len=0.5,
@@ -597,6 +598,148 @@ def outline(img, col):
         px[x, y] = col
 
 
+# --------------------------------------------------------------------------------------------------------------------
+# Reel n Creel by EsclovrRivulet (CC BY-SA 4.0, art/reel-n-creel): model, texture and icon are that mod's. The models
+# are CreelLayers.java, so a species listed here has no FishShapes entry and paints nothing of its own.
+# --------------------------------------------------------------------------------------------------------------------
+
+CREEL_ART = os.path.join(ROOT, "art/reel-n-creel")
+CREEL_LAYERS = os.path.join(ROOT, "src/client/java/com/jaymospowers/client/fishing/CreelLayers.java")
+# fish we had already: which of theirs each is drawn as (keep in step with CreelRigs.MODELS)
+CREEL_SAME = {"carp": "common_carp", "pike": "northern_pike", "perch": "perch", "trout": "brown_trout", "char": "arctic_char",
+              "grayling": "arctic_grayling", "whitefish": "lake_whitefish", "herring": "pacific_herring", "burbot": "burbot"}
+# the nearest cousin's body, recoloured with our own palette
+CREEL_COUSIN = {"catfish": "channel_catfish", "chub": "creek_chub", "zander": "walleye"}
+COUSIN_TINT = 0.65
+SPECIES += [dict(id=i, name=n, fillet=f, len=cm / 100.0, shape=dict(kind="creel")) for i, n, f, cm in [
+    ("yellow_perch", "Yellow Perch", "white", 22),
+    ("walleye", "Walleye", "white", 55),
+    ("smallmouth_bass", "Smallmouth Bass", "white", 38),
+    ("largemouth_bass", "Largemouth Bass", "white", 42),
+    ("white_bass", "White Bass", "white", 32),
+    ("striped_bass", "Striped Bass", "white", 80),
+    ("yelloweye_rockfish", "Yelloweye Rockfish", "white", 55),
+    ("lingcod", "Lingcod", "white", 85),
+    ("rainbow_trout", "Rainbow Trout", "oily", 42),
+    ("steelhead", "Steelhead", "oily", 75),
+    ("cutthroat_trout", "Cutthroat Trout", "oily", 38),
+    ("brook_trout", "Brook Trout", "oily", 28),
+    ("tiger_trout", "Tiger Trout", "oily", 36),
+    ("lake_trout", "Lake Trout", "oily", 65),
+    ("atlantic_salmon", "Atlantic Salmon", "oily", 80),
+    ("king_salmon", "King Salmon", "oily", 95),
+    ("coho_salmon", "Coho Salmon", "oily", 65),
+    ("chum_salmon", "Chum Salmon", "oily", 70),
+    ("pink_salmon", "Pink Salmon", "oily", 50),
+    ("masu_salmon", "Masu Salmon", "oily", 50),
+    ("mountain_whitefish", "Mountain Whitefish", "white", 30),
+    ("bluegill_sunfish", "Bluegill Sunfish", "white", 18),
+    ("rock_bass", "Rock Bass", "white", 16),
+    ("crappie", "Crappie", "white", 26),
+    ("muskie", "Muskie", "white", 105),
+    ("bullhead_catfish", "Bullhead Catfish", "white", 26),
+    ("channel_catfish", "Channel Catfish", "white", 65),
+    ("white_sucker", "White Sucker", "white", 40),
+    ("shorthead_redhorse", "Shorthead Redhorse", "white", 42),
+    ("northern_pikeminnow", "Northern Pikeminnow", "white", 40),
+    ("creek_chub", "Creek Chub", "white", 15),
+    ("longnose_dace", "Longnose Dace", "white", 9),
+    ("american_shad", "American Shad", "oily", 48),
+    ("threadfin_shad", "Threadfin Shad", "oily", 11),
+    ("goldeye", "Goldeye", "oily", 36),
+    ("capelin", "Capelin", "oily", 16),
+    ("white_sturgeon", "White Sturgeon", "white", 220),
+    ("mahi_mahi", "Mahi-mahi", "white", 105),
+    ("bluefin_tuna", "Bluefin Tuna", "oily", 230),
+    ("yellowfin_tuna", "Yellowfin Tuna", "oily", 150),
+    ("sailfish", "Sailfish", "oily", 240),
+    ("tarpon", "Tarpon", "white", 170),
+    ("barracuda", "Barracuda", "white", 110),
+    ("alligator_gar", "Alligator Gar", "white", 190),
+]]
+for _sp in SPECIES:
+    _sp["creel"] = CREEL_SAME.get(_sp["id"]) or CREEL_COUSIN.get(_sp["id"]) or (_sp["id"] if _sp["shape"]["kind"] == "creel" else None)
+
+
+def ramp(img, colours, blend):
+    """`img` recoloured dark to light along `colours`, its own shading and markings kept."""
+    img = img.convert("RGBA")
+    px = img.load()
+    solid = [(x, y) for x in range(img.width) for y in range(img.height) if px[x, y][3]]
+    lum = {p: 0.299 * px[p][0] + 0.587 * px[p][1] + 0.114 * px[p][2] for p in solid}
+    lo, hi = min(lum.values()), max(lum.values())
+    for p in solid:
+        t = (lum[p] - lo) / max(1.0, hi - lo) * (len(colours) - 1)
+        i = min(len(colours) - 2, int(t))
+        px[p] = mix(px[p], mix(colours[i] + (255,), colours[i + 1] + (255,), t - i), blend)[:3] + (px[p][3],)
+    return img
+
+
+def creel_art(sp, part):
+    img = Image.open(os.path.join(CREEL_ART, part, sp["creel"] + ".png")).convert("RGBA")
+    if part == "icon":
+        img = img.resize((16, 16), Image.NEAREST)
+    if sp["id"] in CREEL_COUSIN:
+        pal = sp["pal"]
+        img = ramp(img, [shade(hexc(pal["back"]), 0.5)[:3], hexc(pal["back"])[:3], hexc(pal["flank"])[:3], hexc(pal["belly"])[:3]], COUSIN_TINT)
+    return img
+
+
+def fold(img, shades=16):
+    """`img` in at most `shades` colours, as vanilla's icons are (tools/art_audit.py)."""
+    for n in range(shades, 3, -1):
+        out = img.convert("RGB").quantize(n, method=Image.MEDIANCUT, dither=Image.Dither.NONE).convert("RGBA")
+        out.putalpha(img.getchannel("A").point(lambda a: 255 if a >= 128 else 0))
+        px = out.load()
+        steps = tiny = 0
+        for x in range(16):
+            for y in range(16):
+                for nx, ny in ((x + 1, y), (x, y + 1)):
+                    if nx < 16 and ny < 16 and px[x, y][3] and px[nx, ny][3]:
+                        d = abs(fish_icons._lum(px[x, y]) - fish_icons._lum(px[nx, ny]))
+                        steps += 1
+                        tiny += 0 < d < 4
+        if steps and tiny / steps <= 0.1:
+            break
+    return out
+
+
+def creel_egg(sp):
+    """Vanilla's spawn egg in the fish's own colours (theirs is the fish's icon over again): its lighter half, spotted with its darker."""
+    img = creel_art(sp, "icon")
+    cols = sorted((c[:3] for c in (img.getpixel((x, y)) for x in range(16) for y in range(16)) if c[3]), key=fish_icons._lum)
+    half = len(cols) // 2
+    dark, light = (tuple(sum(c[k] for c in part) // len(part) for k in range(3)) for part in (cols[:half], cols[half:]))
+    return spawn_egg.egg(*((c[0] << 16) | (c[1] << 8) | c[2] for c in (light, dark)))
+
+
+def creel_cooked(sp):
+    c = fish_icons.COOKED_OILY if sp["fillet"] == "oily" else fish_icons.COOKED_WHITE
+    return ramp(creel_art(sp, "icon"), [c["E"], c["B"], c["F"], c["L"]], 1.0)
+
+
+def creel_bounds(model):
+    """The model's extent in its own pixels (pivots added up, rotations ignored), read out of CreelLayers.java."""
+    src = open(CREEL_LAYERS, encoding="utf-8").read()
+    method = re.sub(r"_(\w)", lambda m: m.group(1).upper(), model)
+    body = src.split("LayerDefinition %s() {" % method)[1].split("return LayerDefinition")[0]
+    at = {"root": (0.0, 0.0, 0.0)}
+    lo, hi = [1e9] * 3, [-1e9] * 3
+    for line in body.splitlines():
+        m = re.search(r"PartDefinition (\w+) = (\w+)\.addOrReplaceChild", line)
+        if not m:
+            continue
+        pose = re.search(r"PartPose\.offset\w*\(([^)]*)\)", line)
+        off = [float(v.strip().rstrip("F")) for v in pose.group(1).split(",")[:3]] if pose else [0.0] * 3
+        at[m.group(1)] = tuple(a + b for a, b in zip(at[m.group(2)], off))
+        for box in re.findall(r"addBox\(([^)]*)", line):
+            v = [float(q.strip().rstrip("F")) for q in box.split(",")[:6]]
+            for k in range(3):
+                lo[k] = min(lo[k], at[m.group(1)][k] + v[k])
+                hi[k] = max(hi[k], at[m.group(1)][k] + v[k] + v[k + 3])
+    return lo[0], hi[0], lo[1], hi[1], lo[2], hi[2]
+
+
 def fish_icon(sp, cooked=False):
     return fish_icons.icon(sp["id"], sp["pal"], cooked, sp["fillet"], sp.get("cooked_tint"))
 
@@ -650,13 +793,18 @@ def main():
     lang = {}
     white, oily, shell, raw_all, cooked_all = [], [], [], [], []
     for sp in SPECIES:
-        parts = parts_for(sp)
-        tw, th = pack(parts, 64)
-        img = paint_texture(sp, parts, tw, th)
+        creel = sp["creel"]
+        if creel:
+            parts = []
+            img = creel_art(sp, "texture")
+        else:
+            parts = parts_for(sp)
+            tw, th = pack(parts, 64)
+            img = paint_texture(sp, parts, tw, th)
         out = os.path.join(ASSETS, "textures/entity/fish", sp["id"] + ".png")
         os.makedirs(os.path.dirname(out), exist_ok=True)
         img.save(out)
-        x0, x1, y0, y1, z0, z1 = bounds(parts)
+        x0, x1, y0, y1, z0, z1 = creel_bounds(creel) if creel else bounds(parts)
         model_len = (z1 - z0) / 16.0 if sp["shape"]["kind"] != "jelly" else (x1 - x0) / 16.0
         scale = sp["len"] / max(0.01, model_len)
         width = max(0.2, min(3.5, max(x1 - x0, z1 - z0) / 16.0 * scale * 0.7))
@@ -671,24 +819,25 @@ def main():
                 p.name, "null" if p.parent is None else '"%s"' % p.parent, p.u, p.v,
                 fmt(x), fmt(y), fmt(z), fmt(w), fmt(h), fmt(d),
                 fmt(p.offset[0]), fmt(p.offset[1]), fmt(p.offset[2]), fmt(p.rot[0]), fmt(p.rot[1]), fmt(p.rot[2]), p.role, p.index))
-        java_parts.append((sp["id"], tw, th, rows))
+        if not creel:
+            java_parts.append((sp["id"], tw, th, rows))
         # items
         k = sp["shape"]["kind"]
         critter = k in ("crab", "lobster", "shrimp", "jelly")
         if sp["fillet"] != "none" or k == "jelly":
             # a big shark has no item of its own: it's cut up on the shore
-            ic = critter_icon(sp) if critter else fish_icon(sp)
+            ic = fold(creel_art(sp, "icon")) if creel else critter_icon(sp) if critter else fish_icon(sp)
             ic.save(os.path.join(ASSETS, "textures/item", sp["id"] + ".png"))
             item_model(sp["id"])
             lang["item.jaymospowers." + sp["id"]] = sp["name"]
         lang["entity.jaymospowers." + sp["id"]] = sp["name"]
         egg = sp["id"] + "_spawn_egg"
-        egg_icon(sp).save(os.path.join(ASSETS, "textures/item", egg + ".png"))
+        (creel_egg(sp) if sp["id"] not in CREEL_COUSIN and creel else egg_icon(sp)).save(os.path.join(ASSETS, "textures/item", egg + ".png"))
         item_model(egg)
         lang["item.jaymospowers." + egg] = sp["name"] + " Spawn Egg"
         if sp["fillet"] in ("white", "oily", "shell"):
             cooked = "cooked_" + sp["id"]
-            cic = critter_icon(sp, True) if critter else fish_icon(sp, True)
+            cic = fold(creel_cooked(sp)) if creel else critter_icon(sp, True) if critter else fish_icon(sp, True)
             cic.save(os.path.join(ASSETS, "textures/item", cooked + ".png"))
             item_model(cooked)
             lang["item.jaymospowers." + cooked] = "Cooked " + sp["name"]

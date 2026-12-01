@@ -126,8 +126,14 @@ START=$(date +%s)
 systemctl --user show-environment | grep -qE '^(WAYLAND_DISPLAY|DISPLAY)='   && systemd-run --user --collect --quiet bash -c 'cd ~/jaymos-server && exec konsole --workdir ~/jaymos-server -e ./start.sh'
 ```
 
-Only if there's no desktop session (the Deck in Game Mode) start it in the background instead
-(`setsid nohup ./start.sh > server-console.log 2>&1 < /dev/null &`) and tell Andy it has no window.
+Only if there's no desktop session (the Deck in Game Mode) start it in the background instead,
+through the user service manager (logind kills a `setsid nohup` process when the SSH session closes), and tell Andy it
+has no window. If the command fails, the server isn't running: report it and stop.
+
+```bash
+systemd-run --user --collect --quiet --service-type=exec --working-directory="$SRV" \
+  -p StandardOutput="truncate:$SRV/server-console.log" -p StandardError=inherit "$SRV/start.sh"
+```
 
 (`start.sh` starts the playit tunnel too.) Then watch `logs/latest.log` until `Done (` appears (a few minutes
 on the Deck), in the new log only: until the new server writes it, `latest.log` is still the old run's and has the old

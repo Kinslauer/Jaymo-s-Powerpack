@@ -2,26 +2,38 @@ package com.jaymoskingdoms;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Predicate;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.behavior.BehaviorUtils;
 import net.minecraft.world.entity.ai.behavior.EntityTracker;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.npc.InventoryCarrier;
 import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potions;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -34,9 +46,14 @@ import org.jspecify.annotations.Nullable;
  * <ul>
  * <li><b>Hint:</b> they shake you awake and, as the black lifts, say something that only hints at it ("you're white as a
  * sheet, when did you last eat?"), softly, plainly or gruffly by temperament.</li>
- * <li><b>Tell and help:</b> they shake you awake and tell you straight that you fainted from thirst (or hunger), and give
- * you a drink from their own waterskin (Kitchen's thirst, {@link #DRINK} clean water) or a bite of their food
- * ({@link #BITE} food).</li>
+ * <li><b>Tell and help:</b> they shake you awake and tell you straight that you fainted from thirst (or hunger), and hand
+ * you something from what they carry ({@link #hand}). Andy (2026-11-23): "MCA should give you the item instead of using it
+ * on you. for example if they say drink this water you're thirsty, if they give a canteen they'll ask for it back." For
+ * thirst a bottle of water from their pack, else their waterskin, lent ({@link Loan}): a little later
+ * ({@link #ASK_AFTER}), or as soon as you walk off ({@link #WALK_OFF}), they ask for it back, and using it on them hands it
+ * back. A villager with no waterskin in their pack has their own on them (a leather one, clean water). For hunger the first
+ * plain food in their pack; with none, they only tell you, and say they've nothing on them. A bottle or food is yours to
+ * keep. One who drinks fire (an Emberborn) is handed food.</li>
  * <li><b>Steal:</b> they don't wake you. They go through your pack while you're out and walk off with something
  * ({@link #steal}): you come round with it gone. A villager keeps it in their own inventory, so picking their pocket
  * (Pickpocket) can win it back. Guards and other settlement folk never steal.</li>
@@ -60,9 +77,14 @@ public final class FaintWakers {
 	static final double FOLK_SPEED = 1.0;
 	/** After shaking them, how long before they speak (ticks): the letterbox is opening. */
 	static final int SPEAK_AFTER = 30;
-	/** The drink a helper gives (Kitchen thirst points, of 20), and the bite of food (food points, saturation). */
-	static final int DRINK = 6, BITE = 4;
-	static final float BITE_SATURATION = 0.4F;
+	/**
+	 * A lent waterskin: how long before they ask for it back and before they give it up for lost (ticks); how far you walk
+	 * off before they call after you, and how far they're heard from (blocks).
+	 */
+	static final int ASK_AFTER = 400, FORGET_LOAN = 12000;
+	static final double WALK_OFF = 10.0, HEARD = 24.0;
+	/** Lines per tone for a helper with nothing on them to give. */
+	static final int EMPTY_LINES = 2;
 	/** A thief takes a whole stack of at most this many, else half of it. */
 	static final int STEAL_WHOLE = 8;
 	/** Lines per moment per tone. */
@@ -93,15 +115,45 @@ public final class FaintWakers {
 	private static final Map<UUID, Waker> WAKERS = new HashMap<>();
 	/** Fainted players already seen to this faint (no second waker). */
 	private static final Map<UUID, Long> SEEN = new HashMap<>();
+	/** Player → the waterskin lent them, while it's out. Not saved: after a restart it's theirs. */
+	private static final Map<UUID, Loan> LOANS = new HashMap<>();
+
+	/** A waterskin lent: by whom, of what kind, when, and whether they've asked for it yet (in time, and as you left). */
+	private static final class Loan {
+		final Mob lender;
+		final Item item;
+		final long since;
+		boolean asked, called;
+
+		Loan(Mob lender, Item item, long since) {
+			this.lender = lender;
+			this.item = item;
+			this.since = since;
+		}
+	}
 
 	private FaintWakers() {
 	}
 
 	static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(FaintWakers::tick);
+		ServerTickEvents.END_SERVER_TICK.register(FaintWakers::loans);
+		// the lent waterskin used on its owner: handed back
+		UseEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
+			if (world.isClientSide() || !(player instanceof ServerPlayer sp)) {
+				return InteractionResult.PASS;
+			}
+			Loan loan = LOANS.get(sp.getUUID());
+			if (loan == null || loan.lender != entity || !sp.getItemInHand(hand).is(loan.item)) {
+				return InteractionResult.PASS;
+			}
+			giveBack(sp, hand, loan);
+			return InteractionResult.SUCCESS;
+		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			WAKERS.clear();
 			SEEN.clear();
+			LOANS.clear();
 		});
 	}
 
@@ -287,15 +339,129 @@ public final class FaintWakers {
 		String moment = w.deed == Deed.TELL ? "tell" : "hint";
 		Component line = Component.translatable("faint.jaymoskingdoms." + moment + "." + (overcome ? "overcome" : thirst ? "thirst" : "hunger") + "." + tone + "."
 			+ w.mob.getRandom().nextInt(LINES), Recollections.nameTo(player, w.mob));
+		// (Andy: "MCA should give you the item instead of using it on you") what they carry, handed over with the line
+		if (w.deed == Deed.TELL && !hand(level, player, w.mob, thirst && !KitchenCompat.fireDrinker(player))) {
+			// nothing on them to give: they say so
+			line = Component.translatable("faint.jaymoskingdoms.empty." + tone + "." + w.mob.getRandom().nextInt(EMPTY_LINES),
+				Recollections.nameTo(player, w.mob));
+		}
 		Speech.tell(level, w.mob, player, line, Speech.WHITE);
-		if (w.deed == Deed.TELL) {
-			if (thirst && KitchenCompat.drink(player, DRINK)) {
-				level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.GENERIC_DRINK.value(), SoundSource.PLAYERS, 0.7F, 1.0F);
-			} else {
-				player.getFoodData().eat(BITE, BITE_SATURATION);
-				level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.GENERIC_EAT.value(), SoundSource.PLAYERS, 0.7F, 1.0F);
+	}
+
+	/**
+	 * {@code mob} hands {@code player} something from what it carries: for {@code thirst} a bottle of water (Kitchen's clean
+	 * water first), else its waterskin, lent ({@link Loan}); otherwise (or with no water) the first plain food. False if it
+	 * had nothing to give.
+	 */
+	static boolean hand(ServerLevel level, ServerPlayer player, Mob mob, boolean thirst) {
+		SimpleContainer pack = mob instanceof InventoryCarrier carrier ? carrier.getInventory() : null;
+		if (thirst) {
+			int bottle = find(pack, KitchenCompat::cleanWater);
+			if (bottle < 0) {
+				bottle = find(pack, FaintWakers::waterBottle);
+			}
+			if (bottle >= 0) {
+				give(level, player, pack.removeItem(bottle, 1));
+				return true;
+			}
+			int skin = find(pack, stack -> KitchenCompat.waterskinSips(stack) > 0);
+			ItemStack lent = skin >= 0 ? pack.removeItem(skin, 1) : mob instanceof Villager ? KitchenCompat.filledWaterskin() : ItemStack.EMPTY;
+			if (!lent.isEmpty()) {
+				LOANS.put(player.getUUID(), new Loan(mob, lent.getItem(), level.getGameTime()));
+				give(level, player, lent);
+				return true;
 			}
 		}
+		int food = find(pack, stack -> stack.has(DataComponents.FOOD) && !Approaches.NOT_FOOD.contains(stack.getItem()));
+		if (food >= 0) {
+			give(level, player, pack.removeItem(food, 1));
+			return true;
+		}
+		return false;
+	}
+
+	/** A vanilla bottle of water. */
+	private static boolean waterBottle(ItemStack stack) {
+		if (!stack.is(Items.POTION)) {
+			return false;
+		}
+		PotionContents contents = stack.get(DataComponents.POTION_CONTENTS);
+		return contents != null && contents.is(Potions.WATER);
+	}
+
+	/** The first slot of {@code pack} holding what {@code wanted} takes; -1 if none, or no pack. */
+	private static int find(@Nullable SimpleContainer pack, Predicate<ItemStack> wanted) {
+		for (int i = 0; pack != null && i < pack.getContainerSize(); i++) {
+			ItemStack stack = pack.getItem(i);
+			if (!stack.isEmpty() && wanted.test(stack)) {
+				return i;
+			}
+		}
+		return -1;
+	}
+
+	/** Into {@code player}'s pack, or at their feet if it's full. */
+	private static void give(ServerLevel level, ServerPlayer player, ItemStack stack) {
+		if (stack.isEmpty()) {
+			return;
+		}
+		if (!player.getInventory().add(stack)) {
+			player.spawnAtLocation(level, stack);
+		}
+		player.getInventory().setChanged();
+		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.5F, 1.2F);
+	}
+
+	// ---- a waterskin lent ------------------------------------------------------------------------------------------------
+
+	/** Every second: lenders ask for their waterskins back, in time or as you walk off; a lost one is forgotten. */
+	private static void loans(MinecraftServer server) {
+		if (LOANS.isEmpty() || server.getTickCount() % 20 != 0) {
+			return;
+		}
+		for (Iterator<Map.Entry<UUID, Loan>> it = LOANS.entrySet().iterator(); it.hasNext();) {
+			Map.Entry<UUID, Loan> e = it.next();
+			Loan loan = e.getValue();
+			ServerPlayer player = server.getPlayerList().getPlayer(e.getKey());
+			Mob mob = loan.lender;
+			if (player == null || !mob.isAlive() || mob.isRemoved() || !(mob.level() instanceof ServerLevel level) || player.level() != level
+				|| level.getGameTime() - loan.since > FORGET_LOAN) {
+				it.remove();
+				continue;
+			}
+			if (Downed.isDowned(mob) || PowersCompat.outOfPlay(mob) || mob.distanceTo(player) > HEARD) {
+				continue;
+			}
+			String tone = SharedHistory.toneNoGreed(mob).key();
+			if (!loan.called && mob.distanceTo(player) > WALK_OFF) {
+				loan.called = true;
+				loan.asked = true;
+				Speech.tell(level, mob, player, Component.translatable("faint.jaymoskingdoms.lent.walk_off." + tone, Recollections.nameTo(player, mob)),
+					Speech.WHITE);
+			} else if (!loan.asked && level.getGameTime() - loan.since >= ASK_AFTER) {
+				loan.asked = true;
+				mob.getLookControl().setLookAt(player, 30.0F, 30.0F);
+				Speech.tell(level, mob, player, Component.translatable("faint.jaymoskingdoms.lent.ask." + tone, Recollections.nameTo(player, mob)),
+					Speech.WHITE);
+			}
+		}
+	}
+
+	/** {@code player} uses the lent waterskin on its owner: it goes back into their pack, with thanks. */
+	private static void giveBack(ServerPlayer player, InteractionHand hand, Loan loan) {
+		if (!(player.level() instanceof ServerLevel level)) {
+			return;
+		}
+		ItemStack skin = player.getItemInHand(hand).split(1);
+		player.getInventory().setChanged();
+		LOANS.remove(player.getUUID());
+		if (loan.lender instanceof InventoryCarrier carrier) {
+			// (pockets full: it goes on their belt, which nobody can pick)
+			carrier.getInventory().addItem(skin);
+		}
+		level.playSound(null, loan.lender.getX(), loan.lender.getY(), loan.lender.getZ(), SoundEvents.ITEM_PICKUP, SoundSource.NEUTRAL, 0.5F, 1.0F);
+		Speech.tell(level, loan.lender, player, Component.translatable("faint.jaymoskingdoms.lent.thanks." + SharedHistory.toneNoGreed(loan.lender).key(),
+			Recollections.nameTo(player, loan.lender)), Speech.WHITE);
 	}
 
 	/**

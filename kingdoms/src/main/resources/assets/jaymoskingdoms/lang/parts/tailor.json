@@ -8,5 +8,8 @@
   "tailor.jaymoskingdoms.table_sold": "A Costume Table, yours for %s silver. Mind the needles.",
   "tailor.jaymoskingdoms.table_cant_pay": "A Costume Table is %s silver. Come back when you have them.",
   "tailor.jaymoskingdoms.costume_fee": "Design your costume and I'll sew it. %s silver, paid when I sew it.",
-  "tailor.jaymoskingdoms.costume_cant_pay": "A costume is %s silver. Come back when you have them."
+  "tailor.jaymoskingdoms.costume_cant_pay": "A costume is %s silver. Come back when you have them.",
+  "tailor.jaymoskingdoms.mend_none": "That costume needs no mending.",
+  "tailor.jaymoskingdoms.mend_cant_pay": "Mending that is %s silver. Come back when you have it.",
+  "tailor.jaymoskingdoms.mended": "There. Good as new, for %s silver. Try not to get stabbed in it."
 }

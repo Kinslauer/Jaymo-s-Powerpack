@@ -271,6 +271,8 @@ public final class LifeStory {
 		HEIRLOOM(false), TRADER(false), PUP(false), NOBODIES(false),
 		// (0.7.417, the powered roads) a hermit alchemist's lab (Powers), the Mad Tinkerer's bench (Powers), the moon's curse
 		LAB(false), ANDROID(false), MOON_CURSED(false),
+		// a vampire's bite already on you: you turn at the first nightfall (the moon-cursed road's sibling)
+		BITTEN(false),
 		// (0.7.349, Andy: "new starts, involving the other worlds") woken off the overworld by Jaymo's Powers ({@link #OTHER_WORLDS})
 		MOON(false), VERDANT(false), RUSTFALL(false), MAW(false), DEMON(false), AFTERLIFE(false), FATE(false),
 		// reborn a monster: the goblin people's forms (MonsterBorn), opened by naming a follower
@@ -344,6 +346,7 @@ public final class LifeStory {
 		TERMS.put(Start.LAB, new Terms(Mark.VERY_HARD, 0));
 		TERMS.put(Start.ANDROID, new Terms(Mark.HARD, 0));
 		TERMS.put(Start.MOON_CURSED, new Terms(Mark.HARD, 0));
+		TERMS.put(Start.BITTEN, new Terms(Mark.HARD, 0));
 		TERMS.put(Start.FATE, new Terms(Mark.VARIES, 0));
 	}
 
@@ -379,6 +382,7 @@ public final class LifeStory {
 		FATE_ODDS.put(Start.CHAINED, 2);
 		FATE_ODDS.put(Start.TIMELOST, 2);
 		FATE_ODDS.put(Start.MOON_CURSED, 2);
+		FATE_ODDS.put(Start.BITTEN, 2);
 		FATE_ODDS.put(Start.ANDROID, 2);
 		FATE_ODDS.put(Start.LAB, 2);
 		FATE_ODDS.put(Start.GREENSKIN, 2);
@@ -670,6 +674,7 @@ public final class LifeStory {
 				Answer.road(Start.LAB, Items.BREWING_STAND),
 				Answer.road(Start.ANDROID, Items.IRON_INGOT),
 				Answer.road(Start.MOON_CURSED, Items.GHAST_TEAR),
+				Answer.road(Start.BITTEN, Items.FERMENTED_SPIDER_EYE),
 				Answer.road(Start.MOON, Items.END_STONE),
 				Answer.road(Start.VERDANT, Items.VINE),
 				Answer.road(Start.RUSTFALL, Items.RAW_IRON),
@@ -1721,7 +1726,7 @@ public final class LifeStory {
 		// (0.7.420) nothing but rags: no kit lines at all (the aim's Journal page below still comes)
 		RAGS_ONLY = Flaws.rags(player);
 		try {
-			kit(player, start, landed, raised, cls, option, random);
+			kit(player, start, landed, raised, cls, option, roadRealm, random);
 			// (0.7.649) Andy: "everyone spawns with a journal now", whatever the start (rags, chains and all)
 			Journal.handOut(player);
 			// (0.7.503) and the medicine that road would have left them (StoryMeds: a full satchel for the sworn, none at rock bottom)
@@ -2176,6 +2181,18 @@ public final class LifeStory {
 				}
 				if (to != null) {
 					MoonCurse.curse(player);
+				}
+			}
+			case BITTEN -> {
+				// the same landing as the moon's mark (the wild, or the edge of a village if one stands near), with the bite laid on
+				// them: they turn at the first nightfall like any bitten player ({@link VampirePlayers})
+				BlockPos village = mate == null && random.nextBoolean() ? Scout.nearest(level, StructureTags.VILLAGE, spawn, STRUCTURE_SEARCH) : null;
+				to = village != null ? spot(level, null, village, MOON_CURSED_VILLAGE_MIN, MOON_CURSED_VILLAGE_MAX, random, true) : null;
+				if (to == null) {
+					to = spot(level, mate, spawn, WILD_MIN, WILD_MAX, random);
+				}
+				if (to != null) {
+					VampirePlayers.laidBite(player);
 				}
 			}
 			case LAB, ANDROID -> {
@@ -2860,16 +2877,31 @@ public final class LifeStory {
 	 * Every start's small kit, and its own few things. {@code start} is the start the story chose (its gear comes even if
 	 * the place couldn't be found), {@code landed} where they woke (its place's things).
 	 */
-	private static void kit(ServerPlayer player, Start start, Start landed, Answer raised, Classes.PlayerClass cls, String option, RandomSource random) {
+	private static void kit(ServerPlayer player, Start start, Start landed, Answer raised, Classes.PlayerClass cls, String option,
+		@Nullable Faction realm, RandomSource random) {
 		if (landed == Start.WRITTEN && WrittenStarts.bare(player)) {
 			// (a written start that says so: only what its maker put in the build, and what its tale hands over)
 			return;
 		}
 		if (start == Start.SWORN) {
-			// a realm's sworn guard: an iron helmet, a chainmail chestplate, an iron sword and a shield
-			for (Item item : List.of(Items.IRON_HELMET, Items.CHAINMAIL_CHESTPLATE, Items.IRON_SWORD, Items.SHIELD)) {
-				equip(player, new ItemStack(item));
+			// a realm's sworn guard: an iron sword and a shield, and what that realm puts on those who fight as they do
+			ItemStack shield = new ItemStack(Items.SHIELD);
+			if (realm != null && !RAGS_ONLY) {
+				ServerLevel level = Factions.level(player.level().getServer());
+				for (ItemStack piece : GuardKit.recruit(level, player, realm, recruitAs(cls))) {
+					if (Harness.slotOf(piece) != null) {
+						Harness.give(player, piece);
+					} else {
+						equip(player, piece);
+					}
+				}
+				shield = Ranks.shield(level, Outfits.heraldry(realm, level.getServer()));
+			} else {
+				equip(player, new ItemStack(Items.IRON_HELMET));
+				equip(player, new ItemStack(Items.CHAINMAIL_CHESTPLATE));
 			}
+			equip(player, new ItemStack(Items.IRON_SWORD));
+			equip(player, shield);
 		}
 		if (GEARED.contains(start) && cls != null) {
 			// (a drifter with no class yet has no class's gear)
@@ -2995,6 +3027,12 @@ public final class LifeStory {
 		if (raised.key.equals("merchants")) {
 			give(player, purse(player, MERCHANT_SILVER));
 		}
+		if (!RAGS_ONLY) {
+			// raised by the fair's acrobats or its ringmaster: dressed as the fair dresses them, in the fool's motley
+			for (ItemStack piece : HeraldryWear.fairWear(raised.key)) {
+				Harness.give(player, piece);
+			}
+		}
 		if (raised.key.equals("foundling") && Heritage.of(player) == Heritage.Kind.FROSTBORN) {
 			// a Frostborn nobody raised here is a traveller straight from Hail (Andy), and wears their people's glass
 			equip(player, FrostTech.scouter());
@@ -3007,6 +3045,18 @@ public final class LifeStory {
 				give(player, arm);
 			}
 		}
+	}
+
+	/** Which of a realm's guards a sworn recruit of {@code cls} is dressed as ({@link GuardKit#recruit}); 0, one who keeps their robes. */
+	private static int recruitAs(Classes.@Nullable PlayerClass cls) {
+		return cls == null ? GuardKit.SOL : switch (cls) {
+			case WARLORD, PALADIN, RIDER -> GuardKit.KN;
+			case BRUTE, CLERIC -> GuardKit.SOL;
+			case THIEF, RANGER -> GuardKit.ARCH;
+			case MARKSMAN -> GuardKit.GUN;
+			case TINKERER, ARTIFICER -> GuardKit.MIL;
+			case MAGE, SORCERER, WARLOCK, DRUID, MONK -> 0;
+		};
 	}
 
 	/** Puts on armour (and a shield in the off hand) where that slot is free; anything else goes in the pack. */
@@ -3181,7 +3231,7 @@ public final class LifeStory {
 	/** (0.7.412) The starts that tell you a line on waking (lang {@code message.jaymoskingdoms.story.<start>}). */
 	static final Set<Start> HARD_MESSAGES = Set.of(Start.CAPTIVE, Start.TIMELOST, Start.CHAINED, Start.ROCK_BOTTOM, Start.SENTENCED, Start.EVICTED,
 		Start.HIDEOUT, Start.CAST_OUT, Start.GREENSKIN, Start.HEIRLOOM, Start.TRADER, Start.PUP, Start.NOBODIES, Start.LAB, Start.ANDROID, Start.MOON_CURSED,
-		Start.MONSTERBORN);
+		Start.BITTEN, Start.MONSTERBORN);
 
 	/**
 	 * (0.7.417, Start Together) Where a player's road set them down: the start that came to pass, the realm it named (-1: none),
@@ -3771,6 +3821,8 @@ public final class LifeStory {
 		Captains.forgetPlayer(player.level().getServer(), player);
 		// our own villagers and folk forget them too: whatever they remembered, suspected or swore against the old life
 		Recollections.bornAnew(player);
+		// and their animals: tamed beasts go wild, their horses are no one's and trust them no more
+		ForgottenLives.bornAnew(player);
 		McaCompat.newDestiny(player);
 		// a brand-new character: Kitchen's first-wake grace from the cold and heat is theirs again
 		KitchenCompat.newCharacter(player);

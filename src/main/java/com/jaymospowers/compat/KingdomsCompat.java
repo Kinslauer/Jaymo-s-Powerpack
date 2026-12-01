@@ -69,6 +69,16 @@ public final class KingdomsCompat {
 	}
 
 	/**
+	 * Shift-click on an inventory slot of the bauble screen holding a harness piece: it goes on in its own bare place of
+	 * Kingdoms' harness, as from the survival inventory ({@code HarnessQuickEquip.shiftClick}). True when it went on (or,
+	 * on the client, will); false without Kingdoms.
+	 */
+	public static boolean quickEquipHarness(Player player, net.minecraft.world.inventory.Slot slot) {
+		return call("HarnessQuickEquip", "shiftClick", new Class<?>[] {Player.class, net.minecraft.world.inventory.Slot.class}, false, player, slot)
+			instanceof Boolean on && on;
+	}
+
+	/**
 	 * What Kingdoms' world wind does to a cape on {@code wearer}'s back, client side: {streams back, to the side, flutters} in
 	 * radians, less behind a wall; null in still air or without Kingdoms.
 	 */
@@ -80,6 +90,16 @@ public final class KingdomsCompat {
 	/** Lays {@code stacks} of the Ash's rot (Kingdoms' {@code AshRot.rot}) on {@code target}; false without Kingdoms. */
 	public static boolean rot(LivingEntity target, @Nullable LivingEntity by, int stacks) {
 		return call("AshRot", "rot", new Class<?>[] {LivingEntity.class, LivingEntity.class, int.class}, Boolean.FALSE, target, by, stacks) == null;
+	}
+
+	/** {@code player}'s Strength level (Kingdoms' {@code Skills.strengthLevel}, 0 to 25); 0 without Kingdoms. */
+	public static int strengthLevel(Player player) {
+		return call("Skills", "strengthLevel", new Class<?>[] {Player.class}, 0, player) instanceof Integer level ? level : 0;
+	}
+
+	/** Whether {@code stack} is under the clinging curse, so {@code player} can't let go of it (false without Kingdoms). */
+	public static boolean clings(Player player, net.minecraft.world.item.ItemStack stack) {
+		return Boolean.TRUE.equals(call("RelicCurses", "clings", new Class<?>[] {Player.class, net.minecraft.world.item.ItemStack.class}, false, player, stack));
 	}
 
 	/**

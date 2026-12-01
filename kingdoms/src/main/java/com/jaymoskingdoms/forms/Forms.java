@@ -59,19 +59,15 @@ import org.jspecify.annotations.Nullable;
 /**
  * (0.7.381) Weapon Forms, the engine (Andy's picks from Ultimate Battle, ideas only: docs/WeaponForms-Plan.md). A <i>form</i>
  * is one learned fighting move, tied to a weapon family ({@link Family}), an art or a masterstroke ({@link Kind}).
- * Nobody has a belt or a stance at first: learning your first form ({@link #teach}, from a teacher or {@code /forms teach})
- * unlocks both.
+ * Nobody has a belt at first: learning your first form ({@link #teach}, from a teacher or {@code /forms teach})
+ * unlocks it.
  *
  * <ul>
  * <li>The Five-Art Belt: {@value #BELT_SLOTS} slots in {@link Book}. Slots are changed in the belt menu (the character menu's Forms tab), or at a
  * training post, a sparring dummy or any mannequin, by sneaking and using one with an empty hand (the belt screen opens).
- * <li>Battle Stance: hold the Combat Art key with a known form's weapon out to take it ({@link #stance}); hold again, put the
- * weapon away or switch to something that doesn't match to leave. In stance a tap fires the selected slot's form
- * ({@link #fire}), sneak and tap the next slot's; Ctrl and scroll picks the slot. Out of stance the key keeps doing what it did
- * (Charge, War Cry, Shield Throw: {@link CombatArts}).
  * <li>(0.7.550) The skill bar: with Spell Engine in the pack (the RPG Series), a form weapon in hand puts the forms you know
  * for it on Spell Engine's skill bar ({@link FormSkills}), belt order first, on its keys (1, 2, 3...; right-click stays the
- * weapon's guard; bare fists only while locked on, where right-click is the first form). No stance, no belt picking.
+ * weapon's guard; bare fists only while locked on, where right-click is the first form). {@link BarLoadout} keeps their order.
  * <li>Practice: a form that lands adds practice ({@link #landed}; a real foe counts {@value #FOE_PRACTICE}, a dummy
  * {@value #DUMMY_PRACTICE}) and ranks it up to {@value #RANKS}; each rank hits a little harder and reaches a little further.
  * <li>Masterstrokes only fire on a fallen foe ({@link #masterTarget}): downed, or K.O.'d by Powers' poise.
@@ -176,32 +172,27 @@ public final class Forms {
 	}
 
 	/**
-	 * A player's forms: the practice of each one they know (a taught form has an entry, even at 0), the belt ("" for a bare
-	 * slot), whether they're in stance, and the selected slot. Saved, kept through death and synced to its own player.
+	 * A player's forms: the practice of each one they know (a taught form has an entry, even at 0), and the belt ("" for a bare
+	 * slot). Saved, kept through death and synced to its own player.
 	 */
-	public record Book(Map<String, Integer> practice, List<String> belt, boolean stance, int slot) {
-		public static final Book EMPTY = new Book(Map.of(), List.of(), false, 0);
+	public record Book(Map<String, Integer> practice, List<String> belt) {
+		public static final Book EMPTY = new Book(Map.of(), List.of());
 		static final Codec<Book> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("practice", Map.of()).forGetter(Book::practice),
-			Codec.STRING.listOf().optionalFieldOf("belt", List.of()).forGetter(Book::belt),
-			Codec.BOOL.optionalFieldOf("stance", false).forGetter(Book::stance),
-			Codec.INT.optionalFieldOf("slot", 0).forGetter(Book::slot)
+			Codec.STRING.listOf().optionalFieldOf("belt", List.of()).forGetter(Book::belt)
 		).apply(i, Book::new));
 		static final StreamCodec<FriendlyByteBuf, Book> STREAM_CODEC = StreamCodec.composite(
 			ByteBufCodecs.map(HashMap::new, ByteBufCodecs.STRING_UTF8, ByteBufCodecs.VAR_INT), b -> new HashMap<>(b.practice()),
 			ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), Book::belt,
-			ByteBufCodecs.BOOL, Book::stance,
-			ByteBufCodecs.VAR_INT, Book::slot,
-			(practice, belt, stance, slot) -> new Book(Map.copyOf(practice), belt, stance, slot));
+			(practice, belt) -> new Book(Map.copyOf(practice), belt));
 
-		/** The belt always has {@value Forms#BELT_SLOTS} slots, and the selected one is one of them. */
+		/** The belt always has {@value Forms#BELT_SLOTS} slots. */
 		public Book {
 			List<String> padded = new ArrayList<>(belt);
 			while (padded.size() < BELT_SLOTS) {
 				padded.add("");
 			}
 			belt = List.copyOf(padded.subList(0, BELT_SLOTS));
-			slot = Math.floorMod(slot, BELT_SLOTS);
 		}
 
 		public boolean knows(String id) {
@@ -229,48 +220,16 @@ public final class Forms {
 		}
 
 		Book with(Map<String, Integer> practice) {
-			return new Book(Map.copyOf(practice), belt, stance, slot);
+			return new Book(Map.copyOf(practice), belt);
 		}
 
 		Book withBelt(List<String> belt) {
-			return new Book(practice, belt, stance, slot);
-		}
-
-		Book withStance(boolean stance) {
-			return new Book(practice, belt, stance, slot);
-		}
-
-		Book withSlot(int slot) {
-			return new Book(practice, belt, stance, slot);
+			return new Book(practice, belt);
 		}
 	}
 
 	public static final AttachmentType<Book> BOOK = AttachmentRegistry.create(JaymosKingdoms.id("forms"),
 		builder -> builder.persistent(Book.CODEC).copyOnDeath().syncWith(Book.STREAM_CODEC, AttachmentSyncPredicate.targetOnly()));
-
-	/** Player → server: take the stance, or leave it. */
-	public record Stance(boolean on) implements CustomPacketPayload {
-		public static final Type<Stance> TYPE = new Type<>(JaymosKingdoms.id("form_stance"));
-		public static final StreamCodec<RegistryFriendlyByteBuf, Stance> CODEC = CustomPacketPayload.codec(
-			(p, buf) -> buf.writeBoolean(p.on), buf -> new Stance(buf.readBoolean()));
-
-		@Override
-		public Type<Stance> type() {
-			return TYPE;
-		}
-	}
-
-	/** Player → server: fire the selected slot's form, or (sneaking) the next slot's. */
-	public record Fire(boolean sneaking) implements CustomPacketPayload {
-		public static final Type<Fire> TYPE = new Type<>(JaymosKingdoms.id("form_fire"));
-		public static final StreamCodec<RegistryFriendlyByteBuf, Fire> CODEC = CustomPacketPayload.codec(
-			(p, buf) -> buf.writeBoolean(p.sneaking), buf -> new Fire(buf.readBoolean()));
-
-		@Override
-		public Type<Fire> type() {
-			return TYPE;
-		}
-	}
 
 	/**
 	 * Player → server: the attack button has been held down with a sword (Andy, 2026-11-12: Wheel Cut on "Hold attack",
@@ -282,21 +241,6 @@ public final class Forms {
 
 		@Override
 		public Type<HoldAttack> type() {
-			return TYPE;
-		}
-	}
-
-	/** Player → server: move the selected slot (Ctrl and scroll); {@code delta} is -1 or 1. */
-	/** (Awakening pick) A {@link Pick} of this plus a slot names that belt slot outright (combat mode's number keys). */
-	public static final int PICK_SLOT = 100;
-
-	public record Pick(int delta) implements CustomPacketPayload {
-		public static final Type<Pick> TYPE = new Type<>(JaymosKingdoms.id("form_pick"));
-		public static final StreamCodec<RegistryFriendlyByteBuf, Pick> CODEC = CustomPacketPayload.codec(
-			(p, buf) -> buf.writeVarInt(p.delta), buf -> new Pick(buf.readVarInt()));
-
-		@Override
-		public Type<Pick> type() {
 			return TYPE;
 		}
 	}
@@ -339,8 +283,8 @@ public final class Forms {
 		}
 	}
 
-	/** A form still winding up; {@code bar}: cast from the skill bar (no stance to hold), not the stance. */
-	private record Windup(UUID who, Form form, long at, boolean bar) {
+	/** A form still winding up. */
+	private record Windup(UUID who, Form form, long at) {
 	}
 
 	/** Player → game time each form is ready again. */
@@ -351,37 +295,25 @@ public final class Forms {
 	}
 
 	public static void register() {
-		PayloadTypeRegistry.serverboundPlay().register(Stance.TYPE, Stance.CODEC);
-		PayloadTypeRegistry.serverboundPlay().register(Fire.TYPE, Fire.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(HoldAttack.TYPE, HoldAttack.CODEC);
-		PayloadTypeRegistry.serverboundPlay().register(Pick.TYPE, Pick.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Assign.TYPE, Assign.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(OpenBelt.TYPE, OpenBelt.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Chain.TYPE, Chain.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(Stance.TYPE, (payload, context) -> stance(context.player(), payload.on()));
-		ServerPlayNetworking.registerGlobalReceiver(Fire.TYPE, (payload, context) -> fire(context.player(), payload.sneaking()));
 		ServerPlayNetworking.registerGlobalReceiver(HoldAttack.TYPE, (payload, context) -> {
 			ServerPlayer player = context.player();
 			if (book(player).knows(SpecialCuts.WHEEL_CUT.id()) && Family.BLADE.holds(player.getMainHandItem())) {
 				cast(player, SpecialCuts.WHEEL_CUT.id());
 			}
 		});
-		ServerPlayNetworking.registerGlobalReceiver(Pick.TYPE, (payload, context) -> pick(context.player(), payload.delta()));
 		ServerPlayNetworking.registerGlobalReceiver(Assign.TYPE, (payload, context) -> assign(context.player(), payload.slot(), payload.form()));
 		ServerTickEvents.END_SERVER_TICK.register(Forms::tick);
+		BarLoadout.register();
 		SpearForms.register();
 		BladeForms.register();
 		SpecialCuts.register();
 		FistForms.register();
 		KnifeForms.register();
 		ClawForms.register();
-		// (the stance isn't kept across a log-in)
-		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
-			Book book = book(handler.player);
-			if (book.stance()) {
-				handler.player.setAttached(BOOK, book.withStance(false));
-			}
-		});
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			READY.remove(handler.player.getUUID());
 			WINDUPS.removeIf(w -> w.who().equals(handler.player.getUUID()));
@@ -439,7 +371,7 @@ public final class Forms {
 	}
 
 	/**
-	 * Teaches {@code player} the form. True if it is new to them. Their first form unlocks the belt and the stance and goes
+	 * Teaches {@code player} the form. True if it is new to them. Their first form unlocks the belt and goes
 	 * in slot 0; later ones go in the first bare slot, if any. Told on the action bar.
 	 */
 	public static boolean teach(ServerPlayer player, String formId) {
@@ -500,37 +432,6 @@ public final class Forms {
 			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.5F, 1.8F);
 		}
 	}
-
-	/**
-	 * Whether {@code player} holds a weapon any form they know works with: the stance can be taken. (0.7.550) With Spell
-	 * Engine in the pack the forms are on its skill bar instead ({@link FormSkills}; bare fists while locked on), so there's
-	 * no stance.
-	 */
-	public static boolean canStance(Player player) {
-		if (SpearForms.pinned(player)) {
-			// (0.7.382) a Pinning Throw has the spear out of the hand: the stance holds until it is tugged back
-			return true;
-		}
-		Book book = book(player);
-		ItemStack main = player.getMainHandItem();
-		if (skillBar()) {
-			// (0.7.550) every form is on the skill bar (bare fists while locked on), so there's no stance
-			return false;
-		}
-		for (String id : book.known()) {
-			if (FORMS.get(id).family().holds(main)) {
-				return true;
-			}
-		}
-		return false;
-	}
-
-	/** (0.7.550) Whether Spell Engine (the RPG Series' skill bar) is in the pack: forms with a weapon in hand go on its bar. */
-	public static boolean skillBar() {
-		return SKILL_BAR;
-	}
-
-	private static final boolean SKILL_BAR = FabricLoader.getInstance().isModLoaded("spell_engine");
 
 	/**
 	 * (0.7.550) The forms {@code player} has on the skill bar with what's in their hand: the belt's forms that fit it, in belt
@@ -649,6 +550,10 @@ public final class Forms {
 				list.add(aimed);
 			}
 		}
+		// locked on, a form only finds the locked foe (a flail or the chain axe aside: CombatArts.strikesOnly)
+		if (lock != null && !CombatArts.wide(player.getMainHandItem())) {
+			list.removeIf(e -> e != lock);
+		}
 		return list;
 	}
 
@@ -715,7 +620,7 @@ public final class Forms {
 
 	private static void assign(ServerPlayer player, int slot, String formId) {
 		Book book = book(player);
-		if (slot < 0 || slot >= BELT_SLOTS || !(formId.isEmpty() || book.knows(formId)) || book.stance() || player.isSpectator()) {
+		if (slot < 0 || slot >= BELT_SLOTS || !(formId.isEmpty() || book.knows(formId)) || player.isSpectator()) {
 			return;
 		}
 		// (Andy: "stances should be set through a menu": the belt menu works anywhere, not only beside a post or a dummy)
@@ -728,65 +633,17 @@ public final class Forms {
 		player.setAttached(BOOK, book.withBelt(belt));
 	}
 
-	private static void pick(ServerPlayer player, int delta) {
-		Book book = book(player);
-		if (book.stance() && delta >= PICK_SLOT && delta < PICK_SLOT + BELT_SLOTS) {
-			// (Awakening pick) combat mode: a belt slot named outright
-			player.setAttached(BOOK, book.withSlot(delta - PICK_SLOT));
-			return;
-		}
-		if (book.stance() && delta != 0) {
-			player.setAttached(BOOK, book.withSlot(book.slot() + (delta > 0 ? 1 : -1)));
-		}
-	}
-
-	// ---- stance --------------------------------------------------------------------------------------------------------
-
-	private static void stance(ServerPlayer player, boolean on) {
-		Book book = book(player);
-		if (book.stance() == on || !player.isAlive() || player.isSpectator()) {
-			return;
-		}
-		if (on && (book.practice().isEmpty() || !canStance(player) || Downed.isDowned(player))) {
-			return;
-		}
-		player.setAttached(BOOK, book.withStance(on));
-		player.sendOverlayMessage(Component.translatable(on ? "message.jaymoskingdoms.form.stance" : "message.jaymoskingdoms.form.stance_off")
-			.withStyle(on ? ChatFormatting.GOLD : ChatFormatting.GRAY));
-		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 0.5F,
-			on ? 1.6F : 1.2F);
-	}
-
 	// ---- firing --------------------------------------------------------------------------------------------------------
 
-	private static void fire(ServerPlayer player, boolean sneaking) {
-		// (0.7.382) a spear thrown to pin a foe: any press tugs it back (0.7.550: in stance or not, since the spear's forms
-		// are on the skill bar and the hand is empty while it's out)
-		if (SpearForms.tug(player)) {
-			return;
-		}
-		// a Figure Eight spinning: any press lets it drop
-		if (SpecialCuts.stop(player)) {
-			return;
-		}
-		Book book = book(player);
-		if (!book.stance()) {
-			return;
-		}
-		String id = book.belt().get(sneaking ? Math.floorMod(book.slot() + 1, BELT_SLOTS) : book.slot());
-		tryForm(player, id, false);
-	}
-
 	/**
-	 * (0.7.550) A form cast from Spell Engine's skill bar ({@link FormSkills}): the same checks and the same form as a
-	 * stance tap, with no stance needed. True if it went off (or began winding up), so the bar's cooldown starts; false
+	 * (0.7.550) A form cast from Spell Engine's skill bar ({@link FormSkills}). True if it went off (or began winding up), so the bar's cooldown starts; false
 	 * leaves the bar's cooldown untouched (and says why on the action bar).
 	 */
 	public static boolean cast(ServerPlayer player, String formId) {
 		if (SpearForms.tug(player) || SpecialCuts.stop(player)) {
 			return false;
 		}
-		return tryForm(player, formId, true);
+		return tryForm(player, formId);
 	}
 
 	/** (0.7.550) Tugs back a spear a Pinning Throw left in a foe. True if there was one. */
@@ -794,7 +651,7 @@ public final class Forms {
 		return SpearForms.tug(player);
 	}
 
-	private static boolean tryForm(ServerPlayer player, String id, boolean bar) {
+	private static boolean tryForm(ServerPlayer player, String id) {
 		Book book = book(player);
 		if (!(player.level() instanceof ServerLevel level) || !player.isAlive() || player.isSpectator()) {
 			return false;
@@ -859,7 +716,7 @@ public final class Forms {
 			perform(player, form);
 			return true;
 		}
-		WINDUPS.add(new Windup(player.getUUID(), form, now + form.windUp(), bar));
+		WINDUPS.add(new Windup(player.getUUID(), form, now + form.windUp()));
 		SpecialCuts.windingUp(level, player, form);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 0.6F, 1.8F);
 		return true;
@@ -898,26 +755,16 @@ public final class Forms {
 	}
 
 	private static void tick(MinecraftServer server) {
-		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-			Book book = book(player);
-			if (book.stance() && (!player.isAlive() || player.isSpectator() || !canStance(player) || Downed.isDowned(player))) {
-				// the weapon was put away, or swapped for something none of their forms fit
-				stance(player, false);
-				if (!player.isAlive() || player.isSpectator()) {
-					player.setAttached(BOOK, book(player).withStance(false));
-				}
-			}
-		}
 		for (Iterator<Windup> it = WINDUPS.iterator(); it.hasNext(); ) {
 			Windup w = it.next();
 			ServerPlayer player = server.getPlayerList().getPlayer(w.who());
-			// (0.7.550) a stance form ends with the stance; a skill-bar form with its weapon out of the hand
-			if (player == null || !player.isAlive() || !(w.bar() ? w.form().family().holds(player.getMainHandItem()) : book(player).stance())) {
+			// a form ends with its weapon out of the hand
+			if (player == null || !player.isAlive() || !w.form().family().holds(player.getMainHandItem())) {
 				it.remove();
 				if (player != null) {
 					SpecialCuts.cutShort(player, w.form());
 				}
-				// a wind-up cut short by the stance ending gives its cooldown back
+				// a wind-up cut short gives its cooldown back
 				Map<String, Long> ready = player == null ? null : READY.get(w.who());
 				if (ready != null) {
 					ready.remove(w.form().id());

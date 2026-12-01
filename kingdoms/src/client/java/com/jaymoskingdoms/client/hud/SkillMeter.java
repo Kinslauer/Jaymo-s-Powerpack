@@ -277,6 +277,9 @@ public final class SkillMeter {
 			return;
 		}
 		advance(dt);
+		// (vanilla draws no boss bars past a third of the way down)
+		int rest = Math.min(restTop(minecraft), graphics.guiHeight() / 3 + BOSS_EACH);
+		HudZones.reserveTop(rest);
 		Track track = current;
 		// (a film hides the HUD: the meter keeps its place in time and shows again after)
 		if (track == null || slide <= 0.0F || HudZones.hidden()) {
@@ -297,7 +300,9 @@ public final class SkillMeter {
 		HudStyle.centred(graphics, font, label, cx, y, HudStyle.TEXT);
 		int bx = cx - BAR_W / 2, by = y + 11;
 		bar(graphics, track, bx, by, now);
-		toast(graphics, font, cx, y + pieceH + 4);
+		int bottom = Math.max(y + pieceH + 4, toast(graphics, font, cx, y + pieceH + 4));
+		// (the top zone makes way as it drops in, and follows it back up)
+		HudZones.reserveTop(Math.max(rest, bottom));
 	}
 
 	/** Moves the meter on by {@code dt} seconds: the slide, the fill, the level-ups, the wait, the next track. */
@@ -447,10 +452,10 @@ public final class SkillMeter {
 		}
 	}
 
-	/** The level-up toast, under the bar: every line whole (wrapped if the screen is narrow), fading in and out. */
-	private static void toast(GuiGraphicsExtractor graphics, Font font, int cx, int y) {
+	/** The level-up toast, under the bar: every line whole (wrapped if the screen is narrow), fading in and out. Answers how far down it reaches. */
+	private static int toast(GuiGraphicsExtractor graphics, Font font, int cx, int y) {
 		if (toastLeft <= 0.0F || toastLines.isEmpty()) {
-			return;
+			return y;
 		}
 		float k = Mth.clamp(Math.min(toastLeft, TOAST - toastLeft) / TOAST_FADE, 0.0F, 1.0F);
 		int maxW = Math.max(60, graphics.guiWidth() - 24);
@@ -470,13 +475,15 @@ public final class SkillMeter {
 		int height = rows.size() * 10 + 3;
 		int rise = Math.round((1.0F - k) * 3.0F);
 		HudStyle.plate(graphics, cx - width / 2 - 5, y - rise, width + 10, height, alpha(0x000000, 0.56F * k), alpha(HudStyle.GOLD & 0xFFFFFF, 0.5F * k));
+		int bottom = y + Math.round((height + HudZones.GAP) * k);
 		if (k < 0.15F) {
-			return;
+			return bottom;
 		}
 		for (int i = 0; i < rows.size(); i++) {
 			FormattedCharSequence row = rows.get(i);
 			graphics.text(font, row, cx - font.width(row) / 2, y - rise + 2 + i * 10, alpha((i < first ? HudStyle.GOLD : HudStyle.DIM) & 0xFFFFFF, k), true);
 		}
+		return bottom;
 	}
 
 	private static int alpha(int rgb, float a) {

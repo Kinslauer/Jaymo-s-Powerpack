@@ -2,14 +2,23 @@ package com.jaymoskingdoms.creatures;
 
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.EntityTypeTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -25,7 +34,6 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.navigation.WallClimberNavigation;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
-import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.LivingEntity;
@@ -71,17 +79,34 @@ public class Digger extends Monster {
 	static final int PACK_STANDS = 3;
 	static final double PACK_NEAR = 12.0, WARREN_GROUND = 10.0;
 	/** A pit's digger: how near its nook (blocks, flat) and how far above the nook's floor a player counts as in its pit, and how often (ticks) it looks. */
-	static final double PIT_NEAR = 1.6, PIT_TOP = 2.0;
-	static final int PIT_LOOK = 5;
+		static final double PIT_NEAR = 1.6, PIT_TOP = 2.0;
+		static final int PIT_LOOK = 5;
 
-	private static final EntityDataAccessor<Boolean> CLIMBING = SynchedEntityData.defineId(Digger.class, EntityDataSerializers.BOOLEAN);
+	/**
+	 * How far (blocks) a digger smells a body, how far off one with no warren takes it, how near the den is there, how long
+	 * (ticks) a haul may take, how long one that failed waits, and how long a body keeps the pack fed.
+	 */
+	static final double SMELL = 20.0, PACK_FED = 32.0, AT_DEN = 2.5, TAKE = 2.2;
+	static final int HAUL_TICKS = 800, REST_TICKS = 200, DEN_OFF = 24;
+	static final long FED_TICKS = 24000L;
+	/** Someone who has struck one of them this lately (ticks) is fought whatever they need. */
+	static final int STRUCK_TICKS = 200;
 
-	/** The warren's chamber it runs to, if it has one. */
-	private @Nullable BlockPos home;
-	/** Game time until which it stands and fights instead of running. */
-	private long boldUntil;
-	/** Whether it waits in a pit's nook ({@link #home}) instead of roaming. */
-	private boolean lurks;
+		private static final EntityDataAccessor<Boolean> CLIMBING = SynchedEntityData.defineId(Digger.class, EntityDataSerializers.BOOLEAN);
+
+		/** The warren's chamber it runs to, if it has one. */
+		private @Nullable BlockPos home;
+		/** Game time until which it stands and fights instead of running. */
+		private long boldUntil;
+		/** Whether it waits in a pit's nook ({@link #home}) instead of roaming. */
+		private boolean lurks;
+		/** Game time until which it is fed, and wants no one's body. */
+		private long fedUntil;
+		/** The body it is fetching or hauling off: a corpse, or someone downed and alive. */
+		private @Nullable Entity prey;
+		/** When it last looked about for a body (its tick count), and whether there was one. */
+		private int lookedAt = -100;
+		private boolean bodyNear;
 
 	public Digger(EntityType<? extends Digger> type, Level level) {
 		super(type, level);
@@ -94,27 +119,28 @@ public class Digger extends Monster {
 	}
 
 	@Override
-	protected void registerGoals() {
-		this.goalSelector.addGoal(0, new FloatGoal(this));
-		this.goalSelector.addGoal(1, new HideGoal());
-		this.goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.1, false));
-		this.goalSelector.addGoal(4, new ReturnGoal());
-		this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.8) {
-			@Override
-			public boolean canUse() {
-				// a pit's digger keeps to its nook
-				return !Digger.this.lurks && super.canUse();
-			}
-		});
-		this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8.0F));
-		this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
-		this.targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers());
-		// players when it has the nerve (fights: a pack, close, struck, cornered, or bold); otherwise they are run from
-		this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true, (target, level) -> level.getDifficulty() != Difficulty.PEACEFUL
-			&& this.fights(target)));
-		this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, AbstractVillager.class, true));
-		this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, IronGolem.class, true));
-	}
+		protected void registerGoals() {
+			this.goalSelector.addGoal(0, new FloatGoal(this));
+			this.goalSelector.addGoal(1, new HideGoal());
+			this.goalSelector.addGoal(2, new HaulGoal());
+			this.goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.1, false));
+			this.goalSelector.addGoal(4, new ReturnGoal());
+			this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.8) {
+				@Override
+				public boolean canUse() {
+					// a pit's digger keeps to its nook
+					return !Digger.this.lurks && super.canUse();
+				}
+			});
+			this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8.0F));
+			this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
+			this.targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers());
+			// players when it has the nerve (fights: a pack, close, struck, cornered, or bold); otherwise they are run from
+			this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true, (target, level) -> level.getDifficulty() != Difficulty.PEACEFUL
+					&& this.fights(target)));
+			this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, AbstractVillager.class, true, (target, level) -> this.wantsBody()
+					&& !com.jaymoskingdoms.Downed.isDowned(target)));
+		}
 
 	@Override
 	protected PathNavigation createNavigation(Level level) {
@@ -123,21 +149,25 @@ public class Digger extends Monster {
 	}
 
 	@Override
-	protected void defineSynchedData(SynchedEntityData.Builder entityData) {
-		super.defineSynchedData(entityData);
-		entityData.define(CLIMBING, false);
-	}
+		protected void defineSynchedData(SynchedEntityData.Builder entityData) {
+			super.defineSynchedData(entityData);
+			entityData.define(CLIMBING, false);
+		}
 
-	@Override
-	public void tick() {
-		super.tick();
-		if (!this.level().isClientSide()) {
-			this.entityData.set(CLIMBING, this.horizontalCollision);
-			if (this.lurks && this.home != null && this.tickCount % PIT_LOOK == 0 && !this.bold()) {
-				this.watchPit();
+		@Override
+		public void tick() {
+			super.tick();
+			if (!this.level().isClientSide()) {
+				this.entityData.set(CLIMBING, this.horizontalCollision);
+				if (this.lurks && this.home != null && this.tickCount % PIT_LOOK == 0 && !this.bold()) {
+					this.watchPit();
+				}
+				LivingEntity target = this.getTarget();
+				if (target != null && this.tickCount % 5 == 0 && !this.wants(target)) {
+					this.setTarget(null);
+				}
 			}
 		}
-	}
 
 	/** A pit's digger: anyone who has dropped into its pit (lid or no lid) is set on. */
 	private void watchPit() {
@@ -174,27 +204,27 @@ public class Digger extends Monster {
 	}
 
 	/**
-	 * Whether it stands and fights {@code who} rather than run: bold; or, unless it is a lone one that has lost its nerve,
-	 * struck by them lately, cornered by them in its hole, or out of its hole with them within {@link #BITES} or with
-	 * another digger at hand (a pack hunts).
-	 */
-	boolean fights(LivingEntity who) {
-		if (this.bold()) {
-			return true;
+		 * Whether it stands and fights {@code who} rather than run: bold; or, unless it is a lone one that has lost its nerve,
+		 * struck by them lately, cornered by them in its hole, or out of its hole with them within {@link #BITES} or with
+		 * another digger at hand (a pack hunts), and only while they want a body ({@link #wantsBody}).
+		 */
+		boolean fights(LivingEntity who) {
+			if (this.bold()) {
+				return true;
+			}
+			boolean lone = this.lone();
+			if (lone && this.getHealth() < this.getMaxHealth() * LOSES_NERVE) {
+				return false;
+			}
+			if (this.getLastHurtByMob() == who && this.tickCount - this.getLastHurtByMobTimestamp() < BITES_BACK_TICKS) {
+				return true;
+			}
+			double d2 = this.distanceToSqr(who);
+			if (this.atHome() || !this.wantsBody()) {
+				return d2 < CORNERED * CORNERED;
+			}
+			return d2 < BITES * BITES || !lone;
 		}
-		boolean lone = this.lone();
-		if (lone && this.getHealth() < this.getMaxHealth() * LOSES_NERVE) {
-			return false;
-		}
-		if (this.getLastHurtByMob() == who && this.tickCount - this.getLastHurtByMobTimestamp() < BITES_BACK_TICKS) {
-			return true;
-		}
-		double d2 = this.distanceToSqr(who);
-		if (this.atHome()) {
-			return d2 < CORNERED * CORNERED;
-		}
-		return d2 < BITES * BITES || !lone;
-	}
 
 	/** Bold for a while ({@link Warrens#alarm}, or a pack set on at home). */
 	void embolden() {
@@ -213,19 +243,113 @@ public class Digger extends Monster {
 	}
 
 	@Override
-	public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
-		boolean hurt = super.hurtServer(level, source, damage);
-		// set on in its own warren with a pack about it: they all stand together for a while
-		if (hurt && this.isAlive() && source.getEntity() instanceof Player && this.home != null
-			&& this.home.distToCenterSqr(this.position()) < WARREN_GROUND * WARREN_GROUND) {
-			var pack = level.getEntitiesOfClass(Digger.class, this.getBoundingBox().inflate(PACK_NEAR), Digger::isAlive);
-			if (pack.size() >= PACK_STANDS) {
-				for (Digger d : pack) {
-					d.embolden();
+		public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+			boolean hurt = super.hurtServer(level, source, damage);
+			// set on in its own warren with a pack about it: they all stand together for a while
+			if (hurt && this.isAlive() && source.getEntity() instanceof Player && this.home != null
+					&& this.home.distToCenterSqr(this.position()) < WARREN_GROUND * WARREN_GROUND) {
+				var pack = level.getEntitiesOfClass(Digger.class, this.getBoundingBox().inflate(PACK_NEAR), Digger::isAlive);
+				if (pack.size() >= PACK_STANDS) {
+					for (Digger d : pack) {
+						d.embolden();
+					}
 				}
 			}
+			return hurt;
 		}
-		return hurt;
+
+	/**
+	 * Andy (2026-12-01): "the diggers should not keep attacking humans unless they need a body. they already had one corpse.
+	 * It would make sense if they wanted someone alive, but they killed and left her". They go for people only when they
+	 * aren't fed, there's no body about for the taking, and none of them is hauling one off. Someone brought down is dragged
+	 * off alive rather than finished.
+	 */
+	boolean wantsBody() {
+		if (this.fed() || this.prey != null) {
+			return false;
+		}
+		if (this.tickCount - this.lookedAt >= 20) {
+			this.lookedAt = this.tickCount;
+			this.bodyNear = this.findBody(false) != null
+				|| !this.level().getEntitiesOfClass(Digger.class, this.getBoundingBox().inflate(PACK_FED), d -> d != this && d.isAlive() && (d.prey != null || d.fed())).isEmpty();
+		}
+		return !this.bodyNear;
+	}
+
+	boolean fed() {
+		return this.level().getGameTime() < this.fedUntil;
+	}
+
+	/** Whether it goes on with {@code target}: bold, struck by them, a player it would fight, or someone on their feet whose body it wants. */
+	private boolean wants(LivingEntity target) {
+		if (com.jaymoskingdoms.Downed.isDowned(target)) {
+			return false;
+		}
+		return this.bold() || target.getLastHurtMob() instanceof Digger && target.tickCount - target.getLastHurtMobTimestamp() < STRUCK_TICKS
+			|| (target instanceof Player ? this.fights(target) : this.wantsBody());
+	}
+
+	/** The nearest body for the taking: a corpse lying free (never a player's), or a downed villager or the like. {@code mine}: one no other digger is after. */
+	private @Nullable Entity findBody(boolean mine) {
+		Entity best = null;
+		double bestD = Double.MAX_VALUE;
+		for (Entity e : this.level().getEntities(this, this.getBoundingBox().inflate(SMELL, 8.0, SMELL), Digger::takable)) {
+			double d = this.distanceToSqr(e);
+			if (d < bestD && !(mine && this.claimed(e))) {
+				bestD = d;
+				best = e;
+			}
+		}
+		return best;
+	}
+
+	private static boolean takable(Entity e) {
+		if (e instanceof AbstractVillager v) {
+			return v.isAlive() && !v.isPassenger() && com.jaymoskingdoms.Downed.isDowned(v) && !com.jaymoskingdoms.PowersCompat.carried(v);
+		}
+		return com.jaymoskingdoms.KitchenCompat.isFreeCorpse(e) && !com.jaymoskingdoms.KitchenCompat.isPlayerCorpse(e)
+			&& !e.entityTags().contains("jaymoskitchen_spider_larder");
+	}
+
+	private boolean claimed(Entity body) {
+		return !this.level().getEntitiesOfClass(Digger.class, this.getBoundingBox().inflate(SMELL * 2.0), d -> d != this && d.isAlive() && d.prey == body).isEmpty();
+	}
+
+	/** Takes {@code body} in hand; whether it has it. */
+	private boolean take(Entity body) {
+		return body instanceof LivingEntity living ? com.jaymoskingdoms.PowersCompat.npcDrag(this, living) : com.jaymoskingdoms.KitchenCompat.carry(body, this);
+	}
+
+	private boolean has(Entity body) {
+		return body instanceof LivingEntity ? com.jaymoskingdoms.PowersCompat.npcDragging(this) == body : com.jaymoskingdoms.KitchenCompat.carrier(body) == this;
+	}
+
+	private void letGo() {
+		if (this.prey != null && this.has(this.prey)) {
+			if (this.prey instanceof LivingEntity) {
+				com.jaymoskingdoms.PowersCompat.npcLetGo(this);
+			} else {
+				com.jaymoskingdoms.KitchenCompat.throwAt(this.prey, this.position());
+			}
+		}
+		this.prey = null;
+	}
+
+	/** A body brought in: the pack about it is fed. */
+	private void feed() {
+		long until = this.level().getGameTime() + FED_TICKS;
+		for (Digger d : this.level().getEntitiesOfClass(Digger.class, this.getBoundingBox().inflate(PACK_FED), Digger::isAlive)) {
+			d.fedUntil = until;
+			d.lookedAt = -100;
+		}
+	}
+
+	@Override
+	public void remove(RemovalReason reason) {
+		if (!this.level().isClientSide()) {
+			this.letGo();
+		}
+		super.remove(reason);
 	}
 
 	@Override
@@ -235,6 +359,7 @@ public class Digger extends Monster {
 			output.putLong("Home", this.home.asLong());
 		}
 		output.putBoolean("Lurks", this.lurks);
+		output.putLong("FedUntil", this.fedUntil);
 	}
 
 	@Override
@@ -242,6 +367,7 @@ public class Digger extends Monster {
 		super.readAdditionalSaveData(input);
 		this.home = input.getLong("Home").map(BlockPos::of).orElse(null);
 		this.lurks = input.getBooleanOr("Lurks", false);
+		this.fedUntil = input.getLongOr("FedUntil", 0L);
 	}
 
 	/** A pit's digger, the fight over, goes back to its nook to wait. */
@@ -372,7 +498,88 @@ public class Digger extends Monster {
 	}
 
 	@Override
-	public float getVoicePitch() {
-		return 1.5F;
+		public float getVoicePitch() {
+			return 1.5F;
+		}
+
+	/** A body about: fetched, and hauled off to the warren, or (with no warren near) well away from where it fell. */
+	final class HaulGoal extends Goal {
+		private @Nullable Vec3 den;
+		private int since, wait;
+
+		HaulGoal() {
+			this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+		}
+
+		@Override
+		public boolean canUse() {
+			Digger me = Digger.this;
+			if (me.lurks || me.fed() || me.bold() || me.getTarget() != null || me.tickCount < this.wait) {
+				return false;
+			}
+			this.wait = me.tickCount + 20;
+			me.prey = me.findBody(true);
+			return me.prey != null;
+		}
+
+		@Override
+		public void start() {
+			this.since = Digger.this.tickCount;
+			this.den = null;
+		}
+
+		@Override
+		public boolean canContinueToUse() {
+			Digger me = Digger.this;
+			return me.prey != null && !me.prey.isRemoved() && !me.fed() && me.getTarget() == null && me.tickCount - this.since < HAUL_TICKS
+				&& (me.has(me.prey) || takable(me.prey));
+		}
+
+		@Override
+		public boolean requiresUpdateEveryTick() {
+			return true;
+		}
+
+		@Override
+		public void tick() {
+			Digger me = Digger.this;
+			Entity body = me.prey;
+			if (body == null) {
+				return;
+			}
+			if (!me.has(body)) {
+				me.getLookControl().setLookAt(body);
+				if (me.distanceToSqr(body) > TAKE * TAKE) {
+					if (me.tickCount % 10 == 0) {
+						me.getNavigation().moveTo(body, 1.1);
+					}
+				} else if (me.tickCount % 5 == 0 && me.take(body)) {
+					me.getNavigation().stop();
+				}
+				return;
+			}
+			if (this.den == null) {
+				BlockPos h = me.home;
+				this.den = h != null && h.distToCenterSqr(me.position()) < HOME_RANGE * HOME_RANGE ? Vec3.atBottomCenterOf(h)
+					: DefaultRandomPos.getPos(me, DEN_OFF, 7);
+				if (this.den == null) {
+					return;
+				}
+			}
+			if (me.position().distanceToSqr(this.den) < AT_DEN * AT_DEN) {
+				me.letGo();
+				me.feed();
+			} else if (me.tickCount % 10 == 0 && !me.getNavigation().moveTo(this.den.x, this.den.y, this.den.z, 1.0) && !this.den.equals(me.position())) {
+				// (no way there: somewhere else)
+				this.den = DefaultRandomPos.getPos(me, DEN_OFF, 7);
+			}
+		}
+
+		@Override
+		public void stop() {
+			Digger.this.letGo();
+			Digger.this.getNavigation().stop();
+			this.wait = Digger.this.tickCount + (Digger.this.fed() ? 0 : REST_TICKS);
+		}
 	}
 }

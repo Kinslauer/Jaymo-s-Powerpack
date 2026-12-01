@@ -95,14 +95,23 @@ final class LifeStoryScreen extends Screen {
 	static final long SLIDE_MS = 220L;
 	static final int SLIDE_PX = 36;
 
-	/** One page: a question, the realm to name for a question's answer, or the story read back. */
-	private record Step(@Nullable Question question, boolean realm, boolean gender) {
+	/** One page: a question, the realm to name for a question's answer, the ideal, bond and flaw, or the story read back. */
+	private record Step(@Nullable Question question, boolean realm, boolean gender, boolean sparks) {
 		static final Step SUMMARY = new Step(null, false, false);
 		/** (0.7.304) Andy: "The first screen should be choosing your gender". */
 		static final Step GENDER = new Step(null, false, true);
+		/**
+		 * Andy: "move the ideal bond and flaw to it's own screen, leave harder life here as they are optional. the ideal
+		 * bond and flaw arent." Their own page, just before the story read back: one of each has to be picked to go on.
+		 */
+		static final Step SPARKS = new Step(null, false, false, true);
+
+		Step(@Nullable Question question, boolean realm, boolean gender) {
+			this(question, realm, gender, false);
+		}
 
 		boolean summary() {
-			return this.question == null && !this.gender;
+			return this.question == null && !this.gender && !this.sparks;
 		}
 	}
 
@@ -139,6 +148,8 @@ final class LifeStoryScreen extends Screen {
 
 	private final boolean forced;
 	private @Nullable Button back, next, look, heritageButton, classButton, later, skip, skipYes, skipNo, prev, after, lockedButton;
+	/** The narrator's squelch ({@link NarratorSetting}): in the top right corner, or left of Next on a panel page. */
+	private @Nullable Button squelch;
 	/** (0.7.474) On the greenskin road: a half-orc's skin. */
 	private @Nullable ToneSlider tone;
 	/** The question pages' layout (figure, list, info panel), and whether the footer buttons are placed for it now. */
@@ -389,6 +400,7 @@ final class LifeStoryScreen extends Screen {
 				out.add(new Step(q, true, false));
 			}
 		}
+		out.add(Step.SPARKS);
 		out.add(Step.SUMMARY);
 		return out;
 	}
@@ -494,6 +506,9 @@ final class LifeStoryScreen extends Screen {
 	private static boolean answered(Step s) {
 		if (s.gender) {
 			return draft.gender >= 0;
+		}
+		if (s.sparks) {
+			return sparksPicked();
 		}
 		if (s.question == null) {
 			// (0.7.349) a road that's no longer open (the birthplace changed under it) has to be picked again
@@ -852,6 +867,8 @@ final class LifeStoryScreen extends Screen {
 			.bounds(ax + 10, ay + ASK_H - 24, ASK_W / 2 - 14, 16).build());
 		this.dropFace = addRenderableWidget(FlatButton.builder(Component.translatable("gui.jaymoskingdoms.doppel.drop"), b -> keepFace(false))
 			.bounds(ax + ASK_W / 2 + 4, ay + ASK_H - 24, ASK_W / 2 - 14, 16).build());
+		// Andy: "can you make a button in the story to squelch the narrator?" (placed as the page is drawn)
+		this.squelch = addRenderableWidget(NarratorSetting.button(this.width - 4 - NarratorSetting.SIZE, 4));
 	}
 
 	/**
@@ -1115,6 +1132,12 @@ final class LifeStoryScreen extends Screen {
 	 * quietly.
 	 */
 	private static void narrate(Step s, boolean asking) {
+		// (squelched: nothing is read, and the page isn't marked read, so letting the narrator speak again reads it from the top)
+		if (NarratorSetting.squelched()) {
+			hush();
+			narrated = null;
+			return;
+		}
 		Minecraft minecraft = Minecraft.getInstance();
 		long now = System.currentTimeMillis();
 		// (the character creator is made in silence: there's no tale to read, and every row changed would start one over)
@@ -1173,6 +1196,10 @@ final class LifeStoryScreen extends Screen {
 
 	/** The lines the narrator reads on page {@code s}, as lang keys. */
 	private static List<String> lines(Step s) {
+		// (the ideal, bond and flaw are picked in silence: there's no tale on that page)
+		if (s.sparks) {
+			return List.of();
+		}
 		if (s.gender) {
 			// (0.7.360) Andy: "should just say, 'Who are you' no other voice line, on this screen"
 			return List.of("story.jaymoskingdoms.gender.title");
@@ -1604,6 +1631,17 @@ final class LifeStoryScreen extends Screen {
 			this.keepFace.visible = offered != null;
 			this.dropFace.visible = offered != null;
 		}
+		if (this.squelch != null) {
+			// a question page fills the screen and its top right corner is bare; a panel's corner holds its heading, so
+			// there it sits in the footer, left of Next
+			if (picking || this.next == null) {
+				this.squelch.setX(this.width - 4 - NarratorSetting.SIZE);
+				this.squelch.setY(4);
+			} else {
+				this.squelch.setX(this.next.getX() - 4 - NarratorSetting.SIZE);
+				this.squelch.setY(this.next.getY());
+			}
+		}
 		super.extractRenderState(graphics, mouseX, mouseY, a);
 	}
 
@@ -1619,7 +1657,9 @@ final class LifeStoryScreen extends Screen {
 		int viewTop = y + HEADER, viewBottom = y + h - FOOTER;
 		this.viewH = viewBottom - viewTop;
 		graphics.enableScissor(px + 1, viewTop, px + pw - 1, viewBottom);
-		if (!s.summary()) {
+		if (s.sparks) {
+			sparksPage(graphics, mouseX, mouseY);
+		} else if (!s.summary()) {
 			rows(graphics, s, mouseX, mouseY);
 		} else if (draft.explicit) {
 			// (the cards are widgets, drawn with the buttons)
@@ -1673,6 +1713,7 @@ final class LifeStoryScreen extends Screen {
 		java.util.Map.entry("lab", new int[] {0xFF0C1A14, 0xFF4A9A6A, 0xFF3A3A34}),
 		java.util.Map.entry("android", new int[] {0xFF14181E, 0xFF8A7A5A, 0xFF4A4C50}),
 		java.util.Map.entry("moon_cursed", new int[] {0xFF0A0610, 0xFFA02A2A, 0xFF2A2A2E}),
+		java.util.Map.entry("bitten", new int[] {0xFF1A0A12, 0xFF7A1A28, 0xFF30262C}),
 		java.util.Map.entry("moon", new int[] {0xFF000004, 0xFF10101A, 0xFFB8B8C0}),
 		java.util.Map.entry("verdant", new int[] {0xFF2A6A2A, 0xFF9AD07A, 0xFF4A8A2A}),
 		java.util.Map.entry("rustfall", new int[] {0xFF3A1A0A, 0xFFA05A2A, 0xFF5A3A2A}),
@@ -1980,6 +2021,9 @@ final class LifeStoryScreen extends Screen {
 	private Component heading(Step s) {
 		if (s.gender) {
 			return Component.translatable("story.jaymoskingdoms.gender.title");
+		}
+		if (s.sparks) {
+			return Component.translatable("gui.jaymoskingdoms.story.sparks");
 		}
 		if (s.question == null) {
 			return Component.translatable(draft.explicit ? "gui.jaymoskingdoms.creator.title" : "gui.jaymoskingdoms.story.summary");
@@ -2473,8 +2517,10 @@ final class LifeStoryScreen extends Screen {
 		return draft.sparks[kind];
 	}
 
+	/** Steps the {@code kind} picked through its offers, round and round: never to none, since one of each must be picked. */
 	static void cycleSpark(int kind, int dir) {
-		draft.sparks[kind] = Math.floorMod(draft.sparks[kind] + dir, com.jaymoskingdoms.Sparks.options(null, kind).size() + 1);
+		int n = com.jaymoskingdoms.Sparks.options(null, kind).size();
+		draft.sparks[kind] = draft.sparks[kind] < 1 ? dir > 0 ? 1 : n : Math.floorMod(draft.sparks[kind] - 1 + dir, n) + 1;
 		draft.sparksTouched = true;
 	}
 
@@ -2533,7 +2579,9 @@ final class LifeStoryScreen extends Screen {
 			draft.switches = p.switches;
 		}
 		for (int i = 0; i < draft.sparks.length; i++) {
-			draft.sparks[i] = p.sparks != null && i < p.sparks.length ? Math.clamp(p.sparks[i], 0, 3) : 0;
+			// (a kept face from before one of each had to be picked: the first offer, as a new story starts with)
+			int at = p.sparks != null && i < p.sparks.length ? p.sparks[i] : 0;
+			draft.sparks[i] = at >= 1 && at <= 3 ? at : 1;
 		}
 		draft.sparksTouched = true;
 		draft.raisedRealm = realmNamed(p.raisedRealm == null ? "" : p.raisedRealm);
@@ -2614,7 +2662,7 @@ final class LifeStoryScreen extends Screen {
 			}
 			y += rh;
 		}
-		return sparkRows(graphics, mouseX, mouseY, y, px, pw, textW);
+		return y;
 	}
 
 	/** A flaw's or spark's box at x, y (9 square), struck with the story's hand-drawn X when {@code on}. */
@@ -2632,27 +2680,50 @@ final class LifeStoryScreen extends Screen {
 	/** The first choice index of the spark picks: 3 lists of 3, ideal then bond then flaw. */
 	private static final int SPARK_BASE = 8;
 
-	/** (After heritage and class) the ideal, bond and flaw to play true to: three offered by the start for each. */
+	/** Whether one of each of the ideal, bond and flaw is picked (none of them is optional). */
+	private static boolean sparksPicked() {
+		for (int at : draft.sparks) {
+			if (at < 1 || at > 3) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/** The ideal, bond and flaw's own page: what they are, the three lists, and (while one is missing) what's wanted to go on. */
+	private void sparksPage(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+		int px = paneX(), pw = paneW(), textW = pw - 22;
+		int y = top() + HEADER + 4 - this.scroll;
+		int startY = y;
+		this.choiceRows.clear();
+		this.chipsTop = -1;
+		y = sparkRows(graphics, mouseX, mouseY, y, px, pw, textW);
+		if (!sparksPicked()) {
+			y += 6;
+			for (FormattedCharSequence l : this.font.split(Component.translatable("gui.jaymoskingdoms.story.sparks.need"), textW)) {
+				graphics.text(this.font, l, px + 10, y, ACCENT);
+				y += Ui.LINE;
+			}
+		}
+		this.contentH = y + this.scroll - startY + 4;
+		this.scroll = Math.clamp(this.scroll, 0, Math.max(0, this.contentH - this.viewH));
+	}
+
+	/** The ideal, bond and flaw to play true to: three offered by the start for each, a list still unpicked headed in the accent. */
 	private int sparkRows(GuiGraphicsExtractor graphics, int mouseX, int mouseY, int y, int px, int pw, int textW) {
 		Answer road = picked(Question.ROAD);
 		com.jaymoskingdoms.LifeStory.Start start = road == null ? null : road.start();
 		if (!draft.sparksTouched && draft.sparks[0] == 0 && draft.sparks[1] == 0 && draft.sparks[2] == 0) {
 			Arrays.fill(draft.sparks, 1);
 		}
-		y += 6;
-		Ui.rule(graphics, px + 6, px + pw - 6, y - 3);
-		graphics.text(this.font, Component.translatable("gui.jaymoskingdoms.story.sparks"), px + 10, y, ACCENT);
-		y += 11;
-		for (String line : new String[] {"gui.jaymoskingdoms.story.sparks.about"}) {
-			for (FormattedCharSequence l : this.font.split(Component.translatable(line), textW)) {
-				graphics.text(this.font, l, px + 10, y, Ui.DIM);
-				y += Ui.LINE;
-			}
+		for (FormattedCharSequence l : this.font.split(Component.translatable("gui.jaymoskingdoms.story.sparks.about"), textW)) {
+			graphics.text(this.font, l, px + 10, y, Ui.DIM);
+			y += Ui.LINE;
 		}
 		String[] kinds = {"ideal", "bond", "flaw"};
 		for (int kind = 0; kind < 3; kind++) {
 			y += 4;
-			graphics.text(this.font, Component.translatable("gui.jaymoskingdoms.story.sparks." + kinds[kind]), px + 10, y, Ui.DIM);
+			graphics.text(this.font, Component.translatable("gui.jaymoskingdoms.story.sparks." + kinds[kind]), px + 10, y, draft.sparks[kind] == 0 ? ACCENT : Ui.DIM);
 			y += 11;
 			List<String> offered = com.jaymoskingdoms.Sparks.options(start, kind);
 			for (int pos = 0; pos < offered.size(); pos++) {
@@ -2682,7 +2753,8 @@ final class LifeStoryScreen extends Screen {
 
 	/** The choice row at the mouse, or -1. */
 	private int choiceAt(int mouseX, int mouseY) {
-		if (!step().summary() || mouseY < top() + HEADER || mouseY >= top() + panelH() - FOOTER || mouseX < paneX() + 6 || mouseX >= paneX() + paneW() - 8) {
+		Step s = step();
+		if (!s.summary() && !s.sparks || mouseY < top() + HEADER || mouseY >= top() + panelH() - FOOTER || mouseX < paneX() + 6 || mouseX >= paneX() + paneW() - 8) {
 			return -1;
 		}
 		for (int[] row : this.choiceRows) {
@@ -2694,11 +2766,11 @@ final class LifeStoryScreen extends Screen {
 		return -1;
 	}
 
-	/** Flips choice {@code i}: a flaw (never a third), or a switch. */
+	/** Flips choice {@code i}: a flaw (never a third), or a switch; or picks an ideal, bond or flaw (one stays picked: they aren't optional). */
 	static void flip(int i) {
 		if (i >= SPARK_BASE) {
 			int kind = (i - SPARK_BASE) / 3, pos = (i - SPARK_BASE) % 3 + 1;
-			draft.sparks[kind] = draft.sparks[kind] == pos ? 0 : pos;
+			draft.sparks[kind] = pos;
 			draft.sparksTouched = true;
 			return;
 		}

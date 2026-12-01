@@ -2,7 +2,6 @@ package com.jaymospowers.client.gear;
 
 import com.jaymospowers.client.JaymosPowersClient;
 import com.jaymospowers.combat.Guard;
-import com.jaymospowers.combat.ShieldBang;
 import com.jaymospowers.gear.GearNet;
 import com.jaymospowers.gear.GearPicks;
 import com.jaymospowers.gear.shield.ShieldMoves;
@@ -20,8 +19,8 @@ import net.minecraft.world.phys.Vec3;
 /**
  * The gear on this side: the thrown gear's drawing, the three gear keys (next arrowhead in the worn quiver, next throwable on
  * the belt, throw it), and the shield moves' inputs. The shield moves read the keys directly while a shield is up (vanilla
- * eats clicks while you block): attack throws it (sneak: slams it down; with a weapon in the main hand the shield bang owns the
- * plain click), sprint charges behind it. Standing still to brace needs no input.
+ * eats clicks while you block): sneak + attack slams it down, jump + attack rises (the plain click and its hold are
+ * {@code combat.ShieldBangClient}'s: the bash and the charged throw), sprint charges behind it. Standing still to brace needs no input.
  */
 public final class GearClient {
 	/** The charge's push each tick (blocks/tick) and how long it lasts (ticks; matches the server's). */
@@ -77,8 +76,6 @@ public final class GearClient {
 				} else if (minecraft.options.keyJump.isDown() && !player.isPassenger() && (player.onGround() || player.getDeltaMovement().y > 0.0)) {
 					// jump + attack with the shield up: the rising uppercut
 					ClientPlayNetworking.send(new GearNet.Shield(ShieldMoves.RISE));
-				} else if (!ShieldBang.ready(player)) {
-					ClientPlayNetworking.send(new GearNet.Shield(ShieldMoves.THROW));
 				}
 			}
 			if (sprint && !sprintWas && player.onGround() && charging <= 0 && chargeWait <= 0 && !player.isPassenger()) {

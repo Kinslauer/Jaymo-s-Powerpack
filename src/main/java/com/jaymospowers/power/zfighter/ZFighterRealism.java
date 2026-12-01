@@ -51,6 +51,8 @@ public final class ZFighterRealism {
 	static final String DEATH_SETTING = "death_by_cause", ODDS_SETTING = "final_odds";
 	/** {@code pvp_ability_cap}: the most of a player's full health one ability hit from another player may take (0, the default: no cap; {@code mortal/PvpCap}). */
 	static final String PVP_CAP_SETTING = "pvp_ability_cap";
+	/** {@code gore_bosses=true}: bosses can be gibbed by the gore that ends a body outright (a head-to-toe split); off by default, they take the damage only. */
+	static final String GORE_BOSSES_SETTING = "gore_bosses";
 
 	/** What a ki attack and any other blow do (multiplied). */
 	static final float KI_DAMAGE = 2.0F;
@@ -73,6 +75,7 @@ public final class ZFighterRealism {
 	private static boolean deathByCause = true;
 	private static float finalOdds = 1.0F;
 	private static float pvpAbilityCap;
+	private static boolean goreBosses;
 	private static final Map<UUID, Float> LAST_HEALTH = new HashMap<>();
 
 	private ZFighterRealism() {
@@ -121,6 +124,11 @@ public final class ZFighterRealism {
 	/** (0.20.26) The scale on every cause's chance of a final death ({@code final_odds}, 1 by default; certain ones stay certain). */
 	public static float finalOdds() {
 		return finalOdds;
+	}
+
+	/** Whether bosses can be gibbed by a head-to-toe split ({@code gore_bosses}, off by default; {@code Dismember#gibsBoss}). */
+	public static boolean goreBosses() {
+		return goreBosses;
 	}
 
 	/** Turns it on or off for the running server and saves the setting. */
@@ -217,8 +225,10 @@ public final class ZFighterRealism {
 				} catch (NumberFormatException e) {
 					pvpAbilityCap = 0.0F;
 				}
+				goreBosses = "true".equalsIgnoreCase(properties.getProperty(GORE_BOSSES_SETTING, "false").trim());
 				if (properties.getProperty(AFTERLIFE_SETTING) == null || properties.getProperty(DEATH_SETTING) == null
-					|| properties.getProperty(ODDS_SETTING) == null || properties.getProperty(PVP_CAP_SETTING) == null) {
+					|| properties.getProperty(ODDS_SETTING) == null || properties.getProperty(PVP_CAP_SETTING) == null
+					|| properties.getProperty(GORE_BOSSES_SETTING) == null) {
 					save();
 				}
 			} else {
@@ -227,6 +237,7 @@ public final class ZFighterRealism {
 				deathByCause = true;
 				finalOdds = 1.0F;
 				pvpAbilityCap = 0.0F;
+				goreBosses = false;
 				save();
 			}
 		} catch (IOException e) {
@@ -242,6 +253,7 @@ public final class ZFighterRealism {
 		properties.setProperty(DEATH_SETTING, Boolean.toString(deathByCause));
 		properties.setProperty(ODDS_SETTING, Float.toString(finalOdds));
 		properties.setProperty(PVP_CAP_SETTING, Float.toString(pvpAbilityCap));
+		properties.setProperty(GORE_BOSSES_SETTING, Boolean.toString(goreBosses));
 		try {
 			Files.createDirectories(file.getParent());
 			try (Writer writer = Files.newBufferedWriter(file)) {
@@ -251,7 +263,8 @@ public final class ZFighterRealism {
 					+ "afterlife=false stops a Z Fighter who dies from waking in the Other World (default true). "
 					+ "death_by_cause=false turns off death by cause (a death's chance to be final, else waking left for dead; default true), "
 					+ "final_odds scales those chances (default 1.0). "
-					+ "pvp_ability_cap is the most of a player's full health one ability hit from another player may take (0.25 = a quarter; 0 = no cap, the default).");
+					+ "pvp_ability_cap is the most of a player's full health one ability hit from another player may take (0.25 = a quarter; 0 = no cap, the default). "
+					+ "gore_bosses=true lets bosses be split head to toe like anyone else (default false: they take the damage only).");
 			}
 		} catch (IOException e) {
 			JaymosPowers.LOGGER.warn("Couldn't write {}", file, e);

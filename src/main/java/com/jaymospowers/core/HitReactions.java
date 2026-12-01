@@ -97,6 +97,16 @@ public final class HitReactions {
 		}
 	}
 
+	/** {@code body}'s {@code part} snaps back from something at {@code from} that did it no harm (a parry's jolt), {@code strength} 0-1. */
+	public static void jolt(LivingEntity body, BodyPart part, float strength, @Nullable Vec3 from) {
+		if (body.level() instanceof ServerLevel level && strength > 0.0F) {
+			Flinch flinch = new Flinch(body.getId(), part.ordinal(), Math.min(MAX_STRENGTH, strength), side(body, from));
+			for (ServerPlayer player : PlayerLookup.around(level, body.position(), HitStop.RANGE)) {
+				ServerPlayNetworking.send(player, flinch);
+			}
+		}
+	}
+
 	/** Which side of the body the blow came from, by where it was and which way the body faces. */
 	private static int side(LivingEntity victim, @Nullable Vec3 from) {
 		if (from == null) {

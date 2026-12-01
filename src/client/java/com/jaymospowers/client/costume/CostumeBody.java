@@ -79,7 +79,7 @@ public final class CostumeBody {
 	}
 
 	/** The scale MCA draws {@code model}'s head at (its villager's head size), or 1 for any other model. */
-	static float headScale(Model<?> model) {
+	public static float headScale(Model<?> model) {
 		return dimension(model, 0);
 	}
 
@@ -123,7 +123,7 @@ public final class CostumeBody {
 	 * MCA's copy a second time; taking the same copy, the costume moves with the skin under it. False when MCA doesn't
 	 * draw this body (no copy this frame), or can't be read.
 	 */
-	static boolean mcaPose(Object state, PlayerModel costume) {
+	public static boolean mcaPose(Object state, net.minecraft.client.model.HumanoidModel<?> costume) {
 		if (mcaPoseBroken || !MCA_LOADED) {
 			return false;
 		}

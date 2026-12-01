@@ -472,9 +472,9 @@ Emberborn players; anyone who meets a grass fire on the plains and wonders who l
   weaken and slow them. `HeritageKits`: `FORGE_BLESSING`, flaw `HEAVY_WATER` (they sink).
 - Powers' `power/ember/EmberCook.java`: an Emberborn player sneaking with raw food in the off hand cooks it in the
   hand, no fire, no fuel. Players only.
-- Peterwolf's Forest Fire, our 26.3 port, is in the pack (`peterwolfs-forest-fire-1.1.11-26.3-jaymo.3.jar`): fire
-  throws embers, climbs, runs uphill and with the wind, smoulders and relights (*The fire crews*). A fire set on
-  purpose behaves like a real one.
+- Peterwolf's Forest Fire was in the pack when this was written; it left on 2026-11-30 (Andy: none of it was used, and it
+  got in the way of the title screen). Fire is vanilla fire now (Kingdoms' `FireBlockBurnMixin` sets its pace), so
+  the Forest Fire notes below (embers, spread, regrowth) need checking against vanilla fire before any of this is built.
 - `Hunters.java`: the one place a settlement's folk feed it; game is the `camp_game` tag (cow, pig, sheep, chicken,
   rabbit, goat, Naturalist deer, boar, duck and more).
 - Kitchen's smoker (`SmokerView`: a heat gauge with a curing band) and drying racks: smoked, cured meat.

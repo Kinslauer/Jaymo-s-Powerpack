@@ -20,10 +20,11 @@ import org.jspecify.annotations.Nullable;
  * <li>{@link #DOCK_LEFT}: left of the hotbar, rows stacked up, right-aligned to it (stomach, symbiote arm, the body row:
  * stance, wounds doll, body heat).</li>
  * <li>{@link #FOCUS}: centred, above the action-bar line, stacked up (struggle bars, the forms belt, the spirit line).</li>
- * <li>{@link #ABOVE}: centred over the crosshair, stacked up (charge bars, the awareness eye).</li>
+ * <li>{@link #ABOVE}: centred over the crosshair, stacked up (charge bars).</li>
  * <li>{@link #BELOW}: centred under the crosshair (and under the attack indicator when it shows), stacked down (guard,
  * finisher, roll pips, horse tag, smithing).</li>
  * <li>{@link #INSPECT}: right of the crosshair, past the bars, stacked down (combo count, lens, scouter).</li>
+ * <li>{@link #TOP}: centred at the top, under the boss bars and the experience meter, stacked down (the awareness eye).</li>
  * <li>{@link #RAIL}: top-left, under Xaero's minimap, stacked down (power badge, kin sense, party).</li>
  * </ul>
  * A piece calls {@link #place} each frame it draws, with its row (lower rows sit nearer the zone's anchor) and size, and
@@ -40,7 +41,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class HudZones {
 	public static final String DOCK_RIGHT = "dock_right", DOCK_LEFT = "dock_left", FOCUS = "focus", ABOVE = "above", BELOW = "below",
-		INSPECT = "inspect", RAIL = "rail";
+		INSPECT = "inspect", RAIL = "rail", TOP = "top";
 	/** Gap between rows, and between pieces in a row (gui pixels). */
 	public static final int GAP = 2;
 	/** The right dock starts this far right of the screen's middle: past the hotbar (91) and the off-hand slot / hotbar attack indicator. */
@@ -61,14 +62,20 @@ public final class HudZones {
 	public static final int INSPECT_X = 48, INSPECT_TOP = -4;
 	/** The top-left rail's left edge, and its top: under Xaero's minimap (and its coordinates line) when that's loaded. */
 	public static final int RAIL_X = 4, RAIL_TOP = 4, RAIL_TOP_UNDER_MINIMAP = 112;
+	/** The top zone's first row, while nothing has taken the room above it ({@link #reserveTop}). */
+	public static final int TOP_Y = 6;
+	/** A {@link #rest resting} piece counts as last seen this long ago (ns): not showing, but the arrange screen still lists it. */
+	static final long REST_NANOS = 2_000_000_000L;
 	/** A piece not seen this long is gone (ns). */
 	static final long FRESH_NANOS = 150_000_000L;
 
-	private static final String SHARE_TABLE = "jaymos:hud_zones", SHARE_HIDE = "jaymos:hud_hidden_until", SHARE_OFFSETS = "jaymos:hud_offsets";
+	private static final String SHARE_TABLE = "jaymos:hud_zones", SHARE_HIDE = "jaymos:hud_hidden_until", SHARE_OFFSETS = "jaymos:hud_offsets",
+		SHARE_TOP = "jaymos:hud_top_taken";
 	private static @Nullable Map<String, int[]> offsets;
 	/** zone -> piece id -> {row, width, height, last seen (ns)}. */
 	private static @Nullable Map<String, Map<String, long[]>> table;
 	private static @Nullable AtomicLong hiddenUntil;
+	private static @Nullable AtomicLong topTaken;
 	private static int railTop = -1;
 
 	private HudZones() {
@@ -180,6 +187,37 @@ public final class HudZones {
 		return shifted(zone, id, locate(zone, id, w, h, now));
 	}
 
+	/**
+	 * A piece that has faded out: call it each frame instead of {@link #place}. It takes no room, but the arrange screen
+	 * still offers it, so it can be moved without waiting for it to show.
+	 */
+	public static void rest(String zone, String id, int row, int width, int height) {
+		long now = System.nanoTime();
+		Map<String, long[]> pieces = table().computeIfAbsent(zone, z -> new ConcurrentHashMap<>());
+		long[] piece = pieces.get(id);
+		// (still fresh: it only just faded, or the arrange screen is holding it)
+		if (piece == null || now - piece[3] > FRESH_NANOS) {
+			pieces.put(id, new long[] {row, width, height, now - REST_NANOS});
+		}
+	}
+
+	private static AtomicLong topTaken() {
+		if (topTaken == null) {
+			Object shared = FabricLoader.getInstance().getObjectShare().get(SHARE_TOP);
+			if (shared == null) {
+				FabricLoader.getInstance().getObjectShare().putIfAbsent(SHARE_TOP, new AtomicLong(TOP_Y));
+				shared = FabricLoader.getInstance().getObjectShare().get(SHARE_TOP);
+			}
+			topTaken = (AtomicLong)shared;
+		}
+		return topTaken;
+	}
+
+	/** How far down the top middle is taken (boss bars, the experience meter): the top zone starts at {@code y}. Set every frame. */
+	public static void reserveTop(int y) {
+		topTaken().set(y);
+	}
+
 	/** Forget a piece at once (it stopped drawing and its slot shouldn't linger). Optional: stale pieces go by themselves. */
 	public static void clear(String zone, String id) {
 		Map<String, long[]> pieces = table().get(zone);
@@ -284,6 +322,12 @@ public final class HudZones {
 				anchorY = cy + INSPECT_TOP;
 				stack = 1;
 				run = 1;
+			}
+			case TOP -> {
+				anchorX = cx;
+				anchorY = (int)Math.max(TOP_Y, topTaken().get());
+				stack = 1;
+				run = 0;
 			}
 			case RAIL -> {
 				anchorX = RAIL_X;

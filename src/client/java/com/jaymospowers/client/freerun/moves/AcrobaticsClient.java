@@ -15,8 +15,8 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Acrobatics on this side ({@link Acrobatics}), asked for by the dodge key ({@code DodgeClient}): on the ground with only
- * Back held, the standing backflip (moved here at once, as the roll is); in the air, a trick of the family the movement keys
+ * Acrobatics on this side ({@link Acrobatics}), asked for by the dodge key ({@code DodgeClient}): Jump pressed just after a
+ * backward dash, the backflip (moved here at once, as the dash is); in the air, a trick of the family the movement keys
  * pick, if one has time to finish before the ground comes up.
  */
 public final class AcrobaticsClient {
@@ -38,11 +38,9 @@ public final class AcrobaticsClient {
 		lastKind = -1;
 	}
 
-	/** The standing backflip, from the dodge key on the ground: true if it went (the press is spent). */
+	/** The backflip, from Jump pressed just after a backward dash ({@link Acrobatics#BACKFLIP_WINDOW}): true if it went. */
 	public static boolean backflip(LocalPlayer player) {
-		Input input = player.input.keyPresses;
-		if (!input.backward() || input.forward() || input.left() || input.right() || !Acrobatics.backflipLearnt(player)
-			|| FreerunClient.active() || !Freerun.canMove(player) || player.isInWater() || player.isPassenger()
+		if (!Acrobatics.backflipLearnt(player) || FreerunClient.active() || !Freerun.canMove(player) || player.isInWater() || player.isPassenger()
 			|| !Feathers.canSpend(player, Acrobatics.BACKFLIP_COST) || !ClientPlayNetworking.canSend(RunMoves.Ask.TYPE)) {
 			return false;
 		}
@@ -97,7 +95,7 @@ public final class AcrobaticsClient {
 	}
 
 	/** Ticks until the player's feet reach the ground below at the speed they fall now (vanilla's gravity and drag), or {@link #MAX_FALL_TICKS}. */
-	static int ticksToGround(LocalPlayer player) {
+	public static int ticksToGround(LocalPlayer player) {
 		AABB box = player.getBoundingBox();
 		double drop = LOOK_DOWN;
 		for (double d = 0.25; d <= LOOK_DOWN; d += 0.25) {

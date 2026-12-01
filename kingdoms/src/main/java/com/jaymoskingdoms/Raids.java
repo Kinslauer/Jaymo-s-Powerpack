@@ -397,6 +397,13 @@ final class Raids {
 			int role = i % (PILLAGERS_PER_VINDICATOR + 1) == PILLAGERS_PER_VINDICATOR ? Illagers.VINDICATOR : Illagers.PILLAGER;
 			return Illagers.spawn(level, camp, role, at, home, radius, raid);
 		}
+		if (raid && !pirates && !orcs && !goblins) {
+			// (a barbarian camp a pillager band lives with sends some of the band along, MohkneeBands)
+			Mob band = MohkneeBands.raider(level, camp, i, at, home, radius, raid);
+			if (band != null) {
+				return band;
+			}
+		}
 		Folk raider = JaymosKingdoms.FOLK.create(level, EntitySpawnReason.EVENT);
 		if (raider == null) {
 			return null;

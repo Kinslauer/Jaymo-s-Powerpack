@@ -1,12 +1,10 @@
 package com.jaymospowers.client.power.zfighter.pod;
 
-import com.jaymospowers.client.compat.PodSubmarine;
 import com.jaymospowers.power.zfighter.pod.PodEntity;
 import com.jaymospowers.power.zfighter.pod.PodModules;
 import com.jaymospowers.power.zfighter.pod.PodPart;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -27,14 +25,18 @@ import net.minecraft.world.phys.AABB;
  * queued and made later.)
  */
 public class PodRenderer extends EntityRenderer<PodEntity, PodRenderer.State> {
-	/** How far a damaged fin is bent (degrees). */
+	/** How far a damaged fin is bent (degrees): an engine pod droops on its strut, the tail fin leans over. */
 	static final float BEND = 35.0F;
-	/** Alex's Caves is loaded, so the pod is drawn as his submarine (only then is PodSubmarine touched). */
-	static final boolean SUBMARINE = FabricLoader.getInstance().isModLoaded("alexscaves");
+	/** How far the canopy tilts open (degrees) as someone gets in or out ({@code PodEntity.canopyOpen}). */
+	static final float OPEN = 50.0F;
+	/** The canopy's hinge at its back edge, behind the pilot's head (pixels, model space: up, z). */
+	static final float HINGE_UP = 24.0F, HINGE_Z = -2.0F;
+	/** Where each fin bends from (pixels, model space: x, up, z): the engine pods' inner lower edges, the tail fin's foot. */
+	private static final float[][] FIN_ROOTS = {{-12.0F, 6.0F, 0.0F}, {12.0F, 6.0F, 0.0F}, {0.0F, 19.0F, -16.0F}};
 	private static final String[] FINS = {"fin_l", "fin_r", "fin_b"};
 	private static final String[] PLATES = {"plate_f", "plate_r", "plate_b", "plate_l"};
-	/** Where a module sits (pixels, model space: x, up, z), by socket: the hull's four sides high up, then two corners. */
-	private static final float[][] SOCKETS = {{14, 22, 0}, {-14, 22, 0}, {0, 22, 14}, {0, 22, -14}, {13, 24, 13}, {-13, 24, -13}};
+	/** Where a module sits (pixels, model space: x, up, z), by socket: on top of the engine pods, then either side of the tail fin. */
+	private static final float[][] SOCKETS = {{15, 13, -7}, {-15, 13, -7}, {-5, 18, -9}, {15, 13, 7}, {-15, 13, 7}, {-5, 18, -15}};
 	private static final String[] GASHES = {"gash_f", "gash_r", "gash_b", "gash_l"};
 
 	public static class State extends EntityRenderState {
@@ -61,8 +63,8 @@ public class PodRenderer extends EntityRenderer<PodEntity, PodRenderer.State> {
 
 	@Override
 	protected AABB getBoundingBoxForCulling(PodEntity entity, float partialTicks) {
-		// the fins (and the submarine's thrusters, bow and motor) reach past its box
-		return entity.getBoundingBox().inflate(SUBMARINE ? 1.6 : 0.6, 0.2, SUBMARINE ? 1.6 : 0.6);
+		// the engine pods, nose and thruster reach past its box
+		return entity.getBoundingBox().inflate(0.6, 0.2, 0.6);
 	}
 
 	@Override
@@ -78,7 +80,7 @@ public class PodRenderer extends EntityRenderer<PodEntity, PodRenderer.State> {
 			PodModules.Kind kind = entity.moduleAt(socket);
 			state.modules[socket] = kind == null || kind == PodModules.Kind.LEGS ? null : "mod_" + kind.key;
 		}
-		state.open = SUBMARINE ? entity.canopyOpen(partialTicks) * PodSubmarine.OPEN : 0.0F;
+		state.open = entity.canopyOpen(partialTicks) * OPEN;
 	}
 
 	@Override
@@ -86,14 +88,6 @@ public class PodRenderer extends EntityRenderer<PodEntity, PodRenderer.State> {
 		poseStack.pushPose();
 		poseStack.rotateDegrees(Axis.YP, -state.yaw);
 		poseStack.scale(-1.0F, -1.0F, 1.0F);
-		if (SUBMARINE) {
-			// Alex's submarine, taken apart into the pod's pieces (PodSubmarine)
-			PodSubmarine.submit(collector, poseStack, state.lightCoords, state.filled, state.damaged, state.finished,
-				state.open);
-			poseStack.popPose();
-			super.submit(state, poseStack, collector, camera);
-			return;
-		}
 		RenderType solid = RenderTypes.entityCutout(PodModel.TEXTURE);
 		RenderType glass = RenderTypes.entityTranslucent(PodModel.TEXTURE);
 		if ((state.filled & PodPart.KEEL.bit(0)) != 0) {
@@ -110,11 +104,12 @@ public class PodRenderer extends EntityRenderer<PodEntity, PodRenderer.State> {
 			}
 			poseStack.pushPose();
 			if ((state.damaged & bit) != 0) {
-				// bent out about its foot (y is down in model space: the foot is 3 px up)
+				// an engine pod droops outward on its strut, the tail fin leans over on its foot (y is down in model space)
+				float[] root = FIN_ROOTS[i];
 				float side = i == 0 ? -1.0F : 1.0F;
-				poseStack.translate(i == 2 ? 0.0F : side * 11.0F / 16.0F, -3.0F / 16.0F, i == 2 ? -11.0F / 16.0F : 0.0F);
-				poseStack.rotateDegrees(i == 2 ? Axis.XP : Axis.ZP, i == 2 ? -BEND : side * BEND);
-				poseStack.translate(i == 2 ? 0.0F : -side * 11.0F / 16.0F, 3.0F / 16.0F, i == 2 ? 11.0F / 16.0F : 0.0F);
+				poseStack.translate(root[0] / 16.0F, -root[1] / 16.0F, root[2] / 16.0F);
+				poseStack.rotateDegrees(Axis.ZP, side * BEND);
+				poseStack.translate(-root[0] / 16.0F, root[1] / 16.0F, -root[2] / 16.0F);
 			}
 			draw(collector, poseStack, state, FINS[i], solid);
 			poseStack.popPose();
@@ -135,7 +130,15 @@ public class PodRenderer extends EntityRenderer<PodEntity, PodRenderer.State> {
 			}
 		}
 		if ((state.filled & PodPart.CANOPY.bit(0)) != 0) {
+			// tilted up about its back edge while someone climbs in or out
+			poseStack.pushPose();
+			if (state.open > 0.0F) {
+				poseStack.translate(0.0F, -HINGE_UP / 16.0F, HINGE_Z / 16.0F);
+				poseStack.rotateDegrees(Axis.XP, state.open);
+				poseStack.translate(0.0F, HINGE_UP / 16.0F, -HINGE_Z / 16.0F);
+			}
 			draw(collector, poseStack, state, (state.damaged & PodPart.CANOPY.bit(0)) != 0 ? "canopy_low" : "canopy", glass);
+			poseStack.popPose();
 		}
 		if ((state.filled & PodPart.KEEL.bit(0)) != 0) {
 			for (int socket = 0; socket < state.modules.length; socket++) {

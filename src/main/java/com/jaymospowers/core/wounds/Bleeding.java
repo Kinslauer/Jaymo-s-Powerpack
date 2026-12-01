@@ -245,6 +245,13 @@ public final class Bleeding {
 			return;
 		}
 		int index = plan.index(landed);
+		if (com.jaymospowers.combat.FireSear.sears(victim, source)) {
+			// a hot blade cauterises as it cuts: no cut opens, and one already open where it lands is seared shut
+			if (index >= 0 && was[index] > now[index]) {
+				stop(victim, landed, false);
+			}
+			return;
+		}
 		ItemStack weapon = source.getWeaponItem();
 		int sharpness = weapon == null || !(victim.level() instanceof ServerLevel level) ? 0
 			: EnchantmentHelper.getItemEnchantmentLevel(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SHARPNESS), weapon);

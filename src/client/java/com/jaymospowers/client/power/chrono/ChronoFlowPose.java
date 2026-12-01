@@ -87,7 +87,7 @@ public final class ChronoFlowPose {
 			state.setData(KEY, null);
 			return;
 		}
-		float p = (entity.level().getGameTime() - move.start() + partialTicks) / move.duration();
+		float p = (entity.level().getGameTime() - move.start() + partialTicks - com.jaymospowers.combat.HeavyHold.delay(entity, move.start(), partialTicks)) / move.duration();
 		state.setData(KEY, p >= 0.0F && p < 1.0F ? new Pose(move, p) : null);
 	}
 

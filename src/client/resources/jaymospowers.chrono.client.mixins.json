@@ -5,6 +5,7 @@
 	"client": [
 		"ChronoAvatarRendererMixin",
 		"ChronoCameraMixin",
+		"ChronoKillShotCameraMixin",
 		"ChronoLivingEntityRendererMixin",
 		"ChronoModelFeatureRendererMixin",
 		"ChronoScrollMixin",

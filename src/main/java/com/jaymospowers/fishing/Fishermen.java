@@ -163,7 +163,7 @@ public final class Fishermen {
 		if (info != null && !info.legend().isEmpty()) {
 			f *= LEGEND_PRICE;
 		}
-		if (sp == Species.SALMON && SalmonRun.runRiver(level, player.blockPosition())) {
+		if ((sp == Species.SALMON || sp.runs()) && SalmonRun.runRiver(level, player.blockPosition())) {
 			// (the run is in: salmon is everywhere this autumn)
 			f *= SalmonRun.RUN_PRICE;
 		}

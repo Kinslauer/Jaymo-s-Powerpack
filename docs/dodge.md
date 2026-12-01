@@ -1,5 +1,9 @@
 # Feathers and the dodge (Powers 0.15.5)
 
+> Since then (2026-11-30) feathers are the pack's one stamina bar: sprinting spends them too (Kitchen's wind is merged in),
+> armour no longer shrinks the row, Endurance lengthens it, and what holds it back shows on the bar. One "half-feather" below
+> is one point of stamina. The passive blocks no longer take feathers: they are the poise pips beside the bar.
+
 Andy (2026-10-21): Feathers and Elenai Dodge 2 "can replace our dodge system and HUD elements". This page is the
 clean-room spec the remake was built from (REA-Prompts' clone checklist: behaviour, not code; evidence for each
 requirement; unknowns marked), then what we built and where.
@@ -57,15 +61,17 @@ Sources: github.com/ElenaiDev/Feathers, github.com/ElenaiDev/ElenaiDodge2.0, git
   The dash's pose is `DodgeRollPose`'s (`Roll.dash`, `stance`): planted feet with the hips dropped to match, the upper
   body leaned into the way about the hips (`PoseBlend.bend`), a guard, the head level.
   Andy (2026-11-25), "tap for a dodge and hold for a roll" (Arc Raiders) and a longer hold for prone. One press, timed
-  from the press (`Dodge.ROLL_HOLD_TICKS` 5, `PRONE_HOLD_TICKS` 26): let go before 5 ticks (0.25 s) = the dash; held at
-  5 = the long roll (9 ticks); held as the roll ends = you come up into a crouch (`DodgeClient.crouchHeld`, the Sneak bit
-  sent through `StanceInputMixin`); held to 26 ticks (1.3 s) = prone. Let go at any point and the hold ends: the roll
-  finishes and you stand, the crouch stands up. A landing roll goes long held `LANDING_HOLD_TICKS` (3) into it, then
-  the same crouch and prone, timed from the press in the air. Animation hand-offs: the roll out of a dash starts from the
+  from the press (`Dodge.ROLL_HOLD_TICKS` 5): let go before 5 ticks (0.25 s) = the dash; held at 5 = the long roll
+  (9 ticks); held as the roll ends = prone. Andy (2026-11-28, MGSV's prone as the reference, his pick "A"): there's no
+  crouch stop any more (it was a crouch until 26 ticks, then prone): the roll goes straight on into a slide onto the
+  belly, pushed along the roll's way (`Dodge.PRONE_SLIDE_SPEED`), drawn by `ProneTransition`'s slide (the body pitches
+  over in one go, the arms come forward to catch it, the legs settle last; the first-person view follows). Let go at
+  any point in the roll and it finishes and you stand. A landing roll goes long held `LANDING_HOLD_TICKS` (3) into it,
+  then the same slide into prone, timed from the press in the air. Animation hand-offs: the roll out of a dash starts from the
   dash's stance (`Roll.carry`, `DASH_HANDOFF`, synced as `Rolling.fromDash`) and turns evenly (`Dodge.rollShare`);
   BodyWeight fades out and in round every dodge (`DodgeRollPose.weightKept`); ProneTransition goes down from as far
-  into a crouch as the body was drawn (`CrouchPose.bendShown`).
-- `client/stamina/FeathersHud`: the row, right above hunger, moved up for air bubbles and a mount's hearts. Art
+  into a crouch as the body was drawn (`CrouchPose.bendShown`), and out of a roll by its slide (`SLIDE_TICKS`).
+- `client/stamina/FeathersHud`: the bar and the poise pips, over the hotbar (it was a row above hunger). Old art
   `textures/gui/feathers.png` from `tools/gen_feathers.py` (9x9 icons on vanilla's HUD grid).
 - Powers (Andy: the powers that had extra dodges get extra feathers): Darktide +12 golden (`DarktideDodges`; dashes cost a dodge's feathers, a landed flurry refunds them; the
   evasion Flow now fires on our dodge), Web +20 golden (`WebRolls`; each counter spends a dodge's worth), Corrupted
@@ -126,3 +132,37 @@ Three things, all in Powers, none with a bar or a screen of its own.
 10. A sword on a leather, a chainmail and an iron armour stand's worth of zombie: the chainmail one clinks and takes
     least; a mace on the iron one crunches and takes most. Tooltips name each piece and each weapon.
 11. A spear at full reach rings; the same spear point-blank thuds and does about 0.7 of it. A dagger is the other way round.
+
+## Backflip and combos (2026-11-29)
+Andy: "backflip should be acquired with agility stat, and activated with a backward dodge and jumping shortly after
+initiating the dodge"; dashes were "still disjointed mid combo". A backward dash then Jump within
+`Acrobatics.BACKFLIP_WINDOW` (6 ticks) throws the backflip (`Dodge.chainOnBackDash`); 20 Agility (`BACKFLIP_AGILITY`), the
+Backflip perk or a power gives it. The dash no longer takes over the body (`DodgeRollPose.takesOver`): weapon stance,
+parry, swings and Fresh Animations carry on under its legs and lean.
+
+## The dodge from the ground up (2026-11-30)
+Andy, with a clip of another game's dodging: "this is perfect. an exact copy of this system for every dodge direction, except ours
+has backflips, and you should only be able to dodge roll once, but as many dashes as you have stamina. please remove all of our
+current dash/dodging. and start ground up". What's above about how the dash and the rolls move and look is history; the evasion's
+rules, the flip in the air and the stamina still hold. The rules are the clip's; the motions are our own.
+
+His answers: a back dash then Jump stays the backflip; only the ground's dodging goes (the air's moves, boxing's evades, the
+powers' dodges, the evasive and the landing roll stay); one roll until you're back upright; holding on slides you into prone.
+
+| | Dash (tap) | Roll (held 5 ticks) |
+|---|---|---|
+| Way | any of the eight, locked on or not; nothing held: forward, or back while locked on | the dash's |
+| Ground covered | about 2.6 blocks in 6 ticks | about 4.1 blocks in 12 |
+| Drawn | 14 ticks | 12 over, 7 rising |
+| Stamina | 4 | 6 in all |
+| Blows miss | 5 ticks | 8 ticks |
+| Again | every 12 ticks (a press in the last 4 is kept) | once upright again; dashing out of one is free to |
+
+- **One system**: in Combo Clash's combat mode too. On the ground its dash no longer answers (`ClientCombatMixin`); in the air it's
+  still the air combo's cancel, but for a hard fall about to land with no air combo on (the landing roll, `DodgeClient.landingSoon`), and stunned it's still its evasive. A dodge ends a swing under way, the string keeping its
+  place, with no wait before the next blow (`ComboClashCompat.dodged`); a blow after a forward one is a lunge.
+- **The look** (`client/stamina/EvadePose`, keyed in `EvadeKeys`): the body turns to face its way (a back dash doesn't). Every
+  frame its boxes are measured and the lowest stood on the ground, so it can't sink in. `tools/evade_preview.py` reads the same
+  rows, draws each motion and measures the ground and the limbs against the trunk: run it after changing a row.
+- A dodge starts from however the last had the body; a blow thrown out of one takes the body over 3 ticks.
+- The third-party dodge clips (`longroll`, `evade_one` to `three`) no longer play: they were drawn over ours.

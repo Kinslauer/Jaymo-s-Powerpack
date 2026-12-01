@@ -57,6 +57,10 @@ public final class CarryPose {
 		}
 	}
 
+	/** A live fish, held up broadside across the arms to be seen. */
+	static final RenderStateDataKey<Boolean> FISH_KEY = RenderStateDataKey.create(() -> "jaymospowers:carry_fish");
+	static final float FISH_Y = 1.15F, FISH_AHEAD = 0.6F, FISH_THRASH = 7.0F;
+
 	/** {@code width}: of what's held (blocks), so the arms spread round a wide one overhead. */
 	public record Holding(int hold, boolean animal, float time, float width) {
 	}
@@ -145,6 +149,13 @@ public final class CarryPose {
 		state.pose = Pose.STANDING;
 		state.isAutoSpinAttack = false;
 		state.shadowRadius = 0.0F;
+		if (com.jaymospowers.fishing.LiveFish.isFish(entity)) {
+			// held upright, not flopped on its side
+			state.isInWater = true;
+			state.setData(FISH_KEY, true);
+		} else {
+			state.setData(FISH_KEY, null);
+		}
 		if (state instanceof HumanoidRenderState humanoid) {
 			humanoid.isCrouching = false;
 			humanoid.swimAmount = 0.0F;
@@ -171,7 +182,14 @@ public final class CarryPose {
 				// cruising, the carrier lies along the flight: so does whatever they hold
 				WindPose.tiltLike(carrier, held.partialTicks(), poseStack);
 			}
-			hold(poseStack, held);
+			if (state.getData(FISH_KEY) != null) {
+				poseStack.translate(0.0F, FISH_Y - held.height() * 0.5F, -FISH_AHEAD);
+				poseStack.rotateDegrees(Axis.YP, 90.0F + held.left() * BODY_SWAY);
+				// it kicks in your hands now and then
+				poseStack.rotateDegrees(Axis.XP, Mth.sin(held.time() * 1.1F) * FISH_THRASH * Math.max(0.0F, Mth.sin(held.time() * 0.07F)));
+			} else {
+				hold(poseStack, held);
+			}
 			poseStack.scale(scale, scale, scale);
 			return;
 		}

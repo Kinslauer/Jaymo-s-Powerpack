@@ -175,6 +175,23 @@ abstract class LivingEntityMixin implements CorpseCapture {
 		}
 	}
 
+	/**
+	 * A mob with a death of its own (the Graveyard's ghouls count down their own and vanish) never gets as far as the game's,
+	 * so it left no body: those tagged {@link Corpses#OWN_DEATH} leave theirs before it starts.
+	 */
+	@com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "baseTick", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/world/entity/LivingEntity;tickDeath()V"))
+	private void jaymoskitchen$ownDeath(LivingEntity self, com.llamalad7.mixinextras.injector.wrapoperation.Operation<Void> original) {
+		if (self.is(Corpses.OWN_DEATH)) {
+			CallbackInfo ci = new CallbackInfo("tickDeath", true);
+			jaymoskitchen$leaveCorpse(ci);
+			if (ci.isCancelled()) {
+				return;
+			}
+		}
+		original.call(self);
+	}
+
 	/** Down on the ground from a leg hit: whatever it was drawing (a bow, a crossbow, a trident) is let go. */
 	@Inject(method = "tick", at = @At("TAIL"))
 	private void jaymoskitchen$downed(org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {

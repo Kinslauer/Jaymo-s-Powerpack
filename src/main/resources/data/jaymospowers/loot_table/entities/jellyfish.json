@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:entity",
+  "pools": [
+    {
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "jaymospowers:jellyfish"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "jaymospowers:entities/jellyfish"
+}

@@ -143,9 +143,14 @@ public final class Throwables {
 
 	/** Throws one {@code thrown} from {@code player}: a knife-like weapon flies as itself, anything of ours is lobbed. */
 	public static void lob(ServerLevel level, ServerPlayer player, ItemStack thrown) {
+		lob(level, player, thrown, 1.0F);
+	}
+
+	/** {@link #lob(ServerLevel, ServerPlayer, ItemStack)}, {@code hard} times as fast. */
+	public static void lob(ServerLevel level, ServerPlayer player, ItemStack thrown, float hard) {
 		if (thrown.getItem() instanceof ThrowingWeaponItem) {
 			ThrownWeapon weapon = Projectile.spawnProjectileFromRotation((l, owner, stack) -> new ThrownWeapon(l, owner, stack), level, thrown, player,
-				0.0F, KNIFE_SPEED, 1.0F);
+				0.0F, KNIFE_SPEED * hard, 1.0F);
 			weapon.addTag(KNIFE_TAG);
 			if (player.hasInfiniteMaterials()) {
 				weapon.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
@@ -157,7 +162,7 @@ public final class Throwables {
 		Vec3 eye = player.getEyePosition();
 		gear.setPos(eye.x, eye.y - 0.2, eye.z);
 		Vec3 look = player.getLookAngle();
-		gear.shoot(look.x, look.y + 0.1, look.z, LOB_SPEED, 1.0F);
+		gear.shoot(look.x, look.y + 0.1, look.z, LOB_SPEED * hard, 1.0F);
 		level.addFreshEntity(gear);
 		level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.SNOWBALL_THROW, SoundSource.PLAYERS, 0.6F, 0.9F);
 	}

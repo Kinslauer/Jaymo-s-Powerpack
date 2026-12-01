@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "cookingtime": 600,
+  "experience": 0.35,
+  "ingredient": "jaymospowers:bluegill_sunfish",
+  "result": {
+    "id": "jaymospowers:cooked_bluegill_sunfish"
+  }
+}

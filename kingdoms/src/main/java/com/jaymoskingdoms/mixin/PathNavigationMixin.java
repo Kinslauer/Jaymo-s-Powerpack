@@ -42,6 +42,12 @@ abstract class PathNavigationMixin {
 	@Unique
 	private final GapJumps.State jaymoskingdoms$gapJumps = new GapJumps.State();
 
+	/** At the head: the game's tick returns early once a path is walked out, which is when it has given out. */
+	@Inject(method = "tick", at = @At("HEAD"))
+	private void jaymoskingdoms$shortOf(CallbackInfo ci) {
+		Unstick.shortOf(this.mob, (PathNavigation) (Object) this, this.jaymoskingdoms$unstick, this.speedModifier, this.reachRange);
+	}
+
 	@Inject(method = "tick", at = @At("TAIL"))
 	private void jaymoskingdoms$unstick(CallbackInfo ci) {
 		Unstick.tick(this.mob, (PathNavigation) (Object) this, this.jaymoskingdoms$unstick, this.speedModifier, this.reachRange);

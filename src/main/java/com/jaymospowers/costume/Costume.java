@@ -72,6 +72,16 @@ public final class Costume {
 	public static final AttachmentType<java.util.List<String>> LEARNED = AttachmentRegistry.create(JaymosPowers.id("costume_learned"),
 		builder -> builder.persistent(Codec.STRING.listOf()).copyOnDeath().syncWith(ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()),
 			AttachmentSyncPredicate.targetOnly()));
+	/**
+	 * On a player: when their symbiote began taking their costume's shape (game time; synced to everyone, for the costume
+	 * forming over the goo). Andy (2026-11-29): "if you encounter it wearing a suit, it will first materialize as itself,
+	 * then form bit by bit into your costume. commenting over time, the whole process taking about a minute." Gone once it
+	 * has ({@link CostumeDesign#organic}), or the costume or the symbiote is.
+	 */
+	public static final AttachmentType<Long> ADOPTING = AttachmentRegistry.create(JaymosPowers.id("costume_adopting"),
+		builder -> builder.persistent(Codec.LONG).syncWith(ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.all()));
+	/** How long a symbiote takes to become the costume worn when it bonded (ticks), and when it comments on it. */
+	public static final int ADOPT_TICKS = 1200;
 	/** On an armour stand: the costume it is dressed in (synced to everyone, so the client draws it; {@link CostumeStand}). */
 	public static final AttachmentType<CostumeDesign> STAND = AttachmentRegistry.create(JaymosPowers.id("stand_costume"),
 		builder -> builder.persistent(CostumeDesign.CODEC).syncWith(CostumeDesign.STREAM_CODEC, AttachmentSyncPredicate.all()));
@@ -110,9 +120,11 @@ public final class Costume {
 		CostumePlating.init();
 		CostumeStand.init();
 		CostumeTailoring.init();
+		CostumeWear.init();
 		SecretIdentity.init();
 		CorpseCostume.init();
 		HoodedCloak.init();
+		NightCloak.init();
 		Rally.init();
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(output -> {
 			output.accept(TABLE);
@@ -152,8 +164,101 @@ public final class Costume {
 	 * Either side.
 	 */
 	public static boolean symbioteShape(Player player) {
-		return worn(player) != null && com.jaymospowers.power.web.WebSymbiote.isBonded(player);
+		return worn(player) != null && shapes(player);
 	}
+
+	/**
+	 * Whether this player's symbiote takes their costume's shape: a bonded black or white one. (Andy, 2026-11-29) The red
+	 * one forms no small suit, so a red host's costume stays cloth, worn and torn like anyone's. Either side.
+	 */
+	private static boolean shapes(Player player) {
+		return com.jaymospowers.power.web.WebSymbiote.isBonded(player)
+			&& com.jaymospowers.power.web.WebSymbioteStrains.of(player) != com.jaymospowers.power.web.WebSymbioteStrain.RED;
+	}
+
+	/**
+	 * (Andy, 2026-11-29: "It should adopt the style if you equip it after acquiring the symbiote") A costume put on by a
+	 * host whose black or white symbiote is already theirs: the symbiote takes it into itself there and then. It is its own
+	 * suit from now on ({@link CostumeDesign#organic}): no cloth to tear, its rips close up while worn
+	 * ({@link CostumeWear}), and it stays its own after the suit is withdrawn. Server.
+	 */
+	static void adopt(ServerPlayer player) {
+		CostumeDesign worn = worn(player);
+		player.removeAttached(ADOPTING);
+		if (worn != null && !worn.organic() && shapes(player)) {
+			player.setAttached(WORN, worn.withOrganic(true));
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.costume.symbiote_claims"));
+		}
+	}
+
+	/**
+	 * A symbiote that bonded with a host already in a costume: it covers them as itself first (its debut, the first
+	 * encounter always being it engulfing you), and then, from {@code start} (game time), becomes the costume bit by bit
+	 * over {@link #ADOPT_TICKS}. The red one never does (it wears no small suit). From WebSymbiote.bond. Server.
+	 */
+	public static void beginAdopting(ServerPlayer player, long start) {
+		CostumeDesign worn = worn(player);
+		if (worn == null || worn.organic() || !shapes(player)) {
+			player.removeAttached(ADOPTING);
+			return;
+		}
+		player.setAttached(ADOPTING, start);
+	}
+
+	/**
+	 * How far this player's symbiote is through becoming their costume, 0-1 (0 until it begins), or -1 if it isn't (the
+	 * costume is already its own, or there's none, or no such symbiote). Either side.
+	 */
+	public static float adoption(Player player) {
+		Long start = player.getAttached(ADOPTING);
+		if (start == null || !symbioteShape(player)) {
+			return -1.0F;
+		}
+		return net.minecraft.util.Mth.clamp((player.level().getGameTime() - start) / (float)ADOPT_TICKS, 0.0F, 1.0F);
+	}
+
+	/** Every second: the symbiote's progress into its host's costume, its comments on the way, and the end of it. Server. */
+	static void adoptTick(ServerPlayer player) {
+		CostumeDesign worn = worn(player);
+		Long start = player.getAttached(ADOPTING);
+		if (worn == null || worn.organic() || !shapes(player)) {
+			if (start != null) {
+				player.removeAttached(ADOPTING);
+			}
+			return;
+		}
+		long now = player.level().getGameTime();
+		if (start == null) {
+			// a host in a costume their symbiote hasn't taken (bonded in it before this, or its suit was away): it begins
+			// as soon as its suit is on them
+			if (com.jaymospowers.power.web.WebSymbiote.suitShown(player)) {
+				player.setAttached(ADOPTING, now);
+			}
+			return;
+		}
+		long age = now - start;
+		if (age < 0) {
+			return;
+		}
+		if (age >= ADOPT_TICKS) {
+			player.removeAttached(ADOPTING);
+			player.setAttached(WORN, worn.withOrganic(true));
+			com.jaymospowers.power.web.WebSymbiote.whisper(player, "adopt_done");
+			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SLIME_BLOCK_PLACE, SoundSource.PLAYERS, 0.9F, 0.6F);
+			return;
+		}
+		// a line as it starts, a third of the way and two thirds (this runs once a second: each window is a second wide)
+		for (int i = 0; i < 3; i++) {
+			long at = (long)ADOPT_TICKS * i / 3;
+			if (age >= at && age < at + ADOPT_CHECK_TICKS) {
+				com.jaymospowers.power.web.WebSymbiote.whisper(player, "adopt_" + (i + 1));
+				player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SLIME_SQUISH, SoundSource.PLAYERS, 0.6F, 0.5F + i * 0.1F);
+			}
+		}
+	}
+
+	/** How often {@link #adoptTick} runs (ticks). */
+	static final int ADOPT_CHECK_TICKS = 20;
 
 	/**
 	 * The costume showing on this player now, or null (either side): the one they wear, unless a symbiote wears its
@@ -161,8 +266,13 @@ public final class Costume {
 	 */
 	public static @Nullable CostumeDesign shown(Player player) {
 		CostumeDesign worn = worn(player);
-		if (worn == null || !com.jaymospowers.power.web.WebSymbiote.isBonded(player)) {
+		if (worn == null || !shapes(player)) {
 			return worn;
+		}
+		Long adopting = player.getAttached(ADOPTING);
+		if (adopting != null && player.level().getGameTime() < adopting) {
+			// it hasn't begun to take the costume's shape: the suit is itself
+			return null;
 		}
 		return com.jaymospowers.power.web.WebSymbiote.suitShown(player) && !com.jaymospowers.power.web.WebSymbiote.bulked(player) ? worn : null;
 	}
@@ -342,8 +452,17 @@ public final class Costume {
 		}
 		SecretIdentity.update(player);
 		rustle(player);
+		com.jaymospowers.power.web.WebSuitUp.costume(player);
+		if (com.jaymospowers.power.web.WebSymbiote.armored(player)) {
+			// (Andy, 2026-11-29) a red symbiote's tendrils are out: it tears the costume straight off again
+			com.jaymospowers.power.web.WebSymbiote.redShreds(player);
+			if (worn(player) == null) {
+				return;
+			}
+		}
 		if (symbioteShape(player)) {
-			// the symbiote has it now: worn when its suit is called
+			// the symbiote has it now, put on after it bonded: it takes it into itself (adopt), and wears it when called
+			adopt(player);
 			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SLIME_SQUISH, SoundSource.PLAYERS, 0.6F, 0.7F);
 			player.sendOverlayMessage(Component.translatable(com.jaymospowers.power.web.WebSymbiote.suitShown(player)
 				? "message.jaymospowers.costume.symbiote_shape" : "message.jaymospowers.costume.symbiote_shape_call"));

@@ -139,7 +139,9 @@ public class RiftCannonball extends Projectile implements ItemSupplier {
 				continue;
 			}
 			float share = (float) (1.0 - d / AbilityPower.size(player, BURST_RADIUS));
-			victim.hurtServer(level, source, this.damage * (0.4F + 0.6F * share));
+			// (gore 6) a void ball unmakes what it kills
+			float dealt = this.damage * (0.4F + 0.6F * share);
+			com.jaymospowers.core.Vaporize.strike(this.isVoid() ? player : null, () -> victim.hurtServer(level, source, dealt));
 			com.jaymospowers.core.trials.PowerTrials.count(player, "arsenal.cannons", 1);
 			if (this.isVoid()) {
 				ArsenalVoid.voidHit(victim, player, false);

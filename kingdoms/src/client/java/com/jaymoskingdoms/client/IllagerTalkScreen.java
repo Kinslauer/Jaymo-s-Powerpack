@@ -45,6 +45,8 @@ import net.minecraft.world.item.ItemStack;
  * <li>With MCA in the pack the talk's letterbox camera runs as for a villager ({@link DialogueCinematic}): what they say
  * goes in its box low on the left, and the column comes up once they've finished saying it. Without MCA this screen
  * draws the box itself.</li>
+ * <li>(Andy, 2026-11-28) Every line they say is a {@link TypedLine}: a click while it types finishes it, and the column
+ * comes up only once it's out and you've clicked on it ("Click to continue" under it till then).</li>
  * </ul>
  * Picks go back as {@link TalkNet.Answer} with the option's place on the card.
  */
@@ -91,15 +93,17 @@ final class IllagerTalkScreen extends Screen {
 	private int waiting = -1;
 	/** Something they said since the last answer, for the box (it stands over the card's own words). */
 	private boolean heard;
-	/** The words box (when this screen draws it): what was last said. */
-	private Component said;
+	/** The words box (when this screen draws it): what was last said, typed out and waiting for its click. */
+	private final TypedLine said = new TypedLine();
+	private boolean saidSet;
+	private Component firstWords;
 	/** The column's buttons on this page, for the panel. */
 	private final List<AbstractWidget> column = new ArrayList<>();
 
 	private IllagerTalkScreen(IllagerCard card) {
 		super(card.name());
 		this.card = card;
-		this.said = IllagerWords.resolve(card.words());
+		this.firstWords = IllagerWords.resolve(card.words());
 	}
 
 	static void register() {
@@ -120,7 +124,7 @@ final class IllagerTalkScreen extends Screen {
 	/** {@code entityId} said {@code text} (SpeechBubbles): if it's the illager this screen is open on, it goes in the words box. */
 	static void heard(int entityId, Component text) {
 		if (Minecraft.getInstance().gui.screen() instanceof IllagerTalkScreen open && open.card.entityId() == entityId) {
-			open.said = text;
+			open.say(text);
 			open.heard = true;
 		}
 	}
@@ -140,9 +144,9 @@ final class IllagerTalkScreen extends Screen {
 			this.gift = false;
 		}
 		if (!this.heard) {
-			this.said = IllagerWords.resolve(next.words());
+			this.say(IllagerWords.resolve(next.words()));
 			if (MCA) {
-				DialogueCinematic.said(next.entityId(), this.said);
+				DialogueCinematic.said(next.entityId(), IllagerWords.resolve(next.words()));
 			}
 		}
 		this.heard = false;
@@ -178,8 +182,28 @@ final class IllagerTalkScreen extends Screen {
 		return false;
 	}
 
+	/** Without MCA: {@code text} in this screen's own box, typed out (the same words again leave it as it is). */
+	private void say(Component text) {
+		if (MCA) {
+			return;
+		}
+		Component now = this.said.text();
+		if (now == null || !now.getString().equals(text.getString())) {
+			this.said.set(text, this.font, BOX_WIDTH - BOX_PAD * 2);
+		}
+	}
+
+	/** Whether the column shows: their line is all out and clicked on. */
+	private static boolean answersUp(IllagerTalkScreen screen) {
+		return MCA ? DialogueCinematic.answersUp() : screen.said.acked();
+	}
+
 	@Override
 	protected void init() {
+		if (!this.saidSet) {
+			this.saidSet = true;
+			say(this.firstWords);
+		}
 		this.column.clear();
 		List<Button> rows = new ArrayList<>();
 		Button arrow = null;
@@ -311,6 +335,9 @@ final class IllagerTalkScreen extends Screen {
 
 	@Override
 	public void tick() {
+		if (!MCA) {
+			this.said.tick();
+		}
 		if (this.giftIn >= 0 && --this.giftIn < 0) {
 			giveNow();
 		}
@@ -333,6 +360,10 @@ final class IllagerTalkScreen extends Screen {
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+		// (a click on their line, while it types or waits to be read, is for the line)
+		if (!this.gift && (MCA ? DialogueCinematic.click() : this.said.click())) {
+			return true;
+		}
 		if (super.mouseClicked(event, doubleClick)) {
 			return true;
 		}
@@ -382,25 +413,25 @@ final class IllagerTalkScreen extends Screen {
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
 		// the column comes up once they've finished saying their line (DialogueCinematic), as on a villager's screen
-		boolean up = DialogueCinematic.answersUp();
+		boolean up = answersUp(this);
 		for (AbstractWidget w : this.column) {
 			w.visible = up;
 		}
 		if (up) {
-			panel(graphics);
+			panel(graphics, this.column);
 		}
 		super.extractRenderState(graphics, mouseX, mouseY, a);
 		info(graphics);
 		hearts(graphics, mouseX, mouseY);
 		if (!MCA) {
-			box(graphics);
+			box(graphics, a);
 		}
 	}
 
-	/** The dark purple panel behind the column (not the back arrow), as {@code McaButtonColumnMixin} draws MCA's. */
-	private void panel(GuiGraphicsExtractor g) {
+	/** The dark purple panel behind {@code column} (not the back arrow), as {@code McaButtonColumnMixin} draws MCA's. */
+	static void panel(GuiGraphicsExtractor g, List<AbstractWidget> column) {
 		int x0 = Integer.MAX_VALUE, y0 = Integer.MAX_VALUE, x1 = Integer.MIN_VALUE, y1 = Integer.MIN_VALUE;
-		for (AbstractWidget w : this.column) {
+		for (AbstractWidget w : column) {
 			if (w.getWidth() > ARROW) {
 				x0 = Math.min(x0, w.getX());
 				y0 = Math.min(y0, w.getY());
@@ -475,27 +506,7 @@ final class IllagerTalkScreen extends Screen {
 	}
 
 	/** Without MCA (no talk camera): their name and last words in a box low on the left, as the camera's box. */
-	private void box(GuiGraphicsExtractor g) {
-		List<FormattedCharSequence> rows = this.font.split(this.said, BOX_WIDTH - BOX_PAD * 2);
-		Component name = IntroNames.hide(this.card.name());
-		int rowHeight = this.font.lineHeight + 1;
-		int textWidth = this.font.width(name);
-		for (FormattedCharSequence row : rows) {
-			textWidth = Math.max(textWidth, this.font.width(row));
-		}
-		int x0 = BOX_MARGIN, x1 = x0 + textWidth + BOX_PAD * 2;
-		int y1 = this.height - BOX_FOOT, y0 = y1 - (BOX_PAD * 2 + (rows.size() + 1) * rowHeight + 2);
-		g.fill(x0, y0, x1, y1, PANEL_FILL);
-		g.fillGradient(x0, y0, x0 + 1, y1, BORDER_TOP, BORDER_BOTTOM);
-		g.fillGradient(x1 - 1, y0, x1, y1, BORDER_TOP, BORDER_BOTTOM);
-		g.fill(x0, y0, x1, y0 + 1, BORDER_TOP);
-		g.fill(x0, y1 - 1, x1, y1, BORDER_BOTTOM);
-		int y = y0 + BOX_PAD;
-		g.text(this.font, name.getVisualOrderText(), x0 + BOX_PAD, y, NAME_COLOR);
-		y += rowHeight + 2;
-		for (FormattedCharSequence row : rows) {
-			g.text(this.font, row, x0 + BOX_PAD, y, 0xFFFFFFFF);
-			y += rowHeight;
-		}
+	private void box(GuiGraphicsExtractor g, float partial) {
+		this.said.draw(g, this.font, IntroNames.hide(this.card.name()), NAME_COLOR, partial, BOX_MARGIN, this.height - BOX_FOOT);
 	}
 }

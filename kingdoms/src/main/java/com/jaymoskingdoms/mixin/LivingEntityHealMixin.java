@@ -22,6 +22,14 @@ abstract class LivingEntityHealMixin {
 		return (Object)this instanceof Player p && !p.level().isClientSide() ? amount * (1.0F - Turning.healing(p)) : amount;
 	}
 
+	/** (Hunter's Road 3) Grave rot, from a heavy bone-burrower's bite: wounds mend slowly while it lasts. */
+	@ModifyVariable(method = "heal", at = @At("HEAD"), argsOnly = true)
+	private float jaymoskingdoms$rottingHeal(float amount) {
+		LivingEntity self = (LivingEntity) (Object) this;
+		return !self.level().isClientSide() && com.jaymoskingdoms.monsters.corpse.CorpseEaters.rotting(self)
+			? amount * (1.0F - com.jaymoskingdoms.monsters.corpse.CorpseEaters.ROT_HEAL_LOST) : amount;
+	}
+
 	/** The Sanguine coat, worn whole: healing counts for more (FrontierPerks). */
 	@ModifyVariable(method = "heal", at = @At("HEAD"), argsOnly = true)
 	private float jaymoskingdoms$sanguineHeal(float amount) {
@@ -33,7 +41,7 @@ abstract class LivingEntityHealMixin {
 	private void jaymoskingdoms$blighted(float amount, CallbackInfo ci) {
 		LivingEntity self = (LivingEntity) (Object) this;
 		// (and a ship's hand gone hungry, her provisions run out: Provisions)
-		if (!self.level().isClientSide() && (Necromancy.blighted(self) || self.entityTags().contains(com.jaymoskingdoms.Provisions.STARVING))) {
+		if (!self.level().isClientSide() && (Necromancy.blighted(self) || com.jaymoskingdoms.BloodShards.unhealing(self) || self.entityTags().contains(com.jaymoskingdoms.Provisions.STARVING))) {
 			ci.cancel();
 		}
 	}

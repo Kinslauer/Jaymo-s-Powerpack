@@ -166,6 +166,18 @@ public final class WebSwing {
 	 */
 	static final double ZIP_RELEASE_DISTANCE = 4.0;
 	static final double ZIP_RELEASE_LIFT = 0.55;
+	/**
+	 * A tap of Zip, or letting go of it on the way in, is one strong tug: you're thrown toward where the line is stuck, at
+	 * {@code ZIP_TUG_BASE} plus {@code ZIP_TUG_PER_BLOCK} for each block away up to {@code ZIP_TUG_MAX} (blocks/tick), and
+	 * the line lets go. Speed you already had that way adds {@code ZIP_TUG_CARRY} of itself, up to {@code ZIP_TUG_TOP} in all;
+	 * {@code ZIP_TUG_SIDE} of your sideways speed stays. It arcs: aimed up by what gravity takes off on the way, at most
+	 * {@code ZIP_TUG_LIFT}; off the ground it lifts at least {@code ZIP_TUG_HOP}. Aimed at a ledge it goes for this far over
+	 * the spot ({@code ZIP_TUG_OVER} blocks), to land on it.
+	 */
+	static final double ZIP_TUG_BASE = 1.0, ZIP_TUG_PER_BLOCK = 0.04, ZIP_TUG_MAX = 2.2, ZIP_TUG_CARRY = 0.35, ZIP_TUG_TOP = 3.0;
+	static final double ZIP_TUG_SIDE = 0.3, ZIP_TUG_LIFT = 0.95, ZIP_TUG_HOP = 0.42, ZIP_TUG_OVER = 1.5;
+	/** The line has to reach its spot before it can be tugged, but a tap never waits longer than this (ticks). */
+	static final int ZIP_TUG_WAIT = 5;
 	/** At the end of a zip onto a wall: forward push onto the ledge. */
 	static final double PERCH_FORWARD = 0.22;
 	// ===============================================================================================================
@@ -244,16 +256,34 @@ public final class WebSwing {
 	// zip / yank-to
 	WebNet.@Nullable Pull pull;
 	private int pullTicks;
+	/** The fastest the current zip has carried you (blocks/tick): what a spring off its end kicks with ({@link WebSpring}). */
+	private double pullPeak;
 	/** The zip is aimed at a ledge: it rides all the way in and throws you over it ({@link WebLedge}). */
 	private boolean pullLedge;
+	/** The Zip key is down: the zip reels you in. Up: it tugs you and lets go. */
+	private boolean zipHeld;
+	/** The zip's key was let go since it began (even if pressed again): it tugs as soon as the line has reached its spot. */
+	private boolean zipLetGo;
+	/** Ticks until the zip's line has reached its spot, from its start: no tug till then. */
+	private int zipTravel;
 	private int stuckTicks;
 	/** Jump was down last tick of the zip (a press, not a held Jump from before it began, cuts it). */
 	private boolean pullJumpHeld;
+	/** A fresh Jump press came during the zip: it springs off the spot on arrival. */
+	private boolean springWanted;
 	private Vec3 lastPos = Vec3.ZERO;
 	/** Flips and twirls off the webs, on them, and on landing. */
 	private final WebTrickClient tricks = new WebTrickClient();
 	/** Hanging head down from a line above ({@link WebUpsideClient}). */
 	private final WebUpsideClient upside = new WebUpsideClient();
+	/** Wind lanes found in the terrain for the web wings ({@link WebWindLanes}). */
+	private final WebWindLanes windLanes = new WebWindLanes();
+	/** Going right round over the anchor ({@link WebLoop}). */
+	private final WebLoop loop = new WebLoop();
+	/** Riding a webline, and bending it to fling off ({@link WebLineRideClient}). */
+	final WebLineRideClient lineRide = new WebLineRideClient();
+	/** Kicking off the spot a zip carried you to ({@link WebSpring}): the zip that just arrived, for a press of Jump a moment later. */
+	private final WebSpring spring = new WebSpring();
 	/** Settled into a balanced crouch on a narrow top ({@link WebPerchClient}). */
 	private final WebPerchClient perch = new WebPerchClient();
 
@@ -276,6 +306,10 @@ public final class WebSwing {
 		tricks.reset();
 		upside.reset();
 		perch.reset();
+		loop.reset();
+		lineRide.reset();
+		spring.reset();
+		windLanes.reset();
 	}
 
 	private static LocalPlayer player() {
@@ -284,16 +318,16 @@ public final class WebSwing {
 
 	/** Braced in the slingshot: the jump bar takes the XP bar's place ({@code RunMovesClient}). */
 	public boolean slingshotShown() {
-		return slinging;
+		return slinging || lineRide.bending();
 	}
 
-	/** How far the slingshot is drawn (0-1), and where its orange peak starts. */
+	/** How far the slingshot (or a webline you stand on, bent to fling off) is drawn (0-1), and where its orange peak starts. */
 	public float slingDrawn() {
-		return slingDraw;
+		return lineRide.bending() ? lineRide.draw() : slingDraw;
 	}
 
 	public float slingPeak() {
-		return slingPeak;
+		return lineRide.bending() ? lineRide.peak() : slingPeak;
 	}
 
 	/** Both webs stuck: the slingshot is possible. */
@@ -493,6 +527,34 @@ public final class WebSwing {
 		return one.travel <= 0 && one.entityId >= 0 && com.jaymospowers.power.web.WebWhip.whippable(player, player.level().getEntity(one.entityId));
 	}
 
+	/**
+	 * Both webs on the same creature, close together: a punch there sends a shock down them
+	 * ({@link com.jaymospowers.power.web.WebWhip#SHOCK}).
+	 */
+	private boolean shockReady(LocalPlayer player) {
+		Strand a = strands[WebNet.MAIN], b = strands[WebNet.OFF];
+		if (!a.attached || !b.attached || a.travel > 0 || b.travel > 0 || a.entityId < 0 || a.entityId != b.entityId
+			|| a.anchor.distanceTo(b.anchor) > com.jaymospowers.power.web.WebWhip.NEAR) {
+			return false;
+		}
+		return player.level().getEntity(a.entityId) instanceof net.minecraft.world.entity.LivingEntity;
+	}
+
+	/**
+	 * On the ground, both webs stuck in the top faces of blocks below you, close together: a punch there gathers the loose debris into a wrecking ball
+	 * ({@link com.jaymospowers.power.web.WebWhip#BALL}), and letting go throws it.
+	 */
+	private boolean ballReady(LocalPlayer player) {
+		Strand a = strands[WebNet.MAIN], b = strands[WebNet.OFF];
+		return player.onGround() && a.attached && b.attached && a.travel <= 0 && b.travel <= 0 && a.entityId < 0 && b.entityId < 0
+			&& a.anchor.distanceTo(b.anchor) <= com.jaymospowers.power.web.WebWhip.NEAR
+			&& com.jaymospowers.power.web.WebWreck.groundAnchor(player.level(), a.anchor, player.position())
+			&& com.jaymospowers.power.web.WebWreck.groundAnchor(player.level(), b.anchor, player.position());
+	}
+
+	/** Which whip mode the punch being held started (so letting go says the same). */
+	private int punchMode = com.jaymospowers.power.web.WebWhip.ONE_LINE;
+
 	/** Sneak and the attack key last tick, and whether each press went to the whip (so letting go tells the server). */
 	private boolean whipSneakWas, whipHeld, punchWas, punchHeld;
 
@@ -509,11 +571,23 @@ public final class WebSwing {
 		punchWas = punch;
 		if (punchHeld && !punch) {
 			punchHeld = false;
-			ClientPlayNetworking.send(new com.jaymospowers.power.web.WebWhip.Hold(false, com.jaymospowers.power.web.WebWhip.ONE_LINE));
+			ClientPlayNetworking.send(new com.jaymospowers.power.web.WebWhip.Hold(false, punchMode));
 		}
 		if (punched && oneLineReady(player)) {
 			punchHeld = true;
+			punchMode = com.jaymospowers.power.web.WebWhip.ONE_LINE;
 			ClientPlayNetworking.send(new com.jaymospowers.power.web.WebWhip.Hold(true, com.jaymospowers.power.web.WebWhip.ONE_LINE));
+			return true;
+		}
+		if (punched && shockReady(player)) {
+			// (a shock runs its own two seconds: nothing to let go of)
+			ClientPlayNetworking.send(new com.jaymospowers.power.web.WebWhip.Hold(true, com.jaymospowers.power.web.WebWhip.SHOCK));
+			return true;
+		}
+		if (punched && ballReady(player)) {
+			punchHeld = true;
+			punchMode = com.jaymospowers.power.web.WebWhip.BALL;
+			ClientPlayNetworking.send(new com.jaymospowers.power.web.WebWhip.Hold(true, com.jaymospowers.power.web.WebWhip.BALL));
 			return true;
 		}
 		if (whipHeld && !sneak) {
@@ -545,6 +619,14 @@ public final class WebSwing {
 		}
 	}
 
+	/** The Zip key went down or up. */
+	void zipKey(boolean down) {
+		zipHeld = down;
+		if (!down) {
+			zipLetGo = true;
+		}
+	}
+
 	void startPull(LocalPlayer player, WebNet.Pull pull) {
 		for (Strand strand : strands) {
 			if (strand.attached) {
@@ -555,8 +637,15 @@ public final class WebSwing {
 		flying = false;
 		this.pull = pull;
 		pullTicks = 0;
+		// (a quick tap is over before the server's answer comes)
+		zipLetGo = !zipHeld;
+		zipTravel = Math.min(ZIP_TUG_WAIT, (int)(pull.anchor().distanceTo(player.position().add(0.0, ROPE_HEIGHT, 0.0))
+			/ (com.jaymospowers.power.web.WebSymbiote.suitShown(player) ? WebGrowth.ROPE_SPEED : WebGrowth.WEB_SPEED)));
 		stuckTicks = 0;
 		pullJumpHeld = player.input.keyPresses.jump();
+		springWanted = false;
+		pullPeak = 0.0;
+		spring.reset();
 		lastPos = player.position();
 		pullLedge = WebLedge.launch(player, pull) != null;
 	}
@@ -578,6 +667,16 @@ public final class WebSwing {
 			swingLockout--;
 		}
 		tricks.tick(player, attached(), flying, wingsTicks > 0, diving, apexY);
+		if (!attached()) {
+			loop.reset();
+		}
+		if (pull == null) {
+			// a press of Jump just after a zip arrived kicks off the spot (WebSpring)
+			Vec3 sprung = spring.tick(player);
+			if (sprung != null) {
+				springOff(player, sprung);
+			}
+		}
 		// the swing's momentum builds while on a web, and is lost on the ground
 		if (attached()) {
 			if (player.getDeltaMovement().length() >= momentum * RAMP_AT) {
@@ -841,6 +940,8 @@ public final class WebSwing {
 			swingEnergy = 0.5 * v.lengthSqr() + gravity * body.y;
 		}
 		wasTaut = taut;
+		// looking up with forward held on a fast upswing: round over the top of the anchor (WebLoop)
+		loop.tick(player, strands, body, v, taut, tricks);
 		v = pendulum(v, body, gravity, air);
 		if (hang) {
 			// gently: never faster up or down than the rope is being drawn in or let out
@@ -881,9 +982,18 @@ public final class WebSwing {
 		Vec3 tangent = v.subtract(along);
 		double moving = Math.max(0.0, swingEnergy - gravity * body.y);
 		swingEnergy = gravity * body.y + moving * PENDULUM_DRAG;
-		// never more than the speed cap's worth
-		swingEnergy = Math.min(swingEnergy, gravity * body.y + 0.5 * momentum * momentum);
+		// never more than the speed cap's worth (a loop over the anchor has the whole cap: WebLoop)
+		double capSpeed = loop.active() ? Math.max(momentum, MAX_SPEED) : momentum;
+		swingEnergy = Math.min(swingEnergy, gravity * body.y + 0.5 * capSpeed * capSpeed);
 		double speed = Math.sqrt(2.0 * Math.max(0.0, swingEnergy - gravity * body.y));
+		if (loop.active()) {
+			// going over the top: never slower than keeps the rope taut at this height
+			double need = loop.minSpeed(strands, body, gravity);
+			if (speed < need) {
+				speed = need;
+				swingEnergy = gravity * body.y + 0.5 * need * need;
+			}
+		}
 		if (tangent.lengthSqr() < 1.0E-6) {
 			// dead still at the top of the arc: gravity starts it back down next tick
 			return v;
@@ -1071,6 +1181,14 @@ public final class WebSwing {
 	private int bankedCharge;
 	private boolean chargeSent;
 
+	/**
+	 * The use press (see the mixin) on a webline with Sneak held starts a ride, and use is taken while riding: true when
+	 * the held item must not be used.
+	 */
+	public static boolean lineRideTakesUse(LocalPlayer player) {
+		return WebPowerClient.isActive(player) && WebPowerClient.INSTANCE.swing.lineRide.takesUse(player, WebPowerClient.INSTANCE.swing);
+	}
+
 	/** True while Jump is being held to charge a leap on the ground (the plain jump is held back; see the mixin). */
 	public static boolean holdingCharge(LocalPlayer player) {
 		// (not while a takeover has the legs: its steps are plain hops, its leaps its own)
@@ -1152,6 +1270,12 @@ public final class WebSwing {
 
 	/** The leap itself, from a charge of {@code ticks} (of {@link #CHARGE_FULL}): up, and forward along the look. */
 	private void leap(LocalPlayer player, int ticks) {
+		if (com.jaymospowers.power.web.WebSymbiote.bulked(player)
+			&& com.jaymospowers.core.Powers.has(player, WebPower.INSTANCE) && player.onGround()) {
+			// The server launches and validates the big suit's ground leap.
+			WebSymbioteClient.leapt();
+			return;
+		}
 		float c = Math.min(ticks, CHARGE_FULL) / (float)CHARGE_FULL;
 		Vec3 look = player.getLookAngle();
 		Vec3 flat = new Vec3(look.x, 0.0, look.z);
@@ -1319,7 +1443,10 @@ public final class WebSwing {
 				m = m.add((look.x / lookHorizontal * moveHorizontal - m.x) * 0.1, 0.0, (look.z / lookHorizontal * moveHorizontal - m.z) * 0.1);
 			}
 			m = m.multiply(0.99, 0.98, 0.99);
+			// a wind lane between the buildings or over a cliff pushes the glide along it (WebWindLanes)
+			m = windLanes.boost(player, m);
 		}
+		windLanes.tick(player);
 		if (diving) {
 			if (m.length() > DIVE_MAX_SPEED) {
 				m = m.normalize().scale(DIVE_MAX_SPEED);
@@ -1330,8 +1457,9 @@ public final class WebSwing {
 			}
 			return;
 		}
-		if (m.length() > WINGS_MAX_SPEED) {
-			m = m.normalize().scale(WINGS_MAX_SPEED);
+		double topSpeed = WINGS_MAX_SPEED + windLanes.extra();
+		if (m.length() > topSpeed) {
+			m = m.normalize().scale(topSpeed);
 		}
 		player.setDeltaMovement(m);
 		if (player.tickCount % 4 == 0) {
@@ -1367,16 +1495,21 @@ public final class WebSwing {
 
 	private void tickPull(LocalPlayer player) {
 		WebNet.Pull pull = this.pull;
-		// Jump at any point cuts the line: you carry on with whatever speed the zip had given you
+		// a fresh Jump press mid-zip is the spring: the zip carries on to the spot and kicks off the moment it arrives
 		boolean jump = player.input.keyPresses.jump();
 		if (jump && !pullJumpHeld) {
-			this.pull = null;
-			ClientPlayNetworking.send(new WebNet.Swing(WebNet.MAIN, false, Vec3.ZERO));
-			play(player, SoundEvents.LEAD_BREAK, 0.6F, 1.6F);
-			return;
+			springWanted = true;
 		}
 		pullJumpHeld = jump;
 		pullTicks++;
+		pullPeak = Math.max(pullPeak, player.getDeltaMovement().length());
+		if (pull.keyed() && zipLetGo && !player.isShiftKeyDown() && !player.isInWater()) {
+			// a tap, or let go: one hard tug (Sneak rides it all the way in, as ever). Until the line gets there, nothing pulls
+			if (pullTicks > zipTravel) {
+				zipTug(player, pull);
+			}
+			return;
+		}
 		Vec3 dest = pull.target();
 		double arrive = 0.9;
 		if (pull.entityId() >= 0) {
@@ -1402,9 +1535,11 @@ public final class WebSwing {
 			finishPull(player, pull);
 			return;
 		}
-		if (flingOut || pull.entityId() < 0 && !pullLedge && distance < ZIP_RELEASE_DISTANCE && pullTicks > 2 && !player.isShiftKeyDown()) {
-			// let go early: momentum carries on, with a kick up
+		// (Jump held through the zip carries it all the way in, to spring off the spot: WebSpring)
+		if (flingOut || pull.entityId() < 0 && !pullLedge && distance < ZIP_RELEASE_DISTANCE && pullTicks > 2 && !player.isShiftKeyDown() && !jump && !springWanted) {
+			// let go early: momentum carries on, with a kick up; a Jump press in the next few ticks still springs
 			this.pull = null;
+			spring.arrive(player, pull, pullPeak, false);
 			Vec3 v = player.getDeltaMovement();
 			player.setDeltaMovement(v.x, Math.max(v.y, 0.0) + ZIP_RELEASE_LIFT, v.z);
 			play(player, SoundEvents.SLIME_SQUISH_SMALL, 0.5F, 1.8F);
@@ -1417,8 +1552,48 @@ public final class WebSwing {
 		player.setDeltaMovement(v);
 	}
 
+	/** The tug: thrown toward where the zip's line is stuck, and off the line into free flight (see {@link #ZIP_TUG_BASE}). */
+	private void zipTug(LocalPlayer player, WebNet.Pull pull) {
+		this.pull = null;
+		ClientPlayNetworking.send(new WebNet.Swing(WebNet.MAIN, false, Vec3.ZERO));
+		Vec3 to = pull.anchor().add(0.0, pullLedge ? ZIP_TUG_OVER : 0.0, 0.0).subtract(player.position());
+		double distance = to.length();
+		if (distance < 1.0E-3) {
+			return;
+		}
+		Vec3 dir = to.scale(1.0 / distance);
+		double haul = com.jaymospowers.power.web.WebShooters.nozzleLine(player, WebNet.MAIN) ? com.jaymospowers.power.web.WebShooters.PULL_SCALE : 1.0;
+		Vec3 before = player.getDeltaMovement();
+		double along = before.dot(dir);
+		double speed = Math.min(ZIP_TUG_TOP, Math.min(ZIP_TUG_MAX, ZIP_TUG_BASE + distance * ZIP_TUG_PER_BLOCK) * haul
+			+ Math.max(0.0, along) * ZIP_TUG_CARRY);
+		double lift = Math.min(ZIP_TUG_LIFT, player.getGravity() * 0.5 * distance / speed);
+		Vec3 side = before.subtract(dir.scale(along)).multiply(ZIP_TUG_SIDE, 0.0, ZIP_TUG_SIDE);
+		Vec3 v = dir.scale(speed).add(side).add(0.0, lift, 0.0);
+		if (player.onGround()) {
+			v = new Vec3(v.x, Math.max(v.y, ZIP_TUG_HOP), v.z);
+			// off the ground now, or its friction eats half of the first tick
+			player.setOnGround(false);
+		}
+		player.setDeltaMovement(v);
+		if (wingsTicks == 0) {
+			flying = true;
+			flightCap = Math.max(momentum, v.length());
+			tricks.released(player);
+		}
+		play(player, SoundEvents.LEAD_BREAK, 0.6F, 1.6F);
+		play(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.5F, 1.4F);
+		puff(player, player.position().add(0.0, 1.0, 0.0), 6);
+	}
+
 	private void finishPull(LocalPlayer player, WebNet.Pull pull) {
 		this.pull = null;
+		// Jump held as it arrives kicks off the spot at once; a press in the next few ticks does too (WebSpring)
+		Vec3 sprung = spring.arrive(player, pull, pullPeak, player.input.keyPresses.jump() || springWanted);
+		if (sprung != null) {
+			springOff(player, sprung);
+			return;
+		}
 		Direction face = pull.face() >= 0 && pull.face() < Direction.values().length ? Direction.values()[pull.face()] : null;
 		Vec3 v = player.getDeltaMovement();
 		Vec3 thrown = WebLedge.launch(player, pull);
@@ -1451,13 +1626,37 @@ public final class WebSwing {
 		play(player, SoundEvents.SLIME_SQUISH_SMALL, 0.5F, 1.5F);
 	}
 
+	/** The kick off the end of a zip ({@link WebSpring}): off with its speed, still in the swing's free flight, and a flip if it's fast enough. */
+	private void springOff(LocalPlayer player, Vec3 velocity) {
+		player.setDeltaMovement(velocity);
+		flying = true;
+		flightCap = Math.max(momentum, velocity.length());
+		play(player, SoundEvents.SLIME_JUMP, 0.8F, 1.3F);
+		play(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.5F, 1.5F);
+		puff(player, player.position().add(0.0, 1.0, 0.0), 6);
+		tricks.released(player);
+	}
+
+	/** Flung off a webline you were standing on ({@link WebLineRideClient}): free flight with the fling's speed. */
+	void flung(LocalPlayer player, Vec3 velocity) {
+		player.setDeltaMovement(velocity);
+		flying = true;
+		flightCap = Math.max(MAX_SPEED, velocity.length());
+		for (Strand strand : strands) {
+			strand.keyHeld = false;
+		}
+		swingLockout = SLING_LOCKOUT;
+		tricks.released(player);
+	}
+
 	private static boolean free(LocalPlayer player, BlockPos pos) {
 		return player.level().getBlockState(pos).getCollisionShape(player.level(), pos).isEmpty();
 	}
 
 	private Vec3 cap(Vec3 v) {
 		double speed = v.length();
-		return speed > momentum ? v.scale(momentum / speed) : v;
+		double limit = loop.active() ? Math.max(momentum, MAX_SPEED) : momentum;
+		return speed > limit ? v.scale(limit / speed) : v;
 	}
 
 	private static double rnd(LocalPlayer player) {

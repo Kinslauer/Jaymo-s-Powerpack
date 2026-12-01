@@ -6,6 +6,25 @@
     "jaymospowers:char",
     "jaymospowers:mackerel",
     "jaymospowers:herring",
-    "jaymospowers:swordfish"
+    "jaymospowers:swordfish",
+    "jaymospowers:rainbow_trout",
+    "jaymospowers:steelhead",
+    "jaymospowers:cutthroat_trout",
+    "jaymospowers:brook_trout",
+    "jaymospowers:tiger_trout",
+    "jaymospowers:lake_trout",
+    "jaymospowers:atlantic_salmon",
+    "jaymospowers:king_salmon",
+    "jaymospowers:coho_salmon",
+    "jaymospowers:chum_salmon",
+    "jaymospowers:pink_salmon",
+    "jaymospowers:masu_salmon",
+    "jaymospowers:american_shad",
+    "jaymospowers:threadfin_shad",
+    "jaymospowers:goldeye",
+    "jaymospowers:capelin",
+    "jaymospowers:bluefin_tuna",
+    "jaymospowers:yellowfin_tuna",
+    "jaymospowers:sailfish"
   ]
 }

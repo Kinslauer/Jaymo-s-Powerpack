@@ -339,9 +339,13 @@ public final class CombatArts {
 			&& (e instanceof Enemy || e instanceof Mob mob && mob.getTarget() == player));
 	}
 
-	/** One of our own blows: counted as {@code player}'s, but not as a link in their chain, and through the hurt cooldown. */
+	/**
+	 * One of our own blows: counted as {@code player}'s, but not as a link in their chain, and through the hurt cooldown.
+	 * Locked on (Powers' lock-on), it lands only on the locked foe, unless a flail or the chain axe is in hand
+	 * ({@link #strikesOnly}).
+	 */
 	public static void strike(ServerLevel level, ServerPlayer player, LivingEntity target, float amount) {
-		if (amount <= 0.0F || !target.isAlive()) {
+		if (amount <= 0.0F || !target.isAlive() || !strikesOnly(player, target)) {
 			return;
 		}
 		striking = true;
@@ -353,13 +357,63 @@ public final class CombatArts {
 		}
 	}
 
+	/**
+	 * Andy (2026-11-27): locked on, attacks hit only the locked foe, "with the exception of flails and chain axe, as they
+	 * swing in a wide area regardless". Whether {@code player}'s blow may land on {@code target}: not locked on, a flail or
+	 * the chain axe in hand, or {@code target} is the locked foe.
+	 */
+	public static boolean strikesOnly(ServerPlayer player, LivingEntity target) {
+		LivingEntity lock = PowersCompat.lockTarget(player);
+		return lock == null || target == lock || wide(player.getMainHandItem());
+	}
+
+	/** A flail (Balkon's, by id) or Powers' chain axe: they sweep wide whatever the lock. */
+	public static boolean wide(net.minecraft.world.item.ItemStack held) {
+		if (held.isEmpty()) {
+			return false;
+		}
+		net.minecraft.resources.Identifier id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(held.getItem());
+		return id.getNamespace().equals("weaponmod") && id.getPath().startsWith("flail") || id.toString().equals("jaymospowers:chain_axe");
+	}
+
 	// ---- active skills ---------------------------------------------------------------------------------------------
 
 	/** The {@code Y} key: Charge, or War Cry (sneaking, or when it's the only one known). */
+	/** Combo Clash's {@code ComboAPI.giveWay}, by reflection (null: not installed, or not found). */
+	private static java.lang.reflect.@org.jspecify.annotations.Nullable Method giveWay;
+	private static boolean giveWayLooked;
+
+	/**
+	 * A Combo Clash string under way for {@code sp} (the shipped "Combo Clash" by HanHoYoung) gives way at once, so a move
+	 * made now plays clean. Nothing without Combo Clash.
+	 */
+	public static void comboClashGiveWay(ServerPlayer sp) {
+		if (!giveWayLooked) {
+			giveWayLooked = true;
+			if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("comboclash")) {
+				try {
+					giveWay = Class.forName("com.comboclash.api.ComboAPI").getMethod("giveWay", ServerPlayer.class);
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't reach Combo Clash's giveWay; combat arts won't cut its strings short", e);
+				}
+			}
+		}
+		if (giveWay == null) {
+			return;
+		}
+		try {
+			giveWay.invoke(null, sp);
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			giveWay = null;
+		}
+	}
+
 	static void use(ServerPlayer sp, boolean sneaking) {
 		if (!(sp.level() instanceof ServerLevel level) || sp.isSpectator() || !sp.isAlive()) {
 			return;
 		}
+		// (Andy, 2026-11-28: "ways to cancel your string into combos using moves") a combat art cuts a Combo Clash string short
+		comboClashGiveWay(sp);
 		// (0.7.550) a spear out pinning a foe: the tap tugs it back (its forms are on the skill bar, so there's no stance to tap in)
 		if (com.jaymoskingdoms.forms.Forms.tug(sp)) {
 			return;

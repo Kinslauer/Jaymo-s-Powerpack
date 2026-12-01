@@ -17,7 +17,7 @@ import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 
 /**
- * (0.7.111) The awareness gauge ({@link Senses}): a small eye above the crosshair. It fills (from the bottom) as the nearest
+ * (0.7.111) The awareness gauge ({@link Senses}): a small eye at the top middle. It fills (from the bottom) as the nearest
  * monster that is noticing you gets close to spotting you, opens red when one has spotted you, and half-closes (amber) while
  * one searches for where you went. The server sends its state a few times a second, only when it changes; the eye fades in
  * and out here. The sheet {@code textures/gui/awareness_eye.png} (made by {@code tools/gen_items.py}) has four 16x16
@@ -31,8 +31,8 @@ import net.minecraft.util.Mth;
  * crosshair shrinks: the camera's FOV over the FOV setting, fully shown at {@link #ZOOM_SHOWN}, gone by {@link #ZOOM_GONE}.
  */
 public final class SensesClient {
-	/** The eye's size, and how far above the crosshair's middle its bottom sits (pixels). */
-	static final int SIZE = 16, ABOVE = 12;
+	/** The eye's size (pixels). */
+	static final int SIZE = 16;
 	/** How fast it fades in and out (per tick). */
 	static final float FADE = 0.12F;
 	private static final Identifier EYE = JaymosKingdoms.id("textures/gui/awareness_eye.png");
@@ -99,8 +99,8 @@ public final class SensesClient {
 		if (a <= 0.01F && m <= 0.01F || minecraft.player == null || minecraft.player.isSpectator()) {
 			return;
 		}
-		// (HUD rework) above the crosshair, ABOVE row 10; the meter's sides either side of the eye
-		int[] at = HudZones.place(HudZones.ABOVE, "jaymoskingdoms:awareness_eye", 10, SIZE + 2 * SIDE, SIZE);
+		// the top middle, under the boss bars and the experience meter; the meter's sides either side of the eye
+		int[] at = HudZones.place(HudZones.TOP, "jaymoskingdoms:awareness_eye", 10, SIZE + 2 * SIDE, SIZE);
 		if (at == null) {
 			return;
 		}

@@ -1,6 +1,8 @@
 package com.jaymospowers.client.stamina;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.client.hud.HudStyle;
+import com.jaymospowers.client.hud.HudZones;
 import com.jaymospowers.combat.PassiveBlocks;
 import com.jaymospowers.stamina.Feathers;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -10,123 +12,195 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.resources.Identifier;
-import net.minecraft.tags.FluidTags;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.LivingEntity;
 
 /**
- * (0.15.5) The feathers row ({@link Feathers}), in vanilla's place for such things: right above the hunger bar (above
- * the air bubbles when they show, above a mount's hearts when riding), ten icons draining from the left as hunger
- * does. Blue feathers, golden ones over them (a power's bonus), red strain once the row is empty, grey ones held back
- * by armour or heat at the left end, pale and shaking while exhausted; the empty slots flash for a moment when
- * feathers are spent. Survival and adventure only. Art: {@code tools/gen_feathers.py}.
+ * The one stamina bar ({@link Feathers}) and, right of it, the pips of your poise ({@link PassiveBlocks}), over the hotbar
+ * (the focus band). It shows while it isn't whole, while a pip is spent, and for {@link #NOTICE} ticks whenever what holds
+ * it back changes; then it fades.
+ * <p>
+ * Andy (2026-11-30): "any reduction should be visible, in the form of a burned or frozen or waterlogged bar. so the player
+ * doesnt feel handicapped for no reason and can go fix it." So what you can't use stays on the bar, at its end, looking like
+ * what took it: charred and glowing (heat), waterlogged (drowned lungs), gnawed empty (hunger). In the cold, which slows
+ * the refill, the bar frosts over. Gold is a power's bonus, red is strain, pale is run dry.
  */
 public final class FeathersHud {
-	private static final Identifier TEXTURE = JaymosPowers.id("textures/gui/feathers.png");
-	private static final int TEX_W = 153, TEX_H = 9, ICON = 9;
-	private static final int CONTAINER = 0, FULL = 1, HALF = 2, GOLD = 3, GOLD_HALF = 4, STRAIN = 5, STRAIN_HALF = 6, HELD = 7, PALE = 8,
-		PALE_HALF = 9, FLASH = 10;
-	/** (defence disciplines) A used passive block by discipline (Arms, Ki, Arcana), and a free one's faint outline. */
-	private static final int SHIELD = 11, SHIELD_FREE = 14;
-	/** How long (ticks) the empty slots flash after a spend. */
-	private static final int FLASH_TICKS = 6;
+	/** Pixels for each point, the bar's height, a pip's size and the gaps. */
+	static final int UNIT = 4, H = 5, PIP = 5, GAP = 2, PIPS_GAP = 5;
+	/** How long (ticks) the bar flashes after a spend, stays after it's whole, and stays when what holds it back changes; its fade (per tick). */
+	private static final int FLASH_TICKS = 6, LINGER = 20, NOTICE = 100;
+	private static final float FADE = 0.12F;
+	private static final int FULL = 0xFF7FD46B, LOW = 0xFFE8B84A, SPENT = 0xFF8C8C84, STRAIN = 0xFFC83A32, BONUS = 0xFFFFD54A, FLASH = 0xFFFFFFFF;
+	private static final int CHAR = 0xFF2B1A14, EMBER = 0xFFE8641E, GLOW = 0xFFFFB347, WATER = 0xFF1F4F8F, WAVE = 0xFF6FB4EC;
+	private static final int GNAWED = 0xFF3A2A18, CRUMB = 0xFF8A6538, FROST = 0xFFDFF4FF, FROZEN = 0xFF8FC6E0;
+	/** A pip's colour by discipline (Arms, Ki, Arcana), and a spent one's. */
+	private static final int[] PIPS = {0xFFB4B4BC, 0xFFE8B028, 0xFF9CC8FF};
+	private static final int PIP_SPENT = 0xFF3A3A40;
+	private static final String ID = "jaymospowers:stamina";
+	private static final int ROW = 4;
 
-	private static int lastSpendable = -1;
-	private static int flash;
+	private static int lastSpendable = -1, lastHeld = -1, flash, hold;
+	private static float alpha;
 
 	private FeathersHud() {
 	}
 
 	public static void init() {
-		HudElementRegistry.attachElementAfter(VanillaHudElements.FOOD_BAR, JaymosPowers.id("feathers"), FeathersHud::render);
-		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
-			if (flash > 0) {
-				flash--;
+		HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, JaymosPowers.id("stamina"), FeathersHud::render);
+		ClientTickEvents.END_CLIENT_TICK.register(FeathersHud::tick);
+	}
+
+	private static int blocks(LocalPlayer player) {
+		Integer blocks = player.getAttached(PassiveBlocks.STATE);
+		return blocks == null ? 0x3FF : blocks;
+	}
+
+	private static void tick(Minecraft minecraft) {
+		LocalPlayer player = minecraft.player;
+		if (player == null) {
+			lastSpendable = lastHeld = -1;
+			alpha = 0.0F;
+			hold = flash = 0;
+			return;
+		}
+		if (minecraft.isPaused()) {
+			return;
+		}
+		flash = Math.max(0, flash - 1);
+		hold = Math.max(0, hold - 1);
+		Feathers.View view = Feathers.view(player);
+		int spendable = view.spendable();
+		if (lastSpendable >= 0 && spendable < lastSpendable) {
+			flash = FLASH_TICKS;
+		}
+		lastSpendable = spendable;
+		int held = view.heat() | view.water() << 5 | view.hunger() << 10 | (view.cold() ? 1 << 16 : 0);
+		if (held != lastHeld) {
+			// (joining with nothing held back isn't news)
+			if (lastHeld >= 0 || held != 0) {
+				hold = Math.max(hold, NOTICE);
 			}
-			LocalPlayer player = minecraft.player;
-			if (player == null) {
-				lastSpendable = -1;
-				return;
-			}
-			int spendable = Feathers.view(player).spendable();
-			if (lastSpendable >= 0 && spendable < lastSpendable) {
-				flash = FLASH_TICKS;
-			}
-			lastSpendable = spendable;
-		});
+			lastHeld = held;
+		}
+		int packed = blocks(player);
+		boolean pip = false;
+		for (int s = 0; s < PassiveBlocks.MAX; s++) {
+			pip |= PassiveBlocks.slot(packed, s) >= 0 && PassiveBlocks.used(packed, s);
+		}
+		if (view.feathers() < view.cap() || view.bonus() < view.bonusCap() || view.strain() > 0 || view.exhausted() || pip) {
+			hold = Math.max(hold, LINGER);
+		}
+		alpha = Mth.clamp(alpha + (hold > 0 ? FADE : -FADE), 0.0F, 1.0F);
 	}
 
 	private static void render(GuiGraphicsExtractor graphics, DeltaTracker delta) {
-		Minecraft minecraft = Minecraft.getInstance();
-		LocalPlayer player = minecraft.player;
+		LocalPlayer player = Minecraft.getInstance().player;
 		if (player == null || player.isCreative() || player.isSpectator()) {
 			return;
 		}
 		Feathers.View view = Feathers.view(player);
-		int right = graphics.guiWidth() / 2 + 91;
-		int y = graphics.guiHeight() - 49;
-		if (player.getVehicle() instanceof LivingEntity mount) {
-			// a mount's hearts take the hunger bar's place, ten to a row
-			int hearts = Mth.ceil(mount.getMaxHealth() / 2.0F);
-			y -= (Math.max(1, Mth.ceil(Math.min(hearts, 30) / 10.0F)) - 1) * 10;
+		int packed = blocks(player), count = 0;
+		for (int s = 0; s < PassiveBlocks.MAX; s++) {
+			count += PassiveBlocks.slot(packed, s) >= 0 ? 1 : 0;
 		}
-		if (player.isEyeInFluid(FluidTags.WATER) || player.getAirSupply() < player.getMaxAirSupply()) {
-			y -= 10;
+		int barW = view.max() * UNIT;
+		int w = barW + 2 + (count == 0 ? 0 : PIPS_GAP + count * (PIP + GAP) - GAP);
+		if (alpha <= 0.01F) {
+			HudZones.rest(HudZones.FOCUS, ID, ROW, w, H + 2);
+			return;
 		}
-		boolean flashing = flash > 0 && flash % 2 == 0;
-		// (defence disciplines) the passive blocks: used ones are the icons just past the cap (their feathers held back),
-		// free ones a faint outline over the top of the row's own feathers
-		Integer blocks = player.getAttached(PassiveBlocks.STATE);
-		int packed = blocks == null ? 0x3FF : blocks;
-		int[] usedKinds = new int[PassiveBlocks.MAX];
-		int[] freeKinds = new int[PassiveBlocks.MAX];
-		int used = 0, free = 0;
+		int[] at = HudZones.place(HudZones.FOCUS, ID, ROW, w, H + 2);
+		if (at == null) {
+			return;
+		}
+		int x = at[0] + 1, y = at[1] + 1, ticks = player.tickCount;
+		if (view.exhausted()) {
+			// out of breath: it trembles
+			x += ticks % 3 - 1;
+		}
+		fill(graphics, x - 1, y - 1, barW + 2, H + 2, HudStyle.PLATE);
+		fill(graphics, x, y, barW, H, HudStyle.TRACK);
+		int color = view.exhausted() ? SPENT : flash > 0 && flash % 2 == 0 ? FLASH
+			: view.shortOfBreath() ? LOW : view.cold() ? FROZEN : FULL;
+		fill(graphics, x, y, view.feathers() * UNIT, H, color);
+		if (view.strain() > 0) {
+			fill(graphics, x, y, Math.min(view.strain(), view.max()) * UNIT, H, STRAIN);
+		}
+		if (view.bonus() > 0) {
+			fill(graphics, x, y, Math.min(view.bonus(), view.max()) * UNIT, 2, BONUS);
+		}
+		// what you can't use, at the end: hunger, water, heat
+		int from = x + view.cap() * UNIT;
+		hunger(graphics, from, y, view.hunger() * UNIT);
+		from += view.hunger() * UNIT;
+		water(graphics, from, y, view.water() * UNIT, ticks);
+		from += view.water() * UNIT;
+		heat(graphics, from, y, view.heat() * UNIT, ticks);
+		if (view.cold()) {
+			frost(graphics, x, y, view.cap() * UNIT);
+		}
+		int px = x + barW + 1 + PIPS_GAP;
 		for (int s = 0; s < PassiveBlocks.MAX; s++) {
 			int kind = PassiveBlocks.slot(packed, s);
 			if (kind < 0) {
 				continue;
 			}
-			if (PassiveBlocks.used(packed, s)) {
-				usedKinds[used++] = kind;
-			} else {
-				freeKinds[free++] = kind;
-			}
-		}
-		int capIcons = view.cap() / 2;
-		for (int i = 0; i < Feathers.MAX / 2; i++) {
-			int x = right - i * 8 - ICON;
-			int at = y;
-			if (view.exhausted()) {
-				// out of breath: the row trembles, as hunger's does
-				at += (player.tickCount * 3 + i * 7) % 3 - 1;
-			}
-			int unit = i * 2;
-			if (unit >= view.cap()) {
-				icon(graphics, x, at, HELD);
-			} else {
-				icon(graphics, x, at, flashing ? FLASH : CONTAINER);
-			}
-			if (unit < view.cap() && view.feathers() > unit) {
-				boolean whole = view.feathers() >= unit + 2;
-				icon(graphics, x, at, view.exhausted() ? (whole ? PALE : PALE_HALF) : (whole ? FULL : HALF));
-			} else if (view.strain() > unit) {
-				icon(graphics, x, at, view.strain() >= unit + 2 ? STRAIN : STRAIN_HALF);
-			}
-			if (view.bonus() > unit) {
-				icon(graphics, x, at, view.bonus() >= unit + 2 ? GOLD : GOLD_HALF);
-			}
-			if (i >= capIcons && i < capIcons + used) {
-				// a block caught a blow: its feather is a shield till a parry or a rest gives it back
-				icon(graphics, x, at, SHIELD + usedKinds[i - capIcons]);
-			} else if (i < capIcons && i >= capIcons - free) {
-				icon(graphics, x, at, SHIELD_FREE + freeKinds[capIcons - 1 - i]);
-			}
+			fill(graphics, px - 1, y - 1, PIP + 2, PIP + 2, HudStyle.PLATE);
+			fill(graphics, px, y, PIP, PIP, PassiveBlocks.used(packed, s) ? PIP_SPENT : PIPS[Math.min(kind, PIPS.length - 1)]);
+			px += PIP + GAP;
 		}
 	}
 
-	private static void icon(GuiGraphicsExtractor graphics, int x, int y, int column) {
-		graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, column * ICON, 0, ICON, ICON, TEX_W, TEX_H);
+	/** Charred black, embers crawling in it and a glow where it burns into what's left. */
+	private static void heat(GuiGraphicsExtractor graphics, int x, int y, int w, int ticks) {
+		if (w <= 0) {
+			return;
+		}
+		fill(graphics, x, y, w, H, CHAR);
+		for (int i = 0; i < w; i += 2) {
+			int roll = (i * 37 + ticks / 5 * 11) % 13;
+			if (roll < 4) {
+				fill(graphics, x + i, y + (i * 5 + roll) % H, 1, 1, roll == 0 ? GLOW : EMBER);
+			}
+		}
+		fill(graphics, x, y, 1, H, ticks / 4 % 2 == 0 ? EMBER : GLOW);
+	}
+
+	/** Deep water, a wave running along it and a bubble rising. */
+	private static void water(GuiGraphicsExtractor graphics, int x, int y, int w, int ticks) {
+		if (w <= 0) {
+			return;
+		}
+		fill(graphics, x, y, w, H, WATER);
+		for (int i = 0; i < w; i++) {
+			fill(graphics, x + i, y + ((i + ticks / 4) / 2 % 2), 1, 1, WAVE);
+		}
+		fill(graphics, x + w / 2, y + H - 1 - ticks / 6 % (H - 1), 1, 1, FROST);
+	}
+
+	/** Gnawed away: dark, with crumbs left in it. */
+	private static void hunger(GuiGraphicsExtractor graphics, int x, int y, int w) {
+		if (w <= 0) {
+			return;
+		}
+		fill(graphics, x, y, w, H, GNAWED);
+		for (int i = 0; i < w; i += 3) {
+			fill(graphics, x + i, y + i / 3 * 2 % H, 1, 1, CRUMB);
+		}
+	}
+
+	/** Rime along the top, icicles hanging from it. */
+	private static void frost(GuiGraphicsExtractor graphics, int x, int y, int w) {
+		for (int i = 0; i < w; i++) {
+			int deep = i % 7 == 2 ? 3 : i % 5 == 0 ? 2 : 1;
+			fill(graphics, x + i, y, 1, deep, FROST);
+		}
+	}
+
+	private static void fill(GuiGraphicsExtractor graphics, int x, int y, int w, int h, int color) {
+		if (w > 0) {
+			graphics.fill(x, y, x + w, y + h, ARGB.multiplyAlpha(color, alpha));
+		}
 	}
 }

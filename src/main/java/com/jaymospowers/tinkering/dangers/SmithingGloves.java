@@ -17,7 +17,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 
 /**
- * (GTNH picks, the forge's dangers) Smithing gloves: thick leather, worn on the wrist ({@link Baubles.Kind#WRIST}, where
+ * (GTNH picks, the forge's dangers) Smithing gloves: thick leather, worn on the hands ({@link Baubles.Kind#HANDS}, where
  * the pack's gloves and claws go). Worn, they take the heat of hot metal, a pot off the fire, a lava bucket or a blaze
  * rod for the hands, as tongs do ({@code HotMetal}), and wear a point for it every
  * {@link com.jaymospowers.tinkering.smithing.HotMetal#TONGS_WEAR_TICKS}. Plain leather, so no bond to make.
@@ -28,7 +28,7 @@ public class SmithingGloves extends BaubleItem {
 	public static Item ITEM;
 
 	public SmithingGloves(Item.Properties properties) {
-		super(properties, Baubles.Kind.WRIST, List.of());
+		super(properties, Baubles.Kind.HANDS, List.of());
 	}
 
 	static void register() {
@@ -41,7 +41,7 @@ public class SmithingGloves extends BaubleItem {
 		return false;
 	}
 
-	/** The gloves this player wears on the wrist (live), or empty. */
+	/** The gloves this player wears on the hands (live), or empty. */
 	public static ItemStack worn(Player player) {
 		return ITEM == null ? ItemStack.EMPTY : Baubles.wornStack(player, ITEM);
 	}

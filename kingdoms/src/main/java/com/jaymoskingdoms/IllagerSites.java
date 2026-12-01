@@ -915,7 +915,8 @@ final class IllagerSites {
 				dress(folk, camp.id(), BANDIT_MUSCLE.contains(path) && i % 2 == 1);
 				level.addFreshEntity(folk);
 				Factions.update(server, camp.id(), f -> f.withHoldings(f.holdings().adjust(Folk.BARBARIAN, 1)));
-				yield folk;
+				// with MCA, a bandit's or smuggler's villager in his place, in his gear and mask
+				yield McaCompat.handOver(level, folk);
 			}
 		};
 	}
@@ -1015,7 +1016,7 @@ final class IllagerSites {
 		return n;
 	}
 
-	private static @Nullable Folk soldier(ServerLevel level, Faction realm, int role, BlockPos at) {
+	private static @Nullable PathfinderMob soldier(ServerLevel level, Faction realm, int role, BlockPos at) {
 		Folk folk = JaymosKingdoms.FOLK.create(level, EntitySpawnReason.STRUCTURE);
 		if (folk == null) {
 			return null;
@@ -1025,7 +1026,8 @@ final class IllagerSites {
 		folk.addTag(GARRISON_TAG);
 		folk.setPersistenceRequired();
 		level.addFreshEntity(folk);
-		return folk;
+		// with MCA, an MCA guard or archer of the realm's blood at the post, the garrison's mark on him
+		return McaCompat.handOver(level, folk);
 	}
 
 	/** The monks (the first a prior; the herbalist's house its herbalist) or the recluse, as MCA villagers of no settlement. */

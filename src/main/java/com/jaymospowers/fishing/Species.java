@@ -9,6 +9,7 @@ import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.Biomes;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -22,7 +23,8 @@ import org.jspecify.annotations.Nullable;
  * top tenth, {@link FishCatch#roll}), fights as hard as {@link #strength}, likes some baits more than others
  * ({@link #likes}, by {@link Tackle.Cat}) and some seasons more than others ({@link #seasons}: spring, summer, autumn,
  * winter; Jaymo's Kitchen's seasons). Ideas from Reel to Fish, Aquaculture, True Fishing and Advanced Fishing (all rights
- * reserved: nothing copied); names, models and textures our own (tools/gen_fishing_species.py).
+ * reserved: nothing copied). Models and textures are our own (tools/gen_fishing_species.py), or for the fish it has, those of
+ * Reel n Creel by EsclovrRivulet (CC BY-SA 4.0, art/reel-n-creel), whose other fish all live here too.
  */
 public enum Species {
 	//         id            water        tMin  tMax  feeds            depth          kgMin  kgMax   str   flags                          school  wt fillet        WORM PLANT MEAT LIVE LURE HEAVY   spring summer autumn winter   milli/kg
@@ -59,7 +61,7 @@ public enum Species {
 	CATSHARK("catshark", Water.SEA, 0.3F, 1.0F, Feeds.NIGHT, Depth.BOTTOM, 0.5F, 2.0F, 0.45F, Species.OURS | Species.SHARKISH, 1, 3, 3, Fillet.WHITE, l(3, 0, 4, 2, 0, 1), s(1, 1, 1, 1), 60),
 	DOGFISH("dogfish", Water.SEA, -0.3F, 0.8F, Feeds.ALWAYS, Depth.BOTTOM, 1.0F, 9.0F, 0.55F, Species.OURS | Species.PREDATOR | Species.SHARKISH, 3, 6, 3, Fillet.WHITE, l(2, 0, 4, 3, 1, 2), s(1, 1, 1, 1), 80),
 	BLUE_SHARK("blue_shark", Water.SEA, 0.5F, 1.5F, Feeds.ALWAYS, Depth.SURFACE, 30.0F, 200.0F, 0.9F, Species.OURS | Species.BIG | Species.PREDATOR | Species.DEEP | Species.SHARKISH, 1, 2, 1, Fillet.NONE, l(0, 0, 3, 4, 0, 3), s(1, 1.3F, 1, 0.6F), 60),
-	HAMMERHEAD("hammerhead", Water.SEA, 0.8F, 2.0F, Feeds.DUSK, Depth.MID, 50.0F, 450.0F, 0.95F, Species.OURS | Species.BIG | Species.PREDATOR | Species.DEEP | Species.SHARKISH, 1, 3, 1, Fillet.NONE, l(0, 0, 3, 4, 0, 3), s(1, 1.2F, 1, 0.7F), 60),
+	HAMMERHEAD("hammerhead", Water.SEA, 0.7F, 2.0F, Feeds.DUSK, Depth.MID, 50.0F, 450.0F, 0.95F, Species.OURS | Species.BIG | Species.PREDATOR | Species.DEEP | Species.SHARKISH | Species.CLIME, 1, 3, 1, Fillet.NONE, l(0, 0, 3, 4, 0, 3), s(1, 1.2F, 1, 0.7F), 60),
 	GREAT_WHITE("great_white", Water.SEA, 0.3F, 1.0F, Feeds.ALWAYS, Depth.MID, 300.0F, 1500.0F, 1.0F, Species.OURS | Species.BIG | Species.PREDATOR | Species.LEGEND | Species.DEEP | Species.SHARKISH, 1, 1, 1, Fillet.NONE, l(0, 0, 4, 4, 0, 3), s(1, 1.2F, 1.1F, 0.8F), 60),
 	// critters: a pot or a net takes them, not a hook
 	SHRIMP("shrimp", Water.SEA, 0.0F, 1.5F, Feeds.ALWAYS, Depth.BOTTOM, 0.01F, 0.05F, 0.1F, Species.OURS | Species.CRITTER, 6, 12, 6, Fillet.SHELL, l(0, 1, 3, 0, 0, 0), s(1, 1.2F, 1, 0.8F), 900),
@@ -74,6 +76,51 @@ public enum Species {
 	ASH_MOLLY("ash_molly", Water.LAVA, 0.0F, 0.0F, Feeds.ALWAYS, Depth.SURFACE, 0.01F, 0.12F, 0.2F, Species.OURS, 4, 8, 8, Fillet.WHITE, l(1, 4, 1, 0, 1, 0), s(1, 1, 1, 1), 1500),
 	CINDER_PUPFISH("cinder_pupfish", Water.LAVA, 0.0F, 0.0F, Feeds.ALWAYS, Depth.SURFACE, 0.005F, 0.04F, 0.15F, Species.OURS, 1, 3, 6, Fillet.WHITE, l(3, 2, 1, 0, 1, 0), s(1, 1, 1, 1), 2500),
 	EMBER_TILAPIA("ember_tilapia", Water.LAVA, 0.0F, 0.0F, Feeds.ALWAYS, Depth.MID, 0.3F, 3.5F, 0.55F, Species.OURS | Species.PREDATOR, 1, 2, 3, Fillet.WHITE, l(1, 4, 2, 2, 3, 0), s(1, 1, 1, 1), 800),
+	// Reel n Creel's fish that we had none of (their waters after its own tables; everything else here is ours)
+	YELLOW_PERCH("yellow_perch", Water.FRESH, 0.0F, 0.6F, Feeds.DAY, Depth.MID, 0.1F, 1.2F, 0.3F, Species.OURS | Species.PREDATOR, 3, 6, 3, Fillet.WHITE, l(4, 0, 1, 2, 3, 0), s(1.0F, 1.0F, 1.0F, 1.0F), 190),
+	WALLEYE("walleye", Water.FRESH, 0.0F, 0.6F, Feeds.DUSK, Depth.BOTTOM, 0.5F, 8.0F, 0.5F, Species.OURS | Species.PREDATOR, 2, 4, 2, Fillet.WHITE, l(3, 0, 1, 3, 4, 0), s(1.2F, 0.9F, 1.2F, 0.9F), 250),
+	SMALLMOUTH_BASS("smallmouth_bass", Water.FRESH, 0.0F, 0.9F, Feeds.DAY, Depth.MID, 0.3F, 4.0F, 0.6F, Species.OURS | Species.PREDATOR | Species.HIGHLAND, 1, 3, 4, Fillet.WHITE, l(3, 0, 1, 3, 4, 0), s(1.2F, 1.2F, 1.0F, 0.4F), 220),
+	LARGEMOUTH_BASS("largemouth_bass", Water.FRESH, 0.5F, 2.0F, Feeds.DAWN_DUSK, Depth.MID, 0.4F, 8.0F, 0.6F, Species.OURS | Species.PREDATOR | Species.LEGEND, 1, 2, 3, Fillet.WHITE, l(3, 0, 1, 3, 4, 0), s(1.3F, 1.2F, 1.0F, 0.3F), 230),
+	WHITE_BASS("white_bass", Water.FRESH, 0.5F, 2.0F, Feeds.DAY, Depth.MID, 0.2F, 2.5F, 0.45F, Species.OURS | Species.PREDATOR, 4, 8, 2, Fillet.WHITE, l(3, 0, 1, 3, 4, 0), s(1.4F, 1.0F, 1.0F, 0.5F), 170),
+	STRIPED_BASS("striped_bass", Water.BOTH, 0.4F, 1.0F, Feeds.DUSK, Depth.MID, 1.0F, 30.0F, 0.75F, Species.OURS | Species.PREDATOR | Species.LEGEND | Species.CLIME | Species.ROOM, 3, 6, 2, Fillet.WHITE, l(2, 0, 2, 4, 4, 2), s(1.3F, 1.0F, 1.2F, 0.5F), 350),
+	YELLOWEYE_ROCKFISH("yelloweye_rockfish", Water.SEA, 0.1F, 0.6F, Feeds.ALWAYS, Depth.BOTTOM, 0.8F, 10.0F, 0.5F, Species.OURS | Species.PREDATOR | Species.CLIME, 1, 3, 2, Fillet.WHITE, l(1, 0, 3, 4, 1, 4), s(1.0F, 1.0F, 1.0F, 1.0F), 300),
+	LINGCOD("lingcod", Water.SEA, 0.1F, 0.6F, Feeds.ALWAYS, Depth.BOTTOM, 2.0F, 35.0F, 0.7F, Species.OURS | Species.PREDATOR | Species.CLIME | Species.ROOM, 1, 1, 2, Fillet.WHITE, l(1, 0, 3, 4, 1, 4), s(1.0F, 1.0F, 1.0F, 1.1F), 260),
+	RAINBOW_TROUT("rainbow_trout", Water.FRESH, -0.5F, 0.6F, Feeds.DAY, Depth.SURFACE, 0.3F, 8.0F, 0.55F, Species.OURS | Species.PREDATOR | Species.HIGHLAND, 2, 4, 4, Fillet.OILY, l(4, 0, 1, 2, 4, 0), s(1.3F, 0.8F, 1.2F, 0.7F), 300),
+	STEELHEAD("steelhead", Water.BOTH, -0.5F, 0.6F, Feeds.DAWN_DUSK, Depth.MID, 1.5F, 15.0F, 0.7F, Species.OURS | Species.PREDATOR | Species.RUNS | Species.CLIME, 2, 4, 2, Fillet.OILY, l(2, 0, 1, 2, 4, 1), s(1.1F, 0.8F, 1.3F, 1.1F), 320),
+	CUTTHROAT_TROUT("cutthroat_trout", Water.FRESH, -1.0F, 0.5F, Feeds.DAY, Depth.SURFACE, 0.3F, 5.0F, 0.5F, Species.OURS | Species.PREDATOR | Species.HIGHLAND, 2, 4, 4, Fillet.OILY, l(4, 0, 1, 2, 4, 0), s(1.3F, 0.9F, 1.2F, 0.6F), 310),
+	BROOK_TROUT("brook_trout", Water.FRESH, -1.0F, 0.4F, Feeds.DAY, Depth.SURFACE, 0.1F, 2.5F, 0.45F, Species.OURS | Species.PREDATOR, 2, 4, 4, Fillet.OILY, l(4, 0, 1, 2, 4, 0), s(1.2F, 0.8F, 1.3F, 0.8F), 320),
+	TIGER_TROUT("tiger_trout", Water.FRESH, -1.0F, 0.5F, Feeds.DAY, Depth.MID, 0.2F, 4.0F, 0.6F, Species.OURS | Species.PREDATOR | Species.HIGHLAND, 1, 1, 1, Fillet.OILY, l(4, 0, 1, 2, 4, 0), s(1.1F, 0.9F, 1.2F, 0.7F), 400),
+	LAKE_TROUT("lake_trout", Water.FRESH, -1.0F, 0.4F, Feeds.DAY, Depth.BOTTOM, 1.0F, 20.0F, 0.6F, Species.OURS | Species.PREDATOR | Species.LEGEND, 1, 2, 2, Fillet.OILY, l(4, 0, 1, 2, 4, 0), s(1.1F, 0.7F, 1.1F, 1.3F), 320),
+	ATLANTIC_SALMON("atlantic_salmon", Water.BOTH, -0.5F, 0.6F, Feeds.DAWN_DUSK, Depth.MID, 2.0F, 20.0F, 0.7F, Species.OURS | Species.PREDATOR | Species.RUNS | Species.LEGEND | Species.CLIME, 2, 5, 2, Fillet.OILY, l(2, 0, 1, 2, 4, 1), s(1.0F, 1.0F, 1.4F, 0.7F), 280),
+	KING_SALMON("king_salmon", Water.BOTH, -0.5F, 0.6F, Feeds.DAWN_DUSK, Depth.MID, 4.0F, 40.0F, 0.8F, Species.OURS | Species.PREDATOR | Species.RUNS | Species.LEGEND | Species.CLIME, 2, 4, 1, Fillet.OILY, l(2, 0, 1, 2, 4, 1), s(1.1F, 1.0F, 1.4F, 0.7F), 320),
+	COHO_SALMON("coho_salmon", Water.BOTH, -0.5F, 0.6F, Feeds.DAWN_DUSK, Depth.MID, 1.5F, 11.0F, 0.65F, Species.OURS | Species.PREDATOR | Species.RUNS | Species.CLIME, 3, 5, 2, Fillet.OILY, l(2, 0, 1, 2, 4, 1), s(1.0F, 1.0F, 1.4F, 0.7F), 260),
+	CHUM_SALMON("chum_salmon", Water.BOTH, -0.5F, 0.6F, Feeds.DAWN_DUSK, Depth.MID, 2.0F, 13.0F, 0.6F, Species.OURS | Species.RUNS | Species.CLIME, 3, 6, 2, Fillet.OILY, l(2, 0, 1, 2, 4, 1), s(1.0F, 1.0F, 1.4F, 0.8F), 180),
+	PINK_SALMON("pink_salmon", Water.BOTH, -0.5F, 0.6F, Feeds.DAWN_DUSK, Depth.MID, 1.0F, 5.0F, 0.5F, Species.OURS | Species.RUNS | Species.CLIME, 4, 8, 2, Fillet.OILY, l(2, 0, 1, 2, 4, 1), s(1.0F, 1.1F, 1.4F, 0.7F), 160),
+	MASU_SALMON("masu_salmon", Water.BOTH, -0.5F, 0.6F, Feeds.DAWN_DUSK, Depth.MID, 0.8F, 5.0F, 0.55F, Species.OURS | Species.PREDATOR | Species.RUNS | Species.CLIME, 2, 5, 2, Fillet.OILY, l(2, 0, 1, 2, 4, 1), s(1.2F, 1.0F, 1.3F, 0.7F), 270),
+	MOUNTAIN_WHITEFISH("mountain_whitefish", Water.FRESH, -1.0F, 0.5F, Feeds.DAY, Depth.BOTTOM, 0.1F, 1.8F, 0.35F, Species.OURS | Species.HIGHLAND, 4, 8, 4, Fillet.WHITE, l(4, 1, 0, 0, 2, 0), s(1.0F, 0.8F, 1.1F, 1.3F), 150),
+	BLUEGILL_SUNFISH("bluegill_sunfish", Water.FRESH, 0.5F, 2.0F, Feeds.DAY, Depth.MID, 0.05F, 1.0F, 0.3F, Species.OURS, 4, 8, 4, Fillet.WHITE, l(4, 1, 1, 0, 2, 0), s(1.3F, 1.2F, 1.0F, 0.4F), 120),
+	ROCK_BASS("rock_bass", Water.FRESH, 0.0F, 0.9F, Feeds.DAY, Depth.BOTTOM, 0.05F, 0.8F, 0.3F, Species.OURS, 2, 4, 3, Fillet.WHITE, l(4, 1, 1, 0, 2, 0), s(1.2F, 1.1F, 1.0F, 0.5F), 130),
+	CRAPPIE("crappie", Water.FRESH, 0.5F, 2.0F, Feeds.DAWN_DUSK, Depth.MID, 0.1F, 1.5F, 0.3F, Species.OURS, 4, 8, 3, Fillet.WHITE, l(4, 1, 1, 0, 2, 0), s(1.4F, 0.9F, 1.0F, 0.8F), 170),
+	MUSKIE("muskie", Water.FRESH, 0.0F, 0.6F, Feeds.DAY, Depth.MID, 3.0F, 30.0F, 0.85F, Species.OURS | Species.PREDATOR | Species.LEGEND | Species.ROOM, 1, 1, 1, Fillet.WHITE, l(0, 0, 2, 4, 4, 1), s(1.0F, 0.8F, 1.5F, 0.8F), 260),
+	BULLHEAD_CATFISH("bullhead_catfish", Water.FRESH, 0.5F, 2.0F, Feeds.NIGHT, Depth.BOTTOM, 0.2F, 2.5F, 0.4F, Species.OURS, 3, 6, 3, Fillet.WHITE, l(3, 1, 4, 2, 0, 0), s(1.0F, 1.3F, 1.0F, 0.4F), 110),
+	CHANNEL_CATFISH("channel_catfish", Water.FRESH, 0.5F, 2.0F, Feeds.NIGHT, Depth.BOTTOM, 1.0F, 20.0F, 0.65F, Species.OURS | Species.PREDATOR | Species.ROOM, 1, 3, 2, Fillet.WHITE, l(3, 1, 4, 2, 0, 0), s(1.0F, 1.4F, 1.0F, 0.3F), 150),
+	WHITE_SUCKER("white_sucker", Water.FRESH, 0.0F, 0.9F, Feeds.ALWAYS, Depth.BOTTOM, 0.4F, 3.0F, 0.35F, Species.OURS | Species.HIGHLAND, 3, 6, 4, Fillet.WHITE, l(4, 2, 0, 0, 0, 0), s(1.4F, 1.0F, 1.0F, 0.5F), 60),
+	SHORTHEAD_REDHORSE("shorthead_redhorse", Water.FRESH, 0.4F, 1.0F, Feeds.DAY, Depth.BOTTOM, 0.4F, 3.0F, 0.4F, Species.OURS, 3, 6, 3, Fillet.WHITE, l(4, 2, 0, 0, 0, 0), s(1.4F, 1.0F, 1.0F, 0.5F), 70),
+	NORTHERN_PIKEMINNOW("northern_pikeminnow", Water.FRESH, 0.0F, 0.6F, Feeds.DAY, Depth.MID, 0.4F, 5.0F, 0.45F, Species.OURS | Species.PREDATOR, 2, 5, 2, Fillet.WHITE, l(3, 0, 1, 3, 4, 0), s(1.0F, 1.2F, 1.0F, 0.6F), 80),
+	CREEK_CHUB("creek_chub", Water.FRESH, 0.0F, 0.9F, Feeds.DAY, Depth.MID, 0.02F, 0.3F, 0.2F, Species.OURS, 4, 8, 3, Fillet.WHITE, l(4, 1, 1, 0, 2, 0), s(1.2F, 1.1F, 1.0F, 0.6F), 60),
+	LONGNOSE_DACE("longnose_dace", Water.FRESH, -1.0F, 0.4F, Feeds.NIGHT, Depth.BOTTOM, 0.01F, 0.05F, 0.15F, Species.OURS, 4, 8, 4, Fillet.WHITE, l(4, 1, 1, 0, 2, 0), s(1.2F, 1.1F, 1.0F, 0.7F), 300),
+	AMERICAN_SHAD("american_shad", Water.BOTH, 0.4F, 1.0F, Feeds.DAY, Depth.SURFACE, 0.5F, 4.0F, 0.5F, Species.OURS | Species.CLIME, 5, 10, 2, Fillet.OILY, l(2, 1, 0, 0, 2, 0), s(1.6F, 1.0F, 0.8F, 0.4F), 180),
+	THREADFIN_SHAD("threadfin_shad", Water.FRESH, 0.5F, 2.0F, Feeds.ALWAYS, Depth.SURFACE, 0.01F, 0.1F, 0.15F, Species.OURS, 8, 14, 3, Fillet.OILY, l(2, 1, 0, 0, 2, 0), s(1.2F, 1.2F, 1.0F, 0.3F), 250),
+	GOLDEYE("goldeye", Water.FRESH, 0.0F, 0.6F, Feeds.NIGHT, Depth.SURFACE, 0.3F, 1.6F, 0.4F, Species.OURS, 3, 6, 3, Fillet.OILY, l(2, 1, 0, 0, 2, 0), s(1.1F, 1.2F, 1.0F, 0.5F), 200),
+	CAPELIN("capelin", Water.SEA, -0.6F, 0.4F, Feeds.ALWAYS, Depth.MID, 0.01F, 0.06F, 0.15F, Species.OURS | Species.CLIME, 8, 14, 5, Fillet.OILY, l(2, 1, 0, 0, 2, 0), s(1.4F, 1.2F, 0.8F, 0.7F), 300),
+	WHITE_STURGEON("white_sturgeon", Water.BOTH, 0.1F, 0.8F, Feeds.NIGHT, Depth.BOTTOM, 20.0F, 300.0F, 0.95F, Species.OURS | Species.BIG | Species.LEGEND | Species.CLIME | Species.ROOM, 1, 1, 1, Fillet.WHITE, l(4, 0, 4, 1, 0, 0), s(1.2F, 1.1F, 1.0F, 0.6F), 400),
+	MAHI_MAHI("mahi_mahi", Water.SEA, 0.5F, 2.0F, Feeds.DAY, Depth.SURFACE, 3.0F, 30.0F, 0.85F, Species.OURS | Species.PREDATOR | Species.DEEP | Species.CLIME | Species.ROOM, 2, 5, 2, Fillet.WHITE, l(0, 0, 1, 4, 2, 4), s(1.0F, 1.4F, 1.0F, 0.6F), 380),
+	BLUEFIN_TUNA("bluefin_tuna", Water.SEA, -0.5F, 0.6F, Feeds.DAY, Depth.MID, 50.0F, 450.0F, 1.0F, Species.OURS | Species.BIG | Species.PREDATOR | Species.DEEP | Species.LEGEND | Species.CLIME | Species.ROOM, 2, 4, 1, Fillet.OILY, l(0, 0, 1, 4, 2, 4), s(1.0F, 1.3F, 1.2F, 0.8F), 600),
+	YELLOWFIN_TUNA("yellowfin_tuna", Water.SEA, 0.5F, 2.0F, Feeds.DAY, Depth.SURFACE, 20.0F, 180.0F, 0.95F, Species.OURS | Species.BIG | Species.PREDATOR | Species.DEEP | Species.CLIME | Species.ROOM, 2, 5, 1, Fillet.OILY, l(0, 0, 1, 4, 2, 4), s(1.0F, 1.3F, 1.0F, 0.8F), 500),
+	SAILFISH("sailfish", Water.SEA, 0.7F, 2.0F, Feeds.DAY, Depth.SURFACE, 20.0F, 100.0F, 0.95F, Species.OURS | Species.BIG | Species.PREDATOR | Species.DEEP | Species.LEGEND | Species.CLIME | Species.ROOM, 1, 3, 1, Fillet.OILY, l(0, 0, 1, 4, 2, 4), s(1.0F, 1.3F, 1.0F, 0.7F), 300),
+	TARPON("tarpon", Water.BOTH, 0.75F, 2.0F, Feeds.DUSK, Depth.SURFACE, 20.0F, 120.0F, 0.95F, Species.OURS | Species.BIG | Species.PREDATOR | Species.LEGEND | Species.CLIME | Species.ROOM, 1, 3, 1, Fillet.WHITE, l(2, 0, 2, 4, 4, 2), s(1.1F, 1.4F, 1.0F, 0.4F), 90),
+	BARRACUDA("barracuda", Water.SEA, 0.7F, 2.0F, Feeds.DAY, Depth.SURFACE, 2.0F, 40.0F, 0.8F, Species.OURS | Species.PREDATOR | Species.CLIME | Species.ROOM, 1, 3, 2, Fillet.WHITE, l(0, 0, 2, 4, 4, 1), s(1.0F, 1.2F, 1.0F, 0.8F), 150),
+	ALLIGATOR_GAR("alligator_gar", Water.FRESH, 0.5F, 2.0F, Feeds.ALWAYS, Depth.SURFACE, 15.0F, 140.0F, 0.9F, Species.OURS | Species.BIG | Species.PREDATOR | Species.LEGEND | Species.ROOM, 1, 1, 1, Fillet.WHITE, l(3, 1, 4, 2, 0, 0), s(1.1F, 1.4F, 1.0F, 0.3F), 140),
 	// any other mod's fish we have no species for (True Fishing's idea: their fish count too)
 	OTHER("other", Water.BOTH, -2.0F, 3.0F, Feeds.ALWAYS, Depth.MID, 0.3F, 3.0F, 0.45F, 0, 0, 0, 0, Fillet.NONE, l(2, 2, 2, 1, 2, 0), s(1, 1, 1, 1), 80);
 
@@ -85,7 +132,7 @@ public enum Species {
 	public static final int OURS = 4;
 	/** Each water's legendary giant may be one of these ({@link FishLegends}). */
 	public static final int LEGEND = 8;
-	/** Only in deep oceans. */
+	/** Only in deep oceans (and, for one that keeps to a warmth of sea, the warm ocean: the game has no deep one). */
 	public static final int DEEP = 16;
 	/** Taken by a crab pot or a landing net, not a hook. */
 	public static final int CRITTER = 32;
@@ -93,6 +140,15 @@ public enum Species {
 	public static final int WALKER = 64;
 	/** A shark: cut up on the shore if big, and the jaw kept as a trophy. */
 	public static final int SHARKISH = 128;
+
+	/** A fish of high water: {@link FishSpecies#HIGH_WATER} blocks over the sea's level, or in or near the mountains and hills. */
+	public static final int HIGHLAND = 256;
+	/** A big body: only where the water is deep and wide enough to swim in. */
+	public static final int ROOM = 512;
+	/** One of the salmon: up the rivers in autumn ({@link SalmonRun}). */
+	public static final int RUNS = 1024;
+	/** Keeps to a warmth of sea ({@link #warmth}): every vanilla ocean but the frozen has the same base temperature. */
+	public static final int CLIME = 2048;
 
 	/** Where it lives. */
 	public enum Water { FRESH, SEA, BOTH, CAVE, LAVA }
@@ -210,6 +266,18 @@ public enum Species {
 		return (flags & SHARKISH) != 0;
 	}
 
+	public boolean highland() {
+		return (flags & HIGHLAND) != 0;
+	}
+
+	public boolean room() {
+		return (flags & ROOM) != 0;
+	}
+
+	public boolean runs() {
+		return (flags & RUNS) != 0;
+	}
+
 	/** It lives in lava (a lake in the Nether), and can only be fished with a heat-proof rod ({@link LavaFishing}). */
 	public boolean lava() {
 		return water == Water.LAVA;
@@ -251,6 +319,23 @@ public enum Species {
 		return biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_BEACH) || biome.is(BiomeTags.IS_DEEP_OCEAN);
 	}
 
+	/** How warm a biome's water is: an ocean's by its name, any other's the biome's base temperature. */
+	static float warmth(Holder<Biome> biome) {
+		if (biome.is(Biomes.WARM_OCEAN)) {
+			return 0.95F;
+		}
+		if (biome.is(Biomes.LUKEWARM_OCEAN) || biome.is(Biomes.DEEP_LUKEWARM_OCEAN)) {
+			return 0.75F;
+		}
+		if (biome.is(Biomes.COLD_OCEAN) || biome.is(Biomes.DEEP_COLD_OCEAN)) {
+			return 0.2F;
+		}
+		if (biome.is(Biomes.FROZEN_OCEAN) || biome.is(Biomes.DEEP_FROZEN_OCEAN)) {
+			return -0.3F;
+		}
+		return biome.value().getBaseTemperature();
+	}
+
 	/** It could live in this biome's water. */
 	public boolean livesIn(Holder<Biome> biome) {
 		boolean sea = sea(biome);
@@ -260,10 +345,10 @@ public enum Species {
 		if (water == Water.SEA && !sea || (water == Water.FRESH || water == Water.CAVE) && sea) {
 			return false;
 		}
-		if (deep() && !biome.is(BiomeTags.IS_DEEP_OCEAN)) {
+		if (deep() && !biome.is(BiomeTags.IS_DEEP_OCEAN) && !((flags & CLIME) != 0 && biome.is(Biomes.WARM_OCEAN))) {
 			return false;
 		}
-		float t = biome.value().getBaseTemperature();
+		float t = (flags & CLIME) != 0 ? warmth(biome) : biome.value().getBaseTemperature();
 		return t >= tMin && t <= tMax;
 	}
 
@@ -313,6 +398,14 @@ public enum Species {
 			case HAMMERHEAD -> 300; case GREAT_WHITE -> 400; case SHRIMP -> 6; case CRAYFISH -> 12; case CRAB -> 15; case LOBSTER -> 40;
 			case JELLYFISH -> 25; case OTHER -> 40; case CAVEFISH -> 8; case OLM -> 25; case ASH_MOLLY -> 6; case CINDER_PUPFISH -> 4;
 			case EMBER_TILAPIA -> 25;
+			case YELLOW_PERCH -> 22; case WALLEYE -> 55; case SMALLMOUTH_BASS -> 38; case LARGEMOUTH_BASS -> 42; case WHITE_BASS -> 32; case STRIPED_BASS -> 80;
+			case YELLOWEYE_ROCKFISH -> 55; case LINGCOD -> 85; case RAINBOW_TROUT -> 42; case STEELHEAD -> 75; case CUTTHROAT_TROUT -> 38; case BROOK_TROUT -> 28;
+			case TIGER_TROUT -> 36; case LAKE_TROUT -> 65; case ATLANTIC_SALMON -> 80; case KING_SALMON -> 95; case COHO_SALMON -> 65; case CHUM_SALMON -> 70;
+			case PINK_SALMON -> 50; case MASU_SALMON -> 50; case MOUNTAIN_WHITEFISH -> 30; case BLUEGILL_SUNFISH -> 18; case ROCK_BASS -> 16; case CRAPPIE -> 26;
+			case MUSKIE -> 105; case BULLHEAD_CATFISH -> 26; case CHANNEL_CATFISH -> 65; case WHITE_SUCKER -> 40; case SHORTHEAD_REDHORSE -> 42; case NORTHERN_PIKEMINNOW -> 40;
+			case CREEK_CHUB -> 15; case LONGNOSE_DACE -> 9; case AMERICAN_SHAD -> 48; case THREADFIN_SHAD -> 11; case GOLDEYE -> 36; case CAPELIN -> 16;
+			case WHITE_STURGEON -> 220; case MAHI_MAHI -> 105; case BLUEFIN_TUNA -> 230; case YELLOWFIN_TUNA -> 150; case SAILFISH -> 240; case TARPON -> 170;
+			case BARRACUDA -> 110; case ALLIGATOR_GAR -> 190;
 		};
 		return Math.max(1, Math.round(usualCm * (float) Math.cbrt(kg / usualKg())));
 	}

@@ -18,6 +18,35 @@ public final class KitchenCompat {
 	private KitchenCompat() {
 	}
 
+	private static java.lang.invoke.@Nullable MethodHandle livingGuts;
+	private static boolean livingGutsLooked;
+
+	/**
+	 * Kitchen's {@code Gibs.livingGuts}: guts spilled from a living body cut through the trunk, toward {@code away}, seen only
+	 * by players on the Brutal gore preset (gore 5). Nothing without Kitchen, or with one too old to know it.
+	 */
+	public static void livingGuts(net.minecraft.world.entity.LivingEntity body, net.minecraft.world.phys.Vec3 away) {
+		if (!LOADED) {
+			return;
+		}
+		if (!livingGutsLooked) {
+			livingGutsLooked = true;
+			try {
+				livingGuts = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymoskitchen.corpse.Gibs"), "livingGuts",
+					java.lang.invoke.MethodType.methodType(void.class, net.minecraft.world.entity.LivingEntity.class, net.minecraft.world.phys.Vec3.class));
+			} catch (ReflectiveOperationException | LinkageError e) {
+				livingGuts = null;
+			}
+		}
+		if (livingGuts != null) {
+			try {
+				livingGuts.invoke(body, away);
+			} catch (Throwable e) {
+				livingGuts = null;
+			}
+		}
+	}
+
 	/** Kitchen's {@code Gnawing.feed}: what a mob eating at a body is doing, so it's drawn down over it ({@code GnawPose}). */
 	private static java.lang.invoke.@Nullable MethodHandle gnawFeed;
 	private static boolean gnawLooked;
@@ -736,6 +765,21 @@ public final class KitchenCompat {
 	}
 
 	/**
+	 * Kitchen's {@code Corpses.addNoCorpseZone}: whoever {@code where} says yes to leaves no corpse when they die (their
+	 * items drop loose). Nothing without Kitchen, or with one too old to have it.
+	 */
+	public static void noCorpseWhere(java.util.function.Predicate<Entity> where) {
+		if (!LOADED) {
+			return;
+		}
+		try {
+			Class.forName("com.jaymoskitchen.corpse.Corpses").getMethod("addNoCorpseZone", java.util.function.Predicate.class).invoke(null, where);
+		} catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+			// (an older Kitchen: a vaporized body leaves its corpse after all)
+		}
+	}
+
+	/**
 	 * Floors {@code mob} into Kitchen's limp ragdoll, toppled away from {@code from} (a takedown). Reached by reflection, as
 	 * this build may compile against a Kitchen without it; false if Kitchen isn't here, is older, or the mob can't go limp.
 	 */
@@ -747,6 +791,91 @@ public final class KitchenCompat {
 			return (Boolean) Class.forName("com.jaymoskitchen.ragdoll.MobRagdolls")
 				.getMethod("floor", net.minecraft.world.entity.Mob.class, net.minecraft.world.phys.Vec3.class).invoke(null, mob, from);
 		} catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+			return false;
+		}
+	}
+
+	private static java.lang.reflect.@Nullable Method mobThrown, mobLimp;
+	private static boolean mobLooked;
+
+	private static void lookMob() {
+		if (mobLooked) {
+			return;
+		}
+		mobLooked = true;
+		try {
+			Class<?> ragdolls = Class.forName("com.jaymoskitchen.ragdoll.MobRagdolls");
+			mobThrown = ragdolls.getMethod("thrown", net.minecraft.world.entity.Mob.class, double.class, double.class, double.class);
+			mobLimp = ragdolls.getMethod("isLimp", Entity.class);
+		} catch (ReflectiveOperationException | LinkageError e) {
+			// a Kitchen without mob ragdolls, or without the air combo's throw
+			mobThrown = null;
+			mobLimp = null;
+		}
+	}
+
+	/**
+	 * The air combo's throw (AirCombo): {@code mob} goes limp into Kitchen's ragdoll (or already is) and its body is
+	 * thrown at this speed (b/t), not cut down as a blow's knockback is. False when it can't go limp (a boss, in water,
+	 * just up again, no such Kitchen): then nothing was done.
+	 */
+	public static boolean throwLimp(net.minecraft.world.entity.Mob mob, double vx, double vy, double vz) {
+		if (!LOADED) {
+			return false;
+		}
+		lookMob();
+		if (mobThrown == null) {
+			return false;
+		}
+		try {
+			return Boolean.TRUE.equals(mobThrown.invoke(null, mob, vx, vy, vz));
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return false;
+		}
+	}
+
+	private static java.lang.reflect.@Nullable Method mobKnockedBack;
+	private static boolean knockedBackLooked;
+
+	/**
+	 * A blow's knockback that floors: as {@link #throwLimp}, even a mob only just up again (Kitchen's
+	 * {@code MobRagdolls.knockedBack}; with a Kitchen too old to have it, {@link #throwLimp}).
+	 */
+	public static boolean knockBackLimp(net.minecraft.world.entity.Mob mob, double vx, double vy, double vz) {
+		if (!LOADED) {
+			return false;
+		}
+		if (!knockedBackLooked) {
+			knockedBackLooked = true;
+			try {
+				mobKnockedBack = Class.forName("com.jaymoskitchen.ragdoll.MobRagdolls")
+					.getMethod("knockedBack", net.minecraft.world.entity.Mob.class, double.class, double.class, double.class);
+			} catch (ReflectiveOperationException | LinkageError e) {
+				mobKnockedBack = null;
+			}
+		}
+		if (mobKnockedBack == null) {
+			return throwLimp(mob, vx, vy, vz);
+		}
+		try {
+			return Boolean.TRUE.equals(mobKnockedBack.invoke(null, mob, vx, vy, vz));
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return false;
+		}
+	}
+
+	/** Whether {@code entity} is a mob lying limp in Kitchen's ragdoll (its body, not its own walking, moves it). */
+	public static boolean limpMob(Entity entity) {
+		if (!LOADED || !(entity instanceof net.minecraft.world.entity.Mob)) {
+			return false;
+		}
+		lookMob();
+		if (mobLimp == null) {
+			return false;
+		}
+		try {
+			return Boolean.TRUE.equals(mobLimp.invoke(null, entity));
+		} catch (ReflectiveOperationException | RuntimeException e) {
 			return false;
 		}
 	}

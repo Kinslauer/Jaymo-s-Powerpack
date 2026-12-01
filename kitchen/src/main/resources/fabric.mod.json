@@ -28,6 +28,10 @@
 		{
 			"config": "jaymoskitchen.mca.client.mixins.json",
 			"environment": "client"
+		},
+		{
+			"config": "jaymoskitchen.alexsmobs.client.mixins.json",
+			"environment": "client"
 		}
 	],
 	"depends": {

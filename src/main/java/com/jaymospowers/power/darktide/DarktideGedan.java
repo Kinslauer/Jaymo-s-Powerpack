@@ -42,17 +42,47 @@ final class DarktideGedan {
 	private DarktideGedan() {
 	}
 
+	/** X let go within this many ticks is a tap, which draws the blade of dark water or lets it go. */
+	static final int TAP_TICKS = 5;
+
+	/**
+	 * A tap of X (Andy, 2026-11-30: "F summons the blade, that should be remapped"): with both hands empty the blade of dark
+	 * water forms; with it out, it runs back to water. From the start, whatever is unlocked.
+	 */
+	private static void blade(ServerPlayer player, DarktideLive live) {
+		if (DarktideStatus.stunned(player)) {
+			return;
+		}
+		if (DarktideBlade.is(player.getMainHandItem())) {
+			DarktideBlade.dismiss(player, true);
+		} else if (!DarktideBlade.draw(player, live)) {
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.darktide.hands_full").withStyle(ChatFormatting.GRAY));
+		}
+	}
+
+	/** X down: a tap is the blade ({@link #blade}), a hold the stance ({@link #stand}). */
 	static void key(ServerPlayer player, boolean down) {
 		DarktideLive live = DarktidePower.live(player);
 		if (!down) {
+			if (live.skillDown >= 0L) {
+				// let go sooner: a tap
+				live.skillDown = -1L;
+				blade(player, live);
+				return;
+			}
 			if (live.gedan != null && live.gedan.released < 0) {
 				release(player, live);
 			}
 			return;
 		}
-		if (live.gedan != null) {
-			return;
+		if (live.gedan == null) {
+			// held or tapped: decided when it's let go, or by tick once it's been down long enough
+			live.skillDown = player.level().getGameTime();
 		}
+	}
+
+	/** X still down after {@link #TAP_TICKS}: the stance. */
+	private static void stand(ServerPlayer player, DarktideLive live) {
 		if (Mastery.unlocked(player) < Mastery.ALL) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.locked").withStyle(ChatFormatting.GRAY));
 			return;
@@ -140,6 +170,10 @@ final class DarktideGedan {
 	}
 
 	static void tick(ServerPlayer player, DarktideLive live) {
+		if (live.skillDown >= 0L && player.level().getGameTime() - live.skillDown >= TAP_TICKS) {
+			live.skillDown = -1L;
+			stand(player, live);
+		}
 		DarktideLive.Gedan gedan = live.gedan;
 		if (gedan == null) {
 			return;
@@ -220,6 +254,9 @@ final class DarktideGedan {
 	/** Ends the stance (or the slashes, bringing you back) without striking. */
 	static void cancel(ServerPlayer player) {
 		DarktideLive live = DarktidePower.liveIfAny(player);
+		if (live != null) {
+			live.skillDown = -1L;
+		}
 		if (live != null && live.gedan != null) {
 			end(player, live);
 		}

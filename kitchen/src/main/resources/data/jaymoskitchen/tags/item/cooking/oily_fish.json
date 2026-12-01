@@ -5,6 +5,106 @@
     {
       "id": "jaymospowers:tuna_steak",
       "required": false
+    },
+    {
+      "id": "jaymospowers:eel",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:trout",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:char",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:mackerel",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:herring",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:swordfish",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:rainbow_trout",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:steelhead",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:cutthroat_trout",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:brook_trout",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:tiger_trout",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:lake_trout",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:atlantic_salmon",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:king_salmon",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:coho_salmon",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:chum_salmon",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:pink_salmon",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:masu_salmon",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:american_shad",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:threadfin_shad",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:goldeye",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:capelin",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:bluefin_tuna",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:yellowfin_tuna",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:sailfish",
+      "required": false
     }
   ]
 }

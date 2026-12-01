@@ -25,10 +25,10 @@ import net.minecraft.world.entity.player.Player;
 
 /**
  * (0.20.26) What one left for dead carries for the rest of that life ({@link Mortality}, Jungxvv: "permanent character injuries
- * that forever hinder your gameplay"). Nothing cures a scar (but a symbiote cords a lost eye back: {@link #remove}); a new life ({@link Mortality#endLife}) starts without them.
+ * that forever hinder your gameplay"). Nothing cures a scar (but a symbiote cords a lost eye back, {@link #remove}, and drowned lungs can be made whole, {@link #breathe}); a new life ({@link Mortality#endLife}) starts without them.
  * <ul>
  * <li><b>Burns</b> (fire): the skin is thin and tight, so blows and cuts go deeper: less armour and toughness.</li>
- * <li><b>Weak lungs</b> (drowned): {@link #LUNG_FEATHERS} half-feathers of stamina held back for good.</li>
+ * <li><b>Weak lungs</b> (drowned): {@link #LUNG_FEATHERS} stamina held back, till they are made whole ({@link #breathe}).</li>
  * <li><b>Frostbite</b> (frozen): stiff fingers, slower swings and digging.</li>
  * <li><b>Lightning scars</b>, <b>wasting</b> (starved): less most health.</li>
  * <li><b>Crushed ribs</b> (anything else the world did: walls, cactus, crowding): a slower step.</li>
@@ -65,7 +65,7 @@ public final class Scars {
 
 	static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(Scars::tick);
-		Feathers.addPenalty(player -> has(player, Kind.WEAK_LUNGS) ? LUNG_FEATHERS : 0);
+		Feathers.addPenalty(Feathers.WATER, player -> has(player, Kind.WEAK_LUNGS) ? LUNG_FEATHERS : 0);
 	}
 
 	public static List<String> of(Player player) {
@@ -90,8 +90,8 @@ public final class Scars {
 	}
 
 	/**
-	 * {@code kind} is gone after all, quietly. Only a lost eye has ever been taken back, by a symbiote that cords it
-	 * whole again (WebSymbioteMend); every other scar stays for life.
+	 * {@code kind} is gone after all, quietly. Only a lost eye, which a symbiote cords whole again
+	 * (WebSymbioteMend), and drowned lungs ({@link #breathe}) are ever taken back; every other scar stays for life.
 	 */
 	public static void remove(ServerPlayer player, Kind kind) {
 		if (!has(player, kind)) {
@@ -107,7 +107,44 @@ public final class Scars {
 		apply(player);
 	}
 
+	/** Seconds on end under water, the Deep Breath working, that make drowned lungs whole. */
+	public static final int BREATHE_SECONDS = 30;
+	/** By player: seconds of it so far, and the game time of the last. */
+	private static final java.util.Map<java.util.UUID, long[]> BREATHING = new java.util.HashMap<>();
+
+	/**
+	 * The cure for drowned lungs (Andy, 2026-11-30: "Yes, add a cure"): the hunters' Draught of the Deep Breath, and
+	 * {@link #BREATHE_SECONDS} on end under the water that did it. Called each second the draught works on someone under
+	 * water ({@code alchemy.hunter.Draughts}). Not while water still sits in them ({@link Afflictions.Kind#WET_LUNGS}): a
+	 * healer draws that out first.
+	 */
+	public static void breathe(ServerPlayer player) {
+		if (!has(player, Kind.WEAK_LUNGS)) {
+			return;
+		}
+		if (Afflictions.has(player, Afflictions.Kind.WET_LUNGS)) {
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.scar.weak_lungs.wet").withStyle(ChatFormatting.DARK_AQUA));
+			return;
+		}
+		long now = player.level().getGameTime();
+		long[] s = BREATHING.computeIfAbsent(player.getUUID(), id -> new long[2]);
+		s[0] = now - s[1] <= 30L ? s[0] + 1 : 1;
+		s[1] = now;
+		if (s[0] < BREATHE_SECONDS) {
+			if (s[0] % 10 == 1) {
+				player.sendOverlayMessage(Component.translatable("message.jaymospowers.scar.weak_lungs.easing").withStyle(ChatFormatting.AQUA));
+			}
+			return;
+		}
+		BREATHING.remove(player.getUUID());
+		remove(player, Kind.WEAK_LUNGS);
+		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), net.minecraft.sounds.SoundEvents.PLAYER_BREATH,
+			net.minecraft.sounds.SoundSource.PLAYERS, 1.0F, 0.8F);
+		player.sendOverlayMessage(Component.translatable("message.jaymospowers.scar.weak_lungs.cured").withStyle(ChatFormatting.AQUA));
+	}
+
 	static void clear(ServerPlayer player) {
+		BREATHING.remove(player.getUUID());
 		player.removeAttached(SCARS);
 		apply(player);
 	}

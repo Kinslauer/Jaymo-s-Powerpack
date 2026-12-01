@@ -99,8 +99,6 @@ public final class DarktideGuard {
 			|| DarktideStatus.stunned(player) || live.gedan != null) {
 			return;
 		}
-		// both hands empty: a blade of dark water forms in them, and the guard is a katana's
-		DarktideBlade.draw(player, live);
 		live.guarding = true;
 		live.guardStart = now;
 		player.setAttached(DarktideState.GUARD, now);
@@ -214,6 +212,11 @@ public final class DarktideGuard {
 			live.flow -= cost;
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SHIELD_BLOCK.value(), SoundSource.PLAYERS, 0.8F, 1.2F);
 			level.sendParticles(MagicFx.mote(DarktideLooks.PALE, 0.9F), player.getX(), player.getY() + 1.2, player.getZ(), 10, 0.3, 0.3, 0.3, 0.1);
+			if (melee && player.getMainHandItem().has(net.minecraft.core.component.DataComponents.WEAPON)) {
+				// a weapon took it: sparks or chips off it
+				com.jaymospowers.combat.ClashFx.met(level, player, player.getMainHandItem(), (LivingEntity) direct, source.getSourcePosition(),
+					com.jaymospowers.combat.ClashFx.BLOCK_SPARKS, com.jaymospowers.combat.ClashFx.BLOCK_SCALE, 2);
+			}
 			return damage * share;
 		}
 		// this hit empties Flow: what Flow could pay for is blocked, the rest goes through, and the guard breaks
@@ -269,8 +272,9 @@ public final class DarktideGuard {
 		if (player.getMainHandItem().has(net.minecraft.core.component.DataComponents.WEAPON)) {
 			// a blade turned the blow: sparks off it
 			com.jaymospowers.combat.ClashFx.met(level, player, player.getMainHandItem(), attacker, null, com.jaymospowers.combat.ClashFx.PARRY_SPARKS,
-				com.jaymospowers.combat.ClashFx.PARRY_SCALE, 0);
+				com.jaymospowers.combat.ClashFx.PARRY_SCALE, 3);
 		}
+		com.jaymospowers.combat.ParryImpact.felt(player, player.getMainHandItem(), attacker, attacker == null ? null : attacker.getEyePosition(), false);
 		// any parry is a step toward the Abyssal Tide: fists and knives too
 		DarktidePower.countParry(player);
 		if (attacker == null || !attacker.isAlive()) {

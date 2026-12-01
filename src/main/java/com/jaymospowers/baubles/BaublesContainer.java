@@ -18,10 +18,47 @@ final class BaublesContainer extends SimpleContainer {
 		}
 	}
 
+	// The hands' slot is a view of HandPlace, never this container's own list.
+
+	@Override
+	public ItemStack getItem(int slot) {
+		return slot == HandPlace.SLOT ? HandPlace.get(this.player) : super.getItem(slot);
+	}
+
+	@Override
+	public ItemStack removeItem(int slot, int count) {
+		return slot == HandPlace.SLOT ? count <= 0 ? ItemStack.EMPTY : this.removeItemNoUpdate(slot) : super.removeItem(slot, count);
+	}
+
+	@Override
+	public ItemStack removeItemNoUpdate(int slot) {
+		if (slot != HandPlace.SLOT) {
+			return super.removeItemNoUpdate(slot);
+		}
+		ItemStack stack = HandPlace.get(this.player).copy();
+		HandPlace.set(this.player, ItemStack.EMPTY);
+		return stack;
+	}
+
+	@Override
+	public void setItem(int slot, ItemStack stack) {
+		if (slot == HandPlace.SLOT) {
+			HandPlace.set(this.player, stack);
+		} else {
+			super.setItem(slot, stack);
+		}
+	}
+
+	private void save() {
+		java.util.List<ItemStack> worn = new java.util.ArrayList<>(this.getItems());
+		worn.set(HandPlace.SLOT, Baubles.worn(this.player).get(HandPlace.SLOT));
+		Baubles.setWorn(this.player, worn);
+	}
+
 	@Override
 	public void setChanged() {
 		super.setChanged();
-		Baubles.setWorn(this.player, this.getItems());
+		save();
 	}
 
 	@Override
@@ -42,6 +79,6 @@ final class BaublesContainer extends SimpleContainer {
 	@Override
 	public void stopOpen(ContainerUser user) {
 		super.stopOpen(user);
-		Baubles.setWorn(this.player, this.getItems());
+		save();
 	}
 }

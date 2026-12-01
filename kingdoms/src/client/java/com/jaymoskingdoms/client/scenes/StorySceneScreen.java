@@ -19,9 +19,10 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The talk of a story scene ({@link StorySceneClient}), over the film: whoever you meet speaks in the box low on the left, a
- * few letters a tick; your answers come up on the right once they've finished. A line with nothing to answer goes on by
- * itself once it's been read (or with a click or Space). Your reply is said in the box under your own name, shot side-on,
- * before their answer comes.
+ * few letters a tick; your answers come up on the right once they've finished. (Andy, 2026-11-28) A click or Space while
+ * a line types puts the rest of it out at once; a line with nothing to answer then stays, with "Click to continue" under
+ * it, until a click or Space goes on. Nothing goes on by itself. Your reply is said in the box under your own name, shot
+ * side-on, and waits for its click in the same way before their answer comes.
  * <ul>
  * <li><b>A question</b> sits in the middle on its own, with a yes and a no: click one, press Y or N, or with the microphone
  * on say it ("yes", "I will" / "no", "I won't").</li>
@@ -35,11 +36,10 @@ import org.jspecify.annotations.Nullable;
 public final class StorySceneScreen extends Screen {
 	/** Who {@link VoiceEars} listens for while a question or a rite is up. */
 	static final String EARS = "story_scene";
-	/** Letters a tick; how long a line stays once it's all out before it goes on by itself (ticks). */
-	static final float CHARS_PER_TICK = 1.5F;
-	static final int READ_TICKS = 50;
-	/** How long your own reply is on before their answer (ticks); a rite's line held in (ticks); the last line's stay (ticks). */
-	static final int YOUR_HOLD = 35, RITE_HOLD = 40, LAST_HOLD = 100;
+	/** Letters a tick. */
+	static final float CHARS_PER_TICK = com.jaymoskingdoms.client.TypedLine.CHARS_PER_TICK;
+	/** A rite's line held in (ticks). */
+	static final int RITE_HOLD = 40;
 	/** The box: margin, width, padding, gap above the lower bar (GUI pixels); reply buttons' width. */
 	static final int MARGIN = 10, BOX_W = 220, PAD = 6, GAP = 8, REPLY_W = 170;
 	static final int BOX_FILL = 0xC0100010, BORDER_TOP = 0x905000FF, BORDER_BOTTOM = 0x9028007F, YOUR_NAME = 0xFFB0C8FF;
@@ -50,7 +50,9 @@ public final class StorySceneScreen extends Screen {
 	boolean closing;
 	private @Nullable Shot beat, queued;
 	private @Nullable Component mine;
-	private int ticks, mineUntil, lineAge;
+	private int ticks, lineAge;
+	/** Your reply has been clicked on: their answer shows as soon as it's in. */
+	private boolean mineAcked;
 	private float letters;
 	private boolean sent, answersUp;
 	private boolean[] said = new boolean[0];
@@ -74,9 +76,10 @@ public final class StorySceneScreen extends Screen {
 
 	/** The server's next beat: shown now, or after your reply has had its moment. */
 	void beat(Shot next) {
-		if (this.mine != null) {
+		if (this.mine != null && !this.mineAcked) {
 			this.queued = next;
 		} else {
+			this.mine = null;
 			show(next);
 		}
 	}
@@ -194,7 +197,7 @@ public final class StorySceneScreen extends Screen {
 
 	private void reply(int index, Component text) {
 		this.mine = text;
-		this.mineUntil = this.ticks + YOUR_HOLD;
+		this.mineAcked = false;
 		this.letters = 0.0F;
 		StorySceneClient.frame("you");
 		StorySceneClient.answer(index);
@@ -239,15 +242,6 @@ public final class StorySceneScreen extends Screen {
 		this.ticks++;
 		this.lineAge++;
 		this.letters += CHARS_PER_TICK;
-		if (this.mine != null && this.ticks >= this.mineUntil) {
-			this.mine = null;
-			if (this.queued != null) {
-				show(this.queued);
-			} else {
-				rebuild();
-			}
-			return;
-		}
 		Shot b = this.beat;
 		if (b == null || this.mine != null) {
 			return;
@@ -257,16 +251,6 @@ public final class StorySceneScreen extends Screen {
 			rebuild();
 		}
 		switch (b.kind()) {
-			case Shot.LINE -> {
-				if (lineOut() && !this.sent && this.lineAge > b.line().getString().length() / CHARS_PER_TICK + READ_TICKS) {
-					goOn();
-				}
-			}
-			case Shot.LAST -> {
-				if (this.lineAge > b.line().getString().length() / CHARS_PER_TICK + LAST_HOLD) {
-					StorySceneClient.end(false);
-				}
-			}
 			case Shot.RITE -> {
 				if (this.sent) {
 					return;
@@ -299,10 +283,22 @@ public final class StorySceneScreen extends Screen {
 		return -1;
 	}
 
-	/** A click or Space on a plain line: all of it at once, or on to the next. */
+	/** A click or Space on a line: all of it at once, or (a plain line, or your reply) on to the next. */
 	private void goOn() {
+		if (this.mine != null) {
+			if (this.letters < this.mine.getString().length()) {
+				this.letters = this.mine.getString().length();
+			} else if (!this.mineAcked) {
+				this.mineAcked = true;
+				if (this.queued != null) {
+					this.mine = null;
+					show(this.queued);
+				}
+			}
+			return;
+		}
 		Shot b = this.beat;
-		if (b == null || this.mine != null) {
+		if (b == null) {
 			return;
 		}
 		if (!lineOut()) {
@@ -385,9 +381,11 @@ public final class StorySceneScreen extends Screen {
 		if (b != null) {
 			int bar = Math.max(StorySceneClient.bar(this.height, a), 0);
 			if (this.mine != null) {
-				box(g, Component.translatable("story.jaymoskingdoms.scene.you"), YOUR_NAME, this.mine, this.mine.getString().length(), bar);
+				boolean out = this.letters >= this.mine.getString().length();
+				box(g, Component.translatable("story.jaymoskingdoms.scene.you"), YOUR_NAME, this.mine, (int)this.letters, bar, out && !this.mineAcked);
 			} else if (!b.line().getString().isEmpty()) {
-				box(g, b.speaker(), 0xFF000000 | b.color(), b.line(), (int)this.letters, bar);
+				boolean waits = (b.kind() == Shot.LINE || b.kind() == Shot.LAST) && lineOut() && !this.sent;
+				box(g, b.speaker(), 0xFF000000 | b.color(), b.line(), (int)this.letters, bar, waits);
 			}
 			if (this.mine == null && b.kind() == Shot.ASK && this.answersUp) {
 				question(g, b);
@@ -407,14 +405,14 @@ public final class StorySceneScreen extends Screen {
 		super.extractRenderState(g, mouseX, mouseY, a);
 	}
 
-	/** The speaker's box, low on the left: their name, then as much of the line as is out. */
-	private void box(GuiGraphicsExtractor g, Component name, int nameColor, Component line, int shown, int bar) {
+	/** The speaker's box, low on the left: their name, then as much of the line as is out, then (with {@code prompt}) "Click to continue". */
+	private void box(GuiGraphicsExtractor g, Component name, int nameColor, Component line, int shown, int bar, boolean prompt) {
 		String full = line.getString();
 		String part = full.substring(0, Mth.clamp(shown, 0, full.length()));
 		List<FormattedCharSequence> rows = this.font.split(Component.literal(part), BOX_W - PAD * 2);
 		int lines = Math.max(1, this.font.split(line, BOX_W - PAD * 2).size());
 		int x0 = MARGIN, x1 = MARGIN + BOX_W;
-		int y1 = this.height - bar - GAP, y0 = y1 - PAD * 2 - (lines + 1) * 10 - 2;
+		int y1 = this.height - bar - GAP, y0 = y1 - PAD * 2 - (lines + 2) * 10 - 2;
 		g.fill(x0, y0, x1, y1, BOX_FILL);
 		g.fillGradient(x0, y0, x0 + 1, y1, BORDER_TOP, BORDER_BOTTOM);
 		g.fillGradient(x1 - 1, y0, x1, y1, BORDER_TOP, BORDER_BOTTOM);
@@ -426,6 +424,10 @@ public final class StorySceneScreen extends Screen {
 		for (FormattedCharSequence row : rows) {
 			g.text(this.font, row, x0 + PAD, y, 0xFFFFFFFF);
 			y += 10;
+		}
+		if (prompt) {
+			Component hint = Component.translatable(com.jaymoskingdoms.client.TypedLine.PROMPT);
+			g.text(this.font, hint, x1 - PAD - this.font.width(hint), y1 - PAD - 9, 0xFFA8A8A8);
 		}
 	}
 

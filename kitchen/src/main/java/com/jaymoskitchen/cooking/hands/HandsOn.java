@@ -24,7 +24,9 @@ import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.gamerule.v1.GameRuleBuilder;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import com.jaymoskitchen.mixin.CampfireCookingAccessor;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.entity.CampfireBlockEntity;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -210,10 +212,15 @@ public final class HandsOn {
 			return InteractionResult.PASS;
 		}
 		if (sneaking) {
-			if (table.takeBack(cook)) {
-				hintPick(cook, table);
-				return InteractionResult.SUCCESS_SERVER;
+			if (Station.of(server, pos) == null && !Prep.isPrepSurface(server, pos, server.getBlockState(pos), hit.getDirection())) {
+				// a keg, a kettle, a sushi mat: no menu, the last thing put on comes back
+				if (table.takeBack(cook)) {
+					hintPick(cook, table);
+					return InteractionResult.SUCCESS_SERVER;
+				}
+				return InteractionResult.PASS;
 			}
+			// the menu (JaymosKitchen's use hook, after this one), which gives back what lies here
 			return InteractionResult.PASS;
 		}
 		Pick pick = table.chosen();
@@ -271,7 +278,12 @@ public final class HandsOn {
 			return false;
 		}
 		Table table = tableFor(level, pos);
-		if (table.run != null || !Runs.ready(table, pick, player)) {
+		if (table.run != null) {
+			player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.station_busy"));
+			refused[0] = true;
+			return true;
+		}
+		if (!Runs.ready(table, pick, player)) {
 			refused[0] = true;
 			return true;
 		}
@@ -360,14 +372,58 @@ public final class HandsOn {
 		return level instanceof ServerLevel server ? enabled(server) : clientOn;
 	}
 
-	/** Sneak and an empty hand at a station: what is on it and what it would make (there is no screen to open). */
-	public static void hintAt(ServerPlayer player, BlockPos pos) {
-		Table table = tableAt(player.level(), stationPos(player.level(), pos));
-		if (table == null) {
-			player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.hands.empty"));
-		} else if (table.run == null) {
-			hintPick(player, table);
+	/**
+	 * Andy: "use cook should start all the recipes". Sneak and an empty hand at a station that cooks: its dishes to pick
+	 * from, each started by hand at the block ({@link #fromScreen}). What lay on it goes back to the cook first, so the menu
+	 * counts it. (With a dish already going, the click is that dish's.)
+	 */
+	public static void menu(ServerPlayer player, BlockPos pos, Station station) {
+		Table table = tableAt(player.level(), pos);
+		if (table != null && table.run != null) {
+			return;
 		}
+		if (table != null && !table.placed.isEmpty()) {
+			table.clear(player);
+		}
+		hintFire(player, pos);
+		ServerPlayNetworking.send(player, new Payloads.OpenKitchen(pos, station.ordinal(), com.jaymoskitchen.cooking.Kitchen.stocked(player, pos, station)));
+	}
+
+	/** The same at a board or worktop: the prep board's recipes. */
+	public static void prepMenu(ServerPlayer player, BlockPos pos) {
+		Table table = tableAt(player.level(), pos);
+		if (table != null && table.run != null) {
+			return;
+		}
+		if (table != null && !table.placed.isEmpty()) {
+			table.clear(player);
+		}
+		ServerPlayNetworking.send(player, new Payloads.OpenPrep(pos, -1, Prep.stocked(player, pos)));
+	}
+
+	/** The food in a fire's own places and how long until the first is done; false if there is none. */
+	private static boolean hintFire(ServerPlayer player, BlockPos pos) {
+		if (!(player.level().getBlockEntity(pos) instanceof CampfireBlockEntity fire)) {
+			return false;
+		}
+		int[] progress = ((CampfireCookingAccessor) fire).jaymoskitchen$progress();
+		int[] total = ((CampfireCookingAccessor) fire).jaymoskitchen$total();
+		int first = -1;
+		int count = 0;
+		for (int i = 0; i < fire.getItems().size(); i++) {
+			if (!fire.getItems().get(i).isEmpty()) {
+				count++;
+				if (first < 0 || total[i] - progress[i] < total[first] - progress[first]) {
+					first = i;
+				}
+			}
+		}
+		if (first < 0) {
+			return false;
+		}
+		int seconds = Math.max(1, (total[first] - progress[first] + 19) / 20);
+		player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.hands.on_fire", count, fire.getItems().get(first).getHoverName(), seconds));
+		return true;
 	}
 
 	/** What the station would make now, in the action-bar line. */

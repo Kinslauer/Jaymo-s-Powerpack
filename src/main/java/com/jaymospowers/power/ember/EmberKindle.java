@@ -51,14 +51,17 @@ import net.minecraft.world.phys.Vec3;
 /**
  * (0.14.0) <b>Kindle</b>, the Emberborn's own fire (Jaymo's Kingdoms heritage; anyone of that blood, power or not).
  * Andy: "expand on emberborn, with a left click hold ability, and synergies merging smoke power into fire somehow".
- * Hold left mouse, bare-handed and not at a block, and flame gushes from the palm in a short cone ({@link #START_REACH}
+ * Andy (2026-11-29): "frostborn's starter beam should instead be the heritage unlock ... not it's own left click ability
+ * anymore. same with emberborn, it should instead work into their combo rotation". Every Emberborn has it
+ * from the start (Andy, 2026-11-30: "Free for Emberborn"), as a bare-handed blow of Combo Clash's string ({@code compat.BloodClash}, {@link #blow}): as the blow lands, flame gushes from the palm in a short cone ({@link #START_REACH}
  * blocks, reaching {@link #FULL_REACH} over the first second). What it touches is set alight ({@link Flames}) and
  * takes a little fire damage every half second; it lights campfires, candles and TNT and melts snow and ice it meets.
  * (0.15.65, was never a block fire) Every {@link #FIRE_EVERY} ticks it starts a fire where it plays (on the block it
  * meets, or the ground under its tip). It costs hunger while it runs, and while it runs the held click never digs.
  * <p>
- * Holding builds <b>heat</b> (0 to full in {@link #HEAT_TICKS}; the client's bar over the crosshair), which cools once
- * you let go. At full heat the flame burns white-hot (more damage), and letting go then throws the gathered heat as a
+ * Each gush builds <b>heat</b> (0 to full in {@link #HEAT_TICKS} of flame; the client's bar over the crosshair), kept while
+ * the string goes on ({@link #STRING_TICKS}) and cooling after. At full heat the flame burns white-hot (more damage), and a
+ * gush that runs its course then ends by throwing the gathered heat as a
  * fireball ({@link EmberFireball}). Chilled (the heritage's cold weakness) the cone is half as long and heat builds
  * half as fast; in water or rain the flame only hisses steam.
  * <p>
@@ -66,9 +69,7 @@ import net.minecraft.world.phys.Vec3;
  * smoke behind it, and the flame (or a fireball) meeting their own thick smoke sets off a flashover through the whole
  * cloud ({@link EmberFlashover}).
  * <p>
- * The client asks through {@code RaceHoldClient} (a Frost-born's and a Verdant's left holds live there too): with a
- * power other than Smoke, Kindle is sneak + left hold. It sends {@link Kindle}{@code (true)} when the stream starts and
- * every few ticks while held, and {@code (false)} when let go; without word for {@link #TIMEOUT} ticks it stops.
+ * Sneak + left hold, bare-handed, is still Backdraft (asked for through {@code RaceHoldClient}, sent as {@link Kindle}).
  */
 public final class EmberKindle {
 	// ---- tuning ----
@@ -106,8 +107,6 @@ public final class EmberKindle {
 	public static final int MIN_FOOD = 6;
 	/** (0.15.65) How often (ticks) the stream starts a fire where it plays, and how far under its tip it looks for ground. */
 	static final int FIRE_EVERY = 30, FIRE_DROP = 2;
-	/** The client's word lasts this long (ticks): no "still held" in that time and it stops. */
-	static final int TIMEOUT = 40;
 	/** With the Smoke power: sooty smoke left behind every {@link #SMOKE_EVERY} ticks (before the power's own boost), and its least soot. */
 	static final float SMOKE = 0.15F, SMOKE_SOOT = 0.7F;
 	static final int SMOKE_EVERY = 4;
@@ -135,7 +134,7 @@ public final class EmberKindle {
 	public static final AttachmentType<State> KINDLE = AttachmentRegistry.create(JaymosPowers.id("ember_kindle"),
 		builder -> builder.syncWith(State.CODEC, AttachmentSyncPredicate.all()));
 
-	/** Client → server: Kindle held ({@code on}: started or still held), or let go. */
+	/** Client → server: sneak + left hold, held ({@code on}: started or still held) or let go: Backdraft. */
 	public record Kindle(boolean on) implements CustomPacketPayload {
 		public static final Type<Kindle> TYPE = new Type<>(JaymosPowers.id("ember_kindle"));
 		public static final StreamCodec<ByteBuf, Kindle> CODEC = ByteBufCodecs.BOOL.map(Kindle::new, Kindle::on);
@@ -146,13 +145,18 @@ public final class EmberKindle {
 		}
 	}
 
+	/** Heat is kept this long after the last gush began (ticks: a whole looping string and more), then cools. */
+	static final int STRING_TICKS = 100;
+
 	/** One Emberborn's flame on the server. */
 	private static final class Live {
+		/** When this gush ends (game time): at full heat it throws the heat then. */
+		long until;
 		boolean on;
 		/** (Backdraft) this held click already drew the air in. */
 		boolean drawing;
-		/** When the stream started and when the client last said it's held (game time). */
-		long since, heard;
+		/** When the gush began (game time). */
+		long since;
 		float heat;
 		/** The heat last synced, so it's only sent when it moves visibly. */
 		float sent = -1.0F;
@@ -218,15 +222,10 @@ public final class EmberKindle {
 
 	private static void hold(ServerPlayer player, boolean on) {
 		Live live = LIVE.computeIfAbsent(player.getUUID(), k -> new Live());
-		long now = player.level().getGameTime();
 		if (!on) {
 			live.drawing = false;
-			if (live.on) {
-				stop(player, live, true);
-			}
 			return;
 		}
-		live.heard = now;
 		if (!live.on && usable(player)) {
 			// (Backdraft) sneaking as it starts, the air is drawn in instead (once for the whole held click)
 			if (player.isShiftKeyDown()) {
@@ -234,17 +233,86 @@ public final class EmberKindle {
 					live.drawing = true;
 					EmberBackdraft.start(player);
 				}
-				return;
 			}
-			live.on = true;
-			EmberHeat.cast(player);
-			live.since = now;
-			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.8F, 0.7F);
+		}
+	}
+
+	/**
+	 * The flame gushes as one blow of {@code player}'s string, for {@code ticks}. It burns at
+	 * once, before the blow itself lands (Combo Clash's blow ignores the wait between hits; the flame doesn't).
+	 */
+	public static void blow(ServerPlayer player, int ticks) {
+		if (!usable(player)) {
+			return;
+		}
+		Live live = LIVE.computeIfAbsent(player.getUUID(), k -> new Live());
+		ServerLevel level = player.level();
+		long now = level.getGameTime();
+		live.on = true;
+		live.since = now;
+		live.until = now + ticks;
+		EmberHeat.cast(player);
+		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.8F, 0.7F);
+		if (!player.isInWaterOrRain() && !com.jaymospowers.core.wet.Wet.soaked(player)) {
+			double reach = STAGE_REACH[stage(player)][0] * (chilled(player) ? CHILL_REACH : 1.0);
+			burn(player, level, palm(player), player.getViewVector(1.0F), reach, live.heat >= 1.0F);
+		}
+	}
+
+	/**
+	 * The Emberborn's gift on Kingdoms' Magic screen (Andy, 2026-11-30: "their utilities should be added to the magic
+	 * screen"), by reflection: what they look at, within {@link #FULL_REACH}, is lit (a campfire, a candle, TNT), or snow and
+	 * ice round it melt, or else a fire starts on it; freezing fog on the way thaws. True if it did anything.
+	 */
+	public static boolean touch(ServerPlayer player) {
+		if (!ember(player) || !player.isAlive() || player.isSpectator() || !player.mayBuild() || player.isInWaterOrRain()
+			|| com.jaymospowers.core.wet.Wet.soaked(player)
+			|| !com.jaymospowers.core.wounds.LimbUse.usable(player, com.jaymospowers.core.wounds.LimbUse.MAIN_ARM)) {
+			return false;
+		}
+		ServerLevel level = player.level();
+		Vec3 eye = player.getEyePosition(), look = player.getViewVector(1.0F);
+		BlockHitResult hit = level.clip(new ClipContext(eye, eye.add(look.scale(FULL_REACH)), ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
+		double reach = hit.getLocation().distanceTo(eye);
+		for (double t = 0.5; t <= reach; t += THAW_STEP) {
+			SmokeField.thaw(level, eye.add(look.scale(t)), THAW_RADIUS + t * 0.15);
+		}
+		if (hit.getType() != HitResult.Type.BLOCK || !level.mayInteract(player, hit.getBlockPos())) {
+			return false;
+		}
+		BlockPos at = hit.getBlockPos();
+		BlockState before = level.getBlockState(at), above = level.getBlockState(at.above());
+		touch(level, at, player);
+		boolean done = level.getBlockState(at) != before || level.getBlockState(at.above()) != above;
+		if (!done || !lightable(before) && !before.is(Blocks.TNT)) {
+			for (BlockPos near : BlockPos.betweenClosed(at.offset(-1, -1, -1), at.offset(1, 1, 1))) {
+				if (level.mayInteract(player, near)) {
+					done |= melt(level, near.immutable());
+				}
+			}
+		}
+		BlockPos face = at.relative(hit.getDirection());
+		if (!done && level.mayInteract(player, face)) {
+			done = ignite(level, face);
+		}
+		if (done) {
+			Vec3 spot = hit.getLocation();
+			level.sendParticles(ParticleTypes.FLAME, spot.x, spot.y, spot.z, 10, 0.15, 0.15, 0.15, 0.02);
+			level.playSound(null, spot.x, spot.y, spot.z, SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.5F, 1.2F);
+		}
+		return done;
+	}
+
+	/** The gush was cut short (a dash): the flame goes out, nothing thrown. */
+	public static void end(ServerPlayer player) {
+		Live live = LIVE.get(player.getUUID());
+		if (live != null && live.on) {
+			stop(player, live, false);
 		}
 	}
 
 	/** Emberborn, alive, bare-handed, fed enough. */
-	private static boolean usable(ServerPlayer player) {
+	public static boolean usable(ServerPlayer player) {
 		// (0.15.136) from the palm of the main hand: not with that arm gone
 		return ember(player) && player.isAlive() && !player.isSpectator() && player.getMainHandItem().isEmpty()
 			&& com.jaymospowers.core.wounds.LimbUse.usable(player, com.jaymospowers.core.wounds.LimbUse.MAIN_ARM)
@@ -290,8 +358,10 @@ public final class EmberKindle {
 	private static void tick(ServerPlayer player, Live live) {
 		ServerLevel level = player.level();
 		long now = level.getGameTime();
-		if (live.on && (!usable(player) || now - live.heard > TIMEOUT || now < live.heard)) {
+		if (live.on && !usable(player)) {
 			stop(player, live, false);
+		} else if (live.on && (now >= live.until || now < live.since)) {
+			stop(player, live, true);
 		}
 		boolean chilled = chilled(player);
 		// (soaked through counts as the rain)
@@ -303,7 +373,7 @@ public final class EmberKindle {
 					/ com.jaymospowers.core.TreeLocks.wait(player, STAGE_HEAT_TICKS[stage(player)]));
 			}
 			flame(player, live, level, now, chilled, wet);
-		} else {
+		} else if (now - live.since > STRING_TICKS || now < live.since) {
 			live.heat = Math.max(0.0F, live.heat - 1.0F / COOL_TICKS);
 		}
 		sync(player, live);

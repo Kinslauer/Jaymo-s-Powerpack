@@ -28,23 +28,51 @@ import net.minecraft.world.entity.player.Player;
  * of it. Run it out and you're winded: slowed for {@link #WINDED_TICKS}, no sprinting until it's back to
  * {@link #RECOVER_SHARE}. It comes back once you've stopped sprinting for {@link #REFILL_DELAY}.
  * <p>
- * Only sprinting: Jaymo's Powers' feathers are still what dodges, powers and fighting in armour spend, and its
- * overclocked speedsters run on their power ({@link #addTireless}).
+ * With Jaymo's Powers there is one bar for everything (Andy, 2026-11-30: "having two stamina systems doesnt make sense"):
+ * its stamina ({@code stamina.Feathers}) is spent and drawn, and this only says who is sprinting and whose adrenaline burns
+ * ({@link #MERGED}). On its own, Kitchen keeps the wind below. Powers' overclocked speedsters run on their power
+ * ({@link #addTireless}).
  * <p>Andy (2026-11-23): adrenaline "should fill the new stamina 'wind' meter, when it depletes you lose the adrenaline".
  * Jaymo's Powers fills the wind as adrenaline kicks in ({@link #fill}) and, while it lasts, the wind burns
  * ({@link #addBurning}): it doesn't come back, and it runs down by {@link #BURN} a tick on top of what sprinting spends.
  * Run dry, you're winded as from a sprint, and Powers ends the adrenaline.
  */
 public final class Stamina {
+	/** Jaymo's Powers' stamina keeps the breath instead of this wind. */
+	public static final boolean MERGED;
+	private static final java.lang.invoke.MethodHandle BREATHE, OUT_OF_BREATH, VIEW_SPENT, FILL;
+
+	static {
+		java.lang.invoke.MethodHandle breathe = null, out = null, spent = null, fill = null;
+		if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			try {
+				java.lang.invoke.MethodHandles.Lookup lookup = java.lang.invoke.MethodHandles.publicLookup();
+				Class<?> c = Class.forName("com.jaymospowers.stamina.Feathers");
+				breathe = lookup.findStatic(c, "breathe", java.lang.invoke.MethodType.methodType(void.class, ServerPlayer.class, boolean.class, boolean.class));
+				out = lookup.findStatic(c, "outOfBreath", java.lang.invoke.MethodType.methodType(boolean.class, Player.class));
+				spent = lookup.findStatic(c, "exhausted", java.lang.invoke.MethodType.methodType(boolean.class, Player.class));
+				fill = lookup.findStatic(c, "fill", java.lang.invoke.MethodType.methodType(void.class, ServerPlayer.class));
+			} catch (ReflectiveOperationException | LinkageError e) {
+				JaymosKitchen.LOGGER.warn("Jaymo's Powers has no breath to share (an older Powers?); sprinting keeps its own wind", e);
+				breathe = null;
+			}
+		}
+		BREATHE = breathe;
+		OUT_OF_BREATH = out;
+		VIEW_SPENT = spent;
+		FILL = fill;
+		MERGED = breathe != null;
+	}
+
 	/** A full bar. */
 	public static final float MAX = 20.0F;
-	/** Spent a tick sprinting (a full bar lasts about thirteen seconds), and refilled a tick at rest. */
-	static final float SPRINT_COST = 0.075F, REFILL = 0.1F;
+	/** Spent a tick sprinting (a full bar lasts twenty seconds), and refilled a tick at rest. */
+	static final float SPRINT_COST = 0.05F, REFILL = 0.1F;
 	/** Ticks after a sprint before it refills; ticks you're slowed when it runs out. */
 	static final int REFILL_DELAY = 20, WINDED_TICKS = 60;
 	/** Winded until it's refilled to this share of what you can hold. */
 	static final float RECOVER_SHARE = 0.25F;
-	/** Burning (adrenaline): spent a tick even at rest (a full bar lasts about 30 seconds standing, 11 sprinting). */
+	/** Burning (adrenaline): spent a tick even at rest (a full bar lasts about 30 seconds standing, 12 sprinting). */
 	static final float BURN = MAX / 600.0F;
 
 	/** What you have, what you can hold now, and whether you're winded. */
@@ -94,6 +122,14 @@ public final class Stamina {
 		if (!player.level().getGameRules().get(Climate.STAMINA)) {
 			return false;
 		}
+		if (MERGED) {
+			try {
+				FILL.invoke(player);
+				return true;
+			} catch (Throwable e) {
+				return false;
+			}
+		}
 		State state = STATES.computeIfAbsent(player.getUUID(), id -> new State());
 		state.left = MAX * player.getFoodData().getFoodLevel() / 20.0F;
 		state.winded = false;
@@ -115,11 +151,26 @@ public final class Stamina {
 	}
 
 	public static Wind wind(Player player) {
+		if (MERGED) {
+			// (adrenaline asks only whether it has run dry)
+			try {
+				return (boolean) VIEW_SPENT.invoke(player) ? new Wind(0.0F, MAX, true) : Wind.FULL;
+			} catch (Throwable e) {
+				return Wind.FULL;
+			}
+		}
 		return player.getAttachedOrElse(WIND, Wind.FULL);
 	}
 
 	/** Out of wind: no sprinting. Both sides. */
 	public static boolean winded(Player player) {
+		if (MERGED) {
+			try {
+				return (boolean) OUT_OF_BREATH.invoke(player);
+			} catch (Throwable e) {
+				return false;
+			}
+		}
 		return wind(player).winded();
 	}
 
@@ -153,6 +204,15 @@ public final class Stamina {
 
 	/** Every tick, survival and adventure. */
 	static void tick(ServerPlayer player) {
+		if (MERGED) {
+			boolean running = player.isSprinting() && !player.getAbilities().mayfly && !player.isPassenger() && !tireless(player);
+			try {
+				BREATHE.invoke(player, running, any(BURNING, player));
+			} catch (Throwable e) {
+				JaymosKitchen.LOGGER.debug("Couldn't hand the breath to Jaymo's Powers", e);
+			}
+			return;
+		}
 		State state = STATES.computeIfAbsent(player.getUUID(), id -> new State());
 		float cap = MAX * player.getFoodData().getFoodLevel() / 20.0F;
 		boolean sprinting = player.isSprinting() && !player.getAbilities().mayfly && !player.isPassenger() && !tireless(player);

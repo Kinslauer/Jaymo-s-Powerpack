@@ -3,6 +3,8 @@
   "class.jaymoskingdoms.option.reaper.desc": "Swear to no god. Something older answers, and it has no shrine and no favour to give: it is paid in blood and in deaths, and all of death magic opens to you.",
   "entity.jaymoskingdoms.reaper_captain": "Grave-captain",
   "gui.jaymoskingdoms.reaper.line": "%s  Toll %s  Dead %s",
+  "menu.jaymoskingdoms.character.toll": "Toll",
+  "menu.jaymoskingdoms.character.toll.value": "%s, %s",
   "gui.jaymoskingdoms.reaper.stage.1": "The Pall",
   "gui.jaymoskingdoms.reaper.stage.2": "The Mantle",
   "gui.jaymoskingdoms.reaper.stage.3": "The Reach",

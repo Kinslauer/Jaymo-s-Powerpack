@@ -25,7 +25,7 @@ public final class WhaleCarcassRenderer extends EntityRenderer<WhaleCarcass, Wha
 
 	public static final class State extends EntityRenderState {
 		final GreatWhaleRenderer.State whale = new GreatWhaleRenderer.State();
-		float yRot, left;
+		float yRot, left, size = 1.0F;
 	}
 
 	private final GreatWhaleModel model;
@@ -46,6 +46,7 @@ public final class WhaleCarcassRenderer extends EntityRenderer<WhaleCarcass, Wha
 		super.extractRenderState(carcass, state, partialTicks);
 		state.yRot = carcass.getYRot(partialTicks);
 		state.left = carcass.left();
+		state.size = carcass.size();
 		state.whale.variant = carcass.variant();
 		state.whale.carcass = true;
 		state.whale.ageInTicks = 0.0F;
@@ -56,7 +57,9 @@ public final class WhaleCarcassRenderer extends EntityRenderer<WhaleCarcass, Wha
 		poseStack.pushPose();
 		poseStack.rotateDegrees(Axis.YP, 180.0F - state.yRot);
 		// belly up: the living whale's (-1, -1, 1) flip, turned over, is no flip at all
-		poseStack.scale(GreatWhaleRenderer.SCALE, GreatWhaleRenderer.SCALE, GreatWhaleRenderer.SCALE);
+		// (another mod's whale, Quarry: at its own size beside a great whale)
+		float scale = GreatWhaleRenderer.SCALE * state.size;
+		poseStack.scale(scale, scale, scale);
 		poseStack.translate(0.0F, SETTLE, 0.0F);
 		int tint = ARGB.srgbLerp(1.0F - Mth.clamp(state.left, 0.0F, 1.0F), 0xFFFFFFFF, STRIPPED);
 		collector.submitModel(this.model, state.whale, poseStack, this.model.renderType(GreatWhaleRenderer.SKINS[Math.floorMod(state.whale.variant, GreatWhaleRenderer.SKINS.length)]),

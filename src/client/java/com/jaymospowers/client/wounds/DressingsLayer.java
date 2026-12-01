@@ -14,6 +14,7 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
@@ -27,7 +28,6 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
@@ -47,6 +47,13 @@ import org.jspecify.annotations.Nullable;
  * the body is drawn in. And they sit clear of what they touch: a limb's dressing grows only a hair on the side that
  * presses on the body or the other leg (it stood out through them), and a splint's ties stand just over the dressing
  * (they fought it).
+ * <p>
+ * Andy (2026-11-28, a clip of a dead villager): "the body here had the blood decals drawn all wrong". A humanoid mob's
+ * pieces (its open cuts, linen, rags and splints) were still hung off its limbs as the layer was submitted, so they kept
+ * the standing pose while the body was drawn in another: a corpse's ragdoll (Jaymo's Kitchen poses it as it's drawn)
+ * lay on the ground with its red cut boxes and linen standing up and out beside it. A mob's are now a model worn the
+ * same way ({@link MobWorn}): it takes the body's pose as it's drawn, MCA's copy of it on an MCA body, and the
+ * ragdoll, downed and other poses laid on every model then land on it too.
  */
 public final class DressingsLayer {
 	/** On a living body's render state: {wrapped parts (rags above {@link Bleeding#RAG_SHIFT}), splinted parts, parts with an open cut}, each by {@link BodyPart#ordinal()}. */
@@ -255,8 +262,11 @@ public final class DressingsLayer {
 	}
 
 	private static LayerDefinition wraps(boolean slimArms) {
-		Pieces pieces = pieces(slimArms);
-		MeshDefinition mesh = CostumeModels.bareBones(slimArms);
+		return wraps(CostumeModels.bareBones(slimArms), pieces(slimArms));
+	}
+
+	/** The wraps and open cuts hung off {@code mesh}'s bones. */
+	private static LayerDefinition wraps(MeshDefinition mesh, Pieces pieces) {
 		PartDefinition root = mesh.getRoot();
 		root.getChild("head").addOrReplaceChild(WRAP_PIECE, pieces.head(), PartPose.ZERO);
 		root.getChild("body").addOrReplaceChild(WRAP_PIECE, pieces.body(), PartPose.ZERO);
@@ -270,8 +280,11 @@ public final class DressingsLayer {
 	}
 
 	private static LayerDefinition splints(boolean slimArms) {
-		Pieces pieces = pieces(slimArms);
-		MeshDefinition mesh = CostumeModels.bareBones(slimArms);
+		return splints(CostumeModels.bareBones(slimArms), pieces(slimArms));
+	}
+
+	/** The splints hung off {@code mesh}'s arms and legs. */
+	private static LayerDefinition splints(MeshDefinition mesh, Pieces pieces) {
 		PartDefinition root = mesh.getRoot();
 		root.getChild("right_arm").addOrReplaceChild(SPLINT_PIECE, pieces.rightArmSplint(), PartPose.ZERO);
 		root.getChild("left_arm").addOrReplaceChild(SPLINT_PIECE, pieces.leftArmSplint(), PartPose.ZERO);
@@ -281,7 +294,7 @@ public final class DressingsLayer {
 	}
 
 	/** As a worn model animates, for the player it's drawn on: only their pieces of this kind (0 linen, 1 rags, 2 splints, 3 open cuts). */
-	private static void show(PlayerModel model, AvatarRenderState state, int kind) {
+	private static void show(HumanoidModel<?> model, LivingEntityRenderState state, int kind) {
 		int[] shown = shown(state);
 		int mask = shown == null ? 0 : shown[kind];
 		if (kind == 2) {
@@ -307,36 +320,114 @@ public final class DressingsLayer {
 		}
 	}
 
-	// ---- on a humanoid mob: hung off the posed limbs -----------------------------------------------------------------------
+	// ---- on a humanoid mob: worn the same way -----------------------------------------------------------------------------
 
-	/** A mob's pieces, baked once each (wide arms only). */
-	private static @Nullable ModelPart[] mobParts;
+	/**
+	 * A mob's pieces of one kind (0 linen, 1 rags, 2 splints, 3 open cuts), on a humanoid's bones (wide arms). Each draw it
+	 * takes the pose the mob's body is drawn in just then: the body's model is animated for this mob and its head, body
+	 * and limbs copied, or, on a body MCA draws, the copy of it MCA's own layers draw it in (they never draw the body's
+	 * own model). Submitted with the body's render state, it then gets every pose laid on a model as it's drawn (Jaymo's
+	 * Kitchen's ragdoll and a corpse's flop, our downed and other poses), as the body does. Shared by every mob this
+	 * renderer draws, so which pieces show is set as it animates, from the state it's drawn for.
+	 */
+	public static final class MobWorn extends HumanoidModel<HumanoidRenderState> implements com.jaymospowers.client.PosedCopy.Holder {
+		private final int kind;
+		private final java.util.function.Supplier<HumanoidModel<?>> wearer;
+		/** Whether it took MCA's copy of the body this draw (set as it animates, read just before it's drawn). */
+		private boolean mcaBody;
 
-	private static ModelPart[] mobParts() {
-		if (mobParts == null) {
-			Pieces p = pieces(false);
-			mobParts = new ModelPart[] {bakeOne(p.head(), 64), bakeOne(p.body(), 64), bakeOne(p.rightArm(), 64), bakeOne(p.leftArm(), 64),
-				bakeOne(p.rightLeg(), 64), bakeOne(p.leftLeg(), 64), bakeOne(p.rightAnkle(), 64), bakeOne(p.leftAnkle(), 64),
-				bakeOne(p.rightArmSplint(), 32), bakeOne(p.leftArmSplint(), 32), bakeOne(p.rightLegSplint(), 32), bakeOne(p.leftLegSplint(), 32)};
+		MobWorn(ModelPart root, int kind, java.util.function.Supplier<HumanoidModel<?>> wearer) {
+			super(root);
+			this.kind = kind;
+			this.wearer = wearer;
+			this.hat.visible = false;
 		}
-		return mobParts;
+
+		@Override
+		@SuppressWarnings({"unchecked", "rawtypes"})
+		public void setupAnim(HumanoidRenderState state) {
+			resetPose();
+			HumanoidModel parent = this.wearer.get();
+			parent.setupAnim(state);
+			ModelPart[] from = parts(parent);
+			ModelPart[] to = parts(this);
+			for (int i = 0; i < to.length; i++) {
+				to[i].loadPose(from[i].storePose());
+				to[i].xScale = from[i].xScale;
+				to[i].yScale = from[i].yScale;
+				to[i].zScale = from[i].zScale;
+				to[i].visible = from[i].visible;
+			}
+			this.mcaBody = com.jaymospowers.client.costume.CostumeBody.mcaPose(state, this);
+			// MCA draws the head at the villager's head size (scaled from the model's origin)
+			float head = com.jaymospowers.client.costume.CostumeBody.headScale(parent);
+			if (head != 1.0F) {
+				this.head.x *= head;
+				this.head.y *= head;
+				this.head.z *= head;
+				this.head.xScale *= head;
+				this.head.yScale *= head;
+				this.head.zScale *= head;
+			}
+			this.hat.visible = false;
+			show(this, state, this.kind);
+		}
+
+		/** Over an MCA body it wears the posed body's copy: our poses aren't laid on it again. */
+		@Override
+		public boolean carriesPose() {
+			return this.mcaBody;
+		}
+
+		/**
+		 * Just before it's drawn, after every pose ({@code CostumeCover}): over an MCA body the root's pose goes, as MCA
+		 * draws its body's parts each on its own and never the root.
+		 */
+		public void beforeDraw() {
+			if (this.mcaBody) {
+				root().loadPose(PartPose.ZERO);
+			}
+		}
+
+		private static ModelPart[] parts(HumanoidModel<?> model) {
+			return new ModelPart[] {model.root(), model.head, model.body, model.rightArm, model.leftArm, model.rightLeg, model.leftLeg};
+		}
 	}
 
-	private static ModelPart bakeOne(CubeListBuilder cubes, int size) {
-		MeshDefinition mesh = new MeshDefinition();
-		mesh.getRoot().addOrReplaceChild("piece", cubes, PartPose.ZERO);
-		return LayerDefinition.create(mesh, size, size).bakeRoot().getChild("piece");
+	/** A mob's worn wraps and cuts, and its splints, baked once each. */
+	private static @Nullable LayerDefinition mobWraps, mobSplints;
+
+	private static MeshDefinition mobBones() {
+		MeshDefinition mesh = HumanoidModel.createMesh(CubeDeformation.NONE, 0.0F);
+		mesh.getRoot().clearRecursively();
+		return mesh;
+	}
+
+	private static ModelPart mobModel(int kind) {
+		if (kind == 2) {
+			if (mobSplints == null) {
+				mobSplints = splints(mobBones(), pieces(false));
+			}
+			return mobSplints.bakeRoot();
+		}
+		if (mobWraps == null) {
+			mobWraps = wraps(mobBones(), pieces(false));
+		}
+		return mobWraps.bakeRoot();
 	}
 
 	/** On any renderer with a humanoid model; checks the state's a humanoid's (an armour stand's isn't) before it reads it. */
 	static final class Layer<S extends LivingEntityRenderState> extends RenderLayer<S, EntityModel<S>> {
 		private @Nullable Worn worn;
+		/** This renderer's worn models for a humanoid mob, by kind. */
+		private final MobWorn[] mobWorn = new MobWorn[4];
 
 		Layer(RenderLayerParent<S, EntityModel<S>> renderer) {
 			super(renderer);
 		}
 
 		@Override
+		@SuppressWarnings({"unchecked", "rawtypes"})
 		public void submit(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, S living, float yRot, float xRot) {
 			int[] shown = shown(living);
 			if (shown == null) {
@@ -357,42 +448,19 @@ public final class DressingsLayer {
 				}
 				return;
 			}
-			if (!(this.getParentModel() instanceof HumanoidModel<?> model)) {
+			if (!(this.getParentModel() instanceof HumanoidModel<?>) || !(living instanceof HumanoidRenderState)) {
 				return;
 			}
-			ModelPart[] parts = mobParts();
-			int overlay = LivingEntityRenderer.getOverlayCoords(living, 0.0F);
-			poseStack.pushPose();
-			model.root().translateAndRotate(poseStack);
-			ModelPart[] bones = {model.head, model.body, model.rightArm, model.leftArm, model.rightLeg, model.leftLeg, model.rightLeg, model.leftLeg};
-			BodyPart[] wraps = {BodyPart.HEAD, BodyPart.BODY, BodyPart.RIGHT_ARM, BodyPart.LEFT_ARM, BodyPart.RIGHT_LEG, BodyPart.LEFT_LEG,
-				BodyPart.RIGHT_FOOT, BodyPart.LEFT_FOOT};
-			for (int i = 0; i < wraps.length; i++) {
-				int bit = bit(wraps[i]);
-				if (((shown[0] | shown[1]) & bit) != 0) {
-					submitOn(poseStack, collector, lightCoords, overlay, bones[i], parts[i], (shown[1] & bit) != 0 ? RAG : LINEN);
-				} else if ((shown[3] & bit) != 0) {
-					submitOn(poseStack, collector, lightCoords, overlay, bones[i], parts[i], CUT);
+			// worn like a player's: posed as the body's drawn (a corpse's ragdoll too)
+			Identifier[] textures = {LINEN, RAG, SPLINT, CUT};
+			for (int kind = 0; kind < 4; kind++) {
+				if (shown[kind] != 0) {
+					if (this.mobWorn[kind] == null) {
+						this.mobWorn[kind] = new MobWorn(mobModel(kind), kind, () -> (HumanoidModel<?>)this.getParentModel());
+					}
+					renderColoredCutoutModel((EntityModel)this.mobWorn[kind], textures[kind], poseStack, collector, lightCoords, living, -1, 1);
 				}
 			}
-			BodyPart[] limbs = {BodyPart.RIGHT_ARM, BodyPart.LEFT_ARM, BodyPart.RIGHT_LEG, BodyPart.LEFT_LEG};
-			for (int i = 0; i < limbs.length; i++) {
-				if ((shown[2] & bit(limbs[i])) != 0) {
-					submitOn(poseStack, collector, lightCoords, overlay, bones[2 + i], parts[8 + i], SPLINT);
-				}
-			}
-			poseStack.popPose();
-		}
-
-		private static void submitOn(PoseStack poseStack, SubmitNodeCollector collector, int light, int overlay, ModelPart bone, ModelPart piece,
-			Identifier texture) {
-			if (!bone.visible || bone.skipDraw) {
-				return;
-			}
-			poseStack.pushPose();
-			bone.translateAndRotate(poseStack);
-			collector.submitModelPart(piece, poseStack, RenderTypes.entityCutout(texture), light, overlay, null);
-			poseStack.popPose();
 		}
 	}
 
