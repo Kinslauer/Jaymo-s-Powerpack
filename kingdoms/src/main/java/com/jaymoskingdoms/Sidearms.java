@@ -59,9 +59,9 @@ import net.minecraft.world.item.ShieldItem;
  * <li><b>Pillagers</b> (Andy: "they should carry backup weapons too, and use the vindicator's animations for melee"): an
  * iron axe at the belt, drawn as any shooter's is, and fought with by {@link BackupMelee}, in the vindicator's attacking pose
  * (the game draws an aggressive pillager without a crossbow that way).</li>
- * <li><b>On the body</b> ({@link #show}): what an NPC carries but doesn't hold (the belt's, then the weapons and a shield in an
- * MCA villager's pack) is handed to Jaymo's Powers, which hangs up to three of them in their places, as it does a player's
- * (a blade at the hip, a bow or gun on the back); and an archer with arrows wears a real quiver ({@link #QUIVER}: the
+ * <li><b>On the body</b> ({@link #show}): what an NPC carries but doesn't hold (the belt's, then what it put by off duty or
+ * stowed at sea, {@link Holsters}, then the weapons and a shield in an MCA villager's pack) is handed to Jaymo's Powers,
+ * which hangs up to three of them in their places, as it does a player's (a blade at the hip, a bow or gun on the back); and an archer with arrows wears a real quiver ({@link #QUIVER}: the
  * Archers' quivers for a realm's, Jaymo's Kitchen's for anyone else; {@code client/QuiverLayer}).</li>
  * </ul>
  */
@@ -300,9 +300,15 @@ public final class Sidearms {
 		if (!belt.isEmpty()) {
 			carried.add(belt);
 		}
+		// (a gunner carries no shield, and a shield already on the back is drawn there)
+		boolean backShield = !mob.getItemBySlot(EquipmentSlot.BODY).isEmpty() || gunner(mob);
+		// (what MCA's off-duty hands put by, and a crew's weapons stowed at sea: Holsters)
+		for (ItemStack stack : Holsters.carried(mob)) {
+			if (!(stack.getItem() instanceof ShieldItem && backShield)) {
+				carried.add(stack);
+			}
+		}
 		if (mob instanceof Villager v) {
-			// (a gunner carries no shield, and a shield already on the back is drawn there)
-			boolean backShield = !mob.getItemBySlot(EquipmentSlot.BODY).isEmpty() || gunner(mob);
 			SimpleContainer pack = v.getInventory();
 			for (int i = 0; i < pack.getContainerSize(); i++) {
 				ItemStack stack = pack.getItem(i);
