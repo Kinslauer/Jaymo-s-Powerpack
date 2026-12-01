@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:leather_helmet",
+    "jaymoskingdoms:suspicious_cloth",
+    "jaymoskingdoms:suspicious_cloth"
+  ],
+  "result": {
+    "id": "jaymoskingdoms:plague_doctor_hood"
+  }
+}
