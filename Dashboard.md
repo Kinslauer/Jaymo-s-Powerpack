@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-01 19:15). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-01 19:22). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -32,6 +32,8 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2516 Raevyx, the storm flyer, on Saint's own art (Kingdoms, 2026-12-01)
+- [ ] #2515 More powers take the special cancel after a parry (Powers, 2026-12-01)
 - [ ] #2513 Saint's own sounds for Stegonaut, Atroxiia, Varasuchus and Ignivorus (Kingdoms, 2026-12-01)
 - [ ] #2512 The midnight rite and the tear in the sky (Powers, 2026-12-01)
 - [ ] #2511 Web moves take the special cancel after a parry (Powers, 2026-12-01)
@@ -90,13 +92,11 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2453 Adventurers of every heritage at the taverns (Kingdoms, 2026-12-01)
 - [ ] #2452 NPCs act on what they say: run for help, work, bury the dead, hold umbrellas; diggers only want a body (Kingdoms, 2026-12-01)
 - [ ] #2451 The loot gesture on the downed, and its hint on bodies (Powers, Kitchen, 2026-12-01)
-- [ ] #2450 Darkvision's grey screen can be switched off (Kingdoms, 2026-12-01)
-- [ ] #2449 right-click pickup can be switched off; shorter info on ground items (Powers, 2026-12-01)
-- …and 859 older ones.
+- …and 861 older ones.
 
 ## Health
 
-2 problems in the notes: [[Health]].
+3 problems in the notes: [[Health]].
 
 ## Last week
 
