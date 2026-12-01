@@ -1510,7 +1510,8 @@ public final class WebPower implements Power {
 			dryShot(player);
 			return;
 		}
-		state(player).shotChargeStart = now;
+		// straight out of a parry (the special cancel) the shot starts half charged (the client's bar asks Tempo.skipped too)
+		state(player).shotChargeStart = now - Math.round(SHOT_CHARGE_TICKS * (1.0F - com.jaymospowers.combat.Tempo.specialCancel(player)));
 		player.level().playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.CROSSBOW_LOADING_START.value(), SoundSource.PLAYERS, 0.6F, 1.4F);
 	}
 
