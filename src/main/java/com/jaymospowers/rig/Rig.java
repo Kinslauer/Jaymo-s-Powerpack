@@ -252,6 +252,7 @@ public final class Rig {
 		RigFinish.init();
 		RigSentry.init();
 		RigSuitUp.init();
+		RigWoven.init();
 		RigLimbs.init();
 		RigPicks.init();
 		RigTalk.init();
@@ -282,12 +283,15 @@ public final class Rig {
 			}
 			RigCall.tick(player);
 			RigSuitUp.tick(player);
+			RigWoven.tick(player);
+			RigCloak.tick(player);
 			RigHelm.tick(player);
 			RigPassives.tick(player, any && !player.isSpectator());
 			RigActives.tick(player, any && !player.isSpectator());
 		}
 		RigActives.tickMissiles(server);
 		RigLanding.tick(server);
+		RigWoven.serverTick(server);
 		RigWrecks.tick(server);
 	}
 

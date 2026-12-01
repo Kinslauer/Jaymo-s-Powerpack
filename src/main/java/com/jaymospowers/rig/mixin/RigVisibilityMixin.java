@@ -23,10 +23,12 @@ abstract class RigVisibilityMixin {
 			return;
 		}
 		RigFrame frame = Rig.frame(player);
-		if (frame.detect >= 1.0) {
+		// (and further still while the Woven frame's cloak is up)
+		double cloak = com.jaymospowers.rig.RigCloak.detectShare(player);
+		if (frame.detect >= 1.0 && cloak >= 1.0) {
 			return;
 		}
-		double share = frame.detect * (player.isCrouching() ? RigFrame.SNEAK_SHARE : 1.0);
+		double share = frame.detect * cloak * (player.isCrouching() ? RigFrame.SNEAK_SHARE : 1.0);
 		cir.setReturnValue(cir.getReturnValue() * share);
 	}
 }

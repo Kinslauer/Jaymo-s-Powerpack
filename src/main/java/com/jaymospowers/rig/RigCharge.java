@@ -80,7 +80,7 @@ public final class RigCharge {
 				absorb(player, amount, FIRE_RATE);
 			} else if (source.is(DamageTypes.MAGIC) || source.is(DamageTypes.INDIRECT_MAGIC) || source.is(DamageTypes.DRAGON_BREATH)) {
 				absorb(player, amount, MAGIC_RATE);
-			} else if (source.is(DamageTypes.FALL) && RigLanding.catches(player, amount)) {
+			} else if (source.is(DamageTypes.FALL) && (RigWoven.softFall(player) || RigLanding.catches(player, amount))) {
 				return false;
 			}
 			return true;
