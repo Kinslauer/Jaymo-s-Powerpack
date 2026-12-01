@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-01 17:32). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-01 17:42). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -26,6 +26,7 @@ kanban-plugin: board
 ## In review
 
 - [ ] [[Inbox/hunters-road-8-models|hunters-road-8-models]] · ☁️ Cloud · #2479 · in-review
+- [ ] [[Inbox/hunters-road-5|hunters-road-5]] · ☁️ Cloud · #2484 · in-review
 
 
 ## Needs Andy
@@ -33,7 +34,6 @@ kanban-plugin: board
 - [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for ☁️ Cloud · blocked
 - [ ] [[Inbox/hunters-road-11|hunters-road-11]] · ☁️ Cloud · blocked
 - [ ] [[Inbox/hunters-road-8|hunters-road-8]] · ☁️ Cloud · blocked
-- [ ] [[Inbox/hunters-road-5|hunters-road-5]] · ☁️ Cloud · blocked
 - [ ] [[Inbox/black-panther-k2|black-panther-k2]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/black-panther-k3|black-panther-k3]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/black-panther-k4|black-panther-k4]] · for 💻 Odysseus · blocked
