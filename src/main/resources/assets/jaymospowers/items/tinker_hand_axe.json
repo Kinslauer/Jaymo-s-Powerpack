@@ -244,6 +244,13 @@
               "type": "minecraft:model",
               "model": "jaymospowers:item/tinkering/hand_axe/handle_null_iron"
             }
+          },
+          {
+            "when": "silver_steel",
+            "model": {
+              "type": "minecraft:model",
+              "model": "jaymospowers:item/tinkering/hand_axe/handle_silver_steel"
+            }
           }
         ],
         "fallback": {
@@ -497,6 +504,13 @@
                 "type": "minecraft:model",
                 "model": "jaymospowers:item/tinkering/hand_axe/head_broken_null_iron"
               }
+            },
+            {
+              "when": "silver_steel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/hand_axe/head_broken_silver_steel"
+              }
             }
           ],
           "fallback": {
@@ -745,6 +759,13 @@
               "model": {
                 "type": "minecraft:model",
                 "model": "jaymospowers:item/tinkering/hand_axe/head_null_iron"
+              }
+            },
+            {
+              "when": "silver_steel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/hand_axe/head_silver_steel"
               }
             }
           ],
@@ -1016,6 +1037,13 @@
             "model": {
               "type": "minecraft:model",
               "model": "jaymospowers:item/tinkering/hand_axe/binding_null_iron"
+            }
+          },
+          {
+            "when": "silver_steel",
+            "model": {
+              "type": "minecraft:model",
+              "model": "jaymospowers:item/tinkering/hand_axe/binding_silver_steel"
             }
           }
         ],
