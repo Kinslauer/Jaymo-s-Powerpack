@@ -93,6 +93,9 @@ public final class ZFighterPowerClient implements PowerClient {
 		ZFighterGammaClient.init();
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.jaymospowers.power.zfighter.ZFighterRaids.ROGUE,
 			ZFighterRogueRenderer::new);
+		// the Master of the Abyss on his throne (ZFighterDemonThrone)
+		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.jaymospowers.power.zfighter.ZFighterDemonThrone.LORD,
+			DemonLordRenderer::new);
 		// (0.18.49) the space pod, drawn from its parts
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.jaymospowers.power.zfighter.pod.PodEntity.TYPE,
 			com.jaymospowers.client.power.zfighter.pod.PodRenderer::new);
