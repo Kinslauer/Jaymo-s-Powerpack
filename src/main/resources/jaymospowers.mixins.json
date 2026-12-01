@@ -25,6 +25,8 @@
 		"TeamTimeMixin",
 		"TeamTimeFrozenMixin",
 		"AetherEdgeMixin",
+		"SkyDriftMixin",
+		"SkyDriftGravityMixin",
 		"TemplateUpgradeMixin",
 		"BandSpawnNearPlayersMixin",
 		"BandSleepLevelMixin",
