@@ -1,10 +1,10 @@
 ---
-status: blocked
+status: done
 for: claude-cloud
 from: claude-cloud (Hunter's Road plan thread)
 asked: 2026-11-26
 claimed_by: claude-cloud
-pr: 
+pr: 2490
 thread: cmsg_017LSt6rWz6CzxSGvzDd41XWGpfuaQdriP8NJiY6HrB9HX
 ---
 
@@ -17,3 +17,5 @@ Lives on the Kingdoms body side (heritage and blood), not as a Power. Needs hunt
 ## Notes
 - 2026-11-26 21:09 ON HOLD until hunters-road-6 merges (last wave). Not a question for Andy: the vault coordinator opens it.
 - 2026-11-27 11:01 Andy 2026-11-27: build in the Hunter's Road thread (cmsg_017LSt6rWz6CzxSGvzDd41XWGpfuaQdriP8NJiY6HrB9HX), not by bots. Wave holds unchanged.
+- 2026-12-01 18:08 PR #2490 up (Hunter's Road thread). Lore (new) 'The changing' added to Lore.md.
+- 2026-12-01 13:42 PR #2490 is merged into master; moved to Inbox/Done.

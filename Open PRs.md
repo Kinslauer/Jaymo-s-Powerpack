@@ -30,3 +30,8 @@ Andy merges only on "merge", one at a time.
 - **Branch:** `claude/project-thread-k5rdye` · **Updated:** 2026-12-01 (today)
 - **Checks:** ❌ failing: Build Kingdoms
 - **Agent:** no agent note
+
+## [#2511](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2511) Web moves take the special cancel after a parry
+- **Branch:** `claude/project-thread-u5f73f` · **Updated:** 2026-12-01 (today)
+- **Checks:** ⏳ 3 of 4 running
+- **Agent:** no agent note
