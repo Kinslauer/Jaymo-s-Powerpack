@@ -4,3 +4,4 @@
 - The tyrannosaurus, triceratops, parasaurolophus, brachiosaurus, spinosaurus and carnotaurus are big carcasses (2x2 butcher table); the tyrannosaurus, brachiosaurus and spinosaurus leave giant bones too.
 - The meat eaters (tyrannosaurus, velociraptor, dilophosaurus, spinosaurus, carnotaurus) and the gallimimus are Kitchen scavengers: they go to their kills, and any other body, and tear them apart limb by limb as wolves and bears do. The gallimimus is a skittish one and bolts from players and bigger eaters. Tame dinosaurs don't scavenge.
 - Built; not played.
+- The big dinosaurs (the tyrannosaurus, triceratops, parasaurolophus, brachiosaurus, spinosaurus and carnotaurus) are in Kitchen's `guts_first` tag: eaters go for their insides first, not their limbs (Andy: "the larger dinos should get their insides eaten instead of the limbs"). A lone eater or two leave the gutted body; a horde or a blood moon finishes it.
