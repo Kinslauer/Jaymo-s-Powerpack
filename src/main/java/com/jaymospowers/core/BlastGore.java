@@ -22,6 +22,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ServerExplosion;
@@ -241,7 +242,27 @@ public final class BlastGore {
 	}
 
 	public static boolean blast(DamageSource source) {
-		return source.is(DamageTypeTags.IS_EXPLOSION);
+		return source.is(DamageTypeTags.IS_EXPLOSION) || blasting != null && source.getEntity() == blasting;
+	}
+
+	/** Whose blows count as a blast just now ({@link #asBlast}), or null. */
+	private static @Nullable Entity blasting;
+
+	/**
+	 * Andy (2026-12-01), of a Z Fighter's ki blast: "it should just operate like an explosive". The blows {@code by} deals in
+	 * {@code hurt} (with their own damage, not an explosion's) count as a blast of {@code radius} going off at {@code centre}:
+	 * bodies killed close in may be blown apart and survivors may lose limbs, as under any explosion ({@link #closeness}).
+	 */
+	public static void asBlast(Entity by, Vec3 centre, float radius, Runnable hurt) {
+		Entity before = blasting;
+		blasting = by;
+		GOING_OFF.push(new Blast(centre, radius));
+		try {
+			hurt.run();
+		} finally {
+			GOING_OFF.poll();
+			blasting = before;
+		}
 	}
 
 	/** {@code entity} is being torn by a blast, a blunderbuss shot or a crushing blow ({@link #crushedNow}). */

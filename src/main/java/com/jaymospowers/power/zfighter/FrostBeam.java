@@ -33,9 +33,10 @@ import net.minecraft.world.phys.Vec3;
 /**
  * (0.15.70) A Frost-born's beam: a hair-thin white beam, drawn like a ki
  * wave's Frost Needle ({@code ZFighterBeams}, style {@link ZFighterKi#NEEDLE}). It hits for only {@link #DAMAGE}, but it
- * goes exactly where the crosshair is (a Z Fighter's starts weaker and grows with mastery, but fires faster), and a hit has {@link #WOUND_CHANCE} to wound the part it lands on: the head comes
- * off; an arm or leg is cut off, or crippled (broken) at {@link #CRIPPLE_SHARE}. A body that can't lose parts is crippled.
- * Andy (2026-12-01): lasers take off every limb they touch first ({@link Dismember#laser}), and the head only when downed.
+ * goes exactly where the crosshair is (a Z Fighter's starts weaker and grows with mastery, but fires faster), and a hit breaks the limb it lands on {@link #WOUND_CHANCE}
+ * times {@link #CRIPPLE_SHARE} of the time.
+ * Andy (2026-12-01): held on one limb for a second the beam takes it off, frosted shut ({@link Dismember#laserFocus}; a
+ * vampire's laser sears it), the head only when downed; a hit by itself only hurts, chills and may break a limb.
  * <p>
  * (0.16.12) Andy: "https://modrinth.com/mod/laser-eyes this has a good idea of what i want from the beam". Still one
  * hair-thin white beam from the right hand (style 3 in {@code ZFighterBeams}), but now it stays out a while, sweeping where the crosshair goes. While
@@ -325,6 +326,8 @@ public final class FrostBeam {
 			}
 			return;
 		}
+		// held on one limb for a second, it comes off, frosted shut (a vampire's laser sears it)
+		Dismember.laserFocus(player, target, eye, end, RADIUS, !gaze);
 		boolean fighter = com.jaymospowers.core.Powers.has(player, ZFighterPower.INSTANCE);
 		if (!canBite(player)) {
 			return;
@@ -337,7 +340,7 @@ public final class FrostBeam {
 			target.setInvulnerableTime(0);
 			target.damageCooldownTime = 0;
 		}
-		strike(player, target, fighter ? Z_DAMAGE + Z_PER_MASTERY * com.jaymospowers.core.Mastery.unlocked(player) : DAMAGE, eye, end);
+		strike(player, target, fighter ? Z_DAMAGE + Z_PER_MASTERY * com.jaymospowers.core.Mastery.unlocked(player) : DAMAGE);
 		if (!gaze && !(HELD.contains(player.getUUID()) && com.jaymospowers.core.TreeLocks.awakened(player))) {
 			// spent: it can't bite again in time, so only this shot's flash is left (an awakened held one's frost still spreads and hurts)
 			ON.computeIfPresent(player.getUUID(), (id, until) -> Math.min(until, now + SHOWN_TICKS));
@@ -407,28 +410,21 @@ public final class FrostBeam {
 	}
 
 	/**
-	 * The beam lands on the part the crosshair crosses: {@code damage} there, then the roll to wound it. Andy (2026-12-01):
-	 * "lasers should now take off limbs on contact, but not the head unless downed": first every limb the beam's line
-	 * ({@code from} to {@code to}) touches comes off ({@link Dismember#laser}); only a beam that touched none rolls to wound,
-	 * and a head on someone standing is never taken.
+	 * The beam lands on the part the crosshair crosses: {@code damage} there, then the roll to cripple it. Andy (2026-12-01):
+	 * "they have to focus on the limb for a second to get the dismember, otherwise it deals damage and chills like before". It
+	 * takes a part off only by being held on it ({@link Dismember#laserFocus}, in {@link #beam}), never by this roll: a hit only
+	 * breaks a limb ({@link #WOUND_CHANCE} times {@link #CRIPPLE_SHARE}, the share that always crippled), and a head not at all.
 	 */
-	private static void strike(ServerPlayer player, LivingEntity target, float damage, Vec3 from, Vec3 to) {
+	private static void strike(ServerPlayer player, LivingEntity target, float damage) {
 		ServerLevel level = player.level();
 		int part = Dismember.aimedPart(player, target);
-		boolean took = Dismember.laser(target, player, from, to, RADIUS);
 		// (Wounds lands a power's cut on its part; this one never severs on overkill by itself)
 		Dismember.cut(player, target, part, 0.0F, () -> target.hurtServer(level, ZFighterKi.source(player), damage));
-		if (took || !target.isAlive() || target instanceof Player p && (p.isCreative() || p.isSpectator())
-			|| part == Dismember.HEAD && !com.jaymospowers.core.wounds.Downed.isDowned(target)
-			|| target.getRandom().nextFloat() >= WOUND_CHANCE) {
+		if (!target.isAlive() || target instanceof Player p && (p.isCreative() || p.isSpectator()) || part == Dismember.HEAD
+			|| target.getRandom().nextFloat() >= WOUND_CHANCE * CRIPPLE_SHARE) {
 			return;
 		}
-		boolean parts = Dismember.canLoseParts(target) && (Dismember.missing(target) & part) == 0;
-		if (parts && (part == Dismember.HEAD || target.getRandom().nextFloat() >= CRIPPLE_SHARE)) {
-			Dismember.sever(target, part, player);
-		} else {
-			cripple(target, part, player);
-		}
+		cripple(target, part, player);
 	}
 
 	/** Breaks the limb it hit, or for a head (or a body without that limb) a leg, whichever the body has. */

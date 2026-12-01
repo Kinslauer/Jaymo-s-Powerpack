@@ -199,23 +199,27 @@ final class ZFighterEyeBeams {
 		LivingEntity held = ZFighterGrab.foe(player);
 		LivingEntity struck = null;
 		if (now < eyes.spinUntil) {
-			spinBeams(player, eyes, eye, color, power, now);
+			spinBeams(player, eyes, eye, color, power, now, cold);
 		} else if (held != null && held.isAlive()) {
 			Vec3 face = held.getEyePosition();
 			eyeBeams(level, player, eye, face, color);
 			struck = held;
+			focus(player, held, eye, face, cold);
 			if (now - eyes.lastHit >= HIT_EVERY) {
 				eyes.lastHit = now;
-				hit(level, player, held, DAMAGE * HELD_SHARE * power, eye, face);
+				hit(level, player, held, DAMAGE * HELD_SHARE * power, eye, face, cold);
 			}
 		} else {
 			Vec3 dir = LockOn.aim(player);
 			Strike strike = trace(player, eye, dir, RANGE);
 			eyeBeams(level, player, eye, strike.end, color);
 			struck = strike.target;
+			if (struck != null) {
+				focus(player, struck, eye, strike.end, cold);
+			}
 			if (struck != null && now - eyes.lastHit >= HIT_EVERY) {
 				eyes.lastHit = now;
-				hit(level, player, struck, DAMAGE * power, eye, strike.end);
+				hit(level, player, struck, DAMAGE * power, eye, strike.end, cold);
 			}
 			if (strike.target == null && strike.wall && now % 3 == 0) {
 				level.sendParticles(MagicFx.spark(color, 0.8F), true, false, strike.end.x, strike.end.y, strike.end.z, 2, 0.1, 0.1, 0.1, 0.1);
@@ -240,7 +244,7 @@ final class ZFighterEyeBeams {
 	}
 
 	/** One tick of the spin: a ring of beams, turned a little further each tick. */
-	private static void spinBeams(ServerPlayer player, Eyes eyes, Vec3 eye, int color, float power, long now) {
+	private static void spinBeams(ServerPlayer player, Eyes eyes, Vec3 eye, int color, float power, long now, boolean cold) {
 		ServerLevel level = player.level();
 		float base = player.getYRot() + eyes.spinPhase;
 		eyes.spinPhase += SPIN_STEP_DEGREES;
@@ -250,7 +254,7 @@ final class ZFighterEyeBeams {
 			Strike strike = trace(player, eye, dir, SPIN_RANGE);
 			MagicFx.beam(level, eye.add(dir.scale(EYE_OUT)), strike.end, RADIUS * 1.4F, color, BEAM_TICKS);
 			if (strike.target != null && now % HIT_EVERY == i % HIT_EVERY) {
-				hit(level, player, strike.target, DAMAGE * SPIN_SHARE * power, eye, strike.end);
+				hit(level, player, strike.target, DAMAGE * SPIN_SHARE * power, eye, strike.end, cold);
 			}
 		}
 	}
@@ -269,12 +273,26 @@ final class ZFighterEyeBeams {
 	/**
 	 * A beam's bite on {@code foe}. Andy (2026-12-01): "lasers should now take off limbs on contact, but not the head unless
 	 * downed": the limbs the beams' line ({@code from} to {@code to}) touches come off first ({@link com.jaymospowers.core.Dismember#laser}).
+	 * A Frost-born's ({@code cold}) don't: they take a limb only by being held on it ({@link #focus}).
 	 */
-	private static void hit(ServerLevel level, ServerPlayer player, LivingEntity foe, float damage, Vec3 from, Vec3 to) {
-		com.jaymospowers.core.Dismember.laser(foe, player, from, to, RADIUS);
+	private static void hit(ServerLevel level, ServerPlayer player, LivingEntity foe, float damage, Vec3 from, Vec3 to, boolean cold) {
+		if (!cold) {
+			com.jaymospowers.core.Dismember.laser(foe, player, from, to, RADIUS);
+		}
 		foe.setInvulnerableTime(0);
 		foe.hurtServer(level, ZFighterKi.source(player), damage);
 		ZFighterPoise.wear(foe, POISE_WEAR);
+	}
+
+	/**
+	 * Andy (2026-12-01), of the Frost-born's beams: "these beams should frost the wounds shut and they have to focus on the limb
+	 * for a second to get the dismember". Each tick a Frost-born's beams lie on {@code foe}: a limb they stay on a second comes
+	 * off, frosted shut ({@link com.jaymospowers.core.Dismember#laserFocus}).
+	 */
+	private static void focus(ServerPlayer player, LivingEntity foe, Vec3 from, Vec3 to, boolean cold) {
+		if (cold) {
+			com.jaymospowers.core.Dismember.laserFocus(player, foe, from, to, RADIUS, true);
+		}
 	}
 
 	/** Where a line from {@code from} along {@code dir} ends: the first block, or the first living thing in the way. */
