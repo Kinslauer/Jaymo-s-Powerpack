@@ -27,5 +27,7 @@ abstract class ScreenShakeMixin {
 		com.jaymospowers.client.wounds.SpinDizzyHud.applyCamera(poseStack, partialTicks);
 		// looking down a strong scope, the view drifts (GunHandling)
 		com.jaymospowers.client.armory.GunHandling.applyCamera(poseStack, partialTicks);
+		// drifting down through the sky, the view sways like a leaf (SkyDrift)
+		com.jaymospowers.client.aether.CloudSeaWind.applyCamera(poseStack, partialTicks);
 	}
 }

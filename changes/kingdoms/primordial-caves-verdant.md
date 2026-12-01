@@ -1,0 +1,6 @@
+# Primordial Caves move to the Verdant World, larger
+- **Where**: Alex's Caves' Primordial Caves no longer generate in the Overworld (Andy, 2026-12-01: "the primordial caves should spawn on verdant instead, and be even larger"). They lie under the Verdant World now, one cavern in every 2400-block square, round a point near its middle.
+- **Size**: each cavern is about 640 blocks out from its middle (a sixth smaller to a sixth bigger, ragged edge), against about 300 for Alex's own; about a fifth of the Verdant World's underground is primordial cave. Only underground, from Alex's own depth for them (a little under the surface) down.
+- **How**: `PrimordialVerdant` (the layout; at server start it adds the biome to the Verdant World's possible biomes, so Alex's Dino Bowl hollows, volcanoes and plants follow it there), `mixin/alexscaves/VerdantPrimordialMixin` (the Verdant World's two biome resolvers), and `AlexsCavesCompat.keeps` turns every Overworld primordial cell down. The other five cave biomes are unchanged. Only new chunks: caves already made in the Overworld stay.
+- A Primordial Caves map now finds them only when used on the Verdant World.
+- Built; not played. World generation can't be load-tested in the cloud.

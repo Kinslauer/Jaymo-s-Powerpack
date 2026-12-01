@@ -20,3 +20,4 @@ kingdoms/src/main/resources/assets/jaymoskingdoms/items/wagon_plate.json  # plac
 src/main/resources/assets/jaymospowers/textures/item/armory/twin_batons.png  # the Black Panther Mod's CC0 club texture, unchanged (Claude threads don't repaint art; Black Panther r5, 2026-12-01)
 src/main/resources/assets/jaymospowers/textures/item/armory/hellfire_chains.png  # the Black Panther Mod's CC0 hellfire chains texture, unchanged (Claude threads don't repaint art; Black Panther r6, 2026-12-01)
 src/main/resources/assets/jaymospowers/textures/item/spirit_bloom.png  # the Black Panther Mod's CC0 flower texture, unchanged (Claude threads don't repaint art; Black Panther p8, 2026-12-01)
+src/main/resources/assets/jaymospowers/textures/item/gear/smoke_bomb.png  # the Black Panther Mod's CC0 ninja smoke bomb texture, unchanged (Claude threads don't repaint art; Black Panther k6, 2026-12-01)

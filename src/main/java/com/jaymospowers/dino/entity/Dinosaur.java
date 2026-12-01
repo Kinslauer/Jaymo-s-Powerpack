@@ -497,8 +497,8 @@ public class Dinosaur extends TamableAnimal implements PlayerRideableJumping {
     */
    public static boolean checkSpawnRules(EntityType<? extends Dinosaur> type, ServerLevelAccessor level, EntitySpawnReason reason, BlockPos pos, RandomSource random) {
       if (reason == EntitySpawnReason.NATURAL || reason == EntitySpawnReason.CHUNK_GENERATION) {
-         // the Verdant World, or Alex's Primordial Caves under the far land (Dino#PRIMORDIAL_CAVES), where it is always dark
-         boolean cave = level.getLevel().dimension() != Dino.VERDANT_WORLD && level.getBiome(pos).is(Dino.PRIMORDIAL_CAVES);
+         // the Verdant World, and Alex's Primordial Caves under it (Dino#PRIMORDIAL_CAVES), where it is always dark
+         boolean cave = level.getBiome(pos).is(Dino.PRIMORDIAL_CAVES);
          if (!DinoConfig.NATURAL_SPAWNS || level.getLevel().dimension() != Dino.VERDANT_WORLD && !cave) {
             return false;
          }
