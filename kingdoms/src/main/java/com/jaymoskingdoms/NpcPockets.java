@@ -284,7 +284,7 @@ public final class NpcPockets {
 		return taken;
 	}
 
-	/** From {@code LivingEntityDeathLootMixin}, as {@code mob}'s gear drops: its belt and pockets drop too. */
+	/** From {@code LivingEntityDeathLootMixin}, as {@code mob}'s gear drops: its belt, its put-by weapons and pockets drop too. */
 	public static void died(ServerLevel level, LivingEntity entity) {
 		if (!(entity instanceof Mob mob)) {
 			return;
@@ -292,6 +292,10 @@ public final class NpcPockets {
 		ItemStack belt = Sidearms.take(mob);
 		if (!belt.isEmpty()) {
 			mob.spawnAtLocation(level, belt);
+		}
+		// (and the weapons it put by off duty or stowed at sea: Holsters)
+		for (ItemStack putBy : Holsters.take(mob)) {
+			mob.spawnAtLocation(level, putBy);
 		}
 		if (!has(mob)) {
 			return;

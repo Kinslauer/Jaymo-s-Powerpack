@@ -79,7 +79,8 @@ public final class Haggle {
 		if (haggled(player, q.id()) || Tales.ofTale(q) || q.reward().milli() <= 0 || offered && q.id().equals(giver.getAttached(OFFER_HAGGLED))) {
 			return false;
 		}
-		return offered || q.kind() >= Quest.PACK && level.getGameTime() - q.givenAt() <= BOARD_TICKS;
+		// (a contract's fee is haggled over when the poster names it, not when the notice was taken: Contracts)
+		return offered || Contracts.haggling(q) || q.kind() >= Quest.PACK && q.kind() != Quest.CONTRACT && level.getGameTime() - q.givenAt() <= BOARD_TICKS;
 	}
 
 	// ---- asking --------------------------------------------------------------------------------------------------

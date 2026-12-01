@@ -473,6 +473,8 @@ public final class ZFighterPower implements Power {
 		ZFighterTournaments.init();
 		ZFighterAfterlife.init();
 		ZFighterDemonRealm.init();
+		// the hellfire waste and the Master of the Abyss on his throne
+		ZFighterDemonThrone.init();
 		ZFighterNetherList.init();
 		// the Darkened Chapel, where a demon master comes up to the corrupted
 		ZFighterChapel.init();

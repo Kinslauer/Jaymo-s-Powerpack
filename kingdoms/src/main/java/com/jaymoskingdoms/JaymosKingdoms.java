@@ -89,6 +89,10 @@ public final class JaymosKingdoms implements ModInitializer {
 		VillageStyles.register();
 		RoadOutposts.register();
 		Outliers.register();
+		Contracts.register();
+		HunterDread.register();
+		GuildHall.register();
+		ChangedHunters.register();
 		CampExtras.register();
 		// 0.7.101: the hidden blade (Stealth 5), its leap and the Crippled status
 		HiddenBlade.register();
@@ -234,6 +238,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		Trees.register();
 		// felling: cut through the trunk, cracks and creaks, the ground's thump, half-cut trees that give way
 		Felling.register();
+		ClawMarks.register();
 		// blasts that undercut a building bring down what's over the hole (chests ride down whole)
 		Collapse.register();
 		LooseWood.register();
@@ -427,6 +432,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		Rearm.register();
 		// ranged NPCs' sidearms, and what they carry shown on their bodies
 		Sidearms.register();
+		Holsters.register();
 		// NPCs' pockets: a search screen on the downed, dropped when they die
 		NpcPockets.register();
 		// 0.5.50: pickpocketing (before Quests, whose sneak-use on a villager it takes from behind)
@@ -517,6 +523,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		Tribes.register();
 		Pedlars.register();
 		Bestiary.register();
+		AlchemistJournal.register();
 		// (0.7.490) Hordes, Orc war journals: the journals orcs and goblins leave, the data books, the Lore Codex that keeps them
 		WarJournal.register();
 		LoreCodex.register();
@@ -1368,6 +1375,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		JoinHush.register();
 		AshRot.register();
 		ArtKeys.register();
+		// Hunter's Road 10: the Hunter's signs
+		HunterSigns.register();
 		// the Cleric's medallion board (the medallion key and the number keys as its marks)
 		MedallionBoard.register();
 		// (Awakening picks) the Cordon, who hunt the awakened (and its courts' attachment), and awakened strangers on the road

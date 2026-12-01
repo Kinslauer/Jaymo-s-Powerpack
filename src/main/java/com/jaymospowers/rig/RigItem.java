@@ -26,6 +26,7 @@ public class RigItem extends Item {
 		RigFrame frame = RigFrame.of(stack);
 		builder.accept(Component.translatable("tooltip.jaymospowers.rig.frame", Component.translatable("rig.jaymospowers.frame." + frame.id()))
 			.withStyle(ChatFormatting.DARK_AQUA));
+		builder.accept(Component.translatable("tooltip.jaymospowers.rig.tier", RigTiers.of(stack), RigTiers.MAX_TIER).withStyle(ChatFormatting.DARK_AQUA));
 		if (this.piece == Rig.Piece.CORE) {
 			int charge = stack.getOrDefault(Rig.CHARGE, 0);
 			builder.accept(Component.translatable("tooltip.jaymospowers.rig.charge", Math.round(charge * 100.0F / Rig.MAX_CHARGE))

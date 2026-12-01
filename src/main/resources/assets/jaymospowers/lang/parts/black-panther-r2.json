@@ -1,0 +1,9 @@
+{
+  "rig.jaymospowers.frame.woven": "Woven",
+  "screen.jaymospowers.rig_forge.note.woven": "Close and dark. Silent, soaks up blows, cloaks",
+  "gui.jaymospowers.rig_menu.woven_release": "Release the Weave",
+  "gui.jaymospowers.rig_menu.cloak": "Cloak",
+  "gui.jaymospowers.rig_menu.woven": "Needs a whole Woven suit",
+  "message.jaymospowers.rig.woven.needs_frame": "Only a whole Woven suit can do that",
+  "message.jaymospowers.rig.woven.weak": "The weave holds too little to let out"
+}

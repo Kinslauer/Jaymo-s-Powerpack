@@ -75,6 +75,13 @@ public final class RigSuitUp {
 	static final double STEP_RANGE = 3.0;
 	/** A fall of at least this (blocks) is "from a great height" for the falling assembly; a shorter one is a flight-in. */
 	static final float FALL_MIN = 7.0F;
+	/**
+	 * (Black Panther port, row A11) The suit calls itself: wearing only the Core, with its other pieces parked and at least
+	 * {@link #AUTO_CHARGE} in it, a fall of {@link #AUTO_FALL} blocks or more builds the suit on through the fall, and it goes
+	 * straight into flight (only hover below the Mind's flight level).
+	 */
+	static final float AUTO_FALL = 6.0F;
+	static final int AUTO_CHARGE = 100;
 	/** The thrusters' price (Core charge); the brake: upward gain a tick (blocks/tick), the slowest it lets you sink, how much sideways drift it keeps. */
 	static final int BRAKE_COST = 50;
 	static final double BRAKE_GAIN = 0.32, SINK_SPEED = 0.22, DRIFT_KEPT = 0.82;
@@ -100,6 +107,8 @@ public final class RigSuitUp {
 		long assembleUntil = Long.MIN_VALUE;
 		long graceUntil = Long.MIN_VALUE;
 		boolean sputtered;
+		/** The suit called itself through the fall: when it is all on, it flies instead of braking to the ground. */
+		boolean flyAfter;
 	}
 
 	/** Players whose suit is dropping them through a falling assembly. */
@@ -322,6 +331,32 @@ public final class RigSuitUp {
 		Fall fall = FALLS.get(id);
 		if (fall != null) {
 			tickFall(player, fall);
+		} else if (wearing) {
+			autoFall(player);
+		}
+	}
+
+	/** Wearing only the Core, falling far enough, with the rest parked and charge to spare: the suit calls itself. */
+	private static void autoFall(ServerPlayer player) {
+		if (player.fallDistance < AUTO_FALL || player.onGround() || player.isInWater() || player.isPassenger() || player.isFallFlying()
+			|| player.getAbilities().flying || Rig.core(player).isEmpty() || Rig.charge(player) < AUTO_CHARGE
+			|| RigCall.calling(player) || RigCall.parking(player) || !RigCall.hasParked(player, Rig.Piece.THRUSTERS)
+			|| RigMoves.thrust(player) != RigMoves.THRUST_NONE) {
+			return;
+		}
+		for (Rig.Piece piece : Rig.Piece.values()) {
+			if (piece != Rig.Piece.CORE && Rig.wears(player, piece)) {
+				return;
+			}
+		}
+		RigCall.call(player, true);
+	}
+
+	/** The falling assembly under way ends in flight, not on the ground. */
+	static void flyAfter(ServerPlayer player) {
+		Fall fall = FALLS.get(player.getUUID());
+		if (fall != null) {
+			fall.flyAfter = true;
 		}
 	}
 
@@ -367,6 +402,12 @@ public final class RigSuitUp {
 			boolean late = gap >= 0.0 && gap <= stopDistance(speed + 0.5) + BRAKE_MARGIN + speed;
 			if (late && assembling) {
 				RigCall.finishNow(player);
+			}
+			if (fall.flyAfter && !assembling && !late && Rig.fullSet(player)) {
+				// all on, and room below: the thrusters open up and it flies
+				forget(player);
+				RigActives.takeFlight(player);
+				return;
 			}
 			if (!assembling || late) {
 				brake(player, fall, now);

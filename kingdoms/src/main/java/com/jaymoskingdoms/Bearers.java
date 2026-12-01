@@ -63,8 +63,9 @@ import org.jspecify.annotations.Nullable;
  * way from the seat ({@link #GRAVEYARD_MIN}-{@link #GRAVEYARD_MAX} blocks) and grows grave by grave. Right-click a
  * headstone with an empty hand to read who lies there.</li>
  * <li><b>The enemy's</b> (raiders, barbarians, orcs, goblins, a realm at war's soldiers, looters and assassins) are left a
- * while ({@link #FOE_SETTLE}: the victors, and looters, see to their pockets first), then burned: thrown into a safe fire
- * pit, campfire or lava nearby, or lit where they lie on bare ground ({@link Undertakers}' rules).</li>
+ * while ({@link #FOE_SETTLE}: the victors, and looters, see to their pockets first), then buried in a pit close by, out of
+ * the graveyard ({@link Pits}: fires spread far too easily). Only with no ground to dig are they burned, and only in the
+ * dry: thrown into a safe fire pit, campfire or lava nearby, or lit where they lie on bare ground ({@link Undertakers}' rules).</li>
  * </ul>
  * Monsters are still the guards' and golems' to burn ({@link Undertakers}); animals are left to be butchered; a player's
  * body is never touched (their things stay theirs).
@@ -197,15 +198,18 @@ public final class Bearers {
 		}
 	}
 
-	enum Kind { BURY, PYRE, BURN }
+	enum Kind { BURY, PIT, PYRE, BURN }
 
-	enum Stage { FETCH, HAUL, DIG, LIGHT }
+	enum Stage { FETCH, HAUL, DIG, PIT, LIGHT }
 
 	private static final class Duty {
 		final UUID bearer, corpse;
 		final int realm;
 		final Kind kind;
-		/** The grave's headstone ({@link Kind#BURY}), the fire ({@link Kind#PYRE}), a bare spot ({@link Kind#BURN}) or null to burn it where it lies. */
+		/**
+		 * The grave's headstone ({@link Kind#BURY}), an enemy's pit's mouth ({@link Kind#PIT}), the fire ({@link Kind#PYRE}), a
+		 * bare spot ({@link Kind#BURN}) or null to burn it where it lies.
+		 */
 		final @Nullable BlockPos to;
 		final Dead dead;
 		final long until;
@@ -213,6 +217,8 @@ public final class Bearers {
 		int dug;
 		/** (0.7.546) A ruler's body, brought from {@link RoyalRemains}: a candle on the headstone, and the town mourns. */
 		boolean royal;
+		/** The enemy's pit being dug ({@link Kind#PIT}). */
+		final Pits.@Nullable Dig pit;
 
 		Duty(UUID bearer, UUID corpse, int realm, Kind kind, @Nullable BlockPos to, Dead dead, long until) {
 			this.bearer = bearer;
@@ -222,6 +228,7 @@ public final class Bearers {
 			this.to = to;
 			this.dead = dead;
 			this.until = until;
+			this.pit = kind == Kind.PIT && to != null ? new Pits.Dig(to) : null;
 		}
 	}
 
@@ -341,6 +348,9 @@ public final class Bearers {
 						if (d.to != null) {
 							RESERVED.remove(d.to.asLong(), d.bearer);
 						}
+						if (d.kind == Kind.PIT) {
+							Pits.release(d.to);
+						}
 					}
 				}
 			}
@@ -456,14 +466,20 @@ public final class Bearers {
 				duty = new Duty(bearer.getUUID(), id, f.id(), Kind.BURY, grave, dead, now + GIVE_UP);
 				RESERVED.put(grave.asLong(), bearer.getUUID());
 			} else {
-				BlockPos pyre = Undertakers.pyre(level, corpse.blockPosition(), PYRE_REACH);
-				if (pyre != null) {
+				// the enemy's go in a pit close by; burned only with no ground to dig, and only in the dry
+				BlockPos at = corpse.blockPosition();
+				BlockPos pit = Pits.site(level, at);
+				BlockPos pyre = pit == null ? Undertakers.pyre(level, at, PYRE_REACH) : null;
+				if (pit != null) {
+					duty = new Duty(bearer.getUUID(), id, f.id(), Kind.PIT, pit, dead, now + GIVE_UP);
+					Pits.reserve(pit, bearer);
+				} else if (pyre != null) {
 					duty = new Duty(bearer.getUUID(), id, f.id(), Kind.PYRE, pyre, dead, now + GIVE_UP);
-				} else if (Undertakers.clear(level, corpse.blockPosition())) {
+				} else if (Undertakers.clear(level, at) && !Pits.wet(level, at)) {
 					duty = new Duty(bearer.getUUID(), id, f.id(), Kind.BURN, null, dead, now + GIVE_UP);
 				} else {
-					BlockPos spot = Undertakers.spot(level, corpse.blockPosition());
-					if (spot == null) {
+					BlockPos spot = Undertakers.spot(level, at);
+					if (spot == null || Pits.wet(level, spot)) {
 						LEFT.put(id, now + RETRY);
 						continue;
 					}
@@ -617,6 +633,19 @@ public final class Bearers {
 					d.stage = Stage.LIGHT;
 					return true;
 				}
+				if (d.kind == Kind.PIT) {
+					if (!Pits.atMouth(bearer, to)) {
+						Undertakers.walk(bearer, Pits.approach(bearer, to), pace(level, d));
+						return true;
+					}
+					d.stage = Stage.PIT;
+					return true;
+				}
+				if (d.kind != Kind.BURY && Pits.wet(level, to)) {
+					// rain's come on: no fire stays lit in it. Put down, and seen to again (into the ground)
+					KitchenCompat.throwAt(corpse, bearer.position());
+					return false;
+				}
 				BlockPos stand = d.kind == Kind.BURY ? plot(to) : to;
 				double reach = d.kind == Kind.BURY ? GRAVESIDE : d.kind == Kind.PYRE ? Undertakers.THROW : Undertakers.PUT_DOWN;
 				if (horizontalDistSqr(bearer, stand) > reach * reach) {
@@ -658,6 +687,25 @@ public final class Bearers {
 					return false;
 				}
 			}
+			case PIT -> {
+				if (d.pit == null) {
+					return false;
+				}
+				if (d.pit.stage != Pits.Stage.FILL && d.pit.stage != Pits.Stage.LAY && !holding) {
+					d.stage = Stage.FETCH;
+					return true;
+				}
+				Pits.Result result = Pits.work(level, bearer, corpse, d.pit, now);
+				if (result == Pits.Result.FAILED) {
+					KitchenCompat.throwAt(corpse, bearer.position());
+					return false;
+				}
+				if (result == Pits.Result.DONE) {
+					WHO.remove(d.corpse);
+					JaymosKingdoms.LOGGER.debug("{} put {} in the ground at {}", bearer.getName().getString(), d.dead.name().getString(), d.to);
+					return false;
+				}
+			}
 			case LIGHT -> {
 				if (bearer.distanceToSqr(corpse) > (REACH + 1.0) * (REACH + 1.0)) {
 					Undertakers.walk(bearer, corpse.blockPosition(), pace(level, d));
@@ -665,6 +713,10 @@ public final class Bearers {
 				}
 				if (!corpse.onGround()) {
 					return true;
+				}
+				if (Pits.wet(level, corpse.blockPosition())) {
+					// rain's come on: it would only go out. Left, and seen to again (into the ground)
+					return false;
 				}
 				bearer.getNavigation().stop();
 				bearer.getLookControl().setLookAt(corpse);

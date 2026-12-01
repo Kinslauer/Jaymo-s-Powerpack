@@ -438,6 +438,13 @@ abstract class McaDialogueMixin {
 			ci.cancel();
 			return;
 		}
+		if ("main".equals(question) && com.jaymoskingdoms.HuntTalk.ANSWER.equals(answer)) {
+			// (Hunter's Road) a monster contract's questions, answers and fee
+			villager.getInteractions().stopInteracting();
+			com.jaymoskingdoms.HuntTalk.open(player, villager);
+			ci.cancel();
+			return;
+		}
 		if ("main".equals(question) && com.jaymoskingdoms.Banks.ANSWER.equals(answer)) {
 			// (Andy, 2026-11-23) banking at the counter
 			villager.getInteractions().stopInteracting();

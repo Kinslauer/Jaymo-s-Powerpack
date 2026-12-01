@@ -19237,3 +19237,84 @@ Factions now belong to a people — Human, Nonhuman, Bandit, Pirate, Greenskin, 
 - Ported in idea from the Black Panther Mod (Riley, CC0): `licenses/black-panther-mod/`.
 - Placeholder looks: the mantle is drawn as a dyed leather coat and the scroll reuses the Hold scroll's art, until the art agent makes their own.
 - Built; not played.
+
+## 0.14.86 (2026-12-01): Hunter's Road 10: the Hunter's signs (#2461)
+
+- **Five signs** on the Ranger's tree, in a row under the Hunter's crossroads (only a Ranger who took the Hunter road can learn them): Shove (a cone of force), Flame (a short cone of fire), Ward (absorbs a few blows), Snaring glyph (laid on the ground, roots the first foe to step on it) and Calming charm (a beast or person forgets its quarrel until it is hurt; the dead, spirits, the cursed, corpse-eaters and brutes cannot be calmed). Each has its own picture on the tree and its own key (number pad +, *, Enter, = and , by default, all rebindable, under "Jaymo's Hunter's Signs").
+- Each sign costs a wait of its own and a little wind (food exhaustion), and cannot be made on an empty belly. Weaker than a mage's spells; nothing is thrown.
+- Loading screen hints 320 to 322.
+- Built; not played.
+
+## 0.14.87 (2026-12-01): Hunter's Road 5 models: trolls, burrow-imps, the frost giant and the frost anchor (#2465)
+
+- **Art only, no gameplay**: GeckoLib models, textures and animations for the patch 5 creatures, for the gameplay patch to wire in.
+- **Troll** (new GeckoLib model in our look, base for the existing troll): rock, ice and forest kinds on one shared texture layout, each
+  with a calm and a rabid model (bloodshot eyes, froth, matted ridge); a rock bone it pries up and throws. Moves: idle, walk, run,
+  attack (two-handed smash), throw, drink, sit, wait, guard, barter, roar.
+- **Burrow-imp** (small, wiry, long picking claws, swept ears, spurred tail) and **burrow-imp warrior** (bigger, in a bucket helm,
+  plates, lid-shield and cleaver). Imp moves: idle, walk, run, attack, burrow, emerge, flee. Warrior moves: idle, walk, run,
+  attack, rally, emerge.
+- **Frost giant**: a stooped hulk in a white pelt with a beard, antlers of ice and a growing crest of ice, an anchor on a four-bone
+  chain. Moves: idle, walk, run, anchor_swing, anchor_slam, anchor_throw, anchor_haul, charge, leap, land, snow_rage, rage_idle.
+- **Frost anchor**: inventory icon, held and on-the-back item models, and a thrown model with its chain (fly, stuck, haul).
+- **Troll hold props**: a toll sign and a pile of gnawed bones, as block models.
+- Made by `kingdoms/tools/gen_hr5_models.py` (from `kingdoms/tools/hr5_models/`); the editable projects are in `kingdoms/art/`; the
+  preview sheets are in `docs/previews/hunters-road-5-models/`.
+- Built; not seen in game (animations and held-item transforms are checked on the preview sheets only).
+
+## 0.14.88 (2026-12-01): Hunter's Road 9 - monster contracts, cursed people, the hunter's welcome, and places (#2466)
+
+- **Monster contracts (N1)**: a board work kind. A notice names what was lost (goats, a fisherman), not the monster. Ask around town (a liar points the wrong way), follow the tracks and blood to the lair, find the victim, name the beast from your bestiary to whoever posted it, then settle the fee (they may underplay it; haggle or call them on it). Every lair has a logged reason: den, churchyard, mire, cabin, camp. Talk is MCA's "About the hunt" answer with speech bubbles and short menus, never chat.
+- **The monster was a person (N4)**: cabin and camp contracts may hide a werewolf or vampire person. Kill them for the fee, or lift the curse (a night with them under a light, a rite with silver and candles, or the right truth told). The ending (a grave, or the person back in town) is kept by the tale.
+- **Feared and needed (N3)**: a known hunter (hunts done, trophies carried, hunter's eyes) is feared: children run, traders charge more, the inn has no room. Prejudice and Liars shape it; it is fixed within a talk. A village saved warms slowly.
+- **The expelled alchemist's house (T-F1)**: at a village's edge, or in woods outside an academy town. His journal (new item) teaches the hunters' formulas one page a day.
+- **Hunters' watchtowers (T-F2)**: on roads past swamps and corpse-eater nests; their hunters tell what a monster you have met fears.
+- **Silver mines (T-F4)**: small and large, some abandoned, with silver ore in the stone.
+- **The hunters' guild hall (T-F3)**: in towns of 30 and up; the guildmaster posts contracts (four stars to a hunter of name) and sells formulas and silver.
+- **Changed hunters (T-N2)**: travellers on the road: traders, teachers (a lean, a formula, what a monster fears) and hirelings (a day). Those who went too far are the camp contract. Patch 11's mutations and marks join through `ChangedHunters.addMark`.
+- Needs Jaymo's Powers for formulas, leans, hunter's eyes and silver; without it those parts are left out.
+- Loading hints 301 to 309.
+- Built; not played.
+
+## 0.14.89 (2026-12-01): Smaller grave-gnawers (#2468)
+
+- **Grave-gnawers are half the size** (a gnawer now stands about 0.7 blocks); their pack leaders are three quarters of their old size (about 1.5 blocks).
+- **Weaker**: a gnawer has 10 health, hits for 2.5 and wears no armour (was 18, 4 and 2); a leader has 20 health, hits for 4, armour 2 (was 36, 6 and 5).
+- **Smaller packs**: 2 or 3 to a pack (was 2 to 4), at most 4 gnawers about a player (was 6), and a nest keeps at most 3 about it (was 4).
+
+## 0.14.90 (2026-12-01): The dead are buried, not burned (and never lit in the rain) (#2471)
+
+- Andy's clip (2026-12-01): a guard stood "Burying the dead" in the rain, lighting a body the rain put straight out, then
+  being handed it again every two seconds. Andy: "in most cases they should ACTUALLY bury the dead anyway, as the fires
+  spread far too easily."
+- **Burial first** (`Pits`, new): guards, sextons and iron golems (`Undertakers`) and the bearers who take up the enemy's
+  bodies (`Bearers`) carry a body to soft ground within 10 blocks (never a field, a path or a grave), dig a hole two
+  blocks deep with the body in their arms, drop it in and shovel the soil back, leaving a patch of coarse dirt. The body is
+  gone for good, as it was in ash before. What a monster wore and carried is taken off first: into the guard's realm's
+  stores (`Salvage`), or left at a golem's feet. Enemy bodies were already stripped by the bearer.
+- **Fire only as a fallback, only in the dry**: with no ground to dig, a body goes on a safe fire pit, campfire or lava
+  with no rain on it, then (guards and bearers, never golems) bare ground with nothing that catches about it. A fire duty
+  caught by rain puts the body down and plans again (into the ground); in the rain with nowhere to dig, the body is left
+  a minute instead of being re-handed out every two seconds. Rain is `isRainingAt`, so storm cells count.
+- The town's own dead still go to the graveyard (`Bearers` BURY) or a villager's hole (`Gravediggers`), unchanged.
+- Built (Kingdoms compileJava); not played.
+
+## 0.14.91 (2026-12-01): NPCs' put-away weapons hang on their bodies instead of vanishing (#2472)
+
+- **Off duty**: when MCA takes a guard or archer off duty and empties their hands, a weapon or shield that wasn't in their pack (a guard's paid-for kit blade, a sword or shield MCA made for the hand) used to be deleted. It's now put by (`Holsters`, saved, up to 4) and hung on the body by Powers' body homes: a blade at the hip, a bow or gun across the back, a shield on the back.
+- **Back on duty**: the same put-by stack (same wear) comes back to hand when MCA arms that hand with the same item; a hand MCA re-dresses with a new copy of what it already holds keeps its own.
+- **Ships**: a crew's weapons stowed at sea (`Crewmen.STOWED`) show on their bodies the same way.
+- **Taking them**: disarming a downed body takes its put-by and stowed weapons; they drop with its gear when it dies (into the corpse's loot).
+- Built; not played.
+
+## 0.14.92 (2026-12-01): Carrion birds scatter and circle (#2475)
+
+- **Carrion birds scatter**: crows, vultures and eagles take to the air, up and away, when a person or a monster they can see comes within 12 blocks, wherever they are. Players, villagers and other folk, illagers, witches, piglins, traders and any hostile mob count; someone downed doesn't. A crow still lets a friend near, or someone holding out seeds or meat.
+- **They circle the dead instead of landing**: birds drawn to a body lying out now wheel round it high up (12 to 16 blocks, each on its own ring) for as long as it lies there, instead of hanging in one spot in the air or landing beside it. Anyone standing at the body is below their reach, so they keep circling overhead.
+
+## 0.14.93 (2026-12-01): Watched keeps its build when you look away (#2476)
+
+- **Watched (Assassin gambit)**: the bonus built by keeping an unaware target in your crosshair no longer resets (Andy: "Progress bars for watching ... dont stay progressed"). Before, losing the target from the crosshair for half a second, or glancing at someone else, threw the whole build away. Now each target keeps its own build (up to 8 targets per player) until it notices you, dies, or your blow spends it; look back and it carries on. The blow only gets the bonus while the target still hasn't noticed you.
+- The "Watched +X%" readout is now a purple hold bar under the crosshair (caption keeps the percent) instead of action-bar text. The Stare counts the same kept build.
+- Classes: `RogueGambits` (`GAZES` now per target, `GAZES_KEPT`, `drop`, `cap`).
+- Built; not played.

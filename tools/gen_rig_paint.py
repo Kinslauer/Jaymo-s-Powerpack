@@ -24,7 +24,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gen_rig  # noqa: E402
 
 RIG = os.path.join(gen_rig.ASSETS, "textures", "entity", "rig")
-FRAMES = ("", "_scrap", "_shade", "_siege", "_hail", "_tinker")
+FRAMES = ("", "_scrap", "_shade", "_siege", "_hail", "_tinker", "_woven")
 # where a frame's plates land as greys (out of 255), and how bright the under-suit's weave is
 PLATE_GREY = 190
 UNDER_GREY = 185

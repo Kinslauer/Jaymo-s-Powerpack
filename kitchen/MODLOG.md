@@ -3208,3 +3208,27 @@ Not tested in game.
 
 - Powers' 44 new fish, raw and cooked, count as white or oily fish in every dish that takes one.
 - Built; not played.
+
+## 0.7.37 (2026-12-01): Ragdolls that weigh like bodies and don't pass through themselves (#2463)
+
+- **Weight**: every ragdoll point has a mass (trunk heaviest, legs more than arms, hands light). Sticks and joints pulled straight move the light end more, so a flailing hand no longer hauls the trunk about and a body falls trunk first (`RagdollRig#mass`).
+- **Limbs stay out of the body**: a humanoid's hands, feet and the middles of its limbs can't sink into its own trunk (they rest at its side or lie over its chest or back), and arms and legs can't pass through each other (`RagdollBody#limbs`). In the offline sim, bodies flung onto flat ground came to rest with a limb sunk through the trunk 90 times in 120 before, 0 now; limbs crossed through each other 52 in 120 before, 2 now.
+- **Limbs stay out of blocks along their length**: the middles of limbs, the neck and the torso's rim are pushed out of blocks as the joints are, so a leg across a block's corner no longer sinks into it to the knee (`RagdollRig#edgeA`, `RagdollBody#edges`). On rubble: 7 in 120 before, 2 now.
+- **Settling**: a point resting on the ground and barely sliding grips (no creeping down slopes or shivering), and limbs' swing about their joints is damped, so thrown bodies flop and come to rest instead of windmilling.
+- **Lost parts weigh nothing and touch nothing**: a corpse's missing head, arms or legs (`CorpseEntity#missing`, also when cut off as it lies) no longer collide with the ground or walls or drag the body about (`RagdollBody#setLost`); a body with both legs gone doesn't keel over on them, it drops.
+- New offline check `tools/ragdoll_sim/RagdollRealismCheck.java` (flung bodies on flat ground and rubble, legless/armless bodies); `RagdollSimCheck` still passes in full.
+- Built; not played.
+
+## 0.7.38 (2026-12-01): drag bodies by the nearest part (#2474)
+
+- **Drag grip**: holding use on a body to drag it now takes it by whichever part is nearest your hand, not always the
+  right leg. A person by an ankle, a wrist, a shoulder or the head (hair); an animal by a leg or the scruff; a snake by
+  the tail or the head; anything else by a corner. A part you can't reach clearly past a block (a wall, the ground)
+  counts 2 blocks further off, so a body with its legs in a corner is taken by the shoulders or the head instead. Parts
+  the body has lost are never picked (a headless body isn't dragged by the hair, a legless one not by the ankle).
+- The hold bar names the part ("Taking hold of the head", "a shoulder", "an arm", "a leg", "the scruff", "the tail").
+- The chosen point is synced to clients (`CorpseEntity.GRIP`), so the client drag sim (`DragSim`) and the dragger's arm
+  pose (`DragPose`) hold the same part. `CorpseEntity.gripPoints`, `nearestGrip`, `gripName`; the old fixed grip is
+  `defaultGrip` (used until the grip arrives).
+- Downed (living) people are unchanged: Jaymo's Powers already drags them by the shoulder.
+- Built in the cloud; not played.

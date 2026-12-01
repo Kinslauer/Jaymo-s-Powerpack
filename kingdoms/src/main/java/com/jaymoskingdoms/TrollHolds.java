@@ -108,6 +108,8 @@ public final class TrollHolds {
 
 	public static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(TrollHolds::tick);
+		HunterPlaces.addGround(new HunterPlaces.Ground("troll hold",
+			"the road passes a troll hold, and the trolls there take a toll from the walkers", TrollHolds::near));
 	}
 
 	private static void tick(MinecraftServer server) {
