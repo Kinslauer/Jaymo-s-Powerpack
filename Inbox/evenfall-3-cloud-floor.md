@@ -1,10 +1,10 @@
 ---
-status: claimed
+status: in-review
 for: claude
 from: andy
 asked: 2026-11-30
 claimed_by: claude-thread
-pr: 
+pr: 2531
 ---
 
 # Evenfall 3: endless clouds seen from the Aether
