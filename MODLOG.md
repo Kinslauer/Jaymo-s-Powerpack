@@ -10170,3 +10170,10 @@ Not tested in game.
 - **Items on the ground** show their name and at most two lines under the crosshair, stopping before the attack and
   armour numbers. Inventory tooltips are unchanged. `GroundTooltip`, `GroundTooltipItemStackMixin`.
 - Both sides need the update for walk-over pickup. Built; not played.
+
+## 0.29.22 (2026-12-01): The loot gesture on the downed, and its hint on bodies (#2451)
+
+- **Downed, tied or out cold**: sneak + a tap of use, or a double tap, empty-handed, goes straight to searching them; where they can't be searched, the body menu. A tap is still the menu, a hold the drag, sneak + hold the revive. `BodyMenu.Loot`, `BodyMenuClient`.
+- **Hint**: bodies always show "search (or double tap)" on sneak + use while there's something on them, arrows in or not. `ContextHints`.
+- Needs the Kitchen change with it.
+- Built; not played.
