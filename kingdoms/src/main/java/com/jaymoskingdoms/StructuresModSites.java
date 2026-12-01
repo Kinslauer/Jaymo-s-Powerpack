@@ -1,6 +1,23 @@
 package com.jaymoskingdoms;
 
 import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.Codec;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.phys.AABB;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -33,7 +50,10 @@ import org.jspecify.annotations.Nullable;
  * Tomb's dead (Andy, 2026-12-01: "another stormborn tomb with draugr and a skeleton lord"); a sleeping
  * {@link SkeletonLord} stands in the middle of its top floor.</li>
  * <li><b>Illager fort</b>: its pillager and vindicator spawners are gone; in their place stands a garrison
- * ({@link #GARRISON} each) that stays, so the fort is held, not a mob farm.</li>
+ * ({@link #GARRISON} each) that stays, so the fort is held, not a mob farm. Its people are captives, chained as they
+ * load and taken from the nearest settlement ({@link #prisoner}).</li>
+ * <li><b>Castle under siege</b>: the fight saved in it (illagers and ravagers outside, iron golems inside) waits, held
+ * still, until a player first comes near; then it is fought, and whoever is left holds the castle.</li>
  * </ul>
  */
 public final class StructuresModSites {
@@ -67,11 +87,117 @@ public final class StructuresModSites {
 		return template.getNamespace().equals(MOD) ? new Changes(template.getPath()) : null;
 	}
 
-	/** Whether a creature saved in the template being placed comes into the world. */
+	/**
+	 * Whether a creature saved in the template being placed comes into the world, readying it as it does: the castle under
+	 * siege's fighters wait, held still and kept, until a player comes ({@link #visit}).
+	 */
 	public static boolean keeps(Entity entity) {
 		Identifier template = PLACING.get();
-		return template == null || !template.getNamespace().equals(MOD) || !template.getPath().startsWith("swing")
-			|| entity.getType() != EntityTypes.WOLF;
+		if (template == null || !template.getNamespace().equals(MOD)) {
+			return true;
+		}
+		String name = template.getPath();
+		if (name.startsWith("swing") && entity.getType() == EntityTypes.WOLF) {
+			return false;
+		}
+		if (name.equals("castle_war") && entity instanceof Mob mob && !(entity instanceof Villager)) {
+			mob.setNoAi(true);
+			mob.setPersistenceRequired();
+		}
+		return true;
+	}
+
+	// ---- when a player comes -------------------------------------------------------------------------------------------
+
+	/** How often (ticks) players are looked round for a siege castle they haven't been near yet. */
+	static final int EVERY = 100;
+	/** How near (chunks, either way) a player is when the siege starts. */
+	static final int VISIT_CHUNKS = 5;
+	/** How far round the castle's bounds its fighters are looked for (blocks). */
+	static final int SPREAD = 16;
+	/** The siege castles players have come near (their start chunks), so each starts once. Saved. */
+	static final AttachmentType<List<Long>> VISITED = AttachmentRegistry.create(JaymosKingdoms.id("structures_mod_visited"),
+		builder -> builder.persistent(Codec.LONG.listOf()));
+	static final ResourceKey<Structure> SIEGE = ResourceKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath(MOD, "castle_war"));
+	static final ResourceKey<Structure> FORT = ResourceKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath(MOD, "pillager_castle"));
+
+	static void register() {
+		ServerTickEvents.END_SERVER_TICK.register(server -> {
+			if (server.getTickCount() % EVERY != 0) {
+				return;
+			}
+			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+				if (player.level() instanceof ServerLevel level && level.dimension() == Level.OVERWORLD) {
+					look(level, player);
+				}
+			}
+		});
+		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+			if (entity instanceof Villager v && !v.isBaby() && !v.hasAttached(Captives.CAPTIVE)) {
+				prisoner(level, v);
+			}
+		});
+	}
+
+	/**
+	 * A grown villager come into the world inside the illager fort is its prisoner: held in chains as a captive from the
+	 * nearest settlement ({@link Captives}), to be freed and taken home. Done as they load, so the fort's garrison never
+	 * gets at them first (MCA swaps the saved villager for its own as it loads; that one is held in turn).
+	 */
+	static void prisoner(ServerLevel level, Villager v) {
+		if (!level.structureManager().getStructureWithPieceAt(v.blockPosition(), h -> h.is(FORT)).isValid()) {
+			return;
+		}
+		Faction home = Captives.nearestSettlement(level.getServer(), v.blockPosition());
+		if (home == null) {
+			home = Captives.farSettlement(level.getServer(), v.blockPosition());
+		}
+		if (home != null) {
+			Captives.hold(level, v, home);
+		}
+	}
+
+	/** Any siege castle whose start lies in a loaded chunk near {@code player}, not yet started. */
+	private static void look(ServerLevel level, ServerPlayer player) {
+		Structure siege = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getValue(SIEGE);
+		if (siege == null) {
+			return;
+		}
+		ChunkPos at = player.chunkPosition();
+		for (int dx = -VISIT_CHUNKS; dx <= VISIT_CHUNKS; dx++) {
+			for (int dz = -VISIT_CHUNKS; dz <= VISIT_CHUNKS; dz++) {
+				LevelChunk chunk = level.getChunkSource().getChunkNow(at.x() + dx, at.z() + dz);
+				if (chunk == null) {
+					continue;
+				}
+				StructureStart start = chunk.getStartForStructure(siege);
+				if (start != null && start.isValid() && firstVisit(level, chunk.getPos())) {
+					visit(level, start.getBoundingBox());
+				}
+			}
+		}
+	}
+
+	private static boolean firstVisit(ServerLevel level, ChunkPos start) {
+		List<Long> seen = level.getAttachedOrElse(VISITED, List.of());
+		long key = start.pack();
+		if (seen.contains(key)) {
+			return false;
+		}
+		List<Long> next = new ArrayList<>(seen);
+		next.add(key);
+		level.setAttached(VISITED, List.copyOf(next));
+		return true;
+	}
+
+	/**
+	 * A player has come near the castle under siege: its waiting fighters start, so the siege is fought before their eyes,
+	 * and whoever is left standing holds the castle (Andy, 2026-11-24: "the siege actually happens").
+	 */
+	static void visit(ServerLevel level, BoundingBox box) {
+		for (Mob mob : level.getEntitiesOfClass(Mob.class, AABB.of(box).inflate(SPREAD), m -> m.isNoAi() && !(m instanceof Villager))) {
+			mob.setNoAi(false);
+		}
 	}
 
 	/** The block changes for one of the mod's templates, by its name ({@code dungeon}, {@code pillager_castle}...). */

@@ -19,7 +19,10 @@
   - The silverfish keep is a Stormborn tomb now: its zombie spawners raise draugr, its skeleton spawners silver skeletons,
     and a sleeping Skeleton Lord stands in the middle of its top floor.
   - The illager fort's pillager and vindicator spawners are gone; two illagers stand where each one was and stay, so the
-    fort is held, not a mob farm.
+    fort is held, not a mob farm. The villagers locked in it are real captives now, held for the nearest town, so
+    freeing them works like any other captive.
+  - The castle under siege waits, frozen, until a player first comes within about 80 blocks; then the battle starts in
+    front of them, and whoever wins holds the castle.
 - `PlacementReasons`: four new rules (`shrines_by_fields`, `lairs_apart`, `holds_apart`, `sieges_by_holds`) and thinning
   (`thin_quarter` / `thin_third` / `thin_half`, a seed-and-chunk roll that leaves the structure's own layout alone).
 - Fix: the five old-age ruins (anvil, court, deep, pillared, truth) wrote their stone golem's spawn as `minCount`/`maxCount`,
