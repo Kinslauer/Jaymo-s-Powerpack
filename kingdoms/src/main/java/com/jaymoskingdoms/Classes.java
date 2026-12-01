@@ -290,6 +290,7 @@ public final class Classes {
 		}
 		Clerics.register();
 		Druids.register();
+		DruidCat.register();
 		Monks.register();
 		JaymosKingdoms.LOGGER.debug("disciplines attachments: {}", Disciplines.DATA);
 		Paladins.register();
