@@ -10616,3 +10616,35 @@ A move started right after a parry keeps half its wind-up (or starts half charge
 - `Throwables#mobThrow`: Kingdoms' NPCs throw a star, a shuriken or a bomb they really carry.
 - Texture: the Black Panther Mod's CC0 ninja smoke bomb, unchanged.
 - Built; not played.
+
+## 0.29.69 (2026-12-01): dinosaurs and the cave band follow the Primordial Caves to the Verdant World (#2525)
+
+- The Primordial Caves lie under the Verdant World now (Kingdoms' `PrimordialVerdant`). `Dinosaur.checkSpawnRules` lets dinosaurs spawn in the dark caves there (it only allowed the dark outside the Verdant World), and `ZFighterCaveBand` looks for players in the caves on the Verdant World as well as the Overworld (whose old caves stay).
+- Built; not played.
+
+## 0.29.70 (2026-12-01): Evenfall 2: the drift - a slow fall in the sky, no potion (#2523)
+
+- **The drift** (Andy: "i like the cloud layer and slow falling", "drift no potion"): fall from an Aether island, or anywhere in the Cloud Sea, with 10 blocks of open air under you, and the fall eases into a slow drift (gravity as light as Slow Falling's, faster falls brought down to about 8 blocks a second over a second or so). No effect, no icon, nothing for milk to clear, and no fall damage. It lasts until you land, reach water, take to the air some other way or drop out of the sky into the Overworld's own sky, where the old Slow Falling takes over. Works in the Aether and Cloud Sea bands of a stacked world and in the Aether as a dimension of its own. Elytra, creative flight, the powers' flights, riding, climbing and a chosen sky dive are left alone (`aether/cloudsea/SkyDrift`, `mixin/SkyDriftMixin` on every player's tick, `mixin/SkyDriftGravityMixin`).
+- **Wind and sway**: while you drift the wind rises around you, louder and higher as the drift goes on, and the first-person view sways slowly, rolling and dipping. The aim and the field of view never move (`client/aether/CloudSeaWind`, with the hurt bob in `ScreenShakeMixin`).
+- In an Aether that isn't stacked, falling under the islands still takes you home to the Overworld as before (Wind's way home there); the drift only makes the fall slow.
+- Built; not played.
+
+## 0.29.71 (2026-12-01): fewer forest fires (#2529)
+
+- **Burning mobs** light far fewer fires: Inferno's chance a second that a burning mob sets the block it stands in
+  alight goes from 0.5 to 0.05, so zombies and skeletons burning at dawn under the trees no longer set the woods
+  ablaze. Installs and servers still on Inferno's old 0.5 are changed once; any other value someone chose is kept
+  (`core/InfernoPreset`).
+- **Trees** are slower to catch: leaves catch at 10 and burn at 30 (the game's 30 and 60), the overworld's tree trunks
+  catch at 2 (the game's 5). A canopy fire creeps instead of racing from crown to crown. Planks and wooden buildings
+  burn as before (`core/TreeFire`).
+- Built; not played.
+
+## 0.29.72 (2026-12-01): Turbo for Distant Horizons out (#2529)
+
+- **Turbo for Distant Horizons** leaves the pack and the server the day it came. Its far land, built from the world's
+  noise, came out as flat red and blue sheets and tall grey walls over the sea (Andy's clip, 2026-12-01), most likely
+  because Dynamic Waters wires its own density functions into the overworld's noise router. Build Modpack moves it out
+  of the CurseForge profile. Distant Horizons stays: on the friends' server it shows far land from chunks players have
+  really loaded, so it's always right.
+- Built; not played.
