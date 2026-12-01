@@ -19364,3 +19364,34 @@ Factions now belong to a people — Human, Nonhuman, Bandit, Pirate, Greenskin, 
 - **Hellfire and the blue flame** (`DemonFire`): a Warlock of the Abyss who says yes at midnight gets hellfire (pact spells 1.2x and set targets alight 4 s). At every nightfall 3 Reapers of the Abyss (wither skeletons with a hoe, 30 HP, Strength I) come up 14-22 blocks away and hunt them until dawn, until they beat the Master of the Abyss on his throne (Powers' `ZFighterDemonThrone.beaten`, read by `PowersCompat.demonLordBeaten`). One who says no and beats him anyway gets the bargain made without the words and blue fire, with no hunt. Without Powers there's no hunt and no blue flame. `DemonFire.fire(player)` is for r6's hellfire chains.
 - Vow book: demons' own terms and rules; the patrons' old pact terms can still be sworn on top.
 - Built; not played. Not checked in game: the reapers' spawning spots, the life story demon chips, the migration of an old Warlock save.
+
+## 0.15.0 (2026-12-01): Hunter's Road 5 models: trolls, burrow-imps, the frost giant and the frost anchor (#2484)
+
+- **Art only, no gameplay**: GeckoLib models, textures and animations for the patch 5 creatures, for the gameplay patch to wire in.
+- **Troll** (new GeckoLib model in our look, base for the existing troll): rock, ice and forest kinds on one shared texture layout, each
+  with a calm and a rabid model (bloodshot eyes, froth, matted ridge); a rock bone it pries up and throws. Moves: idle, walk, run,
+  attack (two-handed smash), throw, drink, sit, wait, guard, barter, roar.
+- **Burrow-imp** (small, wiry, long picking claws, swept ears, spurred tail) and **burrow-imp warrior** (bigger, in a bucket helm,
+  plates, lid-shield and cleaver). Imp moves: idle, walk, run, attack, burrow, emerge, flee. Warrior moves: idle, walk, run,
+  attack, rally, emerge.
+- **Frost giant**: a stooped hulk in a white pelt with a beard, antlers of ice and a growing crest of ice, an anchor on a four-bone
+  chain. Moves: idle, walk, run, anchor_swing, anchor_slam, anchor_throw, anchor_haul, charge, leap, land, snow_rage, rage_idle.
+- **Frost anchor**: inventory icon, held and on-the-back item models, and a thrown model with its chain (fly, stuck, haul).
+- **Troll hold props**: a toll sign and a pile of gnawed bones, as block models.
+- Made by `kingdoms/tools/gen_hr5_models.py` (from `kingdoms/tools/hr5_models/`); the editable projects are in `kingdoms/art/`; the
+  preview sheets are in `docs/previews/hunters-road-5-models/`.
+- Built; not seen in game (animations and held-item transforms are checked on the preview sheets only).
+
+## 0.15.1 (2026-12-01): Hunter's Road 5: trolls and their holds, burrow-imps, the frost giant and the frost anchor (#2484)
+
+- **Trolls** (the existing troll, on the new GeckoLib models): three kinds by biome (rock of the hills and mountains, ice of the snows, forest of the woods and swamps), each with a rabid model. Rabid ones only fight. Others leave an unarmed player with a good name alone.
+  - A troll keeps a **reputation per player** (`TrollGossips`, after TrollGossips in The Conjunction of the Spheres by Tenebris Mors, MIT): a drink (Kitchen ale, cider, mead, wines, strong spirits, the goblins' mushroom ale; spirits are worth more) or a meal raises it (drink animation), a blow or a killed troll lowers it, it fades by the day and trolls tell the trolls they meet.
+  - Above the line a troll **barters** (its kind's toll: raw copper, amethyst shard, honeycomb, for a roll on `gameplay/troll_barter_<kind>`), further up **follows**, **waits** and then sits, or **guards** a spot you point at while sneaking.
+  - It **throws rocks** pried out of the ground: the very block, so the thrown rock leaves a hole and lands as the item again (`TrollRock`). Drops, spawn weights and sounds are vanilla.
+- **Troll holds** (`TrollHolds`): one to three trolls in a small half-buried home with barrels (`chests/troll_hold`), a toll sign and a bone pile (two new blocks). A troll settles where it can take a toll, so a hold is raised near a player by the bank at the foot of a road's bridge, in a mountain pass on a road, or by an old quarry (`troll_quarries` tag: ati_structures quarry, our mines). Roads here bridge with spruce planks over water, not stone, so the bank at the foot is used.
+- **Burrow-imps and imp warrens** (`BurrowImp`, `BurrowImps`, `ImpWarrens`): small packs that dive into diggable ground a way off from their prey and come up beside it (burrow, emerge). The imp warrior is the big one: it rallies the pack and does not dive. Warrens (a mound of turned earth with holes and a buried barrel, `chests/burrow_warren`) are raised in dry open ground, and a wild pack has a warrior with it now and then.
+- **The leader rule** (`LeaderRule`): a band with its big one fighting near hits harder (the upper hand), and when the big one falls the band within 16 blocks runs for eight seconds. Applied to burrow-imp packs (the warrior) and to goblin villages (the goblin king). Goblin kings and imp warriors also shout a rally.
+- **Frost giant** (`FrostGiant`): lord of an ice cave dug into the wall of a high snowy mountain pass (`FrostArenas`: the cave is the giant's hold over a frozen pass). Moves: anchor swing and slam on the chain, a hook that drags a foe in, a charge through soft snow and ice (needs mob griefing), a leap with a shock ring, and a snow rage while it snows over it. Yellow and red tells as for the other bosses. Boss bar, counts for world tiers only, never the knowledge ladder. Not the Arctic Giant: different look, no aura or stomp.
+- **Frost anchor** (item, rare drop): a heavy melee weapon. Used, it is thrown and is the one anchor (`FrostAnchorThrown`): it leaves the hand, sticks where it lands, and is hauled back with sneak and use (or use on it, or walk over it). Thrown from a height it hits harder; hauled, it tears through what is in the way.
+- Monster kinds: trolls and the frost giant are brutes, the imps beasts (Bestiary pages come from the kinds). Kitchen: a warrior imp's gizzard (see the Kitchen note). Loading hints 330 to 335.
+- Built; not played (the models' animations, the arena build and the rock, imp and anchor flights are not seen in game).
