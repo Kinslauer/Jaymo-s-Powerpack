@@ -35,7 +35,7 @@ Merged PRs: every sync marks an agent note or Inbox task whose pr: is merged int
 Agents/Done/ or Inbox/Done/, so the Board stays true whoever merged it and however (squash or merge commit). A cloud
 run's agent note for an Inbox task gets no card of its own: the task's card shows it.
 
-The live folder is docs/vault/Live in the main checkout: on Andy's PC a junction to E:/Jaymo Vault Live (outside git),
+The live folder is docs/vault/Live in the main checkout: on Andy's PC a junction to ~/Jaymo Vault Live (outside git),
 in a cloud session a plain folder that --setup clones the branch into. Either way it is its own small git checkout of
 the orphan branch `vault-live`, which holds only live notes: Agents/, Inbox/ (tasks from the coordinator),
 Decisions.md and Open PRs.md. Nothing in it ever touches master.
@@ -253,10 +253,25 @@ def fold_stub(path, done_path):
 
 # (Andy, 2026-11-10: "claims should clear after being stale for 30m") minutes with no sign of work before a claim or
 # a running note counts as dead. Signs of work: the note itself, the agent's note for it, and the task's worktree
-# (E:/wt/<task>, E:/wt/<task>-text: last commit or any uncommitted file), so a long build doesn't count as stale.
+# (<worktrees>/<task>, <worktrees>/<task>-text: last commit or any uncommitted file), so a long build doesn't count as
+# stale.
 STALE_MINUTES = 30
 CLOUD_STALE_MINUTES = 120  # cloud runs (claude-cloud) leave no local worktree to watch: give them longer
-WORKTREES = "E:/wt"
+
+
+def find_worktrees():
+    """The bots' worktree folder on Andy's PC: $JAYMO_WORKTREES if set, else ~/wt (the new PC, 2026-12-01), else
+    E:/wt (the old PC). A cloud VM has neither, so stale() leaves the PC's claims alone there."""
+    env = os.environ.get("JAYMO_WORKTREES", "").strip()
+    if env:
+        return env
+    for path in (os.path.join(os.path.expanduser("~"), "wt"), "E:/wt"):
+        if os.path.isdir(path):
+            return path
+    return "E:/wt"
+
+
+WORKTREES = find_worktrees()
 
 
 def last_activity(live, task, *paths):
