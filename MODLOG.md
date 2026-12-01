@@ -10198,3 +10198,13 @@ Not tested in game.
 - Hammerheads can appear: they wanted a warmth no deep ocean has, and now live in deep lukewarm and warm oceans. Highland
   fish also live in streams within 96 blocks of mountains or hills. At start the server logs any fish no biome can hold.
 - Built; not played.
+
+## 0.29.25 (2026-12-01): right click works again with a weapon, tool or shield in hand (#2457)
+
+- **Right click** eats, drinks, opens doors and chests, places blocks and talks again in combat mode with a sword,
+  axe, pickaxe, any other tool or weapon, or a shield in either hand. Combo Clash's combat mode cancelled the whole
+  right click whenever a hand held something that blocks, and every weapon and tool here blocks (`Guard`), so with
+  combat mode on for everyone right click did nothing. Its hitstun still holds right click back for the moment you're
+  stunned. Blocking stays on F (`GuardKey`); a shield or a guarding weapon still doesn't come up on right click.
+  `ClientCombatMixin` (`useKey`).
+- Built; not played.
