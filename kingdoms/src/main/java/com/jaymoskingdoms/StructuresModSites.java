@@ -18,7 +18,14 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.phys.AABB;
+import com.jaymoskingdoms.nether.Nether;
 import java.util.ArrayList;
+import java.util.HashMap;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.LecternBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
@@ -54,6 +61,15 @@ import org.jspecify.annotations.Nullable;
  * load and taken from the nearest settlement ({@link #prisoner}).</li>
  * <li><b>Castle under siege</b>: the fight saved in it (illagers and ravagers outside, iron golems inside) waits, held
  * still, until a player first comes near; then it is fought, and whoever is left holds the castle.</li>
+ * <li><b>Stone turret</b>: one of its two barrels is the watch's powder store ({@link #POWDER_STORE}: gunpowder, shot,
+ * paper and string for cartridges; Andy: "also a gunpowder store").</li>
+ * <li><b>Ruined council chamber</b>: its old librarian is the hall's keeper ({@link #KEEPER}), who reads a player the
+ * last council's minutes a sitting a day in talk ({@link #councilTale}); the lectern holds the minutes' last page, the
+ * lore book {@code the_last_sitting}.</li>
+ * <li><b>Chick statues</b>: harvest shrines, a {@link Shrine} given to the Hearthkeeper at the foot of each (Andy: "a
+ * harvest shrine to one of the seven patrons if kept rare and by farms").</li>
+ * <li><b>Blackstone pit</b>: the Nether gold feud's fighting pit; the first time a player comes near, a Hornkin band and
+ * a piglin band are at each other over its gold ({@link #pit}).</li>
  * </ul>
  */
 public final class StructuresModSites {
@@ -66,6 +82,16 @@ public final class StructuresModSites {
 	static final Map<String, String> KEEP_SPAWNERS = Map.of(
 		"minecraft:zombie", "jaymoskingdoms:draugr",
 		"minecraft:skeleton", "jaymoskingdoms:silver_skeleton");
+
+	/** Where the turret's powder store stands, in its template's frame (one of its two barrels), and what it holds. */
+	static final BlockPos TOWER_STORE = new BlockPos(2, 9, 3);
+	static final String POWDER_STORE = "jaymoskingdoms:chests/structures_mod/powder_store";
+	/** Where each chick statue's Hearthkeeper shrine stands, in its template's frame: on the ground at the statue's foot. */
+	static final Map<String, BlockPos> SHRINE_AT = Map.of(
+		"chick_statue", new BlockPos(2, 1, 0),
+		"chick_statue2", new BlockPos(4, 1, 0));
+	/** The lore book on the council chamber's lectern. */
+	static final String MINUTES = "the_last_sitting";
 
 	/** The template being placed on this thread, while one of the mod's pieces is ({@link #placing}). */
 	private static final ThreadLocal<@Nullable Identifier> PLACING = new ThreadLocal<>();
@@ -120,6 +146,20 @@ public final class StructuresModSites {
 		builder -> builder.persistent(Codec.LONG.listOf()));
 	static final ResourceKey<Structure> SIEGE = ResourceKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath(MOD, "castle_war"));
 	static final ResourceKey<Structure> FORT = ResourceKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath(MOD, "pillager_castle"));
+	static final ResourceKey<Structure> COUNCIL = ResourceKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath(MOD, "ruined_council"));
+	static final ResourceKey<Structure> PIT = ResourceKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath(MOD, "nether_arena"));
+	/** The pit's two bands: Hornkin warriors and piglins, and one brute on each side. */
+	static final int PIT_BAND = 3;
+	/** How far the council's keeper keeps from where they stood in the hall (blocks). */
+	static final int KEEPER_HOME = 10;
+	/** The council minutes' sittings the keeper reads (lang {@code dialogue.chat.jaymoskingdoms.council_tale.<n>}), their waiting and done lines. */
+	public static final int COUNCIL_TALES = 5, COUNCIL_WAITS = 3, COUNCIL_DONES = 2;
+	/** On the council chamber's keeper: true. Saved. */
+	static final AttachmentType<Boolean> KEEPER = AttachmentRegistry.create(JaymosKingdoms.id("council_keeper"),
+		builder -> builder.persistent(Codec.BOOL));
+	/** On the keeper: each player's sittings heard and the day of the last ("n:day", by UUID). Saved. */
+	static final AttachmentType<Map<String, String>> READ = AttachmentRegistry.create(JaymosKingdoms.id("council_keeper_read"),
+		builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, Codec.STRING)));
 
 	static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
@@ -128,13 +168,16 @@ public final class StructuresModSites {
 			}
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 				if (player.level() instanceof ServerLevel level && level.dimension() == Level.OVERWORLD) {
-					look(level, player);
+					look(level, player, SIEGE);
+				} else if (player.level() instanceof ServerLevel level && level.dimension() == Level.NETHER) {
+					look(level, player, PIT);
 				}
 			}
 		});
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (entity instanceof Villager v && !v.isBaby() && !v.hasAttached(Captives.CAPTIVE)) {
 				prisoner(level, v);
+				keeper(level, v);
 			}
 		});
 	}
@@ -157,9 +200,57 @@ public final class StructuresModSites {
 		}
 	}
 
-	/** Any siege castle whose start lies in a loaded chunk near {@code player}, not yet started. */
-	private static void look(ServerLevel level, ServerPlayer player) {
-		Structure siege = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getValue(SIEGE);
+	/**
+	 * A grown villager come into the world inside the ruined council chamber (its old librarian, or MCA's in their place)
+	 * is the hall's keeper: kept, and keeping near the hall.
+	 */
+	static void keeper(ServerLevel level, Villager v) {
+		if (v.hasAttached(KEEPER) || !level.structureManager().getStructureWithPieceAt(v.blockPosition(), h -> h.is(COUNCIL)).isValid()) {
+			return;
+		}
+		v.setAttached(KEEPER, true);
+		v.setPersistenceRequired();
+		v.setHomeTo(v.blockPosition(), KEEPER_HOME);
+	}
+
+	/** {@code e} keeps the ruined council chamber. */
+	public static boolean isKeeper(@Nullable Entity e) {
+		return e != null && e.hasAttached(KEEPER);
+	}
+
+	/**
+	 * What the council chamber's keeper tells {@code player} as they open their talk: the next sitting of the last
+	 * council's minutes, one a day, never all at once; till the next day a word to come back, and when all is read, that it is.
+	 */
+	public static Component councilTale(Villager keeper, ServerPlayer player) {
+		String who = player.getUUID().toString();
+		Map<String, String> read = new HashMap<>(keeper.getAttachedOrElse(READ, Map.of()));
+		String[] entry = read.getOrDefault(who, "0:-1").split(":", -1);
+		int heard = parse(entry[0]);
+		long last = entry.length > 1 ? parse(entry[1]) : -1;
+		long day = keeper.level().getGameTime() / 24000L;
+		if (heard >= COUNCIL_TALES) {
+			return Component.translatable("dialogue.chat.jaymoskingdoms.council_done." + keeper.getRandom().nextInt(COUNCIL_DONES));
+		}
+		if (heard > 0 && last == day) {
+			return Component.translatable("dialogue.chat.jaymoskingdoms.council_wait." + keeper.getRandom().nextInt(COUNCIL_WAITS));
+		}
+		read.put(who, (heard + 1) + ":" + day);
+		keeper.setAttached(READ, read);
+		return Component.translatable("dialogue.chat.jaymoskingdoms.council_tale." + heard);
+	}
+
+	private static int parse(String s) {
+		try {
+			return Integer.parseInt(s);
+		} catch (NumberFormatException e) {
+			return 0;
+		}
+	}
+
+	/** Any {@code kind} (the siege castle, the Nether pit) whose start lies in a loaded chunk near {@code player}, not yet visited. */
+	private static void look(ServerLevel level, ServerPlayer player, ResourceKey<Structure> kind) {
+		Structure siege = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getValue(kind);
 		if (siege == null) {
 			return;
 		}
@@ -172,7 +263,11 @@ public final class StructuresModSites {
 				}
 				StructureStart start = chunk.getStartForStructure(siege);
 				if (start != null && start.isValid() && firstVisit(level, chunk.getPos())) {
-					visit(level, start.getBoundingBox());
+					if (kind == PIT) {
+						pit(level, start.getBoundingBox());
+					} else {
+						visit(level, start.getBoundingBox());
+					}
 				}
 			}
 		}
@@ -192,12 +287,50 @@ public final class StructuresModSites {
 
 	/**
 	 * A player has come near the castle under siege: its waiting fighters start, so the siege is fought before their eyes,
-	 * and whoever is left standing holds the castle (Andy, 2026-11-24: "the siege actually happens").
+	 * and whoever is left standing holds the castle (Andy's ruling, 2026-11-24: a siege really happens, and the winner
+	 * takes the site).
 	 */
 	static void visit(ServerLevel level, BoundingBox box) {
 		for (Mob mob : level.getEntitiesOfClass(Mob.class, AABB.of(box).inflate(SPREAD), m -> m.isNoAi() && !(m instanceof Villager))) {
 			mob.setNoAi(false);
 		}
+	}
+
+	/**
+	 * A player has come near the blackstone pit for the first time: a Hornkin band comes in at one side and a piglin band at
+	 * the other, each after the pit's gold, and they fight (the old feud: {@code nether.Hornkin} goes for piglins on sight).
+	 */
+	static void pit(ServerLevel level, BoundingBox box) {
+		int midZ = (box.minZ() + box.maxZ()) / 2;
+		band(level, box, box.minX() + 2, midZ, List.of(Nether.HORNKIN, Nether.HORNKIN_BRUTE));
+		band(level, box, box.maxX() - 2, midZ, List.of(EntityTypes.PIGLIN, EntityTypes.PIGLIN_BRUTE));
+	}
+
+	/** {@link #PIT_BAND} of {@code kinds}' first and one of its second, standing on the pit's floor about {@code x}, {@code z}. */
+	private static void band(ServerLevel level, BoundingBox box, int x, int z, List<? extends EntityType<? extends Mob>> kinds) {
+		for (int i = 0; i <= PIT_BAND; i++) {
+			EntityType<? extends Mob> type = i < PIT_BAND ? kinds.get(0) : kinds.get(1);
+			BlockPos at = floor(level, box, x, z + (i - PIT_BAND / 2) * 2);
+			Mob mob = at == null ? null : type.create(level, EntitySpawnReason.EVENT);
+			if (mob == null) {
+				continue;
+			}
+			mob.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, level.getRandom().nextFloat() * 360.0F, 0.0F);
+			mob.finalizeSpawn(level, level.getCurrentDifficultyAt(at), EntitySpawnReason.EVENT, null);
+			mob.setPersistenceRequired();
+			level.addFreshEntityWithPassengers(mob);
+		}
+	}
+
+	/** The highest spot in the pit's bounds at {@code x}, {@code z} with ground under it and room for two, or null. */
+	private static @Nullable BlockPos floor(ServerLevel level, BoundingBox box, int x, int z) {
+		for (int y = box.maxY(); y > box.minY(); y--) {
+			BlockPos at = new BlockPos(x, y, z);
+			if (level.getBlockState(at.below()).isSolid() && level.getBlockState(at).isAir() && level.getBlockState(at.above()).isAir()) {
+				return at;
+			}
+		}
+		return null;
 	}
 
 	/** The block changes for one of the mod's templates, by its name ({@code dungeon}, {@code pillager_castle}...). */
@@ -219,7 +352,11 @@ public final class StructuresModSites {
 			List<StructureTemplate.StructureBlockInfo> originals, List<StructureTemplate.StructureBlockInfo> processed, StructurePlaceSettings settings) {
 			List<StructureTemplate.StructureBlockInfo> out = new ArrayList<>(processed.size());
 			for (StructureTemplate.StructureBlockInfo info : processed) {
-				out.add(change(level, info, settings));
+				out.add(change(level, info, settings, offset));
+			}
+			BlockPos shrine = SHRINE_AT.get(this.template);
+			if (shrine != null) {
+				shrine(out, StructureTemplate.calculateRelativePosition(settings, shrine).offset(offset));
 			}
 			if (this.template.equals("dungeon")) {
 				BlockPos at = StructureTemplate.calculateRelativePosition(settings, LORD_AT).offset(offset);
@@ -230,10 +367,30 @@ public final class StructuresModSites {
 			return out;
 		}
 
-		private StructureTemplate.StructureBlockInfo change(ServerLevelAccessor level, StructureTemplate.StructureBlockInfo info, StructurePlaceSettings settings) {
+		/** The Hearthkeeper's shrine at {@code at}, in place of the air the statue's template leaves there. */
+		private static void shrine(List<StructureTemplate.StructureBlockInfo> out, BlockPos at) {
+			BlockState given = Healing.SHRINE.defaultBlockState().setValue(Shrine.DEDICATION, Shrine.Dedication.HEARTHKEEPER);
+			for (int i = 0; i < out.size(); i++) {
+				if (out.get(i).pos().equals(at)) {
+					out.set(i, new StructureTemplate.StructureBlockInfo(at, given, null));
+					return;
+				}
+			}
+			out.add(new StructureTemplate.StructureBlockInfo(at, given, null));
+		}
+
+		private StructureTemplate.StructureBlockInfo change(ServerLevelAccessor level, StructureTemplate.StructureBlockInfo info, StructurePlaceSettings settings, BlockPos offset) {
+			if (this.template.equals("ruined_council") && info.state().is(Blocks.LECTERN)) {
+				return minutes(level, info);
+			}
 			CompoundTag nbt = info.nbt();
 			if (nbt == null) {
 				return info;
+			}
+			if (this.template.equals("mini_tower") && info.pos().equals(StructureTemplate.calculateRelativePosition(settings, TOWER_STORE).offset(offset))) {
+				CompoundTag copy = nbt.copy();
+				copy.putString("LootTable", POWDER_STORE);
+				return new StructureTemplate.StructureBlockInfo(info.pos(), info.state(), copy);
 			}
 			if (nbt.getStringOr("LootTable", "").equals("minecraft:chests/spawn_bonus_chest")) {
 				CompoundTag copy = nbt.copy();
@@ -262,6 +419,23 @@ public final class StructuresModSites {
 			}
 			return info;
 		}
+	}
+
+	/** The council chamber's lectern, with the last council's minutes open on it (the lore book {@link #MINUTES}). */
+	static StructureTemplate.StructureBlockInfo minutes(ServerLevelAccessor level, StructureTemplate.StructureBlockInfo info) {
+		ItemStack book = LoreBooks.book(MINUTES);
+		if (book.isEmpty()) {
+			return info;
+		}
+		CompoundTag nbt = info.nbt() == null ? new CompoundTag() : info.nbt().copy();
+		ItemStack.CODEC.encodeStart(level.registryAccess().createSerializationContext(NbtOps.INSTANCE), book)
+			.ifSuccess(tag -> nbt.put("Book", tag));
+		if (!nbt.contains("Book")) {
+			return info;
+		}
+		nbt.putInt("Page", 0);
+		nbt.putString("id", "minecraft:lectern");
+		return new StructureTemplate.StructureBlockInfo(info.pos(), info.state().setValue(LecternBlock.HAS_BOOK, true), nbt);
 	}
 
 	/** {@link #GARRISON} of what a fort spawner raised, standing at {@code at}, kept (they hold the fort). */

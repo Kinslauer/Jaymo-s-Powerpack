@@ -12,7 +12,8 @@
     chamber joins our old cities (never on anything lived in); the silverfish keep stands at least 190 blocks from anything
     lived in.
   - **Shrines**: the mossy chick statues are harvest shrines, only within about 100 blocks of a farm's fields, and only one in four.
-  - The Nether pit and End ship keep their own placement for now.
+  - The Nether pit and End ship keep their own placement (Hornkin war forts rise near players as they play, so there are
+    no forts in the world to place the pit by).
 - **Inside the buildings** (`StructuresModSites`, added to each Structures piece as it places, their files untouched):
   - The tree swings come without their wild wolves (they'd be at the family's sheep), and the acacia swing's starter
     bonus chest is an ordinary house chest.
@@ -23,9 +24,19 @@
     freeing them works like any other captive.
   - The castle under siege waits, frozen, until a player first comes within about 80 blocks; then the battle starts in
     front of them, and whoever wins holds the castle.
+  - The stone turret's one barrel is the watch's powder store: gunpowder, round and stone shot, now and then grape shot,
+    iron nuggets, paper, string and charcoal (a new loot table). The other barrel keeps its own loot.
+  - The ruined council chamber's old librarian is the hall's keeper: talking to them, they read you the last council's
+    minutes, one sitting a day (five in all), and stay near the hall. The lectern holds a new lore book, "The Last Sitting".
+  - Each mossy chick statue has a Hearthkeeper shrine at its foot (the patrons' shrine, already given), a harvest shrine.
+  - The first time a player comes near a blackstone pit in the Nether, a Hornkin band (three warriors and a brute) comes in
+    at one side and piglins (three and a brute) at the other, and they fight for its gold.
+  - The End ship is unchanged: the End only opens at Knowledge level 5, so its elytra comes late.
 - `PlacementReasons`: four new rules (`shrines_by_fields`, `lairs_apart`, `holds_apart`, `sieges_by_holds`) and thinning
   (`thin_quarter` / `thin_third` / `thin_half`, a seed-and-chunk roll that leaves the structure's own layout alone).
 - Fix: the five old-age ruins (anvil, court, deep, pillared, truth) wrote their stone golem's spawn as `minCount`/`maxCount`,
   which 26.3 rejects ("No key count"), so the game refused Kingdoms' worldgen data. Now `count`.
 - Tested: a Kingdoms dev server boots with both jars, no data errors, and the start-up log lists no Structures building without
-  a reason; `locate` finds the cottage and trading house (before the inside changes, which are built but not run). Not played. Structures+'s nine buildings get their own pick list next.
+  a reason; `locate` finds the cottage and trading house (before the inside changes, which are built but not run). Not played.
+  Lore: the council halls, old keeps, sieges and forts, border turrets, blackstone pits and harvest shrines are new
+  placements in Lore.md for Andy to approve. Structures+'s nine buildings get their own pick list next.
