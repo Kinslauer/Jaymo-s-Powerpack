@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-01 17:10). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-01 17:24). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -26,8 +26,6 @@ kanban-plugin: board
 
 ## In review
 
-- [ ] [[Inbox/hunters-road-5-models|hunters-road-5-models]] · ☁️ Cloud · #2465 · in-review
-- [ ] [[Inbox/hunters-road-9|hunters-road-9]] · ☁️ Cloud · #2466 · in-review
 
 
 ## Needs Andy
@@ -58,21 +56,20 @@ kanban-plugin: board
 - [ ] [[Inbox/black-panther-r7|black-panther-r7]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/evenfall-4-halcyon|evenfall-4-halcyon]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
-- [ ] [[Inbox/hunters-road-10|hunters-road-10]] · ☁️ Cloud · #2461 · sent
 - [ ] [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]] · 💻 Odysseus · stalled
 
 
 ## Done
 
 **Complete**
+- [x] [[Inbox/Done/hunters-road-9|hunters-road-9]]
+- [x] [[Inbox/Done/hunters-road-5-models|hunters-road-5-models]]
+- [x] [[Inbox/Done/hunters-road-10|hunters-road-10]]
 - [x] [[Inbox/Done/underground-stoneborn-goblin-villages|underground-stoneborn-goblin-villages]]
 - [x] [[Inbox/Done/structures-6-stable-mine-farm|structures-6-stable-mine-farm]]
 - [x] [[Inbox/Done/structures-5-faction-table|structures-5-faction-table]]
 - [x] [[Inbox/Done/structures-1-siege-camps|structures-1-siege-camps]]
 - [x] [[Inbox/Done/small-armies-picks|small-armies-picks]]
-- [x] [[Inbox/Done/hollow-captains-fix|hollow-captains-fix]]
-- [x] [[Inbox/Done/changeling-voice-mimic|changeling-voice-mimic]]
-- [x] [[Inbox/Done/zfighter-heritage-beams-into-combos|zfighter-heritage-beams-into-combos]]
 
 
 %% kanban:settings
