@@ -8,14 +8,14 @@ kanban-plugin: board
 
 ## Waiting for a bot
 
-- [ ] [[Inbox/black-panther-k1|black-panther-k1]] · codex · open
-- [ ] [[Inbox/black-panther-p1|black-panther-p1]] · codex · open
-- [ ] [[Inbox/black-panther-r1|black-panther-r1]] · codex · open
 - [ ] [[Inbox/blood-awakening-per-blood-build|blood-awakening-per-blood-build]] · for 💻 Odysseus · open
 - [ ] [[Inbox/evenfall-1-place-films|evenfall-1-place-films]] · for 💻 Odysseus · open
 - [ ] [[Inbox/evenfall-2-drift|evenfall-2-drift]] · for 💻 Odysseus · open
 - [ ] [[Inbox/evenfall-3-cloud-floor|evenfall-3-cloud-floor]] · for 💻 Odysseus · open
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
+- [ ] [[Inbox/black-panther-r1|black-panther-r1]] · codex · open
+- [ ] [[Inbox/black-panther-p1|black-panther-p1]] · codex · open
+- [ ] [[Inbox/black-panther-k1|black-panther-k1]] · codex · open
 
 
 ## Being built
@@ -29,6 +29,7 @@ kanban-plugin: board
 
 - [ ] [[Inbox/hunters-road-5-models|hunters-road-5-models]] · ☁️ Cloud · #2465 · in-review
 - [ ] [[Inbox/hunters-road-9|hunters-road-9]] · ☁️ Cloud · #2466 · in-review
+- [ ] [[Inbox/hunters-road-10|hunters-road-10]] · ☁️ Cloud · #2461 · in-review
 
 
 ## Needs Andy
@@ -65,6 +66,8 @@ kanban-plugin: board
 ## Done
 
 **Complete**
+- [x] [[Inbox/Done/hollow-captains-fix|hollow-captains-fix]]
+- [x] [[Inbox/Done/small-armies-picks|small-armies-picks]]
 - [x] [[Inbox/Done/zfighter-heritage-beams-into-combos|zfighter-heritage-beams-into-combos]]
 - [x] [[Inbox/Done/wrist-table-ui-mockup|wrist-table-ui-mockup]]
 - [x] [[Inbox/Done/villager-dialogue-talk|villager-dialogue-talk]]
