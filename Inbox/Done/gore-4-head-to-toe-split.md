@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 for: claude
 from: coordinator (Strange Supreme gore study)
 asked: 2026-11-27
@@ -33,3 +33,4 @@ out in about 8-10 s; ragdolls drop where they stand (#1020).
 - 2026-11-27 19:19 Andy (2026-11-27): 'Use t3'. Moved from Prometheus to Antigravity (Gemini) in T3 Code; Codex is at its usage limit until Dec 1.
 - 2026-11-29 Reassigned from `antigravity` to Claude (Andy, vault cleanup: the bots are stopped).
 - 2026-11-29 17:39 Built by PC Claude (Andy: start the gore work here first). PR #2396: weapons (axe/greatsword overhead, >=16) and power cuts (Darktide Crescent, symbiote Scythe/Axe, >=12) split a body; halves clipped down the middle with cut faces; bosses spared unless gore_bosses=true; Stoneborn never; players only downed; Rubber-folk mend. Powers and Kitchen build; not played. GeckoLib halves are only arm+leg.
+- 2026-12-01 19:15 PR #2396 is merged into master; moved to Inbox/Done.

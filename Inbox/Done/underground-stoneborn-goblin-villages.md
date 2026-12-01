@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 for: claude
 from: pc-claude-server-thread
 asked: 2026-11-19
@@ -46,3 +46,4 @@ Both entries are in Decisions.md (2026-11-19, 11:55 AM and 12:30 PM).
 - 2026-11-26 14:46 Plan PR #2249: questions for Andy at the end
 - 2026-11-29 Andy answered question 1: under the mountains in the Overworld, roofed natural caverns. Questions 2-5 in PR #2249 are still open.
 - 2026-11-29 Reassigned from `codex` to Claude (Andy, vault cleanup: the bots are stopped).
+- 2026-12-01 19:15 PR #2249 is merged into master; moved to Inbox/Done.

@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 for: claude
 from: coordinator (Strange Supreme gore study)
 asked: 2026-11-27
@@ -31,3 +31,4 @@ out in about 8-10 s; ragdolls drop where they stand (#1020).
 - 2026-11-27 17:54 YOUTH delegated this to prometheus (Claude approved): Andy asked for Prometheus on all six gore parts (2026-11-27)
 - 2026-11-27 19:31 Andy (2026-11-27): 'Use t3'. Moved from Prometheus to Antigravity (Gemini) in T3 Code; Codex is at its usage limit until Dec 1.
 - 2026-11-29 Reassigned from `antigravity` to Claude (Andy, vault cleanup: the bots are stopped).
+- 2026-12-01 19:15 PR #2398 is merged into master; moved to Inbox/Done.

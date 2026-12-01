@@ -1,5 +1,5 @@
 ---
-status: changes
+status: done
 for: claude
 from: coordinator
 asked: 2026-11-24
@@ -34,3 +34,4 @@ Build: place 3-4 camps around a kingdom or castle seat; a muster period; the sie
 
 - 2026-11-28: cancelled (Andy: "Cancel all youth/hermes tasks"); was in-review.
 - 2026-11-29 Revived for Claude (Andy, vault cleanup): finish the open PR on its own branch, starting from the newest review notes.
+- 2026-12-01 19:15 PR #2209 is merged into master; moved to Inbox/Done.

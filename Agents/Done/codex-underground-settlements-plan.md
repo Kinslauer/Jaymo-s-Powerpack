@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: underground-stoneborn-goblin-villages
 branch: codex/underground-settlements-plan
 pr: 2249
@@ -11,3 +11,6 @@ owns:
 Docs-only design; location and buildings await Andy. No local Gradle.
 
 Done: plan PR #2249; local PR checks passed. No Gradle or game tests.
+
+## Notes
+- 2026-12-01 19:15 PR #2249 is merged into master; moved to Agents/Done.
