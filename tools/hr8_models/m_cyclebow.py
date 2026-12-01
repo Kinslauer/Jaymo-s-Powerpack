@@ -497,6 +497,28 @@ def anims():
 		(1.18, S(pose(draw=1.0, bolts=CHN), {"lever": (0, 0, -4)})),
 		(1.26, S(pose(draw=1.0, bolts=CHN), lift(-0.8, -0.2))),
 		(1.4, pose(draw=1.0, bolts=CHN))])
+	# span: a part-loaded gun (one or two bolts, string slack) is drawn on what it holds: the lever throws, drawing the string, and the
+	# drum turns each bolt round to the front (two bolts take one turn, one bolt takes two)
+	def span(short, before):
+		p0 = pose(draw=0.0, bolts=before)
+		turns = 1 if len(before) == 2 else 2
+		ks = [(0.0, p0), (0.1, S(p0, {"lever": (0, 0, -34)}))]
+		t, cur = 0.1, before
+		for k in range(turns):
+			d0, d1 = k / turns, (k + 1) / turns
+			ks += [(t + 0.14, S(pose(draw=(d0 + d1) / 2, bolts=cur), {"lever": (0, 0, -34), "drum": (60, 0, 0)})),
+				(t + 0.26, S(pose(draw=d1, bolts=cur), {"lever": (0, 0, -34 if k == turns - 1 else -10), "drum": (120, 0, 0)}))]
+			t += 0.26
+			cur = turned(cur)
+			ks += [(t + 0.001, pose(draw=d1, bolts=cur, lever=-34 if k == turns - 1 else -10))]
+			if k < turns - 1:
+				ks += [(t + 0.1, S(pose(draw=d1, bolts=cur), {"lever": (0, 0, -34)}))]
+				t += 0.1
+		full = pose(draw=1.0, bolts=cur)
+		ks += [(t + 0.12, S(full, {"lever": (0, 0, -4)})), (t + 0.2, S(full, lift(-0.8, -0.2))), (t + 0.28, full)]
+		once(short, round(t + 0.28, 3), ks)
+	span("span_1", ("l",))
+	span("span_2", ("r", "l"))
 	# reload: the loop the state plays while a reload is under way (gun tilted up, a bolt pushed in, the drum turning)
 	t = 2.4
 	pr = pose(draw=0.0, bolts=())
@@ -577,6 +599,11 @@ def build():
 	gl = save_png(glow_sheet(rig), os.path.join(POWERS, "textures", "entity", NAME + "_glow.png"))
 	ic = icon()
 	save_png(ic, os.path.join(POWERS, "textures", "item", "hunters_gear", "cyclebow.png"))
+	from . import icon_cyclebow
+	cart = icon_cyclebow.draw_cartridge(SLOTS)
+	save_png(cart, os.path.join(POWERS, "textures", "item", "hunters_gear", "cyclebow_cartridge.png"))
+	write_json(os.path.join(POWERS, "models", "item", "hunters_gear", "cyclebow_cartridge.json"), {"parent": "minecraft:item/generated", "textures": {"layer0": "jaymospowers:item/hunters_gear/cyclebow_cartridge"}})
+	write_json(os.path.join(POWERS, "items", "cyclebow_cartridge.json"), {"model": {"type": "minecraft:model", "model": "jaymospowers:item/hunters_gear/cyclebow_cartridge"}})
 	write_json(os.path.join(POWERS, "models", "item", "hunters_gear", "cyclebow.json"), {"parent": "minecraft:item/handheld", "textures": {"layer0": "jaymospowers:item/hunters_gear/cyclebow"}, "display": DISPLAY})
 	flat = {"type": "minecraft:model", "model": "jaymospowers:item/hunters_gear/cyclebow"}
 	write_json(os.path.join(POWERS, "items", "cyclebow.json"), {"model": {"type": "minecraft:select", "property": "minecraft:display_context",

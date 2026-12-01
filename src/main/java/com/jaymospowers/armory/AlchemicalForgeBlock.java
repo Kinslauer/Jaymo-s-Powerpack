@@ -59,6 +59,8 @@ public class AlchemicalForgeBlock extends HorizontalDirectionalBlock {
 	public static final BooleanProperty LIT = BlockStateProperties.LIT;
 	/** Ticks it stays lit after a fusing, and the toxic load its fumes put into the worker. */
 	public static final int LIT_TICKS = 100, FUMES = 30;
+	/** What the cyclebow takes besides the heavy crossbow it is made from: iron, copper, string and redstone from the pack. */
+	static final int CYCLEBOW_IRON = 6, CYCLEBOW_COPPER = 4, CYCLEBOW_STRING = 2, CYCLEBOW_REDSTONE = 2;
 
 	/** One thing the forge makes: the weapon it fuses, what it takes from the pack, and what comes out. */
 	public record Fusion(String id, Predicate<ItemStack> weapon, List<Need> needs, java.util.function.Supplier<Item> result) {
@@ -88,6 +90,10 @@ public class AlchemicalForgeBlock extends HorizontalDirectionalBlock {
 			() -> AlchemicalForge.INJECTING_SCALPEL));
 		FUSIONS.add(new Fusion("endless_bandolier", s -> s.is(OilSashItem.BANDOLIER),
 			List.of(new Need(() -> Pastes.PURE_TOXIN, 3), new Need(() -> Pastes.TOXIC_PASTE, 6)), () -> OilSashItem.ENDLESS));
+		FUSIONS.add(new Fusion("cyclebow", s -> s.is(WarArms.HEAVY_CROSSBOW),
+			List.of(new Need(() -> Items.IRON_INGOT, CYCLEBOW_IRON), new Need(() -> Items.COPPER_INGOT, CYCLEBOW_COPPER),
+				new Need(() -> Items.STRING, CYCLEBOW_STRING), new Need(() -> Items.REDSTONE, CYCLEBOW_REDSTONE)),
+			() -> Cyclebow.CYCLEBOW));
 	}
 
 	@Override
@@ -140,7 +146,9 @@ public class AlchemicalForgeBlock extends HorizontalDirectionalBlock {
 		for (Need need : fusion.needs()) {
 			take(pack, need.item().get(), need.count());
 		}
-		ItemStack made = held.transmuteCopy(fusion.result().get());
+		Item result = fusion.result().get();
+		// the cyclebow is a new gun, not the old one renamed: nothing of the crossbow's winding or damage goes into it
+		ItemStack made = result == Cyclebow.CYCLEBOW ? new ItemStack(result) : held.transmuteCopy(result);
 		player.setItemInHand(hand, made);
 		Toxicity.dose(server, FUMES, 0);
 		BlockPos lower = state.getValue(HALF) == DoubleBlockHalf.LOWER ? pos : pos.below();

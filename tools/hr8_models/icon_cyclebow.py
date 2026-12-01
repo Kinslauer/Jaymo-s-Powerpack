@@ -34,3 +34,20 @@ def draw(slots):
 	# the string, straight between the limb tips
 	s.line("string", 7.6, 1.6, 15.6, 9.6, 0.7)
 	return s.render(dict(C.ALL, **slots))
+
+
+def draw_cartridge(slots):
+	"""The cartridge's icon: a round dark steel clip seen from its face with three bolt heads in it, a brass hub and a leather pull
+	tab at the top."""
+	s = C.Spr(16)
+	s.line("grip", 8.0, 0.8, 8.0, 3.4, 2.2)
+	s.px("dsteel", [(7, 3), (8, 3)])
+	s.disc("dsteel", 8.0, 9.0, 6.0)
+	s.disc("steel", 8.0, 9.0, 5.1)
+	s.disc("dsteel", 8.0, 9.0, 4.6)
+	for x, y in ((8.0, 6.0), (5.4, 10.6), (10.6, 10.6)):
+		s.disc("bwood", x, y, 1.9)
+		s.disc("steel", x, y, 1.2)
+		s.px("steel", [(int(x), int(y) - 1)])
+	s.disc("brass", 8.0, 9.0, 1.0)
+	return s.render(dict(C.ALL, **slots))
