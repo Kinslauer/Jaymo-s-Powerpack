@@ -1,0 +1,11 @@
+{
+  "type": "jaymospowers:black_reef",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "jaymospowers:black_reef",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "jaymospowers:black_reef"
+    }
+  }
+}
