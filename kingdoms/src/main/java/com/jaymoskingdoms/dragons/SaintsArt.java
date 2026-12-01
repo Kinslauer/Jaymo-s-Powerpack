@@ -80,6 +80,14 @@ public final class SaintsArt {
 		new float[] {0.0F, 3.27F, 1.67F, 1.42F, 1.67F},
 		new String[] {null, null, "ignivorus_stomp", "ignivorus_bite", "ignivorus_wing_swipe"});
 
+	public static final Species RAEVYX = new Species("raevyx", new String[] {"neck1Controller", "neck2Controller", "neck3Controller"},
+		"headController", "lowerjawController", new String[0], new String[0], false,
+		new String[] {"raevyx", "raevyx_female", "raevyx", "raevyx_night_gold"},
+		new String[] {"raevyx_emissive", "raevyx_emissive", "raevyx_emissive", "raevyx_night_gold_emissive"},
+		// none, horn gore, ground rend, roar, storm call (on the ground, aloft), lightning bite
+		new float[] {0.0F, 0.625F, 3.83F, 2.0F, 6.25F, 5.42F, 0.7F},
+		new String[] {null, "raevyx_horngore", "raevyx_ground_rend", "raevyx_roar", "raevyx_summon_storm", null, "raevyx_bite"});
+
 	/** Saint's animation {@code name} of {@code species}, as its file keys it. */
 	public static String name(Species species, String name) {
 		return "animation." + species.id() + "." + name;

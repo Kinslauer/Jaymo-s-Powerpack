@@ -101,6 +101,12 @@ public final class Dragons {
 	static final int[] AETHER_WEIGHTS = {4, 2, 2, 2};
 	static final ResourceKey<Level> AETHER = ResourceKey.create(Registries.DIMENSION, net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymospowers", "aether"));
 
+	/** Raevyx, the storm flyer: its body (Saint's), and in a thunderstorm how likely each player over its hills (tag
+	 * {@code has_raevyx_dragon}) is to see one at each weighing (about once in five minutes of storm). */
+	static final float RAEVYX_WIDTH = 4.0F, RAEVYX_HEIGHT = 2.75F;
+	static final float RAEVYX_CHANCE = 1.0F / 10.0F;
+	public static final TagKey<Biome> HAS_RAEVYX = TagKey.create(Registries.BIOME, JaymosKingdoms.id("has_raevyx_dragon"));
+
 	public static final TagKey<Biome> HAS_NOTUS = TagKey.create(Registries.BIOME, JaymosKingdoms.id("has_notus_dragon"));
 
 	public static EntityType<NotusDragon> NOTUS_DRAGON;
@@ -112,10 +118,11 @@ public final class Dragons {
 	public static EntityType<AtroxiiaDragon> ATROXIIA_DRAGON;
 	public static EntityType<VarasuchusDragon> VARASUCHUS_DRAGON;
 	public static EntityType<IgnivorusDragon> IGNIVORUS_DRAGON;
+	public static EntityType<RaevyxDragon> RAEVYX_DRAGON;
 	public static EntityType<AetherionDragon> AETHERION_DRAGON;
 	public static Item NOTUS_DRAGON_SPAWN_EGG, BOREAS_DRAGON_SPAWN_EGG, ZEPHYRUS_DRAGON_SPAWN_EGG, EURUS_DRAGON_SPAWN_EGG, AEOLUS_DRAGON_SPAWN_EGG,
 		STEGONAUT_DRAGON_SPAWN_EGG, ATROXIIA_DRAGON_SPAWN_EGG, VARASUCHUS_DRAGON_SPAWN_EGG, IGNIVORUS_DRAGON_SPAWN_EGG,
-		AETHERION_DRAGON_SPAWN_EGG;
+		RAEVYX_DRAGON_SPAWN_EGG, AETHERION_DRAGON_SPAWN_EGG;
 	/** By name, for the op command. */
 	private static final Map<String, EntityType<? extends WindDragon>> BY_NAME = new LinkedHashMap<>();
 
@@ -201,6 +208,9 @@ public final class Dragons {
 		// (0.7.522) Ignivorus, the Nether's fire dragon on the Kintsugi wyvern: it turns up flying about the Nether (nether())
 		IGNIVORUS_DRAGON = dragon("ignivorus", IgnivorusDragon::new, IGNIVORUS_WIDTH, IGNIVORUS_HEIGHT, true, IgnivorusDragon.createAttributes());
 		IGNIVORUS_DRAGON_SPAWN_EGG = egg(IGNIVORUS_DRAGON);
+		// Raevyx, the storm flyer on Saint's own art: it comes over its hills in a thunderstorm (raevyx())
+		RAEVYX_DRAGON = dragon("raevyx", RaevyxDragon::new, RAEVYX_WIDTH, RAEVYX_HEIGHT, false, RaevyxDragon.createAttributes());
+		RAEVYX_DRAGON_SPAWN_EGG = egg(RAEVYX_DRAGON);
 		// (0.7.522) Aetherion, the star dragon: it turns up flying over the Aether (aether())
 		AETHERION_DRAGON = dragon("aetherion", AetherionDragon::new, AETHERION_WIDTH, AETHERION_HEIGHT, false, AetherionDragon.createAttributes());
 		AETHERION_DRAGON_SPAWN_EGG = egg(AETHERION_DRAGON);
@@ -248,7 +258,7 @@ public final class Dragons {
 		RealmDragons.register();
 		DragonDomains.register();
 		ServerTickEvents.END_SERVER_TICK.register(Dragons::nether);
-		// testing (op): /kingdom dragon [notus|boreas|zephyrus|eurus|aeolus|stegonaut|varasuchus|ignivorus|aetherion] [tame]: a wild one (Notus unless named), or a
+		// testing (op): /kingdom dragon [notus|boreas|zephyrus|eurus|aeolus|stegonaut|varasuchus|ignivorus|raevyx|aetherion] [tame]: a wild one (Notus unless named), or a
 		// tamed, saddled one, at your side
 		CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> {
 			LiteralArgumentBuilder<CommandSourceStack> dragon = Commands.literal("dragon").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
@@ -303,6 +313,7 @@ public final class Dragons {
 			return;
 		}
 		aether(server);
+		raevyx(server);
 		// (0.7.528) the Nether's own level, or a One Dimension world's stacked band (Stacked)
 		ServerLevel level = Stacked.level(server, Level.NETHER);
 		if (level == null || level.getDifficulty() == net.minecraft.world.Difficulty.PEACEFUL) {
@@ -353,6 +364,26 @@ public final class Dragons {
 			EntityType<? extends WindDragon> type = (roll -= AETHER_WEIGHTS[0]) < 0 ? AETHERION_DRAGON
 				: (roll -= AETHER_WEIGHTS[1]) < 0 ? NOTUS_DRAGON : (roll -= AETHER_WEIGHTS[2]) < 0 ? BOREAS_DRAGON : ZEPHYRUS_DRAGON;
 			aloft(level, player, random, type);
+		}
+	}
+
+	/**
+	 * In a thunderstorm over the Overworld, now and then a Raevyx comes flying some way off from a player out on its hills
+	 * (tag {@code has_raevyx_dragon}, under open sky), once the dragons have come to the Overworld ({@link #overworldOpen}).
+	 * It leaves them be unless they hurt it.
+	 */
+	private static void raevyx(MinecraftServer server) {
+		ServerLevel level = Stacked.level(server, Level.OVERWORLD);
+		if (level == null || level.getDifficulty() == net.minecraft.world.Difficulty.PEACEFUL || !level.isThundering() || !DragonRecords.worldSlain()) {
+			return;
+		}
+		RandomSource random = level.getRandom();
+		for (ServerPlayer player : Stacked.players(server, Level.OVERWORLD)) {
+			if (player.isSpectator() || !level.getBiome(player.blockPosition()).is(HAS_RAEVYX) || !level.canSeeSky(player.blockPosition().above())
+				|| random.nextFloat() >= RAEVYX_CHANCE) {
+				continue;
+			}
+			aloft(level, player, random, RAEVYX_DRAGON);
 		}
 	}
 
