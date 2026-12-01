@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-01 19:36). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-01 19:38). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -12,7 +12,6 @@ kanban-plugin: board
 - [ ] [[Inbox/black-panther-p9|black-panther-p9]] · for 💻 Odysseus · open
 - [ ] [[Inbox/black-panther-r7|black-panther-r7]] · for 💻 Odysseus · open
 - [ ] [[Inbox/blood-awakening-per-blood-build|blood-awakening-per-blood-build]] · for 💻 Odysseus · open
-- [ ] [[Inbox/evenfall-1-place-films|evenfall-1-place-films]] · for 💻 Odysseus · open
 - [ ] [[Inbox/evenfall-2-drift|evenfall-2-drift]] · for 💻 Odysseus · open
 - [ ] [[Inbox/evenfall-3-cloud-floor|evenfall-3-cloud-floor]] · for 💻 Odysseus · open
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
@@ -21,6 +20,7 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
+- [ ] [[Inbox/evenfall-1-place-films|evenfall-1-place-films]] · 💻 Odysseus · claimed
 
 
 ## In review
