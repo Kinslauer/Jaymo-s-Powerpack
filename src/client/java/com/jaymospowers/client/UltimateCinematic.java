@@ -197,6 +197,9 @@ public final class UltimateCinematic {
 		at = play.at();
 		side = self.getRandom().nextBoolean() ? 1.0F : -1.0F;
 		speakerTurn = Double.NaN;
+		frameTurn = Double.NaN;
+		frameLift = 0.0;
+		frameCut = false;
 		Vec3 look = Vec3.directionFromRotation(0.0F, self.getYRot());
 		facing = look.lengthSqr() < 1.0E-4 ? new Vec3(0.0, 0.0, 1.0) : look.normalize();
 		hurtBefore = self.hurtTime;
@@ -259,6 +262,7 @@ public final class UltimateCinematic {
 		witness = false;
 		afterDeath = false;
 		viewBefore = null;
+		near = NEAR;
 	}
 
 	/**
@@ -268,9 +272,44 @@ public final class UltimateCinematic {
 	public static double @Nullable [] view(Minecraft minecraft, float partialTicks) {
 		LocalPlayer self = minecraft.player;
 		if (!filming() || self == null || minecraft.getCameraEntity() != self) {
+			near = NEAR;
 			return null;
 		}
 		float t = Mth.clamp((age + partialTicks) / length, 0.0F, 1.0F);
+		Shot now = shotAt(self, partialTicks, t);
+		if (now == null) {
+			near = NEAR;
+			return null;
+		}
+		if (now.fixed() != null) {
+			near = NEAR;
+			return now.fixed();
+		}
+		if (Double.isNaN(frameTurn)) {
+			pickFrame(self, partialTicks);
+		}
+		Vec3 pos = turnedAbout(now.pos(), now.look(), frameTurn, frameLift);
+		if (frameCut) {
+			// no way round what's in the way: the camera keeps its place and the blocks between are cut away
+			near = cutAway(self, partialTicks, pos, now.look());
+			return aimed(pos, now.look(), now.roll());
+		}
+		near = NEAR;
+		return aimed(clipped(self, now.look(), pos), now.look(), now.roll());
+	}
+
+	/**
+	 * Where this frame's shot wants the camera ({@code pos}, before it's turned to a clear side and kept off walls), where it
+	 * looks and its roll; or {@code fixed}, a view that's already final (a shot with its own handling).
+	 */
+	private record Shot(Vec3 pos, Vec3 look, float roll, double @Nullable [] fixed) {
+		static Shot fixed(double @Nullable [] view) {
+			return view == null ? null : new Shot(Vec3.ZERO, Vec3.ZERO, 0.0F, view);
+		}
+	}
+
+	/** The shot at {@code t} (0-1 through the film), or null when there's none. */
+	private static @Nullable Shot shotAt(LocalPlayer self, float partialTicks, float t) {
 		float k = smooth(t);
 		Vec3 eyes = self.getEyePosition(partialTicks);
 		Vec3 feet = self.getPosition(partialTicks);
@@ -295,7 +334,7 @@ public final class UltimateCinematic {
 				look = eyes.add(ahead.scale(4.0));
 				if (d < 0.6) {
 					// close in, look the way you look (or the body fills the screen)
-					return aimed(clipped(self, eyes, pos), look, 0.0F);
+					return Shot.fixed(aimed(clipped(self, eyes, pos), look, 0.0F));
 				}
 				look = eyes;
 			}
@@ -379,22 +418,22 @@ public final class UltimateCinematic {
 				look = on;
 			}
 			case UltimateFilm.MORPH -> {
-				return morph(self, partialTicks, t);
+				return Shot.fixed(morph(self, partialTicks, t));
 			}
 			case UltimateFilm.SPEAKER -> {
-				return speaker(self, subject, partialTicks, t, eyes);
+				return Shot.fixed(speaker(self, subject, partialTicks, t, eyes));
 			}
 			case UltimateFilm.MEETING -> {
-				return com.jaymospowers.client.power.web.WebMeetingClient.view(self, at, t, side);
+				return Shot.fixed(com.jaymospowers.client.power.web.WebMeetingClient.view(self, at, t, side));
 			}
 			case UltimateFilm.WORMHOLE, UltimateFilm.DRAG -> {
-				return com.jaymospowers.client.power.chrono.ChronoWormholeArt.view(self, partialTicks, t);
+				return Shot.fixed(com.jaymospowers.client.power.chrono.ChronoWormholeArt.view(self, partialTicks, t));
 			}
 			default -> {
 				return null;
 			}
 		}
-		return aimed(clipped(self, look, lowered(self, pos, feet)), look, roll);
+		return new Shot(lowered(self, pos, feet), look, roll, null);
 	}
 
 	/**
@@ -590,6 +629,141 @@ public final class UltimateCinematic {
 	private static float smooth(float t) {
 		t = Mth.clamp(t, 0.0F, 1.0F);
 		return t * t * (3.0F - 2.0F * t);
+	}
+
+	/**
+	 * Andy (2026-12-01), of a Cupped Wave execution down a trench: "the execution animation didnt capture any of the player, or
+	 * execution, there needs to be a better angle, or blocks in the way should fade". The side shot was taken from inside the
+	 * trench wall, so it was pulled in against the wall and filmed dirt. Now, as the film starts, the shot's way round what it
+	 * looks at is picked once: the shot as made if it's clear, else the nearest turn round ({@link #FRAME_TURNS}, degrees) and
+	 * lift above ({@link #FRAME_LIFTS}, degrees) from which, through the film ({@link #FRAME_SAMPLES}), the camera has room
+	 * ({@link #FRAME_ROOM} of its way out clear) and sees both you and the one it's on. If none does, the clearest is taken and
+	 * the blocks between it and you are cut away ({@link #cutAway}) instead of the camera sinking into them.
+	 */
+	static final double[] FRAME_TURNS = {0.0, 35.0, -35.0, 70.0, -70.0, 110.0, -110.0, 150.0, -150.0, 180.0};
+	static final double[] FRAME_LIFTS = {0.0, 25.0, 50.0, 72.0};
+	static final float[] FRAME_SAMPLES = {0.1F, 0.5F, 0.9F};
+	static final double FRAME_ROOM = 0.8;
+	/** The highest a lifted shot looks down from (degrees), and how near a sight line may stop short of what it sees (blocks). */
+	static final double FRAME_TOP = 78.0, SEEN_SLACK = 0.45;
+	/** The game's own near plane (blocks), and how much room the cut away leaves before you and the one it's on (blocks). */
+	public static final float NEAR = 0.05F;
+	static final double CUT_KEEP = 1.0, CUT_PAST = 0.25;
+	/** The shot's way round (degrees) and lift (degrees) picked as the film starts; NaN until then. */
+	private static double frameTurn = Double.NaN, frameLift;
+	/** The picked frame still has blocks in the way: they're cut away ({@link #near}) rather than the camera pulled in. */
+	private static boolean frameCut;
+	/** The near plane the camera draws with this frame ({@code UltimateCinematicCameraMixin}): {@link #NEAR} unless cutting away. */
+	private static float near = NEAR;
+
+	/** The near plane for the camera this frame: the game's own, or further out while a film cuts away blocks in its way. */
+	public static float nearPlane() {
+		return filming() ? near : NEAR;
+	}
+
+	/** {@code pos} turned round {@code look} by {@code turn} degrees and lifted {@code lift} degrees higher over it, as far off. */
+	static Vec3 turnedAbout(Vec3 pos, Vec3 look, double turn, double lift) {
+		if (turn == 0.0 && lift == 0.0) {
+			return pos;
+		}
+		Vec3 off = pos.subtract(look);
+		double reach = off.length();
+		if (reach < 1.0E-4) {
+			return pos;
+		}
+		double yaw = Math.atan2(off.z, off.x) + Math.toRadians(turn);
+		double pitch = Math.atan2(off.y, off.horizontalDistance()) + Math.toRadians(lift);
+		pitch = Math.min(pitch, Math.toRadians(Math.max(FRAME_TOP, Math.toDegrees(Math.atan2(off.y, off.horizontalDistance())))));
+		double flat = reach * Math.cos(pitch);
+		return look.add(Math.cos(yaw) * flat, reach * Math.sin(pitch), Math.sin(yaw) * flat);
+	}
+
+	/** Picks the shot's way round and lift for this film ({@link #FRAME_TURNS}); see there. */
+	private static void pickFrame(LocalPlayer self, float partialTicks) {
+		frameTurn = 0.0;
+		frameLift = 0.0;
+		frameCut = false;
+		if (shot == UltimateFilm.ZOOM) {
+			// straight out of your own head: there's no way round it
+			return;
+		}
+		Entity subject = target >= 0 ? self.level().getEntity(target) : null;
+		// the nearest first: a turn of 35 degrees costs as much as a lift of 25
+		java.util.List<double[]> tries = new java.util.ArrayList<>();
+		for (double lift : FRAME_LIFTS) {
+			for (double turn : FRAME_TURNS) {
+				tries.add(new double[] {turn, lift, Math.abs(turn) / 35.0 + lift / 25.0});
+			}
+		}
+		tries.sort(java.util.Comparator.comparingDouble(a -> a[2]));
+		double best = -1.0;
+		double[] bestTry = tries.get(0);
+		for (double[] at : tries) {
+			double score = 0.0;
+			boolean clear = true;
+			for (float t : FRAME_SAMPLES) {
+				Shot sample = shotAt(self, partialTicks, t);
+				if (sample == null || sample.fixed() != null) {
+					score += 3.0;
+					continue;
+				}
+				Vec3 want = turnedAbout(sample.pos(), sample.look(), at[0], at[1]);
+				double room = Math.min(1.0, clearShare(self, sample.look(), want));
+				Vec3 camera = clipped(self, sample.look(), want);
+				boolean seesYou = sees(self, camera, chest(self, partialTicks));
+				boolean seesThem = subject == null || sees(self, camera, subject.getPosition(partialTicks).add(0.0, subject.getBbHeight() * 0.5, 0.0));
+				score += room + (seesYou ? 1.0 : 0.0) + (seesThem ? 1.0 : 0.0);
+				clear &= room >= FRAME_ROOM && seesYou && seesThem;
+			}
+			if (clear) {
+				frameTurn = at[0];
+				frameLift = at[1];
+				return;
+			}
+			if (score > best + 1.0E-6) {
+				best = score;
+				bestTry = at;
+			}
+		}
+		frameTurn = bestTry[0];
+		frameLift = bestTry[1];
+		frameCut = true;
+	}
+
+	/** Your chest, which every shot means to have in it. */
+	private static Vec3 chest(LocalPlayer self, float partialTicks) {
+		return self.getPosition(partialTicks).add(0.0, self.getBbHeight() * 0.6, 0.0);
+	}
+
+	/** Whether nothing solid to look at stands between {@code from} and {@code to}. */
+	private static boolean sees(LocalPlayer self, Vec3 from, Vec3 to) {
+		HitResult hit = self.level().clip(new ClipContext(from, to, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, self));
+		return hit.getType() == HitResult.Type.MISS || hit.getLocation().distanceTo(from) >= from.distanceTo(to) - SEEN_SLACK;
+	}
+
+	/**
+	 * How far out the near plane goes so that the blocks between the camera at {@code pos} and what it frames (where it looks,
+	 * you, and the one it's on) are cut away: just past the furthest of them, but always {@link #CUT_KEEP} short of any of those.
+	 */
+	private static float cutAway(LocalPlayer self, float partialTicks, Vec3 pos, Vec3 look) {
+		Entity subject = target >= 0 ? self.level().getEntity(target) : null;
+		java.util.List<Vec3> framed = new java.util.ArrayList<>(3);
+		framed.add(look);
+		framed.add(chest(self, partialTicks));
+		if (subject != null) {
+			framed.add(subject.getPosition(partialTicks).add(0.0, subject.getBbHeight() * 0.5, 0.0));
+		}
+		double out = NEAR, most = Double.MAX_VALUE;
+		for (Vec3 on : framed) {
+			double far = pos.distanceTo(on);
+			most = Math.min(most, far - CUT_KEEP);
+			// from what it frames back toward the camera: the block nearest it is the last that must go
+			HitResult hit = self.level().clip(new ClipContext(on, pos, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, self));
+			if (hit.getType() != HitResult.Type.MISS) {
+				out = Math.max(out, pos.distanceTo(hit.getLocation()) + CUT_PAST);
+			}
+		}
+		return (float)Math.max(NEAR, Math.min(out, most));
 	}
 
 	/** {@code want}, or short of it where a wall stands between it and what it's looking at. */

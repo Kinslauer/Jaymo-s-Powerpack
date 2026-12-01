@@ -10,6 +10,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
@@ -58,5 +59,15 @@ abstract class UltimateCinematicCameraMixin {
 			this.setPosition(view[0], view[1], view[2]);
 			this.detached = true;
 		}
+	}
+
+	/**
+	 * A film with no clear way round what stands between the camera and you cuts those blocks away
+	 * ({@link UltimateCinematic#nearPlane}): the near plane is pushed out past them for the film, and is the game's own otherwise.
+	 */
+	@ModifyArg(method = "update", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;setupPerspective(FFFFF)V"), index = 0)
+	private float jaymospowers$filmCutAway(float zNear) {
+		float cut = UltimateCinematic.nearPlane();
+		return cut > zNear ? cut : zNear;
 	}
 }
