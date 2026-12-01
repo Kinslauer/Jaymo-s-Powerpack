@@ -1,10 +1,10 @@
 ---
-status: claimed
+status: in-review
 for: claude-cloud
 from: claude-cloud (Hunter's Road plan thread)
 asked: 2026-11-26
 claimed_by: claude-cloud
-pr: 
+pr: 2461
 thread: cmsg_017LSt6rWz6CzxSGvzDd41XWGpfuaQdriP8NJiY6HrB9HX
 ---
 
@@ -22,3 +22,4 @@ thread: cmsg_017LSt6rWz6CzxSGvzDd41XWGpfuaQdriP8NJiY6HrB9HX
 - 2026-11-26 20:05 ON HOLD until wave 4 merges (order 1+2, 3+6, 4+7, 5+8, 9+10). Not a question for Andy: the vault coordinator opens it when its turn comes.
 - 2026-11-27 11:01 Andy 2026-11-27: build in the Hunter's Road thread (cmsg_017LSt6rWz6CzxSGvzDd41XWGpfuaQdriP8NJiY6HrB9HX), not by bots. Wave holds unchanged.
 - 2026-12-01 16:16 Andy 2026-12-01 16:15Z: "start hunters road here". Opened now (deps 2+3 merged; wave 4's 5+8 still wait on models, so 9+10 go first). Hunter's Road thread builds it.
+- 2026-12-01 16:32 PR #2461 up (Hunter's Road thread). Lore (new) paragraph added to Lore.md.

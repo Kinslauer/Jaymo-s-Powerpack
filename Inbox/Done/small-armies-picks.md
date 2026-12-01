@@ -47,4 +47,4 @@ Not picked: clay soldiers, Clay Warfare colours/buffs/remote/book.
 
 - 2026-11-28: cancelled (Andy: "Cancel all youth/hermes tasks"); was in-review.
 - 2026-11-29 Revived for Claude (Andy, vault cleanup): finish the open PR on its own branch, starting from the newest review notes.
-- 2026-12-01 11:25 PR #2280 is merged into master; moved to Inbox/Done.
+- 2026-12-01 16:32 PR #2280 is merged into master; moved to Inbox/Done.
