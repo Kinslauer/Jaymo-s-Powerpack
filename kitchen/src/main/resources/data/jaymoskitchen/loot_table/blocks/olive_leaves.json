@@ -1,0 +1,77 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0,
+      "entries": [
+        {
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "conditions": [
+                {
+                  "block": "jaymoskitchen:olive_leaves",
+                  "condition": "minecraft:block_state_property",
+                  "properties": {
+                    "persistent": "true"
+                  }
+                }
+              ],
+              "type": "minecraft:item",
+              "name": "jaymoskitchen:olive_leaves"
+            },
+            {
+              "conditions": [
+                {
+                  "condition": "minecraft:survives_explosion"
+                }
+              ],
+              "type": "minecraft:item",
+              "name": "jaymoskitchen:olive_sapling"
+            }
+          ]
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "bonus_rolls": 0,
+      "conditions": [
+        {
+          "block": "jaymoskitchen:olive_leaves",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "persistent": "false"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:stick"
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "bonus_rolls": 0,
+      "conditions": [
+        {
+          "block": "jaymoskitchen:olive_leaves",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "persistent": "false"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "jaymoskitchen:olive"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "jaymoskitchen:blocks/olive_leaves"
+}
