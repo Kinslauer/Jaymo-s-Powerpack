@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-02 01:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-02 01:21). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -6,7 +6,6 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 ## Waiting on you
 
 **Questions for you:**
-- [[Inbox/hair-salon-2|hair-salon-2]] · see the note
 - [[Inbox/hair-salon-3|hair-salon-3]] · see the note
 - [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · 2026-11-25 11:01 PM: Approved cleanup: excluded from automatic bot pickup, reserved for cloud Claude. Existing Lore-rewritten.md and backup do not establish co…
 - [[Inbox/mythos-c1|mythos-c1]] · 2026-12-02 ON HOLD until mythos-p2 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
@@ -35,7 +34,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-5 waiting for a bot, 3 being built, 1 in review: see [[Kanban]].
+5 waiting for a bot, 4 being built, 0 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
