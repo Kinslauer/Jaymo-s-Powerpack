@@ -518,6 +518,11 @@ public final class Classes {
 		if (!respecable(cls) || option.isEmpty() || option.equals(old.option())) {
 			return;
 		}
+		if (cls == PlayerClass.RANGER && Rangers.hunter(player)) {
+			// (Andy's ruling, 2026-12-02) a Hunter's road fixed the favoured foe to monsters
+			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.hunter.foe_fixed"));
+			return;
+		}
 		long now = player.level().getGameTime(), wait = respecWait(player, now);
 		if (wait > 0L) {
 			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.class.respec.wait", (wait + 1199L) / 1200L).withStyle(ChatFormatting.GRAY));

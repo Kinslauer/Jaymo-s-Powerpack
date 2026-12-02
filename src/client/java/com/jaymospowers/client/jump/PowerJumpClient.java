@@ -30,6 +30,9 @@ import org.jspecify.annotations.Nullable;
  * bottle, its jump goes first and this one is a second press: one each, never three on a press. A press that kicks off
  * a foe in an air combo is the enemy step's ({@link EnemyStepClient}), and this one waits for the next.
  * <p>
+ * Wind has more than one, the air hop ({@link PowerJump#hops}): a press for each, the same gust each time, until they
+ * touch down.
+ * <p>
  * Someone with no power can have the lift too: a draught registers itself with {@link #mortal} (the Draught of Mettle's
  * extra jump), which kicks like it always did (straight up, {@link #MORTAL_LIFT}).
  */
@@ -66,8 +69,9 @@ public final class PowerJumpClient {
 
 	private static final java.util.List<Predicate<LocalPlayer>> MORTAL = new java.util.ArrayList<>();
 
-	private static boolean spent, wasJump;
-	private static int air;
+	private static boolean wasJump;
+	/** Jumps made in the air since last standing on something. */
+	private static int spent, air;
 
 	private PowerJumpClient() {
 	}
@@ -106,7 +110,7 @@ public final class PowerJumpClient {
 	private static void tick(Minecraft minecraft) {
 		LocalPlayer player = minecraft.player;
 		if (player == null) {
-			spent = false;
+			spent = 0;
 			wasJump = false;
 			air = 0;
 			return;
@@ -116,20 +120,24 @@ public final class PowerJumpClient {
 		wasJump = jump;
 		if (player.onGround() || player.isInWater() || player.isInLava() || player.getAbilities().flying || player.isPassenger()
 			|| player.onClimbable()) {
-			spent = false;
+			spent = 0;
 			air = 0;
 			return;
 		}
 		air++;
-		if (!pressed || spent || air < AIR_TICKS || busy(player) || EnemyStepClient.takes(player) || ArtifactBaublesClient.cloudJump(player)
+		if (!pressed) {
+			return;
+		}
+		// all spent: a press does nothing more here (nor wakes a cloud in a bottle after the power's own jumps)
+		byte kind = kind(player);
+		if (kind == PowerJump.NONE || spent >= (kind == PowerJump.MORTAL ? 1 : PowerJump.hops(player))) {
+			return;
+		}
+		if (air < AIR_TICKS || busy(player) || EnemyStepClient.takes(player) || ArtifactBaublesClient.cloudJump(player)
 			|| com.jaymospowers.client.freerun.moves.CoyoteTimeClient.justTook(player)) {
 			return;
 		}
-		byte kind = kind(player);
-		if (kind == PowerJump.NONE) {
-			return;
-		}
-		spent = true;
+		spent++;
 		Vec3 v = player.getDeltaMovement();
 		double push = PUSH[kind];
 		double dx = 0.0, dz = 0.0;

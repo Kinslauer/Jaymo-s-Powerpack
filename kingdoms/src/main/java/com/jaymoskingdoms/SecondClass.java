@@ -35,8 +35,9 @@ import net.minecraft.world.entity.player.Player;
  * <p>
  * The second class climbs slower: its perks, pools and spell power are {@link Classes#SECOND_SHARE} of the first class's
  * ({@link Classes#share}). Both classes' abilities work: the class key {@code J} answers the first; the second class's own key
- * (Right Alt unless rebound) answers the second ({@link Abilities#second}), each with sneak as before. A Sorcerer's element is woken, not
- * taught: a master librarian knows the rite, and the element is picked as it wakes. The Writ of Rebirth unmakes both classes (and the paths and
+ * (Right Alt unless rebound) answers the second ({@link Abilities#second}), each with sneak as before. The Sorcerer is never a second class:
+ * Andy (2026-12-02): "Sorcerer CANNOT be multiclassed. it is natural attunement so you cant learn that". No master teaches
+ * it ({@link #may}); a Sorcerer born to it may still learn a second class. The Writ of Rebirth unmakes both classes (and the paths and
  * feats with them).
  */
 public final class SecondClass {
@@ -65,8 +66,7 @@ public final class SecondClass {
 		MASTERS.put(PlayerClass.PALADIN, Set.of(VillagerProfession.CLERIC, VillagerProfession.ARMORER));
 		MASTERS.put(PlayerClass.RANGER, Set.of(VillagerProfession.FLETCHER, VillagerProfession.BUTCHER));
 		MASTERS.put(PlayerClass.WARLOCK, Set.of(VillagerProfession.LIBRARIAN));
-		// (an element is woken, not taught: the keeper of the old books knows the rite that wakes it)
-		MASTERS.put(PlayerClass.SORCERER, Set.of(VillagerProfession.LIBRARIAN));
+		// no Sorcerer: an element is born in one, never taught (Andy's ruling)
 		MASTERS.put(PlayerClass.ARTIFICER, Set.of(VillagerProfession.ARMORER, VillagerProfession.CLERIC));
 		MASTERS.put(PlayerClass.TINKERER, Set.of(VillagerProfession.TOOLSMITH, VillagerProfession.WEAPONSMITH, VillagerProfession.ARMORER));
 	}
@@ -117,6 +117,10 @@ public final class SecondClass {
 		// (Andy's skill-tree locks) a second-class perk (any pillar's, at level 15) stands in for the Skeleton Lord
 		// (Black Panther pick A8) a god's priest and a demon's Warlock are never one person
 		boolean godAndDemon = first == PlayerClass.CLERIC && cls == PlayerClass.WARLOCK || first == PlayerClass.WARLOCK && cls == PlayerClass.CLERIC;
+		// Andy: "Sorcerer CANNOT be multiclassed": born to it, never taught
+		if (cls == PlayerClass.SORCERER) {
+			return false;
+		}
 		return first != null && first != cls && !godAndDemon && Classes.second(player) == null && (player.isCreative() || unlocked(player));
 	}
 

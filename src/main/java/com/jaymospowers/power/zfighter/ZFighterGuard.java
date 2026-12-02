@@ -135,7 +135,8 @@ public final class ZFighterGuard {
 		}
 		ServerLevel level = player.level();
 		long now = level.getGameTime();
-		if (now - live.guardStart <= PARRY_TICKS && now >= live.parryReadyAt) {
+		// (guard stances) a longer window on the line the stance covers, a shorter one on the line it leaves open
+		if (now - live.guardStart <= PARRY_TICKS + com.jaymospowers.combat.GuardStances.powerWindow(player, source) && now >= live.parryReadyAt) {
 			parry(player, live, melee ? (LivingEntity)direct : null);
 			if (direct instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow arrow) {
 				// the arrow is struck back at whoever loosed it (with the ki weapon out, by the weapon)
@@ -154,7 +155,7 @@ public final class ZFighterGuard {
 			ZFighterGrowth.guarded(player, false);
 			return 0.0F;
 		}
-		float blocked = damage * BLOCK_SHARE;
+		float blocked = damage * com.jaymospowers.combat.GuardStances.powerShare(player, source, BLOCK_SHARE);
 		float cost = blocked * KI_PER_DAMAGE * ZFighterAndroid.costFactor(player);
 		if (!player.isCreative() && !live.raging()) {
 			if (live.ki < cost) {

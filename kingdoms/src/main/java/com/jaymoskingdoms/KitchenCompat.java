@@ -211,12 +211,12 @@ public final class KitchenCompat {
 	}
 
 	/** (0.7.123) The day of Kitchen's year (from 0; a season is 21 days), or -1 without seasons. */
-	static int dayOfYear(net.minecraft.world.level.Level level) {
+	public static int dayOfYear(net.minecraft.world.level.Level level) {
 		return invoke(DAY_OF_YEAR, level) instanceof Integer day ? day : -1;
 	}
 
 	/** (0.7.123) Whether a land this warm at its base has seasons (plains, forests, swamps); false without seasons. */
-	static boolean temperate(float baseTemperature) {
+	public static boolean temperate(float baseTemperature) {
 		return Boolean.TRUE.equals(invoke(TEMPERATE, baseTemperature));
 	}
 

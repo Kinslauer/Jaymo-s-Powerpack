@@ -125,6 +125,13 @@ public final class PlacementReasons {
 		tag("thin_third"), 33,
 		tag("thin_half"), 50);
 
+	/**
+	 * Never placed at all: Hearthstead's full villages, towns and walled towns in the five lands Epic Structures' villages
+	 * already fill (plains, desert, savanna, taiga, snowy), where only its hamlets stand (Andy's picks, 2026-12-02). Its
+	 * structure set then falls through to the hamlet at that spot. Not counted as anyone's neighbour either.
+	 */
+	public static final TagKey<Structure> NEVER = tag("never_placed");
+
 	/** Given a part to play by our own code once they stand (Grim Kingdoms' holds and camps), so not reported. */
 	public static final TagKey<Structure> OWN_REASON = tag("own_reason");
 
@@ -144,7 +151,7 @@ public final class PlacementReasons {
 		TagKey<Structure> livedIn = tag("lived_in");
 		for (Holder.Reference<Structure> s : server.registryAccess().lookupOrThrow(Registries.STRUCTURE).listElements().toList()) {
 			String mod = s.key().identifier().getNamespace();
-			if (mod.equals(JaymosKingdoms.MOD_ID) || rule(s) != null || s.is(livedIn) || s.is(OWN_REASON)) {
+			if (mod.equals(JaymosKingdoms.MOD_ID) || rule(s) != null || s.is(livedIn) || s.is(OWN_REASON) || s.is(NEVER)) {
 				continue;
 			}
 			none.computeIfAbsent(mod, k -> new ArrayList<>()).add(s.key().identifier().getPath());
@@ -220,7 +227,7 @@ public final class PlacementReasons {
 			}
 			List<Holder<Structure>> homes = new ArrayList<>();
 			for (StructureSet.StructureSelectionEntry entry : set.structures()) {
-				if (entry.structure().is(near)) {
+				if (entry.structure().is(near) && !entry.structure().is(NEVER)) {
 					homes.add(entry.structure());
 				}
 			}

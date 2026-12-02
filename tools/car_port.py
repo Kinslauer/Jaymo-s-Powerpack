@@ -4,17 +4,18 @@ Andy's Patch 8: exactly four cars, found only in the future's ruins. The Cars mo
 ("CSMH": a list of named groups of quads, 4 vertices of x, y, z, u, v, nx, ny, nz each, positions in sixteenths of a block,
 y down) and builds the rest (wheels, doors that swing, lights) in code. We keep the body meshes and the paint, and flatten
 each mesh to one list of quads in blocks, y up, nose to +z, ready to draw with one render call:
-  * the door and door-zone groups are written relative to their hinges in the mesh, so each is moved to the side of the
-    car it belongs to (closed): the zone strips just inside the body's outer face, the doors flush with it;
-  * the whole body is lifted to sit {@link RIDE} blocks above the ground the wheels stand on;
-  * the wheels are not in the mesh: the game draws its own (FutureCarRenderer).
+  * each group is written in its own frame (see port()), so the nose, tail, sides, doors and cab top are moved to where
+    the car has them, doors closed;
+  * the glass and the exhaust tips are left out, and the whole body is lifted to sit {@link RIDE} blocks above the ground;
+  * the wheels are not in the mesh: the game draws its own (FutureCarRenderer) at the axles, radius and track this
+    writes to the .json, read off the wheel arches.
 Our names: hatchback = runabout, pickup = hauler, muscle = bruiser, roadster = dasher.
 
 Usage (from the repository root), with the Cars 1.16.2 Fabric jar unpacked in <cars>:
     python3 -I tools/car_port.py <cars-unpacked-folder>
 
-Writes src/main/resources/assets/jaymospowers/car_meshes/<name>.quads and <name>.json (size, axles), and copies the paint to
-textures/entity/future/car_<name>.png.
+Writes src/main/resources/assets/jaymospowers/car_meshes/<name>.quads and <name>.json (size, axles, wheels), and copies the paint to
+textures/entity/future/car_<name>.png when it isn't there yet (so our repaints stay).
 """
 import json
 import shutil
@@ -25,8 +26,6 @@ from pathlib import Path
 CARS = {"hatchback": "runabout", "pickup": "hauler", "muscle": "bruiser", "roadster": "dasher"}
 # how far above the ground the body's lowest point rides (blocks); the wheels' radius is 0.34
 RIDE = 0.22
-# the strip beside each door sits this much (sixteenths) inside the body's outer face, so the door covers it
-INSET = 0.15
 DOOR_GROUPS = ("/d_door_r", "/d_door_l")
 
 
@@ -58,11 +57,10 @@ def bounds(entries, axis):
 def classify(name: str) -> str:
     if any(g in name for g in DOOR_GROUPS):
         return "doorR" if "_door_r" in name else "doorL"
-    if "_zR" in name:
-        return "zoneR"
-    if "_zl" in name:
-        return "zoneL"
-    return "body"
+    for tag in ("zR", "zl", "zf", "zr"):
+        if "_" + tag in name.split("/d_")[0].rsplit("/", 1)[-1] or name.endswith("_" + tag):
+            return "zone" + tag[1]
+    return "top"
 
 
 def shift(entries, dx, dy, dz):
@@ -74,31 +72,34 @@ def shift(entries, dx, dy, dz):
 
 
 def port(src: Path, ours: str, out: Path, cars: Path) -> None:
-    entries = load(src)
-    groups = {"body": [], "zoneR": [], "zoneL": [], "doorR": [], "doorL": []}
+    """The mesh's groups are each written in their own frame: the nose (zf) and tail (zr) start at their own z = 0, each
+    side (zR, zl) at its own x = 0, the doors at their hinges, and the cab top (roof, pillars' header, windscreen) one
+    belt-line higher than the body. The Cars mod puts them together in code; we put them together here, closed."""
+    entries = [e for e in load(src) if "/g_" not in e[0] and not e[0].startswith("g_")]
+    # the glass is left out: these cars are a lifetime past the end and their windows are gone
+    groups = {"top": [], "zoneR": [], "zonel": [], "zonef": [], "zoner": [], "doorR": [], "doorL": []}
     for e in entries:
         groups[classify(e[0])].append(e)
-    body = groups["body"]
-    # the glass is written in frames we don't have (panes land well beyond the body), and these cars are a lifetime past the
-    # end: their windows are gone, so the glass is left out
-
-    # and the roof panel and its trim (the two top-level groups with no zone in their path) float above their pillars in
-    # the mesh's own frame: with the windows gone they are the roofs the ruins lost
-    kept = [e for e in body if not e[0].startswith("g_") and e[0] not in ("b_body", "t_trim")]
-    groups["body"] = body = kept
-    outer = max(abs(v) for v in bounds(body, 0))
-    sill = max(f[i + 1] for name, _, f in body if name.startswith("b_body") for i in range(0, len(f), 8))
-    for side, sign in (("R", 1), ("L", -1)):
-        zone, door = groups["zone" + side], groups["door" + side]
-        if zone:
-            lo, hi = bounds(zone, 0)
-            shift(zone, (outer - INSET) - hi if sign > 0 else -(outer - INSET) - lo, 0.0, 0.0)
-        if door:
-            xl, xh = bounds(door, 0)
-            yl, yh = bounds(door, 1)
-            zl, zh = bounds(door, 2)
-            zone_z = bounds(zone, 2) if zone else (-12.0, 12.0)
-            shift(door, outer - xh if sign > 0 else -outer - xl, sill - yh, (zone_z[0] + zone_z[1]) / 2.0 - (zl + zh) / 2.0)
+    side = [e for e in groups["zoneR"] if e[0].startswith("b_body")]
+    door_len = max(bounds(groups["doorR"], 2)[1] - bounds(groups["doorR"], 2)[0], 0.0)
+    # the door opening: the side piece as long as the door
+    opening = min(side, key=lambda e: abs((bounds([e], 2)[1] - bounds([e], 2)[0]) - door_len))
+    o_x = bounds([opening], 0)[1]
+    o_zhi = bounds([opening], 2)[1]
+    belt = bounds([opening], 1)[0]
+    s_zlo, s_zhi = bounds(side, 2)
+    outer = bounds([e for e in groups["zonef"] if e[0].startswith("b_body")], 0)[1]
+    side_x = outer - bounds(side, 0)[1]
+    # the exhaust tips (the tail's trim reaching past its body): rusted off, they'd only hang loose under a car with no floor
+    tail = bounds([e for e in groups["zoner"] if e[0].startswith("b_body")], 2)[0]
+    groups["zoner"] = [e for e in groups["zoner"] if not (e[0].startswith("t_trim") and bounds([e], 2)[0] < tail - 0.5)]
+    shift(groups["zonef"], 0.0, 0.0, s_zhi)
+    shift(groups["zoner"], 0.0, 0.0, s_zlo)
+    shift(groups["zoneR"], side_x, 0.0, 0.0)
+    shift(groups["zonel"], -side_x, 0.0, 0.0)
+    shift(groups["doorR"], side_x + o_x, belt, o_zhi)
+    shift(groups["doorL"], -(side_x + o_x), belt, o_zhi)
+    shift(groups["top"], 0.0, -belt, 0.0)
     everything = [e for g in groups.values() for e in g]
     y_low = max(f[i + 1] for _, _, f in everything for i in range(0, len(f), 8))  # y is down: the largest is the lowest point
     x_lo, x_hi = bounds(everything, 0)
@@ -119,13 +120,31 @@ def port(src: Path, ours: str, out: Path, cars: Path) -> None:
         for quad in quads:
             for vertex in quad:
                 fh.write(struct.pack(">8f", *vertex))
-    length = (z_hi - z_lo) / 16.0
+    # the wheel arches: the arch trim's centre in the nose and in the tail
+    def arches(zone):
+        return [e for e in groups[zone] if e[0].startswith("t_trim") and bounds([e], 0)[1] > 0
+                and abs(bounds([e], 0)[1] - bounds([e], 0)[0]) < 0.05]
+
+    def arch(zone):
+        zl, zh = bounds(arches(zone), 2)
+        return (zl + zh) / 32.0
+
+    # the wheels fill the arches: as wide as the arch is long, up to just under its top; centred between the arch's
+    # inner wall and the body's side
+    both = arches("zonef") + arches("zoner")
+    arch_half = min((bounds([e], 2)[1] - bounds([e], 2)[0]) / 2.0 for e in both) / 16.0
+    arch_top = (y_low - bounds(both, 1)[0]) / 16.0 + RIDE
+    wheel = min(arch_half - 0.04, (arch_top - 0.06) / 2.0)
+    track = (bounds(both, 0)[1] + outer) / 32.0
     meta = {"halfWidth": round((x_hi - x_lo) / 32.0, 3), "front": round(z_hi / 16.0, 3), "rear": round(z_lo / 16.0, 3),
-            "height": round((y_low - y_top) / 16.0 + RIDE, 3), "length": round(length, 3), "quads": len(quads)}
+            "height": round((y_low - y_top) / 16.0 + RIDE, 3), "length": round((z_hi - z_lo) / 16.0, 3),
+            "frontAxle": round(arch("zonef"), 3), "rearAxle": round(arch("zoner"), 3),
+            "wheel": round(wheel, 3), "track": round(track, 3), "quads": len(quads)}
     (out / "car_meshes" / f"{ours}.json").write_text(json.dumps(meta, indent=1))
     tex = out / "textures/entity/future"
     tex.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(cars / f"assets/cars/textures/entity/{src.stem}.png", tex / f"car_{ours}.png")
+    if not (tex / f"car_{ours}.png").exists():
+        shutil.copyfile(cars / f"assets/cars/textures/entity/{src.stem}.png", tex / f"car_{ours}.png")
     print(ours, meta)
 
 

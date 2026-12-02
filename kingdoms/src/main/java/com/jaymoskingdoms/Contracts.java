@@ -345,6 +345,10 @@ final class Contracts {
 	/** The job's watch, once for the nearest player holding it ({@link QuestJobs}). */
 	static void watch(ServerLevel level, ServerPlayer player, Quest q, int tick) {
 		State s = State.of(q);
+		// a Hunter with their senses up sees the lair from the trail's end on (HunterSenses)
+		if (HunterSenses.sensing(player) && (s.stage() == TRAIL && s.found() || s.stage() == HUNT)) {
+			HunterSenses.lair(level, player, BlockPos.of(s.lpos()));
+		}
 		switch (s.stage()) {
 			case TRAIL -> trail(level, player, q, s, tick);
 			case HUNT -> hunt(level, player, q, s, tick);
@@ -410,10 +414,10 @@ final class Contracts {
 		}
 	}
 
-	/** Dark wisps along the stretch to the next step for whoever holds a torch or has a hunter's eyes; fresh blood for anyone, now and then. */
+	/** Dark wisps along the stretch to the next step for whoever holds a torch, has a hunter's eyes or a Hunter's senses up; fresh blood for anyone, now and then. */
 	private static void showTracks(ServerLevel level, ServerPlayer player, State s, int next, int tick) {
 		BlockPos a = step(level, s, next - 1), b = step(level, s, next);
-		boolean sees = torch(player) || HunterLink.eyes(player);
+		boolean sees = torch(player) || HunterLink.eyes(player) || HunterSenses.sensing(player);
 		for (int k = 0; k <= 6; k++) {
 			double t = k / 6.0;
 			double x = a.getX() + 0.5 + (b.getX() - a.getX()) * t, z = a.getZ() + 0.5 + (b.getZ() - a.getZ()) * t;

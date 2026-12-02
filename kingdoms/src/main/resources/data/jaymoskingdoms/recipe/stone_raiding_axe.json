@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "C": "#minecraft:stone_tool_materials",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    "CCC",
+    "CS ",
+    " S "
+  ],
+  "result": {
+    "id": "jaymoskingdoms:stone_raiding_axe"
+  }
+}

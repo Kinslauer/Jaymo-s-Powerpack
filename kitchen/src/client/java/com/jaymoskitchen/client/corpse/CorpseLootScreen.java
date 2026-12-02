@@ -47,10 +47,28 @@ public class CorpseLootScreen extends AbstractContainerScreen<CorpseLootMenu> {
 	private static final int LOCKED = 0x50C03030;
 	private boolean listOpen;
 
+	/** The Take all button: right-aligned on the line over your inventory, this tall. */
+	private static final int TAKE_H = 11;
+
+	private int takeWidth() {
+		return this.font.width(Component.translatable("screen.jaymoskitchen.corpse.take_all")) + 10;
+	}
+
+	private int takeX() {
+		return this.leftPos + this.imageWidth - 7 - takeWidth();
+	}
+
+	private int takeY() {
+		return this.topPos + this.inventoryLabelY - 2;
+	}
+
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
 		this.xMouse = mouseX;
 		super.extractRenderState(graphics, mouseX, mouseY, a);
+		boolean overTake = KitchenUi.over(mouseX, mouseY, takeX(), takeY(), takeWidth(), TAKE_H);
+		KitchenUi.button(graphics, this.font, takeX(), takeY(), takeWidth(), TAKE_H, Component.translatable("screen.jaymoskitchen.corpse.take_all"),
+			KitchenUi.ACCENT, overTake, true);
 		if (!this.menu.canCutOff()) {
 			return;
 		}
@@ -97,6 +115,13 @@ public class CorpseLootScreen extends AbstractContainerScreen<CorpseLootMenu> {
 
 	@Override
 	public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
+		if (this.minecraft != null && this.minecraft.gameMode != null && !this.listOpen
+			&& KitchenUi.over((int) event.x(), (int) event.y(), takeX(), takeY(), takeWidth(), TAKE_H)) {
+			this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, CorpseLootMenu.TAKE_ALL);
+			this.minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+				net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1.0F));
+			return true;
+		}
 		if (this.menu.canCutOff() && this.minecraft != null && this.minecraft.gameMode != null) {
 			int x = this.leftPos, y = this.topPos;
 			if (this.listOpen) {

@@ -13,7 +13,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /**
  * A structure with a placement rule ({@link PlacementReasons}: farms, mines, stables, watchtowers, ruins) doesn't
  * generate where its reason doesn't hold, nor where thinning ({@link PlacementReasons#kept}) drops it. Checked before
- * the structure lays out its pieces, so a skipped one costs nothing more.
+ * the structure lays out its pieces, so a skipped one costs nothing more. One in {@link PlacementReasons#NEVER} never
+ * generates.
  */
 @Mixin(Structure.class)
 abstract class PlacementReasonsMixin {
@@ -22,7 +23,7 @@ abstract class PlacementReasonsMixin {
 		Structure self = (Structure)(Object)this;
 		Holder<Structure> holder = context.registryAccess().lookupOrThrow(Registries.STRUCTURE).wrapAsHolder(self);
 		PlacementReasons.Rule rule = PlacementReasons.rule(holder);
-		if (rule != null && !PlacementReasons.holds(rule, context) || !PlacementReasons.kept(holder, context)) {
+		if (holder.is(PlacementReasons.NEVER) || rule != null && !PlacementReasons.holds(rule, context) || !PlacementReasons.kept(holder, context)) {
 			cir.setReturnValue(Optional.empty());
 		}
 	}

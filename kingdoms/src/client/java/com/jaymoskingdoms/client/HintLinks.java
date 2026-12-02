@@ -66,6 +66,8 @@ public final class HintLinks {
 			case "message.jaymoskingdoms.path.owed" -> link(Page.GROWTH, PATHS);
 			case "message.jaymoskingdoms.feat.owed" -> link(Page.GROWTH, FEATS);
 			case "message.jaymoskingdoms.class.second_open" -> link(Page.CLASS, null);
+			// a Hunter refused a sign: the Class page, where a master of magic (Mage or Warlock) is found
+			case "message.jaymoskingdoms.hunter.signs_need_magic" -> link(Page.CLASS, null);
 			case "message.jaymoskingdoms.rewards.held" -> link(Page.REWARDS, null);
 			default -> null;
 		};

@@ -53,6 +53,8 @@ public final class Professions {
 	 * never a player's pick. Grinds black powder into the garrison and sells gunpowder (the data pack's trades).
 	 */
 	public static VillagerProfession POWDER_MAKER;
+	/** The workshop trades of Hearthstead's villages ({@link HearthVillages}): pottery, glassworks, dye works, weaver's yard, cooperage, cider press, dairy. */
+	public static VillagerProfession POTTER, GLASSBLOWER, DYER, WEAVER, COOPER, CIDER_MAKER, DAIRY_HAND;
 
 	private Professions() {
 	}
@@ -89,6 +91,13 @@ public final class Professions {
 		HERBALIST = Registry.register(BuiltInRegistries.VILLAGER_PROFESSION, JaymosKingdoms.id("herbalist"), Herbalists.profession());
 		DRAGON_TAMER = register("dragon_tamer", SoundEvents.VILLAGER_WORK_LEATHERWORKER);
 		POWDER_MAKER = Registry.register(BuiltInRegistries.VILLAGER_PROFESSION, JaymosKingdoms.id("powder_maker"), PowderMakers.profession());
+		POTTER = register("potter", SoundEvents.VILLAGER_WORK_MASON);
+		GLASSBLOWER = register("glassblower", SoundEvents.VILLAGER_WORK_ARMORER);
+		DYER = register("dyer", SoundEvents.VILLAGER_WORK_LEATHERWORKER);
+		WEAVER = register("weaver", SoundEvents.VILLAGER_WORK_SHEPHERD);
+		COOPER = register("cooper", SoundEvents.VILLAGER_WORK_FLETCHER);
+		CIDER_MAKER = register("cider_maker", SoundEvents.VILLAGER_WORK_FARMER);
+		DAIRY_HAND = register("dairy_hand", SoundEvents.VILLAGER_WORK_BUTCHER);
 	}
 
 	private static VillagerProfession register(String name, SoundEvent sound) {
@@ -157,6 +166,11 @@ public final class Professions {
 			case "jaymoskingdoms:sexton" -> "minecraft:leatherworker";
 			case "jaymoskingdoms:herbalist" -> "minecraft:cleric";
 			case "jaymoskingdoms:dragon_tamer" -> "minecraft:leatherworker";
+			case "jaymoskingdoms:potter" -> "minecraft:mason";
+			case "jaymoskingdoms:glassblower" -> "minecraft:toolsmith";
+			case "jaymoskingdoms:dyer", "jaymoskingdoms:weaver" -> "minecraft:shepherd";
+			case "jaymoskingdoms:cooper" -> "minecraft:fletcher";
+			case "jaymoskingdoms:cider_maker", "jaymoskingdoms:dairy_hand" -> "minecraft:farmer";
 			default -> null;
 		};
 	}

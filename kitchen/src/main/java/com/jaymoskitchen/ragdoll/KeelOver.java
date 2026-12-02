@@ -41,6 +41,12 @@ public final class KeelOver {
 	/** How far the head drops (radians): a humanoid's chin to its chest, an animal's muzzle to the ground. */
 	private static final float DROOP_HUMANOID = 0.55F, DROOP_QUADRUPED = 0.45F;
 
+	/**
+	 * Andy's Visceral pick (2026-12-01): "death throes: stagger, then twitch". A humanoid staggers this far (blocks) along
+	 * the killing blow while it sways, a step on one foot and then the other, before it goes over.
+	 */
+	private static final float STAGGER = 0.55F, STEP_LIFT = 0.12F;
+
 	private final RagdollRig rig;
 	/** The standing feet, and the way it faced (sin, cos of its yaw). */
 	private final double fx, fy, fz;
@@ -166,8 +172,22 @@ public final class KeelOver {
 		int n = rig.count;
 		float[] x = new float[n], y = new float[n], z = new float[n];
 		shape(squash, droop, x, y, z);
+		// a humanoid staggers on along the blow as it sways, a foot lifted for each step, and keeps where it got to
+		float staggered = 0.0F;
+		if (rig.shape == RagdollRig.Shape.HUMANOID) {
+			float u = Math.min(1.0F, (float) tick / sway);
+			staggered = STAGGER * smooth(u);
+			if (tick <= sway) {
+				int foot = u < 0.5F ? RagdollRig.R_FOOT : RagdollRig.L_FOOT;
+				y[foot] += STEP_LIFT * (float) Math.sin(Math.PI * ((u * 2.0F) % 1.0F));
+			}
+			for (int i = 0; i < n; i++) {
+				x[i] += dirX * staggered;
+				z[i] += dirZ * staggered;
+			}
+		}
 		// rolled about a level line square to the fall, through the edge it leans over
-		float px = roll >= 0.0F ? pivotX : backX, pz = roll >= 0.0F ? pivotZ : backZ;
+		float px = (roll >= 0.0F ? pivotX : backX) + dirX * staggered, pz = (roll >= 0.0F ? pivotZ : backZ) + dirZ * staggered;
 		// the axis is up x the fall's way: (dirZ, 0, -dirX)
 		float kx = dirZ, kz = -dirX;
 		float c = (float) Math.cos(roll), s = (float) Math.sin(roll);
