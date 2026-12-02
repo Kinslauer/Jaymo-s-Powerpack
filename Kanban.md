@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-02 01:55). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-02 02:03). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -13,14 +13,14 @@ kanban-plugin: board
 - [ ] [[Inbox/mythos-k1|mythos-k1]] · for 💻 Odysseus · open
 - [ ] [[Inbox/mythos-k7|mythos-k7]] · for 💻 Odysseus · open
 - [ ] [[Inbox/mythos-p2|mythos-p2]] · for 💻 Odysseus · open
-- [ ] [[Inbox/rpg-classes-2|rpg-classes-2]] · for 💻 Odysseus · open
-- [ ] [[Inbox/rpg-classes-4|rpg-classes-4]] · for 💻 Odysseus · open
 
 
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
 - [ ] [[Inbox/hair-salon-3|hair-salon-3]] · ☁️ Cloud · claimed
+- [ ] [[Inbox/rpg-classes-2|rpg-classes-2]] · ☁️ Cloud · claimed
+- [ ] [[Inbox/rpg-classes-4|rpg-classes-4]] · ☁️ Cloud · claimed
 
 
 ## In review
