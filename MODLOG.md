@@ -11385,3 +11385,10 @@ and the endings, and Powers plays the beats (`ZFighterTales`). Without Kingdoms 
 - Fix: a fighter's shove chance at a plain swing was 47% instead of 12% (the charged-bash chance was added to it even when there was no heavy to bash).
 - Classes: combat.Bash (respond, guarding, NPC_SCAN).
 - Built; not played.
+
+## 0.30.34 (2026-12-02): weighty get-ups, lighter knockback (#2629)
+
+- **Less knockback** (Andy: "also dont fly as far from knockback", then of players: "they can take the less too"): every blow's knockback on mobs, NPCs and players is cut to 55%, which also lowers the hop off the ground. Blasts are unchanged. `mixin/MobKnockbackMixin`.
+- **Heavy get-ups**: a downed mob or NPC coming round, a player revived (or knocked out from standing and coming to), and anyone tripped by a bolas or swept now get up through Kitchen's new staged rise (roll off the back, push up, knee, heave up, stagger) from the way they lay, instead of standing straight up. Not for a Chrono rewind, creative, someone sat against a wall, or a player who pushed themselves up (that rise is drawn already). `Downed.getUp`, `Tripped`, `DownedLie.lies` (how a downed body lies, shared with the corpse marking), `KitchenCompat.rise`. Without the new Kitchen they get up as before.
+- **Downed player's own rise rekeyed** (`player_getup.animation.json`): pushes up, sags under its weight and heaves again, drags the knees under, comes up onto one knee with the head hung, leans over the knee and heaves up, rocking back past upright.
+- Built; not played.
