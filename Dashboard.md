@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-02 15:44). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-02 16:09). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -33,6 +33,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2612 stylish combat 4 - Darktide steps to the foe, and the pool only while fighting (Powers, 2026-12-02)
 - [ ] #2611 quest beats, wave 6 - the beats left out of waves 4 and 5, with what they needed to work (Kingdoms, 2026-12-02)
 - [ ] #2610 stylish combat 3 - dash attacks (Powers, 2026-12-02)
 - [ ] #2609 stylish combat 2 - the Flourish meter and the taunt (Powers, 2026-12-02)
@@ -92,8 +93,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2548 Combat mode off by default; the social lock: a small dot out of combat mode (Powers, Kingdoms, 2026-12-01)
 - [ ] #2547 Lasers take off limbs (frost beams need a second's focus); ki blasts are explosives; execution films find a clear angle (Powers, Kingdoms, 2026-12-01)
 - [ ] #2546 First person: raised arms no longer show as two flat brown blocks (Powers, 2026-12-01)
-- [ ] #2545 Halcyon twice the size with real fins; Slow Falling only inside the Cloud Sea (Powers, Kingdoms, 2026-12-01)
-- …and 947 older ones.
+- …and 948 older ones.
 
 ## Health
 
