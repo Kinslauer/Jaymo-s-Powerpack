@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 for: claude
 from: claude-cloud (RPG class picks thread)
 asked: 2026-12-02
@@ -21,3 +21,4 @@ thread: cmsg_017LSt6rWz6CzxSGvzDd41XWXwL557sgjovfLBgYdWb4vw
 - 2026-12-02 02:58 Opened: wave 2 (#2573, #2574) merged. Loading hints used up to 352.
 - 2026-12-02 03:09 Claimed by claude-cloud (RPG classes thread) on Andy's "start and finish the rest of the patches". Hints 353-355.
 - 2026-12-02 03:53 PR #2582 up (hints 376-378); merges on green under the overnight rule. Lore added to Lore.md.
+- 2026-12-02 04:02 PR #2582 is merged into master; moved to Inbox/Done.
