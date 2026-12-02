@@ -1,0 +1,16 @@
+{
+  "speech.jaymoskingdoms.audience.summons.0": "There you are. The %s asks for you. Now, if you please.",
+  "speech.jaymoskingdoms.audience.summons.1": "I've been sent to fetch you. The %s wishes to see you.",
+  "speech.jaymoskingdoms.audience.summons.2": "You're wanted at court, by order of the %s.",
+  "speech.jaymoskingdoms.audience.summons.go": "Lead the way.",
+  "speech.jaymoskingdoms.audience.summons.refuse": "Tell them I'm busy.",
+  "speech.jaymoskingdoms.audience.summons.refused": "The %s won't like that. Not one bit.",
+  "speech.jaymoskingdoms.audience.questions.0": "I've heard things about you. Things done in my realm that I did not allow. Well? Did you?",
+  "speech.jaymoskingdoms.audience.questions.1": "You were seen. My people tell me there's been trouble, and your name keeps coming up. Explain yourself.",
+  "speech.jaymoskingdoms.audience.questions.2": "I'll ask you once, here, before my court. Was it you?",
+  "speech.jaymoskingdoms.audience.questions.confess": "It was me.",
+  "speech.jaymoskingdoms.audience.questions.deny": "I've done nothing wrong.",
+  "speech.jaymoskingdoms.audience.questions.confessed": "Honest, at least. You'll make it right. And I'll be watching.",
+  "speech.jaymoskingdoms.audience.questions.believed": "Perhaps I was misinformed. Go. But tread carefully.",
+  "speech.jaymoskingdoms.audience.questions.caught": "You lie to my face, in my own hall? Get out of my sight."
+}

@@ -368,6 +368,12 @@ public final class Quests {
 		}
 	}
 
+	/** {@code giver} (a ruler) has work today for a player of {@code rep}: the day's lot is rolled now if it hasn't been. */
+	static boolean hasWork(ServerLevel level, LivingEntity giver, int rep) {
+		Faction f = settlement(level, giver);
+		return f != null && refresh(level, giver, f, rep).has();
+	}
+
 	/** (0.7.21) {@code giver} has a quest on offer just now. */
 	static boolean offering(LivingEntity giver) {
 		Offer offer = giver.getAttached(OFFER);
