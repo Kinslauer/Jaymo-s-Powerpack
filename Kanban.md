@@ -4,15 +4,15 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-02 02:25). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-02 02:27). Don't edit. -->
 
 ## Waiting for a bot
 
-- [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
-- [ ] [[Inbox/rpg-classes-models|rpg-classes-models]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/mythos-k1|mythos-k1]] · for 💻 Odysseus · open
 - [ ] [[Inbox/mythos-k7|mythos-k7]] · for 💻 Odysseus · open
 - [ ] [[Inbox/mythos-p2|mythos-p2]] · for 💻 Odysseus · open
+- [ ] [[Inbox/rpg-classes-models|rpg-classes-models]] · for 🔥 Prometheus · open
+- [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 
 
 ## Being built
@@ -29,11 +29,6 @@ kanban-plugin: board
 ## Needs Andy
 
 - [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for ☁️ Cloud · blocked
-- [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
-- [ ] [[Inbox/rpg-classes-5|rpg-classes-5]] · for 💻 Odysseus · blocked
-- [ ] [[Inbox/rpg-classes-6|rpg-classes-6]] · for 💻 Odysseus · blocked
-- [ ] [[Inbox/rpg-classes-7|rpg-classes-7]] · for 💻 Odysseus · blocked
-- [ ] [[Inbox/rpg-classes-8|rpg-classes-8]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-c1|mythos-c1]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-c2|mythos-c2]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-k2|mythos-k2]] · for 💻 Odysseus · blocked
@@ -46,20 +41,25 @@ kanban-plugin: board
 - [ ] [[Inbox/mythos-p1|mythos-p1]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-p3|mythos-p3]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-p4|mythos-p4]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/rpg-classes-5|rpg-classes-5]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/rpg-classes-6|rpg-classes-6]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/rpg-classes-7|rpg-classes-7]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/rpg-classes-8|rpg-classes-8]] · for 💻 Odysseus · blocked
 - [ ] [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]] · 💻 Odysseus · stalled
 
 
 ## Done
 
 **Complete**
-- [x] [[Inbox/Done/rpg-classes-1|rpg-classes-1]]
-- [x] [[Inbox/Done/hair-salon-2|hair-salon-2]]
-- [x] [[Inbox/Done/rpg-classes-3|rpg-classes-3]]
 - [x] [[Inbox/Done/zfighter-heritage-beams-into-combos|zfighter-heritage-beams-into-combos]]
-- [x] [[Inbox/Done/zfighter-gaps-9-afterlife-tourneys|zfighter-gaps-9-afterlife-tourneys]]
-- [x] [[Inbox/Done/zfighter-gaps-8-raids|zfighter-gaps-8-raids]]
-- [x] [[Inbox/Done/zfighter-gaps-7-bosses|zfighter-gaps-7-bosses]]
-- [x] [[Inbox/Done/zfighter-gaps-6-items-wishes|zfighter-gaps-6-items-wishes]]
+- [x] [[Inbox/Done/wrist-table-ui-mockup|wrist-table-ui-mockup]]
+- [x] [[Inbox/Done/villager-dialogue-talk|villager-dialogue-talk]]
+- [x] [[Inbox/Done/village-mods-9-own-company|village-mods-9-own-company]]
+- [x] [[Inbox/Done/village-mods-8-swamp-goblins|village-mods-8-swamp-goblins]]
+- [x] [[Inbox/Done/village-mods-7-ctov-tidal-towns|village-mods-7-ctov-tidal-towns]]
+- [x] [[Inbox/Done/village-mines-job-buildings|village-mines-job-buildings]]
+- [x] [[Inbox/Done/varasuchus-geckolib|varasuchus-geckolib]]
 
 
 %% kanban:settings
