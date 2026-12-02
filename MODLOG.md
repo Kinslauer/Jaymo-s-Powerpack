@@ -11419,3 +11419,12 @@ and the endings, and Powers plays the beats (`ZFighterTales`). Without Kingdoms 
 - **Parasol and paper parasol show again**: open, their canopy and lace reach past the block (-4 to 20), and the UV the game derives from that ran off the texture; since 26.3 a model whose texture has see-through pixels there fails to bake ("Cannot compute translucency out of bounds"), so both drew nothing. Every face that ran off its texture now has a UV inside it (stretched over the texture when longer than 16, slid inside otherwise), on the umbrella too, which had been reading neighbouring sprites (`tools/gen_umbrellas.py`).
 - **Umbrella stand with an umbrella in it draws again**: its block models used the item poles, and 26.3 rejects a block model with an item-atlas sprite. The poles are now copies under textures/block (`umbrella_stand_pole`, `umbrella_stand_bamboo`).
 - Built; not played.
+
+## 0.30.38 (2026-12-02): home as a planet in deep space - fly back to it and come in through its air; nothing falls out there (#2635)
+
+- **Home is a world in deep space now** (`SpaceFlight.HOME_CENTRE`, radius 250): no more curve underneath and no falling out of the bottom. Deep space is weightless (gravity 0, was 12%), so you fly or float; near its floor or roof you're turned gently back. To go home you fly back to it and into its air, which drops you into the top of the high sky over the part of home you flew in at, with the usual reentry burn.
+- **Leaving home** puts you just off home's face over the place you left (straight out from the world's middle, leaning further over the farther out you were), moving away from it. A far world's way out now faces home.
+- **Seeing it** (`HighSkyClient`): from deep space home hangs in the black like the far worlds, its seas, lands and clouds with a pale blue rim of air (new atlas disc), growing as you near it until it fills the view. Worlds are drawn curved round the camera, so a big one up close no longer gets cut to a circle, and a nearer world now hides one behind it. The sky out there is black all round (no blue horizon).
+- **Finding it**: home is bracketed on screen in blue with its name and how many blocks off it is, like the far worlds.
+- Deep space is taller (y -512 to 1024) to fit home.
+- Built; not played.
