@@ -447,6 +447,8 @@ public final class BloodFever {
 		}
 		float s = surrender(player) / 100.0F;
 		int needed = surrender(player) >= LOST ? NEEDED_LOST : Math.round(Mth.lerp(s, NEEDED, NEEDED_SURRENDERED));
+		// a noble keeper's spirit pulls with them (DhampirStruggle)
+		needed = DhampirStruggle.aid(player, needed);
 		Seizures.start(player, Seizures.Kind.FEVER, prey, HOLD_TICKS, needed, Mth.lerp(s, FADE, FADE_SURRENDERED), true);
 		player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.blood_fever.urge." + (1 + player.getRandom().nextInt(4)))
 			.withStyle(ChatFormatting.DARK_RED));
@@ -511,9 +513,12 @@ public final class BloodFever {
 				player.addEffect(new MobEffectInstance(MobEffects.NAUSEA, SHAKE_TICKS / 2, 0, false, false, false));
 				player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.blood_fever.free." + (1 + player.getRandom().nextInt(3)))
 					.withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+				DhampirStruggle.brokeFree(player);
 			}
 			case SATED -> {
 				addSurrender(player, hold.given ? GIVE_IN_SURRENDER : LOST_FIGHT_SURRENDER);
+				// giving in to the blood is the dark: the Grue climbs (DhampirStruggle)
+				DhampirStruggle.fed(player, hold.given);
 				if (hold.given) {
 					player.addEffect(new MobEffectInstance(MobEffects.STRENGTH, FRENZY_TICKS, FRENZY_STRENGTH));
 					player.addEffect(new MobEffectInstance(MobEffects.SPEED, FRENZY_TICKS, FRENZY_SPEED));

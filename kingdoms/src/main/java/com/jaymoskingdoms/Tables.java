@@ -534,6 +534,8 @@ public final class Tables {
 			boolean cheats = s.armed || s == t.house && houseCheats;
 			if (cheats) {
 				ServerPlayer p = s.player == null ? null : playerOf(t, s);
+				// (a loaded die is malice, caught or not: Karma)
+				Karma.malice(p, Karma.CHEAT, "cheat");
 				boolean clean = p == null || t.level.getRandom().nextFloat() < cheatChance(p);
 				if (clean) {
 					int a2 = throwTwo(t), b2 = throwTwo(t), a3 = throwTwo(t), b3 = throwTwo(t);
@@ -594,6 +596,7 @@ public final class Tables {
 		int card;
 		if (armed) {
 			ServerPlayer p = playerOf(t, seat);
+			Karma.malice(p, Karma.CHEAT, "cheat");
 			boolean clean = p == null || t.level.getRandom().nextFloat() < cheatChance(p);
 			seat.armed = false;
 			card = clean ? bestCard(t, seat) : t.deck.removeLast();

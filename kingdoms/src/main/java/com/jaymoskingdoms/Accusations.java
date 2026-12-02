@@ -154,6 +154,7 @@ public final class Accusations {
 				}
 				// (0.7.509) a true word pleases The Truth
 				Patrons.deed(accuser, Patron.TRUTH, Patrons.DEED_GREAT, "accusation");
+				Karma.light(accuser, Karma.ACCUSATION, "accusation");
 			}
 			Speech.say(level, priest, Component.translatable("talk.jaymoskingdoms.accuse.guilty." + (vampire ? "vampire" : "wolf"), name), Speech.RED, CRY_RANGE);
 			accuser.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.accuse.right", name).withStyle(ChatFormatting.GOLD));

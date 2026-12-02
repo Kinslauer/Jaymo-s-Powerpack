@@ -397,6 +397,8 @@ public final class Deeds {
 
 	/** {@code f} saw {@code player} do {@code kind}. */
 	private static void record(ServerPlayer player, Faction f, Kind kind) {
+		// (a good deed is light, seen or masked: Karma)
+		Karma.light(player, kind == Kind.FIRE ? Karma.FIRE : kind == Kind.SAVE ? Karma.SAVE : Karma.RESCUE, "deed_" + kind.key());
 		// (0.7.419) road deeds: a fire put out, a life saved (anyone doing it opens a road for everyone, RoadLocks)
 		if (kind == Kind.FIRE) {
 			done(player, "fire.doused");
