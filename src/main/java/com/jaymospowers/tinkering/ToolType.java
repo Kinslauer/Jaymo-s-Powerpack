@@ -71,6 +71,10 @@ public enum ToolType {
 		0.0F, 1.0F, 1.0F, 1.5F, 1.0F, Map.of(), Style.BOW, new Ranged(20, 0.75F, 120, 0.0F, 0.0F, 1, 0)),
 	CROSSBOW("crossbow", parts(PartType.BOW_LIMB, 1, PartType.BOW_GRIP, 1, PartType.BOWSTRING, 1),
 		0.0F, 1.0F, 1.0F, 2.0F, 1.0F, Map.of(), Style.CROSSBOW, new Ranged(25, 0.75F, 0, 0.0F, 0.0F, 1, 0)),
+	// the box-fed crossbow (Mercenaries and Artificers' repeating crossbow): a crossbow with a box of bolts on top, the box a
+	// large plate (so it isn't the crossbow's recipe); it loads twice as long (drawTicks) and its box adds no melee damage
+	BOX_CROSSBOW("box_crossbow", parts(PartType.BOW_LIMB, 1, PartType.BOW_GRIP, 1, PartType.BOWSTRING, 1, PartType.LARGE_PLATE, 0.25F),
+		0.0F, 1.0F, 0.0F, 2.0F, 1.0F, Map.of(), Style.CROSSBOW, new Ranged(50, 0.75F, 0, 0.0F, 0.0F, 1, 0)),
 	JAVELIN("javelin", parts(PartType.SMALL_BLADE, 1, PartType.TOOL_HANDLE, 1, PartType.BOW_LIMB, 1, PartType.BOW_GRIP, 1),
 		3.0F, 1.1F, 1.0F, 1.0F, 1.0F, Map.of(), Style.JAVELIN, new Ranged(0, 0.75F, 0, 1.2F, 2.4F, 1, 8)),
 	ARROW("arrow", parts(PartType.ARROW_HEAD, 1, PartType.ARROW_SHAFT, 1, PartType.FLETCHING, 1),
