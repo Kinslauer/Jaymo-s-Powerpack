@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-02 01:52). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-02 01:53). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -39,6 +39,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2563 future cars put back together (Powers, 2026-12-02)
 - [ ] #2562 RPG classes 3 - the Brute as berserker: twin axes, blood skills, raiding axes, Northman furs (Kingdoms, 2026-12-02)
 - [ ] #2560 Wind's air hop (Powers, 2026-12-02)
 - [ ] #2559 Beards, braids and the looks of each land (Kingdoms, 2026-12-02)
@@ -98,8 +99,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2499 Hunter's Road 8 (gear): the hunter's armour sets (Powers, Kingdoms, 2026-12-01)
 - [ ] #2498 The stamina tip says "forms loadout" (Powers, Kingdoms, 2026-12-01)
 - [ ] #2497 body menu: roll over (Powers, Kitchen, 2026-12-01)
-- [ ] #2496 Black Panther k4 - the mountain sanctum and the wayfarer's ring (Kingdoms, 2026-12-01)
-- …and 903 older ones.
+- …and 904 older ones.
 
 ## Health
 
