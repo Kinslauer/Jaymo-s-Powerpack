@@ -82,7 +82,9 @@ public final class BossBars {
 			// a horde's grave-captain
 			|| ZombieHordes.captain(entity)
 			// (Awakening pick) the Cordon's Arbiter in its Court of Judgment
-			|| entity instanceof CordonFolk cordon && cordon.rank() == Cordon.Rank.ARBITER || CordonMen.arbiter(entity);
+			|| entity instanceof CordonFolk cordon && cordon.rank() == Cordon.Rank.ARBITER || CordonMen.arbiter(entity)
+			// a great foe that fights in stages (the Storm Titan)
+			|| entity instanceof com.jaymoskingdoms.bosses.StagedBoss;
 	}
 
 	/** Whether {@code player} has struck {@code boss} (or met it) and not left it since: they are in its fight. */

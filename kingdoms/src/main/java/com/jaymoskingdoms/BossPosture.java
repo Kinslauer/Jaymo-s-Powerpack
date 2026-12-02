@@ -81,7 +81,7 @@ public final class BossPosture {
 
 		Posture(LivingEntity boss) {
 			this.left = max(boss);
-			this.bar = new ServerBossEvent(java.util.UUID.randomUUID(), Component.translatable("bar.jaymoskingdoms.posture"),
+			this.bar = new ServerBossEvent(barId(boss.getUUID()), Component.translatable("bar.jaymoskingdoms.posture"),
 				BossEvent.BossBarColor.WHITE, BossEvent.BossBarOverlay.PROGRESS);
 		}
 
@@ -91,6 +91,14 @@ public final class BossPosture {
 	}
 
 	private static final Map<LivingEntity, Posture> POSTURES = new IdentityHashMap<>();
+
+	/**
+	 * The posture bar's id for the boss {@code boss}: made from the boss's own, so a client that knows a boss's bar (a staged
+	 * boss's, {@code StagedBossBars}) can draw its posture right under it.
+	 */
+	public static java.util.UUID barId(java.util.UUID boss) {
+		return java.util.UUID.nameUUIDFromBytes(("posture:" + boss).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+	}
 
 	private BossPosture() {
 	}
