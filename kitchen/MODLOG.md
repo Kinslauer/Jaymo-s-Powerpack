@@ -3327,3 +3327,9 @@ Not tested in game.
   - **Take all**: a body's loot screen has a Take all button that moves everything that can be taken into your inventory (`CorpseLootMenu.TAKE_ALL`). No chat line about where your body lies (Andy's note).
   - **Shoulder to hip**: a corpse cut from shoulder to hip keeps that cut (`Corpses.missingParts`, `CorpseEntity.PART_RIGHT_DIAGONAL`), and can't be dragged by the shoulder that went.
 - Built; not played.
+
+## 0.7.49 (2026-12-02): Bodies bled out through their stumps go pale (#2592)
+
+- `CorpseEntity.pale(int)`: raises a body's grey wash (Wear GREY) to at least that level, never lowering it, for Jaymo's
+  Powers' arterial spurts from cut-off parts (a body that has bled out looks pale, and stays so).
+- Built; not played.

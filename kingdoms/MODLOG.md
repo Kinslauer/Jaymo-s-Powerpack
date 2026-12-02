@@ -20462,3 +20462,10 @@ Andy's smoke picks, wave 3 (the Physics Mod fire look, remade in our own code; t
 - **Vampires**: a turned keeper of one of the five with honour above 0 starts **the struggle** (`DhampirStruggle`): every fever urge their spirit pulls with them (60% of the heaves) and speaks; 3 urges torn free over 3 different nights and they wake a **dhampir**, the Grue's hold from the fever burnt off. Giving in raises the Grue's hold (8, halved while struggling; a lost fight fed anyway 3); 3 give-ins and the struggle is over: the Grue's hold jumps to its assault stage and climbs as it always has, trial and all. Any keeper's giving in to the blood feeds the Grue. A vampire turned with **no spirit** is answered by the Grue itself (`Grue.bornTo`, `SpiritState.GRUE_BORN`): deep red shared hands, the Grue at their back from its hooded stage, its whispers instead of a spirit's words, never ebbing under its first stage, and its trial fought alone (no spirit duels it for them); win it and its moves are theirs.
 - **The Grue in blood**: its bursts shed blood flecks, its lashes leave its keeper bleeding (stains and trail drops), a host's strikes drink (20% back as health, blood drawn off the foe), a Grue Form kill drinks (1 heart), a master's Grue is fed by vampire bites, the Long Dark rains blood and its sky fog is the red of old blood; new blood-themed lines (lang part `karma.json`), plus each spirit's lines for blood, malice, turning, aid, holding, falling and the dhampir.
 - Built; not played. Numbers are first guesses for Andy to tune.
+
+## 0.15.80 (2026-12-02): Formation "next shape" starts with no key (#2592)
+
+- **Keys**: the formation's "next shape" key no longer starts on F6, which held three other things too (Andy: "Unbind them
+  all"). Installs that already have it on F6 lose it once (Powers' `KeyConflicts`); a hint naming it asks for a key
+  (Powers' `UnboundKeyAsk`). (`QuickOrderKeys`)
+- Built; not played.
