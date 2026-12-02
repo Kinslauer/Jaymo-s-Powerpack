@@ -284,6 +284,8 @@ public final class Busts {
 			crime = "forgery";
 		}
 		int offences = player.getAttachedOrElse(OFFENCES, Map.of()).getOrDefault(key, 0);
+		// the law's due taken: atonement, more for giving yourself up (Karma)
+		Karma.atone(player, yielded ? Karma.YIELD_MALICE : Karma.SENTENCED_MALICE, yielded ? Karma.YIELD_BLOOD : Karma.SENTENCED_BLOOD, "sentenced");
 		Tempers.Temper temper = Tempers.of(f);
 		int lean = Arrests.TEMPER_LEAN[temper == null ? Arrests.TEMPER_LEAN.length - 1 : temper.ordinal()];
 		int score = offences * PER_OFFENCE + lean + random.nextInt(CHANCE_SPREAD + 1) - (yielded ? YIELD_MERCY : 0)
@@ -423,6 +425,7 @@ public final class Busts {
 			if (f != null) {
 				// (0.7.419) a road deed: a sentence served out
 				Deeds.done(player, "cells.served");
+				Karma.atone(player, Karma.SERVED_MALICE, Karma.SERVED_BLOOD, "served");
 			}
 			if (f != null && player.isAlive()) {
 				// (0.7.571) the door's opened and they walk out up the jailer's stair (they were set down by the seat)
@@ -439,6 +442,7 @@ public final class Busts {
 			player.removeAttached(JAILED);
 			// (0.7.419) a road deed: out of the cells before the sentence was done
 			Deeds.done(player, "cells.broke");
+			Karma.malice(player, Karma.ESCAPE, "escape");
 			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.bust.escaped", f.name()).withStyle(ChatFormatting.DARK_RED));
 			Post.news(level.getServer(), Component.translatable("news.jaymoskingdoms.underworld.escaped", Post.nameOf(player), f.name()));
 			Theft.arrest(player, level, f, Theft.OUTLAW_TICKS);

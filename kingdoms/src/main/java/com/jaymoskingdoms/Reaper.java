@@ -296,6 +296,10 @@ public final class Reaper {
 		if (Spirits.state(player) != null) {
 			return false;
 		}
+		if (Karma.reaperBound(player)) {
+			// (Karma) it answered their killing at death's door, and stays
+			return true;
+		}
 		if (Necromancy.necromancer(player)) {
 			// (a Death Sorcerer's magic is their own element, not the Reaper's)
 			return false;
@@ -320,7 +324,7 @@ public final class Reaper {
 	// ---- the dead near by ----------------------------------------------------------------------------------------------
 
 	/** The dead within {@link #DEAD_RANGE} of {@code player}: corpses (never a player's), or recent deaths without Jaymo's Kitchen. */
-	private static int dead(ServerPlayer player, ServerLevel level) {
+	static int dead(ServerPlayer player, ServerLevel level) {
 		int n = 0;
 		if (KitchenCompat.loaded()) {
 			n = level.getEntities((Entity)null, player.getBoundingBox().inflate(DEAD_RANGE),
@@ -474,6 +478,15 @@ public final class Reaper {
 			if (stage(state) >= WINGS_STAGE && player.isShiftKeyDown() && !player.onGround() && player.getDeltaMovement().y < -0.5) {
 				player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 30, 0, true, false, false));
 			}
+		}
+	}
+
+	/** (Karma) It answers a killer at death's door: it comes now, without waiting for the next look. */
+	public static void answer(ServerPlayer player) {
+		call(player);
+		if (player.level() instanceof ServerLevel level) {
+			level.sendParticles(net.minecraft.core.particles.ParticleTypes.SMOKE, player.getX(), player.getY() + 1.0, player.getZ(), 40, 0.5, 0.8, 0.5, 0.02);
+			level.playSound(null, player.getX(), player.getY(), player.getZ(), net.minecraft.sounds.SoundEvents.SOUL_ESCAPE.value(), net.minecraft.sounds.SoundSource.PLAYERS, 1.5F, 0.5F);
 		}
 	}
 

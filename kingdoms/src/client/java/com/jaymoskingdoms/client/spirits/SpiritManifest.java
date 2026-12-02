@@ -265,10 +265,18 @@ public final class SpiritManifest {
 				continue;
 			}
 			int grueStage = com.jaymoskingdoms.spirits.GrueDark.stage(com.jaymoskingdoms.spirits.Grue.hold(entity));
+			// (a Grue-born's spirit is the Grue: it stands at their back as its hooded shape at least, never as one of the five)
+			boolean born = com.jaymoskingdoms.spirits.Grue.born(spirit);
+			if (born) {
+				grueStage = Math.max(grueStage, 3);
+			}
 			if (grueStage >= 2 && !entity.isInvisible() && !(entity == cameraEntity && firstPerson) && duelBoss(entity) == null
 				&& (SpiritArms.visibleToAttuned(entity)
 					|| level.getMaxLocalRawBrightness(entity.blockPosition().above()) <= com.jaymoskingdoms.spirits.GrueDark.SEEN_LIGHT)) {
 				drawGrueLoom(context, entity, grueStage, partial, camera, now);
+			}
+			if (born) {
+				continue;
 			}
 			if (spirit.kind() == Spirits.QUIET) {
 				// (the Quiet One: no body, ever; in the trial its arms alone fight the Grue)
@@ -558,7 +566,8 @@ public final class SpiritManifest {
 				break;
 			}
 		}
-		return keeper.getAttached(Spirits.SPIRIT) == null ? null : duelCache;
+		SpiritState kept = keeper.getAttached(Spirits.SPIRIT);
+		return kept == null || com.jaymoskingdoms.spirits.Grue.born(kept) ? null : duelCache;
 	}
 
 	/** Whether {@code entity}'s spirit is away fighting the Grue (its arms don't show on it meanwhile). */

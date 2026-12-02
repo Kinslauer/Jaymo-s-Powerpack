@@ -625,6 +625,7 @@ public final class Quests {
 			McaCompat.hearts(giver, player, r.hearts());
 		}
 		Reputation.change(player, f, r.reputation());
+		Karma.light(player, Karma.QUEST, "quest");
 		if (q.royal()) {
 			// (0.7.509) serving a king pleases the Crowned Sun
 			Patrons.deed(player, Patron.CROWNED_SUN, Patrons.DEED_MID, "royal_quest");
