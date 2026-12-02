@@ -527,7 +527,8 @@ public final class Sorcery {
 				} else if (Thralls.isThrall(target) && timers[T_BANISH] <= 0) {
 					Casting.gesture(mob, Casting.Gesture.SWEEP, BOLT_COLOUR);
 					banish(level, mob, timers);
-				} else {
+				} else if (!com.jaymoskingdoms.storm.StormMages.cast(level, mob, caster.factionId(), !(mob instanceof Folk), target, caster::foe)) {
+					// a storm mage casts the storm's spells instead (StormMages)
 					Casting.gesture(mob, Casting.Gesture.PUSH, BOLT_COLOUR);
 					arcaneBolt(level, mob, target);
 				}

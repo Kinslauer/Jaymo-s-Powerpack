@@ -143,7 +143,7 @@ public class StormElementalEntity extends SummonedEntity {
 		}
 	}
 
-	private void vanish(ServerLevel server) {
+	void vanish(ServerLevel server) {
 		if (this.vanishFxDone) {
 			return;
 		}

@@ -756,7 +756,12 @@ public final class HeritageKits {
 	private static boolean sun(Entity e) {
 		Level level = e.level();
 		BlockPos pos = e.blockPosition().above();
-		return level.isBrightOutside() && level.canSeeSky(pos) && !level.isRainingAt(pos);
+		return level.isBrightOutside() && !shaded(e) && !level.isRainingAt(pos);
+	}
+
+	/** A roof over {@code e}'s head: what shelters the undead from the sun, and anyone from the Sun Herald's supernova. */
+	public static boolean shaded(Entity e) {
+		return !e.level().canSeeSky(e.blockPosition().above());
 	}
 
 	private static boolean dark(Entity e) {

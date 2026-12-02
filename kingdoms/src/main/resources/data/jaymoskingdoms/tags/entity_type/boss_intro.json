@@ -14,9 +14,18 @@
 		"jaymoskingdoms:made_brute",
 		"jaymoskingdoms:raid_king",
 		"jaymoskingdoms:storm_titan",
+		"jaymoskingdoms:frost_titan",
+		"jaymoskingdoms:tide_titan",
+		"jaymoskingdoms:magma_titan",
 		{"id": "jaymospowers:slider", "required": false},
 		{"id": "jaymospowers:visage_of_war", "required": false},
 		{"id": "jaymospowers:aerwhale", "required": false},
-		{"id": "jaymospowers:halcyon", "required": false}
+		{"id": "jaymospowers:halcyon", "required": false},
+		"jaymoskingdoms:sentinel_construct",
+		"jaymoskingdoms:throne_colossus",
+		"jaymoskingdoms:astral_seraph",
+		"jaymoskingdoms:nebula_leviathan",
+		"jaymoskingdoms:sun_herald",
+		"jaymoskingdoms:void_sovereign"
 	]
 }

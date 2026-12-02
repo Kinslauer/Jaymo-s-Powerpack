@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "jaymoskingdoms:block/titan_anvil",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "jaymoskingdoms:block/titan_anvil"
+    },
+    "facing=south": {
+      "model": "jaymoskingdoms:block/titan_anvil",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "jaymoskingdoms:block/titan_anvil",
+      "y": 270
+    }
+  }
+}

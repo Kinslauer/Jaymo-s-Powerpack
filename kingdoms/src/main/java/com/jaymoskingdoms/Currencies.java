@@ -282,6 +282,11 @@ public final class Currencies {
 			return Currency.SILVER;
 		}
 		MinecraftServer server = sl.getServer();
+		// a trade city deals in the coin of its own land, whoever's realm is near
+		Currency city = TradeCities.coinAt(sl, pos);
+		if (city != null) {
+			return city;
+		}
 		Faction f = Factions.around(server, sl, pos, AT_RANGE);
 		if (f == null || f.fallen() || f.type() == FactionType.BARBARIAN) {
 			return Currency.SILVER;
@@ -585,7 +590,8 @@ public final class Currencies {
 		}
 		Faction f = Quests.settlement(level, villager);
 		MinecraftServer server = level.getServer();
-		Currency c = keeper(villager) ? Currency.EMERALD : f != null ? of(server, f) : at(level, villager.blockPosition());
+		Currency city = TradeCities.coinAt(level, villager.blockPosition());
+		Currency c = keeper(villager) ? Currency.EMERALD : city != null ? city : f != null ? of(server, f) : at(level, villager.blockPosition());
 		if (villager instanceof Villager v && changer(v)) {
 			counter(level, v, c, rich(f));
 			return;
@@ -939,6 +945,10 @@ public final class Currencies {
 		if (com.jaymoskingdoms.oldage.RuinFolk.is(e)) {
 			// (medieval picks) the old age's descendants: emeralds were their money
 			return true;
+		}
+		if (TradeCities.staff(e)) {
+			// a trade city's people deal in its coin, never in emeralds
+			return false;
 		}
 		return e instanceof AbstractVillager t && !t.isBaby() && trades(t) && !(t instanceof Villager v && changer(v)) && lot(t);
 	}
