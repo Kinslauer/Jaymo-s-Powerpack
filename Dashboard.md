@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-02 02:49). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-02 02:58). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -31,13 +31,15 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-5 waiting for a bot, 1 being built, 2 in review: see [[Kanban]].
+5 waiting for a bot, 1 being built, 0 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2573 RPG classes, patch 2 - other mods' stones in gem sockets (Powers, Kingdoms, 2026-12-02)
 - [ ] #2570 Boss stages and the Storm Titan (ported from Celestial Ascent) (Kingdoms, 2026-12-02)
+- [ ] #2569 The Brute's class damage counts axes too (Kingdoms, 2026-12-02)
 - [ ] #2568 Villagers' purses at the hip (Powers, Kingdoms, 2026-12-02)
 - [ ] #2567 Fire fills rooms with smoke, burning bodies burn (Powers, Kingdoms, 2026-12-02)
 - [ ] #2566 the storm's spells, the shock and lightning wands (ported from Stormcaller) (Kingdoms, 2026-12-02)
@@ -48,6 +50,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2560 Wind's air hop (Powers, 2026-12-02)
 - [ ] #2559 Beards, braids and the looks of each land (Kingdoms, 2026-12-02)
 - [ ] #2558 Hearthstead: Biome Villages added (Powers, Kingdoms, 2026-12-02)
+- [ ] #2557 dodge tells Spell Engine of a roll and an evasion (Powers, Kingdoms, 2026-12-02)
 - [ ] #2556 Rustling Leaves in the pack (Powers, Kingdoms, 2026-12-02)
 - [ ] #2555 Hair grows, and tailors cut it (Kingdoms, 2026-12-02)
 - [ ] #2554 Living Horizons (waves, haze, wildlife) and Tempestra lightning (Powers, 2026-12-02)
@@ -94,10 +97,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2508 Saint's own art for Stegonaut, Atroxiia, Varasuchus and Ignivorus (Kingdoms, 2026-12-01)
 - [ ] #2507 Black Panther k5 - armoured convoys and a saved village's thanks (Kingdoms, 2026-12-01)
 - [ ] #2506 Turbo for Distant Horizons (Powers, 2026-12-01)
-- [ ] #2505 NPCs holster their weapons while calm and draw them when roused (Powers, Kingdoms, 2026-12-01)
-- [ ] #2504 Ki Blasts burst on impact, Super ones tear the ground (Powers, 2026-12-01)
-- [ ] #2503 Darktide's shadow army: orders, ranks, names, gear, guards, waves (Powers, 2026-12-01)
-- …and 910 older ones.
+- …and 913 older ones.
 
 ## Health
 
