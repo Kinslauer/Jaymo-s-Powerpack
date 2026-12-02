@@ -427,6 +427,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		com.jaymoskingdoms.client.disasters.LastBellClient.register();
 		// downpours, morning mist, sand winds, auroras and livelier fire
 		com.jaymoskingdoms.client.disasters.SkiesClient.register();
+		com.jaymoskingdoms.client.disasters.SnowfallClient.register();
 		com.jaymoskingdoms.client.disasters.WindSigns.register();
 		com.jaymoskingdoms.client.disasters.WindFeel.register();
 		com.jaymoskingdoms.client.disasters.WindSounds.register();
