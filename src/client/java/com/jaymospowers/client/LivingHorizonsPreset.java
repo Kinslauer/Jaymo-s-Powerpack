@@ -20,7 +20,7 @@ import net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint;
  * <p>Once per install, before the game reads its config, this switches off the parts other pack mods already do, so
  * nothing is drawn twice: footprints (Soft Imprints), fireflies (Effectual and Vanilla Fireflies), wind streaks (Windy),
  * rain rings on water (Visuality) and grass/flower sway (Interactive Foliage with SWAY API; its leaves still sway).
- * With Rustling Leaves in, its fallen leaves go too. Everything else stays at its own defaults, and after this the player's choices in its settings (K) are never touched.
+ * With Rustling Leaves in, its fallen leaves go too; with Distant Horizons in, its haze at the render distance ({@link #FAR_OFF}). Everything else stays at its own defaults, and after this the player's choices in its settings (K) are never touched.
  * Writing its config file changes no file of the mod itself.
  */
 public final class LivingHorizonsPreset implements PreLaunchEntrypoint {
@@ -36,6 +36,17 @@ public final class LivingHorizonsPreset implements PreLaunchEntrypoint {
 	 */
 	private static final String LEAVES_MARKER = "jaymospowers-living-horizons-leaves-v1";
 
+	/**
+	 * Andy (2026-12-02): "theres a weird haze band around the render distance". Living Horizons fades the land into haze by
+	 * the render distance: its depth haze and biome fog pull the game's fog in, its soft edge starts the fade up to 112
+	 * blocks short of the edge, and its aerial perspective pales land by depth in a post pass that takes Distant Horizons'
+	 * far terrain (drawn to its own depth) for sky. With Distant Horizons drawing land on past the render distance, the
+	 * near land faded to the sky's colour while the far land beyond came back clear: a pale band at the render distance.
+	 * Those four are switched off once while Distant Horizons is in (its own far fog does that job), on their own marker.
+	 */
+	private static final String FAR_MARKER = "jaymospowers-living-horizons-distant-horizons-v1";
+	private static final String[] FAR_OFF = {"depthFog", "softFogEdge", "aerialPerspective", "biomeFog"};
+
 	@Override
 	public void onPreLaunch() {
 		FabricLoader loader = FabricLoader.getInstance();
@@ -46,6 +57,11 @@ public final class LivingHorizonsPreset implements PreLaunchEntrypoint {
 		if (loader.isModLoaded("rustling_leaves")) {
 			turnOff(config, loader.getConfigDir().resolve(LEAVES_MARKER), new String[] {"fallenLeaves"},
 				"Jaymo's Powers switched off Living Horizons' fallen leaves (Rustling Leaves drops its own). Delete this file to do it again.\n");
+		}
+		if (loader.isModLoaded("distanthorizons")) {
+			turnOff(config, loader.getConfigDir().resolve(FAR_MARKER), FAR_OFF,
+				"Jaymo's Powers switched off Living Horizons' depth haze, soft world edge, aerial perspective and biome fog (with Distant "
+					+ "Horizons they drew a pale band at the render distance). Delete this file to do it again.\n");
 		}
 		turnOff(config, loader.getConfigDir().resolve(MARKER), OFF, "Jaymo's Powers switched off Living Horizons' footprints, fireflies, "
 			+ "wind streaks, rain ripples and plant sway (other pack mods draw those). Delete this file to do it again.\n");

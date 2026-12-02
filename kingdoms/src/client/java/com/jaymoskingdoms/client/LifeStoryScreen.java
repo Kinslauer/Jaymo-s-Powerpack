@@ -1590,7 +1590,7 @@ final class LifeStoryScreen extends Screen {
 		if (this.classButton != null) {
 			this.classButton.visible = s.summary() && !draft.explicit && cls != null;
 			if (cls != null) {
-				this.classButton.setMessage(Component.translatable("gui.jaymoskingdoms.story.class", Classes.name(cls, hunterStory(cls)))
+				this.classButton.setMessage(Component.translatable("gui.jaymoskingdoms.story.class", Component.translatable("class.jaymoskingdoms." + cls.key()))
 					.withColor(draft.cls >= 0 ? ACCENT : Ui.TEXT));
 			}
 		}
@@ -2203,7 +2203,7 @@ final class LifeStoryScreen extends Screen {
 			case RAISED -> answerName(Question.RAISED);
 			case RAISED_REALM -> Component.literal(realmNameOf(draft.raisedRealm));
 			case CHILDHOOD -> answerName(Question.CHILDHOOD);
-			case CLASS -> cls == null ? Component.empty() : Classes.name(cls, hunterStory(cls));
+			case CLASS -> cls == null ? Component.empty() : Component.translatable("class.jaymoskingdoms." + cls.key());
 			case OPTION -> cls == null || draft.option < 0 || draft.option >= cls.options.size() ? Component.translatable("gui.jaymoskingdoms.creator.pick")
 				: Component.translatable("class.jaymoskingdoms.option." + cls.options.get(draft.option));
 			case AFFINITY -> answerName(Question.TURN);
@@ -2824,15 +2824,6 @@ final class LifeStoryScreen extends Screen {
 	}
 
 	/** The class the story makes, or the one picked over it. */
-	/** Whether the story's class {@code cls} is a Ranger raised a Hunter (the Green Huntsman's youth, or already one on a new road). */
-	private static boolean hunterStory(Classes.@Nullable PlayerClass cls) {
-		Minecraft minecraft = Minecraft.getInstance();
-		if (minecraft.player != null && roadOnly()) {
-			return cls == Classes.PlayerClass.RANGER && com.jaymoskingdoms.Rangers.isHunter(minecraft.player);
-		}
-		return LifeStory.hunterRaised(cls, picked(Question.YOUTH));
-	}
-
 	private static Classes.@Nullable PlayerClass youthClass() {
 		Minecraft minecraft = Minecraft.getInstance();
 		if (minecraft.player != null && roadOnly()) {
@@ -2925,9 +2916,7 @@ final class LifeStoryScreen extends Screen {
 		}
 		if (a.cls() != null) {
 			Classes.PlayerClass cls = story && youthClass() != null ? youthClass() : a.cls();
-			// (Andy, 2026-12-02) the Green Huntsman's folk raise a Hunter
-			boolean hunter = story ? hunterStory(cls) : LifeStory.hunterRaised(cls, a);
-			out.add(changed(Component.translatable("gui.jaymoskingdoms.story.gives.class", Classes.name(cls, hunter)),
+			out.add(changed(Component.translatable("gui.jaymoskingdoms.story.gives.class", Component.translatable("class.jaymoskingdoms." + cls.key())),
 				story && draft.cls >= 0));
 		}
 		if (q == Question.CHILDHOOD) {

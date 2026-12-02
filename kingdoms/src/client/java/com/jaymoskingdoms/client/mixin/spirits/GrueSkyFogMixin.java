@@ -20,6 +20,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class GrueSkyFogMixin {
 	/** How far the land can still be seen under it (blocks), and how near the sky and clouds are swallowed. */
 	private static final float SIGHT = 64.0F, SKY_SIGHT = 8.0F;
+	/** The fog's colour under it: near black, the red of old blood (Andy, 2026-12-02: the Grue dwells in blood). */
+	private static final float BLOOD_R = 0.09F, BLOOD_B = 0.01F;
 
 	@Inject(method = "setupFog", at = @At("RETURN"))
 	private void jaymoskingdoms$grueSky(Camera camera, int renderDistanceInChunks, DeltaTracker deltaTracker, float darkenWorldAmount,
@@ -29,7 +31,8 @@ abstract class GrueSkyFogMixin {
 			return;
 		}
 		FogData fog = cir.getReturnValue();
-		fog.color.set(Mth.lerp(t, fog.color.x(), 0.0F), Mth.lerp(t, fog.color.y(), 0.0F), Mth.lerp(t, fog.color.z(), 0.0F), fog.color.w());
+		// (black, with old blood in it: the Grue's dark)
+		fog.color.set(Mth.lerp(t, fog.color.x(), BLOOD_R), Mth.lerp(t, fog.color.y(), 0.0F), Mth.lerp(t, fog.color.z(), BLOOD_B), fog.color.w());
 		fog.environmentalEnd = Mth.lerp(t, fog.environmentalEnd, Math.min(fog.environmentalEnd, SIGHT));
 		fog.skyEnd = Mth.lerp(t, fog.skyEnd, Math.min(fog.skyEnd, SKY_SIGHT));
 		fog.cloudEnd = Mth.lerp(t, fog.cloudEnd, Math.min(fog.cloudEnd, SKY_SIGHT));

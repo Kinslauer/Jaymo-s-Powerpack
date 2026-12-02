@@ -65,7 +65,8 @@ public final class HeartPopsClient {
 		long now = now();
 		for (Pop p : POPS) {
 			if (p.id == id && now - p.born < JOIN_TICKS && Integer.signum(p.by) == Integer.signum(by)) {
-				p.by += by;
+				// (held short of wrapping round: a huge shift once showed a loss as "+2147483640")
+				p.by = (int)Math.max(Integer.MIN_VALUE + 1, Math.min(Integer.MAX_VALUE, (long)p.by + by));
 				return;
 			}
 		}

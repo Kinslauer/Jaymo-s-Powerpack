@@ -161,6 +161,18 @@ public final class Grue {
 	static final int GRUE_LINES = 3;
 	/** The Grue's colour: deep dark red. */
 	public static final int COLOR = 0x7A0010;
+	/**
+	 * The blood it dwells in (Andy, 2026-12-02: the Grue "should now dwell within more blood themes to go along with its red
+	 * color"): its bursts shed flecks of this, its lashes leave its keeper bleeding, a host's blows drink ({@link #DRINK}), and
+	 * a master's Grue is fed by blood as well as by the dark ({@link #drank}).
+	 */
+	public static final int BLOOD = 0x5A0008;
+	/** A host's strike gives back this share of what it dealt as health: the Grue drinks. */
+	static final float DRINK = 0.2F;
+	/** Hold a Grue-born keeper starts at, and never ebbs under while unsubjugated ({@link #born}). */
+	static final float BORN_HOLD = STIR;
+	/** After a noble vampire's struggle is lost ({@code DhampirStruggle}), its hold is at least this. */
+	static final float LOST_STRUGGLE_HOLD = ASSAULT;
 
 	static final Identifier PURIFYING_DRAUGHT = Identifier.fromNamespaceAndPath("jaymospowers", "purifying_draught");
 
@@ -311,6 +323,19 @@ public final class Grue {
 		return s.taken() ? TAKEN : s.hold();
 	}
 
+	/**
+	 * Whether {@code state}'s spirit is the Grue itself: it came to a vampire who had none ({@link #bornTo}). It never warns of
+	 * itself, never stays a hand from the dark, and its hold never ebbs under {@link #BORN_HOLD} until it is subjugated.
+	 */
+	public static boolean born(@Nullable SpiritState state) {
+		return state != null && state.toggled(SpiritState.GRUE_BORN);
+	}
+
+	/** How red {@code entity}'s spirit burns (the client's tint): a Grue-born's is red through, else as its hold. */
+	public static float redness(Entity entity) {
+		return born(Spirits.state(entity)) ? TAKEN : hold(entity);
+	}
+
 	/** What a host may still use: food and anything drunk or eaten. */
 	public static boolean keepsAlive(ItemStack stack) {
 		return !stack.isEmpty() && (stack.has(DataComponents.FOOD) || stack.has(DataComponents.CONSUMABLE));
@@ -346,7 +371,7 @@ public final class Grue {
 			remember(player);
 		}
 		float hold = state == null ? 0.0F : state.hold();
-		if (beat % FLUX_EVERY == 0L && player.level() instanceof ServerLevel level && PowersCompat.flux(level, player.blockPosition()) >= FLUX_FROM) {
+		if (beat % FLUX_EVERY == 0L && !born(spirit) && player.level() instanceof ServerLevel level && PowersCompat.flux(level, player.blockPosition()) >= FLUX_FROM) {
 			if (hold >= STIR && now >= PULLING.getOrDefault(player.getUUID(), 0L) && player.getRandom().nextFloat() < PULL_CHANCE) {
 				pullAway(player, level, now);
 			} else {
@@ -371,6 +396,16 @@ public final class Grue {
 			: -EBB;
 		if (change < 0.0F && hold <= 0.0F) {
 			return;
+		}
+		if (change < 0.0F && com.jaymoskingdoms.Karma.malice(player) >= com.jaymoskingdoms.Karma.HOLD_STAYS) {
+			// (heavy malice: it doesn't let go on its own)
+			return;
+		}
+		if (change < 0.0F && born(spirit)) {
+			change = Math.max(change, Math.min(0.0F, BORN_HOLD - hold));
+			if (change >= 0.0F) {
+				return;
+			}
 		}
 		if (change > 0.0F) {
 			// it creeps faster in the dark, slower in the light
@@ -415,8 +450,85 @@ public final class Grue {
 			return;
 		}
 		SpiritState spirit = Spirits.state(player);
+		if (born(spirit)) {
+			// (the Grue doesn't warn of itself: it whispers of blood instead, now and then)
+			if (player.getRandom().nextInt(3) == 0) {
+				speak(player, "blood");
+				NEXT_WARN.put(player.getUUID(), now + WARN_GAP * 4L);
+			}
+			return;
+		}
 		if (spirit != null && SpiritVoice.sayNow(player, spirit.kind(), event)) {
 			NEXT_WARN.put(player.getUUID(), now + WARN_GAP);
+		}
+	}
+
+	// ---- karma ---------------------------------------------------------------------------------------------------------
+
+	/**
+	 * {@code player}'s deeds move the Grue's hold by {@code by} ({@code com.jaymoskingdoms.Karma}): malice and blood feed it,
+	 * light eases it. {@code warn} is the spirit's line for it (grue.wicked, grue.blood, grue.fall), or null. A master's Grue
+	 * is fed by the dark instead; a Grue-born's never ebbs under its floor.
+	 */
+	public static void karma(ServerPlayer player, float by, @Nullable String warn) {
+		SpiritState spirit = Spirits.state(player);
+		if (spirit == null || by == 0.0F || taken(player) || player.isCreative() || GrueTrial.active(player)) {
+			return;
+		}
+		if (GrueTrial.mastered(spirit)) {
+			if (by > 0.0F) {
+				GrueDark.feed(player);
+			}
+			return;
+		}
+		float hold = hold(player);
+		float to = hold + by;
+		if (born(spirit)) {
+			to = Math.max(to, BORN_HOLD);
+		}
+		if (to == hold || by < 0.0F && hold <= 0.0F) {
+			return;
+		}
+		if (by > 0.0F && warn != null) {
+			warn(player, warn, player.level().getGameTime());
+		}
+		setHold(player, to);
+	}
+
+	/**
+	 * A vampire who never met the spirits is answered by the Grue (Andy, 2026-12-02): it is their spirit from now on, deep red,
+	 * at their back from its first stage. It has the shared hands and nothing of the five's; it grows with blood and the dark
+	 * like any hold, and comes for them with its trial at the top. Win it and it is theirs to use, as for anyone who beats it.
+	 */
+	public static void bornTo(ServerPlayer player) {
+		if (Spirits.state(player) != null) {
+			return;
+		}
+		int kind = SpiritSickness.roll(player);
+		player.setAttached(Spirits.SPIRIT, SpiritState.fresh(kind, 0).withToggle(SpiritState.GRUE_BORN, true));
+		player.setAttached(GRUE, new State(BORN_HOLD, false));
+		ServerLevel level = (ServerLevel)player.level();
+		redBurst(level, player.position().add(0.0, 1.0, 0.0), 50, 0.9);
+		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS, 1.5F, 0.5F);
+		speak(player, "born");
+		JaymosKingdoms.LOGGER.debug("{} turned with no spirit: the Grue answers", player.getGameProfile().name());
+	}
+
+	/** A noble vampire gave in once too often: the spirit can hold the door no longer, and the Grue says so. */
+	public static void lostStruggle(ServerPlayer player) {
+		SpiritState spirit = Spirits.state(player);
+		if (spirit == null || taken(player) || GrueTrial.mastered(spirit)) {
+			return;
+		}
+		SpiritVoice.sayNow(player, spirit.kind(), "grue.fall");
+		speak(player, "won_blood");
+		setHold(player, Math.max(hold(player), LOST_STRUGGLE_HOLD));
+	}
+
+	/** A bite by {@code player} (a vampire): a master's Grue is fed by blood as well as the dark. */
+	public static void drank(ServerPlayer player) {
+		if (GrueTrial.mastered(Spirits.state(player))) {
+			GrueDark.feed(player);
 		}
 	}
 
@@ -444,7 +556,7 @@ public final class Grue {
 	public static boolean stayHand(ServerPlayer player) {
 		SpiritState spirit = Spirits.state(player);
 		float hold = hold(player);
-		if (spirit == null || taken(player) || player.isCreative() || hold < STIR || GrueTrial.mastered(spirit) || GrueTrial.active(player)) {
+		if (spirit == null || born(spirit) || taken(player) || player.isCreative() || hold < STIR || GrueTrial.mastered(spirit) || GrueTrial.active(player)) {
 			return false;
 		}
 		float chance = STAY_LOW + (STAY_HIGH - STAY_LOW) * Math.clamp((hold - STIR) / (TAKEN - STIR), 0.0F, 1.0F);
@@ -521,6 +633,9 @@ public final class Grue {
 		}
 		Spirits.addBond(player, -LASH_BOND);
 		redBurst(level, player.position().add(0.0, 1.0, 0.0), 30, 0.6);
+		// it opens them: they bleed where they stand
+		PowersCompat.stain(level, BLOOD, player.getX(), player.getY() + 0.5, player.getZ(), 0.5F + 0.4F * share);
+		PowersCompat.trailDrop(level, player, 0.4F);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS, 1.4F, 0.5F);
 		ServerPlayNetworking.send(player, new Lash(0.6F + 0.4F * share));
 		PowersCompat.shake(player, 0.5F + 0.5F * share);
@@ -528,10 +643,10 @@ public final class Grue {
 		if (spirit != null) {
 			Spirits.show(player, Poses.WARD);
 			// the spirit cries out, or the Grue speaks through it
-			if (player.getRandom().nextBoolean()) {
+			if (player.getRandom().nextBoolean() && !born(spirit)) {
 				SpiritVoice.sayNow(player, spirit.kind(), "grue.fight");
 			} else {
-				speak(player, "whisper");
+				speak(player, player.getRandom().nextBoolean() ? "whisper" : "blood");
 			}
 		}
 	}
@@ -582,7 +697,7 @@ public final class Grue {
 		ServerLevel level = (ServerLevel)player.level();
 		if (now >= NEXT_TAUNT.getOrDefault(id, 0L)) {
 			NEXT_TAUNT.put(id, now + TAUNT_MIN + player.getRandom().nextInt(TAUNT_MAX - TAUNT_MIN + 1));
-			speak(player, "taunt");
+			speak(player, player.getRandom().nextInt(3) == 0 ? "blood" : "taunt");
 		}
 		if (now >= NEXT_MIMIC.getOrDefault(id, 0L)) {
 			NEXT_MIMIC.put(id, now + MIMIC_MIN + player.getRandom().nextInt(MIMIC_MAX - MIMIC_MIN + 1));
@@ -674,7 +789,11 @@ public final class Grue {
 		if (d <= STRIKE_REACH && now >= NEXT_STRIKE.getOrDefault(id, 0L)) {
 			NEXT_STRIKE.put(id, now + STRIKE_EVERY);
 			Spirits.show(player, Poses.SLAM, d);
-			foe.hurtServer(level, level.damageSources().indirectMagic(player, player), STRIKE_HURT * scale);
+			if (foe.hurtServer(level, level.damageSources().indirectMagic(player, player), STRIKE_HURT * scale)) {
+				// it drinks from what it strikes
+				player.heal(STRIKE_HURT * scale * DRINK);
+				bleed(level, foe, player);
+			}
 			foe.knockback(STRIKE_KNOCK, player.getX() - foe.getX(), player.getZ() - foe.getZ(), level.damageSources().indirectMagic(player, player), STRIKE_HURT);
 			redBurst(level, foe.getBoundingBox().getCenter(), 24, 0.5);
 			level.playSound(null, foe.getX(), foe.getY(), foe.getZ(), SoundEvents.WARDEN_ATTACK_IMPACT, SoundSource.PLAYERS, 1.0F, 0.7F);
@@ -867,6 +986,18 @@ public final class Grue {
 	private static void redBurst(ServerLevel level, Vec3 at, int count, double spread) {
 		level.sendParticles(Fx.wisp(COLOR, 1.8F), at.x, at.y, at.z, count, spread, spread, spread, 0.02);
 		level.sendParticles(ParticleTypes.SMOKE, at.x, at.y, at.z, count / 3, spread, spread, spread, 0.02);
+		// (and it sheds blood, not only light)
+		level.sendParticles(PowersCompat.blood(BLOOD, 1.2F), at.x, at.y, at.z, count / 2, spread, spread * 0.6, spread, 0.04);
+	}
+
+	/** The Grue drinks from {@code from} for {@code to}: blood flecks drawn off it, a stain where it stands. */
+	static void bleed(ServerLevel level, LivingEntity from, LivingEntity to) {
+		Vec3 a = from.getBoundingBox().getCenter(), b = to.getBoundingBox().getCenter();
+		for (int i = 1; i <= 6; i++) {
+			Vec3 p = a.lerp(b, i / 7.0);
+			level.sendParticles(PowersCompat.blood(BLOOD, 1.0F), p.x, p.y, p.z, 2, 0.08, 0.08, 0.08, 0.0);
+		}
+		PowersCompat.stain(level, BLOOD, from.getX(), from.getY() + 0.5, from.getZ(), 0.5F);
 	}
 
 	// ---- freed -----------------------------------------------------------------------------------------------------------

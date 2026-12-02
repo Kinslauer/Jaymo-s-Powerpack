@@ -806,6 +806,8 @@ public final class Vampires {
 			player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, PLAYER_BITE_TICKS, 0));
 			player.addEffect(new MobEffectInstance(MobEffects.HUNGER, PLAYER_BITE_TICKS, 1));
 			VampirePlayers.bitten(player);
+			// (Andy, 2026-12-02: "this vampire turned me, then seemed to forget about it?") it's their sire now
+			Sires.bit(mob, player);
 			return;
 		}
 		// (the wolf's curse in the blood: it won't take)

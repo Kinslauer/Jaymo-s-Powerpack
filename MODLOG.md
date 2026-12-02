@@ -11015,3 +11015,20 @@ Andy's smoke picks, wave 1 (the moves):
 - Built (Powers and Kingdoms compile); not played. Unknown until tried in game: whether placed turrets need ammo, how unowned Spider Quads and Nightjars behave, whether the Crop Bot links to its dock, what `ExoApi.dress`'s flags do and whether a jacketed survivor fires its gun, whether the locomotive runs without a charge, and whether the missile battery places without a player. The train only has a siding at each holdout; no line between holdouts.
 - **Androids as people** (Andy: "yes" to making them MCA): with MCA and Kingdoms every future android (patrols, Dead Rig guards, strike teams, a beaten Colossus's pilot) is an MCA villager (mostly Earthling androids, 1 in 4 Bio-built), in the gunmetal Rig plate bolted on, 3 in 4 with a gun; without them the old body (`FutureAndroids`). Same health, armour and reach as the old body; at war with players, the dead, Omens, troopers, survivors and their machines; they drop the same scrap and xp, spark when hit and when low, and a right-click gets a machine bark. Butterfingers' turrets shoot them. Old-body androids already in a world stay as they are.
 - Unknown until played: an MCA android leaves a person's corpse (Kitchen), not the old machine one, and bleeds like the player androids do.
+
+## 0.30.9 (2026-12-02): Bombs only for Hunters (#2589)
+
+- A bomb (the eight of the hunter's alchemy) can only be thrown by a Hunter, Jaymo's Kingdoms' new class (asked through KingdomsCompat.throwsBombs). Anyone else gets an action-bar line instead. Without Kingdoms, anyone may throw them, as before. Oils and the oil sash are unchanged.
+- Bombs.BombItem, KingdomsCompat.
+- Built; not played.
+
+## 0.30.10 (2026-12-02): Bombs for Tinkerers and Marksmen (#2591)
+
+- The refusal when someone else tries to throw a bomb now reads "Only a Hunter, a Tinkerer or a Marksman knows how to throw a bomb without losing a hand."
+- Lang only (Kingdoms decides who may throw).
+- Built; not played.
+
+## 0.30.11 (2026-12-02): vampire's held dodge is a bat cloud (#2590)
+
+- **Bat cloud**: a full vampire who has learned the Bat shape or the Batstep no longer tumbles when the Dodge key is held into a roll. They burst into bats, cross the roll's distance as a cloud, and no blow or shot lands for the whole of it. The tap's dash is unchanged, and the landing roll stays a roll. A cloud doesn't go on into prone, and the first-person view glides along level instead of turning over. (`Dodge.extend`, `DodgeClient`, `EvadePose.applyCamera`, `KingdomsCompat.batCloud*`; the cloud itself is Kingdoms' `BatCloud`.)
+- Built; not played.

@@ -13,7 +13,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.npc.villager.Villager;
 import org.jspecify.annotations.Nullable;
@@ -88,8 +87,7 @@ public final class TalkBusy {
 
 	/** What keeps {@code mob} from talking to {@code player} just now, or null if they'll stop for them. */
 	static @Nullable Why why(PathfinderMob mob, ServerPlayer player) {
-		LivingEntity target = mob.getTarget();
-		if (target != null && target.isAlive() || Duels.busy(mob.getUUID()) || GuardDrills.busy(mob.getUUID()) || SpiritBarrage.busy(mob)) {
+		if (fighting(mob) || Duels.busy(mob.getUUID()) || GuardDrills.busy(mob.getUUID()) || SpiritBarrage.busy(mob)) {
 			return Why.FIGHT;
 		}
 		if (danger(mob, player)) {
@@ -136,11 +134,19 @@ public final class TalkBusy {
 
 	/** Whether {@code mob} is busy with something that can't wait (as {@link #why} has it, with anyone at all). */
 	static boolean occupied(PathfinderMob mob) {
-		LivingEntity target = mob.getTarget();
-		return target != null && target.isAlive() || Duels.busy(mob.getUUID()) || GuardDrills.busy(mob.getUUID()) || SpiritBarrage.busy(mob)
+		return fighting(mob) || Duels.busy(mob.getUUID()) || GuardDrills.busy(mob.getUUID()) || SpiritBarrage.busy(mob)
 			|| McaCompat.busy(mob) || FieldMedics.busy(mob) || Downed.helping(mob) || Bearers.busy(mob) || Undertakers.busy(mob) || Gravediggers.busy(mob)
 			|| RoyalRemains.busy(mob) || Arrests.busy(mob) || Unmasking.busy(mob) || Grapples.busy(mob) || Looters.busy(mob)
 			|| Scavengers.busy(mob);
+	}
+
+	/**
+	 * {@code mob} is in a fight: set on someone (a goal's target, or the brain's attack target, which is what MCA's guards and
+	 * villagers use: Andy, 2026-12-02, "Yulya should not have stopped to chat, when she needed more blades"), in a scrap
+	 * ({@link Retaliation}), or a guard who has just cried out against a foe ({@link GuardCries#crying}).
+	 */
+	static boolean fighting(PathfinderMob mob) {
+		return Comrades.target(mob) != null || Retaliation.brawling(mob) || GuardCries.crying(mob);
 	}
 
 	/**
@@ -150,6 +156,10 @@ public final class TalkBusy {
 	public static boolean refuse(ServerPlayer player, Entity entity) {
 		if (!(entity instanceof PathfinderMob mob) || !mob.isAlive() || !(mob.level() instanceof ServerLevel level)) {
 			return false;
+		}
+		if (Engaged.with(mob, player)) {
+			// (Andy 2026-12-02) fighting you: no menu, and no line about being busy either; the fight goes on
+			return true;
 		}
 		Why why = why(mob, player);
 		if (why == null) {

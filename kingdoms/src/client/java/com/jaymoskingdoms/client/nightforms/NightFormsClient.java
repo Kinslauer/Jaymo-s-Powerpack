@@ -34,8 +34,8 @@ public final class NightFormsClient {
 		});
 	}
 
-	/** Whether {@code entity} is a player in a shape (the puppet is drawn in their place). */
+	/** Whether {@code entity} is a player in a shape (the puppet is drawn in their place), or a cloud of bats for their dodge ({@link com.jaymoskingdoms.BatCloud}). */
 	public static boolean shaped(Entity entity) {
-		return entity instanceof Player player && !NightForms.form(player).isEmpty();
+		return entity instanceof Player player && (!NightForms.form(player).isEmpty() || com.jaymoskingdoms.BatCloud.clouded(player));
 	}
 }

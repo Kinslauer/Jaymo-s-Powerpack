@@ -353,6 +353,7 @@ public final class Promises {
 				McaCompat.hearts(kin, player, KIN_KEPT_HEARTS);
 			}
 			Patrons.deed(player, Patron.TRUTH, Patrons.DEED_MID, "kept_word");
+			Karma.light(player, Karma.KEPT_WORD, "kept_word");
 			if (kind == Kind.WATCH_CHILD || kind == Kind.ESCORT_CHILD) {
 				Patrons.deed(player, Patron.HEARTHKEEPER, Patrons.DEED_MID, "kept_child");
 			}

@@ -40,13 +40,12 @@ import org.jspecify.annotations.Nullable;
  * jumping (a vault), and falls further unhurt and lands softer.</li>
  * <li><b>Mage: Evoker or Warder.</b> An Evoker's blasting spells hit harder and never hurt their friends. A Warder's wards
  * (Warding, Sanctuary, Bulwark) last longer, and Warding soaks a step more.</li>
- * <li><b>Ranger: Hunter or Beast Master.</b> A Hunter hunts monsters alone (Andy, 2026-12-02: "one of the two ranger
- * classes should specialize only in monsters and fight like the witchers"): the road fixes their favoured foe to monsters
- * ({@link Rangers#hunted}, {@link Rangers#hunterQuarry}), and they do more to those and read their trail further
- * ({@link TrailReading}); their fighting ways are {@link HunterWays}'. A Beast Master bonds with a beast they tamed (sneak and the class key, looking at it): it grows
- * with their Ranger level, tougher, harder-biting and a little bigger.</li>
- * <li><b>Ranger, again at 15: bounty hunter, frost tracker or war bowman</b> (RPG classes patch 5), whichever road was taken
- * at 10. Their perks and skills are {@link ArcherWays}' and {@link ArcherSkills}'. A frost tracker who is a Beast Master may
+ * <li><b>Ranger: Beast Master</b> at 10 (no longer a crossroads: the Hunter beside it is a class of its own, Andy 2026-12-02).
+ * A Beast Master bonds with a beast they tamed (sneak and the class key, looking at it): it grows with their Ranger level,
+ * tougher, harder-biting and a little bigger.</li>
+ * <li><b>Hunter: Monster Lore</b> ({@link #HUNTER}, kept under its old key), a perk of the Hunter's own tree: more harm to
+ * the Hunter's quarry ({@link Rangers#hunterQuarry}) and their trail read further ({@link TrailReading}).</li>
+ * <li><b>Ranger, at 15: bounty hunter, frost tracker or war bowman</b> (RPG classes patch 5). Their perks and skills are {@link ArcherWays}' and {@link ArcherSkills}'. A frost tracker who is a Beast Master may
  * bond a polar bear too, which no one can tame ({@link ArcherWays#befriend}).</li>
  * </ul>
  */

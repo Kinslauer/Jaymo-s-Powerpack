@@ -173,6 +173,15 @@ public final class GuardCries {
 		return Component.translatable(pick(key, now, level.getRandom()));
 	}
 
+	/** A guard who cried out this recently is still in the fight it cried out about ({@link TalkBusy#fighting}). */
+	static final long CRYING_TICKS = 20L * 8;
+
+	/** {@code speaker} cried out against a foe within {@link #CRYING_TICKS}. */
+	static boolean crying(Entity speaker) {
+		Long at = LAST_CRY.get(speaker);
+		return at != null && speaker.level().getGameTime() - at <= CRYING_TICKS && speaker.level().getGameTime() >= at;
+	}
+
 	/** (From MCA's guard battle cry) {@code guard} shouts going for {@code target}, aloud: false if it has nothing to say. */
 	public static boolean shout(ServerLevel level, PathfinderMob guard, @Nullable LivingEntity target) {
 		MutableComponent words = cry(level, guard, target);

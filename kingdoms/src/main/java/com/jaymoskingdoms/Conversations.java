@@ -158,7 +158,12 @@ public final class Conversations {
 				return true;
 			}
 			Talk talk = TALKS.get(player.getUUID());
-			return talk == null || talk.villager != entity;
+			if (talk != null && talk.villager == entity) {
+				// (Andy, 2026-12-02: Grigory "became invulnerable" mid-fight) a blow at the one you're talking to is the talk
+				// over, and it lands: a talk left open (set aside, or its menu shut in a fight) never shields them from you
+				end(player, true);
+			}
+			return true;
 		});
 		// (the villager is hurt: they break off to see to it)
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {

@@ -48,6 +48,8 @@ public final class DodgeClient {
 	static float wayX, wayZ;
 	/** Client game time our own last dodge was over: the server's copy of it, a little behind ours, isn't drawn after. */
 	static long ended = Long.MIN_VALUE;
+	/** The roll under way is a vampire's cloud of bats (Kingdoms' {@code BatCloud}), as the server will have it. */
+	static boolean cloud;
 	/** Rolled since we were last upright; the key's still held from this dodge's press; a press is waiting for the cooldown. */
 	private static boolean rolled, holding, buffered;
 	/** Client game time our own last backward dash started (MIN_VALUE: none); Jump was down last tick. */
@@ -331,6 +333,8 @@ public final class DodgeClient {
 		}
 		if (kind == Dodge.DASH && holding && t >= Dodge.ROLL_HOLD_TICKS && !rolled && player.onGround() && Feathers.canSpend(player, Dodge.COST - Dodge.DASH_COST)) {
 			begin(player, Dodge.ROLL, now);
+			// a vampire's held dodge goes as a cloud of bats (Kingdoms' BatCloud): no going on into prone, no tumble in view
+			cloud = com.jaymospowers.compat.KingdomsCompat.batCloudUnlocked(player);
 			sendExtend();
 			t = 0;
 		}
@@ -341,7 +345,7 @@ public final class DodgeClient {
 			double across = (motion.x * -wayZ + motion.z * wayX) * 0.3;
 			player.setDeltaMovement(wayX * speeds[(int)t] - wayZ * across, motion.y, wayZ * speeds[(int)t] + wayX * across);
 		}
-		if (kind == Dodge.ROLL && t == Dodge.ROLL_TICKS && holding && player.onGround() && !FreerunClient.active()
+		if (kind == Dodge.ROLL && t == Dodge.ROLL_TICKS && holding && !cloud && player.onGround() && !FreerunClient.active()
 			&& !com.jaymospowers.client.CrawlTaps.prone() && com.jaymospowers.core.Crawl.canCrawl(player)) {
 			// (Andy, 2026-11-28, MGSV's prone) still held: straight on down, the roll's way carried on into a slide onto the belly
 			holding = false;
@@ -355,6 +359,7 @@ public final class DodgeClient {
 	/** Our dodge (or its going on into a roll) starts now, along {@link #wayX}, {@link #wayZ}. */
 	private static void begin(LocalPlayer player, int what, long now) {
 		kind = what;
+		cloud = false;
 		start = now;
 		cooldown = Dodge.COOLDOWN;
 		if (what == Dodge.ROLL) {

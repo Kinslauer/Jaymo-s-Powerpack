@@ -40,7 +40,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * The Hunter's cuts (RPG classes, patch 1, row W3; the ideas after the Witcher add-on, nothing of it copied): three
  * Ranger skills on the Spell Engine skill bar, the way the weapon forms are ({@link FormSkills}: spell
- * {@code jaymoskingdoms:hunt_<cut>}), each a tree perk under the Hunter's road, and only with a sword in hand
+ * {@code jaymoskingdoms:hunt_<cut>}), each a perk on the Hunter's tree, and only with a sword in hand
  * ({@link Forms.Family#BLADE}). The battle trance ({@link HunterAdrenaline#TRANCE}) sits on the bar beside them.
  * <ul>
  * <li><b>Lunge</b> ({@link #LUNGE}): {@link #LUNGE_CUTS} short cuts, {@link #LUNGE_EVERY} ticks apart, each carrying the

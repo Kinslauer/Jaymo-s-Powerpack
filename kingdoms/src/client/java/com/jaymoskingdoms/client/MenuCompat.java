@@ -287,10 +287,10 @@ public final class MenuCompat {
 		}
 		Classes.PlayerClass cls = Classes.classOf(player);
 		if (cls != null) {
-			Component name = Classes.name(player, cls);
+			Component name = Component.translatable("class.jaymoskingdoms." + cls.key());
 			Classes.PlayerClass second = Classes.second(player);
 			rows.add(row("menu.jaymoskingdoms.character.class",
-				second == null ? name : Component.translatable("menu.jaymoskingdoms.character.pair", name, Classes.name(player, second))));
+				second == null ? name : Component.translatable("menu.jaymoskingdoms.character.pair", name, Component.translatable("class.jaymoskingdoms." + second.key()))));
 		}
 		Integer code = player.getAttached(Renown.TITLE);
 		Skills.Pillar pillar = code == null ? null : Renown.titlePillar(code);
@@ -382,10 +382,10 @@ public final class MenuCompat {
 		Heritage.Kind heritage = Heritage.of(player);
 		rows.add(row("menu.jaymoskingdoms.character.heritage", heritage == null ? none : Component.translatable("heritage.jaymoskingdoms." + heritage.key())));
 		Classes.PlayerClass cls = Classes.classOf(player);
-		rows.add(row("menu.jaymoskingdoms.character.class", cls == null ? none : Classes.name(player, cls)));
+		rows.add(row("menu.jaymoskingdoms.character.class", cls == null ? none : Component.translatable("class.jaymoskingdoms." + cls.key())));
 		Classes.PlayerClass second = Classes.second(player);
 		if (second != null) {
-			rows.add(row("menu.jaymoskingdoms.character.second", Classes.name(player, second)));
+			rows.add(row("menu.jaymoskingdoms.character.second", Component.translatable("class.jaymoskingdoms." + second.key())));
 		}
 		Component career = Careers.title(player);
 		rows.add(row("menu.jaymoskingdoms.character.career", career == null ? none : career));

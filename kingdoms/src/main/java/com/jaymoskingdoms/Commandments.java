@@ -273,6 +273,8 @@ public final class Commandments {
 		}
 		// (0.7.581) the devout who see it, of whatever patron it offends, cast them out
 		CastOut.blasphemy(sp, act);
+		// every act weighs on the hidden karma, sworn or not
+		Karma.act(sp, act);
 		Patron p = Patrons.of(sp);
 		if (p == null) {
 			return;

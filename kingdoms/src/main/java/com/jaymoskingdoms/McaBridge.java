@@ -723,13 +723,15 @@ final class McaBridge {
 		}
 		// (0.7.481) a camp never takes on someone else's spare villager: a newcomer of its own moves in
 		boolean camp = f.type() == FactionType.BARBARIAN;
-		VillagerEntityMCA villager = chosen != null ? chosen : camp ? null : candidate(level, f, role);
+		VillagerEntityMCA villager = chosen != null ? chosen : camp ? null : candidate(level, f, role, job);
 		boolean newcomer = villager == null;
 		if (villager == null) {
 			// nobody to spare: someone new moves in to take the work
 			// (0.7.84) on open ground by {@code at}, not shut in wherever it is (a seat can be indoors)
 			BlockPos open = ShutIn.openGround(level, at);
-			villager = VillagerFactory.newVillager(level).withPosition(Vec3.atBottomCenterOf(open != null ? open : at)).withAge(0).spawn(EntitySpawnReason.MOB_SUMMONED);
+			// (Andy 2026-12-02) made in the trade, so a new melee guard is a man but for a few (McaGuardSexMixin, WomenAtArms)
+			villager = VillagerFactory.newVillager(level).withPosition(Vec3.atBottomCenterOf(open != null ? open : at)).withAge(0).withProfession(job)
+				.spawn(EntitySpawnReason.MOB_SUMMONED);
 		}
 		if (villager.getProfession() != job) {
 			villager.setProfession(job);
@@ -756,15 +758,18 @@ final class McaBridge {
 	 * The villager {@code f} promotes: a grown one of its own who isn't its ruler, a guard or anything else MCA counts
 	 * important, nor already at work; one without a trade first, then one who hasn't started theirs, then anyone.
 	 * (0.7.130) A purist ruler's guards are drafted from his own blood ({@link Purists}) while any are to be had.
+	 * Andy (2026-12-02): guards "should be primarily male": for a melee guard's trade, a woman is drafted only if
+	 * {@link WomenAtArms#mayGuard} says so; with nobody else to spare, someone new moves in.
 	 */
-	private static @Nullable VillagerEntityMCA candidate(ServerLevel level, Faction f, int role) {
+	private static @Nullable VillagerEntityMCA candidate(ServerLevel level, Faction f, int role, VillagerProfession job) {
 		List<VillagerEntityMCA> all = level.getEntitiesOfClass(VillagerEntityMCA.class, new AABB(f.seat()).inflate(Economy.POPULATION_RANGE),
 			v -> v.isAlive() && !v.isBaby() && worker(v).role() < 0 && !v.isProfessionImportant()
 				&& (f.leader().isEmpty() || !f.leader().get().equals(v.getUUID()))
 				// (0.7.141) never a wind dragon in disguise
 				&& v.getAttached(com.jaymoskingdoms.dragons.Disguises.DISGUISE) == null
 				// (0.7.299) nor a visitor, here for the day
-				&& !Visitors.is(v) && !Envoys.is(v));
+				&& !Visitors.is(v) && !Envoys.is(v)
+				&& (job != ProfessionsMCA.GUARD || v.getGenetics().getGender() != Gender.FEMALE || WomenAtArms.mayGuard(v.getUUID())));
 		if (role == Folk.GUARD && Purists.is(f)) {
 			List<VillagerEntityMCA> kin = all.stream().filter(v -> Purists.kin(f, v)).toList();
 			if (!kin.isEmpty()) {
@@ -2205,7 +2210,7 @@ final class McaBridge {
 		MinecraftServer server = level.getServer();
 		Castle.Keep keep = Factions.keep(server, f.id());
 		BlockPos home = keep != null && f.type().isRealm() ? keep.hall() : f.seat();
-		VillagerEntityMCA villager = chosen instanceof VillagerEntityMCA v ? v : f.type().isRealm() ? candidate(level, f, role) : null;
+		VillagerEntityMCA villager = chosen instanceof VillagerEntityMCA v ? v : f.type().isRealm() ? candidate(level, f, role, job) : null;
 		if (villager == null) {
 			BlockPos open = ShutIn.openGround(level, home);
 			Heritage.Kind brood = Greenskins.brood(role);

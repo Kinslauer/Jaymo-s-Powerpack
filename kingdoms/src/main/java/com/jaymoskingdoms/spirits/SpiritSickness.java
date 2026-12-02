@@ -132,7 +132,14 @@ public final class SpiritSickness {
 			return;
 		}
 		BRUSHED.put(player.getUUID(), now);
-		if (player.getRandom().nextInt(BRUSH_CHANCE) != 0) {
+		// (Karma) the odds shorten with light, and with blood: death stands near a killer
+		if (player.getRandom().nextInt(com.jaymoskingdoms.Karma.brushOdds(player, BRUSH_CHANCE)) != 0) {
+			return;
+		}
+		if (com.jaymoskingdoms.Karma.answer(player) == com.jaymoskingdoms.Karma.Answer.REAPER) {
+			// (Karma) heavy blood: it is not one of the five that answers at death's door, but the Reaper, for good
+			com.jaymoskingdoms.Karma.bindReaper(player);
+			com.jaymoskingdoms.Reaper.answer(player);
 			return;
 		}
 		int kind = roll(player);
@@ -198,7 +205,9 @@ public final class SpiritSickness {
 	/** The spirit wakes: the sickness is cured, the spirit is theirs. */
 	static void wake(ServerPlayer player, State state) {
 		player.removeAttached(Spirits.SICK);
-		player.setAttached(Spirits.SPIRIT, SpiritState.fresh(state.kind(), WOKEN_BOND));
+		// (Karma) a noble one's spirit comes warmer
+		int bond = WOKEN_BOND + Math.round(com.jaymoskingdoms.Karma.light(player) * com.jaymoskingdoms.Karma.WARM_BOND);
+		player.setAttached(Spirits.SPIRIT, SpiritState.fresh(state.kind(), bond));
 		WHISPERED.remove(player.getUUID());
 		SpiritVoice.sayNow(player, state.kind(), "wake");
 		player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.spirit.woke", Component.translatable("spirit.jaymoskingdoms." + Spirits.of(state.kind()).id() + ".name"))
@@ -209,5 +218,9 @@ public final class SpiritSickness {
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.2F, 0.6F);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.8F, 1.8F);
 		Mana.ripple(player, Mana.WILL);
+		if (com.jaymoskingdoms.Karma.answer(player) == com.jaymoskingdoms.Karma.Answer.GRUE) {
+			// (Karma) heavy malice: the Grue rode in with it, and is already in its arms
+			Grue.karma(player, Math.min(Grue.ASSAULT, com.jaymoskingdoms.Karma.malice(player) * com.jaymoskingdoms.Karma.GRUE_START), null);
+		}
 	}
 }

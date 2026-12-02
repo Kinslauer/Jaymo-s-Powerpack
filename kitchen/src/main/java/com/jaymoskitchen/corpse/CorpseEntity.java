@@ -1062,6 +1062,18 @@ public class CorpseEntity extends Entity {
 		return this.entityData.get(WEAR);
 	}
 
+	/**
+	 * Jaymo's Powers (its {@code CorpseArteries}): the body bled out through its stumps goes pale, its grey wash
+	 * ({@link Wear#GREY}) at least {@code level} (0 to {@link Wear#LEVELS}). Like rot's grey, it never comes back.
+	 */
+	public void pale(int level) {
+		int wear = wear();
+		int now = Wear.with(wear, Wear.GREY, Math.max(Math.min(level, Wear.LEVELS), Wear.get(wear, Wear.GREY)));
+		if (now != wear) {
+			setWear(now);
+		}
+	}
+
 	void setWear(int wear) {
 		if (wear != this.entityData.get(WEAR)) {
 			this.entityData.set(WEAR, wear);

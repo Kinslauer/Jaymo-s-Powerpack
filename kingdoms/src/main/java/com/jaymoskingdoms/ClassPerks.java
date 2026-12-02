@@ -40,6 +40,9 @@ import org.jspecify.annotations.Nullable;
  * at the head, quicker on their feet; with a bow drawn they jump two blocks and land soft; hunger drains slower, air lasts
  * longer, hearts grow with them, falls hurt less, and left unhurt a while they mend. Their favoured foe and land are
  * {@link Rangers}'.</li>
+ * <li><b>Hunter:</b> (Andy, 2026-12-02: "based of witchers") swords hit harder, a heart more, quicker on their feet; their
+ * favoured foes (monsters, the dead, greenskins) are {@link Rangers}'. Bombs are theirs alone, and signs with Mage or
+ * Warlock held too ({@link HunterSigns}); the rest is the Hunter's tree.</li>
  * <li><b>Cleric, Druid, Warlock:</b> the casters ({@link Casters}); the Warlock a heart fewer. <b>Monk:</b> bare hands hit
  * like a weapon ({@link Monks}). <b>Paladin:</b> plate weighs half as much on them, and gives a point more ({@link Paladins}).
  * <b>Tinkerer:</b> nothing passive: infusions and gadgets ({@link Tinkerers}).</li>
@@ -74,6 +77,8 @@ public final class ClassPerks {
 	static final double MAGE_HEALTH = -2.0;
 	// Ranger, the Archer's half (was +25% arrows)
 	static final double ARCHER_DAMAGE = 1.35, ARCHER_MOVE = 0.1, ARCHER_JUMP = 0.12, ARCHER_FALL = -0.5;
+	/** The Hunter: swords hit this share harder; this much more health and speed. */
+	static final double HUNTER_SWORDS = 0.25, HUNTER_HEALTH = 2.0, HUNTER_MOVE = 0.05;
 	/** (0.7.184) Archer's boon, Headshot: an arrow or bolt that strikes at the head (within this far below the eyes) hits this many times as hard. */
 	static final float ARCHER_HEADSHOT = 1.5F;
 	static final double HEADSHOT_BELOW_EYES = 0.35;
@@ -187,6 +192,7 @@ public final class ClassPerks {
 		double health = switch (cls) {
 			case MAGE -> MAGE_HEALTH;
 			case RANGER -> SURVIVALIST_HEALTH;
+			case HUNTER -> HUNTER_HEALTH;
 			case WARLOCK -> WARLOCK_HEALTH;
 			case BRUTE -> BRUTE_HEALTH;
 			case MARKSMAN -> MARKSMAN_HEALTH;
@@ -194,6 +200,7 @@ public final class ClassPerks {
 		};
 		double move = switch (cls) {
 			case RANGER -> ARCHER_MOVE + SURVIVALIST_MOVE;
+			case HUNTER -> HUNTER_MOVE;
 			case MONK -> MONK_MOVE;
 			case BRUTE -> BRUTE_MOVE;
 			case RIDER -> RIDER_FOOT_MOVE;
@@ -232,6 +239,12 @@ public final class ClassPerks {
 				lines.add(line("foe", pct(Rangers.FOE_DAMAGE)));
 				lines.add(line("land", "+"));
 			}
+			case HUNTER -> {
+				lines.add(line("swords", pct(HUNTER_SWORDS)));
+				lines.add(line("foe", pct(Rangers.FOE_DAMAGE)));
+				lines.add(line("bombs", "+"));
+				lines.add(line("signs", "+"));
+			}
 			case CLERIC -> {
 				lines.add(line("prayers", "+"));
 				lines.add(line("turn", String.valueOf(Clerics.CHANNEL_BASE)));
@@ -266,6 +279,7 @@ public final class ClassPerks {
 			case TINKERER -> {
 				lines.add(line("infusions", String.valueOf(Tinkerers.MOST)));
 				lines.add(line("gadgets", String.valueOf(Tinkerers.GADGETS.size())));
+				lines.add(line("bombs", "+"));
 			}
 			case BRUTE -> {
 				lines.add(line("bludgeons_axes", pct(BRUTE_DAMAGE)));
@@ -277,6 +291,7 @@ public final class ClassPerks {
 				lines.add(line("guns", pct(MARKSMAN_DAMAGE)));
 				lines.add(line("light_armor", "+" + (int) MARKSMAN_ARMOR_PER_PIECE));
 				lines.add(line("steady", pct(MARKSMAN_STEADY)));
+				lines.add(line("bombs", "+"));
 			}
 			case SORCERER -> {
 				lines.add(line("imbue", "+"));
@@ -349,6 +364,7 @@ public final class ClassPerks {
 			case WARLORD -> weapon.is(TWO_HANDED);
 			case BRUTE -> bruteWeapon(weapon);
 			case RANGER -> weapon.getItem() instanceof net.minecraft.world.item.ProjectileWeaponItem || weapon.is(net.minecraft.tags.ItemTags.AXES);
+			case HUNTER -> weapon.is(net.minecraft.tags.ItemTags.SWORDS) || weapon.getItem() instanceof net.minecraft.world.item.CrossbowItem;
 			case MONK -> true;
 			case PALADIN -> weapon.is(net.minecraft.tags.ItemTags.SWORDS) || weapon.is(BLUDGEONS);
 			case CLERIC -> weapon.is(BLUDGEONS) || Clerics.isSymbol(weapon);
@@ -405,6 +421,13 @@ public final class ClassPerks {
 					health += s * (survivalistHealth(player));
 					fall += s * (SURVIVALIST_FALL);
 					move += s * (ARCHER_MOVE + SURVIVALIST_MOVE);
+				}
+				case HUNTER -> {
+					if (held.is(net.minecraft.tags.ItemTags.SWORDS)) {
+						damage += s * (HUNTER_SWORDS);
+					}
+					health += s * (HUNTER_HEALTH);
+					move += s * (HUNTER_MOVE);
 				}
 				case WARLOCK -> health += s * WARLOCK_HEALTH;
 				case PALADIN -> {
@@ -586,9 +609,9 @@ public final class ClassPerks {
 
 	/** What {@code cls} alone would make of the blow (the second class takes a share of the difference). */
 	private static float strike(ServerPlayer sp, PlayerClass cls, LivingEntity target, net.minecraft.world.damagesource.DamageSource source, float amount) {
-		if (cls == PlayerClass.RANGER) {
+		if (cls == PlayerClass.RANGER || cls == PlayerClass.HUNTER) {
 			// a favoured foe, struck by arrow or blade
-			amount = Rangers.dealt(sp, target, amount);
+			amount = Rangers.dealt(sp, target, amount, cls);
 		}
 		if (source.getDirectEntity() instanceof AbstractArrow arrow) {
 			if (cls == PlayerClass.RANGER) {

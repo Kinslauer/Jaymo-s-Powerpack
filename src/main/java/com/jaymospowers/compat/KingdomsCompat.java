@@ -101,6 +101,33 @@ public final class KingdomsCompat {
 	}
 
 	/**
+	 * Whether {@code player}'s held dodge would be Kingdoms' bat cloud ({@code BatCloud#unlocked}: a full vampire with a bat
+	 * gift learned). Synced to its owner, so it answers alike on the client (for yourself) and the server. False without Kingdoms.
+	 */
+	public static boolean batCloudUnlocked(Player player) {
+		return call("BatCloud", "unlocked", new Class<?>[] {Player.class}, false, player) instanceof Boolean on && on;
+	}
+
+	/** Whether {@code player} is a cloud of bats now (Kingdoms' {@code BatCloud}), either side. False without Kingdoms. */
+	public static boolean batCloud(Player player) {
+		return call("BatCloud", "clouded", new Class<?>[] {net.minecraft.world.entity.Entity.class}, false, player) instanceof Boolean on && on;
+	}
+
+	/** {@code player}'s roll, lasting {@code ticks}, becomes Kingdoms' bat cloud if theirs is one: true if it did. */
+	public static boolean startBatCloud(net.minecraft.server.level.ServerPlayer player, int ticks) {
+		return call("BatCloud", "roll", new Class<?>[] {net.minecraft.server.level.ServerPlayer.class, int.class}, false, player, ticks)
+			instanceof Boolean on && on;
+	}
+
+	/**
+	 * Whether {@code player} may throw a bomb ({@code alchemy.bomb.Bombs}): Kingdoms' Hunters only ({@code Rangers.throwsBombs});
+	 * anyone without Kingdoms.
+	 */
+	public static boolean throwsBombs(Player player) {
+		return !Boolean.FALSE.equals(call("Rangers", "throwsBombs", new Class<?>[] {Player.class}, true, player));
+	}
+
+	/**
 	 * Shift-click on an inventory slot of the bauble screen holding a harness piece: it goes on in its own bare place of
 	 * Kingdoms' harness, as from the survival inventory ({@code HarnessQuickEquip.shiftClick}). True when it went on (or,
 	 * on the client, will); false without Kingdoms.
