@@ -152,6 +152,8 @@ final class ErrandScenes {
 	}
 
 	/** On a player: the visits owed them. Saved, kept through death. */
+	/** An owed visit from anyone of a town's, not one person. */
+	private static final UUID ANYONE = new UUID(0L, 0L);
 	static final AttachmentType<List<Owed>> OWED = AttachmentRegistry.create(JaymosKingdoms.id("errand_visits"),
 		builder -> builder.persistent(Owed.CODEC.listOf()).copyOnDeath());
 
@@ -1105,6 +1107,51 @@ final class ErrandScenes {
 		player.setAttached(OWED, List.copyOf(list));
 	}
 
+	/** Someone of town {@code faction} (whichever of its grown folk you're near) owes {@code player} a visit of {@code kind}, from {@code days} on. */
+	static void owe(ServerPlayer player, String kind, String name, int faction, int days) {
+		if (player.level() instanceof ServerLevel level) {
+			owe(level, player, new Owed(kind, ANYONE, name, Integer.toString(faction), Tales.day(level) + days), true);
+		}
+	}
+
+	/** Anyone of a town's: the visit's {@code spec} is its faction. */
+	private static @Nullable Mob anyoneOf(ServerLevel level, ServerPlayer player, String faction) {
+		int id;
+		try {
+			id = Integer.parseInt(faction);
+		} catch (NumberFormatException e) {
+			return null;
+		}
+		for (Villager v : level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(VISIT_NEAR), v -> v.isAlive() && !v.isBaby() && !v.isSleeping()
+			&& !PrivateWords.taken(v))) {
+			Faction f = Quests.settlement(level, v);
+			if (f != null && f.id() == id) {
+				return v;
+			}
+		}
+		return null;
+	}
+
+	/** A contract's cursed person's family: about what you chose (killed, or the curse lifted). */
+	private static void family(ServerLevel level, ServerPlayer player, Mob kin, Owed o) {
+		boolean killed = o.kind().endsWith("killed");
+		String k = "board.jaymoskingdoms.contract.family." + (killed ? "killed" : "lifted") + ".";
+		Speech.tell(level, kin, player, Component.translatable(k + level.getRandom().nextInt(LINES), o.name()), killed ? Speech.WHITE : Speech.GOLD);
+		if (killed) {
+			level.sendParticles(ParticleTypes.FALLING_WATER, kin.getX(), kin.getEyeY() - 0.05, kin.getZ(), 5, 0.15, 0.05, 0.15, 0.0);
+			McaCompat.hearts(kin, player, -5);
+		} else {
+			later(level, 50, () -> {
+				if (kin.isAlive()) {
+					kin.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+					give(player, new ItemStack(Items.CAKE));
+					Speech.tell(level, kin, player, Component.translatable(k + "gift"), Speech.GOLD);
+				}
+			});
+			McaCompat.hearts(kin, player, 10);
+		}
+	}
+
 	/** Visits due: whoever owes one, near and free, comes for a word aside. */
 	private static void visits(ServerLevel level, ServerPlayer player) {
 		List<Owed> list = player.getAttachedOrElse(OWED, List.of());
@@ -1118,13 +1165,15 @@ final class ErrandScenes {
 				keep.remove(o);
 				continue;
 			}
-			if (today < o.day() || !(level.getEntity(o.mob()) instanceof Mob mob) || !mob.isAlive() || mob.distanceTo(player) > VISIT_NEAR
-				|| mob.isSleeping()) {
+			Mob mob = o.mob().equals(ANYONE) ? anyoneOf(level, player, o.spec()) : level.getEntity(o.mob()) instanceof Mob m ? m : null;
+			if (today < o.day() || mob == null || !mob.isAlive() || mob.distanceTo(player) > VISIT_NEAR || mob.isSleeping()) {
 				continue;
 			}
 			boolean began = PrivateWords.begin(player, mob, PrivateWords.Why.ERRAND, p -> {
 				if (o.kind().equals("made")) {
 					handMade(level, p, mob, o);
+				} else if (o.kind().startsWith("contract.")) {
+					family(level, p, mob, o);
 				} else {
 					askedWhy(level, p, mob, o);
 				}

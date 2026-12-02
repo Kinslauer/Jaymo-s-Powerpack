@@ -179,7 +179,10 @@ public final class HuntTalk {
 	private static void poster(ServerLevel level, ServerPlayer player, LivingEntity who, Quest q) {
 		Contracts.State s = Contracts.State.of(q);
 		if (s.stage() == Contracts.NAME) {
-			nameKind(level, player, who, q);
+			// (the fee's talked in private, at their own table: they lead you home first, if they can)
+			if (!(who instanceof net.minecraft.world.entity.Mob mob) || !PrivateWords.begin(player, mob, PrivateWords.Why.ERRAND, p -> nameKind(level, p, who, q))) {
+				nameKind(level, player, who, q);
+			}
 		} else {
 			fee(level, player, who, q);
 		}

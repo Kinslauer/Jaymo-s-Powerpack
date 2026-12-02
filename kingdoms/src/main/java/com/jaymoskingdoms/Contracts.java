@@ -638,6 +638,8 @@ final class Contracts {
 		}
 		what.addProperty("once", "contract:" + player.getUUID() + ":" + s.lpos());
 		Tales.state(player).later.add(new TaleWays.Later(Tales.day(level) + ENDING_DAYS + level.getRandom().nextInt(ENDING_SPREAD), f.id(), what.toString()));
+		// (their family comes to you about what you chose: BoardScenes)
+		BoardScenes.family(level, player, f, name, killed);
 	}
 
 	/** {@code r} with its coin scaled by {@code by}. */

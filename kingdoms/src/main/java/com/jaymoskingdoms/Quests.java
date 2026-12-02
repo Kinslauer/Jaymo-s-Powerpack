@@ -779,6 +779,7 @@ public final class Quests {
 		player.sendSystemMessage(Component.translatable("quest.jaymoskingdoms.accepted", title(q)).withStyle(ChatFormatting.YELLOW));
 		level.playSound(null, player.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1.0F, 1.0F);
 		ErrandScenes.taken(level, player, q);
+		BoardScenes.taken(level, player, q);
 		sync(player, true);
 		return true;
 	}
