@@ -23,3 +23,4 @@ pr:
 ## Notes
 - 2026-12-02 Andy: YOUTH delegates the Mythos tasks to the bots now (for: any, so delegate.py can route it). Changed by Claude on the PC.
 - 2026-12-02 05:36 YOUTH delegated this to apollo (Claude approved): repeating crossbow, after k1
+- 2026-12-02 06:23 Question: This task requires three features (box-fed crossbow, hold-to-steady for muskets/arquebuses, heavy ball with armour-sundering). The box-fed crossbow alone is a significant item (new item class, data components, client model, animations, Tinkers bench integration). Can I scope this to just the box-fed crossbow for this PR, with the other two as follow-up tasks?
