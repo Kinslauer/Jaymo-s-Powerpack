@@ -20579,3 +20579,10 @@ Andy's smoke picks, wave 3 (the Physics Mod fire look, remade in our own code; t
 - **A Debt in Potatoes**: crows on the tipped cart; the captain counts the bricks; the Room's runner comes to the kiln by night; smoke, dice and a fighter getting taped in the Tallow Room; a ring of sacks and bets called for the bout; the boy's door drawn in the fence's ledger; the kicked-in door, the sister crying.
 - Classes: TaleScenes (new). Changed: Tales, BoardScenes, JaymosKingdoms; tools/tale_check.py checks the scene moves.
 - Built; not played.
+
+## 0.15.89 (2026-12-02): Sleight of Hand on the Thief's tree (#2607)
+
+- New Thief node **Sleight of Hand** (`thief_switch`, level 3, 2 points, top row middle): change weapons mid-string and
+  the string goes on, the next blow quick and unspoilable (Jaymo's Powers' `combat.SwapString` reads it). Darktide and
+  Arsenal have it without the node.
+- Compiled; not played.
