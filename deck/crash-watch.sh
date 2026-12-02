@@ -44,7 +44,10 @@ if [ "$BORN" -gt 0 ] && [ -n "$(find crash-reports . -maxdepth 1 \( -name 'crash
 CLEAN=0
 [ "$CRASHED" = 0 ] && grep -qE '\]: Stopping (the )?server' logs/latest.log 2>/dev/null && CLEAN=1
 BUSY=0
-pgrep -f 'bash .*(deploy|new-world)\.sh' > /dev/null && BUSY=1
+pgrep -f 'bash .*(deploy|new-world|pbdr-run)\.sh' > /dev/null && BUSY=1
+# the Deck's own watchdog (deck/watchdog.sh, a systemd timer there) restarts a crashed server by itself
+WD=$(systemctl --user is-active jaymos-watchdog.timer 2>/dev/null); WD=${WD:-off}
+[ "$WD" = active ] && [ -f .watchdog/gave-up ] && WD=gave-up
 REMOTE
 }
 
@@ -69,6 +72,7 @@ echo "busy=$BUSY"
 echo "rcon=$RCON"
 echo "log=$BORN"
 echo "rebooted=$([ "$BOOT" -gt "$LOGMT" ] && echo 1 || echo 0)"
+echo "watchdog=$WD"
 echo "end=1"
 REMOTE
 	} | remote
@@ -231,6 +235,7 @@ restart() {
 		common
 		cat <<'REMOTE'
 refuse() { echo "REFUSED: $*"; exit 4; }
+[ "$WD" = active ] && refuse "the Deck's own watchdog restarts it within 2 minutes; its notes are in ~/jaymos-server/watchdog.log."
 [ "$BUSY" = 0 ] || refuse "a deploy is running."
 [ -z "$PID" ] || refuse "the server's process is still there (pid $PID)."
 ss -ltn | grep -q ":$PORT " && refuse "something still has port $PORT."
