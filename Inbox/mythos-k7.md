@@ -22,3 +22,4 @@ pr:
 
 ## Notes
 - 2026-12-02 Andy: YOUTH delegates the Mythos tasks to the bots now (for: any, so delegate.py can route it). Changed by Claude on the PC.
+- 2026-12-02 05:36 YOUTH delegated this to bacchus (Claude approved): olives, amphora, marble, wine: block and food code
