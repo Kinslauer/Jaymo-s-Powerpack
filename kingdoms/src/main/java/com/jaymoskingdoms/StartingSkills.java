@@ -29,6 +29,8 @@ final class StartingSkills {
 			// the Rogue's Arts' bare-handed stealth kill, and the quicker one for a hunter
 			case THIEF -> Perk.SILENT_SNAP;
 			case RANGER -> Perk.QUICK_WORK;
+			// the Hunter's cuts are weapon forms on the bar (HunterCuts)
+			case HUNTER -> Perk.WEAPON_FORMS;
 			case WARLORD -> Perk.COMMAND;
 			case BRUTE -> Perk.BATTLE_RHYTHM;
 			case PALADIN -> Perk.SHIELDBEARER;

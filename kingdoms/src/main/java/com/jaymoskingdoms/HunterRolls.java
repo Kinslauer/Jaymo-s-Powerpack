@@ -18,7 +18,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * A Hunter's roll tricks (RPG classes, patch 1, row W7; the idea after the Witcher add-on, nothing of it copied): three
- * perks on the Ranger's tree under the Hunter's road, of which one is taken (a crossroads of three). Each answers Jaymo's
+ * perks on the Hunter's tree, of which one is taken (a crossroads of three). Each answers Jaymo's
  * Powers' dodge (a dash, a roll or a flip, {@code Dodge.onDodge}) as it starts:
  * <ul>
  * <li><b>Snaring glyph</b> ({@link #GLYPH}): a small glyph of the Glyph sign's kind is left where the roll began

@@ -111,7 +111,7 @@
   "tooltip.jaymoskingdoms.lodge.greyfell": "The Greyfell way: balance",
   "tooltip.jaymoskingdoms.lodge_manual": "Read to take up this lodge's way. One lodge for a life.",
   "tooltip.jaymoskingdoms.lodge_medallion": "Worn at the neck with the lodge's master set",
-  "message.jaymoskingdoms.lodge.not_hunter": "Only one who walks the Hunter's road can keep a lodge's way.",
+  "message.jaymoskingdoms.lodge.not_hunter": "Only a Hunter can keep a lodge's way.",
   "message.jaymoskingdoms.lodge.other": "You keep another lodge's way already.",
   "message.jaymoskingdoms.lodge.not_yours": "Only one of that lodge knows how to work it finer.",
   "message.jaymoskingdoms.hunter.no_turn": "Nothing there to turn.",

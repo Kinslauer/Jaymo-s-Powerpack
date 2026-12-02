@@ -111,6 +111,7 @@ public final class CatchBreath {
 			r += Classes.share(player, cls) * switch (cls) {
 				// the Ranger took the Survivalist's breath (and has the Archer's light hands besides)
 				case RANGER -> SURVIVALIST;
+				case HUNTER -> WARLORD;
 				case BRUTE -> BRUTE;
 				case WARLORD -> WARLORD;
 				case RIDER -> RIDER;

@@ -103,16 +103,10 @@ public final class Classes {
 	static final java.util.Set<String> LEGACY = java.util.Set.of("archer", "survivalist");
 
 	/**
-	 * A Ranger raised a Hunter (the life story's Green Huntsman's youth, {@link LifeStory#HUNTER_YOUTH}): kept as the Ranger's
-	 * option, never picked (Andy, 2026-12-02: "no more paths"). A Hunter's favoured foes are monsters, the dead and greenskins;
-	 * a Ranger's are all the others ({@link Rangers#favoured}).
-	 */
-	public static final String HUNTER = "hunter";
-
-	/**
 	 * The classes. {@code options}: what the class picks besides (a Mage's first spell, a Sorcerer's element, a Cleric's and a
-	 * Warlock's patron, a Paladin's oath). The Ranger picks nothing: its favoured foes are fixed (Hunter or Ranger,
-	 * {@link #HUNTER}). The Ranger took over the old Archer and Survivalist: {@link #byKey} still reads their keys, so old saves
+	 * Warlock's patron, a Paladin's oath). The Ranger and the Hunter pick nothing: their favoured foes are fixed
+	 * ({@link Rangers#favoured}). The Hunter (Andy, 2026-12-02: "yes based of witchers") is the monster hunter of the old
+	 * Ranger's Hunter road, a class of its own. The Ranger took over the old Archer and Survivalist: {@link #byKey} still reads their keys, so old saves
 	 * come in as Rangers.
 	 */
 	public enum PlayerClass {
@@ -120,7 +114,7 @@ public final class Classes {
 		SORCERER("water", "fire", "earth", "air", "lightning", "ice", "restoration", "death", "blood", "wild"), RIDER,
 		// Andy: Clerics never pledge to the Ash Whisperer; she backs only death, blood and the evil sorceries (Warlocks keep her)
 		CLERIC("hearthkeeper", "anvil_father", "deep_mother", "green_huntsman", "lantern_warden", "crowned_sun", "truth"),
-		DRUID, MONK, PALADIN("mercy", "justice", "honour"), RANGER,
+		DRUID, MONK, PALADIN("mercy", "justice", "honour"), RANGER, HUNTER,
 		// (Andy, Black Panther pick A8) a Warlock's pact is with a demon, never a patron god (Demon)
 		WARLOCK("gloam", "ash", "abyss", "reaper"),
 		TINKERER, ARTIFICER;
@@ -372,16 +366,6 @@ public final class Classes {
 		return of(player).playerClass();
 	}
 
-	/** {@code cls}'s name as {@code player} holds it: a Ranger who is a Hunter ({@link Rangers#isHunter}) is called a Hunter. */
-	public static Component name(Player player, PlayerClass cls) {
-		return name(cls, cls == PlayerClass.RANGER && Rangers.isHunter(player));
-	}
-
-	/** {@code cls}'s name; a Ranger raised a Hunter ({@code hunter}) is called a Hunter. */
-	public static Component name(PlayerClass cls, boolean hunter) {
-		return Component.translatable(cls == PlayerClass.RANGER && hunter ? "class.jaymoskingdoms.hunter" : "class.jaymoskingdoms." + cls.key());
-	}
-
 	/** Whether {@code player} started with no class yet and hasn't learned one. */
 	public static boolean classless(Player player) {
 		return NONE_KEY.equals(of(player).cls());
@@ -600,7 +584,7 @@ public final class Classes {
 			com.jaymoskingdoms.equestrian.Riders.starter(player);
 		}
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6F, 0.9F);
-		player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.class.chosen", name(player, cls))
+		player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.class.chosen", Component.translatable("class.jaymoskingdoms." + cls.key()))
 			.withStyle(ChatFormatting.GOLD));
 	}
 
@@ -679,6 +663,10 @@ public final class Classes {
 			case RANGER -> List.of(new ItemStack(Items.BOW), new ItemStack(Items.ARROW, 32), any(1, "archers:small_quiver"),
 				any(1, "jaymospowers:hand_axe", "minecraft:stone_axe"), RpgKit.or("archers:archer_armor_head", "minecraft:leather_helmet"),
 				RpgKit.or("archers:archer_armor_feet", "minecraft:leather_boots"));
+			// the Hunter: a steel sword and a hunter's blade (HunterBlades), a crossbow, hunter's leathers, and a bomb (Powers' hunter's alchemy)
+			case HUNTER -> List.of(any(1, "jaymospowers:iron_longsword", "minecraft:iron_sword"), any(1, "jaymospowers:bane_blade", "minecraft:iron_sword"),
+				new ItemStack(Items.CROSSBOW), any(1, "jaymospowers:bomb_fire_burst", "minecraft:fire_charge"),
+				any(1, "jaymospowers:hunters_leathers_chestplate", "minecraft:leather_chestplate"), any(1, "jaymospowers:hunters_leathers_boots", "minecraft:leather_boots"));
 			// the Truth's priests carry a blank book, not a symbol (Clerics.prayerBook)
 			case CLERIC -> List.of(new ItemStack(Patron.TRUTH.key.equals(option) ? Items.WRITABLE_BOOK : Clerics.HOLY_SYMBOL), new ItemStack(Arcana.HEALER_STAFF),
 				new ItemStack(Arcana.SCROLL_MENDING),

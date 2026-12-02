@@ -185,6 +185,13 @@ public final class Bombs {
 
 		@Override
 		public InteractionResult use(Level level, Player player, InteractionHand hand) {
+			// (Andy, 2026-12-02) bombs are a Hunter's alone ("they can multiclass and gain access to sigils and bombs, where rangers dont")
+			if (!com.jaymospowers.compat.KingdomsCompat.throwsBombs(player)) {
+				if (!level.isClientSide()) {
+					player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.jaymospowers.bomb.not_hunter"));
+				}
+				return InteractionResult.FAIL;
+			}
 			return com.jaymospowers.armory.HeldToss.start(player, hand);
 		}
 
