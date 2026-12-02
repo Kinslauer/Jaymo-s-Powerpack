@@ -20667,3 +20667,11 @@ For Jaymo's Powers' Z Fighter beat sheet (Z4, Z8):
 - **Town talk of a fight** (`Overheard.fightSeen`, public): every settlement with a grown townsman in sight of a
   fighter's fight (within 40 blocks) talks about it for the town-talk days, as of any tale's aftermath.
 - Compiled; not played.
+
+## 0.15.94 (2026-12-02): bronze panoplies - crested and heavy bronze, Pillared banners (#2621)
+
+- **Crested bronze** (light armour) and **heavy bronze** (heavy armour): two new armoury sets ported from Mythos & Mortals (MIT; its Athenian and Spartan sets, our names). Each has its own raised helm with a front-to-back crest, drawn on the body by `ArmoryLayer` and as the helm's icon. The crests and skirts take dye (crafting grid, like leather). Forged from bronze at the Smithing Anvil (no grid recipe: crested 3/5/4/2 ingots, heavy 5/8/7/4), mended with bronze, melt back to bronze. Both under iron: crested 1/4/5/2, heavy 2/4/6/2 with a little toughness. Plate for the armour-wear rules, never rust.
+- **Too heavy to lift**: a player in the heavy bronze cuirass (tag `jaymoskingdoms:too_heavy_to_lift`) can't be carried off by phantoms (`PhantomCarry`); `Armory.tooHeavyToLift` is the hook for the harpies to come.
+- **Pillared banner patterns**: the owl, the horse-man and the legion chevron (our own drawings, `tools/gen_bronze_banners.py`), each a banner pattern item for the loom; found in Pillared tomb chests (30%) and house chests (8%) (`OldAge`).
+- **Pillared tombs**: the sleeping guard wear crested bronze; the Last Consul and the guard he rallies wear heavy bronze (their base armour drops to nothing, the armour stands in; each piece drops 8% of the time). Old rulers and tomb guards now draw worn armour (`OldAgeClient`).
+- Built; not played. Not checked in game: how the helms, crest dye and banners look, the guards' new toughness.

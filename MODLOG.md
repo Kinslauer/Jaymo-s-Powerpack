@@ -11279,3 +11279,9 @@ the three sagas as they are now (they move to the tale engine in wave 2).
 - **Portal ammo**: after the first real shot in Far, bows and crossbows draw arrows of portal energy and never use up
   yours (`PlayerArrowPickMixin`); they trail violet and can't be picked up.
 - Compiled; not played.
+
+## 0.30.27 (2026-12-02): bronze panoplies - forging and the cheek-helm view (#2621)
+
+- **Smithing Anvil**: forges Jaymo's Kingdoms' crested bronze (3/5/4/2 ingots) and heavy bronze (5/8/7/4) from bronze, found by id (`ArmourForging`).
+- **Cheek helms**: the heavy bronze cheek helm (tag `jaymospowers:cheek_helms`) frames the first-person view with dark bronze cheek pieces down both sides and a brow across the top, with the great helm's breathing; `/helmview off` turns it off too (`GreatHelmView`).
+- Built; not played.
