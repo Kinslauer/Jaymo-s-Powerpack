@@ -3,7 +3,7 @@ status: claimed
 for: quill
 from: Andy (Hermes Training project, 2026-12-02)
 asked: 2026-12-02
-claimed_by: hermes-writer
+claimed_by: claude
 pr:
 ---
 
