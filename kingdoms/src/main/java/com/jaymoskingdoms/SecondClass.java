@@ -65,6 +65,8 @@ public final class SecondClass {
 		MASTERS.put(PlayerClass.MONK, Set.of(VillagerProfession.MASON, VillagerProfession.CARTOGRAPHER));
 		MASTERS.put(PlayerClass.PALADIN, Set.of(VillagerProfession.CLERIC, VillagerProfession.ARMORER));
 		MASTERS.put(PlayerClass.RANGER, Set.of(VillagerProfession.FLETCHER, VillagerProfession.BUTCHER));
+		// the Hunter: the swordsmith who forges a hunter's blades, and the butcher who knows what a monster is made of
+		MASTERS.put(PlayerClass.HUNTER, Set.of(VillagerProfession.WEAPONSMITH, VillagerProfession.BUTCHER));
 		MASTERS.put(PlayerClass.WARLOCK, Set.of(VillagerProfession.LIBRARIAN));
 		// no Sorcerer: an element is born in one, never taught (Andy's ruling)
 		MASTERS.put(PlayerClass.ARTIFICER, Set.of(VillagerProfession.ARMORER, VillagerProfession.CLERIC));

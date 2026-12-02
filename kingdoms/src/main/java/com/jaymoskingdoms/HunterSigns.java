@@ -37,8 +37,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The Hunter's signs (Hunter's Road, patch 10): five quick, cheap workings a Ranger who took the Hunter's road at the
- * crossroads ({@link ClassForks#HUNTER}) learns on the Ranger's tree, each on a key of its own
+ * The Hunter's signs (Hunter's Road, patch 10): five quick, cheap workings a Hunter learns on the Hunter's tree, each on a key of its own
  * ({@code HunterSignsClient}). Weaker than a mage's spells on purpose, and none of them throws anything: every sign works
  * on what is in front of the hunter or under their feet.
  * <ul>
@@ -185,7 +184,7 @@ public final class HunterSigns {
 	}
 
 	/**
-	 * Whether signs are open to {@code player} (both sides): the Hunter's road, and Mage or Warlock held as their other class,
+	 * Whether signs are open to {@code player} (both sides): the Hunter class, and Mage or Warlock held as their other class,
 	 * either first or second (Andy's ruling, 2026-12-02).
 	 */
 	public static boolean open(Player player) {
@@ -270,7 +269,7 @@ public final class HunterSigns {
 		if (windShare > 0.0F) {
 			player.causeFoodExhaustion(WIND[which] * windShare);
 		}
-		ClassTrees.giveEvery(player, PlayerClass.RANGER, XP, SIGNS.get(which), XP_EVERY);
+		ClassTrees.giveEvery(player, PlayerClass.HUNTER, XP, SIGNS.get(which), XP_EVERY);
 		HunterLodges.signed(player, which);
 	}
 

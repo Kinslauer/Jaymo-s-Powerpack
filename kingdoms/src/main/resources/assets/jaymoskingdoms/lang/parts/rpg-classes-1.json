@@ -22,14 +22,13 @@
   "spell.jaymoskingdoms.hunt_trance.name": "Battle trance",
   "spell.jaymoskingdoms.hunt_trance.description": "Spend all your adrenaline for harder blows and stronger signs.",
   "key.jaymoskingdoms.hunter_swap_blades": "Swap steel and silver",
-  "message.jaymoskingdoms.hunter.foe_fixed": "A Hunter hunts monsters, the dead and greenskins. That is settled.",
   "message.jaymoskingdoms.hunter.signs_need_magic": "Signs need magic. Learn Mage or Warlock as well.",
   "message.jaymoskingdoms.hunter.no_adrenaline": "No adrenaline to spend.",
   "message.jaymoskingdoms.hunter.no_steel": "No steel sword to draw.",
   "message.jaymoskingdoms.hunter.no_silver": "No silver sword to draw.",
   "gui.jaymoskingdoms.classtree.blocked.signs": "Sign work needs Mage or Warlock as one of your classes.",
   "gui.jaymoskingdoms.class.tricks.born": "Born to it, never taught. No one can learn it as a second class.",
-  "gui.jaymoskingdoms.story.hint.343": "A Hunter hunts monsters: the dead, spiders, trolls, burrow-imps, the cursed and the beasts of great lairs. Never people, raiders, greenskins or animals.",
-  "gui.jaymoskingdoms.story.hint.344": "A Hunter holds the Ranger's key to sharpen the senses: trails, blood and lairs show, and the foes in sight are laid open for a few seconds.",
+  "gui.jaymoskingdoms.story.hint.343": "A Hunter hunts monsters, the dead and greenskins: trolls, burrow-imps, the cursed and the beasts of great lairs among them. Raiders, beasts and spiders are a Ranger's.",
+  "gui.jaymoskingdoms.story.hint.344": "A Hunter holds the class key to sharpen the senses: trails, blood and lairs show, and the foes in sight are laid open for a few seconds.",
   "gui.jaymoskingdoms.story.hint.345": "A Hunter's signs need magic: take Mage or Warlock as a second class. A Sorcerer is born, never taught."
 }

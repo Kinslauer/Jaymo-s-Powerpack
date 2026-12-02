@@ -212,8 +212,9 @@ public final class TrailReading {
 			level.sendParticles(player, Fx.mote(print.color, size), true, false, print.x, print.y, print.z, 0, print.hx, 0.0, print.hz, DRIFT);
 			shown++;
 			if (prey) {
-				// (class trees) the favoured foe's tracks, followed: the Ranger's, once in a while
+				// (class trees) the favoured foe's tracks, followed: the Ranger's and the Hunter's, once in a while
 				ClassTrees.giveEvery(player, Classes.PlayerClass.RANGER, ClassTrees.XP_TRACK, "track", 200L);
+				ClassTrees.giveEvery(player, Classes.PlayerClass.HUNTER, ClassTrees.XP_TRACK, "track", 200L);
 			}
 		}
 	}

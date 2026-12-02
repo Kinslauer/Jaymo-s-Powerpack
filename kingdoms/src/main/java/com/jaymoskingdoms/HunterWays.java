@@ -9,7 +9,7 @@ import net.minecraft.world.entity.player.Player;
  * The Hunter's fighting ways (RPG classes, patch 1; the ideas after the Witcher add-on, which is All Rights Reserved: no
  * name, number, sound or line of it is used). Andy (2026-12-02): "one of the two ranger classes should specialize only in
  * monsters and fight like the witchers, learning signs if they multiclass mage or warlock." Every one of these belongs to
- * a Ranger who took the Hunter's road at the crossroads ({@link ClassForks#HUNTER}) and to no one else:
+ * a Hunter (the class, first or second) and to no one else:
  * <ul>
  * <li>the Hunter's cuts on the skill bar, with a sword in hand: a lunge, a charged overhead under a yellow tell, a spin
  * ({@code forms.HunterCuts});</li>

@@ -105,6 +105,7 @@ public final class ClassTrees {
 		COLOURS.put(PlayerClass.MONK, 0xE0A040);
 		COLOURS.put(PlayerClass.PALADIN, 0xFFE9A0);
 		COLOURS.put(PlayerClass.RANGER, 0x3E8A5A);
+		COLOURS.put(PlayerClass.HUNTER, 0x8C9AA8);
 		COLOURS.put(PlayerClass.WARLOCK, 0x7A3AA0);
 		COLOURS.put(PlayerClass.TINKERER, 0xC08A3A);
 		COLOURS.put(PlayerClass.ARTIFICER, 0xA878E0);
@@ -403,11 +404,6 @@ public final class ClassTrees {
 		if (!HunterSigns.learnable(player, node.key())) {
 			return HunterSigns.BLOCKED;
 		}
-		// (Andy, 2026-12-02) a Ranger raised a Hunter has the Hunter's road at the crossroads, not the Beast Master's
-		String hunterRoad = Rangers.blocked(player, node.key());
-		if (hunterRoad != null) {
-			return hunterRoad;
-		}
 		// rpg-classes-6: a Paladin's grave road comes only from the altar; a Warlock's wants the Reaper's pact and the Blade
 		String graveRoad = GraveKnight.blocked(player, node.key());
 		if (graveRoad != null) {
@@ -478,10 +474,6 @@ public final class ClassTrees {
 		player.setAttached(Skills.PROGRESS, new Skills.Progress(p.xp(), Map.copyOf(ranks)));
 		if (perk != null) {
 			Learnables.spent(player, perk);
-		}
-		if (node.key().equals(ClassForks.HUNTER)) {
-			// (Andy's ruling) the Hunter's road makes a Hunter: monsters, the dead and greenskins are the favoured foes
-			Rangers.hunted(player);
 		}
 		Skills.refresh(player);
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 0.5F, 1.4F);
@@ -630,6 +622,12 @@ public final class ClassTrees {
 			if (BruteRage.raging(player) > 0) {
 				giveBlow(player, PlayerClass.BRUTE, XP_BLOW);
 			}
+			// a Hunter's blade: more for a favoured foe
+			if (Rangers.favoured(player, victim, PlayerClass.HUNTER)) {
+				giveBlow(player, PlayerClass.HUNTER, XP_FOE_HIT);
+			} else if (held.is(ItemTags.SWORDS)) {
+				giveBlow(player, PlayerClass.HUNTER, XP_BLOW);
+			}
 			return;
 		}
 		if (direct instanceof AbstractArrow) {
@@ -648,7 +646,10 @@ public final class ClassTrees {
 				give(player, PlayerClass.MARKSMAN, XP_LONG_SHOT);
 			}
 		}
-		if (Classes.is(player, PlayerClass.RANGER) && Rangers.favoured(player, victim)) {
+		if (Rangers.favoured(player, victim, PlayerClass.HUNTER)) {
+			giveBlow(player, PlayerClass.HUNTER, XP_FOE_HIT);
+		}
+		if (Rangers.favoured(player, victim, PlayerClass.RANGER)) {
 			giveBlow(player, PlayerClass.RANGER, XP_FOE_HIT);
 		}
 		if (source.is(DamageTypeTags.WITCH_RESISTANT_TO)) {

@@ -30,6 +30,7 @@
   "item.jaymospowers.oil_healing": "Healing Oil",
   "tooltip.jaymospowers.oil.healing": "Thrown at friends: mends their wounds. Hold use and let go to throw it, or sneak-use it on the ground to spill a slick.",
   "item.jaymospowers.bomb_fire_burst": "Burst Bomb",
+  "message.jaymospowers.bomb.not_hunter": "Only a Hunter knows how to throw a bomb without losing a hand.",
   "tooltip.jaymospowers.bomb.fire_burst": "A burst of fire that breaks wood, webs and nests. Hold use and let go to throw it; a spent casing comes back for strong spirit to refill.",
   "item.jaymospowers.bomb_stun_flash": "Flash Bomb",
   "tooltip.jaymospowers.bomb.stun_flash": "A blinding flash that stuns whatever is near. Hold use and let go to throw it; a spent casing comes back for strong spirit to refill.",
