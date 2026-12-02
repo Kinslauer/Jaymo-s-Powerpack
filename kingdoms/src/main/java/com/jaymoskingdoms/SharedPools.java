@@ -6,6 +6,7 @@ import java.util.Locale;
 import java.util.function.Predicate;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 
@@ -33,6 +34,27 @@ public final class SharedPools {
 	public static List<Holder<StructureSet>> merge(List<Holder<StructureSet>> sets) {
 		List<Holder<StructureSet>> out = pool(sets, VILLAGES, SharedPools::village);
 		return pool(out, OUTPOSTS, SharedPools::outpost);
+	}
+
+	/**
+	 * The set a world really draws from in place of {@code set}: the shared pool it was merged into, from {@code state}'s
+	 * placement (the world's, made by {@code ChunkGeneratorStructureStateMixin}), or {@code set} itself when it wasn't pooled.
+	 * For other mods that work out "which structure starts here" from a set's registry entry (Moog's Paths, which finds the
+	 * towns its roads start from that way): the registry still holds each mod's own set, so they drew from vanilla's five
+	 * villages where the world draws from every mod's, and took a spot another mod's village won for one of vanilla's.
+	 */
+	public static StructureSet drawnFrom(ChunkGeneratorStructureState state, StructureSet set) {
+		if (set.structures().isEmpty()) {
+			return set;
+		}
+		for (Holder<StructureSet> h : state.possibleStructureSets()) {
+			StructureSet pooled = h.value();
+			if (pooled != set && h.unwrapKey().isEmpty() && pooled.structures().size() > set.structures().size()
+				&& set.structures().stream().allMatch(e -> pooled.structures().stream().anyMatch(p -> p.structure().equals(e.structure())))) {
+				return pooled;
+			}
+		}
+		return set;
 	}
 
 	/**

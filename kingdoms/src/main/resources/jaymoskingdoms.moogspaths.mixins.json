@@ -1,0 +1,8 @@
+{
+	"required": false,
+	"package": "com.jaymoskingdoms.mixin.moogspaths",
+	"plugin": "com.jaymoskingdoms.mixin.moogspaths.MoogsPathsMixinPlugin",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": ["PathsOverworldBandMixin", "PathFeatureOverworldBandMixin", "PathsSharedPoolMixin"],
+	"injectors": { "defaultRequire": 0 }
+}
