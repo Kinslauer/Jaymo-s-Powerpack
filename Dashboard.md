@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-02 01:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-02 01:46). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -6,7 +6,6 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 ## Waiting on you
 
 **Questions for you:**
-- [[Inbox/hair-salon-3|hair-salon-3]] · see the note
 - [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · 2026-11-25 11:01 PM: Approved cleanup: excluded from automatic bot pickup, reserved for cloud Claude. Existing Lore-rewritten.md and backup do not establish co…
 - [[Inbox/mythos-c1|mythos-c1]] · 2026-12-02 ON HOLD until mythos-p2 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 - [[Inbox/mythos-c2|mythos-c2]] · 2026-12-02 ON HOLD until mythos-p4 and mythos-c1 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
@@ -34,12 +33,14 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-5 waiting for a bot, 2 being built, 2 in review: see [[Kanban]].
+5 waiting for a bot, 3 being built, 1 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2560 Wind's air hop (Powers, 2026-12-02)
+- [ ] #2558 Hearthstead: Biome Villages added (Powers, Kingdoms, 2026-12-02)
 - [ ] #2556 Rustling Leaves in the pack (Powers, Kingdoms, 2026-12-02)
 - [ ] #2555 Hair grows, and tailors cut it (Kingdoms, 2026-12-02)
 - [ ] #2554 Living Horizons (waves, haze, wildlife) and Tempestra lightning (Powers, 2026-12-02)
@@ -98,9 +99,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2496 Black Panther k4 - the mountain sanctum and the wayfarer's ring (Kingdoms, 2026-12-01)
 - [ ] #2495 Black Panther p5 - the symbiote meteor and its hive (Powers, 2026-12-01)
 - [ ] #2494 Distant Horizons back, client-only (Powers, 2026-12-01)
-- [ ] #2493 downed bodies fall face up or down, a tap of sneak rolls you over (Powers, 2026-12-01)
-- [ ] #2492 Hunter's Road 8 models: art for bolts, crossbow, armour, blades, forge and the cyclebow (Powers, Kingdoms, Kitchen, 2026-12-01)
-- …and 899 older ones.
+- …and 901 older ones.
 
 ## Health
 
