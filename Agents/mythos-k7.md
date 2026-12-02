@@ -27,6 +27,7 @@ owns:
 
 ## Notes
 - 2026-12-02: Built Kitchen side only. Boldness is a marker effect (no knockback reduction). Amphora furnace recipe and oil marinate are stubs. No textures. Kingdoms placement not done.
+- 2026-12-02 (round 2): All 6 review points addressed. Worldgen data files created; marble no longer ignites by lava; tree blocks are real (SaplingBlock, LeavesBlock, RotatedPillarBlock); oil marinates food (modifies FoodProperties); boldness gives Resistance I; furnace recipe for amphora→oil; blockstates, loot tables, recipes, and placeholder textures for all blocks and items. Pushed as 52f888f11a. CI checks not yet triggered on GitHub; set in-review once they pass.
 
 ## Done
 Compiles; not tested in game yet. New Kitchen items: olive (food), amphora (holds 0-4 olives), olive oil (marinate stub), wine (boldness effect). Marble family: 5 blocks. Olive tree: log, planks, leaves, sapling. Kingdoms placement not implemented.
