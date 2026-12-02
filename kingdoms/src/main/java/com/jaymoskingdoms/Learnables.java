@@ -235,9 +235,39 @@ public final class Learnables {
 			if (wizards != mage || p.rank(perk) > 0 || classLocked(player, perk)) {
 				continue;
 			}
+			// a weapon form's upgrade pair: one or the other, so not the one whose twin they took
+			Perk twin = WeaponUpgradePerks.fork(perk);
+			if (twin != null && p.rank(twin) > 0) {
+				continue;
+			}
 			if (perk.requires.stream().allMatch(need -> p.rank(need) > 0) && giveFree(player, perk)) {
 				return "skill.jaymoskingdoms.perk." + perk.key();
 			}
+		}
+		return teachUpgrade(player, mage);
+	}
+
+	/**
+	 * With no spell left to teach, a trainer drills a spell upgrade on the class trees instead: the first upgrade node of
+	 * the player's classes (the Mage's for a court wizard, the others' for a veteran guard) that they could take now but for
+	 * points. It's given free and kept through a respec, as a taught spell is. Returns its name key, or null.
+	 */
+	static @Nullable String teachUpgrade(ServerPlayer player, boolean mage) {
+		for (String key : SpellUpgrades.keys()) {
+			ClassTrees.Node node = ClassTrees.node(key);
+			if (node == null || node.of(Classes.PlayerClass.MAGE) != mage) {
+				continue;
+			}
+			String why = ClassTrees.blocked(player, node);
+			if (why != null && !why.equals("gui.jaymoskingdoms.skills.blocked.points")) {
+				continue;
+			}
+			Skills.Progress p = Skills.of(player);
+			Map<String, Integer> ranks = new HashMap<>(p.ranks());
+			ranks.put(node.rankKey(), 1);
+			ranks.put(node.rankKey() + ClassTrees.KEPT_MARK, 1);
+			player.setAttached(Skills.PROGRESS, new Skills.Progress(p.xp(), Map.copyOf(ranks)));
+			return node.nameKey();
 		}
 		return null;
 	}

@@ -65,6 +65,12 @@ public final class SpellUpgrades {
 		return out;
 	}
 
+	/** Every upgrade node's key, in the order they were put on the trees (a trainer teaches the first it can). */
+	static List<String> keys() {
+		ClassTrees.ready();
+		return List.copyOf(SPELLS.keySet());
+	}
+
 	/** Whether {@code key} is an upgrade node's key. */
 	public static boolean isUpgrade(String key) {
 		return SPELLS.containsKey(key);

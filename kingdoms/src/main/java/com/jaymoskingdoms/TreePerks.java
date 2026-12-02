@@ -13,6 +13,7 @@ public final class TreePerks {
 
 	static void register() {
 		Sigils.register();
+		SorcererElements.register();
 		ClassForks.register();
 		Workshop.register();
 		TinkerPerks.register();

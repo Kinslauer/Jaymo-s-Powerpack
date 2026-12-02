@@ -34,5 +34,17 @@
   Engine evasion), Opportunist, Shadow's Edge, Fleet Footed, Cloak of Shadows (Spell Engine protection), Killing Spree,
   Concussion Blow, Battle Shout, Recklessness, Juggernaut and Revenge. Other mods' attributes are looked up when the
   effect lands.
+- **Party share**: class experience you earn is shared, at half, with party members within 200 blocks, in their own
+  class.
+- **Orb of Forgetting** (new item, 3% in dungeon, mineshaft, desert and jungle temple chests): use it to respec your
+  skills and trees, as at a trainer. Taught perks stay.
+- **Trainers teach upgrades**: once a court wizard's trial or a veteran guard's drill has no spell left to teach you,
+  it teaches the next spell upgrade on your trees you could take but for points, free and kept through a respec. A
+  drill no longer teaches the weapon perk whose twin you took.
+- **Sorcerers of fire and ice** get the Mage's fire and frost passives on their own tree after the Imbue, three
+  either/or pairs each, working off their own sorcery (sigils, wards, bursts and imbued blows), dodges and being hurt:
+  Scorching Flames or Hot Impact, Flame Trap or Blazing Speed, Eruption or Flame Ward; Winter's Chill or Frostbite,
+  Frost Trap or Arctic Reflex (the next ice sigil free), Cold Snap (sigil and Imbue waits end) or Frost Ward. Each is
+  locked to its element. Scorch and chill stacks make a Sorcerer's own fire and ice bite harder.
 - The class tab names what a node needs, and no longer draws a tie further than three rows.
 - Built and checked against Spell Engine's fields; not played.

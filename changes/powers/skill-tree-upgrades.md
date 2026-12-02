@@ -4,6 +4,7 @@
 - For Kingdoms' class-tree upgrades: Tactical Maneuver halves a dodge's stamina; Deflection parries melee blows for you
   (one charge each); a parry counts as Spell Engine's shield block; Serrated Traps' custom impact opens a leg wound;
   Barrage needs a fourth arrow with Extensive Barrage.
+- Tells Kingdoms of each dodge, for its fire and ice Sorcerers' dodge passives.
 - Fan of Knives takes a fourth knife with Kingdoms' Expanded Fan perk.
 - Ships Zsolt Molnar's Paladins & Priests unchanged (all rights reserved, downloaded by id), like Wizards; Kingdoms'
   Paladin and Cleric learn its spells on their trees.
