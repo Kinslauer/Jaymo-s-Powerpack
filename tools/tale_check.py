@@ -488,6 +488,20 @@ def check_tale(path):
             check_days(c, "start.letter.days", letter["days"])
         if not start.get("needs"):
             c.err("start", "a letter start needs 'needs' (what must have happened first)")
+    carried = start.get("carried")
+    if carried is not None:
+        # (a written start's note from whoever carried you in: Tales.carried)
+        if by != "written":
+            c.err("start.carried", "only a written start leaves a note from whoever carried you in")
+        if not isinstance(carried, dict) or not carried.get("from") or not isinstance(carried.get("lines"), list) or not carried["lines"]:
+            c.err("start.carried", "needs 'from' and 'lines' (and may name 'seal' and 'hand')")
+        else:
+            for k in ("from", "seal", "hand"):
+                if k in carried and (not isinstance(carried[k], str) or "{" in carried[k]):
+                    c.err(f"start.carried.{k}", "plain words, no placeholders")
+            for line in carried["lines"]:
+                if not isinstance(line, str) or "{" in line:
+                    c.err("start.carried.lines", "plain words, no placeholders")
 
     for role, who in tale.get("cast", {}).items():
         where = f"cast.{role}"
