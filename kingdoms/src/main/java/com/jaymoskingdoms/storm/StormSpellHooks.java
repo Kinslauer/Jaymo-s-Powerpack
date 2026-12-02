@@ -61,6 +61,8 @@ public final class StormSpellHooks {
 		ShockImpacts.register();
 		MaxTargets.register();
 		StormEntities.register();
+		// the storm fronts' wild elementals, and the storm mages' called ones
+		WildStormElemental.register();
 		StormWeapons.register();
 		// the second patch: the storm's effects, gear, jewels, the tree's upgrades, the staves' passives and where it's found
 		StormEffects.register();

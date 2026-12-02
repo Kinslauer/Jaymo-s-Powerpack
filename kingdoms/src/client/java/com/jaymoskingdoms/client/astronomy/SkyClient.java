@@ -2,9 +2,12 @@ package com.jaymoskingdoms.client.astronomy;
 
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.astronomy.SunMoon;
+import com.jaymoskingdoms.bosses.BossConstellations;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
@@ -25,7 +28,8 @@ import net.minecraft.world.phys.Vec3;
 /**
  * The real night sky over the overworld: the HYG catalog's stars down to magnitude 6.5, turning with the world's time
  * and the observer's position, plus the 88 constellation figures whose lines connect as their stars are discovered
- * ({@link Discovery}). Stars dim near settlements (light pollution) and in rain.
+ * ({@link Discovery}), and the constellations the player has lit by killing a staged boss, in that boss's colour
+ * ({@link BossConstellations}). Stars dim near settlements (light pollution) and in rain.
  * <p>
  * Drawn as camera-centred geometry during the world render, so the vanilla sky renderer is never replaced and shader
  * packs keep their own sky. The dome is only {@link #DOME} blocks out, so terrain farther than that would otherwise sit
@@ -37,6 +41,11 @@ public final class SkyClient {
 	static final float DOME = 60.0F;
 	/** Constellation line thickness (blocks at dome distance). */
 	static final float LINE_WIDTH = 0.05F;
+	/**
+	 * A boss-lit constellation ({@link BossConstellations}): its lines' width, its stars' size, how bright it is drawn, and
+	 * the least of that light pollution can take from it.
+	 */
+	static final float LIT_WIDTH = 0.09F, LIT_STAR = 0.55F, LIT_ALPHA = 0.8F, LIT_FLOOR = 0.6F;
 	/** Brightness a settlement's lights can take away at most. */
 	static final float POLLUTION_MAX = 0.85F;
 	/** Settlement light reach (blocks). */
@@ -133,6 +142,7 @@ public final class SkyClient {
 		double fovTan = Math.tan(Math.toRadians(camera.getFov()) / 2.0);
 		List<Star> stars = StarCatalog.stars();
 		Discovery discovery = Discovery.getOrCreate(minecraft);
+		List<String> lit = player.getAttachedOrElse(BossConstellations.LIT, List.of());
 		clock++;
 		context.submitNodeCollector().submitCustomGeometry(context.poseStack(), RenderTypes.entityTranslucent(WHITE), (pose, buffer) -> {
 			for (Star star : stars) {
@@ -154,6 +164,33 @@ public final class SkyClient {
 				billboard(buffer, pose, (float) (dir.x * DOME), (float) (dir.y * DOME), (float) (dir.z * DOME), starSize(star.mag()),
 					alpha << 24 | 0xFFFFFF);
 			}
+			// the constellations lit by the bosses this player has killed, whole and in the boss's colour (BossConstellations)
+			int litAlpha = Math.round(255.0F * night * LIT_ALPHA * Math.max(scale, LIT_FLOOR));
+			if (litAlpha >= 6) {
+				for (String boss : lit) {
+					BossConstellations.Lit how = BossConstellations.of(boss);
+					Constellation figure = how == null ? null : Constellations.byId(how.constellation());
+					if (figure == null) {
+						continue;
+					}
+					int colour = litAlpha << 24 | (how.color() & 0xFFFFFF);
+					Set<Integer> points = new HashSet<>();
+					for (int[] segment : figure.segments()) {
+						Vec3 da = SkyMath.direction(stars.get(segment[0]), time, partial, lonDeg, days);
+						Vec3 db = SkyMath.direction(stars.get(segment[1]), time, partial, lonDeg, days);
+						if (!clear(da) || !clear(db) || da.dot(forward) <= 0.05 || db.dot(forward) <= 0.05) {
+							continue;
+						}
+						line(buffer, pose, da.scale(DOME), db.scale(DOME), colour, LIT_WIDTH);
+						for (int i = 0; i < 2; i++) {
+							if (points.add(segment[i])) {
+								Vec3 d = i == 0 ? da : db;
+								billboard(buffer, pose, (float) (d.x * DOME), (float) (d.y * DOME), (float) (d.z * DOME), LIT_STAR, colour);
+							}
+						}
+					}
+				}
+			}
 			if (discovery == null) {
 				return;
 			}
@@ -164,9 +201,9 @@ public final class SkyClient {
 			int colour = lineAlpha << 24 | 0xD0D8FF;
 			for (Constellation figure : Constellations.all()) {
 				for (int[] segment : figure.segments()) {
-					Star a = StarCatalog.byHip(segment[0]);
-					Star b = StarCatalog.byHip(segment[1]);
-					if (a == null || b == null || !discovery.isDiscovered(a.hip()) || !discovery.isDiscovered(b.hip())) {
+					// segments hold indexes into the catalog's list, not Hipparcos numbers
+					Star a = stars.get(segment[0]), b = stars.get(segment[1]);
+					if (!discovery.isDiscovered(a.hip()) || !discovery.isDiscovered(b.hip())) {
 						continue;
 					}
 					Vec3 da = SkyMath.direction(a, time, partial, lonDeg, days);
@@ -174,7 +211,7 @@ public final class SkyClient {
 					if (!clear(da) || !clear(db) || da.dot(forward) <= 0.05 || db.dot(forward) <= 0.05) {
 						continue;
 					}
-					line(buffer, pose, da.scale(DOME), db.scale(DOME), colour);
+					line(buffer, pose, da.scale(DOME), db.scale(DOME), colour, LINE_WIDTH);
 				}
 			}
 		});
@@ -269,7 +306,7 @@ public final class SkyClient {
 	}
 
 	/** A constellation line between two dome points: a thin quad across the line of sight. */
-	private static void line(VertexConsumer buffer, PoseStack.Pose pose, Vec3 a, Vec3 b, int colour) {
+	private static void line(VertexConsumer buffer, PoseStack.Pose pose, Vec3 a, Vec3 b, int colour, float width) {
 		Vec3 mid = a.add(b).scale(0.5);
 		Vec3 dir = b.subtract(a).normalize();
 		Vec3 side = dir.cross(mid.normalize());
@@ -279,7 +316,7 @@ public final class SkyClient {
 		side = side.normalize();
 		float mx = (float) mid.x, my = (float) mid.y, mz = (float) mid.z;
 		float half = (float) a.distanceTo(b) * 0.5F;
-		float sx = (float) side.x * LINE_WIDTH, sy = (float) side.y * LINE_WIDTH, sz = (float) side.z * LINE_WIDTH;
+		float sx = (float) side.x * width, sy = (float) side.y * width, sz = (float) side.z * width;
 		float dx = (float) dir.x * half, dy = (float) dir.y * half, dz = (float) dir.z * half;
 		quad(buffer, pose,
 			new float[] {mx + dx + sx, my + dy + sy, mz + dz + sz}, colour, 0.0F, 0.0F,

@@ -2,6 +2,8 @@
   "replace": false,
   "values": [
     "jaymoskingdoms:diabolium_block",
-    "jaymoskingdoms:amber_ore"
+    "jaymoskingdoms:amber_ore",
+    "jaymoskingdoms:stardust_ore",
+    "jaymoskingdoms:void_essence_ore"
   ]
 }

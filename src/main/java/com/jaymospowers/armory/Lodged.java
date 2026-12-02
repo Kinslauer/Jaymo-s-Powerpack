@@ -40,6 +40,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.SwingAnimation;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * (0.18.118, Motion patch 8) Stuck weapons. Andy: "You can throw daggers at them or sometimes the run through
@@ -48,7 +49,9 @@ import net.minecraft.world.item.component.SwingAnimation;
  * <ul>
  * <li>Some zombies rise with a weapon stuck in them ({@link #ZOMBIE_CHANCE}): on first sight of a player they wrench it
  * out and fight with it, and it drops when they die.</li>
- * <li>A thrown dagger that strikes a zombie and doesn't kill it stays in.</li>
+ * <li>A thrown weapon that bites ({@link #biting}: a dagger, a knife, a hatchet, an axe, a cleaver...) and leaves what it
+ * struck alive stays in it, anyone at all (Andy, 2026-12-01, after a Dying Light clip of a hammer left in a runner's head),
+ * where it struck ({@link #SPOTS}: the face, the back of the head, the chest, the back), until somebody pulls it out.</li>
  * <li>Whatever is stuck in a living body ({@link #LODGED}, shown to all) is pulled free by an empty hand's use, which
  * hurts them; it drops where they die.</li>
  * <li>A finisher's killing stroke can leave your weapon stuck in the body: Run Through {@link #RUN_THROUGH}, Stabbed
@@ -75,9 +78,21 @@ public final class Lodged {
 	static final String[] ZOMBIE_WEAPONS = {"minecraft:iron_sword", "minecraft:stone_sword", "minecraft:iron_axe", "minecraft:stone_axe",
 		"jaymospowers:iron_dagger", "jaymospowers:flint_hatchet", "minecraft:golden_sword"};
 
+	/** Where each stuck weapon sits ({@link #spotFor}), one for each in {@link #LODGED}; a missing one sits where its place in line says. */
+	public static final int BACK = -1, CHEST = 3, FACE = 4, NAPE = 5;
+	/** Words in an item's name that make a thrown weapon bite and stay in (besides the axes). */
+	static final String[] BITING_WORDS = {"dagger", "knife", "kunai", "hatchet", "cleaver", "tomahawk", "throwing_axe", "throwing_star",
+		"shuriken", "sickle", "claw_hammer"};
+	/** A thrown weapon that struck at or above this share of the body's height struck the head. */
+	static final float HEAD_FROM = 0.78F;
+
 	/** What's stuck in a body (shown to everyone). */
 	public static final AttachmentType<List<ItemStack>> LODGED = AttachmentRegistry.create(JaymosPowers.id("lodged"),
 		builder -> builder.persistent(ItemStack.CODEC.listOf()).syncWith(ItemStack.OPTIONAL_LIST_STREAM_CODEC, AttachmentSyncPredicate.all()));
+	/** Where what's stuck in a body sits, one for each stuck weapon ({@link #BACK}, {@link #CHEST}, {@link #FACE}, {@link #NAPE}). */
+	public static final AttachmentType<List<Integer>> SPOTS = AttachmentRegistry.create(JaymosPowers.id("lodged_spots"),
+		builder -> builder.persistent(Codec.INT.listOf()).syncWith(net.minecraft.network.codec.ByteBufCodecs.VAR_INT.apply(
+			net.minecraft.network.codec.ByteBufCodecs.list()), AttachmentSyncPredicate.all()));
 	/** A zombie that will wrench out what's in it when it sees a player. */
 	public static final AttachmentType<Boolean> DRAWS = AttachmentRegistry.create(JaymosPowers.id("lodged_draws"),
 		builder -> builder.persistent(Codec.BOOL));
@@ -105,6 +120,7 @@ public final class Lodged {
 			List<ItemStack> stuck = dead.getAttached(LODGED);
 			if (stuck != null && dead.level() instanceof ServerLevel level) {
 				dead.removeAttached(LODGED);
+				dead.removeAttached(SPOTS);
 				stuck.forEach(stack -> dead.spawnAtLocation(level, stack.copy()));
 			}
 		});
@@ -144,6 +160,11 @@ public final class Lodged {
 	 * themselves.
 	 */
 	public static boolean lodge(LivingEntity body, ItemStack stack) {
+		return lodge(body, stack, BACK);
+	}
+
+	/** {@link #lodge}, at {@code spot} ({@link #BACK}, {@link #CHEST}, {@link #FACE}, {@link #NAPE}). */
+	public static boolean lodge(LivingEntity body, ItemStack stack, int spot) {
 		if (!stack.isEmpty() && stack.is(ItemTags.ARROWS)) {
 			body.setArrowCount(body.getArrowCount() + 1);
 			return true;
@@ -152,9 +173,22 @@ public final class Lodged {
 		if (stuck.size() >= MOST || stack.isEmpty()) {
 			return false;
 		}
+		List<Integer> spots = spots(body, stuck.size());
 		stuck.add(stack.copyWithCount(1));
+		spots.add(spot);
 		body.setAttached(LODGED, List.copyOf(stuck));
+		body.setAttached(SPOTS, List.copyOf(spots));
 		return true;
+	}
+
+	/** Where the first {@code count} weapons stuck in {@code body} sit (a missing one, or one past a cleared list, at {@link #BACK}). */
+	public static List<Integer> spots(LivingEntity body, int count) {
+		List<Integer> had = body.getAttachedOrElse(SPOTS, List.of());
+		List<Integer> out = new ArrayList<>(count + 1);
+		for (int i = 0; i < count; i++) {
+			out.add(i < had.size() ? had.get(i) : BACK);
+		}
+		return out;
 	}
 
 	/** Arrows a body was given as stuck blades before {@link #lodge} sent them to the game's own stuck arrows: moved there. */
@@ -188,11 +222,15 @@ public final class Lodged {
 		if (stuck.isEmpty()) {
 			return ItemStack.EMPTY;
 		}
+		List<Integer> spots = spots(body, stuck.size());
 		ItemStack out = stuck.removeLast();
+		spots.removeLast();
 		if (stuck.isEmpty()) {
 			body.removeAttached(LODGED);
+			body.removeAttached(SPOTS);
 		} else {
 			body.setAttached(LODGED, List.copyOf(stuck));
+			body.setAttached(SPOTS, List.copyOf(spots));
 		}
 		return out;
 	}
@@ -213,13 +251,43 @@ public final class Lodged {
 		}
 	}
 
-	/** A thrown weapon struck {@code body} and left it alive: a dagger in a zombie stays in. */
-	static boolean thrownIn(LivingEntity body, ItemStack weapon) {
-		return body instanceof Zombie && body.isAlive() && dagger(weapon) && lodge(body, weapon);
+	/**
+	 * A thrown weapon struck {@code body} and left it alive, at {@code hit}, flying {@code way}: one that bites stays in,
+	 * where it struck. Not in someone in creative or spectator, nor in a body that has no flesh to hold it (an armour stand).
+	 */
+	static boolean thrownIn(LivingEntity body, ItemStack weapon, Vec3 hit, Vec3 way) {
+		if (!body.isAlive() || !biting(weapon) || body instanceof net.minecraft.world.entity.decoration.ArmorStand
+			|| body instanceof Player player && (player.isCreative() || player.isSpectator())) {
+			return false;
+		}
+		return lodge(body, weapon, spotFor(body, hit, way));
 	}
 
-	static boolean dagger(ItemStack stack) {
-		return BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().endsWith("dagger");
+	/** Whether a thrown {@code stack} bites into what it strikes and stays: the axes, and blades and claws by their names. */
+	public static boolean biting(ItemStack stack) {
+		if (stack.isEmpty()) {
+			return false;
+		}
+		if (stack.is(ItemTags.AXES)) {
+			return true;
+		}
+		String path = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
+		for (String word : BITING_WORDS) {
+			if (path.contains(word)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Where something flying {@code way} that struck {@code body} at {@code hit} sits: the head or the trunk, from in front or behind. */
+	static int spotFor(LivingEntity body, Vec3 hit, Vec3 way) {
+		double yaw = Math.toRadians(body.yBodyRot);
+		double forwardX = -Math.sin(yaw), forwardZ = Math.cos(yaw);
+		// flying against the way it faces: it came from in front
+		boolean front = way.x * forwardX + way.z * forwardZ < 0.0;
+		boolean head = hit.y >= body.getY() + body.getBbHeight() * HEAD_FROM;
+		return head ? front ? FACE : NAPE : front ? CHEST : BACK;
 	}
 
 	/** Called as a mob finishes spawning: a natural zombie may rise with a weapon in it. */

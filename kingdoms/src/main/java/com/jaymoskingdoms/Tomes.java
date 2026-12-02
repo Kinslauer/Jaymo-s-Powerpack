@@ -530,6 +530,13 @@ public final class Tomes {
 			if (page != null) {
 				lines.accept(Spellcraft.spellName(page).copy().withStyle(ChatFormatting.GRAY));
 			}
+			String core = stack.get(com.jaymoskingdoms.titans.Titans.TOME_CORE);
+			if (core != null) {
+				// a titan's core is kept by its element ("storm"); a great foe's heart by its own name ("throne_colossus", BoundCoreItem)
+				String whose = core.contains("_") ? "entity.jaymoskingdoms." + core : "entity.jaymoskingdoms." + core + "_titan";
+				lines.accept(Component.translatable("item.jaymoskingdoms.tome.titan_core", Component.translatable(whose))
+					.withStyle(ChatFormatting.AQUA));
+			}
 		}
 	}
 
@@ -690,7 +697,9 @@ public final class Tomes {
 		Vec3 aim = level.clip(new ClipContext(eye, eye.add(look.scale(AIM_REACH)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player)).getLocation();
 		Vec3 heading = aim.subtract(start);
 		Vec3 dir = heading.lengthSqr() > 1.0 ? heading.normalize() : look;
-		BOLTS.add(new Bolt(level, player.getUUID(), element, start, dir.scale(SPEED), f, strength(player), Math.round(QUICK_LIFE + f * (FULL_LIFE - QUICK_LIFE))));
+		// a titan's core bound into the tome (titans.TitanCoreItem) makes its bolts hit harder
+		float strength = strength(player) * com.jaymoskingdoms.titans.Titans.tomeBoost(player.getItemInHand(hand(off)));
+		BOLTS.add(new Bolt(level, player.getUUID(), element, start, dir.scale(SPEED), f, strength, Math.round(QUICK_LIFE + f * (FULL_LIFE - QUICK_LIFE))));
 		Casting.gesture(player, Casting.Gesture.PUSH, element.equals("blood") ? Casting.BLOOD : Absorption.colour(element), off);
 		shed(level, book(player, off), element, glyphs(element) * (SHOT_MIN + f * SHOT_GROWTH));
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), Spellcraft.sound(element), SoundSource.PLAYERS, 0.8F, 1.5F - 0.4F * f);

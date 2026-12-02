@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The 88 IAU constellation figures, loaded from
@@ -30,6 +31,16 @@ public final class Constellations {
             constellations = load();
         }
         return constellations;
+    }
+
+    /** The figure with IAU id {@code id} ("aql"), or null. */
+    public static @Nullable Constellation byId(String id) {
+        for (Constellation c : all()) {
+            if (c.id().equals(id)) {
+                return c;
+            }
+        }
+        return null;
     }
 
     private static List<Constellation> load() {

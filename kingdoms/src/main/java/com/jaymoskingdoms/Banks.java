@@ -194,6 +194,8 @@ public final class Banks {
 	 */
 	static void reborn(ServerPlayer player, @Nullable UUID heir) {
 		MinecraftServer server = player.level().getServer();
+		// (and the trade cities' books, which go the same way)
+		CityBank.reborn(player, heir);
 		Ledger l = ledger(server);
 		UUID me = player.getUUID();
 		Map<String, Vault> vaults = new HashMap<>();
@@ -430,13 +432,17 @@ public final class Banks {
 
 	/** Whether {@code teller} can bank for you now (MCA's talk menu shows "Banking"). */
 	public static boolean canAsk(LivingEntity teller) {
-		return !teller.level().isClientSide() && bankOf(teller) != null;
+		return !teller.level().isClientSide() && (bankOf(teller) != null || CityBank.teller(teller));
 	}
 
 	/** The banking card. */
 	public static void open(ServerPlayer player, LivingEntity teller) {
 		Faction town = bankOf(teller);
 		if (town == null) {
+			// a trade city's banker keeps the cities' own books
+			if (CityBank.teller(teller)) {
+				CityBank.talk(player, teller);
+			}
 			return;
 		}
 		MinecraftServer server = player.level().getServer();

@@ -98,6 +98,8 @@ public final class Professions {
 		COOPER = register("cooper", SoundEvents.VILLAGER_WORK_FLETCHER);
 		CIDER_MAKER = register("cider_maker", SoundEvents.VILLAGER_WORK_FARMER);
 		DAIRY_HAND = register("dairy_hand", SoundEvents.VILLAGER_WORK_BUTCHER);
+		// the trade cities' relic dealer, titansmith and market steward
+		TradeCities.professions();
 	}
 
 	private static VillagerProfession register(String name, SoundEvent sound) {
@@ -171,6 +173,9 @@ public final class Professions {
 			case "jaymoskingdoms:dyer", "jaymoskingdoms:weaver" -> "minecraft:shepherd";
 			case "jaymoskingdoms:cooper" -> "minecraft:fletcher";
 			case "jaymoskingdoms:cider_maker", "jaymoskingdoms:dairy_hand" -> "minecraft:farmer";
+			case "jaymoskingdoms:relic_dealer" -> "minecraft:cleric";
+			case "jaymoskingdoms:titansmith" -> "minecraft:armorer";
+			case "jaymoskingdoms:market_steward" -> "minecraft:cartographer";
 			default -> null;
 		};
 	}
