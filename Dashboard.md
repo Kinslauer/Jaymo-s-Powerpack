@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-02 02:25). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-02 02:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -37,10 +37,13 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2570 Boss stages and the Storm Titan (ported from Celestial Ascent) (Kingdoms, 2026-12-02)
+- [ ] #2568 Villagers' purses at the hip (Powers, Kingdoms, 2026-12-02)
 - [ ] #2566 the storm's spells, the shock and lightning wands (ported from Stormcaller) (Kingdoms, 2026-12-02)
 - [ ] #2564 RPG classes, patch 1 - a tip card for a Hunter's signs (Powers, Kingdoms, 2026-12-02)
 - [ ] #2563 future cars put back together (Powers, 2026-12-02)
 - [ ] #2562 RPG classes 3 - the Brute as berserker: twin axes, blood skills, raiding axes, Northman furs (Kingdoms, 2026-12-02)
+- [ ] #2561 Hoarfrost picks 2: grades of snowfall, haze and clouds of snow (Kingdoms, 2026-12-02)
 - [ ] #2560 Wind's air hop (Powers, 2026-12-02)
 - [ ] #2559 Beards, braids and the looks of each land (Kingdoms, 2026-12-02)
 - [ ] #2558 Hearthstead: Biome Villages added (Powers, Kingdoms, 2026-12-02)
@@ -94,14 +97,11 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2504 Ki Blasts burst on impact, Super ones tear the ground (Powers, 2026-12-01)
 - [ ] #2503 Darktide's shadow army: orders, ranks, names, gear, guards, waves (Powers, 2026-12-01)
 - [ ] #2502 Black Panther r5 - twin batons and their moves (Powers, 2026-12-01)
-- [ ] #2501 Z Fighter techniques take the special cancel after a parry (Powers, 2026-12-01)
-- [ ] #2500 Black Panther p6 - the red rival and the hive boss (Powers, 2026-12-01)
-- [ ] #2499 Hunter's Road 8 (gear): the hunter's armour sets (Powers, Kingdoms, 2026-12-01)
-- …and 906 older ones.
+- …and 909 older ones.
 
 ## Health
 
-3 problems in the notes: [[Health]].
+4 problems in the notes: [[Health]].
 
 ## Last week
 
