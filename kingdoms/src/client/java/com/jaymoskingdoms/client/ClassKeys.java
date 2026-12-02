@@ -48,7 +48,7 @@ final class ClassKeys {
 		return second;
 	}
 
-		/** The shared "classes" key category, registered the first time it's asked for. */
+	/** The shared "classes" key category, registered the first time it's asked for. */
 	static KeyMapping.Category category() {
 		if (category == null) {
 			category = KeyMapping.Category.register(JaymosKingdoms.id("classes"));

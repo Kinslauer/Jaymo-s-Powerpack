@@ -97,7 +97,8 @@ public final class HunterReflexes {
 	/** Whether {@code player}'s guard is up on a hunter's sword, and they are a Hunter. */
 	static boolean guarding(ServerPlayer player) {
 		ItemStack held = player.getMainHandItem();
-		return player.isUsingItem() && player.getUsedItemHand() == InteractionHand.MAIN_HAND && HunterBlades.hunters(held) && Rangers.hunter(player);
+		return player.isUsingItem() && player.getUsedItemHand() == InteractionHand.MAIN_HAND && held.has(net.minecraft.core.component.DataComponents.BLOCKS_ATTACKS)
+			&& HunterBlades.hunters(held) && Rangers.hunter(player);
 	}
 
 	/** An arrow on its way to {@code player}: true when the guard turned it (aside, or back at its shooter), so none of it lands. */

@@ -230,7 +230,11 @@ public final class HunterCuts {
 		if (from == null) {
 			return false;
 		}
-		player.removeEffect(MobEffects.SLOWNESS);
+		MobEffectInstance slow = player.getEffect(MobEffects.SLOWNESS);
+		if (slow != null && slow.getAmplifier() == CHARGE_SLOW && !slow.isVisible() && slow.getDuration() <= CHARGE_MOST + 5) {
+			// (only the charge's own: a foe's slowness stays)
+			player.removeEffect(MobEffects.SLOWNESS);
+		}
 		float charge = Math.clamp((level.getGameTime() - from - CHARGE_LEAST) / (float) (CHARGE_MOST - CHARGE_LEAST), 0.0F, 1.0F);
 		double reach = REACH_LEAST + (REACH_MOST - REACH_LEAST) * charge;
 		float multiple = OVERHEAD_LEAST + (OVERHEAD_MOST - OVERHEAD_LEAST) * charge;

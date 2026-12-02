@@ -105,8 +105,10 @@ public final class HunterBlades {
 		boolean wantSteel = silver(held);
 		java.util.function.Predicate<ItemStack> other = wantSteel ? HunterBlades::steel : HunterBlades::silver;
 		// the tool belt's base slots first: that's where the back's swords hang
+		// (only when what's in hand may hang there: nothing, or one thing that doesn't stack, as Powers' belt slots take)
 		List<ItemStack> belt = HunterLink.belt(player);
-		for (int i = 0; i < belt.size(); i++) {
+		boolean hangs = held.isEmpty() || held.getMaxStackSize() == 1;
+		for (int i = 0; hangs && i < belt.size(); i++) {
 			if (other.test(belt.get(i))) {
 				ItemStack drawn = belt.get(i);
 				belt.set(i, held);
