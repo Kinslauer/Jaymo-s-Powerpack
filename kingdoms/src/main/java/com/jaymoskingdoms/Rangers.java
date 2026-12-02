@@ -139,11 +139,13 @@ public final class Rangers {
 	}
 
 	/**
-	 * Whether {@code player} may throw Jaymo's Powers' bombs (asked by its {@code KingdomsCompat.throwsBombs}): a Hunter's
-	 * alone (Andy, 2026-12-02: "they can multiclass and gain access to sigils and bombs, where rangers dont"), or creative.
+	 * Whether {@code player} may throw Jaymo's Powers' bombs (asked by its {@code KingdomsCompat.throwsBombs}): a Hunter, a
+	 * Tinkerer or a Marksman, first class or second (Andy, 2026-12-02: "they can multiclass and gain access to sigils and
+	 * bombs, where rangers dont", then "Hunter tinker, marksman"), or creative.
 	 */
 	public static boolean throwsBombs(Player player) {
-		return hunter(player) || player.isCreative();
+		return hunter(player) || Classes.is(player, PlayerClass.TINKERER) || Classes.is(player, PlayerClass.MARKSMAN)
+			|| player.isCreative();
 	}
 
 	/** Whether {@code e} is {@code player}'s favoured foe: a Hunter's ({@link #hunterQuarry}) or a Ranger's ({@link #rangerQuarry}), as they hold. */

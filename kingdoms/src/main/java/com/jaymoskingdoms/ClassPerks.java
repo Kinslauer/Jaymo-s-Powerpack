@@ -279,6 +279,7 @@ public final class ClassPerks {
 			case TINKERER -> {
 				lines.add(line("infusions", String.valueOf(Tinkerers.MOST)));
 				lines.add(line("gadgets", String.valueOf(Tinkerers.GADGETS.size())));
+				lines.add(line("bombs", "+"));
 			}
 			case BRUTE -> {
 				lines.add(line("bludgeons_axes", pct(BRUTE_DAMAGE)));
@@ -290,6 +291,7 @@ public final class ClassPerks {
 				lines.add(line("guns", pct(MARKSMAN_DAMAGE)));
 				lines.add(line("light_armor", "+" + (int) MARKSMAN_ARMOR_PER_PIECE));
 				lines.add(line("steady", pct(MARKSMAN_STEADY)));
+				lines.add(line("bombs", "+"));
 			}
 			case SORCERER -> {
 				lines.add(line("imbue", "+"));
