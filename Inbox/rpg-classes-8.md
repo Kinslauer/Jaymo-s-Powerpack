@@ -20,3 +20,4 @@ thread: cmsg_017LSt6rWz6CzxSGvzDd41XWXwL557sgjovfLBgYdWb4vw
 - 2026-12-02 ON HOLD until rpg-classes-7 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 - 2026-12-02 03:09 Planned hints 362-364; RPG classes thread (claude-cloud) builds it when its turn comes (Andy: "start and finish the rest of the patches").
 - 2026-12-02 04:02 Opened to claude-cloud (RPG classes thread): wave 3 merged (#2581, #2582); builds after rpg-classes-7.
+- 2026-12-02 04:28 Building on top of rpg-classes-7; hints 386-388.
