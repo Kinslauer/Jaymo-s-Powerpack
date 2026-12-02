@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-02 01:17). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-02 01:21). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -20,11 +20,11 @@ kanban-plugin: board
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
 - [ ] [[Inbox/rpg-classes-1|rpg-classes-1]] · ☁️ Cloud · claimed
 - [ ] [[Inbox/rpg-classes-3|rpg-classes-3]] · ☁️ Cloud · claimed
+- [ ] [[Inbox/hair-salon-2|hair-salon-2]] · ☁️ Cloud · claimed
 
 
 ## In review
 
-- [ ] [[Inbox/hair-salon-1|hair-salon-1]] · ☁️ Cloud · #2555 · in-review
 
 
 ## Needs Andy
@@ -37,7 +37,6 @@ kanban-plugin: board
 - [ ] [[Inbox/rpg-classes-6|rpg-classes-6]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/rpg-classes-7|rpg-classes-7]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/rpg-classes-8|rpg-classes-8]] · for 💻 Odysseus · blocked
-- [ ] [[Inbox/hair-salon-2|hair-salon-2]] · ☁️ Cloud · blocked
 - [ ] [[Inbox/hair-salon-3|hair-salon-3]] · ☁️ Cloud · blocked
 - [ ] [[Inbox/mythos-c1|mythos-c1]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-c2|mythos-c2]] · for 💻 Odysseus · blocked
