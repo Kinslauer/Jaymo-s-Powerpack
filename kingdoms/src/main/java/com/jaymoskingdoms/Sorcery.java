@@ -677,6 +677,7 @@ public final class Sorcery {
 			EntityType<? extends Mob> type = i % 2 == 0 ? zombieOf(climate) : skeletonOf(climate);
 			Thralls.raise(level, type, groundNear(level, folk), caster.factionId(), folk.getUUID(), false, RAISE_LIFE, target);
 		}
+		Fx.spectacle("D3", level, folk.position(), "nextsoft01/magicdark", 1.2F, 26); // D3
 		level.playSound(null, folk.getX(), folk.getY(), folk.getZ(), SoundEvents.EVOKER_PREPARE_SUMMON, SoundSource.HOSTILE, 1.2F, 0.7F);
 		level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, folk.getX(), folk.getY() + 1.0, folk.getZ(), 20, 0.4, 0.8, 0.4, 0.02);
 	}
@@ -856,6 +857,7 @@ public final class Sorcery {
 			ally.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, WARD_TICKS, WARD_LEVEL), folk);
 			level.sendParticles(Fx.LIGHT, ally.getX(), ally.getY() + 1.0, ally.getZ(), 10, 0.4, 0.6, 0.4, 0.02);
 		}
+		Fx.spectacle("D5", level, folk.position(), "nextsoft01/magicshield", 0.95F, 22); // D5
 		level.playSound(null, folk.getX(), folk.getY(), folk.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.NEUTRAL, 1.0F, 1.4F);
 	}
 

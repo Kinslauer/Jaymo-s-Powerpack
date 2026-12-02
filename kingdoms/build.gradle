@@ -110,8 +110,8 @@ dependencies {
 	// Spell Engine (GPL-3.0; in Powers' pack with Zsolt Molnar's RPG Series): RpgSeriesGate lets only the matching class cast
 	// their spells. Compiled against, never required.
 	compileOnly "maven.modrinth:spell-engine:kgVsejrW"
-	// Spell Power (GPL-3.0, Daedelus; in Powers' pack, needed by Spell Engine): the storm's spells (storm/) read its lightning school.
-	// Compiled against, never required.
+	// Spell Power (GPL-3.0, Daedelus; in Powers' pack, needed by Spell Engine): the storm's spells (storm/) read its lightning school,
+	// and the class trees' spell upgrades lay its school vulnerabilities. Compiled against, never required.
 	compileOnly "maven.modrinth:spell-power:YdRPWTj8"
 	// Armor Model API (MIT, Daedelus; in Powers' pack, needed by Wizards): client/storm/StormRobesClient draws the storm robes'
 	// models with it. Compiled against, never required.

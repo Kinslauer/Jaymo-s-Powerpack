@@ -11,6 +11,10 @@
     {
       "id": "jaymoskingdoms:thunderstrike_necklace",
       "required": false
-    }
+    },
+    "jaymoskingdoms:glassmere_medallion",
+    "jaymoskingdoms:redthorn_medallion",
+    "jaymoskingdoms:ironbarrow_medallion",
+    "jaymoskingdoms:greyfell_medallion"
   ]
 }

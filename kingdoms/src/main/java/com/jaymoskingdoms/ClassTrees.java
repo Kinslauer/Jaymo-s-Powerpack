@@ -210,6 +210,11 @@ public final class ClassTrees {
 		}
 	}
 
+	/** Makes sure every tree is built (for what keeps its own table beside the nodes: {@link SpellUpgrades}). */
+	static void ready() {
+		build();
+	}
+
 	public static List<Node> all() {
 		build();
 		return List.copyOf(NODES.values());
@@ -391,6 +396,9 @@ public final class ClassTrees {
 		if (!SunArts.learnable(player, node.key())) {
 			return "gui.jaymoskingdoms.classtree.blocked.sun";
 		}
+		if (!SorcererElements.learnable(player, node.key())) {
+			return "gui.jaymoskingdoms.classtree.blocked.element";
+		}
 		// (Andy's ruling, 2026-12-02) a Hunter's signs only for one who holds Mage or Warlock too
 		if (!HunterSigns.learnable(player, node.key())) {
 			return HunterSigns.BLOCKED;
@@ -471,6 +479,10 @@ public final class ClassTrees {
 
 	// ---- experience --------------------------------------------------------------------------------------------------
 
+	/** A party member this near (blocks, the same dimension) learns this share of a class's experience another earns. */
+	static final double PARTY_RANGE = 200.0;
+	static final float PARTY_SHARE = 0.5F;
+
 	private static final Map<UUID, Map<String, Long>> NEXT_BLOW = new HashMap<>();
 	private static final Map<UUID, Vec3> RIDE_FROM = new HashMap<>();
 	private static final Map<UUID, Double> RIDDEN = new HashMap<>();
@@ -480,6 +492,24 @@ public final class ClassTrees {
 	 * pillars', a second class learns at {@link Classes#SECOND_SHARE} speed. A level reached is announced.
 	 */
 	public static void give(ServerPlayer player, PlayerClass cls, int amount) {
+		if (amount <= 0 || !Classes.is(player, cls)) {
+			return;
+		}
+		// (Andy's Skill Tree picks, M5) a party shares it: each member within PARTY_RANGE learns a share of it in their own class
+		int share = Math.round(amount * PARTY_SHARE);
+		if (share > 0) {
+			for (ServerPlayer member : Parties.near(player, PARTY_RANGE)) {
+				PlayerClass own = Classes.classOf(member);
+				if (own != null) {
+					learn(member, own, share);
+				}
+			}
+		}
+		learn(player, cls, amount);
+	}
+
+	/** {@link #give}, without the party's share. */
+	private static void learn(ServerPlayer player, PlayerClass cls, int amount) {
 		if (amount <= 0 || !Classes.is(player, cls)) {
 			return;
 		}

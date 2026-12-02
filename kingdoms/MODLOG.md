@@ -19920,3 +19920,158 @@ Andy's picks (2026-12-02) from Hearthstead: Biome Villages and the interiors aud
 - **Small game smells you** (`Herds.smell`, tag `jaymoskingdoms:scent_prey`: the skittish livestock plus squirrels, ducks, boar, marmots, mice where installed): downwind of you they lift their heads into the wind, and if they still smell you 2 s later they bolt. Animals near a settlement's seat or in lamplight are used to people and only fear a known hunter's scent, which carries 1.6x as far.
 - **Herds smell too** (`HerdWays.lookout`): grazing herds catch a player's scent (12 blocks in still air) and a hunting beast's (12) on the wind without seeing them; hunters following a herd now wait on its downwind side.
 - Compiled; not played. Numbers are first guesses.
+
+## 0.15.51 (2026-12-02): Country Roads joins the pack, sharing village spots with Moog's Paths (#2571)
+
+- **Country Roads**: roads between villages that follow the land, with bridges, tunnels, boardwalks, signposts, lamp posts and wayside camps. You walk faster on them and no monsters spawn on them. A Surveyor's Stake builds a path from your door to the nearest road.
+- **One road kind per village**: each village spot now draws its roads like it draws its town. About half get Country Roads (joined to other Country Roads villages), and the rest keep Moog's Paths' roads out of town, so two kinds of road never leave one town side by side. Moog's Paths' roads to keeps, compounds, houses, temples and witch huts stay as they were.
+- **King's Roads ride Country Roads**: when two realms' towns are already joined by a Country Road, their King's Road follows it and lays nothing of its own, so no second road runs beside it. Its milestones, coach rides and the caravans, cabs and rulers that follow it work as before.
+- **One Dimension worlds**: Country Roads found no village at all in a stacked world (the same blind spot Moog's Paths had), so it laid nothing. It now reads the Overworld's own ground and villages.
+- **The right towns**: Country Roads took the first village that found room at a spot, but the game also needs the village to lay its pieces, and the Epic towns often don't, so it planned roads to Epic towns where another mod's village really stood. It now checks the pieces the way the game does.
+- New `RoadPool`, `CountryRoadsLink`, `mixin/countryroads` (an optional config, skipped without Country Roads) and `mixin/moogspaths/PathsRoadPoolMixin`; `Roads.Road.country`; `PoolPick.stands` is public. Kingdoms turns off Lithium's `mixin.world.chunk_access` (through Lithium's own fabric.mod.json option): Country Roads' chunk-wait hook can't join Lithium's rewrite of `getChunk`, and the server wouldn't start with both.
+- A new world's first load takes longer: Country Roads plans its road network round spawn before the first chunks finish (on the 4-core test server, 48 s became about 7.5 minutes in a One Dimension world).
+- Only land generated after the update gets roads (Country Roads can add them to old chunks nobody has lived in, its own setting).
+
+## 0.15.52 (2026-12-02): Boss stages and the Storm Titan (ported from Celestial Ascent) (#2570)
+
+- **Boss stages** (`bosses/StagedBoss`, shared by every staged boss from now on): at 66% and 33% health a staged boss stops,
+  can't be hurt for two seconds, plays its change, grows a little, shows new parts (bones `stage2_*` / `stage3_*`),
+  darkens with glowing veins in its element's colour and learns new moves. A banner slides in naming the new stage. The
+  third stage has an ultimate whose way to survive shows on the action bar.
+- **Staged boss bar** (`client/bosses/StagedBossBars`): in our HUD look, notches where the stages begin, a pale trail of
+  the health just lost, three stage gems and the stage's name; its posture bar stays right under it (posture bars now
+  take an id made from their boss's). Other boss bars draw as before.
+- **More players, more health; loot by share**: +50% health for each player past the first within 64 blocks as the fight
+  starts or they join; loot only for players who dealt at least 5% of its health (`StagedBoss.LOOT_SHARE`), each their
+  own roll, dropped at their feet for them alone. One blow takes at most 8% of its health unless it kneels.
+- **The Storm Titan** (`titans/StormTitan`): Celestial Ascent's titan, model, animations and stage skins. Called
+  lightning, wind gust, thunder clap; **Gathering Storm** (second stage): a thunderstorm gathers over the fight, the sky
+  strikes at everyone near, storm dash; **Tempest** (third stage): an expanding ring of lightning with two drifting gaps
+  to stand in. Its lightning is lightning damage: it never hurts a Stormborn (and charges a Stormborn player).
+  Counts as a boss for boss bars and world tiers, has a posture bar and a boss intro.
+- **Storm shrines** on jagged and stony peaks (Celestial Ascent's shrine, `structure/storm_shrine`), with the **Storm
+  Shrine Altar** (unbreakable; a ten minute rest between summonings).
+- **Storm Sigil**: real lightning striking a lightning rod that stands on a block of amethyst burns the amethyst to
+  calcite and throws out a Storm Sigil (`mixin/StormSigilBoltMixin`). No crafting recipe.
+- **Drops**: a Storm Titan Core and 3-5 Titan Shards (Titan armour comes later).
+- Celestial Ascent (lonitys) treated as GNU GPL v3 per its CurseForge page: `licenses/celestialascent/`.
+- Built; not played. The Titan, its animations, the bar, the banner and the shrine's placement haven't been seen in game.
+
+## 0.15.53 (2026-12-02): The barber's chair, haircuts for everyone, the hair basket and wigs (#2568)
+
+- **Styling someone else**: scissors or shears trim another person's hair, a hair tie ties it back, a razor shaves their beard. A villager lets only family and good friends do it (or anyone they don't dislike when their hair has grown past how they like it: then a trim is what they want, and they pay a coin for it out of their own purse). Another player gets a small talk card to agree to first. Sneaking still talks, and someone held, bound, downed or asleep still only gives up a lock. MCA's comb on a villager follows the same rule; on another player it asks them, and if they agree opens MCA's comb screen for them.
+- **The barber's chair**: a new padded chair (planks, leather and sticks). A tailor's Haircut seats you in the chair by their loom, and sets one down beside the loom if the shop has none. Nothing you pick shows at once: when you close the chair's screen the tailor walks round you snipping, hair falling, and after a few seconds the new look shows. You can't be hurt while they work, and the view isn't touched.
+- **Villagers get haircuts**: once a villager's hair grows past the length they like (their style's length; long and neat for nobles; long for anyone who wears it tied), they walk to the nearest tailor, stand while it's trimmed, pay the tailor's cut price out of the purse at their hip into the tailor's, and go home. With an empty purse they don't go. The vain (flirty, extroverted, confident, sensitive) go as soon as it's past, slobs (relaxed, odd, playful, lazy) let it grow a long way first and seldom go. Guards and monks never grow theirs past their calling's length anyway.
+- **The tailor's basket**: what a tailor cuts off (yours in the chair, or a villager's) lies in their basket for a day. A tailor's **Rummage the Basket** button gives you a lock of the latest person's hair from it, for scrying. In the chair, **Burn the cut hair** (one coin) keeps yours out of it.
+- **Wigs**: a new Wig item, worn on the head, shows long curled hair instead of your own (it takes your hair colour). Buy one in the chair, at the cut's price if the sitting took six or more rows off (made from your own hair), else six coins more; or make one from five locks of hair and a string. Judges, lords and crowned heads wear one.
+- **Villagers' purses** (Andy: "why cant they all have one? worn like a bauble like us, so that pickpockets can see it too"): every grown villager and settlement folk now always carries a coin purse in their pockets, and it hangs at their hip where a player's belt purse hangs. It's gone from the hip once it's lifted or taken. A pickpocket's hand goes for it.
+- **People notice**: tidy-minded people (sensitive, anxious, crabby, introverted, grumpy, shy) think a little better of you on meeting if your hair was cut within the day, and a little worse if it's loose and long gone wild, and say so.
+- **Mourning and vows**: a widow or widower cuts their hair short when their partner is buried. Taking up the Monk class shaves your head and chin.
+- The Hair page notes that your tools work on others too.
+- Classes: `BarberChair`, `HairStyling`, `HairErrands`, `HairBasket` (new); `HairGrowth` (the chair's work waits until it's done; `cutOther`, `impression`, `mourn`, `vow`), `HairSalon` (burn, wig, done), `client.hair.SalonScreen`, `client.hair.HairScreen`, `client.hair.CombedScreen`, `NpcPockets` (purse always, `showPurse`, `take`, `pay`), `Pickpocket`; hooks in `Introductions.learn`, `Bearers`' mourners, `Monks.begin`, `McaCombMixin`. Art: `tools/gen_hair_art.py` (wig).
+- Left out or changed: mourning cuts are for villagers only. A monk's vow shaves once; the hair grows back. The baskets are kept in memory, so a restart empties them.
+- Built (full build passes); not played. The chair's model, the tailor's walk round it, the wig on MCA's model and the talk card with a player speaking haven't been seen in game.
+
+## 0.15.54 (2026-12-02): Fire that roars: flames, embers, black smoke cores, campfire columns (#2567)
+
+Andy's smoke picks, wave 3 (the Physics Mod fire look, remade in our own code; the room smoke and burning bodies are Jaymo's Powers'):
+- **Bigger, livelier flames** (BlazingFires): the fires within 32 blocks are found every half second (sections without fire skipped), and each tick, on a budget (40, a third in low-end mode), tongues of flame (Powers' flame_lick; vanilla's flame without Powers) leap up off them, leaning along the wind under the open sky.
+- **Many more embers**: up to 12 a tick off burning blocks; a block that burns out (a beam gone, a tree fallen, a roof caved in) throws a gust of 12 embers and a burst of flame (5 gusts a scan). Embers now swirl in the updraft before the wind takes them (EmberParticle).
+- **A dense, dark core**: one puff in three of a big blaze's plume budget is a small, nearly black core low over the flames, lit orange, rising slower and paling as it climbs (FireSmoke.core). A lone fire's smoke starts black at its foot. The high smog, the low bank and the ground smoke keep their heights and spread.
+- **Campfires**: a lazy column of smoke that leans downwind under the open sky and thins out slowly; a signal fire's climbs faster and lasts longer.
+- **Blazes** trail dark smoke and embers as they fly.
+- **Smoke sickness** also counts Jaymo's Powers' room-filling fire smoke at your eyes (PowersCompat.fireGas), not thinned for being indoors; staying low still helps.
+- Built; not played. The burning mangrove swamp is the lag test still to do.
+
+## 0.15.55 (2026-12-02): HD Effekseer effects, batch 2 (#2565)
+
+- Added HD effects for elemental spells, healing, death and blood magic, wards, boss entrances and deaths, Giant impacts and the first Monolith Giant defeat. Kingdoms uses its existing effects when Powers is absent.
+- Built. In-game timing and scale await playtesting.
+
+## 0.15.56 (2026-12-02): class trees: spell upgrades and passives (Andy's Skill Tree picks) (#2557)
+
+- **Upgrades on the class trees**: below each class's own nodes, every spell it casts gets an "Improved" node (needs the
+  spell) and two upgrades that need the Improved node and shut each other until a respec. Each tier of passives is a
+  pair the same way, one or the other. Our own Spell Engine data (`data/jaymoskingdoms/spell/up_*.json`, written by
+  `tools/gen_spell_upgrades.py`); the ideas came from Skill Tree (All Rights Reserved), nothing of it is copied.
+- **Mage** (81 nodes): Arcane, Fire and Frost, nine rows a school (two passive pairs at class levels 3 and 8, a third
+  pair at 14 costing 2, and an upgrade row for each of the school's six spells), then the three staffs' bolts (Arcane
+  Blast, Pyroblast, Frostbolt). Traps, Phase Shift, Blazing Speed and Arctic Reflex fire on a dodge (Left Alt). The
+  wards are golden hearts (absorption), never food hearts.
+- **Ranger** (Archers' six spells, two passive pairs), **Thief** (Rogues' six), **Warlord** and **Brute** (Warriors'
+  spells, Mortal Strike on both): the same Improved node and forked pair per spell. Bear Trap's row is shared by Thief
+  and Ranger, Throw Net's by Warlord and Ranger. Extensive Barrage needs a fourth arrow; Torrential Arrows still spends
+  one of your arrows per falling arrow (no free projectiles). Serrated Traps leave an open leg wound (Powers' bleeding).
+  Enrage (Brute) is in the rage itself: blows taken fill it half again as fast, and a rage swells you a little.
+- **Paladins & Priests** (shipped by Powers): its twelve spells are learned on the trees, the paladin book's on the
+  Paladin's (Flash Heal, Blessed Strikes, Divine Protection, Battle Banner and Judgement beside the gifts they are like,
+  and Immolation), the priest book's on the Cleric's (Circle of Healing and Lightwell beside the Healer's prayers and
+  Sanctify, and Holy Light, Levitate, Penance and Barrier); the holy wand's Heal and staff's Holy Shock any Paladin or
+  Cleric casts. Upgrades ride their spells as Spell Engine data, and our own gifts in Java (`HolyUpgrades`): Lay on
+  Hands (Improved, Divine Strength, Cleanse), the Smite (Seal of Wrath or Light), Shield of Faith (Improved, Pursuit of
+  Justice or Blessed Protection), Justice's Judgment (Improved, Empowered), the Aura (Protective Banner), the Healer's
+  prayers (Improved, Mass Dispel or Sheltering Light), Sanctify (Improved, Cleansing Light or Empowered Ground).
+  Passives: Redoubt/Vengeance, Conviction/Blessing of Freedom, Ardent Defender; Healing Focus, Fade, Pain
+  Suppression/Celestial Orbs. Incanters' Cadence went to the Mage. The holy staff's three rows sit on both trees.
+- **Weapon skills** (anyone, Strength's Weapon Forms): 24 perks past the Weapon Forms, a pair for each RPG Series weapon
+  skill every melee weapon carries (Swift Strikes, Flurry, Whirlwind, Ground Slam, Thrust, Impale, Swipe, Fan of Knives,
+  Smash, Cleave) and for the bow and the crossbow; each pair is one or the other until a respec. Impale's Pin Down nails a
+  foe to a wall behind it; Expanded Fan lets a fan take a fourth of your own knives; Evasive Swipe is only the swipe's
+  first moment.
+- New status effects (`SpellUpgradeEffects`): Phase Shift (no blow lands for 0.6 s after a dodge), arcane and blizzard
+  slows, Arcane Exposure, scorched and Winter's Chill (Spell Power vulnerabilities), arcane and blazing speed, Nimble
+  Shield, Presence of Mind and Arctic Reflex (next arcane or frost spell casts at once), and the three wards; Hunter's
+  Rhythm and Supercharge (bow haste), Tactical Maneuver, Deflection, Fracture, Sidestep, Smoke Screen and Vitality (Spell
+  Engine evasion), Opportunist, Shadow's Edge, Fleet Footed, Cloak of Shadows (Spell Engine protection), Killing Spree,
+  Concussion Blow, Battle Shout, Recklessness, Juggernaut and Revenge. Other mods' attributes are looked up when the
+  effect lands.
+- **Party share**: class experience you earn is shared, at half, with party members within 200 blocks, in their own
+  class.
+- **Orb of Forgetting** (new item, 3% in dungeon, mineshaft, desert and jungle temple chests): use it to respec your
+  skills and trees, as at a trainer. Taught perks stay.
+- **Trainers teach upgrades**: once a court wizard's trial or a veteran guard's drill has no spell left to teach you,
+  it teaches the next spell upgrade on your trees you could take but for points, free and kept through a respec. A
+  drill no longer teaches the weapon perk whose twin you took.
+- **Sorcerers of fire and ice** get the Mage's fire and frost passives on their own tree after the Imbue, three
+  either/or pairs each, working off their own sorcery (sigils, wards, bursts and imbued blows), dodges and being hurt:
+  Scorching Flames or Hot Impact, Flame Trap or Blazing Speed, Eruption or Flame Ward; Winter's Chill or Frostbite,
+  Frost Trap or Arctic Reflex (the next ice sigil free), Cold Snap (sigil and Imbue waits end) or Frost Ward. Each is
+  locked to its element. Scorch and chill stacks make a Sorcerer's own fire and ice bite harder.
+- The class tab names what a node needs, and no longer draws a tie further than three rows.
+- Built and checked against Spell Engine's fields; not played.
+
+## 0.15.57 (2026-12-02): The Brute's class damage counts axes too (#2569)
+
+- A Brute's trained-weapon damage bonus (+40%, and its weapon training) now counts every axe of the axe family as well as bludgeons: war axes, hatchets, battleaxes, raiding axes and Tinkers axes. Andy: "yes it should apply to axes". The class page reads "Bludgeons and axes".
+- Built; not played.
+
+## 0.15.58 (2026-12-02): RPG classes, patch 2 - sign depth, hunter lodges, glyph stones, graves (#2573)
+
+- **Strong forms** (W1): hold a sign's key instead of tapping it (told apart as it's let go, as the class key's tap and hold are). Shove: a ring of force all round you. Flame: a held stream of fire for up to 3 seconds; it is a held working, so a hard blow may break it. Ward: a living ward that heals you a little each time it soaks a blow. Glyph: a wide circle that slows every foe inside for 8 seconds. Charm: the creature you look at fights for you for 10 seconds (the way a broken will does); the cursed, bosses, workers and anyone's pet can't be turned, and a Wits save may turn it away. Each is its own Ranger tree perk after its sign, with a longer wait and more wind than the tap.
+- **Upgrades** (W2), pick-one Ranger tree perks that change the tap and the strong form alike: Shove chills (slow and a little frost) or stuns (a short hold a Grit save may shrug off); Flame softens armour (10% a stack, up to 3, for 6 seconds) or leaps to other burning foes within 4 blocks; Ward bursts outward when soaked through or throws back whoever strikes it; the Glyph holds twice as long; the Charm spreads to one more creature near the first.
+- Every strong form and upgrade is sign work: it needs Mage or Warlock as one of your classes, like the signs (Andy's ruling), and shows locked on the tree without it.
+- **Hunter lodges** (W8): Glassmere (signs: a sign cuts the other signs' waits in half), Redthorn (bleeding cuts: a blow on a foe under a bad effect bleeds it), Ironbarrow (heavy armour: harm taken makes the next harm within 3 seconds 15% less) and Greyfell (balance: for 8 seconds after a sign, blows carry 1.5 more magic harm). A hunter joins one by reading its manual (found in hunters' graves and lost lodges); it is for the life (a new life forgets it), only one, and only on the Hunter's road. Each lodge has a set in three grades: journeyman, adept and master. Glassmere's cloth and Redthorn's leathers are light: journeyman in the crafting grid (wool and lapis; leather and red dye), raised at a tailor (piece in hand, lapis, amethyst, rabbit hide or armadillo scutes in the other, and a fee in silver). Greyfell's mail (medium) and Ironbarrow's plate (heavy): journeyman forged on the Smithing Anvil from iron and steel, raised there by sneak-using it with steel or silver steel ingots in the off hand. Only one of the lodge can raise its armour past journeyman. The full master set worn by one of the lodge gives the lodge's gift.
+- **Medallions** (W9): one per lodge, found now and then in a lost lodge's chests, worn at the neck (the amulet slot, as the holy symbol is). With the master set on it strengthens the gift: waits cut to a quarter, 5-second bleeds, 25% less harm, 2.5 magic harm.
+- **Glyph stones** (W10): a new stone for Powers' gem sockets. Carve a cut gem at a jeweller's bench or the lapidary wheel with a sign's token in the off hand (feather, blaze powder, gold nugget, slime ball, glow berries). Two of one sign make a deep glyph stone in the grid. They set at a Smithing Anvil like gems, but only into a hunter's sword, lodge armour or the hunter's coat (adept lodge pieces have one socket, master two, the coat one, a forged piece its grade's). Each gives its sign a share: a wider shove, more flame crits, a stronger ward, a longer glyph, a longer charm (armour at half a sword's, at most 75% a sign).
+- **Hunters' graves and lost lodges** (W12): a grave mound with a marker beside a road, and a ruined lodge hall in the wild, rising near players as Hunter's Road's places do. Their chests hold a lodge's journeyman piece, a lodge manual, glyph stones, silver steel, now and then a hunter's coat, a named hunter's blade or (in a lost lodge) its medallion.
+- **Mutations** (W13): each mutation step the hunter's body has crossed adds 5% to sign strength.
+- Placeholder art for the lodge armour (icons and worn layers), manuals, medallions and glyph stones from tools/gen_hunter_lodges.py; the rpg-classes-models pass replaces it. Lang part rpg-classes-2, story hints 347-349.
+- Built; not played.
+
+## 0.15.59 (2026-12-02): RPG classes 4: the Monk's Way of Force, fighting knuckles and the light fighter's garb (#2574)
+
+- **Way of Force** (`WayOfForce`, `trees/MonkTree`): a third choice at the Monk's level 10 crossroads, beside Open Hand and Iron Body (Andy: the Forcemaster "should extend out of monk"). Taking it shuts the other two, as they shut each other.
+- **Force**: a gauge of its own beside ki. +8% for each fist blow that lands (a blow the hurt time turns away gives nothing), +15% for each hit of Rushing Fists or the Force Sphere; it ebbs 10% a second after 8 seconds out of a fight. While it is full, every fist blow adds a quarter of itself as indirect magic. Drawn as a thin pale-gold bar by the hotbar (`client/WayOfForceClient`), on the right unless a second class (Brute's rage, a Sorcerer's or blood mage's reserve) has that side, then on the left; it glints when full and its frame turns grey in Stone Fists.
+- **Skills on the Spell Engine skill bar** (`ForceSkills`, own spell source as the Brute's skills; shown only with bare fists or knuckles in hand, and never blocked by the engine's weapon or free-hand checks):
+  - **Stone Fists** (11): 10 s, fists +20% harder and a 20% chance per blow to stun (HeldFast, Grit save). Stunning Blow still works beside it. 30 s wait.
+  - **Rushing Fists** (12): dash 6 blocks along the look, punching every foe in the path once with a fist blow; walls stop it. 8 s wait.
+  - **Great Palm** (18): press to gather (up to 2 s), press again to strike the foe within 4 blocks for 50-100% of a fist blow by the gathering, x(1 + 2·force); spends all force and winds you (Powers' feathers, 3). At full force it breaks a boss's posture at once, as Perfect Form does. Fades if held 5 s more. 12 s wait.
+  - **Binding Light** (14): for 20% force, a mote of light (Fx, not an item) flies to the foe you look at (16 blocks) and sticks for 10 s, stacking to 3: each stack burns 0.5 a second and takes 10% off the foe's blows. 6 s wait.
+  - **Force Sphere** (22, after Great Palm): press to gather (up to 3 s), press again to loose a beam 24 blocks along the look through every foe, up to 3x a fist blow by the gathering (Kingdoms' Fx beam). Held half a second past full it overloads: the beam goes off by itself and burns you for a quarter of its harm. 20 s wait.
+- **Hundred Fists** (16, after Flurry of Blows): keep the class key held as a flurry ends and quick punches (40% of a fist blow) land on the foe in front about every 3 ticks, draining 4% force each, until force runs out or the key is let go.
+- **Fighting knuckles** (`Knuckles`): wooden, stone, iron, steel and netherite, swung with Better Combat's fist moves. Wood and stone at a crafting table (planks or stone and string); iron and steel only on the Smithing Anvil (Fighting Knuckles blueprint, 2 ingots); netherite from steel at a smithing table. A Monk counts them as bare hands (fist harm and speed, Stunning Blow, Flurry, Deflect, the Way of Force), but not for Catch an Arrow: the hand is shut on the bar. Jung's boxer gear still counts as before.
+- **The light fighter's garb** (`FightersGarb`): three sets of four, about leather's armour, sewn from string, leather and wool: fighter's wraps, the wanderer's robe (cowl, robe, trousers, sandals) and the sashed jacket (headband, jacket, trousers, shoes). Light armour, never heavy, so a Monk keeps their fist harm in them. New grid recipes checked against every recipe in the pack's jars: no clashes.
+- Knuckles and garb are in the Monk's class tag (JEI "monk"). Three new hints.
+- **The Brute's skills with an axe in hand**: the bar a form weapon is given (`SpellContainerSourceMixin`) now also comes for a Brute's skills alone, and takes them (`brute_*` in `#jaymoskingdoms:weapon_forms`); before, a Brute's skills never showed with a plain or raiding axe in hand.
+- Knuckle, garb, worn-layer and skill pictures are placeholders from `tools/gen_force_art.py`, until the models pass draws them.
+- Built; not played.

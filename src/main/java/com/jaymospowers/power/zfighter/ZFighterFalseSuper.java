@@ -1,8 +1,8 @@
 package com.jaymospowers.power.zfighter;
 
-import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.Fate;
+import com.jaymospowers.core.fx.MagicFx;
 import com.mojang.serialization.Codec;
 import java.util.HashMap;
 import java.util.Map;
@@ -171,6 +171,7 @@ public final class ZFighterFalseSuper {
 		ZFighterPower.refresh(player, live);
 		ServerLevel level = player.level();
 		Vec3 c = player.position();
+		MagicFx.spectacle("B3", level, c, "suzuki01/aura", 0.27F, 30); // B3
 		MagicFx.burst(level, c.x, c.y + 1.0, c.z, ZFighterForms.color(ZFighterForms.FALSE_SUPER), 2.0F, 50, 0.9, 1.0, 0.9);
 		level.sendParticles(MagicFx.CRACKLE, true, false, c.x, c.y + 1.0, c.z, 30, 0.6, 0.9, 0.6, 0.3);
 		level.playSound(null, c.x, c.y, c.z, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.PLAYERS, 0.8F, 1.6F);

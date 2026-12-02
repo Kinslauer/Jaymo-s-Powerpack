@@ -1,5 +1,6 @@
 package com.jaymoskingdoms.storm;
 
+import com.jaymoskingdoms.Fx;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -95,6 +96,7 @@ public final class StormSpellHooks {
 			if (args.action() == SpellCast.Action.RELEASE && args.caster().level() instanceof ServerLevel level
 				&& StormSpells.is(idOf(args.spell()), StormSpells.LIGHTNING_NOVA)) {
 				LivingEntity caster = args.caster();
+				Fx.spectacle("D1", level, caster.position(), "nextsoft01/magicthunder", 0.32F, 22); // D1
 				StormFx.flash(level, caster.position().add(0.0, caster.getBbHeight() * 0.55, 0.0), 1.3F);
 				StormFx.ring(level, caster.position().add(0.0, 0.15, 0.0), args.spell().value().range);
 			}
@@ -196,6 +198,7 @@ public final class StormSpellHooks {
 		}
 		// it stops a little over its mark: the strike lands on the ground
 		StormFx.strike(level, landing.subtract(0.0, 0.3, 0.0), SKY_STRIKE_HEIGHT);
+		Fx.spectacle("D1", level, landing, "nextsoft01/magicthunder", 0.4F, 22); // D1
 		StormFx.impact(level, landing, 1.6F, 5);
 		StormPerks.onFallFinished(spell, projectile, landing);
 	}

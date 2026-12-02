@@ -1123,6 +1123,8 @@ public final class Bearers {
 			}
 			kin.sort((a, b) -> Double.compare(a.distanceToSqr(Vec3.atCenterOf(head)), b.distanceToSqr(Vec3.atCenterOf(head))));
 			for (Villager v : partners) {
+				// a widow or widower cuts their hair short for the burial (Andy's hair salon pick D3)
+				HairGrowth.mourn(level, v);
 				if (called.size() < most) {
 					called.add(mourner(v, head, dead.name(), Grief.PARTNER, called.size(), now));
 				}

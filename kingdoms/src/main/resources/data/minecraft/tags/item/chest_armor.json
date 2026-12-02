@@ -24,6 +24,21 @@
     {
       "id": "jaymoskingdoms:stormweave_robe_chest",
       "required": false
-    }
+    },
+    "jaymoskingdoms:glassmere_journeyman_robe",
+    "jaymoskingdoms:glassmere_adept_robe",
+    "jaymoskingdoms:glassmere_master_robe",
+    "jaymoskingdoms:redthorn_journeyman_jerkin",
+    "jaymoskingdoms:redthorn_adept_jerkin",
+    "jaymoskingdoms:redthorn_master_jerkin",
+    "jaymoskingdoms:ironbarrow_journeyman_cuirass",
+    "jaymoskingdoms:ironbarrow_adept_cuirass",
+    "jaymoskingdoms:ironbarrow_master_cuirass",
+    "jaymoskingdoms:greyfell_journeyman_hauberk",
+    "jaymoskingdoms:greyfell_adept_hauberk",
+    "jaymoskingdoms:greyfell_master_hauberk",
+    "jaymoskingdoms:chest_wraps",
+    "jaymoskingdoms:wanderers_robe",
+    "jaymoskingdoms:sashed_jacket"
   ]
 }

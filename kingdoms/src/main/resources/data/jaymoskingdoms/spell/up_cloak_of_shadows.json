@@ -1,0 +1,24 @@
+{
+  "school": "spell_power:physical_melee",
+  "range": 0.0,
+  "tier": 1,
+  "type": "MODIFIER",
+  "modifiers": [
+    {
+      "spell_pattern": "rogues:shadow_step",
+      "mutate_impacts": "APPEND",
+      "impacts": [
+        {
+          "action": {
+            "type": "STATUS_EFFECT",
+            "status_effect": {
+              "effect_id": "jaymoskingdoms:cloak_of_shadows",
+              "duration": 5.0
+            },
+            "apply_to_caster": true
+          }
+        }
+      ]
+    }
+  ]
+}

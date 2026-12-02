@@ -23,5 +23,7 @@ public final class TreeLayout {
 		ClericTree.build();
 		DruidTree.build();
 		WarlockTree.build();
+		// the spell upgrades, below each class's own nodes
+		SpellUpgradeNodes.build();
 	}
 }

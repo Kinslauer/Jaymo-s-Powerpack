@@ -1,6 +1,5 @@
 package com.jaymospowers.power.zfighter;
 
-import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.core.BladeBlood;
 import com.jaymospowers.core.GroundCracks;
 import com.jaymospowers.core.Powers;
@@ -8,6 +7,7 @@ import com.jaymospowers.core.Shakes;
 import com.jaymospowers.core.UltimateFilm;
 import com.jaymospowers.core.finisher.Finishers;
 import com.jaymospowers.core.finisher.Finishers.Kind;
+import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.core.wounds.BodyPart;
 import com.jaymospowers.core.wounds.Wounds;
 import java.util.ArrayList;
@@ -291,7 +291,7 @@ public final class ZFighterExecutions {
 			case Z_NOVA -> {
 				level.playSound(null, x, y, z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 1.0F, 1.5F);
 				level.playSound(null, x, y, z, SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 1.2F, 0.6F);
-				MagicFx.blast(level, x, y, z, MagicFx.FLASH_RADIUS, color);
+				MagicFx.spectacle("B4", level, middle, "pierre01/phantasmmeteor_single", 0.12F, color, 32, MagicFx.BLAST, Vec3.ZERO, MagicFx.FLASH_RADIUS); // B4
 				level.sendParticles(MagicFx.LIGHT, x, y, z, 40, 0.3, 0.5, 0.3, 0.15);
 				level.sendParticles(ParticleTypes.WHITE_ASH, x, y, z, 60, 0.4, 0.4, 0.4, 0.05);
 				level.sendParticles(ParticleTypes.LARGE_SMOKE, x, y, z, 12, 0.3, 0.3, 0.3, 0.02);
@@ -420,7 +420,7 @@ public final class ZFighterExecutions {
 
 	/** A flash of his ki where it lands. */
 	private static void flare(ServerLevel level, Vec3 at, int color) {
-		MagicFx.blast(level, at.x, at.y, at.z, MagicFx.FLASH_RADIUS, color);
+		MagicFx.spectacle("B7", level, at, "magicalxspiral/impact", 0.65F, color, 18, MagicFx.BLAST, Vec3.ZERO, MagicFx.FLASH_RADIUS); // B7
 		level.sendParticles(MagicFx.wisp(color, 2.0F), at.x, at.y, at.z, 16, 0.4, 0.3, 0.4, 0.0);
 	}
 

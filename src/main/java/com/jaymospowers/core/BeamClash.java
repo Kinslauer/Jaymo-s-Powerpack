@@ -1,7 +1,7 @@
 package com.jaymospowers.core;
 
-import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.core.fx.MagicFx;
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -635,6 +635,7 @@ public final class BeamClash {
 		root(s.user, true);
 		root(t.user, true);
 		Vec3 k = clash.knot;
+		MagicFx.spectacle("B6", level, k, "andrewfm01/electric_dust", 0.23F, 22); // B6
 		level.playSound(null, k.x, k.y, k.z, SoundEvents.WIND_CHARGE_BURST.value(), SoundSource.PLAYERS, 1.2F, 0.6F);
 		level.playSound(null, k.x, k.y, k.z, SoundEvents.WARDEN_SONIC_CHARGE, SoundSource.PLAYERS, 0.8F, 1.6F);
 		level.sendParticles(ParticleTypes.GUST_EMITTER_SMALL, k.x, k.y, k.z, 1, 0.0, 0.0, 0.0, 0.0);
@@ -924,6 +925,8 @@ public final class BeamClash {
 			level.playSound(null, at.x, at.y, at.z, SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 1.3F, 0.7F);
 			screen(loser, 0xFFB060);
 		} else if (win.kind == KIND_KI) {
+			Vec3 finalReach = at.subtract(winner.getEyePosition()).normalize();
+			MagicFx.spectacle("B1", level, at.subtract(finalReach), "andrewfm01/blue_laser", 0.035F, 10, finalReach); // B1
 			// the ki rolls over them and bursts: burned and set alight
 			loser.hurtServer(level, hit(winner), KI_OVERWHELM_DAMAGE);
 			loser.igniteForTicks(KI_BURN_TICKS);
@@ -991,6 +994,7 @@ public final class BeamClash {
 		level.sendParticles(ParticleTypes.CLOUD, k.x, k.y, k.z, 80, 1.2, 1.2, 1.2, 0.35);
 		level.sendParticles(ParticleTypes.LARGE_SMOKE, k.x, k.y, k.z, 60, 1.0, 1.0, 1.0, 0.25);
 		level.sendParticles(MagicFx.CRACKLE, k.x, k.y, k.z, 40, 0.6, 0.6, 0.6, 0.6);
+		MagicFx.spectacle("B6", level, k, "andrewfm01/hit_eff", 0.25F, 20); // B6
 		level.playSound(null, k.x, k.y, k.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 2.0F, 0.7F);
 		level.playSound(null, k.x, k.y, k.z, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), SoundSource.PLAYERS, 2.0F, 0.5F);
 		if (smoky(clash.a.kind) || smoky(clash.b.kind)) {

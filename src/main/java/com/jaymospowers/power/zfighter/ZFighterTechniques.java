@@ -142,7 +142,7 @@ final class ZFighterTechniques {
 				mob.getNavigation().stop();
 			}
 		}
-		MagicFx.blast(level, eye.x, eye.y, eye.z, MagicFx.FLASH_RADIUS, 0xFFFFFF);
+		MagicFx.spectacle("B5", level, eye, "nextsoft01/magiclight", 0.8F, 0xFFFFFF, 18, MagicFx.BLAST, Vec3.ZERO, MagicFx.FLASH_RADIUS); // B5
 		level.sendParticles(MagicFx.LIGHT, true, false, eye.x, eye.y, eye.z, 40, 0.3, 0.3, 0.3, 0.5);
 		level.playSound(null, eye.x, eye.y, eye.z, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.2F, 2.0F);
 		level.playSound(null, eye.x, eye.y, eye.z, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.0F, 1.6F);

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "W": "#minecraft:wool",
+    "L": "minecraft:lapis_lazuli"
+  },
+  "pattern": [
+    "W W",
+    "WLW",
+    "WWW"
+  ],
+  "result": {
+    "id": "jaymoskingdoms:glassmere_journeyman_robe"
+  }
+}

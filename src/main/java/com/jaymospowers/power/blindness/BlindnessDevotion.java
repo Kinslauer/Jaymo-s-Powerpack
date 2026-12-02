@@ -1,5 +1,6 @@
 package com.jaymospowers.power.blindness;
 
+import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.power.resonance.ResonancePower;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.Powers;
@@ -186,6 +187,7 @@ public final class BlindnessDevotion {
 		player.hurtServer(level, player.damageSources().generic(), Math.min(CARVE_DAMAGE, player.getHealth() - 1.0F));
 		player.getItemInHand(hand).hurtAndBreak(1, player, hand);
 		Blind.takeEye(player, Blind.BOTH);
+		MagicFx.spectacle("A15", level, player.position(), "pierre02/benediction", 0.085F, 36); // A15
 		return true;
 	}
 }

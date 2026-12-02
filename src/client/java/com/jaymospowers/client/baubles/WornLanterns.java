@@ -67,7 +67,9 @@ import org.jspecify.annotations.Nullable;
  * NPCs wear theirs the same way (Andy, 2026-11-27, pointing at Traveler's Lantern: "npcs and players should have this
  * animation when a lantern is equipped"). An NPC on a humanoid body (MCA villagers and the folk, guards, zombies and the
  * like) with a lantern in its off hand, which is where {@code NightLights} puts the light it carries at night, has it
- * hung at the off-hand hip on the same spring instead of in the hand ({@link #extractNpc}); the hand is drawn empty.
+ * hung at the off-hand hip on the same spring instead of in the hand ({@link #extractNpc}); the hand is drawn empty. An NPC
+ * with a coin purse at its hip ({@link Baubles#NPC_HIP}: Jaymo's Kingdoms' villagers) wears it where a player's belt purse
+ * hangs.
  * <p>
  * A hip lantern gives a quiet clink as the leg knocks it on the stride ({@link #clinks}).
  */
@@ -199,11 +201,24 @@ public final class WornLanterns {
 			return;
 		}
 		BlockState hip = npcHip(entity);
-		if (hip == null || state.isVisuallySwimming || state.isFallFlying) {
+		// a coin purse at the hip (Jaymo's Kingdoms hangs the one from its pockets there: Baubles.NPC_HIP), drawn as a player's is
+		ItemStackRenderState purse = null;
+		ItemStack hipItem = Baubles.npcHip(entity);
+		if (hip == null && !hipItem.isEmpty() && Baubles.hipItem(hipItem) && !entity.isSleeping()) {
+			purse = new ItemStackRenderState();
+			Minecraft.getInstance().getItemModelResolver().updateForLiving(purse, hipItem, ItemDisplayContext.FIXED, entity);
+			if (purse.isEmpty()) {
+				purse = null;
+			}
+		}
+		if (hip == null && purse == null || state.isVisuallySwimming || state.isFallFlying) {
 			state.setData(KEY, null);
 			return;
 		}
-		state.setData(KEY, worn(entity, state, partialTicks, hip, null, null, false));
+		state.setData(KEY, worn(entity, state, partialTicks, hip, purse, null, false));
+		if (hip == null) {
+			return;
+		}
 		// the off hand's side, now empty
 		if (entity.getMainArm() == HumanoidArm.RIGHT) {
 			state.leftHandItemState.clear();

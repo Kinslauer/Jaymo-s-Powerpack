@@ -1,6 +1,8 @@
 {
   "tooltip.jaymospowers.sockets.count": "Gem sockets: %s of %s set",
   "tooltip.jaymospowers.sockets.gem": "◆ %1$s %2$s (%3$s)",
+  "tooltip.jaymospowers.sockets.stone": "◆ %s",
+  "tooltip.jaymospowers.sockets.stone_dormant": "◆ %s (dormant: too few sockets for its grade)",
   "tooltip.jaymospowers.sockets.empty": "◇ Empty socket",
   "tooltip.jaymospowers.sockets.dormant": "◆ %1$s %2$s (dormant: too few sockets for its grade)",
   "tooltip.jaymospowers.sockets.hint": "Sneak-use a Smithing Anvil with a cut gem in your off hand",

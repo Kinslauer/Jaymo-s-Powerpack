@@ -3756,6 +3756,8 @@ public final class LifeStory {
 		Heritage.clear(p);
 		// (a life's mutations are forgotten with the rest: Hunter's Road, mutagens)
 		Mutagens.clear(p);
+		// (and the hunter's lodge, kept for that life only)
+		p.removeAttached(HunterLodges.LODGE);
 	}
 
 	/**

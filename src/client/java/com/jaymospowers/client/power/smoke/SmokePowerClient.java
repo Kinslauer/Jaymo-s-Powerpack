@@ -44,7 +44,10 @@ public final class SmokePowerClient implements PowerClient {
 		PowerClients.register(SmokePower.ID, INSTANCE);
 		SmokeFieldClient.init();
 		SmokeJetClient.init();
+		SmokeCoilClient.init();
+		SmokeParticlePush.init();
 		SmokeSteam.register();
+		SmokeWisp.register();
 		ClientTickEvents.END_CLIENT_TICK.register(SmokeFlightPose::tick);
 	}
 
@@ -52,6 +55,17 @@ public final class SmokePowerClient implements PowerClient {
 	public static void extract(Avatar entity, AvatarRenderState state, float partialTicks) {
 		SmokeFlightPose.extract(entity, state);
 		SmokeMovePose.extract(entity, state, partialTicks);
+		state.setData(DOUBLE, entity.hasAttached(com.jaymospowers.power.smoke.SmokeDouble.DOUBLE) ? Boolean.TRUE : null);
+	}
+
+	/** A Smoke Double (the mannequin a Smoke user leaves behind) is drawn in smoke grey. */
+	public static final net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey<Boolean> DOUBLE =
+		net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey.create(() -> "jaymospowers:smoke_double");
+	static final int DOUBLE_TINT = 0xFF9A9EA6;
+
+	/** The model tint for {@code state}: smoke grey for a Smoke Double. */
+	public static int tint(net.minecraft.client.renderer.entity.state.LivingEntityRenderState state, int tint) {
+		return state.getData(DOUBLE) != null ? DOUBLE_TINT : tint;
 	}
 
 	@Override

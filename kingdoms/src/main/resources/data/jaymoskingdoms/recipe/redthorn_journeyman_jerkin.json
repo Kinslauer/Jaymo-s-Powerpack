@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "H": "minecraft:leather",
+    "R": "minecraft:red_dye"
+  },
+  "pattern": [
+    "H H",
+    "HRH",
+    "HHH"
+  ],
+  "result": {
+    "id": "jaymoskingdoms:redthorn_journeyman_jerkin"
+  }
+}

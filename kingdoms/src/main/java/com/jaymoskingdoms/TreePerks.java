@@ -13,6 +13,7 @@ public final class TreePerks {
 
 	static void register() {
 		Sigils.register();
+		SorcererElements.register();
 		ClassForks.register();
 		Workshop.register();
 		TinkerPerks.register();
@@ -28,7 +29,10 @@ public final class TreePerks {
 		WarExtras.register();
 		FaithExtras.register();
 		ArcaneExtras.register();
+		HolyUpgrades.register();
 		HunterWays.register();
+		WayOfForce.register();
+		ForceSkills.register();
 	}
 
 	/** What the trees' perks do to a blow on {@code target}: after the class perks, before the heritages. */
@@ -40,7 +44,10 @@ public final class TreePerks {
 		dealt = OathGifts.dealt(target, source, KiArts.dealt(target, source, Fury.dealt(target, source, Discipline.dealt(target, source, dealt))));
 		dealt = PactArts.dealt(target, source, WildShapes.dealt(target, source, Litany.dealt(target, source, dealt)));
 		dealt = ArcaneExtras.dealt(target, source, FaithExtras.dealt(target, source, RogueExtras.dealt(target, source, dealt)));
+		// (class trees: Protective Banner, Serenity, Pain Suppression)
+		dealt = HolyUpgrades.dealt(target, source, dealt);
 		dealt = HunterWays.dealt(target, source, dealt);
+		dealt = WayOfForce.dealt(target, source, dealt);
 		return com.jaymoskingdoms.equestrian.Horsemanship.dealt(target, source, dealt);
 	}
 }

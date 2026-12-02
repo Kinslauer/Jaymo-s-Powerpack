@@ -22,6 +22,9 @@ OURS = os.path.join(RES, "assets", "jaymoskingdoms", "items")
 CASTERS = os.path.join(ROOT, "src", "main", "java", "com", "jaymoskingdoms", "ClassCasters.java")
 
 PIECES = ("helmet", "chestplate", "leggings", "boots")
+# the Hunter's lodges' pieces (LodgeArmour.PIECES)
+LODGE_PIECES = {"glassmere": ("hood", "robe", "breeches", "shoes"), "redthorn": ("cap", "jerkin", "leggings", "boots"),
+                "ironbarrow": ("helm", "cuirass", "greaves", "sabatons"), "greyfell": ("coif", "hauberk", "chausses", "boots")}
 TIERS = ("wooden", "stone", "iron", "golden", "diamond", "netherite")
 
 
@@ -98,7 +101,12 @@ CLASSES = {
                *[f"archers:{t}" for t in ("composite_longbow", "crystal_longbow", "crystal_shortbow", "mechanic_shortbow", "royal_longbow",
                                           "netherite_longbow", "netherite_shortbow", "aether_longbow")],
                *rpg_armour("archers", "archer_armor"), *rpg_armour("archers", "ranger_armor"), *rpg_armour("archers", "netherite_ranger_armor"),
-               *set_of("ranger"), *set_of("ranger_steel")],
+               *set_of("ranger"), *set_of("ranger_steel"),
+               # the Hunter's lodges: their armour in three grades, manuals and medallions, and the glyph stones
+               *[f"jaymoskingdoms:{lodge}_{grade}_{p}" for lodge, pieces in LODGE_PIECES.items() for grade in ("journeyman", "adept", "master")
+                 for p in pieces],
+               *[f"jaymoskingdoms:{lodge}_{what}" for lodge in LODGE_PIECES for what in ("lodge_manual", "medallion")],
+               *[f"jaymoskingdoms:{deep}glyph_stone_{sign}" for deep in ("", "deep_") for sign in ("shove", "flame", "ward", "glyph", "charm")]],
     # the horse's tack, lances, the spear school
     "rider": ["minecraft:saddle", "jaymoskingdoms:bridle", "jaymoskingdoms:war_saddle", "jaymoskingdoms:racing_saddle",
               "jaymoskingdoms:chain_barding", "jaymoskingdoms:plate_barding", "jaymoskingdoms:horse_blanket", "jaymoskingdoms:horseshoes",
@@ -127,10 +135,15 @@ CLASSES = {
                                         "staff_netherite_frost", "aether_wizard_staff")],
              *rpg_armour("wizards", "wizard_robe"),
              *[x for k in ("arcane", "fire", "frost") for x in rpg_armour("wizards", f"{k}_robe") + rpg_armour("wizards", f"netherite_{k}_robe")]],
-    # a boxer's fist gear
+    # a boxer's fist gear, the fighting knuckles and the light fighter's garb
     "monk": ["#jaymospowers:boxing_gear", "jaymospowers:hand_wraps", "jaymospowers:leather_cestus", "jaymospowers:iron_cestus",
              "jaymospowers:steel_cestus", "jaymospowers:leather_bracers", "jaymospowers:iron_bracers", "jaymospowers:steel_bracers",
-             "jaymospowers:iron_knuckles"],
+             "jaymospowers:iron_knuckles",
+             # the fighting knuckles and the light fighter's garb (FightersGarb)
+             *[f"jaymoskingdoms:{t}_knuckles" for t in ("wooden", "stone", "iron", "steel", "netherite")],
+             *[f"jaymoskingdoms:{p}" for p in ("brow_wrap", "chest_wraps", "shin_wraps", "foot_wraps", "wanderers_cowl", "wanderers_robe",
+                                               "wanderers_trousers", "wanderers_sandals", "sparring_headband", "sashed_jacket",
+                                               "sashed_trousers", "sparring_shoes")]],
     # the stations they infuse at, the gadgets they learn (Tinkerers.GADGETS) and the ones that mimic powers (tinker/Mimic)
     "tinkerer": [*[f"jaymospowers:{s}" for s in ("tool_station", "tool_forge", "part_builder", "crafting_station", "rig_forge", "star_forge")],
                  *[f"jaymoskingdoms:{g}" for g in ("immovable_rod", "climbing_rope", "endless_jug", "floating_light", "smoke_bottle",

@@ -3,6 +3,7 @@ package com.jaymospowers.power.smoke;
 import com.jaymospowers.core.AbilityPower;
 import com.jaymospowers.core.Fate;
 import com.jaymospowers.core.Loaded;
+import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.power.wind.WindWeather;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
@@ -332,6 +333,7 @@ final class SmokeCloudshaper {
 		}
 		RAINS.add(new Rain(level, player.getUUID(), ground, top, level.getGameTime() + RAIN_TICKS, soot));
 		Vec3 cloud = new Vec3(ground.getX() + 0.5, top, ground.getZ() + 0.5);
+		MagicFx.spectacle("A7", level, cloud, "pierre02/cosmicmist", 0.22F, 36); // A7
 		if (soot) {
 			SmokeField.puff(level, cloud, 30.0F, player);
 		} else {

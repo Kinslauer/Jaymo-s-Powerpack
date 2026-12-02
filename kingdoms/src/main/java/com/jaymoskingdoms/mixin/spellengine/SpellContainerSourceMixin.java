@@ -1,6 +1,9 @@
 package com.jaymoskingdoms.mixin.spellengine;
 
+import com.jaymoskingdoms.BruteSkills;
+import com.jaymoskingdoms.ForceSkills;
 import com.jaymoskingdoms.forms.FormSkills;
+import com.jaymoskingdoms.forms.Forms;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import java.util.List;
@@ -30,6 +33,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * The lightning tome in the main hand takes the storm spells its holder has learned ({@code #jaymoskingdoms:lightning_tome}:
  * Chain Lightning, the Nova, the Strike, the Thunderstorm, the Elemental), so they sit on the skill bar with the tome as with a
  * staff. The tome's own clicks stay its own. Checked before the forms, which a tome doesn't have.
+ * The same for a Monk's Way of Force skills ({@link ForceSkills}) with the fists free or in knuckles, and a Brute's skills
+ * ({@link BruteSkills}) with a form weapon (an axe) in hand: both are in {@code #jaymoskingdoms:weapon_forms} too, or the
+ * container would turn them away.
  * Runs on both sides, as Spell Engine does.
  */
 @Mixin(value = SpellContainerSource.class, remap = false)
@@ -47,7 +53,8 @@ abstract class SpellContainerSourceMixin {
 		if (player != null && (held == null || !held.isResolver()) && player.getMainHandItem().is(com.jaymoskingdoms.Tomes.TOMES.get("lightning"))) {
 			return new SpellContainer(SpellContainer.ContentType.TAG, LIGHTNING_TOME, "", "", 0, List.of(), 0);
 		}
-		if (player == null || held != null && held.isResolver() || FormSkills.spells(player).isEmpty()) {
+		if (player == null || held != null && held.isResolver() || FormSkills.spells(player).isEmpty() && ForceSkills.spells(player).isEmpty()
+			&& !(Forms.formWeapon(player.getMainHandItem()) && !BruteSkills.spells(player).isEmpty())) {
 			return held;
 		}
 		return new SpellContainer(SpellContainer.ContentType.TAG, FormSkills.TAG, "", "", 0, List.of(), 0);

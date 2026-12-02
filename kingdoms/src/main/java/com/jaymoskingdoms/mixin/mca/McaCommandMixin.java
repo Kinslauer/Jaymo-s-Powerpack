@@ -69,6 +69,12 @@ abstract class McaCommandMixin extends EntityCommandHandler<VillagerEntityMCA> {
 			cir.setReturnValue(true);
 			return;
 		}
+		// the hair basket by the tailor's chair: a rummage for a lock of someone's hair
+		if (command.equals(com.jaymoskingdoms.HairBasket.COMMAND)) {
+			com.jaymoskingdoms.HairBasket.rummage(player, this.entity);
+			cir.setReturnValue(true);
+			return;
+		}
 		// (0.7.69) a tailor's Costume Table, and a costume sewn to order
 		if (command.equals(com.jaymoskingdoms.TailorCostumes.TABLE_COMMAND)) {
 			com.jaymoskingdoms.TailorCostumes.sellTable(player, this.entity);

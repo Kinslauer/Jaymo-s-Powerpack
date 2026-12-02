@@ -1,0 +1,35 @@
+{
+  "school": "spell_power:fire",
+  "range": 0.0,
+  "tier": 1,
+  "type": "MODIFIER",
+  "modifiers": [
+    {
+      "spell_pattern": "wizards:fire_storm",
+      "mutate_impacts": "APPEND",
+      "impacts": [
+        {
+          "action": {
+            "type": "STATUS_EFFECT",
+            "status_effect": {
+              "effect_id": "minecraft:slowness",
+              "duration": 1.0
+            }
+          }
+        },
+        {
+          "action": {
+            "type": "VELOCITY",
+            "velocity": {
+              "push": {
+                "x": 0.0,
+                "y": 0.1,
+                "z": -0.35
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

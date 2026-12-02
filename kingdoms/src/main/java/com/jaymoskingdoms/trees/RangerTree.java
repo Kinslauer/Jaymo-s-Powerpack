@@ -7,6 +7,7 @@ import com.jaymoskingdoms.ClassTrees;
 import com.jaymoskingdoms.HunterAdrenaline;
 import com.jaymoskingdoms.HunterRolls;
 import com.jaymoskingdoms.HunterSigns;
+import com.jaymoskingdoms.HunterStrongSigns;
 import com.jaymoskingdoms.RogueExtras;
 import com.jaymoskingdoms.Skills.Perk;
 import com.jaymoskingdoms.forms.HunterCuts;
@@ -16,7 +17,8 @@ import java.util.Set;
 /**
  * The Ranger's tree: Archery, moved off Survival and the Ranger's alone now (the Bear Trap and the net are shared, see their
  * trees), and a crossroads of its own at 10: Hunter or Beast Master ({@link ClassForks}). Under the Hunter's road: the signs, the
- * cuts and trance, and the roll tricks ({@link com.jaymoskingdoms.HunterWays}).
+ * cuts and trance, and the roll tricks ({@link com.jaymoskingdoms.HunterWays}); below them the signs' strong forms (each
+ * after its sign) and their pick-one upgrades ({@link HunterStrongSigns}).
  */
 final class RangerTree {
 	private RangerTree() {
@@ -55,5 +57,18 @@ final class RangerTree {
 		ClassTrees.add(HunterRolls.GLYPH, Set.of(RANGER), 1, 1, 15, 10, 1, road, List.of(HunterRolls.FLAME, HunterRolls.FOOTWORK));
 		ClassTrees.add(HunterRolls.FLAME, Set.of(RANGER), 1, 1, 15, 10, 2, road, List.of(HunterRolls.GLYPH, HunterRolls.FOOTWORK));
 		ClassTrees.add(HunterRolls.FOOTWORK, Set.of(RANGER), 1, 1, 15, 10, 3, road, List.of(HunterRolls.GLYPH, HunterRolls.FLAME));
+		// RPG classes patch 2: each sign's strong form (its key held), under the row of signs and after its sign
+		for (int i = 0; i < HunterSigns.SIGNS.size(); i++) {
+			ClassTrees.add(HunterStrongSigns.STRONG.get(i), Set.of(RANGER), 1, 2, 14 + 2 * i, 11, i, List.of(HunterSigns.SIGNS.get(i)), List.of());
+		}
+		// and the upgrades: a pick of two for Shove, Flame and Ward (side by side, a crossroads), one rank for the Glyph and the Charm
+		ClassTrees.add(HunterStrongSigns.SHOVE_CHILL, Set.of(RANGER), 1, 2, 16, 12, 0, List.of(HunterSigns.SHOVE), List.of(HunterStrongSigns.SHOVE_STUN));
+		ClassTrees.add(HunterStrongSigns.SHOVE_STUN, Set.of(RANGER), 1, 2, 16, 12, 1, List.of(HunterSigns.SHOVE), List.of(HunterStrongSigns.SHOVE_CHILL));
+		ClassTrees.add(HunterStrongSigns.FLAME_SOFTEN, Set.of(RANGER), 1, 2, 18, 12, 2, List.of(HunterSigns.FLAME), List.of(HunterStrongSigns.FLAME_LEAP));
+		ClassTrees.add(HunterStrongSigns.FLAME_LEAP, Set.of(RANGER), 1, 2, 18, 12, 3, List.of(HunterSigns.FLAME), List.of(HunterStrongSigns.FLAME_SOFTEN));
+		ClassTrees.add(HunterStrongSigns.GLYPH_LONG, Set.of(RANGER), 1, 2, 20, 12, 4, List.of(HunterSigns.GLYPH), List.of());
+		ClassTrees.add(HunterStrongSigns.WARD_BURST, Set.of(RANGER), 1, 2, 20, 13, 1, List.of(HunterSigns.WARD), List.of(HunterStrongSigns.WARD_THROW));
+		ClassTrees.add(HunterStrongSigns.WARD_THROW, Set.of(RANGER), 1, 2, 20, 13, 2, List.of(HunterSigns.WARD), List.of(HunterStrongSigns.WARD_BURST));
+		ClassTrees.add(HunterStrongSigns.CHARM_SPREAD, Set.of(RANGER), 1, 2, 22, 13, 4, List.of(HunterSigns.CHARM), List.of());
 	}
 }

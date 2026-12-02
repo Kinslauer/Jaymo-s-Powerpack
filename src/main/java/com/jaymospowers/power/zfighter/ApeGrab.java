@@ -1,9 +1,9 @@
 package com.jaymospowers.power.zfighter;
 
-import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.GiantTrees;
 import com.jaymospowers.core.UltimateFilm;
+import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.power.xenoform.forms.TowerSlab;
 import io.netty.buffer.ByteBuf;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -299,6 +299,7 @@ public final class ApeGrab {
 		prey.needsSync = true;
 		prey.syncVelocity = true;
 		ape.setAttached(GRAB, new Grab(grab.start(), -1));
+		MagicFx.spectacle("B7", level, at, "pierre01/sonicboom", 0.09F + 0.02F * live.apeSize, 24); // B7
 		ZFighterSenses.impactFrame(level, at);
 		BlockPos under = BlockPos.containing(at.x, at.y - 0.5, at.z);
 		BlockState ground = level.getBlockState(under);
