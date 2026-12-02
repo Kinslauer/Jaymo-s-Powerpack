@@ -602,3 +602,6 @@ Andy: "any feature that requires another PR to work as intended should be held a
 - 2026-11-14 8:52 AM ET (QTE finishers thread), asked whether the action-bar move names on power finishers should go: "nothing labels them." Names removed (PR #1562).
 - 2026-11-14 8:54 AM ET (QTE finishers thread), on the rewritten "How a power ends a fight" paragraph: "lore looks good, merge". Paragraph approved, (new) mark removed; PR #1562 to merge.
 - 2026-11-14: Andy approved the Lore paragraph "The pits and the hold plans" (captured plans, both desert arenas; PR #1552).
+
+## 2026-12-02 (Long defence film thread: Mine-imator handoff)
+- Andy asked for a handoff of The Long Defence to have it hand-animated by Claude in Mine-imator (handoff doc: https://claude.ai/artifact/KHs6AM3zxoJ1LPCcpHn8Bi; kit in project files art-overhaul/long-defence/mineimator-kit/). On its open questions: this first one is a test, so mod armour models aren't needed now, but "we will need custom models for films in the future"; "the animator can take liberties" with length and timing; sound: "Lets see what the animator can do"; the Second Defence's morning closing: "not rn".
