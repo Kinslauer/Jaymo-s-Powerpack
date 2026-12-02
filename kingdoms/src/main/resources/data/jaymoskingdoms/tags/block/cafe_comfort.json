@@ -14,6 +14,50 @@
     {
       "id": "#minecraft:copper_lanterns",
       "required": false
+    },
+    {
+      "id": "hearthstead:rug_patterned",
+      "required": false
+    },
+    {
+      "id": "hearthstead:flower_vase",
+      "required": false
+    },
+    {
+      "id": "hearthstead:bouquet_vase",
+      "required": false
+    },
+    {
+      "id": "hearthstead:candelabra",
+      "required": false
+    },
+    {
+      "id": "hearthstead:chandelier",
+      "required": false
+    },
+    {
+      "id": "hearthstead:floor_lamp",
+      "required": false
+    },
+    {
+      "id": "hearthstead:grandfather_clock",
+      "required": false
+    },
+    {
+      "id": "hearthstead:potted_palm",
+      "required": false
+    },
+    {
+      "id": "hearthstead:tea_set",
+      "required": false
+    },
+    {
+      "id": "hearthstead:porcelain_tea_service",
+      "required": false
+    },
+    {
+      "id": "hearthstead:fireplace_mantel",
+      "required": false
     }
   ]
 }

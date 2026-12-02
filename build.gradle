@@ -426,6 +426,11 @@ def packMods = [
 	// own tags (PlacementReasons): none of their files are changed. 4.6 and 3.2, server-side worldgen.
 	[dep: "maven.modrinth:structures-mod:btERVCeW", cf: [1391238, 9589861]],
 	[dep: "maven.modrinth:structures-pluss:KpknLHI9", cf: [1437556, 9887373]],
+	// Hearthstead: Biome Villages (CobraCanaria8; all rights reserved, its page allows modpacks; linked, never edited).
+	// Twenty village styles with furnished, walkable interiors and about a hundred furniture blocks (Andy's picks,
+	// 2026-12-02). Set to add its villages beside ours, never replace them, and with its own village life off
+	// (Powers' HearthsteadPreset); Kingdoms places, settles and works them (HearthVillages). 1.29.0, client and server.
+	[dep: "curse.maven:hearthstead-biome-villages-1751072:9917945", cf: [1751072, 9917945]],
 	// Homesteads (all rights reserved; linked, never edited): lone farmsteads and hamlets out in the wilds, the
 	// countryside between our villages and towns. 3.0.0. Server-side worldgen.
 	[dep: "maven.modrinth:homesteads:xYCdL31w", cf: [1336255, 9234266]],

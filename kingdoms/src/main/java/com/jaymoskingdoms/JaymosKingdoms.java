@@ -53,6 +53,13 @@ public final class JaymosKingdoms implements ModInitializer {
 		LetterOfCredit.register();
 		Banks.register();
 		PlacementReasons.register();
+		EpicHuts.register();
+		// Hearthstead's villages and Epic towns' interiors (Andy's picks, 2026-12-02)
+		VillagePieces.register();
+		ReachCheck.register();
+		HearthFurniture.register();
+		HearthWork.register();
+		HearthDays.register();
 		StructuresModSites.register();
 		McaCompat.register();
 		// offline accounts sign in (EasyAuth, server only) before their character creation starts
