@@ -1,6 +1,7 @@
 package com.jaymoskingdoms.titans;
 
 import com.jaymoskingdoms.Fx;
+import com.jaymoskingdoms.bosses.StagedBoss;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -37,13 +38,15 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The storm shrine's altar (on the high peaks, {@code worldgen/structure/storm_shrine}): a storm sigil laid on it begins a
- * short rite, a ring of sparks drawing in and rising, and then the {@link StormTitan} wakes a few blocks off, facing whoever
- * laid it. One titan at a time near the altar, and the altar rests ten minutes between summonings. It can't be broken.
- * Ported from Celestial Ascent's {@code AltarBlock} by lonitys (GNU GPL v3; see {@code licenses/celestialascent/NOTICE});
- * its model is the source's whole altar, crystal and all, held still (the original floats and turns its crystal).
+ * A titan shrine's altar, one for each {@link Element} (the storm shrine on the high peaks, the frost shrine on the frozen
+ * peaks, the tide shrine's sea stack, the magma shrine in the Nether and the ashlands; {@code worldgen/structure/<element>_shrine}):
+ * its element's sigil laid on it begins a short rite, a ring of sparks in its colour drawing in and rising, and then its
+ * titan wakes a few blocks off, facing whoever laid it. One titan at a time near the altar, and the altar rests ten minutes
+ * between summonings. It can't be broken. Ported from Celestial Ascent's {@code AltarBlock} by lonitys (GNU GPL v3; see
+ * {@code licenses/celestialascent/NOTICE}); its model is the source's whole altar, crystal and all, held still (the
+ * original floats and turns its crystal).
  */
-public class StormAltarBlock extends BaseEntityBlock {
+public class TitanAltarBlock extends BaseEntityBlock {
 	public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
 	/** Ticks between summonings at one altar, and the rite's length. */
 	public static final int COOLDOWN_TICKS = 12000, RITE_TICKS = 60;
@@ -54,8 +57,12 @@ public class StormAltarBlock extends BaseEntityBlock {
 	private static final VoxelShape SHAPE = Shapes.or(Shapes.box(0, 0, 0, 1, 0.25, 1), Shapes.box(0.1875, 0.25, 0.1875, 0.8125, 0.75, 0.8125),
 		Shapes.box(0.0625, 0.75, 0.0625, 0.9375, 0.9375, 0.9375));
 
-	public StormAltarBlock(Block.Properties properties) {
+	/** Whose altar it is. */
+	public final Element element;
+
+	public TitanAltarBlock(Block.Properties properties, Element element) {
 		super(properties);
+		this.element = element;
 		this.registerDefaultState(this.defaultBlockState().setValue(FACING, Direction.NORTH));
 	}
 
@@ -97,15 +104,16 @@ public class StormAltarBlock extends BaseEntityBlock {
 	@Override
 	protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand,
 		BlockHitResult hit) {
-		if (!stack.is(Titans.STORM_SIGIL)) {
+		if (!stack.is(this.element.sigil())) {
 			return InteractionResult.TRY_WITH_EMPTY_HAND;
 		}
 		if (!(level instanceof ServerLevel server) || !(level.getBlockEntity(pos) instanceof Altar altar)) {
 			return InteractionResult.SUCCESS;
 		}
-		boolean present = !server.getEntities(Titans.STORM_TITAN, new AABB(pos).inflate(PRESENT_RANGE), e -> e.isAlive()).isEmpty();
+		boolean present = !server.getEntities(this.element.type(), new AABB(pos).inflate(PRESENT_RANGE), e -> e.isAlive()).isEmpty();
 		if (present || altar.rite > 0) {
-			player.sendOverlayMessage(Component.translatable("block.jaymoskingdoms.storm_altar.present").withColor(StormTitan.COLOR));
+			// (the storm altar's lines serve every altar)
+			player.sendOverlayMessage(Component.translatable("block.jaymoskingdoms.storm_altar.present").withColor(this.element.color));
 			return InteractionResult.CONSUME;
 		}
 		long wait = altar.lastSummon + COOLDOWN_TICKS - level.getGameTime();
@@ -122,7 +130,7 @@ public class StormAltarBlock extends BaseEntityBlock {
 		return InteractionResult.CONSUME;
 	}
 
-	/** The altar's memory: when it last summoned, and the rite under way. */
+	/** The altar's memory: when it last summoned, and the rite under way. Its titan is its block's {@link Element}. */
 	public static final class Altar extends BlockEntity {
 		long lastSummon;
 		int rite;
@@ -141,16 +149,21 @@ public class StormAltarBlock extends BaseEntityBlock {
 			level.playSound(null, this.worldPosition, SoundEvents.END_PORTAL_FRAME_FILL, SoundSource.BLOCKS, 2.0F, 0.6F);
 		}
 
+		Element element() {
+			return this.getBlockState().getBlock() instanceof TitanAltarBlock altar ? altar.element : Element.STORM;
+		}
+
 		void serverTick(ServerLevel level) {
 			if (this.rite <= 0) {
 				return;
 			}
+			int color = this.element().color;
 			int tick = RITE_TICKS - this.rite;
 			Vec3 c = Vec3.atCenterOf(this.worldPosition).add(0, 1.2, 0);
 			if (tick % 3 == 0) {
 				// a ring of sparks drawing in and rising over the altar
 				double r = 6 - tick / 12.0;
-				var spark = Fx.spark(StormTitan.COLOR, 1.4F);
+				var spark = Fx.spark(color, 1.4F);
 				for (int k = 0; k < 8; k++) {
 					double a = tick * 0.25 + k * Math.PI / 4;
 					level.sendParticles(spark, c.x + Math.cos(a) * r, c.y + tick / 20.0, c.z + Math.sin(a) * r, 1, 0, 0, 0, 0);
@@ -163,7 +176,7 @@ public class StormAltarBlock extends BaseEntityBlock {
 				return;
 			}
 			this.setChanged();
-			StormTitan titan = Titans.STORM_TITAN.create(level, EntitySpawnReason.MOB_SUMMONED);
+			StagedBoss titan = this.element().type().create(level, EntitySpawnReason.MOB_SUMMONED);
 			if (titan == null) {
 				return;
 			}
@@ -175,9 +188,14 @@ public class StormAltarBlock extends BaseEntityBlock {
 			titan.snapTo(spawn.x, ground.getY(), spawn.z, (float)Math.toDegrees(Math.atan2(-this.dirZ, -this.dirX)) - 90.0F, 0.0F);
 			titan.setHome(this.worldPosition);
 			level.addFreshEntity(titan);
-			Fx.blast(level, new Vec3(spawn.x, ground.getY() + 2, spawn.z), 3.0F, StormTitan.COLOR);
+			Fx.blast(level, new Vec3(spawn.x, ground.getY() + 2, spawn.z), 3.0F, color);
 			level.playSound(null, this.worldPosition, SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 3.0F, 0.7F);
-			level.playSound(null, this.worldPosition, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.HOSTILE, 3.0F, 0.8F);
+			level.playSound(null, this.worldPosition, switch (this.element()) {
+				case STORM -> SoundEvents.LIGHTNING_BOLT_THUNDER;
+				case FROST -> SoundEvents.GLASS_BREAK;
+				case TIDE -> SoundEvents.ELDER_GUARDIAN_CURSE;
+				case MAGMA -> SoundEvents.BLAZE_SHOOT;
+			}, SoundSource.HOSTILE, 3.0F, 0.8F);
 		}
 
 		@Override
