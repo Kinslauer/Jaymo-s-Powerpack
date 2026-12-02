@@ -46,7 +46,7 @@ abstract class McaScreensMixin {
 	/** A tailor sews the hunter's leathers and the alchemist's coat ({@code TailorWear}; only with Jaymo's Powers). */
 	private static final String TAILOR_WEAR = "gui.button.tailor_wear";
 	/** A tailor's chair: a cut, a trim, a crop or a dye ({@code HairSalon}). */
-	private static final String HAIRCUT = "gui.button.haircut";
+	private static final String HAIRCUT = "gui.button.haircut", HAIR_BASKET = "gui.button.hair_basket";
 	/** The monastery herbalist's belt charms ({@code HerbalistWares}; only with Jaymo's Powers). The client can't see a villager's role, so the server checks it. */
 	private static final String HERBALIST_WARES = "gui.button.herbalist_wares";
 	/** How many rows of buttons MCA's own main page has (talk ... family tree): Quests goes under them. */
@@ -115,6 +115,8 @@ abstract class McaScreensMixin {
 			+ "{\"identifier\":\"" + TAILOR_WEAR + "\",\"x\":-90,\"y\":10,\"row\":" + (row + 7)
 			+ ",\"width\":80,\"height\":20,\"notifyServer\":true,\"targetServer\":false,\"constraints\":\"adult\",\"hideOnFail\":true}},"
 			+ "{\"identifier\":\"" + HAIRCUT + "\",\"x\":-90,\"y\":10,\"row\":" + (row + 8)
+			+ ",\"width\":80,\"height\":20,\"notifyServer\":true,\"targetServer\":false,\"constraints\":\"adult\",\"hideOnFail\":true},"
+			+ "{\"identifier\":\"" + HAIR_BASKET + "\",\"x\":-90,\"y\":10,\"row\":" + (row + 9)
 			+ ",\"width\":80,\"height\":20,\"notifyServer\":true,\"targetServer\":false,\"constraints\":\"adult\",\"hideOnFail\":true}]";
 		List<MCAButton> all = new ArrayList<>(Arrays.asList(page));
 		all.addAll(Arrays.asList(Resources.GSON.fromJson(json, MCAButton[].class)));

@@ -73,6 +73,8 @@ public final class Monks {
 	/** A new Monk is taught the first of Jung's boxing styles. */
 	static void begin(ServerPlayer player) {
 		PowersCompat.boxingTeach(player, "arrow_slit");
+		// a monk's vow: the head and chin shaved (Andy's hair salon pick D3)
+		HairGrowth.vow(player);
 	}
 
 	/**

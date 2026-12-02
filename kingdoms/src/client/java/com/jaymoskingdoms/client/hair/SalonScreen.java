@@ -11,11 +11,12 @@ import net.minecraft.network.chat.Component;
 
 /**
  * The tailor's chair ({@link HairSalon}): MCA's comb editor on your own hair, with the tailor's fee over it and the chair's
- * own work down the left: a trim, a close crop, the four natural dyes and a dye washed out. A style picked on MCA's page
- * is cut as far as your hair reaches (the server keeps the length; nothing here adds any). Escape costs nothing.
+ * own work down the left: a trim, a close crop, the four natural dyes and a dye washed out, a shave, the cut hair burned,
+ * a wig. A style picked on MCA's page is cut as far as your hair reaches (the server keeps the length; nothing here adds
+ * any). When the screen closes the tailor does the work ({@code BarberChair}). Escape costs nothing.
  */
 final class SalonScreen extends CombScreen {
-	private static final int BUTTON_W = 96, BUTTON_H = 16, GAP = 3;
+	private static final int BUTTON_W = 96, BUTTON_H = 14, GAP = 2;
 	private static final String[] DYES = {"walnut", "soot", "henna", "fair"};
 	private final int fee, dyeFee;
 
@@ -42,14 +43,24 @@ final class SalonScreen extends CombScreen {
 		int x = 8, y = this.height / 2 - 80;
 		y = button(x, y, "trim", HairSalon.TRIM);
 		y = button(x, y, "crop", HairSalon.CROP);
-		y += 8;
+		y += 5;
 		for (int i = 0; i < DYES.length; i++) {
 			y = button(x, y, "dye." + DYES[i], HairSalon.DYE_FIRST + i);
 		}
 		y = button(x, y, "wash", HairSalon.WASH);
-		y += 8;
+		y += 5;
 		y = button(x, y, "shave", HairSalon.SHAVE);
-		button(x, y, "beard_trim", HairSalon.BEARD_TRIM);
+		y = button(x, y, "beard_trim", HairSalon.BEARD_TRIM);
+		y += 5;
+		y = button(x, y, "burn", HairSalon.BURN);
+		button(x, y, "wig", HairSalon.WIG);
+	}
+
+	@Override
+	public void removed() {
+		// MCA's editor sends what was picked first; then the tailor sets to work on it
+		super.removed();
+		ClientPlayNetworking.send(new HairSalon.Act(HairSalon.DONE));
 	}
 
 	private int button(int x, int y, String key, int act) {

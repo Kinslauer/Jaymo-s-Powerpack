@@ -104,7 +104,10 @@ public final class HairGrowth {
 	/** What a villager keeps their beard at (days): shaven, a trimmed short beard, a full one. */
 	static final float SHAVEN = 0.0F, KEPT_SHORT = 8.0F, KEPT_FULL = 40.0F;
 	/** The looks of a land or a calling ({@link #lookOf}); {@link #PLAIN} is MCA's own. */
-	static final String PLAIN = "plain", MONK = "monk", GUARD = "guard", SAILOR = "sailor", NORTH = "north", BLOSSOM = "blossom";
+	static final String PLAIN = "plain", MONK = "monk", GUARD = "guard", SAILOR = "sailor", NORTH = "north", BLOSSOM = "blossom",
+		NOBLE = "noble";
+	/** A wig (Andy's C6 pick): curled hair to the shoulder blades, over the whole head; whatever the hair under it is. */
+	static final String WIG_BACK = JaymosKingdoms.MOD_ID + ":skins/layered_hair/back/wig.png";
 	/** MCA's plain back layers that hair grows out into past the end of a style. */
 	static final String[] GROWN_OUT = {"1", "2", "3", "4", "5", "6", "7", "9", "10", "11", "12", "13"};
 	/** The five layers, in MCA's order: base, bangs, back, front, extra. */
@@ -180,6 +183,12 @@ public final class HairGrowth {
 	/** Set on a player whose start was a rough one, until their hair is first looked at with a look of their own. */
 	static final AttachmentType<Boolean> ROUGH = AttachmentRegistry.create(JaymosKingdoms.id("hair_rough"),
 		builder -> builder.persistent(Codec.BOOL));
+	/** When someone's hair was last cut (game time): a fresh cut is noticed ({@link #impression}). */
+	static final AttachmentType<Long> CUT_AT = AttachmentRegistry.create(JaymosKingdoms.id("hair_cut_at"),
+		builder -> builder.persistent(Codec.LONG));
+	/** A monk's vow taken ({@link #vow}) before {@code player} had a look of their own: their head is shaved once they do. */
+	static final AttachmentType<Boolean> VOWED = AttachmentRegistry.create(JaymosKingdoms.id("hair_vowed"),
+		builder -> builder.persistent(Codec.BOOL));
 	/** The tie a player's heritage or start wears its hair in ({@link #roughStart}), until their hair is first looked at. */
 	static final AttachmentType<Integer> START_TIE = AttachmentRegistry.create(JaymosKingdoms.id("hair_start_tie"),
 		builder -> builder.persistent(Codec.INT));
@@ -190,10 +199,18 @@ public final class HairGrowth {
 	}
 
 	private static final Map<UUID, Session> SESSIONS = new HashMap<>();
+	/**
+	 * What the tailor's chair will make of someone's hair ({@link HairSalon}): picked and paid for, but not shown until the
+	 * tailor has done the work ({@link BarberChair}), with the dye to put on, if any.
+	 */
+	record Pending(State state, @Nullable Integer dye, float cutRows, boolean burn, @Nullable UUID tailor) {
+	}
+
+	private static final Map<UUID, Pending> PENDING = new HashMap<>();
 	/** The dye someone had when an editor was sent in, so a comb or a tailor's editor can't colour hair. */
 	private static final Map<UUID, Integer> DYE_BEFORE = new HashMap<>();
 
-	public static Item SCISSORS, HAIR_TIE, RAZOR;
+	public static Item SCISSORS, HAIR_TIE, RAZOR, WIG;
 
 	/** Client → server: what the H menu's Hair page shows ({@link Info}). */
 	public record Ask() implements CustomPacketPayload {
@@ -226,10 +243,15 @@ public final class HairGrowth {
 		SCISSORS = item("scissors", new Item.Properties().durability(238));
 		HAIR_TIE = item("hair_tie", new Item.Properties().stacksTo(16));
 		RAZOR = item("razor", new Item.Properties().durability(64));
+		// a wig sits on the head like a hat, drawn as hair (show), not as armour
+		WIG = item("wig", new Item.Properties().stacksTo(1).component(net.minecraft.core.component.DataComponents.EQUIPPABLE,
+			net.minecraft.world.item.equipment.Equippable.builder(net.minecraft.world.entity.EquipmentSlot.HEAD)
+				.setEquipSound(SoundEvents.ARMOR_EQUIP_LEATHER).build()));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(output -> {
 			output.insertAfter(Items.SHEARS, SCISSORS);
 			output.insertAfter(SCISSORS, RAZOR);
 			output.insertAfter(RAZOR, HAIR_TIE);
+			output.insertAfter(HAIR_TIE, WIG);
 		});
 		PayloadTypeRegistry.serverboundPlay().register(Ask.TYPE, Ask.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Info.TYPE, Info.CODEC);
@@ -238,10 +260,24 @@ public final class HairGrowth {
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			SESSIONS.clear();
 			DYE_BEFORE.clear();
+			PENDING.clear();
+		});
+		// leaving mid-sitting: the work is done all the same
+		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> finishCut(handler.player));
+		// a wig put on or taken off shows at once
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.EQUIPMENT_CHANGE.register((entity, slot, previous, next) -> {
+			if (slot == net.minecraft.world.entity.EquipmentSlot.HEAD && (previous.is(WIG) || next.is(WIG)) && McaCompat.LOADED
+				&& entity.level() instanceof ServerLevel level && McaHair.has(entity)) {
+				show(entity, state(level, entity), null);
+			}
 		});
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (server.getTickCount() % PLAYER_EVERY == 0 && McaCompat.LOADED) {
 				for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+					if (PENDING.containsKey(p.getUUID()) && session(p) == null && !BarberChair.cutting(p)) {
+						// a sitting left without the work being done (the chair's screen never closed): do it now
+						finishCut(p);
+					}
 					step(p.level(), p);
 				}
 			}
@@ -338,6 +374,10 @@ public final class HairGrowth {
 				s = s.withBeard(Math.max(s.beard(), FULL_DAYS));
 			}
 		}
+		if (who instanceof ServerPlayer p && Boolean.TRUE.equals(p.getAttached(VOWED))) {
+			p.removeAttached(VOWED);
+			s = s.withLength(CROPPED).withBeard(0.0F).withTie(UNTIED, 0);
+		}
 		Integer startTie = who instanceof ServerPlayer p ? p.getAttached(START_TIE) : null;
 		if (startTie != null) {
 			who.removeAttached(START_TIE);
@@ -346,6 +386,9 @@ public final class HairGrowth {
 			}
 		}
 		show(who, s, dye);
+		if (who instanceof net.minecraft.world.entity.npc.villager.Villager v) {
+			HairErrands.consider(level, v, s);
+		}
 	}
 
 	/** {@code who}'s hair as we keep it; first time (or after something else gave them a new look), taken from MCA's look. */
@@ -444,13 +487,17 @@ public final class HairGrowth {
 		if (who instanceof Worker w && (w.role() == IllagerSites.MONK || w.role() == IllagerSites.PRIOR || w.role() == IllagerSites.HERBALIST)) {
 			return MONK;
 		}
+		// judges, lords and crowned heads wear a wig
+		if (Rulers.is(who) || "judge".equals(who.getAttached(ZFighterFolk.PART))) {
+			return NOBLE;
+		}
 		if (Downed.isGuard(who)) {
 			return GUARD;
 		}
 		if (Crewmen.tagged(who) || who instanceof Worker w && Pirates.isSailor(w.role())) {
 			return SAILOR;
 		}
-		if (!s.look().isEmpty() && !s.look().equals(MONK) && !s.look().equals(GUARD) && !s.look().equals(SAILOR)) {
+		if (!s.look().isEmpty() && !s.look().equals(MONK) && !s.look().equals(GUARD) && !s.look().equals(SAILOR) && !s.look().equals(NOBLE)) {
 			return s.look();
 		}
 		if (Math.floorMod(who.getUUID().getLeastSignificantBits() >>> 16, 10L) >= 7) {
@@ -493,6 +540,11 @@ public final class HairGrowth {
 
 	/** The layers MCA should show for {@code s}. */
 	static String[] shown(State s, UUID who) {
+		return shown(s, who, false);
+	}
+
+	/** The layers MCA should show for {@code s}, under a wig if {@code wig} (the wig hides the hair's back and front, ties and all). */
+	static String[] shown(State s, UUID who, boolean wig) {
 		float l = s.length();
 		int rows = l <= 0 ? 0 : Math.min(HairCuts.BODY_ROWS, (int)Math.floor(l));
 		String[] out = new String[5];
@@ -532,12 +584,22 @@ public final class HairGrowth {
 				}
 			}
 		}
+		if (wig) {
+			out[BACK] = WIG_BACK;
+			out[FRONT] = "";
+			out[EXTRA] = "";
+		}
 		return out;
+	}
+
+	/** Whether {@code who} wears a wig: one on their head, or (a judge, a lord, a crowned head) as their station does. */
+	static boolean wigged(LivingEntity who, State s) {
+		return NOBLE.equals(s.look()) || who.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).is(WIG);
 	}
 
 	/** Saves {@code s} on {@code who} with what it shows, and has MCA show it (and {@code dye}, if not null) where it changed. */
 	static void show(LivingEntity who, State s, @Nullable Integer dye) {
-		String[] shown = shown(s, who.getUUID());
+		String[] shown = shown(s, who.getUUID(), wigged(who, s));
 		String[] now = McaHair.layers(who);
 		if (now != null && (!Arrays.equals(shown, now) || dye != null)) {
 			McaHair.set(who, shown, dye);
@@ -559,6 +621,7 @@ public final class HairGrowth {
 		}
 		s = untied(player, s.withLength(Math.max(CROPPED, s.length() - cut)), false);
 		show(player, s, null);
+		player.setAttached(CUT_AT, level.getGameTime());
 		player.getItemInHand(hand).hurtAndBreak(1, player, hand);
 		player.getCooldowns().addCooldown(player.getItemInHand(hand), 10);
 		ItemStack lock = Hair.lockOf(player.getUUID(), player.getName().getString());
@@ -735,15 +798,24 @@ public final class HairGrowth {
 			picked[i] = HairCuts.original(now[i]);
 		}
 		Session session = session(editor);
+		if (session != null && session.kind() == Session.SALON && who == editor && s != null) {
+			// the tailor's chair: the style is cut to (never longer than the hair reaches), but shows only once the tailor has
+			// done the work (BarberChair); until then MCA shows the hair as it was
+			State base = salonState(editor);
+			if (!Arrays.equals(picked, base.styled().toArray(String[]::new))) {
+				int reach = reach(picked);
+				float l = Math.min(base.length(), reach > 0 ? reach : -1.0F);
+				salonSet(editor, untied(who, base.withStyled(picked).withLength(l), true), null, base.length() - l);
+				HairSalon.charge(editor, session);
+			}
+			who.setAttached(STATE, s.withShown(now));
+			show(who, s, dyeBefore != null && McaHair.dye(who) != dyeBefore ? dyeBefore : null);
+			return;
+		}
 		if (s == null || !Arrays.equals(picked, s.styled().toArray(String[]::new)) && session == null) {
 			s = adopt(editor.level(), picked, s);
 		} else if (!Arrays.equals(picked, s.styled().toArray(String[]::new))) {
 			s = s.withStyled(picked);
-			if (session.kind() == Session.SALON && who == editor) {
-				int reach = reach(picked);
-				s = untied(who, s.withLength(Math.min(s.length(), reach > 0 ? reach : -1.0F)), true);
-				HairSalon.charge(editor, session);
-			}
 		}
 		Integer dye = null;
 		if (session != null && dyeBefore != null && McaHair.dye(who) != dyeBefore) {
@@ -753,34 +825,185 @@ public final class HairGrowth {
 		show(who, s, dye);
 	}
 
-	// ---- the tailor's work (HairSalon) ---------------------------------------------------------------------------------
+	// ---- the tailor's work (HairSalon): picked now, shown once it's done (BarberChair) ------------------------------------
+
+	/** What {@code player}'s hair will be once the chair's work is done: what's waiting on the tailor, else as it is. */
+	static State salonState(ServerPlayer player) {
+		Pending p = PENDING.get(player.getUUID());
+		return p != null ? p.state() : state(player.level(), player);
+	}
+
+	/** The chair's work on {@code player} so far comes to {@code s} (and {@code dye}, if not null), with {@code cut} rows more off. */
+	static void salonSet(ServerPlayer player, State s, @Nullable Integer dye, float cut) {
+		Pending old = PENDING.get(player.getUUID());
+		Session session = session(player);
+		PENDING.put(player.getUUID(), new Pending(s, dye != null ? dye : old == null ? null : old.dye(),
+			(old == null ? 0.0F : old.cutRows()) + Math.max(0.0F, cut), old != null && old.burn(),
+			session != null ? session.tailor() : old == null ? null : old.tailor()));
+	}
+
+	/** Whether the chair has work waiting to be done on {@code player}. */
+	static boolean pending(ServerPlayer player) {
+		return PENDING.containsKey(player.getUUID());
+	}
+
+	/** How many rows the chair's work so far takes off {@code player}'s hair. */
+	static float pendingCut(ServerPlayer player) {
+		Pending p = PENDING.get(player.getUUID());
+		return p == null ? 0.0F : p.cutRows();
+	}
+
+	/** What's cut off {@code player} in the chair this sitting goes in the fire, not the basket ({@link HairBasket}). */
+	static void burnPending(ServerPlayer player) {
+		Pending p = PENDING.get(player.getUUID());
+		if (p != null) {
+			PENDING.put(player.getUUID(), new Pending(p.state(), p.dye(), p.cutRows(), true, p.tailor()));
+		}
+	}
+
+	/**
+	 * The tailor has done the work ({@link BarberChair}, or {@code player} left before it was done): the new look shows, the
+	 * cut is fresh ({@link #impression}), and the hair cut off lies in the tailor's basket for a day unless it was paid to
+	 * be burned.
+	 */
+	static void finishCut(ServerPlayer player) {
+		Pending p = PENDING.remove(player.getUUID());
+		if (p == null || !McaCompat.LOADED || !McaHair.has(player)) {
+			return;
+		}
+		show(player, p.state(), p.dye());
+		if (p.cutRows() > 0.0F) {
+			player.setAttached(CUT_AT, player.level().getGameTime());
+			if (!p.burn() && p.tailor() != null) {
+				HairBasket.add(player.level(), p.tailor(), player.getUUID(), player.getName().getString(), p.cutRows());
+			}
+		}
+	}
 
 	/** A tailor trims {@code rows} off {@code player}'s hair (to no shorter than cropped). */
 	static void trimBy(ServerPlayer player, float rows) {
-		State s = state(player.level(), player);
-		show(player, untied(player, s.withLength(Math.max(CROPPED, s.length() - rows)), false), null);
+		State s = salonState(player);
+		float l = Math.max(CROPPED, s.length() - rows);
+		salonSet(player, untied(player, s.withLength(l), false), null, s.length() - l);
 	}
 
 	/** A tailor crops {@code player}'s hair close. */
 	static void crop(ServerPlayer player) {
-		State s = state(player.level(), player);
-		show(player, untied(player, s.withLength(CROPPED), true), null);
+		State s = salonState(player);
+		salonSet(player, untied(player, s.withLength(CROPPED), true), null, s.length() - CROPPED);
 	}
 
 	/** A tailor dyes {@code player}'s hair {@code argb} (or washes a dye out: {@link #UNDYED}). */
 	static void dye(ServerPlayer player, int argb) {
-		State s = state(player.level(), player).withDye(argb, player.level().getGameTime());
-		show(player, s, argb);
+		salonSet(player, salonState(player).withDye(argb, player.level().getGameTime()), argb, 0.0F);
 	}
 
 	/** A tailor shaves {@code player} clean (true) or trims their beard back a stage; false if there's no beard to do it to. */
 	static boolean shave(ServerPlayer player, boolean clean) {
-		State s = state(player.level(), player);
+		State s = salonState(player);
 		if (!bearded(player) || s.beardStage() == HairCuts.NO_BEARD || !clean && s.beardStage() == HairCuts.STUBBLE) {
 			return false;
 		}
-		show(player, s.withBeard(clean ? 0.0F : trimmedBeard(s)), null);
+		salonSet(player, s.withBeard(clean ? 0.0F : trimmedBeard(s)), null, 0.0F);
 		return true;
+	}
+
+	// ---- someone else's hair (HairStyling, HairErrands) ---------------------------------------------------------------
+
+	/** {@code who}'s hair has {@code rows} cut off by someone else (to no shorter than cropped); false if there's nothing to cut. */
+	static boolean cutOther(ServerLevel level, LivingEntity who, float rows) {
+		State s = state(level, who);
+		if (s.length() <= CROPPED) {
+			return false;
+		}
+		show(who, untied(who, s.withLength(Math.max(CROPPED, s.length() - rows)), false), null);
+		who.setAttached(CUT_AT, level.getGameTime());
+		return true;
+	}
+
+	/** {@code who}'s hair is cut to {@code length} by someone else, if it's longer; false if it wasn't. */
+	static boolean cutTo(ServerLevel level, LivingEntity who, float length) {
+		State s = state(level, who);
+		if (s.length() <= length) {
+			return false;
+		}
+		show(who, untied(who, s.withLength(Math.max(CROPPED, length)), false), null);
+		who.setAttached(CUT_AT, level.getGameTime());
+		return true;
+	}
+
+	/** Someone ties {@code who}'s loose hair back in a ponytail; false if it's too short or tied already. */
+	static boolean tieOther(ServerLevel level, LivingEntity who) {
+		State s = state(level, who);
+		if (s.length() < TIE_LENGTH || s.tie() != UNTIED) {
+			return false;
+		}
+		// a player gets the tie back when it comes out; a villager keeps it
+		show(who, s.withTie(PONYTAIL, who instanceof Player ? 1 : 0), null);
+		return true;
+	}
+
+	/** Someone shaves {@code who}'s beard off; false if there's none. */
+	static boolean shaveOther(ServerLevel level, LivingEntity who) {
+		State s = state(level, who);
+		if (!bearded(who) || s.beardStage() == HairCuts.NO_BEARD) {
+			return false;
+		}
+		show(who, s.withBeard(0.0F), null);
+		return true;
+	}
+
+	// ---- people noticing, mourning and vows (Andy's D2 and D3 picks) -------------------------------------------------
+
+	/** The tidy-minded: they notice how someone keeps their hair. */
+	static final java.util.Set<String> TIDY = java.util.Set.of("sensitive", "anxious", "crabby", "introverted", "grumpy", "shy");
+	/** Hearts a first impression moves, and how far past their style's own length hair has gone wild (rows). */
+	static final int IMPRESSION_HEARTS = 4;
+	static final float WILD_ROWS = 4.0F;
+
+	/**
+	 * {@code player} has just been introduced to {@code villager}: someone tidy-minded thinks a little better of a fresh cut
+	 * (within a day) and a little worse of loose hair long gone wild, and says so.
+	 */
+	static void impression(ServerPlayer player, net.minecraft.world.entity.npc.villager.Villager villager) {
+		if (!McaCompat.LOADED || !McaHair.has(player) || !TIDY.contains(McaCompat.personality(villager))) {
+			return;
+		}
+		ServerLevel level = player.level();
+		State s = state(level, player);
+		Long cut = player.getAttached(CUT_AT);
+		boolean fresh = cut != null && level.getGameTime() - cut < DAY;
+		boolean wild = s.tie() == UNTIED && !wigged(player, s) && s.length() >= Math.max(reach(s.styled().toArray(String[]::new)), 1) + WILD_ROWS;
+		if (!fresh && !wild) {
+			return;
+		}
+		McaCompat.hearts(villager, player, fresh ? IMPRESSION_HEARTS : -IMPRESSION_HEARTS);
+		Speech.tell(level, villager, player, Component.translatable("hair.jaymoskingdoms.impression." + (fresh ? "fresh" : "wild")
+			+ "." + level.getRandom().nextInt(2)), Speech.WHITE);
+	}
+
+	/** {@code villager}, widowed, cuts their hair short for the burial. */
+	static void mourn(ServerLevel level, net.minecraft.world.entity.npc.villager.Villager villager) {
+		if (!McaCompat.LOADED || !McaHair.has(villager)) {
+			return;
+		}
+		if (cutTo(level, villager, 0.0F)) {
+			level.playSound(null, villager.getX(), villager.getY(), villager.getZ(), SoundEvents.SHEEP_SHEAR, SoundSource.NEUTRAL, 0.5F, 1.2F);
+		}
+	}
+
+	/** {@code player} takes a monk's vow: their head and chin are shaved (once they have a look of their own, if not yet). */
+	static void vow(ServerPlayer player) {
+		if (!McaCompat.LOADED) {
+			return;
+		}
+		if (!McaHair.has(player)) {
+			player.setAttached(VOWED, true);
+			return;
+		}
+		State s = state(player.level(), player);
+		show(player, untied(player, s.withLength(CROPPED).withBeard(0.0F), true), null);
+		player.setAttached(CUT_AT, player.level().getGameTime());
 	}
 
 	static float length(ServerPlayer player) {

@@ -19920,3 +19920,70 @@ Andy's picks (2026-12-02) from Hearthstead: Biome Villages and the interiors aud
 - **Small game smells you** (`Herds.smell`, tag `jaymoskingdoms:scent_prey`: the skittish livestock plus squirrels, ducks, boar, marmots, mice where installed): downwind of you they lift their heads into the wind, and if they still smell you 2 s later they bolt. Animals near a settlement's seat or in lamplight are used to people and only fear a known hunter's scent, which carries 1.6x as far.
 - **Herds smell too** (`HerdWays.lookout`): grazing herds catch a player's scent (12 blocks in still air) and a hunting beast's (12) on the wind without seeing them; hunters following a herd now wait on its downwind side.
 - Compiled; not played. Numbers are first guesses.
+
+## 0.15.51 (2026-12-02): Country Roads joins the pack, sharing village spots with Moog's Paths (#2571)
+
+- **Country Roads**: roads between villages that follow the land, with bridges, tunnels, boardwalks, signposts, lamp posts and wayside camps. You walk faster on them and no monsters spawn on them. A Surveyor's Stake builds a path from your door to the nearest road.
+- **One road kind per village**: each village spot now draws its roads like it draws its town. About half get Country Roads (joined to other Country Roads villages), and the rest keep Moog's Paths' roads out of town, so two kinds of road never leave one town side by side. Moog's Paths' roads to keeps, compounds, houses, temples and witch huts stay as they were.
+- **King's Roads ride Country Roads**: when two realms' towns are already joined by a Country Road, their King's Road follows it and lays nothing of its own, so no second road runs beside it. Its milestones, coach rides and the caravans, cabs and rulers that follow it work as before.
+- **One Dimension worlds**: Country Roads found no village at all in a stacked world (the same blind spot Moog's Paths had), so it laid nothing. It now reads the Overworld's own ground and villages.
+- **The right towns**: Country Roads took the first village that found room at a spot, but the game also needs the village to lay its pieces, and the Epic towns often don't, so it planned roads to Epic towns where another mod's village really stood. It now checks the pieces the way the game does.
+- New `RoadPool`, `CountryRoadsLink`, `mixin/countryroads` (an optional config, skipped without Country Roads) and `mixin/moogspaths/PathsRoadPoolMixin`; `Roads.Road.country`; `PoolPick.stands` is public. Kingdoms turns off Lithium's `mixin.world.chunk_access` (through Lithium's own fabric.mod.json option): Country Roads' chunk-wait hook can't join Lithium's rewrite of `getChunk`, and the server wouldn't start with both.
+- A new world's first load takes longer: Country Roads plans its road network round spawn before the first chunks finish (on the 4-core test server, 48 s became about 7.5 minutes in a One Dimension world).
+- Only land generated after the update gets roads (Country Roads can add them to old chunks nobody has lived in, its own setting).
+
+## 0.15.52 (2026-12-02): Boss stages and the Storm Titan (ported from Celestial Ascent) (#2570)
+
+- **Boss stages** (`bosses/StagedBoss`, shared by every staged boss from now on): at 66% and 33% health a staged boss stops,
+  can't be hurt for two seconds, plays its change, grows a little, shows new parts (bones `stage2_*` / `stage3_*`),
+  darkens with glowing veins in its element's colour and learns new moves. A banner slides in naming the new stage. The
+  third stage has an ultimate whose way to survive shows on the action bar.
+- **Staged boss bar** (`client/bosses/StagedBossBars`): in our HUD look, notches where the stages begin, a pale trail of
+  the health just lost, three stage gems and the stage's name; its posture bar stays right under it (posture bars now
+  take an id made from their boss's). Other boss bars draw as before.
+- **More players, more health; loot by share**: +50% health for each player past the first within 64 blocks as the fight
+  starts or they join; loot only for players who dealt at least 5% of its health (`StagedBoss.LOOT_SHARE`), each their
+  own roll, dropped at their feet for them alone. One blow takes at most 8% of its health unless it kneels.
+- **The Storm Titan** (`titans/StormTitan`): Celestial Ascent's titan, model, animations and stage skins. Called
+  lightning, wind gust, thunder clap; **Gathering Storm** (second stage): a thunderstorm gathers over the fight, the sky
+  strikes at everyone near, storm dash; **Tempest** (third stage): an expanding ring of lightning with two drifting gaps
+  to stand in. Its lightning is lightning damage: it never hurts a Stormborn (and charges a Stormborn player).
+  Counts as a boss for boss bars and world tiers, has a posture bar and a boss intro.
+- **Storm shrines** on jagged and stony peaks (Celestial Ascent's shrine, `structure/storm_shrine`), with the **Storm
+  Shrine Altar** (unbreakable; a ten minute rest between summonings).
+- **Storm Sigil**: real lightning striking a lightning rod that stands on a block of amethyst burns the amethyst to
+  calcite and throws out a Storm Sigil (`mixin/StormSigilBoltMixin`). No crafting recipe.
+- **Drops**: a Storm Titan Core and 3-5 Titan Shards (Titan armour comes later).
+- Celestial Ascent (lonitys) treated as GNU GPL v3 per its CurseForge page: `licenses/celestialascent/`.
+- Built; not played. The Titan, its animations, the bar, the banner and the shrine's placement haven't been seen in game.
+
+## 0.15.53 (2026-12-02): The barber's chair, haircuts for everyone, the hair basket and wigs (#2568)
+
+- **Styling someone else**: scissors or shears trim another person's hair, a hair tie ties it back, a razor shaves their beard. A villager lets only family and good friends do it (or anyone they don't dislike when their hair has grown past how they like it: then a trim is what they want, and they pay a coin for it out of their own purse). Another player gets a small talk card to agree to first. Sneaking still talks, and someone held, bound, downed or asleep still only gives up a lock. MCA's comb on a villager follows the same rule; on another player it asks them, and if they agree opens MCA's comb screen for them.
+- **The barber's chair**: a new padded chair (planks, leather and sticks). A tailor's Haircut seats you in the chair by their loom, and sets one down beside the loom if the shop has none. Nothing you pick shows at once: when you close the chair's screen the tailor walks round you snipping, hair falling, and after a few seconds the new look shows. You can't be hurt while they work, and the view isn't touched.
+- **Villagers get haircuts**: once a villager's hair grows past the length they like (their style's length; long and neat for nobles; long for anyone who wears it tied), they walk to the nearest tailor, stand while it's trimmed, pay the tailor's cut price out of the purse at their hip into the tailor's, and go home. With an empty purse they don't go. The vain (flirty, extroverted, confident, sensitive) go as soon as it's past, slobs (relaxed, odd, playful, lazy) let it grow a long way first and seldom go. Guards and monks never grow theirs past their calling's length anyway.
+- **The tailor's basket**: what a tailor cuts off (yours in the chair, or a villager's) lies in their basket for a day. A tailor's **Rummage the Basket** button gives you a lock of the latest person's hair from it, for scrying. In the chair, **Burn the cut hair** (one coin) keeps yours out of it.
+- **Wigs**: a new Wig item, worn on the head, shows long curled hair instead of your own (it takes your hair colour). Buy one in the chair, at the cut's price if the sitting took six or more rows off (made from your own hair), else six coins more; or make one from five locks of hair and a string. Judges, lords and crowned heads wear one.
+- **Villagers' purses** (Andy: "why cant they all have one? worn like a bauble like us, so that pickpockets can see it too"): every grown villager and settlement folk now always carries a coin purse in their pockets, and it hangs at their hip where a player's belt purse hangs. It's gone from the hip once it's lifted or taken. A pickpocket's hand goes for it.
+- **People notice**: tidy-minded people (sensitive, anxious, crabby, introverted, grumpy, shy) think a little better of you on meeting if your hair was cut within the day, and a little worse if it's loose and long gone wild, and say so.
+- **Mourning and vows**: a widow or widower cuts their hair short when their partner is buried. Taking up the Monk class shaves your head and chin.
+- The Hair page notes that your tools work on others too.
+- Classes: `BarberChair`, `HairStyling`, `HairErrands`, `HairBasket` (new); `HairGrowth` (the chair's work waits until it's done; `cutOther`, `impression`, `mourn`, `vow`), `HairSalon` (burn, wig, done), `client.hair.SalonScreen`, `client.hair.HairScreen`, `client.hair.CombedScreen`, `NpcPockets` (purse always, `showPurse`, `take`, `pay`), `Pickpocket`; hooks in `Introductions.learn`, `Bearers`' mourners, `Monks.begin`, `McaCombMixin`. Art: `tools/gen_hair_art.py` (wig).
+- Left out or changed: mourning cuts are for villagers only. A monk's vow shaves once; the hair grows back. The baskets are kept in memory, so a restart empties them.
+- Built (full build passes); not played. The chair's model, the tailor's walk round it, the wig on MCA's model and the talk card with a player speaking haven't been seen in game.
+
+## 0.15.54 (2026-12-02): Fire that roars: flames, embers, black smoke cores, campfire columns (#2567)
+
+Andy's smoke picks, wave 3 (the Physics Mod fire look, remade in our own code; the room smoke and burning bodies are Jaymo's Powers'):
+- **Bigger, livelier flames** (BlazingFires): the fires within 32 blocks are found every half second (sections without fire skipped), and each tick, on a budget (40, a third in low-end mode), tongues of flame (Powers' flame_lick; vanilla's flame without Powers) leap up off them, leaning along the wind under the open sky.
+- **Many more embers**: up to 12 a tick off burning blocks; a block that burns out (a beam gone, a tree fallen, a roof caved in) throws a gust of 12 embers and a burst of flame (5 gusts a scan). Embers now swirl in the updraft before the wind takes them (EmberParticle).
+- **A dense, dark core**: one puff in three of a big blaze's plume budget is a small, nearly black core low over the flames, lit orange, rising slower and paling as it climbs (FireSmoke.core). A lone fire's smoke starts black at its foot. The high smog, the low bank and the ground smoke keep their heights and spread.
+- **Campfires**: a lazy column of smoke that leans downwind under the open sky and thins out slowly; a signal fire's climbs faster and lasts longer.
+- **Blazes** trail dark smoke and embers as they fly.
+- **Smoke sickness** also counts Jaymo's Powers' room-filling fire smoke at your eyes (PowersCompat.fireGas), not thinned for being indoors; staying low still helps.
+- Built; not played. The burning mangrove swamp is the lag test still to do.
+
+## 0.15.55 (2026-12-02): HD Effekseer effects, batch 2 (#2565)
+
+- Added HD effects for elemental spells, healing, death and blood magic, wards, boss entrances and deaths, Giant impacts and the first Monolith Giant defeat. Kingdoms uses its existing effects when Powers is absent.
+- Built. In-game timing and scale await playtesting.

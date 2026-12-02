@@ -661,6 +661,7 @@ public final class Spellcraft {
 		Vec3 away = target.position().subtract(player.position()).normalize();
 		switch (element) {
 			case "fire" -> {
+				Fx.spectacle("D1", level, target.position(), "nextsoft01/magicfire1", 0.65F, 22); // D1
 				target.igniteForSeconds(FIRE_SECONDS);
 				target.hurtServer(level, level.damageSources().indirectMagic(player, player), FIRE_DAMAGE);
 				// (0.7.60) the flames leap to what's near
@@ -689,6 +690,7 @@ public final class Spellcraft {
 				target.syncVelocity = true;
 			}
 			case "air" -> {
+				Fx.spectacle("D1", level, target.position(), "nextsoft01/magictornade", 0.35F, 22); // D1
 				target.setDeltaMovement(target.getDeltaMovement().add(away.x * 0.3, AIR_LIFT, away.z * 0.3));
 				target.syncVelocity = true;
 			}
@@ -697,6 +699,7 @@ public final class Spellcraft {
 				if (StormShock.lightningProof(target)) {
 					return;
 				}
+				Fx.spectacle("D1", level, target.position(), "nextsoft01/magicthunder", 0.3F, 21); // D1
 				target.hurtServer(level, level.damageSources().indirectMagic(player, player), LIGHTNING_DAMAGE * StormShock.bonus(target));
 				StormShock.roll(target, player, bolt ? StormShock.BOLT_SHOCK : StormShock.IMBUE_SHOCK);
 				target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, LIGHTNING_BLIND, 0), player);
@@ -721,6 +724,7 @@ public final class Spellcraft {
 			}
 			case "ice" -> {
 				// (0.7.60) frozen through (long enough to take the cold's own damage), and a bite of it now
+				Fx.spectacle("D1", level, target.position(), "nextsoft01/magiccold", 0.34F, 28); // D1
 				target.setTicksFrozen(Math.max(target.getTicksFrozen(), ICE_FREEZE));
 				target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ICE_SLOW, 2), player);
 				target.hurtServer(level, level.damageSources().indirectMagic(player, player), ICE_DAMAGE);

@@ -1,9 +1,9 @@
 package com.jaymospowers.power.wind;
 
-import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.Fate;
 import com.jaymospowers.core.Powers;
+import com.jaymospowers.core.fx.MagicFx;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -148,6 +148,7 @@ public final class WindTempest {
 		WindMoves.launchLance(player, eye.add(look.scale(1.0)).add(0.0, -0.2, 0.0), look, Math.max(1.0, eye.distanceTo(tip) - 1.0), damage, source, stormbound,
 			WindModes.mode(player) != WindModes.NONE);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.TRIDENT_RIPTIDE_3, SoundSource.PLAYERS, 1.2F, 1.4F);
+		MagicFx.spectacle("A9", level, eye.add(look.scale(1.0)), "nextsoft01/magictornade", 0.42F, 24); // A9
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BREEZE_WIND_CHARGE_BURST, SoundSource.PLAYERS, 1.4F, 0.6F);
 	}
 }

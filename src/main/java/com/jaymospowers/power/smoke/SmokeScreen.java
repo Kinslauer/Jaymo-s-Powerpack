@@ -48,6 +48,7 @@ final class SmokeScreen {
 		SmokePower.set(player, SmokePower.state(player).withPour(now));
 		SmokeMoves.begin(player, SmokeMoves.POUR);
 		SmokeField.puff(player.level(), player.position().add(0.0, player.getBbHeight() * 0.55, 0.0), BURST, player);
+		SmokeParticles.ring(player.level(), player, player.position().add(0.0, 0.2, 0.0), 16, 0.3);
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.6F, 0.6F);
 	}
 

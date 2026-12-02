@@ -281,6 +281,7 @@ public final class ElementSpells {
 				int lasts = Math.round(RING_TICKS * Math.max(0.5F, power));
 				RINGS.put(id, now + lasts);
 				Concentration.hold(caster, spell, lasts, () -> RINGS.remove(id));
+				Fx.spectacle("D1", level, caster.position(), "nextsoft01/magicfire1", 1.4F, 24); // D1
 				level.playSound(null, caster.getX(), caster.getY(), caster.getZ(), SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 1.0F, 0.7F);
 				return true;
 			}
@@ -319,7 +320,7 @@ public final class ElementSpells {
 					CLOAKS.remove(id);
 					caster.removeEffect(MobEffects.SPEED);
 				});
-				Fx.ring(level, caster.position().add(0.0, 0.1, 0.0), 1.6F, STORM_COLOUR);
+				Fx.spectacle("D1", level, caster.position().add(0.0, 0.1, 0.0), "nextsoft01/magicthunder", 0.32F, STORM_COLOUR, 22, Fx.RING, Vec3.ZERO, 1.6F); // D1
 				level.playSound(null, caster.getX(), caster.getY(), caster.getZ(), SoundEvents.TRIDENT_THUNDER.value(), SoundSource.PLAYERS, 0.5F, 1.6F);
 				return true;
 			}
