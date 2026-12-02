@@ -94,6 +94,7 @@ public class JaymosPowers implements ModInitializer {
 		com.jaymospowers.combat.MetalHits.init();
 		// hit and break sounds by what a body is made of: bone, metal, slime, flesh
 		com.jaymospowers.combat.HitSounds.init();
+		com.jaymospowers.combat.HitWeight.init();
 		// blades keep an edge: dulled by use, put right at a grindstone
 		com.jaymospowers.combat.Edge.init();
 		// silver blades sear the dead, the moon-cursed and the other monsters: more harm, a short stun, a hot cut

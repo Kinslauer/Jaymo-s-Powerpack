@@ -353,6 +353,10 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.costume.CorpseCostumeClient.init();
 		com.jaymospowers.client.rig.RigClient.init();
 		HitStopClient.init();
+		// AAA polish: the white flash, the light hold, the finishing push, the music in a fight, the warm-up
+		com.jaymospowers.client.combat.HitWeightClient.init();
+		com.jaymospowers.client.sound.MusicFilter.init();
+		com.jaymospowers.client.Warmup.init();
 		HitReactionsClient.init();
 		KillMomentClient.init();
 		PickupSettings.init();

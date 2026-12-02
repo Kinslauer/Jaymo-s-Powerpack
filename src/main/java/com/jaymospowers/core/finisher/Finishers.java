@@ -1653,6 +1653,8 @@ public final class Finishers {
 		if (!kill) {
 			return;
 		}
+		// the last blow pushes your view in a touch (HitWeight)
+		com.jaymospowers.combat.HitWeight.push(player, body);
 		if (kind.strike == Strike.CRUSH) {
 			Shakes.around(level, body.position(), AROUND_RANGE, AROUND_SHAKE);
 		}

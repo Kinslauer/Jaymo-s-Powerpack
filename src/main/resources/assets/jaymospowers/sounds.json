@@ -2676,13 +2676,16 @@
 		"subtitle": "subtitles.jaymospowers.armed.draw",
 		"sounds": [
 			{
-				"name": "jaymospowers:blade/draw_1"
+				"name": "jaymospowers:blade/draw_1",
+				"preload": true
 			},
 			{
-				"name": "jaymospowers:blade/draw_2"
+				"name": "jaymospowers:blade/draw_2",
+				"preload": true
 			},
 			{
-				"name": "jaymospowers:blade/draw_3"
+				"name": "jaymospowers:blade/draw_3",
+				"preload": true
 			}
 		]
 	},
@@ -2690,13 +2693,16 @@
 		"subtitle": "subtitles.jaymospowers.armed.hit.plate",
 		"sounds": [
 			{
-				"name": "jaymospowers:blade/armour_ring_1"
+				"name": "jaymospowers:blade/armour_ring_1",
+				"preload": true
 			},
 			{
-				"name": "jaymospowers:blade/armour_ring_2"
+				"name": "jaymospowers:blade/armour_ring_2",
+				"preload": true
 			},
 			{
-				"name": "jaymospowers:blade/armour_ring_3"
+				"name": "jaymospowers:blade/armour_ring_3",
+				"preload": true
 			}
 		]
 	},
@@ -2704,13 +2710,16 @@
 		"subtitle": "subtitles.jaymospowers.armed.hit.mail",
 		"sounds": [
 			{
-				"name": "jaymospowers:blade/armour_rasp_1"
+				"name": "jaymospowers:blade/armour_rasp_1",
+				"preload": true
 			},
 			{
-				"name": "jaymospowers:blade/armour_rasp_2"
+				"name": "jaymospowers:blade/armour_rasp_2",
+				"preload": true
 			},
 			{
-				"name": "jaymospowers:blade/armour_rasp_3"
+				"name": "jaymospowers:blade/armour_rasp_3",
+				"preload": true
 			}
 		]
 	},
@@ -2718,13 +2727,16 @@
 		"subtitle": "subtitles.jaymospowers.armed.hit.padding",
 		"sounds": [
 			{
-				"name": "jaymospowers:blade/armour_thud_1"
+				"name": "jaymospowers:blade/armour_thud_1",
+				"preload": true
 			},
 			{
-				"name": "jaymospowers:blade/armour_thud_2"
+				"name": "jaymospowers:blade/armour_thud_2",
+				"preload": true
 			},
 			{
-				"name": "jaymospowers:blade/armour_thud_3"
+				"name": "jaymospowers:blade/armour_thud_3",
+				"preload": true
 			}
 		]
 	},
@@ -2732,10 +2744,12 @@
 		"subtitle": "subtitles.jaymospowers.armed.hit.stone",
 		"sounds": [
 			{
-				"name": "jaymospowers:blade/stone_chip_1"
+				"name": "jaymospowers:blade/stone_chip_1",
+				"preload": true
 			},
 			{
-				"name": "jaymospowers:blade/stone_chip_2"
+				"name": "jaymospowers:blade/stone_chip_2",
+				"preload": true
 			}
 		]
 	},
@@ -2846,19 +2860,24 @@
 		"subtitle": "subtitles.jaymospowers.armed.swing",
 		"sounds": [
 			{
-				"name": "jaymospowers:blade/swing_light_1"
+				"name": "jaymospowers:blade/swing_light_1",
+				"preload": true
 			},
 			{
-				"name": "jaymospowers:blade/swing_light_2"
+				"name": "jaymospowers:blade/swing_light_2",
+				"preload": true
 			},
 			{
-				"name": "jaymospowers:blade/swing_light_3"
+				"name": "jaymospowers:blade/swing_light_3",
+				"preload": true
 			},
 			{
-				"name": "jaymospowers:blade/swing_light_4"
+				"name": "jaymospowers:blade/swing_light_4",
+				"preload": true
 			},
 			{
-				"name": "jaymospowers:blade/swing_light_5"
+				"name": "jaymospowers:blade/swing_light_5",
+				"preload": true
 			}
 		]
 	},
@@ -2866,19 +2885,24 @@
 		"subtitle": "subtitles.jaymospowers.armed.swing",
 		"sounds": [
 			{
-				"name": "jaymospowers:blade/swing_medium_1"
+				"name": "jaymospowers:blade/swing_medium_1",
+				"preload": true
 			},
 			{
-				"name": "jaymospowers:blade/swing_medium_2"
+				"name": "jaymospowers:blade/swing_medium_2",
+				"preload": true
 			},
 			{
-				"name": "jaymospowers:blade/swing_medium_3"
+				"name": "jaymospowers:blade/swing_medium_3",
+				"preload": true
 			},
 			{
-				"name": "jaymospowers:blade/swing_medium_4"
+				"name": "jaymospowers:blade/swing_medium_4",
+				"preload": true
 			},
 			{
-				"name": "jaymospowers:blade/swing_medium_5"
+				"name": "jaymospowers:blade/swing_medium_5",
+				"preload": true
 			}
 		]
 	},
@@ -2886,19 +2910,24 @@
 		"subtitle": "subtitles.jaymospowers.armed.swing",
 		"sounds": [
 			{
-				"name": "jaymospowers:blade/swing_heavy_1"
+				"name": "jaymospowers:blade/swing_heavy_1",
+				"preload": true
 			},
 			{
-				"name": "jaymospowers:blade/swing_heavy_2"
+				"name": "jaymospowers:blade/swing_heavy_2",
+				"preload": true
 			},
 			{
-				"name": "jaymospowers:blade/swing_heavy_3"
+				"name": "jaymospowers:blade/swing_heavy_3",
+				"preload": true
 			},
 			{
-				"name": "jaymospowers:blade/swing_heavy_4"
+				"name": "jaymospowers:blade/swing_heavy_4",
+				"preload": true
 			},
 			{
-				"name": "jaymospowers:blade/swing_heavy_5"
+				"name": "jaymospowers:blade/swing_heavy_5",
+				"preload": true
 			}
 		]
 	},
@@ -2906,13 +2935,16 @@
 		"subtitle": "subtitles.jaymospowers.armed.crit",
 		"sounds": [
 			{
-				"name": "jaymospowers:blade/crit_1"
+				"name": "jaymospowers:blade/crit_1",
+				"preload": true
 			},
 			{
-				"name": "jaymospowers:blade/crit_2"
+				"name": "jaymospowers:blade/crit_2",
+				"preload": true
 			},
 			{
-				"name": "jaymospowers:blade/crit_3"
+				"name": "jaymospowers:blade/crit_3",
+				"preload": true
 			}
 		]
 	},
@@ -2920,22 +2952,28 @@
 		"subtitle": "subtitles.jaymospowers.armed.clash",
 		"sounds": [
 			{
-				"name": "jaymospowers:blade/clash_1"
+				"name": "jaymospowers:blade/clash_1",
+				"preload": true
 			},
 			{
-				"name": "jaymospowers:blade/clash_2"
+				"name": "jaymospowers:blade/clash_2",
+				"preload": true
 			},
 			{
-				"name": "jaymospowers:blade/clash_3"
+				"name": "jaymospowers:blade/clash_3",
+				"preload": true
 			},
 			{
-				"name": "jaymospowers:blade/clash_4"
+				"name": "jaymospowers:blade/clash_4",
+				"preload": true
 			},
 			{
-				"name": "jaymospowers:blade/clash_5"
+				"name": "jaymospowers:blade/clash_5",
+				"preload": true
 			},
 			{
-				"name": "jaymospowers:blade/clash_6"
+				"name": "jaymospowers:blade/clash_6",
+				"preload": true
 			}
 		]
 	},
@@ -4629,6 +4667,22 @@
 				"name": "jaymospowers:halcyon/music_boss1",
 				"stream": true
 			}
+		]
+	},
+	"impact.low": {
+		"sounds": [
+			{"name": "jaymospowers:impact/low_1", "preload": true},
+			{"name": "jaymospowers:impact/low_2", "preload": true},
+			{"name": "jaymospowers:impact/low_3", "preload": true},
+			{"name": "jaymospowers:impact/low_4", "preload": true}
+		]
+	},
+	"impact.crisp": {
+		"sounds": [
+			{"name": "jaymospowers:impact/crisp_1", "preload": true},
+			{"name": "jaymospowers:impact/crisp_2", "preload": true},
+			{"name": "jaymospowers:impact/crisp_3", "preload": true},
+			{"name": "jaymospowers:impact/crisp_4", "preload": true}
 		]
 	}
 }
