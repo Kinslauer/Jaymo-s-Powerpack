@@ -25,8 +25,12 @@ import org.jspecify.annotations.Nullable;
  * Without Powers a wisp is the old dust, a beam a line of it, a blast and a ring a cloud of it, and the rest nothing.
  */
 public final class Fx {
+	// Shape IDs shared with Powers' MagicFx.
+	private static final int NONE = -1;
+	public static final int BLAST = 1, RING = 2, SIGIL = 4;
+
 	private static boolean looked;
-	private static @Nullable MethodHandle wisp, mote, miasma, spark, rune, beam, blast, ring, wave, orb, sigil, burst, pool, stroke, shape;
+	private static @Nullable MethodHandle wisp, mote, miasma, spark, rune, beam, blast, ring, wave, orb, sigil, burst, pool, stroke, shape, spectacle;
 	/** Looked up on their own: an older Powers without them keeps every other type. */
 	private static @Nullable MethodHandle bolt, scorch;
 
@@ -77,6 +81,39 @@ public final class Fx {
 				MethodType.methodType(void.class, ServerLevel.class, Vec3.class, Vec3.class, float.class, int.class, int.class, int.class));
 		} catch (ReflectiveOperationException | LinkageError e) {
 			bolt = scorch = null;
+		}
+		try {
+			spectacle = MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.core.fx.MagicFx"), "spectacle",
+				MethodType.methodType(void.class, String.class, ServerLevel.class, Vec3.class, String.class, float.class, int.class, int.class,
+					int.class, Vec3.class, float.class));
+		} catch (ReflectiveOperationException | LinkageError e) {
+			spectacle = null;
+		}
+	}
+
+	/** Adds an HD accent to a visual that already plays. */
+	public static void spectacle(String row, ServerLevel level, Vec3 at, String id, float scale, int ticks) {
+		spectacle(row, level, at, id, scale, 0, ticks, NONE, Vec3.ZERO, 0.0F);
+	}
+
+	/** Plays a spectacle through Powers and uses the requested Kingdoms shape when that API is absent. */
+	public static void spectacle(String row, ServerLevel level, Vec3 at, String id, float scale, int color, int ticks,
+		int kind, Vec3 reach, float size) {
+		look();
+		if (spectacle != null) {
+			try {
+				spectacle.invoke(row, level, at, id, scale, color, ticks, kind, reach, size);
+				return;
+			} catch (Throwable e) {
+				// Use the same shape as Kingdoms would without Powers.
+			}
+		}
+		switch (kind) {
+			case NONE -> { }
+			case BLAST -> blast(level, at, size, color);
+			case RING -> ring(level, at, size, color);
+			case SIGIL -> sigil(level, at, size, color, ticks);
+			default -> shape(level, kind, at, reach, size, color, ticks);
 		}
 	}
 

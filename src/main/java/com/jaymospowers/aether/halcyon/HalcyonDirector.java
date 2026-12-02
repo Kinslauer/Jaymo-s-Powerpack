@@ -5,6 +5,7 @@ import com.jaymospowers.compat.Stacked;
 import com.jaymospowers.core.Shakes;
 import com.jaymospowers.core.UltimateFilm;
 import com.jaymospowers.aether.AetherBlocks;
+import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.power.wind.aether.WindAether;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -351,6 +352,7 @@ public final class HalcyonDirector {
 					net.minecraft.core.Holder.direct(HalcyonSounds.FIGHT_MUSIC), SoundSource.RECORDS, p.getX(), p.getY(), p.getZ(), 0.8F, 1.0F, p.getRandom().nextLong()));
 			}
 		}
+		MagicFx.spectacle("D9", level, m.position(), "pierre02/cosmicmist", 0.35F, 44); // D9
 		level.playSound(null, whale.blockPosition(), HalcyonSounds.REVEAL, SoundSource.HOSTILE, 12.0F, 1.0F);
 		MinecraftServer server = level.getServer();
 		later(server, 40, () -> m.say("reveal1"));
@@ -447,6 +449,7 @@ public final class HalcyonDirector {
 		}
 		whale.setMode(Halcyon.FREED);
 		whale.setCorruption(0.98F);
+		MagicFx.spectacle("D9", level, m.position(), "pierre02/benediction", 0.4F, 58); // D9
 		level.playSound(null, whale.blockPosition(), HalcyonSounds.WHALE_FREED, SoundSource.NEUTRAL, 16.0F, 1.0F);
 		level.playSound(null, whale.blockPosition(), HalcyonSounds.VICTORY, SoundSource.RECORDS, 4.0F, 1.0F);
 		MinecraftServer server = level.getServer();

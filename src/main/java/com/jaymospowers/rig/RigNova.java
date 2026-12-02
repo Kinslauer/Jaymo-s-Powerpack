@@ -82,7 +82,7 @@ public final class RigNova {
     		// the shell opening animation (plates fly out)
     		RigMoves.start(player, RigMoves.UNIBEAM); // reuse the unibeam pose for now
     		// the massive blast
-    		MagicFx.blast(level, pos, RADIUS * 1.5F, NOVA_COLOR, 30);
+			MagicFx.spectacle("C2", level, pos, "pierre01/sonicboom", 0.18F, NOVA_COLOR, 30, MagicFx.BLAST, Vec3.ZERO, RADIUS * 1.5F, 30); // C2
     		MagicFx.ring(level, pos, null, RADIUS * 2.0F, NOVA_COLOR, 20);
     		MagicFx.ring(level, pos, player.getLookAngle(), RADIUS * 1.2F, NOVA_COLOR, 16);
     		level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.ENDER_DRAGON_GROWL, SoundSource.PLAYERS, 1.5F, 0.6F);

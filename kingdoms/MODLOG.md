@@ -19971,3 +19971,19 @@ Andy's picks (2026-12-02) from Hearthstead: Biome Villages and the interiors aud
 - Classes: `BarberChair`, `HairStyling`, `HairErrands`, `HairBasket` (new); `HairGrowth` (the chair's work waits until it's done; `cutOther`, `impression`, `mourn`, `vow`), `HairSalon` (burn, wig, done), `client.hair.SalonScreen`, `client.hair.HairScreen`, `client.hair.CombedScreen`, `NpcPockets` (purse always, `showPurse`, `take`, `pay`), `Pickpocket`; hooks in `Introductions.learn`, `Bearers`' mourners, `Monks.begin`, `McaCombMixin`. Art: `tools/gen_hair_art.py` (wig).
 - Left out or changed: mourning cuts are for villagers only. A monk's vow shaves once; the hair grows back. The baskets are kept in memory, so a restart empties them.
 - Built (full build passes); not played. The chair's model, the tailor's walk round it, the wig on MCA's model and the talk card with a player speaking haven't been seen in game.
+
+## 0.15.54 (2026-12-02): Fire that roars: flames, embers, black smoke cores, campfire columns (#2567)
+
+Andy's smoke picks, wave 3 (the Physics Mod fire look, remade in our own code; the room smoke and burning bodies are Jaymo's Powers'):
+- **Bigger, livelier flames** (BlazingFires): the fires within 32 blocks are found every half second (sections without fire skipped), and each tick, on a budget (40, a third in low-end mode), tongues of flame (Powers' flame_lick; vanilla's flame without Powers) leap up off them, leaning along the wind under the open sky.
+- **Many more embers**: up to 12 a tick off burning blocks; a block that burns out (a beam gone, a tree fallen, a roof caved in) throws a gust of 12 embers and a burst of flame (5 gusts a scan). Embers now swirl in the updraft before the wind takes them (EmberParticle).
+- **A dense, dark core**: one puff in three of a big blaze's plume budget is a small, nearly black core low over the flames, lit orange, rising slower and paling as it climbs (FireSmoke.core). A lone fire's smoke starts black at its foot. The high smog, the low bank and the ground smoke keep their heights and spread.
+- **Campfires**: a lazy column of smoke that leans downwind under the open sky and thins out slowly; a signal fire's climbs faster and lasts longer.
+- **Blazes** trail dark smoke and embers as they fly.
+- **Smoke sickness** also counts Jaymo's Powers' room-filling fire smoke at your eyes (PowersCompat.fireGas), not thinned for being indoors; staying low still helps.
+- Built; not played. The burning mangrove swamp is the lag test still to do.
+
+## 0.15.55 (2026-12-02): HD Effekseer effects, batch 2 (#2565)
+
+- Added HD effects for elemental spells, healing, death and blood magic, wards, boss entrances and deaths, Giant impacts and the first Monolith Giant defeat. Kingdoms uses its existing effects when Powers is absent.
+- Built. In-game timing and scale await playtesting.

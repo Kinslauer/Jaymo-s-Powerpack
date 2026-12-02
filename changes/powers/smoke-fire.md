@@ -1,6 +1,0 @@
-# Fire fills rooms with smoke, burning bodies burn
-Andy's smoke picks, wave 3 (the Physics Mod fire look, remade in our own code; the Kingdoms half is in its own note):
-- **Rooms fill with real smoke** (SmokeFromFire, mixins on the fire block's tick and the lit campfire's): a fire or a lit campfire under a roof (a block that stops smoke within 12 above; leaves are no roof) feeds the Smoke power's gas, black off fire, dark grey off a campfire. It pools under the ceiling, banks down, leaks out of doors, windows and Advanced Chimneys' chimneys, hides you and greys your view. Only within 48 blocks of a player, at most 8 puffs a tick in all; a campfire puffs every 2 s. Kingdoms' smoke sickness breathes it (SmokeFromFire.fireDensity).
-- **Burning creatures really burn** (BurningBodies, FlameLick, the new flame_lick particle): anything alight within 32 blocks (mobs, players, bodies, ragdolls, severed parts) has tongues of flame licking off its whole body and carried with it, trailing smoke and sparks, in place of vanilla's flat sheet of fire. The Flame Avatar's and Emberborn's looks, soul fire's blue sheet, your own body in first person, low-end mode and anything further off keep the sheet.
-- **Fire smoke parts too**: the particle push now shoves particles that set their own speed (Kingdoms' plumes), as well as nudging the rest.
-- Built; not played.

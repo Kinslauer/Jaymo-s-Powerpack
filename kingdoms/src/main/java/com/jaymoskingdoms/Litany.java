@@ -217,7 +217,7 @@ public final class Litany {
 			return;
 		}
 		mob.hurtServer(level, level.damageSources().indirectMagic(cleric, cleric), mob.getMaxHealth() * DESTROY_BOSS);
-		Fx.blast(level, mob.getBoundingBox().getCenter(), 1.6F, colour(cleric));
+		Fx.spectacle("D1", level, mob.getBoundingBox().getCenter(), "nextsoft01/magiclight", 0.8F, colour(cleric), 22, Fx.BLAST, Vec3.ZERO, 1.6F); // D1
 	}
 
 	// ---- the blessing's gifts ---------------------------------------------------------------------------------------------------
