@@ -160,8 +160,12 @@ public final class Fury {
 			amount *= 1.0F + RECKLESS;
 		}
 		// the berserker's: Wounds Feed Fury, Wild Rage and Twin Axes, and Blood Price's doubled blow
-		boolean own = !cleaving && !CombatArts.striking() && !Berserker.chopping();
-		amount = BruteSkills.dealt(brute, target, Berserker.dealt(brute, target, amount, raging, own));
+		// a blow landing while the target still flinches from the last is turned away after this hook runs: it spends nothing
+		boolean own = !cleaving && !CombatArts.striking() && !Berserker.chopping() && target.hurtTime <= 0;
+		amount = Berserker.dealt(brute, target, amount, raging, own);
+		if (own) {
+			amount = BruteSkills.dealt(brute, target, amount);
+		}
 		if (raging && !cleaving && !CombatArts.striking() && RAMPAGING.getOrDefault(brute.getUUID(), 0L) >= level.getGameTime()) {
 			// the Rampage: the blow carries to every foe round the one struck
 			cleaving = true;
