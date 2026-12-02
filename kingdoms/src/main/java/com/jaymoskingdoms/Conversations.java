@@ -256,6 +256,11 @@ public final class Conversations {
 		ends(player, villager);
 	}
 
+	/** {@code player} is in a talk with {@code villager} just now (the wheel's topics say {@link Hails} acts to them too). */
+	public static boolean talking(ServerPlayer player, Entity villager) {
+		return of(player, villager) != null;
+	}
+
 	/** What {@code player} asked of {@code villager} ends the talk by its nature (an audience, a duel, a spar). */
 	public static void ends(ServerPlayer player, Entity villager) {
 		Talk talk = of(player, villager);

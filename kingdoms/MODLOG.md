@@ -19693,3 +19693,64 @@ Factions now belong to a people — Human, Nonhuman, Bandit, Pirate, Greenskin, 
 - Hint 336: how to grapple (sneak + right-click within 2 blocks, 1.2 s wind-up) and the jab, punch, slam and throw.
 - **Right click throws what a key put in your hand** (Andy: "this should get the right click to throw, but stay as a key to activate"): a vampire's prey held by the throat (Feed still grabs; Feed again still throws too) and a big Druid's creature in hand (the size key still grabs; holding it again still throws). BloodGrab.Release is now sent (it never was), SizeArts.HOLDING (synced) and SizeArts.Hurl, client HeldThrowClient. Feed's, the controls' and the Sizes' text and hint 120 say right click.
 - Built (compiles); not played.
+
+## 0.15.35 (2026-12-01): Greet, compliment or antagonize whoever you're locked on to (#2548)
+
+- **Talk through the social lock** (Andy: "from there you can greet antagonize or compliment npcs and humanoids you encounter. this way talk can ensue through chat bubbles, tensions can rise and fall, and fights can be ended before conflict arises, especially if you were to get the drop on them"). With the social lock (out of combat mode) on a villager, townsfolk, raider, illager, witch, piglin or player within 12 blocks, a talk wheel stands left of the dot, so you can engage them from a distance well outside talking reach (Andy: "the point is to be able to engage with villagers from a distance outside of talk range"). Its spokes are topics (Andy: "the sections of the talk wheel should branch based on topic like the gif instead of scrolling tabs"): **Friendly** (Greet, Wave, Compliment, Thank them, Encourage), **Funny** (Crack a joke, Tease), **Mean** (Antagonize, Mock, Rude gesture) and, once there's something to calm, **Calm things** (Defuse, Apologise, Stand down). Scroll turns the lit spoke round, right click opens a topic (Back returns), and right click on a line says it; a topic with only one line shows the line itself. The middle shows their name, mood, where you stand (Stranger, Acquaintance, Friend...) and your hearts. Within a right click's reach of one of MCA's folk, **Talk** (or Bow, or Introduce yourself) is the last spoke for the usual talk; sneak + right click is untouched (trading). Your line shows as a bubble over your head and they answer over theirs a moment later, in their own temperament's words (lang part `hails`). `Hails`, `client.HailsClient`, `mixin.tweaks.HailUseMixin`.
+- **Tension**: everyone keeps a hidden tension with you (0-6) that eases off by itself at their temperament's pace (cheerful and hotheaded cool in 15 s a point, spiteful 90 s). The dot is white, amber once they're tense, red once they square up.
+- **Greet** eases it a little; someone who can't stand you answers coldly. **Compliment** eases it as their nature takes praise (the proud love it, the suspicious and spiteful don't buy it); the first that lands each day is remembered as kind words and is a heart with MCA's folk; a third within two minutes is flattery and does nothing (a second, for the suspicious).
+- **Antagonize** raises it by temperament (hotheads fastest, the cheerful laugh off the first). The first each day is remembered as rudeness and costs a heart. They answer back, then warn you, then square up (stop and face you for 12 s); the timid run, and the kindhearted, cheerful, devout and gloomy walk off instead. Push past that and the brave, hotheaded, proud and spiteful throw the first punch: a one-on-one brawl that's no crime of yours, since they started it (`Retaliation.provoked`). A guard shoves you back with a last warning instead; anyone else is done with you.
+- **Defuse** (once they're tense) brings it down if their nature allows; it ends squaring up, and a fight they picked over words before more than one of your blows has landed (`Retaliation.talkedDown`).
+- **Stand down** (a weapon in hand, at a foe or anyone squaring up): if you got the drop on them (they aren't set on you yet, and you're behind them or they're still thinking you over), most back off; face to face, few do, the timid most and hotheads least. Remembered as a threat.
+- **Foes can be talked to too**: greeting, complimenting or defusing a raider, illager or anyone set on you is a parley. If it takes (by temperament, halved once they're after you) they leave you be for a minute (90 s after a stand-down), which `ThinkFirst` heeds, until you hit them. Fail, or antagonize one, and they come for you.
+- **Wave, thanks, encouragement, jokes and teasing** go down by temperament: a joke lands with the cheerful, hotheaded, greedy and brave and falls flat with the gloomy, devout and proud; encouragement warms the timid, gloomy, brave, dutiful and kindhearted and needles the proud and spiteful; a tease is fun to the cheerful and brave and an insult to the proud, spiteful, hotheaded and timid. Liked, it eases tension a point and (once a day for each) is a heart with MCA's folk; a tease taken badly costs one. The same thing again within 40 s wears thin ("Again? I heard you the first time."). **Mock** cuts deeper than Antagonize, a **Rude gesture** a little less. **Apologise** works like Defuse, a little likelier to be taken.
+- **The talk wheel branches by topic too**: MCA's talk no longer pages through answers with the scroll wheel. The first ring is the reply to what they said, Quests (when they have a mark), then **Friendly**, **Funny**, **Get to know**, **Close**, **Mean**, **Ask a favour** and **More**, and Take your leave last; each topic opens to its answers with Back. Compliment, Encourage, Tease, Antagonize, Mock and Rude gesture are on it too (they answer in the talk box), and squaring up, running off or a stand-down ends the talk. Any ring with more than 8 spokes ends in **More...** to the rest. The wheel's middle shows their name, mood, where you stand and your hearts. `client.TalkFirst`, `client.mixin.mca.McaDialogueBoxMixin`, `client.WheelCentre`, `client.TopicWheel`.
+- **Hearts you gain or lose show**: every change in an MCA villager's hearts for you (MCA's chat, jokes, hugs, gifts, quests, our compliments and slights) pops "+1 ❤" in green or "-1 ❤" in red over their head, rising and fading over 2.5 s, and the latest change shows beside the hearts in the wheel's middle for 4 s. `HeartPops`, `mixin.mca.McaHeartPopMixin`, `client.HeartPopsClient`.
+- Powers' lock turns to a dot while the one locked hasn't seen you: for monsters it asks our senses (`Senses.unaware`: not after you, you out of its view or it searching), via `Hails.shareSenses`.
+- Not done: the temperament greetings as you pass, stares, slights and feuds from the temperament pick list (another thread, PR #2535).
+- Built; not played.
+
+## 0.15.36 (2026-12-01): Structures mod: every structure placed for a reason (#2549)
+
+- **New structures in the pack**: GaraKrral's Structures (4.6) and Structures+ (3.2) ship unchanged (their licence allows
+  modpacks but no edits), and Kingdoms gives each Structures building a reason to stand where it does, through its own tags:
+  - **Lone homes**: the farmstead cottage, mangrove stilt hut and overgrown manor stand within a day's ride of a town (homesteads),
+    and farms can spawn beside them. The two-storey trading house stands on the road in, within about 300 blocks of a town.
+  - **Camps and work sites**: the red pavilion camp pitches 100 to 400 blocks out from a town; log piles and tree swings stand
+    within about 100 blocks of a home, and only a share of them (half the log piles, a third of the swings).
+  - **Watch and war**: the stone turret joins the fire watches on realm borders. The illager fort keeps at least 130 blocks from
+    anything lived in. The castle under siege only stands where an illager hold (our illager sites, pillager outposts, the
+    illager fort) lies within about 250 blocks to have sent the army.
+  - **Ruins**: the stone corner and mossy hall are ruins with heirs (a living town near, or harsh land); the ruined council
+    chamber joins our old cities (never on anything lived in); the silverfish keep stands at least 190 blocks from anything
+    lived in.
+  - **Shrines**: the mossy chick statues are harvest shrines, only within about 100 blocks of a farm's fields, and only one in four.
+  - The Nether pit and End ship keep their own placement (Hornkin war forts rise near players as they play, so there are
+    no forts in the world to place the pit by).
+- **Inside the buildings** (`StructuresModSites`, added to each Structures piece as it places, their files untouched):
+  - The tree swings come without their wild wolves (they'd be at the family's sheep), and the acacia swing's starter
+    bonus chest is an ordinary house chest.
+  - The silverfish keep is a Stormborn tomb now: its zombie spawners raise draugr, its skeleton spawners silver skeletons,
+    and a sleeping Skeleton Lord stands in the middle of its top floor.
+  - The illager fort's pillager and vindicator spawners are gone; two illagers stand where each one was and stay, so the
+    fort is held, not a mob farm. The villagers locked in it are real captives now, held for the nearest town, so
+    freeing them works like any other captive.
+  - The castle under siege waits, frozen, until a player first comes within about 80 blocks; then the battle starts in
+    front of them, and whoever wins holds the castle. The castle keeps its iron golems (its own), and the illager army
+    brings two redstone golems, which go for the iron golems when the fight starts.
+  - The stone turret's one barrel is the watch's powder store: gunpowder, round and stone shot, now and then grape shot,
+    iron nuggets, paper, string and charcoal (a new loot table). The other barrel keeps its own loot.
+  - The ruined council chamber's old librarian is the hall's keeper: talking to them, they read you the last council's
+    minutes, one sitting a day (five in all), and stay near the hall. The lectern holds a new lore book, "The Last Sitting".
+  - Each mossy chick statue has a Hearthkeeper shrine at its foot (the patrons' shrine, already given), a harvest shrine.
+  - The first time a player comes near a blackstone pit in the Nether, a Hornkin band (three warriors and a brute) comes in
+    at one side and piglins (three and a brute) at the other, and they fight for its gold.
+  - The End ship is unchanged: the End only opens at Knowledge level 5, so its elytra comes late.
+- `PlacementReasons`: four new rules (`shrines_by_fields`, `lairs_apart`, `holds_apart`, `sieges_by_holds`) and thinning
+  (`thin_quarter` / `thin_third` / `thin_half`, a seed-and-chunk roll that leaves the structure's own layout alone).
+- Fix: the five old-age ruins (anvil, court, deep, pillared, truth) wrote their stone golem's spawn as `minCount`/`maxCount`,
+  which 26.3 rejects ("No key count"), so the game refused Kingdoms' worldgen data. Now `count`.
+- Tested: a Kingdoms dev server boots with both jars, no data errors, and the start-up log lists no Structures building without
+  a reason; `locate` finds the cottage and trading house (before the inside changes, which are built but not run). Not played.
+  Lore: the council halls, old keeps, sieges and forts, border turrets, blackstone pits and harvest shrines are new
+  placements in Lore.md for Andy to approve. Structures+'s nine buildings get their own pick list next.

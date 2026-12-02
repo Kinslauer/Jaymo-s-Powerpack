@@ -53,6 +53,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		LetterOfCredit.register();
 		Banks.register();
 		PlacementReasons.register();
+		StructuresModSites.register();
 		McaCompat.register();
 		// offline accounts sign in (EasyAuth, server only) before their character creation starts
 		SignIn.register();
@@ -397,6 +398,9 @@ public final class JaymosKingdoms implements ModInitializer {
 		Theft.register();
 		ForestRangers.register();
 		Retaliation.register();
+		// (Andy, 2026-12-01) greeting, complimenting and antagonizing whoever the social lock holds, and the tension it makes
+		Hails.register();
+		HeartPops.register();
 		Customs.register();
 		// (gb-tent) the tent, and the homestead it claims
 		Homesteads.register();

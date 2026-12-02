@@ -4125,6 +4125,8 @@ public final class PowersCompat {
 	private static java.lang.reflect.@Nullable Method lockPick;
 	private static java.lang.reflect.@Nullable Field lockLocked, lockBlind;
 	private static java.lang.reflect.@Nullable Constructor<?> lockPacket;
+	/** Powers' {@code LockOnClient.heldId()} and {@code softId()}: a fight's lock and the social lock (newer Powers). */
+	private static java.lang.reflect.@Nullable Method lockHeldId, lockSoftId;
 	private static boolean lookedForLock;
 
 	private static void lookForLock() {
@@ -4152,23 +4154,36 @@ public final class PowersCompat {
 		} catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
 			JaymosKingdoms.LOGGER.debug("Couldn't reach Jaymo's Powers' lock-on (older Powers?)", e);
 		}
+		try {
+			Class<?> client = Class.forName("com.jaymospowers.client.LockOnClient");
+			lockHeldId = client.getMethod("heldId");
+			lockSoftId = client.getMethod("softId");
+		} catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+			JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no social lock (older Powers?)", e);
+		}
 	}
 
 	/** Client side: whether this client's Powers lock-on holds a target now (false without Powers). */
 	public static boolean lockedClient() {
-		lookForLock();
-		try {
-			return lockLocked != null && lockLocked.getInt(null) >= 0;
-		} catch (ReflectiveOperationException | RuntimeException e) {
-			return false;
-		}
+		return lockedId() >= 0;
 	}
 
 	/** (0.7.381) The id of the foe Powers' client has locked, or -1 (none, or without Powers). */
 	public static int lockedId() {
 		lookForLock();
 		try {
-			return lockLocked == null ? -1 : lockLocked.getInt(null);
+			// a fight's lock only: the social lock (out of combat mode) is no one's here
+			return lockHeldId != null ? (int)lockHeldId.invoke(null) : lockLocked == null ? -1 : lockLocked.getInt(null);
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return -1;
+		}
+	}
+
+	/** Client side: the id of the one Powers' social lock holds (out of combat mode, {@link Hails}), or -1. */
+	public static int softLockId() {
+		lookForLock();
+		try {
+			return lockSoftId == null ? -1 : (int)lockSoftId.invoke(null);
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			return -1;
 		}
@@ -4250,6 +4265,33 @@ public final class PowersCompat {
 		}
 		try {
 			return lockTarget == null ? null : (LivingEntity)lockTarget.invoke(player);
+		} catch (Throwable e) {
+			return null;
+		}
+	}
+
+	/** Powers' {@code LockOn.focus(ServerPlayer)}. */
+	private static java.lang.invoke.@Nullable MethodHandle lockFocus;
+	private static boolean lookedForLockFocus;
+
+	/**
+	 * Whom {@code player}'s lock holds, the social lock's (out of combat mode) or a fight's, or null (always without Powers,
+	 * or with a Powers older than the social lock). {@link #lockTarget} is a fight's only.
+	 */
+	public static @Nullable LivingEntity lockFocus(net.minecraft.server.level.ServerPlayer player) {
+		if (!lookedForLockFocus) {
+			lookedForLockFocus = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					lockFocus = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.core.LockOn"), "focus",
+						java.lang.invoke.MethodType.methodType(LivingEntity.class, net.minecraft.server.level.ServerPlayer.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Jaymo's Powers has no social lock (older Powers?)", e);
+				}
+			}
+		}
+		try {
+			return lockFocus == null ? null : (LivingEntity)lockFocus.invoke(player);
 		} catch (Throwable e) {
 			return null;
 		}

@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "structures:swing", "required": false},
+    {"id": "structures:swing2", "required": false},
+    {"id": "structures:swing_acacia", "required": false},
+    {"id": "structures:swing_birch", "required": false},
+    {"id": "structures:swing_cherry", "required": false},
+    {"id": "structures:swing_dark", "required": false},
+    {"id": "structures:swing_jungle", "required": false},
+    {"id": "structures:swing_taiga", "required": false}
+  ]
+}

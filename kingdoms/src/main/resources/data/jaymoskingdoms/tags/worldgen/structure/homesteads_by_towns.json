@@ -60,6 +60,18 @@
     {
       "id": "mvs:diorite_and_deepslate_house",
       "required": false
+    },
+    {
+      "id": "structures:house",
+      "required": false
+    },
+    {
+      "id": "structures:mangrove_house",
+      "required": false
+    },
+    {
+      "id": "structures:medium_house",
+      "required": false
     }
   ]
 }

@@ -32,6 +32,10 @@
     {
       "id": "jaymoskingdoms:truth_ruins",
       "required": false
+    },
+    {
+      "id": "structures:ruined_council",
+      "required": false
     }
   ]
 }

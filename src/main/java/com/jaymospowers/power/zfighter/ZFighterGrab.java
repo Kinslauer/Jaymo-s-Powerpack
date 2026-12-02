@@ -219,11 +219,6 @@ public final class ZFighterGrab {
 		return box.getXsize() * box.getYsize() * box.getZsize() <= MAX_VOLUME;
 	}
 
-	/** A Z Fighter's grapple takes players too, as his old grab did (not one in creative, nor one he couldn't hurt). */
-	public static boolean grapplesPlayer(ServerPlayer player, net.minecraft.world.entity.player.Player other) {
-		return Powers.has(player, ZFighterPower.INSTANCE) && other != player && !other.isCreative() && !other.isSpectator() && player.canHarmPlayer(other);
-	}
-
 	/** At full fury his grapple, landing, is the pounding instead of a hold. Whether it was. */
 	public static boolean grappleFury(ServerPlayer player, LivingEntity foe) {
 		if (!Powers.has(player, ZFighterPower.INSTANCE) || !ZFighterFury.full(player)) {
