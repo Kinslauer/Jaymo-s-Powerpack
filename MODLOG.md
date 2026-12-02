@@ -10953,3 +10953,8 @@ Andy's smoke picks, wave 1 (the moves):
 - **Smoke Step**: blinds whoever is within 2 blocks where you leave and arrive; step again within 3 s of arriving, from your smoke, for half the cooldown, so steps chain.
 - **Backdraft** (SmokeBackdraft): fire, lava or a lit campfire touching a room of your thick smoke (under a roof) sets it off through Ember's flashover wave and lights up to 10 fires round where it started; once per 10 s.
 - Built; not played.
+
+## 0.30.3 (2026-12-02): HD Effekseer effects, batch 2 (#2565)
+
+- Added HD cast, transformation, clash and impact effects for the picked moves, pod touchdowns and successful infusions. One list switches picked rows back to their original visuals. Chrono Punch limits overlapping HD impacts.
+- Built and checked the new assets in a standalone OpenGL probe. In-game timing and scale await playtesting.

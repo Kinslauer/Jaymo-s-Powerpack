@@ -19982,3 +19982,8 @@ Andy's smoke picks, wave 3 (the Physics Mod fire look, remade in our own code; t
 - **Blazes** trail dark smoke and embers as they fly.
 - **Smoke sickness** also counts Jaymo's Powers' room-filling fire smoke at your eyes (PowersCompat.fireGas), not thinned for being indoors; staying low still helps.
 - Built; not played. The burning mangrove swamp is the lag test still to do.
+
+## 0.15.55 (2026-12-02): HD Effekseer effects, batch 2 (#2565)
+
+- Added HD effects for elemental spells, healing, death and blood magic, wards, boss entrances and deaths, Giant impacts and the first Monolith Giant defeat. Kingdoms uses its existing effects when Powers is absent.
+- Built. In-game timing and scale await playtesting.
