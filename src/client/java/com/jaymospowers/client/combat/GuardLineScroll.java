@@ -47,7 +47,14 @@ public final class GuardLineScroll {
 			player.playSound(SoundEvents.ARMOR_EQUIP_GENERIC.value(), 0.4F, to == GuardStances.HIGH ? 1.4F : to == GuardStances.LOW ? 0.8F : 1.1F);
 		}
 		String name = to == GuardStances.HIGH ? "high" : to == GuardStances.LOW ? "low" : "middle";
-		player.sendOverlayMessage(Component.translatable("message.jaymospowers.guard_stance." + name));
+		Component shown = Component.translatable("message.jaymospowers.guard_stance." + name);
+		com.jaymospowers.boxing.Boxing.Style style = GuardStances.boxingStyle(to);
+		if (com.jaymospowers.boxing.Boxing.boxing(player) && com.jaymospowers.boxing.Boxing.level(player, style) > 0) {
+			// a boxer's line is a style too, when they know it
+			shown = Component.translatable("message.jaymospowers.guard_stance.boxing", shown,
+				Component.translatable("boxing.jaymospowers.style." + style.id));
+		}
+		player.sendOverlayMessage(shown);
 		return true;
 	}
 }

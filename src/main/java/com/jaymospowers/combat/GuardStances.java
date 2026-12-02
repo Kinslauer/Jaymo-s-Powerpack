@@ -96,6 +96,17 @@ public final class GuardStances {
 		} else {
 			player.setAttached(STANCE, to);
 		}
+		if (player instanceof net.minecraft.server.level.ServerPlayer server && com.jaymospowers.boxing.Boxing.boxing(server)) {
+			// (Andy, 2026-12-01: "what if the scrolling changed your boxing stances instead? so the three stances align with
+			// the block stances") a boxer's line brings its style, if they know it; if not, their style guards that line
+			com.jaymospowers.boxing.Boxing.use(server, boxingStyle(to));
+		}
+	}
+
+	/** The boxing style each line belongs to: the Arrow Slit's gloves at the face high, the Long Guard middle, the Bastion's low arm low. */
+	public static com.jaymospowers.boxing.Boxing.Style boxingStyle(int line) {
+		return line == HIGH ? com.jaymospowers.boxing.Boxing.Style.ARROW_SLIT
+			: line == LOW ? com.jaymospowers.boxing.Boxing.Style.BASTION : com.jaymospowers.boxing.Boxing.Style.LONG_GUARD;
 	}
 
 	/** {@code entity}'s guard stance (both sides): {@link #MID} for anyone without one. */
