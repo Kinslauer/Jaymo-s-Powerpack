@@ -17,26 +17,46 @@ Code, rewritten for Fabric and Minecraft 26.3:
 - boss/BossStagePayload -> com.jaymoskingdoms.bosses.BossStages
 - titans/StormTitan and titans/TitanBoss (its moves: called lightning, wind gust, thunder clap, storm dash, the tempest
   ring and the sky's strikes) -> com.jaymoskingdoms.titans.StormTitan
-- titans/AltarBlock (the sigil rite) -> com.jaymoskingdoms.titans.StormAltarBlock
-- titans/Titans, titans/SigilItem (the storm sigil, core, titan shard, altar) -> com.jaymoskingdoms.titans.Titans
+- titans/FrostTitan (slam, ice spikes, frost breath, blizzard, Absolute Zero) -> com.jaymoskingdoms.titans.FrostTitan
+- titans/TideTitan (trident throw, tidal wave, whirlpool, water jet, the tsunami) -> com.jaymoskingdoms.titans.TideTitan
+- titans/MagmaTitan (meteors, eruption, flame breath, lava pools, the cataclysm's fissures)
+  -> com.jaymoskingdoms.titans.MagmaTitan
+- titans/Element -> com.jaymoskingdoms.titans.Element
+- titans/AltarBlock (the sigil rite, one altar for each element) -> com.jaymoskingdoms.titans.TitanAltarBlock
+- the titans' falling meteors and rising ice and stone spikes (block displays) -> com.jaymoskingdoms.titans.TitanFx
+- titans/Titans, titans/SigilItem (the sigils, cores, titan shard, altars) -> com.jaymoskingdoms.titans.Titans,
+  com.jaymoskingdoms.titans.TitanCoreItem (binding a core into a spell tome is ours)
 - client/BossBarOverlay (the staged bar: notches, a trail of health lost, three stage gems, the stage name; the stage
   banner), drawn in Jaymo's Kingdoms' own HUD look -> com.jaymoskingdoms.client.bosses.StagedBossBars
 - client/BossRenderer and client/StageBones (stage skins, glow masks, stage bones growing in, growth per stage)
   -> com.jaymoskingdoms.client.bosses.StagedBossRenderer
 
 Art, as it is (renamed where shown):
-- assets/jaymoskingdoms/geckolib/models/entity/storm_titan.geo.json
-- assets/jaymoskingdoms/geckolib/animations/entity/storm_titan.animation.json
+- assets/jaymoskingdoms/geckolib/models/entity/storm_titan.geo.json, frost_titan.geo.json, tide_titan.geo.json,
+  magma_titan.geo.json
+- assets/jaymoskingdoms/geckolib/animations/entity/storm_titan.animation.json, frost_titan.animation.json,
+  tide_titan.animation.json, magma_titan.animation.json
 - assets/jaymoskingdoms/textures/entity/storm_titan.png, storm_titan_stage2.png, storm_titan_stage3.png,
-  storm_titan_glowmask.png, storm_titan_stage2_glowmask.png, storm_titan_stage3_glowmask.png
-- assets/jaymoskingdoms/textures/item/storm_sigil.png, titan_shard.png, storm_titan_core.png (storm_core.png)
+  storm_titan_glowmask.png, storm_titan_stage2_glowmask.png, storm_titan_stage3_glowmask.png, and the same six for
+  frost_titan, tide_titan and magma_titan
+- assets/jaymoskingdoms/textures/item/storm_sigil.png, titan_shard.png, storm_titan_core.png (storm_core.png),
+  frost_sigil.png, tide_sigil.png, magma_sigil.png, frost_titan_core.png, tide_titan_core.png, magma_titan_core.png
+  (frost_core.png, tide_core.png, magma_core.png)
 - assets/jaymoskingdoms/textures/block/storm_altar_base.png, storm_altar_pillar.png, storm_altar_dish.png,
-  storm_altar_inner.png, storm_altar_crystal.png, storm_altar_copper.png
-- assets/jaymoskingdoms/models/block/storm_altar.json (the altar's whole model, texture names moved to our namespace)
+  storm_altar_inner.png, storm_altar_crystal.png, storm_altar_copper.png, and frost_altar_*, tide_altar_* and
+  magma_altar_* (base, pillar, dish, inner, crystal)
+- assets/jaymoskingdoms/models/block/storm_altar.json, frost_altar.json, tide_altar.json, magma_altar.json (the
+  altars' whole models, texture names moved to our namespace), and their blockstates and item models
 - data/jaymoskingdoms/structure/storm_shrine/shrine.nbt (shrines/storm_shrine.nbt, its altar renamed;
   kingdoms/tools/storm_shrine_port.py)
-- the shrine's placement (worldgen/structure, template_pool and structure_set storm_shrine), on fewer biomes
-- the lang lines for the Storm Titan, its stages (Gathering Storm, Tempest), the stage banner and the tempest hint
+- data/jaymoskingdoms/structure/frost_shrine/shrine.nbt, tide_shrine/shrine.nbt, magma_shrine/shrine.nbt
+  (shrines/<element>_shrine.nbt, their altars renamed; kingdoms/tools/titan_shrine_port.py)
+- the shrines' placement (worldgen/structure, template_pool and structure_set for each shrine), on our own choice of
+  biomes; the magma shrine also on the ashlands (magma_shrine_ashlands)
+- the loot tables entities/frost_titan, tide_titan and magma_titan (each titan's core and titan shards)
+- the lang lines for the four titans, their stages (Gathering Storm, Tempest; Glacial Wrath, Absolute Zero; Rising
+  Tide, Tsunami; Molten Core, Cataclysm), the stage banner and the ultimates' hints
 
 The model, animations and stage skins were made by Celestial Ascent's own generator scripts; copies of the ones for
-the Storm Titan are kept in kingdoms/art/storm_titan/ as the model's source.
+the Storm Titan are kept in kingdoms/art/storm_titan/ as the model's source, and the Frost, Tide and Magma Titans' in
+kingdoms/art/frost_titan/, tide_titan/ and magma_titan/ (using storm_titan/'s titanlib.py and anim_helpers.py).

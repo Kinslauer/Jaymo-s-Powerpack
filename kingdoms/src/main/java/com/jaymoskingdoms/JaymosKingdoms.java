@@ -1148,7 +1148,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		com.jaymoskingdoms.beasts.Beasts.register();
 		// Kingdoms' GeckoLib mobs: the barrow beetle (the example to copy) and the Stormborn Tomb's draugr
 		com.jaymoskingdoms.inhabitants.Inhabitants.register();
-		// the Elemental Titans (ported from Celestial Ascent): the Storm Titan, its sigil, shrine altar and drops
+		// the Elemental Titans (ported from Celestial Ascent): storm, frost, tide and magma, their sigils, shrine altars, drops, shrine maps and constellations
 		com.jaymoskingdoms.titans.Titans.register();
 		// 0.7.137: the wind dragons (Notus first)
 		com.jaymoskingdoms.dragons.Dragons.register();

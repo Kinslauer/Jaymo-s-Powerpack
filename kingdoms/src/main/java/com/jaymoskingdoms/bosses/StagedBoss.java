@@ -55,7 +55,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A great foe that fights in three stages, the base every staged boss shares (the Storm Titan first). Ported from Celestial
+ * A great foe that fights in three stages, the base every staged boss shares (the four Elemental Titans). Ported from Celestial
  * Ascent's {@code CelestialBoss} by lonitys (GNU GPL v3; see {@code licenses/celestialascent/NOTICE}), on our own systems:
  * <ul>
  * <li><b>Stages</b> ({@link #STAGES}): at two thirds and at one third of its health it changes stage. It stops for
@@ -254,6 +254,23 @@ public abstract class StagedBoss extends Monster implements GeoEntity {
 		if (this.level() instanceof ServerLevel level) {
 			e.hurtServer(level, this.damageSources().mobAttack(this), damage);
 		}
+	}
+
+	/** The way from it to {@code target} along the ground (a unit vector); straight ahead if they stand on it. */
+	public Vec3 flatDirTo(LivingEntity target) {
+		Vec3 d = target.position().subtract(this.position());
+		Vec3 flat = new Vec3(d.x, 0, d.z);
+		return flat.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0, this.getYRot()) : flat.normalize();
+	}
+
+	/** Whether {@code e} is inside a cone from {@code origin} along {@code dir}. */
+	public static boolean inCone(LivingEntity e, Vec3 origin, Vec3 dir, double halfAngleDeg, double length) {
+		Vec3 to = e.position().add(0, e.getBbHeight() / 2, 0).subtract(origin);
+		double dist = to.length();
+		if (dist > length || dist < 0.01) {
+			return dist < 0.01;
+		}
+		return to.normalize().dot(dir.normalize()) >= Math.cos(Math.toRadians(halfAngleDeg));
 	}
 
 	/** Turns it to face {@code p} at once (moves that aim). */
@@ -528,6 +545,20 @@ public abstract class StagedBoss extends Monster implements GeoEntity {
 			}
 		});
 		return out;
+	}
+
+	/** On death, lights its constellation for the players who earned its loot and whoever struck the last blow. */
+	@Override
+	public void die(DamageSource src) {
+		boolean was = this.dead;
+		super.die(src);
+		if (!was && this.dead && this.level() instanceof ServerLevel level) {
+			List<ServerPlayer> players = this.eligiblePlayers(level);
+			if (src.getEntity() instanceof ServerPlayer killer && !players.contains(killer)) {
+				players.add(killer);
+			}
+			BossConstellations.lit(level, this, players);
+		}
 	}
 
 	@Override
