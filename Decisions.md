@@ -1316,3 +1316,5 @@ Andy: "Merge" (PR #2177, The Last Lantern). Includes its required written-start 
 - 2026-12-02 4:39 PM ET (Andy, Mythos p2 thread): "merge" — PR #2617 (box crossbow) merged on Andy's word. Untested in game. Bot PR #2598 superseded.
 - 2026-12-02 4:49 PM ET (Andy, Mythos k7 thread): Mythos & Mortals is MIT ("the author just forgot to change" the jar's All Rights Reserved). Lore paragraph "The olive and the painted jar" approved. PR #2620 not merged yet.
 - 2026-12-02 4:54 PM ET (Andy, Mythos k7 thread): "merge" — PR #2620 (olives, oil, amphora, marble, wine Boldness) squash-merged on Andy's word once all checks passed. Untested in game. Bot PR #2594 superseded.
+- 2026-12-02 4:49 PM ET (Andy, Mythos k1 thread): "merge" — PR #2621 (bronze panoplies) merged on Andy's word; bot PR #2593 closed on his word (5:12 PM). Untested in game.
+- 2026-12-02 5:13 PM ET (Andy, Mythos k1 thread): heavy bronze crest stays front to back as Mythos has it ("keep it mythos"), not side to side as the plan said. Pillared tomb guards at 12 armour (from 4) and the consul at 14 (from 8) are fine.
