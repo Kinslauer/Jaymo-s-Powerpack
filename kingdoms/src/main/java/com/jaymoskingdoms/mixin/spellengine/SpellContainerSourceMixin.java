@@ -1,5 +1,6 @@
 package com.jaymoskingdoms.mixin.spellengine;
 
+import com.jaymoskingdoms.ArcherSkills;
 import com.jaymoskingdoms.BruteSkills;
 import com.jaymoskingdoms.ForceSkills;
 import com.jaymoskingdoms.forms.FormSkills;
@@ -36,6 +37,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * The same for a Monk's Way of Force skills ({@link ForceSkills}) with the fists free or in knuckles, and a Brute's skills
  * ({@link BruteSkills}) with a form weapon (an axe) in hand: both are in {@code #jaymoskingdoms:weapon_forms} too, or the
  * container would turn them away.
+ * A Ranger's archer skills ({@link ArcherSkills}) with a bow or crossbow in hand: a bow whose own container resolves (the Archers'
+ * kind) takes them as it takes the forms, and one without is given the forms' container; they are in the tag too.
  * Runs on both sides, as Spell Engine does.
  */
 @Mixin(value = SpellContainerSource.class, remap = false)
@@ -54,7 +57,9 @@ abstract class SpellContainerSourceMixin {
 			return new SpellContainer(SpellContainer.ContentType.TAG, LIGHTNING_TOME, "", "", 0, List.of(), 0);
 		}
 		if (player == null || held != null && held.isResolver() || FormSkills.spells(player).isEmpty() && ForceSkills.spells(player).isEmpty()
-			&& !(Forms.formWeapon(player.getMainHandItem()) && !BruteSkills.spells(player).isEmpty())) {
+			&& !(Forms.formWeapon(player.getMainHandItem()) && !BruteSkills.spells(player).isEmpty())
+			// RPG classes patch 5: a Ranger's archer skills with a bow in hand
+			&& ArcherSkills.spells(player).isEmpty()) {
 			return held;
 		}
 		return new SpellContainer(SpellContainer.ContentType.TAG, FormSkills.TAG, "", "", 0, List.of(), 0);
@@ -63,7 +68,8 @@ abstract class SpellContainerSourceMixin {
 	@Inject(method = "spellMatchesContentType", at = @At("HEAD"), cancellable = true)
 	private static void jaymoskingdoms$formsFitAny(Holder<Spell> spell, SpellContainer.ContentType type, TagKey<Spell> tag,
 		CallbackInfoReturnable<Boolean> cir) {
-		if (type != SpellContainer.ContentType.NONE && FormSkills.ours(spell.unwrapKey().map(key -> key.identifier()).orElse(null))) {
+		net.minecraft.resources.Identifier id = spell.unwrapKey().map(key -> key.identifier()).orElse(null);
+		if (type != SpellContainer.ContentType.NONE && (FormSkills.ours(id) || ArcherSkills.ours(id))) {
 			cir.setReturnValue(true);
 		}
 	}

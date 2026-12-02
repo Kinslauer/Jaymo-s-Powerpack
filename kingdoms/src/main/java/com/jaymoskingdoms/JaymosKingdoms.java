@@ -1260,6 +1260,9 @@ public final class JaymosKingdoms implements ModInitializer {
 		// the Monk's Way of Force (RPG classes patch 4): fighting knuckles and the light fighter's garb (the road itself is TreePerks')
 		Knuckles.register();
 		FightersGarb.register();
+		// the Ranger's archer crossroads (RPG classes patch 5): gas and crystal arrows, the venom flask, the decoy, three archer sets
+		ArcherKit.register();
+		ArcherGarb.register();
 		StorageEnchanting.register();
 		ScentTrails.register();
 		HiddenChange.register();

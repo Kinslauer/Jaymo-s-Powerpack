@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "H": "#c:hides",
+    "W": "#minecraft:wool"
+  },
+  "pattern": [
+    "HWH",
+    "H H"
+  ],
+  "result": {
+    "id": "jaymoskingdoms:frost_hood"
+  }
+}

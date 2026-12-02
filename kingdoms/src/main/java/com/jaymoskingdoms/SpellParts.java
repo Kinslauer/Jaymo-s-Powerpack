@@ -187,10 +187,10 @@ public final class SpellParts {
 	 * The id of a Spell Engine spell is "spoken and handed" like the rest: whether a Spell Engine caster is gagged, silenced or bound.
 	 * A Brute's skills on the bar ({@link BruteSkills}) are martial, not spells: no words, and both hands may hold axes; but a
 	 * body held fast, netted, bound or down can't swing or leap either. The same for a Monk's Way of Force skills ({@link ForceSkills}),
-	 * the fists' own arts.
+	 * the fists' own arts. And a Ranger's archer skills ({@link ArcherSkills}), loosed from the bow in both hands.
 	 */
 	public static boolean engineBlocked(LivingEntity caster, Identifier spell) {
-		if (BruteSkills.ours(spell) || ForceSkills.ours(spell)) {
+		if (BruteSkills.ours(spell) || ForceSkills.ours(spell) || ArcherSkills.ours(spell)) {
 			return HeldFast.locked(caster) || Nets.netted(caster) || Captives.bound(caster) || Downed.isDowned(caster);
 		}
 		return !canSpeak(caster) || !handFree(caster, null);

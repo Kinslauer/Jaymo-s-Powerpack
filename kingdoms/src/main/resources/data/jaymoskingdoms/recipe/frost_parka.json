@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "H": "#c:hides",
+    "W": "#minecraft:wool"
+  },
+  "pattern": [
+    "H H",
+    "WHW",
+    "HHH"
+  ],
+  "result": {
+    "id": "jaymoskingdoms:frost_parka"
+  }
+}

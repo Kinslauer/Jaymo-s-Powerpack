@@ -45,6 +45,9 @@ import org.jspecify.annotations.Nullable;
  * ({@link Rangers#hunted}, {@link Rangers#hunterQuarry}), and they do more to those and read their trail further
  * ({@link TrailReading}); their fighting ways are {@link HunterWays}'. A Beast Master bonds with a beast they tamed (sneak and the class key, looking at it): it grows
  * with their Ranger level, tougher, harder-biting and a little bigger.</li>
+ * <li><b>Ranger, again at 15: bounty hunter, frost tracker or war bowman</b> (RPG classes patch 5), whichever road was taken
+ * at 10. Their perks and skills are {@link ArcherWays}' and {@link ArcherSkills}'. A frost tracker who is a Beast Master may
+ * bond a polar bear too, which no one can tame ({@link ArcherWays#befriend}).</li>
  * </ul>
  */
 public final class ClassForks {
@@ -67,6 +70,8 @@ public final class ClassForks {
 
 	public static final String ASSASSIN = "thief_assassin", ACROBAT = "thief_acrobat", EVOKER = "mage_evoker", WARDER = "mage_warder",
 		HUNTER = "ranger_hunter", BEASTS = "ranger_beasts";
+	/** The Ranger's second crossroads, at 15 (RPG classes patch 5): bounty hunter, frost tracker, war bowman ({@link ArcherWays}). */
+	public static final String BOUNTY = "ranger_bounty", FROST = "ranger_frost", WAR = "ranger_war";
 
 	/** A Beast Master's bonded beast. Saved, kept through death. */
 	static final AttachmentType<UUID> BEAST = AttachmentRegistry.create(JaymosKingdoms.id("ranger_beast"),
@@ -137,7 +142,13 @@ public final class ClassForks {
 	 * ordinary pet). False when it wasn't that (the key goes on to claim the land).
 	 */
 	static boolean bond(ServerPlayer player) {
-		if (ClassTrees.has(player, BEASTS) == 0 || !(Arcana.sighted(player) instanceof TamableAnimal beast) || !beast.isTame() || !beast.isOwnedBy(player)) {
+		if (ClassTrees.has(player, BEASTS) == 0) {
+			return false;
+		}
+		LivingEntity beast = Arcana.sighted(player);
+		// (RPG classes patch 5) a frost tracker's polar bear, befriended with a fish, as no one can tame one
+		boolean polar = beast instanceof net.minecraft.world.entity.animal.polarbear.PolarBear bear && ArcherWays.befriend(player, bear);
+		if (!polar && (!(beast instanceof TamableAnimal tame) || !tame.isTame() || !tame.isOwnedBy(player))) {
 			return false;
 		}
 		LivingEntity old = beast(player);
