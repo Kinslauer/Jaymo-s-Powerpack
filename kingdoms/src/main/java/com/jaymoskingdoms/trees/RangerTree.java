@@ -4,15 +4,19 @@ import static com.jaymoskingdoms.Classes.PlayerClass.RANGER;
 
 import com.jaymoskingdoms.ClassForks;
 import com.jaymoskingdoms.ClassTrees;
+import com.jaymoskingdoms.HunterAdrenaline;
+import com.jaymoskingdoms.HunterRolls;
 import com.jaymoskingdoms.HunterSigns;
 import com.jaymoskingdoms.RogueExtras;
 import com.jaymoskingdoms.Skills.Perk;
+import com.jaymoskingdoms.forms.HunterCuts;
 import java.util.List;
 import java.util.Set;
 
 /**
  * The Ranger's tree: Archery, moved off Survival and the Ranger's alone now (the Bear Trap and the net are shared, see their
- * trees), and a crossroads of its own at 10: Hunter or Beast Master ({@link ClassForks}).
+ * trees), and a crossroads of its own at 10: Hunter or Beast Master ({@link ClassForks}). Under the Hunter's road: the signs, the
+ * cuts and trance, and the roll tricks ({@link com.jaymoskingdoms.HunterWays}).
  */
 final class RangerTree {
 	private RangerTree() {
@@ -42,5 +46,14 @@ final class RangerTree {
 		ClassTrees.add(HunterSigns.WARD, Set.of(RANGER), 1, 2, 14, 8, 2, road, List.of());
 		ClassTrees.add(HunterSigns.GLYPH, Set.of(RANGER), 1, 2, 16, 8, 3, road, List.of());
 		ClassTrees.add(HunterSigns.CHARM, Set.of(RANGER), 1, 2, 18, 8, 4, road, List.of());
+		// the Hunter's cuts and the battle trance, on the Spell Engine bar with a sword in hand (HunterCuts)
+		ClassTrees.add(HunterCuts.LUNGE, Set.of(RANGER), 1, 1, 10, 9, 0, road, List.of());
+		ClassTrees.add(HunterCuts.OVERHEAD, Set.of(RANGER), 1, 2, 12, 9, 1, road, List.of());
+		ClassTrees.add(HunterCuts.SPIN, Set.of(RANGER), 1, 2, 14, 9, 2, road, List.of());
+		ClassTrees.add(HunterAdrenaline.TRANCE, Set.of(RANGER), 1, 2, 16, 9, 3, road, List.of());
+		// the roll tricks: a crossroads of three, one taken
+		ClassTrees.add(HunterRolls.GLYPH, Set.of(RANGER), 1, 1, 15, 10, 1, road, List.of(HunterRolls.FLAME, HunterRolls.FOOTWORK));
+		ClassTrees.add(HunterRolls.FLAME, Set.of(RANGER), 1, 1, 15, 10, 2, road, List.of(HunterRolls.GLYPH, HunterRolls.FOOTWORK));
+		ClassTrees.add(HunterRolls.FOOTWORK, Set.of(RANGER), 1, 1, 15, 10, 3, road, List.of(HunterRolls.GLYPH, HunterRolls.FLAME));
 	}
 }

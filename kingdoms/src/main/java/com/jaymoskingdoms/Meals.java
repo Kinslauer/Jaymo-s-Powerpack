@@ -537,7 +537,10 @@ public final class Meals {
 		return true;
 	}
 
-	/** A stove by {@code v}'s bed (looked for once a day), or null: a furnace, smoker, lit campfire, or one of Kitchen's hot blocks. */
+	/**
+	 * A stove by {@code v}'s bed (looked for once a day), or null: a furnace, smoker, lit campfire, one of Kitchen's hot
+	 * blocks, or a Hearthstead cooking pot, bread oven or fireplace ({@link Hearthstead#STOVES}).
+	 */
 	static @Nullable BlockPos stove(ServerLevel level, Villager v, long day) {
 		long[] known = STOVES.get(v.getUUID());
 		if (known != null && known[0] == day) {
@@ -549,7 +552,7 @@ public final class Meals {
 			double best = Double.MAX_VALUE;
 			for (BlockPos p : BlockPos.betweenClosed(home.pos().offset(-STOVE_REACH, -2, -STOVE_REACH), home.pos().offset(STOVE_REACH, 2, STOVE_REACH))) {
 				BlockState state = level.getBlockState(p);
-				boolean hot = state.is(Blocks.FURNACE) || state.is(Blocks.SMOKER) || state.is(HEAT)
+				boolean hot = state.is(Blocks.FURNACE) || state.is(Blocks.SMOKER) || state.is(HEAT) || state.is(Hearthstead.STOVES)
 					|| state.getBlock() instanceof CampfireBlock && state.getValue(CampfireBlock.LIT);
 				double d = p.distSqr(home.pos());
 				if (hot && d < best) {

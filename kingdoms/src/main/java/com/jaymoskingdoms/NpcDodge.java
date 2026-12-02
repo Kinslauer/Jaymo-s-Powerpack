@@ -126,10 +126,10 @@ public final class NpcDodge {
 	// ---- reading a blow --------------------------------------------------------------------------------------------------
 
 	/**
-	 * (MobCombat's swing, the game's melee goal, MCA's melee task) {@code attacker}'s blow at {@code target} lands in {@code ticks}: a
+	 * (MobCombat's swing, the game's melee goal, MCA's melee task, a Hunter's charged overhead) {@code attacker}'s blow at {@code target} lands in {@code ticks}: a
 	 * dodger that sees it may roll out of it, {@link #ROLL_LEAD} before. True if it has rolled now (a blow due now then misses).
 	 */
-	public static boolean incoming(LivingEntity target, Mob attacker, int ticks) {
+	public static boolean incoming(LivingEntity target, LivingEntity attacker, int ticks) {
 		if (!(target instanceof Mob dodger) || !(dodger.level() instanceof ServerLevel level) || Downed.isDowned(target) || !dodger(dodger)) {
 			return false;
 		}
@@ -169,7 +169,7 @@ public final class NpcDodge {
 	 * (the game's melee goal, MCA's melee task, {@link MobCombat}'s blow as it falls) {@code target} has just rolled out of
 	 * {@code attacker}'s blow: the blow coming due now is that one, and goes by. Once for each roll.
 	 */
-	public static boolean dodged(LivingEntity target, Mob attacker) {
+	public static boolean dodged(LivingEntity target, LivingEntity attacker) {
 		State s = target instanceof Mob m ? STATES.get(m) : null;
 		if (s == null || s.rolledFrom != attacker || target.level().getGameTime() - s.rolledAt > DODGED_TICKS) {
 			return false;

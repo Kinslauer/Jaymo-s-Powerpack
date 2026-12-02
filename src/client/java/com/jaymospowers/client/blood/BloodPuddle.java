@@ -571,10 +571,70 @@ public final class BloodPuddle extends Particle implements BloodDecals.Decal {
 					continue;
 				}
 				this.plane(decals, camera, px0, px1, pz0, pz1, topY, cx, cz, size, light, fade);
+				this.soak(decals, camera, pos, px0, px1, pz0, pz1, topY, cx, cz, size, light, fade);
 				laid = true;
 			}
 		}
 		return laid;
+	}
+
+	/** Soaked into the block's pattern: this share of the puddle's opacity at its heart, falling off to nothing at its rim. */
+	static final float SOAK_ALPHA = 0.55F;
+	/** The soak is laid as a grid this many squares a side over each piece, so its fall-off is smooth. */
+	static final int SOAK_GRID = 4;
+	/** Where the soak reaches to, as a share of the puddle's half size. */
+	static final float SOAK_REACH = 0.85F;
+
+	/**
+	 * Andy's Visceral pick (2026-12-01): "stains follow the block's own pixels". Under the puddle's own shape, the blood
+	 * soaks into the block it lies on: the block's own texture laid over it in the blood's colour, so it's darker in the
+	 * cracks of cobble and the grain of planks, strongest at the heart and gone by the rim. Not water, magma or a footprint.
+	 */
+	private void soak(BloodDecals.State decals, Camera camera, BlockPos pos, double x0, double x1, double z0, double z1, double y, double cx,
+		double cz, float size, int light, float fade) {
+		if (this.wet || this.magma || this.print || BloodSettings.off()) {
+			return;
+		}
+		TextureAtlasSprite block = BloodDecals.blockSprite(this.level.getBlockState(pos));
+		if (block == null) {
+			return;
+		}
+		Vec3 cam = camera.position();
+		float cos = Mth.cos(this.yaw), sin = Mth.sin(this.yaw);
+		float lift = DECAL_LIFT * 0.5F + this.zFight * DECAL_LIFT_JITTER;
+		float halfX = size * this.stretchX * 0.5F * SOAK_REACH, halfZ = size * this.stretchZ * 0.5F * SOAK_REACH;
+		float most = this.drawAlpha * fade * SOAK_ALPHA;
+		if (most <= 0.01F || halfX <= 0.0F || halfZ <= 0.0F) {
+			return;
+		}
+		float bu0 = block.getU0(), bu1 = block.getU1(), bv0 = block.getV0(), bv1 = block.getV1();
+		for (int i = 0; i < SOAK_GRID; i++) {
+			for (int k = 0; k < SOAK_GRID; k++) {
+				double qx0 = Mth.lerp(i / (double) SOAK_GRID, x0, x1), qx1 = Mth.lerp((i + 1) / (double) SOAK_GRID, x0, x1);
+				double qz0 = Mth.lerp(k / (double) SOAK_GRID, z0, z1), qz1 = Mth.lerp((k + 1) / (double) SOAK_GRID, z0, z1);
+				double[][] corners = {{qx0, qz0}, {qx0, qz1}, {qx1, qz1}, {qx1, qz0}};
+				float[] alphas = new float[4];
+				float shown = 0.0F;
+				for (int c = 0; c < 4; c++) {
+					float dx = (float) (corners[c][0] - cx), dz = (float) (corners[c][1] - cz);
+					float lx = dx * cos - dz * sin, lz = dx * sin + dz * cos;
+					float e = Mth.sqrt((lx / halfX) * (lx / halfX) + (lz / halfZ) * (lz / halfZ));
+					alphas[c] = most * (float) Math.pow(Mth.clamp(1.0F - e, 0.0F, 1.0F), 0.6);
+					shown = Math.max(shown, alphas[c]);
+				}
+				if (shown <= 0.005F) {
+					continue;
+				}
+				for (int c = 0; c < 4; c++) {
+					// the block's own texel under this spot (each block's texture laid once over its own square)
+					double fx = corners[c][0] - pos.getX(), fz = corners[c][1] - pos.getZ();
+					float u = bu0 + (bu1 - bu0) * (float) Mth.clamp(fx, 0.0, 1.0);
+					float v = bv0 + (bv1 - bv0) * (float) Mth.clamp(fz, 0.0, 1.0);
+					decals.add(BloodDecals.SOAK_LAYER, (float) (corners[c][0] - cam.x), (float) (y - cam.y) + lift, (float) (corners[c][1] - cam.z),
+						u, v, ARGB.color(Math.round(alphas[c] * 255.0F), this.shown), light);
+				}
+			}
+		}
 	}
 
 	/** One flat piece of the puddle, its sprite cut to fit. */

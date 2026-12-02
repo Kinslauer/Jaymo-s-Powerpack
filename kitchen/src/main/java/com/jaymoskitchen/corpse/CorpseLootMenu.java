@@ -134,6 +134,8 @@ public class CorpseLootMenu extends AbstractContainerMenu {
 		CorpseEntity.PART_RIGHT_LEG, CorpseEntity.PART_LEFT_LEG};
 	/** Button ids: cut off {@link #PARTS}{@code [id - CUT]}; cut off the part a gear slot's attached piece is on ({@code CUT_GEAR + slot}). */
 	public static final int CUT = 0, CUT_GEAR = 10;
+	/** Button id: take everything that can be taken off the body (Andy's Visceral pick, "Take all"). */
+	public static final int TAKE_ALL = 50;
 
 	/** Whether parts can be cut off this body here. */
 	public boolean canCutOff() {
@@ -165,6 +167,9 @@ public class CorpseLootMenu extends AbstractContainerMenu {
 			|| !container.stillValid(player)) {
 			return false;
 		}
+		if (id == TAKE_ALL) {
+			return takeAll(player);
+		}
 		int part = id >= CUT && id < CUT + PARTS.length ? PARTS[id - CUT] : id >= CUT_GEAR && id < CUT_GEAR + CorpseLoot.GEAR ? partFor(id - CUT_GEAR) : 0;
 		if (part == 0 || !loot.corpse.pickCut(part, player)) {
 			return false;
@@ -174,6 +179,24 @@ public class CorpseLootMenu extends AbstractContainerMenu {
 			server.closeContainer();
 		}
 		return true;
+	}
+
+	/**
+	 * Everything on the body that can be taken (not a piece bolted on, not a hidden slot) goes into the taker's inventory,
+	 * as a shift-click on each would. What doesn't fit stays on the body. True if anything moved.
+	 */
+	private boolean takeAll(Player player) {
+		boolean moved = false;
+		for (int i = 0; i < CorpseLoot.SIZE && i < this.slots.size(); i++) {
+			Slot slot = this.slots.get(i);
+			if (slot.isActive() && slot.hasItem() && (i >= CorpseLoot.GEAR || attached(i) < 0)) {
+				moved |= !quickMoveStack(player, i).isEmpty();
+			}
+		}
+		if (moved) {
+			broadcastChanges();
+		}
+		return moved;
 	}
 
 	@Override

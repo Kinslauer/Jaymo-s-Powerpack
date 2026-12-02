@@ -282,11 +282,17 @@ public final class Bleeding {
 		if (!blade && !claws && !(direct instanceof Projectile)) {
 			return;
 		}
+		int bit = Breaks.bit(landed);
+		boolean fresh = (bleeding(victim) & bit) == 0;
 		opening = by;
 		try {
 			open(victim, landed, by instanceof Zombie);
 		} finally {
 			opening = null;
+		}
+		// a blade that just opened a bleeding cut shows it (Andy, 2026-12-01)
+		if (fresh && blade && (bleeding(victim) & bit) != 0 && by instanceof LivingEntity striker) {
+			com.jaymospowers.core.blood.CutBurst.burst(victim, striker, was[index] - now[index]);
 		}
 	}
 

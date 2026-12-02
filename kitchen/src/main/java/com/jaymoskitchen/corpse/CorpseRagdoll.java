@@ -80,9 +80,44 @@ final class CorpseRagdoll {
 		this.world = new LevelRagdollWorld(corpse.level(), corpse);
 		this.keel = keel;
 		corpse.setKeeling(keel != null);
+		// (Andy's Visceral pick) a person dying on their feet twitches a few times once they're down
+		if (keel != null && body.rig.shape == com.jaymoskitchen.ragdoll.RagdollRig.Shape.HUMANOID) {
+			this.twitches = TWITCHES_LEAST + corpse.getRandom().nextInt(TWITCHES_MORE + 1);
+		}
 		write(corpse);
 		this.wasAsleep = body.asleep();
 		this.sinceSent = RESEND_EVERY;
+	}
+
+	/** Death throes: the twitches left, and the ticks till the next (counted once it's down). */
+	private int twitches, untilTwitch = TWITCH_FIRST;
+	private static final int TWITCHES_LEAST = 2, TWITCHES_MORE = 3, TWITCH_FIRST = 8, TWITCH_GAP = 9, TWITCH_GAP_MORE = 14;
+	/** A twitch flicks a hand, a foot or the head this fast (blocks a tick), a little up. */
+	private static final double TWITCH_KICK = 0.09, TWITCH_LIFT = 0.05;
+	private static final int[] TWITCHING = {com.jaymoskitchen.ragdoll.RagdollRig.R_HAND, com.jaymoskitchen.ragdoll.RagdollRig.L_HAND,
+		com.jaymoskitchen.ragdoll.RagdollRig.R_FOOT, com.jaymoskitchen.ragdoll.RagdollRig.L_FOOT, com.jaymoskitchen.ragdoll.RagdollRig.HEAD};
+
+	/**
+	 * Andy's Visceral pick (2026-12-01): "death throes: stagger, then twitch". Down on the ground after keeling over, a
+	 * person's body twitches a few times: a hand, a foot or the head flicks, then it lies still. Not while it's held,
+	 * carried or pinned.
+	 */
+	private void twitch(CorpseEntity corpse) {
+		if (twitches <= 0 || keel != null || body.gripped() || body.pinned() || corpse.isNoGravity() || !body.grounded()
+			|| --untilTwitch > 0) {
+			return;
+		}
+		twitches--;
+		untilTwitch = TWITCH_GAP + corpse.getRandom().nextInt(TWITCH_GAP_MORE);
+		int point = TWITCHING[corpse.getRandom().nextInt(TWITCHING.length)];
+		if (point >= body.x.length) {
+			return;
+		}
+		double angle = corpse.getRandom().nextDouble() * Math.PI * 2.0;
+		body.px[point] = body.x[point] - Math.cos(angle) * TWITCH_KICK;
+		body.py[point] = body.y[point] - TWITCH_LIFT;
+		body.pz[point] = body.z[point] - Math.sin(angle) * TWITCH_KICK;
+		body.wake();
 	}
 
 	/** It stops keeling over and falls the rest of the way however it falls. */
@@ -139,6 +174,7 @@ final class CorpseRagdoll {
 			}
 			body.shove(pushed.x, pushed.y, pushed.z);
 		}
+		twitch(corpse);
 		boolean keeling = keel != null && keel.steer(body);
 		boolean sliding = slump != null && slump.steer(body);
 		double[] before = body.speed();

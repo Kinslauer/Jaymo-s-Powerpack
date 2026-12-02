@@ -176,8 +176,21 @@ public final class BoxingPoses {
 	 * {@code moveAge}: ticks since the evade began.
 	 */
 	public record Look(Boxing.Style style, int spent, Boxing.@Nullable Punch punch, float wind, float punchAt, boolean heavy, BoxingEvades.@Nullable Move move,
-		float moveAge, boolean blocking) {
+		float moveAge, boolean blocking, boolean adapted, int line) {
 	}
+
+	// ===== a line whose style isn't known: the Z Fighter's guard, adapted to it ======================================
+	/**
+	 * (Andy, 2026-12-01: "if you dont know that line's style you can adapt the z fighter stance for whichever you're
+	 * missing") A boxer on a guard line ({@link com.jaymospowers.combat.GuardStances}) whose style they haven't learned
+	 * stands in the Z Fighter's crossed-forearm guard, held at that line: arm pitch, turned in across the body, the elbow's
+	 * fold, then the crouch and hunch, for the high, middle and low lines.
+	 */
+	static final float[] Z_HIGH = {-2.05F, 0.65F, -0.55F, 0.1F, 0.1F};
+	static final float[] Z_MID = {-1.45F, 0.7F, -0.85F, 0.15F, 0.12F};
+	static final float[] Z_LOW = {-0.85F, 0.6F, -1.05F, 0.35F, 0.25F};
+	/** Raised in a block: the crossed arms pulled this much tighter in, and the crouch this much deeper. */
+	static final float Z_BLOCK_IN = 0.1F, Z_BLOCK_CROUCH = 0.08F;
 
 	/**
 	 * The last punch each player was told to have thrown ({@link Boxing#LOOK}, less its tiredness bits): when its pose
@@ -338,7 +351,10 @@ public final class BoxingPoses {
 			state.setData(KEY, null);
 			return;
 		}
-		state.setData(KEY, new Look(style, Boxing.spent(player), punch, wind, punchAt, slipped, move, age, player.isBlocking()));
+		// (guard stances) a line whose style they don't know: the Z Fighter's guard, adapted to it
+		int line = com.jaymospowers.combat.GuardStances.stance(player);
+		boolean adapted = com.jaymospowers.combat.GuardStances.boxingStyle(line) != style;
+		state.setData(KEY, new Look(style, Boxing.spent(player), punch, wind, punchAt, slipped, move, age, player.isBlocking(), adapted, line));
 	}
 
 	/**
@@ -386,7 +402,9 @@ public final class BoxingPoses {
 			keep(state, leadRight, leadElbow, rearElbow);
 			return true;
 		}
-		if (look.blocking()) {
+		if (look.adapted()) {
+			zGuard(model, look.line(), lead, rear, leadElbow, rearElbow, leadRight, look.blocking());
+		} else if (look.blocking()) {
 			switch (look.style()) {
 				case ARROW_SLIT -> {
 					set(lead, leadRight, SLIT_BLOCK_PITCH, SLIT_BLOCK_IN);
@@ -524,6 +542,19 @@ public final class BoxingPoses {
 			}
 		}
 		return 0.0F;
+	}
+
+	/** The Z Fighter's crossed forearms held at {@code line} (a boxer on a line whose style they don't know); tighter and lower in a block. */
+	private static void zGuard(HumanoidModel<?> model, int line, ModelPart lead, ModelPart rear, Elbow leadElbow, Elbow rearElbow, boolean leadRight,
+		boolean blocking) {
+		float[] z = line > 0 ? Z_HIGH : line < 0 ? Z_LOW : Z_MID;
+		float in = z[1] + (blocking ? Z_BLOCK_IN : 0.0F);
+		set(lead, leadRight, z[0], in);
+		set(rear, !leadRight, z[0] + 0.1F, in);
+		leadElbow.forward(z[2]);
+		rearElbow.forward(z[2]);
+		hunch(model, z[3] + (blocking ? Z_BLOCK_CROUCH : 0.0F), z[4]);
+		base(model, leadRight, LONG_SPREAD, LONG_STAGGER, LONG_KNEES + z[3], 0.0F);
 	}
 
 	/** The Bastion's head: tipped toward the rear shoulder, off the line of a straight punch, the chin tucked behind the lead one. */

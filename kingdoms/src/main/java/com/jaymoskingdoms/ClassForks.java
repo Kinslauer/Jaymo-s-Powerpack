@@ -40,8 +40,10 @@ import org.jspecify.annotations.Nullable;
  * jumping (a vault), and falls further unhurt and lands softer.</li>
  * <li><b>Mage: Evoker or Warder.</b> An Evoker's blasting spells hit harder and never hurt their friends. A Warder's wards
  * (Warding, Sanctuary, Bulwark) last longer, and Warding soaks a step more.</li>
- * <li><b>Ranger: Hunter or Beast Master.</b> A Hunter does more to the favoured foe and reads its trail further
- * ({@link TrailReading}). A Beast Master bonds with a beast they tamed (sneak and the class key, looking at it): it grows
+ * <li><b>Ranger: Hunter or Beast Master.</b> A Hunter hunts monsters alone (Andy, 2026-12-02: "one of the two ranger
+ * classes should specialize only in monsters and fight like the witchers"): the road fixes their favoured foe to monsters
+ * ({@link Rangers#hunted}, {@link Rangers#hunterQuarry}), and they do more to those and read their trail further
+ * ({@link TrailReading}); their fighting ways are {@link HunterWays}'. A Beast Master bonds with a beast they tamed (sneak and the class key, looking at it): it grows
  * with their Ranger level, tougher, harder-biting and a little bigger.</li>
  * </ul>
  */
@@ -58,7 +60,7 @@ public final class ClassForks {
 	static final int WARDER_SOAK = 1;
 	/** The wards a Warder's last longer. */
 	static final Set<String> WARDS = Set.of("warding", "sanctuary", "bulwark");
-	/** Hunter: this share more on the favoured foe; the foe's trail read this many times as far. */
+	/** Hunter: this share more on a monster ({@link Rangers#hunterQuarry}); a monster's trail read this many times as far. */
 	static final double HUNTER_DAMAGE = 0.25, HUNTER_TRACK = 1.5;
 	/** Beast Master: a bonded beast's gains per Ranger level (health, bite, size share). */
 	static final double BEAST_HEALTH = 1.0, BEAST_BITE = 0.2, BEAST_SIZE = 0.01;
@@ -104,7 +106,7 @@ public final class ClassForks {
 		if (blast(source, player) && ClassTrees.has(player, EVOKER) > 0) {
 			amount *= 1.0F + (EVOKER_DAMAGE - 1.0F) * Math.min(1.0F, ClassTrees.power(player, EVOKER));
 		}
-		if (ClassTrees.has(player, HUNTER) > 0 && Rangers.isFoe(Rangers.foe(player), target)) {
+		if (ClassTrees.has(player, HUNTER) > 0 && Rangers.hunterQuarry(target)) {
 			amount *= (float) (1.0 + HUNTER_DAMAGE * Math.min(1.0F, ClassTrees.power(player, HUNTER)));
 		}
 		return amount;

@@ -1702,6 +1702,8 @@ public final class LifeStory {
 				return false;
 			}
 			StartPerks.landed(player, landed);
+			// a hard start begins shaggy (HairGrowth)
+			HairGrowth.roughStart(player, landed);
 			// (Andy 2026-11-23: nobody starts under attack) no enemy to mobs until they move
 			PowersCompat.spawnCalm(player);
 		} finally {

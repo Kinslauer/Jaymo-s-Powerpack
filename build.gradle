@@ -426,6 +426,11 @@ def packMods = [
 	// own tags (PlacementReasons): none of their files are changed. 4.6 and 3.2, server-side worldgen.
 	[dep: "maven.modrinth:structures-mod:btERVCeW", cf: [1391238, 9589861]],
 	[dep: "maven.modrinth:structures-pluss:KpknLHI9", cf: [1437556, 9887373]],
+	// Hearthstead: Biome Villages (CobraCanaria8; all rights reserved, its page allows modpacks; linked, never edited).
+	// Twenty village styles with furnished, walkable interiors and about a hundred furniture blocks (Andy's picks,
+	// 2026-12-02). Set to add its villages beside ours, never replace them, and with its own village life off
+	// (Powers' HearthsteadPreset); Kingdoms places, settles and works them (HearthVillages). 1.29.0, client and server.
+	[dep: "curse.maven:hearthstead-biome-villages-1751072:9917945", cf: [1751072, 9917945]],
 	// Homesteads (all rights reserved; linked, never edited): lone farmsteads and hamlets out in the wilds, the
 	// countryside between our villages and towns. 3.0.0. Server-side worldgen.
 	[dep: "maven.modrinth:homesteads:xYCdL31w", cf: [1336255, 9234266]],
@@ -460,6 +465,12 @@ def packMods = [
 	// Imprints, Effectual, Vanilla Fireflies, Windy, Visuality and Interactive Foliage already draw those. Andy,
 	// 2026-12-01: "it's waves are nice, and the other effects are a good bonus that we lack".
 	[dep: "curse.maven:living-horizons-1770037:9687357", cf: [1770037, 9687357], dev: false],
+	// Rustling Leaves (MIT, Pocky; shipped unchanged): simulated falling leaves for every tree (needles, petals, its own
+	// leaf shapes), piles you wade and jump through, sneak with a hoe or shovel to rake them, leaves floating on water,
+	// squalls and whirlwinds. Client-side (a server copy only shares raking). Needs Fabric API and Forge Config API Port
+	// (above). Kingdoms' client/compat/RustlingLeaves gives it our wind and Kitchen's seasons; Powers' LeafRustle shakes its
+	// leaves loose; LivingHorizonsPreset turns Living Horizons' fallen leaves off. 2.9.0+26.3. Andy, 2026-12-02.
+	[dep: "curse.maven:rustling-leaves-1729578:9824489", cf: [1729578, 9824489]],
 	// Particle Rain (MIT, PigCart): rain and snow as falling particles with splashes. Client-only. 4.0.3.
 	// Biome Blends (MIT): smoother colour blending between biomes. 1.5.1.
 	[dep: "maven.modrinth:particle-rain:ddleyxF8", cf: [421897, 9430146]],

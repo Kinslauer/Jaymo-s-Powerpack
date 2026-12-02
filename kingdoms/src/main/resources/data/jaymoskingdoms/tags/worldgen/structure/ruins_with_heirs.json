@@ -104,6 +104,82 @@
     {
       "id": "structures:ruin3",
       "required": false
+    },
+    {
+      "id": "hearthstead:ruins_alpine",
+      "required": false
+    },
+    {
+      "id": "hearthstead:ruins_cherry",
+      "required": false
+    },
+    {
+      "id": "hearthstead:ruins_desert",
+      "required": false
+    },
+    {
+      "id": "hearthstead:ruins_fishing",
+      "required": false
+    },
+    {
+      "id": "hearthstead:ruins_hunter",
+      "required": false
+    },
+    {
+      "id": "hearthstead:ruins_igloo",
+      "required": false
+    },
+    {
+      "id": "hearthstead:ruins_japanese",
+      "required": false
+    },
+    {
+      "id": "hearthstead:ruins_jungle",
+      "required": false
+    },
+    {
+      "id": "hearthstead:ruins_medieval",
+      "required": false
+    },
+    {
+      "id": "hearthstead:ruins_mediterranean",
+      "required": false
+    },
+    {
+      "id": "hearthstead:ruins_mining",
+      "required": false
+    },
+    {
+      "id": "hearthstead:ruins_mushroom",
+      "required": false
+    },
+    {
+      "id": "hearthstead:ruins_plains",
+      "required": false
+    },
+    {
+      "id": "hearthstead:ruins_savanna",
+      "required": false
+    },
+    {
+      "id": "hearthstead:ruins_snowy",
+      "required": false
+    },
+    {
+      "id": "hearthstead:ruins_swamp",
+      "required": false
+    },
+    {
+      "id": "hearthstead:ruins_taiga",
+      "required": false
+    },
+    {
+      "id": "hearthstead:ruins_treetop",
+      "required": false
+    },
+    {
+      "id": "hearthstead:ruins_viking",
+      "required": false
     }
   ]
 }

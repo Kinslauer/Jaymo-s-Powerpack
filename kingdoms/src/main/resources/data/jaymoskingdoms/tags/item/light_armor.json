@@ -186,6 +186,14 @@
     {
       "id": "jaymospowers:studded_boots",
       "required": false
-    }
+    },
+    "jaymoskingdoms:northman_fur_cap",
+    "jaymoskingdoms:northman_fur_coat",
+    "jaymoskingdoms:northman_fur_breeches",
+    "jaymoskingdoms:northman_fur_boots",
+    "jaymoskingdoms:northman_bone_helm",
+    "jaymoskingdoms:northman_bone_jerkin",
+    "jaymoskingdoms:northman_bone_leggings",
+    "jaymoskingdoms:northman_bone_boots"
   ]
 }

@@ -6,8 +6,8 @@ import com.jaymospowers.core.Powers;
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.power.ember.EmberKindle;
 import io.netty.buffer.ByteBuf;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -38,6 +38,11 @@ import net.minecraft.world.phys.Vec3;
  * from the top of the jump, as vanilla's is), takes a little hunger, and shows everyone the effect and sound. The kind is
  * the player's power's ({@link #kindOf}), or their Emberborn blood's fire.
  * <p>
+ * Wind gets more than one (Andy: "https://www.curseforge.com/minecraft/mc-mods/air-hop this should be something wind
+ * gets passively"; Fuzs's Air Hop, remade, not copied): the air hop, one more push off the air for each ability learned,
+ * to {@link #WIND_HOPS_MAX}, each from the same gust ({@link #hops}). Like Air Hop's, the hops past the first need a fed
+ * body ({@link #HOP_FOOD}), and the fall is counted from the last of them.
+ * <p>
  * Left alone, because they already have their own way up: anyone in flight (Wind, Smoke, Z Fighter ki flight, Xenoform's
  * fliers, Gravity's rock flight), on a web line or a ride keeps what they have. Web's wall jump, cling and charged jump
  * still work as they did; this is a separate spring off the air.
@@ -49,6 +54,10 @@ public final class PowerJump {
 
 	/** Hunger the jump costs (exhaustion; a point of hunger is four of this). */
 	public static final float EXHAUSTION = 0.1F;
+	/** The most air hops a Wind user has before touching down again (Air Hop's highest level). */
+	public static final int WIND_HOPS_MAX = 4;
+	/** A Wind user's hops past the first need more food than this (6 is three shanks, as Air Hop has it). */
+	public static final int HOP_FOOD = 6;
 
 	/** Client to server: "I made my second jump, of this kind". */
 	public record Jump(byte kind) implements CustomPacketPayload {
@@ -61,8 +70,8 @@ public final class PowerJump {
 		}
 	}
 
-	/** Players who have made their second jump since they last stood on something. Server memory only. */
-	private static final Set<UUID> SPENT = new HashSet<>();
+	/** How many jumps in the air each player has made since they last stood on something. Server memory only. */
+	private static final Map<UUID, Integer> SPENT = new HashMap<>();
 
 	private PowerJump() {
 	}
@@ -81,6 +90,21 @@ public final class PowerJump {
 			}
 		});
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> SPENT.remove(handler.getPlayer().getUUID()));
+	}
+
+	/**
+	 * How many jumps in the air {@code player} has before touching down again (either side): a Wind user one for the
+	 * starter and one more for each ability learned, to {@link #WIND_HOPS_MAX}, but only the first while hungry; everyone
+	 * else with a kind, one.
+	 */
+	public static int hops(Player player) {
+		if (kindOf(player) != WIND) {
+			return 1;
+		}
+		if (!player.isCreative() && player.getFoodData().getFoodLevel() <= HOP_FOOD) {
+			return 1;
+		}
+		return Math.min(WIND_HOPS_MAX, 1 + com.jaymospowers.core.Mastery.unlocked(player));
 	}
 
 	/** The kind of second jump {@code player} has (either side), or {@link #NONE}: their power's, else Emberborn blood's fire. */
@@ -110,20 +134,26 @@ public final class PowerJump {
 
 	private static void jump(ServerPlayer player, byte kind) {
 		if (kind <= NONE || kind > MORTAL || player.isSpectator() || player.onGround() || !(player.level() instanceof ServerLevel level)
-			|| (kind == MORTAL ? !com.jaymospowers.alchemy.picks.MettleDraught.active(player) : kindOf(player) != kind) || !SPENT.add(player.getUUID())) {
+			|| (kind == MORTAL ? !com.jaymospowers.alchemy.picks.MettleDraught.active(player) : kindOf(player) != kind)) {
 			return;
 		}
+		int made = SPENT.getOrDefault(player.getUUID(), 0);
+		if (made >= (kind == MORTAL ? 1 : hops(player))) {
+			return;
+		}
+		SPENT.put(player.getUUID(), made + 1);
 		player.resetFallDistance();
 		if (!player.isCreative()) {
 			player.causeFoodExhaustion(EXHAUSTION);
 		}
 		com.jaymospowers.freerun.CoreMotion.play(player, "animation.player.double_jump", 11);
-		show(level, player.position(), player.getBbHeight(), kind);
+		show(level, player.position(), player.getBbHeight(), kind, made);
 	}
 
 	// ---- the look and sound of each ---------------------------------------------------------------------------------
 
-	private static void show(ServerLevel level, Vec3 feet, double height, byte kind) {
+	/** {@code made}: how many jumps in the air came before this one (Wind's gust rises in pitch hop by hop). */
+	private static void show(ServerLevel level, Vec3 feet, double height, byte kind, int made) {
 		Vec3 at = feet.add(0.0, 0.05, 0.0);
 		Vec3 mid = feet.add(0.0, height * 0.5, 0.0);
 		switch (kind) {
@@ -147,11 +177,11 @@ public final class PowerJump {
 				sound(level, feet, SoundEvents.BREEZE_JUMP, 0.6F, 1.6F);
 			}
 			case WIND -> {
-				// he pushes off the air itself: a gust under the feet
+				// he pushes off the air itself: a gust under the feet, a puff of cloud left hanging where he stood on it
 				MagicFx.ring(level, at, 1.3F, 0xCDEFE6);
 				MagicFx.blast(level, at, 0.8F, 0xE8FAF5);
-				level.sendParticles(ParticleTypes.CLOUD, feet.x, feet.y, feet.z, 8, 0.3, 0.05, 0.3, 0.04);
-				sound(level, feet, SoundEvents.BREEZE_JUMP, 0.9F, 1.2F);
+				level.sendParticles(ParticleTypes.CLOUD, feet.x, feet.y, feet.z, 15, 0.25, 0.0, 0.25, 0.01);
+				sound(level, feet, SoundEvents.BREEZE_JUMP, 0.9F, 1.2F + 0.1F * Math.min(made, 3));
 			}
 			case FIRE -> {
 				// a burst of fire under the feet

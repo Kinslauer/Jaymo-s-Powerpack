@@ -55,12 +55,27 @@ import net.minecraft.world.phys.Vec3;
  * Every sign costs the same two things: a wait of its own ({@link #COOLDOWN}) and a little wind (food exhaustion,
  * {@link #WIND}), and none can be made with an empty belly ({@link #MIN_FOOD}). A sign is a Ranger's work: it gives Ranger
  * experience, at most once every {@link #XP_EVERY} ticks per sign.
+ * <p>
+ * Signs need a master of magic (Andy, 2026-12-02: the Hunter learns "signs if they multiclass mage or warlock"): a sign is
+ * learned and made only by a Hunter who holds Mage or Warlock as their other class, first or second ({@link #open}).
+ * Without it the tree shows the signs locked ({@link #learnable}) and a sign key, or a try at learning one, is refused with
+ * a line on the action bar that points to the class page ({@link #refuse}). The roll tricks that are signs (the glyph and
+ * the ring of flame, {@link HunterRolls}) obey the same rule. How strong a sign is grows with the Hunter's adrenaline and a
+ * silver blade drawn ({@link HunterWays#signStrength}).
  */
 public final class HunterSigns {
 	public static final String SHOVE = "hunter_shove", FLAME = "hunter_flame", WARD = "hunter_ward", GLYPH = "hunter_glyph",
 		CHARM = "hunter_charm";
 	/** The tree perk behind each sign, in key order. */
 	public static final List<String> SIGNS = List.of(SHOVE, FLAME, WARD, GLYPH, CHARM);
+	/** Every tree perk that is sign work: the five signs and the two roll tricks made with signs. */
+	static final java.util.Set<String> SIGN_WORK = java.util.Set.of(SHOVE, FLAME, WARD, GLYPH, CHARM, HunterRolls.GLYPH, HunterRolls.FLAME);
+	/** Why the tree won't take a rank of sign work without a master of magic's class (a translation key). */
+	public static final String BLOCKED = "gui.jaymoskingdoms.classtree.blocked.signs";
+	/** The action-bar line for a sign refused for want of Mage or Warlock (a hint card: H opens the class page). */
+	public static final String NEED_MAGIC = "message.jaymoskingdoms.hunter.signs_need_magic";
+	/** The same player is told {@link #NEED_MAGIC} again no sooner than this (ticks). */
+	static final int TELL_EVERY = 60;
 
 	/** The wait after each sign (ticks), in key order. */
 	static final int[] COOLDOWN = {60, 80, 800, 160, 400};
@@ -103,8 +118,8 @@ public final class HunterSigns {
 		}
 	}
 
-	/** A glyph lying on the ground. */
-	private record Laid(ServerLevel level, UUID owner, Vec3 at, long until) {
+	/** A glyph lying on the ground: how big (a share of {@link #GLYPH_TRIGGER}) and how strong its hold (a share of {@link #ROOT_TICKS}). */
+	private record Laid(ServerLevel level, UUID owner, Vec3 at, long until, float size, float strength) {
 	}
 
 	private static final List<Laid> GLYPHS = new ArrayList<>();
@@ -131,24 +146,70 @@ public final class HunterSigns {
 		});
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			READY.remove(handler.player.getUUID());
+			TOLD.remove(handler.player.getUUID());
 			GLYPHS.removeIf(g -> g.owner().equals(handler.player.getUUID()));
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			GLYPHS.clear();
 			CALMED.clear();
 			READY.clear();
+			TOLD.clear();
 		});
 	}
 
-	/** Whether {@code player} has learned sign {@code which} (creative players have them all). */
+	/** When each player was last told {@link #NEED_MAGIC} (game time). */
+	private static final Map<UUID, Long> TOLD = new HashMap<>();
+
+	/** Whether {@code player} has learned sign {@code which} and may make it (creative players have them all). */
 	public static boolean knows(Player player, int which) {
-		return player.isCreative() || which >= 0 && which < SIGNS.size() && ClassTrees.has(player, SIGNS.get(which)) > 0;
+		return player.isCreative() || learned(player, which) && open(player);
+	}
+
+	/** Whether {@code player} holds a rank of sign {@code which}, whether or not they may make it now (both sides). */
+	public static boolean learned(Player player, int which) {
+		return which >= 0 && which < SIGNS.size() && ClassTrees.has(player, SIGNS.get(which)) > 0;
+	}
+
+	/**
+	 * Whether signs are open to {@code player} (both sides): the Hunter's road, and Mage or Warlock held as their other class,
+	 * either first or second (Andy's ruling, 2026-12-02).
+	 */
+	public static boolean open(Player player) {
+		if (player.isCreative()) {
+			return true;
+		}
+		java.util.List<PlayerClass> held = Classes.both(player);
+		return Rangers.hunter(player) && (held.contains(PlayerClass.MAGE) || held.contains(PlayerClass.WARLOCK));
+	}
+
+	/** Whether the tree may give {@code player} a rank of perk {@code key}: anything but sign work, which wants {@link #open}. */
+	public static boolean learnable(Player player, String key) {
+		return !SIGN_WORK.contains(key) || open(player);
+	}
+
+	/** Tells {@code player} a sign wants a master of magic's class: a line on the action bar and a dull sound, not too often. */
+	static void refuse(ServerPlayer player) {
+		long now = player.level().getGameTime();
+		Long last = TOLD.get(player.getUUID());
+		if (last != null && now - last < TELL_EVERY && now >= last) {
+			return;
+		}
+		TOLD.put(player.getUUID(), now);
+		player.sendOverlayMessage(Component.translatable(NEED_MAGIC));
+		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.VILLAGER_NO, SoundSource.PLAYERS, 0.5F, 0.7F);
 	}
 
 	/** The sign key {@code which} was pressed: the server checks it is theirs, ready and affordable, then makes it. */
 	private static void make(ServerPlayer player, int which) {
 		if (which < 0 || which >= SIGNS.size() || !player.isAlive() || player.isSpectator() || Downed.isDowned(player)
-			|| HeldFast.locked(player) || !(player.level() instanceof ServerLevel level) || !knows(player, which)) {
+			|| HeldFast.locked(player) || !(player.level() instanceof ServerLevel level)) {
+			return;
+		}
+		if (!knows(player, which)) {
+			if (learned(player, which)) {
+				// (Andy's ruling) the rank is there, but no master of magic's class to make it with
+				refuse(player);
+			}
 			return;
 		}
 		long now = level.getGameTime();
@@ -202,8 +263,9 @@ public final class HunterSigns {
 		Vec3 look = player.getLookAngle();
 		Vec3 flat = look.multiply(1.0, 0.0, 1.0);
 		flat = flat.lengthSqr() < 1.0E-4 ? new Vec3(0.0, 0.0, 1.0) : flat.normalize();
+		float strength = HunterWays.signStrength(player);
 		for (LivingEntity e : cone(player, level, SHOVE_RANGE, SHOVE_COS)) {
-			float share = heavy(e) ? SHOVE_HEAVY : MonsterKinds.is(e, MonsterKinds.BRUTES) ? SHOVE_BRUTE : 1.0F;
+			float share = (heavy(e) ? SHOVE_HEAVY : MonsterKinds.is(e, MonsterKinds.BRUTES) ? SHOVE_BRUTE : 1.0F) * strength;
 			e.push(flat.x * SHOVE_PUSH * share, SHOVE_LIFT * share, flat.z * SHOVE_PUSH * share);
 			e.syncVelocity = true;
 		}
@@ -221,9 +283,10 @@ public final class HunterSigns {
 	/** Flame: a short cone of fire, in the embers' colour; it never lights the ground. */
 	private static boolean flame(ServerPlayer player, ServerLevel level) {
 		Vec3 look = player.getLookAngle();
+		float strength = HunterWays.signStrength(player);
 		for (LivingEntity e : cone(player, level, FLAME_RANGE, FLAME_COS)) {
-			e.hurtServer(level, level.damageSources().indirectMagic(player, player), FLAME_DAMAGE);
-			e.igniteForSeconds(FLAME_BURN);
+			e.hurtServer(level, level.damageSources().indirectMagic(player, player), FLAME_DAMAGE * strength);
+			e.igniteForSeconds(FLAME_BURN * strength);
 		}
 		Vec3 from = player.getEyePosition().add(look.scale(0.7)).subtract(0.0, 0.3, 0.0);
 		Fx.wave(level, from, look, FLAME_RANGE, 1.6F, COLOUR[1], 10);
@@ -238,7 +301,7 @@ public final class HunterSigns {
 
 	/** Ward: the same absorption the wards of the staff and the scroll give, a smaller measure of it, on the hunter alone. */
 	private static boolean ward(ServerPlayer player, ServerLevel level) {
-		player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, WARD_TICKS, WARD_AMP));
+		player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, Math.round(WARD_TICKS * HunterWays.signStrength(player)), WARD_AMP));
 		Vec3 feet = player.position();
 		Fx.ring(level, feet.add(0.0, 0.1, 0.0), 2.0F, COLOUR[2]);
 		Fx.sigil(level, feet.add(0.0, 0.05, 0.0), 1.5F, COLOUR[2], 40);
@@ -253,15 +316,24 @@ public final class HunterSigns {
 		BlockHitResult hit = level.clip(new ClipContext(eye, eye.add(player.getLookAngle().scale(GLYPH_REACH)), ClipContext.Block.COLLIDER,
 			ClipContext.Fluid.NONE, player));
 		Vec3 at = hit.getType() == HitResult.Type.BLOCK && hit.getDirection() == net.minecraft.core.Direction.UP ? hit.getLocation() : player.position();
+		lay(player, level, at, 1.0F);
+		Casting.gesture(player, Casting.Gesture.GROUND, COLOUR[3]);
+		return true;
+	}
+
+	/**
+	 * A snaring glyph of {@code player}'s laid at {@code at} ({@code size}: its reach, a share of {@link #GLYPH_TRIGGER}): the
+	 * Glyph sign's, or a smaller one a roll leaves behind ({@link HunterRolls}). At most {@link #GLYPH_MOST} lie at once, the
+	 * older fading first.
+	 */
+	static void lay(ServerPlayer player, ServerLevel level, Vec3 at, float size) {
 		List<Laid> mine = GLYPHS.stream().filter(g -> g.owner().equals(player.getUUID())).toList();
 		if (mine.size() >= GLYPH_MOST) {
 			GLYPHS.remove(mine.getFirst());
 		}
-		GLYPHS.add(new Laid(level, player.getUUID(), at, level.getGameTime() + GLYPH_TICKS));
-		Fx.sigil(level, at.add(0.0, 0.05, 0.0), (float) GLYPH_TRIGGER, COLOUR[3], 40);
-		Casting.gesture(player, Casting.Gesture.GROUND, COLOUR[3]);
+		GLYPHS.add(new Laid(level, player.getUUID(), at, level.getGameTime() + GLYPH_TICKS, size, HunterWays.signStrength(player)));
+		Fx.sigil(level, at.add(0.0, 0.05, 0.0), (float) GLYPH_TRIGGER * size, COLOUR[3], 40);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 0.6F, 1.5F);
-		return true;
 	}
 
 	/** Whether {@code e} can be calmed: a beast or a person with a mind to change, not a boss. */
@@ -289,7 +361,7 @@ public final class HunterSigns {
 			level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.AMETHYST_BLOCK_HIT, SoundSource.PLAYERS, 0.6F, 0.7F);
 			return true;
 		}
-		calm(mob, level.getGameTime() + CALM_TICKS);
+		calm(mob, level.getGameTime() + Math.round(CALM_TICKS * HunterWays.signStrength(player)));
 		Fx.sigil(level, mob.position().add(0.0, 0.05, 0.0), 1.0F, COLOUR[4], 30);
 		level.sendParticles(Fx.mote(COLOUR[4], 1.0F), mob.getX(), mob.getY(0.8), mob.getZ(), 8, 0.3, 0.3, 0.3, 0.01);
 		level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.9F, 1.0F);
@@ -341,13 +413,14 @@ public final class HunterSigns {
 				it.remove();
 				continue;
 			}
+			double reach = GLYPH_TRIGGER * g.size();
 			if (now % 40 == 0) {
-				Fx.sigil(g.level(), g.at().add(0.0, 0.05, 0.0), (float) GLYPH_TRIGGER, COLOUR[3], 40);
+				Fx.sigil(g.level(), g.at().add(0.0, 0.05, 0.0), (float) reach, COLOUR[3], 40);
 			}
 			if (now % 4 != 0) {
 				continue;
 			}
-			List<LivingEntity> near = CombatArts.foes(g.level(), owner, new AABB(g.at(), g.at()).inflate(GLYPH_TRIGGER, 1.0, GLYPH_TRIGGER).move(0.0, 0.5, 0.0));
+			List<LivingEntity> near = CombatArts.foes(g.level(), owner, new AABB(g.at(), g.at()).inflate(reach, 1.0, reach).move(0.0, 0.5, 0.0));
 			if (near.isEmpty()) {
 				continue;
 			}
@@ -361,13 +434,13 @@ public final class HunterSigns {
 		ServerLevel level = g.level();
 		for (LivingEntity foe : foes) {
 			if (!Saves.resist(foe, Saves.Kind.HOLD)) {
-				foe.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ROOT_TICKS, ROOT_AMP));
+				foe.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, Math.round(ROOT_TICKS * g.strength()), ROOT_AMP));
 				foe.setDeltaMovement(0.0, foe.getDeltaMovement().y, 0.0);
 				foe.syncVelocity = true;
 			}
 		}
-		Fx.blast(level, g.at().add(0.0, 0.3, 0.0), (float) GLYPH_TRIGGER, COLOUR[3]);
-		Fx.ring(level, g.at().add(0.0, 0.1, 0.0), (float) GLYPH_TRIGGER, COLOUR[3]);
+		Fx.blast(level, g.at().add(0.0, 0.3, 0.0), (float) GLYPH_TRIGGER * g.size(), COLOUR[3]);
+		Fx.ring(level, g.at().add(0.0, 0.1, 0.0), (float) GLYPH_TRIGGER * g.size(), COLOUR[3]);
 		level.playSound(null, g.at().x, g.at().y, g.at().z, SoundEvents.VINE_BREAK, SoundSource.PLAYERS, 1.0F, 0.7F);
 	}
 }

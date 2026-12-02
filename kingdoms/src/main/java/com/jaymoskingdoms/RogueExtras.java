@@ -371,7 +371,7 @@ public final class RogueExtras {
 	 */
 	static boolean sure(LivingEntity victim, DamageSource source) {
 		return source.getDirectEntity() instanceof AbstractArrow arrow && arrow.isCritArrow() && source.getEntity() instanceof ServerPlayer ranger
-			&& ClassTrees.has(ranger, HEART) > 0 && Rangers.isFoe(Rangers.foe(ranger), victim) && Senses.unaware(victim, ranger);
+			&& ClassTrees.has(ranger, HEART) > 0 && Rangers.favoured(ranger, victim) && Senses.unaware(victim, ranger);
 	}
 
 	// ---- blows ----------------------------------------------------------------------------------------------------------------
@@ -490,11 +490,10 @@ public final class RogueExtras {
 		if (BEAT.getOrDefault(id, 0L) > now) {
 			return;
 		}
-		String kind = Rangers.foe(player);
 		double range = WARDEN_RANGE * Math.min(1.0F, ClassTrees.power(player, WARDEN));
 		LivingEntity near = null;
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(range),
-			e -> e != player && e.isAlive() && !(e instanceof Player) && Rangers.isFoe(kind, e))) {
+			e -> e != player && e.isAlive() && !(e instanceof Player) && Rangers.favoured(player, e))) {
 			if (e.distanceToSqr(player) <= range * range && (near == null || e.distanceToSqr(player) < near.distanceToSqr(player))) {
 				near = e;
 			}
