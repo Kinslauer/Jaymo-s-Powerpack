@@ -83,7 +83,7 @@ public final class Drunk {
 		}
 	}
 
-	/** Something drunk (the stack is still whole): the drunkenness it gives, and the spirits' courage. */
+	/** Something drunk (the stack is still whole): the drunkenness it gives, the spirits' courage and wine's boldness. */
 	public static void onDrink(ServerPlayer player, ItemStack stack) {
 		int points = Brewing.drunkOf(stack);
 		if (points <= 0) {
@@ -92,6 +92,11 @@ public final class Drunk {
 		drink(player, points);
 		if (stack.is(Brewing.STRONG_SPIRITS)) {
 			player.addEffect(new MobEffectInstance(MobEffects.STRENGTH, SPIRIT_COURAGE_TICKS, 0));
+		}
+		// wine before a fight steadies the nerve (k7, C5)
+		Brew brew = Brewing.brewOf(stack);
+		if (brew != null && Boldness.wine(brew)) {
+			player.addEffect(new MobEffectInstance(Boldness.BOLDNESS, Boldness.WINE_TICKS, 0));
 		}
 	}
 

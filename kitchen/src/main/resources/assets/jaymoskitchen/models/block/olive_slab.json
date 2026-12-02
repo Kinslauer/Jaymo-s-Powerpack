@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "jaymoskitchen:block/olive_planks",
+    "side": "jaymoskitchen:block/olive_planks",
+    "top": "jaymoskitchen:block/olive_planks"
+  }
+}

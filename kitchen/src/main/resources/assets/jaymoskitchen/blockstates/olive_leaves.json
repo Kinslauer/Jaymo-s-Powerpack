@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "fruit=0": {
+      "model": "jaymoskitchen:block/olive_leaves"
+    },
+    "fruit=1": {
+      "model": "jaymoskitchen:block/olive_leaves_green"
+    },
+    "fruit=2": {
+      "model": "jaymoskitchen:block/olive_leaves_ripe"
+    }
+  }
+}
