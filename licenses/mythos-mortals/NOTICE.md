@@ -7,5 +7,5 @@ Jaymo's Powers, Kingdoms and Kitchen port ideas from it (the "Mythos" port, `Pic
 vault): olives and olive oil, painted jars, marble, wine before a fight. All code and art here is our own; nothing in
 this repository is copied from the mod's code, textures, models or sounds.
 
-Licence: the CurseForge page lists MIT, but the jar's own `META-INF/mods.toml` says `license = "All Rights Reserved"`
-(checked 2026-12-02). Until that is cleared up with the author, take nothing from the jar but ideas.
+Licence: MIT. The CurseForge page lists MIT; the jar's own `META-INF/mods.toml` still says `license = "All Rights Reserved"`,
+which Andy says the author just forgot to change (Andy, 2026-12-02: "its MIT").
