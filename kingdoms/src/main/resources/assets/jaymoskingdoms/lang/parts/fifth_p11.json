@@ -65,7 +65,7 @@
   "option.jaymoskingdoms.oath.honour": "honour",
   "gui.jaymoskingdoms.class.stat.foe": "Favoured foe +%s",
   "gui.jaymoskingdoms.class.stat.swords": "Swords %s",
-  "gui.jaymoskingdoms.class.stat.bombs": "Bombs (only Hunters throw them)",
+  "gui.jaymoskingdoms.class.stat.bombs": "Bombs (only Hunters, Tinkerers and Marksmen throw them)",
   "gui.jaymoskingdoms.class.stat.signs": "Signs, with Mage or Warlock too",
   "gui.jaymoskingdoms.class.stat.land": "Favoured land",
   "gui.jaymoskingdoms.class.stat.prayers": "Healing prayers",
