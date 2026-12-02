@@ -33,12 +33,14 @@
   "first": "to_stump",
   "steps": {
     "to_stump": {
-      "do": "go", "to": "crossways", "goal": "Find {place:crossways}",
+      "do": "go",
+      "scene_near": {"at": "crossways", "range": 20, "do": [{"op": "glimpse", "at": "crossways", "ticks": 50}]}, "to": "crossways", "goal": "Find {place:crossways}",
       "journal": "A ledger came off a dead witch. Ebba Thorn sold a slow poison she called the grey, a measure at a time, to somebody of a hill house. Three measures had been taken. A man comes back from three. Nobody comes back from four, and the fourth was left in a stump at the crossways.",
       "then": "search_stump"
     },
     "search_stump": {
-      "do": "search", "at": "crossways", "goal": "Search the stump at the crossways",
+      "do": "search",
+      "scene_done": [{"op": "extra", "as": "hand", "at": "crossways", "hooded": true, "ticks": 1200, "delay": 200}, {"op": "crouch", "who": "+hand", "ticks": 40, "delay": 260}, {"op": "walk", "who": "+hand", "to": "house", "speed": 0.5, "delay": 300}], "at": "crossways", "goal": "Search the stump at the crossways",
       "clues": [
         { "name": "A twist of grey powder", "item": "minecraft:gray_dye", "lore": ["Wrapped in a dock leaf, small as a thumb.", "It smells of nothing at all. A pinch in milk at the new moon, the ledger says."], "journal": "The fourth measure was still in the stump. Nobody had come for it." },
         { "name": "Silver thread", "item": "minecraft:string", "lore": ["The twist is tied with silver thread, fine as hair, the kind braid is worked with.", "Paid in silver thread, by the hand that always pays."], "journal": "The twist was tied with silver braiding thread, the stuff the hand had paid in." },
@@ -50,7 +52,8 @@
     },
     "to_house": { "do": "go", "to": "house", "goal": "Find {place:house} in the town", "then": "healer" },
     "healer": {
-      "do": "talk", "who": "healer", "goal": "Speak with whoever tends the sick at {place:house}",
+      "do": "talk",
+      "scene_talk": [{"op": "sound", "sound": "minecraft:entity.villager.hurt", "at": "elder", "volume": 0.5, "pitch": 0.6, "delay": 60}, {"op": "sound", "sound": "minecraft:entity.villager.hurt", "at": "elder", "volume": 0.5, "pitch": 0.6, "delay": 260}], "who": "healer", "goal": "Speak with whoever tends the sick at {place:house}",
       "say": [
         "Boots off at the door, and quiet. He sleeps badly and wakes worse. I am {healer}. I keep the Hearthkeeper's hearth in this town, and I have kept {elder} alive since harvest on honey and stubbornness.",
         "A wasting nobody can name. Grey at the lips, cold in the hands, a little worse every new moon and a little better between. I have prayed over him and bled him and fed him, and I am out of things to do. Why are you looking at me like that?"
@@ -73,7 +76,8 @@
       ]
     },
     "meet_wife": {
-      "do": "talk", "who": "wife", "goal": "Speak with {wife}",
+      "do": "talk",
+      "scene_talk": [{"op": "look", "who": "wife", "at": "player"}, {"op": "sound", "sound": "minecraft:entity.villager.hurt", "at": "elder", "volume": 0.5, "pitch": 0.6, "delay": 100}], "who": "wife", "goal": "Speak with {wife}",
       "say": {
         "?hand=wife": [
           "The healer says you are going into the fen for him. That is kind. That is very kind of you.",
@@ -94,7 +98,8 @@
       ]
     },
     "meet_son": {
-      "do": "talk", "who": "son", "goal": "Speak with {son}",
+      "do": "talk",
+      "scene_talk": [{"op": "sound", "sound": "minecraft:entity.villager.hurt", "at": "elder", "volume": 0.5, "pitch": 0.6, "delay": 100}], "who": "son", "goal": "Speak with {son}",
       "say": {
         "?hand=son": [
           "You are the one with a book. The healer told me. Give it to me and I will take it to the watch myself, it is my watch, it will be quicker.",
@@ -118,7 +123,8 @@
     },
     "to_hut": { "do": "go", "to": "hut", "goal": "Find {place:hut}", "then": "sister" },
     "sister": {
-      "do": "talk", "who": "sister", "goal": "Speak with whoever keeps the hut",
+      "do": "talk",
+      "scene_talk": [{"op": "crouch", "who": "sister", "ticks": 300}, {"op": "hold", "who": "sister", "item": "minecraft:iron_sword", "ticks": 300}], "who": "sister", "goal": "Speak with whoever keeps the hut",
       "say": [
         "Stop there. I know that book. I bound it for her. I know whose hands it came out of, too, because she is not in the hut, and she was never once away a night.",
         "You killed my sister on the road, and now you have come to her shelves. Say why, and say it quickly. I have been shouting her name at the fen since the crows came."
@@ -230,7 +236,8 @@
       "journal": "I fermented a cask and ran it through a still, and took the spirit and the galls to {healer}. She set them steeping in a bowl on the hearth and let nobody near it."
     },
     "test_house": {
-      "do": "talk", "who": "healer", "goal": "See the test made at {place:house}", "mark": "fm_tested",
+      "do": "talk",
+      "scene_talk": [{"op": "walk", "who": "wife", "to": "elder", "speed": 0.5}, {"op": "walk", "who": "son", "to": "elder", "speed": 0.5, "delay": 10}, {"op": "look", "who": "wife", "at": "elder", "delay": 60}, {"op": "look", "who": "son", "at": "elder", "delay": 65}], "who": "healer", "goal": "See the test made at {place:house}", "mark": "fm_tested",
       "say": {
         "?hand=wife": [
           "It has gone the colour of sloes. I had the whole house in, and {elder} carried down in his chair. One at a time, I said, to the wrist, and hold it there while I count ten.",
@@ -259,7 +266,8 @@
       ]
     },
     "confront": {
-      "do": "talk", "who": { "?hand=son": "son", "?": "wife" }, "goal": { "?hand=son": "Speak with {son}", "?": "Speak with {wife}" },
+      "do": "talk",
+      "scene_talk": [{"op": "hush", "ticks": 300}], "who": { "?hand=son": "son", "?": "wife" }, "goal": { "?hand=son": "Speak with {son}", "?": "Speak with {wife}" },
       "say": {
         "?hand=wife": [
           "You found my letter. I knew she kept things. Everybody said she kept things.",

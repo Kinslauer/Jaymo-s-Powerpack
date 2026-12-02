@@ -173,6 +173,7 @@
     },
     "see_maid": {
       "do": "talk",
+      "scene_talk": [{"op": "work", "who": "maid", "every": 30, "ticks": 300}, {"op": "look", "who": "maid", "at": "hall", "delay": 60}, {"op": "walk", "who": "porter", "to": "maid", "speed": 0.5, "delay": 140}],
       "who": "maid",
       "goal": "Speak with {maid} in {place:kitchen}",
       "say": {
@@ -276,6 +277,7 @@
     },
     "search_hall": {
       "do": "search",
+      "scene_near": {"at": "hall", "range": 16, "do": [{"op": "glimpse", "at": "hall", "ticks": 50}, {"op": "particles", "kind": "dust", "at": "hall", "count": 20}]},
       "at": "hall",
       "when": "day",
       "need": 3,
@@ -339,6 +341,7 @@
     },
     "see_porter": {
       "do": "talk",
+      "scene_talk": [{"op": "look", "who": "porter", "at": "hall"}, {"op": "particles", "kind": "sweat", "at": "porter", "count": 4, "delay": 40}],
       "who": "porter",
       "mark": "hall_knows_water",
       "goal": "Speak with {porter} in {place:kitchen}",
@@ -388,6 +391,7 @@
     },
     "audience": {
       "do": "talk",
+      "scene_talk": [{"op": "hush", "ticks": 400}, {"op": "sit", "who": "lord", "facing": "player"}, {"op": "particles", "kind": "embers", "at": "lord", "count": 3}],
       "who": "lord",
       "when": "night",
       "goal": "Go up to {lord} at {place:hall}, after dark",
@@ -578,6 +582,7 @@
     },
     "unmask": {
       "do": "talk",
+      "scene_talk": [{"op": "film", "from": "player", "up": 1.2, "side": 0.6, "at": "lord", "ticks": 100}, {"op": "particles", "kind": "smoke", "at": "lord", "count": 8, "delay": 60}],
       "who": "lord",
       "when": "night",
       "goal": "Set the Warden's lamp on {lord}'s table",
@@ -652,6 +657,7 @@
     },
     "fight_night": {
       "do": "foe",
+      "scene": [{"op": "hush", "ticks": 1200}, {"op": "particles", "kind": "smoke", "at": "hall", "count": 6, "delay": 40}, {"op": "particles", "kind": "smoke", "at": "hall", "count": 6, "delay": 120}, {"op": "particles", "kind": "smoke", "at": "hall", "count": 6, "delay": 200}],
       "who": "lord",
       "bestiary_kind": "Blood-drinkers",
       "when": "night",
@@ -833,6 +839,7 @@
     },
     "find_rest": {
       "do": "go",
+      "scene_near": {"at": "icehouse", "range": 16, "do": [{"op": "hush", "ticks": 600}, {"op": "sound", "sound": "minecraft:ambient.cave", "at": "icehouse", "volume": 0.6, "only": true}]},
       "to": "icehouse",
       "when": "day",
       "radius": 8,
@@ -845,6 +852,7 @@
     },
     "fight_rest": {
       "do": "foe",
+      "scene": [{"op": "glimpse", "at": "resting", "ticks": 40}, {"op": "say", "who": "resting", "line": "You.", "color": "red", "range": 16, "delay": 20}],
       "who": "resting",
       "bestiary_kind": "Blood-drinkers",
       "when": "day",

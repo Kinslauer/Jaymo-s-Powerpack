@@ -75,6 +75,8 @@
   "steps": {
     "ask": {
       "do": "talk",
+      "scene_talk": [{"op": "notice", "at": "girl", "ticks": 40, "delay": 60}],
+      "scene_done": [{"op": "sound", "sound": "minecraft:block.wood.hit", "at": "player", "volume": 0.4, "pitch": 0.5, "only": true, "delay": 600}, {"op": "sound", "sound": "minecraft:block.wood.hit", "at": "player", "volume": 0.4, "pitch": 0.5, "only": true, "delay": 640}],
       "who": "giver",
       "clock": {
         "seventh": [
@@ -121,6 +123,7 @@
     },
     "see_debtor": {
       "do": "talk",
+      "scene_talk": [{"op": "sit", "who": "debtor", "facing": "well"}],
       "who": "debtor",
       "goal": "Speak with {debtor} at {place:steading}",
       "say": [
@@ -347,6 +350,7 @@
     },
     "choose_thing": {
       "do": "talk",
+      "scene_talk": [{"op": "look", "who": "girl", "at": "debtor", "delay": 20}],
       "who": "debtor",
       "goal": "Choose what {debtor} carries down",
       "say": "Then say what I carry. One thing, in my two hands, given and not thrown. And remember that if you've read it wrong, it isn't you on the rope.",
@@ -389,6 +393,7 @@
     },
     "down_watch": {
       "do": "vigil",
+      "scene": [{"op": "film", "from": "well", "up": 2.0, "side": 1.0, "at": "debtor", "ticks": 80, "delay": 20}, {"op": "hold", "who": "debtor", "item": "minecraft:lead", "ticks": 600}, {"op": "hush", "ticks": 1200, "delay": 40}],
       "at": "well",
       "when": "night",
       "gap": 9,
@@ -546,6 +551,7 @@
     },
     "pay_watch": {
       "do": "vigil",
+      "scene": [{"op": "film", "from": "well", "up": 2.0, "side": 1.0, "at": "debtor", "ticks": 80, "delay": 20}, {"op": "hold", "who": "debtor", "item": "minecraft:lead", "ticks": 600}, {"op": "hush", "ticks": 1200, "delay": 40}],
       "at": "well",
       "when": "night",
       "gap": 9,

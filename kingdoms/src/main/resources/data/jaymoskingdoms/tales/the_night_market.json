@@ -148,6 +148,7 @@
     },
     "meet": {
       "do": "talk",
+      "scene_talk": [{"op": "look", "who": "girl", "at": "player", "delay": 20}],
       "who": "mother",
       "goal": "Speak with the widow at {place:cottage}",
       "say": {
@@ -227,6 +228,7 @@
     },
     "keeper": {
       "do": "talk",
+      "scene_talk": [{"op": "hold", "who": "keeper", "item": "minecraft:lantern", "ticks": 400}],
       "who": "keeper",
       "goal": "Ask the lamp-keeper at {place:lodge} about the market",
       "say": [
@@ -284,6 +286,7 @@
     },
     "rows_walk": {
       "do": "vigil",
+      "scene": [{"op": "hush", "ticks": 1200}, {"op": "effect", "who": "player", "effect": "minecraft:darkness", "ticks": 400}, {"op": "sound", "sound": "minecraft:ambient.cave", "at": "rows", "volume": 0.6, "only": true, "delay": 100}],
       "at": "burying",
       "radius": 16,
       "gap": 9,
@@ -449,6 +452,7 @@
     },
     "paid_jar": {
       "do": "talk",
+      "scene_talk": [{"op": "film", "from": "player", "up": 1.2, "side": 0.6, "at": "weigher", "ticks": 80}, {"op": "swing", "who": "weigher", "delay": 20}, {"op": "sound", "sound": "minecraft:block.chain.place", "at": "weigher", "volume": 0.8, "delay": 22}],
       "who": "weigher",
       "not_now": "Not tonight. Come when there's no moon to see us by.",
       "give": [
@@ -477,6 +481,7 @@
     },
     "given_jar": {
       "do": "talk",
+      "scene_talk": [{"op": "film", "from": "player", "up": 1.2, "side": 0.6, "at": "weigher", "ticks": 80}, {"op": "swing", "who": "weigher", "delay": 20}, {"op": "sound", "sound": "minecraft:block.chain.place", "at": "weigher", "volume": 0.8, "delay": 22}],
       "who": "weigher",
       "not_now": "Not tonight. Come when there's no moon to see us by.",
       "give": [
@@ -497,6 +502,7 @@
     },
     "see_father": {
       "do": "talk",
+      "scene": [{"op": "glimpse", "at": "father", "ticks": 60}],
       "who": "father",
       "goal": "Speak with the man by the yew",
       "not_now": "Not tonight. Come when there's no moon to see us by.",
@@ -578,6 +584,7 @@
     },
     "after": {
       "do": "talk",
+      "scene_talk": [{"op": "particles", "kind": "hearts", "at": "girl", "count": 4, "delay": 40}],
       "who": "girl",
       "goal": "See how {girl} is",
       "say": {

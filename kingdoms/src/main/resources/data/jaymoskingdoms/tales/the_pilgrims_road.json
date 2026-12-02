@@ -8,6 +8,7 @@
   "steps": {
     "telling": {
       "do": "talk",
+      "scene_talk": [{"op": "sit", "who": "giver", "facing": "player"}, {"op": "hold", "who": "giver", "item": "minecraft:bread", "ticks": 300}],
       "who": "giver",
       "goal": "Hear the pilgrim out",
       "say": [
@@ -29,6 +30,7 @@
     },
     "first": {
       "do": "await",
+      "scene_done": [{"op": "particles", "kind": "leaves", "at": "player", "count": 16}, {"op": "sound", "sound": "minecraft:entity.parrot.fly", "at": "player", "volume": 0.8, "only": true}],
       "who": "giver",
       "goal": "Stand at an old temple's altar (none of four yet)",
       "noted": {
@@ -44,6 +46,7 @@
     },
     "second": {
       "do": "await",
+      "scene_done": [{"op": "particles", "kind": "embers", "at": "player", "count": 10}, {"op": "sound", "sound": "minecraft:block.bell.use", "at": "player", "volume": 0.6, "pitch": 1.4, "only": true}],
       "who": "giver",
       "goal": "Stand at another old temple's altar (one of four)",
       "noted": {
@@ -59,6 +62,7 @@
     },
     "third": {
       "do": "await",
+      "scene_done": [{"op": "particles", "kind": "leaves", "at": "player", "count": 10}, {"op": "sound", "sound": "minecraft:block.fire.ambient", "at": "player", "volume": 0.8, "only": true}, {"op": "extra", "as": "walker", "at": "player", "ticks": 400, "delay": 60}, {"op": "look", "who": "+walker", "at": "player", "delay": 80}, {"op": "leave", "who": "+walker", "far": 40, "delay": 140}],
       "who": "giver",
       "goal": "Stand at another old temple's altar (two of four)",
       "noted": {
@@ -74,6 +78,7 @@
     },
     "fourth": {
       "do": "await",
+      "scene_done": [{"op": "particles", "kind": "sparks", "at": "player", "count": 14}, {"op": "sound", "sound": "minecraft:block.amethyst_block.chime", "at": "player", "volume": 1.0, "only": true}],
       "who": "giver",
       "goal": "Stand at one more old temple's altar (three of four)",
       "noted": {

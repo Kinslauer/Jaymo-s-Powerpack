@@ -45,7 +45,8 @@
         { "say": "Find another fool to stand between them.", "then": "end:refused" }
       ]
     },
-    "to_loft": { "do": "go", "to": "loft", "goal": "Go to {place:loft}", "then": "search_loft" },
+    "to_loft": { "do": "go",
+      "scene_near": {"at": "loft", "range": 16, "do": [{"op": "glimpse", "at": "loft", "ticks": 60}]}, "to": "loft", "goal": "Go to {place:loft}", "then": "search_loft" },
     "search_loft": {
       "do": "search", "at": "loft", "goal": "Look over the cut nets",
       "clues": [
@@ -58,7 +59,8 @@
       "then": "netwife"
     },
     "netwife": {
-      "do": "talk", "who": "netwife", "goal": "Speak with {netwife}",
+      "do": "talk",
+      "scene_talk": [{"op": "crowd", "at": "loft", "range": 24, "count": 3, "watch": "netwife"}], "who": "netwife", "goal": "Speak with {netwife}",
       "say": [
         "So you are what {giver} sends. Look your fill. Nine long nets, a winter's knotting, cut a week before the autumn run. The fish went out when the sea rose. If we are not on the far grounds by the month's end, this house does not eat until spring.",
         "A Holt did it. I have no need of your clues. Twenty years they have looked at our boats the way their god looks at the sea. As for their forge: I'll not say a Skerry did that, and I'll not say one did not. If one of mine did, it was an answer and not a question."
@@ -78,7 +80,8 @@
       "journal": "{netwife} is certain a Holt cut the nets. Old {mender} found them at first light. The iron dust came with a delivery of storm anchors a week ago. The Skerrys owe the chandler, {chandler}, for cordage.",
       "then": "to_forge"
     },
-    "to_forge": { "do": "go", "to": "forge", "goal": "Go to {place:forge}", "then": "search_forge" },
+    "to_forge": { "do": "go",
+      "scene_near": {"at": "forge", "range": 12, "do": [{"op": "glimpse", "at": "forge", "ticks": 50}, {"op": "particles", "kind": "dust", "at": "forge", "count": 6}]}, "to": "forge", "goal": "Go to {place:forge}", "then": "search_forge" },
     "search_forge": {
       "do": "search", "at": "forge", "goal": "Look over the quenched forge",
       "clues": [
@@ -91,7 +94,8 @@
       "then": "smith"
     },
     "smith": {
-      "do": "talk", "who": "smith", "goal": "Speak with {smith}",
+      "do": "talk",
+      "scene_talk": [{"op": "crowd", "at": "forge", "range": 24, "count": 3, "watch": "smith"}], "who": "smith", "goal": "Speak with {smith}",
       "say": [
         "You are not of my people, so I will tell you what was done here. Seawater on the hearth-iron is no prank. It is spitting in a man's mouth while he prays. The Father's portion rusted where it sat. I must go under the mountain for a coal from an old hearth before this one is clean, and I have not the fare.",
         "I did not cut their nets. No Holt did. I would not climb into that fish-stinking loft for a wager. A smith who wants to harm a fisher sells him a soft hook, and waits."
@@ -112,7 +116,8 @@
       "then": "watcher"
     },
     "watcher": {
-      "do": "talk", "who": "watcher", "goal": "Find who was out on {place:strand} that night",
+      "do": "talk",
+      "scene_talk": [{"op": "work", "who": "watcher", "every": 15, "ticks": 200}], "who": "watcher", "goal": "Find who was out on {place:strand} that night",
       "say": {
         "?culprit=heir": [
           "I set eel pots at low water, nights, so I see what walks. The night the forge went cold a big one came down to the tide line with a pail. Stoneborn big. Shoulders like a door.",
@@ -152,7 +157,8 @@
       "then": "see_chandler"
     },
     "see_chandler": {
-      "do": "talk", "who": "chandler", "goal": "Call at {place:shop}",
+      "do": "talk",
+      "scene_talk": [{"op": "hold", "who": "chandler", "item": "minecraft:writable_book", "ticks": 40}, {"op": "swing", "who": "chandler", "delay": 30}], "who": "chandler", "goal": "Call at {place:shop}",
       "say": {
         "?culprit=heir": [
           "Both houses buy of me, so I am the one man in town who cannot take a side. A bad business. Bad for business.",
@@ -198,7 +204,8 @@
       ]
     },
     "confront_heir": {
-      "do": "talk", "who": "heir", "goal": "Put it to {heir} before the elders hear",
+      "do": "talk",
+      "scene_talk": [{"op": "sound", "sound": "minecraft:block.wooden_door.close", "at": "player", "volume": 0.8}, {"op": "hush", "ticks": 300}], "who": "heir", "goal": "Put it to {heir} before the elders hear",
       "say": [
         "So it is known. Good. I have carried it like a hot bar in a bare hand. Yes. The nets, and then my own father's hearth. I knew what seawater on the iron meant when I poured it. I said the words to the Father first, for what that is worth.",
         "My mother asked every winter to go home under the mountain. The salt was in her chest. He would not leave his custom, and then he would not leave her grave. I thought if the fish-folk drove us out, he would have to go. I knew nothing of any autumn run. I am a smith. I thought nets were nets."
@@ -209,7 +216,8 @@
       ]
     },
     "confront_mender": {
-      "do": "talk", "who": "mender", "goal": "Put it to old {mender} before the elders hear",
+      "do": "talk",
+      "scene_talk": [{"op": "sound", "sound": "minecraft:block.wooden_door.close", "at": "player", "volume": 0.8}, {"op": "hush", "ticks": 300}], "who": "mender", "goal": "Put it to old {mender} before the elders hear",
       "say": [
         "Do not shout it. I am old, not deaf. Yes. The long nets, and only the long nets. I knotted every one of them with these hands, and I knew where to cut so they would take a month to mend.",
         "My man is on the far grounds. Both my sons. The sea rose and took the fish out past sight of land, and now {netwife} sends the boats where the water is black, in the storm month, with Holt's great anchors to hold them there. Young Kit sails this year. He is twelve.",
@@ -221,7 +229,8 @@
       ]
     },
     "confront_chandler": {
-      "do": "talk", "who": "chandler", "goal": "Put it to {chandler} before the elders hear",
+      "do": "talk",
+      "scene_talk": [{"op": "sound", "sound": "minecraft:block.wooden_door.close", "at": "player", "volume": 0.8}, {"op": "hush", "ticks": 300}, {"op": "hold", "who": "chandler", "item": "minecraft:bundle", "ticks": 200, "delay": 60}], "who": "chandler", "goal": "Put it to {chandler} before the elders hear",
       "say": [
         "Sit. You will take a cup? No. Well. You have a quick eye and I'll not insult it. Wax, and a heel. I should have worn clogs. And the smith's boy forgets his bar one night in three. I have been in that forge after dusk before, to look over what I would be getting.",
         "Consider it as sums. The fish have gone out. The Skerrys cannot pay. The Holts' custom is the Skerrys, so the Holts cannot pay. In two winters I own a boat and a forge without lifting a finger. I merely declined to wait two winters.",
@@ -251,7 +260,8 @@
       "then": "hear_tide"
     },
     "hear_tide": {
-      "do": "talk", "who": "tidepriest", "goal": "Hear what the Deep Mother's priest wants of the hearing",
+      "do": "talk",
+      "scene": [{"op": "crowd", "at": "well", "range": 48, "count": 12, "watch": "tidepriest"}], "who": "tidepriest", "goal": "Hear what the Deep Mother's priest wants of the hearing",
       "say": [
         "So you are the one who will name it. Hear me first. The sea was wronged first. Nine long nets, and the far grounds the only water left with fish in it. Whatever else is said at this well, that is said first.",
         "I know what the smith's priest will tell you: that salt on a hearth is the greater wrong, because iron remembers. Let him. The Mother gave those fish, and she is owed the hand that kept them from the boats. If it is a Holt hand, say so loudly. If you mean to tell me it is one of hers, you had better have more than a land-walker's guess."
@@ -314,7 +324,8 @@
       "then": "wait_moot"
     },
     "hearing_fails": {
-      "do": "talk", "who": { "?culprit=heir": "anvilpriest", "?": "tidepriest" }, "goal": "Hear the priests' answer",
+      "do": "talk",
+      "scene": [{"op": "say", "who": "stranger", "line": "Liar! It was your lot, and everyone knows it!", "color": "red", "range": 24}, {"op": "particles", "kind": "dust", "at": "well", "count": 12, "delay": 10}], "who": { "?culprit=heir": "anvilpriest", "?": "tidepriest" }, "goal": "Hear the priests' answer",
       "say": {
         "?culprit=heir": [
           "A boot print. A door bar. I have heard it. Half the lane wears nails set in a ring, and a bar that was not forced says only that it was not forced. You have laid a child's weight of ore on the scale and asked me to call it a seam.",

@@ -118,6 +118,8 @@
   "steps": {
     "ask": {
       "do": "talk",
+      "scene_talk": [{"op": "extra", "as": "levy", "at": "giver", "ticks": 400}, {"op": "look", "who": "+levy", "at": "giver", "delay": 10}, {"op": "hold", "who": "giver", "item": "minecraft:iron_axe", "ticks": 80}, {"op": "work", "who": "giver", "every": 40, "ticks": 80, "delay": 10}, {"op": "glimpse", "at": "+levy", "ticks": 40, "delay": 20}, {"op": "leave", "who": "+levy", "far": 30, "delay": 200}],
+      "scene_done": [{"op": "hold", "who": "giver", "item": "minecraft:wheat", "ticks": 600}, {"op": "walk", "who": "giver", "to": "loft", "speed": 0.5, "delay": 20}],
       "who": "giver",
       "clock": {
         "search": [
@@ -149,6 +151,7 @@
     },
     "see_deserter": {
       "do": "talk",
+      "scene_talk": [{"op": "crouch", "who": "deserter", "ticks": 160}, {"op": "sound", "sound": "minecraft:block.wooden_door.close", "at": "player", "volume": 0.6, "only": true, "delay": 120}, {"op": "particles", "kind": "sweat", "at": "deserter", "count": 6, "delay": 125}, {"op": "look", "who": "deserter", "at": "loft", "delay": 125}],
       "who": "deserter",
       "goal": "Hear {deserter} in {place:loft}",
       "say": {
@@ -179,6 +182,7 @@
     },
     "ways": {
       "do": "talk",
+      "scene_talk": [{"op": "sound", "sound": "minecraft:entity.zombie.attack_wooden_door", "at": "loft", "volume": 0.3, "pitch": 0.9, "delay": 40}, {"op": "sound", "sound": "minecraft:entity.zombie.attack_wooden_door", "at": "loft", "volume": 0.5, "pitch": 0.9, "delay": 160}, {"op": "say", "who": "stranger", "line": "Who's up in the loft? I saw somebody go up the ladder!", "range": 24, "delay": 200}, {"op": "sound", "sound": "minecraft:entity.zombie.attack_wooden_door", "at": "loft", "volume": 0.8, "pitch": 0.9, "delay": 280}, {"op": "particles", "kind": "sweat", "at": "deserter", "count": 6, "delay": 285}],
       "who": "deserter",
       "goal": "Decide what to do about {deserter}",
       "say": {
@@ -254,6 +258,7 @@
     },
     "see_sergeant": {
       "do": "talk",
+      "scene_talk": [{"op": "hold", "who": "sergeant", "item": "minecraft:writable_book", "ticks": 400}, {"op": "work", "who": "sergeant", "every": 40, "ticks": 400, "delay": 10}],
       "who": "sergeant",
       "goal": "Speak with {sergeant} at {place:camp}",
       "say": {
@@ -402,6 +407,7 @@
     },
     "patrol": {
       "do": "vigil",
+      "scene": [{"op": "crouch", "who": "deserter", "ticks": 600, "delay": 20}, {"op": "extra", "as": "patrol", "at": "ford", "ticks": 900, "delay": 100}, {"op": "hold", "who": "+patrol", "item": "minecraft:lantern", "ticks": 800, "delay": 110}, {"op": "walk", "who": "+patrol", "to": "camp", "speed": 0.5, "delay": 120}, {"op": "particles", "kind": "sweat", "at": "deserter", "count": 4, "delay": 300}],
       "at": "copse",
       "when": "night",
       "gap": 10,
@@ -452,6 +458,7 @@
     },
     "parting": {
       "do": "talk",
+      "scene_done": [{"op": "film", "from": "player", "up": 1.3, "side": 0.9, "at": "deserter", "ticks": 90}, {"op": "hold", "who": "deserter", "item": "minecraft:leather_chestplate", "ticks": 40}, {"op": "swing", "who": "deserter", "delay": 40}, {"op": "sound", "sound": "minecraft:entity.generic.splash", "at": "deserter", "volume": 0.8, "delay": 45}, {"op": "particles", "kind": "splash", "at": "deserter", "count": 12, "delay": 45}, {"op": "leave", "who": "deserter", "far": 40, "delay": 70}],
       "who": "deserter",
       "goal": "See {deserter} over the water",
       "say": [
@@ -538,6 +545,7 @@
     },
     "pardon": {
       "do": "talk",
+      "scene_talk": [{"op": "crowd", "at": "muster", "range": 40, "count": 10, "watch": "lord"}, {"op": "kneel", "to": "lord", "ticks": 90}, {"op": "crouch", "who": "deserter", "ticks": 120}],
       "who": "lord",
       "when": "day",
       "say": {
@@ -558,6 +566,7 @@
     },
     "show_pardon": {
       "do": "talk",
+      "scene_talk": [{"op": "hold", "who": "sergeant", "item": "minecraft:writable_book", "ticks": 60}, {"op": "swing", "who": "sergeant", "delay": 50}, {"op": "sound", "sound": "minecraft:item.book.page_turn", "at": "sergeant", "volume": 1.0, "delay": 50}, {"op": "hold", "who": "deserter", "item": "minecraft:iron_nugget", "ticks": 200, "delay": 80}],
       "who": "sergeant",
       "goal": "Show the pardon to {sergeant} at {place:camp}",
       "give": [

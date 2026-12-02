@@ -173,6 +173,7 @@
   "steps": {
     "ask": {
       "do": "talk",
+      "scene_talk": [{"op": "look", "who": "giver", "at": "lists", "delay": 10}, {"op": "look", "who": "giver", "at": "tent", "delay": 40}, {"op": "look", "who": "giver", "at": "player", "delay": 70}],
       "who": "giver",
       "clock": {
         "melee": [
@@ -209,6 +210,7 @@
     },
     "see_knight": {
       "do": "talk",
+      "scene_talk": [{"op": "sit", "who": "knight", "facing": "tent"}, {"op": "look", "who": "knight", "at": "tent", "delay": 10}],
       "who": "knight",
       "goal": "See {knight} at {place:tent}",
       "give": [
@@ -242,6 +244,7 @@
     },
     "ready": {
       "do": "talk",
+      "scene_done": [{"op": "sound", "sound": "minecraft:item.armor.equip_iron", "at": "player", "volume": 1.0}, {"op": "sound", "sound": "minecraft:item.armor.equip_chain", "at": "player", "volume": 1.0, "delay": 15}, {"op": "sound", "sound": "minecraft:item.armor.equip_iron", "at": "player", "volume": 1.0, "pitch": 0.8, "delay": 35}],
       "who": "giver",
       "goal": "Make ready for the melee with {giver}",
       "say": {
@@ -279,6 +282,7 @@
     },
     "search_tent": {
       "do": "search",
+      "scene": [{"op": "glimpse", "at": "tent", "ticks": 40, "delay": 10}],
       "at": "tent",
       "need": 3,
       "goal": "Look over {place:tent}",
@@ -357,6 +361,7 @@
     },
     "den": {
       "do": "talk",
+      "scene_talk": [{"op": "particles", "kind": "embers", "at": "bookie", "count": 4}, {"op": "hold", "who": "bookie", "item": "minecraft:paper", "ticks": 200}],
       "who": "bookie",
       "when": "night",
       "goal": "Hear the bookie under the horse lines",
@@ -430,6 +435,7 @@
     },
     "purse_half": {
       "do": "talk",
+      "scene_talk": [{"op": "hold", "who": "bookie", "item": "minecraft:bundle", "ticks": 100}, {"op": "swing", "who": "bookie", "delay": 20}],
       "who": "bookie",
       "when": "night",
       "mark": "lists_proof_offer",
@@ -512,6 +518,7 @@
     },
     "name_marshal": {
       "do": "name",
+      "scene_talk": [{"op": "hold", "who": "marshal", "item": "minecraft:writable_book", "ticks": 300}],
       "who": "marshal",
       "when": "day",
       "goal": "Tell the marshal of the lists who fixed them",
@@ -652,6 +659,7 @@
     },
     "muster": {
       "do": "talk",
+      "scene": [{"op": "ring", "at": "lists", "block": "minecraft:oak_fence", "radius": 8, "ticks": 12000}, {"op": "crowd", "at": "lists", "range": 48, "count": 12, "watch": "lists"}, {"op": "extra", "if": "mark:barley_cut_in", "as": "corin", "name": "Corin", "male": true, "at": "lists", "ticks": 9000, "delay": 100}, {"op": "walk", "if": "mark:barley_cut_in", "who": "+corin", "to": "player", "speed": 0.6, "delay": 110}, {"op": "say", "if": "mark:barley_cut_in", "who": "+corin", "line": "Heard there was a fool fighting in borrowed harness. Came to see. I'm not cheering, mind.", "range": 16, "delay": 240}],
       "who": "giver",
       "goal": "Go to {giver}: the melee is today",
       "say": "It's today. The trumpet has gone once already. Get to {place:lists} with the visor down. Say nothing to anybody, and if anyone calls you Sir, nod.",
@@ -663,6 +671,8 @@
     },
     "bout1": {
       "do": "foe",
+      "scene": [{"op": "say", "who": "marshal", "line": "Hale!", "color": "gold", "range": 48}],
+      "scene_done": [{"op": "walk", "who": "giver", "to": "player", "speed": 0.7}, {"op": "hold", "who": "giver", "item": "minecraft:potion", "ticks": 100, "delay": 20}, {"op": "say", "who": "giver", "line": "Water. Through the slit, slow. The next one leads with his left. Watch his feet.", "range": 12, "delay": 40}],
       "who": "first",
       "when": "day",
       "goal": "First bout: make {first} yield",
@@ -679,6 +689,8 @@
     },
     "bout2": {
       "do": "foe",
+      "scene": [{"op": "say", "who": "marshal", "line": "Hale!", "color": "gold", "range": 48}],
+      "scene_done": [{"op": "walk", "who": "giver", "to": "player", "speed": 0.7}, {"op": "hold", "who": "giver", "item": "minecraft:potion", "ticks": 100, "delay": 20}, {"op": "say", "who": "giver", "line": "The last is the one they paid. He won't go down easy.", "range": 12, "delay": 40}, {"op": "say", "if": "mark:barley_cut_in", "who": "+corin", "line": "Keep your feet under you. Same as a scythe.", "range": 24, "delay": 120}],
       "who": "second",
       "when": "day",
       "goal": "Second bout: make {second} yield",
@@ -735,6 +747,8 @@
     },
     "final": {
       "do": "foe",
+      "scene": [{"op": "say", "who": "marshal", "line": "Hale!", "color": "gold", "range": 48}],
+      "scene_done": [{"op": "walk", "who": "knight", "to": "player", "speed": 0.5, "delay": 20}, {"op": "crowd", "at": "lists", "range": 48, "count": 10, "watch": "knight", "delay": 20}, {"op": "say", "if": "mark:barley_cut_in", "who": "+corin", "line": "Middling.", "range": 24, "delay": 200}],
       "who": "rival",
       "when": "day",
       "goal": "Last bout: make {rival} yield",

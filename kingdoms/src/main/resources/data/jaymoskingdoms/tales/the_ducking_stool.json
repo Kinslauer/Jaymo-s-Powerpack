@@ -137,6 +137,7 @@
   "steps": {
     "ask": {
       "do": "talk",
+      "scene_talk": [{"op": "crowd", "at": "giver", "range": 24, "count": 4, "watch": "giver"}, {"op": "extra", "as": "mother", "at": "giver", "female": true, "ticks": 1600}, {"op": "look", "who": "+mother", "at": "player", "delay": 20}],
       "who": "giver",
       "clock": {
         "ordeal": 4,
@@ -161,6 +162,7 @@
     },
     "see_herbwife": {
       "do": "talk",
+      "scene_talk": [{"op": "look", "who": "herbwife", "at": "player"}],
       "who": "herbwife",
       "goal": "Hear {herbwife} at {place:lockup}",
       "say": {
@@ -252,6 +254,7 @@
     },
     "upstream": {
       "do": "search",
+      "scene_near": {"at": "spring", "range": 24, "do": [{"op": "glimpse", "at": "spring", "ticks": 60}, {"op": "sound", "sound": "minecraft:entity.bee.loop", "at": "spring", "volume": 0.5, "pitch": 1.6, "only": true}]},
       "at": "spring",
       "goal": "Follow the water uphill to {place:spring}",
       "clues": [
@@ -326,6 +329,7 @@
     },
     "see_tanner": {
       "do": "talk",
+      "scene_talk": [{"op": "hold", "who": "tanner", "item": "minecraft:leather", "ticks": 300}, {"op": "work", "who": "tanner", "every": 25, "ticks": 300}],
       "who": "tanner",
       "goal": "Ask at {place:tanyard} what {tanner} heard at the well",
       "say": {
@@ -378,6 +382,7 @@
     },
     "see_shepherd": {
       "do": "talk",
+      "scene_talk": [{"op": "hold", "who": "shepherd", "item": "minecraft:shears", "ticks": 300}, {"op": "work", "who": "shepherd", "every": 30, "ticks": 300}],
       "who": "shepherd",
       "goal": "Ask at {place:fold} what {shepherd} knows",
       "say": {
@@ -430,6 +435,7 @@
     },
     "choose": {
       "do": "talk",
+      "scene_talk": [{"op": "hush", "ticks": 400}, {"op": "look", "who": "prentice", "at": "lockup", "delay": 20}],
       "who": "prentice",
       "goal": "Go to {prentice} at {place:hearth}, and settle what to do",
       "say": {
@@ -486,6 +492,7 @@
     },
     "bring_iron": {
       "do": "bring",
+      "scene_done": [{"op": "film", "from": "player", "up": 1.2, "side": 0.6, "at": "prentice", "ticks": 90}, {"op": "particles", "kind": "embers", "at": "prentice", "count": 4}, {"op": "hold", "who": "prentice", "item": "minecraft:iron_nugget", "ticks": 120}, {"op": "work", "who": "prentice", "every": 15, "ticks": 120, "delay": 5}],
       "who": "prentice",
       "item": "minecraft:iron_nugget",
       "count": 8,
@@ -510,6 +517,7 @@
     },
     "ordeal": {
       "do": "vigil",
+      "scene": [{"op": "crowd", "at": "pond", "range": 48, "count": 12, "watch": "herbwife"}, {"op": "hush", "ticks": 800, "delay": 100}, {"op": "glimpse", "at": "herbwife", "ticks": 40, "delay": 160}, {"op": "sound", "sound": "minecraft:entity.generic.splash", "at": "herbwife", "volume": 1.0, "delay": 200}, {"op": "particles", "kind": "bubbles", "at": "herbwife", "count": 10, "delay": 220}, {"op": "glimpse", "at": "stranger", "ticks": 30, "delay": 230}, {"op": "particles", "kind": "bubbles", "at": "herbwife", "count": 10, "delay": 270}, {"op": "glimpse", "at": "giver", "ticks": 30, "delay": 280}, {"op": "look", "who": "giver", "at": "player", "delay": 300}],
       "at": "pond",
       "when": "day",
       "radius": 14,
@@ -632,6 +640,7 @@
     },
     "trial_gate": {
       "do": "talk",
+      "scene_talk": [{"op": "crowd", "at": "giver", "range": 40, "count": 10, "watch": "giver"}],
       "who": "giver",
       "when": "day",
       "goal": "Speak before the examiner",

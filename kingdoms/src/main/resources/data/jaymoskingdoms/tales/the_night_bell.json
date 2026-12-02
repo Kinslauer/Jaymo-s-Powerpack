@@ -19,7 +19,9 @@
   "first": "ask",
   "steps": {
     "ask": {
-      "do": "talk", "who": "giver",
+      "do": "talk",
+      "scene_talk": [{"op": "look", "who": "giver", "at": "gap", "delay": 20}, {"op": "look", "who": "giver", "at": "postern", "delay": 100}],
+      "scene_done": [{"op": "walk", "who": "giver", "to": "gap", "speed": 0.5, "delay": 20}], "who": "giver",
       "say": [
         "You've a steady look, and I'm short of those. There's been smoke over the old fort three nights running, and yesterday a carter came in with a black-fletched bolt stood in his tailboard.",
         "They come at the dark of the moon. They always have. That gives us a few days to make {town} harder to walk into than it is now, and I can't do it with the hands I've got."
@@ -59,7 +61,8 @@
       ]
     },
     "raise_fence": {
-      "do": "build", "at": "gap", "blocks": "#minecraft:fences", "count": 16, "goal": "Raise a palisade across the gap on the north side",
+      "do": "build",
+      "scene": [{"op": "crowd", "at": "gap", "range": 32, "count": 4, "watch": "gap"}, {"op": "say", "who": "stranger", "line": "That gap was there the last time they came, too. Nobody mended it then either.", "range": 20, "delay": 200}], "at": "gap", "blocks": "#minecraft:fences", "count": 16, "goal": "Raise a palisade across the gap on the north side",
       "within": "raid", "late": "hold", "until": "before the dark of the moon",
       "journal": "I closed the gap on the north side with a stretch of palisade.",
       "then": "readied"
@@ -107,7 +110,8 @@
     },
     "bar_bring": { "do": "bring", "who": "warden", "item": "minecraft:iron_ingot", "count": 3, "goal": "Bring {warden} three iron ingots for the postern bar", "within": "raid", "late": "hold", "until": "before the dark of the moon", "then": "bar_done" },
     "bar_done": {
-      "do": "talk", "who": "warden", "goal": "Hear {warden} on the new bar", "within": "raid", "late": "hold", "until": "before the dark of the moon",
+      "do": "talk",
+      "scene_talk": [{"op": "work", "who": "warden", "every": 20, "ticks": 200}, {"op": "sound", "sound": "minecraft:block.anvil.use", "at": "warden", "volume": 0.7, "delay": 10}, {"op": "sound", "sound": "minecraft:block.anvil.use", "at": "warden", "volume": 0.7, "delay": 50}, {"op": "sound", "sound": "minecraft:block.anvil.use", "at": "warden", "volume": 0.7, "delay": 90}], "who": "warden", "goal": "Hear {warden} on the new bar", "within": "raid", "late": "hold", "until": "before the dark of the moon",
       "say": "There. Shod at both ends and banded in the middle. Thirty years I've asked them for that, and a stranger does it in a day. Lift it. Go on. No, both hands. That's a bar.",
       "replies": [
         { "say": "It'll hold.", "then": "more_to_do", "mark": "bell_bar_mended", "journal": "I brought {warden} iron and he shod the postern bar. It takes two hands and some time to lift now." }
@@ -133,7 +137,8 @@
       ]
     },
     "bell_girl": {
-      "do": "talk", "who": "girl", "goal": "Ask {girl} to keep the bell post on the night", "within": "raid", "late": "hold", "until": "before the dark of the moon",
+      "do": "talk",
+      "scene_talk": [{"op": "swing", "who": "girl", "delay": 40}], "who": "girl", "goal": "Ask {girl} to keep the bell post on the night", "within": "raid", "late": "hold", "until": "before the dark of the moon",
       "say": "Me? At the bell? At night, when they come? Everybody else has to go in the cellar. You can see the whole town from up the post. I'd see them first. I'd see them before anybody.",
       "voices": { "mercy": "She's a child. Put her in the cellar with the rest of them.", "courage": "She's keener than half the watch, and she can climb. Let her." },
       "replies": [
@@ -143,7 +148,9 @@
     },
     "wait_dark": { "do": "wait", "days": [9, 9], "wake": "giver", "within": "raid", "late": "eve", "until": "until the dark of the moon", "then": "eve" },
     "eve": {
-      "do": "talk", "who": "giver", "goal": "Speak with {giver}", "within": 0, "late": "hold", "until": "before the bell",
+      "do": "talk",
+      "scene": [{"op": "film", "from": "gap", "up": 4.0, "at": "square", "ticks": 120, "delay": 20}, {"op": "hush", "ticks": 800, "delay": 20}],
+      "scene_talk": [{"op": "sit", "who": "giver", "facing": "player"}, {"op": "hold", "who": "giver", "item": "minecraft:bread", "ticks": 300}], "who": "giver", "goal": "Speak with {giver}", "within": 0, "late": "hold", "until": "before the bell",
       "say": "It's tonight. No moon, and the dogs have been uneasy since noon. When you hear the bell, come to the square and stand where the lamps are. Whatever comes down that lane, it does not reach the cellar.",
       "replies": [
         { "say": "It won't.", "then": "hold" },
@@ -151,7 +158,8 @@
       ]
     },
     "hold": {
-      "do": "defend", "at": "square", "foes": "minecraft:pillager", "stars": 2,
+      "do": "defend",
+      "scene": [{"op": "glimpse", "at": "postern", "ticks": 40, "delay": 380}, {"op": "sound", "sound": "minecraft:block.bell.use", "at": "square", "volume": 2.0, "delay": 400}, {"op": "sound", "sound": "minecraft:block.bell.use", "at": "square", "volume": 2.0, "delay": 420}, {"op": "sound", "sound": "minecraft:block.bell.use", "at": "square", "volume": 2.0, "delay": 440}], "at": "square", "foes": "minecraft:pillager", "stars": 2,
       "waves": {
         "?mark:bell_bar_mended & mark:bell_archers_posted & mark:bell_girl_posted": 1,
         "?mark:bell_bar_mended": 2,
@@ -169,7 +177,8 @@
       "then": "after"
     },
     "after": {
-      "do": "talk", "who": "giver", "goal": "Find {giver} when it's over",
+      "do": "talk",
+      "scene": [{"op": "crowd", "at": "square", "range": 48, "count": 10, "watch": "square"}, {"op": "sound", "sound": "minecraft:block.bell.use", "at": "square", "volume": 1.5, "delay": 40}, {"op": "sound", "sound": "minecraft:block.bell.use", "at": "square", "volume": 1.5, "delay": 100}, {"op": "sound", "sound": "minecraft:block.bell.use", "at": "square", "volume": 1.5, "delay": 160}], "who": "giver", "goal": "Find {giver} when it's over",
       "say": {
         "?mark:bell_girl_posted": [
           "We held. I've two men hurt and the cooper's roof is gone, and I'll take that and be glad.",
@@ -261,7 +270,8 @@
       ]
     },
     "girl_more": {
-      "do": "talk", "who": "girl",
+      "do": "talk",
+      "scene_talk": [{"op": "hush", "ticks": 300}], "who": "girl",
       "say": {
         "?mark:bell_girl_posted & traitor=widow": "Then I saw the river door open, and I went for the rope, and the rope was up over the beam, so I climbed. Mistress {widow} puts bread on the river wall every night for her boy, in case they let him have it. Everybody knows. Last night she didn't. I looked this morning. Why would she stop?",
         "?mark:bell_girl_posted & traitor=warden": "Then men came in, quiet, lots of them. More than he thought, I think, because he said a word my mam smacks me for. He shouted for the watch, but he'd sent the watch away. So I went for the rope, and it was up over the beam, and I climbed. And Mistress {widow} had put her bread out on the wall same as always, and they trod on it.",
@@ -422,7 +432,8 @@
     },
     "wait_judged": { "do": "wait", "days": [3, 5], "wake": "giver", "then": "judged" },
     "judged": {
-      "do": "talk", "who": "giver", "goal": "Hear what the elders decided",
+      "do": "talk",
+      "scene_talk": [{"op": "crowd", "at": "gap", "range": 48, "count": 10, "watch": "giver"}], "who": "giver", "goal": "Hear what the elders decided",
       "say": {
         "?traitor=widow": [
           "The elders sat two days on it. They'd not hang a mother for a mother's reason, and they'd not keep her either. She went out by the river door at noon with what she could carry.",
