@@ -191,7 +191,7 @@ public final class Rangers {
 	}
 
 	/**
-	 * The monsters a Hunter hunts (Andy's ruling, 2026-12-02): every kind of monster ({@link MonsterKinds}) but people, the
+	 * The monsters a Hunter hunts (Andy's ruling, 2026-12-02): every hostile creature ({@link Enemy}) and kind of monster ({@link MonsterKinds}) but people, the
 	 * undead, spiders, the cursed (a vampire or a werewolf in its beast, Hunter's Road 9's cursed people), trolls, burrow-imps
 	 * and lair beasts (the great creatures of the beasts' kind that are no animal, and whatever keeps a great lair). Never
 	 * people, raiders, greenskins or animals: the dead and the cursed are asked first, so a risen orc or a cursed villager
@@ -213,6 +213,10 @@ public final class Rangers {
 		}
 		if (MonsterKinds.is(e, MonsterKinds.CORPSE_EATERS) || MonsterKinds.is(e, MonsterKinds.BRUTES) || MonsterKinds.is(e, MonsterKinds.SPIRITS)
 			|| isFoe("spiders", e) || e instanceof com.jaymoskingdoms.monsters.burrow.BurrowImp || e instanceof com.jaymoskingdoms.creatures.Troll) {
+			return true;
+		}
+		// every other hostile creature of the wilds is a monster too (creepers, endermen, slimes, the Nether's and the End's)
+		if (e instanceof Enemy) {
 			return true;
 		}
 		// lair beasts: the great creatures of the beasts' kind (never an animal), and the keepers of the great lairs
