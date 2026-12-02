@@ -49,6 +49,8 @@ final class DarktideLive {
 
 	// C
 	int arms;
+	/** Maelstrom mode (after the Maelstrom): until when (game time), or -1. */
+	long tideMode = -1L;
 	long armsSwapAt;
 	final List<Integer> risen = new ArrayList<>();
 	/** When the risen were last called to heel (sneak + Z at nothing), so a second call sinks them. */

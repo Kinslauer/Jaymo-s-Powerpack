@@ -34,6 +34,7 @@
 	"power.jaymospowers.darktide.key.ultimate.night_ascended": "Hold: Maelstrom, a dome of dark water you swim through while everyone else in it drowns. Tap: Necromancy, raise your wave of shadows (or the last one taken) to fight for you; each one up wears at your stamina, and when it runs dry the newest sinks back, not lost. One that dies is gone for good (a villager who was no guard goes back to its life instead). Sneak + %6$s: Tide Arms",
 	"power.jaymospowers.darktide.key.ultimate.night_ascended.name": "Maelstrom / Necromancy",
 	"message.jaymospowers.darktide.no_flow": "Not enough Flow.",
+	"message.jaymospowers.darktide.tide_mode": "The sea leaves its trident in your hand. Keep striking and it stays.",
 	"message.jaymospowers.darktide.hands_full": "The water needs both your hands empty.",
 	"message.jaymospowers.darktide.blade_only": "Your hands are empty. This needs a blade.",
 	"message.jaymospowers.darktide.katana_only": "This stance needs a katana.",

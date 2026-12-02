@@ -31,7 +31,7 @@ import net.minecraft.world.phys.Vec3;
  * a thin dark line on the foe, up to {@link #MOST} on one, each holding {@link #SHARE} of that blow. They fade
  * {@link #FADE_TICKS} after the last one is cut. The Maelstrom's trident leaves them too ({@link #mark}).</li>
  * <li><b>Sheathing</b>: raising the guard ({@code DarktideGuard#setGuard}) opens every mark you left on foes within
- * {@link #SHEATHE_REACH}, one after another ({@link #OPEN_EVERY} ticks apart), each a cut for what it holds and a burst of
+ * {@link #SHEATHE_REACH} (any blade, or the Maelstrom's trident), one after another ({@link #OPEN_EVERY} ticks apart), each a cut for what it holds and a burst of
  * ink.</li>
  * <li><b>Murky bursts</b> (Andy: "Gedan deepens ink bursts causing explosions of murky water if an enemy has marks and is
  * caught in Stillwater"): a marked foe that Gedan's Stillwater cuts bursts in murky water, hurting it and everyone within
@@ -88,6 +88,14 @@ final class DarktideMarks {
 	}
 
 	private static void afterDamage(LivingEntity entity, DamageSource source, float base, float taken, boolean blocked) {
+		// Maelstrom mode: the trident's hits, in hand or thrown, mark and keep the mode going
+		if (!opening && taken > 0.0F && source.getEntity() instanceof ServerPlayer wielder && entity != wielder && DarktideMaelstrom.inMode(wielder)
+			&& (source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.arrow.ThrownTrident
+				|| source.getDirectEntity() == wielder && wielder.getMainHandItem().is(net.minecraft.world.item.Items.TRIDENT))) {
+			mark(wielder, entity, taken * SHARE);
+			DarktideMaelstrom.extend(wielder);
+			return;
+		}
 		if (opening || taken <= 0.0F || !(source.getEntity() instanceof ServerPlayer player) || source.getDirectEntity() != player
 			|| !source.is(DamageTypes.PLAYER_ATTACK) || entity == player || !DarktidePower.has(player) || DarktideMove.current(player) != null) {
 			return;

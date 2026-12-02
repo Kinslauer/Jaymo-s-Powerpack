@@ -293,7 +293,8 @@ final class DarktideTide {
 		}
 		DarktideLive live = DarktidePower.live(player);
 		ServerLevel level = player.level();
-		if (level.getGameTime() < live.armsSwapAt || !DarktidePower.ready(player, DarktideState.ARMS)) {
+		if (live.arms == DarktideState.ARMS_TRIDENT || level.getGameTime() < live.armsSwapAt || !DarktidePower.ready(player, DarktideState.ARMS)) {
+			// (Maelstrom mode's trident stays in hand till the mode ends)
 			return;
 		}
 		// the guard's own blade of dark water is no blade of yours: it goes, and the hands count as empty
@@ -477,6 +478,30 @@ final class DarktideTide {
 		if (!inventory.add(stack)) {
 			player.drop(stack, false, net.minecraft.util.Prediction.SERVER_ONLY);
 		}
+	}
+
+	/**
+	 * Maelstrom mode starts: whatever was in the hands is put away (Tide Arms' blades go first) and the trident of the deep
+	 * is in the main hand ({@link DarktideMaelstrom#trident}).
+	 */
+	static void tridentOn(ServerPlayer player, ItemStack trident) {
+		DarktideLive live = DarktidePower.live(player);
+		if (live.arms != DarktideState.ARMS_BARE) {
+			revertArms(player, false);
+		}
+		DarktideBlade.dismiss(player, false);
+		ItemStack main = player.getItemInHand(InteractionHand.MAIN_HAND).copy();
+		ItemStack off = player.getItemInHand(InteractionHand.OFF_HAND).copy();
+		player.setAttached(DarktideState.SAVE, DarktideState.save(player).withStored(ItemContainerContents.fromItems(List.of(main, off)),
+			player.getInventory().getSelectedSlot()));
+		player.setItemInHand(InteractionHand.MAIN_HAND, mark(trident, player));
+		player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+		live.arms = DarktideState.ARMS_TRIDENT;
+	}
+
+	/** Whether {@code stack} is one of {@code player}'s conjured arms (Tide Arms, the Maelstrom's trident). */
+	static boolean conjuredBy(ItemStack stack, ServerPlayer player) {
+		return conjured(stack, player);
 	}
 
 	/** Tide Arms ends: the conjured blades go, the real things come back. */
@@ -1125,7 +1150,7 @@ final class DarktideTide {
 			tickHarvest(player, live);
 		}
 		DarktideState.Save save = DarktideState.save(player);
-		if (live.arms != DarktideState.ARMS_BARE && !holdsConjured(player)) {
+		if (live.arms != DarktideState.ARMS_BARE && live.arms != DarktideState.ARMS_TRIDENT && !holdsConjured(player)) {
 			// the blades were lost somehow (dropped, dissolved): the real things come back
 			revertArms(player, true);
 		} else if (live.arms == DarktideState.ARMS_BARE && save.storedSlot() >= 0) {
