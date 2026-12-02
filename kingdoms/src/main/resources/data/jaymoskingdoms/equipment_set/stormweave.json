@@ -9,17 +9,15 @@
   "bonuses": [
     {
       "required_piece_count": 2,
-      "attributes": {
-        "modifiers": [
-          {
-            "type": "jaymoskingdoms:shock_chance",
-            "amount": 0.05,
-            "id": "jaymoskingdoms:stormweave",
-            "operation": "add_multiplied_base",
-            "slot": "armor"
-          }
-        ]
-      }
+      "attributes": [
+        {
+          "type": "jaymoskingdoms:shock_chance",
+          "amount": 0.05,
+          "id": "jaymoskingdoms:stormweave",
+          "operation": "add_multiplied_base",
+          "slot": "armor"
+        }
+      ]
     },
     {
       "required_piece_count": 4,
