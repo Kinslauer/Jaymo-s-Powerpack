@@ -1,0 +1,39 @@
+{
+  "school": "spell_power:physical_melee",
+  "range": 12.0,
+  "tier": 1,
+  "type": "PASSIVE",
+  "passive": {
+    "triggers": [
+      {
+        "type": "SPELL_CAST",
+        "spell": {
+          "id": "rogues:shout"
+        }
+      }
+    ]
+  },
+  "target": {
+    "type": "AREA",
+    "area": {
+      "include_caster": true
+    }
+  },
+  "tooltip": {
+    "show_activation": false
+  },
+  "impacts": [
+    {
+      "action": {
+        "type": "STATUS_EFFECT",
+        "status_effect": {
+          "effect_id": "jaymoskingdoms:battle_shout",
+          "duration": 6.0
+        }
+      }
+    }
+  ],
+  "cost": {
+    "durability": 0
+  }
+}

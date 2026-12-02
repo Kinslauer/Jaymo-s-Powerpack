@@ -1,0 +1,26 @@
+{
+  "school": "spell_power:physical_melee",
+  "range": 0.0,
+  "tier": 1,
+  "type": "MODIFIER",
+  "modifiers": [
+    {
+      "spell_pattern": "rogues:last_stand",
+      "mutate_impacts": "APPEND",
+      "impacts": [
+        {
+          "action": {
+            "type": "STATUS_EFFECT",
+            "status_effect": {
+              "effect_id": "jaymoskingdoms:juggernaut",
+              "duration": 10.0,
+              "amplifier": 1,
+              "amplifier_cap": 4,
+              "apply_mode": "ADD"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

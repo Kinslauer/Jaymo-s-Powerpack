@@ -1,0 +1,54 @@
+{
+  "school": "spell_power:physical_melee",
+  "range": 0.0,
+  "tier": 1,
+  "type": "PASSIVE",
+  "passive": {
+    "triggers": [
+      {
+        "type": "MELEE_IMPACT",
+        "target_conditions": [
+          {
+            "health_percent_below": 0.0
+          }
+        ]
+      },
+      {
+        "type": "SPELL_IMPACT_SPECIFIC",
+        "spell": {
+          "archetype": "MELEE",
+          "type": "ACTIVE"
+        },
+        "target_conditions": [
+          {
+            "health_percent_below": 0.0
+          }
+        ]
+      }
+    ]
+  },
+  "target": {
+    "type": "FROM_TRIGGER"
+  },
+  "impacts": [
+    {
+      "action": {
+        "type": "STATUS_EFFECT",
+        "status_effect": {
+          "effect_id": "jaymoskingdoms:killing_spree",
+          "duration": 8.0,
+          "amplifier": 1,
+          "amplifier_cap": 2,
+          "apply_mode": "ADD"
+        },
+        "apply_to_caster": true
+      }
+    }
+  ],
+  "cost": {
+    "durability": 0,
+    "cooldown": {
+      "duration": 1.0
+    }
+  }
+}

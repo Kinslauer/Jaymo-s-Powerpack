@@ -153,7 +153,7 @@ final class SpellThrows {
 			if (THROW_NET.equals(spell)) {
 				return carried(args.caster(), nets(), 1) < 1 ? SpellCast.Attempt.failMissingItem(new SpellCast.Attempt.MissingItemInfo(nets())) : null;
 			}
-			int needs = arrowsNeeded(spell);
+			int needs = arrowsNeeded(spell, args.caster());
 			return needs > 0 && carried(args.caster(), ARROWS, needs) < needs
 				? SpellCast.Attempt.failMissingItem(new SpellCast.Attempt.MissingItemInfo(ARROWS)) : null;
 		});
@@ -298,11 +298,16 @@ final class SpellThrows {
 	private static final Ammo.Searched ARROWS = new Ammo.Searched(ItemTags.ARROWS, null);
 
 	/** Arrows a spell needs carried before it casts (none for any other spell). */
-	private static int arrowsNeeded(@Nullable Identifier spell) {
+	private static int arrowsNeeded(@Nullable Identifier spell, Player caster) {
 		if (RAIN_OF_ARROWS.equals(spell)) {
 			return 1;
 		}
-		return BARRAGE.equals(spell) ? BARRAGE_ARROWS : 0;
+		if (!BARRAGE.equals(spell)) {
+			return 0;
+		}
+		// Kingdoms' Extensive Barrage (a Ranger's tree upgrade) looses one more, so it needs one more
+		Object extra = KingdomsCompat.call("ClassTrees", "has", new Class<?>[] {Player.class, String.class}, 0, caster, "up_extensive_barrage");
+		return BARRAGE_ARROWS + (extra instanceof Integer rank && rank > 0 ? 1 : 0);
 	}
 
 	/** What Throw Net spends. */

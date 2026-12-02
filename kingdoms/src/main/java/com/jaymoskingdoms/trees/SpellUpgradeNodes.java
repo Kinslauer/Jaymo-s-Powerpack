@@ -88,13 +88,84 @@ final class SpellUpgradeNodes {
 		SpellUpgrades.node("up_elemental_legion", EnumSet.of(MAGE), 16, 1, 38, 1, List.of("up_improved_frost_elemental"), List.of("up_elemental_colossus"), "jaymoskingdoms:up_elemental_legion"); // FR23
 		SpellUpgrades.node("up_elemental_colossus", EnumSet.of(MAGE), 16, 1, 38, 3, List.of("up_improved_frost_elemental"), List.of("up_elemental_legion"), "jaymoskingdoms:up_elemental_colossus"); // FR24
 		SpellUpgrades.node("up_arcane_staff_specialisation", EnumSet.of(MAGE), 2, 1, 39, 2, List.of(), List.of(), "jaymoskingdoms:up_arcane_staff_specialisation"); // WE25
-		SpellUpgrades.node("up_conjured_arcane_charge", EnumSet.of(MAGE), 5, 1, 39, 1, List.of("up_arcane_staff_specialisation"), List.of("up_arcane_endurance"), "jaymoskingdoms:up_conjured_arcane_charge"); // WE26
-		SpellUpgrades.node("up_arcane_endurance", EnumSet.of(MAGE), 5, 1, 39, 3, List.of("up_arcane_staff_specialisation"), List.of("up_conjured_arcane_charge"), "jaymoskingdoms:up_arcane_endurance"); // WE27
+		SpellUpgrades.node("up_conjured_arcane_charge", EnumSet.of(MAGE), 4, 1, 39, 1, List.of("up_arcane_staff_specialisation"), List.of("up_arcane_endurance"), "jaymoskingdoms:up_conjured_arcane_charge"); // WE26
+		SpellUpgrades.node("up_arcane_endurance", EnumSet.of(MAGE), 4, 1, 39, 3, List.of("up_arcane_staff_specialisation"), List.of("up_conjured_arcane_charge"), "jaymoskingdoms:up_arcane_endurance"); // WE27
 		SpellUpgrades.node("up_fire_staff_specialisation", EnumSet.of(MAGE), 2, 1, 40, 2, List.of(), List.of(), "jaymoskingdoms:up_fire_staff_specialisation"); // WE28
-		SpellUpgrades.node("up_blast_radius", EnumSet.of(MAGE), 5, 1, 40, 1, List.of("up_fire_staff_specialisation"), List.of("up_blast_punch"), "jaymoskingdoms:up_blast_radius"); // WE29
-		SpellUpgrades.node("up_blast_punch", EnumSet.of(MAGE), 5, 1, 40, 3, List.of("up_fire_staff_specialisation"), List.of("up_blast_radius"), "jaymoskingdoms:up_blast_punch"); // WE30
+		SpellUpgrades.node("up_blast_radius", EnumSet.of(MAGE), 4, 1, 40, 1, List.of("up_fire_staff_specialisation"), List.of("up_blast_punch"), "jaymoskingdoms:up_blast_radius"); // WE29
+		SpellUpgrades.node("up_blast_punch", EnumSet.of(MAGE), 4, 1, 40, 3, List.of("up_fire_staff_specialisation"), List.of("up_blast_radius"), "jaymoskingdoms:up_blast_punch"); // WE30
 		SpellUpgrades.node("up_frost_staff_specialisation", EnumSet.of(MAGE), 2, 1, 41, 2, List.of(), List.of(), "jaymoskingdoms:up_frost_staff_specialisation"); // WE31
-		SpellUpgrades.node("up_frost_bounce", EnumSet.of(MAGE), 5, 1, 41, 1, List.of("up_frost_staff_specialisation"), List.of("up_lingering_chill"), "jaymoskingdoms:up_frost_bounce"); // WE32
-		SpellUpgrades.node("up_lingering_chill", EnumSet.of(MAGE), 5, 1, 41, 3, List.of("up_frost_staff_specialisation"), List.of("up_frost_bounce"), "jaymoskingdoms:up_lingering_chill"); // WE33
+		SpellUpgrades.node("up_frost_bounce", EnumSet.of(MAGE), 4, 1, 41, 1, List.of("up_frost_staff_specialisation"), List.of("up_lingering_chill"), "jaymoskingdoms:up_frost_bounce"); // WE32
+		SpellUpgrades.node("up_lingering_chill", EnumSet.of(MAGE), 4, 1, 41, 3, List.of("up_frost_staff_specialisation"), List.of("up_frost_bounce"), "jaymoskingdoms:up_lingering_chill"); // WE33
+		SpellUpgrades.node("up_concussive_shot", EnumSet.of(RANGER), 3, 1, 10, 1, List.of(), List.of("up_hunters_rhythm"), "jaymoskingdoms:up_concussive_shot"); // RA1
+		SpellUpgrades.node("up_hunters_rhythm", EnumSet.of(RANGER), 3, 1, 10, 3, List.of(), List.of("up_concussive_shot"), "jaymoskingdoms:up_hunters_rhythm"); // RA2
+		SpellUpgrades.node("up_quick_draw", EnumSet.of(RANGER), 8, 1, 11, 1, List.of(), List.of("up_tactical_maneuver"), "jaymoskingdoms:up_quick_draw"); // RA3
+		SpellUpgrades.node("up_tactical_maneuver", EnumSet.of(RANGER), 8, 1, 11, 3, List.of(), List.of("up_quick_draw"), "jaymoskingdoms:up_tactical_maneuver"); // RA4
+		SpellUpgrades.node("up_improved_power_shot", EnumSet.of(RANGER), 6, 1, 12, 2, List.of("power_shot"), List.of(), "jaymoskingdoms:up_improved_power_shot"); // RA5
+		SpellUpgrades.node("up_improved_hunters_mark", EnumSet.of(RANGER), 8, 1, 12, 1, List.of("up_improved_power_shot"), List.of("up_charged_shot"), "jaymoskingdoms:up_improved_hunters_mark"); // RA6
+		SpellUpgrades.node("up_charged_shot", EnumSet.of(RANGER), 8, 1, 12, 3, List.of("up_improved_power_shot"), List.of("up_improved_hunters_mark"), "jaymoskingdoms:up_charged_shot"); // RA7
+		SpellUpgrades.node("up_improved_entangling_roots", EnumSet.of(RANGER), 6, 1, 13, 2, List.of("entangling_roots"), List.of(), "jaymoskingdoms:up_improved_entangling_roots"); // RA8
+		SpellUpgrades.node("up_nettle_sprouts", EnumSet.of(RANGER), 8, 1, 13, 1, List.of("up_improved_entangling_roots"), List.of("up_natures_grasp"), "jaymoskingdoms:up_nettle_sprouts"); // RA9
+		SpellUpgrades.node("up_natures_grasp", EnumSet.of(RANGER), 8, 1, 13, 3, List.of("up_improved_entangling_roots"), List.of("up_nettle_sprouts"), "jaymoskingdoms:up_natures_grasp"); // RA10
+		SpellUpgrades.node("up_supercharge", EnumSet.of(RANGER), 14, 2, 15, 1, List.of(), List.of("up_deflection"), "jaymoskingdoms:up_supercharge"); // RA11
+		SpellUpgrades.node("up_deflection", EnumSet.of(RANGER), 14, 2, 15, 3, List.of(), List.of("up_supercharge"), "jaymoskingdoms:up_deflection"); // RA12
+		SpellUpgrades.node("up_improved_barrage", EnumSet.of(RANGER), 10, 1, 16, 2, List.of("barrage"), List.of(), "jaymoskingdoms:up_improved_barrage"); // RA13
+		SpellUpgrades.node("up_extensive_barrage", EnumSet.of(RANGER), 12, 1, 16, 1, List.of("up_improved_barrage"), List.of("up_blood_barrage"), "jaymoskingdoms:up_extensive_barrage"); // RA14
+		SpellUpgrades.node("up_blood_barrage", EnumSet.of(RANGER), 12, 1, 16, 3, List.of("up_improved_barrage"), List.of("up_extensive_barrage"), "jaymoskingdoms:up_blood_barrage"); // RA15
+		SpellUpgrades.node("up_improved_spirit_wolf", EnumSet.of(RANGER), 10, 1, 17, 2, List.of("spirit_wolf"), List.of(), "jaymoskingdoms:up_improved_spirit_wolf"); // RA16
+		SpellUpgrades.node("up_leader_of_the_pack", EnumSet.of(RANGER), 12, 1, 17, 1, List.of("up_improved_spirit_wolf"), List.of("up_enduring_bond"), "jaymoskingdoms:up_leader_of_the_pack"); // RA17
+		SpellUpgrades.node("up_enduring_bond", EnumSet.of(RANGER), 12, 1, 17, 3, List.of("up_improved_spirit_wolf"), List.of("up_leader_of_the_pack"), "jaymoskingdoms:up_enduring_bond"); // RA18
+		SpellUpgrades.node("up_improved_rain_of_arrows", EnumSet.of(RANGER), 14, 1, 18, 2, List.of("rain_of_arrows"), List.of(), "jaymoskingdoms:up_improved_rain_of_arrows"); // RA19
+		SpellUpgrades.node("up_torrential_arrows", EnumSet.of(RANGER), 16, 1, 18, 1, List.of("up_improved_rain_of_arrows"), List.of("up_endless_volley"), "jaymoskingdoms:up_torrential_arrows"); // RA20
+		SpellUpgrades.node("up_endless_volley", EnumSet.of(RANGER), 16, 1, 18, 3, List.of("up_improved_rain_of_arrows"), List.of("up_torrential_arrows"), "jaymoskingdoms:up_endless_volley"); // RA21
+		SpellUpgrades.node("up_improved_magic_arrow", EnumSet.of(RANGER), 14, 1, 19, 2, List.of("magic_arrow"), List.of(), "jaymoskingdoms:up_improved_magic_arrow"); // RA22
+		SpellUpgrades.node("up_conjured_arrow", EnumSet.of(RANGER), 16, 1, 19, 1, List.of("up_improved_magic_arrow"), List.of("up_magic_punch"), "jaymoskingdoms:up_conjured_arrow"); // RA23
+		SpellUpgrades.node("up_magic_punch", EnumSet.of(RANGER), 16, 1, 19, 3, List.of("up_improved_magic_arrow"), List.of("up_conjured_arrow"), "jaymoskingdoms:up_magic_punch"); // RA24
+		SpellUpgrades.node("up_coated_blades", EnumSet.of(THIEF), 3, 1, 8, 1, List.of(), List.of("up_fracture"), "jaymoskingdoms:up_coated_blades"); // TH1
+		SpellUpgrades.node("up_fracture", EnumSet.of(THIEF), 3, 1, 8, 3, List.of(), List.of("up_coated_blades"), "jaymoskingdoms:up_fracture"); // TH2
+		SpellUpgrades.node("up_sidestep", EnumSet.of(THIEF), 8, 1, 9, 1, List.of(), List.of("up_opportunist"), "jaymoskingdoms:up_sidestep"); // TH3
+		SpellUpgrades.node("up_opportunist", EnumSet.of(THIEF), 8, 1, 9, 3, List.of(), List.of("up_sidestep"), "jaymoskingdoms:up_opportunist"); // TH4
+		SpellUpgrades.node("up_improved_shock_powder", EnumSet.of(THIEF), 6, 1, 10, 2, List.of("shock_powder"), List.of(), "jaymoskingdoms:up_improved_shock_powder"); // TH5
+		SpellUpgrades.node("up_explosive_powder", EnumSet.of(THIEF), 8, 1, 10, 1, List.of("up_improved_shock_powder"), List.of("up_smoke_screen"), "jaymoskingdoms:up_explosive_powder", "jaymoskingdoms:up_explosive_powder_stun"); // TH6
+		SpellUpgrades.node("up_smoke_screen", EnumSet.of(THIEF), 8, 1, 10, 3, List.of("up_improved_shock_powder"), List.of("up_explosive_powder"), "jaymoskingdoms:up_smoke_screen"); // TH7
+		SpellUpgrades.node("up_improved_slice_and_dice", EnumSet.of(THIEF), 6, 1, 11, 2, List.of("slice_and_dice"), List.of(), "jaymoskingdoms:up_improved_slice_and_dice"); // TH8
+		SpellUpgrades.node("up_blade_fury", EnumSet.of(THIEF), 8, 1, 11, 1, List.of("up_improved_slice_and_dice"), List.of("up_fleet_footed"), "jaymoskingdoms:up_blade_fury"); // TH9
+		SpellUpgrades.node("up_fleet_footed", EnumSet.of(THIEF), 8, 1, 11, 3, List.of("up_improved_slice_and_dice"), List.of("up_blade_fury"), "jaymoskingdoms:up_fleet_footed"); // TH10
+		SpellUpgrades.node("up_preparation", EnumSet.of(THIEF), 14, 2, 12, 2, List.of(), List.of(), "jaymoskingdoms:up_preparation"); // TH12
+		SpellUpgrades.node("up_improved_shadow_step", EnumSet.of(THIEF), 10, 1, 13, 2, List.of("shadow_step"), List.of(), "jaymoskingdoms:up_improved_shadow_step"); // TH13
+		SpellUpgrades.node("up_cloak_of_shadows", EnumSet.of(THIEF), 12, 1, 13, 1, List.of("up_improved_shadow_step"), List.of("up_shadows_edge"), "jaymoskingdoms:up_cloak_of_shadows"); // TH14
+		SpellUpgrades.node("up_shadows_edge", EnumSet.of(THIEF), 12, 1, 13, 3, List.of("up_improved_shadow_step"), List.of("up_cloak_of_shadows"), "jaymoskingdoms:up_shadows_edge"); // TH15
+		SpellUpgrades.node("up_improved_vanish", EnumSet.of(THIEF), 14, 1, 15, 2, List.of("vanish"), List.of(), "jaymoskingdoms:up_improved_vanish"); // TH19
+		SpellUpgrades.node("up_stealth_speed", EnumSet.of(THIEF), 16, 1, 15, 1, List.of("up_improved_vanish"), List.of("up_deep_stealth"), "jaymoskingdoms:up_stealth_speed"); // TH20
+		SpellUpgrades.node("up_deep_stealth", EnumSet.of(THIEF), 16, 1, 15, 3, List.of("up_improved_vanish"), List.of("up_stealth_speed"), "jaymoskingdoms:up_deep_stealth"); // TH21
+		SpellUpgrades.node("up_improved_mutilate", EnumSet.of(THIEF), 14, 1, 16, 2, List.of("mutilate"), List.of(), "jaymoskingdoms:up_improved_mutilate"); // TH22
+		SpellUpgrades.node("up_crimson_strikes", EnumSet.of(THIEF), 16, 1, 16, 1, List.of("up_improved_mutilate"), List.of("up_envenom"), "jaymoskingdoms:up_crimson_strikes"); // TH23
+		SpellUpgrades.node("up_envenom", EnumSet.of(THIEF), 16, 1, 16, 3, List.of("up_improved_mutilate"), List.of("up_crimson_strikes"), "jaymoskingdoms:up_envenom"); // TH24
+		SpellUpgrades.node("up_vitality", EnumSet.of(WARLORD), 3, 1, 10, 2, List.of(), List.of(), "jaymoskingdoms:up_vitality"); // WB2
+		SpellUpgrades.node("up_catch_your_breath", EnumSet.of(WARLORD), 8, 1, 11, 2, List.of(), List.of(), "jaymoskingdoms:up_catch_your_breath"); // WB4
+		SpellUpgrades.node("up_improved_shout", EnumSet.of(WARLORD), 6, 1, 12, 2, List.of("shout"), List.of(), "jaymoskingdoms:up_improved_shout"); // WB16
+		SpellUpgrades.node("up_battle_shout", EnumSet.of(WARLORD), 8, 1, 12, 1, List.of("up_improved_shout"), List.of("up_challenging_shout"), "jaymoskingdoms:up_battle_shout"); // WB17
+		SpellUpgrades.node("up_challenging_shout", EnumSet.of(WARLORD), 8, 1, 12, 3, List.of("up_improved_shout"), List.of("up_battle_shout"), "jaymoskingdoms:up_challenging_shout"); // WB18
+		SpellUpgrades.node("up_improved_mortal_strike", EnumSet.of(WARLORD, BRUTE), 14, 1, 13, 2, List.of("mortal_strike"), List.of(), "jaymoskingdoms:up_improved_mortal_strike"); // WB19
+		SpellUpgrades.node("up_recklessness", EnumSet.of(WARLORD, BRUTE), 16, 1, 13, 1, List.of("up_improved_mortal_strike"), List.of("up_impaling_spikes"), "jaymoskingdoms:up_recklessness"); // WB20
+		SpellUpgrades.node("up_impaling_spikes", EnumSet.of(WARLORD, BRUTE), 16, 1, 13, 3, List.of("up_improved_mortal_strike"), List.of("up_recklessness"), "jaymoskingdoms:up_impaling_spikes"); // WB21
+		SpellUpgrades.node("up_killing_spree", EnumSet.of(BRUTE), 3, 1, 9, 2, List.of(), List.of(), "jaymoskingdoms:up_killing_spree"); // WB1
+		SpellUpgrades.node("up_intercept", EnumSet.of(BRUTE), 8, 1, 10, 2, List.of(), List.of(), "jaymoskingdoms:up_intercept"); // WB3
+		SpellUpgrades.node("up_improved_shattering_throw", EnumSet.of(BRUTE), 6, 1, 11, 2, List.of("throw"), List.of(), "jaymoskingdoms:up_improved_shattering_throw"); // WB5
+		SpellUpgrades.node("up_bouncing_throw", EnumSet.of(BRUTE), 8, 1, 11, 1, List.of("up_improved_shattering_throw"), List.of("up_punching_throw"), "jaymoskingdoms:up_bouncing_throw"); // WB6
+		SpellUpgrades.node("up_punching_throw", EnumSet.of(BRUTE), 8, 1, 11, 3, List.of("up_improved_shattering_throw"), List.of("up_bouncing_throw"), "jaymoskingdoms:up_punching_throw"); // WB7
+		SpellUpgrades.node("up_improved_charge", EnumSet.of(BRUTE), 9, 1, 12, 2, List.of("warrior_charge"), List.of(), "jaymoskingdoms:up_improved_charge"); // WB13
+		SpellUpgrades.node("up_long_charge", EnumSet.of(BRUTE), 11, 1, 12, 1, List.of("up_improved_charge"), List.of("up_concussion_blow"), "jaymoskingdoms:up_long_charge"); // WB14
+		SpellUpgrades.node("up_concussion_blow", EnumSet.of(BRUTE), 11, 1, 12, 3, List.of("up_improved_charge"), List.of("up_long_charge"), "jaymoskingdoms:up_concussion_blow"); // WB15
+		SpellUpgrades.node("up_enrage", EnumSet.of(BRUTE), 14, 2, 14, 1, List.of(), List.of("up_shockwave")); // WB11
+		SpellUpgrades.node("up_shockwave", EnumSet.of(BRUTE), 14, 2, 14, 3, List.of(), List.of("up_enrage"), "jaymoskingdoms:up_shockwave"); // WB12
+		SpellUpgrades.node("up_improved_last_stand", EnumSet.of(BRUTE), 21, 1, 15, 2, List.of("warrior_last_stand"), List.of(), "jaymoskingdoms:up_improved_last_stand"); // WB22
+		SpellUpgrades.node("up_juggernaut", EnumSet.of(BRUTE), 23, 1, 15, 1, List.of("up_improved_last_stand"), List.of("up_revenge"), "jaymoskingdoms:up_juggernaut"); // WB23
+		SpellUpgrades.node("up_revenge", EnumSet.of(BRUTE), 23, 1, 15, 3, List.of("up_improved_last_stand"), List.of("up_juggernaut"), "jaymoskingdoms:up_revenge"); // WB24
+		SpellUpgrades.node("up_improved_bear_trap", EnumSet.of(THIEF, RANGER), 10, 1, 14, 2, List.of("bear_trap"), List.of(), "jaymoskingdoms:up_improved_bear_trap"); // TH16
+		SpellUpgrades.node("up_serrated_traps", EnumSet.of(THIEF, RANGER), 12, 1, 14, 1, List.of("up_improved_bear_trap"), List.of("up_extensive_coverage"), "jaymoskingdoms:up_serrated_traps"); // TH17
+		SpellUpgrades.node("up_extensive_coverage", EnumSet.of(THIEF, RANGER), 12, 1, 14, 3, List.of("up_improved_bear_trap"), List.of("up_serrated_traps"), "jaymoskingdoms:up_extensive_coverage"); // TH18
+		SpellUpgrades.node("up_improved_throw_net", EnumSet.of(WARLORD, RANGER), 9, 1, 9, 2, List.of("throw_net"), List.of(), "jaymoskingdoms:up_improved_throw_net"); // WB8
+		SpellUpgrades.node("up_ricocheting_net", EnumSet.of(WARLORD, RANGER), 11, 1, 9, 1, List.of("up_improved_throw_net"), List.of("up_reinforced_nets"), "jaymoskingdoms:up_ricocheting_net"); // WB9
+		SpellUpgrades.node("up_reinforced_nets", EnumSet.of(WARLORD, RANGER), 11, 1, 9, 3, List.of("up_improved_throw_net"), List.of("up_ricocheting_net"), "jaymoskingdoms:up_reinforced_nets"); // WB10
 	}
 }

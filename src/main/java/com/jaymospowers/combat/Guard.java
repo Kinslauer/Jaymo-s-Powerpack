@@ -504,6 +504,9 @@ public final class Guard {
 
 	/** Damage on its way to {@code player}: true when the guard met it whole (a parry), so none of it lands. */
 	private static boolean met(ServerPlayer player, DamageSource source, float amount) {
+		if (deflected(player, source, amount)) {
+			return true;
+		}
 		if (!raised(player) || amount <= 0.0F || source.is(DamageTypeTags.BYPASSES_SHIELD) || source.is(DamageTypeTags.IS_EXPLOSION)) {
 			return false;
 		}
@@ -527,6 +530,8 @@ public final class Guard {
 			LivingEntity attacker = source.getEntity() instanceof LivingEntity living && living != player ? living : null;
 			com.jaymospowers.rig.RigField.noteBlow(player, amount);
 			parried(player, melee ? attacker : null, from, timing == Timing.PERFECT);
+			// a parry is Spell Engine's shield block: the class trees' upgrades that wait on one (Kingdoms' Vitality, Revenge) fire
+			com.jaymospowers.compat.SpellEngineCompat.shieldBlock(player, source, amount);
 			if (melee) {
 				Stances.handBack(player, attacker, amount, timing == Timing.PERFECT);
 				// a Barbed shield bites whoever struck it, parried or not (ShieldCraft)
@@ -553,6 +558,21 @@ public final class Guard {
 			guardBreak(player, guard);
 		}
 		return false;
+	}
+
+	/**
+	 * Kingdoms' Deflection (a Ranger's tree upgrade): while it holds, a melee blow on {@code player} is parried for them,
+	 * guard up or not, spending one of its charges.
+	 */
+	private static boolean deflected(ServerPlayer player, DamageSource source, float amount) {
+		if (amount <= 0.0F || source.is(DamageTypeTags.BYPASSES_SHIELD) || !(source.getEntity() instanceof LivingEntity attacker)
+			|| source.getDirectEntity() != attacker || attacker == player || unblockable(source)
+			|| !com.jaymospowers.compat.KingdomsCompat.spendEffect(player, "deflection")) {
+			return false;
+		}
+		parried(player, attacker, source.getSourcePosition(), false);
+		com.jaymospowers.compat.SpellEngineCompat.shieldBlock(player, source, amount);
+		return true;
 	}
 
 	/** Whether {@code source} is a blow thrown with {@link #UNBLOCKABLE_TAG} on its attacker (or its projectile). */

@@ -41,6 +41,9 @@ public final class BruteRage {
 	/** While raging: melee blows this much harder (a share), and knockback resistance. */
 	static final float RAGE_DAMAGE = 0.25F;
 	static final double RAGE_KNOCKBACK = 0.5;
+	/** Enrage (a Brute's tree upgrade): blows taken fill the meter this much faster, and a rage swells the Brute this much bigger. */
+	static final float ENRAGE_FILL = 1.5F;
+	static final double ENRAGE_SCALE = 0.1;
 	/** Spent afterwards: Slowness and Mining Fatigue for this long (ticks). */
 	static final int SPENT_TICKS = 20 * 6;
 
@@ -90,7 +93,7 @@ public final class BruteRage {
 			&& source.getEntity() != hurt) {
 			fought(hurt);
 			if (raging(hurt) == 0) {
-				fill(hurt, FILL_HURT);
+				fill(hurt, enraged(hurt) ? FILL_HURT * ENRAGE_FILL : FILL_HURT);
 			}
 		}
 		return amount;
@@ -118,13 +121,24 @@ public final class BruteRage {
 		brute.setAttached(METER, Math.min(1.0F, meter(brute) + by * Fury.fillRate(brute)));
 	}
 
+	private static boolean enraged(Player brute) {
+		return ClassTrees.has(brute, "up_enrage") > 0;
+	}
+
+	/** Raging or not: the knockback resistance and, with Enrage, the swelling. */
+	private static void rageBody(ServerPlayer player, boolean raging) {
+		Skills.modifier(player, Attributes.KNOCKBACK_RESISTANCE, "brute_rage", raging ? RAGE_KNOCKBACK : 0.0, AttributeModifier.Operation.ADD_VALUE);
+		Skills.modifier(player, Attributes.SCALE, "brute_enrage", raging && enraged(player) ? ENRAGE_SCALE : 0.0,
+			AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+	}
+
 	private static void tick(MinecraftServer server) {
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			if (!Classes.is(player, PlayerClass.BRUTE) || !player.isAlive()) {
 				if (player.hasAttached(METER) || player.hasAttached(RAGING)) {
 					player.removeAttached(METER);
 					player.removeAttached(RAGING);
-					Skills.modifier(player, Attributes.KNOCKBACK_RESISTANCE, "brute_rage", 0.0, AttributeModifier.Operation.ADD_VALUE);
+					rageBody(player, false);
 				}
 				continue;
 			}
@@ -136,7 +150,7 @@ public final class BruteRage {
 				if (left == 0) {
 					player.removeAttached(RAGING);
 					player.setAttached(METER, 0.0F);
-					Skills.modifier(player, Attributes.KNOCKBACK_RESISTANCE, "brute_rage", 0.0, AttributeModifier.Operation.ADD_VALUE);
+					rageBody(player, false);
 					player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, SPENT_TICKS, 0));
 					player.addEffect(new MobEffectInstance(MobEffects.MINING_FATIGUE, SPENT_TICKS, 0));
 					level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_BREATH, SoundSource.PLAYERS, 1.0F, 0.7F);
@@ -146,7 +160,7 @@ public final class BruteRage {
 			float meter = meter(player);
 			if (meter >= 1.0F) {
 				player.setAttached(RAGING, RAGE_TICKS);
-				Skills.modifier(player, Attributes.KNOCKBACK_RESISTANCE, "brute_rage", RAGE_KNOCKBACK, AttributeModifier.Operation.ADD_VALUE);
+				rageBody(player, true);
 				level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PIGLIN_BRUTE_ANGRY, SoundSource.PLAYERS, 1.3F, 0.7F);
 				continue;
 			}

@@ -1,0 +1,69 @@
+{
+  "school": "spell_power:physical_ranged",
+  "range": 0.0,
+  "tier": 1,
+  "type": "PASSIVE",
+  "passive": {
+    "triggers": [
+      {
+        "type": "ARROW_IMPACT",
+        "target_override": "CASTER",
+        "chance": 0.2
+      }
+    ]
+  },
+  "target": {
+    "type": "FROM_TRIGGER"
+  },
+  "deliver": {
+    "type": "STASH_EFFECT",
+    "stash_effect": {
+      "id": "jaymoskingdoms:supercharge",
+      "duration": 5.0,
+      "triggers": [
+        {
+          "type": "ARROW_SHOT",
+          "arrow_shot": {
+            "from_spell": false
+          }
+        }
+      ],
+      "impact_mode": "TRANSFER"
+    }
+  },
+  "arrow_perks": {
+    "damage_multiplier": 2.0,
+    "travel_particles": [
+      {
+        "id": "spell_engine:magic_spark",
+        "appearance": {
+          "color": 4292437759
+        },
+        "batch": {
+          "count": 4.0,
+          "shape": "SPHERE",
+          "anchor": "ENTITY",
+          "min_speed": 0.15,
+          "max_speed": 0.15
+        }
+      }
+    ]
+  },
+  "impacts": [
+    {
+      "action": {
+        "type": "DAMAGE",
+        "damage": {
+          "spell_power_coefficient": 0.0,
+          "knockback": 1.5
+        }
+      }
+    }
+  ],
+  "cost": {
+    "durability": 0,
+    "cooldown": {
+      "duration": 10.0
+    }
+  }
+}

@@ -72,7 +72,8 @@ def on_hit(school=None, spell=None, chance=None, caster=False, cap=None, batchin
         if batching:
             t['chance_batching'] = True
     t['spell'] = {'id': spell} if spell else {'school': school, 'type': 'ACTIVE'}
-    t['impact'] = {'impact_type': impact}
+    if impact:
+        t['impact'] = {'impact_type': impact}
     return t
 
 
@@ -439,6 +440,230 @@ MAGE = [
      {'': mod(R, 'wizards:frostbolt', effect_duration_add=2.0)}),
 ]
 
+MEL, RNG = 'melee', 'ranged'
+GOLD = 0xFFD966FF
+smoke = [burst('spell_engine:smoke_medium', 3, None, 0.02, 'PILLAR')]
+melee_hit = [burst('spell_engine:magic_spark', 12, GOLD, 0.25)]
+
+
+def has_effect(effect_id):
+    return [{'entity_predicate_id': 'spell_engine:has_effect', 'entity_predicate_param': effect_id}]
+
+
+def on_melee(chance=None, caster=False, **extra):
+    """Triggers: a melee blow, or a melee skill landing."""
+    a = {'type': 'MELEE_IMPACT'}
+    b = {'type': 'SPELL_IMPACT_SPECIFIC', 'spell': {'archetype': 'MELEE', 'type': 'ACTIVE'}}
+    for t in (a, b):
+        if caster:
+            t['target_override'] = 'CASTER'
+        if chance is not None:
+            t['chance'] = chance
+        t.update(extra)
+    return [a, b]
+
+
+def custom(handler):
+    return {'action': {'type': 'CUSTOM', 'custom': {'handler': handler}}}
+
+
+RANGER = [
+    ('RA1', 'concussive_shot', 'Concussive Shot', 'Your arrows have a 1 in 5 chance to stun what they hit for 2 seconds. Once every 10 seconds.',
+     {'': passive(RNG, [trig('ARROW_IMPACT', chance=0.2)], [effect('spell_engine:stun', 2)], 10, target=FROM_TRIGGER)}),
+    ('RA2', 'hunters_rhythm', "Hunter's Rhythm", 'Each arrow into a target bearing your Hunter\'s Mark quickens your draw for 6 seconds, up to five times over.',
+     {'': passive(RNG, [dict(trig('ARROW_IMPACT', caster=True), target_conditions=has_effect('archers:hunters_mark'))],
+                  [effect(k('rhythm'), 6, amp=1, cap=4, add=True, caster=True)], target=FROM_TRIGGER)}),
+    ('RA3', 'quick_draw', 'Quick Draw', 'A dodge quickens your draw as a marked hit does (Hunter\'s Rhythm), for 6 seconds, up to five times over. Once every 6 seconds.',
+     {'': passive(RNG, [trig('ROLL')], [effect(k('rhythm'), 6, amp=1, cap=4, add=True, caster=True)], 6, target=FROM_TRIGGER)}),
+    ('RA4', 'tactical_maneuver', 'Tactical Maneuver', 'A dodge has an even chance to make your next dodges cost half the stamina for 4 seconds. Once every 10 seconds.',
+     {'': passive(RNG, [trig('ROLL', chance=0.5)], [effect(k('tactical_maneuver'), 4)], 10, target=FROM_TRIGGER)}),
+    ('RA5', 'improved_power_shot', 'Improved Power Shot', 'What Power Shot leaves on its target lasts 2 seconds longer.',
+     {'': mod(RNG, 'archers:power_shot', effect_duration_add=2.0)}),
+    ('RA6', 'improved_hunters_mark', "Improved Hunter's Mark", 'Power Shot lays one more stack of Hunter\'s Mark.',
+     {'': mod(RNG, 'archers:power_shot', effect_amplifier_cap_add=1, stash_amplifier_add=1)}),
+    ('RA7', 'charged_shot', 'Charged Shot', 'Power Shot bursts where it strikes, hurting foes around the target for 50% of your spell power.',
+     {'': mod(RNG, 'archers:power_shot', mutate_impacts='APPEND', impacts=[damage(0.5, 0.0, centre=False)],
+              replacing_area_impact={'execute_action_type': 'DAMAGE', 'radius': 3.0, 'area': {'distance_dropoff': 'SQUARED'},
+                                     'visuals': {'particles': [burst('spell_engine:magic_spark', 25, GOLD, 0.4), ring(GOLD)]},
+                                     'sound': {'id': 'minecraft:entity.generic.explode', 'volume': 0.4, 'pitch': 1.6}})}),
+    ('RA8', 'improved_entangling_roots', 'Improved Entangling Roots', 'Entangling Roots is ready 3 seconds sooner.',
+     {'': mod(RNG, 'archers:entangling_roots', cooldown_duration_deduct=3.0)}),
+    ('RA9', 'nettle_sprouts', 'Nettle Sprouts', 'Entangling Roots has an even chance to poison what it holds for 5 seconds, a stack at a time.',
+     {'': append(RNG, 'archers:entangling_roots', {'chance': 0.5, 'action': {'type': 'STATUS_EFFECT', 'status_effect': {
+         'effect_id': 'minecraft:poison', 'duration': 5.0, 'amplifier': 1, 'amplifier_cap': 1, 'amplifier_cap_power_multiplier': 0.2, 'apply_mode': 'ADD'}}})}),
+    ('RA10', 'natures_grasp', "Nature's Grasp", 'Entangling Roots has a 3 in 10 chance to hold its victim fast for 2 seconds.',
+     {'': append(RNG, 'archers:entangling_roots', dict(effect('spell_engine:immobilize', 2), chance=0.3))}),
+    ('RA11', 'supercharge', 'Supercharge', 'An arrow that hits has a 1 in 5 chance to charge your next shot within 5 seconds: slower to draw, but twice as hard and throwing its target back. Once every 10 seconds.',
+     {'': passive(RNG, [trig('ARROW_IMPACT', chance=0.2, caster=True)], [damage(0.0, 1.5)], 10, target=FROM_TRIGGER,
+                  deliver={'type': 'STASH_EFFECT', 'stash_effect': {'id': k('supercharge'), 'duration': 5.0,
+                                                                   'triggers': [{'type': 'ARROW_SHOT', 'arrow_shot': {'from_spell': False}}],
+                                                                   'impact_mode': 'TRANSFER'}},
+                  arrow_perks={'damage_multiplier': 2.0, 'travel_particles': [burst('spell_engine:magic_spark', 4, GOLD, 0.15)]})}),
+    ('RA12', 'deflection', 'Deflection', 'Dropping below half health readies your guard: the next three melee blows on you within 45 seconds are parried for you. Once every 45 seconds.',
+     {'': passive(RNG, [dict(trig('DAMAGE_TAKEN', caster=True), caster_conditions=[{'health_percent_above': 0.01, 'health_percent_below': 0.5}])],
+                  [effect(k('deflection'), 45, amp=2)], 45, target=FROM_TRIGGER)}),
+    ('RA13', 'improved_barrage', 'Improved Barrage', 'Barrage is ready a second sooner.',
+     {'': mod(RNG, 'archers:barrage', cooldown_duration_deduct=1.0)}),
+    ('RA14', 'extensive_barrage', 'Extensive Barrage', 'Barrage looses one more arrow, and needs one more of your arrows to cast (four).',
+     {'': mod(RNG, 'archers:barrage', projectile_launch={'velocity': 0.0, 'extra_launch_count': 1, 'extra_launch_delay': 0})}),
+    ('RA15', 'blood_barrage', 'Blood Barrage', 'Each Barrage arrow that hits mends you by 10% of your spell power.',
+     {'': append(RNG, 'archers:barrage', dict(heal(0.1), action=dict(heal(0.1)['action'], apply_to_caster=True)))}),
+    ('RA16', 'improved_spirit_wolf', 'Improved Spirit Wolf', 'Your Spirit Wolves are hardier, more so the better your bow.',
+     {'': mod(RNG, 'archers:spirit_wolf', summon_attribute_scaling={'entries': [{'attribute_id': 'minecraft:max_health', 'modifiers': [
+         {'attribute_id': 'ranged_weapon:damage', 'operation': 'ADD_VALUE', 'base': 2.0, 'coefficient': 0.1}]}]})}),
+    ('RA17', 'leader_of_the_pack', 'Leader of the Pack', 'Spirit Wolf calls one more wolf.',
+     {'': mod(RNG, 'archers:spirit_wolf', summon_spawn_count_add=1)}),
+    ('RA18', 'enduring_bond', 'Enduring Bond', 'Spirit Wolf stays 10 seconds longer.',
+     {'': mod(RNG, 'archers:spirit_wolf', summon_behaviour={'lifespan': {'active_seconds_add': 10}})}),
+    ('RA19', 'improved_rain_of_arrows', 'Improved Rain of Arrows', 'Rain of Arrows has 5% more chance of a critical hit.',
+     {'': mod(RNG, 'archers:rain_of_arrows', power_modifier={'critical_chance_bonus': 0.05})}),
+    ('RA20', 'torrential_arrows', 'Torrential Arrows', 'Rain of Arrows brings down ten more, over a wider patch. Each one that falls is one of your arrows, as ever.',
+     {'': mod(RNG, 'archers:rain_of_arrows', projectile_launch={'velocity': 0.0, 'extra_launch_count': 10, 'extra_launch_delay': 0},
+              meteor_launch_radius_add=1.5)}),
+    ('RA21', 'endless_volley', 'Endless Volley', 'Each Rain of Arrows hit makes it ready a second sooner.',
+     {'': passive(RNG, [on_hit(spell='archers:rain_of_arrows', caster=True, cap=1)], [cooldown('archers:rain_of_arrows', add_ticks=-20)],
+                  quiet=True, target=FROM_TRIGGER)}),
+    ('RA22', 'improved_magic_arrow', 'Improved Magic Arrow', 'Magic Arrow hits 10% harder.',
+     {'': mod(RNG, 'archers:magic_arrow', power_modifier={'power_multiplier': 0.1})}),
+    ('RA23', 'conjured_arrow', 'Conjured Arrow', 'Loosing a Magic Arrow has a 2 in 5 chance to make it ready again at once. It still spends one of your arrows each time.',
+     {'': passive(RNG, [dict(on_cast(spell='archers:magic_arrow', chance=0.4, caster=False), fire_delay=1)],
+                  [cooldown('archers:magic_arrow', multiplier=0.0)], quiet=True)}),
+    ('RA24', 'magic_punch', 'Magic Punch', 'Magic Arrow throws its targets back two and a half times as hard.',
+     {'': mod(RNG, 'archers:magic_arrow', knockback_multiply_base=1.5)}),
+]
+
+THIEF = [
+    ('TH1', 'coated_blades', 'Coated Blades', 'Your melee blows have a 1 in 5 chance to poison for 8 seconds, stacking higher the harder you hit.',
+     {'': passive(MEL, on_melee(0.2), [effect('minecraft:poison', 8, amp=1, cap=1, add=True) | {}], target=FROM_TRIGGER)}),
+    ('TH2', 'fracture', 'Fracture', 'Your melee blows have a 1 in 4 chance to wound, dealing 50% of your spell power more and cracking the foe\'s armour (a third weaker) for 6 seconds. Once every 6 seconds.',
+     {'': passive(MEL, on_melee(0.25), [damage(0.5, 0.0), effect(k('fracture'), 6)], 6, target=FROM_TRIGGER, deliver={'delay': 1})}),
+    ('TH3', 'sidestep', 'Sidestep', 'Each dodge gives you a stack of Sidestep, up to five: a 6% chance each that a blow glances off you. Being hurt takes them all away.',
+     {'': passive(MEL, [trig('ROLL')], [effect(k('side_step'), 12, amp=1, cap=4, add=True, caster=True)], target=FROM_TRIGGER)}),
+    ('TH4', 'opportunist', 'Opportunist', 'A dodge has an even chance to make your next melee blow within 5 seconds land half again as hard, as a critical blow does. Once every 10 seconds.',
+     {'': passive(MEL, [trig('ROLL', chance=0.5)], None, 10, target=FROM_TRIGGER,
+                  deliver={'type': 'STASH_EFFECT', 'stash_effect': {'id': k('opportunist'), 'duration': 5.0,
+                                                                   'triggers': [{'type': 'MELEE_IMPACT'}], 'consumed_next_tick': True}})}),
+    ('TH5', 'improved_shock_powder', 'Improved Shock Powder', 'What Shock Powder leaves on foes lasts a second longer.',
+     {'': mod(MEL, 'rogues:shock_powder', effect_duration_add=1.0)}),
+    ('TH6', 'explosive_powder', 'Explosive Powder', 'Shock Powder has an even chance to go off again around each foe it catches, for 60% of your spell power, and its stun lasts a second longer.',
+     {'': passive(MEL, [on_hit(spell='rogues:shock_powder', chance=0.5, impact=None)], [damage(0.6)], quiet=True, target=FROM_TRIGGER,
+                  area_impact=blast(2.5, [burst('spell_engine:smoke_medium', 10, None, 0.2), burst('spell_engine:magic_spark', 15, GOLD, 0.4)],
+                                    'minecraft:entity.generic.explode')),
+      'stun': mod(MEL, 'rogues:shock_powder', effect_duration_add=1.0)}),
+    ('TH7', 'smoke_screen', 'Smoke Screen', 'Shock Powder leaves a cloud of smoke for 5 seconds; you and your friends inside it are harder to hit (one blow in five glances off).',
+     {'': passive(MEL, [dict(on_cast(spell='rogues:shock_powder'), aoe_source_override='CASTER')], [effect(k('smoke_screen'), 1)], quiet=True,
+                  target=FROM_TRIGGER, deliver={'type': 'CLOUD', 'clouds': [{'volume': {'radius': 5.0}, 'time_to_live_seconds': 5.0,
+                                                                             'impact_tick_interval': 10, 'client_data': {'particles': smoke},
+                                                                             'spawn': {}}]})}),
+    ('TH8', 'improved_slice_and_dice', 'Improved Slice and Dice', 'Slice and Dice is ready 2 seconds sooner.',
+     {'': mod(MEL, 'rogues:slice_and_dice', cooldown_duration_deduct=2.0)}),
+    ('TH9', 'blade_fury', 'Blade Fury', 'Slice and Dice stacks two higher.',
+     {'': mod(MEL, 'rogues:slice_and_dice', effect_amplifier_cap_add=2)}),
+    ('TH10', 'fleet_footed', 'Fleet Footed', 'Slice and Dice quickens your feet for 4 seconds, up to five times over.',
+     {'': append(MEL, 'rogues:slice_and_dice', effect(k('fleet_footed'), 4, amp=1, cap=4, add=True))}),
+    ('TH12', 'preparation', 'Preparation', 'Each blow your dodge slips has a 1 in 10 chance to make all your rogue\'s arts ready again. Once every 30 seconds.',
+     {'': passive(MEL, [trig('EVASION', chance=0.1, caster=True)], [cooldown('#rogues:spell_book/rogue', multiplier=0.0)], 30, target=FROM_TRIGGER)}),
+    ('TH13', 'improved_shadow_step', 'Improved Shadow Step', 'Shadow Step reaches 3 blocks further.',
+     {'': mod(MEL, 'rogues:shadow_step', range_add=3.0)}),
+    ('TH14', 'cloak_of_shadows', 'Cloak of Shadows', 'Shadow Step wraps you in shadow for 5 seconds: the next blow that would land on you is turned aside.',
+     {'': append(MEL, 'rogues:shadow_step', effect(k('cloak_of_shadows'), 5, caster=True))}),
+    ('TH15', 'shadows_edge', "Shadow's Edge", 'After Shadow Step, your next melee blow within 5 seconds lands half again as hard.',
+     {'': append(MEL, 'rogues:shadow_step', effect(k('ambush'), 5, caster=True))}),
+    ('TH16', 'improved_bear_trap', 'Improved Bear Trap', 'Bear Trap has 5% more chance of a critical hit.',
+     {'': mod(MEL, 'rogues:bear_trap', power_modifier={'critical_chance_bonus': 0.05})}),
+    ('TH17', 'serrated_traps', 'Serrated Traps', 'Your bear traps bite deep: whoever springs one is left with an open, bleeding wound on the leg.',
+     {'': append(MEL, 'rogues:bear_trap', custom('jaymospowers:open_leg_wound'))}),
+    ('TH18', 'extensive_coverage', 'Extensive Coverage', 'Bear Trap sets three more traps in a ring further out, between the first ones.',
+     {'': mod(MEL, 'rogues:bear_trap', additional_placements=[
+         {'delay_ticks': 9, 'location_offset_by_look': 4.0, 'location_yaw_offset': 60.0, 'apply_yaw': True},
+         {'delay_ticks': 12, 'location_offset_by_look': 4.0, 'location_yaw_offset': 180.0, 'apply_yaw': True},
+         {'delay_ticks': 15, 'location_offset_by_look': 4.0, 'location_yaw_offset': 300.0, 'apply_yaw': True}])}),
+    ('TH19', 'improved_vanish', 'Improved Vanish', 'What Vanish gives you lasts 2 seconds longer.',
+     {'': mod(MEL, 'rogues:vanish', effect_duration_add=2.0)}),
+    ('TH20', 'stealth_speed', 'Stealth Speed', 'Vanish no longer slows you.',
+     {'': append(MEL, 'rogues:vanish', effect('rogues:stealth_speed', 8, caster=True))}),
+    ('TH21', 'deep_stealth', 'Deep Stealth', 'Vanish keeps you hidden 8 seconds longer.',
+     {'': mod(MEL, 'rogues:vanish', effect_duration_add=8.0)}),
+    ('TH22', 'improved_mutilate', 'Improved Mutilate', 'Mutilate is ready 2 seconds sooner.',
+     {'': mod(MEL, 'rogues:mutilate', cooldown_duration_deduct=2.0)}),
+    ('TH23', 'crimson_strikes', 'Crimson Strikes', 'Mutilate mends you by 10% of your spell power for each foe it cuts.',
+     {'': append(MEL, 'rogues:mutilate', dict(heal(0.1), action=dict(heal(0.1)['action'], apply_to_caster=True)))}),
+    ('TH24', 'envenom', 'Envenom', 'Mutilate poisons for 8 seconds, stacking higher the harder you hit.',
+     {'': append(MEL, 'rogues:mutilate', effect('minecraft:poison', 8, amp=1, cap=1, add=True))}),
+]
+
+WARRIOR = [
+    ('WB1', 'killing_spree', 'Killing Spree', 'Each foe you fell makes you hit 10% harder for 8 seconds, up to three times over.',
+     {'': passive(MEL, on_melee(target_conditions=[{'health_percent_below': 0.0}]),
+                  [effect(k('killing_spree'), 8, amp=1, cap=2, add=True, caster=True)], 1, target=FROM_TRIGGER)}),
+    ('WB2', 'vitality', 'Vitality', 'A blow you parry has an even chance to make the next ones likelier to glance off you (5% a stack, up to three) for 8 seconds.',
+     {'': passive(MEL, [trig('SHIELD_BLOCK', chance=0.5, caster=True)], [effect(k('vitality'), 8, amp=1, cap=2, add=True)], 1, target=FROM_TRIGGER)}),
+    ('WB3', 'intercept', 'Intercept', 'A dodge has a 1 in 4 chance to make Charge ready again.',
+     {'': passive(MEL, [trig('ROLL', chance=0.25)], [cooldown('rogues:charge', multiplier=0.0)], target=FROM_TRIGGER)}),
+    ('WB4', 'catch_your_breath', 'Catch Your Breath', 'A dodge has an even chance to mend you a little (10% of your spell power). Once every 5 seconds.',
+     {'': passive(MEL, [trig('ROLL', chance=0.5, caster=True)], [dict(heal(0.1), action=dict(heal(0.1)['action'], apply_to_caster=True))], 5,
+                  target=FROM_TRIGGER)}),
+    ('WB5', 'improved_shattering_throw', 'Improved Shattering Throw', 'Shattering Throw hits 10% harder.',
+     {'': mod(MEL, 'rogues:throw', power_modifier={'power_multiplier': 0.1})}),
+    ('WB6', 'bouncing_throw', 'Bouncing Throw', 'Your thrown weapon glances on to one more foe before it comes down.',
+     {'': mod(MEL, 'rogues:throw', projectile_perks={'ricochet': 1})}),
+    ('WB7', 'punching_throw', 'Punching Throw', 'Shattering Throw throws foes back half again as hard.',
+     {'': mod(MEL, 'rogues:throw', knockback_multiply_base=0.5)}),
+    ('WB8', 'improved_throw_net', 'Improved Throw Net', 'Throw Net carries 5 blocks further.',
+     {'': mod(MEL, 'rogues:throw_net', range_add=5.0)}),
+    ('WB9', 'ricocheting_net', 'Ricocheting Net', 'Your net spreads to catch up to two more foes close by. Still one net a cast.',
+     {'': mod(MEL, 'rogues:throw_net', projectile_perks={'ricochet': 2})}),
+    ('WB10', 'reinforced_nets', 'Reinforced Nets', 'Your net holds its catch 2 seconds longer.',
+     {'': mod(MEL, 'rogues:throw_net', effect_duration_add=2.0)}),
+    ('WB11', 'enrage', 'Enrage', 'Blows you take fill your Rage half again as fast, and while you rage you swell a little bigger.', {}),
+    ('WB12', 'shockwave', 'Shockwave', 'Being hurt below a third of your health sends out a shockwave that stuns foes around you for 4 seconds. Once every 30 seconds.',
+     {'': passive(MEL, [dict(trig('DAMAGE_TAKEN'), aoe_source_override='CASTER',
+                            caster_conditions=[{'health_percent_above': 0.01, 'health_percent_below': 0.3}])],
+                  [dict(effect('spell_engine:stun', 4), visuals={'particles': [burst('spell_engine:magic_spark', 12, GOLD, 0.3)]})], 30, range=5.0,
+                  target={'type': 'AREA', 'area': {}})}),
+    ('WB13', 'improved_charge', 'Improved Charge', 'Charging shakes off whatever slows or holds you.',
+     {'': passive(MEL, [{'type': 'EFFECT_TICK', 'effect': {'id': 'rogues:charge'}}],
+                  [{'action': {'type': 'STATUS_EFFECT', 'apply_to_caster': True, 'status_effect': {'apply_mode': 'REMOVE',
+                                                                                                   'remove': {'selector': 'ALL', 'movement_impairing': True}}}}],
+                  quiet=True, target=FROM_TRIGGER)}),
+    ('WB14', 'long_charge', 'Long Charge', 'Charge lasts a second longer.',
+     {'': mod(MEL, 'rogues:charge', effect_duration_add=1.0)}),
+    ('WB15', 'concussion_blow', 'Concussion Blow', 'Your first blow after a Charge stuns its target for 2 seconds. Once every 10 seconds.',
+     {'': passive(MEL, [on_cast(spell='rogues:charge', caster=False)], [effect('spell_engine:stun', 2)], 10, quiet=True,
+                  deliver={'type': 'STASH_EFFECT', 'stash_effect': {'id': k('concussion_blow'), 'duration': 5.0,
+                                                                   'triggers': [{'type': 'MELEE_IMPACT'}], 'consumed_next_tick': True}})}),
+    ('WB16', 'improved_shout', 'Improved Shout', 'Shout carries 2 blocks further.',
+     {'': mod(MEL, 'rogues:shout', range_add=2.0)}),
+    ('WB17', 'battle_shout', 'Battle Shout', 'Your Shout stirs you and your friends near you to hit 20% harder for 6 seconds.',
+     {'': passive(MEL, [on_cast(spell='rogues:shout', caster=False)], [effect(k('battle_shout'), 6)], quiet=True, range=12.0,
+                  target={'type': 'AREA', 'area': {'include_caster': True}})}),
+    ('WB18', 'challenging_shout', 'Challenging Shout', 'Everything your Shout reaches turns on you.',
+     {'': append(MEL, 'rogues:shout', {'action': {'type': 'AGGRO', 'aggro': {}}})}),
+    ('WB19', 'improved_mortal_strike', 'Improved Mortal Strike', 'Mortal Strike hits 10% harder.',
+     {'': mod(MEL, 'rogues:mortal_strike', melee_damage_multiplier=0.1)}),
+    ('WB20', 'recklessness', 'Recklessness', 'Mortal Strike leaves you reckless for 6 seconds: you hit 30% harder, and take 30% more.',
+     {'': append(MEL, 'rogues:mortal_strike', effect(k('recklessness'), 6, caster=True))}),
+    ('WB21', 'impaling_spikes', 'Impaling Spikes', 'Mortal Strike tears a line of stone spikes up the ground ahead, hurting for 50% of your spell power and throwing foes into the air.',
+     {'': passive(MEL, [dict(on_cast(spell='rogues:mortal_strike'), aoe_source_override='CASTER')],
+                  [damage(0.5), {'action': {'type': 'VELOCITY', 'velocity': {'frame': 'LOOK', 'push': {'x': 0.0, 'y': 0.8, 'z': 0.0}, 'reset_velocity': True}}}],
+                  quiet=True, target=FROM_TRIGGER,
+                  deliver={'type': 'CLOUD', 'clouds': [{'volume': {'radius': 0.9, 'area': {'vertical_range_multiplier': 2.0}}, 'time_to_live_seconds': 0.45,
+                                                       'placement_delay_stacks': False,
+                                                       'placement': {'delay_ticks': 6, 'location_offset_by_look': 1.5, 'apply_yaw': True},
+                                                       'additional_placements': placements((3.0, 0, 9), (4.5, 0, 12), (6.0, 0, 15), (7.5, 0, 18)),
+                                                       'spawn': {'visuals': {'particles': [burst('block_crumble', 1, None, 0.0)]}},
+                                                       'client_data': {'particles': [burst('spell_engine:smoke_medium', 2, None, 0.1, 'PILLAR')]}}]})}),
+    ('WB22', 'improved_last_stand', 'Improved Last Stand', 'Last Stand is ready 5 seconds sooner.',
+     {'': mod(MEL, 'rogues:last_stand', cooldown_duration_deduct=5.0)}),
+    ('WB23', 'juggernaut', 'Juggernaut', 'Each stack of Last Stand makes you a little bigger and a little harder to hurt.',
+     {'': append(MEL, 'rogues:last_stand', effect(k('juggernaut'), 10, amp=1, cap=4, add=True))}),
+    ('WB24', 'revenge', 'Revenge', 'While Last Stand holds, each blow you take or turn aside quickens your swings for 3 seconds, up to three times over.',
+     {'': passive(MEL, [dict(trig('DAMAGE_TAKEN', caster=True), caster_conditions=has_effect('rogues:last_stand'),
+                             damage={'damage_type': '!#minecraft:bypasses_armor'}),
+                        dict(trig('SHIELD_BLOCK', caster=True), caster_conditions=has_effect('rogues:last_stand'))],
+                  [effect(k('revenge'), 3, amp=1, cap=2, add=True, caster=True)], target=FROM_TRIGGER)}),
+]
+
 # The effects the upgrades lay (SpellUpgradeEffects): name, icon colour, icon shape.
 EFFECTS = {
     'phase_shift': ('Phase Shift', 0x9C8CFF, 'ghost'),
@@ -455,6 +680,24 @@ EFFECTS = {
     'arctic_reflex': ('Arctic Reflex', 0xBFE8FF, 'star'),
     'nimble_shield': ('Nimble Shield', 0xBFE8FF, 'up'),
     'blizzard_slow': ('Blizzard Slow', 0x99D6FF, 'down'),
+    'rhythm': ("Hunter's Rhythm", 0xC8E08C, 'up'),
+    'tactical_maneuver': ('Tactical Maneuver', 0x99CCFF, 'up'),
+    'supercharge': ('Supercharge', 0xFFD966, 'star'),
+    'deflection': ('Deflection', 0xDDDDDD, 'shield'),
+    'fracture': ('Fracture', 0xFF6666, 'crack'),
+    'side_step': ('Sidestep', 0x99CCFF, 'ghost'),
+    'opportunist': ('Opportunist', 0xFFCC66, 'star'),
+    'smoke_screen': ('Smoke Screen', 0x999999, 'ghost'),
+    'fleet_footed': ('Fleet Footed', 0x33CCFF, 'up'),
+    'cloak_of_shadows': ('Cloak of Shadows', 0x553366, 'shield'),
+    'ambush': ("Shadow's Edge", 0x99CC66, 'star'),
+    'killing_spree': ('Killing Spree', 0xFFCC66, 'up'),
+    'vitality': ('Vitality', 0x99CCFF, 'ghost'),
+    'concussion_blow': ('Concussion Blow', 0xFFCC66, 'star'),
+    'battle_shout': ('Battle Shout', 0xFF9933, 'up'),
+    'recklessness': ('Recklessness', 0xCC0000, 'crack'),
+    'juggernaut': ('Juggernaut', 0xCC6600, 'shield'),
+    'revenge': ('Revenge', 0xFF6633, 'up'),
 }
 ICON_DIR = os.path.join(ROOT, 'kingdoms/src/main/resources/assets/jaymoskingdoms/textures/mob_effect')
 
@@ -488,13 +731,11 @@ def icon(name, colour, shape):
 
 
 # ---- layout ---------------------------------------------------------------------------------------------------------
-# A Mage school: (first spell perk key, the six spell perk keys with their minLevel on the tree).
-MAGE_SCHOOLS = [
-    ('AR', ['arcane_missile', 'arcane_explosion', 'arcane_beam', 'arcane_barrage', 'arcane_blink', 'arcane_evocation']),
-    ('FI', ['fire_breath', 'fire_slash', 'fire_meteor', 'fire_storm', 'fire_wall', 'fire_hydra']),
-    ('FR', ['frost_nova', 'frost_spikes', 'frost_shield', 'frost_lance', 'frost_blizzard', 'frost_elemental']),
-]
-SPELL_LEVELS = [5, 5, 9, 9, 13, 13]
+# Each class's plan: (row, entry). Entries:
+#   ('pair', id, id, tier, needs)   a passive pair at columns 1 and 3, one or the other
+#   ('one', id, tier, needs)        a passive with no partner (its pair went to another class, or was left unticked)
+#   ('spell', first id, spell perk key, the spell's level on the tree)   Improved (col 2), then its two upgrades (cols 1, 3)
+# A row shared by two classes' trees (a spell both cast) sits on the same row in each.
 TIER_LEVEL = {1: 3, 2: 8, 3: 14}
 TIER_COST = {1: 1, 2: 1, 3: 2}
 MAX_LEVEL = 25
@@ -506,59 +747,97 @@ class Node:
         self.level, self.cost, self.requires, self.forks = min(level, MAX_LEVEL), cost, requires, forks
 
 
-def layout_school(rows, classes, start, schoolrows, spells, prefix):
-    """One school's block of nine rows: tier 1 pair, tier 2 pair, two spells, tier 3 pair, four spells."""
-    by = {r[0]: r for r in rows}
+def nodes_of(rows, classes, plan):
+    by = {r[0]: 'up_' + r[1] for r in rows}
     out = []
-    first = spells[0]
 
-    def pair(i1, i2, row, tier):
-        a, b = 'up_' + by[i1][1], 'up_' + by[i2][1]
-        out.append(Node(i1, a, classes, row, 1, TIER_LEVEL[tier], TIER_COST[tier], [first], [b]))
-        out.append(Node(i2, b, classes, row, 3, TIER_LEVEL[tier], TIER_COST[tier], [first], [a]))
+    def bump(rid, step):
+        head = rid.rstrip('0123456789')
+        return f'{head}{int(rid[len(head):]) + step}'
 
-    def spell(i, row, s):
-        imp, m1, m2 = ('up_' + by[f'{prefix}{i + j}'][1] for j in range(3))
-        lvl = SPELL_LEVELS[s]
-        out.append(Node(f'{prefix}{i}', imp, classes, row, 2, lvl + 1, 1, [spells[s]], []))
-        out.append(Node(f'{prefix}{i + 1}', m1, classes, row, 1, lvl + 3, 1, [imp], [m2]))
-        out.append(Node(f'{prefix}{i + 2}', m2, classes, row, 3, lvl + 3, 1, [imp], [m1]))
-
-    pair(f'{prefix}1', f'{prefix}2', start, 1)
-    pair(f'{prefix}3', f'{prefix}4', start + 1, 2)
-    spell(5, start + 2, 0)
-    spell(8, start + 3, 1)
-    pair(f'{prefix}11', f'{prefix}12', start + 4, 3)
-    for n, s in enumerate(range(2, 6)):
-        spell(13 + 3 * n, start + 5 + n, s)
+    for row, entry in plan:
+        kind = entry[0]
+        if kind == 'pair':
+            _, i1, i2, tier, needs = entry
+            out.append(Node(i1, by[i1], classes, row, 1, TIER_LEVEL[tier], TIER_COST[tier], list(needs), [by[i2]]))
+            out.append(Node(i2, by[i2], classes, row, 3, TIER_LEVEL[tier], TIER_COST[tier], list(needs), [by[i1]]))
+        elif kind == 'one':
+            _, i1, tier, needs = entry
+            out.append(Node(i1, by[i1], classes, row, 2, TIER_LEVEL[tier], TIER_COST[tier], list(needs), []))
+        else:
+            _, i1, perk, level = entry
+            imp, m1, m2 = by[i1], by[bump(i1, 1)], by[bump(i1, 2)]
+            out.append(Node(i1, imp, classes, row, 2, level + 1, 1, [perk] if perk else [], []))
+            out.append(Node(bump(i1, 1), m1, classes, row, 1, level + 3, 1, [imp], [m2]))
+            out.append(Node(bump(i1, 2), m2, classes, row, 3, level + 3, 1, [imp], [m1]))
     return out
 
 
-def weapon_row(rows, classes, row, i, requires=(), level=2):
-    by = {r[0]: r for r in rows}
-    imp, m1, m2 = ('up_' + by[f'WE{i + j}'][1] for j in range(3))
-    return [Node(f'WE{i}', imp, classes, row, 2, level, 1, list(requires), []),
-            Node(f'WE{i + 1}', m1, classes, row, 1, level + 3, 1, [imp], [m2]),
-            Node(f'WE{i + 2}', m2, classes, row, 3, level + 3, 1, [imp], [m1])]
-
-
-def mage_nodes():
-    nodes = []
+def mage_plan():
+    plan = []
     row = 12  # below the Mage's own nodes (spells 1-6, storage 7, extras 8, crossroads 10)
-    for prefix, spells in MAGE_SCHOOLS:
-        nodes += layout_school(MAGE, ['MAGE'], row, None, spells, prefix)
+    for p, spells in (('AR', ['arcane_missile', 'arcane_explosion', 'arcane_beam', 'arcane_barrage', 'arcane_blink', 'arcane_evocation']),
+                      ('FI', ['fire_breath', 'fire_slash', 'fire_meteor', 'fire_storm', 'fire_wall', 'fire_hydra']),
+                      ('FR', ['frost_nova', 'frost_spikes', 'frost_shield', 'frost_lance', 'frost_blizzard', 'frost_elemental'])):
+        # a school's passives need one of its spells first (Arcane Missile, Fire Breath, Frost Nova)
+        first = [spells[0]]
+        plan += [(row, ('pair', f'{p}1', f'{p}2', 1, first)), (row + 1, ('pair', f'{p}3', f'{p}4', 2, first)),
+                 (row + 2, ('spell', f'{p}5', spells[0], 5)), (row + 3, ('spell', f'{p}8', spells[1], 5)),
+                 (row + 4, ('pair', f'{p}11', f'{p}12', 3, first))]
+        for n, s in enumerate(spells[2:]):
+            plan.append((row + 5 + n, ('spell', f'{p}{13 + 3 * n}', s, [9, 9, 13, 13][n])))
         row += 9
+    # the staffs' bolts need no perk: any Mage casts them
     for i in (25, 28, 31):
-        nodes += weapon_row(MAGE, ['MAGE'], row, i)
+        plan.append((row, ('spell', f'WE{i}', None, 1)))
         row += 1
-    return nodes
+    return plan
+
+
+RANGER_PLAN = [
+    (9, ('spell', 'WB8', 'throw_net', 8)),          # shared with the Warlord (row 9 on both)
+    (10, ('pair', 'RA1', 'RA2', 1, [])), (11, ('pair', 'RA3', 'RA4', 2, [])),
+    (12, ('spell', 'RA5', 'power_shot', 5)), (13, ('spell', 'RA8', 'entangling_roots', 5)),
+    (14, ('spell', 'TH16', 'bear_trap', 9)),        # shared with the Thief (row 14 on both)
+    (15, ('pair', 'RA11', 'RA12', 3, [])),
+    (16, ('spell', 'RA13', 'barrage', 9)), (17, ('spell', 'RA16', 'spirit_wolf', 9)),
+    (18, ('spell', 'RA19', 'rain_of_arrows', 13)), (19, ('spell', 'RA22', 'magic_arrow', 13)),
+]
+THIEF_PLAN = [
+    (8, ('pair', 'TH1', 'TH2', 1, [])), (9, ('pair', 'TH3', 'TH4', 2, [])),
+    (10, ('spell', 'TH5', 'shock_powder', 5)), (11, ('spell', 'TH8', 'slice_and_dice', 5)),
+    (12, ('one', 'TH12', 3, [])),                    # its partner, Cheat Death, was left unticked
+    (13, ('spell', 'TH13', 'shadow_step', 9)),
+    (15, ('spell', 'TH19', 'vanish', 13)), (16, ('spell', 'TH22', 'mutilate', 13)),
+]
+WARLORD_PLAN = [
+    (10, ('one', 'WB2', 1, [])), (11, ('one', 'WB4', 2, [])),
+    (12, ('spell', 'WB16', 'shout', 5)),
+    (13, ('spell', 'WB19', 'mortal_strike', 13)),   # shared with the Brute (row 13 on both)
+]
+BRUTE_PLAN = [
+    (9, ('one', 'WB1', 1, [])), (10, ('one', 'WB3', 2, [])),
+    (11, ('spell', 'WB5', 'throw', 5)), (12, ('spell', 'WB13', 'warrior_charge', 8)),
+    (14, ('pair', 'WB11', 'WB12', 3, [])),
+    (15, ('spell', 'WB22', 'warrior_last_stand', 20)),
+]
 
 
 # ---- output ---------------------------------------------------------------------------------------------------------
 
 
 def write():
-    tables = [(MAGE, mage_nodes())]
+    tables = [(MAGE, nodes_of(MAGE, ['MAGE'], mage_plan())),
+              (RANGER, nodes_of(RANGER + THIEF + WARRIOR, ['RANGER'], [e for e in RANGER_PLAN if e[1][1].startswith('RA')])),
+              (THIEF, nodes_of(THIEF, ['THIEF'], THIEF_PLAN)),
+              (WARRIOR, nodes_of(WARRIOR, ['WARLORD'], WARLORD_PLAN) + nodes_of(WARRIOR, ['BRUTE'], BRUTE_PLAN)),
+              # the rows two trees share, on both
+              ([], nodes_of(THIEF, ['THIEF', 'RANGER'], [(14, ('spell', 'TH16', 'bear_trap', 9))])
+               + nodes_of(WARRIOR, ['WARLORD', 'RANGER'], [(9, ('spell', 'WB8', 'throw_net', 8))]))]
+    # the Warlord's Mortal Strike row is the Brute's too (Mortal Strike is both theirs)
+    for n in tables[3][1]:
+        if n.rid in ('WB19', 'WB20', 'WB21'):
+            n.classes = ['WARLORD', 'BRUTE']
     names, lang, spells_of = {}, {}, {}
     for rows, nodes in tables:
         for rid, key, name, desc, spells in rows:
@@ -594,14 +873,15 @@ def write():
     seen = set()
     for _, nodes in tables:
         for n in nodes:
-            assert (n.classes[0], n.row, n.col) not in seen, f'two nodes at {n.classes} {n.row},{n.col}'
-            seen.add((n.classes[0], n.row, n.col))
+            for c in n.classes:
+                assert (c, n.row, n.col) not in seen, f'two nodes at {c} {n.row},{n.col} ({n.rid})'
+                seen.add((c, n.row, n.col))
             cls = ', '.join(n.classes)
             req = ', '.join(f'"{r}"' for r in n.requires)
             fork = ', '.join(f'"{f}"' for f in n.forks)
-            sp = ', '.join(f'"{s}"' for s in spells_of[n.key])
+            sp = ''.join(f', "{s}"' for s in spells_of[n.key])
             lines.append(f'\t\tSpellUpgrades.node("{n.key}", EnumSet.of({cls}), {n.level}, {n.cost}, {n.row}, {n.col}, '
-                         f'List.of({req}), List.of({fork}), {sp}); // {n.rid}')
+                         f'List.of({req}), List.of({fork}){sp}); // {n.rid}')
     java = f'''package com.jaymoskingdoms.trees;
 
 import static com.jaymoskingdoms.Classes.PlayerClass.*;
