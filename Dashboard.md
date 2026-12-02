@@ -34,14 +34,17 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-5 waiting for a bot, 4 being built, 0 in review: see [[Kanban]].
+5 waiting for a bot, 3 being built, 1 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2556 Rustling Leaves in the pack (Powers, Kingdoms, 2026-12-02)
+- [ ] #2555 Hair grows, and tailors cut it (Kingdoms, 2026-12-02)
 - [ ] #2554 Living Horizons (waves, haze, wildlife) and Tempestra lightning (Powers, 2026-12-02)
 - [ ] #2552 Roads out of towns generate again in One Dimension worlds (Kingdoms, 2026-12-02)
+- [ ] #2550 Mid-air catch and slam, cut bursts, blunt x-rays, a guard that follows your eyes (Powers, Kitchen, 2026-12-02)
 - [ ] #2535 Villagers' blood moves (Powers, Kingdoms, 2026-12-02)
 - [ ] #2551 Anyone's grapple takes players (Powers, 2026-12-01)
 - [ ] #2549 Structures mod: every structure placed for a reason (Kingdoms, 2026-12-01)
@@ -97,10 +100,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2494 Distant Horizons back, client-only (Powers, 2026-12-01)
 - [ ] #2493 downed bodies fall face up or down, a tap of sneak rolls you over (Powers, 2026-12-01)
 - [ ] #2492 Hunter's Road 8 models: art for bolts, crossbow, armour, blades, forge and the cyclebow (Powers, Kingdoms, Kitchen, 2026-12-01)
-- [ ] #2491 Black Panther r4 - the heavy frame (Powers, 2026-12-01)
-- [ ] #2490 Hunter's Road 11: a deep necrotic wake is slower (Powers, Kingdoms, 2026-12-01)
-- [ ] #2489 Black Panther k3 - The orc rage form (Kingdoms, 2026-12-01)
-- …and 896 older ones.
+- …and 899 older ones.
 
 ## Health
 
