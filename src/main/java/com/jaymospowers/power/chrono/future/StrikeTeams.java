@@ -256,14 +256,7 @@ public final class StrikeTeams {
 	}
 
 	private static @Nullable Mob android(ServerLevel level, Vec3 at) {
-		FutureAndroid android = FutureMachines.ANDROID.create(level, EntitySpawnReason.EVENT);
-		if (android == null) {
-			return null;
-		}
-		android.snapTo(at.x, at.y, at.z, level.getRandom().nextFloat() * 360.0F, 0.0F);
-		android.outfit(level);
-		android.setPersistenceRequired();
-		return level.addFreshEntity(android) ? android : null;
+		return FutureAndroids.make(level, at, level.getRandom().nextFloat() * 360.0F, true);
 	}
 
 	// ---- on the ground --------------------------------------------------------------------------------------------------

@@ -637,7 +637,9 @@ final class LifeStoryScreen extends Screen {
 			return out;
 		}
 		for (int i = 0; i < q.answers().size(); i++) {
-			if (q == Question.ROAD || q == Question.BORN || q.answers().get(i).fits(kind)) {
+			// (Andy, 2026-12-02: "remove bio built from the start screen until unlocked") a birthplace whose blood is earned is
+			// left off the list until this player has woken it
+			if (q == Question.ROAD || q == Question.BORN && woken(q.answers().get(i)) || q != Question.BORN && q.answers().get(i).fits(kind)) {
 				out.add(i);
 			}
 		}

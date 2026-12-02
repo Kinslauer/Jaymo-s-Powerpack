@@ -183,7 +183,8 @@ public final class BladeBlood {
 
 	/** {@code target}, if it's metal, sparks under a blow of {@code damage}. */
 	static void sparks(LivingEntity target, float damage) {
-		if (!(target.level() instanceof ServerLevel level) || !target.getType().builtInRegistryHolder().is(METAL_BODIES)) {
+		if (!(target.level() instanceof ServerLevel level) || !target.getType().builtInRegistryHolder().is(METAL_BODIES)
+			&& !com.jaymospowers.power.chrono.future.FutureAndroids.is(target)) {
 			return;
 		}
 		int count = Math.min(SPARKS_MAX, Mth.floor(SPARKS + damage * SPARKS_PER_DAMAGE));
