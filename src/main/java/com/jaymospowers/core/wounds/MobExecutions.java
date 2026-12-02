@@ -211,6 +211,28 @@ public final class MobExecutions {
 		});
 	}
 
+	/**
+	 * A taunt heard by {@code mob} ({@code combat.Taunt}; Andy, 2026-12-02: "a good way for anyone to stop a distant
+	 * execution. If the executor can hear you they usually swap targets"): if it's walking over to execute someone, or
+	 * standing over them before its blow, it breaks off as from a blow (knocked off them mid-scene: it hits the ground and
+	 * they're spared) and turns on {@code by}. True if it did.
+	 */
+	public static boolean taunted(Mob mob, LivingEntity by) {
+		Execution e = BY_MOB.get(mob);
+		if (e == null || e.at != 0L && mob.level().getGameTime() - e.at >= STRIKE) {
+			return false;
+		}
+		boolean scene = e.at != 0L;
+		LivingEntity victim = e.body != null ? e.body
+			: mob.level().getServer() == null ? null : mob.level().getServer().getPlayerList().getPlayer(e.victim);
+		stop(e, true);
+		if (scene && victim != null && mob.level() instanceof ServerLevel level) {
+			com.jaymospowers.core.finisher.ExecutionLock.throwOff(level, mob, victim);
+		}
+		mob.setTarget(by);
+		return true;
+	}
+
 	/** Whether {@code mob} is walking over to, or standing over, someone to execute them (its AI is set aside). */
 	public static boolean busy(Mob mob) {
 		return BY_MOB.containsKey(mob);

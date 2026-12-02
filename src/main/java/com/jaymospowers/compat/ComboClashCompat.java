@@ -972,7 +972,7 @@ public final class ComboClashCompat {
 	}
 
 	/** Which blow of the string {@code player}'s is, counting from 1 (server; the blow being started, as a set is asked for it). */
-	static int blowNumber(ServerPlayer player) {
+	public static int blowNumber(ServerPlayer player) {
 		return STRING_BLOWS.getOrDefault(player.getUUID(), 0);
 	}
 

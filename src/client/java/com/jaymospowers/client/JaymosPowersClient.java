@@ -70,6 +70,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.hud.TitleCard.init();
 		com.jaymospowers.client.hud.DreadVignette.init();
 		com.jaymospowers.client.hud.MoveHints.init();
+		com.jaymospowers.client.hud.FlourishHud.init();
 		com.jaymospowers.client.hud.AdvancementPins.init();
 		com.jaymospowers.client.hud.PackWeightClient.init();
 		// (Andy, 2026-11-23) what the keys do to whoever's under the crosshair: stealth kill, a body, Kingdoms' lines
