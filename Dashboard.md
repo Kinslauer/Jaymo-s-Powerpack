@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-02 03:09). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-02 03:39). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,7 +20,6 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 - [[Inbox/mythos-p3|mythos-p3]] · 2026-12-02 ON HOLD until mythos-p1 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 - [[Inbox/mythos-p4|mythos-p4]] · 2026-12-02 ON HOLD until mythos-p3 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 - [[Inbox/narrator-missing-lines|narrator-missing-lines]] · 2026-11-29 Reassigned from `hermes` to Claude (Andy, vault cleanup: the bots are stopped).
-- [[Inbox/rpg-classes-7|rpg-classes-7]] · 2026-12-02 03:09 Planned hints 359-361; RPG classes thread (claude-cloud) builds it when its turn comes (Andy: "start and finish the rest of the patches").
 - [[Inbox/rpg-classes-8|rpg-classes-8]] · 2026-12-02 03:09 Planned hints 362-364; RPG classes thread (claude-cloud) builds it when its turn comes (Andy: "start and finish the rest of the patches").
 
 ## Stuck
@@ -29,7 +28,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-6 waiting for a bot, 3 being built, 0 in review: see [[Kanban]].
+6 waiting for a bot, 4 being built, 0 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
