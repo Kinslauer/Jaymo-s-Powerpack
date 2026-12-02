@@ -18,7 +18,7 @@ kanban-plugin: board
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
 - [ ] [[Inbox/mythos-k1|mythos-k1]] · ☁️ Cloud · #2593 · claimed
 - [ ] [[Inbox/mythos-k7|mythos-k7]] · 💻 Odysseus · #2594 · claimed
-- [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · 🪶 Quill · claimed
+- [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · 💻 Odysseus · claimed
 
 
 ## In review
