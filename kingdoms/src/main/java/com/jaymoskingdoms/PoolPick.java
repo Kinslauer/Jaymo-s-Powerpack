@@ -125,7 +125,7 @@ public final class PoolPick {
 	 * pieces and all. Its place and biome alone aren't enough: on a test world the vanilla plains village's place and biome were
 	 * right at every spot it was drawn for, yet it laid no pieces there and Moog's villager statue, drawn after it, started instead.
 	 */
-	private static boolean stands(RegistryAccess registries, StructureTemplateManager templates, Stacked.Ground ground, Climate.Sampler climate,
+	public static boolean stands(RegistryAccess registries, StructureTemplateManager templates, Stacked.Ground ground, Climate.Sampler climate,
 		long seed, ChunkPos chunk, Holder<Structure> structure) {
 		try {
 			return structure.value().generate(structure, Level.OVERWORLD, registries, ground.generator(), ground.generator().getBiomeSource(),

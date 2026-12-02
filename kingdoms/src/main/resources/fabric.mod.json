@@ -58,6 +58,7 @@
 		"jaymoskingdoms.provenance.mixins.json",
 		"jaymoskingdoms.eyes.mixins.json",
 		"jaymoskingdoms.moogspaths.mixins.json",
+		"jaymoskingdoms.countryroads.mixins.json",
 		{ "config": "jaymoskingdoms.spellengine.client.mixins.json", "environment": "client" },
 		{ "config": "jaymoskingdoms.combat.client.mixins.json", "environment": "client" },
 		{ "config": "jaymoskingdoms.mca.client.mixins.json", "environment": "client" },
@@ -101,5 +102,10 @@
 		"mca": "*",
 		"omnicrossbow": "*",
 		"sv-voice-changer": "*"
+	},
+	"custom": {
+		"lithium:options": {
+			"mixin.world.chunk_access": false
+		}
 	}
 }

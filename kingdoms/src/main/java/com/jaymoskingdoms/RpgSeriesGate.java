@@ -22,7 +22,8 @@ import org.jspecify.annotations.Nullable;
  * Powers' packMods) are our classes' skills: only the matching class casts them. Anyone can still swing the weapons
  * (Better Combat) and wear the armour.
  * <ul>
- * <li>Wizards (every school, and the staffs' and wands' own bolts): the Mage.</li>
+ * <li>Wizards (every school, and the staffs' and wands' own bolts), and our storm spells
+ * ({@link com.jaymoskingdoms.storm.StormSpells}): the Mage.</li>
  * <li>Archers (Power Shot, Barrage, Magic Arrow, Entangling Roots, Rain of Arrows, Spirit Wolf): the Archer and the
  * Marksman.</li>
  * <li>Rogues' rogue book (Slice and Dice, Shock Powder, Shadow Step, Vanish, Mutilate, Bear Trap): the Thief; the
@@ -74,6 +75,8 @@ public final class RpgSeriesGate {
 		String path = spell.getPath();
 		return switch (spell.getNamespace()) {
 			case "wizards" -> EnumSet.of(PlayerClass.MAGE);
+			// the storm spells (Stormcaller's) are the Mage's too; the rest of ours (forms, moves) anyone's
+			case JaymosKingdoms.MOD_ID -> com.jaymoskingdoms.storm.StormSpells.MAGE_SPELLS.contains(path) ? EnumSet.of(PlayerClass.MAGE) : null;
 			// (class trees) Archery is the Ranger's alone, and Warfare is shared out between the two warriors
 			case "archers" -> EnumSet.of(PlayerClass.RANGER);
 			case "rogues" -> {

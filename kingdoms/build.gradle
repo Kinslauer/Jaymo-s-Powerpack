@@ -94,6 +94,10 @@ dependencies {
 	// per-horse data (owner, bond, breed) through its IHorseData interface. Compiled against, never required: with it
 	// absent Jaymo's own horse systems stay on.
 	compileOnly "maven.modrinth:icys-better-horses:AvgqdGip"
+	// Country Roads (all rights reserved, by Profet; packs may ship the unchanged jar with credit): mixin/countryroads makes it
+	// find villages in One Dimension worlds and share the village spots with Moog's Paths (RoadPool), and King's Roads
+	// follow its road where one already joins two towns (CountryRoadsLink). Compiled against, never required.
+	compileOnly "curse.maven:country-roads-1777943:9876420"
 	// Jade (CC BY-NC-SA 4.0, Snownee; in Powers' pack): client/compat/JadeIntroductions keeps strangers' names, trades and
 	// health off its panel. Compiled against (the same version as Powers' pack), never required.
 	compileOnly "maven.modrinth:jade:71CTWqdE"
@@ -106,7 +110,8 @@ dependencies {
 	// Spell Engine (GPL-3.0; in Powers' pack with Zsolt Molnar's RPG Series): RpgSeriesGate lets only the matching class cast
 	// their spells. Compiled against, never required.
 	compileOnly "maven.modrinth:spell-engine:kgVsejrW"
-	// Spell Power Attributes (LGPL-3.0, shipped by Powers): the class trees' spell upgrades lay its school vulnerabilities
+	// Spell Power (GPL-3.0, Daedelus; in Powers' pack, needed by Spell Engine): the storm's spells (storm/) read its lightning school,
+	// and the class trees' spell upgrades lay its school vulnerabilities. Compiled against, never required.
 	compileOnly "maven.modrinth:spell-power:YdRPWTj8"
 	// Simple Voice Voice Changer (CC BY-NC-SA 4.0, sawiq; in Powers' pack): client/VoiceChangerCompat turns a player's
 	// voice for a werewolf, a Great Ape or a disguise (VoiceMasks) through its API. Compiled against, never required.

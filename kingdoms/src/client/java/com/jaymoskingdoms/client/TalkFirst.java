@@ -77,7 +77,8 @@ public final class TalkFirst {
 	static final String QUESTS = "gui.button.quests";
 	/** The main page's buttons that go on "Ask of them..." with the Interact page's, not on the first ring. */
 	static final Set<String> TO_ASK = Set.of("gui.button.inventory", "gui.button.work", "gui.button.quests", "gui.button.tailor",
-		"gui.button.costume", "gui.button.costume_table", "gui.button.costume_mend", "gui.button.haircut");
+		"gui.button.costume", "gui.button.costume_table", "gui.button.costume_mend", "gui.button.haircut",
+		"gui.button.hair_basket");
 	static final String MAIN = "main", ASK = "interact";
 	/** The first ring's topics, in order; a topic spoke, "More..." to a ring's next spokes, and a {@link Hails} act. */
 	static final List<String> TOPICS = List.of("friendly", "funny", "know", "close", "mean", "favours", "more");

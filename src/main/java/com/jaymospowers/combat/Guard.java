@@ -512,6 +512,9 @@ public final class Guard {
 		if (!raised(player) || amount <= 0.0F || source.is(DamageTypeTags.BYPASSES_SHIELD) || source.is(DamageTypeTags.IS_EXPLOSION)) {
 			return false;
 		}
+		if (com.jaymospowers.power.smoke.SmokeAmbush.unseen(player, source)) {
+			return false; // struck from inside a Smoke user's smoke: never seen, so never met
+		}
 		Entity direct = source.getDirectEntity();
 		// (0.17.67) a gunman's hitscan shot comes as the gunman himself: a projectile all the same
 		boolean projectile = direct instanceof Projectile || source.is(DamageTypeTags.IS_PROJECTILE);
@@ -606,7 +609,7 @@ public final class Guard {
 	 * True when {@code source} is such a blow.
 	 */
 	public static boolean knockAside(ServerLevel level, LivingEntity victim, DamageSource source) {
-		if (!unblockable(source)) {
+		if (!unblockable(source) && !com.jaymospowers.power.smoke.SmokeAmbush.unseen(victim, source)) {
 			return false;
 		}
 		ItemStack guard = victim.getItemBlockingWith();

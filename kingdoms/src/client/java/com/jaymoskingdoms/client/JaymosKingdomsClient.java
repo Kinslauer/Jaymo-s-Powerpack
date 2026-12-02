@@ -98,7 +98,13 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		EntityRenderers.register(com.jaymoskingdoms.TownGolem.TYPE, TownGolemRenderer::new);
 		// GeckoLib mobs: the barrow beetle, the draugr, the silver skeleton and the Skeleton Lord
 		com.jaymoskingdoms.client.inhabitants.InhabitantsClient.register();
+		// the storm's cloud and elemental (storm.StormEntities, with Spell Engine only)
+		if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("spell_engine")) {
+			com.jaymoskingdoms.client.storm.StormClient.register();
+		}
 		EntityRenderers.register(com.jaymoskingdoms.films.FilmActor.TYPE, com.jaymoskingdoms.client.films.FilmActorRenderer::new);
+		// staged bosses' bars (before the films, so a film still hides them) and the Elemental Titans
+		com.jaymoskingdoms.client.bosses.TitansClient.register();
 		com.jaymoskingdoms.client.films.LoreFilmClient.register();
 		com.jaymoskingdoms.client.films.BossIntroClient.register();
 		com.jaymoskingdoms.client.films.PlaceIntroClient.register();
@@ -427,6 +433,9 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		com.jaymoskingdoms.client.disasters.LastBellClient.register();
 		// downpours, morning mist, sand winds, auroras and livelier fire
 		com.jaymoskingdoms.client.disasters.SkiesClient.register();
+		com.jaymoskingdoms.client.disasters.SnowfallClient.register();
+		com.jaymoskingdoms.client.disasters.SnowPowderClient.register();
+		com.jaymoskingdoms.client.disasters.SnowSoundsClient.register();
 		com.jaymoskingdoms.client.disasters.WindSigns.register();
 		com.jaymoskingdoms.client.disasters.WindFeel.register();
 		com.jaymoskingdoms.client.disasters.WindSounds.register();

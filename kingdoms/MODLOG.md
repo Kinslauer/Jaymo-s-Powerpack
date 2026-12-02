@@ -19860,3 +19860,114 @@ Andy's picks (2026-12-02) from Hearthstead: Biome Villages and the interiors aud
 - **Two swords**: silver is 30% harder on the monsters a Hunter hunts and makes signs 10% stronger; steel is 10% harder on everything else. A key (number pad minus) swaps the sword in hand for the other, from the tool belt, the hotbar or the pack. Both ride on the back as before.
 - New: HunterWays, HunterAdrenaline, HunterReflexes, HunterSenses, HunterRolls, HunterBlades, forms/HunterCuts, client HunterWaysClient; spells `hunt_lunge`, `hunt_overhead`, `hunt_spin`, `hunt_trance`. Placeholder icons from `tools/gen_hunter_ways.py`. Story hints 343 to 345.
 - Built; not played.
+
+## 0.15.46 (2026-12-02): the storm's spells, the shock and lightning wands (ported from Stormcaller) (#2566)
+
+- **Storm spells** (with Spell Engine; Spell Power's lightning school, cost a Lightning Rune): Spark (lightning wand)
+  and Lightning Bolt (lightning staff) are known from the start; Chain Lightning, Lightning Nova, Lightning Strike,
+  Thunderstorm and Storm Elemental are learned from a new storm column in the Mage tree, and only a Mage casts them.
+  Ricochetting bolts no longer fly through a close next target, and an arc shows each jump. Lightning Strike needs open
+  sky over its target, like Thunderclap: under a roof it isn't cast, and one whose target went under a roof fizzles.
+  Thunderstorm's cloud strikes the column under it (fliers too), at most 3 foes a strike, and lasts longer and strikes
+  more often under a drifting storm front or in a thunderstorm. The Storm Elemental follows its caster and throws
+  Lightning Bolts, drawn as a figure of cloud with a glowing core.
+- **Shock**: lightning spell hits may shock: up to 5 stages of Shocked (5% more lightning harm each) and a short stun
+  that can't be chained at once. Bosses and players are slowed instead, and a shock wears a boss's posture (a Nova more).
+  New Shock Chance attribute.
+- **Sorcerer**: the lightning imbue, sigil bolt and Storm Ring can shock and bite deeper into shocked foes; Forked
+  Spark: a lightning hit has a 20% chance to jump to the nearest foe within 6 blocks for a small hit (at most once a second).
+- **Stormborn**: no lightning spell (ours or another mod's) harms them; their lightning spells are 10% stronger.
+- **Lightning wand and staff**, and their netherite forms (smithing upgrade); copper mends the plain ones. Lightning
+  Rune recipes (Runes has the rune but no recipe for it).
+- Ported from Stormcaller (RPG Series Plus) by Drehverschluss, MIT (its licence and a notice of what came from it: licenses/stormcaller in the jar). Kingdoms' Fx gained bolt and scorch.
+- Built; not played.
+
+## 0.15.47 (2026-12-02): Hoarfrost picks 2: grades of snowfall, haze and clouds of snow (#2561)
+
+- **Seven grades of snow** (`disasters/Snowfall`, after Hoarfrost by Pocky, MIT; our own code and numbers): where it snows, it's now light snow, snow, heavy snow, large flakes, a light blizzard, a blizzard or a whiteout. A snowy spell picks light to large flakes for each few hours and each patch of land ~384 blocks across (deep winter leans heavier); a strong wind or a thunderstorm turns heavy snow into a light blizzard; the land's blizzards are a blizzard at their body and a whiteout at their heart. Grades blend into each other.
+- **Flurries under a clear sky**: in the cold north one spell in three brings light flakes with no storm, coming and going gently.
+- **Flakes on the wind** (`client/disasters/SnowfallClient`): our own flakes round the camera by grade (few and small, thick, big and slow, driven sideways), riding the world wind's gusts and calmer in the lee; fine grains skate over the ground in a blizzard and now and then a clump tumbles past. Particle Rain still draws the game's snow underneath.
+- **Haze**: a cold blue-grey haze closes in with the grade, from far off in snow to ~8 blocks in a whiteout; never indoors (`SkiesFogMixin`).
+- **Clouds of snow**: from large flakes up, low clouds of blown snow roll over open ground with the wind.
+- **A whiteout hides you**: mobs see a player in the open at 0.6x range in a blizzard, 0.3x in a whiteout (`Senses` via `Snowfall.sight`).
+- **Command**: `/kingdom disaster snow <none|light_snow|snow|heavy_snow|large_flakes|light_blizzard|blizzard|whiteout> [seconds]` (default 600 s) sets the grade everywhere cold; `disaster clear` ends it.
+- Compiled; not played. Flake counts, sights and odds are first guesses.
+
+## 0.15.48 (2026-12-02): Hoarfrost picks 3: drifts, snowy crowns, powder, lamp melt, wind chill (#2561)
+
+- **Drifts** (`disasters/SnowGround`, after Hoarfrost by Pocky, MIT; our own code): while it snows (grade snow or harder), snow already lying in the lee of a hill, wall or wood gains layers, up to 7 at the calmest spots; on an open crest in a strong wind it's swept back down to 2 layers with a puff of powder. Six spots round each player are looked at every half second.
+- **Snowy crowns**: brushing through, bumping into or landing in leaves in snowy land shakes the snow off the crowns round you, and it comes down as falling snow (`FallingBlockEntity`). The snow-cap texture on leaves isn't made (no new art); the snow the game already lays on tree tops is what falls.
+- **Powder**: blasts over snowy ground throw up a cloud of powder (`ServerExplosionMixin` -> `SnowGround.blast`); running players kick it up behind them, and gusts lift streams of it off open snow (`client/disasters/SnowPowderClient`).
+- **Lamps**: snow in block light 9 or more melts a layer at a time (`SnowLampMixin`); the game only melted it right beside a light.
+- **Wind chill** (`Calamities.windChill`, through Kitchen's body heat): out in the wind where it's cold enough to snow, up to -15 body heat in a gale, less in the lee, none under a roof.
+- Fence-post caps left out: the game's snow can't sit on a post.
+- Compiled; not played. Drift depth and odds, the lamp light level and the chill are first guesses.
+
+## 0.15.49 (2026-12-02): Hoarfrost picks 4: the snow's sounds (#2561)
+
+- **Hoarfrost's recordings** (Pocky, MIT; CC0 Freesound field recordings, credited in `ports/hoarfrost/PORT.md`): 30 files under `sounds/hoarfrost/`, events `jaymoskingdoms:snow.*` (`disasters/SnowSounds`).
+- **The hush**: a soft hiss under falling snow that grows with the snow's grade (`client/disasters/SnowSoundsClient`).
+- **Wind that rises to a howl**: in cold land a cold wind swells with the gusts and the wind's strength (quieter in the lee), a storm's roar comes in from a light blizzard, and a howl in a blizzard or a gale; each gust rushes past from upwind. Indoors all of it is muffled to a quarter and pitched lower.
+- **Crunching footsteps**: players' steps on snow layers and powder snow crunch, on snow blocks (and on any snow in bitter cold) they squeak (`SnowStepMixin` on `Entity.playStepSound`), in place of the game's snow step.
+- Compiled; not played. Volumes are first guesses.
+
+## 0.15.50 (2026-12-02): Hoarfrost picks 1: living wind and scent on the wind (#2561)
+
+- **Gusts and lulls** (after Hoarfrost by Pocky, MIT; our own code): the world wind now gusts up to a third harder and drops into lulls, in fronts that roll downwind across the land over slower busy and quiet spells (`Winds.gust`). Sails, flags, wind sounds, plants, drifting smoke and leaves, whitecaps and arrows all feel the same gust on both sides.
+- **Shelter** (`Winds.shelter`): the wind dies in the lee of a hill, wall or wood upwind (the higher it rises over you, the farther the calm reaches), all but stops under a roof, and blows a little harder on a crest. Airborne drift (`WindPush.airDrift`) uses it.
+- **One wind for noses**: wolves, stalking beasts, deer and herds now smell by the world wind (`WolfStalkers.wind` = `Winds.way`) instead of their own clock-turned wind, so scent drifts the way the clouds, sails and smoke go.
+- **Scent by the wind** (`WolfStalkers.windShare`): a stiff breeze carries scent far downwind, still air keeps it close, the lee of a hill pools it, a ridge between you and the animal blocks it (x0.35), and a blizzard smothers it (x0.5).
+- **Small game smells you** (`Herds.smell`, tag `jaymoskingdoms:scent_prey`: the skittish livestock plus squirrels, ducks, boar, marmots, mice where installed): downwind of you they lift their heads into the wind, and if they still smell you 2 s later they bolt. Animals near a settlement's seat or in lamplight are used to people and only fear a known hunter's scent, which carries 1.6x as far.
+- **Herds smell too** (`HerdWays.lookout`): grazing herds catch a player's scent (12 blocks in still air) and a hunting beast's (12) on the wind without seeing them; hunters following a herd now wait on its downwind side.
+- Compiled; not played. Numbers are first guesses.
+
+## 0.15.51 (2026-12-02): Country Roads joins the pack, sharing village spots with Moog's Paths (#2571)
+
+- **Country Roads**: roads between villages that follow the land, with bridges, tunnels, boardwalks, signposts, lamp posts and wayside camps. You walk faster on them and no monsters spawn on them. A Surveyor's Stake builds a path from your door to the nearest road.
+- **One road kind per village**: each village spot now draws its roads like it draws its town. About half get Country Roads (joined to other Country Roads villages), and the rest keep Moog's Paths' roads out of town, so two kinds of road never leave one town side by side. Moog's Paths' roads to keeps, compounds, houses, temples and witch huts stay as they were.
+- **King's Roads ride Country Roads**: when two realms' towns are already joined by a Country Road, their King's Road follows it and lays nothing of its own, so no second road runs beside it. Its milestones, coach rides and the caravans, cabs and rulers that follow it work as before.
+- **One Dimension worlds**: Country Roads found no village at all in a stacked world (the same blind spot Moog's Paths had), so it laid nothing. It now reads the Overworld's own ground and villages.
+- **The right towns**: Country Roads took the first village that found room at a spot, but the game also needs the village to lay its pieces, and the Epic towns often don't, so it planned roads to Epic towns where another mod's village really stood. It now checks the pieces the way the game does.
+- New `RoadPool`, `CountryRoadsLink`, `mixin/countryroads` (an optional config, skipped without Country Roads) and `mixin/moogspaths/PathsRoadPoolMixin`; `Roads.Road.country`; `PoolPick.stands` is public. Kingdoms turns off Lithium's `mixin.world.chunk_access` (through Lithium's own fabric.mod.json option): Country Roads' chunk-wait hook can't join Lithium's rewrite of `getChunk`, and the server wouldn't start with both.
+- A new world's first load takes longer: Country Roads plans its road network round spawn before the first chunks finish (on the 4-core test server, 48 s became about 7.5 minutes in a One Dimension world).
+- Only land generated after the update gets roads (Country Roads can add them to old chunks nobody has lived in, its own setting).
+
+## 0.15.52 (2026-12-02): Boss stages and the Storm Titan (ported from Celestial Ascent) (#2570)
+
+- **Boss stages** (`bosses/StagedBoss`, shared by every staged boss from now on): at 66% and 33% health a staged boss stops,
+  can't be hurt for two seconds, plays its change, grows a little, shows new parts (bones `stage2_*` / `stage3_*`),
+  darkens with glowing veins in its element's colour and learns new moves. A banner slides in naming the new stage. The
+  third stage has an ultimate whose way to survive shows on the action bar.
+- **Staged boss bar** (`client/bosses/StagedBossBars`): in our HUD look, notches where the stages begin, a pale trail of
+  the health just lost, three stage gems and the stage's name; its posture bar stays right under it (posture bars now
+  take an id made from their boss's). Other boss bars draw as before.
+- **More players, more health; loot by share**: +50% health for each player past the first within 64 blocks as the fight
+  starts or they join; loot only for players who dealt at least 5% of its health (`StagedBoss.LOOT_SHARE`), each their
+  own roll, dropped at their feet for them alone. One blow takes at most 8% of its health unless it kneels.
+- **The Storm Titan** (`titans/StormTitan`): Celestial Ascent's titan, model, animations and stage skins. Called
+  lightning, wind gust, thunder clap; **Gathering Storm** (second stage): a thunderstorm gathers over the fight, the sky
+  strikes at everyone near, storm dash; **Tempest** (third stage): an expanding ring of lightning with two drifting gaps
+  to stand in. Its lightning is lightning damage: it never hurts a Stormborn (and charges a Stormborn player).
+  Counts as a boss for boss bars and world tiers, has a posture bar and a boss intro.
+- **Storm shrines** on jagged and stony peaks (Celestial Ascent's shrine, `structure/storm_shrine`), with the **Storm
+  Shrine Altar** (unbreakable; a ten minute rest between summonings).
+- **Storm Sigil**: real lightning striking a lightning rod that stands on a block of amethyst burns the amethyst to
+  calcite and throws out a Storm Sigil (`mixin/StormSigilBoltMixin`). No crafting recipe.
+- **Drops**: a Storm Titan Core and 3-5 Titan Shards (Titan armour comes later).
+- Celestial Ascent (lonitys) treated as GNU GPL v3 per its CurseForge page: `licenses/celestialascent/`.
+- Built; not played. The Titan, its animations, the bar, the banner and the shrine's placement haven't been seen in game.
+
+## 0.15.53 (2026-12-02): The barber's chair, haircuts for everyone, the hair basket and wigs (#2568)
+
+- **Styling someone else**: scissors or shears trim another person's hair, a hair tie ties it back, a razor shaves their beard. A villager lets only family and good friends do it (or anyone they don't dislike when their hair has grown past how they like it: then a trim is what they want, and they pay a coin for it out of their own purse). Another player gets a small talk card to agree to first. Sneaking still talks, and someone held, bound, downed or asleep still only gives up a lock. MCA's comb on a villager follows the same rule; on another player it asks them, and if they agree opens MCA's comb screen for them.
+- **The barber's chair**: a new padded chair (planks, leather and sticks). A tailor's Haircut seats you in the chair by their loom, and sets one down beside the loom if the shop has none. Nothing you pick shows at once: when you close the chair's screen the tailor walks round you snipping, hair falling, and after a few seconds the new look shows. You can't be hurt while they work, and the view isn't touched.
+- **Villagers get haircuts**: once a villager's hair grows past the length they like (their style's length; long and neat for nobles; long for anyone who wears it tied), they walk to the nearest tailor, stand while it's trimmed, pay the tailor's cut price out of the purse at their hip into the tailor's, and go home. With an empty purse they don't go. The vain (flirty, extroverted, confident, sensitive) go as soon as it's past, slobs (relaxed, odd, playful, lazy) let it grow a long way first and seldom go. Guards and monks never grow theirs past their calling's length anyway.
+- **The tailor's basket**: what a tailor cuts off (yours in the chair, or a villager's) lies in their basket for a day. A tailor's **Rummage the Basket** button gives you a lock of the latest person's hair from it, for scrying. In the chair, **Burn the cut hair** (one coin) keeps yours out of it.
+- **Wigs**: a new Wig item, worn on the head, shows long curled hair instead of your own (it takes your hair colour). Buy one in the chair, at the cut's price if the sitting took six or more rows off (made from your own hair), else six coins more; or make one from five locks of hair and a string. Judges, lords and crowned heads wear one.
+- **Villagers' purses** (Andy: "why cant they all have one? worn like a bauble like us, so that pickpockets can see it too"): every grown villager and settlement folk now always carries a coin purse in their pockets, and it hangs at their hip where a player's belt purse hangs. It's gone from the hip once it's lifted or taken. A pickpocket's hand goes for it.
+- **People notice**: tidy-minded people (sensitive, anxious, crabby, introverted, grumpy, shy) think a little better of you on meeting if your hair was cut within the day, and a little worse if it's loose and long gone wild, and say so.
+- **Mourning and vows**: a widow or widower cuts their hair short when their partner is buried. Taking up the Monk class shaves your head and chin.
+- The Hair page notes that your tools work on others too.
+- Classes: `BarberChair`, `HairStyling`, `HairErrands`, `HairBasket` (new); `HairGrowth` (the chair's work waits until it's done; `cutOther`, `impression`, `mourn`, `vow`), `HairSalon` (burn, wig, done), `client.hair.SalonScreen`, `client.hair.HairScreen`, `client.hair.CombedScreen`, `NpcPockets` (purse always, `showPurse`, `take`, `pay`), `Pickpocket`; hooks in `Introductions.learn`, `Bearers`' mourners, `Monks.begin`, `McaCombMixin`. Art: `tools/gen_hair_art.py` (wig).
+- Left out or changed: mourning cuts are for villagers only. A monk's vow shaves once; the hair grows back. The baskets are kept in memory, so a restart empties them.
+- Built (full build passes); not played. The chair's model, the tailor's walk round it, the wig on MCA's model and the talk card with a player speaking haven't been seen in game.

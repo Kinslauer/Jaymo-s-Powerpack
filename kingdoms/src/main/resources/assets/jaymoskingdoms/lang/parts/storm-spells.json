@@ -1,0 +1,44 @@
+{
+  "spell.jaymoskingdoms.spark.name": "Spark",
+  "spell.jaymoskingdoms.spark.description": "A spark that jumps to {ricochet} more foe near it, dealing {damage} lightning spell damage to each. It may shock.",
+  "spell.jaymoskingdoms.lightning_bolt.name": "Lightning Bolt",
+  "spell.jaymoskingdoms.lightning_bolt.description": "A very fast bolt that jumps to {ricochet} more foes near it, dealing {damage} lightning spell damage to each. It may shock.",
+  "spell.jaymoskingdoms.chain_lightning.name": "Chain Lightning",
+  "spell.jaymoskingdoms.chain_lightning.description": "A bolt that chains through up to {ricochet} more foes, dealing {damage} lightning spell damage to each. It may shock.",
+  "spell.jaymoskingdoms.lightning_nova.name": "Lightning Nova",
+  "spell.jaymoskingdoms.lightning_nova.description": "Lightning bursts out round you, dealing {damage} lightning spell damage and knocking foes back. It always shocks: foes are stunned for 1.5 seconds, bosses are slowed instead.",
+  "spell.jaymoskingdoms.lightning_strike.name": "Lightning Strike",
+  "spell.jaymoskingdoms.lightning_strike.description": "Calls a bolt down from the sky onto your target, dealing {damage} lightning spell damage within {impact_range} blocks. It needs open sky over the target. It often shocks.",
+  "spell.jaymoskingdoms.thunderstorm.name": "Thunderstorm",
+  "spell.jaymoskingdoms.thunderstorm.description": "Calls a thunder cloud over your target for {cloud_duration} seconds. Every second it strikes up to 3 foes under it within {cloud_radius} blocks, dealing {damage} lightning spell damage. Under a storm it lasts longer and strikes more often.",
+  "spell.jaymoskingdoms.storm_elemental.name": "Storm Elemental",
+  "spell.jaymoskingdoms.storm_elemental.description": "Summons a Storm Elemental for {summon_duration} seconds. It follows you and throws Lightning Bolts at your foes, stronger with your lightning spell power.",
+
+  "skill.jaymoskingdoms.perk.chain_lightning": "Chain Lightning",
+  "skill.jaymoskingdoms.perk.chain_lightning.desc": "Staff or wand: a bolt that chains from foe to foe.",
+  "skill.jaymoskingdoms.perk.lightning_nova": "Lightning Nova",
+  "skill.jaymoskingdoms.perk.lightning_nova.desc": "Staff or wand: lightning bursts out round you, stunning what it hits.",
+  "skill.jaymoskingdoms.perk.lightning_strike": "Lightning Strike",
+  "skill.jaymoskingdoms.perk.lightning_strike.desc": "Staff or wand: call a bolt down from the sky onto your target. Needs open sky.",
+  "skill.jaymoskingdoms.perk.thunderstorm": "Thunderstorm",
+  "skill.jaymoskingdoms.perk.thunderstorm.desc": "Staff or wand: a thunder cloud that strikes the foes under it.",
+  "skill.jaymoskingdoms.perk.storm_elemental": "Storm Elemental",
+  "skill.jaymoskingdoms.perk.storm_elemental.desc": "Staff or wand: summon a storm elemental to fight for you.",
+
+  "item.jaymoskingdoms.wand_lightning": "Lightning Wand",
+  "item.jaymoskingdoms.wand_netherite_lightning": "Netherite Lightning Wand",
+  "item.jaymoskingdoms.staff_lightning": "Lightning Staff",
+  "item.jaymoskingdoms.staff_netherite_lightning": "Netherite Lightning Staff",
+
+  "effect.jaymoskingdoms.shocked": "Shocked",
+  "effect.jaymoskingdoms.shocked.description": "Takes 5% more lightning damage for each stage, up to 5. Each new shock adds a stage and starts the time again.",
+  "effect.jaymoskingdoms.shock_slow": "Shock Slowness",
+  "effect.jaymoskingdoms.shock_slow.description": "Slowed by a shock.",
+  "attribute.name.jaymoskingdoms.shock_chance": "Shock Chance",
+  "attribute.name.jaymoskingdoms.shock_chance.desc": "Added to the shock chance of every lightning spell hit. A shock adds a stage of Shocked and stuns for a moment (bosses and players are slowed instead).",
+
+  "entity.jaymoskingdoms.storm_cloud": "Thunder Cloud",
+  "entity.jaymoskingdoms.storm_elemental": "Storm Elemental",
+
+  "message.jaymoskingdoms.storm.no_sky": "No open sky over that."
+}

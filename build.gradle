@@ -119,6 +119,12 @@ def packMods = [
 	[dep: "maven.modrinth:ati-structures-vanilla-edition:3NkwZrUy", cf: [1158208, 8984306]],
 	// Moog's Paths (CC0): biome-styled roads, trails and bridges across the overworld, for carts and carriages
 	[dep: "maven.modrinth:mp-moogs-paths:irh19s8L", cf: [1546855, 9148952]],
+	// Country Roads (all rights reserved, by Profet; its licence lets packs ship the unchanged jar with credit and a link to
+	// curseforge.com/minecraft/mc-mods/country-roads): roads between villages that follow the land, with bridges, tunnels,
+	// signposts and wayside camps. 1.0.0-beta.9 for 26.3. Kingdoms makes it work in One Dimension worlds, shares the village
+	// spots with Moog's Paths so they never both leave one town (RoadPool), and turns off Lithium's chunk_access, whose
+	// getChunk rewrite its chunk-wait hook can't join.
+	[dep: "curse.maven:country-roads-1777943:9876420", cf: [1777943, 9876420]],
 	// Grindstone Sharper Tools and its library Collective (all rights reserved; modpacks allowed while the downloads
 	// stay on CurseForge/Modrinth): sneak+right-click a grindstone with a tool for sharpened hits
 	// (Collective 8.85: Seaworthy Boats needs it)

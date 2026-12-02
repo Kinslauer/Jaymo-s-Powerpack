@@ -1,0 +1,42 @@
+Jaymo's Kingdoms ports code and art from Celestial Ascent by lonitys
+(https://www.curseforge.com/minecraft/mc-mods/celestial-ascent), a NeoForge/Forge mod for Minecraft.
+
+Licence: Celestial Ascent's CurseForge page gives its licence as the GNU General Public License v3, and Jaymo's
+Kingdoms treats it as GNU GPL v3 (LICENSE, beside this file); Jaymo's Kingdoms' own Java code is GNU GPL v3 too. The
+mod's own gradle.properties and mods.toml say "All Rights Reserved", which is the Forge/NeoForge template's default
+value for that field, left unchanged. These ported files stay under the GNU GPL v3, and are used in Jaymo's Kingdoms
+only (not in Jaymo's Powers or Jaymo's Kitchen).
+
+Ported (from Celestial Ascent 1.1.0's sources and its 26.2 Forge build):
+
+Code, rewritten for Fabric and Minecraft 26.3:
+- boss/CelestialBoss (stages at 66% and 33% health, attacks by stage, player scaling of health, loot shared out by
+  damage dealt, keeping to its altar) -> com.jaymoskingdoms.bosses.StagedBoss
+- boss/BossAttack -> com.jaymoskingdoms.bosses.BossAttack
+- boss/BossChaseGoal -> com.jaymoskingdoms.bosses.BossChaseGoal
+- boss/BossStagePayload -> com.jaymoskingdoms.bosses.BossStages
+- titans/StormTitan and titans/TitanBoss (its moves: called lightning, wind gust, thunder clap, storm dash, the tempest
+  ring and the sky's strikes) -> com.jaymoskingdoms.titans.StormTitan
+- titans/AltarBlock (the sigil rite) -> com.jaymoskingdoms.titans.StormAltarBlock
+- titans/Titans, titans/SigilItem (the storm sigil, core, titan shard, altar) -> com.jaymoskingdoms.titans.Titans
+- client/BossBarOverlay (the staged bar: notches, a trail of health lost, three stage gems, the stage name; the stage
+  banner), drawn in Jaymo's Kingdoms' own HUD look -> com.jaymoskingdoms.client.bosses.StagedBossBars
+- client/BossRenderer and client/StageBones (stage skins, glow masks, stage bones growing in, growth per stage)
+  -> com.jaymoskingdoms.client.bosses.StagedBossRenderer
+
+Art, as it is (renamed where shown):
+- assets/jaymoskingdoms/geckolib/models/entity/storm_titan.geo.json
+- assets/jaymoskingdoms/geckolib/animations/entity/storm_titan.animation.json
+- assets/jaymoskingdoms/textures/entity/storm_titan.png, storm_titan_stage2.png, storm_titan_stage3.png,
+  storm_titan_glowmask.png, storm_titan_stage2_glowmask.png, storm_titan_stage3_glowmask.png
+- assets/jaymoskingdoms/textures/item/storm_sigil.png, titan_shard.png, storm_titan_core.png (storm_core.png)
+- assets/jaymoskingdoms/textures/block/storm_altar_base.png, storm_altar_pillar.png, storm_altar_dish.png,
+  storm_altar_inner.png, storm_altar_crystal.png, storm_altar_copper.png
+- assets/jaymoskingdoms/models/block/storm_altar.json (the altar's whole model, texture names moved to our namespace)
+- data/jaymoskingdoms/structure/storm_shrine/shrine.nbt (shrines/storm_shrine.nbt, its altar renamed;
+  kingdoms/tools/storm_shrine_port.py)
+- the shrine's placement (worldgen/structure, template_pool and structure_set storm_shrine), on fewer biomes
+- the lang lines for the Storm Titan, its stages (Gathering Storm, Tempest), the stage banner and the tempest hint
+
+The model, animations and stage skins were made by Celestial Ascent's own generator scripts; copies of the ones for
+the Storm Titan are kept in kingdoms/art/storm_titan/ as the model's source.

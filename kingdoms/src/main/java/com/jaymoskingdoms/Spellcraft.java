@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.storm.StormShock;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -697,7 +698,12 @@ public final class Spellcraft {
 				target.syncVelocity = true;
 			}
 			case "lightning" -> {
-				target.hurtServer(level, level.damageSources().indirectMagic(player, player), LIGHTNING_DAMAGE);
+				// a Stormborn takes no lightning spell; a shocked body takes more, and may be shocked again (storm.StormShock)
+				if (StormShock.lightningProof(target)) {
+					return;
+				}
+				target.hurtServer(level, level.damageSources().indirectMagic(player, player), LIGHTNING_DAMAGE * StormShock.bonus(target));
+				StormShock.roll(target, player, bolt ? StormShock.BOLT_SHOCK : StormShock.IMBUE_SHOCK);
 				target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, LIGHTNING_BLIND, 0), player);
 				LightningBolt flash = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
 				if (flash != null) {
@@ -707,13 +713,16 @@ public final class Spellcraft {
 				}
 				int chained = 0;
 				for (LivingEntity other : level.getEntitiesOfClass(LivingEntity.class, target.getBoundingBox().inflate(LIGHTNING_RANGE),
-					e -> e != target && e != player && e.isAlive() && !(e instanceof ServerPlayer))) {
-					other.hurtServer(level, level.damageSources().indirectMagic(player, player), LIGHTNING_DAMAGE);
+					e -> e != target && e != player && e.isAlive() && !(e instanceof ServerPlayer) && !StormShock.lightningProof(e))) {
+					other.hurtServer(level, level.damageSources().indirectMagic(player, player), LIGHTNING_DAMAGE * StormShock.bonus(other));
+					StormShock.roll(other, player, StormShock.CHAIN_SHOCK);
 					level.sendParticles(Fx.CRACKLE, other.getX(), other.getY(0.6), other.getZ(), 10, 0.2, 0.3, 0.2, 0.2);
 					if (++chained >= LIGHTNING_CHAIN) {
 						break;
 					}
 				}
+				// Forked Spark: now and then it jumps on to one more foe
+				StormShock.forkedSpark(level, player, target);
 			}
 			case "ice" -> {
 				// (0.7.60) frozen through (long enough to take the cold's own damage), and a bite of it now

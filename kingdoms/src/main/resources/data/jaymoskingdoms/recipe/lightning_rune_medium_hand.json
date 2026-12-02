@@ -1,0 +1,19 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "runes"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "#runes:rune_crafting/base/stone",
+    "#jaymoskingdoms:rune_crafting/reagent/lightning_medium"
+  ],
+  "result": {
+    "count": 4,
+    "id": "runes:lightning_stone"
+  }
+}

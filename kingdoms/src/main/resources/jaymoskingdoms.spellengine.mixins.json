@@ -3,6 +3,6 @@
 	"package": "com.jaymoskingdoms.mixin.spellengine",
 	"plugin": "com.jaymoskingdoms.mixin.spellengine.SpellEngineMixinPlugin",
 	"compatibilityLevel": "JAVA_25",
-	"mixins": ["SpellAssignmentsMixin", "SpellContainerSourceMixin"],
+	"mixins": ["SpellAssignmentsMixin", "SpellContainerSourceMixin", "StormSpellImpactsMixin", "StormSpellProjectileMixin"],
 	"injectors": { "defaultRequire": 1 }
 }
