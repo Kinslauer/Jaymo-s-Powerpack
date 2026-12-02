@@ -345,6 +345,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		AskHails.register();
 		TaleBookShot.register();
 		WakeShot.register();
+		ErrandShots.register();
 		IllagerTalkScreen.register();
 		GameScreen.register();
 		RecallScreen.register();

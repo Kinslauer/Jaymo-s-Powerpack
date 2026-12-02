@@ -165,6 +165,8 @@ final class ErrandScenes {
 		final Vec3 to;
 		final long until;
 		final Consumer<Walk> there;
+		/** Coming to the player (wherever they are), not leading them somewhere. */
+		boolean coming;
 
 		Walk(ServerPlayer player, Mob mob, Vec3 to, long until, Consumer<Walk> there) {
 			this.player = player;
@@ -221,8 +223,15 @@ final class ErrandScenes {
 
 	/** {@code player} has just taken {@code q} from {@code giver}. */
 	static void accepted(ServerLevel level, ServerPlayer player, LivingEntity giver, Quest q) {
-		if (q.royal() && q.kind() != Quest.REGICIDE) {
+		if (q.kind() == Quest.RACE) {
+			// (a crowd at the start, the flag, a rival rider: ErrandsAfield)
+			ErrandsAfield.raceStart(level, player, giver, q);
+		} else if (q.royal() && q.kind() != Quest.REGICIDE) {
 			court(level, player, giver, q);
+		} else if (q.kind() == Quest.HUNT || q.kind() == Quest.SURVIVE) {
+			ErrandsAfield.witness(level, player, giver, q);
+		} else if (q.kind() == Quest.RESCUE) {
+			ErrandsAfield.emptyCot(level, player, giver);
 		} else if (q.kind() == Quest.SLAY && giver instanceof Mob mob) {
 			showDamage(level, player, mob);
 		} else if (q.kind() == Quest.GRUDGE) {
@@ -243,7 +252,7 @@ final class ErrandScenes {
 
 	/** {@code q} handed in to {@code giver} (paid already): what they do with it. */
 	static void handedIn(ServerLevel level, ServerPlayer player, LivingEntity giver, Quest q) {
-		if (q.royal() && (q.kind() == Quest.CHAMPION || q.kind() == Quest.CHIEF)) {
+		if (q.kind() == Quest.WARBAND || q.royal() && (q.kind() == Quest.CHAMPION || q.kind() == Quest.CHIEF)) {
 			cheer(level, player, giver, q);
 		}
 		if (!(giver instanceof Mob mob)) {
@@ -811,7 +820,14 @@ final class ErrandScenes {
 			if (!king.isAlive() || player.isRemoved()) {
 				return;
 			}
-			if (!DeedTitles.has(player, DeedTitles.Deed.CHAMPION)) {
+			if (q.kind() == Quest.WARBAND) {
+				// (back from the sack: a feast at the warlord's side)
+				Speech.tell(level, king, player, Component.translatable("errand.jaymoskingdoms.court.feast." + level.getRandom().nextInt(LINES), player.getName()), Speech.GOLD);
+				player.addEffect(new MobEffectInstance(MobEffects.SATURATION, 20 * 6, 0));
+				give(player, new ItemStack(Items.COOKED_BEEF, 4));
+				give(player, new ItemStack(Items.BREAD, 2));
+				level.playSound(null, player.blockPosition(), SoundEvents.GENERIC_DRINK.value(), SoundSource.PLAYERS, 0.7F, 1.0F);
+			} else if (!DeedTitles.has(player, DeedTitles.Deed.CHAMPION)) {
 				Speech.say(level, king, Component.translatable("errand.jaymoskingdoms.court.title", player.getName(), DeedTitles.title(DeedTitles.Deed.CHAMPION)),
 					Speech.GOLD, COURT_RANGE + 6.0);
 				DeedTitles.add(player, DeedTitles.Deed.CHAMPION, 1);
@@ -1147,6 +1163,17 @@ final class ErrandScenes {
 					it.remove();
 					continue;
 				}
+				if (w.coming) {
+					if (w.mob.distanceTo(w.player) <= 2.5) {
+						it.remove();
+						stop(w.mob);
+						w.mob.getLookControl().setLookAt(w.player, 30.0F, 30.0F);
+						w.there.accept(w);
+					} else {
+						walkTo(w.mob, w.player.position(), 0.6F);
+					}
+					continue;
+				}
 				boolean arrived = w.mob.position().distanceTo(w.to) <= 2.2;
 				double behind = w.player.distanceTo(w.mob);
 				if (arrived && behind <= SHOW_NEAR) {
@@ -1195,6 +1222,17 @@ final class ErrandScenes {
 		WALKS.removeIf(w -> w.mob == mob);
 		WALKS.add(new Walk(player, mob, to, until, there));
 		walkTo(mob, to, 0.55F);
+	}
+
+	/** {@code mob} leads {@code player} to {@code to}; once both are there (before {@code until}), {@code there} runs. */
+	static void walkThere(ServerPlayer player, Mob mob, Vec3 to, long until, Runnable there) {
+		walk(player, mob, to, until, w -> there.run());
+	}
+
+	/** {@code mob} comes over to {@code player}, wherever they are; once there (before {@code until}), {@code there} runs. */
+	static void comeTo(ServerPlayer player, Mob mob, long until, Runnable there) {
+		walk(player, mob, player.position(), until, w -> there.run());
+		WALKS.getLast().coming = true;
 	}
 
 	private static void walkTo(Mob mob, Vec3 to, float speed) {

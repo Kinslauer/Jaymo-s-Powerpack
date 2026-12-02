@@ -664,6 +664,8 @@ final class Navies {
 				Quests.sync(player, true);
 				player.sendSystemMessage(Component.translatable("quest.jaymoskingdoms.escort.sailing", ship.crew == null ? "" : ship.crew.name, to.name())
 					.withStyle(ChatFormatting.YELLOW));
+				// (she casts off, seen from the pier; her captain greets you aboard: ErrandsAfield)
+				ErrandsAfield.castOff(level, player, ship, h.pier());
 			}
 		}
 	}
