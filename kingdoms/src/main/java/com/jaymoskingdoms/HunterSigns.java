@@ -60,16 +60,24 @@ import net.minecraft.world.phys.Vec3;
  * learned and made only by a Hunter who holds Mage or Warlock as their other class, first or second ({@link #open}).
  * Without it the tree shows the signs locked ({@link #learnable}) and a sign key, or a try at learning one, is refused with
  * a line on the action bar that points to the class page ({@link #refuse}). The roll tricks that are signs (the glyph and
- * the ring of flame, {@link HunterRolls}) obey the same rule. How strong a sign is grows with the Hunter's adrenaline and a
- * silver blade drawn ({@link HunterWays#signStrength}).
+ * the ring of flame, {@link HunterRolls}) obey the same rule. How strong a sign is grows with the Hunter's adrenaline, a
+ * silver blade drawn and the body's mutations ({@link HunterWays#signStrength}).
+ * <p>
+ * Each sign has a strong form, made by holding its key, and pick-one upgrades on the tree ({@link HunterStrongSigns}, RPG
+ * classes patch 2); both are sign work too ({@link #SIGN_WORK}). The upgrades change the plain signs here as well, through
+ * {@link HunterStrongSigns}' helpers, and the glyph stones set in the hunter's sword and armour strengthen one side of each
+ * ({@link GlyphStones}). A sign made tells the lodges ({@link HunterLodges#signed}).
  */
 public final class HunterSigns {
 	public static final String SHOVE = "hunter_shove", FLAME = "hunter_flame", WARD = "hunter_ward", GLYPH = "hunter_glyph",
 		CHARM = "hunter_charm";
 	/** The tree perk behind each sign, in key order. */
 	public static final List<String> SIGNS = List.of(SHOVE, FLAME, WARD, GLYPH, CHARM);
-	/** Every tree perk that is sign work: the five signs and the two roll tricks made with signs. */
-	static final java.util.Set<String> SIGN_WORK = java.util.Set.of(SHOVE, FLAME, WARD, GLYPH, CHARM, HunterRolls.GLYPH, HunterRolls.FLAME);
+	/**
+	 * Every tree perk that is sign work: the five signs, the two roll tricks made with signs, and the signs' strong forms and
+	 * upgrades ({@link HunterStrongSigns#PERKS}). All of it wants a master of magic's class ({@link #open}).
+	 */
+	static final java.util.Set<String> SIGN_WORK = signWork();
 	/** Why the tree won't take a rank of sign work without a master of magic's class (a translation key). */
 	public static final String BLOCKED = "gui.jaymoskingdoms.classtree.blocked.signs";
 	/** The action-bar line for a sign refused for want of Mage or Warlock (a hint card: H opens the class page). */
@@ -132,6 +140,12 @@ public final class HunterSigns {
 	}
 
 	private HunterSigns() {
+	}
+
+	private static java.util.Set<String> signWork() {
+		java.util.Set<String> work = new java.util.HashSet<>(List.of(SHOVE, FLAME, WARD, GLYPH, CHARM, HunterRolls.GLYPH, HunterRolls.FLAME));
+		work.addAll(HunterStrongSigns.PERKS);
+		return java.util.Set.copyOf(work);
 	}
 
 	static void register() {
@@ -201,27 +215,7 @@ public final class HunterSigns {
 
 	/** The sign key {@code which} was pressed: the server checks it is theirs, ready and affordable, then makes it. */
 	private static void make(ServerPlayer player, int which) {
-		if (which < 0 || which >= SIGNS.size() || !player.isAlive() || player.isSpectator() || Downed.isDowned(player)
-			|| HeldFast.locked(player) || !(player.level() instanceof ServerLevel level)) {
-			return;
-		}
-		if (!knows(player, which)) {
-			if (learned(player, which)) {
-				// (Andy's ruling) the rank is there, but no master of magic's class to make it with
-				refuse(player);
-			}
-			return;
-		}
-		long now = level.getGameTime();
-		long[] ready = READY.computeIfAbsent(player.getUUID(), id -> new long[SIGNS.size()]);
-		if (ready[which] > now) {
-			if (ready[which] - now > 10) {
-				level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.PLAYERS, 0.3F, 0.6F);
-			}
-			return;
-		}
-		if (!player.isCreative() && player.getFoodData().getFoodLevel() < MIN_FOOD) {
-			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.hunter.winded"));
+		if (!able(player, which) || !(player.level() instanceof ServerLevel level)) {
 			return;
 		}
 		boolean made = switch (which) {
@@ -231,16 +225,77 @@ public final class HunterSigns {
 			case 3 -> glyph(player, level);
 			default -> charm(player, level);
 		};
-		if (!made) {
+		if (made) {
+			spent(player, which, 1.0F, 1.0F);
+		}
+	}
+
+	/**
+	 * Whether {@code player} may make sign {@code which} now (its plain or its strong form): able to move, the sign theirs
+	 * (refused on the action bar for want of a master of magic's class), its wait over, and a belly not empty.
+	 */
+	static boolean able(ServerPlayer player, int which) {
+		if (which < 0 || which >= SIGNS.size() || !player.isAlive() || player.isSpectator() || Downed.isDowned(player)
+			|| HeldFast.locked(player) || !(player.level() instanceof ServerLevel level)) {
+			return false;
+		}
+		if (!knows(player, which)) {
+			if (learned(player, which)) {
+				// (Andy's ruling) the rank is there, but no master of magic's class to make it with
+				refuse(player);
+			}
+			return false;
+		}
+		long now = level.getGameTime();
+		long[] ready = READY.computeIfAbsent(player.getUUID(), id -> new long[SIGNS.size()]);
+		if (ready[which] > now) {
+			if (ready[which] - now > 10) {
+				level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.PLAYERS, 0.3F, 0.6F);
+			}
+			return false;
+		}
+		if (!player.isCreative() && player.getFoodData().getFoodLevel() < MIN_FOOD) {
+			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.hunter.winded"));
+			return false;
+		}
+		return true;
+	}
+
+	/**
+	 * Sign {@code which} was made: its wait ({@code waitShare} of {@link #COOLDOWN}), its wind ({@code windShare} of
+	 * {@link #WIND}), Ranger experience, and the lodges' ways ({@link HunterLodges#signed}).
+	 */
+	static void spent(ServerPlayer player, int which, float waitShare, float windShare) {
+		waitFor(player, which, Math.round(COOLDOWN[which] * waitShare));
+		if (windShare > 0.0F) {
+			player.causeFoodExhaustion(WIND[which] * windShare);
+		}
+		ClassTrees.giveEvery(player, PlayerClass.RANGER, XP, SIGNS.get(which), XP_EVERY);
+		HunterLodges.signed(player, which);
+	}
+
+	/** Sign {@code which} can't be made again by {@code player} for {@code ticks} from now. */
+	static void waitFor(ServerPlayer player, int which, long ticks) {
+		long[] ready = READY.computeIfAbsent(player.getUUID(), id -> new long[SIGNS.size()]);
+		ready[which] = player.level().getGameTime() + ticks;
+	}
+
+	/** Every sign of {@code player}'s but {@code made} has what is left of its wait cut to {@code keep} of it. */
+	static void cutWaits(ServerPlayer player, int made, float keep) {
+		long[] ready = READY.get(player.getUUID());
+		if (ready == null) {
 			return;
 		}
-		ready[which] = now + COOLDOWN[which];
-		player.causeFoodExhaustion(WIND[which]);
-		ClassTrees.giveEvery(player, PlayerClass.RANGER, XP, SIGNS.get(which), XP_EVERY);
+		long now = player.level().getGameTime();
+		for (int i = 0; i < ready.length; i++) {
+			if (i != made && ready[i] > now) {
+				ready[i] = now + Math.round((ready[i] - now) * keep);
+			}
+		}
 	}
 
 	/** The foes in the cone in front of {@code player}: within {@code range}, inside {@code cos} of the look, in sight. */
-	private static List<LivingEntity> cone(ServerPlayer player, ServerLevel level, double range, double cos) {
+	static List<LivingEntity> cone(ServerPlayer player, ServerLevel level, double range, double cos) {
 		Vec3 eye = player.getEyePosition(), look = player.getLookAngle();
 		List<LivingEntity> out = new ArrayList<>();
 		for (LivingEntity e : CombatArts.foes(level, player, player.getBoundingBox().inflate(range))) {
@@ -252,7 +307,7 @@ public final class HunterSigns {
 		return out;
 	}
 
-	private static boolean heavy(LivingEntity e) {
+	static boolean heavy(LivingEntity e) {
 		return BossBars.boss(e) || e.getMaxHealth() >= HEAVY_HEALTH;
 	}
 
@@ -264,13 +319,15 @@ public final class HunterSigns {
 		Vec3 flat = look.multiply(1.0, 0.0, 1.0);
 		flat = flat.lengthSqr() < 1.0E-4 ? new Vec3(0.0, 0.0, 1.0) : flat.normalize();
 		float strength = HunterWays.signStrength(player);
-		for (LivingEntity e : cone(player, level, SHOVE_RANGE, SHOVE_COS)) {
-			float share = (heavy(e) ? SHOVE_HEAVY : MonsterKinds.is(e, MonsterKinds.BRUTES) ? SHOVE_BRUTE : 1.0F) * strength;
-			e.push(flat.x * SHOVE_PUSH * share, SHOVE_LIFT * share, flat.z * SHOVE_PUSH * share);
-			e.syncVelocity = true;
+		// (a shove glyph stone) a wider shove: further, and a broader cone
+		float wider = HunterStrongSigns.wider(player);
+		double range = SHOVE_RANGE * wider, cos = Math.max(0.3, SHOVE_COS - (wider - 1.0F) * 0.5);
+		for (LivingEntity e : cone(player, level, range, cos)) {
+			push(e, flat, strength);
+			HunterStrongSigns.shoved(player, level, e);
 		}
 		Vec3 from = player.getEyePosition().add(look.scale(0.8)).subtract(0.0, 0.3, 0.0);
-		Fx.wave(level, from, look, SHOVE_RANGE, 2.0F, COLOUR[0], 12);
+		Fx.wave(level, from, look, range, 2.0F * wider, COLOUR[0], 12);
 		for (int i = 1; i <= 4; i++) {
 			Vec3 p = player.getEyePosition().add(look.scale(i));
 			level.sendParticles(ParticleTypes.GUST, p.x, p.y, p.z, 1, 0.2 * i, 0.2 * i, 0.2 * i, 0.0);
@@ -280,14 +337,22 @@ public final class HunterSigns {
 		return true;
 	}
 
+	/** A shove's push on {@code e} along {@code flat} (a level unit): brutes go half as far, the heavy barely stir. */
+	static void push(LivingEntity e, Vec3 flat, float strength) {
+		float share = (heavy(e) ? SHOVE_HEAVY : MonsterKinds.is(e, MonsterKinds.BRUTES) ? SHOVE_BRUTE : 1.0F) * strength;
+		e.push(flat.x * SHOVE_PUSH * share, SHOVE_LIFT * share, flat.z * SHOVE_PUSH * share);
+		e.syncVelocity = true;
+	}
+
 	/** Flame: a short cone of fire, in the embers' colour; it never lights the ground. */
 	private static boolean flame(ServerPlayer player, ServerLevel level) {
 		Vec3 look = player.getLookAngle();
 		float strength = HunterWays.signStrength(player);
-		for (LivingEntity e : cone(player, level, FLAME_RANGE, FLAME_COS)) {
-			e.hurtServer(level, level.damageSources().indirectMagic(player, player), FLAME_DAMAGE * strength);
-			e.igniteForSeconds(FLAME_BURN * strength);
+		List<LivingEntity> hit = cone(player, level, FLAME_RANGE, FLAME_COS);
+		for (LivingEntity e : hit) {
+			HunterStrongSigns.burn(player, level, e, FLAME_DAMAGE * strength, FLAME_BURN * strength);
 		}
+		HunterStrongSigns.leap(player, level, hit, FLAME_DAMAGE * strength);
 		Vec3 from = player.getEyePosition().add(look.scale(0.7)).subtract(0.0, 0.3, 0.0);
 		Fx.wave(level, from, look, FLAME_RANGE, 1.6F, COLOUR[1], 10);
 		for (int i = 1; i <= 4; i++) {
@@ -301,7 +366,9 @@ public final class HunterSigns {
 
 	/** Ward: the same absorption the wards of the staff and the scroll give, a smaller measure of it, on the hunter alone. */
 	private static boolean ward(ServerPlayer player, ServerLevel level) {
-		player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, Math.round(WARD_TICKS * HunterWays.signStrength(player)), WARD_AMP));
+		int ticks = Math.round(WARD_TICKS * HunterWays.signStrength(player));
+		player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, ticks, WARD_AMP));
+		HunterStrongSigns.warded(player, false, ticks);
 		Vec3 feet = player.position();
 		Fx.ring(level, feet.add(0.0, 0.1, 0.0), 2.0F, COLOUR[2]);
 		Fx.sigil(level, feet.add(0.0, 0.05, 0.0), 1.5F, COLOUR[2], 40);
@@ -331,7 +398,9 @@ public final class HunterSigns {
 		if (mine.size() >= GLYPH_MOST) {
 			GLYPHS.remove(mine.getFirst());
 		}
-		GLYPHS.add(new Laid(level, player.getUUID(), at, level.getGameTime() + GLYPH_TICKS, size, HunterWays.signStrength(player)));
+		// (the upgrade and a glyph stone) a glyph that holds longer
+		GLYPHS.add(new Laid(level, player.getUUID(), at, level.getGameTime() + GLYPH_TICKS, size,
+			HunterWays.signStrength(player) * HunterStrongSigns.glyphTime(player)));
 		Fx.sigil(level, at.add(0.0, 0.05, 0.0), (float) GLYPH_TRIGGER * size, COLOUR[3], 40);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 0.6F, 1.5F);
 	}
@@ -361,11 +430,23 @@ public final class HunterSigns {
 			level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.AMETHYST_BLOCK_HIT, SoundSource.PLAYERS, 0.6F, 0.7F);
 			return true;
 		}
-		calm(mob, level.getGameTime() + Math.round(CALM_TICKS * HunterWays.signStrength(player)));
+		long until = level.getGameTime() + Math.round(CALM_TICKS * HunterWays.signStrength(player) * HunterStrongSigns.charmTime(player));
+		calm(mob, until);
+		calmed(level, mob);
+		// (the upgrade) the charm spreads to one more near the first
+		Mob next = HunterStrongSigns.spread(player, level, mob, HunterSigns::calmable);
+		if (next != null) {
+			calm(next, until);
+			calmed(level, next);
+		}
+		return true;
+	}
+
+	/** The look and sound of a calm taking {@code mob}. */
+	private static void calmed(ServerLevel level, Mob mob) {
 		Fx.sigil(level, mob.position().add(0.0, 0.05, 0.0), 1.0F, COLOUR[4], 30);
 		level.sendParticles(Fx.mote(COLOUR[4], 1.0F), mob.getX(), mob.getY(0.8), mob.getZ(), 8, 0.3, 0.3, 0.3, 0.01);
 		level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.9F, 1.0F);
-		return true;
 	}
 
 	/** {@code mob} forgets its quarrel and leaves off until game time {@code until}. */

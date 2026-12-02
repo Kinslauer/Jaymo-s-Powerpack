@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "jaymoskingdoms:glyph_stone_glyph",
+    "jaymoskingdoms:glyph_stone_glyph"
+  ],
+  "result": {
+    "id": "jaymoskingdoms:deep_glyph_stone_glyph"
+  }
+}

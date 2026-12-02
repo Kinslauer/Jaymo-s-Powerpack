@@ -2,7 +2,9 @@ package com.jaymospowers.jewellery.sockets;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.baubles.BaubleItem;
+import com.jaymospowers.jewellery.Cut;
 import com.jaymospowers.jewellery.CutGem;
+import com.jaymospowers.jewellery.CutGemItem;
 import com.jaymospowers.jewellery.Gems;
 import com.jaymospowers.tinkering.TinkerTool;
 import com.jaymospowers.tinkering.ToolPartItem;
@@ -14,9 +16,13 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BiFunction;
+import java.util.function.Function;
+import java.util.function.ToIntFunction;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -27,6 +33,11 @@ import org.jspecify.annotations.Nullable;
 /**
  * (0.20.7) Gem sockets in forged weapons and armour (docs/Sockets-Plan.md). The forging grade sets how many sockets a
  * piece has; each cut gem set in one adds its own bonus, baked into the item's modifiers by {@link Grades#bake}.
+ * <p>
+ * Other mods may add stones of their own making that sit in the same sockets ({@link #STONES}: Kingdoms' glyph stones, each
+ * carrying one of a hunter's signs rather than a bonus of its own), and pieces that are not forged but have sockets all the
+ * same ({@link #SOCKETED}: Kingdoms' lodge armour). A stone of theirs is kept as a {@link CutGem} whose gem is the stone's
+ * own id, so it is saved, socketed, pulled and shattered exactly as a gem is; it adds no attribute here, its maker reads it.
  */
 public final class Sockets {
 	/** Sockets per forging grade. */
@@ -47,6 +58,17 @@ public final class Sockets {
 		GRADE_SOCKETS.put(Grade.LEGENDARY, 2);
 	}
 
+	/**
+	 * Stones of another mod's making that a socket takes as it takes a cut gem: given the stone (in the off hand) and the piece,
+	 * the id to keep for it, or null when it is not one of theirs or does not go in that piece. The id is saved as the kept
+	 * {@link CutGem}'s gem, so it must never clash with a {@link Gems} id (namespace it).
+	 */
+	public static final List<BiFunction<ItemStack, ItemStack, @Nullable String>> STONES = new ArrayList<>();
+	/** Back from a kept stone's id to its item (pulled out with tongs, named on a tooltip), or EMPTY when it is not theirs. */
+	public static final List<Function<String, ItemStack>> STONE_ITEMS = new ArrayList<>();
+	/** Pieces that are not forged but have sockets all the same: how many, or a number below 0 when the piece is not theirs. */
+	public static final List<ToIntFunction<ItemStack>> SOCKETED = new ArrayList<>();
+
 	/** (0.20.7) The cut gems set in a forged weapon or armour piece, in socket order. Saved id: never rename. */
 	public static DataComponentType<List<CutGem>> SOCKETS;
 
@@ -61,17 +83,73 @@ public final class Sockets {
 		SocketAnvil.register();
 	}
 
-	/** Forged melee weapons and armour that are not Tinkering tools, jewellery or heads. */
+	/** Forged melee weapons and armour that are not Tinkering tools, jewellery or heads, and the pieces {@link #SOCKETED} names. */
 	public static boolean socketable(ItemStack stack) {
-		return !stack.isEmpty() && stack.getMaxStackSize() == 1 && stack.has(Smithing.GRADE)
+		return !stack.isEmpty() && stack.getMaxStackSize() == 1 && (stack.has(Smithing.GRADE) || unforged(stack) >= 0)
 			&& !(stack.getItem() instanceof TinkerTool) && !(stack.getItem() instanceof BaubleItem)
 			&& !(stack.getItem() instanceof WeaponPartItem) && !(stack.getItem() instanceof ToolPartItem)
 			&& Grades.gearSlot(stack) != null;
 	}
 
 	public static int count(ItemStack stack) {
+		if (!socketable(stack)) {
+			return 0;
+		}
 		Grade grade = Grades.of(stack);
-		return socketable(stack) && grade != null ? GRADE_SOCKETS.get(grade) : 0;
+		return grade != null ? GRADE_SOCKETS.get(grade) : Math.max(0, unforged(stack));
+	}
+
+	/** The sockets {@link #SOCKETED} gives an unforged {@code stack}, or -1 when no hook knows it. */
+	private static int unforged(ItemStack stack) {
+		for (ToIntFunction<ItemStack> hook : SOCKETED) {
+			int n = hook.applyAsInt(stack);
+			if (n >= 0) {
+				return n;
+			}
+		}
+		return -1;
+	}
+
+	/** Another mod's stone ({@link #STONES}) as it would be kept in {@code piece}, or null when {@code stone} isn't one or doesn't go there. */
+	public static @Nullable CutGem stone(ItemStack stone, ItemStack piece) {
+		if (stone.isEmpty()) {
+			return null;
+		}
+		for (BiFunction<ItemStack, ItemStack, @Nullable String> hook : STONES) {
+			String id = hook.apply(stone, piece);
+			if (id != null) {
+				return new CutGem(id, Cut.TABLE.id, Grade.WELL.id, 0);
+			}
+		}
+		return null;
+	}
+
+	/** The item for a kept gem or stone (a gem's cut gem, another mod's stone), or EMPTY for one nobody knows. */
+	public static ItemStack item(CutGem gem) {
+		if (gem.gemType() != null) {
+			return CutGemItem.of(gem);
+		}
+		for (Function<String, ItemStack> hook : STONE_ITEMS) {
+			ItemStack stack = hook.apply(gem.gem());
+			if (!stack.isEmpty()) {
+				return stack;
+			}
+		}
+		return ItemStack.EMPTY;
+	}
+
+	/** Whether a kept {@code gem} is a cut gem or a stone some mod knows (and so may be set). */
+	public static boolean known(CutGem gem) {
+		return gem.gemType() != null || !item(gem).isEmpty();
+	}
+
+	/** What a kept stone of another mod's is called (its item's name), or null for a cut gem or one nobody knows. */
+	public static @Nullable Component stoneName(CutGem gem) {
+		if (gem.gemType() != null) {
+			return null;
+		}
+		ItemStack stack = item(gem);
+		return stack.isEmpty() ? null : stack.getHoverName();
 	}
 
 	public static List<CutGem> gems(ItemStack stack) {
