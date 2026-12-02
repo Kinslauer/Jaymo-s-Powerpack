@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-01 23:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-02 00:58). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,11 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2552 Roads out of towns generate again in One Dimension worlds (Kingdoms, 2026-12-02)
+- [ ] #2535 Villagers' blood moves (Powers, Kingdoms, 2026-12-02)
+- [ ] #2551 Anyone's grapple takes players (Powers, 2026-12-01)
+- [ ] #2549 Structures mod: every structure placed for a reason (Kingdoms, 2026-12-01)
+- [ ] #2548 Combat mode off by default; the social lock: a small dot out of combat mode (Powers, Kingdoms, 2026-12-01)
 - [ ] #2547 Lasers take off limbs (frost beams need a second's focus); ki blasts are explosives; execution films find a clear angle (Powers, Kingdoms, 2026-12-01)
 - [ ] #2546 First person: raised arms no longer show as two flat brown blocks (Powers, 2026-12-01)
 - [ ] #2545 Halcyon twice the size with real fins; Slow Falling only inside the Cloud Sea (Powers, Kingdoms, 2026-12-01)
@@ -28,6 +33,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2543 Distant Horizons draws the Overworld, not the Aether overhead (Powers, 2026-12-01)
 - [ ] #2542 dinosaur ragdolls (Powers, Kitchen, 2026-12-01)
 - [ ] #2541 dinosaurs leave bodies and eat their kills (Powers, Kitchen, 2026-12-01)
+- [ ] #2540 grapple reworked - reaching hands, ragdoll holds, jab, punch, slam, throw (Powers, Kingdoms, Kitchen, 2026-12-01)
 - [ ] #2539 no dash while zoomed (Powers, 2026-12-01)
 - [ ] #2538 endermen drawn whole again (Powers, 2026-12-01)
 - [ ] #2537 emergency priorities - danger first, family first, guards by temper (Kingdoms, 2026-12-01)
@@ -75,13 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2490 Hunter's Road 11: a deep necrotic wake is slower (Powers, Kingdoms, 2026-12-01)
 - [ ] #2489 Black Panther k3 - The orc rage form (Kingdoms, 2026-12-01)
 - [ ] #2488 Body menu opens on things too (corpses from Jaymo's Kitchen) (Powers, Kitchen, 2026-12-01)
-- [ ] #2487 Black Panther p4 - Symbiote hunger and the containment canister (Powers, Kingdoms, 2026-12-01)
-- [ ] #2486 Black Panther r3 - Helm senses and the hex guard (Powers, 2026-12-01)
-- [ ] #2485 Everyone's toolbelt: two slots, bare hands, and into combat mode (Powers, Kingdoms, 2026-12-01)
-- [ ] #2484 Hunter's Road 5 models: trolls, burrow-imps, the frost giant and the frost anchor (Kingdoms, Kitchen, 2026-12-01)
-- [ ] #2483 Black Panther k2 - Warlocks pact with demons (Kingdoms, 2026-12-01)
-- [ ] #2482 A dead villager's made arm, scouter or wooden limb can be taken off its body (Kingdoms, Kitchen, 2026-12-01)
-- …and 889 older ones.
+- …and 895 older ones.
 
 ## Health
 
