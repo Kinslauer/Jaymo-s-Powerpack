@@ -52,9 +52,17 @@ public final class ClientRagdolls {
 		/** Seen keeling over, and how long it's still drawn settling onto its side since it went down. */
 		boolean keeled;
 		int keelRest;
+		/** Its entity (for which side it lies on when neither is clearly up, see RagdollRig#tie). */
+		final int id;
+		/**
+		 * (Andy 2026-12-01: "sheep bodies should roll on the opposite axis") Times its corpse has been rolled over (-1 not seen
+		 * yet), and a roll being drawn: ticks into it (-1 none) and the side that was up when it started.
+		 */
+		int rolls = -1, spinTicks = -1, spinFrom = 1;
 
-		Track(RagdollRig rig) {
+		Track(RagdollRig rig, int id) {
 			this.rig = rig;
+			this.id = id;
 			this.before = new double[rig.count * 3];
 			this.now = new double[rig.count * 3];
 		}
@@ -104,6 +112,36 @@ public final class ClientRagdolls {
 			return sideUp == 0 ? 1 : sideUp;
 		}
 
+		/**
+		 * How far it's turned over (radians, about the way it lies, over its back) in a roll from the body menu being drawn,
+		 * between the last two ticks; 0 when it isn't being rolled. RagdollPose#of turns it from lying on {@link #sideUp}.
+		 */
+		public float spin(float partialTicks) {
+			if (spinTicks < 0) {
+				return 0.0F;
+			}
+			float done = Math.min(1.0F, (spinTicks + partialTicks) / com.jaymoskitchen.corpse.CorpseEntity.ROLL_TICKS);
+			// eased in and out: it's heaved over, then flops down
+			done = done * done * (3.0F - 2.0F * done);
+			return -spinFrom * (float) Math.PI * done;
+		}
+
+		/**
+		 * Its corpse was rolled over ({@code rolls} times now): drawn turning over its back onto its other side, if it lies
+		 * drawn on a side now (moving, it's drawn as the physics has it, and that rolls it).
+		 */
+		void rolled(int rolls) {
+			boolean fresh = this.rolls < 0;
+			int before = this.rolls;
+			this.rolls = rolls;
+			if (fresh || rolls == before || rig.shape == RagdollRig.Shape.HUMANOID || side < 0.5F) {
+				return;
+			}
+			spinFrom = sideUp();
+			sideUp = spinFrom;
+			spinTicks = 0;
+		}
+
 		/** Already lying still when first seen (come into view): drawn on its side from the start. */
 		void onSide() {
 			if (rig.shape != RagdollRig.Shape.HUMANOID) {
@@ -122,7 +160,7 @@ public final class ClientRagdolls {
 				z[i] = (float) now[i * 3 + 2];
 			}
 			RagdollRig.frame(x, y, z, frame);
-			sideUp = frame[1] >= 0.0F ? 1 : -1;
+			sideUp = RagdollRig.sideUp(frame, RagdollRig.tie(id, Math.max(rolls, 0)));
 		}
 
 		/**
@@ -134,6 +172,17 @@ public final class ClientRagdolls {
 		void settle(boolean held, boolean keeling) {
 			sideBefore = side;
 			if (rig.shape == RagdollRig.Shape.HUMANOID) {
+				return;
+			}
+			if (spinTicks >= 0) {
+				// rolled over: drawn on its side all the way, turning over onto the other; then kept there while its physics
+				// is laid down on that side (a jump the drawing would otherwise read as moving)
+				side = sideBefore = 1.0F;
+				if (++spinTicks >= com.jaymoskitchen.corpse.CorpseEntity.ROLL_TICKS) {
+					spinTicks = -1;
+					sideUp = -spinFrom;
+					keelRest = KEEL_REST_TICKS;
+				}
 				return;
 			}
 			if (keeling) {
@@ -203,7 +252,10 @@ public final class ClientRagdolls {
 		}
 		Track track = TRACKS.get(id);
 		if (track == null || !snapshot.fits(track.rig)) {
-			track = new Track(snapshot.rig());
+			track = new Track(snapshot.rig(), id);
+			if (Minecraft.getInstance().level != null && Minecraft.getInstance().level.getEntity(id) instanceof CorpseEntity corpse) {
+				track.rolls = corpse.rolls();
+			}
 			if (track.rig.count != snapshot.count()) {
 				return;
 			}
@@ -230,7 +282,7 @@ public final class ClientRagdolls {
 	public static void put(int id, RagdollBody body) {
 		Track track = TRACKS.get(id);
 		if (track == null || track.rig.shape != body.rig.shape || track.rig.count != body.rig.count) {
-			track = new Track(body.rig);
+			track = new Track(body.rig, id);
 			TRACKS.put(id, track);
 			copy(track.now, body);
 			System.arraycopy(track.now, 0, track.before, 0, track.now.length);
@@ -270,6 +322,9 @@ public final class ClientRagdolls {
 			Int2ObjectMap.Entry<Track> entry = it.next();
 			Track track = entry.getValue();
 			Entity entity = minecraft.level.getEntity(entry.getIntKey());
+			if (entity instanceof CorpseEntity rolled) {
+				track.rolled(rolled.rolls());
+			}
 			// (held up by a meat hook too: hung still, with its head on the floor, it was drawn lying flat on the ground)
 			track.settle(DragSim.active(entry.getIntKey()) || entity instanceof CorpseEntity hung && hung.onHook(),
 				entity instanceof CorpseEntity corpse && corpse.keeling());

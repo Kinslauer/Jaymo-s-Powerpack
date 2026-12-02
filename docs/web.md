@@ -27,6 +27,42 @@ Andy picked these mechanics after seeing another mod's bat-themed moves: ideas o
 - To check first in game: the Mantle's and costume cape's turn swing direction (`TURN_SWING`, the `side` argument),
   the upside-down body's height against its line, and whether the pinned flat catch looks right on a ceiling.
 
+## The V wheel: your own web's moves, and more with shooters (`WebWheel`, `WebOrganic`)
+Andy (2026-12-01): "I'd like to rework how V works without webshooters... can you come up with gaps in our kit that it
+could fill? or maybe it could free up a button?" From the pick list he chose Web Snatch, Web Snare, Web Dressing and
+weblines on V; then: "what if V turned into a wheel with all those abilities, and it increases options when the
+shooters are equipped?", opened with Sneak + hold V (his pick).
+- **The wheel (`WebWheelScreen`):** Sneak + hold V, point, let go (or click). The pick is sent (`WebWheel.Pick`) and
+  kept on the player (`WebWheel.MOVE`, saved, synced to them). V then does the loaded move (`WebWheel.current`); one that
+  isn't there now stands aside for `WebWheel.fallback` (Black Mass, Pellets, Snare, Webline, first there) until it's
+  back. The HUD's V chip shows the loaded move's icon. The shock down a held Yank line still comes first on V.
+- **On the wheel (`WebWheel.available`):** always Snatch, Snare, Dressing (once V unlocks) and Webline (from
+  `WEBLINE_LEVEL` 1); shooter web loaded (`WebShooters.shotHand`) adds Pellets, Web Blast and Web Bomb; the suit
+  (`WebPower.darkShot`) adds Black Mass and the black Web Bomb. The cartridge's kind still changes the shots.
+- **Web Snatch** (V down): `WebLead.aim` (as Yank aims) out to `SNATCH_RANGE` 16. The held weapon (`DroppedArms.weapon`:
+  blades, axes, bows, crossbows, shields, maces, anything with attack damage), main hand first, goes into your empty
+  main hand, or is pulled to land at your feet (`WebPower.pullIn` on the item). A player keeps hold unless a
+  `Disarms.PLAYER_SCALE` (0.4) roll goes your way. V's cooldown `SNATCH_COOLDOWN` 40.
+- **Web Snare** (V held, let go): charged over `WebPower.SHOT_CHARGE_TICKS`, half spun out of a parry
+  (`Tempo.specialCancel`, as #2511's Web Shot). Up to `SNARE_MAX` 6 in an `SNARE_RANGE` 8, `SNARE_CONE` 0.8 cone, in
+  sight, whatever is a fight (`WebBlossom.fight`) and wild animals: a Webbed layer each (`WebTraps.ensnare`, 60-120
+  ticks); below half charge fliers are dragged down, past `WebStrength.PIN_CHARGE` each is pinned (`WebStrength.pinAt`)
+  to the ground under it (within `SNARE_GROUND` 8). Cooldown 40-120 by charge.
+- **Web Dressing** (V held): `DRESS_TICKS` 60 on whoever living is under the crosshair within `DRESS_REACH` 4, else
+  yourself; let go or step away and it stops. `Treatment.webDress`: the worst cut or hurt part (as a clean rag would
+  pick it) stops bleeding and is dressed (`RAG_HEAL` over `RAG_TICKS`, linen-white, never dirty), and the worst break is
+  splinted. It only starts if there's something to dress (`Treatment.webDressable`). Own cooldown 20 s.
+- **Webline** (V held on one block, let go on another; Sneak on release: tripwire): `WebPower.startWeblineOnV` /
+  `finishWeblineOnV`. V works from level 1 for this alone (`usableEarly`); B no longer strings weblines at all (before
+  Yank it does nothing; aimed at a block it rips out a torch or bell as before, or misses).
+- **Shots:** Pellets, Blast, Bomb and Black Mass are the old Web Shot code (`WebPower.shoot`), picked by the loaded move
+  instead of by a tap, a hold or Sneak. A Blast let go early is a weak blast.
+- **Hunger:** snatch 0.5, snare 1 + 3 x charge, dressing 4 food exhaustion; none of your own web's moves works at an
+  empty food bar (creative excepted).
+- **Check first in game:** the wheel opening and loading (and V's chip changing), snatching a skeleton's bow (and
+  whether it picks it straight back up), the snare on a group and a pin on a phantom, a dressing on a downed friend and
+  on yourself, weblines on V at level 1, and the fallback when shooters run dry with Pellets loaded.
+
 ## Rapid Web Shot from the shooters, longer fists, levels that build (`web-shot`)
 Andy: "make the web shot tap fire as fast as you can tap the button, so it can be more rapid and web an enemy up after
 5 hits, but you can only use it when you have web shooters equipped and spare web in the canisters. organic web
@@ -580,7 +616,8 @@ Andy: "the weapon on left click should be adapted to the living armor tendrils .
 |---|---|---|
 | **R** (hold) | **Web Swing.** Sticks a web where you aim. If you aim at the sky or far below you, it auto-picks an anchor above and ahead of you. Hold to swing; release to let go. While swinging: **W** on the downswing pumps speed, **Jump** reels in, **Sneak** lets out rope. | none |
 | **G** | **Web Zip.** Fires a web at the crosshair block (48 blocks) and reels you to it. Hitting a wall hops you up onto the ledge if there's one within 3 blocks. | 3 s |
-| **V** | **Web Shot** (web shooters with fluid only; one web a shot). Tap as fast as you like: pellets, five hits in a row cocoon the target. Hold: the charged blast. Sneak + tap: web bomb. | pellets 0.1 s; blast 1.5-5 s; bomb 6 s |
+| **V** | **Web Shot** moves on the wheel (web shooters with fluid only; one web a shot): **Pellets** (tap as fast as you like; five hits in a row cocoon the target), **Web Blast** (hold: the charged blast), **Web Bomb**. | pellets 0.1 s; blast 1.5-5 s; bomb 6 s |
+| **V** (Sneak + hold: the V wheel) | **V Wheel** (`WebWheel`). Point at a move and let go to load it; V then uses it. Always: **Web Snatch** (tap: their weapon), **Web Snare** (hold: a net, pins past half charge), **Web Dressing** (hold on yourself or someone in reach), **Webline**. Shooter web adds Pellets, Web Blast, Web Bomb; the suit adds Black Mass and its bomb. | snatch 2 s; snare 2-6 s; dressing 20 s |
 | **B** | **Yank.** Webs the entity under the crosshair (24 blocks). Small things are flung to land about 2 blocks in front of you. Things heavier than you can haul (bounding box over 4 m³, more in the suit or with friends holding it on their lines too, e.g. iron golems) pull **you** to **them**; at a torch, lantern or bell it tears it off. | 6 s |
 
 **Passives:**

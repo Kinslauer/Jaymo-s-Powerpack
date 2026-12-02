@@ -1,7 +1,6 @@
 package com.jaymospowers.power.chrono.future;
 
 import com.jaymospowers.rig.Rig;
-import com.jaymospowers.rig.RigFrame;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -63,7 +62,9 @@ public class FutureAndroid extends Monster {
 		// the Omens (manned mechs) are at war with the machines
 		this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, FutureOmen.class, true));
 		// and with the Frostborn troopers, whose designs they were built from (either body: MCA's people or the old one)
-		this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, net.minecraft.world.entity.LivingEntity.class, 10, true, false, (e, level) -> FutureTroopers.is(e)));
+		this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, net.minecraft.world.entity.LivingEntity.class, 10, true, false, (e, level) -> FutureTroopers.is(e)
+			// the survivors and their Butterfingers machines (walking guns and crewed Cradles)
+			|| FutureSurvivors.tagged(e) || com.jaymospowers.compat.ButterfingersCompat.combatMachine(e)));
 	}
 
 	/**
@@ -74,18 +75,8 @@ public class FutureAndroid extends Monster {
 	 * stays on the torso).
 	 */
 	public void outfit(ServerLevel level) {
-		for (Rig.Piece piece : Rig.Piece.values()) {
-			if (piece == Rig.Piece.HELM || piece.item() == null) {
-				continue;
-			}
-			ItemStack worn = new ItemStack(piece.item());
-			Rig.stamp(worn, RigFrame.TINKER);
-			setItemSlot(piece.slot, worn);
-			setDropChance(piece.slot, 0.0F);
-		}
-		if (getRandom().nextFloat() < ARMED) {
-			FutureGuns.arm(this, getRandom());
-		}
+		// the same plate and gun as the MCA androids (FutureAndroids#outfit)
+		FutureAndroids.outfit(this, getRandom());
 	}
 
 	@Override

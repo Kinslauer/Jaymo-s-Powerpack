@@ -73,23 +73,51 @@ public final class DarktideNet {
 		}
 	}
 
-	/** Server → client: the soul menu opens. {@code names}: the entity type of each shadow held; {@code picked}: which are in the wave; {@code max}: the most a wave holds. */
-	public record Souls(java.util.List<String> names, java.util.List<Integer> picked, int max) implements CustomPacketPayload {
+	/**
+	 * One shadow in the soul menu: its kind (entity type id), the name it was given, its kills and rank, its order and temper,
+	 * and whether it is a villager's (which can't be given up into another).
+	 */
+	public record Soul(String type, String name, int kills, int rank, int order, int temper, boolean villager) {
+		static void write(RegistryFriendlyByteBuf buf, Soul soul) {
+			buf.writeUtf(soul.type);
+			buf.writeUtf(soul.name, 64);
+			buf.writeVarInt(soul.kills);
+			buf.writeVarInt(soul.rank);
+			buf.writeVarInt(soul.order);
+			buf.writeVarInt(soul.temper);
+			buf.writeBoolean(soul.villager);
+		}
+
+		static Soul read(RegistryFriendlyByteBuf buf) {
+			return new Soul(buf.readUtf(), buf.readUtf(64), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readBoolean());
+		}
+	}
+
+	/**
+	 * Server → client: the soul menu opens. {@code souls}: the shadows held; {@code waves}: for each saved wave, which of them
+	 * it holds (their places in {@code souls}); {@code up}: for each wave, how many of it are up already (they keep their
+	 * room); {@code active}: the wave C raises; {@code max}: the most a wave holds.
+	 */
+	public record Souls(java.util.List<Soul> souls, java.util.List<java.util.List<Integer>> waves, java.util.List<Integer> up, int active, int max)
+		implements CustomPacketPayload {
 		public static final Type<Souls> TYPE = new Type<>(JaymosPowers.id("darktide_souls"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Souls> CODEC = CustomPacketPayload.codec(
 			(p, buf) -> {
-				buf.writeVarInt(p.names.size());
-				for (String name : p.names) {
-					buf.writeUtf(name);
+				buf.writeVarInt(p.souls.size());
+				for (Soul soul : p.souls) {
+					Soul.write(buf, soul);
 				}
-				writeInts(buf, p.picked);
+				writeWaves(buf, p.waves);
+				writeInts(buf, p.up);
+				buf.writeVarInt(p.active);
 				buf.writeVarInt(p.max);
 			}, buf -> {
-				java.util.List<String> names = new java.util.ArrayList<>();
+				java.util.List<Soul> souls = new java.util.ArrayList<>();
 				for (int n = Math.min(buf.readVarInt(), 64); n > 0; n--) {
-					names.add(buf.readUtf());
+					souls.add(Soul.read(buf));
 				}
-				return new Souls(names, readInts(buf), buf.readVarInt());
+				java.util.List<java.util.List<Integer>> waves = readWaves(buf);
+				return new Souls(souls, waves, readInts(buf), buf.readVarInt(), buf.readVarInt());
 			});
 
 		@Override
@@ -98,16 +126,51 @@ public final class DarktideNet {
 		}
 	}
 
-	/** Client → server: the soul menu closed with these shadows (their places in the list it was sent) picked as the wave. */
-	public record SetWave(java.util.List<Integer> picked) implements CustomPacketPayload {
-		public static final Type<SetWave> TYPE = new Type<>(JaymosPowers.id("darktide_set_wave"));
-		public static final StreamCodec<RegistryFriendlyByteBuf, SetWave> CODEC = CustomPacketPayload.codec(
-			(p, buf) -> writeInts(buf, p.picked), buf -> new SetWave(readInts(buf)));
+	/**
+	 * Client → server: the soul menu closed. For each shadow it listed (by place), the name, order and temper set there;
+	 * {@code fusions}: pairs of places, the first given up into the second; the waves as picked and the one C raises.
+	 */
+	public record SoulsDone(java.util.List<String> names, java.util.List<Integer> orders, java.util.List<Integer> tempers,
+		java.util.List<Integer> fusions, java.util.List<java.util.List<Integer>> waves, int active) implements CustomPacketPayload {
+		public static final Type<SoulsDone> TYPE = new Type<>(JaymosPowers.id("darktide_souls_done"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, SoulsDone> CODEC = CustomPacketPayload.codec(
+			(p, buf) -> {
+				buf.writeVarInt(p.names.size());
+				for (String name : p.names) {
+					buf.writeUtf(name, 64);
+				}
+				writeInts(buf, p.orders);
+				writeInts(buf, p.tempers);
+				writeInts(buf, p.fusions);
+				writeWaves(buf, p.waves);
+				buf.writeVarInt(p.active);
+			}, buf -> {
+				java.util.List<String> names = new java.util.ArrayList<>();
+				for (int n = Math.min(buf.readVarInt(), 64); n > 0; n--) {
+					names.add(buf.readUtf(64));
+				}
+				return new SoulsDone(names, readInts(buf), readInts(buf), readInts(buf), readWaves(buf), buf.readVarInt());
+			});
 
 		@Override
-		public Type<SetWave> type() {
+		public Type<SoulsDone> type() {
 			return TYPE;
 		}
+	}
+
+	private static void writeWaves(RegistryFriendlyByteBuf buf, java.util.List<java.util.List<Integer>> waves) {
+		buf.writeVarInt(waves.size());
+		for (java.util.List<Integer> wave : waves) {
+			writeInts(buf, wave);
+		}
+	}
+
+	private static java.util.List<java.util.List<Integer>> readWaves(RegistryFriendlyByteBuf buf) {
+		java.util.List<java.util.List<Integer>> waves = new java.util.ArrayList<>();
+		for (int n = Math.min(buf.readVarInt(), 8); n > 0; n--) {
+			waves.add(readInts(buf));
+		}
+		return waves;
 	}
 
 	private static void writeInts(RegistryFriendlyByteBuf buf, java.util.List<Integer> ints) {
@@ -127,7 +190,7 @@ public final class DarktideNet {
 
 	static void register() {
 		PayloadTypeRegistry.clientboundPlay().register(Souls.TYPE, Souls.CODEC);
-		PayloadTypeRegistry.serverboundPlay().register(SetWave.TYPE, SetWave.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(SoulsDone.TYPE, SoulsDone.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Guard.TYPE, Guard.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Skill.TYPE, Skill.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(NightKey.TYPE, NightKey.CODEC);

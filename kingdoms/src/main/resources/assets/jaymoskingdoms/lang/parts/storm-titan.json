@@ -1,0 +1,15 @@
+{
+  "entity.jaymoskingdoms.storm_titan": "Storm Titan",
+  "item.jaymoskingdoms.storm_titan_spawn_egg": "Storm Titan Spawn Egg",
+  "item.jaymoskingdoms.storm_sigil": "Storm Sigil",
+  "item.jaymoskingdoms.storm_titan_core": "Storm Titan Core",
+  "item.jaymoskingdoms.titan_shard": "Titan Shard",
+  "block.jaymoskingdoms.storm_altar": "Storm Shrine Altar",
+  "block.jaymoskingdoms.storm_altar.present": "A titan already stirs here",
+  "block.jaymoskingdoms.storm_altar.resting": "The altar is resting (%s min)",
+  "boss.jaymoskingdoms.banner": "STAGE %s",
+  "boss.jaymoskingdoms.storm_titan.stage2": "Gathering Storm",
+  "boss.jaymoskingdoms.storm_titan.stage3": "Tempest",
+  "hint.jaymoskingdoms.boss.tempest": "Find a gap in the lightning ring!",
+  "gui.jaymoskingdoms.story.hint.346": "On the highest peaks stand storm shrines. Lightning that strikes a lightning rod standing on a block of amethyst leaves a Storm Sigil, and a sigil laid on a shrine's altar wakes the Storm Titan."
+}

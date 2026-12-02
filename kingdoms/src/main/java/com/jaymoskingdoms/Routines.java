@@ -232,7 +232,9 @@ final class Routines {
 			|| Theft.rioting(v) || Approaches.talking(v) || Quests.listening(v) || Tag.playing(v) || Trespass.watching(v) || McaCompat.busy(v)
 			|| McaCompat.panicking(v) || Hermits.is(v) || Rickshaws.onDuty(v) || WarAlert.carrying(v) || Downed.helping(v)
 			// (0.7.454) walking someone to where they asked, or pointing the way
-			|| Directions.guiding(v));
+			|| Directions.guiding(v)
+			// (at a Hearthstead work spot or seat, or one of its village's moments)
+			|| HearthWork.busy(v) || HearthDays.busy(v));
 	}
 
 	/** {@link NpcTasks}: the routine {@code v} is about just now ({@link Kind#key}), or null. */

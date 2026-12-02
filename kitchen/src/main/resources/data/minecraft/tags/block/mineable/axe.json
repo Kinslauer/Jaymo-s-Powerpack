@@ -26,6 +26,12 @@
     "jaymoskitchen:chorus_crate",
     "jaymoskitchen:cultivation_log",
     "jaymoskitchen:harvest_hive",
-    "jaymoskitchen:rain_barrel"
+    "jaymoskitchen:rain_barrel",
+    "jaymoskitchen:olive_log",
+    "jaymoskitchen:olive_planks",
+    "jaymoskitchen:olive_stairs",
+    "jaymoskitchen:olive_slab",
+    "jaymoskitchen:olive_fence",
+    "jaymoskitchen:olive_fence_gate"
   ]
 }

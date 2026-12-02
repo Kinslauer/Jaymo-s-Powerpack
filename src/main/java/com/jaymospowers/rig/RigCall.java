@@ -337,6 +337,14 @@ public final class RigCall {
 	}
 
 	static void call(ServerPlayer player) {
+		call(player, false);
+	}
+
+	/**
+	 * {@code falling}: the suit calls itself through a fall (only the Core worn, {@link RigSuitUp#autoFall}): always the falling
+	 * assembly, and it ends in flight, not on the ground.
+	 */
+	static void call(ServerPlayer player, boolean falling) {
 		// a suit standing sentry leaves its post: the plates come from where it stood
 		Vec3 post = RigSentry.recall(player);
 		if (post != null) {
@@ -345,8 +353,11 @@ public final class RigCall {
 		player.setAttached(FLYING_IN, true);
 		// the suit-up that fits the moment (standing, at the parked post, in the air, falling from a height) and its pose
 		boolean thrusters = Rig.wears(player, Rig.Piece.THRUSTERS) || hasParked(player, Rig.Piece.THRUSTERS);
-		int style = RigSuitUp.pick(player, post, thrusters);
+		int style = falling ? RigSuitUp.FALL : RigSuitUp.pick(player, post, thrusters);
 		RigSuitUp.begin(player, style, 0L);
+		if (falling) {
+			RigSuitUp.flyAfter(player);
+		}
 		CALLING.put(player.getUUID(), new int[] {0, style});
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.8F, 1.6F);
 		player.sendOverlayMessage(Component.translatable("message.jaymospowers.rig.calling"));

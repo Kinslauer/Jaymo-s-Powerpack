@@ -1,6 +1,10 @@
 package com.jaymoskingdoms.mixin.spellengine;
 
+import com.jaymoskingdoms.ArcherSkills;
+import com.jaymoskingdoms.BruteSkills;
+import com.jaymoskingdoms.ForceSkills;
 import com.jaymoskingdoms.forms.FormSkills;
+import com.jaymoskingdoms.forms.Forms;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import java.util.List;
@@ -26,10 +30,24 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * forms source only ever offers forms that fit the hand.</li>
  * </ul>
  * (0.7.625) The same for Powers' takedowns on a bare hand (in Time Flow, or locked on).
+ * <p>
+ * The lightning tome in the main hand takes the storm spells its holder has learned ({@code #jaymoskingdoms:lightning_tome}:
+ * Chain Lightning, the Nova, the Strike, the Thunderstorm, the Elemental), so they sit on the skill bar with the tome as with a
+ * staff. The tome's own clicks stay its own. Checked before the forms, which a tome doesn't have.
+ * The same for a Monk's Way of Force skills ({@link ForceSkills}) with the fists free or in knuckles, and a Brute's skills
+ * ({@link BruteSkills}) with a form weapon (an axe) in hand: both are in {@code #jaymoskingdoms:weapon_forms} too, or the
+ * container would turn them away. A grave knight's skills ({@link com.jaymoskingdoms.GraveSkills}) the same, with a sword or an axe.
+ * A Ranger's archer skills ({@link ArcherSkills}) with a bow or crossbow in hand: Spell Engine gives every bow and crossbow its
+ * ranged fallback (an ARCHERY container, which resolves; {@code WeaponCompatibility}, on unless its fallback config is turned
+ * off), and that takes them as it takes the forms; a bow with no container (the fallback off) is given the forms' container,
+ * and they are in the tag too.
  * Runs on both sides, as Spell Engine does.
  */
 @Mixin(value = SpellContainerSource.class, remap = false)
 abstract class SpellContainerSourceMixin {
+	/** The storm spells the lightning tome takes. */
+	private static final String LIGHTNING_TOME = "jaymoskingdoms:lightning_tome";
+
 	@ModifyExpressionValue(method = "update", at = @At(value = "INVOKE",
 		target = "Lnet/spell_engine/api/spell/container/SpellContainerHelper;containerFromItemStack(Lnet/minecraft/world/item/ItemStack;)Lnet/spell_engine/api/spell/container/SpellContainer;"))
 	private static SpellContainer jaymoskingdoms$formWeapon(SpellContainer held, @Local(argsOnly = true) Player player) {
@@ -37,7 +55,15 @@ abstract class SpellContainerSourceMixin {
 			// the chain axe without a lock: not even its own weapon skill, which would take right click from the throw
 			return null;
 		}
-		if (player == null || held != null && held.isResolver() || FormSkills.spells(player).isEmpty()) {
+		if (player != null && (held == null || !held.isResolver()) && player.getMainHandItem().is(com.jaymoskingdoms.Tomes.TOMES.get("lightning"))) {
+			return new SpellContainer(SpellContainer.ContentType.TAG, LIGHTNING_TOME, "", "", 0, List.of(), 0);
+		}
+		if (player == null || held != null && held.isResolver() || FormSkills.spells(player).isEmpty() && ForceSkills.spells(player).isEmpty()
+			&& !(Forms.formWeapon(player.getMainHandItem()) && (!BruteSkills.spells(player).isEmpty()
+				// rpg-classes-6: a grave knight's skills with a sword or an axe
+				|| !com.jaymoskingdoms.GraveSkills.spells(player).isEmpty()))
+			// RPG classes patch 5: a Ranger's archer skills with a bow in hand
+			&& ArcherSkills.spells(player).isEmpty()) {
 			return held;
 		}
 		return new SpellContainer(SpellContainer.ContentType.TAG, FormSkills.TAG, "", "", 0, List.of(), 0);
@@ -46,7 +72,8 @@ abstract class SpellContainerSourceMixin {
 	@Inject(method = "spellMatchesContentType", at = @At("HEAD"), cancellable = true)
 	private static void jaymoskingdoms$formsFitAny(Holder<Spell> spell, SpellContainer.ContentType type, TagKey<Spell> tag,
 		CallbackInfoReturnable<Boolean> cir) {
-		if (type != SpellContainer.ContentType.NONE && FormSkills.ours(spell.unwrapKey().map(key -> key.identifier()).orElse(null))) {
+		net.minecraft.resources.Identifier id = spell.unwrapKey().map(key -> key.identifier()).orElse(null);
+		if (type != SpellContainer.ContentType.NONE && (FormSkills.ours(id) || ArcherSkills.ours(id))) {
 			cir.setReturnValue(true);
 		}
 	}

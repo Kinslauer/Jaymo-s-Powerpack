@@ -66,7 +66,7 @@ public enum People {
 	BlockState wall() {
 		return switch (this) {
 			case SUNSTEP -> Blocks.SANDSTONE.defaultBlockState();
-			case PILLARED -> Blocks.STONE_BRICKS.defaultBlockState();
+			case PILLARED -> kitchen("marble_bricks", Blocks.STONE_BRICKS);
 			case MOUND -> Blocks.COBBLESTONE.defaultBlockState();
 			case COURT -> Blocks.STONE_BRICKS.defaultBlockState();
 			case ANVIL -> Blocks.DEEPSLATE_BRICKS.defaultBlockState();
@@ -80,7 +80,7 @@ public enum People {
 	BlockState worn() {
 		return switch (this) {
 			case SUNSTEP -> Blocks.CUT_SANDSTONE.defaultBlockState();
-			case PILLARED -> Blocks.CRACKED_STONE_BRICKS.defaultBlockState();
+			case PILLARED -> kitchen("marble", Blocks.CRACKED_STONE_BRICKS);
 			case MOUND -> Blocks.MOSSY_COBBLESTONE.defaultBlockState();
 			case COURT -> Blocks.MOSSY_STONE_BRICKS.defaultBlockState();
 			case ANVIL -> Blocks.CRACKED_DEEPSLATE_BRICKS.defaultBlockState();
@@ -94,7 +94,7 @@ public enum People {
 	BlockState trim() {
 		return switch (this) {
 			case SUNSTEP -> Blocks.CHISELED_SANDSTONE.defaultBlockState();
-			case PILLARED -> Blocks.CALCITE.defaultBlockState();
+			case PILLARED -> kitchen("gold_veined_marble", Blocks.CALCITE);
 			case MOUND -> Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState();
 			case COURT -> named("red_terracotta");
 			case ANVIL -> Blocks.POLISHED_DEEPSLATE.defaultBlockState();
@@ -108,7 +108,7 @@ public enum People {
 	BlockState column() {
 		return switch (this) {
 			case SUNSTEP -> Blocks.CUT_SANDSTONE.defaultBlockState();
-			case PILLARED -> Blocks.CALCITE.defaultBlockState();
+			case PILLARED -> kitchen("marble_pillar", Blocks.CALCITE);
 			case MOUND -> Blocks.SPRUCE_LOG.defaultBlockState();
 			case COURT -> Blocks.DARK_OAK_LOG.defaultBlockState();
 			case ANVIL -> Blocks.POLISHED_DEEPSLATE.defaultBlockState();
@@ -122,7 +122,7 @@ public enum People {
 	BlockState floor() {
 		return switch (this) {
 			case SUNSTEP -> Blocks.SMOOTH_SANDSTONE.defaultBlockState();
-			case PILLARED -> Blocks.SMOOTH_STONE.defaultBlockState();
+			case PILLARED -> kitchen("smooth_marble", Blocks.SMOOTH_STONE);
 			case MOUND -> Blocks.COARSE_DIRT.defaultBlockState();
 			case COURT -> Blocks.POLISHED_ANDESITE.defaultBlockState();
 			case ANVIL -> Blocks.POLISHED_DEEPSLATE.defaultBlockState();
@@ -187,6 +187,12 @@ public enum People {
 	}
 
 	/** A coloured block (they have no {@code Blocks} field), stone bricks if it's missing. */
+	/** Kitchen's block {@code path} (its marble), or {@code fallback} without Kitchen. */
+	static BlockState kitchen(String path, Block fallback) {
+		Block block = BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath("jaymoskitchen", path));
+		return (block == Blocks.AIR ? fallback : block).defaultBlockState();
+	}
+
 	static BlockState named(String path) {
 		Block block = BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(path));
 		return (block == Blocks.AIR ? Blocks.STONE_BRICKS : block).defaultBlockState();

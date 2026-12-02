@@ -43,6 +43,8 @@ public class JaymosKitchen implements ModInitializer {
 		// payload types first: Fabric refuses a receiver for a payload it doesn't know yet (Butchers' butcher_deal
 		// crashed the game at startup in 0.4.32)
 		Payloads.register();
+		// (with Jaymo's Powers) a tap on a dead body opens the body menu, with the rows the dead have
+		com.jaymoskitchen.corpse.CorpseMenu.register();
 		com.jaymoskitchen.cooking.PlacedSlabs.register();
 		com.jaymoskitchen.cooking.hands.HandsOn.register();
 		com.jaymoskitchen.ragdoll.RagdollNet.register();
@@ -60,6 +62,7 @@ public class JaymosKitchen implements ModInitializer {
 		com.jaymoskitchen.fishing.Bait.register();
 		Quivers.register();
 		com.jaymoskitchen.archery.LegShots.register();
+		com.jaymoskitchen.archery.WallPins.register();
 		// (0.5.84) the risen dead get up from where they lay
 		com.jaymoskitchen.corpse.Reanimation.register();
 		com.jaymoskitchen.archery.StuckArrows.register();
@@ -81,6 +84,8 @@ public class JaymosKitchen implements ModInitializer {
 		// grapes and the vintner's things first: the brews are made from them
 		com.jaymoskitchen.vintner.Vintner.register();
 		com.jaymoskitchen.brewing.Brewing.register();
+		// (k7) the olive and its oil, the amphora, marble
+		com.jaymoskitchen.olive.Olives.register();
 		com.jaymoskitchen.kitchen.KitchenBlocks.register();
 		com.jaymoskitchen.cooking.spit.SpitBlock.register();
 		// (0.5.28) Farmer's Delight's pot and pan over a fire, cutting board, feasts, Comfort, cabbages and rice
@@ -272,22 +277,47 @@ public class JaymosKitchen implements ModInitializer {
 				corpse.lootGesture(ctx.player());
 			}
 		});
-		ServerPlayNetworking.registerGlobalReceiver(Payloads.DropCarried.TYPE, (payload, ctx) -> {
-			CorpseEntity dragged = CorpseEntity.draggedBy(ctx.player());
-			if (dragged != null) {
-				// (0.5.31) let go of a carcass being dragged
-				dragged.stopDrag();
-				return;
-			}
+		ServerPlayNetworking.registerGlobalReceiver(Payloads.TossHold.TYPE, (payload, ctx) -> {
 			CorpseEntity carried = CorpseEntity.carriedBy(ctx.player());
 			if (carried != null) {
-				if (!payload.toss() && ctx.player().getVehicle() instanceof net.minecraft.world.entity.animal.equine.AbstractHorse horse) {
-					// (0.4.48) in the saddle: thrown up over your horse's back behind you (or, too big, it stays in your arms)
-					carried.slingOnto(ctx.player(), horse);
-				} else if (payload.toss()) {
-					carried.toss(ctx.player());
+				carried.tossHold(ctx.player(), payload.down());
+			}
+		});
+		ServerPlayNetworking.registerGlobalReceiver(Payloads.DropCarried.TYPE, (payload, ctx) -> {
+			net.minecraft.server.level.ServerPlayer player = ctx.player();
+			// the spot pointed at, if any (and within reach: never further than the hand goes)
+			Vec3 at = payload.aimed() ? new Vec3(payload.x(), payload.y(), payload.z()) : null;
+			if (at != null && (!Double.isFinite(at.x) || !Double.isFinite(at.y) || !Double.isFinite(at.z)
+				|| player.getEyePosition().distanceTo(at) > player.blockInteractionRange() + 1.0)) {
+				at = null;
+			}
+			CorpseEntity dragged = CorpseEntity.draggedBy(player);
+			if (dragged != null) {
+				if (payload.toss()) {
+					// Andy (2026-12-01): "make it consistent": sneak + click while dragging takes it up into your arms, as it does
+					// someone downed (thrown from there; or "Throw" on the body menu, tapping the body being dragged)
+					dragged.liftFromDrag(player);
+				} else if (at != null) {
+					// "or at least dropping them where your cursor is": swung over onto the block pointed at
+					dragged.swingTo(player, at);
 				} else {
-					carried.drop(ctx.player());
+					// (0.5.31) let go of a carcass being dragged
+					dragged.stopDrag();
+				}
+				return;
+			}
+			CorpseEntity carried = CorpseEntity.carriedBy(player);
+			if (carried != null) {
+				if (!payload.toss() && player.getVehicle() instanceof net.minecraft.world.entity.animal.equine.AbstractHorse horse) {
+					// (0.4.48) in the saddle: thrown up over your horse's back behind you (or, too big, it stays in your arms)
+					carried.slingOnto(player, horse);
+				} else if (payload.toss()) {
+					carried.toss(player);
+				} else if (at != null) {
+					// set down on the block pointed at, not at your feet
+					carried.setDownAt(player, at);
+				} else {
+					carried.drop(player);
 				}
 			}
 		});

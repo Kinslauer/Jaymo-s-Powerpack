@@ -237,7 +237,10 @@ final class HitRouting {
 			double flat = Math.max(0.001, Math.sqrt(dx * dx + dz * dz));
 			double half = box.getXsize() * 0.5;
 			double jitter = (victim.getRandom().nextDouble() - 0.5) * 2.0 * MOB_AIM_SPREAD * box.getYsize();
-			double y = Mth.clamp(by.getY() + by.getBbHeight() * 0.5 + jitter, box.minY, box.maxY);
+			// (guard stances) a blow wound up on a line lands on it
+			Integer line = by instanceof net.minecraft.world.entity.Mob mob ? com.jaymospowers.combat.GuardStances.aimed(mob) : null;
+			double y = line != null ? com.jaymospowers.combat.GuardStances.heightOf(victim, line)
+				: Mth.clamp(by.getY() + by.getBbHeight() * 0.5 + jitter, box.minY, box.maxY);
 			point = new Vec3(victim.getX() + dx / flat * half, y, victim.getZ() + dz / flat * half);
 		} else {
 			point = box.getCenter();

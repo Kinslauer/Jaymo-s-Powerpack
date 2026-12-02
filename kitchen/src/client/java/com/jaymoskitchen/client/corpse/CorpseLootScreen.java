@@ -20,7 +20,7 @@ import org.joml.Vector3f;
  * the body itself in the well beside it, drawn as it lies (its own renderer: ragdoll, wounds, arrows, shut eyes) and seen
  * from above, turning a little with the mouse; its hands to the right of that, its pockets on the right, your inventory
  * below. What's taken comes off the body in the well too. A player's body has the wide screen ({@link CorpseLootMenu}), and
- * so does a mob's that wore harness: a block of it to the right of the pockets, titled.
+ * so does a mob's that wore harness or a fitted piece (a scouter, a made or a smith's limb): a block of it to the right of the pockets, titled.
  */
 public class CorpseLootScreen extends AbstractContainerScreen<CorpseLootMenu> {
 	private static final int WIDTH = 176, HEIGHT = 188;
@@ -47,10 +47,28 @@ public class CorpseLootScreen extends AbstractContainerScreen<CorpseLootMenu> {
 	private static final int LOCKED = 0x50C03030;
 	private boolean listOpen;
 
+	/** The Take all button: right-aligned on the line over your inventory, this tall. */
+	private static final int TAKE_H = 11;
+
+	private int takeWidth() {
+		return this.font.width(Component.translatable("screen.jaymoskitchen.corpse.take_all")) + 10;
+	}
+
+	private int takeX() {
+		return this.leftPos + this.imageWidth - 7 - takeWidth();
+	}
+
+	private int takeY() {
+		return this.topPos + this.inventoryLabelY - 2;
+	}
+
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
 		this.xMouse = mouseX;
 		super.extractRenderState(graphics, mouseX, mouseY, a);
+		boolean overTake = KitchenUi.over(mouseX, mouseY, takeX(), takeY(), takeWidth(), TAKE_H);
+		KitchenUi.button(graphics, this.font, takeX(), takeY(), takeWidth(), TAKE_H, Component.translatable("screen.jaymoskitchen.corpse.take_all"),
+			KitchenUi.ACCENT, overTake, true);
 		if (!this.menu.canCutOff()) {
 			return;
 		}
@@ -97,6 +115,13 @@ public class CorpseLootScreen extends AbstractContainerScreen<CorpseLootMenu> {
 
 	@Override
 	public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
+		if (this.minecraft != null && this.minecraft.gameMode != null && !this.listOpen
+			&& KitchenUi.over((int) event.x(), (int) event.y(), takeX(), takeY(), takeWidth(), TAKE_H)) {
+			this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, CorpseLootMenu.TAKE_ALL);
+			this.minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+				net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1.0F));
+			return true;
+		}
 		if (this.menu.canCutOff() && this.minecraft != null && this.minecraft.gameMode != null) {
 			int x = this.leftPos, y = this.topPos;
 			if (this.listOpen) {
@@ -189,7 +214,9 @@ public class CorpseLootScreen extends AbstractContainerScreen<CorpseLootMenu> {
 		if (this.menu.harnessPlaces > 0) {
 			// (the name stops where the harness block starts)
 			KitchenUi.line(graphics, this.font, this.title, this.titleLabelX, this.titleLabelY, CorpseLootMenu.MOB_HARNESS_X - this.titleLabelX - 6, KitchenUi.ACCENT);
-			KitchenUi.line(graphics, this.font, Component.translatable("container.jaymoskitchen.corpse.harness"), CorpseLootMenu.MOB_HARNESS_X, this.titleLabelY,
+			// (the pieces of the Frostborn's work or a smith's limbs come after the harness: titled for what's there)
+			String block = this.menu.fitted == 0 ? "harness" : this.menu.fitted == this.menu.harnessPlaces ? "fitted" : "harness_fitted";
+			KitchenUi.line(graphics, this.font, Component.translatable("container.jaymoskitchen.corpse." + block), CorpseLootMenu.MOB_HARNESS_X, this.titleLabelY,
 				CorpseLootMenu.MOB_HARNESS_COLUMNS * 18, KitchenUi.ACCENT);
 		} else {
 			KitchenUi.line(graphics, this.font, this.title, this.titleLabelX, this.titleLabelY, this.imageWidth - this.titleLabelX * 2, KitchenUi.ACCENT);

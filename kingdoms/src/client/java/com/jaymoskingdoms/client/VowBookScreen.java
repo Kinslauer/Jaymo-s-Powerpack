@@ -2,7 +2,6 @@ package com.jaymoskingdoms.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.jaymoskingdoms.Classes.PlayerClass;
-import com.jaymoskingdoms.Patron;
 import com.jaymoskingdoms.VowBook;
 import com.jaymoskingdoms.client.ui.FlatButton;
 import java.util.ArrayList;
@@ -44,8 +43,8 @@ final class VowBookScreen extends Screen {
 		this.player = player;
 		this.oath = VowBook.vowClass(player) == PlayerClass.PALADIN;
 		String vow = VowBook.vow(player);
-		Patron patron = Patron.byKey(vow);
-		this.vowName = this.oath ? Component.translatable("option.jaymoskingdoms.oath." + vow) : patron != null ? patron.named() : Component.literal(vow);
+		com.jaymoskingdoms.Demon demon = com.jaymoskingdoms.Demon.byKey(vow);
+		this.vowName = this.oath ? Component.translatable("option.jaymoskingdoms.oath." + vow) : demon != null ? demon.named() : Component.literal(vow);
 		this.own = List.copyOf(VowBook.ownTerms(player));
 		this.swearable = VowBook.swearable(player);
 		this.wasSworn = List.copyOf(VowBook.sworn(player));

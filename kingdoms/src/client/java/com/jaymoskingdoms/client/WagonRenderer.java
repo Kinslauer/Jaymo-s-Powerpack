@@ -46,6 +46,7 @@ public final class WagonRenderer extends EntityRenderer<Wagon, WagonRenderer.Sta
 		int kind;
 		int load;
 		int color;
+		boolean armoured;
 		float yaw;
 		float wheel;
 		final MovingBlockRenderState block = new MovingBlockRenderState();
@@ -74,6 +75,7 @@ public final class WagonRenderer extends EntityRenderer<Wagon, WagonRenderer.Sta
 		state.kind = entity.kind();
 		state.load = entity.load();
 		state.color = entity.colorId();
+		state.armoured = entity.armoured();
 		state.yaw = entity.getYRot(partialTicks);
 		state.wheel = Mth.lerp(partialTicks, entity.wheelO, entity.wheel);
 		MovingBlockRenderState block = state.block;
@@ -115,6 +117,9 @@ public final class WagonRenderer extends EntityRenderer<Wagon, WagonRenderer.Sta
 		} else {
 			cart(boxes, wheels, state.load, state.color);
 			wheelWood = block("spruce_planks");
+		}
+		if (state.armoured) {
+			plating(boxes, state.kind == Wagon.HANDCART);
 		}
 		poseStack.pushPose();
 		poseStack.rotateDegrees(Axis.YP, -state.yaw);
@@ -166,6 +171,21 @@ public final class WagonRenderer extends EntityRenderer<Wagon, WagonRenderer.Sta
 	/** A box from its corner {@code (x, y, z)} to {@code (x2, y2, z2)}. */
 	private static void box(List<Box> out, BlockState state, float x, float y, float z, float x2, float y2, float z2) {
 		out.add(new Box(state, x, y, z, x2 - x, y2 - y, z2 - z));
+	}
+
+	/** A plated cart (Convoys): iron sheets bolted up the sides and over the top, the load shut away under them, a dark frame at the edges. */
+	private static void plating(List<Box> b, boolean hand) {
+		BlockState iron = block("iron_block"), frame = block("dark_oak_planks");
+		float w = hand ? 0.5F : 0.92F, front = hand ? -0.85F : -1.22F, back = hand ? 0.55F : 1.22F, low = hand ? 0.6F : 0.8F, top = hand ? 1.4F : 1.9F;
+		box(b, iron, -w, low, front, -w + 0.06F, top, back);
+		box(b, iron, w - 0.06F, low, front, w, top, back);
+		box(b, iron, -w, low, front, w, top, front + 0.06F);
+		box(b, iron, -w, low, back - 0.06F, w, top, back);
+		box(b, iron, -w + 0.04F, top - 0.04F, front + 0.04F, w - 0.04F, top + 0.06F, back - 0.04F);
+		for (float x : new float[] {-w - 0.02F, w - 0.04F}) {
+			box(b, frame, x, top - 0.08F, front, x + 0.06F, top + 0.08F, back);
+			box(b, frame, x, low, front, x + 0.06F, low + 0.1F, back);
+		}
 	}
 
 	private static void cart(List<Box> b, List<Wheel> wheels, int load, int color) {

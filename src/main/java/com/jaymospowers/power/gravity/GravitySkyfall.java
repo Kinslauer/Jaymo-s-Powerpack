@@ -348,6 +348,7 @@ final class GravitySkyfall {
 					}
 				}
 				level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, skyfall.center.x, skyfall.center.y + 0.5, skyfall.center.z, 2, 4.0, 0.5, 4.0, 0.0);
+				MagicFx.spectacle("A1", level, skyfall.center, "magicalxspiral/breakdown", 1.4F, 32); // A1
 				level.playSound(null, skyfall.center.x, skyfall.center.y, skyfall.center.z, SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 3.0F, 0.4F);
 				GravityPower.shake(level, skyfall.center, AbilityPower.size(owner, RADIUS) * 2.0, 1.4F);
 				it.remove();

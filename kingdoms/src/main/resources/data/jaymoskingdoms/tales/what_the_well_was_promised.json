@@ -75,6 +75,8 @@
   "steps": {
     "ask": {
       "do": "talk",
+      "scene_talk": [{"op": "notice", "at": "girl", "ticks": 40, "delay": 60}],
+      "scene_done": [{"op": "sound", "sound": "minecraft:block.wood.hit", "at": "player", "volume": 0.4, "pitch": 0.5, "only": true, "delay": 600}, {"op": "sound", "sound": "minecraft:block.wood.hit", "at": "player", "volume": 0.4, "pitch": 0.5, "only": true, "delay": 640}],
       "who": "giver",
       "clock": {
         "seventh": [
@@ -121,6 +123,7 @@
     },
     "see_debtor": {
       "do": "talk",
+      "scene_talk": [{"op": "sit", "who": "debtor", "facing": "well"}],
       "who": "debtor",
       "goal": "Speak with {debtor} at {place:steading}",
       "say": [
@@ -347,6 +350,7 @@
     },
     "choose_thing": {
       "do": "talk",
+      "scene_talk": [{"op": "look", "who": "girl", "at": "debtor", "delay": 20}],
       "who": "debtor",
       "goal": "Choose what {debtor} carries down",
       "say": "Then say what I carry. One thing, in my two hands, given and not thrown. And remember that if you've read it wrong, it isn't you on the rope.",
@@ -389,43 +393,12 @@
     },
     "down_watch": {
       "do": "vigil",
+      "scene": [{"op": "film", "from": "well", "up": 2.0, "side": 1.0, "at": "debtor", "ticks": 80, "delay": 20}, {"op": "hold", "who": "debtor", "item": "minecraft:lead", "ticks": 600}, {"op": "hush", "ticks": 1200, "delay": 40}, {"op": "rope", "who": "debtor", "ticks": 1100, "delay": 30, "held": "well_rope_held", "mark": "well_rope_slipped", "slipped": "end:dropped", "ask": ["Take the rope. Twice round the post, and hold it.", "The rope. I'll not go over till you've hold of it."]}],
       "at": "well",
       "when": "night",
       "gap": 9,
       "goal": "Hold the rope while {debtor} goes down",
-      "lines": [
-        {
-          "who": "debtor",
-          "say": "Take the rope twice round the post. If I shout, you pull, and you don't stop to ask why."
-        },
-        {
-          "say": "He goes over the lip backwards with it held against his chest in both hands. The dark takes him at the knees, then at the shoulders.",
-          "sound": "minecraft:block.wood.step"
-        },
-        {
-          "say": "The rope pays out a long way. Further than the well is deep.",
-          "sound": "minecraft:block.wood.hit"
-        },
-        {
-          "say": "The rope stops. Nothing comes up, no voice and no sound, for as long as it takes to say the hours.",
-          "sound": "minecraft:ambient.cave"
-        },
-        {
-          "say": {
-            "?mark:well_carried_stone": "Three knocks come up through the stone, slow and even. Then a long scraping, as of something heavy being turned over and over.",
-            "?": "Three knocks come up through the stone, slow and even. Then one more, lighter."
-          },
-          "sound": "minecraft:block.stone.hit"
-        },
-        {
-          "who": "debtor",
-          "say": {
-            "?mark:well_carried_doll": "It took her. It held her up to look at her a long while, and it took her gentle. Pull me up. Pull.",
-            "?mark:well_carried_stone": "It took it. And it laughed. I never want to hear that again as long as I live. Pull me up, for pity's sake.",
-            "?": "It took it. It turned it over like a man with a coin he doesn't know, and then it took it. Pull me up."
-          }
-        }
-      ],
+      "lines": [{"who": "debtor", "say": "Take the rope twice round the post. If I shout, you pull, and you don't stop to ask why."}, {"say": "He goes over the lip backwards with it held against his chest in both hands. The dark takes him at the knees, then at the shoulders.", "sound": "minecraft:block.wood.step", "until": "mark:well_rope_held"}, {"say": "The rope pays out a long way. Further than the well is deep.", "sound": "minecraft:block.wood.hit"}, {"say": "The rope stops. Nothing comes up, no voice and no sound, for as long as it takes to say the hours.", "sound": "minecraft:ambient.cave"}, {"say": {"?mark:well_carried_stone": "Three knocks come up through the stone, slow and even. Then a long scraping, as of something heavy being turned over and over.", "?": "Three knocks come up through the stone, slow and even. Then one more, lighter."}, "sound": "minecraft:block.stone.hit"}, {"who": "debtor", "say": {"?mark:well_carried_doll": "It took her. It held her up to look at her a long while, and it took her gentle. Pull me up. Pull.", "?mark:well_carried_stone": "It took it. And it laughed. I never want to hear that again as long as I live. Pull me up, for pity's sake.", "?": "It took it. It turned it over like a man with a coin he doesn't know, and then it took it. Pull me up."}}],
       "journal": "{debtor} went down his well with one thing in his two hands, and gave it. Something took it from him.",
       "then": "end:loophole",
       "within": "seventh",
@@ -546,6 +519,7 @@
     },
     "pay_watch": {
       "do": "vigil",
+      "scene": [{"op": "film", "from": "well", "up": 2.0, "side": 1.0, "at": "debtor", "ticks": 80, "delay": 20}, {"op": "hold", "who": "debtor", "item": "minecraft:lead", "ticks": 600}, {"op": "hush", "ticks": 1200, "delay": 40}],
       "at": "well",
       "when": "night",
       "gap": 9,
@@ -580,6 +554,7 @@
     }
   },
   "endings": {
+    "dropped": {"failed": true, "text": "{debtor} went over the lip backwards with the rope against his chest, and the rope ran through my hands. I heard him a long way down, and then I didn't.", "reward": {"hearts": -20}, "town": ["{debtor} fell in his own well the night before the seventh. {player} was holding the rope, they say.", "The girl won't go near the yard. Somebody's taken her in."]},
     "refused": {
       "text": "I told {giver} that a dry well is a dry well, and left the Marlows to theirs."
     },

@@ -8,7 +8,7 @@
     "monster": {
       "bounding_box": "piece",
       "spawns": [
-        {"type": "jaymoskingdoms:big_golem", "weight": 1, "minCount": 1, "maxCount": 1}
+        {"type": "jaymoskingdoms:big_golem", "weight": 1, "count": 1}
       ]
     }
   }

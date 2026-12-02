@@ -62,6 +62,8 @@ public final class AetherAnimals {
 	public static final int COMMON_WEIGHT = 14, RARE_WEIGHT = 1;
 	public static final int KIRRID_MIN = 1, KIRRID_MAX = 2, BURRUKAI_MIN = 1, BURRUKAI_MAX = 1, TAEGORE_MIN = 1, TAEGORE_MAX = 2;
 	public static final int BUNNY_MIN = 1, BUNNY_MAX = 3, HERD_MIN = 2, HERD_MAX = 4;
+	/** Wild moas out in the open (besides the nests): lower than the herds, as they are big and guard ground. */
+	public static final int MOA_WEIGHT = 8, MOA_MIN = 1, MOA_MAX = 2;
 	public static final int PRISMALLARD_MIN = 1, PRISMALLARD_MAX = 3, INSECT_MIN = 1, INSECT_MAX = 2;
 	/** A natural aerwhale spawn passes only one roll in this many; it needs open sky and light. */
 	public static final int WHALE_ROLL = 40;
@@ -221,9 +223,10 @@ public final class AetherAnimals {
 		BiomeModifications.addSpawn(zones, MobCategory.CREATURE, BURRUKAI, COMMON_WEIGHT, BURRUKAI_MIN, BURRUKAI_MAX);
 		BiomeModifications.addSpawn(zones, MobCategory.CREATURE, KIRRID, COMMON_WEIGHT, KIRRID_MIN, KIRRID_MAX);
 		BiomeModifications.addSpawn(zones, MobCategory.CREATURE, AetherMobs.AERBUNNY, COMMON_WEIGHT, BUNNY_MIN, BUNNY_MAX);
-		BiomeModifications.addSpawn(zones, MobCategory.CREATURE, AetherMobs.PHYG, RARE_WEIGHT, HERD_MIN, HERD_MAX);
-		BiomeModifications.addSpawn(zones, MobCategory.CREATURE, AetherMobs.FLYING_COW, RARE_WEIGHT, HERD_MIN, HERD_MAX);
-		BiomeModifications.addSpawn(zones, MobCategory.CREATURE, AetherMobs.SHEEPUFF, RARE_WEIGHT, HERD_MIN, HERD_MAX);
+		BiomeModifications.addSpawn(zones, MobCategory.CREATURE, AetherMobs.PHYG, COMMON_WEIGHT, HERD_MIN, HERD_MAX);
+		BiomeModifications.addSpawn(zones, MobCategory.CREATURE, AetherMobs.FLYING_COW, COMMON_WEIGHT, HERD_MIN, HERD_MAX);
+		BiomeModifications.addSpawn(zones, MobCategory.CREATURE, AetherMobs.SHEEPUFF, COMMON_WEIGHT, HERD_MIN, HERD_MAX);
+		BiomeModifications.addSpawn(zones, MobCategory.CREATURE, AetherMobs.MOA, MOA_WEIGHT, MOA_MIN, MOA_MAX);
 		BiomeModifications.addSpawn(zones, MobCategory.AMBIENT, GLITTERWING, RARE_WEIGHT, INSECT_MIN, INSECT_MAX);
 		BiomeModifications.addSpawn(zones, MobCategory.AMBIENT, SHROUDWING, RARE_WEIGHT, INSECT_MIN, INSECT_MAX);
 		BiomeModifications.addSpawn(zones, MobCategory.CREATURE, AERWHALE, RARE_WEIGHT, 1, 1);

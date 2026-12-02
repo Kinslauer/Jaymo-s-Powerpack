@@ -70,6 +70,10 @@ public final class FireSmoke {
 	static final float SETTLE_RISE_MIN = 0.045F, SETTLE_RISE_MAX = 0.07F, SPREAD_MIN = 0.04F, SPREAD_MAX = 0.09F;
 	/** Its grey (by day) at the foot and the top, and how thick it is at the foot. */
 	static final float GREY_FOOT = 0.22F, GREY_TOP = 0.46F, ALPHA = 0.55F;
+	/** The plume's black core (one puff in {@link #CORE_EVERY} of the budget): its size, life and rise against a plume
+	 * puff's, its grey at the foot and how thick. */
+	static final int CORE_EVERY = 3;
+	static final float CORE_SIZE = 0.45F, CORE_LIFE = 0.45F, CORE_RISE = 0.6F, CORE_GREY = 0.05F, CORE_ALPHA = 0.85F;
 	/** How lit from below by the flames a plume's puff and a ground bank's start out (0..1; {@link StormParticle#lit}). */
 	static final float PLUME_LIT = 0.6F, GROUND_LIT = 0.4F;
 	/** How fast it leans with the wind once aloft, as a share of the wind's own drift. */
@@ -306,6 +310,12 @@ public final class FireSmoke {
 			int gx = BlockPos.getX(e.getLongKey()), gz = BlockPos.getZ(e.getLongKey());
 			float blaze = Mth.clamp(round(gx, gz) / BIG, 0.0F, 1.0F);
 			for (int i = 0; i < n; i++) {
+				if (i % CORE_EVERY == CORE_EVERY - 1) {
+					// every third puff of the budget is the plume's black core, low over the flames
+					core(minecraft, level, random, (gx << CELL) + random.nextDouble() * (1 << CELL), cell.top + 0.5 + random.nextDouble(),
+						(gz << CELL) + random.nextDouble() * (1 << CELL), blaze, wx, wz);
+					continue;
+				}
 				plume(minecraft, level, random, (gx << CELL) + random.nextDouble() * (1 << CELL), cell.top + 1.0 + random.nextDouble() * 2.0,
 					(gz << CELL) + random.nextDouble() * (1 << CELL), blaze, wx, wz);
 			}
@@ -323,6 +333,18 @@ public final class FireSmoke {
 		float rise = Mth.lerp(random.nextFloat(), RISE_MIN, RISE_MAX) * (0.85F + 0.3F * blaze);
 		minecraft.particleEngine.add(new StormParticle(level, x, y, z, StormsClient.cloudSprites.get(random), StormParticle.SMOKE, 0, size, life,
 			GREY_FOOT, GREY_FOOT * 0.95F, GREY_FOOT * 0.92F, ALPHA).smoke(rise, wx, wz, SWELL, GREY_FOOT, GREY_TOP).lit(PLUME_LIT));
+	}
+
+	/**
+	 * One puff of a plume's dense, dark core at (x, y, z) (Andy's smoke picks, 2026-12-02): smaller and nearly black,
+	 * lit orange by the flames under it, rising slower and paling to the plume's grey as it climbs and spreads.
+	 */
+	private static void core(Minecraft minecraft, ClientLevel level, RandomSource random, double x, double y, double z, float blaze, double wx, double wz) {
+		float size = Mth.lerp(blaze, SIZE_SMALL, SIZE_BIG) * CORE_SIZE * (0.8F + random.nextFloat() * 0.4F);
+		int life = (int)(Mth.nextInt(random, LIFE_MIN, LIFE_MAX) * CORE_LIFE);
+		float rise = Mth.lerp(random.nextFloat(), RISE_MIN, RISE_MAX) * CORE_RISE;
+		minecraft.particleEngine.add(new StormParticle(level, x, y, z, StormsClient.cloudSprites.get(random), StormParticle.SMOKE, 0, size, life,
+			CORE_GREY, CORE_GREY * 0.95F, CORE_GREY * 0.92F, CORE_ALPHA).smoke(rise, wx * 0.5, wz * 0.5, SWELL * 1.5F, CORE_GREY, GREY_TOP).lit(1.0F));
 	}
 
 	/** One settling puff at (x, y, z), over a blaze of {@code blaze} (0..1): a plume puff that rises only a little and

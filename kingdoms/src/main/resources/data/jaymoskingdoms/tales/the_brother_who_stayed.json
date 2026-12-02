@@ -32,7 +32,8 @@
       ]
     },
     "ask_why": {
-      "do": "talk", "who": "giver",
+      "do": "talk",
+      "scene_talk": [{"op": "hold", "who": "giver", "item": "minecraft:paper", "ticks": 100, "delay": 20}, {"op": "swing", "who": "giver", "delay": 40}, {"op": "page", "title": "A Letter Never Sent", "by": "{giver}", "delay": 50, "lines": ["Corin.\n\nI said inside a year. It is a year tomorrow. I have work, of a kind, and a bed, of a kind, and nothing yet worth sending for you to come to.", "Half the calf money is yours. I have not spent it. I have not spent it three times now.\n\nI will send when there is something. Tell mother I am well. Don't tell her where."]}], "who": "giver",
       "say": [
         "One of us had to stay. The farm couldn't feed four and couldn't be left. We said we'd draw straws for it, him and me, on the Sunday.",
         "I went on the Saturday night. Out of the window, with the money from the sold calf, and half of that was his. I told myself I'd send for him inside a year. Then it was two years and no good news to send, and then it was easier to be someone who had no brother. That's the why. It doesn't improve with telling."
@@ -42,9 +43,11 @@
         { "say": "Some windows are best left shut.", "then": "end:refused", "against": ["self"] }
       ]
     },
-    "to_village": { "do": "go", "to": "village", "goal": "Travel with {giver} to the village they left", "journal": "We came to the village {giver} left twelve years ago.", "then": "ask_neighbour" },
+    "to_village": { "do": "go",
+      "scene_near": {"at": "village", "range": 40, "do": [{"op": "glimpse", "at": "village", "ticks": 70}, {"op": "look", "who": "giver", "at": "village"}]}, "to": "village", "goal": "Travel with {giver} to the village they left", "journal": "We came to the village {giver} left twelve years ago.", "then": "ask_neighbour" },
     "ask_neighbour": {
-      "do": "talk", "who": "neighbour", "goal": "Ask in the village after Corin",
+      "do": "talk",
+      "scene": [{"op": "walk", "who": "neighbour", "to": "giver", "speed": 0.6, "delay": 20}, {"op": "say", "who": "neighbour", "line": "Bless me. I'd know that face anywhere. You've come home, then.", "delay": 80}], "who": "neighbour", "goal": "Ask in the village after Corin",
       "say": {
         "?fate=buried": [
           "Well. Look what the road has brought back. I knew you by the walk. You had it at six. Don't stand there like a pedlar. You'll be wanting Corin.",
@@ -98,9 +101,12 @@
       "then": { "?fate=buried": "to_grave", "?fate=bitter": "to_farm", "?": "to_camp" }
     },
 
-    "to_grave": { "do": "go", "to": "grave", "goal": "Go with {giver} to the burying ground", "then": "at_grave" },
+    "to_grave": { "do": "go",
+
+      "scene_done": [{"op": "block", "at": "grave", "block": "minecraft:poppy"}, {"op": "glimpse", "at": "grave", "ticks": 50, "delay": 10}], "to": "grave", "goal": "Go with {giver} to the burying ground", "then": "at_grave" },
     "at_grave": {
-      "do": "talk", "who": "giver", "goal": "Stand with {giver} at Corin's grave",
+      "do": "talk",
+      "scene_talk": [{"op": "crouch", "who": "giver", "ticks": 400}, {"op": "hush", "ticks": 400}], "who": "giver", "goal": "Stand with {giver} at Corin's grave",
       "say": [
         "There. By our mother. Somebody has kept it weeded. Somebody has kept a lantern here: look, the wick's trimmed. That'll be the wife.",
         "I had a speech. It's gone. Corin. I took the calf money, and half was yours. I've carried it in every purse I've owned since, the exact sum, and never spent down to it, as if that made it not stolen. I'll leave it with your wife. It's late. You'd say it's late. You'd say it, and then you'd ask if I had eaten."
@@ -149,7 +155,9 @@
 
     "to_farm": { "do": "go", "to": "farm", "goal": "Go up to the farm with {giver}", "then": "see_brother" },
     "see_brother": {
-      "do": "talk", "who": "brother", "goal": "Speak with Corin",
+      "do": "talk",
+      "scene": [{"op": "hold", "who": "brother", "item": "minecraft:iron_axe", "ticks": 300}, {"op": "work", "who": "brother", "every": 30, "ticks": 200}, {"op": "look", "who": "brother", "at": "giver", "delay": 200}],
+      "scene_talk": [{"op": "look", "who": "brother", "at": "player"}, {"op": "look", "who": "giver", "at": "brother", "delay": 10}], "who": "brother", "goal": "Speak with Corin",
       "say": [
         "I saw you from the top field an hour since. I thought, that walks like someone I used to know. Then I thought, no, that one's dead, or as good as. Mind the gate. The hinge has gone and I've not had the time.",
         "You'll have a speech. Say it to the ox, he's patient. I've the fence down on the low pasture since the gales, and forty ewes that know it.",
@@ -173,7 +181,8 @@
       ]
     },
     "mend": {
-      "do": "build", "at": "pasture", "blocks": "#minecraft:fences", "count": 10, "goal": "Mend the fence on the low pasture",
+      "do": "build",
+      "scene": [{"op": "walk", "who": "giver", "to": "pasture", "speed": 0.6}, {"op": "walk", "who": "brother", "to": "pasture", "speed": 0.6, "delay": 10}, {"op": "work", "who": "giver", "every": 30, "ticks": 2400, "delay": 200}, {"op": "work", "who": "brother", "every": 34, "ticks": 2400, "delay": 210}, {"op": "hold", "who": "brother", "item": "minecraft:iron_nugget", "ticks": 80, "delay": 1200}, {"op": "look", "who": "brother", "at": "giver", "delay": 1210}, {"op": "swing", "who": "brother", "delay": 1240}, {"op": "hold", "who": "giver", "item": "minecraft:iron_nugget", "ticks": 100, "delay": 1245}, {"op": "look", "who": "giver", "at": "brother", "delay": 1250}], "at": "pasture", "blocks": "#minecraft:fences", "count": 10, "goal": "Mend the fence on the low pasture",
       "journal": "We mended the low pasture fence, the three of us. Nobody said anything for most of the afternoon.",
       "then": "brother_mended"
     },
@@ -214,7 +223,8 @@
 
     "to_camp": { "do": "go", "to": "camp", "goal": "Go to the camp in the birch wood with {giver}", "then": "parley" },
     "parley": {
-      "do": "talk", "who": "brother_armed", "goal": "Speak with Corin",
+      "do": "talk",
+      "scene_talk": [{"op": "look", "who": "brother_armed", "at": "giver"}, {"op": "look", "who": "giver", "at": "brother_armed", "delay": 10}], "who": "brother_armed", "goal": "Speak with Corin",
       "say": [
         "Hands open. Good. Somebody in the village still gives sound advice. Lads, look here. This is the one I told you of. The one who got out.",
         "You look well. Fed. I had a farm to give you a seat at, once. Now I've a log. They gave me one day. I stood in father's kitchen with a steward's man counting our spoons, and I thought: there were two of us meant to hold this, and one of us is at a fair somewhere.",
@@ -237,7 +247,8 @@
       ]
     },
     "fight": {
-      "do": "foe", "who": "brother_armed", "goal": "Stand with {giver} against Corin",
+      "do": "foe",
+      "scene": [{"op": "say", "who": "brother_armed", "line": "Now, lads.", "color": "red", "range": 32}], "who": "brother_armed", "goal": "Stand with {giver} against Corin",
       "taunt": "Come on, then. You owe me a Sunday.",
       "plea": "Enough. Enough. Look at us. Father would take a strap to the pair of us. Finish it or don't, but don't stand there looking sorry.",
       "mercy": "Nobody is finishing anything. Get up, Corin.",

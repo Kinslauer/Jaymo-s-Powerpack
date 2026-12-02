@@ -1,0 +1,56 @@
+{
+  "school": "spell_power:frost",
+  "range": 0.0,
+  "tier": 1,
+  "type": "PASSIVE",
+  "passive": {
+    "triggers": [
+      {
+        "type": "SPELL_CAST",
+        "target_override": "CASTER",
+        "chance": 0.25,
+        "spell": {
+          "school": "spell_power:frost",
+          "type": "ACTIVE"
+        }
+      }
+    ]
+  },
+  "target": {
+    "type": "FROM_TRIGGER"
+  },
+  "deliver": {
+    "type": "STASH_EFFECT",
+    "stash_effect": {
+      "id": "jaymoskingdoms:frost_ward",
+      "duration": 8.0,
+      "triggers": [
+        {
+          "type": "DAMAGE_TAKEN"
+        }
+      ],
+      "amplifier_power_multiplier": 0.2,
+      "consume": 0
+    }
+  },
+  "impacts": [
+    {
+      "action": {
+        "type": "STATUS_EFFECT",
+        "status_effect": {
+          "effect_id": "wizards:frost_slowness",
+          "duration": 5.0,
+          "amplifier": 2,
+          "amplifier_cap": 9,
+          "apply_mode": "ADD"
+        }
+      }
+    }
+  ],
+  "cost": {
+    "durability": 0,
+    "cooldown": {
+      "duration": 16.0
+    }
+  }
+}

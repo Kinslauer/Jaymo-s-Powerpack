@@ -196,12 +196,6 @@ public final class McaCompat {
 		return LOADED ? McaBridge.spawnZombie(level, at) : null;
 	}
 
-	/** An MCA villager whose job trades (not a guard's, an outlaw's, a worker's, a nitwit's or no job), so sneak + right click trades. */
-	static boolean trades(net.minecraft.world.entity.Entity entity) {
-		return isMca(entity) && entity instanceof Villager v && !v.getVillagerData().profession().is(net.minecraft.world.entity.npc.villager.VillagerProfession.NITWIT)
-			&& !v.getVillagerData().profession().is(net.minecraft.world.entity.npc.villager.VillagerProfession.NONE) && !McaBridge.cannotTrade(v);
-	}
-
 	/** (0.5.29) An MCA villager (their own menu has the Quests button). */
 	static boolean isMca(net.minecraft.world.entity.Entity entity) {
 		return LOADED && entity instanceof Villager v && McaBridge.isMca(v);
@@ -420,6 +414,13 @@ public final class McaCompat {
 		}
 	}
 
+	/** {@code child} is {@code mother}'s and {@code father}'s in MCA's family tree (a household settled together, {@link HearthVillages}); nothing without MCA. */
+	static void parents(ServerLevel level, LivingEntity child, LivingEntity mother, LivingEntity father) {
+		if (LOADED) {
+			McaBridge.parents(level, child, mother, father);
+		}
+	}
+
 	/** (0.7.19) {@code a} and {@code b} marry (MCA); true if they did. */
 	static boolean marry(Villager a, Villager b) {
 		return LOADED && courtable(a, b) && McaBridge.marry(a, b);
@@ -492,6 +493,7 @@ public final class McaCompat {
 			// (0.7.413) hired villagers learn from fights; drifters for hire
 			Learners.register();
 			Drifters.register();
+			MohkneeGang.register();
 			Adventurers.register();
 			AdventurerClasses.register();
 			Taverns.register();
@@ -861,6 +863,18 @@ public final class McaCompat {
 		return LOADED && McaBridge.waryOpening(villager, player);
 	}
 
+	/** The Elder's offer: his talk screen opens for {@code player} ({@link McaBridge#openNightkin}). */
+	static void openNightkin(net.minecraft.server.level.ServerPlayer player, net.minecraft.world.entity.LivingEntity elder) {
+		if (LOADED) {
+			McaBridge.openNightkin(player, elder);
+		}
+	}
+
+	/** The opening of the Elder while his offer stands ({@link McaBridge#nightkinOpening}). */
+	public static boolean nightkinOpening(net.minecraft.world.entity.LivingEntity villager, net.minecraft.server.level.ServerPlayer player) {
+		return LOADED && McaBridge.nightkinOpening(villager, player);
+	}
+
 	/** (0.7.424) The opening of one held down for questioning ({@link McaBridge#questioningOpening}). */
 	public static boolean questioningOpening(net.minecraft.world.entity.LivingEntity villager, net.minecraft.server.level.ServerPlayer player) {
 		return LOADED && McaBridge.questioningOpening(villager, player);
@@ -869,6 +883,21 @@ public final class McaCompat {
 	/** A ruin keeper's opening: the next tale of their city ({@link McaBridge#keeperOpening}). */
 	public static boolean keeperOpening(net.minecraft.world.entity.LivingEntity villager, net.minecraft.server.level.ServerPlayer player) {
 		return LOADED && McaBridge.keeperOpening(villager, player);
+	}
+
+	/** A temperament's own opening: a feud, a gloomy turn away, a liar found out ({@link McaBridge#temperOpening}). */
+	public static boolean temperOpening(net.minecraft.world.entity.LivingEntity villager, net.minecraft.server.level.ServerPlayer player) {
+		return LOADED && McaBridge.temperOpening(villager, player);
+	}
+
+	/** A cheerful or kindhearted stranger gives their name unasked as the talk starts ({@link McaBridge#forwardOpening}). */
+	public static boolean forwardOpening(net.minecraft.world.entity.LivingEntity villager, net.minecraft.server.level.ServerPlayer player) {
+		return LOADED && McaBridge.forwardOpening(villager, player);
+	}
+
+	/** A forest ranger's own opening: the hunt, their trade, or a scolding ({@link McaBridge#rangerOpening}). */
+	public static boolean rangerOpening(net.minecraft.world.entity.LivingEntity villager, net.minecraft.server.level.ServerPlayer player) {
+		return LOADED && McaBridge.rangerOpening(villager, player);
 	}
 
 	/** (2026-11-19) An old druid's own opening: who she is, her grove, her want ({@link McaBridge#druidOpening}). */

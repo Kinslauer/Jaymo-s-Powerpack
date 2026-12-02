@@ -26,8 +26,9 @@ public final class DarktideMove {
 	public static final int CAST = 12;
 	/** A creature reeling back (riposted, Gedan-parried). */
 	public static final int REEL = 13;
-	/** Sinking into water or shadow (Undertow). */
+	/** Sinking into water or shadow (Undertow); variant {@link #SINK_BACK}: falling backward into the pool (a step to a foe). */
 	public static final int SINK = 14;
+	public static final int SINK_DOWN = 0, SINK_BACK = 1;
 	/** Staggered: the guard broke. */
 	public static final int STAGGER = 15;
 	/** Dark Strike charging (R held); variant {@link #CHARGE_BLADE} (blade raised overhead) or {@link #CHARGE_FIST} (fist drawn back). */
@@ -54,6 +55,9 @@ public final class DarktideMove {
 
 	static void play(LivingEntity entity, int kind, int duration, int variant) {
 		entity.setAttached(DarktideState.MOVE, new DarktideState.Move(kind, entity.level().getGameTime(), duration, variant));
+		if (entity instanceof net.minecraft.server.level.ServerPlayer player && kind != REEL && kind != STAGGER) {
+			DarktidePower.stir(player);
+		}
 	}
 
 	static void clear(LivingEntity entity) {

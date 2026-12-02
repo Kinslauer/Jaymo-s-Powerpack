@@ -1,0 +1,26 @@
+{
+  "school": "spell_power:arcane",
+  "range": 0.0,
+  "tier": 1,
+  "type": "MODIFIER",
+  "modifiers": [
+    {
+      "spell_pattern": "wizards:arcane_barrage",
+      "summon_attribute_scaling": {
+        "entries": [
+          {
+            "attribute_id": "spell_power:haste",
+            "modifiers": [
+              {
+                "attribute_id": "spell_power:haste",
+                "operation": "ADD_VALUE",
+                "base": -100.0,
+                "coefficient": 1.0
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

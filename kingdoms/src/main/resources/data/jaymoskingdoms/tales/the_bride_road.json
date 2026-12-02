@@ -1,5 +1,6 @@
 {
   "title": "The Bride Road",
+  "worry": "bed",
   "start": { "by": "giver", "weight": 1 },
   "roll": { "hand": ["bride", "suitor", "kin"] },
   "cast": {
@@ -9,6 +10,7 @@
     "suitor": { "name": ["Colm Wade", "Jack Thorley", "Dickon Reeve"], "body": "villager", "job": "farmer", "female": false },
     "raider": { "name": ["Gil Harrow", "Ned Skaith", "Hob Varley"], "body": "fighter", "female": false, "at": "milestone", "health": 50, "damage": 6, "armor": 6, "hand": "minecraft:stone_axe", "chest": "minecraft:leather_chestplate", "men": 2 }
   },
+  "signs": {"wedding": {"kind": "bunting", "at": "yard"}},
   "places": {
     "yard": { "at": "home", "name": "the yard" },
     "milestone": { "at": "road", "from": "home", "dist": [200, 380], "name": "the ninth milestone" },
@@ -20,7 +22,8 @@
   "first": "ask",
   "steps": {
     "ask": {
-      "do": "talk", "who": "giver",
+      "do": "talk",
+      "scene_talk": [{"op": "look", "who": "giver", "at": "yard", "delay": 10}, {"op": "look", "who": "bride", "at": "player", "delay": 20}, {"op": "notice", "at": "bride", "ticks": 40, "delay": 40}], "who": "giver",
       "say": [
         "You have the look of somebody who has walked roads and come back off them. I need a body walked to {place:far}. {bride}, old Ashdown's girl. She is to wed {groom}, the miller there, at the week's end.",
         "Her brother was to take her, and has put his leg through a barn floor. Her father cannot leave his bed. I stood witness to the match, so it falls to me to see her delivered, and I cannot leave my work. There is {coins:14} when she stands at the mill door."
@@ -44,7 +47,8 @@
       ]
     },
     "meet_bride": {
-      "do": "talk", "who": "bride", "goal": "Meet {bride} in {place:yard}", "clock": { "wedding": 5 },
+      "do": "talk",
+      "scene_talk": [{"op": "hold", "who": "bride", "item": "minecraft:bundle", "ticks": 2400}, {"op": "extra", "as": "father", "at": "yard", "ticks": 1200}, {"op": "look", "who": "+father", "at": "player", "delay": 10}, {"op": "glimpse", "at": "+father", "ticks": 40, "delay": 80}], "who": "bride", "goal": "Meet {bride} in {place:yard}", "clock": { "wedding": 5 },
       "say": [
         "You are the escort. Good. I had wagered on a cousin with a cudgel. Has {giver} told you what I am worth? Three harvests of flour, ground fine. I have done the sum. It comes to rather less than a good cow.",
         "I can walk twenty miles in a day and I do not need to be talked to. Two things. I carry my own bundle. And if I say we stop, we stop, and you do not ask why."
@@ -63,7 +67,8 @@
       ]
     },
     "road_word": {
-      "do": "talk", "who": "giver", "goal": "Hear {giver}'s word about the road",
+      "do": "talk",
+      "scene_talk": [{"op": "look", "who": "stranger", "at": "player", "delay": 40}, {"op": "say", "who": "stranger", "line": "Three of them, at the ninth stone. Sat there since morning, watching the road. I came by the back lane.", "delay": 60}], "who": "giver", "goal": "Hear {giver}'s word about the road",
       "say": [
         "One thing before you go. A carter came in last night by the bride road. Three men at the ninth milestone, sat on their hands, stopping nobody. Waiting. It may be nothing. It may be a cart they are owed.",
         "You have three ways, as I see it. Walk her straight up the road. Go ahead yourself after dark and see what they are. Or take the drovers' track over the hill, which is two days longer.",
@@ -80,7 +85,9 @@
       "then": "scout_watch"
     },
     "scout_watch": {
-      "do": "vigil", "at": "overlook", "goal": "Watch the men at the milestone", "when": "night", "gap": 12, "within": "wedding", "late": "end:overdue", "until": "before the wedding day at the mill",
+      "do": "vigil",
+      "scene": [{"op": "block", "at": "milestone", "block": "minecraft:campfire"}, {"op": "film", "from": "overlook", "up": 2.5, "at": "milestone", "ticks": 120, "delay": 40}, {"op": "hush", "ticks": 1200, "delay": 40}],
+      "scene_near": {"at": "milestone", "range": 14, "do": [{"op": "say", "who": "raider", "line": "A bride and one hired sword. Easy coin, he said.", "range": 16}, {"op": "say", "who": "raider", "line": "Easy coin's never easy. Keep your eyes on the road.", "range": 16, "delay": 80}]}, "at": "overlook", "goal": "Watch the men at the milestone", "when": "night", "gap": 12, "within": "wedding", "late": "end:overdue", "until": "before the wedding day at the mill",
       "lines": [
         { "say": "Three men round a small fire below the milestone. No cart, no packs, no beasts. They are not travelling.", "sound": "minecraft:block.fire.ambient" },
         { "say": "One has a stone axe across his knees. The other two have cudgels, and between them lies a sack with a drawstring, long enough for a person." },
@@ -112,7 +119,9 @@
       "then": "hill_fire"
     },
     "hill_fire": {
-      "do": "talk", "who": "bride", "goal": "Speak with {bride} at the hill fire",
+      "do": "talk",
+      "scene": [{"op": "say", "who": "bride", "line": "Sit with me. Before I lose my nerve.", "delay": 20}],
+      "scene_talk": [{"op": "sit", "who": "bride", "facing": "player"}, {"op": "film", "from": "player", "up": 1.3, "side": 0.9, "at": "bride", "ticks": 100, "delay": 10}], "who": "bride", "goal": "Speak with {bride} at the hill fire",
       "say": {
         "?hand=bride": [
           "You took the hill. Of all the careful fools {giver} could have hired.",
@@ -137,7 +146,9 @@
       ]
     },
     "escort_far_long": {
-      "do": "escort", "who": "bride", "to": "mill", "goal": "Walk {bride} on to {place:mill}", "within": "wedding", "late": "end:overdue", "until": "before the wedding day at the mill",
+      "do": "escort",
+      "scene": [{"op": "wear", "who": "groom", "item": "minecraft:leather_chestplate", "slot": "chest", "ticks": 6000}],
+      "scene_near": {"at": "mill", "range": 24, "do": [{"op": "glimpse", "at": "groom", "ticks": 50}, {"op": "look", "who": "groom", "at": "bride", "delay": 10}]}, "who": "bride", "to": "mill", "goal": "Walk {bride} on to {place:mill}", "within": "wedding", "late": "end:overdue", "until": "before the wedding day at the mill",
       "then": "groom_talk_long"
     },
     "groom_talk_long": {
@@ -159,7 +170,8 @@
       "then": "ambush"
     },
     "ambush": {
-      "do": "foe", "who": "raider", "goal": "Fight off the men at the milestone",
+      "do": "foe",
+      "scene": [{"op": "tree"}, {"op": "say", "who": "raider", "line": "That's far enough.", "color": "red", "range": 48, "delay": 40}], "who": "raider", "goal": "Fight off the men at the milestone",
       "taunt": {
         "?hand=kin": "That's her, in the grey hood. Make it quick, and make it look as if the road did it.",
         "?": "That's her, in the grey hood. Take the girl, and do not mark her."
@@ -227,7 +239,9 @@
         { "say": "Take the coast road. Your men are alive to swear the road took you, and I'll swear it with them.", "if": "hand=bride & !mark:bride_road_raider_dead", "then": "report_gone", "mark": "bride_road_men_swear", "journal": "I let {bride} take the coast road at first light. Her hired men are alive, and will say the road took her if they are asked. So will I.", "against": ["honour"] }
       ]
     },
-    "escort_far": { "do": "escort", "who": "bride", "to": "mill", "goal": "Walk {bride} on to {place:mill}", "within": "wedding", "late": "end:overdue", "until": "before the wedding day at the mill", "then": "groom_talk" },
+    "escort_far": { "do": "escort",
+      "scene": [{"op": "wear", "who": "groom", "item": "minecraft:leather_chestplate", "slot": "chest", "ticks": 6000}],
+      "scene_near": {"at": "mill", "range": 24, "do": [{"op": "glimpse", "at": "groom", "ticks": 50}, {"op": "look", "who": "groom", "at": "bride", "delay": 10}]}, "who": "bride", "to": "mill", "goal": "Walk {bride} on to {place:mill}", "within": "wedding", "late": "end:overdue", "until": "before the wedding day at the mill", "then": "groom_talk" },
     "groom_talk": {
       "do": "talk", "who": "groom", "goal": "Speak with {groom} at the mill door",
       "say": [
@@ -268,7 +282,8 @@
       "then": "wed_after"
     },
     "wed_after": {
-      "do": "talk", "who": "bride", "goal": "Visit {bride} at {place:mill}",
+      "do": "talk",
+      "scene_near": {"at": "mill", "range": 20, "do": [{"op": "hold", "who": "bride", "item": "minecraft:wheat", "ticks": 600}, {"op": "work", "who": "bride", "every": 30, "ticks": 600}]}, "who": "bride", "goal": "Visit {bride} at {place:mill}",
       "say": {
         "?mark:bride_road_long & hand=kin": [
           "There is a son. {stepson}. He looked at me across the table the first night as a man looks at a cart he had thought to find in a ditch. He passes me the salt very civilly, and he has asked to be sent to the mill's other wheel, up the valley.",

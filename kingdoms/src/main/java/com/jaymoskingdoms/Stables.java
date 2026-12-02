@@ -884,7 +884,9 @@ public final class Stables {
 			new Ware(Tackroom.RACING_SADDLE, 1, 10, Wealth.Tier.PROSPEROUS),
 			new Ware(Tackroom.CHAIN_BARDING, 1, 14, Wealth.Tier.PROSPEROUS),
 			new Ware(Tackroom.WAR_SADDLE, 1, 14, Wealth.Tier.WEALTHY),
-			new Ware(Tackroom.PLATE_BARDING, 1, 28, Wealth.Tier.WEALTHY));
+			new Ware(Tackroom.PLATE_BARDING, 1, 28, Wealth.Tier.WEALTHY),
+			new Ware(Tackroom.SNOW_BARDING, 1, 18, Wealth.Tier.PROSPEROUS),
+			new Ware(Tackroom.KNIGHT_BARDING, 1, 34, Wealth.Tier.WEALTHY));
 	}
 
 	private static List<Ware> stock(MinecraftServer server, Faction f) {
@@ -1458,6 +1460,8 @@ public final class Stables {
 				player.sendSystemMessage(Component.translatable(Rulers.her("quest.jaymoskingdoms.race.won", Factions.get(level.getServer(), q.giver().faction())), q.objective().place(), raceLeft(level, q))
 					.withStyle(ChatFormatting.GOLD));
 				level.playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1.0F, 1.2F);
+				// (your time cut on a tally stick at the finish, and how the rival did: ErrandsAfield)
+				ErrandsAfield.raceWon(level, player, q);
 			}
 		}
 	}

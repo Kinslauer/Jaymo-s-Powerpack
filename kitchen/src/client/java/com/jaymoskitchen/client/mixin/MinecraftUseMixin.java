@@ -28,7 +28,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Carrying a corpse, right-clicking anywhere (at the air too, which normally sends nothing with an empty hand) lets go
- * of it: it drops from the arms, or with sneak held it's thrown a little way ahead. Only a plain right-click on a
+ * of it: on a block it's set down on that spot, at the air it drops from the arms, or with sneak + right-click held and let
+ * go it's thrown a little way ahead, harder the longer it was held. Dragging one, sneak + click takes it up into your arms and a click on a block swings it over onto that spot. Only a plain right-click on a
  * butcher block goes through as usual, to lay it on top (the great spit and a campfire too), and one on a butcher villager, to offer it to them. Carried or
  * dragged, a click in a meat hook's block space hangs it on the hook.
  */
@@ -68,6 +69,10 @@ abstract class MinecraftUseMixin {
 			return;
 		}
 		if (sameHold) {
+			if (com.jaymoskitchen.client.corpse.TossHoldClient.holding() && player.isShiftKeyDown()) {
+				// still winding up the throw: the server keeps count
+				ClientPlayNetworking.send(new Payloads.TossHold(true));
+			}
 			ci.cancel();
 			return;
 		}
@@ -81,17 +86,25 @@ abstract class MinecraftUseMixin {
 			ci.cancel();
 			return;
 		}
+		boolean toss = player.isShiftKeyDown();
 		if (dragging) {
-			// (0.5.31) a carcass dragged behind: a click on a butcher block (onto the table) or the great spit goes through, any other lets go
-			if (hitResult instanceof BlockHitResult block && block.getType() == HitResult.Type.BLOCK
+			// (0.5.31) a carcass dragged behind: a click on a butcher block (onto the table) or the great spit goes through
+			if (!toss && hitResult instanceof BlockHitResult block && block.getType() == HitResult.Type.BLOCK
 				&& jaymoskitchen$takesBody(player.level().getBlockState(block.getBlockPos()), false)) {
 				return;
 			}
-			ClientPlayNetworking.send(new Payloads.DropCarried(false));
+			// (with Jaymo's Powers' body menu) a tap on the body itself opens the menu: lift, throw, let go
+			if (!toss && CorpseEntity.menuPresent && hitResult instanceof EntityHitResult on && on.getEntity() == CorpseEntity.draggedBy(player)) {
+				return;
+			}
+			// Andy (2026-12-01): sneaking takes it up into your arms, as with someone downed ("make it consistent"); a click
+			// on a block swings it over onto that spot; any other lets go where it is
+			Vec3 spot = toss ? null : jaymoskitchen$spot(hitResult);
+			ClientPlayNetworking.send(spot != null ? Payloads.DropCarried.at(spot) : new Payloads.DropCarried(toss));
+			player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false);
 			ci.cancel();
 			return;
 		}
-		boolean toss = player.isShiftKeyDown();
 		if (!toss && hitResult instanceof BlockHitResult block && block.getType() == HitResult.Type.BLOCK
 			&& jaymoskitchen$takesBody(player.level().getBlockState(block.getBlockPos()), true)) {
 			return;
@@ -104,9 +117,30 @@ abstract class MinecraftUseMixin {
 		if (!toss && hitResult instanceof EntityHitResult entity && entity.getEntity() instanceof net.minecraft.world.entity.animal.equine.AbstractHorse) {
 			return;
 		}
-		// sneaking throws it a little way ahead (onto the ground, or into a cart); otherwise it just drops
-		ClientPlayNetworking.send(new Payloads.DropCarried(toss));
+		// sneaking, held and let go, throws it a little way ahead (onto the ground, or into a cart), harder the longer it
+		// was held (Andy, 2026-12-01: one throw input everywhere); a click on a block sets it down on that spot ("dropping
+		// them where your cursor is"); a click at the air drops it from the arms
+		if (toss) {
+			ClientPlayNetworking.send(new Payloads.TossHold(true));
+			com.jaymoskitchen.client.corpse.TossHoldClient.start();
+			ci.cancel();
+			return;
+		}
+		Vec3 spot = jaymoskitchen$spot(hitResult);
+		ClientPlayNetworking.send(spot != null ? Payloads.DropCarried.at(spot) : new Payloads.DropCarried(toss));
 		ci.cancel();
+	}
+
+	/**
+	 * Where a body let go of onto the block {@code hit} is set down: on its top where the crosshair is, or just off whichever
+	 * side was clicked (it drops to the ground there). Null for a click at the air or an entity.
+	 */
+	private static @Nullable Vec3 jaymoskitchen$spot(@Nullable HitResult hit) {
+		if (!(hit instanceof BlockHitResult block) || block.getType() != HitResult.Type.BLOCK) {
+			return null;
+		}
+		net.minecraft.core.Direction face = block.getDirection();
+		return block.getLocation().add(face.getStepX() * 0.35, face == net.minecraft.core.Direction.UP ? 0.05 : face.getStepY() * 0.35, face.getStepZ() * 0.35);
 	}
 
 	/**

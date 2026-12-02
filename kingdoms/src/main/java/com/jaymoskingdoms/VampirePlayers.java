@@ -295,6 +295,8 @@ public final class VampirePlayers {
 			.withStyle(ChatFormatting.DARK_RED));
 		player.level().playSound(null, player.blockPosition(), SoundEvents.EVOKER_PREPARE_SUMMON, SoundSource.PLAYERS, 0.6F, 0.5F);
 		NightbornBlood.woke(player, half);
+		// (Karma) a noble keeper's spirit stands with them against the blood; one who never met the spirits is answered by the Grue
+		DhampirStruggle.turned(player, half);
 		player.removeAttached(OldBlood.WILLING);
 		// (laid in it already during the black, or dug now: a death's rise, or no Powers to knock them out)
 		Boolean laid = LAID.remove(player.getUUID());
@@ -431,6 +433,8 @@ public final class VampirePlayers {
 		}
 		// (0.7.185) every bite eases the blood fever
 		BloodFever.bit(player, thrall);
+		// (a master's Grue is fed by blood)
+		com.jaymoskingdoms.spirits.Grue.drank(player);
 		if (Vampires.night(clock)) {
 			Vampires.expose(player, nightNo);
 		}

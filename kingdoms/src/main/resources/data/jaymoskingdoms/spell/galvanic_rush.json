@@ -1,0 +1,71 @@
+{
+  "school": "spell_power:lightning",
+  "range": 0.0,
+  "tier": 1,
+  "type": "PASSIVE",
+  "passive": {
+    "triggers": [
+      {
+        "type": "SPELL_IMPACT_SPECIFIC",
+        "chance": 0.15,
+        "spell": {
+          "school": "lightning",
+          "type": "ACTIVE"
+        },
+        "impact": {
+          "impact_type": "DAMAGE"
+        },
+        "target_override": "CASTER"
+      }
+    ]
+  },
+  "target": {
+    "type": "FROM_TRIGGER"
+  },
+  "impacts": [
+    {
+      "action": {
+        "type": "STATUS_EFFECT",
+        "status_effect": {
+          "effect_id": "jaymoskingdoms:galvanic_rush",
+          "duration": 4.0,
+          "amplifier": 1,
+          "amplifier_cap": 2,
+          "apply_mode": "ADD",
+          "refresh_duration": true
+        }
+      },
+      "visuals": {
+        "particles": [
+          {
+            "id": "spell_engine:magic_spark",
+            "appearance": {
+              "color": 4294928127,
+              "motion": "FLOAT",
+              "scale": 0.5
+            },
+            "batch": {
+              "count": 10,
+              "shape": "PIPE",
+              "anchor": "ENTITY",
+              "min_speed": 0.05,
+              "max_speed": 0.15,
+              "vertical_origin": 0.1,
+              "width_factor": 2.0
+            }
+          }
+        ]
+      },
+      "sound": {
+        "id": "spell_engine:generic_lightning_release",
+        "volume": 0.3,
+        "pitch": 1.8,
+        "randomness": 0.1
+      }
+    }
+  ],
+  "cost": {
+    "exhaust": 0.0,
+    "durability": 0
+  }
+}

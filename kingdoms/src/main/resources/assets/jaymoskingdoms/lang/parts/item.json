@@ -73,6 +73,8 @@
   "item.jaymoskingdoms.horse_blanket": "Horse Blanket",
   "item.jaymoskingdoms.chain_barding": "Chain Barding",
   "item.jaymoskingdoms.plate_barding": "Plate Barding",
+  "item.jaymoskingdoms.snow_barding": "Snow Barding",
+  "item.jaymoskingdoms.knight_barding": "Knight's Barding",
   "item.jaymoskingdoms.caparison": "Caparison",
   "item.jaymoskingdoms.horseshoes": "Horseshoes",
   "item.jaymoskingdoms.hoof_pick": "Hoof Pick",
@@ -92,6 +94,7 @@
   "item.jaymoskingdoms.sealed_contract.by.heirloom": "Unsigned. It names a blade.",
   "item.jaymoskingdoms.sealed_contract.fee": "Paid: %s emeralds",
   "item.jaymoskingdoms.writ_of_rebirth": "Writ of Rebirth",
+  "item.jaymoskingdoms.orb_of_forgetting": "Orb of Forgetting",
   "item.jaymoskingdoms.barometer": "Barometer",
   "item.jaymoskingdoms.almanac": "Almanac",
   "item.jaymoskingdoms.round_shot": "Round Shot",
@@ -299,5 +302,6 @@
   "item.jaymoskingdoms.atroxiia_dragon_spawn_egg": "Atroxiia Spawn Egg",
   "item.jaymoskingdoms.varasuchus_dragon_spawn_egg": "Varasuchus Spawn Egg",
   "item.jaymoskingdoms.ignivorus_dragon_spawn_egg": "Ignivorus Spawn Egg",
+  "item.jaymoskingdoms.raevyx_dragon_spawn_egg": "Raevyx Spawn Egg",
   "item.jaymoskingdoms.aetherion_dragon_spawn_egg": "Aetherion Spawn Egg"
 }

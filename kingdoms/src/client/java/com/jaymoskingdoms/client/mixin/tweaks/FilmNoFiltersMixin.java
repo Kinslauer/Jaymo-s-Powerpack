@@ -23,7 +23,7 @@ abstract class FilmNoFiltersMixin {
 
 	@Inject(method = "extract", at = @At("HEAD"))
 	private void jaymoskingdoms$filmNoFilters(DeltaTracker delta, boolean advance, CallbackInfo ci) {
-		if (LoreFilmClient.locked() || BossIntroClient.locked() || FarmWakeFilmClient.running()) {
+		if (LoreFilmClient.locked() || BossIntroClient.locked() || com.jaymoskingdoms.client.films.PlaceIntroClient.locked() || FarmWakeFilmClient.running()) {
 			this.getRequestedPostEffects().clear();
 		}
 	}

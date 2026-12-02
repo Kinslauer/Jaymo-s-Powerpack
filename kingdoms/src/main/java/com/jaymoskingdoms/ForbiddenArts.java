@@ -33,11 +33,13 @@ public final class ForbiddenArts {
 	}
 
 	static boolean death(String spellOrElement) {
-		return "death".equals(spellOrElement) || DEATH_SPELLS.contains(spellOrElement);
+		// (and death's four arts, SevenArts)
+		return "death".equals(spellOrElement) || DEATH_SPELLS.contains(spellOrElement) || SevenArts.death(spellOrElement);
 	}
 
 	static boolean blood(String spellOrElement) {
-		return "blood".equals(spellOrElement) || BLOOD_SPELLS.contains(spellOrElement);
+		// (and blood's four arts, SevenArts)
+		return "blood".equals(spellOrElement) || BLOOD_SPELLS.contains(spellOrElement) || SevenArts.blood(spellOrElement);
 	}
 
 	static boolean forbidden(String spellOrElement) {
@@ -46,6 +48,10 @@ public final class ForbiddenArts {
 
 	/** A known practitioner: a Death or Blood Sorcerer, or a caster who has learned a forbidden spell (raising and draining excepted: old, common scrolls). */
 	static boolean known(Player player) {
+		// rpg-classes-6: a grave knight is a known practitioner
+		if (GraveKnight.sworn(player)) {
+			return true;
+		}
 		Classes.Chosen c = Classes.of(player);
 		if (Classes.is(player, PlayerClass.SORCERER)) {
 			return forbidden(Classes.optionOf(player, PlayerClass.SORCERER));

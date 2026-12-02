@@ -1,0 +1,59 @@
+{
+  "school": "spell_power:frost",
+  "range": 0.0,
+  "tier": 1,
+  "type": "MODIFIER",
+  "modifiers": [
+    {
+      "spell_pattern": "wizards:frost_elemental",
+      "summon_attribute_scaling": {
+        "entries": [
+          {
+            "attribute_id": "minecraft:scale",
+            "modifiers": [
+              {
+                "attribute_id": "spell_power:frost",
+                "operation": "ADD_VALUE",
+                "base": 0.0,
+                "coefficient": 0.03
+              }
+            ]
+          },
+          {
+            "attribute_id": "minecraft:max_health",
+            "modifiers": [
+              {
+                "attribute_id": "spell_power:frost",
+                "operation": "ADD_VALUE",
+                "base": 0.0,
+                "coefficient": 1.0
+              }
+            ]
+          },
+          {
+            "attribute_id": "minecraft:armor",
+            "modifiers": [
+              {
+                "attribute_id": "spell_power:frost",
+                "operation": "ADD_VALUE",
+                "base": 5.0,
+                "coefficient": 0.05
+              }
+            ]
+          },
+          {
+            "attribute_id": "minecraft:knockback_resistance",
+            "modifiers": [
+              {
+                "attribute_id": "spell_power:frost",
+                "operation": "ADD_VALUE",
+                "base": 0.25,
+                "coefficient": 0.01
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

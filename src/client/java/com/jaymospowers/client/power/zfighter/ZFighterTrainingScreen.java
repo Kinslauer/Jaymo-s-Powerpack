@@ -55,8 +55,6 @@ public class ZFighterTrainingScreen extends Screen {
 	private final List<Button> wheelButtons = new ArrayList<>();
 	private final List<Button> tabButtons = new ArrayList<>();
 	private Button limitButton;
-	/** (0.17.46) The stats page's aura style button: each press picks the next style. */
-	private Button auraButton;
 	/** Which page is open (kept between openings). */
 	private static int page;
 	/** (0.17.45) The techniques page shows this many rows; the wheel scrolls the rest. */
@@ -130,10 +128,7 @@ public class ZFighterTrainingScreen extends Screen {
 		addRenderableWidget(FlatButton.builder(Component.translatable("screen.jaymospowers.zfighter_creator.button"),
 			b -> this.minecraft.gui.setScreen(new ZFighterCreatorScreen(this))).bounds(left() + panelW() - 52, top() + 7, 44, 14).build());
 		ZFighterTips.show(ZFighterTips.Tip.TRAINING);
-		auraButton = addRenderableWidget(FlatButton.builder(Component.empty(), b -> {
-			int next = (com.jaymospowers.power.zfighter.ZFighterAura.style(this.minecraft.player) + 1) % com.jaymospowers.power.zfighter.ZFighterAura.STYLES;
-			send(ZFighterNet.AURA_STYLE, next);
-		}).bounds(buttonX(), auraY() - 3, BUTTON_W, 14).build());
+		// (Z Fighter beat sheet, Andy's S1 note) the aura isn't picked any more: it follows the form (ZFighterKiAura#style)
 		limitButton = addRenderableWidget(FlatButton.builder(Component.translatable("screen.jaymospowers.zfighter.learn"), b -> send(ZFighterNet.BUY_LIMIT, 0))
 			.bounds(buttonX(), limitY() - 3, BUTTON_W, 14).build());
 		for (int i = 0; i < ZFighterTraining.TECHNIQUES; i++) {
@@ -221,7 +216,6 @@ public class ZFighterTrainingScreen extends Screen {
 		show(critButtons, page == STATS_PAGE);
 		show(formButtons, page == FORMS_PAGE);
 		limitButton.visible = page == FORMS_PAGE;
-		auraButton.visible = page == STATS_PAGE;
 		show(techniqueButtons, page == TECHNIQUES_PAGE);
 		show(wheelButtons, page == TECHNIQUES_PAGE);
 		for (int i = 0; i < tabButtons.size(); i++) {
@@ -270,11 +264,11 @@ public class ZFighterTrainingScreen extends Screen {
 		critButtons.get(0).active = cd.chance() < ZFighterTraining.CRIT_CHANCE_MAX && data.tp() >= ccost;
 		critButtons.get(1).active = cd.damage() < ZFighterTraining.CRIT_DAMAGE_MAX && data.tp() >= dcost;
 		// (0.17.46) the aura style row: what his ki looks like when it flares
-		int style = com.jaymospowers.power.zfighter.ZFighterAura.style(player);
+		int style = ZFighterKiAura.style(player, player.getAttachedOrElse(com.jaymospowers.power.zfighter.ZFighterPower.FORM, 0));
 		int ay = auraY();
 		graphics.fill(x + 6, ay - 4, x + w - 6, ay + 11, COLOR_ROW);
 		line(graphics, Component.translatable("screen.jaymospowers.zfighter_aura.label"), x + 10, ay, 66, COLOR_TEXT);
-		auraButton.setMessage(Component.translatable("screen.jaymospowers.zfighter_aura." + com.jaymospowers.power.zfighter.ZFighterAura.KEYS[style]));
+		line(graphics, Component.translatable("screen.jaymospowers.zfighter_aura." + com.jaymospowers.power.zfighter.ZFighterAura.KEYS[style]), buttonX(), ay, BUTTON_W, COLOR_TEXT);
 		if (over(mouseX, mouseY, x + 6, ay - 4, w - 12, ROW - 1)) {
 			detail = Component.translatable("screen.jaymospowers.zfighter_aura." + com.jaymospowers.power.zfighter.ZFighterAura.KEYS[style] + ".desc");
 		}

@@ -22,6 +22,13 @@ public final class LevelRagdollWorld implements RagdollWorld {
 	private static final int MAX_BLOCKS = 6000;
 	/** Something moving slower than this (blocks a tick) doesn't kick a body. */
 	private static final double MOVER_MIN_SPEED = 0.02;
+	/**
+	 * Andy (2026-12-01, "the dead body was drifting"): someone walking up to a body, standing over it or stepping across it
+	 * to loot it shoved it along a little every tick their feet were in it, so it crept off ahead of them. A walker kicks a
+	 * body only going faster than this across the ground (blocks a tick: a sprint is about 0.28, a walk 0.22) or coming
+	 * down onto it faster than {@link #WALKER_DROP_SPEED}; never sneaking, unless falling onto it.
+	 */
+	private static final double WALKER_KICK_SPEED = 0.3, WALKER_DROP_SPEED = 0.4;
 
 	private final Level level;
 	/** Never counted as moving into the body: the body's own entity (a corpse, or a living player ragdolling). */
@@ -69,19 +76,72 @@ public final class LevelRagdollWorld implements RagdollWorld {
 				}
 			}
 		}
+		bodiesUnder(minX, minY, minZ, maxX, maxY, maxZ, out);
 	}
+
+	/**
+	 * Andy's Visceral pick (2026-12-01): "bodies pile up on each other". A corpse lies on the bodies under it: every point
+	 * of another corpse's ragdoll lower down than this one is a small solid box ({@link #BODY_POINT_SHARE} of the point's
+	 * own size), so the dead heap up instead of sinking through each other. Only the lower body is solid to the upper (the
+	 * one under doesn't feel the one on top), so two bodies never shove each other back and forth.
+	 */
+	private void bodiesUnder(double minX, double minY, double minZ, double maxX, double maxY, double maxZ, Boxes out) {
+		if (!(self instanceof CorpseEntity)) {
+			return;
+		}
+		AABB area = new AABB(minX, minY, minZ, maxX, maxY, maxZ);
+		for (Entity entity : level.getEntities(self, area, e -> e instanceof CorpseEntity)) {
+			CorpseEntity other = (CorpseEntity) entity;
+			if (other.getY() > self.getY() + BODY_UNDER_SLACK || other.getY() > self.getY() - BODY_UNDER_SLACK && other.getId() > self.getId()) {
+				continue;
+			}
+			RagdollBody body = other.physicsBody();
+			if (body == null) {
+				continue;
+			}
+			for (int i = 0; i < body.x.length; i++) {
+				double r = body.rig.radius[i] * BODY_POINT_SHARE;
+				if (r <= 0.0) {
+					continue;
+				}
+				out.add(body.x[i] - r, body.y[i] - r, body.z[i] - r, body.x[i] + r, body.y[i] + r, body.z[i] + r);
+			}
+		}
+	}
+
+	/** Another body's point is solid to this one as a box this share of its size. */
+	private static final double BODY_POINT_SHARE = 0.9;
+	/** Bodies within this height of each other: the one made first lies under. */
+	private static final double BODY_UNDER_SLACK = 0.05;
 
 	@Override
 	public void movers(double minX, double minY, double minZ, double maxX, double maxY, double maxZ, Boxes out) {
 		AABB area = new AABB(minX, minY, minZ, maxX, maxY, maxZ);
 		for (Entity entity : level.getEntities(self, area, LevelRagdollWorld::moves)) {
 			double vx = entity.getX() - entity.xo, vy = entity.getY() - entity.yo, vz = entity.getZ() - entity.zo;
-			if (vx * vx + vy * vy + vz * vz < MOVER_MIN_SPEED * MOVER_MIN_SPEED) {
+			if (vx * vx + vy * vy + vz * vz < MOVER_MIN_SPEED * MOVER_MIN_SPEED || stepsOver(entity, vx, vy, vz)) {
 				continue;
 			}
 			AABB box = entity.getBoundingBox();
 			out.add(box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ, vx, vy, vz);
 		}
+	}
+
+	/**
+	 * Whether a living walker passes over the body without moving it: at a walk or slower, or sneaking, and not coming down
+	 * on it hard; and never the one dragging or carrying it.
+	 */
+	private boolean stepsOver(Entity entity, double vx, double vy, double vz) {
+		if (!(entity instanceof LivingEntity walker)) {
+			return false;
+		}
+		if (self instanceof CorpseEntity corpse && (entity == corpse.dragger() || entity == corpse.carrier())) {
+			return true;
+		}
+		if (vy < -WALKER_DROP_SPEED) {
+			return false;
+		}
+		return walker.isShiftKeyDown() || vx * vx + vz * vz < WALKER_KICK_SPEED * WALKER_KICK_SPEED;
 	}
 
 	/** Walkers, riders and vehicles kick bodies; other bodies, items, arrows and the like don't. */

@@ -165,6 +165,18 @@ public final class MobCombat {
 	static final String PUNCH = "bettercombat:one_handed_punch", UPPERCUT = "bettercombat:one_handed_uppercut_right",
 		CUT = "bettercombat:one_handed_slash_horizontal_right";
 
+	/**
+	 * Feints (Andy, 2026-12-01: "some npcs should feint too to give them more difficulty"). An experienced fighter
+	 * ({@link WeaponForms#experienced}) swinging white at a player draws this share of its swings back
+	 * {@link #FEINT_LEAD} ticks before the blow would land, tell and all, and comes again at once with a quicker swing
+	 * ({@link #quicken}): a parry raised for the feint has spent its window by then (Powers' guard gives a raise that soon
+	 * after a wasted one no parry window). No two feints within {@link #FEINT_GAP} ticks; never a red swing.
+	 */
+	static final float FEINT_CHANCE = 0.25F;
+	static final int FEINT_LEAD = 3, FEINT_GAP = 80;
+	/** The animation name a {@link MobSwing} carries to stop the one playing (a feint drawn back). */
+	public static final String STOP_ANIMATION = "!stop";
+
 	/** A punishing swing ({@link #quicken}): its share of a swing's usual time, and how long the chance stays open (ticks). */
 	static final double QUICK_SWING = 0.7;
 	static final int QUICK_WINDOW = 30;
@@ -201,6 +213,8 @@ public final class MobCombat {
 		long quickUntil;
 		/** (st-dodge) This swing is the off hand's blade's, two blades going hand after hand ({@link DualBlades}). */
 		boolean offHand;
+		/** A feint ({@link #FEINT_CHANCE}): at this game time the swing is drawn back unlanded (-1 none), and when the last was. */
+		long feintAt = -1, lastFeint = -1000;
 	}
 
 	private static final Map<Mob, Swing> SWINGS = new WeakHashMap<>();
@@ -350,6 +364,11 @@ public final class MobCombat {
 		swing.red = red;
 		swing.offHand = offHand;
 		swing.hitAt = now + Math.min(upswing, length - 1);
+		swing.feintAt = -1;
+		if (!red && target instanceof Player && swing.hitAt - now > FEINT_LEAD + 1 && now - swing.lastFeint > FEINT_GAP
+			&& WeaponForms.experienced(mob) && mob.getRandom().nextFloat() < FEINT_CHANCE) {
+			swing.feintAt = swing.hitAt - FEINT_LEAD;
+		}
 		redTell(level, mob, target, red, swing, now);
 		// (st-dodge) a bandit or assassin who sees it coming may roll out of it
 		NpcDodge.incoming(target, mob, (int) (swing.hitAt - now));
@@ -617,6 +636,44 @@ public final class MobCombat {
 		return fireAt != null && mob.level().getGameTime() <= fireAt + AIM_STALE;
 	}
 
+	/**
+	 * Jaymo's Powers' push and pull (its {@code combat.Tempo}; Andy, 2026-12-01: enemies "should have ample time to return
+	 * blows during my swing and recovery"): {@code mob} answers {@code target}, its poise having held through a blow, or
+	 * ({@code quick}) punishes a swing of theirs that missed with a quicker one ({@link #quicken}). Its next swing starts now
+	 * if it can ({@link #hasten}: its weapon's charge and its turn in a crowd still hold it back). True when this mob's
+	 * swings are ours to start (a fighter, or an MCA villager's plain blow), whether or not one started; false leaves it to
+	 * Powers' own wind-up.
+	 */
+	public static boolean answer(Mob mob, LivingEntity target, boolean quick) {
+		boolean fighter = handles(mob);
+		if (!ENABLED || !fighter && !McaCompat.isMca(mob)) {
+			return false;
+		}
+		if (swinging(mob)) {
+			return true;
+		}
+		if (quick) {
+			quicken(mob);
+		}
+		hasten(mob);
+		if (fighter) {
+			attackTick(mob, target);
+		} else {
+			plainBlow(mob, target);
+		}
+		return true;
+	}
+
+	/** Powers' {@code combat.Tempo}: {@code mob}'s poise broke, and the blow it was winding up is spoiled. False if it had none. */
+	public static boolean spoil(Mob mob) {
+		Swing swing = SWINGS.get(mob);
+		if (swing == null || swing.hitAt < 0) {
+			return false;
+		}
+		checkBlow(mob);
+		return true;
+	}
+
 	/** (0.7.267) Its next swing may start at once (a parry answered, {@link MobParry}). */
 	static void hasten(Mob mob) {
 		Swing swing = SWINGS.get(mob);
@@ -732,6 +789,9 @@ public final class MobCombat {
 					PowersCompat.tellIncoming(mob, swing.target, (int) (swing.hitAt - now), true);
 				}
 			}
+			if (swing.feintAt >= 0 && swing.hitAt >= 0 && now >= swing.feintAt) {
+				feint(mob, swing, now);
+			}
 			if (swing.hitAt >= 0 && now >= swing.hitAt) {
 				swing.hitAt = -1;
 				if (swing.plain) {
@@ -748,6 +808,27 @@ public final class MobCombat {
 				if (now - swing.lastSwing > COMBO_RESET_TICKS * 4L) {
 					SWINGS.remove(mob);
 				}
+			}
+		}
+	}
+
+	/** {@code mob}'s swing is drawn back unlanded ({@link #FEINT_CHANCE}), and the next comes at once, quicker. */
+	private static void feint(Mob mob, Swing swing, long now) {
+		swing.hitAt = -1;
+		swing.feintAt = -1;
+		swing.lastFeint = now;
+		swing.endsAt = now - RECOVERY_TICKS;
+		// (charged at once: the feint spent none of the weapon's swing)
+		swing.lastSwing = now - Blows.fullCharge(mob);
+		swing.quickUntil = now + QUICK_WINDOW;
+		AttributeInstance speed = mob.getAttribute(Attributes.MOVEMENT_SPEED);
+		if (speed != null) {
+			speed.removeModifier(SWING_SLOW);
+		}
+		MobSwing packet = new MobSwing(mob.getId(), STOP_ANIMATION, 1, 0.0F);
+		for (ServerPlayer player : PlayerLookup.tracking(mob)) {
+			if (ServerPlayNetworking.canSend(player, MobSwing.TYPE)) {
+				ServerPlayNetworking.send(player, packet);
 			}
 		}
 	}

@@ -1,7 +1,9 @@
 package com.jaymoskingdoms.client;
 
 import com.jaymoskingdoms.Conversations;
+import com.jaymoskingdoms.Hails;
 import com.jaymoskingdoms.Introductions;
+import com.jaymoskingdoms.NightbornBlood;
 import com.jaymoskingdoms.Questioning;
 import com.jaymoskingdoms.Replies;
 import com.jaymoskingdoms.ZFighterFolk;
@@ -43,7 +45,8 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>Kept from before: one you haven't been introduced to gets only Introduce yourself on the wheel (with Gift and Trade);
  * the talk starts once they've told you who they are. The Judge, the Keeper and the masters get only their own talk, no
- * Gift. Held down for questioning, only the questions.
+ * Gift. Held down for questioning, only the questions; the vampire Elder making his offer to one of the Nightborn, only
+ * its two answers ({@link NightbornBlood}).
  *
  * <p>Andy (2026-11-27): "there should always be an option to address what they say here. either the first on the tree
  * or a button". First on the talk's first ring: a reply to the line they opened with ({@link Replies}).
@@ -53,6 +56,14 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>Andy (2026-11-27): the talk goes back to the wheel after every reply, and ends when you end it: "Take your leave"
  * ({@link Conversations#GOODBYE}) is last on the first ring. Back on the wheel, the reply spoke answers what they said last.
+ *
+ * <p>Andy (2026-12-01): "the sections of the talk wheel should branch based on topic like the gif instead of scrolling
+ * tabs". Between the reply (and Quests) and Take your leave, the first ring holds topics ({@link #TOPICS}: Friendly, Funny,
+ * Get to know, Close, Mean, Ask a favour, More), each opening to its answers with Back; a topic with only one answer shows
+ * that answer itself, and an empty one isn't there. MCA's answers, ours and the buttons' spokes are sorted by
+ * {@link #topicOf}; the lock-on's {@link Hails} acts that MCA's talk lacks (compliment, encourage, tease, and the mean ones)
+ * are spokes too, said as from the lock-on. No ring shows more than {@link #PER_RING}: past that, the last spoke is
+ * "More..." to the next ones, and Back comes back (no more scrolling through pages).
  */
 public final class TalkFirst {
 	/** A spoke that isn't one of MCA's answers: this prefix, then the MCA button it presses (or one of ours below). */
@@ -66,8 +77,50 @@ public final class TalkFirst {
 	static final String QUESTS = "gui.button.quests";
 	/** The main page's buttons that go on "Ask of them..." with the Interact page's, not on the first ring. */
 	static final Set<String> TO_ASK = Set.of("gui.button.inventory", "gui.button.work", "gui.button.quests", "gui.button.tailor",
-		"gui.button.costume", "gui.button.costume_table", "gui.button.costume_mend");
+		"gui.button.costume", "gui.button.costume_table", "gui.button.costume_mend", "gui.button.haircut",
+		"gui.button.hair_basket");
 	static final String MAIN = "main", ASK = "interact";
+	/** The first ring's topics, in order; a topic spoke, "More..." to a ring's next spokes, and a {@link Hails} act. */
+	static final List<String> TOPICS = List.of("friendly", "funny", "know", "close", "mean", "favours", "more");
+	static final String TOPIC = LOCAL + "topic.", MORE = LOCAL + "more", HAIL = LOCAL + "hail.";
+	/** Most spokes on a ring past the first (the first is kept to the reply, Quests, the topics and Take your leave). */
+	public static final int PER_RING = 8;
+	/** The lock-on's acts that MCA's talk has nothing like, by topic: on the wheel too. */
+	static final List<Hails.Act> HAILS = List.of(Hails.Act.COMPLIMENT, Hails.Act.ENCOURAGE, Hails.Act.TEASE, Hails.Act.ANTAGONIZE,
+		Hails.Act.MOCK, Hails.Act.RUDE_GESTURE);
+	/** Answers (less our {@code jaymoskingdoms_}) and buttons by topic; anything else goes under More. */
+	static final Map<String, String> TOPIC_OF = new java.util.HashMap<>();
+
+	static {
+		topic("friendly", "chat", "handshake", "thank", "ask_after", "apologize", "apologise", "clear_air", "hail.compliment", "hail.encourage");
+		topic("funny", "joke", "rock_paper_scissor", "story", "hail.tease");
+		topic("know", "name", "whats_up", "rumors", "stars", "tail", "blood", "magic", "gift", "alchemy", "old_adventures", "fishing",
+			"training", "work", "school", "valor", "boxing", "word", "tribe_mood", "pedlar_captains", "ranger_hunt", "rescue", FAMILY);
+		topic("close", "hug", "flirt", "kiss", "procreate", "procreate_engaged", "adopt", "divorcePapers", "divorceInitiate", "newborn");
+		topic("mean", "hail.antagonize", "hail.mock", "hail.rude_gesture", "accuse", "thief");
+		topic("favours", "hire", "stay", "banking", "bargain", "errands", "discipline", "drill", "bout", "duel", "valor_spar", "trial",
+			"kings_trial", "audience", "tribute", "enchanted_tack", "revive_horse", "hunt", "ranger_way", "pedlar_wares", "sworn_raid",
+			"sworn_spy", "haven_vouch", "leaf_cloak", "bone_charm", "ask_drink", INTERACT);
+	}
+
+	private static void topic(String topic, String... answers) {
+		for (String a : answers) {
+			TOPIC_OF.put(a, topic);
+		}
+	}
+
+	/** The topic a first-ring spoke goes under. */
+	static String topicOf(String spoke) {
+		String id = local(spoke) ? spoke.substring(LOCAL.length()) : spoke.startsWith("jaymoskingdoms_") ? spoke.substring("jaymoskingdoms_".length()) : spoke;
+		return TOPIC_OF.getOrDefault(id, "more");
+	}
+
+	/** The topic open on the first ring (null: the topics), and where a ring past {@link #PER_RING} is shown from. */
+	private static @Nullable String openTopic;
+	private static int from, chunk;
+	private static final Deque<Integer> froms = new ArrayDeque<>();
+	/** The ring last shown (page, question, topic): a new one starts from its first spokes. */
+	private static String ringKey = "";
 
 	/** The screen this is for (one villager screen is open at a time). */
 	private static @Nullable InteractScreen screen;
@@ -100,6 +153,8 @@ public final class TalkFirst {
 			askExtras.clear();
 			trail.clear();
 			talkAsked = false;
+			openTopic = null;
+			ringKey = "";
 			// (Andy 2026-11-27) back on the wheel after a reply: the reply spoke answers what they last said
 			said = DialogueCinematic.lastLine(((McaInteractScreenAccessor) s).jaymoskingdoms$villager().asEntity().getId());
 		}
@@ -110,9 +165,12 @@ public final class TalkFirst {
 		return v.getAttached(ZFighterFolk.PART) != null;
 	}
 
-	/** One you haven't been introduced to (and not one of those, who are never shown the stranger's page). */
+	/**
+	 * One you haven't been introduced to (and not one of those, who are never shown the stranger's page; nor a cheerful or
+	 * kindhearted one, who talks with you straight away and gives their name as it starts, {@code Temperaments#forward}).
+	 */
 	static boolean stranger(Entity v) {
-		return !Introductions.knownHere(v) && !special(v);
+		return !Introductions.knownHere(v) && !special(v) && !com.jaymoskingdoms.Temperaments.forward(v);
 	}
 
 	/**
@@ -127,6 +185,7 @@ public final class TalkFirst {
 		if (main) {
 			askExtras.clear();
 			trail.clear();
+			openTopic = null;
 		}
 		AbstractWidget talk = null, trade = null;
 		for (GuiEventListener l : children) {
@@ -175,6 +234,45 @@ public final class TalkFirst {
 	 */
 	public static List<String> spokes(InteractScreen s, @Nullable String question, @Nullable List<String> answers) {
 		forScreen(s);
+		String key = s.getActiveScreen() + "|" + question + "|" + openTopic;
+		if (!key.equals(ringKey)) {
+			ringKey = key;
+			from = 0;
+			froms.clear();
+		}
+		List<String> all = ring(s, question, answers);
+		return topics(all) ? all : fit(all);
+	}
+
+	/** {@code ring} is the first ring of topics (it's kept whole: the reply, Quests, the topics, Take your leave). */
+	private static boolean topics(List<String> ring) {
+		return openTopic == null && ring.contains(Conversations.GOODBYE);
+	}
+
+	/** {@code all} kept to {@link #PER_RING}: from {@link #from}, with More... to the rest and Back (to the last). */
+	private static List<String> fit(List<String> all) {
+		boolean back = !all.isEmpty() && all.getLast().equals(BACK);
+		List<String> items = back ? all.subList(0, all.size() - 1) : all;
+		boolean needBack = back || !froms.isEmpty();
+		int room = PER_RING - (needBack ? 1 : 0);
+		int start = Math.min(from, Math.max(0, items.size() - 1));
+		List<String> out = new ArrayList<>();
+		if (items.size() - start <= room) {
+			out.addAll(items.subList(start, items.size()));
+			chunk = out.size();
+		} else {
+			chunk = room - 1;
+			out.addAll(items.subList(start, start + chunk));
+			out.add(MORE);
+		}
+		if (needBack) {
+			out.add(BACK);
+		}
+		return out;
+	}
+
+	/** The whole ring now, before {@link #fit}. */
+	private static List<String> ring(InteractScreen s, @Nullable String question, @Nullable List<String> answers) {
 		McaInteractScreenAccessor interact = (McaInteractScreenAccessor) s;
 		List<String> out = new ArrayList<>();
 		if (interact.jaymoskingdoms$giftMode()) {
@@ -196,7 +294,10 @@ public final class TalkFirst {
 			out.add(BACK);
 			return out;
 		}
-		if (stranger(v)) {
+		// held down for questioning, or the Elder's offer to one of the Nightborn: only those answers
+		boolean questioned = answers != null && !answers.isEmpty()
+			&& (Questioning.ANSWERS.containsAll(answers) || NightbornBlood.ANSWERS.containsAll(answers));
+		if (stranger(v) && !questioned) {
 			// (Andy: "no options but gift trade or introduce")
 			out.add(INTRODUCE);
 			return out;
@@ -205,7 +306,60 @@ public final class TalkFirst {
 			// their first words aren't in yet
 			return out;
 		}
-		boolean questioned = answers != null && !answers.isEmpty() && Questioning.ANSWERS.containsAll(answers);
+		if (answers != null && MAIN.equals(question) && !questioned) {
+			// (Andy 2026-12-01) the first ring branches by topic
+			List<String> items = new ArrayList<>();
+			for (AbstractWidget w : page) {
+				if (w.active) {
+					items.add(LOCAL + ((McaButtonExAccessor) w).jaymoskingdoms$apiButton().identifier());
+				}
+			}
+			items.addAll(answers);
+			if (!special(v)) {
+				for (Hails.Act act : HAILS) {
+					if (!(v instanceof net.minecraft.world.entity.LivingEntity l && l.isBaby()) || act == Hails.Act.COMPLIMENT) {
+						items.add(HAIL + act.key());
+					}
+				}
+			}
+			if (openTopic != null) {
+				for (String item : items) {
+					if (topicOf(item).equals(openTopic)) {
+						out.add(item);
+					}
+				}
+				if (out.size() >= 2) {
+					out.add(BACK);
+					return out;
+				}
+				// (what was open has gone to one or none: back to the topics)
+				openTopic = null;
+				out.clear();
+			}
+			if (!special(v)) {
+				out.add(Replies.answer(topic()));
+			}
+			if (questsUp(v)) {
+				out.add(LOCAL + QUESTS);
+			}
+			for (String topic : TOPICS) {
+				String only = null;
+				int count = 0;
+				for (String item : items) {
+					if (topicOf(item).equals(topic)) {
+						only = item;
+						count++;
+					}
+				}
+				if (count == 1) {
+					out.add(only);
+				} else if (count > 1) {
+					out.add(TOPIC + topic);
+				}
+			}
+			out.add(Conversations.GOODBYE);
+			return out;
+		}
 		if ((question == null || MAIN.equals(question)) && !questioned) {
 			if (questsUp(v)) {
 				// (Andy 2026-11-27) one with a ! or a ? over them: Quests on the first ring, not only under Ask of them...
@@ -314,6 +468,15 @@ public final class TalkFirst {
 		if (spoke.equals(INTRODUCE)) {
 			return Component.translatable("gui.jaymoskingdoms.introduce");
 		}
+		if (spoke.equals(MORE)) {
+			return Component.translatable("gui.jaymoskingdoms.talk.more");
+		}
+		if (spoke.startsWith(TOPIC)) {
+			return Component.translatable("gui.jaymoskingdoms.talk.topic." + spoke.substring(TOPIC.length()));
+		}
+		if (spoke.startsWith(HAIL)) {
+			return Component.translatable("hail.jaymoskingdoms.act." + spoke.substring(HAIL.length()));
+		}
 		String id = spoke.substring(LOCAL.length());
 		if (id.equals(INTERACT)) {
 			return Component.translatable("gui.jaymoskingdoms.talk.ask");
@@ -330,12 +493,47 @@ public final class TalkFirst {
 		return Component.translatable(id);
 	}
 
-	/** A spoke picked: Back, the introduction, or the MCA button it stands for, pressed as that button was. */
+	/** A new question in the talk (MCA's answer to a pick): the first ring starts on its topics again. */
+	public static void newQuestion() {
+		openTopic = null;
+	}
+
+	/**
+	 * A spoke picked: Back, More..., a topic, one of the lock-on's acts, the introduction, or the MCA button it stands for,
+	 * pressed as that button was.
+	 */
 	public static void pick(InteractScreen s, String spoke) {
 		forScreen(s);
 		Entity v = ((McaInteractScreenAccessor) s).jaymoskingdoms$villager().asEntity();
 		if (spoke.equals(BACK)) {
+			if (!froms.isEmpty()) {
+				// back to the ring's last spokes
+				from = froms.pop();
+				return;
+			}
+			if (openTopic != null && MAIN.equals(s.getActiveScreen())) {
+				openTopic = null;
+				return;
+			}
 			s.setLayout(trail.isEmpty() ? MAIN : trail.pop());
+			return;
+		}
+		if (spoke.equals(MORE)) {
+			froms.push(from);
+			from += chunk;
+			return;
+		}
+		if (spoke.startsWith(TOPIC)) {
+			openTopic = spoke.substring(TOPIC.length());
+			return;
+		}
+		if (spoke.startsWith(HAIL)) {
+			// (Andy 2026-12-01) said as from the lock-on: they answer over their head, and in the box
+			Hails.Act act = Hails.Act.of(spoke.substring(HAIL.length()));
+			if (act != null) {
+				net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new Hails.Hail(v.getId(), act.ordinal()));
+			}
+			openTopic = null;
 			return;
 		}
 		if (spoke.equals(INTRODUCE)) {

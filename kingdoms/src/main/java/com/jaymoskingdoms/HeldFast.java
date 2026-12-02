@@ -151,8 +151,8 @@ public final class HeldFast {
 		return hold(who, ticks);
 	}
 
-	/** {@code who} is still for a heartbeat ({@link Surprise}). */
-	static boolean startle(LivingEntity who, int ticks) {
+	/** {@code who} is still for a heartbeat ({@link Surprise}, a shock from {@code storm.StormShock}). */
+	public static boolean startle(LivingEntity who, int ticks) {
 		return set(who, Kind.STARTLED, ticks);
 	}
 

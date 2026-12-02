@@ -39,13 +39,9 @@ public final class OilFlaskItem extends Item {
 	@Override
 	public InteractionResult use(Level level, Player player, InteractionHand hand) {
 		ItemStack held = player.getItemInHand(hand);
-		if (this.kind.group == OilKind.Group.SPLASH) {
-			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SPLASH_POTION_THROW, SoundSource.PLAYERS, 0.6F, 0.8F);
-			if (level instanceof ServerLevel server) {
-				Bombs.throwFrom(server, player, held.copyWithCount(1));
-				spend(player, held, false);
-			}
-			return InteractionResult.SUCCESS;
+		if (this.thrown(player)) {
+			// held and let go, the arm drawn back first (releaseUsing)
+			return com.jaymospowers.armory.HeldToss.start(player, hand);
 		}
 		InteractionHand otherHand = hand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
 		ItemStack target = player.getItemInHand(otherHand);
@@ -72,6 +68,46 @@ public final class OilFlaskItem extends Item {
 			}
 		}
 		return InteractionResult.SUCCESS;
+	}
+
+	@Override
+	public net.minecraft.world.item.ItemUseAnimation getUseAnimation(ItemStack stack) {
+		// the arm's wind-up is the rock's (HeldToss)
+		return net.minecraft.world.item.ItemUseAnimation.NONE;
+	}
+
+	@Override
+	public int getUseDuration(ItemStack stack, net.minecraft.world.entity.LivingEntity user) {
+		return this.thrown(user) ? com.jaymospowers.armory.HeldToss.USE_TICKS : 0;
+	}
+
+	/** Use throws it: a splash oil always, a coating oil with nothing in the other hand (as its tooltip says). */
+	private boolean thrown(net.minecraft.world.entity.LivingEntity user) {
+		if (this.kind.group == OilKind.Group.SPLASH) {
+			return true;
+		}
+		InteractionHand hand = user.getMainHandItem().getItem() == this ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
+		return user.getItemInHand(hand).isEmpty();
+	}
+
+	@Override
+	public void onUseTick(Level level, net.minecraft.world.entity.LivingEntity user, ItemStack stack, int ticksRemaining) {
+		super.onUseTick(level, user, stack, ticksRemaining);
+		com.jaymospowers.armory.HeldToss.tick(user, this.getUseDuration(stack, user) - ticksRemaining);
+	}
+
+	@Override
+	public boolean releaseUsing(ItemStack stack, Level level, net.minecraft.world.entity.LivingEntity user, int remainingTime) {
+		float charge = com.jaymospowers.armory.HeldToss.release(user, this.getUseDuration(stack, user) - remainingTime);
+		if (charge < 0.0F || !(user instanceof Player player)) {
+			return false;
+		}
+		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SPLASH_POTION_THROW, SoundSource.PLAYERS, 0.6F, 0.8F);
+		if (level instanceof ServerLevel server) {
+			Bombs.throwFrom(server, player, stack.copyWithCount(1), com.jaymospowers.armory.HeldToss.speed(player, charge));
+			spend(player, stack, false);
+		}
+		return true;
 	}
 
 	/** One flask used up; its spent phial comes back to the pack (a thrown flask leaves none). */

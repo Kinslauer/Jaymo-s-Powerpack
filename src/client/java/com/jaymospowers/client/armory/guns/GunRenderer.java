@@ -29,6 +29,7 @@ final class GunRenderer extends GeoObjectRenderer<GunAnimatable, GunState, GeoRe
 	static final DataTicket<Boolean> AIMING = DataTicket.create("jaymospowers_gun_aiming", Boolean.class);
 	static final DataTicket<Long> SHOT_START = DataTicket.create("jaymospowers_gun_shot_start", Long.class);
 	static final DataTicket<Long> DRAW_START = DataTicket.create("jaymospowers_gun_draw_start", Long.class);
+	static final DataTicket<GunState.Cycle> CYCLE = DataTicket.create("jaymospowers_gun_cycle", GunState.Cycle.class);
 	static final DataTicket<Boolean> FIRING = DataTicket.create("jaymospowers_gun_firing", Boolean.class);
 	static final DataTicket<Identifier> TEXTURE = DataTicket.create("jaymospowers_gun_texture", Identifier.class);
 	@SuppressWarnings({"unchecked", "rawtypes"})
@@ -77,6 +78,7 @@ final class GunRenderer extends GeoObjectRenderer<GunAnimatable, GunState, GeoRe
 		renderState.addGeckolibData(DRAW_START, state.drawStart());
 		renderState.addGeckolibData(FIRING, state.shotStart() >= 0 && AnimatedGunModel.ticksSince(state.shotStart()) < FLASH_TICKS);
 		renderState.addGeckolibData(HIDDEN, state.hidden());
+		renderState.addGeckolibData(CYCLE, state.cycle());
 		if (state.texture() != null) {
 			renderState.addGeckolibData(TEXTURE, state.texture());
 		}

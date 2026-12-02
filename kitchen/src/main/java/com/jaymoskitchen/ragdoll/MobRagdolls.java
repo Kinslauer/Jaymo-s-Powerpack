@@ -247,6 +247,61 @@ public final class MobRagdolls {
 		return thrown(mob, vx, vy, vz);
 	}
 
+	/**
+	 * Jaymo's Powers' grapple: {@code mob} hangs limp in someone's hands. With {@code both}, its two top torso corners (a
+	 * person's shoulders) are in the holder's right hand at {@code (rx, ry, rz)} and left hand at {@code (lx, ly, lz)}
+	 * (taken facing the holder, so its right shoulder in their left hand); otherwise one hand at {@code (rx, ry, rz)}
+	 * has it by the scruff (a person's neck, a beast's shoulder). Called every tick of the hold: the rest of the body
+	 * hangs and swings from the hands, and it doesn't get up while held. Not yet limp, it goes limp standing as it
+	 * stands, if it may ({@link #may}). Whether it's held limp now (false: Powers holds it its old way).
+	 */
+	public static boolean grip(Mob mob, boolean both, double rx, double ry, double rz, double lx, double ly, double lz) {
+		if (!running || !mob.isAlive() || !(mob.level() instanceof ServerLevel)) {
+			return false;
+		}
+		Limp limp = LIMPS.get(mob);
+		if (limp == null) {
+			if (isLimp(mob) || !may(mob)) {
+				return false;
+			}
+			if (mob.isPassenger()) {
+				mob.stopRiding();
+			}
+			EntityDimensions size = mob.getDimensions(Pose.STANDING);
+			RagdollRig rig = RagdollShapes.rig(mob.getType(), size.width(), size.height());
+			limp = new Limp(mob, RagdollBody.standing(rig, mob.getX(), mob.getY(), mob.getZ(), mob.yBodyRot));
+			mob.getNavigation().stop();
+			mob.setSprinting(false);
+			if (mob.isUsingItem()) {
+				mob.stopUsingItem();
+			}
+			mob.setAttached(LIMP, true);
+			LIMPS.put(mob, limp);
+		}
+		RagdollBody body = limp.body;
+		if (both) {
+			// facing the holder: its right shoulder is on their left
+			body.grip(0, RagdollRig.TOP_RIGHT, lx, ly, lz);
+			body.grip(1, RagdollRig.TOP_LEFT, rx, ry, rz);
+		} else {
+			int scruff = body.rig.shape == RagdollRig.Shape.HUMANOID ? RagdollRig.NECK : RagdollRig.TOP_RIGHT;
+			body.grip(0, scruff, rx, ry, rz);
+			body.gripOne();
+		}
+		limp.ticks = 0;
+		limp.still = 0;
+		return true;
+	}
+
+	/** Jaymo's Powers' grapple lets go of {@code mob}: it drops and lies as a blow would have left it, then gets up. */
+	public static void letGo(Mob mob) {
+		Limp limp = LIMPS.get(mob);
+		if (limp != null) {
+			limp.body.release();
+			limp.body.wake();
+		}
+	}
+
 	/** Whether {@code mob}, dying, will be swapped for a corpse that takes its body (as LivingEntityMixin decides). */
 	private static boolean leavesBody(Mob mob) {
 		return com.jaymoskitchen.corpse.Corpses.leavesCorpse(mob) && !com.jaymoskitchen.corpse.Corpses.inNoCorpseZone(mob)

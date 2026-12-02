@@ -185,14 +185,18 @@ public final class WindKick {
 		// the cold holds the wind-up (and the cooldown after) longer
 		int windup = WindCold.isCold(player) ? WINDUP_TICKS + COLD_EXTRA_WINDUP_TICKS : WINDUP_TICKS;
 		READY_AT.put(player.getUUID(), now + windup - WINDUP_TICKS + WindCold.cooldown(player, ascended ? COOLDOWN_ASCENDED : COOLDOWN));
-		Kicking kicking = new Kicking(now, player.getRandom().nextBoolean(), player.getRandom().nextInt(), windup);
+		// straight out of a parry (the special cancel) the kick is already half drawn: the pose and the crescent start further on
+		int skip = com.jaymospowers.combat.Tempo.skip(player, windup);
+		Kicking kicking = new Kicking(now - skip, player.getRandom().nextBoolean(), player.getRandom().nextInt(), windup);
 		player.setAttached(KICKING, kicking);
 		Vec3 dir = aim(player);
 		// (the player's right, in the world; level, and square to the aim)
 		Vec3 side = side(player);
 		Vec3 start = player.position().add(0.0, player.getBbHeight() * 0.55, 0.0).add(dir.scale(0.8));
-		CRESCENTS.add(new Crescent(level.dimension(), player.getUUID(), start, dir, side, ascended ? RANGE_ASCENDED : RANGE,
-			(ascended ? DAMAGE_ASCENDED : DAMAGE) * WindModes.abilityScale(player), kicking.left() ? -1.0 : 1.0, windup));
+		Crescent crescent = new Crescent(level.dimension(), player.getUUID(), start, dir, side, ascended ? RANGE_ASCENDED : RANGE,
+			(ascended ? DAMAGE_ASCENDED : DAMAGE) * WindModes.abilityScale(player), kicking.left() ? -1.0 : 1.0, windup);
+		crescent.delay -= skip;
+		CRESCENTS.add(crescent);
 		// the wind-up: a low draw of breath before the snap
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BREEZE_INHALE, SoundSource.PLAYERS, 0.6F, 1.6F);
 	}

@@ -25,6 +25,11 @@ import org.jspecify.annotations.Nullable;
  * {@link #MIN_REPUTATION}, they're not thrown out of the city ({@link Retinue}) and the ruler is about and awake, the
  * guard walks them to the ruler, waiting when they fall behind, and announces them. While they're led, and for
  * {@link #GRACE_TICKS} after, the ruler's guards let them be, whatever the ruler's temper ({@link #passing}).
+ * <p>
+ * A summons (Andy's beat sheet, 2026-12-02): now and then the ruler sends for you instead. A guard comes to find you in
+ * their city ("the Queen asks for you"); you go with him, or turn it down, which costs you standing. On arriving the
+ * court turns to look, and you learn why: the ruler has work for you (their quests are laid out then and there), or,
+ * if you're suspected of a crime in their realm, questions. You can't tell which until you're there.
  */
 public final class Audiences {
 	/** The least good name with the realm a guard will take you in on. */
@@ -49,6 +54,9 @@ public final class Audiences {
 		final int faction;
 		final long until, started;
 		long hurried = Long.MIN_VALUE / 2;
+		/** A summons: 0 none (asked for), {@link #GOOD} or {@link #BAD}; he's still on his way to them; he's waiting for their answer. */
+		int summons;
+		boolean fetching, awaiting;
 		/** (0.7.198) The nearest he's been to the ruler, and when he last got nearer. */
 		double nearest = Double.MAX_VALUE;
 		long nearer;
@@ -66,6 +74,22 @@ public final class Audiences {
 	private static final Map<UUID, Lead> LEADS = new HashMap<>();
 	/** "faction/player" → until when (game time) the realm's guards let them be. */
 	private static final Map<String, Long> PASSES = new HashMap<>();
+	/** Player → when they may be summoned again (game time). */
+	private static final Map<UUID, Long> SUMMONED = new HashMap<>();
+	/** Summonses: for work, or for questions. */
+	static final int GOOD = 1, BAD = 2;
+	/** How often a summons is thought of (ticks), its chance then, and how long before another (ticks; three days). */
+	static final int SUMMON_LOOK = 20 * 10;
+	static final float SUMMON_CHANCE = 0.02F;
+	static final long SUMMON_AGAIN = 24000L * 3;
+	/** The least good name a ruler sends for you with work in mind; what turning a summons down costs; how near the guard sent must be (blocks). */
+	static final int SUMMON_REPUTATION = 10, REFUSE_COST = 4;
+	static final double FETCH_RANGE = 48.0, FETCH_REACH = 3.0;
+	/** Questions: what owning up costs, what a lie found out costs, and the chance a denial is believed. */
+	static final int CONFESS_COST = 3, CAUGHT_COST = 10;
+	static final float DENY_BELIEVED = 0.45F;
+	/** How near the court stands to turn and look (blocks). */
+	static final double COURT_RANGE = 16.0;
 
 	private Audiences() {
 	}
@@ -74,7 +98,82 @@ public final class Audiences {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			LEADS.clear();
 			PASSES.clear();
+			SUMMONED.clear();
 		});
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
+			if (server.getTickCount() % SUMMON_LOOK == 0) {
+				ServerLevel level = Factions.level(server);
+				for (ServerPlayer player : level.players()) {
+					maybeSummon(level, player);
+				}
+			}
+		});
+	}
+
+	/** Maybe the ruler of the city {@code player} is in sends for them. */
+	private static void maybeSummon(ServerLevel level, ServerPlayer player) {
+		long now = level.getGameTime();
+		if (level.getRandom().nextFloat() >= SUMMON_CHANCE || SUMMONED.getOrDefault(player.getUUID(), Long.MIN_VALUE) > now || !player.isAlive()
+			|| player.isSpectator() || PrivateWords.busy(player.getUUID()) || Approaches.engaged(player.getUUID()) || Approaches.unreachable(player)
+			|| Approaches.fighting(player) || LEADS.values().stream().anyMatch(l -> l.player.equals(player.getUUID()))) {
+			return;
+		}
+		Faction f = Factions.around(level.getServer(), level, player.blockPosition(), RULER_RANGE);
+		if (f == null || f.fallen() || !f.type().isRealm() || f.leader().isEmpty() || Retinue.banned(f, player, now)) {
+			return;
+		}
+		PathfinderMob ruler = Rulers.of(level, f);
+		if (ruler == null || ruler.isSleeping() || ruler.distanceTo(player) > RULER_RANGE || ruler.distanceTo(player) < COURT_RANGE) {
+			return;
+		}
+		int kind = Approaches.suspected(player, f.id(), now) ? BAD
+			: Reputation.get(player, f.id()) >= SUMMON_REPUTATION && Quests.hasWork(level, ruler, Reputation.get(player, f.id())) ? GOOD : 0;
+		if (kind == 0) {
+			return;
+		}
+		PathfinderMob guard = null;
+		for (Worker w : Workers.near(level, player.getBoundingBox().inflate(FETCH_RANGE), w -> canAsk(w.mob()) && w.factionId() == f.id())) {
+			PathfinderMob m = w.mob();
+			if (!LEADS.containsKey(m.getUUID()) && !Arrests.busy(m) && Rulers.target(m) == null && !Retinue.sent(m)
+				&& (guard == null || m.distanceToSqr(player) < guard.distanceToSqr(player))) {
+				guard = m;
+			}
+		}
+		if (guard == null) {
+			return;
+		}
+		Lead lead = new Lead(player.getUUID(), f.id(), now, now + LEAD_TICKS * 2);
+		lead.summons = kind;
+		lead.fetching = true;
+		LEADS.put(guard.getUUID(), lead);
+		PASSES.put(key(f.id(), player.getUUID()), now + LEAD_TICKS * 2 + GRACE_TICKS);
+		SUMMONED.put(player.getUUID(), now + SUMMON_AGAIN);
+	}
+
+	/** The guard sent for {@code player} has found them: he says who sends for them, and they answer. */
+	private static void fetched(ServerLevel level, Faction f, PathfinderMob guard, PathfinderMob ruler, ServerPlayer player, Lead lead) {
+		lead.fetching = false;
+		lead.awaiting = true;
+		guard.getNavigation().stop();
+		guard.getLookControl().setLookAt(player, 30.0F, 30.0F);
+		Component title = Rulers.title(level.getServer(), f, Rulers.role(ruler), Rulers.queen(f));
+		Menus.ask(player, guard, Component.translatable("speech.jaymoskingdoms.audience.summons." + level.getRandom().nextInt(3), title), List.of(
+			Menus.Choice.of(Component.translatable("speech.jaymoskingdoms.audience.summons.go"), p -> {
+				if (LEADS.get(guard.getUUID()) == lead && lead.awaiting) {
+					lead.awaiting = false;
+					long now = level.getGameTime();
+					lead.nearer = now;
+					say(level, guard, "follow", f, ruler);
+				}
+			}),
+			Menus.Choice.of(Component.translatable("speech.jaymoskingdoms.audience.summons.refuse"), p -> {
+				if (LEADS.get(guard.getUUID()) == lead && lead.awaiting) {
+					// (turning down a summons is noticed at court)
+					Reputation.change(p, f, -REFUSE_COST);
+					Speech.say(level, guard, Component.translatable("speech.jaymoskingdoms.audience.summons.refused", title), Speech.YELLOW, SPEECH_RANGE);
+					end(guard, lead, level.getGameTime());
+				}
+			})));
 	}
 
 	private static String key(int faction, UUID player) {
@@ -207,6 +306,29 @@ public final class Audiences {
 			end(guard, lead, now);
 			return false;
 		}
+		if (lead.fetching) {
+			// a summons: he goes to find them first
+			if (now > lead.until || player.distanceTo(guard) > FETCH_RANGE * 2) {
+				end(guard, lead, now);
+				return false;
+			}
+			if (player.distanceTo(guard) <= FETCH_REACH) {
+				fetched(level, f, guard, ruler, player, lead);
+			} else if (guard.getNavigation().isDone() || guard.tickCount % 10 == 0) {
+				guard.getNavigation().moveTo(player, LEAD_SPEED + 0.1);
+			}
+			return true;
+		}
+		if (lead.awaiting) {
+			guard.getNavigation().stop();
+			guard.getLookControl().setLookAt(player, 30.0F, 30.0F);
+			if (player.distanceTo(guard) > Menus.REACH * 2 || now > lead.until) {
+				end(guard, lead, now);
+				return false;
+			}
+			lead.nearer = now;
+			return true;
+		}
 		if (now > lead.until || player.distanceTo(guard) > LOSE_RANGE) {
 			say(level, guard, "lost", f, ruler);
 			end(guard, lead, now);
@@ -214,6 +336,9 @@ public final class Audiences {
 		}
 		if (player.distanceTo(ruler) <= ARRIVE_RANGE && guard.distanceTo(ruler) <= ARRIVE_RANGE * 2) {
 			arrive(level, f, guard, ruler, player);
+			if (lead.summons != 0) {
+				summoned(level, f, ruler, player, lead.summons);
+			}
 			end(guard, lead, now);
 			return true;
 		}
@@ -277,6 +402,33 @@ public final class Audiences {
 		level.playSound(null, ruler.blockPosition(), SoundEvents.VILLAGER_AMBIENT, SoundSource.NEUTRAL, 1.0F, 0.7F);
 		// (0.7.254) something to thank him for ({@link SharedHistory})
 		Recollections.remember(guard, player, Recollections.Kind.LED_YOU, Component.empty());
+	}
+
+	/** Before the ruler on a summons: the court turns to look, and the ruler says why they were sent for. */
+	private static void summoned(ServerLevel level, Faction f, PathfinderMob ruler, ServerPlayer player, int kind) {
+		for (net.minecraft.world.entity.Mob m : level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, ruler.getBoundingBox().inflate(COURT_RANGE),
+			m -> m != ruler && m.isAlive() && (m instanceof net.minecraft.world.entity.npc.villager.Villager || m instanceof Worker) && m.getTarget() == null)) {
+			m.getLookControl().setLookAt(player, 30.0F, 30.0F);
+			m.getNavigation().stop();
+		}
+		if (kind == GOOD) {
+			// (the work they have, laid out with the court looking on)
+			Quests.open(player, ruler);
+			return;
+		}
+		Menus.ask(player, ruler, Component.translatable("speech.jaymoskingdoms.audience.questions." + level.getRandom().nextInt(3)), List.of(
+			Menus.Choice.of(Component.translatable("speech.jaymoskingdoms.audience.questions.confess"), p -> {
+				Reputation.change(p, f, -CONFESS_COST);
+				Speech.say(level, ruler, Component.translatable("speech.jaymoskingdoms.audience.questions.confessed"), Speech.GOLD, SPEECH_RANGE);
+			}),
+			Menus.Choice.of(Component.translatable("speech.jaymoskingdoms.audience.questions.deny"), p -> {
+				if (level.getRandom().nextFloat() < DENY_BELIEVED + Reputation.get(p, f.id()) / 400.0F) {
+					Speech.say(level, ruler, Component.translatable("speech.jaymoskingdoms.audience.questions.believed"), Speech.WHITE, SPEECH_RANGE);
+				} else {
+					Reputation.change(p, f, -CAUGHT_COST);
+					Speech.say(level, ruler, Component.translatable("speech.jaymoskingdoms.audience.questions.caught"), Speech.RED, SPEECH_RANGE);
+				}
+			})));
 	}
 
 	/** The walk's over: the ruler's guards let them be a while longer, and he goes back to his post. */

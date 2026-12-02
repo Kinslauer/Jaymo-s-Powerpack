@@ -25,5 +25,9 @@
   "zfighter.jaymoskingdoms.part.star_smith": "Star Smith",
   "zfighter.jaymoskingdoms.bearing.star_smith": "Gruff",
   "zfighter.jaymoskingdoms.part.band_hunter": "Band Hunter",
-  "zfighter.jaymoskingdoms.bearing.band_hunter": "Hungry"
+  "zfighter.jaymoskingdoms.bearing.band_hunter": "Hungry",
+  "zfighter.jaymoskingdoms.part.future_survivor": "Survivor",
+  "zfighter.jaymoskingdoms.bearing.future_survivor": "Wary",
+  "zfighter.jaymoskingdoms.part.future_android": "Android",
+  "zfighter.jaymoskingdoms.bearing.future_android": "Hostile"
 }

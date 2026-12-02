@@ -132,7 +132,7 @@ public class FutureOmen extends PathfinderMob implements GeoEntity {
 
 	/** Who an Omen fights on sight: androids, every mech but its own kind, the Frostborn troopers, and the dead of the future. */
 	static boolean hostileTo(LivingEntity entity) {
-		return entity.isAlive() && (entity instanceof FutureAndroid || entity instanceof FutureMech || FutureTroopers.is(entity)
+		return entity.isAlive() && (FutureAndroids.is(entity) || entity instanceof FutureMech || FutureTroopers.is(entity)
 			|| entity instanceof Zombie);
 	}
 

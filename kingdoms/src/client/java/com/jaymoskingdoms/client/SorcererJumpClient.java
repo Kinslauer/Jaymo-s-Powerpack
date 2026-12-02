@@ -90,7 +90,7 @@ final class SorcererJumpClient {
 			return;
 		}
 		air++;
-		if (!pressed || spent || air < AIR_TICKS || player.isSpectator() || player.isFallFlying() || !SorcererJump.has(player)
+		if (!pressed || spent || air < AIR_TICKS || player.isSpectator() || player.isFallFlying() || !SorcererJump.has(player) || MageMantleClient.takesJump(player)
 			|| !ClientPlayNetworking.canSend(SorcererJump.Jump.TYPE)) {
 			return;
 		}

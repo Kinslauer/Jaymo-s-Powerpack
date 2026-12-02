@@ -180,6 +180,8 @@ public final class Approaches {
 	static final int TYRANT = 0, NOBLE = 1, WARLORD = 2, PARANOID = 3, REVELER = 4, PURIST = 5, PURIST_KIN = 6, PLAIN = 7;
 	/** (0.5.52) Lines a gossip has about a player whose alignment they've heard of, per pillar. */
 	static final int GOSSIP_ABOUT_YOU = 3;
+	/** Someone this near (blocks; another player twice it) would hear something personal: it's said aside instead. */
+	static final double OVERHEARD_NEAR = 6.0;
 	/** Stranger's questions (each with a warm, a plain and a rude answer, and a reply to each). */
 	static final int QUESTIONS = 8;
 	/** A child's: play tag, are you a knight (you're armoured), can I see your sword (you've one in hand). */
@@ -192,6 +194,8 @@ public final class Approaches {
 		final int topic, faction;
 		long until;
 		boolean arrived, done;
+		/** (Something personal, with others about) gone aside with you for a private word first ({@link PrivateWords#begin}). */
+		boolean privately;
 		/** Which opening (or question, or child's game) it is. */
 		int variant;
 		/** What they said on arriving (shown again on the answer screen); (0.6.2) what more they'd say if asked, and its colour. */
@@ -405,13 +409,33 @@ public final class Approaches {
 	private static boolean step(MinecraftServer server, ServerLevel level, Approach a, long now) {
 		ServerPlayer player = server.getPlayerList().getPlayer(a.player);
 		if (player == null || !a.mob.isAlive() || a.mob.isRemoved() || player.level() != level || !player.isAlive() || player.isSpectator()
-			|| a.mob.getTarget() != null || unreachable(player) || PowersCompat.outOfPlay(a.mob) || Captives.bound(a.mob)) {
+			|| a.mob.getTarget() != null || unreachable(player) || PowersCompat.outOfPlay(a.mob) || Captives.bound(a.mob)
+			// (Andy, 2026-12-01: "someone offers me a wrestle" in a burning village) danger breaks off any talk: they see to themselves
+			|| Emergencies.in(a.mob) || Emergencies.near(level, player.position())) {
 			return false;
 		}
 		double d = a.mob.distanceTo(player);
+		if (a.privately && !a.arrived) {
+			// (gone aside for a word: it goes on when you're both there, PrivateWords; given up there, it's over)
+			return PrivateWords.taken(a.mob);
+		}
 		if (!a.arrived) {
 			if (now > a.until || d > GIVE_UP_RANGE || a.mob.isSleeping() || fighting(player)) {
 				return false;
+			}
+			if (d <= ARRIVE_RANGE && personal(a) && overheard(level, a, player)
+				&& PrivateWords.begin(player, a.mob, PrivateWords.Why.ERRAND, p -> {
+					// (somewhere quiet now: what they came about)
+					if (ACTIVE.get(p.getUUID()) == a && p.level() instanceof ServerLevel there) {
+						a.arrived = true;
+						a.until = there.getGameTime() + (asks(a.topic) ? ASK_TICKS : LINGER_TICKS);
+						hold(a.mob, p);
+						arrive(there, a, p);
+					}
+				})) {
+				// (Andy's beat sheet, 2026-12-02: "small errands stay public; anything personal becomes a private word")
+				a.privately = true;
+				return true;
 			}
 			if (d <= ARRIVE_RANGE) {
 				a.arrived = true;
@@ -450,7 +474,7 @@ public final class Approaches {
 		return player.getLastHurtByMob() != null && player.tickCount - player.getLastHurtByMobTimestamp() < FIGHT_TICKS;
 	}
 
-	private static void walk(Mob mob, ServerPlayer player) {
+	static void walk(Mob mob, ServerPlayer player) {
 		if (mob instanceof Villager v) {
 			BehaviorUtils.setWalkAndLookTargetMemories(v, new EntityTracker(player, true), VILLAGER_SPEED, 2);
 		} else {
@@ -458,7 +482,7 @@ public final class Approaches {
 		}
 	}
 
-	private static void hold(Mob mob, ServerPlayer player) {
+	static void hold(Mob mob, ServerPlayer player) {
 		if (mob instanceof Villager v) {
 			v.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
 		}
@@ -488,8 +512,13 @@ public final class Approaches {
 	private static boolean consider(ServerLevel level, ServerPlayer player, long now, int topic, boolean forced) {
 		UUID id = player.getUUID();
 		// (0.7.337) not while a villager's coming over to introduce themselves (Handshakes)
-		if (ACTIVE.containsKey(id) || Handshakes.awaited(player) || !player.isAlive() || player.isSpectator() || player.isSleeping() || fighting(player)
+		// (nor while someone has drawn them aside for a private word: PrivateWords)
+		if (ACTIVE.containsKey(id) || PrivateWords.busy(id) || Handshakes.awaited(player) || !player.isAlive() || player.isSpectator() || player.isSleeping() || fighting(player)
 			|| (!forced && player.containerMenu != player.inventoryMenu) || unreachable(player)) {
+			return false;
+		}
+		if (!forced && Emergencies.near(level, player.position())) {
+			// nobody comes over with gossip, a toll or a bout while there's danger about (Emergencies)
 			return false;
 		}
 		if (!forced) {
@@ -575,9 +604,11 @@ public final class Approaches {
 		if (!mob.isAlive() || mob.isSleeping() || mob.isPassenger() || mob.isVehicle() || mob.getTarget() != null || mob.isNoAi()
 			// (0.7.591) nor someone down, carried off or in chains
 			|| PowersCompat.outOfPlay(mob) || Captives.bound(mob)
-			|| Theft.rioting(mob) || CrimeWord.running(mob) || Quests.listening(mob) || talking(mob) || Rickshaws.onDuty(mob) || Handshakes.engaged(mob)
+			|| Theft.rioting(mob) || CrimeWord.running(mob) || Quests.listening(mob) || talking(mob) || PrivateWords.taken(mob) || Shadowers.is(mob) || TaleRumours.telling(mob) || FireAsks.waiting(mob) || Rickshaws.onDuty(mob) || Handshakes.engaged(mob)
 			// (0.7.141) a wind dragon in disguise keeps its own counsel
-			|| mob.getAttached(com.jaymoskingdoms.dragons.Disguises.DISGUISE) != null) {
+			|| mob.getAttached(com.jaymoskingdoms.dragons.Disguises.DISGUISE) != null
+			// nor anyone in danger, or near it: they're seeing to themselves and their own (Emergencies)
+			|| Emergencies.in(mob)) {
 			return false;
 		}
 		if (mob instanceof PathfinderMob pm && McaCompat.busy(pm) || Hermits.is(mob) || Tag.playing(mob) || Trespass.watching(mob)) {
@@ -923,6 +954,26 @@ public final class Approaches {
 	}
 
 	/** They've reached the player: they say their piece (a gift is handed over), and if they're asking, how to answer. */
+	/** What's come over about is personal: a theft laid at your door, begging, a gift, talk about you. */
+	private static boolean personal(Approach a) {
+		return a.topic == ACCUSE || a.topic == HUNGRY || a.topic == GIFT || a.topic == GOSSIP && !a.enemy.isEmpty();
+	}
+
+	/** Others stand near enough to hear it: a grown villager, or another player. */
+	private static boolean overheard(ServerLevel level, Approach a, ServerPlayer player) {
+		for (Villager v : level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(OVERHEARD_NEAR))) {
+			if (v != a.mob && !v.isBaby() && v.isAlive()) {
+				return true;
+			}
+		}
+		for (ServerPlayer other : level.players()) {
+			if (other != player && !other.isSpectator() && other.distanceTo(player) <= OVERHEARD_NEAR * 2) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	private static void arrive(ServerLevel level, Approach a, ServerPlayer player) {
 		Faction f = Factions.get(level.getServer(), a.faction);
 		String realm = f == null ? "?" : f.name();

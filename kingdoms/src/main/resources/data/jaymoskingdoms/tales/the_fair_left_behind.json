@@ -10,6 +10,7 @@
     "mother": { "name": ["Kitty Spring", "Sorrel Bright", "Mag Lissom"], "body": "villager", "job": "none", "female": true, "if": "mark:fair_found", "at": { "?mark:fair_gone": "fairground", "?": "halt" } },
     "smith": { "if": "mark:fair_found & !mark:fair_gone", "name": ["Garth Stout", "Hamo Bell", "Brock Tanner"], "body": "villager", "job": "toolsmith", "female": false, "at": "halt" }
   },
+  "signs": {"fair": {"kind": "bunting", "at": "pitch"}},
   "places": {
     "shed": { "at": "near", "from": "home", "dist": [10, 25], "name": "the shed" },
     "lane": { "at": "near", "from": "home", "dist": [30, 60], "name": "the lane" },
@@ -46,28 +47,14 @@
       ]
     },
     "meet_child": {
-      "do": "talk", "who": "child", "goal": "Speak with the child in {giver}'s shed",
-      "say": {
-        "?why=driven": [
-          "Step up, step up! {coins:1} to see the Boneless Wonder, and nothing at all if you've brought cake. Have you brought cake?",
-          "There was shouting, and lanterns, and men with sticks. Ma says when there's shouting you get under something and stay under. So I got under the cooper's shed and stayed. When I came out, the field was just a field."
-        ],
-        "?why=given": [
-          "Step up, step up! {coins:1} to see the Boneless Wonder, and nothing at all if you've brought cake. Have you brought cake?",
-          "I went to sleep in the third wagon and I woke up in straw, and the door was a different door. There was a honey cake by my head, and my other shirt, folded twice. Ma folds things twice. So it's a trick. She's good at tricks. I just haven't worked out the end of it yet."
-        ],
-        "?": [
-          "Step up, step up! {coins:1} to see the Boneless Wonder, and nothing at all if you've brought cake. Have you brought cake?",
-          "I overslept. That's all. Wagons go at dawn and I'm a terrible sleeper, everyone says so. They'll have counted by now. They always count. Any day they'll be back up that road, any day at all, and won't I get a hiding."
-        ]
-      },
-      "replies": [
-        { "say": "Where was the fair bound next?", "then": "child_more" },
-        { "say": "No cake. Only questions.", "then": "child_more" }
-      ]
+      "do": "talk",
+      "scene_talk": [{"op": "crouch", "who": "child", "ticks": 300}], "who": "child", "goal": "Speak with the child in {giver}'s shed",
+      "say": {"?!crouched": ["The child folds into the corner of the shed, knees up, and looks at your boots. It is a long way up from your boots to you.", "Nothing. Not a word, not while you stand over them like the whole fair's tent pole."], "?why=driven": ["Step up, step up! {coins:1} to see the Boneless Wonder, and nothing at all if you've brought cake. Have you brought cake?", "There was shouting, and lanterns, and men with sticks. Ma says when there's shouting you get under something and stay under. So I got under the cooper's shed and stayed. When I came out, the field was just a field."], "?why=given": ["Step up, step up! {coins:1} to see the Boneless Wonder, and nothing at all if you've brought cake. Have you brought cake?", "I went to sleep in the third wagon and I woke up in straw, and the door was a different door. There was a honey cake by my head, and my other shirt, folded twice. Ma folds things twice. So it's a trick. She's good at tricks. I just haven't worked out the end of it yet."], "?": ["Step up, step up! {coins:1} to see the Boneless Wonder, and nothing at all if you've brought cake. Have you brought cake?", "I overslept. That's all. Wagons go at dawn and I'm a terrible sleeper, everyone says so. They'll have counted by now. They always count. Any day they'll be back up that road, any day at all, and won't I get a hiding."]},
+      "replies": [{"say": "Where was the fair bound next?", "then": "child_more", "if": "crouched"}, {"say": "No cake. Only questions.", "then": "child_more", "if": "crouched"}, {"say": "I'll come back when you're ready.", "then": "meet_child"}]
     },
     "child_more": {
-      "do": "talk", "who": "child",
+      "do": "talk",
+      "scene_talk": [{"op": "swing", "who": "child", "delay": 35}, {"op": "particles", "kind": "sparks", "at": "child", "count": 10, "delay": 40}, {"op": "sound", "sound": "minecraft:block.note_block.chime", "at": "child", "volume": 0.8, "pitch": 1.5, "delay": 40}], "who": "child",
       "say": "Winter ground! It's past a hill, and there's a pond the wagons go round. I've only ever seen it from the third wagon, and from the third wagon everything is the back of the second wagon. {master} knows the way. {master} knows everything. He says so every morning.",
       "replies": [
         { "say": "Would you go back, if I found them?", "then": "child_back" },
@@ -89,7 +76,8 @@
       "then": "search_pitch"
     },
     "search_pitch": {
-      "do": "search", "at": "pitch", "need": 3, "goal": "Look over the field where the fair stood",
+      "do": "search",
+      "scene_near": {"at": "pitch", "range": 20, "do": [{"op": "glimpse", "at": "pitch", "ticks": 50}, {"op": "particles", "kind": "ash", "at": "pitch", "count": 10}]}, "at": "pitch", "need": 3, "goal": "Look over the field where the fair stood",
       "clues": [
         { "name": "Wagon ruts", "item": "minecraft:clay_ball", "lore": ["Seven wagons, by the wheels, turning east on to the road.", "One drags on the near side: a wagon short of a horse."], "journal": "Seven wagons left the pitch and turned east, one of them short of a horse." },
         { "name": "A torn playbill", "item": "minecraft:paper", "lore": ["'The Fair of Wonders. The Boneless Family. The Strong Smith. Cakes.'", "At the foot, in another hand: 'Winter ground by first frost.'"], "journal": "The fair's bill says it makes for its winter ground by first frost." },
@@ -103,7 +91,8 @@
       "then": "neighbour"
     },
     "neighbour": {
-      "do": "talk", "who": "neighbour", "goal": "Ask {neighbour} about the night the fair left",
+      "do": "talk",
+      "scene_talk": [{"op": "crowd", "at": "lane", "range": 32, "count": 4, "watch": "neighbour"}], "who": "neighbour", "goal": "Ask {neighbour} about the night the fair left",
       "say": {
         "?why=driven": [
           "I'll tell you what I told the elder. A silver cup went from the Sun's shrine on fair night, and who else would it be? The watch went down with torches and saw them off before dawn, and quite right.",
@@ -204,15 +193,18 @@
       ]
     },
     "halt_walk": {
-      "do": "escort", "who": "child", "to": "rise", "goal": "Walk {child} to {place:rise} before the fair moves on",
+      "do": "escort",
+      "scene": [{"op": "say", "who": "child", "line": "That's the Red Wagon's song. Mam sings the low part.", "delay": 600}, {"op": "say", "who": "child", "line": "The third wagon's ours. It's got a moon on the door.", "delay": 1600}], "who": "child", "to": "rise", "goal": "Walk {child} to {place:rise} before the fair moves on",
       "within": "fair", "late": "halt_cold_walk", "until": "before the fair strikes its tents",
       "mark": "fair_found",
       "journal": "From the rise I could see the fair's tents still standing at its halt. We were in time.",
       "then": "halt_in"
     },
-    "halt_in": { "do": "escort", "who": "child", "to": "halt", "goal": "Walk {child} down into the fair's pitch", "then": "tail" },
+    "halt_in": { "do": "escort",
+      "scene": [{"op": "glimpse", "at": "halt", "ticks": 60}, {"op": "crouch", "who": "child", "ticks": 100, "delay": 20}], "who": "child", "to": "halt", "goal": "Walk {child} down into the fair's pitch", "then": "tail" },
     "tail": {
-      "do": "talk", "who": "smith", "goal": "Speak with the big man at the edge of the pitch",
+      "do": "talk",
+      "scene_talk": [{"op": "look", "who": "smith", "at": "master"}, {"op": "look", "who": "smith", "at": "player", "delay": 40}], "who": "smith", "goal": "Speak with the big man at the edge of the pitch",
       "say": [
         "Hold up. That's one of ours you've got by the hand. {child}! Walking in, bold as a brass pan.",
         "You've caught us with the pegs half drawn. We strike at first light and go over the hills. I'm the one who'd have gone last, because I'm the horse: ours died at midsummer, and somebody has to be in the shafts. Another day and you'd have had cold ashes and a long walk.",
@@ -233,7 +225,8 @@
       "then": "follow_ruts"
     },
     "follow_ruts": {
-      "do": "escort", "who": "child", "to": "ford", "goal": "Follow the fair's wheel ruts along the east road with {child}",
+      "do": "escort",
+      "scene": [{"op": "say", "who": "child", "line": "The wheels go like that when it's the heavy wagon. That's the master's.", "delay": 600}, {"op": "say", "who": "child", "line": "Tumbler, Old Grey, Kettle, the Red Wagon, ours. That's all the wagons.", "delay": 1800}], "who": "child", "to": "ford", "goal": "Follow the fair's wheel ruts along the east road with {child}",
       "journal": "We followed the ruts east along the road, as far as the ford.",
       "then": "ford_ruts"
     },
@@ -248,7 +241,8 @@
       "then": "walk"
     },
     "walk": {
-      "do": "escort", "who": "child", "to": "fairground", "goal": "Walk {child} to the fair's winter ground",
+      "do": "escort",
+      "scene": [{"op": "say", "who": "child", "line": "Will they be cross? Mam won't. The master might be.", "delay": 900}], "who": "child", "to": "fairground", "goal": "Walk {child} to the fair's winter ground",
       "journal": {
         "?mark:fair_followed_ruts": "The fair had left the country before we could catch it. I walked {child} after its wheel ruts, over the hills, to the hollow where it winters.",
         "?": "I walked {child} east to the hollow where the fair winters."
@@ -257,7 +251,9 @@
     },
 
     "master_driven": {
-      "do": "talk", "who": "master", "goal": "Speak with the fair-master",
+      "do": "talk",
+
+      "scene_talk": [{"op": "work", "who": "master", "every": 20, "ticks": 200}, {"op": "say", "who": "master", "line": "Not now! Get that canvas off the wet!", "color": "yellow", "range": 24, "delay": 10}], "who": "master", "goal": "Speak with the fair-master",
       "say": [
         "Seven wagons, and one seat empty on the third. I have counted that seat every morning since. And here it comes, walking in with a stranger. {mother}! Put that down and come here!",
         "We looked. Tell your town that. We were still looking when their watch put a torch to the cook tent. Our sort don't stand and argue with fire. I got six wagons of people out and left one child, and I'd do that sum the same way again, and I've not slept since.",
@@ -281,7 +277,8 @@
       ]
     },
     "child_choice": {
-      "do": "talk", "who": "child", "goal": "Hear what {child} wants",
+      "do": "talk",
+      "scene_talk": [{"op": "film", "from": "player", "up": 1.0, "side": 0.7, "at": "child", "ticks": 160}], "who": "child", "goal": "Hear what {child} wants",
       "say": [
         "Step up, step up! The Boneless Wonder will now choose, before your very eyes! I want Ma. And I want the shed. Can't there be a shed that goes on a wagon? No. I know.",
         "I could do fair days. I could live in the shed and do the Wonder on fair days. Only {master} says no more fair days there. So it's walking. Is that a thing people do, Ma? Walk between?"
@@ -293,7 +290,9 @@
     },
 
     "master_given": {
-      "do": "talk", "who": "master", "goal": "Speak with the fair-master",
+      "do": "talk",
+
+      "scene_talk": [{"op": "work", "who": "master", "every": 20, "ticks": 200}, {"op": "say", "who": "master", "line": "Not now! Get that canvas off the wet!", "color": "yellow", "range": 24, "delay": 10}], "who": "master", "goal": "Speak with the fair-master",
       "say": [
         "Ah. No. No, no. You've brought it back. {mother}! Your parcel has been returned!",
         "I told her it wouldn't hold. A town keeps one of ours about as long as it keeps a stray dog: until the first hen goes. But it wasn't my child and it wasn't my say. Take it up with her. I've a tent to patch."
@@ -331,7 +330,9 @@
     },
 
     "master_hid": {
-      "do": "talk", "who": "master", "goal": "Speak with the fair-master",
+      "do": "talk",
+
+      "scene_talk": [{"op": "work", "who": "master", "every": 20, "ticks": 200}, {"op": "say", "who": "master", "line": "Not now! Get that canvas off the wet!", "color": "yellow", "range": 24, "delay": 10}], "who": "master", "goal": "Speak with the fair-master",
       "say": [
         "There it is! Nine days I've had a baron's steward sending to ask where his tumbler has got to, and here it comes, strolling in with an escort. I'm obliged to you. Truly.",
         "It's signed and sealed. {coins:30} to the fair, paid at midsummer and long since eaten, and one Boneless Wonder to the baron's hall for seven years. A warm bed, meat on feast days, and nothing to do but fold up small when his guests are bored. There's worse in the world. I've lived most of it.",
@@ -368,7 +369,8 @@
 
     "wait_stay": { "do": "wait", "days": [4, 7], "wake": "giver", "then": "stay_after" },
     "stay_after": {
-      "do": "talk", "who": "giver", "goal": "See how {child} is faring at {giver}'s",
+      "do": "talk",
+      "scene_near": {"at": "shed", "range": 16, "do": [{"op": "swing", "who": "child", "delay": 10}, {"op": "particles", "kind": "sparks", "at": "child", "count": 12, "delay": 15}, {"op": "sound", "sound": "minecraft:block.note_block.chime", "at": "child", "volume": 0.8, "pitch": 1.8, "delay": 15}]}, "who": "giver", "goal": "See how {child} is faring at {giver}'s",
       "say": [
         "The shed has a door now. I hung it myself. And a shutter, and no fire anywhere near it, and don't ask me how I knew to do that. I knew.",
         "{neighbour} came round with a hen. A live one. Said if it was going to eat them it could eat them by arrangement, and learn to pluck first. The boys still throw things. But {child} throws them back now, and has the better arm, on account of the arm going round twice."

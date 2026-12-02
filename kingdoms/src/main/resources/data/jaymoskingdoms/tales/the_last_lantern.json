@@ -1,6 +1,18 @@
 {
   "title": "The Last Lantern",
-  "start": {"by": "written"},
+  "start": {
+    "by": "written",
+    "carried": {
+      "from": "Two of us off the salt road",
+      "seal": "Sealed with a drip of lantern wax",
+      "hand": "Addressed in two hands, one neat, one not, taking turns",
+      "lines": [
+        "We found you by the road with the frost on you. Mags said leave you. I said no. Here you are.",
+        "The keeper wasn't in. We put you nearest the hearth and left the lamp lit.",
+        "Whoever you are, you owe the keeper, not us. Leave a light for the next one. - J. and Mags"
+      ]
+    }
+  },
   "places": {
     "board": {"at": "written", "mark": "board", "name": "the keeper's table"},
     "store": {"at": "written", "mark": "store", "name": "the cellar store"},
@@ -44,6 +56,7 @@
     },
     "watch": {
       "do": "vigil",
+      "scene": [{"op": "sound", "sound": "minecraft:block.wood.hit", "at": "hearth", "volume": 0.9, "pitch": 0.8, "only": true, "delay": 1600}, {"op": "item", "item": "minecraft:bread", "name": "Bread Left on the Step", "at": "hearth", "delay": 1640}],
       "at": "hearth",
       "radius": 8,
       "when": "night",
@@ -61,6 +74,7 @@
     },
     "dawn": {
       "do": "go",
+      "scene_done": [{"op": "film", "from": "hearth", "up": 1.6, "at": "town", "ticks": 80}],
       "to": "hearth",
       "radius": 8,
       "when": "day",

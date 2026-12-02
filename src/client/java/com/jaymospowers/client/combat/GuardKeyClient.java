@@ -3,6 +3,7 @@ package com.jaymospowers.client.combat;
 import com.jaymospowers.client.JaymosPowersClient;
 import com.jaymospowers.client.compat.ComboClashClient;
 import com.jaymospowers.combat.GuardKey;
+import com.jaymospowers.combat.Tempo;
 import com.jaymospowers.core.Powers;
 import com.jaymospowers.power.chrono.ChronoFlow;
 import com.jaymospowers.power.darktide.DarktidePower;
@@ -42,6 +43,15 @@ public final class GuardKeyClient {
 	private static int presses;
 	/** What we last told the server. */
 	private static boolean sent;
+	/**
+	 * The key was down while the guard was held back ({@link Tempo#guardLocked}): nothing comes up till it's let go and
+	 * pressed again, so holding F through a swing or a flinch never raises a fresh parry by itself.
+	 */
+	private static boolean waitRelease;
+	/** Ticks after a feint is asked for that the key held still raises the guard (the server's word takes a tick or two). */
+	private static final int FEINT_GRACE = 4;
+	/** When we last asked for a feint (client game time): the guard is let come up just after it. */
+	private static long feintAt = -100L;
 
 	private GuardKeyClient() {
 	}
@@ -118,6 +128,10 @@ public final class GuardKeyClient {
 		if (bare && Powers.has(player, ZFighterPower.INSTANCE)) {
 			return true;
 		}
+		if (com.jaymospowers.power.arsenal.ArsenalGuard.owns(player)) {
+			// the Arsenal's Guard stance: F raises the rift arms, whatever is in hand
+			return true;
+		}
 		return DarktidePower.has(player) && DarktideWeapons.canGuard(player);
 	}
 
@@ -128,7 +142,21 @@ public final class GuardKeyClient {
 			GuardKey.localHeld = false;
 			return;
 		}
-		boolean held = down() && minecraft.gui.screen() == null && !player.isSpectator() && player.isAlive()
+		long time = player.level().getGameTime();
+		if (pressed() && Tempo.guardLocked(player) && ComboClashClient.active() && !powerOwns(player)
+			&& ClientPlayNetworking.canSend(Tempo.Feint.TYPE)) {
+			// (mid wind-up, F is the feint: the swing is drawn back and the guard comes up; the server says whether it may)
+			ClientPlayNetworking.send(new Tempo.Feint());
+			feintAt = time;
+		}
+		if (!down()) {
+			waitRelease = false;
+		} else if (Tempo.guardLocked(player) && !player.isUsingItem() && time - feintAt > FEINT_GRACE) {
+			waitRelease = true;
+		} else if (time - feintAt <= FEINT_GRACE) {
+			waitRelease = false;
+		}
+		boolean held = down() && !waitRelease && minecraft.gui.screen() == null && !player.isSpectator() && player.isAlive()
 			&& (!ComboClashClient.active() || GuardKey.guards(player)) && !powerOwns(player);
 		if (held != sent && ClientPlayNetworking.canSend(GuardKey.Held.TYPE)) {
 			sent = held;

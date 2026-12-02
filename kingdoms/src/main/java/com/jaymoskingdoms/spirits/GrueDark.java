@@ -65,6 +65,8 @@ public final class GrueDark {
 	static final int SHADES = 3, SHADE_LIFE = 600;
 	/** The Long Dark: how long it lasts (ticks), how far it reaches (blocks). */
 	static final int LONG_DARK_TICKS = 1200;
+	/** Health a kill in Grue Form gives back: it drinks. */
+	static final float KILL_DRINK = 2.0F;
 	static final double LONG_DARK_REACH = 24.0;
 
 	/** The day a master's Grue last fed. Saved, kept through death, never synced. */
@@ -103,6 +105,11 @@ public final class GrueDark {
 				SpiritState spirit = Spirits.state(killer);
 				if (GrueTrial.mastered(spirit) && spirit.toggled(SpiritState.GRUE_FORM)) {
 					feed(killer);
+					// it drinks the kill
+					if (entity instanceof net.minecraft.world.entity.LivingEntity dead && killer.level() instanceof net.minecraft.server.level.ServerLevel level) {
+						killer.heal(KILL_DRINK);
+						Grue.bleed(level, dead, killer);
+					}
 				}
 			}
 		});
@@ -300,6 +307,8 @@ public final class GrueDark {
 		}
 		Fx.ring(level, player.position().add(0.0, 0.2, 0.0), (float)LONG_DARK_REACH, Grue.COLOR);
 		level.sendParticles(Fx.miasma(Grue.COLOR, 3.0F), player.getX(), player.getY() + 1.5, player.getZ(), 200, 8.0, 3.0, 8.0, 0.02);
+		// and it rains blood out of the black
+		level.sendParticles(com.jaymoskingdoms.PowersCompat.blood(Grue.BLOOD, 1.3F), player.getX(), player.getY() + 7.0, player.getZ(), 220, 10.0, 2.0, 10.0, 0.0);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WARDEN_SONIC_CHARGE, SoundSource.PLAYERS, 2.0F, 0.5F);
 		Grue.speakTo(player, "long_dark");
 		return true;

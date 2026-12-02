@@ -51,7 +51,23 @@ public final class BloodDecals {
 	public static final SingleQuadParticle.Layer DECAL_LAYER =
 		new SingleQuadParticle.Layer(true, TextureAtlas.LOCATION_PARTICLES, DECAL_PIPELINE, RenderPipelines.OIT_PARTICLE);
 
+	/** (Andy's Visceral pick) Blood soaked into a block's own pattern ({@link BloodPuddle}): the block atlas, same pipeline. */
+	public static final SingleQuadParticle.Layer SOAK_LAYER =
+		new SingleQuadParticle.Layer(true, TextureAtlas.LOCATION_BLOCKS, DECAL_PIPELINE, RenderPipelines.OIT_PARTICLE);
+
 	private BloodDecals() {
+	}
+
+	/** The texture a block shows (its particle texture, as its breaking crumbs use), or null if it has none to show. */
+	static net.minecraft.client.renderer.texture.@org.jspecify.annotations.Nullable TextureAtlasSprite blockSprite(
+		net.minecraft.world.level.block.state.BlockState state) {
+		try {
+			net.minecraft.client.renderer.texture.TextureAtlasSprite sprite = net.minecraft.client.Minecraft.getInstance().getModelManager()
+				.getBlockStateModelSet().getParticleMaterial(state).sprite();
+			return sprite.atlasLocation().equals(TextureAtlas.LOCATION_BLOCKS) ? sprite : null;
+		} catch (RuntimeException e) {
+			return null;
+		}
 	}
 
 	/** (0.19.63) Anything drawn as ready-made quads in this group: blood and water puddles, underwater light shafts. */

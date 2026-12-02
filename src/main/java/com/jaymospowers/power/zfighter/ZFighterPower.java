@@ -473,10 +473,18 @@ public final class ZFighterPower implements Power {
 		ZFighterTournaments.init();
 		ZFighterAfterlife.init();
 		ZFighterDemonRealm.init();
+		// the hellfire waste and the Master of the Abyss on his throne
+		ZFighterDemonThrone.init();
 		ZFighterNetherList.init();
 		// the Darkened Chapel, where a demon master comes up to the corrupted
 		ZFighterChapel.init();
 		ZFighterStarts.init();
+		// the shared scene shots every Z Fighter quest can call: a power sensed far off, a foe arriving
+		ZFighterScenes.init();
+		// the fight around a story foe: his words first, a friend's bean, what is done with him after, and the master's tasks
+		ZFighterWords.init();
+		ZFighterStoryFight.init();
+		ZFighterTasks.init();
 		// (0.17.146) the Z Fighter characters as MCA villagers, and their talk screens
 		ZFighterNpcs.init();
 		ZFighterPatrol.init();
@@ -1017,7 +1025,7 @@ public final class ZFighterPower implements Power {
 			}
 			default -> {
 				if (ZFighterKi.blast(player, live)) {
-					cooldown(player, ZFighterState.BLAST, ZFighterKi.BLAST_COOLDOWN);
+					cooldown(player, ZFighterState.BLAST, ZFighterKi.blastCooldown(player));
 				}
 			}
 		}
@@ -1235,7 +1243,7 @@ public final class ZFighterPower implements Power {
 			double strength = 1.6 * (1.0 - distance / (AbilityPower.size(player, SUPER_BURST_RADIUS) + 1.0));
 			ZFighterKi.push(near, away, strength, 0.4);
 		}
-		MagicFx.blast(level, center.x, center.y + 1.0, center.z, MagicFx.FLASH_RADIUS, 0xFFE08A);
+		MagicFx.spectacle("B3", level, center.add(0.0, 1.0, 0.0), "suzuki01/aura", 0.27F + tier * 0.025F, 0xFFE08A, 34, MagicFx.BLAST, Vec3.ZERO, MagicFx.FLASH_RADIUS); // B3
 		level.sendParticles(ParticleTypes.EXPLOSION, true, false, center.x, center.y + 0.5, center.z, 6, 1.2, 0.4, 1.2, 0.0);
 		MagicFx.burst(level, center.x, center.y + 1.0, center.z, ZFighterLineage.color(live.lineage, form), 2.0F, 40 + 20 * tier, 1.2, 1.2, 1.2);
 		// the transformation burst throws the ground under him out in a ring of flying bits
@@ -1578,7 +1586,7 @@ public final class ZFighterPower implements Power {
 		RandomSource random = level.getRandom();
 		Vec3 c = player.position();
 		int color = auraColor(live);
-		MagicFx.blast(level, c.x, c.y + 1.0, c.z, MagicFx.FLASH_RADIUS, color);
+		MagicFx.spectacle("B3", level, c.add(0.0, 1.0, 0.0), "nextsoft01/powerup", 0.85F, color, 24, MagicFx.BLAST, Vec3.ZERO, MagicFx.FLASH_RADIUS); // B3
 		level.sendParticles(ParticleTypes.EXPLOSION, true, false, c.x, c.y + 0.4, c.z, FULL_BURST_BLASTS, 1.0, 0.3, 1.0, 0.0);
 		ParticleOptions ring = MagicFx.wisp(color, 1.6F + 0.2F * live.tier());
 		MagicFx.ring(level, c.add(0.0, 0.1, 0.0), FULL_BURST_WAVE, color);

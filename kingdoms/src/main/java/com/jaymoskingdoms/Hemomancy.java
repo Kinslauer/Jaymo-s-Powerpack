@@ -154,7 +154,8 @@ public final class Hemomancy {
 	}
 
 	static float cost(String what) {
-		return COST.getOrDefault(what, 3.0F);
+		// (blood's four arts have their own prices, SevenArts)
+		return COST.getOrDefault(what, SevenArts.BLOOD_COST.getOrDefault(what, 3.0F));
 	}
 
 	/** How hard {@code player}'s blood magic hits: a vampire's harder. */
@@ -258,6 +259,7 @@ public final class Hemomancy {
 			splash(level, e, 14);
 		}
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS, 1.4F, 0.8F);
+		Fx.spectacle("D4", level, player.position(), "pierre02/lossofblood", 0.12F, 24); // D4
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.HONEY_BLOCK_BREAK, SoundSource.PLAYERS, 1.0F, 0.6F);
 		return true;
 	}
@@ -285,6 +287,7 @@ public final class Hemomancy {
 				mob.spawnAtLocation(level, held);
 			}
 		}
+		Fx.spectacle("D4", level, target.getBoundingBox().getCenter(), "pierre02/bloodlance", 0.028F, 20); // D4
 		splash(level, target, 8);
 		level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS, 1.2F, 1.2F);
 		return true;
@@ -336,6 +339,7 @@ public final class Hemomancy {
 				PowersCompat.hemorrhage(e, witch, HEMORRHAGE_TIMES);
 				splash(level, e, 12);
 			}
+			Fx.spectacle("D4", level, witch.position(), "pierre02/lossofblood", 0.12F, 24); // D4
 			level.playSound(null, witch.getX(), witch.getY(), witch.getZ(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.HOSTILE, 1.4F, 0.8F);
 			return;
 		}
@@ -346,6 +350,7 @@ public final class Hemomancy {
 			target.setDeltaMovement(target.getDeltaMovement().add(pull.x, 0.35, pull.z));
 			target.syncVelocity = true;
 			target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, GRIP_WEAKEN, 0), witch);
+			Fx.spectacle("D4", level, target.getBoundingBox().getCenter(), "pierre02/bloodlance", 0.028F, 20); // D4
 			level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.HOSTILE, 1.2F, 1.2F);
 			return;
 		}

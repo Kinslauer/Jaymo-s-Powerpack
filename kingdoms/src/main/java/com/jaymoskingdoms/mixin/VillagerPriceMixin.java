@@ -30,6 +30,8 @@ abstract class VillagerPriceMixin {
 		com.jaymoskingdoms.ClimateWear.offers((Villager)(Object)this, player);
 		// cartographers know the weather: thermometers, waterskins, the almanac, the land's climate clothes
 		com.jaymoskingdoms.WeatherWise.offers((Villager)(Object)this, player);
+		// olives, oil and jars on a plains or warm realm's farmers' counters, marble on its masons'
+		com.jaymoskingdoms.OliveLands.offers((Villager)(Object)this, player);
 		// (0.7.519) and a trade charter partner's people pay less
 		com.jaymoskingdoms.Treaties.prices((Villager)(Object)this, player);
 		// (0.7.523) and how they feel about you: fond ones charge less, sour ones more
@@ -43,6 +45,8 @@ abstract class VillagerPriceMixin {
 		com.jaymoskingdoms.StartPerks.prices((Villager)(Object)this, player);
 		com.jaymoskingdoms.Persuasion.prices((Villager)(Object)this, player);
 		com.jaymoskingdoms.Liars.prices((Villager)(Object)this, player);
+		// (Hunter's Road) and one who is afraid of a known hunter
+		com.jaymoskingdoms.HunterDread.prices((Villager)(Object)this, player);
 		// (gb-customs) a plains realm's market day
 		com.jaymoskingdoms.Customs.prices((Villager)(Object)this, player);
 		// (Village mods patch 5) the land's dish and good, for one who has traded here often enough (before the coin)

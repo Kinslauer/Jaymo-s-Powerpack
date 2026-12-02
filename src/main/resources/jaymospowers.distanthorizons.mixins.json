@@ -1,0 +1,11 @@
+{
+	"required": false,
+	"package": "com.jaymospowers.mixin.distanthorizons",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"DhChunkBandMixin"
+	],
+	"injectors": {
+		"defaultRequire": 0
+	}
+}

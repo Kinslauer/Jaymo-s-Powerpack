@@ -53,6 +53,12 @@ import org.jspecify.annotations.Nullable;
  * <p>
  * Only a click nobody else took opens it ({@link #PHASE}, after every other mod's use and before Downed's catch-all): medicine,
  * a limb to fit, a gag, a lasso's haul or a carry's drop keep their own clicks.
+ * <p>
+ * Andy (2026-12-01: "make it consistent and also the interact window with all the options"): the dead get it too. Jaymo's
+ * Kitchen says what a dead body is ({@link #THING_KINDS}) and adds its own rows for one ({@link #THINGS}: drag, lift, search,
+ * pull out an arrow; and on the body you're dragging, lift, throw, let go), each an {@code Object[]} of {id, order, offered,
+ * step}, the two last {@code BiPredicate<ServerPlayer, Entity>}. A click on one is only noted, never taken, so its own hold
+ * (the drag) still works; Kitchen leaves the tap to the menu.
  */
 public final class BodyMenu {
 	// ===== the knobs ================================================================================================
@@ -66,6 +72,10 @@ public final class BodyMenu {
 
 	/** Where Kingdoms (and anyone else) adds its options: an {@code Object[]} of {id, order, offered, step}. */
 	public static final String SHARE = "jaymos:body_menu";
+	/** Where rows for bodies that aren't living (Kitchen's dead) are added: an {@code Object[]} of {id, order, offered, step}. */
+	public static final String THINGS = "jaymos:body_menu_things";
+	/** Where what counts as such a body is said: a {@code Predicate<Entity>} (both sides). */
+	public static final String THING_KINDS = "jaymos:body_menu_thing_kinds";
 	/** Kingdoms' option that goes through what they carry: what the loot gesture does. */
 	public static final String SEARCH = "jaymoskingdoms:search";
 	/** First of all, on the client: the loot gesture's press is timed whoever takes the click. */
@@ -138,11 +148,18 @@ public final class BodyMenu {
 		}
 	}
 
-	/** Something chosen, being done: to whom, which option, and where the doer stood. */
-	private record Task(LivingEntity body, Option option, Vec3 at) {
+	/** A row for a body that isn't living (a dead one): as {@link Option}, on any entity. */
+	public record ThingOption(String id, int order, BiPredicate<ServerPlayer, Entity> offered, BiPredicate<ServerPlayer, Entity> step) {
+	}
+
+	/** Something chosen, being done: to whom, which option (its id and one tick of it), and where the doer stood. */
+	private record Task(Entity body, String id, BiPredicate<ServerPlayer, Entity> step, Vec3 at) {
 	}
 
 	private static final List<Option> OPTIONS = new ArrayList<>();
+	private static final List<ThingOption> THING_OPTIONS = new ArrayList<>();
+	/** What counts as a body that isn't living (said by Kitchen for its dead). */
+	private static final List<java.util.function.Predicate<Entity>> KINDS = new java.util.concurrent.CopyOnWriteArrayList<>();
 	/** Player → what they're doing from the menu. */
 	private static final Map<UUID, Task> TASKS = new HashMap<>();
 	/** Player → the body their last click nobody else took landed on, and when (game time). */
@@ -196,13 +213,18 @@ public final class BodyMenu {
 			REACHED.clear();
 		});
 		FabricLoaderShare.put();
-		// Powers' own: bring them round, drag them, lift them, shake a faint awake, pull out a blade stuck in them
+		// Powers' own: bring them round, roll them over, drag them, lift them, shake a faint awake, pull out a blade stuck in them
 		add("jaymospowers:revive", 10, (player, body) -> Downed.isDowned(body), Downed::reviveChosen);
 		add("jaymospowers:shake", 12, (player, body) -> body instanceof ServerPlayer lying && Fainting.out(lying),
 			(player, body) -> {
 				Fainting.shakeAwake(player, (ServerPlayer) body);
 				return false;
 			});
+		// (Andy, 2026-12-01) turned over to see who it is
+		add("jaymospowers:roll_over", 25, com.jaymospowers.core.wounds.DownedLie::offersRoll, (player, body) -> {
+			com.jaymospowers.core.wounds.DownedLie.roll(player, body);
+			return false;
+		});
 		add("jaymospowers:drag", 30, Carry::offersDrag, (player, body) -> {
 			if (!Carry.liftDowned(player, body)) {
 				player.sendOverlayMessage(Component.translatable("message.jaymospowers.downed.cant_take_hold", body.getDisplayName())
@@ -227,13 +249,36 @@ public final class BodyMenu {
 		OPTIONS.sort(Comparator.comparingInt(Option::order));
 	}
 
+	/** Adds a row to the menu of every body that isn't living (a dead one). */
+	public static void addThing(String id, int order, BiPredicate<ServerPlayer, Entity> offered, BiPredicate<ServerPlayer, Entity> step) {
+		THING_OPTIONS.add(new ThingOption(id, order, offered, step));
+		THING_OPTIONS.sort(Comparator.comparingInt(ThingOption::order));
+	}
+
 	/** (kept apart so the object share's raw types stay out of the rest) */
 	private static final class FabricLoaderShare {
 		@SuppressWarnings("unchecked")
 		static void put() {
-			net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().put(SHARE, (Consumer<Object[]>) o -> add((String) o[0], (Integer) o[1],
+			var share = net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare();
+			share.put(SHARE, (Consumer<Object[]>) o -> add((String) o[0], (Integer) o[1],
 				(BiPredicate<ServerPlayer, LivingEntity>) o[2], (BiPredicate<ServerPlayer, LivingEntity>) o[3]));
+			share.put(THINGS, (Consumer<Object[]>) o -> addThing((String) o[0], (Integer) o[1],
+				(BiPredicate<ServerPlayer, Entity>) o[2], (BiPredicate<ServerPlayer, Entity>) o[3]));
+			share.put(THING_KINDS, (Consumer<java.util.function.Predicate<Entity>>) KINDS::add);
 		}
+	}
+
+	/** A body that isn't living but has a menu all the same (one of Kitchen's dead), both sides. */
+	public static boolean thing(Entity entity) {
+		if (entity instanceof LivingEntity || entity.isRemoved()) {
+			return false;
+		}
+		for (java.util.function.Predicate<Entity> kind : KINDS) {
+			if (kind.test(entity)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** A body the menu is for, both sides: alive and downed, tied hand and foot, or a player out cold in a faint. */
@@ -245,7 +290,8 @@ public final class BodyMenu {
 	/** A use on an entity nobody else took. On a body, standing, it's swallowed and noted: a tap of it opens the menu. */
 	private static InteractionResult onUse(Player player, net.minecraft.world.level.Level level, InteractionHand hand, Entity entity,
 		net.minecraft.world.phys.@Nullable EntityHitResult hit) {
-		if (hand != InteractionHand.MAIN_HAND || player.isShiftKeyDown() || player.isSpectator() || entity == player || !body(entity)
+		boolean thing = !body(entity) && thing(entity) && player.getMainHandItem().isEmpty() && !Carry.isCarrying(player);
+		if (hand != InteractionHand.MAIN_HAND || player.isShiftKeyDown() || player.isSpectator() || entity == player || !body(entity) && !thing
 			|| Downed.isDowned(player) || Carry.isCarried(player)) {
 			return InteractionResult.PASS;
 		}
@@ -256,7 +302,8 @@ public final class BodyMenu {
 		} else {
 			REACHED.put(player.getUUID(), new Reached(entity.getId(), level.getGameTime()));
 		}
-		return InteractionResult.SUCCESS;
+		// (a dead body's click goes on to the body itself: held, it's the drag)
+		return thing ? InteractionResult.PASS : InteractionResult.SUCCESS;
 	}
 
 	/** What {@code player} can do to {@code body} now. */
@@ -275,7 +322,13 @@ public final class BodyMenu {
 	}
 
 	private static @Nullable LivingEntity within(ServerPlayer player, int entityId) {
-		if (!(player.level().getEntity(entityId) instanceof LivingEntity body) || !body(body) || !player.isAlive() || Downed.isDowned(player)
+		return withinAny(player, entityId) instanceof LivingEntity body ? body : null;
+	}
+
+	/** The body {@code entityId} if {@code player} can reach it: a living one the menu is for, or a dead one ({@link #thing}). */
+	private static @Nullable Entity withinAny(ServerPlayer player, int entityId) {
+		Entity body = player.level().getEntity(entityId);
+		if (body == null || !(body instanceof LivingEntity living ? body(living) : thing(body)) || !player.isAlive() || Downed.isDowned(player)
 			|| !player.isWithinEntityInteractionRange(body, REACH_SLACK)) {
 			return null;
 		}
@@ -285,7 +338,7 @@ public final class BodyMenu {
 	/** A tap: if the click that came with it was one nobody else took, the menu opens on what can be done. */
 	private static void tapped(ServerPlayer player, int entityId) {
 		Reached reached = REACHED.remove(player.getUUID());
-		LivingEntity body = within(player, entityId);
+		Entity body = withinAny(player, entityId);
 		if (body == null || reached == null || reached.entity() != entityId || player.level().getGameTime() - reached.at() > REACHED_TICKS) {
 			return;
 		}
@@ -307,32 +360,62 @@ public final class BodyMenu {
 		}
 	}
 
+	/** What {@code player} can do to {@code body} (a dead one, {@link #thing}) now. */
+	static List<ThingOption> offeredThing(ServerPlayer player, Entity body) {
+		List<ThingOption> list = new ArrayList<>();
+		for (ThingOption option : THING_OPTIONS) {
+			try {
+				if (option.offered().test(player, body)) {
+					list.add(option);
+				}
+			} catch (RuntimeException e) {
+				JaymosPowers.LOGGER.warn("Body menu option {} failed to say if it's offered", option.id(), e);
+			}
+		}
+		return list;
+	}
+
+	/** Every row on offer for {@code body} now, as tasks to begin: their ids and one tick of each. */
+	private static List<Task> rows(ServerPlayer player, Entity body) {
+		List<Task> list = new ArrayList<>();
+		if (body instanceof LivingEntity living) {
+			for (Option option : offered(player, living)) {
+				list.add(new Task(body, option.id(), (p, e) -> option.step().test(p, (LivingEntity) e), player.position()));
+			}
+		} else {
+			for (ThingOption option : offeredThing(player, body)) {
+				list.add(new Task(body, option.id(), option.step(), player.position()));
+			}
+		}
+		return list;
+	}
+
 	/** Opens the menu on {@code body}: what can be done to them now. */
-	private static void show(ServerPlayer player, LivingEntity body) {
+	private static void show(ServerPlayer player, Entity body) {
 		// (a new menu stops what the last one began)
 		TASKS.remove(player.getUUID());
-		List<Option> options = offered(player, body);
+		List<Task> options = rows(player, body);
 		if (options.isEmpty()) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.body_menu.nothing", body.getDisplayName())
 				.withStyle(net.minecraft.ChatFormatting.GRAY));
 			return;
 		}
 		List<Row> rows = new ArrayList<>();
-		for (Option option : options) {
-			rows.add(new Row(option.id(), option.label(body)));
+		for (Task option : options) {
+			Identifier key = Identifier.parse(option.id());
+			rows.add(new Row(option.id(), Component.translatable("body_menu." + key.getNamespace() + "." + key.getPath(), body.getDisplayName())));
 		}
 		ServerPlayNetworking.send(player, new Menu(body.getId(), body.getDisplayName(), rows));
 	}
 
 	/** {@code id} chosen on {@code entityId}: begun, if it's still on offer. */
 	private static void chosen(ServerPlayer player, int entityId, String id) {
-		LivingEntity body = within(player, entityId);
+		Entity body = withinAny(player, entityId);
 		if (body == null) {
 			return;
 		}
-		for (Option option : offered(player, body)) {
-			if (option.id().equals(id)) {
-				Task task = new Task(body, option, player.position());
+		for (Task task : rows(player, body)) {
+			if (task.id().equals(id)) {
 				TASKS.remove(player.getUUID());
 				if (step(player, task)) {
 					TASKS.put(player.getUUID(), task);
@@ -344,9 +427,9 @@ public final class BodyMenu {
 
 	private static boolean step(ServerPlayer player, Task task) {
 		try {
-			return task.option().step().test(player, task.body());
+			return task.step().test(player, task.body());
 		} catch (RuntimeException e) {
-			JaymosPowers.LOGGER.warn("Body menu option {} failed", task.option().id(), e);
+			JaymosPowers.LOGGER.warn("Body menu option {} failed", task.id(), e);
 			return false;
 		}
 	}
@@ -362,7 +445,7 @@ public final class BodyMenu {
 			var e = it.next();
 			Task task = e.getValue();
 			ServerPlayer player = server.getPlayerList().getPlayer(e.getKey());
-			LivingEntity body = task.body();
+			Entity body = task.body();
 			if (player == null || !(player.level() instanceof ServerLevel level) || !player.isAlive() || Downed.isDowned(player) || body.isRemoved()
 				|| !body.isAlive() || body.level() != level || player.position().distanceTo(task.at()) > STEP_OFF
 				|| !player.isWithinEntityInteractionRange(body, REACH_SLACK) || !step(player, task)) {

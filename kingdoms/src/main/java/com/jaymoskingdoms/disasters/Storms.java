@@ -273,6 +273,19 @@ public final class Storms {
 		return s;
 	}
 
+	/**
+	 * A thunderstorm gathering over (x, z) and staying there (a Storm Titan's fight, {@code titans.StormTitan}): it comes on
+	 * half gathered and doesn't drift. Null if the sky is already full.
+	 */
+	public static @Nullable Storm over(ServerLevel level, double x, double z, float radius, int life) {
+		if (SERVER.size() >= MOST + 2) {
+			return null;
+		}
+		Storm s = new Storm(nextId(), Storm.THUNDER, x, z, 0.0, 0.0, radius, GATHER_TICKS / 2, life + GATHER_TICKS / 2);
+		SERVER.add(s);
+		return s;
+	}
+
 	/** A dust devil forms a little way off from {@code near}, crossing the land with the wind. */
 	static Tornado dustDevil(ServerLevel level, Vec3 near, RandomSource random) {
 		double angle = random.nextDouble() * Math.PI * 2.0;

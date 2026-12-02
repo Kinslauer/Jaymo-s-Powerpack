@@ -30,6 +30,12 @@ public class DraughtItem extends Item {
 		return this.draught;
 	}
 
+	/** The alchemist's coat drinks a brew faster. */
+	@Override
+	public int getUseDuration(ItemStack stack, LivingEntity user) {
+		return Math.max(1, Math.round(super.getUseDuration(stack, user) * com.jaymospowers.armory.hunters.HuntersGear.drinkTime(user)));
+	}
+
 	@Override
 	public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
 		ItemStack drunk = stack.copyWithCount(1);

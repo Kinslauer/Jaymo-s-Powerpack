@@ -60,6 +60,9 @@ public final class XenoformPowerClient implements PowerClient {
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.jaymospowers.power.xenoform.RivalAlien.TYPE, RivalAlienRenderer::new);
 		// (0.18.122) the star wrecks' probes
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.jaymospowers.power.xenoform.XenoFinds.PROBE, StarProbeRenderer::new);
+		// the tears in the sky and their hollow
+		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.jaymospowers.power.xenoform.SkyTear.TYPE, SkyTearRenderer::new);
+		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.jaymospowers.power.xenoform.Hollow.TYPE, HollowRenderer::new);
 		ClientTickEvents.START_CLIENT_TICK.register(XenoformPowerClient::skillInput);
 		ClientTickEvents.START_CLIENT_TICK.register(XenoformPowerClient::putAwayInput);
 		NadirRulesScreen.register();

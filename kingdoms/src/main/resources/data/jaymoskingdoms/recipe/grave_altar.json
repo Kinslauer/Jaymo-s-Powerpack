@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "BOB",
+    "PPP"
+  ],
+  "key": {
+    "S": "minecraft:soul_lantern",
+    "B": "minecraft:bone",
+    "O": "minecraft:crying_obsidian",
+    "P": "minecraft:polished_blackstone"
+  },
+  "result": {
+    "count": 1,
+    "id": "jaymoskingdoms:grave_altar"
+  }
+}

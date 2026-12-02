@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:netherite_ingot",
+    "jaymoskingdoms:amber_gem",
+    "jaymoskingdoms:amber_gem",
+    "minecraft:popped_chorus_fruit",
+    "minecraft:popped_chorus_fruit"
+  ],
+  "result": {
+    "id": "jaymoskingdoms:aeternium_ingot"
+  }
+}

@@ -223,6 +223,15 @@ final class TaleWays {
 		if (c.startsWith("met:")) {
 			return run != null && run.vars.containsKey(MET + c.substring(4));
 		}
+		if (c.equals("crouched")) {
+			// (down at someone's height: a child in a corner talks to you then)
+			return player.isCrouching();
+		}
+		if (c.startsWith("has:")) {
+			Identifier id = Identifier.tryParse(c.substring(4));
+			net.minecraft.world.item.Item item = id == null ? null : BuiltInRegistries.ITEM.getOptional(id).orElse(null);
+			return item != null && player.getInventory().contains(new net.minecraft.world.item.ItemStack(item));
+		}
 		if (c.equals("companion")) {
 			return !Bonds.companions(player, Convictions.WITNESS).isEmpty();
 		}
@@ -319,6 +328,7 @@ final class TaleWays {
 		RandomSource random = RandomSource.create(run.instance.hashCode() * 31L + run.step.hashCode());
 		for (Map.Entry<String, JsonElement> e : Tale.object(step, "clock").entrySet()) {
 			run.vars.putIfAbsent(BY + e.getKey(), Long.toString(today + Tale.between(e.getValue(), 1, random)));
+			TaleClocks.started(run, e.getKey(), today);
 		}
 		String candle = Tale.flag(step, "candle") ? "black" : Tale.string(step, "candle", "");
 		if (!candle.isEmpty() && !candle(level, run, candle)) {
@@ -586,8 +596,10 @@ final class TaleWays {
 		} else if (how.equals("bribe") && won) {
 			Money.charge(player, Tales.faction(player, run), Money.worth(price(t, who)));
 			Recollections.remember(who, player, Recollections.Kind.BRIBED, Component.empty());
+			Witnesses.saw(player, who, "bribe", who.getName().getString(), who);
 		} else if (how.equals("threaten")) {
 			Recollections.remember(who, player, Recollections.Kind.THREATENED, Component.empty());
+			Witnesses.saw(player, who, "threaten", who.getName().getString(), who);
 		}
 		if (!won && player.level() instanceof ServerLevel level) {
 			MutableComponent refuse = Tales.words(player, run, t, "refuse");
@@ -779,6 +791,16 @@ final class TaleWays {
 			return;
 		}
 		JsonObject line = lines.get(n);
+		String until = Tale.string(line, "until", "");
+		if (!until.isEmpty() && !facts.test(until)) {
+			// (the watch holds here until it does, someone called in, a door kept; or a while, if it says, and goes on without)
+			int held = Tales.parse(run.scratch.getOrDefault("held", "0"), 0) + 1;
+			if (!line.has("wait") || held < Tale.number(line, "wait", 0)) {
+				run.scratch.put("held", Integer.toString(held));
+				return;
+			}
+		}
+		run.scratch.remove("held");
 		String cond = Tale.string(line, "if", "");
 		run.scratch.put("line", Integer.toString(n + 1));
 		run.scratch.put("waited", "0");
@@ -1362,6 +1384,7 @@ final class TaleWays {
 	 * and {@code caught:<name>} if it comes out.
 	 */
 	static void lied(ServerLevel level, ServerPlayer player, Tales.Run run, JsonObject lie, LivingEntity who) {
+		Karma.malice(player, Karma.TALE_LIE, "tale_lie");
 		String name = Tale.string(lie, "name", "");
 		if (name.isEmpty()) {
 			return;

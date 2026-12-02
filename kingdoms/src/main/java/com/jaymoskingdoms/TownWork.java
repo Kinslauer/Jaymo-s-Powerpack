@@ -216,6 +216,14 @@ final class TownWork {
 					break;
 				}
 			}
+			// (a Hearthstead pantry shelf is the house's larder, HearthFurniture)
+			Container pantry = HearthFurniture.pantry(level, p.immutable(), state);
+			if (pantry != null && !Placed.any(level, p)) {
+				out.add(pantry);
+				if (out.size() >= STORES_MOST) {
+					break;
+				}
+			}
 		}
 		return out;
 	}

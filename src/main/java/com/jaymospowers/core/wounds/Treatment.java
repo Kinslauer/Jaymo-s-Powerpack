@@ -487,6 +487,33 @@ public final class Treatment {
 	}
 
 	/**
+	 * Web Dressing (Web Slinger, Sneak + V held on organic web): whether {@code body} has a cut or hurt part a web
+	 * packing could dress, or a break it could splint.
+	 */
+	public static boolean webDressable(LivingEntity body) {
+		return worst(Remedy.CLEAN_RAG, body) != null || worst(Remedy.SPLINT, body) != null;
+	}
+
+	/**
+	 * Web Dressing: clean organic web packed into the worst cut or hurt part (its bleeding stops, and it heals as a clean
+	 * rag does, linen-white, never festering), and the worst break bound in a web splint. Returns how many parts were seen to.
+	 */
+	public static int webDress(LivingEntity body) {
+		int seen = 0;
+		BodyPart cut = worst(Remedy.CLEAN_RAG, body);
+		if (cut != null) {
+			Bleeding.stop(body, cut, false);
+			Bleeding.dress(body, cut, RAG_HEAL, RAG_TICKS, false, false);
+			seen++;
+		}
+		BodyPart bone = worst(Remedy.SPLINT, body);
+		if (bone != null && Breaks.splint(body, bone)) {
+			seen++;
+		}
+		return seen;
+	}
+
+	/**
 	 * (Andy, 2026-11-23) "while bandaged you should get a short regen effect. none for rags, with less chance of infection,
 	 * regen 1 for grass bandages and regen 2 for clean bandages": Regeneration at {@code amplifier} (0 = I, 1 = II) for
 	 * {@link #DRESSING_REGEN_TICKS}; below 0, none.

@@ -44,6 +44,8 @@ looked up at run time, old dust if Powers is missing). Textures: `tools/gen_magi
 
 Spectacles use the author's colors. The RGB argument colors the fallback because the vendored JNI bindings do not expose emitter tint. OpenGL clients can draw the HD effect. Vulkan clients and clients missing a native or asset draw the fallback. Credits and the ultimate mapping are in [Pack credits for ultimate effects](../src/main/resources/licenses/effekseer/CREDITS.md).
 
+Batch 2 calls carry the pick-list row ID. Add IDs to `DISABLED_SPECTACLES` in `MagicFx` to restore the original visuals for the whole row. A spectacle that replaces a shape restores that shape. An HD accent uses the `NONE` fallback because the original visuals already play. Kingdoms uses its existing shapes and particles when Powers is absent. Continuous beams and moving projectiles keep their gameplay visuals. HD samples play on release or at an impact. Chrono Punch plays one effect per connecting punch, with up to four HD hits at once per client.
+
 ## Rules for new effects
 
 1. Pick a type from the table. Never `DustParticleOptions` or a recoloured `ParticleTypes.FLASH` for magic or ki.
@@ -107,3 +109,6 @@ he wants from the Thunderhead; the mod is All Rights Reserved, so nothing of it 
   arcs and its summoning strikes.
 - **Scorch**: where the storm side's strikes land, where a Frost-born's beam rests (rime), where a vampire's eye laser
   lands (a burn).
+- Kingdoms' `Fx` gained `bolt` and `scorch` too (old crackle sparks if Powers is missing), for the storm's spells ported
+  from Stormcaller (`storm.StormFx`): the arcs between a ricochetting bolt's targets, the Lightning Strike's bolt from the
+  sky and its burn, the Thunderstorm's bolts, Forked Spark.

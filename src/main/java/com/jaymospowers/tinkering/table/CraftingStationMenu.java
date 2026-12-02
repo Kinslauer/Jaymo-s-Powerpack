@@ -81,7 +81,7 @@ public class CraftingStationMenu extends AbstractContainerMenu implements Tinker
 			(RecipeHolder<CraftingRecipe>) result.getRecipeUsed());
 		if (found.isPresent() && result.setRecipeUsed(server, found.get())) {
 			ItemStack made = found.get().value().assemble(input);
-			if (made.isItemEnabled(level.enabledFeatures())) {
+			if (made.isItemEnabled(level.enabledFeatures()) && com.jaymospowers.compat.ButterfingersFuture.mayCraft(player, made)) {
 				out = made;
 			}
 		}

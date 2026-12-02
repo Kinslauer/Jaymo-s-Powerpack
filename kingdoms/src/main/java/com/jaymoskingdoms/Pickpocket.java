@@ -292,7 +292,8 @@ public final class Pickpocket {
 			lift = new Lift(mark, now, now + holdTicks(player, level, mark, level.getRandom()));
 		}
 		LIFTING.put(player.getUUID(), lift);
-		reach(player, mark.getId());
+		// the hand goes for the purse on their hip, if they wear one (NpcPockets#showPurse)
+		reach(player, mark.getId(), mark instanceof Mob m && NpcPockets.has(m) && NpcPockets.wearsPurse(level, m));
 	}
 
 	/** Tells everyone who can see {@code player} where their hand is ({@code markId}, or -1: drawn back). */
@@ -476,6 +477,10 @@ public final class Pickpocket {
 		player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.pickpocket.caught", mark.getDisplayName()).withStyle(ChatFormatting.RED));
 		// (0.7.109) they won't forget the hand in their pocket
 		Recollections.remember(mark, player, Recollections.Kind.ROBBED, Component.empty());
+		if (TemperamentWays.caught(player, level, mark)) {
+			// (temperament picks) a greedy one's cut to keep quiet, a kindhearted one asking why: no cry, no law
+			return;
+		}
 		if (f != null && !Wars.enemy(player, f)) {
 			List<LivingEntity> seen = new ArrayList<>(Theft.crimeWitnesses(level, f, player));
 			seen.remove(mark);

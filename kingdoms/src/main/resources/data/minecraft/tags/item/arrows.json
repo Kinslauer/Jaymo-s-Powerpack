@@ -1,6 +1,8 @@
 {
-	"replace": false,
-	"values": [
-		"jaymoskingdoms:concussive_arrow"
-	]
+  "replace": false,
+  "values": [
+    "jaymoskingdoms:concussive_arrow",
+    "jaymoskingdoms:gas_arrow",
+    "jaymoskingdoms:crystal_arrow"
+  ]
 }

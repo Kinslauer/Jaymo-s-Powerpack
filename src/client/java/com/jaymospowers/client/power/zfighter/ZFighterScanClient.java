@@ -148,6 +148,11 @@ public final class ZFighterScanClient {
 		}
 	}
 
+	/** The scan lens is zoomed in, or still easing out. */
+	public static boolean zooming() {
+		return zoom > 0.0F;
+	}
+
 	/** How much of normal the field of view is now: a little less while scanning. */
 	public static float fovFactor() {
 		return zoom <= 0.0F ? 1.0F : Mth.lerp(zoom, 1.0F, ZOOM);

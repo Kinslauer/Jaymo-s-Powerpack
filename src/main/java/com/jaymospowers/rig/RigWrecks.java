@@ -185,11 +185,10 @@ public final class RigWrecks {
 	/** The future's machines keep watch over what's left of it. */
 	private static void guard(ServerLevel level, BlockPos at, RandomSource random) {
 		for (int i = 0; i < GUARDS; i++) {
-			FutureAndroid android = FutureMachines.ANDROID.create(level, EntitySpawnReason.EVENT);
-			if (android != null && stand(level, android, at.offset(random.nextInt(7) - 3, 0, random.nextInt(7) - 3))) {
-				android.outfit(level);
-				android.setPersistenceRequired();
-				level.addFreshEntity(android);
+			// the old body only tries the spot for room (FutureAndroids#make: MCA's people where there is MCA)
+			FutureAndroid room = FutureMachines.ANDROID.create(level, EntitySpawnReason.EVENT);
+			if (room != null && stand(level, room, at.offset(random.nextInt(7) - 3, 0, random.nextInt(7) - 3))) {
+				com.jaymospowers.power.chrono.future.FutureAndroids.make(level, room.position(), room.getYRot(), true);
 			}
 		}
 		if (random.nextFloat() < MECH_GUARD) {

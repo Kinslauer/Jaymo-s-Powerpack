@@ -83,6 +83,20 @@ import org.jspecify.annotations.Nullable;
  * ({@link #pullUp}): it's hauled up to just in front of you and is in your combo (a fresh one, or the one it was in, its
  * time started again), ready to be hit.</li>
  * </ul>
+ * Andy (2026-12-02, stylish combat patch 1, docs/StylishCombat-Plan.md): "Enemies stepped on during an enemy step should
+ * show it, taking a hit stagger in mid air or squeezing down a bit when on the ground, heavy characters can do damage
+ * with an enemy step on the ground, and they turn into a slam in mid air, grabbing the enemy underfoot for as long as
+ * spacebar is held, and pushing both characters in opposite directions with increasing force based on the hold length."
+ * <ul>
+ * <li><b>Stepped on, it shows:</b> a foe stepped off in the air takes a hit's flinch and reels ({@code combat.Stagger});
+ * any foe stepped on is marked {@link #STOMPED} and drawn squeezed down a moment ({@code client.jump.StepSquash}).</li>
+ * <li><b>The step off a head:</b> anyone in mid-air over a foe standing on the ground can press Jump to step off its
+ * head ({@link #groundStep}), no second jump needed; someone {@link #heavy} hurts it doing so
+ * ({@link #GROUND_STEP_DAMAGE} and {@link #GROUND_STEP_PER_BRAWN} a point of brawn).</li>
+ * <li><b>The heavy step:</b> someone heavy stepping off a foe up in a combo doesn't kick off it; they ride it down,
+ * pinned underfoot, as long as Jump is held (up to {@link #GRAB_MAX} ticks), and at the letting go (or the ground) the
+ * two are thrown apart, the foe down into a slam and them up, harder the longer it was held ({@link #part}).</li>
+ * </ul>
  * Andy (2026-11-29): "now everyone should get access to the launcher, by holding jump and the click hold, on connection
  * the enemy is launched and double jump characters can follow them up with a single press of spacebar, they can enemy
  * step or air dash cancel and continue comboing from there."
@@ -114,6 +128,28 @@ public final class AirCombo {
 	/** The kick the foe takes from the step: down this fast (blocks a tick). */
 	static final double STEP_DIP = -0.25;
 	/**
+	 * The step off a head ({@link #groundStep}): where the feet must be against the top of the foe's head (blocks under it,
+	 * blocks over it), how soon the same player may do it again (ticks), and what a heavy one does to it (the base, and
+	 * one more a point of brawn, up to {@link #GROUND_STEP_MOST}).
+	 */
+	public static final double HEAD_UNDER = 0.4, HEAD_OVER = 1.2;
+	static final int GROUND_STEP_GAP = 10;
+	static final float GROUND_STEP_DAMAGE = 3.0F, GROUND_STEP_PER_BRAWN = 1.0F, GROUND_STEP_MOST = 8.0F;
+	/** Heavy: this much brawn ({@link KitchenCompat#brawn}) or drawn this big. */
+	static final int HEAVY_BRAWN = 2;
+	static final float HEAVY_SCALE = 1.3F;
+	/**
+	 * The heavy step's ride down: held this long at most (ticks), falling this fast (blocks a tick); then the parting: them
+	 * up {@link #PART_UP} and {@link #PART_UP_PER_TICK} a tick held (up to {@link #PART_UP_MOST}), the foe down
+	 * {@link #PART_DOWN} and {@link #PART_DOWN_PER_TICK} a tick (up to {@link #PART_DOWN_MOST}), landing in a slam that
+	 * hurts {@link #SLAM_DAMAGE} and {@link #SLAM_PER_HELD} a tick held.
+	 */
+	static final int GRAB_MAX = 40;
+	static final double GRAB_FALL = -0.5;
+	static final double PART_UP = 0.5, PART_UP_PER_TICK = 0.02, PART_UP_MOST = 1.3;
+	static final double PART_DOWN = 0.8, PART_DOWN_PER_TICK = 0.04, PART_DOWN_MOST = 2.4;
+	static final float SLAM_PER_HELD = 0.1F;
+	/**
 	 * A pull-up: where it's hauled to (this far ahead of you, this high against your feet), how fast it comes (blocks a
 	 * tick), and the fewest and most ticks the haul takes.
 	 */
@@ -140,6 +176,17 @@ public final class AirCombo {
 	private static final Map<LivingEntity, Up> UP = new HashMap<>();
 	private static final Map<LivingEntity, Down> DOWN = new HashMap<>();
 	private static final Map<UUID, Long> READY = new HashMap<>();
+	/** The heavy steps under way, by rider: the foe pinned underfoot and when it began. */
+	private record Grab(LivingEntity foe, long since) {
+	}
+
+	private static final Map<UUID, Grab> GRABS = new HashMap<>();
+	/** When each player last stepped off a head ({@link #groundStep}). */
+	private static final Map<UUID, Long> HEAD_STEPS = new HashMap<>();
+
+	/** When a body was last stepped on (game time; synced, so every client draws it squeezed: {@code StepSquash}). */
+	public static final AttachmentType<Long> STOMPED = AttachmentRegistry.create(JaymosPowers.id("air_combo_stomped"),
+		builder -> builder.syncWith(ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.all()));
 
 	/** On a foe in someone's combo that can be stepped off now (synced to everyone, whose clients look for it). */
 	public static final AttachmentType<Boolean> STEPPABLE = AttachmentRegistry.create(JaymosPowers.id("air_combo_steppable"),
@@ -198,6 +245,8 @@ public final class AirCombo {
 			UP.clear();
 			DOWN.clear();
 			READY.clear();
+			GRABS.clear();
+			HEAD_STEPS.clear();
 		});
 	}
 
@@ -406,11 +455,24 @@ public final class AirCombo {
 		return true;
 	}
 
-	/** The enemy step, as the client made it: checked, then the combo starts again and the foe is kicked down. */
+	/**
+	 * The enemy step, as the client made it: checked, then the combo starts again and the foe is kicked down (a heavy
+	 * stepper rides it down instead, {@link #grab}). A foe not up in a combo is a step off its head ({@link #groundStep}).
+	 */
+	/** Told of every foe a player steps on (the Arsenal's Footwork resets its teleport on it). */
+	public static java.util.function.BiConsumer<ServerPlayer, LivingEntity> onStep = (player, foe) -> {
+	};
+
 	private static void step(ServerPlayer player, int id) {
-		if (player.onGround() || player.isInWater() || player.isSpectator() || player.isPassenger() || !hasAirJump(player)
-			|| !(player.level() instanceof ServerLevel level) || !(level.getEntity(id) instanceof LivingEntity foe)
-			|| !Boolean.TRUE.equals(foe.getAttached(STEPPABLE))) {
+		if (player.onGround() || player.isInWater() || player.isSpectator() || player.isPassenger()
+			|| !(player.level() instanceof ServerLevel level) || !(level.getEntity(id) instanceof LivingEntity foe) || foe == player) {
+			return;
+		}
+		if (!Boolean.TRUE.equals(foe.getAttached(STEPPABLE))) {
+			groundStep(level, player, foe);
+			return;
+		}
+		if (!hasAirJump(player)) {
 			return;
 		}
 		Up up = UP.get(foe);
@@ -419,16 +481,140 @@ public final class AirCombo {
 		}
 		long now = level.getGameTime();
 		com.jaymospowers.compat.ComboClashCompat.giveWay(player);
+		player.resetFallDistance();
+		if (heavy(player) && foe instanceof Mob && !GRABS.containsKey(player.getUUID())) {
+			grab(level, player, foe, up);
+			return;
+		}
 		UP.put(foe, new Up(up.by(), up.since(), now + AIRBORNE, 0));
 		foe.removeAttached(STEPPABLE);
-		player.resetFallDistance();
 		Vec3 v = foe.getDeltaMovement();
 		throwBody(foe, v.x, STEP_DIP, v.z);
+		stomped(level, player, foe, true);
 		Vec3 top = new Vec3(foe.getX(), foe.getBoundingBox().maxY, foe.getZ());
 		level.sendParticles(ParticleTypes.CLOUD, top.x, top.y, top.z, 6, 0.25, 0.05, 0.25, 0.03);
 		level.sendParticles(ParticleTypes.CRIT, top.x, top.y, top.z, 5, 0.25, 0.05, 0.25, 0.1);
 		level.playSound(null, top.x, top.y, top.z, SoundEvents.PLAYER_ATTACK_WEAK, SoundSource.PLAYERS, 1.0F, 1.4F);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BREEZE_JUMP, SoundSource.PLAYERS, 0.6F, 1.5F);
+	}
+
+	/** Whether {@code player} is heavy: brawny ({@link #HEAVY_BRAWN}) or drawn big ({@link #HEAVY_SCALE}). Server side. */
+	public static boolean heavy(Player player) {
+		return KitchenCompat.brawn(player) >= HEAVY_BRAWN || player.getScale() >= HEAVY_SCALE;
+	}
+
+	/**
+	 * {@code foe} was stepped on by {@code by}: it's drawn squeezed ({@link #STOMPED}), it flinches as from a hit, and in the
+	 * air ({@code air}) it reels ({@code combat.Stagger}; one lying limp is thrown about by the step itself).
+	 */
+	private static void stomped(ServerLevel level, ServerPlayer by, LivingEntity foe, boolean air) {
+		foe.setAttached(STOMPED, level.getGameTime());
+		onStep.accept(by, foe);
+		level.getChunkSource().sendToTrackingPlayersAndSelf(foe, new net.minecraft.network.protocol.game.ClientboundHurtAnimationPacket(foe));
+		if (air && !KitchenCompat.limpMob(foe)) {
+			com.jaymospowers.combat.Stagger.stagger(level, foe, by, by.position(), 1.0F, 0);
+		}
+	}
+
+	/**
+	 * The step off a head: {@code player} in mid-air over {@code foe} standing on the ground (the feet between
+	 * {@link #HEAD_UNDER} under the top of its head and {@link #HEAD_OVER} over it), the hop already the client's. It's
+	 * squeezed underfoot, and someone {@link #heavy} hurts it (not a friend or a villager, {@link #spared}).
+	 */
+	private static void groundStep(ServerLevel level, ServerPlayer player, LivingEntity foe) {
+		if (!foe.isAlive() || foe.isSpectator() || foe instanceof net.minecraft.world.entity.decoration.ArmorStand || player.isPassengerOfSameVehicle(foe)) {
+			return;
+		}
+		double top = foe.getBoundingBox().maxY;
+		if (player.getY() < top - HEAD_UNDER || player.getY() > top + HEAD_OVER + STEP_SLACK) {
+			return;
+		}
+		net.minecraft.world.phys.AABB under = player.getBoundingBox().inflate(STEP_SLACK, 0.0, STEP_SLACK);
+		net.minecraft.world.phys.AABB head = foe.getBoundingBox();
+		if (under.maxX < head.minX || under.minX > head.maxX || under.maxZ < head.minZ || under.minZ > head.maxZ) {
+			return;
+		}
+		long now = level.getGameTime();
+		Long last = HEAD_STEPS.get(player.getUUID());
+		if (last != null && now - last < GROUND_STEP_GAP) {
+			return;
+		}
+		HEAD_STEPS.put(player.getUUID(), now);
+		player.resetFallDistance();
+		stomped(level, player, foe, !foe.onGround());
+		Vec3 at = new Vec3(foe.getX(), top, foe.getZ());
+		level.sendParticles(ParticleTypes.CLOUD, at.x, at.y, at.z, 4, 0.2, 0.02, 0.2, 0.02);
+		level.playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_ATTACK_WEAK, SoundSource.PLAYERS, 0.8F, 1.2F);
+		if (heavy(player) && !spared(player, foe)) {
+			float damage = Math.min(GROUND_STEP_MOST, GROUND_STEP_DAMAGE + GROUND_STEP_PER_BRAWN * KitchenCompat.brawn(player));
+			foe.hurtServer(level, player.damageSources().playerAttack(player), damage);
+			level.playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 1.0F, 0.6F);
+		}
+	}
+
+	/** The heavy step begins: {@code foe} is out of the juggle and pinned under {@code player}, who drops with it. */
+	private static void grab(ServerLevel level, ServerPlayer player, LivingEntity foe, Up up) {
+		UP.remove(foe);
+		foe.removeAttached(STEPPABLE);
+		GRABS.put(player.getUUID(), new Grab(foe, level.getGameTime()));
+		Vec3 v = player.getDeltaMovement();
+		fling(player, new Vec3(v.x * 0.5, GRAB_FALL, v.z * 0.5));
+		stomped(level, player, foe, true);
+		level.playSound(null, foe.getX(), foe.getY(), foe.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 1.0F, 0.6F);
+	}
+
+	/** Each tick of the heavy steps: the foe kept underfoot while Jump is held; let go, timed out, or landed, they part. */
+	private static void tickGrabs(MinecraftServer server) {
+		for (Iterator<Map.Entry<UUID, Grab>> it = GRABS.entrySet().iterator(); it.hasNext();) {
+			Map.Entry<UUID, Grab> e = it.next();
+			ServerPlayer player = server.getPlayerList().getPlayer(e.getKey());
+			LivingEntity foe = e.getValue().foe();
+			if (player == null || !player.isAlive() || !foe.isAlive() || foe.isRemoved() || foe.level() != player.level()
+				|| !(player.level() instanceof ServerLevel level)) {
+				if (foe instanceof Mob mob) {
+					KitchenCompat.letGoLimp(mob);
+				}
+				it.remove();
+				continue;
+			}
+			long held = level.getGameTime() - e.getValue().since();
+			if (!player.getLastClientInput().jump() || held >= GRAB_MAX || player.onGround() || foe.onGround() || player.isInWater()) {
+				it.remove();
+				part(level, player, foe, held);
+				continue;
+			}
+			// pinned underfoot: a limp one hangs from the feet as from hands (the grapple's hold), any other is set there
+			Vec3 feet = player.position();
+			Vec3 side = Vec3.directionFromRotation(0.0F, player.getYRot() + 90.0F).scale(0.25);
+			if (!(foe instanceof Mob mob && KitchenCompat.gripLimp(mob, true, feet.add(side), feet.subtract(side)))) {
+				foe.setPos(feet.x, feet.y - foe.getBbHeight() - 0.05, feet.z);
+				fling(foe, player.getDeltaMovement());
+				if (foe instanceof Mob) {
+					DarktideStatus.stun(foe, 5);
+				}
+			}
+			player.resetFallDistance();
+			if (held % 5 == 0) {
+				Vec3 v = player.getDeltaMovement();
+				fling(player, new Vec3(v.x, Math.min(v.y, GRAB_FALL), v.z));
+			}
+		}
+	}
+
+	/** The heavy step's end: the two thrown apart, harder for {@code held} ticks held; the foe lands in a slam. */
+	private static void part(ServerLevel level, ServerPlayer player, LivingEntity foe, long held) {
+		if (foe instanceof Mob mob) {
+			KitchenCompat.letGoLimp(mob);
+		}
+		Vec3 look = player.getLookAngle();
+		double up = Math.min(PART_UP_MOST, PART_UP + PART_UP_PER_TICK * held);
+		double down = Math.min(PART_DOWN_MOST, PART_DOWN + PART_DOWN_PER_TICK * held);
+		fling(player, new Vec3(-look.x * 0.2, up, -look.z * 0.2));
+		player.resetFallDistance();
+		throwBody(foe, look.x * 0.3, -down, look.z * 0.3);
+		DOWN.put(foe, new Down(player.getUUID(), level.getGameTime() + SLAM_TICKS, SLAM_DAMAGE + SLAM_PER_HELD * held));
+		level.sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY(), player.getZ(), 10, 0.4, 0.1, 0.4, 0.05);
+		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BREEZE_JUMP, SoundSource.PLAYERS, 0.9F, 0.8F);
 	}
 
 	/**
@@ -478,6 +664,9 @@ public final class AirCombo {
 	}
 
 	private static void tick(MinecraftServer server) {
+		if (!GRABS.isEmpty()) {
+			tickGrabs(server);
+		}
 		if (UP.isEmpty() && DOWN.isEmpty()) {
 			return;
 		}

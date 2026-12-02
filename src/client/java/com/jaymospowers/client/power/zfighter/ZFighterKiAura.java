@@ -175,20 +175,24 @@ public final class ZFighterKiAura {
 	 * legendary saiyans have sparking". So the form decides: base, Supers 1-3 and the legendary line are always Sparking;
 	 * Super Primal Super is Godly or Smooth, whichever he picked (Godly if his pick is Sparking); Primal Super always Smooth;
 	 * any other form shows his pick.
+	 * <p>
+	 * Andy (Z Fighter beat sheet, S1 note): "the ki aura shouldnt be selectable, it should change through forms". Nothing is
+	 * picked now: Super Primal Super is Godly; Primal Super, the god form and the calm, stretching and holy forms are
+	 * Smooth; the Divine-born's forms are Godly; everything else (base, Supers 1-3, the legendary line, the raw and dark
+	 * forms) is Sparking.
 	 */
 	static int style(Player player, int form) {
-		int picked = ZFighterAura.style(player);
 		if (form <= ZFighterTraining.FORMS || form >= ZFighterForms.LEGEND_1 && form <= ZFighterForms.LEGEND_3) {
 			return ZFighterAura.SPARKING;
 		}
-		if (form == ApeRage.SUPER_4) {
-			return picked == ZFighterAura.SMOOTH ? ZFighterAura.SMOOTH : ZFighterAura.GODLY;
+		if (form == ApeRage.SUPER_4 || form == ZFighterForms.DIVINE_LIGHT || form == ZFighterForms.DIVINE_DARK) {
+			return ZFighterAura.GODLY;
 		}
-		if (form == ApeRage.PRIMAL_SUPER) {
-			// (0.17.190) Andy: Primal Super has the smooth aura
+		if (form == ApeRage.PRIMAL_SUPER || form == ZFighterForms.GOD || form == ZFighterForms.RUBBER_STRETCH || form == ZFighterForms.RUBBER_GIANT) {
+			// (0.17.190) Andy: Primal Super has the smooth aura; (0.17.50) the god form's is the calm one
 			return ZFighterAura.SMOOTH;
 		}
-		return picked;
+		return ZFighterAura.SPARKING;
 	}
 
 	static final class Layer extends RenderLayer<AvatarRenderState, PlayerModel> {

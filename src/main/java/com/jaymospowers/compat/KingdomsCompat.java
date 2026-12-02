@@ -39,6 +39,38 @@ public final class KingdomsCompat {
 	private KingdomsCompat() {
 	}
 
+	/** Whether {@code body} has Kingdoms' status effect {@code name} (false without Kingdoms or without that effect). */
+	public static boolean hasEffect(LivingEntity body, String name) {
+		var effect = kingdomsEffect(name);
+		return effect != null && body.hasEffect(effect);
+	}
+
+	/**
+	 * Takes one level off {@code body}'s Kingdoms effect {@code name} (the last one ends it), for an effect whose levels are
+	 * charges, such as Deflection's parries. True if there was one to spend.
+	 */
+	public static boolean spendEffect(LivingEntity body, String name) {
+		var effect = kingdomsEffect(name);
+		net.minecraft.world.effect.MobEffectInstance held = effect == null ? null : body.getEffect(effect);
+		if (held == null) {
+			return false;
+		}
+		body.removeEffect(effect);
+		if (held.getAmplifier() > 0) {
+			body.addEffect(new net.minecraft.world.effect.MobEffectInstance(effect, held.getDuration(), held.getAmplifier() - 1, held.isAmbient(),
+				held.isVisible(), held.showIcon()));
+		}
+		return true;
+	}
+
+	private static net.minecraft.core.@Nullable Holder<net.minecraft.world.effect.MobEffect> kingdomsEffect(String name) {
+		if (!LOADED) {
+			return null;
+		}
+		return net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.get(net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymoskingdoms", name))
+			.<net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect>>map(h -> h).orElse(null);
+	}
+
 	/** Kingdoms' static methods looked up by {@link #call}, by class, name and argument types (null: not there). */
 	private static final java.util.Map<String, java.util.Optional<Method>> CALLS = new java.util.HashMap<>();
 
@@ -66,6 +98,33 @@ public final class KingdomsCompat {
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			return otherwise;
 		}
+	}
+
+	/**
+	 * Whether {@code player}'s held dodge would be Kingdoms' bat cloud ({@code BatCloud#unlocked}: a full vampire with a bat
+	 * gift learned). Synced to its owner, so it answers alike on the client (for yourself) and the server. False without Kingdoms.
+	 */
+	public static boolean batCloudUnlocked(Player player) {
+		return call("BatCloud", "unlocked", new Class<?>[] {Player.class}, false, player) instanceof Boolean on && on;
+	}
+
+	/** Whether {@code player} is a cloud of bats now (Kingdoms' {@code BatCloud}), either side. False without Kingdoms. */
+	public static boolean batCloud(Player player) {
+		return call("BatCloud", "clouded", new Class<?>[] {net.minecraft.world.entity.Entity.class}, false, player) instanceof Boolean on && on;
+	}
+
+	/** {@code player}'s roll, lasting {@code ticks}, becomes Kingdoms' bat cloud if theirs is one: true if it did. */
+	public static boolean startBatCloud(net.minecraft.server.level.ServerPlayer player, int ticks) {
+		return call("BatCloud", "roll", new Class<?>[] {net.minecraft.server.level.ServerPlayer.class, int.class}, false, player, ticks)
+			instanceof Boolean on && on;
+	}
+
+	/**
+	 * Whether {@code player} may throw a bomb ({@code alchemy.bomb.Bombs}): Kingdoms' Hunters only ({@code Rangers.throwsBombs});
+	 * anyone without Kingdoms.
+	 */
+	public static boolean throwsBombs(Player player) {
+		return !Boolean.FALSE.equals(call("Rangers", "throwsBombs", new Class<?>[] {Player.class}, true, player));
 	}
 
 	/**

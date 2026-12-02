@@ -78,6 +78,8 @@ public final class WindAether {
 	/** Home: this many blocks above the ground (never closer than ARRIVE_BELOW_TOP to the world's top), floating down for
 	 * this many ticks, long enough to land (fall damage applies again once it ends). */
 	static final int ARRIVE_ABOVE_GROUND = 48, ARRIVE_BELOW_TOP = 8, SLOW_FALL_TICKS = 600;
+	/** The Cloud Sea's float: how long each top-up lasts (ticks). */
+	static final int CLOUD_FLOAT_TICKS = 40;
 
 	/** Has this player been told what the Aether is? */
 	public static final AttachmentType<Boolean> VISITED = AttachmentRegistry.create(JaymosPowers.id("aether_visited"),
@@ -132,12 +134,15 @@ public final class WindAether {
 	/**
 	 * (0.20.30) A One Dimension world with the Aether stacked over the Overworld ({@link Stacked}): nobody rises or falls home
 	 * by a jump any more, they fly or climb up into the islands and fall out of them into the Overworld's sky. What the jumps
-	 * gave stays: the first time in, the Aether's lore; falling out, Slow Falling, so the drop home is not a death. Where the
-	 * Cloud Sea lies between ({@link CloudSea}) the Slow Falling comes as you drop out of its floor.
+	 * gave stays: the first time in, the Aether's lore. Where the Cloud Sea lies between ({@link CloudSea}), whoever falls
+	 * through it drifts down on Slow Falling, and only there (Andy: "slowfalling should just activate for the cloud sea, it
+	 * should not be active in the aether it self or in the overworld after you fall out of the cloud sea"): the float is
+	 * topped up a little at a time inside the band and taken away the moment you leave it, up or down.
 	 */
 	private static void stackedTick(MinecraftServer server) {
 		for (ServerPlayer player : server.overworld().players()) {
 			ResourceKey<Level> now = Stacked.realm(player);
+			cloudFloat(player, now == CloudSea.REALM);
 			ResourceKey<Level> was = LAST_REALM.put(player.getUUID(), now);
 			if (was == null || was == now || !player.isAlive() || player.isSpectator()) {
 				continue;
@@ -152,7 +157,6 @@ public final class WindAether {
 				&& !player.getAbilities().flying) {
 				// (with the Cloud Sea under the Aether the fall out of the islands ends on its overcast, or goes on down a well
 				// and through here: either way this is where the Overworld's sky starts)
-				player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, SLOW_FALL_TICKS, 0, false, false));
 				player.resetFallDistance();
 				burst(server.overworld(), player.position());
 				player.sendOverlayMessage(Component.translatable(was == AETHER ? "message.jaymospowers.aether.home" : "message.jaymospowers.cloud_sea.home")
@@ -161,6 +165,31 @@ public final class WindAether {
 		}
 		if (server.getTickCount() % 1200 == 0) {
 			LAST_REALM.keySet().removeIf(id -> server.getPlayerList().getPlayer(id) == null);
+			FLOATING.removeIf(id -> server.getPlayerList().getPlayer(id) == null);
+		}
+	}
+
+	/** Who is drifting down through the Cloud Sea on its Slow Falling. */
+	private static final Set<UUID> FLOATING = new java.util.HashSet<>();
+
+	/**
+	 * Inside the Cloud Sea a falling player gets a short Slow Falling, topped up while it lasts; outside it, the float the
+	 * Cloud Sea gave is taken away (a longer one from a potion or a power is left alone).
+	 */
+	private static void cloudFloat(ServerPlayer player, boolean inCloudSea) {
+		UUID id = player.getUUID();
+		MobEffectInstance has = player.getEffect(MobEffects.SLOW_FALLING);
+		boolean falling = player.isAlive() && !player.isSpectator() && !player.getAbilities().flying && !player.onGround()
+			&& !player.isFallFlying() && !player.isPassenger() && player.getDeltaMovement().y < 0.0;
+		if (inCloudSea && falling) {
+			if (has == null || FLOATING.contains(id) && has.getDuration() < CLOUD_FLOAT_TICKS / 2) {
+				player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, CLOUD_FLOAT_TICKS, 0, false, false));
+				FLOATING.add(id);
+			}
+		} else if (!inCloudSea && FLOATING.remove(id)) {
+			if (has != null && has.getDuration() <= CLOUD_FLOAT_TICKS) {
+				player.removeEffect(MobEffects.SLOW_FALLING);
+			}
 		}
 	}
 

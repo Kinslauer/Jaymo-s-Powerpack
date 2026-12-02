@@ -1,0 +1,25 @@
+{
+  "school": "spell_power:fire",
+  "range": 0.0,
+  "tier": 1,
+  "type": "MODIFIER",
+  "modifiers": [
+    {
+      "spell_pattern": "wizards:fire_wall",
+      "additional_placements": [
+        {
+          "location_offset_by_look": 6.325,
+          "apply_yaw": true,
+          "location_yaw_offset": -71.565,
+          "delay_ticks": 4
+        },
+        {
+          "location_offset_by_look": 6.325,
+          "apply_yaw": true,
+          "location_yaw_offset": 71.565,
+          "delay_ticks": 4
+        }
+      ]
+    }
+  ]
+}

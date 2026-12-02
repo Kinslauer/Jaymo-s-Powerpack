@@ -6,7 +6,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.WeakHashMap;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
@@ -16,6 +21,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -59,7 +67,7 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Small</b> (the two smallest): use on a bigger creature and you ride it; whatever was hunting you loses you, and the
  * creature goes its own way with you on it.</li>
  * <li><b>Big</b> (the three largest): sprint + tap <b>stomps</b> (everything near is hurt and thrown); hold <b>grabs</b> the
- * smaller creature you look at into your hand, and hold again <b>throws</b> it.</li>
+ * smaller creature you look at into your hand, and right click (or hold again) <b>throws</b> it.</li>
  * <li><b>Wax and Wane</b> ({@link #RAY}), out of a shape: hold the key at a creature and a ray <b>shrinks</b> it a size; sneak
  * + hold <b>grows</b> it (five sizes for others, back to its own in a while). A creature at the smallest size goes into a
  * glass bottle the Druid who shrank it uses on it, a <b>jar</b>: used on a block, the jar lets it out again.</li>
@@ -113,6 +121,20 @@ public final class SizeArts {
 	/** A shaped Druid's size (an index into {@link #SCALES}); none is the beast's own. */
 	private static final Map<UUID, Integer> SIZE = new HashMap<>();
 	private static final Map<UUID, LivingEntity> GRABBED = new HashMap<>();
+	/** The grabbed creature's entity id while a big Druid has it in hand, synced so the client knows right click throws it. */
+	public static final AttachmentType<Integer> HOLDING = AttachmentRegistry.create(JaymosKingdoms.id("size_grab"),
+		builder -> builder.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
+
+	/** Client to server: right click with a creature in a big hand: throw it (Andy: the key grabs, right click throws). */
+	public record Hurl() implements CustomPacketPayload {
+		public static final Type<Hurl> TYPE = new Type<>(JaymosKingdoms.id("size_hurl"));
+		public static final StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, Hurl> CODEC = StreamCodec.unit(new Hurl());
+
+		@Override
+		public Type<Hurl> type() {
+			return TYPE;
+		}
+	}
 	private static final Map<LivingEntity, Sized> OTHERS = new WeakHashMap<>();
 
 	private SizeArts() {
@@ -120,6 +142,15 @@ public final class SizeArts {
 
 	static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(SizeArts::tick);
+		PayloadTypeRegistry.serverboundPlay().register(Hurl.TYPE, Hurl.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(Hurl.TYPE, (payload, context) -> {
+			ServerPlayer player = context.player();
+			LivingEntity held = GRABBED.remove(player.getUUID());
+			player.removeAttached(HOLDING);
+			if (held != null && held.getVehicle() == player && player.level() instanceof ServerLevel level) {
+				hurl(player, level, held, Math.max(0, size(player) - BIG_FROM));
+			}
+		});
 		UseEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
 			if (!(player instanceof ServerPlayer sp) || !(world instanceof ServerLevel level) || hand != InteractionHand.MAIN_HAND || !(entity instanceof LivingEntity target)) {
 				return InteractionResult.PASS;
@@ -175,6 +206,7 @@ public final class SizeArts {
 			}
 			default -> {
 				LivingEntity held = GRABBED.remove(player.getUUID());
+				player.removeAttached(HOLDING);
 				if (held != null && held.getVehicle() == player) {
 					hurl(player, level, held, size - BIG_FROM);
 				} else if (size < BIG_FROM) {
@@ -185,6 +217,7 @@ public final class SizeArts {
 						ArtKeys.refuse(player, "size_no_grab");
 					} else if (!ArtKeys.cooling(player, "size_grab", GRAB_COOLDOWN) && seen.startRiding(player, true, false)) {
 						GRABBED.put(player.getUUID(), seen);
+						player.setAttached(HOLDING, seen.getId());
 						level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.RAVAGER_STEP, SoundSource.PLAYERS, 1.0F, 0.6F);
 					}
 				}
@@ -278,6 +311,7 @@ public final class SizeArts {
 
 	private static void drop(ServerPlayer player) {
 		LivingEntity held = GRABBED.remove(player.getUUID());
+		player.removeAttached(HOLDING);
 		if (held != null && held.getVehicle() == player) {
 			held.stopRiding();
 		}
@@ -484,6 +518,7 @@ public final class SizeArts {
 			if (held != null) {
 				if (held.getVehicle() != player || !held.isAlive()) {
 					GRABBED.remove(player.getUUID());
+					player.removeAttached(HOLDING);
 				} else {
 					// in the hand it can do nothing
 					HeldFast.hold(held, GRAB_HOLD);

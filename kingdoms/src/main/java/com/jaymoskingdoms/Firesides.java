@@ -130,7 +130,7 @@ public final class Firesides {
 	private static final String[] TALK = {"fire.tale", "fire.boast", "fire.joke", "fire.gripe"};
 	private static final String[] LINES = {"fire.tale", "fire.boast", "fire.joke", "fire.gripe", "fire.laugh", "fire.scoff", "fire.agree",
 		"fire.rain", "fire.song", "fire.cook", "fire.serve", "fire.thanks", "fire.burnt", "fire.guest", "fire.scraps", "fire.hungry",
-		"fire.stranger", "fire.stoke"};
+		"fire.stranger", "fire.stoke", "fire.argue", "fire.argue_back", "fire.brood"};
 
 	private enum Step {
 		/** Getting the spit up, or meat on it. */
@@ -378,7 +378,8 @@ public final class Firesides {
 			Sitter s = e.getValue();
 			if (!GroundSeats.sitting(m)) {
 				if (s.seat == null) {
-					BlockPos seat = nearestSeat(f.seats, taken, m.blockPosition());
+					// (temperament picks) a gloomy one sits a little apart from the rest
+					BlockPos seat = Temperaments.is(m, Temperaments.Temperament.GLOOMY) ? apartSeat(f.seats, taken) : nearestSeat(f.seats, taken, m.blockPosition());
 					if (seat == null) {
 						continue;
 					}
@@ -497,6 +498,26 @@ public final class Firesides {
 			return Vec3.atBottomCenterOf(fire).add(Math.cos(a) * 3.0, 0.0, Math.sin(a) * 3.0);
 		}
 		return Vec3.atBottomCenterOf(all.get(i * all.size() / Math.max(1, n) % all.size()));
+	}
+
+	/** (temperament picks) The free seat farthest from those taken (none taken: any). */
+	private static @Nullable BlockPos apartSeat(List<BlockPos> seats, Set<BlockPos> taken) {
+		BlockPos best = null;
+		double bestD = -1.0;
+		for (BlockPos p : seats) {
+			if (taken.contains(p)) {
+				continue;
+			}
+			double nearest = Double.MAX_VALUE;
+			for (BlockPos t : taken) {
+				nearest = Math.min(nearest, p.distSqr(t));
+			}
+			if (nearest > bestD) {
+				bestD = nearest;
+				best = p;
+			}
+		}
+		return best;
 	}
 
 	private static @Nullable BlockPos nearestSeat(List<BlockPos> seats, Set<BlockPos> taken, BlockPos from) {
@@ -656,17 +677,38 @@ public final class Firesides {
 		}
 		f.nextTalk = now + TALK_MIN + random.nextInt(TALK_MORE);
 		Mob speaker = seated.get(random.nextInt(seated.size()));
-		Sitter s = f.sitters.get(speaker);
-		if (s == null || s.eatUntil >= 0L) {
-			return;
+		// (temperament picks) the cheerful start the songs, hotheads argue over the last of the roast, the gloomy gripe and brood
+		Mob cheerful = null, hothead = null, gloomy = null;
+		for (Mob m : seated) {
+			Temperaments.Temperament t = Temperaments.of(m);
+			if (t == Temperaments.Temperament.CHEERFUL && cheerful == null) {
+				cheerful = m;
+			} else if (t == Temperaments.Temperament.HOTHEADED && hothead == null) {
+				hothead = m;
+			} else if (t == Temperaments.Temperament.GLOOMY && gloomy == null) {
+				gloomy = m;
+			}
 		}
 		String kind;
 		if (wet && random.nextInt(4) == 0) {
 			kind = "fire.rain";
+		} else if (hothead != null && f.outOfFood && random.nextInt(3) == 0) {
+			kind = "fire.argue";
+			speaker = hothead;
+		} else if (night && cheerful != null && random.nextInt(3) == 0) {
+			kind = "fire.song";
+			speaker = cheerful;
 		} else if (night && random.nextInt(5) == 0) {
 			kind = "fire.song";
+		} else if (gloomy != null && random.nextInt(4) == 0) {
+			kind = random.nextBoolean() ? "fire.gripe" : "fire.brood";
+			speaker = gloomy;
 		} else {
 			kind = TALK[random.nextInt(TALK.length)];
+		}
+		Sitter s = f.sitters.get(speaker);
+		if (s == null || s.eatUntil >= 0L) {
+			return;
 		}
 		if (!Callouts.say(speaker, kind, null, false)) {
 			return;
@@ -680,13 +722,15 @@ public final class Firesides {
 				s.actUntil = now + SONG;
 				for (Mob m : seated) {
 					Sitter o = f.sitters.get(m);
-					if (o != null && m != speaker && o.eatUntil < 0L && random.nextBoolean()) {
+					if (o != null && m != speaker && o.eatUntil < 0L && random.nextBoolean() && !Temperaments.is(m, Temperaments.Temperament.GLOOMY)) {
 						o.act = SING;
 						o.actUntil = now + SONG - random.nextInt(40);
 					}
 				}
 			}
 			case "fire.joke", "fire.tale" -> f.answer = "fire.laugh";
+			case "fire.argue" -> f.answer = "fire.argue_back";
+			case "fire.brood" -> f.answer = null;
 			case "fire.boast" -> f.answer = random.nextBoolean() ? "fire.scoff" : "fire.laugh";
 			default -> f.answer = "fire.agree";
 		}

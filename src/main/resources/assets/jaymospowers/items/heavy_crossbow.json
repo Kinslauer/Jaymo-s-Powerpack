@@ -9,8 +9,195 @@
           "rocket"
         ],
         "model": {
-          "type": "minecraft:model",
-          "model": "jaymospowers:item/armory/heavy_crossbow_spanned"
+          "type": "minecraft:select",
+          "property": "minecraft:custom_model_data",
+          "index": 0,
+          "cases": [
+            {
+              "when": "plain",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/hunters_gear/hunters_crossbow_loaded_plain",
+                "tints": [
+                  {
+                    "type": "minecraft:dye",
+                    "default": -6265536
+                  },
+                  {
+                    "type": "minecraft:constant",
+                    "value": -1
+                  }
+                ]
+              }
+            },
+            {
+              "when": "plain_oiled",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/hunters_gear/hunters_crossbow_loaded_plain_oiled",
+                "tints": [
+                  {
+                    "type": "minecraft:dye",
+                    "default": -6265536
+                  },
+                  {
+                    "type": "minecraft:constant",
+                    "value": -1
+                  }
+                ]
+              }
+            },
+            {
+              "when": "blunt",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/hunters_gear/hunters_crossbow_loaded_blunt",
+                "tints": [
+                  {
+                    "type": "minecraft:dye",
+                    "default": -6265536
+                  },
+                  {
+                    "type": "minecraft:constant",
+                    "value": -1
+                  }
+                ]
+              }
+            },
+            {
+              "when": "blunt_oiled",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/hunters_gear/hunters_crossbow_loaded_blunt_oiled",
+                "tints": [
+                  {
+                    "type": "minecraft:dye",
+                    "default": -6265536
+                  },
+                  {
+                    "type": "minecraft:constant",
+                    "value": -1
+                  }
+                ]
+              }
+            },
+            {
+              "when": "piercing",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/hunters_gear/hunters_crossbow_loaded_piercing",
+                "tints": [
+                  {
+                    "type": "minecraft:dye",
+                    "default": -6265536
+                  },
+                  {
+                    "type": "minecraft:constant",
+                    "value": -1
+                  }
+                ]
+              }
+            },
+            {
+              "when": "piercing_oiled",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/hunters_gear/hunters_crossbow_loaded_piercing_oiled",
+                "tints": [
+                  {
+                    "type": "minecraft:dye",
+                    "default": -6265536
+                  },
+                  {
+                    "type": "minecraft:constant",
+                    "value": -1
+                  }
+                ]
+              }
+            },
+            {
+              "when": "exploding",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/hunters_gear/hunters_crossbow_loaded_exploding",
+                "tints": [
+                  {
+                    "type": "minecraft:dye",
+                    "default": -6265536
+                  },
+                  {
+                    "type": "minecraft:constant",
+                    "value": -1
+                  }
+                ]
+              }
+            },
+            {
+              "when": "exploding_oiled",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/hunters_gear/hunters_crossbow_loaded_exploding_oiled",
+                "tints": [
+                  {
+                    "type": "minecraft:dye",
+                    "default": -6265536
+                  },
+                  {
+                    "type": "minecraft:constant",
+                    "value": -1
+                  }
+                ]
+              }
+            },
+            {
+              "when": "broadhead",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/hunters_gear/hunters_crossbow_loaded_broadhead",
+                "tints": [
+                  {
+                    "type": "minecraft:dye",
+                    "default": -6265536
+                  },
+                  {
+                    "type": "minecraft:constant",
+                    "value": -1
+                  }
+                ]
+              }
+            },
+            {
+              "when": "broadhead_oiled",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/hunters_gear/hunters_crossbow_loaded_broadhead_oiled",
+                "tints": [
+                  {
+                    "type": "minecraft:dye",
+                    "default": -6265536
+                  },
+                  {
+                    "type": "minecraft:constant",
+                    "value": -1
+                  }
+                ]
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "jaymospowers:item/hunters_gear/hunters_crossbow_spanned",
+            "tints": [
+              {
+                "type": "minecraft:dye",
+                "default": -6265536
+              },
+              {
+                "type": "minecraft:constant",
+                "value": -1
+              }
+            ]
+          }
         }
       }
     ],
@@ -19,7 +206,17 @@
       "property": "minecraft:using_item",
       "on_false": {
         "type": "minecraft:model",
-        "model": "jaymospowers:item/armory/heavy_crossbow"
+        "model": "jaymospowers:item/hunters_gear/hunters_crossbow",
+        "tints": [
+          {
+            "type": "minecraft:dye",
+            "default": -6265536
+          },
+          {
+            "type": "minecraft:constant",
+            "value": -1
+          }
+        ]
       },
       "on_true": {
         "type": "minecraft:range_dispatch",
@@ -30,20 +227,50 @@
             "threshold": 0.4,
             "model": {
               "type": "minecraft:model",
-              "model": "jaymospowers:item/armory/heavy_crossbow_winding_1"
+              "model": "jaymospowers:item/hunters_gear/hunters_crossbow_winding_1",
+              "tints": [
+                {
+                  "type": "minecraft:dye",
+                  "default": -6265536
+                },
+                {
+                  "type": "minecraft:constant",
+                  "value": -1
+                }
+              ]
             }
           },
           {
             "threshold": 0.8,
             "model": {
               "type": "minecraft:model",
-              "model": "jaymospowers:item/armory/heavy_crossbow_winding_2"
+              "model": "jaymospowers:item/hunters_gear/hunters_crossbow_winding_2",
+              "tints": [
+                {
+                  "type": "minecraft:dye",
+                  "default": -6265536
+                },
+                {
+                  "type": "minecraft:constant",
+                  "value": -1
+                }
+              ]
             }
           }
         ],
         "fallback": {
           "type": "minecraft:model",
-          "model": "jaymospowers:item/armory/heavy_crossbow_winding_0"
+          "model": "jaymospowers:item/hunters_gear/hunters_crossbow_winding_0",
+          "tints": [
+            {
+              "type": "minecraft:dye",
+              "default": -6265536
+            },
+            {
+              "type": "minecraft:constant",
+              "value": -1
+            }
+          ]
         }
       }
     }

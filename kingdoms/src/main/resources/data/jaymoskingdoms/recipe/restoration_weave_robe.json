@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "W": "#minecraft:wool",
+    "T": "minecraft:glistering_melon_slice"
+  },
+  "pattern": [
+    "W W",
+    "WTW",
+    "WWW"
+  ],
+  "result": {
+    "id": "jaymoskingdoms:restoration_weave_robe"
+  }
+}

@@ -18,6 +18,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /**
  * (0.17.67) Your own weapon guard in first person: the blade turned across in front of you (vanilla draws blocking only
  * for shields, so a sword held up looked like nothing happened).
+ * <p>
+ * Andy (2026-12-01): "I'd also like the blade to track within the camera for blocking". The guard follows your eyes: it
+ * rises and tips flatter overhead as you look up and drops low as you look down, and when you turn it swings a little
+ * ahead into the turn, as if meeting what you turned to, then settles back to the middle ({@link GuardTrack}).
  */
 @Mixin(FirstPersonHandsAndItemsRenderer.class)
 abstract class GuardFirstPersonMixin {
@@ -35,9 +39,10 @@ abstract class GuardFirstPersonMixin {
 		}
 		boolean right = (hand == InteractionHand.MAIN_HAND) == (player.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT);
 		float side = right ? 1.0F : -1.0F;
-		pose.translate(side * SHIFT_X, SHIFT_Y, 0.0F);
-		pose.rotateDegrees(Axis.YP, side * YAW);
-		pose.rotateDegrees(Axis.XP, PITCH);
+		float[] track = com.jaymospowers.client.combat.GuardTrack.offset(player);
+		pose.translate(side * SHIFT_X + track[0], SHIFT_Y + track[1], 0.0F);
+		pose.rotateDegrees(Axis.YP, side * YAW + track[2]);
+		pose.rotateDegrees(Axis.XP, PITCH + track[3]);
 		pose.rotateDegrees(Axis.YP, side * ROLL);
 	}
 }

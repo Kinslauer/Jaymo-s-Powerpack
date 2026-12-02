@@ -131,9 +131,10 @@ public final class Fear {
 		return who instanceof Villager || who instanceof WanderingTrader || who instanceof Folk || Temperaments.humanoid(who) && !(who instanceof Enemy);
 	}
 
-	/** Whether {@code who} can be frightened at all: not a player out of play (a boss shrugs off the first frights, {@link Legendary}). */
+	/** Whether {@code who} can be frightened at all: not a player out of play, nor one fed at a heroes' feast, fearless or bold with wine (a boss shrugs off the first frights, {@link Legendary}). */
 	static boolean can(LivingEntity who) {
-		return (!(who instanceof Player p) || !p.isSpectator() && !p.isCreative()) && !HeroesFeast.fed(who) && !Paladins.fearless(who);
+		return (!(who instanceof Player p) || !p.isSpectator() && !p.isCreative()) && !HeroesFeast.fed(who) && !Paladins.fearless(who)
+			&& !OliveLands.bold(who);
 	}
 
 	/** Whether {@code e} is something dreadful that frightens by being seen. */
@@ -212,6 +213,11 @@ public final class Fear {
 			long time = level.getGameTime();
 			Entity source = level.getEntity(s.source);
 			if (time >= s.until || source == null || !source.isAlive()) {
+				SCARES.remove(who);
+				continue;
+			}
+			// wine drunk mid-fright steadies the nerve at once
+			if (OliveLands.bold(who)) {
 				SCARES.remove(who);
 				continue;
 			}

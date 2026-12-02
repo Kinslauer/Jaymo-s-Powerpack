@@ -45,6 +45,8 @@ final class ZFighterDrillBeam {
 	/** Half the width it hurts across, and how finely its line is walked (blocks). */
 	static final double RADIUS = 0.5;
 	static final double STEP = 0.5;
+	/** How far either side of its line it takes off a limb it touches (blocks; the drawn beam, narrower than its hurt). */
+	static final double CUT = 0.15;
 	/** A block this soft (destroy time) or softer is bored through; harder, unbreakable or holding a block entity, it stops the beam. */
 	static final float SOFT_HARDNESS = 1.0F;
 	/** At most this many soft blocks broken by one beam (a guard). */
@@ -125,6 +127,8 @@ final class ZFighterDrillBeam {
 			if (ZFighterKi.distanceToSegment(target.getBoundingBox().getCenter(), from, end) > RADIUS + target.getBbWidth() * 0.5) {
 				continue;
 			}
+			// Andy (2026-12-01): "lasers should now take off limbs on contact, but not the head unless downed"
+			com.jaymospowers.core.Dismember.laser(target, player, from, end, CUT);
 			target.setInvulnerableTime(0);
 			target.hurtServer(level, source, damage);
 			ZFighterKi.push(target, look, PUSH, 0.1);

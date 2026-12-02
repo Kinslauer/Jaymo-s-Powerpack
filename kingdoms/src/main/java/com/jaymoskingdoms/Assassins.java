@@ -292,6 +292,28 @@ final class Assassins {
 		store(server, all);
 	}
 
+	/**
+	 * Whether a lure may come for {@code player} in the day instead of the blade by night ({@link PrivateWords}): there's
+	 * a price on them, its hour has come, and no blade is on its way.
+	 */
+	static boolean lureable(ServerPlayer player) {
+		MinecraftServer server = player.level().getServer();
+		Contract c = contractOn(server, player.getStringUUID());
+		return c != null && Factions.level(server).getGameTime() >= c.strikeAfter() && !underWay(c.target());
+	}
+
+	/** There's a price on {@code player} whose hour hasn't come yet: the blade's people may be watching them ({@link Shadowers}). */
+	static boolean watching(ServerPlayer player) {
+		MinecraftServer server = player.level().getServer();
+		Contract c = contractOn(server, player.getStringUUID());
+		return c != null && Factions.level(server).getGameTime() < c.strikeAfter();
+	}
+
+	/** A lure drew {@code player} into an ambush: the price on them is paid out, and the contract is done. */
+	static void lured(ServerPlayer player) {
+		remove(player.level().getServer(), player.getStringUUID());
+	}
+
 	private static boolean underWay(String target) {
 		for (Plot p : PLOTS.values()) {
 			if (!p.done && p.contract.target().equals(target)) {

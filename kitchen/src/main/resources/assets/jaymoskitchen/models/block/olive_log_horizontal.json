@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column_horizontal",
+  "textures": {
+    "end": "jaymoskitchen:block/olive_log_top",
+    "side": "jaymoskitchen:block/olive_log"
+  }
+}

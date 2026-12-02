@@ -31,6 +31,8 @@ public final class FutureMachines {
 	/** (0.17.135) The smaller android mech: now and then at the head of a patrol, and the Mad Tinkerer's test unit. */
 	public static EntityType<FutureMech> ANDROID_MECH;
 	public static EntityType<FutureTrooper> TROOPER;
+	/** (Black Panther r7) A strike team's sentry drone ({@link StrikeTeams}). */
+	public static EntityType<SentryDrone> SENTRY_DRONE;
 
 	/** One check in this many (with the hordes, every 2 s) sends a patrol of this many androids, while fewer than the cap are near. */
 	static final int PATROL_CHANCE = 45, PATROL_MIN = 1, PATROL_MAX = 3, ANDROID_CAP = 4;
@@ -56,6 +58,9 @@ public final class FutureMachines {
 			.sized(1.6F, 3.1F).eyeHeight(2.7F).clientTrackingRange(10).noLootTable());
 		TROOPER = register("frostborn_trooper", EntityType.Builder.<FutureTrooper>of(FutureTrooper::new, MobCategory.CREATURE)
 			.sized(0.6F, 1.95F).eyeHeight(1.74F).clientTrackingRange(10).noLootTable());
+		SENTRY_DRONE = register("sentry_drone", EntityType.Builder.<SentryDrone>of(SentryDrone::new, MobCategory.MONSTER)
+			.sized(0.6F, 0.6F).eyeHeight(0.3F).clientTrackingRange(10).noLootTable());
+		FabricDefaultAttributeRegistry.register(SENTRY_DRONE, SentryDrone.createAttributes());
 		FabricDefaultAttributeRegistry.register(ANDROID, FutureAndroid.createAttributes());
 		FabricDefaultAttributeRegistry.register(TROOPER, FutureTrooper.createAttributes());
 		FabricDefaultAttributeRegistry.register(MECH, FutureMech.createAttributes());
@@ -72,16 +77,17 @@ public final class FutureMachines {
 		RandomSource random = level.getRandom();
 		FutureOmens.check(level, player);
 		FutureRigs.check(level, player);
+		FutureHoldouts.check(level, player);
 		if (random.nextInt(PATROL_CHANCE) == 0
-			&& level.getEntitiesOfClass(FutureAndroid.class, player.getBoundingBox().inflate(NEAR), FutureAndroid::isAlive).size() < ANDROID_CAP) {
+			&& level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(NEAR), m -> m.isAlive() && FutureAndroids.is(m)).size() < ANDROID_CAP) {
 			BlockPos at = spot(level, player, random);
 			if (at != null) {
 				int count = PATROL_MIN + random.nextInt(PATROL_MAX - PATROL_MIN + 1);
 				for (int i = 0; i < count; i++) {
-					FutureAndroid android = ANDROID.create(level, EntitySpawnReason.EVENT);
-					if (android != null && place(level, android, at.offset(random.nextInt(5) - 2, 0, random.nextInt(5) - 2))) {
-						android.outfit(level);
-						level.addFreshEntity(android);
+					// the old body only tries the spot for room; the android is MCA's people where there is MCA (FutureAndroids#make)
+					FutureAndroid room = ANDROID.create(level, EntitySpawnReason.EVENT);
+					if (room != null && place(level, room, at.offset(random.nextInt(5) - 2, 0, random.nextInt(5) - 2))) {
+						FutureAndroids.make(level, room.position(), room.getYRot(), false);
 					}
 				}
 				if (random.nextInt(PATROL_MECH_CHANCE) == 0) {

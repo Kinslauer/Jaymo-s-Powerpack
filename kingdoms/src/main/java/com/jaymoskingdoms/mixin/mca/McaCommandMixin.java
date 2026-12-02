@@ -14,7 +14,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /**
  * (0.5.21) MCA's Professions menu: its builder, farmer, miner and woodcutter buttons are the settlement's to answer ({@link McaCompat#promote}).
  * (0.5.29) And the main page's Quests button opens the villager's quests.
- * (0.7.55) And Change Clothes asks a tailor for a fitting ({@link com.jaymoskingdoms.Tailors}).
+ * (0.7.55) And Change Clothes asks a tailor for a fitting ({@link com.jaymoskingdoms.Tailors}), and Haircut for the chair
+ * ({@link com.jaymoskingdoms.HairSalon}).
  * (0.7.69) And a tailor sells a Costume Table and sews costumes ({@link com.jaymoskingdoms.TailorCostumes}).
  * (0.7.109) A gift is remembered ({@link com.jaymoskingdoms.Recollections}): what it was, and whether it was welcome.
  * (0.7.203) Following, staying, being picked up or ridden, their armour and their home are only for folk they're
@@ -62,6 +63,18 @@ abstract class McaCommandMixin extends EntityCommandHandler<VillagerEntityMCA> {
 			cir.setReturnValue(true);
 			return;
 		}
+		// the Haircut button: a tailor's chair
+		if (command.equals(com.jaymoskingdoms.HairSalon.COMMAND)) {
+			com.jaymoskingdoms.HairSalon.ask(player, this.entity);
+			cir.setReturnValue(true);
+			return;
+		}
+		// the hair basket by the tailor's chair: a rummage for a lock of someone's hair
+		if (command.equals(com.jaymoskingdoms.HairBasket.COMMAND)) {
+			com.jaymoskingdoms.HairBasket.rummage(player, this.entity);
+			cir.setReturnValue(true);
+			return;
+		}
 		// (0.7.69) a tailor's Costume Table, and a costume sewn to order
 		if (command.equals(com.jaymoskingdoms.TailorCostumes.TABLE_COMMAND)) {
 			com.jaymoskingdoms.TailorCostumes.sellTable(player, this.entity);
@@ -71,6 +84,12 @@ abstract class McaCommandMixin extends EntityCommandHandler<VillagerEntityMCA> {
 		// (Village mods patch 5) a tailor sews the trades' hats
 		if (command.equals(com.jaymoskingdoms.TailorHats.COMMAND)) {
 			com.jaymoskingdoms.TailorHats.ask(player, this.entity);
+			cir.setReturnValue(true);
+			return;
+		}
+		// a tailor sews the hunter's leathers and the alchemist's coat
+		if (command.equals(com.jaymoskingdoms.TailorWear.COMMAND)) {
+			com.jaymoskingdoms.TailorWear.ask(player, this.entity);
 			cir.setReturnValue(true);
 			return;
 		}

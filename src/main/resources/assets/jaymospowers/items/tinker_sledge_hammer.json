@@ -240,6 +240,27 @@
                     "type": "minecraft:model",
                     "model": "jaymospowers:item/tinkering/sledge_hammer/handle_bronze"
                   }
+                },
+                {
+                  "when": "glimmer",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/sledge_hammer/handle_glimmer"
+                  }
+                },
+                {
+                  "when": "null_iron",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/sledge_hammer/handle_null_iron"
+                  }
+                },
+                {
+                  "when": "silver_steel",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/sledge_hammer/handle_silver_steel"
+                  }
                 }
               ],
               "fallback": {
@@ -479,6 +500,27 @@
                       "type": "minecraft:model",
                       "model": "jaymospowers:item/tinkering/sledge_hammer/head_broken_bronze"
                     }
+                  },
+                  {
+                    "when": "glimmer",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/sledge_hammer/head_broken_glimmer"
+                    }
+                  },
+                  {
+                    "when": "null_iron",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/sledge_hammer/head_broken_null_iron"
+                    }
+                  },
+                  {
+                    "when": "silver_steel",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/sledge_hammer/head_broken_silver_steel"
+                    }
                   }
                 ],
                 "fallback": {
@@ -713,6 +755,27 @@
                     "model": {
                       "type": "minecraft:model",
                       "model": "jaymospowers:item/tinkering/sledge_hammer/head_bronze"
+                    }
+                  },
+                  {
+                    "when": "glimmer",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/sledge_hammer/head_glimmer"
+                    }
+                  },
+                  {
+                    "when": "null_iron",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/sledge_hammer/head_null_iron"
+                    }
+                  },
+                  {
+                    "when": "silver_steel",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/sledge_hammer/head_silver_steel"
                     }
                   }
                 ],
@@ -954,6 +1017,27 @@
                       "type": "minecraft:model",
                       "model": "jaymospowers:item/tinkering/sledge_hammer/back_broken_bronze"
                     }
+                  },
+                  {
+                    "when": "glimmer",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/sledge_hammer/back_broken_glimmer"
+                    }
+                  },
+                  {
+                    "when": "null_iron",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/sledge_hammer/back_broken_null_iron"
+                    }
+                  },
+                  {
+                    "when": "silver_steel",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/sledge_hammer/back_broken_silver_steel"
+                    }
                   }
                 ],
                 "fallback": {
@@ -1188,6 +1272,27 @@
                     "model": {
                       "type": "minecraft:model",
                       "model": "jaymospowers:item/tinkering/sledge_hammer/back_bronze"
+                    }
+                  },
+                  {
+                    "when": "glimmer",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/sledge_hammer/back_glimmer"
+                    }
+                  },
+                  {
+                    "when": "null_iron",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/sledge_hammer/back_null_iron"
+                    }
+                  },
+                  {
+                    "when": "silver_steel",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/sledge_hammer/back_silver_steel"
                     }
                   }
                 ],
@@ -1429,6 +1534,27 @@
                       "type": "minecraft:model",
                       "model": "jaymospowers:item/tinkering/sledge_hammer/front_broken_bronze"
                     }
+                  },
+                  {
+                    "when": "glimmer",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/sledge_hammer/front_broken_glimmer"
+                    }
+                  },
+                  {
+                    "when": "null_iron",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/sledge_hammer/front_broken_null_iron"
+                    }
+                  },
+                  {
+                    "when": "silver_steel",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/sledge_hammer/front_broken_silver_steel"
+                    }
                   }
                 ],
                 "fallback": {
@@ -1663,6 +1789,27 @@
                     "model": {
                       "type": "minecraft:model",
                       "model": "jaymospowers:item/tinkering/sledge_hammer/front_bronze"
+                    }
+                  },
+                  {
+                    "when": "glimmer",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/sledge_hammer/front_glimmer"
+                    }
+                  },
+                  {
+                    "when": "null_iron",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/sledge_hammer/front_null_iron"
+                    }
+                  },
+                  {
+                    "when": "silver_steel",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/sledge_hammer/front_silver_steel"
                     }
                   }
                 ],
@@ -1907,6 +2054,27 @@
                 "type": "minecraft:model",
                 "model": "jaymospowers:item/tinkering/sledge_hammer/large/handle_bronze"
               }
+            },
+            {
+              "when": "glimmer",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/sledge_hammer/large/handle_glimmer"
+              }
+            },
+            {
+              "when": "null_iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/sledge_hammer/large/handle_null_iron"
+              }
+            },
+            {
+              "when": "silver_steel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/sledge_hammer/large/handle_silver_steel"
+              }
             }
           ],
           "fallback": {
@@ -2146,6 +2314,27 @@
                   "type": "minecraft:model",
                   "model": "jaymospowers:item/tinkering/sledge_hammer/large/head_broken_bronze"
                 }
+              },
+              {
+                "when": "glimmer",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/sledge_hammer/large/head_broken_glimmer"
+                }
+              },
+              {
+                "when": "null_iron",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/sledge_hammer/large/head_broken_null_iron"
+                }
+              },
+              {
+                "when": "silver_steel",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/sledge_hammer/large/head_broken_silver_steel"
+                }
               }
             ],
             "fallback": {
@@ -2380,6 +2569,27 @@
                 "model": {
                   "type": "minecraft:model",
                   "model": "jaymospowers:item/tinkering/sledge_hammer/large/head_bronze"
+                }
+              },
+              {
+                "when": "glimmer",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/sledge_hammer/large/head_glimmer"
+                }
+              },
+              {
+                "when": "null_iron",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/sledge_hammer/large/head_null_iron"
+                }
+              },
+              {
+                "when": "silver_steel",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/sledge_hammer/large/head_silver_steel"
                 }
               }
             ],
@@ -2621,6 +2831,27 @@
                   "type": "minecraft:model",
                   "model": "jaymospowers:item/tinkering/sledge_hammer/large/back_broken_bronze"
                 }
+              },
+              {
+                "when": "glimmer",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/sledge_hammer/large/back_broken_glimmer"
+                }
+              },
+              {
+                "when": "null_iron",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/sledge_hammer/large/back_broken_null_iron"
+                }
+              },
+              {
+                "when": "silver_steel",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/sledge_hammer/large/back_broken_silver_steel"
+                }
               }
             ],
             "fallback": {
@@ -2855,6 +3086,27 @@
                 "model": {
                   "type": "minecraft:model",
                   "model": "jaymospowers:item/tinkering/sledge_hammer/large/back_bronze"
+                }
+              },
+              {
+                "when": "glimmer",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/sledge_hammer/large/back_glimmer"
+                }
+              },
+              {
+                "when": "null_iron",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/sledge_hammer/large/back_null_iron"
+                }
+              },
+              {
+                "when": "silver_steel",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/sledge_hammer/large/back_silver_steel"
                 }
               }
             ],
@@ -3096,6 +3348,27 @@
                   "type": "minecraft:model",
                   "model": "jaymospowers:item/tinkering/sledge_hammer/large/front_broken_bronze"
                 }
+              },
+              {
+                "when": "glimmer",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/sledge_hammer/large/front_broken_glimmer"
+                }
+              },
+              {
+                "when": "null_iron",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/sledge_hammer/large/front_broken_null_iron"
+                }
+              },
+              {
+                "when": "silver_steel",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/sledge_hammer/large/front_broken_silver_steel"
+                }
               }
             ],
             "fallback": {
@@ -3330,6 +3603,27 @@
                 "model": {
                   "type": "minecraft:model",
                   "model": "jaymospowers:item/tinkering/sledge_hammer/large/front_bronze"
+                }
+              },
+              {
+                "when": "glimmer",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/sledge_hammer/large/front_glimmer"
+                }
+              },
+              {
+                "when": "null_iron",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/sledge_hammer/large/front_null_iron"
+                }
+              },
+              {
+                "when": "silver_steel",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/sledge_hammer/large/front_silver_steel"
                 }
               }
             ],

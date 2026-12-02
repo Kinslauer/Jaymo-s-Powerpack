@@ -59,6 +59,7 @@ import org.jspecify.annotations.Nullable;
  * <li>B - Rift Chains ({@link ArsenalChains}): chains out of rifts hold what you aim at; B again yanks it to you.
  * Corrupted: Sword of Damocles ({@link ArsenalDamocles}).</li>
  * <li>Z - Pocket Stash: your personal 27-slot pocket dimension.</li>
+ * <li>The arrow keys - the four stances ({@link ArsenalLeaning}): right Close, left Far, up Footwork, down Guard.</li>
  * <li>X - Cannon Battery ({@link ArsenalCannons}): hold to grow a fan of rift cannons, let go to fire them all.</li>
  * <li>Double tap Jump - Blade riding ({@link ArsenalRide}): a great blade under your feet carries you; again to step off and send it on.</li>
  * <li>Sneak + V (the Void Arsenal: Sneak + X) - Attendant Blades ({@link ArsenalWing}): weapons that stay out and hang round you, striking with you.</li>
@@ -159,6 +160,10 @@ public final class ArsenalPower implements Power {
 	/** Called once from {@link JaymosPowers#onInitialize()}: register the power and everything it needs. */
 	public static void init() {
 		ArsenalRelics.init();
+		ArsenalLeaning.init();
+		ArsenalFar.init();
+		ArsenalFootwork.init();
+		ArsenalGuard.init();
 		ArsenalReach.init();
 		ArsenalAnywhere.init();
 		Summoned.TYPE = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, JaymosPowers.id("arsenal_summoned"),
@@ -212,11 +217,33 @@ public final class ArsenalPower implements Power {
 		return player.getAttachedOrElse(COOLDOWNS, Cooldowns.NONE);
 	}
 
+	/**
+	 * Brings Reach, Barrage, Cannon Battery and Rift Chains (those still cooling down) {@code ticks} nearer ready: the
+	 * Flourish meter's gift ({@code combat.Flourish}). The ultimate and Damocles keep their own time.
+	 */
+	public static void hasten(ServerPlayer player, int ticks) {
+		Cooldowns cd = cooldowns(player);
+		long now = player.level().getGameTime();
+		if (cd.reach() <= now && cd.barrage() <= now && cd.cannons() <= now && cd.chains() <= now) {
+			return;
+		}
+		player.setAttached(COOLDOWNS, cd.withReach(sooner(cd.reach(), now, ticks)).withBarrage(sooner(cd.barrage(), now, ticks))
+			.withCannons(sooner(cd.cannons(), now, ticks)).withChains(sooner(cd.chains(), now, ticks)));
+	}
+
+	private static long sooner(long ready, long now, int ticks) {
+		return ready <= now ? ready : Math.max(now, ready - ticks);
+	}
+
 	// ---------------------------------------------------------------- keys
 
 	@Override
 	public void onKey(ServerPlayer player, PowerKey key, boolean down) {
 		boolean voided = com.jaymospowers.core.Fate.isCorrupted(player) && !com.jaymospowers.core.Mastery.starterOnly(player);
+		// the Footwork stance's rift step: Sprint + R (ArsenalFootwork), ahead of the Void Arsenal's Blink there
+		if (down && ArsenalFootwork.key(player, key)) {
+			return;
+		}
 		// the Void Arsenal's blinks: sprint + R Blink, sprint + B Blink Strike (ArsenalBlinks)
 		if (down && voided && ArsenalBlinks.key(player, key)) {
 			return;

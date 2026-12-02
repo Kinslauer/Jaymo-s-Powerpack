@@ -168,6 +168,14 @@ public final class Dismember {
 	 */
 	public static final int RIGHT_SIDE = 64, LEFT_SIDE = 128, SIDES = RIGHT_SIDE | LEFT_SIDE;
 	/**
+	 * Cut from shoulder to hip ({@link #cleaveDiagonal}; Andy, 2026-12-01: "add them"): the piece above the slant is gone, the
+	 * head and the arm on its side with it ({@link #RIGHT_DIAGONAL}: the right arm, the cut running from the left shoulder
+	 * down to the right hip). Its head and arm have their own bits too; the trunk is drawn cut along the slant.
+	 */
+	public static final int RIGHT_DIAGONAL = 256, LEFT_DIAGONAL = 512, DIAGONALS = RIGHT_DIAGONAL | LEFT_DIAGONAL;
+	/** Every way a body can be cut through the trunk into two pieces besides the waist: split head to toe, or shoulder to hip. */
+	public static final int CLEAVES = SIDES | DIAGONALS;
+	/**
 	 * A split's blow: a weapon's at least this hard ({@link #HALVE_DAMAGE}'s), a power's cut at least this hard, at this
 	 * chance (zombies at the zombie one), times Grim Hand, Rubber-folk, a small body and the helmet's guard. Lower than a
 	 * halving's: it takes a chop square down through the crown (and halved, Andy 2026-11-29: "further increase dismember rarity").
@@ -240,6 +248,8 @@ public final class Dismember {
 		// (0.18.82) wooden and iron limbs
 		Prosthetics.init();
 		Fractures.init();
+		HangingLimbs.init();
+		com.jaymospowers.combat.HitShare.init();
 		BladeBlood.init();
 		// (gore 6) the vaporization
 		Vaporize.init();
@@ -261,14 +271,16 @@ public final class Dismember {
 			// (0.20.61) a halving's hold ends with the life it was in
 			newPlayer.removeTag(SPLIT_TAG);
 			newPlayer.removeTag(MENDING_TAG);
-			int mask = missing(newPlayer) & ~HEAD & ~SIDES;
+			int mask = missing(newPlayer) & ~HEAD & ~CLEAVES;
 			Integer before = SPLIT_BEFORE.remove(newPlayer.getUUID());
 			if (before != null && !alive) {
-				// (split head to toe: a gib, so only what they'd lost before it stays lost)
-				mask = before & ~HEAD & ~SIDES;
+				// (split head to toe, or shoulder to hip: a gib, so only what they'd lost before it stays lost)
+				mask = before & ~HEAD & ~CLEAVES;
 			}
 			newPlayer.removeTag(tag(RIGHT_SIDE));
 			newPlayer.removeTag(tag(LEFT_SIDE));
+			newPlayer.removeTag(tag(RIGHT_DIAGONAL));
+			newPlayer.removeTag(tag(LEFT_DIAGONAL));
 			for (int part : PARTS) {
 				if ((mask & part) != 0) {
 					newPlayer.addTag(tag(part));
@@ -422,6 +434,8 @@ public final class Dismember {
 			case RIGHT_LEG -> "right_leg";
 			case RIGHT_SIDE -> "right_side";
 			case LEFT_SIDE -> "left_side";
+			case RIGHT_DIAGONAL -> "right_diagonal";
+			case LEFT_DIAGONAL -> "left_diagonal";
 			default -> "left_leg";
 		};
 	}
@@ -552,7 +566,13 @@ public final class Dismember {
 		scale *= smallScale(target);
 		// (Andy) armour over the part guards it
 		scale *= armourGuard(target, part);
-		if (target.getRandom().nextFloat() >= Math.min(1.0F, SEVER_BASE * scale)) {
+		// (Andy's Visceral pick) a limb already hanging by a strip comes off at the next cut; a near miss leaves one hanging
+		float chance = Math.min(1.0F, SEVER_BASE * scale);
+		float roll = target.getRandom().nextFloat();
+		if (!HangingLimbs.hangs(target, part) && roll >= chance) {
+			if (roll < chance * HangingLimbs.NEAR && target.level() instanceof ServerLevel level) {
+				HangingLimbs.hang(level, target, part, attacker);
+			}
 			return false;
 		}
 		boolean severed = sever(target, part, attacker);
@@ -599,6 +619,49 @@ public final class Dismember {
 		return kind == com.jaymospowers.core.finisher.Finishers.Kind.AXE || kind == com.jaymospowers.core.finisher.Finishers.Kind.GREATSWORD;
 	}
 
+	/** Set while {@link #cutAlongSwing} cuts: the halving or split goes ahead without its weapon, aim or chance. */
+	private static boolean alongSwing;
+	/**
+	 * A cut within this much of upright (of a half turn's 255) splits head to toe, one within {@link #LEVEL_WITHIN} of level
+	 * cuts across the waist, and anything between slants from shoulder to hip.
+	 */
+	static final int UPRIGHT_WITHIN = 43, LEVEL_WITHIN = 22;
+
+	/**
+	 * Andy's Visceral pick (2026-12-01): "cut in two along the swing". A blade's killing blow worth all of the body's most
+	 * health cuts it in two along the line the blade swung ({@code SwingCuts}): an upright or steep chop splits it head to
+	 * toe ({@link #splitHeadToToe}), a level cut takes it in two across the waist ({@link #halve}), and a slanting one cuts
+	 * from shoulder to hip ({@link #cleaveDiagonal}; Andy, 2026-12-01: "add them"). No chance
+	 * rolled: a blow that heavy always goes through. A thrust, or a blow with no swing noted, cuts nothing this way. True if
+	 * it happened.
+	 */
+	public static boolean cutAlongSwing(LivingEntity target, DamageSource source, float amount) {
+		if (!(target.level() instanceof ServerLevel level) || !canLoseParts(target) || amount < target.getMaxHealth()
+			|| !(source.getDirectEntity() instanceof LivingEntity striker) || source.getEntity() != striker || striker == target
+			|| !blade(striker.getMainHandItem()) || BlastGore.stone(target) || !gibsBoss(target)) {
+			return false;
+		}
+		int angle = com.jaymospowers.core.wounds.SwingCuts.angle(striker, level.getGameTime());
+		if (angle < 0) {
+			return false;
+		}
+		boolean upright = Math.abs(angle - 128) <= UPRIGHT_WITHIN;
+		boolean level0 = angle <= LEVEL_WITHIN || angle >= 255 - LEVEL_WITHIN;
+		alongSwing = true;
+		try {
+			if (upright) {
+				return splitHeadToToe(target, source, amount, true);
+			}
+			if (level0) {
+				return halve(target, source, amount, true);
+			}
+			// rising to the striker's right ("/") enters at the foe's left shoulder, so the piece above takes its right arm
+			return cleaveDiagonal(target, striker, angle < 128);
+		} finally {
+			alongSwing = false;
+		}
+	}
+
 	/**
 	 * (0.20.61) Andy: "why not splitting a torso clean off too". A heavy axe or greatsword blow (at least
 	 * {@link #HALVE_DAMAGE}) that lands on the torso ({@code torso}; null: worked out from a player's aim, a mob's lands
@@ -614,8 +677,11 @@ public final class Dismember {
 			return false;
 		}
 		com.jaymospowers.core.finisher.Finishers.Kind kind = com.jaymospowers.core.finisher.Finishers.kind(striker.getMainHandItem());
-		if (kind != com.jaymospowers.core.finisher.Finishers.Kind.AXE && kind != com.jaymospowers.core.finisher.Finishers.Kind.GREATSWORD) {
+		if (!alongSwing && kind != com.jaymospowers.core.finisher.Finishers.Kind.AXE && kind != com.jaymospowers.core.finisher.Finishers.Kind.GREATSWORD) {
 			return false;
+		}
+		if (alongSwing) {
+			torso = true;
 		}
 		if (torso == null) {
 			torso = !(striker instanceof Player)
@@ -629,8 +695,8 @@ public final class Dismember {
 		extra *= smallScale(target);
 		// the chestplate guards the waist too
 		extra *= armourGuard(target, RIGHT_ARM);
-		float chance = zombie(target) ? ZOMBIE_HALVE_CHANCE : HALVE_CHANCE;
-		if (target.getRandom().nextFloat() >= Math.min(1.0F, chance * extra)) {
+		float chance = alongSwing ? 1.0F : zombie(target) ? ZOMBIE_HALVE_CHANCE : HALVE_CHANCE;
+		if (!alongSwing && target.getRandom().nextFloat() >= Math.min(1.0F, chance * extra)) {
 			return false;
 		}
 		boolean right = sever(target, RIGHT_LEG, striker);
@@ -690,6 +756,9 @@ public final class Dismember {
 			}
 			striker = cut.attacker;
 			chance = zombie(target) ? ZOMBIE_SPLIT_CHANCE : SPLIT_CHANCE;
+		} else if (alongSwing) {
+			striker = (LivingEntity) source.getDirectEntity();
+			chance = 1.0F;
 		} else {
 			if (rolling || !splitBlow(target, source, amount)) {
 				return false;
@@ -710,7 +779,7 @@ public final class Dismember {
 		extra *= smallScale(target);
 		// the helmet guards the crown the blow comes down on
 		extra *= armourGuard(target, HEAD);
-		if (target.getRandom().nextFloat() >= Math.min(1.0F, chance * extra)) {
+		if (!alongSwing && target.getRandom().nextFloat() >= Math.min(1.0F, chance * extra)) {
 			return false;
 		}
 		cleaveSide(level, target, striker);
@@ -771,9 +840,72 @@ public final class Dismember {
 		return true;
 	}
 
-	/** Whether {@code target} has been split head to toe ({@link #splitHeadToToe}): one of its sides is gone. */
+	/** Whether {@code target} has been split head to toe ({@link #splitHeadToToe}) or cut from shoulder to hip ({@link #cleaveDiagonal}). */
 	public static boolean cleft(LivingEntity target) {
-		return (missing(target) & SIDES) != 0;
+		return (missing(target) & CLEAVES) != 0;
+	}
+
+	/**
+	 * Cut from shoulder to hip (Andy, 2026-12-01: "add them", of the cut along the swing's slant): the piece above the slant
+	 * comes away as one {@link SeveredPart} (the head, the arm on that side and the wedge of trunk between,
+	 * {@link #RIGHT_DIAGONAL} or {@link #LEFT_DIAGONAL}), and the body keeps the rest, its other arm and both legs. A gib, as
+	 * a split head to toe is: never Stoneborn, bosses only with {@code gore_bosses=true}, a player only once they're down.
+	 * True if it happened.
+	 */
+	public static boolean cleaveDiagonal(LivingEntity target, LivingEntity by, boolean rightArm) {
+		if (!(target.level() instanceof ServerLevel level) || !canLoseParts(target) || (missing(target) & (CLEAVES | HEAD)) != 0
+			|| target instanceof Player p && (p.isCreative() || p.isSpectator()) || !playerHeadMayGo(target)
+			|| BlastGore.stone(target) || !gibsBoss(target)) {
+			return false;
+		}
+		int arm = rightArm ? RIGHT_ARM : LEFT_ARM;
+		if ((missing(target) & arm) != 0) {
+			// that arm's already off: the slant takes the other way down
+			rightArm = !rightArm;
+			arm = rightArm ? RIGHT_ARM : LEFT_ARM;
+			if ((missing(target) & arm) != 0) {
+				return false;
+			}
+		}
+		int diagonal = rightArm ? RIGHT_DIAGONAL : LEFT_DIAGONAL;
+		if (target instanceof ServerPlayer player) {
+			SPLIT_BEFORE.put(player.getUUID(), missing(player));
+		}
+		emptyHand(level, target, arm);
+		for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST}) {
+			dropArmour(level, target, slot);
+		}
+		int mask = missing(target) | diagonal | HEAD | arm;
+		target.setAttached(MISSING, mask);
+		for (int part : new int[] {diagonal, HEAD, arm}) {
+			target.addTag(tag(part));
+		}
+		SeveredPart.spawn(level, target, diagonal, target.position());
+		spillGuts(target, by);
+		if (target.getType().builtInRegistryHolder().is(BladeBlood.METAL_BODIES)) {
+			Vec3 at = stump(target, diagonal);
+			level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 30, 0.4, 0.3, 0.15, 0.25);
+			level.playSound(null, at.x, at.y, at.z, SoundEvents.IRON_GOLEM_DAMAGE, SoundSource.HOSTILE, 1.0F, 1.1F);
+		} else if (!BladeBlood.bleeds(target)) {
+			Vec3 at = stump(target, diagonal);
+			level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.BONE_BLOCK.defaultBlockState()), at.x, at.y, at.z,
+				24, 0.4, 0.3, 0.15, 0.2);
+		} else {
+			gore(level, target, diagonal);
+		}
+		track(target);
+		legs(target, mask);
+		com.jaymospowers.core.wounds.BodyPart lost = com.jaymospowers.core.wounds.Breaks.part(arm);
+		if (lost != null) {
+			com.jaymospowers.core.wounds.Wounds.breakPart(target, lost, by);
+		}
+		if (target instanceof Mob mob) {
+			com.jaymospowers.core.wounds.ArmlessMobs.sync(mob);
+		}
+		if (target.isAlive()) {
+			SPLIT_DEATHS.put(target, by);
+		}
+		return true;
 	}
 
 	/** Whether a gib may take {@code target}: anyone but a boss, and bosses too with {@code gore_bosses=true} (gore tasks 4 and 6). */
@@ -1128,6 +1260,136 @@ public final class Dismember {
 	}
 
 	/**
+	 * Andy (2026-12-01): "lasers should now take off limbs on contact, but not the head unless downed". A laser's line from
+	 * {@code from} toward {@code to} (run on through the body, as a laser cuts clean through) takes off every arm and leg of
+	 * {@code target} it touches, {@code radius} blocks either side of the line counting as touching ({@link LimbBoxes}; a
+	 * body without parts falls back to its plain box by height, as {@link #aimedPart} does). The head goes only when
+	 * {@code target} is downed. A laser's cut is seared shut as it goes: the stump flares and doesn't bleed. Never in
+	 * creative or spectator, never a Stoneborn. True if anything came off.
+	 */
+	public static boolean laser(LivingEntity target, @Nullable LivingEntity by, Vec3 from, Vec3 to, double radius) {
+		return laserCutOff(target, laserTouches(target, from, to, radius, false), by, false);
+	}
+
+	/**
+	 * Andy (2026-12-01), of the Frost-born's beams: "these beams should frost the wounds shut and they have to focus on the limb
+	 * for a second to get the dismember, otherwise it deals damage and chills like before". Called each tick {@code by}'s beam
+	 * lies on {@code target} (its line {@code from} to {@code to}, {@code radius} either side): the first limb it touches (the
+	 * head only on the downed) comes off once the beam has stayed on that same limb {@link #LASER_FOCUS_TICKS}, with a gap of
+	 * no more than {@link #LASER_FOCUS_GAP} ticks; moving off it starts the count again. {@code frost}: the stump is frosted
+	 * shut (rime, no bleeding), else seared. True if a limb came off.
+	 */
+	public static boolean laserFocus(LivingEntity by, LivingEntity target, Vec3 from, Vec3 to, double radius, boolean frost) {
+		long now = target.level().getGameTime();
+		int part = laserTouches(target, from, to, radius, true);
+		LaserFocus was = LASER_FOCUS.get(by.getUUID());
+		if (part == 0) {
+			LASER_FOCUS.remove(by.getUUID());
+			return false;
+		}
+		long since = was != null && was.target() == target.getId() && was.part() == part && now - was.last() <= LASER_FOCUS_GAP ? was.since() : now;
+		if (now - since < LASER_FOCUS_TICKS) {
+			LASER_FOCUS.put(by.getUUID(), new LaserFocus(target.getId(), part, since, now));
+			return false;
+		}
+		LASER_FOCUS.remove(by.getUUID());
+		return laserCutOff(target, part, by, frost);
+	}
+
+	/** How long a focused beam ({@link #laserFocus}) must stay on one limb (ticks: a second), and the longest gap it may leave. */
+	public static final int LASER_FOCUS_TICKS = 20, LASER_FOCUS_GAP = 3;
+
+	/** Where each beam is held ({@link #laserFocus}): on which body and part, since when, and the last tick it was. */
+	private record LaserFocus(int target, int part, long since, long last) {
+	}
+
+	private static final Map<java.util.UUID, LaserFocus> LASER_FOCUS = new HashMap<>();
+
+	/**
+	 * The parts of {@code target} a laser's line touches ({@link #laser}): the ones still on, the head only if downed, and
+	 * none on a body that can't lose them (or is in creative, or a Stoneborn), nor on one still in the fight (over
+	 * {@link BlastGore#FIGHT_OVER_HEALTH} of its health and on its feet). {@code first}: only the first along the line.
+	 */
+	private static int laserTouches(LivingEntity target, Vec3 from, Vec3 to, double radius, boolean first) {
+		if (!(target.level() instanceof ServerLevel) || !canLoseParts(target) || !target.isAlive()
+			|| target instanceof Player p && (p.isCreative() || p.isSpectator()) || BlastGore.stone(target)
+			// (Andy: humanoids resist it "unless they are below 20% health, so it acts more like an execution/ fight ender")
+			|| !BlastGore.fightOver(target)) {
+			return 0;
+		}
+		Vec3 dir = to.subtract(from);
+		double length = dir.length();
+		if (length < 1.0E-4) {
+			return 0;
+		}
+		dir = dir.scale(1.0 / length);
+		// through the body and out the other side
+		double through = Math.max(length, from.distanceTo(target.getBoundingBox().getCenter())) + target.getBbWidth() + target.getBbHeight();
+		Vec3 end = from.add(dir.scale(through));
+		int open = ~missing(target) & (Downed.isDowned(target) ? HEAD | LIMBS : LIMBS);
+		int touched = 0;
+		double nearest = Double.MAX_VALUE;
+		java.util.List<LimbBoxes.Box> boxes = LimbBoxes.of(target);
+		if (!boxes.isEmpty()) {
+			for (LimbBoxes.Box box : boxes) {
+				if (box.part() == LimbBoxes.TORSO || (open & box.part()) == 0) {
+					continue;
+				}
+				double[] half = box.half();
+				LimbBoxes.Box wide = new LimbBoxes.Box(box.part(), box.center(), box.axes(),
+					new double[] {half[0] + radius, half[1] + radius, half[2] + radius});
+				double at = wide.clip(from, end);
+				if (at < 0.0) {
+					continue;
+				}
+				if (!first) {
+					touched |= box.part();
+				} else if (at < nearest) {
+					nearest = at;
+					touched = box.part();
+				}
+			}
+		} else {
+			// (a body hit by its box) where the line crosses it, by height and side
+			AABB box = target.getBoundingBox().inflate(radius);
+			Vec3 at = box.clip(from, end).orElse(null);
+			if (at != null) {
+				double share = (at.y - box.minY) / Math.max(0.01, box.getYsize());
+				Vec3 right = Vec3.directionFromRotation(0.0F, target.yBodyRot + 90.0F);
+				boolean onRight = at.subtract(target.position()).dot(right) < 0.0;
+				touched = open & (share >= 1.0 - HEAD_SHARE ? HEAD : share <= LEG_SHARE ? (onRight ? RIGHT_LEG : LEFT_LEG) : (onRight ? RIGHT_ARM : LEFT_ARM));
+			}
+		}
+		return touched;
+	}
+
+	/** Takes off the parts in {@code touched} as a laser does: seared shut, or {@code frost}ed shut. True if any came off. */
+	private static boolean laserCutOff(LivingEntity target, int touched, @Nullable LivingEntity by, boolean frost) {
+		if (touched == 0) {
+			return false;
+		}
+		boolean bones = target.getType().builtInRegistryHolder().is(EntityTypeTags.SKELETONS);
+		boolean any = false;
+		int was = laserCut;
+		laserCut = frost ? LASER_FROST : LASER_HEAT;
+		try {
+			// limbs first, the head (which ends a downed body) last
+			for (int part : new int[] {RIGHT_ARM, LEFT_ARM, RIGHT_LEG, LEFT_LEG, HEAD}) {
+				if ((touched & part) != 0 && target.isAlive()) {
+					any |= bones ? shatter(target, part, by) : sever(target, part, by);
+				}
+			}
+		} finally {
+			laserCut = was;
+		}
+		return any;
+	}
+
+	/** While a laser ({@link #laser}) takes a part off: the stump is seared shut as by a hot blade, or frosted shut. */
+	private static int laserCut;
+	private static final int LASER_HEAT = 1, LASER_FROST = 2;
+
+	/**
 	 * Cuts that added up on one limb ({@code CutTotals}) tear {@code part} off, by the same rules as any severing: a body
 	 * that can lose parts, a player only while downed, never the head. True if it came off.
 	 */
@@ -1164,7 +1426,7 @@ public final class Dismember {
 		if (back == 0) {
 			return;
 		}
-		for (int part : new int[] {HEAD, RIGHT_ARM, LEFT_ARM, RIGHT_LEG, LEFT_LEG, RIGHT_SIDE, LEFT_SIDE}) {
+		for (int part : new int[] {HEAD, RIGHT_ARM, LEFT_ARM, RIGHT_LEG, LEFT_LEG, RIGHT_SIDE, LEFT_SIDE, RIGHT_DIAGONAL, LEFT_DIAGONAL}) {
 			if ((back & part) != 0) {
 				target.removeTag(tag(part));
 			}
@@ -1195,6 +1457,15 @@ public final class Dismember {
 		if ((mask & LEFT_SIDE) != 0 && (mask & (LEFT_ARM | LEFT_LEG)) != (LEFT_ARM | LEFT_LEG)) {
 			mask &= ~LEFT_SIDE;
 			target.removeTag(tag(LEFT_SIDE));
+		}
+		// cut from shoulder to hip: whole again once the head or that arm is back
+		if ((mask & RIGHT_DIAGONAL) != 0 && (mask & (HEAD | RIGHT_ARM)) != (HEAD | RIGHT_ARM)) {
+			mask &= ~RIGHT_DIAGONAL;
+			target.removeTag(tag(RIGHT_DIAGONAL));
+		}
+		if ((mask & LEFT_DIAGONAL) != 0 && (mask & (HEAD | LEFT_ARM)) != (HEAD | LEFT_ARM)) {
+			mask &= ~LEFT_DIAGONAL;
+			target.removeTag(tag(LEFT_DIAGONAL));
 		}
 		return mask;
 	}
@@ -1353,8 +1624,10 @@ public final class Dismember {
 		int mask = missing(target) | part;
 		target.setAttached(MISSING, mask);
 		target.addTag(tag(part));
+		HangingLimbs.clear(target, part);
 		// taken off by a hot blade (FireSear): the stump is seared shut as it goes, and neither spurts nor bleeds
-		boolean seared = blast == null && com.jaymospowers.combat.FireSear.searsStump(target, by);
+		boolean frosted = blast == null && laserCut == LASER_FROST;
+		boolean seared = blast == null && (laserCut != 0 || com.jaymospowers.combat.FireSear.searsStump(target, by));
 		if (shattered) {
 			Fractures.crack(level, target, part);
 			Vec3 at = stump(target, part);
@@ -1365,6 +1638,7 @@ public final class Dismember {
 		} else {
 			Vec3 from = blast != null ? blast : by != null ? by.position() : target.position().add(target.getLookAngle().scale(-1.0));
 			SeveredPart.searNext = seared;
+			SeveredPart.frostNext = frosted;
 			SeveredPart.spawn(level, target, part, from);
 			if (target.getType().builtInRegistryHolder().is(BladeBlood.METAL_BODIES)) {
 				// a machine (the future's androids) loses the part in sparks and torn metal, nothing bleeds
@@ -1380,6 +1654,14 @@ public final class Dismember {
 				Vec3 at = stump(target, part);
 				level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.BONE_BLOCK.defaultBlockState()), at.x, at.y, at.z,
 					quiet ? 6 : 16, 0.15, 0.15, 0.15, 0.2);
+			} else if (frosted) {
+				// a frost beam's cut: the stump is frosted shut, rime and ice thrown off, no blood
+				Vec3 at = stump(target, part);
+				level.sendParticles(ParticleTypes.SNOWFLAKE, at.x, at.y, at.z, 16, 0.15, 0.15, 0.15, 0.04);
+				level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.PACKED_ICE.defaultBlockState()), at.x, at.y, at.z, 12,
+					0.15, 0.15, 0.15, 0.2);
+				level.playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_HURT_FREEZE, SoundSource.HOSTILE, 1.0F, 0.8F);
+				level.playSound(null, at.x, at.y, at.z, SoundEvents.GLASS_BREAK, SoundSource.HOSTILE, 0.7F, 1.4F);
 			} else if (seared) {
 				// a hot blade's cut: the stump flares and is seared shut, no blood (FireSear)
 				Vec3 at = stump(target, part);
@@ -1464,6 +1746,10 @@ public final class Dismember {
 
 	/** As {@link #regrow(LivingEntity, boolean)}, but the parts in {@code keep} stay missing. */
 	public static boolean regrow(LivingEntity target, boolean all, int keep) {
+		if (all) {
+			// (a limb hanging by a strip is mended with the rest)
+			HangingLimbs.clear(target, HangingLimbs.hanging(target) & ~keep);
+		}
 		int mask = missing(target);
 		if ((mask & ~keep) == 0) {
 			return false;
@@ -1716,6 +2002,8 @@ public final class Dismember {
 			// a half split head to toe: the middle of that half
 			case RIGHT_SIDE -> target.position().add(0.0, h * 0.55, 0.0).add(right.scale(0.3));
 			case LEFT_SIDE -> target.position().add(0.0, h * 0.55, 0.0).subtract(right.scale(0.3));
+			// cut from shoulder to hip: the middle of the slant
+			case RIGHT_DIAGONAL, LEFT_DIAGONAL -> target.position().add(0.0, h * 0.6, 0.0);
 			default -> target.position().add(0.0, h * 0.38, 0.0).subtract(right.scale(0.4));
 		};
 	}

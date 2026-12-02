@@ -205,6 +205,18 @@ public final class MobAmmo {
 	}
 
 	/**
+	 * Puts {@code count} of {@code kind} that {@code mob} has picked up off the ground into its pouch, up to {@code most} (or what
+	 * it started with, if more), without the stock {@link #left} hands a mob the first time it's asked: rocks gathered to throw
+	 * ({@link Javelins}). Short of them after, it picks up more where it walks, as with anything it carries.
+	 */
+	static void pocket(Mob mob, Kind kind, int count, int most) {
+		boolean had = carries(mob, kind);
+		int left = had ? left(mob, kind) : 0;
+		int full = had ? Math.max(fullOf(mob, kind), most) : most;
+		set(mob, kind, Math.min(full, left + count), full);
+	}
+
+	/**
 	 * Andy (2026-11-19): "you should be able to take their bows". The arrows a downed {@code mob} would give up to a player
 	 * taking its weapons: what's left in its quiver if it has ever had one, else a full one if it has a bow or crossbow in
 	 * hand or is a born bowman (a skeleton, a pillager, an illusioner) that never loosed a shot. Nothing is taken.
@@ -295,7 +307,8 @@ public final class MobAmmo {
 				|| BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().contains("javelin");
 			case BOOMERANGS -> BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().contains("boomerang");
 			case POTIONS -> stack.is(Items.SPLASH_POTION) || stack.is(Items.LINGERING_POTION);
-			case ROCKS -> stack.is(Items.COBBLESTONE) || stack.is(Items.MOSSY_COBBLESTONE) || stack.is(Items.COBBLED_DEEPSLATE);
+			case ROCKS -> stack.is(Items.COBBLESTONE) || stack.is(Items.MOSSY_COBBLESTONE) || stack.is(Items.COBBLED_DEEPSLATE)
+				|| Javelins.looseRock(stack);
 			case KNIVES -> knife(stack);
 			case SHOT, BALLS -> stack.is(Items.GUNPOWDER);
 			case BOMBS, BLAZE -> false;

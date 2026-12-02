@@ -240,6 +240,27 @@
                     "type": "minecraft:model",
                     "model": "jaymospowers:item/tinkering/excavator/handle_bronze"
                   }
+                },
+                {
+                  "when": "glimmer",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/excavator/handle_glimmer"
+                  }
+                },
+                {
+                  "when": "null_iron",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/excavator/handle_null_iron"
+                  }
+                },
+                {
+                  "when": "silver_steel",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/excavator/handle_silver_steel"
+                  }
                 }
               ],
               "fallback": {
@@ -479,6 +500,27 @@
                       "type": "minecraft:model",
                       "model": "jaymospowers:item/tinkering/excavator/head_broken_bronze"
                     }
+                  },
+                  {
+                    "when": "glimmer",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/excavator/head_broken_glimmer"
+                    }
+                  },
+                  {
+                    "when": "null_iron",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/excavator/head_broken_null_iron"
+                    }
+                  },
+                  {
+                    "when": "silver_steel",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/excavator/head_broken_silver_steel"
+                    }
                   }
                 ],
                 "fallback": {
@@ -713,6 +755,27 @@
                     "model": {
                       "type": "minecraft:model",
                       "model": "jaymospowers:item/tinkering/excavator/head_bronze"
+                    }
+                  },
+                  {
+                    "when": "glimmer",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/excavator/head_glimmer"
+                    }
+                  },
+                  {
+                    "when": "null_iron",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/excavator/head_null_iron"
+                    }
+                  },
+                  {
+                    "when": "silver_steel",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/excavator/head_silver_steel"
                     }
                   }
                 ],
@@ -949,6 +1012,27 @@
                   "model": {
                     "type": "minecraft:model",
                     "model": "jaymospowers:item/tinkering/excavator/grip_bronze"
+                  }
+                },
+                {
+                  "when": "glimmer",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/excavator/grip_glimmer"
+                  }
+                },
+                {
+                  "when": "null_iron",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/excavator/grip_null_iron"
+                  }
+                },
+                {
+                  "when": "silver_steel",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/excavator/grip_silver_steel"
                   }
                 }
               ],
@@ -1206,6 +1290,27 @@
                     "type": "minecraft:model",
                     "model": "jaymospowers:item/tinkering/excavator/binding_bronze"
                   }
+                },
+                {
+                  "when": "glimmer",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/excavator/binding_glimmer"
+                  }
+                },
+                {
+                  "when": "null_iron",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/excavator/binding_null_iron"
+                  }
+                },
+                {
+                  "when": "silver_steel",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/excavator/binding_silver_steel"
+                  }
                 }
               ],
               "fallback": {
@@ -1448,6 +1553,27 @@
                 "type": "minecraft:model",
                 "model": "jaymospowers:item/tinkering/excavator/large/handle_bronze"
               }
+            },
+            {
+              "when": "glimmer",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/excavator/large/handle_glimmer"
+              }
+            },
+            {
+              "when": "null_iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/excavator/large/handle_null_iron"
+              }
+            },
+            {
+              "when": "silver_steel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/excavator/large/handle_silver_steel"
+              }
             }
           ],
           "fallback": {
@@ -1687,6 +1813,27 @@
                   "type": "minecraft:model",
                   "model": "jaymospowers:item/tinkering/excavator/large/head_broken_bronze"
                 }
+              },
+              {
+                "when": "glimmer",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/excavator/large/head_broken_glimmer"
+                }
+              },
+              {
+                "when": "null_iron",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/excavator/large/head_broken_null_iron"
+                }
+              },
+              {
+                "when": "silver_steel",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/excavator/large/head_broken_silver_steel"
+                }
               }
             ],
             "fallback": {
@@ -1921,6 +2068,27 @@
                 "model": {
                   "type": "minecraft:model",
                   "model": "jaymospowers:item/tinkering/excavator/large/head_bronze"
+                }
+              },
+              {
+                "when": "glimmer",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/excavator/large/head_glimmer"
+                }
+              },
+              {
+                "when": "null_iron",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/excavator/large/head_null_iron"
+                }
+              },
+              {
+                "when": "silver_steel",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/excavator/large/head_silver_steel"
                 }
               }
             ],
@@ -2157,6 +2325,27 @@
               "model": {
                 "type": "minecraft:model",
                 "model": "jaymospowers:item/tinkering/excavator/large/grip_bronze"
+              }
+            },
+            {
+              "when": "glimmer",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/excavator/large/grip_glimmer"
+              }
+            },
+            {
+              "when": "null_iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/excavator/large/grip_null_iron"
+              }
+            },
+            {
+              "when": "silver_steel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/excavator/large/grip_silver_steel"
               }
             }
           ],
@@ -2413,6 +2602,27 @@
               "model": {
                 "type": "minecraft:model",
                 "model": "jaymospowers:item/tinkering/excavator/large/binding_bronze"
+              }
+            },
+            {
+              "when": "glimmer",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/excavator/large/binding_glimmer"
+              }
+            },
+            {
+              "when": "null_iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/excavator/large/binding_null_iron"
+              }
+            },
+            {
+              "when": "silver_steel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/excavator/large/binding_silver_steel"
               }
             }
           ],

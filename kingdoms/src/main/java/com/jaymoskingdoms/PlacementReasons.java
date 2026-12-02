@@ -2,6 +2,7 @@ package com.jaymoskingdoms;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.registries.Registries;
@@ -48,7 +49,20 @@ import org.jspecify.annotations.Nullable;
  * run, within {@link #LOOKOUT_NEAR} chunks of one but none within {@link #LOOKOUT_CLEAR}, out of its watch's reach.</li>
  * <li><b>Hanging trees</b> ({@code gibbets_by_towns}): the Sun's law hangs a road thief by the way into town, so a
  * settlement within {@link #GIBBET_NEAR} chunks and none within {@link #GIBBET_CLEAR}.</li>
+ * <li><b>Field shrines</b> ({@code shrines_by_fields}: the Structures mod's mossy chick statues, read as harvest shrines):
+ * by a farm's fields ({@code fields}), within {@link #FARM_NEAR} chunks. Andy, 2026-12-01: "a harvest shrine to one of the
+ * seven patrons if kept rare and by farms".</li>
+ * <li><b>Lairs</b> ({@code lairs_apart}: the Structures mod's silverfish keep): nothing lived in within
+ * {@link #LAIR_CLEAR} chunks; a place people keep away from.</li>
+ * <li><b>Illager holds</b> ({@code holds_apart}: the Structures mod's illager fort with its captives): nothing lived in
+ * within {@link #HOLD_CLEAR} chunks; they raid towns, they don't live on their doorsteps.</li>
+ * <li><b>Sieges</b> ({@code sieges_by_holds}: the Structures mod's castle under siege): an illager hold
+ * ({@code illager_holds}: our illager sites, pillager outposts, the illager fort) within {@link #SIEGE_NEAR} chunks to
+ * have sent the army, none within {@link #SIEGE_CLEAR}. Andy, 2026-11-24: "the siege actually happens".</li>
  * </ul>
+ * Some structures are also thinned ({@link #KEEP}): only a share of the places their rule allows keep one, decided by
+ * the world seed and the chunk, so the same world always thins the same way (the Structures mod's swings, log piles and
+ * statues would otherwise stand every 14 to 24 chunks).
  * A neighbour is found the way the world places it, without generating anything: each structure set holding one is asked
  * where its spread puts one near here, and whether the land there is one it stands in. A neighbour that later fails for
  * another reason (its own exclusion zone, the terrain) can still leave a structure without one; that is rare. Only new
@@ -71,6 +85,9 @@ public final class PlacementReasons {
 	static final int HERMIT_CLEAR = 12;
 	static final int LOOKOUT_NEAR = 25, LOOKOUT_CLEAR = 6;
 	static final int GIBBET_NEAR = 12, GIBBET_CLEAR = 4;
+	static final int LAIR_CLEAR = 12;
+	static final int HOLD_CLEAR = 8;
+	static final int SIEGE_NEAR = 16, SIEGE_CLEAR = 4;
 	/** Land this harsh explains a ruin with no heir. */
 	static final int RUIN_HARSH = 2;
 
@@ -93,7 +110,27 @@ public final class PlacementReasons {
 		new Rule(tag("cairns_by_ways"), SETTLEMENTS, CAIRN_NEAR, CAIRN_CLEAR, 0),
 		new Rule(tag("hermitages_apart"), tag("lived_in"), 0, HERMIT_CLEAR, 0),
 		new Rule(tag("lookouts_by_ways"), SETTLEMENTS, LOOKOUT_NEAR, LOOKOUT_CLEAR, 0),
-		new Rule(tag("gibbets_by_towns"), SETTLEMENTS, GIBBET_NEAR, GIBBET_CLEAR, 0));
+		new Rule(tag("gibbets_by_towns"), SETTLEMENTS, GIBBET_NEAR, GIBBET_CLEAR, 0),
+		new Rule(tag("shrines_by_fields"), tag("fields"), FARM_NEAR, 0, 0),
+		new Rule(tag("lairs_apart"), tag("lived_in"), 0, LAIR_CLEAR, 0),
+		new Rule(tag("holds_apart"), tag("lived_in"), 0, HOLD_CLEAR, 0),
+		new Rule(tag("sieges_by_holds"), tag("illager_holds"), SIEGE_NEAR, SIEGE_CLEAR, 0));
+
+	/**
+	 * Thinning: a structure in one of these tags keeps only this share (percent) of the places its rule allows. The
+	 * Structures mod's swings and log piles (every 14 to 15 chunks) and chick statues (every 24) would crowd the land.
+	 */
+	static final Map<TagKey<Structure>, Integer> KEEP = Map.of(
+		tag("thin_quarter"), 25,
+		tag("thin_third"), 33,
+		tag("thin_half"), 50);
+
+	/**
+	 * Never placed at all: Hearthstead's full villages, towns and walled towns in the five lands Epic Structures' villages
+	 * already fill (plains, desert, savanna, taiga, snowy), where only its hamlets stand (Andy's picks, 2026-12-02). Its
+	 * structure set then falls through to the hamlet at that spot. Not counted as anyone's neighbour either.
+	 */
+	public static final TagKey<Structure> NEVER = tag("never_placed");
 
 	/** Given a part to play by our own code once they stand (Grim Kingdoms' holds and camps), so not reported. */
 	public static final TagKey<Structure> OWN_REASON = tag("own_reason");
@@ -114,7 +151,7 @@ public final class PlacementReasons {
 		TagKey<Structure> livedIn = tag("lived_in");
 		for (Holder.Reference<Structure> s : server.registryAccess().lookupOrThrow(Registries.STRUCTURE).listElements().toList()) {
 			String mod = s.key().identifier().getNamespace();
-			if (mod.equals(JaymosKingdoms.MOD_ID) || rule(s) != null || s.is(livedIn) || s.is(OWN_REASON)) {
+			if (mod.equals(JaymosKingdoms.MOD_ID) || rule(s) != null || s.is(livedIn) || s.is(OWN_REASON) || s.is(NEVER)) {
 				continue;
 			}
 			none.computeIfAbsent(mod, k -> new ArrayList<>()).add(s.key().identifier().getPath());
@@ -136,6 +173,25 @@ public final class PlacementReasons {
 			}
 		}
 		return null;
+	}
+
+	/**
+	 * Whether {@code structure} keeps this place after thinning ({@link #KEEP}): true unless it is in a thinning tag and
+	 * the seed and chunk roll past its share. Doesn't touch the structure's own random, so its layout is unchanged.
+	 */
+	public static boolean kept(Holder<Structure> structure, Structure.GenerationContext context) {
+		for (Map.Entry<TagKey<Structure>, Integer> e : KEEP.entrySet()) {
+			if (structure.is(e.getKey())) {
+				ChunkPos here = context.chunkPos();
+				long h = context.seed() ^ 0x9E3779B97F4A7C15L * here.x() ^ 0xC2B2AE3D27D4EB4FL * here.z()
+					^ (long) structure.unwrapKey().map(k -> k.identifier().toString().hashCode()).orElse(0) << 21;
+				h = (h ^ (h >>> 33)) * 0xFF51AFD7ED558CCDL;
+				h = (h ^ (h >>> 33)) * 0xC4CEB9FE1A85EC53L;
+				h ^= h >>> 33;
+				return Math.floorMod(h, 100) < e.getValue();
+			}
+		}
+		return true;
 	}
 
 	/** Whether {@code rule}'s reason holds for the structure being placed in {@code context}. */
@@ -171,7 +227,7 @@ public final class PlacementReasons {
 			}
 			List<Holder<Structure>> homes = new ArrayList<>();
 			for (StructureSet.StructureSelectionEntry entry : set.structures()) {
-				if (entry.structure().is(near)) {
+				if (entry.structure().is(near) && !entry.structure().is(NEVER)) {
 					homes.add(entry.structure());
 				}
 			}

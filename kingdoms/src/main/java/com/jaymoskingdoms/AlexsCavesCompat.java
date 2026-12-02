@@ -15,10 +15,12 @@ import net.minecraft.world.phys.Vec3;
  * each cell before its biome is allowed in:
  * <ul>
  * <li>under Mohknee and the deep sea round it (out to {@link Mohknee#edge()}) every cell keeps its biome, so the
- * Abyssal Chasm lies under the crossing and the other five under the land and its islands, wherever Alex's own climate
+ * Abyssal Chasm lies under the crossing and the other four under the land and its islands, wherever Alex's own climate
  * rules allow them;</li>
  * <li>the home continent keeps none within {@link #HOME} blocks of the world's middle;</li>
- * <li>past that, one cell in {@link #FAR_KEEP} keeps its biome, so the other far reaches of the world have a few.</li>
+ * <li>past that, one cell in {@link #FAR_KEEP} keeps its biome, so the other far reaches of the world have a few;</li>
+ * <li>the Primordial Caves are never kept in the Overworld: they lie under the Verdant World instead, and larger
+ * ({@link PrimordialVerdant}).</li>
  * </ul>
  * Its cave maps search a square that grows with {@code cave_map_search_attempts}; the default (128000, about 23000
  * blocks out) falls short of Mohknee's land, so while it is still the default it is raised to {@link #MAP_ATTEMPTS}
@@ -46,6 +48,7 @@ public final class AlexsCavesCompat {
 		ChasmTideborn.register();
 		com.jaymoskingdoms.deep.Deeps.registerRising();
 		RubberNewborns.register();
+		PrimordialVerdant.register();
 	}
 
 	/**
@@ -53,6 +56,9 @@ public final class AlexsCavesCompat {
 	 * in the Overworld. {@code biome} is the biome's place in Alex's list, mixed into the one-in-{@link #FAR_KEEP} pick.
 	 */
 	public static boolean keeps(Vec3 centre, int biome) {
+		if (biome == PrimordialVerdant.PRIMORDIAL_OFFSET) {
+			return false;
+		}
 		int x = QuartPos.toBlock(Mth.floor(centre.x)), z = QuartPos.toBlock(Mth.floor(centre.z));
 		if (Mohknee.distance(x, z) < Mohknee.edge()) {
 			return true;

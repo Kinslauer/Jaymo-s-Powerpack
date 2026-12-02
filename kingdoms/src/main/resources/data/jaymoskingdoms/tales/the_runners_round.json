@@ -152,6 +152,7 @@
     },
     "see_tam": {
       "do": "talk",
+      "scene_talk": [{"op": "hold", "who": "runner", "item": "minecraft:bundle", "ticks": 120}, {"op": "swing", "who": "runner", "delay": 60}],
       "who": "runner",
       "goal": "See Tam Rudd in {place:loft}",
       "say": [
@@ -364,6 +365,7 @@
     },
     "read_letter": {
       "do": "talk",
+      "scene_talk": [{"op": "hold", "who": "widow", "item": "minecraft:paper", "ticks": 200}, {"op": "film", "from": "player", "up": 1.3, "side": 0.8, "at": "widow", "ticks": 90, "delay": 60}],
       "who": "widow",
       "say": [
         "Well? Break the wax. Read me what my son says. All of it, mind. I can hear when a body skips."
@@ -505,6 +507,7 @@
     },
     "mill": {
       "do": "bring",
+      "scene_done": [{"op": "hold", "who": "miller", "item": "minecraft:bundle", "ticks": 80}, {"op": "look", "who": "miller", "at": "player", "delay": 20}],
       "who": "miller",
       "item": "minecraft:white_wool",
       "count": 1,
@@ -522,6 +525,7 @@
     },
     "fold": {
       "do": "bring",
+      "scene_done": [{"op": "hold", "who": "mother", "item": "minecraft:potion", "ticks": 80}, {"op": "swing", "who": "mother", "delay": 30}],
       "who": "mother",
       "item": "minecraft:honey_bottle",
       "count": 1,
@@ -546,6 +550,7 @@
     },
     "at_oak": {
       "do": "talk",
+      "scene_talk": [{"op": "sit", "who": "burner", "facing": "oak"}],
       "who": "burner",
       "goal": "Speak with the old man sitting by {place:oak}",
       "say": [
@@ -595,6 +600,7 @@
     },
     "drop_oak": {
       "do": "stash",
+      "scene_done": [{"op": "stand", "who": "burner"}, {"op": "leave", "who": "burner", "far": 40, "delay": 20}],
       "at": "oak",
       "item": "minecraft:leather",
       "count": 1,
@@ -607,6 +613,7 @@
     },
     "report": {
       "do": "talk",
+      "scene_talk": [{"op": "hold", "who": "runner", "item": "minecraft:bundle", "ticks": 100}, {"op": "work", "who": "runner", "every": 20, "ticks": 100}],
       "who": "runner",
       "goal": "Go back to Tam Rudd with his empty bag",
       "say": [
@@ -732,6 +739,7 @@
     },
     "tam_mended": {
       "do": "talk",
+      "scene_talk": [{"op": "say", "who": "runner", "line": "(whistling) ...the long road and the low road...", "range": 16}],
       "who": "runner",
       "goal": "Look in on Tam Rudd, now that he is on his feet",
       "say": {

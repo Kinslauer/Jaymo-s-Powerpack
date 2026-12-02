@@ -1,0 +1,12 @@
+{
+  "item.jaymoskingdoms.scroll_of_binding_bands": "Scroll of Binding Bands",
+  "class.jaymoskingdoms.option.binding_bands": "Binding Bands",
+  "class.jaymoskingdoms.option.binding_bands.desc": "Crimson rings close round the foe you look at and hold it where it stands for a few seconds: no moving, no blows, no shots. It holds the body, not the mind, so beasts and monsters are held as well as people. The bigger the body, the sooner it breaks free.",
+  "item.jaymoskingdoms.hanging_mantle": "Hanging Mantle",
+  "talk.jaymoskingdoms.healer.scroll_bands": "A Scroll of Binding Bands (%s)",
+  "talk.jaymoskingdoms.healer.sold_bands": "Bind, don't break. That is what it is for.",
+  "talk.jaymoskingdoms.healer.mantle": "Learn to weave a hanging mantle (%s)",
+  "talk.jaymoskingdoms.healer.taught_mantle": "Wool, a phantom's skin and a shard of amethyst. Wear it, tap twice and keep your feet under you.",
+  "message.jaymoskingdoms.mantle.taught": "You have learned to weave a hanging mantle.",
+  "message.jaymoskingdoms.mantle.fade": "Your mana is spent. The mantle lets you down."
+}

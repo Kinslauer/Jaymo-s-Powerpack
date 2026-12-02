@@ -50,6 +50,17 @@ abstract class McaAnswersMixin {
 	@Inject(method = "getValidAnswers", at = @At("RETURN"))
 	private void jaymoskingdoms$tail(ServerPlayer player, VillagerEntityMCA villager, CallbackInfoReturnable<List<String>> cir) {
 		String name = ((Question)(Object)this).getName();
+		if ("main".equals(name) && !com.jaymoskingdoms.TemperamentWays.awaitsBusiness(player, villager)) {
+			// (temperament picks) only while a suspicious one waits to hear your business
+			cir.getReturnValue().remove(com.jaymoskingdoms.TemperamentWays.BUSINESS);
+			cir.getReturnValue().remove(com.jaymoskingdoms.TemperamentWays.NO_BUSINESS);
+		}
+		if ("main".equals(name) && !com.jaymoskingdoms.TemperamentWays.sellsNews(player, villager)) {
+			cir.getReturnValue().remove(com.jaymoskingdoms.TemperamentWays.PAY_NEWS);
+		}
+		if ("main".equals(name) && !com.jaymoskingdoms.TemperamentWays.offersDuel(player, villager)) {
+			cir.getReturnValue().remove(com.jaymoskingdoms.TemperamentWays.FEUD_DUEL);
+		}
 		if ("main".equals(name) && !Tails.canExplain(player, villager)) {
 			cir.getReturnValue().remove(Tails.ANSWER);
 		}
@@ -77,6 +88,15 @@ abstract class McaAnswersMixin {
 		if ("main".equals(name) && !Hermits.is(villager)) {
 			// (0.7.215) only the floating islands' hermits talk alchemy
 			cir.getReturnValue().remove(HermitAlchemy.ANSWER);
+		}
+		if ("main".equals(name)) {
+			// (Andy, 2026-12-01) a forest ranger's own answers, only on a ranger (the trade only to one with none, the charm
+			// only with a bone in hand)
+			for (String answer : com.jaymoskingdoms.ForestRangers.ANSWERS) {
+				if (!com.jaymoskingdoms.ForestRangers.canAsk(player, villager, answer)) {
+					cir.getReturnValue().remove(answer);
+				}
+			}
 		}
 		if ("main".equals(name) && !com.jaymoskingdoms.FisherTalk.canAsk(villager)) {
 			// Powers' fishing: only a fisherman talks fish, the market and the contest
@@ -113,6 +133,10 @@ abstract class McaAnswersMixin {
 		if ("main".equals(name) && !com.jaymoskingdoms.RubberNewborns.canAsk(villager)) {
 			// (Andy, 2026-11-24) only a newborn Rubber-folk asks to be shown the way
 			cir.getReturnValue().remove(com.jaymoskingdoms.RubberNewborns.ANSWER);
+		}
+		if ("main".equals(name) && !com.jaymoskingdoms.HuntTalk.canAsk(player, villager)) {
+			// (Hunter's Road) only while a monster contract has something to ask of them
+			cir.getReturnValue().remove(com.jaymoskingdoms.HuntTalk.ANSWER);
 		}
 		if ("main".equals(name) && !com.jaymoskingdoms.Banks.canAsk(villager)) {
 			// (Andy, 2026-11-23) a money-changer at a bank's counter
@@ -216,6 +240,14 @@ abstract class McaAnswersMixin {
 			}
 			if (!com.jaymoskingdoms.Tribes.takesTribute(player, villager)) {
 				cir.getReturnValue().remove(com.jaymoskingdoms.Pedlars.TRIBUTE_ANSWER);
+			}
+		}
+		if ("main".equals(name)) {
+			// the Elder's offer to one of the Nightborn: only its two answers; otherwise never them
+			if (com.jaymoskingdoms.NightbornBlood.offering(player, villager)) {
+				cir.getReturnValue().removeIf(answer -> !com.jaymoskingdoms.NightbornBlood.ANSWERS.contains(answer));
+			} else {
+				cir.getReturnValue().removeAll(com.jaymoskingdoms.NightbornBlood.ANSWERS);
 			}
 		}
 		if ("main".equals(name)) {

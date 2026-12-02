@@ -1,0 +1,67 @@
+{
+  "school": "spell_power:arcane",
+  "range": 0.0,
+  "tier": 1,
+  "type": "PASSIVE",
+  "passive": {
+    "triggers": [
+      {
+        "type": "ROLL"
+      }
+    ]
+  },
+  "deliver": {
+    "type": "CLOUD",
+    "clouds": [
+      {
+        "volume": {
+          "radius": 1.5,
+          "area": {
+            "vertical_range_multiplier": 0.3
+          }
+        },
+        "time_to_live_seconds": 5.0,
+        "impact_tick_interval": 4,
+        "client_data": {
+          "particles": [
+            {
+              "id": "spell_engine:magic_arcane",
+              "appearance": {
+                "color": 4284940287
+              },
+              "batch": {
+                "count": 2.0,
+                "shape": "PILLAR",
+                "anchor": "ENTITY",
+                "min_speed": 0.05,
+                "max_speed": 0.05
+              }
+            }
+          ]
+        },
+        "spawn": {},
+        "impact_cap": 1
+      }
+    ]
+  },
+  "area_impact": {
+    "radius": 1.5
+  },
+  "impacts": [
+    {
+      "action": {
+        "type": "DAMAGE",
+        "damage": {
+          "spell_power_coefficient": 0.75,
+          "knockback": 0.5
+        }
+      }
+    }
+  ],
+  "cost": {
+    "durability": 0,
+    "cooldown": {
+      "duration": 4.0
+    }
+  }
+}

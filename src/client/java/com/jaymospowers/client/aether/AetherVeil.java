@@ -99,6 +99,16 @@ public final class AetherVeil {
 		return sea != NONE && y >= sea && y < floor;
 	}
 
+	/** Whether the camera is up through the Cloud Sea's overcast, looking down on it (false in a world without one). */
+	public static boolean overOvercast() {
+		return sea != NONE && !under;
+	}
+
+	/** The top of the Cloud Sea's overcast, in this level's heights ({@link #NONE} in a world without a Cloud Sea). */
+	public static double overcastTop() {
+		return sea == NONE ? NONE : overcastTop;
+	}
+
 	/** Whether a box with this bottom is hidden. */
 	public static boolean hides(double bottom) {
 		return bottom >= ceiling;

@@ -32,7 +32,9 @@ import org.jspecify.annotations.Nullable;
 public final class DeedTitles {
 	/** The deeds. {@code count}: how many make the title. */
 	public enum Deed {
-		WOLFBANE(25), FERRYMAN(20), KEEPS(1);
+		WOLFBANE(25), FERRYMAN(20), KEEPS(1),
+		/** A king's champion brought down and brought back to his court (ErrandScenes). */
+		CHAMPION(1);
 
 		public final int count;
 

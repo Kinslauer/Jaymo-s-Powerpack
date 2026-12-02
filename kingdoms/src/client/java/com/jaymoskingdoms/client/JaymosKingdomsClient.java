@@ -38,6 +38,9 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		com.jaymoskingdoms.Introductions.viewer = () -> net.minecraft.client.Minecraft.getInstance().player;
 		// (Andy, 2026-11-23) greeting, bowing, talking and pickpocketing in Powers' list of keys by the crosshair
 		com.jaymoskingdoms.ContextLines.register();
+		// (Andy, 2026-12-01) what to say to whoever the social lock holds (Hails)
+		HailsClient.register();
+		HeartPopsClient.register();
 		// (Andy, 2026-11-26) and who is too busy to talk just now, as the server tells it
 		net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(com.jaymoskingdoms.ContextBusy.Busy.TYPE,
 			(payload, context) -> com.jaymoskingdoms.ContextBusy.heard(payload));
@@ -50,6 +53,9 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		com.jaymoskingdoms.client.music.SceneMusic.register();
 		com.jaymoskingdoms.client.music.PlaceMusic.register();
 		com.jaymoskingdoms.client.trophies.TrophyStandRenderer.register();
+		// the trade cities: a market stall's ware on its counter, and the stall's and order board's card
+		ShopStallRenderer.register();
+		CityCardScreen.register();
 		EntityRenderers.register(JaymosKingdoms.FOLK, FolkRenderer::new);
 		// (Andy, 2026-11-06) what is beyond this player's tier, off JEI and the recipe book
 		TierHidingClient.register();
@@ -59,9 +65,12 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		LocksClient.register();
 		BoardTermsClient.register();
 		ImpactFxClient.register();
+		// a blast's fireball, cloud and dust, by Incoming's laws
+		com.jaymoskingdoms.client.blast.BlastSmokeClient.register();
 		// (0.7.329) the second batch of Blockbench Workshop creatures
 		com.jaymoskingdoms.client.beasts.BeastsClient.register();
 		EntityRenderers.register(com.jaymoskingdoms.FallingTree.TYPE, FallingTreeRenderer::new);
+		EntityRenderers.register(com.jaymoskingdoms.ThrownBlock.TYPE, ThrownBlockRenderer::new);
 		// 0.7.7: ships under sail, and the client's part in sailing
 		EntityRenderers.register(com.jaymoskingdoms.sailing.Ship.TYPE, ShipRenderer::new);
 		EntityRenderers.register(com.jaymoskingdoms.sailing.ShipShot.TYPE, context -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(context, 1.2F, false));
@@ -93,11 +102,24 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		EntityRenderers.register(com.jaymoskingdoms.GoblinDecoy.DUMMY, net.minecraft.client.renderer.entity.ArmorStandRenderer::new);
 		// (0.7.529) town golems
 		EntityRenderers.register(com.jaymoskingdoms.TownGolem.TYPE, TownGolemRenderer::new);
+		// RPG classes patch 7: an earth Sorcerer's golem
+		EntityRenderers.register(com.jaymoskingdoms.EarthGolem.TYPE, EarthGolemRenderer::new);
+		// rpg-classes-8: a Sorcerer's summoned spirit (fire spirit, frost wraith, storm hawk...)
+		EntityRenderers.register(com.jaymoskingdoms.ArtSpirit.TYPE, ArtSpiritRenderer::new);
 		// GeckoLib mobs: the barrow beetle, the draugr, the silver skeleton and the Skeleton Lord
 		com.jaymoskingdoms.client.inhabitants.InhabitantsClient.register();
+		// the storm's cloud and elemental (storm.StormEntities, with Spell Engine only)
+		if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("spell_engine")) {
+			com.jaymoskingdoms.client.storm.StormClient.register();
+		}
 		EntityRenderers.register(com.jaymoskingdoms.films.FilmActor.TYPE, com.jaymoskingdoms.client.films.FilmActorRenderer::new);
+		// staged bosses' bars (before the films, so a film still hides them) and the Elemental Titans
+		com.jaymoskingdoms.client.bosses.TitansClient.register();
+		// the Lost Ender Empire's and the great foes' renderers (ported from Celestial Ascent)
+		com.jaymoskingdoms.client.bosses.SkyBossesClient.register();
 		com.jaymoskingdoms.client.films.LoreFilmClient.register();
 		com.jaymoskingdoms.client.films.BossIntroClient.register();
+		com.jaymoskingdoms.client.films.PlaceIntroClient.register();
 		// the Family farmhand's wake-up talk, letterboxed (FarmhandWake)
 		com.jaymoskingdoms.client.films.FarmWakeFilmClient.register();
 		com.jaymoskingdoms.client.scenes.StorySceneClient.register();
@@ -130,6 +152,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		com.jaymoskingdoms.client.monsters.MimeRenderer.register();
 		com.jaymoskingdoms.client.monsters.MireMonstersClient.register();
 		com.jaymoskingdoms.client.monsters.CorpseEatersClient.register();
+		com.jaymoskingdoms.client.monsters.BurrowImpsClient.register();
+		com.jaymoskingdoms.client.monsters.FrostGiantsClient.register();
 		// (0.7.145) the Aether's Giants
 		com.jaymoskingdoms.client.remnants.GiantRenderer.register();
 		com.jaymoskingdoms.client.nightfall.NightfallClient.register();
@@ -166,6 +190,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		BioTailEngulf.register();
 		RubberStomachView.register();
 		HandshakeCinematic.register();
+		PrivateWordsClient.register();
+		GlimpseClient.register();
 		// a villager and a player talking: letterbox bars and a camera on whoever speaks
 		DialogueCinematic.register();
 		SpeechBubbles.register();
@@ -186,6 +212,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		LoreCodexClient.register();
 		// 0.7.55: the wardrobe (MCA's editor, clothes only) from the inventory
 		Wardrobe.register();
+		// hair that grows, the tailor's chair, and cut hair drawn from whatever texture the packs give (with MCA)
+		com.jaymoskingdoms.client.hair.HairClient.register();
 		// 0.5.52: the skill tree (K)
 		SkillScreen.register();
 		// 0.7.220: players' job titles (over their heads and in the tab list)
@@ -267,6 +295,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		PaceKey.register();
 		FrostPrisonKey.register();
 		SorcererJumpClient.register();
+		MageMantleClient.register();
 		LeanClient.register();
 		NightGiftsClient.register();
 		VampireBloodHud.register();
@@ -313,6 +342,11 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		VampireLooks.register();
 		StakeLayer.register();
 		TalkScreen.register();
+		AskHails.register();
+		TaleBookShot.register();
+		WakeShot.register();
+		ErrandShots.register();
+		TaleBeatsClient.register();
 		IllagerTalkScreen.register();
 		GameScreen.register();
 		RecallScreen.register();
@@ -380,6 +414,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		com.jaymoskingdoms.client.spirits.BarrageClient.register();
 		// villagers' heritage looks (MCA's and the folk)
 		VillagerLooks.register();
+		MutationLooks.register();
 		DarkEyes.register();
 		// the old dead's eyes that glow at night, and Tissou's Zombie Pack kept to the future
 		DeadEyes.register();
@@ -417,6 +452,9 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		com.jaymoskingdoms.client.disasters.LastBellClient.register();
 		// downpours, morning mist, sand winds, auroras and livelier fire
 		com.jaymoskingdoms.client.disasters.SkiesClient.register();
+		com.jaymoskingdoms.client.disasters.SnowfallClient.register();
+		com.jaymoskingdoms.client.disasters.SnowPowderClient.register();
+		com.jaymoskingdoms.client.disasters.SnowSoundsClient.register();
 		com.jaymoskingdoms.client.disasters.WindSigns.register();
 		com.jaymoskingdoms.client.disasters.WindFeel.register();
 		com.jaymoskingdoms.client.disasters.WindSounds.register();
@@ -427,6 +465,17 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		PatronKeys.register();
 		// the four art keys (Soul, Claw, Wild, Sun)
 		ArtKeysClient.register();
+		HeldThrowClient.register();
+		// the Hunter's five sign keys
+		HunterSignsClient.register();
+		// the Hunter's senses, adrenaline pips and swords' key (after the signs, whose key heading it shares)
+		HunterWaysClient.register();
+		// the Monk's Way of Force: the force bar, and the class key held for Hundred Fists
+		WayOfForceClient.register();
+		// the grave knight (RPG classes patch 6): a carved blade's path in its tooltip
+		GraveKnightClient.register();
+		// the Ranger's archer crossroads: the crafted arrows, the venom flask and the decoys
+		ArcherWaysClient.register();
 		com.jaymoskingdoms.client.nightforms.NightFormsClient.register();
 		// the Cleric's medallion board
 		MedallionClient.register();

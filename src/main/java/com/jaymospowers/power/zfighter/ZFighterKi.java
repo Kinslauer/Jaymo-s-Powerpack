@@ -1,10 +1,10 @@
 package com.jaymospowers.power.zfighter;
 
-import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.LockOn;
 import com.jaymospowers.core.Powers;
 import com.jaymospowers.core.Soundscape;
+import com.jaymospowers.core.fx.MagicFx;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -51,7 +51,8 @@ import net.minecraft.world.phys.Vec3;
 /**
  * The ki techniques:
  * <ul>
- * <li>G, Ki Blast: a fast bolt of ki from the palm. Cheap and quick; it hurts and knocks back, and fizzles on stone.</li>
+ * <li>G, Ki Blast: a fast bolt of ki from the palm. Cheap and quick; it bursts where it lands ({@link #arm}), hurting whoever
+ * stands near, and a Super's tears the ground, more the stronger his ki. Trained Ki Power throws it faster ({@link #spec}).</li>
  * <li>V tap, Ki Blast; V held {@link #BARRAGE_WINDUP} ticks, Ki Barrage: bolts from both palms in turn while it's held.</li>
  * <li>Sneak+V (hold), Ki Wave: cup your hands and gather it ({@link #WAVE_FULL} ticks to full), let go and it fires as a beam
  * whose head travels out (at the signature's speed, {@code ZFighterWaveBeam}) through everything in a line, ending in a
@@ -79,6 +80,22 @@ public final class ZFighterKi {
 	static final double BLAST_SPEED = 1.6;
 	static final int BLAST_LIFE = 40;
 	static final float BLAST_EXHAUSTION = 0.5F;
+	/**
+	 * Where a Ki Blast lands it bursts (Andy, 2026-12-01: "the ki blasts should explode on impact, and they start breaking
+	 * blocks when super, and more as power increases"): an explosion of this power out of form (shakes, breaks nothing),
+	 * from a Super {@link #BURST_SUPER} plus {@link #BURST_PER_POWER} for every point of Ki Power over 1, up to
+	 * {@link #BURST_MAX}, tearing the ground (if mob griefing allows). A barrage bolt bursts at {@link #BARRAGE_BURST} of that.
+	 */
+	static final float BURST_BASE = 1.0F, BURST_SUPER = 1.5F, BURST_PER_POWER = 1.0F, BURST_MAX = 4.0F;
+	/** The burst hurts everyone else within this reach (blocks, plus this much per point of burst) for this share of the blow, less further out. */
+	static final double SPLASH_REACH = 1.0, SPLASH_PER_BURST = 0.5;
+	static final float SPLASH_SHARE = 0.5F;
+	/**
+	 * Trained Ki Power (Andy: "the more ki you spec into the faster it should come out as well, to be like vegeta"), at the
+	 * stat's cap: the blast's cooldown this much shorter, bolts this much faster, the barrage's windup this much shorter, and
+	 * from {@link #RAPID_SPEC} of the cap on, a barrage bolt every tick.
+	 */
+	static final float SPEC_COOLDOWN = 0.6F, SPEC_SPEED = 0.6F, SPEC_WINDUP = 0.5F, RAPID_SPEC = 0.5F;
 
 	// ---- Ki Disc: a flat spinning blade of ki that cuts through every creature and block in its path ----
 	static final float DISC_KI = 12.0F;
@@ -194,6 +211,7 @@ public final class ZFighterKi {
 	static final double BARRAGE_ORB = 0.3;
 	/** ticks before V fires again after a barrage ends */
 	static final int BARRAGE_COOLDOWN = 20;
+	static final float BARRAGE_BURST = 0.5F;
 
 	private static final int BLAST_COLOR = 0xFFC85A;
 	private static final int WAVE_COLOR = 0x8FD3FF;
@@ -355,8 +373,11 @@ public final class ZFighterKi {
 		}
 		ZFighterHands.later(player, ZFighterHands.THROW_COCK, () -> {
 			Vec3 look = LockOn.aim(player);
-			BOLTS.add(new Bolt(level, player.getUUID(), ZFighterHands.palm(player, look, left), look.scale(BLAST_SPEED), damage, color, BOLT,
-				BLAST_LIFE));
+			Bolt bolt = new Bolt(level, player.getUUID(), ZFighterHands.palm(player, look, left), look.scale(BLAST_SPEED * speed(player)), damage,
+				color, BOLT, BLAST_LIFE);
+			arm(bolt, player, live, 1.0F);
+			BOLTS.add(bolt);
+			MagicFx.spectacle("B2", level, bolt.pos, "effekseer01/homing_laser01", 0.12F, 12); // B2
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.6F, 1.8F);
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BREEZE_SHOOT, SoundSource.PLAYERS, 0.7F, 1.5F);
 		});
@@ -365,6 +386,66 @@ public final class ZFighterKi {
 		}
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.4F, 2.0F);
 		return true;
+	}
+
+	/** How far into Ki Power he has trained, 0-1. */
+	static float spec(ServerPlayer player) {
+		return Mth.clamp(ZFighterTraining.of(player).stat(ZFighterTraining.KI_POWER) / (float)ZFighterTraining.STAT_CAP, 0.0F, 1.0F);
+	}
+
+	/** Ki Blast and barrage bolts fly this many times as fast for his trained Ki Power. */
+	static float speed(ServerPlayer player) {
+		return 1.0F + SPEC_SPEED * spec(player);
+	}
+
+	/** Ticks before G (or a tap of V) throws another Ki Blast. */
+	static int blastCooldown(ServerPlayer player) {
+		return Math.max(2, Math.round(BLAST_COOLDOWN * (1.0F - SPEC_COOLDOWN * spec(player))));
+	}
+
+	/** V held this long (ticks) starts the barrage; let go sooner, it's a tap. */
+	public static int barrageWindup(ServerPlayer player) {
+		return Math.round(BARRAGE_WINDUP * (1.0F - SPEC_WINDUP * spec(player)));
+	}
+
+	/** A barrage bolt every this many ticks. */
+	static int barrageEvery(ServerPlayer player) {
+		return spec(player) >= RAPID_SPEC ? 1 : BARRAGE_EVERY;
+	}
+
+	/** Makes {@code bolt} burst where it lands ({@link #BURST_BASE}), {@code scale} of a full Ki Blast's burst. */
+	static void arm(Bolt bolt, ServerPlayer player, ZFighterPower.Live live, float scale) {
+		boolean superOn = live.superOn();
+		float power = ZFighterPower.kiPower(player, live);
+		bolt.burst = scale * (superOn ? Mth.clamp(BURST_SUPER + BURST_PER_POWER * (power - 1.0F), BURST_SUPER, BURST_MAX) : BURST_BASE);
+		bolt.radius = SPLASH_REACH + SPLASH_PER_BURST * bolt.burst;
+		bolt.griefing = superOn;
+	}
+
+	/** An armed Ki Blast lands at {@code at} ({@code struck} took the blow itself): the burst, and the blast round it. */
+	private static void detonate(ServerPlayer owner, Bolt bolt, Vec3 at, LivingEntity struck) {
+		// Andy (2026-12-01): "it should just operate like an explosive": everyone its burst hurts is under a blast (BlastGore)
+		com.jaymospowers.core.BlastGore.asBlast(owner, at, bolt.burst, () -> burstAround(owner, bolt, at, struck));
+	}
+
+	private static void burstAround(ServerPlayer owner, Bolt bolt, Vec3 at, LivingEntity struck) {
+		ServerLevel level = bolt.level;
+		DamageSource source = source(owner);
+		for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(bolt.radius),
+			e -> e != owner && e != struck && e.isAlive() && !e.isSpectator() && !(e instanceof ArmorStand))) {
+			Vec3 away = near.getBoundingBox().getCenter().subtract(at);
+			double distance = away.length();
+			if (distance > bolt.radius) {
+				continue;
+			}
+			double falloff = 1.0 - 0.5 * distance / bolt.radius;
+			near.setInvulnerableTime(0);
+			near.hurtServer(level, source, (float)(bolt.damage * SPLASH_SHARE * falloff));
+			push(near, away, 0.5 * falloff, 0.2);
+		}
+		boolean griefing = bolt.griefing && PackRules.mayBreak(level, BlockPos.containing(at));
+		level.explode(owner, source, GROUND_ONLY, at.x, at.y, at.z, bolt.burst, false,
+			griefing ? Level.ExplosionInteraction.MOB : Level.ExplosionInteraction.NONE);
 	}
 
 	private static void tick(MinecraftServer server) {
@@ -390,7 +471,9 @@ public final class ZFighterKi {
 		if (now < live.barrageReady) {
 			return;
 		}
-		live.barrageFrom = now;
+		// straight out of a parry (the special cancel) the palms are already half gathered: the barrage comes in half the time,
+		// and a tap is still a Ki Blast
+		live.barrageFrom = now - Math.round(barrageWindup(player) * (1.0F - com.jaymospowers.combat.Tempo.specialCancel(player)));
 	}
 
 	/** V up: let go during the windup, it was a tap and one Ki Blast flies; let go mid-barrage, it ends. */
@@ -401,9 +484,9 @@ public final class ZFighterKi {
 		long now = player.level().getGameTime();
 		long held = now - live.barrageFrom;
 		live.barrageFrom = -1L;
-		if (held < BARRAGE_WINDUP) {
+		if (held < barrageWindup(player)) {
 			if (blast(player, live)) {
-				live.barrageReady = now + BLAST_COOLDOWN;
+				live.barrageReady = now + blastCooldown(player);
 			}
 		} else {
 			live.barrageReady = now + BARRAGE_COOLDOWN;
@@ -425,12 +508,14 @@ public final class ZFighterKi {
 		Vec3 look = LockOn.aim(player);
 		int color = formColor(live);
 		ParticleOptions dust = MagicFx.wisp(color == ZFighterPower.FORM_COLOR[0] ? BLAST_COLOR : color, 1.0F);
-		if (held < BARRAGE_WINDUP) {
+		int windup = barrageWindup(player);
+		int every = barrageEvery(player);
+		if (held < windup) {
 			if (held < 5) {
 				// too soon to tell a tap from a hold
 				return;
 			}
-			float wind = held / (float)BARRAGE_WINDUP;
+			float wind = held / (float)windup;
 			RandomSource random = level.getRandom();
 			for (boolean left : new boolean[] {false, true}) {
 				// an orb grows in each palm, a mote of ki drawn into one of them now and then
@@ -449,12 +534,12 @@ public final class ZFighterKi {
 			}
 			return;
 		}
-		long firing = held - BARRAGE_WINDUP;
+		long firing = held - windup;
 		// (0.19.60) the next ball is already forming in the other palm while this one flies
-		boolean next = (firing / BARRAGE_EVERY) % 2 == 0;
-		orb(level, -(player.getId() * 4 + (next ? 2 : 1)), palm(player, look, next), BARRAGE_ORB * (0.5 + 0.5 * (firing % BARRAGE_EVERY + 1)
-			/ BARRAGE_EVERY), color == ZFighterPower.FORM_COLOR[0] ? BLAST_COLOR : color);
-		if (firing % BARRAGE_EVERY != 0) {
+		boolean next = (firing / every) % 2 == 0;
+		orb(level, -(player.getId() * 4 + (next ? 2 : 1)), palm(player, look, next), BARRAGE_ORB * (0.5 + 0.5 * (firing % every + 1)
+			/ every), color == ZFighterPower.FORM_COLOR[0] ? BLAST_COLOR : color);
+		if (firing % every != 0) {
 			return;
 		}
 		if (!ZFighterPower.spend(player, live, BARRAGE_KI)) {
@@ -463,14 +548,16 @@ public final class ZFighterKi {
 			live.barrageReady = now + BARRAGE_COOLDOWN;
 			return;
 		}
-		boolean left = (firing / BARRAGE_EVERY) % 2 == 1;
+		boolean left = (firing / every) % 2 == 1;
 		RandomSource random = level.getRandom();
 		Vec3 aim = look.add((random.nextDouble() - 0.5) * BARRAGE_SPREAD * 2, (random.nextDouble() - 0.5) * BARRAGE_SPREAD * 2,
 			(random.nextDouble() - 0.5) * BARRAGE_SPREAD * 2).normalize();
-		Bolt bolt = new Bolt(level, player.getUUID(), palm(player, look, left), aim.scale(BARRAGE_SPEED),
+		Bolt bolt = new Bolt(level, player.getUUID(), palm(player, look, left), aim.scale(BARRAGE_SPEED * speed(player)),
 			BARRAGE_DAMAGE * ZFighterPower.kiPower(player, live), color, BOLT, BARRAGE_LIFE);
 		bolt.orbSize = BARRAGE_ORB;
+		arm(bolt, player, live, BARRAGE_BURST);
 		BOLTS.add(bolt);
+		MagicFx.spectacle("B2", level, bolt.pos, "effekseer01/homing_laser01", 0.12F, 8); // B2
 		// thrown forward with a thrust of that arm, the hands taking turns
 		ZFighterHands.thrust(player, left ? ZFighterHands.LEFT : ZFighterHands.RIGHT, ZFighterHands.JAB);
 		exhaust(player, BARRAGE_EXHAUSTION);
@@ -561,11 +648,20 @@ public final class ZFighterKi {
 				return false;
 			}
 			target.setInvulnerableTime(0);
-			target.hurtServer(level, source(owner), bolt.damage);
+			if (bolt.kind == BOLT && bolt.burst > 0.0F) {
+				// Andy (2026-12-01): a ki blast "should just operate like an explosive": the blow it lands is the heart of its
+				// blast, so the body it strikes may be blown apart or lose a limb as one at an explosion's centre is
+				com.jaymospowers.core.BlastGore.asBlast(owner, target.position(), bolt.burst, () -> target.hurtServer(level, source(owner), bolt.damage));
+			} else {
+				target.hurtServer(level, source(owner), bolt.damage);
+			}
 			com.jaymospowers.core.trials.PowerTrials.count(owner, "zfighter.blast_hit", 1);
 			com.jaymospowers.core.trials.PowerTrials.reach(owner, "zfighter.blast_far", (int)owner.distanceTo(target));
 			push(target, bolt.velocity, 0.6, 0.2);
 			pop(level, hit.getLocation(), dust);
+			if (bolt.kind == BOLT && bolt.burst > 0.0F) {
+				detonate(owner, bolt, hit.getLocation(), target);
+			}
 			return false;
 		}
 		if (block.getType() != HitResult.Type.MISS) {
@@ -581,6 +677,9 @@ public final class ZFighterKi {
 				burst(owner, bolt, block.getLocation());
 			} else {
 				pop(level, block.getLocation(), dust);
+				if (bolt.kind == BOLT && bolt.burst > 0.0F) {
+					detonate(owner, bolt, block.getLocation(), null);
+				}
 			}
 			return false;
 		}
@@ -789,6 +888,11 @@ public final class ZFighterKi {
 
 	/** A Ki Bomb or the Spirit Bomb lands: everything near is hurt (the Spirit Bomb hurts only foes and shoves the rest aside). */
 	private static void burst(ServerPlayer owner, Bolt bolt, Vec3 at) {
+		// (as a Ki Blast's: an explosive, so what it hurts is under a blast, BlastGore)
+		com.jaymospowers.core.BlastGore.asBlast(owner, at, bolt.burst, () -> bombBurst(owner, bolt, at));
+	}
+
+	private static void bombBurst(ServerPlayer owner, Bolt bolt, Vec3 at) {
 		ServerLevel level = bolt.level;
 		DamageSource source = source(owner);
 		boolean spirit = bolt.kind == SPIRIT;
@@ -855,7 +959,7 @@ public final class ZFighterKi {
 				level.sendParticles(MagicFx.LIGHT, true, false, from.x, from.y, from.z, 0, dir.x, dir.y, dir.z, Math.min(1.2, speed * 0.06));
 			}
 		}
-		MagicFx.blast(level, at.x, at.y, at.z, MagicFx.FLASH_RADIUS, NOVA_PALE);
+		MagicFx.spectacle("B4", level, at, "nextsoft01/magicmeteo", (float)Math.min(2.0, size * 0.18), NOVA_PALE, 38, MagicFx.BLAST, Vec3.ZERO, MagicFx.FLASH_RADIUS); // B4
 		Vec3[] headings = new Vec3[NOVA_CRACKS];
 		Vec3[] tips = new Vec3[NOVA_CRACKS];
 		for (int i = 0; i < NOVA_CRACKS; i++) {
@@ -1003,6 +1107,7 @@ public final class ZFighterKi {
 		}
 		ZFighterHands.thrust(player, ZFighterHands.hand(player, true), ZFighterHands.JAB);
 		exhaust(player, BLAST_EXHAUSTION * 2.0F);
+		MagicFx.spectacle("B2", level, palm(player, look), "effekseer01/homing_laser01", 0.2F, 16); // B2
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.7F, 1.4F);
 		return true;
 	}
@@ -1059,7 +1164,9 @@ public final class ZFighterKi {
 			ZFighterPower.spend(player, live, min);
 			return;
 		}
-		live.waveFrom = player.level().getGameTime();
+		// straight out of a parry (the special cancel) the gather starts half done: every charged technique, the wave and the bomb
+		int full = ZFighterArts.charged(type) ? ZFighterArts.full(type, WAVE_FULL) : type == ZFighterTraining.KI_BOMB ? WAVE_FULL : signature(live).full();
+		live.waveFrom = player.level().getGameTime() - Math.round(full * (1.0F - com.jaymospowers.combat.Tempo.specialCancel(player)));
 		ZFighterWaveBeam.setStage(player, ZFighterWaveBeam.STAGE_GATHER);
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1.0F, 1.8F);
 	}

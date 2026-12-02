@@ -171,6 +171,40 @@ public final class WoundMarks {
 		}
 	}
 
+	/** A mark saved with a corpse ({@link #CORPSE_MARKS}). */
+	static final com.mojang.serialization.Codec<Mark> CODEC = com.mojang.serialization.codecs.RecordCodecBuilder.create(i -> i.group(
+		com.mojang.serialization.Codec.LONG.fieldOf("shape").forGetter(Mark::shape),
+		com.mojang.serialization.Codec.LONG.fieldOf("laid").forGetter(Mark::laid)).apply(i, Mark::new));
+
+	/**
+	 * The marks a body died with, kept by its corpse (Jaymo's Kitchen's, handed over in {@code Bloodied.toCorpse}): the dead
+	 * don't heal, so each is held as it was when it died ({@link #toCorpse}: its {@code laid} is ticks before the death, a
+	 * number at or below 0, so its age at game time 0 is its age at death). Saved with the corpse and synced, so the blood
+	 * on it still runs from where it was cut ({@code WoundBlood}).
+	 */
+	public static final AttachmentType<List<Mark>> CORPSE_MARKS = AttachmentRegistry.create(JaymosPowers.id("corpse_wound_marks"),
+		builder -> builder.persistent(CODEC.listOf()).syncWith(Mark.STREAM_CODEC.apply(ByteBufCodecs.list()), AttachmentSyncPredicate.all()));
+
+	/** {@code dead}'s marks go with its new body {@code corpse}, held as they were at the death (see {@link #CORPSE_MARKS}). */
+	public static void toCorpse(Entity dead, Entity corpse) {
+		List<Mark> marks = marks(dead);
+		if (marks.isEmpty()) {
+			return;
+		}
+		long now = dead.level().getGameTime();
+		List<Mark> held = new ArrayList<>(marks.size());
+		for (Mark mark : marks) {
+			held.add(mark.laidAt(Math.min(0L, mark.laid() - now)));
+		}
+		corpse.setAttached(CORPSE_MARKS, List.copyOf(held));
+	}
+
+	/** The marks a corpse (or anything) died with, as {@link #CORPSE_MARKS} holds them; empty if none. */
+	public static List<Mark> corpseMarks(Entity corpse) {
+		List<Mark> marks = corpse.getAttached(CORPSE_MARKS);
+		return marks == null ? List.of() : marks;
+	}
+
 	/** On every marked body, synced to everyone near it. Not saved: marks are gone after a restart, as blood coats are. */
 	public static final AttachmentType<List<Mark>> MARKS = AttachmentRegistry.create(JaymosPowers.id("wound_marks"),
 		builder -> builder.syncWith(Mark.STREAM_CODEC.apply(ByteBufCodecs.list()), AttachmentSyncPredicate.all()));

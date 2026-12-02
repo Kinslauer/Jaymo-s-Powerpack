@@ -27,7 +27,7 @@ import org.jspecify.annotations.Nullable;
  * two blocks deep a block at a time, lays the body in it, and fills the dirt back in a block at a time under a mound
  * ({@link Graves}); the Kitchen's {@code Burial} keeps the body whole under it, so digging the mound out brings it up.
  * It fits "The nights at the grave": a buried villager's ghost keeps its three nights over the mound. Never a dead
- * player's body (their own are for the rite, {@link Mourning}) and nothing hostile (guards burn those, {@link Undertakers}).
+ * player's body (their own are for the rite, {@link Mourning}) and nothing hostile (guards bury those in a pit, {@link Undertakers}).
  */
 public final class Gravediggers {
 	/** How far a villager looks for a body; how far from the body the hole may be dug; how close it must come to the work. */

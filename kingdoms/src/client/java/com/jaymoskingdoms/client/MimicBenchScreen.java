@@ -92,6 +92,24 @@ final class MimicBenchScreen extends Screen {
 				addRenderableWidget(build);
 			}
 		}
+		if (shop() && this.data.canister()) {
+			// his containment canister, beside Done
+			FlatButton canister = FlatButton.builder(Component.translatable("gui.jaymoskingdoms.mimic.canister"),
+				b -> ClientPlayNetworking.send(new MimicBench.Act(MimicBench.BUY_CANISTER, "", this.data.npc())))
+				.bounds(x + (W - 80) / 2 - 4 - BUTTON_W - 30, top() + H - 22, BUTTON_W + 30, 16).build();
+			canister.active = this.data.canBuyCanister();
+			canister.setTooltip(Ui.tipOf(Component.translatable("gui.jaymoskingdoms.mimic.canister.tip", this.data.canisterPrice())));
+			addRenderableWidget(canister);
+		}
+		if (shop() && this.data.smoke()) {
+			// (Black Panther k6) his smoke bombs, on Done's other side
+			FlatButton smoke = FlatButton.builder(Component.translatable("gui.jaymoskingdoms.mimic.smoke"),
+				b -> ClientPlayNetworking.send(new MimicBench.Act(MimicBench.BUY_SMOKE, "", this.data.npc())))
+				.bounds(x + (W - 80) / 2 + 80 + 4, top() + H - 22, BUTTON_W + 30, 16).build();
+			smoke.active = this.data.canBuySmoke();
+			smoke.setTooltip(Ui.tipOf(Component.translatable("gui.jaymoskingdoms.mimic.smoke.tip", MimicBench.SMOKE_COUNT, this.data.smokePrice())));
+			addRenderableWidget(smoke);
+		}
 		addRenderableWidget(FlatButton.builder(Component.translatable("gui.done"), b -> onClose())
 			.bounds(x + (W - 80) / 2, top() + H - 22, 80, 16).build());
 	}

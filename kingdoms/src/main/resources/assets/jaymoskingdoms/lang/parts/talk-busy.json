@@ -1,6 +1,8 @@
 {
   "talk_busy.jaymoskingdoms.fight.0": "Not now, %s!",
   "talk_busy.jaymoskingdoms.fight.1": "No time for talk!",
+  "talk_busy.jaymoskingdoms.danger.0": "Run, %s! Don't stand there talking!",
+  "talk_busy.jaymoskingdoms.danger.1": "Not now! Get clear!",
   "talk_busy.jaymoskingdoms.talk.0": "One moment, %s. I'm speaking with someone.",
   "talk_busy.jaymoskingdoms.talk.1": "Wait your turn, %s.",
   "talk_busy.jaymoskingdoms.tend.0": "Not now, %s. Someone's hurt.",
@@ -13,6 +15,8 @@
   "talk_busy.jaymoskingdoms.loot.1": "Busy. Go away.",
   "talk_busy.jaymoskingdoms.snap.fight.0": "I'm fighting for my life here, %s, and you want a chat? Leave me be!",
   "talk_busy.jaymoskingdoms.snap.fight.1": "Can't you see the blade in front of me? Stop pulling at me, %s!",
+  "talk_busy.jaymoskingdoms.snap.danger.0": "There are monsters in the street and you want a word, %s? Save yourself!",
+  "talk_busy.jaymoskingdoms.snap.danger.1": "I've my own skin to save, %s. Ask me when it's over!",
   "talk_busy.jaymoskingdoms.snap.talk.0": "I'm ignoring you because I'm already talking to someone, %s. It's rude to keep cutting in.",
   "talk_busy.jaymoskingdoms.snap.talk.1": "You heard me the first time, %s. Wait until we're done.",
   "talk_busy.jaymoskingdoms.snap.tend.0": "Someone could die while you pester me, %s! Help or step back.",

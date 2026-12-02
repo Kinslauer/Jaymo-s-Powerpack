@@ -56,8 +56,8 @@ import org.jspecify.annotations.Nullable;
  */
 public class GraveGnawer extends Monster implements GeoEntity {
 	// ---- tuning ----
-	static final double HEALTH = 18.0, SPEED = 0.3, DAMAGE = 4.0, ARMOR = 2.0, FOLLOW = 32.0;
-	static final double LEADER_HEALTH = 36.0, LEADER_DAMAGE = 6.0, LEADER_ARMOR = 5.0;
+	static final double HEALTH = 10.0, SPEED = 0.3, DAMAGE = 2.5, ARMOR = 0.0, FOLLOW = 32.0;
+	static final double LEADER_HEALTH = 20.0, LEADER_DAMAGE = 4.0, LEADER_ARMOR = 2.0;
 	/** Its leap: how high it throws itself (vanilla's leap, from up to its reach). */
 	static final float LEAP_RISE = 0.4F;
 	/** Hurt, it calls the pack within this far onto whoever hurt it; without a fight, it keeps within this far of its leader. */

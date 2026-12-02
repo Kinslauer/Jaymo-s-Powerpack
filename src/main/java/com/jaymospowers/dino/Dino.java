@@ -16,6 +16,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.SpawnPlacements;
@@ -60,7 +61,7 @@ public final class Dino {
 		new Home("lakeside_desert", Species.GALLIMIMUS, 3), new Home("lakeside_desert", Species.DODO, 3));
 
 	/**
-	 * Alex's Caves' Primordial Caves, under the far land (Andy, 2026-11-24: "the same dinos in the prehistoric cave should
+	 * Alex's Caves' Primordial Caves, under the Verdant World (Kingdoms' PrimordialVerdant; Andy, 2026-11-24: "the same dinos in the prehistoric cave should
 	 * spawn on verdant and vice versa"; Lore.md, "The old fighters under the ferns"). Ours live there too ({@link #IN_THE_CAVES}),
 	 * and Alex's beasts walk the Verdant World ({@link #FROM_THE_CAVES}). Nothing here needs Alex's to load.
 	 */
@@ -85,7 +86,14 @@ public final class Dino {
 		new Visitor("stone_garden", "subterranodon", 3, 2, 4), new Visitor("wind_valley", "subterranodon", 2, 2, 4));
 
 	/** Chance a freshly generated chunk of a dinosaur country grows another herd (vanilla's default is 0.1). */
-	private static final float CHUNK_HERD_CHANCE = 0.25F;
+	private static final float CHUNK_HERD_CHANCE = 0.5F;
+
+	/**
+	 * Farm animals other mods add to every biome, kept off the Verdant World so its beasts are the dinosaurs (Andy,
+	 * 2026-12-01: there were "no dinos" on Verdant; its biomes name no creatures, so pigs, sheep, cows and chickens took
+	 * most of the spawns).
+	 */
+	private static final List<EntityType<?>> FARM_ANIMALS = List.of(EntityTypes.PIG, EntityTypes.SHEEP, EntityTypes.COW, EntityTypes.CHICKEN);
 
 	private Dino() {
 	}
@@ -113,9 +121,12 @@ public final class Dino {
 			BiomeModifications.addSpawn(BiomeSelectors.includeByKey(biome), MobCategory.CREATURE, DinoEntities.dinosaur(h.species), h.weight,
 				h.species.packMin(), h.species.packMax());
 		}
-		// the Verdant biomes name no creatures of their own, so chunks make a herd about one time in four (vanilla: one in ten)
+		// the Verdant biomes name no creatures of their own, so chunks make a herd about one time in two (vanilla: one in ten)
 		BiomeModifications.create(id("dinosaur_herds")).add(ModificationPhase.ADDITIONS, BiomeSelectors.includeByKey(lands),
 			context -> context.getMobSpawnSettings().setCreatureGenerationProbability(CHUNK_HERD_CHANCE));
+		// last of all, after every mod has added its own: no farm animals there
+		BiomeModifications.create(id("no_farm_animals")).add(ModificationPhase.POST_PROCESSING, BiomeSelectors.includeByKey(lands),
+			context -> FARM_ANIMALS.forEach(context.getMobSpawnSettings()::removeSpawnsOfEntityType));
 		// both ways between the Verdant World and the Primordial Caves; types are looked up when biomes are built, by
 		// then every mod's are registered
 		BiomeModifications.create(id("primordial_herds")).add(ModificationPhase.ADDITIONS, BiomeSelectors.includeByKey(PRIMORDIAL_CAVES), context -> {

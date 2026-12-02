@@ -77,6 +77,9 @@ public final class RagdollPose {
 	/** (0.5.47) A chain body's line from the head's tip to the tail's tip (x, y, z each, drawn-relative); null if not one. */
 	private float[] chain;
 	private float looseTime, looseScale = 1.0F;
+	/** Each limb's way as the physics has it (see {@link #limbDirection}), and how far it's drawn on its side ({@link #lying}). */
+	private float[] dirs = new float[0];
+	private float lying;
 	private boolean looseGrounded;
 
 	private RagdollPose(Matrix4f body, Limb[] limbs, float[] angles, RagdollRig.Shape shape, float curl) {
@@ -112,6 +115,15 @@ public final class RagdollPose {
 	 */
 	public static RagdollPose of(RagdollRig rig, double[] points, double ox, double oy, double oz, float side, int sideUp,
 		boolean onBack, boolean bird) {
+		return of(rig, points, ox, oy, oz, side, sideUp, onBack, bird, 0.0F);
+	}
+
+	/**
+	 * As above; {@code spin}: (Andy 2026-12-01) a body drawn on its side being rolled over from the body menu, turned this
+	 * far (radians) about the way it lies from lying with {@code sideUp} up (ClientRagdolls.Track#spin).
+	 */
+	public static RagdollPose of(RagdollRig rig, double[] points, double ox, double oy, double oz, float side, int sideUp,
+		boolean onBack, boolean bird, float spin) {
 		int n = rig.count;
 		float[] x = new float[n], y = new float[n], z = new float[n];
 		for (int i = 0; i < n; i++) {
@@ -146,6 +158,10 @@ public final class RagdollPose {
 			// lies flat and forward (out of the belly) points at the sky
 			float[] lying = onBack ? new float[] {lz, 0, -lx, lx, 0, lz, 0, 1, 0}
 				: new float[] {0, up, 0, lx, 0, lz, -lz * up, 0, lx * up};
+			if (spin != 0.0F && !onBack) {
+				// rolled over: each of its axes turned about the way it lies (its head's), its back to the ground halfway
+				spin(lying, lx, lz, spin);
+			}
 			r = blend(r, rotation(lying, rest), side);
 		}
 		// the torso's middle now and standing
@@ -191,6 +207,7 @@ public final class RagdollPose {
 			case BOX, CHAIN -> NONE;
 		};
 		float[] angles = new float[limbs.length * 3];
+		float[] dirs = new float[limbs.length * 3];
 		float[] out = new float[3];
 		for (int l = 0; l < limbs.length; l++) {
 			Limb limb = limbs[l];
@@ -199,12 +216,20 @@ public final class RagdollPose {
 			float rx = physical[0] * ux + physical[3] * uy + physical[6] * uz;
 			float ry = physical[1] * ux + physical[4] * uy + physical[7] * uz;
 			float rz = physical[2] * ux + physical[5] * uy + physical[8] * uz;
+			float rl = (float) Math.sqrt(rx * rx + ry * ry + rz * rz);
+			if (rl > 1.0E-6F) {
+				dirs[l * 3] = rx / rl;
+				dirs[l * 3 + 1] = ry / rl;
+				dirs[l * 3 + 2] = rz / rl;
+			}
 			eulerTo(limb.restX, limb.restY, limb.restZ, rx, -ry, -rz, out);
 			for (int k = 0; k < 3; k++) {
 				angles[l * 3 + k] = onSide && !onBack ? out[k] + (QUADRUPED_SIDE[l * 3 + k] - out[k]) * side : out[k];
 			}
 		}
 		RagdollPose pose = new RagdollPose(body, onBack ? NONE : limbs, angles, rig.shape, onBack ? side : 0.0F);
+		pose.dirs = onBack ? new float[0] : dirs;
+		pose.lying = onSide && !onBack ? side : 0.0F;
 		if (rig.chain() && !onBack) {
 			// (0.5.47) the snout, the back of the head, then every joint back to the tail's tip
 			int joints = n - RagdollRig.CHAIN_FIRST;
@@ -236,6 +261,44 @@ public final class RagdollPose {
 		this.looseGrounded = grounded;
 		this.looseScale = scale;
 		return this;
+	}
+
+	/** Turns each row of {@code rows} (a frame's axes) by {@code angle} about the level direction {@code (lx, 0, lz)}. */
+	private static void spin(float[] rows, float lx, float lz, float angle) {
+		float s = (float) Math.sin(angle), c = (float) Math.cos(angle);
+		for (int row = 0; row < 3; row++) {
+			float vx = rows[row * 3], vy = rows[row * 3 + 1], vz = rows[row * 3 + 2];
+			// Rodrigues: v cos + (a x v) sin + a (a . v)(1 - cos), a = (lx, 0, lz)
+			float dot = lx * vx + lz * vz;
+			float kx = -lz * vy, ky = lz * vx - lx * vz, kz = lx * vy;
+			rows[row * 3] = vx * c + kx * s + lx * dot * (1.0F - c);
+			rows[row * 3 + 1] = vy * c + ky * s;
+			rows[row * 3 + 2] = vz * c + kz * s + lz * dot * (1.0F - c);
+		}
+	}
+
+	/** The limbs {@link #limbDirection} knows, in {@link RagdollRig.Shape#QUADRUPED}'s order: its head, then its legs. */
+	public static final int HEAD = 0, RIGHT_FRONT = 1, LEFT_FRONT = 2, RIGHT_HIND = 3, LEFT_HIND = 4;
+
+	/**
+	 * (Andy 2026-12-01: "the dinos have across the board right now, of no ragdoll") Which way limb {@code limb} points as
+	 * the physics has it (a unit vector into {@code out}), in the standing body's own space: y up, +z toward the head, its
+	 * right toward -x. For a model that isn't the game's (Jaymo's Powers' dinosaurs) to pose its own bones by. False if
+	 * the body has no such limb.
+	 */
+	public boolean limbDirection(int limb, float[] out) {
+		if (limb < 0 || limb * 3 + 2 >= dirs.length) {
+			return false;
+		}
+		out[0] = dirs[limb * 3];
+		out[1] = dirs[limb * 3 + 1];
+		out[2] = dirs[limb * 3 + 2];
+		return out[0] != 0.0F || out[1] != 0.0F || out[2] != 0.0F;
+	}
+
+	/** How far it's drawn lying still on its side (0 as the physics has it, 1 settled on its side), as its limbs should lie. */
+	public float lying() {
+		return lying;
 	}
 
 	/** R = now^T * rest (frames as rows): rest-world vectors to world vectors. Rows of a 3x3 matrix. */
@@ -332,20 +395,46 @@ public final class RagdollPose {
 	private static final String[][] GEO_BONES = {{"head", "Head"}, {"right_arm", "rightArm", "RightArm"}, {"left_arm", "leftArm", "LeftArm"},
 		{"right_leg", "rightLeg", "RightLeg"}, {"left_leg", "leftLeg", "LeftLeg"}};
 
+	/** The names a four-legged GeckoLib body's bones go by, in {@link #QUADRUPED}'s order (a bone-burrower's front legs are its arms). */
+	private static final String[][] GEO_QUADRUPED_BONES = {{"head", "Head"}, {"right_front_leg", "right_arm", "rightArm", "RightArm"},
+		{"left_front_leg", "left_arm", "leftArm", "LeftArm"}, {"right_hind_leg", "right_leg", "rightLeg", "RightLeg"},
+		{"left_hind_leg", "left_leg", "leftLeg", "LeftLeg"}};
+
 	/**
-	 * A GeckoLib body's limbs follow the physics too, if it's built like a person and has bones by these names (they turn
-	 * the other way about x and y from the game's parts). Its animation goes no further.
+	 * A GeckoLib body's limbs follow the physics too, if it's built like a person (or on four legs) and has bones by these
+	 * names (they turn the other way about x and y from the game's parts). Its animation goes no further.
+	 * <p>
+	 * Andy (2026-12-02, a grave-gnawer's clip): "Grave gnawers dont ragdoll correctly". GeckoLib adds what we set to the
+	 * turn a bone is modelled with, and a hunched body (a gnawer is bent double: hips, chest and neck each tipped forward,
+	 * arms swung out ahead) kept that hunch on the ground: chest and head sat up off it, arms reared into the air. So the
+	 * limbs are set outright, the hunch is taken out of everything they hang from, and the straightened body is laid with
+	 * its spine where the ragdoll's runs.
 	 */
 	public static void geo(com.geckolib.renderer.base.RenderPassInfo<?> info) {
 		RagdollPose pose = (Object) info.renderState() instanceof EntityRenderState state ? state.getData(KEY) : null;
-		if (pose == null || pose.shape != RagdollRig.Shape.HUMANOID) {
+		if (pose == null || pose.limbs.length == 0
+			|| pose.shape != RagdollRig.Shape.HUMANOID && pose.shape != RagdollRig.Shape.QUADRUPED) {
 			return;
 		}
+		String[][] names = pose.shape == RagdollRig.Shape.HUMANOID ? GEO_BONES : GEO_QUADRUPED_BONES;
 		info.addBoneUpdater((pass, bones) -> {
-			for (int l = 0; l < pose.limbs.length && l < GEO_BONES.length; l++) {
-				float x = -pose.angles[l * 3], y = -pose.angles[l * 3 + 1], z = pose.angles[l * 3 + 2];
-				for (String name : GEO_BONES[l]) {
-					bones.ifPresent(name, bone -> bone.setRotation(x, y, z).setTranslation(0.0F, 0.0F, 0.0F));
+			com.geckolib.animation.state.BoneSnapshot[] found = new com.geckolib.animation.state.BoneSnapshot[names.length];
+			for (int l = 0; l < found.length; l++) {
+				for (String name : names[l]) {
+					found[l] = bones.get(name).orElse(null);
+					if (found[l] != null) {
+						break;
+					}
+				}
+			}
+			if (pose.shape == RagdollRig.Shape.QUADRUPED && (found[1] == null || found[2] == null || found[3] == null || found[4] == null)) {
+				// not four legs by these names: a modded beast lies as it stood, as before
+				return;
+			}
+			GeoStraighten.spine(bones, found, pose.shape == RagdollRig.Shape.HUMANOID);
+			for (int l = 0; l < pose.limbs.length && l < found.length; l++) {
+				if (found[l] != null) {
+					GeoStraighten.set(found[l], -pose.angles[l * 3], -pose.angles[l * 3 + 1], pose.angles[l * 3 + 2]);
 				}
 			}
 		});

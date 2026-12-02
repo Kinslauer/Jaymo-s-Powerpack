@@ -47,6 +47,8 @@ public final class WebPowerClient implements PowerClient {
 
 	/** Called once from {@link com.jaymospowers.client.JaymosPowersClient}: renderers, client packets, the PowerClient. */
 	public static void init() {
+		// (Black Panther port, row B7) the Black Reef's drakes
+		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.jaymospowers.power.web.ReefWorld.DRAKE, ReefDrakeRenderer::new);
 		WebCutClient.register();
 		WebFistsClient.register();
 		WebBruteClient.register();
@@ -70,8 +72,9 @@ public final class WebPowerClient implements PowerClient {
 				return true;
 			}
 			if (com.jaymospowers.power.web.WebHeldGrab.holding(player) || com.jaymospowers.power.web.WebLatch.latched(player)) {
-				// something held up in the left hand: the click mauls it (or throws a friend carried over the shoulders); latched on a mount's back: it bites
-				if (clicks > 0) {
+				// something held up in the left hand: the click mauls it; latched on a mount's back: it bites (a friend
+				// over the shoulders is thrown with right click instead, and left click does nothing)
+				if (clicks > 0 && !com.jaymospowers.power.web.WebHeldGrab.carrying(player)) {
 					ClientPlayNetworking.send(new WebNet.HeldAttack());
 				}
 				return true;
@@ -172,6 +175,22 @@ public final class WebPowerClient implements PowerClient {
 				ClientPlayNetworking.send(new com.jaymospowers.power.web.WebCounter.Strike());
 			}
 		});
+		// a friend over the shoulders: right click throws them (the server's HeldAttack throws a carried friend)
+		ClientTickEvents.START_CLIENT_TICK.register(minecraft -> {
+			LocalPlayer player = minecraft.player;
+			if (player == null || minecraft.gui.screen() != null || WebSymbioteClient.inputLocked()
+				|| !com.jaymospowers.power.web.WebHeldGrab.carrying(player)) {
+				return;
+			}
+			boolean pressed = false;
+			while (minecraft.options.keyUse.consumeClick()) {
+				pressed = true;
+			}
+			minecraft.options.keyUse.setDown(false);
+			if (pressed) {
+				ClientPlayNetworking.send(new WebNet.HeldAttack());
+			}
+		});
 		// a tendril holding a corpse: plain right click takes it into your arms
 		ClientTickEvents.START_CLIENT_TICK.register(minecraft -> {
 			LocalPlayer player = minecraft.player;
@@ -195,7 +214,9 @@ public final class WebPowerClient implements PowerClient {
 		});
 		ClientTickEvents.START_CLIENT_TICK.register(minecraft -> {
 			LocalPlayer player = minecraft.player;
-			if (player == null || minecraft.gui.screen() != null || WebSymbioteClient.inputLocked() || !holdsChunk(player, WebNet.OFF)) {
+			// (the Octo Core's arms: right click is the throw's, RigOctoClient.throwKey)
+			if (player == null || minecraft.gui.screen() != null || WebSymbioteClient.inputLocked() || !holdsChunk(player, WebNet.OFF)
+				|| com.jaymospowers.power.web.WebTendrils.machine(player)) {
 				return;
 			}
 			boolean pressed = false;
@@ -295,6 +316,8 @@ public final class WebPowerClient implements PowerClient {
 	/** Game time the local player started charging a Web Shot (-1 when not), and when the last shot went off. */
 	private long shotChargeStart = -1;
 	private long shotFiredAt;
+	/** The V held now is organic web's Web Dressing (Sneak + V), whose bar fills over its own time. */
+	private boolean dressing;
 
 	@Override
 	public void onKey(LocalPlayer player, PowerKey key, boolean down) {
@@ -304,13 +327,30 @@ public final class WebPowerClient implements PowerClient {
 		if (key == PowerKey.ABILITY_3) {
 			long now = player.level().getGameTime();
 			if (down) {
-				// (no shooter web, no charge: the server clicks dry and says why)
-				shotChargeStart = WebPower.shotLoaded(player) ? now : -1;
+				dressing = false;
+				shotChargeStart = -1;
+				if (player.isShiftKeyDown()) {
+					// Sneak + V: the V wheel, to load a move on V
+					WebWheelScreen.open(player);
+					return;
+				}
+				int move = com.jaymospowers.power.web.WebWheel.current(player);
+				if (com.jaymospowers.power.web.WebWheel.charged(move)) {
+					// out of a parry the server starts the charge half way (the special cancel): the bar does too
+					shotChargeStart = now - com.jaymospowers.combat.Tempo.skipped(player, WebPower.SHOT_CHARGE_TICKS);
+				} else if (move == com.jaymospowers.power.web.WebWheel.DRESS) {
+					dressing = true;
+					shotChargeStart = now;
+				} else if (move >= 0 && move != com.jaymospowers.power.web.WebWheel.WEBLINE) {
+					// a quick one (snatch, pellets, bomb): no bar, but the chip's cooldown counts from it
+					shotChargeStart = Long.MAX_VALUE;
+				}
 			} else {
-				if (shotChargeStart >= 0) {
+				if (shotChargeStart >= 0 && !dressing) {
 					shotFiredAt = now;
 				}
 				shotChargeStart = -1;
+				dressing = false;
 			}
 			return;
 		}
@@ -497,7 +537,7 @@ public final class WebPowerClient implements PowerClient {
 			&& player.level().getEntity(grips.get(hand)) instanceof com.jaymospowers.core.BlockCluster;
 	}
 
-	static boolean holdsCorpse(LocalPlayer player, int hand) {
+	public static boolean holdsCorpse(LocalPlayer player, int hand) {
 		com.jaymospowers.power.web.WebTendrils.Grips grips = player.getAttached(com.jaymospowers.power.web.WebTendrils.GRIPS);
 		return grips != null && grips.get(hand) >= 0 && player.level().getEntity(grips.get(hand)) instanceof net.minecraft.world.entity.Entity held
 			&& com.jaymospowers.power.gravity.GravityPower.isCorpse(held);
@@ -662,15 +702,12 @@ public final class WebPowerClient implements PowerClient {
 			Long ready = player.getAttached(com.jaymospowers.power.web.WebAscension.STRIKE_READY);
 			strikeChip(graphics, font, x + (CHIP + CHIP_GAP) * 4, y, ready == null ? 0L : ready - now);
 		}
-		chip(graphics, font, x + CHIP + CHIP_GAP, y, PowerKey.ABILITY_3, Items.COBWEB, cooldowns.shot() - now, (int)Math.max(1L, cooldowns.shot() - shotFiredAt));
-		if (JaymosPowersClient.isUnlocked(PowerKey.ABILITY_3) && !WebPower.shotLoaded(player)) {
-			// on organic web (no shooters, or dry) V does nothing: the chip's icon is shaded out
-			int bx = x + CHIP + CHIP_GAP;
-			graphics.fill(bx + 2, y + 2, bx + 18, y + 18, 0xC0000000);
-		}
-		if (shotChargeStart >= 0 && now >= cooldowns.shot()) {
-			// charging: a bar fills under the chip, flashing when full
-			float charge = Math.min(1.0F, (now - shotChargeStart) / (float)WebPower.SHOT_CHARGE_TICKS);
+		// V: the move loaded from the V wheel (Sneak + V) shows on its chip
+		chip(graphics, font, x + CHIP + CHIP_GAP, y, PowerKey.ABILITY_3, WebWheelScreen.icon(com.jaymospowers.power.web.WebWheel.current(player)),
+			cooldowns.shot() - now, (int)Math.max(1L, cooldowns.shot() - shotFiredAt));
+		if (shotChargeStart >= 0 && shotChargeStart != Long.MAX_VALUE && (dressing || now >= cooldowns.shot())) {
+			// charging (or packing a Web Dressing on organic web): a bar fills under the chip, flashing when full
+			float charge = Math.min(1.0F, (now - shotChargeStart) / (float)(dressing ? com.jaymospowers.power.web.WebOrganic.DRESS_TICKS : WebPower.SHOT_CHARGE_TICKS));
 			int bx = x + CHIP + CHIP_GAP;
 			int barColor = charge >= 1.0F && (now / 3) % 2 == 0 ? 0xFFFFFFFF : 0xFF000000 | CHIP_COLOR;
 			graphics.fill(bx + 1, y + CHIP - 3, bx + 1 + Math.round((CHIP - 2) * charge), y + CHIP - 1, barColor);

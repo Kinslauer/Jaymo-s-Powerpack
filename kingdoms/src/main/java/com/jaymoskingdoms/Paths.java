@@ -525,11 +525,13 @@ public final class Paths {
 
 	/** An evoker's staff and focus hit harder. */
 	static float spellPower(Player player) {
-		return 1.0F + EVOCATION * strength(player, PlayerClass.MAGE, "evocation");
+		// (Blood Awakening) an awakened Kitsune's spells hit harder, whatever their class
+		return (1.0F + EVOCATION * strength(player, PlayerClass.MAGE, "evocation")) * HeritageKits.kitsuneSorcery(player);
 	}
 
 	static float manaFactor(Player player) {
-		return 1.0F - DIVINATION_MANA * strength(player, PlayerClass.MAGE, "divination");
+		// (Blood Awakening) and cost an awakened Kitsune less mana
+		return (1.0F - DIVINATION_MANA * strength(player, PlayerClass.MAGE, "divination")) * HeritageKits.kitsuneMana(player);
 	}
 
 	static float lockWidth(Player player) {

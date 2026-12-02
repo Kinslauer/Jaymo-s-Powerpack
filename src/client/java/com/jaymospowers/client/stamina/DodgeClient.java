@@ -30,6 +30,8 @@ import org.jspecify.annotations.Nullable;
  */
 public final class DodgeClient {
 	private static @Nullable KeyMapping dodgeKey;
+	/** Quick feet's run of dashes ({@link Dodge#nextGap}). */
+	private static final java.util.ArrayDeque<Long> RUN = new java.util.ArrayDeque<>();
 	/** Ticks until the next dodge (the server's {@link Dodge#COOLDOWN}, kept here too so the hop isn't spent twice). */
 	private static int cooldown;
 	/** (0.15.67) Ticks left in which a dodge pressed in the air still rolls you as you land ({@link LandingRoll}; everyone's since Motion patch 0). */
@@ -48,6 +50,8 @@ public final class DodgeClient {
 	static float wayX, wayZ;
 	/** Client game time our own last dodge was over: the server's copy of it, a little behind ours, isn't drawn after. */
 	static long ended = Long.MIN_VALUE;
+	/** The roll under way is a vampire's cloud of bats (Kingdoms' {@code BatCloud}), as the server will have it. */
+	static boolean cloud;
 	/** Rolled since we were last upright; the key's still held from this dodge's press; a press is waiting for the cooldown. */
 	private static boolean rolled, holding, buffered;
 	/** Client game time our own last backward dash started (MIN_VALUE: none); Jump was down last tick. */
@@ -139,6 +143,7 @@ public final class DodgeClient {
 		// one press, one move: the key going down (or a tap quicker than a tick), never its repeats while held;
 		// (0.20.74) Sneak + Alt is the zoom (SneakZoom), not a dodge
 		// (Andy, 2026-11-26) with a fishing line out, Alt is the zoom alone (SneakZoom): no dash, roll or dive to drop the cast
+		// (Andy, 2026-12-01) and none while zoomed in by anything: a spyglass, a gun's sights, the scan lens (SneakZoom#zoomed)
 		boolean wanted = (down || clicked) && !keyWasDown && !com.jaymospowers.client.SneakZoom.ownsAlt();
 		keyWasDown = down;
 		if (wanted && com.jaymospowers.client.CrawlTaps.rollUp(player)) {
@@ -165,6 +170,11 @@ public final class DodgeClient {
 			// in combat mode too, a fall about to land is the landing roll's (its air dash stands aside: ClientCombatMixin)
 			wanted = false;
 			landingRoll = LandingRoll.EARLY_TICKS;
+		}
+		if (wanted && com.jaymospowers.combat.Tempo.dodgeLocked(player) && !Dodge.quickFeet.test(player)) {
+			// (a flinch, or the recovery after a miss: no dodge out of it, combat.Tempo)
+			wanted = false;
+			landingRoll = 0;
 		}
 		if (wanted && (clash && !player.onGround() || com.jaymospowers.client.compat.ComboClashClient.stunned())) {
 			// Combo Clash's: its dash in the air (the air combo's cancel), or stunned, its evasive
@@ -305,7 +315,8 @@ public final class DodgeClient {
 	 * roll still held as it comes onto its feet on down into prone, sliding on along its way ({@code ProneTransition}'s slide).
 	 */
 	private static void tickGround(LocalPlayer player, boolean down) {
-		if (!down) {
+		if (!down || com.jaymospowers.client.SneakZoom.zoomed(player)) {
+			// a dash zoomed into midway (Shift joined a held Alt, a sight raised) doesn't go on into the roll
 			holding = false;
 		}
 		if (start == Long.MIN_VALUE) {
@@ -324,6 +335,8 @@ public final class DodgeClient {
 		}
 		if (kind == Dodge.DASH && holding && t >= Dodge.ROLL_HOLD_TICKS && !rolled && player.onGround() && Feathers.canSpend(player, Dodge.COST - Dodge.DASH_COST)) {
 			begin(player, Dodge.ROLL, now);
+			// a vampire's held dodge goes as a cloud of bats (Kingdoms' BatCloud): no going on into prone, no tumble in view
+			cloud = com.jaymospowers.compat.KingdomsCompat.batCloudUnlocked(player);
 			sendExtend();
 			t = 0;
 		}
@@ -334,7 +347,7 @@ public final class DodgeClient {
 			double across = (motion.x * -wayZ + motion.z * wayX) * 0.3;
 			player.setDeltaMovement(wayX * speeds[(int)t] - wayZ * across, motion.y, wayZ * speeds[(int)t] + wayX * across);
 		}
-		if (kind == Dodge.ROLL && t == Dodge.ROLL_TICKS && holding && player.onGround() && !FreerunClient.active()
+		if (kind == Dodge.ROLL && t == Dodge.ROLL_TICKS && holding && !cloud && player.onGround() && !FreerunClient.active()
 			&& !com.jaymospowers.client.CrawlTaps.prone() && com.jaymospowers.core.Crawl.canCrawl(player)) {
 			// (Andy, 2026-11-28, MGSV's prone) still held: straight on down, the roll's way carried on into a slide onto the belly
 			holding = false;
@@ -348,8 +361,9 @@ public final class DodgeClient {
 	/** Our dodge (or its going on into a roll) starts now, along {@link #wayX}, {@link #wayZ}. */
 	private static void begin(LocalPlayer player, int what, long now) {
 		kind = what;
+		cloud = false;
 		start = now;
-		cooldown = Dodge.COOLDOWN;
+		cooldown = what == Dodge.DASH ? Dodge.nextGap(player, RUN, now) : Dodge.COOLDOWN;
 		if (what == Dodge.ROLL) {
 			rolled = true;
 			// the body is the low one for the roll (Dodge#rollingLow), at once
@@ -413,7 +427,7 @@ public final class DodgeClient {
 		Vec3 motion = player.getDeltaMovement();
 		player.setDeltaMovement(dir.x * Dodge.FLIP_SPEED + motion.x * Dodge.FLIP_KEEP, Dodge.flipLift(player) > 0.0 ? Math.max(motion.y, 0.0) * 0.5 + Dodge.flipLift(player) : motion.y,
 			dir.z * Dodge.FLIP_SPEED + motion.z * Dodge.FLIP_KEEP);
-		cooldown = Dodge.COOLDOWN;
+		cooldown = Dodge.nextGap(player, RUN, player.level().getGameTime());
 		sinceDodge = 0;
 		kind = Dodge.FLIP;
 		start = player.level().getGameTime();
@@ -440,6 +454,12 @@ public final class DodgeClient {
 
 	/** {@code landing}: a landing roll, which goes forward when no movement key is held. */
 	private static void tryDodge(LocalPlayer player, boolean landing) {
+		if (com.jaymospowers.client.SneakZoom.zoomed(player)) {
+			// (Andy, 2026-12-01: "dash should not fire when zoomed") a press kept for the cooldown's end, or a roll as you
+			// land, goes nowhere while zoomed in
+			buffered = false;
+			return;
+		}
 		if (cooldown > 0 && cooldown <= BUFFER && !landing) {
 			buffered = true;
 			return;

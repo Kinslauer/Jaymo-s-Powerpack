@@ -42,6 +42,8 @@ public final class RigCloak {
     static final float SHIMMER_RING = 1.8F;
     /** The cloak's colour (a ghostly teal shimmer). */
     static final int CLOAK_COLOR = 0x5FE6FF;
+    /** Mobs this near that were on you lose you as the cloak comes up (blocks). */
+    static final double LOSE_RANGE = 32.0;
 
     /** Per-player cloak state. */
     private static final Map<UUID, State> STATES = new HashMap<>();
@@ -83,8 +85,9 @@ public final class RigCloak {
 
     /** Start the cloak. */
     private static void start(ServerPlayer player) {
-        if (!Rig.fullSet(player)) {
-            player.sendOverlayMessage(Component.translatable("message.jaymospowers.rig.incomplete"));
+        if (!RigWoven.woven(player)) {
+            // (Black Panther port, row A1) the cloak is the Woven frame's
+            player.sendOverlayMessage(Component.translatable("message.jaymospowers.rig.woven.needs_frame"));
             return;
         }
         if (Rig.charge(player) < COST && !player.isCreative()) {
@@ -108,6 +111,11 @@ public final class RigCloak {
         // initial shimmer
         MagicFx.ring(level, player.position().add(0.0, 0.1, 0.0), SHIMMER_RING, CLOAK_COLOR);
         RigMind.say(player, "cloak_on", 1.2F);
+        // mobs on you lose you
+        for (net.minecraft.world.entity.Mob mob : level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, player.getBoundingBox().inflate(LOSE_RANGE),
+            m -> m.getTarget() == player)) {
+            mob.setTarget(null);
+        }
     }
 
     /** Stop the cloak. */
@@ -146,7 +154,7 @@ public final class RigCloak {
             return;
         }
         state.ticks++;
-        if (state.ticks > MAX_TICKS) {
+        if (state.ticks > MAX_TICKS || !RigWoven.woven(player)) {
             stop(player);
             return;
         }

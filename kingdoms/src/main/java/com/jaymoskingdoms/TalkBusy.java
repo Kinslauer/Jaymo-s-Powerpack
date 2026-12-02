@@ -13,8 +13,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.npc.villager.Villager;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -31,6 +31,11 @@ import org.jspecify.annotations.Nullable;
  * you, and you lose hearts". Asked {@link #ASKS_TO_SNAP} times within {@link #ASK_WINDOW} while still busy, they turn to you
  * and tell you plainly why you're being ignored, and it costs {@link #SNAP_HEARTS} hearts with them. Then the count starts
  * again. Clicks inside {@link #GAP} of the last ask are one ask, so a double click doesn't count twice.
+ *
+ * <p>Andy (2026-12-01): "they should actually move their hand or glare at you or pickup speed, some kind of indicator, as of
+ * right now they ignore you, and players will spam the interaction". Every refused click (one every {@link #REACT_GAP})
+ * also gets something you can see and hear ({@link #react}): they shake their head, wave you off with a hand and give a
+ * short grunt, and turn a glance on you unless their eyes are on a foe; one running for their life picks up speed.
  */
 public final class TalkBusy {
 	/** One busy line to a player every this many ticks; clicks between get nothing. */
@@ -41,10 +46,12 @@ public final class TalkBusy {
 	static final int ASKS_TO_SNAP = 3, ASK_WINDOW = 600, SNAP_HEARTS = 3;
 	/** How many variants each snapped line has. */
 	static final int SNAP_LINES = 2;
+	/** A refused click gets a gesture at most this often (ticks), and the head shake lasts this long. */
+	static final int REACT_GAP = 10, SHAKE_TICKS = 40;
 
 	/** What keeps them, in the order it is checked. */
 	enum Why {
-		FIGHT, TALK, TEND, DEAD, PRISONER, LOOT;
+		FIGHT, DANGER, TALK, TEND, DEAD, PRISONER, LOOT;
 
 		String key() {
 			return "talk_busy.jaymoskingdoms." + name().toLowerCase(java.util.Locale.ROOT);
@@ -59,6 +66,8 @@ public final class TalkBusy {
 	private static final Map<UUID, Long> LAST = new HashMap<>();
 	/** "villager/player" → their asks while the villager was busy: how many, and when the first and the last were. */
 	private static final Map<String, Asks> ASKS = new HashMap<>();
+	/** villager → the game time of their last gesture at a refused click. */
+	private static final Map<UUID, Long> REACTED = new HashMap<>();
 
 	private static final class Asks {
 		int count;
@@ -72,14 +81,17 @@ public final class TalkBusy {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			LAST.clear();
 			ASKS.clear();
+			REACTED.clear();
 		});
 	}
 
 	/** What keeps {@code mob} from talking to {@code player} just now, or null if they'll stop for them. */
 	static @Nullable Why why(PathfinderMob mob, ServerPlayer player) {
-		LivingEntity target = mob.getTarget();
-		if (target != null && target.isAlive() || Duels.busy(mob.getUUID()) || GuardDrills.busy(mob.getUUID()) || SpiritBarrage.busy(mob)) {
+		if (fighting(mob) || Duels.busy(mob.getUUID()) || GuardDrills.busy(mob.getUUID()) || SpiritBarrage.busy(mob)) {
 			return Why.FIGHT;
+		}
+		if (danger(mob, player)) {
+			return Why.DANGER;
 		}
 		if (Conversations.talkingWithOther(mob, player) || McaCompat.busy(mob) && !McaCompat.interactingWith(mob, player)) {
 			return Why.TALK;
@@ -99,6 +111,21 @@ public final class TalkBusy {
 		return null;
 	}
 
+	/**
+	 * (Andy, 2026-12-01: "these NPCS need to act primarily out of self preservation") {@code mob} is running for its life,
+	 * or there's danger near it ({@link Emergencies}): no stopping to talk. Their own family, a villager following the
+	 * player and a guard still stop for them.
+	 */
+	private static boolean danger(PathfinderMob mob, ServerPlayer player) {
+		if (!(mob instanceof Villager v) || Downed.isGuard(v) || McaCompat.isGuard(v)) {
+			return false;
+		}
+		if (Frights.scared(v.getUUID()) || McaCompat.panicking(v)) {
+			return true;
+		}
+		return !McaCompat.family(v, player) && !player.getUUID().equals(McaCompat.following(v)) && Emergencies.in(v);
+	}
+
 	/** {@code player} has a weapon in their main hand (a melee one, as {@link Blows#weapon} counts, or a bow or crossbow): no talking then. */
 	public static boolean armed(net.minecraft.world.entity.player.Player player) {
 		net.minecraft.world.item.ItemStack held = player.getMainHandItem();
@@ -107,11 +134,19 @@ public final class TalkBusy {
 
 	/** Whether {@code mob} is busy with something that can't wait (as {@link #why} has it, with anyone at all). */
 	static boolean occupied(PathfinderMob mob) {
-		LivingEntity target = mob.getTarget();
-		return target != null && target.isAlive() || Duels.busy(mob.getUUID()) || GuardDrills.busy(mob.getUUID()) || SpiritBarrage.busy(mob)
+		return fighting(mob) || Duels.busy(mob.getUUID()) || GuardDrills.busy(mob.getUUID()) || SpiritBarrage.busy(mob)
 			|| McaCompat.busy(mob) || FieldMedics.busy(mob) || Downed.helping(mob) || Bearers.busy(mob) || Undertakers.busy(mob) || Gravediggers.busy(mob)
 			|| RoyalRemains.busy(mob) || Arrests.busy(mob) || Unmasking.busy(mob) || Grapples.busy(mob) || Looters.busy(mob)
 			|| Scavengers.busy(mob);
+	}
+
+	/**
+	 * {@code mob} is in a fight: set on someone (a goal's target, or the brain's attack target, which is what MCA's guards and
+	 * villagers use: Andy, 2026-12-02, "Yulya should not have stopped to chat, when she needed more blades"), in a scrap
+	 * ({@link Retaliation}), or a guard who has just cried out against a foe ({@link GuardCries#crying}).
+	 */
+	static boolean fighting(PathfinderMob mob) {
+		return Comrades.target(mob) != null || Retaliation.brawling(mob) || GuardCries.crying(mob);
 	}
 
 	/**
@@ -122,11 +157,16 @@ public final class TalkBusy {
 		if (!(entity instanceof PathfinderMob mob) || !mob.isAlive() || !(mob.level() instanceof ServerLevel level)) {
 			return false;
 		}
+		if (Engaged.with(mob, player)) {
+			// (Andy 2026-12-02) fighting you: no menu, and no line about being busy either; the fight goes on
+			return true;
+		}
 		Why why = why(mob, player);
 		if (why == null) {
 			return false;
 		}
 		long now = level.getGameTime();
+		react(level, mob, player, why, now);
 		if (asked(mob, player, now)) {
 			// asked once too often: they turn to you and say why you're being ignored, and you've lost some of their good will
 			LAST.put(player.getUUID(), now);
@@ -142,6 +182,34 @@ public final class TalkBusy {
 			tell(level, mob, player, why, Component.translatable(why.key() + "." + level.getRandom().nextInt(LINES), player.getDisplayName()));
 		}
 		return true;
+	}
+
+	/**
+	 * Something to see on every refused click, so it never looks like they ignored you: a shake of the head (a villager's),
+	 * a hand waving you off and a short grunt; a glance at you unless they're fighting (their eyes stay on the foe); and
+	 * one running for their life ({@link Why#DANGER}) sprints off faster ({@link Emergencies#hurry}).
+	 */
+	private static void react(ServerLevel level, PathfinderMob mob, ServerPlayer player, Why why, long now) {
+		Long last = REACTED.get(mob.getUUID());
+		if (last != null && now >= last && now - last < REACT_GAP) {
+			return;
+		}
+		REACTED.put(mob.getUUID(), now);
+		if (REACTED.size() > 256) {
+			REACTED.values().removeIf(t -> now - t > GAP);
+		}
+		if (mob instanceof Villager v) {
+			v.setUnhappyCounter(SHAKE_TICKS);
+		}
+		mob.swing(net.minecraft.world.InteractionHand.OFF_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+		if (why != Why.FIGHT) {
+			mob.getLookControl().setLookAt(player, 30.0F, 30.0F);
+		}
+		if (why == Why.DANGER && mob instanceof Villager v) {
+			Emergencies.hurry(v);
+		}
+		level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), why == Why.DANGER ? SoundEvents.VILLAGER_HURT : SoundEvents.VILLAGER_NO,
+			SoundSource.NEUTRAL, 0.45F, why == Why.DANGER ? 1.3F : 1.1F);
 	}
 
 	/**

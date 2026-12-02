@@ -385,9 +385,14 @@ public final class Restoration {
 			return false;
 		}
 		PowersCompat.mend(target, MENDING_HEAL * power * DivineBorn.heal(player) * Litany.healer(player));
+		if (player instanceof ServerPlayer cleric) {
+			// (class trees: Healing Focus, Pain Suppression, Celestial Orbs)
+			HolyUpgrades.prayed(cleric, target);
+		}
 		PowersCompat.closeCut(target);
 		PowersCompat.easeFever(target);
 		PowersCompat.cureCurses(target);
+		Fx.spectacle("D2", level, target.position(), "nextsoft01/magicheal1", 0.8F, 22); // D2
 		level.sendParticles(GOLD_MOTE, target.getX(), target.getY(0.6), target.getZ(), 16, 0.35, 0.5, 0.35, 0.02);
 		level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.4F, 1.2F);
 		if (player instanceof ServerPlayer sp) {
@@ -403,7 +408,11 @@ public final class Restoration {
 		CIRCLES.add(circle);
 		// (a held spell: broken, the circle goes out)
 		Concentration.hold(player, "sanctuary", (int) (SANCTUARY_TICKS * power), () -> CIRCLES.remove(circle));
-		ring(level, player.position().add(0.0, 0.1, 0.0), SANCTUARY_RADIUS, GOLD);
+		Fx.spectacle("D2", level, player.position().add(0.0, 0.1, 0.0), "tktk01/cure1", 1.8F, GOLD, 26, Fx.RING, Vec3.ZERO, (float)SANCTUARY_RADIUS); // D2
+		if (player instanceof ServerPlayer cleric) {
+			// (class trees: Mass Dispel, Sheltering Light)
+			HolyUpgrades.sanctuary(cleric, player.position(), SANCTUARY_RADIUS);
+		}
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.0F, 1.4F);
 		return true;
 	}
@@ -420,6 +429,9 @@ public final class Restoration {
 			beam(level, player, target, GOLD);
 		}
 		PowersCompat.restore(target);
+		if (player instanceof ServerPlayer cleric) {
+			HolyUpgrades.prayed(cleric, target);
+		}
 		if (wasDown && Downed.isDowned(target)) {
 			// (no Powers to bring them round: asked of whoever holds the downed state)
 			target.addTag(Downed.REVIVE_TAG);
@@ -649,6 +661,13 @@ public final class Restoration {
 		if (wizard && reputation(player, healer) >= HONOURED_REP) {
 			out.add("scroll_restoration");
 		}
+		// (Black Panther port A16) a court wizard keeps the binding bands for Mages, and teaches them the hanging mantle
+		if (wizard && Classes.is(player, PlayerClass.MAGE)) {
+			out.add("scroll_bands");
+			if (!MageMantle.knows(player)) {
+				out.add("mantle");
+			}
+		}
 		// the lessons of the new classes (a priest teaches a Cleric the symbol, and lifts a Paladin's broken oath)
 		out.addAll(ClassTeachers.services(player, healer));
 		return out;
@@ -663,6 +682,8 @@ public final class Restoration {
 			case "heal_free" -> Component.translatable("talk.jaymoskingdoms.healer.heal_free");
 			case "scroll_mending" -> Component.translatable("talk.jaymoskingdoms.healer.scroll_mending", Money.text(player, Money.worth(MENDING_SCROLL_EMERALDS)));
 			case "scroll_restoration" -> Component.translatable("talk.jaymoskingdoms.healer.scroll_restoration", Money.text(player, Money.worth(RESTORATION_SCROLL_EMERALDS)));
+			case "scroll_bands" -> Component.translatable("talk.jaymoskingdoms.healer.scroll_bands", Money.text(player, Money.worth(MageBands.SCROLL_EMERALDS)));
+			case "mantle" -> Component.translatable("talk.jaymoskingdoms.healer.mantle", Money.text(player, Money.worth(MageMantle.LESSON_EMERALDS)));
 			default -> ClassTeachers.handles(kind) ? ClassTeachers.line(player, kind) : Component.translatable("talk.jaymoskingdoms.wizard.respec.no");
 		};
 	}
@@ -676,6 +697,8 @@ public final class Restoration {
 			case "blight" -> HollowBlight.blighted(player) && Money.canPay(player, Money.worth(BLIGHT_CURE_EMERALDS));
 			case "scroll_mending" -> Money.canPay(player, Money.worth(MENDING_SCROLL_EMERALDS));
 			case "scroll_restoration" -> Money.canPay(player, Money.worth(RESTORATION_SCROLL_EMERALDS)) && restorationDue(player);
+			case "scroll_bands" -> Money.canPay(player, Money.worth(MageBands.SCROLL_EMERALDS));
+			case "mantle" -> Money.canPay(player, Money.worth(MageMantle.LESSON_EMERALDS));
 			default -> !ClassTeachers.handles(kind) || ClassTeachers.open(player, kind);
 		};
 	}
@@ -721,7 +744,7 @@ public final class Restoration {
 			return ClassTeachers.serve(player, healer, kind);
 		}
 		if (!optionOpen(player, kind)) {
-			return kind.startsWith("heal") || kind.startsWith("scroll_") || kind.equals("treatment") || kind.equals("blight");
+			return kind.startsWith("heal") || kind.startsWith("scroll_") || kind.equals("treatment") || kind.equals("mantle") || kind.equals("blight");
 		}
 		switch (kind) {
 			case "heal", "heal_free" -> {
@@ -768,6 +791,16 @@ public final class Restoration {
 				player.setAttached(RESTORATION_BOUGHT, level.getGameTime());
 				player.getInventory().placeItemBackInInventory(new ItemStack(Arcana.SCROLL_RESTORATION), net.minecraft.util.Prediction.SERVER_ONLY);
 				Speech.tell(level, healer, player, Component.translatable("talk.jaymoskingdoms.healer.sold_restoration"), Speech.GOLD);
+			}
+			case "scroll_bands" -> {
+				Money.charge(player, Money.worth(MageBands.SCROLL_EMERALDS));
+				player.getInventory().placeItemBackInInventory(new ItemStack(Arcana.NEW_SCROLLS.get(MageBands.SPELL)), net.minecraft.util.Prediction.SERVER_ONLY);
+				Speech.tell(level, healer, player, Component.translatable("talk.jaymoskingdoms.healer.sold_bands"), Speech.GOLD);
+			}
+			case "mantle" -> {
+				Money.charge(player, Money.worth(MageMantle.LESSON_EMERALDS));
+				MageMantle.teach(player);
+				Speech.tell(level, healer, player, Component.translatable("talk.jaymoskingdoms.healer.taught_mantle"), Speech.GOLD);
 			}
 			default -> {
 				return false;

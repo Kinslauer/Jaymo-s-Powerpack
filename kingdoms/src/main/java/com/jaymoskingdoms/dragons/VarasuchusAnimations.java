@@ -8,48 +8,49 @@ import com.geckolib.animation.state.AnimationTest;
 import net.minecraft.util.Mth;
 
 /**
- * Varasuchus's GeckoLib animations, keyed from its old model's poses in {@code kingdoms/art/varasuchus.bbmodel} by
- * {@code kingdoms/tools/gen_varasuchus_geo.py}. It doesn't fly, so there's no flying, gliding or landing. A {@code move}
- * controller picks what it's doing from its client-side easing: crashed, swimming, sitting, upright (raging, stood or
- * walking on its hind legs), walking or galloping, or stood still, when every 15 seconds it hisses, shakes its head,
- * swishes its tail or sniffs, in turn. An {@code action} controller plays the moves the server starts
+ * Varasuchus's GeckoLib animations: Saint's Dragons' own (Leon Saint's, used with his permission, {@link SaintsArt}). A
+ * {@code move} controller follows its client-side easing: on four legs it walks and runs, risen onto its hind legs it has
+ * Saint's second stance (idle, walk and run), it treads water and strokes faster under way, settles down to sit, and stood
+ * still a grumble or a sniff about opens each idle in turn. An {@code action} controller plays the moves the server starts
  * ({@link VarasuchusDragon#action}), each as {@code <move>_up} when it's upright, and a flinch and its death.
  */
 public final class VarasuchusAnimations {
 	static final float SHOWN = 0.5F;
 	static final int BLEND = 5, ACTION_BLEND = 3;
-	/** The walk speeds the walk and the gallop are keyed at, and over which it gallops. */
+	/** The walk speeds the walk and the run are keyed at, and over which it runs. */
 	static final float WALK_AT = 0.45F, RUN_AT = 0.9F, RUN_WHEN = 0.7F;
-	/** The swim is keyed treading still; under way its strokes quicken as the old model's did. */
-	static final float STROKE = 0.08F, STROKE_RUN = 0.14F;
-	/** The idle cycle (ticks) and how far into it a dragon starts (as the old model's). */
+	/** Swimming: how much quicker its strokes come at full speed. */
+	static final float STROKE_RUN = 1.75F;
+	/** The idle cycle (ticks) and how far into it a dragon starts. */
 	static final int IDLE_TICKS = 300, IDLE_OFFSET = 140;
 
-	static final RawAnimation[] IDLES = {RawAnimation.begin().thenLoop("idle_hiss"), RawAnimation.begin().thenLoop("idle_shake"),
-		RawAnimation.begin().thenLoop("idle_swish"), RawAnimation.begin().thenLoop("idle_sniff")};
-	static final RawAnimation WALK = RawAnimation.begin().thenLoop("walk");
-	static final RawAnimation RUN = RawAnimation.begin().thenLoop("run");
-	static final RawAnimation STAND = RawAnimation.begin().thenLoop("stand");
-	static final RawAnimation STAND_WALK = RawAnimation.begin().thenLoop("stand_walk");
-	static final RawAnimation SIT = RawAnimation.begin().thenLoop("sit");
-	static final RawAnimation CRASH = RawAnimation.begin().thenLoop("crash");
-	static final RawAnimation SWIM = RawAnimation.begin().thenLoop("swim");
-	static final RawAnimation HURT = RawAnimation.begin().thenPlay("hurt");
-	static final RawAnimation DEATH = RawAnimation.begin().thenPlayAndHold("death");
+	static final SaintsArt.Species ART = SaintsArt.VARASUCHUS;
+	static final RawAnimation[] IDLES = {SaintsArt.playThenLoop(ART, "grumble1", "idle"), SaintsArt.playThenLoop(ART, "investigating", "idle"),
+		SaintsArt.playThenLoop(ART, "grumble2", "idle"), SaintsArt.playThenLoop(ART, "grumble3", "idle")};
+	static final RawAnimation WALK = SaintsArt.loop(ART, "walk");
+	static final RawAnimation RUN = SaintsArt.loop(ART, "run");
+	static final RawAnimation STAND = SaintsArt.loop(ART, "idle2");
+	static final RawAnimation STAND_WALK = SaintsArt.loop(ART, "walk2");
+	static final RawAnimation STAND_RUN = SaintsArt.loop(ART, "run2");
+	static final RawAnimation SIT = SaintsArt.playThenLoop(ART, "down", "sit");
+	static final RawAnimation CRASH = SaintsArt.playAndHold(ART, "down");
+	static final RawAnimation SWIM = SaintsArt.loop(ART, "swim_idle");
+	static final RawAnimation HURT = SaintsArt.play(ART, "hurt");
+	static final RawAnimation DEATH = SaintsArt.playAndHold(ART, "die");
 
 	private VarasuchusAnimations() {
 	}
 
 	static void register(AnimatableManager.ControllerRegistrar controllers) {
-		controllers.add(new AnimationController<VarasuchusDragon>("move", BLEND, VarasuchusAnimations::move));
+		controllers.add(SaintsSounds.heard(new AnimationController<VarasuchusDragon>("move", BLEND, VarasuchusAnimations::move)));
 		AnimationController<VarasuchusDragon> action = new AnimationController<VarasuchusDragon>("action", ACTION_BLEND, test -> PlayState.STOP)
 			.triggerableAnim("hurt", HURT).triggerableAnim("death", DEATH);
 		for (int move = VarasuchusDragon.CLAW_MOVE; move <= VarasuchusDragon.SWEEP_MOVE; move++) {
 			String name = name(move);
-			action.triggerableAnim(name, RawAnimation.begin().thenPlay(name));
-			action.triggerableAnim(name + "_up", RawAnimation.begin().thenPlay(name + "_up"));
+			action.triggerableAnim(name, SaintsArt.play(ART, saints(move, false)));
+			action.triggerableAnim(name + "_up", SaintsArt.play(ART, saints(move, true)));
 		}
-		controllers.add(action);
+		controllers.add(SaintsSounds.heard(action));
 	}
 
 	/** A move's animation: its name, with {@code _up} when it's made upright. */
@@ -73,6 +74,23 @@ public final class VarasuchusAnimations {
 		};
 	}
 
+	/** Saint's animation for one of its moves, on four legs or upright. */
+	private static String saints(int move, boolean upright) {
+		return switch (move) {
+			case VarasuchusDragon.CLAW_MOVE -> upright ? "claw_right" : "claw_left";
+			case VarasuchusDragon.HORN_MOVE -> "horn_gore";
+			case VarasuchusDragon.DASH_MOVE -> upright ? "phase2_dash_left" : "run_and_claw_left";
+			case VarasuchusDragon.BARRAGE_MOVE -> "slash_barrage";
+			case VarasuchusDragon.SHIFT_MOVE -> "phase2_dash_right";
+			case VarasuchusDragon.GUARD_MOVE -> "tailguard";
+			case VarasuchusDragon.PARRY_MOVE -> "tailguard_parry";
+			case VarasuchusDragon.RAGE_MOVE -> "flex";
+			case VarasuchusDragon.BITE_MOVE -> upright ? "bite2" : "bite";
+			case VarasuchusDragon.SWEEP_MOVE -> upright ? "tail_attack_left" : "tail_swipe_left";
+			default -> throw new IllegalArgumentException("Unknown Varasuchus move " + move);
+		};
+	}
+
 	private static PlayState move(AnimationTest<VarasuchusDragon> test) {
 		VarasuchusDragon dragon = test.animatable();
 		float walk = dragon.walkAnimation.speed();
@@ -82,13 +100,14 @@ public final class VarasuchusAnimations {
 			anim = CRASH;
 		} else if (dragon.swimAnim > SHOWN) {
 			anim = SWIM;
-			speed = (STROKE + Math.min(walk, 1.0F) * STROKE_RUN) / STROKE;
+			speed = 1.0F + Math.min(walk, 1.0F) * STROKE_RUN;
 		} else if (dragon.sitAnim > SHOWN) {
 			anim = SIT;
 		} else if (dragon.standAnim > SHOWN) {
-			anim = test.isMoving() ? STAND_WALK : STAND;
+			boolean running = walk > RUN_WHEN;
+			anim = !test.isMoving() ? STAND : running ? STAND_RUN : STAND_WALK;
 			if (test.isMoving()) {
-				speed = Math.max(0.4F, walk / WALK_AT);
+				speed = Math.max(0.4F, walk / (running ? RUN_AT : WALK_AT));
 			}
 		} else if (test.isMoving()) {
 			boolean running = walk > RUN_WHEN;

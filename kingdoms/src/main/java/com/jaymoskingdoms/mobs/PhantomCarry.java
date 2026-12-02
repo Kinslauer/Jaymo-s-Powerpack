@@ -1,5 +1,6 @@
 package com.jaymoskingdoms.mobs;
 
+import com.jaymoskingdoms.Armory;
 import com.jaymoskingdoms.Downed;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -85,7 +86,7 @@ public final class PhantomCarry {
 		}
 		long now = level.getGameTime();
 		if (player.isPassenger() || player.isSpectator() || player.isCreative() || player.isSleeping() || !player.isAlive()
-			|| player.entityTags().contains(Downed.DOWNED_TAG) || !level.canSeeSky(player.blockPosition().above())
+			|| player.entityTags().contains(Downed.DOWNED_TAG) || Armory.tooHeavyToLift(player) || !level.canSeeSky(player.blockPosition().above())
 			|| waiting(phantom.getUUID(), now) || waiting(player.getUUID(), now)) {
 			return;
 		}

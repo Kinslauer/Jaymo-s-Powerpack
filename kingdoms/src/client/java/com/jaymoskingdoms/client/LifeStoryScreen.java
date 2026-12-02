@@ -449,13 +449,13 @@ final class LifeStoryScreen extends Screen {
 	}
 
 	/**
-	 * (Andy, 2026-11-17) The chip a Cleric's or a Warlock's option is held to: the patron the story's faith page names; -1 when
-	 * it's theirs to pick (another class, or no faith). The server holds them to it too ({@link LifeStory}).
+	 * (Andy, 2026-11-17) The chip a Cleric's option is held to: the patron the story's faith page names; -1 when it's theirs to
+	 * pick (another class, no faith, or a Warlock, whose pact is a demon's). The server holds them to it too ({@link LifeStory}).
 	 */
 	private static int patronChip() {
 		Classes.PlayerClass cls = youthClass();
 		Answer faith = picked(Question.FAITH);
-		return cls != Classes.PlayerClass.CLERIC && cls != Classes.PlayerClass.WARLOCK || faith == null || faith.patron() == null ? -1
+		return cls != Classes.PlayerClass.CLERIC || faith == null || faith.patron() == null ? -1
 			: cls.options.indexOf(faith.patron().key);
 	}
 
@@ -637,7 +637,9 @@ final class LifeStoryScreen extends Screen {
 			return out;
 		}
 		for (int i = 0; i < q.answers().size(); i++) {
-			if (q == Question.ROAD || q == Question.BORN || q.answers().get(i).fits(kind)) {
+			// (Andy, 2026-12-02: "remove bio built from the start screen until unlocked") a birthplace whose blood is earned is
+			// left off the list until this player has woken it
+			if (q == Question.ROAD || q == Question.BORN && woken(q.answers().get(i)) || q != Question.BORN && q.answers().get(i).fits(kind)) {
 				out.add(i);
 			}
 		}
@@ -2116,9 +2118,9 @@ final class LifeStoryScreen extends Screen {
 			y += 4;
 			graphics.text(this.font, Component.translatable(switch (cls) {
 					case MAGE -> "gui.jaymoskingdoms.story.spell";
-					case CLERIC, WARLOCK -> "gui.jaymoskingdoms.story.faith";
+					case CLERIC -> "gui.jaymoskingdoms.story.faith";
+					case WARLOCK -> "gui.jaymoskingdoms.story.demon";
 					case PALADIN -> "gui.jaymoskingdoms.story.oath";
-					case RANGER -> "gui.jaymoskingdoms.story.foe";
 					default -> "gui.jaymoskingdoms.story.element";
 				}),
 				px + 10, y, draft.option < 0 ? ACCENT : Ui.DIM);

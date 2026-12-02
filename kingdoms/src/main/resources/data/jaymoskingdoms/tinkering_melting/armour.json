@@ -46,9 +46,18 @@
     "jaymoskingdoms:ronin_boots": {"iron": 180},
     "jaymoskingdoms:chain_barding": {"iron": 550},
     "jaymoskingdoms:plate_barding": {"iron": 4600},
+    "jaymoskingdoms:knight_barding": {"iron": 810},
     "jaymoskingdoms:steel_plate_helmet": {"steel": 360},
     "jaymoskingdoms:steel_plate_chestplate": {"steel": 540},
     "jaymoskingdoms:steel_plate_leggings": {"steel": 450},
-    "jaymoskingdoms:steel_plate_boots": {"steel": 180}
+    "jaymoskingdoms:steel_plate_boots": {"steel": 180},
+    "jaymoskingdoms:crested_bronze_helmet": {"bronze": 270},
+    "jaymoskingdoms:crested_bronze_chestplate": {"bronze": 450},
+    "jaymoskingdoms:crested_bronze_leggings": {"bronze": 360},
+    "jaymoskingdoms:crested_bronze_boots": {"bronze": 180},
+    "jaymoskingdoms:heavy_bronze_helmet": {"bronze": 450},
+    "jaymoskingdoms:heavy_bronze_chestplate": {"bronze": 720},
+    "jaymoskingdoms:heavy_bronze_leggings": {"bronze": 630},
+    "jaymoskingdoms:heavy_bronze_boots": {"bronze": 360}
   }
 }

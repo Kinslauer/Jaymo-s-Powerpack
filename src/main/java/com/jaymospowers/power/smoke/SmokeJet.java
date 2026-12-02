@@ -32,7 +32,7 @@ import net.minecraft.world.phys.Vec3;
  * Smoke Jet (hold X): a hard jet of smoke out of your hands along where you look, for as long as you hold it and have
  * the food for it. The jet is the real gas ({@link SmokeField}): it's laid along the way, thickest where it ends, so it
  * lingers and drifts like any of your smoke, and the smoke already in its way is driven on. It hurts and throws back
- * what it catches, and fills a ship's sails, more gently than a Wind user's gale (Jaymo's Kingdoms reads the {@link #KINGDOMS_TAG}).
+ * what it catches (1 heart every quarter second, and a second in it blinds with soot), and fills a ship's sails, more gently than a Wind user's gale (Jaymo's Kingdoms reads the {@link #KINGDOMS_TAG}).
  * Everyone in view sees it ({@link #JETTING}; the client draws it).
  */
 public final class SmokeJet {
@@ -46,12 +46,14 @@ public final class SmokeJet {
 	static final float POUR = 1.5F;
 	static final double STEP = 2.0;
 	/** Its push on what it catches (blocks/tick a tick, near you; nothing at its far end), and the most it gives. */
-	static final double PUSH = 0.09, MOST = 1.1;
+	static final double PUSH = 0.135, MOST = 1.65;
 	/** It lifts what it shoves a little, so they're thrown back rather than dragged. */
 	static final double LIFT = 0.25;
 	/** Damage to the living it catches, every {@link #HIT_EVERY} ticks: full at your hands, half at its far end. */
 	static final float DAMAGE = 2.0F;
-	static final int HIT_EVERY = 10;
+	static final int HIT_EVERY = 5;
+	/** A second in the jet gets soot in their eyes: blinded this long (anyone's jet; a Soot Jet blinds at once). */
+	static final int SOOT_EYES_AFTER = 20, SOOT_EYES_TICKS = 30;
 	/** Hunger a tick; at or below this food you can't keep it up. */
 	static final float EXHAUSTION = 0.025F;
 	static final int MIN_FOOD = 6;
@@ -123,6 +125,25 @@ public final class SmokeJet {
 
 	static void clear() {
 		ACTIVE.clear();
+		CAUGHT.clear();
+	}
+
+	/** Creatures in a jet: since when (game time) they've been caught, and when last. */
+	private static final java.util.Map<Integer, long[]> CAUGHT = new java.util.HashMap<>();
+
+	/** Whether {@code living} has been in a jet a second running (its eyes are full of soot). */
+	private static boolean sootInEyes(ServerLevel level, LivingEntity living) {
+		long now = level.getGameTime();
+		long[] times = CAUGHT.get(living.getId());
+		if (times == null || now - times[1] > 2) {
+			if (CAUGHT.size() > 256) {
+				CAUGHT.values().removeIf(t -> now - t[1] > 2);
+			}
+			CAUGHT.put(living.getId(), new long[] {now, now});
+			return false;
+		}
+		times[1] = now;
+		return now - times[0] >= SOOT_EYES_AFTER;
 	}
 
 	private static boolean spent(ServerPlayer player) {
@@ -178,8 +199,13 @@ public final class SmokeJet {
 			e.setDeltaMovement(v);
 			e.syncVelocity = true;
 			if (e instanceof LivingEntity living && player.tickCount % HIT_EVERY == 0) {
+				// the jet's blows come faster than a creature's flinch would otherwise let through
+				living.setInvulnerableTime(0);
 				living.hurtServer(level, player.damageSources().playerAttack(player), DAMAGE * (float)(1.0 - 0.5 * t / RANGE));
 				com.jaymospowers.core.trials.PowerTrials.count(player, "smoke.jet", 1);
+			}
+			if (!soot && e instanceof LivingEntity living && sootInEyes(level, living)) {
+				living.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.BLINDNESS, SOOT_EYES_TICKS, 0), player);
 			}
 			if (soot && e instanceof LivingEntity living && player.tickCount % 10 == 0) {
 				// Soot Jet (smog): it blinds what it catches

@@ -175,6 +175,16 @@
 		},
 		{"id": "jaymoskingdoms:grizzly", "required": false},
 		{"id": "bearminimum:brown_bear", "required": false},
-		{"id": "bearminimum:black_bear", "required": false}
+		{"id": "bearminimum:black_bear", "required": false},
+		{"id": "jaymospowers:tyrannosaurus", "required": false},
+		{"id": "jaymospowers:velociraptor", "required": false},
+		{"id": "jaymospowers:dilophosaurus", "required": false},
+		{"id": "jaymospowers:gallimimus", "required": false},
+		{"id": "jaymospowers:triceratops", "required": false},
+		{"id": "jaymospowers:parasaurolophus", "required": false},
+		{"id": "jaymospowers:brachiosaurus", "required": false},
+		{"id": "jaymospowers:spinosaurus", "required": false},
+		{"id": "jaymospowers:carnotaurus", "required": false},
+		{"id": "jaymospowers:dodo", "required": false}
 	]
 }

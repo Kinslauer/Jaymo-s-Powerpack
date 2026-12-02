@@ -112,6 +112,12 @@ public final class CoreMotionPal {
 			return null;
 		}
 		long now = player.level().getGameTime();
+		// the twin batons' moves (their clips from the Black Panther Mod, CC0: see TwinBatons)
+		com.jaymospowers.armory.TwinBatons.Move baton = com.jaymospowers.armory.TwinBatons.playing(player);
+		if (baton != null && com.jaymospowers.armory.TwinBatons.clip(baton.kind()) != null) {
+			return new Move(JaymosPowers.id(com.jaymospowers.armory.TwinBatons.clip(baton.kind())), "baton", baton.start(), 0,
+				player.getMainArm() == HumanoidArm.LEFT);
+		}
 		CoreMotion.Clip clip = player.getAttached(CoreMotion.CLIP);
 		if (clip != null && now - com.jaymospowers.combat.HeavyHold.delay(player, 0.0F) < clip.until() && clip.animation().getPath().startsWith("katana_form.")
 			&& com.jaymospowers.combat.KatanaForms.isKatana(player.getMainHandItem())) {

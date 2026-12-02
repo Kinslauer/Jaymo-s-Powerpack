@@ -14,6 +14,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -52,7 +53,7 @@ public final class ZFighterFolk {
 	 * ({@link #SMALL_TALKERS}: an Omen's pilot, a galactic patrolman) keep a joke and a story too ({@link #keeps}).
 	 */
 	static final Set<String> KEPT = Set.of(Careers.ANSWER, TRAINING, "chat");
-	static final Set<String> SMALL_TALKERS = Set.of("omen_pilot", "patrolman");
+	static final Set<String> SMALL_TALKERS = Set.of("omen_pilot", "patrolman", "future_survivor");
 	static final Set<String> SMALL_TALK = Set.of("joke", "story");
 	/** How far they may be pushed from their post before they step back (blocks), and how far they look for someone to face. */
 	static final double POST_SLACK = 1.5, LOOK_RANGE = 8.0;
@@ -71,6 +72,20 @@ public final class ZFighterFolk {
 	 * thrusters, their squad), as it does a patrolman; they can be hurt and killed ({@link #trooper}).
 	 */
 	public static final String TROOPER_TAG = "jaymospowers_frostborn_trooper", TROOPER_KIND = "frostborn_trooper";
+	/**
+	 * Powers' survivors of the future (Los Perrito's people who never left, in their holdouts): people of MCA's own, in
+	 * MCA's own clothes, who fight the dead, the troopers and the androids on Powers' say; they can be hurt and killed,
+	 * and stay in the world ({@link #survivor}).
+	 */
+	public static final String SURVIVOR_TAG = "jaymospowers_future_survivor", SURVIVOR_KIND = "future_survivor";
+	/**
+	 * Powers' androids of the future (the Tinkerer's machines in a person's shape, turned by his bug): people of MCA's own,
+	 * mostly Earthling androids and some Bio-built ({@link #ANDROID_BIOBUILT}), in the gunmetal Rig plate, at war with everyone on Powers' say; they can be hurt and killed
+	 * ({@link #android}).
+	 */
+	public static final String ANDROID_TAG = "jaymospowers_future_android", ANDROID_KIND = "future_android";
+	/** The share of the future's androids born Bio-built (Andy: "some bio built, but mostly android earthlings"). */
+	static final float ANDROID_BIOBUILT = 0.25F;
 
 	/** Powers' tags for its characters, and the outfits each wears ({@code skins/clothing/zfighter/<kind>_<n>}). */
 	static final Map<String, String> KINDS = Map.ofEntries(
@@ -92,7 +107,9 @@ public final class ZFighterFolk {
 		Map.entry(HUNTER_TAG, "band_hunter"),
 		Map.entry(HUNTER_FLED_TAG, "band_hunter"),
 		Map.entry(WARD_TAG, "escort_ward"),
-		Map.entry(TROOPER_TAG, TROOPER_KIND));
+		Map.entry(TROOPER_TAG, TROOPER_KIND),
+		Map.entry(SURVIVOR_TAG, SURVIVOR_KIND),
+		Map.entry(ANDROID_TAG, ANDROID_KIND));
 	/**
 	 * (0.7.405) Andy: the Judge's MCA screen said "Jobless" and "Mood: Depressed". Which character they are ({@link #KINDS}),
 	 * synced so MCA's screen shows their part and bearing in place of a trade and a mood ({@code McaZFighterInfoMixin}).
@@ -184,6 +201,32 @@ public final class ZFighterFolk {
 	}
 
 	/**
+	 * Called by Powers (reflection): one of the future's androids at {@code at} facing {@code yaw}, a grown MCA villager with
+	 * a name and face of MCA's own, an Earthling or now and then Bio-built, a woman if {@code female}. Null without MCA.
+	 */
+	public static @Nullable LivingEntity android(ServerLevel level, Vec3 at, float yaw, boolean female) {
+		if (!McaCompat.LOADED) {
+			return null;
+		}
+		LivingEntity android = McaBridge.tagged(level, at, yaw, female, ANDROID_TAG);
+		if (android != null) {
+			VillagerHeritage.born(android, level.getRandom().nextFloat() < ANDROID_BIOBUILT ? Heritage.Kind.BIOBUILT : Heritage.Kind.EARTHLING, null);
+		}
+		return android;
+	}
+
+	/**
+	 * Called by Powers (reflection): one of the future's survivors at {@code at} facing {@code yaw}, a grown MCA villager
+	 * with a name and face of MCA's own, a woman if {@code female}, living at {@code home} (its holdout). Null without MCA.
+	 */
+	public static @Nullable LivingEntity survivor(ServerLevel level, Vec3 at, float yaw, boolean female, BlockPos home) {
+		if (!McaCompat.LOADED) {
+			return null;
+		}
+		return McaBridge.survivor(level, at, yaw, female, home);
+	}
+
+	/**
 	 * Their step in place of their brain ({@link Workers#step}): at their post, facing whoever is talking to them or the
 	 * nearest player. Always true: they never wander, work, sleep or go home.
 	 */
@@ -200,7 +243,8 @@ public final class ZFighterFolk {
 			}
 		}
 		if (mob.entityTags().contains(PILOT_TAG) || mob.entityTags().contains(PATROL_TAG) || mob.entityTags().contains(HUNTER_TAG)
-			|| mob.entityTags().contains(HUNTER_FLED_TAG) || mob.entityTags().contains(WARD_TAG) || mob.entityTags().contains(TROOPER_TAG)) {
+			|| mob.entityTags().contains(HUNTER_FLED_TAG) || mob.entityTags().contains(WARD_TAG) || mob.entityTags().contains(TROOPER_TAG)
+			|| mob.entityTags().contains(SURVIVOR_TAG) || mob.entityTags().contains(ANDROID_TAG)) {
 			// (0.7.348) an Omen's pilot: Powers walks them to whoever they're curious about, and has them look
 			// ((0.7.359) a galactic patrolman: Powers walks them round the town and into fights)
 			// ((0.7.446) the band hunter: Powers walks him down his prey, and off once he's beaten)
@@ -231,8 +275,9 @@ public final class ZFighterFolk {
 	/** Their outfits ({@link Uniforms#zfighter}), or null for anyone else. */
 	static @Nullable List<String> outfits(Entity e) {
 		String kind = kind(e);
-		// (an Omen's pilot keeps MCA's own clothes: no outfits of ours; a trooper's are under the Rig)
-		return kind == null ? null : PILOT_KIND.equals(kind) || TROOPER_KIND.equals(kind) ? List.of() : Uniforms.zfighter(kind);
+		// (an Omen's pilot and a survivor keep MCA's own clothes: no outfits of ours; a trooper's are under the Rig)
+		return kind == null ? null : PILOT_KIND.equals(kind) || TROOPER_KIND.equals(kind) || SURVIVOR_KIND.equals(kind) || ANDROID_KIND.equals(kind) ? List.of()
+			: Uniforms.zfighter(kind);
 	}
 
 	/** (0.7.555) Whether MCA's talk menu keeps {@code answer} on {@code e}, one of them ({@link #KEPT}, {@link #SMALL_TALKERS}). */
@@ -263,6 +308,19 @@ public final class ZFighterFolk {
 				List.of(true, true), pick -> {
 					if (pick == 1) {
 						com.jaymoskingdoms.films.LoreFilms.told(player, speaker);
+					} else if (pick == 0) {
+						work(player, speaker);
+					}
+				});
+			return;
+		}
+		if ("keeper".equals(kind(speaker))) {
+			// the Keeper knows where the Elemental Titans sleep, and sells maps to their shrines (titans.ShrineMaps)
+			ask(player, speaker, Component.translatable("talk.jaymoskingdoms.keeper.ask"),
+				List.of(Component.translatable("talk.jaymoskingdoms.keeper.work"), Component.translatable("talk.jaymoskingdoms.keeper.titans_option")),
+				List.of(true, true), pick -> {
+					if (pick == 1) {
+						com.jaymoskingdoms.titans.ShrineMaps.keeperTalk(player, speaker);
 					} else if (pick == 0) {
 						work(player, speaker);
 					}

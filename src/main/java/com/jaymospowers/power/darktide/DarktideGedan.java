@@ -131,6 +131,7 @@ final class DarktideGedan {
 		DarktideStatus.reel(attacker, player.position());
 		DarktidePower.addFlow(player, PARRY_FLOW);
 		DarktidePower.countParry(player);
+		com.jaymospowers.combat.Tempo.riposteReady(player, com.jaymospowers.combat.Guard.PARRY_RIPOSTE_TICKS);
 		// (0.18.24) the same cue on the bar as every other parry
 		com.jaymospowers.combat.Guard.cue(player, attacker, false);
 		DarktideMove.play(player, DarktideMove.STANCE, MAX_HOLD + 40, gedan.stance + 4 * gedan.parries);
@@ -226,6 +227,8 @@ final class DarktideGedan {
 			DarktideMoves.hit(player, target, damage);
 		}
 		DarktideStatus.reel(target, target.position().add(player.getLookAngle().scale(-1.0)));
+		// a foe bearing your marks bursts in murky water (DarktideMarks)
+		DarktideMarks.burst(player, target);
 		Vec3 at = target.position().add(0.0, target.getBbHeight() * 0.5, 0.0);
 		// up out of a pool under it: one rising cut for each slash
 		DarktideLooks.pool(level, target.position(), DarktideLooks.BODY_POOL, SLASH_EVERY + 16);

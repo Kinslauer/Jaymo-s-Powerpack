@@ -148,6 +148,7 @@
     },
     "meet": {
       "do": "talk",
+      "scene_talk": [{"op": "look", "who": "girl", "at": "player", "delay": 20}],
       "who": "mother",
       "goal": "Speak with the widow at {place:cottage}",
       "say": {
@@ -227,6 +228,7 @@
     },
     "keeper": {
       "do": "talk",
+      "scene_talk": [{"op": "hold", "who": "keeper", "item": "minecraft:lantern", "ticks": 400}],
       "who": "keeper",
       "goal": "Ask the lamp-keeper at {place:lodge} about the market",
       "say": [
@@ -284,6 +286,7 @@
     },
     "rows_walk": {
       "do": "vigil",
+      "scene": [{"op": "hush", "ticks": 1200}, {"op": "effect", "who": "player", "effect": "minecraft:darkness", "ticks": 400}, {"op": "sound", "sound": "minecraft:ambient.cave", "at": "rows", "volume": 0.6, "only": true, "delay": 100}],
       "at": "burying",
       "radius": 16,
       "gap": 9,
@@ -382,61 +385,7 @@
         "faith": "The Warden lets them trade one night. He never said they could keep a girl's own self on a board.",
         "gain": "A season is a long time to be without a thing. Pay in coin, if it must be paid."
       },
-      "replies": [
-        {
-          "say": "Coin, then. {coins:30}. Weigh it.",
-          "needs_coins": 30,
-          "then": "paid_jar",
-          "mark": "market_paid_coin"
-        },
-        {
-          "say": "Six of the old green stones.",
-          "needs_item": {
-            "item": "minecraft:emerald",
-            "count": 6
-          },
-          "then": "paid_jar",
-          "mark": "market_paid_stones"
-        },
-        {
-          "say": "Take the same of mine, for a season.",
-          "then": "paid_jar",
-          "mark": "market_gave_own",
-          "for": [
-            "mercy",
-            "courage"
-          ],
-          "irks": [
-            "gain"
-          ]
-        },
-        {
-          "say": "She was a child, and grieving. That was no fair bargain, and you know it.",
-          "then": "given_jar",
-          "mark": "market_shamed_weigher",
-          "for": [
-            "mercy",
-            "law"
-          ],
-          "try": {
-            "how": "persuade",
-            "helps": [
-              "patron:lantern_warden",
-              "mark:market_keeper_told",
-              "mark:market_kept_rule"
-            ],
-            "hurts": [
-              "mark:market_sold_face"
-            ],
-            "fail": "stall_no",
-            "refuse": "Fair? I gave her what she asked for, and she'd give it again tomorrow. Ask her. You'll not talk me off my own board on my one night."
-          }
-        },
-        {
-          "say": "I'll ask the man by the yew.",
-          "then": "see_father"
-        }
-      ],
+      "replies": [{"say": "Coin, then. {coins:30}. Weigh it.", "needs_coins": 30, "then": "paid_jar", "mark": "market_paid_coin"}, {"say": "Six of the old green stones.", "needs_item": {"item": "minecraft:emerald", "count": 6}, "then": "paid_jar", "mark": "market_paid_stones"}, {"say": "Take the same of mine, for a season.", "then": "paid_jar", "mark": "market_gave_own", "for": ["mercy", "courage"], "irks": ["gain"], "scene": [{"op": "dim", "days": 24, "delay": 40}, {"op": "particles", "kind": "ash", "at": "player", "count": 8, "delay": 40}, {"op": "sound", "sound": "minecraft:block.amethyst_block.resonate", "at": "player", "volume": 0.7, "pitch": 0.5, "only": true, "delay": 40}]}, {"say": "She was a child, and grieving. That was no fair bargain, and you know it.", "then": "given_jar", "mark": "market_shamed_weigher", "for": ["mercy", "law"], "try": {"how": "persuade", "helps": ["patron:lantern_warden", "mark:market_keeper_told", "mark:market_kept_rule"], "hurts": ["mark:market_sold_face"], "fail": "stall_no", "refuse": "Fair? I gave her what she asked for, and she'd give it again tomorrow. Ask her. You'll not talk me off my own board on my one night."}}, {"say": "I'll ask the man by the yew.", "then": "see_father"}],
       "when": "moon:new"
     },
     "stall_no": {
@@ -449,6 +398,7 @@
     },
     "paid_jar": {
       "do": "talk",
+      "scene_talk": [{"op": "film", "from": "player", "up": 1.2, "side": 0.6, "at": "weigher", "ticks": 80}, {"op": "swing", "who": "weigher", "delay": 20}, {"op": "sound", "sound": "minecraft:block.chain.place", "at": "weigher", "volume": 0.8, "delay": 22}],
       "who": "weigher",
       "not_now": "Not tonight. Come when there's no moon to see us by.",
       "give": [
@@ -477,6 +427,7 @@
     },
     "given_jar": {
       "do": "talk",
+      "scene_talk": [{"op": "film", "from": "player", "up": 1.2, "side": 0.6, "at": "weigher", "ticks": 80}, {"op": "swing", "who": "weigher", "delay": 20}, {"op": "sound", "sound": "minecraft:block.chain.place", "at": "weigher", "volume": 0.8, "delay": 22}],
       "who": "weigher",
       "not_now": "Not tonight. Come when there's no moon to see us by.",
       "give": [
@@ -497,6 +448,7 @@
     },
     "see_father": {
       "do": "talk",
+      "scene": [{"op": "glimpse", "at": "father", "ticks": 60}],
       "who": "father",
       "goal": "Speak with the man by the yew",
       "not_now": "Not tonight. Come when there's no moon to see us by.",
@@ -578,6 +530,7 @@
     },
     "after": {
       "do": "talk",
+      "scene_talk": [{"op": "particles", "kind": "hearts", "at": "girl", "count": 4, "delay": 40}],
       "who": "girl",
       "goal": "See how {girl} is",
       "say": {

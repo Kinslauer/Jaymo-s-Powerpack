@@ -165,7 +165,20 @@ public final class Prejudice {
 	 * whole body shows what they are).
 	 */
 	static boolean masked(Player p) {
+		return behindMask(p) || passesAsHuman(p);
+	}
+
+	/** Whether {@code p} wears a full mask that hides their blood (never a Bio-built's). */
+	static boolean behindMask(Player p) {
 		return Identities.masked(p) && !Heritage.is(p, Heritage.Kind.BIOBUILT);
+	}
+
+	/**
+	 * (Blood Awakening, Andy: "you should be able to blend in with humans, they cant tell you're undead at all") An awakened
+	 * Hollow passes for human, bare-faced: townsfolk see no dead walking, mind no blood, and take them in as one of their own.
+	 */
+	public static boolean passesAsHuman(Player p) {
+		return Heritage.is(p, Heritage.Kind.HOLLOW) && TreeLocks.awakened(p);
 	}
 
 	/** (0.7.357) {@code p} shows their blood whatever they wear: the Bio-built. */

@@ -3,9 +3,11 @@ package com.jaymoskingdoms;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.function.Predicate;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 
@@ -27,12 +29,62 @@ public final class SharedPools {
 	/** A set that keeps its own placement: the villages on the islands of Mohknee's crossing stand at exact places ({@code IslandStructure}'s only_at). */
 	static final Identifier OWN_PLACES = JaymosKingdoms.id("crossing_isle_villages");
 
+	/**
+	 * Structures taken out of the world altogether. Moog's Voyager Structures' villager statue: its id has "village" in it,
+	 * so it joined the village pool, and it won village spots that should have held towns (seven of seven near spawn on
+	 * one stacked world). Andy asked for it gone completely.
+	 */
+	static final Set<Identifier> REMOVED = Set.of(Identifier.fromNamespaceAndPath("mvs", "villager_statue"));
+
 	private SharedPools() {
 	}
 
 	public static List<Holder<StructureSet>> merge(List<Holder<StructureSet>> sets) {
-		List<Holder<StructureSet>> out = pool(sets, VILLAGES, SharedPools::village);
+		List<Holder<StructureSet>> out = pool(withoutRemoved(sets), VILLAGES, SharedPools::village);
 		return pool(out, OUTPOSTS, SharedPools::outpost);
+	}
+
+	/**
+	 * The set a world really draws from in place of {@code set}: the shared pool it was merged into, from {@code state}'s
+	 * placement (the world's, made by {@code ChunkGeneratorStructureStateMixin}), or {@code set} itself when it wasn't pooled.
+	 * For other mods that work out "which structure starts here" from a set's registry entry (Moog's Paths, which finds the
+	 * towns its roads start from that way): the registry still holds each mod's own set, so they drew from vanilla's five
+	 * villages where the world draws from every mod's, and took a spot another mod's village won for one of vanilla's.
+	 */
+	public static StructureSet drawnFrom(ChunkGeneratorStructureState state, StructureSet set) {
+		if (set.structures().isEmpty()) {
+			return set;
+		}
+		for (Holder<StructureSet> h : state.possibleStructureSets()) {
+			StructureSet pooled = h.value();
+			if (pooled != set && h.unwrapKey().isEmpty() && pooled.structures().size() > set.structures().size()
+				&& set.structures().stream().allMatch(e -> pooled.structures().stream().anyMatch(p -> p.structure().equals(e.structure())))) {
+				return pooled;
+			}
+		}
+		return set;
+	}
+
+	/** {@code sets} with every {@link #REMOVED} structure taken out, and any set left empty by that dropped, so it never generates. */
+	static List<Holder<StructureSet>> withoutRemoved(List<Holder<StructureSet>> sets) {
+		List<Holder<StructureSet>> out = new ArrayList<>(sets.size());
+		for (Holder<StructureSet> h : sets) {
+			List<StructureSet.StructureSelectionEntry> entries = h.value().structures();
+			if (entries.stream().noneMatch(e -> removed(e.structure()))) {
+				out.add(h);
+				continue;
+			}
+			List<StructureSet.StructureSelectionEntry> kept = entries.stream().filter(e -> !removed(e.structure())).toList();
+			if (!kept.isEmpty()) {
+				out.add(Holder.direct(new StructureSet(kept, h.value().placement())));
+			}
+			JaymosKingdoms.LOGGER.info("Removed structure taken out of {}", h.unwrapKey().map(k -> k.identifier().toString()).orElse("a structure set"));
+		}
+		return out;
+	}
+
+	static boolean removed(Holder<Structure> s) {
+		return s.unwrapKey().map(k -> REMOVED.contains(k.identifier())).orElse(false);
 	}
 
 	/**

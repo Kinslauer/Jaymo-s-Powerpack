@@ -35,8 +35,9 @@ import net.minecraft.world.entity.player.Player;
  * <p>
  * The second class climbs slower: its perks, pools and spell power are {@link Classes#SECOND_SHARE} of the first class's
  * ({@link Classes#share}). Both classes' abilities work: the class key {@code J} answers the first; the second class's own key
- * (Right Alt unless rebound) answers the second ({@link Abilities#second}), each with sneak as before. A Sorcerer's element is woken, not
- * taught: a master librarian knows the rite, and the element is picked as it wakes. The Writ of Rebirth unmakes both classes (and the paths and
+ * (Right Alt unless rebound) answers the second ({@link Abilities#second}), each with sneak as before. The Sorcerer is never a second class:
+ * Andy (2026-12-02): "Sorcerer CANNOT be multiclassed. it is natural attunement so you cant learn that". No master teaches
+ * it ({@link #may}); a Sorcerer born to it may still learn a second class. The Writ of Rebirth unmakes both classes (and the paths and
  * feats with them).
  */
 public final class SecondClass {
@@ -64,9 +65,10 @@ public final class SecondClass {
 		MASTERS.put(PlayerClass.MONK, Set.of(VillagerProfession.MASON, VillagerProfession.CARTOGRAPHER));
 		MASTERS.put(PlayerClass.PALADIN, Set.of(VillagerProfession.CLERIC, VillagerProfession.ARMORER));
 		MASTERS.put(PlayerClass.RANGER, Set.of(VillagerProfession.FLETCHER, VillagerProfession.BUTCHER));
+		// the Hunter: the swordsmith who forges a hunter's blades, and the butcher who knows what a monster is made of
+		MASTERS.put(PlayerClass.HUNTER, Set.of(VillagerProfession.WEAPONSMITH, VillagerProfession.BUTCHER));
 		MASTERS.put(PlayerClass.WARLOCK, Set.of(VillagerProfession.LIBRARIAN));
-		// (an element is woken, not taught: the keeper of the old books knows the rite that wakes it)
-		MASTERS.put(PlayerClass.SORCERER, Set.of(VillagerProfession.LIBRARIAN));
+		// no Sorcerer: an element is born in one, never taught (Andy's ruling)
 		MASTERS.put(PlayerClass.ARTIFICER, Set.of(VillagerProfession.ARMORER, VillagerProfession.CLERIC));
 		MASTERS.put(PlayerClass.TINKERER, Set.of(VillagerProfession.TOOLSMITH, VillagerProfession.WEAPONSMITH, VillagerProfession.ARMORER));
 	}
@@ -115,7 +117,13 @@ public final class SecondClass {
 	public static boolean may(ServerPlayer player, PlayerClass cls) {
 		PlayerClass first = Classes.classOf(player);
 		// (Andy's skill-tree locks) a second-class perk (any pillar's, at level 15) stands in for the Skeleton Lord
-		return first != null && first != cls && Classes.second(player) == null && (player.isCreative() || unlocked(player));
+		// (Black Panther pick A8) a god's priest and a demon's Warlock are never one person
+		boolean godAndDemon = first == PlayerClass.CLERIC && cls == PlayerClass.WARLOCK || first == PlayerClass.WARLOCK && cls == PlayerClass.CLERIC;
+		// Andy: "Sorcerer CANNOT be multiclassed": born to it, never taught
+		if (cls == PlayerClass.SORCERER) {
+			return false;
+		}
+		return first != null && first != cls && !godAndDemon && Classes.second(player) == null && (player.isCreative() || unlocked(player));
 	}
 
 	/** Whether multiclassing is open to {@code player}: a second-class perk in any pillar (both sides). */
@@ -259,8 +267,8 @@ public final class SecondClass {
 			player.setAttached(Classes.CLASS, new Classes.Chosen(first.cls(), first.option(), List.copyOf(merged), first.selected()));
 		}
 		Classes.refresh(player);
-		// one patron at a time: the first one sworn keeps the oath
-		boolean patronClass = cls == PlayerClass.CLERIC || cls == PlayerClass.WARLOCK;
+		// one patron at a time: the first one sworn keeps the oath (a Warlock's pact is a demon's, and always its own)
+		boolean patronClass = cls == PlayerClass.CLERIC;
 		Classes.begin(player, cls, patronClass && Patrons.of(player) != null ? "" : option);
 		ServerLevel level = player.level();
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7F, 0.8F);

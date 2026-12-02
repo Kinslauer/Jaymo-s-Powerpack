@@ -22,6 +22,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ServerExplosion;
@@ -202,6 +203,9 @@ public final class BlastGore {
 			if (blunderShot(source) && entity.level() instanceof ServerLevel) {
 				shot(entity);
 			}
+			if (gore(entity, source) && entity.level() instanceof ServerLevel) {
+				before(entity);
+			}
 			return true;
 		});
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
@@ -241,7 +245,62 @@ public final class BlastGore {
 	}
 
 	public static boolean blast(DamageSource source) {
-		return source.is(DamageTypeTags.IS_EXPLOSION);
+		return source.is(DamageTypeTags.IS_EXPLOSION) || blasting != null && source.getEntity() == blasting;
+	}
+
+	/** Whose blows count as a blast just now ({@link #asBlast}), or null. */
+	private static @Nullable Entity blasting;
+
+	/**
+	 * Andy (2026-12-01), of a Z Fighter's ki blast: "it should just operate like an explosive". The blows {@code by} deals in
+	 * {@code hurt} (with their own damage, not an explosion's) count as a blast of {@code radius} going off at {@code centre}:
+	 * bodies killed close in may be blown apart and survivors may lose limbs, as under any explosion ({@link #closeness}).
+	 */
+	public static void asBlast(Entity by, Vec3 centre, float radius, Runnable hurt) {
+		Entity before = blasting;
+		blasting = by;
+		GOING_OFF.push(new Blast(centre, radius));
+		try {
+			hurt.run();
+		} finally {
+			GOING_OFF.poll();
+			blasting = before;
+		}
+	}
+
+	/**
+	 * Andy (2026-12-01): "humanoids resist the gibbing and laser dismember unless they are below 20% health, so it acts more like
+	 * an execution/ fight ender". Someone built like a person ({@link Dismember#canLoseParts}) is burst, or loses a limb to a
+	 * blast, shot or laser, only at or under this share of their health, or downed.
+	 */
+	public static final float FIGHT_OVER_HEALTH = 0.2F;
+	/** Each body's health and whether it was down as the first gore of this tick reached it: {game time, health bits, downed}. */
+	private static final Map<LivingEntity, long[]> HIT_FROM = new WeakHashMap<>();
+
+	/** Notes {@code entity}'s state before this tick's first gore blow ({@link #fightOver}). */
+	private static void before(LivingEntity entity) {
+		long now = entity.level().getGameTime();
+		long[] was = HIT_FROM.get(entity);
+		if (was == null || was[0] != now) {
+			HIT_FROM.put(entity, new long[] {now, Float.floatToIntBits(entity.getHealth()),
+				com.jaymospowers.core.wounds.Downed.isDowned(entity) ? 1 : 0});
+		}
+	}
+
+	/**
+	 * Whether {@code entity}'s fight is over enough to be torn ({@link #FIGHT_OVER_HEALTH}): anything not built like a person
+	 * always is; a person only if down, or at or under the share of their health, as they were before this tick's first blast,
+	 * shot or crushing blow on them (or now, if none has landed this tick).
+	 */
+	public static boolean fightOver(LivingEntity entity) {
+		if (!Dismember.canLoseParts(entity)) {
+			return true;
+		}
+		long[] was = HIT_FROM.get(entity);
+		boolean fresh = was != null && was[0] == entity.level().getGameTime();
+		float health = fresh ? Float.intBitsToFloat((int) was[1]) : entity.getHealth();
+		boolean down = fresh ? was[2] != 0 : com.jaymospowers.core.wounds.Downed.isDowned(entity);
+		return down || health <= entity.getMaxHealth() * FIGHT_OVER_HEALTH;
 	}
 
 	/** {@code entity} is being torn by a blast, a blunderbuss shot or a crushing blow ({@link #crushedNow}). */
@@ -564,7 +623,8 @@ public final class BlastGore {
 		if (NoOneShot.spared(entity, source)) {
 			return false;
 		}
-		if (!gore(entity, source) || entity instanceof Player p && (p.isCreative() || p.isSpectator()) || stone(entity)) {
+		if (!gore(entity, source) || entity instanceof Player p && (p.isCreative() || p.isSpectator()) || stone(entity)
+			|| !fightOver(entity)) {
 			return false;
 		}
 		long now = entity.level().getGameTime();
@@ -629,7 +689,7 @@ public final class BlastGore {
 			return;
 		}
 		boolean shot = blunderShot(source);
-		if (shot && !limbRoll(entity)) {
+		if (shot && !limbRoll(entity) || !fightOver(entity)) {
 			return;
 		}
 		if (entity.getRandom().nextFloat() < (shot ? 1.0F : CORPSE_LIMB) * chance(entity, by, limbBase(source, closeness), source)) {
@@ -643,7 +703,8 @@ public final class BlastGore {
 	private static void survived(LivingEntity entity, DamageSource source, float taken) {
 		boolean shot = blunderShot(source);
 		// (a shot's pellets each hit light: the shot counts as one blow, rolled on its first pellet)
-		if (!shot && taken < Dismember.MIN_DAMAGE || !Dismember.canLoseParts(entity) || entity instanceof Player p && (p.isCreative() || p.isSpectator())) {
+		if (!shot && taken < Dismember.MIN_DAMAGE || !Dismember.canLoseParts(entity) || entity instanceof Player p && (p.isCreative() || p.isSpectator())
+			|| !fightOver(entity)) {
 			return;
 		}
 		if (shot && !limbRoll(entity)) {

@@ -40,9 +40,13 @@ import org.jspecify.annotations.Nullable;
  * jumping (a vault), and falls further unhurt and lands softer.</li>
  * <li><b>Mage: Evoker or Warder.</b> An Evoker's blasting spells hit harder and never hurt their friends. A Warder's wards
  * (Warding, Sanctuary, Bulwark) last longer, and Warding soaks a step more.</li>
- * <li><b>Ranger: Hunter or Beast Master.</b> A Hunter does more to the favoured foe and reads its trail further
- * ({@link TrailReading}). A Beast Master bonds with a beast they tamed (sneak and the class key, looking at it): it grows
- * with their Ranger level, tougher, harder-biting and a little bigger.</li>
+ * <li><b>Ranger: Beast Master</b> at 10 (no longer a crossroads: the Hunter beside it is a class of its own, Andy 2026-12-02).
+ * A Beast Master bonds with a beast they tamed (sneak and the class key, looking at it): it grows with their Ranger level,
+ * tougher, harder-biting and a little bigger.</li>
+ * <li><b>Hunter: Monster Lore</b> ({@link #HUNTER}, kept under its old key), a perk of the Hunter's own tree: more harm to
+ * the Hunter's quarry ({@link Rangers#hunterQuarry}) and their trail read further ({@link TrailReading}).</li>
+ * <li><b>Ranger, at 15: bounty hunter, frost tracker or war bowman</b> (RPG classes patch 5). Their perks and skills are {@link ArcherWays}' and {@link ArcherSkills}'. A frost tracker who is a Beast Master may
+ * bond a polar bear too, which no one can tame ({@link ArcherWays#befriend}).</li>
  * </ul>
  */
 public final class ClassForks {
@@ -58,13 +62,15 @@ public final class ClassForks {
 	static final int WARDER_SOAK = 1;
 	/** The wards a Warder's last longer. */
 	static final Set<String> WARDS = Set.of("warding", "sanctuary", "bulwark");
-	/** Hunter: this share more on the favoured foe; the foe's trail read this many times as far. */
+	/** Hunter: this share more on a monster ({@link Rangers#hunterQuarry}); a monster's trail read this many times as far. */
 	static final double HUNTER_DAMAGE = 0.25, HUNTER_TRACK = 1.5;
 	/** Beast Master: a bonded beast's gains per Ranger level (health, bite, size share). */
 	static final double BEAST_HEALTH = 1.0, BEAST_BITE = 0.2, BEAST_SIZE = 0.01;
 
 	public static final String ASSASSIN = "thief_assassin", ACROBAT = "thief_acrobat", EVOKER = "mage_evoker", WARDER = "mage_warder",
 		HUNTER = "ranger_hunter", BEASTS = "ranger_beasts";
+	/** The Ranger's second crossroads, at 15 (RPG classes patch 5): bounty hunter, frost tracker, war bowman ({@link ArcherWays}). */
+	public static final String BOUNTY = "ranger_bounty", FROST = "ranger_frost", WAR = "ranger_war";
 
 	/** A Beast Master's bonded beast. Saved, kept through death. */
 	static final AttachmentType<UUID> BEAST = AttachmentRegistry.create(JaymosKingdoms.id("ranger_beast"),
@@ -104,7 +110,7 @@ public final class ClassForks {
 		if (blast(source, player) && ClassTrees.has(player, EVOKER) > 0) {
 			amount *= 1.0F + (EVOKER_DAMAGE - 1.0F) * Math.min(1.0F, ClassTrees.power(player, EVOKER));
 		}
-		if (ClassTrees.has(player, HUNTER) > 0 && Rangers.isFoe(Rangers.foe(player), target)) {
+		if (ClassTrees.has(player, HUNTER) > 0 && Rangers.hunterQuarry(target)) {
 			amount *= (float) (1.0 + HUNTER_DAMAGE * Math.min(1.0F, ClassTrees.power(player, HUNTER)));
 		}
 		return amount;
@@ -135,7 +141,13 @@ public final class ClassForks {
 	 * ordinary pet). False when it wasn't that (the key goes on to claim the land).
 	 */
 	static boolean bond(ServerPlayer player) {
-		if (ClassTrees.has(player, BEASTS) == 0 || !(Arcana.sighted(player) instanceof TamableAnimal beast) || !beast.isTame() || !beast.isOwnedBy(player)) {
+		if (ClassTrees.has(player, BEASTS) == 0) {
+			return false;
+		}
+		LivingEntity beast = Arcana.sighted(player);
+		// (RPG classes patch 5) a frost tracker's polar bear, befriended with a fish, as no one can tame one
+		boolean polar = beast instanceof net.minecraft.world.entity.animal.polarbear.PolarBear bear && ArcherWays.befriend(player, bear);
+		if (!polar && (!(beast instanceof TamableAnimal tame) || !tame.isTame() || !tame.isOwnedBy(player))) {
 			return false;
 		}
 		LivingEntity old = beast(player);

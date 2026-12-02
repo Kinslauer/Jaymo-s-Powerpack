@@ -135,8 +135,11 @@
   },
   "first": "ask",
   "steps": {
+    "search_jars": {"do": "search", "at": "hearth", "goal": "Look round {herbwife}'s hearth while you're there", "clues": [{"name": "Her Herb Jars", "item": "minecraft:decorated_pot", "lore": ["A shelf of crocks, every lid still on, the dust on them unbroken.", "Nobody has been at her herbs since they took her. Whatever went in that well, it didn't come out of these."], "mark": "duck_jars_shut", "journal": "Her herb jars stand on the shelf with their lids on and the dust unbroken. Nothing went from them into any well."}], "then": "search_well", "within": "ordeal", "late": "end:missed", "until": "before she goes to the water"},
+    "feed_goat": {"do": "use", "item": "minecraft:wheat", "beast": "minecraft:goat", "at": "hearth", "radius": 24, "take": 1, "scene_near": {"at": "hearth", "range": 40, "do": [{"op": "beasts", "kind": "minecraft:goat", "at": "hearth", "count": 1, "watch": "player"}]}, "give": [{"item": "minecraft:wheat", "count": 2, "name": "A Twist of Hay from the Lockup", "lore": ["She had it in her sleeve.", "For the goat."]}], "goal": "Feed {herbwife}'s goat at {place:hearth}", "journal": "I fed {herbwife}'s goat at her door. She ate it out of my hand as if she'd been waiting for me in particular.", "then": "search_jars", "within": "ordeal", "late": "end:missed", "until": "before she goes to the water"},
     "ask": {
       "do": "talk",
+      "scene_talk": [{"op": "crowd", "at": "giver", "range": 24, "count": 4, "watch": "giver"}, {"op": "extra", "as": "mother", "at": "giver", "female": true, "ticks": 1600}, {"op": "look", "who": "+mother", "at": "player", "delay": 20}],
       "who": "giver",
       "clock": {
         "ordeal": 4,
@@ -161,27 +164,11 @@
     },
     "see_herbwife": {
       "do": "talk",
+      "scene_talk": [{"op": "look", "who": "herbwife", "at": "player"}],
       "who": "herbwife",
       "goal": "Hear {herbwife} at {place:lockup}",
-      "say": {
-        "?truth=herbwife": [
-          "Another one come to look at the witch. No? Then sit, if you can find a dry place.",
-          "I said the well would turn on them. I did say it. They had let the cover rot and the cattle drink at the lip, and I said a well kept like that turns. That is not a curse. That is forty years of looking at wells.",
-          "Go and taste it. Not much. A curse has no taste. Tell me what that water tastes of, because nobody will let me near enough to find out, and I have lain here thinking of little else. I have a notion I'll not like the answer. {prentice} keeps my hearth while I am in here. Ask there for whatever you need."
-        ],
-        "?": [
-          "Another one come to look at the witch. No? Then sit, if you can find a dry place.",
-          "I said the well would turn on them. I did say it. They had let the cover rot and the cattle drink at the lip, and I said a well kept like that turns. That is not a curse. That is forty years of looking at wells.",
-          "Go and taste it. Not much. A curse has no taste. Whatever is in that water has a taste and a smell and came from somewhere uphill, and somebody knows where. {prentice} keeps my hearth while I am in here. Ask there for whatever you need."
-        ]
-      },
-      "replies": [
-        {
-          "say": "I'll taste it.",
-          "then": "search_well",
-          "journal": "{herbwife} owns she said the well would turn, because it was badly kept. She says a curse has no taste, and told me to go and taste the water."
-        }
-      ],
+      "say": {"?truth=herbwife": ["Another one come to look at the witch. No? Then sit, if you can find a dry place.", "I said the well would turn on them. I did say it. They had let the cover rot and the cattle drink at the lip, and I said a well kept like that turns. That is not a curse. That is forty years of looking at wells.", "Go and taste it. Not much. A curse has no taste. Tell me what that water tastes of, because nobody will let me near enough to find out, and I have lain here thinking of little else. I have a notion I'll not like the answer. {prentice} keeps my hearth while I am in here. Ask there for whatever you need. And feed my goat, will you, before anything? She's tied at my door, and nobody's been near her since they took me. She'll not forgive me."], "?": ["Another one come to look at the witch. No? Then sit, if you can find a dry place.", "I said the well would turn on them. I did say it. They had let the cover rot and the cattle drink at the lip, and I said a well kept like that turns. That is not a curse. That is forty years of looking at wells.", "Go and taste it. Not much. A curse has no taste. Whatever is in that water has a taste and a smell and came from somewhere uphill, and somebody knows where. {prentice} keeps my hearth while I am in here. Ask there for whatever you need. And feed my goat, will you, before anything? She's tied at my door, and nobody's been near her since they took me. She'll not forgive me."]},
+      "replies": [{"say": "I'll taste it.", "then": "feed_goat", "journal": "{herbwife} owns she said the well would turn, because it was badly kept. She says a curse has no taste, and told me to go and taste the water."}],
       "within": "ordeal",
       "late": "end:missed",
       "until": "before she goes to the water"
@@ -252,6 +239,7 @@
     },
     "upstream": {
       "do": "search",
+      "scene_near": {"at": "spring", "range": 24, "do": [{"op": "glimpse", "at": "spring", "ticks": 60}, {"op": "sound", "sound": "minecraft:entity.bee.loop", "at": "spring", "volume": 0.5, "pitch": 1.6, "only": true}]},
       "at": "spring",
       "goal": "Follow the water uphill to {place:spring}",
       "clues": [
@@ -326,6 +314,7 @@
     },
     "see_tanner": {
       "do": "talk",
+      "scene_talk": [{"op": "hold", "who": "tanner", "item": "minecraft:leather", "ticks": 300}, {"op": "work", "who": "tanner", "every": 25, "ticks": 300}],
       "who": "tanner",
       "goal": "Ask at {place:tanyard} what {tanner} heard at the well",
       "say": {
@@ -378,6 +367,7 @@
     },
     "see_shepherd": {
       "do": "talk",
+      "scene_talk": [{"op": "hold", "who": "shepherd", "item": "minecraft:shears", "ticks": 300}, {"op": "work", "who": "shepherd", "every": 30, "ticks": 300}],
       "who": "shepherd",
       "goal": "Ask at {place:fold} what {shepherd} knows",
       "say": {
@@ -430,6 +420,7 @@
     },
     "choose": {
       "do": "talk",
+      "scene_talk": [{"op": "hush", "ticks": 400}, {"op": "look", "who": "prentice", "at": "lockup", "delay": 20}],
       "who": "prentice",
       "goal": "Go to {prentice} at {place:hearth}, and settle what to do",
       "say": {
@@ -486,6 +477,7 @@
     },
     "bring_iron": {
       "do": "bring",
+      "scene_done": [{"op": "film", "from": "player", "up": 1.2, "side": 0.6, "at": "prentice", "ticks": 90}, {"op": "particles", "kind": "embers", "at": "prentice", "count": 4}, {"op": "hold", "who": "prentice", "item": "minecraft:iron_nugget", "ticks": 120}, {"op": "work", "who": "prentice", "every": 15, "ticks": 120, "delay": 5}],
       "who": "prentice",
       "item": "minecraft:iron_nugget",
       "count": 8,
@@ -510,6 +502,7 @@
     },
     "ordeal": {
       "do": "vigil",
+      "scene": [{"op": "crowd", "at": "pond", "range": 48, "count": 12, "watch": "herbwife"}, {"op": "hush", "ticks": 800, "delay": 100}, {"op": "glimpse", "at": "herbwife", "ticks": 40, "delay": 160}, {"op": "sound", "sound": "minecraft:entity.generic.splash", "at": "herbwife", "volume": 1.0, "delay": 200}, {"op": "particles", "kind": "bubbles", "at": "herbwife", "count": 10, "delay": 220}, {"op": "glimpse", "at": "stranger", "ticks": 30, "delay": 230}, {"op": "particles", "kind": "bubbles", "at": "herbwife", "count": 10, "delay": 270}, {"op": "glimpse", "at": "giver", "ticks": 30, "delay": 280}, {"op": "look", "who": "giver", "at": "player", "delay": 300}],
       "at": "pond",
       "when": "day",
       "radius": 14,
@@ -632,6 +625,7 @@
     },
     "trial_gate": {
       "do": "talk",
+      "scene_talk": [{"op": "crowd", "at": "giver", "range": 40, "count": 10, "watch": "giver"}],
       "who": "giver",
       "when": "day",
       "goal": "Speak before the examiner",

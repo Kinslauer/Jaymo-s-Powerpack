@@ -1,14 +1,20 @@
 package com.jaymospowers.armory;
 
 import com.jaymospowers.gear.arrow.mixin.ArrowPierceInvoker;
+import java.util.List;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ChargedProjectiles;
+import net.minecraft.world.item.component.CustomModelData;
 import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
@@ -18,6 +24,8 @@ import org.jspecify.annotations.Nullable;
  * {@link #WIND} times as long, clicking round the ratchet as it goes, and what it looses flies {@link #POWER} times as
  * fast (so hits that much harder, and drops less), spreads {@link #SPREAD} as much, and goes on through the first body
  * it strikes. Quick Charge still shortens the winding.
+ * <p>(Hunter's Road, patch 8, "E3") This is the hunter's crossbow: dyeable (the tiller takes the dye, {@code dyed_color}), and it loads
+ * crossbow bolts ({@link Bolts}), showing which one is in it ({@link #look}) by the item's custom model data.
  */
 public class HeavyCrossbowItem extends CrossbowItem {
 	/** How many times a crossbow's loading time the winding takes (a crossbow's is 25 ticks). */
@@ -60,6 +68,41 @@ public class HeavyCrossbowItem extends CrossbowItem {
 		} else if (held < wound && held % CLICK == 0) {
 			level.playSound(null, user.getX(), user.getY(), user.getZ(), SoundEvents.CHAIN_STEP, SoundSource.PLAYERS, 0.5F,
 				0.9F + 0.6F * held / wound);
+		}
+	}
+
+	/**
+	 * What the loaded crossbow looks like: the kind of bolt in it ({@code plain}, {@code blunt}, {@code piercing}, {@code exploding},
+	 * {@code broadhead}, {@code _oiled} when oiled), written to the stack's first custom model string so the item's definition can pick its
+	 * model; nothing in it, or an arrow, and the string is taken off.
+	 */
+	@Override
+	public void inventoryTick(ItemStack stack, ServerLevel level, Entity owner, EquipmentSlot slot) {
+		super.inventoryTick(stack, level, owner, slot);
+		look(stack);
+	}
+
+	/** Sets the stack's loaded look from what it holds. */
+	public static void look(ItemStack stack) {
+		String want = null;
+		ChargedProjectiles loaded = stack.get(DataComponents.CHARGED_PROJECTILES);
+		if (loaded != null && !loaded.isEmpty()) {
+			for (ItemStack shot : loaded.itemCopies().toList()) {
+				Bolts.Kind kind = Bolts.kind(shot);
+				if (kind != null) {
+					want = kind.id.replace("_bolt", "").replace("bolt", "plain") + (shot.getItem() instanceof BoltItem bolt && bolt.oiled ? "_oiled" : "");
+					break;
+				}
+			}
+		}
+		CustomModelData now = stack.get(DataComponents.CUSTOM_MODEL_DATA);
+		String has = now == null ? null : now.getString(0);
+		if (want == null ? has != null : !want.equals(has)) {
+			if (want == null) {
+				stack.remove(DataComponents.CUSTOM_MODEL_DATA);
+			} else {
+				stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(), List.of(), List.of(want), List.of()));
+			}
 		}
 	}
 

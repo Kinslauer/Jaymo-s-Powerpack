@@ -32,6 +32,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * Nor anyone hogtied or grabbed on a lasso ({@link com.jaymoskingdoms.forms.Lasso#pinned}) at anybody.
  * Nor anyone under a tavern's roof at one of the adventurers there, or they at anyone ({@link com.jaymoskingdoms.Adventurers#spares}).
  * Nor a Mohknee camp and the pillager band living with it at each other ({@link com.jaymoskingdoms.MohkneeBands#spares}).
+ * Nor a raid's raiders and a Night Bleeder villager who came with it at each other ({@link com.jaymoskingdoms.NpcVampires#raidSpares}).
  */
 @Mixin(LivingEntity.class)
 public abstract class ThrallTargetMixin {
@@ -55,6 +56,7 @@ public abstract class ThrallTargetMixin {
 			|| com.jaymoskingdoms.SizeArts.unnoticed((LivingEntity)(Object)this, target)
 			|| com.jaymoskingdoms.McaCompat.LOADED && com.jaymoskingdoms.Adventurers.spares((LivingEntity)(Object)this, target)
 			|| com.jaymoskingdoms.MohkneeBands.spares((LivingEntity)(Object)this, target)
+			|| com.jaymoskingdoms.NpcVampires.raidSpares((LivingEntity)(Object)this, target)
 			|| com.jaymoskingdoms.forms.Lasso.pinned((LivingEntity)(Object)this)) {
 			cir.setReturnValue(false);
 		}

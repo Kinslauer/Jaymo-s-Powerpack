@@ -253,6 +253,14 @@ public final class ThrownRocks {
 		player.setAttached(THROW, value(hold.id, hold.charge, THROWING) | MAIN_ARM);
 	}
 
+	/** A hurl still being drawn back (a held toss, {@code armory.HeldToss}): the arm stays up, however long it's held. */
+	public static void hurlKept(ServerPlayer player) {
+		Hold hold = WINDING.get(player.getUUID());
+		if (hold != null && hold.hurl && hold.thrown < 0) {
+			hold.heard = player.level().getGameTime();
+		}
+	}
+
 	/** (0.21.8) The Lift dropped what it held before the hurl: the arm comes back down. */
 	public static void hurlDropped(ServerPlayer player) {
 		Hold hold = WINDING.get(player.getUUID());

@@ -53,7 +53,8 @@ public final class MenuCompat {
 	static final String MAP_SCREEN = "com.jaymospowers.client.menu.MapScreen";
 	/** Where Kingdoms' tabs sit among Powers' (Character 0, Powers 10, Map 50). */
 	static final int ORDER_CLASS = 15, ORDER_SKILLS = 20, ORDER_FORMS = 22, ORDER_STORY = 25, ORDER_GROWTH = 27, ORDER_JOURNAL = 30, ORDER_FACTION = 40, ORDER_PARTY = 60,
-		ORDER_MAGIC = 24, ORDER_VALOR = 26, ORDER_BOONS = 28, ORDER_TIER = 35, ORDER_FOLLOWERS = 62, ORDER_DAILY = 36, ORDER_TITLES = 29, ORDER_REWARDS = 71, ORDER_CONTROLS = 31, ORDER_BLOOD = 32;
+		ORDER_MAGIC = 24, ORDER_VALOR = 26, ORDER_BOONS = 28, ORDER_TIER = 35, ORDER_FOLLOWERS = 62, ORDER_DAILY = 36, ORDER_TITLES = 29, ORDER_REWARDS = 71, ORDER_CONTROLS = 31, ORDER_BLOOD = 32,
+		ORDER_HAIR = 33;
 	/** The pins' colour for your party. */
 	static final int PARTY_PIN = 0xFFC21A;
 
@@ -104,6 +105,13 @@ public final class MenuCompat {
 				Component.translatable("menu.jaymoskingdoms.tab.blood"), (Runnable)BloodPageScreen::open,
 				(Predicate<Screen>)s -> s instanceof BloodPageScreen, (Function<Screen, int[]>)s -> ((BloodPageScreen)s).corner(),
 				(BooleanSupplier)BloodPageScreen::available);
+			// your hair: how long it is, when it next grows, any tie or dye, and what your tools can do (with MCA)
+			register.invoke(null, "hair", ORDER_HAIR, (Supplier<ItemStack>)() -> new ItemStack(com.jaymoskingdoms.HairGrowth.SCISSORS),
+				Component.translatable("menu.jaymoskingdoms.tab.hair"),
+				(Runnable)() -> Minecraft.getInstance().gui.setScreen(new com.jaymoskingdoms.client.hair.HairScreen()),
+				(Predicate<Screen>)s -> s instanceof com.jaymoskingdoms.client.hair.HairScreen,
+				(Function<Screen, int[]>)s -> ((com.jaymoskingdoms.client.hair.HairScreen)s).corner(),
+				(BooleanSupplier)com.jaymoskingdoms.client.hair.HairScreen::available);
 			tab(register, "story", ORDER_STORY, () -> new ItemStack(Items.WRITABLE_BOOK), "menu.jaymoskingdoms.tab.story",
 				() -> Minecraft.getInstance().gui.setScreen(new RetakingScreen()), s -> s instanceof RetakingScreen, s -> ((RetakingScreen)s).corner());
 			tab(register, "growth", ORDER_GROWTH, () -> new ItemStack(Items.ENCHANTED_BOOK), "menu.jaymoskingdoms.tab.growth",

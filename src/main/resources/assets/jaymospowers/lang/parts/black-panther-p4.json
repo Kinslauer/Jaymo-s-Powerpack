@@ -1,0 +1,21 @@
+{
+	"item.jaymospowers.containment_canister": "Containment Canister",
+	"item.jaymospowers.containment_canister.hint": "Use it on a loose symbiote to seal it in. Hold it to yourself to tear yours off.",
+	"item.jaymospowers.sealed_canister": "Sealed Canister",
+	"item.jaymospowers.sealed_canister.hint": "Use it to let it back in.",
+	"message.jaymospowers.web_symbiote.hunger.low.1": "Again. Call us again.",
+	"message.jaymospowers.web_symbiote.hunger.low.2": "You reach for us more than you know.",
+	"message.jaymospowers.web_symbiote.hunger.low.3": "We liked that. Do it again.",
+	"message.jaymospowers.web_symbiote.hunger.low.4": "Your hands are slow without us.",
+	"message.jaymospowers.web_symbiote.hunger.mid.1": "Why do you hold back? We are right here.",
+	"message.jaymospowers.web_symbiote.hunger.mid.2": "Less of you each time. More of us.",
+	"message.jaymospowers.web_symbiote.hunger.mid.3": "You don't need to steer. Let us.",
+	"message.jaymospowers.web_symbiote.hunger.mid.4": "Listen. Only to us.",
+	"message.jaymospowers.web_symbiote.hunger.high.1": "WE ARE THE ONE WALKING NOW.",
+	"message.jaymospowers.web_symbiote.hunger.high.2": "THERE IS NO YOU WITHOUT US.",
+	"message.jaymospowers.web_symbiote.hunger.high.3": "STOP PRETENDING YOU DECIDE.",
+	"message.jaymospowers.web_symbiote.hunger.high.4": "LOUDER. WE ARE ALL YOU HEAR.",
+	"message.jaymospowers.web_symbiote.canister.rip.1": "No! Not the cold! Not the cold!",
+	"message.jaymospowers.web_symbiote.canister.rip.2": "You tear us out like a splinter. We will remember whose hands.",
+	"message.jaymospowers.web_symbiote.canister.rip.3": "Iron and glass. After everything. We will remember."
+}

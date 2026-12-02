@@ -299,15 +299,34 @@ public final class Quests {
 	 * A new day: the giver rolls whether they have work, as {@link #hasWork} decides for a player of {@code rep} with their
 	 * settlement (whoever is about when the day's first roll is made); their mark follows.
 	 */
-	private static Offer refresh(ServerLevel level, LivingEntity giver, int rep) {
+	private static Offer refresh(ServerLevel level, LivingEntity giver, Faction f, int rep) {
 		Offer offer = giver.getAttachedOrElse(OFFER, new Offer(-1L, false, Optional.empty()));
 		long day = day(level);
 		if (offer.nextDay() <= day) {
-			offer = new Offer(day + 1, hasWork(giver, rep, level.getRandom()), Optional.empty());
+			boolean has = hasWork(giver, rep, level.getRandom());
+			// (whether today's work is a tale is settled now, not when someone asks: a tale's giver wears no mark and
+			// seeks the player out for a word in private instead, see PrivateWords)
+			Quest tale = has && !(giver instanceof Folk) ? Tales.offer(level, giver, f) : null;
+			offer = new Offer(day + 1, has, Optional.ofNullable(tale));
 			giver.setAttached(OFFER, offer);
 		}
-		mark(giver, offer.has() || Tales.wants(giver));
+		mark(giver, markable(offer));
 		return offer;
+	}
+
+	/**
+	 * Andy, 2026-12-02: the mark over a head is only ever for everyday side work (an errand, a chore); a tale's giver, or
+	 * one whose tale wants a word, comes to find the player instead ({@link PrivateWords}).
+	 */
+	private static boolean markable(Offer offer) {
+		return offer.has() && offer.quest().map(q -> q.kind() != Quest.TALE).orElse(true);
+	}
+
+	/** {@code giver}'s tale on offer today, not yet told (for {@link PrivateWords} to come and tell it), or null. */
+	static @Nullable Quest taleOffered(LivingEntity giver) {
+		Offer offer = giver.getAttached(OFFER);
+		return offer != null && offer.has() && offer.quest().filter(q -> q.kind() == Quest.TALE).isPresent()
+			&& offer.nextDay() > day((ServerLevel)giver.level()) ? offer.quest().get() : null;
 	}
 
 	/**
@@ -337,7 +356,7 @@ public final class Quests {
 	/** (0.7.21) {@code giver} has {@code q} to offer until tomorrow (a grudge come to a head), whatever their day's lot. */
 	static void offerNow(ServerLevel level, LivingEntity giver, Quest q) {
 		giver.setAttached(OFFER, new Offer(day(level) + 1, true, Optional.of(q)));
-		mark(giver, true);
+		mark(giver, q.kind() != Quest.TALE);
 	}
 
 	/** (0.7.530) {@code giver}'s offer, if it's one of a trouble's (its template starts with {@code prefix}) and not yet taken, is taken back. */
@@ -347,6 +366,12 @@ public final class Quests {
 			giver.setAttached(OFFER, new Offer(offer.nextDay(), false, Optional.empty()));
 			mark(giver, false);
 		}
+	}
+
+	/** {@code giver} (a ruler) has work today for a player of {@code rep}: the day's lot is rolled now if it hasn't been. */
+	static boolean hasWork(ServerLevel level, LivingEntity giver, int rep) {
+		Faction f = settlement(level, giver);
+		return f != null && refresh(level, giver, f, rep).has();
 	}
 
 	/** (0.7.21) {@code giver} has a quest on offer just now. */
@@ -367,16 +392,15 @@ public final class Quests {
 
 	/** The giver's quest, made now if it hasn't been yet (the ruins are looked for once, when someone first asks). */
 	private static @Nullable Quest offered(ServerLevel level, LivingEntity giver, Faction f, int rep) {
-		Offer offer = refresh(level, giver, rep);
+		Offer offer = refresh(level, giver, f, rep);
 		if (!offer.has()) {
 			return null;
 		}
 		if (offer.quest().isPresent()) {
 			return offer.quest().get();
 		}
-		// (some of those with work have a tale to tell instead of an errand)
-		Quest tale = giver instanceof Folk ? null : Tales.offer(level, giver, f);
-		Quest q = tale != null ? tale : giver instanceof Folk ? QuestBoard.king(level, giver, f, level.getRandom()) : QuestBoard.villager(level, giver, f, level.getRandom());
+		// (some of those with work have a tale to tell instead of an errand: that was rolled with the day, in refresh)
+		Quest q = giver instanceof Folk ? QuestBoard.king(level, giver, f, level.getRandom()) : QuestBoard.villager(level, giver, f, level.getRandom());
 		giver.setAttached(OFFER, new Offer(offer.nextDay(), q != null, Optional.ofNullable(q)));
 		mark(giver, q != null);
 		return q;
@@ -432,6 +456,11 @@ public final class Quests {
 				giver.setAttached(OFFER, new Offer(day(level) + 1, false, Optional.empty()));
 			}
 			Quest q = offered(level, giver, f, rep);
+			if (q != null && q.kind() == Quest.REGICIDE) {
+				// (a king doesn't give a death in open court: his spymaster finds you for a word tonight, ErrandsAfield)
+				ErrandsAfield.decree(level, player, giver, q);
+				q = null;
+			}
 			if (q != null && Tales.ofTale(q)) {
 				// (a tale is told, not laid out: the giver starts in on it, if it's one for this player)
 				if (Tales.begin(level, player, giver, f, q)) {
@@ -519,6 +548,24 @@ public final class Quests {
 	}
 
 	private static void accept(ServerLevel level, ServerPlayer player, LivingEntity giver, Faction f, String id) {
+		accept(level, player, giver, f, id, false);
+	}
+
+	/** {@code giver}'s quest on offer today, or null. */
+	static @Nullable Quest offeredNow(LivingEntity giver) {
+		Offer offer = giver.getAttached(OFFER);
+		return offer != null && offer.has() ? offer.quest().orElse(null) : null;
+	}
+
+	/** {@code player} takes {@code giver}'s quest {@code id} away from them, given by another's mouth (a regicide's decree, by night). */
+	static void acceptQuietly(ServerLevel level, ServerPlayer player, LivingEntity giver, String id) {
+		Faction f = settlement(level, giver);
+		if (f != null) {
+			accept(level, player, giver, f, id, true);
+		}
+	}
+
+	private static void accept(ServerLevel level, ServerPlayer player, LivingEntity giver, Faction f, String id, boolean quietly) {
 		Offer offer = giver.getAttachedOrElse(OFFER, new Offer(-1L, false, Optional.empty()));
 		Quest q = offer.quest().orElse(null);
 		if (!offer.has() || q == null || !q.id().equals(id)) {
@@ -546,18 +593,33 @@ public final class Quests {
 			// (a dig: the giver lends a brush)
 			give(player, new ItemStack(Items.BRUSH));
 		}
-		Speech.tell(level, giver, player, Component.translatable(q.royal() ? "quest.jaymoskingdoms.said.accept.king" : "quest.jaymoskingdoms.said.accept"),
-			Speech.GOLD);
+		if (!quietly) {
+			Speech.tell(level, giver, player, Component.translatable(q.royal() ? "quest.jaymoskingdoms.said.accept.king" : "quest.jaymoskingdoms.said.accept"),
+				Speech.GOLD);
+		}
 		player.sendSystemMessage(Component.translatable("quest.jaymoskingdoms.accepted", title(q)).withStyle(ChatFormatting.YELLOW));
 		level.playSound(null, player.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1.0F, 1.0F);
 		// a band that saw it may be waiting where you're headed (docs/Pawn-Plan.md row B3)
 		Wayfinding.questTaken(level, player, q);
+		// (what happens round taking it: the court looks on, the damage shown, the enemy pointed out: ErrandScenes)
+		if (!quietly) {
+			ErrandScenes.accepted(level, player, giver, q);
+		}
 		sync(player, true);
 	}
 
 	private static void turnIn(ServerLevel level, ServerPlayer player, LivingEntity giver, Faction f, String id) {
 		Quest q = quest(player, id);
 		if (q == null || !q.giver().uuid().equals(giver.getUUID()) || !ready(player, q) || QuestJobs.undone(level, player, q)) {
+			return;
+		}
+		if (q.kind() == Quest.LEAD && giver instanceof Mob buyer && ErrandScenes.lookOver(level, player, buyer, q, () -> {
+			// (the beasts looked over: paid, if they're still here on the lead)
+			Quest again = quest(player, id);
+			if (again != null && ready(player, again)) {
+				complete(level, player, giver, f, again);
+			}
+		})) {
 			return;
 		}
 		complete(level, player, giver, f, q);
@@ -625,6 +687,7 @@ public final class Quests {
 			McaCompat.hearts(giver, player, r.hearts());
 		}
 		Reputation.change(player, f, r.reputation());
+		Karma.light(player, Karma.QUEST, "quest");
 		if (q.royal()) {
 			// (0.7.509) serving a king pleases the Crowned Sun
 			Patrons.deed(player, Patron.CROWNED_SUN, Patrons.DEED_MID, "royal_quest");
@@ -638,6 +701,8 @@ public final class Quests {
 				Speech.GOLD);
 			// (0.7.109) and they remember it
 			Recollections.remember(giver, player, Recollections.Kind.QUEST_DONE, title(q));
+			// (what they do with it, there in front of you: ErrandScenes)
+			ErrandScenes.handedIn(level, player, giver, q);
 		} else {
 			// (handed in at the board: the pay was left there for whoever did it)
 			player.sendSystemMessage(Component.translatable("notice.jaymoskingdoms.handed_in", q.giver().name()).withStyle(ChatFormatting.GRAY));
@@ -692,6 +757,10 @@ public final class Quests {
 			Recollections.remember(giver, player, Recollections.Kind.QUEST_FAILED, title(q));
 		}
 		player.sendSystemMessage(Component.translatable("quest.jaymoskingdoms.abandoned.reputation", cost, f.name()).withStyle(ChatFormatting.RED));
+		if (q.kind() == Quest.WARBAND) {
+			// (a grave by the warlord's seat, for the ones who marched)
+			ErrandsAfield.warGrave(Factions.level(player.level().getServer()), player, q);
+		}
 	}
 
 	/**
@@ -709,6 +778,8 @@ public final class Quests {
 		player.setAttached(LOG, List.copyOf(list));
 		player.sendSystemMessage(Component.translatable("quest.jaymoskingdoms.accepted", title(q)).withStyle(ChatFormatting.YELLOW));
 		level.playSound(null, player.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1.0F, 1.0F);
+		ErrandScenes.taken(level, player, q);
+		BoardScenes.taken(level, player, q);
 		sync(player, true);
 		return true;
 	}
@@ -787,7 +858,7 @@ public final class Quests {
 		return out;
 	}
 
-	private static void give(ServerPlayer player, ItemStack stack) {
+	static void give(ServerPlayer player, ItemStack stack) {
 		if (!player.getInventory().add(stack) && !stack.isEmpty()) {
 			player.drop(stack, false, Prediction.SERVER_ONLY);
 		}
@@ -909,12 +980,13 @@ public final class Quests {
 			}
 			return false;
 		}
-		held.shrink(1);
-		put(player, q.withProgress(1));
 		if (player.level() instanceof ServerLevel level) {
 			Speech.say(level, to, Component.translatable("quest.jaymoskingdoms.said.letter"), Speech.WHITE, 16.0);
-			level.playSound(null, to.blockPosition(), SoundEvents.VILLAGER_YES, SoundSource.NEUTRAL, 1.0F, 1.0F);
+			// (read in front of you, a broken seal asked about first: ErrandScenes)
+			ErrandScenes.letterRead(level, player, to, q, held.copy());
 		}
+		held.shrink(1);
+		put(player, q.withProgress(1));
 		McaCompat.hearts(to, player, LETTER_HEARTS);
 		Recollections.remember(to, player, Recollections.Kind.LETTER, Component.literal(q.giver().name()));
 		player.sendSystemMessage(Component.translatable("quest.jaymoskingdoms.letter.delivered", q.giver().name()).withStyle(ChatFormatting.GREEN));
@@ -1011,6 +1083,10 @@ public final class Quests {
 				if (q.kind() == Quest.SLAY && !q.counted() && matches(q.objective().target(), entity)) {
 					Quest next = q.withProgress(q.objective().progress() + 1);
 					put(killer, next);
+					if (next.counted()) {
+						// (the last of them leaves a trophy to bring back: ErrandScenes)
+						ErrandScenes.slain(level, killer, next, entity);
+					}
 					killer.sendOverlayMessage(objective(level, killer, next).copy().withStyle(next.counted() ? ChatFormatting.GREEN : ChatFormatting.YELLOW));
 					sync(killer, true);
 				}
@@ -1068,6 +1144,10 @@ public final class Quests {
 					Factions.update(server, realm, f -> f.withMember(p.getUUID(), null));
 				}
 				put(p, done);
+				if (p.level() == level) {
+					// (the bells, the hue and cry, the gates slammed shut: ErrandsAfield)
+					ErrandsAfield.hueAndCry(level, p, king, realm);
+				}
 				sync(p, true);
 			}
 		}
@@ -1160,7 +1240,7 @@ public final class Quests {
 	}
 
 	/** The camp {@code entity} is chief or warlord of, or -1. */
-	private static int campOf(Entity entity) {
+	static int campOf(Entity entity) {
 		if (entity instanceof Folk folk && (folk.role() == Folk.CHIEF || folk.role() == Orcs.WARCHIEF || Pirates.isCoveCaptain(folk))) {
 			return folk.factionId();
 		}
@@ -1249,9 +1329,10 @@ public final class Quests {
 					e -> e instanceof Villager || (e instanceof Folk folk && folk.role() == Folk.KING))) {
 					Faction f = settlement(level, giver);
 					if (f != null) {
-						refresh(level, giver, Reputation.get(player, f.id()));
+						refresh(level, giver, f, Reputation.get(player, f.id()));
 					} else {
-						mark(giver, Tales.wants(giver));
+						// (a tale's giver who wants a word comes for it, see PrivateWords: no mark)
+						mark(giver, false);
 					}
 				}
 			}
@@ -1327,7 +1408,8 @@ public final class Quests {
 		}
 		if (q.kind() == Quest.HUNT) {
 			boolean gone = o.spawned() && o.other().map(id -> level.getEntity(id) == null).orElse(true);
-			if ((!o.spawned() || gone) && d2 < Blessings.huntRange(player, Sightings.HUNT_RANGE) * Blessings.huntRange(player, Sightings.HUNT_RANGE)) {
+			if ((!o.spawned() || gone) && d2 < Blessings.huntRange(player, Sightings.HUNT_RANGE) * Blessings.huntRange(player, Sightings.HUNT_RANGE)
+				&& ErrandsAfield.signsGiven(level, player, q, at)) {
 				List<Mob> came = Encounters.send(level, player, type, 1, Sightings.QUEST_HUNT_TICKS);
 				if (!came.isEmpty()) {
 					put(player, q.withSpawned(Optional.of(came.getFirst().getUUID())));
@@ -1338,7 +1420,7 @@ public final class Quests {
 			return;
 		}
 		if (!o.spawned()) {
-			if (level.isDarkOutside() && d2 < Sightings.SURVIVE_RANGE * Sightings.SURVIVE_RANGE) {
+			if (level.isDarkOutside() && d2 < Sightings.SURVIVE_RANGE * Sightings.SURVIVE_RANGE && ErrandsAfield.signsGiven(level, player, q, at)) {
 				// till dawn
 				long time = level.getOverworldClockTime() % 24000L;
 				int dawn = (int) Math.max(1200L, (time < 23000L ? 23000L : 47000L) - time);

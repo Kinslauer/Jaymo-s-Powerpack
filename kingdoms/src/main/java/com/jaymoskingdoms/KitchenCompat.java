@@ -211,12 +211,12 @@ public final class KitchenCompat {
 	}
 
 	/** (0.7.123) The day of Kitchen's year (from 0; a season is 21 days), or -1 without seasons. */
-	static int dayOfYear(net.minecraft.world.level.Level level) {
+	public static int dayOfYear(net.minecraft.world.level.Level level) {
 		return invoke(DAY_OF_YEAR, level) instanceof Integer day ? day : -1;
 	}
 
 	/** (0.7.123) Whether a land this warm at its base has seasons (plains, forests, swamps); false without seasons. */
-	static boolean temperate(float baseTemperature) {
+	public static boolean temperate(float baseTemperature) {
 		return Boolean.TRUE.equals(invoke(TEMPERATE, baseTemperature));
 	}
 
@@ -357,6 +357,9 @@ public final class KitchenCompat {
 			// a warmed or chilled dish keeps the body so for a while, and a dome of force keeps the weather off it
 			bodyHeat.getMethod("addWeather", java.util.function.ToDoubleFunction.class)
 				.invoke(null, (java.util.function.ToDoubleFunction<net.minecraft.server.level.ServerPlayer>) Cantrips::bodyHeat);
+			// the Frost Titan's breath and Absolute Zero chill the body
+			bodyHeat.getMethod("addWeather", java.util.function.ToDoubleFunction.class)
+				.invoke(null, (java.util.function.ToDoubleFunction<net.minecraft.server.level.ServerPlayer>) com.jaymoskingdoms.titans.FrostTitan::bodyHeat);
 			bodyHeat.getMethod("addTemperate", java.util.function.Predicate.class)
 				.invoke(null, (java.util.function.Predicate<net.minecraft.world.entity.player.Player>) CampSpells::domed);
 		} catch (ReflectiveOperationException e) {

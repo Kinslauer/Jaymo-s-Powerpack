@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "jaymospowers:alchemists_coat"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "jaymospowers:alchemists_coat"
+      }
+    ]
+  }
+}

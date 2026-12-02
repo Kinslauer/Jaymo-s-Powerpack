@@ -263,6 +263,8 @@ public final class QuestFoes {
 			// (0.7.498) coins of the land, an emerald's worth for each emerald it was
 			chest.setItem(random.nextInt(9), Money.stacks(level, spot, Money.worth(1 + random.nextInt(4))).get(0));
 			chest.setItem(18 + random.nextInt(9), new ItemStack(random.nextBoolean() ? Items.BREAD : Items.BONE, 2 + random.nextInt(4)));
+			// (and what else lay with it: a letter, or bones in the family's colour)
+			ErrandScenes.cached(level, chest, q);
 		}
 		for (int i = 0; i < CACHE_GUARDS; i++) {
 			// (not on the chest itself)

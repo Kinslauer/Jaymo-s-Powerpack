@@ -66,6 +66,17 @@ public final class ButterfingersFuture {
 		return NAMESPACE.equals(BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace());
 	}
 
+	/**
+	 * Whether {@code player} may craft {@code made} here: Butterfingers' machines only in the future (a machine brought
+	 * back still places and works in the present). Anything else, yes.
+	 */
+	public static boolean mayCraft(net.minecraft.world.entity.player.@org.jspecify.annotations.Nullable Player player, ItemStack made) {
+		if (!LOADED || made.isEmpty() || !hidden(made)) {
+			return true;
+		}
+		return player != null && player.level().dimension() == com.jaymospowers.power.chrono.future.Future.FUTURE;
+	}
+
 	/** A Butterfingers recipe players never craft ({@link #FACTION_ONLY}). */
 	public static boolean factionOnly(String recipeId) {
 		return recipeId.startsWith(NAMESPACE + ":") && FACTION_ONLY.contains(recipeId.substring(NAMESPACE.length() + 1));

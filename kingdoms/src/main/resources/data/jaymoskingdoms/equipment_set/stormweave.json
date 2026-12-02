@@ -1,0 +1,39 @@
+{
+  "name": "stormweave",
+  "items": [
+    "jaymoskingdoms:stormweave_robe_head",
+    "jaymoskingdoms:stormweave_robe_chest",
+    "jaymoskingdoms:stormweave_robe_legs",
+    "jaymoskingdoms:stormweave_robe_feet"
+  ],
+  "bonuses": [
+    {
+      "required_piece_count": 2,
+      "attributes": [
+        {
+          "type": "jaymoskingdoms:shock_chance",
+          "amount": 0.05,
+          "id": "jaymoskingdoms:stormweave",
+          "operation": "add_multiplied_base",
+          "slot": "armor"
+        }
+      ]
+    },
+    {
+      "required_piece_count": 4,
+      "spells": {
+        "spell_ids": [
+          "jaymoskingdoms:stormweave_thunderstorm"
+        ]
+      }
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "spell_engine"
+      ]
+    }
+  ]
+}

@@ -90,10 +90,13 @@ public final class RigClient {
 	}
 
 	public static void init() {
+		// the heavy frame from the cold, on the android mech's model (RigHeavy)
+		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.jaymospowers.rig.RigHeavy.TYPE, com.jaymospowers.client.power.chrono.FutureMechRenderer::frame);
 		rigKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymospowers.rig", InputConstants.KEY_J, JaymosPowersClient.CATEGORY));
 		ClientPlayNetworking.registerGlobalReceiver(RigNet.Status.TYPE, (payload, context) -> status = payload);
 		ClientPlayNetworking.registerGlobalReceiver(RigNet.ForgeOpen.TYPE, (payload, context) -> context.client().gui.setScreen(new RigForgeScreen(payload.pos(), payload.octo())));
 		ClientPlayNetworking.registerGlobalReceiver(RigNet.Scan.TYPE, (payload, context) -> RigScanClient.accept(payload));
+		ClientPlayNetworking.registerGlobalReceiver(RigNet.Bleeders.TYPE, (payload, context) -> RigScanClient.bleeders(payload));
 		ClientPlayNetworking.registerGlobalReceiver(com.jaymospowers.rig.RigTable.Show.TYPE, (payload, context) -> RigTableScreen.receive(context.client(), payload));
 		ClientPlayNetworking.registerGlobalReceiver(RigNet.Takeover.TYPE, (payload, context) -> {
 			takeoverTicks = TAKEOVER_SCREEN;
@@ -108,6 +111,7 @@ public final class RigClient {
 		RigSuit.init();
 		// the Forge's hologram
 		net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(com.jaymospowers.rig.RigForgeEntity.TYPE, RigForgeRenderer::new);
+		net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(com.jaymospowers.rig.RigStandEntity.TYPE, RigStandRenderer::new);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, JaymosPowers.id("rig_hud"), RigHud::render);
 	}
 
@@ -439,7 +443,7 @@ public final class RigClient {
 		if (hoverTicks == 1) {
 			launching = player.onGround();
 		}
-		float air = Rig.frame(player).airSpeed;
+		float air = com.jaymospowers.rig.RigTiers.airSpeed(player);
 		Vec3 motion = player.getDeltaMovement();
 		double vy;
 		int crouch = com.jaymospowers.rig.RigMoves.TAKEOFF_CROUCH;
@@ -478,7 +482,7 @@ public final class RigClient {
 	/** Full flight: where you look, with some weight to it; let go and it slows to a hold. */
 		private static void flight(Minecraft minecraft, LocalPlayer player) {
 			hoverTicks++;
-			float air = Rig.frame(player).airSpeed;
+			float air = com.jaymospowers.rig.RigTiers.airSpeed(player);
 			boolean hyper = RigFlightFeel.hyper;
 			Vec3 look = player.getLookAngle();
 			Vec3 want = Vec3.ZERO;

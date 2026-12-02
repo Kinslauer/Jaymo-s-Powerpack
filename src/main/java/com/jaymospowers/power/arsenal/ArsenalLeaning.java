@@ -1,0 +1,82 @@
+package com.jaymospowers.power.arsenal;
+
+import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.core.Powers;
+import com.mojang.serialization.Codec;
+import io.netty.buffer.ByteBuf;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.player.Player;
+
+/**
+ * The Arsenal's four stances (stylish combat, pick {@code ar-leanings}; Andy, 2026-12-02): one is always held, picked
+ * with the arrow keys, right Close, left Far, up Footwork, down Guard (the client's {@code ArsenalStanceKeys}). Close is
+ * the sword master's: only in it do weapons show their own arts (Andy: "all weapon abilities should only be accessible
+ * through sword master"), which are the relics' right clicks, the Grand Shield's throwback and Sunfang's spinning throw
+ * ({@link RelicWeapons#arts}). Far, Footwork and Guard bring their own moves in the stylish combat patches that follow.
+ */
+public final class ArsenalLeaning {
+	public static final int CLOSE = 0, FAR = 1, FOOTWORK = 2, GUARD = 3, COUNT = 4;
+	private static final String[] NAMES = {"close", "far", "footwork", "guard"};
+	private static final ChatFormatting[] COLOURS = {ChatFormatting.AQUA, ChatFormatting.GOLD, ChatFormatting.GREEN, ChatFormatting.BLUE};
+
+	public static final AttachmentType<Integer> LEANING = AttachmentRegistry.create(JaymosPowers.id("arsenal_leaning"),
+		builder -> builder.persistent(Codec.INT).copyOnDeath().syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly()));
+
+	/** The client picked a stance (one of the arrow keys). */
+	public record Pick(int stance) implements CustomPacketPayload {
+		public static final Type<Pick> TYPE = new Type<>(JaymosPowers.id("arsenal_stance"));
+		public static final StreamCodec<ByteBuf, Pick> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Pick::stance, Pick::new);
+
+		@Override
+		public Type<Pick> type() {
+			return TYPE;
+		}
+	}
+
+	private ArsenalLeaning() {
+	}
+
+	static void init() {
+		PayloadTypeRegistry.serverboundPlay().register(Pick.TYPE, Pick.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(Pick.TYPE, (payload, ctx) -> pick(ctx.player(), payload.stance()));
+	}
+
+	/** {@code player}'s stance (Close until they change it). */
+	public static int of(Player player) {
+		Integer leaning = player.getAttached(LEANING);
+		return leaning == null ? CLOSE : Math.floorMod(leaning, COUNT);
+	}
+
+	/** Whether {@code player} is an Arsenal in {@code stance}. */
+	public static boolean in(Player player, int stance) {
+		return Powers.has(player, ArsenalPower.INSTANCE) && of(player) == stance;
+	}
+
+	/** Whether {@code player} is an Arsenal in the Close stance. */
+	public static boolean close(Player player) {
+		return in(player, CLOSE);
+	}
+
+	private static void pick(ServerPlayer player, int stance) {
+		if (stance < 0 || stance >= COUNT || !Powers.has(player, ArsenalPower.INSTANCE) || !player.isAlive() || of(player) == stance) {
+			return;
+		}
+		player.setAttached(LEANING, stance);
+		player.sendOverlayMessage(Component.translatable("message.jaymospowers.arsenal.leaning",
+			Component.translatable("arsenal.jaymospowers.leaning." + NAMES[stance]).withStyle(COLOURS[stance])).withStyle(ChatFormatting.GRAY));
+		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_CHAIN.value(), SoundSource.PLAYERS, 0.7F,
+			0.9F + stance * 0.12F);
+	}
+}

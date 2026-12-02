@@ -25,6 +25,8 @@ final class PoisonItems {
 	/** How hard a gas bottle is thrown, how wild, and the wait before the next (ticks). */
 	static final float POWER = 0.9F, SPREAD = 1.0F;
 	static final int THROW_COOLDOWN = 20;
+	/** Arrows one vial binds into gas arrows (RPG classes patch 5, {@link ArcherKit}). */
+	static final int ARROWS_PER_VIAL = 4;
 	/** The antidote's drinking time (ticks). */
 	static final int DRINK_TICKS = 32;
 
@@ -33,8 +35,8 @@ final class PoisonItems {
 
 	/**
 	 * A vial of one poison. Hold it in a hand and the thing to poison in the other, and use it: a weapon is coated (three
-	 * blows), food or a drink is dosed (one of the stack), a glass bottle becomes a gas bottle. Used on a door, it smears the
-	 * handle. Nothing else happens: a vial is never drunk.
+	 * blows), food or a drink is dosed (one of the stack), a glass bottle becomes a gas bottle, up to four arrows become gas arrows
+	 * ({@link ArcherKit}). Used on a door, it smears the handle. Nothing else happens: a vial is never drunk.
 	 */
 	static final class Vial extends Item {
 		final Poisons.Kind kind;
@@ -69,7 +71,9 @@ final class PoisonItems {
 			boolean dish = !blade && (other.has(DataComponents.FOOD) || other.has(DataComponents.CONSUMABLE)) && !(other.getItem() instanceof Vial)
 				&& !(other.getItem() instanceof Antidote) && Poisons.KIND != null && other.get(Poisons.KIND) == null;
 			boolean bottle = other.is(Items.GLASS_BOTTLE);
-			if (!blade && !dish && !bottle) {
+			// (RPG classes patch 5) plain arrows in the other hand: their heads are bound with this poison, gas arrows
+			boolean arrows = other.is(Items.ARROW) && ArcherKit.GAS_ARROW != null;
+			if (!blade && !dish && !bottle && !arrows) {
 				return InteractionResult.PASS;
 			}
 			if (!(level instanceof ServerLevel server)) {
@@ -86,6 +90,12 @@ final class PoisonItems {
 				} else {
 					player.getInventory().placeItemBackInInventory(dosed, net.minecraft.util.Prediction.SERVER_ONLY);
 				}
+			} else if (arrows) {
+				int n = Math.min(ARROWS_PER_VIAL, other.getCount());
+				ItemStack gas = new ItemStack(ArcherKit.GAS_ARROW, n);
+				gas.set(Poisons.KIND, this.kind.name().toLowerCase(java.util.Locale.ROOT));
+				other.shrink(n);
+				player.getInventory().placeItemBackInInventory(gas, net.minecraft.util.Prediction.SERVER_ONLY);
 			} else {
 				ItemStack gas = new ItemStack(Poisons.GAS_BOTTLE);
 				gas.set(Poisons.KIND, this.kind.name().toLowerCase(java.util.Locale.ROOT));

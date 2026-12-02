@@ -26,7 +26,7 @@ import net.minecraft.world.phys.BlockHitResult;
 
 /**
  * (0.7.206) An oil lamp: whale oil burning behind glass, standing or hung like a lantern, brighter than a torch. It holds
- * {@link #MOST_OIL} measures and comes empty (a bottle of whale oil fills it and gives the bottle back); lit, it burns a measure every
+ * {@link #MOST_OIL} measures and comes empty (a bottle of whale oil, or Kitchen's olive oil, fills it and gives the bottle back); lit, it burns a measure every
  * {@link #BURN_TICKS}, so a full lamp left burning lasts three days (Andy: "lamps should be up to 3 days with whale oil"), and goes out dry. Use it with an empty hand to light it or
  * snuff it. In a settlement its folk tend their lamps ({@link Lamplighters}): lit at dusk, snuffed at dawn, filled from
  * the stores while there's oil. (medieval picks) Lit in an abandoned place, it gutters ({@link #GUTTERED}, {@link GutteringLamps}).
@@ -58,7 +58,8 @@ public final class OilLampBlock extends LanternBlock {
 	@Override
 	protected InteractionResult useItemOn(ItemStack held, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand,
 		BlockHitResult hit) {
-		if (!held.is(Whaling.WHALE_OIL)) {
+		// whale oil, or Kitchen's olive oil
+		if (!held.is(Whaling.WHALE_OIL) && !com.jaymoskingdoms.OliveLands.oil(held)) {
 			return InteractionResult.TRY_WITH_EMPTY_HAND;
 		}
 		if (state.getValue(OIL) >= MOST_OIL) {

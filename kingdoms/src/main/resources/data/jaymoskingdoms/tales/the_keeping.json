@@ -8,6 +8,7 @@
   "steps": {
     "sleeping": {
       "do": "await",
+      "scene": [{"op": "glimpse", "at": "giver", "ticks": 60}, {"op": "sound", "sound": "minecraft:entity.zombie.ambient", "at": "giver", "volume": 0.5, "pitch": 0.8, "delay": 30}],
       "who": "giver",
       "goal": "Cure the sleeping smith, or break his keeping light",
       "journal": "Under the floor of an old home I found a smith asleep in a cell, a red light burning on the wall over him. He has the blight in him, and the light holds it. The husks walking the rooms upstairs wear what is left of a household's clothes.",
@@ -32,6 +33,7 @@
     },
     "his_day": {
       "do": "await",
+      "scene": [{"op": "say", "who": "giver", "line": "...the boys... bar the door, love...", "range": 8, "delay": 200}, {"op": "say", "who": "giver", "line": "...don't open it... not for me...", "range": 8, "delay": 1200}],
       "who": "giver",
       "goal": "Cure the smith before the day is out",
       "journal": {
@@ -158,6 +160,7 @@
     },
     "forging": {
       "do": "wait",
+      "scene": [{"op": "work", "who": "giver", "every": 20, "ticks": 400}, {"op": "sound", "sound": "minecraft:block.anvil.use", "at": "giver", "volume": 0.7, "delay": 40}, {"op": "sound", "sound": "minecraft:block.anvil.use", "at": "giver", "volume": 0.7, "delay": 100}, {"op": "sound", "sound": "minecraft:block.anvil.use", "at": "giver", "volume": 0.7, "delay": 160}],
       "days": [
         1,
         2

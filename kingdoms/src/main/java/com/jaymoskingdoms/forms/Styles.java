@@ -107,16 +107,23 @@ public final class Styles {
 			}
 			return !main.isEmpty() && !Forms.Family.FIST.holds(main) && (main.has(net.minecraft.core.component.DataComponents.WEAPON)
 				|| main.has(net.minecraft.core.component.DataComponents.TOOL) || Forms.Family.BLADE.holds(main) || Forms.Family.SPEAR.holds(main)
-				|| Forms.Family.KNIFE.holds(main) || Forms.Family.CLAW.holds(main));
+				|| Forms.Family.KNIFE.holds(main) || Forms.Family.CLAW.holds(main) || Forms.Family.BLUNT.holds(main) || Forms.Family.AXE.holds(main));
 		}
 
+		/** {@code school}'s own style, else (the blunt and axe schools have none yet) the Iron Gate, a soldier's drill, for its guards' pace. */
 		public static Style of(School school) {
+			Style own = own(school);
+			return own != null ? own : IRON_GATE;
+		}
+
+		/** {@code school}'s own style, or null: the blunt and axe schools have none yet, so their masters teach none. */
+		public static @Nullable Style own(School school) {
 			for (Style style : values()) {
 				if (style.school == school) {
 					return style;
 				}
 			}
-			return STILL_WATER;
+			return null;
 		}
 
 		public static @Nullable Style byKey(@Nullable String key) {

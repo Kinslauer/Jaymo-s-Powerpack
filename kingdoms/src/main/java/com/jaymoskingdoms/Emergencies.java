@@ -1,0 +1,234 @@
+package com.jaymoskingdoms;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Andy (2026-12-01), in a village on fire with skeletons cutting people down: "Everyone's priorities in the video are
+ * messed up, they arent running with any sort of urgency, the village is flaming, and someone is being attacked, there
+ * are several monsters, and someone offers me a wrestle. these NPCS need to act primarily out of self preservation, or
+ * their family if they have one, guards prioritize defending the people, or themselves still depending on their temper."
+ * <p>
+ * The one place that says whether there's danger about: a monster or anything that has just hurt someone
+ * ({@link Frights#frightful}), a fire the town is answering ({@link Firefighting#watched}), or people running scared. While
+ * there is, nobody comes over to the player with gossip, a toll, a bout or a gift ({@link Approaches}), passes remarks on
+ * their smell ({@link Stench}) or stops to chat when spoken to ({@link TalkBusy}).
+ * <p>
+ * And it's where the urgency is kept: whoever is running for their life, to a fire or with a child sprints
+ * ({@link #hurry}), and stops sprinting once it's over.
+ * <p>
+ * <b>Guards by temper.</b> Most guards put the people first ({@link #defendsPeople}): a monster at a villager or a player
+ * is as pressing to them as one at their own throat (MCA's guards through {@code McaGuardFoesMixin}, the realms' folk
+ * turned on it here, {@link #defend}). The timid, the gloomy, the greedy and the spiteful look to themselves first
+ * ({@link #selfFirst}): they fight a monster that's after them or right on them ({@link #SELF_RANGE}), and leave the rest.
+ */
+public final class Emergencies {
+	/** Danger this near (blocks) puts a stop to idle talk; a fire this near too. */
+	static final double NEAR = 24.0, FIRE_NEAR = 20.0;
+	/** How long (ticks) the answer for one spot is kept, and how big a spot is (blocks, as a shift: 8). */
+	static final int KEEP = 10, CELL_SHIFT = 3;
+	/** How long (ticks) one hurry lasts unless it is renewed. */
+	static final int HURRY_TICKS = 40;
+	/** A self-first guard fights a monster this near (blocks) even if it isn't after them; a guard looks this far for one at the people. */
+	static final double SELF_RANGE = 8.0, DEFEND_RANGE = 24.0, GUARDS_NEAR = 64.0;
+	/** How keen an MCA guard is on a monster at the people: as keen as on one at itself (MCA's 9). */
+	static final int DEFEND_PRIORITY = 9;
+
+	private record Seen(long at, boolean danger) {
+	}
+
+	private static final Map<Long, Seen> SEEN = new HashMap<>();
+	/** Who is sprinting, until when (game time). */
+	private static final Map<UUID, Long> HURRYING = new HashMap<>();
+
+	private Emergencies() {
+	}
+
+	static void register() {
+		ServerTickEvents.END_SERVER_TICK.register(Emergencies::tick);
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			SEEN.clear();
+			HURRYING.clear();
+		});
+	}
+
+	/** {@code e} is in danger, or close to it: running scared, answering a fire, or near a monster or a fire. */
+	static boolean in(Entity e) {
+		if (!(e.level() instanceof ServerLevel level)) {
+			return false;
+		}
+		if (Frights.scared(e.getUUID()) || FireAlarm.alarmed(e) || e instanceof Villager v && McaCompat.panicking(v)) {
+			return true;
+		}
+		return near(level, e.position());
+	}
+
+	/** There's danger within {@link #NEAR} of {@code at} (looked at once for every spot of 8 blocks, every {@link #KEEP} ticks). */
+	static boolean near(ServerLevel level, Vec3 at) {
+		long now = level.getGameTime();
+		BlockPos p = BlockPos.containing(at);
+		long key = BlockPos.asLong(p.getX() >> CELL_SHIFT, p.getY() >> CELL_SHIFT, p.getZ() >> CELL_SHIFT) * 31L + level.dimension().hashCode();
+		Seen seen = SEEN.get(key);
+		if (seen != null && now - seen.at() < KEEP && now >= seen.at()) {
+			return seen.danger();
+		}
+		boolean danger = look(level, at);
+		SEEN.put(key, new Seen(now, danger));
+		return danger;
+	}
+
+	private static boolean look(ServerLevel level, Vec3 at) {
+		for (BlockPos fire : Firefighting.watched()) {
+			if (fire.distToCenterSqr(at) < FIRE_NEAR * FIRE_NEAR) {
+				return true;
+			}
+		}
+		AABB box = new AABB(at, at).inflate(NEAR);
+		return !level.getEntitiesOfClass(LivingEntity.class, box, e -> e.isAlive() && e.distanceToSqr(at) < NEAR * NEAR && dangerous(e)).isEmpty();
+	}
+
+	/** A monster loose (not a pet, not down, not in chains), or someone running scared from one. */
+	private static boolean dangerous(LivingEntity e) {
+		if (e instanceof Villager v && (Frights.scared(v.getUUID()) || McaCompat.panicking(v))) {
+			return true;
+		}
+		return e instanceof Mob m && !(m instanceof OwnableEntity o && o.getOwnerReference() != null) && !Downed.isDowned(m) && !Captives.bound(m)
+			&& Frights.frightful(m);
+	}
+
+	/** {@code v} sprints for the next {@link #HURRY_TICKS} (renewed by calling again): running for its life, to a fire, with a child. */
+	static void hurry(Villager v) {
+		if (v.isPassenger() || v.isSleeping() || Downed.isDowned(v)) {
+			return;
+		}
+		HURRYING.put(v.getUUID(), v.level().getGameTime() + HURRY_TICKS);
+		if (!v.isSprinting()) {
+			v.setSprinting(true);
+		}
+	}
+
+	// ---- guards ------------------------------------------------------------------------------------------------------
+
+	/** A guard who looks to themselves before the people: the timid, the gloomy, the greedy, the spiteful. */
+	public static boolean selfFirst(LivingEntity guard) {
+		Temperaments.Temperament t = Temperaments.of(guard);
+		return t == Temperaments.Temperament.TIMID || t == Temperaments.Temperament.GLOOMY || t == Temperaments.Temperament.GREEDY
+			|| t == Temperaments.Temperament.SPITEFUL;
+	}
+
+	/** A guard who puts the people first (everyone not {@link #selfFirst}). */
+	public static boolean defendsPeople(LivingEntity guard) {
+		return !selfFirst(guard);
+	}
+
+	/** A monster (not a person: a war's or a camp's people are the realms' business) that frightens folk. */
+	private static boolean monster(LivingEntity e) {
+		return e instanceof Mob m && !(m instanceof Folk) && !(m instanceof net.minecraft.world.entity.npc.villager.AbstractVillager) && Frights.frightful(m);
+	}
+
+	/** {@code foe} is a monster going for a person other than {@code guard}. */
+	static boolean atPeople(LivingEntity guard, LivingEntity foe) {
+		if (!monster(foe)) {
+			return false;
+		}
+		LivingEntity prey = ((Mob) foe).getTarget();
+		return prey != null && prey != guard && prey.isAlive() && Bloodshed.person(prey);
+	}
+
+	/** Whether {@code guard} goes for monster {@code foe} at all: a {@link #selfFirst} guard only for one after them, that hurt them, or right on them. */
+	public static boolean engages(LivingEntity guard, LivingEntity foe) {
+		if (!selfFirst(guard) || !monster(foe)) {
+			return true;
+		}
+		return ((Mob) foe).getTarget() == guard || guard.getLastHurtByMob() == foe || foe.distanceToSqr(guard) < SELF_RANGE * SELF_RANGE;
+	}
+
+	/** An MCA guard's keenness on {@code foe} ({@code priority}, MCA's, -1 for none), by the guard's temper. */
+	public static int guardPriority(LivingEntity guard, LivingEntity foe, int priority) {
+		if (priority < 0) {
+			return priority;
+		}
+		if (!engages(guard, foe)) {
+			return -1;
+		}
+		return defendsPeople(guard) && atPeople(guard, foe) ? Math.max(priority, DEFEND_PRIORITY) : priority;
+	}
+
+	/**
+	 * The realms' guards and archers who put the people first turn on a monster going for someone (the nearest they can
+	 * see within {@link #DEFEND_RANGE}) unless they're already on one that is.
+	 */
+	private static void defend(ServerLevel level) {
+		java.util.Set<Folk> seen = new java.util.HashSet<>();
+		for (net.minecraft.server.level.ServerPlayer player : level.players()) {
+			for (Folk f : level.getEntitiesOfClass(Folk.class, player.getBoundingBox().inflate(GUARDS_NEAR),
+				f -> f.isAlive() && (f.role() == Folk.GUARD || f.role() == Folk.ARCHER) && f.combatant() && !Downed.isDowned(f) && !Bloodshed.routed(f))) {
+				if (!seen.add(f) || !defendsPeople(f)) {
+					continue;
+				}
+				LivingEntity had = f.getTarget();
+				if (had != null && had.isAlive() && (atPeople(f, had) || had instanceof Mob m && m.getTarget() == f)) {
+					// already on a monster at someone, or at them
+					continue;
+				}
+				Mob best = null;
+				double bestD = DEFEND_RANGE * DEFEND_RANGE;
+				for (Mob m : level.getEntitiesOfClass(Mob.class, f.getBoundingBox().inflate(DEFEND_RANGE),
+					m -> m.isAlive() && !Downed.isDowned(m) && atPeople(f, m) && !CampBeasts.spares(f, m))) {
+					double d = m.distanceToSqr(f);
+					if (d < bestD && f.hasLineOfSight(m)) {
+						bestD = d;
+						best = m;
+					}
+				}
+				if (best != null) {
+					f.setTarget(best);
+				}
+			}
+		}
+	}
+
+	private static void tick(MinecraftServer server) {
+		if (server.getTickCount() % KEEP != 0) {
+			return;
+		}
+		ServerLevel overworld = server.overworld();
+		long now = overworld.getGameTime();
+		SEEN.values().removeIf(s -> now - s.at() > KEEP * 6L || now < s.at());
+		for (ServerLevel level : server.getAllLevels()) {
+			if (!level.players().isEmpty()) {
+				defend(level);
+			}
+		}
+		if (HURRYING.isEmpty()) {
+			return;
+		}
+		var it = HURRYING.entrySet().iterator();
+		while (it.hasNext()) {
+			var e = it.next();
+			if (e.getValue() > now) {
+				continue;
+			}
+			it.remove();
+			for (ServerLevel level : server.getAllLevels()) {
+				if (level.getEntity(e.getKey()) instanceof Villager v) {
+					v.setSprinting(false);
+					break;
+				}
+			}
+		}
+	}
+}

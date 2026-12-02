@@ -6,6 +6,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemContainerContents;
@@ -82,15 +83,10 @@ public final class ToolBeltCompat {
 
 	/**
 	 * What the worn tool belt holds, slot by slot (empty where a slot is empty, and a hip item, purse or lantern, counts
-	 * as empty: it works from the belt and isn't drawn); an empty list without a worn belt. Server, and the wearer's client.
+	 * as empty: it works from the belt and isn't drawn), one per slot of the belt; an empty list without a worn belt. Server, and the wearer's client.
 	 */
 	public static List<ItemStack> tools(Player player) {
-		ItemStack belt = worn(player);
-		if (belt.isEmpty()) {
-			return List.of();
-		}
-		return belt.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).itemCopies()
-			.map(stack -> Baubles.hipItem(stack) ? ItemStack.EMPTY : stack).toList();
+		return contents(player).stream().map(stack -> Baubles.hipItem(stack) ? ItemStack.EMPTY : stack).toList();
 	}
 
 	/** Whether the belt takes {@code stack} (the mod's own rule, or a hip item); false without the mod. */
@@ -110,13 +106,68 @@ public final class ToolBeltCompat {
 	 * the mixin then syncs back ({@code ToolBeltHelperMixin}). Nothing without the mod.
 	 */
 	public static void swap(ServerPlayer player, int slot) {
+		swap(player, slot, InteractionHand.MAIN_HAND);
+	}
+
+	/** {@link #swap(ServerPlayer, int)} with {@code hand} instead of the main hand. */
+	public static void swap(ServerPlayer player, int slot, InteractionHand hand) {
 		if (!LOADED) {
 			return;
 		}
 		try {
-			Class.forName(HELPER).getMethod("swapTool", Player.class, int.class, int.class).invoke(null, player, slot, 0);
+			Class.forName(HELPER).getMethod("swapTool", Player.class, int.class, int.class)
+				.invoke(null, player, slot, hand == InteractionHand.MAIN_HAND ? 0 : 1);
 		} catch (ReflectiveOperationException | LinkageError e) {
 			com.jaymospowers.JaymosPowers.LOGGER.warn("Couldn't swap a tool belt tool", e);
+		}
+	}
+
+	/** Whether the worn belt's slot {@code slot} holds a hip purse or lantern (which {@link #tools} shows as empty). */
+	public static boolean hipItemIn(Player player, int slot) {
+		List<ItemStack> raw = contents(player);
+		return slot >= 0 && slot < raw.size() && Baubles.hipItem(raw.get(slot));
+	}
+
+	/**
+	 * Puts {@code hand}'s thing into the worn belt's first empty slot, by the belt's own swap, if the belt takes it; false
+	 * when there's no worn belt, no empty slot, or the belt won't take it.
+	 */
+	public static boolean stow(ServerPlayer player, InteractionHand hand) {
+		ItemStack held = player.getItemInHand(hand);
+		if (!holds(held) || Baubles.hipItem(held)) {
+			return false;
+		}
+		List<ItemStack> raw = contents(player);
+		for (int slot = 0; slot < raw.size(); slot++) {
+			if (raw.get(slot).isEmpty()) {
+				swap(player, slot, hand);
+				return player.getItemInHand(hand).isEmpty();
+			}
+		}
+		return false;
+	}
+
+	/** The worn belt's slots as they are, a slot per slot of the belt (empty list without a worn belt). */
+	private static List<ItemStack> contents(Player player) {
+		ItemStack belt = worn(player);
+		if (belt.isEmpty()) {
+			return List.of();
+		}
+		List<ItemStack> raw = new java.util.ArrayList<>(belt.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).itemCopies().toList());
+		int size = slotCount(belt);
+		while (raw.size() < size) {
+			raw.add(ItemStack.EMPTY);
+		}
+		return raw;
+	}
+
+	/** How many slots {@code belt} has (the mod's own count for its kind), or what its contents fill when that can't be read. */
+	private static int slotCount(ItemStack belt) {
+		try {
+			Object supplier = belt.getItem().getClass().getMethod("getSlotCount").invoke(belt.getItem());
+			return (Integer)((java.util.function.Supplier<?>)supplier).get();
+		} catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+			return 0;
 		}
 	}
 

@@ -209,7 +209,8 @@ public final class CourtWizards {
 			Sorcery.repulse(level, mob, timers, e -> foe(w, e));
 		} else if (Thralls.isThrall(foe) && timers[Sorcery.T_BANISH] <= 0) {
 			Sorcery.banish(level, mob, timers);
-		} else {
+		} else if (!com.jaymoskingdoms.storm.StormMages.cast(level, mob, w.factionId(), true, foe, e -> foe(w, e))) {
+			// a storm mage casts the storm's spells instead (StormMages)
 			Sorcery.arcaneBolt(level, mob, foe);
 		}
 	}

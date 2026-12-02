@@ -1,0 +1,78 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:mace",
+    {
+      "id": "#jaymospowers:crushing",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:sledge_hammer",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:bec_de_corbin",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:wooden_flanged_mace",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:stone_flanged_mace",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:iron_flanged_mace",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:golden_flanged_mace",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:diamond_flanged_mace",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:netherite_flanged_mace",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:wooden_cudgel",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:stone_cudgel",
+      "required": false
+    },
+    {
+      "id": "weaponmod:warhammer.wood",
+      "required": false
+    },
+    {
+      "id": "weaponmod:warhammer.stone",
+      "required": false
+    },
+    {
+      "id": "weaponmod:warhammer.copper",
+      "required": false
+    },
+    {
+      "id": "weaponmod:warhammer.iron",
+      "required": false
+    },
+    {
+      "id": "weaponmod:warhammer.gold",
+      "required": false
+    },
+    {
+      "id": "weaponmod:warhammer.diamond",
+      "required": false
+    },
+    {
+      "id": "weaponmod:warhammer.netherite",
+      "required": false
+    }
+  ]
+}

@@ -4,6 +4,7 @@ import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.client.wet.ArmourGrimeTextures;
 import com.jaymospowers.core.blood.Bloodied;
 import com.jaymospowers.core.wet.ArmourGrime;
+import com.jaymospowers.core.wounds.WoundMarks;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.ArrayList;
 import java.util.List;
@@ -54,6 +55,8 @@ public final class BloodCoatLayer {
 	static final RenderStateDataKey<Bloodied.Blood> CORPSE = RenderStateDataKey.create(() -> "jaymospowers:corpse_blood");
 	/** The grime on the body's own clothes and skin. */
 	static final RenderStateDataKey<ArmourGrime.Grime> GRIME = RenderStateDataKey.create(() -> "jaymospowers:body_grime");
+	/** Where the body's own blood runs from its wounds ({@link WoundBlood}), or null to lay it in the old pattern. */
+	static final RenderStateDataKey<WoundBlood> WOUNDS = RenderStateDataKey.create(() -> "jaymospowers:wound_blood");
 	private static final String DRESSING = "com.jaymoskitchen.client.corpse.CorpseDressing";
 	private static final boolean MCA = FabricLoader.getInstance().isModLoaded("mca");
 	/** Kitchen's parts a body has lost (its {@code Severed.KEY}, by name), or null without it. */
@@ -90,6 +93,7 @@ public final class BloodCoatLayer {
 		state.setData(KEY, null);
 		state.setData(GRIME, null);
 		state.setData(CORPSE, BloodSettings.off() || BloodSettings.streamerSafe() ? null : Bloodied.corpseBlood(corpse));
+		state.setData(WOUNDS, WoundBlood.of(WoundMarks.corpseMarks(corpse)));
 	}
 
 	/**
@@ -107,6 +111,8 @@ public final class BloodCoatLayer {
 		bodyState.setData(KEY, null);
 		bodyState.setData(CORPSE, BloodSettings.off() || BloodSettings.streamerSafe() ? null : blood);
 		bodyState.setData(GRIME, grime);
+		// a part's wounds aren't kept: its blood lies in the old pattern
+		bodyState.setData(WOUNDS, null);
 	}
 
 	/**
@@ -129,7 +135,7 @@ public final class BloodCoatLayer {
 			|| !(args[2] instanceof SubmitNodeCollector collector) || !(args[3] instanceof Integer light) || avatar.skin == null) {
 			return;
 		}
-		Identifier painted = ArmourGrimeTextures.skin(avatar.skin.body().texturePath(), blood, true);
+		Identifier painted = ArmourGrimeTextures.skin(avatar.skin.body().texturePath(), blood, true, avatar.getData(WOUNDS));
 		if (painted != null) {
 			collector.order(1).submitModel(body, avatar, poseStack, RenderTypes.entityCutout(painted), light, OverlayTexture.NO_OVERLAY,
 				avatar.outlineColor);
@@ -146,6 +152,7 @@ public final class BloodCoatLayer {
 		state.setData(KEY, BloodSettings.off() || BloodSettings.streamerSafe() ? null : Bloodied.coat(entity));
 		state.setData(CORPSE, null);
 		state.setData(GRIME, ArmourGrime.body(entity));
+		state.setData(WOUNDS, WoundBlood.of(WoundMarks.marks(entity)));
 	}
 
 	static final class Layer<S extends LivingEntityRenderState, M extends EntityModel<? super S>> extends RenderLayer<S, M> {
@@ -165,8 +172,9 @@ public final class BloodCoatLayer {
 				return;
 			}
 			int gone = gone(state);
+			WoundBlood wounds = state.getData(WOUNDS);
 			// an MCA body is drawn by MCA's own layers: the dirt and blood go on those, over its skin and clothes
-			if (MCA && McaBlood.submit(this.renderer, state, texture -> paints(texture, coat, dead, grime, true, gone), poseStack, collector,
+			if (MCA && McaBlood.submit(this.renderer, state, texture -> paints(texture, coat, dead, grime, true, gone, wounds), poseStack, collector,
 				lightCoords)) {
 				return;
 			}
@@ -178,7 +186,7 @@ public final class BloodCoatLayer {
 			}
 			// (0.20.66) a body in the player's layout wears the blood over its outer layer too
 			boolean layered = this.getParentModel() instanceof PlayerModel;
-			for (Identifier painted : paints(skin, coat, dead, grime, layered, layered ? gone : 0)) {
+			for (Identifier painted : paints(skin, coat, dead, grime, layered, layered ? gone : 0, wounds)) {
 				renderColoredCutoutModel(this.getParentModel(), painted, poseStack, collector, lightCoords, state, -1, 1);
 			}
 		}
@@ -196,21 +204,22 @@ public final class BloodCoatLayer {
 
 	static List<Identifier> paints(@Nullable Identifier skin, Bloodied.@Nullable Coat coat, Bloodied.@Nullable Blood dead,
 		ArmourGrime.@Nullable Grime grime, boolean layered) {
-		return paints(skin, coat, dead, grime, layered, 0);
+		return paints(skin, coat, dead, grime, layered, 0, null);
 	}
 
 	/**
 	 * The pictures to lay over a body drawn from {@code skin}: its dirt, then its blood (a corpse's in place of a coat),
 	 * with the parts in {@code gone} cut out of them ({@link LimbCut}), so no blood shows where a limb was eaten or torn off.
+	 * With {@code wounds}, the body's own blood runs down from its wounds instead of lying in the old pattern.
 	 */
 	static List<Identifier> paints(@Nullable Identifier skin, Bloodied.@Nullable Coat coat, Bloodied.@Nullable Blood dead,
-		ArmourGrime.@Nullable Grime grime, boolean layered, int gone) {
+		ArmourGrime.@Nullable Grime grime, boolean layered, int gone, @Nullable WoundBlood wounds) {
 		if (skin == null) {
 			return List.of();
 		}
 		Identifier dirty = ArmourGrimeTextures.body(skin, grime, layered);
-		Identifier painted = dead != null ? ArmourGrimeTextures.skin(skin, dead, layered)
-			: coat != null ? ArmourGrimeTextures.skin(skin, coat, layered) : null;
+		Identifier painted = dead != null ? ArmourGrimeTextures.skin(skin, dead, layered, wounds)
+			: coat != null ? ArmourGrimeTextures.skin(skin, coat, layered, wounds) : null;
 		List<Identifier> paints = new ArrayList<>(2);
 		if (dirty != null) {
 			paints.add(LimbCut.cut(dirty, gone));
