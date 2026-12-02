@@ -461,6 +461,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		WayOfForceClient.register();
 		// the grave knight (RPG classes patch 6): a carved blade's path in its tooltip
 		GraveKnightClient.register();
+		// the Ranger's archer crossroads: the crafted arrows, the venom flask and the decoys
+		ArcherWaysClient.register();
 		com.jaymoskingdoms.client.nightforms.NightFormsClient.register();
 		// the Cleric's medallion board
 		MedallionClient.register();

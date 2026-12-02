@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:glass_bottle",
+    "#jaymoskingdoms:venom_makings",
+    "#jaymoskingdoms:venom_makings",
+    "minecraft:fermented_spider_eye"
+  ],
+  "result": {
+    "count": 1,
+    "id": "jaymoskingdoms:venom_flask"
+  }
+}

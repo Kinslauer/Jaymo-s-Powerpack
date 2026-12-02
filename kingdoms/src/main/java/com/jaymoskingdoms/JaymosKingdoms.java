@@ -1270,6 +1270,9 @@ public final class JaymosKingdoms implements ModInitializer {
 		FightersGarb.register();
 		// the grave knight (RPG classes patch 6): the grave altar, the carving stone, carved blades and grave plate (the road is TreePerks')
 		GraveArms.register();
+		// the Ranger's archer crossroads (RPG classes patch 5): gas and crystal arrows, the venom flask, the decoy, three archer sets
+		ArcherKit.register();
+		ArcherGarb.register();
 		StorageEnchanting.register();
 		ScentTrails.register();
 		HiddenChange.register();

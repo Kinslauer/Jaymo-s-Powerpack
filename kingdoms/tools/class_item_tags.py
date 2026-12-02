@@ -109,7 +109,12 @@ CLASSES = {
                *[f"jaymoskingdoms:{lodge}_{grade}_{p}" for lodge, pieces in LODGE_PIECES.items() for grade in ("journeyman", "adept", "master")
                  for p in pieces],
                *[f"jaymoskingdoms:{lodge}_{what}" for lodge in LODGE_PIECES for what in ("lodge_manual", "medallion")],
-               *[f"jaymoskingdoms:{deep}glyph_stone_{sign}" for deep in ("", "deep_") for sign in ("shove", "flame", "ward", "glyph", "charm")]],
+               *[f"jaymoskingdoms:{deep}glyph_stone_{sign}" for deep in ("", "deep_") for sign in ("shove", "flame", "ward", "glyph", "charm")],
+               # the archer crossroads: its arrows and flask, and the three archer sets
+               "jaymoskingdoms:gas_arrow", "jaymoskingdoms:crystal_arrow", "jaymoskingdoms:venom_flask",
+               *[f"jaymoskingdoms:{p}" for p in ("bounty_hat", "bounty_longcoat", "bounty_breeches", "bounty_boots", "frost_hood", "frost_parka",
+                                                 "frost_leggings", "frost_mukluks", "bowman_sallet", "bowman_brigandine", "bowman_chausses",
+                                                 "bowman_boots")]],
     # the horse's tack, lances, the spear school
     "rider": ["minecraft:saddle", "jaymoskingdoms:bridle", "jaymoskingdoms:war_saddle", "jaymoskingdoms:racing_saddle",
               "jaymoskingdoms:chain_barding", "jaymoskingdoms:plate_barding", "jaymoskingdoms:horse_blanket", "jaymoskingdoms:horseshoes",

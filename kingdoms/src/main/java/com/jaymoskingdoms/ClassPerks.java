@@ -695,7 +695,7 @@ public final class ClassPerks {
 	}
 
 	/** Legs pinned to the ground until {@code until}: no walking and no jumping (works on players, who move themselves). */
-	private static void legPin(LivingEntity target, long until) {
+	static void legPin(LivingEntity target, long until) {
 		LEG_PINNED.merge(target, until, Math::max);
 		legModifiers(target, true);
 	}
