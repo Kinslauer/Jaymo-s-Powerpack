@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-02 13:46). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-02 14:35). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -7,20 +7,19 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 **Questions for you:**
 - [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · 2026-11-25 11:01 PM: Approved cleanup: excluded from automatic bot pickup, reserved for cloud Claude. Existing Lore-rewritten.md and backup do not establish co…
-- [[Inbox/mythos-c1|mythos-c1]] · 2026-12-02 Andy: YOUTH delegates the Mythos tasks to the bots now (for: any, so delegate.py can route it). Changed by Claude on the PC.
-- [[Inbox/mythos-c2|mythos-c2]] · 2026-12-02 Andy: YOUTH delegates the Mythos tasks to the bots now (for: any, so delegate.py can route it). Changed by Claude on the PC.
-- [[Inbox/mythos-k2|mythos-k2]] · 2026-12-02 Andy: YOUTH delegates the Mythos tasks to the bots now (for: any, so delegate.py can route it). Changed by Claude on the PC.
-- [[Inbox/mythos-k3|mythos-k3]] · 2026-12-02 Andy: YOUTH delegates the Mythos tasks to the bots now (for: any, so delegate.py can route it). Changed by Claude on the PC.
-- [[Inbox/mythos-k4|mythos-k4]] · 2026-12-02 Andy: YOUTH delegates the Mythos tasks to the bots now (for: any, so delegate.py can route it). Changed by Claude on the PC.
-- [[Inbox/mythos-k5|mythos-k5]] · 2026-12-02 Andy: YOUTH delegates the Mythos tasks to the bots now (for: any, so delegate.py can route it). Changed by Claude on the PC.
-- [[Inbox/mythos-k6|mythos-k6]] · 2026-12-02 Andy: YOUTH delegates the Mythos tasks to the bots now (for: any, so delegate.py can route it). Changed by Claude on the PC.
-- [[Inbox/mythos-k8|mythos-k8]] · 2026-12-02 Andy: YOUTH delegates the Mythos tasks to the bots now (for: any, so delegate.py can route it). Changed by Claude on the PC.
-- [[Inbox/mythos-k9|mythos-k9]] · 2026-12-02 Andy: YOUTH delegates the Mythos tasks to the bots now (for: any, so delegate.py can route it). Changed by Claude on the PC.
-- [[Inbox/mythos-p1|mythos-p1]] · 2026-12-02 Andy: YOUTH delegates the Mythos tasks to the bots now (for: any, so delegate.py can route it). Changed by Claude on the PC.
-- [[Inbox/mythos-p2|mythos-p2]] · 2026-12-02 06:23 Question: This task requires three features (box-fed crossbow, hold-to-steady for muskets/arquebuses, heavy ball with armour-sundering). The b…
-- [[Inbox/mythos-p3|mythos-p3]] · 2026-12-02 Andy: YOUTH delegates the Mythos tasks to the bots now (for: any, so delegate.py can route it). Changed by Claude on the PC.
-- [[Inbox/mythos-p4|mythos-p4]] · 2026-12-02 Andy: YOUTH delegates the Mythos tasks to the bots now (for: any, so delegate.py can route it). Changed by Claude on the PC.
-- [[Inbox/narrator-missing-lines|narrator-missing-lines]] · 2026-11-29 Reassigned from `hermes` to Claude (Andy, vault cleanup: the bots are stopped).
+- [[Inbox/mythos-c1|mythos-c1]] · 2026-12-02 ON HOLD until mythos-p2 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- [[Inbox/mythos-c2|mythos-c2]] · 2026-12-02 ON HOLD until mythos-p4 and mythos-c1 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- [[Inbox/mythos-k2|mythos-k2]] · 2026-12-02 ON HOLD until mythos-k1 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- [[Inbox/mythos-k3|mythos-k3]] · 2026-12-02 ON HOLD until mythos-k2 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- [[Inbox/mythos-k4|mythos-k4]] · 2026-12-02 ON HOLD until mythos-k3 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- [[Inbox/mythos-k5|mythos-k5]] · 2026-12-02 01:10 Andy picked Both (2026-12-02 01:09Z): our eanncrod minotaur stays in the big labyrinths; Mythos' bare-chested minotaur with the double-headed …
+- [[Inbox/mythos-k6|mythos-k6]] · 2026-12-02 ON HOLD until mythos-k7 (marble) merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- [[Inbox/mythos-k8|mythos-k8]] · 2026-12-02 ON HOLD until mythos-k5 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- [[Inbox/mythos-k9|mythos-k9]] · 2026-12-02 ON HOLD until mythos-k8 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- [[Inbox/mythos-p1|mythos-p1]] · 2026-12-02 ON HOLD until mythos-k1 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- [[Inbox/mythos-p3|mythos-p3]] · 2026-12-02 ON HOLD until mythos-p1 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- [[Inbox/mythos-p4|mythos-p4]] · 2026-12-02 ON HOLD until mythos-p3 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- [[Inbox/narrator-missing-lines|narrator-missing-lines]] · 2026-12-02 09:20 Andy (2026-12-02 9:19 AM): narrator.wav is on his old PC; he'll transfer it later today and start recording the rest himself. Leave this block…
 
 ## Stuck
 
@@ -28,17 +27,20 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-3 waiting for a bot, 1 being built, 2 in review: see [[Kanban]].
+3 waiting for a bot, 2 being built, 2 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2596 executions lock in like grabs, no hold bar (Powers, Kingdoms, 2026-12-02)
 - [ ] #2595 Karma: a hidden meter behind spirits, the Reaper, the Grue, Valor, patrons and vampires (Kingdoms, 2026-12-02)
+- [ ] #2592 First person body stays on, carried limbs in the hand, no haze band at the render distance, corpse stumps spurt (Powers, Kingdoms, Kitchen, 2026-12-02)
 - [ ] #2591 Bombs for Tinkerers and Marksmen (Powers, Kingdoms, 2026-12-02)
 - [ ] #2590 vampire's held dodge is a bat cloud (Powers, Kingdoms, 2026-12-02)
 - [ ] #2589 Bombs only for Hunters (Powers, Kingdoms, 2026-12-02)
 - [ ] #2588 fights stay fights, mostly male guards (Kingdoms, 2026-12-02)
+- [ ] #2587 Talk wheel steps aside for your words; no sneak-click trade (Kingdoms, 2026-12-02)
 - [ ] #2586 Hunter and Ranger split, no more favoured-foe picks (Kingdoms, 2026-12-02)
 - [ ] #2584 RPG classes 8: the Sorcerer's fire, ice, lightning, restoration, death, blood and wild arts, their spirits, and the element robes (Kingdoms, 2026-12-02)
 - [ ] #2583 RPG classes 7: the Sorcerer's water, earth and air arts, element staves and wands, and the Avatar (Kingdoms, 2026-12-02)
@@ -91,10 +93,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2533 Forest rangers talk like everyone else (Kingdoms, 2026-12-01)
 - [ ] #2531 Evenfall 3: endless clouds under the Aether (Powers, Kingdoms, 2026-12-01)
 - [ ] #2530 Evenfall 1: place films - the first of each kind of place gets its own entrance (Kingdoms, 2026-12-01)
-- [ ] #2529 fewer forest fires (Powers, 2026-12-01)
-- [ ] #2528 Evenfall 4: Halcyon, the oldest whale, and Malgrin on her back (Powers, Kingdoms, 2026-12-01)
-- [ ] #2526 The ] wheel: heritage ability and emotes (sit, wave) (Powers, Kingdoms, 2026-12-01)
-- …and 931 older ones.
+- …and 934 older ones.
 
 ## Health
 
