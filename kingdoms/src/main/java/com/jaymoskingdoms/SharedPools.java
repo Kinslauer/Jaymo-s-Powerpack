@@ -3,6 +3,7 @@ package com.jaymoskingdoms;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.function.Predicate;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
@@ -28,11 +29,18 @@ public final class SharedPools {
 	/** A set that keeps its own placement: the villages on the islands of Mohknee's crossing stand at exact places ({@code IslandStructure}'s only_at). */
 	static final Identifier OWN_PLACES = JaymosKingdoms.id("crossing_isle_villages");
 
+	/**
+	 * Structures taken out of the world altogether. Moog's Voyager Structures' villager statue: its id has "village" in it,
+	 * so it joined the village pool, and it won village spots that should have held towns (seven of seven near spawn on
+	 * one stacked world). Andy asked for it gone completely.
+	 */
+	static final Set<Identifier> REMOVED = Set.of(Identifier.fromNamespaceAndPath("mvs", "villager_statue"));
+
 	private SharedPools() {
 	}
 
 	public static List<Holder<StructureSet>> merge(List<Holder<StructureSet>> sets) {
-		List<Holder<StructureSet>> out = pool(sets, VILLAGES, SharedPools::village);
+		List<Holder<StructureSet>> out = pool(withoutRemoved(sets), VILLAGES, SharedPools::village);
 		return pool(out, OUTPOSTS, SharedPools::outpost);
 	}
 
@@ -55,6 +63,28 @@ public final class SharedPools {
 			}
 		}
 		return set;
+	}
+
+	/** {@code sets} with every {@link #REMOVED} structure taken out, and any set left empty by that dropped, so it never generates. */
+	static List<Holder<StructureSet>> withoutRemoved(List<Holder<StructureSet>> sets) {
+		List<Holder<StructureSet>> out = new ArrayList<>(sets.size());
+		for (Holder<StructureSet> h : sets) {
+			List<StructureSet.StructureSelectionEntry> entries = h.value().structures();
+			if (entries.stream().noneMatch(e -> removed(e.structure()))) {
+				out.add(h);
+				continue;
+			}
+			List<StructureSet.StructureSelectionEntry> kept = entries.stream().filter(e -> !removed(e.structure())).toList();
+			if (!kept.isEmpty()) {
+				out.add(Holder.direct(new StructureSet(kept, h.value().placement())));
+			}
+			JaymosKingdoms.LOGGER.info("Removed structure taken out of {}", h.unwrapKey().map(k -> k.identifier().toString()).orElse("a structure set"));
+		}
+		return out;
+	}
+
+	static boolean removed(Holder<Structure> s) {
+		return s.unwrapKey().map(k -> REMOVED.contains(k.identifier())).orElse(false);
 	}
 
 	/**
