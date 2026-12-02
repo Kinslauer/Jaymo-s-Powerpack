@@ -103,16 +103,24 @@ public final class Classes {
 	static final java.util.Set<String> LEGACY = java.util.Set.of("archer", "survivalist");
 
 	/**
+	 * A Ranger raised a Hunter (the life story's Green Huntsman's youth, {@link LifeStory#HUNTER_YOUTH}): kept as the Ranger's
+	 * option, never picked (Andy, 2026-12-02: "no more paths"). A Hunter's favoured foes are monsters, the dead and greenskins;
+	 * a Ranger's are all the others ({@link Rangers#favoured}).
+	 */
+	public static final String HUNTER = "hunter";
+
+	/**
 	 * The classes. {@code options}: what the class picks besides (a Mage's first spell, a Sorcerer's element, a Cleric's and a
-	 * Warlock's patron, a Paladin's oath, a Ranger's favoured foe). The Ranger took over the old Archer and Survivalist:
-	 * {@link #byKey} still reads their keys, so old saves come in as Rangers.
+	 * Warlock's patron, a Paladin's oath). The Ranger picks nothing: its favoured foes are fixed (Hunter or Ranger,
+	 * {@link #HUNTER}). The Ranger took over the old Archer and Survivalist: {@link #byKey} still reads their keys, so old saves
+	 * come in as Rangers.
 	 */
 	public enum PlayerClass {
 		THIEF, WARLORD, MAGE("fire", "arcane", "warding", "mending"), BRUTE, MARKSMAN,
 		SORCERER("water", "fire", "earth", "air", "lightning", "ice", "restoration", "death", "blood", "wild"), RIDER,
 		// Andy: Clerics never pledge to the Ash Whisperer; she backs only death, blood and the evil sorceries (Warlocks keep her)
 		CLERIC("hearthkeeper", "anvil_father", "deep_mother", "green_huntsman", "lantern_warden", "crowned_sun", "truth"),
-		DRUID, MONK, PALADIN("mercy", "justice", "honour"), RANGER("undead", "raiders", "beasts", "spiders", "greenskins", "monsters"),
+		DRUID, MONK, PALADIN("mercy", "justice", "honour"), RANGER,
 		// (Andy, Black Panther pick A8) a Warlock's pact is with a demon, never a patron god (Demon)
 		WARLOCK("gloam", "ash", "abyss", "reaper"),
 		TINKERER, ARTIFICER;
@@ -194,7 +202,7 @@ public final class Classes {
 	public static final AttachmentType<Chosen> SECOND = AttachmentRegistry.create(JaymosKingdoms.id("second_class"),
 		builder -> builder.persistent(Chosen.CODEC).copyOnDeath().syncWith(Chosen.STREAM_CODEC, AttachmentSyncPredicate.targetOnly()));
 	/**
-	 * Specialization: changing what you picked with your class (a Mage's spell, a Sorcerer's element, a Paladin's oath, a Ranger's foe)
+	 * Specialization: changing what you picked with your class (a Mage's spell, a Sorcerer's element, a Paladin's oath)
 	 * after the first pick costs this much silver and a wait of this many ticks since the last change (ten minutes). What the class
 	 * has earned (its levels, points and perks, the spells you know) is kept. A Cleric's or Warlock's patron is the Patrons' own
 	 * ({@link Patrons}), not changed here.
@@ -364,6 +372,16 @@ public final class Classes {
 		return of(player).playerClass();
 	}
 
+	/** {@code cls}'s name as {@code player} holds it: a Ranger who is a Hunter ({@link Rangers#isHunter}) is called a Hunter. */
+	public static Component name(Player player, PlayerClass cls) {
+		return name(cls, cls == PlayerClass.RANGER && Rangers.isHunter(player));
+	}
+
+	/** {@code cls}'s name; a Ranger raised a Hunter ({@code hunter}) is called a Hunter. */
+	public static Component name(PlayerClass cls, boolean hunter) {
+		return Component.translatable(cls == PlayerClass.RANGER && hunter ? "class.jaymoskingdoms.hunter" : "class.jaymoskingdoms." + cls.key());
+	}
+
 	/** Whether {@code player} started with no class yet and hasn't learned one. */
 	public static boolean classless(Player player) {
 		return NONE_KEY.equals(of(player).cls());
@@ -518,11 +536,6 @@ public final class Classes {
 		if (!respecable(cls) || option.isEmpty() || option.equals(old.option())) {
 			return;
 		}
-		if (cls == PlayerClass.RANGER && Rangers.hunter(player)) {
-			// (Andy's ruling, 2026-12-02) a Hunter's road fixed the favoured foe to monsters
-			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.hunter.foe_fixed"));
-			return;
-		}
 		long now = player.level().getGameTime(), wait = respecWait(player, now);
 		if (wait > 0L) {
 			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.class.respec.wait", (wait + 1199L) / 1200L).withStyle(ChatFormatting.GRAY));
@@ -587,7 +600,7 @@ public final class Classes {
 			com.jaymoskingdoms.equestrian.Riders.starter(player);
 		}
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6F, 0.9F);
-		player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.class.chosen", Component.translatable("class.jaymoskingdoms." + cls.key()))
+		player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.class.chosen", name(player, cls))
 			.withStyle(ChatFormatting.GOLD));
 	}
 

@@ -403,21 +403,23 @@ public final class ForestRangers {
 		}
 	}
 
-	/** A ranger's trade offered to {@code player}, who has none: which of the wild's enemies they'd hunt, on the talk card. */
+	/** A ranger's trade offered to {@code player}, who has none, on the talk card (no foe to pick: a Ranger's are fixed, {@link Rangers#favoured}). */
 	private static void teach(ServerPlayer player, LivingEntity v) {
 		List<Menus.Choice> choices = new ArrayList<>();
-		for (String foe : PlayerClass.RANGER.options) {
-			choices.add(Menus.Choice.of(Component.translatable("speech.jaymoskingdoms.ranger.teach", Component.translatable("class.jaymoskingdoms.option." + foe)),
-				p -> {
-					if (Classes.classOf(p) == null) {
-						Classes.set(p, PlayerClass.RANGER, foe);
-						p.sendSystemMessage(Component.translatable("message.jaymoskingdoms.ranger.taught").withStyle(ChatFormatting.DARK_GREEN));
-					}
-				}));
-		}
+		choices.add(learn());
 		choices.add(Menus.Choice.of(Component.translatable("speech.jaymoskingdoms.ranger.not_now"), p -> {
 		}));
 		Menus.ask(player, v, Component.translatable("speech.jaymoskingdoms.ranger.offer"), choices);
+	}
+
+	/** "Teach me": the one with no class walks off a Ranger. */
+	private static Menus.Choice learn() {
+		return Menus.Choice.of(Component.translatable("speech.jaymoskingdoms.ranger.teach"), p -> {
+			if (Classes.classOf(p) == null) {
+				Classes.set(p, PlayerClass.RANGER, "");
+				p.sendSystemMessage(Component.translatable("message.jaymoskingdoms.ranger.taught").withStyle(ChatFormatting.DARK_GREEN));
+			}
+		});
 	}
 
 	/** Without MCA: the ranger's own talk card. */
@@ -435,15 +437,7 @@ public final class ForestRangers {
 		}
 		List<Menus.Choice> choices = new ArrayList<>();
 		if (Classes.classOf(player) == null) {
-			for (String foe : PlayerClass.RANGER.options) {
-				choices.add(Menus.Choice.of(Component.translatable("speech.jaymoskingdoms.ranger.teach", Component.translatable("class.jaymoskingdoms.option." + foe)),
-					p -> {
-						if (Classes.classOf(p) == null) {
-							Classes.set(p, PlayerClass.RANGER, foe);
-							p.sendSystemMessage(Component.translatable("message.jaymoskingdoms.ranger.taught").withStyle(ChatFormatting.DARK_GREEN));
-						}
-					}));
-			}
+			choices.add(learn());
 			charm(player, choices);
 			LeafCloak.offer(player, choices);
 			choices.add(Menus.Choice.of(Component.translatable("speech.jaymoskingdoms.ranger.not_now"), p -> {

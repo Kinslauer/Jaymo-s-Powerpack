@@ -16,6 +16,7 @@
   "gui.jaymoskingdoms.classtree.rank": "Rank %s of %s",
   "gui.jaymoskingdoms.classtree.blocked.class": "Not one of your classes' perks.",
   "gui.jaymoskingdoms.classtree.blocked.fork": "You took the other road at this crossroads.",
+  "gui.jaymoskingdoms.classtree.blocked.hunter": "You were raised a Hunter: the Hunter's road is yours.",
   "gui.jaymoskingdoms.classtree.blocked.moved": "Learned on your class's tab now.",
   "gui.jaymoskingdoms.classtree.keys": "Click a perk to see it, click it again to learn it. The wheel scrolls.",
   "gui.jaymoskingdoms.class.none": "No class yet",
