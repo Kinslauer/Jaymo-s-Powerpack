@@ -11,6 +11,7 @@ kanban-plugin: board
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
 - [ ] [[Inbox/rpg-classes-models|rpg-classes-models]] · for 🔥 Prometheus · open
+- [ ] [[Inbox/mythos-p2|mythos-p2]] · ☀️ Apollo · open
 
 
 ## Being built
@@ -40,7 +41,6 @@ kanban-plugin: board
 - [ ] [[Inbox/mythos-p1|mythos-p1]] · for any · blocked
 - [ ] [[Inbox/mythos-p3|mythos-p3]] · for any · blocked
 - [ ] [[Inbox/mythos-p4|mythos-p4]] · for any · blocked
-- [ ] [[Inbox/mythos-p2|mythos-p2]] · ☀️ Apollo · blocked
 - [ ] [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]] · 💻 Odysseus · stalled
 
 
