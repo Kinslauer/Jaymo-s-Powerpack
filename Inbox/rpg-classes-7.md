@@ -17,3 +17,4 @@ pr:
 
 ## Notes
 - 2026-12-02 ON HOLD until rpg-classes-5 and rpg-classes-6 (wave 3) merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- 2026-12-02 03:09 Planned hints 359-361; RPG classes thread (claude-cloud) builds it when its turn comes (Andy: "start and finish the rest of the patches").
