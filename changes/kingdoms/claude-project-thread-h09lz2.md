@@ -4,5 +4,5 @@
 - Drawn with Incoming's smoke frames (its JangaFX CC0 renders, six-way light maps lit once into plain frames by `tools/incoming_smoke_bake.py`) as ordinary particles: lumps tens of blocks across culled by their whole size, thinned when you're inside one.
 - Light for TNT chains: a blast next to a cloud younger than 20 s joins it (one thicker cloud), at most 24 blasts drawn at once, a cloud let go after 3 minutes; Decreased particles halves it, Minimal keeps only the cloud and fireball.
 - Shell and mortar hits no longer draw ImpactFx's own plume and fireball (the blast smoke does); their ground dust ring and chunks stay. Shells in water keep the old look.
-- Classes: `BlastSmoke` (payload, particle types, from `mixin.fifth.ExplosionRingMixin` and `sailing.ImpactFx`), client `blast.BlastCloud`, `blast.BlastSmokeClient`, `blast.BlastSmokeParticle`, `client.mixin.disasters.BigParticleCullMixin`. Loading hint 356. Licence notes in licenses/incoming.
+- Classes: `BlastSmoke` (payload, particle types, from `mixin.fifth.ExplosionRingMixin` and `sailing.ImpactFx`), client `blast.BlastCloud`, `blast.BlastSmokeClient`, `blast.BlastSmokeParticle`, `client.mixin.disasters.BigParticleCullMixin`. Loading hint 382. Licence notes in licenses/incoming.
 - Built; not played.

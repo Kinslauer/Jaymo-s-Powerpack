@@ -50,6 +50,8 @@ public final class StormSpells {
 	public static void init() {
 		StormShock.register();
 		Amber.register();
+		// the storm mages among the people (court and folk wizards of the believing kingdoms)
+		StormMages.register();
 		if (FabricLoader.getInstance().isModLoaded(SPELL_ENGINE)) {
 			StormSpellHooks.init();
 		}

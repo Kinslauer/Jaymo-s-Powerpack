@@ -20112,3 +20112,205 @@ Andy's smoke picks, wave 3 (the Physics Mod fire look, remade in our own code; t
 
 - Two loading hints (353, 354): staggered foes act by their nature; thrown blades stick and can be pulled out, thrown hammers leave them reeling.
 - Built; not played.
+
+## 0.15.62 (2026-12-02): Blasts throw real blocks that land where they come down (Incoming port) (#2577)
+
+- **Thrown blocks**: every vanilla explosion that breaks blocks (TNT and its chains, creepers, beds and anchors, dynamite, a power's blast) now throws some of what it breaks as real blocks instead. They fly out tumbling, trail their own dust, hurt whoever they fly into once each (2 to 10, by speed and drop), and land as blocks where there is room and footing, or as their item where there isn't. How fast each flies follows Incoming's crater ejecta law: the few nearest the middle are flung far (TNT's up to about a dozen blocks), most near the edge tip over and land close by; heavy stone flies a little slower than wood and soil.
+- What flies: whole solid blocks with open air or more of the blast beside them; never chests or anything holding things, TNT (still lit for the chain), glass (shatters), unbreakables, or anything inside a court wizard's ward or an Obsidian ward (those put the blast back). About 2.5 blocks per block of blast radius, at most 16 a blast (TNT 10, creeper 8, charged creeper 15). Blasts smaller than radius 2 (wind charges, ghast fireballs) and blasts under water throw nothing. A fiery blast (bed, anchor) throws burnable blocks alight, and so do 12% of the burnable ones from blasts of TNT size or bigger; one that lands alight sets fire on top of itself where fire may spread.
+- Lag caps for TNT chains: at most 48 thrown a server tick and 320 in the air at once; past either, blocks break the old way.
+- Cannon explosive shells' six thrown blocks now fly as these too (tumbling, hitting, same landing).
+- Classes: `ThrownBlock` (a FallingBlockEntity, so falling-block sounds, frightened animals, tornadoes and powers that grab falling blocks all treat it the same), `BlastThrow`, `mixin.BlastThrowMixin` (wraps each block's `onExplosionHit` in `ServerExplosion.interactWithBlocks`, so mending, wards, tree felling and collapse see the same blast), `FallingBlockStateAccessor`, `ServerExplosionFireAccessor`, client `ThrownBlockRenderer`. Loading hint 355.
+- Ported from ZentixUA's Incoming: Air Strikes & Nukes (GPL v3, licences/incoming); credited in LICENSE section 4.
+- Built; not played.
+
+## 0.15.63 (2026-12-02): The Lost Ender Empire and the great foes above and beyond (ported from Celestial Ascent) (#2578)
+
+- **The Ruined Capital** on the outer End islands' high ground: the ruins of a lost empire, with three dark **Imperial
+  Pylons** and a throne hall sealed by an **Imperial Barrier**. Come near a dark pylon and it calls a **Sentinel
+  Construct** out (one at a time, again three minutes later); no pylon can be lit while its sentinel stands. Light a pylon
+  holding 4 **Imperial Plating** (the sentinels drop it) with 16 purpur blocks in your pack. With all three lit, the
+  barrier falls.
+- **Sentinel Constructs** (`empire/SentinelConstruct`): a laser held on you (walls stop it) and a stomp; **Overclocked**:
+  cannons grow on its arms and it charges; **Overload**: it plants itself and sweeps a beam at ankle height once round
+  the room; only those on the ground as it passes are hit ("Jump the beam!").
+- **The Ender Dragon's heart**: when the dragon dies, every player near it gets a **Dragon Heart** of their own, dropped
+  at their feet for them alone, so two players both get the key to the throne.
+- **The Throne Colossus** (`empire/ThroneColossus`, Celestial Ascent's Ender Colossus renamed, as our paladin already has
+  a Colossus): offer a Dragon Heart at the **Empty Throne** with the three pylons lit and it wakes before it. Void slam
+  (obsidian and purpur spikes ring it), an ender beam swept across a quarter turn, a blink behind you and a blow;
+  **Rift Walker**: shulker bullets, and it calls sentinels to its side as it changes; **Gravity Collapse**: a gravity well
+  drags everyone round it in (pure movement), lifts those it drew close and slams them down ("Run against the pull!").
+  Drops its **Colossus Core** and imperial plating.
+- **The sanctums** float in the Aether's open sky, kept clear of its islands: the **Astral Seraph's** high over the
+  islands, the **Nebula Leviathan's** in the open sky under them, the **Sun Herald's** between. Built of starstone, with
+  **stardust ore** in their walls and star crystals. Offer 16 **stardust** at a sanctum's altar to wake its keeper (one at
+  a time, the altar rests ten minutes).
+- **Astral Seraph** (flies): star crystals falling where you are heading, a wing gust, a dive; **Radiant Wings**: a ring
+  of light running out over the ground; **Crystal Choir**: three star crystals rise round it and heal it for as long as
+  they stand ("Break the star crystals!").
+- **Nebula Leviathan** (flies, a star-serpent): a lunging bite that withers, a breath that darkens, its coils; **Starving
+  Deep**: starstone raining where you stand; **Devourer of Stars**: it holds still and draws everything near toward its
+  mouth, players, mobs and anything you dropped alike (pure movement, nothing hurt while it draws), then bites ("Get out
+  of its reach!").
+- **Sun Herald**, only on a world played at Dread or harder, and only for one who has slain the Seraph and the
+  Leviathan: a solar flare, a sunburst, a corona ring, all burning; **Eclipse**: darkness and pillars of sunfire;
+  **Supernova**: find cover or burn ("Find cover or burn!"). Cover is a roof over your head, checked the same way the
+  undead's shelter from the sun is, or a wall between you and it. It drops a **Dormant Star Core**: carry it under the
+  open night sky for a minute and it wakes as a **Star Core**.
+- **The Void Sovereign** (3,000 health), only on a world played at Legend: islands of **abyssal stone** hang over the
+  End's void; the stone cracks under your feet and crumbles away (it comes back a minute later), with **void essence
+  ore** inside. Once you have slain the Sun Herald, falling through the bottom of the Aether drops you onto the nearest
+  one. An **Abyssal Beacon** (void essence, stardust and a Star Core) lit there calls the Sovereign. Void cleave,
+  falling crying obsidian, a black hole, an abyssal rend; **The Deep Calls**: void wraiths and the island collapsing
+  under everyone near; **The Unmaking**: it blinks from one of you to the next while the whole island falls apart round
+  it, and darkness lies on everyone near ("Keep to solid ground!"). Drops the **Void Heart** and void essence.
+- Every boss has the staged bar, the stage banner, posture, an intro the first time, and grows to the world tier, as the
+  titans do. Slaying one lights its constellation in your night sky for good: Ender Dragon – Draco (+2 health), Throne
+  Colossus – Hercules (+1 armour toughness), Astral Seraph – Cygnus (+0.5 reach), Nebula Leviathan – Hydra (longer
+  breath underwater), Sun Herald – Leo (+2 health), Void Sovereign – Perseus (+1 attack damage).
+- The **Colossus Core** and the **Void Heart** bind into any spell tome (held in the other hand), as a titan's core does.
+- Five new story hints (366-370).
+- Not brought over: the source's coin cost for the pylons, its Imperial Forge, Ender merchant and the Imperial Seal; its
+  armour sets (Ender, Stellar, Void, Ascendant: not picked) and their stations, the Sky Altar (a dormant core wakes in
+  your pack instead), the Star Gate and its Fallen Stars and Abyss dimensions (the Aether and the End instead), and its
+  Aster coin drops. A One Dimension world's Aether opens on the Cloud Sea below, so there the fall to the Sovereign's
+  island is left out and the islands are reached through the End.
+- Celestial Ascent by lonitys, GNU GPL v3 as its CurseForge page says: `licenses/celestialascent/NOTICE`; the bosses'
+  generator scripts are in `kingdoms/art/<boss>/`.
+- Built; not played. None of the six bosses, the capital, the sanctums or the void islands has been seen in game, nor
+  where the worlds place them.
+
+## 0.15.64 (2026-12-02): Free trade cities: bank, market hall, order boards and the Titansmith (ported from Celestial Ascent) (#2578)
+
+- **Free cities** (`TradeCityStructure`, `TradeCities`): rare walled cities on open, level land, in five styles with
+  Celestial Ascent's own buildings: plains, desert, savanna, taiga and snowy plains. Each has the spire, a bank, a market
+  hall, a relic pavilion, a Titansmith's forge, an inn and a plaza with order boards. They keep clear of villages. Each
+  city deals only in the coin of its land: silver in the plains, dinars in the desert and savanna, hacksilver in the
+  taiga and snowy plains. Never Aster coins.
+- **People**: when you first come near, the city fills with our villagers: two bankers at the counter, a Relic Dealer
+  in the pavilion, a Titansmith at the anvil, an innkeeper (a cook), a Market Steward in the hall, townsfolk on the
+  plaza and guards at the gate. Their trades are priced in the city's coin.
+- **The bank** (`CityBank`): one account for you at every free city, in emeralds' worth, paid out in whichever city's
+  coin you stand in. Use the counter or ask a banker for Banking: put in all or half of your coin, take out 10, 50 or
+  all. It pays 2 in the hundred every 7 days on up to 500 emeralds' worth. Nobody at the counter, no banking. Your
+  account passes to your heir with the rest of your bank.
+- **Market stalls** (`ShopStalls`, `ShopStallEntity`): eight in each market hall. Rent one for 20 emeralds' worth of
+  the city's coin a week, lay out up to nine stacks (the first is what you sell, shown turning on the counter), set the
+  price and how many make a bundle. Anyone can buy while the rent is paid, and every sale goes into your bank account.
+  If the rent runs out the stall shuts; after 7 more days the steward clears it and sells what's left at half its worth
+  into your account. Pay on or give the stall up from its card.
+- **Order boards** (`CityOrders`): each board wants three deliveries a day, from Celestial Ascent's list of 22 goods.
+  Bring them and it pays in the city's coin on the spot, once per order per day.
+- **The Titansmith** (`Titansmiths`): at the titan anvil, beats a titan's core you carry into the weapon in your hand
+  (+3 attack damage, and storm: faster swings, frost: +2 armour, tide: quicker in water, magma: burn less long). One core
+  per weapon. Or forges a titan's sigil from six Titan Shards. His trades buy Titan Shards and sell iron and netherite
+  upgrade templates; the Relic Dealer buys titan cores and sells rare relics.
+- New blocks: Bank Counter, Market Stall, Order Board, Relic Pedestal, Celestial Crystal and Titan Anvil (only the
+  crystal can be broken; it glows).
+- Five new story hints (371-375).
+- Not brought over: the order board's deliveries don't show in the quest log (our quests need a settlement to give them,
+  and a free city isn't one). The relic pedestal and crystal stand still; Celestial Ascent's floating, turning look isn't
+  ported. No letters of credit or loans at the city bank. Celestial Ascent's Aster coins and its JEI pages aren't used.
+- Built; not played. The cities, their placement, their people, the bank, the stalls, the boards and the Titansmith
+  haven't been seen in game.
+
+## 0.15.65 (2026-12-02): Storm mages, storm wares, wild storm elementals and Titan armour (#2578)
+
+- **Storm mages** (`storm/StormMages`): in the kingdoms that believe in magic, about three in ten court wizards and folk
+  wizards have taken the storm school, and eight in ten of those of Stormborn blood. A wizard is a storm mage for life.
+  In a fight they cast the storm spells in place of the arcane bolt: Lightning Nova at a foe up close (stuns), a Storm
+  Elemental called down beside them for half a minute, Lightning Strike on a foe under open sky, Thunderstorm over a
+  crowd (a bolt every second for six seconds), Chain Lightning when foes stand together, and otherwise Lightning Bolt
+  (court wizards) or Spark (folk wizards). The spells' own numbers and waits, on a court wizard's spell power (a tenth
+  more for the Stormborn). Their lightning can shock, and never hurts the Stormborn.
+- **Storm wares** (`storm/StormWares`): sneak and use a court wizard and, next to the staff recipe and the Writ of
+  Rebirth (or the offer to unmake your skills), they sell a lightning wand (18 emeralds' worth), a lightning staff (40)
+  and eight lightning runes (2), in the coin of the land. The wand and staff need Spell Engine, the runes need Runes.
+- **Wild storm elementals** (`storm/WildStormElemental`): now and then a storm front's thunderstorm leaves a wild storm
+  elemental drifting with the wind under it, 16-32 blocks from a player standing out in the storm (never two within 96
+  blocks). It hunts players and whatever hits it, throws lightning bolts, and comes apart when the storm passes. The
+  mages' called elementals are the same creature, bound to their mage for half a minute. Needs Spell Engine.
+- **Titan armour** (`titans/TitanArmour`, ported from Celestial Ascent): sixteen pieces, a helmet, chestplate, leggings
+  and boots for each of storm, frost, tide and magma. Forged, never crafted: sneak and use a smithing anvil (iron or
+  stone) with a netherite piece in hand, a titan's core in the other hand and 4 Titan Shards in your pack; the core gives
+  the piece its element and the piece keeps its enchantments, name, wear, grade and gems. A Titan piece of another
+  element is forged over with a core and 2 shards, keeping its stage. Netherite's numbers and a little more (helmet 4,
+  chestplate 9, leggings 7, boots 4, toughness 4), repaired with Titan Shards, and it wears out like other armour.
+- **Each element's gifts**, from one piece (I) and from two or more (II): **Frost** – no freezing, then frost walking
+  over water; **Tide** – water breathing, then fast swimming; **Storm** – a tenth faster, then lightning strikes whoever
+  hits you (once a second at most); **Magma** – no fire, then walking on lava (a crust that melts back behind you).
+- **Resonance and stages**: each foe you kill gives every Titan piece you wear a third of its health as resonance; a boss
+  gives half its health to everyone at the fight. At 600 a piece wakes to its second stage, at 1,800 its third, each with
+  more armour and toughness (the third a little knockback resistance too) and new parts on the model: horns,
+  pauldrons, knee plates and spurs, then the crown, the core, gauntlets and crystals. The tooltip shows the element, its
+  gifts, the stage and a resonance bar.
+- Five new story hints (361-365).
+- Not brought over: the armour's idle animation (its crystals and horns moving), as Armor Model API draws armour models
+  without animations; the source's Titan Forge station (stages open by resonance alone, and the forging is at our
+  smithing anvil, so without Jaymo's Powers there is no anvil to forge it at); the armour on the body needs Armor Model
+  API (without it the pieces still work but don't show); the elements' gifts are for players, not for people wearing it.
+  The mages' storm spells are our own doing of the player spells (Spell Engine can't cast for the people).
+- Celestial Ascent by lonitys, GNU GPL v3 as Kingdoms treats it: `licenses/celestialascent/NOTICE`. The armour icons are
+  the source's four icons, tinted for each element (`kingdoms/tools/titan_armour_port.py`).
+- Built; not played. The storm mages' fights, the wares, the wild elementals and the Titan armour (its look at each
+  stage, its gifts and the forging) haven't been seen in game.
+
+## 0.15.66 (2026-12-02): Frost, Tide and Magma Titans (ported from Celestial Ascent) (#2578)
+
+- **Frost Titan** (`titans/FrostTitan`): slam, a line of ice spikes, frost breath; **Glacial Wrath** (second stage): a ring
+  of packed ice as it changes, and a blizzard; **Absolute Zero** (third stage): the ground ices over and whoever stands
+  still freezes ("Keep moving or freeze!"). Its cold takes body heat through Kitchen's body temperature when Kitchen is
+  there, and freezes like powder snow either way.
+- **Tide Titan** (`titans/TideTitan`): tidal wave, whirlpool, thrown tridents; **Rising Tide**: drowned rise to fight
+  for it, a water jet, three tridents at once; **Tsunami**: a wide wave rolls out across the arena and knocks down and
+  half drowns whoever is on the ground when it passes ("Jump over the wave!").
+- **Magma Titan** (`titans/MagmaTitan`): falling meteors, eruption, flame breath, a burning ring round it; **Molten Core**:
+  lava pools; **Cataclysm**: six fissures glow, then burst, then six more turned between them; rock they cross is
+  scarred to magma and heals back (the volcano's block budget) ("Stay off the glowing cracks!"). Faster in its last stage.
+- **Sigils**, never at a crafting grid: **Frost** – snow falling into an empty cauldron on a block of amethyst; **Magma** –
+  lava dripping from dripstone into an empty cauldron on a block of amethyst (the amethyst turns to calcite either way,
+  `mixin/TitanSigilCauldronMixin`); **Tide** – now and then a catch on the open ocean on a full moon's night.
+- **Shrines and altars**: each titan's own shrine and altar (the storm altar is now `titans/TitanAltarBlock`, one class
+  for all four). Frost shrines on frozen peaks, snowy slopes and ice spikes; tide shrines as sea stacks in the oceans
+  (not the deep ones); magma shrines in the Nether's nether wastes and basalt deltas, and on the ashlands.
+- **Drops**: each titan's core and 3-5 Titan Shards. A **core** used with the spell tome of its element in the other hand
+  (storm: lightning, frost: ice, tide: water, magma: fire) binds into it: the tome glints, names whose core it holds, and
+  its bolts hit 30% harder. One core per tome.
+- **Shrine maps** (`titans/ShrineMaps`): armorers, weaponsmiths and toolsmiths add maps to the storm and frost shrines from
+  journeyman and to the tide and magma shrines from expert (emeralds and a compass, priced in the local coin); the Keeper
+  sells any of the four in talk ("The titans.").
+- **Boss constellations** (`bosses/BossConstellations`): killing a staged boss lights its constellation in your night sky
+  for good, in its colour: Storm Titan – Aquila (+0.5 luck), Frost Titan – Corona Borealis (+2 health), Tide Titan –
+  Cetus (+0.5 luck), Magma Titan – Scorpius (+2 health). For the players who earned its loot and whoever struck the last
+  blow.
+- Fixed: discovered constellation lines in the night sky looked their stars up by the wrong number, so they joined the wrong stars or didn't show.
+- Five new story hints (356-360).
+- Built; not played. The three titans, their moves, the sigils, shrine placement, maps and the lit constellations haven't
+  been seen in game.
+
+## 0.15.67 (2026-12-02): RPG classes 6: the grave knight (#2581)
+
+- **The grave knight's road** (`GraveKnight`, `trees/GraveKnightTree`): one branch of thirteen nodes laid in two trees, as Andy's ruling 4 ticked both homes. The Paladin's copy sits below its spell upgrades (rows 20 to 24), the Warlock's below the Arcanum (rows 7 to 11). Each copy pays from its own class's points, and the two roads fork against each other, so a Paladin/Warlock takes the road once.
+- **A fallen Paladin** (K0): a Paladin whose oath is broken and never mended kneels at a **grave altar** (a new block; there was no Necropolis altar to reuse), at Paladin level 10. The road is given free there and kept through a respec; it can't be bought with points. From then on:
+  - the smite is readied with sneak and the class key as before, but lands as death harm (the game's withering, from the knight) a tick after the blow, with a short blight;
+  - a fallen Paladin with the aura spreads dread instead: monsters and anything after the knight within the aura's reach save worse by what the aura gave friends;
+  - Lay on Hands is gone, the oath can't be mended (prayer, a priest, or swearing another oath); a Writ of Rebirth takes the road with the class;
+  - the knight counts as a known practitioner of the forbidden arts (clerics and court wizards won't mend them, the Truth's devout cast them out), a god's shrine is cold to them as to a Warlock, takes no offering and swears them to no one, and a priest offers no atonement and no holy symbol.
+- **A Warlock** (K0b): one pacted to the Reaper who has taken the Pact of the Blade learns the road in their own tree (the tree says why not otherwise).
+- **The paths** (K1): blood, frost or plague, a crossroads of three below the road.
+- The road's own harm (the death smite, shards, cold, rot, the burst) comes from the knight but isn't a melee blow, so it never spends a readied smite or takes a blade's or backstab's bonus.
+- **Skills on the Spell Engine skill bar** (`GraveSkills`, own spell source; shown only with a sword or an axe in hand, never blocked by the engine's words or free-hand checks):
+  - **Sanguine Blow** (blood, 12): x1.5 blow; heals 10% of full health, or gives it as absorption for 20 s when whole. 8 s wait.
+  - **Bloodtide** (blood, 15): every foe within 8 blocks bleeds (Powers' cut), the bloodless spared; after it, your blows on the bleeding heal 10% of the harm. 20 s wait.
+  - **Bone Rend** (blood, 18): x1.2 rending blow, 3 bone guards (4 at most, 30 s), each -10% harm taken, one lost on each hit that gets through the hurt time. Pale motes circle the knight while they last. 12 s wait.
+  - **Grave Call** (12): every foe within 10 blocks must come at you for 6 s, their blows on you at 80%. 15 s wait.
+  - **Grave Grasp** (11): a dark beam to the foe you look at (16 blocks) drags it to you and slows it (great foes only slowed). Nothing thrown. 12 s wait.
+  - **Sick Steel** (plague, 12): each blow leaves a sickness for 10 s at random (weakness -30% blows by our own modifier, blight, or rot: 1 death harm every 2 s). **Plague Burst** pops every sickness you left within 8 blocks for 3 death harm each and spreads one of each foe's to the foes within 4 blocks of it. A forbidden art: corruption, and a crime where folk see. 15 s wait.
+  - **Rime** (frost, 12): **Rime Blow**, x1.3 blow that freezes the foe for 2 s; blows on a frozen foe throw ice shards (magic, 3 harm) at up to 3 foes within 5 blocks; **Winter's Breath**, a 6-block cone of cold (4 harm, chill, slow). 10 s and 12 s waits.
+  - **Grave Cold** (frost, 16): held (Concentration): every second each foe within 6 blocks takes 1.5 cold harm, 8% chance to freeze; pressed again it ends; 60 s at most. 30 s wait.
+  - **Ghoul's Night** (plague, 20): the foe you felled last (30 s, 16 blocks) or a Kitchen body where you look rises as your ghoul until dawn (even if its chunk was unloaded meanwhile). One at a time. Never a player, a boss or one of the cursed. Necromancy: corruption and a crime. 60 s wait.
+- **The carving stone** (K2, `GraveArms`): with a sword or an axe in hand and your path's Runes-mod stones in the other (healing stones for blood, frost stones for frost, soul stones for plague), 4 runes are fused into the blade: it keeps its name, wear and enchantments, gains a glint and a tooltip line, and becomes the path's focus (skills +25%). 2 runes turn a grave plate piece into its path's finish.
+- **Grave plate** (K11): helm, cuirass, greaves and sabatons, heavy armour about steel plate's, forged in steel only on the Smithing Anvil, then finished at the carving stone as Bloodsworn, Rimebound or Blighted plate. A full set in your path's finish: skills +15%.
+- Altar and carving stone at a crafting table; both grid recipes checked against every recipe in the pack's jars: no clashes. Everything is in the Paladin's and Warlock's class tags (JEI). Three new hints.
+- Plate, worn-layer, skill and block-top pictures are placeholders from `tools/gen_grave_knight_art.py`, until the models pass draws them.
+- Built; not played.

@@ -692,6 +692,12 @@ final class McaBridge {
 		ProfessionsMCA.IS_IMPORTANT.add(BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(Professions.POWDER_MAKER).orElseThrow());
 		// and a realm's dragon tamer (RealmDragons)
 		ProfessionsMCA.IS_IMPORTANT.add(BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(Professions.DRAGON_TAMER).orElseThrow());
+		// and a trade city's relic dealer and titansmith (Titansmiths sets their wares), and its market steward, who doesn't trade
+		ProfessionsMCA.IS_IMPORTANT.add(BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(TradeCities.RELIC_DEALER).orElseThrow());
+		ProfessionsMCA.IS_IMPORTANT.add(BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(TradeCities.TITANSMITH).orElseThrow());
+		ResourceKey<VillagerProfession> steward = BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(TradeCities.STEWARD).orElseThrow();
+		ProfessionsMCA.IS_IMPORTANT.add(steward);
+		ProfessionsMCA.CAN_NOT_TRADE.add(steward);
 		// a villager that was unloaded when a player was reborn forgets them as it loads
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (entity instanceof VillagerEntityMCA v) {

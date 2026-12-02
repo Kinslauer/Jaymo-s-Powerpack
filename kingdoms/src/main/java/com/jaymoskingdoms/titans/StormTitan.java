@@ -138,22 +138,6 @@ public class StormTitan extends StagedBoss {
 		return false;
 	}
 
-	private Vec3 flatDirTo(LivingEntity target) {
-		Vec3 d = target.position().subtract(this.position());
-		Vec3 flat = new Vec3(d.x, 0, d.z);
-		return flat.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0, this.getYRot()) : flat.normalize();
-	}
-
-	/** Whether {@code e} is inside a cone from {@code origin} along {@code dir}. */
-	private static boolean inCone(LivingEntity e, Vec3 origin, Vec3 dir, double halfAngleDeg, double length) {
-		Vec3 to = e.position().add(0, e.getBbHeight() / 2, 0).subtract(origin);
-		double dist = to.length();
-		if (dist > length || dist < 0.01) {
-			return dist < 0.01;
-		}
-		return to.normalize().dot(dir.normalize()) >= Math.cos(Math.toRadians(halfAngleDeg));
-	}
-
 	private static @Nullable ServerLevel server(StagedBoss boss) {
 		return boss.level() instanceof ServerLevel level ? level : null;
 	}

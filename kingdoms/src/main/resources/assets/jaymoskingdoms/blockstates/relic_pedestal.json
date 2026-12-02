@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "jaymoskingdoms:block/relic_pedestal",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "jaymoskingdoms:block/relic_pedestal"
+    },
+    "facing=south": {
+      "model": "jaymoskingdoms:block/relic_pedestal",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "jaymoskingdoms:block/relic_pedestal",
+      "y": 270
+    }
+  }
+}

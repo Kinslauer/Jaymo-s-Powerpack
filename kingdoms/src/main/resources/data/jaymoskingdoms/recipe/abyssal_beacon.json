@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "VSV",
+    "S*S",
+    "VSV"
+  ],
+  "key": {
+    "V": "jaymoskingdoms:void_essence",
+    "S": "jaymoskingdoms:stardust",
+    "*": "jaymoskingdoms:star_core"
+  },
+  "result": {
+    "count": 1,
+    "id": "jaymoskingdoms:abyssal_beacon"
+  }
+}

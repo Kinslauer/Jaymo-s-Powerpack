@@ -37,5 +37,7 @@ final class PaladinTree {
 		ClassTrees.add(FaithExtras.BEACON, paladin, 1, 2, 22, 8, 2, List.of(OathGifts.AURA), List.of());
 		// the folded Awakening row: the Crowned Sun's arts, learned (a Dawnborn has them by blood)
 		ClassTrees.add(com.jaymoskingdoms.SunArts.PALADIN_NODE, paladin, 1, 2, 10, 3, 4, List.of(), List.of());
+		// rpg-classes-6: the grave knight's branch, below the spell upgrades (its road is given at the grave altar)
+		GraveKnightTree.build(PALADIN, GraveKnightTree.PALADIN_TOP);
 	}
 }
