@@ -1306,3 +1306,4 @@ Andy: "Merge" (PR #2177, The Last Lantern). Includes its required written-start 
 
 - 2026-12-02 (Andy, future survivors thread): "approve all" for the lore entries "The sweepers' trucks" and "The holdouts" (now canon). PR #2572 (survivors faction, plan patches 2-6) is open and green, not merged yet. Still unanswered: should the androids become MCA people (android heritage).
 - 2026-12-02 (Andy): "yes" to the future androids becoming MCA people; built as Bio-built MCA villagers (FutureAndroids) in PR #2572.
+- 2026-12-02 (Andy): future androids mostly Earthling, some Bio-built; Bio-built birthplace hidden at the start until woken; "merge" for PR #2572 (merged).
