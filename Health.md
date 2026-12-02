@@ -3,7 +3,7 @@
 
 Problems in the live notes, found on every sync. Nothing here is fixed by itself: whoever reads it (the coordinator's hourly check, a bot, Andy) fixes the note, and the line goes away on the next sync. `python tools/vault_sync.py --health` prints the same list.
 
-**5 problems.**
+**6 problems.**
 
 ## Statuses the pipeline doesn't know
 
@@ -13,6 +13,10 @@ Problems in the live notes, found on every sync. Nothing here is fixed by itself
 
 - [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]]: stalled, last change 2026-11-29. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 - [[Agents/stylish-combat|stylish-combat]]: stalled, last change 2026-12-02. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
+
+## Agent notes whose task is done
+
+- [[Agents/mythos-k1|mythos-k1]]: still `in-review`, but its task `mythos-k1` is in Inbox/Done/.
 
 ## Tasks for nobody
 
