@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-02 01:29). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-02 01:31). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -42,6 +42,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 
 - [ ] #2554 Living Horizons (waves, haze, wildlife) and Tempestra lightning (Powers, 2026-12-02)
 - [ ] #2552 Roads out of towns generate again in One Dimension worlds (Kingdoms, 2026-12-02)
+- [ ] #2550 Mid-air catch and slam, cut bursts, blunt x-rays, a guard that follows your eyes (Powers, Kitchen, 2026-12-02)
 - [ ] #2535 Villagers' blood moves (Powers, Kingdoms, 2026-12-02)
 - [ ] #2551 Anyone's grapple takes players (Powers, 2026-12-01)
 - [ ] #2549 Structures mod: every structure placed for a reason (Kingdoms, 2026-12-01)
@@ -99,8 +100,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2492 Hunter's Road 8 models: art for bolts, crossbow, armour, blades, forge and the cyclebow (Powers, Kingdoms, Kitchen, 2026-12-01)
 - [ ] #2491 Black Panther r4 - the heavy frame (Powers, 2026-12-01)
 - [ ] #2490 Hunter's Road 11: a deep necrotic wake is slower (Powers, Kingdoms, 2026-12-01)
-- [ ] #2489 Black Panther k3 - The orc rage form (Kingdoms, 2026-12-01)
-- …and 896 older ones.
+- …and 897 older ones.
 
 ## Health
 
