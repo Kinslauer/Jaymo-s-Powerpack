@@ -32,6 +32,10 @@ abstract class HandshakeCameraMixin {
 	private void jaymoskingdoms$handshakeFilm(float partialTicks, CallbackInfo ci) {
 		double[] view = HandshakeCinematic.view(this.minecraft, partialTicks);
 		if (view == null) {
+			// (a stranger's grab of your arm: PrivateWordsClient)
+			view = com.jaymoskingdoms.client.PrivateWordsClient.view(this.minecraft, partialTicks);
+		}
+		if (view == null) {
 			// (two spirits locked arm to arm: the clash's film)
 			view = com.jaymoskingdoms.client.spirits.ClashCinematic.view(this.minecraft, partialTicks);
 		}

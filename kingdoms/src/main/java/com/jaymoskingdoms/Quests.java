@@ -299,15 +299,34 @@ public final class Quests {
 	 * A new day: the giver rolls whether they have work, as {@link #hasWork} decides for a player of {@code rep} with their
 	 * settlement (whoever is about when the day's first roll is made); their mark follows.
 	 */
-	private static Offer refresh(ServerLevel level, LivingEntity giver, int rep) {
+	private static Offer refresh(ServerLevel level, LivingEntity giver, Faction f, int rep) {
 		Offer offer = giver.getAttachedOrElse(OFFER, new Offer(-1L, false, Optional.empty()));
 		long day = day(level);
 		if (offer.nextDay() <= day) {
-			offer = new Offer(day + 1, hasWork(giver, rep, level.getRandom()), Optional.empty());
+			boolean has = hasWork(giver, rep, level.getRandom());
+			// (whether today's work is a tale is settled now, not when someone asks: a tale's giver wears no mark and
+			// seeks the player out for a word in private instead, see PrivateWords)
+			Quest tale = has && !(giver instanceof Folk) ? Tales.offer(level, giver, f) : null;
+			offer = new Offer(day + 1, has, Optional.ofNullable(tale));
 			giver.setAttached(OFFER, offer);
 		}
-		mark(giver, offer.has() || Tales.wants(giver));
+		mark(giver, markable(offer));
 		return offer;
+	}
+
+	/**
+	 * Andy, 2026-12-02: the mark over a head is only ever for everyday side work (an errand, a chore); a tale's giver, or
+	 * one whose tale wants a word, comes to find the player instead ({@link PrivateWords}).
+	 */
+	private static boolean markable(Offer offer) {
+		return offer.has() && offer.quest().map(q -> q.kind() != Quest.TALE).orElse(true);
+	}
+
+	/** {@code giver}'s tale on offer today, not yet told (for {@link PrivateWords} to come and tell it), or null. */
+	static @Nullable Quest taleOffered(LivingEntity giver) {
+		Offer offer = giver.getAttached(OFFER);
+		return offer != null && offer.has() && offer.quest().filter(q -> q.kind() == Quest.TALE).isPresent()
+			&& offer.nextDay() > day((ServerLevel)giver.level()) ? offer.quest().get() : null;
 	}
 
 	/**
@@ -337,7 +356,7 @@ public final class Quests {
 	/** (0.7.21) {@code giver} has {@code q} to offer until tomorrow (a grudge come to a head), whatever their day's lot. */
 	static void offerNow(ServerLevel level, LivingEntity giver, Quest q) {
 		giver.setAttached(OFFER, new Offer(day(level) + 1, true, Optional.of(q)));
-		mark(giver, true);
+		mark(giver, q.kind() != Quest.TALE);
 	}
 
 	/** (0.7.530) {@code giver}'s offer, if it's one of a trouble's (its template starts with {@code prefix}) and not yet taken, is taken back. */
@@ -367,16 +386,15 @@ public final class Quests {
 
 	/** The giver's quest, made now if it hasn't been yet (the ruins are looked for once, when someone first asks). */
 	private static @Nullable Quest offered(ServerLevel level, LivingEntity giver, Faction f, int rep) {
-		Offer offer = refresh(level, giver, rep);
+		Offer offer = refresh(level, giver, f, rep);
 		if (!offer.has()) {
 			return null;
 		}
 		if (offer.quest().isPresent()) {
 			return offer.quest().get();
 		}
-		// (some of those with work have a tale to tell instead of an errand)
-		Quest tale = giver instanceof Folk ? null : Tales.offer(level, giver, f);
-		Quest q = tale != null ? tale : giver instanceof Folk ? QuestBoard.king(level, giver, f, level.getRandom()) : QuestBoard.villager(level, giver, f, level.getRandom());
+		// (some of those with work have a tale to tell instead of an errand: that was rolled with the day, in refresh)
+		Quest q = giver instanceof Folk ? QuestBoard.king(level, giver, f, level.getRandom()) : QuestBoard.villager(level, giver, f, level.getRandom());
 		giver.setAttached(OFFER, new Offer(offer.nextDay(), q != null, Optional.ofNullable(q)));
 		mark(giver, q != null);
 		return q;
@@ -1249,9 +1267,10 @@ public final class Quests {
 					e -> e instanceof Villager || (e instanceof Folk folk && folk.role() == Folk.KING))) {
 					Faction f = settlement(level, giver);
 					if (f != null) {
-						refresh(level, giver, Reputation.get(player, f.id()));
+						refresh(level, giver, f, Reputation.get(player, f.id()));
 					} else {
-						mark(giver, Tales.wants(giver));
+						// (a tale's giver who wants a word comes for it, see PrivateWords: no mark)
+						mark(giver, false);
 					}
 				}
 			}

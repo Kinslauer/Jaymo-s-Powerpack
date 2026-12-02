@@ -452,7 +452,7 @@ public final class Approaches {
 		return player.getLastHurtByMob() != null && player.tickCount - player.getLastHurtByMobTimestamp() < FIGHT_TICKS;
 	}
 
-	private static void walk(Mob mob, ServerPlayer player) {
+	static void walk(Mob mob, ServerPlayer player) {
 		if (mob instanceof Villager v) {
 			BehaviorUtils.setWalkAndLookTargetMemories(v, new EntityTracker(player, true), VILLAGER_SPEED, 2);
 		} else {
@@ -460,7 +460,7 @@ public final class Approaches {
 		}
 	}
 
-	private static void hold(Mob mob, ServerPlayer player) {
+	static void hold(Mob mob, ServerPlayer player) {
 		if (mob instanceof Villager v) {
 			v.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
 		}
@@ -490,7 +490,8 @@ public final class Approaches {
 	private static boolean consider(ServerLevel level, ServerPlayer player, long now, int topic, boolean forced) {
 		UUID id = player.getUUID();
 		// (0.7.337) not while a villager's coming over to introduce themselves (Handshakes)
-		if (ACTIVE.containsKey(id) || Handshakes.awaited(player) || !player.isAlive() || player.isSpectator() || player.isSleeping() || fighting(player)
+		// (nor while someone has drawn them aside for a private word: PrivateWords)
+		if (ACTIVE.containsKey(id) || PrivateWords.busy(id) || Handshakes.awaited(player) || !player.isAlive() || player.isSpectator() || player.isSleeping() || fighting(player)
 			|| (!forced && player.containerMenu != player.inventoryMenu) || unreachable(player)) {
 			return false;
 		}
@@ -581,7 +582,7 @@ public final class Approaches {
 		if (!mob.isAlive() || mob.isSleeping() || mob.isPassenger() || mob.isVehicle() || mob.getTarget() != null || mob.isNoAi()
 			// (0.7.591) nor someone down, carried off or in chains
 			|| PowersCompat.outOfPlay(mob) || Captives.bound(mob)
-			|| Theft.rioting(mob) || CrimeWord.running(mob) || Quests.listening(mob) || talking(mob) || Rickshaws.onDuty(mob) || Handshakes.engaged(mob)
+			|| Theft.rioting(mob) || CrimeWord.running(mob) || Quests.listening(mob) || talking(mob) || PrivateWords.taken(mob) || Rickshaws.onDuty(mob) || Handshakes.engaged(mob)
 			// (0.7.141) a wind dragon in disguise keeps its own counsel
 			|| mob.getAttached(com.jaymoskingdoms.dragons.Disguises.DISGUISE) != null
 			// nor anyone in danger, or near it: they're seeing to themselves and their own (Emergencies)

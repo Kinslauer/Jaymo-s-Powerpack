@@ -25,16 +25,24 @@ public final class Speech {
 	/** (0.7.51) How near (blocks) others see words said to one player. */
 	static final double OVERHEARD_RANGE = 16.0;
 
-	/** Server → nearby players: {@code entityId} says {@code text}, drawn in {@code color}. */
-	public record Said(int entityId, Component text, int color) implements CustomPacketPayload {
+	/**
+	 * Server → nearby players: {@code entityId} says {@code text}, drawn in {@code color}. {@code toYou} marks words said to
+	 * this player (a hail back, a quest-giver's answer): their bubble gets a solid background so it reads as meant for them.
+	 */
+	public record Said(int entityId, Component text, int color, boolean toYou) implements CustomPacketPayload {
+		public Said(int entityId, Component text, int color) {
+			this(entityId, text, color, false);
+		}
+
 		public static final Type<Said> TYPE = new Type<>(JaymosKingdoms.id("said"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Said> CODEC = CustomPacketPayload.codec(
 			(p, buf) -> {
 				buf.writeVarInt(p.entityId);
 				ComponentSerialization.STREAM_CODEC.encode(buf, p.text);
 				buf.writeInt(p.color);
+				buf.writeBoolean(p.toYou);
 			},
-			buf -> new Said(buf.readVarInt(), ComponentSerialization.STREAM_CODEC.decode(buf), buf.readInt()));
+			buf -> new Said(buf.readVarInt(), ComponentSerialization.STREAM_CODEC.decode(buf), buf.readInt(), buf.readBoolean()));
 
 		@Override
 		public Type<Said> type() {
@@ -57,7 +65,7 @@ public final class Speech {
 		// (a goblin's words in its broken English, an old-tongued knight's in the old tongue: Dialects.voiced)
 		words = Dialects.voiced(speaker, words);
 		if (ServerPlayNetworking.canSend(player, Said.TYPE)) {
-			ServerPlayNetworking.send(player, new Said(speaker.getId(), words, color));
+			ServerPlayNetworking.send(player, new Said(speaker.getId(), words, color, true));
 		} else {
 			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.says", Introductions.called(player, speaker), words).withColor(color));
 		}
@@ -75,7 +83,7 @@ public final class Speech {
 		}
 		Component heard = Languages.heard(player, speaker, words);
 		if (ServerPlayNetworking.canSend(player, Said.TYPE)) {
-			ServerPlayNetworking.send(player, new Said(speaker.getId(), heard, color));
+			ServerPlayNetworking.send(player, new Said(speaker.getId(), heard, color, true));
 		} else {
 			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.says", Introductions.called(player, speaker), heard).withColor(color));
 		}
@@ -94,7 +102,7 @@ public final class Speech {
 		// (plain, but a goblin's still broken: Dialects.broken)
 		Component plain = Dialects.voiced(speaker, words);
 		if (ServerPlayNetworking.canSend(player, Said.TYPE)) {
-			ServerPlayNetworking.send(player, new Said(speaker.getId(), plain, color));
+			ServerPlayNetworking.send(player, new Said(speaker.getId(), plain, color, true));
 		} else {
 			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.says", Introductions.called(player, speaker), plain).withColor(color));
 		}
@@ -125,7 +133,7 @@ public final class Speech {
 			return;
 		}
 		if (ServerPlayNetworking.canSend(player, Said.TYPE)) {
-			ServerPlayNetworking.send(player, new Said(speaker.getId(), Languages.heard(player, speaker, words), color));
+			ServerPlayNetworking.send(player, new Said(speaker.getId(), Languages.heard(player, speaker, words), color, true));
 		}
 		overheard(level, speaker, player, words, color);
 	}

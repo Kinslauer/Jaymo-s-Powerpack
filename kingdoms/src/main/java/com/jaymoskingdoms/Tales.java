@@ -208,7 +208,7 @@ public final class Tales {
 	 * Someone from a tale that's over who'll come back: {@code as} thanks, a warning, a recruit or revenge, on {@code day},
 	 * saying {@code say}, with {@code gift}; {@code body} is their part of the tale's cast (as the file wrote it).
 	 */
-	record Return(String name, String body, long day, String as, String say, List<String> gift, int faction) {
+	record Return(String name, String body, long day, String as, String say, List<String> gift, int faction, int tries) {
 		static final Codec<Return> CODEC = RecordCodecBuilder.create(i -> i.group(
 				Codec.STRING.fieldOf("name").forGetter(Return::name),
 				Codec.STRING.optionalFieldOf("body", "{}").forGetter(Return::body),
@@ -216,8 +216,13 @@ public final class Tales {
 				Codec.STRING.fieldOf("as").forGetter(Return::as),
 				Codec.STRING.optionalFieldOf("say", "").forGetter(Return::say),
 				Codec.STRING.listOf().optionalFieldOf("gift", List.of()).forGetter(Return::gift),
-				Codec.INT.optionalFieldOf("faction", -1).forGetter(Return::faction))
+				Codec.INT.optionalFieldOf("faction", -1).forGetter(Return::faction),
+				Codec.INT.optionalFieldOf("tries", 0).forGetter(Return::tries))
 			.apply(i, Return::new));
+
+		Return(String name, String body, long day, String as, String say, List<String> gift, int faction) {
+			this(name, body, day, as, say, gift, faction, 0);
+		}
 	}
 
 	/**
@@ -1660,6 +1665,35 @@ public final class Tales {
 			}
 		}
 		return false;
+	}
+
+	/**
+	 * Whether {@code giver} has something of {@code player}'s tale to say to them alone: a rest that's over and theirs to
+	 * wake, or (a companion) something to ask. {@link PrivateWords} has them come and find the player for it.
+	 */
+	static boolean wantsWord(LivingEntity giver, ServerPlayer player) {
+		State s = stateOrNull(player);
+		if (s == null || !(giver.level() instanceof ServerLevel level)) {
+			return false;
+		}
+		String id = giver.getUUID().toString();
+		if (!s.ask.isEmpty() && s.ask.split("\\|")[1].equals(id)) {
+			return true;
+		}
+		for (Run run : s.runs) {
+			Tale tale = run.giver.equals(id) ? Tale.get(run.tale) : null;
+			JsonObject step = tale == null ? null : tale.step(run.step);
+			if (step != null && waking(level, run, step, Tale.string(step, "do", ""))) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Whether the tale on offer in {@code offer} ({@link #offer}) would be told to {@code player}: it's one for them. */
+	static boolean tellsTo(ServerPlayer player, Quest offer) {
+		Tale held = offer.template().startsWith(QUEST) ? Tale.get(offer.template().substring(QUEST.length())) : null;
+		return held != null && fits(player, held);
 	}
 
 	/** Whether {@code giver} should wear the gold ! for a tale: a rest that's over and theirs to wake, or a companion with something to ask. */
