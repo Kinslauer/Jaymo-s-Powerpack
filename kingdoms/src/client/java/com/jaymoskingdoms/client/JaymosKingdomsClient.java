@@ -65,6 +65,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		// (0.7.329) the second batch of Blockbench Workshop creatures
 		com.jaymoskingdoms.client.beasts.BeastsClient.register();
 		EntityRenderers.register(com.jaymoskingdoms.FallingTree.TYPE, FallingTreeRenderer::new);
+		EntityRenderers.register(com.jaymoskingdoms.ThrownBlock.TYPE, ThrownBlockRenderer::new);
 		// 0.7.7: ships under sail, and the client's part in sailing
 		EntityRenderers.register(com.jaymoskingdoms.sailing.Ship.TYPE, ShipRenderer::new);
 		EntityRenderers.register(com.jaymoskingdoms.sailing.ShipShot.TYPE, context -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(context, 1.2F, false));

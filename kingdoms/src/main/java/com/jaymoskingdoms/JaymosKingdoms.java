@@ -240,6 +240,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		LOGGER.debug("growing tree attachment: {}", Trees.GROWING);
 		// 0.5.9: felled trees topple over whole (and their attachments)
 		FallingTree.register();
+		// blocks a blast throws, landing as blocks where they come down (ported from Incoming, GPL v3)
+		ThrownBlock.register();
 		LOGGER.debug("falling tree attachments: {} {}", FallingTree.PIECES, FallingTree.HEADING);
 		// 0.5.25: trees take chops to fell (TreeChop's way), the chopped logs narrowing
 		ChoppedLog.register();
