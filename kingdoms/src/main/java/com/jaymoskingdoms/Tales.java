@@ -334,6 +334,11 @@ public final class Tales {
 				ItemStack book = bookFor("ruin", null, context.getRandom());
 				if (!book.isEmpty()) {
 					drops.add(book);
+					// (its writer's bones by the chest, its last line on the wall: TaleBooks)
+					net.minecraft.world.phys.Vec3 origin = context.getOptional(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN);
+					if (origin != null && context.getLevel() == Factions.level(context.getLevel().getServer())) {
+						TaleBooks.staged(context.getLevel(), BlockPos.containing(origin), book);
+					}
 				}
 			}
 		});
@@ -1041,12 +1046,46 @@ public final class Tales {
 	 * nothing is written down until the player goes and looks. True if one was told.
 	 */
 	static boolean rumour(ServerLevel level, Entity teller, ServerPlayer player) {
+		if (denies(level, teller, player)) {
+			return true;
+		}
 		Component said = rumourHeard(level, teller, player);
 		if (said != null) {
 			Speech.tell(level, teller, player, said, Speech.GOLD);
+			// (others at the table chime in, or hush them: TaleRumours)
+			TaleRumours.table(level, teller, player);
 		}
 		return said != null;
 	}
+
+	/** What's kept on a rumour's run: who told it, the day, that it was told in their cups (at night, or drinking together) and since denied. */
+	static final String TELLER = "~teller", TOLD_DAY = "~told_day", CUPS = "~cups", DENIED = "~denied";
+
+	/**
+	 * Andy's beat sheet (2026-12-02): "the teller, if asked again sober, denies having said it". {@code teller} told
+	 * {@code player} a tale's rumour in their cups, on an earlier day: asked again by day, they never said any such thing.
+	 */
+	private static boolean denies(ServerLevel level, Entity teller, ServerPlayer player) {
+		State s = stateOrNull(player);
+		long time = level.getOverworldClockTime() % 24000L;
+		if (s == null || time >= NIGHT_FROM) {
+			return false;
+		}
+		String id = teller.getUUID().toString();
+		long today = day(level);
+		for (Run run : s.runs) {
+			if (id.equals(run.vars.get(TELLER)) && run.vars.containsKey(CUPS) && !run.vars.containsKey(DENIED)
+				&& parse(run.vars.get(TOLD_DAY), (int)today) < today) {
+				run.vars.put(DENIED, "1");
+				Speech.tell(level, teller, player, Component.translatable("tale.jaymoskingdoms.rumour.deny." + level.getRandom().nextInt(4)), Speech.WHITE);
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Night, when what's said over the cups is said (time of day, ticks). */
+	static final long NIGHT_FROM = 13000L;
 
 	/** ({@link Carousing}) The same, for a rumour remembered the morning after: what was said, or null if it wasn't a tale's. */
 	static @Nullable Component rumourHeard(ServerLevel level, Entity teller, ServerPlayer player) {
@@ -1058,6 +1097,11 @@ public final class Tales {
 			return null;
 		}
 		Run run = start(level, player, tale, teller instanceof LivingEntity l ? l : null, factionAt(level, teller.blockPosition()), teller.blockPosition(), null);
+		run.vars.put(TELLER, teller.getUUID().toString());
+		run.vars.put(TOLD_DAY, Long.toString(day(level)));
+		if (level.getOverworldClockTime() % 24000L >= NIGHT_FROM || KitchenCompat.drunk(player, 1)) {
+			run.vars.put(CUPS, "1");
+		}
 		MutableComponent said = words(player, run, tale.start(), "rumour");
 		return said == null ? Component.empty() : said;
 	}
@@ -1111,14 +1155,23 @@ public final class Tales {
 		if (tale == null || !(player.level() instanceof ServerLevel level) || level != Factions.level(level.getServer()) || !fits(player, tale)) {
 			return;
 		}
-		start(level, player, tale, null, factionAt(level, player.blockPosition()), player.blockPosition(), null);
+		Run run = start(level, player, tale, null, factionAt(level, player.blockPosition()), player.blockPosition(), null);
+		// (where it points, for a look that way once its last page is read: TaleBooks)
+		for (String at : Tale.object(tale.json, "places").keySet()) {
+			BlockPos pos = place(level, run, tale, at);
+			if (pos != null) {
+				TaleBooks.pointed(player, pos);
+			}
+			break;
+		}
 	}
 
 	private static void died(LivingEntity entity, DamageSource source) {
 		if (!(entity.level() instanceof ServerLevel level)) {
 			return;
 		}
-		if (source.getEntity() instanceof ServerPlayer && !(entity instanceof ServerPlayer)) {
+		if (source.getEntity() instanceof ServerPlayer && !(entity instanceof ServerPlayer) && !entity.entityTags().contains(TaleBooks.ROLLED)) {
+			// (one looked over for a book already carries it, if it has one: TaleBooks)
 			ItemStack book = bookFor("", entity, level.getRandom());
 			if (!book.isEmpty()) {
 				entity.spawnAtLocation(level, book);
@@ -1166,8 +1219,48 @@ public final class Tales {
 		ItemStack stack = Letters.sealed(new Letters.Letter(to.isEmpty() ? Post.nameOf(player).getString() : text(player, run, to).getString(),
 			text(player, run, Tale.string(letter, "from", "")), lines, Optional.empty()));
 		stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+		// (Andy's beat sheet, 2026-12-02: "the seal and hand are the sender's own (a black blot, a child's hand), so you know who
+		// it's from before you open it": a letter may say its own, else each sender always seals and writes the same way)
+		String from = text(player, run, Tale.string(letter, "from", "")).getString();
+		int mark = Math.floorMod(from.hashCode(), SEALS);
+		Component seal = letter.has("seal") ? text(player, run, Tale.string(letter, "seal", "")) : Component.translatable("tale.jaymoskingdoms.letter.seal." + mark);
+		Component hand = letter.has("hand") ? text(player, run, Tale.string(letter, "hand", ""))
+			: Component.translatable("tale.jaymoskingdoms.letter.hand." + Math.floorMod(from.hashCode() / SEALS, HANDS));
+		stack.set(DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(List.of(
+			seal.copy().withStyle(net.minecraft.ChatFormatting.DARK_GRAY, net.minecraft.ChatFormatting.ITALIC),
+			hand.copy().withStyle(net.minecraft.ChatFormatting.DARK_GRAY, net.minecraft.ChatFormatting.ITALIC))));
 		return stack;
 	}
+
+	/**
+	 * (Written starts) A note in {@code player}'s pocket from whoever carried them in, if the tale writes one
+	 * ({@code "start": {"carried": {"from", "seal", "hand", "lines"}}}), sealed and addressed in that one's own way.
+	 */
+	static void carried(ServerPlayer player, String taleId) {
+		Tale tale = Tale.get(taleId);
+		JsonObject note = tale == null ? null : Tale.object(tale.start(), "carried");
+		if (note == null || !note.has("lines")) {
+			return;
+		}
+		List<Component> lines = new ArrayList<>();
+		for (String line : Tale.strings(note.get("lines"))) {
+			lines.add(Component.literal(line));
+		}
+		String from = Tale.string(note, "from", "");
+		ItemStack stack = Letters.sealed(new Letters.Letter(Post.nameOf(player).getString(), Component.literal(from), lines, Optional.empty()));
+		List<Component> lore = new ArrayList<>();
+		lore.add((note.has("seal") ? Component.literal(Tale.string(note, "seal", "")) : Component.translatable("tale.jaymoskingdoms.letter.seal." + Math.floorMod(from.hashCode(), SEALS)))
+			.withStyle(net.minecraft.ChatFormatting.DARK_GRAY, net.minecraft.ChatFormatting.ITALIC));
+		lore.add((note.has("hand") ? Component.literal(Tale.string(note, "hand", "")) : Component.translatable("tale.jaymoskingdoms.letter.hand." + Math.floorMod(from.hashCode() / SEALS, HANDS)))
+			.withStyle(net.minecraft.ChatFormatting.DARK_GRAY, net.minecraft.ChatFormatting.ITALIC));
+		stack.set(DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(lore));
+		if (!player.getInventory().add(stack)) {
+			player.drop(stack, false, net.minecraft.util.Prediction.SERVER_ONLY);
+		}
+	}
+
+	/** How many seals and hands a letter's sender may have (lang {@code tale.jaymoskingdoms.letter.seal.N} and {@code .hand.N}). */
+	static final int SEALS = 8, HANDS = 8;
 
 	private static boolean holdsLetter(ServerPlayer player, String key) {
 		Inventory inv = player.getInventory();
@@ -1707,9 +1800,7 @@ public final class Tales {
 			return false;
 		}
 		String id = giver.getUUID().toString();
-		if (!s.ask.isEmpty() && s.ask.split("\\|")[1].equals(id)) {
-			return true;
-		}
+		// (a close companion's own ask isn't sought out on the road: it waits for a night fire, FireAsks)
 		for (Run run : s.runs) {
 			Tale tale = run.giver.equals(id) ? Tale.get(run.tale) : null;
 			JsonObject step = tale == null ? null : tale.step(run.step);
@@ -1718,6 +1809,27 @@ public final class Tales {
 			}
 		}
 		return false;
+	}
+
+	/** The close companion with something of their own to ask {@code player} ({@link FireAsks}), if they're about; else null. */
+	static @Nullable Mob askingCompanion(ServerLevel level, ServerPlayer player) {
+		State s = stateOrNull(player);
+		if (s == null || s.ask.isEmpty()) {
+			return null;
+		}
+		String[] parts = s.ask.split("\\|");
+		UUID id = parts.length > 1 ? uuid(parts[1]) : null;
+		return id != null && level.getEntity(id) instanceof Mob m && m.isAlive() ? m : null;
+	}
+
+	/** A night at the fire went by without {@code player} going over to hear their companion: another night, or ({@code never}) not at all. */
+	static void askPassed(ServerLevel level, ServerPlayer player, boolean never) {
+		State s = stateOrNull(player);
+		if (s == null || s.ask.isEmpty()) {
+			return;
+		}
+		String[] parts = s.ask.split("\\|");
+		s.ask = never || parts.length < 3 ? "" : parts[0] + "|" + parts[1] + "|" + day(level);
 	}
 
 	/**

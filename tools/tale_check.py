@@ -275,6 +275,10 @@ def check_letter(c, where, letter, tale):
         # (who it's addressed to, written on the outside)
         check_text(c, where + ".to", letter["to"], tale)
     check_text(c, where + ".lines", letter["lines"], tale)
+    for key in ("seal", "hand"):
+        # (how it's sealed and whose hand it's in, seen before it's opened)
+        if key in letter:
+            check_text(c, where + "." + key, letter[key], tale)
     check_written(c, where, letter, tale)
 
 
@@ -423,10 +427,12 @@ def check_tale(path):
             c.err("tale", f"missing '{key}'")
     if c.errors:
         return c.errors
-    unknown = set(tale) - {"title", "arc", "start", "roll", "cast", "places", "first", "steps", "endings", "signs", "overheard"}
+    unknown = set(tale) - {"title", "arc", "start", "roll", "cast", "places", "first", "steps", "endings", "signs", "overheard", "worry"}
     if unknown:
         c.err("tale", f"unknown fields {sorted(unknown)}")
     check_signs(c, tale)
+    if tale.get("worry", "count") not in ("count", "bed", "road", "pace"):
+        c.err("worry", "worry is one of count, bed, road, pace")
     if "overheard" in tale:
         lines = tale["overheard"] if isinstance(tale["overheard"], list) else [tale["overheard"]]
         for i, line in enumerate(lines[:2]):
@@ -482,6 +488,20 @@ def check_tale(path):
             check_days(c, "start.letter.days", letter["days"])
         if not start.get("needs"):
             c.err("start", "a letter start needs 'needs' (what must have happened first)")
+    carried = start.get("carried")
+    if carried is not None:
+        # (a written start's note from whoever carried you in: Tales.carried)
+        if by != "written":
+            c.err("start.carried", "only a written start leaves a note from whoever carried you in")
+        if not isinstance(carried, dict) or not carried.get("from") or not isinstance(carried.get("lines"), list) or not carried["lines"]:
+            c.err("start.carried", "needs 'from' and 'lines' (and may name 'seal' and 'hand')")
+        else:
+            for k in ("from", "seal", "hand"):
+                if k in carried and (not isinstance(carried[k], str) or "{" in carried[k]):
+                    c.err(f"start.carried.{k}", "plain words, no placeholders")
+            for line in carried["lines"]:
+                if not isinstance(line, str) or "{" in line:
+                    c.err("start.carried.lines", "plain words, no placeholders")
 
     for role, who in tale.get("cast", {}).items():
         where = f"cast.{role}"

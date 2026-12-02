@@ -4,6 +4,8 @@
     "by": "letter", "weight": 3, "needs": ["mark:let_the_bride_go"],
     "letter": {
       "from": "One you let walk at the ninth milestone",
+      "seal": "Sealed with a smear of tar, smelling of the quay",
+      "hand": "Addressed in a small, upright hand that was taught well",
       "days": [8, 14],
       "lines": [
         "You knew me by another name. Aboard the Grey Hen I am Wren, and I would be glad if you used it.",

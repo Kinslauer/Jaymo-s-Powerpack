@@ -1,6 +1,18 @@
 {
   "title": "The Last Lantern",
-  "start": {"by": "written"},
+  "start": {
+    "by": "written",
+    "carried": {
+      "from": "Two of us off the salt road",
+      "seal": "Sealed with a drip of lantern wax",
+      "hand": "Addressed in two hands, one neat, one not, taking turns",
+      "lines": [
+        "We found you by the road with the frost on you. Mags said leave you. I said no. Here you are.",
+        "The keeper wasn't in. We put you nearest the hearth and left the lamp lit.",
+        "Whoever you are, you owe the keeper, not us. Leave a light for the next one. - J. and Mags"
+      ]
+    }
+  },
   "places": {
     "board": {"at": "written", "mark": "board", "name": "the keeper's table"},
     "store": {"at": "written", "mark": "store", "name": "the cellar store"},
