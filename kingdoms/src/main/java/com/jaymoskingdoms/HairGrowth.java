@@ -59,6 +59,10 @@ import org.jspecify.annotations.Nullable;
  * <li>A tailor cuts hair and dyes it in natural shades that wash out ({@link HairSalon}).</li>
  * <li>A rough start (rock bottom, a shipwreck, banished, cast out, chained) begins shaggy. The undead, the Hollow and
  * anyone left for dead keep the hair they have, and a few men are born to go bald.</li>
+ * <li>Men grow beards (stubble, short, full), drawn over the bangs in the hair's colour ({@link HairCuts#beard}): a razor
+ * shaves, sneaking with scissors trims it back, a tailor does either. Villagers keep theirs as they like it.</li>
+ * <li>Callings and lands have their looks ({@link #lookOf}): monks shaved, guards cropped, sailors in a tarred queue, the
+ * north and the barbarians in braids, the blossom lands in topknots and buns.</li>
  * </ul>
  */
 public final class HairGrowth {
@@ -81,11 +85,26 @@ public final class HairGrowth {
 	static final int BALD_ONE_IN = 10;
 	/** What scissors and shears take off (rows). */
 	static final float SCISSOR_CUT = 2.0F, SHEAR_CUT = 4.0F;
-	/** The ties: a ponytail, a bun, two tails. */
-	public static final int UNTIED = 0, PONYTAIL = 1, BUN = 2, TWO_TAILS = 3;
+	/**
+	 * The ties: a ponytail, a bun, two tails (a hair tie's), and the ways of a land or a calling ({@link #lookOf}): one braid,
+	 * two braids over the chest, a topknot, a sailor's tarred queue.
+	 */
+	public static final int UNTIED = 0, PONYTAIL = 1, BUN = 2, TWO_TAILS = 3, BRAID = 4, TWO_BRAIDS = 5, TOPKNOT = 6, QUEUE = 7;
 	/** MCA's own layers a tie uses: one tail, two tails (down the back) and a bun (on the back of the head). */
 	static final String PONY_BACK = "mca:skins/layered_hair/back/15.png", TWO_BACK = "mca:skins/layered_hair/back/14.png",
 		BUN_EXTRA = "mca:skins/layered_hair/extra/1.png";
+	/** Our own layers (in MCA's lists too, so its editor offers them): a braid, a queue, two braids, a topknot. */
+	static final String BRAID_BACK = JaymosKingdoms.MOD_ID + ":skins/layered_hair/back/braid.png",
+		QUEUE_BACK = JaymosKingdoms.MOD_ID + ":skins/layered_hair/back/queue.png",
+		BRAIDS_FRONT = JaymosKingdoms.MOD_ID + ":skins/layered_hair/front/two_braids.png",
+		TOPKNOT_EXTRA = JaymosKingdoms.MOD_ID + ":skins/layered_hair/extra/topknot.png";
+	/** A beard's days of growth to stubble, a short beard and a full one; it grows {@link #beardPerDay} a day. */
+	static final float STUBBLE_DAYS = 1.0F, SHORT_DAYS = 5.0F, FULL_DAYS = 12.0F;
+	static float beardPerDay = 1.0F;
+	/** What a villager keeps their beard at (days): shaven, a trimmed short beard, a full one. */
+	static final float SHAVEN = 0.0F, KEPT_SHORT = 8.0F, KEPT_FULL = 40.0F;
+	/** The looks of a land or a calling ({@link #lookOf}); {@link #PLAIN} is MCA's own. */
+	static final String PLAIN = "plain", MONK = "monk", GUARD = "guard", SAILOR = "sailor", NORTH = "north", BLOSSOM = "blossom";
 	/** MCA's plain back layers that hair grows out into past the end of a style. */
 	static final String[] GROWN_OUT = {"1", "2", "3", "4", "5", "6", "7", "9", "10", "11", "12", "13"};
 	/** The five layers, in MCA's order: base, bangs, back, front, extra. */
@@ -98,7 +117,8 @@ public final class HairGrowth {
 	 * chose (uncut), what is {@code shown} now, the {@code tie} and how many {@code ties} it took, and the {@code dye} we
 	 * put on it and when.
 	 */
-	record State(float length, long at, List<String> styled, List<String> shown, int tie, int ties, int dye, long dyedAt) {
+	record State(float length, long at, List<String> styled, List<String> shown, int tie, int ties, int dye, long dyedAt, float beard,
+		String look) {
 		static final Codec<State> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.FLOAT.fieldOf("length").forGetter(State::length),
 			Codec.LONG.fieldOf("at").forGetter(State::at),
@@ -107,7 +127,9 @@ public final class HairGrowth {
 			Codec.INT.optionalFieldOf("tie", UNTIED).forGetter(State::tie),
 			Codec.INT.optionalFieldOf("ties", 0).forGetter(State::ties),
 			Codec.INT.optionalFieldOf("dye", UNDYED).forGetter(State::dye),
-			Codec.LONG.optionalFieldOf("dyed_at", 0L).forGetter(State::dyedAt)
+			Codec.LONG.optionalFieldOf("dyed_at", 0L).forGetter(State::dyedAt),
+			Codec.FLOAT.optionalFieldOf("beard", 0.0F).forGetter(State::beard),
+			Codec.STRING.optionalFieldOf("look", "").forGetter(State::look)
 		).apply(i, State::new));
 
 		String styled(int layer) {
@@ -115,27 +137,41 @@ public final class HairGrowth {
 		}
 
 		State withLength(float l) {
-			return new State(l, this.at, this.styled, this.shown, this.tie, this.ties, this.dye, this.dyedAt);
+			return new State(l, this.at, this.styled, this.shown, this.tie, this.ties, this.dye, this.dyedAt, this.beard, this.look);
 		}
 
 		State withStyled(String[] s) {
-			return new State(this.length, this.at, List.of(s), this.shown, this.tie, this.ties, this.dye, this.dyedAt);
+			return new State(this.length, this.at, List.of(s), this.shown, this.tie, this.ties, this.dye, this.dyedAt, this.beard, this.look);
 		}
 
 		State withShown(String[] s) {
-			return new State(this.length, this.at, this.styled, List.of(s), this.tie, this.ties, this.dye, this.dyedAt);
+			return new State(this.length, this.at, this.styled, List.of(s), this.tie, this.ties, this.dye, this.dyedAt, this.beard, this.look);
 		}
 
 		State withTie(int t, int n) {
-			return new State(this.length, this.at, this.styled, this.shown, t, n, this.dye, this.dyedAt);
+			return new State(this.length, this.at, this.styled, this.shown, t, n, this.dye, this.dyedAt, this.beard, this.look);
 		}
 
 		State withDye(int d, long when) {
-			return new State(this.length, this.at, this.styled, this.shown, this.tie, this.ties, d, when);
+			return new State(this.length, this.at, this.styled, this.shown, this.tie, this.ties, d, when, this.beard, this.look);
 		}
 
-		State grownTo(float l, long when) {
-			return new State(l, when, this.styled, this.shown, this.tie, this.ties, this.dye, this.dyedAt);
+		State grownTo(float l, float b, long when) {
+			return new State(l, when, this.styled, this.shown, this.tie, this.ties, this.dye, this.dyedAt, b, this.look);
+		}
+
+		State withBeard(float b) {
+			return new State(this.length, this.at, this.styled, this.shown, this.tie, this.ties, this.dye, this.dyedAt, b, this.look);
+		}
+
+		State withLook(String l) {
+			return new State(this.length, this.at, this.styled, this.shown, this.tie, this.ties, this.dye, this.dyedAt, this.beard, l);
+		}
+
+		/** The beard's stage ({@link HairCuts#NO_BEARD} to {@link HairCuts#FULL_BEARD}). */
+		int beardStage() {
+			return this.beard >= FULL_DAYS ? HairCuts.FULL_BEARD : this.beard >= SHORT_DAYS ? HairCuts.SHORT_BEARD
+				: this.beard >= STUBBLE_DAYS ? HairCuts.STUBBLE : HairCuts.NO_BEARD;
 		}
 	}
 
@@ -144,6 +180,9 @@ public final class HairGrowth {
 	/** Set on a player whose start was a rough one, until their hair is first looked at with a look of their own. */
 	static final AttachmentType<Boolean> ROUGH = AttachmentRegistry.create(JaymosKingdoms.id("hair_rough"),
 		builder -> builder.persistent(Codec.BOOL));
+	/** The tie a player's heritage or start wears its hair in ({@link #roughStart}), until their hair is first looked at. */
+	static final AttachmentType<Integer> START_TIE = AttachmentRegistry.create(JaymosKingdoms.id("hair_start_tie"),
+		builder -> builder.persistent(Codec.INT));
 
 	/** A comb (restyling within your length) or a tailor's chair ({@link HairSalon}), open for {@code player}. */
 	record Session(int kind, @Nullable UUID tailor, int fee, long opened, boolean paid) {
@@ -154,7 +193,7 @@ public final class HairGrowth {
 	/** The dye someone had when an editor was sent in, so a comb or a tailor's editor can't colour hair. */
 	private static final Map<UUID, Integer> DYE_BEFORE = new HashMap<>();
 
-	public static Item SCISSORS, HAIR_TIE;
+	public static Item SCISSORS, HAIR_TIE, RAZOR;
 
 	/** Client → server: what the H menu's Hair page shows ({@link Info}). */
 	public record Ask() implements CustomPacketPayload {
@@ -167,11 +206,12 @@ public final class HairGrowth {
 		}
 	}
 
-	/** Server → client: your hair's length (rows), how fast it grows (rows a day; 0: it doesn't), the tie, and days of dye left. */
-	public record Info(float length, float rate, int tie, int dyeDays, boolean mca) implements CustomPacketPayload {
+	/** Server → client: your hair's length (rows), how fast it grows (rows a day; 0: it doesn't), the tie, days of dye left, and your beard's stage (-1: none grows). */
+	public record Info(float length, float rate, int tie, int dyeDays, boolean mca, int beard) implements CustomPacketPayload {
 		public static final Type<Info> TYPE = new Type<>(JaymosKingdoms.id("hair_info"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Info> CODEC = StreamCodec.composite(ByteBufCodecs.FLOAT, Info::length,
-			ByteBufCodecs.FLOAT, Info::rate, ByteBufCodecs.VAR_INT, Info::tie, ByteBufCodecs.VAR_INT, Info::dyeDays, ByteBufCodecs.BOOL, Info::mca, Info::new);
+			ByteBufCodecs.FLOAT, Info::rate, ByteBufCodecs.VAR_INT, Info::tie, ByteBufCodecs.VAR_INT, Info::dyeDays, ByteBufCodecs.BOOL, Info::mca,
+			ByteBufCodecs.VAR_INT, Info::beard, Info::new);
 
 		@Override
 		public Type<Info> type() {
@@ -185,9 +225,11 @@ public final class HairGrowth {
 	static void register() {
 		SCISSORS = item("scissors", new Item.Properties().durability(238));
 		HAIR_TIE = item("hair_tie", new Item.Properties().stacksTo(16));
+		RAZOR = item("razor", new Item.Properties().durability(64));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(output -> {
 			output.insertAfter(Items.SHEARS, SCISSORS);
-			output.insertAfter(SCISSORS, HAIR_TIE);
+			output.insertAfter(SCISSORS, RAZOR);
+			output.insertAfter(RAZOR, HAIR_TIE);
 		});
 		PayloadTypeRegistry.serverboundPlay().register(Ask.TYPE, Ask.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Info.TYPE, Info.CODEC);
@@ -209,6 +251,9 @@ public final class HairGrowth {
 			if (!McaCompat.LOADED || !(player instanceof ServerPlayer p) || !(level instanceof ServerLevel server)) {
 				return InteractionResult.PASS;
 			}
+			if (stack.is(RAZOR) || stack.is(SCISSORS) && p.isShiftKeyDown() && bearded(p)) {
+				return shaveSelf(server, p, hand, stack.is(RAZOR)) ? InteractionResult.SUCCESS : InteractionResult.PASS;
+			}
 			if (stack.is(SCISSORS) || stack.is(Items.SHEARS)) {
 				return trimSelf(server, p, hand, stack.is(SCISSORS) ? SCISSOR_CUT : SHEAR_CUT) ? InteractionResult.SUCCESS : InteractionResult.PASS;
 			}
@@ -224,7 +269,7 @@ public final class HairGrowth {
 		return Registry.register(BuiltInRegistries.ITEM, key, new Item(props.setId(key)));
 	}
 
-	/** config/jaymoskingdoms/hair.json: {@code rows_per_day} and {@code dye_days}, written with the defaults if missing. */
+	/** config/jaymoskingdoms/hair.json: {@code rows_per_day}, {@code dye_days} and {@code beard_per_day}, written with the defaults if missing. */
 	private static void loadConfig() {
 		Path file = FabricLoader.getInstance().getConfigDir().resolve("jaymoskingdoms").resolve("hair.json");
 		try {
@@ -236,9 +281,13 @@ public final class HairGrowth {
 				if (o.has("dye_days")) {
 					dyeDays = Math.max(1, o.get("dye_days").getAsInt());
 				}
+				if (o.has("beard_per_day")) {
+					beardPerDay = Math.max(0.0F, o.get("beard_per_day").getAsFloat());
+				}
 			} else {
 				Files.createDirectories(file.getParent());
-				Files.writeString(file, "{\n  \"rows_per_day\": " + rowsPerDay + ",\n  \"dye_days\": " + dyeDays + "\n}\n");
+				Files.writeString(file, "{\n  \"rows_per_day\": " + rowsPerDay + ",\n  \"dye_days\": " + dyeDays + ",\n  \"beard_per_day\": "
+					+ beardPerDay + "\n}\n");
 			}
 		} catch (Exception e) {
 			JaymosKingdoms.LOGGER.warn("Couldn't read {}; hair keeps its defaults", file, e);
@@ -260,12 +309,20 @@ public final class HairGrowth {
 			return;
 		}
 		State s = state(level, who);
+		if (!(who instanceof Player)) {
+			s = keepLook(level, who, s);
+		}
 		long now = level.getGameTime();
-		float length = s.length();
+		float length = s.length(), beard = s.beard();
+		boolean bearded = bearded(who);
 		if (grows(who) && now > s.at()) {
 			length = Math.min(cap(who, s), length + rowsPerDay * (now - s.at()) / (float)DAY);
+			if (bearded) {
+				beard = Math.min(beardCap(who, s), beard + beardPerDay * (now - s.at()) / (float)DAY);
+			}
 		}
-		s = s.grownTo(Math.max(length, s.length()), now);
+		// hair is only cut by someone (a monk's or a guard's way cuts it in keepLook); a villager's beard is kept as they keep it
+		s = s.grownTo(Math.max(length, s.length()), !bearded ? 0.0F : who instanceof Player ? Math.max(beard, s.beard()) : beard, now);
 		Integer dye = null;
 		if (s.dye() != UNDYED && now - s.dyedAt() > dyeDays * DAY) {
 			// the dye has washed out (an elder's grey comes back with OldAge's next look)
@@ -277,6 +334,16 @@ public final class HairGrowth {
 		if (who instanceof ServerPlayer p && Boolean.TRUE.equals(p.getAttached(ROUGH))) {
 			p.removeAttached(ROUGH);
 			s = s.withLength(Math.max(s.length(), ROUGH_LENGTH));
+			if (bearded) {
+				s = s.withBeard(Math.max(s.beard(), FULL_DAYS));
+			}
+		}
+		Integer startTie = who instanceof ServerPlayer p ? p.getAttached(START_TIE) : null;
+		if (startTie != null) {
+			who.removeAttached(START_TIE);
+			if (s.tie() == UNTIED && s.length() >= TIE_LENGTH) {
+				s = s.withTie(startTie == BRAID && !McaHair.male(who) ? TWO_BRAIDS : startTie, 0);
+			}
 		}
 		show(who, s, dye);
 	}
@@ -297,7 +364,7 @@ public final class HairGrowth {
 	}
 
 	private static State fresh(ServerLevel level, String[] layers) {
-		return new State(0.0F, level.getGameTime(), List.of(layers), List.of(layers), UNTIED, 0, UNDYED, 0L);
+		return new State(0.0F, level.getGameTime(), List.of(layers), List.of(layers), UNTIED, 0, UNDYED, 0L, 0.0F, "");
 	}
 
 	/** Their hair as {@code layers} shows it: that style, as long as it reaches (a dye of ours is kept). */
@@ -308,8 +375,9 @@ public final class HairGrowth {
 		}
 		int reach = reach(styled);
 		float length = reach > 0 ? reach : styled[BANGS].isBlank() ? FRINGE - 1.0F : -1.0F;
+		// a beard isn't part of MCA's look: it stays, and so does the look of their land or calling
 		return new State(length, level.getGameTime(), List.of(styled), List.of(layers), UNTIED, 0,
-			old == null ? UNDYED : old.dye(), old == null ? 0L : old.dyedAt());
+			old == null ? UNDYED : old.dye(), old == null ? 0L : old.dyedAt(), old == null ? 0.0F : old.beard(), old == null ? "" : old.look());
 	}
 
 	/** How far down the body a style reaches (rows), by its base, back and front. */
@@ -329,8 +397,99 @@ public final class HairGrowth {
 	private static float cap(LivingEntity who, State s) {
 		boolean bald = McaHair.man(who) && Math.floorMod(who.getUUID().getLeastSignificantBits(), BALD_ONE_IN) == 0
 			&& s.styled(BACK).isBlank() && HairCuts.natural(s.styled(BASE)) == 0;
-		return bald ? Math.min(0.0F, Math.max(s.length(), CROPPED)) : HairCuts.BODY_ROWS;
+		if (bald) {
+			return Math.min(0.0F, Math.max(s.length(), CROPPED));
+		}
+		// a monk keeps his head shaved, and a guard his hair cropped
+		if (MONK.equals(s.look())) {
+			return CROPPED;
+		}
+		if (GUARD.equals(s.look()) && McaHair.man(who)) {
+			return -1.0F;
+		}
+		return HairCuts.BODY_ROWS;
 	}
+
+	// ---- beards (Andy's A3 pick) -----------------------------------------------------------------------------------------
+
+	/** Whether {@code who} grows a beard: grown men by MCA's reckoning, players included (by the look they chose). */
+	static boolean bearded(LivingEntity who) {
+		return !who.isBaby() && McaHair.male(who);
+	}
+
+	/** How long a villager lets their beard grow (days), as their land or calling keeps it or as they like it; a player's grows on. */
+	private static float beardCap(LivingEntity who, State s) {
+		if (who instanceof Player) {
+			return Float.MAX_VALUE;
+		}
+		int pick = (int)Math.floorMod(who.getUUID().getMostSignificantBits() >>> 8, 20L);
+		return switch (s.look()) {
+			case MONK -> SHAVEN;
+			case NORTH -> KEPT_FULL;
+			case GUARD -> pick < 10 ? KEPT_SHORT : SHAVEN;
+			case BLOSSOM -> pick < 6 ? KEPT_SHORT : SHAVEN;
+			case SAILOR -> pick < 7 ? KEPT_FULL : pick < 14 ? KEPT_SHORT : SHORT_DAYS - 1.0F;
+			default -> pick < 5 ? KEPT_FULL : pick < 10 ? KEPT_SHORT : SHAVEN;
+		};
+	}
+
+	// ---- the looks of a land or a calling (Andy's D1 pick) -----------------------------------------------------------------
+
+	/**
+	 * What {@code who} wears for their calling (a monk, a guard, a sailor) or their land (the north's and the barbarians'
+	 * braids, the blossom lands' topknots and buns), or {@link #PLAIN} (MCA's own look). A calling always shows; a land's way
+	 * is taken up by most of its people, not all. The land is only looked at once (after that it's in {@code s}).
+	 */
+	static String lookOf(ServerLevel level, LivingEntity who, State s) {
+		if (who instanceof Worker w && (w.role() == IllagerSites.MONK || w.role() == IllagerSites.PRIOR || w.role() == IllagerSites.HERBALIST)) {
+			return MONK;
+		}
+		if (Downed.isGuard(who)) {
+			return GUARD;
+		}
+		if (Crewmen.tagged(who) || who instanceof Worker w && Pirates.isSailor(w.role())) {
+			return SAILOR;
+		}
+		if (!s.look().isEmpty() && !s.look().equals(MONK) && !s.look().equals(GUARD) && !s.look().equals(SAILOR)) {
+			return s.look();
+		}
+		if (Math.floorMod(who.getUUID().getLeastSignificantBits() >>> 16, 10L) >= 7) {
+			return PLAIN;
+		}
+		Faction f = who instanceof Worker w && level.getServer() != null ? Factions.get(level.getServer(), w.factionId()) : null;
+		if (f != null && f.type() == FactionType.BARBARIAN) {
+			return NORTH;
+		}
+		Climate land = Climate.at(level, f != null ? f.seat() : who.blockPosition());
+		return land == Climate.TAIGA || land == Climate.SNOWY ? NORTH : land == Climate.CHERRY ? BLOSSOM : PLAIN;
+	}
+
+	/** A villager takes up the look of their calling or land when it changes ({@link #lookOf}); after that it's theirs to restyle. */
+	private static State keepLook(ServerLevel level, LivingEntity who, State s) {
+		String look = lookOf(level, who, s);
+		if (look.equals(s.look())) {
+			return s;
+		}
+		boolean man = McaHair.man(who), first = s.look().isEmpty();
+		State out = s.withLook(look);
+		switch (look) {
+			case MONK -> out = out.withStyled(new String[] {"", "", "", "", ""}).withLength(CROPPED).withTie(UNTIED, 0);
+			case GUARD -> out = man ? out.withLength(Math.min(out.length(), -1.0F)).withTie(UNTIED, 0)
+				: out.withLength(Math.max(out.length(), TIE_LENGTH)).withTie(BUN, 0);
+			case SAILOR -> out = out.withLength(Math.max(out.length(), 6.0F)).withTie(QUEUE, 0);
+			case NORTH -> out = out.withLength(Math.max(out.length(), 9.0F)).withTie(man ? BRAID : TWO_BRAIDS, 0);
+			case BLOSSOM -> out = out.withLength(Math.max(out.length(), 6.0F))
+				.withTie(man || Math.floorMod(who.getUUID().getMostSignificantBits(), 2L) == 0 ? TOPKNOT : BUN, 0);
+			default -> {
+			}
+		}
+		if (first && bearded(who)) {
+			// someone met for the first time already wears the beard they keep
+			out = out.withBeard(Math.min(beardCap(who, out), KEPT_FULL));
+		}
+		return out;
+	}
+
 
 	/** The layers MCA should show for {@code s}. */
 	static String[] shown(State s, UUID who) {
@@ -339,7 +498,7 @@ public final class HairGrowth {
 		String[] out = new String[5];
 		boolean tied = s.tie() != UNTIED && l >= TIE_LENGTH;
 		out[BASE] = HairCuts.cut(s.styled(BASE), tied ? 0 : rows);
-		out[BANGS] = l < FRINGE ? "" : s.styled(BANGS);
+		out[BANGS] = HairCuts.beard(l < FRINGE ? "" : s.styled(BANGS), s.beardStage());
 		out[FRONT] = l < COLLAR || tied ? "" : HairCuts.cut(s.styled(FRONT), rows);
 		String back = "";
 		if (l >= COLLAR) {
@@ -357,6 +516,16 @@ public final class HairGrowth {
 			switch (s.tie()) {
 				case PONYTAIL -> out[BACK] = HairCuts.cut(PONY_BACK, rows);
 				case TWO_TAILS -> out[BACK] = HairCuts.cut(TWO_BACK, rows);
+				case BRAID -> out[BACK] = HairCuts.cut(BRAID_BACK, rows);
+				case QUEUE -> out[BACK] = HairCuts.cut(QUEUE_BACK, rows);
+				case TWO_BRAIDS -> {
+					out[BACK] = "";
+					out[FRONT] = HairCuts.cut(BRAIDS_FRONT, rows);
+				}
+				case TOPKNOT -> {
+					out[BACK] = "";
+					out[EXTRA] = TOPKNOT_EXTRA;
+				}
 				default -> {
 					out[BACK] = "";
 					out[EXTRA] = BUN_EXTRA;
@@ -427,6 +596,48 @@ public final class HairGrowth {
 		}
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, 0.5F, 1.3F);
 		return true;
+	}
+
+	/**
+	 * A razor used in the air shaves {@code player}'s beard off; scissors used sneaking trim it back a stage (a full beard to
+	 * a short one, a short one to stubble).
+	 */
+	private static boolean shaveSelf(ServerLevel level, ServerPlayer player, InteractionHand hand, boolean razor) {
+		if (!McaHair.has(player) || player.getCooldowns().isOnCooldown(player.getItemInHand(hand))) {
+			return false;
+		}
+		State s = state(level, player);
+		if (!bearded(player) || s.beardStage() == HairCuts.NO_BEARD || !razor && s.beardStage() == HairCuts.STUBBLE) {
+			player.sendSystemMessage(Component.translatable("hair.jaymoskingdoms.no_beard"), true);
+			return true;
+		}
+		s = s.withBeard(razor ? 0.0F : trimmedBeard(s));
+		show(player, s, null);
+		player.getItemInHand(hand).hurtAndBreak(1, player, hand);
+		player.getCooldowns().addCooldown(player.getItemInHand(hand), 10);
+		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SHEEP_SHEAR, SoundSource.PLAYERS, 0.4F, 1.8F);
+		player.sendSystemMessage(Component.translatable("hair.jaymoskingdoms.beard_now", beardName(s.beardStage())), true);
+		return true;
+	}
+
+	/** {@code s}'s beard trimmed back a stage (days of growth). */
+	private static float trimmedBeard(State s) {
+		return switch (s.beardStage()) {
+			case HairCuts.FULL_BEARD -> SHORT_DAYS;
+			case HairCuts.SHORT_BEARD -> STUBBLE_DAYS;
+			default -> 0.0F;
+		};
+	}
+
+	/** A beard's stage as a word: clean-shaven, stubble, a short beard, a full beard. */
+	public static Component beardName(int stage) {
+		String key = switch (stage) {
+			case HairCuts.STUBBLE -> "stubble";
+			case HairCuts.SHORT_BEARD -> "short";
+			case HairCuts.FULL_BEARD -> "full";
+			default -> "none";
+		};
+		return Component.translatable("hair.jaymoskingdoms.beard." + key);
 	}
 
 	/** Sneaking with a comb in the air ({@code McaCombMixin}): the ties come out and back to {@code player}; true if any did. */
@@ -562,17 +773,38 @@ public final class HairGrowth {
 		show(player, s, argb);
 	}
 
+	/** A tailor shaves {@code player} clean (true) or trims their beard back a stage; false if there's no beard to do it to. */
+	static boolean shave(ServerPlayer player, boolean clean) {
+		State s = state(player.level(), player);
+		if (!bearded(player) || s.beardStage() == HairCuts.NO_BEARD || !clean && s.beardStage() == HairCuts.STUBBLE) {
+			return false;
+		}
+		show(player, s.withBeard(clean ? 0.0F : trimmedBeard(s)), null);
+		return true;
+	}
+
 	static float length(ServerPlayer player) {
 		return McaHair.has(player) ? state(player.level(), player).length() : 0.0F;
 	}
 
 	// ---- starts and the H menu ----------------------------------------------------------------------------------------
 
-	/** {@code player} starts the hard way ({@link LifeStory}): their hair is shaggy once they have a look of their own. */
+	/**
+	 * {@code player} sets out ({@link LifeStory}): on a hard road their hair is shaggy (and a man's beard full) once they have a
+	 * look of their own; a whaler's or a Frostborn's or Warriorborn's hair is tied their people's way.
+	 */
 	static void roughStart(ServerPlayer player, LifeStory.Start start) {
 		if (start == LifeStory.Start.ROCK_BOTTOM || start == LifeStory.Start.SHIPWRECK || start == LifeStory.Start.BANISHED
 			|| start == LifeStory.Start.CAST_OUT || start == LifeStory.Start.CHAINED) {
 			player.setAttached(ROUGH, true);
+		}
+		// the ways of your people (Andy's D1 pick): whalers wear a sailor's queue, the Frostborn and the Warriorborn braid their
+		// hair; only if it's long enough to, and the comb takes it out
+		Heritage.Kind heritage = Heritage.of(player);
+		int tie = start == LifeStory.Start.WHALERS ? QUEUE
+			: heritage == Heritage.Kind.FROSTBORN || heritage == Heritage.Kind.WARRIORBORN ? BRAID : UNTIED;
+		if (tie != UNTIED) {
+			player.setAttached(START_TIE, tie);
 		}
 	}
 
@@ -582,6 +814,6 @@ public final class HairGrowth {
 		int dyeLeft = s == null || s.dye() == UNDYED ? 0
 			: (int)Math.max(1, (dyeDays * DAY - (player.level().getGameTime() - s.dyedAt()) + DAY - 1) / DAY);
 		ServerPlayNetworking.send(player, new Info(s == null ? 0.0F : s.length(), mca && grows(player) ? rowsPerDay : 0.0F,
-			s == null ? UNTIED : s.tie(), dyeLeft, mca));
+			s == null ? UNTIED : s.tie(), dyeLeft, mca, s != null && bearded(player) ? s.beardStage() : -1));
 	}
 }

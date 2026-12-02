@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:rabbit_hide",
+    {
+      "id": "jaymoskitchen:bear_fur",
+      "required": false
+    },
+    {
+      "id": "jaymoskitchen:wolf_fur",
+      "required": false
+    },
+    {
+      "id": "jaymoskitchen:wild_fur",
+      "required": false
+    }
+  ]
+}

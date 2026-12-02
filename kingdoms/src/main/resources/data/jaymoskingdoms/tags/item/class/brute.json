@@ -34,6 +34,21 @@
     {
       "id": "rogues:netherite_berserker_armor_feet",
       "required": false
-    }
+    },
+    "jaymoskingdoms:flint_raiding_axe",
+    "jaymoskingdoms:stone_raiding_axe",
+    "jaymoskingdoms:iron_raiding_axe",
+    "jaymoskingdoms:steel_raiding_axe",
+    "jaymoskingdoms:ravenmaw",
+    "jaymoskingdoms:hearthsplitter",
+    "jaymoskingdoms:icewake",
+    "jaymoskingdoms:northman_fur_cap",
+    "jaymoskingdoms:northman_fur_coat",
+    "jaymoskingdoms:northman_fur_breeches",
+    "jaymoskingdoms:northman_fur_boots",
+    "jaymoskingdoms:northman_bone_helm",
+    "jaymoskingdoms:northman_bone_jerkin",
+    "jaymoskingdoms:northman_bone_leggings",
+    "jaymoskingdoms:northman_bone_boots"
   ]
 }

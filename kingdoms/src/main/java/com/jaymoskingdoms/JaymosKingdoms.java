@@ -1238,6 +1238,11 @@ public final class JaymosKingdoms implements ModInitializer {
 		// room, the morning after, torn cloth as evidence, and what the curse asks for
 		MoonPull.register();
 		BruteRage.register();
+		// the Brute as berserker (RPG classes patch 3): twin axes and the newer Fury perks, the bar skills, raiding axes, Northman furs
+		Berserker.register();
+		BruteSkills.register();
+		RaidingAxes.register();
+		NorthmanFurs.register();
 		StorageEnchanting.register();
 		ScentTrails.register();
 		HiddenChange.register();

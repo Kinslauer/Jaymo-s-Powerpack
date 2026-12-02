@@ -85,6 +85,13 @@
     {
       "id": "weaponmod:battleaxe.netherite",
       "required": false
-    }
+    },
+    "jaymoskingdoms:flint_raiding_axe",
+    "jaymoskingdoms:stone_raiding_axe",
+    "jaymoskingdoms:iron_raiding_axe",
+    "jaymoskingdoms:steel_raiding_axe",
+    "jaymoskingdoms:ravenmaw",
+    "jaymoskingdoms:hearthsplitter",
+    "jaymoskingdoms:icewake"
   ]
 }
