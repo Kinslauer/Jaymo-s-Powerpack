@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-02 14:35). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-02 10:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -27,21 +27,12 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-3 waiting for a bot, 2 being built, 2 in review: see [[Kanban]].
+3 waiting for a bot, 1 being built, 3 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
-- [ ] #2596 executions lock in like grabs, no hold bar (Powers, Kingdoms, 2026-12-02)
-- [ ] #2595 Karma: a hidden meter behind spirits, the Reaper, the Grue, Valor, patrons and vampires (Kingdoms, 2026-12-02)
-- [ ] #2592 First person body stays on, carried limbs in the hand, no haze band at the render distance, corpse stumps spurt (Powers, Kingdoms, Kitchen, 2026-12-02)
-- [ ] #2591 Bombs for Tinkerers and Marksmen (Powers, Kingdoms, 2026-12-02)
-- [ ] #2590 vampire's held dodge is a bat cloud (Powers, Kingdoms, 2026-12-02)
-- [ ] #2589 Bombs only for Hunters (Powers, Kingdoms, 2026-12-02)
-- [ ] #2588 fights stay fights, mostly male guards (Kingdoms, 2026-12-02)
-- [ ] #2587 Talk wheel steps aside for your words; no sneak-click trade (Kingdoms, 2026-12-02)
-- [ ] #2586 Hunter and Ranger split, no more favoured-foe picks (Kingdoms, 2026-12-02)
 - [ ] #2584 RPG classes 8: the Sorcerer's fire, ice, lightning, restoration, death, blood and wild arts, their spirits, and the element robes (Kingdoms, 2026-12-02)
 - [ ] #2583 RPG classes 7: the Sorcerer's water, earth and air arts, element staves and wands, and the Avatar (Kingdoms, 2026-12-02)
 - [ ] #2582 Ranger ways of the bow - bounty hunter, frost tracker, war bowman (RPG classes 5) (Kingdoms, 2026-12-02)
@@ -93,11 +84,20 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2533 Forest rangers talk like everyone else (Kingdoms, 2026-12-01)
 - [ ] #2531 Evenfall 3: endless clouds under the Aether (Powers, Kingdoms, 2026-12-01)
 - [ ] #2530 Evenfall 1: place films - the first of each kind of place gets its own entrance (Kingdoms, 2026-12-01)
-- …and 934 older ones.
+- [ ] #2529 fewer forest fires (Powers, 2026-12-01)
+- [ ] #2528 Evenfall 4: Halcyon, the oldest whale, and Malgrin on her back (Powers, Kingdoms, 2026-12-01)
+- [ ] #2526 The ] wheel: heritage ability and emotes (sit, wave) (Powers, Kingdoms, 2026-12-01)
+- [ ] #2525 dinosaurs and the cave band follow the Primordial Caves to the Verdant World (Powers, Kingdoms, 2026-12-01)
+- [ ] #2524 Black Panther r7 - drop-pod strike teams (Powers, 2026-12-01)
+- [ ] #2523 Evenfall 2: the drift - a slow fall in the sky, no potion (Powers, 2026-12-01)
+- [ ] #2522 Black Panther k6 - the smoke bomb (Powers, Kingdoms, 2026-12-01)
+- [ ] #2520 Hollow taking a villager no longer crashes the server (Kingdoms, 2026-12-01)
+- [ ] #2519 cyclebow - a three-bolt repeating crossbow and its cartridge (Powers, 2026-12-01)
+- …and 925 older ones.
 
 ## Health
 
-5 problems in the notes: [[Health]].
+4 problems in the notes: [[Health]].
 
 ## Last week
 
