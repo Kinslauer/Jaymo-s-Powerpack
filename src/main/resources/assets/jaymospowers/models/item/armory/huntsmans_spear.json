@@ -2,5 +2,87 @@
   "parent": "minecraft:item/handheld",
   "textures": {
     "layer0": "jaymospowers:item/armory/huntsmans_spear"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        320,
+        270,
+        0
+      ],
+      "translation": [
+        0,
+        11.75,
+        1
+      ],
+      "scale": [
+        2.1,
+        2.1,
+        2.1
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        -40,
+        90,
+        0
+      ],
+      "translation": [
+        0,
+        11.75,
+        1
+      ],
+      "scale": [
+        2.1,
+        2.1,
+        2.1
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        -20,
+        -90,
+        35
+      ],
+      "translation": [
+        3.13,
+        2.0,
+        0.13
+      ],
+      "scale": [
+        1.44,
+        1.44,
+        0.72
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        -20,
+        90,
+        -35
+      ],
+      "translation": [
+        3.13,
+        2.0,
+        0.13
+      ],
+      "scale": [
+        1.44,
+        1.44,
+        0.72
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        5,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    }
   }
 }
