@@ -14,4 +14,11 @@
   pulse drains the body; the jets slow, shrink and come less often as the blood runs low, and stop when it's nearly gone.
   The body goes pale as it drains (Kitchen's grey wash, up to 3 of 4 levels) and stays so. Bodies with no blood never spurt.
   (`core/blood/CorpseArteries`, `KitchenCompat` part hook)
+- **F6**: four things sat on F6 at once (the game's debug options, Kingdoms' formation "next shape", the Web brute's
+  Thunderclap and Scholar's import book). All four come off F6 once per install (`KeyConflicts` v17), and Thunderclap and
+  "next shape" start with no key on new installs.
+- **Asked for a missing key**: when a hint in the world names the key for something that has no key, a small window asks
+  you to press the key (or middle/side mouse button) you want for it. Esc or "Not now" leaves it, "Never ask" stops asking
+  about that one. Once a session each, never while another screen is open, and it waits for a calm moment (not in your
+  first 3 seconds in a world or while you're being hurt). (`UnboundKeyAsk`, `UnboundKeyScreen`, `UnboundKeyAskMixin`)
 - Built; not played.

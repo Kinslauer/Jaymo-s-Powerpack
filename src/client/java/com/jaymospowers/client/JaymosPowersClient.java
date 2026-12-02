@@ -269,6 +269,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.pets.PetPoses.init();
 		com.jaymospowers.client.pets.WetCoats.init();
 		ClientTickEvents.END_CLIENT_TICK.register(JaymosPowersClient::tick);
+		UnboundKeyAsk.register();
 		ClientTickEvents.END_CLIENT_TICK.register(SeasonAura::tick);
 		// the affinity choice waits until no other screen is open
 		ClientPlayNetworking.registerGlobalReceiver(PowerPayloads.OpenAffinity.TYPE, (payload, context) -> affinityPending = true);
