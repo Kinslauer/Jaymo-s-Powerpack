@@ -1305,3 +1305,4 @@ Andy: "Merge" (PR #2177, The Last Lantern). Includes its required written-start 
 - 2026-12-02 (Andy, hair growth and salon picks, all 19 rows, Immersive Hair Growth is ARR so it's our own build on MCA's layered hair): the comb restyles only within your current length (length comes from growing or the salon); salon dyes are natural shades only and fade. Plan: Picklists/HairSalon-Plan.md; built by the cloud thread "Add hair growth and tailor salons" in three PRs (hair-salon-1..3). Lore paragraph "Hair and the tailor's shears" is (new).
 
 - 2026-12-02 (Andy, future survivors thread): "approve all" for the lore entries "The sweepers' trucks" and "The holdouts" (now canon). PR #2572 (survivors faction, plan patches 2-6) is open and green, not merged yet. Still unanswered: should the androids become MCA people (android heritage).
+- 2026-12-02 (Andy): "yes" to the future androids becoming MCA people; built as Bio-built MCA villagers (FutureAndroids) in PR #2572.
