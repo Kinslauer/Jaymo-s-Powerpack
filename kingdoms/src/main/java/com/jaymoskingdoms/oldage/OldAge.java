@@ -10,12 +10,14 @@ import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -37,7 +39,9 @@ import net.minecraft.world.phys.AABB;
  * ({@link #TOMB_SEAL}: breaking one wakes the tomb), their temples' altars ({@link OldAltarBlock}, {@link OldTemples}),
  * their descendants ({@link RuinFolk}) and their relics ({@link #relic}: the sands' sun scarab, the plains' marble bust,
  * the north's barrow brooch, Blossom's jade seal), which collectors in rich towns buy ({@code Currencies}). Their chests
- * keep the old money (emeralds); a tomb's now and then its people's arms too (Jaymo's Powers' {@code OldAgeArms}).
+ * keep the old money (emeralds); a tomb's now and then its people's arms too (Jaymo's Powers' {@code OldAgeArms}). The
+ * Pillared folk's chests also keep their banner patterns ({@link #PILLARED_BANNERS}: the owl, the horse-man and the
+ * legion chevron, drawn by {@code tools/gen_bronze_banners.py}).
  */
 public final class OldAge {
 	// ---- tuning ----
@@ -45,11 +49,14 @@ public final class OldAge {
 	static final double SEAL_WAKES = 28.0;
 	/** The chance a tomb chest holds its people's arms, and an old relic of the realms' ({@code Relics}); a house chest its arms. */
 	static final float TOMB_ARMS = 0.5F, TOMB_RELIC = 0.2F, HOUSE_ARMS = 0.06F;
+	/** The chance a Pillared tomb chest, or house chest, holds one of their banner patterns. */
+	static final float TOMB_BANNER = 0.3F, HOUSE_BANNER = 0.08F;
 
 	public static Block TOMB_SEAL, ALTAR;
 	public static EntityType<OldRuler> RULER;
 	public static EntityType<TombGuard> GUARD;
 	static final Map<People, Item> RELICS = new EnumMap<>(People.class);
+	public static final List<Item> PILLARED_BANNERS = new java.util.ArrayList<>();
 
 	private OldAge() {
 	}
@@ -68,6 +75,9 @@ public final class OldAge {
 		relic(People.DEEP_FOLK, "tide_token");
 		relic(People.GROVE, "antler_token");
 		relic(People.TRUTH_FOLK, "truth_token");
+		for (String pattern : List.of("owl", "horseman", "legion_chevron")) {
+			PILLARED_BANNERS.add(bannerPattern(pattern));
+		}
 		RULER = Beasts.type("old_ruler", EntityType.Builder.of(OldRuler::new, MobCategory.MONSTER).sized(0.75F, 2.45F).clientTrackingRange(10),
 			OldRuler.createAttributes());
 		GUARD = Beasts.type("tomb_guard", EntityType.Builder.of(TombGuard::new, MobCategory.MONSTER).sized(0.6F, 1.95F).clientTrackingRange(8),
@@ -75,6 +85,7 @@ public final class OldAge {
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.BUILDING_BLOCKS).register(output -> output.accept(TOMB_SEAL));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(output -> output.accept(ALTAR));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(output -> RELICS.values().forEach(output::accept));
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(output -> PILLARED_BANNERS.forEach(output::accept));
 
 		OldRuins.register();
 		OldTemples.register();
@@ -113,6 +124,9 @@ public final class OldAge {
 					drops.add(arms);
 				}
 			}
+			if (p == People.PILLARED && random.nextFloat() < (tomb ? TOMB_BANNER : HOUSE_BANNER)) {
+				drops.add(new ItemStack(PILLARED_BANNERS.get(random.nextInt(PILLARED_BANNERS.size()))));
+			}
 			if (tomb && random.nextFloat() < TOMB_RELIC) {
 				ItemStack found = com.jaymoskingdoms.Relics.found(context.getLevel(), random);
 				if (!found.isEmpty()) {
@@ -140,6 +154,14 @@ public final class OldAge {
 		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, JaymosKingdoms.id(name));
 		Item item = Registry.register(BuiltInRegistries.ITEM, key, new Item(new Item.Properties().setId(key).rarity(Rarity.UNCOMMON).stacksTo(16)));
 		RELICS.put(p, item);
+	}
+
+	/** A banner pattern item for the pattern {@code data/jaymoskingdoms/banner_pattern/<name>.json}. */
+	private static Item bannerPattern(String name) {
+		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, JaymosKingdoms.id(name + "_banner_pattern"));
+		TagKey<net.minecraft.world.level.block.entity.BannerPattern> tag = TagKey.create(Registries.BANNER_PATTERN, JaymosKingdoms.id("pattern_item/" + name));
+		return Registry.register(BuiltInRegistries.ITEM, key, new Item(new Item.Properties().setId(key).stacksTo(1).rarity(Rarity.UNCOMMON)
+			.delayedComponent(DataComponents.PROVIDES_BANNER_PATTERNS, registries -> registries.lookupOrThrow(Registries.BANNER_PATTERN).getOrThrow(tag))));
 	}
 
 	private static Block block(String name, Function<BlockBehaviour.Properties, Block> make, BlockBehaviour.Properties properties) {

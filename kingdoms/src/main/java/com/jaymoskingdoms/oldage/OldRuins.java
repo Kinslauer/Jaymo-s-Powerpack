@@ -945,7 +945,7 @@ public final class OldRuins extends Structure {
 				TombGuard g = OldAge.GUARD.create(this.level.getLevel(), EntitySpawnReason.STRUCTURE);
 				if (g != null) {
 					g.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, yaw, 0.0F);
-					g.settle(this.p, at, true, n % 2 == 0);
+					g.settle(this.p, at, true, n % 2 == 0, false);
 					this.level.addFreshEntityWithPassengers(g);
 				}
 			}

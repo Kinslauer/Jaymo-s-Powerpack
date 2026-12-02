@@ -1,5 +1,6 @@
 package com.jaymoskingdoms.oldage;
 
+import com.jaymoskingdoms.Armory;
 import com.jaymoskingdoms.BossBars;
 import com.jaymoskingdoms.Fx;
 import java.util.List;
@@ -23,6 +24,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
@@ -34,8 +36,10 @@ import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -54,7 +58,8 @@ import org.jspecify.annotations.Nullable;
  * the Sunstep king's <b>sun curse</b> (hunger and weariness on everyone near), the Pillared consul's <b>shield bash</b>
  * (and the guard rallied), the Barrow-king's <b>grave chill</b> (a cold stamp that freezes and slows), the Court's
  * empress's <b>blink cut</b> (gone, and behind you). Brought to half their health they call up more of their guard,
- * once. Fallen, they leave their arms, the old money (emeralds) and their people's relic.
+ * once. Fallen, they leave their arms, the old money (emeralds) and their people's relic. The Pillared consul and the
+ * guard he rallies wear heavy bronze, his sleeping guard crested bronze ({@link #dress}).
  */
 public class OldRuler extends Monster {
 	// ---- tuning ----
@@ -140,10 +145,31 @@ public class OldRuler extends Monster {
 		}
 		this.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
 		this.setDropChance(EquipmentSlot.OFFHAND, 0.0F);
+		if (people == People.PILLARED) {
+			dress(this, "heavy_bronze", TombGuard.ARMS_DROP);
+		}
 		this.setCustomName(Component.translatable("entity.jaymoskingdoms.old_ruler." + people.id));
 		this.setCustomNameVisible(false);
 		this.entityData.set(DORMANT, asleep);
 		this.setNoAi(asleep);
+	}
+
+	/**
+	 * Dresses {@code mob} in one of the Armory's sets ({@code Armory.SETS}), each piece dropping at {@code drop}. The
+	 * armour then stands in for their own hide: their base armour goes to nothing.
+	 */
+	static void dress(Monster mob, String set, float drop) {
+		for (ArmorType type : ArmorType.values()) {
+			Item piece = Armory.piece(set, type);
+			if (piece != null) {
+				mob.setItemSlot(type.getSlot(), new ItemStack(piece));
+				mob.setDropChance(type.getSlot(), drop);
+			}
+		}
+		AttributeInstance armour = mob.getAttribute(Attributes.ARMOR);
+		if (armour != null) {
+			armour.setBaseValue(0.0);
+		}
 	}
 
 	/** One of the old age's arms (Jaymo's Powers', by id), or {@code otherwise} without it. */
@@ -299,7 +325,7 @@ public class OldRuler extends Monster {
 				continue;
 			}
 			g.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, this.getYRot(), 0.0F);
-			g.settle(this.people(), this.tomb != null ? this.tomb : this.blockPosition(), false, i % 2 == 1);
+			g.settle(this.people(), this.tomb != null ? this.tomb : this.blockPosition(), false, i % 2 == 1, true);
 			level.addFreshEntity(g);
 			g.setTarget(this.getTarget());
 			Fx.pool(level, g.position().add(0.0, 0.05, 0.0), 1.2F, this.colour(), 30);
