@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-02 11:18). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-02 11:41). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -14,12 +14,12 @@ kanban-plugin: board
 - [ ] [[Inbox/mythos-k1|mythos-k1]] · for 💻 Odysseus · #2593 · open
 - [ ] [[Inbox/mythos-k7|mythos-k7]] · for 💻 Odysseus · #2594 · open
 - [ ] [[Inbox/mythos-p2|mythos-p2]] · for 💻 Odysseus · #2598 · open
+- [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · open
 
 
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
-- [ ] [[Agents/stylish-combat|stylish-combat]] · 💻 Odysseus · running
 
 
 ## In review
@@ -28,7 +28,6 @@ kanban-plugin: board
 
 ## Needs Andy
 
-- [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for ☁️ Cloud · blocked
 - [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-c1|mythos-c1]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-c2|mythos-c2]] · for 💻 Odysseus · blocked
@@ -43,6 +42,7 @@ kanban-plugin: board
 - [ ] [[Inbox/mythos-p3|mythos-p3]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-p4|mythos-p4]] · for 💻 Odysseus · blocked
 - [ ] [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]] · 💻 Odysseus · stalled
+- [ ] [[Agents/stylish-combat|stylish-combat]] · 💻 Odysseus · stalled
 
 
 ## Done
