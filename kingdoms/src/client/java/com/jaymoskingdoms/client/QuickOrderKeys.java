@@ -33,10 +33,11 @@ public final class QuickOrderKeys {
 			KEYS[kind] = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymoskingdoms.quick_" + new String[] {"go", "come", "wait", "help"}[kind],
 				defaults[kind], category));
 		}
-		// (medieval picks) the formation's three: the next shape, go there or at them (where you look), charge
+		// (medieval picks) the formation's three: the next shape, go there or at them (where you look), charge. The next
+		// shape starts with no key: F6 held four things (Andy, 2026-12-02: "Unbind them all").
 		for (int i = 0; i < FORMATION_KEYS.length; i++) {
 			FORMATION_KEYS[i] = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymoskingdoms.formation_" + new String[] {"shape", "point", "charge"}[i],
-				new int[] {InputConstants.KEY_F6, InputConstants.KEY_F8, InputConstants.KEY_F9}[i], category));
+				new int[] {InputConstants.UNKNOWN.getValue(), InputConstants.KEY_F8, InputConstants.KEY_F9}[i], category));
 		}
 		group = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymoskingdoms.company_group", InputConstants.UNKNOWN.getValue(), category));
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {

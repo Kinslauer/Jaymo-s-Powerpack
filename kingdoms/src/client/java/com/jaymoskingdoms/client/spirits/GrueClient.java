@@ -159,7 +159,7 @@ public final class GrueClient {
 
 	/** {@code color} reddened by the Grue's hold on {@code entity} (the arms' motes and bursts). */
 	public static int tint(Entity entity, int color) {
-		float t = tint(Grue.hold(entity), entity.tickCount);
+		float t = tint(Grue.redness(entity), entity.tickCount);
 		return t <= 0.0F ? color : ARGB.srgbLerp(t, color, RED);
 	}
 

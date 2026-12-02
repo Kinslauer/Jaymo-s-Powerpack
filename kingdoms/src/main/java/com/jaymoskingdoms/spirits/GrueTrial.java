@@ -426,6 +426,10 @@ public final class GrueTrial {
 		boolean held = boss.hasEffect(MobEffects.SLOWNESS) && boss.getEffect(MobEffects.SLOWNESS).getAmplifier() >= 4;
 		double d = boss.distanceTo(player);
 		SpiritState dueller = Spirits.state(player);
+		if (Grue.born(dueller)) {
+			// (a Grue-born has no spirit of the five to fight it for them: they face it alone)
+			dueller = null;
+		}
 		if (dueller != null) {
 			duel(player, level, trial, boss, dueller, now);
 		}
@@ -472,7 +476,7 @@ public final class GrueTrial {
 				burst(level, to.add(0.0, 1.0, 0.0), 30, 0.5);
 				level.playSound(null, to.x, to.y, to.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.HOSTILE, 1.0F, 0.5F);
 			}
-			if (now >= trial.nextSpirit) {
+			if (now >= trial.nextSpirit && !Grue.born(Spirits.state(player))) {
 				// the spirit, still fighting it, breaks through and holds it
 				trial.nextSpirit = now + SPIRIT_EVERY;
 				SpiritState spirit = Spirits.state(player);

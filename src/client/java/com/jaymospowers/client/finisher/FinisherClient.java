@@ -1,13 +1,9 @@
 package com.jaymospowers.client.finisher;
 
+import com.jaymospowers.core.finisher.ExecutionLock;
 import com.jaymospowers.core.finisher.Finishers;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
-import com.jaymospowers.JaymosPowers;
-import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -29,11 +25,16 @@ import net.minecraft.world.phys.EntityHitResult;
  * while the crosshair is on someone you could finish, nor while the finisher or execution plays.
  * <p>
  * (0.19.78) Andy: "it should be 3 bars that fill, and once the third is filled the execution plays ... maybe we try a double
- * left click as the override?". The server's count ({@link Finishers.Charge}) is drawn as {@link Finishers#HOLD_BARS} bars
- * under the crosshair ({@link #bars}), each filling in turn; and two presses of attack within {@link #DOUBLE_CLICK_TICKS},
- * sneaking with the crosshair on the same one, ask for it at once ({@link Finishers.Rush}), and the second press must stay
+ * left click as the override?". The server's count (the old Charge) was drawn as three bars
+ * under the crosshair (the old bars), each filling in turn; and two presses of attack within 6 ticks,
+ * sneaking with the crosshair on the same one, ask for it at once (the old Rush), and the second press must stay
  * held till the killing blow: let go before and it's called off ({@link #rushHeld}). The hands stay the hold's till
  * attack is let go after the bars ({@link #locked}), as {@code HeldInput} did for the old action-bar dots.
+ * <p>
+ * Andy (2026-12-02): "Executions should lock in the same way grabs do ... the input is definite enough that it doesnt need
+ * the buffer loading bar anymore". The bars and the double click are gone: the server begins it as soon as attack is
+ * held on someone you could finish ({@link Finishers#COMMIT_TICKS}), and letting go no longer calls it off. Being
+ * executed yourself, each press of Sneak is a heave against the lock ({@link ExecutionLock.Struggle}), as out of a grapple.
  */
 public final class FinisherClient {
 	/** Who attack was last said to be held on (entity id), or -1. */
@@ -43,25 +44,13 @@ public final class FinisherClient {
 	private static float choiceYaw;
 	/** (0.18.97) The choice's slider: this many marks a side. */
 	private static final int CHOICE_MARKS = 6;
-	/** (0.19.78) Two presses of attack this close (client ticks) are a double click. */
-	static final int DOUBLE_CLICK_TICKS = 6;
-	/** (0.19.78) The bars: each this wide and tall (gui pixels), this far apart. (0.19.79) Where they go is the BELOW zone's. */
-	static final int BAR_WIDTH = 14, BAR_HEIGHT = 3, BAR_GAP = 3;
-	/** (0.19.78) A count not renewed for this many ticks is over (let go, or it played). */
-	static final int CHARGE_LINGER = 3;
-	static final int BAR_BACK = 0x90000000, BAR_EMPTY = 0x60FFFFFF, BAR_FILLING = 0xFFB02020, BAR_FULL = 0xFFFF4040,
-		BAR_CHOKE_FILLING = 0xFF8A8A8A, BAR_CHOKE_FULL = 0xFFE0E0E0;
-	/** (0.19.78) The server's last count: whom, how far, a choke; when it came (client ticks). */
-	private static int chargeTarget = -1, chargeHeld, chargeAt = Integer.MIN_VALUE / 2, ticks;
-	private static boolean chargeChoke;
-	/** (0.19.78) Attack's state last tick, when and on whom it was last pressed; whether the hands are the hold's till release. */
+	/** Client ticks counted; attack's state last tick; whether the hands are the execution's till attack is let go. */
+	private static int ticks;
 	private static boolean attackWasDown, locked;
-	private static int pressedAt = Integer.MIN_VALUE / 2, pressedOn = -1;
-	/** (0.19.78) A double click was sent and its press is still held: letting go is told to the server (it calls it off). */
-	private static boolean rushHeld;
 	/**
-	 * A press on someone you could take with a stealth kill is held back (it would wake them); let go within this many ticks
-	 * it was a tap, and the blow is thrown then (your sneak attack), as if nothing had held it.
+	 * A press on someone you could take with a stealth kill is the kill's, and begins it at once; if the server wouldn't
+	 * (they'd seen you after all) and it's let go within this many ticks, it was a tap, and the blow is thrown then (your
+	 * sneak attack), as if nothing had held it.
 	 */
 	static final int TAP_TICKS = 5;
 	/** A press held back for the stealth kill, on whom (entity id, -1 none); and whether the late blow is being thrown now. */
@@ -78,14 +67,6 @@ public final class FinisherClient {
 			choosing = payload.target();
 			choiceYaw = context.player().getYRot();
 		});
-		// (0.19.78) the hold's count, drawn as three bars
-		ClientPlayNetworking.registerGlobalReceiver(Finishers.Charge.TYPE, (payload, context) -> {
-			chargeTarget = payload.target();
-			chargeHeld = payload.held();
-			chargeChoke = payload.choke();
-			chargeAt = ticks;
-		});
-		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, JaymosPowers.id("finisher_bars"), FinisherClient::bars);
 		// (0.18.97) a player held down for questioning, and the one asking: their screens
 		QuestionScreen.register();
 		PromptClient.register();
@@ -94,18 +75,19 @@ public final class FinisherClient {
 	private static void tick(Minecraft minecraft) {
 		ticks++;
 		LocalPlayer player = minecraft.player;
+		struggle(minecraft, player);
 		boolean down = minecraft.options.keyAttack.isDown();
 		boolean pressed = down && !attackWasDown;
 		boolean released = !down && attackWasDown;
 		attackWasDown = down;
 		if (released && player != null) {
-			// (Andy, 2026-11-12) attack let go: the symbiote's execution stops if it hasn't killed yet
+			// attack let go: a hold still waiting (out of reach, the choice up) ends; one already begun is locked in and plays on
 			ClientPlayNetworking.send(new Finishers.Execute(Finishers.LET_GO_ID));
 			sent = -1;
 		}
 		if (pressed && player != null && minecraft.gui.screen() == null && minecraft.hitResult instanceof EntityHitResult hit
 			&& hit.getEntity() instanceof LivingEntity body && stealthOnly(player, body)) {
-			// (a press on someone you could take from behind: held back till it's clear whether it's a tap or the hold)
+			// (a press on someone you could take from behind is the kill's; if the server wouldn't, a quick let-go is a blow)
 			tapOn = body.getId();
 			tapAt = ticks;
 		}
@@ -121,14 +103,7 @@ public final class FinisherClient {
 		if (!down) {
 			tapOn = -1;
 		}
-		locked = player != null && (charging() || choosing >= 0 || locked && down);
-		if (rushHeld && (!down || player == null)) {
-			// (0.19.78) the double click's press let go: before the kill, the execution's off
-			rushHeld = false;
-			if (player != null) {
-				ClientPlayNetworking.send(new Finishers.Rush(-1));
-			}
-		}
+		locked = player != null && (Finishers.busy(player) || choosing >= 0 || locked && down);
 		int target = -1;
 		// (Andy, 2026-11-20: "Holding left click should execute period") attack held on someone down is the execution's,
 		// sneaking or not; on one standing, only sneaking (Quiet Word, a hit streak's quick kill)
@@ -153,56 +128,22 @@ public final class FinisherClient {
 				ClientPlayNetworking.send(new Finishers.Execute(target));
 			}
 		}
-		if (pressed && target >= 0 && choosing < 0) {
-			// (0.19.78) the double click: a second press on the same one, soon after the first
-			if (target == pressedOn && ticks - pressedAt <= DOUBLE_CLICK_TICKS) {
-				ClientPlayNetworking.send(new Finishers.Rush(target));
-				rushHeld = true;
-				pressedAt = Integer.MIN_VALUE / 2;
-				pressedOn = -1;
-			} else {
-				pressedAt = ticks;
-				pressedOn = target;
-			}
-		}
-	}
-
-	/** (0.19.78) Whether the server's count is still coming. */
-	private static boolean charging() {
-		return chargeTarget >= 0 && ticks - chargeAt <= CHARGE_LINGER;
 	}
 
 	/**
-	 * (0.19.78) The three bars under the crosshair: each a third of {@link Finishers#HOLD_TICKS}, filling left to right,
-	 * bright once full; the third full, the server begins it (and the bars go).
+	 * Being executed (the lock's on you, {@link ExecutionLock#HELD}): each press of Sneak is a heave against it, sent to the
+	 * server, which counts them, as out of a grapple.
 	 */
-	private static void bars(GuiGraphicsExtractor graphics, DeltaTracker delta) {
-		Minecraft minecraft = Minecraft.getInstance();
-		if (minecraft.player == null || !charging()) {
+	private static void struggle(Minecraft minecraft, @org.jspecify.annotations.Nullable LocalPlayer player) {
+		if (player == null || !ExecutionLock.locked(player)) {
 			return;
 		}
-		// (it counts a tick ahead of the last word, till the next comes: smooth, never past full)
-		float held = Mth.clamp(chargeHeld + delta.getGameTimeDeltaPartialTick(false), 0.0F, Finishers.HOLD_TICKS);
-		float per = Finishers.HOLD_TICKS / (float) Finishers.HOLD_BARS;
-		int bars = Finishers.HOLD_BARS;
-		int total = bars * BAR_WIDTH + (bars - 1) * BAR_GAP;
-		// (HUD rework) under the crosshair, under the guard bar (BELOW row 20): one piece, the bars and their frames
-		int[] at = com.jaymospowers.client.hud.HudZones.place(com.jaymospowers.client.hud.HudZones.BELOW, "jaymospowers:finisher_bars", 20,
-			total + 2, BAR_HEIGHT + 2);
-		if (at == null) {
-			return;
+		boolean heave = false;
+		while (minecraft.options.keyShift.consumeClick()) {
+			heave = true;
 		}
-		int x = at[0] + 1, y = at[1] + 1;
-		int filling = chargeChoke ? BAR_CHOKE_FILLING : BAR_FILLING, full = chargeChoke ? BAR_CHOKE_FULL : BAR_FULL;
-		for (int i = 0; i < bars; i++) {
-			float share = Mth.clamp((held - i * per) / per, 0.0F, 1.0F);
-			graphics.fill(x - 1, y - 1, x + BAR_WIDTH + 1, y + BAR_HEIGHT + 1, BAR_BACK);
-			graphics.fill(x, y, x + BAR_WIDTH, y + BAR_HEIGHT, BAR_EMPTY);
-			int w = Math.round(BAR_WIDTH * share);
-			if (w > 0) {
-				graphics.fill(x, y, x + w, y + BAR_HEIGHT, share >= 1.0F ? full : filling);
-			}
-			x += BAR_WIDTH + BAR_GAP;
+		if (heave && minecraft.gui.screen() == null && ClientPlayNetworking.canSend(ExecutionLock.Struggle.TYPE)) {
+			ClientPlayNetworking.send(new ExecutionLock.Struggle());
 		}
 	}
 
@@ -266,7 +207,7 @@ public final class FinisherClient {
 			return false;
 		}
 		if (Finishers.busy(player) || locked) {
-			// ((0.19.78) or the bars are filling, the choice is up, or attack's still held from either)
+			// (or the choice is up, or attack's still held from either)
 			return true;
 		}
 		if (!aimingAtHelpless(minecraft)) {

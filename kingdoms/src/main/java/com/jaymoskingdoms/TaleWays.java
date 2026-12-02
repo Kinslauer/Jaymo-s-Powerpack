@@ -1365,6 +1365,7 @@ final class TaleWays {
 	 * and {@code caught:<name>} if it comes out.
 	 */
 	static void lied(ServerLevel level, ServerPlayer player, Tales.Run run, JsonObject lie, LivingEntity who) {
+		Karma.malice(player, Karma.TALE_LIE, "tale_lie");
 		String name = Tale.string(lie, "name", "");
 		if (name.isEmpty()) {
 			return;

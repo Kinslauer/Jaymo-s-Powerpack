@@ -20451,3 +20451,33 @@ Andy's smoke picks, wave 3 (the Physics Mod fire look, remade in our own code; t
 - **Hearts can't run away** (`HeartsGuard`, `McaWarmthMixin`): MCA takes hearts off for a blow by its size, and a finishing blow on someone downed is a blow of `Float.MAX_VALUE`. That asked for about two billion hearts off, the number wrapped round, and the person ended up two billion hearts fonder (Andy's "+2147483640" over Grigory). One change now moves hearts by 200 at most either way (MCA's divorce), never past a million. The "+/- hearts" pop that adds up quick changes can't wrap any more either (`HeartPopsClient`).
 - **No shield from a stuck talk** (`Conversations`): a player's blow on the villager they're talking to used to be cancelled. With a talk left open in a fight, that made the villager unhurtable. A blow now ends the talk, and it lands.
 - Built; not played. Not checked in game: what kept Grigory unhurtable. The stuck talk is the likeliest cause found in the code, not a confirmed one.
+
+## 0.15.79 (2026-12-02): Karma: a hidden meter behind spirits, the Reaper, the Grue, Valor, patrons and vampires (#2595)
+
+- **Karma** (`Karma`, never shown, no chat text): three hidden weights. **Light** (fires put out, lives saved, captives brought home, promises kept, quests done, true accusations; it also washes some dark off), **blood** (unjust killing, judged by `Justice`) and **malice** (lies, cheating at the tables, theft, burglary, arson, bribes, broken words, striking children; every `Commandments` act counts now, sworn or not, once per 10 s per act). Dark ebbs on clean days (blood 1, malice 2 a day). Giving yourself up to the guards, taking the sentence and serving it out take dark off; breaking out of the cells adds malice. Ops: `/kingdom karma [light|blood|malice <n>|clear]`.
+- **Justice** (`Justice`): only people are judged (villagers, folk, players). Fair game costs nothing: known criminals, outlaws, vampires, players the law hunts, a realm at war with yours, anyone who struck first. Starting it on someone harmless is murder (12 blood), a child 30, someone asleep +6, finishing a downed one +4; a foe who fought and lost but lay downed +2 ("could have been spared"); a guard killed by one his realm hunts 10. A criminal or outlaw cut down on their feet is a little light.
+- **Spirits**: at a brush with death, light and blood shorten the 1-in-18 odds (to 1 in 6 at most). Heavy blood (30+, more than malice): the **Reaper** answers instead of the five and stays for good. Heavy malice (30+): the spirit that wakes already has the Grue in it. Light: it wakes with more bond. Keepers: malice feeds the Grue's hold, blood feeds it less and costs bond, light eases the hold and adds bond (5 a day at most); malice 50+ stops the hold ebbing. A Reaper's Toll is fed by unjust deaths.
+- **Valor infused with death** (no attunement): blood 40+ turns the soul black-red; coated blows wither and hit 4% harder for each of the dead near (the Reaper's count); a coated kill heals 1 heart; smoke and black blood drip off the coating. Lifts when blood ebbs under 10.
+- **Patrons**: the light gods (Truth, Crowned Sun, Hearthkeeper, Lantern Warden) take small favour from their sworn one's light and lose 2 favour a day while honour is -30 or worse; the Ash Whisperer takes favour from mischief and tires (1 a day) of a saint (honour 50+).
+- **Vampires**: a turned keeper of one of the five with honour above 0 starts **the struggle** (`DhampirStruggle`): every fever urge their spirit pulls with them (60% of the heaves) and speaks; 3 urges torn free over 3 different nights and they wake a **dhampir**, the Grue's hold from the fever burnt off. Giving in raises the Grue's hold (8, halved while struggling; a lost fight fed anyway 3); 3 give-ins and the struggle is over: the Grue's hold jumps to its assault stage and climbs as it always has, trial and all. Any keeper's giving in to the blood feeds the Grue. A vampire turned with **no spirit** is answered by the Grue itself (`Grue.bornTo`, `SpiritState.GRUE_BORN`): deep red shared hands, the Grue at their back from its hooded stage, its whispers instead of a spirit's words, never ebbing under its first stage, and its trial fought alone (no spirit duels it for them); win it and its moves are theirs.
+- **The Grue in blood**: its bursts shed blood flecks, its lashes leave its keeper bleeding (stains and trail drops), a host's strikes drink (20% back as health, blood drawn off the foe), a Grue Form kill drinks (1 heart), a master's Grue is fed by vampire bites, the Long Dark rains blood and its sky fog is the red of old blood; new blood-themed lines (lang part `karma.json`), plus each spirit's lines for blood, malice, turning, aid, holding, falling and the dhampir.
+- Built; not played. Numbers are first guesses for Andy to tune.
+
+## 0.15.80 (2026-12-02): Formation "next shape" starts with no key (#2592)
+
+- **Keys**: the formation's "next shape" key no longer starts on F6, which held three other things too (Andy: "Unbind them
+  all"). Installs that already have it on F6 lose it once (Powers' `KeyConflicts`); a hint naming it asks for a key
+  (Powers' `UnboundKeyAsk`). (`QuickOrderKeys`)
+- Built; not played.
+
+## 0.15.81 (2026-12-02): Talk wheel steps aside for your words; no sneak-click trade (#2587)
+
+- **Talk wheel (social lock)**: right clicking a line on the wheel beside the dot now puts the wheel away, and the words your character actually said (worded unlike the spoke's label) stand where it was, in their colour, until they fade (3.5 s at most). If the server didn't let it be said, the wheel comes back after a second. A scroll brings the wheel back sooner; a right click while your words show does nothing. In first person the line no longer repeats above the hotbar meanwhile (`HailsClient`, `SpeechBubbles#newestSince`, `OwnSpeechHud`).
+- **No shift-click trade**: sneak + right click on an MCA villager no longer opens their trades (`McaNoSneakTradeMixin` on `VillagerEntityMCA#interact`/`mobInteract`). Trade stays on the talk menu's Trade button. The "Shift + Right Button: trade" line is gone from the crosshair controls box (`ContextLines`; `McaCompat.trades` removed).
+- Built (compileJava + compileClientJava); not played.
+
+## 0.15.82 (2026-12-02): Quick Work and execution texts for the locked executions (#2596)
+
+- **Quick Work** (Rogue's Arts) no longer shortens a hold (there isn't one): a stealth kill's mark bigger or stronger than you is half as likely to throw you off at rank 1, never at rank 2 (Powers `ExecutionLock.QUICK_WORK_HEAVE`).
+- Executioner, Interrogation, Rough Questions, Quiet Word and the story hint now say attack, not hold, and that a knocked-off execution spares them.
+- Text only; built, not played.

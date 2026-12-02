@@ -1045,6 +1045,8 @@ public final class KitchenCompat {
 				int dressed = what.length >= 6 && what[4] instanceof Integer d ? d : 0;
 				int wear = what.length >= 6 && what[5] instanceof Integer w ? w : 0;
 				severed.lookedAs(dressed, wear, com.jaymospowers.core.blood.Bloodied.corpseBlood(corpse));
+				// Andy (2026-12-02): the stump spurts while the body has blood left, weaker as it drains, and the body goes pale
+				com.jaymospowers.core.blood.CorpseArteries.opened(level, corpse, part, at, part == com.jaymospowers.core.Dismember.HEAD, blood);
 				if (toHand && by instanceof net.minecraft.server.level.ServerPlayer player) {
 					com.jaymospowers.core.Carry.takePart(player, severed);
 				}

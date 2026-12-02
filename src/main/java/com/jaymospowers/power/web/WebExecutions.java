@@ -51,7 +51,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * (0.16.8) The symbiote's own executions. Andy: "the suits should have their own executions. 18 total, 6 for thin, 6 for
  * living armor, and 6 split between the two when using tendrils." With the suit showing in any form and nothing in your
- * main hand, (0.17.7) attack held on someone downed or crippled for {@link Finishers#HOLD_TICKS} (not the bare hands'
+ * main hand, (0.17.7) attack held on someone downed or crippled ({@link Finishers#COMMIT_TICKS}) (not the bare hands'
  * neck snap: the suit is the weapon, so it needs no Executioner perk) plays one of this form's moves
  * ({@link Move}), picked at random and never the same one twice running per player ({@link #LAST}):
  * <ul>
@@ -231,8 +231,8 @@ public final class WebExecutions {
 			plays(server);
 			fadeCracks(server);
 		});
-		// (Andy, 2026-11-12) letting go of attack before the killing blow calls it off, as a weapon's double-click finisher
-		com.jaymospowers.core.finisher.Finishers.LET_GO.add(WebExecutions::letGo);
+		// (Andy, 2026-12-02: "Executions should lock in the same way grabs do") letting go of attack no longer calls it off:
+		// it's locked in (ExecutionLock) till the kill, or till you're moved or thrown off
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			PLAYING.clear();
 			TARGETED.clear();
@@ -321,6 +321,7 @@ public final class WebExecutions {
 		player.setAttached(EXECUTING, new Execution(move.ordinal(), level.getGameTime(), body.getId()));
 		PLAYING.put(player.getUUID(), new Playing(player, body, Downed.isDowned(body), body.position(), body.yBodyRot));
 		TARGETED.put(body.getUUID(), player.getUUID());
+		com.jaymospowers.core.finisher.ExecutionLock.lock(player, body, 1.0F);
 		player.stopUsingItem();
 		player.setSprinting(false);
 		root(player, true);
@@ -375,6 +376,13 @@ public final class WebExecutions {
 				player.sendOverlayMessage(Component.translatable("message.jaymospowers.finisher.stopped", body.getDisplayName()).withStyle(ChatFormatting.GRAY));
 				continue;
 			}
+			if (present && t < move.kill() && com.jaymospowers.core.finisher.ExecutionLock.broken(level, body)) {
+				// (Andy, 2026-12-02) moved off your spot, or thrown off: you hit the ground, and they're spared
+				it.remove();
+				end(player, body);
+				com.jaymospowers.core.finisher.ExecutionLock.throwOff(level, player, body);
+				continue;
+			}
 			// rooted where you stand, facing the body
 			player.setDeltaMovement(0.0, Math.min(0.0, player.getDeltaMovement().y), 0.0);
 			if (present && !(body instanceof Player)) {
@@ -395,22 +403,6 @@ public final class WebExecutions {
 				end(player, body);
 			}
 		}
-	}
-
-	/** {@code player} let go of attack: an execution not yet at its killing blow stops, sparing them. */
-	static void letGo(ServerPlayer player) {
-		Playing p = PLAYING.get(player.getUUID());
-		Execution execution = of(player);
-		if (p == null || execution == null) {
-			return;
-		}
-		Move move = execution.type();
-		if (player.level().getGameTime() - execution.start() >= move.kill()) {
-			return;
-		}
-		PLAYING.remove(player.getUUID());
-		end(player, p.body());
-		player.sendOverlayMessage(Component.translatable("message.jaymospowers.finisher.stopped", p.body().getDisplayName()).withStyle(ChatFormatting.GRAY));
 	}
 
 	/**
@@ -669,6 +661,7 @@ public final class WebExecutions {
 		player.removeAttached(EXECUTING);
 		root(player, false);
 		TARGETED.remove(body.getUUID());
+		com.jaymospowers.core.finisher.ExecutionLock.release(body);
 		// (unrooting one that never was is nothing)
 		root(body, false);
 		WebTendrils.weightless(body, false);

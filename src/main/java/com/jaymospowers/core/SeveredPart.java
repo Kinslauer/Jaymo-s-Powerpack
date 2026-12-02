@@ -45,10 +45,13 @@ public class SeveredPart extends Entity {
 	static final double SIDE_FLING = 0.1, SIDE_FLING_UP = 0.05;
 	static final double GRAVITY = 0.05, BOUNCE = 0.35;
 	/**
-	 * Carried: where the hand is from the carrier's feet ({right, up, ahead}, blocks), how far below it the part's middle
-	 * hangs (a head, a limb; for a body 1.8 tall), and how far it swings (degrees) as it's carried along.
+	 * Carried: where the hand is from the carrier's feet ({right, up, ahead}, blocks, for a carrier of the usual size), how
+	 * far below it the part's middle hangs (a head, a limb; for a body 1.8 tall), and how far it swings (degrees) as it's
+	 * carried along. Andy (2026-12-02): "Carried limbs should be in the hand not the foot": the arm is held out ahead
+	 * ({@code CarryPose.PART_ARM}), the hand at about hip height, and the part gripped close (a head by the hair just
+	 * above it, a limb near its end), so it sits in the fist instead of swinging down by the feet.
 	 */
-	static final double HAND_RIGHT = 0.36, HAND_UP = 0.78, HAND_AHEAD = 0.3, HEAD_HANG = 0.23, LIMB_HANG = 0.33;
+	static final double HAND_RIGHT = 0.36, HAND_UP = 1.02, HAND_AHEAD = 0.5, HEAD_HANG = 0.1, LIMB_HANG = 0.2;
 	static final float CARRY_SWAY = 9.0F;
 	/**
 	 * (0.10.47) Rolling and settling: rolling along the ground it turns this many degrees per block moved (about a
@@ -754,7 +757,9 @@ public class SeveredPart extends Entity {
 		Vec3 ahead = new Vec3(-Mth.sin(yaw), 0.0, Mth.cos(yaw));
 		Vec3 right = new Vec3(-Mth.cos(yaw), 0.0, -Mth.sin(yaw));
 		double hang = (part() == Dismember.HEAD ? HEAD_HANG : LIMB_HANG) * bodyHeight() / 1.8 + MIDDLE;
-		Vec3 at = carrier.position().add(right.scale(HAND_RIGHT)).add(ahead.scale(HAND_AHEAD)).add(0.0, HAND_UP - hang, 0.0);
+		// the hand follows the carrier's size (a child, a giant form)
+		double size = carrier.getScale();
+		Vec3 at = carrier.position().add(right.scale(HAND_RIGHT * size)).add(ahead.scale(HAND_AHEAD * size)).add(0.0, HAND_UP * size - hang, 0.0);
 		this.setPos(at.x, at.y, at.z);
 		this.setDeltaMovement(Vec3.ZERO);
 		this.setYRot(carrier.yBodyRot);

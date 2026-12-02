@@ -1669,7 +1669,7 @@ public final class Downed {
 		Rise r = RISES.get(player.getUUID());
 		// (Andy, 2026-11-26: an execution should finish) pinned under an executioner's blow, they can't get up either
 		// ((Andy, 2026-12-01) sneak counts as held only past a tap, which rolls them over: DownedTurn)
-		if (!held || MobExecutions.pinned(player)) {
+		if (!held || MobExecutions.pinned(player) || com.jaymospowers.core.finisher.ExecutionLock.locked(player)) {
 			if (r != null && r.ticks > 0 && !r.knocked && !DownedLie.satAgainst(player)) {
 				// (0.21.39) the body drops back down (up a wall, it slides back down it instead); it lands (the thud and the dust) as the drawing does
 				SINKING.put(player.getUUID(), now + SINK_TICKS);

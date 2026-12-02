@@ -74,7 +74,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * (0.15.98) Finishers. Andy: "every weapon should be able to right click and hold a downed enemy, and then do a unique
  * finisher animation". Hold use (not sneaking: sneak + use stays the revive and the pick-up) on someone downed for
- * {@link #HOLD_TICKS} and you finish them: one move per kind of weapon in your main hand ({@link Kind}), read off the
+ * a hold and you finish them: one move per kind of weapon in your main hand ({@link Kind}), read off the
  * item's tags and name, so a weapon forged at the Tool Station or another mod's falls in with its kind.
  * <p>
  * (0.15.110) Andy: "make the execution only possible with bare hands, and only activated after tapping the target three
@@ -107,13 +107,13 @@ import org.jspecify.annotations.Nullable;
  * count kneeling at a person's head ({@link #atHead}).
  * <p>
  * (0.16.8) Andy: "the suits should have their own executions". With the symbiote suit showing (any form) and nothing in
- * the main hand, the hold is a weapon's ({@link #HOLD_TICKS}, no Executioner: the suit is the weapon) and plays
+ * the main hand, the hold is a weapon's (no Executioner: the suit is the weapon) and plays
  * one of {@code WebExecutions}' moves instead of the neck snap; its own attachment counts as {@link #busy} and
  * {@link #targeted} here, so the roots, the camera and the body lying still are shared.
  * <p>
  * (0.17.7) Andy: "maybe execution should be on left click hold for 1.5s to confirm?", then "change it to shift + m1 hold. This
  * is so it doesnt interfere with z fighters". It is: <b>sneak + hold attack</b> on someone
- * downed or crippled for {@link #HOLD_TICKS}, any weapon and bare hands alike (the neck snap still only at the head; the
+ * downed or crippled (once {@link #COMMIT_TICKS}), any weapon and bare hands alike (the neck snap still only at the head; the
  * three taps are gone, the hold is the confirmation). (0.17.97: the click that starts it no longer
  * lands a blow, and no swing repeats while it charges: {@code FinisherClient.holdsAttack}.) Right-click held on
  * the downed is the revive now, and sneak + right-click held the lift, so none of the three is taken for another. Holding
@@ -132,27 +132,35 @@ import org.jspecify.annotations.Nullable;
  * <p>
  * (0.19.78) Andy: "executions need a button, or a better indicator. it should be 3 bars that fill ... maybe we try a double
  * left click as the override? im trying to stay away from buttons". The hold's the same 1.5 s, drawn as {@link #HOLD_BARS}
- * bars under the crosshair ({@link Charge}) in place of the action-bar dots; the third filled, it plays. Sneak + a double
- * click on them fills it at once ({@link Rush}): the same checks, only no wait, and the kill (questioning still takes the hold).
+ * bars under the crosshair (the old Charge) in place of the action-bar dots; the third filled, it plays. Sneak + a double
+ * click on them fills it at once (the old Rush): the same checks, only no wait, and the kill (questioning still takes the hold).
  * Andy: "you must sneak and double click + hold, now releasing the hold before the execution kills, will cancel it": the
  * double click's execution goes on only while its second press is held ({@link Playing#held}); let go before the killing
  * blow and it's off, the body spared.
+ * <p>
+ * Andy (2026-12-02): "Executions should lock in the same way grabs do, if they manage to move you hit the ground and they
+ * are spared, but the input is definite enough that it doesnt need the buffer loading bar anymore ... Same for stealth
+ * kills and takedowns." The bars, the double click and letting go to call it off are gone: the press on someone you could
+ * finish begins it at once (held while you close in, it begins the moment they're in reach: {@link #COMMIT_TICKS}), and
+ * from then you're committed and they're held, as in a grapple ({@link ExecutionLock}). Moved off your spot before the
+ * killing blow, by anything, or thrown off by them (a player mashing Sneak, a mob on its feet heaving), you hit the ground
+ * and they're spared. The choice to question still comes up on the press, for those who may.
  */
 public final class Finishers {
-	/** (0.17.7) How long attack is held on the downed before a finisher begins (ticks; Andy's 1.5 s), and when its bar shows (a click is just a blow). */
-	public static final int HOLD_TICKS = 30, BAR_AFTER = 6;
+	/**
+	 * How long attack must be held on someone you could finish before it begins (ticks). Andy, 2026-12-02: "the input is
+	 * definite enough that it doesnt need the buffer loading bar anymore", so none: the press does it. (It was 30, drawn as
+	 * three bars.) Raise it to bring a wait back; nothing draws it now.
+	 */
+	public static final int COMMIT_TICKS = 0;
+	/** Held in the wrong place (the neck snap away from the head, bare hands on a machine): when the first reminder comes (ticks). */
+	static final int HINT_AFTER = 6;
 	/** (0.17.7) Held at the wrong end for the neck snap: the reminder comes this often (ticks). */
 	static final int HEAD_HINT_EVERY = 20;
 	/** (0.15.110) The Combat Arts perk (Jaymo's Kingdoms) that unlocks every weapon's finisher; bare hands need none. */
 	static final String UNLOCK_PERK = "executioner";
 	/** How far they may be from you for it to go on (blocks, past your reach for the use). */
 	static final double SLACK = 1.0, MAX_DISTANCE = 4.0;
-	/**
-	 * (0.19.78) Andy: "it should be 3 bars that fill, and once the third is filled the execution plays, it should take about
-	 * the same time as before, just gives more certainty". The hold's {@link #HOLD_TICKS} drawn as this many bars under the
-	 * crosshair ({@link Charge}, {@code FinisherClient}), each a third of it.
-	 */
-	public static final int HOLD_BARS = 3;
 	/** Screen shake on a blow for you and the one being finished, and the last blow's for both and those around. */
 	static final float BEAT_SHAKE = 0.6F, KILL_SHAKE = 1.4F, AROUND_SHAKE = 0.8F;
 	static final double AROUND_RANGE = 10.0;
@@ -198,8 +206,9 @@ public final class Finishers {
 	 * on their feet who hasn't noticed you, a weapon in hand, and they die where they stand, quietly. How long the hold is
 	 * at each rank of Kingdoms' Quick Work (ticks: none, one, two), and the biggest one it takes at each rank of Bigger Game:
 	 * most health, tallest and widest (blocks). Bare hands do it only with Silent Snap; Into the Dark is Kingdoms' own.
+	 * There's no hold to shorten now: Quick Work cuts the mark's chance to throw you off instead
+	 * ({@link ExecutionLock#QUICK_WORK_HEAVE}).
 	 */
-	public static final int[] STEALTH_HOLD = {HOLD_TICKS, 20, 10};
 	static final float[] STEALTH_HEALTH = {40.0F, 80.0F, 150.0F};
 	static final float[] STEALTH_HEIGHT = {2.5F, 3.2F, 4.2F}, STEALTH_WIDTH = {1.0F, 1.6F, 2.2F};
 	/** The Kingdoms (Stealth, Rogue's Arts) perks that better it. */
@@ -472,8 +481,6 @@ public final class Finishers {
 		long start;
 		/** (0.18.97) When the choice (question or kill) was put to them, or -1 while the hold still fills. */
 		long choosing = -1L;
-		/** (0.19.78) A double click filled it at once: it stands though attack is let go, and ends if it can't go on. */
-		boolean rushed;
 
 		Hold(LivingEntity body, long start) {
 			this.body = body;
@@ -488,35 +495,6 @@ public final class Finishers {
 
 		@Override
 		public Type<Execute> type() {
-			return TYPE;
-		}
-	}
-
-	/**
-	 * (0.19.78) Client → server: attack was double-clicked on this entity (its id): fill the hold at once. -1: the double
-	 * click's press was let go (before the kill, that calls the execution off).
-	 */
-	public record Rush(int target) implements CustomPacketPayload {
-		public static final Type<Rush> TYPE = new Type<>(JaymosPowers.id("finisher_rush"));
-		public static final StreamCodec<ByteBuf, Rush> CODEC = ByteBufCodecs.VAR_INT.map(Rush::new, Rush::target);
-
-		@Override
-		public Type<Rush> type() {
-			return TYPE;
-		}
-	}
-
-	/**
-	 * (0.19.78) Server → client: the hold on this body (entity id) has run this many ticks of {@link #HOLD_TICKS}, sent each
-	 * tick it fills; the client draws it as {@link #HOLD_BARS} bars. A choke hold is {@code choke}.
-	 */
-	public record Charge(int target, int held, boolean choke) implements CustomPacketPayload {
-		public static final Type<Charge> TYPE = new Type<>(JaymosPowers.id("finisher_charge"));
-		public static final StreamCodec<ByteBuf, Charge> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Charge::target,
-			ByteBufCodecs.VAR_INT, Charge::held, ByteBufCodecs.BOOL, Charge::choke, Charge::new);
-
-		@Override
-		public Type<Charge> type() {
 			return TYPE;
 		}
 	}
@@ -583,15 +561,11 @@ public final class Finishers {
 		}
 	}
 
-	/** A finisher playing: who, on whom. */
-	/** A finisher playing; (0.19.78) {@code held}: begun by a double click, and only goes on while that click is held. */
+	/** A finisher playing: who, on whom, and whether they were downed. */
 	private static final class Playing {
 		final ServerPlayer player;
 		final LivingEntity body;
 		final boolean downed;
-		boolean held;
-		/** (0.19.78) The double click's press was let go before the kill. */
-		boolean released;
 
 		Playing(ServerPlayer player, LivingEntity body, boolean downed) {
 			this.player = player;
@@ -643,10 +617,8 @@ public final class Finishers {
 				}
 			}
 		});
-		// (0.19.78) the three bars, and the double click that fills them at once
-		PayloadTypeRegistry.serverboundPlay().register(Rush.TYPE, Rush.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(Rush.TYPE, (payload, ctx) -> rushed(ctx.player(), payload.target()));
-		PayloadTypeRegistry.clientboundPlay().register(Charge.TYPE, Charge.CODEC);
+		// held in, both sides, till the killing blow (and the held one's struggle)
+		ExecutionLock.register();
 		// (0.18.97) question or kill
 		PayloadTypeRegistry.clientboundPlay().register(Choose.TYPE, Choose.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Pick.TYPE, Pick.CODEC);
@@ -1012,47 +984,10 @@ public final class Finishers {
 		if (held != null && held.body.getId() == id) {
 			return;
 		}
-		if (id < 0 && held != null && held.rushed) {
-			// (0.19.78) the double click's second press may already be let go: the rushed hold goes on regardless
-			return;
-		}
 		if (player.level().getEntity(id) instanceof LivingEntity body && body != player) {
 			HOLDING.put(player.getUUID(), new Hold(body, player.level().getGameTime()));
 		} else {
 			HOLDING.remove(player.getUUID());
-		}
-	}
-
-	/**
-	 * (0.19.78) Andy: "maybe we try a double left click as the override". Sneak + a double click on someone you could finish
-	 * fills the hold at once: the same checks as a full hold (in reach, sneaking, at the head for the neck snap, the choice
-	 * to question), only no wait.
-	 */
-	private static void rushed(ServerPlayer player, int id) {
-		if (id < 0) {
-			// (0.19.78) Andy: "you must sneak and double click + hold, now releasing the hold before the execution kills, will cancel it"
-			Hold waiting = HOLDING.get(player.getUUID());
-			if (waiting != null && waiting.rushed) {
-				HOLDING.remove(player.getUUID());
-			}
-			Playing playing = PLAYING.get(player.getUUID());
-			if (playing != null && playing.held) {
-				playing.released = true;
-			}
-			return;
-		}
-		if (player.isSpectator() || Downed.isDowned(player) || busy(player)
-			|| !(player.level().getEntity(id) instanceof LivingEntity body) || body == player) {
-			return;
-		}
-		Hold held = HOLDING.get(player.getUUID());
-		if (held == null || held.body != body) {
-			held = new Hold(body, 0L);
-			HOLDING.put(player.getUUID(), held);
-		}
-		if (held.choosing < 0L) {
-			held.start = player.level().getGameTime() - HOLD_TICKS;
-			held.rushed = true;
 		}
 	}
 
@@ -1071,55 +1006,36 @@ public final class Finishers {
 			}
 			long now = level.getGameTime();
 			// (0.21.22) a full hit streak: a quick kill on one still standing, dropped where he stands and finished at once
-			if (player.isShiftKeyDown() && player.isWithinEntityInteractionRange(hold.body, SLACK) && !finishable(player, hold.body)
+			boolean quick = player.isShiftKeyDown() && player.isWithinEntityInteractionRange(hold.body, SLACK) && !finishable(player, hold.body)
 				&& quickKillable(player, hold.body) && move(player, player.getMainHandItem()) != null
-				&& com.jaymospowers.combat.HitStreak.fell(level, player, hold.body)) {
-				hold.start = now - HOLD_TICKS;
-				hold.rushed = true;
-			}
+				&& com.jaymospowers.combat.HitStreak.fell(level, player, hold.body);
 			// (0.18.97) Quiet Word: one on their feet who hasn't noticed you, taken from behind
 			// (Andy, 2026-11-20: "Holding left click should execute period, ive found it isnt intuitive enough right now for new
 			// players") on someone down, a hold of attack is the execution with no sneak; taking one on their feet from behind
 			// (and the hit streak's quick kill, above) still wants sneak, so a held swing in a fight stays a swing
-			boolean choke = player.isShiftKeyDown() && !finishable(player, hold.body) && chokeable(player, hold.body) && unaware(player, hold.body);
+			boolean choke = !quick && player.isShiftKeyDown() && !finishable(player, hold.body) && chokeable(player, hold.body) && unaware(player, hold.body);
 			// the stealth kill, everyone's: one on their feet who never saw you, taken from behind with a weapon in hand
 			// (Quiet Word's choke, above, is the empty hand's, so the two never ask for the same hold)
-			boolean stealth = !choke && player.isShiftKeyDown() && !finishable(player, hold.body) && stealthKillable(player, hold.body)
+			boolean stealth = !quick && !choke && player.isShiftKeyDown() && !finishable(player, hold.body) && stealthKillable(player, hold.body)
 				&& unaware(player, hold.body);
-			if (!player.isWithinEntityInteractionRange(hold.body, SLACK) || !finishable(player, hold.body) && !choke && !stealth) {
+			if (!player.isWithinEntityInteractionRange(hold.body, SLACK) || !finishable(player, hold.body) && !choke && !stealth && !quick) {
 				// (still on their feet, or not yet in reach: it counts from when they're down in front of you)
-				if (hold.rushed) {
-					// ((0.19.78) a double click that came to nothing: no hold left to count)
-					it.remove();
-					continue;
-				}
 				hold.start = now;
 				continue;
 			}
+			long held = now - hold.start;
 			if (choke) {
-				if (now - hold.start >= HOLD_TICKS) {
+				if (held >= COMMIT_TICKS) {
 					it.remove();
 					begin(level, player, hold.body, Kind.Q_CHOKE);
-				} else {
-					ServerPlayNetworking.send(player, new Charge(hold.body.getId(), (int) (now - hold.start), true));
 				}
 				continue;
 			}
 			if (stealth) {
-				// (Quick Work shortens it: the bars fill as fast, so they're drawn against the full hold)
-				int need = stealthHold(player);
-				long held = now - hold.start;
 				Kind kind = stealthKind(player);
-				if (held >= need && kind != null) {
+				if (held >= COMMIT_TICKS && kind != null) {
 					it.remove();
 					begin(level, player, hold.body, kind);
-					Playing playing = PLAYING.get(player.getUUID());
-					if (hold.rushed && playing != null && playing.body == hold.body) {
-						// (a double click's: it plays only while that click is held, as every one does)
-						playing.held = true;
-					}
-				} else {
-					ServerPlayNetworking.send(player, new Charge(hold.body.getId(), (int) Math.min(HOLD_TICKS, held * HOLD_TICKS / Math.max(1, need)), false));
 				}
 				continue;
 			}
@@ -1133,39 +1049,27 @@ public final class Finishers {
 			boolean bare = stack.isEmpty() && !suit && !fighter && !powered;
 			if (!suit && move(player, stack) == null) {
 				// (0.15.110) a torch or a loaf finishes nobody
-				if (hold.rushed) {
-					it.remove();
-					continue;
-				}
 				hold.start = now;
-				continue;
-			}
-			if (hold.rushed && bare && (com.jaymospowers.core.wounds.Malfunction.is(hold.body) || !atHead(player, hold.body))) {
-				// ((0.19.78) a double click in the wrong place: the reminder, and no hold left over)
-				it.remove();
-				player.sendOverlayMessage(Component.translatable(com.jaymospowers.core.wounds.Malfunction.is(hold.body)
-					? "message.jaymospowers.finisher.machine" : "message.jaymospowers.finisher.head", hold.body.getDisplayName()).withStyle(ChatFormatting.GRAY));
 				continue;
 			}
 			if (bare && com.jaymospowers.core.wounds.Malfunction.is(hold.body)) {
 				// (0.19.32) a machine has no neck to snap: only a weapon finishes it
-				if ((now - hold.start) % HEAD_HINT_EVERY == BAR_AFTER) {
+				if ((now - hold.start) % HEAD_HINT_EVERY == HINT_AFTER) {
 					player.sendOverlayMessage(Component.translatable("message.jaymospowers.finisher.machine", hold.body.getDisplayName()).withStyle(ChatFormatting.GRAY));
 				}
 				continue;
 			}
 			if (bare && !atHead(player, hold.body)) {
 				// (0.15.146) the neck snap is done kneeling at their head
-				if ((now - hold.start) % HEAD_HINT_EVERY == BAR_AFTER) {
+				if ((now - hold.start) % HEAD_HINT_EVERY == HINT_AFTER) {
 					player.sendOverlayMessage(Component.translatable("message.jaymospowers.finisher.head", hold.body.getDisplayName()).withStyle(ChatFormatting.GRAY));
 				}
 				continue;
 			}
-			long held = now - hold.start;
-			// ((0.19.78) a double click is the kill: questioning takes the full hold, and the turn to choose)
-			if (held >= HOLD_TICKS && hold.choosing < 0L && !hold.rushed && mayQuestion(player, hold.body)) {
+			// (a quick kill is the kill: no question put)
+			if (held >= COMMIT_TICKS && hold.choosing < 0L && !quick && mayQuestion(player, hold.body)) {
 				// (0.18.97) Andy: "holding right click for the execution now has you select either question or kill dragging
-				// either left or right": the hold's full; the client shows the choice and says which way you turned
+				// either left or right": the client shows the choice and says which way you turned
 				hold.choosing = now;
 				ServerPlayNetworking.send(player, new Choose(hold.body.getId()));
 				continue;
@@ -1178,18 +1082,10 @@ public final class Finishers {
 				}
 				continue;
 			}
-			if (held >= HOLD_TICKS) {
+			if (held >= COMMIT_TICKS) {
 				it.remove();
 				kill(level, player, hold.body);
-				Playing playing = PLAYING.get(player.getUUID());
-				if (hold.rushed && playing != null && playing.body == hold.body) {
-					// (0.19.78) the double click's: it plays only while that click is held
-					playing.held = true;
-				}
-				continue;
 			}
-			// (0.19.78) the three bars, from the first tick: the client draws them
-			ServerPlayNetworking.send(player, new Charge(hold.body.getId(), (int) held, false));
 		}
 	}
 
@@ -1366,9 +1262,9 @@ public final class Finishers {
 		}
 	}
 
-	/** How long {@code player} holds attack for a stealth kill (ticks): shorter with Quick Work. */
-	public static int stealthHold(Player player) {
-		return STEALTH_HOLD[Mth.clamp(perkRank(player, QUICK_WORK), 0, STEALTH_HOLD.length - 1)];
+	/** The share of a stealth kill's mark's chance to throw {@code player} off ({@link ExecutionLock}): less with Quick Work. */
+	public static float stealthHeave(Player player) {
+		return ExecutionLock.QUICK_WORK_HEAVE[Mth.clamp(perkRank(player, QUICK_WORK), 0, ExecutionLock.QUICK_WORK_HEAVE.length - 1)];
 	}
 
 	/**
@@ -1471,6 +1367,8 @@ public final class Finishers {
 		player.setAttached(FINISHING, new Finish(kind.ordinal(), level.getGameTime(), body.getId(), 0, false));
 		PLAYING.put(player.getUUID(), new Playing(player, body, Downed.isDowned(body)));
 		TARGETED.put(body.getUUID(), player.getUUID());
+		// both held in till the killing blow: moved off your spot, or thrown off by them, and they're spared
+		ExecutionLock.lock(player, body, kind.questioning() ? 0.0F : kind.stealth() ? stealthHeave(player) : 1.0F);
 		Prompts.begin(player, body, kind);
 		player.stopUsingItem();
 		player.setSprinting(false);
@@ -1529,11 +1427,14 @@ public final class Finishers {
 			// (0.15.114) a crippled one stays held till it's over; a downed one that gets up is spared
 			boolean present = body.isAlive() && !body.isRemoved() && body.level() == level && (!p.downed() || Downed.isDowned(body)) && !Carry.isCarried(body)
 				&& player.distanceTo(body) <= MAX_DISTANCE;
-			if (p.released && t < kind.kill() && !kind.questioning()) {
-				// (0.19.78) the double click let go before the kill: called off, they're spared
+			if (present && (t < kind.kill() || kind.questioning()) && ExecutionLock.broken(level, body)) {
+				// (Andy, 2026-12-02) moved off your spot, or thrown off: you hit the ground, and they're spared
 				it.remove();
 				end(player, body);
-				player.sendOverlayMessage(Component.translatable("message.jaymospowers.finisher.called_off", body.getDisplayName()).withStyle(ChatFormatting.GRAY));
+				if (kind.questioning()) {
+					questionEnded(player, body, true);
+				}
+				ExecutionLock.throwOff(level, player, body);
 				continue;
 			}
 			if (t < kind.kill() && !present) {
@@ -1875,6 +1776,7 @@ public final class Finishers {
 		Prompts.end(player);
 		root(player, false);
 		TARGETED.remove(body.getUUID());
+		ExecutionLock.release(body);
 		// (unrooting one that never was is nothing)
 		root(body, false);
 		if (SILENCED.remove(body.getUUID()) && body.isAlive()) {

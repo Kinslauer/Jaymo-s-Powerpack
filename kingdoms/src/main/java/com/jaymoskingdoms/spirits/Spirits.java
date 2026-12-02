@@ -308,7 +308,8 @@ public final class Spirits {
 				list.add(move);
 			}
 		}
-		for (Move move : of(state.kind()).moves()) {
+		// (the Grue-born's spirit is the Grue: the shared hands only, and its own once subjugated)
+		for (Move move : Grue.born(state) ? List.<Move>of() : of(state.kind()).moves()) {
 			if (move.level() <= state.level()) {
 				list.add(move);
 			}

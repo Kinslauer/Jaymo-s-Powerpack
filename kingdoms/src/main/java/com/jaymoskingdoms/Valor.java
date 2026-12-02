@@ -270,6 +270,11 @@ public final class Valor {
 			return wings >= 0 && wings < ValorWings.DESIGNS.length ? wings : Math.floorMod(Long.hashCode(woke) * 31 + soul, ValorWings.DESIGNS.length);
 		}
 
+		/** (Karma) The same Valor with another soul colour: infused with death, or free of it again. */
+		Data withSoul(int soul) {
+			return new Data(exp, origin, look, bent, soul, name, renamed, woke, day, feats, greatFoes, wings);
+		}
+
 		Data withWings(int wings) {
 			return new Data(exp, origin, look, bent, soul, name, renamed, woke, day, feats, greatFoes, wings);
 		}
@@ -1079,6 +1084,9 @@ public final class Valor {
 	 */
 	static void coatParticles(ServerLevel level, LivingEntity e, boolean armed, Data data, boolean kings) {
 		ParticleOptions dust = Fx.wisp(kings ? data.soulColor() : data.lookKind().color, 0.8F);
+		if (Karma.deathValor(e)) {
+			Karma.deathCoat(level, e);
+		}
 		float yaw = e.yBodyRot * Mth.DEG_TO_RAD;
 		double fx = -Mth.sin(yaw), fz = Mth.cos(yaw), sx = Mth.cos(yaw), sz = Mth.sin(yaw);
 		double y = e.getY() + e.getBbHeight() * 0.5;
@@ -1300,6 +1308,10 @@ public final class Valor {
 		}
 		if (by instanceof ServerPlayer sp) {
 			live(sp).lastCombat = sp.level().getGameTime();
+			if (Karma.deathValor(sp)) {
+				// (Karma) Valor infused with death: harder with the dead near, and it withers
+				amount = Karma.deathBlow(sp, target, amount);
+			}
 		}
 		// King's coating: the weaker struck die outright (No Mercy's rule: sneaking, fists and clubs only down)
 		return ValorKings.coatedBlow(target, source, by, amount);

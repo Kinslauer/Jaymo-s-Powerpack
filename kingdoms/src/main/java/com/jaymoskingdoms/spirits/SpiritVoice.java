@@ -73,6 +73,10 @@ public final class SpiritVoice {
 		if (Grue.taken(player)) {
 			return false;
 		}
+		// the Grue-born's spirit is the Grue itself: none of the five's words come out of it
+		if (Grue.born(Spirits.state(player))) {
+			return false;
+		}
 		if (kind == Spirits.QUIET) {
 			// (the Quiet One says nothing, but for the one word at the end and the dots of its sickness)
 			if ("bond".equals(event)) {

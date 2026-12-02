@@ -133,6 +133,10 @@ public final class Persuasion {
 			return;
 		}
 		TRIED.put(key(player, v, move), day);
+		if (move == Move.LIE) {
+			// a lie told to their face, believed or not (Karma)
+			Karma.malice(player, Karma.LIE, "lie");
+		}
 		boolean won = level.getRandom().nextFloat() < chance(player, v, move);
 		String say = "talk.jaymoskingdoms.round." + move.key() + (won ? ".won." : ".lost.") + level.getRandom().nextInt(3);
 		Speech.tell(level, v, player, Component.translatable(say), won ? Speech.GOLD : Speech.RED);
