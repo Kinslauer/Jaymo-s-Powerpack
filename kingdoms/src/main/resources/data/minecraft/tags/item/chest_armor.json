@@ -9,6 +9,22 @@
     "jaymoskingdoms:hanging_mantle",
     "jaymoskingdoms:northman_fur_coat",
     "jaymoskingdoms:northman_bone_jerkin",
+    {
+      "id": "jaymoskingdoms:lightning_robe_chest",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:netherite_lightning_robe_chest",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:fulgurite_robe_chest",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:stormweave_robe_chest",
+      "required": false
+    },
     "jaymoskingdoms:glassmere_journeyman_robe",
     "jaymoskingdoms:glassmere_adept_robe",
     "jaymoskingdoms:glassmere_master_robe",

@@ -2,6 +2,18 @@
   "replace": false,
   "values": [
     "jaymoskingdoms:captains_tusk",
-    "jaymoskingdoms:journal"
+    "jaymoskingdoms:journal",
+    {
+      "id": "jaymoskingdoms:static_lodestone",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:storm_orb",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:caged_ball_lightning",
+      "required": false
+    }
   ]
 }

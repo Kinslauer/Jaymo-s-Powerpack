@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "jaymoskingdoms:chain_lightning",
+    "jaymoskingdoms:lightning_nova",
+    "jaymoskingdoms:lightning_strike",
+    "jaymoskingdoms:thunderstorm",
+    "jaymoskingdoms:storm_elemental"
+  ]
+}
