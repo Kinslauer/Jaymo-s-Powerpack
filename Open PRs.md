@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-02 16:09
+updated: 2026-12-02 16:25
 ---
 # Open PRs
 
-5 open, as of 2026-12-02 16:09. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+4 open, as of 2026-12-02 16:25. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#2593](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2593) mythos-k1: Bronze panoplies (crested bronze light + heavy bronze)
@@ -21,12 +21,7 @@ Andy merges only on "merge", one at a time.
 - **Checks:** ✅ 5 passed
 - **Agent:** [[mythos-p2]]
 
-## [#2614](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2614) Arsenal stances on the arrow keys; relic arts only in Close; Sunfang's spinning throw
+## [#2616](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2616) Stylish combat 5: Darktide's cuts and arms
 - **Branch:** `claude/project-thread-06dzj5` · **Updated:** 2026-12-02 (today)
-- **Checks:** ⏳ 2 of 4 running
-- **Agent:** no agent note
-
-## [#2615](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2615) Fix Living Horizons' world light shader and stop failed post effects retrying every frame
-- **Branch:** `claude/project-thread-ogsm92` · **Updated:** 2026-12-02 (today)
-- **Checks:** ⏳ 4 of 4 running
+- **Checks:** ✅ 5 passed
 - **Agent:** no agent note
