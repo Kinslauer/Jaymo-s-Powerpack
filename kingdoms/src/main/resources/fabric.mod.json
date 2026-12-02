@@ -57,6 +57,7 @@
 		"jaymoskingdoms.fts.mixins.json",
 		"jaymoskingdoms.provenance.mixins.json",
 		"jaymoskingdoms.eyes.mixins.json",
+		"jaymoskingdoms.moogspaths.mixins.json",
 		{ "config": "jaymoskingdoms.spellengine.client.mixins.json", "environment": "client" },
 		{ "config": "jaymoskingdoms.combat.client.mixins.json", "environment": "client" },
 		{ "config": "jaymoskingdoms.mca.client.mixins.json", "environment": "client" },

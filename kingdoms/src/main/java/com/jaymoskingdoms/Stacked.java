@@ -2,8 +2,11 @@ package com.jaymoskingdoms;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.WeakHashMap;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
@@ -245,6 +248,19 @@ public final class Stacked {
 		}
 		return new Ground(level.getChunkSource().getGenerator(), level.getChunkSource().randomState(), level, 0,
 			level.getChunkSource().getGeneratorState());
+	}
+
+	/** {@link #overworldBand}'s answers, by level (weakly held, so a world left behind lets its level go). */
+	private static final Map<ServerLevel, Optional<Ground>> BANDS = Collections.synchronizedMap(new WeakHashMap<>());
+
+	/**
+	 * The Overworld band's ground when {@code level} is a stacked Overworld, else null (an ordinary world, or any other
+	 * level). Kept per level: other mods' worldgen code (Moog's Paths, mixin/moogspaths) asks for it many times a chunk,
+	 * from worker threads too.
+	 */
+	public static @Nullable Ground overworldBand(ServerLevel level) {
+		return BANDS.computeIfAbsent(level, l -> l.dimension() == Level.OVERWORLD && band(l.getServer(), Level.OVERWORLD) != null
+			? Optional.of(overworldGround(l)) : Optional.empty()).orElse(null);
 	}
 
 	/**
