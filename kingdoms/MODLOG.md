@@ -20710,3 +20710,8 @@ The three Z Fighter sagas are tales now (`zf_ashes`, `zf_sky`, `zf_crown`), with
 
 - Two new loading-screen hints (389, 390): F + click shoves or charges a bash, F + right click kicks, and a yellow glint on a fighter means a kick is coming.
 - Built; not played.
+
+## 0.15.99 (2026-12-02): Crown stand shard break particles (#2633)
+
+- The crown stand's shard overlays had no particle texture ("Missing texture references ... particle" at every load): they now use the crown shard (`tools/gen_hero_addons.py`).
+- Not played.

@@ -3357,3 +3357,8 @@ Not tested in game.
 - Jaymo's Powers hands its own get-ups over to this: a downed mob or NPC coming round (or a player revived), and anyone tripped or swept.
 - `ragdoll/GetUp` (synced `getting_up` attachment, the hold, `start(body, faceUp, headYaw)` for Powers by reflection), client `ragdoll/RisePose` (body about the hips, limbs, first-person eye); hooks in MobRagdolls.getUp, LivingRagdolls (limp player let up), LimpController.finish (starts at once on the player's own client), LimpMobAiMixin, LimpInputMixin, MinecraftLimpMixin, MinecraftUseMixin, LivingEntityRendererMixin, RagdollAvatarRendererMixin, GeoLimpMobMixin, RagdollModelMixin, RagdollHeadCamMixin.
 - Built; not played. Pose keys were checked numerically for a player-sized body (hands and feet on the ground, not in it); bodies built very differently from a person may sink or float a little mid-rise.
+
+## 0.7.53 (2026-12-02): Soap comes out as separate bars (#2633)
+
+- A bar of soap wears down, so it never stacks: boiling tallow and lye made one over-full stack of two, and the cooking-pot recipe asked for two in one slot ("stack size of 2 was larger than maximum: 1", JEI couldn't show it). The boil now hands over two separate bars (`tanning/Soapmaking`); the cooking pot in the grid makes one bar.
+- Built; not played.
