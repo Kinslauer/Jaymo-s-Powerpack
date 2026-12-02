@@ -345,6 +345,7 @@ public final class ComboClashCompat {
 			SWINGS.put(player.getUUID(), swing);
 			// (committed: no guard from here to its blow)
 			com.jaymospowers.combat.Tempo.lockGuard(player, Math.max(1, m1Impact.getInt(state)) + 1, true);
+			com.jaymospowers.power.darktide.DarktidePower.stir(player);
 			if (lunge) {
 				com.jaymospowers.combat.AttackTells.tellYellow(player.level(), player, Math.max(1, m1Impact.getInt(state)));
 				// (the dash gives way to the dash attack's carry: combat.DashAttack)
