@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-02 11:46). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-02 12:13). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -12,8 +12,8 @@ kanban-plugin: board
 - [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
 - [ ] [[Inbox/rpg-classes-models|rpg-classes-models]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/mythos-k1|mythos-k1]] · for 💻 Odysseus · #2593 · open
-- [ ] [[Inbox/mythos-k7|mythos-k7]] · for 💻 Odysseus · #2594 · open
 - [ ] [[Inbox/mythos-p2|mythos-p2]] · for 💻 Odysseus · #2598 · open
+- [ ] [[Inbox/mythos-k7|mythos-k7]] · for 💻 Odysseus · #2594 · open
 
 
 ## Being built
