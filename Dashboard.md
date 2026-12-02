@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-02 21:43). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-02 21:49). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -33,6 +33,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2622 downed grave-gnawers lie flat (Powers, Kitchen, 2026-12-02)
 - [ ] #2619 Z Fighter quests wave 1 - the shared scene tools (Powers, Kingdoms, 2026-12-02)
 - [ ] #2617 Box crossbow - a repeating crossbow with a box of bolts (Bronze and Sellswords p2) (Powers, 2026-12-02)
 - [ ] #2616 stylish combat 5 - Darktide's cuts and arms (Powers, 2026-12-02)
@@ -92,8 +93,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2554 Living Horizons (waves, haze, wildlife) and Tempestra lightning (Powers, 2026-12-02)
 - [ ] #2552 Roads out of towns generate again in One Dimension worlds (Kingdoms, 2026-12-02)
 - [ ] #2550 Mid-air catch and slam, cut bursts, blunt x-rays, a guard that follows your eyes (Powers, Kitchen, 2026-12-02)
-- [ ] #2535 Villagers' blood moves (Powers, Kingdoms, 2026-12-02)
-- …and 953 older ones.
+- …and 954 older ones.
 
 ## Health
 
