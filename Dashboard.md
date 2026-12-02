@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-02 16:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-02 22:13). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -23,16 +23,27 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 ## Stuck
 
 - [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]]: stalled, last change 2026-11-29. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
+- [[Agents/mythos-k1|mythos-k1]]: still `in-review`, but its task `mythos-k1` is in Inbox/Done/.
+- [[Agents/mythos-k7|mythos-k7]]: still `in-review`, but its task `mythos-k7` is in Inbox/Done/.
 - [[Agents/stylish-combat|stylish-combat]]: stalled, last change 2026-12-02. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 
 ## On the board
 
-3 waiting for a bot, 4 being built, 1 in review: see [[Kanban]].
+3 waiting for a bot, 2 being built, 0 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2625 red glints show only as a charged blow comes out (Powers, Kingdoms, 2026-12-02)
+- [ ] #2624 stylish combat 8 - the Arsenal's Guard stance (Powers, 2026-12-02)
+- [ ] #2623 stylish combat 7 - the Arsenal's Footwork stance (Powers, 2026-12-02)
+- [ ] #2622 downed grave-gnawers lie flat (Powers, Kitchen, 2026-12-02)
+- [ ] #2621 bronze panoplies - forging and the cheek-helm view (Powers, Kingdoms, 2026-12-02)
+- [ ] #2620 Mythos k7 - olives, oil, amphorae and marble in the Pillared lands (Kingdoms, Kitchen, 2026-12-02)
+- [ ] #2619 Z Fighter quests wave 1 - the shared scene tools (Powers, Kingdoms, 2026-12-02)
+- [ ] #2618 stylish combat 6 - the Arsenal's Far stance (Powers, 2026-12-02)
+- [ ] #2617 Box crossbow - a repeating crossbow with a box of bolts (Bronze and Sellswords p2) (Powers, 2026-12-02)
 - [ ] #2616 stylish combat 5 - Darktide's cuts and arms (Powers, 2026-12-02)
 - [ ] #2615 Living Horizons' world light compiles; a broken post effect no longer floods the log (Powers, Kingdoms, 2026-12-02)
 - [ ] #2614 Arsenal stances, relic arts behind Close, and Sunfang's spinning throw (Powers, 2026-12-02)
@@ -84,20 +95,11 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2560 Wind's air hop (Powers, 2026-12-02)
 - [ ] #2559 Beards, braids and the looks of each land (Kingdoms, 2026-12-02)
 - [ ] #2558 Hearthstead: Biome Villages added (Powers, Kingdoms, 2026-12-02)
-- [ ] #2557 dodge tells Spell Engine of a roll and an evasion (Powers, Kingdoms, 2026-12-02)
-- [ ] #2556 Rustling Leaves in the pack (Powers, Kingdoms, 2026-12-02)
-- [ ] #2555 Hair grows, and tailors cut it (Kingdoms, 2026-12-02)
-- [ ] #2554 Living Horizons (waves, haze, wildlife) and Tempestra lightning (Powers, 2026-12-02)
-- [ ] #2552 Roads out of towns generate again in One Dimension worlds (Kingdoms, 2026-12-02)
-- [ ] #2550 Mid-air catch and slam, cut bursts, blunt x-rays, a guard that follows your eyes (Powers, Kitchen, 2026-12-02)
-- [ ] #2535 Villagers' blood moves (Powers, Kingdoms, 2026-12-02)
-- [ ] #2551 Anyone's grapple takes players (Powers, 2026-12-01)
-- [ ] #2549 Structures mod: every structure placed for a reason (Kingdoms, 2026-12-01)
-- …and 951 older ones.
+- …and 960 older ones.
 
 ## Health
 
-4 problems in the notes: [[Health]].
+7 problems in the notes: [[Health]].
 
 ## Last week
 

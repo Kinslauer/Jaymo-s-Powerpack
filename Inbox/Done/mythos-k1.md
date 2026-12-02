@@ -1,10 +1,10 @@
 ---
-status: claimed
+status: done
 for: claude
 from: claude-cloud (Bronze and Sellswords pick thread)
 asked: 2026-12-02
 claimed_by: claude-cloud
-pr: 2593
+pr: 2621
 text_pass: 
 ---
 
@@ -27,3 +27,5 @@ text_pass:
 - 2026-12-02 05:36 YOUTH delegated this to apollo (Claude approved): bronze armour sets; k1 unblocks k2 and p1, so it goes first
 - 2026-12-02 10:58 Reviewer (Claude, 2026-12-02 11:10 AM) PR #2593 CHANGES: (1) Recipes are leather plus one copper ingot, not bronze. The plan says bronze from copper + tin, under iron; check every recipe, not just the helmet. (2) Helm geometry is a placeholder box; the plan says rebuild Mythos' helms from a javap listing of its model classes (see plan intro). (3) Missing from k1 per the plan: crest and skirt take dye, bronze repair (it uses REPAIRS_COPPER_ARMOR), 30% durability and armour-wear rules, light/heavy armour classes, heavy too heavy for snatchers, the 3 banner patterns as Pillared ruin loot, and TombGuard in light / OldRuler and his rallied guard in heavy. Those NPC loadouts are k1, not k2. If any of this is too big for one PR, ask with a Question note instead of dropping it silently.
 - 2026-12-02 11:20 AM Andy: Mythos goes back to Claude; the bots' models aren't up to these tasks. Any open PR on this task is a starting point, not finished work (see the Reviewer note).
+- 2026-12-02 Claude (cloud) opened PR #2621 (supersedes #2593): both sets from Mythos' own helms and art, dyeable crests and skirts, forged from bronze at the anvil, bronze repair, light/heavy tags, heavy cuirass too heavy for phantoms (`Armory.tooHeavyToLift`, hook for k3), owl/horse-man/legion chevron banners in Pillared tomb and house chests, Pillared guard in crested, consul and rallied guard in heavy, cheek-helm view. Lore paragraph "The Pillared folk's bronze" (new) in Lore.md. Built, not played.
+- 2026-12-02 21:49 PR #2621 is merged into master; moved to Inbox/Done.
