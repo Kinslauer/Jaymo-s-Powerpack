@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-02 21:43). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-02 21:48). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -21,8 +21,8 @@ kanban-plugin: board
 
 ## In review
 
-- [ ] [[Inbox/mythos-k7|mythos-k7]] · 💻 Odysseus · #2620 · in-review
 - [ ] [[Inbox/mythos-k1|mythos-k1]] · ☁️ Cloud · #2621 · in-review
+- [ ] [[Inbox/mythos-k7|mythos-k7]] · 💻 Odysseus · #2620 · in-review
 
 
 ## Needs Andy
@@ -47,7 +47,6 @@ kanban-plugin: board
 ## Done
 
 **Complete**
-- [x] [[Inbox/Done/mythos-p2|mythos-p2]]
 - [x] [[Inbox/Done/zfighter-heritage-beams-into-combos|zfighter-heritage-beams-into-combos]]
 - [x] [[Inbox/Done/zfighter-gaps-9-afterlife-tourneys|zfighter-gaps-9-afterlife-tourneys]]
 - [x] [[Inbox/Done/zfighter-gaps-8-raids|zfighter-gaps-8-raids]]
@@ -55,6 +54,7 @@ kanban-plugin: board
 - [x] [[Inbox/Done/zfighter-gaps-6-items-wishes|zfighter-gaps-6-items-wishes]]
 - [x] [[Inbox/Done/zfighter-gaps-5-training|zfighter-gaps-5-training]]
 - [x] [[Inbox/Done/zfighter-gaps-4-forms|zfighter-gaps-4-forms]]
+- [x] [[Inbox/Done/zfighter-gaps-3-techniques|zfighter-gaps-3-techniques]]
 
 
 %% kanban:settings
