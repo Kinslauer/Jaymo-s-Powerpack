@@ -82,6 +82,12 @@ public final class LockOnClient {
 	static final int ARM = 4;
 	/** The bracket's half size on a region smaller than the torso. */
 	static final int MARKER_SMALL = 6;
+	/**
+	 * Andy (2026-12-02): "The limb target crosshair should fade 2s after selecting a target, this way it isnt visible the
+	 * whole time getting in the way of cut fx and information from the enemy movements". The bracket and the region's name
+	 * stay this long (ms) after a target or a region is picked, then fade out over FADE_MS; a new pick shows them again.
+	 */
+	static final long SHOWN_MS = 2000L, FADE_MS = 400L;
 	/** He's turning the camera himself when it moved more than this many degrees in a tick that the ease didn't make. */
 	static final float FREE_LOOK_DEGREES = 1.5F;
 	/** After he turns it himself, the camera stays his for this many ticks before easing back onto the target. */
@@ -117,6 +123,10 @@ public final class LockOnClient {
 	private static int freeLook;
 	/** The lock this side last made itself: one made another way (Kingdoms' Battle Stance) starts on the torso, as the server has it. */
 	private static int lastLocked = -1;
+	/** The target and region the bracket was last shown for, and when (ms) that pick was made. */
+	private static int shownFor = -1;
+	private static Region shownRegion;
+	private static long shownAt;
 
 	private LockOnClient() {
 	}
@@ -383,7 +393,7 @@ public final class LockOnClient {
 		eased = true;
 	}
 
-	/** A bracket round the target, in his ki colour, breathing a little. */
+	/** A bracket round the target, in his ki colour, breathing a little; gone a moment after the pick (SHOWN_MS). */
 	private static void marker(GuiGraphicsExtractor graphics, DeltaTracker delta) {
 		Minecraft minecraft = Minecraft.getInstance();
 		LivingEntity target = target(minecraft);
@@ -421,8 +431,22 @@ public final class LockOnClient {
 			}
 			return;
 		}
+		// a new target or region shows the bracket; it fades a moment later (SHOWN_MS)
+		long now = net.minecraft.util.Util.getMillis();
+		if (target.getId() != shownFor || picked != shownRegion) {
+			shownFor = target.getId();
+			shownRegion = picked;
+			shownAt = now;
+		}
+		long age = now - shownAt;
+		float shown = age <= SHOWN_MS ? 1.0F : 1.0F - Math.min(1.0F, (age - SHOWN_MS) / (float) FADE_MS);
+		int alpha = Math.round(255 * shown);
+		if (alpha < 8) {
+			return;
+		}
 		Integer form = player.getAttached(ZFighterPower.FORM);
-		int color = Powers.has(player, ZFighterPower.INSTANCE) ? 0xFF000000 | ZFighterKiGlow.color(player, form == null ? 0 : form) : COLOR;
+		int color = Powers.has(player, ZFighterPower.INSTANCE) ? ZFighterKiGlow.color(player, form == null ? 0 : form) : COLOR;
+		color = alpha << 24 | color & 0xFFFFFF;
 		int s = (picked == Region.TORSO ? MARKER : MARKER_SMALL) + Math.round(1.5F * Mth.sin((player.tickCount + partial) * 0.3F));
 		for (int sideX = -1; sideX <= 1; sideX += 2) {
 			for (int sideY = -1; sideY <= 1; sideY += 2) {
