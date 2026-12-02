@@ -927,6 +927,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		Suppers.register();
 		TaleRumours.register();
 		TaleWorries.register();
+		TaleBooks.register();
 		Glimpses.register();
 		// 0.7.61: villagers react to your deeds (fires put out, lives saved, captives brought home)
 		Deeds.register();

@@ -334,6 +334,11 @@ public final class Tales {
 				ItemStack book = bookFor("ruin", null, context.getRandom());
 				if (!book.isEmpty()) {
 					drops.add(book);
+					// (its writer's bones by the chest, its last line on the wall: TaleBooks)
+					net.minecraft.world.phys.Vec3 origin = context.getOptional(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN);
+					if (origin != null && context.getLevel() == Factions.level(context.getLevel().getServer())) {
+						TaleBooks.staged(context.getLevel(), BlockPos.containing(origin), book);
+					}
 				}
 			}
 		});
@@ -1150,14 +1155,23 @@ public final class Tales {
 		if (tale == null || !(player.level() instanceof ServerLevel level) || level != Factions.level(level.getServer()) || !fits(player, tale)) {
 			return;
 		}
-		start(level, player, tale, null, factionAt(level, player.blockPosition()), player.blockPosition(), null);
+		Run run = start(level, player, tale, null, factionAt(level, player.blockPosition()), player.blockPosition(), null);
+		// (where it points, for a look that way once its last page is read: TaleBooks)
+		for (String at : Tale.object(tale.json, "places").keySet()) {
+			BlockPos pos = place(level, run, tale, at);
+			if (pos != null) {
+				TaleBooks.pointed(player, pos);
+			}
+			break;
+		}
 	}
 
 	private static void died(LivingEntity entity, DamageSource source) {
 		if (!(entity.level() instanceof ServerLevel level)) {
 			return;
 		}
-		if (source.getEntity() instanceof ServerPlayer && !(entity instanceof ServerPlayer)) {
+		if (source.getEntity() instanceof ServerPlayer && !(entity instanceof ServerPlayer) && !entity.entityTags().contains(TaleBooks.ROLLED)) {
+			// (one looked over for a book already carries it, if it has one: TaleBooks)
 			ItemStack book = bookFor("", entity, level.getRandom());
 			if (!book.isEmpty()) {
 				entity.spawnAtLocation(level, book);
