@@ -98,7 +98,10 @@ public final class PlaceIntros {
 	}
 
 	/** A place waiting for its film. */
-	private record Pending(String kind, BoundingBox box, long since, boolean replay) {
+	private record Pending(String kind, BoundingBox box, long since, boolean replay, String name) {
+		Pending(String kind, BoundingBox box, long since, boolean replay) {
+			this(kind, box, since, replay, "");
+		}
 	}
 
 	/** A film offered or playing. */
@@ -166,6 +169,20 @@ public final class PlaceIntros {
 		PENDING.put(player.getUUID(), new Pending(kind, start.getBoundingBox(), player.level().getGameTime(), false));
 	}
 
+	/**
+	 * A tale's key place reached for the first time (Andy's beat sheet, arrival shots): {@code player} gets its film,
+	 * named {@code name}, as for a new kind of place; {@code kind} keys it, so each is filmed once.
+	 */
+	public static void arrival(ServerPlayer player, String kind, String name, BoundingBox box) {
+		if (player.getAttachedOrElse(SEEN, List.of()).contains(kind)) {
+			return;
+		}
+		Pending was = PENDING.get(player.getUUID());
+		if (was == null || !was.kind.equals(kind)) {
+			PENDING.put(player.getUUID(), new Pending(kind, box, player.level().getGameTime(), false, name));
+		}
+	}
+
 	/** "village_plains" as "Village Plains" (the journal's way of naming a place). */
 	public static String pretty(String path) {
 		StringBuilder out = new StringBuilder();
@@ -222,7 +239,7 @@ public final class PlaceIntros {
 		long now = player.level().getGameTime();
 		BoundingBox box = place.box;
 		String path = place.kind.substring(place.kind.indexOf(':') + 1);
-		ServerPlayNetworking.send(player, new Play(place.kind, pretty(path), new BlockPos(box.minX(), box.minY(), box.minZ()),
+		ServerPlayNetworking.send(player, new Play(place.kind, place.name.isEmpty() ? pretty(path) : place.name, new BlockPos(box.minX(), box.minY(), box.minZ()),
 			new BlockPos(box.maxX(), box.maxY(), box.maxZ())));
 		WATCHING.put(player.getUUID(), new Watch(place, player.position(), now + ANSWER_TICKS));
 		NEXT_OFFER.put(player.getUUID(), now + OFFER_GAP);

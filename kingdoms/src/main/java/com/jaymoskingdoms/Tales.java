@@ -1458,6 +1458,33 @@ public final class Tales {
 		}
 	}
 
+	/**
+	 * Andy's beat sheet, arrival shots: the first time {@code player} comes within {@link #ARRIVAL_RANGE} of a tale's key
+	 * place (out in the wild, by the road, a ruin, a camp, another town; not their own town, a tavern or a home) a short
+	 * establishing film of it plays ({@link com.jaymoskingdoms.films.PlaceIntros#arrival}), named as the tale names it.
+	 */
+	private static void arrival(ServerLevel level, ServerPlayer player, Run run, Tale tale, JsonObject step, String kind) {
+		String key = placeKey(player, run, tale, step, kind);
+		JsonObject p = key == null ? null : tale.place(key);
+		if (p == null || !p.has("at") || !p.get("at").isJsonPrimitive() || !ARRIVAL_AT.contains(Tale.string(p, "at", ""))) {
+			return;
+		}
+		BlockPos at = place(level, run, tale, key);
+		if (flat(player, at) > ARRIVAL_RANGE) {
+			return;
+		}
+		String name = Tale.string(p, "name", key);
+		name = name.isEmpty() ? key : Character.toUpperCase(name.charAt(0)) + name.substring(1);
+		com.jaymoskingdoms.films.PlaceIntros.arrival(player, "tale:" + tale.id + "/" + key, name,
+			new net.minecraft.world.level.levelgen.structure.BoundingBox(at.getX() - ARRIVAL_BOX, at.getY() - 3, at.getZ() - ARRIVAL_BOX,
+				at.getX() + ARRIVAL_BOX, at.getY() + 8, at.getZ() + ARRIVAL_BOX));
+	}
+
+	/** Arrival shots: how near counts as arriving, how big the place is taken to be (half-width), and which kinds of tale place get one. */
+	static final double ARRIVAL_RANGE = 22.0;
+	static final int ARRIVAL_BOX = 10;
+	static final Set<String> ARRIVAL_AT = Set.of("near", "wild", "road", "ruin", "camp", "other_town");
+
 	/** The place a step happens at: the place it names, or where the one it's about waits. */
 	private static @Nullable String placeKey(ServerPlayer player, Run run, Tale tale, JsonObject step, String kind) {
 		Predicate<String> facts = facts(player, run);
@@ -2194,6 +2221,9 @@ public final class Tales {
 			return;
 		}
 		boolean now = TaleWays.now(player, run, step);
+		if (run.taken) {
+			arrival(level, player, run, tale, step, kind);
+		}
 		switch (kind) {
 			case "go" -> {
 				BlockPos at = place(level, run, tale, Tale.pickString(step, "to", facts(player, run), ""));
