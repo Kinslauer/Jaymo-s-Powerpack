@@ -6,9 +6,9 @@
     "S": "minecraft:stick"
   },
   "pattern": [
-    "FF",
-    "FS",
-    " S"
+    "FFF",
+    "FS ",
+    " S "
   ],
   "result": {
     "id": "jaymoskingdoms:flint_raiding_axe"

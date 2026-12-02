@@ -6,8 +6,8 @@
     "L": "minecraft:leather"
   },
   "pattern": [
-    "M M",
-    "L L"
+    "L L",
+    "MLM"
   ],
   "result": {
     "id": "jaymoskingdoms:northman_bone_boots"

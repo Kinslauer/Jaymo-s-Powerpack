@@ -6,9 +6,9 @@
     "S": "minecraft:stick"
   },
   "pattern": [
-    "CC",
-    "CS",
-    " S"
+    "CCC",
+    "CS ",
+    " S "
   ],
   "result": {
     "id": "jaymoskingdoms:stone_raiding_axe"
