@@ -1041,12 +1041,46 @@ public final class Tales {
 	 * nothing is written down until the player goes and looks. True if one was told.
 	 */
 	static boolean rumour(ServerLevel level, Entity teller, ServerPlayer player) {
+		if (denies(level, teller, player)) {
+			return true;
+		}
 		Component said = rumourHeard(level, teller, player);
 		if (said != null) {
 			Speech.tell(level, teller, player, said, Speech.GOLD);
+			// (others at the table chime in, or hush them: TaleRumours)
+			TaleRumours.table(level, teller, player);
 		}
 		return said != null;
 	}
+
+	/** What's kept on a rumour's run: who told it, the day, that it was told in their cups (at night, or drinking together) and since denied. */
+	static final String TELLER = "~teller", TOLD_DAY = "~told_day", CUPS = "~cups", DENIED = "~denied";
+
+	/**
+	 * Andy's beat sheet (2026-12-02): "the teller, if asked again sober, denies having said it". {@code teller} told
+	 * {@code player} a tale's rumour in their cups, on an earlier day: asked again by day, they never said any such thing.
+	 */
+	private static boolean denies(ServerLevel level, Entity teller, ServerPlayer player) {
+		State s = stateOrNull(player);
+		long time = level.getOverworldClockTime() % 24000L;
+		if (s == null || time >= NIGHT_FROM) {
+			return false;
+		}
+		String id = teller.getUUID().toString();
+		long today = day(level);
+		for (Run run : s.runs) {
+			if (id.equals(run.vars.get(TELLER)) && run.vars.containsKey(CUPS) && !run.vars.containsKey(DENIED)
+				&& parse(run.vars.get(TOLD_DAY), (int)today) < today) {
+				run.vars.put(DENIED, "1");
+				Speech.tell(level, teller, player, Component.translatable("tale.jaymoskingdoms.rumour.deny." + level.getRandom().nextInt(4)), Speech.WHITE);
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Night, when what's said over the cups is said (time of day, ticks). */
+	static final long NIGHT_FROM = 13000L;
 
 	/** ({@link Carousing}) The same, for a rumour remembered the morning after: what was said, or null if it wasn't a tale's. */
 	static @Nullable Component rumourHeard(ServerLevel level, Entity teller, ServerPlayer player) {
@@ -1058,6 +1092,11 @@ public final class Tales {
 			return null;
 		}
 		Run run = start(level, player, tale, teller instanceof LivingEntity l ? l : null, factionAt(level, teller.blockPosition()), teller.blockPosition(), null);
+		run.vars.put(TELLER, teller.getUUID().toString());
+		run.vars.put(TOLD_DAY, Long.toString(day(level)));
+		if (level.getOverworldClockTime() % 24000L >= NIGHT_FROM || KitchenCompat.drunk(player, 1)) {
+			run.vars.put(CUPS, "1");
+		}
 		MutableComponent said = words(player, run, tale.start(), "rumour");
 		return said == null ? Component.empty() : said;
 	}

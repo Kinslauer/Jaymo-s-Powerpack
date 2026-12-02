@@ -107,6 +107,9 @@ public final class PrivateWords {
 	static final int COMPANION_WAIT = 20 * 40;
 	/** A spot near a guard is worth this many people about it; one past the last house (a lure's) is worth this many fewer. */
 	static final int GUARD_WEIGHT = 5, OUTSIDE_BONUS = 6;
+	/** The poster of a notice you took comes from this far (blocks), and looks for you this long (ticks). */
+	static final double POSTED_RANGE = 96.0;
+	static final int POSTED_TICKS = 20 * 180;
 	/** The chance a parent sends their child to fetch you, how near the child must be to them, and how near you come before the child's done (blocks). */
 	static final float MESSENGER_CHANCE = 0.5F;
 	static final double MESSENGER_RANGE = 24.0, FETCHED_NEAR = 6.0;
@@ -144,6 +147,8 @@ public final class PrivateWords {
 		WITNESS,
 		/** The asker of a tale that ended well, to take them home to supper ({@link Suppers}). */
 		SUPPER,
+		/** Whoever pinned up a tale's notice, come to find the one who took it down ({@link TownNotices}). */
+		POSTED,
 		/** Something personal a passer-by came over about, said away from the others ({@link Approaches}); it goes on in {@code then}. */
 		ERRAND
 	}
@@ -215,6 +220,9 @@ public final class PrivateWords {
 		}
 		Word w = new Word(player.getUUID(), mob, why, level.getGameTime());
 		w.then = then;
+		if (why == Why.POSTED) {
+			w.until = level.getGameTime() + POSTED_TICKS;
+		}
 		ACTIVE.put(player.getUUID(), w);
 		return true;
 	}
@@ -421,7 +429,7 @@ public final class PrivateWords {
 		double d = mob.distanceTo(player);
 		switch (w.stage) {
 			case SEEK -> {
-				if (now > w.until || d > SEEK_RANGE * 1.5 || mob.isSleeping() || Approaches.fighting(player)) {
+				if (now > w.until || d > (w.why == Why.POSTED ? POSTED_RANGE : SEEK_RANGE * 1.5) || mob.isSleeping() || Approaches.fighting(player)) {
 					return false;
 				}
 				if (fetching(level, w, mob, player, now)) {

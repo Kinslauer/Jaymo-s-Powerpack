@@ -56,17 +56,71 @@ final class TaleRumours {
 
 	private static final List<Telling> TELLING = new ArrayList<>();
 
+	/** A line someone says a moment from now (a table chiming in on a rumour), and who gets up and goes after it, if anyone. */
+	private record Later(net.minecraft.world.entity.LivingEntity speaker, Component line, long at, net.minecraft.world.entity.@Nullable LivingEntity leaves) {
+	}
+
+	private static final List<Later> LATER = new ArrayList<>();
+	/** Rumours at a table: how near the others sit (blocks), the chance one of them hushes the teller rather than chiming in, and
+	 * the chance then that the one it's about is in the room. */
+	static final double TABLE_NEAR = 5.0, ROOM_NEAR = 9.0;
+	static final float HUSH_CHANCE = 0.4F, ABOUT_HERE_CHANCE = 0.35F;
+
 	private TaleRumours() {
 	}
 
 	static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(TaleRumours::tick);
-		ServerLifecycleEvents.SERVER_STOPPED.register(server -> TELLING.clear());
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			TELLING.clear();
+			LATER.clear();
+		});
 	}
 
 	/** Whether {@code player} overheard the trouble of tale {@code taleId} before it was put to them. */
 	static boolean heard(ServerPlayer player, String taleId) {
 		return player.getAttachedOrElse(HEARD, List.of()).contains(taleId);
+	}
+
+	/**
+	 * Andy's beat sheet (2026-12-02, rumours): "told at a tavern table with others round it who chime in or hush the teller.
+	 * Sometimes the person it's about is sitting in the room." {@code teller} has just told {@code player} a tale's rumour:
+	 * one of those sitting by chimes in, or hushes them (and now and then, nodding at someone across the room, who gets up and
+	 * goes).
+	 */
+	static void table(ServerLevel level, net.minecraft.world.entity.Entity teller, ServerPlayer player) {
+		var random = level.getRandom();
+		Villager by = null;
+		for (Villager v : level.getEntitiesOfClass(Villager.class, teller.getBoundingBox().inflate(TABLE_NEAR))) {
+			if (v != teller && !v.isBaby() && v.isAlive() && !v.isSleeping()) {
+				by = v;
+				break;
+			}
+		}
+		if (by == null) {
+			return;
+		}
+		long now = level.getGameTime();
+		if (random.nextFloat() >= HUSH_CHANCE) {
+			LATER.add(new Later(by, Component.translatable("tale.jaymoskingdoms.rumour.chime." + random.nextInt(5)), now + GAP, null));
+			return;
+		}
+		Villager about = null;
+		if (random.nextFloat() < ABOUT_HERE_CHANCE) {
+			for (Villager v : level.getEntitiesOfClass(Villager.class, teller.getBoundingBox().inflate(ROOM_NEAR))) {
+				if (v != teller && v != by && !v.isBaby() && v.isAlive() && Approaches.free(v) && v.distanceTo(teller) > TABLE_NEAR - 1.0) {
+					about = v;
+					break;
+				}
+			}
+		}
+		if (about == null) {
+			LATER.add(new Later(by, Component.translatable("tale.jaymoskingdoms.rumour.hush." + random.nextInt(4)), now + GAP, null));
+		} else {
+			by.getLookControl().setLookAt(about, 30.0F, 30.0F);
+			LATER.add(new Later(by, Component.translatable("tale.jaymoskingdoms.rumour.hush_here." + random.nextInt(3), about.getName()), now + GAP, null));
+			LATER.add(new Later(about, Component.translatable("tale.jaymoskingdoms.rumour.leaves." + random.nextInt(3)), now + GAP * 2, about));
+		}
 	}
 
 	/** {@code mob} is telling someone about their trouble just now. */
@@ -95,6 +149,24 @@ final class TaleRumours {
 				Speech.say(level, speaker, t.lines[t.line], Speech.WHITE, CARRIES);
 				t.line++;
 				t.next = now + GAP;
+			}
+		}
+		for (Iterator<Later> it = LATER.iterator(); it.hasNext();) {
+			Later l = it.next();
+			if (now < l.at()) {
+				continue;
+			}
+			it.remove();
+			if (l.speaker().isAlive() && l.speaker().level() == level) {
+				Speech.say(level, l.speaker(), l.line(), Speech.WHITE, CARRIES);
+			}
+			if (l.leaves() instanceof Villager v && v.isAlive()) {
+				// (the one it's about gets up and goes out)
+				net.minecraft.world.phys.Vec3 away = v.position().subtract(l.speaker().position()).multiply(1.0, 0.0, 1.0);
+				away = away.lengthSqr() < 1.0E-4 ? new net.minecraft.world.phys.Vec3(1.0, 0.0, 0.0) : away.normalize();
+				v.stopSleeping();
+				v.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new net.minecraft.world.entity.ai.memory.WalkTarget(
+					net.minecraft.core.BlockPos.containing(v.position().add(away.scale(16.0))), 0.6F, 1));
 			}
 		}
 		if (now % EVERY != 0) {

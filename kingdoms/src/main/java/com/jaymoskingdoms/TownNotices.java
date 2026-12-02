@@ -500,6 +500,10 @@ final class TownNotices {
 			// (the tale is theirs, and the paper with it; one they've had already, or that isn't for them, is only a copy of the
 			// paper, the trouble on it in the asker's own hand, and the notice stays up for whoever it is for)
 			boolean theirs = Tales.pulled(level, player, n.key().substring(5), giver, f);
+			if (theirs && giver instanceof net.minecraft.world.entity.Mob poster) {
+				// (Andy's beat sheet, 2026-12-02: "the poster notices you took it and finds you, so you don't have to hunt for them")
+				PrivateWords.begin(player, poster, PrivateWords.Why.POSTED, null);
+			}
 			ItemStack paper = item(level, key);
 			// (one copy is enough for someone it isn't for: the paper stays up for whoever it is for)
 			if (theirs || !holds(player, paper)) {
