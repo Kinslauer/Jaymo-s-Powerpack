@@ -236,8 +236,10 @@ public final class ComboClashCompat {
 	 * Andy (2026-11-29): "hold click should have other functionality across the board" and "the held versions should be
 	 * unblockables (red) and the lunges yellow". The client says when the attack key goes down and up in combat mode
 	 * ({@link Held}); a blow (one of our move sets', or Combo Clash's own) with it still down {@link #HOLD_TICKS} into the swing turns held: its
-	 * wind-up lengthens by {@link #HELD_EXTRA} ticks, a red star warns of it, and as it lands no guard or block stops it and
-	 * it can't be parried, only dodged ({@link #beforeHit}). The set decides what else a held blow does
+	 * wind-up lengthens by {@link #HELD_EXTRA} ticks, and as it lands no guard or block stops it and
+	 * it can't be parried, only dodged ({@link #beforeHit}). Its red star shows only as it comes out ({@link #release}), not as
+	 * the charge starts: Andy (2026-12-02) "the red glint should appear right before the attack comes out ... not at the
+	 * beginning. so the timings can get very unpredictable from skilled players". The set decides what else a held blow does
 	 * ({@code ZFighterCombo#clashHeld}). A blow thrown out of a forward dash (a lunge) shows a yellow star and goes through
 	 * a plain block, though a parry in its window still meets it. Andy (2026-11-29): a held blow throws the foe back
 	 * ({@link #HEAVY_ALONG}), and with Jump held as well ({@code jump}) it's the launcher ({@link #landed}).
@@ -389,9 +391,8 @@ public final class ComboClashCompat {
 				return;
 			}
 			if (!swing.held && down && age >= HOLD_TICKS) {
+				// no star yet: it shows only as the blow comes out (release)
 				swing.held = true;
-				// one red star as it turns heavy, and no more
-				com.jaymospowers.combat.AttackTells.tell(player.level(), player, true, HELD_EXTRA);
 			}
 			if (down) {
 				swing.launch = HELD_JUMP.contains(player.getUUID());
@@ -458,6 +459,10 @@ public final class ComboClashCompat {
 		m1Impact.setInt(state, (int)age + left);
 		m1Ready.setLong(state, at + left + swing.gap);
 		lockUntil.setLong(state, Math.max(lockUntil.getLong(state), at + left));
+		if (swing.held) {
+			// the one red star, just before the blow comes out, held till it lands
+			com.jaymospowers.combat.AttackTells.tell(player.level(), player, true, left);
+		}
 		if (owned != null) {
 			// (the set's still, though it was held longer than a blow is its set's)
 			OWNERS.put(player.getUUID(), new Owned(owned.set(), player.level().getGameTime()));
