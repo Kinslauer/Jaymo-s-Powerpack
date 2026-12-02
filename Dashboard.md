@@ -33,13 +33,14 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-5 waiting for a bot, 3 being built, 1 in review: see [[Kanban]].
+5 waiting for a bot, 2 being built, 2 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
 - [ ] #2560 Wind's air hop (Powers, 2026-12-02)
+- [ ] #2559 Beards, braids and the looks of each land (Kingdoms, 2026-12-02)
 - [ ] #2558 Hearthstead: Biome Villages added (Powers, Kingdoms, 2026-12-02)
 - [ ] #2556 Rustling Leaves in the pack (Powers, Kingdoms, 2026-12-02)
 - [ ] #2555 Hair grows, and tailors cut it (Kingdoms, 2026-12-02)
@@ -98,8 +99,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2497 body menu: roll over (Powers, Kitchen, 2026-12-01)
 - [ ] #2496 Black Panther k4 - the mountain sanctum and the wayfarer's ring (Kingdoms, 2026-12-01)
 - [ ] #2495 Black Panther p5 - the symbiote meteor and its hive (Powers, 2026-12-01)
-- [ ] #2494 Distant Horizons back, client-only (Powers, 2026-12-01)
-- …and 901 older ones.
+- …and 902 older ones.
 
 ## Health
 
