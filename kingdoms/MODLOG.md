@@ -20417,3 +20417,13 @@ Andy's smoke picks, wave 3 (the Physics Mod fire look, remade in our own code; t
 - Forest rangers teach the Ranger with a plain "Teach me your trade", no foe to pick. The class screen no longer offers a Ranger respec.
 - Rangers.isHunter / rangerQuarry / blocked, Classes.HUNTER / name, LifeStory.HUNTER_YOUTH / hunterRaised; LifeStoryScreen, MenuCompat, ForestRangers, ClassTrees.
 - Built; not played.
+
+## 0.15.75 (2026-12-02): The Hunter, a class of its own (#2589)
+
+- **New class: Hunter** (Witcher-style). The life story's "Hunted with the Green Huntsman's folk" makes one; weaponsmiths and butchers teach it as a second class. It shows as Hunter everywhere: the life story, the class list, the character menu, its own tree.
+- **Class perks**: swords hit 25% harder, a heart more, a little quicker. Monsters, the dead and greenskins are its favoured foes (a quarter more harm, the tracks read at the farthest). Free skill: Weapon Forms. Favoured attribute: Finesse. The class key tapped reads the ground; held, it sharpens the senses.
+- **Its own tree, from level 1**: everything that was under the Ranger's Hunter road, levels moved down 8: Lunge (1), Overhead, Spin, Battle trance, Monster Lore (2); the five signs (2 to 10, with Mage or Warlock too); the roll tricks crossroads (7); the strong signs and their upgrades (6 to 14). Adrenaline, reflexes, senses, the steel/silver swap and the hunter lodges are the Hunter's from the start.
+- **Bombs are the Hunter's alone**: anyone else gets "Only a Hunter knows how to throw a bomb..." (creative excepted).
+- **Ranger**: the level-10 crossroads is gone; the Beast Master stands there alone. The class screen shows the Ranger's three ways at 15. The Ranger keeps raiders, beasts and spiders as favoured foes.
+- HunterTree (new), Classes, ClassPerks, Rangers, RangerTree, TreeLayout, ClassTrees, ClassForks, SecondClass, StartingSkills, Stats, Abilities, Valor, StoryRoads, CatchBreath, TrailReading, LifeStory, HunterSigns, HunterWaysClient, ClassScreen; lang.
+- Built; not played.
