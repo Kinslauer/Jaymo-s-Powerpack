@@ -1773,9 +1773,7 @@ public final class Tales {
 			return false;
 		}
 		String id = giver.getUUID().toString();
-		if (!s.ask.isEmpty() && s.ask.split("\\|")[1].equals(id)) {
-			return true;
-		}
+		// (a close companion's own ask isn't sought out on the road: it waits for a night fire, FireAsks)
 		for (Run run : s.runs) {
 			Tale tale = run.giver.equals(id) ? Tale.get(run.tale) : null;
 			JsonObject step = tale == null ? null : tale.step(run.step);
@@ -1784,6 +1782,27 @@ public final class Tales {
 			}
 		}
 		return false;
+	}
+
+	/** The close companion with something of their own to ask {@code player} ({@link FireAsks}), if they're about; else null. */
+	static @Nullable Mob askingCompanion(ServerLevel level, ServerPlayer player) {
+		State s = stateOrNull(player);
+		if (s == null || s.ask.isEmpty()) {
+			return null;
+		}
+		String[] parts = s.ask.split("\\|");
+		UUID id = parts.length > 1 ? uuid(parts[1]) : null;
+		return id != null && level.getEntity(id) instanceof Mob m && m.isAlive() ? m : null;
+	}
+
+	/** A night at the fire went by without {@code player} going over to hear their companion: another night, or ({@code never}) not at all. */
+	static void askPassed(ServerLevel level, ServerPlayer player, boolean never) {
+		State s = stateOrNull(player);
+		if (s == null || s.ask.isEmpty()) {
+			return;
+		}
+		String[] parts = s.ask.split("\\|");
+		s.ask = never || parts.length < 3 ? "" : parts[0] + "|" + parts[1] + "|" + day(level);
 	}
 
 	/**
