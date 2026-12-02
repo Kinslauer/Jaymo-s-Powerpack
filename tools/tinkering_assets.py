@@ -147,6 +147,7 @@ TOOLS = [
 RANGED = [
     ("longbow", "Longbow", None, ["enchantable/bow"], ["tools/bow", "tools/ranged_weapon"]),
     ("crossbow", "Crossbow", None, ["enchantable/crossbow"], ["tools/crossbow", "tools/ranged_weapon"]),
+    ("box_crossbow", "Box Crossbow", None, ["enchantable/crossbow"], ["tools/crossbow", "tools/ranged_weapon"]),
     ("javelin", "Javelin", "bettercombat:spear", [], ["tools/ranged_weapon"]),
     ("arrow", "Arrow", None, ["arrows"], []),
     ("throwing_axe", "Throwing Axe", None, [], ["tools/ranged_weapon"]),
@@ -555,6 +556,30 @@ def pulling(whole, stages, property_, scale, thresholds):
     return {"type": "minecraft:condition", "property": "minecraft:using_item", "on_false": whole, "on_true": dispatch}
 
 
+def box_crossbow(crossbow_model):
+    """The box-fed crossbow (tinkering/ranged/BoxCrossbow): the crossbow's model with the box on every state, showing bolts
+    while it holds some. The box is our own drawing (textures/item/box_crossbow, outside the folders this script clears), and
+    the pull stages stretch over its load, twice a crossbow's."""
+    cross = "minecraft:item/crossbow"
+    for name in ("box", "box_loaded"):
+        model("item/box_crossbow/" + name, cross, "item/box_crossbow/" + name)
+    box = {"type": "minecraft:condition", "property": "minecraft:has_component", "component": NS + ":box_crossbow_box",
+           "on_true": ref("item/box_crossbow/box_loaded"), "on_false": ref("item/box_crossbow/box")}
+
+    def walk(node):
+        if isinstance(node, list):
+            return [walk(n) for n in node]
+        if not isinstance(node, dict):
+            return node
+        out = {k: walk(v) for k, v in node.items()}
+        if out.get("type") == "minecraft:composite":
+            out["models"] = out["models"] + [box]
+        if out.get("property") == "minecraft:crossbow/pull":
+            out["scale"] = 0.5
+        return out
+    return walk(crossbow_model)
+
+
 def ranged_tools(tcon):
     done = set()
     items = os.path.join(ASSETS, "items")
@@ -588,6 +613,7 @@ def ranged_tools(tcon):
         {"when": "rocket", "model": crossbow("_3", plain(tcon, "crossbow", "rocket", "crossbow/firework", cross))}],
         "fallback": pulling(crossbow(""), stages, "minecraft:crossbow/pull", None, [0.58, 1.0])}
     write(os.path.join(items, "tinker_crossbow.json"), {"model": broken_or(crossbow("_broken"), loaded)})
+    write(os.path.join(items, "tinker_box_crossbow.json"), {"model": box_crossbow(broken_or(crossbow("_broken"), loaded))})
 
     # javelin: handle, grip, head and the guard (a limb), small in the hand's gui and big held, like the other long tools
     def javelin(size, broken):

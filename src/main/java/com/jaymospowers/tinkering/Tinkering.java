@@ -170,10 +170,12 @@ public final class Tinkering {
 			PARTS.put(part, item(part.id, p -> new ToolPartItem(p, part), Function.identity()));
 		}
 		WeaponParts.register();
+		com.jaymospowers.tinkering.ranged.BoxCrossbow.init();
 		for (ToolType type : ToolType.values()) {
 			TOOLS.put(type, item(type.itemId(), p -> switch (type.style) {
 				case BOW -> new com.jaymospowers.tinkering.ranged.TinkerBowItem(p, type);
-				case CROSSBOW -> new com.jaymospowers.tinkering.ranged.TinkerCrossbowItem(p, type);
+				case CROSSBOW -> type == ToolType.BOX_CROSSBOW ? new com.jaymospowers.tinkering.ranged.BoxCrossbowItem(p, type)
+					: new com.jaymospowers.tinkering.ranged.TinkerCrossbowItem(p, type);
 				case ARROW -> new com.jaymospowers.tinkering.ranged.TinkerArrowItem(p, type);
 				case ROD -> new com.jaymospowers.tinkering.ranged.TinkerRodItem(p, type);
 				case ARMOR -> new TinkerArmourItem(p, type);
