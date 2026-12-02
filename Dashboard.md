@@ -27,7 +27,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-4 waiting for a bot, 4 being built, 0 in review: see [[Kanban]].
+3 waiting for a bot, 5 being built, 0 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
