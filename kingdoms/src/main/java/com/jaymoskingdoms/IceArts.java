@@ -134,6 +134,10 @@ final class IceArts {
 			},
 			(target, at) -> {
 				Fx.blast(level, at, 0.6F, COLOUR);
+				// (what it meets on the way may be no foe of a spirit's: a player, a villager)
+				if (!ArtSpirit.mayStrike(caller, target)) {
+					return;
+				}
 				target.setInvulnerableTime(0);
 				ArtShapes.chill(level, caller, target, SHARD_DAMAGE * power, SHARD_FREEZE);
 				level.playSound(null, at.x, at.y, at.z, SoundEvents.GLASS_BREAK, SoundSource.NEUTRAL, 0.6F, 1.5F);

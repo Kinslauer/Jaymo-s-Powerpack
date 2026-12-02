@@ -95,6 +95,13 @@ public final class ArtSpirit extends PathfinderMob implements OwnableEntity {
 		TYPE = Registry.register(BuiltInRegistries.ENTITY_TYPE, key, EntityType.Builder.<ArtSpirit>of(ArtSpirit::new, MobCategory.MISC)
 			.noLootTable().sized(0.5F, 0.9F).clientTrackingRange(8).build(key));
 		FabricDefaultAttributeRegistry.register(TYPE, attributes());
+		// a caller who leaves takes their spirit with them
+		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+			UUID had = CALLED.remove(handler.player.getUUID());
+			if (had != null && handler.player.level().getEntity(had) instanceof ArtSpirit old) {
+				old.fade();
+			}
+		});
 	}
 
 	static AttributeSupplier.Builder attributes() {
@@ -245,7 +252,7 @@ public final class ArtSpirit extends PathfinderMob implements OwnableEntity {
 		if (this.age % LOOK_EVERY == 0) {
 			look(caller);
 		}
-		if (this.foe != null && (!this.foe.isAlive() || this.foe.level() != level || this.foe.distanceTo(caller) > LEASH || !ElementArts.foe(caller, this.foe))) {
+		if (this.foe != null && (!this.foe.isAlive() || this.foe.level() != level || this.foe.distanceTo(caller) > LEASH || !mayStrike(caller, this.foe))) {
 			this.foe = null;
 		}
 		fly(caller, kind);
@@ -262,14 +269,14 @@ public final class ArtSpirit extends PathfinderMob implements OwnableEntity {
 		}
 		LivingEntity pick = null;
 		for (LivingEntity e : new LivingEntity[] {caller.getLastHurtByMob(), caller.getLastHurtMob()}) {
-			if (mayFight(caller, e) && e.distanceTo(caller) < GUARD) {
+			if (e != null && e != this && mayStrike(caller, e) && e.distanceTo(caller) < GUARD) {
 				pick = e;
 				break;
 			}
 		}
 		if (pick == null) {
 			double best = GUARD * GUARD;
-			for (LivingEntity e : this.level().getEntitiesOfClass(LivingEntity.class, caller.getBoundingBox().inflate(GUARD), e -> e instanceof Enemy && mayFight(caller, e))) {
+			for (LivingEntity e : this.level().getEntitiesOfClass(LivingEntity.class, caller.getBoundingBox().inflate(GUARD), e -> e instanceof Enemy && e != this && mayStrike(caller, e))) {
 				double d = e.distanceToSqr(caller);
 				if (d < best && caller.hasLineOfSight(e)) {
 					best = d;
@@ -280,9 +287,13 @@ public final class ArtSpirit extends PathfinderMob implements OwnableEntity {
 		this.foe = pick;
 	}
 
-	private boolean mayFight(Player caller, @Nullable LivingEntity e) {
-		return e != null && e != this && e.isAlive() && !(e instanceof Player) && !(e instanceof AbstractVillager) && !(e instanceof ArtSpirit)
-			&& ElementArts.foe(caller, e);
+	/**
+	 * Whether a spirit of {@code caller}'s may strike {@code e}: one of their foes, never a player, a villager, a spirit, or one
+	 * of the caller's friends (their beasts and summons, their allies: {@link ElementArts#friend}) or thralls.
+	 */
+	static boolean mayStrike(Player caller, @Nullable LivingEntity e) {
+		return e != null && e.isAlive() && !(e instanceof Player) && !(e instanceof AbstractVillager) && !(e instanceof ArtSpirit)
+			&& ElementArts.foe(caller, e) && !ElementArts.friend(caller, e) && !Thralls.refuses(caller, e);
 	}
 
 	/** Toward its place: at its caller's shoulder, or {@link Kind#keep} from its foe; it turns to face what it is about. */

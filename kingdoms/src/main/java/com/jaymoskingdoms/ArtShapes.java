@@ -3,7 +3,6 @@ package com.jaymoskingdoms;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -35,6 +34,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -396,10 +396,10 @@ final class ArtShapes {
 		return bit;
 	}
 
-	/** Blood: the blow, and a wound that bleeds {@code seconds} (what has no blood only takes the blow). */
+	/** Blood: the blow, and a wound that bleeds {@code seconds} if it bit (what has no blood only takes the blow). */
 	static boolean cut(ServerLevel level, Player caster, LivingEntity e, float amount, int seconds) {
 		boolean bit = ElementArts.harm(level, caster, e, amount);
-		if (!bloodless(e) && caster instanceof ServerPlayer sp && seconds > 0) {
+		if (bit && !bloodless(e) && caster instanceof ServerPlayer sp && seconds > 0) {
 			CombatArts.bleed(level, sp, e, seconds);
 		}
 		return bit;
@@ -477,7 +477,9 @@ final class ArtShapes {
 						continue;
 					}
 					var state = level.getBlockState(pos);
-					if (!(state.getBlock() instanceof LiquidBlock) || !state.getFluidState().is(FluidTags.WATER) || !state.getFluidState().isSource()) {
+					// (and, as frost-walking boots, never round something standing in the water)
+					if (!(state.getBlock() instanceof LiquidBlock) || !state.getFluidState().is(FluidTags.WATER) || !state.getFluidState().isSource()
+						|| !level.isUnobstructed(Blocks.FROSTED_ICE.defaultBlockState(), pos, CollisionContext.empty())) {
 						continue;
 					}
 					level.setBlock(pos, Blocks.FROSTED_ICE.defaultBlockState(), Block.UPDATE_ALL);
@@ -493,13 +495,16 @@ final class ArtShapes {
 
 	private static void tick(MinecraftServer server) {
 		if (!HELD.isEmpty()) {
-			for (Iterator<Map.Entry<UUID, Held>> it = HELD.entrySet().iterator(); it.hasNext();) {
-				Map.Entry<UUID, Held> e = it.next();
+			// over a copy: a tick's blow can break its caster's hold (a thorn, a ward struck back), which takes it out of HELD
+			for (Map.Entry<UUID, Held> e : new ArrayList<>(HELD.entrySet())) {
 				Held h = e.getValue();
+				if (HELD.get(e.getKey()) != h) {
+					continue;
+				}
 				Player caster = h.level.getPlayerByUUID(e.getKey());
 				long now = h.level.getGameTime();
 				if (caster == null || !caster.isAlive() || caster.level() != h.level || now >= h.until) {
-					it.remove();
+					HELD.remove(e.getKey(), h);
 					continue;
 				}
 				h.tick.tick(h, caster, now);

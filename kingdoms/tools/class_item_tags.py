@@ -71,6 +71,9 @@ TOMES = [f"jaymoskingdoms:{e}_tome" for e in ("water", "fire", "earth", "air", "
 SPELLS = allowed_spells()
 # the gentle element arts a Druid may also learn (ElementArts.register: ClassCasters.allow)
 SPELLS["druid"] += ["spring_burst", "rain_cloud", "stone_skin", "updraft"]
+# rpg-classes-8: the arts a Cleric and a Druid may also learn (SevenArts.register: ClassCasters.allow)
+SPELLS["cleric"] += ["mending_rain", "dawn_ray"]
+SPELLS["druid"] += ["wild_bloom"]
 
 # the element staves and wands (ElementStaves): Spell Engine's weapons, so there are none without it, and they are optional
 ELEMENT_STAVES = [f"jaymoskingdoms:{t}_{e}_{k}" for e in ("water", "fire", "earth", "air", "lightning", "ice", "restoration", "death", "blood")
@@ -80,6 +83,15 @@ OPTIONAL = set(ELEMENT_STAVES)
 ART_SCROLLS = [f"jaymoskingdoms:scroll_of_{a}" for a in ("spring_burst", "water_orbs", "water_whip", "bubble_spray", "bubble_ward", "pressure_jet",
                                                        "rain_cloud", "tidal_wave", "stone_skin", "shatter_stone", "stone_spike", "stone_ring",
                                                        "earthquake", "earth_golem", "updraft", "air_blades", "twister", "cyclone")]
+# rpg-classes-8: the seven other elements' arts' scrolls (SevenArts), in its order
+ART_SCROLLS += [f"jaymoskingdoms:scroll_of_{a}" for a in (
+    "fire_wave", "flame_breath", "ember_field", "fire_spirit", "frost_wave", "rime_breath", "ice_field", "frost_wraith",
+    "thunder_roll", "arc_beam", "chain_storm", "storm_hawk", "dawn_wave", "dawn_ray", "mending_rain", "dawn_wisp",
+    "dread_wave", "soul_siphon", "grave_field", "grave_shade", "blood_tide", "blood_draw", "blood_mire", "blood_fiend",
+    "wild_wave", "wild_surge", "wild_bloom", "wild_sprite")]
+# rpg-classes-8: the element robes (SorcererRobes), each element's four pieces head to feet
+SORCERER_ROBES = [f"jaymoskingdoms:{e}_weave_{p}" for e in ("water", "fire", "earth", "air", "lightning", "ice", "restoration", "death", "blood")
+                  for p in ("hood", "robe", "trousers", "shoes")]
 
 CLASSES = {
     # light blades, lock picks, the knife school, the scoundrel's wrappings and the Rogues' kit
@@ -147,8 +159,8 @@ CLASSES = {
     "warlock": ["jaymoskingdoms:pact_seal", *scrolls(SPELLS["warlock"]),
                 # rpg-classes-6: the Reaper's bladesworn road
                 *GRAVE_KNIGHT],
-    # the element tomes and the blades a Sorcerer fights with, the element staves and wands, and the arts' scrolls
-    "sorcerer": [*TOMES, "#minecraft:swords", "#jaymoskingdoms:light_blades", *ELEMENT_STAVES, *ART_SCROLLS],
+    # the element tomes and the blades a Sorcerer fights with, the element staves and wands, the arts' scrolls and the element robes
+    "sorcerer": [*TOMES, "#minecraft:swords", "#jaymoskingdoms:light_blades", *ELEMENT_STAVES, *ART_SCROLLS, *SORCERER_ROBES],
     # staffs, tomes, wands, every scroll, the hedge mage's garb and the Wizards' kit
     "mage": ["jaymoskingdoms:wizard_staff", "jaymoskingdoms:bone_staff", "jaymoskingdoms:totem_staff", "jaymoskingdoms:mana_wand", *TOMES,
              *set_of("hedge"), *set_of("hedge_elite"), *set_of("hedge_ashen"), *ALL_SCROLLS,

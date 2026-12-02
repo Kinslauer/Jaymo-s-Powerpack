@@ -129,7 +129,7 @@ public final class ElementArts {
 			if (server.getTickCount() % HELD_CHECK == 0) {
 				for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 					String held = Concentration.holding(player);
-					if (held != null && HELD.contains(held) && helpless(player)) {
+					if (held != null && held(held) && helpless(player)) {
 						Concentration.drop(player);
 					}
 				}
@@ -163,16 +163,21 @@ public final class ElementArts {
 	/** {@code who}'s held art ends now, if they hold one of ours (it ends as a broken hold does). */
 	static void letGo(LivingEntity who) {
 		String held = Concentration.holding(who);
-		if (held != null && HELD.contains(held)) {
+		if (held != null && held(held)) {
 			Concentration.drop(who);
 		}
 	}
 
+	/** Whether {@code spell} is one of the held arts: the eighteen's ({@link #HELD}) or, rpg-classes-8, the seven elements' ({@link SevenArts#HELD}). */
+	static boolean held(String spell) {
+		return HELD.contains(spell) || SevenArts.HELD.contains(spell);
+	}
+
 	// ---- which, whose, and where -------------------------------------------------------------------------------------------
 
-	/** Whether {@code spell} is one of the eighteen, or a staff's own spell ({@link ElementStaves#STAFF_SPELLS}). */
+	/** Whether {@code spell} is one of the arts (every element staff's and wand's spell is one). */
 	public static boolean ours(String spell) {
-		return ARTS.containsKey(spell) || ElementStaves.STAFF_SPELLS.containsKey(spell);
+		return ARTS.containsKey(spell);
 	}
 
 	/** Whether {@code spell} is one of the eighteen (with a scroll). */
@@ -180,44 +185,28 @@ public final class ElementArts {
 		return ARTS.containsKey(spell);
 	}
 
-	/** The element of {@code spell}: an art's or a staff spell's; "" for neither. */
+	/** The element of {@code spell}: an art's; "" for anything else. */
 	public static String element(String spell) {
 		Art art = ARTS.get(spell);
-		if (art != null) {
-			return art.element();
-		}
-		ElementStaves.StaffSpell s = ElementStaves.STAFF_SPELLS.get(spell);
-		return s == null ? "" : s.element();
+		return art == null ? "" : art.element();
 	}
 
 	/** An art's mana (for {@link Mana#cost}), or -1 for anything else. */
 	static float cost(String spell) {
 		Art art = ARTS.get(spell);
-		if (art != null) {
-			return art.mana();
-		}
-		ElementStaves.StaffSpell s = ElementStaves.STAFF_SPELLS.get(spell);
-		return s == null ? -1.0F : s.mana();
+		return art == null ? -1.0F : art.mana();
 	}
 
-	/** An art's or a staff spell's intent (for {@link Mana#intent}), or -1 for anything else. */
+	/** An art's intent (for {@link Mana#intent}), or -1 for anything else. */
 	static int intent(String spell) {
 		Art art = ARTS.get(spell);
-		if (art != null) {
-			return art.intent();
-		}
-		ElementStaves.StaffSpell s = ElementStaves.STAFF_SPELLS.get(spell);
-		return s == null ? -1 : s.does().equals("mending") ? Mana.HEAL : s.does().equals("sanctuary") ? Mana.WARD : Mana.HARM;
+		return art == null ? -1 : art.intent();
 	}
 
 	/** An art's wait after a staff cast (ticks), or {@code fallback}. */
 	static int wait(String spell, int fallback) {
 		Art art = ARTS.get(spell);
-		if (art != null) {
-			return art.ticks();
-		}
-		ElementStaves.StaffSpell s = ElementStaves.STAFF_SPELLS.get(spell);
-		return s == null ? fallback : s.ticks();
+		return art == null ? fallback : art.ticks();
 	}
 
 	/** Whether {@code spell} is open to {@code player} bare: a Sorcerer of its element who has grown to its level (creative: any). */
@@ -333,10 +322,11 @@ public final class ElementArts {
 		}
 		boolean paidInBlood = ForbiddenArts.blood(spell);
 		float cost = paidInBlood ? Hemomancy.cost(spell) : Mana.cost(spell);
-		if (paidInBlood ? player.getHealth() - cost < Hemomancy.MIN_LEFT && !player.isCreative() : !Mana.afford(player, cost)) {
+		if (!paidInBlood && !Mana.afford(player, cost) || !SpellParts.allow(player, spell, null)) {
 			return false;
 		}
-		if (!SpellParts.allow(player, spell, null)) {
+		// blood is paid before the cast, as the Hemomancer's own keys are (the pool first, then the body; a vampire pays more)
+		if (paidInBlood && !Hemomancy.pay(player, cost)) {
 			return false;
 		}
 		boolean mage = Classes.is(player, PlayerClass.MAGE);
@@ -345,9 +335,7 @@ public final class ElementArts {
 			return false;
 		}
 		SpellParts.spend(player, spell);
-		if (paidInBlood) {
-			Hemomancy.pay(player, cost);
-		} else {
+		if (!paidInBlood) {
 			Mana.take(player, cost);
 		}
 		ready.put(player.getUUID(), now + Math.round(wait(spell, 20 * 10) * kind.waits() * ClassCasters.cooldown(player, mage, Spellcraft.ATTUNED_COOLDOWN)));
@@ -369,10 +357,7 @@ public final class ElementArts {
 			return AirArts.cast(spell, level, caster, power);
 		}
 		// rpg-classes-8: the seven other elements' arts (SevenArts)
-		if (SevenArts.ours(spell)) {
-			return SevenArts.cast(spell, level, caster, power);
-		}
-		return ElementStaves.STAFF_SPELLS.containsKey(spell) && caster instanceof ServerPlayer sp && ElementStaves.castOwn(spell, level, sp, power);
+		return SevenArts.ours(spell) && SevenArts.cast(spell, level, caster, power);
 	}
 
 	/** Now and then a scroll of one of these, from a slain court wizard or shaman ({@link Arcana#scrollFor}); null the rest of the time. */

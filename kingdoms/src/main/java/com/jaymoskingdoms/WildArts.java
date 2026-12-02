@@ -7,7 +7,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -16,6 +15,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.BonemealSource;
 import net.minecraft.world.level.block.BonemealableBlock;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -153,7 +153,7 @@ final class WildArts {
 		for (int tries = 0; tries < 24 && grown < BLOOM_GROWTH; tries++) {
 			BlockPos pos = centre.offset(random.nextInt(reach * 2 + 1) - reach, random.nextInt(3) - 2, random.nextInt(reach * 2 + 1) - reach);
 			BlockState state = level.getBlockState(pos);
-			if (!state.is(BlockTags.DIRT) || !(state.getBlock() instanceof BonemealableBlock grass) || !ArtShapes.mayTouch(level, caster, pos)
+			if (!state.is(Blocks.GRASS_BLOCK) || !(state.getBlock() instanceof BonemealableBlock grass) || !ArtShapes.mayTouch(level, caster, pos)
 				|| !grass.isValidBonemealTarget(level, pos, state, BonemealSource.INTERACTION)) {
 				continue;
 			}
@@ -177,6 +177,10 @@ final class WildArts {
 			at -> Fx.orb(level, at, 0.16F, colour, 2),
 			(target, at) -> {
 				Fx.blast(level, at, 0.6F, colour);
+				// (what it meets on the way may be no foe of a spirit's: a player, a villager)
+				if (!ArtSpirit.mayStrike(caller, target)) {
+					return;
+				}
 				target.setInvulnerableTime(0);
 				ArtShapes.touch(element, level, caller, target, MOTE_DAMAGE * power);
 			},

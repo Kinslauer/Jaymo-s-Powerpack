@@ -68,6 +68,11 @@ final class LightningArts {
 
 	/** The lightning leaps from {@code from} to up to {@code leaps} more of {@code caster}'s foes within {@code range}, each struck for {@code amount}. */
 	static void leap(ServerLevel level, Player caster, LivingEntity from, int leaps, double range, float amount, double shock) {
+		leap(level, caster, from, leaps, range, amount, shock, false);
+	}
+
+	/** As above; from a spirit's blow ({@code spirit}), only to those a spirit may strike ({@link ArtSpirit#mayStrike}: never a player or a villager). */
+	static void leap(ServerLevel level, Player caster, LivingEntity from, int leaps, double range, float amount, double shock, boolean spirit) {
 		Set<UUID> struck = new HashSet<>();
 		struck.add(from.getUUID());
 		LivingEntity at = from;
@@ -75,7 +80,7 @@ final class LightningArts {
 			LivingEntity next = null;
 			double best = range * range;
 			for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, at.getBoundingBox().inflate(range), e -> !struck.contains(e.getUUID())
-				&& ElementArts.foe(caster, e))) {
+				&& (spirit ? ArtSpirit.mayStrike(caster, e) : ElementArts.foe(caster, e)))) {
 				double d = e.distanceToSqr(at);
 				if (d < best) {
 					best = d;
@@ -162,7 +167,7 @@ final class LightningArts {
 		Fx.bolt(level, spirit.getBoundingBox().getCenter(), foe.getBoundingBox().getCenter(), 0.14F, COLOUR, 5);
 		foe.setInvulnerableTime(0);
 		ArtShapes.shock(level, caller, foe, HAWK_DAMAGE * spirit.power(), HAWK_SHOCK);
-		leap(level, caller, foe, 1, STORM_LEAP, HAWK_DAMAGE * ARC_SHARE * spirit.power(), HAWK_SHOCK * 0.5);
+		leap(level, caller, foe, 1, STORM_LEAP, HAWK_DAMAGE * ARC_SHARE * spirit.power(), HAWK_SHOCK * 0.5, true);
 		level.playSound(null, foe.getX(), foe.getY(), foe.getZ(), SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.NEUTRAL, 0.7F, 1.6F);
 		return true;
 	}

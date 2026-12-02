@@ -95,8 +95,11 @@ final class FireArts {
 					}
 				}
 			}
+			// once a second, at BREATH_KINDLE's chance, one fire where it plays
+			if (h.age(now) % 20 == 10 && h.level.getRandom().nextFloat() < BREATH_KINDLE) {
+				ArtShapes.kindle(h.level, c, NewSpells.aim(h.level, c, BREATH_REACH), 1.0, 1, 0.5F);
+			}
 			if (h.age(now) % 20 == 10) {
-				ArtShapes.kindle(h.level, c, NewSpells.aim(h.level, c, BREATH_REACH), 1.0, 1, BREATH_KINDLE);
 				h.level.playSound(null, c.getX(), c.getY(), c.getZ(), SoundEvents.BLAZE_BURN, SoundSource.PLAYERS, 0.8F, 1.0F);
 			}
 		});
@@ -141,6 +144,10 @@ final class FireArts {
 			},
 			(target, at) -> {
 				Fx.blast(level, at, 0.6F, COLOUR);
+				// (what it meets on the way may be no foe of a spirit's: a player, a villager)
+				if (!ArtSpirit.mayStrike(caller, target)) {
+					return;
+				}
 				target.setInvulnerableTime(0);
 				ArtShapes.burn(level, caller, target, EMBER_DAMAGE * power, EMBER_BURN);
 			},

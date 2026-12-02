@@ -90,10 +90,13 @@ final class BloodArts {
 			LivingEntity on = ray.first();
 			on.setInvulnerableTime(0);
 			float dealt = DRAW_DAMAGE * h.power;
-			// the first touch opens the wound; after that it only draws
-			int bleed = h.touched.add(on.getUUID()) ? DRAW_BLEED : 0;
-			if (ArtShapes.cut(h.level, c, on, dealt, bleed) && !ArtShapes.bloodless(on)) {
-				ArtShapes.drink(c, dealt * DRAW_DRINK);
+			// the first touch that bites opens the wound; after that it only draws
+			int bleed = h.touched.contains(on.getUUID()) ? 0 : DRAW_BLEED;
+			if (ArtShapes.cut(h.level, c, on, dealt, bleed)) {
+				h.touched.add(on.getUUID());
+				if (!ArtShapes.bloodless(on)) {
+					ArtShapes.drink(c, dealt * DRAW_DRINK);
+				}
 			}
 		});
 	}

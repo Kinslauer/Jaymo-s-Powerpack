@@ -1,9 +1,11 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Classes.PlayerClass;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 
@@ -48,6 +50,12 @@ public final class SevenArts {
 
 	/** The twenty-eight, element by element, each element's in the order they open. */
 	static final Map<String, ElementArts.Art> ARTS = new LinkedHashMap<>();
+	/**
+	 * The held ones (the beams and cones, the fields and the summons; every one but the waves): as rpg-classes-7's held arts,
+	 * each ends when its caster leaves, dies, goes to another dimension or is held fast, netted, bound or downed
+	 * ({@link ElementArts#held}).
+	 */
+	static final Set<String> HELD = new HashSet<>();
 	/** Sneak and a tap of the class key: the element's wave, where the tap has room. */
 	static final Map<String, String> KEY_ART = Map.of("fire", FIRE_WAVE, "ice", FROST_WAVE, "lightning", THUNDER_ROLL);
 	/** Each element staff's and wand's spell now: {staff's, wand's}. The wave on the staff, the beam or cone on the wand (restoration: its rain and its ray). */
@@ -81,26 +89,12 @@ public final class SevenArts {
 		ARTS.put(field, new ElementArts.Art(element, element.equals("lightning") ? FIELD_LEVEL + 1 : FIELD_LEVEL, FIELD_WAIT, FIELD_MANA,
 			element.equals("restoration") ? Mana.HEAL : element.equals("wild") ? Mana.WILL : harm));
 		ARTS.put(summon, new ElementArts.Art(element, SUMMON_LEVEL, SUMMON_WAIT, SUMMON_MANA, Mana.WILL));
+		HELD.addAll(List.of(beam, field, summon));
 	}
 
 	/** The twenty-eight into rpg-classes-7's table of arts, so they are cast, scrolled, barred and paid for as its own are. */
 	static void into(Map<String, ElementArts.Art> arts) {
 		arts.putAll(ARTS);
-	}
-
-	/**
-	 * The element staves' and wands' spells for the six elements that held a burst and a bolt: two of these each, and the burst
-	 * and bolt spells gone.
-	 */
-	static void staves(Map<String, String[]> spells, Map<String, ?> staffOnly) {
-		for (Map.Entry<String, String[]> e : STAVES.entrySet()) {
-			String[] had = spells.put(e.getKey(), e.getValue());
-			if (had != null) {
-				for (String old : had) {
-					staffOnly.remove(old);
-				}
-			}
-		}
 	}
 
 	static void register() {
