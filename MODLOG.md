@@ -10884,3 +10884,9 @@ A move started right after a parry keeps half its wind-up (or starts half charge
 - **LeafRustle**: pushing through a canopy now shakes loose Rustling Leaves' own leaves (`RustlingLeavesShake`, reflection on its leaf spawner), pushed the way you moved; vanilla's falling leaves when the mod isn't there.
 - **LivingHorizonsPreset**: with Rustling Leaves installed, Living Horizons' flat fallen leaves are switched off once (own marker file), so leaves don't lie twice.
 - Compile-checked; not played.
+
+## 0.29.95 (2026-12-02): Hearthstead: Biome Villages added (#2558)
+
+- Hearthstead: Biome Villages 1.29.0 (CobraCanaria8; all rights reserved, its page allows modpacks) joins the pack, linked unchanged: twenty village styles with furnished, walkable interiors and about a hundred pieces of furniture.
+- `HearthsteadPreset` (once per install): its villages sit beside ours (`villageMode=BOTH`, never replacing vanilla's, where kingdoms rise); its quest boards, night patrols, routines, festival decorations, caravans, biome outfits and tree-and-flower pack are off, and doors keep our own swing. Kingdoms settles and works its villages.
+- Built; not played.
