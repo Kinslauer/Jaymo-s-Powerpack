@@ -121,7 +121,7 @@ public final class Tales {
 	/** A tale's quest in the log: this, then the run's instance. */
 	static final String QUEST = "tale:";
 	/** Run vars: who a choice said comes back ({@code ~back:<role>}, its returns object), and who was killed ({@code ~dead:<role>}). */
-	static final String BACK = "~back:", DEAD = "~dead:";
+	static final String BACK = "~back:", DEAD = "~dead:", HEARD_SAID = "~heard_said";
 
 	// ================================================================================================================
 	// What's kept
@@ -463,6 +463,9 @@ public final class Tales {
 		boolean v;
 		if (c.equals("powers")) {
 			v = FabricLoader.getInstance().isModLoaded("jaymospowers");
+		} else if (c.equals("heard")) {
+			// (they overheard the trouble before being asked: TaleRumours)
+			v = run != null && TaleRumours.heard(player, run.tale);
 		} else if (c.startsWith("mark:")) {
 			v = s != null && s.marks.contains(c.substring(5));
 		} else if (c.startsWith("done:")) {
@@ -1921,6 +1924,19 @@ public final class Tales {
 				choices.add(Menus.Choice.of(Component.translatable("tale.jaymoskingdoms.go_on"), p -> {
 					if (open(p, run, at)) {
 						go(p, run, step.get("then"), who);
+					}
+				}));
+			}
+			if (!run.taken && is(run, "giver", who) && TaleRumours.heard(player, run.tale) && !run.vars.containsKey(HEARD_SAID)) {
+				// (they overheard it already: they can say so, and the giver's glad of it)
+				choices.add(Menus.Choice.of(Component.translatable("tale.jaymoskingdoms.overhear.reply"), p -> {
+					if (open(p, run, at)) {
+						run.vars.put(HEARD_SAID, "1");
+						if (p.level() instanceof ServerLevel here) {
+							Speech.tell(here, who, p, Component.translatable("tale.jaymoskingdoms.overhear.known." + here.getRandom().nextInt(3)), Speech.WHITE);
+						}
+						McaCompat.hearts(who, p, 1);
+						say(p, run, step, who, i);
 					}
 				}));
 			}
