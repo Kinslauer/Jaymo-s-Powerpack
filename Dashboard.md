@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-02 03:39). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-02 03:53). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -28,12 +28,17 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-6 waiting for a bot, 4 being built, 0 in review: see [[Kanban]].
+6 waiting for a bot, 2 being built, 2 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2578 The Lost Ender Empire and the great foes above and beyond (ported from Celestial Ascent) (Kingdoms, 2026-12-02)
+- [ ] #2577 Blasts throw real blocks that land where they come down (Incoming port) (Kingdoms, 2026-12-02)
+- [ ] #2576 Staggers, broken foes running to heal or to die alone, and thrown weapons that stick (Powers, Kingdoms, 2026-12-02)
+- [ ] #2575 The rest of the storm: robes, staves, jewels, relics and the storm column's upgrades (ported from Stormcaller) (Kingdoms, 2026-12-02)
+- [ ] #2574 RPG classes 4: the Monk's Way of Force, fighting knuckles and the light fighter's garb (Kingdoms, 2026-12-02)
 - [ ] #2573 RPG classes, patch 2 - other mods' stones in gem sockets (Powers, Kingdoms, 2026-12-02)
 - [ ] #2570 Boss stages and the Storm Titan (ported from Celestial Ascent) (Kingdoms, 2026-12-02)
 - [ ] #2569 The Brute's class damage counts axes too (Kingdoms, 2026-12-02)
@@ -89,12 +94,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2514 The hellfire chains, and round shields throw to five (Powers, Kingdoms, 2026-12-01)
 - [ ] #2513 Saint's own sounds for Stegonaut, Atroxiia, Varasuchus and Ignivorus (Kingdoms, 2026-12-01)
 - [ ] #2512 The midnight rite and the tear in the sky (Powers, 2026-12-01)
-- [ ] #2511 Web moves take the special cancel after a parry (Powers, 2026-12-01)
-- [ ] #2510 A daze for Kingdoms' Bell Ringer (Powers, Kingdoms, 2026-12-01)
-- [ ] #2508 Saint's own art for Stegonaut, Atroxiia, Varasuchus and Ignivorus (Kingdoms, 2026-12-01)
-- [ ] #2507 Black Panther k5 - armoured convoys and a saved village's thanks (Kingdoms, 2026-12-01)
-- [ ] #2506 Turbo for Distant Horizons (Powers, 2026-12-01)
-- …and 913 older ones.
+- …and 918 older ones.
 
 ## Health
 
