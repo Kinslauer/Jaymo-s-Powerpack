@@ -20658,3 +20658,34 @@ Andy's smoke picks, wave 3 (the Physics Mod fire look, remade in our own code; t
   MCA's menu never loaded, Jade's themes among them (its panel then failed every tick: "Failed to apply theme").
   Fixed; the buttons are back on the talk menu. Resource packs taken off by it have to be ticked again once.
 - Compiled; the button list parses as JSON. Not played.
+
+## 0.15.93 (2026-12-02): Z Fighter quests wave 1 - hails to a foe before the fight, town talk of a fight (#2619)
+
+For Jaymo's Powers' Z Fighter beat sheet (Z4, Z8):
+- **Hails**: a Z Fighter story foe who has stopped to talk before the fight (Powers' `jaymospowers_words` tag) hears the
+  hails wheel like a humanoid, and Powers answers him (`PowersCompat.wordsHailed`, before a tale's own answer).
+- **Town talk of a fight** (`Overheard.fightSeen`, public): every settlement with a grown townsman in sight of a
+  fighter's fight (within 40 blocks) talks about it for the town-talk days, as of any tale's aftermath.
+- Compiled; not played.
+
+## 0.15.94 (2026-12-02): bronze panoplies - crested and heavy bronze, Pillared banners (#2621)
+
+- **Crested bronze** (light armour) and **heavy bronze** (heavy armour): two new armoury sets ported from Mythos & Mortals (MIT; its Athenian and Spartan sets, our names). Each has its own raised helm with a front-to-back crest, drawn on the body by `ArmoryLayer` and as the helm's icon. The crests and skirts take dye (crafting grid, like leather). Forged from bronze at the Smithing Anvil (no grid recipe: crested 3/5/4/2 ingots, heavy 5/8/7/4), mended with bronze, melt back to bronze. Both under iron: crested 1/4/5/2, heavy 2/4/6/2 with a little toughness. Plate for the armour-wear rules, never rust.
+- **Too heavy to lift**: a player in the heavy bronze cuirass (tag `jaymoskingdoms:too_heavy_to_lift`) can't be carried off by phantoms (`PhantomCarry`); `Armory.tooHeavyToLift` is the hook for the harpies to come.
+- **Pillared banner patterns**: the owl, the horse-man and the legion chevron (our own drawings, `tools/gen_bronze_banners.py`), each a banner pattern item for the loom; found in Pillared tomb chests (30%) and house chests (8%) (`OldAge`).
+- **Pillared tombs**: the sleeping guard wear crested bronze; the Last Consul and the guard he rallies wear heavy bronze (their base armour drops to nothing, the armour stands in; each piece drops 8% of the time). Old rulers and tomb guards now draw worn armour (`OldAgeClient`).
+- Built; not played. Not checked in game: how the helms, crest dye and banners look, the guards' new toughness.
+
+## 0.15.95 (2026-12-02): Mythos k7 - olives, oil, amphorae and marble in the Pillared lands (#2620)
+
+- **Pillared ruins** are built of Jaymo's Kitchen's marble (marble bricks, worn marble, gold-veined trim, marble pillars, smooth marble floors), vanilla stone without Kitchen. Their fallen houses often keep a sealed amphora (olive oil, wine or nothing) and an old olive tree grown up in the lot's corner; the descendants' huts keep a jar of olives.
+- **Plains and warm towns** (plains, savanna, desert, badlands): an olive grove of up to 6 trees is planted out past the houses when the town is first fitted. Their farmers sell olives, olive oil, olive saplings and a sealed amphora of oil; their masons sell the marble family.
+- **Boldness** (Kitchen's wine courage): nobody bold can be frightened, and a fright already on you lifts when you drink.
+- **Olive oil** fuels a lantern for two days and fills an oil lamp, giving the bottle back.
+- Classes: new `OliveLands`; `Fear`, `Lanterns`, `whaling/OilLampBlock`, `TownFitting`, `oldage/People`, `oldage/OldRuins`, `mixin/VillagerPriceMixin`.
+- Built; not played. Not seen in game: a ruin or town with the jars, trees and groves, the trades.
+
+## 0.15.96 (2026-12-02): fighters' red swings glint only as they come out (#2625)
+
+- **Red swings**: a fighter's red (unparryable) swing no longer glints red as it starts. Its wind-up is charged longer or shorter each time (0.75x to 1.3x the old red wind-up, 14 to 30 ticks, never shorter than a white swing's), and the red star and crosshair cue come only 5 to 8 ticks before the blow (`MobCombat.redTell`, `redLength`). Plain blows (fists, unknown weapons) work the same. White swings, feints, bosses' and captains' scripted moves are unchanged.
+- Built; not played.

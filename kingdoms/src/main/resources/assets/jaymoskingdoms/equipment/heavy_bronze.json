@@ -1,0 +1,20 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "jaymoskingdoms:heavy_bronze"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "jaymoskingdoms:heavy_bronze"
+      },
+      {
+        "texture": "jaymoskingdoms:heavy_bronze_skirt",
+        "dyeable": {
+          "color_when_undyed": -3588813
+        }
+      }
+    ]
+  }
+}

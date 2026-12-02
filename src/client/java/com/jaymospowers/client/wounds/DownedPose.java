@@ -468,10 +468,21 @@ public final class DownedPose {
 			PoseBlend.Frame f = new PoseBlend.Frame(parts);
 			pose(f, living, pose);
 			f.put(parts, 1.0F);
+			com.geckolib.animation.state.BoneSnapshot[] found = new com.geckolib.animation.state.BoneSnapshot[parts.length];
 			for (int i = 0; i < parts.length; i++) {
-				ModelPart part = parts[i];
 				for (String name : GEO_BONES[i]) {
-					bones.ifPresent(name, bone -> bone.setRotation(-part.xRot, -part.yRot, part.zRot));
+					found[i] = bones.get(name).orElse(null);
+					if (found[i] != null) {
+						break;
+					}
+				}
+			}
+			// (Andy 2026-12-02: "Grave gnawers dont ragdoll correctly") a hunched body is straightened lying down and its
+			// limbs set outright, not on top of the turn they're modelled with
+			GeoStraighten.spine(bones, found, true);
+			for (int i = 0; i < parts.length; i++) {
+				if (found[i] != null) {
+					GeoStraighten.set(found[i], -parts[i].xRot, -parts[i].yRot, parts[i].zRot);
 				}
 			}
 		});

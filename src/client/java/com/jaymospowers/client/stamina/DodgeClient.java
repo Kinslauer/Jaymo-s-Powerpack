@@ -30,6 +30,8 @@ import org.jspecify.annotations.Nullable;
  */
 public final class DodgeClient {
 	private static @Nullable KeyMapping dodgeKey;
+	/** Quick feet's run of dashes ({@link Dodge#nextGap}). */
+	private static final java.util.ArrayDeque<Long> RUN = new java.util.ArrayDeque<>();
 	/** Ticks until the next dodge (the server's {@link Dodge#COOLDOWN}, kept here too so the hop isn't spent twice). */
 	private static int cooldown;
 	/** (0.15.67) Ticks left in which a dodge pressed in the air still rolls you as you land ({@link LandingRoll}; everyone's since Motion patch 0). */
@@ -169,7 +171,7 @@ public final class DodgeClient {
 			wanted = false;
 			landingRoll = LandingRoll.EARLY_TICKS;
 		}
-		if (wanted && com.jaymospowers.combat.Tempo.dodgeLocked(player)) {
+		if (wanted && com.jaymospowers.combat.Tempo.dodgeLocked(player) && !Dodge.quickFeet.test(player)) {
 			// (a flinch, or the recovery after a miss: no dodge out of it, combat.Tempo)
 			wanted = false;
 			landingRoll = 0;
@@ -361,7 +363,7 @@ public final class DodgeClient {
 		kind = what;
 		cloud = false;
 		start = now;
-		cooldown = Dodge.COOLDOWN;
+		cooldown = what == Dodge.DASH ? Dodge.nextGap(player, RUN, now) : Dodge.COOLDOWN;
 		if (what == Dodge.ROLL) {
 			rolled = true;
 			// the body is the low one for the roll (Dodge#rollingLow), at once
@@ -425,7 +427,7 @@ public final class DodgeClient {
 		Vec3 motion = player.getDeltaMovement();
 		player.setDeltaMovement(dir.x * Dodge.FLIP_SPEED + motion.x * Dodge.FLIP_KEEP, Dodge.flipLift(player) > 0.0 ? Math.max(motion.y, 0.0) * 0.5 + Dodge.flipLift(player) : motion.y,
 			dir.z * Dodge.FLIP_SPEED + motion.z * Dodge.FLIP_KEEP);
-		cooldown = Dodge.COOLDOWN;
+		cooldown = Dodge.nextGap(player, RUN, player.level().getGameTime());
 		sinceDodge = 0;
 		kind = Dodge.FLIP;
 		start = player.level().getGameTime();

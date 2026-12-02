@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": "jaymoskitchen:olive_planks"
+  },
+  "result": {
+    "id": "jaymoskitchen:olive_stairs",
+    "count": 4
+  }
+}

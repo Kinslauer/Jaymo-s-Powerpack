@@ -18,7 +18,8 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 abstract class ArsenalLivingEntityMixin {
 	@ModifyVariable(method = "hurtServer", at = @At("HEAD"), argsOnly = true)
 	private float jaymospowers$arsenalVoidEdge(float damage, @Local(argsOnly = true) DamageSource source) {
-		return ArsenalVoid.modifyDamage((LivingEntity) (Object) this, source, damage);
+		// (and the Far stance's charged shots land harder: ArsenalFar)
+		return com.jaymospowers.power.arsenal.ArsenalFar.modifyDamage(source, ArsenalVoid.modifyDamage((LivingEntity) (Object) this, source, damage));
 	}
 
 	/** The Void Crown won't go on a head the void hasn't taken (armour slot clicks and shift-clicks, both sides). */

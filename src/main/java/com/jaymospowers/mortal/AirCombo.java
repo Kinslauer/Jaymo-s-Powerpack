@@ -459,6 +459,10 @@ public final class AirCombo {
 	 * The enemy step, as the client made it: checked, then the combo starts again and the foe is kicked down (a heavy
 	 * stepper rides it down instead, {@link #grab}). A foe not up in a combo is a step off its head ({@link #groundStep}).
 	 */
+	/** Told of every foe a player steps on (the Arsenal's Footwork resets its teleport on it). */
+	public static java.util.function.BiConsumer<ServerPlayer, LivingEntity> onStep = (player, foe) -> {
+	};
+
 	private static void step(ServerPlayer player, int id) {
 		if (player.onGround() || player.isInWater() || player.isSpectator() || player.isPassenger()
 			|| !(player.level() instanceof ServerLevel level) || !(level.getEntity(id) instanceof LivingEntity foe) || foe == player) {
@@ -505,6 +509,7 @@ public final class AirCombo {
 	 */
 	private static void stomped(ServerLevel level, ServerPlayer by, LivingEntity foe, boolean air) {
 		foe.setAttached(STOMPED, level.getGameTime());
+		onStep.accept(by, foe);
 		level.getChunkSource().sendToTrackingPlayersAndSelf(foe, new net.minecraft.network.protocol.game.ClientboundHurtAnimationPacket(foe));
 		if (air && !KitchenCompat.limpMob(foe)) {
 			com.jaymospowers.combat.Stagger.stagger(level, foe, by, by.position(), 1.0F, 0);

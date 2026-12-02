@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "#G#",
+    "###"
+  ],
+  "key": {
+    "#": "jaymoskitchen:smooth_marble",
+    "G": "minecraft:gold_ingot"
+  },
+  "result": {
+    "id": "jaymoskitchen:gold_veined_marble",
+    "count": 8
+  }
+}

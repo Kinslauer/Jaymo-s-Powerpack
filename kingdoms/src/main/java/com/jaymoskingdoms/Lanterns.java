@@ -55,7 +55,8 @@ import net.minecraft.world.phys.Vec3;
  * (0.7.541) Lanterns burn down like {@link Torches} do, but on fuel you put in them (Andy, 2026-11-04). A lantern burns until
  * its fuel runs out, then goes out and is left a {@link #BURNT_LANTERN} (no light). Use fuel on a lantern, lit or burnt out:
  * a bottle of whale oil fills it ({@link #WHALE_OIL_TICKS}, three days, and gives the bottle back), ambergris adds
- * {@link #AMBERGRIS_TICKS}, coal or charcoal {@link #COAL_TICKS} and Kitchen's tallow {@link #TALLOW_TICKS}. A lantern holds at
+ * {@link #AMBERGRIS_TICKS}, Kitchen's olive oil {@link #OLIVE_OIL_TICKS} (bottle back too), coal or charcoal {@link #COAL_TICKS}
+ * and Kitchen's tallow {@link #TALLOW_TICKS}. A lantern holds at
  * most {@link #MOST_TICKS} (Andy, from Hardcore Torches: "lamps should be up to 3 days with whale oil"). A lantern fresh from the crafting grid starts with one coal's worth; one set by world generation
  * or a settlement starts with {@link #KEPT_FILL}. Nothing ever says how long is left (Andy): a lantern picked up keeps its fuel in
  * {@link #FUEL_LEFT}, and its item shows a durability-style bar for what is left of its last fill (mixin.LanternItemBarMixin),
@@ -79,6 +80,8 @@ public final class Lanterns {
 	static final long AMBERGRIS_TICKS = 48000L;
 	/** One coal (or charcoal) burns this long (ticks): a day. */
 	static final long COAL_TICKS = 24000L;
+	/** A bottle of olive oil (Kitchen's) burns this long (ticks): two days, a clean flame. */
+	static final long OLIVE_OIL_TICKS = 48000L;
 	/** One tallow (Kitchen's rendered fat) burns this long (ticks): half a day, smoky. */
 	static final long TALLOW_TICKS = 12000L;
 	/**
@@ -187,7 +190,7 @@ public final class Lanterns {
 				}
 				left = Math.min(MOST_TICKS, left + adds);
 				set(server, pos, now + left, left);
-				if (held.is(Whaling.WHALE_OIL)) {
+				if (held.is(Whaling.WHALE_OIL) || OliveLands.oil(held)) {
 					sp.setItemInHand(hand, ItemUtils.createFilledResult(held, sp, new ItemStack(Items.GLASS_BOTTLE)));
 				} else {
 					held.consume(1, sp);
@@ -207,6 +210,9 @@ public final class Lanterns {
 	static long fuelOf(ItemStack stack) {
 		if (stack.is(Whaling.WHALE_OIL)) {
 			return WHALE_OIL_TICKS;
+		}
+		if (OliveLands.oil(stack)) {
+			return OLIVE_OIL_TICKS;
 		}
 		if (stack.is(Whaling.AMBERGRIS)) {
 			return AMBERGRIS_TICKS;

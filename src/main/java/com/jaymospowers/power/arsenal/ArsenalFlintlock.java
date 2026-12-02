@@ -83,6 +83,11 @@ public final class ArsenalFlintlock {
 	 * or by chance. Null for the usual pull.
 	 */
 	static List<ItemStack> pairFor(ServerPlayer player, RandomSource random) {
+		if (ArsenalLeaning.in(player, ArsenalLeaning.FAR) && !isFlintlock(player.getMainHandItem()) && !isFlintlock(player.getOffhandItem())) {
+			// the Far stance: the pair every time (ArsenalFar)
+			player.setAttached(FOUND, true);
+			return new ArrayList<>(List.of(fresh(), fresh()));
+		}
 		if (!armory(player)) {
 			return null;
 		}
@@ -159,6 +164,10 @@ public final class ArsenalFlintlock {
 		@Override
 		public InteractionResult use(Level level, Player player, InteractionHand hand) {
 			ItemStack stack = player.getItemInHand(hand);
+			if (Boolean.TRUE.equals(stack.get(SPENT)) && ArsenalFar.far(player)) {
+				// the Far stance channels the next ball in
+				stack.remove(SPENT);
+			}
 			if (Boolean.TRUE.equals(stack.get(SPENT))) {
 				// spent: drop it for another
 				level.playSound(player, player.getX(), player.getY(), player.getZ(), SoundEvents.DISPENSER_FAIL, SoundSource.PLAYERS, 0.6F, 1.6F);
@@ -181,14 +190,18 @@ public final class ArsenalFlintlock {
 			}
 			if (level instanceof ServerLevel server) {
 				InteractionHand hand = player.getUsedItemHand();
-				stack.set(SPENT, true);
-				fire(server, player, hand);
+				// the Far stance: never spent, and the shot is as strong as the hold was long (ArsenalFar)
+				float charge = ArsenalFar.far(player) ? ArsenalFar.charge(getUseDuration(stack, user) - remaining) : 0.0F;
+				if (!ArsenalFar.far(player)) {
+					stack.set(SPENT, true);
+				}
+				fire(server, player, hand, charge);
 				player.swing(hand, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 			}
 			return true;
 		}
 
-		private static void fire(ServerLevel level, Player player, InteractionHand hand) {
+		private static void fire(ServerLevel level, Player player, InteractionHand hand, float charge) {
 			Vec3 eye = player.getEyePosition();
 			Vec3 dir = player.getLookAngle();
 			HitResult block = level.clip(new ClipContext(eye, eye.add(dir.scale(RANGE)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
@@ -203,7 +216,7 @@ public final class ArsenalFlintlock {
 					hit = e;
 				}
 			}
-			float damage = DAMAGE * (Fate.isCorrupted(player) ? ArsenalVoid.DAMAGE_MULTIPLIER : 1.0F);
+			float damage = DAMAGE * (Fate.isCorrupted(player) ? ArsenalVoid.DAMAGE_MULTIPLIER : 1.0F) * ArsenalFar.damageFactor(charge);
 			if (hit != null) {
 				hit.hurtServer(level, level.damageSources().playerAttack(player), damage);
 				// (0.20.41) the ball's blood, in and out the far side
@@ -216,6 +229,9 @@ public final class ArsenalFlintlock {
 			} else if (block.getType() != HitResult.Type.MISS) {
 				Vec3 at = block.getLocation();
 				level.sendParticles(ParticleTypes.SMOKE, at.x, at.y, at.z, 6, 0.05, 0.05, 0.05, 0.02);
+			}
+			if (charge > 0.0F) {
+				ArsenalFar.landed(level, player, hit, eye.add(dir.scale(best)), charge);
 			}
 			// the trail and the muzzle's flash and smoke
 			for (double d = 1.0; d < best; d += 1.5) {

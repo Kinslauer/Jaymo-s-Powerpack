@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "sealed=false": {
+      "model": "jaymoskitchen:block/amphora"
+    },
+    "sealed=true": {
+      "model": "jaymoskitchen:block/amphora_sealed"
+    }
+  }
+}

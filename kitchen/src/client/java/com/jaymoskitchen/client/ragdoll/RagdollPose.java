@@ -395,20 +395,46 @@ public final class RagdollPose {
 	private static final String[][] GEO_BONES = {{"head", "Head"}, {"right_arm", "rightArm", "RightArm"}, {"left_arm", "leftArm", "LeftArm"},
 		{"right_leg", "rightLeg", "RightLeg"}, {"left_leg", "leftLeg", "LeftLeg"}};
 
+	/** The names a four-legged GeckoLib body's bones go by, in {@link #QUADRUPED}'s order (a bone-burrower's front legs are its arms). */
+	private static final String[][] GEO_QUADRUPED_BONES = {{"head", "Head"}, {"right_front_leg", "right_arm", "rightArm", "RightArm"},
+		{"left_front_leg", "left_arm", "leftArm", "LeftArm"}, {"right_hind_leg", "right_leg", "rightLeg", "RightLeg"},
+		{"left_hind_leg", "left_leg", "leftLeg", "LeftLeg"}};
+
 	/**
-	 * A GeckoLib body's limbs follow the physics too, if it's built like a person and has bones by these names (they turn
-	 * the other way about x and y from the game's parts). Its animation goes no further.
+	 * A GeckoLib body's limbs follow the physics too, if it's built like a person (or on four legs) and has bones by these
+	 * names (they turn the other way about x and y from the game's parts). Its animation goes no further.
+	 * <p>
+	 * Andy (2026-12-02, a grave-gnawer's clip): "Grave gnawers dont ragdoll correctly". GeckoLib adds what we set to the
+	 * turn a bone is modelled with, and a hunched body (a gnawer is bent double: hips, chest and neck each tipped forward,
+	 * arms swung out ahead) kept that hunch on the ground: chest and head sat up off it, arms reared into the air. So the
+	 * limbs are set outright, the hunch is taken out of everything they hang from, and the straightened body is laid with
+	 * its spine where the ragdoll's runs.
 	 */
 	public static void geo(com.geckolib.renderer.base.RenderPassInfo<?> info) {
 		RagdollPose pose = (Object) info.renderState() instanceof EntityRenderState state ? state.getData(KEY) : null;
-		if (pose == null || pose.shape != RagdollRig.Shape.HUMANOID) {
+		if (pose == null || pose.limbs.length == 0
+			|| pose.shape != RagdollRig.Shape.HUMANOID && pose.shape != RagdollRig.Shape.QUADRUPED) {
 			return;
 		}
+		String[][] names = pose.shape == RagdollRig.Shape.HUMANOID ? GEO_BONES : GEO_QUADRUPED_BONES;
 		info.addBoneUpdater((pass, bones) -> {
-			for (int l = 0; l < pose.limbs.length && l < GEO_BONES.length; l++) {
-				float x = -pose.angles[l * 3], y = -pose.angles[l * 3 + 1], z = pose.angles[l * 3 + 2];
-				for (String name : GEO_BONES[l]) {
-					bones.ifPresent(name, bone -> bone.setRotation(x, y, z).setTranslation(0.0F, 0.0F, 0.0F));
+			com.geckolib.animation.state.BoneSnapshot[] found = new com.geckolib.animation.state.BoneSnapshot[names.length];
+			for (int l = 0; l < found.length; l++) {
+				for (String name : names[l]) {
+					found[l] = bones.get(name).orElse(null);
+					if (found[l] != null) {
+						break;
+					}
+				}
+			}
+			if (pose.shape == RagdollRig.Shape.QUADRUPED && (found[1] == null || found[2] == null || found[3] == null || found[4] == null)) {
+				// not four legs by these names: a modded beast lies as it stood, as before
+				return;
+			}
+			GeoStraighten.spine(bones, found, pose.shape == RagdollRig.Shape.HUMANOID);
+			for (int l = 0; l < pose.limbs.length && l < found.length; l++) {
+				if (found[l] != null) {
+					GeoStraighten.set(found[l], -pose.angles[l * 3], -pose.angles[l * 3 + 1], pose.angles[l * 3 + 2]);
 				}
 			}
 		});

@@ -11199,3 +11199,124 @@ From Andy's AAA polish tips (2026-12-02). Only the gaps; what the pack already h
   Peerless or higher for 5 s raises a dark copy of themself at their side, a few ticks behind. Each blow you land, it
   echoes 0.4 s later for 40% of the damage. It sinks when the meter falls below Peerless.
 - Compiled; not played.
+
+## 0.30.23 (2026-12-02): Z Fighter quests wave 1 - the shared scene tools (#2619)
+
+Andy's Z Fighter beat sheet (2026-12-02), rows Z2 to Z10 and S1: the tools every Z Fighter quest calls on, hooked into
+the three sagas as they are now (they move to the tale engine in wave 2).
+- **Sensing a power far off** (Z2, `ZFighterScenes.sense`, `ZFighterScenesClient`): the saga's "The place lies about
+  300 blocks to the north-east" chat line is gone. Your view drifts toward the place for a moment (further for a bigger
+  power, at most 40 degrees) and back, a faint roll of ki motes comes in from that side and a low thrum sounds. A held-down
+  power is felt only with Ki Sense on or on a roll, and a miss has its own thin sound. A place step calls again every two
+  minutes with Ki Sense on (a Giant always).
+- **A foe lands** (Z3, `ZFighterScenes.arrive`): bars slide in, the view swings to him, his name comes up on the title
+  card with his music. Movement is never locked: three fresh steps break out of it, the bars go, the name and music play
+  on. The Ash Rival drops from 12 blocks up and the ground rings when he lands (dust ring, ki ring, a heavy thud); the
+  Hollow King walks out of a heat haze 20 blocks off; others come down in (harmless) lightning. The "steps out of the
+  dust" chat line is gone.
+- **Words before the fight** (Z4, `ZFighterWords`): a saga boss stops 5 blocks off and says his piece in a bubble, and
+  Kingdoms' hails wheel reaches him (the lock on him stays social while he talks: `LockOnClient.PARLEY`). Taunt him and he
+  opens in a rage (Strength, Speed, 6 armour off); greet or compliment him and he tells a line of his story; defuse,
+  apologise or stand down and he waits for your first move and is slow to answer it. Six seconds of silence, or a blow,
+  starts it. A foe you've beaten before backs down once you're 1.6 times as trained as when you beat him, and one whose
+  grievance you've answered (you spared his kin) walks away. Without Kingdoms the words go over the action bar and the
+  wait runs out.
+- **The beam struggle as a scene** (Z5, Andy's note): a clash starts by itself and holds through the 50-tick camera
+  swing (no taps or shoves count meanwhile), and as the swing comes back the bars fade and you're straight into the
+  struggle. A friend within 4.5 blocks who holds use feeds your side (a quarter of a base push each, at most three, and it
+  tires them), seen as a stream of pale blue ki from their hands into yours.
+- **Training shown, not counted** (Z6, `ZFighterTasks`): on a saga's "grow stronger" step a master you speak to sets a
+  real task and says why the story needs it: the first saga, dodge ten river stones in a row then hold a crouched stance
+  20 seconds while he shoves you; the third, carry a Training Boulder 10 blocks up (it slows you) then stand 30 seconds
+  under falling water while it drains you. A short nod from him ends each. Catching a wild horse without ki is built for
+  later quests. The stat count still ends the step too.
+- **A bean at the last breath** (Z7, `ZFighterStoryFight`): once a saga, if you go down in a story fight with a master
+  or a companion of yours within 32 blocks, they run in, your view glances to them, and they press a Hermit Bean into your
+  hand: you're up and whole and the foe turns on them. No one near, nothing happens.
+- **Word of what you did** (Z8): the server-wide "has told the saga" and "has earned a title" lines are gone. Townsfolk who
+  saw a saga's end, a planet freed or a story foe's fate talk of it for days (Kingdoms' town talk); masters hear of it; a
+  child near you plays at being you (your name, a pretend blast); folk near a master try the technique you last told a
+  saga with.
+- **The downed foe** (Z9): a saga boss going down is the win (he lies where he fell). Bring him round and he thanks you
+  and leaves; finish him; or walk away (48 blocks or 3 minutes) and he gets up and limps off. Each is remembered.
+- **The master remembers** (Z10, `ZFighterMemory`, kept through death): masters greet you by it (heard you spared him,
+  heard how it ended, the whole town's telling your story, cold once you've taken a dark lesson: a good master's lessons
+  are then worth half; a dark master warms to a killer). A master who has taught you three lessons watches your story
+  fights from afar: as the foe falls you feel him, and he says so next time. (His visit to your door is left for wave 4's
+  masters.)
+- **The aura follows the form** (S1, Andy's note): the aura button is gone from the training screen; base and Supers 1 to
+  3 (and the Legend line) burn Sparking, Super 4 and the divine forms Godly, Primal Super, God and the rubber forms Smooth.
+  The saga button's removal comes with wave 2's in-world starts, so sagas are never left without a way to begin.
+- Compiled; not played.
+
+## 0.30.24 (2026-12-02): Box crossbow - a repeating crossbow with a box of bolts (Bronze and Sellswords p2) (#2617)
+
+- **Box Crossbow** (Tool Forge, as four parts need: bow limb, bow grip, bowstring and a large plate, the plate being the box).
+  Bolts only. Hold right mouse on an empty one for the long load, twice a crossbow's (the limbs' draw speed shortens it,
+  Quick Charge still counts): it takes up to 5 bolts from your pack, one onto the string and four into the box. Then each
+  click fires, and the lever drops the next bolt onto the string; the hotbar shows the lever's short wait (8 ticks over
+  the draw speed) before the next shot. Multishot fires its copies with every bolt. The tooltip counts the bolts in the box.
+- Its picture is the Tinkers crossbow of your materials with a wooden, iron-banded box on top that shows bolts while it
+  holds some; the pull stages stretch over the long load.
+- After Mercenaries and Artificers' repeating crossbow (CC0; design only, credit in `licenses/mercenaries-and-artificers/`).
+  Classes: `tinkering/ranged/BoxCrossbowItem`, `BoxCrossbow`; `ToolType.BOX_CROSSBOW`.
+- Built; not played. Not tested in game: the load and volley, the Tool Station build, the box's look in hand and in the
+  inventory.
+
+## 0.30.25 (2026-12-02): downed grave-gnawers lie flat (#2622)
+
+- **Downed hunched GeckoLib bodies** (Andy: "Grave gnawers dont ragdoll correctly"): a downed grave-gnawer kept its modelled hunch lying down, its chest and head propped up and its arms thrown up, since GeckoLib added the downed pose's limb turns on top of the turns its bones are modelled with. `DownedPose.geo` now sets the limbs outright and straightens everything they hang from (`client/wounds/GeoStraighten`), so it lies, crawls and slumps like anyone else. Same for the gnawer leader, river drowned, hags, grave brute, fog-wight and bloated dead.
+- Built; not played.
+
+## 0.30.26 (2026-12-02): stylish combat 6 - the Arsenal's Far stance (#2618)
+
+- **Far** (`power.arsenal.ArsenalFar`, left arrow): every Reach brings the void flintlock pair, unless one is already in
+  hand. A flintlock fired in Far is never spent, so there's no reload.
+- **Charged shots, every ranged weapon** held to shoot (bows, crossbows as they load, tridents, the flintlocks, other
+  mods' bows and crossbows): a purple ball gathers at the arrow's tip or the muzzle and a bar fills on the action bar,
+  5 s to full. What it shoots hits harder by the hold (up to 4x); a full charge goes off where it lands like TNT. A tap
+  is still a plain shot. TaCZ guns fire their own way and aren't charged.
+- **Portal ammo**: after the first real shot in Far, bows and crossbows draw arrows of portal energy and never use up
+  yours (`PlayerArrowPickMixin`); they trail violet and can't be picked up.
+- Compiled; not played.
+
+## 0.30.27 (2026-12-02): bronze panoplies - forging and the cheek-helm view (#2621)
+
+- **Smithing Anvil**: forges Jaymo's Kingdoms' crested bronze (3/5/4/2 ingots) and heavy bronze (5/8/7/4) from bronze, found by id (`ArmourForging`).
+- **Cheek helms**: the heavy bronze cheek helm (tag `jaymospowers:cheek_helms`) frames the first-person view with dark bronze cheek pieces down both sides and a brow across the top, with the great helm's breathing; `/helmview off` turns it off too (`GreatHelmView`).
+- Built; not played.
+
+## 0.30.28 (2026-12-02): stylish combat 7 - the Arsenal's Footwork stance (#2623)
+
+- **Quick feet** (Footwork, up arrow; `stamina.Dodge#quickFeet`): three dashes or flips back to back, only 2 ticks
+  apart, before the usual wait comes back (the run starts afresh 1.5 s after its first); a flinch or a miss's recovery
+  doesn't hold them back. Feathers are spent as usual.
+- **Rift step** (`power.arsenal.ArsenalFootwork`, Sprint + R in Footwork): through a rift to just over the head of the
+  foe you're locked onto, or the one under the crosshair within 20 blocks, else 8 blocks the way you look. Once until you
+  touch the ground or step off a foe's head (`mortal.AirCombo#onStep`). In Footwork it takes Sprint + R ahead of the
+  Void Arsenal's Blink.
+- Compiled; not played.
+
+## 0.30.29 (2026-12-02): stylish combat 8 - the Arsenal's Guard stance (#2624)
+
+- **Rift arms** (`power.arsenal.ArsenalGuard`, Guard stance, down arrow): the guard key (F) raises arms coated in rift,
+  whatever is in hand (void motes on the forearms for everyone). Any blow from anywhere (melee, shots, blasts) is warped
+  away whole, for feathers (half a feather a point); with none left the coating gives way for 2.5 s. Never falls, fire,
+  drowning, hunger, wither or magic.
+- **Sent back**: what the arms warp is kept (up to 40; the action bar says how much). F pressed with Sneak or Sprint
+  held opens the release for 4 ticks: a blow landing inside it is met by everything kept plus the blow itself, out of a
+  rift into the one who threw it (thrown back reeling). Pressed too early or too late, what was kept is spent for
+  nothing.
+- **The windows** (the timing bar under the crosshair): a red sliver for the first 2 ticks, the perfect parry to 5, the
+  parry to 10, then a plain warp. One parry, then 1 s before the next. A parry throws the attacker back reeling and
+  readies your riposte; a perfect one gives feathers back.
+- **The red sliver**: the portal closes on the attacker. One with arms loses the one it struck with; anything else (or
+  one with no arm left) is swallowed whole into the void and is gone. Players lose the arm and never get swallowed;
+  bosses only reel hard. A shot caught in the sliver vanishes into the rift.
+- Compiled; not played.
+
+## 0.30.30 (2026-12-02): red glints show only as a charged blow comes out (#2625)
+
+- **Held heavies**: a charged (held) melee heavy no longer flashes its red star a moment into the charge. The red star, with its low bell and drum, now shows only as the blow is let go (key up, the 8 s charge running out, or a carried dash coming to its stop), about 3 ticks before it lands, so a foe can't read the timing from the start of the charge (`ComboClashCompat.release`).
+- **Mobs' red blows**: charged the same way. A red blow winds up for 14 to 30 ticks (rolled each time) with the arms raised and no star; the red star, drum and crosshair cue come only 5 to 8 ticks before it lands (`AttackTells.windUp`, `redLead`). White and yellow blows are unchanged.
+- Built; not played.

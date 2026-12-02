@@ -139,6 +139,7 @@ wood 60, 0, 0, 0 / 0, 0, 0; bone 100, +.05, -.05, +.05 / -.25, +.05, 1.25; coppe
 | --- | --- | --- | --- |
 | Longbow | limb, limb, grip, bowstring | 1 | 120 durability before limbs, x1.5; Tool Forge (4 parts) |
 | Crossbow | limb, grip, bowstring | 1 | durability x2 |
+| Box Crossbow | limb, grip, bowstring, large plate | 1 | durability x2; the plate is the box (a quarter share of durability, no melee attack); Tool Forge (4 parts) |
 | Javelin | small blade, tool handle, limb, grip | 1 | attack 3, speed 1.1; Tool Forge (4 parts) |
 | Arrow | arrow head, shaft, fletching | 4 | |
 | Throwing Axe | arrow head, shaft | 2 | stacks to 16 |
@@ -165,6 +166,12 @@ How the numbers work (all constants in `ToolStats` and `ToolType.Ranged`):
 
 * **Longbow** / **Crossbow**: a vanilla `BowItem` / `CrossbowItem` underneath (so ammo search, Infinity, Multishot, Piercing, the pull
   animation, Kingdoms' archery checks, skeletons' preferences all just work). A broken one can't be drawn.
+* **Box crossbow** (`ranged/BoxCrossbowItem`, tuning in `BoxCrossbow`; after Mercenaries and Artificers' repeating
+  crossbow): bolts only. Empty, holding right mouse is a long load, twice the crossbow's charge time over the draw speed
+  (Quick Charge counts), timed by the item itself; it takes up to 5 bolts from the pack, one onto the string and the rest into
+  the box (the `box_crossbow_box` component). Each click fires, and the lever drops the next bolt from the box onto the
+  string, with a cooldown of 8 ticks over the draw speed before the next shot. Multishot's copies come with every bolt.
+  Its model is the crossbow's with the box drawn on (showing bolts while it holds some), pull stages stretched to the long load.
 * **Javelin**: held back like a trident (8 ticks at least) and thrown on release, as the Armory's `ThrownWeapon`: it hits the first thing
   it meets, bounces off and lies where it falls (no loyalty needed) for its thrower to pick up, wearing 1 a throw. In the hand it is a
   3-attack spear (Better Combat `spear`).

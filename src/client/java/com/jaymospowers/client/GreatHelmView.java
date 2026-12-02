@@ -27,9 +27,16 @@ import net.minecraft.world.item.Item;
  * under the hotbar and the rest of the HUD), and you hear your own breath, muffled, in and out: slow at rest, quicker
  * while you sprint or are hurt. {@code /helmview on|off} turns it off for good (the client's own setting). The Rig's
  * faceplate has its own view and is left alone.
+ * <p>
+ * A closed bronze cheek helm ({@code jaymospowers:cheek_helms}: Jaymo's Kingdoms' heavy bronze) frames the view the other
+ * way: its cheek pieces dark down both sides and its brow across the top, the middle open. The same breath and setting.
  */
 public final class GreatHelmView {
 	public static final TagKey<Item> GREAT_HELMS = TagKey.create(Registries.ITEM, JaymosPowers.id("great_helms"));
+	public static final TagKey<Item> CHEEK_HELMS = TagKey.create(Registries.ITEM, JaymosPowers.id("cheek_helms"));
+	/** A cheek helm's cheek pieces (shares of the screen's width) and brow (of its height), and its bronze's colour. */
+	static final float CHEEK = 0.16F, BROW = 0.1F, CHEEK_FADE = 0.06F;
+	static final int BRONZE = 0xFF24170B, BRONZE_CLEAR = 0x0024170B;
 	/** The steel above and below the slit, as shares of the screen's height, and how far each fades into the view. */
 	static final float TOP = 0.17F, BOTTOM = 0.21F, FADE = 0.07F;
 	/** The steel's colour (opaque), and the shade it fades to. */
@@ -49,7 +56,11 @@ public final class GreatHelmView {
 		HudElementRegistry.attachElementBefore(VanillaHudElements.MISC_OVERLAYS, JaymosPowers.id("great_helm_view"), (graphics, delta) -> {
 			Minecraft minecraft = Minecraft.getInstance();
 			if (minecraft.player != null && active(minecraft, minecraft.player)) {
-				render(graphics);
+				if (minecraft.player.getItemBySlot(EquipmentSlot.HEAD).is(CHEEK_HELMS)) {
+					renderCheeks(graphics);
+				} else {
+					render(graphics);
+				}
 			}
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
@@ -78,7 +89,7 @@ public final class GreatHelmView {
 	/** Whether the slit is over this player's view now. */
 	static boolean active(Minecraft minecraft, LocalPlayer player) {
 		return on() && minecraft.options.getCameraType().isFirstPerson() && !player.isSpectator()
-			&& player.getItemBySlot(EquipmentSlot.HEAD).is(GREAT_HELMS);
+			&& (player.getItemBySlot(EquipmentSlot.HEAD).is(GREAT_HELMS) || player.getItemBySlot(EquipmentSlot.HEAD).is(CHEEK_HELMS));
 	}
 
 	private static void render(GuiGraphicsExtractor g) {
@@ -88,6 +99,22 @@ public final class GreatHelmView {
 		g.fillGradient(0, top, w, top + fade, STEEL, CLEAR);
 		g.fillGradient(0, h - bottom - fade, w, h - bottom, CLEAR, STEEL);
 		g.fill(0, h - bottom, w, h, STEEL);
+	}
+
+	private static void renderCheeks(GuiGraphicsExtractor g) {
+		int w = g.guiWidth(), h = g.guiHeight();
+		int cheek = Math.round(w * CHEEK), brow = Math.round(h * BROW), fade = Math.round(w * CHEEK_FADE), browFade = Math.round(h * FADE);
+		g.fill(0, 0, w, brow, BRONZE);
+		g.fillGradient(0, brow, w, brow + browFade, BRONZE, BRONZE_CLEAR);
+		g.fill(0, 0, cheek, h, BRONZE);
+		g.fill(w - cheek, 0, w, h, BRONZE);
+		// the gradient runs top to bottom, so the sides fade a strip at a time
+		for (int i = 0; i < fade; i++) {
+			int alpha = Math.round(255.0F * (1.0F - (i + 1.0F) / (fade + 1.0F)));
+			int shade = (alpha << 24) | (BRONZE & 0xFFFFFF);
+			g.fill(cheek + i, 0, cheek + i + 1, h, shade);
+			g.fill(w - cheek - i - 1, 0, w - cheek - i, h, shade);
+		}
 	}
 
 	private static int say(FabricClientCommandSource source) {

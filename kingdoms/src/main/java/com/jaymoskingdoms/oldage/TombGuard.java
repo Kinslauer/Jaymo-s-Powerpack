@@ -37,7 +37,8 @@ import org.jspecify.annotations.Nullable;
  * their people's arms ({@link People}): the first of each pair with the people's own blade (and the Pillared folk's tall
  * shield), the second with the people's other (the Pillared folk's leaf spear and round shield). They wake with their
  * ruler, when struck, or when someone walks right up to them. A shield turns aside some of the blows struck at its front.
- * Now and then one drops its weapon: the old age's arms are found in their guards' hands.
+ * Now and then one drops its weapon: the old age's arms are found in their guards' hands. The Pillared guard wear their
+ * people's bronze ({@link OldRuler#dress}): crested bronze round the tomb, heavy bronze when their consul rallies them.
  */
 public class TombGuard extends Monster {
 	// ---- tuning ----
@@ -87,8 +88,11 @@ public class TombGuard extends Monster {
 		return People.byId(this.entityData.get(PEOPLE));
 	}
 
-	/** Stands them by their ruler's tomb at {@code at}, in their people's arms ({@code second}: the second guard's). */
-	void settle(People people, BlockPos at, boolean asleep, boolean second) {
+	/**
+	 * Stands them by their ruler's tomb at {@code at}, in their people's arms ({@code second}: the second guard's;
+	 * {@code rallied}: called up by their ruler, who keeps his best about him).
+	 */
+	void settle(People people, BlockPos at, boolean asleep, boolean second, boolean rallied) {
 		this.entityData.set(PEOPLE, people.ordinal());
 		this.tomb = at;
 		this.setHomeTo(at, TERRITORY);
@@ -100,6 +104,9 @@ public class TombGuard extends Monster {
 		}
 		this.setDropChance(EquipmentSlot.MAINHAND, ARMS_DROP);
 		this.setDropChance(EquipmentSlot.OFFHAND, ARMS_DROP);
+		if (people == People.PILLARED) {
+			OldRuler.dress(this, rallied ? "heavy_bronze" : "crested_bronze", ARMS_DROP);
+		}
 		this.setCustomName(Component.translatable("entity.jaymoskingdoms.tomb_guard." + people.id));
 		this.setCustomNameVisible(false);
 		this.dormant = asleep;

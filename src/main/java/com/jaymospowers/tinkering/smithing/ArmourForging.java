@@ -3,6 +3,8 @@ package com.jaymospowers.tinkering.smithing;
 import com.jaymospowers.tinkering.smeltery.Molten;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -17,6 +19,8 @@ public final class ArmourForging {
 	/** Ingots each piece takes: helmet, chestplate, leggings, boots (vanilla's). */
 	public static final int[] INGOTS = {5, 8, 7, 4};
 	private static final String[] PIECES = {"helmet", "chestplate", "leggings", "boots"};
+	/** Kingdoms' crested bronze is light kit: as little bronze as Frontier's settler gear takes iron. */
+	private static final int[] LIGHT = {3, 5, 4, 2};
 
 	private ArmourForging() {
 	}
@@ -37,12 +41,24 @@ public final class ArmourForging {
 		if (com.jaymospowers.tinkering.StarMetals.NULL_IRON_ARMOUR[0] != null) {
 			add(out, Molten.NULL_IRON, com.jaymospowers.tinkering.StarMetals.NULL_IRON_ARMOUR);
 		}
+		// Kingdoms' bronze panoplies, found by id (without Kingdoms there are none); the set is the id's middle part
+		kingdomsSet(out, "crested_bronze", LIGHT);
+		kingdomsSet(out, "heavy_bronze", INGOTS);
 		return out;
 	}
 
 	private static void add(List<Forging.Option> out, Molten metal, Item[] items) {
 		for (int i = 0; i < items.length; i++) {
 			out.add(new Forging.Option("armour/" + metal.id + "/" + PIECES[i], new ItemStack(items[i]), metal, INGOTS[i], Forging.hitsFor(INGOTS[i])));
+		}
+	}
+
+	private static void kingdomsSet(List<Forging.Option> out, String set, int[] ingots) {
+		for (int i = 0; i < PIECES.length; i++) {
+			Item item = BuiltInRegistries.ITEM.getOptional(Identifier.fromNamespaceAndPath("jaymoskingdoms", set + "_" + PIECES[i])).orElse(null);
+			if (item != null) {
+				out.add(new Forging.Option("armour/" + set + "/" + PIECES[i], new ItemStack(item), Molten.BRONZE, ingots[i], Forging.hitsFor(ingots[i])));
+			}
 		}
 	}
 }

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/fence_side",
+  "textures": {
+    "texture": "jaymoskitchen:block/olive_planks"
+  }
+}

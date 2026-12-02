@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "W#W",
+    "W#W"
+  ],
+  "key": {
+    "W": "jaymoskitchen:olive_planks",
+    "#": "minecraft:stick"
+  },
+  "result": {
+    "id": "jaymoskitchen:olive_fence",
+    "count": 3
+  }
+}
