@@ -88,7 +88,9 @@ public final class MakeWay {
 	 * it asks them to move, and they do (if they can).
 	 */
 	static void stalled(ServerLevel level, Mob mob, @Nullable Path path) {
-		if (path == null || path.isDone() || !(mob instanceof Villager || mob instanceof Folk) || mob.isSleeping() || Downed.isDowned(mob)) {
+		if (path == null || path.isDone() || !(mob instanceof Villager || mob instanceof Folk) || mob.isSleeping() || Downed.isDowned(mob)
+			|| Retaliation.brawling(mob) || Comrades.target(mob) != null) {
+			// (Andy 2026-12-02) one coming at someone in a fight doesn't ask them "pardon me, may I get by?"
 			return;
 		}
 		long now = level.getGameTime();
