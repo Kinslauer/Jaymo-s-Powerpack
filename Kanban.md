@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-02 02:04). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-02 02:25). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -24,7 +24,6 @@ kanban-plugin: board
 
 ## In review
 
-- [ ] [[Inbox/hair-salon-3|hair-salon-3]] · ☁️ Cloud · #2568 · in-review
 
 
 ## Needs Andy
