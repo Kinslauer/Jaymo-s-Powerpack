@@ -21,3 +21,4 @@ thread: cmsg_017LSt6rWz6CzxSGvzDd41XWXwL557sgjovfLBgYdWb4vw
 - 2026-12-02 03:09 Planned hints 359-361; RPG classes thread (claude-cloud) builds it when its turn comes (Andy: "start and finish the rest of the patches").
 - 2026-12-02 03:39 Claimed early by claude-cloud (RPG classes thread): builds in parallel with wave 3 (Sorcerer code only), merges after wave 3. Hints 359-361.
 - 2026-12-02 03:53 Hints moved to 382-384 (master reached 375).
+- 2026-12-02 04:02 Wave 3 merged (#2581, #2582); this wave is now unblocked.
