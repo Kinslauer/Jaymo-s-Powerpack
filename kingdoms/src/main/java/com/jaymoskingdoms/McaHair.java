@@ -95,6 +95,14 @@ final class McaHair {
 		}
 	}
 
+	/** Whether {@code who} is male by MCA's reckoning: a villager's genes, or the look a player chose (for beards). */
+	static boolean male(LivingEntity who) {
+		if (who instanceof VillagerEntityMCA v) {
+			return v.getGenetics().getGender() == Gender.MALE;
+		}
+		return who instanceof ServerPlayer p && PlayerSaveData.get(p).isEntityDataSet() && PlayerSaveData.get(p).getGender() == Gender.MALE;
+	}
+
 	/** Whether {@code who} is a man by MCA's reckoning (players never count: nobody is born bald who picks their own look). */
 	static boolean man(LivingEntity who) {
 		return who instanceof VillagerEntityMCA v && v.getGenetics().getGender() == Gender.MALE;

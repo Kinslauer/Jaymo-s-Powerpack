@@ -25,7 +25,7 @@ import net.minecraft.world.item.Items;
  * in creative). The numbers come from the server ({@link HairGrowth.Info}), asked for when the page opens.
  */
 public final class HairScreen extends Screen {
-	private static final int W = 270, H = 196, PAD = 10, ROW = 22, HEAD = 36;
+	private static final int W = 270, H = 226, PAD = 10, ROW = 18, HEAD = 36;
 	private static final Identifier COMB = Identifier.fromNamespaceAndPath("mca", "comb");
 
 	public HairScreen() {
@@ -75,8 +75,19 @@ public final class HairScreen extends Screen {
 				Component.translatable("gui.jaymoskingdoms.hair.next", HairGrowth.lengthName(next), days)});
 		}
 		if (info.tie() != HairGrowth.UNTIED) {
-			String tie = info.tie() == HairGrowth.BUN ? "bun" : info.tie() == HairGrowth.TWO_TAILS ? "two_tails" : "ponytail";
+			String tie = switch (info.tie()) {
+				case HairGrowth.BUN -> "bun";
+				case HairGrowth.TWO_TAILS -> "two_tails";
+				case HairGrowth.BRAID -> "braid";
+				case HairGrowth.TWO_BRAIDS -> "two_braids";
+				case HairGrowth.TOPKNOT -> "topknot";
+				case HairGrowth.QUEUE -> "queue";
+				default -> "ponytail";
+			};
 			rows.add(new Component[] {Component.translatable("gui.jaymoskingdoms.hair.tied"), Component.translatable("gui.jaymoskingdoms.hair.tie." + tie)});
+		}
+		if (info.beard() >= 0) {
+			rows.add(new Component[] {Component.translatable("gui.jaymoskingdoms.hair.beard"), HairGrowth.beardName(info.beard())});
 		}
 		if (info.dyeDays() > 0) {
 			rows.add(new Component[] {Component.translatable("gui.jaymoskingdoms.hair.dye"), Component.translatable("gui.jaymoskingdoms.hair.dye_days", info.dyeDays())});
@@ -85,6 +96,9 @@ public final class HairScreen extends Screen {
 		boolean all = player != null && player.isCreative();
 		if (all || carries(HairGrowth.SCISSORS) || carries(Items.SHEARS)) {
 			rows.add(tool("cut"));
+		}
+		if (info.beard() >= 0 && (all || carries(HairGrowth.RAZOR) || carries(HairGrowth.SCISSORS))) {
+			rows.add(tool("shave"));
 		}
 		if (all || carries(HairGrowth.HAIR_TIE)) {
 			rows.add(tool(length >= HairGrowth.TIE_LENGTH ? "tie" : "tie_short"));
@@ -138,9 +152,9 @@ public final class HairScreen extends Screen {
 			Component[] r = rows.get(i);
 			Ui.row(graphics, x + PAD, ry, x + W - PAD, ry + ROW - 2, i, false);
 			boolean tool = r[1].getString().isEmpty();
-			Ui.line(graphics, this.font, r[0], x + PAD + 4, ry + 6, tool ? w - 8 : 90, tool ? Ui.TEXT : Ui.DIM);
+			Ui.line(graphics, this.font, r[0], x + PAD + 4, ry + 4, tool ? w - 8 : 90, tool ? Ui.TEXT : Ui.DIM);
 			if (!tool) {
-				Ui.lineRight(graphics, this.font, r[1], x + W - PAD - 4, ry + 6, w - 100, Ui.TEXT);
+				Ui.lineRight(graphics, this.font, r[1], x + W - PAD - 4, ry + 4, w - 100, Ui.TEXT);
 			}
 		}
 	}
