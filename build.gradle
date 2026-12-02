@@ -194,6 +194,10 @@ def packMods = [
 	[dep: "maven.modrinth:wizards:KQuYpfVP", cf: [734325, 9062861]],
 	[dep: "maven.modrinth:archers:SXwTz6Sf", cf: [932359, 9062864]],
 	[dep: "maven.modrinth:rogues-and-warriors:vMFN5Fd1", cf: [1048409, 9110999]],
+	// Paladins & Priests (2026-12-02, Andy's Skill Tree picks: "ship Paladins & Priests unchanged"), same author and
+	// licence (all rights reserved: shipped unchanged, downloaded by id, never copied). Its holy spells are learned on
+	// Kingdoms' Paladin and Cleric trees (RpgSeriesGate); needs Runes and the Structure Pool API (both here). Client and server.
+	[dep: "maven.modrinth:paladins-and-priests:miPZjBNT", cf: [856548, 9111000]],
 	// Bag of Holding 26.3.5 (MPL-2.0, Fuzs): leather/iron/golden bags (Item Interactions bundled inside; needs Puzzles Lib
 	// and Forge Config API Port, both above). Grid recipes dropped (Uncraftable): Kingdoms' Mages enchant them (0.7.517).
 	[dep: "maven.modrinth:bag-of-holding:Kz2iNqzF", cf: [593996, 9201657]],

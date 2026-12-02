@@ -29,6 +29,8 @@ import org.jspecify.annotations.Nullable;
  * Survivalist sets the Bear Trap too.</li>
  * <li>Its warrior book (Shout, Charge, Last Stand, Mortal Strike, Throw, Throw Net): the Warlord, the Brute and the Rider;
  * the Survivalist throws the net too.</li>
+ * <li>Paladins &amp; Priests: its paladin book the Paladin's, its priest book the Cleric's, the holy wand's and staff's own
+ * spells both (the Lightwell's heal is the well's own).</li>
  * </ul>
  * (0.7.516) A spell must also be learned ({@link Learnables}): its perk on the skill web or a trainer's lesson. Learned
  * spells are handed to Spell Engine as one more spell source, so they show on the spell bar with the right weapon held,
@@ -45,6 +47,9 @@ public final class RpgSeriesGate {
 	static final Set<String> SURVIVALIST_SPELLS = Set.of("bear_trap", "throw_net");
 	/** (class trees) The warrior book's spells the Warlord casts (Shout, Throw Net); the Brute the rest, both Mortal Strike. */
 	static final Set<String> WARLORD_SPELLS = Set.of("shout", "throw_net");
+	/** Paladins &amp; Priests' paladin book; the rest is the priest book, but for the holy wand's and staff's own spells. */
+	static final Set<String> PALADIN_SPELLS = Set.of("flash_heal", "blessed_strikes", "divine_protection", "judgement", "battle_banner", "immolation");
+	static final Set<String> HOLY_WEAPON_SPELLS = Set.of("heal", "holy_shock");
 	/** The learned spells' source in Spell Engine's list. */
 	static final String SOURCE = "jaymoskingdoms_learned";
 	/** Ticks between two "only a ... casts this" lines for the same player. */
@@ -80,6 +85,10 @@ public final class RpgSeriesGate {
 				}
 				yield classes;
 			}
+			// Paladins & Priests: the paladin book the Paladin's, the priest book the Cleric's, the holy wand and staff both
+			case "paladins" -> PALADIN_SPELLS.contains(path) ? EnumSet.of(PlayerClass.PALADIN)
+				: HOLY_WEAPON_SPELLS.contains(path) ? EnumSet.of(PlayerClass.PALADIN, PlayerClass.CLERIC)
+				: path.equals("lightwell_heal") ? null : EnumSet.of(PlayerClass.CLERIC);
 			default -> null;
 		};
 	}

@@ -12,6 +12,16 @@
   and Ranger, Throw Net's by Warlord and Ranger. Extensive Barrage needs a fourth arrow; Torrential Arrows still spends
   one of your arrows per falling arrow (no free projectiles). Serrated Traps leave an open leg wound (Powers' bleeding).
   Enrage (Brute) is in the rage itself: blows taken fill it half again as fast, and a rage swells you a little.
+- **Paladins & Priests** (shipped by Powers): its twelve spells are learned on the trees, the paladin book's on the
+  Paladin's (Flash Heal, Blessed Strikes, Divine Protection, Battle Banner and Judgement beside the gifts they are like,
+  and Immolation), the priest book's on the Cleric's (Circle of Healing and Lightwell beside the Healer's prayers and
+  Sanctify, and Holy Light, Levitate, Penance and Barrier); the holy wand's Heal and staff's Holy Shock any Paladin or
+  Cleric casts. Upgrades ride their spells as Spell Engine data, and our own gifts in Java (`HolyUpgrades`): Lay on
+  Hands (Improved, Divine Strength, Cleanse), the Smite (Seal of Wrath or Light), Shield of Faith (Improved, Pursuit of
+  Justice or Blessed Protection), Justice's Judgment (Improved, Empowered), the Aura (Protective Banner), the Healer's
+  prayers (Improved, Mass Dispel or Sheltering Light), Sanctify (Improved, Cleansing Light or Empowered Ground).
+  Passives: Redoubt/Vengeance, Conviction/Blessing of Freedom, Ardent Defender; Healing Focus, Fade, Pain
+  Suppression/Celestial Orbs. Incanters' Cadence went to the Mage. The holy staff's three rows sit on both trees.
 - New status effects (`SpellUpgradeEffects`): Phase Shift (no blow lands for 0.6 s after a dodge), arcane and blizzard
   slows, Arcane Exposure, scorched and Winter's Chill (Spell Power vulnerabilities), arcane and blazing speed, Nimble
   Shield, Presence of Mind and Arctic Reflex (next arcane or frost spell casts at once), and the three wards; Hunter's

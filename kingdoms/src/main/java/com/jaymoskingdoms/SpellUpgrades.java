@@ -22,11 +22,15 @@ import net.minecraft.world.entity.player.Player;
  * <li>"Upon rolling" in Skill Tree is our dodge (Left Alt): Jaymo's Powers tells Spell Engine of each dodge
  * ({@code SpellEngineCompat}), so the passives that wait on a roll fire on a dodge.</li>
  * </ul>
- * The status effects the upgrades lay are {@link SpellUpgradeEffects}.
+ * Paladins &amp; Priests' own spells are learned the same way, a node each on the Paladin's and the Cleric's trees
+ * ({@link #teacher}). The status effects the upgrades lay are {@link SpellUpgradeEffects}; the upgrades to our own
+ * Paladin and Cleric gifts are {@link HolyUpgrades}.
  */
 public final class SpellUpgrades {
 	/** Each upgrade node's key, with the spells it hands to Spell Engine. */
 	private static final Map<String, List<String>> SPELLS = new LinkedHashMap<>();
+	/** Another mod's spell (Paladins &amp; Priests') learned on a tree node: the spell's id, with its node's key. */
+	private static final Map<String, String> TEACHERS = new java.util.HashMap<>();
 
 	private SpellUpgrades() {
 	}
@@ -36,6 +40,17 @@ public final class SpellUpgrades {
 		List<String> forks, String... spells) {
 		ClassTrees.add(key, classes, 1, cost, minLevel, row, col, requires, forks);
 		SPELLS.put(key, List.of(spells));
+		for (String spell : spells) {
+			if (!spell.startsWith(JaymosKingdoms.MOD_ID + ":")) {
+				TEACHERS.put(spell, key);
+			}
+		}
+	}
+
+	/** The node that teaches {@code spell} (another mod's, learned on a tree), or null. */
+	static @org.jspecify.annotations.Nullable String teacher(String spell) {
+		ClassTrees.ready();
+		return TEACHERS.get(spell);
 	}
 
 	/** The upgrade spells {@code player} has learned. */

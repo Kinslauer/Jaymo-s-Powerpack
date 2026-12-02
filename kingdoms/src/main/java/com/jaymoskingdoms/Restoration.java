@@ -385,6 +385,10 @@ public final class Restoration {
 			return false;
 		}
 		PowersCompat.mend(target, MENDING_HEAL * power * DivineBorn.heal(player) * Litany.healer(player));
+		if (player instanceof ServerPlayer cleric) {
+			// (class trees: Healing Focus, Pain Suppression, Celestial Orbs)
+			HolyUpgrades.prayed(cleric, target);
+		}
 		PowersCompat.closeCut(target);
 		PowersCompat.easeFever(target);
 		PowersCompat.cureCurses(target);
@@ -404,6 +408,10 @@ public final class Restoration {
 		// (a held spell: broken, the circle goes out)
 		Concentration.hold(player, "sanctuary", (int) (SANCTUARY_TICKS * power), () -> CIRCLES.remove(circle));
 		ring(level, player.position().add(0.0, 0.1, 0.0), SANCTUARY_RADIUS, GOLD);
+		if (player instanceof ServerPlayer cleric) {
+			// (class trees: Mass Dispel, Sheltering Light)
+			HolyUpgrades.sanctuary(cleric, player.position(), SANCTUARY_RADIUS);
+		}
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.0F, 1.4F);
 		return true;
 	}
@@ -420,6 +428,9 @@ public final class Restoration {
 			beam(level, player, target, GOLD);
 		}
 		PowersCompat.restore(target);
+		if (player instanceof ServerPlayer cleric) {
+			HolyUpgrades.prayed(cleric, target);
+		}
 		if (wasDown && Downed.isDowned(target)) {
 			// (no Powers to bring them round: asked of whoever holds the downed state)
 			target.addTag(Downed.REVIVE_TAG);

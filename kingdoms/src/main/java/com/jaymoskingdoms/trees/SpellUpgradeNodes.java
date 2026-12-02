@@ -161,11 +161,68 @@ final class SpellUpgradeNodes {
 		SpellUpgrades.node("up_improved_last_stand", EnumSet.of(BRUTE), 21, 1, 15, 2, List.of("warrior_last_stand"), List.of(), "jaymoskingdoms:up_improved_last_stand"); // WB22
 		SpellUpgrades.node("up_juggernaut", EnumSet.of(BRUTE), 23, 1, 15, 1, List.of("up_improved_last_stand"), List.of("up_revenge"), "jaymoskingdoms:up_juggernaut"); // WB23
 		SpellUpgrades.node("up_revenge", EnumSet.of(BRUTE), 23, 1, 15, 3, List.of("up_improved_last_stand"), List.of("up_juggernaut"), "jaymoskingdoms:up_revenge"); // WB24
+		SpellUpgrades.node("up_redoubt", EnumSet.of(PALADIN), 3, 1, 10, 1, List.of(), List.of("up_vengeance"), "jaymoskingdoms:up_redoubt"); // PA1
+		SpellUpgrades.node("up_vengeance", EnumSet.of(PALADIN), 3, 1, 10, 3, List.of(), List.of("up_redoubt"), "jaymoskingdoms:up_vengeance"); // PA2
+		SpellUpgrades.node("up_conviction", EnumSet.of(PALADIN), 8, 1, 11, 1, List.of(), List.of("up_blessing_of_freedom"), "jaymoskingdoms:up_conviction"); // PA3
+		SpellUpgrades.node("up_blessing_of_freedom", EnumSet.of(PALADIN), 8, 1, 11, 3, List.of(), List.of("up_conviction"), "jaymoskingdoms:up_blessing_of_freedom"); // PA4
+		SpellUpgrades.node("up_improved_lay_on_hands", EnumSet.of(PALADIN), 2, 1, 12, 2, List.of(), List.of()); // PA5
+		SpellUpgrades.node("up_divine_strength", EnumSet.of(PALADIN), 4, 1, 12, 1, List.of("up_improved_lay_on_hands"), List.of("up_cleanse")); // PA6
+		SpellUpgrades.node("up_cleanse", EnumSet.of(PALADIN), 4, 1, 12, 3, List.of("up_improved_lay_on_hands"), List.of("up_divine_strength")); // PA7
+		SpellUpgrades.node("up_seal_of_wrath", EnumSet.of(PALADIN), 6, 1, 13, 1, List.of("pal_smite"), List.of("up_seal_of_light")); // PA9
+		SpellUpgrades.node("up_seal_of_light", EnumSet.of(PALADIN), 6, 1, 13, 3, List.of("pal_smite"), List.of("up_seal_of_wrath")); // PA10
+		SpellUpgrades.node("up_improved_shield_of_faith", EnumSet.of(PALADIN), 6, 1, 14, 2, List.of("pal_shield"), List.of()); // PA13
+		SpellUpgrades.node("up_pursuit_of_justice", EnumSet.of(PALADIN), 8, 1, 14, 1, List.of("up_improved_shield_of_faith"), List.of("up_blessed_protection")); // PA14
+		SpellUpgrades.node("up_blessed_protection", EnumSet.of(PALADIN), 8, 1, 14, 3, List.of("up_improved_shield_of_faith"), List.of("up_pursuit_of_justice")); // PA15
+		SpellUpgrades.node("up_improved_judgment", EnumSet.of(PALADIN), 11, 1, 15, 2, List.of("pal_oath"), List.of()); // PA16
+		SpellUpgrades.node("up_empowered_judgment", EnumSet.of(PALADIN), 13, 1, 15, 1, List.of("up_improved_judgment"), List.of()); // PA17
+		SpellUpgrades.node("up_ardent_defender", EnumSet.of(PALADIN), 14, 2, 16, 2, List.of(), List.of(), "jaymoskingdoms:up_ardent_defender"); // PA11
+		SpellUpgrades.node("up_protective_banner", EnumSet.of(PALADIN), 11, 1, 17, 3, List.of("pal_aura"), List.of()); // PA21
+		SpellUpgrades.node("up_improved_immolation", EnumSet.of(PALADIN), 14, 1, 18, 2, List.of("pp_immolation"), List.of(), "jaymoskingdoms:up_improved_immolation"); // PA22
+		SpellUpgrades.node("up_condemn", EnumSet.of(PALADIN), 16, 1, 18, 1, List.of("up_improved_immolation"), List.of("up_consecration"), "jaymoskingdoms:up_condemn"); // PA23
+		SpellUpgrades.node("up_consecration", EnumSet.of(PALADIN), 16, 1, 18, 3, List.of("up_improved_immolation"), List.of("up_condemn"), "jaymoskingdoms:up_consecration"); // PA24
+		SpellUpgrades.node("up_healing_focus", EnumSet.of(CLERIC), 3, 1, 10, 2, List.of(), List.of(), "jaymoskingdoms:up_healing_focus"); // CL1
+		SpellUpgrades.node("up_fade", EnumSet.of(CLERIC), 8, 1, 11, 2, List.of(), List.of(), "jaymoskingdoms:up_fade"); // CL3
+		SpellUpgrades.node("up_improved_holy_light", EnumSet.of(CLERIC), 6, 1, 12, 2, List.of("pp_holy_beam"), List.of(), "jaymoskingdoms:up_improved_holy_light"); // CL5
+		SpellUpgrades.node("up_graceful_channeling", EnumSet.of(CLERIC), 8, 1, 12, 1, List.of("up_improved_holy_light"), List.of("up_searing_light"), "jaymoskingdoms:up_graceful_channeling"); // CL6
+		SpellUpgrades.node("up_searing_light", EnumSet.of(CLERIC), 8, 1, 12, 3, List.of("up_improved_holy_light"), List.of("up_graceful_channeling"), "jaymoskingdoms:up_searing_light"); // CL7
+		SpellUpgrades.node("up_improved_levitate", EnumSet.of(CLERIC), 6, 1, 13, 2, List.of("pp_levitate"), List.of(), "jaymoskingdoms:up_improved_levitate"); // CL8
+		SpellUpgrades.node("up_uplift", EnumSet.of(CLERIC), 8, 1, 13, 1, List.of("up_improved_levitate"), List.of("up_serenity"), "jaymoskingdoms:up_uplift"); // CL9
+		SpellUpgrades.node("up_serenity", EnumSet.of(CLERIC), 8, 1, 13, 3, List.of("up_improved_levitate"), List.of("up_uplift"), "jaymoskingdoms:up_serenity"); // CL10
+		SpellUpgrades.node("up_pain_suppression", EnumSet.of(CLERIC), 14, 2, 14, 1, List.of(), List.of("up_celestial_orbs"), "jaymoskingdoms:up_pain_suppression"); // CL11
+		SpellUpgrades.node("up_celestial_orbs", EnumSet.of(CLERIC), 14, 2, 14, 3, List.of(), List.of("up_pain_suppression"), "jaymoskingdoms:up_celestial_orbs"); // CL12
+		SpellUpgrades.node("up_improved_healing_prayers", EnumSet.of(CLERIC), 11, 1, 15, 2, List.of("cle_healer"), List.of()); // CL13
+		SpellUpgrades.node("up_mass_dispel", EnumSet.of(CLERIC), 13, 1, 15, 1, List.of("up_improved_healing_prayers"), List.of("up_sheltering_light")); // CL14
+		SpellUpgrades.node("up_sheltering_light", EnumSet.of(CLERIC), 13, 1, 15, 3, List.of("up_improved_healing_prayers"), List.of("up_mass_dispel")); // CL15
+		SpellUpgrades.node("up_improved_penance", EnumSet.of(CLERIC), 10, 1, 16, 2, List.of("pp_penance"), List.of(), "jaymoskingdoms:up_improved_penance"); // CL16
+		SpellUpgrades.node("up_hysteria", EnumSet.of(CLERIC), 12, 1, 16, 1, List.of("up_improved_penance"), List.of("up_chastise"), "jaymoskingdoms:up_hysteria"); // CL17
+		SpellUpgrades.node("up_chastise", EnumSet.of(CLERIC), 12, 1, 16, 3, List.of("up_improved_penance"), List.of("up_hysteria"), "jaymoskingdoms:up_chastise"); // CL18
+		SpellUpgrades.node("up_improved_sanctify", EnumSet.of(CLERIC), 6, 1, 17, 2, List.of("cle_sanctify"), List.of()); // CL19
+		SpellUpgrades.node("up_cleansing_light", EnumSet.of(CLERIC), 8, 1, 17, 1, List.of("up_improved_sanctify"), List.of("up_empowered_ground")); // CL20
+		SpellUpgrades.node("up_empowered_ground", EnumSet.of(CLERIC), 8, 1, 17, 3, List.of("up_improved_sanctify"), List.of("up_cleansing_light")); // CL21
+		SpellUpgrades.node("up_improved_barrier", EnumSet.of(CLERIC), 14, 1, 18, 2, List.of("pp_barrier"), List.of(), "jaymoskingdoms:up_improved_barrier"); // CL22
+		SpellUpgrades.node("up_sacred_refuge", EnumSet.of(CLERIC), 16, 1, 18, 1, List.of("up_improved_barrier"), List.of("up_lasting_barrier"), "jaymoskingdoms:up_sacred_refuge"); // CL23
+		SpellUpgrades.node("up_lasting_barrier", EnumSet.of(CLERIC), 16, 1, 18, 3, List.of("up_improved_barrier"), List.of("up_sacred_refuge"), "jaymoskingdoms:up_lasting_barrier"); // CL24
 		SpellUpgrades.node("up_improved_bear_trap", EnumSet.of(THIEF, RANGER), 10, 1, 14, 2, List.of("bear_trap"), List.of(), "jaymoskingdoms:up_improved_bear_trap"); // TH16
 		SpellUpgrades.node("up_serrated_traps", EnumSet.of(THIEF, RANGER), 12, 1, 14, 1, List.of("up_improved_bear_trap"), List.of("up_extensive_coverage"), "jaymoskingdoms:up_serrated_traps"); // TH17
 		SpellUpgrades.node("up_extensive_coverage", EnumSet.of(THIEF, RANGER), 12, 1, 14, 3, List.of("up_improved_bear_trap"), List.of("up_serrated_traps"), "jaymoskingdoms:up_extensive_coverage"); // TH18
 		SpellUpgrades.node("up_improved_throw_net", EnumSet.of(WARLORD, RANGER), 9, 1, 9, 2, List.of("throw_net"), List.of(), "jaymoskingdoms:up_improved_throw_net"); // WB8
 		SpellUpgrades.node("up_ricocheting_net", EnumSet.of(WARLORD, RANGER), 11, 1, 9, 1, List.of("up_improved_throw_net"), List.of("up_reinforced_nets"), "jaymoskingdoms:up_ricocheting_net"); // WB9
 		SpellUpgrades.node("up_reinforced_nets", EnumSet.of(WARLORD, RANGER), 11, 1, 9, 3, List.of("up_improved_throw_net"), List.of("up_ricocheting_net"), "jaymoskingdoms:up_reinforced_nets"); // WB10
+		SpellUpgrades.node("up_holy_staff_specialisation", EnumSet.of(CLERIC, PALADIN), 2, 1, 19, 2, List.of(), List.of(), "jaymoskingdoms:up_holy_staff_specialisation"); // WE34
+		SpellUpgrades.node("up_improved_holy_shock", EnumSet.of(CLERIC, PALADIN), 4, 1, 19, 1, List.of("up_holy_staff_specialisation"), List.of("up_holy_blast"), "jaymoskingdoms:up_improved_holy_shock"); // WE35
+		SpellUpgrades.node("up_holy_blast", EnumSet.of(CLERIC, PALADIN), 4, 1, 19, 3, List.of("up_holy_staff_specialisation"), List.of("up_improved_holy_shock"), "jaymoskingdoms:up_holy_blast"); // WE36
+		SpellUpgrades.node("up_incanters_cadence", EnumSet.of(MAGE), 3, 1, 42, 2, List.of(), List.of(), "jaymoskingdoms:up_incanters_cadence"); // CL2
+		SpellUpgrades.node("pp_flash_heal", EnumSet.of(PALADIN), 5, 1, 0, 0, List.of(), List.of(), "paladins:flash_heal"); // pp_flash_heal
+		SpellUpgrades.node("pp_blessed_strikes", EnumSet.of(PALADIN), 5, 1, 1, 0, List.of(), List.of(), "paladins:blessed_strikes"); // pp_blessed_strikes
+		SpellUpgrades.node("pp_divine_protection", EnumSet.of(PALADIN), 9, 2, 2, 4, List.of(), List.of(), "paladins:divine_protection"); // pp_divine_protection
+		SpellUpgrades.node("pp_battle_banner", EnumSet.of(PALADIN), 13, 2, 3, 3, List.of(), List.of(), "paladins:battle_banner"); // pp_battle_banner
+		SpellUpgrades.node("pp_judgement", EnumSet.of(PALADIN), 9, 2, 4, 3, List.of(), List.of(), "paladins:judgement"); // pp_judgement
+		SpellUpgrades.node("pp_immolation", EnumSet.of(PALADIN), 13, 2, 5, 3, List.of(), List.of(), "paladins:immolation"); // pp_immolation
+		SpellUpgrades.node("pp_circle_of_healing", EnumSet.of(CLERIC), 9, 2, 4, 0, List.of(), List.of(), "paladins:circle_of_healing"); // pp_circle_of_healing
+		SpellUpgrades.node("pp_lightwell", EnumSet.of(CLERIC), 13, 2, 2, 4, List.of(), List.of(), "paladins:lightwell"); // pp_lightwell
+		SpellUpgrades.node("pp_holy_beam", EnumSet.of(CLERIC), 5, 1, 8, 0, List.of(), List.of(), "paladins:holy_beam"); // pp_holy_beam
+		SpellUpgrades.node("pp_levitate", EnumSet.of(CLERIC), 5, 1, 8, 1, List.of(), List.of(), "paladins:levitate"); // pp_levitate
+		SpellUpgrades.node("pp_penance", EnumSet.of(CLERIC), 9, 2, 8, 3, List.of(), List.of(), "paladins:penance"); // pp_penance
+		SpellUpgrades.node("pp_barrier", EnumSet.of(CLERIC), 13, 2, 8, 4, List.of(), List.of(), "paladins:barrier"); // pp_barrier
 	}
 }

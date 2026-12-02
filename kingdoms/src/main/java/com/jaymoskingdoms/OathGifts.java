@@ -138,7 +138,8 @@ public final class OathGifts {
 	/** A smite's extra on {@code target}: Judgment on a lawbreaker, and a Vigil. */
 	static float smite(ServerPlayer paladin, LivingEntity target, float extra) {
 		if (has(paladin, OATH) && Paladins.oath(paladin).equals("justice") && lawbreaker(target)) {
-			extra *= JUDGMENT;
+			// (class trees: Improved and Empowered Judgment)
+			extra *= HolyUpgrades.judgment(paladin, JUDGMENT);
 			paladin.level().sendParticles(ParticleTypes.ENCHANTED_HIT, target.getX(), target.getY(1.0), target.getZ(), 10, 0.3, 0.3, 0.3, 0.2);
 		}
 		return vigil(paladin) ? extra * VIGIL : extra;
@@ -188,7 +189,10 @@ public final class OathGifts {
 			return true;
 		}
 		ServerLevel level = paladin.level();
-		WARDS.put(target, new Ward(paladin.getUUID(), SHIELD_HITS, level.getGameTime() + SHIELD_TICKS));
+		// (class trees: Blessed Protection, Improved Shield of Faith, Pursuit of Justice)
+		WARDS.put(target, new Ward(paladin.getUUID(), HolyUpgrades.shieldHits(paladin, SHIELD_HITS),
+			level.getGameTime() + HolyUpgrades.shieldTicks(paladin, SHIELD_TICKS)));
+		HolyUpgrades.shieldLaid(paladin, target);
 		Fx.orb(level, target.getBoundingBox().getCenter(), target.getBbWidth() + 0.5F, 0xFFE9A0, 20);
 		level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.8F, 1.8F);
 		paladin.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.paladin.shield", target.getDisplayName()));

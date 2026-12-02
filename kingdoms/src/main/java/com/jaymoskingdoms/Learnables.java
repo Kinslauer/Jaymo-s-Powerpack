@@ -34,7 +34,9 @@ import org.jspecify.annotations.Nullable;
 public final class Learnables {
 	/** Spells that come with the weapon (wands' and staffs' own): no perk needed. */
 	static final Set<String> INNATE = Set.of("wizards:arcane_bolt", "wizards:arcane_blast", "wizards:fire_scorch", "wizards:fireball",
-		"wizards:fire_blast", "wizards:frost_shard", "wizards:frostbolt");
+		"wizards:fire_blast", "wizards:frost_shard", "wizards:frostbolt",
+		// Paladins & Priests' holy wand and staff
+		"paladins:heal", "paladins:holy_shock");
 
 	private static final Map<Perk, String> SPELLS = new EnumMap<>(Perk.class);
 	private static final Map<Perk, String> FORMS = new EnumMap<>(Perk.class);
@@ -115,6 +117,11 @@ public final class Learnables {
 		String id = spell.toString();
 		if (INNATE.contains(id)) {
 			return true;
+		}
+		// Paladins & Priests' spells: their node on the class tree
+		String node = SpellUpgrades.teacher(id);
+		if (node != null) {
+			return ClassTrees.has(player, node) > 0;
 		}
 		Perk perk = BY_SPELL.get(id);
 		return perk == null || Skills.of(player).rank(perk) > 0;

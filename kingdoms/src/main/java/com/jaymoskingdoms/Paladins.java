@@ -151,7 +151,8 @@ public final class Paladins {
 			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.paladin.hands_spent"));
 			return;
 		}
-		who.heal(give);
+		// (class trees: Improved Lay on Hands, Divine Strength, Cleanse)
+		who.heal(HolyUpgrades.handsLaid(player, who, give));
 		ClassTrees.give(player, PlayerClass.PALADIN, ClassTrees.XP_HANDS);
 		Fx.beam(level, player.getEyePosition().add(0.0, -0.3, 0.0), who.getBoundingBox().getCenter(), 0.05F, 0xFFE9A0, 8);
 		level.sendParticles(ParticleTypes.HEART, who.getX(), who.getY(1.0), who.getZ(), 5, 0.3, 0.4, 0.3, 0.0);
@@ -174,7 +175,8 @@ public final class Paladins {
 		if (until < player.level().getGameTime() || !FaithExtras.avenged(player) && !Rests.spend(player, Rests.SMITE, 1, smites(player))) {
 			return amount;
 		}
-		float extra = OathGifts.smite(player, target, Restoration.undead(target) ? SMITE_BONUS * 2.0F : SMITE_BONUS);
+		// (class trees: Seal of Wrath, Seal of Light)
+		float extra = HolyUpgrades.smite(player, OathGifts.smite(player, target, Restoration.undead(target) ? SMITE_BONUS * 2.0F : SMITE_BONUS));
 		ClassTrees.give(player, PlayerClass.PALADIN, ClassTrees.XP_SMITE);
 		if (player.level() instanceof ServerLevel level) {
 			Fx.blast(level, target.getBoundingBox().getCenter(), 1.4F, 0xFFE9A0);

@@ -665,6 +665,151 @@ WARRIOR = [
 ]
 
 # The effects the upgrades lay (SpellUpgradeEffects): name, icon colour, icon shape.
+# ---- Paladin and Cleric (Paladins & Priests shipped unchanged, P1) ----------------------------------------------------
+# Rows that ride our own gifts (Lay on Hands, Smite, Shield of Faith, Judgment, the Aura, the Healer's prayers, Sanctify)
+# are Java (HolyUpgrades): their spell dict is empty. The rest ride Paladins & Priests' own spells.
+H = 'healing'
+HOLY = COLOURS['healing']
+holy_spark = [burst('spell_engine:magic_spark', 15, HOLY, 0.25)]
+REMOVE_SLOWS = {'action': {'type': 'STATUS_EFFECT', 'status_effect': {'apply_mode': 'REMOVE', 'remove': {'selector': 'ALL', 'movement_impairing': True}}}}
+
+PALADIN = [
+    ('PA1', 'redoubt', 'Redoubt', 'Each blow you parry or block hardens you: more armour for 8 seconds, up to three times over.',
+     {'': passive(H, [trig('SHIELD_BLOCK', caster=True)], [effect(k('redoubt'), 8, amp=1, cap=2, add=True)], target=FROM_TRIGGER)}),
+    ('PA2', 'vengeance', 'Vengeance', 'Each critical blow you land makes you hit harder (5% a stack, up to three) for 8 seconds.',
+     {'': passive(H, [{'type': 'MELEE_IMPACT', 'melee': {'critical': True}},
+                      {'type': 'SPELL_IMPACT_SPECIFIC', 'spell': {'archetype': 'MELEE', 'type': 'ACTIVE'}, 'impact': {'critical': True}}],
+                  [effect(k('vengeance'), 8, amp=1, cap=2, add=True, caster=True)], quiet=True, target=FROM_TRIGGER)}),
+    ('PA3', 'conviction', 'Conviction', 'A dodge has a 1 in 4 chance to give you back a smite spent today, or, with all your smites in hand, some of your Lay on Hands. Once every 10 seconds.',
+     {'': passive(H, [trig('ROLL', chance=0.25)], [custom(k('conviction'))], 10, target=FROM_TRIGGER)}),
+    ('PA4', 'blessing_of_freedom', 'Blessing of Freedom', 'A dodge shakes off whatever slows or holds you.',
+     {'': passive(H, [trig('ROLL')], [REMOVE_SLOWS], quiet=True, target=FROM_TRIGGER)}),
+    ('PA5', 'improved_lay_on_hands', 'Improved Lay on Hands', 'Lay on Hands mends 10% more for the same from your pool.', {}),
+    ('PA6', 'divine_strength', 'Divine Strength', 'Whoever your Lay on Hands mends is stronger for 8 seconds.', {}),
+    ('PA7', 'cleanse', 'Cleanse', 'Lay on Hands also weakens one harmful thing on whoever it mends (a level off it, or gone if it was the last).', {}),
+    ('PA9', 'seal_of_wrath', 'Seal of Wrath', 'Your smites hit 20% harder.', {}),
+    ('PA10', 'seal_of_light', 'Seal of Light', 'Each smite you land mends you by a quarter of what it added.', {}),
+    ('PA11', 'ardent_defender', 'Ardent Defender', 'Hurt below a third of your health, you gain golden hearts (four) for a minute. Once a minute.',
+     {'': passive(H, [dict(trig('DAMAGE_TAKEN', caster=True), caster_conditions=[{'health_percent_above': 0.01, 'health_percent_below': 0.3}])],
+                  [dict(effect('minecraft:absorption', 60, amp=3), visuals={'particles': [burst('spell_engine:magic_spark', 30, HOLY, 0.2, 'CIRCLE')]})],
+                  60, target=FROM_TRIGGER)}),
+    ('PA13', 'improved_shield_of_faith', 'Improved Shield of Faith', 'Your Shield of Faith holds 20 seconds longer.', {}),
+    ('PA14', 'pursuit_of_justice', 'Pursuit of Justice', 'Laying a Shield of Faith quickens you and your friend for 4 seconds.', {}),
+    ('PA15', 'blessed_protection', 'Blessed Protection', 'Your Shield of Faith soaks one more blow.', {}),
+    ('PA16', 'improved_judgment', 'Improved Judgment', 'Justice\'s Judgment adds 10% more to a smite on a lawbreaker.', {}),
+    ('PA17', 'empowered_judgment', 'Empowered Judgment', 'Justice\'s Judgment adds 20% more again to a smite on a lawbreaker.', {}),
+    ('PA21', 'protective_banner', 'Protective Banner', 'You and your friends in your aura take 10% less from every blow.', {}),
+    ('PA22', 'improved_immolation', 'Improved Immolation', 'Immolation reaches a block further.',
+     {'': mod(H, 'paladins:immolation', range_add=1.0)}),
+    ('PA23', 'condemn', 'Condemn', 'Immolation drags the foes it burns towards you.',
+     {'': append(H, 'paladins:immolation', {'action': {'type': 'VELOCITY', 'velocity': {'frame': 'ORIGIN', 'push': {'x': 0.0, 'y': 0.15, 'z': -0.8},
+                                                                                        'reset_velocity': True, 'intent': 'HARMFUL'}}})}),
+    ('PA24', 'consecration', 'Consecration', 'Immolation leaves the ground round you holy for 5 seconds: foes standing on it take 20% of your spell power each second.',
+     {'': passive(H, [dict(on_cast(spell='paladins:immolation'), aoe_source_override='CASTER')], [damage(0.2, 0.0)], quiet=True, target=FROM_TRIGGER,
+                  deliver=pool(3.0, 5, [burst('spell_engine:magic_spark', 2, HOLY, 0.05, 'PILLAR')], every=20))}),
+]
+
+CLERIC = [
+    ('CL1', 'healing_focus', 'Healing Focus', 'Whoever your healing reaches heals better (a stack each, up to five) for 5 seconds: your holy spells and your healing prayers alike.',
+     {'': passive(H, [{'type': 'SPELL_IMPACT_SPECIFIC', 'spell': {'type': 'ACTIVE'}, 'impact': {'impact_type': 'HEAL'}}],
+                  [effect(k('healing_focus'), 5, amp=1, cap=4, add=True)], quiet=True, target=FROM_TRIGGER)}),
+    ('CL2', 'incanters_cadence', "Incanters' Cadence", 'Your spells landing have an even chance to quicken your casting (a stack each, up to three) for 8 seconds.',
+     {'': passive(A, [{'type': 'SPELL_IMPACT_SPECIFIC', 'target_override': 'CASTER', 'chance': 0.5, 'spell': {'type': 'ACTIVE'}, 'impact': {'impact_type': 'DAMAGE'}}],
+                  [effect(k('incanters_cadence'), 8, amp=1, cap=2, add=True)], 1, quiet=True, target=FROM_TRIGGER)}),
+    ('CL3', 'fade', 'Fade', 'A dodge makes the foes after you lose you for a moment: they turn on whoever else is closest. Once every 10 seconds.',
+     {'': passive(H, [trig('ROLL')], [custom(k('fade'))], 10, target=FROM_TRIGGER)}),
+    ('CL5', 'improved_holy_light', 'Improved Holy Light', 'Holy Light is ready 2 seconds sooner.',
+     {'': mod(H, 'paladins:holy_beam', cooldown_duration_deduct=2.0)}),
+    ('CL6', 'graceful_channeling', 'Graceful Channeling', 'Holy Light pours out twice more before it ends.',
+     {'': mod(H, 'paladins:holy_beam', channel_ticks_add=2)}),
+    ('CL7', 'searing_light', 'Searing Light', 'Holy Light hits 10% harder and sets the foes it burns alight.',
+     {'': mod(H, 'paladins:holy_beam', power_modifier={'power_multiplier': 0.1}, mutate_impacts='APPEND',
+              impacts=[{'action': {'type': 'FIRE', 'fire': {'duration': 3.0}}}])}),
+    ('CL8', 'improved_levitate', 'Improved Levitate', 'Levitate holds you up 2 seconds longer.',
+     {'': mod(H, 'paladins:levitate', effect_duration_add=2.0)}),
+    ('CL9', 'uplift', 'Uplift', 'Levitate lifts your friends near you too.',
+     {'': passive(H, [dict(on_cast(spell='paladins:levitate', caster=False), aoe_source_override='CASTER')],
+                  [{'action': {'type': 'VELOCITY', 'velocity': {'frame': 'LOOK', 'push': {'x': 0.0, 'y': 0.15, 'z': 0.0}, 'reset_velocity': True,
+                                                                'intent': 'HELPFUL'}}},
+                   effect('paladins:levitate', 5)], quiet=True, range=4.0, target={'type': 'AREA', 'area': {}})}),
+    ('CL10', 'serenity', 'Serenity', 'While you channel Levitate you grow calm: each stack, up to four, takes 5% off every blow on you, for 6 seconds.',
+     {'': append(H, 'paladins:levitate', effect(k('serenity'), 6, amp=1, cap=3, add=True, caster=True))}),
+    ('CL11', 'pain_suppression', 'Pain Suppression', 'Healing someone below a third of their health eases their pain: they take a fifth less from every blow for 30 seconds.',
+     {'': passive(H, [{'type': 'SPELL_IMPACT_SPECIFIC', 'stage': 'PRE', 'target_conditions': [{'health_percent_above': 0.01, 'health_percent_below': 0.3}],
+                       'spell': {'type': 'ACTIVE'}, 'impact': {'impact_type': 'HEAL'}}],
+                  [dict(effect(k('pain_suppression'), 30), visuals={'particles': holy_spark})], quiet=True, target=FROM_TRIGGER)}),
+    ('CL12', 'celestial_orbs', 'Celestial Orbs', 'Your heals and your spells\' critical hits call three orbs of light round you for 30 seconds; each strikes back at whoever hits you, for half your healing power.',
+     {'': passive(H, [{'type': 'SPELL_IMPACT_SPECIFIC', 'target_override': 'CASTER', 'spell': {'type': 'ACTIVE'}, 'impact': {'impact_type': 'HEAL'}},
+                      {'type': 'SPELL_IMPACT_SPECIFIC', 'target_override': 'CASTER', 'spell': {'type': 'ACTIVE'}, 'impact': {'critical': True}}],
+                  [effect(k('celestial_orbs'), 30, amp=2)], 10, quiet=True, target=FROM_TRIGGER)}),
+    ('CL13', 'improved_healing_prayers', 'Improved Healing Prayers', 'Your Healer\'s prayers mend 10% more.', {}),
+    ('CL14', 'mass_dispel', 'Mass Dispel', 'Sanctuary takes one harmful thing off each friend in its circle as you call it.', {}),
+    ('CL15', 'sheltering_light', 'Sheltering Light', 'Sanctuary wraps each friend in its circle in golden hearts (two) for 6 seconds as you call it.', {}),
+    ('CL16', 'improved_penance', 'Improved Penance', 'What Penance leaves lasts 2 seconds longer.',
+     {'': mod(H, 'paladins:penance', effect_duration_add=2.0)}),
+    ('CL17', 'hysteria', 'Hysteria', 'Penance\'s bolts stir your friends near the foe: quicker swings, draws and casting (a stack each, up to three) for 5 seconds.',
+     {'': append(H, 'paladins:penance', effect(k('hysteria'), 5, amp=1, cap=2, add=True))}),
+    ('CL18', 'chastise', 'Chastise', 'Penance\'s bolts leave the foe more open: it takes 5% more from everything (a stack each, up to three) for 5 seconds.',
+     {'': append(H, 'paladins:penance', effect(k('chastise'), 5, amp=1, cap=2, add=True))}),
+    ('CL19', 'improved_sanctify', 'Improved Sanctify', 'Your holy ground lasts 20 seconds longer.', {}),
+    ('CL20', 'cleansing_light', 'Cleansing Light', 'Your holy ground also takes a harmful thing off each friend it mends.', {}),
+    ('CL21', 'empowered_ground', 'Empowered Ground', 'Your holy ground mends half again as much.', {}),
+    ('CL22', 'improved_barrier', 'Improved Barrier', 'Barrier is ready 5 seconds sooner.',
+     {'': mod(H, 'paladins:barrier', cooldown_duration_deduct=5.0)}),
+    ('CL23', 'sacred_refuge', 'Sacred Refuge', 'While your Barrier stands (10 seconds), the ground inside it mends friends for 10% of your spell power and takes a harmful thing off them every 2 seconds.',
+     {'': passive(H, [dict(on_cast(spell='paladins:barrier'), aoe_source_override='CASTER')], [heal(0.1), cleanse_one()], quiet=True, target=FROM_TRIGGER,
+                  deliver=pool(4.0, 10, [burst('spell_engine:magic_spark', 2, HOLY, 0.05, 'PILLAR')], every=40))}),
+    ('CL24', 'lasting_barrier', 'Lasting Barrier', 'Barrier stands 4 seconds longer.',
+     {'': mod(H, 'paladins:barrier', spawn_duration_add=4.0)}),
+    # the holy staff (Paladins & Priests' holy staff spell, Holy Shock), on both holy classes
+    ('WE34', 'holy_staff_specialisation', 'Holy Staff Specialisation', 'Holy Shock is ready a second sooner (a third of its wait).',
+     {'': mod(H, 'paladins:holy_shock', cooldown_duration_deduct=1.0)}),
+    ('WE35', 'improved_holy_shock', 'Improved Holy Shock', 'Holy Shock mends and burns 20% more.',
+     {'': mod(H, 'paladins:holy_shock', power_modifier={'power_multiplier': 0.2})}),
+    ('WE36', 'holy_blast', 'Holy Blast', 'Holy Shock bursts where it burns a foe, hurting foes close by for 40% of your spell power.',
+     {'': passive(H, [on_hit(spell='paladins:holy_shock', caster=False)], [damage(0.4, centre=False)], 1, quiet=True, target=FROM_TRIGGER,
+                  area_impact=blast(2.5, [burst('spell_engine:magic_spark', 25, HOLY, 0.4), ring(HOLY)], 'minecraft:entity.generic.explode'))}),
+]
+
+# Paladins & Priests' own spells, learned on the trees (Andy, 2026-12-02: "Yes, both", the ones like our gifts too):
+# (key, spell id, classes, row, column, its tier there, name, what it does in our words)
+LEARN = [
+    ('pp_flash_heal', 'paladins:flash_heal', ['PALADIN'], 0, 0, 2, 'Flash Heal', 'Paladins & Priests\' quick heal on you or a friend, beside your own Lay on Hands.'),
+    ('pp_blessed_strikes', 'paladins:blessed_strikes', ['PALADIN'], 1, 0, 2, 'Blessed Strikes', 'Paladins & Priests\': bless your weapon; your next blows each spend a blessing for holy harm. Beside your Smite.'),
+    ('pp_divine_protection', 'paladins:divine_protection', ['PALADIN'], 2, 4, 3, 'Divine Protection', 'Paladins & Priests\': the next few blows on you are turned aside. Beside your Shield of Faith.'),
+    ('pp_battle_banner', 'paladins:battle_banner', ['PALADIN'], 3, 3, 4, 'Battle Banner', 'Paladins & Priests\': plant a banner; you and friends near it swing faster and stand firmer. Beside your Aura.'),
+    ('pp_judgement', 'paladins:judgement', ['PALADIN'], 4, 3, 3, 'Judgement', 'Paladins & Priests\': a hammer of light falls on your foe and those round it, stunning them. Beside your oath.'),
+    ('pp_immolation', 'paladins:immolation', ['PALADIN'], 5, 3, 4, 'Immolation', 'Paladins & Priests\': burst into holy fire, burning foes round you and mending friends.'),
+    ('pp_circle_of_healing', 'paladins:circle_of_healing', ['CLERIC'], 4, 0, 3, 'Circle of Healing', 'Paladins & Priests\': mend yourself and friends round you. Beside your Healer\'s prayers.'),
+    ('pp_lightwell', 'paladins:lightwell', ['CLERIC'], 2, 4, 4, 'Lightwell', 'Paladins & Priests\': raise a well of light that mends the wounded near it. Beside your Sanctify.'),
+    ('pp_holy_beam', 'paladins:holy_beam', ['CLERIC'], 8, 0, 2, 'Holy Light', 'Paladins & Priests\': a beam of light that mends friends and burns foes while you hold it.'),
+    ('pp_levitate', 'paladins:levitate', ['CLERIC'], 8, 1, 2, 'Levitate', 'Paladins & Priests\': rise on holy light, then drift gently down.'),
+    ('pp_penance', 'paladins:penance', ['CLERIC'], 8, 3, 3, 'Penance', 'Paladins & Priests\': three holy bolts at a foe, each shielding friends near it.'),
+    ('pp_barrier', 'paladins:barrier', ['CLERIC'], 8, 4, 4, 'Barrier', 'Paladins & Priests\': raise a dome that keeps out arrows, spells and foes.'),
+]
+LEARN_LEVEL = {0: 1, 1: 3, 2: 5, 3: 9, 4: 13}
+
+PALADIN_PLAN = [
+    (10, ('pair', 'PA1', 'PA2', 1, [])), (11, ('pair', 'PA3', 'PA4', 2, [])),
+    (12, ('spell', 'PA5', None, 1)),                 # Lay on Hands: every Paladin's from the start
+    (13, ('spell', 'PA8', 'pal_smite', 3)),          # Improved Blessed Strikes was left unticked: the seals need the Smite
+    (14, ('spell', 'PA13', 'pal_shield', 5)),
+    (15, ('spell', 'PA16', 'pal_oath', 10)),         # Judgement of Command was left unticked
+    (16, ('one', 'PA11', 3, [])),                    # its partner, Divine Hammer, was left unticked
+    (17, ('spell', 'PA19', 'pal_aura', 8)),          # only Protective Banner was ticked under the Aura
+    (18, ('spell', 'PA22', 'pp_immolation', 13)),
+]
+CLERIC_PLAN = [
+    (10, ('one', 'CL1', 1, [])),                     # its partner, Incanters' Cadence, went to the Mage
+    (11, ('one', 'CL3', 2, [])),                     # Divine Favor was left unticked
+    (12, ('spell', 'CL5', 'pp_holy_beam', 5)), (13, ('spell', 'CL8', 'pp_levitate', 5)),
+    (14, ('pair', 'CL11', 'CL12', 3, [])),
+    (15, ('spell', 'CL13', 'cle_healer', 10)), (16, ('spell', 'CL16', 'pp_penance', 9)),
+    (17, ('spell', 'CL19', 'cle_sanctify', 5)), (18, ('spell', 'CL22', 'pp_barrier', 13)),
+]
+HOLY_STAFF_PLAN = [(19, ('spell', 'WE34', None, 1))]
+
+
 EFFECTS = {
     'phase_shift': ('Phase Shift', 0x9C8CFF, 'ghost'),
     'arcane_slow': ('Arcane Slow', 0xC890FF, 'down'),
@@ -698,6 +843,15 @@ EFFECTS = {
     'recklessness': ('Recklessness', 0xCC0000, 'crack'),
     'juggernaut': ('Juggernaut', 0xCC6600, 'shield'),
     'revenge': ('Revenge', 0xFF6633, 'up'),
+    'redoubt': ('Redoubt', 0xFFE9A0, 'shield'),
+    'vengeance': ('Vengeance', 0xFFD24D, 'up'),
+    'healing_focus': ('Healing Focus', 0xFFF2A6, 'up'),
+    'incanters_cadence': ("Incanters' Cadence", 0xD0B8FF, 'up'),
+    'serenity': ('Serenity', 0xFFF2A6, 'shield'),
+    'pain_suppression': ('Pain Suppression', 0xFFFFFF, 'shield'),
+    'celestial_orbs': ('Celestial Orbs', 0xFFF2A6, 'star'),
+    'hysteria': ('Hysteria', 0xFFB347, 'up'),
+    'chastise': ('Chastise', 0xFFE9A0, 'crack'),
 }
 ICON_DIR = os.path.join(ROOT, 'kingdoms/src/main/resources/assets/jaymoskingdoms/textures/mob_effect')
 
@@ -765,11 +919,18 @@ def nodes_of(rows, classes, plan):
             _, i1, tier, needs = entry
             out.append(Node(i1, by[i1], classes, row, 2, TIER_LEVEL[tier], TIER_COST[tier], list(needs), []))
         else:
+            # an Improved node, then its two upgrades; any of the three Andy left unticked is left out (the upgrades then
+            # need the spell itself, and one left alone shuts nothing)
             _, i1, perk, level = entry
-            imp, m1, m2 = by[i1], by[bump(i1, 1)], by[bump(i1, 2)]
-            out.append(Node(i1, imp, classes, row, 2, level + 1, 1, [perk] if perk else [], []))
-            out.append(Node(bump(i1, 1), m1, classes, row, 1, level + 3, 1, [imp], [m2]))
-            out.append(Node(bump(i1, 2), m2, classes, row, 3, level + 3, 1, [imp], [m1]))
+            imp, m1, m2 = by.get(i1), by.get(bump(i1, 1)), by.get(bump(i1, 2))
+            first = [perk] if perk else []
+            if imp:
+                out.append(Node(i1, imp, classes, row, 2, level + 1, 1, first, []))
+            need = [imp] if imp else first
+            if m1:
+                out.append(Node(bump(i1, 1), m1, classes, row, 1, level + 3, 1, need, [m2] if m2 else []))
+            if m2:
+                out.append(Node(bump(i1, 2), m2, classes, row, 3, level + 3, 1, need, [m1] if m1 else []))
     return out
 
 
@@ -831,9 +992,13 @@ def write():
               (RANGER, nodes_of(RANGER + THIEF + WARRIOR, ['RANGER'], [e for e in RANGER_PLAN if e[1][1].startswith('RA')])),
               (THIEF, nodes_of(THIEF, ['THIEF'], THIEF_PLAN)),
               (WARRIOR, nodes_of(WARRIOR, ['WARLORD'], WARLORD_PLAN) + nodes_of(WARRIOR, ['BRUTE'], BRUTE_PLAN)),
-              # the rows two trees share, on both
+              (PALADIN, nodes_of(PALADIN, ['PALADIN'], PALADIN_PLAN)),
+              (CLERIC, nodes_of(CLERIC, ['CLERIC'], CLERIC_PLAN)),
+              # the rows two trees share, on both; and Incanters' Cadence, a Cleric's row that went to the Mage
               ([], nodes_of(THIEF, ['THIEF', 'RANGER'], [(14, ('spell', 'TH16', 'bear_trap', 9))])
-               + nodes_of(WARRIOR, ['WARLORD', 'RANGER'], [(9, ('spell', 'WB8', 'throw_net', 8))]))]
+               + nodes_of(WARRIOR, ['WARLORD', 'RANGER'], [(9, ('spell', 'WB8', 'throw_net', 8))])
+               + nodes_of(CLERIC, ['CLERIC', 'PALADIN'], HOLY_STAFF_PLAN)
+               + nodes_of(CLERIC, ['MAGE'], [(42, ('one', 'CL2', 1, []))]))]
     # the Warlord's Mortal Strike row is the Brute's too (Mortal Strike is both theirs)
     for n in tables[3][1]:
         if n.rid in ('WB19', 'WB20', 'WB21'):
@@ -851,6 +1016,14 @@ def write():
                 lang[f'spell.{NS}.{sid}.name'] = name
                 lang[f'spell.{NS}.{sid}.description'] = desc
             spells_of['up_' + key] = ids
+    # Paladins & Priests' spells, learned on the trees
+    learned = []
+    for key, sid, classes, row, col, tier, name, desc in LEARN:
+        learned.append(Node(key, key, classes, row, col, LEARN_LEVEL[tier], 1 if tier <= 2 else 2, [], []))
+        lang[f'classtree.{NS}.{key}'] = name
+        lang[f'classtree.{NS}.{key}.desc'] = desc
+        spells_of[key] = [sid]
+    tables.append(([], learned))
     for eid, (name, colour, shape) in EFFECTS.items():
         lang[f'effect.{NS}.{eid}'] = name
         icon(eid, colour, shape)

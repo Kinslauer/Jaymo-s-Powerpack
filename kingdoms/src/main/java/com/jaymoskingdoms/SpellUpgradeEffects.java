@@ -6,6 +6,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.TagKey;
@@ -19,6 +20,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.spell_engine.api.effect.InstantCast;
 import net.spell_engine.api.effect.Protection;
+import net.spell_engine.api.spell.event.SpellHandlers;
 import net.spell_engine.api.spell.fx.ParticleGroup;
 import net.spell_engine.api.spell.registry.SpellRegistry;
 import net.spell_power.api.SpellPower;
@@ -53,6 +55,9 @@ import java.util.function.BiConsumer;
  * glance off), Concussion Blow (a mark the stashed stun reads), Juggernaut (bigger and better armoured a stack at a time)
  * and Revenge (quicker swings).</li>
  * </ul>
+ * Paladin and Cleric: Redoubt (armour), Vengeance (harder blows), Healing Focus (heals better), Incanters' Cadence (a
+ * Mage's quicker casting), Hysteria (quicker swings, draws and casting), Chastise (takes more); Serenity, Pain Suppression
+ * and Celestial Orbs are marks {@link HolyUpgrades} reads.
  * Attributes of other mods (Spell Engine's evasion and damage taken, the bow's haste) are looked up when the effect lands,
  * so it does not matter which mod starts first.
  */
@@ -124,6 +129,30 @@ public final class SpellUpgradeEffects {
 			.addAttributeModifier(Attributes.ARMOR, JaymosKingdoms.id("juggernaut"), 2.0, AttributeModifier.Operation.ADD_VALUE));
 		register("revenge", new Plain(MobEffectCategory.BENEFICIAL, 0xFF6633)
 			.addAttributeModifier(Attributes.ATTACK_SPEED, JaymosKingdoms.id("revenge"), 0.10, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+		// Paladin and Cleric
+		register("redoubt", new Plain(MobEffectCategory.BENEFICIAL, 0xFFE9A0)
+			.addAttributeModifier(Attributes.ARMOR, JaymosKingdoms.id("redoubt"), 2.0, AttributeModifier.Operation.ADD_VALUE));
+		register("vengeance", new Plain(MobEffectCategory.BENEFICIAL, 0xFFD24D)
+			.addAttributeModifier(Attributes.ATTACK_DAMAGE, JaymosKingdoms.id("vengeance"), 0.05, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+		register("healing_focus", new Plain(MobEffectCategory.BENEFICIAL, 0xFFF2A6).lazy("spell_engine:healing_taken", "healing_focus", 5.0,
+			AttributeModifier.Operation.ADD_VALUE));
+		register("incanters_cadence", new Plain(MobEffectCategory.BENEFICIAL, 0xD0B8FF).lazy("spell_power:haste", "incanters_cadence", 0.05,
+			AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+		// Serenity, Pain Suppression and the orbs are read by HolyUpgrades
+		register("serenity", new Plain(MobEffectCategory.BENEFICIAL, 0xFFF2A6));
+		register("pain_suppression", new Plain(MobEffectCategory.BENEFICIAL, 0xFFFFFF));
+		register("celestial_orbs", new Plain(MobEffectCategory.BENEFICIAL, 0xFFF2A6));
+		register("hysteria", new Plain(MobEffectCategory.BENEFICIAL, 0xFFB347)
+			.addAttributeModifier(Attributes.ATTACK_SPEED, JaymosKingdoms.id("hysteria"), 0.05, AttributeModifier.Operation.ADD_MULTIPLIED_BASE)
+			.lazy("ranged_weapon:haste", "hysteria", 0.05, AttributeModifier.Operation.ADD_MULTIPLIED_BASE)
+			.lazy("spell_power:haste", "hysteria", 0.05, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+		register("chastise", new Plain(MobEffectCategory.HARMFUL, 0xFFE9A0).lazy("spell_engine:damage_taken", "chastise", 5.0,
+			AttributeModifier.Operation.ADD_VALUE));
+		// Conviction (a smite or some of the hands back) and Fade (foes lose you), on a dodge
+		SpellHandlers.registerCustomImpact(JaymosKingdoms.id("conviction"), (spell, power, caster, target, context) ->
+			new SpellHandlers.ImpactResult(caster instanceof ServerPlayer player && HolyUpgrades.conviction(player), false));
+		SpellHandlers.registerCustomImpact(JaymosKingdoms.id("fade"), (spell, power, caster, target, context) ->
+			new SpellHandlers.ImpactResult(caster instanceof ServerPlayer player && HolyUpgrades.fade(player), false));
 		// Cloak of Shadows: the next blow is turned aside in a puff of shadow
 		ParticleGroup puff = new ParticleGroup();
 		puff.id = "spell_engine:smoke_medium";
