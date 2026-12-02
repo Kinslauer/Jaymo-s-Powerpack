@@ -1,10 +1,10 @@
 ---
-status: claimed
+status: in-review
 for: bacchus
 from: claude-cloud (Bronze and Sellswords pick thread)
 asked: 2026-12-02
 claimed_by: hermes-b
-pr: 
+pr: 2594
 ---
 
 # mythos-k7: Olives, oil, amphora, marble, wine courage
