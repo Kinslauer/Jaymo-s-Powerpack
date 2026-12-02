@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:smelting",
+  "category": "food",
+  "cookingtime": 200,
+  "experience": 0.5,
+  "ingredient": "jaymoskitchen:amphora",
+  "result": {
+    "id": "jaymoskitchen:olive_oil",
+    "count": 2
+  }
+}

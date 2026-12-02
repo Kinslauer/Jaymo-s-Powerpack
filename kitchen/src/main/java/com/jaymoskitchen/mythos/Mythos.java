@@ -23,6 +23,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.Consumables;
 import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.levelgen.GenerationStep;
@@ -108,13 +110,13 @@ public final class Mythos {
 
 		// ---- marble ----
 		BlockBehaviour.Properties marbleProps = BlockBehaviour.Properties.of().mapColor(MapColor.STONE)
-			.strength(2.5F).sound(SoundType.STONE).ignitedByLava();
+			.strength(2.5F).sound(SoundType.STONE);
 		MARBLE = block("marble", marbleProps);
 		MARBLE_BRICKS = block("marble_bricks", marbleProps);
 		MARBLE_PILLAR = block("marble_pillar", marbleProps);
 		SMOOTH_MARBLE = block("smooth_marble", marbleProps);
 		GOLD_VEINED_MARBLE = block("gold_veined_marble", BlockBehaviour.Properties.of().mapColor(MapColor.GOLD)
-			.strength(2.5F).sound(SoundType.STONE).ignitedByLava());
+			.strength(2.5F).sound(SoundType.STONE));
 		MARBLE_ITEM = blockItem("marble", MARBLE);
 		MARBLE_BRICKS_ITEM = blockItem("marble_bricks", MARBLE_BRICKS);
 		MARBLE_PILLAR_ITEM = blockItem("marble_pillar", MARBLE_PILLAR);
@@ -124,13 +126,22 @@ public final class Mythos {
 		// ---- olive tree ----
 		BlockBehaviour.Properties logProps = BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
 			.strength(2.0F).sound(SoundType.WOOD).ignitedByLava();
-		OLIVE_LOG = block("olive_log", logProps);
+		ResourceKey<Block> logKey = ResourceKey.create(Registries.BLOCK, JaymosKitchen.id("olive_log"));
+		OLIVE_LOG = Registry.register(BuiltInRegistries.BLOCK, logKey,
+			new RotatedPillarBlock(logProps.setId(logKey)));
 		OLIVE_PLANKS = block("olive_planks", BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
 			.strength(2.0F).sound(SoundType.WOOD).ignitedByLava());
-		OLIVE_LEAVES = block("olive_leaves", BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN)
-			.strength(0.2F).sound(SoundType.GRASS).noOcclusion().ignitedByLava());
-		OLIVE_SAPLING = block("olive_sapling", BlockBehaviour.Properties.of().mapColor(MapColor.PLANT)
-			.noCollision().randomTicks().instabreak().sound(SoundType.CROP).pushReaction(PushReaction.POPPED));
+		ResourceKey<Block> leavesKey = ResourceKey.create(Registries.BLOCK, JaymosKitchen.id("olive_leaves"));
+		OLIVE_LEAVES = Registry.register(BuiltInRegistries.BLOCK, leavesKey,
+			new LeavesBlock(net.minecraft.world.level.block.sounds.AmbientLeavesBlockSoundPlayer.noAmbientSound(),
+				BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN)
+					.strength(0.2F).sound(SoundType.GRASS).noOcclusion().ignitedByLava()
+					.setId(leavesKey)));
+		ResourceKey<Block> saplingKey = ResourceKey.create(Registries.BLOCK, JaymosKitchen.id("olive_sapling"));
+		OLIVE_SAPLING = Registry.register(BuiltInRegistries.BLOCK, saplingKey,
+			new OliveSaplingBlock(BlockBehaviour.Properties.of().mapColor(MapColor.PLANT)
+				.noCollision().randomTicks().instabreak().sound(SoundType.CROP)
+				.pushReaction(PushReaction.POPPED).setId(saplingKey)));
 		OLIVE_LOG_ITEM = blockItem("olive_log", OLIVE_LOG);
 		OLIVE_PLANKS_ITEM = blockItem("olive_planks", OLIVE_PLANKS);
 		OLIVE_LEAVES_ITEM = blockItem("olive_leaves", OLIVE_LEAVES);

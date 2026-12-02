@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "category": "building",
+  "ingredient": "jaymoskitchen:marble",
+  "result": {
+    "id": "jaymoskitchen:smooth_marble"
+  }
+}

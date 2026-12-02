@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "id": "jaymoskitchen:olive_log"
+    }
+  ],
+  "result": {
+    "id": "jaymoskitchen:olive_planks",
+    "count": 4
+  }
+}
