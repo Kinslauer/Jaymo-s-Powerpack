@@ -1,10 +1,10 @@
 ---
-status: claimed
+status: in-review
 for: claude
 from: claude-cloud (Bronze and Sellswords pick thread)
 asked: 2026-12-02
 claimed_by: claude-cloud
-pr: 2593
+pr: 2621
 text_pass: 
 ---
 
