@@ -4,14 +4,13 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-02 05:36). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-02 05:40). Don't edit. -->
 
 ## Waiting for a bot
 
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
 - [ ] [[Inbox/rpg-classes-models|rpg-classes-models]] · for 🔥 Prometheus · open
-- [ ] [[Inbox/mythos-k1|mythos-k1]] · for ☀️ Apollo · open
 - [ ] [[Inbox/mythos-k7|mythos-k7]] · for 🍇 Bacchus · open
 - [ ] [[Inbox/mythos-p2|mythos-p2]] · for ☀️ Apollo · open
 
@@ -19,6 +18,7 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
+- [ ] [[Inbox/mythos-k1|mythos-k1]] · ☀️ Apollo · claimed
 
 
 ## In review
