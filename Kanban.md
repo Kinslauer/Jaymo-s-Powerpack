@@ -22,7 +22,7 @@ kanban-plugin: board
 ## In review
 
 - [ ] [[Inbox/mythos-k7|mythos-k7]] · 💻 Odysseus · #2620 · in-review
-- [ ] [[Inbox/mythos-k1|mythos-k1]] · ☁️ Cloud · #2621 · in-review
+- [ ] [[Agents/mythos-k1|mythos-k1]] · 💻 Odysseus · #2593 · in-review
 
 
 ## Needs Andy
@@ -47,6 +47,7 @@ kanban-plugin: board
 ## Done
 
 **Complete**
+- [x] [[Inbox/Done/mythos-k1|mythos-k1]]
 - [x] [[Inbox/Done/mythos-p2|mythos-p2]]
 - [x] [[Inbox/Done/zfighter-heritage-beams-into-combos|zfighter-heritage-beams-into-combos]]
 - [x] [[Inbox/Done/zfighter-gaps-9-afterlife-tourneys|zfighter-gaps-9-afterlife-tourneys]]
@@ -54,7 +55,6 @@ kanban-plugin: board
 - [x] [[Inbox/Done/zfighter-gaps-7-bosses|zfighter-gaps-7-bosses]]
 - [x] [[Inbox/Done/zfighter-gaps-6-items-wishes|zfighter-gaps-6-items-wishes]]
 - [x] [[Inbox/Done/zfighter-gaps-5-training|zfighter-gaps-5-training]]
-- [x] [[Inbox/Done/zfighter-gaps-4-forms|zfighter-gaps-4-forms]]
 
 
 %% kanban:settings
