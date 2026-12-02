@@ -6,6 +6,8 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 ## Waiting on you
 
 **Questions for you:**
+- [[Inbox/hair-salon-2|hair-salon-2]] · see the note
+- [[Inbox/hair-salon-3|hair-salon-3]] · see the note
 - [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · 2026-11-25 11:01 PM: Approved cleanup: excluded from automatic bot pickup, reserved for cloud Claude. Existing Lore-rewritten.md and backup do not establish co…
 - [[Inbox/narrator-missing-lines|narrator-missing-lines]] · 2026-11-29 Reassigned from `hermes` to Claude (Andy, vault cleanup: the bots are stopped).
 - [[Inbox/rpg-classes-2|rpg-classes-2]] · 2026-12-02 ON HOLD until rpg-classes-1 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
@@ -21,7 +23,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-4 waiting for a bot, 1 being built, 0 in review: see [[Kanban]].
+4 waiting for a bot, 2 being built, 0 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
