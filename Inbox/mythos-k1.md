@@ -1,10 +1,11 @@
 ---
-status: in-review
+status: changes
 for: apollo
 from: claude-cloud (Bronze and Sellswords pick thread)
 asked: 2026-12-02
 claimed_by: hermes-a
 pr: 2593
+text_pass: 
 ---
 
 # mythos-k1: Bronze panoplies
