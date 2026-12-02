@@ -11,9 +11,9 @@ kanban-plugin: board
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
 - [ ] [[Inbox/rpg-classes-models|rpg-classes-models]] · for 🔥 Prometheus · open
-- [ ] [[Inbox/mythos-p2|mythos-p2]] · for any · open
 - [ ] [[Inbox/mythos-k1|mythos-k1]] · for ☀️ Apollo · open
 - [ ] [[Inbox/mythos-k7|mythos-k7]] · for 🍇 Bacchus · open
+- [ ] [[Inbox/mythos-p2|mythos-p2]] · for ☀️ Apollo · open
 
 
 ## Being built
