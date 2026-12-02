@@ -22,6 +22,9 @@ OURS = os.path.join(RES, "assets", "jaymoskingdoms", "items")
 CASTERS = os.path.join(ROOT, "src", "main", "java", "com", "jaymoskingdoms", "ClassCasters.java")
 
 PIECES = ("helmet", "chestplate", "leggings", "boots")
+# the Hunter's lodges' pieces (LodgeArmour.PIECES)
+LODGE_PIECES = {"glassmere": ("hood", "robe", "breeches", "shoes"), "redthorn": ("cap", "jerkin", "leggings", "boots"),
+                "ironbarrow": ("helm", "cuirass", "greaves", "sabatons"), "greyfell": ("coif", "hauberk", "chausses", "boots")}
 TIERS = ("wooden", "stone", "iron", "golden", "diamond", "netherite")
 
 
@@ -98,7 +101,12 @@ CLASSES = {
                *[f"archers:{t}" for t in ("composite_longbow", "crystal_longbow", "crystal_shortbow", "mechanic_shortbow", "royal_longbow",
                                           "netherite_longbow", "netherite_shortbow", "aether_longbow")],
                *rpg_armour("archers", "archer_armor"), *rpg_armour("archers", "ranger_armor"), *rpg_armour("archers", "netherite_ranger_armor"),
-               *set_of("ranger"), *set_of("ranger_steel")],
+               *set_of("ranger"), *set_of("ranger_steel"),
+               # the Hunter's lodges: their armour in three grades, manuals and medallions, and the glyph stones
+               *[f"jaymoskingdoms:{lodge}_{grade}_{p}" for lodge, pieces in LODGE_PIECES.items() for grade in ("journeyman", "adept", "master")
+                 for p in pieces],
+               *[f"jaymoskingdoms:{lodge}_{what}" for lodge in LODGE_PIECES for what in ("lodge_manual", "medallion")],
+               *[f"jaymoskingdoms:{deep}glyph_stone_{sign}" for deep in ("", "deep_") for sign in ("shove", "flame", "ward", "glyph", "charm")]],
     # the horse's tack, lances, the spear school
     "rider": ["minecraft:saddle", "jaymoskingdoms:bridle", "jaymoskingdoms:war_saddle", "jaymoskingdoms:racing_saddle",
               "jaymoskingdoms:chain_barding", "jaymoskingdoms:plate_barding", "jaymoskingdoms:horse_blanket", "jaymoskingdoms:horseshoes",

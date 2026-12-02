@@ -1253,6 +1253,10 @@ public final class JaymosKingdoms implements ModInitializer {
 		BruteSkills.register();
 		RaidingAxes.register();
 		NorthmanFurs.register();
+		// the Hunter's lodges (RPG classes patch 2): their armour, manuals and medallions, and the glyph stones
+		LodgeArmour.register();
+		HunterLodges.registerItems();
+		GlyphStones.register();
 		StorageEnchanting.register();
 		ScentTrails.register();
 		HiddenChange.register();

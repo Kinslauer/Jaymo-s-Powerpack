@@ -18,7 +18,10 @@ import net.minecraft.world.entity.player.Player;
  * <li>senses: holding the track key, the world dims, trails, blood and lairs show, and the foes in sight are laid open
  * ({@link HunterSenses});</li>
  * <li>roll tricks, one of three, on the dodge ({@link HunterRolls});</li>
- * <li>two swords, steel and silver, and a key to swap them ({@link HunterBlades}).</li>
+ * <li>two swords, steel and silver, and a key to swap them ({@link HunterBlades});</li>
+ * <li>(patch 2) the signs' strong forms and upgrades ({@link HunterStrongSigns}), the lodges and their gifts
+ * ({@link HunterLodges}, {@link LodgeArmour}), glyph stones ({@link GlyphStones}), and graves and lost lodges out in the land
+ * ({@link HunterGraves}).</li>
  * </ul>
  * The signs ({@link HunterSigns}) are the Hunter's too, but only with Mage or Warlock held as well. What these do to a blow
  * is asked here once ({@link #dealt}, from {@link TreePerks#dealt}), and how strong a sign is ({@link #signStrength}).
@@ -35,17 +38,24 @@ public final class HunterWays {
 		HunterRolls.register();
 		HunterBlades.register();
 		com.jaymoskingdoms.forms.HunterCuts.register();
+		// RPG classes patch 2: the signs' strong forms and upgrades, and the lodges' gifts
+		HunterStrongSigns.register();
+		HunterLodges.register();
 	}
+
+	/** Each mutation step the body has crossed ({@link Mutagens#step}) adds this much to a sign's strength (RPG classes patch 2, W13). */
+	static final float SIGN_PER_STEP = 0.05F;
 
 	/**
 	 * How strong {@code player}'s signs are (1 for none of this): each point of adrenaline and a battle trance
-	 * ({@link HunterAdrenaline#signShare}), and silver drawn ({@link HunterBlades#signShare}).
+	 * ({@link HunterAdrenaline#signShare}), silver drawn ({@link HunterBlades#signShare}), and each mutation step the hunter's body
+	 * has crossed ({@link #SIGN_PER_STEP}).
 	 */
 	public static float signStrength(Player player) {
 		if (!Rangers.hunter(player)) {
 			return 1.0F;
 		}
-		return 1.0F + HunterAdrenaline.signShare(player) + HunterBlades.signShare(player);
+		return 1.0F + HunterAdrenaline.signShare(player) + HunterBlades.signShare(player) + SIGN_PER_STEP * Mutagens.step(player);
 	}
 
 	/**
@@ -54,6 +64,9 @@ public final class HunterWays {
 	 */
 	static float dealt(LivingEntity target, DamageSource source, float amount) {
 		amount = HunterSenses.dealt(target, amount);
+		// a hunter's ward soaking the blow, and the lodges' gifts
+		amount = HunterStrongSigns.dealt(target, source, amount);
+		amount = HunterLodges.dealt(target, source, amount);
 		if (source.getEntity() instanceof ServerPlayer hunter && hunter != target && source.getDirectEntity() == hunter && Rangers.hunter(hunter)) {
 			amount = HunterBlades.dealt(hunter, target, amount);
 			amount = HunterReflexes.dealt(hunter, amount);

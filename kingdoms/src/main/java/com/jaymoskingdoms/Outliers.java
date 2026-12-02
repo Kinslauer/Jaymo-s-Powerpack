@@ -98,7 +98,8 @@ final class Outliers {
 	enum Kind {
 		FARMHOUSE("farmhouse"), SHEPHERD("shepherd"), WOODCUTTER("woodcutter"), TRADING_POST("trading_post"), VILLAGE_TOWER("village_tower"),
 		LOOKOUT("illager_lookout"), EVOKER_TOWER("evoker_tower"), EXILE_CABIN("exile_cabin"),
-		ALCHEMIST_HOUSE("alchemist_house"), HUNTER_WATCH("hunter_watch"), SILVER_MINE("silver_mine"), MOUNTAIN_SHRINE("mountain_shrine");
+		ALCHEMIST_HOUSE("alchemist_house"), HUNTER_WATCH("hunter_watch"), SILVER_MINE("silver_mine"), MOUNTAIN_SHRINE("mountain_shrine"),
+		HUNTER_GRAVE("hunter_grave"), LOST_LODGE("lost_lodge");
 
 		final String id;
 
@@ -209,6 +210,9 @@ final class Outliers {
 				case HUNTER_WATCH -> HunterPlaces.watch(level, player, random);
 				case SILVER_MINE -> HunterPlaces.mine(level, player, random);
 				case MOUNTAIN_SHRINE -> MountainShrine.rise(level, player, random);
+				// (RPG classes patch 2) the hunters' graves by the roads and the lost lodges' halls
+				case HUNTER_GRAVE -> HunterGraves.grave(level, player, random);
+				case LOST_LODGE -> HunterGraves.lodge(level, player, random);
 			};
 			if (built) {
 				return;
