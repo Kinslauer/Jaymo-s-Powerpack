@@ -1363,6 +1363,60 @@ public final class ComboClashCompat {
 	}
 
 	/**
+	 * A weapon change mid-string ({@code combat.SwapString}): if {@code player}'s string is still going (its last blow
+	 * within {@link #STRING_TICKS}), its clock starts again from now, so the next blow keeps the string's place however
+	 * long the swap took. True if there was a string to keep.
+	 */
+	public static boolean keepString(ServerPlayer player) {
+		if (action == null || peek == null) {
+			return false;
+		}
+		try {
+			Object state = peek.invoke(null, player);
+			if (state == null) {
+				return false;
+			}
+			long at = (long)now.invoke(null, player);
+			if (at - lastM1.getLong(state) > STRING_TICKS) {
+				return false;
+			}
+			lastM1.setLong(state, at);
+			return true;
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			JaymosPowers.LOGGER.warn("Couldn't keep Combo Clash's string through a weapon change", e);
+			action = null;
+			return false;
+		}
+	}
+
+	/**
+	 * The jump cancel ({@code combat.SwapString}): Jump pressed in a blow's recovery clears the wait before the next blow,
+	 * as a dash does ({@link #afterDash}). True if there was a wait to clear.
+	 */
+	public static boolean jumpCancel(ServerPlayer player) {
+		if (action == null || peek == null) {
+			return false;
+		}
+		try {
+			Object state = peek.invoke(null, player);
+			if (state == null) {
+				return false;
+			}
+			long at = (long)now.invoke(null, player);
+			// (the recovery only: a blow still on its way in isn't cut by a jump)
+			if (m1Ready.getLong(state) <= at || lockUntil.getLong(state) > at || at - lastM1.getLong(state) > STRING_TICKS) {
+				return false;
+			}
+			m1Ready.setLong(state, at);
+			return true;
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			JaymosPowers.LOGGER.warn("Couldn't clear Combo Clash's blow wait for a jump", e);
+			action = null;
+			return false;
+		}
+	}
+
+	/**
 	 * Changes how {@code target} is thrown by the blow that just landed on it: Combo Clash holds the throw through the
 	 * hit-stop and lets it go after ({@code heldKnock}), so a rider changes that; with none held, it's the motion now.
 	 */

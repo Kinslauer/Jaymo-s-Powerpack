@@ -87,6 +87,8 @@ public class JaymosPowers implements ModInitializer {
 		// a shove for everyone, and each kind of weapon's small on-hit effect
 		com.jaymospowers.combat.Shove.init();
 		com.jaymospowers.combat.Seize.init();
+		// switching weapons keeps the string; Darktide's and Arsenal's jump cancel
+		com.jaymospowers.combat.SwapString.init();
 		com.jaymospowers.tinkering.WeaponProcs.init();
 		// sparks off meeting steel, shards off wooden shields, and the shields that break
 		com.jaymospowers.combat.ClashFx.init();

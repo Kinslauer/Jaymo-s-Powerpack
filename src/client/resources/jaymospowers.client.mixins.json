@@ -38,6 +38,8 @@
 		"ClashLauncherInputMixin",
 		"AutoWalkInputMixin",
 		"WetCoatTintMixin",
+    "StepSquashMixin",
+    "StepSquashAvatarMixin",
 		"SheepUndercoatMixin",
 		"TakeoverFacingMixin",
 		"TakeoverFacingHeadMixin",

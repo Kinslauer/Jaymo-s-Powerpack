@@ -16,6 +16,9 @@ import java.util.Set;
  * crossroads of its own at 10: Assassin or Acrobat ({@link ClassForks}).
  */
 final class ThiefTree {
+	/** The quick change of weapon in a fight (Jaymo's Powers' {@code combat.SwapString#NODE}). */
+	static final String SWITCH = "thief_switch";
+
 	private ThiefTree() {
 	}
 
@@ -39,5 +42,8 @@ final class ThiefTree {
 		ClassTrees.add(RogueExtras.CUTPURSE, Set.of(THIEF), 1, 3, 18, 5, 1, List.of(), List.of(RogueExtras.SHADOW_BLADE));
 		ClassTrees.add(RogueExtras.SHADOW_BLADE, Set.of(THIEF), 1, 3, 18, 5, 3, List.of(), List.of(RogueExtras.CUTPURSE));
 		ClassTrees.add(RogueExtras.GHOST, Set.of(THIEF), 1, 3, 22, 6, 2, List.of("vanish"), List.of());
+		// (stylish combat, Andy 2026-12-02: "for everyone else it is on the rogue arts tree") a weapon changed mid-string keeps
+		// the string, and the next blow comes quick (Jaymo's Powers' combat.SwapString reads this node; Darktide and Arsenal have it free)
+		ClassTrees.add(SWITCH, Set.of(THIEF), 1, 2, 3, 0, 2, List.of(), List.of());
 	}
 }
