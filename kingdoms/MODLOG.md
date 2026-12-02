@@ -20475,3 +20475,9 @@ Andy's smoke picks, wave 3 (the Physics Mod fire look, remade in our own code; t
 - **Talk wheel (social lock)**: right clicking a line on the wheel beside the dot now puts the wheel away, and the words your character actually said (worded unlike the spoke's label) stand where it was, in their colour, until they fade (3.5 s at most). If the server didn't let it be said, the wheel comes back after a second. A scroll brings the wheel back sooner; a right click while your words show does nothing. In first person the line no longer repeats above the hotbar meanwhile (`HailsClient`, `SpeechBubbles#newestSince`, `OwnSpeechHud`).
 - **No shift-click trade**: sneak + right click on an MCA villager no longer opens their trades (`McaNoSneakTradeMixin` on `VillagerEntityMCA#interact`/`mobInteract`). Trade stays on the talk menu's Trade button. The "Shift + Right Button: trade" line is gone from the crosshair controls box (`ContextLines`; `McaCompat.trades` removed).
 - Built (compileJava + compileClientJava); not played.
+
+## 0.15.82 (2026-12-02): Quick Work and execution texts for the locked executions (#2596)
+
+- **Quick Work** (Rogue's Arts) no longer shortens a hold (there isn't one): a stealth kill's mark bigger or stronger than you is half as likely to throw you off at rank 1, never at rank 2 (Powers `ExecutionLock.QUICK_WORK_HEAVE`).
+- Executioner, Interrogation, Rough Questions, Quiet Word and the story hint now say attack, not hold, and that a knocked-off execution spares them.
+- Text only; built, not played.
