@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "jaymoskitchen:block/olive_slab"
+    },
+    "type=double": {
+      "model": "jaymoskitchen:block/olive_planks"
+    },
+    "type=top": {
+      "model": "jaymoskitchen:block/olive_slab_top"
+    }
+  }
+}

@@ -9,6 +9,8 @@ import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import org.jspecify.annotations.Nullable;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -80,6 +82,10 @@ public final class OldRuins extends Structure {
 	static final int GUARDS_MIN = 2, GUARDS_MAX = 4;
 	/** A house's chest: the share of houses that have one. */
 	static final float HOUSE_CHEST = 0.45F;
+	/** (Mythos k7) A Pillared house's jar: the share of houses that have one, and of those, the share sealed on oil and on wine. */
+	static final float HOUSE_JAR = 0.6F, JAR_OIL = 0.35F, JAR_WINE = 0.3F;
+	/** (Mythos k7) The share of Pillared houses with an old olive tree grown up in the lot's corner. */
+	static final float HOUSE_OLIVE = 0.5F;
 
 	static final int STREETS = 0, MONUMENT = 1, TEMPLE = 2, HOUSE = 3, HUT = 4;
 
@@ -1027,6 +1033,58 @@ public final class OldRuins extends Structure {
 			if (this.noise(0, 0, 0, 13) < HOUSE_CHEST) {
 				this.chest(w - 1, 1, d - 1, OldRuins.loot(this.p, "house"), Direction.NORTH);
 			}
+			if (this.p == People.PILLARED) {
+				float jar = this.noise(0, 0, 0, 15), kind = this.noise(0, 0, 0, 16);
+				if (jar < HOUSE_JAR) {
+					int servings = 1 + (int) (this.noise(0, 0, 0, 17) * 3.0F);
+					this.amphora(-(w - 1), 1, d - 1, kind < JAR_OIL ? "olive_oil" : kind < JAR_OIL + JAR_WINE ? "grape_wine" : null, servings, true);
+				}
+				if (this.noise(0, 0, 0, 14) < HOUSE_OLIVE) {
+					this.oliveTree(CELL / 2 - 2, CELL / 2 - 2);
+				}
+			}
+		}
+
+		/** (Mythos k7) Kitchen's amphora at local ({@code lx}, {@code y}, {@code lz}), holding {@code count} of {@code item} (none: empty). */
+		void amphora(int lx, int y, int lz, @Nullable String item, int count, boolean sealed) {
+			BlockPos at = this.pos(lx, y, lz);
+			if (this.box.isInside(at) && !built(this.level.getBlockState(at))) {
+				com.jaymoskingdoms.OliveLands.amphora(this.level, at, item, count, sealed);
+			}
+		}
+
+		/**
+		 * (Mythos k7) An old olive tree, grown up where a Pillared house's garden was: a short trunk forking at the top under
+		 * a low, wide crown of wild leaves (they bear). Leaves only fill open air. Without Kitchen, nothing.
+		 */
+		void oliveTree(int tx, int tz) {
+			BlockState log = com.jaymoskingdoms.OliveLands.log();
+			if (log == null || com.jaymoskingdoms.OliveLands.leaves(1) == null) {
+				return;
+			}
+			this.set(tx, 0, tz, Blocks.GRASS_BLOCK.defaultBlockState());
+			for (int y = 1; y <= 4; y++) {
+				this.set(tx, y, tz, log);
+			}
+			BlockState branch = log.hasProperty(BlockStateProperties.AXIS) ? log.setValue(BlockStateProperties.AXIS, Direction.Axis.X) : log;
+			this.set(tx - 1, 4, tz, branch);
+			this.set(tx + 1, 4, tz, branch);
+			for (int y = 4; y <= 6; y++) {
+				int reach = y == 6 ? 1 : 2;
+				for (int dx = -reach; dx <= reach; dx++) {
+					for (int dz = -reach; dz <= reach; dz++) {
+						if (Math.abs(dx) == reach && Math.abs(dz) == reach || y == 4 && dz == 0 && Math.abs(dx) <= 1) {
+							continue;
+						}
+						// how far through the leaves to a log: the trunk's top or a branch
+						int distance = Math.min(Math.abs(dx) + Math.abs(dz) + (y - 4), Math.abs(Math.abs(dx) - 1) + Math.abs(dz) + (y - 4));
+						BlockPos at = this.pos(tx + dx, y, tz + dz);
+						if (this.box.isInside(at) && this.level.getBlockState(at).canBeReplaced() && this.level.getFluidState(at).isEmpty()) {
+							this.level.setBlock(at, com.jaymoskingdoms.OliveLands.leaves(distance), 2);
+						}
+					}
+				}
+			}
 		}
 
 		/** A descendant's hut: whole and swept, its own people's stone, a lantern, a barrel and a bench. */
@@ -1053,6 +1111,10 @@ public final class OldRuins extends Structure {
 			this.set(1, 1, 1, Blocks.BARREL.defaultBlockState());
 			this.set(-1, 1, 1, Blocks.CRAFTING_TABLE.defaultBlockState());
 			this.set(1, 1, -1, this.p.roof());
+			if (this.p == People.PILLARED) {
+				// (Mythos k7) their olives, put up a few at a time
+				this.amphora(-1, 1, -1, "olive", 2 + (int) (this.noise(0, 0, 0, 17) * 5.0F), false);
+			}
 			this.set(0, 3, 0, Blocks.LANTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true));
 		}
 	}
