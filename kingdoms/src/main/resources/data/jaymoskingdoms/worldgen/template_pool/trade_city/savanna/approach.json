@@ -1,0 +1,14 @@
+{
+  "fallback": "jaymoskingdoms:trade_city/savanna/road_ends",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "jaymoskingdoms:trade_city/savanna/road_approach",
+        "processors": "minecraft:empty",
+        "projection": "terrain_matching"
+      }
+    }
+  ]
+}
