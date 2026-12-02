@@ -170,14 +170,20 @@ public final class Tinkering {
 			PARTS.put(part, item(part.id, p -> new ToolPartItem(p, part), Function.identity()));
 		}
 		WeaponParts.register();
+		com.jaymospowers.tinkering.ranged.BoxCrossbow.init();
 		for (ToolType type : ToolType.values()) {
-			TOOLS.put(type, item(type.itemId(), p -> switch (type.style) {
+			TOOLS.put(type, item(type.itemId(), p -> {
+				if (type == ToolType.BOX_CROSSBOW) {
+					return new com.jaymospowers.tinkering.ranged.BoxCrossbowItem(p, type);
+				}
+				return switch (type.style) {
 				case BOW -> new com.jaymospowers.tinkering.ranged.TinkerBowItem(p, type);
 				case CROSSBOW -> new com.jaymospowers.tinkering.ranged.TinkerCrossbowItem(p, type);
 				case ARROW -> new com.jaymospowers.tinkering.ranged.TinkerArrowItem(p, type);
 				case ROD -> new com.jaymospowers.tinkering.ranged.TinkerRodItem(p, type);
 				case ARMOR -> new TinkerArmourItem(p, type);
 				default -> new TinkerToolItem(p, type);
+				};
 			}, p -> {
 				// (0.15.x) arrows and thrown blades stack, so they have no durability
 				p = type.style.durable() ? p.durability(100) : p.stacksTo(type.style == ToolType.Style.ARROW ? 64 : 16);
