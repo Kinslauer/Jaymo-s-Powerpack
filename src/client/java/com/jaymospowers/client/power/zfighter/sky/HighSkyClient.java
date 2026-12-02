@@ -2,6 +2,7 @@ package com.jaymospowers.client.power.zfighter.sky;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.compat.Stacked;
+import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.ZFighterHighSky;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -70,6 +71,15 @@ public final class HighSkyClient {
 	/** Orbit: from this many blocks above the high sky's bottom, a cruise goes this many times as fast. */
 	static final float ORBIT_ABOVE = 96.0F;
 	public static final double ORBIT_SPEED = 3.0;
+	/**
+	 * Deep space ({@code SpaceFlight}): drawn the same way, with home's face falling away the higher you go (this many times as far
+	 * below again, over this many blocks up), sliding past this many times as fast, and every far world hanging where it is
+	 * (growing as you near it) in place of the three lights.
+	 */
+	static final float DEEP_GROWTH = 3.0F, DEEP_CLIMB = 400.0F, DEEP_SLIDE = 4.0F;
+	/** Each far world's atlas cell (x, y, in 16-pixel cells), by destination index; the nearest it may fill of the view (degrees across, half). */
+	static final int[][] FAR_CELLS = {{2, 0}, {3, 0}, {2, 1}, {2, 2}, {3, 2}, {2, 3}};
+	static final double FAR_MOST_DEGREES = 75.0;
 	/** The sun's glare: how long its spikes reach (blocks on the sky) and how thin they are. */
 	static final float GLARE_LONG = 9.0F, GLARE_THIN = 0.12F;
 
@@ -113,6 +123,9 @@ public final class HighSkyClient {
 
 	/** Whether {@code at} is in orbit: high in the high sky. */
 	public static boolean inOrbit(ClientLevel level, Vec3 at) {
+		if (level.dimension() == SpaceFlight.DEEP_SPACE) {
+			return true;
+		}
 		return above(level, at.y, ORBIT_ABOVE) >= ORBIT_ABOVE;
 	}
 
@@ -150,12 +163,18 @@ public final class HighSkyClient {
 			return;
 		}
 		Vec3 camera = context.levelState().cameraRenderState.pos;
-		float fade = depth(level, camera);
+		boolean deep = level.dimension() == SpaceFlight.DEEP_SPACE;
+		float fade = deep ? 1.0F : depth(level, camera);
 		if (fade <= 0.0F) {
 			return;
 		}
 		// the higher, the farther below the planet, and the more of its curve shows
-		curve(PLANET_DOWN * (1.0F + CURVE_GROWTH * Mth.clamp(above(level, camera.y, CLIMB_SPAN) / CLIMB_SPAN, 0.0F, 1.0F)));
+		if (deep) {
+			float climb = Mth.clamp((float) (camera.y - SpaceFlight.FLOOR_Y) / DEEP_CLIMB, 0.0F, 1.0F);
+			curve(PLANET_DOWN * (1.0F + CURVE_GROWTH) * (1.0F + DEEP_GROWTH * climb));
+		} else {
+			curve(PLANET_DOWN * (1.0F + CURVE_GROWTH * Mth.clamp(above(level, camera.y, CLIMB_SPAN) / CLIMB_SPAN, 0.0F, 1.0F)));
+		}
 		float partial = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 		long time = Math.floorMod(level.getOverworldClockTime(), 24000L);
 		double turn = Math.PI * 2.0 * ((time - 6000L + partial) / 24000.0);
@@ -163,15 +182,22 @@ public final class HighSkyClient {
 		// the sun's way: overhead at noon, under the world at midnight
 		float sunX = -s, sunY = c;
 		int alpha = Math.round(255.0F * fade);
-		double slideX = camera.x * SLIDE + (level.getGameTime() + partial) * 0.05, slideZ = camera.z * SLIDE;
+		float slide = deep ? SLIDE * DEEP_SLIDE : SLIDE;
+		double slideX = camera.x * slide + (level.getGameTime() + partial) * 0.05, slideZ = camera.z * slide;
 		RenderType type = RenderTypes.entityTranslucent(ATLAS);
 		PoseStack poseStack = context.poseStack();
 		context.submitNodeCollector().submitCustomGeometry(poseStack, type, (pose, buffer) -> {
 			dome(buffer, pose, alpha);
 			stars(buffer, pose, c, s, fade);
 			sun(buffer, pose, sunX, sunY, alpha);
-			for (float[] world : WORLDS) {
-				world(buffer, pose, world, c, s, alpha);
+			if (deep) {
+				for (int world = 0; world < FAR_CELLS.length; world++) {
+					far(buffer, pose, world, camera, alpha);
+				}
+			} else {
+				for (float[] world : WORLDS) {
+					world(buffer, pose, world, c, s, alpha);
+				}
 			}
 			planet(buffer, pose, slideX, slideZ, sunY, alpha);
 			haze(buffer, pose, sunY, fade);
@@ -258,6 +284,18 @@ public final class HighSkyClient {
 		float x = x0 * c - y0 * s, y = x0 * s + y0 * c;
 		float u0 = world[3] * 16.0F / 64.0F, v0 = world[4] * 16.0F / 64.0F;
 		billboard(buffer, pose, x * BODY_R, y * BODY_R, z0 * BODY_R, world[2] * 0.5F, alpha << 24 | 0xFFFFFF, u0, v0, u0 + 0.25F, v0 + 0.25F);
+	}
+
+	/** Far world {@code world} as it hangs in deep space from {@code camera}: its true size on the sky, so it grows as you near it. */
+	private static void far(VertexConsumer buffer, PoseStack.Pose pose, int world, Vec3 camera, int alpha) {
+		Vec3 to = SpaceFlight.planet(world).subtract(camera);
+		double distance = Math.max(to.length(), 1.0E-3);
+		double radius = SpaceFlight.radius(world);
+		double half = Math.min(Math.asin(Math.min(0.999, radius / Math.max(distance, radius))), Math.toRadians(FAR_MOST_DEGREES));
+		float size = Math.max(0.6F, (float) (2.0 * BODY_R * Math.tan(half)));
+		Vec3 at = to.scale(BODY_R / distance);
+		float u0 = FAR_CELLS[world][0] * 16.0F / 64.0F, v0 = FAR_CELLS[world][1] * 16.0F / 64.0F;
+		billboard(buffer, pose, (float) at.x, (float) at.y, (float) at.z, size, alpha << 24 | 0xFFFFFF, u0, v0, u0 + 0.25F, v0 + 0.25F);
 	}
 
 	// ---------------------------------------------------------------- the planet below

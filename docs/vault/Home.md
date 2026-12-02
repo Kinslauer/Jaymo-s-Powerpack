@@ -9,7 +9,7 @@ Start here, then [[Dashboard]]. Agents: read this note, then [[How agents use th
 
 | Mod | Version | File |
 |---|---|---|
-| Jaymo's Powers (and the pack) | **0.30.35** | `gradle.properties` |
+| Jaymo's Powers (and the pack) | **0.30.36** | `gradle.properties` |
 | Jaymo's Kingdoms | **0.15.98** | `kingdoms/gradle.properties` |
 | Jaymo's Kitchen | **0.7.52** | `kitchen/gradle.properties` |
 

@@ -4,7 +4,6 @@ import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.sky.Charts;
-import com.jaymospowers.power.zfighter.sky.PodScope;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -13,42 +12,39 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * What a flyer sees of {@link SpaceFlight}, the crossing to the far worlds without a pod. Near the top of the high sky, every far
- * world's light is bracketed on the sky in its own colour, and the one you face is named with the experience level it asks
- * (green when you have it). The crossing itself: the stars stream past out of the middle of the view, faster as it goes on,
- * under "Leaving Home" and where you're bound, and the view goes dark at the end and opens again on the other side. Coming down
- * into a world's air, the edges of the view glow with the heat: fire-orange when you're burning, the ki's pale blue when a
- * fighter's ki is holding it off.
+ * What a flyer sees of {@link SpaceFlight}. A crossing between worlds the server calls seamless has no loading screen
+ * ({@link #takeSeamless}, read by {@code ZFighterSeamlessMixin}): the view dims for a moment and comes back on the far side,
+ * with "Leaving Home" (or the world left) going out into deep space and the world's name coming down into it. Out in deep
+ * space every far world is bracketed in its own colour, named, with the experience level it asks (green when you have it) and
+ * how far off it is. Coming down into a world's air, the edges of the view glow with the heat: fire-orange when you're
+ * burning, the ki's pale blue when a fighter's ki is holding it off.
  */
 public final class SpaceFlightClient {
 	// ---- tuning ----
-	/** How long (ticks) the marks stay after the server last said you were near the way out. */
-	static final int AIM_HOLD = 12;
 	/** Each far world's colour (rgb), by destination index, as its light in the night sky ({@code SkyPlanets}). */
 	static final int[] RGB = {0xE6EBFF, 0xFF7A4A, 0x9FE0FF, 0xFFB050, 0xB070FF, 0x7FA8FF};
-	/** The bracket round a world's light: its half-size and arm length (gui pixels), plain and when faced. */
-	static final int MARK = 5, MARK_AIMED = 8, ARM = 3;
-	/** Streaming stars: how many, and how far out they reach (share of the screen's half-diagonal). */
-	static final int STREAKS = 110;
-	static final float REACH = 1.15F;
-	/** The dark at the end of a crossing (ticks going dark) and on the other side (ticks coming back). */
-	static final int FADE_OUT = 12, FADE_IN = 24;
+	/** The bracket round a world: the least half-size (gui pixels) and its arms. */
+	static final int MARK = 6, ARM = 3;
+	/** How long (ticks) a seamless crossing's word from the server stays good, waiting for the world change. */
+	static final int SEAMLESS_WAIT = 200;
+	/** The dim at a crossing (ticks back to clear, and how dark it starts), and the place's name after it (ticks, fading in and out). */
+	static final int DIM_TICKS = 16, TITLE_TICKS = 80, TITLE_IN = 10, TITLE_OUT = 25;
+	static final float DIM_FROM = 0.85F;
 	/** How long (ticks) the heat glow hangs after each second of reentry, and how deep it runs in from the edges (share of the height). */
 	static final int HEAT_HOLD = 24;
 	static final float HEAT_DEPTH = 0.22F;
 	static final int BURN_RGB = 0xFF6A1E, SHELL_RGB = 0x8FD8FF;
 
 	private static long clock;
-	private static long aimUntil;
-	private static int aimWorld = -1, aimNeed;
-	private static boolean aimReady;
-	private static long crossStart = -1L;
-	private static int crossTicks = 1, crossFrom, crossTo;
+	private static long seamlessUntil = -1L;
+	private static long crossedAt = -1L;
+	private static Component title, subtitle;
 	private static long heatUntil;
 	private static boolean shelled;
 
@@ -56,32 +52,33 @@ public final class SpaceFlightClient {
 	}
 
 	public static void init() {
-		ClientPlayNetworking.registerGlobalReceiver(SpaceFlight.Aim.TYPE, (payload, ctx) -> {
-			aimUntil = clock + AIM_HOLD;
-			aimWorld = payload.world();
-			aimNeed = payload.need();
-			aimReady = payload.ready();
-		});
-		ClientPlayNetworking.registerGlobalReceiver(SpaceFlight.Cross.TYPE, (payload, ctx) -> {
-			crossStart = clock;
-			crossTicks = Math.max(1, payload.ticks());
-			crossFrom = payload.from();
-			crossTo = payload.to();
-			aimUntil = 0L;
+		ClientPlayNetworking.registerGlobalReceiver(SpaceFlight.Seamless.TYPE, (payload, ctx) -> {
+			seamlessUntil = clock + SEAMLESS_WAIT;
+			crossedAt = clock;
+			if (payload.to() == SpaceFlight.SPACE) {
+				title = Component.translatable("hud.jaymospowers.space_flight.leaving", place(payload.from()));
+				subtitle = Component.translatable("hud.jaymospowers.space_flight.deep_space");
+			} else if (payload.from() == SpaceFlight.SPACE) {
+				title = place(payload.to());
+				subtitle = null;
+			} else {
+				title = null;
+				subtitle = null;
+			}
 		});
 		ClientPlayNetworking.registerGlobalReceiver(SpaceFlight.Heat.TYPE, (payload, ctx) -> {
 			heatUntil = clock + HEAT_HOLD;
 			shelled = payload.shelled();
 		});
-		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
-			clock++;
-			if (minecraft.level == null) {
-				crossStart = -1L;
-				aimUntil = 0L;
-				heatUntil = 0L;
-			}
-		});
+		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> clock++);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, JaymosPowers.id("space_flight"), SpaceFlightClient::draw);
+	}
+
+	/** Whether the world change now under way was called seamless by the server (no loading screen); the word is used up. */
+	public static boolean takeSeamless() {
+		boolean seamless = clock <= seamlessUntil;
+		seamlessUntil = -1L;
+		return seamless;
 	}
 
 	private static Component place(int world) {
@@ -95,18 +92,15 @@ public final class SpaceFlightClient {
 		}
 		float partial = delta.getGameTimeDeltaPartialTick(false);
 		heat(graphics, partial);
-		if (crossStart >= 0L && clock - crossStart < crossTicks + FADE_IN) {
-			crossing(minecraft, graphics, clock - crossStart + partial);
-			return;
+		if (minecraft.level.dimension() == SpaceFlight.DEEP_SPACE && minecraft.gui.screen() == null) {
+			marks(minecraft, graphics);
 		}
-		if (clock < aimUntil && minecraft.gui.screen() == null) {
-			marks(minecraft, graphics, partial);
-		}
+		crossing(minecraft, graphics, partial);
 	}
 
-	// ---------------------------------------------------------------- the worlds marked on the sky
+	// ---------------------------------------------------------------- the worlds marked in deep space
 
-	private static void marks(Minecraft minecraft, GuiGraphicsExtractor graphics, float partial) {
+	private static void marks(Minecraft minecraft, GuiGraphicsExtractor graphics) {
 		Camera camera = minecraft.gameRenderer.mainCamera();
 		double tan = Math.tan(Math.toRadians(camera.getFov()) / 2.0);
 		int width = graphics.guiWidth(), height = graphics.guiHeight();
@@ -114,26 +108,31 @@ public final class SpaceFlightClient {
 			return;
 		}
 		double aspect = width / (double) height;
+		Vec3 eye = camera.position();
 		Vec3 forward = vec(camera.forwardVector()), left = vec(camera.leftVector()), up = vec(camera.upVector());
-		double turn = PodScope.turn(minecraft.level.getOverworldClockTime(), partial);
+		LocalPlayer player = minecraft.player;
 		for (int world = 0; world < Charts.WORLDS; world++) {
-			Vec3 dir = PodScope.direction(world, turn);
-			double depth = dir.dot(forward);
-			if (depth < 0.05) {
+			Vec3 to = SpaceFlight.planet(world).subtract(eye);
+			double distance = to.length();
+			double depth = to.dot(forward);
+			if (depth < 1.0) {
 				continue;
 			}
-			double nx = -dir.dot(left) / depth / (tan * aspect), ny = dir.dot(up) / depth / tan;
+			double nx = -to.dot(left) / depth / (tan * aspect), ny = to.dot(up) / depth / tan;
 			if (Math.abs(nx) > 1.0 || Math.abs(ny) > 1.0) {
 				continue;
 			}
 			int x = Math.round((float) (width / 2.0 * (1.0 + nx))), y = Math.round((float) (height / 2.0 * (1.0 - ny)));
-			boolean aimed = world == aimWorld;
-			bracket(graphics, x, y, aimed ? MARK_AIMED : MARK, colour(RGB[world], aimed ? 1.0F : 0.5F));
-			if (aimed) {
-				graphics.centeredText(minecraft.font, place(world), x, y + MARK_AIMED + 4, colour(RGB[world], 1.0F));
-				graphics.centeredText(minecraft.font, Component.translatable(aimReady ? "hud.jaymospowers.space_flight.need"
-					: "hud.jaymospowers.space_flight.need_more", aimNeed), x, y + MARK_AIMED + 15, aimReady ? 0xFF7CFF8C : 0xFFFF6A5A);
-			}
+			// the bracket hugs the world's disc as it grows
+			double across = SpaceFlight.radius(world) / Math.max(1.0, depth) / tan * height / 2.0;
+			int half = (int) Mth.clamp(across + 2.0, MARK, height / 3.0);
+			bracket(graphics, x, y, half, colour(RGB[world], 0.85F));
+			int need = SpaceFlight.LEVELS[world];
+			boolean ready = player.isCreative() || player.experienceLevel >= need;
+			int far = (int) Math.max(0.0, distance - SpaceFlight.radius(world));
+			graphics.centeredText(minecraft.font, place(world), x, y + half + 4, colour(RGB[world], 1.0F));
+			graphics.centeredText(minecraft.font, Component.translatable(ready ? "hud.jaymospowers.space_flight.need" : "hud.jaymospowers.space_flight.need_more",
+				need, far), x, y + half + 14, ready ? 0xFF7CFF8C : 0xFFFF6A5A);
 		}
 	}
 
@@ -148,52 +147,28 @@ public final class SpaceFlightClient {
 		}
 	}
 
-	// ---------------------------------------------------------------- the crossing
+	// ---------------------------------------------------------------- a crossing
 
-	private static void crossing(Minecraft minecraft, GuiGraphicsExtractor graphics, float since) {
-		int width = graphics.guiWidth(), height = graphics.guiHeight();
-		if (since < crossTicks) {
-			float t = since / crossTicks;
-			stars(graphics, width, height, since, t);
-			float text = Mth.clamp(since / 10.0F, 0.0F, 1.0F) * Mth.clamp((crossTicks - since) / 8.0F, 0.0F, 1.0F);
-			if (text > 0.05F) {
-				graphics.centeredText(minecraft.font, Component.translatable("hud.jaymospowers.space_flight.leaving", place(crossFrom)), width / 2,
-					height / 2 - 34, colour(0xFFFFFF, text));
-				graphics.centeredText(minecraft.font, Component.translatable("hud.jaymospowers.space_flight.bound", place(crossTo)), width / 2,
-					height / 2 - 22, colour(crossTo >= 0 && crossTo < RGB.length ? RGB[crossTo] : 0xBFD4FF, text * 0.85F));
-			}
-			float dark = (since - (crossTicks - FADE_OUT)) / FADE_OUT;
-			if (dark > 0.0F) {
-				graphics.fill(0, 0, width, height, colour(0x000000, Mth.clamp(dark, 0.0F, 1.0F)));
-			}
+	/** The moment's dim after a crossing, and the name of where you are now. */
+	private static void crossing(Minecraft minecraft, GuiGraphicsExtractor graphics, float partial) {
+		if (crossedAt < 0L) {
 			return;
 		}
-		float open = 1.0F - (since - crossTicks) / FADE_IN;
-		graphics.fill(0, 0, width, height, colour(0x000000, Mth.clamp(open, 0.0F, 1.0F)));
-		if (open > 0.05F) {
-			graphics.centeredText(minecraft.font, place(crossTo), width / 2, height / 2 - 34, colour(0xFFFFFF, open));
+		float since = clock - crossedAt + partial;
+		int width = graphics.guiWidth(), height = graphics.guiHeight();
+		if (since < DIM_TICKS) {
+			graphics.fill(0, 0, width, height, colour(0x000000, DIM_FROM * (1.0F - since / DIM_TICKS)));
 		}
-	}
-
-	/** Stars streaming out of the middle of the view: longer and quicker as the crossing goes on. */
-	private static void stars(GuiGraphicsExtractor graphics, int width, int height, float since, float t) {
-		float cx = width / 2.0F, cy = height / 2.0F;
-		float most = (float) Math.sqrt(cx * cx + cy * cy) * REACH;
-		float build = Mth.clamp(t * 3.0F, 0.0F, 1.0F);
-		for (int i = 0; i < STREAKS; i++) {
-			float angle = hash(i * 3 + 1) * Mth.TWO_PI;
-			float speed = 0.006F + hash(i * 3 + 2) * 0.012F;
-			float p = frac(hash(i * 3 + 3) + since * speed * (1.0F + t * 3.0F));
-			float r = p * p * most;
-			float length = 1.0F + r * (0.05F + t * 0.25F);
-			float cos = Mth.cos(angle), sin = Mth.sin(angle);
-			int argb = colour(0xFFFFFF, p * build * 0.9F);
-			for (float s = 0.0F; s <= length; s += 1.5F) {
-				int x = Math.round(cx + cos * (r + s)), y = Math.round(cy + sin * (r + s));
-				if (x >= 0 && y >= 0 && x < width && y < height) {
-					graphics.fill(x, y, x + 1, y + 1, argb);
-				}
-			}
+		if (title == null || since >= TITLE_TICKS) {
+			return;
+		}
+		float alpha = Mth.clamp(since / TITLE_IN, 0.0F, 1.0F) * Mth.clamp((TITLE_TICKS - since) / TITLE_OUT, 0.0F, 1.0F);
+		if (alpha < 0.05F) {
+			return;
+		}
+		graphics.centeredText(minecraft.font, title, width / 2, height / 2 - 34, colour(0xFFFFFF, alpha));
+		if (subtitle != null) {
+			graphics.centeredText(minecraft.font, subtitle, width / 2, height / 2 - 22, colour(0xBFD4FF, alpha * 0.85F));
 		}
 	}
 
@@ -221,18 +196,6 @@ public final class SpaceFlightClient {
 	}
 
 	// ---------------------------------------------------------------- helpers
-
-	private static float hash(int n) {
-		int h = n * 0x9E3779B1;
-		h ^= h >>> 15;
-		h *= 0x85EBCA6B;
-		h ^= h >>> 13;
-		return (h & 0xFFFFFF) / (float) 0x1000000;
-	}
-
-	private static float frac(float v) {
-		return v - (float) Math.floor(v);
-	}
 
 	private static Vec3 vec(org.joml.Vector3fc v) {
 		return new Vec3(v.x(), v.y(), v.z());
