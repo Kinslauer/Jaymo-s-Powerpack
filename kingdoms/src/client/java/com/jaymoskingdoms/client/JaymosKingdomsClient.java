@@ -440,6 +440,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		HeldThrowClient.register();
 		// the Hunter's five sign keys
 		HunterSignsClient.register();
+		// the Hunter's senses, adrenaline pips and swords' key (after the signs, whose key heading it shares)
+		HunterWaysClient.register();
 		com.jaymoskingdoms.client.nightforms.NightFormsClient.register();
 		// the Cleric's medallion board
 		MedallionClient.register();

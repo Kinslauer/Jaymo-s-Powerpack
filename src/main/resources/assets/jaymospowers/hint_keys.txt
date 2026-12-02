@@ -50,6 +50,7 @@ message.jaymoskingdoms.hard.cell.locked
 message.jaymoskingdoms.hard.chains.no_pick
 message.jaymoskingdoms.hidden_blade.jams
 message.jaymoskingdoms.hunter.noquarry
+message.jaymoskingdoms.hunter.signs_need_magic
 message.jaymoskingdoms.imbue.no_blade
 message.jaymoskingdoms.lasso.dropped
 message.jaymoskingdoms.lasso.roped

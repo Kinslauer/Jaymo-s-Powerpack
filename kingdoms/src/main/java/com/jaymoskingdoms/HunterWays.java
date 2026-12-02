@@ -1,0 +1,64 @@
+package com.jaymoskingdoms;
+
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+
+/**
+ * The Hunter's fighting ways (RPG classes, patch 1; the ideas after the Witcher add-on, which is All Rights Reserved: no
+ * name, number, sound or line of it is used). Andy (2026-12-02): "one of the two ranger classes should specialize only in
+ * monsters and fight like the witchers, learning signs if they multiclass mage or warlock." Every one of these belongs to
+ * a Ranger who took the Hunter's road at the crossroads ({@link ClassForks#HUNTER}) and to no one else:
+ * <ul>
+ * <li>the Hunter's cuts on the skill bar, with a sword in hand: a lunge, a charged overhead under a yellow tell, a spin
+ * ({@code forms.HunterCuts});</li>
+ * <li>adrenaline, three points won by clean blows and lost to hits, spent in a battle trance ({@link HunterAdrenaline});</li>
+ * <li>reflexes: a hunter's sword turns arrows on the guard, and the blow after a block or parry bites ({@link HunterReflexes});</li>
+ * <li>senses: holding the track key, the world dims, trails, blood and lairs show, and the foes in sight are laid open
+ * ({@link HunterSenses});</li>
+ * <li>roll tricks, one of three, on the dodge ({@link HunterRolls});</li>
+ * <li>two swords, steel and silver, and a key to swap them ({@link HunterBlades}).</li>
+ * </ul>
+ * The signs ({@link HunterSigns}) are the Hunter's too, but only with Mage or Warlock held as well. What these do to a blow
+ * is asked here once ({@link #dealt}, from {@link TreePerks#dealt}), and how strong a sign is ({@link #signStrength}).
+ */
+public final class HunterWays {
+	private HunterWays() {
+	}
+
+	/** From {@link TreePerks#register}. */
+	static void register() {
+		HunterAdrenaline.register();
+		HunterReflexes.register();
+		HunterSenses.register();
+		HunterRolls.register();
+		HunterBlades.register();
+		com.jaymoskingdoms.forms.HunterCuts.register();
+	}
+
+	/**
+	 * How strong {@code player}'s signs are (1 for none of this): each point of adrenaline and a battle trance
+	 * ({@link HunterAdrenaline#signShare}), and silver drawn ({@link HunterBlades#signShare}).
+	 */
+	public static float signStrength(Player player) {
+		if (!Rangers.hunter(player)) {
+			return 1.0F;
+		}
+		return 1.0F + HunterAdrenaline.signShare(player) + HunterBlades.signShare(player);
+	}
+
+	/**
+	 * What the Hunter's ways do to {@code amount} on {@code target}: a foe laid open by the senses takes more from anyone;
+	 * a Hunter's own blow is changed by the blade in hand, a block or parry just before, and their adrenaline.
+	 */
+	static float dealt(LivingEntity target, DamageSource source, float amount) {
+		amount = HunterSenses.dealt(target, amount);
+		if (source.getEntity() instanceof ServerPlayer hunter && hunter != target && source.getDirectEntity() == hunter && Rangers.hunter(hunter)) {
+			amount = HunterBlades.dealt(hunter, target, amount);
+			amount = HunterReflexes.dealt(hunter, amount);
+			amount = HunterAdrenaline.dealt(hunter, amount);
+		}
+		return amount;
+	}
+}
