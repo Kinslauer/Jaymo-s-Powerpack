@@ -18,13 +18,13 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
-- [ ] [[Inbox/hair-salon-1|hair-salon-1]] · ☁️ Cloud · claimed
 - [ ] [[Inbox/rpg-classes-1|rpg-classes-1]] · ☁️ Cloud · claimed
 - [ ] [[Inbox/rpg-classes-3|rpg-classes-3]] · ☁️ Cloud · claimed
 
 
 ## In review
 
+- [ ] [[Inbox/hair-salon-1|hair-salon-1]] · ☁️ Cloud · #2555 · in-review
 
 
 ## Needs Andy
