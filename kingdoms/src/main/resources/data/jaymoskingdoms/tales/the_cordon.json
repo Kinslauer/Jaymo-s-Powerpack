@@ -132,6 +132,7 @@
       "if": "mark:cordon_walk_five"
     }
   },
+  "signs": {"burn": {"kind": "pyre", "at": "hamlet"}},
   "places": {
     "hamlet": {
       "at": "wild",

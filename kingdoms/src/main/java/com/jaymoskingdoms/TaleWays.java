@@ -319,6 +319,7 @@ final class TaleWays {
 		RandomSource random = RandomSource.create(run.instance.hashCode() * 31L + run.step.hashCode());
 		for (Map.Entry<String, JsonElement> e : Tale.object(step, "clock").entrySet()) {
 			run.vars.putIfAbsent(BY + e.getKey(), Long.toString(today + Tale.between(e.getValue(), 1, random)));
+			TaleClocks.started(run, e.getKey(), today);
 		}
 		String candle = Tale.flag(step, "candle") ? "black" : Tale.string(step, "candle", "");
 		if (!candle.isEmpty() && !candle(level, run, candle)) {

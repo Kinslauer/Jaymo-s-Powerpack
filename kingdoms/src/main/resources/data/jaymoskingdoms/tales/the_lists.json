@@ -139,6 +139,7 @@
       "men": 1
     }
   },
+  "signs": {"melee": {"kind": "bunting", "at": "lists"}},
   "places": {
     "tent": {
       "at": "near",

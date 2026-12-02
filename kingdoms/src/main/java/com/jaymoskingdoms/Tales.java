@@ -2268,6 +2268,8 @@ public final class Tales {
 		boolean now = TaleWays.now(player, run, step);
 		if (run.taken) {
 			arrival(level, player, run, tale, step, kind);
+			// (its clocks seen and talked of: TaleClocks)
+			TaleClocks.tend(level, player, run, tale, tick);
 		}
 		switch (kind) {
 			case "go" -> {
@@ -2656,6 +2658,7 @@ public final class Tales {
 		}
 		if (player.level() instanceof ServerLevel here) {
 			asking(here, run, false);
+			TaleClocks.clear(Factions.level(here.getServer()), run);
 		}
 		Quest q = Quests.quest(player, run.quest());
 		if (q != null && q.kind() >= Quest.PACK && player.level() instanceof ServerLevel level) {

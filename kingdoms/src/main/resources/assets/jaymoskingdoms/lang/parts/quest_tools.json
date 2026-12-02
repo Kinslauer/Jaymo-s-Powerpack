@@ -46,5 +46,10 @@
   "supper.jaymoskingdoms.goodnight.2": "Off you go, then. And thank you. For everything.",
   "supper.jaymoskingdoms.shut.0": "You. After %s, you've the nerve to show your face here? No.",
   "supper.jaymoskingdoms.shut.1": "I've nothing to say to you. Not after %s.",
-  "supper.jaymoskingdoms.shut.2": "Go away. Just go."
+  "supper.jaymoskingdoms.shut.2": "Go away. Just go.",
+  "tale.jaymoskingdoms.clock.mention.0": "That %2$s business. %1$s, they say. Poor souls.",
+  "tale.jaymoskingdoms.clock.mention.1": "Did you hear? About %2$s? It's %1$s, and no end in sight.",
+  "tale.jaymoskingdoms.clock.mention.2": "Gods help them. %1$s, and that's all there is.",
+  "tale.jaymoskingdoms.clock.mention.3": "Everyone's counting the days on %2$s. %1$s, last I heard.",
+  "tale.jaymoskingdoms.clock.mention.4": "Not long now with %2$s. %1$s, and then we'll see."
 }
