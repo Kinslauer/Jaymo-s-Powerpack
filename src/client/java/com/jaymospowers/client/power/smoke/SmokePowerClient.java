@@ -44,7 +44,10 @@ public final class SmokePowerClient implements PowerClient {
 		PowerClients.register(SmokePower.ID, INSTANCE);
 		SmokeFieldClient.init();
 		SmokeJetClient.init();
+		SmokeCoilClient.init();
+		SmokeParticlePush.init();
 		SmokeSteam.register();
+		SmokeWisp.register();
 		ClientTickEvents.END_CLIENT_TICK.register(SmokeFlightPose::tick);
 	}
 

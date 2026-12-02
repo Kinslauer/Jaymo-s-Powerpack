@@ -30,7 +30,7 @@ import net.minecraft.world.phys.Vec3;
  * slowed. Lose sight of it past {@link #KEEP_RANGE} and it ends. The cooldown grows with how long it lasted. The choking
  * grows to {@link #CHOKE_GROWS} times as the hold goes on, and sneaking while holding reels the target in ({@link #reel}).
  */
-final class SmokeSmother {
+public final class SmokeSmother {
 	static final double RANGE = 24.0;
 	static final double KEEP_RANGE = 32.0;
 	static final int MAX_TICKS = 120;
@@ -57,6 +57,11 @@ final class SmokeSmother {
 
 	private static final Map<UUID, Hold> HOLDS = new HashMap<>();
 
+	/** On a player smothering someone: the target's entity id, synced to everyone, who draw the coil of smoke between them. */
+	public static final net.fabricmc.fabric.api.attachment.v1.AttachmentType<Integer> TARGET = net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry.create(
+		com.jaymospowers.JaymosPowers.id("smoke_smother_target"),
+		builder -> builder.syncWith(net.minecraft.network.codec.ByteBufCodecs.VAR_INT, net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate.all()));
+
 	private SmokeSmother() {
 	}
 
@@ -77,6 +82,7 @@ final class SmokeSmother {
 		}
 		long now = player.level().getGameTime();
 		HOLDS.put(player.getUUID(), new Hold(target.getId(), now));
+		player.setAttached(TARGET, target.getId());
 		SmokePower.set(player, SmokePower.state(player).withSmother(now));
 		SmokeMoves.begin(player, SmokeMoves.SMOTHER);
 		player.level().playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.8F, 0.4F);
@@ -85,6 +91,7 @@ final class SmokeSmother {
 	/** Lets go; with {@code cooldown}, the cooldown starts (longer the longer it lasted). */
 	static void stop(ServerPlayer player, boolean cooldown) {
 		Hold hold = HOLDS.remove(player.getUUID());
+		player.removeAttached(TARGET);
 		if (hold == null) {
 			return;
 		}
@@ -130,6 +137,11 @@ final class SmokeSmother {
 			if (air <= 0 && held % 20 == 0) {
 				float grows = 1.0F + (CHOKE_GROWS - 1.0F) * Mth.clamp(held / (float)MAX_TICKS, 0.0F, 1.0F);
 				target.hurtServer(level, player.damageSources().source(CHOKE_TYPE, player), CHOKE * grows);
+				// it coughs out puffs as it chokes
+				Vec3 mouth = target.getEyePosition().add(target.getLookAngle().scale(0.35));
+				level.sendParticles(SmokeParticles.puff(player, net.minecraft.core.particles.ParticleTypes.SMOKE), mouth.x, mouth.y, mouth.z, 0,
+					target.getLookAngle().x, 0.3, target.getLookAngle().z, 0.12);
+				level.sendParticles(SmokeParticles.puff(player, net.minecraft.core.particles.ParticleTypes.SMOKE), mouth.x, mouth.y, mouth.z, 5, 0.12, 0.08, 0.12, 0.03);
 				com.jaymospowers.core.trials.PowerTrials.count(player, "smoke.choke", 1);
 			}
 		}

@@ -159,6 +159,8 @@ final class SmokeBomb {
 		ServerPlayer owner = level.getServer().getPlayerList().getPlayer(bomb.owner);
 		SmokeField.puff(level, at, bomb.amount, owner);
 		level.sendParticles(SmokeParticles.puff(owner, ParticleTypes.LARGE_SMOKE), at.x, at.y, at.z, 30, 0.6, 0.6, 0.6, 0.08);
+		// it rolls out along the ground in a ring before it rises
+		SmokeParticles.ring(level, owner, at.add(0.0, -0.3, 0.0), Math.round(24 * bomb.cook), 0.45 * bomb.cook);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 1.0F * bomb.cook, 0.5F);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 1.2F * bomb.cook, 0.6F);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.35F * bomb.cook, 1.6F);

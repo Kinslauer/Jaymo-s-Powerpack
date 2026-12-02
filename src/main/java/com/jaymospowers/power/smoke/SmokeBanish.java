@@ -209,6 +209,17 @@ public final class SmokeBanish {
 				level.sendParticles(MagicFx.miasma(GREY, 1.0F), mob.getX(), mob.getY() + mob.getBbHeight() * 0.5, mob.getZ(), 4, 0.25, 0.3, 0.25, 0.01);
 				level.sendParticles(net.minecraft.core.particles.ParticleTypes.LARGE_SMOKE, mob.getX(), mob.getY() + mob.getBbHeight() * 0.7, mob.getZ(), 2, 0.2, 0.2, 0.2, 0.01);
 			}
+			if (now % 3 == 0 && mob.level() instanceof ServerLevel level) {
+				// the knot turns: wisps going round it, pulled tight
+				double a = now * 0.35;
+				double r = 0.35 + mob.getBbWidth() * 0.4;
+				double mid = mob.getY() + mob.getBbHeight() * 0.5;
+				for (int k = 0; k < 2; k++) {
+					double b = a + k * Math.PI;
+					level.sendParticles(SmokeParticles.WISP, mob.getX() + Math.cos(b) * r, mid + Math.sin(a * 0.7 + k) * 0.25, mob.getZ() + Math.sin(b) * r, 0,
+						-Math.sin(b), 0.05, Math.cos(b), 0.12);
+				}
+			}
 		}
 	}
 }
