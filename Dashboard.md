@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-02 04:02). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-02 04:28). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -27,14 +27,16 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-6 waiting for a bot, 3 being built, 0 in review: see [[Kanban]].
+6 waiting for a bot, 2 being built, 1 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2582 Ranger ways of the bow - bounty hunter, frost tracker, war bowman (RPG classes 5) (Kingdoms, 2026-12-02)
 - [ ] #2581 RPG classes 6: the grave knight (Kingdoms, 2026-12-02)
 - [ ] #2580 spears at polearm length, couched in first person (Powers, 2026-12-02)
+- [ ] #2579 Blast smoke: fireball, rising cloud, ground dust and thrown soil (Incoming port) (Kingdoms, 2026-12-02)
 - [ ] #2578 The Lost Ender Empire and the great foes above and beyond (ported from Celestial Ascent) (Kingdoms, 2026-12-02)
 - [ ] #2577 Blasts throw real blocks that land where they come down (Incoming port) (Kingdoms, 2026-12-02)
 - [ ] #2576 Staggers, broken foes running to heal or to die alone, and thrown weapons that stick (Powers, Kingdoms, 2026-12-02)
@@ -91,9 +93,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2518 The V wheel: Web Snatch, Web Snare, Web Dressing and weblines, more with shooters (Powers, 2026-12-01)
 - [ ] #2517 The ancestral dream (Powers, 2026-12-01)
 - [ ] #2516 Raevyx, the storm flyer, on Saint's own art (Kingdoms, 2026-12-01)
-- [ ] #2515 More powers take the special cancel after a parry (Powers, 2026-12-01)
-- [ ] #2514 The hellfire chains, and round shields throw to five (Powers, Kingdoms, 2026-12-01)
-- …and 920 older ones.
+- …and 922 older ones.
 
 ## Health
 
