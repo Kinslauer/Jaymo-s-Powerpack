@@ -243,6 +243,11 @@ public final class DarktidePower implements Power {
 
 	// ---- Flow ---------------------------------------------------------------------------------------------------------
 
+	/** Flow from outside Darktide's own moves (the Flourish meter, {@code combat.Flourish}). */
+	public static void addFlowFrom(ServerPlayer player, float amount) {
+		addFlow(player, amount);
+	}
+
 	static void addFlow(ServerPlayer player, float amount) {
 		DarktideLive live = live(player);
 		live.flow = Math.max(0.0F, Math.min(DarktideFlow.MAX, live.flow + amount));

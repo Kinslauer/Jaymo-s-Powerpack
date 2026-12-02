@@ -212,6 +212,24 @@ public final class ArsenalPower implements Power {
 		return player.getAttachedOrElse(COOLDOWNS, Cooldowns.NONE);
 	}
 
+	/**
+	 * Brings Reach, Barrage, Cannon Battery and Rift Chains (those still cooling down) {@code ticks} nearer ready: the
+	 * Flourish meter's gift ({@code combat.Flourish}). The ultimate and Damocles keep their own time.
+	 */
+	public static void hasten(ServerPlayer player, int ticks) {
+		Cooldowns cd = cooldowns(player);
+		long now = player.level().getGameTime();
+		if (cd.reach() <= now && cd.barrage() <= now && cd.cannons() <= now && cd.chains() <= now) {
+			return;
+		}
+		player.setAttached(COOLDOWNS, cd.withReach(sooner(cd.reach(), now, ticks)).withBarrage(sooner(cd.barrage(), now, ticks))
+			.withCannons(sooner(cd.cannons(), now, ticks)).withChains(sooner(cd.chains(), now, ticks)));
+	}
+
+	private static long sooner(long ready, long now, int ticks) {
+		return ready <= now ? ready : Math.max(now, ready - ticks);
+	}
+
 	// ---------------------------------------------------------------- keys
 
 	@Override

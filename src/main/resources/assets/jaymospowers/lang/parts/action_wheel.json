@@ -9,5 +9,7 @@
  "screen.jaymospowers.action_wheel.sit": "Sit",
  "screen.jaymospowers.action_wheel.sit.desc": "Sit down here, or on the seat you're looking at.",
  "screen.jaymospowers.action_wheel.wave": "Wave",
- "screen.jaymospowers.action_wheel.wave.desc": "Raise a hand and wave."
+ "screen.jaymospowers.action_wheel.wave.desc": "Raise a hand and wave.",
+ "screen.jaymospowers.action_wheel.taunt": "Taunt",
+ "screen.jaymospowers.action_wheel.taunt.desc": "Call foes out. Those that hear you come for you, even one about to finish someone off."
 }
