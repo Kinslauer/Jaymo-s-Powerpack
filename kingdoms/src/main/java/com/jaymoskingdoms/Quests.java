@@ -576,12 +576,23 @@ public final class Quests {
 		level.playSound(null, player.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1.0F, 1.0F);
 		// a band that saw it may be waiting where you're headed (docs/Pawn-Plan.md row B3)
 		Wayfinding.questTaken(level, player, q);
+		// (what happens round taking it: the court looks on, the damage shown, the enemy pointed out: ErrandScenes)
+		ErrandScenes.accepted(level, player, giver, q);
 		sync(player, true);
 	}
 
 	private static void turnIn(ServerLevel level, ServerPlayer player, LivingEntity giver, Faction f, String id) {
 		Quest q = quest(player, id);
 		if (q == null || !q.giver().uuid().equals(giver.getUUID()) || !ready(player, q) || QuestJobs.undone(level, player, q)) {
+			return;
+		}
+		if (q.kind() == Quest.LEAD && giver instanceof Mob buyer && ErrandScenes.lookOver(level, player, buyer, q, () -> {
+			// (the beasts looked over: paid, if they're still here on the lead)
+			Quest again = quest(player, id);
+			if (again != null && ready(player, again)) {
+				complete(level, player, giver, f, again);
+			}
+		})) {
 			return;
 		}
 		complete(level, player, giver, f, q);
@@ -663,6 +674,8 @@ public final class Quests {
 				Speech.GOLD);
 			// (0.7.109) and they remember it
 			Recollections.remember(giver, player, Recollections.Kind.QUEST_DONE, title(q));
+			// (what they do with it, there in front of you: ErrandScenes)
+			ErrandScenes.handedIn(level, player, giver, q);
 		} else {
 			// (handed in at the board: the pay was left there for whoever did it)
 			player.sendSystemMessage(Component.translatable("notice.jaymoskingdoms.handed_in", q.giver().name()).withStyle(ChatFormatting.GRAY));
@@ -734,6 +747,7 @@ public final class Quests {
 		player.setAttached(LOG, List.copyOf(list));
 		player.sendSystemMessage(Component.translatable("quest.jaymoskingdoms.accepted", title(q)).withStyle(ChatFormatting.YELLOW));
 		level.playSound(null, player.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1.0F, 1.0F);
+		ErrandScenes.taken(level, player, q);
 		sync(player, true);
 		return true;
 	}
@@ -812,7 +826,7 @@ public final class Quests {
 		return out;
 	}
 
-	private static void give(ServerPlayer player, ItemStack stack) {
+	static void give(ServerPlayer player, ItemStack stack) {
 		if (!player.getInventory().add(stack) && !stack.isEmpty()) {
 			player.drop(stack, false, Prediction.SERVER_ONLY);
 		}
@@ -934,12 +948,13 @@ public final class Quests {
 			}
 			return false;
 		}
-		held.shrink(1);
-		put(player, q.withProgress(1));
 		if (player.level() instanceof ServerLevel level) {
 			Speech.say(level, to, Component.translatable("quest.jaymoskingdoms.said.letter"), Speech.WHITE, 16.0);
-			level.playSound(null, to.blockPosition(), SoundEvents.VILLAGER_YES, SoundSource.NEUTRAL, 1.0F, 1.0F);
+			// (read in front of you, a broken seal asked about first: ErrandScenes)
+			ErrandScenes.letterRead(level, player, to, q, held.copy());
 		}
+		held.shrink(1);
+		put(player, q.withProgress(1));
 		McaCompat.hearts(to, player, LETTER_HEARTS);
 		Recollections.remember(to, player, Recollections.Kind.LETTER, Component.literal(q.giver().name()));
 		player.sendSystemMessage(Component.translatable("quest.jaymoskingdoms.letter.delivered", q.giver().name()).withStyle(ChatFormatting.GREEN));
@@ -1036,6 +1051,10 @@ public final class Quests {
 				if (q.kind() == Quest.SLAY && !q.counted() && matches(q.objective().target(), entity)) {
 					Quest next = q.withProgress(q.objective().progress() + 1);
 					put(killer, next);
+					if (next.counted()) {
+						// (the last of them leaves a trophy to bring back: ErrandScenes)
+						ErrandScenes.slain(level, killer, next, entity);
+					}
 					killer.sendOverlayMessage(objective(level, killer, next).copy().withStyle(next.counted() ? ChatFormatting.GREEN : ChatFormatting.YELLOW));
 					sync(killer, true);
 				}

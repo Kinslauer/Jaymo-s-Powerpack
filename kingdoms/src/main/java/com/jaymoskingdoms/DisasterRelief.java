@@ -219,7 +219,7 @@ public final class DisasterRelief {
 	}
 
 	/** {@code player} broke a block: it counts for any rubble-clearing quest of theirs near its settlement. */
-	private static void cleared(ServerLevel level, ServerPlayer player, BlockPos pos, BlockState state) {
+	static void cleared(ServerLevel level, ServerPlayer player, BlockPos pos, BlockState state) {
 		if (!rubble(state)) {
 			return;
 		}
@@ -232,6 +232,8 @@ public final class DisasterRelief {
 			Quests.put(player, next);
 			player.sendOverlayMessage(Quests.objective(level, player, next).copy().withStyle(next.counted() ? ChatFormatting.GREEN : ChatFormatting.YELLOW));
 			Quests.sync(player, false);
+			// (survivors dig beside you, and a family with you: ErrandScenes)
+			ErrandScenes.dug(level, player, next, pos);
 			return;
 		}
 	}

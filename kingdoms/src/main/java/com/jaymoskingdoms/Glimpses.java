@@ -21,8 +21,11 @@ public final class Glimpses {
 	/** How long a glimpse lasts, if not said (ticks). */
 	public static final int TICKS = 40;
 
-	/** Server → one player: they noticed ({@code seen}) or didn't; what (an entity, or -1 and a place), for how long. */
-	public record Glimpse(boolean seen, int entityId, double x, double y, double z, int ticks) implements CustomPacketPayload {
+	/**
+	 * Server → one player: they noticed ({@code seen}) or didn't; what (an entity, or -1 and a place), for how long. {@code shown}:
+	 * not a roll at all but something shown to them on purpose (someone pointing it out): the film without a sound or haze.
+	 */
+	public record Glimpse(boolean seen, int entityId, double x, double y, double z, int ticks, boolean shown) implements CustomPacketPayload {
 		public static final Type<Glimpse> TYPE = new Type<>(JaymosKingdoms.id("glimpse"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Glimpse> CODEC = CustomPacketPayload.codec(
 			(p, buf) -> {
@@ -32,8 +35,9 @@ public final class Glimpses {
 				buf.writeDouble(p.y);
 				buf.writeDouble(p.z);
 				buf.writeVarInt(p.ticks);
+				buf.writeBoolean(p.shown);
 			},
-			buf -> new Glimpse(buf.readBoolean(), buf.readVarInt(), buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readVarInt()));
+			buf -> new Glimpse(buf.readBoolean(), buf.readVarInt(), buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readVarInt(), buf.readBoolean()));
 
 		@Override
 		public Type<Glimpse> type() {
@@ -55,7 +59,16 @@ public final class Glimpses {
 		}
 		boolean seen = player.getRandom().nextFloat() < Notice.chance(player);
 		Vec3 p = focus != null ? focus.getEyePosition() : at;
-		ServerPlayNetworking.send(player, new Glimpse(seen, focus != null ? focus.getId() : -1, p.x, p.y, p.z, ticks));
+		ServerPlayNetworking.send(player, new Glimpse(seen, focus != null ? focus.getId() : -1, p.x, p.y, p.z, ticks, false));
 		return seen;
+	}
+
+	/** {@code player} is shown {@code focus} (or the place {@code at}) by someone pointing it out: the same film, no roll, no sound. */
+	public static void show(ServerPlayer player, @Nullable Entity focus, Vec3 at, int ticks) {
+		if (!ServerPlayNetworking.canSend(player, Glimpse.TYPE) || player.containerMenu != player.inventoryMenu) {
+			return;
+		}
+		Vec3 p = focus != null ? focus.getEyePosition() : at;
+		ServerPlayNetworking.send(player, new Glimpse(true, focus != null ? focus.getId() : -1, p.x, p.y, p.z, ticks, true));
 	}
 }
