@@ -138,8 +138,11 @@ public final class WoundsHud {
 		}
 		for (int i = 0; i < BOXES.length; i++) {
 			int[] box = BOXES[i];
-			int colour = FLASHING[i] > 0 ? FLASH : colour(last[i]);
+			int colour = FLASHING[i] > 0 ? FLASH : WoundColours.colour(last[i]);
 			graphics.fill(x0 + box[0] * SCALE, y0 + box[1] * SCALE, x0 + (box[0] + box[2]) * SCALE, y0 + (box[1] + box[3]) * SCALE, a | colour);
+			// (colour-blind option) a mark on each state as well as its colour
+			WoundColours.mark(graphics, x0 + box[0] * SCALE, y0 + box[1] * SCALE, x0 + (box[0] + box[2]) * SCALE, y0 + (box[1] + box[3]) * SCALE,
+				last[i], 1, a >>> 24);
 		}
 	}
 

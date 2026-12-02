@@ -31,6 +31,10 @@ public final class DarktidePose {
 	}
 
 	public static final RenderStateDataKey<Pose> KEY = RenderStateDataKey.create(() -> "jaymospowers:darktide_pose");
+	/** The guard's stance ({@link com.jaymospowers.combat.GuardStances}: 1 high, -1 low), on the render state while guarding. */
+	public static final RenderStateDataKey<Integer> LINE = RenderStateDataKey.create(() -> "jaymospowers:darktide_guard_line");
+	/** (Guard stances) Unarmed or knives: the arms held this much higher for the high guard, lower for the low. */
+	static final float LINE_RAISE = 0.55F;
 	public static final RenderStateDataKey<Boolean> RISEN = RenderStateDataKey.create(() -> "jaymospowers:darktide_risen");
 	/** How long the arms take from one kamae to the next. */
 	static final float STANCE_BLEND_TICKS = 4.0F;
@@ -109,6 +113,8 @@ public final class DarktidePose {
 		state.setData(HOLLOW, entity.getAttached(DarktideState.HOLLOW) != null ? Boolean.TRUE : null);
 		DarktideState.Move move = entity.getAttached(DarktideState.MOVE);
 		boolean guarding = entity.getAttached(DarktideState.GUARD) != null;
+		int line = com.jaymospowers.combat.GuardStances.stance(entity);
+		state.setData(LINE, guarding && line != 0 ? line : null);
 		if (move == null && !guarding) {
 			state.setData(KEY, null);
 			return;
@@ -148,7 +154,8 @@ public final class DarktidePose {
 		}
 		Pose pose = living.getData(KEY);
 		if (pose != null) {
-			applyPose(h, pose);
+			Integer line = living.getData(LINE);
+			applyPose(h, pose, line == null ? 0 : line);
 		}
 		Crawl crawl = living.getData(CRAWL);
 		if (crawl != null && living.deathTime <= 0.0F) {
@@ -172,9 +179,9 @@ public final class DarktidePose {
 		h.head.xRot = Mth.lerp(d, h.head.xRot, -1.1F);
 	}
 
-	private static void applyPose(HumanoidModel<?> h, Pose pose) {
+	private static void applyPose(HumanoidModel<?> h, Pose pose, int line) {
 		if (pose.kind == 0) {
-			guard(h, pose.guardKit);
+			guard(h, pose.guardKit, line);
 			return;
 		}
 		float p = pose.p;
@@ -336,16 +343,18 @@ public final class DarktidePose {
 	}
 
 	/** The guard: unarmed, forearms up before the face; a katana, chūdan; knives, both blades raised before the chest. */
-	private static void guard(HumanoidModel<?> h, int kit) {
+	private static void guard(HumanoidModel<?> h, int kit, int line) {
+		// (guard stances) a katana takes jōdan for the high guard and gedan for the low; hands and knives lift or drop
+		float raise = -line * LINE_RAISE;
 		switch (kit) {
-			case 1 -> stance(h, DarktideMove.CHUDAN, 1.0F);
+			case 1 -> stance(h, line > 0 ? DarktideMove.JODAN : line < 0 ? DarktideMove.GEDAN : DarktideMove.CHUDAN, 1.0F);
 			case 2 -> {
-				set(h.rightArm, -1.7F, -0.35F, 0.0F, 1.0F);
-				set(h.leftArm, -1.7F, 0.35F, 0.0F, 1.0F);
+				set(h.rightArm, -1.7F + raise, -0.35F, 0.0F, 1.0F);
+				set(h.leftArm, -1.7F + raise, 0.35F, 0.0F, 1.0F);
 			}
 			default -> {
-				set(h.rightArm, -2.0F, -0.7F, 0.0F, 1.0F);
-				set(h.leftArm, -1.45F, 0.45F, 0.0F, 1.0F);
+				set(h.rightArm, -2.0F + raise, -0.7F, 0.0F, 1.0F);
+				set(h.leftArm, -1.45F + raise, 0.45F, 0.0F, 1.0F);
 				h.body.xRot = 0.1F;
 			}
 		}

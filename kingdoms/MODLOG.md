@@ -19787,3 +19787,35 @@ Factions now belong to a people — Human, Nonhuman, Bandit, Pirate, Greenskin, 
 - **No more villager statues**: Moog's Voyager Structures' villager statue has "village" in its name, so it was pooled with the towns and could win a village spot meant for a town (it took all seven spots near spawn on one test world). It no longer generates anywhere, in the pool or on its own spacing, and village spots go to towns again.
 - `SharedPools.REMOVED` lists structures taken out of the world; `withoutRemoved` strips them from the world's structure placement before the pools are made. Moog's own files are untouched.
 - Only land generated after the update: statues already built stay.
+
+## 0.15.40 (2026-12-02): Hair grows, and tailors cut it (#2555)
+
+- **Hair grows**: with MCA, everyone's hair (players and villagers) grows about half a row a day, from cropped close down to the hips. A short style grows out past its end on its own. About one village man in ten whose hair is short goes bald and stays that way (never players). The rate and how long a dye lasts are in `config/jaymoskingdoms/hair.json` (`rows_per_day`, `dye_days`).
+- **Cut it yourself**: new Scissors (two iron ingots and three nuggets) snip two rows off; shears hack four off. Each cut drops a lock of your hair.
+- **Tie it back**: new Hair Ties (string and leather, four of them). Use one for a ponytail, sneak for a bun, and use a second tie on a ponytail for two tails. Hair has to reach the shoulders first. Sneak-use a comb to take the ties out (you get them back).
+- **The comb** restyles your hair but keeps its length: a long style picked with a comb is only as long as your hair is.
+- **The tailor's chair**: a tailor (grown shepherd) has a new Haircut button (under Ask of them...). It names a fee and opens MCA's hair page: any style picked there is cut to, as far as your hair reaches (it never adds length). The chair also trims the ends, crops it close, dyes it walnut, soot black, henna or chamomile fair, or washes a dye out. The cut costs the tailor's rate once a sitting; a dye costs two silver more. A dye washes out after about a fortnight.
+- **The Hair page** on the H menu: how long your hair is, roughly when it next grows, any tie or dye, and what the tools you carry let you do.
+- **Rough starts** (Rock bottom, Shipwreck, Banished and the other cast-out and chained starts) begin with long, untended hair.
+- Cut hair is drawn on each client from whatever hair texture the resource packs give (so packs that repaint MCA's hair are cut the same way); no MCA art is copied. Looks set in MCA's own creator are taken as they are.
+- Classes: `HairGrowth`, `HairCuts`, `HairSalon`, `McaHair`, `client.hair.HairCutTextures`, `client.hair.HairClient`, `client.hair.SalonScreen`, `client.hair.HairScreen`; mixins `McaEditorHairMixin`, `McaCombMixin`, `McaHairCutMixin`.
+- Built (compiles, full build passes, mixin targets checked against MCA 7.8's jar); not played.
+
+## 0.15.41 (2026-12-02): Rustling Leaves follows our wind and seasons (#2556)
+
+- **Wind**: Rustling Leaves' leaves blow the way our wind does (the one that fills sails and drifts smoke) and as hard, in the overworld; its own gusts, squalls and whirlwinds stay. Its "follow world wind" setting still turns this off. (`client/compat/RustlingLeaves`, `RustlingLeavesMixin` on its `LeafManager.windSource`)
+- **Seasons**: Kitchen's year runs its leaf fall in lands with seasons: trees shed from early autumn, most in mid and late autumn, the last brown leaves early in winter; cherry blossom in spring; litter rots away over late autumn and winter. Elsewhere leaves fall at the set rate all year. (`LeafManager.updateSeason` hook; `KitchenCompat.dayOfYear`/`temperate` now public)
+- Reflection only: nothing breaks without the mod. Compile-checked; not played.
+
+## 0.15.42 (2026-12-02): Hearthstead villages settled, Epic town interiors fixed (#2558)
+
+Andy's picks (2026-12-02) from Hearthstead: Biome Villages and the interiors audit of Epic Structures' towns.
+- **Epic towns' interiors** (`Interiors`, once per house as it loads, `VillagePieces`): each trade building keeps one job block of its own trade that its floor reaches, or gets one set against a wall of its main room; every other job block in a house (a plain home's ornaments, a shop's unreachable or extra ones) becomes Hearthstead furniture that holds no job (a lectern a writing desk, a loom a weaving frame, a smoker a cooking pot); a home with no stove, table or chest gets a Hearthstead cooking pot, a table and chair, a chest, without cutting its floor in two. Barrels, farms and pens are left.
+- **Fewer tiny huts** (`EpicHuts`): plains villages draw Epic's five 11x9 huts twice in place of ten times.
+- **Can't reach it, let it go** (`ReachCheck`): a villager whose job block or bed no path reaches gives it up and takes another; an MCA villager's bed through MCA.
+- **Hearthstead villages** sit beside ours, never in their place (Powers' preset), and only its hamlets stand in the plains, desert, savanna, taiga and snowy lands Epic's towns fill (`never_placed` tag); its ruins follow our ruins-with-heirs rule.
+- **Settled with MCA folk** (`HearthVillages`): each piece, once loaded and out of sight, gets a household per house (a married couple and their children in MCA's family tree, by the beds) and a worker per trade lot; the town hall's is the headman and becomes the elder.
+- **Job halls**: when founded, its bakery is a cookhouse, inn and tavern a tavern, and its smithy, butcher's, market, stable, graveyard, watchtower and training yard our buildings; its granary is the storehouse; its pieces are kept from our builders. New trades: potter, glassblower, dyer, weaver, cooper, cider maker, dairy hand. A walled town becomes a fief of the nearest kingdom (lord, guards), else an allied village.
+- **Furniture** (`HearthFurniture`, `HearthWork`): chairs, stools, benches, armchairs, rocking chairs, log and garden benches and hay seats can be sat on; villagers sit at tables for supper, the old in rocking chairs of an afternoon, idle folk on benches. Notice boards open the realm's bounty board. Wardrobes, dressers, trunks, cupboards and pantry shelves hold things (a pantry is the house's larder). A cradle takes an MCA baby. Workers work at their furniture by day with hands moving and its sound (churn, wheel, loom, anvil stump, dye vats, cider barrel, map table...). The cooking pot, bread oven and fireplace count as stoves; counters and tables as somewhere to set a dish.
+- **Village days** (`HearthDays`): bandstand concerts on even evenings, folk round the campfire circle the others, school mornings for the children with the librarian, the cartographer stargazing on clear nights, kites on kite hill, a coin of the land tossed in the wishing well.
+- Built; not played. Unchecked in game: seat heights and which way Hearthstead's furniture faces, whether MCA's night routine lets the cartographer stargaze, how Hearthstead's walled town (one big template) picks its lord's hall.

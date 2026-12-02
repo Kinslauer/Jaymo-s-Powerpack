@@ -1,0 +1,7 @@
+{
+	"required": false,
+	"package": "com.jaymoskingdoms.client.mixin.rustling",
+	"compatibilityLevel": "JAVA_25",
+	"client": ["RustlingLeavesMixin"],
+	"injectors": { "defaultRequire": 0 }
+}

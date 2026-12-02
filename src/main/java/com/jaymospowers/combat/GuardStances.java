@@ -1,0 +1,289 @@
+package com.jaymospowers.combat;
+
+import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.core.Dismember;
+import io.netty.buffer.ByteBuf;
+import java.util.Map;
+import java.util.WeakHashMap;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.AABB;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Guard stances (Andy, 2026-12-01: "build it, stances should be accessed with F and scroll up for high, down for middle,
+ * so you can still scroll and target limbs if you have that unlocked"). A raised weapon or shield guard is held on one of
+ * three lines, stepped with F held and the wheel (the client's {@code GuardLineScroll}; the wheel alone still picks a
+ * limb when locked on):
+ * <ul>
+ * <li><b>High</b> covers the head and shoulders: a blow there is stopped whole and its parry window is longer
+ * ({@link #COVERED_PARRY}); a blow at the legs gets past it almost whole ({@link #OPEN_SHARE}).</li>
+ * <li><b>Low</b> covers the legs and hips, and is as weak against the head.</li>
+ * <li><b>Middle</b> is the guard as it was: everything at {@link Guard#GUARD_SHARE}, the usual window.</li>
+ * </ul>
+ * Every blow comes on a line ({@link #line}): a player's where they aim, an arrow's where it flies, a mob's as it chose
+ * when it wound up ({@link #pick}; its glint shows it, {@code AttackTells}). Mobs aim at the line your stance leaves
+ * open more often than not, and a veteran ({@link #veteran}) may show one line and strike on another. The stance also
+ * decides the swings you throw unlocked ({@code RegionSwings}) and how the guard is held ({@code ParryPose},
+ * {@code GuardTrack}).
+ */
+public final class GuardStances {
+	/** The lines, low to high (a stance is one of them too). */
+	public static final int LOW = -1, MID = 0, HIGH = 1;
+	/** Share of a blow on the covered line a guard stops, and on the open line (as against {@link Guard#GUARD_SHARE}). */
+	static final float COVERED_SHARE = 1.0F, OPEN_SHARE = 0.1F;
+	/** Ticks the parry windows grow by against a blow on the covered line, and shrink by against one on the open line. */
+	static final int COVERED_PARRY = 2, OPEN_PARRY = 2;
+	/** A mob facing a stance aims at the open line this share of the time, at the covered line this share, else the middle. */
+	static final float OPEN_PICK = 0.55F, COVERED_PICK = 0.15F;
+	/** Facing the middle guard: high this share of the time, low this share, else the middle. */
+	static final float MID_HIGH_PICK = 0.3F, MID_LOW_PICK = 0.25F;
+	/** A veteran: armed and with this much armour, or this much health. It feints this share of its blows. */
+	static final double VETERAN_ARMOUR = 8.0, VETERAN_HEALTH = 30.0;
+	public static final float FEINT_CHANCE = 0.3F;
+	/** Where on the body (share of its height from the feet) a mob's blow on each line lands. */
+	static final double HIGH_AT = 0.87, MID_AT = 0.58, LOW_AT = 0.25, LINE_SPREAD = 0.04;
+	/** Ticks a picked line holds for a mob's blow when nothing wound it up (so the guard and the wound agree). */
+	static final int PICK_HOLD = 4;
+
+	/** On a player whose guard isn't the middle one: the stance ({@link #HIGH} or {@link #LOW}). */
+	public static final AttachmentType<Integer> STANCE = AttachmentRegistry.create(JaymosPowers.id("guard_stance"),
+		builder -> builder.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
+
+	/** Client to server: the guard steps to this stance. */
+	public record Step(int stance) implements CustomPacketPayload {
+		public static final Type<Step> TYPE = new Type<>(JaymosPowers.id("guard_stance"));
+		public static final StreamCodec<ByteBuf, Step> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Step::stance, Step::new);
+
+		@Override
+		public Type<Step> type() {
+			return TYPE;
+		}
+	}
+
+	private record Aimed(int line, long until) {
+	}
+
+	/** The line each mob's coming blow is on, while it lasts. */
+	private static final Map<Mob, Aimed> AIMED = new WeakHashMap<>();
+
+	private GuardStances() {
+	}
+
+	static void init() {
+		PayloadTypeRegistry.serverboundPlay().register(Step.TYPE, Step.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(Step.TYPE, (payload, context) -> set(context.player(), payload.stance()));
+	}
+
+	/** Puts {@code player}'s guard on {@code stance} (clamped to the three). */
+	public static void set(Player player, int stance) {
+		int to = Mth.clamp(stance, LOW, HIGH);
+		if (to == MID) {
+			player.removeAttached(STANCE);
+		} else {
+			player.setAttached(STANCE, to);
+		}
+		if (player instanceof net.minecraft.server.level.ServerPlayer server && com.jaymospowers.boxing.Boxing.boxing(server)) {
+			// (Andy, 2026-12-01: "what if the scrolling changed your boxing stances instead? so the three stances align with
+			// the block stances") a boxer's line brings its style, if they know it; if not, their style guards that line
+			com.jaymospowers.boxing.Boxing.use(server, boxingStyle(to));
+		}
+	}
+
+	/** The boxing style each line belongs to: the Arrow Slit's gloves at the face high, the Long Guard middle, the Bastion's low arm low. */
+	public static com.jaymospowers.boxing.Boxing.Style boxingStyle(int line) {
+		return line == HIGH ? com.jaymospowers.boxing.Boxing.Style.ARROW_SLIT
+			: line == LOW ? com.jaymospowers.boxing.Boxing.Style.BASTION : com.jaymospowers.boxing.Boxing.Style.LONG_GUARD;
+	}
+
+	/** {@code entity}'s guard stance (both sides): {@link #MID} for anyone without one. */
+	public static int stance(@Nullable Entity entity) {
+		if (!(entity instanceof Player player)) {
+			return MID;
+		}
+		Integer stance = player.getAttached(STANCE);
+		return stance == null ? MID : Mth.clamp(stance, LOW, HIGH);
+	}
+
+	/** The line a body part is on: the head high, the legs low, the trunk and arms the middle. */
+	public static int lineOfPart(int part) {
+		return switch (part) {
+			case Dismember.HEAD -> HIGH;
+			case Dismember.RIGHT_LEG, Dismember.LEFT_LEG -> LOW;
+			default -> MID;
+		};
+	}
+
+	/** The line at {@code y} on {@code victim}: the top {@code 0.3} of it high, the bottom {@code 0.4} low. */
+	static int lineAt(LivingEntity victim, double y) {
+		AABB box = victim.getBoundingBox();
+		double share = (y - box.minY) / Math.max(0.01, box.getYsize());
+		return share >= 0.7 ? HIGH : share < 0.4 ? LOW : MID;
+	}
+
+	/** The line {@code source}'s blow comes at {@code victim} on. */
+	public static int line(LivingEntity victim, DamageSource source) {
+		Entity direct = source.getDirectEntity();
+		Entity by = source.getEntity();
+		if (direct != null && !(direct instanceof LivingEntity)) {
+			// an arrow, a bolt, a thrown thing: where it flies
+			return lineAt(victim, direct.getBoundingBox().getCenter().y);
+		}
+		if (by instanceof Player player && direct == by) {
+			return lineOfPart(Dismember.aimedPart(player, victim));
+		}
+		if (by instanceof Mob mob) {
+			Integer aimed = aimed(mob);
+			if (aimed != null) {
+				return aimed;
+			}
+			int line = pick(mob, victim);
+			aim(mob, line, mob.level().getGameTime() + PICK_HOLD);
+			return line;
+		}
+		return MID;
+	}
+
+	/** A line for {@code mob}'s next blow at {@code target}: the line its stance leaves open, most often. */
+	public static int pick(Mob mob, LivingEntity target) {
+		int stance = stance(target);
+		float roll = mob.getRandom().nextFloat();
+		if (stance == MID) {
+			return roll < MID_HIGH_PICK ? HIGH : roll < MID_HIGH_PICK + MID_LOW_PICK ? LOW : MID;
+		}
+		return roll < OPEN_PICK ? -stance : roll < OPEN_PICK + COVERED_PICK ? stance : MID;
+	}
+
+	/** Another line than {@code shown}, for a feint: the far one if {@code target}'s stance covers {@code shown}, else the open one. */
+	public static int feintTo(Mob mob, LivingEntity target, int shown) {
+		int stance = stance(target);
+		if (stance != MID && stance != shown) {
+			return -stance;
+		}
+		if (shown == MID) {
+			return mob.getRandom().nextBoolean() ? HIGH : LOW;
+		}
+		return -shown;
+	}
+
+	/** Whether {@code mob} fights well enough to feint: armed, and armoured or hardy. */
+	public static boolean veteran(Mob mob) {
+		return !mob.getMainHandItem().isEmpty() && (mob.getArmorValue() >= VETERAN_ARMOUR
+			|| mob.getAttributes().hasAttribute(Attributes.MAX_HEALTH) && mob.getMaxHealth() >= VETERAN_HEALTH);
+	}
+
+	/** {@code mob}'s coming blow is on {@code line} until {@code until} (game time). */
+	public static void aim(Mob mob, int line, long until) {
+		AIMED.put(mob, new Aimed(Mth.clamp(line, LOW, HIGH), until));
+	}
+
+	/** {@code mob}'s blow has landed (or gone): its line is forgotten. */
+	public static void landed(Mob mob) {
+		AIMED.remove(mob);
+	}
+
+	/** The line {@code mob}'s blow is on just now, or null. */
+	public static @Nullable Integer aimed(Mob mob) {
+		Aimed aimed = AIMED.get(mob);
+		if (aimed == null) {
+			return null;
+		}
+		if (mob.level().getGameTime() > aimed.until()) {
+			AIMED.remove(mob);
+			return null;
+		}
+		return aimed.line();
+	}
+
+	/** Where on {@code victim} (y) a blow on {@code line} lands, a little either way. */
+	public static double heightOf(LivingEntity victim, int line) {
+		AABB box = victim.getBoundingBox();
+		double at = line == HIGH ? HIGH_AT : line == LOW ? LOW_AT : MID_AT;
+		at += (victim.getRandom().nextDouble() - 0.5) * 2.0 * LINE_SPREAD;
+		return box.minY + box.getYsize() * at;
+	}
+
+	/** Whether {@code victim}'s guard is up on a line of its own (a weapon or shield guard, not the middle). */
+	private static boolean onLine(LivingEntity victim) {
+		return victim instanceof Player player && stance(player) != MID && Guard.raised(player);
+	}
+
+	/**
+	 * What {@code victim}'s raised guard stops of {@code damage} (vanilla had it stop {@code blocked}): all of it on the line
+	 * its stance covers, a sliver on the line it leaves open, as before in the middle (from
+	 * {@code LivingEntity.applyItemBlocking}, {@code GuardStanceBlockMixin}).
+	 */
+	public static float blocked(LivingEntity victim, DamageSource source, float damage, float blocked) {
+		if (blocked <= 0.0F || damage <= 0.0F || !onLine(victim)) {
+			return blocked;
+		}
+		int stance = stance(victim);
+		int line = line(victim, source);
+		if (line == stance) {
+			return Math.max(blocked, damage * COVERED_SHARE);
+		}
+		if (line == -stance) {
+			return Math.min(blocked, blocked * OPEN_SHARE / Guard.GUARD_SHARE);
+		}
+		return blocked;
+	}
+
+	/**
+	 * A power's own guard (the Z Fighter's crossed arms, the Darktide guard; Andy, 2026-12-01: "they should too"): the share
+	 * of a blow it stops on {@code source}'s line, from its usual {@code base} share. All of it on the covered line, as little
+	 * against the open line as a weapon guard stops there, {@code base} in the middle.
+	 */
+	public static float powerShare(LivingEntity victim, DamageSource source, float base) {
+		int stance = stance(victim);
+		if (stance == MID) {
+			return base;
+		}
+		int line = line(victim, source);
+		return line == stance ? COVERED_SHARE : line == -stance ? base * OPEN_SHARE / Guard.GUARD_SHARE : base;
+	}
+
+	/** A power's own guard or counter: ticks its parry window grows by on the covered line (fewer on the open line). */
+	public static int powerWindow(LivingEntity victim, DamageSource source) {
+		int stance = stance(victim);
+		if (stance == MID) {
+			return 0;
+		}
+		int line = line(victim, source);
+		return line == stance ? COVERED_PARRY : line == -stance ? -OPEN_PARRY : 0;
+	}
+
+	/** Whether {@code source}'s blow comes on the line {@code victim}'s stance leaves open. */
+	public static boolean open(LivingEntity victim, DamageSource source) {
+		int stance = stance(victim);
+		return stance != MID && line(victim, source) == -stance;
+	}
+
+	/** Whether {@code source}'s blow comes on the line {@code victim}'s stance covers. */
+	public static boolean covered(LivingEntity victim, DamageSource source) {
+		int stance = stance(victim);
+		return stance != MID && line(victim, source) == stance;
+	}
+
+	/** Ticks to take off how long the guard has been up when timing a parry: more on the covered line, fewer on the open. */
+	static int parryShift(LivingEntity victim, DamageSource source) {
+		if (!onLine(victim)) {
+			return 0;
+		}
+		int stance = stance(victim);
+		int line = line(victim, source);
+		return line == stance ? COVERED_PARRY : line == -stance ? -OPEN_PARRY : 0;
+	}
+}

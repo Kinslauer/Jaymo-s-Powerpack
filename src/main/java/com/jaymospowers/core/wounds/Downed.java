@@ -459,7 +459,7 @@ public final class Downed {
 				forget(entity);
 				return true;
 			}
-			if (vaporized || !downable(entity) || !spared(entity, source)) {
+			if (vaporized || BrainShot.killed(entity) || !downable(entity) || !spared(entity, source)) {
 				return true;
 			}
 			// (gore 4) split head to toe by a blow that wasn't killing (Dismember ends them a tick later): a gib, nothing

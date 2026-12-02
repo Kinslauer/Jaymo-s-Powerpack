@@ -78,6 +78,8 @@ public final class Blows {
 	static final float DULL = 0.9F;
 	/** Armour that lets this many times the damage through has failed (a crunch); this share or less, it turned the blow (a clank). */
 	static final float BITES = 1.2F, TURNED = 0.8F;
+	/** A blade going this well against the armour over where it lands (its share of the blow, 1 as if bare) has cut through it: {@code CutBurst}. */
+	static final float THROUGH = 0.95F;
 	/** An arrow whose head has no way of its own with armour does this share of its damage against mail. */
 	static final float ARROW_VS_MAIL = 0.75F;
 	/**
@@ -248,6 +250,13 @@ public final class Blows {
 		}
 		if (factor >= BITES || factor <= TURNED) {
 			tellArmour(level, victim, attacker, armour, factor >= BITES);
+		}
+		if (armour != ArmourKind.NONE) {
+			HitShare.tell(victim, attacker, factor);
+		}
+		// a blade through the armour over where it lands opens it up for all to see (Andy, 2026-12-01)
+		if (armour != ArmourKind.NONE && factor >= THROUGH && weapon != null && com.jaymospowers.core.Dismember.blade(weapon)) {
+			com.jaymospowers.core.blood.CutBurst.burst(victim, attacker, damage * factor);
 		}
 		return landed(level, victim, attacker, aim, bare, part, slot, damage * factor);
 	}

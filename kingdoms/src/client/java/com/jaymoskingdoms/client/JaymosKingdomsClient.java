@@ -192,6 +192,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		LoreCodexClient.register();
 		// 0.7.55: the wardrobe (MCA's editor, clothes only) from the inventory
 		Wardrobe.register();
+		// hair that grows, the tailor's chair, and cut hair drawn from whatever texture the packs give (with MCA)
+		com.jaymoskingdoms.client.hair.HairClient.register();
 		// 0.5.52: the skill tree (K)
 		SkillScreen.register();
 		// 0.7.220: players' job titles (over their heads and in the tab list)

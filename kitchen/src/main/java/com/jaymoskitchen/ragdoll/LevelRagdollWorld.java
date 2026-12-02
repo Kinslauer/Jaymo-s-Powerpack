@@ -76,7 +76,43 @@ public final class LevelRagdollWorld implements RagdollWorld {
 				}
 			}
 		}
+		bodiesUnder(minX, minY, minZ, maxX, maxY, maxZ, out);
 	}
+
+	/**
+	 * Andy's Visceral pick (2026-12-01): "bodies pile up on each other". A corpse lies on the bodies under it: every point
+	 * of another corpse's ragdoll lower down than this one is a small solid box ({@link #BODY_POINT_SHARE} of the point's
+	 * own size), so the dead heap up instead of sinking through each other. Only the lower body is solid to the upper (the
+	 * one under doesn't feel the one on top), so two bodies never shove each other back and forth.
+	 */
+	private void bodiesUnder(double minX, double minY, double minZ, double maxX, double maxY, double maxZ, Boxes out) {
+		if (!(self instanceof CorpseEntity)) {
+			return;
+		}
+		AABB area = new AABB(minX, minY, minZ, maxX, maxY, maxZ);
+		for (Entity entity : level.getEntities(self, area, e -> e instanceof CorpseEntity)) {
+			CorpseEntity other = (CorpseEntity) entity;
+			if (other.getY() > self.getY() + BODY_UNDER_SLACK || other.getY() > self.getY() - BODY_UNDER_SLACK && other.getId() > self.getId()) {
+				continue;
+			}
+			RagdollBody body = other.physicsBody();
+			if (body == null) {
+				continue;
+			}
+			for (int i = 0; i < body.x.length; i++) {
+				double r = body.rig.radius[i] * BODY_POINT_SHARE;
+				if (r <= 0.0) {
+					continue;
+				}
+				out.add(body.x[i] - r, body.y[i] - r, body.z[i] - r, body.x[i] + r, body.y[i] + r, body.z[i] + r);
+			}
+		}
+	}
+
+	/** Another body's point is solid to this one as a box this share of its size. */
+	private static final double BODY_POINT_SHARE = 0.9;
+	/** Bodies within this height of each other: the one made first lies under. */
+	private static final double BODY_UNDER_SLACK = 0.05;
 
 	@Override
 	public void movers(double minX, double minY, double minZ, double maxX, double maxY, double maxZ, Boxes out) {

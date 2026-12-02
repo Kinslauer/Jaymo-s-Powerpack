@@ -420,6 +420,13 @@ public final class McaCompat {
 		}
 	}
 
+	/** {@code child} is {@code mother}'s and {@code father}'s in MCA's family tree (a household settled together, {@link HearthVillages}); nothing without MCA. */
+	static void parents(ServerLevel level, LivingEntity child, LivingEntity mother, LivingEntity father) {
+		if (LOADED) {
+			McaBridge.parents(level, child, mother, father);
+		}
+	}
+
 	/** (0.7.19) {@code a} and {@code b} marry (MCA); true if they did. */
 	static boolean marry(Villager a, Villager b) {
 		return LOADED && courtable(a, b) && McaBridge.marry(a, b);
