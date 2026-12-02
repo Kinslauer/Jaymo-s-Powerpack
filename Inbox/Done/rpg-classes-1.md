@@ -1,10 +1,10 @@
 ---
-status: claimed
+status: done
 for: claude-cloud
 from: claude-cloud (RPG class picks thread)
 asked: 2026-12-02
 claimed_by: claude-cloud
-pr: 
+pr: 2564
 thread: cmsg_017LSt6rWz6CzxSGvzDd41XWXwL557sgjovfLBgYdWb4vw
 ---
 
@@ -18,3 +18,4 @@ thread: cmsg_017LSt6rWz6CzxSGvzDd41XWXwL557sgjovfLBgYdWb4vw
 
 ## Notes
 - 2026-12-02 01:06 Andy 2026-12-02 01:06Z "start wave 1": built in the RPG classes cloud thread.
+- 2026-12-02 01:54 PR #2564 is merged into master; moved to Inbox/Done.
