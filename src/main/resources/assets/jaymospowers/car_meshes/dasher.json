@@ -1,8 +1,12 @@
 {
- "halfWidth": 1.065,
- "front": 1.419,
- "rear": -1.631,
- "height": 1.411,
- "length": 3.051,
- "quads": 2958
+ "halfWidth": 1.246,
+ "front": 2.244,
+ "rear": -2.37,
+ "height": 1.379,
+ "length": 4.614,
+ "frontAxle": 1.355,
+ "rearAxle": -1.463,
+ "wheel": 0.435,
+ "track": 0.894,
+ "quads": 2986
 }
