@@ -866,6 +866,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		Verdants.register();
 		// villagers born into heritages (MCA's and the settlements' own folk), a Warrior-born's tail wrapped or cut
 		VillagerHeritage.register();
+		NpcKits.register();
 		// (0.7.509) every villager and townsperson holds a faith (patron gods, patch 11a)
 		LOGGER.debug("faith attachment: {}", Faiths.FAITH);
 		Faiths.register();
@@ -1007,6 +1008,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		// 0.7.186: every humanoid's own temperament (and its attachment)
 		LOGGER.debug("temperament attachment: {}", Temperaments.TEMPERAMENT);
 		Temperaments.register();
+		TemperamentWays.register();
 		// (0.7.622, Rivals patch 7) brutal kills scare the rest
 		Dread.register();
 		Bloodshed.register();
@@ -1153,6 +1155,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		// 0.7.0: vampires: the Elder, the bite and the turned (their attachments)
 		LOGGER.debug("vampire attachments: {} {} {}", Vampires.VAMPIRE, Vampires.BITTEN, Vampires.ELDER);
 		Vampires.register();
+		// the night's shapes for vampire villagers, and the Night Bleeder as one of them (Andy, 2026-12-01)
+		NpcVampires.register();
 		VampireAlarm.register();
 		CrocWatch.register();
 		// a taker hides among a village's people; its cellar; a night when anger spills over; a rope lead tied off on a post

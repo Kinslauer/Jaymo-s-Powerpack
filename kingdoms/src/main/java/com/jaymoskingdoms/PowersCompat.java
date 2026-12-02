@@ -606,6 +606,139 @@ public final class PowersCompat {
 		}
 	}
 
+	/**
+	 * Powers' {@code HeritageMoves.npcSunflare(LivingEntity, LivingEntity, boolean)}, {@code npcThunderclap(LivingEntity,
+	 * LivingEntity, boolean)}, {@code npcWoodPath(LivingEntity, Vec3, double)} and {@code npcWalking(LivingEntity)}.
+	 */
+	private static java.lang.invoke.@Nullable MethodHandle npcSunflare, npcThunderclap, npcWoodPath, npcWalking;
+	private static boolean lookedForBloodHolds;
+
+	private static void lookForBloodHolds() {
+		if (lookedForBloodHolds) {
+			return;
+		}
+		lookedForBloodHolds = true;
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		try {
+			Class<?> moves = Class.forName("com.jaymospowers.power.heritage.HeritageMoves");
+			java.lang.invoke.MethodType type = java.lang.invoke.MethodType.methodType(boolean.class, LivingEntity.class, LivingEntity.class, boolean.class);
+			npcSunflare = java.lang.invoke.MethodHandles.publicLookup().findStatic(moves, "npcSunflare", type);
+			npcThunderclap = java.lang.invoke.MethodHandles.publicLookup().findStatic(moves, "npcThunderclap", type);
+			npcWoodPath = java.lang.invoke.MethodHandles.publicLookup().findStatic(moves, "npcWoodPath",
+				java.lang.invoke.MethodType.methodType(boolean.class, LivingEntity.class, net.minecraft.world.phys.Vec3.class, double.class));
+			npcWalking = java.lang.invoke.MethodHandles.publicLookup().findStatic(moves, "npcWalking",
+				java.lang.invoke.MethodType.methodType(boolean.class, LivingEntity.class));
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' heritage holds for villagers", e);
+		}
+	}
+
+	/** A Dawnborn villager's Sunflare (Powers' left hold, {@link NpcKits}). False without Powers, or by night. */
+	public static boolean npcSunflare(LivingEntity caster, @Nullable LivingEntity foe, boolean awakened) {
+		lookForBloodHolds();
+		if (npcSunflare == null) {
+			return false;
+		}
+		try {
+			return (boolean)npcSunflare.invoke(caster, foe, awakened);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	/** A Stormborn villager's Thunderclap on {@code foe} (Powers' left hold, {@link NpcKits}). False without Powers, or with no sky. */
+	public static boolean npcThunderclap(LivingEntity caster, LivingEntity foe, boolean awakened) {
+		lookForBloodHolds();
+		if (npcThunderclap == null) {
+			return false;
+		}
+		try {
+			return (boolean)npcThunderclap.invoke(caster, foe, awakened);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	/** A Sylvan villager's wood path, straight for {@code to} through the trees (Powers' left hold, {@link NpcKits}). False without Powers. */
+	public static boolean npcWoodPath(LivingEntity caster, net.minecraft.world.phys.Vec3 to, double speed) {
+		lookForBloodHolds();
+		if (npcWoodPath == null) {
+			return false;
+		}
+		try {
+			return (boolean)npcWoodPath.invoke(caster, to, speed);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	/** Whether a Sylvan villager is on a wood path now. */
+	public static boolean npcWalking(LivingEntity caster) {
+		lookForBloodHolds();
+		if (npcWalking == null) {
+			return false;
+		}
+		try {
+			return (boolean)npcWalking.invoke(caster);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	/** Powers' {@code FrostBeam.npcBeam(LivingEntity, LivingEntity, boolean, int, boolean)} and {@code npcBeaming(LivingEntity)}. */
+	private static java.lang.invoke.@Nullable MethodHandle npcBeam, npcBeaming;
+	private static boolean lookedForBeam;
+
+	private static void lookForBeam() {
+		if (lookedForBeam) {
+			return;
+		}
+		lookedForBeam = true;
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		try {
+			Class<?> beam = Class.forName("com.jaymospowers.power.zfighter.FrostBeam");
+			npcBeam = java.lang.invoke.MethodHandles.publicLookup().findStatic(beam, "npcBeam",
+				java.lang.invoke.MethodType.methodType(boolean.class, LivingEntity.class, LivingEntity.class, boolean.class, int.class, boolean.class));
+			npcBeaming = java.lang.invoke.MethodHandles.publicLookup().findStatic(beam, "npcBeaming",
+				java.lang.invoke.MethodType.methodType(boolean.class, LivingEntity.class));
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' beam for villagers", e);
+		}
+	}
+
+	/**
+	 * A villager's beam at {@code foe} for {@code ticks}: an awakened Frostborn's white one from the hand, or a vampire's red
+	 * {@code gaze} from both eyes (Powers' FrostBeam, {@link NpcKits}, {@link NpcVampires}). False without Powers.
+	 */
+	public static boolean npcBeam(LivingEntity caster, LivingEntity foe, boolean gaze, int ticks, boolean awakened) {
+		lookForBeam();
+		if (npcBeam == null) {
+			return false;
+		}
+		try {
+			return (boolean)npcBeam.invoke(caster, foe, gaze, ticks, awakened);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	/** Whether a villager's beam is out now. */
+	public static boolean npcBeaming(LivingEntity caster) {
+		lookForBeam();
+		if (npcBeaming == null) {
+			return false;
+		}
+		try {
+			return (boolean)npcBeaming.invoke(caster);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
 	/** Powers' {@code Dismember.laser(LivingEntity, LivingEntity, Vec3, Vec3, double)}. */
 	private static java.lang.invoke.@Nullable MethodHandle laser;
 	private static boolean lookedForLaser;

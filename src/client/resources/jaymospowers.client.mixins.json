@@ -138,6 +138,7 @@
 		"SpeedFovMixin",
 		"ZoomFovMixin",
 		"ZoomMouseMixin",
+		"WornSpyglassMixin",
 		"CarryFirstPersonMixin",
 		"MusketSightsMixin",
 		"OldGunSwapMixin",

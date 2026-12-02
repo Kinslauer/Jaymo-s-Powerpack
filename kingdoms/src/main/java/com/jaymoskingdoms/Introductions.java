@@ -319,11 +319,33 @@ public final class Introductions {
 		}
 		int hearts = McaCompat.heartsOf(villager, player);
 		float minds = Prejudice.minds(villager, player);
-		if (minds > 0.0F && hearts < Math.min(Strangers.TRUSTED_HEARTS, Math.round(minds * PROVEN_HEARTS_PER_DEGREE))) {
+		Faction f = Approaches.home(player.level(), villager);
+		if (minds > 0.0F && hearts < Math.min(Strangers.TRUSTED_HEARTS, Math.round(minds * PROVEN_HEARTS_PER_DEGREE * TemperamentWays.provenShare(villager)))
+			&& !overlooksBlood(player, villager, f)) {
+			// (temperament picks: a cheerful one comes round for half the hearts)
 			return true;
 		}
-		Faction f = Approaches.home(player.level(), villager);
+		if (TemperamentWays.talesOf(player, villager, f) && hearts < PROVEN_HEARTS_REP && lean < Recollections.WARM) {
+			// (temperament picks) a spiteful neighbour's tales of you are going round
+			return true;
+		}
 		return f != null && Reputation.get(player, f.id()) < Reputation.WELCOME && hearts < PROVEN_HEARTS_REP;
+	}
+
+	/**
+	 * (Andy, 2026-12-01: some should "engage with you despite the blood fueds") One who minds your blood who'll deal with you
+	 * all the same: a greedy one while you've coin on you ({@link Temperaments#GREEDY_OVERLOOKS}), a proud one once you're
+	 * of real standing with their people ({@link Temperaments#PROUD_REP}). They still mind it (their prices, their hearts).
+	 */
+	static boolean overlooksBlood(ServerPlayer player, Villager villager, @Nullable Faction f) {
+		if (TemperamentWays.settled(player, villager) || TemperamentWays.bravesBlood(villager)) {
+			// (temperament picks) a fair fight won, or an offering made with them; and a brave one talks, and offers that fight
+			return true;
+		}
+		if (Temperaments.is(villager, Temperaments.Temperament.GREEDY)) {
+			return com.jaymoskingdoms.money.Money.count(player) >= com.jaymoskingdoms.money.Money.worth(Temperaments.GREEDY_OVERLOOKS);
+		}
+		return Temperaments.is(villager, Temperaments.Temperament.PROUD) && f != null && Reputation.get(player, f.id()) >= Temperaments.PROUD_REP;
 	}
 
 	/**
@@ -392,6 +414,15 @@ public final class Introductions {
 		player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.rebuff.pestered").withStyle(ChatFormatting.GRAY), true);
 		int variant = Math.floorMod(java.util.Objects.hash(villager.getUUID(), player.getUUID(), r.day, "pester"), PESTERED_LINES);
 		return Dialects.trShared(villager, "dialogue.chat.jaymoskingdoms.name_pestered." + variant);
+	}
+
+	/** (temperament picks) {@code villager} has done with {@code player} till tomorrow: the talk ends and their back is turned. */
+	static void shunToday(ServerPlayer player, Villager villager) {
+		Rebuff r = rebuff(player, villager);
+		long now = player.level().getGameTime();
+		r.shunUntil = now + (24000L - Math.floorMod(player.level().getOverworldClockTime(), 24000L));
+		r.lastShun = now;
+		McaCompat.endTalk(player, villager);
 	}
 
 	/** {@code villager} has turned their back on {@code player} for pestering them ({@link #pester}), and won't talk yet. */
@@ -477,7 +508,17 @@ public final class Introductions {
 			learn(player, villager);
 			return Component.translatable("dialogue.chat.jaymoskingdoms.name_zfighter." + kind, Component.literal(villager.getName().getString()));
 		}
+		// (temperament picks) a timid one's stammer, a suspicious one's question, a proud one's family name, a devout one's god,
+		// a spiteful one's lie, a gloomy one's flat word (each learns the name itself when it's given)
+		Component ways = TemperamentWays.askName(player, villager);
+		if (ways != null) {
+			if (knows(player, villager)) {
+				TemperamentWays.namedHonestly(player, villager);
+			}
+			return ways;
+		}
 		boolean fresh = learn(player, villager);
+		TemperamentWays.namedHonestly(player, villager);
 		Component name = Component.literal(villager.getName().getString());
 		Faction f = Rulers.is(villager) ? Factions.get(player.level().getServer(), Rulers.faction(villager)) : null;
 		if (f != null) {

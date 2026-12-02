@@ -518,6 +518,8 @@ public final class Patrons {
 		set(sp, s.withDaily(new Daily(d.day, d.deeds, true)));
 		gain(sp, FAVOUR_OFFERING);
 		sp.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.shrine.offered", coloured(p)));
+		// (temperament picks) a devout one of that god standing by sets aside the blood they minded
+		TemperamentWays.offered(sp, p);
 		// an offering while haunted by the patron's colossus forgives a commandment and sends it away
 		com.jaymoskingdoms.colossus.Colossi.offered(sp);
 	}

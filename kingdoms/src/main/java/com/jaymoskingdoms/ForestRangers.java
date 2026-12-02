@@ -81,6 +81,11 @@ public final class ForestRangers {
 	static final int MEET_DISTANCE = 24, CROWD = 96;
 	/** The share of rangers who are seasoned, in a mailed jack and cap rather than studded leather. */
 	static final float SEASONED_RANGER = 0.3F;
+	/**
+	 * The share of rangers born Sylvan, the wood's own blood, who take the wood path through the trees ({@link NpcKits})
+	 * (Andy, 2026-12-01: "maybe the ranger npcs, that can randomly spawn sylvan").
+	 */
+	static final float SYLVAN_RANGER = 0.35F;
 	static final long STAY_TICKS = 12000L;
 	/** Hunting: how far it looks for quarry, how close it shoots from, ticks between shots, a shot's speed and how many beasts in its sight it leaves alone. */
 	static final double QUARRY_RANGE = 20.0, SHOT_RANGE = 14.0;
@@ -279,6 +284,9 @@ public final class ForestRangers {
 			return;
 		}
 		v.addTag(TAG);
+		if (random.nextFloat() < SYLVAN_RANGER) {
+			VillagerHeritage.born(v, Heritage.Kind.SYLVAN, null);
+		}
 		v.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
 		// the Huntsman's rangers go in leather: studded for most, a mailed jack for a seasoned one (a poacher's hunter is always seasoned)
 		String set = poacher || random.nextFloat() < SEASONED_RANGER ? LightLeather.MAILED : LightLeather.STUDDED;
@@ -318,7 +326,9 @@ public final class ForestRangers {
 		}
 		v.getLookControl().setLookAt(quarry);
 		if (v.distanceTo(quarry) > SHOT_RANGE || !v.hasLineOfSight(quarry)) {
-			v.getNavigation().moveTo(quarry, 0.6);
+			if (!PowersCompat.npcWalking(v)) {
+				v.getNavigation().moveTo(quarry, 0.6);
+			}
 			return;
 		}
 		v.getNavigation().stop();
@@ -478,7 +488,9 @@ public final class ForestRangers {
 		v.getLookControl().setLookAt(poacher);
 		if (r.caught < 0L) {
 			if (v.distanceTo(poacher) > TIE_REACH) {
-				v.getNavigation().moveTo(poacher, 0.9);
+				if (!PowersCompat.npcWalking(v)) {
+					v.getNavigation().moveTo(poacher, 0.9);
+				}
 				return;
 			}
 			v.getNavigation().stop();
@@ -505,7 +517,9 @@ public final class ForestRangers {
 		v.getLookControl().setLookAt(folk);
 		if (r.caught < 0L) {
 			if (v.distanceTo(folk) > TIE_REACH) {
-				v.getNavigation().moveTo(folk, 0.9);
+				if (!PowersCompat.npcWalking(v)) {
+					v.getNavigation().moveTo(folk, 0.9);
+				}
 				return;
 			}
 			v.getNavigation().stop();

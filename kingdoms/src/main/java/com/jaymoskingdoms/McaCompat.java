@@ -884,6 +884,16 @@ public final class McaCompat {
 		return LOADED && McaBridge.keeperOpening(villager, player);
 	}
 
+	/** A temperament's own opening: a feud, a gloomy turn away, a liar found out ({@link McaBridge#temperOpening}). */
+	public static boolean temperOpening(net.minecraft.world.entity.LivingEntity villager, net.minecraft.server.level.ServerPlayer player) {
+		return LOADED && McaBridge.temperOpening(villager, player);
+	}
+
+	/** A cheerful or kindhearted stranger gives their name unasked as the talk starts ({@link McaBridge#forwardOpening}). */
+	public static boolean forwardOpening(net.minecraft.world.entity.LivingEntity villager, net.minecraft.server.level.ServerPlayer player) {
+		return LOADED && McaBridge.forwardOpening(villager, player);
+	}
+
 	/** A forest ranger's own opening: the hunt, their trade, or a scolding ({@link McaBridge#rangerOpening}). */
 	public static boolean rangerOpening(net.minecraft.world.entity.LivingEntity villager, net.minecraft.server.level.ServerPlayer player) {
 		return LOADED && McaBridge.rangerOpening(villager, player);
