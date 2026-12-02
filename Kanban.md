@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-02 01:54). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-02 01:55). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -13,6 +13,8 @@ kanban-plugin: board
 - [ ] [[Inbox/mythos-k1|mythos-k1]] · for 💻 Odysseus · open
 - [ ] [[Inbox/mythos-k7|mythos-k7]] · for 💻 Odysseus · open
 - [ ] [[Inbox/mythos-p2|mythos-p2]] · for 💻 Odysseus · open
+- [ ] [[Inbox/rpg-classes-2|rpg-classes-2]] · for 💻 Odysseus · open
+- [ ] [[Inbox/rpg-classes-4|rpg-classes-4]] · for 💻 Odysseus · open
 
 
 ## Being built
@@ -29,8 +31,6 @@ kanban-plugin: board
 
 - [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for ☁️ Cloud · blocked
 - [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
-- [ ] [[Inbox/rpg-classes-2|rpg-classes-2]] · for 💻 Odysseus · blocked
-- [ ] [[Inbox/rpg-classes-4|rpg-classes-4]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/rpg-classes-5|rpg-classes-5]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/rpg-classes-6|rpg-classes-6]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/rpg-classes-7|rpg-classes-7]] · for 💻 Odysseus · blocked
