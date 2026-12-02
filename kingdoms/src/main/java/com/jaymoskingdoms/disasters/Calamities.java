@@ -191,11 +191,35 @@ public final class Calamities {
 		double x = p.getX(), z = p.getZ();
 		float snow = cover(p.level(), Calamity.BLIZZARD, x, z), sand = cover(p.level(), Calamity.SANDSTORM, x, z);
 		float veil = p.level() instanceof ServerLevel server ? Bolides.veil(server) : 0.0F;
+		double chill = windChill(p);
 		if (snow <= 0.05F && sand <= 0.05F && veil <= 0.05F) {
-			return 0.0;
+			return -chill;
 		}
 		double open = p.level().canSeeSky(BlockPos.containing(p.getEyePosition())) ? 1.0 : 0.3;
-		return (sand * BODY_SAND - snow * BODY_SNOW - veil * BODY_VEIL) * open;
+		return (sand * BODY_SAND - snow * BODY_SNOW - veil * BODY_VEIL) * open - chill;
+	}
+
+	/** Wind chill: at most this much body heat lost in a gale, from this wind (Winds' "light") to this one (a gale). */
+	static final double WIND_CHILL = 15.0;
+	static final float CHILL_FROM = 0.45F, CHILL_FULL = 1.15F;
+
+	/**
+	 * (Hoarfrost picks) Wind chill: out in the wind where it's cold enough to snow, the harder it blows on you the colder you
+	 * get; in the lee of a hill, wall or wood less ({@code Winds.shelter}), under a roof not at all.
+	 */
+	static double windChill(ServerPlayer p) {
+		if (p.level().dimension() != Level.OVERWORLD) {
+			return 0.0;
+		}
+		BlockPos at = BlockPos.containing(p.getEyePosition());
+		if (!p.level().getBiome(at).value().coldEnoughToSnow(at, p.level().getSeaLevel())) {
+			return 0.0;
+		}
+		float blow = Mth.clamp((com.jaymoskingdoms.sailing.Winds.strength(p.level(), p.getX(), p.getZ()) - CHILL_FROM) / (CHILL_FULL - CHILL_FROM), 0.0F, 1.0F);
+		if (blow <= 0.0F) {
+			return 0.0;
+		}
+		return WIND_CHILL * blow * Math.min(1.0F, com.jaymoskingdoms.sailing.Winds.shelter(p.level(), p.getX(), p.getEyeY(), p.getZ()));
 	}
 
 	/** Whether a wildfire burns near {@code pos}: the settlements there fight it all-out ({@code Firefighting}). */

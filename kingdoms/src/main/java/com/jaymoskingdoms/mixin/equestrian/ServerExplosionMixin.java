@@ -25,6 +25,8 @@ abstract class ServerExplosionMixin {
 		ServerExplosion self = (ServerExplosion)(Object)this;
 		Equestrian.blast(self.level(), self.center(), self.radius());
 		BlastFright.heard(self.level(), self.center());
+		// (Hoarfrost picks) a cloud of powder off snowy ground
+		com.jaymoskingdoms.disasters.SnowGround.blast(self.level(), self.center(), self.radius());
 	}
 
 	/** (village mods 2) The blocks a blast is about to break: a settlement's builders note them to put back, or the wild ground heals. */

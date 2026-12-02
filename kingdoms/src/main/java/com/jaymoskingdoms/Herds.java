@@ -246,6 +246,61 @@ public final class Herds {
 		}
 	}
 
+	// ---- scent on the wind (Hoarfrost picks, sc_prey) ------------------------------------------------------------
+
+	/**
+	 * Small game and loose livestock that smell a player on the wind ({@code jaymoskingdoms:scent_prey}: the skittish herd
+	 * animals, and squirrels, ducks, boar, marmots and mice where those mods are in). Grazing herds and deer have their own
+	 * lookouts ({@code HerdWays}, {@link ShyDeer}).
+	 */
+	static final TagKey<EntityType<?>> SCENT_PREY = TagKey.create(Registries.ENTITY_TYPE, JaymosKingdoms.id("scent_prey"));
+	/** Blocks an animal smells a walking player from in still air (times sneaking, rain and wounds, and the wind), and the most it ever looks. */
+	static final double SCENT_RANGE = 16.0, SCENT_FAR = 40.0;
+	/** A known hunter's scent carries this many times as far. */
+	static final double SCENT_KNOWN = 1.6;
+	/** Animals at home, near a settlement's seat (blocks) or in lamplight (block light), are used to people's smell. */
+	static final double SCENT_SETTLED = 64.0;
+	static final int SCENT_LIT = 6;
+	/** A first whiff makes an animal lift its head and look upwind; still smelled this many ticks on, it bolts. */
+	static final long WARY_TICKS = 40, WARY_KEEP = 200;
+	private static final Map<PathfinderMob, Long> WARY = new WeakHashMap<>();
+
+	static boolean scentPrey(Entity e) {
+		return e.getType().builtInRegistryHolder().is(SCENT_PREY);
+	}
+
+	/** Animals downwind of {@code player} that catch their scent look up, then run. */
+	private static void smell(ServerLevel level, ServerPlayer player) {
+		double base = SCENT_RANGE * com.jaymoskingdoms.wild.WolfStalkers.shares(level, player);
+		long now = level.getGameTime();
+		for (PathfinderMob m : level.getEntitiesOfClass(PathfinderMob.class, player.getBoundingBox().inflate(SCENT_FAR),
+			m -> m.isAlive() && scentPrey(m) && !FLIGHTS.containsKey(m) && !calm(m) && !m.isVehicle() && !m.isPassenger())) {
+			boolean known = knows(m, player);
+			double reach = base * com.jaymoskingdoms.wild.WolfStalkers.windShare(level, player.position(), m.position()) * (known ? SCENT_KNOWN : 1.0);
+			reach = Math.min(reach, SCENT_FAR);
+			if (m.distanceToSqr(player) > reach * reach || !known && home(level, m)) {
+				continue;
+			}
+			Long since = WARY.get(m);
+			if (since == null || now - since > WARY_KEEP) {
+				WARY.put(m, now);
+				// it lifts its head into the wind, toward where the smell comes from
+				m.getNavigation().stop();
+				m.getLookControl().setLookAt(player.getX(), player.getEyeY(), player.getZ(), 30.0F, 30.0F);
+			} else if (now - since >= WARY_TICKS) {
+				WARY.remove(m);
+				flee(level, m, player);
+			}
+		}
+	}
+
+	/** {@code m} lives among people: near a settlement's seat, or in lamplight. */
+	private static boolean home(ServerLevel level, PathfinderMob m) {
+		BlockPos pos = m.blockPosition();
+		return level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, pos) >= SCENT_LIT
+			|| level.dimension() == net.minecraft.world.level.Level.OVERWORLD && Factions.near(level.getServer(), pos, SCENT_SETTLED) != null;
+	}
+
 	private static void tick(MinecraftServer server) {
 		long ticks = server.getTickCount();
 		if (ticks % EVERY == 0) {
@@ -255,6 +310,7 @@ public final class Herds {
 				}
 				if (!p.isSpectator() && !p.isCreative() && p.level() instanceof ServerLevel level) {
 					watchFor(level, p);
+					smell(level, p);
 				}
 			}
 			PEOPLE_HUNTERS.entrySet().removeIf(e -> !e.getKey().isAlive() || e.getValue() <= e.getKey().level().getGameTime());

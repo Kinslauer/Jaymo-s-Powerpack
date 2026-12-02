@@ -2,6 +2,7 @@ package com.jaymoskingdoms.client.mixin.disasters;
 
 import com.jaymoskingdoms.client.disasters.FireSmoke;
 import com.jaymoskingdoms.client.disasters.SkiesClient;
+import com.jaymoskingdoms.client.disasters.SnowfallClient;
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -33,6 +34,8 @@ abstract class SkiesFogMixin {
 		jaymoskingdoms$veil(fog, SkiesClient.mist * SkiesClient.MIST_FOG, SkiesClient.MIST_SIGHT, SkiesClient.MIST_COLOUR);
 		jaymoskingdoms$veil(fog, SkiesClient.downpour, SkiesClient.DOWNPOUR_SIGHT, SkiesClient.DOWNPOUR_COLOUR);
 		jaymoskingdoms$veil(fog, FireSmoke.haze, FireSmoke.HAZE_SIGHT, FireSmoke.HAZE_COLOUR);
+		// (Hoarfrost picks) the snow's cold blue-grey haze, closer the harder it snows (SnowfallClient)
+		jaymoskingdoms$veil(fog, SnowfallClient.haze, SnowfallClient.sight(), SnowfallClient.HAZE_COLOUR);
 	}
 
 	private static void jaymoskingdoms$veil(FogData fog, float thick, float sight, float[] colour) {

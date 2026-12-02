@@ -19860,3 +19860,63 @@ Andy's picks (2026-12-02) from Hearthstead: Biome Villages and the interiors aud
 - **Two swords**: silver is 30% harder on the monsters a Hunter hunts and makes signs 10% stronger; steel is 10% harder on everything else. A key (number pad minus) swaps the sword in hand for the other, from the tool belt, the hotbar or the pack. Both ride on the back as before.
 - New: HunterWays, HunterAdrenaline, HunterReflexes, HunterSenses, HunterRolls, HunterBlades, forms/HunterCuts, client HunterWaysClient; spells `hunt_lunge`, `hunt_overhead`, `hunt_spin`, `hunt_trance`. Placeholder icons from `tools/gen_hunter_ways.py`. Story hints 343 to 345.
 - Built; not played.
+
+## 0.15.46 (2026-12-02): the storm's spells, the shock and lightning wands (ported from Stormcaller) (#2566)
+
+- **Storm spells** (with Spell Engine; Spell Power's lightning school, cost a Lightning Rune): Spark (lightning wand)
+  and Lightning Bolt (lightning staff) are known from the start; Chain Lightning, Lightning Nova, Lightning Strike,
+  Thunderstorm and Storm Elemental are learned from a new storm column in the Mage tree, and only a Mage casts them.
+  Ricochetting bolts no longer fly through a close next target, and an arc shows each jump. Lightning Strike needs open
+  sky over its target, like Thunderclap: under a roof it isn't cast, and one whose target went under a roof fizzles.
+  Thunderstorm's cloud strikes the column under it (fliers too), at most 3 foes a strike, and lasts longer and strikes
+  more often under a drifting storm front or in a thunderstorm. The Storm Elemental follows its caster and throws
+  Lightning Bolts, drawn as a figure of cloud with a glowing core.
+- **Shock**: lightning spell hits may shock: up to 5 stages of Shocked (5% more lightning harm each) and a short stun
+  that can't be chained at once. Bosses and players are slowed instead, and a shock wears a boss's posture (a Nova more).
+  New Shock Chance attribute.
+- **Sorcerer**: the lightning imbue, sigil bolt and Storm Ring can shock and bite deeper into shocked foes; Forked
+  Spark: a lightning hit has a 20% chance to jump to the nearest foe within 6 blocks for a small hit (at most once a second).
+- **Stormborn**: no lightning spell (ours or another mod's) harms them; their lightning spells are 10% stronger.
+- **Lightning wand and staff**, and their netherite forms (smithing upgrade); copper mends the plain ones. Lightning
+  Rune recipes (Runes has the rune but no recipe for it).
+- Ported from Stormcaller (RPG Series Plus) by Drehverschluss, MIT (its licence and a notice of what came from it: licenses/stormcaller in the jar). Kingdoms' Fx gained bolt and scorch.
+- Built; not played.
+
+## 0.15.47 (2026-12-02): Hoarfrost picks 2: grades of snowfall, haze and clouds of snow (#2561)
+
+- **Seven grades of snow** (`disasters/Snowfall`, after Hoarfrost by Pocky, MIT; our own code and numbers): where it snows, it's now light snow, snow, heavy snow, large flakes, a light blizzard, a blizzard or a whiteout. A snowy spell picks light to large flakes for each few hours and each patch of land ~384 blocks across (deep winter leans heavier); a strong wind or a thunderstorm turns heavy snow into a light blizzard; the land's blizzards are a blizzard at their body and a whiteout at their heart. Grades blend into each other.
+- **Flurries under a clear sky**: in the cold north one spell in three brings light flakes with no storm, coming and going gently.
+- **Flakes on the wind** (`client/disasters/SnowfallClient`): our own flakes round the camera by grade (few and small, thick, big and slow, driven sideways), riding the world wind's gusts and calmer in the lee; fine grains skate over the ground in a blizzard and now and then a clump tumbles past. Particle Rain still draws the game's snow underneath.
+- **Haze**: a cold blue-grey haze closes in with the grade, from far off in snow to ~8 blocks in a whiteout; never indoors (`SkiesFogMixin`).
+- **Clouds of snow**: from large flakes up, low clouds of blown snow roll over open ground with the wind.
+- **A whiteout hides you**: mobs see a player in the open at 0.6x range in a blizzard, 0.3x in a whiteout (`Senses` via `Snowfall.sight`).
+- **Command**: `/kingdom disaster snow <none|light_snow|snow|heavy_snow|large_flakes|light_blizzard|blizzard|whiteout> [seconds]` (default 600 s) sets the grade everywhere cold; `disaster clear` ends it.
+- Compiled; not played. Flake counts, sights and odds are first guesses.
+
+## 0.15.48 (2026-12-02): Hoarfrost picks 3: drifts, snowy crowns, powder, lamp melt, wind chill (#2561)
+
+- **Drifts** (`disasters/SnowGround`, after Hoarfrost by Pocky, MIT; our own code): while it snows (grade snow or harder), snow already lying in the lee of a hill, wall or wood gains layers, up to 7 at the calmest spots; on an open crest in a strong wind it's swept back down to 2 layers with a puff of powder. Six spots round each player are looked at every half second.
+- **Snowy crowns**: brushing through, bumping into or landing in leaves in snowy land shakes the snow off the crowns round you, and it comes down as falling snow (`FallingBlockEntity`). The snow-cap texture on leaves isn't made (no new art); the snow the game already lays on tree tops is what falls.
+- **Powder**: blasts over snowy ground throw up a cloud of powder (`ServerExplosionMixin` -> `SnowGround.blast`); running players kick it up behind them, and gusts lift streams of it off open snow (`client/disasters/SnowPowderClient`).
+- **Lamps**: snow in block light 9 or more melts a layer at a time (`SnowLampMixin`); the game only melted it right beside a light.
+- **Wind chill** (`Calamities.windChill`, through Kitchen's body heat): out in the wind where it's cold enough to snow, up to -15 body heat in a gale, less in the lee, none under a roof.
+- Fence-post caps left out: the game's snow can't sit on a post.
+- Compiled; not played. Drift depth and odds, the lamp light level and the chill are first guesses.
+
+## 0.15.49 (2026-12-02): Hoarfrost picks 4: the snow's sounds (#2561)
+
+- **Hoarfrost's recordings** (Pocky, MIT; CC0 Freesound field recordings, credited in `ports/hoarfrost/PORT.md`): 30 files under `sounds/hoarfrost/`, events `jaymoskingdoms:snow.*` (`disasters/SnowSounds`).
+- **The hush**: a soft hiss under falling snow that grows with the snow's grade (`client/disasters/SnowSoundsClient`).
+- **Wind that rises to a howl**: in cold land a cold wind swells with the gusts and the wind's strength (quieter in the lee), a storm's roar comes in from a light blizzard, and a howl in a blizzard or a gale; each gust rushes past from upwind. Indoors all of it is muffled to a quarter and pitched lower.
+- **Crunching footsteps**: players' steps on snow layers and powder snow crunch, on snow blocks (and on any snow in bitter cold) they squeak (`SnowStepMixin` on `Entity.playStepSound`), in place of the game's snow step.
+- Compiled; not played. Volumes are first guesses.
+
+## 0.15.50 (2026-12-02): Hoarfrost picks 1: living wind and scent on the wind (#2561)
+
+- **Gusts and lulls** (after Hoarfrost by Pocky, MIT; our own code): the world wind now gusts up to a third harder and drops into lulls, in fronts that roll downwind across the land over slower busy and quiet spells (`Winds.gust`). Sails, flags, wind sounds, plants, drifting smoke and leaves, whitecaps and arrows all feel the same gust on both sides.
+- **Shelter** (`Winds.shelter`): the wind dies in the lee of a hill, wall or wood upwind (the higher it rises over you, the farther the calm reaches), all but stops under a roof, and blows a little harder on a crest. Airborne drift (`WindPush.airDrift`) uses it.
+- **One wind for noses**: wolves, stalking beasts, deer and herds now smell by the world wind (`WolfStalkers.wind` = `Winds.way`) instead of their own clock-turned wind, so scent drifts the way the clouds, sails and smoke go.
+- **Scent by the wind** (`WolfStalkers.windShare`): a stiff breeze carries scent far downwind, still air keeps it close, the lee of a hill pools it, a ridge between you and the animal blocks it (x0.35), and a blizzard smothers it (x0.5).
+- **Small game smells you** (`Herds.smell`, tag `jaymoskingdoms:scent_prey`: the skittish livestock plus squirrels, ducks, boar, marmots, mice where installed): downwind of you they lift their heads into the wind, and if they still smell you 2 s later they bolt. Animals near a settlement's seat or in lamplight are used to people and only fear a known hunter's scent, which carries 1.6x as far.
+- **Herds smell too** (`HerdWays.lookout`): grazing herds catch a player's scent (12 blocks in still air) and a hunting beast's (12) on the wind without seeing them; hunters following a herd now wait on its downwind side.
+- Compiled; not played. Numbers are first guesses.

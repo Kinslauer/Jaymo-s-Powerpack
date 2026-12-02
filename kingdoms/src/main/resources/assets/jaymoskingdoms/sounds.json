@@ -7381,5 +7381,152 @@
 				"attenuation_distance": 32
 			}
 		]
+	},
+	"snow.breeze": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:hoarfrost/wind/breeze_a"
+			},
+			{
+				"name": "jaymoskingdoms:hoarfrost/wind/breeze_b"
+			}
+		],
+		"subtitle": "subtitles.jaymoskingdoms.snow.breeze"
+	},
+	"snow.wind": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:hoarfrost/wind/wind_a"
+			},
+			{
+				"name": "jaymoskingdoms:hoarfrost/wind/wind_b"
+			}
+		],
+		"subtitle": "subtitles.jaymoskingdoms.snow.wind"
+	},
+	"snow.storm": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:hoarfrost/wind/storm_a"
+			},
+			{
+				"name": "jaymoskingdoms:hoarfrost/wind/storm_b"
+			}
+		],
+		"subtitle": "subtitles.jaymoskingdoms.snow.storm"
+	},
+	"snow.howl": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:hoarfrost/wind/howl_a"
+			},
+			{
+				"name": "jaymoskingdoms:hoarfrost/wind/howl_b"
+			}
+		],
+		"subtitle": "subtitles.jaymoskingdoms.snow.howl"
+	},
+	"snow.gust": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:hoarfrost/wind/gust1",
+				"attenuation_distance": 48
+			},
+			{
+				"name": "jaymoskingdoms:hoarfrost/wind/gust2",
+				"attenuation_distance": 48
+			},
+			{
+				"name": "jaymoskingdoms:hoarfrost/wind/gust3",
+				"attenuation_distance": 48
+			},
+			{
+				"name": "jaymoskingdoms:hoarfrost/wind/gust4",
+				"attenuation_distance": 48
+			},
+			{
+				"name": "jaymoskingdoms:hoarfrost/wind/gust5",
+				"attenuation_distance": 48
+			},
+			{
+				"name": "jaymoskingdoms:hoarfrost/wind/gust6",
+				"attenuation_distance": 48
+			}
+		],
+		"subtitle": "subtitles.jaymoskingdoms.snow.gust"
+	},
+	"snow.step.powder": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:hoarfrost/step/powder1",
+				"volume": 0.9
+			},
+			{
+				"name": "jaymoskingdoms:hoarfrost/step/powder2",
+				"volume": 0.9
+			},
+			{
+				"name": "jaymoskingdoms:hoarfrost/step/powder3",
+				"volume": 0.9
+			},
+			{
+				"name": "jaymoskingdoms:hoarfrost/step/powder4",
+				"volume": 0.9
+			},
+			{
+				"name": "jaymoskingdoms:hoarfrost/step/powder5",
+				"volume": 0.9
+			},
+			{
+				"name": "jaymoskingdoms:hoarfrost/step/powder6",
+				"volume": 0.9
+			},
+			{
+				"name": "jaymoskingdoms:hoarfrost/step/powder7",
+				"volume": 0.9
+			},
+			{
+				"name": "jaymoskingdoms:hoarfrost/step/powder8",
+				"volume": 0.9
+			}
+		],
+		"subtitle": "subtitles.jaymoskingdoms.snow.step"
+	},
+	"snow.step.packed": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:hoarfrost/step/packed1",
+				"volume": 0.8
+			},
+			{
+				"name": "jaymoskingdoms:hoarfrost/step/packed2",
+				"volume": 0.8
+			},
+			{
+				"name": "jaymoskingdoms:hoarfrost/step/packed3",
+				"volume": 0.8
+			},
+			{
+				"name": "jaymoskingdoms:hoarfrost/step/packed4",
+				"volume": 0.8
+			},
+			{
+				"name": "jaymoskingdoms:hoarfrost/step/packed5",
+				"volume": 0.8
+			},
+			{
+				"name": "jaymoskingdoms:hoarfrost/step/packed6",
+				"volume": 0.8
+			},
+			{
+				"name": "jaymoskingdoms:hoarfrost/step/packed7",
+				"volume": 0.8
+			},
+			{
+				"name": "jaymoskingdoms:hoarfrost/step/packed8",
+				"volume": 0.8
+			}
+		],
+		"subtitle": "subtitles.jaymoskingdoms.snow.step"
 	}
 }
