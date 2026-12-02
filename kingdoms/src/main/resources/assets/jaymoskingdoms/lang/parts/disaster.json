@@ -49,5 +49,14 @@
   "disaster.jaymoskingdoms.forecast.flood": "Floodwater, %s, within %s hours.",
   "disaster.jaymoskingdoms.forecast.quake": "An earthquake, %s, within %s hours.",
   "disaster.jaymoskingdoms.almanac": "The almanac warns: %s",
-  "disaster.jaymoskingdoms.almanac.fair": "The almanac promises fair days ahead."
+  "disaster.jaymoskingdoms.almanac.fair": "The almanac promises fair days ahead.",
+  "disaster.jaymoskingdoms.snow.none": "The snow is back to the weather's own.",
+  "disaster.jaymoskingdoms.snow.light_snow": "Light snow falls for a while.",
+  "disaster.jaymoskingdoms.snow.snow": "Snow falls for a while.",
+  "disaster.jaymoskingdoms.snow.heavy_snow": "Heavy snow falls for a while.",
+  "disaster.jaymoskingdoms.snow.large_flakes": "Large flakes fall for a while.",
+  "disaster.jaymoskingdoms.snow.light_blizzard": "A light blizzard blows for a while.",
+  "disaster.jaymoskingdoms.snow.blizzard": "A blizzard blows for a while.",
+  "disaster.jaymoskingdoms.snow.whiteout": "A whiteout blows for a while.",
+  "disaster.jaymoskingdoms.snow.unknown": "No such snow: %s"
 }
