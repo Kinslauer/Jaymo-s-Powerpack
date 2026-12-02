@@ -1958,6 +1958,37 @@ public final class PowersCompat {
 
 	// ---- an NPC's weapons on its body: Powers' BodyWeapons (its homes, and the layer that draws them) ----------------------
 
+	/** Powers' {@code Baubles.hangAtHip(LivingEntity, ItemStack)}. */
+	private static java.lang.invoke.@Nullable MethodHandle hangAtHip;
+	private static boolean lookedForHangAtHip;
+
+	/**
+	 * Hangs {@code stack} (a coin purse; empty: nothing) at the NPC {@code mob}'s hip for everyone to see, where Powers draws a
+	 * player's belt purse ({@link NpcPockets#showPurse}). Nothing without Powers.
+	 */
+	static void hangAtHip(LivingEntity mob, net.minecraft.world.item.ItemStack stack) {
+		if (!lookedForHangAtHip) {
+			lookedForHangAtHip = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					hangAtHip = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.baubles.Baubles"), "hangAtHip",
+						java.lang.invoke.MethodType.methodType(void.class, LivingEntity.class, net.minecraft.world.item.ItemStack.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Jaymo's Powers can't hang villagers' purses at their hips (older Powers?)", e);
+				}
+			}
+		}
+		if (hangAtHip == null) {
+			return;
+		}
+		try {
+			hangAtHip.invoke(mob, stack);
+		} catch (Throwable e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't hang {}'s purse", mob, e);
+			hangAtHip = null;
+		}
+	}
+
 	/** Powers' {@code BodyWeapons.carry(LivingEntity, List)}. */
 	private static java.lang.invoke.@Nullable MethodHandle bodyWeapons;
 	private static boolean lookedForBodyWeapons;

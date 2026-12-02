@@ -280,6 +280,10 @@ public final class Introductions {
 	static boolean learn(ServerPlayer player, Entity e) {
 		boolean fresh = learn(player, e.getUUID());
 		JournalLog.person(player, e);
+		if (fresh && e instanceof Villager v) {
+			// a fresh cut or hair gone wild is noticed by the tidy-minded (Andy's hair salon pick D2)
+			HairGrowth.impression(player, v);
+		}
 		return fresh;
 	}
 

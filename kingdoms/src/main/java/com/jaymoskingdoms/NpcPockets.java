@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.money.MoneyItems;
 import com.jaymoskingdoms.money.PurseContents;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -31,7 +32,7 @@ import com.mojang.serialization.Codec;
  * loot drawn from a table of realistic items they would have. and even house keys if they had a home."
  * <ul>
  * <li><b>Pockets</b> ({@link #POCKETS}, saved on the NPC): every grown villager (MCA's too), every settlement's folk and every illager
- * carries a few real things, rolled the first time anyone looks ({@link #fill}): most a purse of their own land's coin
+ * carries a few real things, rolled the first time anyone looks ({@link #fill}): a purse of their own land's coin (always on a villager or folk, worn at the hip: {@link #showPurse})
  * (fuller on a guard or a merchant), a bite to eat, odds and ends, and what their trade would have on them ({@link #TRADES}:
  * a farmer's seeds, a fletcher's feathers, a librarian's paper and ink, a smith's coal and nuggets, a guard's bandage); a
  * camp's raider bones, flint and a little gold, a pirate gold and kelp, an illager spare bolts and plunder. A realm's villager with a door to lock carries their
@@ -116,6 +117,13 @@ public final class NpcPockets {
 
 	/** From {@link JaymosKingdoms}: the body menu's search, for anyone downed or hogtied with pockets. */
 	static void register() {
+		// everyone with pockets wears their purse at the hip, for all to see (and a thief to eye)
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+			if (entity instanceof Mob mob && has(mob)) {
+				pockets(level, mob);
+				showPurse(mob);
+			}
+		});
 		PowersCompat.bodyOption("search", 50, (player, body) -> body instanceof Mob mob && Pickpocket.searchable(mob) && has(mob),
 			(player, body) -> {
 				open(player, (Mob) body);
@@ -142,6 +150,7 @@ public final class NpcPockets {
 			pockets = fill(level, mob);
 			mob.setAttached(POCKETS, pockets);
 			mob.setAttached(ROLLED, now);
+			showPurse(mob);
 		}
 		return pockets;
 	}
@@ -154,6 +163,93 @@ public final class NpcPockets {
 		}
 		pockets.set(slot, stack);
 		mob.setAttached(POCKETS, Collections.unmodifiableList(pockets));
+		showPurse(mob);
+	}
+
+	// ---- the purse at the hip ----------------------------------------------------------------------------------------------
+
+	/** The slot of {@code mob}'s pockets that holds their coin purse, or -1. */
+	private static int purseSlot(List<ItemStack> pockets) {
+		for (int i = 0; i < pockets.size(); i++) {
+			if (pockets.get(i).is(MoneyItems.COIN_PURSE)) {
+				return i;
+			}
+		}
+		return -1;
+	}
+
+	/**
+	 * Andy (2026-12-02): "I find villagers with coin purses ALL the time, why cant they all have one? worn like a bauble like
+	 * us, so that pickpockets can see it too". {@code mob}'s purse, wherever it is in their pockets, hangs at their hip where
+	 * a player's belt purse does (Powers draws it); gone from the hip once it's gone from the pockets.
+	 */
+	static void showPurse(Mob mob) {
+		List<ItemStack> pockets = mob.getAttachedOrElse(POCKETS, List.<ItemStack>of());
+		int slot = purseSlot(pockets);
+		PowersCompat.hangAtHip(mob, slot < 0 ? ItemStack.EMPTY : pockets.get(slot));
+	}
+
+	/** Whether {@code mob} wears a purse with coin in it (a thief's hand goes for it: {@code Pickpocket.Reach#purse}). */
+	static boolean wearsPurse(ServerLevel level, Mob mob) {
+		List<ItemStack> pockets = pockets(level, mob);
+		int slot = purseSlot(pockets);
+		return slot >= 0 && !PurseContents.of(pockets.get(slot)).isEmpty();
+	}
+
+	/**
+	 * Takes up to {@code milli} out of {@code payer}'s own purse, smallest coins first: the coins taken (none if their purse
+	 * is empty or gone: nothing comes from nothing).
+	 */
+	static PurseContents take(ServerLevel level, Mob payer, long milli) {
+		List<ItemStack> from = pockets(level, payer);
+		int slot = purseSlot(from);
+		if (slot < 0 || milli <= 0L) {
+			return PurseContents.EMPTY;
+		}
+		PurseContents left = PurseContents.of(from.get(slot)), moved = PurseContents.EMPTY;
+		List<Currency> coins = new ArrayList<>(left.held().keySet());
+		coins.sort(java.util.Comparator.comparingInt(c -> c.base));
+		long paid = 0L;
+		for (Currency coin : coins) {
+			while (paid < milli && left.count(coin) > 0) {
+				left = left.with(coin, -1);
+				moved = moved.with(coin, 1);
+				paid += coin.base;
+			}
+		}
+		if (!moved.isEmpty()) {
+			ItemStack purse = from.get(slot).copy();
+			PurseContents.set(purse, left);
+			set(payer, slot, purse);
+		}
+		return moved;
+	}
+
+	/**
+	 * {@code payer} pays {@code payee} up to {@code milli} out of their own purse ({@link #take}), the coins going into
+	 * {@code payee}'s purse (a new one in their pockets if they have none). What was paid.
+	 */
+	static long pay(ServerLevel level, Mob payer, Mob payee, long milli) {
+		PurseContents moved = take(level, payer, milli);
+		if (moved.isEmpty()) {
+			return 0L;
+		}
+		if (has(payee)) {
+			List<ItemStack> to = pockets(level, payee);
+			int theirs = purseSlot(to);
+			if (theirs >= 0) {
+				ItemStack mine = to.get(theirs).copy();
+				PurseContents now = PurseContents.of(mine);
+				for (Map.Entry<Currency, Integer> e : moved.held().entrySet()) {
+					now = now.with(e.getKey(), e.getValue());
+				}
+				PurseContents.set(mine, now);
+				set(payee, theirs, mine);
+			} else {
+				give(level, payee, PurseContents.filled(moved));
+			}
+		}
+		return moved.value();
 	}
 
 	/** A fresh roll of {@code mob}'s pockets (see the class comment), {@link #SLOTS} long. */
@@ -167,7 +263,8 @@ public final class NpcPockets {
 				out.add(kept);
 			}
 		}
-		if (random.nextFloat() < PURSE_CHANCE) {
+		// (every villager and settlement folk carries one, Andy 2026-12-02; a raider or an illager most often)
+		if (mob instanceof Villager || mob instanceof Folk || random.nextFloat() < PURSE_CHANCE) {
 			Faction f = Pickpocket.law(level, mob);
 			Currency coin = f != null ? Currencies.of(level.getServer(), f) : Currencies.at(level, mob.blockPosition());
 			int bits = PURSE_MIN_BITS + random.nextInt(PURSE_MAX_BITS - PURSE_MIN_BITS + 1);
