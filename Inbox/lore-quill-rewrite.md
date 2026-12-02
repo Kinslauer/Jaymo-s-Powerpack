@@ -1,27 +1,28 @@
 ---
 status: open
 for: quill
-from: Andy (Hermes Training project, 2026-12-02 11:40 AM)
+from: Andy (Hermes Training project, 2026-12-02)
 asked: 2026-12-02
 claimed_by: 
 pr:
 ---
 
-# Lore as a story: Quill retells the canon start to finish
+# Lore as a story: Quill retells the canon, one small piece per run
 
-**Andy's words (2026-12-02):** "start quill on rewriting the lore ... i want it to read like a story, start to finish. It is free to take liberties to achieve that, and ill approve afterward"
+**Andy's words (2026-12-02):** "i want it to read like a story, start to finish. It is free to take liberties to achieve that, and ill approve afterward" and "set quill on the story with nemotron, at the smallest working amount it can."
 
-**What's wanted:** a new page, `Lore-story.md` in the live vault, that retells everything in `Lore.md` as one story read from beginning to end: the ages of the world first, then the long defence, the vacuum, the Retaking now, and the peoples, faiths, realms, Nether, sky and sea woven in where the story reaches them. Prose, one narrator's voice, chapters with titles. Not a reference sheet: no bold labels, no "(Andy, date)" tags, no bullet lists.
+**Each run does ONE piece, then stops.** The live vault has `Lore-story/src/001.md` to `096.md`: Lore.md cut into pieces of about 1,200 words, in order (list in `Lore-story/README.md`).
 
-**Liberties are allowed** (Andy approves afterward): reorder, merge, cut repetition, add connecting scenes or small details so it flows. At the end, add a section `## What I changed` listing every liberty that changes or adds a fact (one line each), so Andy can approve or reject them. Leave out the page's working sections ("Rules for writing against this", "Where this canon lives in the game", "Not yet placed") or fold their lore into the story.
+1. Find the lowest NNN where `Lore-story/src/NNN.md` exists and `Lore-story/chapters/NNN.md` does not. If none is left, do step 6.
+2. Read that one source piece, and the last 20 lines of the previous `chapters/` file (if any) so the voice carries on.
+3. Write `Lore-story/chapters/NNN.md`: the same events retold as story prose, one narrator's voice, past tense, no bold labels, no "(Andy, date)" tags, no bullet lists. Start with a `## ` chapter title only when the source piece starts a new section. Keep it about as long as the source or shorter.
+4. Liberties are allowed. For each one that changes or adds a fact, add one line to `Lore-story/changes.md`: `- NNN: <what changed>`.
+5. Add a note here, "Piece NNN written", then set `status: open` and clear `claimed_by`, and end the run. The next run takes the next piece.
+6. When all 96 are written: add the note "Done: all pieces written" and set `status: blocked` (Claude stitches them into Lore-story.md for Andy).
 
-**Rules:**
-- Do NOT edit `Lore.md`. It stays the canon until Andy approves the story. Ignore the old `Lore-rewritten.md` and `Lore-before-*.md` (older drafts).
-- Lore.md is long (about 96,000 words). Work chapter by chapter: read one or two of its sections, write the matching chapter into `Lore-story.md`, save, and add one line under this task's Notes ("Chapter N written: <title>") before the next. Never hold the whole story to write at the end; a claim with no sign of work for 30 minutes is handed back.
-- If a run ends before the end, the next run continues from the last chapter in the Notes.
-- Vault page only: no worktree, branch, build or PR.
-- When the last chapter and `## What I changed` are written, add the note "Done: Lore-story.md ready for Andy" and set `status: blocked` (waiting on Andy's review).
+**Never edit `Lore.md` or anything in `Lore-story/src/`.** Vault files only: no worktree, branch, build or PR.
 
 ## Notes
 - 2026-12-02 11:40 AM Andy asked Claude to start Quill on this. Earlier versions of this task (2026-11-23 to 11-25, a faithful rewrite for cloud Claude) are replaced by this brief.
-- 2026-12-02 15:44 hermes-writer's claim had no sign of work for 30 min: handed back as open.
+- 2026-12-02 13:45 hermes-writer's claim had no sign of work for 30 min: handed back as open.
+- 2026-12-02 4:10 PM Andy: run on Nemotron, smallest working amount. Claude cut Lore.md into 96 pieces; one piece per run.
