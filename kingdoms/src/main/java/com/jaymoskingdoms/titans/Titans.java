@@ -143,6 +143,7 @@ public final class Titans {
 				drops.add(new ItemStack(TIDE_SIGIL));
 			}
 		});
+		TitanArmour.register();
 		ShrineMaps.register();
 		BossConstellations.register();
 	}
