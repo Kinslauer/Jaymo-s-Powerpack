@@ -44,7 +44,19 @@ STEP_FIELDS = {
 # (step kinds whose work is done by other code, which doesn't read the step's hour)
 UNGATED = {"slay", "wait", "await", "defend", "pack", "build", "blast", "stash", "lamps", "rescue", "capture"}
 # ("opens": gates of a written start's build that open once the step is done)
-COMMON = {"do", "goal", "journal", "then", "give", "mark", "pay", "hidden", "within", "late", "until", "clock", "when", "candle", "opens"}
+COMMON = {"do", "goal", "journal", "then", "give", "mark", "pay", "hidden", "within", "late", "until", "clock", "when", "candle", "opens",
+          "scene", "scene_talk", "scene_near", "scene_done"}
+# (TaleScenes.java) a scene's moves, and the fields each takes besides "op", "delay" and "if"
+SCENE_OPS = {
+    "glimpse": {"at", "ticks"}, "notice": {"at", "ticks"}, "work": {"who", "every", "ticks"}, "film": {"from", "up", "side", "at", "ticks"}, "kneel": {"to", "ticks"}, "hush": {"ticks"},
+    "say": {"who", "line", "color", "range"}, "tell": {"who", "line", "color"}, "look": {"who", "at"}, "walk": {"who", "to", "speed"},
+    "come": {"who"}, "leave": {"who", "far"}, "hold": {"who", "item", "ticks"}, "swing": {"who"}, "crouch": {"who", "ticks"},
+    "sit": {"who", "facing"}, "stand": {"who"}, "follow": {"who", "dist", "ticks"}, "unfollow": {"who"},
+    "crowd": {"at", "range", "count", "watch"}, "sound": {"sound", "at", "volume", "pitch", "only"},
+    "particles": {"kind", "at", "count"}, "rain": {"ticks"}, "block": {"at", "block"}, "ring": {"at", "block", "radius", "ticks"}, "beasts": {"kind", "at", "count", "watch"}, "tree": set(), "wear": {"who", "item", "slot", "ticks"}, "page": {"title", "by", "lines"},
+    "extra": {"as", "name", "at", "ticks", "female", "hooded"}, "effect": {"who", "effect", "ticks", "level"}, "item": {"item", "name", "at"},
+}
+SCENE_PARTICLES = {"smoke", "ash", "crows", "embers", "tears", "sweat", "dust", "leaves", "hearts", "sparks"}
 # (docs/StoryQuests-Plan.md, section 7) when a step can be done, how a try is made, how someone is dressed
 WHENS = {"night", "day", "moon:full", "moon:new"}
 TRIES = {"persuade", "threaten", "bribe", "dice"}
@@ -415,6 +427,37 @@ def check_signs(c, tale):
             c.err(where, f"at '{sign.get('at')}' is not one of the tale's places")
 
 
+def check_target(c, where, key, tale):
+    roles = set(tale.get("cast", {})) | {"player", "giver", "stranger", "companion"}
+    if key not in roles and key not in tale.get("places", {}) and not key.startswith("+"):
+        c.err(where, f"'{key}' is no role, place, player, giver, stranger or companion")
+
+
+def check_scene_moves(c, where, moves, tale):
+    if isinstance(moves, dict):
+        moves = [moves]
+    if not isinstance(moves, list):
+        c.err(where, "a scene is a list of moves")
+        return
+    for i, m in enumerate(moves):
+        w = f"{where}[{i}]"
+        if not isinstance(m, dict) or m.get("op") not in SCENE_OPS:
+            c.err(w, f"op must be one of {sorted(SCENE_OPS)}")
+            continue
+        unknown = set(m) - {"op", "delay", "if"} - SCENE_OPS[m["op"]]
+        if unknown:
+            c.err(w, f"unknown fields {sorted(unknown)} for '{m['op']}'")
+        for f in ("at", "who", "from", "to", "watch", "facing"):
+            if f in m:
+                check_target(c, f"{w}.{f}", m[f], tale)
+        if "line" in m:
+            check_text(c, f"{w}.line", m["line"], tale)
+        if m["op"] == "particles" and m.get("kind", "smoke") not in SCENE_PARTICLES:
+            c.err(w, f"kind must be one of {sorted(SCENE_PARTICLES)}")
+        if "if" in m:
+            check_condition(c, w, m["if"], tale)
+
+
 def check_tale(path):
     c = Check(path)
     try:
@@ -562,6 +605,16 @@ def check_tale(path):
         unknown = set(step) - COMMON - STEP_FIELDS[do]
         if unknown:
             c.err(where, f"unknown fields {sorted(unknown)} for '{do}'")
+        for field in ("scene", "scene_talk", "scene_done"):
+            if field in step:
+                check_scene_moves(c, f"{where}.{field}", step[field], tale)
+        if "scene_near" in step:
+            near = step["scene_near"]
+            if not isinstance(near, dict) or "do" not in near or set(near) - {"at", "range", "do"}:
+                c.err(f"{where}.scene_near", "scene_near is { at, range, do: [moves] }")
+            else:
+                check_target(c, f"{where}.scene_near.at", near.get("at", "player"), tale)
+                check_scene_moves(c, f"{where}.scene_near.do", near["do"], tale)
         if "candle" in step and step["candle"] is not True and step["candle"] != "white":
             c.err(where, "'candle' must be true (a black one) or \"white\"")
         missing = REQUIRED[do] - set(step)

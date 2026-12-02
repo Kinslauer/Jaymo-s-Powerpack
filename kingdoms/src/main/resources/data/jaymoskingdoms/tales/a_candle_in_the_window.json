@@ -78,6 +78,8 @@
     },
     "tam_asks": {
       "do": "talk",
+      "scene": [{"op": "look", "who": "runner", "at": "player", "delay": 20}, {"op": "sit", "who": "runner", "facing": "player", "delay": 40}],
+      "scene_talk": [{"op": "leave", "who": "stranger", "far": 30, "delay": 30}],
       "who": "runner",
       "goal": "Speak with Tam Rudd in {place:inn}",
       "say": {
@@ -242,6 +244,8 @@
     },
     "to_den": {
       "do": "go",
+      "scene": [{"op": "follow", "who": "runner", "dist": 14, "ticks": 6000, "delay": 100}],
+      "scene_near": {"at": "den", "range": 18, "do": [{"op": "unfollow", "who": "runner"}, {"op": "film", "from": "player", "up": 1.2, "at": "door", "ticks": 90}, {"op": "sound", "sound": "minecraft:block.wood.hit", "at": "den", "volume": 1.0, "pitch": 0.8, "delay": 20}, {"op": "sound", "sound": "minecraft:block.wood.hit", "at": "den", "volume": 1.0, "pitch": 0.8, "delay": 30}, {"op": "sound", "sound": "minecraft:block.wooden_trapdoor.open", "at": "den", "volume": 0.8, "pitch": 1.2, "delay": 55}, {"op": "look", "who": "door", "at": "player", "delay": 60}]},
       "to": "den",
       "when": "night",
       "goal": "After dark, take the paper to {place:den} and knock twice",
@@ -252,6 +256,7 @@
     },
     "den_door": {
       "do": "talk",
+      "scene_done": [{"op": "leave", "who": "runner", "far": 40}],
       "who": "door",
       "when": "night",
       "goal": "Get past the man on the bucket",
@@ -288,6 +293,8 @@
     },
     "den_in": {
       "do": "talk",
+      "scene": [{"op": "extra", "as": "drinker", "at": "den", "ticks": 2400}, {"op": "look", "who": "+drinker", "at": "player", "delay": 20}],
+      "scene_talk": [{"op": "hold", "who": "denkeeper", "item": "minecraft:paper", "ticks": 120}, {"op": "particles", "kind": "embers", "at": "denkeeper", "count": 3}, {"op": "hold", "who": "denkeeper", "item": "minecraft:gold_nugget", "ticks": 300, "delay": 120}, {"op": "work", "who": "denkeeper", "every": 25, "ticks": 300, "delay": 130}],
       "who": "denkeeper",
       "when": "night",
       "goal": "Show the paper to whoever keeps the den",
@@ -389,6 +396,7 @@
     },
     "den_choice": {
       "do": "talk",
+      "scene_done": [{"op": "particles", "if": "mark:candle_burned", "kind": "embers", "at": "player", "count": 10}, {"op": "sound", "if": "mark:candle_burned", "sound": "minecraft:block.fire.ambient", "at": "player", "volume": 0.8}, {"op": "particles", "if": "mark:candle_burned", "kind": "ash", "at": "player", "count": 12, "delay": 30}],
       "who": "denkeeper",
       "say": [
         "So. Hold it, put it back, or burn it. I'll not take it off you, and nobody down here will. A paper is the one thing in this room that is not for sale. Decide before you are up the ladder. It gets harder in the open air."
@@ -432,6 +440,7 @@
     },
     "put_back": {
       "do": "stash",
+      "scene_done": [{"op": "film", "from": "player", "up": 2.0, "at": "oak", "ticks": 110, "delay": 60}, {"op": "extra", "as": "taker", "at": "oak", "hooded": true, "ticks": 400, "delay": 60}, {"op": "crouch", "who": "+taker", "ticks": 40, "delay": 110}],
       "at": "oak",
       "item": "minecraft:paper",
       "count": 1,
@@ -445,6 +454,9 @@
     },
     "tell_tam": {
       "do": "talk",
+      "scene": [{"op": "look", "if": "mark:candle_chose_hold", "who": "runner", "at": "inn", "delay": 30}],
+      "scene_talk": [{"op": "hold", "who": "runner", "item": "minecraft:glass_bottle", "ticks": 60}],
+      "scene_done": [{"op": "hold", "if": "!mark:candle_chose_hold", "who": "runner", "item": "minecraft:black_candle", "ticks": 200, "delay": 20}, {"op": "leave", "if": "!mark:candle_chose_hold", "who": "runner", "far": 6, "delay": 40}],
       "who": "runner",
       "goal": "Go back to Tam Rudd at {place:inn}",
       "say": {
@@ -516,6 +528,7 @@
     },
     "see_window": {
       "do": "go",
+      "scene_done": [{"op": "film", "from": "player", "up": 1.4, "at": "inn", "ticks": 80}, {"op": "particles", "kind": "embers", "at": "inn", "count": 3, "delay": 10}, {"op": "say", "if": "!mark:candle_put_back", "who": "runner", "line": "(whistling) ...the long road and the low road, and the one road home...", "range": 24, "delay": 60}],
       "to": "inn",
       "goal": "Look in at {place:inn}, three nights on",
       "journal": {

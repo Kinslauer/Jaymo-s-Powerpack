@@ -224,6 +224,7 @@
     },
     "cordon_go": {
       "do": "go",
+      "scene_near": {"at": "gate", "range": 30, "do": [{"op": "glimpse", "at": "gate", "ticks": 70}]},
       "to": "gate",
       "radius": 24,
       "goal": "Go to {place:gate}",
@@ -245,6 +246,7 @@
     },
     "captain": {
       "do": "talk",
+      "scene": [{"op": "come", "who": "captain", "delay": 20}],
       "who": "captain",
       "goal": "Hear what {captain} has to say at the gate",
       "say": [
@@ -453,6 +455,7 @@
     },
     "gap_go": {
       "do": "go",
+      "scene_near": {"at": "gap", "range": 20, "do": [{"op": "hold", "who": "sentry", "item": "minecraft:lantern", "ticks": 2400}, {"op": "look", "who": "sentry", "at": "gate", "delay": 40}, {"op": "look", "who": "sentry", "at": "hamlet", "delay": 160}, {"op": "look", "who": "sentry", "at": "gate", "delay": 280}, {"op": "hush", "ticks": 600}]},
       "to": "gap",
       "when": "night",
       "radius": 12,
@@ -699,6 +702,7 @@
     },
     "healer_meet": {
       "do": "talk",
+      "scene_near": {"at": "hamlet", "range": 30, "do": [{"op": "hush", "ticks": 800}, {"op": "sit", "who": "stranger", "facing": "hamlet"}, {"op": "effect", "who": "stranger", "effect": "minecraft:slowness", "ticks": 2400}]},
       "who": "healer",
       "goal": "Find the herbwife in {place:hamlet}",
       "say": {
@@ -942,6 +946,8 @@
     },
     "out_walk": {
       "do": "escort",
+      "scene": [{"op": "follow", "who": "walker_hobb", "dist": 3, "ticks": 6000}, {"op": "follow", "who": "walker_two", "dist": 4, "ticks": 6000}, {"op": "follow", "who": "walker_three", "dist": 5, "ticks": 6000}, {"op": "follow", "who": "walker_four", "dist": 6, "ticks": 6000}, {"op": "follow", "who": "walker_five", "dist": 7, "ticks": 6000}, {"op": "unfollow", "who": "walker_five", "delay": 1200}, {"op": "crouch", "who": "walker_five", "ticks": 200, "delay": 1210}, {"op": "say", "who": "walker_five", "line": "Go on. I can't. My legs are gone.", "delay": 1220}, {"op": "follow", "who": "walker_five", "dist": 5, "ticks": 4800, "delay": 1600}],
+      "scene_done": [{"op": "unfollow", "who": "walker_hobb"}, {"op": "unfollow", "who": "walker_two"}, {"op": "unfollow", "who": "walker_three"}, {"op": "unfollow", "who": "walker_four"}, {"op": "unfollow", "who": "walker_five"}],
       "who": "sister",
       "with": [
         "walker_hobb",

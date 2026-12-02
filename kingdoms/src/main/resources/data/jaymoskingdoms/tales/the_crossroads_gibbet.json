@@ -200,6 +200,8 @@
     },
     "watch_gibbet": {
       "do": "vigil",
+      "scene": [{"op": "hush", "ticks": 2400}],
+      "scene_near": {"at": "crossroads", "range": 16, "do": [{"op": "glimpse", "at": "hanged", "ticks": 80}, {"op": "look", "who": "hanged", "at": "player", "delay": 600}, {"op": "look", "who": "hanged", "at": "crossroads", "delay": 680}]},
       "at": "crossroads",
       "when": "night",
       "radius": 6,
@@ -473,6 +475,7 @@
     },
     "whisper": {
       "do": "talk",
+      "scene_talk": [{"op": "hush", "ticks": 400}, {"op": "look", "who": "whisperer", "at": "back_room", "delay": 20}],
       "who": "whisperer",
       "when": "night",
       "goal": "Find {hanged}'s people at {place:back_room} after dark",
@@ -548,6 +551,8 @@
     },
     "decide": {
       "do": "talk",
+      "scene_talk": [{"op": "hold", "who": "giver", "item": "minecraft:paper", "ticks": 200}, {"op": "sit", "who": "giver", "facing": "player"}],
+      "scene_done": [{"op": "stand", "who": "giver"}],
       "who": "giver",
       "goal": "Tell {giver} what you have, and settle what's to be done",
       "say": [
@@ -636,6 +641,7 @@
     },
     "fetch_him": {
       "do": "go",
+      "scene_done": [{"op": "follow", "who": "hanged", "dist": 5, "ticks": 6000}],
       "to": "crossroads",
       "when": "night",
       "radius": 8,
@@ -659,6 +665,7 @@
     },
     "light_home": {
       "do": "vigil",
+      "scene_near": {"at": "lych", "range": 6, "do": [{"op": "unfollow", "who": "hanged"}, {"op": "look", "who": "hanged", "at": "lych", "delay": 10}, {"op": "glimpse", "at": "hanged", "ticks": 50, "delay": 20}]},
       "at": "lych",
       "when": "night",
       "radius": 10,
@@ -732,6 +739,7 @@
     },
     "lord_name": {
       "do": "name",
+      "scene": [{"op": "crowd", "at": "hall", "range": 40, "count": 8, "watch": "lord"}],
       "who": "lord",
       "when": "day",
       "not_now": "The assize sits by daylight. Come back when it does.",

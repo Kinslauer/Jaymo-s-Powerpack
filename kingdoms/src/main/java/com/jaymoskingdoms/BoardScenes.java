@@ -836,9 +836,23 @@ final class BoardScenes {
 		Vec3 side = flatDir(by.position(), captive.position());
 		Vec3 spot = captive.position().add(new Vec3(-side.z, 0.0, side.x).scale(3.5)).add(0.0, 1.6, 0.0);
 		ErrandsAfield.film(by, ErrandsAfield.Film.FROM, captive, spot, 50);
+		// (she grips your arm; and walks home slow, limping)
+		captive.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, 20 * 60 * 5, 0));
+		ErrandScenes.later(level, 20, () -> {
+			if (captive.isAlive()) {
+				if (captive instanceof Mob m) {
+					m.getLookControl().setLookAt(by, 30.0F, 30.0F);
+				}
+				Speech.tell(level, captive, by, line(level, "hostage.grip"), Speech.WHITE);
+			}
+		});
+		if (Tales.ofTale(q)) {
+			// (a tale has its own who-did-it)
+			return;
+		}
 		String[] names = {"Hob", "Aldo", "Merrit", "Joss", "Dunna", "Gail"};
 		String who = names[Math.floorMod(q.id().hashCode(), names.length)];
-		ErrandScenes.later(level, 60, () -> {
+		ErrandScenes.later(level, 80, () -> {
 			if (captive.isAlive()) {
 				Speech.tell(level, captive, by, line(level, "hostage.sold", who, q.objective().place()), Speech.WHITE);
 			}
