@@ -119,6 +119,8 @@ final class TaleCast {
 	static final int REVENGE_MEN = 2, REVENGE_TICKS = 20 * 300;
 	/** Someone a player is talking with stands still this long at most (ticks). */
 	static final int HOLD_TICKS = 20 * 120;
+	/** A runner waits this long for an answer to carry back (ticks). */
+	static final int ANSWER_TICKS = 20 * 20;
 	/** How often (ticks) visitors and held talkers are looked at, and the tale's people kept in place. */
 	static final int TICKS = 10, KEEP_TICKS = 100;
 	/** How many ended tales are remembered (so their people leave when their chunks next load). */
@@ -1187,17 +1189,72 @@ final class TaleCast {
 		}
 	}
 
+	/** A runner, the letter handed over, waits on an answer to carry back: a word, or one written (paper or a book of yours). */
+	private static void answer(ServerLevel level, Visit v, Mob mob, ServerPlayer player) {
+		boolean canWrite = writing(player) >= 0;
+		String k = "tale.jaymoskingdoms.runner.answer.";
+		Menus.ask(player, mob, Component.translatable(k + "ask." + level.getRandom().nextInt(3)), List.of(
+			Menus.Choice.of(Component.translatable(k + "yes"), p -> carried(level, v, mob, p, "yes")),
+			Menus.Choice.of(Component.translatable(k + "no"), p -> carried(level, v, mob, p, "no")),
+			Menus.Choice.of(Component.translatable(k + "write"), canWrite, p -> {
+				int slot = writing(p);
+				if (slot < 0) {
+					return;
+				}
+				// (a written book of yours goes as it is; else a sheet of paper, a few lines scrawled on it)
+				p.getInventory().getItem(slot).shrink(1);
+				level.playSound(null, p.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 0.8F, 1.2F);
+				carried(level, v, mob, p, "write");
+			}),
+			Menus.Choice.of(Component.translatable(k + "none"), p -> carried(level, v, mob, p, "none"))));
+	}
+
+	/** The inventory slot of something to write an answer on (a book you wrote, else paper), or -1. */
+	private static int writing(ServerPlayer player) {
+		net.minecraft.world.entity.player.Inventory inv = player.getInventory();
+		int paper = -1;
+		for (int i = 0; i < inv.getContainerSize(); i++) {
+			ItemStack stack = inv.getItem(i);
+			if (stack.is(Items.WRITTEN_BOOK) && Tales.tagged(stack, Tales.KEY_BOOK).isEmpty()) {
+				return i;
+			}
+			if (paper < 0 && stack.is(Items.PAPER)) {
+				paper = i;
+			}
+		}
+		return paper;
+	}
+
+	/** The runner takes the answer (or none) and goes. */
+	private static void carried(ServerLevel level, Visit v, Mob mob, ServerPlayer player, String how) {
+		if (!VISITS.contains(v) || v.state != ASKING || !mob.isAlive()) {
+			return;
+		}
+		Speech.tell(level, mob, player, Component.translatable("tale.jaymoskingdoms.runner.answer.took." + how), Speech.WHITE);
+		depart(level, v, level.getServer().getTickCount());
+	}
+
 	private static void arrive(ServerLevel level, Visit v, ServerPlayer player, int tick) {
 		Mob mob = v.mob;
 		mob.getLookControl().setLookAt(player, 30.0F, 30.0F);
 		if (v.kind == LETTER) {
+			// (Andy's beat sheet, 2026-12-02: "the runner arrives out of breath, hands it over, and waits a moment for an
+			// answer. You can write one back.")
+			level.sendParticles(net.minecraft.core.particles.ParticleTypes.POOF, mob.getX(), mob.getEyeY() - 0.1, mob.getZ(), 4, 0.1, 0.05, 0.1, 0.01);
+			level.playSound(null, mob.blockPosition(), SoundEvents.HORSE_BREATHE, SoundSource.NEUTRAL, 0.5F, 1.7F);
 			Speech.tell(level, mob, player, Component.translatable("tale.jaymoskingdoms.runner." + level.getRandom().nextInt(3)), Speech.WHITE);
 			give(player, v.letter.copy());
 			level.playSound(null, player.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.NEUTRAL, 1.0F, 0.9F);
 			if (v.delivered != null) {
 				v.delivered.run();
 			}
-			depart(level, v, tick);
+			v.state = ASKING;
+			v.until = tick + ANSWER_TICKS;
+			if (mob instanceof Villager villager) {
+				McaCompat.stopFollowing(villager);
+			}
+			hold(mob, player);
+			answer(level, v, mob, player);
 			return;
 		}
 		Tales.Return back = v.back;

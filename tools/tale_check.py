@@ -275,6 +275,10 @@ def check_letter(c, where, letter, tale):
         # (who it's addressed to, written on the outside)
         check_text(c, where + ".to", letter["to"], tale)
     check_text(c, where + ".lines", letter["lines"], tale)
+    for key in ("seal", "hand"):
+        # (how it's sealed and whose hand it's in, seen before it's opened)
+        if key in letter:
+            check_text(c, where + "." + key, letter[key], tale)
     check_written(c, where, letter, tale)
 
 

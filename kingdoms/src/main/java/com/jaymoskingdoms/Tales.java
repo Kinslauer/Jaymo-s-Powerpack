@@ -1219,8 +1219,21 @@ public final class Tales {
 		ItemStack stack = Letters.sealed(new Letters.Letter(to.isEmpty() ? Post.nameOf(player).getString() : text(player, run, to).getString(),
 			text(player, run, Tale.string(letter, "from", "")), lines, Optional.empty()));
 		stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+		// (Andy's beat sheet, 2026-12-02: "the seal and hand are the sender's own (a black blot, a child's hand), so you know who
+		// it's from before you open it": a letter may say its own, else each sender always seals and writes the same way)
+		String from = text(player, run, Tale.string(letter, "from", "")).getString();
+		int mark = Math.floorMod(from.hashCode(), SEALS);
+		Component seal = letter.has("seal") ? text(player, run, Tale.string(letter, "seal", "")) : Component.translatable("tale.jaymoskingdoms.letter.seal." + mark);
+		Component hand = letter.has("hand") ? text(player, run, Tale.string(letter, "hand", ""))
+			: Component.translatable("tale.jaymoskingdoms.letter.hand." + Math.floorMod(from.hashCode() / SEALS, HANDS));
+		stack.set(DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(List.of(
+			seal.copy().withStyle(net.minecraft.ChatFormatting.DARK_GRAY, net.minecraft.ChatFormatting.ITALIC),
+			hand.copy().withStyle(net.minecraft.ChatFormatting.DARK_GRAY, net.minecraft.ChatFormatting.ITALIC))));
 		return stack;
 	}
+
+	/** How many seals and hands a letter's sender may have (lang {@code tale.jaymoskingdoms.letter.seal.N} and {@code .hand.N}). */
+	static final int SEALS = 8, HANDS = 8;
 
 	private static boolean holdsLetter(ServerPlayer player, String key) {
 		Inventory inv = player.getInventory();
