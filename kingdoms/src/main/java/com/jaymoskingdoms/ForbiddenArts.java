@@ -33,11 +33,13 @@ public final class ForbiddenArts {
 	}
 
 	static boolean death(String spellOrElement) {
-		return "death".equals(spellOrElement) || DEATH_SPELLS.contains(spellOrElement);
+		// (and death's four arts, SevenArts)
+		return "death".equals(spellOrElement) || DEATH_SPELLS.contains(spellOrElement) || SevenArts.death(spellOrElement);
 	}
 
 	static boolean blood(String spellOrElement) {
-		return "blood".equals(spellOrElement) || BLOOD_SPELLS.contains(spellOrElement);
+		// (and blood's four arts, SevenArts)
+		return "blood".equals(spellOrElement) || BLOOD_SPELLS.contains(spellOrElement) || SevenArts.blood(spellOrElement);
 	}
 
 	static boolean forbidden(String spellOrElement) {

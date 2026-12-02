@@ -87,6 +87,8 @@ public final class ElementStaves {
 		STAFF_SPELLS.put("dawn_circle", new StaffSpell("restoration", "sanctuary", 35.0F, 20 * 45));
 		STAFF_SPELLS.put("dawnlight", new StaffSpell("restoration", "mending", 15.0F, 20 * 6));
 		SPELLS.put("restoration", new String[] {"dawn_circle", "dawnlight"});
+		// rpg-classes-8: the six elements' staves and wands now hold two of their own arts, not the burst and bolt (SevenArts)
+		SevenArts.staves(SPELLS, STAFF_SPELLS);
 	}
 
 	/** One staff or wand: its element, whether it is a staff, its make, and the spell it holds. */
@@ -137,13 +139,13 @@ public final class ElementStaves {
 	/** How much harder {@code player}'s {@code element} arts hit with their focus in hand (1 without one). */
 	static float focusPower(Player player, String element) {
 		Kind kind = kind(player.getMainHandItem());
-		return kind != null && focus(player, player.getMainHandItem()) && (kind.element().equals(element) || element.isEmpty()) ? kind.power() : 1.0F;
+		return kind != null && focus(player, player.getMainHandItem()) && (kind.element().equals(element) || element.isEmpty() || element.equals(WildMagic.WILD)) ? kind.power() : 1.0F;
 	}
 
 	/** How much sooner they come back with it (1 without one). */
 	static float focusWait(Player player, String element) {
 		Kind kind = kind(player.getMainHandItem());
-		return kind != null && focus(player, player.getMainHandItem()) && (kind.element().equals(element) || element.isEmpty()) ? kind.waits() : 1.0F;
+		return kind != null && focus(player, player.getMainHandItem()) && (kind.element().equals(element) || element.isEmpty() || element.equals(WildMagic.WILD)) ? kind.waits() : 1.0F;
 	}
 
 	/** The glint at the tip of a staff or wand in {@code player}'s hand as it casts. */

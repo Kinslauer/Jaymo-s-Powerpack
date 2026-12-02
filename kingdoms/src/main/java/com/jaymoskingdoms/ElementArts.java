@@ -81,6 +81,8 @@ public final class ElementArts {
 		ARTS.put(AIR_BLADES, new Art("air", 5, 20 * 7, 14.0F, Mana.HARM));
 		ARTS.put(TWISTER, new Art("air", 9, 20 * 20, 26.0F, Mana.HARM));
 		ARTS.put(CYCLONE, new Art("air", 14, 20 * 40, 40.0F, Mana.HARM));
+		// rpg-classes-8: the seven other elements' twenty-eight arts (SevenArts)
+		SevenArts.into(ARTS);
 	}
 
 	/** Sneak and a tap of the class key: the element's quick art. */
@@ -120,6 +122,8 @@ public final class ElementArts {
 		AirArts.register();
 		Avatar.register();
 		ElementStaves.register();
+		// rpg-classes-8: the seven other elements' arts, their spirits and the element robes (SevenArts)
+		SevenArts.register();
 	}
 
 	static void clear() {
@@ -128,6 +132,8 @@ public final class ElementArts {
 		WaterArts.clear();
 		EarthArts.clear();
 		AirArts.clear();
+		// rpg-classes-8 (SevenArts)
+		SevenArts.clear();
 	}
 
 	// ---- which, whose, and where -------------------------------------------------------------------------------------------
@@ -208,7 +214,8 @@ public final class ElementArts {
 	 * once it is open. False when there is none, and the tap throws the sigil as before.
 	 */
 	static boolean sneakKey(ServerPlayer player, ServerLevel level, String element) {
-		String spell = KEY_ART.get(element);
+		// rpg-classes-8: fire's, ice's and lightning's wave (SevenArts)
+		String spell = KEY_ART.getOrDefault(element, SevenArts.KEY_ART.get(element));
 		if (spell == null || !open(player, spell)) {
 			return false;
 		}
@@ -248,7 +255,8 @@ public final class ElementArts {
 			// blood is paid before the cast, as the Hemomancer's own keys are
 			return false;
 		}
-		float power = ClassTrees.practice(player, PlayerClass.SORCERER) * ElementStaves.focusPower(player, element);
+		// rpg-classes-8: a full robe of their own element on top (SorcererRobes)
+		float power = ClassTrees.practice(player, PlayerClass.SORCERER) * ElementStaves.focusPower(player, element) * SorcererRobes.power(player, element);
 		if (!cast(spell, level, player, power)) {
 			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.scroll_no_target"));
 			return false;
@@ -256,7 +264,7 @@ public final class ElementArts {
 		if (!blood) {
 			Mana.cast(player, spell);
 		}
-		ready.put(player.getUUID(), now + Math.round(wait(spell, 20 * 10) * ElementStaves.focusWait(player, element)));
+		ready.put(player.getUUID(), now + Math.round(wait(spell, 20 * 10) * ElementStaves.focusWait(player, element) * SorcererRobes.waits(player, element)));
 		player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 		Casting.gesture(player, Casting.Gesture.PUSH, Absorption.colour(element));
 		ElementStaves.glint(level, player);
@@ -287,8 +295,16 @@ public final class ElementArts {
 		if (ready.getOrDefault(player.getUUID(), 0L) > now || Will.hushed(player) || PowersCompat.snuffed(player)) {
 			return false;
 		}
-		float cost = Mana.cost(spell);
-		if (!Mana.afford(player, cost) || !SpellParts.allow(player, spell, null)) {
+		// rpg-classes-8: a forbidden staff spell may be stayed, and blood's is paid in blood (SevenArts)
+		if (ForbiddenArts.forbidden(spell) && ForbiddenArts.stayed(player)) {
+			return false;
+		}
+		boolean paidInBlood = ForbiddenArts.blood(spell);
+		float cost = paidInBlood ? Hemomancy.cost(spell) : Mana.cost(spell);
+		if (paidInBlood ? player.getHealth() - cost < Hemomancy.MIN_LEFT && !player.isCreative() : !Mana.afford(player, cost)) {
+			return false;
+		}
+		if (!SpellParts.allow(player, spell, null)) {
 			return false;
 		}
 		boolean mage = Classes.is(player, PlayerClass.MAGE);
@@ -297,7 +313,11 @@ public final class ElementArts {
 			return false;
 		}
 		SpellParts.spend(player, spell);
-		Mana.take(player, cost);
+		if (paidInBlood) {
+			Hemomancy.pay(player, cost);
+		} else {
+			Mana.take(player, cost);
+		}
 		ready.put(player.getUUID(), now + Math.round(wait(spell, 20 * 10) * kind.waits() * ClassCasters.cooldown(player, mage, Spellcraft.ATTUNED_COOLDOWN)));
 		Casting.gesture(player, Casting.Gesture.PUSH, Absorption.colour(kind.element()));
 		ElementStaves.glint(level, player);
@@ -315,6 +335,10 @@ public final class ElementArts {
 		}
 		if (AirArts.ours(spell)) {
 			return AirArts.cast(spell, level, caster, power);
+		}
+		// rpg-classes-8: the seven other elements' arts (SevenArts)
+		if (SevenArts.ours(spell)) {
+			return SevenArts.cast(spell, level, caster, power);
 		}
 		return ElementStaves.STAFF_SPELLS.containsKey(spell) && caster instanceof ServerPlayer sp && ElementStaves.castOwn(spell, level, sp, power);
 	}

@@ -154,7 +154,8 @@ public final class Hemomancy {
 	}
 
 	static float cost(String what) {
-		return COST.getOrDefault(what, 3.0F);
+		// (blood's four arts have their own prices, SevenArts)
+		return COST.getOrDefault(what, SevenArts.BLOOD_COST.getOrDefault(what, 3.0F));
 	}
 
 	/** How hard {@code player}'s blood magic hits: a vampire's harder. */
