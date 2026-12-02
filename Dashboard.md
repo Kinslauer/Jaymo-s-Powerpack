@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-02 05:36). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-02 13:46). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -17,6 +17,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 - [[Inbox/mythos-k8|mythos-k8]] · 2026-12-02 Andy: YOUTH delegates the Mythos tasks to the bots now (for: any, so delegate.py can route it). Changed by Claude on the PC.
 - [[Inbox/mythos-k9|mythos-k9]] · 2026-12-02 Andy: YOUTH delegates the Mythos tasks to the bots now (for: any, so delegate.py can route it). Changed by Claude on the PC.
 - [[Inbox/mythos-p1|mythos-p1]] · 2026-12-02 Andy: YOUTH delegates the Mythos tasks to the bots now (for: any, so delegate.py can route it). Changed by Claude on the PC.
+- [[Inbox/mythos-p2|mythos-p2]] · 2026-12-02 06:23 Question: This task requires three features (box-fed crossbow, hold-to-steady for muskets/arquebuses, heavy ball with armour-sundering). The b…
 - [[Inbox/mythos-p3|mythos-p3]] · 2026-12-02 Andy: YOUTH delegates the Mythos tasks to the bots now (for: any, so delegate.py can route it). Changed by Claude on the PC.
 - [[Inbox/mythos-p4|mythos-p4]] · 2026-12-02 Andy: YOUTH delegates the Mythos tasks to the bots now (for: any, so delegate.py can route it). Changed by Claude on the PC.
 - [[Inbox/narrator-missing-lines|narrator-missing-lines]] · 2026-11-29 Reassigned from `hermes` to Claude (Andy, vault cleanup: the bots are stopped).
@@ -27,13 +28,15 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-6 waiting for a bot, 1 being built, 0 in review: see [[Kanban]].
+3 waiting for a bot, 1 being built, 2 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2595 Karma: a hidden meter behind spirits, the Reaper, the Grue, Valor, patrons and vampires (Kingdoms, 2026-12-02)
 - [ ] #2591 Bombs for Tinkerers and Marksmen (Powers, Kingdoms, 2026-12-02)
+- [ ] #2590 vampire's held dodge is a bat cloud (Powers, Kingdoms, 2026-12-02)
 - [ ] #2589 Bombs only for Hunters (Powers, Kingdoms, 2026-12-02)
 - [ ] #2588 fights stay fights, mostly male guards (Kingdoms, 2026-12-02)
 - [ ] #2586 Hunter and Ranger split, no more favoured-foe picks (Kingdoms, 2026-12-02)
@@ -91,13 +94,11 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2529 fewer forest fires (Powers, 2026-12-01)
 - [ ] #2528 Evenfall 4: Halcyon, the oldest whale, and Malgrin on her back (Powers, Kingdoms, 2026-12-01)
 - [ ] #2526 The ] wheel: heritage ability and emotes (sit, wave) (Powers, Kingdoms, 2026-12-01)
-- [ ] #2525 dinosaurs and the cave band follow the Primordial Caves to the Verdant World (Powers, Kingdoms, 2026-12-01)
-- [ ] #2524 Black Panther r7 - drop-pod strike teams (Powers, 2026-12-01)
-- …and 929 older ones.
+- …and 931 older ones.
 
 ## Health
 
-4 problems in the notes: [[Health]].
+5 problems in the notes: [[Health]].
 
 ## Last week
 
