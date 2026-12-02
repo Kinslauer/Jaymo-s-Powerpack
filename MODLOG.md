@@ -11021,3 +11021,9 @@ Andy's smoke picks, wave 1 (the moves):
 - A bomb (the eight of the hunter's alchemy) can only be thrown by a Hunter, Jaymo's Kingdoms' new class (asked through KingdomsCompat.throwsBombs). Anyone else gets an action-bar line instead. Without Kingdoms, anyone may throw them, as before. Oils and the oil sash are unchanged.
 - Bombs.BombItem, KingdomsCompat.
 - Built; not played.
+
+## 0.30.10 (2026-12-02): Bombs for Tinkerers and Marksmen (#2591)
+
+- The refusal when someone else tries to throw a bomb now reads "Only a Hunter, a Tinkerer or a Marksman knows how to throw a bomb without losing a hand."
+- Lang only (Kingdoms decides who may throw).
+- Built; not played.

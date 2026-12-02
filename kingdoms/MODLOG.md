@@ -20436,3 +20436,9 @@ Andy's smoke picks, wave 3 (the Physics Mod fire look, remade in our own code; t
 - **They stay hostile**: a scrap the villager started (a hothead's, one picked over words) no longer cools off 30 s after your last blow; it ends when they're beaten (run at low health), you're down, or none of them could get within reach of you for 15 s (`Retaliation.UNREACHED_TICKS`). Scraps you start still cool off when you stop swinging.
 - **Mostly male guards** (`WomenAtArms`): melee guards are men but for 15 in 100. MCA's village draft skips a woman for the guard's turn unless she is one of those 15 in 100 (fixed per villager; `McaGuardsDraftMixin`), new guards made with no sex set are men 85% of the time (`McaGuardSexMixin`), and a town enlisting a guard drafts from its men first (`McaBridge#candidate`). Archers and gunners are drafted from men and women as before. Female guards already in a world stay as they are.
 - Built (Kingdoms `compileJava`); not played.
+
+## 0.15.77 (2026-12-02): Bombs for Tinkerers and Marksmen (#2591)
+
+- **Tinkerers and Marksmen throw bombs too**, alongside the Hunter (first class or second). Their class cards now list Bombs, and the stat line reads "Bombs (only Hunters, Tinkerers and Marksmen throw them)".
+- Rangers, ClassPerks; lang.
+- Built; not played.
