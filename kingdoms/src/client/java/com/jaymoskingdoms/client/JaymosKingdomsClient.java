@@ -97,6 +97,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		EntityRenderers.register(com.jaymoskingdoms.GoblinDecoy.DUMMY, net.minecraft.client.renderer.entity.ArmorStandRenderer::new);
 		// (0.7.529) town golems
 		EntityRenderers.register(com.jaymoskingdoms.TownGolem.TYPE, TownGolemRenderer::new);
+		// RPG classes patch 7: an earth Sorcerer's golem
+		EntityRenderers.register(com.jaymoskingdoms.EarthGolem.TYPE, EarthGolemRenderer::new);
 		// GeckoLib mobs: the barrow beetle, the draugr, the silver skeleton and the Skeleton Lord
 		com.jaymoskingdoms.client.inhabitants.InhabitantsClient.register();
 		// the storm's cloud and elemental (storm.StormEntities, with Spell Engine only)
