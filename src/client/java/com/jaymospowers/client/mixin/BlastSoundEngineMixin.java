@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** (0.20.56) Blasts take time to reach you and are dulled by distance (see Blasts). */
+/** (0.20.56) Blasts take time to reach you and are dulled by distance (see Blasts). Every new sound's source is handed over clean of the music's filter (MusicFilter). */
 @Mixin(SoundEngine.class)
 abstract class BlastSoundEngineMixin {
 	@Inject(method = "play", at = @At("HEAD"), cancellable = true)
@@ -25,6 +25,8 @@ abstract class BlastSoundEngineMixin {
 	@ModifyArg(method = "play", at = @At(value = "INVOKE", ordinal = 0,
 		target = "Lnet/minecraft/client/sounds/ChannelAccess$ChannelHandle;execute(Ljava/util/function/Consumer;)V"))
 	private Consumer<Channel> jaymospowers$blastMuffle(Consumer<Channel> setup, @Local(argsOnly = true) SoundInstance sound) {
+		// a source the music once had comes clean of its filter (MusicFilter)
+		setup = setup.andThen(channel -> com.jaymospowers.client.sound.MusicFilter.fresh(((ChannelSourceAccessor)channel).jaymospowers$source()));
 		if (!Blasts.muffled(sound)) {
 			return setup;
 		}
