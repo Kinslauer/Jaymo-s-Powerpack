@@ -8,7 +8,6 @@ kanban-plugin: board
 
 ## Waiting for a bot
 
-- [ ] [[Inbox/mythos-k1|mythos-k1]] · for 💻 Odysseus · #2593 · open
 - [ ] [[Inbox/mythos-k7|mythos-k7]] · for 💻 Odysseus · #2594 · open
 - [ ] [[Inbox/mythos-p2|mythos-p2]] · for 💻 Odysseus · #2598 · open
 - [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
@@ -20,6 +19,7 @@ kanban-plugin: board
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
 - [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · 🪶 Quill · claimed
+- [ ] [[Inbox/mythos-k1|mythos-k1]] · ☁️ Cloud · #2593 · claimed
 
 
 ## In review
