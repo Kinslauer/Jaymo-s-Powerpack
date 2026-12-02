@@ -38,7 +38,17 @@ final class ClassKeys {
 	private ClassKeys() {
 	}
 
-	/** The shared "classes" key category, registered the first time it's asked for. */
+	/** The class key (J unless rebound), for a hold read elsewhere ({@link HunterWaysClient}). */
+	static KeyMapping classKey() {
+		return imbue;
+	}
+
+	/** The second class's key (Right Alt unless rebound). */
+	static KeyMapping secondKey() {
+		return second;
+	}
+
+		/** The shared "classes" key category, registered the first time it's asked for. */
 	static KeyMapping.Category category() {
 		if (category == null) {
 			category = KeyMapping.Category.register(JaymosKingdoms.id("classes"));
@@ -59,6 +69,8 @@ final class ClassKeys {
 				if (minecraft.player != null && minecraft.gui.screen() == null && Classes.second(minecraft.player) != null && sneakHeld[1] < 0) {
 					if (minecraft.player.isShiftKeyDown() && Abilities.holds(minecraft.player, true)) {
 						sneakHeld[1] = 0;
+					} else if (HunterWaysClient.takes(minecraft.player, 1)) {
+						// a Hunter's key: a tap reads the ground, held it is the senses (told apart as it's let go)
 					} else {
 						ClientPlayNetworking.send(new SecondClass.Key(minecraft.player.isShiftKeyDown()));
 					}
@@ -86,6 +98,8 @@ final class ClassKeys {
 							elementHeld = true;
 							ClientPlayNetworking.send(new Absorption.Hold(true));
 						}
+					} else if (HunterWaysClient.takes(minecraft.player, 0)) {
+						// a Hunter's key: a tap reads the ground, held it is the senses (told apart as it's let go)
 					} else if (!minecraft.player.isShiftKeyDown() && Classes.is(minecraft.player, Classes.PlayerClass.DRUID) && !com.jaymoskingdoms.Druids.shaped(minecraft.player)) {
 						// a Druid's tap takes the shape (sent as it's let go); held, the wheel of shapes opens
 						druidHeld = 0;
