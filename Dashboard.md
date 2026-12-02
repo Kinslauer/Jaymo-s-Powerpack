@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-02 02:41). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-02 02:45). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -31,7 +31,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-5 waiting for a bot, 3 being built, 0 in review: see [[Kanban]].
+5 waiting for a bot, 2 being built, 1 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
@@ -39,6 +39,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 
 - [ ] #2570 Boss stages and the Storm Titan (ported from Celestial Ascent) (Kingdoms, 2026-12-02)
 - [ ] #2568 Villagers' purses at the hip (Powers, Kingdoms, 2026-12-02)
+- [ ] #2567 Fire fills rooms with smoke, burning bodies burn (Powers, Kingdoms, 2026-12-02)
 - [ ] #2566 the storm's spells, the shock and lightning wands (ported from Stormcaller) (Kingdoms, 2026-12-02)
 - [ ] #2564 RPG classes, patch 1 - a tip card for a Hunter's signs (Powers, Kingdoms, 2026-12-02)
 - [ ] #2563 future cars put back together (Powers, 2026-12-02)
@@ -96,12 +97,11 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2505 NPCs holster their weapons while calm and draw them when roused (Powers, Kingdoms, 2026-12-01)
 - [ ] #2504 Ki Blasts burst on impact, Super ones tear the ground (Powers, 2026-12-01)
 - [ ] #2503 Darktide's shadow army: orders, ranks, names, gear, guards, waves (Powers, 2026-12-01)
-- [ ] #2502 Black Panther r5 - twin batons and their moves (Powers, 2026-12-01)
-- …and 909 older ones.
+- …and 910 older ones.
 
 ## Health
 
-4 problems in the notes: [[Health]].
+3 problems in the notes: [[Health]].
 
 ## Last week
 
