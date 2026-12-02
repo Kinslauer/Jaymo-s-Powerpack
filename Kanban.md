@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-02 01:33). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-02 01:37). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -19,12 +19,12 @@ kanban-plugin: board
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
 - [ ] [[Inbox/rpg-classes-1|rpg-classes-1]] · ☁️ Cloud · claimed
-- [ ] [[Inbox/rpg-classes-3|rpg-classes-3]] · ☁️ Cloud · claimed
 
 
 ## In review
 
 - [ ] [[Inbox/hair-salon-2|hair-salon-2]] · ☁️ Cloud · #2559 · in-review
+- [ ] [[Inbox/rpg-classes-3|rpg-classes-3]] · ☁️ Cloud · #2562 · in-review
 
 
 ## Needs Andy
