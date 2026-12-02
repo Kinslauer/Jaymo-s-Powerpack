@@ -52,7 +52,8 @@ abstract class MinecraftUseMixin {
 	@Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true)
 	private void jaymoskitchen$dropCarried(CallbackInfo ci) {
 		// (0.5.1) lying limp, nothing can be used
-		if (com.jaymoskitchen.client.ragdoll.LimpController.active()) {
+		if (com.jaymoskitchen.client.ragdoll.LimpController.active() || com.jaymoskitchen.client.ragdoll.RisePose.holdsLocal()) {
+			// (and not while getting back up)
 			ci.cancel();
 			return;
 		}

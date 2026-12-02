@@ -106,10 +106,16 @@ public final class LivingRagdolls {
 					entry.lastPose = player.level().getGameTime();
 				}
 			} else {
+				boolean was = isLimp(player);
+				RagdollBody lying = was && player.isAlive() ? lastBody(player) : null;
 				player.removeAttached(LIMP);
 				// a player who died limp keeps their body for the corpse
 				if (player.isAlive()) {
 					ENTRIES.remove(player.getUUID());
+				}
+				if (lying != null && !vetoed(player)) {
+					// up off the ground with weight, as a mob does (GetUp), from how the body lay
+					GetUp.start(player, MobRagdolls.faceUp(lying), lying.yaw());
 				}
 			}
 		});

@@ -1083,16 +1083,21 @@ public final class Downed {
 	 * (0.15.82) A player gets up battered ({@link Battered}).
 	 */
 	public static void getUp(ServerLevel level, LivingEntity entity) {
-		getUp(level, entity, true);
+		getUp(level, entity, true, true);
 	}
 
 	/** (0.15.83) Undone rather than got over (Chrono's Rewind back to before the fall): up, and not battered by it. */
 	public static void undo(ServerLevel level, LivingEntity entity) {
-		getUp(level, entity, false);
+		getUp(level, entity, false, false);
 	}
 
-	/** {@code battered}: (0.15.82) false for a knock-out from standing, which was no downing. */
-	private static void getUp(ServerLevel level, LivingEntity entity, boolean battered) {
+	/**
+	 * {@code battered}: (0.15.82) false for a knock-out from standing, which was no downing. {@code heave}: they get up off
+	 * the ground with weight (Kitchen's GetUp: Andy, 2026-12-02, "these enemies have real weight to their animation"),
+	 * rather than stood straight up: not for a rewind, creative, or a player who has just pushed themselves up (that rise
+	 * was drawn already).
+	 */
+	private static void getUp(ServerLevel level, LivingEntity entity, boolean battered, boolean heave) {
 		if (!isDowned(entity)) {
 			return;
 		}
@@ -1117,9 +1122,14 @@ public final class Downed {
 			// (out of the arms that held them)
 			Carry.slip(carrier);
 		}
+		// how they lie, asked before it's forgotten; not sat against a wall (they stand up off it as before)
+		float[] lies = heave && !DownedLie.satAgainst(entity) && !entity.isInWater() ? DownedLie.lies(entity) : null;
 		forget(entity);
 		entity.stopRiding();
 		entity.setHealth(Math.max(entity.getHealth(), Math.max(1.0F, entity.getMaxHealth() * RECOVER_HEALTH)));
+		if (lies != null) {
+			com.jaymospowers.power.web.KitchenCompat.rise(entity, lies[0] > 0.0F, lies[1]);
+		}
 		Wounds.reconcile(entity);
 		level.playSound(null, entity.getX(), entity.getY(), entity.getZ(), SoundEvents.ARMOR_EQUIP_GENERIC.value(), SoundSource.NEUTRAL, 0.8F, 0.9F);
 		if (entity instanceof ServerPlayer player) {
@@ -1290,7 +1300,7 @@ public final class Downed {
 		} else {
 			// (a knock-out from standing is no rest cure: they get up as hurt as they went down)
 			float health = entity.getHealth();
-			getUp(level, entity, false);
+			getUp(level, entity, false, true);
 			entity.setHealth(health);
 		}
 		return true;
@@ -1518,7 +1528,7 @@ public final class Downed {
 		Bleeding.tended(player);
 		if (player.isCreative() || player.isSpectator()) {
 			// (0.18.73) straight up, not battered, and no Will holds them down (creative heals the rest, Wounds#creativeHeal)
-			getUp(level, player, false);
+			getUp(level, player, false, false);
 			return;
 		}
 		if (player.entityTags().contains(REVIVE_TAG)) {
@@ -1733,7 +1743,8 @@ public final class Downed {
 		float rested = DownedStruggle.resting(player) || TIME_MENDED.contains(player.getUUID()) ? Wounds.restedHealth(player) : 0.0F;
 		// (asked before the getting up: a cane picked up after doesn't change what they did)
 		String risen = feet(player, "message.jaymospowers.downed.risen");
-		getUp(level, player);
+		// (their own push up was the rise: drawn already, CrawlPose)
+		getUp(level, player, true, false);
 		if (!isDowned(player)) {
 			// (on their own legs, not a friend's arm: less in them than a revive leaves)
 			player.setHealth(Math.max(rested, Math.min(player.getHealth(), Math.max(1.0F, player.getMaxHealth() * RISE_HEALTH))));

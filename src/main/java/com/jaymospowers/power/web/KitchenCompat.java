@@ -804,6 +804,38 @@ public final class KitchenCompat {
 		}
 	}
 
+	private static java.lang.reflect.@Nullable Method riseStart;
+	private static boolean riseLooked;
+
+	/**
+	 * Kitchen's weighty getting up (GetUp): {@code body}, lying {@code faceUp} (or face down) with its head pointing
+	 * {@code headYaw}, rolls over if it must, pushes up, gets a knee under it and heaves up onto its feet, held still while
+	 * it does. Reached by reflection, as this build may compile against a Kitchen without it; false if Kitchen isn't here,
+	 * is older, or the body can't (dead, riding, in water): then it's simply up.
+	 */
+	public static boolean rise(net.minecraft.world.entity.LivingEntity body, boolean faceUp, float headYaw) {
+		if (!LOADED) {
+			return false;
+		}
+		if (!riseLooked) {
+			riseLooked = true;
+			try {
+				riseStart = Class.forName("com.jaymoskitchen.ragdoll.GetUp")
+					.getMethod("start", net.minecraft.world.entity.LivingEntity.class, boolean.class, float.class);
+			} catch (ReflectiveOperationException | LinkageError e) {
+				riseStart = null;
+			}
+		}
+		if (riseStart == null) {
+			return false;
+		}
+		try {
+			return (Boolean) riseStart.invoke(null, body, faceUp, headYaw);
+		} catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+			return false;
+		}
+	}
+
 	private static java.lang.reflect.@Nullable Method mobThrown, mobLimp;
 	private static boolean mobLooked;
 

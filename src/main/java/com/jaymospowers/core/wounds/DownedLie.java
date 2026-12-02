@@ -178,7 +178,35 @@ public final class DownedLie {
 		if (tripped) {
 			// a bolas round its shins: it went down on its face
 			faceUp = false;
-		} else if (BodyPlan.of(entity) == BodyPlan.HUMANOID) {
+		} else {
+			float[] lies = lies(entity);
+			faceUp = lies[0] > 0.0F;
+			yaw = lies[1];
+		}
+		clearBody(entity);
+		entity.addTag(LYING_TAG + (faceUp ? "u." : "d.") + Math.round(net.minecraft.util.Mth.wrapDegrees(yaw)));
+		double[] wall = !tripped && !Downed.crawls(entity) ? wall(entity) : null;
+		if (wall != null) {
+			// sat against a wall: the body stays sat there (a Kitchen without walls to sit against lies it down as above)
+			entity.addTag(PROPPED_TAG + net.minecraft.core.Direction.getApproximateNearest(wall[0], 0.0, wall[1]).get2DDataValue());
+		}
+	}
+
+	/**
+	 * How a downed body lies, for whatever comes after it (its corpse, its getting up): {@code {1 face up or 0 face down,
+	 * the way its head points (a yaw)}}. A person on its back has its head behind where it stood, face down (crawling, or
+	 * fallen forward) ahead, curled up out to the side it rolled to, rolled over since from the body menu the other way up
+	 * (curled, onto its back); a machine built like one goes over backward. A player as their crawl has them
+	 * ({@link Crawl#supine}). Anything else lies along the way it faced.
+	 */
+	public static float[] lies(LivingEntity entity) {
+		float yaw = entity.yBodyRot;
+		if (entity instanceof Player player) {
+			boolean up = com.jaymospowers.core.Crawl.supine(player);
+			return new float[] {up ? 1.0F : 0.0F, yaw + (up ? 180.0F : 0.0F)};
+		}
+		boolean faceUp = true;
+		if (BodyPlan.of(entity) == BodyPlan.HUMANOID) {
 			int id = entity.getId();
 			if (Malfunction.is(entity)) {
 				// on its back, or sat slumped (it goes over backward)
@@ -202,13 +230,7 @@ public final class DownedLie {
 				}
 			}
 		}
-		clearBody(entity);
-		entity.addTag(LYING_TAG + (faceUp ? "u." : "d.") + Math.round(net.minecraft.util.Mth.wrapDegrees(yaw)));
-		double[] wall = !tripped && !Downed.crawls(entity) ? wall(entity) : null;
-		if (wall != null) {
-			// sat against a wall: the body stays sat there (a Kitchen without walls to sit against lies it down as above)
-			entity.addTag(PROPPED_TAG + net.minecraft.core.Direction.getApproximateNearest(wall[0], 0.0, wall[1]).get2DDataValue());
-		}
+		return new float[] {faceUp ? 1.0F : 0.0F, yaw};
 	}
 
 	/**

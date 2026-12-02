@@ -233,6 +233,15 @@ public final class Tripped {
 						12, 0.5, 0.05, 0.5, 0.1);
 				}
 			}
+			if (age == trip.ticks() && !Downed.isDowned(entity) && !Carry.isCarried(entity)
+				&& com.jaymospowers.power.web.KitchenCompat.rise(entity, trip.back(), entity.yBodyRot + (trip.back() ? 180.0F : 0.0F))) {
+				// (Andy, 2026-12-02: "these enemies have real weight to their animation") up off the ground the heavy way,
+				// Kitchen's GetUp, in place of the quick push up: rolled over off the back first, held still while it rises
+				it.remove();
+				entity.removeAttached(TRIP);
+				hobble(entity, false);
+				continue;
+			}
 			if (Downed.isDowned(entity) || Carry.isCarried(entity) || level.getGameTime() >= trip.over()) {
 				// up again (the limp stays with the leg), or something else has it now
 				it.remove();

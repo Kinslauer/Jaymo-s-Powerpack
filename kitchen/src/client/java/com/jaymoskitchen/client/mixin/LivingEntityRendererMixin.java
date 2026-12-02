@@ -36,6 +36,8 @@ abstract class LivingEntityRendererMixin {
 		if (!(entity instanceof net.minecraft.world.entity.player.Player)) {
 			com.jaymoskitchen.client.ragdoll.LimpMobs.extract(entity, state, partialTicks);
 		}
+		// getting back up off the ground, with weight (GetUp): players too
+		com.jaymoskitchen.client.ragdoll.RisePose.extract(entity, state, partialTicks);
 	}
 
 	@Inject(method = "setupRotations", at = @At("TAIL"))
@@ -43,6 +45,7 @@ abstract class LivingEntityRendererMixin {
 		CrawlPose.rotate(state, poseStack, entityScale);
 		com.jaymoskitchen.client.corpse.SnowMeltPose.squash(state, poseStack);
 		com.jaymoskitchen.client.corpse.ReanimatePose.rotate(state, poseStack);
+		com.jaymoskitchen.client.ragdoll.RisePose.rotate(state.getData(com.jaymoskitchen.client.ragdoll.RisePose.KEY), poseStack, bodyRot);
 	}
 
 	@ModifyVariable(method = "getRenderType", at = @At("STORE"), ordinal = 0)

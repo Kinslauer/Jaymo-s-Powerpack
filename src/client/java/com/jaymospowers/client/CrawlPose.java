@@ -1100,7 +1100,9 @@ public final class CrawlPose {
 	 * Andy (2026-11-12): "can we also revisit the getup animation with gecko lib?" The rise is keyframed in
 	 * {@code geckolib/animations/entity/player_getup.animation.json} (the {@code getup} animation; {@link KeyframeClip}):
 	 * its {@code root} bone's x is how far the body is turned up off the ground (90 stands), and the head, arms and legs
-	 * are posed from their bones. Without the file the hand-written curves below are used.
+	 * are posed from their bones. Without the file the hand-written curves below are used. Andy (2026-12-02): "these enemies
+	 * have real weight to their animation": the clip was rekeyed to push up, sag under its own weight and heave again, drag
+	 * the knees under, come up onto one knee and hang its head, lean over the knee and heave up, rocking back past upright.
 	 */
 	static final @Nullable KeyframeClip GETUP = KeyframeClip.load("jaymospowers", "player_getup", "getup");
 
