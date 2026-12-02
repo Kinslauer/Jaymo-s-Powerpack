@@ -19800,3 +19800,9 @@ Factions now belong to a people — Human, Nonhuman, Bandit, Pirate, Greenskin, 
 - Cut hair is drawn on each client from whatever hair texture the resource packs give (so packs that repaint MCA's hair are cut the same way); no MCA art is copied. Looks set in MCA's own creator are taken as they are.
 - Classes: `HairGrowth`, `HairCuts`, `HairSalon`, `McaHair`, `client.hair.HairCutTextures`, `client.hair.HairClient`, `client.hair.SalonScreen`, `client.hair.HairScreen`; mixins `McaEditorHairMixin`, `McaCombMixin`, `McaHairCutMixin`.
 - Built (compiles, full build passes, mixin targets checked against MCA 7.8's jar); not played.
+
+## 0.15.41 (2026-12-02): Rustling Leaves follows our wind and seasons (#2556)
+
+- **Wind**: Rustling Leaves' leaves blow the way our wind does (the one that fills sails and drifts smoke) and as hard, in the overworld; its own gusts, squalls and whirlwinds stay. Its "follow world wind" setting still turns this off. (`client/compat/RustlingLeaves`, `RustlingLeavesMixin` on its `LeafManager.windSource`)
+- **Seasons**: Kitchen's year runs its leaf fall in lands with seasons: trees shed from early autumn, most in mid and late autumn, the last brown leaves early in winter; cherry blossom in spring; litter rots away over late autumn and winter. Elsewhere leaves fall at the set rate all year. (`LeafManager.updateSeason` hook; `KitchenCompat.dayOfYear`/`temperate` now public)
+- Reflection only: nothing breaks without the mod. Compile-checked; not played.
