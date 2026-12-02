@@ -20500,3 +20500,18 @@ Andy's smoke picks, wave 3 (the Physics Mod fire look, remade in our own code; t
 - Tale files may name `signs`, `overheard` lines, the `heard` condition and `"supper": false` on an ending (tools/tale_check.py knows them).
 - Classes: PrivateWords, Witnesses, Audiences, Shadowers, Suppers, TaleClocks, TaleRumours, Glimpses; client PrivateWordsClient, GlimpseClient, PlaceIntroClient, AskHails (TalkScreen opens only on a right click; HailsClient shows the answers; SpeechBubbles draws the bubbles).
 - Built; not played.
+
+## 0.15.84 (2026-12-02): quest beats, wave 2a - how quests start: worries, fetching children, nailed notices, table rumours, found books, runners, seals, night-fire asks, written starts (#2600)
+
+- **Givers show their trouble first**: someone with a tale for you frets where you can see it (pacing a few steps and back, wringing their hands head down, staring off down the road) and only comes over once you've watched a while. Some show it in their day: a shepherd goes round the flock at dusk, then round again; the bride's father keeps to his bed by day and gets up once you've seen him there; others stand at the edge of town looking down the road.
+- **Children fetch you**: a parent with a word for you may send their child, who runs up, says who wants you, and leads you back.
+- **Personal walk-ups go aside**: an accusation, a hungry plea, a gift or gossip about your enemies no longer happens in front of a crowd; they ask you to step aside first.
+- **Notices are nailed up**: three hammer blows, then the poster looks round. Take a tale notice from a board and its poster finds you later for a private word.
+- **Rumours at the table**: a told rumour may get someone else chiming in, or a hush; now and then the hush is because someone at the table is the one it's about, and they get up and leave. Ask again sober on another day and the teller denies ever saying it. Rumours told at night or while you're drunk are remembered as such.
+- **Found books**: a creature a tale writes its book on (the drowned, a witch, a risen villager) carries it in its off hand and always drops it. Where a ruin's chest gives one up, a skull lies beside the chest (or at the foot of a nearby tree) and the book's last line is scratched on a board on the wall above. Close a book on its last page once it's started its tale and the view swings toward where it points for a moment, as if remembered.
+- **Runners** arrive winded with a letter, then wait for your answer: yes, no, or a reply you write (a written book or paper is used up). Letters carry their sender's seal and hand in their lore.
+- **Companions ask at a night fire**: a close companion with their own trouble waits for a night you're both by a lit campfire, then gets up and sits a little way off facing the dark, glancing back. Go over and they ask; leave them till morning or walk off and they let it lie for another night, or for good.
+- **Written starts wake you**: the eyes open from lying down, look round the room, then rise to standing (moving cuts it short). The tale's start can leave a note from whoever carried you in (the ford hut and the last lantern have one).
+- Tale files may name `worry` (count, bed, road), a letter's `seal` and `hand`, and `start.carried` (tools/tale_check.py knows them).
+- Classes: TaleWorries, TaleBooks, FireAsks; client TaleBookShot, WakeShot. Changed: PrivateWords, Approaches, Bounties, TownNotices, TaleRumours, Tales, TaleCast, WrittenStarts.
+- Built; not played.
