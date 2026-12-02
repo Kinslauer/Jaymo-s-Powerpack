@@ -10987,3 +10987,18 @@ Andy's smoke picks, wave 1 (the moves):
 - **Thrown weapons stick** (`armory/Lodged`, `ThrownWeapon`): any thrown weapon that bites (axes, and daggers, knives, kunai, hatchets, cleavers, tomahawks, throwing axes and stars, shuriken, sickles, claw hammers by name) stays in anyone it leaves alive, players too (not creative), where it struck (new synced `Lodged.SPOTS`: face, back of the head, chest, back). Pulled out with an empty hand as before. Drawn on humanoids at that spot (`LodgedLayer`), and now on every other body too, standing out of the top of its back.
 - **Blunt throws bonk**: a thrown blunt weapon staggers whoever it strikes and dazes them 1.5 s (`Tempo.daze`).
 - Built; not played. Not checked in game: the reel's look, the stuck-weapon spots on the head and chest and on non-humanoid bodies, how flight steering copes with Kingdoms' own movers.
+
+## 0.30.7 (2026-12-02): spears at polearm length, couched in first person (#2580)
+
+- **Length**: every spear (the game's wooden to netherite spears, the primitive, leaf and Huntsman's spears, and
+  WeaponMod's spears) is now as long in the hand as the glaive and the other polearms. The game's spears keep their
+  held-out pose; ours stand at the side like the other polearms. The primitive spear has a long in-hand sprite of its
+  own (a fire-hardened stick) so it isn't a fat 16-pixel stick blown up.
+- **First person**: a spear is held couched, levelled under the arm with the point out ahead at what you look at, the
+  pose the game gives a spear charge. A blow is a jab straight ahead along the shaft instead of the sideways hand swing.
+  A spear charge (right click held, the game's spears) starts already couched instead of standing up first.
+  First-person Model shows the first-person hands while a spear is out (on its body's arm the spear stood at the side).
+- client/combat/SpearCouch (which items, the couch, the charge start), client/mixin/SpearCouchFirstPersonMixin,
+  bits/mixin/FirstPersonModelMountedHandsMixin; models: minecraft spear_in_hand, armory primitive/leaf/huntsmans spear,
+  held_3d weaponmod spear.*.
+- Built; not played. The angles are the game's own charge pose, worked out from its code, not checked in game.
