@@ -1460,6 +1460,8 @@ public final class Stables {
 				player.sendSystemMessage(Component.translatable(Rulers.her("quest.jaymoskingdoms.race.won", Factions.get(level.getServer(), q.giver().faction())), q.objective().place(), raceLeft(level, q))
 					.withStyle(ChatFormatting.GOLD));
 				level.playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1.0F, 1.2F);
+				// (your time cut on a tally stick at the finish, and how the rival did: ErrandsAfield)
+				ErrandsAfield.raceWon(level, player, q);
 			}
 		}
 	}

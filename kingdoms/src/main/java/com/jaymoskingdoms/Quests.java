@@ -456,6 +456,11 @@ public final class Quests {
 				giver.setAttached(OFFER, new Offer(day(level) + 1, false, Optional.empty()));
 			}
 			Quest q = offered(level, giver, f, rep);
+			if (q != null && q.kind() == Quest.REGICIDE) {
+				// (a king doesn't give a death in open court: his spymaster finds you for a word tonight, ErrandsAfield)
+				ErrandsAfield.decree(level, player, giver, q);
+				q = null;
+			}
 			if (q != null && Tales.ofTale(q)) {
 				// (a tale is told, not laid out: the giver starts in on it, if it's one for this player)
 				if (Tales.begin(level, player, giver, f, q)) {
@@ -543,6 +548,24 @@ public final class Quests {
 	}
 
 	private static void accept(ServerLevel level, ServerPlayer player, LivingEntity giver, Faction f, String id) {
+		accept(level, player, giver, f, id, false);
+	}
+
+	/** {@code giver}'s quest on offer today, or null. */
+	static @Nullable Quest offeredNow(LivingEntity giver) {
+		Offer offer = giver.getAttached(OFFER);
+		return offer != null && offer.has() ? offer.quest().orElse(null) : null;
+	}
+
+	/** {@code player} takes {@code giver}'s quest {@code id} away from them, given by another's mouth (a regicide's decree, by night). */
+	static void acceptQuietly(ServerLevel level, ServerPlayer player, LivingEntity giver, String id) {
+		Faction f = settlement(level, giver);
+		if (f != null) {
+			accept(level, player, giver, f, id, true);
+		}
+	}
+
+	private static void accept(ServerLevel level, ServerPlayer player, LivingEntity giver, Faction f, String id, boolean quietly) {
 		Offer offer = giver.getAttachedOrElse(OFFER, new Offer(-1L, false, Optional.empty()));
 		Quest q = offer.quest().orElse(null);
 		if (!offer.has() || q == null || !q.id().equals(id)) {
@@ -570,14 +593,18 @@ public final class Quests {
 			// (a dig: the giver lends a brush)
 			give(player, new ItemStack(Items.BRUSH));
 		}
-		Speech.tell(level, giver, player, Component.translatable(q.royal() ? "quest.jaymoskingdoms.said.accept.king" : "quest.jaymoskingdoms.said.accept"),
-			Speech.GOLD);
+		if (!quietly) {
+			Speech.tell(level, giver, player, Component.translatable(q.royal() ? "quest.jaymoskingdoms.said.accept.king" : "quest.jaymoskingdoms.said.accept"),
+				Speech.GOLD);
+		}
 		player.sendSystemMessage(Component.translatable("quest.jaymoskingdoms.accepted", title(q)).withStyle(ChatFormatting.YELLOW));
 		level.playSound(null, player.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1.0F, 1.0F);
 		// a band that saw it may be waiting where you're headed (docs/Pawn-Plan.md row B3)
 		Wayfinding.questTaken(level, player, q);
 		// (what happens round taking it: the court looks on, the damage shown, the enemy pointed out: ErrandScenes)
-		ErrandScenes.accepted(level, player, giver, q);
+		if (!quietly) {
+			ErrandScenes.accepted(level, player, giver, q);
+		}
 		sync(player, true);
 	}
 
@@ -730,6 +757,10 @@ public final class Quests {
 			Recollections.remember(giver, player, Recollections.Kind.QUEST_FAILED, title(q));
 		}
 		player.sendSystemMessage(Component.translatable("quest.jaymoskingdoms.abandoned.reputation", cost, f.name()).withStyle(ChatFormatting.RED));
+		if (q.kind() == Quest.WARBAND) {
+			// (a grave by the warlord's seat, for the ones who marched)
+			ErrandsAfield.warGrave(Factions.level(player.level().getServer()), player, q);
+		}
 	}
 
 	/**
@@ -1112,6 +1143,10 @@ public final class Quests {
 					Factions.update(server, realm, f -> f.withMember(p.getUUID(), null));
 				}
 				put(p, done);
+				if (p.level() == level) {
+					// (the bells, the hue and cry, the gates slammed shut: ErrandsAfield)
+					ErrandsAfield.hueAndCry(level, p, king, realm);
+				}
 				sync(p, true);
 			}
 		}
@@ -1204,7 +1239,7 @@ public final class Quests {
 	}
 
 	/** The camp {@code entity} is chief or warlord of, or -1. */
-	private static int campOf(Entity entity) {
+	static int campOf(Entity entity) {
 		if (entity instanceof Folk folk && (folk.role() == Folk.CHIEF || folk.role() == Orcs.WARCHIEF || Pirates.isCoveCaptain(folk))) {
 			return folk.factionId();
 		}
@@ -1372,7 +1407,8 @@ public final class Quests {
 		}
 		if (q.kind() == Quest.HUNT) {
 			boolean gone = o.spawned() && o.other().map(id -> level.getEntity(id) == null).orElse(true);
-			if ((!o.spawned() || gone) && d2 < Blessings.huntRange(player, Sightings.HUNT_RANGE) * Blessings.huntRange(player, Sightings.HUNT_RANGE)) {
+			if ((!o.spawned() || gone) && d2 < Blessings.huntRange(player, Sightings.HUNT_RANGE) * Blessings.huntRange(player, Sightings.HUNT_RANGE)
+				&& ErrandsAfield.signsGiven(level, player, q, at)) {
 				List<Mob> came = Encounters.send(level, player, type, 1, Sightings.QUEST_HUNT_TICKS);
 				if (!came.isEmpty()) {
 					put(player, q.withSpawned(Optional.of(came.getFirst().getUUID())));
@@ -1383,7 +1419,7 @@ public final class Quests {
 			return;
 		}
 		if (!o.spawned()) {
-			if (level.isDarkOutside() && d2 < Sightings.SURVIVE_RANGE * Sightings.SURVIVE_RANGE) {
+			if (level.isDarkOutside() && d2 < Sightings.SURVIVE_RANGE * Sightings.SURVIVE_RANGE && ErrandsAfield.signsGiven(level, player, q, at)) {
 				// till dawn
 				long time = level.getOverworldClockTime() % 24000L;
 				int dawn = (int) Math.max(1200L, (time < 23000L ? 23000L : 47000L) - time);

@@ -221,8 +221,15 @@ final class ErrandScenes {
 
 	/** {@code player} has just taken {@code q} from {@code giver}. */
 	static void accepted(ServerLevel level, ServerPlayer player, LivingEntity giver, Quest q) {
-		if (q.royal() && q.kind() != Quest.REGICIDE) {
+		if (q.kind() == Quest.RACE) {
+			// (a crowd at the start, the flag, a rival rider: ErrandsAfield)
+			ErrandsAfield.raceStart(level, player, giver, q);
+		} else if (q.royal() && q.kind() != Quest.REGICIDE) {
 			court(level, player, giver, q);
+		} else if (q.kind() == Quest.HUNT || q.kind() == Quest.SURVIVE) {
+			ErrandsAfield.witness(level, player, giver, q);
+		} else if (q.kind() == Quest.RESCUE) {
+			ErrandsAfield.emptyCot(level, player, giver);
 		} else if (q.kind() == Quest.SLAY && giver instanceof Mob mob) {
 			showDamage(level, player, mob);
 		} else if (q.kind() == Quest.GRUDGE) {
@@ -243,7 +250,7 @@ final class ErrandScenes {
 
 	/** {@code q} handed in to {@code giver} (paid already): what they do with it. */
 	static void handedIn(ServerLevel level, ServerPlayer player, LivingEntity giver, Quest q) {
-		if (q.royal() && (q.kind() == Quest.CHAMPION || q.kind() == Quest.CHIEF)) {
+		if (q.kind() == Quest.WARBAND || q.royal() && (q.kind() == Quest.CHAMPION || q.kind() == Quest.CHIEF)) {
 			cheer(level, player, giver, q);
 		}
 		if (!(giver instanceof Mob mob)) {
@@ -811,7 +818,14 @@ final class ErrandScenes {
 			if (!king.isAlive() || player.isRemoved()) {
 				return;
 			}
-			if (!DeedTitles.has(player, DeedTitles.Deed.CHAMPION)) {
+			if (q.kind() == Quest.WARBAND) {
+				// (back from the sack: a feast at the warlord's side)
+				Speech.tell(level, king, player, Component.translatable("errand.jaymoskingdoms.court.feast." + level.getRandom().nextInt(LINES), player.getName()), Speech.GOLD);
+				player.addEffect(new MobEffectInstance(MobEffects.SATURATION, 20 * 6, 0));
+				give(player, new ItemStack(Items.COOKED_BEEF, 4));
+				give(player, new ItemStack(Items.BREAD, 2));
+				level.playSound(null, player.blockPosition(), SoundEvents.GENERIC_DRINK.value(), SoundSource.PLAYERS, 0.7F, 1.0F);
+			} else if (!DeedTitles.has(player, DeedTitles.Deed.CHAMPION)) {
 				Speech.say(level, king, Component.translatable("errand.jaymoskingdoms.court.title", player.getName(), DeedTitles.title(DeedTitles.Deed.CHAMPION)),
 					Speech.GOLD, COURT_RANGE + 6.0);
 				DeedTitles.add(player, DeedTitles.Deed.CHAMPION, 1);
@@ -1195,6 +1209,11 @@ final class ErrandScenes {
 		WALKS.removeIf(w -> w.mob == mob);
 		WALKS.add(new Walk(player, mob, to, until, there));
 		walkTo(mob, to, 0.55F);
+	}
+
+	/** {@code mob} leads {@code player} to {@code to}; once both are there (before {@code until}), {@code there} runs. */
+	static void walkThere(ServerPlayer player, Mob mob, Vec3 to, long until, Runnable there) {
+		walk(player, mob, to, until, w -> there.run());
 	}
 
 	private static void walkTo(Mob mob, Vec3 to, float speed) {

@@ -600,6 +600,8 @@ public final class Captives {
 		LifeAims.freed(player);
 		// (0.7.419) a road deed: a captive's chains broken
 		Deeds.done(player, "captive.freed");
+		// (a carried-off child: carried home on you, ErrandsAfield)
+		ErrandsAfield.pickedUp(level, player, captive);
 	}
 
 	private static void tick(MinecraftServer server) {
@@ -708,7 +710,8 @@ public final class Captives {
 			lose(v, p);
 			return;
 		}
-		if (Doubles.leads(level, v, home, p)) {
+		if (v.getVehicle() == p || Doubles.leads(level, v, home, p)) {
+			// (carried home on their rescuer, or led by the one whose life they stole)
 			return;
 		}
 		if (p.distanceTo(v) > FOLLOW_CLOSE) {
@@ -730,6 +733,8 @@ public final class Captives {
 		}
 		// (0.7.439) a haven's child carried off by raiders: home, and the rescue asked for is done
 		BorderClashes.home(level.getServer(), v.getUUID());
+		// (a child carried home: they cling on a while, then run to their mother, ErrandsAfield)
+		ErrandsAfield.homeAgain(level, player, v);
 		Quests.rescued(player, v);
 		TownTroubles.found(level.getServer(), v.getUUID()); // (0.7.530)
 		LOADED.remove(v);
