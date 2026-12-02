@@ -16,13 +16,13 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
+- [ ] [[Inbox/mythos-k1|mythos-k1]] · ☀️ Apollo · #2593 · changes · fixing review notes
 
 
 ## In review
 
 - [ ] [[Inbox/mythos-k7|mythos-k7]] · 🍇 Bacchus · #2594 · in-review
 - [ ] [[Inbox/mythos-p2|mythos-p2]] · ☀️ Apollo · #2598 · in-review
-- [ ] [[Inbox/mythos-k1|mythos-k1]] · ☀️ Apollo · #2593 · in-review
 
 
 ## Needs Andy
