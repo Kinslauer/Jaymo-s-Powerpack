@@ -76,9 +76,13 @@ CLASSES = {
                 *rpg_armour("rogues", "warrior_armor"),
                 *[f"rogues:{t}_double_axe" for t in ("stone", "iron", "golden", "diamond", "netherite", "ruby", "aether", "aeternium")],
                 *[f"rogues:{t}_glaive" for t in ("iron", "golden", "diamond", "netherite", "ruby", "aether", "aeternium")]],
-    # bludgeons, the fist school and the berserker's kit
+    # bludgeons, the fist school, the berserker's kit, the raiding axes (and the three named ones) and the Northman furs
     "brute": ["#jaymoskingdoms:bludgeons", "jaymoskingdoms:school_mask_fist", *rpg_armour("rogues", "berserker_armor"),
-              *rpg_armour("rogues", "netherite_berserker_armor")],
+              *rpg_armour("rogues", "netherite_berserker_armor"),
+              *[f"jaymoskingdoms:{t}_raiding_axe" for t in ("flint", "stone", "iron", "steel")],
+              "jaymoskingdoms:ravenmaw", "jaymoskingdoms:hearthsplitter", "jaymoskingdoms:icewake",
+              *[f"jaymoskingdoms:northman_fur_{p}" for p in ("cap", "coat", "breeches", "boots")],
+              *[f"jaymoskingdoms:northman_bone_{p}" for p in ("helm", "jerkin", "leggings", "boots")]],
     # guns and their shot, crossbows, and the musketeer's Ranger harness (guns load quicker in it)
     "marksman": ["#jaymoskingdoms:guns", "weaponmod:bullet", "weaponmod:cannonball", "minecraft:crossbow", "#minecraft:enchantable/crossbow",
                  "jaymospowers:heavy_crossbow", "jaymospowers:tinker_crossbow",

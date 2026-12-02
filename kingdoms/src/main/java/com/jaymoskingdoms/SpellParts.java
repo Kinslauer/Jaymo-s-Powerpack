@@ -183,8 +183,14 @@ public final class SpellParts {
 		level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.6F, 1.4F);
 	}
 
-	/** The id of a Spell Engine spell is "spoken and handed" like the rest: whether a Spell Engine caster is gagged, silenced or bound. */
+	/**
+	 * The id of a Spell Engine spell is "spoken and handed" like the rest: whether a Spell Engine caster is gagged, silenced or bound.
+	 * A Brute's skills on the bar ({@link BruteSkills}) are martial, not spells: no words, and both hands may hold axes.
+	 */
 	public static boolean engineBlocked(LivingEntity caster, Identifier spell) {
+		if (BruteSkills.ours(spell)) {
+			return false;
+		}
 		return !canSpeak(caster) || !handFree(caster, null);
 	}
 }

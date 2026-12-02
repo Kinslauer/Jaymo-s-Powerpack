@@ -43,6 +43,18 @@ import net.minecraft.world.item.ItemStack;
  * <li><b>Rampage</b> (top): the class key while raging spends the Rage: every blow cleaves for 8 s, then you're spent, slow and
  * weak for a while.</li>
  * </ul>
+ * The berserker's perks (RPG classes patch 3; Andy, 2026-12-02: "I intended for brute to be a berserker type, dual wielding axes
+ * too"), down the column's left (col 2):
+ * <ul>
+ * <li><b>Wounds Feed Fury</b> (3): blows land harder the more health is missing; Blood Up quickens it ({@link Berserker}).</li>
+ * <li><b>Blood Price</b> (6), <b>Haul In</b> (15), <b>Reckoning</b> (18), <b>Headsman's Leap</b> (22): skills on the skill bar
+ * ({@link BruteSkills}).</li>
+ * <li><b>Twin Axes</b> (10): an axe in each hand while raging, every other blow brings a free chop of the off-hand axe
+ * ({@link Berserker}).</li>
+ * <li><b>Wild Rage</b> (13): each blow while raging swings quicker, until the rage ends ({@link Berserker}).</li>
+ * </ul>
+ * The Rage also builds faster in a full set of Northman furs ({@link NorthmanFurs}) and with the Hearthsplitter in hand
+ * ({@link RaidingAxes}).
  */
 public final class Fury {
 	/** Blood Up, a rank: Rage builds this share faster; this share harder at full Rage (a share of it as the gauge fills). */
@@ -63,6 +75,9 @@ public final class Fury {
 
 	public static final String BLOOD_UP = "wb_blood_up", PAIN_FEEDS_KEY = "wb_pain_feeds", RECKLESS_KEY = "wb_reckless", JUGGERNAUT = "wb_juggernaut",
 		SHRUG = "wb_shrug", BLACKOUT = "wb_blackout", BLOODLUST = "wb_bloodlust", RAMPAGE = "wb_rampage";
+	/** The berserker's perks (RPG classes patch 3). */
+	public static final String WOUNDS = "wb_wounds", BLOOD_PRICE = "wb_blood_price", TWIN_AXES = "wb_twin_axes", WILD_RAGE = "wb_wild_rage",
+		HAUL_IN = "wb_haul_in", RECKONING = "wb_reckoning", HEADSMANS_LEAP = "wb_headsmans_leap";
 
 	/** Rampaging Brutes: until when. */
 	private static final Map<UUID, Long> RAMPAGING = new HashMap<>();
@@ -114,7 +129,7 @@ public final class Fury {
 
 	/** Blood Up: how many times as fast {@code brute}'s Rage builds ({@link BruteRage}). */
 	static float fillRate(ServerPlayer brute) {
-		return 1.0F + BLOOD_UP_FILL * ClassTrees.power(brute, BLOOD_UP);
+		return (1.0F + BLOOD_UP_FILL * ClassTrees.power(brute, BLOOD_UP)) * NorthmanFurs.rageFill(brute) * RaidingAxes.rageFill(brute);
 	}
 
 	/** Juggernaut: heavy armour weighs nothing on {@code player} just now ({@link ClassPerks#attributes}). */
@@ -144,6 +159,9 @@ public final class Fury {
 		if (raging && ClassTrees.has(brute, RECKLESS_KEY) > 0 && !shield(brute)) {
 			amount *= 1.0F + RECKLESS;
 		}
+		// the berserker's: Wounds Feed Fury, Wild Rage and Twin Axes, and Blood Price's doubled blow
+		boolean own = !cleaving && !CombatArts.striking() && !Berserker.chopping();
+		amount = BruteSkills.dealt(brute, target, Berserker.dealt(brute, target, amount, raging, own));
 		if (raging && !cleaving && !CombatArts.striking() && RAMPAGING.getOrDefault(brute.getUUID(), 0L) >= level.getGameTime()) {
 			// the Rampage: the blow carries to every foe round the one struck
 			cleaving = true;
@@ -200,6 +218,7 @@ public final class Fury {
 					WAS_RAGING.add(player.getUUID());
 				} else {
 					WAS_RAGING.remove(player.getUUID());
+					Berserker.rageEnded(player);
 					Long rampage = RAMPAGING.remove(player.getUUID());
 					if (rampage != null) {
 						// spent after a Rampage: slow and weak for a while
