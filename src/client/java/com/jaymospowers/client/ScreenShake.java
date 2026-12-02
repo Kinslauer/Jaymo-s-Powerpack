@@ -64,6 +64,11 @@ public final class ScreenShake {
 	private ScreenShake() {
 	}
 
+	/** This player's own shake strength (1 = as sent, 0 = off: {@code /shake}); other view kicks follow it too. */
+	public static float intensity() {
+		return intensity;
+	}
+
 	private static final class Active {
 		final float strength;
 		final int ticks;
