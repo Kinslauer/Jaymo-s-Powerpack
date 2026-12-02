@@ -155,6 +155,19 @@ public final class Tripped {
 		return true;
 	}
 
+	/**
+	 * Knocked flat on its back for {@code ticks} (kept to {@link #MIN_TICKS}-{@link #MAX_TICKS}), with no roll to keep its
+	 * feet: a charged bash or push that caught its wind-up ({@code combat.Bash}). Players and anything built like a person.
+	 * False if it can't be swept (not a person, downed, carried, or down already).
+	 */
+	public static boolean knockDown(LivingEntity target, int ticks) {
+		if (!sweepable(target) || !(target.level() instanceof ServerLevel level)) {
+			return false;
+		}
+		down(target, level, ticks, true);
+		return true;
+	}
+
 	/** Whether {@link #sweep} could put {@code target} on its back: alive, built like a person, on its feet. */
 	public static boolean sweepable(LivingEntity target) {
 		return target.isAlive() && !Downed.isDowned(target) && !Carry.isCarried(target) && target.getAttached(TRIP) == null

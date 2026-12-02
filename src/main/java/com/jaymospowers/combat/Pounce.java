@@ -133,6 +133,11 @@ public final class Pounce {
 		return FLIGHTS.containsKey(mob);
 	}
 
+	/** Whether {@code mob} is crouched for a leap's tell just now (its wind-up). */
+	public static boolean winding(Mob mob) {
+		return WINDING.containsKey(mob);
+	}
+
 	/** Whether {@code mob} is down after a parried or dodged leap. */
 	public static boolean sprawled(Mob mob) {
 		return SPRAWLED.containsKey(mob);

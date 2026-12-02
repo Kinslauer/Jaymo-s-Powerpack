@@ -477,6 +477,9 @@ public final class Tales {
 			String[] parts = c.split(":");
 			String ended = s == null || parts.length < 2 ? null : s.done.get(parts[1]);
 			v = ended != null && (parts.length < 3 || ended.equals(parts[2]));
+		} else if (c.equals("zfighter") || c.startsWith("zf:")) {
+			// (a Z Fighter's story, asked of Jaymo's Powers: the power itself, a saga told, a form, a foe's fate...)
+			v = PowersCompat.zfighterHolds(player, c.equals("zfighter") ? c : c.substring(3));
 		} else {
 			// (the hour, the moon, who the player is, days run out: TaleWays; or else what was rolled)
 			Boolean way = TaleWays.holds(player, run, c);
@@ -618,7 +621,19 @@ public final class Tales {
 				Vec3 on = other == null ? null : Roads.ahead(level, Vec3.atCenterOf(from), other.seat(), dist);
 				at = on == null ? null : BlockPos.containing(on);
 			}
+			// (where one of the sky's sleepers lies, and the settlement nearest it)
+			case "monolith" -> at = com.jaymoskingdoms.remnants.Monoliths.nearestFoot(level, from);
+			case "monolith_town" -> {
+				BlockPos foot = com.jaymoskingdoms.remnants.Monoliths.nearestFoot(level, from);
+				Faction by = foot == null ? null : nearest(server, foot, null, false);
+				at = by == null ? null : by.seat();
+			}
 			default -> {
+				String where = Tale.string(p, "at", "");
+				if (where.startsWith("zf:")) {
+					// (a Z Fighter's place, which Jaymo's Powers keeps: a shrine, the Tower, the Lookout)
+					at = PowersCompat.zfighterPlace(level, where.substring(3), from);
+				}
 			}
 		}
 		if (at == null) {
@@ -749,6 +764,11 @@ public final class Tales {
 			}
 			for (Run r : s.runs) {
 				if (r.tale.equals(tale.id)) {
+					return false;
+				}
+				// (a fighter is on one master's saga at a time)
+				Tale running = Tale.get(r.tale);
+				if (tale.by().equals("master") && running != null && running.by().equals("master")) {
 					return false;
 				}
 			}
@@ -1455,7 +1475,8 @@ public final class Tales {
 		String kind = Tale.string(step, "do", "");
 		boolean hidden = Tale.flag(step, "hidden");
 		String who = Tale.pickString(step, "who", facts(player, run), "");
-		boolean hearing = kind.equals("talk") && who.equals("giver") && (tale.by().equals("giver") || tale.by().equals("companion"));
+		boolean hearing = kind.equals("talk") && who.equals("giver") && (tale.by().equals("giver") || tale.by().equals("companion")
+			|| tale.by().equals("master"));
 		if (!run.taken && !hidden && !hearing) {
 			take(level, player, run, tale);
 		}
@@ -1622,6 +1643,11 @@ public final class Tales {
 			otherName += "|" + (kind.equals("rescue") ? Tale.pickString(step, "kin", facts, "neighbour") : Tale.pickString(step, "crime", facts, "theft"));
 		}
 		int count = Tale.pickNumber(step, kind.equals("defend") ? "waves" : "count", facts, kind.equals("defend") ? 3 : 1);
+		String side = kind.equals("defend") ? Tale.pickString(step, "from", facts, "") : "";
+		if (!side.isEmpty()) {
+			// (a town held against what comes from one side: a sleeper's stone, a camp)
+			QuestJobs.FROM.put(run.quest(), place(level, run, tale, side));
+		}
 		int questKind = switch (kind) {
 			case "slay" -> Quest.SLAY;
 			case "defend" -> Quest.DEFEND;
@@ -2356,6 +2382,95 @@ public final class Tales {
 		close(player, run, "given_up", Component.translatable("tale.jaymoskingdoms.gave_up").getString(), true, QuestPast.GIVEN_UP);
 	}
 
+	// ---- a Z Fighter's sagas (Z Fighter beat sheet Z1, S1) ------------------------------------------------------------------
+
+	/** How often a master with a saga for the player looks for them (ticks), how near, and how long before one tries again. */
+	static final int MASTER_TICKS = 200;
+	static final double MASTER_RANGE = 48.0;
+	static final long MASTER_AGAIN = 20L * 60 * 5;
+	static final String MASTER_TAG = "jaymospowers_master", KEEPER_TAG = "jaymospowers_keeper";
+	/** When a master may next ask each player for a word. */
+	private static final Map<UUID, Long> MASTER_ASKED = new HashMap<>();
+
+	/**
+	 * A tale that starts {@code "by": "master"}: a Z Fighter master (or, {@code "keeper": true}, the Keeper of the Lookout)
+	 * near the player, with that saga to tell them, asks them for a private word, and it's told there.
+	 */
+	private static void masters(ServerLevel level, ServerPlayer player) {
+		long now = level.getGameTime();
+		if (PrivateWords.busy(player.getUUID()) || MASTER_ASKED.getOrDefault(player.getUUID(), Long.MIN_VALUE) > now) {
+			return;
+		}
+		for (Tale tale : Tale.all()) {
+			if (!tale.by().equals("master") || !fits(player, tale)) {
+				continue;
+			}
+			String tag = Tale.flag(tale.start(), "keeper") ? KEEPER_TAG : MASTER_TAG;
+			Mob best = null;
+			double bestD = MASTER_RANGE * MASTER_RANGE;
+			for (Mob mob : level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(MASTER_RANGE),
+				m -> m.isAlive() && m.entityTags().contains(tag) && !Downed.isDowned(m) && !PrivateWords.taken(m))) {
+				double d = mob.distanceToSqr(player);
+				if (d < bestD) {
+					best = mob;
+					bestD = d;
+				}
+			}
+			if (best != null) {
+				Mob master = best;
+				if (PrivateWords.begin(player, master, PrivateWords.Why.ERRAND, p -> {
+					if (fits(p, tale) && p.level() instanceof ServerLevel there) {
+						start(there, p, tale, master, factionAt(there, master.blockPosition()), master.blockPosition(), master);
+					}
+				})) {
+					MASTER_ASKED.put(player.getUUID(), now + MASTER_AGAIN);
+				}
+				return;
+			}
+		}
+	}
+
+	/**
+	 * (Jaymo's Powers, by reflection) {@code player} asked {@code master} about the old story themselves: a saga of his
+	 * that suits them begins now, its first words said. False if he has none for them (Powers then tells it its own way).
+	 */
+	public static boolean startMaster(ServerPlayer player, LivingEntity master) {
+		if (!(player.level() instanceof ServerLevel level)) {
+			return false;
+		}
+		boolean keeper = master.entityTags().contains(KEEPER_TAG);
+		for (Tale tale : Tale.all()) {
+			if (tale.by().equals("master") && Tale.flag(tale.start(), "keeper") == keeper && fits(player, tale)) {
+				start(level, player, tale, master, factionAt(level, master.blockPosition()), master.blockPosition(), master);
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * A {@code "do": "zfighter"} step: Jaymo's Powers plays its part ({@code op}, {@code arg}: a saga begun, a test, a
+	 * lesson, a sleeper's waking...), and when it's over says how it went. That's kept as {@code zf} ({@code zf=spared})
+	 * for the steps after, and the tale goes on.
+	 */
+	private static void zfighter(ServerLevel level, ServerPlayer player, Run run, JsonObject step) {
+		LivingEntity giver = entity(level, run.giverId());
+		Predicate<String> facts = facts(player, run);
+		String op = Tale.pickString(step, "op", facts, "");
+		String arg = Tale.pickString(step, "arg", facts, "");
+		String begun = "zf:" + run.step;
+		if (!run.scratch.containsKey(begun)) {
+			run.scratch.put(begun, "1");
+			PowersCompat.zfighterBegin(player, giver, op, arg);
+		}
+		String out = PowersCompat.zfighterCheck(player, giver, op, arg);
+		if (out != null) {
+			run.scratch.remove(begun);
+			run.vars.put("zf", out);
+			go(player, run, step.get("then"), null);
+		}
+	}
+
 	// ---- the watch ---------------------------------------------------------------------------------------------------------------
 
 	private static void tick(MinecraftServer server) {
@@ -2379,6 +2494,9 @@ public final class Tales {
 				if (s.runs.contains(run)) {
 					watch(level, player, s, run, tick, today);
 				}
+			}
+			if (tick % MASTER_TICKS == 0) {
+				masters(level, player);
 			}
 			visits(level, player, s, today);
 			TaleWays.later(level, player, s, today);
@@ -2435,6 +2553,11 @@ public final class Tales {
 				}
 			}
 			case "wait" -> rest(level, player, run, step, today);
+			case "zfighter" -> {
+				if (now) {
+					zfighter(level, player, run, step);
+				}
+			}
 			default -> {
 			}
 		}

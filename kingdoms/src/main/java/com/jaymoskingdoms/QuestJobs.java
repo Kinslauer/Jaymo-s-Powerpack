@@ -132,6 +132,10 @@ public final class QuestJobs {
 
 	/** Defending: each quest's wave under way (the tick it came), or the tick the last one ended (negative). */
 	private static final Map<String, Integer> WAVES = new HashMap<>();
+	/** A tale's town to hold whose waves come from one side (a sleeper's stone): quest id → where they come from. Not saved. */
+	static final Map<String, BlockPos> FROM = new HashMap<>();
+	/** How far either side of that way a wave's foes may stand (radians). */
+	static final double FROM_SPREAD = 0.6;
 	/** Elites that have spoken, and players already marked by one. */
 	private static final Set<String> SPOKEN = new HashSet<>(), MET = new HashSet<>();
 
@@ -709,7 +713,9 @@ public final class QuestJobs {
 				int n = WAVE_BASE + stars + o.progress();
 				EntityType<?> type = type(o.target());
 				for (int i = 0; i < n; i++) {
-					double a = level.getRandom().nextDouble() * Math.PI * 2.0;
+					BlockPos side = FROM.get(q.id());
+					double a = side == null ? level.getRandom().nextDouble() * Math.PI * 2.0
+						: Math.atan2(side.getZ() - at.getZ(), side.getX() - at.getX()) + (level.getRandom().nextDouble() * 2.0 - 1.0) * FROM_SPREAD;
 					int d = WAVE_NEAR + level.getRandom().nextInt(WAVE_FAR - WAVE_NEAR + 1);
 					Mob mob = foe(level, player, q, type, ground(level, at.offset((int)(Math.cos(a) * d), 0, (int)(Math.sin(a) * d)), 0), stars, false, null);
 					if (mob != null) {

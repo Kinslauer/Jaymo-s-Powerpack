@@ -20684,3 +20684,29 @@ For Jaymo's Powers' Z Fighter beat sheet (Z4, Z8):
 - **Olive oil** fuels a lantern for two days and fills an oil lamp, giving the bottle back.
 - Classes: new `OliveLands`; `Fear`, `Lanterns`, `whaling/OilLampBlock`, `TownFitting`, `oldage/People`, `oldage/OldRuins`, `mixin/VillagerPriceMixin`.
 - Built; not played. Not seen in game: a ruin or town with the jars, trees and groves, the trades.
+
+## 0.15.96 (2026-12-02): fighters' red swings glint only as they come out (#2625)
+
+- **Red swings**: a fighter's red (unparryable) swing no longer glints red as it starts. Its wind-up is charged longer or shorter each time (0.75x to 1.3x the old red wind-up, 14 to 30 ticks, never shorter than a white swing's), and the red star and crosshair cue come only 5 to 8 ticks before the blow (`MobCombat.redTell`, `redLength`). Plain blows (fists, unknown weapons) work the same. White swings, feints, bosses' and captains' scripted moves are unchanged.
+- Built; not played.
+
+## 0.15.97 (2026-12-02): Z Fighter quests wave 2 - masters' tales (#2627)
+
+The three Z Fighter sagas are tales now (`zf_ashes`, `zf_sky`, `zf_crown`), with what they needed from the tale engine:
+- **A master's start** (`"by": "master"`): a Z Fighter master within 48 blocks asks a fighter with ki for a private word
+  when a tale of his suits them (the Keeper for `"keeper": true`), and asking him about the old story in his menu starts
+  it at once. One master's tale at a time.
+- **A `zfighter` step**: a beat played by Jaymo's Powers (the palm, the pillars at sunset, the scar, the band, the
+  ward...) or a wait on the fighter's own saga; its answer is the roll `zf`. Conditions `zfighter` and `zf:<key>` (a saga
+  told, a form, the band carried, how a story foe's fight ended, the Keeper's question's answer).
+- **Places** `monolith` (the nearest sleeper's stone), `monolith_town` (the town nearest it), and Powers' `zf:shrine`,
+  `zf:tower` and `zf:lookout`.
+- **A `defend` step's `from`**: the waves come from that place's side (the three nights by the sleeper come from the
+  stone).
+- Masters' and the Keeper's talk menus answer an open tale step first.
+- Compiled; not played.
+
+## 0.15.98 (2026-12-02): Loading hints for the F shove, bash and kick (#2628)
+
+- Two new loading-screen hints (389, 390): F + click shoves or charges a bash, F + right click kicks, and a yellow glint on a fighter means a kick is coming.
+- Built; not played.

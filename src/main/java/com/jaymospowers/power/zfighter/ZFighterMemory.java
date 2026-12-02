@@ -42,6 +42,34 @@ public final class ZFighterMemory {
 		tag.putInt("beaten." + key, ZFighterTraining.of(player).totalLevels());
 		tag.putString("deed", outcome);
 		tag.putLong("deedDay", player.level().getGameTime() / ZFighterMasters.DAY);
+		// (news for a tale waiting on how it ended: ZFighterTales "fate")
+		tag.putString("fresh." + key, outcome);
+		player.setAttached(MEMORY, tag);
+	}
+
+	/** How a fight with {@code key} ended since {@link #unfresh} was last called (a tale waits on it), or null. */
+	static @Nullable String fresh(ServerPlayer player, String key) {
+		CompoundTag tag = player.getAttached(MEMORY);
+		String fate = tag == null ? "" : tag.getStringOr("fresh." + key, "");
+		return fate.isEmpty() ? null : fate;
+	}
+
+	/** A tale begins to wait on how the next fight with {@code key} ends. */
+	static void unfresh(ServerPlayer player, String key) {
+		CompoundTag tag = of(player);
+		tag.remove("fresh." + key);
+		player.setAttached(MEMORY, tag);
+	}
+
+	/** A word kept about {@code player} (the Keeper's question's answer, a ward on the wrist...), or "". */
+	static String note(ServerPlayer player, String key) {
+		CompoundTag tag = player.getAttached(MEMORY);
+		return tag == null ? "" : tag.getStringOr("note." + key, "");
+	}
+
+	static void note(ServerPlayer player, String key, String value) {
+		CompoundTag tag = of(player);
+		tag.putString("note." + key, value);
 		player.setAttached(MEMORY, tag);
 	}
 

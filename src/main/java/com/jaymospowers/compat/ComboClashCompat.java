@@ -243,8 +243,10 @@ public final class ComboClashCompat {
 	 * Andy (2026-11-29): "hold click should have other functionality across the board" and "the held versions should be
 	 * unblockables (red) and the lunges yellow". The client says when the attack key goes down and up in combat mode
 	 * ({@link Held}); a blow (one of our move sets', or Combo Clash's own) with it still down {@link #HOLD_TICKS} into the swing turns held: its
-	 * wind-up lengthens by {@link #HELD_EXTRA} ticks, a red star warns of it, and as it lands no guard or block stops it and
-	 * it can't be parried, only dodged ({@link #beforeHit}). The set decides what else a held blow does
+	 * wind-up lengthens by {@link #HELD_EXTRA} ticks, and as it lands no guard or block stops it and
+	 * it can't be parried, only dodged ({@link #beforeHit}). Its red star shows only as it comes out ({@link #release}), not as
+	 * the charge starts: Andy (2026-12-02) "the red glint should appear right before the attack comes out ... not at the
+	 * beginning. so the timings can get very unpredictable from skilled players". The set decides what else a held blow does
 	 * ({@code ZFighterCombo#clashHeld}). A blow thrown out of a forward dash (a lunge) shows a yellow star and goes through
 	 * a plain block, though a parry in its window still meets it. Andy (2026-11-29): a held blow throws the foe back
 	 * ({@link #HEAVY_ALONG}), and with Jump held as well ({@code jump}) it's the launcher ({@link #landed}).
@@ -409,9 +411,8 @@ public final class ComboClashCompat {
 				return;
 			}
 			if (!swing.held && down && age >= HOLD_TICKS) {
+				// no star yet: it shows only as the blow comes out (release)
 				swing.held = true;
-				// one red star as it turns heavy, and no more
-				com.jaymospowers.combat.AttackTells.tell(player.level(), player, true, HELD_EXTRA);
 			}
 			if (down) {
 				swing.launch = HELD_JUMP.contains(player.getUUID());
@@ -478,6 +479,10 @@ public final class ComboClashCompat {
 		m1Impact.setInt(state, (int)age + left);
 		m1Ready.setLong(state, at + left + swing.gap);
 		lockUntil.setLong(state, Math.max(lockUntil.getLong(state), at + left));
+		if (swing.held) {
+			// the one red star, just before the blow comes out, held till it lands
+			com.jaymospowers.combat.AttackTells.tell(player.level(), player, true, left);
+		}
 		if (owned != null) {
 			// (the set's still, though it was held longer than a blow is its set's)
 			OWNERS.put(player.getUUID(), new Owned(owned.set(), player.level().getGameTime()));
@@ -699,6 +704,89 @@ public final class ComboClashCompat {
 			}
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			JaymosPowers.LOGGER.warn("Couldn't daze a player in Combo Clash", e);
+		}
+	}
+
+	/**
+	 * Whether {@code player} is winding up a blow of the string just now (server): its blow still to land, or a heavy still
+	 * held ({@code combat.Bash}: a charged bash caught there knocks them down).
+	 */
+	public static boolean windingUp(ServerPlayer player) {
+		Swing swing = SWINGS.get(player.getUUID());
+		if (swing != null && swing.charging) {
+			return true;
+		}
+		if (action == null || peek == null) {
+			return false;
+		}
+		try {
+			Object state = peek.invoke(null, player);
+			if (state == null || action.get(state) != actionM1) {
+				return false;
+			}
+			long at = (long)now.invoke(null, player);
+			return at - actionStart.getLong(state) < m1Impact.getInt(state);
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return false;
+		}
+	}
+
+	/** Whether a blow of {@code player}'s string is under way just now (server), its wind-up or its swing. */
+	public static boolean swinging(ServerPlayer player) {
+		if (action == null || peek == null) {
+			return false;
+		}
+		try {
+			Object state = peek.invoke(null, player);
+			return state != null && action.get(state) == actionM1;
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return false;
+		}
+	}
+
+	/** Whether {@code player} holds Combo Clash's block up just now (server). */
+	public static boolean blocking(ServerPlayer player) {
+		if (blocking == null || peek == null) {
+			return false;
+		}
+		try {
+			Object state = peek.invoke(null, player);
+			return state != null && blocking.getBoolean(state);
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return false;
+		}
+	}
+
+	/** Combo Clash's block, if {@code player} has it up, is knocked down ({@code combat.Bash}'s kick). True if it was up. */
+	public static boolean breakBlock(ServerPlayer player) {
+		if (!blocking(player)) {
+			return false;
+		}
+		Method block = clashBlock;
+		if (block != null) {
+			try {
+				block.invoke(null, player, false);
+			} catch (ReflectiveOperationException | RuntimeException e) {
+				JaymosPowers.LOGGER.warn("Couldn't knock Combo Clash's block down", e);
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * {@code player} is stunned {@code ticks} ({@code combat.Bash}: a shove, bash or kick caught their attack): a swing they
+	 * were winding up is lost, no blow for that long, and Combo Clash's own stun (its flinch; its evasive still breaks it).
+	 */
+	public static void stun(ServerPlayer player, int ticks) {
+		daze(player, ticks);
+		Method stun = clashStun;
+		if (stun == null || !com.jaymospowers.combat.CombatStance.on(player)) {
+			return;
+		}
+		try {
+			stun.invoke(null, player, ticks, null);
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			JaymosPowers.LOGGER.warn("Couldn't stun a player in Combo Clash", e);
 		}
 	}
 

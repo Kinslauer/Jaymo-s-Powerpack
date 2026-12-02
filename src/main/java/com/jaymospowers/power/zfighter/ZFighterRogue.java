@@ -217,13 +217,19 @@ public class ZFighterRogue extends Monster {
 	@Override
 	public void setTarget(@org.jspecify.annotations.Nullable LivingEntity target) {
 		// (Z Fighter beat sheet, Z4) a story foe holding off to talk takes no one on until his words are done
-		super.setTarget(target != null && ZFighterWords.talking(this) ? null : target);
+		// (H3) and one who gave the fight up and walks home with a fighter, or learns again in a master's yard, takes no one on
+		super.setTarget(target != null && (ZFighterWords.talking(this) || this.entityTags().contains(ZFighterCrown.CALM_TAG)) ? null : target);
 	}
 
 	@Override
 	protected void customServerAiStep(ServerLevel level) {
 		super.customServerAiStep(level);
 		boolean tyrant = tyrant();
+		if (this.entityTags().contains(ZFighterCrown.YARD_TAG)) {
+			// (H6) the Hollow King, learning again in his old friend's yard: no bout, no foes, he stays
+			ZFighterCrown.yardTick(this, level);
+			return;
+		}
 		if (!tyrant && !ZFighterTournaments.fighting(this.getUUID()) && !raider() && !ZFighterCaveBand.brute(this)) {
 			// a champion with no bout to fight (left over from a restart): gone; (0.20.36) a raider band's men are not champions
 			// of a bout, so they stay (their bands clear away their own leftovers); nor are the cave fighters while marked

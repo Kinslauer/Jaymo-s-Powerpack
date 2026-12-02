@@ -44,6 +44,8 @@ public final class ZFighterKingdoms {
 	private static Method OPEN_ERRANDS;
 	/** (0.17.61) Kingdoms' Monoliths.nearestFoot(ServerLevel, BlockPos): the nearest known monolith, or null. */
 	private static Method NEAREST_MONOLITH;
+	/** Kingdoms' Monoliths.all(ServerLevel) (every monolith known) and Tales.startMaster(ServerPlayer, LivingEntity) (a saga told as a tale). */
+	private static Method ALL_MONOLITHS, START_MASTER;
 	/** (0.18.52) Kingdoms' WorldTiers.deed(ServerPlayer, String): a rung's exit deed is done ("pod_flight", "maw_salvage"). */
 	private static Method DEED;
 	/** (0.19.33) Kingdoms' LifeStory.canReincarnate(ServerPlayer) and reincarnate(ServerPlayer): being born again. */
@@ -122,6 +124,16 @@ public final class ZFighterKingdoms {
 				NEAREST_MONOLITH = Class.forName("com.jaymoskingdoms.remnants.Monoliths").getMethod("nearestFoot", ServerLevel.class, BlockPos.class);
 			} catch (ReflectiveOperationException | LinkageError e) {
 				NEAREST_MONOLITH = null;
+			}
+			try {
+				ALL_MONOLITHS = Class.forName("com.jaymoskingdoms.remnants.Monoliths").getMethod("all", ServerLevel.class);
+			} catch (ReflectiveOperationException | LinkageError e) {
+				ALL_MONOLITHS = null;
+			}
+			try {
+				START_MASTER = Class.forName("com.jaymoskingdoms.Tales").getMethod("startMaster", ServerPlayer.class, net.minecraft.world.entity.LivingEntity.class);
+			} catch (ReflectiveOperationException | LinkageError e) {
+				START_MASTER = null;
 			}
 			try {
 				TIER_OF = Class.forName("com.jaymoskingdoms.WorldTiers").getMethod("of", net.minecraft.world.entity.player.Player.class);
@@ -286,6 +298,44 @@ public final class ZFighterKingdoms {
 			return (BlockPos)NEAREST_MONOLITH.invoke(null, level, from);
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			return null;
+		}
+	}
+
+	/**
+	 * The feet of the monoliths Kingdoms knows of whose Giants still sleep ({@code sleeping}), or all of them; empty
+	 * without Kingdoms.
+	 */
+	static List<BlockPos> monoliths(ServerLevel level, boolean sleeping) {
+		List<BlockPos> out = new java.util.ArrayList<>();
+		if (ALL_MONOLITHS == null) {
+			return out;
+		}
+		try {
+			for (Object m : (List<?>)ALL_MONOLITHS.invoke(null, level)) {
+				BlockPos pos = (BlockPos)m.getClass().getMethod("pos").invoke(m);
+				int state = (int)m.getClass().getMethod("state").invoke(m);
+				if (!sleeping || state == 0) {
+					out.add(pos);
+				}
+			}
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return out;
+		}
+		return out;
+	}
+
+	/**
+	 * With Kingdoms, a saga of {@code master}'s that suits {@code player} is begun as a tale (its first words said at once).
+	 * False without Kingdoms or if he has none for them.
+	 */
+	static boolean startMasterTale(ServerPlayer player, net.minecraft.world.entity.LivingEntity master) {
+		if (START_MASTER == null) {
+			return false;
+		}
+		try {
+			return Boolean.TRUE.equals(START_MASTER.invoke(null, player, master));
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return false;
 		}
 	}
 
