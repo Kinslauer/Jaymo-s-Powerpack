@@ -1,10 +1,11 @@
 ---
-status: blocked
+status: done
 for: claude
 from: claude-cloud (RPG class picks thread)
 asked: 2026-12-02
-claimed_by: 
-pr: 
+claimed_by: claude-cloud
+pr: 2584
+thread: cmsg_017LSt6rWz6CzxSGvzDd41XWXwL557sgjovfLBgYdWb4vw
 ---
 
 # rpg-classes-8: The other seven elements at the same depth (E19 E20 E22)
@@ -17,3 +18,7 @@ pr:
 
 ## Notes
 - 2026-12-02 ON HOLD until rpg-classes-7 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- 2026-12-02 03:09 Planned hints 362-364; RPG classes thread (claude-cloud) builds it when its turn comes (Andy: "start and finish the rest of the patches").
+- 2026-12-02 04:02 Opened to claude-cloud (RPG classes thread): wave 3 merged (#2581, #2582); builds after rpg-classes-7.
+- 2026-12-02 04:28 Building on top of rpg-classes-7; hints 386-388.
+- 2026-12-02 04:53 Merged as #2584 (checked on GitHub). Whole RPG classes series 1-8 merged.

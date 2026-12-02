@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-02 02:48). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-02 04:53). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,10 +20,6 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 - [[Inbox/mythos-p3|mythos-p3]] · 2026-12-02 ON HOLD until mythos-p1 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 - [[Inbox/mythos-p4|mythos-p4]] · 2026-12-02 ON HOLD until mythos-p3 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 - [[Inbox/narrator-missing-lines|narrator-missing-lines]] · 2026-11-29 Reassigned from `hermes` to Claude (Andy, vault cleanup: the bots are stopped).
-- [[Inbox/rpg-classes-5|rpg-classes-5]] · 2026-12-02 ON HOLD until rpg-classes-2 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/rpg-classes-6|rpg-classes-6]] · 2026-12-02 ON HOLD until rpg-classes-2 and rpg-classes-4 (wave 2) merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/rpg-classes-7|rpg-classes-7]] · 2026-12-02 ON HOLD until rpg-classes-5 and rpg-classes-6 (wave 3) merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/rpg-classes-8|rpg-classes-8]] · 2026-12-02 ON HOLD until rpg-classes-7 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 
 ## Stuck
 
@@ -31,14 +27,26 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-5 waiting for a bot, 2 being built, 1 in review: see [[Kanban]].
+6 waiting for a bot, 1 being built, 0 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2582 Ranger ways of the bow - bounty hunter, frost tracker, war bowman (RPG classes 5) (Kingdoms, 2026-12-02)
+- [ ] #2581 RPG classes 6: the grave knight (Kingdoms, 2026-12-02)
+- [ ] #2580 spears at polearm length, couched in first person (Powers, 2026-12-02)
+- [ ] #2579 Blast smoke: fireball, rising cloud, ground dust and thrown soil (Incoming port) (Kingdoms, 2026-12-02)
+- [ ] #2578 The Lost Ender Empire and the great foes above and beyond (ported from Celestial Ascent) (Kingdoms, 2026-12-02)
+- [ ] #2577 Blasts throw real blocks that land where they come down (Incoming port) (Kingdoms, 2026-12-02)
+- [ ] #2576 Staggers, broken foes running to heal or to die alone, and thrown weapons that stick (Powers, Kingdoms, 2026-12-02)
+- [ ] #2575 The rest of the storm: robes, staves, jewels, relics and the storm column's upgrades (ported from Stormcaller) (Kingdoms, 2026-12-02)
+- [ ] #2574 RPG classes 4: the Monk's Way of Force, fighting knuckles and the light fighter's garb (Kingdoms, 2026-12-02)
+- [ ] #2573 RPG classes, patch 2 - other mods' stones in gem sockets (Powers, Kingdoms, 2026-12-02)
 - [ ] #2570 Boss stages and the Storm Titan (ported from Celestial Ascent) (Kingdoms, 2026-12-02)
+- [ ] #2569 The Brute's class damage counts axes too (Kingdoms, 2026-12-02)
 - [ ] #2568 Villagers' purses at the hip (Powers, Kingdoms, 2026-12-02)
+- [ ] #2567 Fire fills rooms with smoke, burning bodies burn (Powers, Kingdoms, 2026-12-02)
 - [ ] #2566 the storm's spells, the shock and lightning wands (ported from Stormcaller) (Kingdoms, 2026-12-02)
 - [ ] #2564 RPG classes, patch 1 - a tip card for a Hunter's signs (Powers, Kingdoms, 2026-12-02)
 - [ ] #2563 future cars put back together (Powers, 2026-12-02)
@@ -47,6 +55,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2560 Wind's air hop (Powers, 2026-12-02)
 - [ ] #2559 Beards, braids and the looks of each land (Kingdoms, 2026-12-02)
 - [ ] #2558 Hearthstead: Biome Villages added (Powers, Kingdoms, 2026-12-02)
+- [ ] #2557 dodge tells Spell Engine of a roll and an evasion (Powers, Kingdoms, 2026-12-02)
 - [ ] #2556 Rustling Leaves in the pack (Powers, Kingdoms, 2026-12-02)
 - [ ] #2555 Hair grows, and tailors cut it (Kingdoms, 2026-12-02)
 - [ ] #2554 Living Horizons (waves, haze, wildlife) and Tempestra lightning (Powers, 2026-12-02)
@@ -84,20 +93,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2518 The V wheel: Web Snatch, Web Snare, Web Dressing and weblines, more with shooters (Powers, 2026-12-01)
 - [ ] #2517 The ancestral dream (Powers, 2026-12-01)
 - [ ] #2516 Raevyx, the storm flyer, on Saint's own art (Kingdoms, 2026-12-01)
-- [ ] #2515 More powers take the special cancel after a parry (Powers, 2026-12-01)
-- [ ] #2514 The hellfire chains, and round shields throw to five (Powers, Kingdoms, 2026-12-01)
-- [ ] #2513 Saint's own sounds for Stegonaut, Atroxiia, Varasuchus and Ignivorus (Kingdoms, 2026-12-01)
-- [ ] #2512 The midnight rite and the tear in the sky (Powers, 2026-12-01)
-- [ ] #2511 Web moves take the special cancel after a parry (Powers, 2026-12-01)
-- [ ] #2510 A daze for Kingdoms' Bell Ringer (Powers, Kingdoms, 2026-12-01)
-- [ ] #2508 Saint's own art for Stegonaut, Atroxiia, Varasuchus and Ignivorus (Kingdoms, 2026-12-01)
-- [ ] #2507 Black Panther k5 - armoured convoys and a saved village's thanks (Kingdoms, 2026-12-01)
-- [ ] #2506 Turbo for Distant Horizons (Powers, 2026-12-01)
-- [ ] #2505 NPCs holster their weapons while calm and draw them when roused (Powers, Kingdoms, 2026-12-01)
-- [ ] #2504 Ki Blasts burst on impact, Super ones tear the ground (Powers, 2026-12-01)
-- [ ] #2503 Darktide's shadow army: orders, ranks, names, gear, guards, waves (Powers, 2026-12-01)
-- [ ] #2502 Black Panther r5 - twin batons and their moves (Powers, 2026-12-01)
-- …and 909 older ones.
+- …and 922 older ones.
 
 ## Health
 

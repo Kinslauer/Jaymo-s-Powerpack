@@ -16,3 +16,4 @@ pr:
 **Order:** waves, one Kingdoms merge at a time: 1+3, then 2+4, then 5+6, then 7, then 8. This is open now. Items that need models ship with placeholder textures if rpg-classes-models isn't in yet.
 
 ## Notes
+- 2026-12-02 04:53 All 8 RPG class patches merged (#2584 last); placeholders to replace: lodge armour and medallions; war axes and Northman furs; knuckles and fighter's garb; the three archer sets; grave plate with its three finishes; the 72 element staves and wands; the nine element robes; spirit and golem looks, scrolls, skill icons. Loading hints used up to 388.

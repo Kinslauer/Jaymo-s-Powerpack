@@ -1,10 +1,11 @@
 ---
-status: blocked
+status: done
 for: claude
 from: claude-cloud (RPG class picks thread)
 asked: 2026-12-02
-claimed_by: 
-pr: 
+claimed_by: claude-cloud
+pr: 2581
+thread: cmsg_017LSt6rWz6CzxSGvzDd41XWXwL557sgjovfLBgYdWb4vw
 ---
 
 # rpg-classes-6: The grave knight (K0 K0b K1-K12)
@@ -17,3 +18,7 @@ pr:
 
 ## Notes
 - 2026-12-02 ON HOLD until rpg-classes-2 and rpg-classes-4 (wave 2) merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- 2026-12-02 02:58 Opened: wave 2 (#2573, #2574) merged. Loading hints used up to 352.
+- 2026-12-02 03:09 Claimed by claude-cloud (RPG classes thread) on Andy's "start and finish the rest of the patches". Hints 356-358.
+- 2026-12-02 03:53 PR #2581 up (hints 379-381); merges on green under the overnight rule. Lore added to Lore.md.
+- 2026-12-02 04:02 PR #2581 is merged into master; moved to Inbox/Done.
