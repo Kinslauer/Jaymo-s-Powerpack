@@ -11082,3 +11082,8 @@ From Andy's AAA polish tips (2026-12-02). Only the gaps; what the pack already h
 - **Title screen warm-up** (`Warmup`): every Powers, Kingdoms and Kitchen screen effect is loaded and run once off screen while the title screen is up, one a tick, so its first use mid-fight doesn't hitch. The blade sounds and the hit layers load with the game (`preload`).
 - Already in the pack, kept as is: heavy hit-stop (`HitStop`), screen shake on hits dealt and taken (`Impacts`, `ScreenShake`), crit flash and camera punch (`CritCue`), hit flinches (`HitReactions`), blood and bone chips, the heartbeat at low head/body (`PainHud`), blast debris budget (`BlastFx`), coyote time, Combo Clash's own swing buffer.
 - Built; not played.
+
+## 0.30.15 (2026-12-02): lock-on bracket fades after the pick (#2603)
+
+- Andy: "The limb target crosshair should fade 2s after selecting a target, this way it isnt visible the whole time getting in the way of cut fx and information from the enemy movements". The lock-on bracket and the region's name under it now stay 2 s after you lock on, swap target or scroll to another region, then fade out over 0.4 s. The next pick shows them again (`LockOnClient.SHOWN_MS`, `FADE_MS`). The lock itself holds as before; the social and stealth dots are unchanged.
+- Built; not played.
