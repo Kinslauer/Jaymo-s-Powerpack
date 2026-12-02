@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-02 01:08). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-02 01:10). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -42,7 +42,6 @@ kanban-plugin: board
 - [ ] [[Inbox/mythos-k2|mythos-k2]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-k3|mythos-k3]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-k4|mythos-k4]] · for 💻 Odysseus · blocked
-- [ ] [[Inbox/mythos-k5|mythos-k5]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-k6|mythos-k6]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-k8|mythos-k8]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-k9|mythos-k9]] · for 💻 Odysseus · blocked
@@ -51,6 +50,7 @@ kanban-plugin: board
 - [ ] [[Inbox/mythos-p4|mythos-p4]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-c1|mythos-c1]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-c2|mythos-c2]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/mythos-k5|mythos-k5]] · for 💻 Odysseus · blocked
 - [ ] [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]] · 💻 Odysseus · stalled
 
 
