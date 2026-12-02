@@ -4,11 +4,10 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-02 21:16). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-02 21:17). Don't edit. -->
 
 ## Waiting for a bot
 
-- [ ] [[Inbox/mythos-p2|mythos-p2]] · for 💻 Odysseus · #2598 · open
 - [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
 - [ ] [[Inbox/rpg-classes-models|rpg-classes-models]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
@@ -20,6 +19,7 @@ kanban-plugin: board
 - [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · 🪶 Quill · claimed
 - [ ] [[Inbox/mythos-k1|mythos-k1]] · ☁️ Cloud · #2593 · claimed
 - [ ] [[Inbox/mythos-k7|mythos-k7]] · 💻 Odysseus · #2594 · claimed
+- [ ] [[Inbox/mythos-p2|mythos-p2]] · 💻 Odysseus · #2598 · claimed
 
 
 ## In review
