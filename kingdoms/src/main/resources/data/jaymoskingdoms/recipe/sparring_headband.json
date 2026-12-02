@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "S": "minecraft:string",
+    "L": "minecraft:leather",
+    "R": "minecraft:red_wool"
+  },
+  "pattern": [
+    "RLR",
+    "S S"
+  ],
+  "result": {
+    "id": "jaymoskingdoms:sparring_headband"
+  }
+}

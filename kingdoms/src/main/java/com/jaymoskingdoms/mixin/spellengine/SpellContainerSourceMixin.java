@@ -1,6 +1,9 @@
 package com.jaymoskingdoms.mixin.spellengine;
 
+import com.jaymoskingdoms.BruteSkills;
+import com.jaymoskingdoms.ForceSkills;
 import com.jaymoskingdoms.forms.FormSkills;
+import com.jaymoskingdoms.forms.Forms;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import java.util.List;
@@ -26,6 +29,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * forms source only ever offers forms that fit the hand.</li>
  * </ul>
  * (0.7.625) The same for Powers' takedowns on a bare hand (in Time Flow, or locked on).
+ * The same for a Monk's Way of Force skills ({@link ForceSkills}) with the fists free or in knuckles, and a Brute's skills
+ * ({@link BruteSkills}) with a form weapon (an axe) in hand: both are in {@code #jaymoskingdoms:weapon_forms} too, or the
+ * container would turn them away.
  * Runs on both sides, as Spell Engine does.
  */
 @Mixin(value = SpellContainerSource.class, remap = false)
@@ -37,7 +43,8 @@ abstract class SpellContainerSourceMixin {
 			// the chain axe without a lock: not even its own weapon skill, which would take right click from the throw
 			return null;
 		}
-		if (player == null || held != null && held.isResolver() || FormSkills.spells(player).isEmpty()) {
+		if (player == null || held != null && held.isResolver() || FormSkills.spells(player).isEmpty() && ForceSkills.spells(player).isEmpty()
+			&& !(Forms.formWeapon(player.getMainHandItem()) && !BruteSkills.spells(player).isEmpty())) {
 			return held;
 		}
 		return new SpellContainer(SpellContainer.ContentType.TAG, FormSkills.TAG, "", "", 0, List.of(), 0);
