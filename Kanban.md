@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-02 08:58). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-02 09:20). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -28,7 +28,6 @@ kanban-plugin: board
 ## Needs Andy
 
 - [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for ☁️ Cloud · blocked
-- [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-c1|mythos-c1]] · for any · blocked
 - [ ] [[Inbox/mythos-c2|mythos-c2]] · for any · blocked
 - [ ] [[Inbox/mythos-k2|mythos-k2]] · for any · blocked
@@ -41,6 +40,7 @@ kanban-plugin: board
 - [ ] [[Inbox/mythos-p1|mythos-p1]] · for any · blocked
 - [ ] [[Inbox/mythos-p3|mythos-p3]] · for any · blocked
 - [ ] [[Inbox/mythos-p4|mythos-p4]] · for any · blocked
+- [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
 - [ ] [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]] · 💻 Odysseus · stalled
 
 
