@@ -1,0 +1,17 @@
+# quest beats, wave 3 - board work given scenes: the herder and the howl, the elite's face and his stories, the night held, the traveller's talk and the staged ambush, lamps, builds, blasts, stashes, outlaws, wanted men, the blight, contracts
+- **Pack hunt**: a herder walks you out of town toward where the pack hunts, to the sheep they killed and the blood trail going off. At the den the leader growls long and low, and the rest of the pack fans out round you before closing in.
+- **Elite target**: the notice you carry has his face drawn on it (two marks of him, always the same for the same notice). For a minute or so after you take it, townsfolk you pass tell you stories about him. He waits where he was posted with the notice in his hand, and knows your name.
+- **Hold the town for a night**: at dusk with you there, barricades go up on the four roads in (fence and hay, cleared again the next day), the children go home, and the poster calls everyone in and rings the bell. At dawn after a night held, the town comes out to look round, and someone brings you bread.
+- **Walk someone overland**: the traveller talks now and then as you walk (who they are, why they go). The ambush is staged: a tree comes down across the road ahead, and a voice calls from cover before they come.
+- **Clear an incursion**: a scouting look at the nest, camp or pit as you come near. Cleared, something is left behind that tells where they came from: a webbed scrap, torn orders or a grave token naming a place.
+- **Light the dark corners**: a lamplighter with a torch walks you to the first spot. While you're at it, a child or two follows you round and cheers each lamp lit.
+- **Build**: a townsperson brings you a start on the materials, and two walk out with you and stand round the mark watching. When it's done, the poster's mark goes up: a banner in their own colour.
+- **Blast a cave-in**: light powder near the rubble and you shout everyone back and count it down; anyone near runs. When it's cleared the dust hangs, then shows what was behind: an ore seam and an old pick someone left.
+- **Leave goods in a chest**: a note is left in the chest in exchange. Later, by night, the one who collects it is seen at a distance at the chest, and walks off into the dark.
+- **Taken by outlaws**: while the captive is still out there, the poster waits at the edge of town every dusk, looking out the way they went. Cut free, a shot of it from the side, and the captive tells you who sold them out.
+- **Wanted alive**: in tow, he talks, offers bribes, begs or curses, by his temper. Brought in, the town gathers round to see him and jeers.
+- **Cure the sick**: the sick lie in their beds with kin beside them. A cured child walks you to the edge of town afterwards.
+- **Burn the dead**: kin come and ask to say a word before you light a body. Sometimes one of the dead stirs as it catches.
+- **Monster contract**: the poster takes you aside to their home before naming the beast and the fee. If the beast was a person, a day later someone of their family finds you about what you chose (grief if you killed them, a cake if they came home).
+- Classes: BoardScenes (new). Changed: QuestJobs, Quests, BoardTerms, Contracts, HuntTalk, ErrandScenes, ErrandsAfield (race rider made through MCA).
+- Built; not played.

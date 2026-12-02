@@ -577,7 +577,7 @@ public final class ErrandsAfield {
 		Mob rider = null, horse = null;
 		BlockPos at = Construction.standable(level, player.blockPosition().relative(player.getDirection().getClockWise(), 3), 3);
 		if (at != null && EntityTypes.HORSE.create(level, EntitySpawnReason.EVENT) instanceof AbstractHorse h
-			&& EntityTypes.VILLAGER.create(level, EntitySpawnReason.EVENT) instanceof Villager v) {
+			&& McaCompat.newVillager(level, Vec3.atBottomCenterOf(at)) instanceof Villager v) {
 			h.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, player.getYRot(), 0.0F);
 			h.finalizeSpawn(level, level.getCurrentDifficultyAt(at), EntitySpawnReason.EVENT, null);
 			h.setTamed(true);
@@ -610,7 +610,7 @@ public final class ErrandsAfield {
 			ServerPlayer near = level.getNearestPlayer(r.horse(), RIVAL_LOST) instanceof ServerPlayer p ? p : null;
 			Quest q = near == null ? null : Quests.log(near).stream().filter(x -> x.kind() == Quest.RACE && !x.counted()).findFirst().orElse(null);
 			if (q == null || q.objective().pos().isEmpty()) {
-				r.rider().discard();
+				McaCompat.vanish(r.rider());
 				r.horse().discard();
 				continue;
 			}
@@ -626,7 +626,7 @@ public final class ErrandsAfield {
 		Rival r = RIVALS.remove(q.id());
 		if (r != null) {
 			if (r.rider() != null) {
-				r.rider().discard();
+				McaCompat.vanish(r.rider());
 			}
 			if (r.horse() != null) {
 				r.horse().discard();

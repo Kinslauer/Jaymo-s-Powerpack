@@ -266,6 +266,10 @@ public final class BoardTerms {
 			.withStyle(style -> style.withItalic(false).withColor(colour(t.paper()))));
 		List<Component> lines = new ArrayList<>();
 		lines.add(Component.translatable("notice.jaymoskingdoms.copy"));
+		if (q.kind() == Quest.ELITE) {
+			// (his face, drawn on it)
+			lines.add(BoardScenes.face(q));
+		}
 		if (days > 0) {
 			lines.add(deadlineLine(days));
 		}

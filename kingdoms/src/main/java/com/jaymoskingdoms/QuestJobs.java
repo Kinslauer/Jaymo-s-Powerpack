@@ -295,6 +295,8 @@ public final class QuestJobs {
 			Tales.jobDone(player, q);
 		} else {
 			player.sendOverlayMessage(Quests.objective(level, player, q).copy().withStyle(ChatFormatting.GREEN));
+			// (what's seen when it's done: BoardScenes)
+			BoardScenes.done(level, player, q);
 		}
 	}
 
@@ -593,6 +595,8 @@ public final class QuestJobs {
 		int kills = nest ? o.count() - 1 : o.count();
 		if (!o.spawned() && q.kind() == Quest.INCURSION) {
 			den(level, ground(level, at, 0), variant(q));
+			// (a scouting look at it before you go in)
+			BoardScenes.scout(player, q, ground(level, at, 0));
 		}
 		if (nest && o.progress() >= kills) {
 			// (all dead: the webs have to go, by fire or by hand)
@@ -618,6 +622,8 @@ public final class QuestJobs {
 		if (!o.spawned()) {
 			save(player, noted(q, o.otherName(), true));
 		}
+		// (the leader howls and the pack fans out round you: BoardScenes)
+		BoardScenes.packSeen(level, player, q, alive);
 		// (beasts that wouldn't start it themselves know who's come for them)
 		for (Mob mob : alive) {
 			if (!(mob instanceof Enemy) && mob.getTarget() == null && mob.distanceToSqr(player) < 24.0 * 24.0 && !player.isCreative() && !Downed.isDowned(player)) {
@@ -655,6 +661,8 @@ public final class QuestJobs {
 		if (elite == null) {
 			elite = foe(level, player, q, type(o.target()), ground(level, at, 3), stars, true, Component.literal(o.otherName()));
 			if (elite != null) {
+				// (where he was posted, the notice in his hand)
+				BoardScenes.eliteWaits(elite);
 				save(player, with(q, o.progress(), o.otherName(), true, o.pos(), Optional.of(elite.getUUID())));
 			}
 			return;
@@ -673,6 +681,10 @@ public final class QuestJobs {
 	private static void defend(ServerLevel level, ServerPlayer player, Quest q, BlockPos at, double far, int tick) {
 		Quest.Objective o = q.objective();
 		if (!o.spawned()) {
+			if (far <= DEFEND_NEAR && level.isLoaded(at) && !Tales.ofTale(q)) {
+				// (before dark: barricades, the children in, the bell: BoardScenes)
+				BoardScenes.dusk(level, player, q, at);
+			}
 			if (level.isDarkOutside() && far <= DEFEND_NEAR && level.isLoaded(at)) {
 				save(player, noted(q, o.otherName(), true));
 				WAVES.put(q.id(), -(tick - WAVE_REST));
@@ -750,13 +762,18 @@ public final class QuestJobs {
 			return;
 		}
 		double apart = keepUp(charge, player);
+		// (they talk as you walk: BoardScenes)
+		BoardScenes.trekTalk(level, player, q, charge, apart);
 		// waylaid, once, out on the open road
 		if (!o.spawned() && apart < 16.0 && flat(charge, at) > 60.0 && level.getRandom().nextDouble() < AMBUSH_CHANCE
 			&& Factions.around(level.getServer(), level, player.blockPosition(), 64.0) == null) {
 			int stars = stars(player, q);
+			// (staged: a tree down across the road ahead, and a voice from cover before they show)
+			BoardScenes.treeAcross(level, player);
 			List<Mob> band = Encounters.send(level, player, EntityTypes.PILLAGER, AMBUSH_BASE + stars, AMBUSH_TICKS);
+			BoardScenes.voice(level, band);
 			if (!band.isEmpty()) {
-				Speech.tell(level, charge, player, Component.translatable("work.jaymoskingdoms.trek.ambush"), Speech.RED);
+				ErrandScenes.later(level, 40, () -> Speech.tell(level, charge, player, Component.translatable("work.jaymoskingdoms.trek.ambush"), Speech.RED));
 			}
 			save(player, noted(q, o.otherName(), true));
 		}
@@ -932,6 +949,8 @@ public final class QuestJobs {
 		if (criminal == null) {
 			return;
 		}
+		// (in tow, he talks, bribes, begs or curses: BoardScenes)
+		BoardScenes.inTow(level, player, q, criminal);
 		// (one who's agreed to come quietly doesn't fight again; one in a fair fight is fought as Captures has it)
 		if (Captures.mood(criminal).isEmpty()) {
 			fightFor(level, criminal, player, stars);
@@ -974,6 +993,8 @@ public final class QuestJobs {
 				save(p, next);
 				body.setPermanentlyInvulnerable(false);
 				Speech.tell(level, body, by, Component.translatable("work.jaymoskingdoms.hostage.freed." + level.getRandom().nextInt(3)), Speech.GOLD);
+				// (cut free, in a shot of its own; and who sold them out)
+				BoardScenes.cutFree(level, by, body, q);
 				p.sendOverlayMessage(Quests.objective(level, p, next).copy().withStyle(ChatFormatting.YELLOW));
 			}
 		}
@@ -1064,7 +1085,10 @@ public final class QuestJobs {
 			return;
 		}
 		if (q.kind() == Quest.CURE_SICK) {
-			if (!BlightSpread.sickIn(level, f).isEmpty()) {
+			List<Villager> sick = BlightSpread.sickIn(level, f);
+			if (!sick.isEmpty()) {
+				// (in their beds, kin beside them: BoardScenes)
+				BoardScenes.abed(level, player, q, sick);
 				return;
 			}
 			if (o.progress() <= 0) {
@@ -1102,8 +1126,12 @@ public final class QuestJobs {
 				if (level.isLoaded(where) && level.isPositionEntityTicking(where)) {
 					burned++;
 				}
-			} else if (level.getGameTime() % 40 == 0) {
-				level.sendParticles(player, ParticleTypes.END_ROD, true, false, body.getX(), body.getY() + 1.0, body.getZ(), 3, 0.1, 0.5, 0.1, 0.0);
+			} else {
+				// (kin ask a word first; one stirs as it catches: BoardScenes)
+				BoardScenes.body(level, player, q, body);
+				if (level.getGameTime() % 40 == 0) {
+					level.sendParticles(player, ParticleTypes.END_ROD, true, false, body.getX(), body.getY() + 1.0, body.getZ(), 3, 0.1, 0.5, 0.1, 0.0);
+				}
 			}
 		}
 		if (burned > o.progress()) {
@@ -1123,6 +1151,7 @@ public final class QuestJobs {
 		}
 		for (Quest q : new ArrayList<>(Quests.log(player))) {
 			if (q.kind() == Quest.CURE_SICK && !q.counted() && q.giver().faction() == f.id()) {
+				BoardScenes.cured(level, player, q, v);
 				Quest next = progress(q, q.objective().progress() + 1);
 				save(player, next);
 				if (next.counted()) {
@@ -1161,6 +1190,8 @@ public final class QuestJobs {
 			}
 			Quest next = q.withObjective(new Quest.Objective(o.target(), Math.max(1, picked.size()), picked.isEmpty() ? 1 : 0, o.pos(), o.other(), note.toString(), o.place(), true));
 			save(player, next);
+			// (a lamplighter walks the first one with you: BoardScenes)
+			BoardScenes.lampsPicked(level, player, q, picked);
 			if (next.counted()) {
 				done(level, player, next);
 			}
@@ -1176,6 +1207,9 @@ public final class QuestJobs {
 			}
 		}
 		if (lit != o.progress()) {
+			if (lit > o.progress()) {
+				BoardScenes.lampLit(level, player);
+			}
 			Quest next = progress(q, lit);
 			save(player, next);
 			if (next.counted()) {
@@ -1339,6 +1373,10 @@ public final class QuestJobs {
 			left += rubbleBlock(level.getBlockState(p)) ? 1 : 0;
 		}
 		boolean blasted = o.otherName().equals("blasted");
+		if (!blasted) {
+			// (lit powder by it: counted down, everyone told back)
+			BoardScenes.powder(level, player, q, site);
+		}
 		if (blasted && left <= heap.size() * (1.0 - BLAST_CLEARED)) {
 			Quest next = progress(q, o.count());
 			save(player, next);
