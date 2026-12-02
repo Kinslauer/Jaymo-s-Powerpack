@@ -535,7 +535,7 @@ public final class Valor {
 	}
 
 	public static boolean proficientSenses(Classes.@Nullable PlayerClass c) {
-		return c == Classes.PlayerClass.RANGER || c == Classes.PlayerClass.MARKSMAN;
+		return c == Classes.PlayerClass.RANGER || c == Classes.PlayerClass.HUNTER || c == Classes.PlayerClass.MARKSMAN;
 	}
 
 	static Classes.@Nullable PlayerClass classOf(Entity e) {

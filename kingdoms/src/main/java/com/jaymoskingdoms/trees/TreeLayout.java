@@ -13,6 +13,7 @@ public final class TreeLayout {
 		MageTree.build();
 		SorcererTree.build();
 		RangerTree.build();
+		HunterTree.build();
 		WarfareTrees.build();
 		MarksmanTree.build();
 		TinkererTree.build();

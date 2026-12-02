@@ -230,6 +230,7 @@ public final class Stats {
 			case MAGE, SORCERER -> Stat.WITS;
 			case RIDER, MONK -> Stat.AGILITY;
 			case RANGER -> Stat.AGILITY;
+			case HUNTER -> Stat.FINESSE;
 			case CLERIC, DRUID, WARLOCK -> Stat.ARCANA;
 			case PALADIN -> Stat.GRIT;
 			case TINKERER, ARTIFICER -> Stat.WITS;

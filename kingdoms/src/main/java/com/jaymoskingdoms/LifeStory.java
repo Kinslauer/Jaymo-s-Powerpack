@@ -257,13 +257,6 @@ public final class LifeStory {
 	static final int FATE_TITLE_IN = 20, FATE_TITLE_STAY = 200, FATE_TITLE_OUT = 40;
 
 	public static final String FATE = "fate";
-	/** The youth that raises a Hunter: "Hunted with the Green Huntsman's folk" (Andy, 2026-12-02). */
-	public static final String HUNTER_YOUTH = "hunted";
-
-	/** Whether a {@code cls} made by {@code youth} is a Ranger raised a Hunter ({@link Classes#HUNTER}). */
-	public static boolean hunterRaised(Classes.@Nullable PlayerClass cls, @Nullable Answer youth) {
-		return cls == Classes.PlayerClass.RANGER && youth != null && youth.cls() == Classes.PlayerClass.RANGER && HUNTER_YOUTH.equals(youth.key());
-	}
 
 	/** Where a story can start. {@code realm}: you name a realm for it. */
 	public enum Start {
@@ -625,8 +618,8 @@ public final class LifeStory {
 				Answer.youth("levy", Items.IRON_AXE, Classes.PlayerClass.WARLORD),
 				Answer.youth("apprentice", Items.BOOKSHELF, Classes.PlayerClass.MAGE),
 				Answer.youth("hermit", Items.BLAZE_POWDER, Classes.PlayerClass.SORCERER),
-				// (Andy, 2026-12-02) the Green Huntsman's folk raise a Hunter (Classes.HUNTER); the hard winters, a Ranger
-				Answer.youth(HUNTER_YOUTH, Items.ARROW, Classes.PlayerClass.RANGER),
+				// (Andy, 2026-12-02) the Green Huntsman's folk raise a Hunter; the hard winters, a Ranger
+				Answer.youth("hunted", Items.ARROW, Classes.PlayerClass.HUNTER),
 				Answer.youth("winter", Items.STONE_AXE, Classes.PlayerClass.RANGER),
 				Answer.youth("pits", Items.SHIELD, Classes.PlayerClass.BRUTE),
 				Answer.youth("gunsmith", Items.GUNPOWDER, Classes.PlayerClass.MARKSMAN),
@@ -1407,10 +1400,6 @@ public final class LifeStory {
 		if (!classless && (cls == null || !cls.options.isEmpty() && option.isEmpty())) {
 			refuse(player, "class");
 			return;
-		}
-		// (Andy, 2026-12-02) a Ranger raised by the Green Huntsman's folk is a Hunter
-		if (hunterRaised(cls, youth)) {
-			option = Classes.HUNTER;
 		}
 		// (Andy, 2026-11-17) a Cleric serves the patron they grew up praying to; only one with no faith in their story picks
 		// (a Cleric's options lack the Ash Whisperer; a Warlock's pact is with a demon, whatever their faith)
@@ -3065,7 +3054,7 @@ public final class LifeStory {
 	private static int recruitAs(Classes.@Nullable PlayerClass cls) {
 		return cls == null ? GuardKit.SOL : switch (cls) {
 			case WARLORD, PALADIN, RIDER -> GuardKit.KN;
-			case BRUTE, CLERIC -> GuardKit.SOL;
+			case BRUTE, CLERIC, HUNTER -> GuardKit.SOL;
 			case THIEF, RANGER -> GuardKit.ARCH;
 			case MARKSMAN -> GuardKit.GUN;
 			case TINKERER, ARTIFICER -> GuardKit.MIL;
