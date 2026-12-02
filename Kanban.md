@@ -19,6 +19,7 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
+- [ ] [[Inbox/rpg-classes-8|rpg-classes-8]] · ☁️ Cloud · claimed
 - [ ] [[Inbox/rpg-classes-7|rpg-classes-7]] · ☁️ Cloud · claimed
 
 
@@ -42,7 +43,6 @@ kanban-plugin: board
 - [ ] [[Inbox/mythos-c1|mythos-c1]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-c2|mythos-c2]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-k5|mythos-k5]] · for 💻 Odysseus · blocked
-- [ ] [[Inbox/rpg-classes-8|rpg-classes-8]] · for 💻 Odysseus · blocked
 - [ ] [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]] · 💻 Odysseus · stalled
 
 
