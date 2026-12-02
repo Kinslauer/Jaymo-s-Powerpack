@@ -33,7 +33,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * burnt in a furnace or on a campfire (or charcoal crumbled) give <b>wood ash</b>; ash steeped in a bucket of water is
  * <b>lye</b>; and tallow (fat rendered down, {@link Tanning}) boiled with lye in a water cauldron over a fire comes out as
  * <b>soap</b> (use the tallow on the boiling cauldron with the lye in the other hand, or the lye with the tallow, a level
- * of water each boil; a cooking pot in the grid does it too). Soap is the best scrub there is: with water to hand it
+ * of water each boil, two bars; a cooking pot in the grid makes one). Soap is the best scrub there is: with water to hand it
  * takes blood, grime and the smell off you, your armour and your blades, and blood off the floor, better than straw or
  * sand (Jaymo's Powers' {@code Scrubbing}, by the {@code jaymospowers:soaps} tag). On blocks it washes a step of
  * green off weathered copper and the slime off a sticky piston ({@link SoapItem}). Each bar lasts {@link #SOAP_USES} washes.
@@ -83,9 +83,13 @@ public final class Soapmaking {
 			player.getOffhandItem().shrink(1);
 		}
 		LayeredCauldronBlock.lowerFillLevel(level.getBlockState(pos), level, pos);
-		ItemStack soap = new ItemStack(SOAP, BARS_A_BOIL);
-		if (!player.getInventory().add(soap)) {
-			player.drop(soap, false, net.minecraft.util.Prediction.SERVER_ONLY);
+		// A bar wears down (durability), so it never stacks: each bar is its own stack. One stack of two was an
+		// over-full stack the game refuses ("stack size of 2 was larger than maximum: 1").
+		for (int i = 0; i < BARS_A_BOIL; i++) {
+			ItemStack soap = new ItemStack(SOAP);
+			if (!player.getInventory().add(soap)) {
+				player.drop(soap, false, net.minecraft.util.Prediction.SERVER_ONLY);
+			}
 		}
 		level.playSound(null, pos, SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT, SoundSource.BLOCKS, 0.8F, 0.9F);
 		level.playSound(null, pos, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 0.5F, 0.7F);

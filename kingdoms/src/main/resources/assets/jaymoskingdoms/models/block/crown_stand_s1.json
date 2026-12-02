@@ -1,6 +1,7 @@
 {
   "textures": {
-    "shard": "jaymoskingdoms:block/crown_shard"
+    "shard": "jaymoskingdoms:block/crown_shard",
+    "particle": "jaymoskingdoms:block/crown_shard"
   },
   "elements": [
     {
