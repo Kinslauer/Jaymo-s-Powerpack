@@ -98,7 +98,11 @@ public final class WebShield {
 			return true;
 		}
 		ServerLevel level = player.level();
-		int left = player.getAttachedOrElse(LEFT, 0) - 1;
+		// (guard stances) a blow on the line the stance leaves open gets round the web whole; one on the covered line spends none of it
+		if (com.jaymospowers.combat.GuardStances.open(player, source)) {
+			return true;
+		}
+		int left = player.getAttachedOrElse(LEFT, 0) - (com.jaymospowers.combat.GuardStances.covered(player, source) ? 0 : 1);
 		Vec3 toward = from.getBoundingBox().getCenter().subtract(player.position());
 		Vec3 at = (toward.lengthSqr() < 1.0E-4 ? Vec3.ZERO : toward.normalize().scale(0.6)).add(player.position()).add(0.0, player.getBbHeight() * 0.6, 0.0);
 		if (left > 0) {

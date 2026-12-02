@@ -791,7 +791,9 @@ public final class ChronoFlow {
 		ServerLevel level = player.level();
 		long now = level.getGameTime();
 		Fighter fighter = fighter(player);
-		if (now - fighter.parryAt <= PARRY_EARLY) {
+		// (guard stances) the counter's windows grow on the line the stance covers and shrink on the one it leaves open
+		int shift = com.jaymospowers.combat.GuardStances.powerWindow(player, source);
+		if (now - fighter.parryAt <= PARRY_EARLY + shift) {
 			// they saw it coming (mid-move too: the counter cuts it short)
 			counter(player, List.of(attacker));
 			return false;
@@ -801,7 +803,7 @@ public final class ChronoFlow {
 				return false; // already held: one blow at a time from each
 			}
 		}
-		HELD.add(new Held(player.getUUID(), attacker.getId(), source, amount, now + PARRY_WINDOW));
+		HELD.add(new Held(player.getUUID(), attacker.getId(), source, amount, now + PARRY_WINDOW + shift));
 		mark(player);
 		flash(level, player, attacker);
 		player.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(

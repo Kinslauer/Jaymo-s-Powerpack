@@ -10,11 +10,16 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** (0.5.21) A villager at work for a settlement (with MCA) works instead of minding its brain ({@link Workers#step}). */
+/**
+ * (0.5.21) A villager at work for a settlement (with MCA) works instead of minding its brain ({@link Workers#step}). Every
+ * villager's hair grows here too ({@link com.jaymoskingdoms.HairGrowth}).
+ */
 @Mixin(Villager.class)
 abstract class VillagerWorkMixin {
 	@Inject(method = "customServerAiStep", at = @At("HEAD"), cancellable = true)
 	private void jaymoskingdoms$work(ServerLevel level, CallbackInfo ci) {
+		// their hair grows (HairGrowth), looked at once a minute
+		com.jaymoskingdoms.HairGrowth.villagerTick(level, (Villager)(Object)this);
 		if ((Object)this instanceof Worker w) {
 			boolean working = Workers.step(level, w);
 			// (0.7.198) their brain opens doors and gates on their way; while it waits, we do ({@link Doorways})

@@ -70,6 +70,7 @@ public final class ZFighterGrab {
 
 	static void init() {
 		ZFighterBowl.init();
+		ZFighterAirSlam.init();
 		// held out in front of him, it can't hurt anyone
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
 			var attacker = source.getEntity();
@@ -192,6 +193,34 @@ public final class ZFighterGrab {
 	}
 
 	/** Pins {@code foe} where it stands this tick (a rush's lock): its sliding stopped, slowed to nothing, its mind off him. */
+	/** Marks {@code foe} as held (it can't hurt anyone while held) or lets that go. */
+	static void hold(LivingEntity foe, boolean held) {
+		if (held) {
+			HELD_FOES.add(foe.getUUID());
+		} else {
+			HELD_FOES.remove(foe.getUUID());
+		}
+	}
+
+	/**
+	 * The grapple's press (sneak + right click on a foe) by a bare-handed Z Fighter with him and {@code foe} both off the
+	 * ground: he catches it in the air and dives with it ({@link ZFighterAirSlam}) instead of winding up a grapple. True if
+	 * he did.
+	 */
+	public static boolean airCatch(ServerPlayer player, LivingEntity foe) {
+		if (!player.getMainHandItem().isEmpty() || !com.jaymospowers.core.Powers.has(player, ZFighterPower.INSTANCE) || !ZFighterAirSlam.airborne(player, foe)
+			|| ZFighterAirSlam.diving(player) || holding(player) || HELD_FOES.contains(foe.getUUID()) || ZFighterLineage.ape(player)
+			|| ZFighterPoise.stunned(player) || foe instanceof Player other && other.isCreative() || player.distanceTo(foe) > ZFighterAirSlam.reach(foe)) {
+			return false;
+		}
+		var box = foe.getBoundingBox();
+		if (box.getXsize() * box.getYsize() * box.getZsize() > MAX_VOLUME) {
+			return false;
+		}
+		ZFighterAirSlam.start(player, foe);
+		return true;
+	}
+
 	static void lock(LivingEntity foe) {
 		if (foe instanceof Mob mob) {
 			mob.getNavigation().stop();

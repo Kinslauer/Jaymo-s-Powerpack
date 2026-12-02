@@ -222,6 +222,10 @@ public final class Seize {
 				|| !(entity instanceof LivingEntity foe)) {
 				return InteractionResult.PASS;
 			}
+			// a Z Fighter and his foe both in the air: he catches it and drives it down (ZFighterAirSlam)
+			if (com.jaymospowers.power.zfighter.ZFighterGrab.airCatch(holder, foe)) {
+				return InteractionResult.SUCCESS;
+			}
 			if (!canSeize(holder, foe)) {
 				return InteractionResult.PASS;
 			}

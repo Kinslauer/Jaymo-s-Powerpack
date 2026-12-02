@@ -163,6 +163,12 @@ public final class DarktideGuard {
 		return now - live.guardStart <= PARRY_TICKS && now >= live.parryReadyAt;
 	}
 
+	/** {@link #parryWindow(ServerPlayer, DarktideLive)} grown or shrunk by {@code shift} ticks (guard stances: the blow's line). */
+	private static boolean parryWindow(ServerPlayer player, DarktideLive live, int shift) {
+		long now = player.level().getGameTime();
+		return now - live.guardStart <= PARRY_TICKS + shift && now >= live.parryReadyAt;
+	}
+
 	// ---- blocking (DarktideBlockMixin) --------------------------------------------------------------------------------
 
 	/**
@@ -194,7 +200,7 @@ public final class DarktideGuard {
 		}
 		// a blade turns arrows back at their shooter (those that came through the damage path, like WeaponMod's bullets)
 		if (projectile && direct instanceof Projectile shot && blade(player) && reflectable(player, shot)) {
-			if (parryWindow(player, live)) {
+			if (parryWindow(player, live, com.jaymospowers.combat.GuardStances.powerWindow(player, source))) {
 				parry(player, null);
 			} else if (!payOrBreak(player, live, REFLECT_FLOW, damage)) {
 				return 0.0F;
@@ -202,11 +208,12 @@ public final class DarktideGuard {
 			queueReflection(player, shot);
 			return damage;
 		}
-		if (parryWindow(player, live)) {
+		if (parryWindow(player, live, com.jaymospowers.combat.GuardStances.powerWindow(player, source))) {
 			parry(player, melee ? (LivingEntity) direct : null);
 			return damage;
 		}
-		float share = Mastery.starterOnly(player) ? STARTER_BLOCK_SHARE : BLOCK_SHARE;
+		// (guard stances) all of it on the covered line, little on the open one
+		float share = com.jaymospowers.combat.GuardStances.powerShare(player, source, Mastery.starterOnly(player) ? STARTER_BLOCK_SHARE : BLOCK_SHARE);
 		float cost = FLOW_PER_DAMAGE * damage;
 		if (live.flow >= cost) {
 			live.flow -= cost;

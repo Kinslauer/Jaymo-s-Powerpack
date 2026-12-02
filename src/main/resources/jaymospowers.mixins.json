@@ -167,7 +167,7 @@
 		"BlockFxMixin",
 		"SwingNoteMixin",
 		"ArrowSparkMixin",
-		"ShieldHookMixin",
+		"ShieldHookMixin", "GuardStanceBlockMixin",
 		"SnowballStingMixin",
 		"LivingEntityHitKindsMixin",
 		"PlayerArrowPickMixin",
