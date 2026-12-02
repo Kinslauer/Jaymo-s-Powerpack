@@ -1,0 +1,4 @@
+# Rustling Leaves follows our wind and seasons
+- **Wind**: Rustling Leaves' leaves blow the way our wind does (the one that fills sails and drifts smoke) and as hard, in the overworld; its own gusts, squalls and whirlwinds stay. Its "follow world wind" setting still turns this off. (`client/compat/RustlingLeaves`, `RustlingLeavesMixin` on its `LeafManager.windSource`)
+- **Seasons**: Kitchen's year runs its leaf fall in lands with seasons: trees shed from early autumn, most in mid and late autumn, the last brown leaves early in winter; cherry blossom in spring; litter rots away over late autumn and winter. Elsewhere leaves fall at the set rate all year. (`LeafManager.updateSeason` hook; `KitchenCompat.dayOfYear`/`temperate` now public)
+- Reflection only: nothing breaks without the mod. Compile-checked; not played.

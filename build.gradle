@@ -460,6 +460,12 @@ def packMods = [
 	// Imprints, Effectual, Vanilla Fireflies, Windy, Visuality and Interactive Foliage already draw those. Andy,
 	// 2026-12-01: "it's waves are nice, and the other effects are a good bonus that we lack".
 	[dep: "curse.maven:living-horizons-1770037:9687357", cf: [1770037, 9687357], dev: false],
+	// Rustling Leaves (MIT, Pocky; shipped unchanged): simulated falling leaves for every tree (needles, petals, its own
+	// leaf shapes), piles you wade and jump through, sneak with a hoe or shovel to rake them, leaves floating on water,
+	// squalls and whirlwinds. Client-side (a server copy only shares raking). Needs Fabric API and Forge Config API Port
+	// (above). Kingdoms' client/compat/RustlingLeaves gives it our wind and Kitchen's seasons; Powers' LeafRustle shakes its
+	// leaves loose; LivingHorizonsPreset turns Living Horizons' fallen leaves off. 2.9.0+26.3. Andy, 2026-12-02.
+	[dep: "curse.maven:rustling-leaves-1729578:9824489", cf: [1729578, 9824489]],
 	// Particle Rain (MIT, PigCart): rain and snow as falling particles with splashes. Client-only. 4.0.3.
 	// Biome Blends (MIT): smoother colour blending between biomes. 1.5.1.
 	[dep: "maven.modrinth:particle-rain:ddleyxF8", cf: [421897, 9430146]],
