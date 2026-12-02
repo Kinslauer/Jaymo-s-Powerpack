@@ -7,8 +7,10 @@ import com.jaymoskingdoms.Hails.Topic;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.PowersCompat;
 import com.jaymoskingdoms.Temperaments;
+import com.jaymoskingdoms.client.hud.HudStyle;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.function.DoublePredicate;
 import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
@@ -22,6 +24,8 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
@@ -38,7 +42,10 @@ import org.jspecify.annotations.Nullable;
  * to be able to engage with villagers from a distance outside of talk range"). Within a plain right click's reach of one
  * of MCA's folk, the last spoke is what right click always did there (talk, bow, introduce yourself). The middle shows who
  * they are, their mood and where you stand, hearts and all ({@link WheelCentre}). The dot turns amber, then red, as they
- * grow tense with you ({@code LockOnClient#dotColour}). Kingdoms also tells Powers who a lock may stay social on
+ * grow tense with you ({@code LockOnClient#dotColour}). Andy (2026-12-02): "the right click on an option should remove the wheel,
+ * so you know what you entered went through, then you should see your character's actual chat line": once you say
+ * something the wheel steps aside and the words you actually said (the server picks them, worded unlike the spoke's
+ * label) stand where it was, until they fade or {@link #HUSH_MS}; a scroll brings the wheel back sooner. Kingdoms also tells Powers who a lock may stay social on
  * ({@code LockOnClient#social}): people, its folk (raiders too, to get the drop on), and anything not a monster.
  */
 public final class HailsClient {
@@ -50,6 +57,13 @@ public final class HailsClient {
 	static final int CALM = 0xFFFFFFFF, TENSE = 0xFFFFC040, SQUARED = 0xFFFF5A46;
 	/** One step round per this much wheel (a notch is 1). */
 	static final double SCROLL_STEP = 1.0;
+	/**
+	 * After you say something (ms): the wheel is away this long at most while your words show, and comes back after
+	 * {@link #WAIT_MS} if no words came (the server didn't let it be said).
+	 */
+	static final long HUSH_MS = 3500, WAIT_MS = 1000;
+	/** A row of your words (gui pixels). */
+	static final int OWN_ROW = 10;
 
 	private static Hails.Offer offer = new Hails.Offer(-1, 0, 0);
 	/** The topic open (null: the topics), the lit spoke, and whom they were for. */
@@ -59,6 +73,8 @@ public final class HailsClient {
 	private static double wheel;
 	/** Said something this press of use (holding it repeats the click). */
 	private static boolean said;
+	/** When you last said something from the wheel ({@code Util.getMillis()}), 0 for not lately. */
+	private static long saidAt;
 	private static java.lang.reflect.@Nullable Field dotX, dotY;
 
 	private HailsClient() {
@@ -69,6 +85,7 @@ public final class HailsClient {
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			offer = new Hails.Offer(-1, 0, 0);
 			litFor = -1;
+			saidAt = 0;
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
 			if (!minecraft.options.keyUse.isDown()) {
@@ -179,6 +196,12 @@ public final class HailsClient {
 		if (who == null) {
 			return false;
 		}
+		if (hushed()) {
+			// (a scroll while your words show brings the wheel back, and turns nothing yet)
+			saidAt = 0;
+			wheel = 0.0;
+			return true;
+		}
 		List<Integer> list = spokes(who);
 		if (list.size() < 2) {
 			return false;
@@ -213,10 +236,11 @@ public final class HailsClient {
 			return false;
 		}
 		int spoke = list.get(lit(who, list));
-		if (spoke == TALK) {
+		if (spoke == TALK && !hushed()) {
 			return false;
 		}
-		if (said) {
+		if (said || hushed()) {
+			// (while your words show, a click is taken and does nothing: the wheel is away)
 			return true;
 		}
 		said = true;
@@ -230,12 +254,48 @@ public final class HailsClient {
 		} else {
 			Act act = Act.values()[spoke];
 			ClientPlayNetworking.send(new Hails.Hail(who.getId(), spoke));
+			saidAt = Util.getMillis();
 			open = null;
 			List<Integer> top = spokes(who);
 			int at = top.indexOf(TOPIC + act.topic.ordinal());
 			lit = at >= 0 ? at : Math.max(0, top.indexOf(spoke));
 		}
 		return true;
+	}
+
+	/** The words you just said from the wheel, while they show in its place; null when the wheel is up. */
+	private static Map.@Nullable Entry<List<FormattedCharSequence>, Integer> ownLine() {
+		Minecraft minecraft = Minecraft.getInstance();
+		if (saidAt == 0 || minecraft.player == null) {
+			return null;
+		}
+		long since = Util.getMillis() - saidAt;
+		if (since >= HUSH_MS) {
+			saidAt = 0;
+			return null;
+		}
+		// (a little slack: the words come back from the server after the click)
+		return SpeechBubbles.newestSince(minecraft.player.getId(), saidAt - 50);
+	}
+
+	/** The wheel is away: your words show in its place, or they're still on their way from the server. */
+	private static boolean hushed() {
+		if (saidAt == 0) {
+			return false;
+		}
+		if (ownLine() != null) {
+			return true;
+		}
+		if (saidAt != 0 && Util.getMillis() - saidAt >= WAIT_MS) {
+			// (no words came, or they've faded: the wheel comes back)
+			saidAt = 0;
+		}
+		return saidAt != 0;
+	}
+
+	/** What you just said from the wheel is showing where the wheel was (so {@link OwnSpeechHud} doesn't repeat it). */
+	static boolean showsOwnLine() {
+		return current() != null && ownLine() != null;
 	}
 
 	/** A spoke's label. */
@@ -267,6 +327,25 @@ public final class HailsClient {
 			return;
 		}
 		if (x < 0) {
+			return;
+		}
+		if (hushed()) {
+			// your words, beside the dot where the wheel stood (nothing at all for the moment before they come)
+			Map.Entry<List<FormattedCharSequence>, Integer> line = ownLine();
+			if (line != null) {
+				List<FormattedCharSequence> rows = line.getKey();
+				int w = 0;
+				for (FormattedCharSequence row : rows) {
+					w = Math.max(w, minecraft.font.width(row));
+				}
+				int right = x - GAP;
+				int top = Math.clamp(y - rows.size() * OWN_ROW / 2, 2, Math.max(2, graphics.guiHeight() - rows.size() * OWN_ROW - 2));
+				graphics.fill(right - w - 3, top - 2, right + 2, top + rows.size() * OWN_ROW, HudStyle.PLATE);
+				for (int i = 0; i < rows.size(); i++) {
+					FormattedCharSequence row = rows.get(i);
+					graphics.text(minecraft.font, row, right - minecraft.font.width(row), top + i * OWN_ROW, 0xFF000000 | line.getValue());
+				}
+			}
 			return;
 		}
 		List<Integer> list = spokes(who);

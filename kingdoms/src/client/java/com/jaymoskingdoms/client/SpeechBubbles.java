@@ -141,6 +141,21 @@ public final class SpeechBubbles {
 		return out;
 	}
 
+	/** The newest words over {@code entityId}'s head first shown at or after {@code since} ({@code Util.getMillis()}) and still showing, with their colour; null if none. */
+	static Map.@org.jspecify.annotations.Nullable Entry<List<FormattedCharSequence>, Integer> newestSince(int entityId, long since) {
+		Deque<Line> lines = SAID.get(entityId);
+		long now = Util.getMillis();
+		if (lines != null) {
+			for (java.util.Iterator<Line> it = lines.descendingIterator(); it.hasNext(); ) {
+				Line line = it.next();
+				if (line.until > now && line.shownAt >= since) {
+					return Map.entry(line.rows, line.color);
+				}
+			}
+		}
+		return null;
+	}
+
 	private static void prune() {
 		long now = Util.getMillis();
 		SAID.values().removeIf(lines -> {
