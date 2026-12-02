@@ -20,8 +20,6 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 - [[Inbox/mythos-p3|mythos-p3]] · 2026-12-02 ON HOLD until mythos-p1 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 - [[Inbox/mythos-p4|mythos-p4]] · 2026-12-02 ON HOLD until mythos-p3 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 - [[Inbox/narrator-missing-lines|narrator-missing-lines]] · 2026-11-29 Reassigned from `hermes` to Claude (Andy, vault cleanup: the bots are stopped).
-- [[Inbox/rpg-classes-5|rpg-classes-5]] · 2026-12-02 ON HOLD until rpg-classes-2 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/rpg-classes-6|rpg-classes-6]] · 2026-12-02 ON HOLD until rpg-classes-2 and rpg-classes-4 (wave 2) merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 - [[Inbox/rpg-classes-7|rpg-classes-7]] · 2026-12-02 ON HOLD until rpg-classes-5 and rpg-classes-6 (wave 3) merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 - [[Inbox/rpg-classes-8|rpg-classes-8]] · 2026-12-02 ON HOLD until rpg-classes-7 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 
@@ -31,7 +29,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-5 waiting for a bot, 1 being built, 0 in review: see [[Kanban]].
+7 waiting for a bot, 1 being built, 0 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
