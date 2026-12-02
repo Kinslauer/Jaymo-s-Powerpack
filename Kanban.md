@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-02 01:31). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-02 01:33). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -38,32 +38,32 @@ kanban-plugin: board
 - [ ] [[Inbox/rpg-classes-7|rpg-classes-7]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/rpg-classes-8|rpg-classes-8]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/hair-salon-3|hair-salon-3]] · ☁️ Cloud · blocked
-- [ ] [[Inbox/mythos-c1|mythos-c1]] · for 💻 Odysseus · blocked
-- [ ] [[Inbox/mythos-c2|mythos-c2]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-k2|mythos-k2]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-k3|mythos-k3]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-k4|mythos-k4]] · for 💻 Odysseus · blocked
-- [ ] [[Inbox/mythos-k5|mythos-k5]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-k6|mythos-k6]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-k8|mythos-k8]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-k9|mythos-k9]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-p1|mythos-p1]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-p3|mythos-p3]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-p4|mythos-p4]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/mythos-c1|mythos-c1]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/mythos-c2|mythos-c2]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/mythos-k5|mythos-k5]] · for 💻 Odysseus · blocked
 - [ ] [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]] · 💻 Odysseus · stalled
 
 
 ## Done
 
 **Complete**
-- [x] [[Inbox/Done/zfighter-heritage-beams-into-combos|zfighter-heritage-beams-into-combos]]
-- [x] [[Inbox/Done/zfighter-gaps-9-afterlife-tourneys|zfighter-gaps-9-afterlife-tourneys]]
-- [x] [[Inbox/Done/zfighter-gaps-8-raids|zfighter-gaps-8-raids]]
-- [x] [[Inbox/Done/zfighter-gaps-7-bosses|zfighter-gaps-7-bosses]]
-- [x] [[Inbox/Done/zfighter-gaps-6-items-wishes|zfighter-gaps-6-items-wishes]]
-- [x] [[Inbox/Done/zfighter-gaps-5-training|zfighter-gaps-5-training]]
-- [x] [[Inbox/Done/zfighter-gaps-4-forms|zfighter-gaps-4-forms]]
-- [x] [[Inbox/Done/zfighter-gaps-3-techniques|zfighter-gaps-3-techniques]]
+- [x] [[Inbox/Done/underground-stoneborn-goblin-villages|underground-stoneborn-goblin-villages]]
+- [x] [[Inbox/Done/structures-6-stable-mine-farm|structures-6-stable-mine-farm]]
+- [x] [[Inbox/Done/structures-5-faction-table|structures-5-faction-table]]
+- [x] [[Inbox/Done/structures-1-siege-camps|structures-1-siege-camps]]
+- [x] [[Inbox/Done/small-armies-picks|small-armies-picks]]
+- [x] [[Inbox/Done/realistic-pathable-archery-positions|realistic-pathable-archery-positions]]
+- [x] [[Inbox/Done/nycto-4-models|nycto-4-models]]
+- [x] [[Inbox/Done/hollow-captains-fix|hollow-captains-fix]]
 
 
 %% kanban:settings
