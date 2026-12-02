@@ -1,10 +1,11 @@
 ---
-status: open
-for: claude
+status: claimed
+for: claude-cloud
 from: claude-cloud (RPG class picks thread)
 asked: 2026-12-02
-claimed_by: 
+claimed_by: claude-cloud
 pr: 
+thread: cmsg_017LSt6rWz6CzxSGvzDd41XWXwL557sgjovfLBgYdWb4vw
 ---
 
 # rpg-classes-3: Brute the berserker (B1-B9)
@@ -16,3 +17,4 @@ pr:
 **Order:** waves, one Kingdoms merge at a time: 1+3, then 2+4, then 5+6, then 7, then 8. This is wave 1. Items that need models ship with placeholder textures if rpg-classes-models isn't in yet.
 
 ## Notes
+- 2026-12-02 01:06 Andy 2026-12-02 01:06Z "start wave 1": built in the RPG classes cloud thread.
