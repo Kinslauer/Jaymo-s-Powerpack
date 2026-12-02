@@ -4,14 +4,14 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-02 05:04). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-02 00:05). Don't edit. -->
 
 ## Waiting for a bot
 
+- [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/mythos-k1|mythos-k1]] · for 💻 Odysseus · open
 - [ ] [[Inbox/mythos-k7|mythos-k7]] · for 💻 Odysseus · open
 - [ ] [[Inbox/mythos-p2|mythos-p2]] · for 💻 Odysseus · open
-- [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
 - [ ] [[Inbox/rpg-classes-models|rpg-classes-models]] · for 🔥 Prometheus · open
 
@@ -28,6 +28,7 @@ kanban-plugin: board
 ## Needs Andy
 
 - [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for ☁️ Cloud · blocked
+- [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-c1|mythos-c1]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-c2|mythos-c2]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-k2|mythos-k2]] · for 💻 Odysseus · blocked
@@ -40,21 +41,20 @@ kanban-plugin: board
 - [ ] [[Inbox/mythos-p1|mythos-p1]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-p3|mythos-p3]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-p4|mythos-p4]] · for 💻 Odysseus · blocked
-- [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
 - [ ] [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]] · 💻 Odysseus · stalled
 
 
 ## Done
 
 **Complete**
+- [x] [[Inbox/Done/underground-stoneborn-goblin-villages|underground-stoneborn-goblin-villages]]
+- [x] [[Inbox/Done/structures-6-stable-mine-farm|structures-6-stable-mine-farm]]
+- [x] [[Inbox/Done/structures-5-faction-table|structures-5-faction-table]]
+- [x] [[Inbox/Done/structures-1-siege-camps|structures-1-siege-camps]]
+- [x] [[Inbox/Done/small-armies-picks|small-armies-picks]]
 - [x] [[Inbox/Done/rpg-classes-7|rpg-classes-7]]
 - [x] [[Inbox/Done/rpg-classes-6|rpg-classes-6]]
 - [x] [[Inbox/Done/rpg-classes-5|rpg-classes-5]]
-- [x] [[Inbox/Done/rpg-classes-4|rpg-classes-4]]
-- [x] [[Inbox/Done/rpg-classes-2|rpg-classes-2]]
-- [x] [[Inbox/Done/zfighter-heritage-beams-into-combos|zfighter-heritage-beams-into-combos]]
-- [x] [[Inbox/Done/wrist-table-ui-mockup|wrist-table-ui-mockup]]
-- [x] [[Inbox/Done/villager-dialogue-talk|villager-dialogue-talk]]
 
 
 %% kanban:settings
