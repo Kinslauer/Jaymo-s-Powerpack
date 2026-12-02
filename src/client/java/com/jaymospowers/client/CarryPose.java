@@ -95,8 +95,8 @@ public final class CarryPose {
 	static final float OVERHEAD_ARMS = -2.95F, OVERHEAD_SPREAD = 0.14F, OVERHEAD_SPREAD_MAX = 0.5F;
 	/** Holding a block: both arms raised this far forward (radians). */
 	static final float BLOCK_ARMS = -1.1F;
-	/** Holding a severed part: the right arm a little forward (radians), out from the side. */
-	static final float PART_ARM = -0.5F, PART_ARM_OUT = 0.12F;
+	/** Holding a severed part: the right arm held out ahead (radians, its hand where SeveredPart puts the part), out from the side. */
+	static final float PART_ARM = -0.95F, PART_ARM_OUT = 0.1F;
 	/** (0.15.42) Picking up: reaching down (seconds), then lifting until; setting down takes this long before the hold eases out. */
 	static final float PICKUP_REACH = 0.25F, PICKUP_TIME = 0.6F, SET_DOWN_TIME = 0.4F;
 	/** The bend to pick up or set down: at the hips (radians), lowered (model pixels), knees, arms reaching down, head. */
@@ -642,9 +642,9 @@ public final class CarryPose {
 			if (!right) {
 				return false;
 			}
-			// the right hand low at your side, holding it
-			poseStack.translate(0.05F, -0.25F, 0.0F);
-			poseStack.rotateDegrees(Axis.XP, 20.0F);
+			// the right hand out ahead at hip height, holding it up where you can see it
+			poseStack.translate(0.05F, -0.14F, 0.0F);
+			poseStack.rotateDegrees(Axis.XP, 12.0F);
 			return true;
 		}
 		if (hold == Carry.BLOCK) {

@@ -1,0 +1,6 @@
+{
+  "screen.jaymospowers.unbound_key": "No key set",
+  "screen.jaymospowers.unbound_key.body": "%1$s (%2$s) has no key yet. Press the key or mouse button you want for it, or Esc to leave it for now. You can change it later in Controls.",
+  "screen.jaymospowers.unbound_key.later": "Not now",
+  "screen.jaymospowers.unbound_key.never": "Never ask"
+}
