@@ -1,5 +1,5 @@
 ---
-status: running
+status: stalled
 task: Stylish combat for Darktide and Arsenal (swaps, cancels, steps, dash attacks, meter, taunt, synergies)
 branch: claude/project-thread-06dzj5
 with: 
@@ -24,3 +24,4 @@ jump and dash cancels, stepping to foes, and synergies. All 24 picked rows plus 
 - Patch 1: weapon swaps keep the string, jump cancel, enemy-step reactions, heavy steps.
 
 ## Done
+- 2026-12-02 11:41 No sign of work for 30 min: marked stalled (whoever ran it stopped).
