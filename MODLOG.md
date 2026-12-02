@@ -11267,3 +11267,15 @@ the three sagas as they are now (they move to the tale engine in wave 2).
 
 - **Downed hunched GeckoLib bodies** (Andy: "Grave gnawers dont ragdoll correctly"): a downed grave-gnawer kept its modelled hunch lying down, its chest and head propped up and its arms thrown up, since GeckoLib added the downed pose's limb turns on top of the turns its bones are modelled with. `DownedPose.geo` now sets the limbs outright and straightens everything they hang from (`client/wounds/GeoStraighten`), so it lies, crawls and slumps like anyone else. Same for the gnawer leader, river drowned, hags, grave brute, fog-wight and bloated dead.
 - Built; not played.
+
+## 0.30.26 (2026-12-02): stylish combat 6 - the Arsenal's Far stance (#2618)
+
+- **Far** (`power.arsenal.ArsenalFar`, left arrow): every Reach brings the void flintlock pair, unless one is already in
+  hand. A flintlock fired in Far is never spent, so there's no reload.
+- **Charged shots, every ranged weapon** held to shoot (bows, crossbows as they load, tridents, the flintlocks, other
+  mods' bows and crossbows): a purple ball gathers at the arrow's tip or the muzzle and a bar fills on the action bar,
+  5 s to full. What it shoots hits harder by the hold (up to 4x); a full charge goes off where it lands like TNT. A tap
+  is still a plain shot. TaCZ guns fire their own way and aren't charged.
+- **Portal ammo**: after the first real shot in Far, bows and crossbows draw arrows of portal energy and never use up
+  yours (`PlayerArrowPickMixin`); they trail violet and can't be picked up.
+- Compiled; not played.
