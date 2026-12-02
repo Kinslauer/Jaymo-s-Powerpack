@@ -169,7 +169,7 @@ public final class ZFighterPodTrip {
 		builder -> builder.persistent(Codec.INT).copyOnDeath());
 
 	/** Server → client: the flight is under way; show it. {@code to} is a destination index or Home. */
-	/** (Lanterns) {@code ki}: flown on the fighter's own ki ({@link KiVoyage}), no pod. */
+	/** (Lanterns) {@code ki}: flown on the fighter's own ki, no pod (no trip sends it now: flyers cross in the open, {@link SpaceFlight}). */
 	public record Flight(int to, int ticks, boolean skippable, boolean lens, boolean ki) implements CustomPacketPayload {
 		public static final Type<Flight> TYPE = new Type<>(JaymosPowers.id("zfighter_space_flight"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Flight> CODEC = CustomPacketPayload.codec(
@@ -201,8 +201,9 @@ public final class ZFighterPodTrip {
 		PayloadTypeRegistry.clientboundPlay().register(Flight.TYPE, Flight.CODEC);
 		// (0.20.36) nothing hurts you on a trip, but in an ambush you are out of the pod and fair game
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> hurting
-			|| !(entity instanceof ServerPlayer player && (shielded(player) || KiVoyage.voyaging(player))));
-		KiVoyage.init();
+			|| !(entity instanceof ServerPlayer player && shielded(player)));
+		// flying out to the far worlds without a pod (anyone in the air, past the top of the high sky)
+		SpaceFlight.init();
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			if (entity instanceof ServerPlayer player) {
 				Trip trip = TRIPS.get(player.getUUID());
@@ -750,7 +751,7 @@ public final class ZFighterPodTrip {
 	}
 
 	/** {@code pos} if you can stand there, otherwise the open ground at its column. */
-	private static BlockPos groundAt(ServerLevel level, BlockPos pos) {
+	static BlockPos groundAt(ServerLevel level, BlockPos pos) {
 		level.getChunk(pos.getX() >> 4, pos.getZ() >> 4);
 		if (standable(level, pos)) {
 			return pos;
@@ -764,7 +765,7 @@ public final class ZFighterPodTrip {
 	}
 
 	/** Open ground anywhere on a far world: a random flat dry spot (a cave floor on Cinder, a wreck's deck in the Maw). */
-	private static BlockPos ground(ServerLevel level, ZFighterSpace.Dest dest, ServerPlayer player) {
+	static BlockPos ground(ServerLevel level, ZFighterSpace.Dest dest, ServerPlayer player) {
 		RandomSource random = level.getRandom();
 		// where the pilot last lifted off from this world, unless they asked for somewhere new
 		BlockPos marked = PodMarks.landing(level, dest, player);

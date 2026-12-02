@@ -106,6 +106,7 @@ public final class ZFighterPowerClient implements PowerClient {
 		// (0.18.53) star charts' book page, and the worlds read as lights in the night sky
 		com.jaymospowers.client.power.zfighter.sky.SkyPlanets.init();
 		com.jaymospowers.client.power.zfighter.sky.HighSkyClient.init();
+		com.jaymospowers.client.power.zfighter.sky.SpaceFlightClient.init();
 		ZFighterFlightScreen.register();
 		FlightClient.init();
 		// (0.17.60) the tournament bracket

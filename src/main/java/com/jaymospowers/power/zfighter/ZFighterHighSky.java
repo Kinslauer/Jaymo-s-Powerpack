@@ -131,7 +131,7 @@ public final class ZFighterHighSky {
 	private static void breathe(ServerPlayer player) {
 		UUID id = player.getUUID();
 		if (!player.isAlive() || player.isSpectator() || player.isCreative() || !in(player)
-			|| player.getVehicle() instanceof com.jaymospowers.power.zfighter.pod.PodEntity) {
+			|| player.getVehicle() instanceof com.jaymospowers.power.zfighter.pod.PodEntity || SpaceFlight.crossing(player)) {
 			CHOKING.remove(id);
 			if (!in(player)) {
 				TOLD.remove(id);
