@@ -2,7 +2,10 @@ package com.jaymoskingdoms.wild;
 
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.ScentTrails;
+import com.jaymoskingdoms.disasters.Calamities;
+import com.jaymoskingdoms.disasters.Calamity;
 import com.jaymoskingdoms.disasters.Mist;
+import com.jaymoskingdoms.sailing.Winds;
 import com.jaymoskingdoms.Vampires;
 import com.jaymoskingdoms.mixin.MobAccessor;
 import java.util.ArrayList;
@@ -50,7 +53,7 @@ import org.jspecify.annotations.Nullable;
  * <ul>
  * <li><b>Scent</b> ({@link #scentRange}): a wild wolf smells a player within {@link #SCENT_RANGE} blocks, less for a
  * sneaking player ({@link #SNEAK_SCENT}) or in the rain ({@link #RAIN_SCENT}), more for a wounded one
- * ({@link #WOUNDED_SCENT}). Out in the open the wind ({@link #wind}, which slowly turns through the day) carries it:
+ * ({@link #WOUNDED_SCENT}). Out in the open the wind ({@link #wind}, the world's own) carries it, farther the harder it blows:
  * a wolf downwind smells you from {@link #DOWNWIND} times as far, one upwind only {@link #UPWIND}. Farther than
  * that, a fresh footstep of yours near the wolf ({@link ScentTrails}) is enough to pick up the trail.</li>
  * <li><b>Shadowing</b> ({@link StalkGoal}): a stalking wolf goes quiet and keeps to a ring round you, from
@@ -83,6 +86,17 @@ public final class WolfStalkers {
 	static final float WOUNDED = 0.5F;
 	/** Wind: how much farther a wolf straight downwind smells, how much less one straight upwind. */
 	static final double DOWNWIND = 1.6, UPWIND = 0.4;
+	/**
+	 * How much of that the wind gives, in still air and in a gale ({@link Winds#strength} at the calm and gale marks):
+	 * still air keeps your scent close round you, a stiff breeze carries it far downwind.
+	 */
+	static final double CALM_WIND = 0.3, GALE_WIND = 1.6;
+	static final float CALM_STRENGTH = 0.45F, GALE_STRENGTH = 1.15F;
+	/** A ridge between rising this many blocks over both cuts the scent to this share; checked at this many points between. */
+	static final double RIDGE_RISE = 2.0, RIDGE = 0.35;
+	static final int RIDGE_SAMPLES = 5;
+	/** In a blizzard the snow smothers scent to this share. */
+	static final double BLIZZARD_SCENT = 0.5;
 	/** A footstep this fresh (ticks), this near the wolf (blocks, times the scent shares), puts it on the trail. */
 	static final int TRAIL_FRESH = 1200;
 	static final double TRAIL_NEAR = 12.0;
@@ -336,25 +350,56 @@ public final class WolfStalkers {
 
 	// ---- the nose ------------------------------------------------------------------------------------------------------
 
-	/** The way the wind blows (a unit vector, the way the air moves), turning slowly through the day. */
+	/**
+	 * The way the wind blows (a unit vector, the way the air moves): the world's own wind ({@link Winds#way}), the one that
+	 * drives the storm cells, fills the sails and lays the smoke over, so what you see blowing is what carries your scent.
+	 */
 	static Vec3 wind(ServerLevel level) {
-		double t = level.getGameTime();
-		double angle = t / 24000.0 * Math.PI * 0.7 + Math.sin(t / 5300.0) * 1.1 + level.getSeed() % 7;
-		return new Vec3(Math.cos(angle), 0.0, Math.sin(angle));
+		return Winds.way();
 	}
 
-	/** The wind's share for a wolf at {@code wolf} smelling a player at {@code player}: more downwind, less upwind, none under cover. */
-	public static double windShare(ServerLevel level, Vec3 player, Vec3 wolf) {
+	/**
+	 * The wind's share for an animal at {@code nose} smelling a player at {@code player}: more downwind, less upwind. How
+	 * much more or less goes with how hard the wind blows there ({@link #CALM_WIND} in still air, {@link #GALE_WIND} in a
+	 * gale) and how much of it reaches the player ({@link Winds#shelter}: in the lee of a hill or a wood the scent pools
+	 * instead of carrying). A ridge between the two that stands over both blocks it ({@link #RIDGE}), and a blizzard
+	 * smothers it ({@link #BLIZZARD_SCENT}). Under a roof, or in a world with no sky, the wind plays no part.
+	 */
+	public static double windShare(ServerLevel level, Vec3 player, Vec3 nose) {
 		BlockPos at = BlockPos.containing(player);
 		if (!level.dimensionType().hasSkyLight() || level.dimensionType().hasCeiling() || !level.canSeeSky(at.above())) {
 			return 1.0;
 		}
-		Vec3 off = wolf.subtract(player).multiply(1.0, 0.0, 1.0);
-		if (off.lengthSqr() < 1.0E-4) {
-			return 1.0;
+		double share = 1.0;
+		Vec3 off = nose.subtract(player).multiply(1.0, 0.0, 1.0);
+		if (off.lengthSqr() >= 1.0E-4) {
+			double along = off.normalize().dot(wind(level));
+			float strength = Winds.strength(level, player.x, player.z);
+			double blow = Mth.clamp((strength - CALM_STRENGTH) / (GALE_STRENGTH - CALM_STRENGTH), 0.0, 1.0);
+			double reach = Mth.lerp(blow, CALM_WIND, GALE_WIND) * Math.min(1.0, Winds.shelter(level, player.x, player.y + 1.6, player.z));
+			share = along >= 0.0 ? 1.0 + (DOWNWIND - 1.0) * along * reach : 1.0 + (1.0 - UPWIND) * along * Math.max(reach, 0.5);
 		}
-		double along = off.normalize().dot(wind(level));
-		return along >= 0.0 ? 1.0 + (DOWNWIND - 1.0) * along : 1.0 + (1.0 - UPWIND) * along;
+		if (ridge(level, player, nose)) {
+			share *= RIDGE;
+		}
+		if (Calamities.cover(level, Calamity.BLIZZARD, player.x, player.z) > 0.5F) {
+			share *= BLIZZARD_SCENT;
+		}
+		return share;
+	}
+
+	/** Whether the land between {@code a} and {@code b} rises {@link #RIDGE_RISE} blocks over both (only loaded land counts). */
+	static boolean ridge(ServerLevel level, Vec3 a, Vec3 b) {
+		double over = Math.max(a.y, b.y) + RIDGE_RISE;
+		for (int i = 1; i < RIDGE_SAMPLES; i++) {
+			double t = i / (double) RIDGE_SAMPLES;
+			int x = Mth.floor(Mth.lerp(t, a.x, b.x)), z = Mth.floor(Mth.lerp(t, a.z, b.z));
+			if (level.hasChunk(x >> 4, z >> 4)
+				&& level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) > over) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** The shares of scent {@code player} gives off, before the wind. */
