@@ -6,6 +6,22 @@
     "jaymoskingdoms:plate_sabatons",
     "jaymoskingdoms:red_iron_boots",
     "jaymoskingdoms:northman_fur_boots",
-    "jaymoskingdoms:northman_bone_boots"
+    "jaymoskingdoms:northman_bone_boots",
+    {
+      "id": "jaymoskingdoms:lightning_robe_feet",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:netherite_lightning_robe_feet",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:fulgurite_robe_feet",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:stormweave_robe_feet",
+      "required": false
+    }
   ]
 }

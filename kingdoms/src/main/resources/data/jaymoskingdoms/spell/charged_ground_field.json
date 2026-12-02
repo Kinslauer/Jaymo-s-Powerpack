@@ -1,0 +1,128 @@
+{
+  "school": "spell_power:lightning",
+  "range": 0.0,
+  "tier": 3,
+  "type": "PASSIVE",
+  "passive": {
+    "triggers": []
+  },
+  "deliver": {
+    "type": "CLOUD",
+    "clouds": [
+      {
+        "spawn_ticks": 10,
+        "despawn_ticks": 10,
+        "volume": {
+          "radius": 3.0,
+          "area": {
+            "vertical_range_multiplier": 0.6,
+            "distance_dropoff": "NONE"
+          }
+        },
+        "time_to_live_seconds": 3.0,
+        "impact_tick_interval": 20,
+        "spawn": {
+          "sound": {
+            "id": "spell_engine:generic_lightning_release",
+            "volume": 0.4,
+            "pitch": 1.4,
+            "randomness": 0.1
+          }
+        },
+        "client_data": {
+          "light_level": 10,
+          "particles": [
+            {
+              "id": "spell_engine:magic_spark",
+              "appearance": {
+                "color": 4294928127,
+                "scale": 0.6
+              },
+              "batch": {
+                "count": 2.0,
+                "shape": "PILLAR",
+                "anchor": "ENTITY",
+                "vertical_origin": 0.1,
+                "min_speed": 0.02,
+                "max_speed": 0.12
+              }
+            },
+            {
+              "id": "spell_engine:lightning_arc_a",
+              "appearance": {
+                "color": 4294928127,
+                "scale": 0.5
+              },
+              "batch": {
+                "count": 0.3,
+                "shape": "PILLAR",
+                "anchor": "ENTITY",
+                "vertical_origin": 0.1,
+                "min_speed": 0.01,
+                "max_speed": 0.03
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "impacts": [
+    {
+      "action": {
+        "type": "CUSTOM",
+        "custom": {
+          "intent": "HARMFUL",
+          "handler": "jaymoskingdoms:fx_impact_small"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "DAMAGE",
+        "damage": {
+          "spell_power_coefficient": 0.2,
+          "knockback": 0.0
+        }
+      },
+      "visuals": {
+        "particles": [
+          {
+            "id": "spell_engine:magic_spark",
+            "appearance": {
+              "color": 4294928127,
+              "motion": "BURST",
+              "scale": 0.6
+            },
+            "batch": {
+              "count": 5,
+              "shape": "SPHERE",
+              "anchor": "ENTITY",
+              "min_speed": 0.15,
+              "max_speed": 0.45
+            }
+          }
+        ]
+      },
+      "sound": {
+        "id": "minecraft:entity.lightning_bolt.impact",
+        "volume": 0.25,
+        "pitch": 1.6,
+        "randomness": 0.15
+      }
+    },
+    {
+      "action": {
+        "type": "CUSTOM",
+        "custom": {
+          "intent": "HARMFUL",
+          "handler": "jaymoskingdoms:shock/20"
+        }
+      }
+    }
+  ],
+  "cost": {
+    "exhaust": 0.0,
+    "durability": 0
+  }
+}

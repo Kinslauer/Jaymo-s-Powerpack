@@ -28,6 +28,22 @@
     "jaymoskingdoms:turban_helm",
     "jaymoskingdoms:red_iron_helmet",
     "jaymoskingdoms:northman_fur_cap",
-    "jaymoskingdoms:northman_bone_helm"
+    "jaymoskingdoms:northman_bone_helm",
+    {
+      "id": "jaymoskingdoms:lightning_robe_head",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:netherite_lightning_robe_head",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:fulgurite_robe_head",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:stormweave_robe_head",
+      "required": false
+    }
   ]
 }

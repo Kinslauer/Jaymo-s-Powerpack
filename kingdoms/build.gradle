@@ -113,6 +113,9 @@ dependencies {
 	// Spell Power (GPL-3.0, Daedelus; in Powers' pack, needed by Spell Engine): the storm's spells (storm/) read its lightning school.
 	// Compiled against, never required.
 	compileOnly "maven.modrinth:spell-power:YdRPWTj8"
+	// Armor Model API (MIT, Daedelus; in Powers' pack, needed by Wizards): client/storm/StormRobesClient draws the storm robes'
+	// models with it. Compiled against, never required.
+	compileOnly "maven.modrinth:armor-model-api:1smYVF1k"
 	// Simple Voice Voice Changer (CC BY-NC-SA 4.0, sawiq; in Powers' pack): client/VoiceChangerCompat turns a player's
 	// voice for a werewolf, a Great Ape or a disguise (VoiceMasks) through its API. Compiled against, never required.
 	compileOnly "maven.modrinth:simple-voice-voice-changer:acFxvUQp"

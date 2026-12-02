@@ -55,6 +55,9 @@ public class StormCloudEntity extends SpellCloud {
 	private double cachedBase = -1.0;
 	private int cachedAt;
 	private boolean ringSent;
+	/** Pulses so far (Rolling Thunder's count) and the game tick of the last one. */
+	private int pulses;
+	private long lastPulseTime = -1L;
 	private boolean fed;
 	private Spell.Delivery.@Nullable Cloud fedData;
 	/** Client: the tick its fading was first seen, -1 before. */
@@ -70,6 +73,18 @@ public class StormCloudEntity extends SpellCloud {
 	}
 
 	/** How high its base sits over its ground point, refreshed every two seconds. */
+	/**
+	 * This pulse's number, counting from 1: every foe struck in one game tick is struck by the same pulse. Rolling Thunder
+	 * ({@code StormPerks}) doubles every third. Stormcaller's StormCloudEntity.pulse.
+	 */
+	public int pulse(long gameTime) {
+		if (gameTime != this.lastPulseTime) {
+			this.lastPulseTime = gameTime;
+			this.pulses++;
+		}
+		return this.pulses;
+	}
+
 	public double cloudBase() {
 		if (cachedBase < 0.0 || tickCount - cachedAt >= BASE_REFRESH_TICKS) {
 			cachedBase = computeBase(level(), position(), radius());

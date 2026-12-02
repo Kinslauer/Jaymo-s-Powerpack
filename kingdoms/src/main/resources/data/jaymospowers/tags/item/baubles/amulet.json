@@ -3,6 +3,14 @@
   "values": [
     "jaymoskingdoms:necklace_of_tusks",
     "jaymoskingdoms:garlic_wreath",
-    "jaymoskingdoms:holy_symbol"
+    "jaymoskingdoms:holy_symbol",
+    {
+      "id": "jaymoskingdoms:stormheart_necklace",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:thunderstrike_necklace",
+      "required": false
+    }
   ]
 }

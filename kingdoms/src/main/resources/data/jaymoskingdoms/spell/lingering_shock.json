@@ -1,0 +1,12 @@
+{
+  "school": "spell_power:lightning",
+  "range": 0.0,
+  "tier": 2,
+  "type": "MODIFIER",
+  "modifiers": [
+    {
+      "spell_pattern": "jaymoskingdoms:lightning_nova",
+      "effect_duration_add": 0.5
+    }
+  ]
+}

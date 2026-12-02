@@ -26,16 +26,26 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * forms source only ever offers forms that fit the hand.</li>
  * </ul>
  * (0.7.625) The same for Powers' takedowns on a bare hand (in Time Flow, or locked on).
+ * <p>
+ * The lightning tome in the main hand takes the storm spells its holder has learned ({@code #jaymoskingdoms:lightning_tome}:
+ * Chain Lightning, the Nova, the Strike, the Thunderstorm, the Elemental), so they sit on the skill bar with the tome as with a
+ * staff. The tome's own clicks stay its own. Checked before the forms, which a tome doesn't have.
  * Runs on both sides, as Spell Engine does.
  */
 @Mixin(value = SpellContainerSource.class, remap = false)
 abstract class SpellContainerSourceMixin {
+	/** The storm spells the lightning tome takes. */
+	private static final String LIGHTNING_TOME = "jaymoskingdoms:lightning_tome";
+
 	@ModifyExpressionValue(method = "update", at = @At(value = "INVOKE",
 		target = "Lnet/spell_engine/api/spell/container/SpellContainerHelper;containerFromItemStack(Lnet/minecraft/world/item/ItemStack;)Lnet/spell_engine/api/spell/container/SpellContainer;"))
 	private static SpellContainer jaymoskingdoms$formWeapon(SpellContainer held, @Local(argsOnly = true) Player player) {
 		if (player != null && com.jaymoskingdoms.forms.Forms.barOff(player)) {
 			// the chain axe without a lock: not even its own weapon skill, which would take right click from the throw
 			return null;
+		}
+		if (player != null && (held == null || !held.isResolver()) && player.getMainHandItem().is(com.jaymoskingdoms.Tomes.TOMES.get("lightning"))) {
+			return new SpellContainer(SpellContainer.ContentType.TAG, LIGHTNING_TOME, "", "", 0, List.of(), 0);
 		}
 		if (player == null || held != null && held.isResolver() || FormSkills.spells(player).isEmpty()) {
 			return held;
