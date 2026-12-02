@@ -34,7 +34,9 @@ import org.jspecify.annotations.Nullable;
 public final class Learnables {
 	/** Spells that come with the weapon (wands' and staffs' own): no perk needed. */
 	static final Set<String> INNATE = Set.of("wizards:arcane_bolt", "wizards:arcane_blast", "wizards:fire_scorch", "wizards:fireball",
-		"wizards:fire_blast", "wizards:frost_shard", "wizards:frostbolt", "jaymoskingdoms:spark", "jaymoskingdoms:lightning_bolt");
+		"wizards:fire_blast", "wizards:frost_shard", "wizards:frostbolt", "jaymoskingdoms:spark", "jaymoskingdoms:lightning_bolt",
+		// Paladins & Priests' holy wand and staff
+		"paladins:heal", "paladins:holy_shock");
 
 	private static final Map<Perk, String> SPELLS = new EnumMap<>(Perk.class);
 	private static final Map<Perk, String> FORMS = new EnumMap<>(Perk.class);
@@ -60,6 +62,10 @@ public final class Learnables {
 		}
 		spell(Perk.WARRIOR_CHARGE, "rogues:charge");
 		spell(Perk.WARRIOR_LAST_STAND, "rogues:last_stand");
+		// the weapon skills' upgrades (Weapon Forms, anyone): our Spell Engine passives and modifiers
+		for (WeaponUpgradePerks.Row row : WeaponUpgradePerks.ROWS) {
+			spell(row.perk(), row.spell());
+		}
 		for (Perk perk : List.of(Perk.MARKED_QUARRY, Perk.TANGLE_CORD, Perk.CAST_OFF_CLOAK, Perk.SHEATH_DRAW, Perk.CRESCENT_SWEEP,
 			Perk.RAIN_OF_CUTS, Perk.GROUND_STOMP, Perk.FALLING_FIST, Perk.RENDING_CLAW, Perk.FERAL_POUNCE, Perk.SPEAR_LUNGE,
 			Perk.COUCHED_LANCE, Perk.PINNING_THROW, Perk.DISARM_RUSH, Perk.DRY_REMARK)) {
@@ -120,8 +126,23 @@ public final class Learnables {
 		if (INNATE.contains(id)) {
 			return true;
 		}
+		// Paladins & Priests' spells: their node on the class tree
+		String node = SpellUpgrades.teacher(id);
+		if (node != null) {
+			return ClassTrees.has(player, node) > 0;
+		}
 		Perk perk = BY_SPELL.get(id);
 		return perk == null || Skills.of(player).rank(perk) > 0;
+	}
+
+	/** Whether {@code player} has a rank in the perk keyed {@code key} (Jaymo's Powers asks, by name). */
+	public static boolean hasPerk(Player player, String key) {
+		for (Perk perk : Perk.values()) {
+			if (perk.key().equals(key)) {
+				return Skills.of(player).rank(perk) > 0;
+			}
+		}
+		return false;
 	}
 
 	/** The RPG Series spells {@code player} has learned, for Spell Engine's spell bar. */
@@ -133,6 +154,8 @@ public final class Learnables {
 				out.add(e.getValue());
 			}
 		}
+		// the class trees' spell upgrades learned: Spell Engine passives and modifiers
+		out.addAll(SpellUpgrades.spells(player));
 		return out;
 	}
 
@@ -216,9 +239,39 @@ public final class Learnables {
 			if (wizards != mage || p.rank(perk) > 0 || classLocked(player, perk)) {
 				continue;
 			}
+			// a weapon form's upgrade pair: one or the other, so not the one whose twin they took
+			Perk twin = WeaponUpgradePerks.fork(perk);
+			if (twin != null && p.rank(twin) > 0) {
+				continue;
+			}
 			if (perk.requires.stream().allMatch(need -> p.rank(need) > 0) && giveFree(player, perk)) {
 				return "skill.jaymoskingdoms.perk." + perk.key();
 			}
+		}
+		return teachUpgrade(player, mage);
+	}
+
+	/**
+	 * With no spell left to teach, a trainer drills a spell upgrade on the class trees instead: the first upgrade node of
+	 * the player's classes (the Mage's for a court wizard, the others' for a veteran guard) that they could take now but for
+	 * points. It's given free and kept through a respec, as a taught spell is. Returns its name key, or null.
+	 */
+	static @Nullable String teachUpgrade(ServerPlayer player, boolean mage) {
+		for (String key : SpellUpgrades.keys()) {
+			ClassTrees.Node node = ClassTrees.node(key);
+			if (node == null || node.of(Classes.PlayerClass.MAGE) != mage) {
+				continue;
+			}
+			String why = ClassTrees.blocked(player, node);
+			if (why != null && !why.equals("gui.jaymoskingdoms.skills.blocked.points")) {
+				continue;
+			}
+			Skills.Progress p = Skills.of(player);
+			Map<String, Integer> ranks = new HashMap<>(p.ranks());
+			ranks.put(node.rankKey(), 1);
+			ranks.put(node.rankKey() + ClassTrees.KEPT_MARK, 1);
+			player.setAttached(Skills.PROGRESS, new Skills.Progress(p.xp(), Map.copyOf(ranks)));
+			return node.nameKey();
 		}
 		return null;
 	}

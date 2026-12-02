@@ -1,0 +1,34 @@
+{
+  "school": "spell_power:physical_melee",
+  "range": 0.0,
+  "tier": 1,
+  "type": "PASSIVE",
+  "passive": {
+    "triggers": [
+      {
+        "type": "ROLL",
+        "chance": 0.25
+      }
+    ]
+  },
+  "target": {
+    "type": "FROM_TRIGGER"
+  },
+  "impacts": [
+    {
+      "action": {
+        "type": "COOLDOWN",
+        "cooldown": {
+          "actives": {
+            "id": "rogues:charge",
+            "duration_multiplier": 0.0
+          }
+        },
+        "apply_to_caster": true
+      }
+    }
+  ],
+  "cost": {
+    "durability": 0
+  }
+}

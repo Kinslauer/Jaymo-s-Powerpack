@@ -1,0 +1,26 @@
+{
+  "school": "spell_power:healing",
+  "range": 0.0,
+  "tier": 1,
+  "type": "MODIFIER",
+  "modifiers": [
+    {
+      "spell_pattern": "paladins:penance",
+      "mutate_impacts": "APPEND",
+      "impacts": [
+        {
+          "action": {
+            "type": "STATUS_EFFECT",
+            "status_effect": {
+              "effect_id": "jaymoskingdoms:hysteria",
+              "duration": 5.0,
+              "amplifier": 1,
+              "amplifier_cap": 2,
+              "apply_mode": "ADD"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

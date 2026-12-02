@@ -479,6 +479,8 @@
   "message.jaymoskingdoms.rpg_gate.or": "%s or %s",
   "message.jaymoskingdoms.class.chosen": "You are a %s now.",
   "message.jaymoskingdoms.class.reborn": "The writ crumbles. What you were falls away; choose again.",
+  "message.jaymoskingdoms.forgetting_orb.used": "You gaze into the orb, and what you learned slips away: every point is yours to spend again.",
+  "message.jaymoskingdoms.forgetting_orb.nothing": "The orb shows you nothing: you have learned nothing to forget.",
   "message.jaymoskingdoms.spell.learned": "You learn %s. Sneak and use your staff to turn to it.",
   "message.jaymoskingdoms.spell.only": "Your staff knows only %s. Read scrolls to learn more.",
   "message.jaymoskingdoms.spell.turned": "Staff: %s",

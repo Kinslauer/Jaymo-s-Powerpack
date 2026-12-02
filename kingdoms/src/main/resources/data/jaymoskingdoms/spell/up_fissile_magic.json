@@ -1,0 +1,81 @@
+{
+  "school": "spell_power:arcane",
+  "range": 0.0,
+  "tier": 1,
+  "type": "PASSIVE",
+  "passive": {
+    "triggers": [
+      {
+        "type": "SPELL_IMPACT_SPECIFIC",
+        "chance": 0.2,
+        "chance_batching": true,
+        "spell": {
+          "school": "arcane",
+          "type": "ACTIVE"
+        },
+        "impact": {
+          "impact_type": "DAMAGE"
+        }
+      }
+    ]
+  },
+  "target": {
+    "type": "FROM_TRIGGER"
+  },
+  "area_impact": {
+    "radius": 2.5,
+    "area": {
+      "distance_dropoff": "SQUARED"
+    },
+    "visuals": {
+      "particles": [
+        {
+          "id": "spell_engine:magic_arcane",
+          "appearance": {
+            "color": 4284940287
+          },
+          "batch": {
+            "count": 30.0,
+            "shape": "SPHERE",
+            "anchor": "ENTITY",
+            "min_speed": 0.5,
+            "max_speed": 0.5
+          }
+        },
+        {
+          "id": "spell_engine:area_effect_642",
+          "appearance": {
+            "color": 4284940287,
+            "facing": "CAMERA"
+          },
+          "batch": {
+            "count": 1.0,
+            "shape": "SPHERE",
+            "anchor": "ENTITY"
+          }
+        }
+      ]
+    },
+    "sound": {
+      "id": "wizards:arcane_blast_impact"
+    }
+  },
+  "impacts": [
+    {
+      "action": {
+        "type": "DAMAGE",
+        "damage": {
+          "spell_power_coefficient": 0.4,
+          "knockback": 0.2
+        },
+        "allow_on_center_target": false
+      }
+    }
+  ],
+  "cost": {
+    "durability": 0,
+    "cooldown": {
+      "duration": 1.0
+    }
+  }
+}

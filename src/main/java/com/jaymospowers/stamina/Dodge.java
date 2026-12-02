@@ -344,7 +344,7 @@ public final class Dodge {
 			ROLLED.remove(player.getUUID());
 		}
 		// (a landing roll is the landing's: it goes whatever came before it)
-		if (!Feathers.spend(player, start.dash() ? DASH_COST : COST)) {
+		if (!Feathers.spend(player, cost(player, start.dash() ? DASH_COST : COST))) {
 			return;
 		}
 		LAST.put(player.getUUID(), now);
@@ -377,12 +377,17 @@ public final class Dodge {
 		}
 	}
 
+	/** What a dodge of {@code base} stamina costs {@code player} now: half under Kingdoms' Tactical Maneuver (a Ranger's tree upgrade). */
+	private static int cost(ServerPlayer player, int base) {
+		return com.jaymospowers.compat.KingdomsCompat.hasEffect(player, "tactical_maneuver") ? Math.max(1, (base + 1) / 2) : base;
+	}
+
 	/** The key held into a dash: it goes on into the roll from now, the way the dash went. Once, till they're upright again. */
 	private static void extend(ServerPlayer player) {
 		Rolling rolling = player.getAttached(ROLLING);
 		long now = player.level().getGameTime();
 		if (rolling == null || rolling.kind() != DASH || now - rolling.start() >= DASH_TICKS || ROLLED.contains(player.getUUID())
-			|| !Feathers.spend(player, COST - DASH_COST)) {
+			|| !Feathers.spend(player, cost(player, COST - DASH_COST))) {
 			return;
 		}
 		ROLLED.add(player.getUUID());

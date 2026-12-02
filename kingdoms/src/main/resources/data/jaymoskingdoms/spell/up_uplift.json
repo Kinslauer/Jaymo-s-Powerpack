@@ -1,0 +1,53 @@
+{
+  "school": "spell_power:healing",
+  "range": 4.0,
+  "tier": 1,
+  "type": "PASSIVE",
+  "passive": {
+    "triggers": [
+      {
+        "type": "SPELL_CAST",
+        "spell": {
+          "id": "paladins:levitate"
+        },
+        "aoe_source_override": "CASTER"
+      }
+    ]
+  },
+  "target": {
+    "type": "AREA",
+    "area": {}
+  },
+  "tooltip": {
+    "show_activation": false
+  },
+  "impacts": [
+    {
+      "action": {
+        "type": "VELOCITY",
+        "velocity": {
+          "frame": "LOOK",
+          "push": {
+            "x": 0.0,
+            "y": 0.15,
+            "z": 0.0
+          },
+          "reset_velocity": true,
+          "intent": "HELPFUL"
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "STATUS_EFFECT",
+        "status_effect": {
+          "effect_id": "paladins:levitate",
+          "duration": 5.0
+        }
+      }
+    }
+  ],
+  "cost": {
+    "durability": 0
+  }
+}

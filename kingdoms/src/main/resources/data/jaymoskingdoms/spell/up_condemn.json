@@ -1,0 +1,29 @@
+{
+  "school": "spell_power:healing",
+  "range": 0.0,
+  "tier": 1,
+  "type": "MODIFIER",
+  "modifiers": [
+    {
+      "spell_pattern": "paladins:immolation",
+      "mutate_impacts": "APPEND",
+      "impacts": [
+        {
+          "action": {
+            "type": "VELOCITY",
+            "velocity": {
+              "frame": "ORIGIN",
+              "push": {
+                "x": 0.0,
+                "y": 0.15,
+                "z": -0.8
+              },
+              "reset_velocity": true,
+              "intent": "HARMFUL"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

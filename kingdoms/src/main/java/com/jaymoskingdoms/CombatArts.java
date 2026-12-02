@@ -130,6 +130,8 @@ public final class CombatArts {
 	private static final List<Bleed> BLEEDS = new ArrayList<>();
 	/** While true, a blow is one of ours (a cleave, a shockwave, a bleed): it feeds no chain and strikes no finisher. */
 	private static boolean striking;
+	/** While true, the blow under way is a bleed's tick, not a blow anyone swung ({@link #bleedTick}). */
+	private static boolean bleedTick;
 
 	private CombatArts() {
 	}
@@ -166,6 +168,11 @@ public final class CombatArts {
 	/** (0.7.102) Whether a blow under way is one of ours (a cleave, a bleed, a leap: {@link #strike}), not a swing. */
 	static boolean striking() {
 		return striking;
+	}
+
+	/** Whether the blow under way is a bleed's tick (a bleed must not feed what a blow does, such as another bleed). */
+	static boolean bleedTick() {
+		return bleedTick;
 	}
 
 	/** A player's own melee blow (not one of ours), or null. */
@@ -530,7 +537,12 @@ public final class CombatArts {
 				continue;
 			}
 			if (b.left()[0] % 20 == 0) {
-				strike(level, by, target, REND_DAMAGE);
+				bleedTick = true;
+				try {
+					strike(level, by, target, REND_DAMAGE);
+				} finally {
+					bleedTick = false;
+				}
 				level.sendParticles(PowersCompat.blood(BLOOD, 1.0F), target.getX(), target.getY(0.5), target.getZ(), 6, 0.25, 0.3, 0.25, 0.0);
 			}
 		}

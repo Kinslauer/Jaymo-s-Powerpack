@@ -510,6 +510,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		LOGGER.debug("valor attachments: {} {} {} {} {} {}", Valor.VALOR, Valor.STATE, ValorFolk.SEEN, ValorFolk.TOLD, ValorFolk.LED, ValorFolk.AWED);
 		// 0.6.0: player classes (picked on first joining; a Writ of Rebirth unmakes the pick) and their attachments
 		Classes.register();
+		// (Andy's Skill Tree picks) the Orb of Forgetting, which gives every point back
+		ForgettingOrb.register();
 		ClassTrees.register();
 		TreePerks.register();
 		// (RPG Series patch 1) Wizards', Archers' and Rogues & Warriors' spells only for their classes
@@ -1251,6 +1253,10 @@ public final class JaymosKingdoms implements ModInitializer {
 		BruteSkills.register();
 		RaidingAxes.register();
 		NorthmanFurs.register();
+		// the Hunter's lodges (RPG classes patch 2): their armour, manuals and medallions, and the glyph stones
+		LodgeArmour.register();
+		HunterLodges.registerItems();
+		GlyphStones.register();
 		// the Monk's Way of Force (RPG classes patch 4): fighting knuckles and the light fighter's garb (the road itself is TreePerks')
 		Knuckles.register();
 		FightersGarb.register();
