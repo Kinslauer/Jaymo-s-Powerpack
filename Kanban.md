@@ -17,6 +17,7 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
+- [ ] [[Inbox/hair-salon-1|hair-salon-1]] · ☁️ Cloud · claimed
 
 
 ## In review
@@ -33,6 +34,8 @@ kanban-plugin: board
 - [ ] [[Inbox/rpg-classes-6|rpg-classes-6]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/rpg-classes-7|rpg-classes-7]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/rpg-classes-8|rpg-classes-8]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/hair-salon-2|hair-salon-2]] · ☁️ Cloud · blocked
+- [ ] [[Inbox/hair-salon-3|hair-salon-3]] · ☁️ Cloud · blocked
 - [ ] [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]] · 💻 Odysseus · stalled
 
 
