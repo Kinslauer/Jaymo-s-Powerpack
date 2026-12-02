@@ -137,7 +137,9 @@ public final class PrivateWords {
 		/** A stranger drawing the player into an ambush. */
 		LURE,
 		/** One who saw what the player did in a tale ({@link Witnesses}). */
-		WITNESS
+		WITNESS,
+		/** The asker of a tale that ended well, to take them home to supper ({@link Suppers}). */
+		SUPPER
 	}
 
 	enum Stage {
@@ -267,14 +269,18 @@ public final class PrivateWords {
 		Witnesses.Seen bestSeen = null;
 		double bestD = Double.MAX_VALUE;
 		boolean witnesses = Witnesses.any(level, player);
+		boolean supper = Suppers.tonight(level, player);
 		for (Villager v : level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(SEEK_RANGE))) {
-			if (v.isBaby() || !Approaches.free(v) || TaleCast.away(v) || AGAIN.getOrDefault(key(v, player), Long.MIN_VALUE) > now
+			boolean host = supper && Suppers.hosts(level, player, v);
+			if (v.isBaby() || !Approaches.free(v) || TaleCast.away(v) || !host && AGAIN.getOrDefault(key(v, player), Long.MIN_VALUE) > now
 				|| !Languages.understands(player, v)) {
 				continue;
 			}
 			Why has = null;
 			Witnesses.Seen seen = witnesses ? Witnesses.due(level, player, v) : null;
-			if (Tales.wantsWord(v, player)) {
+			if (host) {
+				has = Why.SUPPER;
+			} else if (Tales.wantsWord(v, player)) {
 				has = Why.WAKE;
 			} else if (seen != null) {
 				has = Why.WITNESS;
@@ -369,7 +375,7 @@ public final class PrivateWords {
 			}
 			case THERE -> {
 				Approaches.hold(mob, player);
-				if (now >= w.until && w.why != Why.LURE && !Bonds.companions(player, COMPANION_RANGE).isEmpty() && now - w.since < COMPANION_WAIT) {
+				if (now >= w.until && w.why != Why.LURE && w.why != Why.SUPPER && !Bonds.companions(player, COMPANION_RANGE).isEmpty() && now - w.since < COMPANION_WAIT) {
 					// (someone tagged along: "not with them here"; it waits for them to go, a while)
 					if (!w.waited) {
 						w.waited = true;
@@ -446,7 +452,7 @@ public final class PrivateWords {
 
 	/** "Lead on": they pick the place, say so, and set off. */
 	private static void follow(ServerLevel level, Word w, Mob mob, ServerPlayer player, long now) {
-		BlockPos home = w.why == Why.LURE ? null : quietHome(level, mob);
+		BlockPos home = w.why == Why.LURE ? null : w.why == Why.SUPPER ? Suppers.home(level, mob) : quietHome(level, mob);
 		w.home = home != null;
 		w.spot = home != null ? home : quietSpot(level, mob, player, w.why == Why.LURE, level.getRandom());
 		if (w.spot == null) {
@@ -457,7 +463,7 @@ public final class PrivateWords {
 		w.since = now;
 		w.until = now + LEAD_TICKS;
 		w.nextNudge = now + NUDGE_TICKS;
-		Speech.tell(level, mob, player, Component.translatable("privateword.jaymoskingdoms.follow." + (w.home ? "home" : w.why == Why.LURE ? "lure" : "spot")
+		Speech.tell(level, mob, player, Component.translatable("privateword.jaymoskingdoms.follow." + (w.why == Why.SUPPER ? "supper" : w.home ? "home" : w.why == Why.LURE ? "lure" : "spot")
 			+ "." + level.getRandom().nextInt(3)), Speech.WHITE);
 	}
 
@@ -550,6 +556,10 @@ public final class PrivateWords {
 				Assassins.lured(player);
 			}
 			flee(level, mob, player, now);
+			return;
+		}
+		if (w.why == Why.SUPPER) {
+			Suppers.sit(level, player, mob);
 			return;
 		}
 		if (w.why == Why.WITNESS && w.seen != null) {

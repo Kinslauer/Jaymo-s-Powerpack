@@ -2576,6 +2576,17 @@ public final class Tales {
 				// (The Keeping's smith, thanked, keeps a master's stall)
 				KeepingCells.ended(level, smith, run.tale, id);
 			}
+			// (supper at theirs that night, or a door shut in your face: Suppers)
+			if (!ending.has("supper") || Tale.flag(ending, "supper")) {
+				List<UUID> guests = new ArrayList<>();
+				for (Map.Entry<String, String> c : run.cast.entrySet()) {
+					UUID guest = uuid(c.getValue());
+					if (guest != null && !run.vars.containsKey(DEAD + c.getKey())) {
+						guests.add(guest);
+					}
+				}
+				Suppers.ended(level, player, giver, tale.title(), failed, guests);
+			}
 			// (how it ended is the asker's to tell: who was let go)
 			String spared = run.vars.get("~spared");
 			if (spared != null) {
