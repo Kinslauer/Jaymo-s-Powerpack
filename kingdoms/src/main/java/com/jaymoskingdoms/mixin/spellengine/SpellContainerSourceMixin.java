@@ -37,8 +37,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * The same for a Monk's Way of Force skills ({@link ForceSkills}) with the fists free or in knuckles, and a Brute's skills
  * ({@link BruteSkills}) with a form weapon (an axe) in hand: both are in {@code #jaymoskingdoms:weapon_forms} too, or the
  * container would turn them away.
- * A Ranger's archer skills ({@link ArcherSkills}) with a bow or crossbow in hand: a bow whose own container resolves (the Archers'
- * kind) takes them as it takes the forms, and one without is given the forms' container; they are in the tag too.
+ * A Ranger's archer skills ({@link ArcherSkills}) with a bow or crossbow in hand: Spell Engine gives every bow and crossbow its
+ * ranged fallback (an ARCHERY container, which resolves; {@code WeaponCompatibility}, on unless its fallback config is turned
+ * off), and that takes them as it takes the forms; a bow with no container (the fallback off) is given the forms' container,
+ * and they are in the tag too.
  * Runs on both sides, as Spell Engine does.
  */
 @Mixin(value = SpellContainerSource.class, remap = false)

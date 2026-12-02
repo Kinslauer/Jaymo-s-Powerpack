@@ -85,6 +85,8 @@ public final class ArcherKit {
 	/** A decoy: its life (ticks), how far it draws foes (blocks), how near a foe sets it off (blocks). */
 	static final int DECOY_LIFE = 20 * 10;
 	static final double DECOY_LURE = 12.0, DECOY_REACH = 1.8;
+	/** A decoy gone: how far round it (blocks) whatever was after it is let go. */
+	static final double DECOY_FORGET = 32.0;
 	/** A decoy's burst: its reach (blocks), harm, and the choke it lays (ticks). */
 	static final double BURST_REACH = 3.0;
 	static final float BURST_HARM = 4.0F;
@@ -304,7 +306,8 @@ public final class ArcherKit {
 	/**
 	 * A Ranger's decoy (Vanish, {@link ArcherSkills}): a cloak and hood on a stick (an armour stand that takes any blow). For
 	 * {@link #DECOY_LIFE} ticks it draws the monsters and whatever was after its Ranger; when one reaches it, it bursts in a choking
-	 * puff that harms and blinds what is near. Never saved, never dropped: it is gone when it bursts or its time is up.
+	 * puff that harms and blinds what is near. Never saved, never dropped: it is gone when it bursts, its time is up, its Ranger
+ * leaves the game or its ground is unloaded, and what it drew is let go.
 	 */
 	public static final class Decoy extends ArmorStand {
 		private @Nullable UUID owner;
@@ -363,6 +366,23 @@ public final class ArcherKit {
 			this.discard();
 		}
 
+		/** Never dies into drops: whatever brings it down, it is simply gone. */
+		@Override
+		public void die(DamageSource source) {
+			this.discard();
+		}
+
+		/** Gone (burst, its time up, its Ranger gone): what was after it is let go, to look for a foe of its own again. */
+		@Override
+		public void remove(Entity.RemovalReason reason) {
+			if (!this.isRemoved() && this.level() instanceof ServerLevel level) {
+				for (Mob m : level.getEntitiesOfClass(Mob.class, this.getBoundingBox().inflate(DECOY_FORGET), m -> m.getTarget() == this)) {
+					m.setTarget(null);
+				}
+			}
+			super.remove(reason);
+		}
+
 		/** Whether {@code m} goes for the decoy: a monster, or anything that was after its Ranger. */
 		private boolean drawn(Mob m, @Nullable ServerPlayer ranger) {
 			return m.isAlive() && !m.isNoAi() && (m instanceof Enemy || ranger != null && m.getTarget() == ranger);
@@ -374,7 +394,9 @@ public final class ArcherKit {
 			if (!(this.level() instanceof ServerLevel level) || this.isRemoved()) {
 				return;
 			}
-			if (this.owner == null || this.tickCount >= DECOY_LIFE) {
+			ServerPlayer ranger = this.owner == null ? null : level.getServer().getPlayerList().getPlayer(this.owner);
+			if (ranger == null || this.tickCount >= DECOY_LIFE) {
+				// its time is up, or its Ranger has left the game
 				level.sendParticles(ParticleTypes.POOF, this.getX(), this.getY(0.5), this.getZ(), 10, 0.2, 0.5, 0.2, 0.02);
 				this.discard();
 				return;
@@ -382,7 +404,6 @@ public final class ArcherKit {
 			if (this.tickCount % 5 != 0) {
 				return;
 			}
-			ServerPlayer ranger = level.getServer().getPlayerList().getPlayer(this.owner);
 			for (Mob m : level.getEntitiesOfClass(Mob.class, this.getBoundingBox().inflate(DECOY_LURE), m -> this.drawn(m, ranger))) {
 				if (m.distanceTo(this) <= DECOY_REACH) {
 					this.burst(level);

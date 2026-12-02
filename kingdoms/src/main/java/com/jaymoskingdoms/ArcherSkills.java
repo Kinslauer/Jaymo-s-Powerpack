@@ -76,9 +76,13 @@ import org.jspecify.annotations.Nullable;
  * leg pins ({@link ClassPerks#legPin}).</li>
  * <li><b>Line of Fire</b> (A15, readied): a burning bolt that sets the ground alight along its flight, up to {@link #LINE_FIRES}
  * fires.</li>
- * <li><b>Powder Keg</b> (A15): a keg of the sappers' powder (a block of TNT out of your pack) set on the ground before you; it
- * bursts when a foe comes within {@link #KEG_TRIGGER} blocks or something strikes it (an arrow in it, a blow on it).</li>
+ * <li><b>Powder Keg</b> (A15): a keg of the sappers' powder (a block of TNT out of your pack, as the {@link Sappers}' kegs are)
+ * set on the ground before you; it bursts when a foe comes within {@link #KEG_TRIGGER} blocks or something strikes it (an arrow
+ * in it, a blow on it). Fire, a spark or another blast sets it off the same way, as a keg and not as loose TNT
+ * ({@code ArcherKegMixin}), so it never breaks the ground and never sets off another keg. Its archer leaving the game takes
+ * their kegs back up; a keg whose ground is unloaded is just their block of TNT again.</li>
  * </ul>
+ * Fire is set and kegs are laid only where the archer may build ({@code mayInteract}: spawn protection, adventure mode).
  * The skills need no words and no free hand ({@link SpellParts#engineBlocked}), but a body held fast, netted, bound or down can't
  * draw.
  */
@@ -131,6 +135,8 @@ public final class ArcherSkills {
 	static final Identifier HANDLER = JaymosKingdoms.id("archer_skill");
 	/** The fire's orange. */
 	static final int FIRE = 0xE87A2A;
+	/** Line of Fire: no fire is set this near the archer (blocks), so a weak draw doesn't light their own feet. */
+	static final double LINE_CLEAR = 3.0;
 
 	/** A readied shot: which, until when (game time). */
 	private record Ready(String skill, long until) {
@@ -152,8 +158,23 @@ public final class ArcherSkills {
 		}
 	}
 
-	/** A powder keg set: where, whose, when it is armed (game time). */
-	private record Keg(ServerLevel level, BlockPos pos, UUID by, long armed) {
+	/** A powder keg set: where, whose, when it is armed (game time), whether it cost nothing (creative), and whether it was set off. */
+	private static final class Keg {
+		final ServerLevel level;
+		final BlockPos pos;
+		final UUID by;
+		final long armed;
+		final boolean free;
+		/** Lit, blown or struck: it bursts on the next tick, whatever is left of its block. */
+		boolean due;
+
+		Keg(ServerLevel level, BlockPos pos, UUID by, long armed, boolean free) {
+			this.level = level;
+			this.pos = pos;
+			this.by = by;
+			this.armed = armed;
+			this.free = free;
+		}
 	}
 
 	private static final Map<UUID, Ready> READY = new HashMap<>();
@@ -169,6 +190,8 @@ public final class ArcherSkills {
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			READY.remove(handler.player.getUUID());
 			VANISHED.remove(handler.player.getUUID());
+			// (before the player is saved) their kegs are taken back up
+			takeUp(handler.player);
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			READY.clear();
@@ -338,7 +361,10 @@ public final class ArcherSkills {
 		SHOTS.put(arrow, new Shot(ready.skill, archer.getUUID()));
 	}
 
-	/** An arrow of {@code archer}'s struck {@code foe} (a blow that landed; from {@link ArcherWays}): what its skill does there. */
+	/**
+	 * An arrow of {@code archer}'s struck {@code foe} (a blow that landed, or one that killed; from {@link ArcherWays}): what its
+	 * skill does there.
+	 */
 	static void struck(ServerLevel level, ServerPlayer archer, LivingEntity foe, AbstractArrow arrow, float harm) {
 		Shot shot = SHOTS.remove(arrow);
 		if (shot == null) {
@@ -386,6 +412,8 @@ public final class ArcherSkills {
 		on.setCritArrow(arrow.isCritArrow());
 		on.addTag(SEEN_TAG);
 		level.addFreshEntity(on);
+		// the one that struck goes no further (a piercing one would fly on as well: two arrows out of one)
+		arrow.discard();
 		shot.bounces++;
 		shot.last = null;
 		SHOTS.put(on, shot);
@@ -395,9 +423,12 @@ public final class ArcherSkills {
 
 	// ---- fire ------------------------------------------------------------------------------------------------------------
 
-	/** Sets {@code pos} alight if fire can stand there (an ordinary fire, which spreads and is fought as any). */
-	private static boolean light(ServerLevel level, BlockPos pos) {
-		if (level.getBlockState(pos).isAir() && BaseFireBlock.canBePlacedAt(level, pos, Direction.NORTH)) {
+	/**
+	 * Sets {@code pos} alight if fire can stand there and {@code archer} may change it (an ordinary fire, which spreads and is
+	 * fought as any).
+	 */
+	private static boolean light(ServerLevel level, ServerPlayer archer, BlockPos pos) {
+		if (level.getBlockState(pos).isAir() && mayChange(level, archer, pos) && BaseFireBlock.canBePlacedAt(level, pos, Direction.NORTH)) {
 			level.setBlock(pos, BaseFireBlock.getState(level, pos), Block.UPDATE_ALL);
 			return true;
 		}
@@ -418,7 +449,7 @@ public final class ArcherSkills {
 		for (int tries = 0; tries < FIRE_BLOCKS * 4 && set < FIRE_BLOCKS; tries++) {
 			BlockPos p = centre.offset(random.nextInt(FIRE_SPREAD * 2 + 1) - FIRE_SPREAD, random.nextInt(3) - 1,
 				random.nextInt(FIRE_SPREAD * 2 + 1) - FIRE_SPREAD);
-			if (light(level, p)) {
+			if (light(level, archer, p)) {
 				set++;
 			}
 		}
@@ -427,9 +458,14 @@ public final class ArcherSkills {
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 1.0F, 0.8F);
 	}
 
-	/** One tick of a line of fire in flight: the ground under it catches. */
-	private static void lineOfFire(ServerLevel level, AbstractArrow arrow, Shot shot) {
-		if (shot.fires >= LINE_FIRES) {
+	/** Whether {@code archer} may change the world at {@code pos} (spawn protection, adventure mode), as the bolt arts ask. */
+	private static boolean mayChange(ServerLevel level, ServerPlayer archer, BlockPos pos) {
+		return archer.mayBuild() && level.mayInteract(archer, pos);
+	}
+
+	/** One tick of a line of fire in flight: the ground under it catches (none while its archer is away). */
+	private static void lineOfFire(ServerLevel level, @Nullable ServerPlayer archer, AbstractArrow arrow, Shot shot) {
+		if (shot.fires >= LINE_FIRES || archer == null || archer.level() != level || arrow.distanceToSqr(archer) < LINE_CLEAR * LINE_CLEAR) {
 			return;
 		}
 		BlockPos at = arrow.blockPosition();
@@ -437,7 +473,7 @@ public final class ArcherSkills {
 			BlockPos p = at.below(down);
 			if (!level.getBlockState(p).isAir()) {
 				BlockPos fire = p.above();
-				if (!fire.equals(shot.lastFire) && light(level, fire)) {
+				if (!fire.equals(shot.lastFire) && light(level, archer, fire)) {
 					shot.fires++;
 					shot.lastFire = fire;
 				}
@@ -556,18 +592,19 @@ public final class ArcherSkills {
 	private static boolean powderKeg(ServerLevel level, ServerPlayer archer) {
 		BlockHitResult hit = ArtKeys.block(archer, KEG_REACH);
 		BlockPos pos = hit != null && hit.getDirection() == Direction.UP ? hit.getBlockPos().above() : archer.blockPosition();
-		if (!level.getBlockState(pos).canBeReplaced() || !level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP)) {
+		if (!level.getBlockState(pos).canBeReplaced() || !level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP)
+			|| !mayChange(level, archer, pos)) {
 			ArtKeys.refuse(archer, "no_room");
 			return false;
 		}
+		boolean free = archer.hasInfiniteMaterials();
 		if (!takeKeg(archer)) {
 			archer.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.archer.no_keg"));
 			return false;
 		}
-		level.setBlock(pos, Blocks.TNT.defaultBlockState(), Block.UPDATE_ALL);
 		long mine = KEGS.stream().filter(k -> k.by.equals(archer.getUUID())).count();
 		if (mine >= KEG_MOST) {
-			// the oldest is left as it is, a plain keg on the ground
+			// the oldest is left as it is, a plain block of TNT on the ground (the archer's own, to take back up)
 			for (Iterator<Keg> it = KEGS.iterator(); it.hasNext();) {
 				if (it.next().by.equals(archer.getUUID())) {
 					it.remove();
@@ -575,27 +612,86 @@ public final class ArcherSkills {
 				}
 			}
 		}
-		KEGS.add(new Keg(level, pos.immutable(), archer.getUUID(), level.getGameTime() + KEG_ARM));
+		// known as a keg before it is set down, so ground already powered sets it off as a keg, not as loose TNT
+		Keg keg = new Keg(level, pos.immutable(), archer.getUUID(), level.getGameTime() + KEG_ARM, free);
+		KEGS.add(keg);
+		if (!level.setBlock(pos, Blocks.TNT.defaultBlockState(), Block.UPDATE_ALL)) {
+			KEGS.remove(keg);
+			if (!free) {
+				archer.getInventory().placeItemBackInInventory(new ItemStack(Items.TNT), net.minecraft.util.Prediction.SERVER_ONLY);
+			}
+			ArtKeys.refuse(archer, "no_room");
+			return false;
+		}
 		level.playSound(null, pos, SoundEvents.WOOD_PLACE, SoundSource.PLAYERS, 1.0F, 0.8F);
 		return true;
+	}
+
+	/**
+	 * The TNT at {@code pos} is being lit or blown up (fire, a spark, redstone, a burning arrow, another blast;
+	 * {@code ArcherKegMixin}): if it is a set keg it goes up as a keg on the next tick and this is true (the game's own priming
+	 * is skipped). False for any other TNT.
+	 */
+	public static boolean setOff(Level level, BlockPos pos) {
+		if (!(level instanceof ServerLevel server) || KEGS.isEmpty()) {
+			return false;
+		}
+		for (Keg keg : KEGS) {
+			if (keg.level == server && keg.pos.equals(pos)) {
+				keg.due = true;
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** {@code archer} leaves the game: their kegs still set are taken back up (the TNT back in their pack, unless it was free). */
+	private static void takeUp(ServerPlayer archer) {
+		for (Keg keg : List.copyOf(KEGS)) {
+			if (!keg.by.equals(archer.getUUID())) {
+				continue;
+			}
+			KEGS.remove(keg);
+			if (!keg.due && keg.level.isLoaded(keg.pos) && keg.level.getBlockState(keg.pos).is(Blocks.TNT)) {
+				keg.level.removeBlock(keg.pos, false);
+				if (!keg.free) {
+					archer.getInventory().placeItemBackInInventory(new ItemStack(Items.TNT), net.minecraft.util.Prediction.SERVER_ONLY);
+				}
+			}
+		}
 	}
 
 	/** A keg goes up: the keg is spent, and the blast harms and throws all near (it breaks no blocks: a trap, not a mine). */
 	private static void burst(Keg keg) {
 		KEGS.remove(keg);
 		ServerLevel level = keg.level;
-		if (!level.getBlockState(keg.pos).is(Blocks.TNT)) {
+		if (!level.isLoaded(keg.pos)) {
 			return;
 		}
-		level.removeBlock(keg.pos, false);
+		if (level.getBlockState(keg.pos).is(Blocks.TNT)) {
+			level.removeBlock(keg.pos, false);
+		} else if (!keg.due) {
+			// gone some other way (moved, broken): nothing to burst
+			return;
+		}
 		ServerPlayer by = level.getServer().getPlayerList().getPlayer(keg.by);
 		level.explode(by, keg.pos.getX() + 0.5, keg.pos.getY() + 0.5, keg.pos.getZ() + 0.5, KEG_POWER, Level.ExplosionInteraction.NONE);
 	}
 
-	/** One look at a set keg: false when it's gone. A foe near, or an arrow in it, sets it off. */
+	/**
+	 * One look at a set keg: false when it's done with (burst, moved or broken, or its ground unloaded: left there, it is a
+	 * plain block of TNT again). Set off, or a foe near, or an arrow in it, it bursts.
+	 */
 	private static boolean watch(Keg keg) {
 		ServerLevel level = keg.level;
-		if (!level.isLoaded(keg.pos) || !level.getBlockState(keg.pos).is(Blocks.TNT)) {
+		if (!level.isLoaded(keg.pos)) {
+			return false;
+		}
+		if (keg.due) {
+			burst(keg);
+			return false;
+		}
+		if (!level.getBlockState(keg.pos).is(Blocks.TNT)) {
 			return false;
 		}
 		if (level.getGameTime() < keg.armed) {
@@ -632,12 +728,12 @@ public final class ArcherSkills {
 				Vec3 now = arrow.position();
 				boolean landed = shot.last != null && arrow.tickCount > 2 && now.distanceToSqr(shot.last) < 1.0E-4;
 				shot.last = now;
+				ServerPlayer by = server.getPlayerList().getPlayer(shot.by);
 				if (shot.skill.equals(LINE_OF_FIRE)) {
-					lineOfFire(level, arrow, shot);
+					lineOfFire(level, by, arrow, shot);
 				}
 				if (landed) {
 					// in the ground: a fire arrow bursts there, the rest are done
-					ServerPlayer by = server.getPlayerList().getPlayer(shot.by);
 					if (shot.skill.equals(FIRE_ARROW) && by != null && by.level() == level) {
 						fireBurst(level, by, now, arrow);
 					}
@@ -660,9 +756,10 @@ public final class ArcherSkills {
 				}
 			}
 		}
-		if (!KEGS.isEmpty() && server.getTickCount() % 2 == 0) {
+		if (!KEGS.isEmpty()) {
+			boolean look = server.getTickCount() % 2 == 0;
 			for (Keg keg : List.copyOf(KEGS)) {
-				if (KEGS.contains(keg) && !watch(keg)) {
+				if ((look || keg.due) && KEGS.contains(keg) && !watch(keg)) {
 					KEGS.remove(keg);
 				}
 			}

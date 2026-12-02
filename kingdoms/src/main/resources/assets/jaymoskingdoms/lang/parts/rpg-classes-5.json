@@ -16,7 +16,7 @@
   "classtree.jaymoskingdoms.ranger_chilling_shots": "Chilling Shots",
   "classtree.jaymoskingdoms.ranger_chilling_shots.desc": "Always on: each arrow that strikes leaves a stack of chill for 8 seconds. At 4 stacks the foe freezes and slows.",
   "classtree.jaymoskingdoms.ranger_shatter": "Shatter",
-  "classtree.jaymoskingdoms.ranger_shatter.desc": "Always on: your arrows hit 10% harder for each stack of chill on the foe, and a chilled foe strikes 15% lighter.",
+  "classtree.jaymoskingdoms.ranger_shatter.desc": "Always on: your blows hit 10% harder for each stack of chill on the foe, and a foe you chilled strikes 15% lighter.",
   "classtree.jaymoskingdoms.ranger_volley": "Volley",
   "classtree.jaymoskingdoms.ranger_volley.desc": "A skill: loose up to 5 arrows in a fan. Each one is an arrow from your quiver.",
   "classtree.jaymoskingdoms.ranger_ice_burst": "Ice Burst",
@@ -32,7 +32,7 @@
   "classtree.jaymoskingdoms.ranger_fire_arrow": "Fire Arrow",
   "classtree.jaymoskingdoms.ranger_fire_arrow.desc": "A skill: ready it, and your next arrow burns and bursts where it lands, harming and lighting what is near and setting the ground alight. Fire spreads as fire does.",
   "classtree.jaymoskingdoms.ranger_powder_keg": "Powder Keg",
-  "classtree.jaymoskingdoms.ranger_powder_keg.desc": "A skill: set a keg of powder (a block of TNT from your pack) on the ground before you. It bursts when a foe comes near or something strikes it. It does not break the ground.",
+  "classtree.jaymoskingdoms.ranger_powder_keg.desc": "A skill: set a keg of powder (a block of TNT from your pack) on the ground before you. It bursts when a foe comes near, when something strikes it, or when fire or a blast reaches it. It does not break the ground.",
   "classtree.jaymoskingdoms.ranger_line_of_fire": "Line of Fire",
   "classtree.jaymoskingdoms.ranger_line_of_fire.desc": "A skill: ready it, and your next arrow burns and sets the ground alight along its flight.",
 

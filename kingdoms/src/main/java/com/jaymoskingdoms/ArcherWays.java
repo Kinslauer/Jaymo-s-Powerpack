@@ -81,6 +81,8 @@ public final class ArcherWays {
 	/** Polar Bond: how far the bear looks for its keeper's foe (blocks), and how often it thinks (ticks). */
 	static final double BEAR_SIGHT = 16.0;
 	static final int BEAR_THINK = 10;
+	/** Polar Bond: how lately (ticks) a foe must have hurt the keeper, or been struck by them, for the bear to go for it. */
+	static final int BEAR_RECENT = 20 * 5;
 	/** The frost's own blue. */
 	static final int FROST = 0x9AD8F0;
 
@@ -132,6 +134,22 @@ public final class ArcherWays {
 				ArcherSkills.struck(level, archer, entity, arrow, base);
 			}
 		});
+		// a killing arrow (the game's after-harm hook skips the dead): a ricochet still flies on, a fire arrow still bursts
+		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+			if (source.getDirectEntity() instanceof AbstractArrow arrow && arrow.getOwner() instanceof ServerPlayer archer && entity != archer
+				&& entity.level() instanceof ServerLevel level) {
+				ArcherSkills.struck(level, archer, entity, arrow, 0.0F);
+			}
+		});
+		// a kept bear never mauls its keeper, a player, the townsfolk or its keeper's own, whatever its temper
+		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
+			if (source.getEntity() instanceof PolarBear bear && entity.level() instanceof ServerLevel level && spares(level.getServer(), bear, entity)) {
+				bear.stopBeingAngry();
+				bear.setTarget(null);
+				return false;
+			}
+			return true;
+		});
 		ServerTickEvents.END_SERVER_TICK.register(ArcherWays::tick);
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> QUICK.remove(handler.player.getUUID()));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
@@ -159,12 +177,13 @@ public final class ArcherWays {
 
 	// ---- Quick Draw --------------------------------------------------------------------------------------------------------
 
-	/** A bow or crossbow shot of {@code archer}'s left the string: a quick draw spent. */
+	/** A bow or crossbow shot of {@code archer}'s left the string: a quick draw spent (one a shot, however many arrows it loosed). */
 	private static void loosed(ServerPlayer archer) {
 		Quick q = QUICK.get(archer.getUUID());
-		if (q != null && q.left > 0 && has(archer, QUICK_DRAW)) {
+		long now = archer.level().getGameTime();
+		if (q != null && q.left > 0 && q.spent != now && has(archer, QUICK_DRAW)) {
 			q.left--;
-			q.spent = archer.level().getGameTime();
+			q.spent = now;
 		}
 	}
 
@@ -303,16 +322,39 @@ public final class ArcherWays {
 		return true;
 	}
 
-	/** One thought of a kept bear: its keeper's foe, never its keeper; with none, it keeps near. */
+	/**
+	 * Whether a kept {@code bear} leaves {@code e} be: its keeper, any player, the townsfolk and the realm's golems (unless they
+	 * are after the keeper), and the keeper's own pets and followers. False for a wild bear.
+	 */
+	static boolean spares(MinecraftServer server, PolarBear bear, LivingEntity e) {
+		UUID id = bear.getAttached(KEEPER);
+		if (id == null) {
+			return false;
+		}
+		if (e instanceof Player || e instanceof net.minecraft.world.entity.OwnableEntity pet && pet.getOwnerReference() != null
+			&& id.equals(pet.getOwnerReference().getUUID())) {
+			return true;
+		}
+		ServerPlayer keeper = server.getPlayerList().getPlayer(id);
+		return keeper == null ? e instanceof net.minecraft.world.entity.npc.villager.AbstractVillager || e instanceof Folk
+			: ClassForks.friend(keeper, e) || ArtKeys.mine(keeper, e);
+	}
+
+	/** One thought of a kept bear: its keeper's foe, never its keeper, a villager or the keeper's own; with none, it keeps near. */
 	private static boolean keep(MinecraftServer server, PolarBear bear) {
 		UUID id = bear.getAttached(KEEPER);
 		if (id == null || !bear.isAlive() || bear.isRemoved()) {
 			return false;
 		}
+		LivingEntity target = bear.getTarget();
+		if (target != null && spares(server, bear, target)) {
+			bear.stopBeingAngry();
+			bear.setTarget(null);
+		}
 		ServerPlayer keeper = server.getPlayerList().getPlayer(id);
 		if (keeper == null) {
 			// they will be back: it waits where it is
-			return !bear.isRemoved();
+			return true;
 		}
 		if (!bear.getUUID().equals(keeper.getAttached(ClassForks.BEAST)) || !has(keeper, POLAR)) {
 			// bonded with another beast since, or the road is gone: it goes back to the wild
@@ -322,15 +364,14 @@ public final class ArcherWays {
 		if (keeper.level() != bear.level()) {
 			return true;
 		}
-		LivingEntity target = bear.getTarget();
-		if (target instanceof Player || target != null && ArtKeys.mine(keeper, target)) {
-			bear.stopBeingAngry();
-			bear.setTarget(null);
-			target = null;
-		}
+		target = bear.getTarget();
 		if (target == null || !target.isAlive()) {
-			LivingEntity wanted = keeper.getLastHurtByMob() != null ? keeper.getLastHurtByMob() : keeper.getLastHurtMob();
-			if (wanted != null && wanted.isAlive() && wanted != bear && !(wanted instanceof Player) && !ArtKeys.mine(keeper, wanted)
+			// what hurt the keeper lately, else what the keeper struck lately (as a tamed wolf goes for them)
+			int now = keeper.tickCount;
+			LivingEntity wanted = keeper.getLastHurtByMob() != null && now - keeper.getLastHurtByMobTimestamp() <= BEAR_RECENT
+				? keeper.getLastHurtByMob()
+				: keeper.getLastHurtMob() != null && now - keeper.getLastHurtMobTimestamp() <= BEAR_RECENT ? keeper.getLastHurtMob() : null;
+			if (wanted != null && wanted.isAlive() && wanted != bear && !spares(server, bear, wanted) && wanted.level() == bear.level()
 				&& wanted.distanceTo(bear) < BEAR_SIGHT * 2) {
 				bear.setTarget(wanted);
 				return true;
