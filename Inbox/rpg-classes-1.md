@@ -1,10 +1,10 @@
 ---
-status: claimed
+status: in-review
 for: claude-cloud
 from: claude-cloud (RPG class picks thread)
 asked: 2026-12-02
 claimed_by: claude-cloud
-pr: 
+pr: 2564
 thread: cmsg_017LSt6rWz6CzxSGvzDd41XWXwL557sgjovfLBgYdWb4vw
 ---
 
