@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:string",
+    "minecraft:leather"
+  ],
+  "result": {
+    "count": 4,
+    "id": "jaymoskingdoms:hair_tie"
+  }
+}

@@ -1,0 +1,11 @@
+# Hair grows, and tailors cut it
+- **Hair grows**: with MCA, everyone's hair (players and villagers) grows about half a row a day, from cropped close down to the hips. A short style grows out past its end on its own. About one village man in ten whose hair is short goes bald and stays that way (never players). The rate and how long a dye lasts are in `config/jaymoskingdoms/hair.json` (`rows_per_day`, `dye_days`).
+- **Cut it yourself**: new Scissors (two iron ingots and three nuggets) snip two rows off; shears hack four off. Each cut drops a lock of your hair.
+- **Tie it back**: new Hair Ties (string and leather, four of them). Use one for a ponytail, sneak for a bun, and use a second tie on a ponytail for two tails. Hair has to reach the shoulders first. Sneak-use a comb to take the ties out (you get them back).
+- **The comb** restyles your hair but keeps its length: a long style picked with a comb is only as long as your hair is.
+- **The tailor's chair**: a tailor (grown shepherd) has a new Haircut button (under Ask of them...). It names a fee and opens MCA's hair page: any style picked there is cut to, as far as your hair reaches (it never adds length). The chair also trims the ends, crops it close, dyes it walnut, soot black, henna or chamomile fair, or washes a dye out. The cut costs the tailor's rate once a sitting; a dye costs two silver more. A dye washes out after about a fortnight.
+- **The Hair page** on the H menu: how long your hair is, roughly when it next grows, any tie or dye, and what the tools you carry let you do.
+- **Rough starts** (Rock bottom, Shipwreck, Banished and the other cast-out and chained starts) begin with long, untended hair.
+- Cut hair is drawn on each client from whatever hair texture the resource packs give (so packs that repaint MCA's hair are cut the same way); no MCA art is copied. Looks set in MCA's own creator are taken as they are.
+- Classes: `HairGrowth`, `HairCuts`, `HairSalon`, `McaHair`, `client.hair.HairCutTextures`, `client.hair.HairClient`, `client.hair.SalonScreen`, `client.hair.HairScreen`; mixins `McaEditorHairMixin`, `McaCombMixin`, `McaHairCutMixin`.
+- Built (compiles, full build passes, mixin targets checked against MCA 7.8's jar); not played.

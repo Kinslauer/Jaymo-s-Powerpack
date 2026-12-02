@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /**
  * (0.7.55) MCA's Change Clothes button ({@code McaScreensMixin}) is only there on a tailor: a grown shepherd
  * ({@code Tailors.is}; the server checks again). (0.7.69) So are the tailor's costume buttons, and only with Jaymo's
- * Powers (whose Costume Table and designer they use).
+ * Powers (whose Costume Table and designer they use). So is the Haircut button (the tailor's chair, {@code HairSalon}).
  */
 @Mixin(targets = "net.conczin.mca.client.gui.AbstractDynamicScreen$ButtonEx")
 abstract class McaTailorButtonMixin {
@@ -29,7 +29,7 @@ abstract class McaTailorButtonMixin {
 			self.active = false;
 			return;
 		}
-		if (!id.equals("gui.button.tailor") && !costume) {
+		if (!id.equals("gui.button.tailor") && !id.equals("gui.button.haircut") && !costume) {
 			return;
 		}
 		boolean tailor = screen instanceof McaInteractScreenAccessor interact
