@@ -29,7 +29,7 @@ abstract class McaTailorButtonMixin {
 			self.active = false;
 			return;
 		}
-		if (!id.equals("gui.button.tailor") && !id.equals("gui.button.haircut") && !costume) {
+		if (!id.equals("gui.button.tailor") && !id.equals("gui.button.haircut") && !id.equals("gui.button.hair_basket") && !costume) {
 			return;
 		}
 		boolean tailor = screen instanceof McaInteractScreenAccessor interact

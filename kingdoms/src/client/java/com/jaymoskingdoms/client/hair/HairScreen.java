@@ -25,7 +25,7 @@ import net.minecraft.world.item.Items;
  * in creative). The numbers come from the server ({@link HairGrowth.Info}), asked for when the page opens.
  */
 public final class HairScreen extends Screen {
-	private static final int W = 270, H = 226, PAD = 10, ROW = 18, HEAD = 36;
+	private static final int W = 270, H = 244, PAD = 10, ROW = 18, HEAD = 36;
 	private static final Identifier COMB = Identifier.fromNamespaceAndPath("mca", "comb");
 
 	public HairScreen() {
@@ -105,6 +105,9 @@ public final class HairScreen extends Screen {
 		}
 		if (all || BuiltInRegistries.ITEM.getOptional(COMB).map(this::carries).orElse(false)) {
 			rows.add(tool("comb"));
+		}
+		if (all || carries(HairGrowth.SCISSORS) || carries(Items.SHEARS) || carries(HairGrowth.HAIR_TIE) || carries(HairGrowth.RAZOR)) {
+			rows.add(tool("others"));
 		}
 		rows.add(tool("tailor"));
 		return rows;

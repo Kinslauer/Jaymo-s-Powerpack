@@ -907,6 +907,10 @@ public final class JaymosKingdoms implements ModInitializer {
 		// hair grows, and a tailor cuts and dyes it (Andy's hair growth and salon picks)
 		HairGrowth.register();
 		HairSalon.register();
+		BarberChair.register();
+		HairStyling.register();
+		HairErrands.register();
+		HairBasket.register();
 		// 0.5.39: the townsfolk come over to you: questions, quests, requests, bargains, news
 		Approaches.register();
 		// 0.7.61: villagers react to your deeds (fires put out, lives saved, captives brought home)
