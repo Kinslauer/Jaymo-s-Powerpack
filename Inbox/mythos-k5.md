@@ -18,7 +18,8 @@ pr:
 
 **Licence and sources:** Mythos & Mortals (MIT per CurseForge) and Mercenaries & Artificers (MIT / CC0): keep both licence notices and credits in `licenses/`. Never run the downloaded jars; read model classes with javap only. Lore (new) paragraphs are in the plan's "Lore (new)" section: put yours in Lore.md and the PR body for Andy.
 
-**Order:** track K (Kingdoms). Tracks run in parallel; a track's next task opens when its last merges. k1 before k2 and p1; k7 before k6; p4 before c2. Needs mythos-k4, and Andy's minotaur model pick (B7) first.
+**Order:** track K (Kingdoms). Tracks run in parallel; a track's next task opens when its last merges. k1 before k2 and p1; k7 before k6; p4 before c2. Needs mythos-k4 first.
 
 ## Notes
-- 2026-12-02 ON HOLD until mythos-k4, and Andy's minotaur model pick (B7) merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- 2026-12-02 ON HOLD until mythos-k4 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- 2026-12-02 01:10 Andy picked Both (2026-12-02 01:09Z): our eanncrod minotaur stays in the big labyrinths; Mythos' bare-chested minotaur with the double-headed axe guards the new small halls (B7), rebuilt from a javap listing of its MinotaurModel (91 cubes, 256x256). Both kinds get the new moves. No longer waits on the pick; still opens after mythos-k4.
