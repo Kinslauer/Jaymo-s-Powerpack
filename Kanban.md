@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-02 10:07). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-02 10:58). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -20,9 +20,9 @@ kanban-plugin: board
 
 ## In review
 
-- [ ] [[Inbox/mythos-k1|mythos-k1]] · ☀️ Apollo · #2593 · in-review
 - [ ] [[Inbox/mythos-k7|mythos-k7]] · 🍇 Bacchus · #2594 · in-review
 - [ ] [[Inbox/mythos-p2|mythos-p2]] · ☀️ Apollo · #2598 · in-review
+- [ ] [[Inbox/mythos-k1|mythos-k1]] · ☀️ Apollo · #2593 · in-review
 
 
 ## Needs Andy
