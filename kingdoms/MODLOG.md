@@ -20107,3 +20107,8 @@ Andy's smoke picks, wave 3 (the Physics Mod fire look, remade in our own code; t
 - Stormcaller (RPG Series Plus) by Drehverschluss, MIT: `licenses/stormcaller/`. Amber, the amber gem and aeternium are
   our own drawings (Better End's art isn't free to copy).
 - Built; not played.
+
+## 0.15.61 (2026-12-02): Loading hints for staggers and thrown weapons that stick (#2576)
+
+- Two loading hints (353, 354): staggered foes act by their nature; thrown blades stick and can be pulled out, thrown hammers leave them reeling.
+- Built; not played.
