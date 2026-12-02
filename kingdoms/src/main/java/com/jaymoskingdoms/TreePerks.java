@@ -29,6 +29,8 @@ public final class TreePerks {
 		FaithExtras.register();
 		ArcaneExtras.register();
 		HunterWays.register();
+		WayOfForce.register();
+		ForceSkills.register();
 	}
 
 	/** What the trees' perks do to a blow on {@code target}: after the class perks, before the heritages. */
@@ -41,6 +43,7 @@ public final class TreePerks {
 		dealt = PactArts.dealt(target, source, WildShapes.dealt(target, source, Litany.dealt(target, source, dealt)));
 		dealt = ArcaneExtras.dealt(target, source, FaithExtras.dealt(target, source, RogueExtras.dealt(target, source, dealt)));
 		dealt = HunterWays.dealt(target, source, dealt);
+		dealt = WayOfForce.dealt(target, source, dealt);
 		return com.jaymoskingdoms.equestrian.Horsemanship.dealt(target, source, dealt);
 	}
 }

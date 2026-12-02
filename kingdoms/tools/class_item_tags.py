@@ -127,10 +127,15 @@ CLASSES = {
                                         "staff_netherite_frost", "aether_wizard_staff")],
              *rpg_armour("wizards", "wizard_robe"),
              *[x for k in ("arcane", "fire", "frost") for x in rpg_armour("wizards", f"{k}_robe") + rpg_armour("wizards", f"netherite_{k}_robe")]],
-    # a boxer's fist gear
+    # a boxer's fist gear, the fighting knuckles and the light fighter's garb
     "monk": ["#jaymospowers:boxing_gear", "jaymospowers:hand_wraps", "jaymospowers:leather_cestus", "jaymospowers:iron_cestus",
              "jaymospowers:steel_cestus", "jaymospowers:leather_bracers", "jaymospowers:iron_bracers", "jaymospowers:steel_bracers",
-             "jaymospowers:iron_knuckles"],
+             "jaymospowers:iron_knuckles",
+             # the fighting knuckles and the light fighter's garb (FightersGarb)
+             *[f"jaymoskingdoms:{t}_knuckles" for t in ("wooden", "stone", "iron", "steel", "netherite")],
+             *[f"jaymoskingdoms:{p}" for p in ("brow_wrap", "chest_wraps", "shin_wraps", "foot_wraps", "wanderers_cowl", "wanderers_robe",
+                                               "wanderers_trousers", "wanderers_sandals", "sparring_headband", "sashed_jacket",
+                                               "sashed_trousers", "sparring_shoes")]],
     # the stations they infuse at, the gadgets they learn (Tinkerers.GADGETS) and the ones that mimic powers (tinker/Mimic)
     "tinkerer": [*[f"jaymospowers:{s}" for s in ("tool_station", "tool_forge", "part_builder", "crafting_station", "rig_forge", "star_forge")],
                  *[f"jaymoskingdoms:{g}" for g in ("immovable_rod", "climbing_rope", "endless_jug", "floating_light", "smoke_bottle",

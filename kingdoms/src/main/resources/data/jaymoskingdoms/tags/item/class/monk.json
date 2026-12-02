@@ -36,6 +36,23 @@
     {
       "id": "jaymospowers:iron_knuckles",
       "required": false
-    }
+    },
+    "jaymoskingdoms:wooden_knuckles",
+    "jaymoskingdoms:stone_knuckles",
+    "jaymoskingdoms:iron_knuckles",
+    "jaymoskingdoms:steel_knuckles",
+    "jaymoskingdoms:netherite_knuckles",
+    "jaymoskingdoms:brow_wrap",
+    "jaymoskingdoms:chest_wraps",
+    "jaymoskingdoms:shin_wraps",
+    "jaymoskingdoms:foot_wraps",
+    "jaymoskingdoms:wanderers_cowl",
+    "jaymoskingdoms:wanderers_robe",
+    "jaymoskingdoms:wanderers_trousers",
+    "jaymoskingdoms:wanderers_sandals",
+    "jaymoskingdoms:sparring_headband",
+    "jaymoskingdoms:sashed_jacket",
+    "jaymoskingdoms:sashed_trousers",
+    "jaymoskingdoms:sparring_shoes"
   ]
 }

@@ -5721,6 +5721,35 @@ public final class PowersCompat {
 		}
 	}
 
+	private static java.lang.invoke.@Nullable MethodHandle feathersDrain;
+	private static boolean lookedForDrain;
+
+	/**
+	 * Winds {@code player}: {@code amount} half-feathers worn off their stamina row (Powers' {@code Feathers.drain}, as its Exertion wears
+	 * a body that fights in armour). Nothing without Powers, or in creative.
+	 */
+	public static void wind(net.minecraft.server.level.ServerPlayer player, float amount) {
+		if (!lookedForDrain) {
+			lookedForDrain = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					feathersDrain = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.stamina.Feathers"), "drain",
+						java.lang.invoke.MethodType.methodType(void.class, net.minecraft.server.level.ServerPlayer.class, float.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no stamina to wear (older Powers?)", e);
+				}
+			}
+		}
+		if (feathersDrain == null || player.isCreative()) {
+			return;
+		}
+		try {
+			feathersDrain.invoke(player, amount);
+		} catch (Throwable e) {
+			// (no stamina to wear, then)
+		}
+	}
+
 	/** {@code body} is drawn making the special cut {@code kind} for {@code ticks}, as if begun {@code skip} ticks ago; nothing without Powers. */
 	public static void cutPose(LivingEntity body, int kind, int ticks, int skip) {
 		lookForCuts();

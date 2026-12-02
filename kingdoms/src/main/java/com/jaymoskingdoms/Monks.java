@@ -23,13 +23,13 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The Monk. Bare hands (or a boxer's fist gear, Jung's {@code Boxing}) hit like a weapon ({@link ClassPerks#MONK_FIST_DAMAGE}) while
- * no plate is worn; the first of Jung's boxing styles is taught at the start and the rest are the Monk's to learn from boxing
+ * The Monk. Bare hands (or a boxer's fist gear, Jung's {@code Boxing}, or fighting knuckles, {@link Knuckles}) hit like a weapon
+ * ({@link ClassPerks#MONK_FIST_DAMAGE}) while no plate is worn; the first of Jung's boxing styles is taught at the start and the rest are the Monk's to learn from boxing
  * teachers. The class key does the rest:
  * <ul>
  * <li><b>Catch an arrow:</b> with an arrow in the air toward you, the key puts you in a catching stance for
- * {@link #CATCH_WINDOW} ticks: the first arrow that comes within {@link #CATCH_REACH} blocks in that time is caught, hands free
- * required. Pressing early or late catches nothing and leaves you open for {@link #CATCH_COOLDOWN} ticks. The caught arrow is the
+ * {@link #CATCH_WINDOW} ticks: the first arrow that comes within {@link #CATCH_REACH} blocks in that time is caught, hands open
+ * required ({@link #openHands}: knuckles grip the palm shut, so they don't catch). Pressing early or late catches nothing and leaves you open for {@link #CATCH_COOLDOWN} ticks. The caught arrow is the
  * arrow itself: it goes into your hands as the item it was (tipping and all), marked as caught. <b>Sneak and the key</b> throws one
  * back, the real arrow, spent from your pack, fast and for a little more than it would have done.</li>
  * <li><b>Stunning blow:</b> with no arrow coming, the key readies one for {@link #READY_TICKS} ticks; the next blow of the fist spends
@@ -75,8 +75,21 @@ public final class Monks {
 		PowersCompat.boxingTeach(player, "arrow_slit");
 	}
 
-	/** Whether {@code held} is a Monk's fist: nothing in the hand, or a boxer's fist gear. */
+	/**
+	 * Whether {@code held} is a Monk's fist: nothing in the hand, a boxer's fist gear, or fighting knuckles ({@link Knuckles}: RPG classes
+	 * patch 4, F8, "they count as bare hands for the Monk"). Everything a fist does goes by this: the Monk's fist harm and speed
+	 * ({@link ClassPerks}), the stun, the Flurry, Deflect (an arrow glances off a knuckled fist as well as off a bare one) and the
+	 * Way of Force.
+	 */
 	public static boolean fists(ItemStack held) {
+		return held.isEmpty() || PowersCompat.fistGear(held) || held.is(Knuckles.KNUCKLES);
+	}
+
+	/**
+	 * Whether {@code held} leaves the hand open to catch an arrow: nothing in it, or a boxer's wraps, cestus or bracers (strapped
+	 * round the hand, the fingers free). Knuckles are gripped, the palm shut on their bar, so a knuckled hand can't close on a shaft.
+	 */
+	public static boolean openHands(ItemStack held) {
 		return held.isEmpty() || PowersCompat.fistGear(held);
 	}
 
@@ -103,7 +116,7 @@ public final class Monks {
 		if (stance != null && stance[1] > now) {
 			return;
 		}
-		if (arrowComing(player, level) != null) {
+		if (openHands(player.getMainHandItem()) && arrowComing(player, level) != null) {
 			// practice: the catching window widens with the Monk's level
 			long window = Math.round(CATCH_WINDOW * ClassTrees.practice(player, PlayerClass.MONK));
 			CATCHING.put(player.getUUID(), new long[] {now + window, now + window + CATCH_COOLDOWN});
@@ -148,7 +161,7 @@ public final class Monks {
 				continue;
 			}
 			long[] stance = CATCHING.get(player.getUUID());
-			if (stance != null && stance[0] > now && fists(player.getMainHandItem())) {
+			if (stance != null && stance[0] > now && openHands(player.getMainHandItem())) {
 				catchOne(player, level);
 			}
 			if (stance != null && stance[1] <= now) {
@@ -236,11 +249,13 @@ public final class Monks {
 
 	// ---- the fists ---------------------------------------------------------------------------------------------------------------
 
-	/** A blow of the fist (or, readied, a stunning one) landing: returns the damage. */
+	/** A blow of the fist (or, readied, a stunning one) landing: returns the damage. The Way of Force's own magic isn't a fist blow. */
 	static float struck(ServerPlayer monk, LivingEntity target, ItemStack held, float amount) {
-		if (!fists(held)) {
+		if (!fists(held) || WayOfForce.magic()) {
 			return amount;
 		}
+		// (RPG classes patch 4) Stone Fists: the fists land harder
+		amount = WayOfForce.struck(monk, amount);
 		// (class trees) a readied Flurry follows the blow
 		KiArts.struck(monk, target, amount);
 		Long until = READY.get(monk.getUUID());

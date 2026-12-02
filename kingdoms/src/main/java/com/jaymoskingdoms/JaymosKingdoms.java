@@ -1245,6 +1245,9 @@ public final class JaymosKingdoms implements ModInitializer {
 		BruteSkills.register();
 		RaidingAxes.register();
 		NorthmanFurs.register();
+		// the Monk's Way of Force (RPG classes patch 4): fighting knuckles and the light fighter's garb (the road itself is TreePerks')
+		Knuckles.register();
+		FightersGarb.register();
 		StorageEnchanting.register();
 		ScentTrails.register();
 		HiddenChange.register();

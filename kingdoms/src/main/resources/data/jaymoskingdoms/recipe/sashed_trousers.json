@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "W": "#minecraft:wool",
+    "R": "minecraft:red_wool",
+    "S": "minecraft:string"
+  },
+  "pattern": [
+    "RSR",
+    "W W",
+    "W W"
+  ],
+  "result": {
+    "id": "jaymoskingdoms:sashed_trousers"
+  }
+}
