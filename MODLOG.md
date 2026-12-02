@@ -10897,3 +10897,9 @@ A move started right after a parry keeps half its wind-up (or starts half charge
 - Like Air Hop, the hops past the first need a fed body: at three shanks of food or less only the first works. Each still costs its bit of hunger, and the fall counts from the last hop.
 - Passive: no key, no command, no chat text. A cloud in a bottle still goes first and never adds a hop after Wind's are spent.
 - Compile-checked; not played.
+
+## 0.29.97 (2026-12-02): future cars put back together (#2563)
+
+- **Future cars** (runabout, hauler, bruiser, dasher): the meshes were ported wrong from the start. The Cars mod keeps each car's nose, tail, sides, doors and cab top in their own frames and puts them together in code; `tools/car_port.py` had only moved the sides and doors, so every nose and tail sat folded into the middle of the car (the hauler came out a 3.6-block stub) and the roof was dropped. The port now places every part where the mod does: nose ahead of the side panels, tail behind them, sides flush with the body, doors closed in their openings, and the roof and pillars back on, one belt-line lower. The hauler is now a proper pickup, 5.4 blocks long with its cab between the axles and an open bed behind. Glass stays off (ruins), and the loose exhaust tips are left off.
+- **CarKind**: axles, wheel radius and the new per-car `track` (how far out each wheel sits) are read off each car's arches, and the box sizes match the new bodies (hauler 2.36 wide, 2.2 tall). **FutureCarRenderer** draws the wheels at each car's own track.
+- Compile-checked and checked in offline renders; not played.
