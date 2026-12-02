@@ -3,10 +3,10 @@
   "category": "equipment",
   "key": {
     "W": "#minecraft:wool",
-    "S": "minecraft:string"
+    "L": "minecraft:leather"
   },
   "pattern": [
-    "SWS",
+    "WLW",
     "W W",
     "W W"
   ],

@@ -59,9 +59,13 @@ import org.jspecify.annotations.Nullable;
  * press starts it and delivers nothing (so the wait doesn't start), the second lets it go.
  */
 public final class ForceSkills {
-	/** Rushing Fists: the dash's length (blocks), its speed (blocks a tick), the longest it may take (ticks), and how near a foe it punches (blocks). */
+	/**
+	 * Rushing Fists: the dash's length (blocks), its speed (blocks a tick), how near a foe it punches (blocks), and the longest it
+	 * may take (ticks): the pushes take {@code RUSH_LENGTH / RUSH_SPEED} of them, and the rest wait for the body, which reaches the
+	 * server a player's ping behind, so the foes at the far end are punched too.
+	 */
 	static final double RUSH_LENGTH = 6.0, RUSH_SPEED = 1.0, RUSH_REACH = 1.0;
-	static final int RUSH_TICKS = 10;
+	static final int RUSH_TICKS = 16;
 	/** Great Palm: the gathering (ticks), how long it waits gathered before it fades (ticks), its reach (blocks). */
 	static final int PALM_CHARGE = 40, PALM_HOLD = 100;
 	static final double PALM_REACH = 4.0;
@@ -89,14 +93,20 @@ public final class ForceSkills {
 	/** Stone Fists' grey. */
 	static final int STONE = 0x9A9A92;
 
-	/** A dash under way: along what, from where, the foes punched, when it gives up (game time), how far it had come a tick ago. */
+	/**
+	 * A dash under way: in which world, along what, from where, the foes punched, when it gives up (game time), and how far it has
+	 * been pushed (the pushes are counted, not the body's place, which the server learns a ping late).
+	 */
 	private static final class Rush {
+		final ServerLevel level;
 		final Vec3 dir, from;
 		final Set<LivingEntity> hit = new HashSet<>();
 		final long until;
-		double came = -1.0;
+		double pushed;
+		boolean stopped;
 
-		Rush(Vec3 dir, Vec3 from, long until) {
+		Rush(ServerLevel level, Vec3 dir, Vec3 from, long until) {
+			this.level = level;
 			this.dir = dir;
 			this.from = from;
 			this.until = until;
@@ -238,18 +248,24 @@ public final class ForceSkills {
 			ArtKeys.refuse(monk, "no_room");
 			return false;
 		}
-		RUSHES.put(monk.getUUID(), new Rush(look, monk.position(), level.getGameTime() + RUSH_TICKS));
+		RUSHES.put(monk.getUUID(), new Rush(level, look, monk.position(), level.getGameTime() + RUSH_TICKS));
 		Fx.wave(level, monk.position().add(0.0, 0.9, 0.0), look, 2.0, 1.2F, WayOfForce.COLOUR, 8);
 		level.playSound(null, monk.getX(), monk.getY(), monk.getZ(), SoundEvents.BREEZE_JUMP, SoundSource.PLAYERS, 0.8F, 1.1F);
 		return true;
 	}
 
-	/** One tick of a dash: false when it's over. */
+	/**
+	 * One tick of a dash: false when it's over. The body is moved by its own client (pushes, as every dash and leap here is), so it
+	 * never passes a wall and the server sees nothing out of the way; each tick's push is counted, and when they come to the length
+	 * the body is stopped at once, whatever the ping. The dash then waits, punching, until the server sees the body arrive.
+	 */
 	private static boolean rushing(ServerPlayer monk, Rush rush) {
-		ServerLevel level = monk.level();
+		if (monk.level() != rush.level) {
+			// gone through a portal mid-dash: it ends there
+			return false;
+		}
+		ServerLevel level = rush.level;
 		double came = monk.position().subtract(rush.from).dot(rush.dir);
-		boolean stuck = rush.came >= 0.0 && came - rush.came < 0.1;
-		rush.came = came;
 		// the punches first: every foe near the body now, once each
 		for (LivingEntity foe : CombatArts.foes(level, monk, monk.getBoundingBox().inflate(RUSH_REACH))) {
 			if (rush.hit.add(foe) && WayOfForce.fistBlow(level, monk, foe, WayOfForce.attack(monk))) {
@@ -260,21 +276,31 @@ public final class ForceSkills {
 				level.playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 0.9F, 1.1F);
 			}
 		}
-		double left = RUSH_LENGTH - came;
-		if (!monk.isAlive() || left <= 0.05 || stuck || level.getGameTime() >= rush.until || HeldFast.locked(monk)) {
+		double left = RUSH_LENGTH - rush.pushed;
+		monk.fallDistance = 0.0F;
+		boolean over = !monk.isAlive() || level.getGameTime() >= rush.until || HeldFast.locked(monk);
+		if ((over || left <= 0.05) && !rush.stopped) {
+			// the stop, a tick after the last push, so the body doesn't slide (or fly) on past the length
+			rush.stopped = true;
 			NightGifts.push(monk, new Vec3(0.0, Math.min(0.0, monk.getDeltaMovement().y), 0.0));
-			monk.fallDistance = 0.0F;
+		}
+		if (over) {
 			return false;
+		}
+		if (left <= 0.05) {
+			// pushed the whole way: on until the body is seen to arrive, punching what it passes
+			return came < rush.pushed - RUSH_REACH;
 		}
 		double step = Math.min(RUSH_SPEED, left);
-		if (!level.noCollision(monk, monk.getBoundingBox().move(rush.dir.scale(step)))) {
+		// where the pushes have put the body by now (the server's own place for it is a ping behind)
+		Vec3 ahead = rush.from.add(rush.dir.scale(rush.pushed));
+		if (!level.noCollision(monk, monk.getBoundingBox().move(ahead.subtract(monk.position())).move(rush.dir.scale(step)))) {
 			// a wall: the dash stops short of it
 			NightGifts.push(monk, Vec3.ZERO);
-			monk.fallDistance = 0.0F;
 			return false;
 		}
+		rush.pushed += step;
 		NightGifts.push(monk, rush.dir.scale(step));
-		monk.fallDistance = 0.0F;
 		if (level.getGameTime() % 2 == 0) {
 			level.sendParticles(Fx.mote(WayOfForce.COLOUR, 0.5F), monk.getX(), monk.getY(0.6), monk.getZ(), 3, 0.2, 0.3, 0.2, 0.0);
 		}
@@ -342,12 +368,12 @@ public final class ForceSkills {
 		float force = WayOfForce.spendAll(monk);
 		float harm = WayOfForce.attack(monk) * (PALM_LEAST + (1.0F - PALM_LEAST) * share) * (1.0F + PALM_FORCE * force);
 		monk.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
-		WayOfForce.fistBlow(level, monk, foe, harm);
-		if (foe.isAlive() && !Legendary.boss(foe)) {
+		boolean landed = WayOfForce.fistBlow(level, monk, foe, harm);
+		if (landed && foe.isAlive() && !Legendary.boss(foe)) {
 			foe.knockback(PALM_SHOVE * (0.5F + share), monk.getX() - foe.getX(), monk.getZ() - foe.getZ(), monk.damageSources().playerAttack(monk), harm);
 			foe.needsSync = true;
 		}
-		if (force >= 0.999F && BossPosture.applies(foe)) {
+		if (landed && force >= 0.999F && BossPosture.applies(foe)) {
 			// full force: the great foe's posture breaks at once
 			BossPosture.wear(level, foe, BossPosture.max(foe));
 		}

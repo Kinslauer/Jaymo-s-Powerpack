@@ -32,7 +32,9 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.phys.Vec3;
@@ -189,8 +191,12 @@ public final class WayOfForce {
 		return until != null && until > player.level().getGameTime();
 	}
 
+	/** Sets {@code player}'s force: synced to them only when it changes (a full gauge struck again sends nothing). */
 	private static void set(ServerPlayer player, float force) {
 		force = Math.clamp(force, 0.0F, 1.0F);
+		if (force == gauge(player)) {
+			return;
+		}
 		if (force <= 0.0F) {
 			player.removeAttached(GAUGE);
 		} else {
@@ -399,7 +405,7 @@ public final class WayOfForce {
 		if (now < h.next) {
 			return true;
 		}
-		LivingEntity target = inFront(monk, h.target) ? h.target : ArtKeys.sight(monk, HUNDRED_REACH, e -> !ArtKeys.mine(monk, e));
+		LivingEntity target = inFront(monk, h.target) ? h.target : ArtKeys.sight(monk, HUNDRED_REACH, e -> foe(monk, e));
 		if (target == null) {
 			return now - h.seen < HUNDRED_LOST;
 		}
@@ -415,6 +421,15 @@ public final class WayOfForce {
 		level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 3, 0.25, 0.3, 0.25, 0.15);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_ATTACK_WEAK, SoundSource.PLAYERS, 0.6F, 1.3F + monk.getRandom().nextFloat() * 0.4F);
 		return true;
+	}
+
+	/**
+	 * Whether {@code e} is a foe the punches may move on to once the first is gone: a monster, or a beast set on {@code monk} or
+	 * that last struck them. Never a bystander (a villager, a horse, a friend) who steps in front.
+	 */
+	private static boolean foe(ServerPlayer monk, LivingEntity e) {
+		return !ArtKeys.mine(monk, e) && !(e instanceof Player)
+			&& (e instanceof Enemy || e instanceof Mob mob && mob.getTarget() == monk || e == monk.getLastHurtByMob());
 	}
 
 	/** Whether {@code target} is still before {@code monk}: alive, near, in front and in plain sight. */

@@ -2,12 +2,13 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
+    "S": "minecraft:string",
     "W": "#minecraft:wool",
-    "S": "minecraft:string"
+    "L": "minecraft:leather"
   },
   "pattern": [
     "SWS",
-    "W W"
+    "WLW"
   ],
   "result": {
     "id": "jaymoskingdoms:wanderers_cowl"
