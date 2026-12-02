@@ -39,14 +39,17 @@ final class SalonScreen extends CombScreen {
 	}
 
 	private void chairButtons() {
-		int x = 8, y = this.height / 2 - 70;
+		int x = 8, y = this.height / 2 - 80;
 		y = button(x, y, "trim", HairSalon.TRIM);
 		y = button(x, y, "crop", HairSalon.CROP);
 		y += 8;
 		for (int i = 0; i < DYES.length; i++) {
 			y = button(x, y, "dye." + DYES[i], HairSalon.DYE_FIRST + i);
 		}
-		button(x, y, "wash", HairSalon.WASH);
+		y = button(x, y, "wash", HairSalon.WASH);
+		y += 8;
+		y = button(x, y, "shave", HairSalon.SHAVE);
+		button(x, y, "beard_trim", HairSalon.BEARD_TRIM);
 	}
 
 	private int button(int x, int y, String key, int act) {
@@ -64,6 +67,6 @@ final class SalonScreen extends CombScreen {
 		super.extractRenderState(graphics, mouseX, mouseY, delta);
 		graphics.centeredText(this.font, Component.translatable("salon.jaymoskingdoms.screen_fee", this.fee, this.dyeFee), this.width / 2,
 			this.height / 2 - 114, Ui.GOLD);
-		graphics.text(this.font, Component.translatable("salon.jaymoskingdoms.screen_note"), 8, this.height / 2 - 84, Ui.DIM);
+		graphics.text(this.font, Component.translatable("salon.jaymoskingdoms.screen_note"), 8, this.height / 2 - 94, Ui.DIM);
 	}
 }

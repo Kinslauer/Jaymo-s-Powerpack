@@ -19,7 +19,9 @@ import org.jspecify.annotations.Nullable;
  * rows from shoulder to hip). A texture cut to {@code n} rows keeps its head and the top {@code n} rows of its body and
  * loses the rest. The server only names the cut ({@code jaymoskingdoms:hair_cut/<rows>/<namespace>/<path>}); each client
  * makes it from whatever texture its resource packs give for the original ({@code client.HairCutTextures}), so a pack that
- * repaints MCA's hair is cut the same way.
+ * repaints MCA's hair is cut the same way. A beard is named the same way on the bangs
+ * ({@code jaymoskingdoms:hair_beard/<stage>/<namespace>/<path>}, or {@code .../<stage>/-} with no bangs): the client paints
+ * our beard texture for that stage over them, so it takes the hair's colour as MCA tints it.
  */
 public final class HairCuts {
 	/** The body's twelve rows, and the faces they're on (the body and its overlay: right side, front, left side, back). */
@@ -28,39 +30,68 @@ public final class HairCuts {
 	public static final int[][] BODY_FACES = {{16, 20, 20}, {20, 28, 20}, {28, 32, 20}, {32, 40, 20}, {16, 20, 36}, {20, 28, 36}, {28, 32, 36}, {32, 40, 36}};
 	/** The tops of the body (the shoulders), base and overlay: x0, x1, y0, y1. */
 	public static final int[][] BODY_TOPS = {{20, 28, 16, 20}, {20, 28, 32, 36}};
-	static final String PREFIX = "hair_cut/";
+	static final String PREFIX = "hair_cut/", BEARD_PREFIX = "hair_beard/";
+	/** A beard's stages: none, stubble, short, full; and the textures painted for each (on the head's outer layer). */
+	public static final int NO_BEARD = 0, STUBBLE = 1, SHORT_BEARD = 2, FULL_BEARD = 3;
+	public static final String[] BEARD_TEXTURES = {"", JaymosKingdoms.MOD_ID + ":skins/beard/stubble.png",
+		JaymosKingdoms.MOD_ID + ":skins/beard/short.png", JaymosKingdoms.MOD_ID + ":skins/beard/full.png"};
+	/** A beard with no bangs under it. */
+	private static final String BARE = "-";
 	/** A texture we can't read reaches all the way down (it's never cut). */
 	private static final Map<String, Integer> NATURAL = new ConcurrentHashMap<>();
 
 	private HairCuts() {
 	}
 
-	/** Whether {@code id} names hair we cut. */
+	/** Whether {@code id} names hair we cut, or a beard we put on. */
 	public static boolean isCut(@Nullable String id) {
-		return id != null && id.startsWith(JaymosKingdoms.MOD_ID + ":" + PREFIX);
+		return id != null && (id.startsWith(JaymosKingdoms.MOD_ID + ":" + PREFIX) || id.startsWith(JaymosKingdoms.MOD_ID + ":" + BEARD_PREFIX));
 	}
 
-	/** The texture {@code id} was cut from ({@code id} itself if it isn't a cut). */
+	private static boolean isBeard(String id) {
+		return id.startsWith(JaymosKingdoms.MOD_ID + ":" + BEARD_PREFIX);
+	}
+
+	/** The texture {@code id} was cut from, or a beard was put on ({@code id} itself if it's neither; "" for a bare beard). */
 	public static String original(@Nullable String id) {
 		if (!isCut(id)) {
 			return id == null ? "" : id;
 		}
-		String rest = id.substring((JaymosKingdoms.MOD_ID + ":" + PREFIX).length());
+		String rest = id.substring((JaymosKingdoms.MOD_ID + ":" + (isBeard(id) ? BEARD_PREFIX : PREFIX)).length());
 		int a = rest.indexOf('/'), b = a < 0 ? -1 : rest.indexOf('/', a + 1);
 		return b < 0 ? "" : rest.substring(a + 1, b) + ":" + rest.substring(b + 1);
 	}
 
 	/** How many body rows {@code id} was cut to (-1 if it isn't a cut). */
 	public static int rowsOf(@Nullable String id) {
-		if (!isCut(id)) {
-			return -1;
-		}
-		String rest = id.substring((JaymosKingdoms.MOD_ID + ":" + PREFIX).length());
+		return isCut(id) && !isBeard(id) ? number(id, PREFIX) : -1;
+	}
+
+	/** The beard stage {@code id} carries (-1 if it isn't a beard). */
+	public static int beardOf(@Nullable String id) {
+		return isCut(id) && isBeard(id) ? number(id, BEARD_PREFIX) : -1;
+	}
+
+	private static int number(String id, String prefix) {
+		String rest = id.substring((JaymosKingdoms.MOD_ID + ":" + prefix).length());
 		try {
 			return Integer.parseInt(rest.substring(0, rest.indexOf('/')));
 		} catch (RuntimeException e) {
 			return -1;
 		}
+	}
+
+	/** A beard of {@code stage} on {@code bangs} (the bangs themselves for no beard). */
+	public static String beard(@Nullable String bangs, int stage) {
+		String tex = original(bangs);
+		if (stage <= NO_BEARD || stage >= BEARD_TEXTURES.length) {
+			return tex;
+		}
+		Identifier id = tex.isBlank() ? null : Identifier.tryParse(tex);
+		if (!tex.isBlank() && id == null) {
+			return tex;
+		}
+		return JaymosKingdoms.MOD_ID + ":" + BEARD_PREFIX + stage + "/" + (id == null ? BARE : id.getNamespace() + "/" + id.getPath());
 	}
 
 	/** {@code texture} cut to {@code rows} body rows: the texture itself when it doesn't reach that far (or can't be read). */

@@ -19,7 +19,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * Hair cut shorter ({@link HairCuts}): the first time MCA draws a {@code jaymoskingdoms:hair_cut/...} texture
  * ({@code McaHairCutMixin}), it is made from the original as this client's resource packs give it, with the body's rows
- * below the cut cleared and the last row left ragged, the way cut hair ends. Render thread only.
+ * below the cut cleared and the last row left ragged, the way cut hair ends. A {@code jaymoskingdoms:hair_beard/...} texture is
+ * the bangs (if any) with our beard for its stage painted over them, scaled to match. Render thread only.
  */
 public final class HairCutTextures {
 	/** Made (true), or can't be (false), by name. */
@@ -54,6 +55,10 @@ public final class HairCutTextures {
 	}
 
 	private static boolean make(Identifier id) {
+		int beard = HairCuts.beardOf(id.toString());
+		if (beard >= 0) {
+			return beard(id, beard);
+		}
 		Identifier original = Identifier.tryParse(HairCuts.original(id.toString()));
 		int rows = HairCuts.rowsOf(id.toString());
 		if (original == null || rows < 0) {
@@ -80,6 +85,37 @@ public final class HairCutTextures {
 				}
 			}
 		}
+		Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(id::toString, image));
+		return true;
+	}
+
+	/** The bangs under {@code id} (or nothing) with the beard of {@code stage} over them. */
+	private static boolean beard(Identifier id, int stage) {
+		Identifier art = stage > 0 && stage < HairCuts.BEARD_TEXTURES.length ? Identifier.tryParse(HairCuts.BEARD_TEXTURES[stage]) : null;
+		NativeImage beard = art == null ? null : read(art);
+		if (beard == null) {
+			return false;
+		}
+		String under = HairCuts.original(id.toString());
+		Identifier bangsId = under.isBlank() ? null : Identifier.tryParse(under);
+		NativeImage image = bangsId == null ? null : read(bangsId);
+		if (image == null) {
+			image = new NativeImage(beard.getWidth(), beard.getHeight(), true);
+		}
+		int scale = Math.max(1, image.getWidth() / Math.max(1, beard.getWidth()));
+		int back = Math.max(1, beard.getWidth() / Math.max(1, image.getWidth()));
+		for (int y = 0; y < image.getHeight(); y++) {
+			for (int x = 0; x < image.getWidth(); x++) {
+				int bx = x / scale * back, by = y / scale * back;
+				if (bx < beard.getWidth() && by < beard.getHeight()) {
+					int c = beard.getPixel(bx, by);
+					if ((c >>> 24) > 0) {
+						image.setPixel(x, y, c);
+					}
+				}
+			}
+		}
+		beard.close();
 		Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(id::toString, image));
 		return true;
 	}

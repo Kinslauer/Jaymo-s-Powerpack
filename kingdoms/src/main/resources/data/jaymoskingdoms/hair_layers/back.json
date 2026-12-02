@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "textures": [
+    "jaymoskingdoms:skins/layered_hair/back/waist.png",
+    "jaymoskingdoms:skins/layered_hair/back/braid.png",
+    "jaymoskingdoms:skins/layered_hair/back/queue.png"
+  ]
+}
