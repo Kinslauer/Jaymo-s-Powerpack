@@ -292,7 +292,8 @@ public final class Pickpocket {
 			lift = new Lift(mark, now, now + holdTicks(player, level, mark, level.getRandom()));
 		}
 		LIFTING.put(player.getUUID(), lift);
-		reach(player, mark.getId());
+		// the hand goes for the purse on their hip, if they wear one (NpcPockets#showPurse)
+		reach(player, mark.getId(), mark instanceof Mob m && NpcPockets.has(m) && NpcPockets.wearsPurse(level, m));
 	}
 
 	/** Tells everyone who can see {@code player} where their hand is ({@code markId}, or -1: drawn back). */

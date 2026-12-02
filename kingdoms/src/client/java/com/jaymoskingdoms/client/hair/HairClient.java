@@ -25,6 +25,12 @@ public final class HairClient {
 				context.client().gui.setScreen(new SalonScreen(context.client().player.getUUID(), payload.fee(), payload.dyeFee()));
 			}
 		});
+		// someone you agreed to is combing your hair: MCA's comb screen on your own look
+		ClientPlayNetworking.registerGlobalReceiver(com.jaymoskingdoms.HairStyling.Comb.TYPE, (payload, context) -> {
+			if (context.client().player != null) {
+				context.client().gui.setScreen(new CombedScreen(context.client().player.getUUID()));
+			}
+		});
 		ClientPlayNetworking.registerGlobalReceiver(HairGrowth.Info.TYPE, (payload, context) -> info = payload);
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> info = null);
 	}

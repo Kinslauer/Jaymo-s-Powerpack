@@ -21,12 +21,12 @@ import net.minecraft.world.phys.AABB;
 /**
  * Villagers going for a haircut (Andy's hair salon pick C3). Once a villager's hair has grown past the length they like
  * (the length of their style, long and neat for a noble, kept tied for the north, the blossom lands and the sea), they
- * walk to the nearest tailor, sit still while it's trimmed, pay with a clink of coin and walk home trimmed. The vain go as
+ * walk to the nearest tailor, stand still while it's trimmed, pay and walk home trimmed. The vain go as
  * soon as it's past (flirty, extroverted, confident, sensitive folk), slobs let it go a long way first and seldom bother
  * (relaxed, odd, playful, lazy), everyone else somewhere between. Guards' and monks' hair never grows past theirs
  * ({@link HairGrowth}). With no tailor near, a trim is what they want: a player they don't dislike may give one
- * ({@link HairStyling}). What's cut goes in the tailor's basket ({@link HairBasket}). Villagers carry no purse of their
- * own, so the coin is a sound, not money moving anywhere.
+ * ({@link HairStyling}). What's cut goes in the tailor's basket ({@link HairBasket}). They pay the tailor's cut price out
+ * of the purse at their hip into the tailor's ({@link NpcPockets#pay}); with an empty purse they don't go.
  */
 final class HairErrands {
 	/** How far a villager walks for a tailor (blocks), how close they must come, and how long they try (ticks). */
@@ -102,7 +102,8 @@ final class HairErrands {
 		}
 		String nature = McaCompat.personality(v);
 		int odds = VAIN.contains(nature) ? VAIN_ODDS : SLOBS.contains(nature) ? SLOB_ODDS : MOST_ODDS;
-		if (level.getRandom().nextInt(odds) != 0 || !Bearers.freeVillager(v) || Downed.isDowned(v)) {
+		// (no coin, no haircut: their purse is at their hip, NpcPockets)
+		if (level.getRandom().nextInt(odds) != 0 || !Bearers.freeVillager(v) || Downed.isDowned(v) || !NpcPockets.wearsPurse(level, v)) {
 			return;
 		}
 		Villager tailor = null;
@@ -161,7 +162,8 @@ final class HairErrands {
 			if (HairGrowth.cutTo(level, v, liked(v, s))) {
 				HairBasket.add(level, tailor.getUUID(), v.getUUID(), v.getName().getString(), before - liked(v, s));
 			}
-			// paid with a clink of coin
+			// paid out of their own purse into the tailor's, with a clink of coin
+			NpcPockets.pay(level, v, tailor, com.jaymoskingdoms.money.Money.worth(HairSalon.CUT_BASE));
 			level.playSound(null, tailor.getX(), tailor.getY(), tailor.getZ(), SoundEvents.CHAIN_PLACE, SoundSource.NEUTRAL, 0.5F, 1.8F);
 		}
 	}
