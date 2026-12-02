@@ -17,8 +17,8 @@ kanban-plugin: board
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
 - [ ] [[Inbox/mythos-k1|mythos-k1]] · ☀️ Apollo · #2593 · changes · fixing review notes
-- [ ] [[Inbox/mythos-k7|mythos-k7]] · 🍇 Bacchus · #2594 · changes · fixing review notes
 - [ ] [[Inbox/mythos-p2|mythos-p2]] · ☀️ Apollo · #2598 · changes · fixing review notes
+- [ ] [[Inbox/mythos-k7|mythos-k7]] · 🍇 Bacchus · #2594 · claimed
 - [ ] [[Agents/stylish-combat|stylish-combat]] · 💻 Odysseus · running
 
 
