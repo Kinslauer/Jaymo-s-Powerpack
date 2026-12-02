@@ -194,7 +194,9 @@
 		"FangGauntletsItemInHandLayerMixin",
 		"FangGauntletsModelFeatureRendererMixin",
 		"HandWoundsAvatarRendererMixin",
-		"TitleCardMixin"
+		"TitleCardMixin",
+		"ShaderReservedWordMixin",
+		"FailedPostChainOnceMixin"
 	],
 	"injectors": { "defaultRequire": 1 }
 }
