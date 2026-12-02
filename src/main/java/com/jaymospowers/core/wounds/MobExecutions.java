@@ -74,6 +74,11 @@ import org.jspecify.annotations.Nullable;
  * (0.20.51) Andy (2026-11-05), on a guard standing over a downed zombie swinging and never finishing it: downed mobs are
  * executed too, by whoever {@link #FINISHES} says (Kingdoms: its guards, of downed monsters), after {@link #MOB_GRACE_TICKS}.
  * The same walk over, wind-up and blow, without the film or the shakes (those are a player's).
+ * <p>
+ * Andy (2026-12-02): "Executions should lock in the same way grabs do, if they manage to move you hit the ground and they
+ * are spared". Once it stands over them, both are held in ({@link com.jaymospowers.core.finisher.ExecutionLock}): a
+ * player victim mashes Sneak to heave it off, and if it's moved off its spot before the blow (knocked, shoved) or heaved
+ * off, it hits the ground (floored and stunned) and they're spared. A blow on it during the scene floors it too.
  */
 public final class MobExecutions {
 	/** How long a player lies downed before hostiles come to finish them (ticks). */
@@ -185,7 +190,14 @@ public final class MobExecutions {
 			if (entity instanceof Mob mob && BY_MOB.containsKey(mob) && taken > 0.0F && Downed.attack(source)) {
 				Execution e = BY_MOB.get(mob);
 				if (e.at == 0L || mob.level().getGameTime() - e.at < STRIKE) {
+					boolean scene = e.at != 0L;
+					LivingEntity victim = e.body != null ? e.body
+						: mob.level().getServer() == null ? null : mob.level().getServer().getPlayerList().getPlayer(e.victim);
 					stop(e, true);
+					if (scene && victim != null && mob.level() instanceof ServerLevel level) {
+						// (Andy, 2026-12-02) knocked off them mid-scene: it hits the ground, and they're spared
+						com.jaymospowers.core.finisher.ExecutionLock.throwOff(level, mob, victim);
+					}
 					if (source.getEntity() instanceof LivingEntity by && by != mob && by.isAlive()) {
 						mob.setTarget(by);
 					}
@@ -452,11 +464,22 @@ public final class MobExecutions {
 			return;
 		}
 		int t = (int)(now - e.at);
+		if (t < STRIKE && com.jaymospowers.core.finisher.ExecutionLock.broken(level, victim)) {
+			// (Andy, 2026-12-02) moved off its spot, or heaved off by them: it hits the ground, and they're spared
+			stop(e, true);
+			com.jaymospowers.core.finisher.ExecutionLock.throwOff(level, mob, victim);
+			return;
+		}
 		if (t < STRIKE && flat > SLIP + bulk) {
-			// (pinned, they can't crawl off) knocked or dragged clear of it: after them, and it begins again when it's there
+			// (pinned, they can't crawl off) dragged clear of it: after them, and it begins again when it's there
 			e.at = 0L;
 			hold(victim, false);
+			com.jaymospowers.core.finisher.ExecutionLock.release(victim);
 			return;
+		}
+		if (t == STRIKE) {
+			// (the blow's landing: the lock's done its work)
+			com.jaymospowers.core.finisher.ExecutionLock.release(victim);
 		}
 		hold(victim, t <= STRIKE);
 		mob.getNavigation().stop();
@@ -482,6 +505,8 @@ public final class MobExecutions {
 		face(mob, victim);
 		mob.playAmbientSound();
 		hold(victim, true);
+		// locked in, both of them, as a grapple: no heave from a downed body, only a player's struggle
+		com.jaymospowers.core.finisher.ExecutionLock.lock(mob, victim, 0.0F);
 		if (victim instanceof ServerPlayer player) {
 			UltimateFilm.play(player, UltimateFilm.DUTCH, SCENE_TICKS, mob.getEyePosition(), mob, 0.0);
 			UltimateFilm.witnessed(mob, UltimateFilm.DUTCH, SCENE_TICKS, mob.getEyePosition(), mob, WITNESSES);
@@ -638,6 +663,7 @@ public final class MobExecutions {
 			: e.mob.level().getServer() == null ? null : e.mob.level().getServer().getPlayerList().getPlayer(e.victim);
 		if (victim != null) {
 			hold(victim, false);
+			com.jaymospowers.core.finisher.ExecutionLock.release(victim);
 		}
 		e.mob.getNavigation().stop();
 		if (thwarted) {
