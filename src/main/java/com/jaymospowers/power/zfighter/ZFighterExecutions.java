@@ -34,7 +34,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * (0.18.46) Andy: "z fighter needs at least 3 bare handed executions, maybe more with different forms, for example
  * frostborn should use the beam". A Z Fighter's empty hands are a weapon, as the symbiote suit's are: sneak + attack held
- * on someone downed or crippled ({@link Finishers#HOLD_TICKS}, no Executioner perk, no kneeling at the head) plays one of
+ * on someone downed or crippled ({@link Finishers#COMMIT_TICKS}, no Executioner perk, no kneeling at the head) plays one of
  * these instead of the neck snap, picked at random from what's open to him and never the same one twice running
  * ({@link #LAST}). They're {@link Finishers.Kind}s ({@code Z_*}, strike {@link Finishers.Strike#KI}), so the hold, the
  * roots, the body lying still, the view from behind and the poses ({@code FinisherPose}) are the finishers'; what's

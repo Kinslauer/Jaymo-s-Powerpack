@@ -88,7 +88,8 @@ public final class DownedTurn {
 	 */
 	static boolean canTurn(ServerPlayer player, boolean out) {
 		return !out && !Carry.isCarried(player) && Crawl.canCrawl(player) && player.hasAttached(Crawl.CRAWLING) && !player.hasAttached(Downed.RISING)
-			&& !player.hasAttached(DownedLie.PROPPED) && !MobExecutions.pinned(player);
+			&& !player.hasAttached(DownedLie.PROPPED) && !MobExecutions.pinned(player)
+			&& !com.jaymospowers.core.finisher.ExecutionLock.locked(player);
 	}
 
 	/**

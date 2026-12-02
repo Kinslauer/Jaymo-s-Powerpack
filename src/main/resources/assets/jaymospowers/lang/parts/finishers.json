@@ -1,7 +1,9 @@
 {
 	"message.jaymospowers.finisher.holding": "Finishing %s... [%s] keep holding",
 	"message.jaymospowers.finisher.stopped": "%s slipped from your finisher.",
-	"message.jaymospowers.finisher.called_off": "You let go. %s is spared.",
+	"message.jaymospowers.execution.thrown_off": "Knocked off %s. They're spared.",
+	"message.jaymospowers.execution.broke_free": "You threw %s off!",
+	"bar.jaymospowers.execution.held": "%s has you! Mash Sneak to throw them off",
 	"message.jaymospowers.finisher.thrown_off": "%s throws you off.",
 	"message.jaymospowers.finisher.sword": "Run through: %s",
 	"message.jaymospowers.finisher.greatsword": "Headsman's stroke: %s",
