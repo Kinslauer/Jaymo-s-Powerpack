@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-02 01:06). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-02 01:08). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -9,6 +9,18 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 - [[Inbox/hair-salon-2|hair-salon-2]] · see the note
 - [[Inbox/hair-salon-3|hair-salon-3]] · see the note
 - [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · 2026-11-25 11:01 PM: Approved cleanup: excluded from automatic bot pickup, reserved for cloud Claude. Existing Lore-rewritten.md and backup do not establish co…
+- [[Inbox/mythos-c1|mythos-c1]] · 2026-12-02 ON HOLD until mythos-p2 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- [[Inbox/mythos-c2|mythos-c2]] · 2026-12-02 ON HOLD until mythos-p4 and mythos-c1 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- [[Inbox/mythos-k2|mythos-k2]] · 2026-12-02 ON HOLD until mythos-k1 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- [[Inbox/mythos-k3|mythos-k3]] · 2026-12-02 ON HOLD until mythos-k2 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- [[Inbox/mythos-k4|mythos-k4]] · 2026-12-02 ON HOLD until mythos-k3 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- [[Inbox/mythos-k5|mythos-k5]] · 2026-12-02 ON HOLD until mythos-k4, and Andy's minotaur model pick (B7) merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- [[Inbox/mythos-k6|mythos-k6]] · 2026-12-02 ON HOLD until mythos-k7 (marble) merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- [[Inbox/mythos-k8|mythos-k8]] · 2026-12-02 ON HOLD until mythos-k5 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- [[Inbox/mythos-k9|mythos-k9]] · 2026-12-02 ON HOLD until mythos-k8 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- [[Inbox/mythos-p1|mythos-p1]] · 2026-12-02 ON HOLD until mythos-k1 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- [[Inbox/mythos-p3|mythos-p3]] · 2026-12-02 ON HOLD until mythos-p1 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- [[Inbox/mythos-p4|mythos-p4]] · 2026-12-02 ON HOLD until mythos-p3 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 - [[Inbox/narrator-missing-lines|narrator-missing-lines]] · 2026-11-29 Reassigned from `hermes` to Claude (Andy, vault cleanup: the bots are stopped).
 - [[Inbox/rpg-classes-2|rpg-classes-2]] · 2026-12-02 ON HOLD until rpg-classes-1 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 - [[Inbox/rpg-classes-4|rpg-classes-4]] · 2026-12-02 ON HOLD until rpg-classes-1 and rpg-classes-3 (wave 1) merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
@@ -23,7 +35,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-2 waiting for a bot, 4 being built, 0 in review: see [[Kanban]].
+5 waiting for a bot, 4 being built, 0 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
