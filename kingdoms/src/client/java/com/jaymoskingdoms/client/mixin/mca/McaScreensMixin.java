@@ -113,7 +113,7 @@ abstract class McaScreensMixin {
 			+ "{\"identifier\":\"" + COSTUME_MEND + "\",\"x\":-90,\"y\":10,\"row\":" + (row + 6)
 			+ ",\"width\":80,\"height\":20,\"notifyServer\":true,\"targetServer\":false,\"constraints\":\"adult\",\"hideOnFail\":true},"
 			+ "{\"identifier\":\"" + TAILOR_WEAR + "\",\"x\":-90,\"y\":10,\"row\":" + (row + 7)
-			+ ",\"width\":80,\"height\":20,\"notifyServer\":true,\"targetServer\":false,\"constraints\":\"adult\",\"hideOnFail\":true}},"
+			+ ",\"width\":80,\"height\":20,\"notifyServer\":true,\"targetServer\":false,\"constraints\":\"adult\",\"hideOnFail\":true},"
 			+ "{\"identifier\":\"" + HAIRCUT + "\",\"x\":-90,\"y\":10,\"row\":" + (row + 8)
 			+ ",\"width\":80,\"height\":20,\"notifyServer\":true,\"targetServer\":false,\"constraints\":\"adult\",\"hideOnFail\":true},"
 			+ "{\"identifier\":\"" + HAIR_BASKET + "\",\"x\":-90,\"y\":10,\"row\":" + (row + 9)
