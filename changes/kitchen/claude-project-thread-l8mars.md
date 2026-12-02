@@ -6,4 +6,5 @@
   - **Death throes**: a person dying on their feet staggers about half a block along the killing blow, a step on each foot, before going over, then twitches two to five times once down (`KeelOver`, `CorpseRagdoll.twitch`).
   - **A mob that loses a leg crawls on**: a mob built like a person with a leg cut off stays down crawling on its arms for as long as it lives (`LegShots.legless`).
   - **Take all**: a body's loot screen has a Take all button that moves everything that can be taken into your inventory (`CorpseLootMenu.TAKE_ALL`). No chat line about where your body lies (Andy's note).
+  - **Shoulder to hip**: a corpse cut from shoulder to hip keeps that cut (`Corpses.missingParts`, `CorpseEntity.PART_RIGHT_DIAGONAL`), and can't be dragged by the shoulder that went.
 - Built; not played.

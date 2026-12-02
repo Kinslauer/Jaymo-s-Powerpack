@@ -338,6 +338,13 @@ public final class Corpses {
 		if (entity.entityTags().contains(MISSING_TAG + "left_side")) {
 			missing |= CorpseEntity.PART_LEFT_SIDE;
 		}
+		// cut from shoulder to hip (Jaymo's Powers): the piece above the slant is gone, drawn by Powers
+		if (entity.entityTags().contains(MISSING_TAG + "right_diagonal")) {
+			missing |= CorpseEntity.PART_RIGHT_DIAGONAL;
+		}
+		if (entity.entityTags().contains(MISSING_TAG + "left_diagonal")) {
+			missing |= CorpseEntity.PART_LEFT_DIAGONAL;
+		}
 		return missing;
 	}
 

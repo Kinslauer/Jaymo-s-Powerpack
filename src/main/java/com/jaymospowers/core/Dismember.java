@@ -168,6 +168,14 @@ public final class Dismember {
 	 */
 	public static final int RIGHT_SIDE = 64, LEFT_SIDE = 128, SIDES = RIGHT_SIDE | LEFT_SIDE;
 	/**
+	 * Cut from shoulder to hip ({@link #cleaveDiagonal}; Andy, 2026-12-01: "add them"): the piece above the slant is gone, the
+	 * head and the arm on its side with it ({@link #RIGHT_DIAGONAL}: the right arm, the cut running from the left shoulder
+	 * down to the right hip). Its head and arm have their own bits too; the trunk is drawn cut along the slant.
+	 */
+	public static final int RIGHT_DIAGONAL = 256, LEFT_DIAGONAL = 512, DIAGONALS = RIGHT_DIAGONAL | LEFT_DIAGONAL;
+	/** Every way a body can be cut through the trunk into two pieces besides the waist: split head to toe, or shoulder to hip. */
+	public static final int CLEAVES = SIDES | DIAGONALS;
+	/**
 	 * A split's blow: a weapon's at least this hard ({@link #HALVE_DAMAGE}'s), a power's cut at least this hard, at this
 	 * chance (zombies at the zombie one), times Grim Hand, Rubber-folk, a small body and the helmet's guard. Lower than a
 	 * halving's: it takes a chop square down through the crown (and halved, Andy 2026-11-29: "further increase dismember rarity").
@@ -263,14 +271,16 @@ public final class Dismember {
 			// (0.20.61) a halving's hold ends with the life it was in
 			newPlayer.removeTag(SPLIT_TAG);
 			newPlayer.removeTag(MENDING_TAG);
-			int mask = missing(newPlayer) & ~HEAD & ~SIDES;
+			int mask = missing(newPlayer) & ~HEAD & ~CLEAVES;
 			Integer before = SPLIT_BEFORE.remove(newPlayer.getUUID());
 			if (before != null && !alive) {
-				// (split head to toe: a gib, so only what they'd lost before it stays lost)
-				mask = before & ~HEAD & ~SIDES;
+				// (split head to toe, or shoulder to hip: a gib, so only what they'd lost before it stays lost)
+				mask = before & ~HEAD & ~CLEAVES;
 			}
 			newPlayer.removeTag(tag(RIGHT_SIDE));
 			newPlayer.removeTag(tag(LEFT_SIDE));
+			newPlayer.removeTag(tag(RIGHT_DIAGONAL));
+			newPlayer.removeTag(tag(LEFT_DIAGONAL));
 			for (int part : PARTS) {
 				if ((mask & part) != 0) {
 					newPlayer.addTag(tag(part));
@@ -424,6 +434,8 @@ public final class Dismember {
 			case RIGHT_LEG -> "right_leg";
 			case RIGHT_SIDE -> "right_side";
 			case LEFT_SIDE -> "left_side";
+			case RIGHT_DIAGONAL -> "right_diagonal";
+			case LEFT_DIAGONAL -> "left_diagonal";
 			default -> "left_leg";
 		};
 	}
@@ -609,13 +621,17 @@ public final class Dismember {
 
 	/** Set while {@link #cutAlongSwing} cuts: the halving or split goes ahead without its weapon, aim or chance. */
 	private static boolean alongSwing;
-	/** A cut within this much of upright (of a half turn's 255) splits head to toe; anything flatter cuts across the waist. */
-	static final int UPRIGHT_WITHIN = 43;
+	/**
+	 * A cut within this much of upright (of a half turn's 255) splits head to toe, one within {@link #LEVEL_WITHIN} of level
+	 * cuts across the waist, and anything between slants from shoulder to hip.
+	 */
+	static final int UPRIGHT_WITHIN = 43, LEVEL_WITHIN = 22;
 
 	/**
 	 * Andy's Visceral pick (2026-12-01): "cut in two along the swing". A blade's killing blow worth all of the body's most
 	 * health cuts it in two along the line the blade swung ({@code SwingCuts}): an upright or steep chop splits it head to
-	 * toe ({@link #splitHeadToToe}), a level or slanting cut takes it in two across the waist ({@link #halve}). No chance
+	 * toe ({@link #splitHeadToToe}), a level cut takes it in two across the waist ({@link #halve}), and a slanting one cuts
+	 * from shoulder to hip ({@link #cleaveDiagonal}; Andy, 2026-12-01: "add them"). No chance
 	 * rolled: a blow that heavy always goes through. A thrust, or a blow with no swing noted, cuts nothing this way. True if
 	 * it happened.
 	 */
@@ -630,9 +646,17 @@ public final class Dismember {
 			return false;
 		}
 		boolean upright = Math.abs(angle - 128) <= UPRIGHT_WITHIN;
+		boolean level0 = angle <= LEVEL_WITHIN || angle >= 255 - LEVEL_WITHIN;
 		alongSwing = true;
 		try {
-			return upright ? splitHeadToToe(target, source, amount, true) : halve(target, source, amount, true);
+			if (upright) {
+				return splitHeadToToe(target, source, amount, true);
+			}
+			if (level0) {
+				return halve(target, source, amount, true);
+			}
+			// rising to the striker's right ("/") enters at the foe's left shoulder, so the piece above takes its right arm
+			return cleaveDiagonal(target, striker, angle < 128);
 		} finally {
 			alongSwing = false;
 		}
@@ -816,9 +840,72 @@ public final class Dismember {
 		return true;
 	}
 
-	/** Whether {@code target} has been split head to toe ({@link #splitHeadToToe}): one of its sides is gone. */
+	/** Whether {@code target} has been split head to toe ({@link #splitHeadToToe}) or cut from shoulder to hip ({@link #cleaveDiagonal}). */
 	public static boolean cleft(LivingEntity target) {
-		return (missing(target) & SIDES) != 0;
+		return (missing(target) & CLEAVES) != 0;
+	}
+
+	/**
+	 * Cut from shoulder to hip (Andy, 2026-12-01: "add them", of the cut along the swing's slant): the piece above the slant
+	 * comes away as one {@link SeveredPart} (the head, the arm on that side and the wedge of trunk between,
+	 * {@link #RIGHT_DIAGONAL} or {@link #LEFT_DIAGONAL}), and the body keeps the rest, its other arm and both legs. A gib, as
+	 * a split head to toe is: never Stoneborn, bosses only with {@code gore_bosses=true}, a player only once they're down.
+	 * True if it happened.
+	 */
+	public static boolean cleaveDiagonal(LivingEntity target, LivingEntity by, boolean rightArm) {
+		if (!(target.level() instanceof ServerLevel level) || !canLoseParts(target) || (missing(target) & (CLEAVES | HEAD)) != 0
+			|| target instanceof Player p && (p.isCreative() || p.isSpectator()) || !playerHeadMayGo(target)
+			|| BlastGore.stone(target) || !gibsBoss(target)) {
+			return false;
+		}
+		int arm = rightArm ? RIGHT_ARM : LEFT_ARM;
+		if ((missing(target) & arm) != 0) {
+			// that arm's already off: the slant takes the other way down
+			rightArm = !rightArm;
+			arm = rightArm ? RIGHT_ARM : LEFT_ARM;
+			if ((missing(target) & arm) != 0) {
+				return false;
+			}
+		}
+		int diagonal = rightArm ? RIGHT_DIAGONAL : LEFT_DIAGONAL;
+		if (target instanceof ServerPlayer player) {
+			SPLIT_BEFORE.put(player.getUUID(), missing(player));
+		}
+		emptyHand(level, target, arm);
+		for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST}) {
+			dropArmour(level, target, slot);
+		}
+		int mask = missing(target) | diagonal | HEAD | arm;
+		target.setAttached(MISSING, mask);
+		for (int part : new int[] {diagonal, HEAD, arm}) {
+			target.addTag(tag(part));
+		}
+		SeveredPart.spawn(level, target, diagonal, target.position());
+		spillGuts(target, by);
+		if (target.getType().builtInRegistryHolder().is(BladeBlood.METAL_BODIES)) {
+			Vec3 at = stump(target, diagonal);
+			level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 30, 0.4, 0.3, 0.15, 0.25);
+			level.playSound(null, at.x, at.y, at.z, SoundEvents.IRON_GOLEM_DAMAGE, SoundSource.HOSTILE, 1.0F, 1.1F);
+		} else if (!BladeBlood.bleeds(target)) {
+			Vec3 at = stump(target, diagonal);
+			level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.BONE_BLOCK.defaultBlockState()), at.x, at.y, at.z,
+				24, 0.4, 0.3, 0.15, 0.2);
+		} else {
+			gore(level, target, diagonal);
+		}
+		track(target);
+		legs(target, mask);
+		com.jaymospowers.core.wounds.BodyPart lost = com.jaymospowers.core.wounds.Breaks.part(arm);
+		if (lost != null) {
+			com.jaymospowers.core.wounds.Wounds.breakPart(target, lost, by);
+		}
+		if (target instanceof Mob mob) {
+			com.jaymospowers.core.wounds.ArmlessMobs.sync(mob);
+		}
+		if (target.isAlive()) {
+			SPLIT_DEATHS.put(target, by);
+		}
+		return true;
 	}
 
 	/** Whether a gib may take {@code target}: anyone but a boss, and bosses too with {@code gore_bosses=true} (gore tasks 4 and 6). */
@@ -1209,7 +1296,7 @@ public final class Dismember {
 		if (back == 0) {
 			return;
 		}
-		for (int part : new int[] {HEAD, RIGHT_ARM, LEFT_ARM, RIGHT_LEG, LEFT_LEG, RIGHT_SIDE, LEFT_SIDE}) {
+		for (int part : new int[] {HEAD, RIGHT_ARM, LEFT_ARM, RIGHT_LEG, LEFT_LEG, RIGHT_SIDE, LEFT_SIDE, RIGHT_DIAGONAL, LEFT_DIAGONAL}) {
 			if ((back & part) != 0) {
 				target.removeTag(tag(part));
 			}
@@ -1240,6 +1327,15 @@ public final class Dismember {
 		if ((mask & LEFT_SIDE) != 0 && (mask & (LEFT_ARM | LEFT_LEG)) != (LEFT_ARM | LEFT_LEG)) {
 			mask &= ~LEFT_SIDE;
 			target.removeTag(tag(LEFT_SIDE));
+		}
+		// cut from shoulder to hip: whole again once the head or that arm is back
+		if ((mask & RIGHT_DIAGONAL) != 0 && (mask & (HEAD | RIGHT_ARM)) != (HEAD | RIGHT_ARM)) {
+			mask &= ~RIGHT_DIAGONAL;
+			target.removeTag(tag(RIGHT_DIAGONAL));
+		}
+		if ((mask & LEFT_DIAGONAL) != 0 && (mask & (HEAD | LEFT_ARM)) != (HEAD | LEFT_ARM)) {
+			mask &= ~LEFT_DIAGONAL;
+			target.removeTag(tag(LEFT_DIAGONAL));
 		}
 		return mask;
 	}
@@ -1766,6 +1862,8 @@ public final class Dismember {
 			// a half split head to toe: the middle of that half
 			case RIGHT_SIDE -> target.position().add(0.0, h * 0.55, 0.0).add(right.scale(0.3));
 			case LEFT_SIDE -> target.position().add(0.0, h * 0.55, 0.0).subtract(right.scale(0.3));
+			// cut from shoulder to hip: the middle of the slant
+			case RIGHT_DIAGONAL, LEFT_DIAGONAL -> target.position().add(0.0, h * 0.6, 0.0);
 			default -> target.position().add(0.0, h * 0.38, 0.0).subtract(right.scale(0.4));
 		};
 	}

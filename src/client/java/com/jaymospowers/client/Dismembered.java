@@ -154,6 +154,8 @@ public final class Dismembered {
 	/** A split head to toe's cross-sections, down the middle of the trunk and the head, facing the body's right (west) or left (east). */
 	private static final String CUT_MID_WEST = "jaymos_cut_mid_west", CUT_MID_EAST = "jaymos_cut_mid_east";
 	private static final String CUT_HEAD_WEST = "jaymos_cut_head_west", CUT_HEAD_EAST = "jaymos_cut_head_east";
+	/** A shoulder-to-hip cut's cross-section along the slant of the trunk (drawn from both sides: the body's and the piece's). */
+	private static final String CUT_SLANT_RIGHT = "jaymos_cut_slant_right", CUT_SLANT_LEFT = "jaymos_cut_slant_left";
 	private static final String[] TORSO_NAMES = {"body", "torso", "upper_body", "chest", "abdomen"};
 	private static final String[][] QUAD_LEG_FALLBACKS = {
 		{}, {"right_front_leg"}, {"left_front_leg"}, {"right_hind_leg"}, {"left_hind_leg"}
@@ -256,12 +258,12 @@ public final class Dismembered {
 			return nonWaist != 0;
 		}
 
-		/** The half split off head to toe, if any ({@link Dismember#SIDES}). */
+		/** The half split off head to toe, or the piece cut off from shoulder to hip, if any ({@link Dismember#CLEAVES}). */
 		int split() {
-			return this.openMissing & Dismember.SIDES;
+			return this.openMissing & Dismember.CLEAVES;
 		}
 
-		/** Whether the trunk's cross-section pass draws anything: a waist halving, or a split. */
+		/** Whether the trunk's cross-section pass draws anything: a waist halving, a split, or a cut from shoulder to hip. */
 		boolean hasTorsoPass() {
 			return this.waistHalved() || this.split() != 0;
 		}
@@ -280,7 +282,7 @@ public final class Dismembered {
 			case Dismember.LEFT_ARM -> new String[] {"left_arm", "left_sleeve", "armL", "arm_left", "armL0"};
 			case Dismember.RIGHT_LEG -> new String[] {"right_leg", "right_pants", "legR", "leg_right", "thigh", "legR0"};
 			// a half split head to toe: its middle is the trunk's (its arm, leg and half the head go with it: see #hide)
-			case Dismember.RIGHT_SIDE, Dismember.LEFT_SIDE -> TORSO_NAMES.clone();
+			case Dismember.RIGHT_SIDE, Dismember.LEFT_SIDE, Dismember.RIGHT_DIAGONAL, Dismember.LEFT_DIAGONAL -> TORSO_NAMES.clone();
 			default -> new String[] {"left_leg", "left_pants", "legL", "leg_left", "thigh2", "legL0"};
 		};
 	}
@@ -288,6 +290,23 @@ public final class Dismembered {
 	/** The side's arm and leg ({@link Dismember#RIGHT_SIDE}: the right ones). */
 	static int sideLimbs(int side) {
 		return side == Dismember.RIGHT_SIDE ? Dismember.RIGHT_ARM | Dismember.RIGHT_LEG : Dismember.LEFT_ARM | Dismember.LEFT_LEG;
+	}
+
+	/**
+	 * The limbs (and head) that go with a piece cut through the trunk: a half split head to toe takes its arm and leg
+	 * ({@link #sideLimbs}; its half of the head is cut, not whole), a piece cut off from shoulder to hip the head and its arm.
+	 */
+	static int pieceParts(int piece) {
+		return switch (piece) {
+			case Dismember.RIGHT_DIAGONAL -> Dismember.HEAD | Dismember.RIGHT_ARM;
+			case Dismember.LEFT_DIAGONAL -> Dismember.HEAD | Dismember.LEFT_ARM;
+			default -> sideLimbs(piece);
+		};
+	}
+
+	/** The arm that went with a shoulder-to-hip piece ({@code diagonal}: {@link Dismember#DIAGONALS} bits), or 0. */
+	static int diagonalArm(int diagonal) {
+		return ((diagonal & Dismember.RIGHT_DIAGONAL) != 0 ? Dismember.RIGHT_ARM : 0) | ((diagonal & Dismember.LEFT_DIAGONAL) != 0 ? Dismember.LEFT_ARM : 0);
 	}
 
 	/** The other half from {@code side}. */
@@ -315,7 +334,7 @@ public final class Dismembered {
 
 	private static int partIndex(int part) {
 		return switch (part) {
-			case Dismember.HEAD, Dismember.RIGHT_SIDE, Dismember.LEFT_SIDE -> 0;
+			case Dismember.HEAD, Dismember.RIGHT_SIDE, Dismember.LEFT_SIDE, Dismember.RIGHT_DIAGONAL, Dismember.LEFT_DIAGONAL -> 0;
 			case Dismember.RIGHT_ARM -> 1;
 			case Dismember.LEFT_ARM -> 2;
 			case Dismember.RIGHT_LEG -> 3;
@@ -338,10 +357,10 @@ public final class Dismembered {
 		int mask = Dismember.missing(entity);
 		state.setData(MISSING, mask == 0 ? null : mask);
 		int fitted = Prosthetics.fitted(entity);
-		int split = mask & Dismember.SIDES;
+		int split = mask & Dismember.CLEAVES;
 		state.setData(SPLIT, split == 0 ? null : split);
-		// a split's arm and leg went with the half: no stumps there
-		int stubs = mask & ~Dismember.HEAD & ~Dismember.SIDES & ~fitted;
+		// a split's arm and leg went with the half, a shoulder-to-hip piece's arm with it: no stumps there
+		int stubs = mask & ~Dismember.HEAD & ~Dismember.CLEAVES & ~fitted & ~diagonalArm(split);
 		if ((split & Dismember.RIGHT_SIDE) != 0) {
 			stubs &= ~sideLimbs(Dismember.RIGHT_SIDE);
 		}
@@ -421,6 +440,10 @@ public final class Dismembered {
 			severedHalf(root, only);
 			return;
 		}
+		if (only != null && (only & Dismember.DIAGONALS) != 0) {
+			severedDiagonal(root, only);
+			return;
+		}
 		if (only != null) {
 			// Andy: "limbs from dead zombies are constantly floating". Back to rest first, pivots and all, the parts it
 			// hangs from too: Fresh Animations (and the like) move pivots as well as turning them, so the part was drawn
@@ -472,8 +495,14 @@ public final class Dismembered {
 		}
 		// split head to toe (a living body, or a corpse: Kitchen hides its arm and leg itself): the half that's left
 		Integer split = renderState.getData(SPLIT);
-		if (split != null && (split & Dismember.SIDES) != Dismember.SIDES && !com.jaymospowers.client.wounds.ProstheticLayer.owns(model)) {
+		if (split != null && (split & Dismember.SIDES) != 0 && (split & Dismember.SIDES) != Dismember.SIDES
+			&& !com.jaymospowers.client.wounds.ProstheticLayer.owns(model)) {
 			Halves.keep(root, otherSide(split & Dismember.SIDES));
+		}
+		// cut from shoulder to hip: the piece below the slant (its head and that arm hidden as lost parts, below)
+		if (split != null && (split & Dismember.DIAGONALS) != 0 && (split & Dismember.DIAGONALS) != Dismember.DIAGONALS
+			&& !com.jaymospowers.client.wounds.ProstheticLayer.owns(model)) {
+			Halves.keepDiagonal(root, split & Dismember.DIAGONALS, false);
 		}
 		// (0.18.82) a wooden or iron limb's own model draws exactly the limb that is missing
 		if (missing == null || com.jaymospowers.client.wounds.ProstheticLayer.owns(model)) {
@@ -541,6 +570,52 @@ public final class Dismembered {
 		Halves.keep(root, side);
 	}
 
+	/**
+	 * A piece cut off from shoulder to hip ({@code diagonal}): its head, its arm and the wedge of trunk above the slant are
+	 * drawn, at rest; the other arm and the legs draw nothing.
+	 */
+	private static void severedDiagonal(ModelPart root, int diagonal) {
+		for (ModelPart part : root.getAllParts()) {
+			part.resetPose();
+		}
+		Set<ModelPart> keep = Collections.newSetFromMap(new IdentityHashMap<>());
+		int parts = pieceParts(diagonal);
+		for (int part : Dismember.PARTS) {
+			if ((parts & part) == 0) {
+				continue;
+			}
+			for (String name : names(part)) {
+				ModelPart found = find(root, name);
+				if (found != null) {
+					keep.addAll(found.getAllParts());
+				}
+			}
+		}
+		for (String name : Halves.TRUNK) {
+			ModelPart found = find(root, name);
+			if (found != null) {
+				keep.add(found);
+			}
+		}
+		for (int part : Dismember.PARTS) {
+			if ((parts & part) == 0) {
+				for (String name : names(part)) {
+					ModelPart found = find(root, name);
+					if (found != null) {
+						keep.removeAll(found.getAllParts());
+					}
+				}
+			}
+		}
+		for (ModelPart part : root.getAllParts()) {
+			if (!keep.contains(part) && !part.skipDraw) {
+				part.skipDraw = true;
+				SKIPPED.add(part);
+			}
+		}
+		Halves.keepDiagonal(root, diagonal, true);
+	}
+
 	/** Shows only the cross-section faces needed for {@code renderState} on our cut-face model. */
 	private static void prepareCutModel(Model<?> model, EntityRenderState renderState, boolean torsoPass) {
 		ModelPart root = model.root();
@@ -559,6 +634,13 @@ public final class Dismembered {
 				// a half split off: its face down the middle looks back toward the half it came off
 				if (!BloodSettings.off() && !BloodSettings.streamerSafe()) {
 					showSplitFaces(root, only == Dismember.RIGHT_SIDE ? Direction.EAST : Direction.WEST, torsoPass);
+				}
+				return;
+			}
+			if ((only & Dismember.DIAGONALS) != 0) {
+				// a piece cut off from shoulder to hip: its face along the slant
+				if (torsoPass && !BloodSettings.off() && !BloodSettings.streamerSafe()) {
+					showSlantFace(root, only);
 				}
 				return;
 			}
@@ -592,6 +674,7 @@ public final class Dismembered {
 		ModelPart torso = findTorso(root);
 		int split = cuts.split();
 		Direction splitFacing = split == Dismember.RIGHT_SIDE ? Direction.WEST : split == Dismember.LEFT_SIDE ? Direction.EAST : null;
+		int diagonal = split & Dismember.DIAGONALS;
 		if (torsoPass) {
 			if (cuts.waistHalved() && torso != null) {
 				torso.visible = true;
@@ -600,6 +683,9 @@ public final class Dismembered {
 			if (splitFacing != null) {
 				showSplitFaces(root, splitFacing, true);
 			}
+			if (diagonal != 0 && diagonal != Dismember.DIAGONALS) {
+				showSlantFace(root, diagonal);
+			}
 			return;
 		}
 		if (splitFacing != null) {
@@ -607,7 +693,8 @@ public final class Dismembered {
 		}
 		int open = cuts.openMissing();
 		int stubs = model instanceof HumanoidModel<?> ? cuts.openStubs() : 0;
-		if ((open & Dismember.HEAD) != 0 && torso != null) {
+		// (cut from shoulder to hip, the head went with the piece: the slant's face covers the neck and that shoulder)
+		if ((open & Dismember.HEAD) != 0 && torso != null && diagonal == 0) {
 			torso.visible = true;
 			showChild(torso, CUT_NECK);
 		}
@@ -620,7 +707,8 @@ public final class Dismembered {
 			}
 			// (a split's arm and leg went with the half: the face down the middle covers them)
 			if ((split & Dismember.RIGHT_SIDE) != 0 && (sideLimbs(Dismember.RIGHT_SIDE) & part) != 0
-				|| (split & Dismember.LEFT_SIDE) != 0 && (sideLimbs(Dismember.LEFT_SIDE) & part) != 0) {
+				|| (split & Dismember.LEFT_SIDE) != 0 && (sideLimbs(Dismember.LEFT_SIDE) & part) != 0
+				|| (diagonalArm(diagonal) & part) != 0) {
 				continue;
 			}
 			ModelPart limbPart = limb(root, part);
@@ -664,11 +752,20 @@ public final class Dismembered {
 		}
 	}
 
+	/** A shoulder-to-hip cut's face along the slant of the trunk ({@code diagonal}: one {@link Dismember#DIAGONALS} bit). */
+	private static void showSlantFace(ModelPart root, int diagonal) {
+		ModelPart torso = findTorso(root);
+		if (torso != null) {
+			torso.visible = true;
+			showChild(torso, diagonal == Dismember.RIGHT_DIAGONAL ? CUT_SLANT_RIGHT : CUT_SLANT_LEFT);
+		}
+	}
+
 	private static void hideAllCutFaces(ModelPart root) {
 		for (ModelPart part : root.getAllParts()) {
 			for (String cut : new String[] {
 				CUT_NECK, CUT_WAIST, CUT_RIGHT_SHOULDER, CUT_LEFT_SHOULDER, CUT_RIGHT_HIP, CUT_LEFT_HIP, CUT_STUMP, CUT_SEVERED,
-				CUT_MID_WEST, CUT_MID_EAST, CUT_HEAD_WEST, CUT_HEAD_EAST
+				CUT_MID_WEST, CUT_MID_EAST, CUT_HEAD_WEST, CUT_HEAD_EAST, CUT_SLANT_RIGHT, CUT_SLANT_LEFT
 			}) {
 				if (part.hasChild(cut)) {
 					hidePart(part.getChild(cut));
@@ -702,7 +799,9 @@ public final class Dismembered {
 			if (only != null) {
 				Set<com.geckolib.cache.model.GeoBone> keep = Collections.newSetFromMap(new IdentityHashMap<>());
 				// (a GeckoLib half split head to toe is only its arm and leg: its bones can't be cut down the middle)
+				// (and a GeckoLib piece cut off from shoulder to hip is its head and arm)
 				int[] kept = (only & Dismember.SIDES) != 0 ? new int[] {sideLimbs(only) & Dismember.ARMS, sideLimbs(only) & Dismember.LEGS}
+					: (only & Dismember.DIAGONALS) != 0 ? new int[] {Dismember.HEAD, diagonalArm(only)}
 					: new int[] {only};
 				for (int keptPart : kept) {
 					for (String name : names(keptPart)) {
@@ -927,7 +1026,7 @@ public final class Dismembered {
 			collector.order(2).submitModel(rig.limbModel, avatar, poseStack, RenderTypes.entityCutout(kind.limb), light,
 				OverlayTexture.NO_OVERLAY, avatar.outlineColor);
 			Integer only = avatar.getData(ONLY);
-			if (only != null && (only & Dismember.SIDES) != 0 && rig.hasTorso) {
+			if (only != null && (only & Dismember.CLEAVES) != 0 && rig.hasTorso) {
 				collector.order(2).submitModel(rig.torsoModel, avatar, poseStack, RenderTypes.entityCutout(kind.torso), light,
 					OverlayTexture.NO_OVERLAY, avatar.outlineColor);
 			}
@@ -985,7 +1084,7 @@ public final class Dismembered {
 					int overlay = LivingEntityRenderer.getOverlayCoords(state, 0.0F);
 					collector.order(2).submitModel(rig.limbModel, state, poseStack, RenderTypes.entityCutout(severed.limb), lightCoords,
 						overlay, state.outlineColor);
-					if ((only & Dismember.SIDES) != 0 && rig.hasTorso) {
+					if ((only & Dismember.CLEAVES) != 0 && rig.hasTorso) {
 						collector.order(2).submitModel(rig.torsoModel, state, poseStack, RenderTypes.entityCutout(severed.torso), lightCoords,
 							overlay, state.outlineColor);
 					}
@@ -1045,7 +1144,7 @@ public final class Dismembered {
 		state.setData(SEVERED_CUT, null);
 		int missing = corpseMissingBits(corpse, state);
 		// a body split head to toe lies as the half it kept (Halves; Kitchen hides that side's arm and leg)
-		int split = missing & Dismember.SIDES;
+		int split = missing & Dismember.CLEAVES;
 		state.setData(SPLIT, split == 0 || BloodSettings.streamerSafe() ? null : split);
 		if (BloodSettings.off() || BloodSettings.streamerSafe()) {
 			state.setData(CUTS, null);
@@ -1442,6 +1541,27 @@ public final class Dismembered {
 		return new Bounds(cube.minX, cube.maxX, cube.minY, cube.maxY, cube.minZ, cube.maxZ);
 	}
 
+	/**
+	 * A face along a slant through the trunk, from ({@code topX}, {@code minY}) down to ({@code bottomX}, {@code maxY}),
+	 * through the trunk's depth, drawn from both sides (the body below the slant and the piece above each see their own).
+	 */
+	private static ModelPart slantPart(float topX, float bottomX, float minY, float maxY, float minZ, float maxZ) {
+		ModelPart.Cube cube = new ModelPart.Cube(0, 0, Math.min(topX, bottomX), minY, minZ, Math.abs(topX - bottomX), maxY - minY,
+			maxZ - minZ, 0.0F, 0.0F, 0.0F, false, 16.0F, 16.0F, Set.of(Direction.UP));
+		float dx = bottomX - topX, dy = maxY - minY;
+		// square to the slant in the x-y plane
+		Vector3f one = new Vector3f(dy, -dx, 0.0F).normalize(), other = new Vector3f(one).negate();
+		float v0 = 0.25F, v1 = 0.75F;
+		ModelPart.Vertex a = new ModelPart.Vertex(topX, minY, minZ, 0.0F, v0), b = new ModelPart.Vertex(topX, minY, maxZ, 1.0F, v0);
+		ModelPart.Vertex c = new ModelPart.Vertex(bottomX, maxY, maxZ, 1.0F, v1), d = new ModelPart.Vertex(bottomX, maxY, minZ, 0.0F, v1);
+		ModelPart.Polygon[] faces = {
+			new ModelPart.Polygon(new ModelPart.Vertex[] {a, b, c, d}, one),
+			new ModelPart.Polygon(new ModelPart.Vertex[] {d, c, b, a}, other)
+		};
+		((com.jaymospowers.client.mixin.ModelCubeAccessor) cube).jaymospowers$setPolygons(faces);
+		return new ModelPart(List.of(cube), Map.of());
+	}
+
 	private static ModelPart quadPart(Direction facing, float minX, float maxX, float minY, float maxY, float minZ, float maxZ,
 		float u0, float v0, float u1, float v1) {
 		ModelPart.Cube cube = new ModelPart.Cube(0, 0, minX, minY, minZ, maxX - minX, maxY - minY, maxZ - minZ, 0.0F, 0.0F, 0.0F,
@@ -1605,6 +1725,9 @@ public final class Dismembered {
 					0.0F, 4.0F, 16.0F, 12.0F));
 				torsoSpec.extraLeaves.put(CUT_MID_EAST, quadPart(Direction.EAST, ex, ex, tb.minY, tb.maxY, tb.minZ, tb.maxZ,
 					0.0F, 4.0F, 16.0F, 12.0F));
+				// cut from shoulder to hip: along the slant, from the top of the far shoulder to the hip on the arm's side
+				torsoSpec.extraLeaves.put(CUT_SLANT_RIGHT, slantPart(tb.maxX, tb.minX, tb.minY, tb.maxY, tb.minZ, tb.maxZ));
+				torsoSpec.extraLeaves.put(CUT_SLANT_LEFT, slantPart(tb.minX, tb.maxX, tb.minY, tb.maxY, tb.minZ, tb.maxZ));
 				hasQuads = true;
 			} else {
 				float neckHalfW = Math.min(tb.width() * 0.28F, tb.depth() * 0.58F);

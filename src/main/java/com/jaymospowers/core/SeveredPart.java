@@ -169,7 +169,7 @@ public class SeveredPart extends Entity {
 			away = Vec3.directionFromRotation(0.0F, body.getRandom().nextFloat() * 360.0F);
 		}
 		// a half split head to toe isn't thrown: it topples away from the other half where it stood
-		double fling = (part & Dismember.SIDES) != 0 ? SIDE_FLING : FLING, up = (part & Dismember.SIDES) != 0 ? SIDE_FLING_UP : FLING_UP;
+		double fling = (part & Dismember.CLEAVES) != 0 ? SIDE_FLING : FLING, up = (part & Dismember.CLEAVES) != 0 ? SIDE_FLING_UP : FLING_UP;
 		away = away.normalize().scale(fling * (0.7 + body.getRandom().nextDouble() * 0.6));
 		severed.setDeltaMovement(away.x, up * (0.7 + body.getRandom().nextDouble() * 0.6), away.z);
 		severed.setYRot(heading(part, body.yBodyRot, severed));
@@ -329,12 +329,12 @@ public class SeveredPart extends Entity {
 
 	/** Which way a part come off a body facing {@code yaw} faces: a limb any way, a head or a half as the body did. */
 	private static float heading(int part, float yaw, SeveredPart severed) {
-		return part == Dismember.HEAD || (part & Dismember.SIDES) != 0 ? yaw : yaw + severed.random.nextFloat() * 360.0F;
+		return part == Dismember.HEAD || (part & Dismember.CLEAVES) != 0 ? yaw : yaw + severed.random.nextFloat() * 360.0F;
 	}
 
 	/** Which level axis it turns over about (degrees): half a body only onto its front or back, where it's flat. */
 	public float axis() {
-		return (part() & Dismember.SIDES) != 0 ? 0.0F : this.spinAxis;
+		return (part() & Dismember.CLEAVES) != 0 ? 0.0F : this.spinAxis;
 	}
 
 	/** Whether a block it can be nailed to is still by it. */
@@ -374,7 +374,7 @@ public class SeveredPart extends Entity {
 
 	/** How badly it would lie, turned {@code way} (degrees) from its heading: 2 for an end in a block, 1 for an end over nothing. */
 	private int badly(float way) {
-		double reach = ((part() & Dismember.SIDES) != 0 ? SIDE_REACH : LIMB_REACH) * bodyHeight() / 1.8;
+		double reach = ((part() & Dismember.CLEAVES) != 0 ? SIDE_REACH : LIMB_REACH) * bodyHeight() / 1.8;
 		// where its upright length ends up, tipped over about its axis and turned
 		float axis = axis() * Mth.DEG_TO_RAD, yaw = -(this.getYRot() + way) * Mth.DEG_TO_RAD;
 		double x = -Mth.sin(axis), z = Mth.cos(axis);
@@ -394,7 +394,7 @@ public class SeveredPart extends Entity {
 	@Override
 	public float getPickRadius() {
 		int part = part();
-		return part == Dismember.HEAD ? PICK_HEAD : (part & Dismember.SIDES) != 0 ? PICK_SIDE : PICK_LIMB;
+		return part == Dismember.HEAD ? PICK_HEAD : (part & Dismember.CLEAVES) != 0 ? PICK_SIDE : PICK_LIMB;
 	}
 
 	/** How {@code body} looks, as saved data (without its gear and the things that don't show). */

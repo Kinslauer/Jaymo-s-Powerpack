@@ -249,6 +249,11 @@ public class CorpseEntity extends Entity {
 	 * which have their own bits). Powers draws the half that's left; nothing here takes or puts back a half.
 	 */
 	public static final int PART_RIGHT_SIDE = 64, PART_LEFT_SIDE = 128;
+	/**
+	 * Jaymo's Powers' cut from shoulder to hip: the wedge of trunk above the slant is gone (with the head and that side's arm,
+	 * which have their own bits). Powers draws the piece that's left.
+	 */
+	public static final int PART_RIGHT_DIAGONAL = 256, PART_LEFT_DIAGONAL = 512;
 	/** {@link #nextPart}: not a part but the belly, torn open and its guts pulled out (the body is gutted, nothing is missing). */
 	static final int GUTS = 32;
 	/**
@@ -3466,10 +3471,10 @@ public class CorpseEntity extends Entity {
 				if ((missing & PART_LEFT_ARM) == 0) {
 					points.add(RagdollRig.L_HAND);
 				}
-				if ((missing & PART_RIGHT_SIDE) == 0) {
+				if ((missing & (PART_RIGHT_SIDE | PART_RIGHT_DIAGONAL)) == 0) {
 					points.add(RagdollRig.R_SHOULDER);
 				}
-				if ((missing & PART_LEFT_SIDE) == 0) {
+				if ((missing & (PART_LEFT_SIDE | PART_LEFT_DIAGONAL)) == 0) {
 					points.add(RagdollRig.L_SHOULDER);
 				}
 				if ((missing & PART_HEAD) == 0) {
