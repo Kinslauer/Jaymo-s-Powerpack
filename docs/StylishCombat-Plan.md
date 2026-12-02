@@ -34,8 +34,8 @@ source `stylish-combat/stylish-combat-picklist.html` in the project files) and a
 
 - "Heavy characters": anyone big or brawny by the carcass-drag measure (`Brawn`-style: Might, Packhorse, Z Fighter,
   Strength, size 1.3x+). Ground step damage 3 + 1 per brawn; air slam-grab holds up to 2 s.
-- Pools: Darktide's own lingering pools (Undertow, Black Tide puddles) now open only as a move starts and fade within
-  2 s of the user's last attack, instead of lying for their full time.
+- Pools: "the pool" is the tide's pool at a Darktide user's feet (high and spring tide), which lay there always; it now
+  opens as a move starts or a blow is thrown and shrinks away 2 s after the last (patch 4).
 - Maelstrom mode: after the C ultimate ends, the user keeps a Maelstrom state for 20 s, +3 s per hit landed (cap 60 s),
   with an enchanted dark-water trident (all trident enchants that can sit together: Loyalty is left off because
   Riptide excludes it, so Riptide in water, Loyalty out of it) whose hits leave ink marks.
@@ -51,7 +51,7 @@ source `stylish-combat/stylish-combat-picklist.html` in the project files) and a
 | Jump cancel | Jump during a blow's recovery |
 | Heavy enemy-step slam-grab | hold Jump on the step |
 | Dash attack | attack within 6 ticks of an Alt dash |
-| Darktide step to the foe / behind it | V at a foe or the lock-on target / Sneak + V |
+| Darktide step to the foe / behind it / over it | V at a foe or the lock-on target / Back + V / V in the air (Sneak + V stays Sea Calls' dome) |
 | Darktide three arms swap | tap Sneak + C (hold still reverts, as today) |
 | Arsenal rack: cycle / open wheel | the weapon wheel key tapped / held |
 | Arsenal reel yourself in | Sneak + B with chains on |

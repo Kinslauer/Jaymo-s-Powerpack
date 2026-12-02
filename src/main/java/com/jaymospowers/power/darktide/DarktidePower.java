@@ -248,6 +248,17 @@ public final class DarktidePower implements Power {
 		addFlow(player, amount);
 	}
 
+	/**
+	 * A Darktide user started a move or threw a blow: the tide's pool lies at their feet (at high tide) until
+	 * {@link DarktideState#POOL_FADE} ticks after the last (Andy: "the pool should only form now during ability startups,
+	 * and dissipate soon after no attacks are fired").
+	 */
+	public static void stir(ServerPlayer player) {
+		if (has(player)) {
+			player.setAttached(DarktideState.POOLED, player.level().getGameTime() + DarktideState.POOL_FADE);
+		}
+	}
+
 	/** Spends {@code amount} Flow if there's that much (true), without a word if not: a move that falls back on a plainer one. */
 	public static boolean spendFlowQuietly(ServerPlayer player, float amount) {
 		DarktideLive live = live(player);

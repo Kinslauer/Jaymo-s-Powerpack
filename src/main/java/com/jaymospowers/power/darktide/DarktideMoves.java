@@ -50,7 +50,9 @@ import org.jspecify.annotations.Nullable;
  * 1-{@link #STRIKE_FACTOR}× its damage, a fist drawn back for {@link #PUNCH_MIN}-{@link #PUNCH_MAX}; after a parry
  * ×{@link #EMPOWERED_FACTOR}/{@link #STRIKE_FACTOR} more for {@link #EMPOWER_FLOW} Flow.</li>
  * <li>R (knives, ascended) Pounce: a stab stance, then a leap onto the enemy's back; three stabs on a crippled humanoid.</li>
- * <li>V Undertow: sink into water or shadow where you look and surface there.</li>
+ * <li>V Undertow: sink into water or shadow where you look and surface there. Aimed at a foe (or with one locked on),
+ * the step to the foe: you fall back into the pool and come up at its face, behind it with Back held, or over its head
+ * from the air ({@link #stepTo}).</li>
  * <li>G Crescent (katana): a 120° slash, aimed: low cripples a humanoid (and may take a leg), high may take its head,
  * between an arm ({@link Dismember#KATANA_CHANCE} against humanoid mobs, players {@link Dismember#PLAYER_CHANCE}); Ink
  * Cross (knife): a crossing slash that slows, and cripples; Fang Barrage (knives, ascended).</li>
@@ -72,6 +74,10 @@ final class DarktideMoves {
 	static final float EMPOWER_FLOW = 25.0F;
 	static final int STRIKE_COOLDOWN = 20;
 	// ---- V: Undertow ----
+	/** The step to a foe comes up this far from its body (blocks). */
+	static final double STEP_GAP = 0.45;
+	/** After it, the next blow within this many ticks is a riposte (quick and unspoilable). */
+	static final int STEP_RIPOSTE_TICKS = 20;
 	static final double UNDERTOW_RANGE = 12.0, UNDERTOW_RANGE_MASTERED = 18.0;
 	static final float UNDERTOW_FLOW = 15.0F;
 	static final int UNDERTOW_COOLDOWN = 20, UNDERTOW_DELAY = 8;
@@ -420,8 +426,13 @@ final class DarktideMoves {
 		Vec3 end = eye.add(player.getLookAngle().scale(range));
 		// aimed at one of your own risen shadows: you trade places with it, anywhere (the shadow is the shade)
 		Mob swap = DarktideTide.aimedRisen(player, range);
-		Vec3 to = swap != null ? swap.position()
-			: destination(player, level, level.clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, player)));
+		// aimed at a foe, or one locked on: the step to it (no water or shadow needed there)
+		LivingEntity foe = swap == null ? stepFoe(player, range) : null;
+		Vec3 to = swap != null ? swap.position() : foe != null ? stepTo(player, level, foe) : null;
+		if (to == null) {
+			foe = null;
+			to = swap != null ? null : destination(player, level, level.clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, player)));
+		}
 		if (to == null) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.darktide.no_shadow").withStyle(ChatFormatting.GRAY));
 			return;
@@ -437,6 +448,9 @@ final class DarktideMoves {
 			live.undertow.swap = swap.getId();
 			live.undertow.from = player.position();
 		}
+		if (foe != null) {
+			live.undertow.foe = foe.getId();
+		}
 		if (spring) {
 			for (LivingEntity near : around(player, player.getBoundingBox().inflate(AbilityPower.size(player, UNDERTOW_DRAG_RADIUS), 1.0, AbilityPower.size(player, UNDERTOW_DRAG_RADIUS)))) {
 				live.undertow.dragged.add(near.getId());
@@ -445,7 +459,7 @@ final class DarktideMoves {
 				DarktideLooks.pool(level, near.position(), DarktideLooks.BODY_POOL * 0.8F, delay + 12);
 			}
 		}
-		DarktideMove.play(player, DarktideMove.SINK, delay, 0);
+		DarktideMove.play(player, DarktideMove.SINK, delay, foe != null ? DarktideMove.SINK_BACK : DarktideMove.SINK_DOWN);
 		// a pool opens under you and another where you'll rise, and a shadow runs over the ground between them
 		DarktideLooks.pool(level, player.position(), DarktideLooks.BODY_POOL, delay + 14);
 		DarktideLooks.pool(level, to, DarktideLooks.BODY_POOL, delay + 24);
@@ -454,6 +468,45 @@ final class DarktideMoves {
 		DarktideLooks.ink(level, player.position().add(0.0, 0.3, 0.0), 8, 0.3);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_SPLASH, SoundSource.PLAYERS, 0.8F, 0.7F);
 		DarktidePower.cooldown(player, DarktideState.UNDERTOW, UNDERTOW_COOLDOWN);
+	}
+
+	/** Undertow's foe: the one locked on (in range), else the one aimed at; null for neither. */
+	private static @Nullable LivingEntity stepFoe(ServerPlayer player, double range) {
+		LivingEntity locked = com.jaymospowers.core.LockOn.target(player);
+		if (locked != null && locked.isAlive() && locked.distanceToSqr(player) <= range * range && !friendly(player, locked)) {
+			return locked;
+		}
+		Vec3 eye = player.getEyePosition();
+		Vec3 end = eye.add(player.getLookAngle().scale(range));
+		BlockHitResult block = player.level().clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+		Vec3 stop = block.getType() == HitResult.Type.MISS ? end : block.getLocation();
+		EntityHitResult hit = ProjectileUtil.getEntityHitResult(player, eye, stop, player.getBoundingBox().expandTowards(stop.subtract(eye)).inflate(1.0),
+			e -> e instanceof LivingEntity living && living.isAlive() && !e.isSpectator() && !friendly(player, living), range * range);
+		return hit != null && hit.getEntity() instanceof LivingEntity living ? living : null;
+	}
+
+	/**
+	 * Where the step to {@code foe} comes up: at its face (the way it looks), behind it with Back held, or over its head
+	 * from the air (to come down on it). The other side if the first has no room; null if neither has.
+	 */
+	private static @Nullable Vec3 stepTo(ServerPlayer player, ServerLevel level, LivingEntity foe) {
+		if (!player.onGround() && !player.isInWater()) {
+			Vec3 over = foe.position().add(0.0, foe.getBbHeight() + 0.25, 0.0);
+			if (level.noCollision(player, player.getDimensions(player.getPose()).makeBoundingBox(over))) {
+				return over;
+			}
+		}
+		Vec3 facing = Vec3.directionFromRotation(0.0F, foe.getYHeadRot());
+		boolean behind = player.getLastClientInput().backward();
+		double off = foe.getBbWidth() * 0.5 + player.getBbWidth() * 0.5 + STEP_GAP;
+		for (int side = 0; side < 2; side++) {
+			boolean back = behind ^ side == 1;
+			Vec3 spot = foe.position().add(facing.scale(back ? -off : off));
+			if (level.noCollision(player, player.getDimensions(player.getPose()).makeBoundingBox(spot))) {
+				return spot;
+			}
+		}
+		return null;
 	}
 
 	/** Where Undertow surfaces for this aim, or null: water, a shadow, or a Black Tide puddle, with room to stand. */
@@ -501,7 +554,16 @@ final class DarktideMoves {
 			swapped.resetFallDistance();
 			DarktideLooks.ink(level, undertow.from.add(0.0, 0.5, 0.0), 8, 0.3);
 		}
-		player.teleportTo(level, to.x, to.y, to.z, Set.of(), player.getYRot(), player.getXRot(), false);
+		float yaw = player.getYRot(), pitch = player.getXRot();
+		if (undertow.foe >= 0 && level.getEntity(undertow.foe) instanceof LivingEntity foe && foe.isAlive()) {
+			// you come up facing it
+			Vec3 look = foe.getEyePosition().subtract(to.add(0.0, player.getEyeHeight(), 0.0));
+			yaw = (float)Math.toDegrees(Math.atan2(-look.x, look.z));
+			pitch = (float)Math.toDegrees(-Math.atan2(look.y, Math.sqrt(look.x * look.x + look.z * look.z)));
+			// up ready to strike: the next blow is a riposte
+			com.jaymospowers.combat.Tempo.riposteReady(player, STEP_RIPOSTE_TICKS);
+		}
+		player.teleportTo(level, to.x, to.y, to.z, Set.of(), yaw, pitch, false);
 		// out in a burst of spray
 		DarktideLooks.spray(level, to, (float) (Fate.isAscended(player) ? AbilityPower.size(player, UNDERTOW_SURFACE_RADIUS_MASTERED) : AbilityPower.size(player, UNDERTOW_SURFACE_RADIUS)) + 0.5F);
 		DarktideLooks.ink(level, to.add(0.0, 0.5, 0.0), 10, 0.35);

@@ -160,6 +160,15 @@ public final class DarktideState {
 	public static final AttachmentType<Integer> TIDE = AttachmentRegistry.create(JaymosPowers.id("darktide_tide"),
 		builder -> builder.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
 
+	/**
+	 * Until when (game time) the tide's pool lies at a user's feet: from a move's start or an attack, for
+	 * {@link #POOL_FADE} ticks after the last one ({@code DarktidePower#stir}). Synced to everyone for the look.
+	 */
+	public static final AttachmentType<Long> POOLED = AttachmentRegistry.create(JaymosPowers.id("darktide_pooled"),
+		builder -> builder.syncWith(ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.all()));
+	/** The feet pool lasts this long after the last move or attack (ticks), the last {@link #POOL_SHRINK} of it shrinking away. */
+	public static final int POOL_FADE = 40, POOL_SHRINK = 12;
+
 	public static final AttachmentType<Boolean> SHADE = AttachmentRegistry.create(JaymosPowers.id("darktide_shade"),
 		builder -> builder.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
 

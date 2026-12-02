@@ -221,9 +221,13 @@ public final class DarktideFx {
 				continue;
 			}
 			int tide = tideOf(player);
-			if (tide != DarktideFlow.EBB && player.onGround()) {
+			// (only from a move's start until a little after the last blow: DarktideState.POOLED)
+			Long pooled = player.getAttached(DarktideState.POOLED);
+			float left = pooled == null ? 0.0F : pooled - level.getGameTime() - partial;
+			if (tide != DarktideFlow.EBB && player.onGround() && left > 0.0F) {
+				float shrink = Math.min(1.0F, left / DarktideState.POOL_SHRINK);
 				MagicFxClient.drawPool(context.submitNodeCollector(), context.poseStack(), at,
-					tide >= DarktideFlow.SPRING ? DarktideLooks.SPRING_POOL : DarktideLooks.HIGH_POOL, DarktideLooks.WATER, time, TIDE_SOLID);
+					(tide >= DarktideFlow.SPRING ? DarktideLooks.SPRING_POOL : DarktideLooks.HIGH_POOL) * shrink, DarktideLooks.WATER, time, TIDE_SOLID);
 			}
 		}
 	}

@@ -91,6 +91,8 @@ final class DarktideLive {
 		int swap = -1;
 		/** Where you went under. */
 		@Nullable Vec3 from;
+		/** Stepping to a foe (entity id), or -1: you come up facing it. */
+		int foe = -1;
 
 		Undertow(Vec3 to, long at) {
 			this.to = to;

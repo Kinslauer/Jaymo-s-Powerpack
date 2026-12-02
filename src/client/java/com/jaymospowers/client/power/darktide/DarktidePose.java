@@ -258,15 +258,21 @@ public final class DarktidePose {
 				stance(h, pose.fromStance, 1.0F);
 				stance(h, pose.variant & 3, pose.stanceBlend);
 			}
-			case DarktideMove.STILLWATER, DarktideMove.SINK -> {
-				// sinking: crouched low, blade (or hands) held down
-				h.body.xRot = 0.55F;
-				set(h.rightArm, -0.35F, -0.3F, 0.0F, 1.0F);
-				set(h.leftArm, -0.35F, 0.45F, 0.0F, 1.0F);
-				set(h.rightLeg, -0.7F, 0.0F, 0.1F, 1.0F);
-				set(h.leftLeg, -0.7F, 0.0F, -0.1F, 1.0F);
-				h.head.xRot = 0.3F;
+			case DarktideMove.SINK -> {
+				if (pose.variant == DarktideMove.SINK_BACK) {
+					// falling backward into the pool: leant right back, arms thrown forward and up, a knee lifting
+					float fall = smooth(seg(p, 0.0F, 0.7F));
+					h.body.xRot = -0.75F * fall;
+					set(h.rightArm, -1.9F, -0.2F, 0.35F, fall);
+					set(h.leftArm, -1.9F, 0.2F, -0.35F, fall);
+					set(h.rightLeg, -0.9F, 0.0F, 0.1F, fall);
+					set(h.leftLeg, 0.2F, 0.0F, -0.1F, fall);
+					h.head.xRot = -0.5F * fall;
+				} else {
+					sink(h);
+				}
 			}
+			case DarktideMove.STILLWATER -> sink(h);
 			case DarktideMove.POUNCE_AIM -> {
 				// both knives raised to stab, the body coiled forward
 				float up = smooth(seg(pose.ticks, 0.0F, 4.0F));
@@ -401,6 +407,16 @@ public final class DarktidePose {
 	/** A risen shadow (or a shade) is drawn dark. */
 	public static int tint(LivingEntityRenderState state, int tint) {
 		return state.getData(RISEN) != null ? RISEN_TINT : state.getData(HOLLOW) != null ? HOLLOW_TINT : tint;
+	}
+
+	/** Sinking (Undertow, Stillwater): crouched low, blade (or hands) held down. */
+	private static void sink(HumanoidModel<?> h) {
+		h.body.xRot = 0.55F;
+		set(h.rightArm, -0.35F, -0.3F, 0.0F, 1.0F);
+		set(h.leftArm, -0.35F, 0.45F, 0.0F, 1.0F);
+		set(h.rightLeg, -0.7F, 0.0F, 0.1F, 1.0F);
+		set(h.leftLeg, -0.7F, 0.0F, -0.1F, 1.0F);
+		h.head.xRot = 0.3F;
 	}
 
 	private static float seg(float p, float a, float b) {
