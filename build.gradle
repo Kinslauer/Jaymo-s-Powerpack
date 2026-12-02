@@ -439,6 +439,14 @@ def packMods = [
 	[dep: "maven.modrinth:epic-structures-witch-huts:4yucqO2B", cf: [1335768, 8984107]],
 	// Hopo Better Ruined Portals (LGPL-3.0): ruined portals rebuilt as proper ruins (still broken vanilla portals). 1.5.2.
 	[dep: "maven.modrinth:hopo-better-ruined-portals:hPiCEWrD", cf: [632624, 9005922]],
+	// Living Horizons (all rights reserved, by TheKryzzz_; downloaded by id from CurseForge, never copied or edited):
+	// shader-free atmosphere. Shore foam, ocean swells, ripples, boat wakes and waterfall mist on water; depth haze, sun
+	// glare, soft shading, auroras, shooting stars; butterflies, birds, fish; pebbles, twigs and fallen leaves. Iris
+	// shader packs take over its light, plants and colour. Client-only. 1.14.2 for 26.3. Its footprints, fireflies, wind
+	// streaks, rain ripples and grass sway are switched off once per install (client/LivingHorizonsPreset): Soft
+	// Imprints, Effectual, Vanilla Fireflies, Windy, Visuality and Interactive Foliage already draw those. Andy,
+	// 2026-12-01: "it's waves are nice, and the other effects are a good bonus that we lack".
+	[dep: "curse.maven:living-horizons-1770037:9687357", cf: [1770037, 9687357], dev: false],
 	// Particle Rain (MIT, PigCart): rain and snow as falling particles with splashes. Client-only. 4.0.3.
 	// Biome Blends (MIT): smoother colour blending between biomes. 1.5.1.
 	[dep: "maven.modrinth:particle-rain:ddleyxF8", cf: [421897, 9430146]],
@@ -952,6 +960,19 @@ tasks.register("buildDynamicWaters", GradleBuild) {
 }
 def dwLibs = file(file("E:/").exists() ? "E:/dynamicwaters-port-build/libs" : "ports/dynamicwaters/build/libs")
 def dwJar = fileTree(dwLibs) { include "dynamicwaters-${dwProps.mod_version}.jar" }.builtBy("buildDynamicWaters")
+// Tempestra (CC BY-SA 4.0, by Moth; github.com/SyntaxyBoi/Tempestra): lightning drawn as thin, glowing, branching
+// bolts that arc through the sky, with block chips, fire and smoke where they land (sparks only on copper). Client-only.
+// It has no 26.3 build (newest is 1.21.11), so ports/tempestra is its source ported to 26.3 (changes in
+// ports/tempestra/PORT.md; the port stays CC BY-SA 4.0 with Moth credited, Butterfly API's few math helpers keep their
+// MIT notice), built by the pack tasks and shipped as an override like TRMT. Andy, 2026-12-01, in the waves thread.
+def tempestraProps = new Properties()
+file("ports/tempestra/gradle.properties").withInputStream { tempestraProps.load(it) }
+tasks.register("buildTempestra", GradleBuild) {
+	dir = file("ports/tempestra")
+	tasks = ["build"]
+}
+def tempestraLibs = file(file("E:/").exists() ? "E:/tempestra-port-build/libs" : "ports/tempestra/build/libs")
+def tempestraJar = fileTree(tempestraLibs) { include "tempestra-${tempestraProps.mod_version}.jar" }.builtBy("buildTempestra")
 // on CurseForge but not on a maven we use: the jar sits in libs/ (git-ignored, copied from the Jaymo's Kitchen
 // profile) and the CurseForge import downloads it by id. Not loaded in the dev game (too heavy for quick tests).
 def localPackMods = [
@@ -1123,6 +1144,7 @@ tasks.register("modpackMods", Sync) {
 	from kingdomsJar
 	from trmtJar
 	from dwJar
+	from tempestraJar
 	from localPackJars
 	into new File(packDir, "mods")
 }
@@ -1144,7 +1166,7 @@ dependencies {
 tasks.register("checkPackMods") {
 	def jars = configurations.packJars.plus(configurations.serverOnlyJars).plus(localPackJars).plus(mcaJar)
 	def loaderJars = configurations.packCheckLoader
-	def own = ["src", "kingdoms/src", "kitchen/src", "ports/trmt/src", "ports/dynamicwaters/src"]
+	def own = ["src", "kingdoms/src", "kitchen/src", "ports/trmt/src", "ports/dynamicwaters/src", "ports/tempestra/src"]
 		.collect { file("$it/main/resources/fabric.mod.json") }.findAll { it.exists() }
 	def mcVersion = project.minecraft_version
 	def loaderVersion = project.loader_version
@@ -1268,13 +1290,14 @@ tasks.register("curseforgePack", Zip) {
 		from kingdomsJar
 		from trmtJar
 		from dwJar
+		from tempestraJar
 		}
 }
 // gradlew packwizList: every file of the testers' packwiz pack (docs/Tester-Pack.md), written to
 // build/packwiz-list.json for tools/packwiz_pack.py, which .github/workflows/tester-pack.yml runs after each release.
 // Each mod's side comes from its fabric.mod.json "environment", so client-only mods stay off a packwiz server install.
 tasks.register("packwizList") {
-	dependsOn "jar", "buildKitchen", "buildKingdoms", "buildTrmt", "buildDynamicWaters"
+	dependsOn "jar", "buildKitchen", "buildKingdoms", "buildTrmt", "buildDynamicWaters", "buildTempestra"
 	def out = layout.buildDirectory.file("packwiz-list.json")
 	outputs.file out
 	outputs.upToDateWhen { false }
@@ -1299,7 +1322,7 @@ tasks.register("packwizList") {
 		fetched(configurations.serverOnlyJars, "server")
 		// ours and our ports: uploaded to the repo's tester-pack release
 		([tasks.named("jar").get().archiveFile.get().asFile] + kitchenShipJar.files + mcaJar.files + kingdomsJar.files +
-			trmtJar.files + dwJar.files).each { mods << [file: it.absolutePath, from: "release", side: side(it)] }
+			trmtJar.files + dwJar.files + tempestraJar.files).each { mods << [file: it.absolutePath, from: "release", side: side(it)] }
 		// on CurseForge only: downloaded through CurseForge by its ids
 		localPackMods.each { mods << [file: file(it.file).absolutePath, from: "curseforge", cf: it.cf, side: side(file(it.file))] }
 		out.get().asFile.text = JsonOutput.prettyPrint(JsonOutput.toJson([
@@ -1346,6 +1369,7 @@ tasks.register("serverMods", Sync) {
 	from kingdomsJar
 	from trmtJar
 	from dwJar
+	from tempestraJar
 	from localPackJars
 	into new File(serverDir, "mods")
 	exclude notOnServer
@@ -1358,7 +1382,7 @@ def profileMods = [new File("E:/CurseForge/Instances/Jaymo's Powers/mods"),
 	new File(System.getProperty("user.home"), "curseforge/minecraft/Instances/Jaymo's Powers/mods")].find { it.isDirectory() } ?:
 	new File(System.getProperty("user.home"), "curseforge/minecraft/Instances/Jaymo's Powers/mods")
 tasks.register("profileMods") {
-	dependsOn "jar", "buildKitchen", "buildKingdoms", "buildTrmt", "buildDynamicWaters"
+	dependsOn "jar", "buildKitchen", "buildKingdoms", "buildTrmt", "buildDynamicWaters", "buildTempestra"
 	onlyIf { profileMods.isDirectory() }
 	doLast {
 		def wanted = [[jar: tasks.named("jar").get().archiveFile.get().asFile, prefix: "jaymos-powers-"]]
@@ -1367,6 +1391,7 @@ tasks.register("profileMods") {
 		kingdomsJar.files.each { wanted << [jar: it, prefix: "jaymos-kingdoms-"] }
 		trmtJar.files.each { wanted << [jar: it, prefix: "trmt-"] }
 		dwJar.files.each { wanted << [jar: it, prefix: "dynamicwaters-"] }
+		tempestraJar.files.each { wanted << [jar: it, prefix: "tempestra-"] }
 		localPackMods.each { wanted << [jar: file(it.file), prefix: it.prefix] }
 		def old = profileMods.listFiles().findAll { f -> f.name.endsWith(".jar") && wanted.any { w -> f.name.startsWith(w.prefix) && f.name != w.jar.name } }
 		if (old.any { !it.renameTo(new File(it.path + ".old")) }) {
