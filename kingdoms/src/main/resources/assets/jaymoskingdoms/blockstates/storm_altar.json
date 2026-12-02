@@ -1,0 +1,19 @@
+{
+	"variants": {
+		"facing=north": {
+			"model": "jaymoskingdoms:block/storm_altar"
+		},
+		"facing=east": {
+			"model": "jaymoskingdoms:block/storm_altar",
+			"y": 90
+		},
+		"facing=south": {
+			"model": "jaymoskingdoms:block/storm_altar",
+			"y": 180
+		},
+		"facing=west": {
+			"model": "jaymoskingdoms:block/storm_altar",
+			"y": 270
+		}
+	}
+}
