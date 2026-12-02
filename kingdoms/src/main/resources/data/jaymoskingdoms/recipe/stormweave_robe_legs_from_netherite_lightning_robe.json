@@ -1,0 +1,17 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "spell_engine"
+      ]
+    }
+  ],
+  "type": "minecraft:smithing_transform",
+  "template": "jaymoskingdoms:stormbringer_upgrade_smithing_template",
+  "base": "jaymoskingdoms:netherite_lightning_robe_legs",
+  "addition": "jaymoskingdoms:stormbringers_forgotten_crystal",
+  "result": {
+    "id": "jaymoskingdoms:stormweave_robe_legs"
+  }
+}

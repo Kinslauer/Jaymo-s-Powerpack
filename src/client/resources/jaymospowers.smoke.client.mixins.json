@@ -2,6 +2,6 @@
 	"required": true,
 	"package": "com.jaymospowers.client.power.smoke.mixin",
 	"compatibilityLevel": "JAVA_25",
-	"client": ["SmokeAvatarRendererMixin", "SmokeModelFeatureRendererMixin", "SmokeSightGlowMixin", "SmokeSightOutlineMixin"],
+	"client": ["ParticleAccess", "SmokeAvatarRendererMixin", "SmokeDoubleTintMixin", "SmokeParticlePushMixin", "SmokeModelFeatureRendererMixin", "SmokeSightGlowMixin", "SmokeSightOutlineMixin"],
 	"injectors": { "defaultRequire": 1 }
 }

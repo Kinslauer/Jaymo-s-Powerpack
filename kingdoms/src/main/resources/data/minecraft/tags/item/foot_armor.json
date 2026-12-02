@@ -6,6 +6,57 @@
     "jaymoskingdoms:plate_sabatons",
     "jaymoskingdoms:red_iron_boots",
     "jaymoskingdoms:northman_fur_boots",
-    "jaymoskingdoms:northman_bone_boots"
+    "jaymoskingdoms:northman_bone_boots",
+    {
+      "id": "jaymoskingdoms:lightning_robe_feet",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:netherite_lightning_robe_feet",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:fulgurite_robe_feet",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:stormweave_robe_feet",
+      "required": false
+    },
+    "jaymoskingdoms:glassmere_journeyman_shoes",
+    "jaymoskingdoms:glassmere_adept_shoes",
+    "jaymoskingdoms:glassmere_master_shoes",
+    "jaymoskingdoms:redthorn_journeyman_boots",
+    "jaymoskingdoms:redthorn_adept_boots",
+    "jaymoskingdoms:redthorn_master_boots",
+    "jaymoskingdoms:ironbarrow_journeyman_sabatons",
+    "jaymoskingdoms:ironbarrow_adept_sabatons",
+    "jaymoskingdoms:ironbarrow_master_sabatons",
+    "jaymoskingdoms:greyfell_journeyman_boots",
+    "jaymoskingdoms:greyfell_adept_boots",
+    "jaymoskingdoms:greyfell_master_boots",
+    "jaymoskingdoms:foot_wraps",
+    "jaymoskingdoms:wanderers_sandals",
+    "jaymoskingdoms:sparring_shoes",
+    "jaymoskingdoms:storm_titan_boots",
+    "jaymoskingdoms:frost_titan_boots",
+    "jaymoskingdoms:tide_titan_boots",
+    "jaymoskingdoms:magma_titan_boots",
+    "jaymoskingdoms:grave_sabatons",
+    "jaymoskingdoms:grave_blood_sabatons",
+    "jaymoskingdoms:grave_frost_sabatons",
+    "jaymoskingdoms:grave_plague_sabatons",
+    "jaymoskingdoms:bounty_boots",
+    "jaymoskingdoms:frost_mukluks",
+    "jaymoskingdoms:bowman_boots",
+    "jaymoskingdoms:water_weave_shoes",
+    "jaymoskingdoms:fire_weave_shoes",
+    "jaymoskingdoms:earth_weave_shoes",
+    "jaymoskingdoms:air_weave_shoes",
+    "jaymoskingdoms:lightning_weave_shoes",
+    "jaymoskingdoms:ice_weave_shoes",
+    "jaymoskingdoms:restoration_weave_shoes",
+    "jaymoskingdoms:death_weave_shoes",
+    "jaymoskingdoms:blood_weave_shoes"
   ]
 }

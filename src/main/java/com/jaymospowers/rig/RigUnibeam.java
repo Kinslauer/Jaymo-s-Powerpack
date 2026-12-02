@@ -1,5 +1,6 @@
 package com.jaymospowers.rig;
 
+import com.jaymospowers.core.fx.MagicFx;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;
@@ -112,6 +113,7 @@ public final class RigUnibeam {
 		}
 		// the beam: a thick white-hot core with sparks round it, and a splash where it lands
 		double length = chest.distanceTo(end);
+		if (beam == 0 && length > 0.6) MagicFx.spectacle("C1", level, chest, "effekseer01/laser02", 0.016F * (float)Math.min(1.0, length / 3.0), 20, look.scale(Math.min(length, 3.0))); // C1
 		for (double d = 0.6; d < length; d += 0.4) {
 			Vec3 p = chest.add(look.scale(d));
 			level.sendParticles(ParticleTypes.END_ROD, p.x, p.y, p.z, 1, 0.04, 0.04, 0.04, 0.0);

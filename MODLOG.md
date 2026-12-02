@@ -10914,3 +10914,91 @@ A move started right after a parry keeps half its wind-up (or starts half charge
 - An NPC can now wear a coin purse at the hip, drawn where a player's belt purse hangs and swinging the same way. Jaymo's Kingdoms hangs every villager's and settlement folk's own purse there (Andy: "worn like a bauble like us, so that pickpockets can see it too"). A lantern in the off hand still takes the hip first.
 - Classes: `Baubles` (`NPC_HIP`, `npcHip`, `hangAtHip`), `client.baubles.WornLanterns.extractNpc`.
 - Built; not played. The purse's place on MCA villagers' bodies hasn't been seen in game.
+
+## 0.30.0 (2026-12-02): Fire fills rooms with smoke, burning bodies burn (#2567)
+
+Andy's smoke picks, wave 3 (the Physics Mod fire look, remade in our own code; the Kingdoms half is in its own note):
+- **Rooms fill with real smoke** (SmokeFromFire, mixins on the fire block's tick and the lit campfire's): a fire or a lit campfire under a roof (a block that stops smoke within 12 above; leaves are no roof) feeds the Smoke power's gas, black off fire, dark grey off a campfire. It pools under the ceiling, banks down, leaks out of doors, windows and Advanced Chimneys' chimneys, hides you and greys your view. Only within 48 blocks of a player, at most 8 puffs a tick in all; a campfire puffs every 2 s. Kingdoms' smoke sickness breathes it (SmokeFromFire.fireDensity).
+- **Burning creatures really burn** (BurningBodies, FlameLick, the new flame_lick particle): anything alight within 32 blocks (mobs, players, bodies, ragdolls, severed parts) has tongues of flame licking off its whole body and carried with it, trailing smoke and sparks, in place of vanilla's flat sheet of fire. The Flame Avatar's and Emberborn's looks, soul fire's blue sheet, your own body in first person, low-end mode and anything further off keep the sheet.
+- **Fire smoke parts too**: the particle push now shoves particles that set their own speed (Kingdoms' plumes), as well as nudging the rest.
+- Built; not played.
+
+## 0.30.1 (2026-12-02): Smoke looks like smoke - curls, shading, parting smoke, a real jet and coil (#2567)
+
+Andy's smoke picks, wave 2 (the looks, and the Ripple idea done our way):
+- **Wisps and curls**: a new sheet of 16 hand-made shapes (12 puffs, 4 thin curls) for the drawn smoke; cloud edges fray into curls that drift off the open side, and a new curling wisp particle (smoke_wisp) peels off the Vapour tail, bomb and screen bursts, steps and the coil.
+- **Shaded like a volume**: puffs are lighter on top and darker underneath, darker deep inside a cloud, and fire, lava or a lit campfire up to 3 blocks below lights the smoke orange from beneath, flickering.
+- **Billowing**: new smoke rolls out, its puffs swelling from small and spreading from the middle of the block as they unfurl; a bomb's burst and a screen's first gout roll out along the ground in a ring before rising.
+- **Smother's coil**: everyone sees two strands of smoke twist from the user's hand to the target's head and wind round head and neck; the target coughs puffs as they choke.
+- **Smoke Jet**: a tight fast core of curls inside the wide cone, splashing out flat across the wall or creature it hits.
+- **Vapour Form**: the tail streams out longer the faster you go (up to 3x) and frays into curls; wholly smoke keeps a person's shape (head, chest, arms), upright or laid out along the flight.
+- **Coming apart**: Smoke Step sprays you into wisps drawn across to where you re-form; Banish's knot turns with curling wisps.
+- **Smoke parts as you walk through it** (on your screen): bodies, arrows and swung arms push the drawn smoke aside and thin it; it eases back behind them.
+- **Movers drag real smoke**: anyone running or flying through smoke carries a little of it along (SmokeField drag), so trails form and busy clouds thin.
+- **Every particle reacts** (SmokeParticlePush): smoke, flames, splashes, leaves, dust and embers within 16 blocks are pushed aside by movers; smoke most, crumbs least; pick-ups, markers and signals left alone. Off in low-end mode, as are the edge curls and parting.
+- Built; not played.
+
+## 0.30.2 (2026-12-02): Smoke hits harder - choking smoke, unseen strikes, Smoke Double, Backdraft (#2567)
+
+Andy's smoke picks, wave 1 (the moves):
+- **Lingers**: a Smoke user's smoke fades half as fast as before (fire smoke unchanged) (SmokeField.LINGER).
+- **Chokes** (SmokeChoke): anything that breathes with its head in your thick smoke loses air as if under water (a full breath lasts about 7.5 s), then coughs half a heart every 2 s through armour; each cough lets go of a drawn bow, uncharges a player's swing and weakens a mob's next blow. Never you or your tamed pets; the undead and fish only lose sight.
+- **Mobs lash out**: a hostile mob lost in your thick smoke goes for whatever moves within 3 blocks (other mobs too, never you) for 3 s.
+- **Unseen strikes** (SmokeAmbush): standing in your own smoke, a blow on someone who can't see you (their head in thick smoke, yours buried in your own, or smoke between) does 50% more and can't be blocked or parried (Guard asks); a mob hit this way loses you again. Blades, bows and powers alike.
+- **Blows pass through you**: in your own thick smoke a blow has a 1 in 3 chance to pass through as you puff apart (some hunger, then 3 s).
+- **Smoke Bomb**: pops for 1.5 hearts and a shove within 2 blocks; for 20 s anyone with their head in the bomb's cloud stays blinded while in it. Mastered, hold V to cook it (up to 2 s, up to 1.6x the cloud, pop and bang).
+- **Smother**: choking grows to 1.5x over the hold; sneak while holding reels the target in (players too, never bosses).
+- **Smoke Double** (sneak + G, SmokeDouble): a smoke-grey copy of you in your pose; mobs after you and hostiles round it go for it for 6 s; struck or done, it bursts into a cloud. 20 s cooldown.
+- **Smoke Jet**: hits every quarter second (was half), pushes 1.5x as hard, and a second in it blinds with soot.
+- **Smoke Step**: blinds whoever is within 2 blocks where you leave and arrive; step again within 3 s of arriving, from your smoke, for half the cooldown, so steps chain.
+- **Backdraft** (SmokeBackdraft): fire, lava or a lit campfire touching a room of your thick smoke (under a roof) sets it off through Ember's flashover wave and lights up to 10 fires round where it started; once per 10 s.
+- Built; not played.
+
+## 0.30.3 (2026-12-02): HD Effekseer effects, batch 2 (#2565)
+
+- Added HD cast, transformation, clash and impact effects for the picked moves, pod touchdowns and successful infusions. One list switches picked rows back to their original visuals. Chrono Punch limits overlapping HD impacts.
+- Built and checked the new assets in a standalone OpenGL probe. In-game timing and scale await playtesting.
+
+## 0.30.4 (2026-12-02): dodge tells Spell Engine of a roll and an evasion (#2557)
+
+- A dodge (Left Alt) counts as Spell Engine's roll, and a blow it slips as an evasion, so the Kingdoms class trees'
+  upgrades that wait on a roll fire on a dodge (`SpellEngineCompat`).
+- For Kingdoms' class-tree upgrades: Tactical Maneuver halves a dodge's stamina; Deflection parries melee blows for you
+  (one charge each); a parry counts as Spell Engine's shield block; Serrated Traps' custom impact opens a leg wound;
+  Barrage needs a fourth arrow with Extensive Barrage.
+- Tells Kingdoms of each dodge, for its fire and ice Sorcerers' dodge passives.
+- Fan of Knives takes a fourth knife with Kingdoms' Expanded Fan perk.
+- Ships Zsolt Molnar's Paladins & Priests unchanged (all rights reserved, downloaded by id), like Wizards; Kingdoms'
+  Paladin and Cleric learn its spells on their trees.
+- Built; not played.
+
+## 0.30.5 (2026-12-02): RPG classes, patch 2 - other mods' stones in gem sockets (#2573)
+
+- Gem sockets take stones of another mod's making as they take cut gems (Kingdoms' glyph stones): set at the Smithing Anvil, pulled with tongs, prised out and shattered the same way; they add no attribute of their own and show by their own name on the tooltip. Pieces that aren't forged can have sockets too when a mod says so (Kingdoms' lodge armour and the hunter's coat); their socket lines sit under the name.
+- Hooks: Sockets.STONES, STONE_ITEMS and SOCKETED.
+- Built; not played.
+
+## 0.30.6 (2026-12-02): Staggers, broken foes running to heal or to die alone, and thrown weapons that stick (#2576)
+
+- **Staggers** (`combat/Stagger`): a blow that lands hard for the body's size (HitReactions' flinch strength 0.55+; a blunt weapon's counts 1.4x) knocks the one struck a step back (0.28 b/t, under Kitchen's ragdoll caps) and leaves it reeling 10-20 ticks: the body tips back onto its heels and twists away from the blow, the head snaps back and the arms fly out (client `combat/StaggerPose`, synced `Stagger.REEL`). A mob's swing is spoiled and its mind stops for the reel; a player can't start a swing (Combo Clash daze) and is slowed. Not again for 2 s; never bosses, the downed, riders, or the immovable.
+- **What a staggered mob does next** (Andy: "react based on their temperament. some may keep fighting despite the pain and injury, or take off running either to heal or die alone in a hole"): its temperament (Kingdoms' humanoids, read through KingdomsCompat) says how hurt it must be to break: timid always, greedy at 70% health, suspicious 60%, cheerful/kindhearted/gloomy 50%, devout 35%, dutiful 30%, proud 25%, brave/hotheaded/spiteful never. 15% of the time a temperament acts against its nature. Unbroken, it keeps fighting (straight back at its foe with a swing). Broken, it runs to heal; at 25% health or less the proud, gloomy, devout and kindhearted go off to die alone instead. No temperament: the undead and golems never break, wild animals always (and crawl off to die when nearly done), tame ones only at 25% (and heal), other monsters 60% never and 40% at half health (by UUID).
+- **Running to heal** (`combat/StaggerFlight`): its own mind is held (`StaggerFlightAiMixin`) and it runs 16 blocks from its attacker, hunkers down (a humanoid crouches) and mends 4% a second until 80% or 30 s. Found again (attacker within 8 and in sight) it runs again, up to 3 runs; caught while running it turns and fights.
+- **Dying alone in a hole**: it limps off hunched to the darkest, most shut-in spot it finds within 20 blocks away from the fight (walls, roof, leaves, shadow), lies up there and bleeds 3% every 2 s, credited to whoever staggered it. Whatever goes down goes down there and dies after 30 s down (Downed.letDie); anything else bleeds to death. Not saved over a reload.
+- **Thrown weapons stick** (`armory/Lodged`, `ThrownWeapon`): any thrown weapon that bites (axes, and daggers, knives, kunai, hatchets, cleavers, tomahawks, throwing axes and stars, shuriken, sickles, claw hammers by name) stays in anyone it leaves alive, players too (not creative), where it struck (new synced `Lodged.SPOTS`: face, back of the head, chest, back). Pulled out with an empty hand as before. Drawn on humanoids at that spot (`LodgedLayer`), and now on every other body too, standing out of the top of its back.
+- **Blunt throws bonk**: a thrown blunt weapon staggers whoever it strikes and dazes them 1.5 s (`Tempo.daze`).
+- Built; not played. Not checked in game: the reel's look, the stuck-weapon spots on the head and chest and on non-humanoid bodies, how flight steering copes with Kingdoms' own movers.
+
+## 0.30.7 (2026-12-02): spears at polearm length, couched in first person (#2580)
+
+- **Length**: every spear (the game's wooden to netherite spears, the primitive, leaf and Huntsman's spears, and
+  WeaponMod's spears) is now as long in the hand as the glaive and the other polearms. The game's spears keep their
+  held-out pose; ours stand at the side like the other polearms. The primitive spear has a long in-hand sprite of its
+  own (a fire-hardened stick) so it isn't a fat 16-pixel stick blown up.
+- **First person**: a spear is held couched, levelled under the arm with the point out ahead at what you look at, the
+  pose the game gives a spear charge. A blow is a jab straight ahead along the shaft instead of the sideways hand swing.
+  A spear charge (right click held, the game's spears) starts already couched instead of standing up first.
+  First-person Model shows the first-person hands while a spear is out (on its body's arm the spear stood at the side).
+- client/combat/SpearCouch (which items, the couch, the charge start), client/mixin/SpearCouchFirstPersonMixin,
+  bits/mixin/FirstPersonModelMountedHandsMixin; models: minecraft spear_in_hand, armory primitive/leaf/huntsmans spear,
+  held_3d weaponmod spear.*.
+- Built; not played. The angles are the game's own charge pose, worked out from its code, not checked in game.

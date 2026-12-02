@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "W": "#minecraft:wool",
+    "T": "jaymoskingdoms:bat_wing"
+  },
+  "pattern": [
+    "W W",
+    "WTW"
+  ],
+  "result": {
+    "id": "jaymoskingdoms:blood_weave_shoes"
+  }
+}

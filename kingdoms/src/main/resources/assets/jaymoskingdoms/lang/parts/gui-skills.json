@@ -29,6 +29,7 @@
   "gui.jaymoskingdoms.skills.blocked.max": "Fully learned.",
   "gui.jaymoskingdoms.skills.blocked.level": "Your level is too low.",
   "gui.jaymoskingdoms.skills.blocked.requires": "Learn the perk above it first.",
+  "gui.jaymoskingdoms.skills.blocked.fork": "You took the other of this pair. A respec frees it.",
   "gui.jaymoskingdoms.skills.blocked.points": "Not enough points.",
   "gui.jaymoskingdoms.skills.blocked.omni": "Needs OmniCrossbow, which isn't installed.",
   "gui.jaymoskingdoms.skills.hint.stealth": "Pick pockets, steal unseen, and sneak past monsters without being spotted. Each level makes the hold shorter.",

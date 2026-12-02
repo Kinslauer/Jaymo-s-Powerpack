@@ -1,0 +1,38 @@
+{
+  "school": "spell_power:physical_ranged",
+  "range": 0.0,
+  "tier": 1,
+  "type": "PASSIVE",
+  "passive": {
+    "triggers": [
+      {
+        "type": "SPELL_CAST",
+        "chance": 0.4,
+        "spell": {
+          "id": "archers:magic_arrow"
+        },
+        "fire_delay": 1
+      }
+    ]
+  },
+  "tooltip": {
+    "show_activation": false
+  },
+  "impacts": [
+    {
+      "action": {
+        "type": "COOLDOWN",
+        "cooldown": {
+          "actives": {
+            "id": "archers:magic_arrow",
+            "duration_multiplier": 0.0
+          }
+        },
+        "apply_to_caster": true
+      }
+    }
+  ],
+  "cost": {
+    "durability": 0
+  }
+}

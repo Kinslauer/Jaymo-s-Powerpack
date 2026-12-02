@@ -268,7 +268,7 @@ public final class ClassPerks {
 				lines.add(line("gadgets", String.valueOf(Tinkerers.GADGETS.size())));
 			}
 			case BRUTE -> {
-				lines.add(line("bludgeons", pct(BRUTE_DAMAGE)));
+				lines.add(line("bludgeons_axes", pct(BRUTE_DAMAGE)));
 				lines.add(line("weight", "x" + (int) BRUTE_WEIGHT));
 				lines.add(line("stagger", "+"));
 				lines.add(line("rage", pct(BruteRage.RAGE_DAMAGE)));
@@ -335,11 +335,19 @@ public final class ClassPerks {
 		return false;
 	}
 
+	/**
+	 * A Brute's weapon: a bludgeon, or any axe of the axe family (war axes, hatchets, battleaxes, raiding axes, Tinkers axes).
+	 * Andy (2026-12-02), on the berserker Brute: "yes it should apply to axes".
+	 */
+	static boolean bruteWeapon(ItemStack weapon) {
+		return weapon.is(BLUDGEONS) || weapon.is(com.jaymoskingdoms.forms.Forms.AXES);
+	}
+
 	private static boolean trainedAs(ServerPlayer player, PlayerClass cls, ItemStack weapon) {
 		return switch (cls) {
 			case THIEF -> weapon.is(LIGHT_BLADES);
 			case WARLORD -> weapon.is(TWO_HANDED);
-			case BRUTE -> weapon.is(BLUDGEONS);
+			case BRUTE -> bruteWeapon(weapon);
 			case RANGER -> weapon.getItem() instanceof net.minecraft.world.item.ProjectileWeaponItem || weapon.is(net.minecraft.tags.ItemTags.AXES);
 			case MONK -> true;
 			case PALADIN -> weapon.is(net.minecraft.tags.ItemTags.SWORDS) || weapon.is(BLUDGEONS);
@@ -414,7 +422,7 @@ public final class ClassPerks {
 				case CLERIC, DRUID, TINKERER, ARTIFICER -> {
 				}
 				case BRUTE -> {
-					if (held.is(BLUDGEONS)) {
+					if (bruteWeapon(held)) {
 						damage += s * (BRUTE_DAMAGE);
 					}
 					health += s * (BRUTE_HEALTH);
@@ -687,7 +695,7 @@ public final class ClassPerks {
 	}
 
 	/** Legs pinned to the ground until {@code until}: no walking and no jumping (works on players, who move themselves). */
-	private static void legPin(LivingEntity target, long until) {
+	static void legPin(LivingEntity target, long until) {
 		LEG_PINNED.merge(target, until, Math::max);
 		legModifiers(target, true);
 	}

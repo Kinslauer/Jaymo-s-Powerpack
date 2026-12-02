@@ -1,0 +1,40 @@
+{
+  "school": "spell_power:physical_melee",
+  "range": 0.0,
+  "tier": 1,
+  "type": "PASSIVE",
+  "passive": {
+    "triggers": [
+      {
+        "type": "SPELL_CAST",
+        "target_override": "CASTER",
+        "chance": 0.5,
+        "spell": {
+          "id": "rpg_series:ground_slam"
+        }
+      }
+    ]
+  },
+  "target": {
+    "type": "FROM_TRIGGER"
+  },
+  "deliver": {
+    "type": "STASH_EFFECT",
+    "stash_effect": {
+      "id": "jaymoskingdoms:punishment",
+      "duration": 5.0,
+      "triggers": [
+        {
+          "type": "MELEE_IMPACT"
+        }
+      ],
+      "consumed_next_tick": true
+    }
+  },
+  "tooltip": {
+    "show_activation": false
+  },
+  "cost": {
+    "durability": 0
+  }
+}

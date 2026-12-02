@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CFC",
+    "SSS"
+  ],
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "F": "minecraft:flint",
+    "S": "minecraft:smooth_stone"
+  },
+  "result": {
+    "count": 1,
+    "id": "jaymoskingdoms:carving_stone"
+  }
+}

@@ -11,7 +11,7 @@ import java.util.Set;
 
 /**
  * The Mage's tree: Spellcraft, moved off Survival (Arcane, Fire and Frost, a column each), the storm's column (its own
- * spells, {@code storm.StormSpells}), its crown, Enchanted Storage,
+ * spells, {@code storm.StormSpells}) with its upgrades ({@code storm.StormTree}), its crown, Enchanted Storage,
  * and a crossroads of its own at 10 across the top: Evoker or Warder ({@link ClassForks}).
  */
 final class MageTree {
@@ -24,6 +24,8 @@ final class MageTree {
 		column(4, Perk.FROST_NOVA, Perk.FROST_SPIKES, Perk.FROST_SHIELD, Perk.FROST_LANCE, Perk.FROST_BLIZZARD, Perk.FROST_ELEMENTAL);
 		// the storm (Stormcaller's spells): Spark and Lightning Bolt come with the wand and staff, these five down column 6
 		column(6, Perk.CHAIN_LIGHTNING, Perk.LIGHTNING_NOVA, Perk.LIGHTNING_STRIKE, Perk.THUNDERSTORM, Perk.STORM_ELEMENTAL);
+		// and the storm's upgrades, crossroads and passives to its right and below it
+		com.jaymoskingdoms.storm.StormTree.build();
 		ClassTrees.moved(Perk.ENCHANTED_STORAGE, Set.of(MAGE), 15, 7, 1, "arcane_evocation");
 		// the crossroads at 10: Evoker or Warder
 		ClassTrees.add(ClassForks.EVOKER, Set.of(MAGE), 1, 3, 10, 0, 1, List.of(), List.of(ClassForks.WARDER));

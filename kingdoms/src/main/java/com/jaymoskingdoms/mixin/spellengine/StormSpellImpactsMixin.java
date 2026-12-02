@@ -1,6 +1,8 @@
 package com.jaymoskingdoms.mixin.spellengine;
 
 import com.jaymoskingdoms.storm.StormCloudEntity;
+import com.jaymoskingdoms.storm.StormPerks;
+import com.jaymoskingdoms.storm.StoredCharge;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -13,6 +15,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.spell_engine.api.spell.Spell;
 import net.spell_engine.internals.impact.SpellImpacts;
+import net.spell_engine.utils.WorldScheduler;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
@@ -20,8 +23,12 @@ import org.spongepowered.asm.mixin.injection.At;
  * The Thunderstorm's cloud strikes a column, not a ball: Spell Engine looks for a cloud's targets round its ground point,
  * which misses what hovers over the ground. For a {@link StormCloudEntity} the search runs wider and is then cut to the
  * column from the ground up to the cloud, and to the spell's {@code max_targets} ({@link StormCloudEntity#columnTargets}).
- * Every other area strike is left alone. Ported from Stormcaller's SpellImpactsMixin (MIT, Drehverschluss), without its
- * Forked Spark and Stored Charge parts (our Forked Spark is the Sorcerer's, {@code storm.StormShock}).
+ * Forked Spark's arc ({@code jaymoskingdoms:forked_spark}) jumps only to the foe nearest the one struck
+ * ({@link StormPerks#nearestOnly}). Every other area strike is left alone.
+ * <p>
+ * Stored Charge: a task Spell Engine schedules while a discharging Lightning Bolt hits (a hit's later triggers) is wrapped,
+ * so the Amber Lightning Staff's passive can tell the hit came from the discharge ({@link StoredCharge#wrapScheduled}).
+ * Ported from Stormcaller's SpellImpactsMixin (MIT, Drehverschluss).
  */
 @Mixin(SpellImpacts.class)
 abstract class StormSpellImpactsMixin {
@@ -35,6 +42,15 @@ abstract class StormSpellImpactsMixin {
 		if (center instanceof StormCloudEntity cloud) {
 			return cloud.columnTargets(origin, range, r -> original.call(world, center, origin, look, r, area, predicate), spell, caster);
 		}
+		if (StormPerks.nearestOnly(spell)) {
+			return StormPerks.nearestOnly(caster, center, origin, original.call(world, center, origin, look, range, area, predicate));
+		}
 		return original.call(world, center, origin, look, range, area, predicate);
+	}
+
+	@WrapOperation(method = "performImpact",
+		at = @At(value = "INVOKE", target = "Lnet/spell_engine/utils/WorldScheduler;schedule(ILjava/lang/Runnable;)V"))
+	private static void jaymoskingdoms$dischargeTask(WorldScheduler scheduler, int ticks, Runnable task, Operation<Void> original) {
+		original.call(scheduler, ticks, StoredCharge.wrapScheduled(task));
 	}
 }

@@ -240,8 +240,8 @@ public final class Shrine extends Block {
 			return;
 		}
 		Patron owner = state.getValue(DEDICATION).patron();
-		// a god's shrine is cold to a demon's Warlock: no heal, no favour, ever
-		if (owner != null && Warlocks.despised(player)) {
+		// a god's shrine is cold to a demon's Warlock: no heal, no favour, ever (rpg-classes-6: and to a grave knight)
+		if (owner != null && (Warlocks.despised(player) || GraveKnight.sworn(player))) {
 			level.playSound(null, pos, SoundEvents.CANDLE_EXTINGUISH, SoundSource.BLOCKS, 0.8F, 0.6F);
 			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.shrine.despised", Patrons.coloured(owner)));
 			Patrons.prayed(player, owner, pos, today);

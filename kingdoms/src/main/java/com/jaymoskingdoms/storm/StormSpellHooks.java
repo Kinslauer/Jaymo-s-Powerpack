@@ -1,5 +1,6 @@
 package com.jaymoskingdoms.storm;
 
+import com.jaymoskingdoms.Fx;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -35,6 +36,9 @@ import org.jspecify.annotations.Nullable;
  * the action bar says why), and a strike whose target went under one fizzles.</li>
  * <li>The shock impacts ({@link ShockImpacts}), the cloud's target limit ({@link MaxTargets}), the creatures
  * ({@link StormEntities}) and the weapons ({@link StormWeapons}).</li>
+ * <li>The rest of the port: the effects ({@link StormEffects}), the robes and great staves ({@link StormGear}), the jewels
+ * and relics ({@link StormJewels}), the tree's upgrades ({@link StormPerks}), Stored Charge ({@link StoredCharge}), ball
+ * lightning ({@link BallLightning}) and where the found things are found ({@link StormLoot}).</li>
  * </ul>
  * Stormcaller chose these by spell tags; here they are the storm spells by id ({@link StormSpells}).
  */
@@ -57,7 +61,17 @@ public final class StormSpellHooks {
 		ShockImpacts.register();
 		MaxTargets.register();
 		StormEntities.register();
+		// the storm fronts' wild elementals, and the storm mages' called ones
+		WildStormElemental.register();
 		StormWeapons.register();
+		// the second patch: the storm's effects, gear, jewels, the tree's upgrades, the staves' passives and where it's found
+		StormEffects.register();
+		StormGear.register();
+		StormJewels.register();
+		StormPerks.register();
+		StoredCharge.register();
+		BallLightning.register();
+		StormLoot.register();
 		SpellHandlers.registerCustomImpact(StormSpells.id("fx_impact"), (spell, power, caster, target, context) ->
 			impact(target, context.position(), 1.0F, 3));
 		SpellHandlers.registerCustomImpact(StormSpells.id("fx_impact_small"), (spell, power, caster, target, context) ->
@@ -84,6 +98,7 @@ public final class StormSpellHooks {
 			if (args.action() == SpellCast.Action.RELEASE && args.caster().level() instanceof ServerLevel level
 				&& StormSpells.is(idOf(args.spell()), StormSpells.LIGHTNING_NOVA)) {
 				LivingEntity caster = args.caster();
+				Fx.spectacle("D1", level, caster.position(), "nextsoft01/magicthunder", 0.32F, 22); // D1
 				StormFx.flash(level, caster.position().add(0.0, caster.getBbHeight() * 0.55, 0.0), 1.3F);
 				StormFx.ring(level, caster.position().add(0.0, 0.15, 0.0), args.spell().value().range);
 			}
@@ -178,13 +193,15 @@ public final class StormSpellHooks {
 		StormFx.arc(level, StormFx.center(oldTarget), StormFx.center(newTarget), strong ? 1.4F : 1.0F);
 	}
 
-	/** A falling projectile about to strike at {@code landing}: the Lightning Strike's bolt from the sky. */
+	/** A falling projectile about to strike at {@code landing}: the Lightning Strike's bolt from the sky, and Charged Ground's field. */
 	public static void onFallFinished(@Nullable Holder<Spell> spell, Entity projectile, Vec3 landing) {
 		if (!StormSpells.is(idOf(spell), StormSpells.LIGHTNING_STRIKE) || !(projectile.level() instanceof ServerLevel level)) {
 			return;
 		}
 		// it stops a little over its mark: the strike lands on the ground
 		StormFx.strike(level, landing.subtract(0.0, 0.3, 0.0), SKY_STRIKE_HEIGHT);
+		Fx.spectacle("D1", level, landing, "nextsoft01/magicthunder", 0.4F, 22); // D1
 		StormFx.impact(level, landing, 1.6F, 5);
+		StormPerks.onFallFinished(spell, projectile, landing);
 	}
 }

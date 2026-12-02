@@ -4,6 +4,7 @@
 	"compatibilityLevel": "JAVA_25",
 	"client": [
 		"VertexBufferGrowthMixin",
+		"StaggerLivingEntityRendererMixin",
 		"ModelCubeAccessor",
 		"HalcyonCarryMixin",
 		"CloudFloorMixin",
@@ -64,6 +65,7 @@
 		"DeathScreenLimboMixin",
 		"DeathScreenBlackMixin",
 		"GuardFirstPersonMixin",
+		"SpearCouchFirstPersonMixin",
 		"HammerFirstPersonMixin",
 		"HammerPoseMixin",
 		"TranqRiflePoseMixin",

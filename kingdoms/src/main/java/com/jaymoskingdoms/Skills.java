@@ -454,7 +454,35 @@ public final class Skills {
 		LIGHTNING_NOVA(Pillar.SURVIVAL, 1, 1, 5, 13, 3, CHAIN_LIGHTNING),
 		LIGHTNING_STRIKE(Pillar.SURVIVAL, 1, 2, 9, 14, 3, LIGHTNING_NOVA),
 		THUNDERSTORM(Pillar.SURVIVAL, 1, 2, 13, 16, 3, LIGHTNING_STRIKE),
-		STORM_ELEMENTAL(Pillar.SURVIVAL, 1, 2, 13, 17, 3, THUNDERSTORM);
+		STORM_ELEMENTAL(Pillar.SURVIVAL, 1, 2, 13, 17, 3, THUNDERSTORM),
+		// the weapon skills' upgrades (Andy's Skill Tree picks), on Weapon Forms for anyone; last, so no ordinal moves
+		// (WeaponUpgradePerks: each one's spell, the other of its pair it shuts, and its picture)
+		// <weapon-upgrades> (tools/gen_spell_upgrades.py)
+		WE_FREQUENT_STRIKES(Pillar.STRENGTH, 1, 1, 4, 24, 0), // WE1
+		WE_KEEN_EDGE(Pillar.STRENGTH, 1, 1, 4, 24, 1), // WE2
+		WE_RELENTLESS_FLURRY(Pillar.STRENGTH, 1, 1, 4, 24, 2), // WE3
+		WE_FRENZIED_STRIKES(Pillar.STRENGTH, 1, 1, 4, 25, 0), // WE4
+		WE_WHIRLWIND_MASTERY(Pillar.STRENGTH, 1, 1, 4, 25, 1), // WE5
+		WE_HAMSTRING(Pillar.STRENGTH, 1, 1, 4, 25, 2), // WE6
+		WE_AFTERSHOCK(Pillar.STRENGTH, 1, 1, 4, 26, 0), // WE7
+		WE_PUNISHMENT(Pillar.STRENGTH, 1, 1, 4, 26, 1), // WE8
+		WE_FULL_THRUST(Pillar.STRENGTH, 1, 1, 4, 26, 2), // WE9
+		WE_IMPALING_THRUST(Pillar.STRENGTH, 1, 1, 4, 27, 0), // WE10
+		WE_PIERCE(Pillar.STRENGTH, 1, 1, 4, 27, 1), // WE11
+		WE_PIN_DOWN(Pillar.STRENGTH, 1, 1, 4, 27, 2), // WE12
+		WE_EVASIVE_SWIPE(Pillar.STRENGTH, 1, 1, 4, 28, 0), // WE13
+		WE_SEQUENTIAL_SWIPES(Pillar.STRENGTH, 1, 1, 4, 28, 1), // WE14
+		WE_RICOCHET(Pillar.STRENGTH, 1, 1, 4, 28, 2), // WE15
+		WE_EXPANDED_FAN(Pillar.STRENGTH, 1, 1, 4, 29, 0), // WE16
+		WE_CHALLENGING_BLOW(Pillar.STRENGTH, 1, 1, 4, 29, 1), // WE17
+		WE_SHATTER(Pillar.STRENGTH, 1, 1, 4, 29, 2), // WE18
+		WE_WIDE_CLEAVE(Pillar.STRENGTH, 1, 1, 4, 30, 0), // WE19
+		WE_HOT_HATCHET(Pillar.STRENGTH, 1, 1, 4, 30, 1), // WE20
+		WE_DAZING_ARROW(Pillar.STRENGTH, 1, 1, 4, 30, 2), // WE21
+		WE_POISON_ARROW(Pillar.STRENGTH, 1, 1, 4, 31, 0), // WE22
+		WE_WEAKENING_BOLT(Pillar.STRENGTH, 1, 1, 4, 31, 1), // WE23
+		WE_FUSE_BOLT(Pillar.STRENGTH, 1, 1, 4, 31, 2); // WE24
+		// </weapon-upgrades>
 
 		/** Tiers this deep and deeper are on a pillar's second page in the tree's screen. */
 		public static final int PAGE_TIERS = 4;
@@ -627,6 +655,11 @@ public final class Skills {
 				if (rank(need) == 0) {
 					return "gui.jaymoskingdoms.skills.blocked.requires";
 				}
+			}
+			// a weapon upgrade's pair: one or the other, till a respec
+			Perk fork = WeaponUpgradePerks.fork(perk);
+			if (fork != null && rank(fork) > 0) {
+				return "gui.jaymoskingdoms.skills.blocked.fork";
 			}
 			if (!free && points(perk.pillar) < perk.cost) {
 				return "gui.jaymoskingdoms.skills.blocked.points";
@@ -853,10 +886,16 @@ public final class Skills {
 		}
 		int price = respecPrice(player);
 		RESPEC_OFFERS.put(player.getUUID(), wizard.getId());
+		List<Component> options = new java.util.ArrayList<>(List.of(Component.translatable("talk.jaymoskingdoms.wizard.respec.yes",
+			Money.text(player, Money.worth(price))), Component.translatable("talk.jaymoskingdoms.wizard.respec.no")));
+		List<Boolean> enabled = new java.util.ArrayList<>(List.of(Money.canPay(player, Money.worth(price)), true));
+		// the storm's wares after them (StormWares)
+		for (String kind : com.jaymoskingdoms.storm.StormWares.kinds()) {
+			options.add(com.jaymoskingdoms.storm.StormWares.line(player, kind));
+			enabled.add(com.jaymoskingdoms.storm.StormWares.open(player, kind));
+		}
 		ServerPlayNetworking.send(player, new TalkNet.Ask(wizard.getId(), Introductions.called(player, wizard),
-			Component.translatable("talk.jaymoskingdoms.wizard.respec", Money.text(player, Money.worth(price))),
-			List.of(Component.translatable("talk.jaymoskingdoms.wizard.respec.yes", Money.text(player, Money.worth(price))), Component.translatable("talk.jaymoskingdoms.wizard.respec.no")),
-			List.of(Money.canPay(player, Money.worth(price)), true)));
+			Component.translatable("talk.jaymoskingdoms.wizard.respec", Money.text(player, Money.worth(price))), options, enabled));
 	}
 
 	/** An answer to the wizard's offer; false when it wasn't one (it's some other talk). */
@@ -866,7 +905,15 @@ public final class Skills {
 			return Classes.answer(player, answer);
 		}
 		RESPEC_OFFERS.remove(player.getUUID());
-		if (answer.option() != 0 || !(player.level().getEntity(answer.entityId()) instanceof LivingEntity wizard) || !CourtWizards.is(wizard) || wizard.distanceTo(player) > 8.0) {
+		if (!(player.level().getEntity(answer.entityId()) instanceof LivingEntity wizard) || !CourtWizards.is(wizard) || wizard.distanceTo(player) > 8.0) {
+			return true;
+		}
+		List<String> wares = com.jaymoskingdoms.storm.StormWares.kinds();
+		if (answer.option() >= 2 && answer.option() - 2 < wares.size()) {
+			com.jaymoskingdoms.storm.StormWares.sell(player, wizard, wares.get(answer.option() - 2));
+			return true;
+		}
+		if (answer.option() != 0) {
 			return true;
 		}
 		int price = respecPrice(player);

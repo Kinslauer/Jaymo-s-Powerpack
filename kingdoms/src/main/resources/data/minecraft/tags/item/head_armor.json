@@ -28,6 +28,57 @@
     "jaymoskingdoms:turban_helm",
     "jaymoskingdoms:red_iron_helmet",
     "jaymoskingdoms:northman_fur_cap",
-    "jaymoskingdoms:northman_bone_helm"
+    "jaymoskingdoms:northman_bone_helm",
+    {
+      "id": "jaymoskingdoms:lightning_robe_head",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:netherite_lightning_robe_head",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:fulgurite_robe_head",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:stormweave_robe_head",
+      "required": false
+    },
+    "jaymoskingdoms:glassmere_journeyman_hood",
+    "jaymoskingdoms:glassmere_adept_hood",
+    "jaymoskingdoms:glassmere_master_hood",
+    "jaymoskingdoms:redthorn_journeyman_cap",
+    "jaymoskingdoms:redthorn_adept_cap",
+    "jaymoskingdoms:redthorn_master_cap",
+    "jaymoskingdoms:ironbarrow_journeyman_helm",
+    "jaymoskingdoms:ironbarrow_adept_helm",
+    "jaymoskingdoms:ironbarrow_master_helm",
+    "jaymoskingdoms:greyfell_journeyman_coif",
+    "jaymoskingdoms:greyfell_adept_coif",
+    "jaymoskingdoms:greyfell_master_coif",
+    "jaymoskingdoms:brow_wrap",
+    "jaymoskingdoms:wanderers_cowl",
+    "jaymoskingdoms:sparring_headband",
+    "jaymoskingdoms:storm_titan_helmet",
+    "jaymoskingdoms:frost_titan_helmet",
+    "jaymoskingdoms:tide_titan_helmet",
+    "jaymoskingdoms:magma_titan_helmet",
+    "jaymoskingdoms:grave_helm",
+    "jaymoskingdoms:grave_blood_helm",
+    "jaymoskingdoms:grave_frost_helm",
+    "jaymoskingdoms:grave_plague_helm",
+    "jaymoskingdoms:bounty_hat",
+    "jaymoskingdoms:frost_hood",
+    "jaymoskingdoms:bowman_sallet",
+    "jaymoskingdoms:water_weave_hood",
+    "jaymoskingdoms:fire_weave_hood",
+    "jaymoskingdoms:earth_weave_hood",
+    "jaymoskingdoms:air_weave_hood",
+    "jaymoskingdoms:lightning_weave_hood",
+    "jaymoskingdoms:ice_weave_hood",
+    "jaymoskingdoms:restoration_weave_hood",
+    "jaymoskingdoms:death_weave_hood",
+    "jaymoskingdoms:blood_weave_hood"
   ]
 }

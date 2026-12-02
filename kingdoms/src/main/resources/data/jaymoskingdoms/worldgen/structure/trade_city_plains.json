@@ -1,0 +1,13 @@
+{
+  "type": "jaymoskingdoms:trade_city",
+  "biomes": "#jaymoskingdoms:has_structure/trade_city_plains",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_thin",
+  "start_pool": "jaymoskingdoms:trade_city/plains/core",
+  "size": 6,
+  "max_distance_from_center": 112,
+  "core_radius": 31,
+  "ground_level": 0,
+  "max_spread": 6
+}

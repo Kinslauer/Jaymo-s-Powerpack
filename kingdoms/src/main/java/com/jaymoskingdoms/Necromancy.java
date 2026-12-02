@@ -307,6 +307,7 @@ public final class Necromancy {
 		weaken(risen);
 		Commandments.act(player, "necromancy");
 		Sorcery.beam(level, player, corpse.position().add(0.0, 0.3, 0.0), VIOLET);
+		Fx.spectacle("D3", level, risen.position(), "nextsoft01/magicdark", 1.1F, 26); // D3
 		corpse.discard();
 		RAISE_READY.put(player.getUUID(), now + RAISE_COOLDOWN);
 		Casting.gesture(player, Casting.Gesture.GROUND, VIOLET);
@@ -376,6 +377,7 @@ public final class Necromancy {
 		blight(target, (int) (BLIGHT_TICKS * power));
 		target.addEffect(new MobEffectInstance(MobEffects.WITHER, (int) (BLIGHT_TICKS * power), BLIGHT_WITHER), player);
 		level.sendParticles(ParticleTypes.SOUL, target.getX(), target.getY(0.6), target.getZ(), 10, 0.3, 0.4, 0.3, 0.03);
+		Fx.spectacle("D3", level, player.position(), "nextsoft01/magicdark", 0.55F, 18); // D3
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WITHER_SHOOT, SoundSource.PLAYERS, 0.6F, 0.7F);
 		return true;
 	}

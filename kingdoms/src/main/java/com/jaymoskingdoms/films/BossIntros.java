@@ -2,6 +2,7 @@ package com.jaymoskingdoms.films;
 
 import com.jaymoskingdoms.BossBars;
 import com.jaymoskingdoms.Folk;
+import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.PatronChampion;
 import com.jaymoskingdoms.Rulers;
@@ -387,6 +388,10 @@ public final class BossIntros {
 			}
 			if (!watch.roared && now >= watch.roarAt && boss instanceof LivingEntity living && living.isAlive()) {
 				watch.roared = true;
+				if (watch.key != null && WATCHING.values().stream().noneMatch(other -> other != watch
+					&& other.entity == watch.entity && other.key != null && other.roared)) {
+					Fx.spectacle("D6", player.level(), living.position(), "pierre01/herald", 0.18F, 42); // D6
+				}
 				roar((ServerLevel)player.level(), living);
 			}
 		}

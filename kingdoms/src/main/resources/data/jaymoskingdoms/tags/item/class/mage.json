@@ -282,6 +282,428 @@
     {
       "id": "wizards:netherite_frost_robe_feet",
       "required": false
-    }
+    },
+    {
+      "id": "jaymoskingdoms:wand_lightning",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:wand_netherite_lightning",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:staff_lightning",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:staff_netherite_lightning",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:staff_amber_lightning",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:staff_stormbringer",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:lightning_robe_head",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:lightning_robe_chest",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:lightning_robe_legs",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:lightning_robe_feet",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:netherite_lightning_robe_head",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:netherite_lightning_robe_chest",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:netherite_lightning_robe_legs",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:netherite_lightning_robe_feet",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:fulgurite_robe_head",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:fulgurite_robe_chest",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:fulgurite_robe_legs",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:fulgurite_robe_feet",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:stormweave_robe_head",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:stormweave_robe_chest",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:stormweave_robe_legs",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:stormweave_robe_feet",
+      "required": false
+    },
+    "jaymoskingdoms:scroll_of_spring_burst",
+    "jaymoskingdoms:scroll_of_water_orbs",
+    "jaymoskingdoms:scroll_of_water_whip",
+    "jaymoskingdoms:scroll_of_bubble_spray",
+    "jaymoskingdoms:scroll_of_bubble_ward",
+    "jaymoskingdoms:scroll_of_pressure_jet",
+    "jaymoskingdoms:scroll_of_rain_cloud",
+    "jaymoskingdoms:scroll_of_tidal_wave",
+    "jaymoskingdoms:scroll_of_stone_skin",
+    "jaymoskingdoms:scroll_of_shatter_stone",
+    "jaymoskingdoms:scroll_of_stone_spike",
+    "jaymoskingdoms:scroll_of_stone_ring",
+    "jaymoskingdoms:scroll_of_earthquake",
+    "jaymoskingdoms:scroll_of_earth_golem",
+    "jaymoskingdoms:scroll_of_updraft",
+    "jaymoskingdoms:scroll_of_air_blades",
+    "jaymoskingdoms:scroll_of_twister",
+    "jaymoskingdoms:scroll_of_cyclone",
+    {
+      "id": "jaymoskingdoms:wooden_water_staff",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:iron_water_staff",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:steel_water_staff",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:netherite_water_staff",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:wooden_water_wand",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:iron_water_wand",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:steel_water_wand",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:netherite_water_wand",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:wooden_fire_staff",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:iron_fire_staff",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:steel_fire_staff",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:netherite_fire_staff",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:wooden_fire_wand",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:iron_fire_wand",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:steel_fire_wand",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:netherite_fire_wand",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:wooden_earth_staff",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:iron_earth_staff",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:steel_earth_staff",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:netherite_earth_staff",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:wooden_earth_wand",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:iron_earth_wand",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:steel_earth_wand",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:netherite_earth_wand",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:wooden_air_staff",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:iron_air_staff",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:steel_air_staff",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:netherite_air_staff",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:wooden_air_wand",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:iron_air_wand",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:steel_air_wand",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:netherite_air_wand",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:wooden_lightning_staff",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:iron_lightning_staff",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:steel_lightning_staff",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:netherite_lightning_staff",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:wooden_lightning_wand",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:iron_lightning_wand",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:steel_lightning_wand",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:netherite_lightning_wand",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:wooden_ice_staff",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:iron_ice_staff",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:steel_ice_staff",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:netherite_ice_staff",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:wooden_ice_wand",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:iron_ice_wand",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:steel_ice_wand",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:netherite_ice_wand",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:wooden_restoration_staff",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:iron_restoration_staff",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:steel_restoration_staff",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:netherite_restoration_staff",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:wooden_restoration_wand",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:iron_restoration_wand",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:steel_restoration_wand",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:netherite_restoration_wand",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:wooden_death_staff",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:iron_death_staff",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:steel_death_staff",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:netherite_death_staff",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:wooden_death_wand",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:iron_death_wand",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:steel_death_wand",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:netherite_death_wand",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:wooden_blood_staff",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:iron_blood_staff",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:steel_blood_staff",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:netherite_blood_staff",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:wooden_blood_wand",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:iron_blood_wand",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:steel_blood_wand",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:netherite_blood_wand",
+      "required": false
+    },
+    "jaymoskingdoms:scroll_of_fire_wave",
+    "jaymoskingdoms:scroll_of_flame_breath",
+    "jaymoskingdoms:scroll_of_ember_field",
+    "jaymoskingdoms:scroll_of_fire_spirit",
+    "jaymoskingdoms:scroll_of_frost_wave",
+    "jaymoskingdoms:scroll_of_rime_breath",
+    "jaymoskingdoms:scroll_of_ice_field",
+    "jaymoskingdoms:scroll_of_frost_wraith",
+    "jaymoskingdoms:scroll_of_thunder_roll",
+    "jaymoskingdoms:scroll_of_arc_beam",
+    "jaymoskingdoms:scroll_of_chain_storm",
+    "jaymoskingdoms:scroll_of_storm_hawk",
+    "jaymoskingdoms:scroll_of_dawn_wave",
+    "jaymoskingdoms:scroll_of_dawn_ray",
+    "jaymoskingdoms:scroll_of_mending_rain",
+    "jaymoskingdoms:scroll_of_dawn_wisp",
+    "jaymoskingdoms:scroll_of_dread_wave",
+    "jaymoskingdoms:scroll_of_soul_siphon",
+    "jaymoskingdoms:scroll_of_grave_field",
+    "jaymoskingdoms:scroll_of_grave_shade",
+    "jaymoskingdoms:scroll_of_blood_tide",
+    "jaymoskingdoms:scroll_of_blood_draw",
+    "jaymoskingdoms:scroll_of_blood_mire",
+    "jaymoskingdoms:scroll_of_blood_fiend",
+    "jaymoskingdoms:scroll_of_wild_wave",
+    "jaymoskingdoms:scroll_of_wild_surge",
+    "jaymoskingdoms:scroll_of_wild_bloom",
+    "jaymoskingdoms:scroll_of_wild_sprite"
   ]
 }

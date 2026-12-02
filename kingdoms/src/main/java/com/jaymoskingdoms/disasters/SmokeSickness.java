@@ -29,6 +29,10 @@ import net.minecraft.world.phys.AABB;
  * <li>Indoors the smoke is thinner ({@link #INDOORS}). Staying low keeps you under the worst of it, indoors or out
  * (Andy: "it should help outdoors too, prone being the best, but less across the board"): crouched it is
  * {@link #CROUCHED} of itself, crawling, prone or lying {@link #PRONE}. It slows the sickness; it doesn't stop it.</li>
+ * <li>Jaymo's Powers' fire smoke counts too (Andy's smoke picks, 2026-12-02): a fire under a roof fills the room with
+ * real smoke that pools under the ceiling ({@code SmokeFromFire}), and breathing it as thick as {@link #GAS_THICK} is as
+ * bad as the middle of a big blaze's. It is where it is, so it isn't thinned for being indoors; staying low helps all
+ * the same, and usually gets your head under it.</li>
  * <li>Under water no smoke is breathed. Creative and spectator players are left alone.</li>
  * </ul>
  * No chat line, no hint: the screen swimming is the sign. Kept in memory only, so a restart clears everyone's chest.
@@ -50,6 +54,8 @@ public final class SmokeSickness {
 	static final float INDOORS = 0.6F, CROUCHED = 0.75F, PRONE = 0.45F;
 	/** How long the nausea lasts when given (ticks), and topped up once it has less than this left. */
 	static final int NAUSEA_TICKS = 200, TOP_UP = 100;
+	/** Powers' fire smoke this thick at your eyes is a full dose. */
+	static final float GAS_THICK = 1.0F;
 	/** How far round each player humanoids are looked at (blocks). */
 	static final double NPC_RANGE = 64.0;
 
@@ -67,7 +73,7 @@ public final class SmokeSickness {
 
 	/** (each round, every world) Everyone in {@code level} near a large flame breathes its smoke. */
 	static void breathe(ServerLevel level, List<FireSmog.Source> smoke) {
-		if (smoke.isEmpty()) {
+		if (smoke.isEmpty() && !com.jaymoskingdoms.PowersCompat.anyFireGas(level)) {
 			return;
 		}
 		double ca = Math.cos(Storms.windAngle()), sa = Math.sin(Storms.windAngle());
@@ -129,6 +135,7 @@ public final class SmokeSickness {
 			return 0.0F;
 		}
 		double ex = who.getX(), ey = who.getEyeY(), ez = who.getZ();
+		float gas = Math.min(1.0F, com.jaymoskingdoms.PowersCompat.fireGas(level, BlockPos.containing(ex, ey, ez)) / GAS_THICK);
 		float dose = 0.0F;
 		for (FireSmog.Source s : smoke) {
 			if (ey > s.top() + ABOVE || ey < s.top() - BELOW) {
@@ -146,11 +153,12 @@ public final class SmokeSickness {
 				break;
 			}
 		}
+		if (dose > 0.0F && !level.canSeeSky(BlockPos.containing(ex, ey, ez))) {
+			dose *= INDOORS;
+		}
+		dose = Math.max(dose, gas);
 		if (dose <= 0.0F) {
 			return 0.0F;
-		}
-		if (!level.canSeeSky(BlockPos.containing(ex, ey, ez))) {
-			dose *= INDOORS;
 		}
 		return dose * low(who);
 	}

@@ -153,6 +153,13 @@ public final class Arcana {
 				return new ItemStack(NEW_SCROLLS.get(kept.get(random.nextInt(kept.size()))));
 			}
 		}
+		// now and then a court wizard or a shaman carries one of the water, earth and air arts (ElementArts)
+		if (role == Sorcery.WIZARD || role == Sorcery.SHAMAN || role == Orcs.SHAMAN) {
+			ItemStack art = ElementArts.scrollFor(random);
+			if (art != null) {
+				return art;
+			}
+		}
 		return new ItemStack(switch (role) {
 			// (0.7.231) and now and then one of death's new three
 			case Sorcery.NECROMANCER -> switch (random.nextInt(6)) {
@@ -199,6 +206,8 @@ public final class Arcana {
 	public static List<String> allSpells() {
 		List<String> all = new java.util.ArrayList<>(SPELLS);
 		all.addAll(NewSpells.IDS);
+		// the water, earth and air arts (ElementArts)
+		all.addAll(ElementArts.ARTS.keySet());
 		return all;
 	}
 
@@ -237,7 +246,10 @@ public final class Arcana {
 			case "hemorrhage" -> Hemomancy.hemorrhage(level, player, power, false);
 			case "blood_grip" -> Hemomancy.gripSpell(level, player, power);
 			case "frenzy" -> Hemomancy.frenzy(level, player, power);
-			default -> NewSpells.ours(spell) ? NewSpells.cast(spell, level, player, power) : SorceryPicks.ours(spell) && SorceryPicks.cast(spell, level, player, power);
+			default -> NewSpells.ours(spell) ? NewSpells.cast(spell, level, player, power)
+				// the water, earth and air arts (ElementArts)
+				: ElementArts.art(spell) ? ElementArts.cast(spell, level, player, power)
+				: SorceryPicks.ours(spell) && SorceryPicks.cast(spell, level, player, power);
 		};
 		if (took) {
 			// a guard who saw may take you for a witch (Quips)
@@ -268,7 +280,8 @@ public final class Arcana {
 			case "bulwark" -> SCROLL_BULWARK;
 			case "tide_pearl" -> SCROLL_TIDE_PEARL;
 			case "harrying_gale" -> SCROLL_HARRYING_GALE;
-			default -> NEW_SCROLLS.getOrDefault(spell, SCROLL_ARCANE);
+			// the water, earth and air arts' scrolls (ElementArts)
+			default -> ElementArts.SCROLLS.containsKey(spell) ? ElementArts.SCROLLS.get(spell) : NEW_SCROLLS.getOrDefault(spell, SCROLL_ARCANE);
 		};
 	}
 
@@ -381,6 +394,7 @@ public final class Arcana {
 			p.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, (int) (SCROLL_WARD_TICKS * power), SCROLL_WARD_LEVEL + ClassForks.wardSoak(player)), player);
 			level.sendParticles(Fx.LIGHT, p.getX(), p.getY() + 1.0, p.getZ(), 14, 0.4, 0.6, 0.4, 0.02);
 		}
+		Fx.spectacle("D5", level, player.position(), "nextsoft01/magicshield", 0.95F, 22); // D5
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1.0F, 1.4F);
 		return true;
 	}

@@ -314,6 +314,19 @@ public final class ZFighterFolk {
 				});
 			return;
 		}
+		if ("keeper".equals(kind(speaker))) {
+			// the Keeper knows where the Elemental Titans sleep, and sells maps to their shrines (titans.ShrineMaps)
+			ask(player, speaker, Component.translatable("talk.jaymoskingdoms.keeper.ask"),
+				List.of(Component.translatable("talk.jaymoskingdoms.keeper.work"), Component.translatable("talk.jaymoskingdoms.keeper.titans_option")),
+				List.of(true, true), pick -> {
+					if (pick == 1) {
+						com.jaymoskingdoms.titans.ShrineMaps.keeperTalk(player, speaker);
+					} else if (pick == 0) {
+						work(player, speaker);
+					}
+				});
+			return;
+		}
 		work(player, speaker);
 	}
 

@@ -19971,3 +19971,427 @@ Andy's picks (2026-12-02) from Hearthstead: Biome Villages and the interiors aud
 - Classes: `BarberChair`, `HairStyling`, `HairErrands`, `HairBasket` (new); `HairGrowth` (the chair's work waits until it's done; `cutOther`, `impression`, `mourn`, `vow`), `HairSalon` (burn, wig, done), `client.hair.SalonScreen`, `client.hair.HairScreen`, `client.hair.CombedScreen`, `NpcPockets` (purse always, `showPurse`, `take`, `pay`), `Pickpocket`; hooks in `Introductions.learn`, `Bearers`' mourners, `Monks.begin`, `McaCombMixin`. Art: `tools/gen_hair_art.py` (wig).
 - Left out or changed: mourning cuts are for villagers only. A monk's vow shaves once; the hair grows back. The baskets are kept in memory, so a restart empties them.
 - Built (full build passes); not played. The chair's model, the tailor's walk round it, the wig on MCA's model and the talk card with a player speaking haven't been seen in game.
+
+## 0.15.54 (2026-12-02): Fire that roars: flames, embers, black smoke cores, campfire columns (#2567)
+
+Andy's smoke picks, wave 3 (the Physics Mod fire look, remade in our own code; the room smoke and burning bodies are Jaymo's Powers'):
+- **Bigger, livelier flames** (BlazingFires): the fires within 32 blocks are found every half second (sections without fire skipped), and each tick, on a budget (40, a third in low-end mode), tongues of flame (Powers' flame_lick; vanilla's flame without Powers) leap up off them, leaning along the wind under the open sky.
+- **Many more embers**: up to 12 a tick off burning blocks; a block that burns out (a beam gone, a tree fallen, a roof caved in) throws a gust of 12 embers and a burst of flame (5 gusts a scan). Embers now swirl in the updraft before the wind takes them (EmberParticle).
+- **A dense, dark core**: one puff in three of a big blaze's plume budget is a small, nearly black core low over the flames, lit orange, rising slower and paling as it climbs (FireSmoke.core). A lone fire's smoke starts black at its foot. The high smog, the low bank and the ground smoke keep their heights and spread.
+- **Campfires**: a lazy column of smoke that leans downwind under the open sky and thins out slowly; a signal fire's climbs faster and lasts longer.
+- **Blazes** trail dark smoke and embers as they fly.
+- **Smoke sickness** also counts Jaymo's Powers' room-filling fire smoke at your eyes (PowersCompat.fireGas), not thinned for being indoors; staying low still helps.
+- Built; not played. The burning mangrove swamp is the lag test still to do.
+
+## 0.15.55 (2026-12-02): HD Effekseer effects, batch 2 (#2565)
+
+- Added HD effects for elemental spells, healing, death and blood magic, wards, boss entrances and deaths, Giant impacts and the first Monolith Giant defeat. Kingdoms uses its existing effects when Powers is absent.
+- Built. In-game timing and scale await playtesting.
+
+## 0.15.56 (2026-12-02): class trees: spell upgrades and passives (Andy's Skill Tree picks) (#2557)
+
+- **Upgrades on the class trees**: below each class's own nodes, every spell it casts gets an "Improved" node (needs the
+  spell) and two upgrades that need the Improved node and shut each other until a respec. Each tier of passives is a
+  pair the same way, one or the other. Our own Spell Engine data (`data/jaymoskingdoms/spell/up_*.json`, written by
+  `tools/gen_spell_upgrades.py`); the ideas came from Skill Tree (All Rights Reserved), nothing of it is copied.
+- **Mage** (81 nodes): Arcane, Fire and Frost, nine rows a school (two passive pairs at class levels 3 and 8, a third
+  pair at 14 costing 2, and an upgrade row for each of the school's six spells), then the three staffs' bolts (Arcane
+  Blast, Pyroblast, Frostbolt). Traps, Phase Shift, Blazing Speed and Arctic Reflex fire on a dodge (Left Alt). The
+  wards are golden hearts (absorption), never food hearts.
+- **Ranger** (Archers' six spells, two passive pairs), **Thief** (Rogues' six), **Warlord** and **Brute** (Warriors'
+  spells, Mortal Strike on both): the same Improved node and forked pair per spell. Bear Trap's row is shared by Thief
+  and Ranger, Throw Net's by Warlord and Ranger. Extensive Barrage needs a fourth arrow; Torrential Arrows still spends
+  one of your arrows per falling arrow (no free projectiles). Serrated Traps leave an open leg wound (Powers' bleeding).
+  Enrage (Brute) is in the rage itself: blows taken fill it half again as fast, and a rage swells you a little.
+- **Paladins & Priests** (shipped by Powers): its twelve spells are learned on the trees, the paladin book's on the
+  Paladin's (Flash Heal, Blessed Strikes, Divine Protection, Battle Banner and Judgement beside the gifts they are like,
+  and Immolation), the priest book's on the Cleric's (Circle of Healing and Lightwell beside the Healer's prayers and
+  Sanctify, and Holy Light, Levitate, Penance and Barrier); the holy wand's Heal and staff's Holy Shock any Paladin or
+  Cleric casts. Upgrades ride their spells as Spell Engine data, and our own gifts in Java (`HolyUpgrades`): Lay on
+  Hands (Improved, Divine Strength, Cleanse), the Smite (Seal of Wrath or Light), Shield of Faith (Improved, Pursuit of
+  Justice or Blessed Protection), Justice's Judgment (Improved, Empowered), the Aura (Protective Banner), the Healer's
+  prayers (Improved, Mass Dispel or Sheltering Light), Sanctify (Improved, Cleansing Light or Empowered Ground).
+  Passives: Redoubt/Vengeance, Conviction/Blessing of Freedom, Ardent Defender; Healing Focus, Fade, Pain
+  Suppression/Celestial Orbs. Incanters' Cadence went to the Mage. The holy staff's three rows sit on both trees.
+- **Weapon skills** (anyone, Strength's Weapon Forms): 24 perks past the Weapon Forms, a pair for each RPG Series weapon
+  skill every melee weapon carries (Swift Strikes, Flurry, Whirlwind, Ground Slam, Thrust, Impale, Swipe, Fan of Knives,
+  Smash, Cleave) and for the bow and the crossbow; each pair is one or the other until a respec. Impale's Pin Down nails a
+  foe to a wall behind it; Expanded Fan lets a fan take a fourth of your own knives; Evasive Swipe is only the swipe's
+  first moment.
+- New status effects (`SpellUpgradeEffects`): Phase Shift (no blow lands for 0.6 s after a dodge), arcane and blizzard
+  slows, Arcane Exposure, scorched and Winter's Chill (Spell Power vulnerabilities), arcane and blazing speed, Nimble
+  Shield, Presence of Mind and Arctic Reflex (next arcane or frost spell casts at once), and the three wards; Hunter's
+  Rhythm and Supercharge (bow haste), Tactical Maneuver, Deflection, Fracture, Sidestep, Smoke Screen and Vitality (Spell
+  Engine evasion), Opportunist, Shadow's Edge, Fleet Footed, Cloak of Shadows (Spell Engine protection), Killing Spree,
+  Concussion Blow, Battle Shout, Recklessness, Juggernaut and Revenge. Other mods' attributes are looked up when the
+  effect lands.
+- **Party share**: class experience you earn is shared, at half, with party members within 200 blocks, in their own
+  class.
+- **Orb of Forgetting** (new item, 3% in dungeon, mineshaft, desert and jungle temple chests): use it to respec your
+  skills and trees, as at a trainer. Taught perks stay.
+- **Trainers teach upgrades**: once a court wizard's trial or a veteran guard's drill has no spell left to teach you,
+  it teaches the next spell upgrade on your trees you could take but for points, free and kept through a respec. A
+  drill no longer teaches the weapon perk whose twin you took.
+- **Sorcerers of fire and ice** get the Mage's fire and frost passives on their own tree after the Imbue, three
+  either/or pairs each, working off their own sorcery (sigils, wards, bursts and imbued blows), dodges and being hurt:
+  Scorching Flames or Hot Impact, Flame Trap or Blazing Speed, Eruption or Flame Ward; Winter's Chill or Frostbite,
+  Frost Trap or Arctic Reflex (the next ice sigil free), Cold Snap (sigil and Imbue waits end) or Frost Ward. Each is
+  locked to its element. Scorch and chill stacks make a Sorcerer's own fire and ice bite harder.
+- The class tab names what a node needs, and no longer draws a tie further than three rows.
+- Built and checked against Spell Engine's fields; not played.
+
+## 0.15.57 (2026-12-02): The Brute's class damage counts axes too (#2569)
+
+- A Brute's trained-weapon damage bonus (+40%, and its weapon training) now counts every axe of the axe family as well as bludgeons: war axes, hatchets, battleaxes, raiding axes and Tinkers axes. Andy: "yes it should apply to axes". The class page reads "Bludgeons and axes".
+- Built; not played.
+
+## 0.15.58 (2026-12-02): RPG classes, patch 2 - sign depth, hunter lodges, glyph stones, graves (#2573)
+
+- **Strong forms** (W1): hold a sign's key instead of tapping it (told apart as it's let go, as the class key's tap and hold are). Shove: a ring of force all round you. Flame: a held stream of fire for up to 3 seconds; it is a held working, so a hard blow may break it. Ward: a living ward that heals you a little each time it soaks a blow. Glyph: a wide circle that slows every foe inside for 8 seconds. Charm: the creature you look at fights for you for 10 seconds (the way a broken will does); the cursed, bosses, workers and anyone's pet can't be turned, and a Wits save may turn it away. Each is its own Ranger tree perk after its sign, with a longer wait and more wind than the tap.
+- **Upgrades** (W2), pick-one Ranger tree perks that change the tap and the strong form alike: Shove chills (slow and a little frost) or stuns (a short hold a Grit save may shrug off); Flame softens armour (10% a stack, up to 3, for 6 seconds) or leaps to other burning foes within 4 blocks; Ward bursts outward when soaked through or throws back whoever strikes it; the Glyph holds twice as long; the Charm spreads to one more creature near the first.
+- Every strong form and upgrade is sign work: it needs Mage or Warlock as one of your classes, like the signs (Andy's ruling), and shows locked on the tree without it.
+- **Hunter lodges** (W8): Glassmere (signs: a sign cuts the other signs' waits in half), Redthorn (bleeding cuts: a blow on a foe under a bad effect bleeds it), Ironbarrow (heavy armour: harm taken makes the next harm within 3 seconds 15% less) and Greyfell (balance: for 8 seconds after a sign, blows carry 1.5 more magic harm). A hunter joins one by reading its manual (found in hunters' graves and lost lodges); it is for the life (a new life forgets it), only one, and only on the Hunter's road. Each lodge has a set in three grades: journeyman, adept and master. Glassmere's cloth and Redthorn's leathers are light: journeyman in the crafting grid (wool and lapis; leather and red dye), raised at a tailor (piece in hand, lapis, amethyst, rabbit hide or armadillo scutes in the other, and a fee in silver). Greyfell's mail (medium) and Ironbarrow's plate (heavy): journeyman forged on the Smithing Anvil from iron and steel, raised there by sneak-using it with steel or silver steel ingots in the off hand. Only one of the lodge can raise its armour past journeyman. The full master set worn by one of the lodge gives the lodge's gift.
+- **Medallions** (W9): one per lodge, found now and then in a lost lodge's chests, worn at the neck (the amulet slot, as the holy symbol is). With the master set on it strengthens the gift: waits cut to a quarter, 5-second bleeds, 25% less harm, 2.5 magic harm.
+- **Glyph stones** (W10): a new stone for Powers' gem sockets. Carve a cut gem at a jeweller's bench or the lapidary wheel with a sign's token in the off hand (feather, blaze powder, gold nugget, slime ball, glow berries). Two of one sign make a deep glyph stone in the grid. They set at a Smithing Anvil like gems, but only into a hunter's sword, lodge armour or the hunter's coat (adept lodge pieces have one socket, master two, the coat one, a forged piece its grade's). Each gives its sign a share: a wider shove, more flame crits, a stronger ward, a longer glyph, a longer charm (armour at half a sword's, at most 75% a sign).
+- **Hunters' graves and lost lodges** (W12): a grave mound with a marker beside a road, and a ruined lodge hall in the wild, rising near players as Hunter's Road's places do. Their chests hold a lodge's journeyman piece, a lodge manual, glyph stones, silver steel, now and then a hunter's coat, a named hunter's blade or (in a lost lodge) its medallion.
+- **Mutations** (W13): each mutation step the hunter's body has crossed adds 5% to sign strength.
+- Placeholder art for the lodge armour (icons and worn layers), manuals, medallions and glyph stones from tools/gen_hunter_lodges.py; the rpg-classes-models pass replaces it. Lang part rpg-classes-2, story hints 347-349.
+- Built; not played.
+
+## 0.15.59 (2026-12-02): RPG classes 4: the Monk's Way of Force, fighting knuckles and the light fighter's garb (#2574)
+
+- **Way of Force** (`WayOfForce`, `trees/MonkTree`): a third choice at the Monk's level 10 crossroads, beside Open Hand and Iron Body (Andy: the Forcemaster "should extend out of monk"). Taking it shuts the other two, as they shut each other.
+- **Force**: a gauge of its own beside ki. +8% for each fist blow that lands (a blow the hurt time turns away gives nothing), +15% for each hit of Rushing Fists or the Force Sphere; it ebbs 10% a second after 8 seconds out of a fight. While it is full, every fist blow adds a quarter of itself as indirect magic. Drawn as a thin pale-gold bar by the hotbar (`client/WayOfForceClient`), on the right unless a second class (Brute's rage, a Sorcerer's or blood mage's reserve) has that side, then on the left; it glints when full and its frame turns grey in Stone Fists.
+- **Skills on the Spell Engine skill bar** (`ForceSkills`, own spell source as the Brute's skills; shown only with bare fists or knuckles in hand, and never blocked by the engine's weapon or free-hand checks):
+  - **Stone Fists** (11): 10 s, fists +20% harder and a 20% chance per blow to stun (HeldFast, Grit save). Stunning Blow still works beside it. 30 s wait.
+  - **Rushing Fists** (12): dash 6 blocks along the look, punching every foe in the path once with a fist blow; walls stop it. 8 s wait.
+  - **Great Palm** (18): press to gather (up to 2 s), press again to strike the foe within 4 blocks for 50-100% of a fist blow by the gathering, x(1 + 2·force); spends all force and winds you (Powers' feathers, 3). At full force it breaks a boss's posture at once, as Perfect Form does. Fades if held 5 s more. 12 s wait.
+  - **Binding Light** (14): for 20% force, a mote of light (Fx, not an item) flies to the foe you look at (16 blocks) and sticks for 10 s, stacking to 3: each stack burns 0.5 a second and takes 10% off the foe's blows. 6 s wait.
+  - **Force Sphere** (22, after Great Palm): press to gather (up to 3 s), press again to loose a beam 24 blocks along the look through every foe, up to 3x a fist blow by the gathering (Kingdoms' Fx beam). Held half a second past full it overloads: the beam goes off by itself and burns you for a quarter of its harm. 20 s wait.
+- **Hundred Fists** (16, after Flurry of Blows): keep the class key held as a flurry ends and quick punches (40% of a fist blow) land on the foe in front about every 3 ticks, draining 4% force each, until force runs out or the key is let go.
+- **Fighting knuckles** (`Knuckles`): wooden, stone, iron, steel and netherite, swung with Better Combat's fist moves. Wood and stone at a crafting table (planks or stone and string); iron and steel only on the Smithing Anvil (Fighting Knuckles blueprint, 2 ingots); netherite from steel at a smithing table. A Monk counts them as bare hands (fist harm and speed, Stunning Blow, Flurry, Deflect, the Way of Force), but not for Catch an Arrow: the hand is shut on the bar. Jung's boxer gear still counts as before.
+- **The light fighter's garb** (`FightersGarb`): three sets of four, about leather's armour, sewn from string, leather and wool: fighter's wraps, the wanderer's robe (cowl, robe, trousers, sandals) and the sashed jacket (headband, jacket, trousers, shoes). Light armour, never heavy, so a Monk keeps their fist harm in them. New grid recipes checked against every recipe in the pack's jars: no clashes.
+- Knuckles and garb are in the Monk's class tag (JEI "monk"). Three new hints.
+- **The Brute's skills with an axe in hand**: the bar a form weapon is given (`SpellContainerSourceMixin`) now also comes for a Brute's skills alone, and takes them (`brute_*` in `#jaymoskingdoms:weapon_forms`); before, a Brute's skills never showed with a plain or raiding axe in hand.
+- Knuckle, garb, worn-layer and skill pictures are placeholders from `tools/gen_force_art.py`, until the models pass draws them.
+- Built; not played.
+
+## 0.15.60 (2026-12-02): The rest of the storm: robes, staves, jewels, relics and the storm column's upgrades (ported from Stormcaller) (#2575)
+
+- **Lightning robes** (hat, robe top, robe bottom, boots): sewn only by a tailor (Sew Armour), for silver and the copper
+  ingots woven into each piece (1, 3, 3, 2). **Netherite lightning robes** are a smithing upgrade of them.
+- **Fulgurite and Stormweave robes**: lightning or netherite lightning robes upgraded at the smithing table with the
+  **Stormbringer upgrade template** and a **Stormbringer's Lost Crystal** (Fulgurite) or **Forgotten Crystal**
+  (Stormweave). Two pieces: +10% lightning spell power (Fulgurite) or +5% shock chance (Stormweave). Four pieces:
+  Chain Lightning jumps once more and hits 10% harder, or the Thunderstorm lasts 2 seconds longer and reaches a block
+  farther. The crystals are found only: the Stormborn Tomb's upper chests now and then, its deepest room and the Storm
+  Titan always. The template can be copied with diamonds and a lightning rod.
+- **Stormbringer Staff**, one a world: the first to loot the Tomb's deepest room or the Storm Titan gets it. Lightning
+  Bolt, **Ball Lightning** (a slow ball that strikes foes near it, three at most) and **Skyfall** (a hit on a shocked foe
+  may call a bolt down onto it).
+- **Amber Lightning Staff**: Lightning Bolt and **Stored Charge** (lightning hits charge the amber; at five charges your
+  next Lightning Bolt jumps twice more and every hit of it shocks). Made from **amber gems** and an **aeternium ingot**:
+  **amber ore** lies in the End's end stone (raw amber, four to a gem); aeternium is a netherite ingot, two amber gems
+  and two popped chorus fruit.
+- **The lightning tome** now carries the storm spells you have learned on the skill bar, as a staff does.
+- **Rings and amulets** (Stormheart Signet and Amulet, Thunderstrike Band and Pendant) for the ring and amulet slots, and
+  **relics** for the charm slot (Static Lodestone, Storm Orb, Caged Ball Lightning): found only, in the Tomb's higher
+  chests, its deepest room and from the Titan, the relics by tier.
+- **Energize** books (Spell Power's lightning and healing enchantment) in the Tomb and from the Titan, for the robes.
+- **The storm column's upgrades** on the Mage's tree: an improvement for each spell, a crossroads for each (Long Arc or
+  Conductive Chain, Lingering Shock or Quick Discharge, Double Strike or Charged Ground, Static Rain or Rolling Thunder,
+  Twin Storms or Chain Conductor), Forked Spark or Galvanic Rush, Eye of the Storm or Storm Ward, the staff's Arc Jump or
+  Static Burst, and on the roll Static Trap or Charged Roll. Stormcaller's Thunderclap is named Lingering Shock here.
+- Not brought over: Static Shield and its upgrades, robe smelting, the Stormbringer's own hand renderer and the Lightning
+  Staff Specialisation node.
+- Stormcaller (RPG Series Plus) by Drehverschluss, MIT: `licenses/stormcaller/`. Amber, the amber gem and aeternium are
+  our own drawings (Better End's art isn't free to copy).
+- Built; not played.
+
+## 0.15.61 (2026-12-02): Loading hints for staggers and thrown weapons that stick (#2576)
+
+- Two loading hints (353, 354): staggered foes act by their nature; thrown blades stick and can be pulled out, thrown hammers leave them reeling.
+- Built; not played.
+
+## 0.15.62 (2026-12-02): Blasts throw real blocks that land where they come down (Incoming port) (#2577)
+
+- **Thrown blocks**: every vanilla explosion that breaks blocks (TNT and its chains, creepers, beds and anchors, dynamite, a power's blast) now throws some of what it breaks as real blocks instead. They fly out tumbling, trail their own dust, hurt whoever they fly into once each (2 to 10, by speed and drop), and land as blocks where there is room and footing, or as their item where there isn't. How fast each flies follows Incoming's crater ejecta law: the few nearest the middle are flung far (TNT's up to about a dozen blocks), most near the edge tip over and land close by; heavy stone flies a little slower than wood and soil.
+- What flies: whole solid blocks with open air or more of the blast beside them; never chests or anything holding things, TNT (still lit for the chain), glass (shatters), unbreakables, or anything inside a court wizard's ward or an Obsidian ward (those put the blast back). About 2.5 blocks per block of blast radius, at most 16 a blast (TNT 10, creeper 8, charged creeper 15). Blasts smaller than radius 2 (wind charges, ghast fireballs) and blasts under water throw nothing. A fiery blast (bed, anchor) throws burnable blocks alight, and so do 12% of the burnable ones from blasts of TNT size or bigger; one that lands alight sets fire on top of itself where fire may spread.
+- Lag caps for TNT chains: at most 48 thrown a server tick and 320 in the air at once; past either, blocks break the old way.
+- Cannon explosive shells' six thrown blocks now fly as these too (tumbling, hitting, same landing).
+- Classes: `ThrownBlock` (a FallingBlockEntity, so falling-block sounds, frightened animals, tornadoes and powers that grab falling blocks all treat it the same), `BlastThrow`, `mixin.BlastThrowMixin` (wraps each block's `onExplosionHit` in `ServerExplosion.interactWithBlocks`, so mending, wards, tree felling and collapse see the same blast), `FallingBlockStateAccessor`, `ServerExplosionFireAccessor`, client `ThrownBlockRenderer`. Loading hint 355.
+- Ported from ZentixUA's Incoming: Air Strikes & Nukes (GPL v3, licences/incoming); credited in LICENSE section 4.
+- Built; not played.
+
+## 0.15.63 (2026-12-02): The Lost Ender Empire and the great foes above and beyond (ported from Celestial Ascent) (#2578)
+
+- **The Ruined Capital** on the outer End islands' high ground: the ruins of a lost empire, with three dark **Imperial
+  Pylons** and a throne hall sealed by an **Imperial Barrier**. Come near a dark pylon and it calls a **Sentinel
+  Construct** out (one at a time, again three minutes later); no pylon can be lit while its sentinel stands. Light a pylon
+  holding 4 **Imperial Plating** (the sentinels drop it) with 16 purpur blocks in your pack. With all three lit, the
+  barrier falls.
+- **Sentinel Constructs** (`empire/SentinelConstruct`): a laser held on you (walls stop it) and a stomp; **Overclocked**:
+  cannons grow on its arms and it charges; **Overload**: it plants itself and sweeps a beam at ankle height once round
+  the room; only those on the ground as it passes are hit ("Jump the beam!").
+- **The Ender Dragon's heart**: when the dragon dies, every player near it gets a **Dragon Heart** of their own, dropped
+  at their feet for them alone, so two players both get the key to the throne.
+- **The Throne Colossus** (`empire/ThroneColossus`, Celestial Ascent's Ender Colossus renamed, as our paladin already has
+  a Colossus): offer a Dragon Heart at the **Empty Throne** with the three pylons lit and it wakes before it. Void slam
+  (obsidian and purpur spikes ring it), an ender beam swept across a quarter turn, a blink behind you and a blow;
+  **Rift Walker**: shulker bullets, and it calls sentinels to its side as it changes; **Gravity Collapse**: a gravity well
+  drags everyone round it in (pure movement), lifts those it drew close and slams them down ("Run against the pull!").
+  Drops its **Colossus Core** and imperial plating.
+- **The sanctums** float in the Aether's open sky, kept clear of its islands: the **Astral Seraph's** high over the
+  islands, the **Nebula Leviathan's** in the open sky under them, the **Sun Herald's** between. Built of starstone, with
+  **stardust ore** in their walls and star crystals. Offer 16 **stardust** at a sanctum's altar to wake its keeper (one at
+  a time, the altar rests ten minutes).
+- **Astral Seraph** (flies): star crystals falling where you are heading, a wing gust, a dive; **Radiant Wings**: a ring
+  of light running out over the ground; **Crystal Choir**: three star crystals rise round it and heal it for as long as
+  they stand ("Break the star crystals!").
+- **Nebula Leviathan** (flies, a star-serpent): a lunging bite that withers, a breath that darkens, its coils; **Starving
+  Deep**: starstone raining where you stand; **Devourer of Stars**: it holds still and draws everything near toward its
+  mouth, players, mobs and anything you dropped alike (pure movement, nothing hurt while it draws), then bites ("Get out
+  of its reach!").
+- **Sun Herald**, only on a world played at Dread or harder, and only for one who has slain the Seraph and the
+  Leviathan: a solar flare, a sunburst, a corona ring, all burning; **Eclipse**: darkness and pillars of sunfire;
+  **Supernova**: find cover or burn ("Find cover or burn!"). Cover is a roof over your head, checked the same way the
+  undead's shelter from the sun is, or a wall between you and it. It drops a **Dormant Star Core**: carry it under the
+  open night sky for a minute and it wakes as a **Star Core**.
+- **The Void Sovereign** (3,000 health), only on a world played at Legend: islands of **abyssal stone** hang over the
+  End's void; the stone cracks under your feet and crumbles away (it comes back a minute later), with **void essence
+  ore** inside. Once you have slain the Sun Herald, falling through the bottom of the Aether drops you onto the nearest
+  one. An **Abyssal Beacon** (void essence, stardust and a Star Core) lit there calls the Sovereign. Void cleave,
+  falling crying obsidian, a black hole, an abyssal rend; **The Deep Calls**: void wraiths and the island collapsing
+  under everyone near; **The Unmaking**: it blinks from one of you to the next while the whole island falls apart round
+  it, and darkness lies on everyone near ("Keep to solid ground!"). Drops the **Void Heart** and void essence.
+- Every boss has the staged bar, the stage banner, posture, an intro the first time, and grows to the world tier, as the
+  titans do. Slaying one lights its constellation in your night sky for good: Ender Dragon – Draco (+2 health), Throne
+  Colossus – Hercules (+1 armour toughness), Astral Seraph – Cygnus (+0.5 reach), Nebula Leviathan – Hydra (longer
+  breath underwater), Sun Herald – Leo (+2 health), Void Sovereign – Perseus (+1 attack damage).
+- The **Colossus Core** and the **Void Heart** bind into any spell tome (held in the other hand), as a titan's core does.
+- Five new story hints (366-370).
+- Not brought over: the source's coin cost for the pylons, its Imperial Forge, Ender merchant and the Imperial Seal; its
+  armour sets (Ender, Stellar, Void, Ascendant: not picked) and their stations, the Sky Altar (a dormant core wakes in
+  your pack instead), the Star Gate and its Fallen Stars and Abyss dimensions (the Aether and the End instead), and its
+  Aster coin drops. A One Dimension world's Aether opens on the Cloud Sea below, so there the fall to the Sovereign's
+  island is left out and the islands are reached through the End.
+- Celestial Ascent by lonitys, GNU GPL v3 as its CurseForge page says: `licenses/celestialascent/NOTICE`; the bosses'
+  generator scripts are in `kingdoms/art/<boss>/`.
+- Built; not played. None of the six bosses, the capital, the sanctums or the void islands has been seen in game, nor
+  where the worlds place them.
+
+## 0.15.64 (2026-12-02): Free trade cities: bank, market hall, order boards and the Titansmith (ported from Celestial Ascent) (#2578)
+
+- **Free cities** (`TradeCityStructure`, `TradeCities`): rare walled cities on open, level land, in five styles with
+  Celestial Ascent's own buildings: plains, desert, savanna, taiga and snowy plains. Each has the spire, a bank, a market
+  hall, a relic pavilion, a Titansmith's forge, an inn and a plaza with order boards. They keep clear of villages. Each
+  city deals only in the coin of its land: silver in the plains, dinars in the desert and savanna, hacksilver in the
+  taiga and snowy plains. Never Aster coins.
+- **People**: when you first come near, the city fills with our villagers: two bankers at the counter, a Relic Dealer
+  in the pavilion, a Titansmith at the anvil, an innkeeper (a cook), a Market Steward in the hall, townsfolk on the
+  plaza and guards at the gate. Their trades are priced in the city's coin.
+- **The bank** (`CityBank`): one account for you at every free city, in emeralds' worth, paid out in whichever city's
+  coin you stand in. Use the counter or ask a banker for Banking: put in all or half of your coin, take out 10, 50 or
+  all. It pays 2 in the hundred every 7 days on up to 500 emeralds' worth. Nobody at the counter, no banking. Your
+  account passes to your heir with the rest of your bank.
+- **Market stalls** (`ShopStalls`, `ShopStallEntity`): eight in each market hall. Rent one for 20 emeralds' worth of
+  the city's coin a week, lay out up to nine stacks (the first is what you sell, shown turning on the counter), set the
+  price and how many make a bundle. Anyone can buy while the rent is paid, and every sale goes into your bank account.
+  If the rent runs out the stall shuts; after 7 more days the steward clears it and sells what's left at half its worth
+  into your account. Pay on or give the stall up from its card.
+- **Order boards** (`CityOrders`): each board wants three deliveries a day, from Celestial Ascent's list of 22 goods.
+  Bring them and it pays in the city's coin on the spot, once per order per day.
+- **The Titansmith** (`Titansmiths`): at the titan anvil, beats a titan's core you carry into the weapon in your hand
+  (+3 attack damage, and storm: faster swings, frost: +2 armour, tide: quicker in water, magma: burn less long). One core
+  per weapon. Or forges a titan's sigil from six Titan Shards. His trades buy Titan Shards and sell iron and netherite
+  upgrade templates; the Relic Dealer buys titan cores and sells rare relics.
+- New blocks: Bank Counter, Market Stall, Order Board, Relic Pedestal, Celestial Crystal and Titan Anvil (only the
+  crystal can be broken; it glows).
+- Five new story hints (371-375).
+- Not brought over: the order board's deliveries don't show in the quest log (our quests need a settlement to give them,
+  and a free city isn't one). The relic pedestal and crystal stand still; Celestial Ascent's floating, turning look isn't
+  ported. No letters of credit or loans at the city bank. Celestial Ascent's Aster coins and its JEI pages aren't used.
+- Built; not played. The cities, their placement, their people, the bank, the stalls, the boards and the Titansmith
+  haven't been seen in game.
+
+## 0.15.65 (2026-12-02): Storm mages, storm wares, wild storm elementals and Titan armour (#2578)
+
+- **Storm mages** (`storm/StormMages`): in the kingdoms that believe in magic, about three in ten court wizards and folk
+  wizards have taken the storm school, and eight in ten of those of Stormborn blood. A wizard is a storm mage for life.
+  In a fight they cast the storm spells in place of the arcane bolt: Lightning Nova at a foe up close (stuns), a Storm
+  Elemental called down beside them for half a minute, Lightning Strike on a foe under open sky, Thunderstorm over a
+  crowd (a bolt every second for six seconds), Chain Lightning when foes stand together, and otherwise Lightning Bolt
+  (court wizards) or Spark (folk wizards). The spells' own numbers and waits, on a court wizard's spell power (a tenth
+  more for the Stormborn). Their lightning can shock, and never hurts the Stormborn.
+- **Storm wares** (`storm/StormWares`): sneak and use a court wizard and, next to the staff recipe and the Writ of
+  Rebirth (or the offer to unmake your skills), they sell a lightning wand (18 emeralds' worth), a lightning staff (40)
+  and eight lightning runes (2), in the coin of the land. The wand and staff need Spell Engine, the runes need Runes.
+- **Wild storm elementals** (`storm/WildStormElemental`): now and then a storm front's thunderstorm leaves a wild storm
+  elemental drifting with the wind under it, 16-32 blocks from a player standing out in the storm (never two within 96
+  blocks). It hunts players and whatever hits it, throws lightning bolts, and comes apart when the storm passes. The
+  mages' called elementals are the same creature, bound to their mage for half a minute. Needs Spell Engine.
+- **Titan armour** (`titans/TitanArmour`, ported from Celestial Ascent): sixteen pieces, a helmet, chestplate, leggings
+  and boots for each of storm, frost, tide and magma. Forged, never crafted: sneak and use a smithing anvil (iron or
+  stone) with a netherite piece in hand, a titan's core in the other hand and 4 Titan Shards in your pack; the core gives
+  the piece its element and the piece keeps its enchantments, name, wear, grade and gems. A Titan piece of another
+  element is forged over with a core and 2 shards, keeping its stage. Netherite's numbers and a little more (helmet 4,
+  chestplate 9, leggings 7, boots 4, toughness 4), repaired with Titan Shards, and it wears out like other armour.
+- **Each element's gifts**, from one piece (I) and from two or more (II): **Frost** – no freezing, then frost walking
+  over water; **Tide** – water breathing, then fast swimming; **Storm** – a tenth faster, then lightning strikes whoever
+  hits you (once a second at most); **Magma** – no fire, then walking on lava (a crust that melts back behind you).
+- **Resonance and stages**: each foe you kill gives every Titan piece you wear a third of its health as resonance; a boss
+  gives half its health to everyone at the fight. At 600 a piece wakes to its second stage, at 1,800 its third, each with
+  more armour and toughness (the third a little knockback resistance too) and new parts on the model: horns,
+  pauldrons, knee plates and spurs, then the crown, the core, gauntlets and crystals. The tooltip shows the element, its
+  gifts, the stage and a resonance bar.
+- Five new story hints (361-365).
+- Not brought over: the armour's idle animation (its crystals and horns moving), as Armor Model API draws armour models
+  without animations; the source's Titan Forge station (stages open by resonance alone, and the forging is at our
+  smithing anvil, so without Jaymo's Powers there is no anvil to forge it at); the armour on the body needs Armor Model
+  API (without it the pieces still work but don't show); the elements' gifts are for players, not for people wearing it.
+  The mages' storm spells are our own doing of the player spells (Spell Engine can't cast for the people).
+- Celestial Ascent by lonitys, GNU GPL v3 as Kingdoms treats it: `licenses/celestialascent/NOTICE`. The armour icons are
+  the source's four icons, tinted for each element (`kingdoms/tools/titan_armour_port.py`).
+- Built; not played. The storm mages' fights, the wares, the wild elementals and the Titan armour (its look at each
+  stage, its gifts and the forging) haven't been seen in game.
+
+## 0.15.66 (2026-12-02): Frost, Tide and Magma Titans (ported from Celestial Ascent) (#2578)
+
+- **Frost Titan** (`titans/FrostTitan`): slam, a line of ice spikes, frost breath; **Glacial Wrath** (second stage): a ring
+  of packed ice as it changes, and a blizzard; **Absolute Zero** (third stage): the ground ices over and whoever stands
+  still freezes ("Keep moving or freeze!"). Its cold takes body heat through Kitchen's body temperature when Kitchen is
+  there, and freezes like powder snow either way.
+- **Tide Titan** (`titans/TideTitan`): tidal wave, whirlpool, thrown tridents; **Rising Tide**: drowned rise to fight
+  for it, a water jet, three tridents at once; **Tsunami**: a wide wave rolls out across the arena and knocks down and
+  half drowns whoever is on the ground when it passes ("Jump over the wave!").
+- **Magma Titan** (`titans/MagmaTitan`): falling meteors, eruption, flame breath, a burning ring round it; **Molten Core**:
+  lava pools; **Cataclysm**: six fissures glow, then burst, then six more turned between them; rock they cross is
+  scarred to magma and heals back (the volcano's block budget) ("Stay off the glowing cracks!"). Faster in its last stage.
+- **Sigils**, never at a crafting grid: **Frost** – snow falling into an empty cauldron on a block of amethyst; **Magma** –
+  lava dripping from dripstone into an empty cauldron on a block of amethyst (the amethyst turns to calcite either way,
+  `mixin/TitanSigilCauldronMixin`); **Tide** – now and then a catch on the open ocean on a full moon's night.
+- **Shrines and altars**: each titan's own shrine and altar (the storm altar is now `titans/TitanAltarBlock`, one class
+  for all four). Frost shrines on frozen peaks, snowy slopes and ice spikes; tide shrines as sea stacks in the oceans
+  (not the deep ones); magma shrines in the Nether's nether wastes and basalt deltas, and on the ashlands.
+- **Drops**: each titan's core and 3-5 Titan Shards. A **core** used with the spell tome of its element in the other hand
+  (storm: lightning, frost: ice, tide: water, magma: fire) binds into it: the tome glints, names whose core it holds, and
+  its bolts hit 30% harder. One core per tome.
+- **Shrine maps** (`titans/ShrineMaps`): armorers, weaponsmiths and toolsmiths add maps to the storm and frost shrines from
+  journeyman and to the tide and magma shrines from expert (emeralds and a compass, priced in the local coin); the Keeper
+  sells any of the four in talk ("The titans.").
+- **Boss constellations** (`bosses/BossConstellations`): killing a staged boss lights its constellation in your night sky
+  for good, in its colour: Storm Titan – Aquila (+0.5 luck), Frost Titan – Corona Borealis (+2 health), Tide Titan –
+  Cetus (+0.5 luck), Magma Titan – Scorpius (+2 health). For the players who earned its loot and whoever struck the last
+  blow.
+- Fixed: discovered constellation lines in the night sky looked their stars up by the wrong number, so they joined the wrong stars or didn't show.
+- Five new story hints (356-360).
+- Built; not played. The three titans, their moves, the sigils, shrine placement, maps and the lit constellations haven't
+  been seen in game.
+
+## 0.15.67 (2026-12-02): RPG classes 6: the grave knight (#2581)
+
+- **The grave knight's road** (`GraveKnight`, `trees/GraveKnightTree`): one branch of thirteen nodes laid in two trees, as Andy's ruling 4 ticked both homes. The Paladin's copy sits below its spell upgrades (rows 20 to 24), the Warlock's below the Arcanum (rows 7 to 11). Each copy pays from its own class's points, and the two roads fork against each other, so a Paladin/Warlock takes the road once.
+- **A fallen Paladin** (K0): a Paladin whose oath is broken and never mended kneels at a **grave altar** (a new block; there was no Necropolis altar to reuse), at Paladin level 10. The road is given free there and kept through a respec; it can't be bought with points. From then on:
+  - the smite is readied with sneak and the class key as before, but lands as death harm (the game's withering, from the knight) a tick after the blow, with a short blight;
+  - a fallen Paladin with the aura spreads dread instead: monsters and anything after the knight within the aura's reach save worse by what the aura gave friends;
+  - Lay on Hands is gone, the oath can't be mended (prayer, a priest, or swearing another oath); a Writ of Rebirth takes the road with the class;
+  - the knight counts as a known practitioner of the forbidden arts (clerics and court wizards won't mend them, the Truth's devout cast them out), a god's shrine is cold to them as to a Warlock, takes no offering and swears them to no one, and a priest offers no atonement and no holy symbol.
+- **A Warlock** (K0b): one pacted to the Reaper who has taken the Pact of the Blade learns the road in their own tree (the tree says why not otherwise).
+- **The paths** (K1): blood, frost or plague, a crossroads of three below the road.
+- The road's own harm (the death smite, shards, cold, rot, the burst) comes from the knight but isn't a melee blow, so it never spends a readied smite or takes a blade's or backstab's bonus.
+- **Skills on the Spell Engine skill bar** (`GraveSkills`, own spell source; shown only with a sword or an axe in hand, never blocked by the engine's words or free-hand checks):
+  - **Sanguine Blow** (blood, 12): x1.5 blow; heals 10% of full health, or gives it as absorption for 20 s when whole. 8 s wait.
+  - **Bloodtide** (blood, 15): every foe within 8 blocks bleeds (Powers' cut), the bloodless spared; after it, your blows on the bleeding heal 10% of the harm. 20 s wait.
+  - **Bone Rend** (blood, 18): x1.2 rending blow, 3 bone guards (4 at most, 30 s), each -10% harm taken, one lost on each hit that gets through the hurt time. Pale motes circle the knight while they last. 12 s wait.
+  - **Grave Call** (12): every foe within 10 blocks must come at you for 6 s, their blows on you at 80%. 15 s wait.
+  - **Grave Grasp** (11): a dark beam to the foe you look at (16 blocks) drags it to you and slows it (great foes only slowed). Nothing thrown. 12 s wait.
+  - **Sick Steel** (plague, 12): each blow leaves a sickness for 10 s at random (weakness -30% blows by our own modifier, blight, or rot: 1 death harm every 2 s). **Plague Burst** pops every sickness you left within 8 blocks for 3 death harm each and spreads one of each foe's to the foes within 4 blocks of it. A forbidden art: corruption, and a crime where folk see. 15 s wait.
+  - **Rime** (frost, 12): **Rime Blow**, x1.3 blow that freezes the foe for 2 s; blows on a frozen foe throw ice shards (magic, 3 harm) at up to 3 foes within 5 blocks; **Winter's Breath**, a 6-block cone of cold (4 harm, chill, slow). 10 s and 12 s waits.
+  - **Grave Cold** (frost, 16): held (Concentration): every second each foe within 6 blocks takes 1.5 cold harm, 8% chance to freeze; pressed again it ends; 60 s at most. 30 s wait.
+  - **Ghoul's Night** (plague, 20): the foe you felled last (30 s, 16 blocks) or a Kitchen body where you look rises as your ghoul until dawn (even if its chunk was unloaded meanwhile). One at a time. Never a player, a boss or one of the cursed. Necromancy: corruption and a crime. 60 s wait.
+- **The carving stone** (K2, `GraveArms`): with a sword or an axe in hand and your path's Runes-mod stones in the other (healing stones for blood, frost stones for frost, soul stones for plague), 4 runes are fused into the blade: it keeps its name, wear and enchantments, gains a glint and a tooltip line, and becomes the path's focus (skills +25%). 2 runes turn a grave plate piece into its path's finish.
+- **Grave plate** (K11): helm, cuirass, greaves and sabatons, heavy armour about steel plate's, forged in steel only on the Smithing Anvil, then finished at the carving stone as Bloodsworn, Rimebound or Blighted plate. A full set in your path's finish: skills +15%.
+- Altar and carving stone at a crafting table; both grid recipes checked against every recipe in the pack's jars: no clashes. Everything is in the Paladin's and Warlock's class tags (JEI). Three new hints.
+- Plate, worn-layer, skill and block-top pictures are placeholders from `tools/gen_grave_knight_art.py`, until the models pass draws them.
+- Built; not played.
+
+## 0.15.68 (2026-12-02): Ranger ways of the bow - bounty hunter, frost tracker, war bowman (RPG classes 5) (#2582)
+
+- **A second Ranger crossroads at level 15**: bounty hunter, frost tracker or war bowman, open whichever path the Ranger took at 10. Their skills sit on the RPG skill bar while a bow or crossbow is in hand. Every arrow they loose is a real arrow from the quiver (Infinity does not make them free); a skill with nothing to shoot is refused.
+- **Bounty hunter**: Quick Draw (always on: the first 3 shots draw twice as fast, back after 15 s), Ricochet (the next arrow flies on to up to 3 more foes within 8 blocks), Crippling Shot (spring back about 4 blocks; the foe is slowed), Vanish (two decoys where you stood and 3 s out of sight; foes turn to the decoys, which burst in a blinding, choking puff when a foe reaches them).
+- **Frost tracker**: Chilling Shots (always on: each hit adds a stack of chill; at 4 the foe freezes and slows), Shatter (always on: your blows do +10% harm per stack, and a foe you chilled strikes 15% lighter), Volley (up to 5 arrows in a fan, one arrow each), Ice Burst (foes within 5 blocks slowed and chilled, friends quickened), Polar Bond (the Beast Master's bond takes a polar bear, won over with a raw cod or salmon; it follows you and fights your foes).
+- **War bowman**: Point Blank (always on: arrows up to half again as hard inside 4 blocks, with knockback), Double Nock (two arrows at once, spending two), Fire Arrow (bursts in flame where it lands and sets real fire, which spreads into a forest fire as any fire does), Pinning Shot (the foe is pinned for 3 s by the Ranger's leg pins), Line of Fire (a burning bolt that lights the ground along its flight), Powder Keg (a block of TNT from your pack set down as a keg; it bursts when a foe comes within 2 blocks, or on an arrow, a blow, fire or a blast, always as a keg that does not break the ground; logging out takes your kegs back up). Fire and kegs are only set where you may build.
+- **Crafted shot**: Gas Arrows (4 arrows and a poison vial, or a vial used with arrows in the other hand) leave a cloud of the vial's poison; Crystal Arrows (2 arrows, an amethyst shard, packed ice) stun and freeze; the Venom Flask (glass bottle, fermented spider eye and two of deathcap from Kitchen or poisonous potato) is thrown and leaves a poison cloud for 15 s. Anyone can make and use them.
+- **Three armour sets**, made at a crafting table: the bounty hunter's leathers and the frost tracker's furs (light armour), and the war bowman's brigandine (medium: between chainmail and iron, neither light nor heavy). Their icons and worn layers are placeholders from `tools/gen_archer_art.py`.
+- Hints 376 to 378.
+- Built; not played.
+
+## 0.15.69 (2026-12-02): Blast smoke: fireball, rising cloud, ground dust and thrown soil (Incoming port) (#2579)
+
+- **Every blast's smoke** (TNT, creepers, beds, dynamite, power blasts of radius 2 or more out of water, and cannon/mortar shells) now follows Incoming's cloud: a fireball that swells, burns and darkens to soot; a cloud that rises off the blast's heat (a TNT blast's climbs about 15 blocks in 5 seconds, 50 in 30, toward 140 over minutes), lit warm from below at first, spreading and drifting with the wind (harder the higher it is) until it thins out of sight, with a stem of dust drawn up behind it; a skirt of dust that rolls out along the ground in half a second (about 11 blocks for TNT) in the colour of what was struck, then hangs, drifts and settles; and on loose ground a curtain of soil thrown up in jets and falling back.
+- Sizes and timing come from Incoming's laws (fireball 1.7 W^(1/3), MTT thermal rise, Briggs spread, soot and crater dust, the ejecta law); a vanilla explosion counts 20 kg of TNT at radius 4 and by the cube of its radius otherwise (creeper about 8, charged creeper 68); a shell 20, a mortar shell 15. Black smoke from soot, browner where the ground's dust is more of it; stone and masonry make crushed-dust skirts, soil makes ejecta.
+- Drawn with Incoming's smoke frames (its JangaFX CC0 renders, six-way light maps lit once into plain frames by `tools/incoming_smoke_bake.py`) as ordinary particles: lumps tens of blocks across culled by their whole size, thinned when you're inside one.
+- Light for TNT chains: a blast next to a cloud younger than 20 s joins it (one thicker cloud), at most 24 blasts drawn at once, a cloud let go after 3 minutes; Decreased particles halves it, Minimal keeps only the cloud and fireball.
+- Shell and mortar hits no longer draw ImpactFx's own plume and fireball (the blast smoke does); their ground dust ring and chunks stay. Shells in water keep the old look.
+- Classes: `BlastSmoke` (payload, particle types, from `mixin.fifth.ExplosionRingMixin` and `sailing.ImpactFx`), client `blast.BlastCloud`, `blast.BlastSmokeClient`, `blast.BlastSmokeParticle`, `client.mixin.disasters.BigParticleCullMixin`. Loading hint 382. Licence notes in licenses/incoming.
+- Built; not played.
+
+## 0.15.70 (2026-12-02): RPG classes 7: the Sorcerer's water, earth and air arts, element staves and wands, and the Avatar (#2583)
+
+- **Eighteen element arts** (`ElementArts`, `WaterArts`, `EarthArts`, `AirArts`): a Sorcerer of water, earth or air grows into them with their Sorcerer level (born, not learned: no book or Knowledge gate). Each is on the Spell Engine skill bar (`jaymoskingdoms:sorc_<spell>`, in `#jaymoskingdoms:weapon_forms`), has a scroll a Mage learns and casts from a staff (anyone may read it once), and only a Sorcerer of the element casts it bare. Held ones go through Concentration: another held spell, or a hard enough blow, ends them, and so does leaving, dying, going to another world, or being held fast, netted, bound or downed.
+  - **Water**: Spring Burst (2; washes friends clean, heals them, throws foes, puts out real fire blocks within 6 and darkens lit campfires), Water Orbs (3; four orbs in a spread), Water Whip (5; soaks and drags), Bubble Spray (7, held 5 s; a cone that stings foes and heals friends), Bubble Ward (9; a bubble on a friend or you that takes one blow and lets them breathe under water, 30 s), Pressure Jet (11, held 4 s; a beam that shoves, soaks and douses), Rain Cloud (13, held 12 s; heals friends, stings foes, douses fires under it), Tidal Wave (16; rolls out up to 10 blocks, stopping at a wall, and back, knocks foes down each way and carries dropped things back with it, never off a ledge or into the void). Soaked is Powers' Soaked where Powers is there (wet creepers fizzle), always a short slow; endermen and blazes take more.
+  - **Earth**: Stone Skin (2, held 30 s; armour and knockback resistance for you and friends within 6), Shatter Stone (4; a flung stone bursts into bleeding shards), Impale (7; a spike under the foe pins it 3 s), Stone Ring (10, held 15 s; a ring of real packed-earth wall 2 high, radius 4: only through air and small plants, which come back; never where you may not build, never within 64 blocks of a realm's settlement; it drops nothing, can't be pushed, crumbles when the spell ends, when the world stops, or by itself within 2 s if no spell holds it, as after a crash; mined with a pickaxe), Earthquake (14, held 8 s; grows from 2 to 8 blocks wide, staggering, striking and slowing foes on it), Earth Golem (17, held; one at a time, a tinted iron golem of earth that fights for you, never a player, a villager or your own beasts and friends, and crumbles after 60 s, when it falls or when you let go; never saved with the world, drops nothing).
+  - **Air**: Updraft (2; a column of wind throws foes up and holds them a moment, and your next air-imbued blow lifts again, so the air combo keeps them up), Air Blades (5; three blades in a fan that cut and burst, stunning), Twister (9; runs out ahead pulling and lifting foes, then leaves a windfield 8 s: foes slowed, shots blown aside once, friends quicker), Cyclone (14, held 10 s; a small whirlwind of your own that follows your look, pulls, whirls and flings; it breaks nothing and is kept apart from the weather tornadoes).
+- **Sneak and a tap of J** for water, earth and air (where it only threw the sigil again): Spring Burst, Stone Skin or Updraft once open. Ward Sigil still takes the sneak-tap first; sneak and J held stays the element's working.
+- **Element staves and wands** (`ElementStaves`): 72, a staff and a wand for each of the nine Sorcerer elements in wood, iron, steel and netherite. Wooden ones at a crafting table (amethyst, the element's token, sticks); iron and steel only on the Smithing Anvil (Water Staff, Earth Wand... blueprints, 3 or 2 ingots); netherite from steel at a smithing table. Spell Engine magic weapons, so only with Spell Engine. Each holds one spell on the bar: water Tidal Wave / Water Orbs, earth Impale / Shatter Stone, air Twister / Air Blades, fire Ember Burst / Ember Bolt, ice Frost Burst / Frost Bolt, lightning Storm Burst / Storm Bolt, death Grave Burst / Grave Bolt, blood Blood Burst / Blood Bolt, restoration Dawn Circle / Dawnlight. In a Sorcerer's hand of the same element (a wild one: any) it is a focus: their arts hit 1.0 to 1.35x as hard and come back sooner by its make, and it takes the Imbue as a blade does. A Mage or other staff caster casts its spell as a staff spell; nobody else can.
+- **Avatar** (Sorcerer tree, level 20, 3 points): a spell of yours that lands has a 15% chance to wake your element's echo there: a fountain (water), falling stones (earth), a lifting wind (air), a pillar of flame (fire), a bloom of frost (ice), a bolt from the sky (lightning), a healing pool (restoration), a draining shade (death), an opened wound (blood); wild picks one. At most one echo every 2 s, and an echo never wakes another.
+- A Druid may also take Spring Burst, Rain Cloud, Stone Skin and Updraft. Court wizards and shamans now and then carry one of the eighteen scrolls. Scrolls and staves are in the Mage's and Sorcerer's class tags (Druid: its four).
+- Three new hints.
+- Scroll, staff, wand and skill pictures, the stone ring's face (packed mud) and the golem's look (a tinted iron golem) are placeholders from `tools/gen_element_arts.py`, until the models pass draws them. The fire, ice, lightning, death, blood and restoration staves hold burst and bolt spells until those elements get arts of their own.
+- Built; not played.
+
+## 0.15.71 (2026-12-02): RPG classes 8: the Sorcerer's fire, ice, lightning, restoration, death, blood and wild arts, their spirits, and the element robes (#2584)
+
+- **Twenty-eight element arts** (`SevenArts`, `ArtShapes`, `FireArts`, `IceArts`, `LightningArts`, `RestorationArts`, `DeathArts`, `BloodArts`, `WildArts`): each of the seven other Sorcerer elements gets four (a wave, a held beam or cone, a held field and a held summon), cast exactly as water's, earth's and air's are: on the skill bar (`jaymoskingdoms:sorc_<spell>`, in `#jaymoskingdoms:weapon_forms`) for a Sorcerer of the element as they grow (wave at Sorcerer level 3, beam or cone at 6, field at 10, lightning's at 11, summon at 15), a scroll a Mage learns and casts from a staff (anyone may read it once), only a Sorcerer of the element casts it bare. Held ones go through Concentration, as water's, earth's and air's do: another held spell or a hard enough blow ends them, and so does leaving, dying, going to another world, or being held fast, netted, bound or downed. Waits: wave 12 s, beam 14 s, field 30 s, summon 75 s; mana 20 / 22 / 30 / 45. A spell of theirs that lands can wake the Avatar's echo, the spirits' blows too.
+
+  | Element | Art | What it does | Held | Numbers (at strength 1) |
+  |---|---|---|---|---|
+  | Fire | Fire Wave | a wall of flame rolls out: strikes, sets alight, throws back, lights a few real fires on its way | no | 10 blocks, 5 harm, 4 s alight, at most 4 fires |
+  | Fire | Flame Breath | a cone of flame from the hand | 4 s | 6 blocks, 1.5 harm and 3 s alight every 1/4 s, 35% a second to light where it plays |
+  | Fire | Ember Field | smouldering ground where you look; a few fires catch at its edge | 10 s | radius 3.5, 1.5 harm and alight every 1/2 s, at most 3 fires |
+  | Fire | Fire Spirit | a spirit of flame throws embers | 45 s | an ember a second, 4 harm, 3 s alight |
+  | Ice | Frost Wave | a wave of frost: strikes, freezes through, slows; still water it crosses skins over | no | 10 blocks, 4 harm, 8 s of frost, Slowness II 3 s |
+  | Ice | Rime Breath | a cone of frost; each breath lays more cold | 4 s | 7 blocks, 1 harm and frost every 1/4 s, slower once frozen through |
+  | Ice | Ice Field | frosted ground; foes freeze and slow; still water under it skins over (melts back as frost-walking ice does) | 10 s | radius 4, 0.75 harm and frost every 1/2 s |
+  | Ice | Frost Wraith | a wraith of ice throws frost shards | 45 s | a shard every 1.25 s, 3.5 harm, 6 s of frost |
+  | Lightning | Thunder Roll | thunder rolls out: strikes, may shock, throws back, stuns a moment | no | 9 blocks, 4 harm, 25% shock, 1/2 s stun |
+  | Lightning | Arc Beam | a beam on the first foe that leaps to two more | 4 s | 14 blocks, 2.5 harm twice a second (leaps 60%), 10% shock |
+  | Lightning | Chain Storm | a small storm where you look; a bolt a second on a foe under it, leaping on to another; sets nothing alight | 10 s | radius 5, 5 harm, 20% shock |
+  | Lightning | Storm Hawk | a hawk of lightning stoops on foes | 45 s | a stoop every 1.5 s, 5 harm (and 60% on one more), 25% shock |
+  | Restoration | Dawn Wave | a wave of light: heals friends it passes, sears and throws back the undead (a living foe it only stings) | no | 10 blocks, 4 heal, 6 harm to the undead |
+  | Restoration | Dawn Ray | a ray that mends the friend it plays on, or sears the foe | 5 s | 14 blocks, 1.5 heal or 3 harm to the undead twice a second |
+  | Restoration | Mending Rain | golden rain: heals friends, washes one ill off them every 3 s, sears the undead, puts out fires | 12 s | radius 4.5, 1.5 heal a second |
+  | Restoration | Dawn Wisp | a wisp mends the most hurt friend near, or sears an undead foe | 45 s | every 2 s, 3 heal (or 6 harm to the undead) |
+  | Death | Dread Wave | grave-cold rolls out: withers, weakens, slows | no | 10 blocks, 4 harm, Wither and Weakness 3 s |
+  | Death | Soul Siphon | a thread of death drains the first foe into you | 5 s | 12 blocks, 2 harm twice a second, half back to you |
+  | Death | Grave Field | grave-mist: foes wither and slow, a little comes to you | 10 s | radius 4, 1.5 harm a second, 0.5 back a foe (at most 2) |
+  | Death | Grave Shade | a shade drains foes and feeds you | 45 s | every second, 3 harm, half back |
+  | Blood | Blood Tide | a red tide: strikes, opens wounds, some runs back to you | no | 10 blocks, 4 harm, 4 s bleeding, 1 back a foe (at most 4); costs 4 health |
+  | Blood | Blood Draw | a red thread opens the first foe and draws its blood | 4 s | 10 blocks, 2 harm twice a second, 3 s bleeding on the first touch, 40% back; costs 3 health |
+  | Blood | Blood Mire | a pool of blood: foes mired, struck, opened every 2 s, you drink | 10 s | radius 3.5, 1 harm a second, Slowness II, 0.5 back a foe (at most 2); costs 5 health |
+  | Blood | Blood Fiend | a fiend rakes foes close up and feeds you | 45 s | a rake a second, 4 harm, 3 s bleeding, 1 back; costs 8 health |
+  | Wild | Wild Wave | a wave of every colour: each foe struck by an element of its own at a whim | no | 10 blocks, 4 harm |
+  | Wild | Wild Surge | a cone that changes element every pulse | 4 s | 6 blocks, 1.2 harm every 0.3 s |
+  | Wild | Wild Bloom | wild growth: grass flowers (bone meal, where you may build), friends get a boon and foes a bane at a whim | 12 s | radius 4.5, every 1.5 s, 3 s each; up to 4 grass blocks flower |
+  | Wild | Wild Sprite | a sprite of shifting colour throws a mote of a different element each time | 45 s | a mote a second, 3 harm |
+
+  - **Fire** sets real fire only where the caster may build, where the game lets fire spread, and never within 64 blocks of a realm's settlement; the forest fires take it from there. **Ice** skins only still water (never round someone standing in it) and only where the caster may build; the skin is frost-walking ice and melts back as that does (the chunk keeps its melting through a stop or a crash; in the dark, as frost-walking ice, it waits for light).
+  - **Death and blood stay forbidden arts**: each cast lays corruption and is a crime where a realm's people see; a forbidden staff spell or scroll may be stayed by the spirit as the old ones are. **Blood is paid in blood** (the Hemomancer's pool first, then the body), from a staff too. What has no blood (the undead, golems) takes the blow but never bleeds.
+  - **Summons** (`ArtSpirit`): one per caster at a time (calling another sends the last away), 45 s, held (another held spell or a hard blow on the caster ends it), never saved with the world, drops nothing. It picks its foes only among the caster's foes that aren't players, villagers, or the caster's own beasts and thralls (nor do its blows land on those), its caster's own blows pass through it, and it is their friend to their healing. It flies like a spirit at the caster's shoulder or at its distance from its foe (the fiend close up).
+- **Sneak and a tap of J** for fire, ice and lightning (where it only threw the sigil again): Fire Wave, Frost Wave, Thunder Roll once open (lightning's Bolt Step still takes it when no one is in sight). Restoration's, death's, blood's and the wild bloodline's tap keep their own keys.
+- **Element staves and wands**: the six that held the interim burst and bolt now hold two of their element's arts: fire Fire Wave / Flame Breath, ice Frost Wave / Rime Breath, lightning Thunder Roll / Arc Beam, restoration Mending Rain / Dawn Ray, death Dread Wave / Soul Siphon, blood Blood Tide / Blood Draw (staff / wand). The twelve burst and bolt spells are gone. A wild Sorcerer's staff (any element's) is a focus for the wild arts too.
+- **Element robes** (`SorcererRobes`): a light set of four (hood, robe, trousers, shoes) for each of the nine elements with a staff: Tideweave, Loamweave, Windweave, Emberweave, Rimeweave, Thunderweave, Dawnweave, Graveweave and Bloodweave. Light armour, about leather's (1/3/2/1), mended with string or wool. Sewn at a crafting table from wool and the element's token (the same token as its wooden staff); never iron. A Sorcerer in a full set of their own element casts that element's arts 10% harder and they come back 10% sooner (a wild Sorcerer: any one element's full set, for the wild arts). They sit beside the storm's lightning robes (a Mage's, from the tailor) without sharing a name.
+- A Cleric may also learn Mending Rain and Dawn Ray, a Druid Wild Bloom. Court wizards and shamans now and then carry one of the new scrolls, never a forbidden one. The scrolls are in the Mage's and Sorcerer's class tags (Cleric's and Druid's: theirs), the robes in the Sorcerer's.
+- Three new hints.
+- Scroll, skill and robe pictures, the robes' worn layers and the spirits' look (the vex's body tinted the element's colour) are placeholders from `tools/gen_seven_arts.py` until the models pass draws them.
+- Built; not played.

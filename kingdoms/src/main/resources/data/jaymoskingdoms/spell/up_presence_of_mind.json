@@ -1,0 +1,48 @@
+{
+  "school": "spell_power:arcane",
+  "range": 0.0,
+  "tier": 1,
+  "type": "PASSIVE",
+  "passive": {
+    "triggers": [
+      {
+        "type": "SPELL_CAST",
+        "chance": 0.5,
+        "spell": {
+          "id": "wizards:arcane_blink"
+        }
+      },
+      {
+        "type": "SPELL_CAST",
+        "chance": 0.5,
+        "spell": {
+          "id": "wizards:arcane_evocation"
+        }
+      }
+    ]
+  },
+  "target": {
+    "type": "FROM_TRIGGER"
+  },
+  "deliver": {
+    "type": "STASH_EFFECT",
+    "stash_effect": {
+      "id": "jaymoskingdoms:presence_of_mind",
+      "duration": 5.0,
+      "triggers": [
+        {
+          "type": "SPELL_CAST",
+          "spell": {
+            "id": "#wizards:arcane"
+          }
+        }
+      ]
+    }
+  },
+  "cost": {
+    "durability": 0,
+    "cooldown": {
+      "duration": 15.0
+    }
+  }
+}

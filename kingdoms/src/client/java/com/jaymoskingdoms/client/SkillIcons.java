@@ -224,5 +224,10 @@ final class SkillIcons {
 		put(Skills.Perk.LIFT_WEAPON, Items.WOODEN_SWORD);
 		put(Skills.Perk.DRY_REMARK, Items.WRITABLE_BOOK);
 		put(Skills.Perk.DISARM_RUSH, Items.CHAINMAIL_CHESTPLATE);
+		// the weapon skills' upgrades: their pictures are named with them
+		for (com.jaymoskingdoms.WeaponUpgradePerks.Row row : com.jaymoskingdoms.WeaponUpgradePerks.ROWS) {
+			net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(net.minecraft.resources.Identifier.parse(row.icon()))
+				.ifPresent(item -> put(row.perk(), item));
+		}
 	}
 }

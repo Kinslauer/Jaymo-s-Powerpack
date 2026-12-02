@@ -101,6 +101,8 @@ public final class SmokeField {
 	static final float RAIN_DECAY = 0.035F;
 	static final float SEALED_FADE = 0.0003F;
 	static final float SEALED_DECAY = 0.0003F;
+	/** A Smoke user's smoke (anything with an owner) fades this many times slower than a fire's (Andy: "the smoke should linger for double the time it does now"). */
+	static final float LINGER = 2.0F;
 	/**
 	 * Ventilation: indoor smoke within this many blocks (through open blocks) of the open sky, a vent or an open block
 	 * under the sky counts as ventilated, and each step this share of it is drawn toward each neighbour nearer the way out.
@@ -141,6 +143,10 @@ public final class SmokeField {
 	/** A Wind user scatters smoke within this many blocks when flying faster than {@link #SCATTER_SPEED} blocks a tick. */
 	static final double SCATTER_RADIUS = 2.5;
 	static final double SCATTER_SPEED = 0.6;
+	/** Movers drag smoke: how often (ticks), how fast they must go (blocks a tick), how thick it must be, how far round and how much. */
+	static final int DRAG_EVERY = 4;
+	static final double DRAG_SPEED = 0.12, DRAG_RADIUS = 1.0;
+	static final float DRAG_LEAST = 0.1F, DRAG_SHARE = 0.15F;
 	/** (0.14.0) Freezing fog: how long a cell stays frozen once the cold touches it (20 s), and the share it loses a step. */
 	static final int FROZEN_TICKS = 400;
 	static final float FROZEN_FADE = 0.0008F;
@@ -402,6 +408,11 @@ public final class SmokeField {
 
 	/** Blows the smoke within {@code radius} of {@code at} away along {@code push} (blocks; its length is how far). */
 	public static void blow(ServerLevel level, Vec3 at, double radius, Vec3 push) {
+		blow(level, at, radius, push, 0.7F);
+	}
+
+	/** Like {@link #blow(ServerLevel, Vec3, double, Vec3)}, moving only {@code share} of each block's smoke. */
+	static void blow(ServerLevel level, Vec3 at, double radius, Vec3 push, float share) {
 		Field field = FIELDS.get(level.dimension());
 		if (field == null || field.density.isEmpty()) {
 			return;
@@ -421,7 +432,7 @@ public final class SmokeField {
 			}
 		}
 		for (long[] move : moves) {
-			float d = field.density.get(move[0]) * 0.7F;
+			float d = field.density.get(move[0]) * share;
 			if (d <= 0.0F) {
 				continue;
 			}
@@ -602,7 +613,7 @@ public final class SmokeField {
 			boolean banked = owner != 0 && !BANKED.isEmpty() && BANKED.containsKey(owner);
 			// smog clings: slower to fade, and the rain only thins it
 			boolean smog = smog(owner);
-			float scaleHere = (banked ? decayScale / BANK_SLOWER : decayScale) / (smog ? SMOG_SLOWER : 1.0F);
+			float scaleHere = (banked ? decayScale / BANK_SLOWER : decayScale) / (smog ? SMOG_SLOWER : 1.0F) / (owner != 0 ? LINGER : 1.0F);
 			// a cloudshaper's cloud isn't washed out by the rain at all
 			boolean cloud = !smog && owner != 0 && !CLOUD.isEmpty() && CLOUD.containsKey(owner);
 			float rain = cloud ? 0.0F : RAIN_DECAY * (smog ? SMOG_RAIN : 1.0F);
@@ -812,6 +823,9 @@ public final class SmokeField {
 
 	/** Wind users flying fast through smoke scatter it ahead of them. */
 	private static void scatter(ServerLevel level) {
+		if (level.getGameTime() % DRAG_EVERY == 0) {
+			drag(level);
+		}
 		var wind = Powers.byName("wind");
 		if (wind == null) {
 			return;
@@ -825,6 +839,32 @@ public final class SmokeField {
 				continue;
 			}
 			blow(level, player.getBoundingBox().getCenter(), SCATTER_RADIUS, moved.normalize().scale(2.5));
+		}
+	}
+
+	/**
+	 * Movers drag smoke (Andy's pick, 2026-12-02): anything alive moving through smoke faster than {@link #DRAG_SPEED}
+	 * carries {@link #DRAG_SHARE} of the smoke round it along with it, so a runner leaves a trail and a cloud thins where a
+	 * crowd keeps moving through it. Wind users scatter it much harder ({@link #scatter}).
+	 */
+	private static void drag(ServerLevel level) {
+		Field field = FIELDS.get(level.dimension());
+		if (field == null || field.density.isEmpty()) {
+			return;
+		}
+		for (Entity entity : level.getAllEntities()) {
+			if (!(entity instanceof LivingEntity) || !entity.isAlive() || entity.isSpectator()) {
+				continue;
+			}
+			Vec3 middle = entity.getBoundingBox().getCenter();
+			if (field.density.get(BlockPos.containing(middle).asLong()) < DRAG_LEAST) {
+				continue;
+			}
+			Vec3 moved = entity.position().subtract(entity.xo, entity.yo, entity.zo);
+			if (moved.lengthSqr() < DRAG_SPEED * DRAG_SPEED) {
+				continue;
+			}
+			blow(level, middle, DRAG_RADIUS, moved.normalize(), DRAG_SHARE);
 		}
 	}
 

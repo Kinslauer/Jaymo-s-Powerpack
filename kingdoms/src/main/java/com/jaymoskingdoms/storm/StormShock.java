@@ -75,6 +75,14 @@ public final class StormShock {
 	public static final double IMBUE_SHOCK = 0.1, BOLT_SHOCK = 0.2, CHAIN_SHOCK = 0.1, RING_SHOCK = 0.25;
 
 	public static @Nullable Holder<MobEffect> SHOCKED, SHOCK_SLOW;
+	/** The Mage's Charged Roll (with Spell Engine, {@code StormEffects}): the next roll is sure, and used up by the shock. */
+	static @Nullable Holder<MobEffect> CHARGED_ROLL;
+	/** Rolling Thunder's twice-as-hard hits: the cloud's impact marks the hit, its harm comes just after ({@link #dealt}). */
+	private static final List<Hit> DOUBLED = new ArrayList<>();
+	/** This tick's hits that shocked: a second roll (Conductive Chain's) skips them. */
+	private static final List<Hit> SHOCKED_NOW = new ArrayList<>();
+	/** How much harder Rolling Thunder's marked hits are. */
+	static final float ROLLING_THUNDER = 2.0F;
 
 	/** What a shock did. */
 	public enum Result {
@@ -111,6 +119,8 @@ public final class StormShock {
 			SLOW_READY.clear();
 			CRACKLING.clear();
 			FORK_READY.clear();
+			DOUBLED.clear();
+			SHOCKED_NOW.clear();
 		});
 	}
 
@@ -131,6 +141,8 @@ public final class StormShock {
 	}
 
 	private static void tick(MinecraftServer server) {
+		DOUBLED.clear();
+		SHOCKED_NOW.clear();
 		if (!PENDING.isEmpty() || !CLAIMED.isEmpty()) {
 			List<Hit> hits = new ArrayList<>(PENDING);
 			PENDING.clear();
@@ -183,11 +195,36 @@ public final class StormShock {
 	}
 
 	private static Result roll(LivingEntity target, LivingEntity source, double baseChance, int stunTicks, boolean alwaysStun) {
-		double chance = Math.min(1.0, Math.max(0.0, baseChance) + StormAttributes.shockChance(source));
+		boolean charged = CHARGED_ROLL != null && source.hasEffect(CHARGED_ROLL);
+		double chance = charged ? 1.0 : Math.min(1.0, Math.max(0.0, baseChance) + StormAttributes.shockChance(source));
 		if (chance <= 0.0 || chance < 1.0 && target.getRandom().nextDouble() >= chance) {
 			return Result.NONE;
 		}
-		return shock(target, source, stunTicks, alwaysStun);
+		Result result = shock(target, source, stunTicks, alwaysStun);
+		if (result != Result.NONE) {
+			SHOCKED_NOW.add(new Hit(target, source));
+			if (charged) {
+				source.removeEffect(CHARGED_ROLL);
+			}
+		}
+		return result;
+	}
+
+	/**
+	 * Conductive Chain's second roll on a hit that a shock impact already rolled for: {@code baseChance} plus the caster's
+	 * chance again, unless the first roll shocked (a hit shocks at most once). Stormcaller's ShockHandler.onShockReroll.
+	 */
+	static Result reroll(LivingEntity target, LivingEntity caster, double baseChance, int stunTicks) {
+		LivingEntity source = shockSource(caster);
+		if (source == null || source == target || SHOCKED_NOW.contains(new Hit(target, source)) || !target.isAlive()) {
+			return Result.NONE;
+		}
+		return roll(target, source, baseChance, stunTicks, false);
+	}
+
+	/** Rolling Thunder: the lightning {@code attacker} deals {@code target} this tick is doubled, once. */
+	static void doubleNext(LivingEntity target, LivingEntity attacker) {
+		DOUBLED.add(new Hit(target, attacker));
 	}
 
 	// ---------------------------------------------------------------- the shock
@@ -263,6 +300,10 @@ public final class StormShock {
 	public static float dealt(LivingEntity self, DamageSource source, float amount) {
 		if (amount <= 0.0F || !(source.is(SPELL_LIGHTNING) || source.is(DamageTypeTags.IS_LIGHTNING))) {
 			return amount;
+		}
+		if (!DOUBLED.isEmpty() && source.is(SPELL_LIGHTNING) && source.getEntity() instanceof LivingEntity attacker
+			&& DOUBLED.remove(new Hit(self, attacker))) {
+			amount *= ROLLING_THUNDER;
 		}
 		return amount * bonus(self);
 	}

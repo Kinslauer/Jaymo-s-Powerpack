@@ -5,6 +5,7 @@
 	"mixins": [
 		"ButterfingersCraftMixin",
 		"AbilityPowerEffectMixin",
+		"StaggerFlightAiMixin",
 		"CrossbowBoltsMixin",
 		"BonfirePlaceMixin",
 		"FurnaceSyncMixin",

@@ -5,6 +5,57 @@
     "jaymoskingdoms:qiviut_pants",
     "jaymoskingdoms:red_iron_leggings",
     "jaymoskingdoms:northman_fur_breeches",
-    "jaymoskingdoms:northman_bone_leggings"
+    "jaymoskingdoms:northman_bone_leggings",
+    {
+      "id": "jaymoskingdoms:lightning_robe_legs",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:netherite_lightning_robe_legs",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:fulgurite_robe_legs",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:stormweave_robe_legs",
+      "required": false
+    },
+    "jaymoskingdoms:glassmere_journeyman_breeches",
+    "jaymoskingdoms:glassmere_adept_breeches",
+    "jaymoskingdoms:glassmere_master_breeches",
+    "jaymoskingdoms:redthorn_journeyman_leggings",
+    "jaymoskingdoms:redthorn_adept_leggings",
+    "jaymoskingdoms:redthorn_master_leggings",
+    "jaymoskingdoms:ironbarrow_journeyman_greaves",
+    "jaymoskingdoms:ironbarrow_adept_greaves",
+    "jaymoskingdoms:ironbarrow_master_greaves",
+    "jaymoskingdoms:greyfell_journeyman_chausses",
+    "jaymoskingdoms:greyfell_adept_chausses",
+    "jaymoskingdoms:greyfell_master_chausses",
+    "jaymoskingdoms:shin_wraps",
+    "jaymoskingdoms:wanderers_trousers",
+    "jaymoskingdoms:sashed_trousers",
+    "jaymoskingdoms:storm_titan_leggings",
+    "jaymoskingdoms:frost_titan_leggings",
+    "jaymoskingdoms:tide_titan_leggings",
+    "jaymoskingdoms:magma_titan_leggings",
+    "jaymoskingdoms:grave_greaves",
+    "jaymoskingdoms:grave_blood_greaves",
+    "jaymoskingdoms:grave_frost_greaves",
+    "jaymoskingdoms:grave_plague_greaves",
+    "jaymoskingdoms:bounty_breeches",
+    "jaymoskingdoms:frost_leggings",
+    "jaymoskingdoms:bowman_chausses",
+    "jaymoskingdoms:water_weave_trousers",
+    "jaymoskingdoms:fire_weave_trousers",
+    "jaymoskingdoms:earth_weave_trousers",
+    "jaymoskingdoms:air_weave_trousers",
+    "jaymoskingdoms:lightning_weave_trousers",
+    "jaymoskingdoms:ice_weave_trousers",
+    "jaymoskingdoms:restoration_weave_trousers",
+    "jaymoskingdoms:death_weave_trousers",
+    "jaymoskingdoms:blood_weave_trousers"
   ]
 }

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "N": "minecraft:iron_nugget",
+    "I": "minecraft:iron_ingot"
+  },
+  "pattern": [
+    "NIN",
+    "I I"
+  ],
+  "result": {
+    "id": "jaymoskingdoms:bowman_sallet"
+  }
+}

@@ -31,6 +31,8 @@ import org.jspecify.annotations.Nullable;
 public final class ImpactFx {
 	/** How far (blocks) a hit is sent: a shell's plume is seen from well off. */
 	public static final double REACH = 96.0;
+	/** Kilograms of TNT an explosive shell's and a mortar shell's blast stand for ({@link com.jaymoskingdoms.BlastSmoke}). */
+	static final float SHELL_KG = 20.0F, MORTAR_KG = 15.0F;
 
 	/** What kind of hit it is, which sets how it looks and how hard it shakes. */
 	public enum Look {
@@ -159,6 +161,10 @@ public final class ImpactFx {
 			if (player.distanceToSqr(at) <= REACH * REACH && ServerPlayNetworking.canSend(player, Hit.TYPE)) {
 				ServerPlayNetworking.send(player, hit);
 			}
+		}
+		if ((flags & WATER) == 0 && (look == Look.SHELL || look == Look.MORTAR)) {
+			// a shell's fireball, cloud and dust are the blast smoke's (Incoming's laws), as a TNT blast's are
+			com.jaymoskingdoms.BlastSmoke.send(level, at, look == Look.SHELL ? SHELL_KG : MORTAR_KG, ground, 0);
 		}
 		PowersCompat.shakeAround(level, at, look.shakeRange, look.shakeStrength);
 		// the animals about bolt at the bang

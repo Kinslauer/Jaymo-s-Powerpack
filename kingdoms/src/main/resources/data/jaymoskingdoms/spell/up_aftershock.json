@@ -1,0 +1,24 @@
+{
+  "school": "spell_power:physical_melee",
+  "range": 0.0,
+  "tier": 1,
+  "type": "MODIFIER",
+  "modifiers": [
+    {
+      "spell_pattern": "rpg_series:ground_slam",
+      "mutate_impacts": "APPEND",
+      "impacts": [
+        {
+          "action": {
+            "type": "STATUS_EFFECT",
+            "status_effect": {
+              "effect_id": "spell_engine:stun",
+              "duration": 2.0
+            }
+          },
+          "chance": 0.5
+        }
+      ]
+    }
+  ]
+}

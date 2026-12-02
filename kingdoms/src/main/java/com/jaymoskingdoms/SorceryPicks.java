@@ -238,7 +238,7 @@ public final class SorceryPicks {
 		long until = level.getGameTime() + Math.round(BULWARK_TICKS * power);
 		DOMES.put(caster.getUUID(), new Dome(level, caster.getUUID(), until));
 		Vec3 at = caster.position();
-		Fx.sigil(level, at.add(0.0, 0.05, 0.0), (float) BULWARK_RADIUS, EARTH_COLOUR, 40);
+		Fx.spectacle("D5", level, at.add(0.0, 0.05, 0.0), "andrewfm01/magic_circle", 1.6F, EARTH_COLOUR, 40, Fx.SIGIL, Vec3.ZERO, (float)BULWARK_RADIUS); // D5
 		Fx.ring(level, at, (float) BULWARK_RADIUS, EARTH_COLOUR);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.ANVIL_PLACE, SoundSource.PLAYERS, 0.8F, 0.7F);
 		return true;
@@ -349,7 +349,7 @@ public final class SorceryPicks {
 			return false;
 		}
 		GALES.put(caster.getUUID(), new Gale(level, caster.getUUID(), target.getUUID(), HOPS, level.getGameTime() + 4L));
-		Fx.blast(level, target.position().add(0.0, 0.6, 0.0), 1.0F, AIR_COLOUR);
+		Fx.spectacle("D1", level, target.position().add(0.0, 0.6, 0.0), "nextsoft01/magictornade", 0.35F, AIR_COLOUR, 20, Fx.BLAST, Vec3.ZERO, 1.0F); // D1
 		level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), SoundSource.PLAYERS, 1.0F, 1.2F);
 		return true;
 	}

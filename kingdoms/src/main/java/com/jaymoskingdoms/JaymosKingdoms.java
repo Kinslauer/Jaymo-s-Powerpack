@@ -240,6 +240,10 @@ public final class JaymosKingdoms implements ModInitializer {
 		LOGGER.debug("growing tree attachment: {}", Trees.GROWING);
 		// 0.5.9: felled trees topple over whole (and their attachments)
 		FallingTree.register();
+		// blocks a blast throws, landing as blocks where they come down (ported from Incoming, GPL v3)
+		ThrownBlock.register();
+		// a blast's fireball, cloud and dust (ported from Incoming, GPL v3)
+		BlastSmoke.register();
 		LOGGER.debug("falling tree attachments: {} {}", FallingTree.PIECES, FallingTree.HEADING);
 		// 0.5.25: trees take chops to fell (TreeChop's way), the chopped logs narrowing
 		ChoppedLog.register();
@@ -510,6 +514,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		LOGGER.debug("valor attachments: {} {} {} {} {} {}", Valor.VALOR, Valor.STATE, ValorFolk.SEEN, ValorFolk.TOLD, ValorFolk.LED, ValorFolk.AWED);
 		// 0.6.0: player classes (picked on first joining; a Writ of Rebirth unmakes the pick) and their attachments
 		Classes.register();
+		// (Andy's Skill Tree picks) the Orb of Forgetting, which gives every point back
+		ForgettingOrb.register();
 		ClassTrees.register();
 		TreePerks.register();
 		// (RPG Series patch 1) Wizards', Archers' and Rogues & Warriors' spells only for their classes
@@ -1146,8 +1152,14 @@ public final class JaymosKingdoms implements ModInitializer {
 		com.jaymoskingdoms.beasts.Beasts.register();
 		// Kingdoms' GeckoLib mobs: the barrow beetle (the example to copy) and the Stormborn Tomb's draugr
 		com.jaymoskingdoms.inhabitants.Inhabitants.register();
-		// the Elemental Titans (ported from Celestial Ascent): the Storm Titan, its sigil, shrine altar and drops
+		// the Elemental Titans (ported from Celestial Ascent): storm, frost, tide and magma, their sigils, shrine altars, drops, shrine maps and constellations
 		com.jaymoskingdoms.titans.Titans.register();
+		// the trade cities (ported from Celestial Ascent): their bank, market stalls, order boards, relic dealer and Titansmith
+		TradeCities.register();
+		// the Lost Ender Empire (ported from Celestial Ascent): the Ruined Capital's sentinels and pylons, the Throne Colossus, the Ender Dragon's hearts
+		com.jaymoskingdoms.empire.Empire.register();
+		// the great foes above and beyond (ported from Celestial Ascent): the Aether's sanctums and the Void Sovereign's island over the End
+		com.jaymoskingdoms.stars.Stars.register();
 		// 0.7.137: the wind dragons (Notus first)
 		com.jaymoskingdoms.dragons.Dragons.register();
 		// 0.7.145: the Aether's remnants: monoliths and their four Giants, the first Giant's fall raising the world tier
@@ -1251,6 +1263,18 @@ public final class JaymosKingdoms implements ModInitializer {
 		BruteSkills.register();
 		RaidingAxes.register();
 		NorthmanFurs.register();
+		// the Hunter's lodges (RPG classes patch 2): their armour, manuals and medallions, and the glyph stones
+		LodgeArmour.register();
+		HunterLodges.registerItems();
+		GlyphStones.register();
+		// the Monk's Way of Force (RPG classes patch 4): fighting knuckles and the light fighter's garb (the road itself is TreePerks')
+		Knuckles.register();
+		FightersGarb.register();
+		// the grave knight (RPG classes patch 6): the grave altar, the carving stone, carved blades and grave plate (the road is TreePerks')
+		GraveArms.register();
+		// the Ranger's archer crossroads (RPG classes patch 5): gas and crystal arrows, the venom flask, the decoy, three archer sets
+		ArcherKit.register();
+		ArcherGarb.register();
 		StorageEnchanting.register();
 		ScentTrails.register();
 		HiddenChange.register();

@@ -120,6 +120,10 @@ public final class Sigils {
 	/** Throws the sigil along {@code player}'s look ({@code free}: Etched Blade's, no cost and no wait). */
 	static void cast(ServerPlayer player, ServerLevel level, String element, boolean free) {
 		ItemStack key = Arcana.BONE_STAFF.getDefaultInstance();
+		// Arctic Reflex (an ice Sorcerer's tree passive): a dodge may make the next ice sigil free
+		if (!free && SorcererElements.reflexFree(player, element)) {
+			free = true;
+		}
 		if (!free) {
 			if (player.getCooldowns().isOnCooldown(key) || !Spellcraft.pay(player, element, "bolt")) {
 				return;
@@ -264,7 +268,7 @@ public final class Sigils {
 		}
 		for (LivingEntity target : struck) {
 			target.setInvulnerableTime(0);
-			target.hurtServer(level, level.damageSources().indirectMagic(owner, owner), damage);
+			target.hurtServer(level, level.damageSources().indirectMagic(owner, owner), damage * SorcererElements.taken(target, element));
 			Spellcraft.strike(level, owner, target, element, true);
 		}
 		// (class trees) Sigil Chain: it jumps to one more foe near, at half strength

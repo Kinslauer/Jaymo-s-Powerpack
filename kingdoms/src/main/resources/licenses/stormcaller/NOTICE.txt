@@ -21,3 +21,39 @@ Art (copied unchanged, renamed into the jaymoskingdoms namespace):
 - textures/mob_effect/shocked.png, shock_slow.png
 - textures/entity/storm_cloud.png
 - the item models of the four weapons
+
+The rest of the port (the storm robes, the Stormbringer and Amber Lightning staves, the jewellery and relics, the storm
+column's upgrades and passives, ball lightning and Stored Charge), from the same mod under the same licence:
+
+Code, each class naming the Stormcaller file it comes from:
+- storm/StormGear (StormcallerItems, UpgradeCrystalItem), StormEffects (StormcallerEffects, StormWardEffect, GalvanicRush),
+  StormJewels (StormcallerTrinkets), StoredCharge (StoredCharge), BallLightning and BallLightningEntity (BallLightning,
+  BallLightningEntity), StormPerks (SkillMechanics, StaticFieldEntity's part done by a
+  plain spell cloud), StormTree (the skill tree's data). StormLoot is our own.
+- mixin/spellengine/StormSpellImpactsMixin and StormSpellProjectileMixin: their Forked Spark and Stored Charge parts
+- client/storm/StormRobesClient (StormcallerArmorRenderers)
+
+Data (adapted to Fabric 26.3, ids renamed to jaymoskingdoms:): the spells improved_chain_lightning,
+improved_lightning_nova, improved_lightning_strike, improved_thunderstorm, improved_storm_elemental, long_arc,
+conductive_chain, lingering_shock (Stormcaller's thunderclap), quick_discharge, double_strike, charged_ground,
+charged_ground_field, static_rain, rolling_thunder, twin_storms, chain_conductor, forked_spark, galvanic_rush,
+eye_of_the_storm, storm_ward, static_trap, arc_jump (weapon_lightning_jump), static_burst (weapon_lightning_burst),
+fulgurite_chain_lightning, stormweave_thunderstorm, skyfall, stored_charge, ball_lightning, ball_lightning_zap,
+ball_lightning_discharge, ball_lightning_staff, ball_lightning_staff_zap, ball_lightning_staff_discharge,
+static_lodestone and storm_orb; the equipment sets fulgurite and stormweave; the spell tag eye_of_the_storm; the damage
+type tag storm_ward/ignored; the robe smithing recipes, the template recipe and the Amber Lightning Staff recipe.
+
+Art (copied unchanged, renamed into the jaymoskingdoms namespace):
+- textures/item: the sixteen robe pieces (lightning_robe, netherite_lightning_robe, fulgurite_robe, stormweave_robe;
+  _head, _chest, _legs, _feet), stormbringer_upgrade_smithing_template, stormbringers_lost_crystal,
+  stormbringers_forgotten_crystal, stormheart_ring, stormheart_necklace, thunderstrike_ring, thunderstrike_necklace,
+  static_lodestone, storm_orb, caged_ball_lightning, staff_amber_lightning, staff_stormbringer, staff_stormbringer_model
+- models/item/staff_stormbringer_in_hand.json
+- geo/ and textures/armor/: the four robes' models, textures and glow masks
+- textures/mob_effect: charged_roll, eye_of_the_storm, galvanic_rush, static_charge, static_rain, stored_charge,
+  storm_power, storm_ward
+- textures/spell: ball_lightning, ball_lightning_staff, static_lodestone, storm_orb, charged_roll, eye_of_the_storm,
+  forked_spark, galvanic_rush, static_trap, storm_ward
+
+Not from Stormcaller: amber ore, raw amber, the amber gem and the aeternium ingot. Stormcaller borrows them from Better
+End, whose art is not free to copy, so they are our own drawings and our own recipes.

@@ -50,7 +50,7 @@ public final class Bombardment {
 	static final int STRIP_DEEP = 10;
 	static final double STRIP_SHARE = 0.7;
 	/** Nothing this tough (explosion resistance, like obsidian's) breaks. */
-	static final float TOUGHEST = 1200.0F;
+	public static final float TOUGHEST = 1200.0F;
 	/** At a crater's edge its blast keeps this share of its strength; each block's blast is jittered by this share either way. */
 	static final float EDGE_STRENGTH = 0.35F, JITTER = 0.2F;
 	/** The share of broken blocks that fling up dust, and the number of blocks between thuds. */
@@ -374,8 +374,7 @@ public final class Bombardment {
 			// inside a ward the crater mends itself: taken whole (nothing dropped or thrown), to come back
 			return;
 		}
-		if (job.throwsLeft > 0 && throwable(level, pos, state) && level.getRandom().nextFloat() < THROW_CHANCE) {
-			thrown(level, pos, state, job);
+		if (job.throwsLeft > 0 && throwable(level, pos, state) && level.getRandom().nextFloat() < THROW_CHANCE && thrown(level, pos, state, job)) {
 			return;
 		}
 		if (nth % Math.max(1, c.dropEvery()) == 0) {
@@ -399,12 +398,12 @@ public final class Bombardment {
 
 	/**
 	 * A shell throws the block at {@code pos} out of its crater, whole, on an arc away from the middle: heavy stone low and
-	 * short, wood, soil and sand higher. It falls as a falling block does: it lands as a block where there's room, or drops
-	 * as its item where there isn't. Nothing mends the hole it leaves, as nothing mends the rest of the crater: mending is
-	 * only for the great ultimates, a meteor's craters (Andy, 2026-11-30).
+	 * short, wood, soil and sand higher. It flies tumbling and lands as a block where there's room, or drops as its item
+	 * where there isn't ({@link com.jaymoskingdoms.ThrownBlock}, the same as every blast's thrown blocks). Nothing mends
+	 * the hole it leaves, as nothing mends the rest of the crater: mending is only for the great ultimates, a meteor's
+	 * craters (Andy, 2026-11-30). False if too many blocks are in the air already: then it's broken as the rest are.
 	 */
-	private static void thrown(ServerLevel level, BlockPos pos, BlockState state, Job job) {
-		net.minecraft.world.entity.item.FallingBlockEntity block = net.minecraft.world.entity.item.FallingBlockEntity.fall(level, pos, state);
+	private static boolean thrown(ServerLevel level, BlockPos pos, BlockState state, Job job) {
 		boolean heavy = state.getBlock().getExplosionResistance() >= HEAVY;
 		double out = (heavy ? HEAVY_OUT : LIGHT_OUT) + level.getRandom().triangle(0.0, THROW_JITTER);
 		double up = (heavy ? HEAVY_UP : LIGHT_UP) + level.getRandom().triangle(0.0, THROW_JITTER);
@@ -412,9 +411,13 @@ public final class Bombardment {
 		double flat = Math.hypot(dx, dz);
 		double angle = flat < 0.5 ? level.getRandom().nextDouble() * Math.PI * 2.0
 			: Math.atan2(dz, dx) + level.getRandom().triangle(0.0, 0.4);
-		block.setDeltaMovement(Math.cos(angle) * out, up, Math.sin(angle) * out);
-		block.syncVelocity = true;
+		BlockState left = state.getFluidState().isEmpty() ? Blocks.AIR.defaultBlockState() : state.getFluidState().createLegacyBlock();
+		if (com.jaymoskingdoms.ThrownBlock.launch(level, pos, state, new Vec3(Math.cos(angle) * out, up, Math.sin(angle) * out), false) == null) {
+			return false;
+		}
+		level.setBlock(pos, left, Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
 		job.throwsLeft--;
+		return true;
 	}
 
 	// ---- what breaks --------------------------------------------------------------------------------------------------

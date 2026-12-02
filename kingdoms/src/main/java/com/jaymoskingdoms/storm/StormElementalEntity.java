@@ -1,5 +1,6 @@
 package com.jaymoskingdoms.storm;
 
+import com.jaymoskingdoms.Fx;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
@@ -65,6 +66,7 @@ public class StormElementalEntity extends SummonedEntity {
 		}
 		if (!this.spawnFxDone && this.behaviour != null) {
 			this.spawnFxDone = true;
+			Fx.spectacle("D1", server, position(), "nextsoft01/magicthunder", 0.32F, 22); // D1
 			StormFx.strike(server, position(), 14.0F);
 			StormFx.flash(server, corePosition(), 1.2F);
 			StormFx.ring(server, position().add(0.0, 0.15, 0.0), 1.8F);
@@ -141,7 +143,7 @@ public class StormElementalEntity extends SummonedEntity {
 		}
 	}
 
-	private void vanish(ServerLevel server) {
+	void vanish(ServerLevel server) {
 		if (this.vanishFxDone) {
 			return;
 		}

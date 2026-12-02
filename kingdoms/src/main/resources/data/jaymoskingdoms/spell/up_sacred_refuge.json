@@ -1,0 +1,82 @@
+{
+  "school": "spell_power:healing",
+  "range": 0.0,
+  "tier": 1,
+  "type": "PASSIVE",
+  "passive": {
+    "triggers": [
+      {
+        "type": "SPELL_CAST",
+        "target_override": "CASTER",
+        "spell": {
+          "id": "paladins:barrier"
+        },
+        "aoe_source_override": "CASTER"
+      }
+    ]
+  },
+  "target": {
+    "type": "FROM_TRIGGER"
+  },
+  "deliver": {
+    "type": "CLOUD",
+    "clouds": [
+      {
+        "volume": {
+          "radius": 4.0,
+          "area": {
+            "vertical_range_multiplier": 0.3
+          }
+        },
+        "time_to_live_seconds": 10.0,
+        "impact_tick_interval": 40,
+        "client_data": {
+          "particles": [
+            {
+              "id": "spell_engine:magic_spark",
+              "appearance": {
+                "color": 4294092543
+              },
+              "batch": {
+                "count": 2.0,
+                "shape": "PILLAR",
+                "anchor": "ENTITY",
+                "min_speed": 0.05,
+                "max_speed": 0.05
+              }
+            }
+          ]
+        },
+        "spawn": {}
+      }
+    ]
+  },
+  "tooltip": {
+    "show_activation": false
+  },
+  "impacts": [
+    {
+      "action": {
+        "type": "HEAL",
+        "heal": {
+          "spell_power_coefficient": 0.1
+        }
+      }
+    },
+    {
+      "action": {
+        "type": "STATUS_EFFECT",
+        "status_effect": {
+          "amplifier": -1,
+          "apply_mode": "REMOVE",
+          "remove": {
+            "id": "!minecraft:bad_omen"
+          }
+        }
+      }
+    }
+  ],
+  "cost": {
+    "durability": 0
+  }
+}

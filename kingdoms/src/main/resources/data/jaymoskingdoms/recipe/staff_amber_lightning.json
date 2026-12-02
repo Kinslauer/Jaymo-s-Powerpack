@@ -1,0 +1,25 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "spell_engine"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "P": "minecraft:lightning_rod",
+    "C": "jaymoskingdoms:amber_gem",
+    "M": "jaymoskingdoms:aeternium_ingot"
+  },
+  "pattern": [
+    " CP",
+    " MC",
+    "M  "
+  ],
+  "result": {
+    "id": "jaymoskingdoms:staff_amber_lightning"
+  }
+}

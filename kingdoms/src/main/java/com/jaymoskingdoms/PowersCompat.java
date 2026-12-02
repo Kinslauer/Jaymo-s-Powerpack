@@ -38,6 +38,51 @@ public final class PowersCompat {
 	private static java.lang.invoke.@Nullable MethodHandle npcClimbing;
 	private static boolean lookedForClimbing;
 
+	private static java.lang.invoke.@Nullable MethodHandle fireGas;
+	private static java.lang.invoke.@Nullable MethodHandle anyGas;
+	private static boolean lookedForFireGas;
+
+	/**
+	 * How thick Jaymo's Powers' fire smoke (the room-filling gas a fire under a roof feeds, nobody's) is in the block at
+	 * {@code pos}; 0 without Powers.
+	 */
+	public static float fireGas(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos) {
+		if (!anyFireGas(level)) {
+			return 0.0F;
+		}
+		try {
+			return (float)fireGas.invokeExact(level, pos);
+		} catch (Throwable e) {
+			return 0.0F;
+		}
+	}
+
+	/** Whether Jaymo's Powers has any smoke at all in {@code level} (cheap); false without Powers. */
+	public static boolean anyFireGas(net.minecraft.world.level.Level level) {
+		if (!lookedForFireGas) {
+			lookedForFireGas = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					Class<?> type = Class.forName("com.jaymospowers.power.smoke.SmokeFromFire");
+					fireGas = java.lang.invoke.MethodHandles.publicLookup().findStatic(type, "fireDensity",
+						java.lang.invoke.MethodType.methodType(float.class, net.minecraft.world.level.Level.class, net.minecraft.core.BlockPos.class));
+					anyGas = java.lang.invoke.MethodHandles.publicLookup().findStatic(type, "any",
+						java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.world.level.Level.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Jaymo's Powers' fire smoke isn't there (older Powers?)", e);
+				}
+			}
+		}
+		if (fireGas == null || anyGas == null) {
+			return false;
+		}
+		try {
+			return (boolean)anyGas.invokeExact(level);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
 	/**
 	 * Whether {@code mob} is partway up a wall just now (Jaymo's Powers' {@code NpcClimb}: the pull-up, the jump and catch, the
 	 * climb up a wall's face), going straight up with its path waiting; false without Powers.
@@ -5749,6 +5794,35 @@ public final class PowersCompat {
 			return (boolean)feathers.invoke(player, cost);
 		} catch (Throwable e) {
 			return true;
+		}
+	}
+
+	private static java.lang.invoke.@Nullable MethodHandle feathersDrain;
+	private static boolean lookedForDrain;
+
+	/**
+	 * Winds {@code player}: {@code amount} half-feathers worn off their stamina row (Powers' {@code Feathers.drain}, as its Exertion wears
+	 * a body that fights in armour). Nothing without Powers, or in creative.
+	 */
+	public static void wind(net.minecraft.server.level.ServerPlayer player, float amount) {
+		if (!lookedForDrain) {
+			lookedForDrain = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					feathersDrain = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.stamina.Feathers"), "drain",
+						java.lang.invoke.MethodType.methodType(void.class, net.minecraft.server.level.ServerPlayer.class, float.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no stamina to wear (older Powers?)", e);
+				}
+			}
+		}
+		if (feathersDrain == null || player.isCreative()) {
+			return;
+		}
+		try {
+			feathersDrain.invoke(player, amount);
+		} catch (Throwable e) {
+			// (no stamina to wear, then)
 		}
 	}
 

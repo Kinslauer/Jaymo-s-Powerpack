@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "W": "#minecraft:wool",
+    "T": "minecraft:copper_ingot"
+  },
+  "pattern": [
+    "W W",
+    "WTW",
+    "WWW"
+  ],
+  "result": {
+    "id": "jaymoskingdoms:lightning_weave_robe"
+  }
+}
