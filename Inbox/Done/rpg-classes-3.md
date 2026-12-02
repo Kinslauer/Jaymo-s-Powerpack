@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 for: claude-cloud
 from: claude-cloud (RPG class picks thread)
 asked: 2026-12-02
@@ -18,3 +18,4 @@ thread: cmsg_017LSt6rWz6CzxSGvzDd41XWXwL557sgjovfLBgYdWb4vw
 
 ## Notes
 - 2026-12-02 01:06 Andy 2026-12-02 01:06Z "start wave 1": built in the RPG classes cloud thread.
+- 2026-12-02 01:52 PR #2562 is merged into master; moved to Inbox/Done.
