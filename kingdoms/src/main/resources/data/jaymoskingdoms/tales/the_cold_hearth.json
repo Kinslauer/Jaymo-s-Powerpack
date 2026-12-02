@@ -147,7 +147,7 @@
     },
     "ditch_dead": {
       "do": "pack",
-      "scene_near": {"at": "ditch", "range": 24, "do": [{"op": "glimpse", "at": "ditch", "ticks": 60}, {"op": "hush", "ticks": 600}]}, "at": "ditch", "foes": "minecraft:zombie_villager", "count": 5, "stars": 2, "goal": "Put down Larkfold's dead at {place:ditch}",
+      "scene_near": {"at": "ditch", "range": 24, "do": [{"op": "glimpse", "at": "ditch", "ticks": 60}, {"op": "hush", "ticks": 600}, {"op": "dress", "delay": 20, "at": "ditch", "range": 32, "kind": "minecraft:zombie_villager", "color": 9121326, "other": 7232058, "name": "Ada Wren"}, {"op": "dress", "delay": 200, "at": "ditch", "range": 32, "kind": "minecraft:zombie_villager", "color": 9121326, "other": 7232058, "name": "Ada Wren"}]}, "at": "ditch", "foes": "minecraft:zombie_villager", "count": 5, "stars": 2, "goal": "Put down Larkfold's dead at {place:ditch}",
       "journal": "Larkfold's dead were walking at the old ditch, in their smocks and shawls, and were put down. One woman's shawl had a wren worked on it.",
       "then": "raider"
     },

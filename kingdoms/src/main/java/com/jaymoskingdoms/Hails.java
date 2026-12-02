@@ -564,6 +564,10 @@ public final class Hails {
 			// (a blow traded since the words were said: no answer to them)
 			return;
 		}
+		if (TaleBeats.hailed(level, player, mob, act)) {
+			// (a tale's own answer: a searcher steered, someone called in, a heckler answered)
+			return;
+		}
 		if (mob instanceof PathfinderMob pm && TalkBusy.occupied(pm) && !foe(mob, player)) {
 			// in the middle of something that can't wait: it goes past them
 			return;

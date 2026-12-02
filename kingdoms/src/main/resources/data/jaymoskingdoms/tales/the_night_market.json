@@ -385,61 +385,7 @@
         "faith": "The Warden lets them trade one night. He never said they could keep a girl's own self on a board.",
         "gain": "A season is a long time to be without a thing. Pay in coin, if it must be paid."
       },
-      "replies": [
-        {
-          "say": "Coin, then. {coins:30}. Weigh it.",
-          "needs_coins": 30,
-          "then": "paid_jar",
-          "mark": "market_paid_coin"
-        },
-        {
-          "say": "Six of the old green stones.",
-          "needs_item": {
-            "item": "minecraft:emerald",
-            "count": 6
-          },
-          "then": "paid_jar",
-          "mark": "market_paid_stones"
-        },
-        {
-          "say": "Take the same of mine, for a season.",
-          "then": "paid_jar",
-          "mark": "market_gave_own",
-          "for": [
-            "mercy",
-            "courage"
-          ],
-          "irks": [
-            "gain"
-          ]
-        },
-        {
-          "say": "She was a child, and grieving. That was no fair bargain, and you know it.",
-          "then": "given_jar",
-          "mark": "market_shamed_weigher",
-          "for": [
-            "mercy",
-            "law"
-          ],
-          "try": {
-            "how": "persuade",
-            "helps": [
-              "patron:lantern_warden",
-              "mark:market_keeper_told",
-              "mark:market_kept_rule"
-            ],
-            "hurts": [
-              "mark:market_sold_face"
-            ],
-            "fail": "stall_no",
-            "refuse": "Fair? I gave her what she asked for, and she'd give it again tomorrow. Ask her. You'll not talk me off my own board on my one night."
-          }
-        },
-        {
-          "say": "I'll ask the man by the yew.",
-          "then": "see_father"
-        }
-      ],
+      "replies": [{"say": "Coin, then. {coins:30}. Weigh it.", "needs_coins": 30, "then": "paid_jar", "mark": "market_paid_coin"}, {"say": "Six of the old green stones.", "needs_item": {"item": "minecraft:emerald", "count": 6}, "then": "paid_jar", "mark": "market_paid_stones"}, {"say": "Take the same of mine, for a season.", "then": "paid_jar", "mark": "market_gave_own", "for": ["mercy", "courage"], "irks": ["gain"], "scene": [{"op": "dim", "days": 24, "delay": 40}, {"op": "particles", "kind": "ash", "at": "player", "count": 8, "delay": 40}, {"op": "sound", "sound": "minecraft:block.amethyst_block.resonate", "at": "player", "volume": 0.7, "pitch": 0.5, "only": true, "delay": 40}]}, {"say": "She was a child, and grieving. That was no fair bargain, and you know it.", "then": "given_jar", "mark": "market_shamed_weigher", "for": ["mercy", "law"], "try": {"how": "persuade", "helps": ["patron:lantern_warden", "mark:market_keeper_told", "mark:market_kept_rule"], "hurts": ["mark:market_sold_face"], "fail": "stall_no", "refuse": "Fair? I gave her what she asked for, and she'd give it again tomorrow. Ask her. You'll not talk me off my own board on my one night."}}, {"say": "I'll ask the man by the yew.", "then": "see_father"}],
       "when": "moon:new"
     },
     "stall_no": {

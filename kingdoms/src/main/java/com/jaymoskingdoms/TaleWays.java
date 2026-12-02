@@ -223,6 +223,15 @@ final class TaleWays {
 		if (c.startsWith("met:")) {
 			return run != null && run.vars.containsKey(MET + c.substring(4));
 		}
+		if (c.equals("crouched")) {
+			// (down at someone's height: a child in a corner talks to you then)
+			return player.isCrouching();
+		}
+		if (c.startsWith("has:")) {
+			Identifier id = Identifier.tryParse(c.substring(4));
+			net.minecraft.world.item.Item item = id == null ? null : BuiltInRegistries.ITEM.getOptional(id).orElse(null);
+			return item != null && player.getInventory().contains(new net.minecraft.world.item.ItemStack(item));
+		}
 		if (c.equals("companion")) {
 			return !Bonds.companions(player, Convictions.WITNESS).isEmpty();
 		}
@@ -782,6 +791,16 @@ final class TaleWays {
 			return;
 		}
 		JsonObject line = lines.get(n);
+		String until = Tale.string(line, "until", "");
+		if (!until.isEmpty() && !facts.test(until)) {
+			// (the watch holds here until it does, someone called in, a door kept; or a while, if it says, and goes on without)
+			int held = Tales.parse(run.scratch.getOrDefault("held", "0"), 0) + 1;
+			if (!line.has("wait") || held < Tale.number(line, "wait", 0)) {
+				run.scratch.put("held", Integer.toString(held));
+				return;
+			}
+		}
+		run.scratch.remove("held");
 		String cond = Tale.string(line, "if", "");
 		run.scratch.put("line", Integer.toString(n + 1));
 		run.scratch.put("waited", "0");

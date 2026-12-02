@@ -312,6 +312,7 @@
     "escort_wren": { "do": "escort", "who": "wren", "to": "cairn", "goal": "Take Wren up to the cairn", "then": "build_together" },
     "build_together": {
       "do": "build",
+      "scene_done": [{"op": "item", "item": "minecraft:gray_carpet", "name": "Wren's Grey Hood", "at": "cairn", "delay": 40}, {"op": "glimpse", "at": "cairn", "ticks": 50, "delay": 45}],
       "scene": [{"op": "walk", "who": "wren", "to": "cairn", "speed": 0.5}, {"op": "hold", "who": "wren", "item": "minecraft:cobblestone", "ticks": 2400, "delay": 60}, {"op": "work", "who": "wren", "every": 30, "ticks": 2400, "delay": 80}], "at": "cairn", "blocks": "minecraft:cobblestone", "count": 8, "goal": "Finish the cairn with her",
       "journal": "We finished his cairn, she and I. She set his hat on top herself, and the stone on the brim.",
       "then": "wait_cairn"

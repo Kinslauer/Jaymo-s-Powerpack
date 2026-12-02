@@ -23,10 +23,7 @@
     "hanged": {
       "name": "Tam Rudge",
       "body": "minecraft:zombie",
-      "at": {
-        "?mark:gibbet_walked_off": "heath",
-        "?": "crossroads"
-      },
+      "at": {"?mark:gibbet_called_in": "lych", "?mark:gibbet_walked_off": "heath", "?": "crossroads"},
       "hours": "night"
     },
     "laid": {
@@ -641,6 +638,8 @@
     },
     "fetch_him": {
       "do": "go",
+      "scene_near": {"at": "crossroads", "range": 10, "do": [{"op": "climb_down", "who": "hanged", "up": 2.5, "delay": 20}, {"op": "glimpse", "at": "hanged", "ticks": 50, "delay": 25}]},
+      "scene": [{"op": "effect", "who": "hanged", "effect": "minecraft:invisibility", "ticks": 24000}],
       "scene_done": [{"op": "follow", "who": "hanged", "dist": 5, "ticks": 6000}],
       "to": "crossroads",
       "when": "night",
@@ -665,38 +664,13 @@
     },
     "light_home": {
       "do": "vigil",
-      "scene_near": {"at": "lych", "range": 6, "do": [{"op": "unfollow", "who": "hanged"}, {"op": "look", "who": "hanged", "at": "lych", "delay": 10}, {"op": "glimpse", "at": "hanged", "ticks": 50, "delay": 20}]},
+      "scene_near": {"at": "lych", "range": 6, "do": [{"op": "unfollow", "who": "hanged"}, {"op": "look", "who": "hanged", "at": "lych", "delay": 10}, {"op": "glimpse", "at": "hanged", "ticks": 50, "delay": 20}, {"op": "hail", "who": "hanged", "ticks": 6000, "friendly": [{"op": "mark", "mark": "gibbet_called_in"}, {"op": "walk", "who": "hanged", "to": "lych", "speed": 0.4, "delay": 10}], "calm": [{"op": "mark", "mark": "gibbet_called_in"}, {"op": "walk", "who": "hanged", "to": "lych", "speed": 0.4, "delay": 10}]}]},
       "at": "lych",
       "when": "night",
       "radius": 10,
       "gap": 11,
       "goal": "Walk down to {place:lych}, and wait there with {keeper}",
-      "lines": [
-        {
-          "who": "keeper",
-          "say": "Set it down by the open ground. Don't speak to him. He has not come for you."
-        },
-        {
-          "say": "Something has followed the light down from the crossroads. It kept the same distance behind me the whole way.",
-          "sound": "minecraft:entity.zombie.ambient"
-        },
-        {
-          "say": "He comes in under the lych gate with the noose on him and its rope trailing in the grass behind, and stops at the lantern as a man stops at a fire on a cold night."
-        },
-        {
-          "who": "keeper",
-          "say": "{hanged}. Here is your light. Nobody will put it out. Lie down."
-        },
-        {
-          "say": "He lies down in the open ground like a man getting into his own bed.",
-          "sound": "minecraft:block.gravel.place",
-          "mark": "gibbet_laid_down"
-        },
-        {
-          "who": "keeper",
-          "say": "There. That is all he wanted. It is all most of them want."
-        }
-      ],
+      "lines": [{"who": "keeper", "say": "Set it down by the open ground. Don't speak to him. He has not come for you."}, {"say": "Something has followed the light down from the crossroads. It kept the same distance behind me the whole way.", "sound": "minecraft:entity.zombie.ambient"}, {"who": "keeper", "say": "He's stopped at the gate. They do. He'll not come over onto sanctified ground unasked. Call him in. Kindly."}, {"who": "keeper", "if": "!mark:gibbet_called_in", "until": "mark:gibbet_called_in", "wait": 40, "mark": "gibbet_called_in", "say": "No? Then I'll do it. {hanged}. Come in. You're home."}, {"say": "He comes in under the lych gate with the noose on him and its rope trailing in the grass behind, and stops at the lantern as a man stops at a fire on a cold night."}, {"who": "keeper", "say": "{hanged}. Here is your light. Nobody will put it out. Lie down."}, {"say": "He lies down in the open ground like a man getting into his own bed.", "sound": "minecraft:block.gravel.place", "mark": "gibbet_laid_down"}, {"who": "keeper", "say": "There. That is all he wanted. It is all most of them want."}],
       "journal": "{hanged} followed the lantern in under the lych gate and lay down in the Warden's ground.",
       "then": "end:laid",
       "within": "assize",

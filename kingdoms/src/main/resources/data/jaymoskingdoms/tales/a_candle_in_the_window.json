@@ -68,6 +68,7 @@
   },
   "first": "to_inn",
   "steps": {
+    "burn": {"do": "use", "item": "minecraft:paper", "near": "fire", "ticks": 70, "take": 1, "scene": [{"op": "look", "who": "denkeeper", "at": "player"}], "scene_done": [{"op": "particles", "kind": "ash", "at": "player", "count": 12}, {"op": "sound", "sound": "minecraft:block.fire.extinguish", "at": "player", "volume": 0.4, "pitch": 1.6}], "goal": "Hold the paper to a flame until it burns", "then": "tell_tam", "within": "candle", "late": "end:held", "until": "before the candle in the window burns down"},
     "to_inn": {
       "do": "go",
       "to": "inn",
@@ -244,7 +245,7 @@
     },
     "to_den": {
       "do": "go",
-      "scene": [{"op": "follow", "who": "runner", "dist": 14, "ticks": 6000, "delay": 100}],
+      "scene": [{"op": "follow", "who": "runner", "dist": 14, "ticks": 6000, "delay": 100}, {"op": "hail", "who": "runner", "ticks": 6000, "delay": 100, "calm": [{"op": "tell", "who": "runner", "line": "All right. All right. I'll be at the inn. Don't be long about it."}, {"op": "unfollow", "who": "runner"}, {"op": "leave", "who": "runner", "far": 40, "delay": 20}, {"op": "mark", "mark": "candle_tam_sent_back"}], "friendly": [{"op": "tell", "who": "runner", "line": "Aye, well. Mind yourself down there."}, {"op": "unfollow", "who": "runner"}, {"op": "leave", "who": "runner", "far": 40, "delay": 20}, {"op": "mark", "mark": "candle_tam_sent_back"}], "mean": [{"op": "tell", "who": "runner", "line": "Suit yourself. I'll not stand here to be spoken to like that."}, {"op": "unfollow", "who": "runner"}, {"op": "leave", "who": "runner", "far": 40, "delay": 20}, {"op": "mark", "mark": "candle_tam_sent_back"}]}],
       "scene_near": {"at": "den", "range": 18, "do": [{"op": "unfollow", "who": "runner"}, {"op": "film", "from": "player", "up": 1.2, "at": "door", "ticks": 90}, {"op": "sound", "sound": "minecraft:block.wood.hit", "at": "den", "volume": 1.0, "pitch": 0.8, "delay": 20}, {"op": "sound", "sound": "minecraft:block.wood.hit", "at": "den", "volume": 1.0, "pitch": 0.8, "delay": 30}, {"op": "sound", "sound": "minecraft:block.wooden_trapdoor.open", "at": "den", "volume": 0.8, "pitch": 1.2, "delay": 55}, {"op": "look", "who": "door", "at": "player", "delay": 60}]},
       "to": "den",
       "when": "night",
@@ -256,7 +257,6 @@
     },
     "den_door": {
       "do": "talk",
-      "scene_done": [{"op": "leave", "who": "runner", "far": 40}],
       "who": "door",
       "when": "night",
       "goal": "Get past the man on the bucket",
@@ -396,7 +396,7 @@
     },
     "den_choice": {
       "do": "talk",
-      "scene_done": [{"op": "particles", "if": "mark:candle_burned", "kind": "embers", "at": "player", "count": 10}, {"op": "sound", "if": "mark:candle_burned", "sound": "minecraft:block.fire.ambient", "at": "player", "volume": 0.8}, {"op": "particles", "if": "mark:candle_burned", "kind": "ash", "at": "player", "count": 12, "delay": 30}],
+      "scene_done": [{"op": "leave", "who": "runner", "far": 40, "if": "!mark:candle_tam_sent_back"}],
       "who": "denkeeper",
       "say": [
         "So. Hold it, put it back, or burn it. I'll not take it off you, and nobody down here will. A paper is the one thing in this room that is not for sale. Decide before you are up the ladder. It gets harder in the open air."
@@ -407,36 +407,7 @@
         "law": "This should go to the watch, paper and candle and all. Though I never heard of a watch that took a candle down.",
         "gain": "It says paid in full. I only mention it."
       },
-      "replies": [
-        {
-          "say": "I'll hold it. Nobody else is sent while I do.",
-          "then": "tell_tam",
-          "mark": "candle_chose_hold",
-          "for": [
-            "mercy",
-            "courage"
-          ],
-          "journal": "I kept the paper. While I hold it nobody else is sent for Tam Rudd, and when the candle burns down I am the one who is noted."
-        },
-        {
-          "say": "It goes back under the stub.",
-          "then": "put_back",
-          "irks": [
-            "courage",
-            "mercy"
-          ]
-        },
-        {
-          "say": "Lend me that tallow dip. It burns.",
-          "needs_item": {
-            "item": "minecraft:paper",
-            "count": 1
-          },
-          "then": "tell_tam",
-          "mark": "candle_burned",
-          "journal": "I burned the paper with Tam Rudd's name on it over a tallow dip in the den. {denkeeper} watched it go and said nothing at all."
-        }
-      ]
+      "replies": [{"say": "I'll hold it. Nobody else is sent while I do.", "then": "tell_tam", "mark": "candle_chose_hold", "for": ["mercy", "courage"], "journal": "I kept the paper. While I hold it nobody else is sent for Tam Rudd, and when the candle burns down I am the one who is noted."}, {"say": "It goes back under the stub.", "then": "put_back", "irks": ["courage", "mercy"]}, {"say": "Lend me that tallow dip. It burns.", "then": "burn", "mark": "candle_burned", "journal": "I burned the paper with Tam Rudd's name on it over a tallow dip in the den. {denkeeper} watched it go and said nothing at all.", "if": "has:minecraft:paper"}]
     },
     "put_back": {
       "do": "stash",

@@ -105,7 +105,7 @@
     },
     "see_poacher": {
       "do": "talk",
-      "scene_talk": [{"op": "sit", "who": "poacher", "facing": "player"}, {"op": "hold", "who": "poacher", "item": "minecraft:bow", "ticks": 120, "delay": 100}, {"op": "swing", "who": "poacher", "delay": 140}],
+      "scene_talk": [{"op": "sit", "who": "poacher", "facing": "player"}, {"op": "hold", "who": "poacher", "item": "minecraft:bow", "ticks": 120, "delay": 100}, {"op": "swing", "who": "poacher", "delay": 140}, {"op": "extra", "as": "child1", "at": "poacher", "ticks": 1600, "child": true}, {"op": "extra", "as": "child2", "at": "poacher", "ticks": 1600, "child": true, "female": true}, {"op": "extra", "as": "child3", "at": "poacher", "ticks": 1600, "child": true}, {"op": "sit", "who": "+child1", "facing": "poacher", "delay": 10}, {"op": "sit", "who": "+child2", "facing": "poacher", "delay": 12}, {"op": "sit", "who": "+child3", "facing": "player", "delay": 14}],
       "who": "poacher",
       "goal": "Hear {poacher} at {place:cottage}",
       "within": "court",
@@ -276,6 +276,7 @@
     },
     "plead": {
       "do": "talk",
+      "scene": [{"op": "frame", "at": "lodge", "item": "jaymoskingdoms:crest_antlers", "name": "A Hart's Antlers"}],
       "who": "forester",
       "when": "day",
       "goal": "Speak for {poacher} to {forester} at {place:lodge}",

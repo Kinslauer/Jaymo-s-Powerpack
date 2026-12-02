@@ -49,24 +49,8 @@
     "meet_child": {
       "do": "talk",
       "scene_talk": [{"op": "crouch", "who": "child", "ticks": 300}], "who": "child", "goal": "Speak with the child in {giver}'s shed",
-      "say": {
-        "?why=driven": [
-          "Step up, step up! {coins:1} to see the Boneless Wonder, and nothing at all if you've brought cake. Have you brought cake?",
-          "There was shouting, and lanterns, and men with sticks. Ma says when there's shouting you get under something and stay under. So I got under the cooper's shed and stayed. When I came out, the field was just a field."
-        ],
-        "?why=given": [
-          "Step up, step up! {coins:1} to see the Boneless Wonder, and nothing at all if you've brought cake. Have you brought cake?",
-          "I went to sleep in the third wagon and I woke up in straw, and the door was a different door. There was a honey cake by my head, and my other shirt, folded twice. Ma folds things twice. So it's a trick. She's good at tricks. I just haven't worked out the end of it yet."
-        ],
-        "?": [
-          "Step up, step up! {coins:1} to see the Boneless Wonder, and nothing at all if you've brought cake. Have you brought cake?",
-          "I overslept. That's all. Wagons go at dawn and I'm a terrible sleeper, everyone says so. They'll have counted by now. They always count. Any day they'll be back up that road, any day at all, and won't I get a hiding."
-        ]
-      },
-      "replies": [
-        { "say": "Where was the fair bound next?", "then": "child_more" },
-        { "say": "No cake. Only questions.", "then": "child_more" }
-      ]
+      "say": {"?!crouched": ["The child folds into the corner of the shed, knees up, and looks at your boots. It is a long way up from your boots to you.", "Nothing. Not a word, not while you stand over them like the whole fair's tent pole."], "?why=driven": ["Step up, step up! {coins:1} to see the Boneless Wonder, and nothing at all if you've brought cake. Have you brought cake?", "There was shouting, and lanterns, and men with sticks. Ma says when there's shouting you get under something and stay under. So I got under the cooper's shed and stayed. When I came out, the field was just a field."], "?why=given": ["Step up, step up! {coins:1} to see the Boneless Wonder, and nothing at all if you've brought cake. Have you brought cake?", "I went to sleep in the third wagon and I woke up in straw, and the door was a different door. There was a honey cake by my head, and my other shirt, folded twice. Ma folds things twice. So it's a trick. She's good at tricks. I just haven't worked out the end of it yet."], "?": ["Step up, step up! {coins:1} to see the Boneless Wonder, and nothing at all if you've brought cake. Have you brought cake?", "I overslept. That's all. Wagons go at dawn and I'm a terrible sleeper, everyone says so. They'll have counted by now. They always count. Any day they'll be back up that road, any day at all, and won't I get a hiding."]},
+      "replies": [{"say": "Where was the fair bound next?", "then": "child_more", "if": "crouched"}, {"say": "No cake. Only questions.", "then": "child_more", "if": "crouched"}, {"say": "I'll come back when you're ready.", "then": "meet_child"}]
     },
     "child_more": {
       "do": "talk",

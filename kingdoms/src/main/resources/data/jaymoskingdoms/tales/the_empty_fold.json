@@ -106,7 +106,7 @@
     },
     "wait_paid": { "do": "wait", "days": [3, 5], "wake": "letter", "letter": { "from": "{neighbour}", "lines": ["The sheep went back over the wall the same night, and {giver} thinks the hills gave them up.", "The man came to the crossing. I paid him with your silver and he counted it twice and left.", "I have nothing to give you that's worth it. Come by at shearing and take the best fleece. I mean it."] }, "then": "end:paid" },
     "wait_collector": { "do": "wait", "days": [3, 3], "wake": "none", "then": "to_crossing" },
-    "to_crossing": { "do": "go", "to": "crossing", "goal": "Meet the collector at the crossing", "then": "parley" },
+    "to_crossing": { "do": "go", "scene_near": {"at": "crossing", "range": 40, "do": [{"op": "mount", "who": "collector", "to": "crossing", "ticks": 3000}, {"op": "glimpse", "at": "collector", "ticks": 50, "delay": 20}]}, "to": "crossing", "goal": "Meet the collector at the crossing", "then": "parley" },
     "parley": {
       "do": "talk",
       "scene_talk": [{"op": "hold", "who": "collector", "item": "minecraft:writable_book", "ticks": 400}, {"op": "extra", "as": "man1", "at": "collector", "ticks": 1200}, {"op": "extra", "as": "man2", "at": "collector", "ticks": 1200}, {"op": "look", "who": "+man1", "at": "player", "delay": 10}, {"op": "look", "who": "+man2", "at": "player", "delay": 15}], "who": "collector", "goal": "Speak with {collector}",

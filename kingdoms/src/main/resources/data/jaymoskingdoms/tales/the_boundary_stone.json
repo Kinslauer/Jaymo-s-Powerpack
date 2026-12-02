@@ -171,7 +171,7 @@
     "see_reeve": {
       "do": "talk",
       "scene_talk": [{"op": "hold", "who": "reeve", "item": "minecraft:milk_bucket", "ticks": 200}, {"op": "swing", "who": "reeve", "delay": 20}, {"op": "say", "who": "reeve", "line": "Mind the hand. I caught it on a hedge stake.", "delay": 120}],
-      "scene_done": [{"op": "walk", "who": "reeve", "to": "stone", "speed": 0.45, "delay": 20}],
+      "scene_done": [{"op": "circle", "who": "reeve", "at": "stone", "radius": 14, "delay": 20, "lines": ["Our cows have grazed to that stone since my grandmother's day. Look how the grass is cropped. That's years, not a summer.", "Here's where it stood. You can see the socket in the turf still, if you look.", "The water comes in here when the beck's high. Overbeck says it's theirs to the stone. Water doesn't read stones.", "And round we are. Every yard of it known. Fetch the charter, and let it say what it says."]}],
       "who": "reeve",
       "goal": "Hear Netherbeck's side from {reeve}",
       "say": {

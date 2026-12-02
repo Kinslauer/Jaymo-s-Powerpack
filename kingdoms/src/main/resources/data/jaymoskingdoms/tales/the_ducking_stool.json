@@ -135,6 +135,8 @@
   },
   "first": "ask",
   "steps": {
+    "search_jars": {"do": "search", "at": "hearth", "goal": "Look round {herbwife}'s hearth while you're there", "clues": [{"name": "Her Herb Jars", "item": "minecraft:decorated_pot", "lore": ["A shelf of crocks, every lid still on, the dust on them unbroken.", "Nobody has been at her herbs since they took her. Whatever went in that well, it didn't come out of these."], "mark": "duck_jars_shut", "journal": "Her herb jars stand on the shelf with their lids on and the dust unbroken. Nothing went from them into any well."}], "then": "search_well", "within": "ordeal", "late": "end:missed", "until": "before she goes to the water"},
+    "feed_goat": {"do": "use", "item": "minecraft:wheat", "beast": "minecraft:goat", "at": "hearth", "radius": 24, "take": 1, "scene_near": {"at": "hearth", "range": 40, "do": [{"op": "beasts", "kind": "minecraft:goat", "at": "hearth", "count": 1, "watch": "player"}]}, "give": [{"item": "minecraft:wheat", "count": 2, "name": "A Twist of Hay from the Lockup", "lore": ["She had it in her sleeve.", "For the goat."]}], "goal": "Feed {herbwife}'s goat at {place:hearth}", "journal": "I fed {herbwife}'s goat at her door. She ate it out of my hand as if she'd been waiting for me in particular.", "then": "search_jars", "within": "ordeal", "late": "end:missed", "until": "before she goes to the water"},
     "ask": {
       "do": "talk",
       "scene_talk": [{"op": "crowd", "at": "giver", "range": 24, "count": 4, "watch": "giver"}, {"op": "extra", "as": "mother", "at": "giver", "female": true, "ticks": 1600}, {"op": "look", "who": "+mother", "at": "player", "delay": 20}],
@@ -165,25 +167,8 @@
       "scene_talk": [{"op": "look", "who": "herbwife", "at": "player"}],
       "who": "herbwife",
       "goal": "Hear {herbwife} at {place:lockup}",
-      "say": {
-        "?truth=herbwife": [
-          "Another one come to look at the witch. No? Then sit, if you can find a dry place.",
-          "I said the well would turn on them. I did say it. They had let the cover rot and the cattle drink at the lip, and I said a well kept like that turns. That is not a curse. That is forty years of looking at wells.",
-          "Go and taste it. Not much. A curse has no taste. Tell me what that water tastes of, because nobody will let me near enough to find out, and I have lain here thinking of little else. I have a notion I'll not like the answer. {prentice} keeps my hearth while I am in here. Ask there for whatever you need."
-        ],
-        "?": [
-          "Another one come to look at the witch. No? Then sit, if you can find a dry place.",
-          "I said the well would turn on them. I did say it. They had let the cover rot and the cattle drink at the lip, and I said a well kept like that turns. That is not a curse. That is forty years of looking at wells.",
-          "Go and taste it. Not much. A curse has no taste. Whatever is in that water has a taste and a smell and came from somewhere uphill, and somebody knows where. {prentice} keeps my hearth while I am in here. Ask there for whatever you need."
-        ]
-      },
-      "replies": [
-        {
-          "say": "I'll taste it.",
-          "then": "search_well",
-          "journal": "{herbwife} owns she said the well would turn, because it was badly kept. She says a curse has no taste, and told me to go and taste the water."
-        }
-      ],
+      "say": {"?truth=herbwife": ["Another one come to look at the witch. No? Then sit, if you can find a dry place.", "I said the well would turn on them. I did say it. They had let the cover rot and the cattle drink at the lip, and I said a well kept like that turns. That is not a curse. That is forty years of looking at wells.", "Go and taste it. Not much. A curse has no taste. Tell me what that water tastes of, because nobody will let me near enough to find out, and I have lain here thinking of little else. I have a notion I'll not like the answer. {prentice} keeps my hearth while I am in here. Ask there for whatever you need. And feed my goat, will you, before anything? She's tied at my door, and nobody's been near her since they took me. She'll not forgive me."], "?": ["Another one come to look at the witch. No? Then sit, if you can find a dry place.", "I said the well would turn on them. I did say it. They had let the cover rot and the cattle drink at the lip, and I said a well kept like that turns. That is not a curse. That is forty years of looking at wells.", "Go and taste it. Not much. A curse has no taste. Whatever is in that water has a taste and a smell and came from somewhere uphill, and somebody knows where. {prentice} keeps my hearth while I am in here. Ask there for whatever you need. And feed my goat, will you, before anything? She's tied at my door, and nobody's been near her since they took me. She'll not forgive me."]},
+      "replies": [{"say": "I'll taste it.", "then": "feed_goat", "journal": "{herbwife} owns she said the well would turn, because it was badly kept. She says a curse has no taste, and told me to go and taste the water."}],
       "within": "ordeal",
       "late": "end:missed",
       "until": "before she goes to the water"

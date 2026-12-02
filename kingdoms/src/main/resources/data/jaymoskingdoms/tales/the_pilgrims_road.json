@@ -114,6 +114,7 @@
   "endings": {
     "walked": {
       "text": "I stood at four of the old altars, the way their own people did before the long defence. The old road is walked. Nobody was there to see it, which I think was the point.",
+      "later": [{"days": [32, 40], "town": ["There was a pilgrim through last week, walking the old road. Asked after {player}, by name. Said they're known on it, as one who walked it.", "They say on the old road there's a name scratched at all four altars. Some say it's {player}'s."]}],
       "reward": {
         "coins": 12
       }

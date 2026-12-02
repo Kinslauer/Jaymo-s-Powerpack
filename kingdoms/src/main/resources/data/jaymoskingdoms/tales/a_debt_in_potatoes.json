@@ -42,7 +42,8 @@
       "then": "search_cart"
     },
     "search_cart": {
-      "do": "search", "at": "cart", "goal": "Search Dunnock's cart",
+      "do": "search",
+      "scene_near": {"at": "cart", "range": 20, "do": [{"op": "trail", "from": "cart", "to": "den", "far": 26, "ticks": 3600, "second": true}]}, "at": "cart", "goal": "Search Dunnock's cart",
       "clues": [
         { "name": "The load, under the sacks", "item": "minecraft:potato", "lore": ["Ten sacks of potatoes, sprouting. Under them, four bricks sewn in oilcloth.", "They smell of nothing at all, which is the point of the oilcloth."], "journal": "The cart is where the tally said. The load is still under the potatoes: four wrapped bricks." },
         { "name": "A black-fletched bolt", "item": "minecraft:arrow", "lore": ["Sunk in the tailboard to the feathers. A raider's make.", "Two more stand in the alder behind. Nobody was shooting at potatoes."], "journal": "There are raiders' bolts in the tailboard. Dunnock was shot at here, and the load was never touched." },
@@ -57,7 +58,8 @@
       "then": "sister"
     },
     "sister": {
-      "do": "talk", "who": "sister", "goal": "Speak with {sister}",
+      "do": "talk",
+      "scene_talk": [{"op": "extra", "as": "boy", "at": "sister", "ticks": 1600, "child": true, "male": true}, {"op": "look", "who": "+boy", "at": "player", "delay": 20}, {"op": "say", "who": "+boy", "line": "That's Da's pin. On your coat. Is he coming home?", "delay": 140, "range": 8}, {"op": "look", "who": "sister", "at": "+boy", "delay": 150}], "who": "sister", "goal": "Speak with {sister}",
       "say": [
         "That is Hob's book. I know the cover: he bound it in a flour sack. So he is dead. No, do not soften it. Nobody brings a carter's tally home but the carter.",
         "He was not a bad man. He pushed potatoes for nine years and it kept us in turnips, and then somebody showed him what else fits under a sack. The boy is out the back. Wilf. He thinks his father is late. What do you want here? You have the look of a body who has not decided."
