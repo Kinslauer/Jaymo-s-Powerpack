@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-02 10:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-02 16:03). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -27,12 +27,29 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-3 waiting for a bot, 1 being built, 3 in review: see [[Kanban]].
+3 waiting for a bot, 4 being built, 0 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2606 quest beats, wave 4 - tale scenes: Andy's ticked tales staged, from The Asking Price to A Debt in Potatoes (Kingdoms, 2026-12-02)
+- [ ] #2605 quest beats, wave 3 - board work given scenes: the herder and the howl, the elite's face and his stories, the night held, the traveller's talk and the staged ambush, lamps, builds, blasts, stashes, outlaws, wanted men, the blight, contracts (Kingdoms, 2026-12-02)
+- [ ] #2604 quest beats, wave 2b (part 2) - the errands that take you afield: a chief's vigil and single combat, regicide by night and the oath, the war party's muster, races, legends, escorted ships, a carried-off child (Kingdoms, 2026-12-02)
+- [ ] #2603 lock-on bracket fades after the pick (Powers, 2026-12-02)
+- [ ] #2602 quest beats, wave 2b (part 1) - the older errands given scenes: letters read in front of you, damage and trophies, keepsakes unwrapped, goods used and a gift made, the court, grudges, relief diggers, beasts looked over (Kingdoms, 2026-12-02)
+- [ ] #2601 AAA polish: hit weight, hurt side, music in a fight, jump buffer, warm-up (Powers, 2026-12-02)
+- [ ] #2600 quest beats, wave 2a - how quests start: worries, fetching children, nailed notices, table rumours, found books, runners, seals, night-fire asks, written starts (Kingdoms, 2026-12-02)
+- [ ] #2597 quest beats, wave 1 - private words, witnesses, summons, shadowers, suppers, tale clocks, rumours, glimpses (Kingdoms, 2026-12-02)
+- [ ] #2596 executions lock in like grabs, no hold bar (Powers, Kingdoms, 2026-12-02)
+- [ ] #2595 Karma: a hidden meter behind spirits, the Reaper, the Grue, Valor, patrons and vampires (Kingdoms, 2026-12-02)
+- [ ] #2592 First person body stays on, carried limbs in the hand, no haze band at the render distance, corpse stumps spurt (Powers, Kingdoms, Kitchen, 2026-12-02)
+- [ ] #2591 Bombs for Tinkerers and Marksmen (Powers, Kingdoms, 2026-12-02)
+- [ ] #2590 vampire's held dodge is a bat cloud (Powers, Kingdoms, 2026-12-02)
+- [ ] #2589 Bombs only for Hunters (Powers, Kingdoms, 2026-12-02)
+- [ ] #2588 fights stay fights, mostly male guards (Kingdoms, 2026-12-02)
+- [ ] #2587 Talk wheel steps aside for your words; no sneak-click trade (Kingdoms, 2026-12-02)
+- [ ] #2586 Hunter and Ranger split, no more favoured-foe picks (Kingdoms, 2026-12-02)
 - [ ] #2584 RPG classes 8: the Sorcerer's fire, ice, lightning, restoration, death, blood and wild arts, their spirits, and the element robes (Kingdoms, 2026-12-02)
 - [ ] #2583 RPG classes 7: the Sorcerer's water, earth and air arts, element staves and wands, and the Avatar (Kingdoms, 2026-12-02)
 - [ ] #2582 Ranger ways of the bow - bounty hunter, frost tracker, war bowman (RPG classes 5) (Kingdoms, 2026-12-02)
@@ -76,28 +93,11 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2542 dinosaur ragdolls (Powers, Kitchen, 2026-12-01)
 - [ ] #2541 dinosaurs leave bodies and eat their kills (Powers, Kitchen, 2026-12-01)
 - [ ] #2540 grapple reworked - reaching hands, ragdoll holds, jab, punch, slam, throw (Powers, Kingdoms, Kitchen, 2026-12-01)
-- [ ] #2539 no dash while zoomed (Powers, 2026-12-01)
-- [ ] #2538 endermen drawn whole again (Powers, 2026-12-01)
-- [ ] #2537 emergency priorities - danger first, family first, guards by temper (Kingdoms, 2026-12-01)
-- [ ] #2536 charred logs fall to the ground and crumble to ash (Kingdoms, 2026-12-01)
-- [ ] #2534 Meters: the last bar fills and brightens (Powers, 2026-12-01)
-- [ ] #2533 Forest rangers talk like everyone else (Kingdoms, 2026-12-01)
-- [ ] #2531 Evenfall 3: endless clouds under the Aether (Powers, Kingdoms, 2026-12-01)
-- [ ] #2530 Evenfall 1: place films - the first of each kind of place gets its own entrance (Kingdoms, 2026-12-01)
-- [ ] #2529 fewer forest fires (Powers, 2026-12-01)
-- [ ] #2528 Evenfall 4: Halcyon, the oldest whale, and Malgrin on her back (Powers, Kingdoms, 2026-12-01)
-- [ ] #2526 The ] wheel: heritage ability and emotes (sit, wave) (Powers, Kingdoms, 2026-12-01)
-- [ ] #2525 dinosaurs and the cave band follow the Primordial Caves to the Verdant World (Powers, Kingdoms, 2026-12-01)
-- [ ] #2524 Black Panther r7 - drop-pod strike teams (Powers, 2026-12-01)
-- [ ] #2523 Evenfall 2: the drift - a slow fall in the sky, no potion (Powers, 2026-12-01)
-- [ ] #2522 Black Panther k6 - the smoke bomb (Powers, Kingdoms, 2026-12-01)
-- [ ] #2520 Hollow taking a villager no longer crashes the server (Kingdoms, 2026-12-01)
-- [ ] #2519 cyclebow - a three-bolt repeating crossbow and its cartridge (Powers, 2026-12-01)
-- …and 925 older ones.
+- …and 942 older ones.
 
 ## Health
 
-4 problems in the notes: [[Health]].
+6 problems in the notes: [[Health]].
 
 ## Last week
 
