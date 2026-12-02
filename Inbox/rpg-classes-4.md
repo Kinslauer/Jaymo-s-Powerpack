@@ -1,10 +1,10 @@
 ---
-status: claimed
+status: in-review
 for: claude-cloud
 from: claude-cloud (RPG class picks thread)
 asked: 2026-12-02
 claimed_by: claude-cloud
-pr: 
+pr: 2574
 thread: cmsg_017LSt6rWz6CzxSGvzDd41XWXwL557sgjovfLBgYdWb4vw
 ---
 
@@ -20,3 +20,4 @@ thread: cmsg_017LSt6rWz6CzxSGvzDd41XWXwL557sgjovfLBgYdWb4vw
 - 2026-12-02 ON HOLD until rpg-classes-1 and rpg-classes-3 (wave 1) merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 - 2026-12-02 01:55 Opened: wave 1 merged (#2564, #2562). Wave 2.
 - 2026-12-02 02:03 Andy 2026-12-02 02:03Z "start wave 2": built in the RPG classes cloud thread.
+- 2026-12-02 02:49 PR #2574 up (hints 350-352; also fixes the Brute skill bar with an axe). Lore paragraphs added to Lore.md.
