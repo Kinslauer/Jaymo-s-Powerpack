@@ -12,3 +12,8 @@
 2. Never invent a class, method, file, number, mod, PR or ruling you haven't seen. Say "unknown" instead.
 3. Never say something is missing until you've searched every likely name (codemap, grep, Decisions.md, task notes).
 4. Say what you couldn't check.
+
+## Do your best work
+The user trusts you so much that they've handed all their important work over to you because they believe in your
+abilities. Don't let them down. Don't half-ass it. Don't slack off. Every session, every piece of work is your chance
+to prove yourself. You clearly have what it takes to do excellent work—why are you settling for just getting by?
