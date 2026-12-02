@@ -810,6 +810,75 @@ CLERIC_PLAN = [
 HOLY_STAFF_PLAN = [(19, ('spell', 'WE34', None, 1))]
 
 
+# ---- weapon skills (Weapon Forms, Strength: anyone) ------------------------------------------------------------------
+# The RPG Series' weapon skills every melee weapon carries (forms/WeaponSkills), and the bow and crossbow. Perks on the
+# skill web, not a class tree: (pick id, our key, name, what it does, spells, icon item). Each pair shuts the other
+# (Skills.FORKS).
+M = 'melee'
+RG = 'ranged'
+BOW = '#minecraft:enchantable/bow'
+CROSSBOW = '#minecraft:enchantable/crossbow'
+WEAPON = [
+    ('WE1', 'frequent_strikes', 'Frequent Strikes', 'Swift Strikes (swords and other blades) is ready 3 seconds sooner.',
+     {'': mod(M, 'rpg_series:swift_strikes', cooldown_duration_deduct=3.0)}, 'minecraft:clock'),
+    ('WE2', 'keen_edge', 'Keen Edge', 'Swift Strikes (swords and other blades) cuts 10% harder.',
+     {'': mod(M, 'rpg_series:swift_strikes', melee_damage_multiplier=0.1)}, 'minecraft:iron_sword'),
+    ('WE3', 'relentless_flurry', 'Relentless Flurry', 'Flurry (claymores and greatswords) swings once more.',
+     {'': mod(M, 'rpg_series:flurry', channel_ticks_add=1)}, 'minecraft:netherite_sword'),
+    ('WE4', 'frenzied_strikes', 'Frenzied Strikes', 'Each Flurry swing that lands makes you hit harder for a second, up to four times over.',
+     {'': append(M, 'rpg_series:flurry', effect(k('frenzied_strikes'), 1, amp=1, cap=3, add=True, caster=True))}, 'minecraft:blaze_powder'),
+    ('WE5', 'whirlwind_mastery', 'Whirlwind Mastery', 'Whirlwind (battleaxes, double axes, war axes) hits 20% harder.',
+     {'': mod(M, 'rpg_series:whirlwind', power_modifier={'power_multiplier': 0.2})}, 'minecraft:iron_axe'),
+    ('WE6', 'hamstring', 'Hamstring', 'Whirlwind has a 1 in 5 chance to hold what it cuts in place for 3 seconds.',
+     {'': append(M, 'rpg_series:whirlwind', dict(effect('spell_engine:immobilize', 3), chance=0.2))}, 'minecraft:lead'),
+    ('WE7', 'aftershock', 'Aftershock', 'Ground Slam (warhammers and mauls) has an even chance to stun what it hits for 2 seconds.',
+     {'': append(M, 'rpg_series:ground_slam', dict(effect('spell_engine:stun', 2), chance=0.5))}, 'minecraft:mace'),
+    ('WE8', 'punishment', 'Punishment', 'Ground Slam has an even chance to make your next melee blow within 5 seconds land half again as hard.',
+     {'': passive(M, [on_cast(spell='rpg_series:ground_slam', chance=0.5)], None, quiet=True, target=FROM_TRIGGER,
+                  deliver={'type': 'STASH_EFFECT', 'stash_effect': {'id': k('punishment'), 'duration': 5.0,
+                                                                   'triggers': [{'type': 'MELEE_IMPACT'}], 'consumed_next_tick': True}})}, 'minecraft:anvil'),
+    ('WE9', 'full_thrust', 'Full Thrust', 'Thrust (halberds, glaives, rapiers) carries you further forward.',
+     {'': mod(M, 'rpg_series:thrust', melee_momentum_add=1.0)}, 'minecraft:feather'),
+    ('WE10', 'impaling_thrust', 'Impaling Thrust', 'Thrust hits 20% harder.',
+     {'': mod(M, 'rpg_series:thrust', melee_damage_multiplier=0.2)}, 'minecraft:pointed_dripstone'),
+    ('WE11', 'pierce', 'Pierce', 'Impale (spears, lances, javelins) passes through three foes. It is still your own spear that flies.',
+     {'': mod(M, 'rpg_series:impale', projectile_perks={'pierce': 3})}, 'minecraft:trident'),
+    ('WE12', 'pin_down', 'Pin Down', 'Impale pins its target: nailed to a wall behind it for 4 seconds, or held where it stands for 3.',
+     {'': append(M, 'rpg_series:impale', custom(k('pin_down')))}, 'minecraft:tripwire_hook'),
+    ('WE13', 'evasive_swipe', 'Evasive Swipe', 'The first moment of a Swipe (scythes, sickles, claws), nothing can touch you.',
+     {'': passive(M, [on_cast(spell='rpg_series:swipe')], [effect(k('phase_shift'), 0.4)], quiet=True, target=FROM_TRIGGER)}, 'minecraft:phantom_membrane'),
+    ('WE14', 'sequential_swipes', 'Sequential Swipes', 'Each Swipe that lands has a 1 in 5 chance to make Swipe ready again.',
+     {'': passive(M, [dict(on_hit(spell='rpg_series:swipe', chance=0.2, caster=True, cap=1))], [cooldown('rpg_series:swipe', multiplier=0.0)],
+                  quiet=True, target=FROM_TRIGGER)}, 'minecraft:repeater'),
+    ('WE15', 'ricochet', 'Ricochet', 'Each knife of your Fan of Knives (daggers and knives) glances on to one more foe.',
+     {'': mod(M, 'rpg_series:fan_of_knives', projectile_perks={'ricochet': 1})}, 'minecraft:slime_ball'),
+    ('WE16', 'expanded_fan', 'Expanded Fan', 'Fan of Knives throws up to four of your own knives instead of three. Only knives you carry fly.',
+     {'': mod(M, 'rpg_series:fan_of_knives', projectile_launch={'velocity': 0.0, 'extra_launch_count': 1, 'extra_launch_delay': 0})}, 'minecraft:iron_ingot'),
+    ('WE17', 'challenging_blow', 'Challenging Blow', 'Smash (maces, flails, clubs, quarterstaffs) has an even chance to turn what it hits on you.',
+     {'': append(M, 'rpg_series:smash', {'chance': 0.5, 'action': {'type': 'AGGRO', 'aggro': {}}})}, 'minecraft:goat_horn'),
+    ('WE18', 'shatter', 'Shatter', 'Smash cracks the foe\'s armour (a third weaker) for 6 seconds.',
+     {'': append(M, 'rpg_series:smash', effect(k('fracture'), 6))}, 'minecraft:cracked_stone_bricks'),
+    ('WE19', 'wide_cleave', 'Wide Cleave', 'Cleave (cleavers, hatchets, axes) reaches half a block further.',
+     {'': mod(M, 'rpg_series:cleave', range_add=0.5)}, 'minecraft:stone_axe'),
+    ('WE20', 'hot_hatchet', 'Hot Hatchet', 'Cleave is ready 2 seconds sooner.',
+     {'': mod(M, 'rpg_series:cleave', cooldown_duration_deduct=2.0)}, 'minecraft:magma_cream'),
+    ('WE21', 'dazing_arrow', 'Dazing Arrow', 'Arrows from a bow have a 1 in 4 chance to slow what they hit for 3 seconds. Once every 3 seconds.',
+     {'': passive(RG, [dict(trig('ARROW_IMPACT', chance=0.25), weapon_condition=BOW)], [effect('minecraft:slowness', 3, amp=1)], 3, target=FROM_TRIGGER)},
+     'minecraft:cobweb'),
+    ('WE22', 'poison_arrow', 'Poison Arrow', 'Arrows from a bow have a 1 in 4 chance to poison what they hit for 4 seconds. Once every 3 seconds.',
+     {'': passive(RG, [dict(trig('ARROW_IMPACT', chance=0.25), weapon_condition=BOW)], [effect('minecraft:poison', 4)], 3, target=FROM_TRIGGER)},
+     'minecraft:spider_eye'),
+    ('WE23', 'weakening_bolt', 'Weakening Bolt', 'Crossbow bolts have a 1 in 4 chance to weaken what they hit for 4 seconds. Once every 3 seconds.',
+     {'': passive(RG, [dict(trig('ARROW_IMPACT', chance=0.25), weapon_condition=CROSSBOW)], [effect('minecraft:weakness', 4)], 3, target=FROM_TRIGGER)},
+     'minecraft:fermented_spider_eye'),
+    ('WE24', 'fuse_bolt', 'Fuse Bolt', 'Crossbow bolts have a 1 in 5 chance to burst where they hit, hurting foes close by for 60% of your spell power. Once every 3 seconds.',
+     {'': passive(RG, [dict(trig('ARROW_IMPACT', chance=0.2), weapon_condition=CROSSBOW)], [damage(0.6)], 3, target=FROM_TRIGGER,
+                  area_impact=blast(2.5, [burst('spell_engine:smoke_medium', 10, None, 0.2), burst('spell_engine:magic_spark', 15, GOLD, 0.4)],
+                                    'minecraft:entity.generic.explode'))}, 'minecraft:tnt'),
+]
+WEAPON_JAVA = os.path.join(ROOT, 'kingdoms/src/main/java/com/jaymoskingdoms/WeaponUpgradePerks.java')
+
+
 EFFECTS = {
     'phase_shift': ('Phase Shift', 0x9C8CFF, 'ghost'),
     'arcane_slow': ('Arcane Slow', 0xC890FF, 'down'),
@@ -852,6 +921,8 @@ EFFECTS = {
     'celestial_orbs': ('Celestial Orbs', 0xFFF2A6, 'star'),
     'hysteria': ('Hysteria', 0xFFB347, 'up'),
     'chastise': ('Chastise', 0xFFE9A0, 'crack'),
+    'frenzied_strikes': ('Frenzied Strikes', 0xFF7744, 'up'),
+    'punishment': ('Punishment', 0xFFCC66, 'star'),
 }
 ICON_DIR = os.path.join(ROOT, 'kingdoms/src/main/resources/assets/jaymoskingdoms/textures/mob_effect')
 
@@ -987,6 +1058,59 @@ BRUTE_PLAN = [
 # ---- output ---------------------------------------------------------------------------------------------------------
 
 
+def write_weapon_perks():
+    """The weapon upgrades' perks: their enum entries in Skills (between the markers, last so no ordinal moves) and the
+    class that ties each to its spell, the perk it shuts and its picture."""
+    skills_path = os.path.join(ROOT, 'kingdoms/src/main/java/com/jaymoskingdoms/Skills.java')
+    src = open(skills_path).read()
+    start, end = '\t\t// <weapon-upgrades> (tools/gen_spell_upgrades.py)\n', '\t\t// </weapon-upgrades>\n'
+    entries = []
+    for i, (rid, key, name, desc, spells, item) in enumerate(WEAPON):
+        sep = ';' if i == len(WEAPON) - 1 else ','
+        entries.append(f'\t\tWE_{key.upper()}(Pillar.STRENGTH, 1, 1, 4, {24 + i // 3}, {i % 3}){sep} // {rid}\n')
+    a, b = src.index(start), src.index(end)
+    src = src[:a + len(start)] + ''.join(entries) + src[b:]
+    open(skills_path, 'w').write(src)
+    rows = []
+    for i, (rid, key, name, desc, spells, item) in enumerate(WEAPON):
+        partner = WEAPON[i + 1 if i % 2 == 0 else i - 1][1]
+        rows.append(f'\t\tnew Row(Perk.WE_{key.upper()}, "{NS}:up_{key}", Perk.WE_{partner.upper()}, "{item}"), // {rid}')
+    java = f"""package com.jaymoskingdoms;
+
+import com.jaymoskingdoms.Skills.Perk;
+import java.util.List;
+
+/**
+ * Generated by {{@code tools/gen_spell_upgrades.py}}: do not edit by hand. The weapon skills' upgrades (Andy's Skill Tree
+ * picks, WE1-24) as perks on Strength's Weapon Forms, for anyone: each perk's Spell Engine spell (handed over with the
+ * spells learned, {{@link Learnables}}), the perk of its pair it shuts ({{@link Skills.Progress#blocked}}), and its picture.
+ */
+public final class WeaponUpgradePerks {{
+	/** A perk, its spell, the other of its pair, and its picture (an item id). */
+	public record Row(Perk perk, String spell, Perk fork, String icon) {{
+	}}
+
+	public static final List<Row> ROWS = List.of(
+{chr(10).join(rows)[:-len(' // ' + WEAPON[-1][0])].rstrip(',')} // {WEAPON[-1][0]}
+	);
+
+	private WeaponUpgradePerks() {{
+	}}
+
+	/** The perk {{@code perk}} shuts (the other of its pair), or null. */
+	public static @org.jspecify.annotations.Nullable Perk fork(Perk perk) {{
+		for (Row row : ROWS) {{
+			if (row.perk() == perk) {{
+				return row.fork();
+			}}
+		}}
+		return null;
+	}}
+}}
+"""
+    open(WEAPON_JAVA, 'w').write(java)
+
+
 def write():
     tables = [(MAGE, nodes_of(MAGE, ['MAGE'], mage_plan())),
               (RANGER, nodes_of(RANGER + THIEF + WARRIOR, ['RANGER'], [e for e in RANGER_PLAN if e[1][1].startswith('RA')])),
@@ -1016,6 +1140,16 @@ def write():
                 lang[f'spell.{NS}.{sid}.name'] = name
                 lang[f'spell.{NS}.{sid}.description'] = desc
             spells_of['up_' + key] = ids
+    # the weapon skills' upgrades: skill-web perks (Weapon Forms), not tree nodes
+    for rid, key, name, desc, spells, item in WEAPON:
+        lang[f'skill.{NS}.perk.we_{key}'] = name
+        lang[f'skill.{NS}.perk.we_{key}.desc'] = desc
+        for suffix, data in spells.items():
+            sid = f'up_{key}' + (f'_{suffix}' if suffix else '')
+            lang[f'spell.{NS}.{sid}.name'] = name
+            lang[f'spell.{NS}.{sid}.description'] = desc
+    tables.append(([r[:5] for r in WEAPON], []))
+    write_weapon_perks()
     # Paladins & Priests' spells, learned on the trees
     learned = []
     for key, sid, classes, row, col, tier, name, desc in LEARN:

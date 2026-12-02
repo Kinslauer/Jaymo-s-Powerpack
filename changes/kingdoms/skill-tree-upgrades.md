@@ -22,6 +22,11 @@
   prayers (Improved, Mass Dispel or Sheltering Light), Sanctify (Improved, Cleansing Light or Empowered Ground).
   Passives: Redoubt/Vengeance, Conviction/Blessing of Freedom, Ardent Defender; Healing Focus, Fade, Pain
   Suppression/Celestial Orbs. Incanters' Cadence went to the Mage. The holy staff's three rows sit on both trees.
+- **Weapon skills** (anyone, Strength's Weapon Forms): 24 perks past the Weapon Forms, a pair for each RPG Series weapon
+  skill every melee weapon carries (Swift Strikes, Flurry, Whirlwind, Ground Slam, Thrust, Impale, Swipe, Fan of Knives,
+  Smash, Cleave) and for the bow and the crossbow; each pair is one or the other until a respec. Impale's Pin Down nails a
+  foe to a wall behind it; Expanded Fan lets a fan take a fourth of your own knives; Evasive Swipe is only the swipe's
+  first moment.
 - New status effects (`SpellUpgradeEffects`): Phase Shift (no blow lands for 0.6 s after a dodge), arcane and blizzard
   slows, Arcane Exposure, scorched and Winter's Chill (Spell Power vulnerabilities), arcane and blazing speed, Nimble
   Shield, Presence of Mind and Arctic Reflex (next arcane or frost spell casts at once), and the three wards; Hunter's

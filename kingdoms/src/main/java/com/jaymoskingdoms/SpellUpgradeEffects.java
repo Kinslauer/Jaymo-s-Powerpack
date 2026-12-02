@@ -64,6 +64,8 @@ import java.util.function.BiConsumer;
 public final class SpellUpgradeEffects {
 	/** Each ward level's golden hearts' worth (half-hearts). */
 	static final float WARD_PER_LEVEL = 2.0F;
+	/** Pin Down: how long a foe nailed to a wall is held, and one held in the open (ticks). */
+	static final int PIN_WALL_TICKS = 20 * 4, PIN_TICKS = 20 * 3;
 
 	public static @Nullable Holder<MobEffect> PHASE_SHIFT;
 	static @Nullable Holder<MobEffect> SIDE_STEP, AMBUSH;
@@ -153,6 +155,14 @@ public final class SpellUpgradeEffects {
 			new SpellHandlers.ImpactResult(caster instanceof ServerPlayer player && HolyUpgrades.conviction(player), false));
 		SpellHandlers.registerCustomImpact(JaymosKingdoms.id("fade"), (spell, power, caster, target, context) ->
 			new SpellHandlers.ImpactResult(caster instanceof ServerPlayer player && HolyUpgrades.fade(player), false));
+		// the weapon skills' upgrades
+		register("frenzied_strikes", new Plain(MobEffectCategory.BENEFICIAL, 0xFF7744)
+			.addAttributeModifier(Attributes.ATTACK_DAMAGE, JaymosKingdoms.id("frenzied_strikes"), 0.05, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+		register("punishment", new Plain(MobEffectCategory.BENEFICIAL, 0xFFCC66)
+			.addAttributeModifier(Attributes.ATTACK_DAMAGE, JaymosKingdoms.id("punishment"), 0.5, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+		// Pin Down: Impale nails its target to a wall behind it, or holds it where it stands
+		SpellHandlers.registerCustomImpact(JaymosKingdoms.id("pin_down"), (spell, power, caster, target, context) ->
+			new SpellHandlers.ImpactResult(target instanceof LivingEntity body && pinDown(caster, body), false));
 		// Cloak of Shadows: the next blow is turned aside in a puff of shadow
 		ParticleGroup puff = new ParticleGroup();
 		puff.id = "spell_engine:smoke_medium";
@@ -178,6 +188,28 @@ public final class SpellUpgradeEffects {
 				hitter.removeEffect(AMBUSH);
 			}
 		});
+	}
+
+	/** Pin Down: held fast {@link #PIN_WALL_TICKS} against a wall behind {@code body} (from {@code caster}), else {@link #PIN_TICKS}. */
+	private static boolean pinDown(LivingEntity caster, LivingEntity body) {
+		Holder<MobEffect> hold = BuiltInRegistries.MOB_EFFECT.get(Identifier.fromNamespaceAndPath("spell_engine", "immobilize"))
+			.<Holder<MobEffect>>map(h -> h).orElse(null);
+		if (hold == null || !(body.level() instanceof ServerLevel level)) {
+			return false;
+		}
+		net.minecraft.world.phys.Vec3 away = body.position().subtract(caster.position()).multiply(1.0, 0.0, 1.0);
+		boolean wall = false;
+		if (away.lengthSqr() > 1.0E-4) {
+			net.minecraft.world.phys.Vec3 behind = body.getBoundingBox().getCenter().add(away.normalize().scale(body.getBbWidth() * 0.5 + 0.6));
+			wall = level.getBlockState(net.minecraft.core.BlockPos.containing(behind)).isSolidRender();
+		}
+		body.addEffect(new net.minecraft.world.effect.MobEffectInstance(hold, wall ? PIN_WALL_TICKS : PIN_TICKS, 0));
+		if (wall) {
+			net.minecraft.world.phys.Vec3 at = body.getBoundingBox().getCenter();
+			Fx.stroke(level, at.subtract(away.normalize().scale(0.8)), at.add(away.normalize().scale(0.6)), 0.08F, 0xDDDDDD);
+			level.playSound(null, body.getX(), body.getY(), body.getZ(), SoundEvents.TRIDENT_HIT, net.minecraft.sounds.SoundSource.PLAYERS, 1.0F, 0.7F);
+		}
+		return true;
 	}
 
 	private static Holder<MobEffect> register(String name, MobEffect effect) {

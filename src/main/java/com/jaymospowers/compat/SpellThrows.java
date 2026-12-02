@@ -199,7 +199,10 @@ final class SpellThrows {
 			if (old != null) {
 				giveBack(player, old);
 			}
-			Deque<ItemStack> knives = takeKnives(player, Math.min(FAN_MAX, 1 + Math.max(0, launch.extra_launch_count)), creative);
+			// Kingdoms' Expanded Fan (a Weapon Forms perk) lets a fan take one knife more
+			Object expanded = KingdomsCompat.call("Learnables", "hasPerk", new Class<?>[] {Player.class, String.class}, false, player, "we_expanded_fan");
+			int most = FAN_MAX + (Boolean.TRUE.equals(expanded) ? 1 : 0);
+			Deque<ItemStack> knives = takeKnives(player, Math.min(most, 1 + Math.max(0, launch.extra_launch_count)), creative);
 			if (knives.isEmpty()) {
 				// nothing to throw (an empty hand): the conjured blade never flies
 				spell.discard();

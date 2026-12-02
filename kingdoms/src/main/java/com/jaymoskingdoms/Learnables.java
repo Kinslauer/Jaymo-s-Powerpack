@@ -58,6 +58,10 @@ public final class Learnables {
 		}
 		spell(Perk.WARRIOR_CHARGE, "rogues:charge");
 		spell(Perk.WARRIOR_LAST_STAND, "rogues:last_stand");
+		// the weapon skills' upgrades (Weapon Forms, anyone): our Spell Engine passives and modifiers
+		for (WeaponUpgradePerks.Row row : WeaponUpgradePerks.ROWS) {
+			spell(row.perk(), row.spell());
+		}
 		for (Perk perk : List.of(Perk.MARKED_QUARRY, Perk.TANGLE_CORD, Perk.CAST_OFF_CLOAK, Perk.SHEATH_DRAW, Perk.CRESCENT_SWEEP,
 			Perk.RAIN_OF_CUTS, Perk.GROUND_STOMP, Perk.FALLING_FIST, Perk.RENDING_CLAW, Perk.FERAL_POUNCE, Perk.SPEAR_LUNGE,
 			Perk.COUCHED_LANCE, Perk.PINNING_THROW, Perk.DISARM_RUSH, Perk.DRY_REMARK)) {
@@ -125,6 +129,16 @@ public final class Learnables {
 		}
 		Perk perk = BY_SPELL.get(id);
 		return perk == null || Skills.of(player).rank(perk) > 0;
+	}
+
+	/** Whether {@code player} has a rank in the perk keyed {@code key} (Jaymo's Powers asks, by name). */
+	public static boolean hasPerk(Player player, String key) {
+		for (Perk perk : Perk.values()) {
+			if (perk.key().equals(key)) {
+				return Skills.of(player).rank(perk) > 0;
+			}
+		}
+		return false;
 	}
 
 	/** The RPG Series spells {@code player} has learned, for Spell Engine's spell bar. */
