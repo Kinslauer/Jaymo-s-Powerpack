@@ -409,8 +409,14 @@ public final class LimpController {
 		ClientPlayNetworking.send(new RagdollNet.LimpPose(RagdollSnapshot.of(body)));
 	}
 
-	/** Gets back up, and can't be knocked down again for a moment. */
+	/**
+	 * Gets back up, and can't be knocked down again for a moment. Not at once: heavily, from how the body lies (GetUp),
+	 * begun here straight away so there's no moment stood up before the server's word comes back.
+	 */
 	private static void finish(Minecraft minecraft, boolean tell) {
+		if (tell && body != null && owner != null && owner == minecraft.player && owner.isAlive()) {
+			RisePose.startLocal(owner, com.jaymoskitchen.ragdoll.MobRagdolls.faceUp(body), body.yaw());
+		}
 		reset(minecraft, tell);
 		cooldown = GETUP_COOLDOWN;
 	}

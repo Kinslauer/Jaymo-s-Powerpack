@@ -71,6 +71,7 @@
 		"YoungLivingMixin",
 		"KnockApartMixin",
 		"DownedStillMixin",
+		"MobKnockbackMixin",
 		"YoungSpawnMixin",
 		"PiglinStuddedMixin",
 		"ConjoinedTwinSpawnMixin",

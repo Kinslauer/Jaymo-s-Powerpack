@@ -217,6 +217,7 @@ public final class MobRagdolls {
 			if (mob.isUsingItem()) {
 				mob.stopUsingItem();
 			}
+			GetUp.clear(mob);
 			mob.setAttached(LIMP, true);
 			LIMPS.put(mob, limp);
 		}
@@ -275,6 +276,7 @@ public final class MobRagdolls {
 			if (mob.isUsingItem()) {
 				mob.stopUsingItem();
 			}
+			GetUp.clear(mob);
 			mob.setAttached(LIMP, true);
 			LIMPS.put(mob, limp);
 		}
@@ -377,6 +379,7 @@ public final class MobRagdolls {
 		if (mob.isUsingItem()) {
 			mob.stopUsingItem();
 		}
+		GetUp.clear(mob);
 		mob.setAttached(LIMP, true);
 		LIMPS.put(mob, limp);
 		write(mob, limp);
@@ -461,7 +464,10 @@ public final class MobRagdolls {
 		RagdollNet.sendAround(mob, RagdollSnapshot.of(limp.body), null);
 	}
 
-	/** Back on its feet where the body lies, facing the way the body does. */
+	/**
+	 * Gets up where the body lies, facing the way its head points: not at once, but heavily, over GetUp's rise (rolled
+	 * over first if it lies on its back), held still while it does.
+	 */
 	private static void getUp(Mob mob, Limp limp) {
 		mob.removeAttached(LIMP);
 		if (mob.isAlive()) {
@@ -472,6 +478,19 @@ public final class MobRagdolls {
 			mob.setYHeadRot(yaw);
 			mob.setDeltaMovement(Vec3.ZERO);
 			READY_AT.put(mob, mob.level().getGameTime() + GETUP_COOLDOWN);
+			GetUp.start(mob, faceUp(limp.body), yaw);
 		}
+	}
+
+	/**
+	 * Whether a body lies face up: a person's chest (the torso's forward) turned to the sky; anything else, its right side
+	 * up (as it's drawn lying on its side, RagdollRig#sideUp).
+	 */
+	public static boolean faceUp(RagdollBody body) {
+		float[] f = body.frame();
+		if (body.rig.shape == RagdollRig.Shape.HUMANOID) {
+			return f[7] > 0.0F;
+		}
+		return f[1] >= 0.0F;
 	}
 }

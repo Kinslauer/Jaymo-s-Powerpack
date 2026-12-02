@@ -17,5 +17,6 @@ abstract class RagdollModelMixin {
 		shift = At.Shift.AFTER))
 	private void jaymoskitchen$ragdoll(ModelFeatureRenderer.Submit<?> submit, CallbackInfo ci) {
 		RagdollPose.apply(submit.model(), submit.state());
+		com.jaymoskitchen.client.ragdoll.RisePose.apply(submit.model(), submit.state());
 	}
 }

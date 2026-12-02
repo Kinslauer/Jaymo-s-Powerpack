@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class MinecraftLimpMixin {
 	@Inject(method = "startAttack", at = @At("HEAD"), cancellable = true)
 	private void jaymoskitchen$limpNoAttack(CallbackInfoReturnable<Boolean> cir) {
-		if (LimpController.active()) {
+		if (LimpController.active() || com.jaymoskitchen.client.ragdoll.RisePose.holdsLocal()) {
 			cir.setReturnValue(false);
 		}
 	}
@@ -22,7 +22,7 @@ abstract class MinecraftLimpMixin {
 	@Inject(method = "continueAttack", at = @At("HEAD"), cancellable = true, require = 0)
 	private void jaymoskitchen$limpNoMining(boolean down, CallbackInfo ci) {
 		// only while the button's held: letting go still runs, so a half-dug block is let go of
-		if (down && LimpController.active()) {
+		if (down && (LimpController.active() || com.jaymoskitchen.client.ragdoll.RisePose.holdsLocal())) {
 			ci.cancel();
 		}
 	}

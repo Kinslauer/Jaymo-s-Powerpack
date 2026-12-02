@@ -52,6 +52,7 @@ public class JaymosKitchen implements ModInitializer {
 		com.jaymoskitchen.ragdoll.LivingRagdolls.register();
 		// mobs knocked limp by heavy blows and big blades (its LIMP attachment is class-loaded here, on both sides)
 		com.jaymoskitchen.ragdoll.MobRagdolls.register();
+		com.jaymoskitchen.ragdoll.GetUp.register();
 		// Ragdollified plays a dying body's fall (the corpse lies down where it lands)
 		com.jaymoskitchen.compat.RagdollifiedCompat.register();
 		// (the shulker bowl first: the End dishes served in it leave one behind)
