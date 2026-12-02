@@ -170,7 +170,6 @@ final class SmokeCloudshaper {
 		}
 		if (ticks >= ASCEND_TICKS) {
 			STORM_TICKS.remove(id);
-			MagicFx.spectacle("A7", level, player.position(), "pierre02/cosmicmist", 0.13F, 0xB6C2D2, 36, MagicFx.BLAST, Vec3.ZERO, 3.0F); // A7
 			level.sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY() + 1.0, player.getZ(), 120, 2.0, 1.5, 2.0, 0.15);
 			Fate.ascend(player);
 		}
@@ -334,6 +333,7 @@ final class SmokeCloudshaper {
 		}
 		RAINS.add(new Rain(level, player.getUUID(), ground, top, level.getGameTime() + RAIN_TICKS, soot));
 		Vec3 cloud = new Vec3(ground.getX() + 0.5, top, ground.getZ() + 0.5);
+		MagicFx.spectacle("A7", level, cloud, "pierre02/cosmicmist", 0.22F, soot ? 0x50445A : 0xB6C2D2, 36, MagicFx.BLAST, Vec3.ZERO, 3.0F); // A7
 		if (soot) {
 			SmokeField.puff(level, cloud, 30.0F, player);
 		} else {
