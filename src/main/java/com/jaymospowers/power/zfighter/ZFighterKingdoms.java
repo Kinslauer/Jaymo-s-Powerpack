@@ -63,6 +63,8 @@ public final class ZFighterKingdoms {
 	private static Method AROUND;
 	/** (0.18.54) Kingdoms' Careers.flown(pilot, passenger, level, pos) and Careers.firstFind(player, world, kind). */
 	private static Method FLOWN, FIRST_FIND;
+	/** Kingdoms' Speech.say(level, speaker, words, colour, range) and Overheard.fightSeen(player, at, lines) (the Z Fighter's scenes). */
+	private static Method SAY, FIGHT_SEEN;
 	private static Object[] STATS;
 	private static int STAT_MAX;
 	private static final long UNKNOWN = Long.MIN_VALUE, CHILD = Long.MIN_VALUE + 1;
@@ -192,6 +194,49 @@ public final class ZFighterKingdoms {
 			} catch (ReflectiveOperationException | LinkageError e) {
 				TRAINED = null;
 			}
+			try {
+				SAY = Class.forName("com.jaymoskingdoms.Speech").getMethod("say", ServerLevel.class, Entity.class,
+					net.minecraft.network.chat.Component.class, int.class, double.class);
+			} catch (ReflectiveOperationException | LinkageError e) {
+				SAY = null;
+			}
+			try {
+				FIGHT_SEEN = Class.forName("com.jaymoskingdoms.Overheard").getMethod("fightSeen", ServerPlayer.class, BlockPos.class, List.class);
+			} catch (ReflectiveOperationException | LinkageError e) {
+				FIGHT_SEEN = null;
+			}
+		}
+	}
+
+	/**
+	 * {@code speaker} says {@code words} in a speech bubble (Kingdoms' Speech, heard within {@code range}); false without
+	 * Kingdoms, and the caller says it its own way.
+	 */
+	static boolean say(Entity speaker, net.minecraft.network.chat.Component words, int color, double range) {
+		if (SAY == null || !(speaker.level() instanceof ServerLevel level)) {
+			return false;
+		}
+		try {
+			SAY.invoke(null, level, speaker, words, color, range);
+			return true;
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			SAY = null;
+			return false;
+		}
+	}
+
+	/**
+	 * Townsfolk who saw {@code player}'s fight at {@code at} talk about it in {@code lines} for a few days (Kingdoms'
+	 * town talk, for each settlement with someone in sight of it); nothing without Kingdoms or when no one saw.
+	 */
+	static void fightSeen(ServerPlayer player, BlockPos at, List<net.minecraft.network.chat.Component> lines) {
+		if (FIGHT_SEEN == null) {
+			return;
+		}
+		try {
+			FIGHT_SEEN.invoke(null, player, at, lines);
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			FIGHT_SEEN = null;
 		}
 	}
 

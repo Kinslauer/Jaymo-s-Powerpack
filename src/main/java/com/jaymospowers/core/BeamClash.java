@@ -97,6 +97,23 @@ public final class BeamClash {
 	public static final int GRACE_TICKS = 6;
 	/** The push wavers by up to this much a tick, so no two clashes run the same. */
 	public static final float JITTER = 0.004F;
+	/**
+	 * Andy (Z Fighter beat sheet, Z5): "The clash should start without your input, and maintains throughout the camera
+	 * swing, when it gets back the letterboxing fades and you should go right into the beam struggle". For this many ticks
+	 * after two streams lock (when a player is in it) the clash holds by itself while the film swings round it
+	 * (client BeamCinematic): the knot doesn't move, nobody lets go by looking away or letting a key up, and taps count
+	 * for nothing. Then the struggle is his.
+	 */
+	public static final int INTRO_TICKS = 50;
+	/**
+	 * (Z Fighter beat sheet, Z5) A friend beside a clashing player who holds use feeds their side: each feeder within
+	 * {@link #FEED_RANGE} adds {@link #FEED_PUSH} a tick (at most {@link #FEED_MOST} of them), tiring as they do, and their
+	 * ki is seen pouring into the stream in a second colour ({@link #FEED_COLOR}). A feed counts while their client last
+	 * said so within {@link #FEED_FRESH} ticks.
+	 */
+	public static final double FEED_RANGE = 4.5;
+	public static final float FEED_PUSH = 0.0025F, FEED_EXHAUSTION = 0.08F;
+	public static final int FEED_MOST = 3, FEED_FRESH = 4, FEED_COLOR = 0x9FE8FF;
 	/** A stalemate this long detonates the knot (8 s). */
 	public static final int MAX_TICKS = 160;
 	/** A user looking further than this off the knot has let go (cosine: 60 degrees). */
@@ -225,6 +242,17 @@ public final class BeamClash {
 			buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readShort(), buf.readBoolean()));
 	}
 
+	/** Client → server: I'm holding use beside a friend's clash, feeding it (Z5). */
+	public record Feed() implements CustomPacketPayload {
+		public static final Type<Feed> TYPE = new Type<>(JaymosPowers.id("beam_clash_feed"));
+		public static final StreamCodec<ByteBuf, Feed> CODEC = StreamCodec.unit(new Feed());
+
+		@Override
+		public Type<? extends CustomPacketPayload> type() {
+			return TYPE;
+		}
+	}
+
 	public static final AttachmentType<State> CLASH = AttachmentRegistry.create(JaymosPowers.id("beam_clash"),
 		builder -> builder.syncWith(State.STREAM_CODEC, AttachmentSyncPredicate.all()));
 
@@ -274,6 +302,8 @@ public final class BeamClash {
 		int kind;
 		/** An NPC side has had its surge of desperation. */
 		boolean jumped;
+		/** The friends who have fed this side (each is named once). */
+		final java.util.Set<UUID> fedBy = new java.util.HashSet<>();
 
 		Side(UUID id, @Nullable Beam beam, @Nullable NpcStream npc) {
 			this.id = id;
@@ -295,6 +325,8 @@ public final class BeamClash {
 		/** +1: the knot is on b (a is winning). */
 		float balance;
 		int age;
+		/** Ticks of the film's swing still to run ({@link #INTRO_TICKS}); the clash holds by itself while above 0. */
+		int intro;
 		Vec3 knot = Vec3.ZERO;
 
 		Clash(Side a, Side b, float balance) {
@@ -316,12 +348,17 @@ public final class BeamClash {
 	private static final Map<UUID, Clash> BY_PLAYER = new HashMap<>();
 	/** Player (or NPC) → the game time their streams rest until (after losing or a detonation). */
 	private static final Map<UUID, Long> RESTING = new HashMap<>();
+	/** Player → the game time they last said they were feeding a friend's clash. */
+	private static final Map<UUID, Long> FEEDING = new HashMap<>();
 
 	private BeamClash() {
 	}
 
 	public static void init() {
 		PayloadTypeRegistry.clientboundPlay().register(Spin.TYPE, Spin.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Feed.TYPE, Feed.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(Feed.TYPE, (payload, context) ->
+			FEEDING.put(context.player().getUUID(), context.player().level().getGameTime()));
 		BeamClashTiming.init();
 		ServerTickEvents.END_SERVER_TICK.register(BeamClash::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
@@ -329,6 +366,7 @@ public final class BeamClash {
 			BY_PLAYER.clear();
 			RESTING.clear();
 			NPC.clear();
+			FEEDING.clear();
 		});
 	}
 
@@ -438,7 +476,7 @@ public final class BeamClash {
 	}
 
 	private static void tap(ServerPlayer player, Clash clash, Side side, long now) {
-		if (now - side.lastTap >= TAP_MIN_TICKS) {
+		if (clash.intro <= 0 && now - side.lastTap >= TAP_MIN_TICKS) {
 			side.lastTap = now;
 			float weight = weight(side, clash.other(side));
 			side.surge = Math.min(SURGE_MAX * weight, side.surge + TAP_PUSH * weight);
@@ -462,7 +500,7 @@ public final class BeamClash {
 	 */
 	public static boolean shove(ServerPlayer player, float taps, float cap) {
 		Clash clash = BY_PLAYER.get(player.getUUID());
-		if (clash == null) {
+		if (clash == null || clash.intro > 0) {
 			return false;
 		}
 		Side side = clash.side(player.getUUID());
@@ -629,6 +667,8 @@ public final class BeamClash {
 		double share = Math.clamp(mid / apart, START_SHARE_MIN, 1.0 - START_SHARE_MIN);
 		Clash clash = new Clash(new Side(s.user.getUUID(), s.beam, s.npc), new Side(t.user.getUUID(), t.beam, t.npc), (float)(share * 2.0 - 1.0));
 		clash.knot = s.from.add(t.from.subtract(s.from).scale(share));
+		// (Z5) the film's swing first, the clash holding by itself, when anyone is watching it from inside
+		clash.intro = s.user instanceof Player || t.user instanceof Player ? INTRO_TICKS : 0;
 		CLASHES.add(clash);
 		BY_PLAYER.put(clash.a.id, clash);
 		BY_PLAYER.put(clash.b.id, clash);
@@ -641,8 +681,10 @@ public final class BeamClash {
 		level.sendParticles(ParticleTypes.GUST_EMITTER_SMALL, k.x, k.y, k.z, 1, 0.0, 0.0, 0.0, 0.0);
 		shake(s.user, LOCK_SHAKE, k);
 		shake(t.user, LOCK_SHAKE, k);
-		say(s.user, lockedMessage(s.beam));
-		say(t.user, lockedMessage(t.beam));
+		if (clash.intro <= 0) {
+			say(s.user, lockedMessage(s.beam));
+			say(t.user, lockedMessage(t.beam));
+		}
 	}
 
 	private static Component lockedMessage(@Nullable Beam beam) {
@@ -700,6 +742,30 @@ public final class BeamClash {
 		}
 		ServerLevel level = (ServerLevel)a.level();
 		long now = level.getGameTime();
+		if (clash.intro > 0 && aOn && bOn) {
+			// (Z5) the swing: nobody's input counts yet, so nobody can lose it by looking round at the film
+			clash.intro--;
+			clash.a.releasedAt = -1;
+			clash.b.releasedAt = -1;
+			clash.a.surge = 0.0F;
+			clash.b.surge = 0.0F;
+			for (LivingEntity user : new LivingEntity[] {a, b}) {
+				if (!(user instanceof Player)) {
+					user.setDeltaMovement(Vec3.ZERO);
+					user.syncVelocity = true;
+					if (user instanceof Mob mob) {
+						mob.getNavigation().stop();
+					}
+				}
+			}
+			knot(level, clash, a, b);
+			if (clash.intro == 0) {
+				say(a, lockedMessage(clash.a.beam));
+				say(b, lockedMessage(clash.b.beam));
+			}
+			sync(clash, a, b);
+			return true;
+		}
 		// a release that outlasts the grace is letting go (a fired beam isn't held)
 		aOn &= clash.a.fired() || clash.a.releasedAt < 0 || now - clash.a.releasedAt <= GRACE_TICKS;
 		bOn &= clash.b.fired() || clash.b.releasedAt < 0 || now - clash.b.releasedAt <= GRACE_TICKS;
@@ -850,7 +916,45 @@ public final class BeamClash {
 			say(user, Component.translatable("message.jaymospowers.beam_clash.power_up"));
 			say(other, Component.translatable("message.jaymospowers.beam_clash.they_power_up"));
 		}
-		return BASE_PUSH * power + side.surge + (user.getRandom().nextFloat() - 0.5F) * JITTER;
+		return BASE_PUSH * power + side.surge + fed(user, other, side) + (user.getRandom().nextFloat() - 0.5F) * JITTER;
+	}
+
+	/** What friends beside {@code user} add this tick by holding use (Z5), and their ki seen pouring into the stream. */
+	private static float fed(LivingEntity user, LivingEntity other, Side side) {
+		if (!(user instanceof ServerPlayer self) || FEEDING.isEmpty()) {
+			return 0.0F;
+		}
+		ServerLevel level = self.level();
+		long now = level.getGameTime();
+		float add = 0.0F;
+		int feeders = 0;
+		for (ServerPlayer friend : level.players()) {
+			Long said = FEEDING.get(friend.getUUID());
+			if (friend == self || friend == other || said == null || now - said > FEED_FRESH || !friend.isAlive() || friend.isSpectator()
+				|| BY_PLAYER.containsKey(friend.getUUID()) || friend.distanceToSqr(self) > FEED_RANGE * FEED_RANGE) {
+				continue;
+			}
+			if (++feeders > FEED_MOST) {
+				break;
+			}
+			add += FEED_PUSH;
+			friend.causeFoodExhaustion(FEED_EXHAUSTION);
+			if (now % 2 == 0) {
+				// their ki pours from their hands into yours, in its own colour
+				Vec3 from = friend.getEyePosition().add(friend.getLookAngle().scale(0.4)).add(0.0, -0.4, 0.0);
+				Vec3 to = self.getEyePosition().add(0.0, -0.4, 0.0);
+				for (int i = 1; i <= 4; i++) {
+					Vec3 at = from.lerp(to, i / 5.0);
+					level.sendParticles(MagicFx.mote(FEED_COLOR, 0.6F), at.x, at.y, at.z, 1, 0.05, 0.05, 0.05, 0.0);
+				}
+			}
+			if (side.fedBy.add(friend.getUUID())) {
+				say(self, Component.translatable("message.jaymospowers.beam_clash.fed", friend.getDisplayName()));
+				say(friend, Component.translatable("message.jaymospowers.beam_clash.feeding", self.getDisplayName()));
+				level.playSound(null, friend.getX(), friend.getY(), friend.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.6F, 1.4F);
+			}
+		}
+		return add;
 	}
 
 	/** What happens in and around the knot: smoke churned in, soot blinding, bystanders thrown out. */

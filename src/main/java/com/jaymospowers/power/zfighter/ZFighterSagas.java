@@ -36,8 +36,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Enemy;
@@ -82,6 +80,8 @@ public final class ZFighterSagas {
 	static final double PARTY_RANGE = 64.0;
 	/** How often (ticks) the steps that watch you are checked. */
 	static final int SCAN_TICKS = 20;
+	/** How often a place step's place is felt while it's open (ticks; with Ki Sense on, or a Giant). */
+	static final int SENSE_EVERY = 2400;
 	/** How near a shrine, the Tower and the like must be to count as found (blocks, flat). */
 	static final double SHRINE_RANGE = 14.0, TOWER_RANGE = 30.0;
 	/** A boss steps in this many ticks after the step opens, and again (if he is gone) this often. */
@@ -188,6 +188,14 @@ public final class ZFighterSagas {
 	static void init() {
 		ServerTickEvents.END_SERVER_TICK.register(ZFighterSagas::tick);
 		ServerLivingEntityEvents.AFTER_DEATH.register(ZFighterSagas::afterDeath);
+		// (Z Fighter beat sheet, Z9) a saga boss going down is the win: the choice what to do with him comes after
+		ZFighterStoryFight.FELL.add((player, foe) -> {
+			Data data = of(player);
+			if (data.active() && step(data.saga(), data.step()).kind() == Kind.BOSS && foe.entityTags().contains(stepTag(data.saga(), data.step()))) {
+				foe.removeTag(stepTag(data.saga(), data.step()));
+				advance(player);
+			}
+		});
 		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
 			boolean master = entity.entityTags().contains(ZFighterMasters.TAG) || entity.entityTags().contains(ZFighterMasters.DARK_TAG);
 			if (!master || hand != InteractionHand.MAIN_HAND || player.getMainHandItem().isEmpty() || !player.isShiftKeyDown() || ZFighterNpcs.viaMca(entity)) {
@@ -311,7 +319,7 @@ public final class ZFighterSagas {
 			player.sendSystemMessage(Component.translatable("message.jaymospowers.zfighter_saga_no_spark").withStyle(ChatFormatting.GRAY));
 			return;
 		}
-		if (story(player, keeper)) {
+		if (task(player, giver) || story(player, keeper)) {
 			return;
 		}
 		if (ZFighterSideQuests.talk(player, giver, keeper)) {
@@ -381,11 +389,47 @@ public final class ZFighterSagas {
 			target = ZFighterKingdoms.nearestMonolith(level, player.blockPosition());
 		}
 		if (target == null) {
-			player.sendSystemMessage(Component.translatable("message.jaymospowers.zfighter_saga_hint_none").withStyle(ChatFormatting.GRAY));
+			ZFighterScenes.nothing(player);
 			return;
 		}
-		player.sendSystemMessage(Component.translatable("message.jaymospowers.zfighter_saga_hint", Math.round(Math.sqrt(flat(player, target))),
-			Component.translatable("compass.jaymospowers." + compass(player, target))).withStyle(ChatFormatting.GRAY));
+		// (Z Fighter beat sheet, Z2) no line of distance and bearing: you feel which way it lies
+		ZFighterScenes.sense(player, net.minecraft.world.phys.Vec3.atCenterOf(target), placeStrength(step.kind()), false);
+	}
+
+	/** How strongly a place is felt: a sleeping Giant most, the Tower's height less, a shrine's stone least. */
+	private static float placeStrength(Kind kind) {
+		return kind == Kind.GIANT ? 1.0F : kind == Kind.TOWER ? 0.75F : 0.55F;
+	}
+
+	/**
+	 * (Z Fighter beat sheet, Z6) A master spoken to on a training step sets a task you can see, and says why the story
+	 * needs it; the step's count still ends it too. True if a task was set (or one is running).
+	 */
+	private static boolean task(ServerPlayer player, Entity giver) {
+		Data data = of(player);
+		if (!data.active() || !(giver instanceof LivingEntity master) || !giver.entityTags().contains(ZFighterMasters.TAG)) {
+			return false;
+		}
+		Step step = step(data.saga(), data.step());
+		List<ZFighterTasks.Kind> chain = switch (step.kind()) {
+			case STATS -> data.saga() == 0 ? List.of(ZFighterTasks.Kind.DODGE, ZFighterTasks.Kind.STANCE)
+				: List.of(ZFighterTasks.Kind.BOULDER, ZFighterTasks.Kind.WATERFALL);
+			default -> List.of();
+		};
+		if (chain.isEmpty()) {
+			return false;
+		}
+		if (ZFighterTasks.busy(player)) {
+			return true;
+		}
+		int saga = data.saga(), at = data.step();
+		ZFighterTasks.set(player, master, chain, "task.jaymospowers.zfighter.why." + key(saga) + "." + at, () -> {
+			Data now = of(player);
+			if (now.active() && now.saga() == saga && now.step() == at) {
+				advance(player);
+			}
+		});
+		return true;
 	}
 
 	private static double flat(Entity entity, BlockPos spot) {
@@ -428,6 +472,7 @@ public final class ZFighterSagas {
 		ZFighterTraining.grant(player, Math.round(STEP_TP * reward));
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6F, 1.4F);
 		clearBosses(player);
+		ZFighterTasks.drop(player);
 		int next = data.step() + 1;
 		if (next >= stepCount(data.saga())) {
 			finish(player, data);
@@ -466,8 +511,10 @@ public final class ZFighterSagas {
 		ServerLevel level = player.level();
 		level.sendParticles(MagicFx.LIGHT, player.getX(), player.getY() + 1.0, player.getZ(), 40, 0.5, 0.9, 0.5, 0.06);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1.0F, 1.0F);
-		level.getServer().getPlayerList().broadcastSystemMessage(Component.translatable("message.jaymospowers.zfighter_saga_told", player.getDisplayName(),
-			title(data.saga())).withStyle(ChatFormatting.GRAY), false);
+		// (Z Fighter beat sheet, Z8) no line to the whole server: the folk who see it talk of it, the master hears
+		ZFighterMemory.told(player, saga.technique());
+		ZFighterKingdoms.fightSeen(player, player.blockPosition(), List.of(Component.translatable("town.jaymospowers.zfighter.told."
+			+ player.getRandom().nextInt(ZFighterStoryFight.TALK_LINES), player.getDisplayName(), title(data.saga()))));
 	}
 
 	/** The items a saga ends with, for a reward scale. */
@@ -530,6 +577,10 @@ public final class ZFighterSagas {
 			};
 			if (done) {
 				advance(player);
+			} else if ((step.kind() == Kind.SHRINE || step.kind() == Kind.TOWER || step.kind() == Kind.GIANT) && now % SENSE_EVERY == 0
+				&& (ZFighterKiSense.isOn(player) || placeStrength(step.kind()) >= 1.0F)) {
+				// (Z2) with Ki Sense on, or a power big enough to feel without it, the place calls now and then
+				hint(player, step);
 			}
 		}
 	}
@@ -584,7 +635,7 @@ public final class ZFighterSagas {
 		long now = level.getGameTime();
 		String tag = stepTag(data.saga(), data.step());
 		boolean there = !level.getEntitiesOfClass(ZFighterRogue.class, player.getBoundingBox().inflate(BOSS_NEAR),
-			e -> e.isAlive() && e.entityTags().contains(tag)).isEmpty();
+			e -> e.isAlive() && e.entityTags().contains(tag) && !e.entityTags().contains(ZFighterStoryFight.FALLEN_TAG)).isEmpty();
 		if (there) {
 			NEXT_BOSS.put(player.getUUID(), now + BOSS_RESPAWN);
 			return;
@@ -631,23 +682,27 @@ public final class ZFighterSagas {
 		fighter.addTag(ownerTag(player.getUUID()));
 		fighter.addTag(stepTag(data.saga(), data.step()));
 		fighter.setPersistenceRequired();
-		fighter.setTarget(player);
 		level.addFreshEntity(fighter);
-		LightningBolt bolt = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
-		if (bolt != null) {
-			bolt.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
-			bolt.setVisualOnly(true);
-			level.addFreshEntity(bolt);
-		}
-		level.playSound(null, at, SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 3.0F, 1.3F);
-		player.sendSystemMessage(Component.translatable("message.jaymospowers.zfighter_saga_boss", fighter.getDisplayName()).withStyle(ChatFormatting.RED));
+		// (Z Fighter beat sheet, Z3, Z4) he comes in his own way, stops and has his words first
+		ZFighterStoryFight.begin(player, fighter, boss.key(), fighter.getDisplayName(), entrance(boss.key()), data.saga(), null);
+	}
+
+	/** How each boss comes in: the Ash Rival drops from a height, the Hollow King walks out of a heat haze, others in lightning. */
+	private static ZFighterScenes.Entrance entrance(String boss) {
+		return switch (boss) {
+			case "rival" -> ZFighterScenes.Entrance.DROP;
+			case "hollow" -> ZFighterScenes.Entrance.HAZE;
+			default -> ZFighterScenes.Entrance.LIGHTNING;
+		};
 	}
 
 	/** Sends his saga's bosses away (the step is over, or he gave up). */
 	private static void clearBosses(ServerPlayer player) {
 		String tag = ownerTag(player.getUUID());
 		ServerLevel level = player.level();
-		for (ZFighterRogue boss : level.getEntities(EntityTypeTest.forClass(ZFighterRogue.class), e -> e.entityTags().contains(tag))) {
+		// (a fallen one lies where he fell until the choice is made: ZFighterStoryFight)
+		for (ZFighterRogue boss : level.getEntities(EntityTypeTest.forClass(ZFighterRogue.class), e -> e.entityTags().contains(tag)
+			&& !e.entityTags().contains(ZFighterStoryFight.FALLEN_TAG))) {
 			boss.discard();
 		}
 	}

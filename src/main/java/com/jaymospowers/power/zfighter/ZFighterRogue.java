@@ -215,6 +215,12 @@ public class ZFighterRogue extends Monster {
 	}
 
 	@Override
+	public void setTarget(@org.jspecify.annotations.Nullable LivingEntity target) {
+		// (Z Fighter beat sheet, Z4) a story foe holding off to talk takes no one on until his words are done
+		super.setTarget(target != null && ZFighterWords.talking(this) ? null : target);
+	}
+
+	@Override
 	protected void customServerAiStep(ServerLevel level) {
 		super.customServerAiStep(level);
 		boolean tyrant = tyrant();

@@ -67,7 +67,6 @@
   "message.jaymospowers.space_flag_not_yet": "The flag is not for planting yet, or not here.",
   "message.jaymospowers.space_flag_blocked": "Clear room for the pole and the cloth first.",
   "message.jaymospowers.space_done": "%1$s! +%2$s TP and the planet's ore.",
-  "message.jaymospowers.space_told": "%1$s has earned a title: %2$s.",
   "block.jaymospowers.space_pod_wreck": "Wrecked Space Pod",
   "message.jaymospowers.pod_wreck.missing": "The wreck comes apart in your hands. Still missing: %s.",
   "message.jaymospowers.pod_wreck.whole": "Nothing is missing, but a fin is bent.",
