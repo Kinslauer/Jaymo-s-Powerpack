@@ -242,6 +242,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		FallingTree.register();
 		// blocks a blast throws, landing as blocks where they come down (ported from Incoming, GPL v3)
 		ThrownBlock.register();
+		// a blast's fireball, cloud and dust (ported from Incoming, GPL v3)
+		BlastSmoke.register();
 		LOGGER.debug("falling tree attachments: {} {}", FallingTree.PIECES, FallingTree.HEADING);
 		// 0.5.25: trees take chops to fell (TreeChop's way), the chopped logs narrowing
 		ChoppedLog.register();
