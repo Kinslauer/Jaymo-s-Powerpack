@@ -20658,3 +20658,12 @@ Andy's smoke picks, wave 3 (the Physics Mod fire look, remade in our own code; t
   MCA's menu never loaded, Jade's themes among them (its panel then failed every tick: "Failed to apply theme").
   Fixed; the buttons are back on the talk menu. Resource packs taken off by it have to be ticked again once.
 - Compiled; the button list parses as JSON. Not played.
+
+## 0.15.93 (2026-12-02): Z Fighter quests wave 1 - hails to a foe before the fight, town talk of a fight (#2619)
+
+For Jaymo's Powers' Z Fighter beat sheet (Z4, Z8):
+- **Hails**: a Z Fighter story foe who has stopped to talk before the fight (Powers' `jaymospowers_words` tag) hears the
+  hails wheel like a humanoid, and Powers answers him (`PowersCompat.wordsHailed`, before a tale's own answer).
+- **Town talk of a fight** (`Overheard.fightSeen`, public): every settlement with a grown townsman in sight of a
+  fighter's fight (within 40 blocks) talks about it for the town-talk days, as of any tale's aftermath.
+- Compiled; not played.
