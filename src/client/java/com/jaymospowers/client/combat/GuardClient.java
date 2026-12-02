@@ -36,7 +36,7 @@ public final class GuardClient {
 	static final int BAR_LINGER = 6;
 	/** A landed parry's flash (ticks). */
 	static final int FLASH_TICKS = 10;
-	static final int PERFECT_COLOR = 0xFFFFFFFF, PARRY_COLOR = 0xFFFFC940, BLOCK_COLOR = 0xFF7A7A7A, NOTCH_COLOR = 0xFFE03A2A;
+	static final int PERFECT_COLOR = 0xFFFFFFFF, PARRY_COLOR = 0xFFFFC940, BLOCK_COLOR = 0xFF7A7A7A, NOTCH_COLOR = 0xFFE03A2A, SLIVER_COLOR = 0xFFD01818;
 	/** The lunge: a foe at most this far past your reach (blocks), this close inside it still counts as out. */
 	static final double LUNGE_RANGE = 3.0, LUNGE_SLACK = 0.4;
 	/** Its speed (blocks a tick): this much per block of gap plus one, between these. */
@@ -131,7 +131,7 @@ public final class GuardClient {
 		float partial = delta.getGameTimeDeltaPartialTick(false);
 		float held;
 		// the coloured stretch of the bar: [0, perfect) white, [from, parry) gold, the rest grey (ticks from the raise)
-		int perfect, from, parry, span;
+		int perfect, from, parry, span, sliver = 0;
 		if (Guard.raised(player)) {
 			held = player.getTicksUsingItem() + partial;
 			boolean eager = shown != null && shown.eager();
@@ -141,6 +141,15 @@ public final class GuardClient {
 			from = perfect;
 			parry = eager ? 0 : Guard.PARRY_TICKS[keen] + (locked ? Guard.LOCK_PARRY_BONUS[keen] : 0);
 			span = Guard.PARRY_TICKS[keen] + (locked ? Guard.LOCK_PARRY_BONUS[keen] : 0) + BAR_LINGER;
+		} else if (shown != null && shown.window() > 0 && com.jaymospowers.power.arsenal.ArsenalGuard.guarding(player)) {
+			// the Arsenal's rift arms: the red sliver, then the perfect parry, then the parry, all closed while the parry cools
+			held = player.level().getGameTime() - shown.start() + partial;
+			boolean ready = shown.readyAt() <= shown.start();
+			sliver = ready ? com.jaymospowers.power.arsenal.ArsenalGuard.SLIVER_TICKS : 0;
+			perfect = ready ? com.jaymospowers.power.arsenal.ArsenalGuard.PERFECT_TICKS : 0;
+			from = perfect;
+			parry = ready ? shown.window() : 0;
+			span = shown.window() + BAR_LINGER;
 		} else if (shown != null && shown.window() > 0 && (ZFighterGuard.guarding(player) || DarktideGuard.guarding(player))) {
 			// a power's own guard: one window, closed until its parry is ready again
 			held = player.level().getGameTime() - shown.start() + partial;
@@ -163,6 +172,10 @@ public final class GuardClient {
 		int perfectX = left + width * perfect / span, fromX = left + width * from / span, parryX = left + width * Math.max(from, parry) / span;
 		graphics.fill(left - 1, y - 1, left + width + 1, y + BAR_HEIGHT + 1, HudStyle.PLATE);
 		graphics.fill(left, y, perfectX, y + BAR_HEIGHT, PERFECT_COLOR);
+		if (sliver > 0) {
+			// (the Arsenal's Guard stance) the red sliver at the very start
+			graphics.fill(left, y, left + Math.max(1, width * sliver / span), y + BAR_HEIGHT, SLIVER_COLOR);
+		}
 		graphics.fill(perfectX, y, fromX, y + BAR_HEIGHT, BLOCK_COLOR);
 		graphics.fill(fromX, y, parryX, y + BAR_HEIGHT, PARRY_COLOR);
 		graphics.fill(parryX, y, left + width, y + BAR_HEIGHT, BLOCK_COLOR);

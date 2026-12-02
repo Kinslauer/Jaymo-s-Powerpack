@@ -163,6 +163,7 @@ public final class ArsenalPower implements Power {
 		ArsenalLeaning.init();
 		ArsenalFar.init();
 		ArsenalFootwork.init();
+		ArsenalGuard.init();
 		ArsenalReach.init();
 		ArsenalAnywhere.init();
 		Summoned.TYPE = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, JaymosPowers.id("arsenal_summoned"),
