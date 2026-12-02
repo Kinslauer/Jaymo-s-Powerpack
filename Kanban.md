@@ -13,6 +13,8 @@ kanban-plugin: board
 - [ ] [[Inbox/mythos-k1|mythos-k1]] · for 💻 Odysseus · open
 - [ ] [[Inbox/mythos-k7|mythos-k7]] · for 💻 Odysseus · open
 - [ ] [[Inbox/mythos-p2|mythos-p2]] · for 💻 Odysseus · open
+- [ ] [[Inbox/rpg-classes-5|rpg-classes-5]] · for 💻 Odysseus · open
+- [ ] [[Inbox/rpg-classes-6|rpg-classes-6]] · for 💻 Odysseus · open
 
 
 ## Being built
@@ -28,8 +30,6 @@ kanban-plugin: board
 
 - [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for ☁️ Cloud · blocked
 - [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
-- [ ] [[Inbox/rpg-classes-5|rpg-classes-5]] · for 💻 Odysseus · blocked
-- [ ] [[Inbox/rpg-classes-6|rpg-classes-6]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/rpg-classes-7|rpg-classes-7]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/rpg-classes-8|rpg-classes-8]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-k2|mythos-k2]] · for 💻 Odysseus · blocked
