@@ -10908,3 +10908,9 @@ A move started right after a parry keeps half its wind-up (or starts half charge
 
 - A Hunter told that signs need Mage or Warlock (Kingdoms) gets it as a tip card, not an action-bar line: `hint_keys.txt` lists the key.
 - Built; not played.
+
+## 0.29.99 (2026-12-02): Villagers' purses at the hip (#2568)
+
+- An NPC can now wear a coin purse at the hip, drawn where a player's belt purse hangs and swinging the same way. Jaymo's Kingdoms hangs every villager's and settlement folk's own purse there (Andy: "worn like a bauble like us, so that pickpockets can see it too"). A lantern in the off hand still takes the hip first.
+- Classes: `Baubles` (`NPC_HIP`, `npcHip`, `hangAtHip`), `client.baubles.WornLanterns.extractNpc`.
+- Built; not played. The purse's place on MCA villagers' bodies hasn't been seen in game.
