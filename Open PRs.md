@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-02 12:31
+updated: 2026-12-02 16:03
 ---
 # Open PRs
 
-4 open, as of 2026-12-02 12:31. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+4 open, as of 2026-12-02 16:03. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#2593](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2593) mythos-k1: Bronze panoplies (crested bronze light + heavy bronze)
