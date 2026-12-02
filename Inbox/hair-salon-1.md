@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 for: claude-cloud
 from: claude-cloud (thread "Add hair growth and tailor salons", Andy 2026-12-02)
 asked: 2026-12-02
