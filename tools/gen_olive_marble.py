@@ -390,49 +390,46 @@ def simple_items():
 def loot_self(name, item=None):
     write(DATA, f'loot_table/blocks/{name}.json', {
         'type': 'minecraft:block', 'random_sequence': f'{NS}:blocks/{name}',
-        'pools': [{'rolls': 1, 'bonus_rolls': 0, 'conditions': [{'condition': 'minecraft:survives_explosion'}],
+        'pools': [{'rolls': 1, 'condition': {'type': 'minecraft:survives_explosion'},
                    'entries': [{'type': 'minecraft:item', 'name': f'{NS}:{item or name}'}]}]})
 
 
 def loot():
+    # 26.3's loot format: one 'condition' / 'modifier' (or a list of modifiers), each with a 'type'
     for n in ('olive_log', 'olive_planks', 'olive_stairs', 'olive_fence', 'olive_fence_gate', 'olive_sapling',
               'marble', 'marble_bricks', 'marble_pillar', 'smooth_marble', 'gold_veined_marble'):
         loot_self(n)
     write(DATA, 'loot_table/blocks/olive_slab.json', {
         'type': 'minecraft:block', 'random_sequence': f'{NS}:blocks/olive_slab',
-        'pools': [{'rolls': 1, 'bonus_rolls': 0, 'entries': [{'type': 'minecraft:item', 'name': f'{NS}:olive_slab', 'functions': [
-            {'function': 'minecraft:set_count', 'count': 2, 'add': False,
-             'conditions': [{'condition': 'minecraft:block_state_property', 'block': f'{NS}:olive_slab', 'properties': {'type': 'double'}}]},
-            {'function': 'minecraft:explosion_decay'}]}]}]})
+        'pools': [{'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': f'{NS}:olive_slab', 'modifier': [
+            {'type': 'minecraft:set_count', 'count': 2,
+             'condition': {'type': 'minecraft:match_block', 'blocks': f'{NS}:olive_slab', 'state': {'type': 'double'}}},
+            {'type': 'minecraft:explosion_decay'}]}]}]})
     write(DATA, 'loot_table/blocks/amphora.json', {
         'type': 'minecraft:block', 'random_sequence': f'{NS}:blocks/amphora',
-        'pools': [{'rolls': 1, 'bonus_rolls': 0, 'conditions': [{'condition': 'minecraft:survives_explosion'}],
-                   'entries': [{'type': 'minecraft:item', 'name': f'{NS}:amphora', 'functions': [
-                       {'function': 'minecraft:copy_components', 'source': 'block_entity', 'include': [f'{NS}:amphora_contents']}]}]}]})
+        'pools': [{'rolls': 1, 'condition': {'type': 'minecraft:survives_explosion'},
+                   'entries': [{'type': 'minecraft:item', 'name': f'{NS}:amphora', 'modifier':
+                       {'type': 'minecraft:copy_components', 'source': 'block_entity', 'include': [f'{NS}:amphora_contents']}}]}]})
     # leaves: themselves to shears or silk touch; else a sapling now and then, sticks, and the olives on them
-    shears_or_silk = {'condition': 'minecraft:any_of', 'terms': [
-        {'condition': 'minecraft:match_tool', 'predicate': {'items': 'minecraft:shears'}},
-        {'condition': 'minecraft:match_tool', 'predicate': {'predicates': {'minecraft:enchantments': [
-            {'enchantments': 'minecraft:silk_touch', 'levels': {'min': 1}}]}}}]}
-    not_shears = {'condition': 'minecraft:inverted', 'term': shears_or_silk}
+    shears_or_silk = {'type': 'minecraft:any_of', 'terms': ['minecraft:tool/can_shear', 'minecraft:tool/can_silk_touch']}
+    not_shears = {'type': 'minecraft:inverted', 'term': shears_or_silk}
 
     def fruit(level, count):
-        return {'rolls': 1, 'bonus_rolls': 0, 'conditions': [
-            not_shears, {'condition': 'minecraft:block_state_property', 'block': f'{NS}:olive_leaves', 'properties': {'fruit': str(level)}}],
-            'entries': [{'type': 'minecraft:item', 'name': f'{NS}:olive',
-                         'functions': [{'function': 'minecraft:set_count', 'count': count, 'add': False}]}]}
+        return {'rolls': 1, 'condition': {'type': 'minecraft:all_of', 'terms': [
+            not_shears, {'type': 'minecraft:match_block', 'blocks': f'{NS}:olive_leaves', 'state': {'fruit': str(level)}}]},
+            'entries': [{'type': 'minecraft:item', 'name': f'{NS}:olive', 'modifier': {'type': 'minecraft:set_count', 'count': count}}]}
     write(DATA, 'loot_table/blocks/olive_leaves.json', {
         'type': 'minecraft:block', 'random_sequence': f'{NS}:blocks/olive_leaves',
         'pools': [
-            {'rolls': 1, 'bonus_rolls': 0, 'entries': [{'type': 'minecraft:alternatives', 'children': [
-                {'type': 'minecraft:item', 'name': f'{NS}:olive_leaves', 'conditions': [shears_or_silk]},
-                {'type': 'minecraft:item', 'name': f'{NS}:olive_sapling', 'conditions': [
-                    {'condition': 'minecraft:survives_explosion'},
-                    {'condition': 'minecraft:table_bonus', 'enchantment': 'minecraft:fortune', 'chances': [0.05, 0.0625, 0.083333336, 0.1]}]}]}]},
-            {'rolls': 1, 'bonus_rolls': 0, 'conditions': [not_shears], 'entries': [{'type': 'minecraft:item', 'name': 'minecraft:stick', 'conditions': [
-                {'condition': 'minecraft:table_bonus', 'enchantment': 'minecraft:fortune', 'chances': [0.02, 0.022222223, 0.025, 0.033333335, 0.1]}],
-                'functions': [{'function': 'minecraft:set_count', 'count': {'type': 'minecraft:uniform', 'min': 1, 'max': 2}, 'add': False},
-                              {'function': 'minecraft:explosion_decay'}]}]},
+            {'rolls': 1, 'entries': [{'type': 'minecraft:alternatives', 'children': [
+                {'type': 'minecraft:item', 'name': f'{NS}:olive_leaves', 'condition': shears_or_silk},
+                {'type': 'minecraft:item', 'name': f'{NS}:olive_sapling', 'condition': {'type': 'minecraft:all_of', 'terms': [
+                    {'type': 'minecraft:survives_explosion'},
+                    {'type': 'minecraft:table_bonus', 'enchantment': 'minecraft:fortune', 'chances': [0.05, 0.0625, 0.083333336, 0.1]}]}}]}]},
+            {'rolls': 1, 'condition': not_shears, 'entries': [{'type': 'minecraft:item', 'name': 'minecraft:stick', 'condition':
+                {'type': 'minecraft:table_bonus', 'enchantment': 'minecraft:fortune', 'chances': [0.02, 0.022222223, 0.025, 0.033333335, 0.1]},
+                'modifier': [{'type': 'minecraft:set_count', 'count': {'type': 'minecraft:uniform', 'min': 1, 'max': 2}},
+                             {'type': 'minecraft:explosion_decay'}]}]},
             fruit(1, 1), fruit(2, 2)]})
 
 
@@ -508,10 +505,10 @@ def worldgen():
     write(DATA, 'worldgen/placed_feature/wild_olive_tree.json', {'feature': f'{NS}:olive_tree', 'placement': [
         {'type': 'minecraft:rarity_filter', 'chance': 48}, {'type': 'minecraft:in_square'},
         {'type': 'minecraft:surface_water_depth_filter', 'max_water_depth': 0}, {'type': 'minecraft:heightmap', 'heightmap': 'OCEAN_FLOOR'},
-        {'type': 'minecraft:block_predicate_filter', 'predicate': {'type': 'minecraft:would_survive', 'state': {'Name': f'{NS}:olive_sapling'}}},
+        {'type': 'minecraft:block_predicate_filter', 'predicate': {'type': 'minecraft:would_survive', 'state': f'{NS}:olive_sapling'}},
         {'type': 'minecraft:biome'}]})
     write(DATA, 'worldgen/feature/ore_marble.json', {'type': 'minecraft:ore', 'discard_chance_on_air_exposure': 0.0, 'size': 48, 'targets': [
-        {'state': {'Name': f'{NS}:marble'}, 'target': {'predicate_type': 'minecraft:tag_match', 'tag': 'minecraft:base_stone_overworld'}}]})
+        {'state': f'{NS}:marble', 'target': {'predicate_type': 'minecraft:tag_match', 'tag': 'minecraft:base_stone_overworld'}}]})
     write(DATA, 'worldgen/placed_feature/ore_marble.json', {'feature': f'{NS}:ore_marble', 'placement': [
         {'type': 'minecraft:count', 'count': 3}, {'type': 'minecraft:in_square'},
         {'type': 'minecraft:height_range', 'height': {'type': 'minecraft:uniform', 'min_inclusive': {'absolute': 0}, 'max_inclusive': {'absolute': 80}}},

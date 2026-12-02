@@ -4,9 +4,7 @@
   "size": 48,
   "targets": [
     {
-      "state": {
-        "Name": "jaymoskitchen:marble"
-      },
+      "state": "jaymoskitchen:marble",
       "target": {
         "predicate_type": "minecraft:tag_match",
         "tag": "minecraft:base_stone_overworld"
