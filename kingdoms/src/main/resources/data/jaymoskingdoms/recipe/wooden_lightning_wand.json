@@ -1,0 +1,26 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "spell_engine"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " AE",
+    " SA",
+    "S  "
+  ],
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "E": "minecraft:copper_ingot",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "jaymoskingdoms:wooden_lightning_wand",
+    "count": 1
+  }
+}

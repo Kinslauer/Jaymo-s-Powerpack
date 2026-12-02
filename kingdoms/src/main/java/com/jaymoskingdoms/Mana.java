@@ -414,6 +414,11 @@ public final class Mana {
 
 	/** (0.7.244) What {@code what} (a spell, a key, an element) is for. */
 	static int intent(String what) {
+		// the water, earth and air arts and the element staves' spells (ElementArts)
+		int art = ElementArts.intent(what);
+		if (art >= 0 && !INTENT.containsKey(what)) {
+			return art;
+		}
 		return INTENT.getOrDefault(what, NewSpells.INTENT.getOrDefault(what, HARM));
 	}
 
@@ -461,6 +466,11 @@ public final class Mana {
 
 	/** The cost of {@code what} (a spell, or a Sorcerer's key: imbue, bolt, mend, renewal, rekindle). */
 	static float cost(String what) {
+		// the water, earth and air arts and the element staves' spells (ElementArts)
+		float art = ElementArts.cost(what);
+		if (art >= 0.0F && !COST.containsKey(what)) {
+			return art;
+		}
 		return COST.getOrDefault(what, NewSpells.COST.getOrDefault(what, 10.0F));
 	}
 

@@ -116,7 +116,8 @@ public final class FormSkills {
 			return null;
 		}
 		String name = spell.getPath().substring(SORC_PREFIX.length());
-		return com.jaymoskingdoms.SorceryPicks.ours(name) ? name : null;
+		// the water, earth and air arts and the element staves' spells (ElementArts) ride the same prefix
+		return com.jaymoskingdoms.SorceryPicks.ours(name) || com.jaymoskingdoms.ElementArts.ours(name) ? name : null;
 	}
 
 	/** The Hunter's cut a spell id stands for, or null. */
@@ -158,6 +159,10 @@ public final class FormSkills {
 		if (sorc != null) {
 			out.add(JaymosKingdoms.MOD_ID + ":" + SORC_PREFIX + sorc);
 		}
+		// the water, earth and air arts a Sorcerer has grown into (ElementArts)
+		for (String art : com.jaymoskingdoms.ElementArts.barSpells(player)) {
+			out.add(JaymosKingdoms.MOD_ID + ":" + SORC_PREFIX + art);
+		}
 		for (String name : HunterCuts.bar(player)) {
 			out.add(JaymosKingdoms.MOD_ID + ":" + HUNT_PREFIX + name);
 		}
@@ -194,8 +199,14 @@ public final class FormSkills {
 			});
 			net.spell_engine.api.spell.event.SpellHandlers.registerCustomDelivery(SORC_HANDLER, (level, spell, caster, targets, context, position) -> {
 				String name = sorcOf(spell.unwrapKey().map(key -> key.identifier()).orElse(null));
-				return name != null && caster instanceof ServerPlayer player && player.level() instanceof net.minecraft.server.level.ServerLevel server
-					&& name.equals(com.jaymoskingdoms.SorceryPicks.barSpell(player)) && com.jaymoskingdoms.SorceryPicks.castKey(player, server, name);
+				if (name == null || !(caster instanceof ServerPlayer player) || !(player.level() instanceof net.minecraft.server.level.ServerLevel server)) {
+					return false;
+				}
+				// the water, earth and air arts, and an element staff's own spell (ElementArts)
+				if (com.jaymoskingdoms.ElementArts.ours(name)) {
+					return com.jaymoskingdoms.ElementArts.barCast(player, server, name);
+				}
+				return name.equals(com.jaymoskingdoms.SorceryPicks.barSpell(player)) && com.jaymoskingdoms.SorceryPicks.castKey(player, server, name);
 			});
 			net.spell_engine.api.spell.event.SpellHandlers.registerCustomDelivery(HUNT_HANDLER, (level, spell, caster, targets, context, position) -> {
 				String name = huntOf(spell.unwrapKey().map(key -> key.identifier()).orElse(null));

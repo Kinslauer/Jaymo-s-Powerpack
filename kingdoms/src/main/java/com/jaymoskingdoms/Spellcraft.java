@@ -155,6 +155,8 @@ public final class Spellcraft {
 		Necromancy.register();
 		Hemomancy.register();
 		SorceryPicks.register();
+		// the water, earth and air arts, the element staves and wands, and the Avatar (ElementArts)
+		ElementArts.register();
 		// (0.7.570) every other element absorbed and thrown as the blood is
 		Absorption.register();
 		// the Mage's staff (0.7.212: and an attuned caster's)
@@ -219,6 +221,14 @@ public final class Spellcraft {
 		AIR_BLOWS.clear();
 		StormArts.clear();
 		SorceryPicks.clear();
+		// the water, earth and air arts (ElementArts)
+		ElementArts.clear();
+	}
+
+	/** Updraft ({@link AirArts}): {@code player}'s next blow with an air blade lifts, whatever count the blows were at. */
+	static void primeAir(UUID player) {
+		int c = AIR_BLOWS.getOrDefault(player, 0);
+		AIR_BLOWS.put(player, c + (AIR_EVERY - 1 - Math.floorMod(c, AIR_EVERY)));
 	}
 
 	// ---- the Mage -----------------------------------------------------------------------------------------------
@@ -361,7 +371,8 @@ public final class Spellcraft {
 			// the spell echoes: no cooldown this time
 			level.sendParticles(Fx.LIGHT, player.getX(), player.getY() + 1.2, player.getZ(), 10, 0.4, 0.5, 0.4, 0.05);
 		} else {
-			int cooldown = MAGE_COOLDOWN.getOrDefault(spell, NewSpells.COOLDOWN.getOrDefault(spell, 40));
+			// the water, earth and air arts' own waits (ElementArts)
+			int cooldown = MAGE_COOLDOWN.getOrDefault(spell, NewSpells.COOLDOWN.getOrDefault(spell, ElementArts.wait(spell, 40)));
 			player.getCooldowns().addCooldown(staff, Math.round(cooldown * ClassCasters.cooldown(player, mage, ATTUNED_COOLDOWN) * MageWand.cooldown(staff)));
 		}
 		MageWand.glint(level, player, staff);
@@ -503,6 +514,10 @@ public final class Spellcraft {
 				Sigils.ward(player, level, element);
 				return;
 			}
+			// water's, earth's and air's quick art: Spring Burst, Stone Skin, Updraft (ElementArts)
+			if (ElementArts.sneakKey(player, level, element)) {
+				return;
+			}
 			Sigils.cast(player, level, element, false);
 			return;
 		}
@@ -546,7 +561,8 @@ public final class Spellcraft {
 			return;
 		}
 		ItemStack held = player.getMainHandItem();
-		if (!blade(held)) {
+		// an element staff or wand of their own element takes the imbue as a blade does (ElementStaves)
+		if (!blade(held) && !ElementStaves.focus(player, held)) {
 			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.imbue.no_blade"));
 			return;
 		}
@@ -641,6 +657,8 @@ public final class Spellcraft {
 			ClassTrees.giveEvery(player, Classes.PlayerClass.CLERIC, ClassTrees.XP_HEAL, "cast", 20L);
 		}
 		Paths.cast(player, level);
+		// the Avatar: restoration's landed cast may wake its echo (the other elements wake on the blow, Avatar)
+		Avatar.afterCast(player, level, spellOrElement);
 		// a cast may surge into something else (the wild bloodline, a cursed place)
 		WildMagic.cast(player, level);
 		// (0.7.244) the caster's aura ripples with what the cast is for (an element's blade or bolt: harm; restoration: healing)

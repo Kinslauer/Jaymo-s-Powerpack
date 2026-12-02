@@ -38,6 +38,8 @@ final class SorcererTree {
 		ClassTrees.add(ArcaneExtras.CHAIN, sorcerer, 1, 3, 12, 3, 4, List.of(), List.of());
 		ClassTrees.add(ArcaneExtras.MEMORY, sorcerer, 1, 2, 18, 4, 1, List.of(Sigils.IMBUE), List.of());
 		ClassTrees.add(ArcaneExtras.WELL_KEY, sorcerer, 1, 3, 22, 6, 2, List.of(), List.of());
+		// RPG classes patch 7: the Avatar, a spell that lands may wake its element's echo
+		ClassTrees.add(com.jaymoskingdoms.Avatar.AVATAR, sorcerer, 1, 3, 20, 5, 3, List.of(), List.of());
 		// the Mage's fire and frost passives, for a Sorcerer of fire or of ice (SorcererElements): three either/or pairs each
 		List<String> imbue = List.of(Sigils.IMBUE);
 		pair(sorcerer, SorcererElements.SCORCHING, SorcererElements.HOT_IMPACT, 5, 1, 7, 0, imbue);
