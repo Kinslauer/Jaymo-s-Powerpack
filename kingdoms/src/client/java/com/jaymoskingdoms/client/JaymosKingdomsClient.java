@@ -62,6 +62,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		LocksClient.register();
 		BoardTermsClient.register();
 		ImpactFxClient.register();
+		// a blast's fireball, cloud and dust, by Incoming's laws
+		com.jaymoskingdoms.client.blast.BlastSmokeClient.register();
 		// (0.7.329) the second batch of Blockbench Workshop creatures
 		com.jaymoskingdoms.client.beasts.BeastsClient.register();
 		EntityRenderers.register(com.jaymoskingdoms.FallingTree.TYPE, FallingTreeRenderer::new);

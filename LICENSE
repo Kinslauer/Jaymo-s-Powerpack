@@ -49,7 +49,8 @@ These keep their own licences, which ship beside them. Nothing in this notice li
   textures, its shrine and altar, ported from lonitys' Celestial Ascent and used under the GNU GPL v3 named on its
   CurseForge page (its mods.toml and gradle.properties still carry the Forge template's "All Rights Reserved").
 - Jaymo's Kingdoms (kingdoms/src/main/resources/licenses/incoming/): the thrown blast debris code (thrown blocks, their
-  ejecta law and tumbling look), ported from ZentixUA's Incoming: Air Strikes & Nukes (GPL v3).
+  ejecta law and tumbling look) and the blast smoke (cloud model, ground dust, ejecta and the smoke and fireball frames
+  in textures/particle/blast), ported from ZentixUA's Incoming: Air Strikes & Nukes (GPL v3).
 - The flintlock gun models (art/guns/, CC BY 4.0, makers in art/guns/CREDITS.md), and the blunderbuss and musketoon
   models from cleannrooster's Frontier Armaments (MIT, src/main/resources/licenses/LICENSE_frontier_armaments and
   kingdoms/src/main/resources/licenses/frontier-armaments-MIT.txt).
