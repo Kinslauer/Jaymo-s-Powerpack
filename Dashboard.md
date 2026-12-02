@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-02 16:03). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-02 12:06). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -6,7 +6,6 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 ## Waiting on you
 
 **Questions for you:**
-- [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · 2026-11-25 11:01 PM: Approved cleanup: excluded from automatic bot pickup, reserved for cloud Claude. Existing Lore-rewritten.md and backup do not establish co…
 - [[Inbox/mythos-c1|mythos-c1]] · 2026-12-02 ON HOLD until mythos-p2 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 - [[Inbox/mythos-c2|mythos-c2]] · 2026-12-02 ON HOLD until mythos-p4 and mythos-c1 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 - [[Inbox/mythos-k2|mythos-k2]] · 2026-12-02 ON HOLD until mythos-k1 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
@@ -24,15 +23,21 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 ## Stuck
 
 - [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]]: stalled, last change 2026-11-29. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
+- [[Agents/stylish-combat|stylish-combat]]: stalled, last change 2026-12-02. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 
 ## On the board
 
-3 waiting for a bot, 4 being built, 0 in review: see [[Kanban]].
+6 waiting for a bot, 2 being built, 0 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2611 quest beats, wave 6 - the beats left out of waves 4 and 5, with what they needed to work (Kingdoms, 2026-12-02)
+- [ ] #2610 stylish combat 3 - dash attacks (Powers, 2026-12-02)
+- [ ] #2609 stylish combat 2 - the Flourish meter and the taunt (Powers, 2026-12-02)
+- [ ] #2608 quest beats, wave 5 - the rest of the tales staged, from The Deserter's Coat to The Wrong Light, and Corin comes to the lists (Kingdoms, 2026-12-02)
+- [ ] #2607 stylish combat 1 - weapon swaps keep the string, jump cancel, enemy steps that show (Powers, Kingdoms, 2026-12-02)
 - [ ] #2606 quest beats, wave 4 - tale scenes: Andy's ticked tales staged, from The Asking Price to A Debt in Potatoes (Kingdoms, 2026-12-02)
 - [ ] #2605 quest beats, wave 3 - board work given scenes: the herder and the howl, the elite's face and his stories, the night held, the traveller's talk and the staged ambush, lamps, builds, blasts, stashes, outlaws, wanted men, the blight, contracts (Kingdoms, 2026-12-02)
 - [ ] #2604 quest beats, wave 2b (part 2) - the errands that take you afield: a chief's vigil and single combat, regicide by night and the oath, the war party's muster, races, legends, escorted ships, a carried-off child (Kingdoms, 2026-12-02)
@@ -88,16 +93,11 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2547 Lasers take off limbs (frost beams need a second's focus); ki blasts are explosives; execution films find a clear angle (Powers, Kingdoms, 2026-12-01)
 - [ ] #2546 First person: raised arms no longer show as two flat brown blocks (Powers, 2026-12-01)
 - [ ] #2545 Halcyon twice the size with real fins; Slow Falling only inside the Cloud Sea (Powers, Kingdoms, 2026-12-01)
-- [ ] #2544 whales and other sea giants spawn only in deep, open water (Kingdoms, 2026-12-01)
-- [ ] #2543 Distant Horizons draws the Overworld, not the Aether overhead (Powers, 2026-12-01)
-- [ ] #2542 dinosaur ragdolls (Powers, Kitchen, 2026-12-01)
-- [ ] #2541 dinosaurs leave bodies and eat their kills (Powers, Kitchen, 2026-12-01)
-- [ ] #2540 grapple reworked - reaching hands, ragdoll holds, jab, punch, slam, throw (Powers, Kingdoms, Kitchen, 2026-12-01)
-- …and 942 older ones.
+- …and 947 older ones.
 
 ## Health
 
-6 problems in the notes: [[Health]].
+4 problems in the notes: [[Health]].
 
 ## Last week
 
