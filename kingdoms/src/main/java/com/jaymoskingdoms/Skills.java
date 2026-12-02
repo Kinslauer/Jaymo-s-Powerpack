@@ -886,10 +886,16 @@ public final class Skills {
 		}
 		int price = respecPrice(player);
 		RESPEC_OFFERS.put(player.getUUID(), wizard.getId());
+		List<Component> options = new java.util.ArrayList<>(List.of(Component.translatable("talk.jaymoskingdoms.wizard.respec.yes",
+			Money.text(player, Money.worth(price))), Component.translatable("talk.jaymoskingdoms.wizard.respec.no")));
+		List<Boolean> enabled = new java.util.ArrayList<>(List.of(Money.canPay(player, Money.worth(price)), true));
+		// the storm's wares after them (StormWares)
+		for (String kind : com.jaymoskingdoms.storm.StormWares.kinds()) {
+			options.add(com.jaymoskingdoms.storm.StormWares.line(player, kind));
+			enabled.add(com.jaymoskingdoms.storm.StormWares.open(player, kind));
+		}
 		ServerPlayNetworking.send(player, new TalkNet.Ask(wizard.getId(), Introductions.called(player, wizard),
-			Component.translatable("talk.jaymoskingdoms.wizard.respec", Money.text(player, Money.worth(price))),
-			List.of(Component.translatable("talk.jaymoskingdoms.wizard.respec.yes", Money.text(player, Money.worth(price))), Component.translatable("talk.jaymoskingdoms.wizard.respec.no")),
-			List.of(Money.canPay(player, Money.worth(price)), true)));
+			Component.translatable("talk.jaymoskingdoms.wizard.respec", Money.text(player, Money.worth(price))), options, enabled));
 	}
 
 	/** An answer to the wizard's offer; false when it wasn't one (it's some other talk). */
@@ -899,7 +905,15 @@ public final class Skills {
 			return Classes.answer(player, answer);
 		}
 		RESPEC_OFFERS.remove(player.getUUID());
-		if (answer.option() != 0 || !(player.level().getEntity(answer.entityId()) instanceof LivingEntity wizard) || !CourtWizards.is(wizard) || wizard.distanceTo(player) > 8.0) {
+		if (!(player.level().getEntity(answer.entityId()) instanceof LivingEntity wizard) || !CourtWizards.is(wizard) || wizard.distanceTo(player) > 8.0) {
+			return true;
+		}
+		List<String> wares = com.jaymoskingdoms.storm.StormWares.kinds();
+		if (answer.option() >= 2 && answer.option() - 2 < wares.size()) {
+			com.jaymoskingdoms.storm.StormWares.sell(player, wizard, wares.get(answer.option() - 2));
+			return true;
+		}
+		if (answer.option() != 0) {
 			return true;
 		}
 		int price = respecPrice(player);

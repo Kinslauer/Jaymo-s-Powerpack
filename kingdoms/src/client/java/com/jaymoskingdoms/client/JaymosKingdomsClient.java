@@ -53,6 +53,9 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		com.jaymoskingdoms.client.music.SceneMusic.register();
 		com.jaymoskingdoms.client.music.PlaceMusic.register();
 		com.jaymoskingdoms.client.trophies.TrophyStandRenderer.register();
+		// the trade cities: a market stall's ware on its counter, and the stall's and order board's card
+		ShopStallRenderer.register();
+		CityCardScreen.register();
 		EntityRenderers.register(JaymosKingdoms.FOLK, FolkRenderer::new);
 		// (Andy, 2026-11-06) what is beyond this player's tier, off JEI and the recipe book
 		TierHidingClient.register();
@@ -62,6 +65,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		LocksClient.register();
 		BoardTermsClient.register();
 		ImpactFxClient.register();
+		// a blast's fireball, cloud and dust, by Incoming's laws
+		com.jaymoskingdoms.client.blast.BlastSmokeClient.register();
 		// (0.7.329) the second batch of Blockbench Workshop creatures
 		com.jaymoskingdoms.client.beasts.BeastsClient.register();
 		EntityRenderers.register(com.jaymoskingdoms.FallingTree.TYPE, FallingTreeRenderer::new);
@@ -108,6 +113,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		EntityRenderers.register(com.jaymoskingdoms.films.FilmActor.TYPE, com.jaymoskingdoms.client.films.FilmActorRenderer::new);
 		// staged bosses' bars (before the films, so a film still hides them) and the Elemental Titans
 		com.jaymoskingdoms.client.bosses.TitansClient.register();
+		// the Lost Ender Empire's and the great foes' renderers (ported from Celestial Ascent)
+		com.jaymoskingdoms.client.bosses.SkyBossesClient.register();
 		com.jaymoskingdoms.client.films.LoreFilmClient.register();
 		com.jaymoskingdoms.client.films.BossIntroClient.register();
 		com.jaymoskingdoms.client.films.PlaceIntroClient.register();
@@ -456,6 +463,10 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		HunterWaysClient.register();
 		// the Monk's Way of Force: the force bar, and the class key held for Hundred Fists
 		WayOfForceClient.register();
+		// the grave knight (RPG classes patch 6): a carved blade's path in its tooltip
+		GraveKnightClient.register();
+		// the Ranger's archer crossroads: the crafted arrows, the venom flask and the decoys
+		ArcherWaysClient.register();
 		com.jaymoskingdoms.client.nightforms.NightFormsClient.register();
 		// the Cleric's medallion board
 		MedallionClient.register();

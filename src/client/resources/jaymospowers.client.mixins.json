@@ -65,6 +65,7 @@
 		"DeathScreenLimboMixin",
 		"DeathScreenBlackMixin",
 		"GuardFirstPersonMixin",
+		"SpearCouchFirstPersonMixin",
 		"HammerFirstPersonMixin",
 		"HammerPoseMixin",
 		"TranqRiflePoseMixin",

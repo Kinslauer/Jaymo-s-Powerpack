@@ -18,6 +18,8 @@ public final class StormClient {
 	public static void register() {
 		EntityRenderers.register(StormEntities.STORM_CLOUD, StormCloudRenderer::new);
 		EntityRenderers.register(StormEntities.STORM_ELEMENTAL, StormElementalRenderer::new);
+		// the storm fronts' wild elementals and the storm mages' called ones: the Storm Elemental's own body
+		EntityRenderers.register(com.jaymoskingdoms.storm.WildStormElemental.TYPE, StormElementalRenderer::new);
 		EntityRenderers.register(BallLightning.TYPE, NoopRenderer::new);
 		if (FabricLoader.getInstance().isModLoaded("armor_model_api")) {
 			StormRobesClient.register();

@@ -33,6 +33,11 @@ public final class TreePerks {
 		HunterWays.register();
 		WayOfForce.register();
 		ForceSkills.register();
+		// rpg-classes-6: the grave knight
+		GraveKnight.register();
+		GraveSkills.register();
+		// RPG classes patch 5: the Ranger's archer crossroads (its skills register from it)
+		ArcherWays.register();
 	}
 
 	/** What the trees' perks do to a blow on {@code target}: after the class perks, before the heritages. */
@@ -48,6 +53,10 @@ public final class TreePerks {
 		dealt = HolyUpgrades.dealt(target, source, dealt);
 		dealt = HunterWays.dealt(target, source, dealt);
 		dealt = WayOfForce.dealt(target, source, dealt);
+		// rpg-classes-6: the grave knight's taunt and bone guard
+		dealt = GraveSkills.dealt(target, source, dealt);
+		// RPG classes patch 5: chills, Shatter and Point Blank
+		dealt = ArcherWays.dealt(target, source, dealt);
 		return com.jaymoskingdoms.equestrian.Horsemanship.dealt(target, source, dealt);
 	}
 }
