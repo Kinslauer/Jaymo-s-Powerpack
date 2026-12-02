@@ -347,6 +347,9 @@ public final class ComboClashCompat {
 			com.jaymospowers.combat.Tempo.lockGuard(player, Math.max(1, m1Impact.getInt(state)) + 1, true);
 			if (lunge) {
 				com.jaymospowers.combat.AttackTells.tellYellow(player.level(), player, Math.max(1, m1Impact.getInt(state)));
+				// (the dash gives way to the dash attack's carry: combat.DashAttack)
+				endDash(player, state);
+				com.jaymospowers.combat.DashAttack.lunge(player);
 			}
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			JaymosPowers.LOGGER.warn("Couldn't follow Combo Clash's blow", e);
@@ -1127,7 +1130,7 @@ public final class ComboClashCompat {
 	/** Whether {@code player} dashed forward a moment ago ({@link #DASH_BLOW_TICKS}); asked once, the blow after it. */
 	private static boolean recentForwardDash(ServerPlayer player) {
 		Long at = DASHED_FORWARD.remove(player.getUUID());
-		return at != null && player.level().getGameTime() - at <= DASH_BLOW_TICKS;
+		return at != null && player.level().getGameTime() - at <= DASH_BLOW_TICKS || com.jaymospowers.combat.DashAttack.chained(player);
 	}
 
 	/**
@@ -1508,6 +1511,18 @@ public final class ComboClashCompat {
 	private static final net.minecraft.resources.Identifier EARLY = JaymosPowers.id("before_combo_clash");
 
 	/** A dash Combo Clash has only just started on {@code player}: cut short. */
+	/** Ends Combo Clash's dash under way on {@code state} ({@code player}'s), so a dash attack's carry takes over. */
+	private static void endDash(ServerPlayer player, Object state) {
+		if (dashTicks == null) {
+			return;
+		}
+		try {
+			dashTicks.setInt(state, 0);
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			JaymosPowers.LOGGER.warn("Couldn't end Combo Clash's dash for a dash attack", e);
+		}
+	}
+
 	private static void shortenDash(ServerPlayer player) {
 		try {
 			Object state = peek.invoke(null, player);
