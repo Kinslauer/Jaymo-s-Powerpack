@@ -1232,6 +1232,33 @@ public final class Tales {
 		return stack;
 	}
 
+	/**
+	 * (Written starts) A note in {@code player}'s pocket from whoever carried them in, if the tale writes one
+	 * ({@code "start": {"carried": {"from", "seal", "hand", "lines"}}}), sealed and addressed in that one's own way.
+	 */
+	static void carried(ServerPlayer player, String taleId) {
+		Tale tale = Tale.get(taleId);
+		JsonObject note = tale == null ? null : Tale.object(tale.start(), "carried");
+		if (note == null || !note.has("lines")) {
+			return;
+		}
+		List<Component> lines = new ArrayList<>();
+		for (String line : Tale.strings(note.get("lines"))) {
+			lines.add(Component.literal(line));
+		}
+		String from = Tale.string(note, "from", "");
+		ItemStack stack = Letters.sealed(new Letters.Letter(Post.nameOf(player).getString(), Component.literal(from), lines, Optional.empty()));
+		List<Component> lore = new ArrayList<>();
+		lore.add((note.has("seal") ? Component.literal(Tale.string(note, "seal", "")) : Component.translatable("tale.jaymoskingdoms.letter.seal." + Math.floorMod(from.hashCode(), SEALS)))
+			.withStyle(net.minecraft.ChatFormatting.DARK_GRAY, net.minecraft.ChatFormatting.ITALIC));
+		lore.add((note.has("hand") ? Component.literal(Tale.string(note, "hand", "")) : Component.translatable("tale.jaymoskingdoms.letter.hand." + Math.floorMod(from.hashCode() / SEALS, HANDS)))
+			.withStyle(net.minecraft.ChatFormatting.DARK_GRAY, net.minecraft.ChatFormatting.ITALIC));
+		stack.set(DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(lore));
+		if (!player.getInventory().add(stack)) {
+			player.drop(stack, false, net.minecraft.util.Prediction.SERVER_ONLY);
+		}
+	}
+
 	/** How many seals and hands a letter's sender may have (lang {@code tale.jaymoskingdoms.letter.seal.N} and {@code .hand.N}). */
 	static final int SEALS = 8, HANDS = 8;
 

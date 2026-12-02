@@ -44,6 +44,10 @@ abstract class HandshakeCameraMixin {
 			view = com.jaymoskingdoms.client.TaleBookShot.view(this.minecraft, partialTicks);
 		}
 		if (view == null) {
+			// (woken in a written start: WakeShot)
+			view = com.jaymoskingdoms.client.WakeShot.view(this.minecraft, partialTicks);
+		}
+		if (view == null) {
 			// (two spirits locked arm to arm: the clash's film)
 			view = com.jaymoskingdoms.client.spirits.ClashCinematic.view(this.minecraft, partialTicks);
 		}
