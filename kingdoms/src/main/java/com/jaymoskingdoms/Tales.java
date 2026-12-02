@@ -1379,6 +1379,9 @@ public final class Tales {
 			if (theirs == null) {
 				continue;
 			}
+			if (from != null && left != null && p.level() instanceof ServerLevel here) {
+				TaleScenes.left(here, p, theirs, from, left);
+			}
 			leave(p, theirs);
 			if (target.startsWith("end:")) {
 				end(p, theirs, target.substring(4));
@@ -1457,6 +1460,8 @@ public final class Tales {
 			take(level, player, run, tale);
 		}
 		TaleWays.entered(level, run, step);
+		// (what's seen as it opens: TaleScenes)
+		TaleScenes.entered(level, player, run, tale, step);
 		for (JsonObject give : Tale.objects(step.get("give"))) {
 			ItemStack given = thing(player, run, give);
 			// (what they can read of it, they've read)
@@ -1994,6 +1999,11 @@ public final class Tales {
 		}
 		String at = run.step;
 		int i = Math.min(page, pages.size() - 1);
+		Tale told = Tale.get(run.tale);
+		if (i == 0 && told != null && player.level() instanceof ServerLevel here) {
+			// (what's seen as the talk opens: TaleScenes)
+			TaleScenes.talking(here, player, run, told, step);
+		}
 		List<Menus.Choice> choices = new ArrayList<>();
 		if (i < pages.size() - 1) {
 			choices.add(Menus.Choice.of(Component.translatable("tale.jaymoskingdoms.go_on"), p -> {

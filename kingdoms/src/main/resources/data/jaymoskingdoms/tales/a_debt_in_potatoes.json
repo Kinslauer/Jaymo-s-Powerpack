@@ -36,7 +36,8 @@
   "first": "to_cart",
   "steps": {
     "to_cart": {
-      "do": "go", "to": "cart", "goal": "Find the cart in the alders by the ford",
+      "do": "go",
+      "scene_near": {"at": "cart", "range": 24, "do": [{"op": "glimpse", "at": "cart", "ticks": 60}, {"op": "particles", "kind": "crows", "at": "cart", "count": 12, "delay": 10}]}, "to": "cart", "goal": "Find the cart in the alders by the ford",
       "journal": "I read a dead carter's tally. Hob Dunnock pushed potatoes with something else under the sacks, owed a den called the Room, and feared for his boy. His last load is hidden by a ford.",
       "then": "search_cart"
     },
@@ -81,7 +82,8 @@
       ]
     },
     "see_captain": {
-      "do": "talk", "who": "captain", "goal": "Take the load to {captain} at {place:gatehouse}",
+      "do": "talk",
+      "scene_talk": [{"op": "hold", "who": "captain", "item": "minecraft:brick", "ticks": 200}, {"op": "work", "who": "captain", "every": 15, "ticks": 120, "delay": 10}, {"op": "look", "who": "captain", "at": "player", "delay": 140}], "who": "captain", "goal": "Take the load to {captain} at {place:gatehouse}",
       "say": [
         "Four bricks of Shash and a dead carter's daybook. Put them on the table. No, I am not going to chain you. If I chained everybody who found something on the road, I would have no road.",
         "I know the Tallow Room is there. Every watch knows where its dens are. I have never had a reason the ruler would sign, and I have never known which night the goods go down the ladder. Now I have a book that names a drop."
@@ -104,7 +106,8 @@
       ]
     },
     "drop": {
-      "do": "stash", "at": "kiln", "item": "minecraft:brick", "count": 4, "goal": "Leave the four bricks in the chest at {place:kiln}",
+      "do": "stash",
+      "scene_done": [{"op": "extra", "as": "roomrunner", "at": "kiln", "hooded": true, "ticks": 600, "delay": 200}, {"op": "crouch", "who": "+roomrunner", "ticks": 40, "delay": 260}, {"op": "hold", "who": "+roomrunner", "item": "minecraft:brick", "ticks": 300, "delay": 300}, {"op": "leave", "who": "+roomrunner", "far": 40, "delay": 320}], "at": "kiln", "item": "minecraft:brick", "count": 4, "goal": "Leave the four bricks in the chest at {place:kiln}",
       "journal": "I left the four bricks in the kiln chest, shut the lid and walked away, as Dunnock wrote.",
       "then": { "?mark:potato_told_watch": "wait_raid", "?": "wait_room" }
     },
@@ -138,7 +141,8 @@
       ]
     },
     "den_floor": {
-      "do": "vigil", "at": "den", "when": "night", "radius": 12, "gap": 8, "goal": "Go down the ladder into the Tallow Room",
+      "do": "vigil",
+      "scene": [{"op": "particles", "kind": "smoke", "at": "den", "count": 20}, {"op": "work", "who": "dicer", "every": 25, "ticks": 400, "delay": 10}, {"op": "hold", "who": "bruiser", "item": "minecraft:white_wool", "ticks": 300}, {"op": "work", "who": "bruiser", "every": 20, "ticks": 200, "delay": 20}], "at": "den", "when": "night", "radius": 12, "gap": 8, "goal": "Go down the ladder into the Tallow Room",
       "lines": [
         { "who": "doorman", "say": "Down you go. Eleven rungs, and the ninth is a liar. Keep your hands off your belt at the bottom.", "sound": "minecraft:block.wooden_door.open" },
         { "say": "A long cellar under the chandlers' row. It is lit by tallow dips in saucers, a hundred of them, on every ledge and crate, and the air is brown with them." },
@@ -192,7 +196,8 @@
       ]
     },
     "pit_bout": {
-      "do": "foe", "who": "bruiser", "when": "night", "goal": "Stand a bout in the sacks with {bruiser}",
+      "do": "foe",
+      "scene": [{"op": "ring", "at": "bruiser", "block": "minecraft:brown_wool", "radius": 5, "ticks": 2400}, {"op": "say", "who": "doorman", "line": "Two on the big one!", "range": 20, "delay": 30}, {"op": "say", "who": "dicer", "line": "Three on the stranger. I like the look of them.", "range": 20, "delay": 70}], "who": "bruiser", "when": "night", "goal": "Stand a bout in the sacks with {bruiser}",
       "taunt": "Hands up, stranger. Mind the saucers.",
       "plea": "Enough! Enough. That is the shoulder gone. I said enough.",
       "mercy": "Enough it is.",
@@ -215,7 +220,8 @@
       ]
     },
     "see_fence": {
-      "do": "talk", "who": "fence", "goal": "Speak with {fence}",
+      "do": "talk",
+      "scene_talk": [{"op": "hold", "who": "fence", "item": "minecraft:writable_book", "ticks": 200}, {"op": "page", "delay": 40, "title": "The Fence's Ledger", "lines": ["Between two columns of sums, a door, drawn neat as a clerk would draw it: the lodging behind the tannery, the chain on it, a small mark at knee height where a boy would stand."]}], "who": "fence", "goal": "Speak with {fence}",
       "say": [
         "So you are the one. Sit where I can see your hands. I am told you found Hob in the alders. I was fond of Hob. He was the worst smuggler I ever had, and he never once shorted me.",
         "He did not die of bad luck. That ford was never watched in nine years. Then twice in a season, both times on the dark night, both times a cart of mine. Somebody is selling my carters to the camp. I have lost three. Hob wrote something of it, I think, or you would not be looking at me like that."
@@ -246,7 +252,8 @@
       "then": "sister_raid"
     },
     "sister_raid": {
-      "do": "talk", "who": "sister", "goal": "Go to {sister} at {place:lodging}",
+      "do": "talk",
+      "scene_near": {"at": "lodging", "range": 20, "do": [{"op": "sound", "sound": "minecraft:entity.zombie.break_wooden_door", "at": "lodging", "volume": 0.4, "pitch": 0.8}, {"op": "glimpse", "at": "sister", "ticks": 60, "delay": 10}, {"op": "particles", "kind": "tears", "at": "sister", "count": 6, "delay": 40}]}, "who": "sister", "goal": "Go to {sister} at {place:lodging}",
       "say": [
         "Look at my door. Go on, look at it. That was the Room's last free man, an hour before the watch went down the hatch, come to ask who told. He did not find Wilf. Wilf was under the lid of the bark pit, where I put him when I heard you had been to the gatehouse.",
         "I asked you for nothing. Hob asked you for one thing, in writing. The watch will mind my door for a week, and then it will not. So. Is it finished? Is the one who sold my brother at least to answer for it?"
