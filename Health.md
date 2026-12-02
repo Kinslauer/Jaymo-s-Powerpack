@@ -1,13 +1,14 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-02 16:25). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-02 21:25). Don't edit. -->
 # Vault health
 
 Problems in the live notes, found on every sync. Nothing here is fixed by itself: whoever reads it (the coordinator's hourly check, a bot, Andy) fixes the note, and the line goes away on the next sync. `python tools/vault_sync.py --health` prints the same list.
 
-**4 problems.**
+**6 problems.**
 
 ## Statuses the pipeline doesn't know
 
 - [[Inbox/design-notes-from-youth-memory|design-notes-from-youth-memory]]: `status: (none)` (known: blocked, changes, claimed, done, in-review, open, ready, sent, writing)
+- [[Agents/mythos-p2|mythos-p2]]: `status: working` (known: blocked, done, in-review, merged, ready, running, sent, stalled)
 
 ## Stalled agent notes
 
@@ -17,3 +18,7 @@ Problems in the live notes, found on every sync. Nothing here is fixed by itself
 ## Tasks for nobody
 
 - [[Inbox/overnight-merge-rule|overnight-merge-rule]]: `for: all` matches no bot or agent, so no one will claim it.
+
+## Project memory
+
+- 16 index lines are over 300 characters (lines 3, 6, 16, 19, 20, 21, 27, 32, 47, 48): move their detail into topic files.
