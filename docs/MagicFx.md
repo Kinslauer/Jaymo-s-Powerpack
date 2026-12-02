@@ -107,3 +107,6 @@ he wants from the Thunderhead; the mod is All Rights Reserved, so nothing of it 
   arcs and its summoning strikes.
 - **Scorch**: where the storm side's strikes land, where a Frost-born's beam rests (rime), where a vampire's eye laser
   lands (a burn).
+- Kingdoms' `Fx` gained `bolt` and `scorch` too (old crackle sparks if Powers is missing), for the storm's spells ported
+  from Stormcaller (`storm.StormFx`): the arcs between a ricochetting bolt's targets, the Lightning Strike's bolt from the
+  sky and its burn, the Thunderstorm's bolts, Forked Spark.

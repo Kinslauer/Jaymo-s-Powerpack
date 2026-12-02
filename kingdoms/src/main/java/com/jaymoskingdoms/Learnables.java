@@ -34,7 +34,7 @@ import org.jspecify.annotations.Nullable;
 public final class Learnables {
 	/** Spells that come with the weapon (wands' and staffs' own): no perk needed. */
 	static final Set<String> INNATE = Set.of("wizards:arcane_bolt", "wizards:arcane_blast", "wizards:fire_scorch", "wizards:fireball",
-		"wizards:fire_blast", "wizards:frost_shard", "wizards:frostbolt");
+		"wizards:fire_blast", "wizards:frost_shard", "wizards:frostbolt", "jaymoskingdoms:spark", "jaymoskingdoms:lightning_bolt");
 
 	private static final Map<Perk, String> SPELLS = new EnumMap<>(Perk.class);
 	private static final Map<Perk, String> FORMS = new EnumMap<>(Perk.class);
@@ -49,6 +49,10 @@ public final class Learnables {
 			Perk.ARCANE_EVOCATION, Perk.FIRE_BREATH, Perk.FIRE_SLASH, Perk.FIRE_METEOR, Perk.FIRE_STORM, Perk.FIRE_WALL, Perk.FIRE_HYDRA,
 			Perk.FROST_NOVA, Perk.FROST_SPIKES, Perk.FROST_SHIELD, Perk.FROST_LANCE, Perk.FROST_BLIZZARD, Perk.FROST_ELEMENTAL)) {
 			spell(perk, "wizards:" + perk.key());
+		}
+		// the storm column (Stormcaller's spells, ours)
+		for (Perk perk : List.of(Perk.CHAIN_LIGHTNING, Perk.LIGHTNING_NOVA, Perk.LIGHTNING_STRIKE, Perk.THUNDERSTORM, Perk.STORM_ELEMENTAL)) {
+			spell(perk, "jaymoskingdoms:" + perk.key());
 		}
 		for (Perk perk : List.of(Perk.SLICE_AND_DICE, Perk.SHOCK_POWDER, Perk.MUTILATE, Perk.BEAR_TRAP, Perk.SHADOW_STEP, Perk.VANISH,
 			Perk.THROW, Perk.SHOUT, Perk.THROW_NET, Perk.MORTAL_STRIKE)) {
@@ -208,7 +212,7 @@ public final class Learnables {
 		Skills.Progress p = Skills.of(player);
 		for (Map.Entry<Perk, String> e : SPELLS.entrySet()) {
 			Perk perk = e.getKey();
-			boolean wizards = e.getValue().startsWith("wizards:");
+			boolean wizards = e.getValue().startsWith("wizards:") || com.jaymoskingdoms.storm.StormSpells.isStormSpell(e.getValue());
 			if (wizards != mage || p.rank(perk) > 0 || classLocked(player, perk)) {
 				continue;
 			}

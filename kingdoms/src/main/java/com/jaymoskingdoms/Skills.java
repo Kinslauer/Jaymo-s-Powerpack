@@ -447,7 +447,14 @@ public final class Skills {
 		IRON_GUARD(Pillar.STRENGTH, 1, 1, 10, 3, 0),
 		// Coyote Time (Jaymo's Powers' CoyoteTime, the CC0 mod's idea): a Jump pressed just after running off an edge still
 		// jumps. On Freerunning's first ring, between Climber and Freerunner; last, so no ordinal moves
-		COYOTE_TIME(Pillar.STEALTH, 1, 1, 3, 4, 1);
+		COYOTE_TIME(Pillar.STEALTH, 1, 1, 3, 4, 1),
+		// the Mage's storm column (Stormcaller's spells, ours: storm.StormSpells), in the Mage tree only (its Survival place is
+		// never shown); last, so no ordinal moves
+		CHAIN_LIGHTNING(Pillar.SURVIVAL, 1, 1, 5, 12, 3),
+		LIGHTNING_NOVA(Pillar.SURVIVAL, 1, 1, 5, 13, 3, CHAIN_LIGHTNING),
+		LIGHTNING_STRIKE(Pillar.SURVIVAL, 1, 2, 9, 14, 3, LIGHTNING_NOVA),
+		THUNDERSTORM(Pillar.SURVIVAL, 1, 2, 13, 16, 3, LIGHTNING_STRIKE),
+		STORM_ELEMENTAL(Pillar.SURVIVAL, 1, 2, 13, 17, 3, THUNDERSTORM);
 
 		/** Tiers this deep and deeper are on a pillar's second page in the tree's screen. */
 		public static final int PAGE_TIERS = 4;

@@ -1,0 +1,26 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "spell_engine"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "I": "minecraft:iron_ingot",
+    "R": "minecraft:lightning_rod",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    " CR",
+    " SC",
+    "I  "
+  ],
+  "result": {
+    "id": "jaymoskingdoms:staff_lightning"
+  }
+}

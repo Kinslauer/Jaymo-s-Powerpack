@@ -185,6 +185,11 @@ final class SkillIcons {
 		put(Skills.Perk.FROST_LANCE, Items.PACKED_ICE);
 		put(Skills.Perk.FROST_BLIZZARD, Items.POWDER_SNOW_BUCKET);
 		put(Skills.Perk.FROST_ELEMENTAL, Items.BLUE_ICE);
+		put(Skills.Perk.CHAIN_LIGHTNING, Items.IRON_CHAIN);
+		put(Skills.Perk.LIGHTNING_NOVA, Items.GLOWSTONE_DUST);
+		put(Skills.Perk.LIGHTNING_STRIKE, Items.TRIDENT);
+		put(Skills.Perk.THUNDERSTORM, Items.HEART_OF_THE_SEA);
+		put(Skills.Perk.STORM_ELEMENTAL, Items.BREEZE_ROD);
 		put(Skills.Perk.SLICE_AND_DICE, Items.GOLDEN_SWORD);
 		put(Skills.Perk.SHOCK_POWDER, Items.GUNPOWDER);
 		put(Skills.Perk.MUTILATE, Items.BONE_MEAL);
