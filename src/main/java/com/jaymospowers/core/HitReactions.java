@@ -88,13 +88,16 @@ public final class HitReactions {
 			return;
 		}
 		Vec3 from = source.getSourcePosition();
-		Flinch flinch = new Flinch(victim.getId(), (landed == null ? BodyPart.BODY : landed).ordinal(), strength, side(victim, from));
+		int side = side(victim, from);
+		Flinch flinch = new Flinch(victim.getId(), (landed == null ? BodyPart.BODY : landed).ordinal(), strength, side);
 		for (ServerPlayer player : PlayerLookup.around(level, victim.position(), HitStop.RANGE)) {
 			ServerPlayNetworking.send(player, flinch);
 		}
 		if (victim instanceof Mob mob && volume(victim) <= LIGHT_VOLUME && from != null && !mob.isPassenger()) {
 			shove(mob, from, strength);
 		}
+		// a blow hard enough for its size staggers it, and its nature decides what it does next
+		com.jaymospowers.combat.Stagger.onHit(victim, source, strength, side);
 	}
 
 	/** {@code body}'s {@code part} snaps back from something at {@code from} that did it no harm (a parry's jolt), {@code strength} 0-1. */
@@ -108,7 +111,7 @@ public final class HitReactions {
 	}
 
 	/** Which side of the body the blow came from, by where it was and which way the body faces. */
-	private static int side(LivingEntity victim, @Nullable Vec3 from) {
+	public static int side(LivingEntity victim, @Nullable Vec3 from) {
 		if (from == null) {
 			return 0;
 		}
