@@ -188,8 +188,8 @@ locomotive item places without a player (if not, the entity is stood on the rail
 the Missile Battery places without a player; whether other crafting routes (autocrafters from other mods) skip the
 future-only rule. Without MCA, survivors are plain villagers, who fight poorly.
 
-**Androids as MCA people** (Andy, 2026-12-02: "yes"): `FutureAndroids` makes every future android an MCA villager of the
-Bio-built blood (Kingdoms `ZFighterFolk.android`), driven like the troopers; the old `FutureAndroid` body is the fallback.
+**Androids as MCA people** (Andy, 2026-12-02: "yes"): `FutureAndroids` makes every future android an MCA villager, mostly
+Earthling androids and 1 in 4 Bio-built (Andy: "some bio built, but mostly android earthlings") (Kingdoms `ZFighterFolk.android`), driven like the troopers; the old `FutureAndroid` body is the fallback.
 
 ## Open questions for Andy
 The first five are answered (see "Andy's picks"). New ones from reading the jar:

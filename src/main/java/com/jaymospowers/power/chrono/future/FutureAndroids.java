@@ -48,7 +48,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The future's androids as people (Andy, 2026-12-02: the androids "are still not MCA"; asked whether they should be, "yes"):
- * with MCA and Jaymo's Kingdoms each one is an MCA villager of the Bio-built blood, with a name and face of MCA's own
+ * with MCA and Jaymo's Kingdoms each one is an MCA villager (mostly Earthling androids, some Bio-built), with a name and face of MCA's own
  * (Kingdoms' {@code ZFighterFolk.android}); without them, the old body ({@link FutureAndroid}). Either body:
  * <ul>
  * <li>wears the Mad Tinkerer's gunmetal Rig plate, bolted on (no helm), and most carry a modern gun ({@link FutureGuns});</li>

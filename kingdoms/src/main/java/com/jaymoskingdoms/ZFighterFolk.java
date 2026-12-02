@@ -79,11 +79,13 @@ public final class ZFighterFolk {
 	 */
 	public static final String SURVIVOR_TAG = "jaymospowers_future_survivor", SURVIVOR_KIND = "future_survivor";
 	/**
-	 * Powers' androids of the future (the Tinkerer's machines in a person's shape, turned by his bug): people of MCA's own of
-	 * the Bio-built blood, in the gunmetal Rig plate, at war with everyone on Powers' say; they can be hurt and killed
+	 * Powers' androids of the future (the Tinkerer's machines in a person's shape, turned by his bug): people of MCA's own,
+	 * mostly Earthling androids and some Bio-built ({@link #ANDROID_BIOBUILT}), in the gunmetal Rig plate, at war with everyone on Powers' say; they can be hurt and killed
 	 * ({@link #android}).
 	 */
 	public static final String ANDROID_TAG = "jaymospowers_future_android", ANDROID_KIND = "future_android";
+	/** The share of the future's androids born Bio-built (Andy: "some bio built, but mostly android earthlings"). */
+	static final float ANDROID_BIOBUILT = 0.25F;
 
 	/** Powers' tags for its characters, and the outfits each wears ({@code skins/clothing/zfighter/<kind>_<n>}). */
 	static final Map<String, String> KINDS = Map.ofEntries(
@@ -199,8 +201,8 @@ public final class ZFighterFolk {
 	}
 
 	/**
-	 * Called by Powers (reflection): one of the future's androids at {@code at} facing {@code yaw}, a grown MCA villager of
-	 * the Bio-built blood with a name and face of MCA's own, a woman if {@code female}. Null without MCA.
+	 * Called by Powers (reflection): one of the future's androids at {@code at} facing {@code yaw}, a grown MCA villager with
+	 * a name and face of MCA's own, an Earthling or now and then Bio-built, a woman if {@code female}. Null without MCA.
 	 */
 	public static @Nullable LivingEntity android(ServerLevel level, Vec3 at, float yaw, boolean female) {
 		if (!McaCompat.LOADED) {
@@ -208,7 +210,7 @@ public final class ZFighterFolk {
 		}
 		LivingEntity android = McaBridge.tagged(level, at, yaw, female, ANDROID_TAG);
 		if (android != null) {
-			VillagerHeritage.born(android, Heritage.Kind.BIOBUILT, null);
+			VillagerHeritage.born(android, level.getRandom().nextFloat() < ANDROID_BIOBUILT ? Heritage.Kind.BIOBUILT : Heritage.Kind.EARTHLING, null);
 		}
 		return android;
 	}
