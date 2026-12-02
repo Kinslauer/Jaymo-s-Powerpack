@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-02 21:25). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-02 21:27). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -19,11 +19,11 @@ kanban-plugin: board
 - [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · 🪶 Quill · claimed
 - [ ] [[Inbox/mythos-k1|mythos-k1]] · ☁️ Cloud · #2593 · claimed
 - [ ] [[Inbox/mythos-k7|mythos-k7]] · 💻 Odysseus · #2594 · claimed
-- [ ] [[Inbox/mythos-p2|mythos-p2]] · 💻 Odysseus · #2598 · claimed
 
 
 ## In review
 
+- [ ] [[Inbox/mythos-p2|mythos-p2]] · 💻 Odysseus · #2617 · in-review
 
 
 ## Needs Andy
