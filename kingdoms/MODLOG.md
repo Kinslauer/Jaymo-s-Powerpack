@@ -20705,3 +20705,8 @@ The three Z Fighter sagas are tales now (`zf_ashes`, `zf_sky`, `zf_crown`), with
   stone).
 - Masters' and the Keeper's talk menus answer an open tale step first.
 - Compiled; not played.
+
+## 0.15.98 (2026-12-02): Loading hints for the F shove, bash and kick (#2628)
+
+- Two new loading-screen hints (389, 390): F + click shoves or charges a bash, F + right click kicks, and a yellow glint on a fighter means a kick is coming.
+- Built; not played.
