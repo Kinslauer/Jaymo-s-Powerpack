@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-02 01:46). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-02 01:52). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -23,7 +23,6 @@ kanban-plugin: board
 
 ## In review
 
-- [ ] [[Inbox/rpg-classes-3|rpg-classes-3]] · ☁️ Cloud · #2562 · in-review
 - [ ] [[Inbox/rpg-classes-1|rpg-classes-1]] · ☁️ Cloud · #2564 · in-review
 
 
@@ -55,6 +54,7 @@ kanban-plugin: board
 ## Done
 
 **Complete**
+- [x] [[Inbox/Done/rpg-classes-3|rpg-classes-3]]
 - [x] [[Inbox/Done/hair-salon-2|hair-salon-2]]
 - [x] [[Inbox/Done/underground-stoneborn-goblin-villages|underground-stoneborn-goblin-villages]]
 - [x] [[Inbox/Done/structures-6-stable-mine-farm|structures-6-stable-mine-farm]]
@@ -62,7 +62,6 @@ kanban-plugin: board
 - [x] [[Inbox/Done/structures-1-siege-camps|structures-1-siege-camps]]
 - [x] [[Inbox/Done/small-armies-picks|small-armies-picks]]
 - [x] [[Inbox/Done/realistic-pathable-archery-positions|realistic-pathable-archery-positions]]
-- [x] [[Inbox/Done/nycto-4-models|nycto-4-models]]
 
 
 %% kanban:settings
