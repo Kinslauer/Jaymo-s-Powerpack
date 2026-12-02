@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: mythos-p2
 branch: claude/project-thread-uuaixp
 with: 
@@ -33,3 +33,6 @@ Rebuilt from scratch on a fresh branch off master; the bot's branch claude/mytho
 
 ## Found, not fixed (pre-existing)
 - TinkerCrossbowItem's draw speed does nothing in 26.3: vanilla CrossbowItem.onUseTick loads at the fixed charge time.
+
+## Notes
+- 2026-12-02 17:20 PR #2617 is merged into master; moved to Agents/Done.

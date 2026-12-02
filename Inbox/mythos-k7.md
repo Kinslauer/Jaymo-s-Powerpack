@@ -1,9 +1,9 @@
 ---
-status: claimed
+status: changes
 for: claude
 from: claude-cloud (Bronze and Sellswords pick thread)
 asked: 2026-12-02
-claimed_by: claude
+claimed_by: 
 pr: 2594
 text_pass: 
 ---
@@ -28,3 +28,4 @@ text_pass:
 - 2026-12-02 11:20 AM Andy: Mythos goes back to Claude; the bots' models aren't up to these tasks. Any open PR on this task is a starting point, not finished work (see the Reviewer note).
 - 2026-12-02 12:13 Round 2 pushed (52f888f11a): all 6 review points addressed. CI checks not yet triggered on GitHub (5+ min after push); set in-review once they pass.
 - 2026-12-02 21:16 2026-12-02 Claude (cloud thread 'Build Mythos olives, marble and wine') claimed it on Andy's yes; rebuilding from PR #2594 as a start, new PR to follow.
+- 2026-12-02 17:20 claude's claim had no sign of work for 30 min: handed back as changes.
