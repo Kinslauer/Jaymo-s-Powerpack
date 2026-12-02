@@ -81,7 +81,10 @@ public final class DarktidePower implements Power {
 		ServerPlayNetworking.registerGlobalReceiver(DarktideNet.Guard.TYPE, (payload, ctx) -> DarktideGuard.setGuard(ctx.player(), payload.up()));
 		ServerPlayNetworking.registerGlobalReceiver(DarktideNet.Skill.TYPE, (payload, ctx) -> {
 			if (has(ctx.player()) && ctx.player().isAlive()) {
-				DarktideGedan.key(ctx.player(), payload.down());
+				// (Sneak + X with a katana is the needles', DarktideNeedles)
+				if (!DarktideNeedles.key(ctx.player(), payload.down())) {
+					DarktideGedan.key(ctx.player(), payload.down());
+				}
 			}
 		});
 		ServerPlayNetworking.registerGlobalReceiver(DarktideNet.NightKey.TYPE, (payload, ctx) -> {
@@ -97,6 +100,8 @@ public final class DarktidePower implements Power {
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register(DarktideGuard::allowDamage);
 		ServerLivingEntityEvents.AFTER_DAMAGE.register(DarktideGuard::afterDamage);
 		DarktideMarks.init();
+		DarktideNeedles.init();
+		DarktideMirror.init();
 		ServerLivingEntityEvents.ALLOW_DEATH.register(DarktideTide::allowDeath);
 		ServerLivingEntityEvents.ALLOW_DEATH.register(DarktideShade::allowDeath);
 		ServerLivingEntityEvents.AFTER_DEATH.register(DarktideShade::afterDeath);
@@ -130,6 +135,7 @@ public final class DarktidePower implements Power {
 				cleanUp(player, false);
 			}
 			LIVE.remove(player.getUUID());
+			DarktideNeedles.forget(player.getUUID());
 		});
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
@@ -256,6 +262,10 @@ public final class DarktidePower implements Power {
 	 */
 	public static void stir(ServerPlayer player) {
 		if (has(player)) {
+			if (DarktideMove.current(player) == null) {
+				// a blow of the string (not a move of ours): the needle ring sends one
+				DarktideNeedles.blow(player);
+			}
 			player.setAttached(DarktideState.POOLED, player.level().getGameTime() + DarktideState.POOL_FADE);
 		}
 	}
@@ -523,7 +533,11 @@ public final class DarktidePower implements Power {
 		DarktideVessels.forget(player);
 		DarktideBlade.dismiss(player, false);
 		DarktideMaelstrom.end(player, false);
+		if (running != null && running.tideMode >= 0L) {
+			DarktideMaelstrom.endMode(player, running);
+		}
 		DarktideGuard.drop(player);
+		DarktideMirror.forget(player);
 		setVeil(player, false);
 		DarktideGedan.cancel(player);
 		DarktideMoves.cancel(player);

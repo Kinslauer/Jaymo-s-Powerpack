@@ -251,7 +251,8 @@ final class DarktideMaelstrom {
 		}
 		live.maelstrom = null;
 		DOMES.remove(dome);
-		if (player.isAlive() && Fate.isAscended(player)) {
+		if (crash && player.isAlive() && Fate.isAscended(player)) {
+			// (it came down, let go or run out: not a power lost or a world left)
 			startMode(player, live);
 		}
 		if (dome.swimming) {

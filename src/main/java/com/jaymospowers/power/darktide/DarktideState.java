@@ -169,6 +169,12 @@ public final class DarktideState {
 	/** The feet pool lasts this long after the last move or attack (ticks), the last {@link #POOL_SHRINK} of it shrinking away. */
 	public static final int POOL_FADE = 40, POOL_SHRINK = 12;
 
+	/** The mirror shade is up beside this user ({@code DarktideMirror}). Synced to everyone, who draw it. */
+	public static final AttachmentType<Boolean> MIRROR = AttachmentRegistry.create(JaymosPowers.id("darktide_mirror"),
+		builder -> builder.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
+	/** Where the mirror shade stands beside its user: this far to the right and this far back (blocks). Both sides. */
+	public static final double MIRROR_SIDE = 1.3, MIRROR_BACK = 0.6;
+
 	public static final AttachmentType<Boolean> SHADE = AttachmentRegistry.create(JaymosPowers.id("darktide_shade"),
 		builder -> builder.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
 

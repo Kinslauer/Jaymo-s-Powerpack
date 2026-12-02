@@ -53,6 +53,8 @@ source `stylish-combat/stylish-combat-picklist.html` in the project files) and a
 | Dash attack | attack within 6 ticks of an Alt dash |
 | Darktide step to the foe / behind it / over it | V at a foe or the lock-on target / Back + V / V in the air (Sneak + V stays Sea Calls' dome) |
 | Darktide three arms swap | tap Sneak + C (hold still reverts, as today) |
+| Darktide water needles: volley / ring | Sneak + X with a katana, tapped / held (plain X stays Gedan) |
+| Darktide sheathe (opens your marks) | raising the guard |
 | Arsenal rack: cycle / open wheel | the weapon wheel key tapped / held |
 | Arsenal reel yourself in | Sneak + B with chains on |
 | Arsenal rift step (plain Arsenal) | Sprint + R (the Void keeps Blink there) |
