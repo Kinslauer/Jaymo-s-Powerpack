@@ -26,7 +26,7 @@ import org.jspecify.annotations.Nullable;
  * you are going and how long is left. After a first trip, Space (or a click) skips it. It closes itself when the pod drops
  * into the landing (the pod you ride changes) or the world changes under it, or a little after its time runs out.
  * A trip that skirts the Hollow ({@link ZFighterSpace#skirtsHollow}) shows it passing overhead, the stars round it pushed out as
- * their light bends; a crossing on ki ({@code KiVoyage}) shows the fighter's own light in place of the pod.
+ * their light bends; a crossing on ki shows the fighter's own light in place of the pod (nothing sends one now: flyers cross in the open, {@code SpaceFlight}).
  */
 public class ZFighterFlightScreen extends Screen {
 	/** Ticks after its time the screen gives up waiting for the landing. */
