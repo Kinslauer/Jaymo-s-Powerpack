@@ -144,7 +144,9 @@ public class FutureMech extends Monster implements GeoEntity, MechLook {
 		this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Zombie.class, true));
 		// the Omens (manned mechs) are at war with the machines
 		this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, FutureOmen.class, true));
-		this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 10, true, false, (e, level) -> FutureTroopers.is(e)));
+		this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 10, true, false, (e, level) -> FutureTroopers.is(e)
+			// the survivors and their Butterfingers machines (walking guns and crewed Cradles)
+			|| FutureSurvivors.tagged(e) || com.jaymospowers.compat.ButterfingersCompat.combatMachine(e)));
 	}
 
 	/** Movement loops underneath whichever one-off move the server starts. */

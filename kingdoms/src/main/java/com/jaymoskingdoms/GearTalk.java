@@ -149,7 +149,8 @@ final class GearTalk {
 	}
 
 	private static boolean cyborgSayer(Look l) {
-		return "tinkerer".equals(l.part()) || ZFighterFolk.PILOT_KIND.equals(l.part()) || l.blood() == Heritage.Kind.BIOBUILT;
+		return "tinkerer".equals(l.part()) || ZFighterFolk.PILOT_KIND.equals(l.part()) || ZFighterFolk.SURVIVOR_KIND.equals(l.part())
+			|| l.blood() == Heritage.Kind.BIOBUILT;
 	}
 
 	private static boolean smith(Look l) {

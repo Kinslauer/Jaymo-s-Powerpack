@@ -87,7 +87,7 @@ All in `src/main/java/com/jaymospowers/power/chrono/future/`. Read `docs/codemap
   its config files; any API, events or tags meant for other mods.
 - **Done when**: the build passes, and this file has the jar notes. Name anything the jar doesn't settle.
 
-### Patch 2: the survivors as people
+### Patch 2: the survivors as people (done 2026-12-02, see "What was built")
 **Owns**: new classes `FutureSurvivors` (and `FutureSurvivor` if needed) in `power/chrono/future`, and their lang part.
 Touches `FutureOmenPilots` only to share the pilot's MCA villager route, without changing what pilots do now.
 - Survivors are MCA villagers when MCA and Kingdoms are present (as the pilots are), and plain villagers without them.
@@ -102,7 +102,7 @@ Touches `FutureOmenPilots` only to share the pilot's MCA villager route, without
   survivors in it; patch 4 adds its machines.
 - **Done when**: survivors live in holdouts, fight all three enemies, and trust is earned as Andy described.
 
-### Patch 3: who the machines shoot (after patch 1)
+### Patch 3: who the machines shoot (done 2026-12-02)
 **Owns**: a new `compat/ButterfingersCompat` (by reflection, or a soft dependency, the way `SpellEngineCompat` is done),
 plus any tags or mixins it needs.
 - Make Butterfingers machines treat the future's dead, the Frostborn troopers and the androids as hostile, and the
@@ -111,13 +111,13 @@ plus any tags or mixins it needs.
 - **Done when**: a turret placed in the future shoots the three enemies and holds fire on survivors (written as a check
   in game for Andy, since dev runs only happen when he asks).
 
-### Patch 4: holdout defences (after 2 and 3)
+### Patch 4: holdout defences (done 2026-12-02)
 **Owns**: the holdout building code from patch 2 (the part that places machines), and nothing else.
 - Holdout encampments get Sentry Turrets, Missile Batteries on their high ground, Spider Quads on guard, Cameras with a
   Monitor inside, Servo Arms at the stores, and Field Hands working the farms. They're set up on the survivors' side.
 - **Done when**: a holdout comes with its defences, and they fight the attackers.
 
-### Patch 5: mechs, rail and the jacket (after 2 and 3)
+### Patch 5: mechs, rail and the jacket (done 2026-12-02, except the line between holdouts)
 **Owns**: new `FutureSurvivorMachines` in `power/chrono/future`.
 - Survivors pilot CRADLE-FA, CRADLE-H and Night Jar / Mk2 mechs, and some wear the Combat Jacket. If patch 1 found NPCs
   can't ride them, work out the nearest thing with Andy (for example parked mechs a survivor climbs into when attacked).
@@ -129,7 +129,7 @@ plus any tags or mixins it needs.
   route the pilots use may already offer a way to trade.
 - **Done when**: these turn up with the survivors and fight on their side, and a trusted player can buy them.
 
-### Patch 6: future only, and what players can build (after patch 1; partly done 2026-11-29)
+### Patch 6: future only, and what players can build (done 2026-12-02)
 **Done**: `compat/ButterfingersFuture` keeps every Butterfingers item and its tab out of creative and the search, and
 drops the faction-only recipes (its `FACTION_ONLY` list, through `tinkering/Uncraftable`); `client/jei/ButterfingersHiddenJei`
 hides all its items and recipes in JEI. **Left**: the player-buildable machines can still be crafted outside the future.
@@ -144,6 +144,49 @@ hides all its items and recipes in JEI. **Left**: the player-buildable machines 
   get these only by trading with the survivors (patch 5).
 - **Done when**: the player-buildable machines craft only in the future, and the faction-only ones can't be crafted
   anywhere. (Andy's answer 8 replaced "JEI shows the buildable ones in the future": JEI and creative show none, ever.)
+
+## What was built (2026-12-02)
+Andy asked for patches 2 to 6 to be finished ("finish them."), with Claude picking the numbers. All in one PR.
+
+**Patch 2** (`FutureSurvivors`, `FutureHoldouts`; Kingdoms `ZFighterFolk.survivor`, `McaBridge.survivor`):
+- Holdouts: one candidate spot per 256x256 square (seeded, so old worlds get them), 3 in 4 squares have one. Raised once
+  when a player comes within 96 blocks and the ground there is ruined (`FutureRuins.done`). Core = the nearest roofed
+  ground-floor room at street level (2 chests of stores, crafting table); camp = open street 5-16 blocks from it (fire,
+  barricade ring of radius 6 with a gate toward the core, 4 lantern posts, 2 crop plots).
+- 4-6 survivors each, half women; 60% carry a TaCZ gun (kept in 60 spare rounds at home), the rest a blade. They stay
+  within 30 blocks of home and pick fights within 24. A holdout down to 2 takes in 2 newcomers, at most once a day.
+- Trust, one score for all survivors, kept through death, from -30 to 48: kill within 32 blocks of a survivor = the dead
+  1, trooper 2, android 3, war/android mech 6, +2 when a survivor was in that fight. 12 = trusted (trade, the core is
+  open). Hurting one -6 (those near fight you for 30 s), killing one -20; below 0 = marked, shot on sight.
+- Strangers who walk into the core are pushed back out with a line.
+
+**Patch 3** (`compat/ButterfingersCompat`, `mixin/butterfingers/ButterfingersFoeMixin`): `isFoe` says yes to the
+troopers and no to survivors and Omens, else Butterfingers' own rule. Androids, war mechs and troopers now also target
+survivors and Butterfingers' walking guns and crewed Cradles.
+
+**Patch 4** (`FutureHoldouts.defences`): 3 Sentry Turrets on the ring, a Missile Battery on a flat 3x3 of roof (placed
+the way its item places it), a camera on a 2-high post over the camp and the monitor in the core, a Servo Arm at the
+core, a Crop Bot dock and Crop Bot by the plots, 2 Spider Quads.
+
+**Patch 5** (`FutureSurvivorMachines`): a Cradle FA or H 9 blocks out with a survivor boarded (`CradleDocks.board`,
+post at the camp, radius 24), a Nightjar at half the holdouts, one survivor dressed by `ExoApi.dress`, and a 10-rail
+siding with a Station block and the Locomotive. All of these are tagged as the holdout's and refuse untrusted players.
+Trade (talk, "What have you got?") at trust 12: ammo 3-8 emeralds, Jacket parts and upgrades 10-36 emeralds (+0-4 Rig
+Salvage), kits, mines, Control Pod, Terminal, relays, a TaCZ handgun for 20. At trust 30 also: Longknife 18+1,
+Longhammer 32+3, Spider Quad Mortar 40+4, Nightjar 48+5 / Mk2 56+6, Cradle 48+6, Vanguard 56+7, FA 60+8, H 64+8,
+Locomotive 48+6, cars 12-28, Monorail 40+4, Station 8. Stock per screen: ammo 16, gear 6, machines 2. Full list:
+`FutureSurvivorMachines.WARES`.
+**Not built**: the armoured train and monorail running *between* holdouts. Each holdout only has a siding with a
+standing locomotive. A line between holdouts would need rail laid across the city; say if it's wanted.
+
+**Patch 6** (`mixin/ButterfingersCraftMixin`, `ButterfingersFuture.mayCraft`): outside the future the crafting table,
+the inventory grid and our Crafting Station show no result for any Butterfingers item.
+
+**Unknown until tried in game**: whether placed turrets need ammo; how unowned Spider Quads and Nightjars behave; whether
+the Crop Bot links to its dock; what `ExoApi.dress`'s two flags do and whether a jacketed survivor fires; whether the
+locomotive item places without a player (if not, the entity is stood on the rail) and runs without a charge; whether
+the Missile Battery places without a player; whether other crafting routes (autocrafters from other mods) skip the
+future-only rule. Without MCA, survivors are plain villagers, who fight poorly.
 
 ## Open questions for Andy
 The first five are answered (see "Andy's picks"). New ones from reading the jar:
