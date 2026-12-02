@@ -1,12 +1,11 @@
 {
-  "message.jaymospowers.space_flight.no_world": "Nothing out there but the dark. Fly at a far world's light to leave the sky.",
-  "message.jaymospowers.space_flight.too_green": "The dark pushes you back. You need level %s to find the way to %s.",
+  "message.jaymospowers.space_flight.too_green": "Its air throws you back out. You need level %s to come down on %s.",
   "message.jaymospowers.space_flight.ki_air": "There's no air out here. Your ki keeps you breathing.",
   "message.jaymospowers.space_flight.no_air": "There's no air out here!",
   "message.jaymospowers.space_flight.ki_shell": "The air catches fire round you, and your ki holds it off.",
   "message.jaymospowers.space_flight.burning": "You're burning up coming down!",
   "hud.jaymospowers.space_flight.leaving": "Leaving %s",
-  "hud.jaymospowers.space_flight.bound": "Bound for %s",
-  "hud.jaymospowers.space_flight.need": "Level %s",
-  "hud.jaymospowers.space_flight.need_more": "Level %s needed"
+  "hud.jaymospowers.space_flight.deep_space": "Deep space",
+  "hud.jaymospowers.space_flight.need": "Level %s · %s blocks",
+  "hud.jaymospowers.space_flight.need_more": "Level %s needed · %s blocks"
 }

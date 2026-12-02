@@ -607,13 +607,15 @@ public final class ZFighterSpace {
 
 	// ---------------------------------------------------------------- gravity
 
-	/** Gravity and weight for where {@code player} is: the moon and the giant's ring light, Rustfall heavy, everywhere else nothing. */
+	/** Gravity and weight for where {@code player} is: the moon and the giant's ring light, Rustfall heavy, deep space all but weightless, everywhere else nothing. */
 	private static void weigh(ServerPlayer player) {
 		ResourceKey<Level> where = player.level().dimension();
 		boolean moon = where == DESTS[MOON].level();
 		boolean rustfall = where == DESTS[RUSTFALL].level();
 		boolean giant = where == DESTS[GIANT].level();
-		set(player, Attributes.GRAVITY, GRAVITY_ID, moon ? MOON_GRAVITY - 1.0 : giant ? GIANT_GRAVITY - 1.0 : rustfall ? RUSTFALL_GRAVITY - 1.0 : 0.0,
+		boolean deep = where == SpaceFlight.DEEP_SPACE;
+		set(player, Attributes.GRAVITY, GRAVITY_ID, moon ? MOON_GRAVITY - 1.0 : giant ? GIANT_GRAVITY - 1.0 : rustfall ? RUSTFALL_GRAVITY - 1.0
+			: deep ? SpaceFlight.GRAVITY - 1.0 : 0.0,
 			AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 		set(player, Attributes.SAFE_FALL_DISTANCE, SAFE_FALL_ID, moon ? MOON_SAFE_FALL : giant ? GIANT_SAFE_FALL : 0.0, AttributeModifier.Operation.ADD_VALUE);
 		set(player, Attributes.MOVEMENT_SPEED, SPEED_ID, rustfall ? RUSTFALL_SPEED : 0.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);

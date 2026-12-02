@@ -751,7 +751,7 @@ public final class ZFighterPodTrip {
 	}
 
 	/** {@code pos} if you can stand there, otherwise the open ground at its column. */
-	static BlockPos groundAt(ServerLevel level, BlockPos pos) {
+	private static BlockPos groundAt(ServerLevel level, BlockPos pos) {
 		level.getChunk(pos.getX() >> 4, pos.getZ() >> 4);
 		if (standable(level, pos)) {
 			return pos;
@@ -814,6 +814,13 @@ public final class ZFighterPodTrip {
 		}
 		if (trip.pod != null) {
 			trip.pod.discard();
+		}
+		// down into the far world's sky with no loading screen
+		if (player.level() != to) {
+			SpaceFlight.seamless(player, SpaceFlight.NONE, SpaceFlight.NONE);
+			if (guest != null) {
+				SpaceFlight.seamless(guest, SpaceFlight.NONE, SpaceFlight.NONE);
+			}
 		}
 		player.teleportTo(to, start.x, start.y + 0.5, start.z, Set.of(), player.getYRot(), 0.0F, true);
 		if (guest != null) {
