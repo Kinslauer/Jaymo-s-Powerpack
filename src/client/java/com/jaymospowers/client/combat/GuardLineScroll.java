@@ -11,7 +11,8 @@ import net.minecraft.sounds.SoundEvents;
 /**
  * The guard's stance on this side ({@link GuardStances}; Andy, 2026-12-01: "stances should be accessed with F and scroll
  * up for high, down for middle, so you can still scroll and target limbs"). With the guard key held and something in
- * hand that guards, a notch up raises the guard a line (low, middle, high) and a notch down lowers it; the wheel is the
+ * hand that guards (or a power's own guard on the key: the Z Fighter's arms, the Darktide guard, Time Flow's counter, the
+ * web shield; Andy, 2026-12-01: "they should too"), a notch up raises the guard a line (low, middle, high) and a notch down lowers it; the wheel is the
  * stance's then, not the hotbar's or the lock-on's. Without the key the wheel works as it always has. The stance shows
  * over the hotbar as it changes, and on the guard itself.
  */
@@ -26,8 +27,8 @@ public final class GuardLineScroll {
 	public static boolean scroll(double amount) {
 		Minecraft minecraft = Minecraft.getInstance();
 		LocalPlayer player = minecraft.player;
-		if (amount == 0.0 || player == null || minecraft.gui.screen() != null || !GuardKeyClient.down() || !GuardKey.guards(player)
-			|| GuardKeyClient.powerOwns(player) || !ClientPlayNetworking.canSend(GuardStances.Step.TYPE)) {
+		if (amount == 0.0 || player == null || minecraft.gui.screen() != null || !GuardKeyClient.down()
+			|| !GuardKey.guards(player) && !GuardKeyClient.powerOwns(player) || !ClientPlayNetworking.canSend(GuardStances.Step.TYPE)) {
 			wheel = 0.0;
 			return false;
 		}

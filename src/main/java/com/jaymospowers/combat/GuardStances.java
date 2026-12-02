@@ -230,6 +230,42 @@ public final class GuardStances {
 		return blocked;
 	}
 
+	/**
+	 * A power's own guard (the Z Fighter's crossed arms, the Darktide guard; Andy, 2026-12-01: "they should too"): the share
+	 * of a blow it stops on {@code source}'s line, from its usual {@code base} share. All of it on the covered line, as little
+	 * against the open line as a weapon guard stops there, {@code base} in the middle.
+	 */
+	public static float powerShare(LivingEntity victim, DamageSource source, float base) {
+		int stance = stance(victim);
+		if (stance == MID) {
+			return base;
+		}
+		int line = line(victim, source);
+		return line == stance ? COVERED_SHARE : line == -stance ? base * OPEN_SHARE / Guard.GUARD_SHARE : base;
+	}
+
+	/** A power's own guard or counter: ticks its parry window grows by on the covered line (fewer on the open line). */
+	public static int powerWindow(LivingEntity victim, DamageSource source) {
+		int stance = stance(victim);
+		if (stance == MID) {
+			return 0;
+		}
+		int line = line(victim, source);
+		return line == stance ? COVERED_PARRY : line == -stance ? -OPEN_PARRY : 0;
+	}
+
+	/** Whether {@code source}'s blow comes on the line {@code victim}'s stance leaves open. */
+	public static boolean open(LivingEntity victim, DamageSource source) {
+		int stance = stance(victim);
+		return stance != MID && line(victim, source) == -stance;
+	}
+
+	/** Whether {@code source}'s blow comes on the line {@code victim}'s stance covers. */
+	public static boolean covered(LivingEntity victim, DamageSource source) {
+		int stance = stance(victim);
+		return stance != MID && line(victim, source) == stance;
+	}
+
 	/** Ticks to take off how long the guard has been up when timing a parry: more on the covered line, fewer on the open. */
 	static int parryShift(LivingEntity victim, DamageSource source) {
 		if (!onLine(victim)) {
