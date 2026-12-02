@@ -12,5 +12,17 @@
   "speech.jaymoskingdoms.audience.questions.deny": "I've done nothing wrong.",
   "speech.jaymoskingdoms.audience.questions.confessed": "Honest, at least. You'll make it right. And I'll be watching.",
   "speech.jaymoskingdoms.audience.questions.believed": "Perhaps I was misinformed. Go. But tread carefully.",
-  "speech.jaymoskingdoms.audience.questions.caught": "You lie to my face, in my own hall? Get out of my sight."
+  "speech.jaymoskingdoms.audience.questions.caught": "You lie to my face, in my own hall? Get out of my sight.",
+  "entity.jaymoskingdoms.hooded_figure": "Hooded figure",
+  "shadow.jaymoskingdoms.caught.0": "All right, all right! You've caught me. What do you want?",
+  "shadow.jaymoskingdoms.caught.1": "Easy. I'm only walking. Same as you.",
+  "shadow.jaymoskingdoms.caught.2": "...You're quicker than they said.",
+  "shadow.jaymoskingdoms.who": "Who sent you?",
+  "shadow.jaymoskingdoms.off": "Get lost.",
+  "shadow.jaymoskingdoms.going": "I'm going. I'm going.",
+  "shadow.jaymoskingdoms.sent.tale.0": "%s wants to know where you go and who you talk to. That's all I know.",
+  "shadow.jaymoskingdoms.sent.tale.1": "%s pays me to watch. Not to fight. Let me go.",
+  "shadow.jaymoskingdoms.sent.tale.2": "You know who. %s. They know you're coming.",
+  "shadow.jaymoskingdoms.sent.contract.0": "Someone with coin wants to know your habits. Where you sleep. I'd sleep lightly.",
+  "shadow.jaymoskingdoms.sent.contract.1": "I don't know the name. Only the price. It's a high one, on you."
 }

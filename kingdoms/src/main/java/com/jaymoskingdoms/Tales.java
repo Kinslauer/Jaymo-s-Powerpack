@@ -1717,6 +1717,45 @@ public final class Tales {
 		return false;
 	}
 
+	/**
+	 * A foe still ahead in one of {@code player}'s tales, who might set someone to watch them ({@link Shadowers}): the
+	 * run's instance and the foe's name, or null. A tale is watched once ({@code mark} on the run).
+	 */
+	static String @Nullable [] foeAhead(ServerPlayer player, String mark) {
+		State s = stateOrNull(player);
+		if (s == null) {
+			return null;
+		}
+		for (Run run : s.runs) {
+			Tale tale = run.taken && !run.vars.containsKey(mark) ? Tale.get(run.tale) : null;
+			if (tale == null) {
+				continue;
+			}
+			for (Map.Entry<String, JsonElement> e : Tale.object(tale.json, "steps").entrySet()) {
+				if (!e.getValue().isJsonObject() || !Tale.string(e.getValue().getAsJsonObject(), "do", "").equals("foe")) {
+					continue;
+				}
+				String role = Tale.string(e.getValue().getAsJsonObject(), "who", "");
+				if (!role.isEmpty() && !run.vars.containsKey(DEAD + role)) {
+					return new String[] {run.instance, run.names.getOrDefault(role, role)};
+				}
+			}
+		}
+		return null;
+	}
+
+	/** Marks the run {@code instance} of {@code player}'s with {@code mark}. */
+	static void markRun(ServerPlayer player, String instance, String mark) {
+		State s = stateOrNull(player);
+		if (s != null) {
+			for (Run run : s.runs) {
+				if (run.instance.equals(instance)) {
+					run.vars.put(mark, "1");
+				}
+			}
+		}
+	}
+
 	/** Whether the tale on offer in {@code offer} ({@link #offer}) would be told to {@code player}: it's one for them. */
 	static boolean tellsTo(ServerPlayer player, Quest offer) {
 		Tale held = offer.template().startsWith(QUEST) ? Tale.get(offer.template().substring(QUEST.length())) : null;

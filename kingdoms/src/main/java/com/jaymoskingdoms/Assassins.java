@@ -302,6 +302,13 @@ final class Assassins {
 		return c != null && Factions.level(server).getGameTime() >= c.strikeAfter() && !underWay(c.target());
 	}
 
+	/** There's a price on {@code player} whose hour hasn't come yet: the blade's people may be watching them ({@link Shadowers}). */
+	static boolean watching(ServerPlayer player) {
+		MinecraftServer server = player.level().getServer();
+		Contract c = contractOn(server, player.getStringUUID());
+		return c != null && Factions.level(server).getGameTime() < c.strikeAfter();
+	}
+
 	/** A lure drew {@code player} into an ambush: the price on them is paid out, and the contract is done. */
 	static void lured(ServerPlayer player) {
 		remove(player.level().getServer(), player.getStringUUID());
