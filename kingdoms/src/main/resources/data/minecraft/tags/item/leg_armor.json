@@ -47,6 +47,15 @@
     "jaymoskingdoms:grave_plague_greaves",
     "jaymoskingdoms:bounty_breeches",
     "jaymoskingdoms:frost_leggings",
-    "jaymoskingdoms:bowman_chausses"
+    "jaymoskingdoms:bowman_chausses",
+    "jaymoskingdoms:water_weave_trousers",
+    "jaymoskingdoms:fire_weave_trousers",
+    "jaymoskingdoms:earth_weave_trousers",
+    "jaymoskingdoms:air_weave_trousers",
+    "jaymoskingdoms:lightning_weave_trousers",
+    "jaymoskingdoms:ice_weave_trousers",
+    "jaymoskingdoms:restoration_weave_trousers",
+    "jaymoskingdoms:death_weave_trousers",
+    "jaymoskingdoms:blood_weave_trousers"
   ]
 }

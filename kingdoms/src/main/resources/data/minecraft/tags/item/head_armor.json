@@ -70,6 +70,15 @@
     "jaymoskingdoms:grave_plague_helm",
     "jaymoskingdoms:bounty_hat",
     "jaymoskingdoms:frost_hood",
-    "jaymoskingdoms:bowman_sallet"
+    "jaymoskingdoms:bowman_sallet",
+    "jaymoskingdoms:water_weave_hood",
+    "jaymoskingdoms:fire_weave_hood",
+    "jaymoskingdoms:earth_weave_hood",
+    "jaymoskingdoms:air_weave_hood",
+    "jaymoskingdoms:lightning_weave_hood",
+    "jaymoskingdoms:ice_weave_hood",
+    "jaymoskingdoms:restoration_weave_hood",
+    "jaymoskingdoms:death_weave_hood",
+    "jaymoskingdoms:blood_weave_hood"
   ]
 }

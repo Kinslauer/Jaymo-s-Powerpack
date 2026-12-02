@@ -67,13 +67,8 @@ ARTS = {
     "cyclone": ("air", 20 * 40, "funnel"),
 }
 
-# the staff-only spells (ElementStaves.STAFF_SPELLS): id -> (element, wait in ticks, shape)
+# the staff-only spells: none (rpg-classes-8: every element staff and wand holds one of its element's arts, tools/gen_seven_arts.py)
 STAFF_SPELLS = {}
-for _el, _word in (("fire", "ember"), ("ice", "frost"), ("lightning", "storm"), ("death", "grave"), ("blood", "blood")):
-    STAFF_SPELLS[_word + "_burst"] = (_el, 20 * 14, "burst")
-    STAFF_SPELLS[_word + "_bolt"] = (_el, 30, "jet")
-STAFF_SPELLS["dawn_circle"] = ("restoration", 20 * 45, "ring")
-STAFF_SPELLS["dawnlight"] = ("restoration", 20 * 6, "burst")
 
 ELEMENTS = ["water", "fire", "earth", "air", "lightning", "ice", "restoration", "death", "blood"]
 TIERS = ["wooden", "iron", "steel", "netherite"]

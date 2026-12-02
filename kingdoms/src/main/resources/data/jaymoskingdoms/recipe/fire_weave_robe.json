@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "W": "#minecraft:wool",
+    "T": "minecraft:blaze_powder"
+  },
+  "pattern": [
+    "W W",
+    "WTW",
+    "WWW"
+  ],
+  "result": {
+    "id": "jaymoskingdoms:fire_weave_robe"
+  }
+}

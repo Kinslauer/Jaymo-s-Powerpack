@@ -12,10 +12,8 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -30,11 +28,9 @@ import org.jspecify.annotations.Nullable;
  * <ul>
  * <li><b>Each holds one spell</b> ({@link #SPELLS}), on Spell Engine's skill bar while it is in hand (its spell container, as
  * the storm's staves have, {@code storm/StormWeapons}): water's staff the Tidal Wave and its wand the Water Orbs; earth's Impale
- * and Shatter Stone; air's the Twister and the Air Blades. The six other elements have no arts of their own yet, so their staff
- * holds the element's burst (Ember, Frost, Storm, Grave and Blood Burst: the element bursting out round you) and their wand its
- * bolt (the element's sigil, thrown); restoration's staff holds Dawn Circle (a ring of healing light, the sanctuary) and its wand
- * Dawnlight (a mending). A Sorcerer of its element casts it as their own ({@link ElementArts#castKey}); a Mage or another staff
- * caster casts it as a staff spell; no one else can.</li>
+ * and Shatter Stone; air's the Twister and the Air Blades. The six other elements' staves and wands hold two of their element's
+ * own arts ({@link SevenArts#STAVES}, rpg-classes-8). A Sorcerer of its element casts it as their own
+ * ({@link ElementArts#castKey}); a Mage or another staff caster casts it as a staff spell; no one else can.</li>
  * <li><b>A focus</b>: in a Sorcerer's hand, one of their own element makes their arts hit harder and come back sooner by its make
  * ({@link #focusPower}, {@link #focusWait}), and it takes their Imbue as a blade would ({@link #focus}), so a Sorcerer with no
  * blade fights with the element in the staff.</li>
@@ -59,19 +55,10 @@ public final class ElementStaves {
 		"netherite", new float[] {1.35F, 0.85F});
 	/** The anvil: the ingots a wand and a staff take. */
 	static final int WAND_INGOTS = 2, STAFF_INGOTS = 3;
-	/** A staff burst: its reach and harm (as the Sorcerer's Elemental Burst, {@link Sigils#burst}). */
-	static final double BURST_RADIUS = 4.0;
-	static final float BURST_DAMAGE = 6.0F;
 	/** The glint at the tip as one casts: its size, and how far in front of the eyes. */
 	static final float GLINT = 0.35F;
 	static final double TIP = 0.8;
 
-	/** A staff's own spell for the elements with no arts yet: its element, what it does, its mana and its wait (ticks). */
-	record StaffSpell(String element, String does, float mana, int ticks) {
-	}
-
-	/** The spells only a staff or wand holds. */
-	static final Map<String, StaffSpell> STAFF_SPELLS = new LinkedHashMap<>();
 	/** Each element's {staff's spell, wand's spell}. */
 	static final Map<String, String[]> SPELLS = new LinkedHashMap<>();
 
@@ -79,14 +66,8 @@ public final class ElementStaves {
 		SPELLS.put("water", new String[] {ElementArts.TIDAL_WAVE, ElementArts.WATER_ORBS});
 		SPELLS.put("earth", new String[] {ElementArts.IMPALE, ElementArts.SHATTER_STONE});
 		SPELLS.put("air", new String[] {ElementArts.TWISTER, ElementArts.AIR_BLADES});
-		for (String[] e : new String[][] {{"fire", "ember"}, {"ice", "frost"}, {"lightning", "storm"}, {"death", "grave"}, {"blood", "blood"}}) {
-			STAFF_SPELLS.put(e[1] + "_burst", new StaffSpell(e[0], "burst", 28.0F, 20 * 14));
-			STAFF_SPELLS.put(e[1] + "_bolt", new StaffSpell(e[0], "bolt", 8.0F, 30));
-			SPELLS.put(e[0], new String[] {e[1] + "_burst", e[1] + "_bolt"});
-		}
-		STAFF_SPELLS.put("dawn_circle", new StaffSpell("restoration", "sanctuary", 35.0F, 20 * 45));
-		STAFF_SPELLS.put("dawnlight", new StaffSpell("restoration", "mending", 15.0F, 20 * 6));
-		SPELLS.put("restoration", new String[] {"dawn_circle", "dawnlight"});
+		// rpg-classes-8: the six other elements' staves and wands hold two of their own arts (SevenArts)
+		SPELLS.putAll(SevenArts.STAVES);
 	}
 
 	/** One staff or wand: its element, whether it is a staff, its make, and the spell it holds. */
@@ -137,13 +118,13 @@ public final class ElementStaves {
 	/** How much harder {@code player}'s {@code element} arts hit with their focus in hand (1 without one). */
 	static float focusPower(Player player, String element) {
 		Kind kind = kind(player.getMainHandItem());
-		return kind != null && focus(player, player.getMainHandItem()) && (kind.element().equals(element) || element.isEmpty()) ? kind.power() : 1.0F;
+		return kind != null && focus(player, player.getMainHandItem()) && (kind.element().equals(element) || element.isEmpty() || element.equals(WildMagic.WILD)) ? kind.power() : 1.0F;
 	}
 
 	/** How much sooner they come back with it (1 without one). */
 	static float focusWait(Player player, String element) {
 		Kind kind = kind(player.getMainHandItem());
-		return kind != null && focus(player, player.getMainHandItem()) && (kind.element().equals(element) || element.isEmpty()) ? kind.waits() : 1.0F;
+		return kind != null && focus(player, player.getMainHandItem()) && (kind.element().equals(element) || element.isEmpty() || element.equals(WildMagic.WILD)) ? kind.waits() : 1.0F;
 	}
 
 	/** The glint at the tip of a staff or wand in {@code player}'s hand as it casts. */
@@ -153,39 +134,6 @@ public final class ElementStaves {
 			Vec3 tip = player.getEyePosition().add(player.getViewVector(1.0F).scale(TIP)).add(0.0, -0.25, 0.0);
 			Fx.blast(level, tip, GLINT * kind.power(), Absorption.colour(kind.element()));
 		}
-	}
-
-	/** A staff's own spell ({@link #STAFF_SPELLS}) cast by {@code player} at {@code power}. */
-	static boolean castOwn(String spell, ServerLevel level, ServerPlayer player, float power) {
-		StaffSpell s = STAFF_SPELLS.get(spell);
-		if (s == null) {
-			return false;
-		}
-		return switch (s.does()) {
-			case "bolt" -> {
-				Sigils.cast(player, level, s.element(), true);
-				yield true;
-			}
-			case "burst" -> burst(level, player, s.element(), power);
-			case "mending" -> Restoration.mending(level, player, power);
-			case "sanctuary" -> Restoration.sanctuary(level, player, power);
-			default -> false;
-		};
-	}
-
-	/** The element bursting out round {@code player}: every foe near takes it ({@link Spellcraft#strike}). */
-	private static boolean burst(ServerLevel level, ServerPlayer player, String element, float power) {
-		Vec3 at = player.getBoundingBox().getCenter();
-		int colour = Absorption.colour(element);
-		Fx.blast(level, at, (float) BURST_RADIUS, colour);
-		Fx.ring(level, player.position(), (float) BURST_RADIUS, colour);
-		level.playSound(null, at.x, at.y, at.z, Spellcraft.sound(element), SoundSource.PLAYERS, 1.2F, 0.7F);
-		for (LivingEntity foe : CombatArts.foes(level, player, player.getBoundingBox().inflate(BURST_RADIUS))) {
-			foe.setInvulnerableTime(0);
-			foe.hurtServer(level, level.damageSources().indirectMagic(player, player), BURST_DAMAGE * power);
-			Spellcraft.strike(level, player, foe, element, true);
-		}
-		return true;
 	}
 
 	// ---- the Smithing Anvil (Jaymo's Tinkering, by reflection) -------------------------------------------------------------
