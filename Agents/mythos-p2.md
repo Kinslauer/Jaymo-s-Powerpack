@@ -1,9 +1,9 @@
 ---
-status: working
+status: in-review
 task: mythos-p2
 branch: claude/project-thread-uuaixp
 with: 
-pr: 
+pr: 2617
 mods: powers
 versions: 
 started: 2026-12-02
