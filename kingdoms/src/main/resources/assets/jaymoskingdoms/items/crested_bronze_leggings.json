@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "jaymoskingdoms:item/crested_bronze_leggings",
+    "tints": [
+      {
+        "type": "minecraft:dye",
+        "default": -12155961
+      }
+    ]
+  }
+}

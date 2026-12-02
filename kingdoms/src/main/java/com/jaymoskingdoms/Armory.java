@@ -16,6 +16,8 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -66,6 +68,13 @@ import org.jspecify.annotations.Nullable;
  * (0.7.351) And the <b>Primal Visage</b>: a skull mask under horns, hide and bone over netherite. eanncrod's model, drawn
  * by {@code ReverentLayer}. Never made: each Nether war fort's warlord carries a piece of it ({@code NetherForts}), and
  * it falls with him. Netherite's toughness, fireproof, hard to knock back. Mended with netherite.
+ * <p>
+ * And the Pillared folk's two <b>bronze panoplies</b>, ported from Mythos and Mortals (MIT; art from its Athenian and
+ * Spartan sets, shapes from {@code tools/gen_bronze_armory.py}). <b>Crested bronze</b> is the line's light kit: an open
+ * helm under a front-to-back crest, a short cuirass, a skirt over greaves and sandals. <b>Heavy bronze</b> is the
+ * consul's and his guard's: a closed cheek helm under a tall crest, a deep cuirass, heavier greaves. The crests and
+ * skirts take dye. Both are forged from bronze at the Smithing Anvil (Jaymo's Powers; no grid recipe) and mended with
+ * it, and stay under iron. A man in the heavy cuirass is too heavy to be carried off ({@link #tooHeavyToLift}).
  */
 public final class Armory {
 	/** Each set's numbers: durability multiplier, defence (boots, leggings, chest, helmet), enchantability, toughness, knockback resistance. */
@@ -74,6 +83,11 @@ public final class Armory {
 	static final ArmorMaterial RONIN = material("ronin", 18, 2, 5, 6, 2, 12, SoundEvents.ARMOR_EQUIP_CHAIN, 0.5F, 0.0F, ItemTags.REPAIRS_IRON_ARMOR);
 	static final ArmorMaterial WARLORD = material("warlord", 16, 2, 5, 6, 3, 12, SoundEvents.ARMOR_EQUIP_LEATHER, 0.0F, 0.1F, ItemTags.REPAIRS_LEATHER_ARMOR);
 	/** Steel ingots by the common tag (Jaymo's Powers makes them; no code dependency). */
+	static final TagKey<Item> BRONZE_INGOTS = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "ingots/bronze"));
+	static final ArmorMaterial CRESTED_BRONZE = material("crested_bronze", 13, 1, 4, 5, 2, 12, SoundEvents.ARMOR_EQUIP_COPPER, 0.0F, 0.0F, BRONZE_INGOTS);
+	static final ArmorMaterial HEAVY_BRONZE = material("heavy_bronze", 15, 2, 4, 6, 2, 10, SoundEvents.ARMOR_EQUIP_IRON, 0.5F, 0.05F, BRONZE_INGOTS);
+	/** Chest pieces that make their wearer too heavy for a snatcher (a phantom, a harpy) to carry off. */
+	public static final TagKey<Item> TOO_HEAVY_TO_LIFT = TagKey.create(Registries.ITEM, JaymosKingdoms.id("too_heavy_to_lift"));
 	static final TagKey<Item> STEEL_INGOTS = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "ingots/steel"));
 	static final ArmorMaterial STEEL_PLATE = material("steel_plate", 30, 3, 6, 7, 3, 10, SoundEvents.ARMOR_EQUIP_IRON, 2.5F, 0.05F, STEEL_INGOTS);
 
@@ -116,6 +130,8 @@ public final class Armory {
 		register("gladiator", GLADIATOR, all);
 		register("ronin", RONIN, all);
 		register("warlord", WARLORD, all);
+		register("crested_bronze", CRESTED_BRONZE, all);
+		register("heavy_bronze", HEAVY_BRONZE, all);
 		STEEL_PLATE_PIECES.putAll(pieces("steel_plate", STEEL_PLATE, all));
 		REVERENT_PIECES.putAll(pieces("reverent", REVERENT, all, properties -> properties.rarity(Rarity.EPIC).fireResistant()));
 		HEAVENLY_PIECES.putAll(pieces("heavenly", HEAVENLY, all, properties -> properties.rarity(Rarity.EPIC).fireResistant()));
@@ -164,5 +180,10 @@ public final class Armory {
 	public static @Nullable Item piece(String set, ArmorType type) {
 		Map<ArmorType, Item> pieces = SETS.get(set);
 		return pieces == null ? null : pieces.get(type);
+	}
+
+	/** {@code entity} wears a chest piece too heavy for a snatcher to lift ({@link #TOO_HEAVY_TO_LIFT}). */
+	public static boolean tooHeavyToLift(LivingEntity entity) {
+		return entity.getItemBySlot(EquipmentSlot.CHEST).is(TOO_HEAVY_TO_LIFT);
 	}
 }
