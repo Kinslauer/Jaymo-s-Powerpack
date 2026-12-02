@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-02 16:17
+updated: 2026-12-02 16:25
 ---
 # Open PRs
 
-5 open, as of 2026-12-02 16:17. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+4 open, as of 2026-12-02 16:25. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#2593](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2593) mythos-k1: Bronze panoplies (crested bronze light + heavy bronze)
@@ -21,12 +21,7 @@ Andy merges only on "merge", one at a time.
 - **Checks:** ✅ 5 passed
 - **Agent:** [[mythos-p2]]
 
-## [#2615](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2615) Fix Living Horizons' shader log flood and the stray brace that broke resource loading
-- **Branch:** `claude/project-thread-ogsm92` · **Updated:** 2026-12-02 (today)
-- **Checks:** ⏳ 1 of 5 running
-- **Agent:** no agent note
-
 ## [#2616](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2616) Stylish combat 5: Darktide's cuts and arms
 - **Branch:** `claude/project-thread-06dzj5` · **Updated:** 2026-12-02 (today)
-- **Checks:** ⏳ 1 of 4 running
+- **Checks:** ✅ 5 passed
 - **Agent:** no agent note
