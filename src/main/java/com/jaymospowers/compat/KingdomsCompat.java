@@ -39,6 +39,38 @@ public final class KingdomsCompat {
 	private KingdomsCompat() {
 	}
 
+	/** Whether {@code body} has Kingdoms' status effect {@code name} (false without Kingdoms or without that effect). */
+	public static boolean hasEffect(LivingEntity body, String name) {
+		var effect = kingdomsEffect(name);
+		return effect != null && body.hasEffect(effect);
+	}
+
+	/**
+	 * Takes one level off {@code body}'s Kingdoms effect {@code name} (the last one ends it), for an effect whose levels are
+	 * charges, such as Deflection's parries. True if there was one to spend.
+	 */
+	public static boolean spendEffect(LivingEntity body, String name) {
+		var effect = kingdomsEffect(name);
+		net.minecraft.world.effect.MobEffectInstance held = effect == null ? null : body.getEffect(effect);
+		if (held == null) {
+			return false;
+		}
+		body.removeEffect(effect);
+		if (held.getAmplifier() > 0) {
+			body.addEffect(new net.minecraft.world.effect.MobEffectInstance(effect, held.getDuration(), held.getAmplifier() - 1, held.isAmbient(),
+				held.isVisible(), held.showIcon()));
+		}
+		return true;
+	}
+
+	private static net.minecraft.core.@Nullable Holder<net.minecraft.world.effect.MobEffect> kingdomsEffect(String name) {
+		if (!LOADED) {
+			return null;
+		}
+		return net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.get(net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymoskingdoms", name))
+			.<net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect>>map(h -> h).orElse(null);
+	}
+
 	/** Kingdoms' static methods looked up by {@link #call}, by class, name and argument types (null: not there). */
 	private static final java.util.Map<String, java.util.Optional<Method>> CALLS = new java.util.HashMap<>();
 

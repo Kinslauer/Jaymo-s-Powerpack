@@ -1,0 +1,26 @@
+{
+  "school": "spell_power:physical_ranged",
+  "range": 0.0,
+  "tier": 1,
+  "type": "MODIFIER",
+  "modifiers": [
+    {
+      "spell_pattern": "archers:spirit_wolf",
+      "summon_attribute_scaling": {
+        "entries": [
+          {
+            "attribute_id": "minecraft:max_health",
+            "modifiers": [
+              {
+                "attribute_id": "ranged_weapon:damage",
+                "operation": "ADD_VALUE",
+                "base": 2.0,
+                "coefficient": 0.1
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

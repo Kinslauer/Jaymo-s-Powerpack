@@ -116,7 +116,8 @@ public final class Litany {
 
 	/** Healer: healing prayers' strength and reach. */
 	public static float healer(Player player) {
-		return has(player, HEALER_KEY) ? HEALER : 1.0F;
+		// (class trees: Improved Healing Prayers)
+		return has(player, HEALER_KEY) ? HolyUpgrades.prayers(player, HEALER) : 1.0F;
 	}
 
 	public static double healerReach(Player player) {
@@ -141,8 +142,10 @@ public final class Litany {
 		}
 		ServerLevel level = cleric.level();
 		Vec3 at = cleric.position();
-		GROUNDS.add(new Ground(level, at, level.getGameTime() + SANCTIFY_TICKS, cleric.getUUID()));
-		Fx.pool(level, at.add(0.0, 0.05, 0.0), (float) SANCTIFY_RADIUS, colour(cleric), SANCTIFY_TICKS);
+		// (class trees: Improved Sanctify)
+		int ticks = HolyUpgrades.groundTicks(cleric, SANCTIFY_TICKS);
+		GROUNDS.add(new Ground(level, at, level.getGameTime() + ticks, cleric.getUUID()));
+		Fx.pool(level, at.add(0.0, 0.05, 0.0), (float) SANCTIFY_RADIUS, colour(cleric), ticks);
 		level.playSound(null, cleric.getX(), cleric.getY(), cleric.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.9F, 1.2F);
 		cleric.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.cleric.sanctified"));
 	}
@@ -335,7 +338,8 @@ public final class Litany {
 			}
 			if (now % SANCTIFY_EVERY < 5 && e.getHealth() < e.getMaxHealth() && (e instanceof Player
 				|| cleric != null && (e instanceof TamableAnimal pet && pet.isOwnedBy(cleric) || e instanceof Villager || Followers.takesOrders(e, cleric)))) {
-				e.heal(SANCTIFY_HEAL);
+				// (class trees: Empowered Ground, Cleansing Light)
+				e.heal(HolyUpgrades.groundMends(cleric, e, SANCTIFY_HEAL));
 				g.level.sendParticles(ParticleTypes.HAPPY_VILLAGER, e.getX(), e.getY(0.8), e.getZ(), 2, 0.3, 0.3, 0.3, 0.0);
 			}
 		}

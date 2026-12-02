@@ -23,6 +23,8 @@ final class SkillWeb {
 	static final int KILLING_INTENT_RING = 5;
 	/** (0.7.516) The class-skill and Weapon Forms branches start this many rings out, where their narrow wedges have room. */
 	static final int SKILL_BRANCH_RING = 3;
+	/** The weapon skills' upgrades start this ring out, past the Weapon Forms. */
+	static final int WEAPON_UPGRADE_RING = 8;
 	/** The first bridge on a border sits on this ring, each next one this much further out. */
 	static final double BRIDGE_RING = 2.0, BRIDGE_RING_STEP = 1.6;
 	/** How far past a branch's last ring its name sits (rings). */
@@ -112,6 +114,10 @@ final class SkillWeb {
 		ring(SKILL_BRANCH_RING + 1, Skills.Perk.ANGLER, Skills.Perk.ALCHEMIST, Skills.Perk.SMELTER, Skills.Perk.NIGHT_POUND, Skills.Perk.BAT_WINGS);
 		ring(SKILL_BRANCH_RING + 2, Skills.Perk.MILLWRIGHT, Skills.Perk.GEMCUTTER, Skills.Perk.WHALER);
 		ring(SKILL_BRANCH_RING + 3, Skills.Perk.RIGWRIGHT);
+		// the weapon skills' upgrades, three a ring beyond the Weapon Forms
+		for (int i = 0; i < com.jaymoskingdoms.WeaponUpgradePerks.ROWS.size(); i++) {
+			ring(WEAPON_UPGRADE_RING + i / 3, com.jaymoskingdoms.WeaponUpgradePerks.ROWS.get(i).perk());
+		}
 	}
 
 	private static void ring(int ring, Skills.Perk... perks) {

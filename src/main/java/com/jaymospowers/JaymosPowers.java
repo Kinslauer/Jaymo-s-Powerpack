@@ -111,6 +111,9 @@ public class JaymosPowers implements ModInitializer {
 		com.jaymospowers.combat.Crowds.init();
 		// (0.21.22, Rivals patch 8) the hit streak's quick kill, and vaulting a shield
 		com.jaymospowers.combat.HitStreak.init();
+		// Kingdoms' fire and ice Sorcerers' tree passives that wait on a dodge (Flame Trap, Blazing Speed, Frost Trap, Arctic Reflex)
+		com.jaymospowers.stamina.Dodge.onDodge((player, dir) -> com.jaymospowers.compat.KingdomsCompat.call("SorcererElements", "dodged",
+			new Class<?>[] {net.minecraft.server.level.ServerPlayer.class}, null, player));
 		com.jaymospowers.combat.ShieldVault.init();
 		com.jaymospowers.combat.KatanaForms.init();
 		// boxing: fist gear, the three styles and their punches
