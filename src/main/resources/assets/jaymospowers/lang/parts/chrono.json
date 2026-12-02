@@ -223,5 +223,10 @@
 	"talk.jaymospowers.survivor.option.trade": "What have you got?",
 	"talk.jaymospowers.survivor.option.place": "What is this place?",
 	"message.jaymospowers.survivor.not_yours": "The survivors don't trust you with that yet.",
-	"message.jaymospowers.survivor.arms_later": "Their mechs and the train aren't for sale until they trust you more."
+	"message.jaymospowers.survivor.arms_later": "Their mechs and the train aren't for sale until they trust you more.",
+	"talk.jaymospowers.android.bark.1": "Civilian. You are outside the curfew.",
+	"talk.jaymospowers.android.bark.2": "Route seven. Route seven. Route seven.",
+	"talk.jaymospowers.android.bark.3": "Please remain where you are.",
+	"talk.jaymospowers.android.bark.4": "Your identification is not on file.",
+	"talk.jaymospowers.android.bark.5": "Sweeping. Sweeping."
 }

@@ -348,7 +348,7 @@ public final class FutureSurvivors {
 			Map<UUID, Long> grudges = GRUDGES.get(man.getUUID());
 			return marked(p) || grudges != null && grudges.getOrDefault(p.getUUID(), 0L) > level.getGameTime();
 		}
-		return e instanceof Zombie || e instanceof FutureAndroid || e instanceof FutureMech && !(e instanceof FutureRig) || FutureTroopers.is(e);
+		return e instanceof Zombie || FutureAndroids.is(e) || e instanceof FutureMech && !(e instanceof FutureRig) || FutureTroopers.is(e);
 	}
 
 	/** The nearest enemy it can see, within reach of home. */
@@ -397,7 +397,7 @@ public final class FutureSurvivors {
 			alert(level, dead, player);
 			return;
 		}
-		int worth = dead instanceof Zombie ? DEAD_KILL : dead instanceof FutureAndroid ? ANDROID_KILL
+		int worth = dead instanceof Zombie ? DEAD_KILL : FutureAndroids.is(dead) ? ANDROID_KILL
 			: dead instanceof FutureMech && !(dead instanceof FutureRig) ? MECH_KILL : FutureTroopers.is(dead) ? TROOPER_KILL : 0;
 		if (worth == 0) {
 			return;

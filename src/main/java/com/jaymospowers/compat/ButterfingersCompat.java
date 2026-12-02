@@ -79,7 +79,8 @@ public final class ButterfingersCompat {
 		if (!e.isAlive()) {
 			return null;
 		}
-		if (FutureTroopers.is(e)) {
+		if (FutureTroopers.is(e) || com.jaymospowers.power.chrono.future.FutureAndroids.is(e)) {
+			// (the androids as MCA's people would otherwise be spared as villagers)
 			return true;
 		}
 		if (FutureSurvivors.is(e) || e instanceof com.jaymospowers.power.chrono.future.FutureOmen) {

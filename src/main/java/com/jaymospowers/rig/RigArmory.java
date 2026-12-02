@@ -1,7 +1,6 @@
 package com.jaymospowers.rig;
 
 import com.jaymospowers.JaymosPowers;
-import com.jaymospowers.power.chrono.future.FutureAndroid;
 import com.jaymospowers.power.chrono.future.FutureMech;
 import com.jaymospowers.power.chrono.future.FutureOmen;
 import com.jaymospowers.power.chrono.future.FutureWorky;
@@ -406,7 +405,7 @@ public final class RigArmory {
 	}
 
 	private static boolean machine(LivingEntity e) {
-		return e instanceof IronGolem || e instanceof FutureMech || e instanceof FutureAndroid || e instanceof FutureOmen || e instanceof FutureWorky
+		return e instanceof IronGolem || e instanceof FutureMech || com.jaymospowers.power.chrono.future.FutureAndroids.is(e) || e instanceof FutureOmen || e instanceof FutureWorky
 			|| e instanceof RigHeavyFrame;
 	}
 

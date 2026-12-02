@@ -159,6 +159,7 @@ public final class Future {
 		FutureOmenPilots.init();
 		FutureTroopers.init();
 		FutureSurvivors.init();
+		FutureAndroids.init();
 		FutureSurvivorMachines.init();
 		StrikeTeams.init();
 		FutureCities.init();

@@ -79,15 +79,15 @@ public final class FutureMachines {
 		FutureRigs.check(level, player);
 		FutureHoldouts.check(level, player);
 		if (random.nextInt(PATROL_CHANCE) == 0
-			&& level.getEntitiesOfClass(FutureAndroid.class, player.getBoundingBox().inflate(NEAR), FutureAndroid::isAlive).size() < ANDROID_CAP) {
+			&& level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(NEAR), m -> m.isAlive() && FutureAndroids.is(m)).size() < ANDROID_CAP) {
 			BlockPos at = spot(level, player, random);
 			if (at != null) {
 				int count = PATROL_MIN + random.nextInt(PATROL_MAX - PATROL_MIN + 1);
 				for (int i = 0; i < count; i++) {
-					FutureAndroid android = ANDROID.create(level, EntitySpawnReason.EVENT);
-					if (android != null && place(level, android, at.offset(random.nextInt(5) - 2, 0, random.nextInt(5) - 2))) {
-						android.outfit(level);
-						level.addFreshEntity(android);
+					// the old body only tries the spot for room; the android is MCA's people where there is MCA (FutureAndroids#make)
+					FutureAndroid room = ANDROID.create(level, EntitySpawnReason.EVENT);
+					if (room != null && place(level, room, at.offset(random.nextInt(5) - 2, 0, random.nextInt(5) - 2))) {
+						FutureAndroids.make(level, room.position(), room.getYRot(), false);
 					}
 				}
 				if (random.nextInt(PATROL_MECH_CHANCE) == 0) {

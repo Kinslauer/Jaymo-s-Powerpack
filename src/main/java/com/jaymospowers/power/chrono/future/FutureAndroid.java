@@ -1,7 +1,6 @@
 package com.jaymospowers.power.chrono.future;
 
 import com.jaymospowers.rig.Rig;
-import com.jaymospowers.rig.RigFrame;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -76,18 +75,8 @@ public class FutureAndroid extends Monster {
 	 * stays on the torso).
 	 */
 	public void outfit(ServerLevel level) {
-		for (Rig.Piece piece : Rig.Piece.values()) {
-			if (piece == Rig.Piece.HELM || piece.item() == null) {
-				continue;
-			}
-			ItemStack worn = new ItemStack(piece.item());
-			Rig.stamp(worn, RigFrame.TINKER);
-			setItemSlot(piece.slot, worn);
-			setDropChance(piece.slot, 0.0F);
-		}
-		if (getRandom().nextFloat() < ARMED) {
-			FutureGuns.arm(this, getRandom());
-		}
+		// the same plate and gun as the MCA androids (FutureAndroids#outfit)
+		FutureAndroids.outfit(this, getRandom());
 	}
 
 	@Override

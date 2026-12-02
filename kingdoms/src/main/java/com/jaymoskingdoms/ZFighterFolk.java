@@ -78,6 +78,12 @@ public final class ZFighterFolk {
 	 * and stay in the world ({@link #survivor}).
 	 */
 	public static final String SURVIVOR_TAG = "jaymospowers_future_survivor", SURVIVOR_KIND = "future_survivor";
+	/**
+	 * Powers' androids of the future (the Tinkerer's machines in a person's shape, turned by his bug): people of MCA's own of
+	 * the Bio-built blood, in the gunmetal Rig plate, at war with everyone on Powers' say; they can be hurt and killed
+	 * ({@link #android}).
+	 */
+	public static final String ANDROID_TAG = "jaymospowers_future_android", ANDROID_KIND = "future_android";
 
 	/** Powers' tags for its characters, and the outfits each wears ({@code skins/clothing/zfighter/<kind>_<n>}). */
 	static final Map<String, String> KINDS = Map.ofEntries(
@@ -100,7 +106,8 @@ public final class ZFighterFolk {
 		Map.entry(HUNTER_FLED_TAG, "band_hunter"),
 		Map.entry(WARD_TAG, "escort_ward"),
 		Map.entry(TROOPER_TAG, TROOPER_KIND),
-		Map.entry(SURVIVOR_TAG, SURVIVOR_KIND));
+		Map.entry(SURVIVOR_TAG, SURVIVOR_KIND),
+		Map.entry(ANDROID_TAG, ANDROID_KIND));
 	/**
 	 * (0.7.405) Andy: the Judge's MCA screen said "Jobless" and "Mood: Depressed". Which character they are ({@link #KINDS}),
 	 * synced so MCA's screen shows their part and bearing in place of a trade and a mood ({@code McaZFighterInfoMixin}).
@@ -192,6 +199,21 @@ public final class ZFighterFolk {
 	}
 
 	/**
+	 * Called by Powers (reflection): one of the future's androids at {@code at} facing {@code yaw}, a grown MCA villager of
+	 * the Bio-built blood with a name and face of MCA's own, a woman if {@code female}. Null without MCA.
+	 */
+	public static @Nullable LivingEntity android(ServerLevel level, Vec3 at, float yaw, boolean female) {
+		if (!McaCompat.LOADED) {
+			return null;
+		}
+		LivingEntity android = McaBridge.tagged(level, at, yaw, female, ANDROID_TAG);
+		if (android != null) {
+			VillagerHeritage.born(android, Heritage.Kind.BIOBUILT, null);
+		}
+		return android;
+	}
+
+	/**
 	 * Called by Powers (reflection): one of the future's survivors at {@code at} facing {@code yaw}, a grown MCA villager
 	 * with a name and face of MCA's own, a woman if {@code female}, living at {@code home} (its holdout). Null without MCA.
 	 */
@@ -220,7 +242,7 @@ public final class ZFighterFolk {
 		}
 		if (mob.entityTags().contains(PILOT_TAG) || mob.entityTags().contains(PATROL_TAG) || mob.entityTags().contains(HUNTER_TAG)
 			|| mob.entityTags().contains(HUNTER_FLED_TAG) || mob.entityTags().contains(WARD_TAG) || mob.entityTags().contains(TROOPER_TAG)
-			|| mob.entityTags().contains(SURVIVOR_TAG)) {
+			|| mob.entityTags().contains(SURVIVOR_TAG) || mob.entityTags().contains(ANDROID_TAG)) {
 			// (0.7.348) an Omen's pilot: Powers walks them to whoever they're curious about, and has them look
 			// ((0.7.359) a galactic patrolman: Powers walks them round the town and into fights)
 			// ((0.7.446) the band hunter: Powers walks him down his prey, and off once he's beaten)
@@ -252,7 +274,7 @@ public final class ZFighterFolk {
 	static @Nullable List<String> outfits(Entity e) {
 		String kind = kind(e);
 		// (an Omen's pilot and a survivor keep MCA's own clothes: no outfits of ours; a trooper's are under the Rig)
-		return kind == null ? null : PILOT_KIND.equals(kind) || TROOPER_KIND.equals(kind) || SURVIVOR_KIND.equals(kind) ? List.of()
+		return kind == null ? null : PILOT_KIND.equals(kind) || TROOPER_KIND.equals(kind) || SURVIVOR_KIND.equals(kind) || ANDROID_KIND.equals(kind) ? List.of()
 			: Uniforms.zfighter(kind);
 	}
 
