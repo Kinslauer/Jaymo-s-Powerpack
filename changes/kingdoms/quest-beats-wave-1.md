@@ -1,0 +1,16 @@
+# quest beats, wave 1 - private words, witnesses, summons, shadowers, suppers, tale clocks, rumours, glimpses
+- **Private words**: someone with a tale, a supper, a witness or a wake for you seeks you out. When they catch your eye the view nudges to them, the edges dim, a bell stings and a gold "!" pops over their head; then they take your arm (letterbox bars, the camera swings onto their face) and ask. Say yes and they lead you home or to a quiet spot away from guards, shut the door, wait for companions to step off, then speak. Tales no longer show floating quest marks; only side and household work does.
+- **Words to you** get a solid dark backing in their bubble.
+- **The lure**: rarely, a stranger asks for a private word and leads you into an ambush. Tells: they glance back, they sweat, a villager may warn you, and Perception may catch it.
+- **Gifts in person**: a giver's thanks come in a bundle, unwrapped on camera; keep it instead for their regard. After failed tries it's left on your bed with a note.
+- **Place films never hold you**: move and the camera glides back, the bars go, and the name and music play on. A tale's key places get their own arrival films.
+- **Witnesses** come days later about what they saw you do in a tale: thanks, a price for silence (pay, lean on them, or let them tell), a telling-off, or a warning.
+- **Summons**: a ruler sends a guard for you, for work or for questions (confess or deny).
+- **Shadowers**: tale foes and contracts set a hooded watcher on you. Spot it three times and it gives up; charge it and it runs; catch it and it talks.
+- **Suppers** at the asker's after a good end; a shut door after a bad one.
+- **Tale clocks in the world**: a gallows, a pyre or wedding bunting goes up over a clock's days, and townsfolk mention it once a day.
+- **Rumours**: you may overhear a giver telling someone their trouble before they ask you, and then answer that you heard.
+- **Perception glimpses**: a silent roll with a sound either way; on a pass, a soft dolly-in on what you caught.
+- Tale files may name `signs`, `overheard` lines, the `heard` condition and `"supper": false` on an ending (tools/tale_check.py knows them).
+- Classes: PrivateWords, Witnesses, Audiences, Shadowers, Suppers, TaleClocks, TaleRumours, Glimpses; client PrivateWordsClient, GlimpseClient, PlaceIntroClient.
+- Built; not played.
