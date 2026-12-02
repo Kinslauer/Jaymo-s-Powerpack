@@ -9,6 +9,9 @@ kanban-plugin: board
 ## Waiting for a bot
 
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
+- [ ] [[Inbox/rpg-classes-1|rpg-classes-1]] · for 💻 Odysseus · open
+- [ ] [[Inbox/rpg-classes-3|rpg-classes-3]] · for 💻 Odysseus · open
+- [ ] [[Inbox/rpg-classes-models|rpg-classes-models]] · for 🔥 Prometheus · open
 
 
 ## Being built
@@ -24,20 +27,26 @@ kanban-plugin: board
 
 - [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for ☁️ Cloud · blocked
 - [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/rpg-classes-2|rpg-classes-2]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/rpg-classes-4|rpg-classes-4]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/rpg-classes-5|rpg-classes-5]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/rpg-classes-6|rpg-classes-6]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/rpg-classes-7|rpg-classes-7]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/rpg-classes-8|rpg-classes-8]] · for 💻 Odysseus · blocked
 - [ ] [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]] · 💻 Odysseus · stalled
 
 
 ## Done
 
 **Complete**
-- [x] [[Inbox/Done/zfighter-heritage-beams-into-combos|zfighter-heritage-beams-into-combos]]
-- [x] [[Inbox/Done/zfighter-gaps-9-afterlife-tourneys|zfighter-gaps-9-afterlife-tourneys]]
-- [x] [[Inbox/Done/zfighter-gaps-8-raids|zfighter-gaps-8-raids]]
-- [x] [[Inbox/Done/zfighter-gaps-7-bosses|zfighter-gaps-7-bosses]]
-- [x] [[Inbox/Done/zfighter-gaps-6-items-wishes|zfighter-gaps-6-items-wishes]]
-- [x] [[Inbox/Done/zfighter-gaps-5-training|zfighter-gaps-5-training]]
-- [x] [[Inbox/Done/zfighter-gaps-4-forms|zfighter-gaps-4-forms]]
-- [x] [[Inbox/Done/zfighter-gaps-3-techniques|zfighter-gaps-3-techniques]]
+- [x] [[Inbox/Done/underground-stoneborn-goblin-villages|underground-stoneborn-goblin-villages]]
+- [x] [[Inbox/Done/structures-6-stable-mine-farm|structures-6-stable-mine-farm]]
+- [x] [[Inbox/Done/structures-5-faction-table|structures-5-faction-table]]
+- [x] [[Inbox/Done/structures-1-siege-camps|structures-1-siege-camps]]
+- [x] [[Inbox/Done/small-armies-picks|small-armies-picks]]
+- [x] [[Inbox/Done/realistic-pathable-archery-positions|realistic-pathable-archery-positions]]
+- [x] [[Inbox/Done/nycto-4-models|nycto-4-models]]
+- [x] [[Inbox/Done/hollow-captains-fix|hollow-captains-fix]]
 
 
 %% kanban:settings
