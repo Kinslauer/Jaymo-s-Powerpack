@@ -3,6 +3,8 @@
   0,0  32x32  the planet's surface far below (tiles both ways): sea, land, ice, cloud
  32,0  16x16  the Pale Moon        48,0  16x16  Rustfall
  32,16 16x16  Glacia               48,16 16x16  the sun
+ 32,32 16x16  Cinder               48,32 16x16  the Maw
+ 32,48 16x16  the Verdant World (deep space draws every far world where it hangs)
   0,32  8x8   plain white (the dome, the stars, the haze: tinted by vertex colour)
 Run: python3 tools/gen_high_sky.py
 """
@@ -70,6 +72,9 @@ def disc(ox, oy, base, dark, spots, seed):
 disc(32, 0, (226, 230, 240), (176, 180, 196), 7, 11)   # the Pale Moon
 disc(48, 0, (212, 104, 60), (150, 62, 40), 6, 12)      # Rustfall
 disc(32, 16, (170, 222, 245), (230, 246, 255), 5, 13)  # Glacia
+disc(32, 32, (226, 120, 44), (255, 196, 84), 8, 14)    # Cinder: a forge world, lava showing through
+disc(48, 32, (92, 60, 128), (24, 14, 34), 9, 15)       # the Maw: a broken world, dark rents across it
+disc(32, 48, (78, 140, 74), (52, 96, 170), 6, 16)      # the Verdant World: green land, blue seas
 # the sun: a white-hot heart in a warm rim
 for y in range(16):
     for x in range(16):

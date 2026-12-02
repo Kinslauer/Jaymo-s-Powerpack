@@ -40,7 +40,7 @@ public final class OneDimensionDefaults {
 	/** Not stacked: reached as before (Lost Cities is dropped from the stack; the proving grounds are reached by teleport). */
 	static final List<String> LEFT_OUT = List.of("minecraft:the_end", "jaymospowers:future", "jaymospowers:moon", "jaymospowers:verdant_world", "jaymospowers:giant_ring",
 		"jaymospowers:rustfall", "jaymospowers:cinder", "jaymospowers:glacia", "jaymospowers:maw", "jaymospowers:black_reef", "jaymospowers:time_chamber",
-		"jaymospowers:arsenal_pocket", "lostcities:lostcity", "jaymoskingdoms:proving_grounds");
+		"jaymospowers:arsenal_pocket", "jaymospowers:deep_space", "lostcities:lostcity", "jaymoskingdoms:proving_grounds");
 
 	private OneDimensionDefaults() {
 	}
