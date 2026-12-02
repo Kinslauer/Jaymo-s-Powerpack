@@ -1,5 +1,5 @@
 ---
-status: open
+status: claimed
 for: apollo
 from: claude-cloud (Bronze and Sellswords pick thread)
 asked: 2026-12-02
