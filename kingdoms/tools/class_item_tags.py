@@ -26,6 +26,9 @@ PIECES = ("helmet", "chestplate", "leggings", "boots")
 LODGE_PIECES = {"glassmere": ("hood", "robe", "breeches", "shoes"), "redthorn": ("cap", "jerkin", "leggings", "boots"),
                 "ironbarrow": ("helm", "cuirass", "greaves", "sabatons"), "greyfell": ("coif", "hauberk", "chausses", "boots")}
 TIERS = ("wooden", "stone", "iron", "golden", "diamond", "netherite")
+# rpg-classes-6: the grave knight's things (GraveArms): the altar, the carving stone, and grave plate in its four finishes
+GRAVE_KNIGHT = ["jaymoskingdoms:grave_altar", "jaymoskingdoms:carving_stone",
+                *[f"jaymoskingdoms:grave_{f}{p}" for f in ("", "blood_", "frost_", "plague_") for p in ("helm", "cuirass", "greaves", "sabatons")]]
 
 
 def set_of(prefix, ns="jaymoskingdoms", pieces=PIECES):
@@ -124,11 +127,15 @@ CLASSES = {
                "jaymoskingdoms:healer_staff", "#jaymoskingdoms:bludgeons", *scrolls(SPELLS["cleric"])],
     # the holy symbol, the vow book, swords and bludgeons, the knights' plate
     "paladin": ["jaymoskingdoms:holy_symbol", "jaymoskingdoms:vow_book", "#minecraft:swords", "#jaymoskingdoms:bludgeons", "minecraft:shield",
-                *set_of("paladin"), *set_of("reverent"), *set_of("templar"), *set_of("templar_steel")],
+                *set_of("paladin"), *set_of("reverent"), *set_of("templar"), *set_of("templar_steel"),
+                # rpg-classes-6: the fallen Paladin's road
+                *GRAVE_KNIGHT],
     # the druid's sprig and nature's rites
     "druid": ["jaymoskingdoms:druid_sprig", *scrolls(SPELLS["druid"])],
     # the pact seal and the pact's spells
-    "warlock": ["jaymoskingdoms:pact_seal", *scrolls(SPELLS["warlock"])],
+    "warlock": ["jaymoskingdoms:pact_seal", *scrolls(SPELLS["warlock"]),
+                # rpg-classes-6: the Reaper's bladesworn road
+                *GRAVE_KNIGHT],
     # the element tomes and the blades a Sorcerer fights with
     "sorcerer": [*TOMES, "#minecraft:swords", "#jaymoskingdoms:light_blades"],
     # staffs, tomes, wands, every scroll, the hedge mage's garb and the Wizards' kit

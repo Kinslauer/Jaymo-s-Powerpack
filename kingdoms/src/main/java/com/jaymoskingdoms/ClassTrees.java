@@ -403,6 +403,11 @@ public final class ClassTrees {
 		if (!HunterSigns.learnable(player, node.key())) {
 			return HunterSigns.BLOCKED;
 		}
+		// rpg-classes-6: a Paladin's grave road comes only from the altar; a Warlock's wants the Reaper's pact and the Blade
+		String graveRoad = GraveKnight.blocked(player, node.key());
+		if (graveRoad != null) {
+			return graveRoad;
+		}
 		if (rank(p, node) >= node.maxRank()) {
 			return "gui.jaymoskingdoms.skills.blocked.max";
 		}

@@ -459,6 +459,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		HunterWaysClient.register();
 		// the Monk's Way of Force: the force bar, and the class key held for Hundred Fists
 		WayOfForceClient.register();
+		// the grave knight (RPG classes patch 6): a carved blade's path in its tooltip
+		GraveKnightClient.register();
 		// the Ranger's archer crossroads: the crafted arrows, the venom flask and the decoys
 		ArcherWaysClient.register();
 		com.jaymoskingdoms.client.nightforms.NightFormsClient.register();

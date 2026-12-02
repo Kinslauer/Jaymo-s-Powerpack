@@ -36,5 +36,7 @@ final class WarlockTree {
 		ClassTrees.add(ArcaneExtras.TITHE, warlock, 1, 3, 15, 5, 1, List.of(), List.of(ArcaneExtras.USURY_KEY));
 		ClassTrees.add(ArcaneExtras.USURY_KEY, warlock, 1, 3, 15, 5, 3, List.of(), List.of(ArcaneExtras.TITHE));
 		ClassTrees.add(ArcaneExtras.HAND, warlock, 1, 3, 22, 6, 2, List.of(), List.of());
+		// rpg-classes-6: the grave knight's branch, below the Arcanum (its road wants the Reaper's pact and the Blade)
+		GraveKnightTree.build(WARLOCK, GraveKnightTree.WARLOCK_TOP);
 	}
 }

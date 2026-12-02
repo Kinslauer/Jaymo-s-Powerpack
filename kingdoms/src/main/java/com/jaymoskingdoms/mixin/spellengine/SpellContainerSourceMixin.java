@@ -36,7 +36,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * staff. The tome's own clicks stay its own. Checked before the forms, which a tome doesn't have.
  * The same for a Monk's Way of Force skills ({@link ForceSkills}) with the fists free or in knuckles, and a Brute's skills
  * ({@link BruteSkills}) with a form weapon (an axe) in hand: both are in {@code #jaymoskingdoms:weapon_forms} too, or the
- * container would turn them away.
+ * container would turn them away. A grave knight's skills ({@link com.jaymoskingdoms.GraveSkills}) the same, with a sword or an axe.
  * A Ranger's archer skills ({@link ArcherSkills}) with a bow or crossbow in hand: Spell Engine gives every bow and crossbow its
  * ranged fallback (an ARCHERY container, which resolves; {@code WeaponCompatibility}, on unless its fallback config is turned
  * off), and that takes them as it takes the forms; a bow with no container (the fallback off) is given the forms' container,
@@ -59,7 +59,9 @@ abstract class SpellContainerSourceMixin {
 			return new SpellContainer(SpellContainer.ContentType.TAG, LIGHTNING_TOME, "", "", 0, List.of(), 0);
 		}
 		if (player == null || held != null && held.isResolver() || FormSkills.spells(player).isEmpty() && ForceSkills.spells(player).isEmpty()
-			&& !(Forms.formWeapon(player.getMainHandItem()) && !BruteSkills.spells(player).isEmpty())
+			&& !(Forms.formWeapon(player.getMainHandItem()) && (!BruteSkills.spells(player).isEmpty()
+				// rpg-classes-6: a grave knight's skills with a sword or an axe
+				|| !com.jaymoskingdoms.GraveSkills.spells(player).isEmpty()))
 			// RPG classes patch 5: a Ranger's archer skills with a bow in hand
 			&& ArcherSkills.spells(player).isEmpty()) {
 			return held;
