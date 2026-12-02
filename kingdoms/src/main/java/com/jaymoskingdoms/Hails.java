@@ -314,6 +314,11 @@ public final class Hails {
 		if (!(who instanceof Mob mob)) {
 			return 0;
 		}
+		if (Engaged.with(mob, player)) {
+			// (Andy 2026-12-02: Grigory swung at him, then "well met, traveller") in direct combat there's nothing to say: right
+			// click does no greeting, and no wheel of words comes up
+			return 0;
+		}
 		if (mob.isBaby()) {
 			return Act.GREET.bit() | Act.WAVE.bit() | Act.COMPLIMENT.bit() | Act.JOKE.bit();
 		}
@@ -555,7 +560,8 @@ public final class Hails {
 
 	/** {@code mob} answers {@code act} from {@code player}. */
 	private static void answer(ServerLevel level, ServerPlayer player, Mob mob, Act act) {
-		if (!hears(player, mob)) {
+		if (!hears(player, mob) || Engaged.with(mob, player)) {
+			// (a blow traded since the words were said: no answer to them)
 			return;
 		}
 		if (mob instanceof PathfinderMob pm && TalkBusy.occupied(pm) && !foe(mob, player)) {
