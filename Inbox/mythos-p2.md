@@ -1,9 +1,9 @@
 ---
-status: changes
-for: apollo
+status: open
+for: claude
 from: claude-cloud (Bronze and Sellswords pick thread)
 asked: 2026-12-02
-claimed_by: hermes-a
+claimed_by: 
 pr: 2598
 text_pass: 
 ---
@@ -27,3 +27,4 @@ text_pass:
 - 2026-12-02 06:23 Question: This task requires three features (box-fed crossbow, hold-to-steady for muskets/arquebuses, heavy ball with armour-sundering). The box-fed crossbow alone is a significant item (new item class, data components, client model, animations, Tinkers bench integration). Can I scope this to just the box-fed crossbow for this PR, with the other two as follow-up tasks?
 - 2026-12-02 08:53 Andy (2026-12-02 8:53 AM): yes. This PR is the box-fed crossbow only. Hold-to-steady and the armour-sundering heavy ball become follow-up tasks; note them in the PR body.
 - 2026-12-02 10:59 Reviewer (Claude, 2026-12-02 11:10 AM) PR #2598 CHANGES (close): (1) BUG: use() loads the box and feeds each next bolt instantly with no draw, so it fires as fast as you can click twice and the materials' draw speed never applies, though the change note says it does. Feed the next bolt with a draw (the Ranged draw-speed time), or make it automatic after the shot like the note says. (2) The feed in releaseUsing never runs: vanilla fires in use(), and releaseUsing is the charging path, which this item never starts. Remove it or move the feed to after the shot. (3) The change note's 'each shot then feeds the next bolt' should match whatever the final behaviour is. The rest looks right: box component, Tool Station type, bolts only, placeholder model is fine.
+- 2026-12-02 11:20 AM Andy: Mythos goes back to Claude; the bots' models aren't up to these tasks. Any open PR on this task is a starting point, not finished work (see the Reviewer note).
