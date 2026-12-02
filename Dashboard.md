@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-02 21:16). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-02 16:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -27,12 +27,14 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-4 waiting for a bot, 4 being built, 0 in review: see [[Kanban]].
+3 waiting for a bot, 4 being built, 1 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2616 stylish combat 5 - Darktide's cuts and arms (Powers, 2026-12-02)
+- [ ] #2615 Living Horizons' world light compiles; a broken post effect no longer floods the log (Powers, Kingdoms, 2026-12-02)
 - [ ] #2614 Arsenal stances, relic arts behind Close, and Sunfang's spinning throw (Powers, 2026-12-02)
 - [ ] #2612 stylish combat 4 - Darktide steps to the foe, and the pool only while fighting (Powers, 2026-12-02)
 - [ ] #2611 quest beats, wave 6 - the beats left out of waves 4 and 5, with what they needed to work (Kingdoms, 2026-12-02)
@@ -91,13 +93,11 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2535 Villagers' blood moves (Powers, Kingdoms, 2026-12-02)
 - [ ] #2551 Anyone's grapple takes players (Powers, 2026-12-01)
 - [ ] #2549 Structures mod: every structure placed for a reason (Kingdoms, 2026-12-01)
-- [ ] #2548 Combat mode off by default; the social lock: a small dot out of combat mode (Powers, Kingdoms, 2026-12-01)
-- [ ] #2547 Lasers take off limbs (frost beams need a second's focus); ki blasts are explosives; execution films find a clear angle (Powers, Kingdoms, 2026-12-01)
-- …and 949 older ones.
+- …and 951 older ones.
 
 ## Health
 
-5 problems in the notes: [[Health]].
+4 problems in the notes: [[Health]].
 
 ## Last week
 
