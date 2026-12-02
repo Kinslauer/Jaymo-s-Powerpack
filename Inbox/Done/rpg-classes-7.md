@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 for: claude
 from: claude-cloud (RPG class picks thread)
 asked: 2026-12-02
@@ -23,3 +23,4 @@ thread: cmsg_017LSt6rWz6CzxSGvzDd41XWXwL557sgjovfLBgYdWb4vw
 - 2026-12-02 03:53 Hints moved to 382-384 (master reached 375).
 - 2026-12-02 04:02 Wave 3 merged (#2581, #2582); this wave is now unblocked.
 - 2026-12-02 04:28 PR #2583 up (hints 383-385). Lore added to Lore.md.
+- 2026-12-02 04:33 PR #2583 is merged into master; moved to Inbox/Done.
