@@ -348,7 +348,8 @@ public final class ElementArts {
 		if (SCROLLS.isEmpty() || random.nextInt(SCROLL_ONE_IN) != 0) {
 			return null;
 		}
-		List<Item> all = List.copyOf(SCROLLS.values());
+		// rpg-classes-8: a court wizard or a shaman carries no forbidden art's scroll (death's and blood's, SevenArts)
+		List<Item> all = SCROLLS.entrySet().stream().filter(e -> !ForbiddenArts.forbidden(e.getKey())).map(Map.Entry::getValue).toList();
 		return new ItemStack(all.get(random.nextInt(all.size())));
 	}
 

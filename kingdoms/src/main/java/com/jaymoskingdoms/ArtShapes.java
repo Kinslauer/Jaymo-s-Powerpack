@@ -164,13 +164,10 @@ final class ArtShapes {
 	static boolean hold(ServerLevel level, Player caster, String spell, int ticks, float power, Vec3 at, Tick tick) {
 		UUID id = caster.getUUID();
 		long now = level.getGameTime();
-		HELD.put(id, new Held(level, spell, now, now + ticks, power, at, tick));
-		Concentration.hold(caster, spell, ticks, () -> {
-			Held h = HELD.get(id);
-			if (h != null && h.spell.equals(spell)) {
-				HELD.remove(id);
-			}
-		});
+		Held held = new Held(level, spell, now, now + ticks, power, at, tick);
+		// whatever they held before ends first (its end must not take this one down)
+		Concentration.hold(caster, spell, ticks, () -> HELD.remove(id, held));
+		HELD.put(id, held);
 		return true;
 	}
 
