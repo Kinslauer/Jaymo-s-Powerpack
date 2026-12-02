@@ -12,12 +12,12 @@ kanban-plugin: board
 - [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
 - [ ] [[Inbox/rpg-classes-models|rpg-classes-models]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/mythos-k7|mythos-k7]] · for 🍇 Bacchus · open
-- [ ] [[Inbox/mythos-p2|mythos-p2]] · for ☀️ Apollo · open
 
 
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
+- [ ] [[Inbox/mythos-p2|mythos-p2]] · ☀️ Apollo · claimed
 
 
 ## In review
