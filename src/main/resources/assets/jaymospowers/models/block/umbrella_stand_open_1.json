@@ -3,7 +3,7 @@
     "base": "minecraft:block/iron_block",
     "particle": "minecraft:block/iron_block",
     "canopy": "jaymospowers:block/umbrella_stand_parasol",
-    "pole": "jaymospowers:item/umbrella/pole"
+    "pole": "jaymospowers:block/umbrella_stand_pole"
   },
   "elements": [
     {
@@ -155,16 +155,40 @@
       ],
       "faces": {
         "north": {
-          "texture": "#pole"
+          "texture": "#pole",
+          "uv": [
+            7.4,
+            0,
+            8.6,
+            16
+          ]
         },
         "east": {
-          "texture": "#pole"
+          "texture": "#pole",
+          "uv": [
+            7.4,
+            0,
+            8.6,
+            16
+          ]
         },
         "south": {
-          "texture": "#pole"
+          "texture": "#pole",
+          "uv": [
+            7.4,
+            0,
+            8.6,
+            16
+          ]
         },
         "west": {
-          "texture": "#pole"
+          "texture": "#pole",
+          "uv": [
+            7.4,
+            0,
+            8.6,
+            16
+          ]
         },
         "up": {
           "texture": "#pole"
@@ -187,22 +211,58 @@
       ],
       "faces": {
         "north": {
-          "texture": "#canopy"
+          "texture": "#canopy",
+          "uv": [
+            0,
+            0,
+            16,
+            1
+          ]
         },
         "east": {
-          "texture": "#canopy"
+          "texture": "#canopy",
+          "uv": [
+            0,
+            0,
+            16,
+            1
+          ]
         },
         "south": {
-          "texture": "#canopy"
+          "texture": "#canopy",
+          "uv": [
+            0,
+            0,
+            16,
+            1
+          ]
         },
         "west": {
-          "texture": "#canopy"
+          "texture": "#canopy",
+          "uv": [
+            0,
+            0,
+            16,
+            1
+          ]
         },
         "up": {
-          "texture": "#canopy"
+          "texture": "#canopy",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         },
         "down": {
-          "texture": "#canopy"
+          "texture": "#canopy",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         }
       }
     },
@@ -219,22 +279,58 @@
       ],
       "faces": {
         "north": {
-          "texture": "#canopy"
+          "texture": "#canopy",
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ]
         },
         "east": {
-          "texture": "#canopy"
+          "texture": "#canopy",
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ]
         },
         "south": {
-          "texture": "#canopy"
+          "texture": "#canopy",
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ]
         },
         "west": {
-          "texture": "#canopy"
+          "texture": "#canopy",
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ]
         },
         "up": {
-          "texture": "#canopy"
+          "texture": "#canopy",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         },
         "down": {
-          "texture": "#canopy"
+          "texture": "#canopy",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         }
       }
     },
@@ -251,16 +347,40 @@
       ],
       "faces": {
         "north": {
-          "texture": "#pole"
+          "texture": "#pole",
+          "uv": [
+            7.4,
+            0,
+            8.6,
+            3
+          ]
         },
         "east": {
-          "texture": "#pole"
+          "texture": "#pole",
+          "uv": [
+            7.4,
+            0,
+            8.6,
+            3
+          ]
         },
         "south": {
-          "texture": "#pole"
+          "texture": "#pole",
+          "uv": [
+            7.4,
+            0,
+            8.6,
+            3
+          ]
         },
         "west": {
-          "texture": "#pole"
+          "texture": "#pole",
+          "uv": [
+            7.4,
+            0,
+            8.6,
+            3
+          ]
         },
         "up": {
           "texture": "#pole"

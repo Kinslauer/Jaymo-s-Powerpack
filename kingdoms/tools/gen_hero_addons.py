@@ -265,7 +265,7 @@ def stand_models():
     slots = [(3.5, 3.5), (6.5, 3.5), (9.5, 3.5), (3.5, 9.5), (6.5, 9.5), (9.5, 9.5)]
     mp = [{"apply": {"model": "jaymoskingdoms:block/crown_stand"}}]
     for i, (x, z) in enumerate(slots):
-        put(ASSETS + "/models/block/crown_stand_s%d.json" % i, {"textures": {"shard": "jaymoskingdoms:block/crown_shard"},
+        put(ASSETS + "/models/block/crown_stand_s%d.json" % i, {"textures": {"shard": "jaymoskingdoms:block/crown_shard", "particle": "jaymoskingdoms:block/crown_shard"},
             "elements": [cube([x, 11, z], [x + 3, 15, z + 3], "#shard")]})
         mp.append({"when": {"s%d" % i: "true"}, "apply": {"model": "jaymoskingdoms:block/crown_stand_s%d" % i}})
     put(ASSETS + "/blockstates/crown_stand.json", {"multipart": mp})
