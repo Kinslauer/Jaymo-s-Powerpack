@@ -194,7 +194,8 @@ public final class BloodPage {
 	}
 
 	/** What a vampire's blood has learned and lived: kept, told to its owner only. */
-	public record Blood(List<String> learned, List<String> slots, List<String> pacts, int nights, int moons, List<String> great, long lastNight, long lastMoon) {
+	public record Blood(List<String> learned, List<String> slots, List<String> pacts, int nights, int moons, List<String> great, long lastNight, long lastMoon,
+		List<String> given) {
 		public static final Codec<Blood> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.STRING.listOf().optionalFieldOf("learned", List.of()).forGetter(Blood::learned),
 			Codec.STRING.listOf().optionalFieldOf("slots", List.of()).forGetter(Blood::slots),
@@ -203,15 +204,17 @@ public final class BloodPage {
 			Codec.INT.optionalFieldOf("moons", 0).forGetter(Blood::moons),
 			Codec.STRING.listOf().optionalFieldOf("great", List.of()).forGetter(Blood::great),
 			Codec.LONG.optionalFieldOf("last_night", Long.MIN_VALUE).forGetter(Blood::lastNight),
-			Codec.LONG.optionalFieldOf("last_moon", Long.MIN_VALUE).forGetter(Blood::lastMoon)).apply(i, Blood::new));
+			Codec.LONG.optionalFieldOf("last_moon", Long.MIN_VALUE).forGetter(Blood::lastMoon),
+			// (gifts a sire gave, Sires: learned, but they cost no points)
+			Codec.STRING.listOf().optionalFieldOf("given", List.of()).forGetter(Blood::given)).apply(i, Blood::new));
 
 		/** A freshly turned vampire's: the Blood Dash learned and slotted. */
 		static Blood start() {
-			return new Blood(List.of(Gift.DASH.key()), List.of(Gift.DASH.key()), List.of(), 0, 0, List.of(), Long.MIN_VALUE, Long.MIN_VALUE);
+			return new Blood(List.of(Gift.DASH.key()), List.of(Gift.DASH.key()), List.of(), 0, 0, List.of(), Long.MIN_VALUE, Long.MIN_VALUE, List.of());
 		}
 
 		Blood with(List<String> learned, List<String> slots, List<String> pacts) {
-			return new Blood(learned, slots, pacts, this.nights, this.moons, this.great, this.lastNight, this.lastMoon);
+			return new Blood(learned, slots, pacts, this.nights, this.moons, this.great, this.lastNight, this.lastMoon, this.given);
 		}
 
 		public boolean knows(Gift g) {
@@ -250,6 +253,9 @@ public final class BloodPage {
 			}
 			int spent = 0;
 			for (String k : this.learned) {
+				if (this.given.contains(k)) {
+					continue;
+				}
 				Gift g = Gift.of(k);
 				spent += g == null ? 0 : g.cost;
 			}
@@ -537,7 +543,34 @@ public final class BloodPage {
 		while (great.size() > GREAT_KEPT * 4) {
 			great.remove(0);
 		}
-		advance(player, b, new Blood(b.learned(), b.slots(), b.pacts(), b.nights(), b.moons(), great, b.lastNight(), b.lastMoon()));
+		advance(player, b, new Blood(b.learned(), b.slots(), b.pacts(), b.nights(), b.moons(), great, b.lastNight(), b.lastMoon(), b.given()));
+	}
+
+	/**
+	 * A sire's gift ({@link Sires}): {@code g} is learned now, free of the page's points. False (nothing done) for anyone but a
+	 * full vampire, or if they know it already.
+	 */
+	static boolean grant(ServerPlayer player, Gift g) {
+		Blood b = of(player);
+		if (b == null || !VampireBlood.full(player) || b.knows(g)) {
+			return false;
+		}
+		List<String> learned = new ArrayList<>(b.learned()), given = new ArrayList<>(b.given());
+		learned.add(g.key());
+		given.add(g.key());
+		player.setAttached(STATE, new Blood(learned, b.slots(), b.pacts(), b.nights(), b.moons(), b.great(), b.lastNight(), b.lastMoon(), given));
+		return true;
+	}
+
+	/** {@code player} has slain {@code who}, their sire ({@link Sires}): its blood counts as a great one's toward their age. */
+	static void slewSire(ServerPlayer player, LivingEntity who) {
+		Blood b = of(player);
+		if (b == null || b.great().contains(who.getUUID().toString())) {
+			return;
+		}
+		List<String> great = new ArrayList<>(b.great());
+		great.add(who.getUUID().toString());
+		advance(player, b, new Blood(b.learned(), b.slots(), b.pacts(), b.nights(), b.moons(), great, b.lastNight(), b.lastMoon(), b.given()));
 	}
 
 	/** A great one: a ruler, a warlord, a champion or anything with a boss's bar. */
@@ -569,10 +602,10 @@ public final class BloodPage {
 			if ((player.tickCount + player.getId()) % 20 == 0) {
 				if (night && b.lastNight() != nightNo) {
 					boolean moon = newMoon && b.lastMoon() != nightNo;
-					b = new Blood(b.learned(), b.slots(), b.pacts(), b.nights() + 1, b.moons() + (moon ? 1 : 0), b.great(), nightNo, moon ? nightNo : b.lastMoon());
+					b = new Blood(b.learned(), b.slots(), b.pacts(), b.nights() + 1, b.moons() + (moon ? 1 : 0), b.great(), nightNo, moon ? nightNo : b.lastMoon(), b.given());
 					advance(player, player.getAttachedOrElse(STATE, Blood.start()), b);
 				} else if (newMoon && b.lastMoon() != nightNo) {
-					b = new Blood(b.learned(), b.slots(), b.pacts(), b.nights(), b.moons() + 1, b.great(), b.lastNight(), nightNo);
+					b = new Blood(b.learned(), b.slots(), b.pacts(), b.nights(), b.moons() + 1, b.great(), b.lastNight(), nightNo, b.given());
 					advance(player, player.getAttachedOrElse(STATE, Blood.start()), b);
 				}
 				pacts(player, b);

@@ -1211,6 +1211,11 @@ public final class JaymosKingdoms implements ModInitializer {
 		LOGGER.debug("night gift attachments: {} {}", NightGifts.GIFT, VampirePlayers.HALF_TURN);
 		NightGifts.register();
 		com.jaymoskingdoms.nightforms.NightForms.register();
+		// the held dodge's bat cloud, for a vampire with a bat gift (its attachment)
+		BatCloud.register();
+		// a vampire villager knows the player its bite turned (its attachment)
+		LOGGER.debug("sire attachment: {}", Sires.SIRE);
+		Sires.register();
 		LOGGER.debug("blood grab attachment: {}", BloodGrab.GRABBING);
 		BloodGrab.register();
 		BloodTaste.register();

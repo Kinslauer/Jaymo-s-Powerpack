@@ -405,6 +405,10 @@ public final class EvadePose {
 		if (now == null || Boolean.TRUE.equals(player.getAttached(Dodge.STRETCHY)) && now.kind() != Dodge.FLIP) {
 			return;
 		}
+		if (now.kind() == Dodge.ROLL && (DodgeClient.cloud && now.start() == DodgeClient.start || com.jaymospowers.compat.KingdomsCompat.batCloud(player))) {
+			// a cloud of bats (Kingdoms' BatCloud) doesn't go head over heels: the view glides along level
+			return;
+		}
 		float yaw = player.getViewYRot(partialTicks) * Mth.DEG_TO_RAD;
 		float forward = -now.x() * Mth.sin(yaw) + now.z() * Mth.cos(yaw), right = -now.x() * Mth.cos(yaw) - now.z() * Mth.sin(yaw);
 		float length = Mth.sqrt(forward * forward + right * right);

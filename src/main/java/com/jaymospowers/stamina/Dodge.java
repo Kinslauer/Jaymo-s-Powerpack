@@ -394,6 +394,12 @@ public final class Dodge {
 		LAST.put(player.getUUID(), now);
 		EVADES_UNTIL.put(player.getUUID(), now + EVADE_ROLL_TICKS);
 		player.setAttached(ROLLING, new Rolling(now, rolling.x(), rolling.z(), ROLL));
+		// (Andy, 2026-12-02: "vamp dodge roll, should be a bat cloud once unlocked, the dash remains") a vampire with a bat
+		// gift goes as a cloud of bats instead (Kingdoms' BatCloud): nothing lands on bats, so no blow lands all the way
+		if (KingdomsCompat.startBatCloud(player, drawn(ROLL))) {
+			EVADES_UNTIL.put(player.getUUID(), now + drawn(ROLL));
+			return;
+		}
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WOOL_STEP, SoundSource.PLAYERS, 0.7F, 0.7F);
 	}
 
