@@ -15,4 +15,4 @@ Problems in the live notes, found on every sync. Nothing here is fixed by itself
 
 ## Project memory
 
-- 1 index lines are over 300 characters (lines 70): move their detail into topic files.
+- 5 index lines are over 300 characters (lines 23, 24, 25, 26, 73): move their detail into topic files.

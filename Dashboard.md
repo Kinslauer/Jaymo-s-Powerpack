@@ -8,6 +8,12 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 **Questions for you:**
 - [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · 2026-11-25 11:01 PM: Approved cleanup: excluded from automatic bot pickup, reserved for cloud Claude. Existing Lore-rewritten.md and backup do not establish co…
 - [[Inbox/narrator-missing-lines|narrator-missing-lines]] · 2026-11-29 Reassigned from `hermes` to Claude (Andy, vault cleanup: the bots are stopped).
+- [[Inbox/rpg-classes-2|rpg-classes-2]] · 2026-12-02 ON HOLD until rpg-classes-1 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- [[Inbox/rpg-classes-4|rpg-classes-4]] · 2026-12-02 ON HOLD until rpg-classes-1 and rpg-classes-3 (wave 1) merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- [[Inbox/rpg-classes-5|rpg-classes-5]] · 2026-12-02 ON HOLD until rpg-classes-2 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- [[Inbox/rpg-classes-6|rpg-classes-6]] · 2026-12-02 ON HOLD until rpg-classes-2 and rpg-classes-4 (wave 2) merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- [[Inbox/rpg-classes-7|rpg-classes-7]] · 2026-12-02 ON HOLD until rpg-classes-5 and rpg-classes-6 (wave 3) merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- [[Inbox/rpg-classes-8|rpg-classes-8]] · 2026-12-02 ON HOLD until rpg-classes-7 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 
 ## Stuck
 
@@ -15,12 +21,13 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-1 waiting for a bot, 1 being built, 0 in review: see [[Kanban]].
+4 waiting for a bot, 1 being built, 0 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2554 Living Horizons (waves, haze, wildlife) and Tempestra lightning (Powers, 2026-12-02)
 - [ ] #2552 Roads out of towns generate again in One Dimension worlds (Kingdoms, 2026-12-02)
 - [ ] #2535 Villagers' blood moves (Powers, Kingdoms, 2026-12-02)
 - [ ] #2551 Anyone's grapple takes players (Powers, 2026-12-01)
@@ -80,8 +87,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2491 Black Panther r4 - the heavy frame (Powers, 2026-12-01)
 - [ ] #2490 Hunter's Road 11: a deep necrotic wake is slower (Powers, Kingdoms, 2026-12-01)
 - [ ] #2489 Black Panther k3 - The orc rage form (Kingdoms, 2026-12-01)
-- [ ] #2488 Body menu opens on things too (corpses from Jaymo's Kitchen) (Powers, Kitchen, 2026-12-01)
-- …and 895 older ones.
+- …and 896 older ones.
 
 ## Health
 
