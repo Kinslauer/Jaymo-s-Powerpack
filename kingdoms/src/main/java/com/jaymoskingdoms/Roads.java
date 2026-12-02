@@ -111,15 +111,21 @@ public final class Roads {
 	 * One road: between factions {@code a} and {@code b}, its route (packed block positions), the chunks it's paved in, and
 	 * where its milestones' signs stand ({@link #NONE} till they're set up).
 	 */
-	public record Road(int a, int b, List<Long> points, List<Long> laid, long stoneA, long stoneB) {
+	public record Road(int a, int b, List<Long> points, List<Long> laid, long stoneA, long stoneB, boolean country) {
 		static final Codec<Road> CODEC = RecordCodecBuilder.create(i -> i.group(
 				Codec.INT.fieldOf("a").forGetter(Road::a),
 				Codec.INT.fieldOf("b").forGetter(Road::b),
 				Codec.LONG.listOf().fieldOf("points").forGetter(Road::points),
 				Codec.LONG.listOf().optionalFieldOf("laid", List.of()).forGetter(Road::laid),
 				Codec.LONG.optionalFieldOf("stone_a", NONE).forGetter(Road::stoneA),
-				Codec.LONG.optionalFieldOf("stone_b", NONE).forGetter(Road::stoneB))
+				Codec.LONG.optionalFieldOf("stone_b", NONE).forGetter(Road::stoneB),
+				Codec.BOOL.optionalFieldOf("country", false).forGetter(Road::country))
 			.apply(i, Road::new));
+
+		/** {@code country}: the route is a Country Road already joining the two towns ({@link CountryRoadsLink}), so nothing is laid but milestones. */
+		Road(int a, int b, List<Long> points, List<Long> laid, long stoneA, long stoneB) {
+			this(a, b, points, laid, stoneA, stoneB, false);
+		}
 
 		String key() {
 			return Roads.key(this.a, this.b);
@@ -397,7 +403,12 @@ public final class Roads {
 		int ida = a.id(), idb = b.id();
 		LevelHeightAccessor heights = LevelHeightAccessor.create(ground.heights().getMinY(), ground.heights().getHeight());
 		int shift = ground.shift();
-		planning = CompletableFuture.supplyAsync(() -> new Road(ida, idb, route(gen, random, heights, shift, from, to), List.of(), NONE, NONE), PLANNER);
+		planning = CompletableFuture.supplyAsync(() -> {
+			// a Country Road already joining the two towns is taken as it is, so no second road runs beside it
+			List<Long> country = CountryRoadsLink.route(level, from, to, STEP);
+			return country != null ? new Road(ida, idb, country, List.of(), NONE, NONE, true)
+				: new Road(ida, idb, route(gen, random, heights, shift, from, to), List.of(), NONE, NONE);
+		}, PLANNER);
 		JaymosKingdoms.LOGGER.debug("planning a road between {} and {}", a.name(), b.name());
 	}
 
@@ -616,7 +627,7 @@ public final class Roads {
 				Road road = pave(level, roads.get(r), cx, cz, seats);
 				List<Long> laid = new ArrayList<>(road.laid());
 				laid.add(chunk);
-				roads.set(r, new Road(road.a(), road.b(), road.points(), laid, road.stoneA(), road.stoneB()));
+				roads.set(r, new Road(road.a(), road.b(), road.points(), laid, road.stoneA(), road.stoneB(), road.country()));
 			}
 			save(server, new Network(roads));
 		}
@@ -662,6 +673,10 @@ public final class Roads {
 			}
 		}
 		List<BlockPos> tops = new ArrayList<>();
+		if (road.country()) {
+			// Country Roads laid this one; only the milestones below are ours
+			columns.clear();
+		}
 		for (Map.Entry<Long, Integer> e : columns.entrySet()) {
 			int x = (int)(e.getKey() >> 32), z = (int)(long)e.getKey();
 			double town = nearest(seats, x, z);
@@ -679,7 +694,7 @@ public final class Roads {
 		}
 		// lantern posts along it, and a milestone at each end
 		Line line = line(road);
-		for (int i = LAMP_EVERY / 2; i < pts.size(); i += LAMP_EVERY) {
+		for (int i = LAMP_EVERY / 2; !road.country() && i < pts.size(); i += LAMP_EVERY) {
 			int side = (i / LAMP_EVERY) % 2 == 0 ? 1 : -1;
 			BlockPos at = beside(pts, i, side * (HALF + 2));
 			if (inside(at, x0, z0) && nearest(seats, at.getX(), at.getZ()) >= TOWN_CLEAR) {
@@ -710,7 +725,7 @@ public final class Roads {
 					BlockPos sign = milestone(level, atB, pts, last, last - 1, a, b, (int)line.along[last]);
 					stoneB = sign == null ? stoneB : sign.asLong();
 				}
-				return new Road(road.a(), road.b(), road.points(), road.laid(), stoneA, stoneB);
+				return new Road(road.a(), road.b(), road.points(), road.laid(), stoneA, stoneB, road.country());
 			}
 		}
 		return road;

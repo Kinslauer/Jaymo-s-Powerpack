@@ -80,7 +80,7 @@ public final class EmberFlashover {
 	}
 
 	/** {@code owner}'s smoke at {@code start} catches: a wave sets off through the cloud (unless one just did). */
-	static void ignite(ServerLevel level, ServerPlayer owner, BlockPos start) {
+	public static void ignite(ServerLevel level, ServerPlayer owner, BlockPos start) {
 		long now = level.getGameTime();
 		if (LAST.containsKey(owner.getId()) && now - LAST.get(owner.getId()) < COOLDOWN && now >= LAST.get(owner.getId())) {
 			return;

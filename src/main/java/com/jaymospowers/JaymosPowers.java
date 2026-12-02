@@ -338,6 +338,7 @@ public class JaymosPowers implements ModInitializer {
 		// (0.19.63) armour gets dirty and washes clean; wet weather's puddles and underwater light (client/wet)
 		com.jaymospowers.core.wet.WetParticles.init();
 		com.jaymospowers.core.air.AirParticles.init();
+		com.jaymospowers.bits.FireLooks.init();
 		com.jaymospowers.core.wet.ArmourGrime.init();
 		// wet and soaked, rust on metal armour, scrubbing with a straw wisp or sand
 		com.jaymospowers.core.wet.Wet.init();
@@ -411,7 +412,7 @@ public class JaymosPowers implements ModInitializer {
 			"power.zfighter.ZFighterSpace", "power.zfighter.ZFighterPodTrip", "power.zfighter.ZFighterPatrol", "power.zfighter.ZFighterRaiders", "power.zfighter.ZFighterSpaceMissions", "power.zfighter.ZFighterAtlas", "power.zfighter.ZFighterStarts", "power.blindness.BlindnessDevotion",
 			"power.ember.EmberKindle", "power.ember.FlameAvatar", "power.ember.AvatarMoves", "power.ember.BurningSteed", "power.heritage.HeritageMoves",
 			"elemental.ElementalCorruption", "power.cryo.CryoPower", "power.cryo.CryoSlide", "power.cryo.CryoBlizzard", "power.cryo.CryoMoves",
-			"power.smoke.SmokePower", "power.smoke.SmokeJet", "power.smoke.SmokeVapour", "power.smoke.SmokeSight", "power.smoke.SmokeSmog", "power.smoke.SmokeAshStorm", "power.smoke.SmokeMoves",
+			"power.smoke.SmokePower", "power.smoke.SmokeDouble", "power.smoke.SmokeSmother", "power.smoke.SmokeJet", "power.smoke.SmokeVapour", "power.smoke.SmokeSight", "power.smoke.SmokeSmog", "power.smoke.SmokeAshStorm", "power.smoke.SmokeMoves",
 			"enchanting.Enchanting", "costume.Costume", "freerun.Freerun", "freerun.CoreMotion", "freerun.FastRun", "freerun.Slide", "freerun.moves.RunMoves", "freerun.moves.NpcClimb", "freerun.moves.SkyDive", "freerun.moves.FastSwim", "freerun.moves.Hiding", "stamina.Feathers", "stamina.Dodge", "combat.KatanaForms", "boxing.Boxing", "boxing.BoxingEvades", "boxing.BoxingTraining", "rig.RigWrecks", "rig.RigSentry", "rig.RigCall", "rig.RigSuitUp", "rig.RigFinish", "rig.RigMoves", "rig.RigOcto", "rig.RigHelm", "rig.RigSenses", "rig.RigHex", "rig.RigHeavy", "rig.RigArmory", "rig.RigStudy", "backpack.Backpack", "baubles.Baubles", "baubles.WornSpyglass", "baubles.WornTotems", "baubles.Bonds", "baubles.Fairies", "young.Younglings", "armory.Lodged", "armory.Lash", "armory.FlintlockDraw", "armory.BodyWeapons", "armory.NpcHolster", "armory.Toolbelt", "armory.GunBlast", "armory.Cyclebow", "armory.HammerSlam", "armory.KnifeGuard", "aether.structure.OutpostTracker", "aether.halcyon.HalcyonDirector", "aether.dungeon.RuinBoss", "fishing.FishingReal",
 			"water.Dives", "core.MagicMoves", "core.DreamCall", "core.AncestralDream", "core.RetiredPowers", "core.trials.PowerTrials", "bonebond.Boneiron",
 			"bits.SoulBurn", "alchemy.picks.SkinDraughts", "alchemy.picks.GivingUp", "alchemy.picks.MettleDraught", "alchemy.picks.SizeDraughts", "alchemy.picks.Pacts",

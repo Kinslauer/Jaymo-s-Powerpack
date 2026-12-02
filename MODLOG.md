@@ -10908,3 +10908,48 @@ A move started right after a parry keeps half its wind-up (or starts half charge
 
 - A Hunter told that signs need Mage or Warlock (Kingdoms) gets it as a tip card, not an action-bar line: `hint_keys.txt` lists the key.
 - Built; not played.
+
+## 0.29.99 (2026-12-02): Villagers' purses at the hip (#2568)
+
+- An NPC can now wear a coin purse at the hip, drawn where a player's belt purse hangs and swinging the same way. Jaymo's Kingdoms hangs every villager's and settlement folk's own purse there (Andy: "worn like a bauble like us, so that pickpockets can see it too"). A lantern in the off hand still takes the hip first.
+- Classes: `Baubles` (`NPC_HIP`, `npcHip`, `hangAtHip`), `client.baubles.WornLanterns.extractNpc`.
+- Built; not played. The purse's place on MCA villagers' bodies hasn't been seen in game.
+
+## 0.30.0 (2026-12-02): Fire fills rooms with smoke, burning bodies burn (#2567)
+
+Andy's smoke picks, wave 3 (the Physics Mod fire look, remade in our own code; the Kingdoms half is in its own note):
+- **Rooms fill with real smoke** (SmokeFromFire, mixins on the fire block's tick and the lit campfire's): a fire or a lit campfire under a roof (a block that stops smoke within 12 above; leaves are no roof) feeds the Smoke power's gas, black off fire, dark grey off a campfire. It pools under the ceiling, banks down, leaks out of doors, windows and Advanced Chimneys' chimneys, hides you and greys your view. Only within 48 blocks of a player, at most 8 puffs a tick in all; a campfire puffs every 2 s. Kingdoms' smoke sickness breathes it (SmokeFromFire.fireDensity).
+- **Burning creatures really burn** (BurningBodies, FlameLick, the new flame_lick particle): anything alight within 32 blocks (mobs, players, bodies, ragdolls, severed parts) has tongues of flame licking off its whole body and carried with it, trailing smoke and sparks, in place of vanilla's flat sheet of fire. The Flame Avatar's and Emberborn's looks, soul fire's blue sheet, your own body in first person, low-end mode and anything further off keep the sheet.
+- **Fire smoke parts too**: the particle push now shoves particles that set their own speed (Kingdoms' plumes), as well as nudging the rest.
+- Built; not played.
+
+## 0.30.1 (2026-12-02): Smoke looks like smoke - curls, shading, parting smoke, a real jet and coil (#2567)
+
+Andy's smoke picks, wave 2 (the looks, and the Ripple idea done our way):
+- **Wisps and curls**: a new sheet of 16 hand-made shapes (12 puffs, 4 thin curls) for the drawn smoke; cloud edges fray into curls that drift off the open side, and a new curling wisp particle (smoke_wisp) peels off the Vapour tail, bomb and screen bursts, steps and the coil.
+- **Shaded like a volume**: puffs are lighter on top and darker underneath, darker deep inside a cloud, and fire, lava or a lit campfire up to 3 blocks below lights the smoke orange from beneath, flickering.
+- **Billowing**: new smoke rolls out, its puffs swelling from small and spreading from the middle of the block as they unfurl; a bomb's burst and a screen's first gout roll out along the ground in a ring before rising.
+- **Smother's coil**: everyone sees two strands of smoke twist from the user's hand to the target's head and wind round head and neck; the target coughs puffs as they choke.
+- **Smoke Jet**: a tight fast core of curls inside the wide cone, splashing out flat across the wall or creature it hits.
+- **Vapour Form**: the tail streams out longer the faster you go (up to 3x) and frays into curls; wholly smoke keeps a person's shape (head, chest, arms), upright or laid out along the flight.
+- **Coming apart**: Smoke Step sprays you into wisps drawn across to where you re-form; Banish's knot turns with curling wisps.
+- **Smoke parts as you walk through it** (on your screen): bodies, arrows and swung arms push the drawn smoke aside and thin it; it eases back behind them.
+- **Movers drag real smoke**: anyone running or flying through smoke carries a little of it along (SmokeField drag), so trails form and busy clouds thin.
+- **Every particle reacts** (SmokeParticlePush): smoke, flames, splashes, leaves, dust and embers within 16 blocks are pushed aside by movers; smoke most, crumbs least; pick-ups, markers and signals left alone. Off in low-end mode, as are the edge curls and parting.
+- Built; not played.
+
+## 0.30.2 (2026-12-02): Smoke hits harder - choking smoke, unseen strikes, Smoke Double, Backdraft (#2567)
+
+Andy's smoke picks, wave 1 (the moves):
+- **Lingers**: a Smoke user's smoke fades half as fast as before (fire smoke unchanged) (SmokeField.LINGER).
+- **Chokes** (SmokeChoke): anything that breathes with its head in your thick smoke loses air as if under water (a full breath lasts about 7.5 s), then coughs half a heart every 2 s through armour; each cough lets go of a drawn bow, uncharges a player's swing and weakens a mob's next blow. Never you or your tamed pets; the undead and fish only lose sight.
+- **Mobs lash out**: a hostile mob lost in your thick smoke goes for whatever moves within 3 blocks (other mobs too, never you) for 3 s.
+- **Unseen strikes** (SmokeAmbush): standing in your own smoke, a blow on someone who can't see you (their head in thick smoke, yours buried in your own, or smoke between) does 50% more and can't be blocked or parried (Guard asks); a mob hit this way loses you again. Blades, bows and powers alike.
+- **Blows pass through you**: in your own thick smoke a blow has a 1 in 3 chance to pass through as you puff apart (some hunger, then 3 s).
+- **Smoke Bomb**: pops for 1.5 hearts and a shove within 2 blocks; for 20 s anyone with their head in the bomb's cloud stays blinded while in it. Mastered, hold V to cook it (up to 2 s, up to 1.6x the cloud, pop and bang).
+- **Smother**: choking grows to 1.5x over the hold; sneak while holding reels the target in (players too, never bosses).
+- **Smoke Double** (sneak + G, SmokeDouble): a smoke-grey copy of you in your pose; mobs after you and hostiles round it go for it for 6 s; struck or done, it bursts into a cloud. 20 s cooldown.
+- **Smoke Jet**: hits every quarter second (was half), pushes 1.5x as hard, and a second in it blinds with soot.
+- **Smoke Step**: blinds whoever is within 2 blocks where you leave and arrive; step again within 3 s of arriving, from your smoke, for half the cooldown, so steps chain.
+- **Backdraft** (SmokeBackdraft): fire, lava or a lit campfire touching a room of your thick smoke (under a roof) sets it off through Ember's flashover wave and lights up to 10 fires round where it started; once per 10 s.
+- Built; not played.

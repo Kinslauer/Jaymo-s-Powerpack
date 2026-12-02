@@ -397,7 +397,7 @@ public final class SkillMeter {
 	/** The meter's top when at rest: under vanilla's boss bars when any show. */
 	private static int restTop(Minecraft minecraft) {
 		int bosses = ((BossHealthOverlayAccessor)minecraft.gui.hud.getBossOverlay()).jaymoskingdoms$events().size();
-		return bosses <= 0 ? TOP : BOSS_TOP + BOSS_EACH * bosses + 2;
+		return bosses <= 0 ? TOP : BOSS_TOP + BOSS_EACH * bosses + 2 + com.jaymoskingdoms.client.bosses.StagedBossBars.extraHeight();
 	}
 
 	/** The bar: frame and track, the settled fill, the glowing fresh part, the front and its sparks, a level's flash. */

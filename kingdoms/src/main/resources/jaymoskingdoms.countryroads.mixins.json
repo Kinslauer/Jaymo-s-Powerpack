@@ -1,0 +1,8 @@
+{
+	"required": false,
+	"package": "com.jaymoskingdoms.mixin.countryroads",
+	"plugin": "com.jaymoskingdoms.mixin.countryroads.CountryRoadsMixinPlugin",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": ["OraclesOverworldBandMixin", "FastHeightsOverworldBandMixin", "TerrainSamplerOverworldBandMixin", "VillageOracleRoadPoolMixin"],
+	"injectors": { "defaultRequire": 0 }
+}

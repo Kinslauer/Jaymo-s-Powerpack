@@ -5,9 +5,10 @@ nothing is copied from MCA or Immersive Hair Growth.
 
 Hair layers are 64x64 player-skin layouts in plain greys, as MCA's are (MCA tints them with the hair colour):
 long straight hair to the hips, long front locks, a braid, two braids over the chest, a topknot and a sailor's tarred
-queue (kingdoms/.../skins/layered_hair/, listed in data/jaymoskingdoms/hair_layers/). The beards (stubble, short, full)
+queue (kingdoms/.../skins/layered_hair/, listed in data/jaymoskingdoms/hair_layers/), and the wig (back/wig.png, not
+listed: it's worn, not picked). The beards (stubble, short, full)
 are painted on the head's outer layer and laid over the bangs by the client (HairCutTextures), so they take the hair
-colour too. The razor's item icon is 16x16, vanilla style. Every texture is seeded from its own name, so a rerun
+colour too. The razor's and the wig's item icons are 16x16, vanilla style. Every texture is seeded from its own name, so a rerun
 changes nothing. Needs only Pillow.
 """
 import os
@@ -253,6 +254,66 @@ def beard(stage):
     p.save(BEARD, stage + ".png")
 
 
+def wig():
+    """A wig: tight curls over the crown and sides on the hat layer, falling in curled locks to the shoulders behind."""
+    p = Painter("wig")
+
+    def curl(x, y, phase):
+        # a curl is a light pixel with a shadow under it, in rows that alternate
+        p.put(x, y, 205 if (x + y + phase) % 3 == 0 else 180 if (x + y + phase) % 3 == 1 else 158)
+
+    for face in ("top", "right", "left", "back", "front"):
+        hx, hy = HAT[face]
+        for y in range(8):
+            for x in range(8):
+                if face == "front" and y > 1:
+                    continue
+                if face in ("right", "left") and y > 6:
+                    continue
+                curl(hx + x, hy + y, 0)
+    for overlay in (False, True):
+        y0 = BODY_Y[1 if overlay else 0]
+        for row in range(6):
+            for x in range(8):
+                if row == 5 and x % 2:
+                    continue
+                curl(BACK[0] + x, y0 + row, row)
+        for x in range(FRONT[0], FRONT[1]):
+            p.strand(x, TOP_Y[1 if overlay else 0][0])
+    p.save(HAIR, "back", "wig.png")
+
+
+def wig_icon():
+    """The wig's item icon: a curled wig in powder white, tied at the nape with a dark ribbon."""
+    o, l, m, d, r = (60, 56, 52), (240, 238, 230), (214, 210, 200), (176, 170, 160), (40, 36, 60)
+    grid = [
+        "................",
+        "................",
+        ".....OOOOOO.....",
+        "....OLLMLLMO....",
+        "...OLMLLMLLMO...",
+        "..OLLMDOOMLMLO..",
+        "..OMLDO..OMLLO..",
+        "..OLMO....OLMO..",
+        "..OLLO....OMLO..",
+        "..OMLDO..OLMLO..",
+        "...OLMO..OMLO...",
+        "....OLMOOMLO....",
+        ".....OMRRLO.....",
+        "......ORRO......",
+        ".......OO.......",
+        "................",
+    ]
+    colours = {"O": o, "L": l, "M": m, "D": d, "R": r}
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for y, row in enumerate(grid):
+        for x, ch in enumerate(row):
+            if ch in colours:
+                img.putpixel((x, y), colours[ch] + (255,))
+    os.makedirs(ITEM, exist_ok=True)
+    img.save(os.path.join(ITEM, "wig.png"))
+
+
 def razor():
     """A straight razor, open: a bright steel blade on a dark horn handle."""
     o, l, m, d, h, hl = (40, 40, 44), (222, 224, 230), (170, 172, 180), (112, 114, 122), (62, 46, 38), (98, 74, 56)
@@ -294,4 +355,6 @@ if __name__ == "__main__":
     for s in ("stubble", "short", "full"):
         beard(s)
     razor()
+    wig()
+    wig_icon()
     print("hair art written")
