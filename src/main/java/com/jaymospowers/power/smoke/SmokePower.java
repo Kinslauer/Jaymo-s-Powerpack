@@ -91,6 +91,7 @@ public final class SmokePower implements Power {
 		SmokeAmbush.init();
 		SmokeDouble.init();
 		SmokeBackdraft.init();
+		SmokeFromFire.init();
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> forget(handler.player));
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			SmokeScreen.clear();

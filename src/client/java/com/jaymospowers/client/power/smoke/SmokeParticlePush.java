@@ -45,6 +45,8 @@ public final class SmokeParticlePush {
 	static final int MOST = 24;
 	/** How near a particle must be to a body (blocks past its edge), how hard it's pushed aside and how much it's dragged along. */
 	static final double NEAR = 1.2, ASIDE = 0.3, ALONG = 0.35, FASTEST = 0.5;
+	/** How much of a push moves the particle at once; the rest is added to its speed. */
+	static final double SHOVE = 0.5;
 
 	/** Each mover: its box (min x, y, z, max x, y, z), then its motion (x, y, z) and speed. */
 	private static final int STRIDE = 10;
@@ -160,7 +162,13 @@ public final class SmokeParticlePush {
 		if (vx == 0.0 && vy == 0.0 && vz == 0.0) {
 			return;
 		}
-		double nx = access.jaymospowers$xd() + vx * give, ny = access.jaymospowers$yd() + vy * give, nz = access.jaymospowers$zd() + vz * give;
+		vx *= give;
+		vy *= give;
+		vz *= give;
+		// shoved aside at once (particles that set their own speed each tick, like Kingdoms' fire plumes, still move),
+		// and left drifting on with part of it
+		particle.move(vx * SHOVE, vy * SHOVE, vz * SHOVE);
+		double nx = access.jaymospowers$xd() + vx * (1.0 - SHOVE), ny = access.jaymospowers$yd() + vy * (1.0 - SHOVE), nz = access.jaymospowers$zd() + vz * (1.0 - SHOVE);
 		double fast = Math.sqrt(nx * nx + ny * ny + nz * nz);
 		if (fast > FASTEST) {
 			nx *= FASTEST / fast;

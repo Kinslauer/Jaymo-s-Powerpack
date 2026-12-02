@@ -82,6 +82,8 @@ public final class SkiesClient {
 	/** Smoke lit from below off a lone fire: the odds a fire found puffs one, its size, life, rise and how lit it starts. */
 	static final float FIRE_SMOKE = 0.1F, FIRE_SMOKE_SIZE = 0.9F, FIRE_SMOKE_RISE = 0.06F, FIRE_SMOKE_LIT = 0.85F;
 	static final int FIRE_SMOKE_LIFE = 70;
+	/** Its grey at the foot: a black core over the flames (Andy's smoke picks, 2026-12-02), paling as it climbs. */
+	static final float FIRE_SMOKE_CORE = 0.1F;
 
 	/** The Nether: ash specks a tick over the wastes and how far round the camera; lava looked at each tick and the odds it throws an ember. */
 	static final int ASH = 2, LAVA_SAMPLES = 32;
@@ -107,6 +109,7 @@ public final class SkiesClient {
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			downpour = mist = aurora = glow = 0.0F;
 			FireSmoke.clear();
+			BlazingFires.clear();
 		});
 		FireSmoke.register();
 		ClientTickEvents.END_CLIENT_TICK.register(SkiesClient::tick);
@@ -121,6 +124,7 @@ public final class SkiesClient {
 		Vec3 eye = minecraft.gameRenderer.mainCamera().position();
 		RandomSource random = level.getRandom();
 		fire(level, eye, random);
+		BlazingFires.tick(minecraft, level, eye, random);
 		FireSmoke.tick(minecraft, level, eye, random);
 		if (clock % SHADER_CHECK == 1) {
 			shaders = com.jaymoskingdoms.client.DarkNights.shaderPackOn();
@@ -388,8 +392,9 @@ public final class SkiesClient {
 		double wx = Math.cos(Storms.clientWindAngle) * Storms.clientWindSpeed, wz = Math.sin(Storms.clientWindAngle) * Storms.clientWindSpeed;
 		float size = FIRE_SMOKE_SIZE * (0.8F + random.nextFloat() * 0.4F);
 		Minecraft.getInstance().particleEngine.add(new StormParticle(level, at.getX() + 0.5, at.getY() + 0.9, at.getZ() + 0.5,
-			StormsClient.cloudSprites.get(random), StormParticle.SMOKE, 0, size, FIRE_SMOKE_LIFE + random.nextInt(40), 0.3F, 0.29F, 0.28F, 0.4F)
-			.smoke(FIRE_SMOKE_RISE, wx * 0.5, wz * 0.5, 1.4F, 0.3F, 0.5F).lit(FIRE_SMOKE_LIT));
+			StormsClient.cloudSprites.get(random), StormParticle.SMOKE, 0, size, FIRE_SMOKE_LIFE + random.nextInt(40), FIRE_SMOKE_CORE,
+			FIRE_SMOKE_CORE * 0.95F, FIRE_SMOKE_CORE * 0.92F, 0.5F)
+			.smoke(FIRE_SMOKE_RISE, wx * 0.5, wz * 0.5, 1.4F, FIRE_SMOKE_CORE, 0.5F).lit(FIRE_SMOKE_LIT));
 	}
 
 	private static void spark(ClientLevel level, BlockPos at, RandomSource random, double from) {
