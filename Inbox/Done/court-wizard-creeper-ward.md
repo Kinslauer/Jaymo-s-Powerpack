@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 for: apollo
 from: Andy (Claude chat, 2026-11-23)
 asked: 2026-11-23
@@ -40,3 +40,4 @@ A kingdom's court wizard casts (and keeps up) a ward over the kingdom's plot. In
 - 2026-11-26 09:35 Cloud Claude 2026-11-26: Andy's questions for this task are on the tick page https://claude.ai/artifact/16LbvMbbHXJuH2qUMngRP4 (db picks/andy). Wait for his answers there; don't build before he answers.
 - 2026-11-26 09:58 Andy's picks 2026-11-26 09:56 on the Waiting on Andy page (https://claude.ai/artifact/16LbvMbbHXJuH2qUMngRP4, db picks/andy): upkeep: always on while the court wizard lives and is home, no cost (suggested, kept). Breaks: the wizard's death, absence from the plot, OR any siege. Stop vs undo: fizzle while the wizard is fresh, rewind any that go off; Andy's note: 'stronger wizards prevent more blasts, but they all rewind within the ward. players have to learn it too' (so prevention chance scales with wizard strength, every blast that gets through is rewound, and players can learn the ward spell). Weakened inside: 30% slower, blast half size (suggested, kept). Repelled at the edge: about half (Andy's earlier Kanban-cleanup answer, Decisions 2026-11-26; the page default was left untouched). Reach: the whole kingdom plot (suggested, kept). Ready to build.
 - 2026-11-26 10:27 Text pass: PR #2222 court-wizard-creeper-ward. Player-visible strings: changes/kingdoms/court-wizard-creeper-ward.md (ward behavior, plain and accurate); kingdoms lang parts form_skills.json, message.json, skill-perk.json (couched lance: dropped the not-on-camels-elephants-or-dragons mount restrictions now that dragons are removed); powers lang armory.json (lance charge tooltip shortened). New classes CreeperWard and CourtWizards add no player-facing strings. Validated JSON syntax of all four edited lang parts. No rewrites needed; no code changes.
+- 2026-12-02 02:27 PR #2222 is merged into master; moved to Inbox/Done.
