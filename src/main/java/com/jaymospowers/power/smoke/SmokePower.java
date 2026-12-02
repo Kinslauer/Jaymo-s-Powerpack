@@ -23,15 +23,21 @@ import org.jspecify.annotations.Nullable;
  * <li>R, Vapour Form ({@link SmokeVapour}): switched on, a sprint turns everything below your waist to smoke and you
  * cruise on it, Wind-style, at full speed until you brake to a hover; R switches it off. The starter (a thinner trail
  * until more is unlocked).</li>
- * <li>G (hold), Smokescreen ({@link SmokeScreen}): smoke pours out of you.</li>
- * <li>V, Smoke Bomb ({@link SmokeBomb}): a thrown ball that bursts into a cloud.</li>
- * <li>B (hold), Smother ({@link SmokeSmother}): smoke wraps whoever you aim at; they're blinded, slowed and choke.</li>
+ * <li>G (hold), Smokescreen ({@link SmokeScreen}): smoke pours out of you. Sneak + G, Smoke Double ({@link SmokeDouble}):
+ * a copy of you made of smoke that draws the mobs off.</li>
+ * <li>V, Smoke Bomb ({@link SmokeBomb}): a thrown ball that bursts into a cloud with a pop; its cloud blinds. Mastered, hold
+ * V to cook it bigger.</li>
+ * <li>B (hold), Smother ({@link SmokeSmother}): smoke wraps whoever you aim at; they're blinded, slowed and choke. Sneak
+ * while holding reels them in.</li>
  * <li>X (hold), Smoke Jet ({@link SmokeJet}): a jet of smoke where you look; it fills a ship's sails.</li>
  * <li>Sneak + B, Banish ({@link SmokeBanish}): a creature you aim at is wrapped in smoke and gone for ten seconds; hitting the smoke brings it back sooner.</li>
  * <li>Sneak + X, Smoke Step ({@link SmokeStep}): re-form inside one of your clouds under the crosshair.</li>
  * <li>Z, Smoke Sight ({@link SmokeSight}): creatures in smoke are outlined through walls.</li>
  * <li>Fully mastered, Shift in Vapour Form turns the whole body to smoke ({@link SmokeVapour#WHOLLY}): intangible.</li>
  * <li>No fall damage, ever: the legs go to smoke for a second as you land.</li>
+ * <li>Your smoke lingers twice as long as a fire's, chokes whatever breathes it ({@link SmokeChoke}), hides blows struck
+ * from inside it and lets blows pass through you ({@link SmokeAmbush}), and flashes over when fire reaches it indoors
+ * ({@link SmokeBackdraft}).</li>
  * <li>Corrupted, Smog ({@link SmokeSmog}): the smoke turns toxic and kills what grows; C is Pyroclasm
  * ({@link SmokePyroclasm}).</li>
  * <li>Ascended, Cloudshaper ({@link SmokeCloudshaper}): cloud smoke; C is Harness the Sky (a raincloud, or calm a
@@ -81,6 +87,10 @@ public final class SmokePower implements Power {
 		SmokeCloudshaper.init();
 		SmokeBanish.init();
 		SmokeParticles.init();
+		SmokeChoke.init();
+		SmokeAmbush.init();
+		SmokeDouble.init();
+		SmokeBackdraft.init();
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> forget(handler.player));
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			SmokeScreen.clear();
@@ -108,6 +118,11 @@ public final class SmokePower implements Power {
 		SmokeField.forget(player);
 		SmokeHeat.forget(player);
 		SmokeMoves.forget(player);
+		SmokeBomb.forget(player);
+		SmokeDouble.forget(player);
+		SmokeAmbush.forget(player);
+		SmokeBackdraft.forget(player);
+		SmokeStep.forget(player);
 	}
 
 	@Override
@@ -167,6 +182,8 @@ public final class SmokePower implements Power {
 		SmokeSmother.stop(player, false);
 		SmokeJet.stop(player);
 		SmokeVapour.disarm(player);
+		SmokeBomb.forget(player);
+		SmokeDouble.forget(player);
 	}
 
 	@Override
@@ -231,6 +248,11 @@ public final class SmokePower implements Power {
 				}
 			}
 			case ABILITY_2 -> {
+				if (down && player.isShiftKeyDown() && !SmokeScreen.pouring(player)) {
+					// sneak + G: Smoke Double, a copy of you made of smoke that draws the mobs off (SmokeDouble)
+					SmokeDouble.cast(player);
+					return;
+				}
 				if (down && ready(player, SmokeState.SCREEN)) {
 					SmokeScreen.start(player);
 				} else if (!down) {
@@ -238,7 +260,8 @@ public final class SmokePower implements Power {
 				}
 			}
 			case ABILITY_3 -> {
-				if (down && ready(player, SmokeState.BOMB) && SmokeBomb.throwBomb(player)) {
+				// mastered, V is held to cook the bomb and it flies when let go (SmokeBomb); otherwise it flies at once
+				if (down ? ready(player, SmokeState.BOMB) && !SmokeBomb.cooking(player) && SmokeBomb.press(player) : SmokeBomb.release(player)) {
 					cooldown(player, SmokeState.BOMB, mastered(player) ? BOMB_COOLDOWN_MASTERED : BOMB_COOLDOWN);
 				}
 			}

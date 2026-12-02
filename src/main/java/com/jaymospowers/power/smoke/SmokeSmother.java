@@ -27,7 +27,8 @@ import net.minecraft.world.phys.Vec3;
  * B (hold), Smother: smoke wraps the creature you aim at (within {@link #RANGE} blocks) for as long as you hold B, up to
  * {@link #MAX_TICKS}. It can't see (Blindness) and wades (Slowness II); its air runs out as if under water, and then it
  * chokes, a heart a second, through armour. Creatures that don't breathe (the undead, fish) are only blinded and
- * slowed. Lose sight of it past {@link #KEEP_RANGE} and it ends. The cooldown grows with how long it lasted.
+ * slowed. Lose sight of it past {@link #KEEP_RANGE} and it ends. The cooldown grows with how long it lasted. The choking
+ * grows to {@link #CHOKE_GROWS} times as the hold goes on, and sneaking while holding reels the target in ({@link #reel}).
  */
 final class SmokeSmother {
 	static final double RANGE = 24.0;
@@ -41,6 +42,13 @@ final class SmokeSmother {
 	static final float BLACK_LUNG_DRAIN = 1.5F;
 	static final float BLACK_LUNG_BREATH = 4.0F;
 	static final float CHOKE = 2.0F;
+	/** Choking grows to this many times {@link #CHOKE} by the end of the longest hold. */
+	static final float CHOKE_GROWS = 1.5F;
+	/**
+	 * Sneak while holding (Andy's pick, 2026-12-02): the coil reels the target in, this fast (blocks a tick, added to how it
+	 * moves), and stops this close. Players can be dragged (Andy: "players can certainly be dragged"); bosses can't.
+	 */
+	static final double REEL = 0.09, REEL_MOST = 0.5, REEL_STOP = 2.0;
 	/** Smother's choking: through armour, drowning's hurt sound. */
 	static final ResourceKey<DamageType> CHOKE_TYPE = ResourceKey.create(Registries.DAMAGE_TYPE, JaymosPowers.id("smoke_choke"));
 
@@ -113,15 +121,40 @@ final class SmokeSmother {
 			SmokeField.puff(level, target.getEyePosition(), BLACK_LUNG_BREATH, player);
 			level.playSound(null, target.getX(), target.getEyeY(), target.getZ(), SoundEvents.PLAYER_HURT_DROWN, SoundSource.PLAYERS, 0.5F, 0.6F);
 		}
+		if (player.isShiftKeyDown() && !SmokeBanish.boss(target)) {
+			reel(player, target);
+		}
 		if (!target.canBreatheUnderwater()) {
 			int air = Math.max(-20, target.getAirSupply() - Math.round(AIR_DRAIN * (blackLung ? BLACK_LUNG_DRAIN : 1.0F)));
 			target.setAirSupply(air);
 			if (air <= 0 && held % 20 == 0) {
-				target.hurtServer(level, player.damageSources().source(CHOKE_TYPE, player), CHOKE);
+				float grows = 1.0F + (CHOKE_GROWS - 1.0F) * Mth.clamp(held / (float)MAX_TICKS, 0.0F, 1.0F);
+				target.hurtServer(level, player.damageSources().source(CHOKE_TYPE, player), CHOKE * grows);
 				com.jaymospowers.core.trials.PowerTrials.count(player, "smoke.choke", 1);
 			}
 		}
 		player.causeFoodExhaustion(0.02F);
+	}
+
+	/** The coil pulls {@code target} toward {@code player}, slowly, against its knockback resistance. */
+	private static void reel(ServerPlayer player, LivingEntity target) {
+		Vec3 to = player.position().subtract(target.position());
+		double distance = to.length();
+		if (distance <= REEL_STOP) {
+			return;
+		}
+		double resist = 1.0 - target.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE);
+		Vec3 pull = to.scale(REEL * Math.max(0.2, resist) / distance);
+		Vec3 v = target.getDeltaMovement().add(pull);
+		Vec3 flat = new Vec3(v.x, 0.0, v.z);
+		if (flat.length() > REEL_MOST) {
+			flat = flat.normalize().scale(REEL_MOST);
+		}
+		target.setDeltaMovement(flat.x, Math.max(v.y, pull.y), flat.z);
+		target.syncVelocity = true;
+		if (target instanceof net.minecraft.world.entity.Mob mob) {
+			mob.getNavigation().stop();
+		}
 	}
 
 	static void clear() {

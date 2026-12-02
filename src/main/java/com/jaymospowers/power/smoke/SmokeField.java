@@ -101,6 +101,8 @@ public final class SmokeField {
 	static final float RAIN_DECAY = 0.035F;
 	static final float SEALED_FADE = 0.0003F;
 	static final float SEALED_DECAY = 0.0003F;
+	/** A Smoke user's smoke (anything with an owner) fades this many times slower than a fire's (Andy: "the smoke should linger for double the time it does now"). */
+	static final float LINGER = 2.0F;
 	/**
 	 * Ventilation: indoor smoke within this many blocks (through open blocks) of the open sky, a vent or an open block
 	 * under the sky counts as ventilated, and each step this share of it is drawn toward each neighbour nearer the way out.
@@ -602,7 +604,7 @@ public final class SmokeField {
 			boolean banked = owner != 0 && !BANKED.isEmpty() && BANKED.containsKey(owner);
 			// smog clings: slower to fade, and the rain only thins it
 			boolean smog = smog(owner);
-			float scaleHere = (banked ? decayScale / BANK_SLOWER : decayScale) / (smog ? SMOG_SLOWER : 1.0F);
+			float scaleHere = (banked ? decayScale / BANK_SLOWER : decayScale) / (smog ? SMOG_SLOWER : 1.0F) / (owner != 0 ? LINGER : 1.0F);
 			// a cloudshaper's cloud isn't washed out by the rain at all
 			boolean cloud = !smog && owner != 0 && !CLOUD.isEmpty() && CLOUD.containsKey(owner);
 			float rain = cloud ? 0.0F : RAIN_DECAY * (smog ? SMOG_RAIN : 1.0F);

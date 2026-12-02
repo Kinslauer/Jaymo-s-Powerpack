@@ -109,7 +109,7 @@ public final class SmokeBanish {
 		});
 	}
 
-	private static boolean boss(LivingEntity entity) {
+	static boolean boss(LivingEntity entity) {
 		return entity instanceof EnderDragon || entity instanceof WitherBoss || entity instanceof Warden || entity.getMaxHealth() >= BOSS_HEALTH;
 	}
 

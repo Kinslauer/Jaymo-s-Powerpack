@@ -26,6 +26,18 @@ public final class SmokeStep {
 	static final int COOLDOWN = 120, COOLDOWN_MASTERED = 80;
 	/** Smoke left where you stood and where you come out. */
 	static final float PUFF_FROM = 3.0F, PUFF_TO = 1.5F;
+	/**
+	 * Bursts (Andy's pick, 2026-12-02): where you leave and where you arrive, whoever is within {@link #BURST_RADIUS}
+	 * blocks is blinded for {@link #BURST_BLIND}. Stepping on again within {@link #CHAIN_TICKS} of arriving, from inside your
+	 * smoke, goes even while Step is cooling and costs half the cooldown, so steps chain.
+	 */
+	static final double BURST_RADIUS = 2.0;
+	static final int BURST_BLIND = 40;
+	static final int CHAIN_TICKS = 60;
+	static final float CHAIN_EXHAUSTION = 0.5F;
+
+	/** Until when (game time) each player may chain another step. */
+	private static final java.util.Map<java.util.UUID, Long> CHAIN = new java.util.HashMap<>();
 
 	private SmokeStep() {
 	}
@@ -35,8 +47,11 @@ public final class SmokeStep {
 			return;
 		}
 		ServerLevel level = player.level();
-		long left = SmokePower.state(player).left(SmokeState.STEP, level.getGameTime());
-		if (left > 0) {
+		long now = level.getGameTime();
+		long left = SmokePower.state(player).left(SmokeState.STEP, now);
+		Long chainUntil = CHAIN.get(player.getUUID());
+		boolean chain = left > 0 && chainUntil != null && now <= chainUntil && SmokeAmbush.inOwnSmoke(player, SmokeField.THICK);
+		if (left > 0 && !chain) {
 			say(player, Component.translatable("message.jaymospowers.smoke_step_wait", (left + 19) / 20));
 			return;
 		}
@@ -50,6 +65,7 @@ public final class SmokeStep {
 		SmokeField.puff(level, mid, PUFF_FROM, player);
 		level.sendParticles(SmokeParticles.puff(player, ParticleTypes.LARGE_SMOKE), mid.x, mid.y, mid.z, 30, 0.3, 0.6, 0.3, 0.03);
 		level.playSound(null, mid.x, mid.y, mid.z, SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.8F, 0.7F);
+		blind(level, player, mid);
 		player.teleportTo(level, to.x, to.y, to.z, Set.of(), player.getYRot(), player.getXRot(), false);
 		com.jaymospowers.core.trials.PowerTrials.count(player, "smoke.step", 1);
 		player.resetFallDistance();
@@ -58,7 +74,25 @@ public final class SmokeStep {
 		SmokeField.puff(level, out, PUFF_TO, player);
 		level.sendParticles(SmokeParticles.puff(player, ParticleTypes.LARGE_SMOKE), out.x, out.y, out.z, 24, 0.3, 0.6, 0.3, 0.02);
 		level.playSound(null, out.x, out.y, out.z, SoundEvents.BREEZE_JUMP, SoundSource.PLAYERS, 0.6F, 0.7F);
-		SmokePower.cooldown(player, SmokeState.STEP, SmokePower.mastered(player) ? COOLDOWN_MASTERED : COOLDOWN);
+		blind(level, player, out);
+		int cooldown = SmokePower.mastered(player) ? COOLDOWN_MASTERED : COOLDOWN;
+		SmokePower.cooldown(player, SmokeState.STEP, chain ? cooldown / 2 : cooldown);
+		if (chain) {
+			player.causeFoodExhaustion(CHAIN_EXHAUSTION);
+		}
+		CHAIN.put(player.getUUID(), now + CHAIN_TICKS);
+	}
+
+	static void forget(ServerPlayer player) {
+		CHAIN.remove(player.getUUID());
+	}
+
+	/** The burst blinds whoever is right by it. */
+	private static void blind(ServerLevel level, ServerPlayer player, Vec3 at) {
+		for (net.minecraft.world.entity.LivingEntity living : level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
+			new net.minecraft.world.phys.AABB(at, at).inflate(BURST_RADIUS), e -> e.isAlive() && e != player && !e.isSpectator())) {
+			living.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.BLINDNESS, BURST_BLIND, 0), player);
+		}
 	}
 
 	/** Where to come out: feet position inside the first thick cloud of yours along the look, or null. */
