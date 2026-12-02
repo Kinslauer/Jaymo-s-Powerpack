@@ -1,4 +1,73 @@
 {
   "replace": false,
-  "values": []
+  "values": [
+    {
+      "id": "hearthstead:oak_chair",
+      "required": false
+    },
+    {
+      "id": "hearthstead:oak_stool",
+      "required": false
+    },
+    {
+      "id": "hearthstead:oak_bench",
+      "required": false
+    },
+    {
+      "id": "hearthstead:spruce_chair",
+      "required": false
+    },
+    {
+      "id": "hearthstead:spruce_stool",
+      "required": false
+    },
+    {
+      "id": "hearthstead:spruce_bench",
+      "required": false
+    },
+    {
+      "id": "hearthstead:dark_oak_chair",
+      "required": false
+    },
+    {
+      "id": "hearthstead:dark_oak_stool",
+      "required": false
+    },
+    {
+      "id": "hearthstead:dark_oak_bench",
+      "required": false
+    },
+    {
+      "id": "hearthstead:birch_chair",
+      "required": false
+    },
+    {
+      "id": "hearthstead:birch_stool",
+      "required": false
+    },
+    {
+      "id": "hearthstead:birch_bench",
+      "required": false
+    },
+    {
+      "id": "hearthstead:armchair",
+      "required": false
+    },
+    {
+      "id": "hearthstead:rocking_chair",
+      "required": false
+    },
+    {
+      "id": "hearthstead:hay_seat",
+      "required": false
+    },
+    {
+      "id": "hearthstead:log_bench",
+      "required": false
+    },
+    {
+      "id": "hearthstead:garden_bench",
+      "required": false
+    }
+  ]
 }

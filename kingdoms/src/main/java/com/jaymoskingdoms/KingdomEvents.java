@@ -218,6 +218,9 @@ public final class KingdomEvents {
 				NOT_VILLAGE.put(key, now + NOT_VILLAGE_TICKS);
 				EpicTowns.seek(level, bell.get());
 			}
+		} else if (HearthVillages.is(village.id())) {
+			// a Hearthstead village: allied to the nearest kingdom, or (walled) its fief; its lots our buildings ({@link HearthVillages#found})
+			founded = HearthVillages.found(level, bell.get(), village.start(), village.id());
 		} else {
 			founded = Villages.found(level, bell.get());
 			Villages.ally(server, founded);
