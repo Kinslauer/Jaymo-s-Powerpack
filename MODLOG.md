@@ -11015,3 +11015,9 @@ Andy's smoke picks, wave 1 (the moves):
 - Built (Powers and Kingdoms compile); not played. Unknown until tried in game: whether placed turrets need ammo, how unowned Spider Quads and Nightjars behave, whether the Crop Bot links to its dock, what `ExoApi.dress`'s flags do and whether a jacketed survivor fires its gun, whether the locomotive runs without a charge, and whether the missile battery places without a player. The train only has a siding at each holdout; no line between holdouts.
 - **Androids as people** (Andy: "yes" to making them MCA): with MCA and Kingdoms every future android (patrols, Dead Rig guards, strike teams, a beaten Colossus's pilot) is an MCA villager (mostly Earthling androids, 1 in 4 Bio-built), in the gunmetal Rig plate bolted on, 3 in 4 with a gun; without them the old body (`FutureAndroids`). Same health, armour and reach as the old body; at war with players, the dead, Omens, troopers, survivors and their machines; they drop the same scrap and xp, spark when hit and when low, and a right-click gets a machine bark. Butterfingers' turrets shoot them. Old-body androids already in a world stay as they are.
 - Unknown until played: an MCA android leaves a person's corpse (Kitchen), not the old machine one, and bleeds like the player androids do.
+
+## 0.30.9 (2026-12-02): Bombs only for Hunters (#2589)
+
+- A bomb (the eight of the hunter's alchemy) can only be thrown by a Hunter, Jaymo's Kingdoms' new class (asked through KingdomsCompat.throwsBombs). Anyone else gets an action-bar line instead. Without Kingdoms, anyone may throw them, as before. Oils and the oil sash are unchanged.
+- Bombs.BombItem, KingdomsCompat.
+- Built; not played.
