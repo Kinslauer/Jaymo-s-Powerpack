@@ -248,6 +248,16 @@ public final class DarktidePower implements Power {
 		addFlow(player, amount);
 	}
 
+	/** Spends {@code amount} Flow if there's that much (true), without a word if not: a move that falls back on a plainer one. */
+	public static boolean spendFlowQuietly(ServerPlayer player, float amount) {
+		DarktideLive live = live(player);
+		if (live.flow + 1.0E-3F < amount) {
+			return false;
+		}
+		live.flow -= amount;
+		return true;
+	}
+
 	static void addFlow(ServerPlayer player, float amount) {
 		DarktideLive live = live(player);
 		live.flow = Math.max(0.0F, Math.min(DarktideFlow.MAX, live.flow + amount));
