@@ -281,7 +281,7 @@ public final class ElementSpells {
 				int lasts = Math.round(RING_TICKS * Math.max(0.5F, power));
 				RINGS.put(id, now + lasts);
 				Concentration.hold(caster, spell, lasts, () -> RINGS.remove(id));
-				Fx.spectacle("D1", level, caster.position(), "nextsoft01/magicfire1", 1.4F, FIRE_COLOUR, 24, Fx.SIGIL, Vec3.ZERO, 2.0F); // D1
+				Fx.spectacle("D1", level, caster.position(), "nextsoft01/magicfire1", 1.4F, 24); // D1
 				level.playSound(null, caster.getX(), caster.getY(), caster.getZ(), SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 1.0F, 0.7F);
 				return true;
 			}

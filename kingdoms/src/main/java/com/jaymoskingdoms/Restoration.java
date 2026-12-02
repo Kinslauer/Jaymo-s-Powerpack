@@ -388,7 +388,7 @@ public final class Restoration {
 		PowersCompat.closeCut(target);
 		PowersCompat.easeFever(target);
 		PowersCompat.cureCurses(target);
-		Fx.spectacle("D2", level, target.position(), "nextsoft01/magicheal1", 0.8F, GOLD, 22, Fx.SIGIL, Vec3.ZERO, 1.0F); // D2
+		Fx.spectacle("D2", level, target.position(), "nextsoft01/magicheal1", 0.8F, 22); // D2
 		level.sendParticles(GOLD_MOTE, target.getX(), target.getY(0.6), target.getZ(), 16, 0.35, 0.5, 0.35, 0.02);
 		level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.4F, 1.2F);
 		if (player instanceof ServerPlayer sp) {

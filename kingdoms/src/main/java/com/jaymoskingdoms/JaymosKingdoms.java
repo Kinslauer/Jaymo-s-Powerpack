@@ -53,6 +53,13 @@ public final class JaymosKingdoms implements ModInitializer {
 		LetterOfCredit.register();
 		Banks.register();
 		PlacementReasons.register();
+		EpicHuts.register();
+		// Hearthstead's villages and Epic towns' interiors (Andy's picks, 2026-12-02)
+		VillagePieces.register();
+		ReachCheck.register();
+		HearthFurniture.register();
+		HearthWork.register();
+		HearthDays.register();
 		StructuresModSites.register();
 		McaCompat.register();
 		// offline accounts sign in (EasyAuth, server only) before their character creation starts
@@ -509,6 +516,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		RpgSeriesGate.init();
 		// (0.7.550) Weapon Forms on the RPG Series skill bar
 		com.jaymoskingdoms.forms.FormSkills.init();
+		// the Mage's storm (Stormcaller's spells, wands and staves, the shock), and the shock without Spell Engine too
+		com.jaymoskingdoms.storm.StormSpells.init();
 		LOGGER.debug("class attachments: {} {} {} {}", Classes.CLASS, Classes.WRIT_BOUGHT, ClassesSeen.SEEN, ClassesSeen.TOLD);
 		// 0.7.57: heritage (Origins remade: picked between MCA's destiny and the class) and its attachment
 		Heritage.register();
@@ -1231,6 +1240,11 @@ public final class JaymosKingdoms implements ModInitializer {
 		// room, the morning after, torn cloth as evidence, and what the curse asks for
 		MoonPull.register();
 		BruteRage.register();
+		// the Brute as berserker (RPG classes patch 3): twin axes and the newer Fury perks, the bar skills, raiding axes, Northman furs
+		Berserker.register();
+		BruteSkills.register();
+		RaidingAxes.register();
+		NorthmanFurs.register();
 		StorageEnchanting.register();
 		ScentTrails.register();
 		HiddenChange.register();

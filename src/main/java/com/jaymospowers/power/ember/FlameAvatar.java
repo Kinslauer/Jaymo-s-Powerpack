@@ -286,7 +286,7 @@ public final class FlameAvatar {
 		live(player).flame = MAX_FLAME;
 		ServerLevel level = player.level();
 		Vec3 at = player.position().add(0.0, 1.0, 0.0);
-		MagicFx.spectacle("A12", level, at, "suzuki01/aura", 0.32F, 0xFF8030, 34, MagicFx.BLAST, Vec3.ZERO, 2.0F); // A12
+		MagicFx.spectacle("A12", level, at, "suzuki01/aura", 0.32F, 34); // A12
 		level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
 		level.sendParticles(ParticleTypes.FLAME, at.x, at.y, at.z, 160, 1.2, 1.4, 1.2, 0.2);
 		level.sendParticles(ParticleTypes.LAVA, at.x, at.y, at.z, 30, 1.0, 1.0, 1.0, 0.0);

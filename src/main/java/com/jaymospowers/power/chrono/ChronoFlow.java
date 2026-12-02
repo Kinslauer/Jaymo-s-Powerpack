@@ -547,7 +547,7 @@ public final class ChronoFlow {
 		Fighter fighter = fighter(player);
 		fighter.charges = ROLL_CHARGES;
 		player.setAttached(CHARGES, ROLL_CHARGES);
-		MagicFx.spectacle("A4", level, player.position(), "andrewfm01/magic_circle", 1.5F, 0xFFE08A, 24, MagicFx.SIGIL, Vec3.ZERO, 1.2F); // A4
+		MagicFx.spectacle("A4", level, player.position(), "andrewfm01/magic_circle", 1.5F, 24); // A4
 		// (0.16.24) the view pulls out and rushes back in, and the chime rings as it lands
 		com.jaymospowers.core.UltimateFilm.play(player, com.jaymospowers.core.UltimateFilm.ZOOM, ENTER_FILM_TICKS, 0.0);
 		com.jaymospowers.core.UltimateFilm.later(player, ENTER_FILM_TICKS, p -> {

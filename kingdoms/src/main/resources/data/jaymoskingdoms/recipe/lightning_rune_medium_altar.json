@@ -1,0 +1,17 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "runes"
+      ]
+    }
+  ],
+  "type": "runes:crafting",
+  "base": "#runes:rune_crafting/base/stone",
+  "addition": "#jaymoskingdoms:rune_crafting/reagent/lightning_medium",
+  "result": {
+    "count": 16,
+    "id": "runes:lightning_stone"
+  }
+}

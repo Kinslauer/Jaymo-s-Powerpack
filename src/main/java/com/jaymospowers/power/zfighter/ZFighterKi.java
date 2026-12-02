@@ -377,7 +377,7 @@ public final class ZFighterKi {
 				color, BOLT, BLAST_LIFE);
 			arm(bolt, player, live, 1.0F);
 			BOLTS.add(bolt);
-			MagicFx.spectacle("B2", level, bolt.pos, "effekseer01/homing_laser01", 0.12F, color, 12, MagicFx.BLAST, Vec3.ZERO, 0.35F); // B2
+			MagicFx.spectacle("B2", level, bolt.pos, "effekseer01/homing_laser01", 0.12F, 12); // B2
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.6F, 1.8F);
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BREEZE_SHOOT, SoundSource.PLAYERS, 0.7F, 1.5F);
 		});
@@ -557,7 +557,7 @@ public final class ZFighterKi {
 		bolt.orbSize = BARRAGE_ORB;
 		arm(bolt, player, live, BARRAGE_BURST);
 		BOLTS.add(bolt);
-		MagicFx.spectacle("B2", level, bolt.pos, "effekseer01/homing_laser01", 0.12F, color, 8, MagicFx.BLAST, Vec3.ZERO, 0.25F); // B2
+		MagicFx.spectacle("B2", level, bolt.pos, "effekseer01/homing_laser01", 0.12F, 8); // B2
 		// thrown forward with a thrust of that arm, the hands taking turns
 		ZFighterHands.thrust(player, left ? ZFighterHands.LEFT : ZFighterHands.RIGHT, ZFighterHands.JAB);
 		exhaust(player, BARRAGE_EXHAUSTION);
@@ -1107,7 +1107,7 @@ public final class ZFighterKi {
 		}
 		ZFighterHands.thrust(player, ZFighterHands.hand(player, true), ZFighterHands.JAB);
 		exhaust(player, BLAST_EXHAUSTION * 2.0F);
-		MagicFx.spectacle("B2", level, palm(player, look), "effekseer01/homing_laser01", 0.2F, formColor(live), 16, MagicFx.BLAST, Vec3.ZERO, 0.6F); // B2
+		MagicFx.spectacle("B2", level, palm(player, look), "effekseer01/homing_laser01", 0.2F, 16); // B2
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.7F, 1.4F);
 		return true;
 	}

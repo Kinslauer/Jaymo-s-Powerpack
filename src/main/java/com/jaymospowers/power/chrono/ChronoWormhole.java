@@ -349,7 +349,7 @@ public final class ChronoWormhole {
 	}
 
 	private static void sendOpen(ServerPlayer owner, ServerLevel level, Hole hole, int life) {
-		if (life == 0 && hole.dim().equals(level.dimension())) MagicFx.spectacle("A2", level, hole.at(), "pierre02/gateofcalve", 0.075F, BLUE, 16, MagicFx.BLAST, Vec3.ZERO, 1.5F); // A2
+		if (life == 0 && hole.dim().equals(level.dimension())) MagicFx.spectacle("A2", level, hole.at(), "pierre02/gateofcalve", 0.075F, 16); // A2
 		Open packet = new Open(owner.getId(), hole.at(), hole.dir(), life);
 		for (ServerPlayer other : level.players()) {
 			if (other.distanceToSqr(hole.at()) <= SYNC_RADIUS * SYNC_RADIUS && ServerPlayNetworking.canSend(other, Open.TYPE)) {

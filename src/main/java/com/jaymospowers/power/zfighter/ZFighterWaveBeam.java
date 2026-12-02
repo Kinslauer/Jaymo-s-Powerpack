@@ -270,7 +270,7 @@ public final class ZFighterWaveBeam {
 			case "effekseer01/laser02" -> 0.016F;
 			default -> 0.07F;
 		};
-		MagicFx.spectacle("B1", player.level(), start, launchFx, launchScale, spec.color(), 12, MagicFx.BEAM, dir.normalize().scale(2.0), (float)spec.radius()); // B1
+		MagicFx.spectacle("B1", player.level(), start, launchFx, launchScale, 12, dir.normalize().scale(2.0)); // B1
 		Wave wave = new Wave(player.level(), player.getUUID(), player.getId(), start, dir.normalize(), spec);
 		wave.holding = V_HELD.contains(player.getUUID());
 		WAVES.put(player.getUUID(), wave);

@@ -266,7 +266,7 @@ final class DarktideTide {
 		ZONES.add(new Zone(player, level, center, level.getGameTime() + DROWN_TICKS));
 		com.jaymospowers.core.UltimateFilm.play(player, com.jaymospowers.core.UltimateFilm.PUSH_IN, DROWN_FILM_TICKS, center, target, 0.0);
 		DarktideMove.play(player, DarktideMove.CAST, DarktideMove.CAST_TICKS, 2);
-		MagicFx.spectacle("A5", level, center, "magicalxspiral/water_impact", 1.25F, DarktideLooks.DROP, 24, MagicFx.BLAST, Vec3.ZERO, 2.5F); // A5
+		MagicFx.spectacle("A5", level, center, "magicalxspiral/water_impact", 1.25F, 24); // A5
 		level.playSound(null, center.x, center.y, center.z, SoundEvents.ELDER_GUARDIAN_CURSE, SoundSource.HOSTILE, 0.8F, 0.6F);
 		level.playSound(null, center.x, center.y, center.z, SoundEvents.GENERIC_SPLASH, SoundSource.HOSTILE, 1.5F, 0.4F);
 		DarktidePower.cooldown(player, DarktideState.DROWN, DROWN_COOLDOWN);
@@ -350,7 +350,7 @@ final class DarktideTide {
 		Vec3 hand = player.position().add(0.0, 1.0, 0.0);
 		level.sendParticles(MagicFx.mote(DarktideLooks.PALE, 0.9F), hand.x, hand.y, hand.z, 12, 0.35, 0.3, 0.35, 0.15);
 		level.sendParticles(MagicFx.miasma(DarktideLooks.INK, 1.6F), hand.x, hand.y, hand.z, 12, 0.3, 0.3, 0.3, 0.03);
-		MagicFx.spectacle("A5", level, hand, "magicalxspiral/topwater1", 0.55F, DarktideLooks.PALE, 14, MagicFx.BLAST, Vec3.ZERO, 0.8F); // A5
+		MagicFx.spectacle("A5", level, hand, "magicalxspiral/topwater1", 0.55F, 14); // A5
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BUCKET_FILL, SoundSource.PLAYERS, 0.9F, 0.6F);
 		if (next == DarktideState.ARMS_BARE) {
 			// the water blade dissolves back into what you held

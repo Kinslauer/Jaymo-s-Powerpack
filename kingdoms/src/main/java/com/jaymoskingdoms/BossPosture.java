@@ -187,6 +187,16 @@ public final class BossPosture {
 		wear(level, entity, wear);
 	}
 
+	/**
+	 * A shock on a great foe ({@code storm.StormShock}): it isn't stunned, but the jolt wears {@code share} of its whole
+	 * posture, so a Lightning Nova can set up a kneel. Nothing on anything without a posture.
+	 */
+	public static void jolt(ServerLevel level, LivingEntity boss, float share) {
+		if (applies(boss)) {
+			wear(level, boss, max(boss) * share);
+		}
+	}
+
 	static void wear(ServerLevel level, LivingEntity boss, float amount) {
 		if (amount <= 0.0F || Downed.isDowned(boss)) {
 			return;

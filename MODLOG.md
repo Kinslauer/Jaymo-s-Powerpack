@@ -10884,3 +10884,27 @@ A move started right after a parry keeps half its wind-up (or starts half charge
 - **LeafRustle**: pushing through a canopy now shakes loose Rustling Leaves' own leaves (`RustlingLeavesShake`, reflection on its leaf spawner), pushed the way you moved; vanilla's falling leaves when the mod isn't there.
 - **LivingHorizonsPreset**: with Rustling Leaves installed, Living Horizons' flat fallen leaves are switched off once (own marker file), so leaves don't lie twice.
 - Compile-checked; not played.
+
+## 0.29.95 (2026-12-02): Hearthstead: Biome Villages added (#2558)
+
+- Hearthstead: Biome Villages 1.29.0 (CobraCanaria8; all rights reserved, its page allows modpacks) joins the pack, linked unchanged: twenty village styles with furnished, walkable interiors and about a hundred pieces of furniture.
+- `HearthsteadPreset` (once per install): its villages sit beside ours (`villageMode=BOTH`, never replacing vanilla's, where kingdoms rise); its quest boards, night patrols, routines, festival decorations, caravans, biome outfits and tree-and-flower pack are off, and doors keep our own swing. Kingdoms settles and works its villages.
+- Built; not played.
+
+## 0.29.96 (2026-12-02): Wind's air hop (#2560)
+
+- **Air hop** (after Fuzs's Air Hop, MPL-2.0, remade in our own code, nothing of it copied): Wind's push off the air is no longer just one. A Wind user gets one jump in the air for the starter and one more for each ability learned, up to four, before touching down again (ground, water, lava, a ladder, a mount or flying give them back). Each is the same gust as before, a little higher in pitch with each hop, and leaves a small cloud puff hanging where they pushed off.
+- Like Air Hop, the hops past the first need a fed body: at three shanks of food or less only the first works. Each still costs its bit of hunger, and the fall counts from the last hop.
+- Passive: no key, no command, no chat text. A cloud in a bottle still goes first and never adds a hop after Wind's are spent.
+- Compile-checked; not played.
+
+## 0.29.97 (2026-12-02): future cars put back together (#2563)
+
+- **Future cars** (runabout, hauler, bruiser, dasher): the meshes were ported wrong from the start. The Cars mod keeps each car's nose, tail, sides, doors and cab top in their own frames and puts them together in code; `tools/car_port.py` had only moved the sides and doors, so every nose and tail sat folded into the middle of the car (the hauler came out a 3.6-block stub) and the roof was dropped. The port now places every part where the mod does: nose ahead of the side panels, tail behind them, sides flush with the body, doors closed in their openings, and the roof and pillars back on, one belt-line lower. The hauler is now a proper pickup, 5.4 blocks long with its cab between the axles and an open bed behind. Glass stays off (ruins), and the loose exhaust tips are left off.
+- **CarKind**: axles, wheel radius and the new per-car `track` (how far out each wheel sits) are read off each car's arches, and the box sizes match the new bodies (hauler 2.36 wide, 2.2 tall). **FutureCarRenderer** draws the wheels at each car's own track.
+- Compile-checked and checked in offline renders; not played.
+
+## 0.29.98 (2026-12-02): RPG classes, patch 1 - a tip card for a Hunter's signs (#2564)
+
+- A Hunter told that signs need Mage or Warlock (Kingdoms) gets it as a tip card, not an action-bar line: `hint_keys.txt` lists the key.
+- Built; not played.

@@ -390,7 +390,7 @@ public final class BossIntros {
 				watch.roared = true;
 				if (watch.key != null && WATCHING.values().stream().noneMatch(other -> other != watch
 					&& other.entity == watch.entity && other.key != null && other.roared)) {
-					Fx.spectacle("D6", player.level(), living.position(), "pierre01/herald", 0.18F, 0xFFE3AB, 42, Fx.SIGIL, Vec3.ZERO, 2.0F); // D6
+					Fx.spectacle("D6", player.level(), living.position(), "pierre01/herald", 0.18F, 42); // D6
 				}
 				roar((ServerLevel)player.level(), living);
 			}

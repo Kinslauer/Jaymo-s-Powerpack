@@ -26,6 +26,7 @@ import net.minecraft.world.entity.player.Player;
  * the rest of the character (Jaymo's Powers' Mortality wipes every attachment of ours).</li>
  * <li>When multiclassing opens ({@link SecondClass#unlocked}) a hint names the Class page, and H opens it there
  * (client {@code HintLinks}).</li>
+ * <li>The Sorcerer is never shown as a class to take second, seen or not: it is born, not taught ({@link SecondClass}).</li>
  * </ul>
  */
 public final class ClassesSeen {
@@ -54,7 +55,8 @@ public final class ClassesSeen {
 		List<PlayerClass> out = new ArrayList<>(Classes.both(player));
 		if (Classes.second(player) == null && SecondClass.unlocked(player)) {
 			for (PlayerClass cls : PlayerClass.values()) {
-				if (!out.contains(cls) && seen(player, cls)) {
+				// the Sorcerer is never offered as a second class (Andy: "Sorcerer CANNOT be multiclassed")
+				if (!out.contains(cls) && cls != PlayerClass.SORCERER && seen(player, cls)) {
 					out.add(cls);
 				}
 			}

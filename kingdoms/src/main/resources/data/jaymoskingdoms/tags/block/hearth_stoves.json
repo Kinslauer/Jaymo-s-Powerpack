@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "hearthstead:cooking_pot",
+      "required": false
+    },
+    {
+      "id": "hearthstead:bread_oven",
+      "required": false
+    },
+    {
+      "id": "hearthstead:fireplace_mantel",
+      "required": false
+    }
+  ]
+}

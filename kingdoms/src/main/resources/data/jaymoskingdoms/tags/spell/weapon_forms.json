@@ -63,6 +63,10 @@
     "jaymoskingdoms:night_true_shape",
     "jaymoskingdoms:night_barrier",
     "jaymoskingdoms:night_batstep",
-    "jaymoskingdoms:night_flechettes"
+    "jaymoskingdoms:night_flechettes",
+    "jaymoskingdoms:hunt_lunge",
+    "jaymoskingdoms:hunt_overhead",
+    "jaymoskingdoms:hunt_spin",
+    "jaymoskingdoms:hunt_trance"
   ]
 }

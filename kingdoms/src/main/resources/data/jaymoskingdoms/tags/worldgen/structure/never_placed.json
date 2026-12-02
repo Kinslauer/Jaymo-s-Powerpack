@@ -1,0 +1,65 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "hearthstead:village_plains",
+      "required": false
+    },
+    {
+      "id": "hearthstead:town_plains",
+      "required": false
+    },
+    {
+      "id": "hearthstead:walled_plains",
+      "required": false
+    },
+    {
+      "id": "hearthstead:village_desert",
+      "required": false
+    },
+    {
+      "id": "hearthstead:town_desert",
+      "required": false
+    },
+    {
+      "id": "hearthstead:walled_desert",
+      "required": false
+    },
+    {
+      "id": "hearthstead:village_savanna",
+      "required": false
+    },
+    {
+      "id": "hearthstead:town_savanna",
+      "required": false
+    },
+    {
+      "id": "hearthstead:walled_savanna",
+      "required": false
+    },
+    {
+      "id": "hearthstead:village_taiga",
+      "required": false
+    },
+    {
+      "id": "hearthstead:town_taiga",
+      "required": false
+    },
+    {
+      "id": "hearthstead:walled_taiga",
+      "required": false
+    },
+    {
+      "id": "hearthstead:village_snowy",
+      "required": false
+    },
+    {
+      "id": "hearthstead:town_snowy",
+      "required": false
+    },
+    {
+      "id": "hearthstead:walled_snowy",
+      "required": false
+    }
+  ]
+}

@@ -279,7 +279,7 @@ public class MatrixEntity extends BlockEntity {
 		phase = Phase.IDLE;
 		Vec3 core = Vec3.atCenterOf(worldPosition);
 		level.sendParticles(MagicFx.LIGHT, core.x, core.y, core.z, 30, 0.3, 0.3, 0.3, 0.12);
-		MagicFx.spectacle("E3", level, core, "andrewfm01/magic_circle", 1.2F, 0xC7A8F3, 26, MagicFx.SIGIL, Vec3.ZERO, 1.8F); // E3
+		MagicFx.spectacle("E3", level, core, "andrewfm01/magic_circle", 1.2F, 26); // E3
 		level.playSound(null, worldPosition, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 0.8F, 0.7F);
 		level.playSound(null, worldPosition, SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS, 0.6F, 1.6F);
 		tell(level, "done");

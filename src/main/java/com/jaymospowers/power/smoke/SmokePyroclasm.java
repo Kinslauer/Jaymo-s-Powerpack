@@ -122,7 +122,7 @@ final class SmokePyroclasm {
 		SmokeMoves.begin(player, SmokeMoves.PYRO);
 		com.jaymospowers.core.UltimateFilm.play(player, com.jaymospowers.core.UltimateFilm.PROFILE, FILM_TICKS, start.add(dir.scale(Mth.lerp(charge, REACH_MIN, REACH_MAX))), null, 0.0);
 		ServerLevel level = player.level();
-		MagicFx.spectacle("A6", level, start, "pierre02/fireball", 0.08F + 0.04F * charge, 0xFF873D, 20, MagicFx.BLAST, Vec3.ZERO, 1.5F); // A6
+		MagicFx.spectacle("A6", level, start, "pierre02/fireball", 0.08F + 0.04F * charge, 20); // A6
 		level.playSound(null, start.x, start.y, start.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.8F + charge, 0.5F);
 		level.playSound(null, start.x, start.y, start.z, SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 1.2F, 0.4F);
 		com.jaymospowers.core.Shakes.around(level, start, 16.0, 0.4F + charge * 0.6F);
@@ -190,7 +190,7 @@ final class SmokePyroclasm {
 		if (level.getRandom().nextFloat() < IGNITE) {
 			ignite(level, flow, width);
 		}
-		if (flow.gone >= flow.reach) MagicFx.spectacle("A6", level, at, "magicalxspiral/meteo1", 0.26F, 0xFF7633, 32, MagicFx.BLAST, Vec3.ZERO, 2.0F); // A6
+		if (flow.gone >= flow.reach) MagicFx.spectacle("A6", level, at, "magicalxspiral/meteo1", 0.26F, 32); // A6
 		return flow.gone >= flow.reach;
 	}
 

@@ -33,8 +33,8 @@ public final class FutureCarRenderer extends EntityRenderer<FutureCar, FutureCar
 		float yaw, speed, steer, roll;
 	}
 
-	/** A wheel's thickness (blocks) and how far out from the middle its centre sits (blocks). */
-	private static final float TYRE = 0.26F, TRACK = 0.74F;
+	/** A wheel's thickness (blocks). */
+	private static final float TYRE = 0.26F;
 	/** Degrees of front wheel turn at full steer. */
 	private static final float LOCK = 28.0F;
 	private static final Map<CarKind, float[]> MESHES = new EnumMap<>(CarKind.class);
@@ -96,10 +96,10 @@ public final class FutureCarRenderer extends EntityRenderer<FutureCar, FutureCar
 				vertex(pose, buffer, quads, i, light);
 			}
 		});
-		wheel(poseStack, collector, kind, TRACK, kind.front, state.steer * LOCK, state.roll, light);
-		wheel(poseStack, collector, kind, -TRACK, kind.front, state.steer * LOCK, state.roll, light);
-		wheel(poseStack, collector, kind, TRACK, kind.rear, 0.0F, state.roll, light);
-		wheel(poseStack, collector, kind, -TRACK, kind.rear, 0.0F, state.roll, light);
+		wheel(poseStack, collector, kind, kind.track, kind.front, state.steer * LOCK, state.roll, light);
+		wheel(poseStack, collector, kind, -kind.track, kind.front, state.steer * LOCK, state.roll, light);
+		wheel(poseStack, collector, kind, kind.track, kind.rear, 0.0F, state.roll, light);
+		wheel(poseStack, collector, kind, -kind.track, kind.rear, 0.0F, state.roll, light);
 		poseStack.popPose();
 		super.submit(state, poseStack, collector, camera);
 	}

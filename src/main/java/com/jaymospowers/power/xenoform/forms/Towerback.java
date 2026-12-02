@@ -482,7 +482,7 @@ public final class Towerback extends XenoForm {
 			0.35F + player.getRandom().nextFloat() * 0.1F);
 		GroundCracks.crack(level, under, player.getRandom(), Math.max(2, Math.round(size * 0.8F)));
 		Shakes.heavy(player, foot, SHAKE_RANGE_PER_SCALE * size, STEP_SHAKE * size);
-		if (range == STOMP_RANGE) MagicFx.spectacle("A14", level, foot, "magicalxspiral/stairbroken", size * 0.4F, 0xA89D87, 22, MagicFx.RING, Vec3.ZERO, (float)range); // A14
+		if (range == STOMP_RANGE) MagicFx.spectacle("A14", level, foot, "magicalxspiral/stairbroken", size * 0.4F, 22); // A14
 		live.waves.add(new Wave(foot, WAVE_RANGE_PER_SCALE * size * range, WAVE_SPEED_PER_SCALE * size, damage * heft(live), up));
 		// (0.19.39) the trees round its feet go down
 		com.jaymospowers.core.GiantTrample.step(player);

@@ -1,6 +1,7 @@
 package com.jaymoskingdoms.sailing;
 
 import com.jaymoskingdoms.disasters.Storms;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
@@ -40,7 +41,7 @@ public final class Winds {
 		float rain = Math.max(level.getRainLevel(1.0F), Storms.cover(level, x, z));
 		// the sea's own weather: dead calm in the doldrums, harder in a squall
 		return (LEAST + (MOST - LEAST) * Mth.clamp(Storms.windStrength(), 0.0F, 1.0F) + RAIN * rain + THUNDER * Storms.thunder(level, x, z))
-			* SeaEvents.wind(level, x, z);
+			* SeaEvents.wind(level, x, z) * gust(level, x, z, Storms.windAngle());
 	}
 
 	/** The way the wind blows (flat, a unit long): what nobody steers drifts along it. */
@@ -120,7 +121,73 @@ public final class Winds {
 	/** Client: how hard the wind blows at (x, z) for her sails, as {@link #strength}. */
 	public static float clientStrength(Level level, double x, double z) {
 		float rain = Math.max(level.getRainLevel(1.0F), Storms.cover(level, x, z));
-		return (LEAST + (MOST - LEAST) * Storms.clientWindStrength() + RAIN * rain + THUNDER * Storms.thunder(level, x, z)) * SeaEvents.wind(level, x, z);
+		return (LEAST + (MOST - LEAST) * Storms.clientWindStrength() + RAIN * rain + THUNDER * Storms.thunder(level, x, z)) * SeaEvents.wind(level, x, z)
+			* gust(level, x, z, Storms.clientWindAngle);
+	}
+
+	// ---- gusts and shelter (after Hoarfrost by Pocky, MIT: its living wind; our own code) -----------------------------
+
+	/** Gusts and lulls: how much harder than steady a gust blows and how much a lull drops (shares), and their sizes. */
+	static final float GUST = 0.35F, LULL = 0.3F;
+	/** How far (blocks) a gust front reaches along the wind, how long (ticks) a gust takes to pass, and the slow swell under it. */
+	static final double GUST_LENGTH = 48.0, GUST_TICKS = 140.0, SWELL_TICKS = 1900.0;
+
+	/**
+	 * The wind's living share at (x, z) now: a little over 1 in a gust, under it in a lull. Gusts roll downwind across the
+	 * land (a front at one place reaches the next a little later), over a slow swell of busier and quieter spells. Both sides
+	 * work it out from the game time, so the client's flags and sounds feel the same gust as the server's sails.
+	 */
+	public static float gust(Level level, double x, double z, float angle) {
+		double t = level.getGameTime();
+		double along = x * Math.cos(angle) + z * Math.sin(angle);
+		double front = Math.sin((t / GUST_TICKS - along / GUST_LENGTH) * Math.PI * 2.0)
+			+ 0.5 * Math.sin((t / (GUST_TICKS * 0.37) - along / (GUST_LENGTH * 0.45)) * Math.PI * 2.0 + 1.3);
+		double swell = 0.5 + 0.5 * Math.sin(t / SWELL_TICKS * Math.PI * 2.0 + 0.7);
+		double g = front / 1.5 * (0.4 + 0.6 * swell);
+		return (float)(g >= 0.0 ? 1.0 + GUST * g : 1.0 + LULL * g);
+	}
+
+	/** Shelter: the share of the wind under a roof, how far behind a rise its lee reaches (times its height), and the samples upwind. */
+	static final float ROOF = 0.15F, CREST = 1.25F;
+	static final double LEE_REACH = 5.0;
+	static final int[] UPWIND_SAMPLES = {3, 6, 10, 15, 22, 30};
+	/** Standing this many blocks over the ground upwind is a crest, out in the full wind. */
+	static final double CREST_RISE = 5.0;
+
+	/**
+	 * How much of the open wind reaches (x, y, z), 0.15 to 1.25: next to nothing under a roof; little in the lee of a hill,
+	 * wall or wood upwind (the higher it rises over you, the farther behind it the calm reaches); the full wind in the open;
+	 * a bit more on a crest above the land upwind. It reads the land's height map (trees count), never loads a chunk: one not
+	 * loaded counts as open land.
+	 */
+	public static float shelter(Level level, double x, double y, double z) {
+		BlockPos at = BlockPos.containing(x, y, z);
+		if (!level.hasChunkAt(at)) {
+			return 1.0F;
+		}
+		if (!level.canSeeSky(at.above())) {
+			return ROOF;
+		}
+		Vec3 way = level.isClientSide() ? new Vec3(Math.cos(Storms.clientWindAngle), 0.0, Math.sin(Storms.clientWindAngle)) : way();
+		double share = 1.0, ground = 0.0;
+		int counted = 0;
+		for (int d : UPWIND_SAMPLES) {
+			int sx = Mth.floor(x - way.x * d), sz = Mth.floor(z - way.z * d);
+			if (!level.hasChunk(sx >> 4, sz >> 4)) {
+				continue;
+			}
+			int top = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, sx, sz);
+			ground += top;
+			counted++;
+			double rise = top - y;
+			if (rise > 0.5) {
+				share = Math.min(share, Mth.clamp(d / (LEE_REACH * rise), 0.0, 1.0));
+			}
+		}
+		if (share >= 1.0 && counted > 0 && y - ground / counted >= CREST_RISE) {
+			return CREST;
+		}
+		return (float)Math.max(share, ROOF);
 	}
 
 	public static Point point(float yaw) {

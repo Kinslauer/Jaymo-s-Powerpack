@@ -150,7 +150,8 @@ public final class WindPush {
 		if (ramp <= 0.0F || sheltered(e, e.getEyeHeight())) {
 			return Vec3.ZERO;
 		}
-		return way(level).scale(AIR_PUSH * ramp * bulk(e));
+		// in the lee of a hill or wood the drift dies down; on a crest it's a little more
+		return way(level).scale(AIR_PUSH * ramp * bulk(e) * Winds.shelter(level, e.getX(), e.getEyeY(), e.getZ()));
 	}
 
 	private static void tick(MinecraftServer server) {

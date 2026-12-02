@@ -1115,6 +1115,14 @@ final class McaBridge {
 		}
 	}
 
+	/** {@link McaCompat#parents}: {@code child} is {@code mother}'s and {@code father}'s in MCA's family tree. */
+	static void parents(ServerLevel level, LivingEntity child, LivingEntity mother, LivingEntity father) {
+		FamilyTree tree = FamilyTree.get(level);
+		FamilyTreeNode node = tree.getOrCreate(child);
+		node.setMother(tree.getOrCreate(mother));
+		node.setFather(tree.getOrCreate(father));
+	}
+
 	/** {@link McaCompat#woman}: a grown woman of no job at {@code at}, already in the world. */
 	static @Nullable Villager woman(ServerLevel level, Vec3 at) {
 		return VillagerFactory.newVillager(level).withPosition(at).withAge(0).withGender(Gender.FEMALE).spawn(EntitySpawnReason.EVENT);

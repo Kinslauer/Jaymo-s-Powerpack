@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.storm.StormSpells;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
@@ -21,6 +22,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -48,6 +50,7 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
@@ -128,6 +131,8 @@ import org.jspecify.annotations.Nullable;
 public final class Heritage {
 	/** Stoneborn: block break speed (a share), and walking speed lost (a share). */
 	static final double STONE_MINING = 0.15, STONE_SLOW = 0.06;
+	/** How much stronger a Stormborn's lightning spells are (Spell Power's lightning school; no lightning spell harms them, storm.StormShock). */
+	static final double STORM_SPELL_POWER = 0.10;
 	/** Tideborn: breath, swimming and mining under water; hunger out of the wet, as a factor. */
 	static final double TIDE_OXYGEN = 3.0, TIDE_SWIM = 0.5, TIDE_SUBMERGED_MINING = 0.6;
 	static final float TIDE_DRY_HUNGER = 1.2F;
@@ -638,6 +643,11 @@ public final class Heritage {
 		// (0.7.106) the new bloods' modifiers that change with where they stand, taken off everyone else
 		if (kind != Kind.STORMBORN) {
 			Skills.modifier(player, Attributes.MOVEMENT_SPEED, "heritage_sky", 0.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+		}
+		// a Stormborn's lightning spells (Spell Power's lightning school, when it is there) a little stronger
+		Holder<Attribute> sky = StormSpells.lightningPower();
+		if (sky != null) {
+			Skills.modifier(player, sky, "heritage_storm_spells", kind == Kind.STORMBORN ? STORM_SPELL_POWER : 0.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 		}
 		if (kind != Kind.DAWNBORN && kind != Kind.DEEPBORN) {
 			Skills.modifier(player, Attributes.ATTACK_DAMAGE, "heritage_sun", 0.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);

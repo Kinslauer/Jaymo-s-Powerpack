@@ -45,5 +45,21 @@
   "gui.jaymoskingdoms.hair.tool.tie": "Use a hair tie for a ponytail, sneak for a bun; a second tie makes two tails.",
   "gui.jaymoskingdoms.hair.tool.tie_short": "A hair tie needs hair down to the shoulders.",
   "gui.jaymoskingdoms.hair.tool.comb": "A comb restyles it at the same length (sneak to untie it).",
-  "gui.jaymoskingdoms.hair.tool.tailor": "A tailor cuts and dyes it in their chair."
+  "gui.jaymoskingdoms.hair.tool.tailor": "A tailor cuts and dyes it in their chair.",
+  "item.jaymoskingdoms.razor": "Razor",
+  "hair.jaymoskingdoms.no_beard": "There's no beard there to take off.",
+  "hair.jaymoskingdoms.beard_now": "Your beard: %s",
+  "hair.jaymoskingdoms.beard.none": "clean-shaven",
+  "hair.jaymoskingdoms.beard.stubble": "stubble",
+  "hair.jaymoskingdoms.beard.short": "a short beard",
+  "hair.jaymoskingdoms.beard.full": "a full beard",
+  "salon.jaymoskingdoms.shave": "Shave",
+  "salon.jaymoskingdoms.beard_trim": "Trim the beard",
+  "salon.jaymoskingdoms.no_beard": "There's nothing on your chin to take off.",
+  "gui.jaymoskingdoms.hair.beard": "Beard",
+  "gui.jaymoskingdoms.hair.tie.braid": "in a braid",
+  "gui.jaymoskingdoms.hair.tie.two_braids": "in two braids",
+  "gui.jaymoskingdoms.hair.tie.topknot": "in a topknot",
+  "gui.jaymoskingdoms.hair.tie.queue": "in a tarred queue",
+  "gui.jaymoskingdoms.hair.tool.shave": "Use a razor to shave, or sneak with scissors to trim your beard back."
 }

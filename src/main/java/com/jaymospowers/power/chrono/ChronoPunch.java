@@ -151,7 +151,7 @@ final class ChronoPunch {
 			}
 			target.syncVelocity = true;
 			Vec3 at = target.getBoundingBox().getCenter();
-			if (!any) MagicFx.spectacle("A3", level, at, "tktk01/blow1", 0.11F, 0xFFE08A, 8, MagicFx.BLAST, Vec3.ZERO, 0.35F); // A3
+			if (!any) MagicFx.spectacle("A3", level, at, "tktk01/blow1", 0.11F, 8); // A3
 			any = true;
 			ChronoFx.crackSound(level, player, at.x, at.y, at.z);
 			ChronoFx.particles(level, player, ParticleTypes.CRIT, at.x, at.y, at.z, 4, 0.25, 0.3, 0.25, 0.25);

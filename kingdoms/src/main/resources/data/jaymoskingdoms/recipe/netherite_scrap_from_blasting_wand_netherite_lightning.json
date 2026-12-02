@@ -1,0 +1,18 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "spell_engine"
+      ]
+    }
+  ],
+  "type": "minecraft:blasting",
+  "cookingtime": 150,
+  "experience": 0.1,
+  "group": "disassemble",
+  "ingredient": "jaymoskingdoms:wand_netherite_lightning",
+  "result": {
+    "id": "minecraft:netherite_scrap"
+  }
+}

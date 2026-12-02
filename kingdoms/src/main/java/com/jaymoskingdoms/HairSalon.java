@@ -20,7 +20,8 @@ import net.minecraft.world.entity.npc.villager.Villager;
  * opens MCA's hair page in the chair (the client's {@code SalonScreen}): any style picked there is cut to, as far as the
  * hair reaches (it never adds length; {@link HairGrowth#afterEdit}). The chair also gives a trim, a close crop, and a dye
  * in a natural shade (walnut, soot, henna, chamomile) that washes out after {@link HairGrowth#dyeDays}, or a dye washed
- * out. The cut costs the tailor's rate once a sitting ({@link Tailors#price}, as clothes do), the dye a little more.
+ * out. The chair shaves too, or trims a beard back. The cut (a shave with it) costs the tailor's rate once a sitting
+ * ({@link Tailors#price}, as clothes do), the dye a little more.
  */
 public final class HairSalon {
 	public static final String COMMAND = "haircut";
@@ -28,8 +29,8 @@ public final class HairSalon {
 	static final int CUT_BASE = 2, DYE_EXTRA = 2;
 	/** How near the tailor must be for the chair's work (blocks). */
 	static final double NEAR = 8.0;
-	/** The chair's work: a trim, a close crop, the four dyes, a dye washed out. */
-	public static final int TRIM = 0, CROP = 1, DYE_FIRST = 2, WASH = 6;
+	/** The chair's work: a trim, a close crop, the four dyes, a dye washed out, a shave, a beard trimmed. */
+	public static final int TRIM = 0, CROP = 1, DYE_FIRST = 2, WASH = 6, SHAVE = 7, BEARD_TRIM = 8;
 	/** The natural dyes (MCA's ARGB): walnut brown, soot black, henna red, chamomile fair. */
 	public static final int[] DYES = {0xFF4A2E1C, 0xFF1E1A18, 0xFF7E3218, 0xFFCFB27C};
 	/** What a trim takes off (rows). */
@@ -47,7 +48,7 @@ public final class HairSalon {
 		}
 	}
 
-	/** Client → server: one of the chair's buttons ({@link #TRIM} to {@link #WASH}). */
+	/** Client → server: one of the chair's buttons ({@link #TRIM} to {@link #BEARD_TRIM}). */
 	public record Act(int act) implements CustomPacketPayload {
 		public static final Type<Act> TYPE = new Type<>(JaymosKingdoms.id("salon_act"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Act> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Act::act, Act::new);
@@ -94,7 +95,15 @@ public final class HairSalon {
 		if (tailor == null || !tailor.isAlive() || tailor.distanceTo(player) > NEAR || !McaHair.has(player)) {
 			return;
 		}
-		if (act == TRIM || act == CROP) {
+		if (act == SHAVE || act == BEARD_TRIM) {
+			// a shave or a beard trim is part of the sitting: paid for with the cut
+			if (!HairGrowth.shave(player, act == SHAVE)) {
+				Speech.tell(player.level(), tailor, player, Component.translatable("salon.jaymoskingdoms.no_beard"), Speech.WHITE);
+				return;
+			}
+			charge(player, session);
+			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SHEEP_SHEAR, SoundSource.PLAYERS, 0.4F, 1.8F);
+		} else if (act == TRIM || act == CROP) {
 			if (act == TRIM) {
 				HairGrowth.trimBy(player, TRIM_ROWS);
 			} else {

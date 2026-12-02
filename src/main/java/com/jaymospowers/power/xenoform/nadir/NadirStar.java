@@ -221,7 +221,7 @@ public final class NadirStar {
 				Block.getId(Blocks.NETHERRACK.defaultBlockState()))
 			: List.of(Block.getId(Blocks.STONE.defaultBlockState()), Block.getId(Blocks.ANDESITE.defaultBlockState()),
 				Block.getId(Blocks.TUFF.defaultBlockState()));
-		MagicFx.spectacle("A13", star.level, at, "pierre01/herald", 0.14F, star.sun ? SUN : MOON, 42, MagicFx.BLAST, Vec3.ZERO, SIZE * 6.0F); // A13
+		MagicFx.spectacle("A13", star.level, at, "pierre01/herald", 0.14F, star.sun ? SUN : MOON, 42, MagicFx.BLAST, Vec3.ZERO, SIZE * 6.0F, 30); // A13
 		MagicFx.blast(star.level, at, SIZE * 3.0F, star.sun ? SUN_GLOW : MOON_GLOW, 40);
 		GravityMeteor.fullStrike(star.level, owner, at, debris);
 	}

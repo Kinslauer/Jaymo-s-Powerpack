@@ -55,6 +55,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class MagicFx {
 	/** The shapes a {@link Shape} packet can carry. */
+	public static final int NONE = -1;
 	public static final int BEAM = 0, BLAST = 1, RING = 2, ORB = 3, SIGIL = 4, WAVE = 5, STROKE = 6, POOL = 7, BOLT = 8, SCORCH = 9;
 	/** Players further than this (blocks) aren't sent a shape. */
 	static final double RANGE = 96.0;
@@ -180,13 +181,35 @@ public final class MagicFx {
 		}
 	}
 
-	// Add a batch 2 row ID here to use its MagicFx fallback everywhere it plays.
+	// Add a batch 2 row ID here to restore its original visuals everywhere it plays.
 	private static final Set<String> DISABLED_SPECTACLES = Set.of();
+
+	/** Adds an HD accent to a visual that already plays. */
+	public static void spectacle(String row, ServerLevel level, Vec3 at, String id, float scale, int ticks) {
+		spectacle(row, level, at, id, scale, ticks, Vec3.ZERO);
+	}
+
+	/** Adds an HD accent aimed along {@code direction}. */
+	public static void spectacle(String row, ServerLevel level, Vec3 at, String id, float scale, int ticks, Vec3 direction) {
+		spectacle(row, level, at, id, scale, 0, ticks, NONE, direction, 0.0F);
+	}
 
 	public static void spectacle(String row, ServerLevel level, Vec3 at, String id, float scale, int color, int ticks,
 		int fallbackKind, Vec3 reach, float fallbackSize) {
+		int originalTicks = switch (fallbackKind) {
+			case BLAST -> BLAST_TICKS;
+			case RING -> RING_TICKS;
+			default -> ticks;
+		};
+		spectacle(row, level, at, id, scale, color, ticks, fallbackKind, reach, fallbackSize, originalTicks);
+	}
+
+	public static void spectacle(String row, ServerLevel level, Vec3 at, String id, float scale, int color, int ticks,
+		int fallbackKind, Vec3 reach, float fallbackSize, int originalTicks) {
 		if (DISABLED_SPECTACLES.contains(row)) {
-			shape(level, fallbackKind, at, reach, fallbackSize, color, ticks);
+			if (fallbackKind != NONE) {
+				shape(level, fallbackKind, at, reach, fallbackSize, color, originalTicks);
+			}
 		} else {
 			spectacle(level, at, id, scale, color, ticks, fallbackKind, reach, fallbackSize);
 		}
@@ -206,7 +229,11 @@ public final class MagicFx {
 		Spectacle effect = new Spectacle(id, scale, fallback);
 		for (ServerPlayer player : level.players()) {
 			if (player.distanceToSqr(at) <= RANGE * RANGE) {
-				ServerPlayNetworking.send(player, ServerPlayNetworking.canSend(player, Spectacle.TYPE) ? effect : fallback);
+				if (ServerPlayNetworking.canSend(player, Spectacle.TYPE)) {
+					ServerPlayNetworking.send(player, effect);
+				} else if (fallbackKind != NONE) {
+					ServerPlayNetworking.send(player, fallback);
+				}
 			}
 		}
 	}

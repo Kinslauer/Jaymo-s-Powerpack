@@ -74,7 +74,7 @@ public final class SpectacleClient {
 		ClientPlayNetworking.registerGlobalReceiver(MagicFx.Spectacle.TYPE, (effect, context) -> {
 			changeLevel(context.client().level);
 			if (failed || PENDING.size() >= MAX_EFFECTS) {
-				fallback.accept(effect.fallback());
+				drawFallback(effect.fallback());
 			} else {
 				PENDING.add(effect);
 			}
@@ -113,7 +113,7 @@ public final class SpectacleClient {
 			}
 			if (reset || reload) {
 				if (reload) {
-					PLAYING.values().forEach(playing -> fallback.accept(playing.fallback()));
+					PLAYING.values().forEach(playing -> drawFallback(playing.fallback()));
 				}
 				manager.StopAllEffects();
 				manager.Update(0);
@@ -196,12 +196,12 @@ public final class SpectacleClient {
 
 	private static void play(MagicFx.Spectacle effect) {
 		if (PLAYING.size() >= MAX_EFFECTS || !Float.isFinite(effect.scale()) || effect.scale() <= 0.0F) {
-			fallback.accept(effect.fallback());
+			drawFallback(effect.fallback());
 			return;
 		}
 		if (FLURRY_HIT.equals(effect.id()) && PLAYING.values().stream()
 			.filter(playing -> FLURRY_HIT.equals(playing.id())).count() >= MAX_FLURRY_HITS) {
-			fallback.accept(effect.fallback());
+			drawFallback(effect.fallback());
 			return;
 		}
 		if (!EFFECTS.containsKey(effect.id())) {
@@ -215,19 +215,26 @@ public final class SpectacleClient {
 		EffekseerEffectCore asset = EFFECTS.get(effect.id());
 		int handle = asset == null ? -1 : manager.Play(asset);
 		if (handle < 0) {
-			fallback.accept(effect.fallback());
+			drawFallback(effect.fallback());
 			return;
 		}
 		MagicFx.Shape shape = effect.fallback();
 		manager.SetEffectPosition(handle, (float)(shape.x() - origin.x), (float)(shape.y() - origin.y), (float)(shape.z() - origin.z));
 		manager.SetEffectScale(handle, effect.scale(), effect.scale(), effect.scale());
-		if (shape.kind() == MagicFx.BEAM) {
+		if (shape.kind() == MagicFx.BEAM || (shape.kind() == MagicFx.NONE
+			&& (shape.dx() != 0.0F || shape.dy() != 0.0F || shape.dz() != 0.0F))) {
 			aimBeam(handle, effect.id(), shape);
 		}
 		PLAYING.put(handle, new Playing(effect.id(), shape, tick + shape.ticks()));
 	}
 
-	/** The line in the fallback is also the direction of the beam sample at release. */
+	private static void drawFallback(MagicFx.Shape shape) {
+		if (shape.kind() != MagicFx.NONE) {
+			fallback.accept(shape);
+		}
+	}
+
+	/** Aim the sample along the direction carried by the shape. */
 	private static void aimBeam(int handle, String id, MagicFx.Shape shape) {
 		double horizontal = Math.hypot(shape.dx(), shape.dz());
 		float pitch = (float)Math.atan2(shape.dy(), horizontal);
@@ -332,9 +339,9 @@ public final class SpectacleClient {
 	}
 
 	private static void useFallback() {
-		PENDING.forEach(effect -> fallback.accept(effect.fallback()));
+		PENDING.forEach(effect -> drawFallback(effect.fallback()));
 		PENDING.clear();
-		PLAYING.values().forEach(playing -> fallback.accept(playing.fallback()));
+		PLAYING.values().forEach(playing -> drawFallback(playing.fallback()));
 		PLAYING.clear();
 		reset = true;
 	}

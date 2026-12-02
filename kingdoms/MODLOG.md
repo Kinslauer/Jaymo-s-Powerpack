@@ -19806,3 +19806,117 @@ Factions now belong to a people — Human, Nonhuman, Bandit, Pirate, Greenskin, 
 - **Wind**: Rustling Leaves' leaves blow the way our wind does (the one that fills sails and drifts smoke) and as hard, in the overworld; its own gusts, squalls and whirlwinds stay. Its "follow world wind" setting still turns this off. (`client/compat/RustlingLeaves`, `RustlingLeavesMixin` on its `LeafManager.windSource`)
 - **Seasons**: Kitchen's year runs its leaf fall in lands with seasons: trees shed from early autumn, most in mid and late autumn, the last brown leaves early in winter; cherry blossom in spring; litter rots away over late autumn and winter. Elsewhere leaves fall at the set rate all year. (`LeafManager.updateSeason` hook; `KitchenCompat.dayOfYear`/`temperate` now public)
 - Reflection only: nothing breaks without the mod. Compile-checked; not played.
+
+## 0.15.42 (2026-12-02): Hearthstead villages settled, Epic town interiors fixed (#2558)
+
+Andy's picks (2026-12-02) from Hearthstead: Biome Villages and the interiors audit of Epic Structures' towns.
+- **Epic towns' interiors** (`Interiors`, once per house as it loads, `VillagePieces`): each trade building keeps one job block of its own trade that its floor reaches, or gets one set against a wall of its main room; every other job block in a house (a plain home's ornaments, a shop's unreachable or extra ones) becomes Hearthstead furniture that holds no job (a lectern a writing desk, a loom a weaving frame, a smoker a cooking pot); a home with no stove, table or chest gets a Hearthstead cooking pot, a table and chair, a chest, without cutting its floor in two. Barrels, farms and pens are left.
+- **Fewer tiny huts** (`EpicHuts`): plains villages draw Epic's five 11x9 huts twice in place of ten times.
+- **Can't reach it, let it go** (`ReachCheck`): a villager whose job block or bed no path reaches gives it up and takes another; an MCA villager's bed through MCA.
+- **Hearthstead villages** sit beside ours, never in their place (Powers' preset), and only its hamlets stand in the plains, desert, savanna, taiga and snowy lands Epic's towns fill (`never_placed` tag); its ruins follow our ruins-with-heirs rule.
+- **Settled with MCA folk** (`HearthVillages`): each piece, once loaded and out of sight, gets a household per house (a married couple and their children in MCA's family tree, by the beds) and a worker per trade lot; the town hall's is the headman and becomes the elder.
+- **Job halls**: when founded, its bakery is a cookhouse, inn and tavern a tavern, and its smithy, butcher's, market, stable, graveyard, watchtower and training yard our buildings; its granary is the storehouse; its pieces are kept from our builders. New trades: potter, glassblower, dyer, weaver, cooper, cider maker, dairy hand. A walled town becomes a fief of the nearest kingdom (lord, guards), else an allied village.
+- **Furniture** (`HearthFurniture`, `HearthWork`): chairs, stools, benches, armchairs, rocking chairs, log and garden benches and hay seats can be sat on; villagers sit at tables for supper, the old in rocking chairs of an afternoon, idle folk on benches. Notice boards open the realm's bounty board. Wardrobes, dressers, trunks, cupboards and pantry shelves hold things (a pantry is the house's larder). A cradle takes an MCA baby. Workers work at their furniture by day with hands moving and its sound (churn, wheel, loom, anvil stump, dye vats, cider barrel, map table...). The cooking pot, bread oven and fireplace count as stoves; counters and tables as somewhere to set a dish.
+- **Village days** (`HearthDays`): bandstand concerts on even evenings, folk round the campfire circle the others, school mornings for the children with the librarian, the cartographer stargazing on clear nights, kites on kite hill, a coin of the land tossed in the wishing well.
+- Built; not played. Unchecked in game: seat heights and which way Hearthstead's furniture faces, whether MCA's night routine lets the cartographer stargaze, how Hearthstead's walled town (one big template) picks its lord's hall.
+
+## 0.15.43 (2026-12-02): Beards, braids and the looks of each land (#2559)
+
+- **Beards**: men (villagers, and players whose MCA look is male) grow stubble after a day, a short beard after five and a full one after twelve. The beard is drawn over the face in the hair's own colour. A new **Razor** (two iron nuggets and a stick) shaves it off; sneaking with scissors trims it back a stage. The tailor's chair has Shave and Trim the Beard too (part of the cut's fee). Villagers keep theirs as they like it: some full, some trimmed short, some clean-shaven. The rate is `beard_per_day` in `config/jaymoskingdoms/hair.json`.
+- **Our own hair art**, added to MCA's hair lists so its editor offers it too: long straight hair to the hips, long locks over the chest, one long braid, two braids over the chest, a topknot and a sailor's tarred queue. (MCA already has five back styles that reach the hip; these add more shapes rather than more length.)
+- **Looks by calling and land**: monks, priors and the monastery herbalist are shaved; guards keep their hair cropped (women guards wear a bun) and their beards trimmed or shaved; sailors, ship crews and cove pirates wear a tarred queue; most people of the north (taiga and snowy realms) and the barbarian camps braid their hair (men one braid, women two) and the men wear full beards; most people of the blossom lands wear a topknot or a bun. Each villager takes up the look the first time their hair is looked at, and again if their calling changes; after that a comb can restyle them.
+- **Starts**: whalers begin with a sailor's queue, and the Frostborn and Warriorborn with braids (if their hair is long enough to tie). Rough starts now also begin with a full beard. A comb takes any of these out.
+- The Hair page shows your beard, the new ties, and the razor.
+- Classes: `HairGrowth` (beards, `lookOf`, the new ties), `HairCuts` (beard names), `McaHair.male`, `HairSalon` (shave, beard trim), `client.hair.HairCutTextures` (paints the beard over the bangs), `client.hair.HairScreen`, `client.hair.SalonScreen`. Art: `tools/gen_hair_art.py`.
+- Built (full build passes); not played. The beard's place on MCA's face and the new styles' look on the model haven't been seen in game.
+
+## 0.15.44 (2026-12-02): RPG classes 3 - the Brute as berserker: twin axes, blood skills, raiding axes, Northman furs (#2562)
+
+- **Fury, the berserker's perks** (Andy: "I intended for brute to be a berserker type, dual wielding axes too"), down the Brute tree's free left column, beside the rage's own perks (none of those change):
+  - **Wounds Feed Fury** (level 3): blows land 1% harder for every 2% of health missing, up to +40%. Each rank of Blood Up gets there a quarter sooner.
+  - **Blood Price** (6, a skill): pay 15% of your greatest health (never the last of it). The next blow within 8 s lands twice as hard, and the health paid comes back as absorption for 15 s.
+  - **Twin Axes** (10): with an axe in each hand (the vanilla axes, the pack's war axes, hatchets, battleaxes and Tinkers axes, and the new raiding axes; neither two-handed) and raging, every other blow is followed 3 ticks later by a free chop of the off-hand axe on the same foe, with the off-hand axe's damage and wear. Better Combat already swings two axes hand after hand for anyone; the perk doesn't need Two Blades (that lock only opens Powers' every-third-swing cut with both), and the two stack.
+  - **Wild Rage** (13): each blow landed while raging swings 5% quicker, up to 25%, gone when the rage ends.
+  - **Haul In** (15, a skill): a 120° sweep 4 blocks in front (three quarters of your attack). Foes it hits are dragged about 3 blocks toward you (bosses aren't) and their armour cracks, 20% less for 6 s.
+  - **Reckoning** (18, a skill, after Blood Price): absorption equal to the health you're missing, for 8 s. Half of what's left when it ends heals you.
+  - **Headsman's Leap** (22, a skill, after Haul In): a yellow tell (Powers' yellow star: can't be blocked, only parried or dodged), a short crouch, then a leap of up to 8 blocks onto the foe you look at and a blow of 1.5x your attack as you land, no fall damage. A foe under 30% health always takes a critical blow (x1.5). On a downed humanoid it is an execution through Powers' own (the death credited to you, as a finisher's last beat); with an axe, sword or blade in hand and Executioner learned, the head comes off first.
+  - The four skills go on the skill bar (Spell Engine) once learned, with their waits on the slots: Blood Price 20 s, Haul In 12 s, Reckoning 45 s, Headsman's Leap 14 s. They are martial, so they need no words and no free hand (an axe in each hand is fine). A skill that can't go (no foe in sight, too little blood, not hurt) says so on the action bar and its wait doesn't start.
+- **Raiding axes**: light one-handed axes (Better Combat's axe moves), flint and stone ones made at a crafting table, iron and steel ones only forged on the Smithing Anvil (3 ingots; blueprints and grades as any forging). A Tinkers tool-station axe would need a new tool kind in Powers, so the anvil is the Tinkers route here. Three named axes turn up now and then in rare chests: the **Ravenmaw** (buried treasure, shipwreck treasure; its blows may open a bleeding wound), the **Hearthsplitter** (pillager outposts, woodland mansions; a Brute's Rage builds half again as fast with it in either hand) and the **Icewake** (igloos, ancient cities; its blows may slow).
+- **Northman furs**: two light armour sets made at a crafting table from leather and furs (rabbit hide, or Kitchen's bear, wolf and wild furs) or bone: the fur cap, coat, breeches and boots, and the bone helm, jerkin, leggings and boots. Between leather and chainmail; light armour, so a Brute isn't slowed by them, while a Juggernaut keeps their plate as before. The fur set is warm clothing. A Brute in all four pieces (either set, or mixed) builds Rage 20% faster.
+- All of it is in the Brute's class tag (JEI: type "brute"). The axes, the furs (icons and worn look) and the four skill icons are placeholders from tools/gen_berserker_art.py until the models pass draws them.
+- Three new loading hints.
+- Built; not played.
+
+## 0.15.45 (2026-12-02): RPG classes, patch 1 - the Hunter fights monsters, signs need magic, the Sorcerer is born (#2564)
+
+- **The Hunter hunts monsters only** (Andy: "one of the two ranger classes should specialize only in monsters and fight like the witchers, learning signs if they multiclass mage or warlock"): taking the Hunter's road fixes the favoured foe to monsters for good; the class screen's respec and the sneak and J claim can't change it back. Monsters are every hostile creature (creepers, endermen, slimes and the like), the monster kinds, the dead, spiders, the cursed, trolls, burrow-imps and the beasts of great lairs; never people, raiders, greenskins or animals. The Hunter's extra harm, the favoured-foe harm and the trail reading count only those. A Beast Master keeps the foe they picked.
+- **Signs need magic**: a Hunter learns and makes signs only with Mage or Warlock as one of their two classes. The tree shows the signs and the two sign roll tricks locked; a sign key or a sign trick without one says so on the action bar, and that line is a tip card that opens the Class page.
+- **The Sorcerer is born, never taught** (Andy: "Sorcerer CANNOT be multiclassed. it is natural attunement so you cant learn that"): no master teaches it (the librarian's lesson is gone, for a first class too), the Class page never lists it as a second class, and its page says it is born to. A Sorcerer can still take a second class.
+- **The Hunter's cuts** on the skill bar with a sword in hand (bar, not new keys: they are sword moves like the weapon forms, they want their wait shown on the slot, and the class key and F guard are taken): Lunge (three quick cuts, each a step forward), Overhead (press to charge under a yellow tell, press again or wait for the full charge; harm and reach grow with it, it knocks a guard or shield aside, only a parry or dodge beats it; dodgers see it coming), Spin (cuts everything round you). Three new tree perks under the Hunter's road.
+- **Adrenaline**: up to three points, one for a clean melee blow while you haven't been hit for 3 seconds, one lost for each hit; 5% to blows and to signs a point; they ebb out of a fight. Three amber pips left of the hotbar. The Battle trance (a tree perk on the bar) spends them all: 15% to blows and signs a point for 8 seconds. Not Powers' own adrenaline, which is unchanged.
+- **Reflexes**: with a hunter's sword (silver, steel, or the named and forged hunter's blades) and the F guard raised, an arrow from the front glances off and drops; within half a second of raising the guard it flies back at whoever shot it. The first blow within a second of a block or parry is 30% harder. Hunters only.
+- **Senses**: hold the Ranger's key (J, or the second class key for a Ranger taken second) and the screen dims; the trails of the monsters you hunt show as far and old as the best tracker reads, blood stains and nearby lairs (troll holds, burrow-imp warrens, the frost giant's cave, great lairs, a contract's lair) are marked for you alone; a contract's tracks show as a torch shows them. The foes in sight as you start are laid open: 15% more harm from anyone for 5 seconds. A charm hums (sound only) near casters, great lairs and laid spells. A tap still reads the ground.
+- **Roll tricks**, take one of three: a small snaring glyph left where a dodge began, a ring of flame round you (both sign work: Mage or Warlock), or Footwork (quicker for 3 seconds, and a one in four chance a blow misses). Once in 2 seconds.
+- **Two swords**: silver is 30% harder on the monsters a Hunter hunts and makes signs 10% stronger; steel is 10% harder on everything else. A key (number pad minus) swaps the sword in hand for the other, from the tool belt, the hotbar or the pack. Both ride on the back as before.
+- New: HunterWays, HunterAdrenaline, HunterReflexes, HunterSenses, HunterRolls, HunterBlades, forms/HunterCuts, client HunterWaysClient; spells `hunt_lunge`, `hunt_overhead`, `hunt_spin`, `hunt_trance`. Placeholder icons from `tools/gen_hunter_ways.py`. Story hints 343 to 345.
+- Built; not played.
+
+## 0.15.46 (2026-12-02): the storm's spells, the shock and lightning wands (ported from Stormcaller) (#2566)
+
+- **Storm spells** (with Spell Engine; Spell Power's lightning school, cost a Lightning Rune): Spark (lightning wand)
+  and Lightning Bolt (lightning staff) are known from the start; Chain Lightning, Lightning Nova, Lightning Strike,
+  Thunderstorm and Storm Elemental are learned from a new storm column in the Mage tree, and only a Mage casts them.
+  Ricochetting bolts no longer fly through a close next target, and an arc shows each jump. Lightning Strike needs open
+  sky over its target, like Thunderclap: under a roof it isn't cast, and one whose target went under a roof fizzles.
+  Thunderstorm's cloud strikes the column under it (fliers too), at most 3 foes a strike, and lasts longer and strikes
+  more often under a drifting storm front or in a thunderstorm. The Storm Elemental follows its caster and throws
+  Lightning Bolts, drawn as a figure of cloud with a glowing core.
+- **Shock**: lightning spell hits may shock: up to 5 stages of Shocked (5% more lightning harm each) and a short stun
+  that can't be chained at once. Bosses and players are slowed instead, and a shock wears a boss's posture (a Nova more).
+  New Shock Chance attribute.
+- **Sorcerer**: the lightning imbue, sigil bolt and Storm Ring can shock and bite deeper into shocked foes; Forked
+  Spark: a lightning hit has a 20% chance to jump to the nearest foe within 6 blocks for a small hit (at most once a second).
+- **Stormborn**: no lightning spell (ours or another mod's) harms them; their lightning spells are 10% stronger.
+- **Lightning wand and staff**, and their netherite forms (smithing upgrade); copper mends the plain ones. Lightning
+  Rune recipes (Runes has the rune but no recipe for it).
+- Ported from Stormcaller (RPG Series Plus) by Drehverschluss, MIT (its licence and a notice of what came from it: licenses/stormcaller in the jar). Kingdoms' Fx gained bolt and scorch.
+- Built; not played.
+
+## 0.15.47 (2026-12-02): Hoarfrost picks 2: grades of snowfall, haze and clouds of snow (#2561)
+
+- **Seven grades of snow** (`disasters/Snowfall`, after Hoarfrost by Pocky, MIT; our own code and numbers): where it snows, it's now light snow, snow, heavy snow, large flakes, a light blizzard, a blizzard or a whiteout. A snowy spell picks light to large flakes for each few hours and each patch of land ~384 blocks across (deep winter leans heavier); a strong wind or a thunderstorm turns heavy snow into a light blizzard; the land's blizzards are a blizzard at their body and a whiteout at their heart. Grades blend into each other.
+- **Flurries under a clear sky**: in the cold north one spell in three brings light flakes with no storm, coming and going gently.
+- **Flakes on the wind** (`client/disasters/SnowfallClient`): our own flakes round the camera by grade (few and small, thick, big and slow, driven sideways), riding the world wind's gusts and calmer in the lee; fine grains skate over the ground in a blizzard and now and then a clump tumbles past. Particle Rain still draws the game's snow underneath.
+- **Haze**: a cold blue-grey haze closes in with the grade, from far off in snow to ~8 blocks in a whiteout; never indoors (`SkiesFogMixin`).
+- **Clouds of snow**: from large flakes up, low clouds of blown snow roll over open ground with the wind.
+- **A whiteout hides you**: mobs see a player in the open at 0.6x range in a blizzard, 0.3x in a whiteout (`Senses` via `Snowfall.sight`).
+- **Command**: `/kingdom disaster snow <none|light_snow|snow|heavy_snow|large_flakes|light_blizzard|blizzard|whiteout> [seconds]` (default 600 s) sets the grade everywhere cold; `disaster clear` ends it.
+- Compiled; not played. Flake counts, sights and odds are first guesses.
+
+## 0.15.48 (2026-12-02): Hoarfrost picks 3: drifts, snowy crowns, powder, lamp melt, wind chill (#2561)
+
+- **Drifts** (`disasters/SnowGround`, after Hoarfrost by Pocky, MIT; our own code): while it snows (grade snow or harder), snow already lying in the lee of a hill, wall or wood gains layers, up to 7 at the calmest spots; on an open crest in a strong wind it's swept back down to 2 layers with a puff of powder. Six spots round each player are looked at every half second.
+- **Snowy crowns**: brushing through, bumping into or landing in leaves in snowy land shakes the snow off the crowns round you, and it comes down as falling snow (`FallingBlockEntity`). The snow-cap texture on leaves isn't made (no new art); the snow the game already lays on tree tops is what falls.
+- **Powder**: blasts over snowy ground throw up a cloud of powder (`ServerExplosionMixin` -> `SnowGround.blast`); running players kick it up behind them, and gusts lift streams of it off open snow (`client/disasters/SnowPowderClient`).
+- **Lamps**: snow in block light 9 or more melts a layer at a time (`SnowLampMixin`); the game only melted it right beside a light.
+- **Wind chill** (`Calamities.windChill`, through Kitchen's body heat): out in the wind where it's cold enough to snow, up to -15 body heat in a gale, less in the lee, none under a roof.
+- Fence-post caps left out: the game's snow can't sit on a post.
+- Compiled; not played. Drift depth and odds, the lamp light level and the chill are first guesses.
+
+## 0.15.49 (2026-12-02): Hoarfrost picks 4: the snow's sounds (#2561)
+
+- **Hoarfrost's recordings** (Pocky, MIT; CC0 Freesound field recordings, credited in `ports/hoarfrost/PORT.md`): 30 files under `sounds/hoarfrost/`, events `jaymoskingdoms:snow.*` (`disasters/SnowSounds`).
+- **The hush**: a soft hiss under falling snow that grows with the snow's grade (`client/disasters/SnowSoundsClient`).
+- **Wind that rises to a howl**: in cold land a cold wind swells with the gusts and the wind's strength (quieter in the lee), a storm's roar comes in from a light blizzard, and a howl in a blizzard or a gale; each gust rushes past from upwind. Indoors all of it is muffled to a quarter and pitched lower.
+- **Crunching footsteps**: players' steps on snow layers and powder snow crunch, on snow blocks (and on any snow in bitter cold) they squeak (`SnowStepMixin` on `Entity.playStepSound`), in place of the game's snow step.
+- Compiled; not played. Volumes are first guesses.
+
+## 0.15.50 (2026-12-02): Hoarfrost picks 1: living wind and scent on the wind (#2561)
+
+- **Gusts and lulls** (after Hoarfrost by Pocky, MIT; our own code): the world wind now gusts up to a third harder and drops into lulls, in fronts that roll downwind across the land over slower busy and quiet spells (`Winds.gust`). Sails, flags, wind sounds, plants, drifting smoke and leaves, whitecaps and arrows all feel the same gust on both sides.
+- **Shelter** (`Winds.shelter`): the wind dies in the lee of a hill, wall or wood upwind (the higher it rises over you, the farther the calm reaches), all but stops under a roof, and blows a little harder on a crest. Airborne drift (`WindPush.airDrift`) uses it.
+- **One wind for noses**: wolves, stalking beasts, deer and herds now smell by the world wind (`WolfStalkers.wind` = `Winds.way`) instead of their own clock-turned wind, so scent drifts the way the clouds, sails and smoke go.
+- **Scent by the wind** (`WolfStalkers.windShare`): a stiff breeze carries scent far downwind, still air keeps it close, the lee of a hill pools it, a ridge between you and the animal blocks it (x0.35), and a blizzard smothers it (x0.5).
+- **Small game smells you** (`Herds.smell`, tag `jaymoskingdoms:scent_prey`: the skittish livestock plus squirrels, ducks, boar, marmots, mice where installed): downwind of you they lift their heads into the wind, and if they still smell you 2 s later they bolt. Animals near a settlement's seat or in lamplight are used to people and only fear a known hunter's scent, which carries 1.6x as far.
+- **Herds smell too** (`HerdWays.lookout`): grazing herds catch a player's scent (12 blocks in still air) and a hunting beast's (12) on the wind without seeing them; hunters following a herd now wait on its downwind side.
+- Compiled; not played. Numbers are first guesses.

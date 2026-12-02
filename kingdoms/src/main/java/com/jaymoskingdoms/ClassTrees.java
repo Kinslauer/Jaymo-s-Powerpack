@@ -142,7 +142,7 @@ public final class ClassTrees {
 		}
 	}
 
-	/** The tab's columns. */
+	/** The tab's columns, as most trees have them; a wider tree (the Mage's storm column) narrows its steps to fit. */
 	public static final int COLUMNS = 5;
 
 	private static final Map<String, Node> NODES = new LinkedHashMap<>();
@@ -391,6 +391,10 @@ public final class ClassTrees {
 		if (!SunArts.learnable(player, node.key())) {
 			return "gui.jaymoskingdoms.classtree.blocked.sun";
 		}
+		// (Andy's ruling, 2026-12-02) a Hunter's signs only for one who holds Mage or Warlock too
+		if (!HunterSigns.learnable(player, node.key())) {
+			return HunterSigns.BLOCKED;
+		}
 		if (rank(p, node) >= node.maxRank()) {
 			return "gui.jaymoskingdoms.skills.blocked.max";
 		}
@@ -431,7 +435,11 @@ public final class ClassTrees {
 
 	private static void spend(ServerPlayer player, String key) {
 		Node node = node(key);
-		if (node == null || blocked(player, node) != null) {
+		String why = node == null ? null : blocked(player, node);
+		if (node == null || why != null) {
+			if (HunterSigns.BLOCKED.equals(why)) {
+				HunterSigns.refuse(player);
+			}
 			return;
 		}
 		Skills.Progress p = Skills.of(player);
@@ -452,6 +460,10 @@ public final class ClassTrees {
 		player.setAttached(Skills.PROGRESS, new Skills.Progress(p.xp(), Map.copyOf(ranks)));
 		if (perk != null) {
 			Learnables.spent(player, perk);
+		}
+		if (node.key().equals(ClassForks.HUNTER)) {
+			// (Andy's ruling) the Hunter's road fixes the favoured foe to monsters
+			Rangers.hunted(player);
 		}
 		Skills.refresh(player);
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 0.5F, 1.4F);
@@ -596,7 +608,7 @@ public final class ClassTrees {
 				give(player, PlayerClass.MARKSMAN, XP_LONG_SHOT);
 			}
 		}
-		if (Classes.is(player, PlayerClass.RANGER) && Rangers.isFoe(Rangers.foe(player), victim)) {
+		if (Classes.is(player, PlayerClass.RANGER) && Rangers.favoured(player, victim)) {
 			giveBlow(player, PlayerClass.RANGER, XP_FOE_HIT);
 		}
 		if (source.is(DamageTypeTags.WITCH_RESISTANT_TO)) {

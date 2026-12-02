@@ -333,7 +333,7 @@ final class SmokeCloudshaper {
 		}
 		RAINS.add(new Rain(level, player.getUUID(), ground, top, level.getGameTime() + RAIN_TICKS, soot));
 		Vec3 cloud = new Vec3(ground.getX() + 0.5, top, ground.getZ() + 0.5);
-		MagicFx.spectacle("A7", level, cloud, "pierre02/cosmicmist", 0.22F, soot ? 0x50445A : 0xB6C2D2, 36, MagicFx.BLAST, Vec3.ZERO, 3.0F); // A7
+		MagicFx.spectacle("A7", level, cloud, "pierre02/cosmicmist", 0.22F, 36); // A7
 		if (soot) {
 			SmokeField.puff(level, cloud, 30.0F, player);
 		} else {
