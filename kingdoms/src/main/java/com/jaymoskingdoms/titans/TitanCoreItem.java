@@ -22,7 +22,7 @@ import net.minecraft.world.level.Level;
  * in the other hand (the storm's on a lightning tome, the frost's on ice, the tide's on water, the magma's on fire;
  * {@link Element#tome}) it is spent and binds the titan's power into the book: that tome's bolts hit {@link #BOUND_BOLTS}
  * times as hard from then on ({@link Titans#tomeBoost}), and it shows a glint and a line saying whose core it holds. A tome
- * takes one core. The Titan armour of the source mod that also uses them is still to come.
+ * takes one core. A core also forges a piece of Titan armour of its element ({@link TitanArmour}).
  */
 public class TitanCoreItem extends Item {
 	/** How much harder a bound tome's bolts hit. */

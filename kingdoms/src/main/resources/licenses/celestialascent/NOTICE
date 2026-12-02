@@ -30,6 +30,10 @@ Code, rewritten for Fabric and Minecraft 26.3:
   banner), drawn in Jaymo's Kingdoms' own HUD look -> com.jaymoskingdoms.client.bosses.StagedBossBars
 - client/BossRenderer and client/StageBones (stage skins, glow masks, stage bones growing in, growth per stage)
   -> com.jaymoskingdoms.client.bosses.StagedBossRenderer
+- titans/TitanArmorItem, titans/TitanAbilities, titans/CooledMagmaBlock and armor/ArmorStages, armor/SetId (the
+  Titan set only: its numbers, each element's gift at one piece and at two, the lava crust, the resonance and its stages)
+  -> com.jaymoskingdoms.titans.TitanArmour, com.jaymoskingdoms.titans.TitanArmourItem (each element its own item;
+  forging at a smithing anvil is ours), and its renderer -> com.jaymoskingdoms.client.bosses.TitanArmourClient
 
 Art, as it is (renamed where shown):
 - assets/jaymoskingdoms/geckolib/models/entity/storm_titan.geo.json, frost_titan.geo.json, tide_titan.geo.json,
@@ -54,6 +58,12 @@ Art, as it is (renamed where shown):
 - the shrines' placement (worldgen/structure, template_pool and structure_set for each shrine), on our own choice of
   biomes; the magma shrine also on the ashlands (magma_shrine_ashlands)
 - the loot tables entities/frost_titan, tide_titan and magma_titan (each titan's core and titan shards)
+- assets/jaymoskingdoms/geo/titan_armour.geo.json, titan_armour_stage2.geo.json, titan_armour_stage3.geo.json (the
+  Titan armour's model, geo/item/armor/titan_armor.geo.json, split by stage; kingdoms/tools/titan_armour_port.py)
+- assets/jaymoskingdoms/textures/armor/titan_armour_storm.png, titan_armour_frost.png, titan_armour_tide.png,
+  titan_armour_magma.png and their _glowmask.png (textures/item/armor/titan_armor_<element>.png)
+- assets/jaymoskingdoms/textures/item/<element>_titan_<piece>.png: the source's titan_helmet.png,
+  titan_chestplate.png, titan_leggings.png and titan_boots.png, each tinted in the four elements' colours
 - the lang lines for the four titans, their stages (Gathering Storm, Tempest; Glacial Wrath, Absolute Zero; Rising
   Tide, Tsunami; Molten Core, Cataclysm), the stage banner and the ultimates' hints
 
