@@ -607,7 +607,7 @@ public final class ZFighterSpace {
 
 	// ---------------------------------------------------------------- gravity
 
-	/** Gravity and weight for where {@code player} is: the moon and the giant's ring light, Rustfall heavy, deep space all but weightless, everywhere else nothing. */
+	/** Gravity and weight for where {@code player} is: the moon and the giant's ring light, Rustfall heavy, deep space weightless, everywhere else nothing. */
 	private static void weigh(ServerPlayer player) {
 		ResourceKey<Level> where = player.level().dimension();
 		boolean moon = where == DESTS[MOON].level();

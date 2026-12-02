@@ -46,17 +46,19 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Deep space, flown in the open (Andy: "a version where characters with flight can do it like this", "i dont like the load
- * screens"; the plan is {@code docs/Space-Flight-Plan.md}, after the Black Panther Mod's cosmic crossing and No Mine's Sky,
- * ideas only). Above the high sky is a real place, {@link #DEEP_SPACE}: black, starry, nearly weightless, with home's curve far
- * below and the six far worlds hanging in it where their lights are in the sky ({@link #planet}, {@link #radius}), growing as
- * you fly at them. Every crossing between worlds is seamless: no loading screen ({@link Seamless}; the client keeps playing).
+ * screens"; "you should have to navigate back to earth, and then enter the atmosphere, you cant really fall in space"; the plan
+ * is {@code docs/Space-Flight-Plan.md}, after the Black Panther Mod's cosmic crossing and No Mine's Sky, ideas only). Above the
+ * high sky is a real place, {@link #DEEP_SPACE}: black, starry and weightless (nothing falls there; you fly or float), with home a world hanging in the middle of it ({@link #HOME_CENTRE}, {@link #HOME_RADIUS}) and the six far worlds out
+ * where their lights are in the sky ({@link #planet}, {@link #radius}), all growing as you fly at them. Every crossing between
+ * worlds is seamless: no loading screen ({@link Seamless}; the client keeps playing).
  * <ul>
  * <li><b>Up and out.</b> Anyone in the air (power flight, wings, an elytra, a flying mount; not a pod) who climbs to the top of the
- * high sky ({@link #gateY}) comes out in deep space ({@link #SCALE} times nearer the middle of things), still moving.</li>
+ * high sky ({@link #gateY}) comes out in deep space just off home's face, over the place they left ({@link #homeExit}), still
+ * moving.</li>
  * <li><b>To a world.</b> Fly into a far world and you come down into its sky over a landing, slowed and kept from the fall. Each
  * world asks a vanilla experience level ({@link #LEVELS}); short of it, its air throws you back out. Arriving reads its chart.</li>
- * <li><b>Back.</b> Fly up past a far world's top and you come out in deep space beside it; drop out of the bottom of deep space
- * ({@link #FLOOR_Y}) and you fall into the top of the high sky over that place.</li>
+ * <li><b>Back.</b> Fly up past a far world's top and you come out in deep space beside it, facing home. Fly back to home and
+ * into its air, and you come down into the top of the high sky over the part of home you went in at ({@link #homeSpot}).</li>
  * <li><b>No air out there.</b> A Z Fighter breathes on ki ({@link #KI_AIR} a second); anyone else, or a fighter run dry, chokes
  * ({@link #VACUUM_DAMAGE} a second) for as long as they're out there. The Sky Mask still gives breath, as in the high sky.</li>
  * <li><b>Reentry burns.</b> For {@link #REENTRY_TICKS} after coming down into a world's air (a far world's, or home's), a body
@@ -70,16 +72,23 @@ public final class SpaceFlight {
 	// ---- tuning ----
 	/** Deep space's dimension. */
 	public static final ResourceKey<Level> DEEP_SPACE = ResourceKey.create(Registries.DIMENSION, JaymosPowers.id("deep_space"));
-	/** One block of deep space is this many of home's, across (x and z): where you come out and where you fall back in. */
-	public static final double SCALE = 16.0;
+	/** Home in deep space: its middle and its size (radius, blocks). */
+	public static final Vec3 HOME_CENTRE = Vec3.ZERO;
+	public static final double HOME_RADIUS = 250.0;
+	/**
+	 * Where on home's face a place of home is: straight out over the world's middle, leaning away from it by a quarter turn for
+	 * every this many blocks out (so the way out and the way back in agree). Leaning more than {@link #MOST_LEAN} comes in as that.
+	 */
+	public static final double HOME_SPREAD = 4000.0;
+	static final double MOST_LEAN = 0.15;
 	/** The way out of home is this many blocks under the top of the high sky. */
 	static final int GATE_BELOW = 8;
 	/** With no high sky: the way out is this many blocks over the Overworld's build height. */
 	static final int OPEN_SKY_ABOVE = 64;
-	/** Where you come out in deep space from home (height), and under which height you fall back home. */
-	public static final double ENTRY_Y = 24.0, FLOOR_Y = 0.0;
-	/** Deep space's pull: a share of normal gravity. */
-	public static final double GRAVITY = 0.12;
+	/** Deep space's pull: a share of normal gravity. None: nothing falls out there. */
+	public static final double GRAVITY = 0.0;
+	/** Deep space's floor and roof are this far in from its edges: a body drifting there is turned back, not lost to the void. */
+	static final double EDGE = 48.0, EDGE_PUSH = 0.4;
 	/**
 	 * The far worlds in deep space, by destination index (the Pale Moon, Rustfall, Glacia, Cinder, the Maw, the Verdant World): how far
 	 * out from the middle they hang (blocks), and their size (radius, blocks). Which way out, and how high, is their light's place on
@@ -104,12 +113,12 @@ public final class SpaceFlight {
 	static final int ARRIVE_ABOVE = 96, ARRIVE_ABOVE_WRECKS = 20, ARRIVE_ABOVE_FORGE = 3, HOME_BELOW_GATE = 24;
 	/** A far world with a roof (Cinder): the way out is this many blocks under the top of its caves. */
 	static final int ROOF_EXIT = 10;
-	/** Leaving a far world: you come out this far off its face, moving away at this speed (blocks a tick). */
+	/** Leaving a world: you come out this far off its face, moving away at this speed at least (blocks a tick). */
 	static final double EXIT_OFF = 30.0, EXIT_SPEED = 0.8;
 	/** Thrown back by a world's air: this fast (blocks a tick). */
 	static final double THROWN_BACK = 1.0;
-	/** Where you're going is made ready this far ahead: blocks under the way out, off a world's face, over deep space's floor. */
-	static final double READY_BELOW = 48.0, READY_OFF = 160.0, READY_OVER = 48.0;
+	/** Where you're going is made ready this far ahead: blocks under the way out, off a world's face. */
+	static final double READY_BELOW = 48.0, READY_OFF = 160.0;
 	/** Chunks kept loaded where you'll come out. */
 	static final TicketType KEEP = new TicketType(80L, TicketType.FLAG_LOADING | TicketType.FLAG_SIMULATION);
 	static final int KEEP_RADIUS = 2;
@@ -218,6 +227,24 @@ public final class SpaceFlight {
 		return RADIUS[world];
 	}
 
+	/** Where you come out in deep space leaving home from (x, z): just off home's face, over that place. */
+	public static Vec3 homeExit(double x, double z) {
+		return HOME_CENTRE.add(homeFacing(x, z).scale(HOME_RADIUS + EXIT_OFF));
+	}
+
+	/** Which way out of home's middle the place (x, z) of home is. */
+	static Vec3 homeFacing(double x, double z) {
+		return new Vec3(x / HOME_SPREAD, 1.0, z / HOME_SPREAD).normalize();
+	}
+
+	/** The place of home (x, z) under the point {@code at} of deep space, coming in to home from there (the way out, backwards). */
+	static Vec3 homeSpot(Vec3 at) {
+		Vec3 facing = at.subtract(HOME_CENTRE);
+		facing = facing.lengthSqr() < 1.0E-4 ? new Vec3(0.0, 1.0, 0.0) : facing.normalize();
+		double lean = Math.max(facing.y, MOST_LEAN);
+		return new Vec3(facing.x / lean * HOME_SPREAD, 0.0, facing.z / lean * HOME_SPREAD);
+	}
+
 	/** The height of the way out of home: near the top of the high sky, or high over the Overworld with no high sky. */
 	public static double gateY(MinecraftServer server) {
 		if (ZFighterHighSky.open(server)) {
@@ -295,7 +322,7 @@ public final class SpaceFlight {
 		if (space == null) {
 			return;
 		}
-		Vec3 at = new Vec3(player.getX() / SCALE, ENTRY_Y, player.getZ() / SCALE);
+		Vec3 at = homeExit(player.getX(), player.getZ());
 		if (now % 20 == 0) {
 			keep(space, at);
 		}
@@ -306,21 +333,21 @@ public final class SpaceFlight {
 			// where they left from, so a pod's way home brings them down there
 			player.setAttached(ZFighterSpace.HOME, new ZFighterSpace.Home(Level.OVERWORLD.identifier().toString(), player.blockPosition()));
 		}
-		Vec3 motion = player.getRootVehicle().getDeltaMovement();
-		move(player, space, at, new Vec3(motion.x, Math.max(motion.y, 0.4), motion.z), HOME, SPACE, now);
+		double speed = Math.max(EXIT_SPEED, player.getRootVehicle().getDeltaMovement().length());
+		move(player, space, at, homeFacing(player.getX(), player.getZ()).scale(speed), HOME, SPACE, now);
 		space.playSound(null, at.x, at.y, at.z, SoundEvents.ELYTRA_FLYING, SoundSource.PLAYERS, 0.6F, 0.6F);
 	}
 
 	// ---------------------------------------------------------------- off a far world
 
-	/** Up past a far world's top: out in deep space beside it, moving away from it toward home. */
+	/** Up past a far world's top: out in deep space beside it, on its side facing home and moving off toward it. */
 	private static void fromFarWorld(ServerPlayer player, int world, int now) {
 		ServerLevel space = player.level().getServer().getLevel(DEEP_SPACE);
 		if (space == null) {
 			return;
 		}
 		Vec3 centre = planet(world);
-		Vec3 out = new Vec3(-centre.x, 0.0, -centre.z);
+		Vec3 out = HOME_CENTRE.subtract(centre);
 		out = out.lengthSqr() < 1.0E-4 ? new Vec3(1.0, 0.0, 0.0) : out.normalize();
 		Vec3 at = centre.add(out.scale(radius(world) + EXIT_OFF));
 		keep(space, at);
@@ -330,7 +357,7 @@ public final class SpaceFlight {
 
 	// ---------------------------------------------------------------- in deep space
 
-	/** A tick out in deep space: breath, the worlds ahead made ready and entered, home's air below. */
+	/** A tick out in deep space: breath, the edges, the worlds ahead (home among them) made ready and entered. */
 	private static void inSpace(ServerPlayer player, ServerLevel space, int now, boolean ready) {
 		UUID id = player.getUUID();
 		if (now % 20 == 0) {
@@ -342,14 +369,16 @@ public final class SpaceFlight {
 		}
 		Vec3 at = player.position();
 		MinecraftServer server = space.getServer();
-		if (at.y < FLOOR_Y + READY_OVER) {
+		edges(player, space);
+		double home = at.distanceTo(HOME_CENTRE);
+		if (home < HOME_RADIUS + READY_OFF) {
 			Vec3 below = homeArrival(server, at);
 			if (now % 20 == 0) {
 				keep(server.overworld(), below);
 			}
-			if (at.y < FLOOR_Y) {
+			if (home < HOME_RADIUS) {
 				Vec3 motion = player.getRootVehicle().getDeltaMovement();
-				move(player, server.overworld(), below, new Vec3(motion.x * 0.5, Math.min(motion.y, -0.6), motion.z * 0.5), SPACE, HOME, now);
+				move(player, server.overworld(), below, new Vec3(motion.x * 0.2, -0.6, motion.z * 0.2), SPACE, HOME, now);
 				arrived(player, ZFighterSpace.HOME_INDEX, now);
 				return;
 			}
@@ -391,9 +420,22 @@ public final class SpaceFlight {
 		}
 	}
 
-	/** Where you come down over home from deep space at {@code at}: the same place, home's size, at the top of its air. */
+	/** Where you come down over home from deep space at {@code at}: the place of home under that part of its face, at the top of its air. */
 	private static Vec3 homeArrival(MinecraftServer server, Vec3 at) {
-		return new Vec3(at.x * SCALE, gateY(server) - HOME_BELOW_GATE, at.z * SCALE);
+		Vec3 spot = homeSpot(at);
+		return new Vec3(spot.x, gateY(server) - HOME_BELOW_GATE, spot.z);
+	}
+
+	/** Near deep space's floor or roof: turned gently back (it has no end you can fall off). */
+	private static void edges(ServerPlayer player, ServerLevel space) {
+		Entity body = player.getRootVehicle();
+		double push = body.getY() < space.getMinY() + EDGE ? EDGE_PUSH : body.getY() > space.getMaxY() - EDGE ? -EDGE_PUSH : 0.0;
+		if (push != 0.0) {
+			Vec3 motion = body.getDeltaMovement();
+			body.setDeltaMovement(motion.x, push, motion.z);
+			body.syncVelocity = true;
+			player.syncVelocity = true;
+		}
 	}
 
 	/** Where you come down over far world {@code world}'s landing {@code ground}: high over open ground, low over a deck or a cave floor. */
