@@ -6,6 +6,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Consumer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -106,6 +107,9 @@ public final class PrivateWords {
 	static final int COMPANION_WAIT = 20 * 40;
 	/** A spot near a guard is worth this many people about it; one past the last house (a lure's) is worth this many fewer. */
 	static final int GUARD_WEIGHT = 5, OUTSIDE_BONUS = 6;
+	/** The chance a parent sends their child to fetch you, how near the child must be to them, and how near you come before the child's done (blocks). */
+	static final float MESSENGER_CHANCE = 0.5F;
+	static final double MESSENGER_RANGE = 24.0, FETCHED_NEAR = 6.0;
 	/** How long the gift's unwrapping shot lasts (ticks). */
 	public static final int UNWRAP_TICKS = 34;
 	/** Held by the arm: your walking and jumping taken (as a talk's hold). */
@@ -139,7 +143,9 @@ public final class PrivateWords {
 		/** One who saw what the player did in a tale ({@link Witnesses}). */
 		WITNESS,
 		/** The asker of a tale that ended well, to take them home to supper ({@link Suppers}). */
-		SUPPER
+		SUPPER,
+		/** Something personal a passer-by came over about, said away from the others ({@link Approaches}); it goes on in {@code then}. */
+		ERRAND
 	}
 
 	enum Stage {
@@ -156,6 +162,11 @@ public final class PrivateWords {
 		long lostSince = -1L, nextNudge;
 		@Nullable BlockPos spot;
 		Witnesses.@Nullable Seen seen;
+		/** (An {@link Why#ERRAND}) what they say once you're both there. */
+		@Nullable Consumer<ServerPlayer> then;
+		/** Their child, sent to fetch you first ("my mother wants you"), and whether they've found you yet. */
+		@Nullable Villager messenger;
+		boolean fetched;
 
 		Word(UUID player, Mob mob, Why why, long now) {
 			this.player = player;
@@ -194,6 +205,20 @@ public final class PrivateWords {
 		});
 	}
 
+	/**
+	 * {@code mob} wants a word with {@code player} now ({@code then}: what's said once you're both there, for an
+	 * {@link Why#ERRAND}): they ask, and lead you off. False if either is taken already.
+	 */
+	static boolean begin(ServerPlayer player, Mob mob, Why why, @Nullable Consumer<ServerPlayer> then) {
+		if (busy(player.getUUID()) || taken(mob) || !(player.level() instanceof ServerLevel level)) {
+			return false;
+		}
+		Word w = new Word(player.getUUID(), mob, why, level.getGameTime());
+		w.then = then;
+		ACTIVE.put(player.getUUID(), w);
+		return true;
+	}
+
 	/** Someone has {@code player} aside for a word, or is on their way to. */
 	static boolean busy(UUID player) {
 		return ACTIVE.containsKey(player);
@@ -202,7 +227,7 @@ public final class PrivateWords {
 	/** {@code mob} is on its way to someone for a word, leading them, or has them aside. */
 	static boolean taken(Mob mob) {
 		for (Word w : ACTIVE.values()) {
-			if (w.mob == mob) {
+			if (w.mob == mob || w.messenger == mob) {
 				return true;
 			}
 		}
@@ -287,7 +312,9 @@ public final class PrivateWords {
 			} else {
 				Quest offer = Quests.taleOffered(v);
 				Faction f = offer == null ? null : Quests.settlement(level, v);
-				if (offer != null && f != null && Reputation.get(player, f.id()) > Reputation.HOSTILE && Tales.tellsTo(player, offer)) {
+				// (and only once you've seen them fret over it a while: TaleWorries)
+				if (offer != null && f != null && Reputation.get(player, f.id()) > Reputation.HOSTILE && Tales.tellsTo(player, offer)
+					&& TaleWorries.shown(v, player)) {
 					has = Why.TALE;
 				}
 			}
@@ -302,8 +329,67 @@ public final class PrivateWords {
 		if (best != null) {
 			Word w = new Word(player.getUUID(), best, why, now);
 			w.seen = bestSeen;
+			if (best.distanceTo(player) > EYE_RANGE && random.nextFloat() < MESSENGER_CHANCE) {
+				w.messenger = child(level, best);
+			}
 			ACTIVE.put(player.getUUID(), w);
 		}
+	}
+
+	/** A child of {@code parent}'s about them, up and free, to send for you; or null. */
+	private static @Nullable Villager child(ServerLevel level, Mob parent) {
+		java.util.UUID id = parent.getUUID();
+		for (Villager v : level.getEntitiesOfClass(Villager.class, parent.getBoundingBox().inflate(MESSENGER_RANGE))) {
+			if (v.isBaby() && v.isAlive() && !v.isSleeping() && !taken(v) && McaCompat.parents(v).contains(id)) {
+				return v;
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * Their child runs to fetch you ("my mother wants you") and leads you back, while they wait where they are. True while
+	 * that's still going on.
+	 */
+	private static boolean fetching(ServerLevel level, Word w, Mob mob, ServerPlayer player, long now) {
+		Villager kid = w.messenger;
+		if (kid == null) {
+			return false;
+		}
+		if (!kid.isAlive() || kid.isRemoved() || kid.level() != level) {
+			w.messenger = null;
+			return false;
+		}
+		double toYou = kid.distanceTo(player);
+		if (!w.fetched) {
+			mob.getNavigation().stop();
+			if (toYou <= ARRIVE_RANGE + 0.5) {
+				w.fetched = true;
+				Approaches.hold(kid, player);
+				Component parent = Component.translatable("privateword.jaymoskingdoms.fetch." + (McaCompat.female(mob) ? "mother" : "father"));
+				Speech.tell(level, kid, player, Component.translatable("privateword.jaymoskingdoms.fetch." + level.getRandom().nextInt(3), parent, mob.getName()), Speech.WHITE);
+			} else if (now % 10 == 0) {
+				walkTo(kid, player.blockPosition(), HURRY_SPEED, player);
+			}
+			return true;
+		}
+		if (mob.distanceTo(player) <= FETCHED_NEAR) {
+			// (you're with them: the child's part is done)
+			kid.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+			w.messenger = null;
+			return false;
+		}
+		mob.getNavigation().stop();
+		mob.getLookControl().setLookAt(player, 30.0F, 30.0F);
+		if (now % 10 == 0) {
+			// (the child leads you back, looking round to see you're coming)
+			if (toYou > WAIT_RANGE) {
+				Approaches.hold(kid, player);
+			} else {
+				walkTo(kid, mob.blockPosition(), WALK_SPEED + 0.2F, null);
+			}
+		}
+		return true;
 	}
 
 	/** By day, in a settlement, with a price on {@code player}: maybe a stranger comes running to draw them off. */
@@ -337,6 +423,9 @@ public final class PrivateWords {
 			case SEEK -> {
 				if (now > w.until || d > SEEK_RANGE * 1.5 || mob.isSleeping() || Approaches.fighting(player)) {
 					return false;
+				}
+				if (fetching(level, w, mob, player, now)) {
+					return true;
 				}
 				if (!w.eyed && w.why != Why.LURE && d <= EYE_RANGE && mob.hasLineOfSight(player)) {
 					// (they look up and see you: the moment you can't miss)
@@ -570,6 +659,10 @@ public final class PrivateWords {
 			Witnesses.speak(level, player, mob, w.seen);
 			return;
 		}
+		if (w.then != null) {
+			w.then.accept(player);
+			return;
+		}
 		// (a tale's giver tells it; one whose tale woke has the next of it: as if the player had asked them)
 		Quests.open(player, mob);
 	}
@@ -587,6 +680,9 @@ public final class PrivateWords {
 	private static void end(Word w) {
 		if (w.mob instanceof Villager v && v.isAlive() && !FLEEING.containsKey(w.mob)) {
 			v.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+		}
+		if (w.messenger != null && w.messenger.isAlive()) {
+			w.messenger.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
 		}
 		ServerPlayer player = w.mob.level().getServer() == null ? null : w.mob.level().getServer().getPlayerList().getPlayer(w.player);
 		if (player != null) {

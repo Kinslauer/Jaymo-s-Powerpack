@@ -423,10 +423,12 @@ def check_tale(path):
             c.err("tale", f"missing '{key}'")
     if c.errors:
         return c.errors
-    unknown = set(tale) - {"title", "arc", "start", "roll", "cast", "places", "first", "steps", "endings", "signs", "overheard"}
+    unknown = set(tale) - {"title", "arc", "start", "roll", "cast", "places", "first", "steps", "endings", "signs", "overheard", "worry"}
     if unknown:
         c.err("tale", f"unknown fields {sorted(unknown)}")
     check_signs(c, tale)
+    if tale.get("worry", "count") not in ("count", "bed", "road", "pace"):
+        c.err("worry", "worry is one of count, bed, road, pace")
     if "overheard" in tale:
         lines = tale["overheard"] if isinstance(tale["overheard"], list) else [tale["overheard"]]
         for i, line in enumerate(lines[:2]):

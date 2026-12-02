@@ -1,5 +1,6 @@
 {
   "title": "The Bride Road",
+  "worry": "bed",
   "start": { "by": "giver", "weight": 1 },
   "roll": { "hand": ["bride", "suitor", "kin"] },
   "cast": {
