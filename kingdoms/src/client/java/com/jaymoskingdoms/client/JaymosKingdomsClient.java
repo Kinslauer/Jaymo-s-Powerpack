@@ -191,6 +191,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		RubberStomachView.register();
 		HandshakeCinematic.register();
 		PrivateWordsClient.register();
+		GlimpseClient.register();
 		// a villager and a player talking: letterbox bars and a camera on whoever speaks
 		DialogueCinematic.register();
 		SpeechBubbles.register();

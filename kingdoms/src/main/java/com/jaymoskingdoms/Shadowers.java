@@ -193,6 +193,8 @@ final class Shadowers {
 				if (to.length() > 0.1 && look.dot(to.normalize()) > SEEN_COS && player.hasLineOfSight(mob)) {
 					s.seen++;
 					s.state = State.SLIP;
+					// (caught slipping off, if you're sharp enough to: Glimpses)
+					Glimpses.roll(player, mob, mob.getEyePosition(), Glimpses.TICKS);
 					s.stateUntil = now + 20 * 4;
 					Vec3 side = new Vec3(-to.z, 0.0, to.x).normalize().scale(level.getRandom().nextBoolean() ? 8.0 : -8.0);
 					walk(mob, BlockPos.containing(mob.position().add(side).add(to.multiply(1.0, 0.0, 1.0).normalize().scale(4.0))), SLIP_SPEED);

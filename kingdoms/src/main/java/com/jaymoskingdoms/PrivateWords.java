@@ -539,7 +539,11 @@ public final class PrivateWords {
 		w.until = now + GLANCE_TICKS;
 		Approaches.hold(mob, player);
 		if (w.home) {
-			shutDoors(level, mob);
+			BlockPos door = shutDoors(level, mob);
+			if (door != null) {
+				// (the door closing behind you, noticed or not: Glimpses)
+				Glimpses.roll(player, null, Vec3.atCenterOf(door), Glimpses.TICKS);
+			}
 		}
 	}
 
@@ -667,14 +671,17 @@ public final class PrivateWords {
 		return out;
 	}
 
-	private static void shutDoors(ServerLevel level, Mob mob) {
+	private static @Nullable BlockPos shutDoors(ServerLevel level, Mob mob) {
+		BlockPos shut = null;
 		BlockPos c = mob.blockPosition();
 		for (BlockPos p : BlockPos.betweenClosed(c.offset(-DOOR_REACH, -1, -DOOR_REACH), c.offset(DOOR_REACH, 1, DOOR_REACH))) {
 			BlockState s = level.getBlockState(p);
 			if (s.getBlock() instanceof DoorBlock door && s.getValue(DoorBlock.OPEN) && s.getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER) {
 				door.setOpen(mob, level, s, p.immutable(), false);
+				shut = p.immutable();
 			}
 		}
+		return shut;
 	}
 
 	// ---- bits --------------------------------------------------------------------------------------------------------------
