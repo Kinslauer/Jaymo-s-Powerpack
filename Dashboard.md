@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-01 13:48). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-02 05:31). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -6,18 +6,19 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 ## Waiting on you
 
 **Questions for you:**
-- [[Inbox/black-panther-k5|black-panther-k5]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
-- [[Inbox/black-panther-k6|black-panther-k6]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
-- [[Inbox/black-panther-k7|black-panther-k7]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
-- [[Inbox/black-panther-p6|black-panther-p6]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
-- [[Inbox/black-panther-p7|black-panther-p7]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
-- [[Inbox/black-panther-p8|black-panther-p8]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
-- [[Inbox/black-panther-p9|black-panther-p9]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
-- [[Inbox/black-panther-r5|black-panther-r5]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
-- [[Inbox/black-panther-r6|black-panther-r6]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
-- [[Inbox/black-panther-r7|black-panther-r7]] · 2026-11-29 Reassigned from `any` to Claude (Andy, vault cleanup: the bots are stopped).
-- [[Inbox/evenfall-4-halcyon|evenfall-4-halcyon]] · see the note
 - [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · 2026-11-25 11:01 PM: Approved cleanup: excluded from automatic bot pickup, reserved for cloud Claude. Existing Lore-rewritten.md and backup do not establish co…
+- [[Inbox/mythos-c1|mythos-c1]] · 2026-12-02 ON HOLD until mythos-p2 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- [[Inbox/mythos-c2|mythos-c2]] · 2026-12-02 ON HOLD until mythos-p4 and mythos-c1 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- [[Inbox/mythos-k2|mythos-k2]] · 2026-12-02 ON HOLD until mythos-k1 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- [[Inbox/mythos-k3|mythos-k3]] · 2026-12-02 ON HOLD until mythos-k2 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- [[Inbox/mythos-k4|mythos-k4]] · 2026-12-02 ON HOLD until mythos-k3 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- [[Inbox/mythos-k5|mythos-k5]] · 2026-12-02 01:10 Andy picked Both (2026-12-02 01:09Z): our eanncrod minotaur stays in the big labyrinths; Mythos' bare-chested minotaur with the double-headed …
+- [[Inbox/mythos-k6|mythos-k6]] · 2026-12-02 ON HOLD until mythos-k7 (marble) merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- [[Inbox/mythos-k8|mythos-k8]] · 2026-12-02 ON HOLD until mythos-k5 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- [[Inbox/mythos-k9|mythos-k9]] · 2026-12-02 ON HOLD until mythos-k8 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- [[Inbox/mythos-p1|mythos-p1]] · 2026-12-02 ON HOLD until mythos-k1 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- [[Inbox/mythos-p3|mythos-p3]] · 2026-12-02 ON HOLD until mythos-p1 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- [[Inbox/mythos-p4|mythos-p4]] · 2026-12-02 ON HOLD until mythos-p3 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 - [[Inbox/narrator-missing-lines|narrator-missing-lines]] · 2026-11-29 Reassigned from `hermes` to Claude (Andy, vault cleanup: the bots are stopped).
 
 ## Stuck
@@ -26,77 +27,77 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-5 waiting for a bot, 1 being built, 0 in review: see [[Kanban]].
+6 waiting for a bot, 1 being built, 0 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
-- [ ] #2501 Z Fighter techniques take the special cancel after a parry (Powers, 2026-12-01)
-- [ ] #2500 Black Panther p6 - the red rival and the hive boss (Powers, 2026-12-01)
-- [ ] #2499 Hunter's Road 8 (gear): the hunter's armour sets (Powers, Kingdoms, 2026-12-01)
-- [ ] #2498 The stamina tip says "forms loadout" (Powers, Kingdoms, 2026-12-01)
-- [ ] #2497 body menu: roll over (Powers, Kitchen, 2026-12-01)
-- [ ] #2496 Black Panther k4 - the mountain sanctum and the wayfarer's ring (Kingdoms, 2026-12-01)
-- [ ] #2495 Black Panther p5 - the symbiote meteor and its hive (Powers, 2026-12-01)
-- [ ] #2494 Distant Horizons back, client-only (Powers, 2026-12-01)
-- [ ] #2493 downed bodies fall face up or down, a tap of sneak rolls you over (Powers, 2026-12-01)
-- [ ] #2492 Hunter's Road 8 models: art for bolts, crossbow, armour, blades, forge and the cyclebow (Powers, Kingdoms, Kitchen, 2026-12-01)
-- [ ] #2491 Black Panther r4 - the heavy frame (Powers, 2026-12-01)
-- [ ] #2490 Hunter's Road 11: a deep necrotic wake is slower (Powers, Kingdoms, 2026-12-01)
-- [ ] #2489 Black Panther k3 - The orc rage form (Kingdoms, 2026-12-01)
-- [ ] #2488 Body menu opens on things too (corpses from Jaymo's Kitchen) (Powers, Kitchen, 2026-12-01)
-- [ ] #2487 Black Panther p4 - Symbiote hunger and the containment canister (Powers, Kingdoms, 2026-12-01)
-- [ ] #2486 Black Panther r3 - Helm senses and the hex guard (Powers, 2026-12-01)
-- [ ] #2485 Everyone's toolbelt: two slots, bare hands, and into combat mode (Powers, Kingdoms, 2026-12-01)
-- [ ] #2484 Hunter's Road 5 models: trolls, burrow-imps, the frost giant and the frost anchor (Kingdoms, Kitchen, 2026-12-01)
-- [ ] #2483 Black Panther k2 - Warlocks pact with demons (Kingdoms, 2026-12-01)
-- [ ] #2482 A dead villager's made arm, scouter or wooden limb can be taken off its body (Kingdoms, Kitchen, 2026-12-01)
-- [ ] #2481 Mordhau-style push and pull in combat (Powers, Kingdoms, 2026-12-01)
-- [ ] #2480 NPCs jump, catch and climb walls like a player (Powers, Kingdoms, 2026-12-01)
-- [ ] #2479 Hunter's Road 8 models: art for bolts, crossbow, armour, blades, forge and the cyclebow (Powers, Kingdoms, 2026-12-01)
-- [ ] #2478 Diggers lay the body down while they dig (Kingdoms, Kitchen, 2026-12-01)
-- [ ] #2477 Claw marks on trees - bears and big cats rake gashes into trunks (Kingdoms, 2026-12-01)
-- [ ] #2476 Washing a rag: the bar never empties for nothing (Powers, Kingdoms, 2026-12-01)
-- [ ] #2474 drag bodies by the nearest part (Kitchen, 2026-12-01)
-- [ ] #2473 Black Panther p3 - the danger sense, the shock tripwire, wild crater spiders (Powers, 2026-12-01)
-- [ ] #2472 NPCs' put-away weapons hang on their bodies instead of vanishing (Kingdoms, 2026-12-01)
-- [ ] #2471 The dead are buried, not burned (and never lit in the rain) (Kingdoms, 2026-12-01)
-- [ ] #2470 Black Panther r2 - the Woven frame and the falling suit-up (Powers, 2026-12-01)
-- [ ] #2467 Black Panther p2 - the demon lord's throne (Powers, 2026-12-01)
-- [ ] #2466 Hunter's Road 9 - monster contracts, cursed people, the hunter's welcome, and places (Kingdoms, 2026-12-01)
-- [ ] #2465 Hunter's Road 5 models: trolls, burrow-imps, the frost giant and the frost anchor (Kingdoms, 2026-12-01)
-- [ ] #2464 Black Panther r1 - Rig Forge tiers and the Rig stand (Powers, 2026-12-01)
-- [ ] #2463 Blood soaks less of a body, so the gore reads (Powers, Kitchen, 2026-12-01)
-- [ ] #2462 Black Panther p1 - star metals and the great crater (Powers, 2026-12-01)
-- [ ] #2461 Hunter's Road 10: the Hunter's signs (Kingdoms, 2026-12-01)
-- [ ] #2460 Black Panther k1 - binding bands and the hanging mantle for Mages (Kingdoms, 2026-12-01)
-- [ ] #2459 Classes you've seen are kept for the whole life (Kingdoms, 2026-12-01)
-- [ ] #2458 The Elder's offer happens in his talk, not in chat (Kingdoms, 2026-12-01)
-- [ ] #2457 right click works again with a weapon, tool or shield in hand (Powers, 2026-12-01)
-- [ ] #2456 Reel n Creel's fish: 44 new kinds, and its models for the ones we had (Powers, Kingdoms, Kitchen, 2026-12-01)
-- [ ] #2455 a crafting wheel you can switch on, and throws that grow with Strength (Powers, Kingdoms, 2026-12-01)
-- [ ] #2454 Tavern life: classes and levels, hunts for the chef, the spit; barbarians' beast and hook every night (Kingdoms, 2026-12-01)
-- [ ] #2453 Adventurers of every heritage at the taverns (Kingdoms, 2026-12-01)
-- [ ] #2452 NPCs act on what they say: run for help, work, bury the dead, hold umbrellas; diggers only want a body (Kingdoms, 2026-12-01)
-- [ ] #2451 The loot gesture on the downed, and its hint on bodies (Powers, Kitchen, 2026-12-01)
-- [ ] #2450 Darkvision's grey screen can be switched off (Kingdoms, 2026-12-01)
-- [ ] #2449 right-click pickup can be switched off; shorter info on ground items (Powers, 2026-12-01)
-- [ ] #2448 guards go out together, climb out of pits, and the sworn wear their realm's armour (Kingdoms, 2026-12-01)
-- [ ] #2447 Live fish in your arms, a bonfire of logs and rocks, and no crash lifting a firepit (Powers, Kitchen, 2026-12-01)
-- [ ] #2446 one Skill Bar page; the Battle Stance controls are gone (Kingdoms, 2026-12-01)
-- [ ] #2445 The server no longer waits for land still being made (fishing ripples, gas vents, campfires) (Powers, Kingdoms, 2026-12-01)
-- [ ] #2444 Darktide's blade is a tap of X; no hand swap in combat mode (Powers, 2026-12-01)
-- [ ] #2443 Darktide: the blade blocks, Drown is earned, corpses rise; downed GeckoLib mobs lie down (Powers, Kitchen, 2026-12-01)
-- [ ] #2397 Aether spawns evened out (Powers, 2026-12-01)
-- [ ] #2280 Hand of God: Celestial Hold and Celestial Turn (Powers, 2026-12-01)
-- [ ] #2245 hollow captains: per-player ladders, 12 per player, own ladders (Kingdoms, 2026-12-01)
-- [ ] #2442 A held heavy waits in its own wind-up, goes along through a dash, and finishes as the attack it began (Powers, 2026-11-30)
-- …and 849 older ones.
+- [ ] #2584 RPG classes 8: the Sorcerer's fire, ice, lightning, restoration, death, blood and wild arts, their spirits, and the element robes (Kingdoms, 2026-12-02)
+- [ ] #2583 RPG classes 7: the Sorcerer's water, earth and air arts, element staves and wands, and the Avatar (Kingdoms, 2026-12-02)
+- [ ] #2582 Ranger ways of the bow - bounty hunter, frost tracker, war bowman (RPG classes 5) (Kingdoms, 2026-12-02)
+- [ ] #2581 RPG classes 6: the grave knight (Kingdoms, 2026-12-02)
+- [ ] #2580 spears at polearm length, couched in first person (Powers, 2026-12-02)
+- [ ] #2579 Blast smoke: fireball, rising cloud, ground dust and thrown soil (Incoming port) (Kingdoms, 2026-12-02)
+- [ ] #2578 The Lost Ender Empire and the great foes above and beyond (ported from Celestial Ascent) (Kingdoms, 2026-12-02)
+- [ ] #2577 Blasts throw real blocks that land where they come down (Incoming port) (Kingdoms, 2026-12-02)
+- [ ] #2576 Staggers, broken foes running to heal or to die alone, and thrown weapons that stick (Powers, Kingdoms, 2026-12-02)
+- [ ] #2575 The rest of the storm: robes, staves, jewels, relics and the storm column's upgrades (ported from Stormcaller) (Kingdoms, 2026-12-02)
+- [ ] #2574 RPG classes 4: the Monk's Way of Force, fighting knuckles and the light fighter's garb (Kingdoms, 2026-12-02)
+- [ ] #2573 RPG classes, patch 2 - other mods' stones in gem sockets (Powers, Kingdoms, 2026-12-02)
+- [ ] #2572 future survivors - holdouts, trust, Butterfingers on their side (Powers, Kingdoms, 2026-12-02)
+- [ ] #2570 Boss stages and the Storm Titan (ported from Celestial Ascent) (Kingdoms, 2026-12-02)
+- [ ] #2569 The Brute's class damage counts axes too (Kingdoms, 2026-12-02)
+- [ ] #2568 Villagers' purses at the hip (Powers, Kingdoms, 2026-12-02)
+- [ ] #2567 Fire fills rooms with smoke, burning bodies burn (Powers, Kingdoms, 2026-12-02)
+- [ ] #2566 the storm's spells, the shock and lightning wands (ported from Stormcaller) (Kingdoms, 2026-12-02)
+- [ ] #2564 RPG classes, patch 1 - a tip card for a Hunter's signs (Powers, Kingdoms, 2026-12-02)
+- [ ] #2563 future cars put back together (Powers, 2026-12-02)
+- [ ] #2562 RPG classes 3 - the Brute as berserker: twin axes, blood skills, raiding axes, Northman furs (Kingdoms, 2026-12-02)
+- [ ] #2561 Hoarfrost picks 2: grades of snowfall, haze and clouds of snow (Kingdoms, 2026-12-02)
+- [ ] #2560 Wind's air hop (Powers, 2026-12-02)
+- [ ] #2559 Beards, braids and the looks of each land (Kingdoms, 2026-12-02)
+- [ ] #2558 Hearthstead: Biome Villages added (Powers, Kingdoms, 2026-12-02)
+- [ ] #2557 dodge tells Spell Engine of a roll and an evasion (Powers, Kingdoms, 2026-12-02)
+- [ ] #2556 Rustling Leaves in the pack (Powers, Kingdoms, 2026-12-02)
+- [ ] #2555 Hair grows, and tailors cut it (Kingdoms, 2026-12-02)
+- [ ] #2554 Living Horizons (waves, haze, wildlife) and Tempestra lightning (Powers, 2026-12-02)
+- [ ] #2552 Roads out of towns generate again in One Dimension worlds (Kingdoms, 2026-12-02)
+- [ ] #2550 Mid-air catch and slam, cut bursts, blunt x-rays, a guard that follows your eyes (Powers, Kitchen, 2026-12-02)
+- [ ] #2535 Villagers' blood moves (Powers, Kingdoms, 2026-12-02)
+- [ ] #2551 Anyone's grapple takes players (Powers, 2026-12-01)
+- [ ] #2549 Structures mod: every structure placed for a reason (Kingdoms, 2026-12-01)
+- [ ] #2548 Combat mode off by default; the social lock: a small dot out of combat mode (Powers, Kingdoms, 2026-12-01)
+- [ ] #2547 Lasers take off limbs (frost beams need a second's focus); ki blasts are explosives; execution films find a clear angle (Powers, Kingdoms, 2026-12-01)
+- [ ] #2546 First person: raised arms no longer show as two flat brown blocks (Powers, 2026-12-01)
+- [ ] #2545 Halcyon twice the size with real fins; Slow Falling only inside the Cloud Sea (Powers, Kingdoms, 2026-12-01)
+- [ ] #2544 whales and other sea giants spawn only in deep, open water (Kingdoms, 2026-12-01)
+- [ ] #2543 Distant Horizons draws the Overworld, not the Aether overhead (Powers, 2026-12-01)
+- [ ] #2542 dinosaur ragdolls (Powers, Kitchen, 2026-12-01)
+- [ ] #2541 dinosaurs leave bodies and eat their kills (Powers, Kitchen, 2026-12-01)
+- [ ] #2540 grapple reworked - reaching hands, ragdoll holds, jab, punch, slam, throw (Powers, Kingdoms, Kitchen, 2026-12-01)
+- [ ] #2539 no dash while zoomed (Powers, 2026-12-01)
+- [ ] #2538 endermen drawn whole again (Powers, 2026-12-01)
+- [ ] #2537 emergency priorities - danger first, family first, guards by temper (Kingdoms, 2026-12-01)
+- [ ] #2536 charred logs fall to the ground and crumble to ash (Kingdoms, 2026-12-01)
+- [ ] #2534 Meters: the last bar fills and brightens (Powers, 2026-12-01)
+- [ ] #2533 Forest rangers talk like everyone else (Kingdoms, 2026-12-01)
+- [ ] #2531 Evenfall 3: endless clouds under the Aether (Powers, Kingdoms, 2026-12-01)
+- [ ] #2530 Evenfall 1: place films - the first of each kind of place gets its own entrance (Kingdoms, 2026-12-01)
+- [ ] #2529 fewer forest fires (Powers, 2026-12-01)
+- [ ] #2528 Evenfall 4: Halcyon, the oldest whale, and Malgrin on her back (Powers, Kingdoms, 2026-12-01)
+- [ ] #2526 The ] wheel: heritage ability and emotes (sit, wave) (Powers, Kingdoms, 2026-12-01)
+- [ ] #2525 dinosaurs and the cave band follow the Primordial Caves to the Verdant World (Powers, Kingdoms, 2026-12-01)
+- [ ] #2524 Black Panther r7 - drop-pod strike teams (Powers, 2026-12-01)
+- [ ] #2523 Evenfall 2: the drift - a slow fall in the sky, no potion (Powers, 2026-12-01)
+- [ ] #2522 Black Panther k6 - the smoke bomb (Powers, Kingdoms, 2026-12-01)
+- [ ] #2520 Hollow taking a villager no longer crashes the server (Kingdoms, 2026-12-01)
+- [ ] #2519 cyclebow - a three-bolt repeating crossbow and its cartridge (Powers, 2026-12-01)
+- …and 925 older ones.
 
 ## Health
 
-2 problems in the notes: [[Health]].
+3 problems in the notes: [[Health]].
 
 ## Last week
 
