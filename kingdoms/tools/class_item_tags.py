@@ -66,6 +66,17 @@ def scrolls(spells):
 TOMES = [f"jaymoskingdoms:{e}_tome" for e in ("water", "fire", "earth", "air", "lightning", "ice", "restoration", "death", "blood")]
 
 SPELLS = allowed_spells()
+# the gentle element arts a Druid may also learn (ElementArts.register: ClassCasters.allow)
+SPELLS["druid"] += ["spring_burst", "rain_cloud", "stone_skin", "updraft"]
+
+# the element staves and wands (ElementStaves): Spell Engine's weapons, so there are none without it, and they are optional
+ELEMENT_STAVES = [f"jaymoskingdoms:{t}_{e}_{k}" for e in ("water", "fire", "earth", "air", "lightning", "ice", "restoration", "death", "blood")
+                  for k in ("staff", "wand") for t in ("wooden", "iron", "steel", "netherite")]
+OPTIONAL = set(ELEMENT_STAVES)
+# the water, earth and air arts' scrolls (ElementArts): the Sorcerer's own arts, which a Mage learns
+ART_SCROLLS = [f"jaymoskingdoms:scroll_of_{a}" for a in ("spring_burst", "water_orbs", "water_whip", "bubble_spray", "bubble_ward", "pressure_jet",
+                                                       "rain_cloud", "tidal_wave", "stone_skin", "shatter_stone", "stone_spike", "stone_ring",
+                                                       "earthquake", "earth_golem", "updraft", "air_blades", "twister", "cyclone")]
 
 CLASSES = {
     # light blades, lock picks, the knife school, the scoundrel's wrappings and the Rogues' kit
@@ -124,8 +135,8 @@ CLASSES = {
     "druid": ["jaymoskingdoms:druid_sprig", *scrolls(SPELLS["druid"])],
     # the pact seal and the pact's spells
     "warlock": ["jaymoskingdoms:pact_seal", *scrolls(SPELLS["warlock"])],
-    # the element tomes and the blades a Sorcerer fights with
-    "sorcerer": [*TOMES, "#minecraft:swords", "#jaymoskingdoms:light_blades"],
+    # the element tomes and the blades a Sorcerer fights with, the element staves and wands, and the arts' scrolls
+    "sorcerer": [*TOMES, "#minecraft:swords", "#jaymoskingdoms:light_blades", *ELEMENT_STAVES, *ART_SCROLLS],
     # staffs, tomes, wands, every scroll, the hedge mage's garb and the Wizards' kit
     "mage": ["jaymoskingdoms:wizard_staff", "jaymoskingdoms:bone_staff", "jaymoskingdoms:totem_staff", "jaymoskingdoms:mana_wand", *TOMES,
              *set_of("hedge"), *set_of("hedge_elite"), *set_of("hedge_ashen"), *ALL_SCROLLS,
@@ -134,7 +145,8 @@ CLASSES = {
                                         "staff_ruby_fire", "staff_smaragdant_frost", "staff_netherite_arcane", "staff_netherite_fire",
                                         "staff_netherite_frost", "aether_wizard_staff")],
              *rpg_armour("wizards", "wizard_robe"),
-             *[x for k in ("arcane", "fire", "frost") for x in rpg_armour("wizards", f"{k}_robe") + rpg_armour("wizards", f"netherite_{k}_robe")]],
+             *[x for k in ("arcane", "fire", "frost") for x in rpg_armour("wizards", f"{k}_robe") + rpg_armour("wizards", f"netherite_{k}_robe")],
+             *ELEMENT_STAVES],
     # a boxer's fist gear, the fighting knuckles and the light fighter's garb
     "monk": ["#jaymospowers:boxing_gear", "jaymospowers:hand_wraps", "jaymospowers:leather_cestus", "jaymospowers:iron_cestus",
              "jaymospowers:steel_cestus", "jaymospowers:leather_bracers", "jaymospowers:iron_bracers", "jaymospowers:steel_bracers",
@@ -159,7 +171,7 @@ CLASSES = {
 
 def entry(item):
     # ours are checked below; anything else (vanilla's too, which moves between versions) may be missing
-    return item if item.lstrip("#").startswith("jaymoskingdoms:") else {"id": item, "required": False}
+    return item if item.lstrip("#").startswith("jaymoskingdoms:") and item not in OPTIONAL else {"id": item, "required": False}
 
 
 def main():

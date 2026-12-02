@@ -90,6 +90,11 @@ public final class ElementArts {
 	/** The colours the three elements' effects are drawn in. */
 	static final int WATER = SorceryPicks.WATER_COLOUR, EARTH = SorceryPicks.EARTH_COLOUR, AIR = SorceryPicks.AIR_COLOUR;
 
+	/** The held arts ({@link Concentration}): each ends when its caster leaves, dies, goes to another dimension or is held fast, netted, bound or downed. */
+	static final java.util.Set<String> HELD = java.util.Set.of(BUBBLE_SPRAY, PRESSURE_JET, RAIN_CLOUD, STONE_SKIN, STONE_RING, EARTHQUAKE, EARTH_GOLEM, CYCLONE);
+	/** How often a held art's caster is looked at for whether they are still free to hold it (ticks). */
+	static final int HELD_CHECK = 5;
+
 	/** The scroll of each art. */
 	static final Map<String, Item> SCROLLS = new LinkedHashMap<>();
 	/** Caster → game time the art is ready again, by art (the key's and the bar's own wait; a staff has its own). */
@@ -114,6 +119,20 @@ public final class ElementArts {
 			ClassCasters.allow(PlayerClass.DRUID, id);
 		}
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> READY.clear());
+		// a held art ends with its caster's hold on it: gone, dead, elsewhere, or not free to hold it
+		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> letGo(handler.player));
+		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> letGo(entity));
+		net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register((player, from, to) -> letGo(player));
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
+			if (server.getTickCount() % HELD_CHECK == 0) {
+				for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+					String held = Concentration.holding(player);
+					if (held != null && HELD.contains(held) && helpless(player)) {
+						Concentration.drop(player);
+					}
+				}
+			}
+		});
 		ArtFlights.register();
 		WaterArts.register();
 		EarthArts.register();
@@ -128,6 +147,19 @@ public final class ElementArts {
 		WaterArts.clear();
 		EarthArts.clear();
 		AirArts.clear();
+	}
+
+	/** Whether {@code who} is held fast, netted, bound or downed: no hand or mind free to hold a working. */
+	static boolean helpless(LivingEntity who) {
+		return HeldFast.locked(who) || Nets.netted(who) || Captives.bound(who) || Downed.isDowned(who);
+	}
+
+	/** {@code who}'s held art ends now, if they hold one of ours (it ends as a broken hold does). */
+	static void letGo(LivingEntity who) {
+		String held = Concentration.holding(who);
+		if (held != null && HELD.contains(held)) {
+			Concentration.drop(who);
+		}
 	}
 
 	// ---- which, whose, and where -------------------------------------------------------------------------------------------
@@ -235,7 +267,7 @@ public final class ElementArts {
 				(ready.get(player.getUUID()) - now + 19) / 20));
 			return false;
 		}
-		if (Will.hushed(player) || PowersCompat.snuffed(player)) {
+		if (Will.hushed(player) || PowersCompat.snuffed(player) || helpless(player)) {
 			return false;
 		}
 		String element = element(spell);
