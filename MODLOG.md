@@ -11285,3 +11285,14 @@ the three sagas as they are now (they move to the tale engine in wave 2).
 - **Smithing Anvil**: forges Jaymo's Kingdoms' crested bronze (3/5/4/2 ingots) and heavy bronze (5/8/7/4) from bronze, found by id (`ArmourForging`).
 - **Cheek helms**: the heavy bronze cheek helm (tag `jaymospowers:cheek_helms`) frames the first-person view with dark bronze cheek pieces down both sides and a brow across the top, with the great helm's breathing; `/helmview off` turns it off too (`GreatHelmView`).
 - Built; not played.
+
+## 0.30.28 (2026-12-02): stylish combat 7 - the Arsenal's Footwork stance (#2623)
+
+- **Quick feet** (Footwork, up arrow; `stamina.Dodge#quickFeet`): three dashes or flips back to back, only 2 ticks
+  apart, before the usual wait comes back (the run starts afresh 1.5 s after its first); a flinch or a miss's recovery
+  doesn't hold them back. Feathers are spent as usual.
+- **Rift step** (`power.arsenal.ArsenalFootwork`, Sprint + R in Footwork): through a rift to just over the head of the
+  foe you're locked onto, or the one under the crosshair within 20 blocks, else 8 blocks the way you look. Once until you
+  touch the ground or step off a foe's head (`mortal.AirCombo#onStep`). In Footwork it takes Sprint + R ahead of the
+  Void Arsenal's Blink.
+- Compiled; not played.
