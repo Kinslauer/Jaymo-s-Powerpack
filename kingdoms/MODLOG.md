@@ -19781,3 +19781,9 @@ Factions now belong to a people — Human, Nonhuman, Bandit, Pirate, Greenskin, 
 - New `mixin/moogspaths` (PathsOverworldBandMixin, PathFeatureOverworldBandMixin, PathsSharedPoolMixin; an optional config, skipped without Moog's Paths), `Stacked.overworldBand` and `SharedPools.drawnFrom`. Nothing changes in an ordinary world except the pool draw.
 - Roads only come with land generated after the update: chunks already made keep what they have.
 - Tested on a full-pack server, stacked world, seed 1337, with Moog's Paths' own `paths debug anchors`: before, every town spot within 1500 blocks of spawn came back "no structure generates here"; after, ATi compounds and homes are found and their roads planned, and the structure it names at a village spot matched what the world really built at the two spots checked. A gravel trail was found laid at ground height (Y 77 to 79), not in the clouds. Kingdoms' own King's Roads between realms weren't run (they need a player near a town); their code reads the Overworld band already. Not played.
+
+## 0.15.39 (2026-12-02): The villager statue is gone from world generation (#2553)
+
+- **No more villager statues**: Moog's Voyager Structures' villager statue has "village" in its name, so it was pooled with the towns and could win a village spot meant for a town (it took all seven spots near spawn on one test world). It no longer generates anywhere, in the pool or on its own spacing, and village spots go to towns again.
+- `SharedPools.REMOVED` lists structures taken out of the world; `withoutRemoved` strips them from the world's structure placement before the pools are made. Moog's own files are untouched.
+- Only land generated after the update: statues already built stay.
