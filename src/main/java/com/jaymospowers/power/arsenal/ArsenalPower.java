@@ -59,6 +59,7 @@ import org.jspecify.annotations.Nullable;
  * <li>B - Rift Chains ({@link ArsenalChains}): chains out of rifts hold what you aim at; B again yanks it to you.
  * Corrupted: Sword of Damocles ({@link ArsenalDamocles}).</li>
  * <li>Z - Pocket Stash: your personal 27-slot pocket dimension.</li>
+ * <li>The arrow keys - the four stances ({@link ArsenalLeaning}): right Close, left Far, up Footwork, down Guard.</li>
  * <li>X - Cannon Battery ({@link ArsenalCannons}): hold to grow a fan of rift cannons, let go to fire them all.</li>
  * <li>Double tap Jump - Blade riding ({@link ArsenalRide}): a great blade under your feet carries you; again to step off and send it on.</li>
  * <li>Sneak + V (the Void Arsenal: Sneak + X) - Attendant Blades ({@link ArsenalWing}): weapons that stay out and hang round you, striking with you.</li>
@@ -159,6 +160,7 @@ public final class ArsenalPower implements Power {
 	/** Called once from {@link JaymosPowers#onInitialize()}: register the power and everything it needs. */
 	public static void init() {
 		ArsenalRelics.init();
+		ArsenalLeaning.init();
 		ArsenalReach.init();
 		ArsenalAnywhere.init();
 		Summoned.TYPE = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, JaymosPowers.id("arsenal_summoned"),

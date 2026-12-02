@@ -43,6 +43,8 @@ public final class ArsenalPowerClient implements PowerClient {
 	/** Called once from {@link com.jaymospowers.client.JaymosPowersClient}: renderers, client packets, the PowerClient. */
 	public static void init() {
 		PowerClients.register(ArsenalPower.ID, INSTANCE);
+		// the four stances on the arrow keys (ArsenalLeaning)
+		ArsenalStanceKeys.init();
 		// the thrown axe (ArsenalAxeThrow): whether it's in the throwing grip, and how to change it
 		net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
 			if (com.jaymospowers.power.arsenal.ArsenalAxeThrow.throwable(stack)) {
