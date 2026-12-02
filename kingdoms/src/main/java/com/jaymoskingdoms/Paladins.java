@@ -71,7 +71,10 @@ public final class Paladins {
 
 	/** A new Paladin takes the oath they picked (and the symbol's making is a priest's to teach). */
 	static void begin(ServerPlayer player, String oath) {
-		player.removeAttached(BROKEN);
+		// rpg-classes-6: a fallen Paladin on the grave road who swears another oath (a change of oath) stays fallen
+		if (!GraveKnight.fallen(player)) {
+			player.removeAttached(BROKEN);
+		}
 		// (the written oath) the book it's kept in
 		VowBook.give(player);
 		player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.paladin.sworn", Component.translatable("option.jaymoskingdoms.oath." + oath)));
@@ -80,6 +83,8 @@ public final class Paladins {
 	/** The class no longer. */
 	static void unmake(ServerPlayer player) {
 		player.removeAttached(BROKEN);
+		// rpg-classes-6: and the grave road the altar gave (kept through a respec, it would outlast the broken oath)
+		GraveKnight.unmake(player);
 		READY.remove(player.getUUID());
 		VowBook.unmake(player);
 	}

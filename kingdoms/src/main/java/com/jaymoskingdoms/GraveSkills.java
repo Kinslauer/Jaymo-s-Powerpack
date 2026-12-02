@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -184,8 +185,30 @@ public final class GraveSkills {
 	private record Felled(EntityType<?> type, Vec3 at, ResourceKey<Level> world, long when) {
 	}
 
-	/** A ghoul: the risen, and the day (game day count) at whose dawn it falls. */
-	private record Ghoul(Mob mob, long dawnDay) {
+	/**
+	 * A ghoul: the risen (the copy of it loaded last: a chunk unloaded and loaded again makes a new one), and the day (game day
+	 * count) at whose dawn it falls.
+	 */
+	private static final class Ghoul {
+		Mob mob;
+		final long dawnDay;
+
+		Ghoul(Mob mob, long dawnDay) {
+			this.mob = mob;
+			this.dawnDay = dawnDay;
+		}
+
+		/** Still in the world: loaded and standing, or only put away with its chunk (it comes back when that loads). */
+		boolean standing() {
+			Entity.RemovalReason why = this.mob.getRemovalReason();
+			return why == null ? this.mob.isAlive() : !why.shouldDestroy();
+		}
+
+		/** Loaded now and past its dawn (a night slept through counts). */
+		boolean dawned() {
+			return !this.mob.isRemoved() && this.mob.level() instanceof ServerLevel level
+				&& Math.floorDiv(level.getOverworldClockTime(), DAY) >= this.dawnDay;
+		}
 	}
 
 	private static final Map<UUID, Ward> WARDS = new HashMap<>();
@@ -196,6 +219,8 @@ public final class GraveSkills {
 	private static final Map<UUID, Long> COLDS = new HashMap<>();
 	private static final Map<UUID, Felled> FELLED = new HashMap<>();
 	private static final Map<UUID, Ghoul> GHOULS = new HashMap<>();
+	/** Ghouls past their dawn that were put away with their chunk before it came: each crumbles when it loads. */
+	private static final List<Ghoul> LATE = new ArrayList<>();
 	/** While true, one of the skills' own blows is landing (its blow counts for the passives, though it is {@link CombatArts#strike}'s). */
 	private static boolean ours;
 	/** Whether Spell Engine is here (its classes are only touched then). */
@@ -209,6 +234,21 @@ public final class GraveSkills {
 		ServerLivingEntityEvents.AFTER_DAMAGE.register(GraveSkills::damaged);
 		ServerLivingEntityEvents.AFTER_DEATH.register(GraveSkills::died);
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> forget(handler.player));
+		// a ghoul whose chunk loads again is a new copy of it: the dawn still finds it
+		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+			if (entity instanceof Mob mob && (!GHOULS.isEmpty() || !LATE.isEmpty())) {
+				for (Ghoul g : GHOULS.values()) {
+					if (g.mob != mob && g.mob.getUUID().equals(mob.getUUID())) {
+						g.mob = mob;
+					}
+				}
+				for (Ghoul g : LATE) {
+					if (g.mob != mob && g.mob.getUUID().equals(mob.getUUID())) {
+						g.mob = mob;
+					}
+				}
+			}
+		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			WARDS.clear();
 			BONES.clear();
@@ -219,6 +259,7 @@ public final class GraveSkills {
 			COLDS.clear();
 			FELLED.clear();
 			GHOULS.clear();
+			LATE.clear();
 		});
 		if (FabricLoader.getInstance().isModLoaded("spell_engine")) {
 			engine = true;
@@ -234,7 +275,8 @@ public final class GraveSkills {
 			Skills.modifier(player, Attributes.MAX_ABSORPTION, WARD_ID, 0.0, AttributeModifier.Operation.ADD_VALUE);
 		}
 		BONES.remove(id);
-		COLDS.remove(id);
+		// (Grave Cold ends with them, the held working too, so a stale hold can't end the next one they begin)
+		coldEnd(player, false);
 		FELLED.remove(id);
 	}
 
@@ -671,8 +713,9 @@ public final class GraveSkills {
 			coldEnd(knight, true);
 			return true;
 		}
-		COLDS.put(knight.getUUID(), level.getGameTime() + COLD_MOST);
+		// (held first: whatever was held before ends now, and its end must not find this cold already begun)
 		Concentration.hold(knight, COLD_HELD, COLD_MOST + 20, () -> coldEnd(knight, false));
+		COLDS.put(knight.getUUID(), level.getGameTime() + COLD_MOST);
 		Fx.ring(level, knight.position().add(0.0, 0.1, 0.0), (float) COLD_RANGE, GraveKnight.FROST_BLUE);
 		level.playSound(null, knight.getX(), knight.getY(), knight.getZ(), SoundEvents.POWDER_SNOW_PLACE, SoundSource.PLAYERS, 1.0F, 0.5F);
 		level.playSound(null, knight.getX(), knight.getY(), knight.getZ(), SoundEvents.WITHER_AMBIENT, SoundSource.PLAYERS, 0.4F, 1.4F);
@@ -712,10 +755,16 @@ public final class GraveSkills {
 	// ---- Ghoul's Night ----------------------------------------------------------------------------------------------------------
 
 	private static boolean ghoul(ServerLevel level, ServerPlayer knight) {
+		long day = level.getOverworldClockTime();
 		Ghoul standing = GHOULS.get(knight.getUUID());
-		if (standing != null && standing.mob.isAlive() && !standing.mob.isRemoved()) {
-			GraveKnight.tell(knight, "message.jaymoskingdoms.grave.one_ghoul");
-			return false;
+		if (standing != null && standing.standing()) {
+			// one at a time, even while it is away with an unloaded chunk; one whose dawn came while it was away crumbles when it loads
+			if (Math.floorDiv(day, DAY) < standing.dawnDay) {
+				GraveKnight.tell(knight, "message.jaymoskingdoms.grave.one_ghoul");
+				return false;
+			}
+			GHOULS.remove(knight.getUUID());
+			LATE.add(standing);
 		}
 		long now = level.getGameTime();
 		Entity body = Necromancy.corpseInSight(knight, level, BODY_REACH);
@@ -742,7 +791,6 @@ public final class GraveSkills {
 			return false;
 		}
 		EntityType<? extends Mob> as = Sorcery.risenAs(type, climate);
-		long day = level.getOverworldClockTime();
 		long life = DAY - Math.floorMod(day, DAY);
 		Mob risen = Thralls.raise(level, as != null ? as : Sorcery.zombieOf(climate), at, -1, knight.getUUID(), true, (int) life, null);
 		if (risen == null) {
@@ -765,6 +813,10 @@ public final class GraveSkills {
 	private static void died(LivingEntity dead, DamageSource source) {
 		if (dead instanceof Player || !(source.getEntity() instanceof ServerPlayer knight) || dead == knight || !GraveKnight.has(knight, GraveKnight.GHOUL)
 			|| Thralls.isThrall(dead)) {
+			return;
+		}
+		// never a boss (a ruler, a warlord: whatever shows a boss bar) or one of the cursed (a vampire, a werewolf)
+		if (Legendary.boss(dead) || MonsterKinds.is(dead, MonsterKinds.CURSED) || Lycans.cursed(dead) || Vampires.isVampire(dead)) {
 			return;
 		}
 		FELLED.put(knight.getUUID(), new Felled(dead.getType(), dead.position(), dead.level().dimension(), dead.level().getGameTime()));
@@ -862,22 +914,27 @@ public final class GraveSkills {
 				}
 			}
 		}
-		if (!GHOULS.isEmpty() && server.getTickCount() % 20 == 0) {
-			for (Iterator<Ghoul> it = GHOULS.values().iterator(); it.hasNext();) {
-				Ghoul g = it.next();
-				if (!g.mob.isAlive() || g.mob.isRemoved()) {
-					it.remove();
-				} else if (g.mob.level() instanceof ServerLevel level && Math.floorDiv(level.getOverworldClockTime(), DAY) >= g.dawnDay) {
-					// dawn (a night slept through counts): it falls back to dust
-					Thralls.crumble(level, g.mob);
-					it.remove();
-				}
-			}
+		if ((!GHOULS.isEmpty() || !LATE.isEmpty()) && server.getTickCount() % 20 == 0) {
+			GHOULS.values().removeIf(GraveSkills::ghoulDone);
+			LATE.removeIf(GraveSkills::ghoulDone);
 		}
 		if (!FELLED.isEmpty() && server.getTickCount() % 200 == 0) {
 			long now = server.overworld().getGameTime();
 			FELLED.values().removeIf(f -> now - f.when > GHOUL_RECENT * 2L);
 		}
+	}
+
+	/** Whether {@code g} is done with: gone for good, or at its dawn (and so crumbled now). While its chunk is unloaded it waits. */
+	private static boolean ghoulDone(Ghoul g) {
+		if (!g.standing()) {
+			return true;
+		}
+		if (g.dawned() && g.mob.level() instanceof ServerLevel level) {
+			// dawn: it falls back to dust
+			Thralls.crumble(level, g.mob);
+			return true;
+		}
+		return false;
 	}
 
 	/** Sanguine Blow's absorption can't hold more than is left of it; at its end what is left goes. */

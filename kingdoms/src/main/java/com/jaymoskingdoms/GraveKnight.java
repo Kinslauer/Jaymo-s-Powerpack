@@ -117,6 +117,29 @@ public final class GraveKnight {
 		return null;
 	}
 
+	/** Whether {@code player} was given the Paladin's road at the altar (its rank, whatever classes they hold now). */
+	static boolean fallen(Player player) {
+		return ClassTrees.rank(player, key(PlayerClass.PALADIN, ROAD)) > 0;
+	}
+
+	/**
+	 * The Paladin class is unmade ({@link Paladins#unmake}: a Writ of Rebirth, or the class replaced): the road the altar gave goes
+	 * with the broken oath, so a Paladin made again later starts unfallen. (The Warlock's road was paid for, and goes with its
+	 * points, {@link ClassTrees#unmake}.)
+	 */
+	static void unmake(ServerPlayer player) {
+		ClassTrees.Node road = ClassTrees.node(key(PlayerClass.PALADIN, ROAD));
+		Skills.Progress p = Skills.of(player);
+		if (road == null || !p.ranks().containsKey(road.rankKey()) && !p.ranks().containsKey(road.rankKey() + ClassTrees.KEPT_MARK)) {
+			return;
+		}
+		Map<String, Integer> ranks = new HashMap<>(p.ranks());
+		ranks.remove(road.rankKey());
+		ranks.remove(road.rankKey() + ClassTrees.KEPT_MARK);
+		player.setAttached(Skills.PROGRESS, new Skills.Progress(p.xp(), Map.copyOf(ranks)));
+		Skills.refresh(player);
+	}
+
 	/** Whether {@code player} is a Warlock whose pact opens the road: the Reaper's, with the Pact of the Blade taken (both sides). */
 	static boolean pactOpens(Player player) {
 		return Warlocks.demon(player) == Demon.REAPER && ClassTrees.has(player, PactArts.BLADE) > 0;
@@ -243,9 +266,9 @@ public final class GraveKnight {
 		return 0.0F;
 	}
 
-	/** A fallen Paladin on the road who has the aura: theirs is dread now. */
+	/** A fallen Paladin (oath broken) on the road who has the aura: theirs is dread now. A Paladin whose oath holds keeps a holy aura. */
 	private static boolean dreadful(Player p) {
-		return Classes.is(p, PlayerClass.PALADIN) && sworn(p) && ClassTrees.has(p, OathGifts.AURA) > 0;
+		return !Paladins.keeping(p) && Classes.is(p, PlayerClass.PALADIN) && sworn(p) && ClassTrees.has(p, OathGifts.AURA) > 0;
 	}
 
 	// ---- the road's own harm ---------------------------------------------------------------------------------------------------
@@ -258,7 +281,8 @@ public final class GraveKnight {
 	/**
 	 * Harm of {@code type} from {@code knight} riding beside the blows (a smite, a shard, the cold, a rot): it gets past the hurt
 	 * time and puts it back as it was after, so the knight's next swing is let through or turned away just as it would have been.
-	 * Whether it landed.
+	 * The knight is its cause but not its direct dealer, so the hooks that read a direct hit as the knight's own melee swing (a
+	 * readied smite, the Pact of the Blade, a backstab, a cleave) leave it alone. Whether it landed.
 	 */
 	static boolean sideHarm(ServerLevel level, ServerPlayer knight, LivingEntity victim, float harm, ResourceKey<DamageType> type) {
 		if (harm <= 0.0F || !victim.isAlive() || victim == knight) {
@@ -268,12 +292,14 @@ public final class GraveKnight {
 		float lastHurt = last.jaymoskingdoms$lastHurt();
 		int cooldown = victim.damageCooldownTime;
 		int hurtTime = victim.hurtTime;
+		boolean was = harming;
 		harming = true;
 		try {
 			victim.damageCooldownTime = 0;
-			return victim.hurtServer(level, new DamageSource(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(type), knight), harm);
+			return victim.hurtServer(level, new DamageSource(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(type), null, knight),
+				harm);
 		} finally {
-			harming = false;
+			harming = was;
 			last.jaymoskingdoms$setLastHurt(lastHurt);
 			victim.damageCooldownTime = cooldown;
 			victim.hurtTime = hurtTime;
