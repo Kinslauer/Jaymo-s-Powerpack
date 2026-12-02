@@ -69,7 +69,7 @@ public final class StoryRoads {
 	/** The powers the Hermit's Road is for (their ids' paths). */
 	static final Set<String> ELEMENTAL = Set.of("smoke", "gravity", "cryo");
 	static final Set<Classes.PlayerClass> CAMPAIGNERS = EnumSet.of(Classes.PlayerClass.WARLORD, Classes.PlayerClass.BRUTE,
-		Classes.PlayerClass.RIDER, Classes.PlayerClass.MARKSMAN, Classes.PlayerClass.RANGER, Classes.PlayerClass.PALADIN, Classes.PlayerClass.MONK);
+		Classes.PlayerClass.RIDER, Classes.PlayerClass.MARKSMAN, Classes.PlayerClass.RANGER, Classes.PlayerClass.HUNTER, Classes.PlayerClass.PALADIN, Classes.PlayerClass.MONK);
 
 	public static final List<Road> ROADS = List.of(
 		new Road("arcana", p -> Classes.is(p, Classes.PlayerClass.MAGE) || Classes.is(p, Classes.PlayerClass.SORCERER), List.of(

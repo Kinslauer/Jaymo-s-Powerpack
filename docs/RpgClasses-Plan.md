@@ -18,11 +18,15 @@ HINTS numbers. No discovery chat text. No slash commands.
    - Every Witcher-style row below (W) belongs to the Hunter alone.
    - Beast Master keeps today's favoured-foe pick.
    - **Changed 2026-12-02 (Andy, on the life story screen):** "only hunters get the monster, dead and greenskin, ranger gets
-     all the others. no more paths." The Ranger's favoured-foe pick is gone. The youth "Hunted with the Green Huntsman's folk"
-     makes a Hunter (`Classes.HUNTER`, kept as the Ranger's option); "Lived off the land through hard winters" stays a Ranger.
-     A Hunter (raised one, or on the Hunter's road) favours monsters, the dead and greenskins (`Rangers.hunterQuarry`, which
-     no longer counts spiders, raiders or beasts); a Ranger favours raiders, beasts and spiders (`Rangers.rangerQuarry`). A
-     Hunter raised one can't take the Beast Master's road; the Hunter's road's kit still opens at the crossroads.
+     all the others. no more paths." No favoured-foe picks: a Hunter favours monsters, the dead and greenskins
+     (`Rangers.hunterQuarry`, which no longer counts spiders, raiders or beasts); a Ranger favours raiders, beasts and spiders
+     (`Rangers.rangerQuarry`). The youth "Hunted with the Green Huntsman's folk" makes a Hunter; "Lived off the land through
+     hard winters" stays a Ranger.
+   - **Then (same day):** "change it all to hunter, as they can multiclass and gain access to sigils and bombs, where rangers
+     dont" and "yes based of witchers". The Hunter is its own class (`PlayerClass.HUNTER`, `trees/HunterTree`): everything
+     that stood under the Ranger's Hunter road moved to it, from level 1 (levels moved down 8). Its class perks: swords +25%,
+     a heart more, a little quicker, its favoured foes. Bombs (Powers' hunter's alchemy) only a Hunter throws. The Ranger's
+     level-10 node is the Beast Master alone; Monster Lore (`ClassForks.HUNTER`) is a Hunter tree perk.
 2. **Signs need Mage or Warlock.** The Hunter's five signs (HunterSigns, Hunter's Road 10) and every sign row below can only be
    learned and cast while the player holds Mage or Warlock as their other class (SecondClass), on top of the Ranger's Hunter road.
    Either order counts, first or second. A Hunter without one keeps the blade, cuts, senses, reflexes and adrenaline, but has no

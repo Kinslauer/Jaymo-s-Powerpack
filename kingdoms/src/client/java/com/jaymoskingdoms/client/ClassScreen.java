@@ -45,7 +45,7 @@ final class ClassScreen extends Screen {
 	private static final java.util.Map<PlayerClass, List<String>> FORKS = java.util.Map.of(
 		PlayerClass.THIEF, List.of(ClassForks.ASSASSIN, ClassForks.ACROBAT),
 		PlayerClass.MAGE, List.of(ClassForks.EVOKER, ClassForks.WARDER),
-		PlayerClass.RANGER, List.of(ClassForks.HUNTER, ClassForks.BEASTS));
+		PlayerClass.RANGER, List.of(ClassForks.BOUNTY, ClassForks.FROST, ClassForks.WAR));
 
 	private final boolean forced;
 	/** The class pressed, and (for a class with options) the option pressed under it. */

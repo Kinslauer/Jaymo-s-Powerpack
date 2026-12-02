@@ -74,7 +74,7 @@ public final class HunterWaysClient {
 			return true;
 		}
 		Classes.PlayerClass slot = which == 0 ? Classes.classOf(player) : Classes.second(player);
-		if (slot != Classes.PlayerClass.RANGER || player.isShiftKeyDown() || !Rangers.hunter(player)) {
+		if (slot != Classes.PlayerClass.HUNTER || player.isShiftKeyDown()) {
 			return false;
 		}
 		held[which] = 0;

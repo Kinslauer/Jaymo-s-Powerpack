@@ -101,6 +101,14 @@ public final class KingdomsCompat {
 	}
 
 	/**
+	 * Whether {@code player} may throw a bomb ({@code alchemy.bomb.Bombs}): Kingdoms' Hunters only ({@code Rangers.throwsBombs});
+	 * anyone without Kingdoms.
+	 */
+	public static boolean throwsBombs(Player player) {
+		return !Boolean.FALSE.equals(call("Rangers", "throwsBombs", new Class<?>[] {Player.class}, true, player));
+	}
+
+	/**
 	 * Shift-click on an inventory slot of the bauble screen holding a harness piece: it goes on in its own bare place of
 	 * Kingdoms' harness, as from the survival inventory ({@code HarnessQuickEquip.shiftClick}). True when it went on (or,
 	 * on the client, will); false without Kingdoms.

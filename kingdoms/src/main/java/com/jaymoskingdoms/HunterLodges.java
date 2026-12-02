@@ -54,7 +54,7 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Greyfell</b>, balanced: for {@link #CHARGE_TICKS} after a sign, blows carry a little magic harm ({@link #CHARGE_HARM}).</li>
  * </ul>
  * A hunter joins a lodge by reading its manual, found in hunters' graves and the lost lodges' halls ({@link Manual}): it sets
- * their lodge for the life ({@link #LODGE}), and a hunter keeps only one. Only one who took the Hunter's road may.
+ * their lodge for the life ({@link #LODGE}), and a hunter keeps only one. Only a Hunter may.
  * <p>
  * A lodge's way is its <b>gift</b>, and it works only for one of the lodge wearing that lodge's full master set
  * ({@link LodgeArmour}). Its <b>medallion</b> ({@link #MEDALLIONS}), worn at the neck in the amulet slot as a holy symbol is
@@ -253,7 +253,7 @@ public final class HunterLodges {
 
 	// ---- the items --------------------------------------------------------------------------------------------------------------
 
-	/** A lodge's manual: read (used), it sets the reader's lodge for the life, if they walk the Hunter's road and keep none yet. */
+	/** A lodge's manual: read (used), it sets the reader's lodge for the life, if they are a Hunter and keep none yet. */
 	public static final class Manual extends Item {
 		final Lodge lodge;
 

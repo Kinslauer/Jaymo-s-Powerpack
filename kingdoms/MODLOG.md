@@ -20407,3 +20407,13 @@ Andy's smoke picks, wave 3 (the Physics Mod fire look, remade in our own code; t
 
 - **Fulgurite and Stormweave set bonuses**: their `data/jaymoskingdoms/equipment_set` files wrapped the bonus attributes in a `{"modifiers": [...]}` object, the pre-1.21.5 shape. On 26.3 Spell Engine reads `attributes` with `ItemAttributeModifiers.CODEC`, which is the bare list, so the `minecraft:equipment_set` registry failed to load and the dedicated server stopped at "Failed to load datapacks" (Deck pbdr new world, 2026-12-02). The attribute lists are now bare arrays; the bonuses themselves are unchanged.
 - Checked: the Deck server's registry error report named only these two files. The server start with the fix is checked by the pbdr that follows the merge.
+
+## 0.15.74 (2026-12-02): Hunter and Ranger split, no more favoured-foe picks (#2586)
+
+- **Life story**: "Hunted with the Green Huntsman's folk" now makes you a **Hunter**; "Lived off the land through hard winters" stays a **Ranger**. The backstory's Paths list (The Dead, Raiders, Beasts, Spiders, Greenskins, Monsters) is gone, and neither class picks a foe any more.
+- **Favoured foes are fixed by class**: a Hunter's are monsters, the dead and greenskins; a Ranger's are raiders, beasts and spiders. The quarter more harm, the favoured-foe tracking, Warden's heartbeat, Heartseeker and the class experience all follow it. A Ranger who takes the Hunter's road at the crossroads becomes a Hunter.
+- A Hunter is still a Ranger underneath (same tree, perks and key); the character menu and the life story call them Hunter. A Hunter raised one has the Hunter's road at the crossroads, not the Beast Master's. The Hunter's road kit (cuts, signs, adrenaline, senses, reflexes) still opens there.
+- The Hunter's silver and road bonus count greenskins now, and no longer spiders.
+- Forest rangers teach the Ranger with a plain "Teach me your trade", no foe to pick. The class screen no longer offers a Ranger respec.
+- Rangers.isHunter / rangerQuarry / blocked, Classes.HUNTER / name, LifeStory.HUNTER_YOUTH / hunterRaised; LifeStoryScreen, MenuCompat, ForestRangers, ClassTrees.
+- Built; not played.
