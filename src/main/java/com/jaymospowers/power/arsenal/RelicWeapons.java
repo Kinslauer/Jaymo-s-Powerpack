@@ -65,7 +65,10 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Echo Cleaver</b> (ancient cities): right click lets out a warden's sonic boom along your sight.</li>
  * <li><b>Tidebreaker</b> (shipwrecks, buried treasure, ocean ruins): cuts harder in water or rain; right click hurls you
  * forward in a spinning riptide.</li>
- * <li><b>Sunfang</b> (desert and jungle temples): sets what it cuts alight; right click blasts a cone of scouring sand.</li>
+ * <li><b>Sunfang</b> (desert and jungle temples): sets what it cuts alight; right click blasts a cone of scouring sand;
+ * sneak + right click throws it spinning: it hangs on the first foe it strikes, cutting every few ticks for
+ * {@link #SPIN_GRIND} ticks (longer while you keep Sneak held), then comes back to the hand through a rift
+ * ({@link #spin}; stylish combat, Andy's pick for the spinning throw).</li>
  * <li><b>The Long Vigil</b> (nowhere but in the fortress knight's hand; Kingdoms' {@code nether.FortressKnight}): a
  * greatsword that withers what it cuts; right click plants you in his stance: for a few seconds blows barely hurt you,
  * and your next cut inside it lands far harder.</li>
@@ -74,8 +77,21 @@ import org.jspecify.annotations.Nullable;
  * it cuts, frozen through and slowed; right click brings it down in the giant's slam, a ring of frost that hurts, throws
  * and chills everyone about you.</li>
  * </ul>
+ * <b>Their arts</b> (Andy, 2026-12-02: "all weapon abilities should only be accessible through sword master", the melee
+ * one of the Arsenal's four stances): the right click of every relic, and the Grand Shield's throwback, answer only an
+ * Arsenal in the Close stance ({@link ArsenalLeaning}); their gifts on a hit (life drawn, fire, wither, chill) are
+ * anyone's.
  */
 public final class RelicWeapons {
+	/** Sunfang's spinning throw: how fast it leaves the hand, what it deals, how long it grinds, and its cooldown (ticks). */
+	static final float SPIN_SPEED = 1.5F, SPIN_DAMAGE = 7.0F;
+	static final int SPIN_GRIND = 30, SPIN_COOLDOWN = 60;
+
+	/** Whether the relics show {@code player} their arts: only an Arsenal in the Close stance. */
+	public static boolean arts(Player player) {
+		return ArsenalLeaning.close(player);
+	}
+
 	public enum Kind { SOUL_SABER, GRAND_SHIELD, VOIDREAVER, ECHO_CLEAVER, TIDEBREAKER, SUNFANG, LONG_VIGIL, RIMECLAW }
 
 	/** Soul Saber: share of the damage dealt that heals you; the slash's reach, width, damage, cooldown. */
@@ -205,7 +221,7 @@ public final class RelicWeapons {
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> VIGILS.clear());
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-				if (player.isBlocking() && kind(player.getUseItem()) == Kind.GRAND_SHIELD) {
+				if (player.isBlocking() && kind(player.getUseItem()) == Kind.GRAND_SHIELD && arts(player)) {
 					reflect(player);
 				}
 			}
@@ -328,6 +344,13 @@ public final class RelicWeapons {
 			if (!(level instanceof ServerLevel server) || !(player instanceof ServerPlayer serverPlayer)) {
 				return InteractionResult.SUCCESS;
 			}
+			if (!arts(serverPlayer)) {
+				serverPlayer.sendOverlayMessage(Component.translatable("message.jaymospowers.relic.no_arts").withStyle(net.minecraft.ChatFormatting.GRAY));
+				return InteractionResult.PASS;
+			}
+			if (this.kind == Kind.SUNFANG && player.isShiftKeyDown()) {
+				return spin(server, serverPlayer, hand) ? InteractionResult.SUCCESS : InteractionResult.PASS;
+			}
 			int cooldown = switch (this.kind) {
 				case SOUL_SABER -> slash(server, serverPlayer);
 				case VOIDREAVER -> blink(server, serverPlayer);
@@ -436,6 +459,23 @@ public final class RelicWeapons {
 			level.sendParticles(ParticleTypes.SPLASH, player.getX(), player.getY() + 1.0, player.getZ(), 40, 0.4, 0.6, 0.4, 0.2);
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.TRIDENT_RIPTIDE_3, SoundSource.PLAYERS, 1.0F, 1.0F);
 			return RIPTIDE_COOLDOWN;
+		}
+
+		/** Sunfang thrown spinning: out of the hand, it hangs on the first foe it strikes and comes back through a rift. */
+		private static boolean spin(ServerLevel level, ServerPlayer player, InteractionHand hand) {
+			ItemStack blade = player.getItemInHand(hand);
+			ItemStack thrownStack = blade.copyWithCount(1);
+			player.getCooldowns().addCooldown(blade, SPIN_COOLDOWN);
+			com.jaymospowers.armory.ThrownWeapon thrown = net.minecraft.world.entity.projectile.Projectile.spawnProjectileFromRotation(
+				(l, owner, stack) -> new com.jaymospowers.armory.ThrownWeapon(l, owner, stack), level, thrownStack, player, 0.0F, SPIN_SPEED, 1.0F);
+			thrown.hurled(SPIN_DAMAGE, true);
+			thrown.grind(SPIN_GRIND);
+			thrown.pickup = player.hasInfiniteMaterials() ? net.minecraft.world.entity.projectile.arrow.AbstractArrow.Pickup.CREATIVE_ONLY
+				: net.minecraft.world.entity.projectile.arrow.AbstractArrow.Pickup.ALLOWED;
+			blade.shrink(1);
+			player.swing(hand, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.TRIDENT_THROW.value(), SoundSource.PLAYERS, 1.0F, 0.8F);
+			return true;
 		}
 
 		private static int sand(ServerLevel level, ServerPlayer player) {

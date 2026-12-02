@@ -56,6 +56,14 @@ public class ThrownWeapon extends AbstractArrow implements ItemSupplier {
 	private int ricochets;
 	private double ricochetRange;
 	private final java.util.Set<Integer> struckIds = new java.util.HashSet<>();
+	/**
+	 * A spinning throw ({@link #grind}): how long it grinds on the foe it strikes, how far into that it is (-1: not yet),
+	 * and the foe. Its thrower holding Sneak keeps it there longer, up to {@link #GRIND_MOST}.
+	 */
+	private int grindTicks, grinding = -1, grindFoe = -1;
+	/** A spinning throw cuts every this many ticks, for this share of its blow, and grinds at most this long (ticks). */
+	static final int GRIND_EVERY = 5, GRIND_MOST = 60;
+	static final float GRIND_SHARE = 0.4F;
 
 	public ThrownWeapon(EntityType<? extends ThrownWeapon> type, Level level) {
 		super(type, level);
@@ -100,6 +108,52 @@ public class ThrownWeapon extends AbstractArrow implements ItemSupplier {
 	public void hurled(float damage, boolean comesBack) {
 		this.hurled = damage;
 		this.comesBack = comesBack || returning(this.getItem());
+	}
+
+	/**
+	 * A spinning throw (Sunfang's, {@code RelicWeapons}): the first foe it strikes it hangs on, spinning and cutting, for
+	 * {@code ticks}, then it comes back to the hand through a rift.
+	 */
+	public void grind(int ticks) {
+		this.grindTicks = ticks;
+		this.comesBack = true;
+	}
+
+	/** Grinding on its foe (server): true while it is, so nothing else moves it. */
+	private boolean grindOn() {
+		if (this.grinding < 0 || !(this.level() instanceof ServerLevel level)) {
+			return false;
+		}
+		Entity owner = this.getOwner();
+		boolean held = owner instanceof Player player && player.isShiftKeyDown() && this.grinding < GRIND_MOST;
+		if (!(level.getEntity(this.grindFoe) instanceof LivingEntity foe) || !foe.isAlive() || this.grinding >= this.grindTicks && !held) {
+			this.grinding = -1;
+			this.setNoPhysics(true);
+			// home through a rift: one opens where it hangs, one at the hand
+			if (owner instanceof LivingEntity thrower && thrower.level() == level) {
+				Vec3 from = this.position();
+				Vec3 hand = thrower.getEyePosition().add(0.0, -0.3, 0.0);
+				com.jaymospowers.power.arsenal.ArsenalBlinks.rifts(level, thrower, from, hand, com.jaymospowers.power.arsenal.ArsenalVoid.isVoid(thrower));
+				this.setPos(hand.x, hand.y, hand.z);
+			}
+			return false;
+		}
+		Vec3 at = foe.getBoundingBox().getCenter();
+		this.setPos(at.x, at.y, at.z);
+		this.setDeltaMovement(Vec3.ZERO);
+		this.needsSync = true;
+		if (this.grinding % GRIND_EVERY == 0) {
+			float damage = (this.hurled >= 0.0F ? this.hurled : 4.0F) * GRIND_SHARE;
+			foe.setInvulnerableTime(0);
+			if (foe.hurtServer(level, this.damageSources().thrown(this, owner == null ? this : owner), damage)) {
+				EnchantmentHelper.doPostAttackEffectsWithItemSourceOnBreak(level, foe, this.damageSources().thrown(this, owner == null ? this : owner),
+					this.getWeaponItem(), item -> { });
+			}
+			level.sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT, at.x, at.y, at.z, 4, 0.25, 0.25, 0.25, 0.2);
+			this.playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 0.5F, 1.6F + this.random.nextFloat() * 0.2F);
+		}
+		this.grinding++;
+		return true;
 	}
 
 	/** After each foe it strikes, it glances on to the next one its thrower is fighting, {@code hits} more times, looking {@code range} blocks for them. */
@@ -178,6 +232,9 @@ public class ThrownWeapon extends AbstractArrow implements ItemSupplier {
 		if (!this.level().isClientSide() && this.backToTheRift()) {
 			return;
 		}
+		if (this.grindOn()) {
+			return;
+		}
 		if (this.comesBack && !this.level().isClientSide() && this.flyHome()) {
 			return;
 		}
@@ -217,6 +274,13 @@ public class ThrownWeapon extends AbstractArrow implements ItemSupplier {
 		}
 		this.dealtDamage = true;
 		boolean hurt = entity.hurtOrSimulate(source, damage);
+		if (hurt && this.grindTicks > 0 && this.grinding < 0 && entity instanceof LivingEntity && !this.level().isClientSide()) {
+			// a spinning throw hangs on what it struck
+			this.grinding = 0;
+			this.grindFoe = entity.getId();
+			this.setNoPhysics(true);
+			return;
+		}
 		if (hurt) {
 			if (this.level() instanceof ServerLevel serverLevel) {
 				EnchantmentHelper.doPostAttackEffectsWithItemSourceOnBreak(serverLevel, entity, source, this.getWeaponItem(), item -> this.kill(serverLevel));

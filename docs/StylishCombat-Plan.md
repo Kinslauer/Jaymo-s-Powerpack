@@ -57,7 +57,7 @@ source `stylish-combat/stylish-combat-picklist.html` in the project files) and a
 | Arsenal reel yourself in | Sneak + B with chains on |
 | Arsenal rift step (plain Arsenal) | Sprint + R (the Void keeps Blink there) |
 | Arsenal rift guard | the guard key; perfect = the parry window |
-| Arsenal leanings | Sprint + C cycles |
+| Arsenal stances (Close / Far / Footwork / Guard) | right / left / up / down arrow |
 
 Keys still to be checked against the live layout as each patch is built; any change goes in this table.
 
