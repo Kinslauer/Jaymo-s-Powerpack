@@ -20039,3 +20039,8 @@ Andy's smoke picks, wave 3 (the Physics Mod fire look, remade in our own code; t
   locked to its element. Scorch and chill stacks make a Sorcerer's own fire and ice bite harder.
 - The class tab names what a node needs, and no longer draws a tie further than three rows.
 - Built and checked against Spell Engine's fields; not played.
+
+## 0.15.57 (2026-12-02): The Brute's class damage counts axes too (#2569)
+
+- A Brute's trained-weapon damage bonus (+40%, and its weapon training) now counts every axe of the axe family as well as bludgeons: war axes, hatchets, battleaxes, raiding axes and Tinkers axes. Andy: "yes it should apply to axes". The class page reads "Bludgeons and axes".
+- Built; not played.
