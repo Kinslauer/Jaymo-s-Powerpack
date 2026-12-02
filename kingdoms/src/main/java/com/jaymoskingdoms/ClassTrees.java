@@ -403,6 +403,11 @@ public final class ClassTrees {
 		if (!HunterSigns.learnable(player, node.key())) {
 			return HunterSigns.BLOCKED;
 		}
+		// (Andy, 2026-12-02) a Ranger raised a Hunter has the Hunter's road at the crossroads, not the Beast Master's
+		String hunterRoad = Rangers.blocked(player, node.key());
+		if (hunterRoad != null) {
+			return hunterRoad;
+		}
 		// rpg-classes-6: a Paladin's grave road comes only from the altar; a Warlock's wants the Reaper's pact and the Blade
 		String graveRoad = GraveKnight.blocked(player, node.key());
 		if (graveRoad != null) {
@@ -475,7 +480,7 @@ public final class ClassTrees {
 			Learnables.spent(player, perk);
 		}
 		if (node.key().equals(ClassForks.HUNTER)) {
-			// (Andy's ruling) the Hunter's road fixes the favoured foe to monsters
+			// (Andy's ruling) the Hunter's road makes a Hunter: monsters, the dead and greenskins are the favoured foes
 			Rangers.hunted(player);
 		}
 		Skills.refresh(player);

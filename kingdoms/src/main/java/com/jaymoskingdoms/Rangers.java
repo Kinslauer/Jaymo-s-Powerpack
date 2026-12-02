@@ -29,7 +29,8 @@ import net.minecraft.world.level.biome.Biome;
  * drawn jump, a lean stomach, the soft landing, Second Wind) and, besides:
  *
  * <ul>
- * <li><b>Favoured foe:</b> picked with the class (the dead, raiders, beasts, spiders, greenskins or monsters): {@link #FOE_DAMAGE}
+ * <li><b>Favoured foes:</b> never picked (Andy, 2026-12-02: "no more paths"). A Hunter's are monsters, the dead and greenskins
+ * ({@link #hunterQuarry}); a Ranger's are all the others, raiders, beasts and spiders ({@link #rangerQuarry}). {@link #FOE_DAMAGE}
  * more harm to them, from bow or blade ({@link #dealt}), and {@link #FOE_LAND_DAMAGE} more again on favoured land.</li>
  * <li><b>Favoured land:</b> a kind of country (forest, taiga, jungle, mountain, desert, swamp, plains, snow, underground, water).
  * A Ranger begins with the land they start in; with sneak held, the class key claims the land they stand in instead, once a day.
@@ -39,11 +40,10 @@ import net.minecraft.world.level.biome.Biome;
  * <li><b>Quiet:</b> a Ranger's noise carries less ({@link Awareness#noise}) and mobs notice them from less far ({@link Senses#factor}).</li>
  * </ul>
  * <p>The Hunter (Andy, 2026-12-02: "one of the two ranger classes should specialize only in monsters and fight like the
- * witchers"): taking the Hunter's road at the crossroads ({@link ClassForks#HUNTER}) fixes the favoured foe to monsters for
- * good ({@link #hunted}); neither the class screen nor sneak and the class key changes it back. For a Hunter, monsters are
- * {@link #hunterQuarry}: the kinds of monster ({@link MonsterKinds}), the undead, spiders, the cursed (Hunter's Road 9's
- * cursed people among them), trolls, burrow-imps and lair beasts, and never people, raiders, greenskins or animals. A
- * Beast Master keeps the foe they picked.
+ * witchers"): a Ranger raised a Hunter by their life story ({@link Classes#HUNTER}, the Green Huntsman's youth), or one who
+ * took the Hunter's road at the crossroads ({@link ClassForks#HUNTER}), is a Hunter ({@link #isHunter}). A Hunter raised one
+ * can't take the Beast Master's road ({@link #blocked}); the Hunter's road's own kit still waits for the road itself
+ * ({@link #hunter}).
  */
 public final class Rangers {
 	/** The extra harm to a favoured foe, and again on favoured land (shares). */
@@ -52,11 +52,11 @@ public final class Rangers {
 	static final double QUIET = 0.8, QUIET_LAND = 0.6;
 	/** The wait between trackings and between claims of land (ticks). */
 	static final int TRACK_COOLDOWN = 100, CLAIM_COOLDOWN = 24000;
-	/** The favoured foe a Hunter's road fixes. */
-	static final String HUNTED = "monsters";
+	/** What the saved favour names as the foe: a Hunter's or a Ranger's (the foes themselves are fixed, {@link #favoured}). */
+	static final String HUNTED = Classes.HUNTER, RANGED = "ranger";
 	static final String[] LANDS = {"underground", "water", "snow", "desert", "swamp", "jungle", "taiga", "mountain", "forest", "plains"};
 
-	/** The favoured foe and favoured land. Saved, kept through death. */
+	/** The favoured foe (only a name now, {@link #HUNTED} or {@link #RANGED}) and favoured land. Saved, kept through death. */
 	record Favour(String foe, String land) {
 		static final Codec<Favour> CODEC = com.mojang.serialization.codecs.RecordCodecBuilder.create(i -> i.group(
 			Codec.STRING.optionalFieldOf("foe", "monsters").forGetter(Favour::foe),
@@ -82,12 +82,11 @@ public final class Rangers {
 	private static final int ASK_AFTER = 20 * 10;
 
 	static void register() {
-		// an old Archer or Survivalist, a Ranger now, hasn't said what they hunt or where they are at home: they are asked
+		// an old Archer or Survivalist, a Ranger now, hasn't said where they are at home: they are asked
 		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
 			ServerPlayer player = handler.player;
 			if (Classes.is(player, PlayerClass.RANGER) && player.getAttached(FAVOUR) == null) {
-				String picked = Classes.optionOf(player, PlayerClass.RANGER);
-				player.setAttached(FAVOUR, new Favour(picked.isEmpty() ? "monsters" : picked, land(player.level(), player.blockPosition())));
+				player.setAttached(FAVOUR, new Favour(foe(player), land(player.level(), player.blockPosition())));
 				// (asked once they are in and looking about, not into the loading screen)
 				TO_ASK.add(player.getUUID());
 			}
@@ -95,11 +94,7 @@ public final class Rangers {
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 				if (player.tickCount > ASK_AFTER && player.isAlive() && TO_ASK.remove(player.getUUID())) {
-					if (Classes.optionOf(player, PlayerClass.RANGER).isEmpty()) {
-						askFoe(player);
-					} else {
-						askLand(player, 0);
-					}
+					askLand(player, 0);
 				}
 				if ((player.tickCount + player.getId()) % TRAIL_EVERY != 0 || !player.isAlive() || player.isSpectator()
 					|| !Classes.is(player, PlayerClass.RANGER) || !(player.level() instanceof ServerLevel level)
@@ -109,23 +104,6 @@ public final class Rangers {
 				TrailReading.read(level, player, 1, e -> e instanceof LivingEntity living && favoured(player, living), true);
 			}
 		});
-	}
-
-	/** Asks {@code player} what they hunt (an old Archer or Survivalist who never said), then where they are at home. */
-	private static void askFoe(ServerPlayer player) {
-		if (hunter(player)) {
-			// (a Hunter's road fixed it: monsters)
-			askLand(player, 0);
-			return;
-		}
-		java.util.List<Menus.Choice> choices = new java.util.ArrayList<>();
-		for (String foe : PlayerClass.RANGER.options) {
-			choices.add(Menus.Choice.of(Component.translatable("class.jaymoskingdoms.option." + foe), p -> {
-				p.setAttached(FAVOUR, new Favour(foe, land(p)));
-				askLand(p, 0);
-			}));
-		}
-		Menus.ask(player, player, Component.translatable("message.jaymoskingdoms.ranger.ask_foe"), choices);
 	}
 
 	/** Asks {@code player} which country they know: a page of lands, and a way to the rest. Left unanswered, it is where they stand. */
@@ -149,53 +127,55 @@ public final class Rangers {
 		TRACKED.clear();
 	}
 
-	/** A new Ranger's favoured foe is the one they picked; their favoured land they are asked for. */
+	/** A new Ranger's favoured foes are fixed (a Hunter's or a Ranger's); their favoured land they are asked for. */
 	static void begin(ServerPlayer player) {
-		String foe = hunter(player) ? HUNTED : Classes.optionOf(player, PlayerClass.RANGER);
-		String land = land(player.level(), player.blockPosition());
-		player.setAttached(FAVOUR, new Favour(foe.isEmpty() ? "monsters" : foe, land));
+		player.setAttached(FAVOUR, new Favour(foe(player), land(player.level(), player.blockPosition())));
 		// the land is theirs to name (unanswered, it is where they stand)
-		if (foe.isEmpty()) {
-			askFoe(player);
-		} else {
-			askLand(player, 0);
-		}
+		askLand(player, 0);
 	}
 
-	/** The Ranger's favoured foe ("monsters" if unsaid, and always for a Hunter: their road fixed it). */
+	/** Whose favoured foes {@code player} has: {@link #HUNTED} for a Hunter, {@link #RANGED} for a Ranger. */
 	public static String foe(Player player) {
-		if (hunter(player)) {
-			return HUNTED;
-		}
-		Favour f = player.getAttached(FAVOUR);
-		return f == null ? HUNTED : f.foe();
+		return isHunter(player) ? HUNTED : RANGED;
 	}
 
-	/** Whether {@code player} took the Hunter's road at the Ranger's crossroads (both sides). */
+	/** Whether {@code player} took the Hunter's road at the Ranger's crossroads (both sides): the road's own kit waits for this. */
 	public static boolean hunter(Player player) {
 		return ClassTrees.has(player, ClassForks.HUNTER) > 0;
 	}
 
 	/**
-	 * {@code player} has just taken the Hunter's road: their favoured foe is monsters from now on, and stays so (Andy,
-	 * 2026-12-02: the Hunter "should specialize only in monsters").
+	 * Whether {@code player} is a Hunter (both sides): raised one by their life story ({@link Classes#HUNTER}), or on the
+	 * Hunter's road ({@link #hunter}). A Hunter's favoured foes are monsters, the dead and greenskins.
 	 */
+	public static boolean isHunter(Player player) {
+		return hunter(player) || Classes.HUNTER.equals(Classes.optionOf(player, PlayerClass.RANGER));
+	}
+
+	/** Why {@code player} can't take tree node {@code key} (a translation key), or null: a Hunter raised one has no Beast Master's road. */
+	public static @org.jspecify.annotations.Nullable String blocked(Player player, String key) {
+		return ClassForks.BEASTS.equals(key) && Classes.HUNTER.equals(Classes.optionOf(player, PlayerClass.RANGER)) && !player.isCreative()
+			? "gui.jaymoskingdoms.classtree.blocked.hunter" : null;
+	}
+
+	/** {@code player} has just taken the Hunter's road: their favoured foes are a Hunter's from now on, and stay so. */
 	static void hunted(ServerPlayer player) {
 		player.setAttached(FAVOUR, new Favour(HUNTED, land(player)));
 		player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.hunter.foe_fixed"));
 	}
 
-	/** Whether {@code e} is {@code player}'s favoured foe: a Hunter's monsters ({@link #hunterQuarry}), else the kind they picked. */
+	/** Whether {@code e} is {@code player}'s favoured foe: a Hunter's ({@link #hunterQuarry}), else a Ranger's ({@link #rangerQuarry}). */
 	public static boolean favoured(Player player, LivingEntity e) {
-		return hunter(player) ? hunterQuarry(e) : isFoe(foe(player), e);
+		return isHunter(player) ? hunterQuarry(e) : rangerQuarry(e);
 	}
 
 	/**
-	 * The monsters a Hunter hunts (Andy's ruling, 2026-12-02): every hostile creature ({@link Enemy}) and kind of monster ({@link MonsterKinds}) but people, the
-	 * undead, spiders, the cursed (a vampire or a werewolf in its beast, Hunter's Road 9's cursed people), trolls, burrow-imps
-	 * and lair beasts (the great creatures of the beasts' kind that are no animal, and whatever keeps a great lair). Never
-	 * people, raiders, greenskins or animals: the dead and the cursed are asked first, so a risen orc or a cursed villager
-	 * still counts.
+	 * A Hunter's favoured foes (Andy, 2026-12-02: "only hunters get the monster, dead and greenskin, ranger gets all the
+	 * others"): the dead, greenskins (goblins, orcs, ogres, trolls, the piglin kin), and monsters: every hostile creature
+	 * ({@link Enemy}) and kind of monster ({@link MonsterKinds}), the cursed (a vampire or a werewolf in its beast, Hunter's
+	 * Road 9's cursed people), burrow-imps and lair beasts (the great creatures of the beasts' kind that are no animal, and
+	 * whatever keeps a great lair). Never people, nor the Ranger's raiders, beasts and spiders ({@link #rangerKind}): the
+	 * dead, the cursed and greenskins are asked first, so a risen raider or a cursed villager still counts.
 	 */
 	public static boolean hunterQuarry(LivingEntity e) {
 		if (MonsterKinds.is(e, MonsterKinds.CURSED)) {
@@ -204,30 +184,39 @@ public final class Rangers {
 		if (e instanceof Player) {
 			return false;
 		}
-		if (MonsterKinds.is(e, MonsterKinds.DEAD) || Restoration.undead(e)) {
+		if (MonsterKinds.is(e, MonsterKinds.DEAD) || Restoration.undead(e) || isFoe("greenskins", e)) {
 			return true;
 		}
-		if (MonsterKinds.is(e, MonsterKinds.PEOPLE) || e instanceof net.minecraft.world.entity.npc.Npc || e instanceof Folk
-			|| isFoe("raiders", e) || greenskin(e)) {
+		if (MonsterKinds.is(e, MonsterKinds.PEOPLE) || e instanceof net.minecraft.world.entity.npc.Npc || e instanceof Folk) {
+			return false;
+		}
+		// the keepers of the great lairs are monsters, whatever beast they are
+		if (e.level() instanceof ServerLevel level && GreatLairs.of(level.getServer(), e.getUUID()) != null) {
+			return true;
+		}
+		if (rangerKind(e)) {
 			return false;
 		}
 		if (MonsterKinds.is(e, MonsterKinds.CORPSE_EATERS) || MonsterKinds.is(e, MonsterKinds.BRUTES) || MonsterKinds.is(e, MonsterKinds.SPIRITS)
-			|| isFoe("spiders", e) || e instanceof com.jaymoskingdoms.monsters.burrow.BurrowImp || e instanceof com.jaymoskingdoms.creatures.Troll) {
+			|| e instanceof com.jaymoskingdoms.monsters.burrow.BurrowImp || e instanceof com.jaymoskingdoms.creatures.Troll) {
 			return true;
 		}
 		// every other hostile creature of the wilds is a monster too (creepers, endermen, slimes, the Nether's and the End's)
 		if (e instanceof Enemy) {
 			return true;
 		}
-		// lair beasts: the great creatures of the beasts' kind (never an animal), and the keepers of the great lairs
-		return MonsterKinds.is(e, MonsterKinds.BEASTS) && !(e instanceof Animal)
-			|| e.level() instanceof ServerLevel level && GreatLairs.of(level.getServer(), e.getUUID()) != null;
+		// lair beasts: the great creatures of the beasts' kind (never an animal)
+		return MonsterKinds.is(e, MonsterKinds.BEASTS) && !(e instanceof Animal);
 	}
 
-	/** A goblin, an orc or a piglin brute (the greenskins a Ranger may pick), but never a troll or an ogre: those are brutes. */
-	private static boolean greenskin(LivingEntity e) {
-		String id = FoeStudy.kind(e);
-		return id.contains("goblin") || id.contains("orc") || id.contains("piglin_brute");
+	/** A Ranger's favoured foes: raiders, beasts and spiders, unless a Hunter's claim them first ({@link #hunterQuarry}). */
+	public static boolean rangerQuarry(LivingEntity e) {
+		return !(e instanceof Player) && rangerKind(e) && !hunterQuarry(e);
+	}
+
+	/** Raiders, beasts or spiders: the Ranger's kinds. */
+	private static boolean rangerKind(LivingEntity e) {
+		return isFoe("raiders", e) || isFoe("beasts", e) || isFoe("spiders", e);
 	}
 
 	/** The Ranger's favoured land. */
@@ -269,7 +258,7 @@ public final class Rangers {
 		return "plains";
 	}
 
-	/** Whether {@code foe} is of the kind {@code kind} (the picked kinds; a Hunter's monsters are {@link #hunterQuarry}). */
+	/** Whether {@code foe} is of the kind {@code kind} (the old picked kinds, which {@link #hunterQuarry} and {@link #rangerQuarry} share out). */
 	static boolean isFoe(String kind, LivingEntity foe) {
 		String id = FoeStudy.kind(foe);
 		return switch (kind) {
