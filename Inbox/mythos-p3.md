@@ -21,5 +21,5 @@ pr:
 **Order:** track P (Powers). Tracks run in parallel; a track's next task opens when its last merges. k1 before k2 and p1; k7 before k6; p4 before c2. Needs mythos-p1 first.
 
 ## Notes
-- 2026-12-02 ON HOLD until mythos-p1 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 - 2026-12-02 Andy: YOUTH delegates the Mythos tasks to the bots now (for: any, so delegate.py can route it). Changed by Claude on the PC.
+- 2026-12-02 ON HOLD until mythos-p1 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
