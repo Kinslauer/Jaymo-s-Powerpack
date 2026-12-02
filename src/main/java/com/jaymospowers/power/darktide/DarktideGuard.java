@@ -101,6 +101,8 @@ public final class DarktideGuard {
 		}
 		live.guarding = true;
 		live.guardStart = now;
+		// sheathing: the cuts left on foes open (DarktideMarks)
+		DarktideMarks.sheathe(player);
 		player.setAttached(DarktideState.GUARD, now);
 		Guard.showPower(player, now, PARRY_TICKS, live.parryReadyAt);
 		speed(player);

@@ -58,7 +58,9 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * C and Z. Ascended: sneak + C <b>Tide Arms</b> (bare hands draw your own best blade; a real knife → a katana of dark
- * water of its tier, a real katana → twin daggers of its tier; your real items are stored and come back). While corrupted, Z on a Jaymo's Kitchen corpse takes its shadow; ascended, <b>Necromancy</b>: tap C
+ * water of its tier, a real katana → twin daggers of its tier, then either way the tide fists (cestus on both hands:
+ * short, heavy, the string's fourth blow throws the foe up, {@link DarktideMarks}), then back; your real items are
+ * stored and come back). A quick tap, so it swaps inside a string, which keeps its place ({@code combat.SwapString}). While corrupted, Z on a Jaymo's Kitchen corpse takes its shadow; ascended, <b>Necromancy</b>: tap C
  * to raise one (or the wave set in the soul menu, {@link DarktideSouls}), which follows and defends you until the corruption
  * lifts, when it sinks back among your shadows; only one that dies is gone (a villager rises as itself: a guard fights for
  * you, anyone else goes back to its life, not quite right). Corrupted, not ascended: C is <b>Drown</b>, a
@@ -66,7 +68,7 @@ import org.jspecify.annotations.Nullable;
  */
 final class DarktideTide {
 	// ---- Tide Arms ----
-	static final int ARMS_SWAP_COOLDOWN = 40;
+	static final int ARMS_SWAP_COOLDOWN = 10;
 	/** The {@link Summoned} batch that marks Tide Arms' conjured blades (they can't be dropped, stored or traded). */
 	static final int TIDE_BATCH = 0x7D1DE;
 	// ---- Necromancy ----
@@ -313,11 +315,12 @@ final class DarktideTide {
 		// daggers, and the next press breaks it back down into what you held
 		ItemStack original = live.arms == DarktideState.ARMS_BARE ? player.getItemInHand(InteractionHand.MAIN_HAND) : stored(player).get(0);
 		String tier = DarktideWeapons.tierOf(original);
+		// the three tide arms in turn, leaving out the kind you really hold: a knife goes katana, fists; a katana daggers, fists
 		int next;
 		if (live.arms == DarktideState.ARMS_BARE) {
 			next = DarktideWeapons.isKnife(original) ? DarktideState.ARMS_KATANA : DarktideState.ARMS_DAGGERS;
-		} else if (live.arms == DarktideState.ARMS_DAGGERS) {
-			next = DarktideWeapons.isKatana(original) ? DarktideState.ARMS_BARE : DarktideState.ARMS_KATANA;
+		} else if (live.arms == DarktideState.ARMS_KATANA || live.arms == DarktideState.ARMS_DAGGERS) {
+			next = DarktideState.ARMS_FISTS;
 		} else {
 			next = DarktideState.ARMS_BARE;
 		}
@@ -340,6 +343,10 @@ final class DarktideTide {
 			case DarktideState.ARMS_KATANA -> {
 				player.setItemInHand(InteractionHand.MAIN_HAND, mark(DarktideWeapons.conjure("katana", tier), player));
 				restoreOffhand(player);
+			}
+			case DarktideState.ARMS_FISTS -> {
+				player.setItemInHand(InteractionHand.MAIN_HAND, mark(fists(tier), player));
+				player.setItemInHand(InteractionHand.OFF_HAND, mark(fists(tier), player));
 			}
 			default -> restoreStored(player);
 		}
@@ -398,6 +405,14 @@ final class DarktideTide {
 		DarktideMove.play(player, DarktideMove.CAST, DarktideMove.CAST_TICKS, 3);
 		level.sendParticles(MagicFx.mote(DarktideLooks.PALE, 0.9F), player.getX(), player.getY() + 1.0, player.getZ(), 12, 0.3, 0.3, 0.3, 0.1);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.PLAYERS, 0.8F, 1.2F);
+	}
+
+	/** The tide fists: a cestus of the blade's tier (steel from diamond up, iron from iron, leather below). */
+	private static ItemStack fists(@Nullable String tier) {
+		int rank = DarktideWeapons.tierRank(tier == null ? DarktideWeapons.DEFAULT_TIER : tier);
+		net.minecraft.world.item.Item cestus = rank >= DarktideWeapons.tierRank("diamond") ? com.jaymospowers.boxing.BoxingGear.STEEL_CESTUS
+			: rank >= DarktideWeapons.tierRank("iron") ? com.jaymospowers.boxing.BoxingGear.IRON_CESTUS : com.jaymospowers.boxing.BoxingGear.LEATHER_CESTUS;
+		return new ItemStack(cestus);
 	}
 
 	private static void removeConjured(ServerPlayer player) {

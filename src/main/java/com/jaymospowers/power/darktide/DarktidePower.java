@@ -96,6 +96,7 @@ public final class DarktidePower implements Power {
 			!(entity instanceof Player player && source.is(DamageTypes.DROWN) && has(player)));
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register(DarktideGuard::allowDamage);
 		ServerLivingEntityEvents.AFTER_DAMAGE.register(DarktideGuard::afterDamage);
+		DarktideMarks.init();
 		ServerLivingEntityEvents.ALLOW_DEATH.register(DarktideTide::allowDeath);
 		ServerLivingEntityEvents.ALLOW_DEATH.register(DarktideShade::allowDeath);
 		ServerLivingEntityEvents.AFTER_DEATH.register(DarktideShade::afterDeath);

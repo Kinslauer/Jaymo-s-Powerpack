@@ -38,7 +38,7 @@ public final class DarktideState {
 		GEDAN = 8, ARMS = 9, DROWN = 10, RAISE = 11, MAELSTROM = 12, SLOTS = 13;
 
 	/** Tide Arms: what's conjured. */
-	public static final int ARMS_BARE = 0, ARMS_DAGGERS = 1, ARMS_KATANA = 2;
+	public static final int ARMS_BARE = 0, ARMS_DAGGERS = 1, ARMS_KATANA = 2, ARMS_FISTS = 3;
 
 	/**
 	 * Saved: katana parries counted toward ascension, stored shadows (entity type ids; a villager's is its whole saved data, so it rises as itself), Tide Arms' stored items and slot,
