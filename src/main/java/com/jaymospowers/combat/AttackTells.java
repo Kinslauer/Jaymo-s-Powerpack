@@ -27,6 +27,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
@@ -67,6 +68,12 @@ import net.minecraft.world.phys.Vec3;
  * {@link #RED_CHANCE} of the time ({@link #red}; a body {@link #HEAVY_WIDTH} wide still always is), and a red blow
  * winds up {@link #HEAVY_WINDUP} ticks instead of {@link #WINDUP}, its star held as long.
  * <p>
+ * Andy (2026-12-02): "the red glint should appear right before the attack comes out ... not at the beginning. so the
+ * timings can get very unpredictable from skilled players", and "npcs should use EVERYTHING we can". A red blow is
+ * charged as a player's held heavy is: the mob holds its arms up for a wind-up of no set length
+ * ({@link #HEAVY_WINDUP_LEAST} to {@link #HEAVY_WINDUP_MOST} ticks) with no star, and the red star, the drum and the
+ * crosshair cue come only {@link #RED_LEAD_LEAST} to {@link #RED_LEAD_MOST} ticks before it lands.
+ * <p>
  * Andy (2026-11-26): "i really like the lunge the necrophages do, that should extend to our zombies and husks, and they
  * should be telegraphed with a yellow indicator spark, meaning you should dodge or parry, but you cant block. so now
  * there will be three teirs of attack, white, yellow and red". The third tier is yellow ({@link #YELLOW_TELL_COLOR}, a gold
@@ -77,6 +84,12 @@ import net.minecraft.world.phys.Vec3;
 public final class AttackTells {
 	/** Ticks from the glint to the blow; for a red blow, longer, so there's time to see it and roll, step or block. */
 	public static final int WINDUP = 10, HEAVY_WINDUP = 20;
+	/**
+	 * A red blow is charged: its wind-up runs anywhere from {@link #HEAVY_WINDUP_LEAST} to {@link #HEAVY_WINDUP_MOST}
+	 * ticks, and its red star shows only {@link #RED_LEAD_LEAST} to {@link #RED_LEAD_MOST} ticks before it lands
+	 * ({@link #windUp}).
+	 */
+	public static final int HEAVY_WINDUP_LEAST = 14, HEAVY_WINDUP_MOST = 30, RED_LEAD_LEAST = 5, RED_LEAD_MOST = 8;
 	/** The share of a heavy hitter's blows that are red (can't be parried); the rest glint white. */
 	public static final float RED_CHANCE = 0.2F;
 	/** The wind-up starts only with the target inside this share of the mob's reach (past its own body). */
@@ -131,7 +144,8 @@ public final class AttackTells {
 	public static final ParticleType<Glint> GLINT_CORE = Registry.register(BuiltInRegistries.PARTICLE_TYPE, JaymosPowers.id("tell_glint_core"),
 		FabricParticleTypes.complex(true, Glint.CODEC, Glint.STREAM_CODEC));
 
-	private record Pending(LivingEntity target, long hitAt, boolean heavy) {
+	/** A blow wound up: at whom, when it lands, whether it's red, and when its red star shows (-1: shown already). */
+	private record Pending(LivingEntity target, long hitAt, boolean heavy, long tellAt) {
 	}
 
 	private static final Map<Mob, Pending> PENDING = new IdentityHashMap<>();
@@ -163,10 +177,17 @@ public final class AttackTells {
 			return false;
 		}
 		boolean heavy = red(mob);
-		int windup = heavy ? HEAVY_WINDUP : WINDUP;
-		tell(level, mob, heavy, windup);
-		IncomingBlows.aimed(mob, living, windup, heavy);
-		PENDING.put(mob, new Pending(living, level.getGameTime() + windup, heavy));
+		long now = level.getGameTime();
+		if (heavy) {
+			// charged: no star yet, only as it comes out
+			int windup = Mth.randomBetweenInclusive(mob.getRandom(), HEAVY_WINDUP_LEAST, HEAVY_WINDUP_MOST);
+			int lead = redLead(mob);
+			PENDING.put(mob, new Pending(living, now + windup, true, now + windup - lead));
+		} else {
+			tell(level, mob, false, WINDUP);
+			IncomingBlows.aimed(mob, living, WINDUP, false);
+			PENDING.put(mob, new Pending(living, now + WINDUP, false, -1L));
+		}
 		if (!Dismember.armless(mob)) {
 			mob.setAggressive(true);
 		}
@@ -190,6 +211,11 @@ public final class AttackTells {
 		}
 		double reach = (range == null ? DEFAULT_REACH : range.effectiveMaxRange(mob)) * START_REACH_SHARE;
 		return mob.getBoundingBox().inflate(reach, 0.0, reach).intersects(target.getBoundingBox());
+	}
+
+	/** How long before a charged red blow lands its star shows: {@link #RED_LEAD_LEAST} to {@link #RED_LEAD_MOST} ticks. */
+	public static int redLead(LivingEntity mob) {
+		return Mth.randomBetweenInclusive(mob.getRandom(), RED_LEAD_LEAST, RED_LEAD_MOST);
 	}
 
 	/** Whether {@code mob}'s blows are too heavy to parry. */
@@ -298,6 +324,14 @@ public final class AttackTells {
 				continue;
 			}
 			long now = level.getGameTime();
+			if (pending.tellAt() >= 0L && now >= pending.tellAt() && now < pending.hitAt()) {
+				// the charge comes out: the red star, the drum and the cue, just before the blow
+				int left = (int)(pending.hitAt() - now);
+				tell(level, mob, true, left);
+				IncomingBlows.aimed(mob, pending.target(), left, true);
+				pending = new Pending(pending.target(), pending.hitAt(), true, -1L);
+				PENDING.put(mob, pending);
+			}
 			if (now < pending.hitAt()) {
 				hold(mob, pending.target(), pending.hitAt() - now);
 				continue;

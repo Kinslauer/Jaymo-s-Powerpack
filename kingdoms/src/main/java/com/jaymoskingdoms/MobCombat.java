@@ -135,6 +135,16 @@ public final class MobCombat {
 	 */
 	static final double RED_WINDUP_SCALE = 1.6;
 	static final int RED_MIN_WINDUP = 18, RED_MAX_WINDUP = 30, RED_MAX_SWING = 80;
+	/**
+	 * Andy (2026-12-02): "the red glint should appear right before the attack comes out ... not at the beginning. so the
+	 * timings can get very unpredictable from skilled players", and "npcs should use EVERYTHING we can". A red swing is
+	 * charged as a player's held heavy is: its wind-up is that red one times {@link #RED_CHARGE_LEAST} to
+	 * {@link #RED_CHARGE_MOST} (still inside {@link #RED_CHARGE_FLOOR} to {@link #RED_MAX_WINDUP}), with no star as it
+	 * starts; the red star and the crosshair cue come {@link #RED_LEAD_LEAST} to {@link #RED_LEAD_MOST} ticks before it
+	 * lands ({@link #redTell}).
+	 */
+	static final double RED_CHARGE_LEAST = 0.75, RED_CHARGE_MOST = 1.3;
+	static final int RED_CHARGE_FLOOR = 14, RED_LEAD_LEAST = 5, RED_LEAD_MOST = 8;
 	static final int TELL_COLOR = 0xFFFFFF, HEAVY_TELL_COLOR = 0xE02020;
 	static final float TELL_SIZE = 1.2F;
 	public static final String UNPARRYABLE_TAG = "jaymospowers.unparryable";
@@ -185,6 +195,8 @@ public final class MobCombat {
 		boolean plain;
 		/** This swing is a red one (rolled as it starts): it can't be parried. */
 		boolean red;
+		/** A red swing's star shows at this game time, just before its blow (-1: none to come). */
+		long tellAt = -1;
 		/** ({@link Duellists}) Until this game time the next swing is a quick one ({@link #quicken}). */
 		long quickUntil;
 		/** (st-dodge) This swing is the off hand's blade's, two blades going hand after hand ({@link DualBlades}). */
@@ -329,7 +341,7 @@ public final class MobCombat {
 			swing.quickUntil = 0;
 		}
 		if (red && !small(target)) {
-			length = redLength(length, move.upswing());
+			length = redLength(length, move.upswing(), mob);
 		}
 		int upswing = small(target) ? MIN_UPSWING_TICKS : Math.max(MIN_UPSWING_TICKS, (int) Math.round(length * move.upswing()));
 		swing.target = target;
@@ -338,8 +350,7 @@ public final class MobCombat {
 		swing.red = red;
 		swing.offHand = offHand;
 		swing.hitAt = now + Math.min(upswing, length - 1);
-		tell(level, mob, red, (int) (swing.hitAt - now));
-		PowersCompat.tellIncoming(mob, target, (int) (swing.hitAt - now), red);
+		redTell(level, mob, target, red, swing, now);
 		// (st-dodge) a bandit or assassin who sees it coming may roll out of it
 		NpcDodge.incoming(target, mob, (int) (swing.hitAt - now));
 		swing.endsAt = now + length;
@@ -429,7 +440,7 @@ public final class MobCombat {
 		boolean red = (plainHeavy(mob) || FoeLore.reading(mob)) && mob.getRandom().nextFloat() < redChance(mob);
 		int length = swingTicks(mob);
 		if (red && !small(target)) {
-			length = redLength(length, PLAIN_UPSWING);
+			length = redLength(length, PLAIN_UPSWING, mob);
 		}
 		int upswing = small(target) ? MIN_UPSWING_TICKS : Math.max(MIN_UPSWING_TICKS, (int) Math.round(length * PLAIN_UPSWING));
 		// ((st-dodge) two blades go hand after hand: the off hand's turn is the game's off-arm swing)
@@ -440,8 +451,7 @@ public final class MobCombat {
 		swing.red = red;
 		swing.offHand = offHand;
 		swing.hitAt = now + Math.min(upswing, length - 1);
-		tell(level, mob, red, (int) (swing.hitAt - now));
-		PowersCompat.tellIncoming(mob, target, (int) (swing.hitAt - now), red);
+		redTell(level, mob, target, red, swing, now);
 		// (st-dodge) a bandit or assassin who sees it coming may roll out of it
 		NpcDodge.incoming(target, mob, (int) (swing.hitAt - now));
 		swing.endsAt = now + length;
@@ -519,13 +529,32 @@ public final class MobCombat {
 
 	/**
 	 * A red swing's length: {@code length} stretched so its wind-up ({@code share} of it) is {@link #RED_WINDUP_SCALE}
-	 * longer, inside {@link #RED_MIN_WINDUP} to {@link #RED_MAX_WINDUP} ticks (never shorter than it was).
+	 * longer, inside {@link #RED_MIN_WINDUP} to {@link #RED_MAX_WINDUP} ticks (never shorter than it was), then charged
+	 * for longer or shorter by {@code mob}'s roll ({@link #RED_CHARGE_LEAST} to {@link #RED_CHARGE_MOST}).
 	 */
-	static int redLength(int length, double share) {
+	static int redLength(int length, double share, Mob mob) {
 		double at = Math.max(share, 0.1);
 		int windup = (int) Math.round(length * at);
 		int wanted = Math.max(windup, Math.min(RED_MAX_WINDUP, Math.max(RED_MIN_WINDUP, (int) Math.round(windup * RED_WINDUP_SCALE))));
+		double charge = RED_CHARGE_LEAST + mob.getRandom().nextDouble() * (RED_CHARGE_MOST - RED_CHARGE_LEAST);
+		// (never shorter than the white swing's own wind-up)
+		wanted = Mth.clamp((int) Math.round(wanted * charge), Math.min(wanted, Math.max(windup, RED_CHARGE_FLOOR)), Math.max(wanted, RED_MAX_WINDUP));
 		return Math.max(length, Math.min(RED_MAX_SWING, (int) Math.ceil(wanted / at)));
+	}
+
+	/**
+	 * A swing's tell as it starts: a white one's star and cue now; a red one's held back till {@link #RED_LEAD_LEAST} to
+	 * {@link #RED_LEAD_MOST} ticks before its blow (the tick shows it), or now if the blow is that close already.
+	 */
+	private static void redTell(ServerLevel level, Mob mob, LivingEntity target, boolean red, Swing swing, long now) {
+		int lead = red ? RED_LEAD_LEAST + mob.getRandom().nextInt(RED_LEAD_MOST - RED_LEAD_LEAST + 1) : 0;
+		if (red && swing.hitAt - now > lead) {
+			swing.tellAt = swing.hitAt - lead;
+			return;
+		}
+		swing.tellAt = -1;
+		tell(level, mob, red, (int) (swing.hitAt - now));
+		PowersCompat.tellIncoming(mob, target, (int) (swing.hitAt - now), red);
 	}
 
 	/** (0.7.267) The glint as a swing begins, at the weapon hand, for the usual wind-up. */
@@ -694,6 +723,14 @@ public final class MobCombat {
 			if (!mob.isAlive() || mob.isRemoved()) {
 				SWINGS.remove(mob);
 				continue;
+			}
+			if (swing.tellAt >= 0 && now >= swing.tellAt) {
+				// a red swing's charge comes out: its star and cue, just before the blow
+				swing.tellAt = -1;
+				if (swing.hitAt > now && swing.target != null && swing.target.isAlive()) {
+					tell(level, mob, true, (int) (swing.hitAt - now));
+					PowersCompat.tellIncoming(mob, swing.target, (int) (swing.hitAt - now), true);
+				}
 			}
 			if (swing.hitAt >= 0 && now >= swing.hitAt) {
 				swing.hitAt = -1;
