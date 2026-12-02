@@ -16,8 +16,8 @@ abstract class ClashInputMixin extends ClientInput {
 	@Inject(method = "tick", at = @At("TAIL"))
 	private void jaymoskingdoms$clashing(CallbackInfo ci) {
 		if (ClashCinematic.locked() || com.jaymoskingdoms.client.films.LoreFilmClient.locked()
-			|| com.jaymoskingdoms.client.films.BossIntroClient.locked()
-			|| com.jaymoskingdoms.client.films.PlaceIntroClient.locked()) {
+			|| com.jaymoskingdoms.client.films.BossIntroClient.locked()) {
+			// (a place's entrance never holds you: PlaceIntroClient, Andy 2026-12-02)
 			this.keyPresses = Input.EMPTY;
 			this.moveVector = Vec2.ZERO;
 		}

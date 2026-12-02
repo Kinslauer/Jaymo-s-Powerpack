@@ -10,6 +10,7 @@
     "mother": { "name": ["Kitty Spring", "Sorrel Bright", "Mag Lissom"], "body": "villager", "job": "none", "female": true, "if": "mark:fair_found", "at": { "?mark:fair_gone": "fairground", "?": "halt" } },
     "smith": { "if": "mark:fair_found & !mark:fair_gone", "name": ["Garth Stout", "Hamo Bell", "Brock Tanner"], "body": "villager", "job": "toolsmith", "female": false, "at": "halt" }
   },
+  "signs": {"fair": {"kind": "bunting", "at": "pitch"}},
   "places": {
     "shed": { "at": "near", "from": "home", "dist": [10, 25], "name": "the shed" },
     "lane": { "at": "near", "from": "home", "dist": [30, 60], "name": "the lane" },

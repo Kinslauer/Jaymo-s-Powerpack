@@ -51,6 +51,8 @@ import org.jspecify.annotations.Nullable;
 public final class HailsClient {
 	/** Spokes that aren't acts: the plain right click, Back out of a topic, and each topic (this plus its ordinal). */
 	static final int TALK = -1, BACK = -2, TOPIC = 100;
+	/** An answer to a question they're waiting on you for ({@link AskHails}): this plus the answer's place in it. */
+	static final int ANSWER = 1000;
 	/** Gap (gui pixels) between the dot and the wheel's labels, and the wheel's radius. */
 	static final int GAP = 10, RADIUS = 40;
 	/** The dot's colour as tension rises (ARGB). */
@@ -70,6 +72,8 @@ public final class HailsClient {
 	private static @Nullable Topic open;
 	private static int lit;
 	private static int litFor = -1;
+	/** The question the wheel last showed answers to ({@link AskHails#asked}), so a new one starts on its first answer. */
+	private static int answersFor = -1;
 	private static double wheel;
 	/** Said something this press of use (holding it repeats the click). */
 	private static boolean said;
@@ -124,11 +128,21 @@ public final class HailsClient {
 	private static @Nullable LivingEntity current() {
 		Minecraft minecraft = Minecraft.getInstance();
 		int id = PowersCompat.softLockId();
-		if (id < 0 || offer.id() != id || offer.acts() == 0 || minecraft.level == null || minecraft.player == null) {
+		if (id < 0 || minecraft.level == null || minecraft.player == null) {
 			return null;
 		}
 		Entity e = minecraft.level.getEntity(id);
-		return e instanceof LivingEntity living && living.isAlive() ? living : null;
+		if (!(e instanceof LivingEntity living) || !living.isAlive()) {
+			return null;
+		}
+		// (someone waiting on your answer to a question has the wheel for it, hails or no)
+		return offer.id() == id && offer.acts() != 0 || AskHails.answerable(living) ? living : null;
+	}
+
+	/** The wheel is up on {@code entityId} (so a right click on them is the wheel's, not the talk box's: {@link AskHails#use}). */
+	static boolean holds(int entityId) {
+		LivingEntity who = current();
+		return who != null && who.getId() == entityId && !spokes(who).isEmpty();
 	}
 
 	/** The acts offered under {@code topic}, in order. */
@@ -158,7 +172,13 @@ public final class HailsClient {
 			list.add(BACK);
 			return list;
 		}
-		for (Topic topic : Topic.values()) {
+		// (a question waiting on you: its answers first)
+		if (AskHails.answerable(who)) {
+			for (int option : AskHails.answers(who.getId())) {
+				list.add(ANSWER + option);
+			}
+		}
+		for (Topic topic : offer.id() == who.getId() ? Topic.values() : new Topic[0]) {
 			List<Act> acts = acts(topic);
 			if (acts.size() == 1) {
 				list.add(acts.getFirst().ordinal());
@@ -181,6 +201,14 @@ public final class HailsClient {
 
 	/** The lit spoke's place for {@code who}: a fresh lock starts on the topics, at the top. */
 	private static int lit(LivingEntity who, List<Integer> list) {
+		if (AskHails.of(who.getId()) != null && answersFor != AskHails.asked()) {
+			// (a new question: its first answer lit)
+			answersFor = AskHails.asked();
+			litFor = who.getId();
+			open = null;
+			lit = 0;
+			return 0;
+		}
 		if (litFor != who.getId()) {
 			litFor = who.getId();
 			open = null;
@@ -244,7 +272,11 @@ public final class HailsClient {
 			return true;
 		}
 		said = true;
-		if (spoke == BACK) {
+		if (spoke >= ANSWER) {
+			AskHails.answer(who.getId(), spoke - ANSWER);
+			saidAt = Util.getMillis();
+			lit = 0;
+		} else if (spoke == BACK) {
 			Topic was = open;
 			open = null;
 			lit = Math.max(0, spokes(who).indexOf(TOPIC + (was == null ? 0 : was.ordinal())));
@@ -306,6 +338,9 @@ public final class HailsClient {
 		if (spoke == BACK) {
 			return Component.translatable("gui.jaymoskingdoms.talk.back");
 		}
+		if (spoke >= ANSWER) {
+			return AskHails.label(who.getId(), spoke - ANSWER);
+		}
 		if (spoke >= TOPIC) {
 			return Component.translatable("gui.jaymoskingdoms.talk.topic." + Topic.values()[spoke - TOPIC].key());
 		}
@@ -360,6 +395,6 @@ public final class HailsClient {
 		int cx = x - GAP - TopicWheel.rightRoom(minecraft.font, labels) - RADIUS;
 		int room = RADIUS + TopicWheel.LABEL_HIGH + 2;
 		int cy = Math.clamp(y, room, Math.max(room, graphics.guiHeight() - room));
-		TopicWheel.draw(graphics, minecraft.font, cx, cy, RADIUS, labels, at, WheelCentre.lines(who, offer.tension()));
+		TopicWheel.draw(graphics, minecraft.font, cx, cy, RADIUS, labels, at, WheelCentre.lines(who, offer.id() == who.getId() ? offer.tension() : 0));
 	}
 }

@@ -190,6 +190,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		BioTailEngulf.register();
 		RubberStomachView.register();
 		HandshakeCinematic.register();
+		PrivateWordsClient.register();
+		GlimpseClient.register();
 		// a villager and a player talking: letterbox bars and a camera on whoever speaks
 		DialogueCinematic.register();
 		SpeechBubbles.register();
@@ -340,6 +342,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		VampireLooks.register();
 		StakeLayer.register();
 		TalkScreen.register();
+		AskHails.register();
 		IllagerTalkScreen.register();
 		GameScreen.register();
 		RecallScreen.register();

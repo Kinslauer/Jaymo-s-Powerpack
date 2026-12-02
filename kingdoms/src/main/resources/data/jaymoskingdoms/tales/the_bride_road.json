@@ -9,6 +9,7 @@
     "suitor": { "name": ["Colm Wade", "Jack Thorley", "Dickon Reeve"], "body": "villager", "job": "farmer", "female": false },
     "raider": { "name": ["Gil Harrow", "Ned Skaith", "Hob Varley"], "body": "fighter", "female": false, "at": "milestone", "health": 50, "damage": 6, "armor": 6, "hand": "minecraft:stone_axe", "chest": "minecraft:leather_chestplate", "men": 2 }
   },
+  "signs": {"wedding": {"kind": "bunting", "at": "yard"}},
   "places": {
     "yard": { "at": "home", "name": "the yard" },
     "milestone": { "at": "road", "from": "home", "dist": [200, 380], "name": "the ninth milestone" },

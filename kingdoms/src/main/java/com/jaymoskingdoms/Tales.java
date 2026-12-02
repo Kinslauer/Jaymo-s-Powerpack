@@ -121,7 +121,7 @@ public final class Tales {
 	/** A tale's quest in the log: this, then the run's instance. */
 	static final String QUEST = "tale:";
 	/** Run vars: who a choice said comes back ({@code ~back:<role>}, its returns object), and who was killed ({@code ~dead:<role>}). */
-	static final String BACK = "~back:", DEAD = "~dead:";
+	static final String BACK = "~back:", DEAD = "~dead:", HEARD_SAID = "~heard_said";
 
 	// ================================================================================================================
 	// What's kept
@@ -208,7 +208,7 @@ public final class Tales {
 	 * Someone from a tale that's over who'll come back: {@code as} thanks, a warning, a recruit or revenge, on {@code day},
 	 * saying {@code say}, with {@code gift}; {@code body} is their part of the tale's cast (as the file wrote it).
 	 */
-	record Return(String name, String body, long day, String as, String say, List<String> gift, int faction) {
+	record Return(String name, String body, long day, String as, String say, List<String> gift, int faction, int tries) {
 		static final Codec<Return> CODEC = RecordCodecBuilder.create(i -> i.group(
 				Codec.STRING.fieldOf("name").forGetter(Return::name),
 				Codec.STRING.optionalFieldOf("body", "{}").forGetter(Return::body),
@@ -216,8 +216,13 @@ public final class Tales {
 				Codec.STRING.fieldOf("as").forGetter(Return::as),
 				Codec.STRING.optionalFieldOf("say", "").forGetter(Return::say),
 				Codec.STRING.listOf().optionalFieldOf("gift", List.of()).forGetter(Return::gift),
-				Codec.INT.optionalFieldOf("faction", -1).forGetter(Return::faction))
+				Codec.INT.optionalFieldOf("faction", -1).forGetter(Return::faction),
+				Codec.INT.optionalFieldOf("tries", 0).forGetter(Return::tries))
 			.apply(i, Return::new));
+
+		Return(String name, String body, long day, String as, String say, List<String> gift, int faction) {
+			this(name, body, day, as, say, gift, faction, 0);
+		}
 	}
 
 	/**
@@ -458,6 +463,9 @@ public final class Tales {
 		boolean v;
 		if (c.equals("powers")) {
 			v = FabricLoader.getInstance().isModLoaded("jaymospowers");
+		} else if (c.equals("heard")) {
+			// (they overheard the trouble before being asked: TaleRumours)
+			v = run != null && TaleRumours.heard(player, run.tale);
 		} else if (c.startsWith("mark:")) {
 			v = s != null && s.marks.contains(c.substring(5));
 		} else if (c.startsWith("done:")) {
@@ -1453,6 +1461,33 @@ public final class Tales {
 		}
 	}
 
+	/**
+	 * Andy's beat sheet, arrival shots: the first time {@code player} comes within {@link #ARRIVAL_RANGE} of a tale's key
+	 * place (out in the wild, by the road, a ruin, a camp, another town; not their own town, a tavern or a home) a short
+	 * establishing film of it plays ({@link com.jaymoskingdoms.films.PlaceIntros#arrival}), named as the tale names it.
+	 */
+	private static void arrival(ServerLevel level, ServerPlayer player, Run run, Tale tale, JsonObject step, String kind) {
+		String key = placeKey(player, run, tale, step, kind);
+		JsonObject p = key == null ? null : tale.place(key);
+		if (p == null || !p.has("at") || !p.get("at").isJsonPrimitive() || !ARRIVAL_AT.contains(Tale.string(p, "at", ""))) {
+			return;
+		}
+		BlockPos at = place(level, run, tale, key);
+		if (flat(player, at) > ARRIVAL_RANGE) {
+			return;
+		}
+		String name = Tale.string(p, "name", key);
+		name = name.isEmpty() ? key : Character.toUpperCase(name.charAt(0)) + name.substring(1);
+		com.jaymoskingdoms.films.PlaceIntros.arrival(player, "tale:" + tale.id + "/" + key, name,
+			new net.minecraft.world.level.levelgen.structure.BoundingBox(at.getX() - ARRIVAL_BOX, at.getY() - 3, at.getZ() - ARRIVAL_BOX,
+				at.getX() + ARRIVAL_BOX, at.getY() + 8, at.getZ() + ARRIVAL_BOX));
+	}
+
+	/** Arrival shots: how near counts as arriving, how big the place is taken to be (half-width), and which kinds of tale place get one. */
+	static final double ARRIVAL_RANGE = 22.0;
+	static final int ARRIVAL_BOX = 10;
+	static final Set<String> ARRIVAL_AT = Set.of("near", "wild", "road", "ruin", "camp", "other_town");
+
 	/** The place a step happens at: the place it names, or where the one it's about waits. */
 	private static @Nullable String placeKey(ServerPlayer player, Run run, Tale tale, JsonObject step, String kind) {
 		Predicate<String> facts = facts(player, run);
@@ -1662,6 +1697,74 @@ public final class Tales {
 		return false;
 	}
 
+	/**
+	 * Whether {@code giver} has something of {@code player}'s tale to say to them alone: a rest that's over and theirs to
+	 * wake, or (a companion) something to ask. {@link PrivateWords} has them come and find the player for it.
+	 */
+	static boolean wantsWord(LivingEntity giver, ServerPlayer player) {
+		State s = stateOrNull(player);
+		if (s == null || !(giver.level() instanceof ServerLevel level)) {
+			return false;
+		}
+		String id = giver.getUUID().toString();
+		if (!s.ask.isEmpty() && s.ask.split("\\|")[1].equals(id)) {
+			return true;
+		}
+		for (Run run : s.runs) {
+			Tale tale = run.giver.equals(id) ? Tale.get(run.tale) : null;
+			JsonObject step = tale == null ? null : tale.step(run.step);
+			if (step != null && waking(level, run, step, Tale.string(step, "do", ""))) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * A foe still ahead in one of {@code player}'s tales, who might set someone to watch them ({@link Shadowers}): the
+	 * run's instance and the foe's name, or null. A tale is watched once ({@code mark} on the run).
+	 */
+	static String @Nullable [] foeAhead(ServerPlayer player, String mark) {
+		State s = stateOrNull(player);
+		if (s == null) {
+			return null;
+		}
+		for (Run run : s.runs) {
+			Tale tale = run.taken && !run.vars.containsKey(mark) ? Tale.get(run.tale) : null;
+			if (tale == null) {
+				continue;
+			}
+			for (Map.Entry<String, JsonElement> e : Tale.object(tale.json, "steps").entrySet()) {
+				if (!e.getValue().isJsonObject() || !Tale.string(e.getValue().getAsJsonObject(), "do", "").equals("foe")) {
+					continue;
+				}
+				String role = Tale.string(e.getValue().getAsJsonObject(), "who", "");
+				if (!role.isEmpty() && !run.vars.containsKey(DEAD + role)) {
+					return new String[] {run.instance, run.names.getOrDefault(role, role)};
+				}
+			}
+		}
+		return null;
+	}
+
+	/** Marks the run {@code instance} of {@code player}'s with {@code mark}. */
+	static void markRun(ServerPlayer player, String instance, String mark) {
+		State s = stateOrNull(player);
+		if (s != null) {
+			for (Run run : s.runs) {
+				if (run.instance.equals(instance)) {
+					run.vars.put(mark, "1");
+				}
+			}
+		}
+	}
+
+	/** Whether the tale on offer in {@code offer} ({@link #offer}) would be told to {@code player}: it's one for them. */
+	static boolean tellsTo(ServerPlayer player, Quest offer) {
+		Tale held = offer.template().startsWith(QUEST) ? Tale.get(offer.template().substring(QUEST.length())) : null;
+		return held != null && fits(player, held);
+	}
+
 	/** Whether {@code giver} should wear the gold ! for a tale: a rest that's over and theirs to wake, or a companion with something to ask. */
 	static boolean wants(LivingEntity giver) {
 		if (!(giver.level() instanceof ServerLevel level)) {
@@ -1824,6 +1927,19 @@ public final class Tales {
 					}
 				}));
 			}
+			if (!run.taken && is(run, "giver", who) && TaleRumours.heard(player, run.tale) && !run.vars.containsKey(HEARD_SAID)) {
+				// (they overheard it already: they can say so, and the giver's glad of it)
+				choices.add(Menus.Choice.of(Component.translatable("tale.jaymoskingdoms.overhear.reply"), p -> {
+					if (open(p, run, at)) {
+						run.vars.put(HEARD_SAID, "1");
+						if (p.level() instanceof ServerLevel here) {
+							Speech.tell(here, who, p, Component.translatable("tale.jaymoskingdoms.overhear.known." + here.getRandom().nextInt(3)), Speech.WHITE);
+						}
+						McaCompat.hearts(who, p, 1);
+						say(p, run, step, who, i);
+					}
+				}));
+			}
 			if (!run.taken && is(run, "giver", who) && !run.vars.containsKey(Haggle.TALE_VAR) && !Haggle.haggled(player, run.quest())
 				&& Haggle.mayTale(who)) {
 				// (gb-haggle) the tale's still being put to them: they may ask for more before they take it on
@@ -1951,6 +2067,9 @@ public final class Tales {
 			}
 		}
 		affront(player, run, Tale.strings(reply.get("against")));
+		// (a choice made where someone could see it: they may come about it)
+		Tale told = Tale.get(run.tale);
+		Witnesses.affronted(player, Tale.strings(reply.get("against")), told == null ? "" : told.title());
 		go(player, run, reply.has("then") ? reply.get("then") : step.get("then"), who);
 	}
 
@@ -2037,6 +2156,8 @@ public final class Tales {
 				Speech.tell(level, foe, player, thanks, Speech.WHITE);
 			}
 			Recollections.remember(foe, player, Recollections.Kind.SPARED, Component.empty());
+			// (and whoever saw it may come and say so, in a few days: Witnesses)
+			Witnesses.saw(player, foe, "spared", name, foe);
 			each(player, run, r -> r.vars.put("~spared", name));
 			// (who they come back as: the step says, or else it's in their nature)
 			backFor(player, run, step.has("spared_returns") ? step.get("spared_returns") : sparedBack(foe), role);
@@ -2047,6 +2168,7 @@ public final class Tales {
 				Recollections.remember(seen, player, Recollections.Kind.CUT_DOWN, Component.literal(name));
 			}
 			each(player, run, r -> r.vars.put("~cut_down", name));
+			Witnesses.saw(player, foe, "cut_down", name, foe);
 			affront(player, run, List.of(Convictions.Belief.MERCY.key));
 		}
 		if (slain) {
@@ -2160,6 +2282,11 @@ public final class Tales {
 			return;
 		}
 		boolean now = TaleWays.now(player, run, step);
+		if (run.taken) {
+			arrival(level, player, run, tale, step, kind);
+			// (its clocks seen and talked of: TaleClocks)
+			TaleClocks.tend(level, player, run, tale, tick);
+		}
 		switch (kind) {
 			case "go" -> {
 				BlockPos at = place(level, run, tale, Tale.pickString(step, "to", facts(player, run), ""));
@@ -2467,6 +2594,17 @@ public final class Tales {
 				// (The Keeping's smith, thanked, keeps a master's stall)
 				KeepingCells.ended(level, smith, run.tale, id);
 			}
+			// (supper at theirs that night, or a door shut in your face: Suppers)
+			if (!ending.has("supper") || Tale.flag(ending, "supper")) {
+				List<UUID> guests = new ArrayList<>();
+				for (Map.Entry<String, String> c : run.cast.entrySet()) {
+					UUID guest = uuid(c.getValue());
+					if (guest != null && !run.vars.containsKey(DEAD + c.getKey())) {
+						guests.add(guest);
+					}
+				}
+				Suppers.ended(level, player, giver, tale.title(), failed, guests);
+			}
 			// (how it ended is the asker's to tell: who was let go)
 			String spared = run.vars.get("~spared");
 			if (spared != null) {
@@ -2536,6 +2674,7 @@ public final class Tales {
 		}
 		if (player.level() instanceof ServerLevel here) {
 			asking(here, run, false);
+			TaleClocks.clear(Factions.level(here.getServer()), run);
 		}
 		Quest q = Quests.quest(player, run.quest());
 		if (q != null && q.kind() >= Quest.PACK && player.level() instanceof ServerLevel level) {

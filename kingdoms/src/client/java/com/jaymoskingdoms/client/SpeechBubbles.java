@@ -61,15 +61,38 @@ public final class SpeechBubbles {
 	static final int BACKGROUND_ALPHA = 0xB0;
 	/** (0.7.597) How strongly the words show through a block in the way (of their full opacity). */
 	static final float SEE_THROUGH_ALPHA = 0.5F;
+	/**
+	 * Andy, 2026-12-02: a hail back to you, and anything else said to you alone, gets a solid background (this colour, fully
+	 * opaque at full fade) so it reads plainly and is obviously meant for you, not overheard: a chat bubble ({@link #panels}).
+	 */
+	static final int TO_YOU_BACKGROUND = 0x1B1714;
+	/** A startled "!" ({@link #exclaim}): how long it stays, how long it pops in, its size over a line's, and its colour. */
+	static final long EXCLAIM_MS = 1800, EXCLAIM_POP_MS = 220;
+	static final float EXCLAIM_SCALE = 3.0F;
+	static final int EXCLAIM_COLOR = 0xFFD966;
+	/**
+	 * Andy, 2026-12-02: words to you "last longer than standard chats above heads": this many times as long, and up to
+	 * {@link #TO_YOU_MAX_MS}; a question waiting on you ({@link #asked}) stays up while it waits, and goes {@link #SETTLE_MS}
+	 * after it's answered or lapses.
+	 */
+	static final float TO_YOU_LONGER = 2.0F;
+	static final long TO_YOU_MAX_MS = 18_000, SETTLE_MS = 2500;
+	/**
+	 * Words to you stand in a chat bubble (Andy pointed to the Chat Bubbles mod, "they should show like these"): one solid
+	 * panel round all their rows with cut corners, a thin lighter rim, and a tail down to the speaker (font pixels).
+	 */
+	static final int PANEL_PAD_X = 4, PANEL_PAD_Y = 3, TAIL = 4, TAIL_HALF = 4, PANEL_RIM = 0x6A5E52;
 
-	private record Line(String said, List<FormattedCharSequence> rows, int color, long shownAt, long until) {
+	private record Line(String said, List<FormattedCharSequence> rows, int color, long shownAt, long until, boolean toYou) {
 	}
 
-	/** What a speaker shows this frame, taken off the entity for the renderer. */
-	public record Bubble(List<FormattedCharSequence> rows, List<Integer> colors, Vec3 attachment) {
+	/** What a speaker shows this frame, taken off the entity for the renderer; {@code toYou}, per row, as {@link Line#toYou}. */
+	public record Bubble(List<FormattedCharSequence> rows, List<Integer> colors, List<Boolean> toYou, Vec3 attachment, long exclaimAge) {
 	}
 
 	private static final Map<Integer, Deque<Line>> SAID = new HashMap<>();
+	/** Who has a startled "!" over their head, and since when (ms). */
+	private static final Map<Integer, Long> EXCLAIMED = new HashMap<>();
 
 	static final RenderStateDataKey<Bubble> KEY = RenderStateDataKey.create(() -> "jaymoskingdoms:speech");
 
@@ -77,9 +100,12 @@ public final class SpeechBubbles {
 	}
 
 	static void register() {
-		ClientPlayNetworking.registerGlobalReceiver(Speech.Said.TYPE, (payload, context) -> add(payload.entityId(), payload.text(), payload.color()));
+		ClientPlayNetworking.registerGlobalReceiver(Speech.Said.TYPE, (payload, context) -> add(payload.entityId(), payload.text(), payload.color(), payload.toYou()));
 		ClientTickEvents.END_CLIENT_TICK.register(client -> prune());
-		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> SAID.clear());
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+			SAID.clear();
+			EXCLAIMED.clear();
+		});
 	}
 
 	/** An MCA villager (by UUID) says {@code text}; false when it isn't in sight here (then it goes to chat as before). */
@@ -94,6 +120,10 @@ public final class SpeechBubbles {
 	}
 
 	static void add(int entityId, Component text, int color) {
+		add(entityId, text, color, false);
+	}
+
+	static void add(int entityId, Component text, int color, boolean toYou) {
 		// (an illager's line, as far as you know their tongue)
 		text = IllagerWords.resolve(text);
 		// (an illager you are talking with: its words box has it too)
@@ -102,9 +132,42 @@ public final class SpeechBubbles {
 		if (DialogueCinematic.said(entityId, text)) {
 			return;
 		}
+		long lasts = Math.min(MAX_MS, BASE_MS + PER_CHAR_MS * text.getString().length());
+		if (toYou) {
+			lasts = Math.min(TO_YOU_MAX_MS, (long)(lasts * TO_YOU_LONGER));
+		}
+		put(entityId, text, color, toYou, lasts);
+	}
+
+	/**
+	 * {@code entityId} asks you something ({@link AskHails}): their words stand over their head, to you, for as long as the
+	 * question waits. (A talk with them already on has it in its box too, and the bubble is there after.)
+	 */
+	static void asked(int entityId, Component text, int color) {
+		text = IllagerWords.resolve(text);
+		IllagerTalkScreen.heard(entityId, text);
+		DialogueCinematic.said(entityId, text);
+		put(entityId, text, color, true, AskHails.WAITS_MS);
+	}
+
+	/** {@code entityId}'s words to you are answered (or left): they go shortly. */
+	static void settle(int entityId) {
+		Deque<Line> lines = SAID.get(entityId);
+		if (lines == null) {
+			return;
+		}
+		long by = Util.getMillis() + SETTLE_MS;
+		List<Line> kept = new ArrayList<>();
+		for (Line line : lines) {
+			kept.add(line.toYou && line.until > by ? new Line(line.said, line.rows, line.color, line.shownAt, by, true) : line);
+		}
+		lines.clear();
+		lines.addAll(kept);
+	}
+
+	private static void put(int entityId, Component text, int color, boolean toYou, long lasts) {
 		Font font = Minecraft.getInstance().font;
 		long now = Util.getMillis();
-		long lasts = Math.min(MAX_MS, BASE_MS + PER_CHAR_MS * text.getString().length());
 		Deque<Line> lines = SAID.computeIfAbsent(entityId, id -> new ArrayDeque<>());
 		// (0.7.51) the same words twice at once (said to you and overheard, or one line sent to several of us) show once
 		// (0.7.597) and words still showing aren't stacked again under themselves: they just stay up longer
@@ -112,15 +175,15 @@ public final class SpeechBubbles {
 		for (java.util.Iterator<Line> it = lines.iterator(); it.hasNext(); ) {
 			Line old = it.next();
 			if (old.said.equals(said) && (now - old.shownAt < REPEAT_MS || old.until - FADE_MS > now)) {
-				if (now - old.shownAt < REPEAT_MS) {
+				if (now - old.shownAt < REPEAT_MS && (old.toYou || !toYou)) {
 					return;
 				}
 				it.remove();
-				lines.addLast(new Line(said, old.rows, color, old.shownAt, Math.max(old.until, now + lasts)));
+				lines.addLast(new Line(said, old.rows, color, old.shownAt, Math.max(old.until, now + lasts), old.toYou || toYou));
 				return;
 			}
 		}
-		lines.addLast(new Line(said, font.split(text, WRAP_WIDTH), color, now, now + lasts));
+		lines.addLast(new Line(said, font.split(text, WRAP_WIDTH), color, now, now + lasts, toYou));
 		while (lines.size() > MAX_LINES) {
 			lines.removeFirst();
 		}
@@ -141,6 +204,14 @@ public final class SpeechBubbles {
 		return out;
 	}
 
+	/**
+	 * A startled "!" pops up over {@code entityId}'s head (Andy, 2026-12-02: when someone with a word for you catches your
+	 * eye, "so you dont generally miss it").
+	 */
+	public static void exclaim(int entityId) {
+		EXCLAIMED.put(entityId, Util.getMillis());
+	}
+
 	/** The newest words over {@code entityId}'s head first shown at or after {@code since} ({@code Util.getMillis()}) and still showing, with their colour; null if none. */
 	static Map.@org.jspecify.annotations.Nullable Entry<List<FormattedCharSequence>, Integer> newestSince(int entityId, long since) {
 		Deque<Line> lines = SAID.get(entityId);
@@ -158,6 +229,7 @@ public final class SpeechBubbles {
 
 	private static void prune() {
 		long now = Util.getMillis();
+		EXCLAIMED.values().removeIf(at -> now - at > EXCLAIM_MS);
 		SAID.values().removeIf(lines -> {
 			lines.removeIf(line -> line.until <= now);
 			return lines.isEmpty();
@@ -167,13 +239,19 @@ public final class SpeechBubbles {
 	/** Render-state extraction: the entity's lines this frame, with their fade. */
 	public static void extract(Entity entity, EntityRenderState state, float partialTicks) {
 		Deque<Line> lines = SAID.isEmpty() ? null : SAID.get(entity.getId());
-		if (lines == null || lines.isEmpty() || entity.isInvisible()) {
+		Long exclaimed = EXCLAIMED.isEmpty() ? null : EXCLAIMED.get(entity.getId());
+		long now = Util.getMillis();
+		long exclaimAge = exclaimed == null || now - exclaimed > EXCLAIM_MS ? -1L : now - exclaimed;
+		if ((lines == null || lines.isEmpty()) && exclaimAge < 0 || entity.isInvisible()) {
 			state.setData(KEY, null);
 			return;
 		}
-		long now = Util.getMillis();
+		if (lines == null) {
+			lines = new ArrayDeque<>();
+		}
 		List<FormattedCharSequence> rows = new ArrayList<>();
 		List<Integer> colors = new ArrayList<>();
+		List<Boolean> toYou = new ArrayList<>();
 		for (Line line : lines) {
 			float alpha = Math.clamp((line.until - now) / (float)FADE_MS, 0.0F, 1.0F) * Math.clamp((now - line.shownAt) / 150.0F, 0.0F, 1.0F);
 			if (alpha <= 0.02F) {
@@ -182,17 +260,19 @@ public final class SpeechBubbles {
 			for (FormattedCharSequence row : line.rows) {
 				rows.add(row);
 				colors.add(ARGB.color(alpha, line.color));
+				toYou.add(line.toYou);
 			}
 		}
 		while (rows.size() > MAX_ROWS) {
 			rows.removeFirst();
 			colors.removeFirst();
+			toYou.removeFirst();
 		}
 		Vec3 at = entity.getAttachments().getNullable(EntityAttachment.NAME_TAG, 0, entity.getYRot(partialTicks));
 		if (at == null) {
 			at = new Vec3(0.0, entity.getBbHeight(), 0.0);
 		}
-		state.setData(KEY, rows.isEmpty() ? null : new Bubble(rows, colors, at));
+		state.setData(KEY, rows.isEmpty() && exclaimAge < 0 ? null : new Bubble(rows, colors, toYou, at, exclaimAge));
 	}
 
 	/** Draws them, facing the camera, over the name tag (the pose is at the entity's feet). */
@@ -214,15 +294,20 @@ public final class SpeechBubbles {
 			away = words.distanceTo(camera.pos);
 		}
 		float scale = SCALE * (float)Math.min(1.0, away / FULL_SIZE_FROM);
-		// (the bottom row's foot just above the name tag; rows are drawn from their top, down)
-		double lift = NAME_TAG_TOP + NAME_TAG_GAP + font.lineHeight * scale;
+		// (the bottom row's foot just above the name tag; rows are drawn from their top, down; a bubble's padding and tail
+		// under words to you go above the name tag too)
+		boolean tailed = n > 0 && bubble.toYou().get(n - 1);
+		double lift = NAME_TAG_TOP + NAME_TAG_GAP + (font.lineHeight + (tailed ? PANEL_PAD_Y + TAIL : 0)) * scale;
 		poseStack.translate(bubble.attachment().x, bubble.attachment().y + lift, bubble.attachment().z);
 		poseStack.rotate(camera.orientation);
 		poseStack.scale(scale, -scale, scale);
+		panels(bubble, font, poseStack, collector);
 		for (int i = 0; i < n; i++) {
 			FormattedCharSequence row = bubble.rows().get(i);
 			int color = bubble.colors().get(i);
-			int background = ARGB.color((int)(ARGB.alpha(color) / 255.0F * BACKGROUND_ALPHA), 0);
+			boolean mine = bubble.toYou().get(i);
+			// (words to you have their chat bubble behind them instead: panels)
+			int background = mine ? 0 : ARGB.color((int)(ARGB.alpha(color) / 255.0F * BACKGROUND_ALPHA), 0);
 			float x = -font.width(row) / 2.0F;
 			float y = (i - n + 1) * (font.lineHeight + 1);
 			// (0.7.597) Andy's clip showed words cut off where a wall stood between them and the camera: like a name tag, a
@@ -231,6 +316,84 @@ public final class SpeechBubbles {
 			collector.submitText(poseStack, x, y, row, false, Font.DisplayMode.SEE_THROUGH, 0xF000F0, faint, background, 0);
 			collector.submitText(poseStack, x, y, row, true, Font.DisplayMode.NORMAL, 0xF000F0, color, 0, 0);
 		}
+		if (bubble.exclaimAge() >= 0) {
+			// the "!": over any words, popping up big and settling, then fading
+			long age = bubble.exclaimAge();
+			float pop = age < EXCLAIM_POP_MS ? 1.35F * age / EXCLAIM_POP_MS : 1.0F + 0.35F * Math.max(0.0F, 1.0F - (age - EXCLAIM_POP_MS) / 160.0F);
+			float alpha = Math.clamp((EXCLAIM_MS - age) / 400.0F, 0.0F, 1.0F);
+			int color = ARGB.color(alpha, EXCLAIM_COLOR);
+			FormattedCharSequence bang = Component.literal("!").getVisualOrderText();
+			float size = EXCLAIM_SCALE * pop;
+			poseStack.pushPose();
+			poseStack.translate(0.0F, -(n * (font.lineHeight + 1)) - 2.0F, 0.0F);
+			poseStack.scale(size, size, size);
+			float bx = -font.width(bang) / 2.0F, by = -font.lineHeight;
+			collector.submitText(poseStack, bx, by, bang, false, Font.DisplayMode.SEE_THROUGH, 0xF000F0, ARGB.color((int)(ARGB.alpha(color) * SEE_THROUGH_ALPHA), color), 0, 0);
+			collector.submitText(poseStack, bx, by, bang, true, Font.DisplayMode.NORMAL, 0xF000F0, color, 0, 0);
+			poseStack.popPose();
+		}
 		poseStack.popPose();
+	}
+
+	/**
+	 * The chat bubbles behind words to you: each run of their rows gets one solid panel (corners cut a pixel, a thin rim),
+	 * and the bottom one a tail down to the speaker. Drawn a hair behind the words (the pose's -z is away from the camera).
+	 */
+	private static void panels(Bubble bubble, Font font, PoseStack poseStack, SubmitNodeCollector collector) {
+		int n = bubble.rows().size();
+		int row = font.lineHeight + 1;
+		for (int start = 0; start < n; start++) {
+			if (!bubble.toYou().get(start)) {
+				continue;
+			}
+			int end = start;
+			int wide = 0, alpha = 0;
+			while (end < n && bubble.toYou().get(end)) {
+				wide = Math.max(wide, font.width(bubble.rows().get(end)));
+				alpha = Math.max(alpha, ARGB.alpha(bubble.colors().get(end)));
+				end++;
+			}
+			float x0 = -wide / 2.0F - PANEL_PAD_X, x1 = wide / 2.0F + PANEL_PAD_X;
+			float y0 = (start - n + 1) * row - PANEL_PAD_Y, y1 = (end - 1 - n + 1) * row + font.lineHeight - 1 + PANEL_PAD_Y;
+			boolean tail = end == n;
+			int fill = ARGB.color(alpha, TO_YOU_BACKGROUND), rim = ARGB.color(alpha, PANEL_RIM);
+			collector.submitCustomGeometry(poseStack, net.minecraft.client.renderer.rendertype.RenderTypes.debugQuads(), (pose, buffer) -> {
+				// the rim: the panel a pixel bigger, corners cut, behind the fill
+				rect(pose, buffer, x0 - 1, y0, x1 + 1, y1, -0.1F, rim);
+				rect(pose, buffer, x0, y0 - 1, x1, y1 + 1, -0.1F, rim);
+				// the fill, corners cut a pixel
+				rect(pose, buffer, x0, y0 + 1, x1, y1 - 1, -0.05F, fill);
+				rect(pose, buffer, x0 + 1, y0, x1 - 1, y1, -0.05F, fill);
+				if (tail) {
+					tri(pose, buffer, -TAIL_HALF - 1, y1, TAIL_HALF + 1, y1, 0.0F, y1 + TAIL + 1, -0.1F, rim);
+					tri(pose, buffer, -TAIL_HALF, y1 - 1, TAIL_HALF, y1 - 1, 0.0F, y1 + TAIL, -0.05F, fill);
+				}
+			});
+			start = end - 1;
+		}
+	}
+
+	private static void rect(PoseStack.Pose pose, com.mojang.blaze3d.vertex.VertexConsumer buffer, float x0, float y0, float x1, float y1, float z, int color) {
+		// (both windings, so it shows whichever way it's culled)
+		buffer.addVertex(pose, x0, y0, z).setColor(color);
+		buffer.addVertex(pose, x0, y1, z).setColor(color);
+		buffer.addVertex(pose, x1, y1, z).setColor(color);
+		buffer.addVertex(pose, x1, y0, z).setColor(color);
+		buffer.addVertex(pose, x0, y0, z).setColor(color);
+		buffer.addVertex(pose, x1, y0, z).setColor(color);
+		buffer.addVertex(pose, x1, y1, z).setColor(color);
+		buffer.addVertex(pose, x0, y1, z).setColor(color);
+	}
+
+	private static void tri(PoseStack.Pose pose, com.mojang.blaze3d.vertex.VertexConsumer buffer, float ax, float ay, float bx, float by, float cx, float cy, float z, int color) {
+		// (a quad with its last corner doubled)
+		buffer.addVertex(pose, ax, ay, z).setColor(color);
+		buffer.addVertex(pose, cx, cy, z).setColor(color);
+		buffer.addVertex(pose, bx, by, z).setColor(color);
+		buffer.addVertex(pose, bx, by, z).setColor(color);
+		buffer.addVertex(pose, ax, ay, z).setColor(color);
+		buffer.addVertex(pose, bx, by, z).setColor(color);
+		buffer.addVertex(pose, cx, cy, z).setColor(color);
+		buffer.addVertex(pose, cx, cy, z).setColor(color);
 	}
 }

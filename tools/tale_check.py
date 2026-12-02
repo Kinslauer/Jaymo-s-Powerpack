@@ -65,7 +65,7 @@ REQUIRED = {
 # Whose kin a captive is, and what a criminal is wanted for (work.jaymoskingdoms.kin.* / crime.* in lang/parts/captures.json).
 KIN = {"daughter", "son", "sister", "brother", "wife", "husband", "mother", "father", "apprentice", "neighbour"}
 CRIMES = {"theft", "murder", "arson", "smuggling", "poaching", "desertion", "kidnapping", "forgery"}
-ENDING_FIELDS = {"text", "reward", "marks", "failed", "town", "returns", "joins", "against", "later"}
+ENDING_FIELDS = {"text", "reward", "marks", "failed", "town", "returns", "joins", "against", "later", "supper"}
 REWARD_FIELDS = {"coins", "items", "relic", "book", "hearts", "reputation"}
 RETURNS = {"thanks", "warning", "recruit", "revenge"}
 # What a companion can truly believe in (Convictions.java); "self" is the companion whose own tale it is.
@@ -133,7 +133,7 @@ def check_condition(c, where, cond, tale):
             check_condition(c, where, part.strip(), tale)
         return
     body = cond[1:] if cond.startswith("!") else cond
-    if body == "powers" or body.startswith("mark:") or body.startswith("done:"):
+    if body in ("powers", "heard") or body.startswith("mark:") or body.startswith("done:"):
         return
     if body in ("night", "day", "human", "cursed", "companion", "moon:full", "moon:new", "moon:blood") or COMPARE.match(body):
         return
@@ -384,6 +384,33 @@ def check_later(c, where, later, tale):
                 c.err(f"{where}.scene[{i}]", "a line is at most 140 characters (it's a speech bubble)")
 
 
+SIGN_KINDS = {"gallows", "pyre", "bunting"}
+
+
+def check_signs(c, tale):
+    """What goes up beside a place while a clock runs (TaleClocks): {"signs": {clock: {"kind", "at"}}}."""
+    signs = tale.get("signs")
+    if signs is None:
+        return
+    if not isinstance(signs, dict):
+        c.err("signs", "signs is {clock name: {kind, at}}")
+        return
+    for name, sign in signs.items():
+        where = f"signs.{name}"
+        if name not in clocks(tale):
+            c.err(where, f"no step starts a clock '{name}'")
+        if not isinstance(sign, dict):
+            c.err(where, "a sign is {kind, at}")
+            continue
+        unknown = set(sign) - {"kind", "at"}
+        if unknown:
+            c.err(where, f"unknown fields {sorted(unknown)}")
+        if sign.get("kind", "gallows") not in SIGN_KINDS:
+            c.err(where, f"kind must be one of {sorted(SIGN_KINDS)}")
+        if sign.get("at") not in tale.get("places", {}):
+            c.err(where, f"at '{sign.get('at')}' is not one of the tale's places")
+
+
 def check_tale(path):
     c = Check(path)
     try:
@@ -396,9 +423,14 @@ def check_tale(path):
             c.err("tale", f"missing '{key}'")
     if c.errors:
         return c.errors
-    unknown = set(tale) - {"title", "arc", "start", "roll", "cast", "places", "first", "steps", "endings"}
+    unknown = set(tale) - {"title", "arc", "start", "roll", "cast", "places", "first", "steps", "endings", "signs", "overheard"}
     if unknown:
         c.err("tale", f"unknown fields {sorted(unknown)}")
+    check_signs(c, tale)
+    if "overheard" in tale:
+        lines = tale["overheard"] if isinstance(tale["overheard"], list) else [tale["overheard"]]
+        for i, line in enumerate(lines[:2]):
+            check_text(c, f"overheard[{i}]", line, tale)
     if not re.match(r"^[a-z0-9_]+$", path.stem):
         c.err("file", "file name must be lower_snake_case")
     check_text(c, "title", tale["title"], tale)

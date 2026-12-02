@@ -108,6 +108,7 @@
       "hours": "day"
     }
   },
+  "signs": {"assize": {"kind": "gallows", "at": "crossroads"}},
   "places": {
     "crossroads": {
       "at": "road",

@@ -921,6 +921,12 @@ public final class JaymosKingdoms implements ModInitializer {
 		HairBasket.register();
 		// 0.5.39: the townsfolk come over to you: questions, quests, requests, bargains, news
 		Approaches.register();
+		PrivateWords.register();
+		Witnesses.register();
+		Shadowers.register();
+		Suppers.register();
+		TaleRumours.register();
+		Glimpses.register();
 		// 0.7.61: villagers react to your deeds (fires put out, lives saved, captives brought home)
 		Deeds.register();
 		Captives.register();

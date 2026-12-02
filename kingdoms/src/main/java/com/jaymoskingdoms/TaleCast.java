@@ -174,7 +174,12 @@ final class TaleCast {
 	private record Hold(ServerPlayer player, int until) {
 	}
 
-	private static final int LETTER = 0, THANKS = 1, RECRUIT = 2, REVENGE = 3;
+	private static final int LETTER = 0, THANKS = 1, RECRUIT = 2, REVENGE = 3, AMBUSH = 4;
+	/**
+	 * One who comes back with a gift and can't find the player this many days running leaves it on their bed instead,
+	 * wrapped, with a note (Andy's beat sheet: the gift in person, and the parcel when you're never home).
+	 */
+	static final int PARCEL_AFTER = 3;
 	private static final int COMING = 0, ASKING = 1, LEAVING = 2;
 
 	private static final class Visit {
@@ -1221,18 +1226,118 @@ final class TaleCast {
 				})));
 			return;
 		}
+		List<ItemStack> gifts = back == null ? List.of() : gifts(back);
+		if (v.kind == THANKS && !gifts.isEmpty()) {
+			// (Andy's beat sheet, the gift in person: they stop, say their piece on the talk card, and hold it out; it's
+			// taken from their hands, or turned down, and either way it's remembered)
+			v.state = ASKING;
+			v.until = tick + HOLD_TICKS;
+			if (mob instanceof Villager villager) {
+				McaCompat.stopFollowing(villager);
+			}
+			hold(mob, player);
+			// (held out wrapped, a cloth bundle)
+			mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BUNDLE));
+			Menus.ask(player, mob, say, List.of(
+				Menus.Choice.of(Component.translatable("tale.jaymoskingdoms.gift.take"), p -> {
+					if (VISITS.contains(v) && v.state == ASKING && mob.isAlive()) {
+						mob.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+						mob.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+						gifts.forEach(g -> give(p, g));
+						// (unwrapped in a short shot on your hands)
+						PrivateWords.unwrap(p, mob);
+						level.playSound(null, p.blockPosition(), SoundEvents.BUNDLE_REMOVE_ONE, SoundSource.PLAYERS, 0.8F, 0.9F);
+						Speech.tell(level, mob, p, Component.translatable("tale.jaymoskingdoms.gift.taken." + level.getRandom().nextInt(3)), Speech.GOLD);
+						depart(level, v, level.getServer().getTickCount());
+					}
+				}),
+				Menus.Choice.of(Component.translatable("tale.jaymoskingdoms.gift.refuse"), p -> {
+					if (VISITS.contains(v) && v.state == ASKING && mob.isAlive()) {
+						mob.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+						// (turned down kindly: they think the better of you for it)
+						McaCompat.hearts(mob, p, 5);
+						Speech.tell(level, mob, p, Component.translatable("tale.jaymoskingdoms.gift.kept." + level.getRandom().nextInt(2)), Speech.GOLD);
+						depart(level, v, level.getServer().getTickCount());
+					}
+				})));
+			return;
+		}
 		Speech.tell(level, mob, player, say, Speech.GOLD);
-		if (back != null) {
-			for (String spec : back.gift()) {
-				int star = spec.indexOf('*');
-				Identifier id = Identifier.tryParse(star < 0 ? spec : spec.substring(0, star));
-				Item item = id == null ? null : BuiltInRegistries.ITEM.getOptional(id).orElse(null);
-				if (item != null) {
-					give(player, new ItemStack(item, star < 0 ? 1 : Math.max(1, parse(spec.substring(star + 1)))));
+		gifts.forEach(g -> give(player, g));
+		depart(level, v, tick);
+	}
+
+	/**
+	 * What {@code back} brings, made: its first gift is a keepsake, with who gave it written on it (Andy's beat sheet: a
+	 * gift should carry its story).
+	 */
+	private static List<ItemStack> gifts(Tales.Return back) {
+		List<ItemStack> out = new ArrayList<>();
+		for (String spec : back.gift()) {
+			int star = spec.indexOf('*');
+			Identifier id = Identifier.tryParse(star < 0 ? spec : spec.substring(0, star));
+			Item item = id == null ? null : BuiltInRegistries.ITEM.getOptional(id).orElse(null);
+			if (item != null) {
+				ItemStack stack = new ItemStack(item, star < 0 ? 1 : Math.max(1, parse(spec.substring(star + 1))));
+				if (out.isEmpty() && !back.name().isEmpty()) {
+					stack.set(net.minecraft.core.component.DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(List.of(
+						Component.translatable("tale.jaymoskingdoms.gift.lore", back.name()).withStyle(net.minecraft.ChatFormatting.GRAY, net.minecraft.ChatFormatting.ITALIC))));
 				}
+				out.add(stack);
 			}
 		}
-		depart(level, v, tick);
+		return out;
+	}
+
+	/**
+	 * {@code back}'s gift, left on {@code player}'s bed: the gifts, and a note from them. False if they have no bed in
+	 * the Overworld, or its ground isn't loaded (they try again another day).
+	 */
+	private static boolean parcel(MinecraftServer server, ServerPlayer player, Tales.Return back) {
+		ServerPlayer.RespawnConfig bed = player.getRespawnConfig();
+		if (bed == null || bed.forced() || bed.respawnData().dimension() != Level.OVERWORLD) {
+			return false;
+		}
+		ServerLevel overworld = server.overworld();
+		BlockPos at = bed.respawnData().pos();
+		if (!overworld.isLoaded(at) || !(overworld.getBlockState(at).getBlock() instanceof net.minecraft.world.level.block.BedBlock)) {
+			return false;
+		}
+		List<ItemStack> all = new ArrayList<>(gifts(back));
+		ItemStack note = new ItemStack(Items.PAPER);
+		note.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, Component.translatable("tale.jaymoskingdoms.gift.note", back.name())
+			.withStyle(s -> s.withItalic(false)));
+		note.set(net.minecraft.core.component.DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(List.of(
+			Component.translatable("tale.jaymoskingdoms.gift.note.text." + overworld.getRandom().nextInt(3)).withStyle(net.minecraft.ChatFormatting.GRAY))));
+		all.add(note);
+		for (ItemStack stack : all) {
+			net.minecraft.world.entity.item.ItemEntity left = new net.minecraft.world.entity.item.ItemEntity(overworld, at.getX() + 0.5, at.getY() + 0.7, at.getZ() + 0.5,
+				stack, 0.0, 0.0, 0.0);
+			left.setUnlimitedLifetime();
+			left.setPickUpDelay(0);
+			overworld.addFreshEntity(left);
+		}
+		return true;
+	}
+
+	/**
+	 * A lure's men ({@link PrivateWords}): fighters at {@code spots}, roused against {@code player}; they come at them
+	 * as revenge does, and go when it's over. How many were made.
+	 */
+	static int ambush(ServerLevel level, ServerPlayer player, List<BlockPos> spots) {
+		JsonObject body = new JsonObject();
+		body.addProperty("body", "fighter");
+		int tick = level.getServer().getTickCount(), made = 0;
+		for (BlockPos at : spots) {
+			Mob man = spawn(level, "visit:" + player.getUUID(), "ambush", body, "", at, false);
+			if (man == null) {
+				continue;
+			}
+			rouse(man, man.getAttached(CAST), player);
+			VISITS.add(new Visit(man, player.getUUID(), AMBUSH, ItemStack.EMPTY, null, null, tick + REVENGE_TICKS));
+			made++;
+		}
+		return made;
 	}
 
 	/** {@code who} stands and faces {@code player} while they talk. */
@@ -1280,14 +1385,16 @@ final class TaleCast {
 				if (player != null && v.back != null && v.kind != REVENGE) {
 					Tales.Return b = v.back;
 					Tales.state(player).returns.remove(b);
-					Tales.state(player).returns.add(new Tales.Return(b.name(), b.body(), Tales.day(level) + 1, b.as(), b.say(), b.gift(), b.faction()));
+					if (!(v.kind == THANKS && !b.gift().isEmpty() && b.tries() + 1 >= PARCEL_AFTER && parcel(server, player, b))) {
+						Tales.state(player).returns.add(new Tales.Return(b.name(), b.body(), Tales.day(level) + 1, b.as(), b.say(), b.gift(), b.faction(), b.tries() + 1));
+					}
 				}
 				depart(level, v, tick);
 				v.until = tick;
 				continue;
 			}
-			if (v.kind == REVENGE) {
-				if (v.state == COMING && mob.distanceToSqr(player) < 12.0 * 12.0) {
+			if (v.kind == REVENGE || v.kind == AMBUSH) {
+				if (v.kind == REVENGE && v.state == COMING && mob.distanceToSqr(player) < 12.0 * 12.0) {
 					v.state = ASKING;
 					Tales.Return back = v.back;
 					Speech.tell(level, mob, player, back == null || back.say().isEmpty() ? Component.translatable("tale.jaymoskingdoms.back.revenge")

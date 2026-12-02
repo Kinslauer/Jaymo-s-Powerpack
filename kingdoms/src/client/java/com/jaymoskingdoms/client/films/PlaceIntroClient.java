@@ -38,7 +38,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * A place's entrance ({@link PlaceIntros}) on your own game: one establishing drift, in the way of {@link BossIntroClient}
- * (black bars, the HUD cleared, the movement keys dead, skippable).
+ * (black bars, the HUD cleared, skippable). Andy, 2026-12-02: the movement keys are never dead in it. Walk, and the
+ * camera glides back to you and the bars go while its name and music play on.
  * <ul>
  * <li><b>Out in the open</b>: the camera starts high and wide on the place's far side, swings slowly round on one side
  * of the line between you and it, coming down as it goes, and settles behind your shoulder looking in.</li>
@@ -67,6 +68,8 @@ public final class PlaceIntroClient {
 	static final double GROUND_MARGIN = 3.0, WALL_MARGIN = 0.3, VIEW_MARGIN = 24.0;
 	/** How long sneak is held to skip (ticks). */
 	static final int SKIP_HOLD = 12;
+	/** Walking off: how long the camera takes to glide back to you (ticks). */
+	static final int WALK_OUT = 14;
 	/** The name: ticks per letter as it's written, how long it stays once written, how long it fades; its scale on screen. */
 	static final int LETTER_TICKS = 2, NAME_HOLD = 50, NAME_FADE = 25;
 	static final float NAME_SCALE = 2.2F;
@@ -82,6 +85,8 @@ public final class PlaceIntroClient {
 	private static String kind = "";
 	private static String name = "";
 	private static int tick, length, sneak, hurtBefore;
+	/** The tick you walked off at (-1: you haven't); the film's music still to play after it ends early (ticks). */
+	private static int walkedAt = -1, musicLeft;
 	/** Ticks since the name began to be written (-1: not now). */
 	private static int nameTick = -1;
 	private static @Nullable CameraType viewBefore;
@@ -120,7 +125,7 @@ public final class PlaceIntroClient {
 		});
 	}
 
-	/** Whether the movement keys are dead: the film is on. */
+	/** Whether the film is on (other films wait for it; the movement keys still answer). */
 	public static boolean locked() {
 		return running;
 	}
@@ -135,6 +140,8 @@ public final class PlaceIntroClient {
 			return;
 		}
 		running = true;
+		walkedAt = -1;
+		musicLeft = 0;
 		kind = play.kind();
 		name = play.name();
 		tick = 0;
@@ -197,8 +204,22 @@ public final class PlaceIntroClient {
 			sneak = minecraft.options.keyShift.isDown() ? sneak + 1 : 0;
 			boolean skipped = hands && !handsBefore || sneak >= SKIP_HOLD || self != null && self.hurtTime > hurtBefore;
 			handsBefore = hands;
-			if (self == null || !self.isAlive() || skipped || ++tick >= length) {
+			boolean walking = minecraft.options.keyUp.isDown() || minecraft.options.keyDown.isDown() || minecraft.options.keyLeft.isDown()
+				|| minecraft.options.keyRight.isDown() || minecraft.options.keyJump.isDown();
+			if (walking && walkedAt < 0) {
+				// (you walk on: the camera comes back to you, the bars go, the name and the music carry on)
+				walkedAt = tick;
+				if (nameTick < 0) {
+					nameTick = 0;
+				}
+			}
+			if (self == null || !self.isAlive() || skipped || ++tick >= length || walkedAt >= 0 && tick - walkedAt >= WALK_OUT) {
+				if (walkedAt >= 0 && tick < length) {
+					musicLeft = length - BARS_OUT - tick;
+				}
 				stop(minecraft, true);
+			} else if (walkedAt >= 0) {
+				hurtBefore = self.hurtTime;
 			} else {
 				hurtBefore = self.hurtTime;
 				if (minecraft.options.getCameraType() != CameraType.THIRD_PERSON_BACK) {
@@ -221,8 +242,11 @@ public final class PlaceIntroClient {
 				nameTick = -1;
 			}
 		}
-		boolean up = running && tick < length - BARS_OUT;
-		SceneMusic.scene("place_intro", up, music);
+		boolean up = running && tick < length - BARS_OUT && walkedAt < 0;
+		if (musicLeft > 0) {
+			musicLeft--;
+		}
+		SceneMusic.scene("place_intro", running && tick < length - BARS_OUT || musicLeft > 0, music);
 		bars += ((up ? 1.0F : 0.0F) - bars) * BAR_EASE;
 		if (!up && bars < 0.01F) {
 			bars = 0.0F;
@@ -295,6 +319,15 @@ public final class PlaceIntroClient {
 				pos = orbit.lerp(settled, s);
 				look = lookAt.lerp(lookAt.add(0.0, -box.getYsize() * 0.25, 0.0), s);
 			}
+		}
+		if (walkedAt >= 0) {
+			// walking off: glide back to just behind you, looking where you look
+			double s = smooth((tick - walkedAt + partialTicks) / WALK_OUT);
+			Vec3 eyes = self.getEyePosition(partialTicks);
+			Vec3 ahead = Vec3.directionFromRotation(self.getViewXRot(partialTicks), self.getViewYRot(partialTicks));
+			Vec3 behind = clipped(self, eyes, eyes.subtract(ahead.scale(SHOULDER_BACK)).add(0.0, 0.3, 0.0));
+			pos = pos.lerp(behind, s);
+			look = look.lerp(eyes.add(ahead.scale(8.0)), s);
 		}
 		Vec3 dir = look.subtract(pos);
 		dir = dir.lengthSqr() < 1.0E-6 ? axis : dir.normalize();

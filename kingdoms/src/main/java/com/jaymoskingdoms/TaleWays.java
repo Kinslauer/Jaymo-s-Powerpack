@@ -319,6 +319,7 @@ final class TaleWays {
 		RandomSource random = RandomSource.create(run.instance.hashCode() * 31L + run.step.hashCode());
 		for (Map.Entry<String, JsonElement> e : Tale.object(step, "clock").entrySet()) {
 			run.vars.putIfAbsent(BY + e.getKey(), Long.toString(today + Tale.between(e.getValue(), 1, random)));
+			TaleClocks.started(run, e.getKey(), today);
 		}
 		String candle = Tale.flag(step, "candle") ? "black" : Tale.string(step, "candle", "");
 		if (!candle.isEmpty() && !candle(level, run, candle)) {
@@ -586,8 +587,10 @@ final class TaleWays {
 		} else if (how.equals("bribe") && won) {
 			Money.charge(player, Tales.faction(player, run), Money.worth(price(t, who)));
 			Recollections.remember(who, player, Recollections.Kind.BRIBED, Component.empty());
+			Witnesses.saw(player, who, "bribe", who.getName().getString(), who);
 		} else if (how.equals("threaten")) {
 			Recollections.remember(who, player, Recollections.Kind.THREATENED, Component.empty());
+			Witnesses.saw(player, who, "threaten", who.getName().getString(), who);
 		}
 		if (!won && player.level() instanceof ServerLevel level) {
 			MutableComponent refuse = Tales.words(player, run, t, "refuse");
