@@ -4,12 +4,10 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-02 21:16). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-02 21:41). Don't edit. -->
 
 ## Waiting for a bot
 
-- [ ] [[Inbox/mythos-k7|mythos-k7]] · for 💻 Odysseus · #2594 · open
-- [ ] [[Inbox/mythos-p2|mythos-p2]] · for 💻 Odysseus · #2598 · open
 - [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
 - [ ] [[Inbox/rpg-classes-models|rpg-classes-models]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
@@ -18,12 +16,13 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
-- [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · 🪶 Quill · claimed
 - [ ] [[Inbox/mythos-k1|mythos-k1]] · ☁️ Cloud · #2593 · claimed
+- [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · 💻 Odysseus · claimed
 
 
 ## In review
 
+- [ ] [[Inbox/mythos-k7|mythos-k7]] · 💻 Odysseus · #2620 · in-review
 
 
 ## Needs Andy
@@ -48,6 +47,7 @@ kanban-plugin: board
 ## Done
 
 **Complete**
+- [x] [[Inbox/Done/mythos-p2|mythos-p2]]
 - [x] [[Inbox/Done/zfighter-heritage-beams-into-combos|zfighter-heritage-beams-into-combos]]
 - [x] [[Inbox/Done/zfighter-gaps-9-afterlife-tourneys|zfighter-gaps-9-afterlife-tourneys]]
 - [x] [[Inbox/Done/zfighter-gaps-8-raids|zfighter-gaps-8-raids]]
@@ -55,7 +55,6 @@ kanban-plugin: board
 - [x] [[Inbox/Done/zfighter-gaps-6-items-wishes|zfighter-gaps-6-items-wishes]]
 - [x] [[Inbox/Done/zfighter-gaps-5-training|zfighter-gaps-5-training]]
 - [x] [[Inbox/Done/zfighter-gaps-4-forms|zfighter-gaps-4-forms]]
-- [x] [[Inbox/Done/zfighter-gaps-3-techniques|zfighter-gaps-3-techniques]]
 
 
 %% kanban:settings
