@@ -161,7 +161,7 @@
     },
     "still_night": {
       "do": "vigil",
-      "scene": [{"op": "hush", "ticks": 1600}, {"op": "sound", "sound": "minecraft:block.beacon.ambient", "at": "stone", "volume": 0.6, "pitch": 0.5, "only": true, "delay": 40}, {"op": "sound", "sound": "minecraft:block.beacon.ambient", "at": "stone", "volume": 0.6, "pitch": 0.5, "only": true, "delay": 400}, {"op": "sound", "sound": "minecraft:block.beacon.ambient", "at": "stone", "volume": 0.6, "pitch": 0.5, "only": true, "delay": 800}],
+      "scene": [{"op": "hush", "ticks": 1600}, {"op": "sound", "sound": "minecraft:block.beacon.ambient", "at": "stone", "volume": 0.6, "pitch": 0.5, "only": true, "delay": 40}, {"op": "sound", "sound": "minecraft:block.beacon.ambient", "at": "stone", "volume": 0.6, "pitch": 0.5, "only": true, "delay": 400}, {"op": "sound", "sound": "minecraft:block.beacon.ambient", "at": "stone", "volume": 0.6, "pitch": 0.5, "only": true, "delay": 800}, {"op": "hum", "ticks": 1500, "delay": 60}],
       "scene_done": [{"op": "crouch", "who": "mother", "ticks": 100}, {"op": "notice", "at": "mother", "ticks": 40, "delay": 10}], "at": "stone", "when": "night", "gap": 9, "goal": "Sit by {place:stone} with {hermit} and {mother}", "mark": "stone_sat_still_night", "left": "walk_home", "then": "walk_home",
       "lines": [
         {"who": "mother", "say": "Davy is with my sister tonight. I wanted to hear it once with my own two arms empty."},

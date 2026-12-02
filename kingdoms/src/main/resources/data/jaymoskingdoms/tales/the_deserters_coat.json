@@ -369,6 +369,7 @@
     },
     "wait_search": {
       "do": "wait",
+      "scene_near": {"at": "loft", "range": 24, "do": [{"op": "search", "at": "loft", "count": 3, "ticks": 1200, "name": "Levy man", "found": "end:taken", "eased": ["Aye, well. Nothing in here but hay and mice.", "Ha. Maybe. Come on, lads, next door.", "Easy, easy. We're only doing as we're told.", "You think so? Well, it's a barn. Barns have hay in."], "again": ["What's it to you? Here, Cobb, give that corner another go.", "Touchy. Why's that, I wonder. Look again.", "Mouthy one, aren't you. Turn it over again, all of it."], "clear": ["Nothing. Next door on the book."], "found_line": ["Here! Up in the hay! There's a man up here!"]}, {"op": "crowd", "at": "loft", "range": 24, "count": 4, "watch": "loft", "delay": 40}]},
       "days": [
         2,
         3
@@ -407,7 +408,7 @@
     },
     "patrol": {
       "do": "vigil",
-      "scene": [{"op": "crouch", "who": "deserter", "ticks": 600, "delay": 20}, {"op": "extra", "as": "patrol", "at": "ford", "ticks": 900, "delay": 100}, {"op": "hold", "who": "+patrol", "item": "minecraft:lantern", "ticks": 800, "delay": 110}, {"op": "walk", "who": "+patrol", "to": "camp", "speed": 0.5, "delay": 120}, {"op": "particles", "kind": "sweat", "at": "deserter", "count": 4, "delay": 300}],
+      "scene": [{"op": "crouch", "who": "deserter", "ticks": 600, "delay": 20}, {"op": "extra", "as": "patrol", "at": "ford", "ticks": 900, "delay": 100}, {"op": "hold", "who": "+patrol", "item": "minecraft:lantern", "ticks": 800, "delay": 110}, {"op": "particles", "kind": "sweat", "at": "deserter", "count": 4, "delay": 300}, {"op": "lie_low", "watcher": "+patrol", "who": "deserter", "ticks": 900, "to": "camp", "caught": "end:taken_road", "mark": "deserter_patrol_saw", "delay": 120, "listen": ["Hold up. Did you hear that?", "Who's there? In the trees?"], "spotted": ["There! In the copse! Two of them!", "Pask! Over here! It's the Ardley lad!"]}],
       "at": "copse",
       "when": "night",
       "gap": 10,
@@ -711,22 +712,7 @@
       "town": [
         "The sergeant finished his book and found nobody. He says the lad must have slipped the patrols. On his own, he says. I'd not put him right."
       ],
-      "later": [
-        {
-          "days": [
-            15,
-            30
-          ],
-          "letter": {
-            "from": "{deserter}",
-            "lines": [
-              "I am over the water and working for a wheelwright who has not asked where I learned to carry a pike.",
-              "They are raising a levy here too. I saw the notice go up on the board. I stood and read every line of it, and then I went back to work.",
-              "Tell them at home I am warm enough. Tell them the coat was the last thing of theirs I owned, and I do not miss it."
-            ]
-          }
-        }
-      ]
+      "later": [{"days": [15, 30], "letter": {"from": "A far town, and no name", "lines": ["I am over the water and working for a wheelwright who has not asked where I learned to carry a pike.", "They are raising a levy here too. I saw the notice go up on the board. I stood and read every line of it, and then I went back to work.", "Tell them at home I am warm enough. Tell them the coat was the last thing of theirs I owned, and I do not miss it."]}}]
     },
     "pardoned": {
       "text": {

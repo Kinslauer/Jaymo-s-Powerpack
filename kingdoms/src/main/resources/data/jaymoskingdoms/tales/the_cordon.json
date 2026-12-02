@@ -946,7 +946,7 @@
     },
     "out_walk": {
       "do": "escort",
-      "scene": [{"op": "follow", "who": "walker_hobb", "dist": 3, "ticks": 6000}, {"op": "follow", "who": "walker_two", "dist": 4, "ticks": 6000}, {"op": "follow", "who": "walker_three", "dist": 5, "ticks": 6000}, {"op": "follow", "who": "walker_four", "dist": 6, "ticks": 6000}, {"op": "follow", "who": "walker_five", "dist": 7, "ticks": 6000}, {"op": "unfollow", "who": "walker_five", "delay": 1200}, {"op": "crouch", "who": "walker_five", "ticks": 200, "delay": 1210}, {"op": "say", "who": "walker_five", "line": "Go on. I can't. My legs are gone.", "delay": 1220}, {"op": "follow", "who": "walker_five", "dist": 5, "ticks": 4800, "delay": 1600}],
+      "scene": [{"op": "follow", "who": "walker_hobb", "dist": 3, "ticks": 6000}, {"op": "follow", "who": "walker_two", "dist": 4, "ticks": 6000}, {"op": "follow", "who": "walker_three", "dist": 5, "ticks": 6000}, {"op": "follow", "who": "walker_four", "dist": 6, "ticks": 6000}, {"op": "follow", "who": "walker_five", "dist": 7, "ticks": 6000}, {"op": "straggle", "who": "walker_five", "ticks": 3600, "delay": 1200, "line": "Go on. I can't. My legs are gone.", "back": "You came back. You daft beggar. Give me your arm, then.", "mark": "cordon_went_back", "dist": 3}],
       "scene_done": [{"op": "unfollow", "who": "walker_hobb"}, {"op": "unfollow", "who": "walker_two"}, {"op": "unfollow", "who": "walker_three"}, {"op": "unfollow", "who": "walker_four"}, {"op": "unfollow", "who": "walker_five"}],
       "who": "sister",
       "with": [
@@ -988,6 +988,8 @@
     },
     "tell": {
       "do": "talk",
+      "scene_done": [{"op": "walk", "who": "sister", "to": "gate", "speed": 0.5, "delay": 40, "if": "mark:cordon_cured_sister"}, {"op": "walk", "who": "sister", "to": "gate", "speed": 0.5, "delay": 40, "if": "sister=well"}, {"op": "look", "who": "giver", "at": "sister", "delay": 200}, {"op": "look", "who": "sister", "at": "giver", "delay": 200}, {"op": "particles", "kind": "tears", "at": "giver", "count": 6, "delay": 220}],
+      "scene": [{"op": "walk", "who": "giver", "to": "gate", "speed": 0.5}],
       "who": "giver",
       "goal": "Tell {giver} how it went",
       "say": {
@@ -1027,6 +1029,8 @@
     },
     "tell_out": {
       "do": "talk",
+      "scene_done": [{"op": "walk", "who": "sister", "to": "gate", "speed": 0.5, "delay": 40, "if": "mark:cordon_cured_sister"}, {"op": "walk", "who": "sister", "to": "gate", "speed": 0.5, "delay": 40, "if": "sister=well"}, {"op": "look", "who": "giver", "at": "sister", "delay": 200}, {"op": "look", "who": "sister", "at": "giver", "delay": 200}, {"op": "particles", "kind": "tears", "at": "giver", "count": 6, "delay": 220}],
+      "scene": [{"op": "walk", "who": "giver", "to": "gate", "speed": 0.5}],
       "who": "giver",
       "goal": "Tell {giver} how it went",
       "say": {

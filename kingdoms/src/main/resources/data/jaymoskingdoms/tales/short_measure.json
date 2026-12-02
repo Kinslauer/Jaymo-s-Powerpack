@@ -517,7 +517,7 @@
     },
     "stand_scales": {
       "do": "vigil",
-      "scene": [{"op": "crowd", "at": "barn", "range": 48, "count": 12, "watch": "player"}, {"op": "walk", "who": "steward", "to": "barn", "speed": 0.6, "delay": 600}],
+      "scene": [{"op": "crowd", "at": "barn", "range": 48, "count": 12, "watch": "player"}, {"op": "mount", "who": "steward", "to": "barn", "back": 24, "ticks": 2400, "delay": 600}],
       "at": "barn",
       "when": "day",
       "radius": 12,

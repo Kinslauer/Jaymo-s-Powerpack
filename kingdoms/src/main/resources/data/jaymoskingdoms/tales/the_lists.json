@@ -244,7 +244,7 @@
     },
     "ready": {
       "do": "talk",
-      "scene_done": [{"op": "sound", "sound": "minecraft:item.armor.equip_iron", "at": "player", "volume": 1.0}, {"op": "sound", "sound": "minecraft:item.armor.equip_chain", "at": "player", "volume": 1.0, "delay": 15}, {"op": "sound", "sound": "minecraft:item.armor.equip_iron", "at": "player", "volume": 1.0, "pitch": 0.8, "delay": 35}],
+      "scene_done": [{"op": "sound", "sound": "minecraft:item.armor.equip_iron", "at": "player", "volume": 1.0}, {"op": "sound", "sound": "minecraft:item.armor.equip_chain", "at": "player", "volume": 1.0, "delay": 15}, {"op": "sound", "sound": "minecraft:item.armor.equip_iron", "at": "player", "volume": 1.0, "pitch": 0.8, "delay": 35}, {"op": "visor", "name": "{knight}'s Helm", "delay": 40}, {"op": "visor", "on": false, "delay": 220}],
       "who": "giver",
       "goal": "Make ready for the melee with {giver}",
       "say": {
@@ -659,6 +659,7 @@
     },
     "muster": {
       "do": "talk",
+      "scene_done": [{"op": "visor", "name": "{knight}'s Helm"}],
       "scene": [{"op": "ring", "at": "lists", "block": "minecraft:oak_fence", "radius": 8, "ticks": 12000}, {"op": "crowd", "at": "lists", "range": 48, "count": 12, "watch": "lists"}, {"op": "extra", "if": "mark:barley_cut_in", "as": "corin", "name": "Corin", "male": true, "at": "lists", "ticks": 9000, "delay": 100}, {"op": "walk", "if": "mark:barley_cut_in", "who": "+corin", "to": "player", "speed": 0.6, "delay": 110}, {"op": "say", "if": "mark:barley_cut_in", "who": "+corin", "line": "Heard there was a fool fighting in borrowed harness. Came to see. I'm not cheering, mind.", "range": 16, "delay": 240}],
       "who": "giver",
       "goal": "Go to {giver}: the melee is today",
@@ -748,7 +749,7 @@
     "final": {
       "do": "foe",
       "scene": [{"op": "say", "who": "marshal", "line": "Hale!", "color": "gold", "range": 48}],
-      "scene_done": [{"op": "walk", "who": "knight", "to": "player", "speed": 0.5, "delay": 20}, {"op": "crowd", "at": "lists", "range": 48, "count": 10, "watch": "knight", "delay": 20}, {"op": "say", "if": "mark:barley_cut_in", "who": "+corin", "line": "Middling.", "range": 24, "delay": 200}],
+      "scene_done": [{"op": "walk", "who": "knight", "to": "player", "speed": 0.5, "delay": 20}, {"op": "crowd", "at": "lists", "range": 48, "count": 10, "watch": "knight", "delay": 20}, {"op": "say", "if": "mark:barley_cut_in", "who": "+corin", "line": "Middling.", "range": 24, "delay": 200}, {"op": "visor", "on": false, "delay": 10}],
       "who": "rival",
       "when": "day",
       "goal": "Last bout: make {rival} yield",

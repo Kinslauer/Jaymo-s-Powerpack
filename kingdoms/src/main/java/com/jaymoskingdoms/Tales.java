@@ -2192,6 +2192,10 @@ public final class Tales {
 		// (a choice made where someone could see it: they may come about it)
 		Tale told = Tale.get(run.tale);
 		Witnesses.affronted(player, Tale.strings(reply.get("against")), told == null ? "" : told.title());
+		if (told != null && reply.has("scene") && player.level() instanceof ServerLevel here) {
+			// (what's seen as the line is said: the benches' cheer, a mutter, a laugh)
+			TaleScenes.play(here, player, run, told, reply.get("scene"), true);
+		}
 		go(player, run, reply.has("then") ? reply.get("then") : step.get("then"), who);
 	}
 

@@ -40,12 +40,16 @@ STEP_FIELDS = {
     "lamps": {"at", "count", "failed"},
     "rescue": {"who", "at", "kin", "stars", "failed"},
     "capture": {"who", "at", "crime", "stars", "failed", "let_go"},
+    "use": {"item", "near", "at", "radius", "ticks", "take", "beast"},
 }
 # (step kinds whose work is done by other code, which doesn't read the step's hour)
-UNGATED = {"slay", "wait", "await", "defend", "pack", "build", "blast", "stash", "lamps", "rescue", "capture"}
+UNGATED = {"slay", "wait", "await", "defend", "pack", "build", "blast", "stash", "lamps", "rescue", "capture", "use"}
 # ("opens": gates of a written start's build that open once the step is done)
 COMMON = {"do", "goal", "journal", "then", "give", "mark", "pay", "hidden", "within", "late", "until", "clock", "when", "candle", "opens",
           "scene", "scene_talk", "scene_near", "scene_done"}
+# (Hails.java) what a "hail" move answers: a kind of hail, or one act
+HAIL_KEYS = {"friendly", "funny", "mean", "calm", "greet", "wave", "compliment", "thank", "encourage", "joke", "tease", "antagonize", "mock",
+             "rude_gesture", "defuse", "apologise", "stand_down"}
 # (TaleScenes.java) a scene's moves, and the fields each takes besides "op", "delay" and "if"
 SCENE_OPS = {
     "glimpse": {"at", "ticks"}, "notice": {"at", "ticks"}, "work": {"who", "every", "ticks"}, "film": {"from", "up", "side", "at", "ticks"}, "kneel": {"to", "ticks"}, "hush": {"ticks"},
@@ -54,7 +58,16 @@ SCENE_OPS = {
     "sit": {"who", "facing"}, "stand": {"who"}, "follow": {"who", "dist", "ticks"}, "unfollow": {"who"},
     "crowd": {"at", "range", "count", "watch"}, "sound": {"sound", "at", "volume", "pitch", "only"},
     "particles": {"kind", "at", "count"}, "rain": {"ticks"}, "block": {"at", "block"}, "ring": {"at", "block", "radius", "ticks"}, "beasts": {"kind", "at", "count", "watch"}, "tree": set(), "wear": {"who", "item", "slot", "ticks"}, "page": {"title", "by", "lines"},
-    "extra": {"as", "name", "at", "ticks", "female", "hooded", "male"}, "effect": {"who", "effect", "ticks", "level"}, "item": {"item", "name", "at"},
+    "extra": {"as", "name", "at", "ticks", "female", "hooded", "male", "child"}, "effect": {"who", "effect", "ticks", "level"}, "item": {"item", "name", "at"},
+    # (TaleBeats.java) moves that answer what you do
+    "hail": {"who", "ticks", "again"} | HAIL_KEYS, "mark": {"mark"}, "visor": {"on", "name"},
+    "search": {"at", "count", "ticks", "found", "name", "item", "most", "eased", "again", "clear", "found_line"},
+    "lie_low": {"watcher", "who", "ticks", "near", "to", "caught", "mark", "listen", "spotted"},
+    "pace": {"who", "at", "every", "ticks", "mark", "behind", "even", "ahead"}, "ahead": {"who", "at", "ticks", "while", "line"},
+    "straggle": {"who", "ticks", "line", "back", "mark", "dist", "follow"}, "dim": {"days", "kind"},
+    "rope": {"who", "ticks", "name", "mark", "slipped", "then", "ask", "held"}, "hum": {"ticks"},
+    "dress": {"at", "range", "kind", "color", "other", "name"}, "trail": {"from", "to", "far", "ticks", "second"},
+    "circle": {"who", "at", "radius", "lines"}, "mount": {"who", "kind", "back", "to", "ticks"}, "frame": {"at", "item", "name"}, "climb_down": {"who", "up"},
 }
 SCENE_PARTICLES = {"smoke", "ash", "crows", "embers", "tears", "sweat", "dust", "leaves", "hearts", "sparks", "bubbles", "splash"}
 # (docs/StoryQuests-Plan.md, section 7) when a step can be done, how a try is made, how someone is dressed
@@ -73,6 +86,7 @@ REQUIRED = {
     "stash": {"at", "item", "count"}, "lamps": {"at", "count"},
     "rescue": {"who", "at"}, "capture": {"who", "at"}, "await": {"who"},
     "name": {"who", "suspects"}, "vigil": {"at", "lines"}, "tail": {"who", "to", "seen", "lost"}, "reap": {"at", "count"},
+    "use": {"item"},
 }
 # Whose kin a captive is, and what a criminal is wanted for (work.jaymoskingdoms.kin.* / crime.* in lang/parts/captures.json).
 KIN = {"daughter", "son", "sister", "brother", "wife", "husband", "mother", "father", "apprentice", "neighbour"}
@@ -147,7 +161,11 @@ def check_condition(c, where, cond, tale):
     body = cond[1:] if cond.startswith("!") else cond
     if body in ("powers", "heard") or body.startswith("mark:") or body.startswith("done:"):
         return
-    if body in ("night", "day", "human", "cursed", "companion", "moon:full", "moon:new", "moon:blood") or COMPARE.match(body):
+    if body in ("night", "day", "human", "cursed", "companion", "moon:full", "moon:new", "moon:blood", "crouched") or COMPARE.match(body):
+        return
+    if body.startswith("has:"):
+        if not ITEM.match(body[4:]):
+            c.err(where, f"'{body}': has:<item id>")
         return
     if body.startswith("exists:"):
         if not ITEM.match(body[7:]):
@@ -433,7 +451,7 @@ def check_target(c, where, key, tale):
         c.err(where, f"'{key}' is no role, place, player, giver, stranger or companion")
 
 
-def check_scene_moves(c, where, moves, tale):
+def check_scene_moves(c, where, moves, tale, edges=None):
     if isinstance(moves, dict):
         moves = [moves]
     if not isinstance(moves, list):
@@ -447,9 +465,24 @@ def check_scene_moves(c, where, moves, tale):
         unknown = set(m) - {"op", "delay", "if"} - SCENE_OPS[m["op"]]
         if unknown:
             c.err(w, f"unknown fields {sorted(unknown)} for '{m['op']}'")
-        for f in ("at", "who", "from", "to", "watch", "facing"):
+        for f in ("at", "who", "from", "to", "watch", "facing", "watcher"):
             if f in m:
                 check_target(c, f"{w}.{f}", m[f], tale)
+        if m["op"] == "hail":
+            for k in HAIL_KEYS & set(m):
+                check_scene_moves(c, f"{w}.{k}", m[k], tale, edges)
+        for f in ("found", "caught", "slipped") + (("then",) if m["op"] == "rope" else ()):
+            if f in m:
+                if edges is None:
+                    c.err(w, f"'{f}' can't lead anywhere from here")
+                else:
+                    check_then(c, f"{w}.{f}", m[f], tale, edges)
+        for f in ("eased", "again", "clear", "found_line", "listen", "spotted", "behind", "even", "ahead", "ask", "lines"):
+            if f in m and m["op"] not in ("page", "hail"):
+                for line in (m[f] if isinstance(m[f], list) else [m[f]]):
+                    check_text(c, f"{w}.{f}", line, tale)
+        if m["op"] == "dim" and m.get("kind", "stride") not in ("stride", "blow", "dig"):
+            c.err(w, "kind is one of stride, blow, dig")
         if "line" in m:
             check_text(c, f"{w}.line", m["line"], tale)
         if m["op"] == "particles" and m.get("kind", "smoke") not in SCENE_PARTICLES:
@@ -607,14 +640,14 @@ def check_tale(path):
             c.err(where, f"unknown fields {sorted(unknown)} for '{do}'")
         for field in ("scene", "scene_talk", "scene_done"):
             if field in step:
-                check_scene_moves(c, f"{where}.{field}", step[field], tale)
+                check_scene_moves(c, f"{where}.{field}", step[field], tale, edges)
         if "scene_near" in step:
             near = step["scene_near"]
             if not isinstance(near, dict) or "do" not in near or set(near) - {"at", "range", "do"}:
                 c.err(f"{where}.scene_near", "scene_near is { at, range, do: [moves] }")
             else:
                 check_target(c, f"{where}.scene_near.at", near.get("at", "player"), tale)
-                check_scene_moves(c, f"{where}.scene_near.do", near["do"], tale)
+                check_scene_moves(c, f"{where}.scene_near.do", near["do"], tale, edges)
         if "candle" in step and step["candle"] is not True and step["candle"] != "white":
             c.err(where, "'candle' must be true (a black one) or \"white\"")
         missing = REQUIRED[do] - set(step)
@@ -671,7 +704,7 @@ def check_tale(path):
                 if "say" not in r or "then" not in r:
                     c.err(rw, "a reply needs 'say' and 'then'")
                     continue
-                unknown = set(r) - {"say", "then", "if", "needs_item", "needs_coins", "mark", "journal", "against", "returns", "try", "for", "irks", "lie"}
+                unknown = set(r) - {"say", "then", "if", "needs_item", "needs_coins", "mark", "journal", "against", "returns", "try", "for", "irks", "lie", "scene"}
                 if unknown:
                     c.err(rw, f"unknown fields {sorted(unknown)}")
                 check_text(c, rw + ".say", r["say"], tale, extra=("price",) if r.get("try", {}).get("how") in ("bribe", "dice") else ())
@@ -689,6 +722,8 @@ def check_tale(path):
                 if "journal" in r:
                     check_text(c, rw + ".journal", r["journal"], tale)
                 check_then(c, rw, r["then"], tale, edges)
+                if "scene" in r:
+                    check_scene_moves(c, rw + ".scene", r["scene"], tale, edges)
                 if "against" in r:
                     check_against(c, rw + ".against", r["against"], tale)
                 if "returns" in r:
@@ -752,7 +787,7 @@ def check_tale(path):
                     continue
                 for i, line in enumerate(lines):
                     lw = f"{where}.lines[{i}]"
-                    unknown = set(line) - {"who", "say", "sound", "if", "mark"}
+                    unknown = set(line) - {"who", "say", "sound", "if", "mark", "until", "wait"}
                     if unknown:
                         c.err(lw, f"unknown fields {sorted(unknown)}")
                     if "say" not in line and "sound" not in line:
@@ -765,8 +800,20 @@ def check_tale(path):
                         c.err(lw, f"'{line['sound']}' is not a sound id")
                     if "if" in line:
                         check_condition(c, lw, line["if"], tale)
+                    if "until" in line:
+                        check_condition(c, lw, line["until"], tale)
             if "left" in step:
                 check_then(c, where + ".left", step["left"], tale, edges)
+        elif do == "use":
+            check_item(c, where, step["item"])
+            if "at" in step:
+                check_place(c, where, step["at"], tale)
+            if "near" in step and step["near"] != "fire":
+                c.err(where, "near is \"fire\" (a naked flame within a few blocks)")
+            if "beast" in step and not ITEM.match(step["beast"]):
+                c.err(where, f"'{step['beast']}' is not an entity id")
+            if "beast" not in step and "near" not in step and "at" not in step:
+                c.err(where, "a use is held at a fire ('near') or a place ('at'), or given to a 'beast'")
         elif do == "reap":
             check_place(c, where, step["at"], tale)
             if not (isinstance(step["count"], int) and 1 <= step["count"] <= 60):
@@ -942,6 +989,21 @@ def check_tale(path):
             ends(sus.get("then"))
             ends(sus.get("doubted"))
         ends(step.get("none", {}).get("then") if isinstance(step.get("none"), dict) else None)
+        # (a scene's moves can end it too: soldiers who find him, a patrol that sees you, a rope let go)
+        def moves_end(moves):
+            for mv in moves if isinstance(moves, list) else [moves] if isinstance(moves, dict) else []:
+                if not isinstance(mv, dict):
+                    continue
+                for field in ("found", "caught", "slipped") + (("then",) if mv.get("op") == "rope" else ()):
+                    ends(mv.get(field))
+                for k in HAIL_KEYS:
+                    if mv.get("op") == "hail" and k in mv:
+                        moves_end(mv[k])
+        for field in ("scene", "scene_talk", "scene_done"):
+            moves_end(step.get(field))
+        moves_end(step.get("scene_near", {}).get("do") if isinstance(step.get("scene_near"), dict) else None)
+        for r in step.get("replies", []):
+            moves_end(r.get("scene"))
     for eid, ending in tale["endings"].items():
         where = f"endings.{eid}"
         if eid not in used:

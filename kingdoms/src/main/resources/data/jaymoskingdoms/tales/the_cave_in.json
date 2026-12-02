@@ -4,11 +4,12 @@
   "roll": { "past": ["deserter", "outlaw", "informer"] },
   "cast": {
     "quiet": { "name": ["Harl Dunmere", "Brand Ostrey", "Wace Tolliver"], "body": "fighter", "at": "minehead", "health": 60, "damage": 6, "armor": 6, "hand": "minecraft:iron_pickaxe" },
-    "hurt": { "name": ["Osric Lunt", "Ebb Carrow", "Dag Fennimore"], "body": "villager", "job": "toolsmith", "at": "minehead" },
+    "hurt": { "name": ["Osric Lunt", "Ebb Carrow", "Dag Fennimore"], "body": "villager", "job": "toolsmith", "at": {"?mark:cavein_hurt_at_inn": "inn", "?": "minehead"} },
     "healer": { "name": ["Wenna Ashby", "Jude Marlow", "Sabra Kell"], "body": "villager", "job": "cleric", "female": true, "at": "minehead" },
     "hunter": { "name": ["Ralf Stannard", "Gerent Voss", "Mather Crane"], "body": "fighter", "at": "ford", "health": 80, "damage": 8, "armor": 10, "hand": "minecraft:iron_sword", "chest": "minecraft:iron_chestplate", "men": 2, "female": false }
   },
   "places": {
+    "inn": {"at": "tavern", "name": "the inn"},
     "mine": { "at": "wild", "from": "home", "dist": [150, 300], "name": "the Number Two heading" },
     "minehead": { "at": "near", "from": "mine", "dist": [15, 35], "name": "the minehead" },
     "ford": { "at": "road", "from": "home", "dist": [120, 220], "name": "the ford on the mine road" }
@@ -80,7 +81,8 @@
       "then": "healer_talk"
     },
     "healer_talk": {
-      "do": "talk", "who": "healer", "goal": "Speak with {healer}",
+      "do": "talk",
+      "scene_done": [{"op": "mark", "mark": "cavein_hurt_at_inn"}], "who": "healer", "goal": "Speak with {healer}",
       "say": {
         "?past=deserter": [
           "That'll do. Hold this end. No, tighter, he's a miner, he'll not break. Well. He has broken, but not there.",
@@ -101,7 +103,8 @@
       ]
     },
     "hurt_more": {
-      "do": "talk", "who": "hurt", "goal": "Ask {hurt} about the hours in the dark",
+      "do": "talk",
+      "scene_talk": [{"op": "sit", "who": "hurt", "facing": "player"}, {"op": "hold", "who": "hurt", "item": "minecraft:honey_bottle", "ticks": 400}, {"op": "film", "from": "player", "up": 1.4, "side": 0.8, "at": "hurt", "ticks": 100, "delay": 20}], "who": "hurt", "goal": "Ask {hurt} about the hours in the dark, at {place:inn}",
       "say": {
         "?past=deserter": "He talked in his sleep, the little he slept. 'Fourth file, hold.' 'Don't light it.' Over and over, don't light it. And he shared out the water by measure, scratching the flask, like a quartermaster. Took the smallest measure himself. I've worked with drovers. They take the biggest.",
         "?past=outlaw": "When we thought the air was going, he said a thing. He said, 'I'd as soon it was a hill as a rope.' Then he saw I'd heard, and said nothing more for six hours. And he shared out the water by measure, and took the smallest himself. I've known honest men who didn't.",
@@ -217,7 +220,7 @@
       "then": "to_ford"
     },
     "to_ford": { "do": "go",
-      "scene_near": {"at": "ford", "range": 30, "do": [{"op": "glimpse", "at": "hunter", "ticks": 50}, {"op": "hold", "who": "hunter", "item": "minecraft:paper", "ticks": 300}, {"op": "say", "who": "hunter", "line": "By writ and seal! I am looking for a man, and I mean to have him.", "range": 32, "delay": 30}]}, "to": "ford", "goal": "Meet {hunter} at the ford", "then": { "?past=deserter": "writ_deserter", "?past=outlaw": "writ_outlaw", "?": "writ_informer" } },
+      "scene_near": {"at": "ford", "range": 48, "do": [{"op": "mount", "who": "hunter", "to": "ford", "back": 20, "ticks": 2400}, {"op": "glimpse", "at": "hunter", "ticks": 50, "delay": 120}, {"op": "hold", "who": "hunter", "item": "minecraft:paper", "ticks": 300, "delay": 120}, {"op": "say", "who": "hunter", "line": "By writ and seal! I am looking for a man, and I mean to have him.", "range": 32, "delay": 150}]}, "to": "ford", "goal": "Meet {hunter} at the ford", "then": { "?past=deserter": "writ_deserter", "?past=outlaw": "writ_outlaw", "?": "writ_informer" } },
     "writ_deserter": {
       "do": "talk",
       "scene_talk": [{"op": "page", "delay": 40, "title": "A Drawing", "lines": ["A face in charcoal: {quiet}, younger and thinner, the hair cut short.\n\nUnder it, in a clerk's hand: Ran from the colours. A reward for word of him."]}], "who": "hunter", "goal": "Speak with {hunter}",
@@ -466,6 +469,7 @@
     },
     "stayed_slain": {
       "text": "{hunter} is dead at the ford and {quiet} is back at the face. He watches the mine road when he thinks nobody sees.",
+      "returns": {"who": "quiet", "days": [9, 16], "as": "thanks", "say": "I came the long way round so nobody'd see me on your step. I've no words for it. I've a tally of days on a rock down there, and it stops now. That's all. That's thanks."},
       "reward": { "coins": 16, "hearts": 8, "reputation": 8 },
       "marks": ["cavein_slew_hunter"],
       "town": ["Three men dead at the ford on the mine road, and nobody at the mine knows a thing about it. Not one thing.", "The Number Two's open again. They've a man there who works like two and sits facing the door."]

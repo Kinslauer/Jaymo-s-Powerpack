@@ -90,7 +90,8 @@ public final class CalamitiesClient {
 		if (level == null || minecraft.isPaused()) {
 			return;
 		}
-		float felt = thump;
+		// (a tale's faint hum is felt the same way, finer)
+		float felt = Math.max(thump, com.jaymoskingdoms.client.TaleBeatsClient.tremor());
 		thump = Math.max(0.0F, thump - THUMP_FADE);
 		if (level.dimension() != Level.OVERWORLD || Calamities.CLIENT.isEmpty()) {
 			sand = ease(sand, 0.0F);

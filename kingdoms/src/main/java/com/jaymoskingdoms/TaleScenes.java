@@ -83,6 +83,7 @@ import org.jspecify.annotations.Nullable;
  * {@code +as}, and gone again after.</li>
  * <li>{@code effect} (who, effect, ticks, level), {@code item} (item, name, at): an effect on them; a thing left lying there.</li>
  * </ul>
+ * An {@code extra} can be a {@code child}. More moves, the ones that answer what you do, are {@link TaleBeats}'s.
  */
 final class TaleScenes {
 	/** A role trailing you: who, at what distance, until when. */
@@ -132,7 +133,7 @@ final class TaleScenes {
 		play(level, player, run, tale, step.get("scene_done"), true);
 	}
 
-	private static void play(ServerLevel level, ServerPlayer player, Tales.Run run, Tale tale, @Nullable JsonElement moves, boolean after) {
+	static void play(ServerLevel level, ServerPlayer player, Tales.Run run, Tale tale, @Nullable JsonElement moves, boolean after) {
 		for (JsonObject move : Tale.objects(moves)) {
 			String cond = Tale.string(move, "if", "");
 			if (!cond.isEmpty() && !Tales.holds(player, run, cond)) {
@@ -153,7 +154,7 @@ final class TaleScenes {
 
 	// ---- where ---------------------------------------------------------------------------------------------------------------
 
-	private static @Nullable Entity who(ServerLevel level, ServerPlayer player, Tales.Run run, String role) {
+	static @Nullable Entity who(ServerLevel level, ServerPlayer player, Tales.Run run, String role) {
 		return switch (role) {
 			case "", "player" -> player;
 			case "giver" -> level.getEntity(UUID.fromString(run.giver));
@@ -185,7 +186,7 @@ final class TaleScenes {
 	}
 
 	/** Where {@code key} is: someone's eyes, or a place's ground. */
-	private static @Nullable Vec3 where(ServerLevel level, ServerPlayer player, Tales.Run run, Tale tale, String key) {
+	static @Nullable Vec3 where(ServerLevel level, ServerPlayer player, Tales.Run run, Tale tale, String key) {
 		Entity e = tale.place(key) == null ? who(level, player, run, key) : null;
 		if (e != null) {
 			return e instanceof LivingEntity l ? l.getEyePosition() : e.position();
@@ -207,7 +208,7 @@ final class TaleScenes {
 		};
 	}
 
-	private static void walkTo(Mob mob, Vec3 to, float speed) {
+	static void walkTo(Mob mob, Vec3 to, float speed) {
 		if (mob instanceof Villager v) {
 			v.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(BlockPos.containing(to), speed, 1));
 		} else {
@@ -489,6 +490,10 @@ final class TaleScenes {
 				}
 				v.setPersistenceRequired();
 				v.setPermanentlyInvulnerable(true);
+				if (Tale.flag(m, "child")) {
+					// (a child at a skirt, or at the table)
+					v.setAge(-24000 * 5);
+				}
 				if (Tale.flag(m, "hooded")) {
 					v.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));
 				}
@@ -519,11 +524,15 @@ final class TaleScenes {
 				drop.setDeltaMovement(Vec3.ZERO);
 				level.addFreshEntity(drop);
 			}
-			default -> JaymosKingdoms.LOGGER.warn("Tale {}: no scene move '{}'", run.tale, op);
+			default -> {
+				if (!TaleBeats.move(level, player, run, tale, m, op)) {
+					JaymosKingdoms.LOGGER.warn("Tale {}: no scene move '{}'", run.tale, op);
+				}
+			}
 		}
 	}
 
-	private static Item item(String id) {
+	static Item item(String id) {
 		Identifier key = Identifier.tryParse(id);
 		return key == null ? Items.PAPER : BuiltInRegistries.ITEM.getOptional(key).orElse(Items.PAPER);
 	}
@@ -567,6 +576,17 @@ final class TaleScenes {
 		} else if (!player.getInventory().add(book)) {
 			player.drop(book, false, net.minecraft.util.Prediction.SERVER_ONLY);
 		}
+	}
+
+	/** (TaleBeats) {@code mob} trails {@code player} at {@code dist} for {@code ticks}. */
+	static void follow(ServerPlayer player, Mob mob, double dist, int ticks, long now) {
+		FOLLOWS.removeIf(f -> f.who() == mob);
+		FOLLOWS.add(new Follow(player.getUUID(), mob, dist, now + Math.max(20, ticks)));
+	}
+
+	/** (TaleBeats) {@code mob} trails nobody any more. */
+	static void unfollow(Mob mob) {
+		FOLLOWS.removeIf(f -> f.who() == mob);
 	}
 
 	// ---- the tick ------------------------------------------------------------------------------------------------------------
