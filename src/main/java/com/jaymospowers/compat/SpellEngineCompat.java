@@ -78,6 +78,10 @@ public final class SpellEngineCompat {
 				SpellContainerSource.MAIN_HAND.name());
 			ContainerCompat.addProvider(SpellEngineCompat::worn);
 			SpellThrows.init();
+			// a dodge (Left Alt) is Spell Engine's roll, and a blow it slips is an evasion: the class trees' upgrades that wait
+			// on a roll (Kingdoms' SpellUpgrades: the traps, Phase Shift, Blazing Speed, Arctic Reflex) fire on them
+			com.jaymospowers.stamina.Dodge.onDodge((player, direction) -> net.spell_engine.internals.SpellTriggers.onRoll(player));
+			com.jaymospowers.stamina.Dodge.onEvade((player, source) -> net.spell_engine.internals.SpellTriggers.onEvasion(player, 0.0F, source));
 			// no spinning up again while down (knocked out by the spin or anything else)
 			SpellEvents.CASTING_ATTEMPT.PRE.register(args -> WHIRLWIND.equals(idOf(args.spell())) && Downed.isDowned(args.caster())
 				? SpellCast.Attempt.none() : null);

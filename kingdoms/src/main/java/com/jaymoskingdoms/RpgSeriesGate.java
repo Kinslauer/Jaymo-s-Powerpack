@@ -127,6 +127,8 @@ public final class RpgSeriesGate {
 	/** Kept apart so Spell Engine's classes load only when it's there. */
 	private static final class Hooks {
 		static void init() {
+			// the status effects the class trees' spell upgrades lay
+			SpellUpgradeEffects.init();
 			// (0.7.516) what a player has learned goes on their spell bar, as a spell book's spells would
 			SpellContainerSource.addSource(new SpellContainerSource.Entry(SOURCE, (player, name) -> {
 				List<String> spells = Learnables.spells(player);

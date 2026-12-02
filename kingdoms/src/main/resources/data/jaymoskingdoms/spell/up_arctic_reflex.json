@@ -1,0 +1,38 @@
+{
+  "school": "spell_power:frost",
+  "range": 0.0,
+  "tier": 1,
+  "type": "PASSIVE",
+  "passive": {
+    "triggers": [
+      {
+        "type": "ROLL",
+        "chance": 0.25
+      }
+    ]
+  },
+  "target": {
+    "type": "FROM_TRIGGER"
+  },
+  "deliver": {
+    "type": "STASH_EFFECT",
+    "stash_effect": {
+      "id": "jaymoskingdoms:arctic_reflex",
+      "duration": 5.0,
+      "triggers": [
+        {
+          "type": "SPELL_CAST",
+          "spell": {
+            "id": "#wizards:frost"
+          }
+        }
+      ]
+    }
+  },
+  "cost": {
+    "durability": 0,
+    "cooldown": {
+      "duration": 10.0
+    }
+  }
+}

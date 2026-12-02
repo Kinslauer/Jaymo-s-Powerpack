@@ -210,6 +210,11 @@ public final class ClassTrees {
 		}
 	}
 
+	/** Makes sure every tree is built (for what keeps its own table beside the nodes: {@link SpellUpgrades}). */
+	static void ready() {
+		build();
+	}
+
 	public static List<Node> all() {
 		build();
 		return List.copyOf(NODES.values());

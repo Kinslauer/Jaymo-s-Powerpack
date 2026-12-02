@@ -26,6 +26,8 @@ import org.jspecify.annotations.Nullable;
  */
 final class ClassTreeTab {
 	static final int TILE = 24, GAP_X = 28, GAP_Y = 14, SIDE = 150;
+	/** Ties to a needed node more rows away than this aren't drawn (the panel names it). */
+	static final int FAR_TIE = 3;
 	/** Which of the player's classes the tab shows: 0 the first, 1 the second. */
 	static int which;
 	private static @Nullable String selected;
@@ -97,7 +99,9 @@ final class ClassTreeTab {
 			int x = tileX(n, areaL, areaW) + TILE / 2, y = tileY(n, top) + TILE / 2;
 			for (String need : n.requires()) {
 				ClassTrees.Node m = ClassTrees.node(need);
-				if (m != null && m.of(cls)) {
+				// a tie further than a few rows (a spell upgrade below, back up to its spell) would cut across the tree: the
+				// panel names what it needs instead
+				if (m != null && m.of(cls) && Math.abs(m.row() - n.row()) <= FAR_TIE) {
 					int mx = tileX(m, areaL, areaW) + TILE / 2, my = tileY(m, top) + TILE / 2;
 					tie(g, mx, my, x, y, ClassTrees.rank(p, m) > 0 ? Ui.GOLD : 0xFF505058, false);
 				}
@@ -153,6 +157,9 @@ final class ClassTreeTab {
 			cost = Component.empty().append(cost).append("  ·  ").append(Component.translatable("gui.jaymoskingdoms.skills.needs_level", n.minLevel()));
 		}
 		lines.add(cost.withColor(Ui.DIM));
+		if (!n.requires().isEmpty()) {
+			lines.add(Component.translatable("gui.jaymoskingdoms.classtree.needs", names(n.requires())).withColor(Ui.DIM));
+		}
 		if (!n.forks().isEmpty()) {
 			lines.add(Component.translatable("gui.jaymoskingdoms.classtree.fork", names(n.forks())).withColor(0xFFF0D28C));
 		}

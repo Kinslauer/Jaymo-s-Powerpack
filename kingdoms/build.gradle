@@ -106,6 +106,8 @@ dependencies {
 	// Spell Engine (GPL-3.0; in Powers' pack with Zsolt Molnar's RPG Series): RpgSeriesGate lets only the matching class cast
 	// their spells. Compiled against, never required.
 	compileOnly "maven.modrinth:spell-engine:kgVsejrW"
+	// Spell Power Attributes (LGPL-3.0, shipped by Powers): the class trees' spell upgrades lay its school vulnerabilities
+	compileOnly "maven.modrinth:spell-power:YdRPWTj8"
 	// Simple Voice Voice Changer (CC BY-NC-SA 4.0, sawiq; in Powers' pack): client/VoiceChangerCompat turns a player's
 	// voice for a werewolf, a Great Ape or a disguise (VoiceMasks) through its API. Compiled against, never required.
 	compileOnly "maven.modrinth:simple-voice-voice-changer:acFxvUQp"

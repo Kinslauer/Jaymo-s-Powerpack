@@ -1,0 +1,15 @@
+{
+  "school": "spell_power:frost",
+  "range": 0.0,
+  "tier": 1,
+  "type": "MODIFIER",
+  "modifiers": [
+    {
+      "spell_pattern": "wizards:frost_lance",
+      "projectile_scale_multiply": 0.5,
+      "power_modifier": {
+        "critical_chance_bonus": 0.15
+      }
+    }
+  ]
+}

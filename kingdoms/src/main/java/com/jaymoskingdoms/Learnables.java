@@ -129,6 +129,8 @@ public final class Learnables {
 				out.add(e.getValue());
 			}
 		}
+		// the class trees' spell upgrades learned: Spell Engine passives and modifiers
+		out.addAll(SpellUpgrades.spells(player));
 		return out;
 	}
 
