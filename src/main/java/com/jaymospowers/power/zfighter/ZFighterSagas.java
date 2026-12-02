@@ -56,9 +56,14 @@ import org.jspecify.annotations.Nullable;
  * Tower or the Time Chamber, defeat foes, hand over goods, and defeat a boss (a fighter of ours, {@link ZFighterRogue},
  * or a Giant, named only by its entity id so nothing here needs Jaymo's Kingdoms; without it that step is skipped).
  * <p>
- * A fighter starts a saga from the saga screen (ZFighterStoryScreen), opened from the Fighter's Road in the character menu's Story tab (Kingdoms' Retaking, through the client's StoryRoads), and picks a difficulty
- * then ({@link #BOSS_HEALTH}, {@link #BOSS_DAMAGE}, {@link #REWARD}). To speak with a master or the Keeper: sneak and
- * right-click with anything in hand. A boss kill, a Giant's fall and each foe count for the killer's party members
+ * A saga begins in the world (Andy's Z Fighter beat sheet, S1): a master (or the Keeper, for the second) asks the fighter
+ * for a word, or the fighter asks one about the old story, and he asks how hard he should be on them
+ * ({@link #BOSS_HEALTH}, {@link #BOSS_DAMAGE}, {@link #REWARD}). With Jaymo's Kingdoms each saga is told as a tale
+ * (its {@code zf_*} tale files, through {@link ZFighterTales}): the tale has the words, the journal and the endings, and
+ * this keeps the steps that are the fighter's own. Without it the step list runs on its own. Either way nothing is said
+ * in chat: the saga screen (ZFighterStoryScreen) keeps the journal and lets a saga be set down. The beats of each step
+ * are {@link ZFighterAshes}, {@link ZFighterSkyBeats} and {@link ZFighterCrown}. To speak with a master or the Keeper:
+ * their menu, or sneak and right-click with anything in hand. A boss kill, a Giant's fall and each foe count for the killer's party members
  * within {@link #PARTY_RANGE} blocks ({@link ZFighterKingdoms#partyMembers}). Progress is saved on the player
  * ({@link #DATA}) and told to his client, which draws it.
  */
@@ -133,7 +138,8 @@ public final class ZFighterSagas {
 	private static final Saga[] SAGAS = {
 		// the first saga: a master sets a young fighter on the road
 		new Saga("ashes", 0, new Step[] {
-			new Step(Kind.TALK, 0, "any"), new Step(Kind.STATS, 8, ""), new Step(Kind.SHRINE, 0, ""), new Step(Kind.BOSS, 0, "rival")},
+			new Step(Kind.TALK, 0, "any"), new Step(Kind.STATS, 8, ""), new Step(Kind.SHRINE, 0, ""), new Step(Kind.BOSS, 0, "rival"),
+			new Step(Kind.TALK, 0, "return")},
 			800, ZFighterTraining.KI_BARRIER),
 		// the Keeper tells what the sky left behind, and the road leads to a Giant
 		new Saga("sky", 1, new Step[] {
@@ -149,23 +155,30 @@ public final class ZFighterSagas {
 
 	/**
 	 * A fighter's story: the saga he is on ({@code saga}, -1 for none), its step, the count so far in that step, the
-	 * difficulty picked, and the sagas he has finished (a bitmask).
+	 * difficulty picked, the sagas he has finished (a bitmask), and whether this one is told as a Kingdoms tale
+	 * ({@code tale}: the tale moves its talking steps on, {@link ZFighterTales}).
 	 */
-	public record Data(int saga, int step, int progress, int difficulty, int done) {
-		public static final Data NONE = new Data(-1, 0, 0, NORMAL, 0);
+	public record Data(int saga, int step, int progress, int difficulty, int done, boolean tale) {
+		public static final Data NONE = new Data(-1, 0, 0, NORMAL, 0, false);
 		public static final Codec<Data> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.INT.optionalFieldOf("saga", -1).forGetter(Data::saga),
 			Codec.INT.optionalFieldOf("step", 0).forGetter(Data::step),
 			Codec.INT.optionalFieldOf("progress", 0).forGetter(Data::progress),
 			Codec.INT.optionalFieldOf("difficulty", NORMAL).forGetter(Data::difficulty),
-			Codec.INT.optionalFieldOf("done", 0).forGetter(Data::done)).apply(i, Data::new));
+			Codec.INT.optionalFieldOf("done", 0).forGetter(Data::done),
+			Codec.BOOL.optionalFieldOf("tale", false).forGetter(Data::tale)).apply(i, Data::new));
 		public static final StreamCodec<ByteBuf, Data> STREAM_CODEC = StreamCodec.composite(
 			ByteBufCodecs.VAR_INT, Data::saga,
 			ByteBufCodecs.VAR_INT, Data::step,
 			ByteBufCodecs.VAR_INT, Data::progress,
 			ByteBufCodecs.VAR_INT, Data::difficulty,
 			ByteBufCodecs.VAR_INT, Data::done,
+			ByteBufCodecs.BOOL, Data::tale,
 			Data::new);
+
+		Data at(int step, int progress) {
+			return new Data(saga, step, progress, difficulty, done, tale);
+		}
 
 		public boolean active() {
 			return saga >= 0 && saga < SAGAS.length;
@@ -193,7 +206,7 @@ public final class ZFighterSagas {
 			Data data = of(player);
 			if (data.active() && step(data.saga(), data.step()).kind() == Kind.BOSS && foe.entityTags().contains(stepTag(data.saga(), data.step()))) {
 				foe.removeTag(stepTag(data.saga(), data.step()));
-				advance(player);
+				advance(player, null);
 			}
 		});
 		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
@@ -280,20 +293,35 @@ public final class ZFighterSagas {
 
 	// ---------------------------------------------------------------- starting and leaving
 
-	/** Starts {@code saga} at {@code difficulty} (from the Story screen). */
-	static void start(ServerPlayer player, int saga, int difficulty) {
-		Data data = of(player);
-		if (saga < 0 || saga >= SAGAS.length || difficulty < EASY || difficulty > HARD || data.active() || data.finished(saga) || !unlocked(data, saga)) {
-			player.sendSystemMessage(Component.translatable("message.jaymospowers.zfighter_saga_cannot").withStyle(ChatFormatting.GRAY));
-			return;
+	/** The saga with this key, or -1. */
+	static int index(String key) {
+		for (int i = 0; i < SAGAS.length; i++) {
+			if (SAGAS[i].key().equals(key)) {
+				return i;
+			}
 		}
-		player.setAttached(DATA, new Data(saga, 0, 0, difficulty, data.done()));
+		return -1;
+	}
+
+	/** Whether {@code saga} can begin for {@code player} now (none under way, not told, the ones before it told). */
+	static boolean canStart(ServerPlayer player, int saga) {
+		Data data = of(player);
+		return saga >= 0 && saga < SAGAS.length && !data.active() && !data.finished(saga) && unlocked(data, saga);
+	}
+
+	/**
+	 * Starts {@code saga} at {@code difficulty} (asked in the world: a master's question, or a tale's), {@code tale}: told
+	 * as a Kingdoms tale. Nothing is said: a chime, and the saga screen has it. False if it can't begin now.
+	 */
+	static boolean start(ServerPlayer player, int saga, int difficulty, boolean tale) {
+		if (!canStart(player, saga) || difficulty < EASY || difficulty > HARD) {
+			return false;
+		}
+		player.setAttached(DATA, new Data(saga, 0, 0, difficulty, of(player).done(), tale));
 		ServerLevel level = player.level();
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.0F, 0.8F);
-		player.sendSystemMessage(Component.translatable("message.jaymospowers.zfighter_saga_start", title(saga),
-			Component.translatable("screen.jaymospowers.zfighter_story." + DIFFICULTY_KEYS[difficulty])).withStyle(ChatFormatting.GOLD));
-		player.sendSystemMessage(Component.translatable("saga.jaymospowers." + key(saga) + ".intro").withStyle(ChatFormatting.AQUA));
 		open(player, of(player));
+		return true;
 	}
 
 	/** Gives the saga up (it can be started again; nothing is lost but the count). */
@@ -302,7 +330,7 @@ public final class ZFighterSagas {
 		if (!data.active()) {
 			return;
 		}
-		player.setAttached(DATA, new Data(-1, 0, 0, data.difficulty(), data.done()));
+		player.setAttached(DATA, new Data(-1, 0, 0, data.difficulty(), data.done(), false));
 		clearBosses(player);
 		player.sendSystemMessage(Component.translatable("message.jaymospowers.zfighter_saga_abandoned", title(data.saga())).withStyle(ChatFormatting.GRAY));
 	}
@@ -319,7 +347,7 @@ public final class ZFighterSagas {
 			player.sendSystemMessage(Component.translatable("message.jaymospowers.zfighter_saga_no_spark").withStyle(ChatFormatting.GRAY));
 			return;
 		}
-		if (task(player, giver) || story(player, keeper)) {
+		if (task(player, giver) || story(player, giver, keeper) || begin(player, giver, keeper)) {
 			return;
 		}
 		if (ZFighterSideQuests.talk(player, giver, keeper)) {
@@ -331,8 +359,35 @@ public final class ZFighterSagas {
 		player.sendSystemMessage(Component.translatable("message.jaymospowers.zfighter_jobs_none").withStyle(ChatFormatting.GRAY));
 	}
 
+	/**
+	 * (S1) No saga under way: the next that suits begins, the first saga with any master or the Keeper, the second with
+	 * the Keeper only. With Kingdoms it's begun as its tale; without, he asks how hard to be on them and the first step's
+	 * beat plays. True if one began (or is being asked about).
+	 */
+	private static boolean begin(ServerPlayer player, Entity giver, boolean keeper) {
+		if (of(player).active() || !(giver instanceof LivingEntity master) || giver.entityTags().contains(ZFighterMasters.DARK_TAG)) {
+			return false;
+		}
+		for (int saga = 0; saga < SAGAS.length; saga++) {
+			if (!canStart(player, saga) || "keeper".equals(step(saga, 0).arg()) && !keeper) {
+				continue;
+			}
+			if (ZFighterKingdoms.startMasterTale(player, master)) {
+				return true;
+			}
+			int chosen = saga;
+			ZFighterTales.askDifficulty(player, master, difficulty -> {
+				if (start(player, chosen, difficulty, false)) {
+					story(player, master, keeper);
+				}
+			});
+			return true;
+		}
+		return false;
+	}
+
 	/** Speaking moves the saga on if it asks for it (a word, or goods); otherwise it points the way to a place. True if a step was done. */
-	private static boolean story(ServerPlayer player, boolean keeper) {
+	private static boolean story(ServerPlayer player, Entity giver, boolean keeper) {
 		Data data = of(player);
 		if (!data.active()) {
 			return false;
@@ -340,24 +395,59 @@ public final class ZFighterSagas {
 		Step step = step(data.saga(), data.step());
 		switch (step.kind()) {
 			case TALK -> {
-				if (!"keeper".equals(step.arg()) || keeper) {
-					player.sendSystemMessage(Component.translatable("saga.jaymospowers." + key(data.saga()) + ".said" + data.step()).withStyle(ChatFormatting.AQUA));
-					advance(player);
+				if (data.tale()) {
+					// (told as a tale: the tale says it, and moves it on)
+					return false;
+				}
+				if ("keeper".equals(step.arg()) && !keeper) {
+					ZFighterTales.tell(player, giver, Component.translatable("message.jaymospowers.zfighter_saga_keeper_only"));
 					return true;
 				}
-				player.sendSystemMessage(Component.translatable("message.jaymospowers.zfighter_saga_keeper_only").withStyle(ChatFormatting.GRAY));
+				if (!(giver instanceof LivingEntity who)) {
+					return false;
+				}
+				int saga = data.saga(), at = data.step();
+				Runnable on = () -> {
+					Data now = of(player);
+					if (now.active() && now.saga() == saga && now.step() == at) {
+						advance(player, who);
+					}
+				};
+				switch (key(saga) + at) {
+					case "ashes0" -> ZFighterAshes.palm(player, who, () -> {
+						ZFighterTales.tell(player, who, Component.translatable("saga.jaymospowers.ashes.said0"));
+						on.run();
+					});
+					case "ashes4" -> ZFighterAshes.lesson(player, who, on);
+					case "sky0" -> ZFighterSkyBeats.pillars(player, who, why -> {
+						ZFighterTales.tell(player, who, Component.translatable("saga.jaymospowers.sky.said0." + why));
+						on.run();
+					});
+					case "crown0" -> ZFighterCrown.scar(player, who, () -> {
+						ZFighterTales.tell(player, who, Component.translatable("saga.jaymospowers.crown.said0"));
+						on.run();
+					});
+					case "crown5" -> ZFighterCrown.home(player, who, on);
+					default -> {
+						ZFighterTales.tell(player, who, Component.translatable("saga.jaymospowers." + key(saga) + ".said" + at));
+						on.run();
+					}
+				}
+				return true;
 			}
 			case DELIVER -> {
+				if (data.tale()) {
+					return false;
+				}
 				int need = need(step, data.difficulty());
 				int gave = take(player, step.arg(), need - data.progress());
 				if (gave > 0) {
 					int total = data.progress() + gave;
-					player.sendSystemMessage(Component.translatable("message.jaymospowers.zfighter_saga_gave", gave, itemName(step.arg()), total, need)
-						.withStyle(ChatFormatting.AQUA));
+					player.sendOverlayMessage(Component.translatable("message.jaymospowers.zfighter_saga_gave", gave, itemName(step.arg()), total, need));
 					if (total >= need) {
-						advance(player);
+						advance(player, giver);
 					} else {
-						player.setAttached(DATA, new Data(data.saga(), data.step(), total, data.difficulty(), data.done()));
+						player.setAttached(DATA, data.at(data.step(), total));
 					}
 					return true;
 				}
@@ -426,7 +516,7 @@ public final class ZFighterSagas {
 		ZFighterTasks.set(player, master, chain, "task.jaymospowers.zfighter.why." + key(saga) + "." + at, () -> {
 			Data now = of(player);
 			if (now.active() && now.saga() == saga && now.step() == at) {
-				advance(player);
+				advance(player, master);
 			}
 		});
 		return true;
@@ -462,12 +552,16 @@ public final class ZFighterSagas {
 
 	// ---------------------------------------------------------------- moving on
 
-	/** The step is done: its prize, then the next (or the end). */
-	private static void advance(ServerPlayer player) {
+	/**
+	 * The step is done: its beat ({@code giver}, the one it was done with, or null), its prize, then the next (or the
+	 * end).
+	 */
+	static void advance(ServerPlayer player, @Nullable Entity giver) {
 		Data data = of(player);
 		if (!data.active()) {
 			return;
 		}
+		ZFighterSagaBeats.done(player, data, step(data.saga(), data.step()), giver);
 		float reward = REWARD[data.difficulty()];
 		ZFighterTraining.grant(player, Math.round(STEP_TP * reward));
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6F, 1.4F);
@@ -478,27 +572,24 @@ public final class ZFighterSagas {
 			finish(player, data);
 			return;
 		}
-		Data moved = new Data(data.saga(), next, 0, data.difficulty(), data.done());
+		Data moved = data.at(next, 0);
 		player.setAttached(DATA, moved);
 		open(player, moved);
 	}
 
-	/** The step has just begun: its words, and the clock for a boss. */
+	/** The step has just begun: its beat, and the clock for a boss. (Z1: no words in chat; the saga screen has them.) */
 	private static void open(ServerPlayer player, Data data) {
-		player.sendSystemMessage(Component.translatable("saga.jaymospowers." + key(data.saga()) + ".step" + data.step()).withStyle(ChatFormatting.AQUA));
-		player.sendSystemMessage(Component.translatable("message.jaymospowers.zfighter_saga_step", data.step() + 1, stepCount(data.saga()),
-			objective(step(data.saga(), data.step()), data.difficulty())).withStyle(ChatFormatting.GOLD));
 		NEXT_BOSS.put(player.getUUID(), player.level().getGameTime() + BOSS_FIRST_DELAY);
+		ZFighterSagaBeats.opened(player, data, step(data.saga(), data.step()));
 	}
 
 	private static void finish(ServerPlayer player, Data data) {
 		Saga saga = SAGAS[data.saga()];
 		float reward = REWARD[data.difficulty()];
-		player.setAttached(DATA, new Data(-1, 0, 0, data.difficulty(), data.done() | 1 << data.saga()));
+		player.setAttached(DATA, new Data(-1, 0, 0, data.difficulty(), data.done() | 1 << data.saga(), false));
 		int tp = Math.round(saga.tp() * reward);
 		ZFighterTraining.grant(player, tp);
-		player.sendSystemMessage(Component.translatable("saga.jaymospowers." + saga.key() + ".done").withStyle(ChatFormatting.AQUA));
-		player.sendSystemMessage(Component.translatable("message.jaymospowers.zfighter_saga_done", title(data.saga()), tp).withStyle(ChatFormatting.GOLD));
+		player.sendOverlayMessage(Component.translatable("message.jaymospowers.zfighter_saga_done", title(data.saga()), tp));
 		ZFighterTraining.Data training = ZFighterTraining.of(player);
 		if (!training.knows(saga.technique())) {
 			ZFighterTraining.learn(player, training, saga.technique());
@@ -559,24 +650,31 @@ public final class ZFighterSagas {
 				case STATS -> ZFighterTraining.of(player).totalLevels() >= step.amount();
 				case FORM -> ZFighterTraining.formsOpen(player) >= step.amount();
 				case SHRINE -> player.level().dimension() == Level.OVERWORLD && atShrine(player, server);
+				// (K4) at the Tower's foot the Hermit calls down; the step is done up beside him
 				case TOWER -> player.level().dimension() == Level.OVERWORLD
-					&& ZFighterSites.data(server).tower().filter(t -> flat(player, t) <= TOWER_RANGE * TOWER_RANGE).isPresent();
-				case CHAMBER -> player.level().dimension() == ZFighterSites.TIME_CHAMBER;
+					&& ZFighterSites.data(server).tower().filter(t -> flat(player, t) <= TOWER_RANGE * TOWER_RANGE).isPresent()
+					&& ZFighterSkyBeats.tower(player);
+				// (H4) the crown's ward has to set in the Chamber while you hold still
+				case CHAMBER -> player.level().dimension() == ZFighterSites.TIME_CHAMBER
+					&& (!"crown".equals(key(data.saga())) || ZFighterCrown.chamber(player));
 				case BOSS -> {
 					keepBoss(player, data, step);
 					yield false;
 				}
 				case GIANT -> {
 					if (giantTypes().isEmpty()) {
-						player.sendSystemMessage(Component.translatable("message.jaymospowers.zfighter_saga_no_giants").withStyle(ChatFormatting.GRAY));
+						player.sendOverlayMessage(Component.translatable("message.jaymospowers.zfighter_saga_no_giants"));
 						yield true;
 					}
+					// (K5) its waking, seen
+					ZFighterSkyBeats.waking(player);
 					yield false;
 				}
 				default -> false;
 			};
+			ZFighterSagaBeats.watch(player, data, step);
 			if (done) {
-				advance(player);
+				advance(player, null);
 			} else if ((step.kind() == Kind.SHRINE || step.kind() == Kind.TOWER || step.kind() == Kind.GIANT) && now % SENSE_EVERY == 0
 				&& (ZFighterKiSense.isOn(player) || placeStrength(step.kind()) >= 1.0F)) {
 				// (Z2) with Ki Sense on, or a power big enough to feel without it, the place calls now and then
@@ -606,7 +704,7 @@ public final class ZFighterSagas {
 		return types;
 	}
 
-	private static boolean giant(Entity entity) {
+	static boolean giant(Entity entity) {
 		Identifier key = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
 		for (String id : GIANTS) {
 			if (id.equals(key.toString())) {
@@ -656,6 +754,11 @@ public final class ZFighterSagas {
 			}
 		}
 		if (boss != null) {
+			if ("hollow".equals(boss.key()) && ZFighterCrown.dread(player)) {
+				// (H5) he is felt before he comes: a little longer
+				NEXT_BOSS.put(player.getUUID(), now + ZFighterCrown.DREAD_LEAD);
+				return;
+			}
 			clearBosses(player);
 			spawn(player, data, boss);
 		}
@@ -672,7 +775,12 @@ public final class ZFighterSagas {
 		double distance = BOSS_MIN + random.nextDouble() * (BOSS_MAX - BOSS_MIN);
 		BlockPos at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(player.getX() + Math.cos(angle) * distance, 0,
 			player.getZ() + Math.sin(angle) * distance));
-		fighter.snapTo(at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5, random.nextFloat() * 360.0F, 0.0F);
+		// (A4) the Ash Rival sits up on the shrine's stones the whole time, and comes down when you touch the stone
+		BlockPos perch = "rival".equals(boss.key()) ? ZFighterAshes.perch(player) : null;
+		if (perch != null) {
+			at = perch;
+		}
+		fighter.snapTo(at.getX() + 0.5, at.getY() + (perch != null ? 0.0 : 0.5), at.getZ() + 0.5, random.nextFloat() * 360.0F, 0.0F);
 		fighter.become(ZFighterRogue.TYRANT, Component.translatable("entity.jaymospowers.saga_boss." + boss.key()));
 		double health = ZFighterRogue.TYRANT_HEALTH * boss.health() * BOSS_HEALTH[data.difficulty()];
 		fighter.getAttribute(Attributes.MAX_HEALTH).setBaseValue(health);
@@ -683,6 +791,12 @@ public final class ZFighterSagas {
 		fighter.addTag(stepTag(data.saga(), data.step()));
 		fighter.setPersistenceRequired();
 		level.addFreshEntity(fighter);
+		if (perch != null) {
+			// (he waits up there, unseen, till the stone is touched: then he drops, and the words begin)
+			ZFighterAshes.perched(player, fighter, () -> ZFighterStoryFight.begin(player, fighter, boss.key(), fighter.getDisplayName(),
+				ZFighterScenes.Entrance.STANDING, data.saga(), null));
+			return;
+		}
 		// (Z Fighter beat sheet, Z3, Z4) he comes in his own way, stops and has his words first
 		ZFighterStoryFight.begin(player, fighter, boss.key(), fighter.getDisplayName(), entrance(boss.key()), data.saga(), null);
 	}
@@ -728,21 +842,22 @@ public final class ZFighterSagas {
 			if (data.active()) {
 				Step step = step(data.saga(), data.step());
 				if (boss && step.kind() == Kind.BOSS && entity.entityTags().contains(stepTag(data.saga(), data.step()))) {
-					player.sendSystemMessage(Component.translatable("message.jaymospowers.zfighter_saga_boss_down", entity.getDisplayName()).withStyle(ChatFormatting.GOLD));
-					advance(player);
+					advance(player, null);
 					continue;
 				}
 				if (giant && step.kind() == Kind.GIANT) {
-					player.sendSystemMessage(Component.translatable("message.jaymospowers.zfighter_saga_boss_down", entity.getDisplayName()).withStyle(ChatFormatting.GOLD));
-					advance(player);
+					// (K5) the monolith goes dark, a pillar of light goes out far off, and a soft wind passes over
+					ZFighterSkyBeats.fallen(player, entity);
+					advance(player, null);
 					continue;
 				}
-				if (step.kind() == Kind.FOES && entity instanceof Enemy) {
+				// (told as a tale, the land is put at rest by holding a town by the sleeper, not by a count: K2)
+				if (step.kind() == Kind.FOES && entity instanceof Enemy && !data.tale()) {
 					int total = data.progress() + 1;
 					if (total >= need(step, data.difficulty())) {
-						advance(player);
+						advance(player, null);
 					} else {
-						player.setAttached(DATA, new Data(data.saga(), data.step(), total, data.difficulty(), data.done()));
+						player.setAttached(DATA, data.at(data.step(), total));
 					}
 				}
 			}

@@ -457,6 +457,8 @@ public final class ZFighterPower implements Power {
 		ZFighterMasters.init();
 		// (0.17.61) story sagas and side quests
 		ZFighterSagas.init();
+		ZFighterTales.init();
+		ZFighterSagaBeats.init();
 		// (0.17.62) the space pod, the far places and their missions
 		ZFighterSpace.init();
 		// (0.18.53) the star charts and the Star-Sight Bench
@@ -581,7 +583,8 @@ public final class ZFighterPower implements Power {
 	@Override
 	public boolean slotUnlocked(Player player, String slot) {
 		return switch (slot) {
-			case "mode" -> Mastery.unlocked(player) >= FLIGHT_UNLOCK;
+			// (Andy's note on A3: standing where the sky fell, you can fly)
+			case "mode" -> Mastery.unlocked(player) >= FLIGHT_UNLOCK || ZFighterAshes.flies(player);
 			case "special" -> true;
 			default -> true;
 		};

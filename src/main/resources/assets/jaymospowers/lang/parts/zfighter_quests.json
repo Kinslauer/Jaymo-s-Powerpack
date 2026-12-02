@@ -14,7 +14,7 @@
   "words.jaymospowers.rival.why": "\"He turned me away at his gate. Said there was nothing in me. The sky's stone will say otherwise.\"",
   "words.jaymospowers.rival.calm": "\"You don't even look worried. Fine. Your move.\"",
   "words.jaymospowers.rival.back_down": "\"Ha! Look at you now. No. I'll train, and then we'll see.\"",
-  "words.jaymospowers.rival.spared": "\"Ha... you hit like a landslide. My mark's on the boulders. You'll see it again.\"",
+  "words.jaymospowers.rival.spared": "\"Ha... you hit like a landslide. I'm Hask. My mark's on the boulders. You'll see it again.\"",
   "words.jaymospowers.rival.left": "\"Leaving me in the dirt? I'll remember that.\"",
   "words.jaymospowers.hollow.open": "\"The crown hums when you come near. It wants your light too.\"",
   "words.jaymospowers.hollow.rage": "\"Small words from a small light.\"",
@@ -70,5 +70,10 @@
   "talk.jaymospowers.master.greet_known": "\"There you are. The young one from the old story. What will it be today?\"",
   "talk.jaymospowers.dark_master.greet_blooded": "\"There's blood on you. Good. Now you understand what this costs.\"",
   "talk.jaymospowers.dark_master.greet_soft": "\"I heard you let one walk. Mercy is a debt someone collects. Pay for your lesson.\"",
-  "message.jaymospowers.zfighter_master_teaches_cold": "%s teaches you, coldly: %s."
+  "message.jaymospowers.zfighter_master_teaches_cold": "%s teaches you, coldly: %s.",
+  "words.jaymospowers.hollow.band": "\"That's... mine. Mother kept it?\"",
+  "words.jaymospowers.hollow.home": "\"You won't strike. He wouldn't have either. ...Take me to him.\"",
+  "town.jaymospowers.zfighter.home.0": "\"%1$s walked the Hollow King home without a single blow. I saw it.\"",
+  "town.jaymospowers.zfighter.home.1": "\"They say %2$s followed %1$s back to the old master's yard, quiet as a lamb.\"",
+  "town.jaymospowers.zfighter.home.2": "\"%1$s never struck him. Not once. And he went with them.\""
 }

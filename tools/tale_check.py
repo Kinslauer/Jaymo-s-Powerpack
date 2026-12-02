@@ -14,10 +14,17 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "kingdoms/src/main/resources/data/jaymoskingdoms"
 
 # ("written": begun by a written start, WrittenStarts.java, never offered by anyone)
-STARTS = {"giver", "rumour", "book", "letter", "companion", "found", "notice", "written"}
+# ("master": a Z Fighter master, or with "keeper": true the Keeper, asks a fighter for a private word: Tales.masters)
+STARTS = {"giver", "rumour", "book", "letter", "companion", "found", "notice", "written", "master"}
 BODIES = {"villager", "fighter"}
 # ("written": a mark in a written start's build, its "mark" or else its own key; only in a tale a written start begins)
-PLACES = {"home", "town", "other_town", "tavern", "wild", "road", "ruin", "camp", "near", "written"}
+PLACES = {"home", "town", "other_town", "tavern", "wild", "road", "ruin", "camp", "near", "written", "monolith", "monolith_town"}
+# ("zf:<key>": a Z Fighter's place that Jaymo's Powers keeps, ZFighterTales.place)
+ZF_PLACES = {"shrine", "tower", "lookout"}
+# (ZFighterTales in Jaymo's Powers) what a "zfighter" step can ask of it, and the conditions it answers ("zf:<key>")
+ZF_OPS = {"saga", "pass", "wait", "palm", "fate", "lesson", "pillars", "chamber_door", "show_form", "pulse", "band", "home", "scar"}
+ZF_KEYS = re.compile(r"^(active|form|band|ward|done:(ashes|sky|crown)|saga:(ashes|sky|crown)|fate:(rival|hollow):(spared|killed|left|home)"
+                     r"|why:(world|strength|curious)|step>=\d+)$")
 STEP_FIELDS = {
     "talk": {"who", "say", "replies", "voices", "not_now"},
     "name": {"who", "say", "suspects", "none", "not_now"},
@@ -31,7 +38,7 @@ STEP_FIELDS = {
     "slay": {"target", "count"},
     "wait": {"days", "wake", "letter"},
     "await": {"who", "noted"},
-    "defend": {"at", "waves", "foes", "stars", "failed"},
+    "defend": {"at", "waves", "foes", "stars", "failed", "from"},
     "escort": {"who", "to", "failed", "with"},
     "pack": {"at", "foes", "count", "stars"},
     "build": {"at", "blocks", "count"},
@@ -41,6 +48,7 @@ STEP_FIELDS = {
     "rescue": {"who", "at", "kin", "stars", "failed"},
     "capture": {"who", "at", "crime", "stars", "failed", "let_go"},
     "use": {"item", "near", "at", "radius", "ticks", "take", "beast"},
+    "zfighter": {"op", "arg"},
 }
 # (step kinds whose work is done by other code, which doesn't read the step's hour)
 UNGATED = {"slay", "wait", "await", "defend", "pack", "build", "blast", "stash", "lamps", "rescue", "capture", "use"}
@@ -87,6 +95,7 @@ REQUIRED = {
     "rescue": {"who", "at"}, "capture": {"who", "at"}, "await": {"who"},
     "name": {"who", "suspects"}, "vigil": {"at", "lines"}, "tail": {"who", "to", "seen", "lost"}, "reap": {"at", "count"},
     "use": {"item"},
+    "zfighter": {"op"},
 }
 # Whose kin a captive is, and what a criminal is wanted for (work.jaymoskingdoms.kin.* / crime.* in lang/parts/captures.json).
 KIN = {"daughter", "son", "sister", "brother", "wife", "husband", "mother", "father", "apprentice", "neighbour"}
@@ -160,6 +169,15 @@ def check_condition(c, where, cond, tale):
         return
     body = cond[1:] if cond.startswith("!") else cond
     if body in ("powers", "heard") or body.startswith("mark:") or body.startswith("done:"):
+        return
+    if body == "zfighter":
+        return
+    if body.startswith("zf:"):
+        if not ZF_KEYS.match(body[3:]):
+            c.err(where, f"'{body}': not a Z Fighter condition Jaymo's Powers answers (ZFighterTales.holds)")
+        return
+    if body.startswith("zf="):
+        # (how the last "zfighter" step came out)
         return
     if body in ("night", "day", "human", "cursed", "companion", "moon:full", "moon:new", "moon:blood", "crouched") or COMPARE.match(body):
         return
@@ -607,7 +625,11 @@ def check_tale(path):
 
     for key, place in tale.get("places", {}).items():
         where = f"places.{key}"
-        if place.get("at") not in PLACES:
+        at = place.get("at")
+        if isinstance(at, str) and at.startswith("zf:"):
+            if at[3:] not in ZF_PLACES:
+                c.err(where, f"'at': a Z Fighter place is one of {sorted('zf:' + p for p in ZF_PLACES)}")
+        elif at not in PLACES:
             c.err(where, f"'at' must be one of {sorted(PLACES)}")
         if "name" not in place:
             c.err(where, "missing 'name'")
@@ -897,6 +919,12 @@ def check_tale(path):
                         check_text(c, f"{ww}.{field}", weak[field], tale)
             if "bestiary_kind" in step and not (isinstance(step["bestiary_kind"], str) and step["bestiary_kind"].strip()):
                 c.err(where, "'bestiary_kind' is the bestiary page's name")
+        elif do == "zfighter":
+            # (Jaymo's Powers plays it: Tales.zfighter, ZFighterTales; how it came out is "zf" after)
+            if step["op"] not in ZF_OPS:
+                c.err(where, f"op must be one of {sorted(ZF_OPS)}")
+            if "arg" in step and not isinstance(step["arg"], str):
+                c.err(where, "arg is a string")
         elif do == "await":
             # (code carries it on: KeepingCells sets a mark and calls Tales.advance)
             check_role(c, where, step["who"], tale)

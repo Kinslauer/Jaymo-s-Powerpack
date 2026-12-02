@@ -128,6 +128,12 @@ public final class ZFighterStoryFight {
 		FIGHTS.put(foe.getUUID(), fight);
 		ZFighterScenes.arrive(player, foe, name, entrance);
 		ZFighterWords.begin(player, foe, key, grievance, how -> {
+			if (ZFighterWords.HOME.equals(how) && foe instanceof Mob mob) {
+				// (H3) he gave the fight up: he walks home with you, and the step is done when he meets the master
+				FIGHTS.remove(foe.getUUID());
+				ZFighterCrown.follow(player, mob);
+				return;
+			}
 			if (!ZFighterWords.FIGHT.equals(how) && !fight.fallen) {
 				// no blow struck: he gave the day up; that is the win, and he goes
 				fight.fallen = true;
@@ -229,6 +235,10 @@ public final class ZFighterStoryFight {
 		fight.since = player.level().getGameTime();
 		ZFighterMemory.foe(player, fight.key, outcome);
 		told(player, fight, outcome);
+		if ("hollow".equals(fight.key)) {
+			// (H5) the crown cracked, or drunk dark by the ward
+			ZFighterCrown.ended(player, fight.foe, outcome);
+		}
 		if (!ZFighterMemory.KILLED.equals(outcome)) {
 			String own = "words.jaymospowers." + fight.key + "." + outcome;
 			Component line = Component.translatable(net.minecraft.locale.Language.getInstance().has(own) ? own : "words.jaymospowers.foe." + outcome);

@@ -1,0 +1,133 @@
+{
+  "title": "The Hollow Crown",
+  "start": { "by": "master", "needs": ["zfighter", "zf:done:ashes", "!zf:done:crown", "!zf:active"] },
+  "cast": {
+    "mother": { "name": ["Wenna", "Hild", "Maud"], "body": "villager", "job": "farmer", "female": true, "at": "farm" }
+  },
+  "places": {
+    "farm": { "at": "other_town", "name": "his mother's farm" },
+    "lookout": { "at": "zf:lookout", "name": "the Lookout" }
+  },
+  "first": "scar",
+  "steps": {
+    "scar": {
+      "do": "zfighter", "op": "scar",
+      "goal": "Hear {giver} out",
+      "journal": "{giver} showed me a scar the Hollow King gave him when they were twelve. They trained in the same yard. His name was Orren, and {giver} asked me not to kill him if I can help it.",
+      "then": "saga"
+    },
+    "saga": {
+      "do": "zfighter", "op": "saga", "arg": "crown",
+      "goal": "Tell {giver} how hard you want it",
+      "then": { "?zf=begun": "pass_story", "?": "end:not_now" }
+    },
+    "pass_story": { "do": "zfighter", "op": "pass", "arg": "crown:0", "goal": "Hear {giver} out", "then": "farm" },
+    "farm": {
+      "do": "talk", "who": "mother",
+      "goal": "Find Orren's mother at {place:farm} ({way:farm})",
+      "scene_talk": [{ "op": "sit", "who": "mother", "facing": "player" }, { "op": "item", "item": "minecraft:mushroom_stew", "name": "A Bowl of Her Stew", "at": "farm" }],
+      "say": [
+        "You've come about my boy. Sit. Eat first, there's always a bowl for whoever comes asking.",
+        "He was small, you know. Smallest in that yard. He'd come home bruised every night and go back every morning. That's what he was, before.",
+        "I kept this. His first band. He outgrew it in a summer."
+      ],
+      "replies": [
+        { "say": "I'll bring him home if I can.", "then": "band" },
+        { "say": "I'll do what has to be done.", "then": "band" }
+      ]
+    },
+    "band": {
+      "do": "zfighter", "op": "band",
+      "goal": "Take the band",
+      "journal": "{mother} gave me Orren's first training band, worn soft. If he sees it, maybe he'll remember.",
+      "then": "shards"
+    },
+    "shards": {
+      "do": "bring", "who": "giver", "item": "minecraft:amethyst_shard", "count": 12,
+      "goal": "Bring {giver} twelve amethyst shards (sky-glass sings to amethyst)",
+      "journal": "Amethyst chimes when I come near it now, louder in the deep caves. I brought {giver} twelve shards.",
+      "then": "ward"
+    },
+    "ward": {
+      "do": "zfighter", "op": "pass", "arg": "crown:1",
+      "goal": "Watch {giver} make the ward",
+      "journal": "{giver} laid the shards in a ring, put his ki through them and set a band of light on my wrist.",
+      "then": "grow"
+    },
+    "grow": {
+      "do": "zfighter", "op": "wait", "arg": "crown:2",
+      "goal": "Grow stronger: a ward is only as strong as whoever wears it",
+      "then": { "?zf=done": "chamber", "?": "end:set_down" }
+    },
+    "chamber": {
+      "do": "zfighter", "op": "wait", "arg": "crown:3",
+      "goal": "Let the ward set in the Time Chamber, behind the door on {place:lookout}",
+      "journal": "In the Chamber I held still while the white filled with the crown's whispers, until the ward set.",
+      "then": { "?zf=done": "him", "?": "end:set_down" }
+    },
+    "him": {
+      "do": "zfighter", "op": "fate", "arg": "hollow",
+      "goal": "He will find you",
+      "journal": {
+        "?zf=home": "The crops wilted and the birds went quiet before he came. I never struck him. He came home with me, and I watched him meet {giver} again.",
+        "?zf=spared": "The crops wilted and the birds went quiet before he came. When he was down I held the crown away from him while the ward drank its light. He lives, empty but himself.",
+        "?zf=killed": "The crops wilted and the birds went quiet before he came. When he was down I cracked the crown, and he died free of it.",
+        "?": "The crops wilted and the birds went quiet before he came. When he was down I walked away, and the crown is still on his head."
+      },
+      "then": "home"
+    },
+    "home": {
+      "do": "talk", "who": "giver",
+      "goal": "Go back to {giver} and tell what became of the crown",
+      "say": "There you are. Sit.",
+      "then": "crown"
+    },
+    "crown": {
+      "do": "zfighter", "op": "home",
+      "goal": "Tell {giver} what became of the crown",
+      "then": "pass_home"
+    },
+    "pass_home": { "do": "zfighter", "op": "pass", "arg": "crown:5", "goal": "Tell {giver} what became of the crown", "then": "days" },
+    "days": { "do": "wait", "days": [2, 4], "wake": "giver", "then": "yard" },
+    "yard": {
+      "do": "talk", "who": "giver",
+      "goal": "Look in on {giver}",
+      "say": {
+        "?zf:fate:hollow:home": "He's out there in the yard, learning the first stance again, same as when we were boys. He's bad at it. I've never been happier to see anyone be bad at something.",
+        "?zf:fate:hollow:spared": "He came, like I said he would. He's out there in the yard, learning the first stance again. Go and say hello. He won't remember you kindly yet, but he will.",
+        "?zf:fate:hollow:killed": "I took the farm the news myself. She said he went free. I think she's right.",
+        "?": "Word is he's still out there with that thing on his head. Some nights I hear the crown. Maybe it's only my old ears."
+      },
+      "then": {
+        "?zf:fate:hollow:home": "end:home",
+        "?zf:fate:hollow:spared": "end:lives",
+        "?zf:fate:hollow:killed": "end:free",
+        "?": "end:kept"
+      }
+    }
+  },
+  "endings": {
+    "home": {
+      "text": "I never struck the Hollow King. I walked Orren home to {giver}, his old friend, and the crown is locked away in {giver}'s house.",
+      "marks": ["zf_crown_told", "zf_crown_home"],
+      "town": ["{player} brought the Hollow King home without a blow. He trains in the old master's yard now.", "Have you seen the new pupil in {giver}'s yard? Grey at the temples and clumsy as a calf."]
+    },
+    "lives": {
+      "text": "I held the Hollow King's crown away while my ward drank its light. Orren lives, and he's learning to fight again in {giver}'s yard.",
+      "marks": ["zf_crown_told", "zf_crown_lives"],
+      "town": ["The Hollow King lives, they say. Empty, but himself.", "There's a grown man in {giver}'s yard learning the first stance with the children."]
+    },
+    "free": {
+      "text": "I cracked the Hollow King's crown and he died free of it. {giver} took the pieces in cloth and locked them away.",
+      "marks": ["zf_crown_told", "zf_crown_cracked"],
+      "town": ["The Hollow King is dead. They say he was smiling.", "{giver} took a bowl of something up to the farm on the far side. Didn't say why."]
+    },
+    "kept": {
+      "text": "I left the Hollow King with the crown still on his head. {giver} says it isn't over.",
+      "marks": ["zf_crown_told", "zf_crown_left"],
+      "town": ["They say the Hollow King still walks. Lock your doors."]
+    },
+    "set_down": { "text": "I set the story of the glass crown down, for now.", "failed": true },
+    "not_now": { "text": "{giver} had nothing more to tell me, not yet.", "failed": true }
+  }
+}

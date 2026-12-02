@@ -36,6 +36,11 @@ import org.jspecify.annotations.Nullable;
  * answer it.</li>
  * <li>Say nothing for {@link #ANSWER_TICKS} and the fight starts. Strike him and it starts at once.</li>
  * </ul>
+ * The Hollow King has his own ending here (Andy's beat sheet, H3 and his note on it): hold out his first training band
+ * while he talks ({@link ZFighterCrown#showsBand}) and he stops; strike him then and he's slow to answer (a free
+ * opening), or don't, and he gives up the fight and goes home with you ({@link #HOME}). Staying calm with him and never
+ * striking ends the same way.
+ * <p>
  * Some fights end here: a foe you've beaten before backs down if you've grown much stronger since ({@link #OUTGROWN}),
  * and one with a grievance you've answered (you spared his kin) walks away. Without Kingdoms there's no wheel, so the
  * wait runs out or a blow starts it.
@@ -50,6 +55,8 @@ public final class ZFighterWords {
 	static final int ANSWER_TICKS = 120, STORY_TICKS = 50;
 	/** Staying calm: he waits this long for your first move, and is slowed this long when it comes. */
 	static final int CALM_WAIT = 200, CALM_SLOW = 40;
+	/** The band shown: he stands still this long (ticks), and a blow in it slows him this long. */
+	static final int BAND_WAIT = 160, BAND_SLOW = 70;
 	/** A rage: how long it lasts (ticks) and how much armour it costs him. */
 	static final int RAGE_TICKS = 600;
 	static final double RAGE_ARMOR = -6.0;
@@ -62,8 +69,10 @@ public final class ZFighterWords {
 
 	/** How the words ended: the fight is on, or there's no fight ({@link #BACKED_DOWN}, {@link #WALKED}). */
 	public static final String FIGHT = "fight", BACKED_DOWN = "backed_down", WALKED = "walked";
+	/** The Hollow King gave the fight up and goes home with you to the master. */
+	public static final String HOME = "home";
 
-	private enum Phase { COMING, TALKING, STORY, CALM }
+	private enum Phase { COMING, TALKING, STORY, CALM, BAND }
 
 	private static final class Talk {
 		final UUID player;
@@ -136,7 +145,12 @@ public final class ZFighterWords {
 				}
 			}
 			case "defuse", "apologise", "stand_down" -> {
-				if (talk.phase == Phase.TALKING) {
+				if (talk.phase == Phase.BAND) {
+					// (he takes it as a yes: home)
+					if (end(talk, player, HOME)) {
+						TALKS.remove(foe.getUUID());
+					}
+				} else if (talk.phase == Phase.TALKING) {
 					say(talk, "calm", GOLD);
 					talk.phase = Phase.CALM;
 					talk.ticks = 0;
@@ -168,6 +182,10 @@ public final class ZFighterWords {
 			if (foe.getHealth() < talk.healthBefore - 0.01F || foe.getLastHurtByMob() == player && foe.hurtTime > 0) {
 				if (talk.phase == Phase.CALM) {
 					foe.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, CALM_SLOW, 2));
+				} else if (talk.phase == Phase.BAND) {
+					// (he was looking at the band: a free opening)
+					foe.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, BAND_SLOW, 4));
+					foe.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, BAND_SLOW, 1));
 				}
 				if (end(talk, player, FIGHT)) {
 					it.remove();
@@ -194,8 +212,17 @@ public final class ZFighterWords {
 					}
 				}
 				case TALKING -> {
-					if (talk.ticks >= ANSWER_TICKS) {
+					if (band(talk, player)) {
+						say(talk, "band", GOLD);
+						talk.phase = Phase.BAND;
+						talk.ticks = 0;
+					} else if (talk.ticks >= ANSWER_TICKS) {
 						ending = FIGHT;
+					}
+				}
+				case BAND -> {
+					if (talk.ticks >= BAND_WAIT) {
+						ending = HOME;
 					}
 				}
 				case STORY -> {
@@ -204,8 +231,13 @@ public final class ZFighterWords {
 					}
 				}
 				case CALM -> {
-					if (talk.ticks >= CALM_WAIT) {
-						ending = FIGHT;
+					if (band(talk, player)) {
+						say(talk, "band", GOLD);
+						talk.phase = Phase.BAND;
+						talk.ticks = 0;
+					} else if (talk.ticks >= CALM_WAIT) {
+						// (Andy's note on H3: never strike the Hollow King, and he'll go home with you)
+						ending = "hollow".equals(talk.key) ? HOME : FIGHT;
 					}
 				}
 			}
@@ -235,12 +267,22 @@ public final class ZFighterWords {
 		return null;
 	}
 
+	/** The Hollow King sees his first training band in your hand. */
+	private static boolean band(Talk talk, ServerPlayer player) {
+		return "hollow".equals(talk.key) && ZFighterCrown.showsBand(player);
+	}
+
 	/** The words are over. True if the talk is done with (always, here; kept a boolean for the caller's iterator). */
 	private static boolean end(Talk talk, ServerPlayer player, String how) {
 		talk.foe.removeTag(TAG);
 		ZFighterScenes.words(player, talk.foe, false);
 		if (FIGHT.equals(how)) {
 			fight(talk, player);
+		} else if (HOME.equals(how)) {
+			say(talk, "home", GOLD);
+			if (talk.foe instanceof Mob mob) {
+				mob.setTarget(null);
+			}
 		} else if (talk.foe instanceof Mob mob) {
 			mob.setTarget(null);
 		}

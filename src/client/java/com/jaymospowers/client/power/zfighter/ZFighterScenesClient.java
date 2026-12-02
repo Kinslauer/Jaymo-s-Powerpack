@@ -47,6 +47,12 @@ public final class ZFighterScenesClient {
 	static final int ARRIVAL_TICKS = 70, SWING_TICKS = 14, BREAK_STEPS = 3;
 	/** A glance to someone (a friend running in): how long it lasts, there and back (ticks). */
 	static final int GLANCE_TICKS = 36;
+	/** Once round a spot: how long it takes (ticks), and how high over it the camera rides (blocks). */
+	static final int ORBIT_TICKS = 140;
+	static final double ORBIT_UP = 2.2;
+	/** The colour draining from the edges: how long (ticks), how deep it reaches (share of the screen), in how many bands. */
+	static final int DREAD_TICKS = 80, DREAD_BANDS = 10;
+	static final float DREAD_DEPTH = 0.22F;
 	/** The name card's timing (ticks). */
 	static final int CARD_IN = 10, CARD_STAY = 70, CARD_OUT = 25;
 	/** Each bar's height (share of the screen) and how fast it slides (share a tick). */
@@ -66,6 +72,16 @@ public final class ZFighterScenesClient {
 	/** The arrival shot is a glance only ({@link ZFighterScenes#GLANCE}): no bars, no name, shorter, and the view comes back. */
 	private static boolean quiet;
 	private static Vec3 land = Vec3.ZERO;
+	/** How long the glance runs (ticks): a friend's is short, a look at a place as long as the shot says. */
+	private static int glanceTicks = GLANCE_TICKS;
+	/** The look is through a spyglass (ringed in black). */
+	private static boolean scoped;
+	/** Once round a spot: ticks in (-1 = none), the spot, the radius, the steps that break out. */
+	private static int orbit = -1;
+	private static Vec3 orbitAt = Vec3.ZERO;
+	private static float orbitRadius;
+	/** The colour draining: ticks left. */
+	private static int dread;
 	private static boolean movingBefore;
 	private static float bars, barsO;
 	/** The view the camera last gave (yaw, pitch), handed back to you when a shot lets go. */
@@ -85,6 +101,8 @@ public final class ZFighterScenesClient {
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			sense = -1;
 			arrival = -1;
+			orbit = -1;
+			dread = 0;
 			named = 0;
 			com.jaymospowers.client.LockOnClient.PARLEY.clear();
 			bars = 0.0F;
@@ -121,11 +139,38 @@ public final class ZFighterScenesClient {
 				}
 			}
 			case ZFighterScenes.SENSE_MISS -> sound(minecraft, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.25F, 0.5F);
+			case ZFighterScenes.LOOK, ZFighterScenes.SCOPE -> {
+				// drawn to a place a while (a master's arm, a light far off, a spyglass), and given back
+				arrival = 0;
+				quiet = true;
+				scoped = shot.kind() == ZFighterScenes.SCOPE;
+				glanceTicks = Math.max(10, Math.round(shot.strength()));
+				sense = -1;
+				foe = -1;
+				land = at.subtract(0.0, 1.5, 0.0);
+				steps = 0;
+				movingBefore = moving(minecraft);
+				lastYaw = self.getYRot();
+				lastPitch = self.getXRot();
+			}
+			case ZFighterScenes.ORBIT -> {
+				orbit = 0;
+				orbitAt = at;
+				orbitRadius = Math.max(2.0F, shot.strength());
+				steps = 0;
+				movingBefore = moving(minecraft);
+			}
+			case ZFighterScenes.DREAD -> {
+				dread = DREAD_TICKS;
+				sound(minecraft, SoundEvents.WARDEN_HEARTBEAT, 0.6F, 0.5F);
+			}
 			case ZFighterScenes.GLANCE -> {
 				// a friend running in: the view swings to them and back, nothing else
 				if (arrival < 0) {
 					arrival = 0;
 					quiet = true;
+					scoped = false;
+					glanceTicks = GLANCE_TICKS;
 					sense = -1;
 					foe = shot.entity();
 					land = at;
@@ -138,6 +183,7 @@ public final class ZFighterScenesClient {
 			case ZFighterScenes.ARRIVAL -> {
 				arrival = 0;
 				quiet = false;
+				scoped = false;
 				sense = -1;
 				foe = shot.entity();
 				land = at;
@@ -199,7 +245,7 @@ public final class ZFighterScenesClient {
 			}
 			movingBefore = now;
 			Entity it = self == null || minecraft.level == null ? null : minecraft.level.getEntity(foe);
-			if (self == null || !self.isAlive() || steps >= BREAK_STEPS || ++arrival >= (quiet ? GLANCE_TICKS : ARRIVAL_TICKS) || it != null && !it.isAlive()) {
+			if (self == null || !self.isAlive() || steps >= BREAK_STEPS || ++arrival >= (quiet ? glanceTicks : ARRIVAL_TICKS) || it != null && !it.isAlive()) {
 				// the view is yours again, looking where the shot left it (a glance gives it back as it was)
 				if (self != null && !quiet) {
 					self.setYRot(lastYaw);
@@ -207,9 +253,25 @@ public final class ZFighterScenesClient {
 					self.setXRot(Mth.clamp(lastPitch, -90.0F, 90.0F));
 				}
 				arrival = -1;
+				scoped = false;
 			} else {
 				up = !quiet;
 			}
+		}
+		if (orbit >= 0) {
+			boolean now = moving(minecraft);
+			if (now && !movingBefore) {
+				steps++;
+			}
+			movingBefore = now;
+			if (self == null || !self.isAlive() || steps >= BREAK_STEPS || ++orbit >= ORBIT_TICKS) {
+				orbit = -1;
+			} else {
+				up = true;
+			}
+		}
+		if (dread > 0) {
+			dread--;
 		}
 		// his music comes in with the bars and lingers on after them, whatever broke the shot
 		if (named > 0) {
@@ -235,7 +297,7 @@ public final class ZFighterScenesClient {
 			Vec3 to = at.subtract(self.getEyePosition(partialTicks));
 			float wantYaw = (float)(Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90.0F;
 			float wantPitch = (float)-(Mth.atan2(to.y, Math.sqrt(to.x * to.x + to.z * to.z)) * Mth.RAD_TO_DEG);
-			float k = quiet ? smooth(Mth.sin((arrival + partialTicks) / GLANCE_TICKS * Mth.PI) * 1.6F)
+			float k = quiet ? smooth(Mth.sin((arrival + partialTicks) / glanceTicks * Mth.PI) * 1.6F)
 				: smooth((arrival + partialTicks) / SWING_TICKS);
 			lastYaw = yaw + Mth.wrapDegrees(wantYaw - yaw) * k;
 			lastPitch = Mth.lerp(k, pitch, Mth.clamp(wantPitch, -70.0F, 70.0F));
@@ -250,17 +312,63 @@ public final class ZFighterScenesClient {
 		return null;
 	}
 
+	/**
+	 * Where the camera is this frame when it goes round a spot ({x, y, z, yaw, pitch}), or null. Once round, beginning
+	 * behind you, looking in at the spot the whole way.
+	 */
+	public static double @Nullable [] orbit(Minecraft minecraft, float partialTicks) {
+		LocalPlayer self = minecraft.player;
+		if (orbit < 0 || self == null || BeamCinematic.running() || minecraft.getCameraEntity() != self) {
+			return null;
+		}
+		Vec3 from = self.getEyePosition(partialTicks).subtract(orbitAt);
+		double start = Math.atan2(from.z, from.x);
+		double angle = start + Math.PI * 2.0 * smooth((orbit + partialTicks) / ORBIT_TICKS);
+		double x = orbitAt.x + Math.cos(angle) * orbitRadius, y = orbitAt.y + ORBIT_UP, z = orbitAt.z + Math.sin(angle) * orbitRadius;
+		Vec3 to = orbitAt.subtract(x, y, z);
+		float yaw = (float)(Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90.0F;
+		float pitch = (float)-(Mth.atan2(to.y, Math.sqrt(to.x * to.x + to.z * to.z)) * Mth.RAD_TO_DEG);
+		return new double[] {x, y, z, yaw, pitch};
+	}
+
 	private static float smooth(float k) {
 		k = Mth.clamp(k, 0.0F, 1.0F);
 		return k * k * (3.0F - 2.0F * k);
 	}
 
 	private static void render(GuiGraphicsExtractor graphics, DeltaTracker delta) {
+		int width = graphics.guiWidth(), height = graphics.guiHeight();
+		if (scoped && arrival >= 0) {
+			// through a spyglass: black round a circle in the middle
+			int r = Math.round(Math.min(width, height) * 0.42F);
+			int cx = width / 2, cy = height / 2;
+			graphics.fill(0, 0, width, Math.max(0, cy - r), 0xFF000000);
+			graphics.fill(0, Math.min(height, cy + r), width, height, 0xFF000000);
+			for (int y = Math.max(0, cy - r); y < Math.min(height, cy + r); y++) {
+				int half = (int)Math.round(Math.sqrt(Math.max(0.0, (double)r * r - (double)(y - cy) * (y - cy))));
+				graphics.fill(0, y, Math.max(0, cx - half), y + 1, 0xFF000000);
+				graphics.fill(Math.min(width, cx + half), y, width, y + 1, 0xFF000000);
+			}
+		}
+		if (dread > 0) {
+			// the colour drains in from the edges and back: grey bands, deepest at the rim
+			float k = Mth.sin((float)dread / DREAD_TICKS * Mth.PI);
+			int depthX = Math.round(width * DREAD_DEPTH), depthY = Math.round(height * DREAD_DEPTH);
+			for (int band = 0; band < DREAD_BANDS; band++) {
+				int alpha = Math.round(150 * k * (1.0F - (float)band / DREAD_BANDS));
+				int color = alpha << 24 | 0x6E6E6E;
+				int x0 = depthX * band / DREAD_BANDS, x1 = depthX * (band + 1) / DREAD_BANDS;
+				int y0 = depthY * band / DREAD_BANDS, y1 = depthY * (band + 1) / DREAD_BANDS;
+				graphics.fill(x0, y0, x1, height - y0, color);
+				graphics.fill(width - x1, y0, width - x0, height - y0, color);
+				graphics.fill(x1, y0, width - x1, y1, color);
+				graphics.fill(x1, height - y1, width - x1, height - y0, color);
+			}
+		}
 		float shown = Mth.lerp(delta.getGameTimeDeltaPartialTick(false), barsO, bars);
 		if (shown <= 0.0F) {
 			return;
 		}
-		int width = graphics.guiWidth(), height = graphics.guiHeight();
 		int bar = Math.round(height * BAR * shown);
 		graphics.fill(0, 0, width, bar, 0xFF000000);
 		graphics.fill(0, height - bar, width, height, 0xFF000000);

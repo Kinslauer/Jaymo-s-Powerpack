@@ -1,0 +1,90 @@
+{
+  "title": "A Spark in the Ashes",
+  "start": { "by": "master", "needs": ["zfighter", "!zf:done:ashes", "!zf:active"] },
+  "places": {
+    "shrine": { "at": "zf:shrine", "name": "the shrine where the sky fell" },
+    "yard": { "at": "home", "name": "the master's yard" }
+  },
+  "first": "palm",
+  "steps": {
+    "palm": {
+      "do": "zfighter", "op": "palm",
+      "goal": "Strike {giver}'s open palm with your best blow",
+      "journal": "{giver} held up his open palm for my best blow and didn't move an inch. Then he smiled.",
+      "then": "story"
+    },
+    "story": {
+      "do": "talk", "who": "giver",
+      "say": [
+        "The sky broke a long time ago. Its pieces are still settling into the world, and every one of them waits for someone strong enough to carry it.",
+        "You might be. Not yet. But I can start you on the road."
+      ],
+      "then": "saga"
+    },
+    "saga": {
+      "do": "zfighter", "op": "saga", "arg": "ashes",
+      "goal": "Tell {giver} how hard you want it",
+      "then": { "?zf=begun": "pass_story", "?": "end:not_now" }
+    },
+    "pass_story": { "do": "zfighter", "op": "pass", "arg": "ashes:0", "goal": "Hear {giver} out", "then": "grow" },
+    "grow": {
+      "do": "zfighter", "op": "wait", "arg": "ashes:1",
+      "goal": "Grow stronger (ask {giver} for training)",
+      "journal": "I trained until {giver} said I could bear more than I did. His sulking pupil trained beside me the whole time.",
+      "then": { "?zf=done": "shrine", "?": "end:set_down" }
+    },
+    "shrine": {
+      "do": "zfighter", "op": "wait", "arg": "ashes:2",
+      "goal": "Stand where the sky fell, at {place:shrine} ({way:shrine})",
+      "journal": "Someone had been at the shrine before me: a cloth on a post, footprints round the stone. The stone hummed when I stood by it, and standing where the sky fell, I found I could fly.",
+      "then": { "?zf=done": "rival", "?": "end:set_down" }
+    },
+    "rival": {
+      "do": "zfighter", "op": "fate", "arg": "rival",
+      "goal": "Face whoever came for the shrine's stone first",
+      "journal": {
+        "?zf=spared": "The one who came first sat up on the shrine's stones until I touched the stone. I beat him and helped him up. His name is Hask, and he says we'll meet again.",
+        "?zf=killed": "The one who came first sat up on the shrine's stones until I touched the stone. I finished him there in the dust.",
+        "?": "The one who came first sat up on the shrine's stones until I touched the stone. I beat him and left him lying."
+      },
+      "then": "back"
+    },
+    "back": {
+      "do": "talk", "who": "giver",
+      "goal": "Go back to {giver} and tell him how it ended",
+      "say": "Back on your own feet, I see. Sit down. Tell me all of it, and how it ended.",
+      "then": "lesson"
+    },
+    "lesson": {
+      "do": "zfighter", "op": "lesson",
+      "goal": "Watch {giver}, then raise a barrier of your own",
+      "journal": "{giver} dropped a stone on his own dome of ki, then threw stones at me until I raised one too. He set the shrine's stone in his yard.",
+      "then": "settle"
+    },
+    "settle": { "do": "wait", "days": [2, 3], "wake": "giver", "then": "after" },
+    "after": {
+      "do": "talk", "who": "giver",
+      "goal": "Look in on {giver}",
+      "say": {
+        "?zf:fate:rival:spared": "That boy of mine hasn't stopped asking about you. And word came up the road: the one you helped up is training somewhere. Good. A rival is worth more than a grave.",
+        "?zf:fate:rival:killed": "That boy of mine watches you differently now. Mind what he learns from it.",
+        "?": "That boy of mine hasn't stopped asking about you. Go on, then. There's more of the old story, when you're ready for it."
+      },
+      "then": { "?zf:fate:rival:killed": "end:blooded", "?": "end:told" }
+    }
+  },
+  "endings": {
+    "told": {
+      "text": "I struck {giver}'s palm, stood where the sky fell and beat the one who came for it first. The stone sits in his yard now.",
+      "marks": ["zf_ashes_told"],
+      "town": ["They say {player} stood where the sky fell. Old {giver} won't stop smiling about it.", "{giver}'s pupil talks about nobody else these days."]
+    },
+    "blooded": {
+      "text": "I stood where the sky fell and killed the one who came for it first. {giver} set the stone in his yard and said little.",
+      "marks": ["zf_ashes_told", "zf_ashes_blooded"],
+      "town": ["Someone died up at the old shrine. {player} came back alone."]
+    },
+    "set_down": { "text": "I set the old story down. {giver} said it would keep until I came back to it.", "failed": true },
+    "not_now": { "text": "{giver} had no story for me after all, not yet.", "failed": true }
+  }
+}
