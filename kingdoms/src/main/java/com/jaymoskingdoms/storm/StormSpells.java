@@ -19,6 +19,8 @@ import org.jspecify.annotations.Nullable;
  * Strike, Thunderstorm and Storm Elemental are the Mage tree's storm column. All of them are the Mage's
  * ({@code RpgSeriesGate.casters}).</li>
  * <li>The shock ({@link StormShock}) works with or without Spell Engine: the lightning Sorcerer's strikes shock too.</li>
+ * <li>Amber and aeternium ({@link Amber}), and the storm column's upgrades on the Mage's tree ({@link StormTree}), are there
+ * with or without it too.</li>
  * <li>Everything that touches Spell Engine is in {@link StormSpellHooks}, loaded only when it is there.</li>
  * </ul>
  * This class names the spells and starts the rest; it never touches Spell Engine itself.
@@ -27,10 +29,10 @@ public final class StormSpells {
 	static final String SPELL_ENGINE = "spell_engine";
 	public static final String SPARK = "spark", LIGHTNING_BOLT = "lightning_bolt", CHAIN_LIGHTNING = "chain_lightning",
 		LIGHTNING_NOVA = "lightning_nova", LIGHTNING_STRIKE = "lightning_strike", THUNDERSTORM = "thunderstorm",
-		STORM_ELEMENTAL = "storm_elemental";
-	/** Every storm spell (paths under {@code jaymoskingdoms:}): the Mage casts them all. */
+		STORM_ELEMENTAL = "storm_elemental", BALL_LIGHTNING_STAFF = "ball_lightning_staff";
+	/** Every storm spell (paths under {@code jaymoskingdoms:}): the Mage casts them all (Ball Lightning is the Stormbringer's). */
 	public static final Set<String> MAGE_SPELLS = Set.of(SPARK, LIGHTNING_BOLT, CHAIN_LIGHTNING, LIGHTNING_NOVA, LIGHTNING_STRIKE,
-		THUNDERSTORM, STORM_ELEMENTAL);
+		THUNDERSTORM, STORM_ELEMENTAL, BALL_LIGHTNING_STAFF);
 	/** The ricochetting bolts: no target skipped after a jump, and an arc from the old target to the new one. */
 	static final Set<String> CHAIN_ARC = Set.of(SPARK, LIGHTNING_BOLT, CHAIN_LIGHTNING);
 	/** Of those, the one whose arc is drawn thick. */
@@ -47,6 +49,7 @@ public final class StormSpells {
 
 	public static void init() {
 		StormShock.register();
+		Amber.register();
 		if (FabricLoader.getInstance().isModLoaded(SPELL_ENGINE)) {
 			StormSpellHooks.init();
 		}

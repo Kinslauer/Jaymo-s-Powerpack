@@ -154,6 +154,8 @@ public final class Learnables {
 				out.add(e.getValue());
 			}
 		}
+		// the storm column's upgrades and passives (modifier and passive spells, applied whatever is in hand)
+		com.jaymoskingdoms.storm.StormTree.spells(player, out);
 		// the class trees' spell upgrades learned: Spell Engine passives and modifiers
 		out.addAll(SpellUpgrades.spells(player));
 		return out;

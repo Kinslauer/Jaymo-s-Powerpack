@@ -1,0 +1,23 @@
+{
+  "school": "spell_power:lightning",
+  "range": 0.0,
+  "tier": 3,
+  "type": "MODIFIER",
+  "modifiers": [
+    {
+      "spell_pattern": "jaymoskingdoms:lightning_strike",
+      "mutate_impacts": "APPEND",
+      "impacts": [
+        {
+          "action": {
+            "type": "CUSTOM",
+            "custom": {
+              "intent": "HARMFUL",
+              "handler": "jaymoskingdoms:charged_ground"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

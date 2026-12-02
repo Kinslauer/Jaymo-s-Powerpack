@@ -1,6 +1,14 @@
 {
   "replace": false,
   "values": [
-    "jaymoskingdoms:goblin_kings_ring"
+    "jaymoskingdoms:goblin_kings_ring",
+    {
+      "id": "jaymoskingdoms:stormheart_ring",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:thunderstrike_ring",
+      "required": false
+    }
   ]
 }

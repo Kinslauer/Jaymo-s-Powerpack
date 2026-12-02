@@ -6,6 +6,22 @@
     "jaymoskingdoms:red_iron_leggings",
     "jaymoskingdoms:northman_fur_breeches",
     "jaymoskingdoms:northman_bone_leggings",
+    {
+      "id": "jaymoskingdoms:lightning_robe_legs",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:netherite_lightning_robe_legs",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:fulgurite_robe_legs",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:stormweave_robe_legs",
+      "required": false
+    },
     "jaymoskingdoms:glassmere_journeyman_breeches",
     "jaymoskingdoms:glassmere_adept_breeches",
     "jaymoskingdoms:glassmere_master_breeches",

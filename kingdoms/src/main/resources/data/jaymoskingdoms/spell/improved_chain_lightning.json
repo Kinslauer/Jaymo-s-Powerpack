@@ -1,0 +1,14 @@
+{
+  "school": "spell_power:lightning",
+  "range": 0.0,
+  "tier": 2,
+  "type": "MODIFIER",
+  "modifiers": [
+    {
+      "spell_pattern": "jaymoskingdoms:chain_lightning",
+      "power_modifier": {
+        "power_multiplier": 0.1
+      }
+    }
+  ]
+}
