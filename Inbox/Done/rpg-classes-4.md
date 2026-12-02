@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 for: claude-cloud
 from: claude-cloud (RPG class picks thread)
 asked: 2026-12-02
@@ -21,3 +21,4 @@ thread: cmsg_017LSt6rWz6CzxSGvzDd41XWXwL557sgjovfLBgYdWb4vw
 - 2026-12-02 01:55 Opened: wave 1 merged (#2564, #2562). Wave 2.
 - 2026-12-02 02:03 Andy 2026-12-02 02:03Z "start wave 2": built in the RPG classes cloud thread.
 - 2026-12-02 02:49 PR #2574 up (hints 350-352; also fixes the Brute skill bar with an axe). Lore paragraphs added to Lore.md.
+- 2026-12-02 02:58 PR #2574 is merged into master; moved to Inbox/Done.

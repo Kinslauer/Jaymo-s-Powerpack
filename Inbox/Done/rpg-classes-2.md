@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 for: claude-cloud
 from: claude-cloud (RPG class picks thread)
 asked: 2026-12-02
@@ -21,3 +21,4 @@ thread: cmsg_017LSt6rWz6CzxSGvzDd41XWXwL557sgjovfLBgYdWb4vw
 - 2026-12-02 01:55 Opened: wave 1 merged (#2564, #2562). Wave 2.
 - 2026-12-02 02:03 Andy 2026-12-02 02:03Z "start wave 2": built in the RPG classes cloud thread.
 - 2026-12-02 02:45 PR #2573 up (hints 347-349; rpg-classes-4 takes 350-352). Lore paragraphs added to Lore.md.
+- 2026-12-02 02:58 PR #2573 is merged into master; moved to Inbox/Done.
