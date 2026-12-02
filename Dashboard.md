@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-11-26 19:43). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-02 02:25). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -7,93 +7,102 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 **Questions for you:**
 - [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · 2026-11-25 11:01 PM: Approved cleanup: excluded from automatic bot pickup, reserved for cloud Claude. Existing Lore-rewritten.md and backup do not establish co…
-- [[Inbox/narrator-missing-lines|narrator-missing-lines]] · 2026-11-26 09:59 Andy's picks 2026-11-26 09:56 on the Waiting on Andy page (https://claude.ai/artifact/16LbvMbbHXJuH2qUMngRP4, db picks/andy): Andy kept this o…
-- [[Inbox/structures-3-aqueduct-curse|structures-3-aqueduct-curse]] · 2026-11-26 07:21 Design draft complete: Overworld aqueduct structure, SettlementCurse system, 4 board quests (Stem the Flow, Clear the Pillars, Purify the Ston…
+- [[Inbox/mythos-c1|mythos-c1]] · 2026-12-02 ON HOLD until mythos-p2 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- [[Inbox/mythos-c2|mythos-c2]] · 2026-12-02 ON HOLD until mythos-p4 and mythos-c1 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- [[Inbox/mythos-k2|mythos-k2]] · 2026-12-02 ON HOLD until mythos-k1 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- [[Inbox/mythos-k3|mythos-k3]] · 2026-12-02 ON HOLD until mythos-k2 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- [[Inbox/mythos-k4|mythos-k4]] · 2026-12-02 ON HOLD until mythos-k3 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- [[Inbox/mythos-k5|mythos-k5]] · 2026-12-02 01:10 Andy picked Both (2026-12-02 01:09Z): our eanncrod minotaur stays in the big labyrinths; Mythos' bare-chested minotaur with the double-headed …
+- [[Inbox/mythos-k6|mythos-k6]] · 2026-12-02 ON HOLD until mythos-k7 (marble) merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- [[Inbox/mythos-k8|mythos-k8]] · 2026-12-02 ON HOLD until mythos-k5 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- [[Inbox/mythos-k9|mythos-k9]] · 2026-12-02 ON HOLD until mythos-k8 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- [[Inbox/mythos-p1|mythos-p1]] · 2026-12-02 ON HOLD until mythos-k1 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- [[Inbox/mythos-p3|mythos-p3]] · 2026-12-02 ON HOLD until mythos-p1 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- [[Inbox/mythos-p4|mythos-p4]] · 2026-12-02 ON HOLD until mythos-p3 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- [[Inbox/narrator-missing-lines|narrator-missing-lines]] · 2026-11-29 Reassigned from `hermes` to Claude (Andy, vault cleanup: the bots are stopped).
+- [[Inbox/rpg-classes-5|rpg-classes-5]] · 2026-12-02 ON HOLD until rpg-classes-2 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- [[Inbox/rpg-classes-6|rpg-classes-6]] · 2026-12-02 ON HOLD until rpg-classes-2 and rpg-classes-4 (wave 2) merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- [[Inbox/rpg-classes-7|rpg-classes-7]] · 2026-12-02 ON HOLD until rpg-classes-5 and rpg-classes-6 (wave 3) merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- [[Inbox/rpg-classes-8|rpg-classes-8]] · 2026-12-02 ON HOLD until rpg-classes-7 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 
 ## Stuck
 
-- [[Agents/changeling-voice-mimic|changeling-voice-mimic]]: stalled, last change 2026-11-26. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
-- [[Agents/codex-bleed-out-coma|codex-bleed-out-coma]]: stalled, last change 2026-11-26. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
-- [[Agents/court-wizard-creeper-ward|court-wizard-creeper-ward]]: stalled, last change 2026-11-26. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
-- [[Agents/hollow-captains-fix|hollow-captains-fix]]: stalled, last change 2026-11-26. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
-- [[Agents/quill|quill]]: stalled, last change 2026-11-24. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
-- [[Agents/structures-1-siege-camps|structures-1-siege-camps]]: stalled, last change 2026-11-26. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
-- [[Agents/structures-6-stable-mine-farm|structures-6-stable-mine-farm]]: stalled, last change 2026-11-26. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
+- [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]]: stalled, last change 2026-11-29. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 
 ## On the board
 
-10 waiting for a bot, 3 being built, 6 in review: see [[Kanban]].
+5 waiting for a bot, 3 being built, 0 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
-- [ ] #2247 Alex's Mobs: old spawn files mended, blobfish deeper (Powers, Kingdoms, 2026-11-26)
-- [ ] #2246 Bands sleep until you approach (Powers, 2026-11-26)
-- [ ] #2244 executions finish, and finishing blows don't gib (Powers, 2026-11-26)
-- [ ] #2243 Youth's ears unpack the voice model on the server (Kingdoms, 2026-11-26)
-- [ ] #2242 Realm dragons and their dragon tamers (Kingdoms, 2026-11-26)
-- [ ] #2241 Dragon nests and dragon domains (Dragonforge picks, part 2) (Kingdoms, 2026-11-26)
-- [ ] #2240 Allays and the Sylvan: freeing caged allays, haven allays, a Sylvan's fall caught (Kingdoms, 2026-11-26)
-- [ ] #2239 fire alarm runs through town, everyone fights fires, twisters send people running, no stray Templar plate (Kingdoms, 2026-11-26)
-- [ ] #2238 Town crier: listeners who don't like the news shout, fight him or hire a blade (Kingdoms, 2026-11-26)
-- [ ] #2236 Town crier: verdicts are cried by the seat, not sent to chat (Kingdoms, 2026-11-26)
-- [ ] #2235 fire smoke settles low too, and makes you sick (Kingdoms, 2026-11-26)
-- [ ] #2234 Maggots come as a writhing heap that splats underfoot (Kingdoms, 2026-11-26)
-- [ ] #2233 Reincarnate link on the character page (Powers, Kingdoms, 2026-11-26)
-- [ ] #2232 Dragon keys no longer stop the game starting (Kingdoms, 2026-11-26)
-- [ ] #2231 Dyed and grey sheep no longer sprout stray boxes (Powers, 2026-11-26)
-- [ ] #2230 /texturelook vanilla|reason - switch the pack's retexture packs off and back on (Powers, 2026-11-26)
-- [ ] #2229 cannon loading tip cards (Powers, 2026-11-26)
-- [ ] #2228 face parts - snouts, beaks, fangs and horns on the painted faces (Kingdoms, 2026-11-26)
-- [ ] #2227 Dragonforge mechanics for our dragons (parts, bite, dive slam, sprint flight, tremor, horn, home patrols, realm wyverns) (Kingdoms, 2026-11-26)
-- [ ] #2226 lance couching from the saddle (Powers, Kingdoms, 2026-11-26)
-- [ ] #2224 Join hush - chat, toasts and advancements wait till you're in the world (Kingdoms, 2026-11-26)
-- [ ] #2221 wide flat plains and bigger biomes (open country) (Kingdoms, 2026-11-26)
-- [ ] #2219 world gen no longer freezes on Enderscape's "not in a structure" check (Powers, 2026-11-26)
-- [ ] #2214 Open art sets, batch 1: machines and far-world rock (Powers, Kingdoms, 2026-11-26)
-- [ ] #2213 Maw ruins from Pomkot's World (Powers, 2026-11-26)
-- [ ] #2212 CC0 picks: pack weight, death toll, weapon wheel, coyote time, better chainmail, axe throw, rust, falling snow, snores, clumsy undead, soap scrub, leaves on Fast, eight new pack mods (Powers, Kingdoms, Kitchen, 2026-11-26)
-- [ ] #2211 fire engulfs faster, burns longer, buildings crumble (Kingdoms, 2026-11-26)
-- [ ] #2210 Medieval resource packs under the Reason look (Powers, Kingdoms, 2026-11-26)
-- [ ] #2208 Reason look pack replaces Excalibur; art check on PRs (Powers, 2026-11-26)
-- [ ] #2207 The salmon run: salmon swim upriver in autumn, spawn in the headwaters and die there (Powers, Kingdoms, 2026-11-26)
-- [ ] #2206 Giant mushrooms repainted in the pack's vanilla style (Kingdoms, 2026-11-26)
-- [ ] #2205 anacondas lie on the ground, live in the jungle and hunt from trees and water (Kingdoms, 2026-11-26)
-- [ ] #2204 story scenes and the Warlock's midnight bargain, spoken spells (Kingdoms, 2026-11-26)
-- [ ] #2201 ships rigged when they're made; pillager long ships sail; crews fish for their food; every NPC fights its fish in view (Kingdoms, 2026-11-26)
-- [ ] #2200 Crocodiles and alligators death roll their prey and drag it into the water (Kingdoms, Kitchen, 2026-11-26)
-- [ ] #2199 Alone in the wild never leaves you on the sea (Kingdoms, 2026-11-26)
-- [ ] #2198 Rivers through low ground run in gentle valleys; gorges only in high ground (Powers, 2026-11-26)
-- [ ] #2197 Mobs slow down under heavy weapons; no blood on lost limbs; owls spare the downed (Powers, Kitchen, 2026-11-26)
-- [ ] #2196 Ki Cell has its icon and name (Powers, Kingdoms, 2026-11-26)
-- [ ] #2195 Camps stop crowding; scalebane sellswords live, side with the camp that hires them, and settle in havens as the Scalebound (Kingdoms, 2026-11-26)
-- [ ] #2194 snails slide and squash into slime; missing textures (Kingdoms, 2026-11-26)
-- [ ] #2193 fish fight: the hooked fish fights in plain sight, a hand-made fight plaque, Alt zooms while fishing (Powers, 2026-11-26)
-- [ ] #2192 Realms keep their own patrons and gifts (Kingdoms, 2026-11-26)
-- [ ] #2190 Belt charms: hot-stone pouch, cold-clay flask, equinox charm (Powers, Kingdoms, Kitchen, 2026-11-26)
-- [ ] #2188 most people wear harness: everyday shirts, hose, hoods and cloaks (Kingdoms, Kitchen, 2026-11-26)
-- [ ] #2187 Mordhau harness 4: more harness at the smith's anvil (Powers, Kingdoms, 2026-11-26)
-- [ ] #2185 Mordhau harness 3: more harness at the smith's anvil (Powers, Kingdoms, 2026-11-26)
-- [ ] #2184 harness furs and turbans count for body heat; straw hats keep the sun off (Kingdoms, Kitchen, 2026-11-26)
-- [ ] #2183 Village mods 7-9: CTOV back, Tidal Towns, swamp goblins and their band, your own company (Kingdoms, 2026-11-26)
-- [ ] #2180 space pods fly: a climb through the sky, a piloted crossing, raiders, wrecks, rocks, a sling past the Maw, towing and Patrol posts (Powers, Kingdoms, 2026-11-25)
-- [ ] #2179 Fae Woods: shipped mods for the Blossom land, balloon gusts (Powers, Kingdoms, Kitchen, 2026-11-25)
-- [ ] #2178 Mordhau harness 2: the coif's cuts and the wrapper at the anvil, the champion's wreath (Powers, Kingdoms, 2026-11-25)
-- [ ] #2177 The Last Lantern: a second hand-built start example (Kingdoms, 2026-11-25)
-- [ ] #2176 The numpad's other keys stay quiet while the cleric's medallion board is up (Kingdoms, 2026-11-25)
-- [ ] #2175 Swinging while locked on no longer crashes the game (Powers, 2026-11-25)
-- [ ] #2174 class items show up in JEI under the class's name (Kingdoms, 2026-11-25)
-- [ ] #2173 No Subtle Effects error on a dedicated server's start (Powers, Kingdoms, 2026-11-25)
-- [ ] #2172 The game starts again (the symbiote HUD crashed it on launch) (Powers, 2026-11-25)
-- [ ] #2171 Waking villages into kingdoms no longer freezes the server (Kingdoms, 2026-11-25)
-- [ ] #2170 Rig leg kick: taekwondo side kick and combo roundhouse (Powers, 2026-11-25)
-- …and 616 older ones.
+- [ ] #2566 the storm's spells, the shock and lightning wands (ported from Stormcaller) (Kingdoms, 2026-12-02)
+- [ ] #2564 RPG classes, patch 1 - a tip card for a Hunter's signs (Powers, Kingdoms, 2026-12-02)
+- [ ] #2563 future cars put back together (Powers, 2026-12-02)
+- [ ] #2562 RPG classes 3 - the Brute as berserker: twin axes, blood skills, raiding axes, Northman furs (Kingdoms, 2026-12-02)
+- [ ] #2560 Wind's air hop (Powers, 2026-12-02)
+- [ ] #2559 Beards, braids and the looks of each land (Kingdoms, 2026-12-02)
+- [ ] #2558 Hearthstead: Biome Villages added (Powers, Kingdoms, 2026-12-02)
+- [ ] #2556 Rustling Leaves in the pack (Powers, Kingdoms, 2026-12-02)
+- [ ] #2555 Hair grows, and tailors cut it (Kingdoms, 2026-12-02)
+- [ ] #2554 Living Horizons (waves, haze, wildlife) and Tempestra lightning (Powers, 2026-12-02)
+- [ ] #2552 Roads out of towns generate again in One Dimension worlds (Kingdoms, 2026-12-02)
+- [ ] #2550 Mid-air catch and slam, cut bursts, blunt x-rays, a guard that follows your eyes (Powers, Kitchen, 2026-12-02)
+- [ ] #2535 Villagers' blood moves (Powers, Kingdoms, 2026-12-02)
+- [ ] #2551 Anyone's grapple takes players (Powers, 2026-12-01)
+- [ ] #2549 Structures mod: every structure placed for a reason (Kingdoms, 2026-12-01)
+- [ ] #2548 Combat mode off by default; the social lock: a small dot out of combat mode (Powers, Kingdoms, 2026-12-01)
+- [ ] #2547 Lasers take off limbs (frost beams need a second's focus); ki blasts are explosives; execution films find a clear angle (Powers, Kingdoms, 2026-12-01)
+- [ ] #2546 First person: raised arms no longer show as two flat brown blocks (Powers, 2026-12-01)
+- [ ] #2545 Halcyon twice the size with real fins; Slow Falling only inside the Cloud Sea (Powers, Kingdoms, 2026-12-01)
+- [ ] #2544 whales and other sea giants spawn only in deep, open water (Kingdoms, 2026-12-01)
+- [ ] #2543 Distant Horizons draws the Overworld, not the Aether overhead (Powers, 2026-12-01)
+- [ ] #2542 dinosaur ragdolls (Powers, Kitchen, 2026-12-01)
+- [ ] #2541 dinosaurs leave bodies and eat their kills (Powers, Kitchen, 2026-12-01)
+- [ ] #2540 grapple reworked - reaching hands, ragdoll holds, jab, punch, slam, throw (Powers, Kingdoms, Kitchen, 2026-12-01)
+- [ ] #2539 no dash while zoomed (Powers, 2026-12-01)
+- [ ] #2538 endermen drawn whole again (Powers, 2026-12-01)
+- [ ] #2537 emergency priorities - danger first, family first, guards by temper (Kingdoms, 2026-12-01)
+- [ ] #2536 charred logs fall to the ground and crumble to ash (Kingdoms, 2026-12-01)
+- [ ] #2534 Meters: the last bar fills and brightens (Powers, 2026-12-01)
+- [ ] #2533 Forest rangers talk like everyone else (Kingdoms, 2026-12-01)
+- [ ] #2531 Evenfall 3: endless clouds under the Aether (Powers, Kingdoms, 2026-12-01)
+- [ ] #2530 Evenfall 1: place films - the first of each kind of place gets its own entrance (Kingdoms, 2026-12-01)
+- [ ] #2529 fewer forest fires (Powers, 2026-12-01)
+- [ ] #2528 Evenfall 4: Halcyon, the oldest whale, and Malgrin on her back (Powers, Kingdoms, 2026-12-01)
+- [ ] #2526 The ] wheel: heritage ability and emotes (sit, wave) (Powers, Kingdoms, 2026-12-01)
+- [ ] #2525 dinosaurs and the cave band follow the Primordial Caves to the Verdant World (Powers, Kingdoms, 2026-12-01)
+- [ ] #2524 Black Panther r7 - drop-pod strike teams (Powers, 2026-12-01)
+- [ ] #2523 Evenfall 2: the drift - a slow fall in the sky, no potion (Powers, 2026-12-01)
+- [ ] #2522 Black Panther k6 - the smoke bomb (Powers, Kingdoms, 2026-12-01)
+- [ ] #2520 Hollow taking a villager no longer crashes the server (Kingdoms, 2026-12-01)
+- [ ] #2519 cyclebow - a three-bolt repeating crossbow and its cartridge (Powers, 2026-12-01)
+- [ ] #2518 The V wheel: Web Snatch, Web Snare, Web Dressing and weblines, more with shooters (Powers, 2026-12-01)
+- [ ] #2517 The ancestral dream (Powers, 2026-12-01)
+- [ ] #2516 Raevyx, the storm flyer, on Saint's own art (Kingdoms, 2026-12-01)
+- [ ] #2515 More powers take the special cancel after a parry (Powers, 2026-12-01)
+- [ ] #2514 The hellfire chains, and round shields throw to five (Powers, Kingdoms, 2026-12-01)
+- [ ] #2513 Saint's own sounds for Stegonaut, Atroxiia, Varasuchus and Ignivorus (Kingdoms, 2026-12-01)
+- [ ] #2512 The midnight rite and the tear in the sky (Powers, 2026-12-01)
+- [ ] #2511 Web moves take the special cancel after a parry (Powers, 2026-12-01)
+- [ ] #2510 A daze for Kingdoms' Bell Ringer (Powers, Kingdoms, 2026-12-01)
+- [ ] #2508 Saint's own art for Stegonaut, Atroxiia, Varasuchus and Ignivorus (Kingdoms, 2026-12-01)
+- [ ] #2507 Black Panther k5 - armoured convoys and a saved village's thanks (Kingdoms, 2026-12-01)
+- [ ] #2506 Turbo for Distant Horizons (Powers, 2026-12-01)
+- [ ] #2505 NPCs holster their weapons while calm and draw them when roused (Powers, Kingdoms, 2026-12-01)
+- [ ] #2504 Ki Blasts burst on impact, Super ones tear the ground (Powers, 2026-12-01)
+- [ ] #2503 Darktide's shadow army: orders, ranks, names, gear, guards, waves (Powers, 2026-12-01)
+- [ ] #2502 Black Panther r5 - twin batons and their moves (Powers, 2026-12-01)
+- [ ] #2501 Z Fighter techniques take the special cancel after a parry (Powers, 2026-12-01)
+- [ ] #2500 Black Panther p6 - the red rival and the hive boss (Powers, 2026-12-01)
+- [ ] #2499 Hunter's Road 8 (gear): the hunter's armour sets (Powers, Kingdoms, 2026-12-01)
+- …and 906 older ones.
 
 ## Health
 
-20 problems in the notes: [[Health]].
+3 problems in the notes: [[Health]].
 
 ## Last week
 
-[[Weekly/2026-W47|2026-W47]]
+[[Weekly/2026-W48|2026-W48]]

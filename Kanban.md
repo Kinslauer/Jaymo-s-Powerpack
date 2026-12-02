@@ -4,58 +4,62 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-11-26 19:43). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-02 02:25). Don't edit. -->
 
 ## Waiting for a bot
 
-- [ ] [[Inbox/bleed-out-coma|bleed-out-coma]] · for coordinator · open
-- [ ] [[Inbox/bleed-out-npc-items|bleed-out-npc-items]] · for coordinator · open
-- [ ] [[Inbox/blood-awakening-per-blood-build|blood-awakening-per-blood-build]] · for any · open
-- [ ] [[Inbox/codex-reference-dinos-venom-restart|codex-reference-dinos-venom-restart]] · for any · open
-- [ ] [[Inbox/otherworld-fabric-picklist-restart|otherworld-fabric-picklist-restart]] · for any · open
-- [ ] [[Inbox/small-armies-picks|small-armies-picks]] · for any · open
-- [ ] [[Inbox/structures-4-mohknee|structures-4-mohknee]] · for any · open
-- [ ] [[Inbox/symbiote-113-picks-restart|symbiote-113-picks-restart]] · for any · open
-- [ ] [[Inbox/legends-p6-core-animations|legends-p6-core-animations]] · for codex · open
-- [ ] [[Inbox/legends-p7-zfighter-weapon-moves|legends-p7-zfighter-weapon-moves]] · for gemini · open
+- [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
+- [ ] [[Inbox/rpg-classes-models|rpg-classes-models]] · for 🔥 Prometheus · open
+- [ ] [[Inbox/mythos-k1|mythos-k1]] · for 💻 Odysseus · open
+- [ ] [[Inbox/mythos-k7|mythos-k7]] · for 💻 Odysseus · open
+- [ ] [[Inbox/mythos-p2|mythos-p2]] · for 💻 Odysseus · open
 
 
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
-- [ ] [[Inbox/changeling-voice-mimic|changeling-voice-mimic]] · codex · claimed
-- [ ] [[Inbox/underground-stoneborn-goblin-villages|underground-stoneborn-goblin-villages]] · codex · claimed
+- [ ] [[Inbox/rpg-classes-2|rpg-classes-2]] · ☁️ Cloud · claimed
+- [ ] [[Inbox/rpg-classes-4|rpg-classes-4]] · ☁️ Cloud · claimed
 
 
 ## In review
 
-- [ ] [[Inbox/structures-1-siege-camps|structures-1-siege-camps]] · ☀️ Apollo · #2209 · in-review
-- [ ] [[Inbox/court-wizard-creeper-ward|court-wizard-creeper-ward]] · ☀️ Apollo · #2222 · in-review
-- [ ] [[Inbox/hollow-captains-fix|hollow-captains-fix]] · ☀️ Apollo · #2245 · in-review
-- [ ] [[Inbox/realistic-pathable-archery-positions|realistic-pathable-archery-positions]] · ☀️ Apollo · #2220 · in-review
-- [ ] [[Inbox/structures-5-faction-table|structures-5-faction-table]] · ☀️ Apollo · #2216 · in-review
-- [ ] [[Inbox/structures-6-stable-mine-farm|structures-6-stable-mine-farm]] · 🍇 Bacchus · #2217 · in-review
-- [ ] [[Agents/hollow-captains|hollow-captains]] · 💻 Odysseus · in-review
 
 
 ## Needs Andy
 
 - [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for ☁️ Cloud · blocked
-- [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 🪽 any Hermes bot · blocked
-- [ ] [[Inbox/structures-3-aqueduct-curse|structures-3-aqueduct-curse]] · ☀️ Apollo · blocked
+- [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/rpg-classes-5|rpg-classes-5]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/rpg-classes-6|rpg-classes-6]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/rpg-classes-7|rpg-classes-7]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/rpg-classes-8|rpg-classes-8]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/mythos-c1|mythos-c1]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/mythos-c2|mythos-c2]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/mythos-k2|mythos-k2]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/mythos-k3|mythos-k3]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/mythos-k4|mythos-k4]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/mythos-k5|mythos-k5]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/mythos-k6|mythos-k6]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/mythos-k8|mythos-k8]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/mythos-k9|mythos-k9]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/mythos-p1|mythos-p1]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/mythos-p3|mythos-p3]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/mythos-p4|mythos-p4]] · for 💻 Odysseus · blocked
+- [ ] [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]] · 💻 Odysseus · stalled
 
 
 ## Done
 
 **Complete**
+- [x] [[Inbox/Done/rpg-classes-1|rpg-classes-1]]
+- [x] [[Inbox/Done/hair-salon-2|hair-salon-2]]
+- [x] [[Inbox/Done/rpg-classes-3|rpg-classes-3]]
+- [x] [[Inbox/Done/zfighter-heritage-beams-into-combos|zfighter-heritage-beams-into-combos]]
 - [x] [[Inbox/Done/zfighter-gaps-9-afterlife-tourneys|zfighter-gaps-9-afterlife-tourneys]]
 - [x] [[Inbox/Done/zfighter-gaps-8-raids|zfighter-gaps-8-raids]]
 - [x] [[Inbox/Done/zfighter-gaps-7-bosses|zfighter-gaps-7-bosses]]
 - [x] [[Inbox/Done/zfighter-gaps-6-items-wishes|zfighter-gaps-6-items-wishes]]
-- [x] [[Inbox/Done/zfighter-gaps-5-training|zfighter-gaps-5-training]]
-- [x] [[Inbox/Done/zfighter-gaps-4-forms|zfighter-gaps-4-forms]]
-- [x] [[Inbox/Done/zfighter-gaps-3-techniques|zfighter-gaps-3-techniques]]
-- [x] [[Inbox/Done/zfighter-gaps-2-power|zfighter-gaps-2-power]]
 
 
 %% kanban:settings

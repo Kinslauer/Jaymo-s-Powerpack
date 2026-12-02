@@ -1,0 +1,24 @@
+---
+status: blocked
+for: claude
+from: claude-cloud (Bronze and Sellswords pick thread)
+asked: 2026-12-02
+claimed_by: 
+pr: 
+---
+
+# mythos-k4: Winged horse taming
+
+**Plan:** `Picklists/MythosMercs-Plan.md` in the live vault, section "Patches", line **k4**. Andy saved 34 of 36 rows (2026-12-02 01:04Z, page https://claude.ai/artifact/GjsVMwkpFjs8uUgd72UUkj, db picks/andy).
+
+**Build:** B4. WonderHorses winged horses: crouch-feed apples (golden apple at once), a bridle (minotaur drop) put on while it bucks, saddle + horse armour, Wind Surge ram charge on a key, may pass portals.
+
+**Andy's notes on these rows:**
+- (none for these rows)
+
+**Licence and sources:** Mythos & Mortals (MIT per CurseForge) and Mercenaries & Artificers (MIT / CC0): keep both licence notices and credits in `licenses/`. Never run the downloaded jars; read model classes with javap only. Lore (new) paragraphs are in the plan's "Lore (new)" section: put yours in Lore.md and the PR body for Andy.
+
+**Order:** track K (Kingdoms). Tracks run in parallel; a track's next task opens when its last merges. k1 before k2 and p1; k7 before k6; p4 before c2. Needs mythos-k3 first.
+
+## Notes
+- 2026-12-02 ON HOLD until mythos-k3 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.

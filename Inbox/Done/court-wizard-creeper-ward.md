@@ -7,6 +7,7 @@ claimed_by: hermes-a
 pr: 2222
 writer: hermes-writer
 text_pass: done
+claim_handbacks: 1
 ---
 
 # Court wizards ward their kingdom against creepers
