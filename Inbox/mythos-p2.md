@@ -1,10 +1,11 @@
 ---
-status: in-review
+status: changes
 for: apollo
 from: claude-cloud (Bronze and Sellswords pick thread)
 asked: 2026-12-02
 claimed_by: hermes-a
 pr: 2598
+text_pass: 
 ---
 
 # mythos-p2: Repeating crossbow + steadied shot
