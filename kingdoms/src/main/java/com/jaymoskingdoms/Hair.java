@@ -35,7 +35,7 @@ import net.minecraft.world.level.block.BedBlock;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A lock of hair: what locate creature and scrying are tuned to. Snip it with shears, or comb it with a brush, from a player or
+ * A lock of hair: what locate creature and scrying are tuned to. Snip it with shears or scissors, or comb it with a brush, from a player or
  * villager who cannot stop you (held fast, bound, downed or asleep), or take what a villager left in their own bed (a brush
  * drawn over it). The lock remembers whose it is. A person gives only so many: one a day.
  */
@@ -73,7 +73,7 @@ public final class Hair {
 	}
 
 	private static boolean comb(ItemStack stack) {
-		return stack.is(Items.SHEARS) || stack.is(Items.BRUSH);
+		return stack.is(Items.SHEARS) || stack.is(Items.BRUSH) || stack.is(HairGrowth.SCISSORS);
 	}
 
 	/** Whether {@code who} cannot stop a hand: held, bound, downed, or asleep. */
