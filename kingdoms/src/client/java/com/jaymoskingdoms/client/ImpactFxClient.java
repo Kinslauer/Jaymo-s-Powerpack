@@ -194,8 +194,7 @@ public final class ImpactFxClient {
 		boolean wood = (hit.flags() & ImpactFx.SHIP) != 0 || ground != null && wooden(ground);
 		switch (look) {
 			case SHELL, MORTAR -> {
-				fireball(level, at, look == Look.SHELL ? 1.0 : 0.85, share);
-				plume(at, look == Look.SHELL ? 30 : 24, 3.0F * share, size * 0.35, look == Look.SHELL ? 0.16 : 0.13);
+				// the fireball and the rising cloud are the blast smoke's now (BlastSmoke, Incoming's laws): here only what's on the ground
 				dust(level, at, ground, look == Look.SHELL ? 30 : 24, size, near);
 				debris(at, ground, look == Look.SHELL ? 16 : 13, look == Look.SHELL ? 1.0 : 0.85, near, false);
 			}

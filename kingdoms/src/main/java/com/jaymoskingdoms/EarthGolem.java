@@ -18,6 +18,7 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.golem.IronGolem;
+import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -79,9 +80,17 @@ public final class EarthGolem extends IronGolem {
 		return false;
 	}
 
+	/**
+	 * Never a player, a villager, another earth golem, or anyone its caller counts a friend ({@link ElementArts#friend}: their
+	 * beasts and summons, their allies).
+	 */
 	@Override
 	public boolean canAttack(LivingEntity target) {
-		return !(target instanceof Player) && !(target instanceof EarthGolem) && super.canAttack(target);
+		if (target instanceof Player || target instanceof AbstractVillager || target instanceof EarthGolem || !super.canAttack(target)) {
+			return false;
+		}
+		Player caller = this.owner == null ? null : this.level().getPlayerByUUID(this.owner);
+		return caller == null || !ElementArts.friend(caller, target);
 	}
 
 	@Override
@@ -108,9 +117,13 @@ public final class EarthGolem extends IronGolem {
 			return;
 		}
 		LivingEntity foe = caller.getLastHurtByMob() != null && caller.getLastHurtByMob().isAlive() ? caller.getLastHurtByMob() : caller.getLastHurtMob();
-		if (foe != null && foe.isAlive() && foe != this && !(foe instanceof Player) && this.distanceTo(foe) < GUARD * 1.5
+		if (foe != null && foe.isAlive() && foe != this && this.canAttack(foe) && this.distanceTo(foe) < GUARD * 1.5
 			&& (this.getTarget() == null || !this.getTarget().isAlive())) {
 			this.setTarget(foe);
+		}
+		if (this.getTarget() != null && !this.canAttack(this.getTarget())) {
+			// (a target set by its own goals: never one of its caller's friends)
+			this.setTarget(null);
 		}
 		if ((this.getTarget() == null || !this.getTarget().isAlive()) && this.distanceTo(caller) > HEEL) {
 			if (this.distanceTo(caller) > LEASH * 3) {

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "W": "#minecraft:wool",
+    "N": "minecraft:iron_nugget",
+    "L": "minecraft:leather"
+  },
+  "pattern": [
+    "WNW",
+    "L L",
+    "L L"
+  ],
+  "result": {
+    "id": "jaymoskingdoms:bowman_chausses"
+  }
+}

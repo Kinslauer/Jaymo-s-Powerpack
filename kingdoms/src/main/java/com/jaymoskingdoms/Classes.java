@@ -765,6 +765,8 @@ public final class Classes {
 		if (staff) {
 			kinds.add("staff");
 		}
+		// the storm's wares, next to the staff (a lightning wand, staff and runes, in coin: StormWares)
+		kinds.addAll(com.jaymoskingdoms.storm.StormWares.kinds());
 		if (writ) {
 			kinds.add("writ");
 		}
@@ -785,8 +787,13 @@ public final class Classes {
 					enabled.add(Money.canPay(player, Money.worth(WRIT_SILVER)));
 				}
 				default -> {
-					options.add(Restoration.optionLine(player, kind));
-					enabled.add(Restoration.optionOpen(player, kind));
+					if (com.jaymoskingdoms.storm.StormWares.is(kind)) {
+						options.add(com.jaymoskingdoms.storm.StormWares.line(player, kind));
+						enabled.add(com.jaymoskingdoms.storm.StormWares.open(player, kind));
+					} else {
+						options.add(Restoration.optionLine(player, kind));
+						enabled.add(Restoration.optionOpen(player, kind));
+					}
 				}
 			}
 		}
@@ -815,6 +822,10 @@ public final class Classes {
 			Speech.tell(level, wizard, player, Component.translatable("talk.jaymoskingdoms.wizard.staff.done"), Speech.GOLD);
 			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.class.staff_recipe").withStyle(ChatFormatting.LIGHT_PURPLE));
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1.0F, 1.0F);
+			return true;
+		}
+		if (com.jaymoskingdoms.storm.StormWares.is(kind)) {
+			com.jaymoskingdoms.storm.StormWares.sell(player, wizard, kind);
 			return true;
 		}
 		if (!kind.equals("writ")) {

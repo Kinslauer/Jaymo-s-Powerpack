@@ -2,6 +2,8 @@ package com.jaymoskingdoms.trees;
 
 import static com.jaymoskingdoms.Classes.PlayerClass.RANGER;
 
+import com.jaymoskingdoms.ArcherSkills;
+import com.jaymoskingdoms.ArcherWays;
 import com.jaymoskingdoms.ClassForks;
 import com.jaymoskingdoms.ClassTrees;
 import com.jaymoskingdoms.HunterAdrenaline;
@@ -19,6 +21,9 @@ import java.util.Set;
  * trees), and a crossroads of its own at 10: Hunter or Beast Master ({@link ClassForks}). Under the Hunter's road: the signs, the
  * cuts and trance, and the roll tricks ({@link com.jaymoskingdoms.HunterWays}); below them the signs' strong forms (each
  * after its sign) and their pick-one upgrades ({@link HunterStrongSigns}).
+ * <p>
+ * Below all of it, the second crossroads at 15 (RPG classes patch 5, {@link ArcherWays}), taken whichever road was taken at 10:
+ * bounty hunter on the left, frost tracker down the middle, war bowman on the right, each way's perks and skills under it.
  */
 final class RangerTree {
 	private RangerTree() {
@@ -70,5 +75,36 @@ final class RangerTree {
 		ClassTrees.add(HunterStrongSigns.WARD_BURST, Set.of(RANGER), 1, 2, 20, 13, 1, List.of(HunterSigns.WARD), List.of(HunterStrongSigns.WARD_THROW));
 		ClassTrees.add(HunterStrongSigns.WARD_THROW, Set.of(RANGER), 1, 2, 20, 13, 2, List.of(HunterSigns.WARD), List.of(HunterStrongSigns.WARD_BURST));
 		ClassTrees.add(HunterStrongSigns.CHARM_SPREAD, Set.of(RANGER), 1, 2, 22, 13, 4, List.of(HunterSigns.CHARM), List.of());
+		archerWays();
+	}
+
+	/** RPG classes patch 5: the second crossroads at 15, a row of three, and each way's perks and skills under it. */
+	private static void archerWays() {
+		Set<com.jaymoskingdoms.Classes.PlayerClass> ranger = Set.of(RANGER);
+		ClassTrees.add(ClassForks.BOUNTY, ranger, 1, 3, 15, 14, 0, List.of(), List.of(ClassForks.FROST, ClassForks.WAR));
+		ClassTrees.add(ClassForks.FROST, ranger, 1, 3, 15, 14, 2, List.of(), List.of(ClassForks.BOUNTY, ClassForks.WAR));
+		ClassTrees.add(ClassForks.WAR, ranger, 1, 3, 15, 14, 4, List.of(), List.of(ClassForks.BOUNTY, ClassForks.FROST));
+		// the bounty hunter, the two left columns
+		List<String> bounty = List.of(ClassForks.BOUNTY);
+		ClassTrees.add(ArcherWays.QUICK_DRAW, ranger, 1, 2, 15, 15, 0, bounty, List.of());
+		ClassTrees.add(ArcherSkills.nodeOf(ArcherSkills.RICOCHET), ranger, 1, 2, 16, 15, 1, bounty, List.of());
+		ClassTrees.add(ArcherSkills.nodeOf(ArcherSkills.CRIPPLE), ranger, 1, 2, 17, 16, 0, bounty, List.of());
+		ClassTrees.add(ArcherSkills.nodeOf(ArcherSkills.VANISH), ranger, 1, 3, 19, 16, 1, bounty, List.of());
+		// the frost tracker, down the middle (the polar bond only with the Beast Master's road too)
+		List<String> frost = List.of(ClassForks.FROST);
+		ClassTrees.add(ArcherWays.CHILL, ranger, 1, 2, 15, 15, 2, frost, List.of());
+		ClassTrees.add(ArcherWays.SHATTER, ranger, 1, 2, 17, 16, 2, List.of(ArcherWays.CHILL), List.of());
+		ClassTrees.add(ArcherSkills.nodeOf(ArcherSkills.VOLLEY), ranger, 1, 2, 18, 17, 2, frost, List.of());
+		ClassTrees.add(ArcherSkills.nodeOf(ArcherSkills.ICE_BURST), ranger, 1, 3, 20, 18, 2, frost, List.of());
+		ClassTrees.add(ArcherWays.POLAR, ranger, 1, 2, 16, 19, 2, List.of(ClassForks.FROST, ClassForks.BEASTS), List.of());
+		// the war bowman, the two right columns
+		List<String> war = List.of(ClassForks.WAR);
+		ClassTrees.add(ArcherWays.POINT_BLANK, ranger, 1, 2, 15, 15, 3, war, List.of());
+		ClassTrees.add(ArcherSkills.nodeOf(ArcherSkills.DOUBLE_NOCK), ranger, 1, 2, 16, 15, 4, war, List.of());
+		ClassTrees.add(ArcherSkills.nodeOf(ArcherSkills.PIN_SHOT), ranger, 1, 2, 17, 16, 3, war, List.of());
+		ClassTrees.add(ArcherSkills.nodeOf(ArcherSkills.FIRE_ARROW), ranger, 1, 2, 18, 16, 4, war, List.of());
+		ClassTrees.add(ArcherSkills.nodeOf(ArcherSkills.POWDER_KEG), ranger, 1, 2, 19, 17, 3, war, List.of());
+		ClassTrees.add(ArcherSkills.nodeOf(ArcherSkills.LINE_OF_FIRE), ranger, 1, 3, 20, 17, 4,
+			List.of(ClassForks.WAR, ArcherSkills.nodeOf(ArcherSkills.FIRE_ARROW)), List.of());
 	}
 }

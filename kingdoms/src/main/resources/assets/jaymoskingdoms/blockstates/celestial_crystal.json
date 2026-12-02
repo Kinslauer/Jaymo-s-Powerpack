@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "jaymoskingdoms:block/celestial_crystal",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "jaymoskingdoms:block/celestial_crystal"
+    },
+    "facing=south": {
+      "model": "jaymoskingdoms:block/celestial_crystal",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "jaymoskingdoms:block/celestial_crystal",
+      "y": 270
+    }
+  }
+}

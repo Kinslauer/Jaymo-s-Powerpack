@@ -29,6 +29,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -46,6 +47,7 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Earth's six arts ({@link ElementArts}, RPG classes patch 7, E9 to E14):
@@ -80,6 +82,11 @@ public final class EarthArts {
 	/** Stone Ring: how wide, how high, how long it stands at power 1 (ticks), how far down it looks for footing. */
 	static final double RING_RADIUS = 4.0;
 	static final int RING_HEIGHT = 2, RING_TICKS = 20 * 15, RING_FOOTING = 3;
+	/**
+	 * How often each ring block asks whether a spell still holds it (ticks). The ask is a block tick saved with the chunk, so a
+	 * block left by a crash or a kill is gone within this long of its ground loading again.
+	 */
+	static final int RING_CHECK = 40;
 	/** No ring within this far of a realm's settlement: that ground is claimed. */
 	static final double CLAIMED_REACH = 64.0;
 
@@ -223,8 +230,14 @@ public final class EarthArts {
 		}
 		int lasts = Math.round(SKIN_TICKS * Math.max(0.5F, power));
 		UUID cid = caster.getUUID();
-		SKINS.put(cid, new Skin(level, level.getGameTime() + lasts, on));
-		Concentration.hold(caster, ElementArts.STONE_SKIN, lasts, () -> endSkin(cid));
+		Skin skin = new Skin(level, level.getGameTime() + lasts, on);
+		SKINS.put(cid, skin);
+		// only this cast's own skin: an older hold, ended as this one begins, leaves the new stone on
+		Concentration.hold(caster, ElementArts.STONE_SKIN, lasts, () -> {
+			if (SKINS.get(cid) == skin) {
+				endSkin(cid);
+			}
+		});
 		level.playSound(null, caster.getX(), caster.getY(), caster.getZ(), SoundEvents.STONE_PLACE, SoundSource.PLAYERS, 1.2F, 0.6F);
 		return true;
 	}
@@ -237,7 +250,8 @@ public final class EarthArts {
 		}
 		Identifier id = skinId(caster);
 		for (UUID who : skin.on()) {
-			if (skin.level().getEntity(who) instanceof LivingEntity e) {
+			// wherever they are now: a friend who went through a portal keeps no stone of ours
+			if (find(skin.level(), who) instanceof LivingEntity e) {
 				AttributeInstance a = e.getAttribute(Attributes.ARMOR);
 				AttributeInstance k = e.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
 				if (a != null) {
@@ -246,9 +260,26 @@ public final class EarthArts {
 				if (k != null) {
 					k.removeModifier(id);
 				}
-				skin.level().sendParticles(dust(Blocks.STONE.defaultBlockState()), e.getX(), e.getY(0.5), e.getZ(), 10, 0.3, 0.5, 0.3, 0.05);
+				if (e.level() instanceof ServerLevel there) {
+					there.sendParticles(dust(Blocks.STONE.defaultBlockState()), e.getX(), e.getY(0.5), e.getZ(), 10, 0.3, 0.5, 0.3, 0.05);
+				}
 			}
 		}
+	}
+
+	/** The entity {@code id}, in {@code level} first and then in any other. */
+	private static @Nullable Entity find(ServerLevel level, UUID id) {
+		Entity e = level.getEntity(id);
+		if (e != null) {
+			return e;
+		}
+		for (ServerLevel other : level.getServer().getAllLevels()) {
+			e = other == level ? null : other.getEntity(id);
+			if (e != null) {
+				return e;
+			}
+		}
+		return null;
 	}
 
 	// ---- impale --------------------------------------------------------------------------------------------------------------
@@ -316,6 +347,7 @@ public final class EarthArts {
 				raised.add(new Raised(pos.immutable(), level.getBlockState(pos)));
 				level.setBlock(pos, RING_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
 				STANDING.add(GlobalPos.of(level.dimension(), pos.immutable()));
+				level.scheduleTick(pos, RING_BLOCK, RING_CHECK);
 				level.sendParticles(dust(Blocks.PACKED_MUD.defaultBlockState()), pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 6, 0.3, 0.3, 0.3, 0.05);
 			}
 		}
@@ -379,10 +411,23 @@ public final class EarthArts {
 		}
 	}
 
-	/** The ring's wall. Mined, it gives nothing; a block of it no spell holds crumbles by itself. */
+	/**
+	 * The ring's wall. Mined, it gives nothing; a block of it no spell holds crumbles by itself: it asks every {@link #RING_CHECK}
+	 * ticks (a block tick, kept with the chunk, so one left behind by a crash asks again as soon as its ground loads), and on
+	 * any random tick too.
+	 */
 	static final class RingBlock extends Block {
 		RingBlock(BlockBehaviour.Properties properties) {
 			super(properties);
+		}
+
+		@Override
+		protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+			if (STANDING.contains(GlobalPos.of(level.dimension(), pos))) {
+				level.scheduleTick(pos, this, RING_CHECK);
+			} else {
+				level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+			}
 		}
 
 		@Override

@@ -1,0 +1,19 @@
+{
+	"variants": {
+		"facing=north": {
+			"model": "jaymoskingdoms:block/empty_throne"
+		},
+		"facing=east": {
+			"model": "jaymoskingdoms:block/empty_throne",
+			"y": 90
+		},
+		"facing=south": {
+			"model": "jaymoskingdoms:block/empty_throne",
+			"y": 180
+		},
+		"facing=west": {
+			"model": "jaymoskingdoms:block/empty_throne",
+			"y": 270
+		}
+	}
+}

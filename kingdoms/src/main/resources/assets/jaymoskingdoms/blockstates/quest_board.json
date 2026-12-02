@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "jaymoskingdoms:block/quest_board",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "jaymoskingdoms:block/quest_board"
+    },
+    "facing=south": {
+      "model": "jaymoskingdoms:block/quest_board",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "jaymoskingdoms:block/quest_board",
+      "y": 270
+    }
+  }
+}

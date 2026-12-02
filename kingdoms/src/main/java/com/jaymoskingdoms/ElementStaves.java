@@ -219,8 +219,13 @@ public final class ElementStaves {
 							String shape = (staff ? "staff/" : "wand/") + element + (staff ? "_staff" : "_wand");
 							int ingots = staff ? STAFF_INGOTS : WAND_INGOTS, hits = staff ? staffHits : wandHits;
 							// (the metal is the id's last part, so the blueprint's shape is e.g. "staff/water_staff": Blueprints.shape)
-							out.add(make.newInstance(shape + "/iron", new ItemStack(byName.get(name("iron", element, staff))), iron, ingots, hits));
-							out.add(make.newInstance(shape + "/steel", new ItemStack(byName.get(name("steel", element, staff))), steel, ingots, hits));
+							Item ironOne = byName.get(name("iron", element, staff)), steelOne = byName.get(name("steel", element, staff));
+							if (ironOne != null) {
+								out.add(make.newInstance(shape + "/iron", new ItemStack(ironOne), iron, ingots, hits));
+							}
+							if (steelOne != null) {
+								out.add(make.newInstance(shape + "/steel", new ItemStack(steelOne), steel, ingots, hits));
+							}
 						}
 					}
 				} catch (ReflectiveOperationException e) {

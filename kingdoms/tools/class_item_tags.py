@@ -26,6 +26,9 @@ PIECES = ("helmet", "chestplate", "leggings", "boots")
 LODGE_PIECES = {"glassmere": ("hood", "robe", "breeches", "shoes"), "redthorn": ("cap", "jerkin", "leggings", "boots"),
                 "ironbarrow": ("helm", "cuirass", "greaves", "sabatons"), "greyfell": ("coif", "hauberk", "chausses", "boots")}
 TIERS = ("wooden", "stone", "iron", "golden", "diamond", "netherite")
+# rpg-classes-6: the grave knight's things (GraveArms): the altar, the carving stone, and grave plate in its four finishes
+GRAVE_KNIGHT = ["jaymoskingdoms:grave_altar", "jaymoskingdoms:carving_stone",
+                *[f"jaymoskingdoms:grave_{f}{p}" for f in ("", "blood_", "frost_", "plague_") for p in ("helm", "cuirass", "greaves", "sabatons")]]
 
 
 def set_of(prefix, ns="jaymoskingdoms", pieces=PIECES):
@@ -66,6 +69,17 @@ def scrolls(spells):
 TOMES = [f"jaymoskingdoms:{e}_tome" for e in ("water", "fire", "earth", "air", "lightning", "ice", "restoration", "death", "blood")]
 
 SPELLS = allowed_spells()
+# the gentle element arts a Druid may also learn (ElementArts.register: ClassCasters.allow)
+SPELLS["druid"] += ["spring_burst", "rain_cloud", "stone_skin", "updraft"]
+
+# the element staves and wands (ElementStaves): Spell Engine's weapons, so there are none without it, and they are optional
+ELEMENT_STAVES = [f"jaymoskingdoms:{t}_{e}_{k}" for e in ("water", "fire", "earth", "air", "lightning", "ice", "restoration", "death", "blood")
+                  for k in ("staff", "wand") for t in ("wooden", "iron", "steel", "netherite")]
+OPTIONAL = set(ELEMENT_STAVES)
+# the water, earth and air arts' scrolls (ElementArts): the Sorcerer's own arts, which a Mage learns
+ART_SCROLLS = [f"jaymoskingdoms:scroll_of_{a}" for a in ("spring_burst", "water_orbs", "water_whip", "bubble_spray", "bubble_ward", "pressure_jet",
+                                                       "rain_cloud", "tidal_wave", "stone_skin", "shatter_stone", "stone_spike", "stone_ring",
+                                                       "earthquake", "earth_golem", "updraft", "air_blades", "twister", "cyclone")]
 
 CLASSES = {
     # light blades, lock picks, the knife school, the scoundrel's wrappings and the Rogues' kit
@@ -106,7 +120,12 @@ CLASSES = {
                *[f"jaymoskingdoms:{lodge}_{grade}_{p}" for lodge, pieces in LODGE_PIECES.items() for grade in ("journeyman", "adept", "master")
                  for p in pieces],
                *[f"jaymoskingdoms:{lodge}_{what}" for lodge in LODGE_PIECES for what in ("lodge_manual", "medallion")],
-               *[f"jaymoskingdoms:{deep}glyph_stone_{sign}" for deep in ("", "deep_") for sign in ("shove", "flame", "ward", "glyph", "charm")]],
+               *[f"jaymoskingdoms:{deep}glyph_stone_{sign}" for deep in ("", "deep_") for sign in ("shove", "flame", "ward", "glyph", "charm")],
+               # the archer crossroads: its arrows and flask, and the three archer sets
+               "jaymoskingdoms:gas_arrow", "jaymoskingdoms:crystal_arrow", "jaymoskingdoms:venom_flask",
+               *[f"jaymoskingdoms:{p}" for p in ("bounty_hat", "bounty_longcoat", "bounty_breeches", "bounty_boots", "frost_hood", "frost_parka",
+                                                 "frost_leggings", "frost_mukluks", "bowman_sallet", "bowman_brigandine", "bowman_chausses",
+                                                 "bowman_boots")]],
     # the horse's tack, lances, the spear school
     "rider": ["minecraft:saddle", "jaymoskingdoms:bridle", "jaymoskingdoms:war_saddle", "jaymoskingdoms:racing_saddle",
               "jaymoskingdoms:chain_barding", "jaymoskingdoms:plate_barding", "jaymoskingdoms:horse_blanket", "jaymoskingdoms:horseshoes",
@@ -119,13 +138,17 @@ CLASSES = {
                "jaymoskingdoms:healer_staff", "#jaymoskingdoms:bludgeons", *scrolls(SPELLS["cleric"])],
     # the holy symbol, the vow book, swords and bludgeons, the knights' plate
     "paladin": ["jaymoskingdoms:holy_symbol", "jaymoskingdoms:vow_book", "#minecraft:swords", "#jaymoskingdoms:bludgeons", "minecraft:shield",
-                *set_of("paladin"), *set_of("reverent"), *set_of("templar"), *set_of("templar_steel")],
+                *set_of("paladin"), *set_of("reverent"), *set_of("templar"), *set_of("templar_steel"),
+                # rpg-classes-6: the fallen Paladin's road
+                *GRAVE_KNIGHT],
     # the druid's sprig and nature's rites
     "druid": ["jaymoskingdoms:druid_sprig", *scrolls(SPELLS["druid"])],
     # the pact seal and the pact's spells
-    "warlock": ["jaymoskingdoms:pact_seal", *scrolls(SPELLS["warlock"])],
-    # the element tomes and the blades a Sorcerer fights with
-    "sorcerer": [*TOMES, "#minecraft:swords", "#jaymoskingdoms:light_blades"],
+    "warlock": ["jaymoskingdoms:pact_seal", *scrolls(SPELLS["warlock"]),
+                # rpg-classes-6: the Reaper's bladesworn road
+                *GRAVE_KNIGHT],
+    # the element tomes and the blades a Sorcerer fights with, the element staves and wands, and the arts' scrolls
+    "sorcerer": [*TOMES, "#minecraft:swords", "#jaymoskingdoms:light_blades", *ELEMENT_STAVES, *ART_SCROLLS],
     # staffs, tomes, wands, every scroll, the hedge mage's garb and the Wizards' kit
     "mage": ["jaymoskingdoms:wizard_staff", "jaymoskingdoms:bone_staff", "jaymoskingdoms:totem_staff", "jaymoskingdoms:mana_wand", *TOMES,
              *set_of("hedge"), *set_of("hedge_elite"), *set_of("hedge_ashen"), *ALL_SCROLLS,
@@ -134,7 +157,8 @@ CLASSES = {
                                         "staff_ruby_fire", "staff_smaragdant_frost", "staff_netherite_arcane", "staff_netherite_fire",
                                         "staff_netherite_frost", "aether_wizard_staff")],
              *rpg_armour("wizards", "wizard_robe"),
-             *[x for k in ("arcane", "fire", "frost") for x in rpg_armour("wizards", f"{k}_robe") + rpg_armour("wizards", f"netherite_{k}_robe")]],
+             *[x for k in ("arcane", "fire", "frost") for x in rpg_armour("wizards", f"{k}_robe") + rpg_armour("wizards", f"netherite_{k}_robe")],
+             *ELEMENT_STAVES],
     # a boxer's fist gear, the fighting knuckles and the light fighter's garb
     "monk": ["#jaymospowers:boxing_gear", "jaymospowers:hand_wraps", "jaymospowers:leather_cestus", "jaymospowers:iron_cestus",
              "jaymospowers:steel_cestus", "jaymospowers:leather_bracers", "jaymospowers:iron_bracers", "jaymospowers:steel_bracers",
@@ -159,7 +183,7 @@ CLASSES = {
 
 def entry(item):
     # ours are checked below; anything else (vanilla's too, which moves between versions) may be missing
-    return item if item.lstrip("#").startswith("jaymoskingdoms:") else {"id": item, "required": False}
+    return item if item.lstrip("#").startswith("jaymoskingdoms:") and item not in OPTIONAL else {"id": item, "required": False}
 
 
 def main():

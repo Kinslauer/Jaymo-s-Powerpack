@@ -71,7 +71,10 @@ public final class Paladins {
 
 	/** A new Paladin takes the oath they picked (and the symbol's making is a priest's to teach). */
 	static void begin(ServerPlayer player, String oath) {
-		player.removeAttached(BROKEN);
+		// rpg-classes-6: a fallen Paladin on the grave road who swears another oath (a change of oath) stays fallen
+		if (!GraveKnight.fallen(player)) {
+			player.removeAttached(BROKEN);
+		}
 		// (the written oath) the book it's kept in
 		VowBook.give(player);
 		player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.paladin.sworn", Component.translatable("option.jaymoskingdoms.oath." + oath)));
@@ -80,6 +83,8 @@ public final class Paladins {
 	/** The class no longer. */
 	static void unmake(ServerPlayer player) {
 		player.removeAttached(BROKEN);
+		// rpg-classes-6: and the grave road the altar gave (kept through a respec, it would outlast the broken oath)
+		GraveKnight.unmake(player);
 		READY.remove(player.getUUID());
 		VowBook.unmake(player);
 	}
@@ -110,11 +115,31 @@ public final class Paladins {
 		if (!(player.level() instanceof ServerLevel level)) {
 			return;
 		}
-		if (!keeping(player)) {
+		// rpg-classes-6: a fallen Paladin on the grave road still readies the smite (it lands as death harm); the hands are gone
+		boolean grave = !keeping(player) && GraveKnight.sworn(player) && Classes.is(player, PlayerClass.PALADIN);
+		if (grave && !sneak) {
+			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.grave.no_hands"));
+			return;
+		}
+		if (!keeping(player) && !grave) {
 			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.paladin.broken"));
 			return;
 		}
 		LivingEntity target = Arcana.sighted(player);
+		if (grave) {
+			if (!ClassTrees.check(player, OathGifts.SMITE)) {
+				return;
+			}
+			if (Rests.left(player, Rests.SMITE, smites(player)) <= 0) {
+				player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.paladin.no_smite"));
+				return;
+			}
+			READY.put(player.getUUID(), level.getGameTime() + READY_TICKS);
+			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.grave.smite_ready", Rests.left(player, Rests.SMITE, smites(player))));
+			Fx.ring(level, player.position().add(0.0, 0.1, 0.0), 1.2F, GraveKnight.DEATH);
+			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WITHER_AMBIENT, SoundSource.PLAYERS, 0.5F, 1.4F);
+			return;
+		}
 		if (sneak) {
 			// (class trees) Shield of Faith on a friend; the smite is a tree perk now
 			if (OathGifts.shield(player, target) || !ClassTrees.check(player, OathGifts.SMITE)) {
@@ -164,11 +189,14 @@ public final class Paladins {
 
 	/** A Paladin's blow lands on {@code target}: a readied smite spends itself on it. Called from the class perks. */
 	static float struck(ServerPlayer player, LivingEntity target, ItemStack held, float amount) {
-		if (!keeping(player)) {
+		// rpg-classes-6: a fallen Paladin on the grave road smites still, as death harm
+		boolean grave = !keeping(player) && GraveKnight.sworn(player) && Classes.is(player, PlayerClass.PALADIN);
+		if (!keeping(player) && !grave) {
 			return amount;
 		}
 		Long until = READY.get(player.getUUID());
-		if (until == null) {
+		if (until == null || grave && target.hurtTime > 0) {
+			// (a blow the hurt time will turn away spends nothing)
 			return amount;
 		}
 		READY.remove(player.getUUID());
@@ -178,6 +206,11 @@ public final class Paladins {
 		// (class trees: Seal of Wrath, Seal of Light)
 		float extra = HolyUpgrades.smite(player, OathGifts.smite(player, target, Restoration.undead(target) ? SMITE_BONUS * 2.0F : SMITE_BONUS));
 		ClassTrees.give(player, PlayerClass.PALADIN, ClassTrees.XP_SMITE);
+		if (grave) {
+			// (rpg-classes-6) the smite's weight lands as death harm a tick after the blow, not added to it
+			GraveKnight.deathSmite(player, target, extra);
+			return amount;
+		}
 		if (player.level() instanceof ServerLevel level) {
 			Fx.blast(level, target.getBoundingBox().getCenter(), 1.4F, 0xFFE9A0);
 			level.sendParticles(ParticleTypes.END_ROD, target.getX(), target.getY(0.6), target.getZ(), 16, 0.3, 0.4, 0.3, 0.15);
@@ -274,7 +307,8 @@ public final class Paladins {
 
 	/** Atones: the oath mends. */
 	static boolean atone(ServerPlayer player) {
-		if (!Classes.is(player, PlayerClass.PALADIN) || !player.getAttachedOrElse(BROKEN, false)) {
+		// rpg-classes-6: a grave knight's oath can't be mended
+		if (!Classes.is(player, PlayerClass.PALADIN) || !player.getAttachedOrElse(BROKEN, false) || GraveKnight.sworn(player)) {
 			return false;
 		}
 		player.removeAttached(BROKEN);

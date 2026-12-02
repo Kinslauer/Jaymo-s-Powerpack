@@ -17,26 +17,104 @@ Code, rewritten for Fabric and Minecraft 26.3:
 - boss/BossStagePayload -> com.jaymoskingdoms.bosses.BossStages
 - titans/StormTitan and titans/TitanBoss (its moves: called lightning, wind gust, thunder clap, storm dash, the tempest
   ring and the sky's strikes) -> com.jaymoskingdoms.titans.StormTitan
-- titans/AltarBlock (the sigil rite) -> com.jaymoskingdoms.titans.StormAltarBlock
-- titans/Titans, titans/SigilItem (the storm sigil, core, titan shard, altar) -> com.jaymoskingdoms.titans.Titans
+- titans/FrostTitan (slam, ice spikes, frost breath, blizzard, Absolute Zero) -> com.jaymoskingdoms.titans.FrostTitan
+- titans/TideTitan (trident throw, tidal wave, whirlpool, water jet, the tsunami) -> com.jaymoskingdoms.titans.TideTitan
+- titans/MagmaTitan (meteors, eruption, flame breath, lava pools, the cataclysm's fissures)
+  -> com.jaymoskingdoms.titans.MagmaTitan
+- titans/Element -> com.jaymoskingdoms.titans.Element
+- titans/AltarBlock (the sigil rite, one altar for each element) -> com.jaymoskingdoms.titans.TitanAltarBlock
+- the titans' falling meteors and rising ice and stone spikes (block displays) -> com.jaymoskingdoms.titans.TitanFx
+- titans/Titans, titans/SigilItem (the sigils, cores, titan shard, altars) -> com.jaymoskingdoms.titans.Titans,
+  com.jaymoskingdoms.titans.TitanCoreItem (binding a core into a spell tome is ours)
 - client/BossBarOverlay (the staged bar: notches, a trail of health lost, three stage gems, the stage name; the stage
   banner), drawn in Jaymo's Kingdoms' own HUD look -> com.jaymoskingdoms.client.bosses.StagedBossBars
 - client/BossRenderer and client/StageBones (stage skins, glow masks, stage bones growing in, growth per stage)
   -> com.jaymoskingdoms.client.bosses.StagedBossRenderer
+- titans/TitanArmorItem, titans/TitanAbilities, titans/CooledMagmaBlock and armor/ArmorStages, armor/SetId (the
+  Titan set only: its numbers, each element's gift at one piece and at two, the lava crust, the resonance and its stages)
+  -> com.jaymoskingdoms.titans.TitanArmour, com.jaymoskingdoms.titans.TitanArmourItem (each element its own item;
+  forging at a smithing anvil is ours), and its renderer -> com.jaymoskingdoms.client.bosses.TitanArmourClient
 
 Art, as it is (renamed where shown):
-- assets/jaymoskingdoms/geckolib/models/entity/storm_titan.geo.json
-- assets/jaymoskingdoms/geckolib/animations/entity/storm_titan.animation.json
+- assets/jaymoskingdoms/geckolib/models/entity/storm_titan.geo.json, frost_titan.geo.json, tide_titan.geo.json,
+  magma_titan.geo.json
+- assets/jaymoskingdoms/geckolib/animations/entity/storm_titan.animation.json, frost_titan.animation.json,
+  tide_titan.animation.json, magma_titan.animation.json
 - assets/jaymoskingdoms/textures/entity/storm_titan.png, storm_titan_stage2.png, storm_titan_stage3.png,
-  storm_titan_glowmask.png, storm_titan_stage2_glowmask.png, storm_titan_stage3_glowmask.png
-- assets/jaymoskingdoms/textures/item/storm_sigil.png, titan_shard.png, storm_titan_core.png (storm_core.png)
+  storm_titan_glowmask.png, storm_titan_stage2_glowmask.png, storm_titan_stage3_glowmask.png, and the same six for
+  frost_titan, tide_titan and magma_titan
+- assets/jaymoskingdoms/textures/item/storm_sigil.png, titan_shard.png, storm_titan_core.png (storm_core.png),
+  frost_sigil.png, tide_sigil.png, magma_sigil.png, frost_titan_core.png, tide_titan_core.png, magma_titan_core.png
+  (frost_core.png, tide_core.png, magma_core.png)
 - assets/jaymoskingdoms/textures/block/storm_altar_base.png, storm_altar_pillar.png, storm_altar_dish.png,
-  storm_altar_inner.png, storm_altar_crystal.png, storm_altar_copper.png
-- assets/jaymoskingdoms/models/block/storm_altar.json (the altar's whole model, texture names moved to our namespace)
+  storm_altar_inner.png, storm_altar_crystal.png, storm_altar_copper.png, and frost_altar_*, tide_altar_* and
+  magma_altar_* (base, pillar, dish, inner, crystal)
+- assets/jaymoskingdoms/models/block/storm_altar.json, frost_altar.json, tide_altar.json, magma_altar.json (the
+  altars' whole models, texture names moved to our namespace), and their blockstates and item models
 - data/jaymoskingdoms/structure/storm_shrine/shrine.nbt (shrines/storm_shrine.nbt, its altar renamed;
   kingdoms/tools/storm_shrine_port.py)
-- the shrine's placement (worldgen/structure, template_pool and structure_set storm_shrine), on fewer biomes
-- the lang lines for the Storm Titan, its stages (Gathering Storm, Tempest), the stage banner and the tempest hint
+- data/jaymoskingdoms/structure/frost_shrine/shrine.nbt, tide_shrine/shrine.nbt, magma_shrine/shrine.nbt
+  (shrines/<element>_shrine.nbt, their altars renamed; kingdoms/tools/titan_shrine_port.py)
+- the shrines' placement (worldgen/structure, template_pool and structure_set for each shrine), on our own choice of
+  biomes; the magma shrine also on the ashlands (magma_shrine_ashlands)
+- the loot tables entities/frost_titan, tide_titan and magma_titan (each titan's core and titan shards)
+- assets/jaymoskingdoms/geo/titan_armour.geo.json, titan_armour_stage2.geo.json, titan_armour_stage3.geo.json (the
+  Titan armour's model, geo/item/armor/titan_armor.geo.json, split by stage; kingdoms/tools/titan_armour_port.py)
+- assets/jaymoskingdoms/textures/armor/titan_armour_storm.png, titan_armour_frost.png, titan_armour_tide.png,
+  titan_armour_magma.png and their _glowmask.png (textures/item/armor/titan_armor_<element>.png)
+- assets/jaymoskingdoms/textures/item/<element>_titan_<piece>.png: the source's titan_helmet.png,
+  titan_chestplate.png, titan_leggings.png and titan_boots.png, each tinted in the four elements' colours
+- the lang lines for the four titans, their stages (Gathering Storm, Tempest; Glacial Wrath, Absolute Zero; Rising
+  Tide, Tsunami; Molten Core, Cataclysm), the stage banner and the ultimates' hints
 
 The model, animations and stage skins were made by Celestial Ascent's own generator scripts; copies of the ones for
-the Storm Titan are kept in kingdoms/art/storm_titan/ as the model's source.
+the Storm Titan are kept in kingdoms/art/storm_titan/ as the model's source, and the Frost, Tide and Magma Titans' in
+kingdoms/art/frost_titan/, tide_titan/ and magma_titan/ (using storm_titan/'s titanlib.py and anim_helpers.py).
+
+The Lost Ender Empire and the great foes above and beyond (Celestial Ascent's second, third and fourth steps), ported
+the same way:
+
+Code, rewritten for Fabric and Minecraft 26.3:
+- empire/SentinelConstruct (laser, stomp, charge; the overload's sweeping beam) -> com.jaymoskingdoms.empire.SentinelConstruct
+- empire/EnderColossus (void slam, ender beam, rift blink, shulker barrage, the gravity well), renamed
+  -> com.jaymoskingdoms.empire.ThroneColossus
+- empire/PylonBlock, empire/ThroneBlock, the imperial barrier (the capital's pylons, the throne hall's seal, the Empty
+  Throne's Dragon Heart rite) -> com.jaymoskingdoms.empire.PylonBlock, ThroneBlock, Empire
+- boss/FlyingBoss -> com.jaymoskingdoms.bosses.FlyingStagedBoss
+- core/Scheduler (later ticks) -> com.jaymoskingdoms.bosses.BossRites
+- boss/SummonAltarBlock (the stardust rite) -> com.jaymoskingdoms.stars.SanctumAltarBlock
+- stars/AstralSeraph (light lances, wing gust, dive, radiant nova, the Crystal Choir) -> com.jaymoskingdoms.stars.AstralSeraph
+- stars/NebulaLeviathan (void bite, nebula breath, coils, star rain, the devour) -> com.jaymoskingdoms.stars.NebulaLeviathan
+- stars/SunHerald (solar flare, sunburst, corona ring, eclipse, the supernova) -> com.jaymoskingdoms.stars.SunHerald
+- abyss/VoidSovereign (void cleave, void meteors, black hole, abyssal rend, wraith call, collapse, the Unmaking)
+  -> com.jaymoskingdoms.stars.VoidSovereign
+- abyss/VoidWraith -> com.jaymoskingdoms.stars.VoidWraith; client/VoidWraithRenderer
+  -> com.jaymoskingdoms.client.bosses.SkyBossesClient
+- abyss/AbyssalStoneBlock (cracking and crumbling underfoot) -> com.jaymoskingdoms.stars.AbyssalStoneBlock (crumbled
+  stone coming back is com.jaymoskingdoms.stars.CrumbledStoneBlock)
+- abyss/AbyssItems.AbyssalBeacon -> com.jaymoskingdoms.stars.AbyssalBeaconItem
+- stars/Stars, abyss/Abyss (the starstone blocks, stardust and its ore, star crystal, star cores, void essence and its
+  ore, the void heart, the altars) -> com.jaymoskingdoms.stars.Stars, DormantStarCoreItem (waking under the night sky
+  was the source's Sky Altar)
+
+Art, as it is (renamed where shown):
+- assets/jaymoskingdoms/geckolib/models/entity/ and geckolib/animations/entity/: sentinel_construct, throne_colossus
+  (ender_colossus, its geometry renamed), astral_seraph, nebula_leviathan, sun_herald, void_sovereign
+- assets/jaymoskingdoms/textures/entity/: the same six, each with its two stage skins and three glow masks
+  (throne_colossus* from ender_colossus*), and void_wraith.png
+- assets/jaymoskingdoms/textures/item/: dragon_heart, imperial_plating, colossus_core,
+  stardust, dormant_star_core, star_core, void_essence, void_heart, abyssal_beacon
+- assets/jaymoskingdoms/textures/block/: imperial_pylon_*, imperial_barrier, empty_throne_*, starstone,
+  starlit_starstone, starstone_bricks, stardust_ore, star_crystal, void_essence_ore, abyssal_stone and its three
+  cracks, seraph_altar_*, leviathan_altar_*, herald_altar_*; their block models (texture names moved to our
+  namespace), blockstates and item models
+- data/jaymoskingdoms/structure/ruined_capital/capital.nbt (empire/ruined_capital.nbt) and
+  seraph_sanctum, leviathan_sanctum, herald_sanctum/sanctum.nbt (stars/<boss>_sanctum.nbt), their blocks renamed
+  (kingdoms/tools/celestial_bosses_port.py); the void island (structure/void_island) is ours, in the source's blocks
+- the lang lines for the six bosses, their stages (Overclocked, Overload; Rift Walker, Gravity Collapse; Radiant
+  Wings, Crystal Choir; Starving Deep, Devourer of Stars; Eclipse, Supernova; The Deep Calls, The Unmaking), and
+  their items and blocks
+
+Their generator scripts are kept in kingdoms/art/sentinel_construct/ (with the shared bosslib.py, rig.py, bossfx.py,
+gen_stages.py), throne_colossus/ (with make_capital.py), astral_seraph/ (with make_star_structures.py),
+nebula_leviathan/, sun_herald/ and void_sovereign/.

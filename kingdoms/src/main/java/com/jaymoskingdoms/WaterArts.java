@@ -95,6 +95,12 @@ public final class WaterArts {
 	static final int WAVE_TICKS = 20;
 	static final float WAVE_DAMAGE = 5.0F;
 	static final int WAVE_DOWN = 25;
+	/**
+	 * Tidal Wave: how high over the caster's feet it looks for a wall that stops it (a step lower than this it rolls over), how far
+	 * down a dropped thing it carries must have ground (or it is left where it is, not rolled off a ledge or into the void), and
+	 * the hop it gives a dropped thing on the ground.
+	 */
+	static final double WAVE_WALL = 1.2, WAVE_GROUND = 4.0, WAVE_HOP = 0.12;
 
 	/** Water Whip: its reach, the blow, and how hard it drags. */
 	static final double WHIP_REACH = 12.0, WHIP_DRAG = 1.1;
@@ -121,20 +127,22 @@ public final class WaterArts {
 		}
 	}
 
-	/** A tidal wave rolling: where it started, which way, when, and who it has knocked each way. */
+	/** A tidal wave rolling: where it started, which way, how far (to the first wall), when, and who it has knocked each way. */
 	private static final class Wave {
 		final ServerLevel level;
 		final UUID caster;
 		final Vec3 from, way;
+		final double reach;
 		final long start;
 		final float power;
 		final Set<UUID> out = new HashSet<>(), back = new HashSet<>();
 
-		Wave(ServerLevel level, UUID caster, Vec3 from, Vec3 way, long start, float power) {
+		Wave(ServerLevel level, UUID caster, Vec3 from, Vec3 way, double reach, long start, float power) {
 			this.level = level;
 			this.caster = caster;
 			this.from = from;
 			this.way = way;
+			this.reach = reach;
 			this.start = start;
 			this.power = power;
 		}
@@ -250,13 +258,10 @@ public final class WaterArts {
 
 	private static boolean hold(ServerLevel level, Player caster, String spell, int ticks, float power, Vec3 at, net.minecraft.sounds.SoundEvent sound) {
 		UUID id = caster.getUUID();
-		HELD.put(id, new Held(level, spell, level.getGameTime() + ticks, power, at));
-		Concentration.hold(caster, spell, ticks, () -> {
-			Held h = HELD.get(id);
-			if (h != null && h.spell.equals(spell)) {
-				HELD.remove(id);
-			}
-		});
+		Held held = new Held(level, spell, level.getGameTime() + ticks, power, at);
+		HELD.put(id, held);
+		// only this cast's own hold: an older hold of the same spell, ended as this one begins, leaves this one be
+		Concentration.hold(caster, spell, ticks, () -> HELD.remove(id, held));
 		if (spell.equals(ElementArts.RAIN_CLOUD)) {
 			Fx.sigil(level, at.add(0.0, 0.05, 0.0), (float) CLOUD_RADIUS, COLOUR, 30);
 		}
@@ -421,8 +426,13 @@ public final class WaterArts {
 		Vec3 way = new Vec3(look.x, 0.0, look.z);
 		way = way.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0.0F, caster.getYRot()) : way.normalize();
 		Vec3 from = caster.position().add(way.scale(1.0));
-		WAVES.add(new Wave(level, caster.getUUID(), from, way, level.getGameTime(), power));
-		Fx.wave(level, from, way, WAVE_REACH, (float) WAVE_WIDTH * 2.0F, COLOUR, WAVE_TICKS);
+		// it rolls no further than the first wall in its way: nothing behind a wall is struck or carried, nothing pushed into one
+		Vec3 high = from.add(0.0, WAVE_WALL, 0.0);
+		net.minecraft.world.phys.BlockHitResult wall = level.clip(new net.minecraft.world.level.ClipContext(high, high.add(way.scale(WAVE_REACH)),
+			net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, caster));
+		double reach = wall.getType() == net.minecraft.world.phys.HitResult.Type.MISS ? WAVE_REACH : Math.max(1.0, high.distanceTo(wall.getLocation()) - 0.5);
+		WAVES.add(new Wave(level, caster.getUUID(), from, way, reach, level.getGameTime(), power));
+		Fx.wave(level, from, way, reach, (float) WAVE_WIDTH * 2.0F, COLOUR, WAVE_TICKS);
 		level.playSound(null, from.x, from.y, from.z, SoundEvents.GENERIC_SPLASH, SoundSource.PLAYERS, 1.5F, 0.6F);
 		return true;
 	}
@@ -436,12 +446,12 @@ public final class WaterArts {
 		boolean back = age > WAVE_TICKS;
 		if (age == WAVE_TICKS + 1L) {
 			// and back again
-			Fx.wave(w.level, w.from.add(w.way.scale(WAVE_REACH)), w.way.scale(-1.0), WAVE_REACH, (float) WAVE_WIDTH * 2.0F, COLOUR, WAVE_TICKS);
+			Fx.wave(w.level, w.from.add(w.way.scale(w.reach)), w.way.scale(-1.0), w.reach, (float) WAVE_WIDTH * 2.0F, COLOUR, WAVE_TICKS);
 			w.level.playSound(null, caster.getX(), caster.getY(), caster.getZ(), SoundEvents.GENERIC_SPLASH, SoundSource.PLAYERS, 1.2F, 0.7F);
 		}
-		double d = back ? WAVE_REACH * (1.0 - (age - WAVE_TICKS) / (double) WAVE_TICKS) : WAVE_REACH * (age / (double) WAVE_TICKS);
+		double d = back ? w.reach * (1.0 - (age - WAVE_TICKS) / (double) WAVE_TICKS) : w.reach * (age / (double) WAVE_TICKS);
 		Vec3 front = w.from.add(w.way.scale(d));
-		Vec3 going = w.way.scale(back ? -WAVE_REACH / WAVE_TICKS : WAVE_REACH / WAVE_TICKS);
+		Vec3 going = w.way.scale(back ? -w.reach / WAVE_TICKS : w.reach / WAVE_TICKS);
 		Vec3 side = new Vec3(-w.way.z, 0.0, w.way.x);
 		AABB box = new AABB(front, front).inflate(WAVE_WIDTH + WAVE_DEPTH, 2.0, WAVE_WIDTH + WAVE_DEPTH);
 		for (LivingEntity e : w.level.getEntitiesOfClass(LivingEntity.class, box, e -> ElementArts.foe(caster, e))) {
@@ -462,7 +472,9 @@ public final class WaterArts {
 		for (ItemEntity item : w.level.getEntitiesOfClass(ItemEntity.class, box, ItemEntity::isAlive)) {
 			Vec3 off = item.position().subtract(front);
 			if (Math.abs(off.dot(w.way)) <= WAVE_DEPTH && Math.abs(off.dot(side)) <= WAVE_WIDTH) {
-				item.setDeltaMovement(going.x, Math.max(item.getDeltaMovement().y, 0.1), going.z);
+				// only ever moved, never copied; and only on over firm ground, so nothing is washed off a ledge, into lava or the void
+				boolean on = ground(w.level, item.position().add(going.x, 0.0, going.z));
+				item.setDeltaMovement(on ? going.x : 0.0, item.onGround() ? WAVE_HOP : item.getDeltaMovement().y, on ? going.z : 0.0);
 				item.syncVelocity = true;
 			}
 		}
@@ -471,6 +483,21 @@ public final class WaterArts {
 			douse(w.level, front, WAVE_WIDTH);
 		}
 		return true;
+	}
+
+	/** Whether there is firm ground (no lava) within {@link #WAVE_GROUND} under {@code at}, above the bottom of the world. */
+	private static boolean ground(ServerLevel level, Vec3 at) {
+		BlockPos pos = BlockPos.containing(at);
+		for (int i = 0; i <= WAVE_GROUND; i++) {
+			BlockPos p = pos.below(i);
+			if (p.getY() < level.getMinY() || !level.isLoaded(p) || level.getFluidState(p).is(net.minecraft.tags.FluidTags.LAVA)) {
+				return false;
+			}
+			if (!level.getBlockState(p).getCollisionShape(level, p).isEmpty()) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	// ---- whip and ward -------------------------------------------------------------------------------------------------------

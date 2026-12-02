@@ -48,6 +48,10 @@ public final class ForbiddenArts {
 
 	/** A known practitioner: a Death or Blood Sorcerer, or a caster who has learned a forbidden spell (raising and draining excepted: old, common scrolls). */
 	static boolean known(Player player) {
+		// rpg-classes-6: a grave knight is a known practitioner
+		if (GraveKnight.sworn(player)) {
+			return true;
+		}
 		Classes.Chosen c = Classes.of(player);
 		if (Classes.is(player, PlayerClass.SORCERER)) {
 			return forbidden(Classes.optionOf(player, PlayerClass.SORCERER));

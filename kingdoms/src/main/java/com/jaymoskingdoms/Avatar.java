@@ -86,6 +86,12 @@ public final class Avatar {
 			POOLS.clear();
 			LAST.clear();
 		});
+		// a Sorcerer who leaves takes their pools and their wait with them
+		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+			UUID id = handler.player.getUUID();
+			LAST.remove(id);
+			POOLS.removeIf(p -> p.owner().equals(id));
+		});
 		// a spell that lands: the Sorcerer's magic striking (not a blade's blow, a thorn or a fall)
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, base, taken, blocked) -> {
 			if (taken > 0.0F && !blocked && !echoing && source.getEntity() instanceof ServerPlayer caster && victim != caster
