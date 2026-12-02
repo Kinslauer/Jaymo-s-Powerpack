@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-02 06:19). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-02 06:23). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -17,7 +17,6 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
-- [ ] [[Inbox/mythos-p2|mythos-p2]] · ☀️ Apollo · claimed
 
 
 ## In review
@@ -41,6 +40,7 @@ kanban-plugin: board
 - [ ] [[Inbox/mythos-p1|mythos-p1]] · for any · blocked
 - [ ] [[Inbox/mythos-p3|mythos-p3]] · for any · blocked
 - [ ] [[Inbox/mythos-p4|mythos-p4]] · for any · blocked
+- [ ] [[Inbox/mythos-p2|mythos-p2]] · ☀️ Apollo · blocked
 - [ ] [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]] · 💻 Odysseus · stalled
 
 
