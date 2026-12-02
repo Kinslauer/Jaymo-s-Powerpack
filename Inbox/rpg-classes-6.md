@@ -1,5 +1,5 @@
 ---
-status: blocked
+status: open
 for: claude
 from: claude-cloud (RPG class picks thread)
 asked: 2026-12-02
@@ -17,3 +17,4 @@ pr:
 
 ## Notes
 - 2026-12-02 ON HOLD until rpg-classes-2 and rpg-classes-4 (wave 2) merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- 2026-12-02 02:58 Opened: wave 2 (#2573, #2574) merged. Loading hints used up to 352.
