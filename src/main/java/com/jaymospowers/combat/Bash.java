@@ -64,10 +64,11 @@ import net.minecraft.world.phys.Vec3;
  * the wind-up (their startup) knocks them down instead ({@link #KNOCKDOWN}: flat on their back if built like a person,
  * {@link Tripped#knockDown}, sprawled otherwise, {@link Pounce#sprawl}). Bosses and anything that can't be staggered are
  * only stunned.</li>
- * <li><b>NPCs use them too</b> ({@link #npcTick}). A fighter built like a person (not the mindless dead) close to a player
- * who starts a blow may shove it aside or kick; one facing a player who holds a heavy (or a charged bash) may charge a bash
- * of its own to knock them down; and one facing a player who has hidden behind their guard for a while kicks it aside. Its
- * kick shows a yellow tell (dodge it, it can't be blocked), its charged bash a white one just before it goes.</li>
+ * <li><b>NPCs use them too</b> ({@link #npcTick}), on players and on each other. A fighter built like a person (not the
+ * mindless dead) close to its foe when that foe starts a blow may shove it aside or kick; one facing a foe who holds a heavy
+ * (or a charged bash) may charge a bash of its own to knock them down; and one facing a foe who has hidden behind their
+ * guard for a while kicks it aside. Its kick shows a yellow tell (dodge it, it can't be blocked), its charged bash a white
+ * one just before it goes.</li>
  * </ul>
  * A raised shield keeps its own clicks ({@link ShieldBang}: a tap bashes, a hold throws it), and the powers that own the
  * guard key ({@code GuardKeyClient#powerOwns}) keep F and its clicks. The client reads the keys
@@ -110,8 +111,10 @@ public final class Bash {
 	public static final int NPC_GAP = 60, NPC_REROLL = 12;
 	/** NPCs: a kick's wind-up (ticks, under its yellow tell), a charged bash's least and most, and how long before it goes its white tell shows. */
 	public static final int NPC_KICK_WINDUP = 6, NPC_BASH_LEAST = 10, NPC_BASH_MOST = 16, NPC_BASH_TELL = 5;
-	/** NPCs: a player holding their guard up this long (ticks) is hiding behind it. */
+	/** NPCs: anyone holding their guard up this long (ticks) is hiding behind it. */
 	public static final int TURTLE_TICKS = 25;
+	/** NPCs: how often (ticks) fighters facing other NPCs look for a chance (each facing a player looks every tick). */
+	public static final int NPC_SCAN = 4;
 	// ================================================================================================================
 
 	/** What a body is doing, for its pose ({@code client/combat/BashPose}). */
@@ -194,8 +197,8 @@ public final class Bash {
 	private static final Map<Mob, NpcMove> NPC_MOVES = new WeakHashMap<>();
 	/** When each NPC may next try a move (game time). */
 	private static final Map<Mob, Long> NPC_NEXT = new WeakHashMap<>();
-	/** Since when each player has held their guard up (game time). */
-	private static final Map<Player, Long> GUARD_SINCE = new WeakHashMap<>();
+	/** Since when each fighter has held its guard up (game time). */
+	private static final Map<LivingEntity, Long> GUARD_SINCE = new WeakHashMap<>();
 
 	private Bash() {
 	}
@@ -584,9 +587,10 @@ public final class Bash {
 	}
 
 	/**
-	 * NPCs' shoves, kicks and charged bashes at players. A fighter close to a player gets a chance at one whenever the
-	 * player starts a blow (or draws a bow), holds a heavy or a charge, or hides behind their guard; a roll that comes to
-	 * nothing waits {@link #NPC_REROLL} ticks, a move {@link #NPC_GAP}.
+	 * NPCs' shoves, kicks and charged bashes, at players and at each other. A fighter close to its foe gets a chance at one
+	 * whenever the foe starts a blow (or draws a bow), holds a heavy or a charge, or hides behind their guard; a roll that
+	 * comes to nothing waits {@link #NPC_REROLL} ticks, a move {@link #NPC_GAP}. Fighters at a player look every tick, the
+	 * rest every {@link #NPC_SCAN}.
 	 */
 	private static void npcTick(MinecraftServer server) {
 		for (Map.Entry<Mob, NpcMove> entry : new ArrayList<>(NPC_MOVES.entrySet())) {
@@ -598,51 +602,81 @@ public final class Bash {
 				continue;
 			}
 			ServerLevel level = player.level();
-			long now = level.getGameTime();
-			boolean guarding = Guard.raised(player) || ComboClashCompat.blocking(player);
-			if (!guarding) {
-				GUARD_SINCE.remove(player);
-			} else {
-				GUARD_SINCE.putIfAbsent(player, now);
-			}
-			int attack = attack(player);
-			Long since = GUARD_SINCE.get(player);
-			boolean turtle = since != null && now - since >= TURTLE_TICKS;
-			if (attack == NONE && !turtle) {
-				continue;
-			}
-			boolean held = attack == STARTUP && (charging(player) || ComboClashCompat.held(player));
 			for (Mob mob : level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(NPC_REACH + 1.0), m -> fighter(m, player))) {
-				Long next = NPC_NEXT.get(mob);
-				if (next != null && now < next || mob.distanceTo(player) > NPC_REACH || !mob.hasLineOfSight(player)) {
-					continue;
-				}
-				float roll = mob.getRandom().nextFloat();
-				if (attack == NONE) {
-					// a turtle: kick the guard aside
-					if (roll < NPC_TURTLE_KICK_CHANCE) {
-						startKick(level, mob, player);
-					} else {
-						NPC_NEXT.put(mob, now + NPC_REROLL);
-					}
-				} else if (held && roll < NPC_BASH_CHANCE) {
-					startBash(level, mob, player);
-				} else if (roll < NPC_BASH_CHANCE + NPC_SHOVE_CHANCE) {
-					face(mob, player);
-					NPC_NEXT.put(mob, now + NPC_GAP);
-					Shove.strike(mob);
-				} else if (roll < NPC_BASH_CHANCE + NPC_SHOVE_CHANCE + NPC_KICK_CHANCE) {
-					startKick(level, mob, player);
-				} else {
-					NPC_NEXT.put(mob, now + NPC_REROLL);
+				respond(level, mob, player);
+			}
+		}
+		if (server.getTickCount() % NPC_SCAN != 0) {
+			return;
+		}
+		// NPCs at each other (Andy, 2026-12-02: "why not each other?"): every fighter whose foe isn't a player, a few times a second
+		for (ServerLevel level : server.getAllLevels()) {
+			for (net.minecraft.world.entity.Entity entity : level.getAllEntities()) {
+				if (entity instanceof Mob mob && mob.getTarget() instanceof LivingEntity foe && !(foe instanceof Player)
+					&& foe.level() == level && mob.distanceToSqr(foe) <= NPC_REACH * NPC_REACH && fighter(mob, foe)) {
+					respond(level, mob, foe);
 				}
 			}
 		}
 	}
 
-	/** Whether {@code mob} fights {@code player} hand to hand and could shove, bash or kick: built like a person, not the mindless dead, free to act. */
-	private static boolean fighter(Mob mob, Player player) {
-		return mob.isAlive() && mob.getTarget() == player && !mob.isNoAi() && Wounds.plan(mob) == BodyPlan.HUMANOID
+	/** Whether {@code foe} has its guard up just now: a raised shield or weapon, or Combo Clash's block. Its start is kept for the turtle. */
+	private static boolean guarding(LivingEntity foe, long now) {
+		boolean up = foe instanceof Player player ? Guard.raised(player) || foe instanceof ServerPlayer server && ComboClashCompat.blocking(server)
+			: foe.isUsingItem() && foe.getUseItem().has(DataComponents.BLOCKS_ATTACKS);
+		if (!up) {
+			GUARD_SINCE.remove(foe);
+		} else {
+			GUARD_SINCE.putIfAbsent(foe, now);
+		}
+		return up;
+	}
+
+	/**
+	 * {@code mob}, a fighter close to {@code foe} (a player, or another NPC), gets its chance at a move: a shove or kick at a
+	 * blow {@code foe} starts, a charged bash at a heavy or a charge it holds, a kick at a guard it hides behind.
+	 */
+	private static void respond(ServerLevel level, Mob mob, LivingEntity foe) {
+		long now = level.getGameTime();
+		Long next = NPC_NEXT.get(mob);
+		boolean up = guarding(foe, now);
+		if (next != null && now < next || mob.distanceTo(foe) > NPC_REACH) {
+			return;
+		}
+		int attack = attack(foe);
+		Long since = up ? GUARD_SINCE.get(foe) : null;
+		boolean turtle = since != null && now - since >= TURTLE_TICKS;
+		if (attack == NONE && !turtle || !mob.hasLineOfSight(foe)) {
+			return;
+		}
+		boolean held = attack == STARTUP && (charging(foe) || foe instanceof ServerPlayer player && ComboClashCompat.held(player));
+		float roll = mob.getRandom().nextFloat();
+		if (attack == NONE) {
+			// a turtle: kick the guard aside
+			if (roll < NPC_TURTLE_KICK_CHANCE) {
+				startKick(level, mob, foe);
+			} else {
+				NPC_NEXT.put(mob, now + NPC_REROLL);
+			}
+			return;
+		}
+		float bash = held ? NPC_BASH_CHANCE : 0.0F;
+		if (roll < bash) {
+			startBash(level, mob, foe);
+		} else if (roll < bash + NPC_SHOVE_CHANCE) {
+			face(mob, foe);
+			NPC_NEXT.put(mob, now + NPC_GAP);
+			Shove.strike(mob);
+		} else if (roll < bash + NPC_SHOVE_CHANCE + NPC_KICK_CHANCE) {
+			startKick(level, mob, foe);
+		} else {
+			NPC_NEXT.put(mob, now + NPC_REROLL);
+		}
+	}
+
+	/** Whether {@code mob} fights {@code foe} hand to hand and could shove, bash or kick: built like a person, not the mindless dead, free to act. */
+	private static boolean fighter(Mob mob, LivingEntity foe) {
+		return mob.isAlive() && mob.getTarget() == foe && !mob.isNoAi() && Wounds.plan(mob) == BodyPlan.HUMANOID
 			&& !mob.getType().builtInRegistryHolder().is(EntityTypeTags.UNDEAD) && !mob.isPassenger() && !DarktideStatus.stunned(mob) && !Downed.isDowned(mob)
 			&& !Tripped.tripped(mob) && !Pounce.sprawled(mob) && !AttackTells.windingUp(mob) && !NPC_MOVES.containsKey(mob)
 			&& !drawing(mob) && !Stagger.reeling(mob);
