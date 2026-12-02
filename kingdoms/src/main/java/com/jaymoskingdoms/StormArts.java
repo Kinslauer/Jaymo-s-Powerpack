@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.storm.StormShock;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -34,7 +35,9 @@ import net.minecraft.world.phys.Vec3;
  * {@link #RING_BOLTS} bolts of light falls round you at {@link #RING_RADIUS} blocks, hurting what stands in each and
  * throwing it back a little. It sets nothing alight and spares players and you.</li>
  * </ul>
- * Both cost mana ({@link Mana#COST}), keep their own cooldowns, and count as sorcery ({@link Spellcraft#afterCast}).
+ * Both cost mana ({@link Mana#COST}), keep their own cooldowns, and count as sorcery ({@link Spellcraft#afterCast}). Neither
+ * touches a Stormborn, both bite deeper into a shocked body, and the Storm Ring's bolts may shock and fork on
+ * ({@link StormShock}).
  */
 public final class StormArts {
 	// ---- tuning ----
@@ -86,11 +89,11 @@ public final class StormArts {
 		Vec3 line = end.subtract(start);
 		AABB sweep = new AABB(start, end).inflate(STEP_WIDTH).expandTowards(0.0, player.getBbHeight(), 0.0);
 		for (LivingEntity foe : level.getEntitiesOfClass(LivingEntity.class, sweep, e -> e != player && e.isAlive() && !e.isSpectator()
-			&& !(e instanceof ServerPlayer) && !player.isAlliedTo(e))) {
+			&& !(e instanceof ServerPlayer) && !player.isAlliedTo(e) && !StormShock.lightningProof(e))) {
 			Optional<Vec3> hit = foe.getBoundingBox().inflate(STEP_WIDTH).clip(start.add(0.0, player.getBbHeight() * 0.5, 0.0),
 				end.add(0.0, player.getBbHeight() * 0.5, 0.0));
 			if (hit.isPresent()) {
-				foe.hurtServer(level, level.damageSources().indirectMagic(player, player), STEP_DAMAGE);
+				foe.hurtServer(level, level.damageSources().indirectMagic(player, player), STEP_DAMAGE * StormShock.bonus(foe));
 				flash(level, foe.position());
 				level.sendParticles(Fx.CRACKLE, foe.getX(), foe.getY(0.6), foe.getZ(), 12, 0.3, 0.4, 0.3, 0.2);
 			}
@@ -154,9 +157,10 @@ public final class StormArts {
 			flash(level, at);
 			for (LivingEntity foe : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(RING_STRIKE_RADIUS, 2.0, RING_STRIKE_RADIUS),
 				e -> e != player && e.isAlive() && !e.isSpectator() && !(e instanceof ServerPlayer) && !player.isAlliedTo(e)
-					&& e.position().distanceToSqr(at) <= RING_STRIKE_RADIUS * RING_STRIKE_RADIUS)) {
+					&& !StormShock.lightningProof(e) && e.position().distanceToSqr(at) <= RING_STRIKE_RADIUS * RING_STRIKE_RADIUS)) {
 				if (struck.add(foe)) {
-					foe.hurtServer(level, level.damageSources().indirectMagic(player, player), RING_DAMAGE);
+					foe.hurtServer(level, level.damageSources().indirectMagic(player, player), RING_DAMAGE * StormShock.bonus(foe));
+					StormShock.roll(foe, player, StormShock.RING_SHOCK);
 					Vec3 away = foe.position().subtract(centre).multiply(1.0, 0.0, 1.0);
 					away = away.lengthSqr() < 1.0E-4 ? new Vec3(0.0, 0.0, 1.0) : away.normalize();
 					foe.setDeltaMovement(foe.getDeltaMovement().add(away.x * RING_PUSH, 0.3, away.z * RING_PUSH));
@@ -166,6 +170,13 @@ public final class StormArts {
 			level.sendParticles(Fx.CRACKLE, at.x, at.y + 1.0, at.z, 14, 0.3, 0.8, 0.3, 0.25);
 		}
 		level.sendParticles(Fx.CRACKLE, centre.x, centre.y + 1.0, centre.z, 30, 0.5, 0.8, 0.5, 0.3);
+		// Forked Spark may jump on from one of the struck
+		for (Entity foe : struck) {
+			if (foe instanceof LivingEntity living) {
+				StormShock.forkedSpark(level, player, living);
+				break;
+			}
+		}
 		level.playSound(null, centre.x, centre.y, centre.z, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.PLAYERS, 1.5F, 1.2F);
 		Casting.gesture(player, Casting.Gesture.GROUND, Absorption.colour("lightning"));
 		Spellcraft.afterCast(player, level, "lightning");

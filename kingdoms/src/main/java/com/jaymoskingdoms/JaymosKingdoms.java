@@ -509,6 +509,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		RpgSeriesGate.init();
 		// (0.7.550) Weapon Forms on the RPG Series skill bar
 		com.jaymoskingdoms.forms.FormSkills.init();
+		// the Mage's storm (Stormcaller's spells, wands and staves, the shock), and the shock without Spell Engine too
+		com.jaymoskingdoms.storm.StormSpells.init();
 		LOGGER.debug("class attachments: {} {} {} {}", Classes.CLASS, Classes.WRIT_BOUGHT, ClassesSeen.SEEN, ClassesSeen.TOLD);
 		// 0.7.57: heritage (Origins remade: picked between MCA's destiny and the class) and its attachment
 		Heritage.register();

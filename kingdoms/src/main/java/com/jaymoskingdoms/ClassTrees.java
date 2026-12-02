@@ -142,7 +142,7 @@ public final class ClassTrees {
 		}
 	}
 
-	/** The tab's columns. */
+	/** The tab's columns, as most trees have them; a wider tree (the Mage's storm column) narrows its steps to fit. */
 	public static final int COLUMNS = 5;
 
 	private static final Map<String, Node> NODES = new LinkedHashMap<>();

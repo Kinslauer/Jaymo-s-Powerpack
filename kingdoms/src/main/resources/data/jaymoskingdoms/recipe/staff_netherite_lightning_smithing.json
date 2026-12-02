@@ -1,0 +1,17 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "spell_engine"
+      ]
+    }
+  ],
+  "type": "minecraft:smithing_transform",
+  "addition": "#minecraft:netherite_tool_materials",
+  "base": "jaymoskingdoms:staff_lightning",
+  "result": {
+    "id": "jaymoskingdoms:staff_netherite_lightning"
+  },
+  "template": "minecraft:netherite_upgrade_smithing_template"
+}

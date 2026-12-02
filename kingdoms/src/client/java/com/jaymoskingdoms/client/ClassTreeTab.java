@@ -51,10 +51,26 @@ final class ClassTreeTab {
 	}
 
 	/** Where a node's tile sits, in the tree's area that starts at {@code left},{@code top}. */
-	private static int tileX(ClassTrees.Node n, int left, int width) {
-		int span = (ClassTrees.COLUMNS - 1) * (TILE + GAP_X);
+	private static int tileX(ClassTrees.Node n, int left, int width, int wide) {
+		int step = step(width, wide);
+		int span = wide * step;
 		int x0 = left + Math.max(8, (width - span - TILE) / 2);
-		return x0 + n.col() * (TILE + GAP_X);
+		return x0 + n.col() * step;
+	}
+
+	/** The last column a tree uses, never less than the usual tab's ({@link ClassTrees#COLUMNS}). */
+	private static int widest(List<ClassTrees.Node> tree) {
+		int wide = ClassTrees.COLUMNS - 1;
+		for (ClassTrees.Node n : tree) {
+			wide = Math.max(wide, n.col());
+		}
+		return wide;
+	}
+
+	/** The step from one column to the next: the usual one, narrowed for a tree too wide for the area (the Mage's storm column). */
+	private static int step(int width, int wide) {
+		int usual = TILE + GAP_X;
+		return wide <= 0 ? usual : Math.max(TILE + 4, Math.min(usual, (width - 16 - TILE) / wide));
 	}
 
 	private static int tileY(ClassTrees.Node n, int top) {
@@ -86,7 +102,7 @@ final class ClassTreeTab {
 			Ui.wrapped(g, font, Component.translatable("gui.jaymoskingdoms.classtree.second"), left + 10, top + 54, SIDE - 20, 3, 10, Ui.DIM, false);
 		}
 		List<ClassTrees.Node> tree = ClassTrees.tree(cls);
-		int areaL = sideR, areaW = right - sideR;
+		int areaL = sideR, areaW = right - sideR, wide = widest(tree);
 		ClassTrees.Node hovered = null;
 		if (tree.isEmpty()) {
 			Ui.wrapped(g, font, Component.translatable("gui.jaymoskingdoms.classtree.empty"), areaL + 12, top + 12, areaW - 24, 4, 10, Ui.DIM, false);
@@ -94,23 +110,23 @@ final class ClassTreeTab {
 		g.enableScissor(areaL, top, right, bottom);
 		// the ties: up to what each needs, and the crossroads, dashed across
 		for (ClassTrees.Node n : tree) {
-			int x = tileX(n, areaL, areaW) + TILE / 2, y = tileY(n, top) + TILE / 2;
+			int x = tileX(n, areaL, areaW, wide) + TILE / 2, y = tileY(n, top) + TILE / 2;
 			for (String need : n.requires()) {
 				ClassTrees.Node m = ClassTrees.node(need);
 				if (m != null && m.of(cls)) {
-					int mx = tileX(m, areaL, areaW) + TILE / 2, my = tileY(m, top) + TILE / 2;
+					int mx = tileX(m, areaL, areaW, wide) + TILE / 2, my = tileY(m, top) + TILE / 2;
 					tie(g, mx, my, x, y, ClassTrees.rank(p, m) > 0 ? Ui.GOLD : 0xFF505058, false);
 				}
 			}
 			for (String f : n.forks()) {
 				ClassTrees.Node m = ClassTrees.node(f);
 				if (m != null && m.of(cls) && f.compareTo(n.key()) > 0) {
-					tie(g, tileX(m, areaL, areaW) + TILE / 2, tileY(m, top) + TILE / 2, x, y, 0xFFB0A070, true);
+					tie(g, tileX(m, areaL, areaW, wide) + TILE / 2, tileY(m, top) + TILE / 2, x, y, 0xFFB0A070, true);
 				}
 			}
 		}
 		for (ClassTrees.Node n : tree) {
-			int x = tileX(n, areaL, areaW), y = tileY(n, top);
+			int x = tileX(n, areaL, areaW, wide), y = tileY(n, top);
 			int rank = ClassTrees.rank(p, n);
 			String why = ClassTrees.blocked(player, n);
 			boolean over = Ui.over(mouseX, mouseY, x, y, TILE, TILE) && mouseY >= top && mouseY < bottom;
@@ -133,7 +149,7 @@ final class ClassTreeTab {
 				g.text(font, label, x + (TILE - font.width(label)) / 2, y + 8, rank > 0 ? Ui.GOLD : Ui.DIM);
 			}
 			Component nm = Component.translatable(n.nameKey());
-			String cut = Ui.cut(font, nm.getString(), TILE + GAP_X - 2);
+			String cut = Ui.cut(font, nm.getString(), step(areaW, wide) - 2);
 			g.text(font, cut, x + TILE / 2 - font.width(cut) / 2, y + TILE + 2, rank > 0 ? Ui.TEXT : Ui.DIM);
 		}
 		g.disableScissor();
@@ -192,8 +208,10 @@ final class ClassTreeTab {
 			return false;
 		}
 		int areaL = left + SIDE, areaW = right - areaL;
-		for (ClassTrees.Node n : ClassTrees.tree(cls)) {
-			if (Ui.over((int) mouseX, (int) mouseY, tileX(n, areaL, areaW), tileY(n, top), TILE, TILE)) {
+		List<ClassTrees.Node> tree = ClassTrees.tree(cls);
+		int wide = widest(tree);
+		for (ClassTrees.Node n : tree) {
+			if (Ui.over((int) mouseX, (int) mouseY, tileX(n, areaL, areaW, wide), tileY(n, top), TILE, TILE)) {
 				if (n.key().equals(selected)) {
 					if (ClassTrees.blocked(player, n) == null) {
 						ClientPlayNetworking.send(new ClassTrees.Spend(n.key()));

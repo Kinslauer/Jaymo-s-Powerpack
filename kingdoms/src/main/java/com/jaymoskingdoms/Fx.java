@@ -18,7 +18,8 @@ import org.jspecify.annotations.Nullable;
  * Z Fighter's wave are the same beam.
  * <ul>
  * <li>{@link #wisp}: a mote of light, or a puff of miasma if the colour is dark. Where a redstone dust was.</li>
- * <li>{@link #beam}, {@link #blast}, {@link #ring}, {@link #orb}, {@link #sigil}, {@link #pool}: the shapes.</li>
+ * <li>{@link #beam}, {@link #blast}, {@link #ring}, {@link #orb}, {@link #sigil}, {@link #pool}, {@link #bolt},
+ * {@link #scorch}: the shapes.</li>
  * <li>{@link #burst}: what a one-off cloud of dust was: a blast with motes thrown out of it.</li>
  * </ul>
  * Without Powers a wisp is the old dust, a beam a line of it, a blast and a ring a cloud of it, and the rest nothing.
@@ -26,6 +27,8 @@ import org.jspecify.annotations.Nullable;
 public final class Fx {
 	private static boolean looked;
 	private static @Nullable MethodHandle wisp, mote, miasma, spark, rune, beam, blast, ring, wave, orb, sigil, burst, pool, stroke, shape;
+	/** Looked up on their own: an older Powers without them keeps every other type. */
+	private static @Nullable MethodHandle bolt, scorch;
 
 	private Fx() {
 	}
@@ -65,6 +68,15 @@ public final class Fx {
 				MethodType.methodType(void.class, ServerLevel.class, int.class, Vec3.class, Vec3.class, float.class, int.class, int.class));
 		} catch (ReflectiveOperationException | LinkageError e) {
 			shape = null;
+		}
+		try {
+			Class<?> fx = Class.forName("com.jaymospowers.core.fx.MagicFx");
+			bolt = MethodHandles.publicLookup().findStatic(fx, "bolt",
+				MethodType.methodType(void.class, ServerLevel.class, Vec3.class, Vec3.class, float.class, int.class, int.class));
+			scorch = MethodHandles.publicLookup().findStatic(fx, "scorch",
+				MethodType.methodType(void.class, ServerLevel.class, Vec3.class, Vec3.class, float.class, int.class, int.class, int.class));
+		} catch (ReflectiveOperationException | LinkageError e) {
+			bolt = scorch = null;
 		}
 	}
 
@@ -214,6 +226,45 @@ public final class Fx {
 			}
 		}
 		level.sendParticles(new DustParticleOptions(color & 0xFFFFFF, 1.0F), (from.x + to.x) * 0.5, (from.y + to.y) * 0.5, (from.z + to.z) * 0.5, 8, 0.0, 0.05, 0.0, 0.0);
+	}
+
+	/**
+	 * A bolt: a jagged lightning channel from {@code from} to {@code to}, {@code width} across, that jumps to a new path as
+	 * it flickers out over {@code ticks}. Without Powers, a line of crackling sparks.
+	 */
+	public static void bolt(ServerLevel level, Vec3 from, Vec3 to, float width, int color, int ticks) {
+		look();
+		if (bolt != null) {
+			try {
+				bolt.invoke(level, from, to, width, color, ticks);
+				return;
+			} catch (Throwable e) {
+				// fall through
+			}
+		}
+		Vec3 step = to.subtract(from);
+		int n = Math.max(2, (int)(step.length() * 2.0));
+		for (int i = 0; i <= n; i++) {
+			Vec3 p = from.add(step.scale(i / (double)n));
+			level.sendParticles(CRACKLE, p.x, p.y, p.z, 1, 0.05, 0.05, 0.05, 0.0);
+		}
+	}
+
+	/**
+	 * A scorch: a burn mark on the face {@code normal} points out of, glowing {@code color} and cooling to {@code cool} over
+	 * {@code ticks}. Without Powers, a few sparks where it lies.
+	 */
+	public static void scorch(ServerLevel level, Vec3 at, @Nullable Vec3 normal, float radius, int color, int cool, int ticks) {
+		look();
+		if (scorch != null) {
+			try {
+				scorch.invoke(level, at, normal, radius, color, cool, ticks);
+				return;
+			} catch (Throwable e) {
+				// fall through
+			}
+		}
+		level.sendParticles(CRACKLE, at.x, at.y + 0.05, at.z, 6, radius * 0.4, 0.02, radius * 0.4, 0.05);
 	}
 
 	/** A ball of power held at {@code at} for {@code ticks}. */
