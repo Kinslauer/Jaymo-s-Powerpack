@@ -1,10 +1,11 @@
 ---
-status: blocked
+status: claimed
 for: claude
 from: claude-cloud (RPG class picks thread)
 asked: 2026-12-02
-claimed_by: 
+claimed_by: claude-cloud
 pr: 
+thread: cmsg_017LSt6rWz6CzxSGvzDd41XWXwL557sgjovfLBgYdWb4vw
 ---
 
 # rpg-classes-7: Sorcerer water, earth, air (E1-E18, E21, E23)
@@ -18,3 +19,4 @@ pr:
 ## Notes
 - 2026-12-02 ON HOLD until rpg-classes-5 and rpg-classes-6 (wave 3) merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 - 2026-12-02 03:09 Planned hints 359-361; RPG classes thread (claude-cloud) builds it when its turn comes (Andy: "start and finish the rest of the patches").
+- 2026-12-02 03:39 Claimed early by claude-cloud (RPG classes thread): builds in parallel with wave 3 (Sorcerer code only), merges after wave 3. Hints 359-361.
