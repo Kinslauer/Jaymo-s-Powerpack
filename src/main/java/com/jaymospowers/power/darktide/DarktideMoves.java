@@ -76,6 +76,8 @@ final class DarktideMoves {
 	// ---- V: Undertow ----
 	/** The step to a foe comes up this far from its body (blocks). */
 	static final double STEP_GAP = 0.45;
+	/** After it, the next blow within this many ticks is a riposte (quick and unspoilable). */
+	static final int STEP_RIPOSTE_TICKS = 20;
 	static final double UNDERTOW_RANGE = 12.0, UNDERTOW_RANGE_MASTERED = 18.0;
 	static final float UNDERTOW_FLOW = 15.0F;
 	static final int UNDERTOW_COOLDOWN = 20, UNDERTOW_DELAY = 8;
@@ -558,6 +560,8 @@ final class DarktideMoves {
 			Vec3 look = foe.getEyePosition().subtract(to.add(0.0, player.getEyeHeight(), 0.0));
 			yaw = (float)Math.toDegrees(Math.atan2(-look.x, look.z));
 			pitch = (float)Math.toDegrees(-Math.atan2(look.y, Math.sqrt(look.x * look.x + look.z * look.z)));
+			// up ready to strike: the next blow is a riposte
+			com.jaymospowers.combat.Tempo.riposteReady(player, STEP_RIPOSTE_TICKS);
 		}
 		player.teleportTo(level, to.x, to.y, to.z, Set.of(), yaw, pitch, false);
 		// out in a burst of spray
