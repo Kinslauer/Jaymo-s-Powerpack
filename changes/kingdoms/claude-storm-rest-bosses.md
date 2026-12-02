@@ -43,7 +43,7 @@
   Colossus – Hercules (+1 armour toughness), Astral Seraph – Cygnus (+0.5 reach), Nebula Leviathan – Hydra (longer
   breath underwater), Sun Herald – Leo (+2 health), Void Sovereign – Perseus (+1 attack damage).
 - The **Colossus Core** and the **Void Heart** bind into any spell tome (held in the other hand), as a titan's core does.
-- Five new story hints (363-367).
+- Five new story hints (366-370).
 - Not brought over: the source's coin cost for the pylons, its Imperial Forge, Ender merchant and the Imperial Seal; its
   armour sets (Ender, Stellar, Void, Ascendant: not picked) and their stations, the Sky Altar (a dormant core wakes in
   your pack instead), the Star Gate and its Fallen Stars and Abyss dimensions (the Aether and the End instead), and its

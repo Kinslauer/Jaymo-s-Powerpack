@@ -27,7 +27,7 @@
   more armour and toughness (the third a little knockback resistance too) and new parts on the model: horns,
   pauldrons, knee plates and spurs, then the crown, the core, gauntlets and crystals. The tooltip shows the element, its
   gifts, the stage and a resonance bar.
-- Five new story hints (358-362).
+- Five new story hints (361-365).
 - Not brought over: the armour's idle animation (its crystals and horns moving), as Armor Model API draws armour models
   without animations; the source's Titan Forge station (stages open by resonance alone, and the forging is at our
   smithing anvil, so without Jaymo's Powers there is no anvil to forge it at); the armour on the body needs Armor Model

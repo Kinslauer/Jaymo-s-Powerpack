@@ -1,0 +1,19 @@
+Jaymo's Kingdoms ports code from Incoming: Air Strikes & Nukes by ZentixUA
+(https://www.curseforge.com/minecraft/mc-mods/incoming, source https://github.com/zentixua/incoming), a NeoForge mod
+for Minecraft 1.21.1.
+
+Licence: Incoming is GNU GPL v3 only (its LICENSE and CurseForge page; LICENSE, beside this file). Jaymo's Kingdoms' own
+Java code is GNU GPL v3 too. The ported code stays under the GNU GPL v3 and is used in Jaymo's Kingdoms only (not in
+Jaymo's Powers or Jaymo's Kitchen). No textures, sounds or models of Incoming are copied.
+
+Ported (from Incoming's main branch, 2026-12-02), rewritten for Fabric and Minecraft 26.3:
+- entity/DebrisEntity (a block thrown out of a blast flying as a falling block does, hurting whoever it flies into once
+  each, about 2 a block fallen and more the faster it goes; burning debris lighting what it lands on; landing as a block
+  where there is room and footing) -> com.jaymoskingdoms.ThrownBlock
+- warhead/DebrisSpawner (blasts throwing real blocks out on arcs) -> com.jaymoskingdoms.BlastThrow
+- client/fx/smoke/Ejecta (the crater ejecta law: speed C2 * sqrt(g * R) * (x/R)^(-1/mu), mu 0.41, C2 0.55, none nearer
+  than 0.2 R, thrown at 45 degrees +- 10, from Housen, Schmidt and Holsapple 1983) -> BlastThrow.velocity
+- client/render/DebrisRenderer (debris tumbling in flight) -> com.jaymoskingdoms.client.ThrownBlockRenderer
+
+Changed in the port: it acts on every vanilla explosion that breaks blocks and on cannon shells, not on Incoming's
+weapons; thrown blocks are vanilla falling blocks underneath; how many fly is capped per blast and per server tick.

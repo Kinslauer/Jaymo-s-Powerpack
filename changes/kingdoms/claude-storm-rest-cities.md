@@ -24,7 +24,7 @@
   upgrade templates; the Relic Dealer buys titan cores and sells rare relics.
 - New blocks: Bank Counter, Market Stall, Order Board, Relic Pedestal, Celestial Crystal and Titan Anvil (only the
   crystal can be broken; it glows).
-- Five new story hints (368-372).
+- Five new story hints (371-375).
 - Not brought over: the order board's deliveries don't show in the quest log (our quests need a settlement to give them,
   and a free city isn't one). The relic pedestal and crystal stand still; Celestial Ascent's floating, turning look isn't
   ported. No letters of credit or loans at the city bank. Celestial Ascent's Aster coins and its JEI pages aren't used.

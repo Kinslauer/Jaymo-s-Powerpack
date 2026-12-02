@@ -20075,3 +20075,50 @@ Andy's smoke picks, wave 3 (the Physics Mod fire look, remade in our own code; t
 - **The Brute's skills with an axe in hand**: the bar a form weapon is given (`SpellContainerSourceMixin`) now also comes for a Brute's skills alone, and takes them (`brute_*` in `#jaymoskingdoms:weapon_forms`); before, a Brute's skills never showed with a plain or raiding axe in hand.
 - Knuckle, garb, worn-layer and skill pictures are placeholders from `tools/gen_force_art.py`, until the models pass draws them.
 - Built; not played.
+
+## 0.15.60 (2026-12-02): The rest of the storm: robes, staves, jewels, relics and the storm column's upgrades (ported from Stormcaller) (#2575)
+
+- **Lightning robes** (hat, robe top, robe bottom, boots): sewn only by a tailor (Sew Armour), for silver and the copper
+  ingots woven into each piece (1, 3, 3, 2). **Netherite lightning robes** are a smithing upgrade of them.
+- **Fulgurite and Stormweave robes**: lightning or netherite lightning robes upgraded at the smithing table with the
+  **Stormbringer upgrade template** and a **Stormbringer's Lost Crystal** (Fulgurite) or **Forgotten Crystal**
+  (Stormweave). Two pieces: +10% lightning spell power (Fulgurite) or +5% shock chance (Stormweave). Four pieces:
+  Chain Lightning jumps once more and hits 10% harder, or the Thunderstorm lasts 2 seconds longer and reaches a block
+  farther. The crystals are found only: the Stormborn Tomb's upper chests now and then, its deepest room and the Storm
+  Titan always. The template can be copied with diamonds and a lightning rod.
+- **Stormbringer Staff**, one a world: the first to loot the Tomb's deepest room or the Storm Titan gets it. Lightning
+  Bolt, **Ball Lightning** (a slow ball that strikes foes near it, three at most) and **Skyfall** (a hit on a shocked foe
+  may call a bolt down onto it).
+- **Amber Lightning Staff**: Lightning Bolt and **Stored Charge** (lightning hits charge the amber; at five charges your
+  next Lightning Bolt jumps twice more and every hit of it shocks). Made from **amber gems** and an **aeternium ingot**:
+  **amber ore** lies in the End's end stone (raw amber, four to a gem); aeternium is a netherite ingot, two amber gems
+  and two popped chorus fruit.
+- **The lightning tome** now carries the storm spells you have learned on the skill bar, as a staff does.
+- **Rings and amulets** (Stormheart Signet and Amulet, Thunderstrike Band and Pendant) for the ring and amulet slots, and
+  **relics** for the charm slot (Static Lodestone, Storm Orb, Caged Ball Lightning): found only, in the Tomb's higher
+  chests, its deepest room and from the Titan, the relics by tier.
+- **Energize** books (Spell Power's lightning and healing enchantment) in the Tomb and from the Titan, for the robes.
+- **The storm column's upgrades** on the Mage's tree: an improvement for each spell, a crossroads for each (Long Arc or
+  Conductive Chain, Lingering Shock or Quick Discharge, Double Strike or Charged Ground, Static Rain or Rolling Thunder,
+  Twin Storms or Chain Conductor), Forked Spark or Galvanic Rush, Eye of the Storm or Storm Ward, the staff's Arc Jump or
+  Static Burst, and on the roll Static Trap or Charged Roll. Stormcaller's Thunderclap is named Lingering Shock here.
+- Not brought over: Static Shield and its upgrades, robe smelting, the Stormbringer's own hand renderer and the Lightning
+  Staff Specialisation node.
+- Stormcaller (RPG Series Plus) by Drehverschluss, MIT: `licenses/stormcaller/`. Amber, the amber gem and aeternium are
+  our own drawings (Better End's art isn't free to copy).
+- Built; not played.
+
+## 0.15.61 (2026-12-02): Loading hints for staggers and thrown weapons that stick (#2576)
+
+- Two loading hints (353, 354): staggered foes act by their nature; thrown blades stick and can be pulled out, thrown hammers leave them reeling.
+- Built; not played.
+
+## 0.15.62 (2026-12-02): Blasts throw real blocks that land where they come down (Incoming port) (#2577)
+
+- **Thrown blocks**: every vanilla explosion that breaks blocks (TNT and its chains, creepers, beds and anchors, dynamite, a power's blast) now throws some of what it breaks as real blocks instead. They fly out tumbling, trail their own dust, hurt whoever they fly into once each (2 to 10, by speed and drop), and land as blocks where there is room and footing, or as their item where there isn't. How fast each flies follows Incoming's crater ejecta law: the few nearest the middle are flung far (TNT's up to about a dozen blocks), most near the edge tip over and land close by; heavy stone flies a little slower than wood and soil.
+- What flies: whole solid blocks with open air or more of the blast beside them; never chests or anything holding things, TNT (still lit for the chain), glass (shatters), unbreakables, or anything inside a court wizard's ward or an Obsidian ward (those put the blast back). About 2.5 blocks per block of blast radius, at most 16 a blast (TNT 10, creeper 8, charged creeper 15). Blasts smaller than radius 2 (wind charges, ghast fireballs) and blasts under water throw nothing. A fiery blast (bed, anchor) throws burnable blocks alight, and so do 12% of the burnable ones from blasts of TNT size or bigger; one that lands alight sets fire on top of itself where fire may spread.
+- Lag caps for TNT chains: at most 48 thrown a server tick and 320 in the air at once; past either, blocks break the old way.
+- Cannon explosive shells' six thrown blocks now fly as these too (tumbling, hitting, same landing).
+- Classes: `ThrownBlock` (a FallingBlockEntity, so falling-block sounds, frightened animals, tornadoes and powers that grab falling blocks all treat it the same), `BlastThrow`, `mixin.BlastThrowMixin` (wraps each block's `onExplosionHit` in `ServerExplosion.interactWithBlocks`, so mending, wards, tree felling and collapse see the same blast), `FallingBlockStateAccessor`, `ServerExplosionFireAccessor`, client `ThrownBlockRenderer`. Loading hint 355.
+- Ported from ZentixUA's Incoming: Air Strikes & Nukes (GPL v3, licences/incoming); credited in LICENSE section 4.
+- Built; not played.

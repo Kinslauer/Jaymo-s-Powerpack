@@ -50,7 +50,10 @@ These keep their own licences, which ship beside them. Nothing in this notice li
   CurseForge page (its mods.toml and gradle.properties still carry the Forge template's "All Rights Reserved"); from the
   same mod, the Sentinel Constructs, the Throne Colossus (its Ender Colossus), the Astral Seraph, the Nebula Leviathan,
   the Sun Herald, the Void Sovereign and its void wraiths (code, models, animations, textures), the Ruined Capital and
-  the three sanctums, their blocks and items (art in kingdoms/art/<boss>/).
+  the three sanctums, their blocks and items (art in kingdoms/art/<boss>/); the Frost, Tide and Magma Titans and their
+  shrines; the Titan armour model and skins; and the trade cities' templates, blocks and art.
+- Jaymo's Kingdoms (kingdoms/src/main/resources/licenses/incoming/): the thrown blast debris code (thrown blocks, their
+  ejecta law and tumbling look), ported from ZentixUA's Incoming: Air Strikes & Nukes (GPL v3).
 - The flintlock gun models (art/guns/, CC BY 4.0, makers in art/guns/CREDITS.md), and the blunderbuss and musketoon
   models from cleannrooster's Frontier Armaments (MIT, src/main/resources/licenses/LICENSE_frontier_armaments and
   kingdoms/src/main/resources/licenses/frontier-armaments-MIT.txt).

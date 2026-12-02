@@ -26,6 +26,6 @@
   Cetus (+0.5 luck), Magma Titan – Scorpius (+2 health). For the players who earned its loot and whoever struck the last
   blow.
 - Fixed: discovered constellation lines in the night sky looked their stars up by the wrong number, so they joined the wrong stars or didn't show.
-- Five new story hints (353-357).
+- Five new story hints (356-360).
 - Built; not played. The three titans, their moves, the sigils, shrine placement, maps and the lit constellations haven't
   been seen in game.

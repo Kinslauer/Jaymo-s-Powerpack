@@ -34,6 +34,8 @@ import org.jspecify.annotations.Nullable;
  */
 public class ThrownWeapon extends AbstractArrow implements ItemSupplier {
 	private static final EntityDataAccessor<ItemStack> DATA_ITEM = SynchedEntityData.defineId(ThrownWeapon.class, EntityDataSerializers.ITEM_STACK);
+	/** A blunt weapon thrown dazes whoever it strikes this long (ticks), as well as staggering them. */
+	static final int BONK_DAZE = 30;
 	/** Harpoon: how hard it drags its catch back toward the thrower. */
 	static final double HARPOON_PULL = 0.9;
 
@@ -235,8 +237,18 @@ public class ThrownWeapon extends AbstractArrow implements ItemSupplier {
 		if (hurt && Ranged.breaksOnHit(this.getPickupItemStackOrigin(), this.random)) {
 			this.playSound(SoundEvents.ITEM_BREAK.value(), 0.8F, 1.0F);
 		}
-		// (0.18.118) a dagger that leaves a zombie standing stays in it (Lodged)
-		if (hurt && entity instanceof LivingEntity living && Lodged.thrownIn(living, this.getPickupItemStackOrigin())) {
+		// a blunt weapon thrown bonks: whoever it strikes reels and is dazed (Stagger)
+		if (hurt && entity instanceof LivingEntity living && living.isAlive() && this.level() instanceof ServerLevel serverLevel
+			&& com.jaymospowers.core.Fractures.blunt(this.getPickupItemStackOrigin())) {
+			com.jaymospowers.combat.Stagger.stagger(serverLevel, living, owner instanceof LivingEntity by ? by : null, this.position(), 1.0F,
+				com.jaymospowers.core.HitReactions.side(living, this.position()));
+			com.jaymospowers.combat.Tempo.daze(living, BONK_DAZE);
+		}
+		// a weapon that bites and leaves what it struck alive stays in it, where it struck (Lodged): not one that comes back to
+		// the hand, a copy nobody may take up (a twin baton), or one out of the Pocket Arsenal's rift
+		if (hurt && !this.comesBack && this.pickup != AbstractArrow.Pickup.DISALLOWED && !com.jaymospowers.power.arsenal.Summoned.is(this.getPickupItemStackOrigin())
+			&& entity instanceof LivingEntity living && Lodged.thrownIn(living, this.getPickupItemStackOrigin(), hitResult.getLocation(),
+			this.getDeltaMovement())) {
 			this.playSound(SoundEvents.TRIDENT_HIT, 0.8F, 0.9F);
 			this.discard();
 			return;
