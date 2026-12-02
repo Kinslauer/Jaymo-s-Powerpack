@@ -1,6 +1,11 @@
 package com.jaymoskingdoms.bosses;
 
 import com.jaymoskingdoms.JaymosKingdoms;
+import com.jaymoskingdoms.empire.ThroneColossus;
+import com.jaymoskingdoms.stars.AstralSeraph;
+import com.jaymoskingdoms.stars.NebulaLeviathan;
+import com.jaymoskingdoms.stars.SunHerald;
+import com.jaymoskingdoms.stars.VoidSovereign;
 import com.jaymoskingdoms.titans.FrostTitan;
 import com.jaymoskingdoms.titans.MagmaTitan;
 import com.jaymoskingdoms.titans.StormTitan;
@@ -42,7 +47,14 @@ import org.jspecify.annotations.Nullable;
  * <li>Frost Titan: Corona Borealis, the northern crown; +2 health.</li>
  * <li>Tide Titan: Cetus, the sea monster; +0.5 luck.</li>
  * <li>Magma Titan: Scorpius, with red Antares at its heart; +2 health.</li>
+ * <li>The Ender Dragon: Draco, the dragon; +2 health (lit by {@code empire.Empire} as it falls, for everyone near).</li>
+ * <li>Throne Colossus: Hercules, the strong one; +1 armour toughness.</li>
+ * <li>Astral Seraph: Cygnus, the swan with its wings spread; +0.5 reach.</li>
+ * <li>Nebula Leviathan: Hydra, the longest of them, a serpent; +1 breath under water.</li>
+ * <li>Sun Herald: Leo, the sun's own sign in high summer; +2 health.</li>
+ * <li>Void Sovereign: Perseus, who cut off the Gorgon's head; +1 attack damage.</li>
  * </ul>
+ * (The Celestial Ascent bosses' bonuses are the source's own, from its {@code Constellations}, on our real stars.)
  */
 public final class BossConstellations {
 	/** What a boss lights: its constellation's id in {@code constellations.json}, the colour it is drawn in, and the bonus. */
@@ -50,11 +62,17 @@ public final class BossConstellations {
 	}
 
 	/** Each boss's constellation, by the boss's entity type id. */
-	public static final Map<String, Lit> BY_BOSS = Map.of(
-		"jaymoskingdoms:storm_titan", new Lit("aql", StormTitan.COLOR, Attributes.LUCK, 0.5),
-		"jaymoskingdoms:frost_titan", new Lit("crb", FrostTitan.COLOR, Attributes.MAX_HEALTH, 2.0),
-		"jaymoskingdoms:tide_titan", new Lit("cet", TideTitan.COLOR, Attributes.LUCK, 0.5),
-		"jaymoskingdoms:magma_titan", new Lit("sco", MagmaTitan.COLOR, Attributes.MAX_HEALTH, 2.0));
+	public static final Map<String, Lit> BY_BOSS = Map.ofEntries(
+		Map.entry("jaymoskingdoms:storm_titan", new Lit("aql", StormTitan.COLOR, Attributes.LUCK, 0.5)),
+		Map.entry("jaymoskingdoms:frost_titan", new Lit("crb", FrostTitan.COLOR, Attributes.MAX_HEALTH, 2.0)),
+		Map.entry("jaymoskingdoms:tide_titan", new Lit("cet", TideTitan.COLOR, Attributes.LUCK, 0.5)),
+		Map.entry("jaymoskingdoms:magma_titan", new Lit("sco", MagmaTitan.COLOR, Attributes.MAX_HEALTH, 2.0)),
+		Map.entry("minecraft:ender_dragon", new Lit("dra", 0xC77DFF, Attributes.MAX_HEALTH, 2.0)),
+		Map.entry("jaymoskingdoms:throne_colossus", new Lit("her", ThroneColossus.COLOR, Attributes.ARMOR_TOUGHNESS, 1.0)),
+		Map.entry("jaymoskingdoms:astral_seraph", new Lit("cyg", AstralSeraph.COLOR, Attributes.ENTITY_INTERACTION_RANGE, 0.5)),
+		Map.entry("jaymoskingdoms:nebula_leviathan", new Lit("hya", NebulaLeviathan.COLOR, Attributes.OXYGEN_BONUS, 1.0)),
+		Map.entry("jaymoskingdoms:sun_herald", new Lit("leo", SunHerald.COLOR, Attributes.MAX_HEALTH, 2.0)),
+		Map.entry("jaymoskingdoms:void_sovereign", new Lit("per", VoidSovereign.COLOR, Attributes.ATTACK_DAMAGE, 1.0)));
 
 	/** The entity type ids of the bosses a player has killed, whose constellations are lit for them. */
 	public static final AttachmentType<List<String>> LIT = AttachmentRegistry.create(JaymosKingdoms.id("boss_constellations"),
@@ -76,7 +94,11 @@ public final class BossConstellations {
 
 	/** Lights {@code boss}'s constellation for each of {@code players} who hasn't lit it yet. */
 	static void lit(ServerLevel level, StagedBoss boss, Collection<ServerPlayer> players) {
-		String type = BuiltInRegistries.ENTITY_TYPE.getKey(boss.getType()).toString();
+		lit(level, BuiltInRegistries.ENTITY_TYPE.getKey(boss.getType()).toString(), players);
+	}
+
+	/** Lights the constellation of the boss whose entity type id is {@code type} for each of {@code players} who hasn't yet. */
+	public static void lit(ServerLevel level, String type, Collection<ServerPlayer> players) {
 		if (of(type) == null) {
 			return;
 		}
@@ -92,6 +114,11 @@ public final class BossConstellations {
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS,
 				1.0F, 1.6F);
 		}
+	}
+
+	/** Whether {@code player} has lit the constellation of the boss whose entity type id is {@code type} (killed it). */
+	public static boolean has(ServerPlayer player, String type) {
+		return player.getAttachedOrElse(LIT, List.<String>of()).contains(type);
 	}
 
 	/** The modifier id of the bonus from {@code bossType}'s constellation. */

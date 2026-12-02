@@ -177,6 +177,16 @@ public abstract class StagedBoss extends Monster implements GeoEntity {
 		this.home = pos;
 	}
 
+	/** Where it keeps to (its altar, throne or beacon's spot), or null. */
+	public @Nullable BlockPos home() {
+		return this.home;
+	}
+
+	/** Whether it flies ({@link FlyingStagedBoss}): it isn't counted stuck for being off the ground or circling. */
+	protected boolean flies() {
+		return false;
+	}
+
 	/** Its entity type's id, as its lang keys use it. */
 	public String bossKey() {
 		return BuiltInRegistries.ENTITY_TYPE.getKey(this.getType()).toString();
@@ -491,8 +501,8 @@ public abstract class StagedBoss extends Monster implements GeoEntity {
 			this.unreachableTicks = 0;
 			return;
 		}
-		boolean stuck = this.getNavigation().isDone() && this.distanceTo(target) > 6;
-		boolean above = target.getY() - this.getY() > 4 && this.horizontalDistance(target) < 8;
+		boolean stuck = !this.flies() && this.getNavigation().isDone() && this.distanceTo(target) > 6;
+		boolean above = !this.flies() && target.getY() - this.getY() > 4 && this.horizontalDistance(target) < 8;
 		this.unreachableTicks = stuck || above ? this.unreachableTicks + 1 : 0;
 		if (this.unreachableTicks > STUCK_TICKS) {
 			this.unreachableTicks = 0;

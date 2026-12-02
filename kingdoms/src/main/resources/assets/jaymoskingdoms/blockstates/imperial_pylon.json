@@ -1,0 +1,10 @@
+{
+	"variants": {
+		"lit=false": {
+			"model": "jaymoskingdoms:block/imperial_pylon"
+		},
+		"lit=true": {
+			"model": "jaymoskingdoms:block/imperial_pylon_restored"
+		}
+	}
+}

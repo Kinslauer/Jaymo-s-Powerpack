@@ -532,7 +532,9 @@ public final class Tomes {
 			}
 			String core = stack.get(com.jaymoskingdoms.titans.Titans.TOME_CORE);
 			if (core != null) {
-				lines.accept(Component.translatable("item.jaymoskingdoms.tome.titan_core", Component.translatable("entity.jaymoskingdoms." + core + "_titan"))
+				// a titan's core is kept by its element ("storm"); a great foe's heart by its own name ("throne_colossus", BoundCoreItem)
+				String whose = core.contains("_") ? "entity.jaymoskingdoms." + core : "entity.jaymoskingdoms." + core + "_titan";
+				lines.accept(Component.translatable("item.jaymoskingdoms.tome.titan_core", Component.translatable(whose))
 					.withStyle(ChatFormatting.AQUA));
 			}
 		}
