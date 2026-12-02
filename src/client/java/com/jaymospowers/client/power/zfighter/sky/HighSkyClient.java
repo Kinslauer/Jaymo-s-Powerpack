@@ -72,14 +72,20 @@ public final class HighSkyClient {
 	static final float ORBIT_ABOVE = 96.0F;
 	public static final double ORBIT_SPEED = 3.0;
 	/**
-	 * Deep space ({@code SpaceFlight}): drawn the same way, with home's face falling away the higher you go (this many times as far
-	 * below again, over this many blocks up), sliding past this many times as fast, and every far world hanging where it is
-	 * (growing as you near it) in place of the three lights.
+	 * Deep space ({@code SpaceFlight}): no air and no planet underfoot, only black all round, the stars and the sun, and every world
+	 * hanging where it is, home among them, growing as you near it, in place of the three lights. Each world's atlas cell (x, y,
+	 * in 16-pixel cells), by destination index, then home's; the most of the view one may fill (degrees across, half).
 	 */
-	static final float DEEP_GROWTH = 3.0F, DEEP_CLIMB = 400.0F, DEEP_SLIDE = 4.0F;
-	/** Each far world's atlas cell (x, y, in 16-pixel cells), by destination index; the nearest it may fill of the view (degrees across, half). */
 	static final int[][] FAR_CELLS = {{2, 0}, {3, 0}, {2, 1}, {2, 2}, {3, 2}, {2, 3}};
-	static final double FAR_MOST_DEGREES = 75.0;
+	static final int[] HOME_CELL = {3, 3};
+	static final double FAR_MOST_DEGREES = 80.0;
+	/** Each world is drawn curved round the camera in this many cells a side, so even one filling the view stays inside the dome. */
+	static final int FAR_GRID = 8;
+	/** Home's air round its edge, seen from deep space: how far past its edge it glows (share of its size on the sky). */
+	static final float HOME_AIR = 0.06F;
+	/** Nearer worlds are laid nearer the camera, so one in front of another hides it: from this far out (blocks) for one right by you, to just inside the sun for one this far off. */
+	static final float FAR_NEAR = 48.0F;
+	static final double FAR_DEPTH = 6000.0;
 	/** The sun's glare: how long its spikes reach (blocks on the sky) and how thin they are. */
 	static final float GLARE_LONG = 9.0F, GLARE_THIN = 0.12F;
 
@@ -169,10 +175,7 @@ public final class HighSkyClient {
 			return;
 		}
 		// the higher, the farther below the planet, and the more of its curve shows
-		if (deep) {
-			float climb = Mth.clamp((float) (camera.y - SpaceFlight.FLOOR_Y) / DEEP_CLIMB, 0.0F, 1.0F);
-			curve(PLANET_DOWN * (1.0F + CURVE_GROWTH) * (1.0F + DEEP_GROWTH * climb));
-		} else {
+		if (!deep) {
 			curve(PLANET_DOWN * (1.0F + CURVE_GROWTH * Mth.clamp(above(level, camera.y, CLIMB_SPAN) / CLIMB_SPAN, 0.0F, 1.0F)));
 		}
 		float partial = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
@@ -182,22 +185,22 @@ public final class HighSkyClient {
 		// the sun's way: overhead at noon, under the world at midnight
 		float sunX = -s, sunY = c;
 		int alpha = Math.round(255.0F * fade);
-		float slide = deep ? SLIDE * DEEP_SLIDE : SLIDE;
-		double slideX = camera.x * slide + (level.getGameTime() + partial) * 0.05, slideZ = camera.z * slide;
+		double slideX = camera.x * SLIDE + (level.getGameTime() + partial) * 0.05, slideZ = camera.z * SLIDE;
 		RenderType type = RenderTypes.entityTranslucent(ATLAS);
 		PoseStack poseStack = context.poseStack();
 		context.submitNodeCollector().submitCustomGeometry(poseStack, type, (pose, buffer) -> {
-			dome(buffer, pose, alpha);
+			dome(buffer, pose, alpha, deep);
 			stars(buffer, pose, c, s, fade);
 			sun(buffer, pose, sunX, sunY, alpha);
 			if (deep) {
 				for (int world = 0; world < FAR_CELLS.length; world++) {
-					far(buffer, pose, world, camera, alpha);
+					far(buffer, pose, SpaceFlight.planet(world), SpaceFlight.radius(world), FAR_CELLS[world], camera, alpha, false);
 				}
-			} else {
-				for (float[] world : WORLDS) {
-					world(buffer, pose, world, c, s, alpha);
-				}
+				far(buffer, pose, SpaceFlight.HOME_CENTRE, SpaceFlight.HOME_RADIUS, HOME_CELL, camera, alpha, true);
+				return;
+			}
+			for (float[] world : WORLDS) {
+				world(buffer, pose, world, c, s, alpha);
 			}
 			planet(buffer, pose, slideX, slideZ, sunY, alpha);
 			haze(buffer, pose, sunY, fade);
@@ -206,12 +209,13 @@ public final class HighSkyClient {
 
 	// ---------------------------------------------------------------- the dome and the stars
 
-	private static void dome(VertexConsumer buffer, PoseStack.Pose pose, int alpha) {
+	/** The dark round the camera: black all over in deep space (no air anywhere). */
+	private static void dome(VertexConsumer buffer, PoseStack.Pose pose, int alpha, boolean deep) {
 		int rings = 12, segments = 24;
 		for (int r = 0; r < rings; r++) {
 			// from straight down to straight up
 			double e0 = -Math.PI / 2.0 + Math.PI * r / rings, e1 = -Math.PI / 2.0 + Math.PI * (r + 1) / rings;
-			int k0 = alpha << 24 | domeColour(e0), k1 = alpha << 24 | domeColour(e1);
+			int k0 = alpha << 24 | (deep ? ZENITH : domeColour(e0)), k1 = alpha << 24 | (deep ? ZENITH : domeColour(e1));
 			for (int g = 0; g < segments; g++) {
 				double a0 = Math.PI * 2.0 * g / segments, a1 = Math.PI * 2.0 * (g + 1) / segments;
 				quad(buffer, pose,
@@ -286,16 +290,61 @@ public final class HighSkyClient {
 		billboard(buffer, pose, x * BODY_R, y * BODY_R, z0 * BODY_R, world[2] * 0.5F, alpha << 24 | 0xFFFFFF, u0, v0, u0 + 0.25F, v0 + 0.25F);
 	}
 
-	/** Far world {@code world} as it hangs in deep space from {@code camera}: its true size on the sky, so it grows as you near it. */
-	private static void far(VertexConsumer buffer, PoseStack.Pose pose, int world, Vec3 camera, int alpha) {
-		Vec3 to = SpaceFlight.planet(world).subtract(camera);
+	/**
+	 * A world of {@code radius} hanging at {@code centre} in deep space, as seen from {@code camera}: its true size on the sky, so it
+	 * grows as you near it. Laid on the sky round the camera in a curved grid ({@link #FAR_GRID}), so however much of the view it
+	 * fills it stays inside the dome. Home has its air glowing round its edge.
+	 */
+	private static void far(VertexConsumer buffer, PoseStack.Pose pose, Vec3 centre, double radius, int[] cell, Vec3 camera, int alpha, boolean air) {
+		Vec3 to = centre.subtract(camera);
 		double distance = Math.max(to.length(), 1.0E-3);
-		double radius = SpaceFlight.radius(world);
 		double half = Math.min(Math.asin(Math.min(0.999, radius / Math.max(distance, radius))), Math.toRadians(FAR_MOST_DEGREES));
-		float size = Math.max(0.6F, (float) (2.0 * BODY_R * Math.tan(half)));
-		Vec3 at = to.scale(BODY_R / distance);
-		float u0 = FAR_CELLS[world][0] * 16.0F / 64.0F, v0 = FAR_CELLS[world][1] * 16.0F / 64.0F;
-		billboard(buffer, pose, (float) at.x, (float) at.y, (float) at.z, size, alpha << 24 | 0xFFFFFF, u0, v0, u0 + 0.25F, v0 + 0.25F);
+		// at least a speck, however far
+		half = Math.max(half, Math.atan(0.3 / BODY_R));
+		Vec3 n = to.scale(1.0 / distance);
+		Vec3 side = Math.abs(n.y) > 0.95 ? new Vec3(1.0, 0.0, 0.0) : n.cross(new Vec3(0.0, 1.0, 0.0)).normalize();
+		Vec3 up = side.cross(n).normalize();
+		double reach = Math.tan(half);
+		float at = FAR_NEAR + (BODY_R - 0.5F - FAR_NEAR) * (float) Math.min(1.0, distance / FAR_DEPTH);
+		if (air) {
+			halo(buffer, pose, n, side, up, half, at - 0.5F, alpha);
+		}
+		float u0 = cell[0] * 16.0F / 64.0F, v0 = cell[1] * 16.0F / 64.0F, cellUv = 0.25F / FAR_GRID;
+		for (int i = 0; i < FAR_GRID; i++) {
+			for (int j = 0; j < FAR_GRID; j++) {
+				double a0 = (2.0 * i / FAR_GRID - 1.0) * reach, a1 = (2.0 * (i + 1) / FAR_GRID - 1.0) * reach;
+				double b0 = (1.0 - 2.0 * j / FAR_GRID) * reach, b1 = (1.0 - 2.0 * (j + 1) / FAR_GRID) * reach;
+				float ua = u0 + i * cellUv, ub = ua + cellUv, va = v0 + j * cellUv, vb = va + cellUv;
+				int k = alpha << 24 | 0xFFFFFF;
+				quad(buffer, pose,
+					onPlane(n, side, up, a0, b0, at), k, ua, va,
+					onPlane(n, side, up, a1, b0, at), k, ub, va,
+					onPlane(n, side, up, a1, b1, at), k, ub, vb,
+					onPlane(n, side, up, a0, b1, at), k, ua, vb);
+			}
+		}
+	}
+
+	/** Home's air: a thin pale blue ring just past its edge (angular radius {@code half} round {@code n}), fading outward. */
+	private static void halo(VertexConsumer buffer, PoseStack.Pose pose, Vec3 n, Vec3 side, Vec3 up, double half, float at, int alpha) {
+		int segments = 48;
+		double in = Math.tan(half * 0.97), out = Math.tan(Math.min(half * (1.0 + HOME_AIR * 2.0), Math.toRadians(88.0)));
+		int inner = (alpha * 3 / 4) << 24 | HAZE, outer = HAZE;
+		// a little nearer than the world itself, so its inner edge lies over the rim
+		for (int g = 0; g < segments; g++) {
+			double t0 = Math.PI * 2.0 * g / segments, t1 = Math.PI * 2.0 * (g + 1) / segments;
+			double c0 = Math.cos(t0), s0 = Math.sin(t0), c1 = Math.cos(t1), s1 = Math.sin(t1);
+			quad(buffer, pose,
+				onPlane(n, side, up, c0 * in, s0 * in, at), inner, WHITE_U, WHITE_V,
+				onPlane(n, side, up, c1 * in, s1 * in, at), inner, WHITE_U, WHITE_V,
+				onPlane(n, side, up, c1 * out, s1 * out, at), outer, WHITE_U, WHITE_V,
+				onPlane(n, side, up, c0 * out, s0 * out, at), outer, WHITE_U, WHITE_V);
+		}
+	}
+
+	/** The point (a, b) on the plane square to {@code n} one block out from the camera, put on the sky {@code at} blocks out. */
+	private static float[] onPlane(Vec3 n, Vec3 side, Vec3 up, double a, double b, float at) {
+		return onSky((float) (n.x + side.x * a + up.x * b), (float) (n.y + side.y * a + up.y * b), (float) (n.z + side.z * a + up.z * b), at);
 	}
 
 	// ---------------------------------------------------------------- the planet below

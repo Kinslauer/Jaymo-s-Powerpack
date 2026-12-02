@@ -5,6 +5,7 @@
  32,16 16x16  Glacia               48,16 16x16  the sun
  32,32 16x16  Cinder               48,32 16x16  the Maw
  32,48 16x16  the Verdant World (deep space draws every far world where it hangs)
+ 48,48 16x16  home, seen from deep space: the surface above rounded into a ball, with its air round the edge
   0,32  8x8   plain white (the dome, the stars, the haze: tinted by vertex colour)
 Run: python3 tools/gen_high_sky.py
 """
@@ -75,6 +76,19 @@ disc(32, 16, (170, 222, 245), (230, 246, 255), 5, 13)  # Glacia
 disc(32, 32, (226, 120, 44), (255, 196, 84), 8, 14)    # Cinder: a forge world, lava showing through
 disc(48, 32, (92, 60, 128), (24, 14, 34), 9, 15)       # the Maw: a broken world, dark rents across it
 disc(32, 48, (78, 140, 74), (52, 96, 170), 6, 16)      # the Verdant World: green land, blue seas
+# home: the same seas, lands and clouds as the surface tile, rounded into a ball, its air a pale blue rim
+for y in range(16):
+    for x in range(16):
+        dx, dy = x - 7.5, y - 7.5
+        d = math.hypot(dx, dy)
+        if d > 7.4:
+            continue
+        light = 1.0 - max(0.0, (dx + dy) / 15.0) * 0.55
+        col = px[(x * 2) % 32, (y * 2) % 32][:3]
+        if d > 6.4:
+            k = (d - 6.4) / 1.0
+            col = tuple(int(col[i] * (1 - k * 0.7) + (150, 200, 255)[i] * k * 0.7) for i in range(3))
+        px[48 + x, 48 + y] = tuple(max(0, min(255, int(v * light))) for v in col) + (255,)
 # the sun: a white-hot heart in a warm rim
 for y in range(16):
     for x in range(16):

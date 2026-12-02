@@ -7,5 +7,6 @@
   "hud.jaymospowers.space_flight.leaving": "Leaving %s",
   "hud.jaymospowers.space_flight.deep_space": "Deep space",
   "hud.jaymospowers.space_flight.need": "Level %s · %s blocks",
-  "hud.jaymospowers.space_flight.need_more": "Level %s needed · %s blocks"
+  "hud.jaymospowers.space_flight.need_more": "Level %s needed · %s blocks",
+  "hud.jaymospowers.space_flight.away": "%s blocks"
 }

@@ -22,13 +22,15 @@ import net.minecraft.world.phys.Vec3;
  * ({@link #takeSeamless}, read by {@code ZFighterSeamlessMixin}): the view dims for a moment and comes back on the far side,
  * with "Leaving Home" (or the world left) going out into deep space and the world's name coming down into it. Out in deep
  * space every far world is bracketed in its own colour, named, with the experience level it asks (green when you have it) and
- * how far off it is. Coming down into a world's air, the edges of the view glow with the heat: fire-orange when you're
+ * how far off it is, and home too, with how far off it is, so you can find your way back. Coming down into a world's air, the edges of the view glow with the heat: fire-orange when you're
  * burning, the ki's pale blue when a fighter's ki is holding it off.
  */
 public final class SpaceFlightClient {
 	// ---- tuning ----
 	/** Each far world's colour (rgb), by destination index, as its light in the night sky ({@code SkyPlanets}). */
 	static final int[] RGB = {0xE6EBFF, 0xFF7A4A, 0x9FE0FF, 0xFFB050, 0xB070FF, 0x7FA8FF};
+	/** Home's colour, marked in deep space: the blue of its air. */
+	static final int HOME_RGB = 0x8FC8FF;
 	/** The bracket round a world: the least half-size (gui pixels) and its arms. */
 	static final int MARK = 6, ARM = 3;
 	/** How long (ticks) a seamless crossing's word from the server stays good, waiting for the world change. */
@@ -111,28 +113,49 @@ public final class SpaceFlightClient {
 		Vec3 eye = camera.position();
 		Vec3 forward = vec(camera.forwardVector()), left = vec(camera.leftVector()), up = vec(camera.upVector());
 		LocalPlayer player = minecraft.player;
+		Projection view = new Projection(eye, forward, left, up, tan, aspect, width, height);
 		for (int world = 0; world < Charts.WORLDS; world++) {
-			Vec3 to = SpaceFlight.planet(world).subtract(eye);
-			double distance = to.length();
+			int[] spot = view.place(SpaceFlight.planet(world), SpaceFlight.radius(world));
+			if (spot == null) {
+				continue;
+			}
+			bracket(graphics, spot[0], spot[1], spot[2], colour(RGB[world], 0.85F));
+			int need = SpaceFlight.LEVELS[world];
+			boolean ready = player.isCreative() || player.experienceLevel >= need;
+			graphics.centeredText(minecraft.font, place(world), spot[0], spot[1] + spot[2] + 4, colour(RGB[world], 1.0F));
+			graphics.centeredText(minecraft.font, Component.translatable(ready ? "hud.jaymospowers.space_flight.need" : "hud.jaymospowers.space_flight.need_more",
+				need, spot[3]), spot[0], spot[1] + spot[2] + 14, ready ? 0xFF7CFF8C : 0xFFFF6A5A);
+		}
+		int[] home = view.place(SpaceFlight.HOME_CENTRE, SpaceFlight.HOME_RADIUS);
+		if (home != null) {
+			bracket(graphics, home[0], home[1], home[2], colour(HOME_RGB, 0.85F));
+			graphics.centeredText(minecraft.font, place(SpaceFlight.HOME), home[0], home[1] + home[2] + 4, colour(HOME_RGB, 1.0F));
+			graphics.centeredText(minecraft.font, Component.translatable("hud.jaymospowers.space_flight.away", home[3]), home[0], home[1] + home[2] + 14,
+				colour(HOME_RGB, 0.85F));
+		}
+	}
+
+	/** The view from the camera, for finding where a world is on the screen. */
+	private record Projection(Vec3 eye, Vec3 forward, Vec3 left, Vec3 up, double tan, double aspect, int width, int height) {
+		/**
+		 * Where the world of {@code radius} at {@code centre} is on the screen: x, y, the bracket's half-size (hugging its disc as it
+		 * grows) and how many blocks off its face is; null when it's off the screen or behind.
+		 */
+		int[] place(Vec3 centre, double radius) {
+			Vec3 to = centre.subtract(eye);
 			double depth = to.dot(forward);
 			if (depth < 1.0) {
-				continue;
+				return null;
 			}
 			double nx = -to.dot(left) / depth / (tan * aspect), ny = to.dot(up) / depth / tan;
 			if (Math.abs(nx) > 1.0 || Math.abs(ny) > 1.0) {
-				continue;
+				return null;
 			}
 			int x = Math.round((float) (width / 2.0 * (1.0 + nx))), y = Math.round((float) (height / 2.0 * (1.0 - ny)));
-			// the bracket hugs the world's disc as it grows
-			double across = SpaceFlight.radius(world) / Math.max(1.0, depth) / tan * height / 2.0;
+			double across = radius / Math.max(1.0, depth) / tan * height / 2.0;
 			int half = (int) Mth.clamp(across + 2.0, MARK, height / 3.0);
-			bracket(graphics, x, y, half, colour(RGB[world], 0.85F));
-			int need = SpaceFlight.LEVELS[world];
-			boolean ready = player.isCreative() || player.experienceLevel >= need;
-			int far = (int) Math.max(0.0, distance - SpaceFlight.radius(world));
-			graphics.centeredText(minecraft.font, place(world), x, y + half + 4, colour(RGB[world], 1.0F));
-			graphics.centeredText(minecraft.font, Component.translatable(ready ? "hud.jaymospowers.space_flight.need" : "hud.jaymospowers.space_flight.need_more",
-				need, far), x, y + half + 14, ready ? 0xFF7CFF8C : 0xFFFF6A5A);
+			int far = (int) Math.max(0.0, to.length() - radius);
+			return new int[] {x, y, half, far};
 		}
 	}
 
