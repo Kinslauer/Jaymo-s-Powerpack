@@ -11262,3 +11262,8 @@ the three sagas as they are now (they move to the tale engine in wave 2).
   Classes: `tinkering/ranged/BoxCrossbowItem`, `BoxCrossbow`; `ToolType.BOX_CROSSBOW`.
 - Built; not played. Not tested in game: the load and volley, the Tool Station build, the box's look in hand and in the
   inventory.
+
+## 0.30.25 (2026-12-02): downed grave-gnawers lie flat (#2622)
+
+- **Downed hunched GeckoLib bodies** (Andy: "Grave gnawers dont ragdoll correctly"): a downed grave-gnawer kept its modelled hunch lying down, its chest and head propped up and its arms thrown up, since GeckoLib added the downed pose's limb turns on top of the turns its bones are modelled with. `DownedPose.geo` now sets the limbs outright and straightens everything they hang from (`client/wounds/GeoStraighten`), so it lies, crawls and slumps like anyone else. Same for the gnawer leader, river drowned, hags, grave brute, fog-wight and bloated dead.
+- Built; not played.
