@@ -33,6 +33,8 @@ import org.jspecify.annotations.Nullable;
  * <li><b>The arm grab</b> (a lure): black bars slide in and the HUD clears, and the camera swings from your eyes round
  * onto their face over your shoulder, quick or slow as the server says; the talk card opens on the shot and the talk's
  * own film takes it from there.</li>
+ * <li><b>Unwrapping a gift</b>: bars, and a close shot from in front of you onto your hands as the cloth comes off,
+ * drifting in.</li>
  * </ul>
  */
 public final class PrivateWordsClient {
@@ -57,6 +59,8 @@ public final class PrivateWordsClient {
 	/** The grab: who, its ticks in, its swing's length; whether it runs; the view before. */
 	private static int grabber = -1, grabTick, grabTicks;
 	private static boolean grabbing;
+	/** The unwrapping shot: its ticks in and its length (0: not now). */
+	private static int unwrapTick, unwrapTicks;
 	private static float bars, barsO;
 	private static @Nullable CameraType viewBefore;
 
@@ -72,7 +76,7 @@ public final class PrivateWordsClient {
 		});
 		for (Identifier id : HIDDEN) {
 			HudElementRegistry.replaceElement(id, old -> (graphics, delta) -> {
-				if (!grabbing) {
+				if (!grabbing && unwrapTicks == 0) {
 					old.extractRenderState(graphics, delta);
 				}
 			});
@@ -80,6 +84,7 @@ public final class PrivateWordsClient {
 		HudElementRegistry.addLast(JaymosKingdoms.id("private_words"), (HudElement)PrivateWordsClient::render);
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			stopGrab(client);
+			unwrapTicks = 0;
 			eyeOf = -1;
 			pull = 0;
 			dim = 0;
@@ -99,6 +104,13 @@ public final class PrivateWordsClient {
 			// (a sting: a bright bell over a low one)
 			minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_BELL.value(), 1.6F, 0.6F));
 			minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_BELL.value(), 0.8F, 0.35F));
+		} else if (look.kind() == PrivateWords.Look.UNWRAP) {
+			if (!grabbing && unwrapTicks == 0) {
+				viewBefore = minecraft.options.getCameraType();
+			}
+			unwrapTick = 0;
+			unwrapTicks = Math.max(1, look.ticks());
+			minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 0.8F, 0.7F));
 		} else if (look.kind() == PrivateWords.Look.GRAB_ARM) {
 			if (!grabbing) {
 				viewBefore = minecraft.options.getCameraType();
@@ -147,8 +159,24 @@ public final class PrivateWordsClient {
 				self.setYHeadRot(self.getYRot());
 			}
 		}
-		bars += ((grabbing ? 1.0F : 0.0F) - bars) * BAR_EASE;
-		if (!grabbing && bars < 0.01F) {
+		if (unwrapTicks > 0) {
+			unwrapTick++;
+			if (unwrapTick == unwrapTicks / 2) {
+				minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.ARMOR_EQUIP_LEATHER.value(), 1.3F, 0.5F));
+			}
+			if (self == null || unwrapTick >= unwrapTicks) {
+				unwrapTicks = 0;
+				if (!grabbing && viewBefore != null) {
+					minecraft.options.setCameraType(viewBefore);
+					viewBefore = null;
+				}
+			} else if (minecraft.options.getCameraType() != CameraType.THIRD_PERSON_BACK) {
+				minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+			}
+		}
+		boolean filming = grabbing || unwrapTicks > 0;
+		bars += ((filming ? 1.0F : 0.0F) - bars) * BAR_EASE;
+		if (!filming && bars < 0.01F) {
 			bars = 0.0F;
 		}
 	}
@@ -165,6 +193,18 @@ public final class PrivateWordsClient {
 	/** Where the camera is and which way it looks this frame ({x, y, z, yaw, pitch}) while your arm is held, or null. */
 	public static double @Nullable [] view(Minecraft minecraft, float partialTicks) {
 		LocalPlayer self = minecraft.player;
+		if (unwrapTicks > 0 && self != null && minecraft.getCameraEntity() == self) {
+			// in front of you, a little to the side and low, onto your hands, drifting in
+			float t = smooth((unwrapTick + partialTicks) / unwrapTicks);
+			Vec3 feet = self.getPosition(partialTicks);
+			Vec3 ahead = Vec3.directionFromRotation(0.0F, self.getViewYRot(partialTicks));
+			Vec3 side = new Vec3(-ahead.z, 0.0, ahead.x);
+			Vec3 hands = feet.add(ahead.scale(0.35)).add(0.0, 1.05, 0.0);
+			Vec3 want = hands.add(ahead.scale(1.5 - 0.4 * t)).add(side.scale(0.6)).add(0.0, 0.35, 0.0);
+			Vec3 pos = clipped(self, hands, want);
+			Vec3 dir = hands.subtract(pos).normalize();
+			return new double[] {pos.x, pos.y, pos.z, Math.toDegrees(Math.atan2(-dir.x, dir.z)), Math.toDegrees(-Math.asin(Mth.clamp(dir.y, -1.0, 1.0)))};
+		}
 		if (!grabbing || self == null || minecraft.level == null || minecraft.getCameraEntity() != self) {
 			return null;
 		}
@@ -225,7 +265,7 @@ public final class PrivateWordsClient {
 		}
 		float shown = Mth.lerp(delta.getGameTimeDeltaPartialTick(false), barsO, bars);
 		if (shown > 0.0F) {
-			if (grabbing) {
+			if (grabbing || unwrapTicks > 0) {
 				HudZones.hideFor(100);
 			}
 			int bar = Math.round(height * BAR_SHARE * shown);

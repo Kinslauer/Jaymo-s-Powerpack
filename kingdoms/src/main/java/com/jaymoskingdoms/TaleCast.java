@@ -1236,14 +1236,17 @@ final class TaleCast {
 				McaCompat.stopFollowing(villager);
 			}
 			hold(mob, player);
-			mob.setItemSlot(EquipmentSlot.MAINHAND, gifts.getFirst().copyWithCount(1));
+			// (held out wrapped, a cloth bundle)
+			mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BUNDLE));
 			Menus.ask(player, mob, say, List.of(
 				Menus.Choice.of(Component.translatable("tale.jaymoskingdoms.gift.take"), p -> {
 					if (VISITS.contains(v) && v.state == ASKING && mob.isAlive()) {
 						mob.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
 						mob.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 						gifts.forEach(g -> give(p, g));
-						level.playSound(null, p.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.6F, 0.9F);
+						// (unwrapped in a short shot on your hands)
+						PrivateWords.unwrap(p, mob);
+						level.playSound(null, p.blockPosition(), SoundEvents.BUNDLE_REMOVE_ONE, SoundSource.PLAYERS, 0.8F, 0.9F);
 						Speech.tell(level, mob, p, Component.translatable("tale.jaymoskingdoms.gift.taken." + level.getRandom().nextInt(3)), Speech.GOLD);
 						depart(level, v, level.getServer().getTickCount());
 					}

@@ -101,12 +101,19 @@ public final class PrivateWords {
 	/** The chance someone near who knows you warns you off a lure, and how near they must be (blocks). */
 	static final float WARN_CHANCE = 0.5F;
 	static final double WARN_RANGE = 14.0;
+	/** Companions this near when you get there are "not with them here": they wait this long for them to go (ticks), then speak anyway. */
+	static final double COMPANION_RANGE = 10.0;
+	static final int COMPANION_WAIT = 20 * 40;
+	/** A spot near a guard is worth this many people about it; one past the last house (a lure's) is worth this many fewer. */
+	static final int GUARD_WEIGHT = 5, OUTSIDE_BONUS = 6;
+	/** How long the gift's unwrapping shot lasts (ticks). */
+	public static final int UNWRAP_TICKS = 34;
 	/** Held by the arm: your walking and jumping taken (as a talk's hold). */
 	static final Identifier GRAB = JaymosKingdoms.id("private_word_grab");
 
 	/** Server → the one player: {@code entityId} catches their eye ({@link #EYE}), or grabs their arm ({@link #GRAB_ARM}) over {@code ticks}. */
 	public record Look(int entityId, int kind, int ticks) implements CustomPacketPayload {
-		public static final int EYE = 0, GRAB_ARM = 1;
+		public static final int EYE = 0, GRAB_ARM = 1, UNWRAP = 2;
 		public static final Type<Look> TYPE = new Type<>(JaymosKingdoms.id("private_word_look"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Look> CODEC = CustomPacketPayload.codec(
 			(p, buf) -> {
@@ -128,7 +135,9 @@ public final class PrivateWords {
 		/** A tale of the player's has woken, and it's this one's to speak. */
 		WAKE,
 		/** A stranger drawing the player into an ambush. */
-		LURE
+		LURE,
+		/** One who saw what the player did in a tale ({@link Witnesses}). */
+		WITNESS
 	}
 
 	enum Stage {
@@ -141,9 +150,10 @@ public final class PrivateWords {
 		final Why why;
 		Stage stage = Stage.SEEK;
 		long since, until;
-		boolean eyed, warned, home;
+		boolean eyed, warned, home, waited;
 		long lostSince = -1L, nextNudge;
 		@Nullable BlockPos spot;
+		Witnesses.@Nullable Seen seen;
 
 		Word(UUID player, Mob mob, Why why, long now) {
 			this.player = player;
@@ -254,15 +264,20 @@ public final class PrivateWords {
 		}
 		Mob best = null;
 		Why why = null;
+		Witnesses.Seen bestSeen = null;
 		double bestD = Double.MAX_VALUE;
+		boolean witnesses = Witnesses.any(level, player);
 		for (Villager v : level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(SEEK_RANGE))) {
 			if (v.isBaby() || !Approaches.free(v) || TaleCast.away(v) || AGAIN.getOrDefault(key(v, player), Long.MIN_VALUE) > now
 				|| !Languages.understands(player, v)) {
 				continue;
 			}
 			Why has = null;
+			Witnesses.Seen seen = witnesses ? Witnesses.due(level, player, v) : null;
 			if (Tales.wantsWord(v, player)) {
 				has = Why.WAKE;
+			} else if (seen != null) {
+				has = Why.WITNESS;
 			} else {
 				Quest offer = Quests.taleOffered(v);
 				Faction f = offer == null ? null : Quests.settlement(level, v);
@@ -274,11 +289,14 @@ public final class PrivateWords {
 			if (has != null && d < bestD) {
 				best = v;
 				why = has;
+				bestSeen = has == Why.WITNESS ? seen : null;
 				bestD = d;
 			}
 		}
 		if (best != null) {
-			ACTIVE.put(player.getUUID(), new Word(player.getUUID(), best, why, now));
+			Word w = new Word(player.getUUID(), best, why, now);
+			w.seen = bestSeen;
+			ACTIVE.put(player.getUUID(), w);
 		}
 	}
 
@@ -351,7 +369,18 @@ public final class PrivateWords {
 			}
 			case THERE -> {
 				Approaches.hold(mob, player);
+				if (now >= w.until && w.why != Why.LURE && !Bonds.companions(player, COMPANION_RANGE).isEmpty() && now - w.since < COMPANION_WAIT) {
+					// (someone tagged along: "not with them here"; it waits for them to go, a while)
+					if (!w.waited) {
+						w.waited = true;
+						Speech.tell(level, mob, player, Component.translatable("privateword.jaymoskingdoms.alone." + level.getRandom().nextInt(3)), Speech.WHITE);
+					}
+					return true;
+				}
 				if (now >= w.until) {
+					if (w.waited && !Bonds.companions(player, COMPANION_RANGE).isEmpty()) {
+						Speech.tell(level, mob, player, Component.translatable("privateword.jaymoskingdoms.alone.anyway"), Speech.WHITE);
+					}
 					speak(level, w, mob, player, now);
 					return false;
 				}
@@ -419,7 +448,7 @@ public final class PrivateWords {
 	private static void follow(ServerLevel level, Word w, Mob mob, ServerPlayer player, long now) {
 		BlockPos home = w.why == Why.LURE ? null : quietHome(level, mob);
 		w.home = home != null;
-		w.spot = home != null ? home : quietSpot(level, mob, player, level.getRandom());
+		w.spot = home != null ? home : quietSpot(level, mob, player, w.why == Why.LURE, level.getRandom());
 		if (w.spot == null) {
 			// (nowhere better about: here will do)
 			w.spot = mob.blockPosition();
@@ -523,6 +552,10 @@ public final class PrivateWords {
 			flee(level, mob, player, now);
 			return;
 		}
+		if (w.why == Why.WITNESS && w.seen != null) {
+			Witnesses.speak(level, player, mob, w.seen);
+			return;
+		}
 		// (a tale's giver tells it; one whose tale woke has the next of it: as if the player had asked them)
 		Quests.open(player, mob);
 	}
@@ -568,7 +601,7 @@ public final class PrivateWords {
 	}
 
 	/** The quietest open ground a short walk from {@code mob}: the fewest people about it. Null if there's none. */
-	private static @Nullable BlockPos quietSpot(ServerLevel level, Mob mob, ServerPlayer player, RandomSource random) {
+	private static @Nullable BlockPos quietSpot(ServerLevel level, Mob mob, ServerPlayer player, boolean outside, RandomSource random) {
 		BlockPos best = null;
 		int fewest = Integer.MAX_VALUE;
 		for (int i = 0; i < 16; i++) {
@@ -577,8 +610,13 @@ public final class PrivateWords {
 				continue;
 			}
 			AABB around = new AABB(at).inflate(10.0);
+			// (out of the guards' sight above all; a lure would have you past the last house)
 			int people = level.getEntitiesOfClass(Villager.class, around, v -> v != mob).size()
-				+ 3 * level.getEntitiesOfClass(ServerPlayer.class, around, p -> p != player).size();
+				+ 3 * level.getEntitiesOfClass(ServerPlayer.class, around, p -> p != player).size()
+				+ GUARD_WEIGHT * level.getEntitiesOfClass(Mob.class, around.inflate(6.0), Downed::isGuard).size();
+			if (outside && Factions.around(level.getServer(), level, at, Villages.VILLAGE_RADIUS / 2) == null) {
+				people -= OUTSIDE_BONUS;
+			}
 			if (people < fewest) {
 				fewest = people;
 				best = at;
@@ -654,6 +692,11 @@ public final class PrivateWords {
 				a.removeModifier(GRAB);
 			}
 		}
+	}
+
+	/** {@code player} unwraps a gift handed to them: a short close shot on their hands ({@link TaleCast}). */
+	static void unwrap(ServerPlayer player, Mob giver) {
+		send(player, new Look(giver.getId(), Look.UNWRAP, UNWRAP_TICKS));
 	}
 
 	private static void send(ServerPlayer player, Look look) {

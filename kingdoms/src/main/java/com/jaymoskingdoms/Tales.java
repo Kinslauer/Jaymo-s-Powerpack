@@ -2012,6 +2012,9 @@ public final class Tales {
 			}
 		}
 		affront(player, run, Tale.strings(reply.get("against")));
+		// (a choice made where someone could see it: they may come about it)
+		Tale told = Tale.get(run.tale);
+		Witnesses.affronted(player, Tale.strings(reply.get("against")), told == null ? "" : told.title());
 		go(player, run, reply.has("then") ? reply.get("then") : step.get("then"), who);
 	}
 
@@ -2098,6 +2101,8 @@ public final class Tales {
 				Speech.tell(level, foe, player, thanks, Speech.WHITE);
 			}
 			Recollections.remember(foe, player, Recollections.Kind.SPARED, Component.empty());
+			// (and whoever saw it may come and say so, in a few days: Witnesses)
+			Witnesses.saw(player, foe, "spared", name, foe);
 			each(player, run, r -> r.vars.put("~spared", name));
 			// (who they come back as: the step says, or else it's in their nature)
 			backFor(player, run, step.has("spared_returns") ? step.get("spared_returns") : sparedBack(foe), role);
@@ -2108,6 +2113,7 @@ public final class Tales {
 				Recollections.remember(seen, player, Recollections.Kind.CUT_DOWN, Component.literal(name));
 			}
 			each(player, run, r -> r.vars.put("~cut_down", name));
+			Witnesses.saw(player, foe, "cut_down", name, foe);
 			affront(player, run, List.of(Convictions.Belief.MERCY.key));
 		}
 		if (slain) {
