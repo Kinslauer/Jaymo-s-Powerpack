@@ -73,7 +73,7 @@ public final class NadirErase {
 		way = way.lengthSqr() < 1.0E-6 ? player.getViewVector(1.0F) : way.normalize();
 		shadow(level, target, way);
 		float size = Math.max(target.getBbWidth(), target.getBbHeight());
-		MagicFx.blast(level, c, size * 1.8F, FLASH, 8);
+		MagicFx.spectacle("A13", level, c, "nextsoft01/magicdark", size * 0.65F, FLASH, 22, MagicFx.BLAST, Vec3.ZERO, size * 1.8F); // A13
 		MagicFx.blast(level, c, size * 0.9F, 0x7A4FD0, 14);
 		level.playSound(null, c.x, c.y, c.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 1.4F, 0.4F);
 		level.playSound(null, c.x, c.y, c.z, SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 1.6F, 0.5F);

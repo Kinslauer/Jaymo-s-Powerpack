@@ -1,5 +1,6 @@
 package com.jaymospowers.power.blindness;
 
+import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.power.resonance.ResonancePower;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.Powers;
@@ -46,6 +47,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.equipment.EquipmentAsset;
 import net.minecraft.world.item.equipment.EquipmentAssets;
 import net.minecraft.world.item.equipment.Equippable;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Andy (2026-11-11): "The especially devout opt to don a blindfold or carve out their eyes granting a new type of sight
@@ -186,6 +188,7 @@ public final class BlindnessDevotion {
 		player.hurtServer(level, player.damageSources().generic(), Math.min(CARVE_DAMAGE, player.getHealth() - 1.0F));
 		player.getItemInHand(hand).hurtAndBreak(1, player, hand);
 		Blind.takeEye(player, Blind.BOTH);
+		MagicFx.spectacle("A15", level, player.position(), "pierre02/benediction", 0.085F, 0xDBC189, 36, MagicFx.SIGIL, Vec3.ZERO, 1.4F); // A15
 		return true;
 	}
 }

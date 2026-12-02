@@ -395,7 +395,7 @@ public final class RigActives {
 	private static void liftOff(ServerLevel level, ServerPlayer player, float ring, float shake) {
 		Vec3 feet = player.position();
 		MagicFx.ring(level, feet.add(0.0, 0.1, 0.0), ring, FLAME_COLOR);
-		MagicFx.blast(level, feet.add(0.0, 0.2, 0.0), 1.1F, FLAME_HOT);
+		MagicFx.spectacle("C4", level, feet, "pierre01/missileboost", 0.075F, FLAME_HOT, 16, MagicFx.BLAST, Vec3.ZERO, 1.1F); // C4
 		level.playSound(null, feet.x, feet.y, feet.z, SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.PLAYERS, 1.0F, 0.6F);
 		com.jaymospowers.core.Shakes.send(player, shake, feet);
 	}
@@ -673,6 +673,7 @@ public final class RigActives {
 	Vec3 look = player.getLookAngle();
 	Vec3 right = right(look);
 	Vec3 shoulder = player.getEyePosition().add(0.0, 0.25, 0.0);
+	MagicFx.spectacle("C4", level, shoulder, "pierre01/missileboost", 0.055F, FLAME_HOT, 14, MagicFx.BLAST, Vec3.ZERO, 0.7F); // C4
 	// with no lock, each missile takes a tagged target of its own
 	LivingEntity lock = locked(player);
 	List<LivingEntity> tagged = lock == null ? RigStrikes.tagged(player) : List.of();

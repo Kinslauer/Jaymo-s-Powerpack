@@ -113,7 +113,7 @@ public final class EmberCrash {
 		player.setDeltaMovement(0.0, UP_SPEED, 0.0);
 		player.syncVelocity = true;
 		MagicFx.ring(level, player.position().add(0.0, 0.1, 0.0), 3.0F, COLOR);
-		MagicFx.blast(level, player.position().add(0.0, 0.3, 0.0), 1.5F, WHITE);
+		MagicFx.spectacle("A10", level, player.position().add(0.0, 0.3, 0.0), "pierre01/flame", 0.09F, WHITE, 22, MagicFx.BLAST, Vec3.ZERO, 1.5F); // A10
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 1.0F, 0.6F);
 		return true;
 	}
@@ -166,7 +166,7 @@ public final class EmberCrash {
 		player.resetFallDistance();
 		Vec3 at = player.position();
 		MagicFx.ring(level, at.add(0.0, 0.1, 0.0), (float)RADIUS, COLOR);
-		MagicFx.blast(level, at.add(0.0, 0.5, 0.0), 2.2F, WHITE);
+		MagicFx.spectacle("A10", level, at.add(0.0, 0.5, 0.0), "magicalxspiral/impact", 1.4F, WHITE, 18, MagicFx.BLAST, Vec3.ZERO, 2.2F); // A10
 		MagicFx.pool(level, at.add(0.0, 0.05, 0.0), (float)RADIUS * 0.8F, COLOR, 30);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.9F, 1.1F);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 1.0F, 0.5F);

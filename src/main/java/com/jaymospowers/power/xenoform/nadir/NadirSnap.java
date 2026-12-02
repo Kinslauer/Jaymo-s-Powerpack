@@ -157,6 +157,7 @@ public final class NadirSnap {
 		body.setInvulnerableTime(0);
 		body.hurtServer(level, owner != null ? owner.damageSources().playerAttack(owner) : level.damageSources().magic(), DAMAGE);
 		Vec3 c = body.getBoundingBox().getCenter();
+		MagicFx.spectacle("A13", level, c, "nextsoft01/magicdark", 0.55F, DUST, 20, MagicFx.BLAST, Vec3.ZERO, 0.8F); // A13
 		level.sendParticles(MagicFx.miasma(DUST, 2.2F), c.x, c.y, c.z, 0, g.wind.x, g.wind.y, g.wind.z, 1.0);
 		level.playSound(null, c.x, c.y, c.z, SoundEvents.SAND_BREAK, SoundSource.HOSTILE, 1.0F, 0.4F);
 		if (leavesNothing && body.isDeadOrDying()) {

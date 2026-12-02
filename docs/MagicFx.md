@@ -44,6 +44,8 @@ looked up at run time, old dust if Powers is missing). Textures: `tools/gen_magi
 
 Spectacles use the author's colors. The RGB argument colors the fallback because the vendored JNI bindings do not expose emitter tint. OpenGL clients can draw the HD effect. Vulkan clients and clients missing a native or asset draw the fallback. Credits and the ultimate mapping are in [Pack credits for ultimate effects](../src/main/resources/licenses/effekseer/CREDITS.md).
 
+Batch 2 calls carry the pick-list row ID. Add IDs to `DISABLED_SPECTACLES` in `MagicFx` to use their typed fallbacks at every call site. Kingdoms uses its existing shapes and particles when Powers is absent. Continuous beams and moving projectiles keep their gameplay visuals. HD samples play on release or at an impact. Chrono Punch plays one effect per connecting punch, with up to four HD hits at once per client.
+
 ## Rules for new effects
 
 1. Pick a type from the table. Never `DustParticleOptions` or a recoloured `ParticleTypes.FLASH` for magic or ki.

@@ -4,6 +4,7 @@ import com.jaymospowers.JaymosPowers;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Set;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
@@ -176,6 +177,18 @@ public final class MagicFx {
 		@Override
 		public Type<Spectacle> type() {
 			return TYPE;
+		}
+	}
+
+	// Add a batch 2 row ID here to use its MagicFx fallback everywhere it plays.
+	private static final Set<String> DISABLED_SPECTACLES = Set.of();
+
+	public static void spectacle(String row, ServerLevel level, Vec3 at, String id, float scale, int color, int ticks,
+		int fallbackKind, Vec3 reach, float fallbackSize) {
+		if (DISABLED_SPECTACLES.contains(row)) {
+			shape(level, fallbackKind, at, reach, fallbackSize, color, ticks);
+		} else {
+			spectacle(level, at, id, scale, color, ticks, fallbackKind, reach, fallbackSize);
 		}
 	}
 

@@ -3,6 +3,7 @@ package com.jaymospowers.power.smoke;
 import com.jaymospowers.core.AbilityPower;
 import com.jaymospowers.core.Fate;
 import com.jaymospowers.core.Loaded;
+import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.power.wind.WindWeather;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
@@ -169,6 +170,7 @@ final class SmokeCloudshaper {
 		}
 		if (ticks >= ASCEND_TICKS) {
 			STORM_TICKS.remove(id);
+			MagicFx.spectacle("A7", level, player.position(), "pierre02/cosmicmist", 0.13F, 0xB6C2D2, 36, MagicFx.BLAST, Vec3.ZERO, 3.0F); // A7
 			level.sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY() + 1.0, player.getZ(), 120, 2.0, 1.5, 2.0, 0.15);
 			Fate.ascend(player);
 		}

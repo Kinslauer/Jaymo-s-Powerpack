@@ -41,6 +41,8 @@ import org.slf4j.Logger;
 public final class SpectacleClient {
 	private static final Logger LOGGER = LogUtils.getLogger();
 	private static final int MAX_EFFECTS = 32;
+	private static final int MAX_FLURRY_HITS = 4;
+	private static final String FLURRY_HIT = "tktk01/blow1";
 	private static final int MAX_SPRITES = 8192;
 	private static final EffekseerTextureType[] TEXTURE_TYPES = {
 		EffekseerTextureType.Color, EffekseerTextureType.Normal, EffekseerTextureType.Distortion
@@ -63,7 +65,7 @@ public final class SpectacleClient {
 	private static long lastFrame;
 	private static Vec3 origin;
 
-	private record Playing(MagicFx.Shape fallback, int end) {}
+	private record Playing(String id, MagicFx.Shape fallback, int end) {}
 
 	private SpectacleClient() {}
 
@@ -197,6 +199,11 @@ public final class SpectacleClient {
 			fallback.accept(effect.fallback());
 			return;
 		}
+		if (FLURRY_HIT.equals(effect.id()) && PLAYING.values().stream()
+			.filter(playing -> FLURRY_HIT.equals(playing.id())).count() >= MAX_FLURRY_HITS) {
+			fallback.accept(effect.fallback());
+			return;
+		}
 		if (!EFFECTS.containsKey(effect.id())) {
 			try {
 				EFFECTS.put(effect.id(), load(effect.id()));
@@ -214,7 +221,23 @@ public final class SpectacleClient {
 		MagicFx.Shape shape = effect.fallback();
 		manager.SetEffectPosition(handle, (float)(shape.x() - origin.x), (float)(shape.y() - origin.y), (float)(shape.z() - origin.z));
 		manager.SetEffectScale(handle, effect.scale(), effect.scale(), effect.scale());
-		PLAYING.put(handle, new Playing(shape, tick + shape.ticks()));
+		if (shape.kind() == MagicFx.BEAM) {
+			aimBeam(handle, effect.id(), shape);
+		}
+		PLAYING.put(handle, new Playing(effect.id(), shape, tick + shape.ticks()));
+	}
+
+	/** The line in the fallback is also the direction of the beam sample at release. */
+	private static void aimBeam(int handle, String id, MagicFx.Shape shape) {
+		double horizontal = Math.hypot(shape.dx(), shape.dz());
+		float pitch = (float)Math.atan2(shape.dy(), horizontal);
+		float yaw = (float)Math.atan2(shape.dx(), shape.dz());
+		// These samples are authored along +X. The official Laser01 and Laser02 run along +Z.
+		if (id.equals("effekseer01/laser03") || id.equals("andrewfm01/blue_laser")) {
+			manager.SetEffectRotation(handle, 0.0F, yaw - (float)(Math.PI / 2.0), pitch);
+		} else {
+			manager.SetEffectRotation(handle, -pitch, yaw, 0.0F);
+		}
 	}
 
 	private static EffekseerEffectCore load(String id) throws IOException {

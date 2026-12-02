@@ -213,6 +213,7 @@ public final class BossTurns {
 		Vec3 chest = mob.position().add(0.0, mob.getBbHeight() * 0.6, 0.0);
 		level.sendParticles(ParticleTypes.CRIT, chest.x, chest.y, chest.z, 30, 0.5, 0.5, 0.5, 0.3);
 		level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 1.0F, 0.5F);
+		Fx.spectacle("D6", level, mob.position(), "andrewfm01/boss_death", 0.45F, 0xC7AAD8, 44, Fx.SIGIL, Vec3.ZERO, 2.5F); // D6
 		PowersCompat.impactFrame(level, chest);
 		for (ServerPlayer player : witnesses(level, mob)) {
 			BossIntros.play(player, mob, BossIntros.Play.DEATH, DEATH_FILM, -1);

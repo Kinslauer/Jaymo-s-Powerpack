@@ -4,6 +4,7 @@ import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.Fate;
 import com.jaymospowers.core.Mastery;
 import com.jaymospowers.core.Powers;
+import com.jaymospowers.core.fx.MagicFx;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.List;
@@ -328,6 +329,7 @@ public final class WebAscension {
 		// and you rebound off it
 		ServerPlayNetworking.send(player, new WebNet.Nudge(flat.scale(-0.35).add(0.0, 0.35, 0.0)));
 		Vec3 at = target.getBoundingBox().getCenter();
+		MagicFx.spectacle("A8", level, at, "magicalxspiral/attack_impact", 0.9F, 0xDADFEA, 12, MagicFx.BLAST, Vec3.ZERO, 1.2F); // A8
 		level.sendParticles(ParticleTypes.SWEEP_ATTACK, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
 		level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 20, 0.3, 0.3, 0.3, 0.4);
 		level.sendParticles(ParticleTypes.ITEM_COBWEB, at.x, at.y, at.z, 10, 0.3, 0.3, 0.3, 0.1);

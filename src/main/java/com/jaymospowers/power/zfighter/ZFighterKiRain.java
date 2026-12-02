@@ -119,6 +119,7 @@ final class ZFighterKiRain {
 		RAINS.add(new Rain(level, player.getUUID(), lockedId, centre, damage, color, level.getGameTime() + DELAY_TICKS));
 		// the spray: motes shot upward from the hand, fanning a little
 		Vec3 hand = player.getEyePosition().add(player.getViewVector(1.0F).scale(0.8)).add(0.0, -0.3, 0.0);
+		MagicFx.spectacle("B2", level, hand, "effekseer01/homing_laser01", 0.2F, color, 16, MagicFx.BLAST, Vec3.ZERO, 0.6F); // B2
 		ParticleOptions dust = MagicFx.wisp(color, 1.4F);
 		RandomSource random = level.getRandom();
 		for (int i = 0; i < 30; i++) {

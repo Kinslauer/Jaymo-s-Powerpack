@@ -3,6 +3,7 @@ package com.jaymospowers.power.web;
 import com.jaymospowers.core.Fate;
 import com.jaymospowers.core.LockOn;
 import com.jaymospowers.core.UltimateFilm;
+import com.jaymospowers.core.fx.MagicFx;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -168,6 +169,7 @@ public final class WebHunt {
 			WebHaul.push(foe, away.scale(0.3).add(0.0, JOLT, 0.0));
 		}
 		ServerPlayNetworking.send(player, new WebNet.Nudge(player.position().subtract(at).normalize().scale(0.5).add(0.0, 0.4, 0.0)));
+		MagicFx.spectacle("A8", level, at, "magicalxspiral/attack_impact", 0.75F, 0xDADFEA, 12, MagicFx.BLAST, Vec3.ZERO, 0.9F); // A8
 		level.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
 		level.sendParticles(ParticleTypes.ITEM_COBWEB, at.x, at.y, at.z, 12, 0.3, 0.3, 0.3, 0.15);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 1.2F, 0.9F + 0.1F * live.pass);

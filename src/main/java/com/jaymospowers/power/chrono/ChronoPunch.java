@@ -135,7 +135,6 @@ final class ChronoPunch {
 				}
 				continue;
 			}
-			any = true;
 			ChronoBlitz.struck(player, target, true);
 			if (last) {
 				Vec3 away = to.horizontal().lengthSqr() < 1.0E-4 ? look.horizontal() : to.horizontal().normalize();
@@ -152,6 +151,8 @@ final class ChronoPunch {
 			}
 			target.syncVelocity = true;
 			Vec3 at = target.getBoundingBox().getCenter();
+			if (!any) MagicFx.spectacle("A3", level, at, "tktk01/blow1", 0.11F, 0xFFE08A, 8, MagicFx.BLAST, Vec3.ZERO, 0.35F); // A3
+			any = true;
 			ChronoFx.crackSound(level, player, at.x, at.y, at.z);
 			ChronoFx.particles(level, player, ParticleTypes.CRIT, at.x, at.y, at.z, 4, 0.25, 0.3, 0.25, 0.25);
 			ChronoFx.particles(level, player, MagicFx.spark(0xFFE08A, 1.0F), at.x, at.y, at.z, SPARK_COUNT, 0.2, 0.2, 0.2, 0.2);

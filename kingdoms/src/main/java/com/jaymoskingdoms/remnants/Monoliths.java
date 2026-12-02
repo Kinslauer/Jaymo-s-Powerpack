@@ -1,5 +1,6 @@
 package com.jaymoskingdoms.remnants;
 
+import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.Encounters;
 import com.jaymoskingdoms.Factions;
 import com.jaymoskingdoms.JaymosKingdoms;
@@ -51,6 +52,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -429,6 +431,7 @@ public final class Monoliths {
 			return;
 		}
 		overworld.setAttached(FIRST_FALLEN, true);
+		Fx.spectacle("E1", level, giant.position(), "pierre01/holysandstorm", 0.2F, 0xFADB9A, 50, Fx.SIGIL, Vec3.ZERO, 5.0F); // E1
 		MinecraftServer server = level.getServer();
 		WorldTiers.Tier raised = WorldTiers.Tier.byOrdinal(Math.max(FIRST_GIANT_TIER, WorldTiers.floor(server)));
 		com.jaymoskingdoms.Post.news(server, Component.translatable("message.jaymoskingdoms.giant.first_fallen",

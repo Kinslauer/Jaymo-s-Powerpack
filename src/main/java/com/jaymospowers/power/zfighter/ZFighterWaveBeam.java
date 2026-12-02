@@ -1,10 +1,10 @@
 package com.jaymospowers.power.zfighter;
 
-import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.BeamClash;
 import com.jaymospowers.core.Powers;
 import com.jaymospowers.core.Soundscape;
+import com.jaymospowers.core.fx.MagicFx;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -260,6 +260,17 @@ public final class ZFighterWaveBeam {
 			send(old, old.head(), true);
 			sendTargets(player, new int[0]);
 		}
+		String launchFx = switch (spec.style()) {
+			case ZFighterKi.NEEDLE -> "effekseer01/laser01";
+			case ZFighterKi.SPIRAL -> "effekseer01/laser03";
+			default -> spec.ape() ? "effekseer01/laser02" : "andrewfm01/blue_laser";
+		};
+		float launchScale = switch (launchFx) {
+			case "effekseer01/laser01" -> 0.025F;
+			case "effekseer01/laser02" -> 0.016F;
+			default -> 0.07F;
+		};
+		MagicFx.spectacle("B1", player.level(), start, launchFx, launchScale, spec.color(), 12, MagicFx.BEAM, dir.normalize().scale(2.0), (float)spec.radius()); // B1
 		Wave wave = new Wave(player.level(), player.getUUID(), player.getId(), start, dir.normalize(), spec);
 		wave.holding = V_HELD.contains(player.getUUID());
 		WAVES.put(player.getUUID(), wave);
