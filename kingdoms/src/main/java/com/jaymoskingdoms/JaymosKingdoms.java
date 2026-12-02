@@ -1260,6 +1260,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		// the Monk's Way of Force (RPG classes patch 4): fighting knuckles and the light fighter's garb (the road itself is TreePerks')
 		Knuckles.register();
 		FightersGarb.register();
+		// the grave knight (RPG classes patch 6): the grave altar, the carving stone, carved blades and grave plate (the road is TreePerks')
+		GraveArms.register();
 		StorageEnchanting.register();
 		ScentTrails.register();
 		HiddenChange.register();

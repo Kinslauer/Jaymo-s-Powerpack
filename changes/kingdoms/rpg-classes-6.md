@@ -1,0 +1,24 @@
+# RPG classes 6: the grave knight
+- **The grave knight's road** (`GraveKnight`, `trees/GraveKnightTree`): one branch of thirteen nodes laid in two trees, as Andy's ruling 4 ticked both homes. The Paladin's copy sits below its spell upgrades (rows 20 to 24), the Warlock's below the Arcanum (rows 7 to 11). Each copy pays from its own class's points, and the two roads fork against each other, so a Paladin/Warlock takes the road once.
+- **A fallen Paladin** (K0): a Paladin whose oath is broken and never mended kneels at a **grave altar** (a new block; there was no Necropolis altar to reuse), at Paladin level 10. The road is given free there and kept through a respec; it can't be bought with points. From then on:
+  - the smite is readied with sneak and the class key as before, but lands as death harm (the game's withering, from the knight) a tick after the blow, with a short blight;
+  - a Paladin with the aura spreads dread instead: monsters and anything after the knight within the aura's reach save worse by what the aura gave friends;
+  - Lay on Hands is gone, the oath can't be mended (prayer or a priest);
+  - the knight counts as a known practitioner of the forbidden arts (clerics and court wizards won't mend them, the Truth's devout cast them out), a god's shrine is cold to them as to a Warlock, takes no offering and swears them to no one, and a priest offers no atonement and no holy symbol.
+- **A Warlock** (K0b): one pacted to the Reaper who has taken the Pact of the Blade learns the road in their own tree (the tree says why not otherwise).
+- **The paths** (K1): blood, frost or plague, a crossroads of three below the road.
+- **Skills on the Spell Engine skill bar** (`GraveSkills`, own spell source; shown only with a sword or an axe in hand, never blocked by the engine's words or free-hand checks):
+  - **Sanguine Blow** (blood, 12): x1.5 blow; heals 10% of full health, or gives it as absorption for 20 s when whole. 8 s wait.
+  - **Bloodtide** (blood, 15): every foe within 8 blocks bleeds (Powers' cut), the bloodless spared; after it, your blows on the bleeding heal 10% of the harm. 20 s wait.
+  - **Bone Rend** (blood, 18): x1.2 rending blow, 3 bone guards (4 at most, 30 s), each -10% harm taken, one lost on each hit that gets through the hurt time. Pale motes circle the knight while they last. 12 s wait.
+  - **Grave Call** (12): every foe within 10 blocks must come at you for 6 s, their blows on you at 80%. 15 s wait.
+  - **Grave Grasp** (11): a dark beam to the foe you look at (16 blocks) drags it to you and slows it (great foes only slowed). Nothing thrown. 12 s wait.
+  - **Sick Steel** (plague, 12): each blow leaves a sickness for 10 s at random (weakness -30% blows by our own modifier, blight, or rot: 1 death harm every 2 s). **Plague Burst** pops every sickness you left within 8 blocks for 3 death harm each and spreads one of each foe's to the foes within 4 blocks of it. A forbidden art: corruption, and a crime where folk see. 15 s wait.
+  - **Rime** (frost, 12): **Rime Blow**, x1.3 blow that freezes the foe for 2 s; blows on a frozen foe throw ice shards (magic, 3 harm) at up to 3 foes within 5 blocks; **Winter's Breath**, a 6-block cone of cold (4 harm, chill, slow). 10 s and 12 s waits.
+  - **Grave Cold** (frost, 16): held (Concentration): every second each foe within 6 blocks takes 1.5 cold harm, 8% chance to freeze; pressed again it ends; 60 s at most. 30 s wait.
+  - **Ghoul's Night** (plague, 20): the foe you felled last (30 s, 16 blocks) or a Kitchen body where you look rises as your ghoul until dawn. One at a time. Necromancy: corruption and a crime. 60 s wait.
+- **The carving stone** (K2, `GraveArms`): with a sword or an axe in hand and your path's Runes-mod stones in the other (healing stones for blood, frost stones for frost, soul stones for plague), 4 runes are fused into the blade: it keeps its name, wear and enchantments, gains a glint and a tooltip line, and becomes the path's focus (skills +25%). 2 runes turn a grave plate piece into its path's finish.
+- **Grave plate** (K11): helm, cuirass, greaves and sabatons, heavy armour about steel plate's, forged in steel only on the Smithing Anvil, then finished at the carving stone as Bloodsworn, Rimebound or Blighted plate. A full set in your path's finish: skills +15%.
+- Altar and carving stone at a crafting table; both grid recipes checked against every recipe in the pack's jars: no clashes. Everything is in the Paladin's and Warlock's class tags (JEI). Three new hints.
+- Plate, worn-layer, skill and block-top pictures are placeholders from `tools/gen_grave_knight_art.py`, until the models pass draws them.
+- Built; not played.

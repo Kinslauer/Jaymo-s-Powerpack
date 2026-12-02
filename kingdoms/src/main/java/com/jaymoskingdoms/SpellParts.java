@@ -190,7 +190,8 @@ public final class SpellParts {
 	 * the fists' own arts.
 	 */
 	public static boolean engineBlocked(LivingEntity caster, Identifier spell) {
-		if (BruteSkills.ours(spell) || ForceSkills.ours(spell)) {
+		// (rpg-classes-6: and the grave knight's)
+		if (BruteSkills.ours(spell) || ForceSkills.ours(spell) || GraveSkills.ours(spell)) {
 			return HeldFast.locked(caster) || Nets.netted(caster) || Captives.bound(caster) || Downed.isDowned(caster);
 		}
 		return !canSpeak(caster) || !handFree(caster, null);
