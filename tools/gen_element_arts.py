@@ -74,6 +74,8 @@ for _el, _word in (("fire", "ember"), ("ice", "frost"), ("lightning", "storm"), 
     STAFF_SPELLS[_word + "_bolt"] = (_el, 30, "jet")
 STAFF_SPELLS["dawn_circle"] = ("restoration", 20 * 45, "ring")
 STAFF_SPELLS["dawnlight"] = ("restoration", 20 * 6, "burst")
+# rpg-classes-8: those staves now hold two of their element's own arts (tools/gen_seven_arts.py), so none of these are made
+STAFF_SPELLS = {}
 
 ELEMENTS = ["water", "fire", "earth", "air", "lightning", "ice", "restoration", "death", "blood"]
 TIERS = ["wooden", "iron", "steel", "netherite"]

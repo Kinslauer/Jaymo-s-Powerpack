@@ -36,6 +36,15 @@
     "jaymoskingdoms:greyfell_master_chausses",
     "jaymoskingdoms:shin_wraps",
     "jaymoskingdoms:wanderers_trousers",
-    "jaymoskingdoms:sashed_trousers"
+    "jaymoskingdoms:sashed_trousers",
+    "jaymoskingdoms:water_weave_trousers",
+    "jaymoskingdoms:fire_weave_trousers",
+    "jaymoskingdoms:earth_weave_trousers",
+    "jaymoskingdoms:air_weave_trousers",
+    "jaymoskingdoms:lightning_weave_trousers",
+    "jaymoskingdoms:ice_weave_trousers",
+    "jaymoskingdoms:restoration_weave_trousers",
+    "jaymoskingdoms:death_weave_trousers",
+    "jaymoskingdoms:blood_weave_trousers"
   ]
 }

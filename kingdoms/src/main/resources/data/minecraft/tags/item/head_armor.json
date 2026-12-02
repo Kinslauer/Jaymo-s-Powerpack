@@ -59,6 +59,15 @@
     "jaymoskingdoms:greyfell_master_coif",
     "jaymoskingdoms:brow_wrap",
     "jaymoskingdoms:wanderers_cowl",
-    "jaymoskingdoms:sparring_headband"
+    "jaymoskingdoms:sparring_headband",
+    "jaymoskingdoms:water_weave_hood",
+    "jaymoskingdoms:fire_weave_hood",
+    "jaymoskingdoms:earth_weave_hood",
+    "jaymoskingdoms:air_weave_hood",
+    "jaymoskingdoms:lightning_weave_hood",
+    "jaymoskingdoms:ice_weave_hood",
+    "jaymoskingdoms:restoration_weave_hood",
+    "jaymoskingdoms:death_weave_hood",
+    "jaymoskingdoms:blood_weave_hood"
   ]
 }

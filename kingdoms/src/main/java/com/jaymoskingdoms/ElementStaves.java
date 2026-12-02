@@ -33,7 +33,8 @@ import org.jspecify.annotations.Nullable;
  * and Shatter Stone; air's the Twister and the Air Blades. The six other elements have no arts of their own yet, so their staff
  * holds the element's burst (Ember, Frost, Storm, Grave and Blood Burst: the element bursting out round you) and their wand its
  * bolt (the element's sigil, thrown); restoration's staff holds Dawn Circle (a ring of healing light, the sanctuary) and its wand
- * Dawnlight (a mending). A Sorcerer of its element casts it as their own ({@link ElementArts#castKey}); a Mage or another staff
+ * Dawnlight (a mending). (rpg-classes-8: those six now hold two of their element's own arts instead, {@link SevenArts#STAVES}.)
+ * A Sorcerer of its element casts it as their own ({@link ElementArts#castKey}); a Mage or another staff
  * caster casts it as a staff spell; no one else can.</li>
  * <li><b>A focus</b>: in a Sorcerer's hand, one of their own element makes their arts hit harder and come back sooner by its make
  * ({@link #focusPower}, {@link #focusWait}), and it takes their Imbue as a blade would ({@link #focus}), so a Sorcerer with no

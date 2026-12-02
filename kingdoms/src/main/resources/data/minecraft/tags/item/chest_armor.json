@@ -39,6 +39,15 @@
     "jaymoskingdoms:greyfell_master_hauberk",
     "jaymoskingdoms:chest_wraps",
     "jaymoskingdoms:wanderers_robe",
-    "jaymoskingdoms:sashed_jacket"
+    "jaymoskingdoms:sashed_jacket",
+    "jaymoskingdoms:water_weave_robe",
+    "jaymoskingdoms:fire_weave_robe",
+    "jaymoskingdoms:earth_weave_robe",
+    "jaymoskingdoms:air_weave_robe",
+    "jaymoskingdoms:lightning_weave_robe",
+    "jaymoskingdoms:ice_weave_robe",
+    "jaymoskingdoms:restoration_weave_robe",
+    "jaymoskingdoms:death_weave_robe",
+    "jaymoskingdoms:blood_weave_robe"
   ]
 }
