@@ -54,16 +54,16 @@ public class NightBleeder extends AbstractIllager {
 	/** Health, bite, speed. */
 	static final double HEALTH = 50.0, DAMAGE = 6.0, SPEED = 0.33;
 	/** What a bite heals it. */
-	static final float BITE_HEAL = 3.0F;
+	public static final float BITE_HEAL = 3.0F;
 	/** The plague a bite gives (ticks). */
-	static final int ATROPHY_TICKS = 20 * 30;
+	public static final int ATROPHY_TICKS = 20 * 30;
 	/** Its bats: how many, how often at most (ticks), how long it's unseen as they come (ticks). */
-	static final int BATS_MIN = 2, BATS_MAX = 3, BATS_EVERY = 20 * 12, VANISH_TICKS = 20;
+	public static final int BATS_MIN = 2, BATS_MAX = 3, BATS_EVERY = 20 * 12, VANISH_TICKS = 20;
 	/** Its leap: from how far (blocks), landing about this far short, how often at most (ticks). */
-	static final double DASH_FROM = 4.5, DASH_TO = 12.0, DASH_SHORT = 3.0;
-	static final int DASH_EVERY = 50;
+	public static final double DASH_FROM = 4.5, DASH_TO = 12.0, DASH_SHORT = 3.0;
+	public static final int DASH_EVERY = 50;
 	/** How much worse a wooden blade hurts it (times). */
-	static final float WOOD_FACTOR = 2.5F;
+	public static final float WOOD_FACTOR = 2.5F;
 	/** How many looks it has (and so its Blightwing). */
 	public static final int VARIANTS = 3;
 	/** A wounded one keeps fighting rather than running from the sun this long after a blow (ticks). */
@@ -199,7 +199,7 @@ public class NightBleeder extends AbstractIllager {
 	}
 
 	/** Whether the blow that brought it down was a critical hit (a falling strike, a fully drawn arrow): then it dies. */
-	static boolean critical(DamageSource source) {
+	public static boolean critical(DamageSource source) {
 		if (source.getDirectEntity() instanceof AbstractArrow arrow) {
 			return arrow.isCritArrow();
 		}

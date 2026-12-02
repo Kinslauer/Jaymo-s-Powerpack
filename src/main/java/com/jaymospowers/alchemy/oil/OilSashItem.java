@@ -155,13 +155,42 @@ public final class OilSashItem extends Item {
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, 0.6F, 1.3F);
 			return InteractionResult.SUCCESS;
 		}
-		OilKind kind = OilKind.byId(pocket.kind());
-		if (kind == null) {
+		if (OilKind.byId(pocket.kind()) == null) {
 			return InteractionResult.PASS;
+		}
+		// held and let go, the arm drawn back first (releaseUsing)
+		return com.jaymospowers.armory.HeldToss.start(player, hand);
+	}
+
+	@Override
+	public net.minecraft.world.item.ItemUseAnimation getUseAnimation(ItemStack stack) {
+		// the arm's wind-up is the rock's (HeldToss)
+		return net.minecraft.world.item.ItemUseAnimation.NONE;
+	}
+
+	@Override
+	public int getUseDuration(ItemStack stack, net.minecraft.world.entity.LivingEntity user) {
+		return com.jaymospowers.armory.HeldToss.USE_TICKS;
+	}
+
+	@Override
+	public void onUseTick(Level level, net.minecraft.world.entity.LivingEntity user, ItemStack stack, int ticksRemaining) {
+		super.onUseTick(level, user, stack, ticksRemaining);
+		com.jaymospowers.armory.HeldToss.tick(user, this.getUseDuration(stack, user) - ticksRemaining);
+	}
+
+	@Override
+	public boolean releaseUsing(ItemStack strap, Level level, net.minecraft.world.entity.LivingEntity user, int remainingTime) {
+		float charge = com.jaymospowers.armory.HeldToss.release(user, this.getUseDuration(strap, user) - remainingTime);
+		Pouch pouch = strap.getOrDefault(POUCH, Pouch.EMPTY);
+		Pocket pocket = pouch.showing();
+		OilKind kind = pocket == null ? null : OilKind.byId(pocket.kind());
+		if (charge < 0.0F || !(user instanceof Player player) || kind == null) {
+			return false;
 		}
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SPLASH_POTION_THROW, SoundSource.PLAYERS, 0.6F, 0.8F);
 		if (level instanceof ServerLevel server) {
-			Bombs.throwFrom(server, player, Oils.flask(kind, pocket.tier()));
+			Bombs.throwFrom(server, player, Oils.flask(kind, pocket.tier()), com.jaymospowers.armory.HeldToss.speed(player, charge));
 			if (!endless(strap, player)) {
 				List<Pocket> pockets = new ArrayList<>(pouch.pockets());
 				int at = Math.floorMod(pouch.active(), pockets.size());
@@ -173,7 +202,7 @@ public final class OilSashItem extends Item {
 				strap.set(POUCH, new Pouch(pockets.isEmpty() ? 0 : Math.floorMod(at, pockets.size()), List.copyOf(pockets)));
 			}
 		}
-		return InteractionResult.SUCCESS;
+		return true;
 	}
 
 	@Override

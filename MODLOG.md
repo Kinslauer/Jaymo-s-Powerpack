@@ -10740,3 +10740,114 @@ A move started right after a parry keeps half its wind-up (or starts half charge
 - The Verdant World's biomes name no creatures of their own, so the pigs, sheep, cows and chickens other mods add to every biome took most of its spawns, and big dinosaurs lost out in the forests (Andy, 2026-12-01: "didnt find any"; a count on the Deck found 2 gallimimus, 1 velociraptor and 4 dodos round him among pigs, sheep and cows).
 - `Dino`: pigs, sheep, cows and chickens no longer spawn in the Verdant biomes that keep dinosaurs (removed last, after every mod has added its own), and a freshly generated chunk there grows a herd one time in two instead of one in four. The brainstorm keeps none, as before.
 - Only new chunks get herds; natural spawning tops up everywhere. Built; not played.
+
+## 0.29.84 (2026-12-01): First person: raised arms no longer show as two flat brown blocks (#2546)
+
+- With First-person Model drawing your body, arms raised toward the view (the Z Fighter ki barrage's palms held out, a
+  two-handed push, a guard) filled the screen with two big flat blocks in the shoulder's plain colour. FirstPersonTrim cuts
+  the arms 4 px down and caps the cut so looking down shows a closed sleeve; with the arm raised, that cap turned to face
+  the camera. Now an arm is only capped while it hangs (within 60 degrees of straight down); a raised arm is cut open, so
+  you see your sleeve and skin along the arm's length.
+- `client/FirstPersonTrim` (hanging check, open arm cut cache). Built; not played.
+
+## 0.29.85 (2026-12-01): Halcyon twice the size with real fins; Slow Falling only inside the Cloud Sea (#2545)
+
+- **Halcyon is 100 blocks long** (was 50). `HalcyonBody.SCALE` (2) grows her shape, and with it her deck, the saddle,
+  where Malgrin roots, Malgrin's strike area, her deck collision search, the dock's set-back, her fight and free flying
+  heights, and the rider's look-ahead for ground. Her voxels stay one block each (`HalcyonModel` builds the body in
+  blocks and grows the fins, flukes, spikes and markings by the scale), about 13,000 quads.
+- **Fins fixed**: both pectoral fins were turned under her belly and hung down like legs. They now swing out to her
+  sides, a little below level, swept back, and lie flat (`HalcyonRenderer.FIN_OUT`, `FIN_SWEEP`).
+- **Slow Falling only in the Cloud Sea** (Andy: "slowfalling should just activate for the cloud sea, it should not be
+  active in the aether it self or in the overworld after you fall out of the cloud sea"): `WindAether.cloudFloat` tops
+  up a 2 s Slow Falling while you fall through the Cloud Sea band and takes it off the moment you leave it, up or down.
+  The 30 s Slow Falling on dropping into the Overworld's sky is gone, so free fall and dive poses work there again.
+  A longer Slow Falling from a potion or a power is left alone. The fall from the Overworld's sky to the ground is now a
+  real fall.
+- Built; checked her shape in an offline render of the voxel meshes. Not played.
+
+## 0.29.86 (2026-12-01): dinosaur ragdolls (#2542)
+
+- **Dinosaurs go limp**: a dinosaur's corpse, or one knocked limp, now poses its own skeleton from Kitchen's ragdoll
+  instead of lying there stiff in its standing pose. Its legs (and a four-legged one's arms) swing where the ragdoll's
+  legs swing, its neck and head follow where the head lolls, its neck and tail sag toward the ground whichever way it
+  lies or is held, and its jaw hangs slack. Lying still on its side it settles into the dead lie its death animation
+  ends in, mirrored when it lies on its other side. A knocked-limp dinosaur is laid on its ragdoll as other mobs are
+  (it stood upright before). DinoLimp, DinoRenderer.
+- **Dinosaur corpses decompose**: a dead dinosaur now shows Kitchen's corpse paint on its skin as it lies: rot, then bare
+  bone, char after a fire, frost, a roast, a skinned hide (it kept its fresh skin before). A belly cut and gutted ribs
+  aren't painted on dinosaurs yet. DinoRenderer.
+- **Dinosaur gib chunks**: a dinosaur blown or cut apart throws chunks of its own hide and shape (a slab of thigh, a
+  length of tail, its head), cut from its model, instead of plain meat lumps. DinoChunk.
+- Built; not played.
+
+## 0.29.87 (2026-12-01): Lasers take off limbs (frost beams need a second's focus); ki blasts are explosives; execution films find a clear angle (#2547)
+
+- **Lasers cut** (Andy: "lasers should now take off limbs on contact, but not the head unless downed"): Eye Beams, the Drill Beam and the Rig's Unibeam take off every arm and leg their line touches (`Dismember.laser`, by LimbBoxes; a body without parts goes by height). The head only goes when the target is downed. The stump is seared shut (it flares, no bleeding).
+- **Frost-born beams focus** (Andy: "these beams should frost the wounds shut and they have to focus on the limb for a second to get the dismember, otherwise it deals damage and chills like before"): the Frost-born beam (FrostBeam) and a Frost-born's Eye Beams take a limb only once held on that same limb for a second (`Dismember.laserFocus`, 20 ticks, a gap of up to 3 allowed); the stump is frosted shut (snow and ice, a freeze crack, no bleeding; the severed part trails snow). The vampire eye laser shares FrostBeam's focus rule but sears instead. A plain hit only hurts and may break a limb (the old crippling share); it never takes a limb or a head by itself.
+- **Ki blasts are explosives** (Andy: a Z Fighter ki blast "should just operate like an explosive"): a bursting Ki Blast's direct hit, its splash and its blast, and a Ki Bomb's or the Spirit Bomb's burst, count as an explosion for gore (`BlastGore.asBlast`): bodies killed close in may be blown apart, survivors may lose limbs, as under any explosion of that size. The struck body is at the blast's heart.
+- **Fight enders only** (Andy: "humanoids resist the gibbing and laser dismember unless they are below 20% health, so it acts more like an execution/ fight ender"): anyone built like a person (players, villagers, illagers, zombies, skeletons: `Dismember.canLoseParts`) is burst apart, or loses a limb to a laser, a blast, a ki blast or a blunderbuss shot, only when downed or at or under 20% of their health as the blow lands (`BlastGore.fightOver`, health taken before the tick's first gore blow). Animals and monsters of other shapes are unchanged.
+- **Execution and ultimate films** (Andy: the Cupped Wave execution "didnt capture any of the player, or execution, there needs to be a better angle, or blocks in the way should fade"): as a film starts, `UltimateCinematic.pickFrame` tries the shot as made, then turns round the subject (35 to 180 degrees) and lifts above it (25 to 72 degrees), nearest first, and takes the first from which the camera has room and sees both you and the one it's on all through the film. With no clear angle at all (a cave, a house), the best one is kept and the blocks between it and you are cut away (the near plane is pushed out past them, `UltimateCinematicCameraMixin`) instead of the camera sinking into a wall.
+- Built; not played. Not checked: how the cut away looks with Iris shaders on.
+
+## 0.29.88 (2026-12-01): grapple reworked - reaching hands, ragdoll holds, jab, punch, slam, throw (#2540)
+
+- **Grab**: sneak + right-click a foe within 2 blocks. Like Gravity's Lift, your hands reach out for it: both (one on each shoulder) for anything a person's size or bigger, one (by the scruff) for anything smaller. The grab lands 1.2 s after the press (half that straight after a parry). From the press you're committed: your view turns onto the foe, you're slowed, and letting go or looking away doesn't cancel it. If the foe is more than 2 blocks away or out from in front of you when it lands, you grab air (1 s before you can try again).
+- **Held limp**: a caught foe goes limp in Kitchen's ragdoll and hangs from your hands, swinging as you move, instead of floating upright in front of you (the old upright hold is kept only where a ragdoll can't be: bosses, in water, without Kitchen). It can't hurt anyone while held and wriggles free after 3 s.
+- **While holding**: tap left click to jab; hold left click and let go for a charged punch that knocks it out of your hands (harder the longer you held, full at 1 s), or look down while you let go to slam it: you heave it over your head and drive it into the ground, where it lies stunned 3.5 s. Sneak, hold right click and let go to throw it along your look, harder the longer you held (full at 1 s), and harder with brawn to spare and for smaller foes. The attack and use buttons do nothing else while you grapple.
+- The old sneak + hold right-click takedown bar ("Taking down", look up to throw) is folded into this grab: the slam is the takedown and right click is the throw. Anything bulkier than a person still wants brawn ("too strong to take down").
+- Classes: combat.Seize (the grapple), core.Wrestle (now only brawn and the takedown stun), client combat.GrappleClient (input, view turn) and GrapplePose (third-person arms), FirstPersonArms (your own hands), KitchenCompat.gripLimp/letGoLimp. Combo Clash and the armed stance stand aside while grappling.
+- **One throw input for whatever is in your hands** (Andy: "i need to condense some actions"): sneak + hold right click, let go. Carrying someone, an animal, a block, a severed part or a fish now throws when you let go instead of when the bar fills, and harder the longer you held (under 0.25 s nothing; 45% of the old throw rising to all of it at 1 s). The bar still shows the wind-up. Carry.LetGo, Carry.THROW_MIN_TICKS, CarryClient.tossHeld. Heaving someone dragged up into your arms is unchanged (fires when full).
+- **Gravity's Lift, clicks swapped** (Andy: "put push on right click"): right click pushes a held creature or throws a held chunk or thing; left click chokes, then slams (sneak + left click tears its metal out), pockets a chunk, or draws in a dropped item or a body. GravityGrip's flag is now `push`; the Lift's key text and tip say so.
+- **Web**: a friend carried over your shoulders is thrown with right click (left click does nothing then). WebHeldGrab.carrying.
+- **Rig octo arms** (Andy: "holding enemies should be a toggle, and the throw should again be a right click"): R and G are toggles now: press to grab, press again to set it down (WebTendrils.GRAB_DROP). Arm Grab from the Rig menu: again sets it down. Right click with anything in the arms draws it back over your shoulder (0.3 s, the arms' own pose, RigOcto.MOVE_WIND) and hurls everything they hold, harder than before (3.2 against 2.2-2.4); let go sooner and it goes as soon as it's drawn back. RigOcto.Wind, RigOctoClient.throwKey. A corpse in a claw still goes into your arms on right click.
+- **Z Fighter grab is the grapple** (Andy: "this should get the same grapple rework"): the sneak + left click grab and its left click throw are gone; a Z Fighter grapples with sneak + right click like everyone, but takes anything up to an iron golem's bulk whatever his brawn, throws harder with his fists (up to twice as hard) and the thrown body bowls through and slams into what it meets, as his throws did. At full fury the grapple, landing, is the pounding. The rushes' scripted holds are unchanged. ZFighterGrab.grappleStrong/grappleFury/grappleThrowScale/grappleThrow. A Z Fighter's grapple also takes players, as his old grab did (not in creative, nor one he couldn't hurt), held upright and steered since a player can't go limp; everyone else's grapple takes only mobs. ZFighterGrab.grapplesPlayer. A held player loses control (Andy: "remove control from the player until they hit a minigame to break out or are released"): no keys, no clicks, no time limit on the hold; mashing Sneak fills a red bar (6 presses, one lost per second idle) and breaks them out, shoved free. Seize.Struggle, Seize.holderOf, GrappleClient.pinned, GrappledInputMixin. Held, the player goes limp in Kitchen's ragdoll, hanging from the holder's hands (Seize.gripOn), arms and legs thrashing at each heave (KitchenCompat.flailLimp); a throw, punch or slam flings the limp body; breaking free puts them on their feet. Upright and steered only without Kitchen.
+- **Oils, bombs, the oil sash and throwing cards: hold use, let go** (Andy: "also hold click, with a windup animation like rocks"): use draws the main arm back as a rock's (ThrownRocks.hurling, drawn by RockThrowPose); letting go after 0.4 s throws, up to 10-40% harder (by Strength) held longer, like the throwing weapons; let go sooner and nothing goes. A coating oil with nothing in the other hand throws the same way, as its tooltip said. armory.HeldToss, ThrownRocks.hurlKept, Bombs.throwFrom with a speed. Tooltips updated.
+- Built (compiles); not played.
+
+## 0.29.89 (2026-12-01): Combat mode off by default; the social lock: a small dot out of combat mode (#2548)
+
+- **Combat mode is off when you join** (Andy: "now combat mode should be off by default. you can turn it on with the key, toolbelt, or hostile lock on"). The grave key turns it on and off; picking a weapon, shield or bare hands from the toolbelt or weapon wheel turns it on; a lock on a monster or anyone set on a fight turns it on for as long as the lock holds. Chrono's Time Flow still puts it on. (Replaces the 2026-11-28 "combat mode should be standard".) `ComboClashClient`.
+- **Out of combat mode, a lock-on is the social lock** (Andy: "outside of combat mode, the lock on is a single small dot, only to signify what you are looking at"). Middle mouse locks on as before, but with Combo Clash's combat mode off it draws one small dot on them instead of the bracket, and nothing of a fight follows it: no locked swings, no side-step, no region aim, no Forms skill bar (`LockOn.target` and `LockOnClient.locked` say no one; `LockOn.focus` and `LockOnClient.focused` still do). The camera still keeps to them. Turn combat mode on and the same lock is the fight's bracket again.
+- **A lock on a monster, or on anyone set on a fight, still puts combat mode on** (Andy's earlier ruling, 2026-11-29), and takes it off again after if you had it off (`LockOnClient.fightLock`). A lock on a person, a villager, a raider who hasn't come for you yet, or an animal leaves combat mode as you had it.
+- While the lock is social, the scroll wheel goes to Kingdoms (to pick what to say) instead of body regions, and Kingdoms tints the dot by how tense they are with you (`LockOnClient.softScroll`, `dotColour`, `social`).
+- **The lock turns to a dot while they haven't seen you, even in combat mode** (Andy: "another good way to indicate whether a stealth kill is possible as you sneak up. even in combat mode, the lock on changes to a dot if you are unseen by the target, so that when you get close you get the stealth takedown/kill prompt"). The server checks every quarter second (`LockOn.unseen`; Kingdoms swaps in its senses for monsters) and tells only you (`LockOn.UNSEEN`); the bracket comes back the moment they see you.
+- Built; not played.
+
+## 0.29.90 (2026-12-01): Anyone's grapple takes players (#2551)
+
+- **Grapple**: every grappler can now take a player (Sneak + right click), not only Z Fighters, as long as they could hurt that player (not in creative). The held player still hangs limp in the ragdoll, loses control and mashes Sneak to break free.
+- `Seize.canSeize` checks the player itself; `ZFighterGrab.grapplesPlayer` removed.
+- Built; not played.
+
+## 0.29.91 (2026-12-02): Villagers' blood moves (#2535)
+
+- `HeritageMoves.npcSunflare` and `npcThunderclap`, called by Kingdoms for Dawnborn and Stormborn villagers and townsfolk in a fight. Sunflare is the player's flash (same radius, burn, heal and blinding) with the villager's side: its foes and monsters blinded, players and villagers healed. Thunderclap is a real bolt; an awakened villager's arcs on to more of its foes nearby, as a player's does to monsters.
+- `HeritageMoves.npcWoodPath`: a Sylvan villager walks the wood path to a point as a player does.
+- `FrostBeam.npcBeam`: the Frostborn beam (and the vampire's Blood Gaze) for villagers, harm from the caster as magic.
+- Built; not played.
+
+# Spyglass as a bauble
+- Andy: "can you make the spyglass a bauble? that way when you zoom you get the spyglass instead?" The spyglass now goes in the amulet or charm bauble slot. Zooming (Shift + Left Alt) with one worn is the spyglass's view: 10 times in, up in about two ticks, its raise and lower sounds, the spyglass overlay, hidden hands, slower mouse and no crosshair (`SneakZoom.spyglass`, `WornSpyglassMixin` makes the local player count as scoping). Kingdoms' bleeder vampires vanish through it as through a held spyglass. Without one the zoom is as before.
+- Andy: "can you make others see it?" Others now see it: while you zoom through it, the spyglass is up at your eye in your off hand (the game's own spyglass arm pose and eye placement; whatever the off hand holds is hidden meanwhile), and they hear it raised and lowered. Lowered, it hangs slantwise on the chest, from the amulet or charm slot alike, out over a chestplate; hiding the slot in the worn panel hides it (`WornSpyglass`, `WornSpyglassClient`).
+- Built; not played.
+
+## 0.29.92 (2026-12-02): Living Horizons (waves, haze, wildlife) and Tempestra lightning (#2554)
+
+- **Living Horizons** (TheKryzzz_, all rights reserved, shipped unchanged by its CurseForge id) joins the pack,
+  client-only: shore foam on oceans, rivers and lakes, ocean swells with foam on the crests, ripples from swimmers,
+  boats and rain, boat wakes, waterfall mist; depth haze, valley fog, sun glare and soft shading; auroras, shooting
+  stars, a Milky Way; butterflies, birds, jumping fish, pebbles, twigs and fallen leaves. K opens its settings, J
+  toggles it. With an Iris shader pack on, the pack takes over its light, plants and colour.
+- `client/LivingHorizonsPreset` (preLaunch, once per install): switches off its footprints, fireflies, wind streaks,
+  rain ripples and grass/flower sway, which Soft Imprints, Effectual, Vanilla Fireflies, Windy, Visuality and
+  Interactive Foliage already draw. Leaves still sway. Players' own changes after that are kept.
+- Built; not played. Not checked in game: its haze/cave fog beside our sea, miasma and calamity fogs, its cave
+  darkness in the Nether band under the Overworld, and its cloud tweaks beside Kingdoms' cloud decks.
+
+- **Tempestra** (Moth, CC BY-SA 4.0) joins the pack as `ports/tempestra`, ported from its 1.21.11 source because it
+  has no 26.3 build: lightning becomes thin, glowing, light-blue bolts with curved paths and fine branches arcing
+  through the sky, each strike different. Where it lands, chips of the struck block fly, a little fire and smoke lingers
+  (soul fire on soul blocks), and copper gives only crackling sparks. Client-only; strikes, damage and fire are vanilla.
+- Built by the pack tasks and shipped like TRMT and Dynamic Waters; every change is in `ports/tempestra/PORT.md`.
+- Tempestra built on its own; not played, and not checked beside Living Horizons' lightning glow.

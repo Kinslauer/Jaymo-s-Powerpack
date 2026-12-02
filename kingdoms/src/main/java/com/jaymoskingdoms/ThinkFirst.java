@@ -40,6 +40,10 @@ public final class ThinkFirst {
 		if (!(source instanceof Mob mob) || !(target instanceof ServerPlayer player) || player.isCreative() || player.isSpectator()) {
 			return true;
 		}
+		if (mob.getLastHurtByMob() != player && Hails.truce(mob, player)) {
+			// (Hails) talked down or made to stand down: they leave you be a while, till you strike them
+			return false;
+		}
 		if (Comrades.target(mob) == player || Senses.knows(mob, player) || mob.getLastHurtByMob() == player) {
 			return true;
 		}

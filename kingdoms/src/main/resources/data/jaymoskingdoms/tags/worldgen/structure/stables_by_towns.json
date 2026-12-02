@@ -8,6 +8,10 @@
     {
       "id": "jaymoskingdoms:smalls/stable",
       "required": false
+    },
+    {
+      "id": "structures:house2",
+      "required": false
     }
   ]
 }

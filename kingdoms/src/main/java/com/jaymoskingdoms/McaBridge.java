@@ -1661,16 +1661,21 @@ final class McaBridge {
 	 * keeper ({@link com.jaymoskingdoms.oldage.RuinFolk}): the next tale of their city, if you speak the old tongue
 	 * ({@link com.jaymoskingdoms.oldage.RuinFolk#tell}: one at first, another each time you come back having traded at their
 	 * stall), else a look and words you don't follow; on to the main menu. Not for one wary of you. True if so.
+	 * The ruined council chamber's keeper ({@link StructuresModSites#isKeeper}) opens the same way, with the next sitting of
+	 * the last council's minutes ({@link StructuresModSites#councilTale}).
 	 */
 	static boolean keeperOpening(LivingEntity mob, ServerPlayer player) {
-		if (!(mob instanceof VillagerEntityMCA villager) || !com.jaymoskingdoms.oldage.RuinFolk.is(villager) || Introductions.wary(player, villager)) {
+		boolean council = StructuresModSites.isKeeper(mob);
+		if (!(mob instanceof VillagerEntityMCA villager) || !(council || com.jaymoskingdoms.oldage.RuinFolk.is(villager)) || Introductions.wary(player, villager)) {
 			return false;
 		}
 		var main = net.conczin.mca.resources.Dialogues.getInstance().getQuestion("main");
 		if (main == null) {
 			return false;
 		}
-		Component line = Languages.understands(player, villager) ? com.jaymoskingdoms.oldage.RuinFolk.tell(villager, player)
+		// the council chamber's keeper reads the minutes in plain speech; a ruin keeper tells of their city in the old tongue
+		Component line = council ? StructuresModSites.councilTale(villager, player)
+			: Languages.understands(player, villager) ? com.jaymoskingdoms.oldage.RuinFolk.tell(villager, player)
 			: Component.translatable("dialogue.chat.jaymoskingdoms.keeper_wordless");
 		met(villager, player);
 		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueResponse(main, player, villager), player);
@@ -1742,6 +1747,56 @@ final class McaBridge {
 	 * give you for your name or your hand ({@link Introductions#waryLine}), or a guarded look if you share no tongue, and
 	 * on to the main menu; never MCA's friendly stranger's welcome first and the cold shoulder after. True if so.
 	 */
+	static boolean forwardOpening(LivingEntity mob, ServerPlayer player) {
+		if (!(mob instanceof VillagerEntityMCA villager) || villager.isBaby() || Outlaws.is(villager) || ZFighterFolk.is(villager)
+			|| !Temperaments.forward(villager) || Introductions.knows(player, villager) || Recollections.refuses(villager, player)
+			|| Introductions.wary(player, villager) || !Languages.understands(player, villager)) {
+			return false;
+		}
+		var main = net.conczin.mca.resources.Dialogues.getInstance().getQuestion("main");
+		if (main == null) {
+			return false;
+		}
+		Introductions.learn(player, villager);
+		Temperaments.Temperament t = Temperaments.of(villager);
+		Component line = Dialects.trShared(villager, "dialogue.chat.jaymoskingdoms.forward." + (t == null ? "cheerful" : t.key()) + "."
+			+ villager.getRandom().nextInt(FORWARD_LINES), Component.literal(villager.getName().getString()));
+		met(villager, player);
+		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueResponse(main, player, villager), player);
+		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueQuestionResponse(line, false), player);
+		return true;
+	}
+
+	/**
+	 * (Andy's temperament picks, 2026-12-01) A temperament's own opening ({@link TemperamentWays#opening}): a feud's dare,
+	 * joke, tales or god; a hothead's shove or a timid one running for kin (the talk ends); a gloomy one turning away; a
+	 * spiteful one caught lying.
+	 */
+	static boolean temperOpening(LivingEntity mob, ServerPlayer player) {
+		if (!(mob instanceof VillagerEntityMCA villager) || villager.isBaby() || Outlaws.is(villager) || ZFighterFolk.is(villager)
+			|| Recollections.refuses(villager, player) || !Languages.understands(player, villager)) {
+			return false;
+		}
+		TemperamentWays.Opening o = TemperamentWays.opening(player, villager);
+		if (o == null) {
+			return false;
+		}
+		if (o.line() == null) {
+			return true;
+		}
+		var main = net.conczin.mca.resources.Dialogues.getInstance().getQuestion("main");
+		if (main == null) {
+			return false;
+		}
+		met(villager, player);
+		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueResponse(main, player, villager), player);
+		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueQuestionResponse(o.line(), false), player);
+		return true;
+	}
+
+	/** How many ways each forward temperament gives its name unasked ({@link #forwardOpening}). */
+	static final int FORWARD_LINES = 3;
+
 	static boolean waryOpening(LivingEntity mob, ServerPlayer player) {
 		if (!(mob instanceof VillagerEntityMCA villager) || villager.isBaby() || Outlaws.is(villager) || ZFighterFolk.is(villager)
 			|| !Introductions.wary(player, villager)) {

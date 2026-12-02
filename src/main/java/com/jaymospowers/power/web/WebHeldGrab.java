@@ -181,6 +181,12 @@ public final class WebHeldGrab {
 		return player.getAttached(HELD) != null;
 	}
 
+	/** A friend sits over this player's shoulders. Both sides. */
+	public static boolean carrying(Player player) {
+		Held held = player.getAttached(HELD);
+		return held != null && held.carried();
+	}
+
 	/** What the hand holds (null for nothing, or something gone). Both sides. */
 	public static @Nullable LivingEntity heldEntity(Player player) {
 		Held held = player.getAttached(HELD);
@@ -305,7 +311,7 @@ public final class WebHeldGrab {
 	}
 
 	/**
-	 * Left click: a latched wearer bites ({@link WebLatch}); a friend over the shoulders is thrown; otherwise one of the
+	 * Left click: a latched wearer bites ({@link WebLatch}); otherwise one of the
 	 * attacks on what's held (the first six, plus the big suit's two), never the one before, no sooner than the last has played out.
 	 */
 	static void attack(ServerPlayer player) {
@@ -355,7 +361,7 @@ public final class WebHeldGrab {
 		}
 	}
 
-	/** Left click on a friend over the shoulders: thrown the way you look, hard, and they land without fall damage. */
+	/** Right click with a friend over the shoulders: thrown the way you look, hard, and they land without fall damage. */
 	private static void throwFriend(ServerPlayer player, LivingEntity friend) {
 		ServerLevel level = player.level();
 		Vec3 velocity = player.getLookAngle().scale(CARRY_THROW).add(0.0, CARRY_THROW_UP, 0.0);

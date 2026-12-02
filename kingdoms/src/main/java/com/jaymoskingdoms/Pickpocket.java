@@ -476,6 +476,10 @@ public final class Pickpocket {
 		player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.pickpocket.caught", mark.getDisplayName()).withStyle(ChatFormatting.RED));
 		// (0.7.109) they won't forget the hand in their pocket
 		Recollections.remember(mark, player, Recollections.Kind.ROBBED, Component.empty());
+		if (TemperamentWays.caught(player, level, mark)) {
+			// (temperament picks) a greedy one's cut to keep quiet, a kindhearted one asking why: no cry, no law
+			return;
+		}
 		if (f != null && !Wars.enemy(player, f)) {
 			List<LivingEntity> seen = new ArrayList<>(Theft.crimeWitnesses(level, f, player));
 			seen.remove(mark);

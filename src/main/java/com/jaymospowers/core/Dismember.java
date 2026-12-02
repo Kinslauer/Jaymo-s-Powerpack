@@ -1260,6 +1260,136 @@ public final class Dismember {
 	}
 
 	/**
+	 * Andy (2026-12-01): "lasers should now take off limbs on contact, but not the head unless downed". A laser's line from
+	 * {@code from} toward {@code to} (run on through the body, as a laser cuts clean through) takes off every arm and leg of
+	 * {@code target} it touches, {@code radius} blocks either side of the line counting as touching ({@link LimbBoxes}; a
+	 * body without parts falls back to its plain box by height, as {@link #aimedPart} does). The head goes only when
+	 * {@code target} is downed. A laser's cut is seared shut as it goes: the stump flares and doesn't bleed. Never in
+	 * creative or spectator, never a Stoneborn. True if anything came off.
+	 */
+	public static boolean laser(LivingEntity target, @Nullable LivingEntity by, Vec3 from, Vec3 to, double radius) {
+		return laserCutOff(target, laserTouches(target, from, to, radius, false), by, false);
+	}
+
+	/**
+	 * Andy (2026-12-01), of the Frost-born's beams: "these beams should frost the wounds shut and they have to focus on the limb
+	 * for a second to get the dismember, otherwise it deals damage and chills like before". Called each tick {@code by}'s beam
+	 * lies on {@code target} (its line {@code from} to {@code to}, {@code radius} either side): the first limb it touches (the
+	 * head only on the downed) comes off once the beam has stayed on that same limb {@link #LASER_FOCUS_TICKS}, with a gap of
+	 * no more than {@link #LASER_FOCUS_GAP} ticks; moving off it starts the count again. {@code frost}: the stump is frosted
+	 * shut (rime, no bleeding), else seared. True if a limb came off.
+	 */
+	public static boolean laserFocus(LivingEntity by, LivingEntity target, Vec3 from, Vec3 to, double radius, boolean frost) {
+		long now = target.level().getGameTime();
+		int part = laserTouches(target, from, to, radius, true);
+		LaserFocus was = LASER_FOCUS.get(by.getUUID());
+		if (part == 0) {
+			LASER_FOCUS.remove(by.getUUID());
+			return false;
+		}
+		long since = was != null && was.target() == target.getId() && was.part() == part && now - was.last() <= LASER_FOCUS_GAP ? was.since() : now;
+		if (now - since < LASER_FOCUS_TICKS) {
+			LASER_FOCUS.put(by.getUUID(), new LaserFocus(target.getId(), part, since, now));
+			return false;
+		}
+		LASER_FOCUS.remove(by.getUUID());
+		return laserCutOff(target, part, by, frost);
+	}
+
+	/** How long a focused beam ({@link #laserFocus}) must stay on one limb (ticks: a second), and the longest gap it may leave. */
+	public static final int LASER_FOCUS_TICKS = 20, LASER_FOCUS_GAP = 3;
+
+	/** Where each beam is held ({@link #laserFocus}): on which body and part, since when, and the last tick it was. */
+	private record LaserFocus(int target, int part, long since, long last) {
+	}
+
+	private static final Map<java.util.UUID, LaserFocus> LASER_FOCUS = new HashMap<>();
+
+	/**
+	 * The parts of {@code target} a laser's line touches ({@link #laser}): the ones still on, the head only if downed, and
+	 * none on a body that can't lose them (or is in creative, or a Stoneborn), nor on one still in the fight (over
+	 * {@link BlastGore#FIGHT_OVER_HEALTH} of its health and on its feet). {@code first}: only the first along the line.
+	 */
+	private static int laserTouches(LivingEntity target, Vec3 from, Vec3 to, double radius, boolean first) {
+		if (!(target.level() instanceof ServerLevel) || !canLoseParts(target) || !target.isAlive()
+			|| target instanceof Player p && (p.isCreative() || p.isSpectator()) || BlastGore.stone(target)
+			// (Andy: humanoids resist it "unless they are below 20% health, so it acts more like an execution/ fight ender")
+			|| !BlastGore.fightOver(target)) {
+			return 0;
+		}
+		Vec3 dir = to.subtract(from);
+		double length = dir.length();
+		if (length < 1.0E-4) {
+			return 0;
+		}
+		dir = dir.scale(1.0 / length);
+		// through the body and out the other side
+		double through = Math.max(length, from.distanceTo(target.getBoundingBox().getCenter())) + target.getBbWidth() + target.getBbHeight();
+		Vec3 end = from.add(dir.scale(through));
+		int open = ~missing(target) & (Downed.isDowned(target) ? HEAD | LIMBS : LIMBS);
+		int touched = 0;
+		double nearest = Double.MAX_VALUE;
+		java.util.List<LimbBoxes.Box> boxes = LimbBoxes.of(target);
+		if (!boxes.isEmpty()) {
+			for (LimbBoxes.Box box : boxes) {
+				if (box.part() == LimbBoxes.TORSO || (open & box.part()) == 0) {
+					continue;
+				}
+				double[] half = box.half();
+				LimbBoxes.Box wide = new LimbBoxes.Box(box.part(), box.center(), box.axes(),
+					new double[] {half[0] + radius, half[1] + radius, half[2] + radius});
+				double at = wide.clip(from, end);
+				if (at < 0.0) {
+					continue;
+				}
+				if (!first) {
+					touched |= box.part();
+				} else if (at < nearest) {
+					nearest = at;
+					touched = box.part();
+				}
+			}
+		} else {
+			// (a body hit by its box) where the line crosses it, by height and side
+			AABB box = target.getBoundingBox().inflate(radius);
+			Vec3 at = box.clip(from, end).orElse(null);
+			if (at != null) {
+				double share = (at.y - box.minY) / Math.max(0.01, box.getYsize());
+				Vec3 right = Vec3.directionFromRotation(0.0F, target.yBodyRot + 90.0F);
+				boolean onRight = at.subtract(target.position()).dot(right) < 0.0;
+				touched = open & (share >= 1.0 - HEAD_SHARE ? HEAD : share <= LEG_SHARE ? (onRight ? RIGHT_LEG : LEFT_LEG) : (onRight ? RIGHT_ARM : LEFT_ARM));
+			}
+		}
+		return touched;
+	}
+
+	/** Takes off the parts in {@code touched} as a laser does: seared shut, or {@code frost}ed shut. True if any came off. */
+	private static boolean laserCutOff(LivingEntity target, int touched, @Nullable LivingEntity by, boolean frost) {
+		if (touched == 0) {
+			return false;
+		}
+		boolean bones = target.getType().builtInRegistryHolder().is(EntityTypeTags.SKELETONS);
+		boolean any = false;
+		int was = laserCut;
+		laserCut = frost ? LASER_FROST : LASER_HEAT;
+		try {
+			// limbs first, the head (which ends a downed body) last
+			for (int part : new int[] {RIGHT_ARM, LEFT_ARM, RIGHT_LEG, LEFT_LEG, HEAD}) {
+				if ((touched & part) != 0 && target.isAlive()) {
+					any |= bones ? shatter(target, part, by) : sever(target, part, by);
+				}
+			}
+		} finally {
+			laserCut = was;
+		}
+		return any;
+	}
+
+	/** While a laser ({@link #laser}) takes a part off: the stump is seared shut as by a hot blade, or frosted shut. */
+	private static int laserCut;
+	private static final int LASER_HEAT = 1, LASER_FROST = 2;
+
+	/**
 	 * Cuts that added up on one limb ({@code CutTotals}) tear {@code part} off, by the same rules as any severing: a body
 	 * that can lose parts, a player only while downed, never the head. True if it came off.
 	 */
@@ -1496,7 +1626,8 @@ public final class Dismember {
 		target.addTag(tag(part));
 		HangingLimbs.clear(target, part);
 		// taken off by a hot blade (FireSear): the stump is seared shut as it goes, and neither spurts nor bleeds
-		boolean seared = blast == null && com.jaymospowers.combat.FireSear.searsStump(target, by);
+		boolean frosted = blast == null && laserCut == LASER_FROST;
+		boolean seared = blast == null && (laserCut != 0 || com.jaymospowers.combat.FireSear.searsStump(target, by));
 		if (shattered) {
 			Fractures.crack(level, target, part);
 			Vec3 at = stump(target, part);
@@ -1507,6 +1638,7 @@ public final class Dismember {
 		} else {
 			Vec3 from = blast != null ? blast : by != null ? by.position() : target.position().add(target.getLookAngle().scale(-1.0));
 			SeveredPart.searNext = seared;
+			SeveredPart.frostNext = frosted;
 			SeveredPart.spawn(level, target, part, from);
 			if (target.getType().builtInRegistryHolder().is(BladeBlood.METAL_BODIES)) {
 				// a machine (the future's androids) loses the part in sparks and torn metal, nothing bleeds
@@ -1522,6 +1654,14 @@ public final class Dismember {
 				Vec3 at = stump(target, part);
 				level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.BONE_BLOCK.defaultBlockState()), at.x, at.y, at.z,
 					quiet ? 6 : 16, 0.15, 0.15, 0.15, 0.2);
+			} else if (frosted) {
+				// a frost beam's cut: the stump is frosted shut, rime and ice thrown off, no blood
+				Vec3 at = stump(target, part);
+				level.sendParticles(ParticleTypes.SNOWFLAKE, at.x, at.y, at.z, 16, 0.15, 0.15, 0.15, 0.04);
+				level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.PACKED_ICE.defaultBlockState()), at.x, at.y, at.z, 12,
+					0.15, 0.15, 0.15, 0.2);
+				level.playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_HURT_FREEZE, SoundSource.HOSTILE, 1.0F, 0.8F);
+				level.playSound(null, at.x, at.y, at.z, SoundEvents.GLASS_BREAK, SoundSource.HOSTILE, 0.7F, 1.4F);
 			} else if (seared) {
 				// a hot blade's cut: the stump flares and is seared shut, no blood (FireSear)
 				Vec3 at = stump(target, part);

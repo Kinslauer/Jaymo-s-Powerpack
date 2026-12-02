@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "jaymoskingdoms:smalls/spruce_lookout"
+    "jaymoskingdoms:smalls/spruce_lookout",
+    {"id": "structures:tent", "required": false}
   ]
 }

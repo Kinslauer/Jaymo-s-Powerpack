@@ -62,7 +62,7 @@ import org.jspecify.annotations.Nullable;
  * slow, a Sylvan lands soft (and a fighting one hits lighter), a Verdant burns longer, a Nightborn is quicker in the dark,
  * a Warrior-born fights harder wounded. (0.7.106) A Stormborn shrugs off lightning; a Dragonblood takes half from fire
  * and a Dawnborn hits the undead harder ({@link Heritage#dealt}). Attribute points, hunger, character level and skill
- * experience are a player's alone.</li>
+ * experience are a player's alone. In a fight they use their blood's abilities too ({@link NpcKits}).</li>
  * </ul>
  */
 public final class VillagerHeritage {
@@ -465,6 +465,8 @@ public final class VillagerHeritage {
 			}
 			// (0.7.490) the kit's gifts and flaws that follow the weather and the land
 			HeritageKits.tick(villager, server.getTickCount());
+			// and, in a fight, the blood's abilities (Andy, 2026-12-01: "All npcs should use all the skills that they have available")
+			NpcKits.tick(villager, kind);
 			switch (kind) {
 				case EMBERBORN -> {
 					if (villager.isOnFire()) {

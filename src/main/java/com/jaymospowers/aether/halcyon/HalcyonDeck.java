@@ -40,7 +40,7 @@ public final class HalcyonDeck {
 		} else if (source != null && source.getVehicle() instanceof Halcyon) {
 			return existing;
 		} else {
-			List<Halcyon> whales = level.getEntitiesOfClass(Halcyon.class, area.inflate(40.0));
+			List<Halcyon> whales = level.getEntitiesOfClass(Halcyon.class, area.inflate(HalcyonBody.HALF + 10.0));
 			if (whales.isEmpty()) {
 				return existing;
 			} else {
@@ -70,10 +70,10 @@ public final class HalcyonDeck {
 			maxZ = Math.max(maxZ, l.z);
 		}
 
-		int x0 = (int)Math.floor(Math.max(minX - 1.0, -14.0));
-		int x1 = (int)Math.ceil(Math.min(maxX + 1.0, 18.0));
-		int z0 = (int)Math.floor(Math.max(minZ - 1.0, -9.0));
-		int z1 = (int)Math.ceil(Math.min(maxZ + 1.0, 9.0));
+		int x0 = (int)Math.floor(Math.max(minX - 1.0, HalcyonBody.DECK_MIN_X));
+		int x1 = (int)Math.ceil(Math.min(maxX + 1.0, HalcyonBody.DECK_MAX_X));
+		int z0 = (int)Math.floor(Math.max(minZ - 1.0, -HalcyonBody.MAX_HALF_WIDTH - 1.0));
+		int z1 = (int)Math.ceil(Math.min(maxZ + 1.0, HalcyonBody.MAX_HALF_WIDTH + 1.0));
 
 		for (int x = x0; x <= x1; x++) {
 			for (int z = z0; z <= z1; z++) {
@@ -95,7 +95,7 @@ public final class HalcyonDeck {
 
 	@Nullable
 	public static Halcyon under(Entity e) {
-		for (Halcyon whale : e.level().getEntitiesOfClass(Halcyon.class, e.getBoundingBox().inflate(40.0))) {
+		for (Halcyon whale : e.level().getEntitiesOfClass(Halcyon.class, e.getBoundingBox().inflate(HalcyonBody.HALF + 10.0))) {
 			if (onDeck(HalcyonBody.toLocalNow(whale, e.position()))) {
 				return whale;
 			}
@@ -142,7 +142,7 @@ public final class HalcyonDeck {
 		if (!near(e.level())) {
 			return false;
 		}
-		for (Halcyon whale : e.level().getEntitiesOfClass(Halcyon.class, e.getBoundingBox().inflate(40.0))) {
+		for (Halcyon whale : e.level().getEntitiesOfClass(Halcyon.class, e.getBoundingBox().inflate(HalcyonBody.HALF + 10.0))) {
 			Vec3 local = HalcyonBody.toLocalBefore(whale, e.position());
 			if (onDeck(local)) {
 				float prevYaw = whale.yRotO;

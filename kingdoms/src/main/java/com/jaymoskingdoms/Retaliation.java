@@ -75,6 +75,8 @@ final class Retaliation {
 		long nextPunch;
 		/** (gb-customs) a northern duel: one on one, and no crime. */
 		boolean duel;
+		/** (Hails) they threw the first punch over words: one on one, and no crime of the player's. */
+		boolean provoked;
 		/** Brawler → when they may next punch. */
 		final Map<UUID, Long> brawlers = new HashMap<>();
 
@@ -148,6 +150,10 @@ final class Retaliation {
 		if (!fighter(victim) || Theft.rioting(victim)) {
 			return;
 		}
+		if (brawl == null && TemperamentWays.answersShove(player, victim)) {
+			// (temperament picks) a hothead shoved you a moment ago: hitting back is their scrap, not your assault
+			return;
+		}
 		if (Crooks.fairGame(victim, player)) {
 			// (0.7.126) a known criminal, or the crook who robbed you: nobody takes their side, and it's no assault
 			return;
@@ -217,6 +223,60 @@ final class Retaliation {
 			// (0.7.570) downed in the fight, they're taken in for it, not cut down
 			HeldBack.assaulted(player, f, now);
 		}
+	}
+
+	/**
+	 * (temperament picks) A hothead throws the first punch at {@code player} (a stare held too long, a shove answered, a hand
+	 * caught in their pocket): a scrap one on one, of their making, so no assault of yours. False if it can't start.
+	 */
+	static boolean pickFight(ServerPlayer player, ServerLevel level, LivingEntity hothead) {
+		if (player.isCreative() || player.isSpectator() || BRAWLS.containsKey(player.getUUID()) || !fighter(hothead)) {
+			return false;
+		}
+		long now = level.getGameTime();
+		Brawl brawl = new Brawl(factionOf(level, hothead), hothead.getUUID(), now);
+		brawl.duel = true;
+		brawl.blows = 1;
+		brawl.brawlers.put(hothead.getUUID(), now + PUNCH_TICKS / 2);
+		BRAWLS.put(player.getUUID(), brawl);
+		player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.retaliation.start").withStyle(ChatFormatting.RED));
+		say(level, hothead, "square");
+		return true;
+	}
+
+	/**
+	 * (Hails) Words, not a blow: {@code who}, antagonized past bearing, throws the first punch at {@code player}. One on one,
+	 * nobody else's business, and no crime of the player's (they started it); the player's blows back only keep them at it.
+	 * False if they're no brawler (a guard, a ruler, a child, someone down).
+	 */
+	static boolean provoked(ServerPlayer player, ServerLevel level, LivingEntity who) {
+		if (player.isCreative() || player.isSpectator() || level != Factions.level(level.getServer()) || !fighter(who) || Theft.rioting(who)) {
+			return false;
+		}
+		long now = level.getGameTime();
+		Brawl brawl = BRAWLS.get(player.getUUID());
+		if (brawl == null) {
+			brawl = new Brawl(factionOf(level, who), who.getUUID(), now);
+			brawl.provoked = true;
+			BRAWLS.put(player.getUUID(), brawl);
+		}
+		brawl.lastBlow = now;
+		// swinging at once
+		brawl.brawlers.put(who.getUUID(), now);
+		return true;
+	}
+
+	/**
+	 * (Hails) {@code player} talked {@code who} down: a fight picked over words ({@link #provoked}), with no more than one blow
+	 * of the player's in it, is over. False if there was no such fight.
+	 */
+	static boolean talkedDown(ServerPlayer player, ServerLevel level, LivingEntity who) {
+		Brawl brawl = BRAWLS.get(player.getUUID());
+		if (brawl == null || !brawl.provoked || brawl.blows > 1 || !brawl.brawlers.containsKey(who.getUUID())) {
+			return false;
+		}
+		end(level, player, brawl, null);
+		return true;
 	}
 
 	/** What it costs {@code player} to buy their way out of this fight. */

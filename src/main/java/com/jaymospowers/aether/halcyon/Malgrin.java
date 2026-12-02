@@ -236,7 +236,7 @@ public class Malgrin extends Monster {
 	@Nullable
 	private Player target(ServerLevel level, Halcyon whale) {
 		Player best = null;
-		double bestD = 1600.0;
+		double bestD = 3600.0;
 
 		for (Player p : level.players()) {
 			if (!p.isSpectator() && !p.isCreative()) {
@@ -340,8 +340,8 @@ public class Malgrin extends Monster {
 		this.entityData.set(ATTACK, atk);
 		this.entityData.set(ATTACK_TICKS, 0);
 		Vec3 l = HalcyonBody.toLocal(whale.position(), whale.getYRot(), target.position().add(target.getDeltaMovement().scale(8.0)));
-		float lx = Mth.clamp((float)l.x, -13.0F, 17.0F);
-		float lz = Mth.clamp((float)l.z, -5.0F, 5.0F);
+		float lx = Mth.clamp((float)l.x, HalcyonBody.DECK_MIN_X + 1.0F, HalcyonBody.DECK_MAX_X - 1.0F);
+		float lz = Mth.clamp((float)l.z, -5.0F * HalcyonBody.SCALE, 5.0F * HalcyonBody.SCALE);
 		this.entityData.set(TARGET_X, lx);
 		this.entityData.set(TARGET_Z, lz);
 		ServerLevel level = (ServerLevel)this.level();
@@ -361,8 +361,8 @@ public class Malgrin extends Monster {
 				this.say("rain");
 
 				for (int i = 0; i < 6; i++) {
-					float rx = Mth.clamp(lx + (this.random.nextFloat() - 0.5F) * 14.0F, -13.0F, 17.0F);
-					float rz = Mth.clamp(lz + (this.random.nextFloat() - 0.5F) * 8.0F, -5.0F, 5.0F);
+					float rx = Mth.clamp(lx + (this.random.nextFloat() - 0.5F) * 14.0F * HalcyonBody.SCALE, HalcyonBody.DECK_MIN_X + 1.0F, HalcyonBody.DECK_MAX_X - 1.0F);
+					float rz = Mth.clamp(lz + (this.random.nextFloat() - 0.5F) * 8.0F * HalcyonBody.SCALE, -5.0F * HalcyonBody.SCALE, 5.0F * HalcyonBody.SCALE);
 					if (i == 0) {
 						rx = lx;
 						rz = lz;

@@ -27,7 +27,7 @@ public class VampireBat extends BloodBat {
 	}
 
 	/** Called up by a Night Bleeder against {@code target}: awake, hungry, and gone in a while. */
-	void summoned(@Nullable LivingEntity target) {
+	public void summoned(@Nullable LivingEntity target) {
 		this.setResting(false);
 		this.lifeLeft = SUMMONED_LIFE;
 		this.setBelly(0.0F);

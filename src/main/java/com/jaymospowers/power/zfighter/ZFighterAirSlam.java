@@ -26,8 +26,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Andy (2026-12-01, with a clip): "z fighters should be able to throw and catch the enemy mid air with a slam like shown".
- * A Z Fighter off the ground who grabs a foe that is off the ground too (sneak and left click, bare-handed, as
- * {@link ZFighterGrab}: most often one he has just thrown up and leapt or flown after) doesn't hold it out: he catches
+ * A Z Fighter off the ground who grabs a foe that is off the ground too (the grapple's sneak and right click, bare-handed,
+ * {@link ZFighterGrab#airCatch}: most often one he has just thrown up and leapt or flown after) doesn't hold it out: he catches
  * it and drives it straight down under him. The two plummet together until it meets the ground, where it is slammed in:
  * hurt by his fists and how far it was driven, a crater's worth of debris, dust and cracks ({@code Spectacle.impact}),
  * its blood thrown out, everyone close knocked back, and a mob floored limp (Kitchen). He lands on it unhurt.
@@ -76,9 +76,9 @@ public final class ZFighterAirSlam {
 		return !player.onGround() && !foe.onGround() && !player.isInWater() && !foe.isInWater() && !player.onClimbable();
 	}
 
-	/** How far a catch in the air reaches: a grab's, and a lunge more. */
+	/** How far a catch in the air reaches: a grapple's, and a lunge more. */
 	static double reach(LivingEntity foe) {
-		return ZFighterGrab.GRAB_REACH + CATCH_EXTRA + foe.getBbWidth() * 0.5;
+		return com.jaymospowers.combat.Seize.RANGE + CATCH_EXTRA + foe.getBbWidth() * 0.5;
 	}
 
 	public static boolean diving(ServerPlayer player) {

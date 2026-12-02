@@ -16,6 +16,7 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
@@ -26,6 +27,11 @@ import org.joml.Vector3f;
  * for it (skin, clothes, armour layers) has its torso cut level at {@link #BODY_CUT} and its arms at the same height, the
  * cut capped with the top's own texture so looking down shows a closed waist, not a hollow box. Put back once drawn
  * ({@link #restore}). Boxes are swapped the way {@link KneeBend} swaps them, and a bent elbow still bends the cut arm.
+ * <p>
+ * An arm is only capped while it hangs (its cap faces up, closing the sleeve when you look down). Raised toward the view (a
+ * ki barrage's palms held out, a push, a guard), the cap turned to face the camera and filled the screen with two flat
+ * blocks of the shoulder's plain top texture instead of the arms; a raised arm is cut open, so its sleeve is seen along
+ * its length.
  */
 public final class FirstPersonTrim {
 	/** The torso is drawn from this far down from the neck (pixels; a torso is 12). Raise it to show more of the chest. */
@@ -41,6 +47,10 @@ public final class FirstPersonTrim {
 	/** Each box's cut copy at each cut height, made once; a box wholly below the cut maps to itself, one wholly above to an empty box. */
 	private static final Map<ModelPart.Cube, ModelPart.Cube> AT_BODY = new WeakHashMap<>();
 	private static final Map<ModelPart.Cube, ModelPart.Cube> AT_ARM = new WeakHashMap<>();
+	/** The same arm cuts left open (no cap), for a raised arm. */
+	private static final Map<ModelPart.Cube, ModelPart.Cube> AT_ARM_OPEN = new WeakHashMap<>();
+	/** An arm counts as hanging while its length points at least this much down (cosine; 0.5 is within 60 degrees). */
+	static final float HANGING = 0.5F;
 
 	private FirstPersonTrim() {
 	}
@@ -50,12 +60,24 @@ public final class FirstPersonTrim {
 		if (!(model instanceof HumanoidModel<?> h) || !FirstPersonCompat.isCameraBody(renderState)) {
 			return;
 		}
-		cut(h.body, BODY_CUT, AT_BODY);
-		cut(h.rightArm, ARM_CUT, AT_ARM);
-		cut(h.leftArm, ARM_CUT, AT_ARM);
+		cut(h.body, BODY_CUT, AT_BODY, true);
+		cutArm(h.rightArm);
+		cutArm(h.leftArm);
 	}
 
-	private static void cut(ModelPart root, float at, Map<ModelPart.Cube, ModelPart.Cube> cache) {
+	/** An arm cut at {@link #ARM_CUT}: capped while it hangs, left open while it's raised (the cap would face the camera). */
+	private static void cutArm(ModelPart arm) {
+		boolean hanging = hanging(arm);
+		cut(arm, ARM_CUT, hanging ? AT_ARM : AT_ARM_OPEN, hanging);
+	}
+
+	/** Whether the part's length (its +y, down in a model) still points mostly down after its own turn. */
+	static boolean hanging(ModelPart part) {
+		Vector3f down = new Quaternionf().rotationZYX(part.zRot, part.yRot, part.xRot).transform(new Vector3f(0.0F, 1.0F, 0.0F));
+		return down.y >= HANGING;
+	}
+
+	private static void cut(ModelPart root, float at, Map<ModelPart.Cube, ModelPart.Cube> cache, boolean cap) {
 		if (!root.visible || root.skipDraw) {
 			return;
 		}
@@ -77,7 +99,7 @@ public final class FirstPersonTrim {
 			List<ModelPart.Cube> cut = new ArrayList<>(cubes.size());
 			boolean changed = false;
 			for (ModelPart.Cube cube : cubes) {
-				ModelPart.Cube c = cache.computeIfAbsent(cube, k -> Cut.of(k, at));
+				ModelPart.Cube c = cache.computeIfAbsent(cube, k -> Cut.of(k, at, cap));
 				cut.add(c);
 				changed |= c != cube;
 			}
@@ -102,7 +124,8 @@ public final class FirstPersonTrim {
 
 	/**
 	 * A box with everything above the cut taken off: sides shortened (their texture cropped with them), the top face lowered
-	 * onto the cut. Its {@code polygons} hold the cut faces (a face lost wholly is left as a point) so {@link KneeBend} can
+	 * onto the cut (or, without {@code cap}, dropped, leaving the cut open). Its {@code polygons} hold the cut faces (a face
+	 * lost wholly is left as a point) so {@link KneeBend} can
 	 * still bend it; it draws itself, as other mods' fast paths (Sodium's) only know the box it was built with.
 	 */
 	static final class Cut extends ModelPart.Cube {
@@ -116,7 +139,7 @@ public final class FirstPersonTrim {
 		}
 
 		/** {@code cube} cut at {@code at}: the cube itself when it's all below, an empty box when it's all above. */
-		static ModelPart.Cube of(ModelPart.Cube cube, float at) {
+		static ModelPart.Cube of(ModelPart.Cube cube, float at, boolean cap) {
 			float lo = Float.MAX_VALUE, hi = -Float.MAX_VALUE;
 			for (ModelPart.Polygon polygon : cube.polygons) {
 				for (ModelPart.Vertex v : polygon.vertices()) {
@@ -136,7 +159,7 @@ public final class FirstPersonTrim {
 			ModelPart.Polygon[] faces = new ModelPart.Polygon[cube.polygons.length];
 			List<ModelPart.Polygon> kept = new ArrayList<>(faces.length);
 			for (int i = 0; i < faces.length; i++) {
-				ModelPart.Polygon face = cutFace(cube.polygons[i], at);
+				ModelPart.Polygon face = cutFace(cube.polygons[i], at, cap);
 				if (face == null) {
 					ModelPart.Vertex p = cube.polygons[i].vertices()[0];
 					ModelPart.Vertex point = new ModelPart.Vertex(p.x(), at, p.z(), p.u(), p.v());
@@ -152,7 +175,7 @@ public final class FirstPersonTrim {
 		}
 
 		/** One face cut at {@code at}, or null if none of it is left. */
-		private static ModelPart.Polygon cutFace(ModelPart.Polygon polygon, float at) {
+		private static ModelPart.Polygon cutFace(ModelPart.Polygon polygon, float at, boolean cap) {
 			ModelPart.Vertex[] v = polygon.vertices();
 			boolean above = true, below = true;
 			float y0 = v[0].y();
@@ -166,15 +189,15 @@ public final class FirstPersonTrim {
 				return polygon;
 			}
 			if (above) {
-				if (!flat) {
+				if (!flat || !cap) {
 					return null;
 				}
 				// the top: lowered onto the cut, closing it
-				ModelPart.Vertex[] cap = new ModelPart.Vertex[v.length];
+				ModelPart.Vertex[] lid = new ModelPart.Vertex[v.length];
 				for (int i = 0; i < v.length; i++) {
-					cap[i] = new ModelPart.Vertex(v[i].x(), at, v[i].z(), v[i].u(), v[i].v());
+					lid[i] = new ModelPart.Vertex(v[i].x(), at, v[i].z(), v[i].u(), v[i].v());
 				}
-				return new ModelPart.Polygon(cap, polygon.normal());
+				return new ModelPart.Polygon(lid, polygon.normal());
 			}
 			// a side across the cut: each corner above it slides down its edge to the cut
 			ModelPart.Vertex[] side = new ModelPart.Vertex[v.length];

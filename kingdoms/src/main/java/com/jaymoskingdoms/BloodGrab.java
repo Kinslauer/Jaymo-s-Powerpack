@@ -110,7 +110,7 @@ public final class BloodGrab {
 		}
 	}
 
-	/** Client to server: use let go while holding someone: throw them. */
+	/** Client to server: right click while holding someone: throw them (Andy: Feed grabs, right click throws). */
 	public record Release() implements CustomPacketPayload {
 		public static final Type<Release> TYPE = new Type<>(JaymosKingdoms.id("blood_grab_release"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Release> CODEC = StreamCodec.unit(new Release());

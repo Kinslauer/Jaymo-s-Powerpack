@@ -30,6 +30,8 @@ public final class BaublesClient {
 		BondsClient.init();
 		// (0.21.37) every other worn bauble drawn on the body
 		WornLooks.init();
+		// a worn spyglass: on the chest, or raised to the eye while its wearer zooms through it
+		WornSpyglassClient.init();
 		// (Village mods patch 5) the trade hats, drawn on the head with their own models
 		TradeHatLayer.init();
 		// (Artifacts) the Artifacts baubles' moves

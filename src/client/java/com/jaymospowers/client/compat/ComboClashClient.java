@@ -42,12 +42,17 @@ import net.minecraft.world.phys.HitResult;
 /**
  * Our side of Combo Clash (shipped as its unmodified jar, "Combo Clash" by HanHoYoung; see {@link ComboClashCompat}).
  * <p>
- * Andy (2026-11-28): "the "combat mode" should be standard, and what chrono drops into when he uses time flow". Its
- * combat mode is on for everyone who can fight, from the moment they join; its own key (the grave key, set by
- * {@code KeyConflicts}) still turns it off and on again for the rest of the session. Chrono's Time Flow puts it on
+ * Andy (2026-11-28): "the "combat mode" should be standard, and what chrono drops into when he uses time flow". Andy
+ * (2026-12-01) turned that round: "now combat mode should be off by default. you can turn it on with the key, toolbelt, or
+ * hostile lock on". So its combat mode is off when you join; its own key (the grave key, set by {@code KeyConflicts})
+ * turns it on and off for the rest of the session, and picking a weapon, shield or bare hands from the toolbelt or the
+ * weapon wheel turns it on ({@link #enter}). Chrono's Time Flow puts it on
  * whatever that key said, and when the flow ends it goes back to the player's choice. Andy (2026-11-29): "combat mode
  * should be enabled whenever you lock on, if it wasnt already. and it should turn back off after the lock on if you had
- * it disabled": a lock-on ({@link LockOnClient#locked}) puts it on the same way. Anyone who can't fight just now
+ * it disabled": a lock-on puts it on the same way ({@link LockOnClient#fightLock}). Andy (2026-12-01): "outside of combat
+ * mode, the lock on is a single small dot, only to signify what you are looking at, from there you can greet antagonize or
+ * compliment npcs": so only a lock on a monster, or on someone already set on a fight, puts it on; a lock on someone you
+ * might talk to leaves it as the player has it, and the lock is the social one ({@link LockOnClient#soft}). Anyone who can't fight just now
  * ({@link ComboClashCompat#cantFight}: downed, carried, fainting, tied hand and foot, crippled) is out of it until they can.
  * It's set straight on its own flag (Combo Clash tells its server itself), so the camera is left as the player has it.
  * <p>
@@ -99,8 +104,8 @@ public final class ComboClashClient {
 	private static KeyMapping toggle;
 	private static Field clickCount;
 	private static Method playing;
-	/** Combat mode as we left it last tick, whether the player turned it off with its key, and whether they pressed it this tick. */
-	private static boolean seen, playerOff, togglePressed;
+	/** Combat mode as we left it last tick, whether the player wants it on (its key, the toolbelt), and whether they pressed its key this tick. */
+	private static boolean seen, playerOn, togglePressed;
 	/** {@link #yieldsAttack}, worked out once a tick. */
 	private static long yieldTick = Long.MIN_VALUE;
 	private static boolean yieldCached;
@@ -138,7 +143,8 @@ public final class ComboClashClient {
 		ClientTickEvents.END_CLIENT_TICK.register(ComboClashClient::tick);
 		ClientPlayConnectionEvents.JOIN.register((handler, sender, minecraft) -> {
 			seen = false;
-			playerOff = false;
+			// off till the player puts it on
+			playerOn = false;
 			heldSent = false;
 			heldJumpSent = false;
 			stanceSent = false;
@@ -159,11 +165,16 @@ public final class ComboClashClient {
 
 	/**
 	 * Into combat mode (Andy, 2026-12-01: "selecting a weapon from that menu should put you into combat mode"): from the
-	 * toolbelt menu and the weapon wheel when a weapon, a shield or bare hands is picked. It undoes turning it off with its
-	 * key; the next tick puts it on, if the player is fit to fight.
+	 * toolbelt menu and the weapon wheel when a weapon, a shield or bare hands is picked. The next tick puts it on, if the
+	 * player is fit to fight, and it stays on till its key turns it off.
 	 */
 	public static void enter() {
-		playerOff = false;
+		playerOn = true;
+	}
+
+	/** Whether Combo Clash is here and its combat mode is off for us (the lock is then the social one, {@code LockOnClient#soft}). */
+	public static boolean off() {
+		return combatMode != null && !active();
 	}
 
 	/** Whether Combo Clash has us stunned: Alt is its evasive then, not our dodge. */
@@ -258,7 +269,7 @@ public final class ComboClashClient {
 			|| DinoClient.riddenDino() != null || player.getAttached(GravityPower.GRIP) != null || Ledge.onLedge(player)
 			|| WebSymbioteClient.inputLocked()
 			|| ZFighterGrab.holding(player) || ApeSmashClient.holdsAttack(minecraft) || RaceHoldClient.holding() || ZFighterPowerClient.holdCombo()
-			|| ChronoFlowClient.ownsAttack(player) || WindStaffSurge.eligible(player);
+			|| ChronoFlowClient.ownsAttack(player) || WindStaffSurge.eligible(player) || com.jaymospowers.combat.Seize.grappling(player);
 	}
 
 	/** At a block: a pick, shovel or hoe always digs it; anything else does when there's no fight about. */
@@ -285,10 +296,12 @@ public final class ComboClashClient {
 		boolean mode = active();
 		if (mode != seen && togglePressed) {
 			// its own key: the player's choice for the rest of the session
-			playerOff = !mode;
+			playerOn = mode;
 		}
 		boolean fit = !player.isSpectator() && !ComboClashCompat.cantFight(player);
-		boolean want = fit && (!playerOff || ChronoFlow.on(player) || LockOnClient.locked() != null);
+		// a lock on someone who means to fight (a monster, or anyone set on a fight) puts it on; a lock on someone to talk to
+		// leaves it as the player has it, the social lock's dot (LockOnClient#soft)
+		boolean want = fit && (playerOn || ChronoFlow.on(player) || LockOnClient.fightLock());
 		if (want != mode) {
 			try {
 				combatMode.setBoolean(null, want);

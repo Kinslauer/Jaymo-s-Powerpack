@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "#jaymoskingdoms:illager_sites",
+    "minecraft:pillager_outpost",
+    {"id": "structures:pillager_castle", "required": false}
+  ]
+}

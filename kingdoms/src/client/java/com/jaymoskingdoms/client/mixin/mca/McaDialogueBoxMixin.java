@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.jaymoskingdoms.client.DialogueCinematic;
 import com.jaymoskingdoms.client.TalkFirst;
 import com.jaymoskingdoms.client.TalkWheel;
+import com.jaymoskingdoms.client.WheelCentre;
 import com.jaymoskingdoms.client.Ui;
 import com.jaymoskingdoms.client.hud.HudStyle;
 import java.util.List;
@@ -49,18 +50,28 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * <p>Andy (2026-11-25): "I want all interactions accessible through talk". The wheel also carries a spoke for each of MCA's
  * buttons on the page laid out ({@link TalkFirst}): Family Tree and Ask of them... ahead of the talk's answers, and on Ask
  * of them... and the pages under it their buttons and Back. The column above holds Gift and Trade only.
+ *
+ * <p>Andy (2026-12-01): "the sections of the talk wheel should branch based on topic like the gif instead of scrolling
+ * tabs". {@link TalkFirst} puts topics on the first ring and keeps every other ring short with More..., so the scroll
+ * wheel's pages are only a last resort; the middle shows who they are, their mood and your hearts ({@link WheelCentre}).
  */
 @Mixin(InteractScreen.class)
 abstract class McaDialogueBoxMixin extends Screen {
-	/** Most answers on the wheel at once; the scroll wheel turns to the rest. */
+	/**
+	 * Most spokes on the wheel at once (the first ring's reply, Quests, topics and leave-taking all fit; {@link TalkFirst}
+	 * keeps every other ring to {@link TalkFirst#PER_RING} with More...); past it, the scroll wheel would turn to the rest.
+	 */
 	@Unique
-	private static final int PER_PAGE = 8;
+	private static final int PER_PAGE = 10;
 	/** The wheel's right margin, its gap to the column above and the line box below, the label's padding and height, and widest label (GUI pixels). */
 	@Unique
 	private static final int RIGHT_GAP = 10, GAP = 6, LABEL_PAD = 4, LABEL_HIGH = 12, LABEL_MAX = 110;
 	/** The wheel's radius at least and at most, and the dead middle where pointing picks nothing (GUI pixels). */
 	@Unique
 	private static final int RADIUS_MIN = 22, RADIUS_MAX = 46, DEAD = 7;
+	/** The least radius the middle's lines ({@link WheelCentre}) are drawn in. */
+	@Unique
+	private static final int CENTRE_RADIUS = 34;
 	/** The line under the wheel: its wrap width, most rows, and the room kept for it so the wheel never jumps (GUI pixels). */
 	@Unique
 	private static final int LINE_WIDTH = 190, LINE_ROWS = 3, LINE_ROOM = DialogueCinematic.BOX_PAD * 2 + (LINE_ROWS + 1) * 10 + 2;
@@ -123,6 +134,8 @@ abstract class McaDialogueBoxMixin extends Screen {
 	@Inject(method = "setDialogue", at = @At("TAIL"))
 	private void jaymoskingdoms$newQuestion(String question, List<String> answers, CallbackInfo ci) {
 		this.jaymoskingdoms$page = 0;
+		// (Andy 2026-12-01) the first ring starts on its topics again
+		TalkFirst.newQuestion();
 		if (this.dialogQuestionText == null) {
 			// (a talk gone back to the wheel brings answers with no new words, and to MCA no words is no talk: the wheel
 			// stayed away and took no clicks)
@@ -272,10 +285,12 @@ abstract class McaDialogueBoxMixin extends Screen {
 			int px = cx + (int) Math.round(radius * Math.sin(a)), py = cy - (int) Math.round(radius * Math.cos(a));
 			g.fill(px, py, px + 1, py + 1, DialogueCinematic.BORDER_TOP);
 		}
+		// (Andy 2026-12-01) who they are, their mood and your hearts in the middle, when there's room for it
+		boolean centre = radius >= CENTRE_RADIUS && pages <= 1;
 		for (int i = 0; i < n; i++) {
 			double s = Math.sin(i * step), c = Math.cos(i * step);
 			int thick = i == lit ? 2 : 1, color = i == lit ? ARM_LIT : ARM;
-			for (int r = DEAD; r <= radius; r++) {
+			for (int r = centre ? radius - 8 : DEAD; r <= radius; r++) {
 				int px = cx + (int) Math.round(r * s), py = cy - (int) Math.round(r * c);
 				g.fill(px, py, px + thick, py + thick, color);
 			}
@@ -290,7 +305,9 @@ abstract class McaDialogueBoxMixin extends Screen {
 			g.text(this.font, labels[i], b[0] + LABEL_PAD, b[1] + (LABEL_HIGH - this.font.lineHeight) / 2 + 1, i == lit ? HOVER : ANSWER);
 		}
 		// the middle: which page of how many, when there's more than one
-		if (pages > 1) {
+		if (centre && this.villager.asEntity() instanceof net.minecraft.world.entity.LivingEntity who) {
+			WheelCentre.draw(g, this.font, WheelCentre.lines(who, -1), cx, cy, radius * 2 - 12);
+		} else if (pages > 1) {
 			String pageText = (page + 1) + "/" + pages;
 			g.text(this.font, pageText, cx - this.font.width(pageText) / 2 + 1, cy - this.font.lineHeight / 2 + 1, ANSWER);
 		} else {

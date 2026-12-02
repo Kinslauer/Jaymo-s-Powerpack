@@ -7,7 +7,7 @@
   "spell.jaymoskingdoms.night_gaze.description": "A red laser out of both eyes for a second, exactly where you look: a Frost-born's beam in blood, hurting what it touches and sometimes taking or breaking the part it lands on. Costs 200 mB.",
   "gui.jaymoskingdoms.story.hint.122": "A vampire's Blood Dash, Groundpound, Blood Gaze (a second's red laser from the eyes) and Feed sit on the skill bar beside the hotbar, with the shapes, the stare and the claws.",
   "spell.jaymoskingdoms.night_feed.name": "Feed",
-  "spell.jaymoskingdoms.night_feed.description": "Empty-handed, at the prey in front of you (the one in your sights first): take them by the throat and drink fast as you walk; Feed again throws them, through anything softer than stone if you're well fed. A sleeper gets a quiet first bite. Downed ones too. Every drink fills your blood.",
+  "spell.jaymoskingdoms.night_feed.description": "Empty-handed, at the prey in front of you (the one in your sights first): take them by the throat and drink fast as you walk; right click throws them, through anything softer than stone if you're well fed. A sleeper gets a quiet first bite. Downed ones too. Every drink fills your blood.",
   "message.jaymoskingdoms.feed.none": "No one close enough to feed on.",
   "message.jaymoskingdoms.feed.hand": "Empty your hand to feed.",
   "spell.jaymoskingdoms.night_bat.name": "Bat",

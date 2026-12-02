@@ -178,6 +178,19 @@ public final class Temperaments {
 		return t;
 	}
 
+	/**
+	 * (Andy, 2026-12-01: "everyone should have responses and interactions based on temperament, some may skip the
+	 * introductions") The cheerful and the kindhearted don't wait to be asked: they talk with a stranger straight away and
+	 * give their name as they start ({@code McaBridge#forwardOpening}). Read on the client too (the talk wheel's stranger page).
+	 */
+	public static boolean forward(Entity e) {
+		Temperament t = humanoid(e) ? Temperament.byKey(e.getAttached(TEMPERAMENT)) : null;
+		return t == Temperament.CHEERFUL || t == Temperament.KINDHEARTED;
+	}
+
+	/** A greedy one overlooks your blood while you carry this much (silver), as {@link Introductions#wary} has it. */
+	static final int GREEDY_OVERLOOKS = 20;
+
 	static boolean is(Entity e, Temperament t) {
 		return humanoid(e) && Temperament.byKey(e.getAttached(TEMPERAMENT)) == t;
 	}
@@ -279,6 +292,12 @@ public final class Temperaments {
 	/** {@code helper} comes over to downed {@code player}: a word in their own manner. */
 	static void comes(ServerLevel level, LivingEntity helper, ServerPlayer player) {
 		Temperament t = of(helper);
+		if (t == Temperament.KINDHEARTED && helper instanceof Villager v && Prejudice.minds(v, player) > 0.0F) {
+			// (temperament picks) a kindhearted one who minds your blood comes all the same, and says so
+			Speech.sayTo(level, helper, player, Dialects.trShared(helper, "temperament.jaymoskingdoms.ways.kindhearted.feud_help." + level.getRandom().nextInt(LINES)),
+				Speech.WHITE);
+			return;
+		}
 		if (t != null) {
 			// (0.7.490) an orc or goblin helper speaks in its own dialect
 			Speech.sayTo(level, helper, player, Dialects.trShared(helper, "temperament.jaymoskingdoms." + t.key() + ".help." + level.getRandom().nextInt(LINES)),

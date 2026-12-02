@@ -77,6 +77,7 @@ public final class ModelPoses {
 		GravityBoardPose.applyModel(model, state);
 		GravityKneelPose.applyModel(model, state);
 		GravityArmPose.applyModel(model, state);
+		com.jaymospowers.client.combat.GrapplePose.applyModel(model, state);
 		DarktidePose.applyModel(model, state);
 		XenoformFlightPose.applyModel(model, state);
 		XenoformSlap.applyModel(model, state);

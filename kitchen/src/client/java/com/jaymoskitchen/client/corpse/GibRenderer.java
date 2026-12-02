@@ -98,10 +98,40 @@ public class GibRenderer extends EntityRenderer<Gib, GibRenderer.State> {
 	/** Each chunk's box and skin, worked out once. */
 	private final Map<Gib, Piece> pieces = new java.util.WeakHashMap<>();
 
+	/**
+	 * Andy (2026-12-01), dinosaurs: "do they decompose and gib?" A chunk of a body whose renderer doesn't draw the game's
+	 * model parts, so there's no box to cut (Jaymo's Powers' dinosaurs, drawn from their own skeleton): drawn by whoever
+	 * knows that model. It's drawn about its own middle in blocks, y up, as if the body were man-sized ({@link Gib#size}
+	 * scales it after).
+	 */
+	public interface Chunk {
+		/** Half its height lying at rest (blocks). */
+		float halfHeight();
+
+		void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, int tint);
+	}
+
+	/** Gives a chunk of {@code body} (a body only it can draw; null for any other), picked by {@code random}. */
+	public interface ChunkSource {
+		@Nullable Chunk chunk(Entity body, RandomSource random);
+	}
+
+	/** Who can cut chunks from bodies the game's model parts don't draw (see {@link Chunk}). */
+	public static final List<ChunkSource> CHUNK_SOURCES = new java.util.concurrent.CopyOnWriteArrayList<>();
+
 	/** A box cut loose (alone in a part of its own, at no pose), its skin, its middle (pixels) and how much it's shrunk. */
-	record Piece(ModelPart part, Identifier texture, float x, float y, float z, float fit, float halfHeight, @Nullable UvMapping uv) {
+	record Piece(@Nullable ModelPart part, Identifier texture, float x, float y, float z, float fit, float halfHeight, @Nullable UvMapping uv,
+		@Nullable Chunk chunk) {
 		Piece(ModelPart part, Identifier texture, float x, float y, float z, float fit, float halfHeight) {
-			this(part, texture, x, y, z, fit, halfHeight, null);
+			this(part, texture, x, y, z, fit, halfHeight, null, null);
+		}
+
+		Piece(ModelPart part, Identifier texture, float x, float y, float z, float fit, float halfHeight, @Nullable UvMapping uv) {
+			this(part, texture, x, y, z, fit, halfHeight, uv, null);
+		}
+
+		static Piece of(Chunk chunk) {
+			return new Piece(null, MEAT, 0.0F, 0.0F, 0.0F, 1.0F, chunk.halfHeight() * 16.0F, null, chunk);
 		}
 
 		static Piece of(ModelPart.Cube cube, Identifier texture) {
@@ -173,6 +203,12 @@ public class GibRenderer extends EntityRenderer<Gib, GibRenderer.State> {
 		}
 		Entity body = gib.clientBody();
 		if (body != null) {
+			for (ChunkSource source : CHUNK_SOURCES) {
+				Chunk chunk = source.chunk(body, RandomSource.create(gib.getId() * 7919L));
+				if (chunk != null) {
+					return Piece.of(chunk);
+				}
+			}
 			EntityRenderer<? super Entity, ?> renderer = this.entityRenderDispatcher.getRenderer(body);
 			if (renderer instanceof LivingEntityRenderer<?, ?, ?> living
 				&& renderer.createRenderState(body, partialTicks) instanceof LivingEntityRenderState bodyState) {
@@ -208,6 +244,14 @@ public class GibRenderer extends EntityRenderer<Gib, GibRenderer.State> {
 		poseStack.rotateDegrees(Axis.YP, -state.yaw);
 		// tumbling end over end; at rest (a half turn) it lies as it fell
 		poseStack.rotateDegrees(Axis.ZP, state.spin);
+		if (piece.chunk() != null) {
+			// its own geometry, in blocks and the right way up
+			poseStack.scale(size * (state.flat ? FLAT_WIDE : 1.0F), size * (state.flat ? FLAT_THIN : 1.0F), size * (state.flat ? FLAT_WIDE : 1.0F));
+			piece.chunk().submit(poseStack, collector, state.lightCoords, state.tint);
+			poseStack.popPose();
+			super.submit(state, poseStack, collector, camera);
+			return;
+		}
 		poseStack.scale(-scale * (state.flat ? FLAT_WIDE : 1.0F), -scale * (state.flat ? FLAT_THIN : 1.0F), scale * (state.flat ? FLAT_WIDE : 1.0F));
 		poseStack.translate(-piece.x(), -piece.y(), -piece.z());
 		collector.submitModelPart(piece.part(), poseStack, RenderTypes.entityCutout(piece.texture()), state.lightCoords,

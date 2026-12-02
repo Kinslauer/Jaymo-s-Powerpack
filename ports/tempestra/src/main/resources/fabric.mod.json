@@ -1,0 +1,30 @@
+{
+	"schemaVersion": 1,
+	"id": "tempestra",
+	"version": "${version}",
+	"name": "Tempestra",
+	"description": "A client-side lightning visual overhaul: thin, branching, glowing bolts. Ported to 26.3 for Jaymo's Powers.",
+	"authors": [
+		"Moth"
+	],
+	"contributors": [
+		"Jaymo's Powers (26.3 port)"
+	],
+	"contact": {
+		"homepage": "https://modrinth.com/mod/tempestra",
+		"sources": "https://github.com/SyntaxyBoi/Tempestra"
+	},
+	"license": "CC-BY-SA-4.0",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"moth.tempestra.client.TempestraClient"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.19.5",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

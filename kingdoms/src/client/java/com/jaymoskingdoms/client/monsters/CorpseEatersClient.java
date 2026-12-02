@@ -14,11 +14,11 @@ import net.minecraft.client.renderer.entity.EntityRenderers;
  * isn't drawn. The nest and the old bones are plain block models (models/block/, cut out by their render_type).
  */
 public final class CorpseEatersClient {
-	/** Gnawers are drawn at half the model's size (Andy: "half their current size"), their leaders at three quarters ("add another
-	 * quarter of the size to the leaders"). */
-	static final float GNAWER_SCALE = 0.5F, LEADER_SCALE = 0.75F;
+	/** Gnawers are drawn about a wolf's size (Andy, 2026-12-01: "please make grave gnawers about wolf sized"), three quarters of the
+	 * model; their leaders a head bigger still. */
+	static final float GNAWER_SCALE = 0.75F, LEADER_SCALE = 0.95F;
 	/** Shadows (blocks), each drawn at its model's size. */
-	static final float GNAWER_SHADOW = 0.25F, LEADER_SHADOW = 0.5F, BLOATED_SHADOW = 0.6F, BRUTE_SHADOW = 1.2F, BURROWER_SHADOW = 0.5F;
+	static final float GNAWER_SHADOW = 0.4F, LEADER_SHADOW = 0.6F, BLOATED_SHADOW = 0.6F, BRUTE_SHADOW = 1.2F, BURROWER_SHADOW = 0.5F;
 
 	private CorpseEatersClient() {
 	}

@@ -19667,3 +19667,123 @@ Factions now belong to a people — Human, Nonhuman, Bandit, Pirate, Greenskin, 
 - Without MCA, the old talk card stays.
 - Classes: `ForestRangers` (`is`, `opening`, `answered`, `ANSWERS`), `McaBridge.rangerOpening`, `LeafCloak.sell`, `Conversations.inTalk`; filtered in `McaAnswersMixin`, answered in `McaDialogueMixin`; answers in `data/jaymoskingdoms/dialogues/main.json`.
 - Built; not played.
+
+## 0.15.31 (2026-12-01): Boss intro films frame creatures drawn bigger than their hit box (#2545)
+
+- Halcyon is a 100 block whale on a 6 block hit box, so the intro's creature shot was set back from the box and sat
+  inside her. `BossIntroClient.DRAWN` gives such a creature its drawn size and middle, every shot is placed from that,
+  and a creature over 12 blocks is never filmed from nearer than 0.8 of its size, nor pulled inside itself by an island
+  between the camera and it.
+- Built; not played.
+
+## 0.15.32 (2026-12-01): whales and other sea giants spawn only in deep, open water (#2544)
+
+- **Deep water only**: whales and the sea's other giants no longer spawn on shallow banks inside deep-ocean biomes (Andy's clip: a whale over sand a few blocks deep). When they spawn naturally or with a new chunk, the water under them must be at least 14 blocks deep, surface to floor. At least 7 of 8 points in a 12-block ring around them must also be 10 or more blocks deep, so they don't spawn at the edge of a hole or a trench.
+- Covers Kingdoms' great whales, Naturalist's whales, Alex's Mobs' cachalots, orcas and giant squid, and any other water mob 3 or more blocks wide. A manta ray (2.2 wide) is unaffected. Spawn eggs, spawners, commands and the whalers' pods are unaffected too.
+- `seas/DeepWaterGiants`, `mixin/tweaks/GiantsDeepWaterMixin` (on `SpawnPlacements.checkSpawnRules`, which both natural and chunk-generation spawning call in 26.3).
+- Built; not played. Not checked: the actual hitbox widths of Naturalist's and Alex's whales. They're caught by name either way.
+
+## 0.15.33 (2026-12-01): The Thirst for Blood laser takes off limbs on contact (#2547)
+
+- Andy: "lasers should now take off limbs on contact, but not the head unless downed". The Thirst for Blood weapon's laser (FtsWeapons) takes off every limb its line touches, and the head only when the target is downed, through Powers' dismemberment (`PowersCompat.laser`). Without Powers nothing changes.
+- Built; not played.
+
+## 0.15.34 (2026-12-01): loading hint for the grapple; right click throws a vampire's prey and a big Druid's grab (#2540)
+
+- Hint 336: how to grapple (sneak + right-click within 2 blocks, 1.2 s wind-up) and the jab, punch, slam and throw.
+- **Right click throws what a key put in your hand** (Andy: "this should get the right click to throw, but stay as a key to activate"): a vampire's prey held by the throat (Feed still grabs; Feed again still throws too) and a big Druid's creature in hand (the size key still grabs; holding it again still throws). BloodGrab.Release is now sent (it never was), SizeArts.HOLDING (synced) and SizeArts.Hurl, client HeldThrowClient. Feed's, the controls' and the Sizes' text and hint 120 say right click.
+- Built (compiles); not played.
+
+## 0.15.35 (2026-12-01): Greet, compliment or antagonize whoever you're locked on to (#2548)
+
+- **Talk through the social lock** (Andy: "from there you can greet antagonize or compliment npcs and humanoids you encounter. this way talk can ensue through chat bubbles, tensions can rise and fall, and fights can be ended before conflict arises, especially if you were to get the drop on them"). With the social lock (out of combat mode) on a villager, townsfolk, raider, illager, witch, piglin or player within 12 blocks, a talk wheel stands left of the dot, so you can engage them from a distance well outside talking reach (Andy: "the point is to be able to engage with villagers from a distance outside of talk range"). Its spokes are topics (Andy: "the sections of the talk wheel should branch based on topic like the gif instead of scrolling tabs"): **Friendly** (Greet, Wave, Compliment, Thank them, Encourage), **Funny** (Crack a joke, Tease), **Mean** (Antagonize, Mock, Rude gesture) and, once there's something to calm, **Calm things** (Defuse, Apologise, Stand down). Scroll turns the lit spoke round, right click opens a topic (Back returns), and right click on a line says it; a topic with only one line shows the line itself. The middle shows their name, mood, where you stand (Stranger, Acquaintance, Friend...) and your hearts. Within a right click's reach of one of MCA's folk, **Talk** (or Bow, or Introduce yourself) is the last spoke for the usual talk; sneak + right click is untouched (trading). Your line shows as a bubble over your head and they answer over theirs a moment later, in their own temperament's words (lang part `hails`). `Hails`, `client.HailsClient`, `mixin.tweaks.HailUseMixin`.
+- **Tension**: everyone keeps a hidden tension with you (0-6) that eases off by itself at their temperament's pace (cheerful and hotheaded cool in 15 s a point, spiteful 90 s). The dot is white, amber once they're tense, red once they square up.
+- **Greet** eases it a little; someone who can't stand you answers coldly. **Compliment** eases it as their nature takes praise (the proud love it, the suspicious and spiteful don't buy it); the first that lands each day is remembered as kind words and is a heart with MCA's folk; a third within two minutes is flattery and does nothing (a second, for the suspicious).
+- **Antagonize** raises it by temperament (hotheads fastest, the cheerful laugh off the first). The first each day is remembered as rudeness and costs a heart. They answer back, then warn you, then square up (stop and face you for 12 s); the timid run, and the kindhearted, cheerful, devout and gloomy walk off instead. Push past that and the brave, hotheaded, proud and spiteful throw the first punch: a one-on-one brawl that's no crime of yours, since they started it (`Retaliation.provoked`). A guard shoves you back with a last warning instead; anyone else is done with you.
+- **Defuse** (once they're tense) brings it down if their nature allows; it ends squaring up, and a fight they picked over words before more than one of your blows has landed (`Retaliation.talkedDown`).
+- **Stand down** (a weapon in hand, at a foe or anyone squaring up): if you got the drop on them (they aren't set on you yet, and you're behind them or they're still thinking you over), most back off; face to face, few do, the timid most and hotheads least. Remembered as a threat.
+- **Foes can be talked to too**: greeting, complimenting or defusing a raider, illager or anyone set on you is a parley. If it takes (by temperament, halved once they're after you) they leave you be for a minute (90 s after a stand-down), which `ThinkFirst` heeds, until you hit them. Fail, or antagonize one, and they come for you.
+- **Wave, thanks, encouragement, jokes and teasing** go down by temperament: a joke lands with the cheerful, hotheaded, greedy and brave and falls flat with the gloomy, devout and proud; encouragement warms the timid, gloomy, brave, dutiful and kindhearted and needles the proud and spiteful; a tease is fun to the cheerful and brave and an insult to the proud, spiteful, hotheaded and timid. Liked, it eases tension a point and (once a day for each) is a heart with MCA's folk; a tease taken badly costs one. The same thing again within 40 s wears thin ("Again? I heard you the first time."). **Mock** cuts deeper than Antagonize, a **Rude gesture** a little less. **Apologise** works like Defuse, a little likelier to be taken.
+- **The talk wheel branches by topic too**: MCA's talk no longer pages through answers with the scroll wheel. The first ring is the reply to what they said, Quests (when they have a mark), then **Friendly**, **Funny**, **Get to know**, **Close**, **Mean**, **Ask a favour** and **More**, and Take your leave last; each topic opens to its answers with Back. Compliment, Encourage, Tease, Antagonize, Mock and Rude gesture are on it too (they answer in the talk box), and squaring up, running off or a stand-down ends the talk. Any ring with more than 8 spokes ends in **More...** to the rest. The wheel's middle shows their name, mood, where you stand and your hearts. `client.TalkFirst`, `client.mixin.mca.McaDialogueBoxMixin`, `client.WheelCentre`, `client.TopicWheel`.
+- **Hearts you gain or lose show**: every change in an MCA villager's hearts for you (MCA's chat, jokes, hugs, gifts, quests, our compliments and slights) pops "+1 ❤" in green or "-1 ❤" in red over their head, rising and fading over 2.5 s, and the latest change shows beside the hearts in the wheel's middle for 4 s. `HeartPops`, `mixin.mca.McaHeartPopMixin`, `client.HeartPopsClient`.
+- Powers' lock turns to a dot while the one locked hasn't seen you: for monsters it asks our senses (`Senses.unaware`: not after you, you out of its view or it searching), via `Hails.shareSenses`.
+- Not done: the temperament greetings as you pass, stares, slights and feuds from the temperament pick list (another thread, PR #2535).
+- Built; not played.
+
+## 0.15.36 (2026-12-01): Structures mod: every structure placed for a reason (#2549)
+
+- **New structures in the pack**: GaraKrral's Structures (4.6) and Structures+ (3.2) ship unchanged (their licence allows
+  modpacks but no edits), and Kingdoms gives each Structures building a reason to stand where it does, through its own tags:
+  - **Lone homes**: the farmstead cottage, mangrove stilt hut and overgrown manor stand within a day's ride of a town (homesteads),
+    and farms can spawn beside them. The two-storey trading house stands on the road in, within about 300 blocks of a town.
+  - **Camps and work sites**: the red pavilion camp pitches 100 to 400 blocks out from a town; log piles and tree swings stand
+    within about 100 blocks of a home, and only a share of them (half the log piles, a third of the swings).
+  - **Watch and war**: the stone turret joins the fire watches on realm borders. The illager fort keeps at least 130 blocks from
+    anything lived in. The castle under siege only stands where an illager hold (our illager sites, pillager outposts, the
+    illager fort) lies within about 250 blocks to have sent the army.
+  - **Ruins**: the stone corner and mossy hall are ruins with heirs (a living town near, or harsh land); the ruined council
+    chamber joins our old cities (never on anything lived in); the silverfish keep stands at least 190 blocks from anything
+    lived in.
+  - **Shrines**: the mossy chick statues are harvest shrines, only within about 100 blocks of a farm's fields, and only one in four.
+  - The Nether pit and End ship keep their own placement (Hornkin war forts rise near players as they play, so there are
+    no forts in the world to place the pit by).
+- **Inside the buildings** (`StructuresModSites`, added to each Structures piece as it places, their files untouched):
+  - The tree swings come without their wild wolves (they'd be at the family's sheep), and the acacia swing's starter
+    bonus chest is an ordinary house chest.
+  - The silverfish keep is a Stormborn tomb now: its zombie spawners raise draugr, its skeleton spawners silver skeletons,
+    and a sleeping Skeleton Lord stands in the middle of its top floor.
+  - The illager fort's pillager and vindicator spawners are gone; two illagers stand where each one was and stay, so the
+    fort is held, not a mob farm. The villagers locked in it are real captives now, held for the nearest town, so
+    freeing them works like any other captive.
+  - The castle under siege waits, frozen, until a player first comes within about 80 blocks; then the battle starts in
+    front of them, and whoever wins holds the castle. The castle keeps its iron golems (its own), and the illager army
+    brings two redstone golems, which go for the iron golems when the fight starts.
+  - The stone turret's one barrel is the watch's powder store: gunpowder, round and stone shot, now and then grape shot,
+    iron nuggets, paper, string and charcoal (a new loot table). The other barrel keeps its own loot.
+  - The ruined council chamber's old librarian is the hall's keeper: talking to them, they read you the last council's
+    minutes, one sitting a day (five in all), and stay near the hall. The lectern holds a new lore book, "The Last Sitting".
+  - Each mossy chick statue has a Hearthkeeper shrine at its foot (the patrons' shrine, already given), a harvest shrine.
+  - The first time a player comes near a blackstone pit in the Nether, a Hornkin band (three warriors and a brute) comes in
+    at one side and piglins (three and a brute) at the other, and they fight for its gold.
+  - The End ship is unchanged: the End only opens at Knowledge level 5, so its elytra comes late.
+- `PlacementReasons`: four new rules (`shrines_by_fields`, `lairs_apart`, `holds_apart`, `sieges_by_holds`) and thinning
+  (`thin_quarter` / `thin_third` / `thin_half`, a seed-and-chunk roll that leaves the structure's own layout alone).
+- Fix: the five old-age ruins (anvil, court, deep, pillared, truth) wrote their stone golem's spawn as `minCount`/`maxCount`,
+  which 26.3 rejects ("No key count"), so the game refused Kingdoms' worldgen data. Now `count`.
+- Tested: a Kingdoms dev server boots with both jars, no data errors, and the start-up log lists no Structures building without
+  a reason; `locate` finds the cottage and trading house (before the inside changes, which are built but not run). Not played.
+  Lore: the council halls, old keeps, sieges and forts, border turrets, blackstone pits and harvest shrines are new
+  placements in Lore.md for Andy to approve. Structures+'s nine buildings get their own pick list next.
+
+## 0.15.37 (2026-12-02): NPCs use their blood's abilities; Night Bleeders become vampire villagers; temperament talk (#2535)
+
+- **Every villager and townsfolk uses their blood's ability in a fight** (Andy: "All npcs should use all the skills that they have available"). Same move, numbers and cooldown as a player's heritage key, at a sensible moment: heals when hurt (Second Wind, Shed Skin, Tidal Breath, Verdant Bloom, Halo Pulse), wards and rallying cries as the foe closes (Shield Wall, Rune of Warding, Unbreakable Stand, War Cry, Howl, Forge Blessing...), leaps, dashes, pounces and Ender Step at a foe a way off, breaths and snares at a foe in front (fire/frost/storm/acid breath, Web Snare, Root Snare, Terra Quake, Grave Chill, Soul Harvest), veils and phases to get clear when badly hurt (Shadowmeld, Moonlit Veil, Spectral Phase, Foxfire, Phase Shift, Wind Burst, Mirror Shift, Siren's Charm), Tremorsense on a hidden foe, Conscript the Dead against monsters. Magic ones show the caster's hand gesture. At most one ability every 3 seconds each. `NpcKits`, `HeritageKits.castNpc`.
+- **The blood's own holds**: a Dawnborn's **Sunflare** by day whenever the undead come within 6 blocks (guards and everyone of that blood, fighting or not) or its foe is close; a Stormborn's **Thunderclap**, a real bolt, on a foe 5-32 blocks off under open sky; both gather for a second first. A Frostborn's **ice prison** on its foe, once a day as a player's (`FrostPrison.castNpc`). A Verdant's **stretch punch** at a foe 3-6 blocks off. The Bio-built and the Rubber-folk **engulf** a downed or weak monster close by (never a person), mending as a player does; harm breaks it off.
+- **Emberborn Kindle** sets blocks alight like a player's, so an Emberborn only uses it more than 96 blocks from its home and 48 from its bed. If a fire it lit spreads (within 10 blocks, for a minute), it goes and beats the flames out and says something that fits its temperament (two lines for each of the twelve, and for folk with none). `NpcKits.strayFire`, lang part `npc-kits`.
+- **Villagers awaken their blood** once they've lived 12 grown days: a burst of light, a line ("Something in my blood... it's awake."), and from then their moves are the awakened ones (shorter waits, the awakened forms, the Stormborn's chain bolt, the Frostborn's awakened prison) and a Frostborn can use **the beam** (24 blocks, 1.5 s). Goblin and orc blood never awakens.
+- **The Sylvan wood path**: rangers are now Sylvan about a third of the time, and a Sylvan villager with a straight line of wood to a far point (a ranger off hunting, anyone walking out of town) walks it on the path as a player does, at most every 40 s. `HeritageMoves.npcWoodPath`.
+- **Vampire villagers use their night forms**: any vampire (not only hunters) flies as a bat to a far point, goes to mist to escape when hurt, holds a foe with **the stare**, gives **Blood Gaze** and calls **the colony** on a foe, and wood hurts them more. `NpcVampires`.
+- **Night Bleeders are MCA vampires now** (Andy: "the night bleeder should be replaced with an MCA vampire, that hunts periodically in the same way and adopts all other behaviors"). Each bleeder that would appear is swapped for a visiting MCA villager turned a feeder vampire, which hunts on the same nights, bites with the plague and heals by it, throws bats and leaps, breaks into a Blightwing when struck down without a crit and mends from it later, burns in the sun and hides in shade, and leaves when no player has been near for five minutes. New Moon's cap counts them. Through a spyglass they aren't there, as the Bleeder wasn't, and one that comes in a raid's last waves is one of the raid: raiders and it leave each other be, the raid's bar and its count of raiders left include it, and the raid isn't won (nor the next wave sent) while it stands. A restart forgets which raid it came with.
+- **Temperament in introductions**: cheerful and kindhearted villagers skip the introduction and greet you by name first (lang part `temperament-talk`). A greedy one talks to you despite minding your blood if you carry 20 or more in coin; a proud one does if your standing is high. A tickable list of more temperament ideas is on the PR for Andy to pick from.
+- **Temperament picks** (Andy ticked every one): `TemperamentWays`, lang part `temperament-talk`.
+  - Meeting: a timid one stammers till asked twice or given a gift; a suspicious one asks your business first ("Tell them your business" gets the name unless they remember you lying, threatening or robbing; "Say it's none of theirs" ends the talk till tomorrow); a proud one below real standing gives only a family name; a dutiful guard stops a stranger in town for name and business, then gives theirs (once a day per town); a devout one asks your god (same patron warms, a rival's cools); a greedy one sells news ("Pay for news", 2 silver); a hothead stared at says so, then shoves, then starts a scrap of their own making; a spiteful one gives a neighbour's name, and the next neighbour you ask tells you the real one; a gloomy one gives a flat name and now and then turns away before a talk.
+  - Feuds (one who minds your blood): a brave one talks and offers a fair fight ("Settle it with a fair fight", an unranked duel; won, their household sets your blood aside); a kindhearted one gets you up anyway and says so; a timid one backs off and fetches kin or a guard; a spiteful one's tales make their town mind you for 3 days (a gift, apology or clearing the air with them ends it); a cheerful one jokes and needs half the hearts; a devout one sets it aside after an offering at their god's shrine with them by; a suspicious one follows you round town and calls the guard if you open a chest; a hothead shoves you, and hitting back is their scrap, not your assault.
+  - Everyday: greetings as you pass (each temperament, to a stranger, a friend or one they're cold to); slights kept by temperament (cheerful forget by next day, hotheads flare double that day and cool after two, gloomy half as long again, spiteful twice as long); caught pickpocketing (greedy take a cut and stay quiet, kindhearted ask why, hotheads swing, timid cry louder); when a monster hits you, a brave neighbour (or a greedy one you've traded with) fights it, a dutiful one calls a guard, a timid one hides; remarks on your blood's powers, the heritage key's moves (devout, suspicious, cheerful, proud, timid, greedy); Talk Them Round leaned by temperament (proud won't be talked down, greedy push prices up when you fail, timid give way, kindhearted go easy on the poor); news spreads twice as fast through the cheerful and greedy, half through the gloomy and suspicious; a word or two from those near when you go down, and the kindhearted and brave come to you first; at camp fires the cheerful start songs, the gloomy sit apart, gripe and brood and don't sing, and hotheads argue over the last of the roast.
+- **Grave gnawers are wolf-sized**: 0.6 x 1.1 (the leader 0.85 x 1.9), drawn smaller to match.
+- Rangers' talk was taken back out of this PR: PR #2533 gives them MCA's talk tree.
+- Not done: Deepborn ore sense stays player-only (it's a glow on the player's screen).
+- Built; not played.
+
+## 0.15.38 (2026-12-02): Roads out of towns generate again in One Dimension worlds (#2552)
+
+- **Roads from towns**: in a One Dimension (stacked) world, Moog's Paths never started a road from any town: villages, our realms' ATi compounds, Grim Kingdoms keeps and outposts, ATi homes and MVS houses. It looks for them through the level's own generator and structure placements, and a stacked level's are the whole stack's: no placements, and ground read off the Cloud Sea's overcast, where no town stands. Every spot came back empty. It now reads the Overworld band's own generator, placements and ground, as in an ordinary world, so roads leave towns again. Moog's own wandering trails get the same ground.
+- **Roads from the towns that are really there**: Moog's Paths works out which town stands at a spot by drawing from that spot's structure set the way the game does, but it read the set from the registry, which still holds only vanilla's five villages (the Epic towns). The world draws from our shared village pool of every mod's villages, so Moog's Paths could name an Epic town at a spot another mod's structure had won, and start a road from a town that isn't there. It now draws from the same pool the world uses.
+- New `mixin/moogspaths` (PathsOverworldBandMixin, PathFeatureOverworldBandMixin, PathsSharedPoolMixin; an optional config, skipped without Moog's Paths), `Stacked.overworldBand` and `SharedPools.drawnFrom`. Nothing changes in an ordinary world except the pool draw.
+- Roads only come with land generated after the update: chunks already made keep what they have.
+- Tested on a full-pack server, stacked world, seed 1337, with Moog's Paths' own `paths debug anchors`: before, every town spot within 1500 blocks of spawn came back "no structure generates here"; after, ATi compounds and homes are found and their roads planned, and the structure it names at a village spot matched what the world really built at the two spots checked. A gravel trail was found laid at ground height (Y 77 to 79), not in the clouds. Kingdoms' own King's Roads between realms weren't run (they need a player near a town); their code reads the Overworld band already. Not played.
+
+## 0.15.39 (2026-12-02): The villager statue is gone from world generation (#2553)
+
+- **No more villager statues**: Moog's Voyager Structures' villager statue has "village" in its name, so it was pooled with the towns and could win a village spot meant for a town (it took all seven spots near spawn on one test world). It no longer generates anywhere, in the pool or on its own spacing, and village spots go to towns again.
+- `SharedPools.REMOVED` lists structures taken out of the world; `withoutRemoved` strips them from the world's structure placement before the pools are made. Moog's own files are untouched.
+- Only land generated after the update: statues already built stay.

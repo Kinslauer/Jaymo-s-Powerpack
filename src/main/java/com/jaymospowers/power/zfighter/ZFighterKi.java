@@ -423,6 +423,11 @@ public final class ZFighterKi {
 
 	/** An armed Ki Blast lands at {@code at} ({@code struck} took the blow itself): the burst, and the blast round it. */
 	private static void detonate(ServerPlayer owner, Bolt bolt, Vec3 at, LivingEntity struck) {
+		// Andy (2026-12-01): "it should just operate like an explosive": everyone its burst hurts is under a blast (BlastGore)
+		com.jaymospowers.core.BlastGore.asBlast(owner, at, bolt.burst, () -> burstAround(owner, bolt, at, struck));
+	}
+
+	private static void burstAround(ServerPlayer owner, Bolt bolt, Vec3 at, LivingEntity struck) {
 		ServerLevel level = bolt.level;
 		DamageSource source = source(owner);
 		for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(bolt.radius),
@@ -641,7 +646,13 @@ public final class ZFighterKi {
 				return false;
 			}
 			target.setInvulnerableTime(0);
-			target.hurtServer(level, source(owner), bolt.damage);
+			if (bolt.kind == BOLT && bolt.burst > 0.0F) {
+				// Andy (2026-12-01): a ki blast "should just operate like an explosive": the blow it lands is the heart of its
+				// blast, so the body it strikes may be blown apart or lose a limb as one at an explosion's centre is
+				com.jaymospowers.core.BlastGore.asBlast(owner, target.position(), bolt.burst, () -> target.hurtServer(level, source(owner), bolt.damage));
+			} else {
+				target.hurtServer(level, source(owner), bolt.damage);
+			}
 			com.jaymospowers.core.trials.PowerTrials.count(owner, "zfighter.blast_hit", 1);
 			com.jaymospowers.core.trials.PowerTrials.reach(owner, "zfighter.blast_far", (int)owner.distanceTo(target));
 			push(target, bolt.velocity, 0.6, 0.2);
@@ -875,6 +886,11 @@ public final class ZFighterKi {
 
 	/** A Ki Bomb or the Spirit Bomb lands: everything near is hurt (the Spirit Bomb hurts only foes and shoves the rest aside). */
 	private static void burst(ServerPlayer owner, Bolt bolt, Vec3 at) {
+		// (as a Ki Blast's: an explosive, so what it hurts is under a blast, BlastGore)
+		com.jaymospowers.core.BlastGore.asBlast(owner, at, bolt.burst, () -> bombBurst(owner, bolt, at));
+	}
+
+	private static void bombBurst(ServerPlayer owner, Bolt bolt, Vec3 at) {
 		ServerLevel level = bolt.level;
 		DamageSource source = source(owner);
 		boolean spirit = bolt.kind == SPIRIT;

@@ -123,7 +123,7 @@ public final class ArmedPose {
 	/** From the avatar renderer's extractRenderState. */
 	public static void extract(Avatar entity, AvatarRenderState state, float partialTicks) {
 		if (entity instanceof net.minecraft.world.entity.player.Player player
-			&& com.jaymospowers.client.freerun.CoreMotionClient.active(player)) {
+			&& (com.jaymospowers.client.freerun.CoreMotionClient.active(player) || com.jaymospowers.combat.Seize.grappling(player))) {
 			state.setData(KEY, null);
 			return;
 		}

@@ -41,6 +41,8 @@ public final class DinoClient {
 		EntityRenderers.register(DinoEntities.VENOM_SPIT, NoopRenderer::new);
 		EntityRenderers.register(DinoEntities.TRANQ_DART, DartRenderer::new);
 		BlockEntityRenderers.register(DinoBlocks.SKULL_ENTITY, DinoSkullRenderer::new);
+		// gib chunks of a dinosaur's own hide and shape (Jaymo's Kitchen's gibs)
+		DinoChunk.register();
 		// riding a dinosaur: the special and roar keys (default M and backslash, clear of the power keys), the attack key bites
 		SPECIAL = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymospowers.dino_special", InputConstants.KEY_M, JaymosPowersClient.CATEGORY));
 		ROAR = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymospowers.dino_roar", InputConstants.KEY_BACKSLASH, JaymosPowersClient.CATEGORY));

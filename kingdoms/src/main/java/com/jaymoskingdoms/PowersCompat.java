@@ -606,6 +606,173 @@ public final class PowersCompat {
 		}
 	}
 
+	/**
+	 * Powers' {@code HeritageMoves.npcSunflare(LivingEntity, LivingEntity, boolean)}, {@code npcThunderclap(LivingEntity,
+	 * LivingEntity, boolean)}, {@code npcWoodPath(LivingEntity, Vec3, double)} and {@code npcWalking(LivingEntity)}.
+	 */
+	private static java.lang.invoke.@Nullable MethodHandle npcSunflare, npcThunderclap, npcWoodPath, npcWalking;
+	private static boolean lookedForBloodHolds;
+
+	private static void lookForBloodHolds() {
+		if (lookedForBloodHolds) {
+			return;
+		}
+		lookedForBloodHolds = true;
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		try {
+			Class<?> moves = Class.forName("com.jaymospowers.power.heritage.HeritageMoves");
+			java.lang.invoke.MethodType type = java.lang.invoke.MethodType.methodType(boolean.class, LivingEntity.class, LivingEntity.class, boolean.class);
+			npcSunflare = java.lang.invoke.MethodHandles.publicLookup().findStatic(moves, "npcSunflare", type);
+			npcThunderclap = java.lang.invoke.MethodHandles.publicLookup().findStatic(moves, "npcThunderclap", type);
+			npcWoodPath = java.lang.invoke.MethodHandles.publicLookup().findStatic(moves, "npcWoodPath",
+				java.lang.invoke.MethodType.methodType(boolean.class, LivingEntity.class, net.minecraft.world.phys.Vec3.class, double.class));
+			npcWalking = java.lang.invoke.MethodHandles.publicLookup().findStatic(moves, "npcWalking",
+				java.lang.invoke.MethodType.methodType(boolean.class, LivingEntity.class));
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' heritage holds for villagers", e);
+		}
+	}
+
+	/** A Dawnborn villager's Sunflare (Powers' left hold, {@link NpcKits}). False without Powers, or by night. */
+	public static boolean npcSunflare(LivingEntity caster, @Nullable LivingEntity foe, boolean awakened) {
+		lookForBloodHolds();
+		if (npcSunflare == null) {
+			return false;
+		}
+		try {
+			return (boolean)npcSunflare.invoke(caster, foe, awakened);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	/** A Stormborn villager's Thunderclap on {@code foe} (Powers' left hold, {@link NpcKits}). False without Powers, or with no sky. */
+	public static boolean npcThunderclap(LivingEntity caster, LivingEntity foe, boolean awakened) {
+		lookForBloodHolds();
+		if (npcThunderclap == null) {
+			return false;
+		}
+		try {
+			return (boolean)npcThunderclap.invoke(caster, foe, awakened);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	/** A Sylvan villager's wood path, straight for {@code to} through the trees (Powers' left hold, {@link NpcKits}). False without Powers. */
+	public static boolean npcWoodPath(LivingEntity caster, net.minecraft.world.phys.Vec3 to, double speed) {
+		lookForBloodHolds();
+		if (npcWoodPath == null) {
+			return false;
+		}
+		try {
+			return (boolean)npcWoodPath.invoke(caster, to, speed);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	/** Whether a Sylvan villager is on a wood path now. */
+	public static boolean npcWalking(LivingEntity caster) {
+		lookForBloodHolds();
+		if (npcWalking == null) {
+			return false;
+		}
+		try {
+			return (boolean)npcWalking.invoke(caster);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	/** Powers' {@code FrostBeam.npcBeam(LivingEntity, LivingEntity, boolean, int, boolean)} and {@code npcBeaming(LivingEntity)}. */
+	private static java.lang.invoke.@Nullable MethodHandle npcBeam, npcBeaming;
+	private static boolean lookedForBeam;
+
+	private static void lookForBeam() {
+		if (lookedForBeam) {
+			return;
+		}
+		lookedForBeam = true;
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		try {
+			Class<?> beam = Class.forName("com.jaymospowers.power.zfighter.FrostBeam");
+			npcBeam = java.lang.invoke.MethodHandles.publicLookup().findStatic(beam, "npcBeam",
+				java.lang.invoke.MethodType.methodType(boolean.class, LivingEntity.class, LivingEntity.class, boolean.class, int.class, boolean.class));
+			npcBeaming = java.lang.invoke.MethodHandles.publicLookup().findStatic(beam, "npcBeaming",
+				java.lang.invoke.MethodType.methodType(boolean.class, LivingEntity.class));
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' beam for villagers", e);
+		}
+	}
+
+	/**
+	 * A villager's beam at {@code foe} for {@code ticks}: an awakened Frostborn's white one from the hand, or a vampire's red
+	 * {@code gaze} from both eyes (Powers' FrostBeam, {@link NpcKits}, {@link NpcVampires}). False without Powers.
+	 */
+	public static boolean npcBeam(LivingEntity caster, LivingEntity foe, boolean gaze, int ticks, boolean awakened) {
+		lookForBeam();
+		if (npcBeam == null) {
+			return false;
+		}
+		try {
+			return (boolean)npcBeam.invoke(caster, foe, gaze, ticks, awakened);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	/** Whether a villager's beam is out now. */
+	public static boolean npcBeaming(LivingEntity caster) {
+		lookForBeam();
+		if (npcBeaming == null) {
+			return false;
+		}
+		try {
+			return (boolean)npcBeaming.invoke(caster);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	/** Powers' {@code Dismember.laser(LivingEntity, LivingEntity, Vec3, Vec3, double)}. */
+	private static java.lang.invoke.@Nullable MethodHandle laser;
+	private static boolean lookedForLaser;
+
+	/**
+	 * Andy (2026-12-01): "lasers should now take off limbs on contact, but not the head unless downed". A laser's line from
+	 * {@code from} to {@code to} ({@code radius} either side) takes off every limb of {@code target} it touches, and the head
+	 * only if {@code target} is downed, by Jaymo's Powers' dismemberment. False without Powers, or if nothing came off.
+	 */
+	public static boolean laser(net.minecraft.world.entity.LivingEntity target, net.minecraft.world.entity.@Nullable LivingEntity by,
+		net.minecraft.world.phys.Vec3 from, net.minecraft.world.phys.Vec3 to, double radius) {
+		if (!lookedForLaser) {
+			lookedForLaser = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					laser = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.core.Dismember"), "laser",
+						java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.world.entity.LivingEntity.class,
+							net.minecraft.world.entity.LivingEntity.class, net.minecraft.world.phys.Vec3.class, net.minecraft.world.phys.Vec3.class,
+							double.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' laser cuts", e);
+				}
+			}
+		}
+		if (laser == null) {
+			return false;
+		}
+		try {
+			return (boolean)laser.invoke(target, by, from, to, radius);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
 	/** Powers' {@code UndeadLeaps.leap(Mob, Vec3, Vec3)}. */
 	private static java.lang.invoke.@Nullable MethodHandle undeadLeap;
 	private static boolean lookedForUndeadLeap;
@@ -3958,6 +4125,8 @@ public final class PowersCompat {
 	private static java.lang.reflect.@Nullable Method lockPick;
 	private static java.lang.reflect.@Nullable Field lockLocked, lockBlind;
 	private static java.lang.reflect.@Nullable Constructor<?> lockPacket;
+	/** Powers' {@code LockOnClient.heldId()} and {@code softId()}: a fight's lock and the social lock (newer Powers). */
+	private static java.lang.reflect.@Nullable Method lockHeldId, lockSoftId;
 	private static boolean lookedForLock;
 
 	private static void lookForLock() {
@@ -3985,23 +4154,36 @@ public final class PowersCompat {
 		} catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
 			JaymosKingdoms.LOGGER.debug("Couldn't reach Jaymo's Powers' lock-on (older Powers?)", e);
 		}
+		try {
+			Class<?> client = Class.forName("com.jaymospowers.client.LockOnClient");
+			lockHeldId = client.getMethod("heldId");
+			lockSoftId = client.getMethod("softId");
+		} catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+			JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no social lock (older Powers?)", e);
+		}
 	}
 
 	/** Client side: whether this client's Powers lock-on holds a target now (false without Powers). */
 	public static boolean lockedClient() {
-		lookForLock();
-		try {
-			return lockLocked != null && lockLocked.getInt(null) >= 0;
-		} catch (ReflectiveOperationException | RuntimeException e) {
-			return false;
-		}
+		return lockedId() >= 0;
 	}
 
 	/** (0.7.381) The id of the foe Powers' client has locked, or -1 (none, or without Powers). */
 	public static int lockedId() {
 		lookForLock();
 		try {
-			return lockLocked == null ? -1 : lockLocked.getInt(null);
+			// a fight's lock only: the social lock (out of combat mode) is no one's here
+			return lockHeldId != null ? (int)lockHeldId.invoke(null) : lockLocked == null ? -1 : lockLocked.getInt(null);
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return -1;
+		}
+	}
+
+	/** Client side: the id of the one Powers' social lock holds (out of combat mode, {@link Hails}), or -1. */
+	public static int softLockId() {
+		lookForLock();
+		try {
+			return lockSoftId == null ? -1 : (int)lockSoftId.invoke(null);
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			return -1;
 		}
@@ -4083,6 +4265,33 @@ public final class PowersCompat {
 		}
 		try {
 			return lockTarget == null ? null : (LivingEntity)lockTarget.invoke(player);
+		} catch (Throwable e) {
+			return null;
+		}
+	}
+
+	/** Powers' {@code LockOn.focus(ServerPlayer)}. */
+	private static java.lang.invoke.@Nullable MethodHandle lockFocus;
+	private static boolean lookedForLockFocus;
+
+	/**
+	 * Whom {@code player}'s lock holds, the social lock's (out of combat mode) or a fight's, or null (always without Powers,
+	 * or with a Powers older than the social lock). {@link #lockTarget} is a fight's only.
+	 */
+	public static @Nullable LivingEntity lockFocus(net.minecraft.server.level.ServerPlayer player) {
+		if (!lookedForLockFocus) {
+			lookedForLockFocus = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					lockFocus = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.core.LockOn"), "focus",
+						java.lang.invoke.MethodType.methodType(LivingEntity.class, net.minecraft.server.level.ServerPlayer.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Jaymo's Powers has no social lock (older Powers?)", e);
+				}
+			}
+		}
+		try {
+			return lockFocus == null ? null : (LivingEntity)lockFocus.invoke(player);
 		} catch (Throwable e) {
 			return null;
 		}

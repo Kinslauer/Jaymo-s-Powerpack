@@ -74,12 +74,32 @@ public final class CarryClient {
 	/** Carried entity id → {back, left, backVel, leftVel, prevBack, prevLeft, lastVx, lastVz, lastYaw, trail, prevTrail}. */
 	private static final Map<Integer, float[]> SWAY = new HashMap<>();
 
+	/** A sneak + right-click hold while carrying is on (CarryUseMixin): its let-go throws (Carry.LetGo). */
+	public static boolean tossHeld;
+
 	private CarryClient() {
 	}
 
 	public static void init() {
 		ClientPlayNetworking.registerGlobalReceiver(Carry.Self.TYPE, (payload, context) -> selfCarrier = payload.carrier());
 		ClientTickEvents.END_CLIENT_TICK.register(CarryClient::tick);
+		ClientTickEvents.END_CLIENT_TICK.register(CarryClient::letGo);
+	}
+
+	/** The throw's hold let go: the server throws, by how long it was held. Letting go of sneak first calls it off. */
+	private static void letGo(Minecraft minecraft) {
+		LocalPlayer player = minecraft.player;
+		if (!tossHeld) {
+			return;
+		}
+		if (player == null || !Carry.isCarrying(player) || !player.isShiftKeyDown()) {
+			tossHeld = false;
+			return;
+		}
+		if (!minecraft.options.keyUse.isDown()) {
+			tossHeld = false;
+			ClientPlayNetworking.send(new Carry.LetGo());
+		}
 	}
 
 	/** Whether the local player is being carried right now (and by whom: their entity), or null. */

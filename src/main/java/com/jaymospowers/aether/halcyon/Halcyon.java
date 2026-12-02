@@ -57,6 +57,10 @@ public class Halcyon extends Mob {
 	static final double FIGHT_RADIUS = 90.0, FIGHT_SPEED = 0.3, FIGHT_TURN = 0.0027;
 	/** Freed and riderless: a slow loop about the town she was freed at. */
 	static final double FREE_RADIUS = 110.0, FREE_SPEED = 0.22, FREE_TURN = 0.0018;
+	/** How high over the town's plaza her middle flies in the fight and once freed, and how far ahead and below a rider's
+	 * flight looks for ground (blocks; they grow with her). */
+	static final double FIGHT_ABOVE = 8.0 + 6.0 * HalcyonBody.SCALE, FREE_ABOVE = 18.0 + 6.0 * HalcyonBody.SCALE;
+	static final double LOOK_AHEAD = 20.0 * HalcyonBody.SCALE, LOOK_BELOW = 8.0 * HalcyonBody.SCALE;
 	/** Docked this long (ticks) with nobody aboard, she goes back to wandering. */
 	static final int DOCK_TICKS = 2400;
 	/** Ridden: the lowest and highest she'll go (blocks over and under the town's plaza). */
@@ -178,8 +182,8 @@ public class Halcyon extends Mob {
 		if (this.level() instanceof ServerLevel server) {
 			this.serverTick(server);
 		} else if (this.random.nextInt(this.corruption() > 0.5F ? 2 : 6) == 0) {
-			Vec3 at = HalcyonBody.toWorld(this.position(), this.getYRot(), -22.0 + this.random.nextDouble() * 34.0, 2.0 + this.random.nextDouble() * 4.0,
-				(this.random.nextDouble() - 0.5) * 10.0);
+			Vec3 at = HalcyonBody.toWorld(this.position(), this.getYRot(), (-22.0 + this.random.nextDouble() * 34.0) * HalcyonBody.SCALE,
+				(2.0 + this.random.nextDouble() * 4.0) * HalcyonBody.SCALE, (this.random.nextDouble() - 0.5) * 10.0 * HalcyonBody.SCALE);
 			this.level().addParticle(this.corruption() > 0.5F ? ROT : SUN_MOTE, at.x, at.y, at.z, 0.0, -0.02, 0.0);
 		}
 	}
@@ -203,12 +207,12 @@ public class Halcyon extends Mob {
 			case CALLED -> this.flyToDock();
 			case DOCKED -> this.holdDock();
 			case BOSS -> {
-				this.flyLoop(this.centreX(), this.centreZ(), FIGHT_RADIUS, plaza + 14.0, FIGHT_SPEED, FIGHT_TURN);
+				this.flyLoop(this.centreX(), this.centreZ(), FIGHT_RADIUS, plaza + FIGHT_ABOVE, FIGHT_SPEED, FIGHT_TURN);
 				this.tickManeuver();
 			}
 			case FREED -> {
 				if (this.getControllingPassenger() == null) {
-					this.flyLoop(this.centreX(), this.centreZ(), FREE_RADIUS, plaza + 24.0, FREE_SPEED, FREE_TURN);
+					this.flyLoop(this.centreX(), this.centreZ(), FREE_RADIUS, plaza + FREE_ABOVE, FREE_SPEED, FREE_TURN);
 				}
 			}
 			default -> {
@@ -391,8 +395,8 @@ public class Halcyon extends Mob {
 		double speed = Mth.lerp(0.05, this.getDeltaMovement().horizontalDistance(), target);
 		double vy = -Math.sin(pr) * speed + input.y * 0.3;
 		// keep clear of the ground ahead, and within the sky's band
-		BlockPos ahead = BlockPos.containing(this.getX() - Math.sin(rad) * 20.0, this.getY() - 8.0, this.getZ() + Math.cos(rad) * 20.0);
-		if (!this.level().getBlockState(ahead).isAir() || !this.level().getBlockState(this.blockPosition().below(8)).isAir()) {
+		BlockPos ahead = BlockPos.containing(this.getX() - Math.sin(rad) * LOOK_AHEAD, this.getY() - LOOK_BELOW, this.getZ() + Math.cos(rad) * LOOK_AHEAD);
+		if (!this.level().getBlockState(ahead).isAir() || !this.level().getBlockState(this.blockPosition().below((int)LOOK_BELOW)).isAir()) {
 			vy = Math.max(vy, 0.35);
 		}
 		double plaza = this.bell == null ? this.cruiseY : this.bell.getY();

@@ -108,6 +108,12 @@ public class CorpseEntity extends Entity {
 	private static final int PIN_CHECK_TICKS = 20;
 	private static final EntityDataAccessor<Integer> POSE = SynchedEntityData.defineId(CorpseEntity.class,
 		EntityDataSerializers.INT);
+	/**
+	 * (Andy 2026-12-01) How many times it's been rolled over from the body menu: a body drawn lying on its side (an animal)
+	 * turns over onto its other side as everyone draws it ({@link #rollSide}, RagdollRig#tie).
+	 */
+	private static final EntityDataAccessor<Integer> ROLLS = SynchedEntityData.defineId(CorpseEntity.class,
+		EntityDataSerializers.INT);
 	private static final EntityDataAccessor<String> OWNER_NAME = SynchedEntityData.defineId(CorpseEntity.class,
 		EntityDataSerializers.STRING);
 	/** How an animal's body was killed ({@link CleanKill}, "clean" for a clean kill; empty for any other body), for its name. */
@@ -1156,6 +1162,12 @@ public class CorpseEntity extends Entity {
 		builder.define(ARROWS, 0);
 		builder.define(ORIGIN, -1);
 		builder.define(KILL, "");
+		builder.define(ROLLS, 0);
+	}
+
+	/** Times it's been rolled over from the body menu (see {@link #ROLLS}). */
+	public int rolls() {
+		return this.entityData.get(ROLLS);
 	}
 
 	/** (0.5.23) The arrows still in the body, packed as {@link com.jaymoskitchen.archery.StuckArrows} packs them. */
@@ -2614,6 +2626,9 @@ public class CorpseEntity extends Entity {
 		}
 		ensureRagdoll();
 		RagdollBody body = ragdoll.body;
+		if (drawnOnSide()) {
+			return rollSide(level, body);
+		}
 		// its length: from the middle of the hips (the torso's far corners) to the middle of the shoulders (the near ones)
 		double hx = (body.x[RagdollRig.BOTTOM_RIGHT] + body.x[RagdollRig.BOTTOM_LEFT]) * 0.5, hy = (body.y[RagdollRig.BOTTOM_RIGHT] + body.y[RagdollRig.BOTTOM_LEFT]) * 0.5,
 			hz = (body.z[RagdollRig.BOTTOM_RIGHT] + body.z[RagdollRig.BOTTOM_LEFT]) * 0.5;
@@ -2663,6 +2678,88 @@ public class CorpseEntity extends Entity {
 		rollDone = -1;
 		body.translate(0.0, 0.05, 0.0);
 		jolt(false);
+		play(level, SoundEvents.PLAYER_SMALL_FALL, 0.8F);
+		return false;
+	}
+
+	/**
+	 * Whether it's drawn lying on its side whatever its physics does (see the client's RagdollPose): four-legged bodies and
+	 * birds. Its physics often lies on its back or sits up on its rump under that, so turning the physics about its own
+	 * length rolled a sheep end over end onto its head (Andy 2026-12-01: "sheep bodies should roll on the opposite axis,
+	 * like the raptor did"). These roll as drawn instead ({@link #rollSide}).
+	 */
+	private boolean drawnOnSide() {
+		RagdollRig.Shape shape = rig().shape;
+		return shape == RagdollRig.Shape.QUADRUPED || shape == RagdollRig.Shape.BOX && Corpses.isBird(sourceType());
+	}
+
+	/** The side a body drawn on its side lies with up now (1 its right, -1 its left), as everyone draws it (RagdollRig#sideUp). */
+	private int sideUp(RagdollBody body) {
+		int n = body.rig.count;
+		float[] x = new float[n], y = new float[n], z = new float[n], frame = new float[9];
+		for (int i = 0; i < n; i++) {
+			x[i] = (float) body.x[i];
+			y[i] = (float) body.y[i];
+			z[i] = (float) body.z[i];
+		}
+		RagdollRig.frame(x, y, z, frame);
+		return RagdollRig.sideUp(frame, RagdollRig.tie(getId(), rolls()));
+	}
+
+	/** The side up before the roll under way ({@link #rollSide}). */
+	private int rollFrom;
+
+	/**
+	 * One tick of rolling over a body drawn on its side ({@link #drawnOnSide}): everyone draws it turning over its back about
+	 * its length onto its other side (the client's ClientRagdolls, told by {@link #ROLLS}) for {@link #ROLL_TICKS} ticks;
+	 * then its physics is laid down on that side along the way it lay, still, so it stays there until something moves it.
+	 */
+	private boolean rollSide(ServerLevel level, RagdollBody body) {
+		if (rollDone < 0) {
+			rollFrom = sideUp(body);
+			rollDone = 0;
+			this.entityData.set(ROLLS, rolls() + 1);
+			play(level, SoundEvents.ARMOR_EQUIP_LEATHER.value(), 0.7F);
+		}
+		if (++rollDone < ROLL_TICKS) {
+			return true;
+		}
+		rollDone = -1;
+		int n = body.rig.count;
+		float[] x = new float[n], y = new float[n], z = new float[n], frame = new float[9];
+		for (int i = 0; i < n; i++) {
+			x[i] = (float) body.x[i];
+			y[i] = (float) body.y[i];
+			z[i] = (float) body.z[i];
+		}
+		RagdollRig.frame(x, y, z, frame);
+		// the way it lies along the ground, as it's drawn: where its head points, or its belly if it sits bolt upright
+		float lx = frame[3], lz = frame[5];
+		if (lx * lx + lz * lz < 0.04F) {
+			lx = frame[6];
+			lz = frame[8];
+		}
+		float yaw = lx * lx + lz * lz < 1.0E-6F ? getYRot() : (float) Math.toDegrees(Math.atan2(-lx, lz));
+		double mx = 0.0, mz = 0.0;
+		for (int i = 0; i < 4; i++) {
+			mx += body.x[i] * 0.25;
+			mz += body.z[i] * 0.25;
+		}
+		RagdollBody laid = RagdollBody.lying(body.rig, mx, body.bottom(), mz, yaw, true, poseSeed(), rollFrom < 0);
+		// its torso's middle where it was
+		double nx = 0.0, nz = 0.0;
+		for (int i = 0; i < 4; i++) {
+			nx += laid.x[i] * 0.25;
+			nz += laid.z[i] * 0.25;
+		}
+		laid.translate(mx - nx, 0.0, mz - nz);
+		for (int i = 0; i < n; i++) {
+			body.x[i] = body.px[i] = laid.x[i];
+			body.y[i] = body.py[i] = laid.y[i];
+			body.z[i] = body.pz[i] = laid.z[i];
+		}
+		body.settle();
+		ragdoll.send(this);
 		play(level, SoundEvents.PLAYER_SMALL_FALL, 0.8F);
 		return false;
 	}
@@ -5059,17 +5156,60 @@ public class CorpseEntity extends Entity {
 	 * ({@link Hauling#brawn}: {@link #TOSS_BRAWN} more a point, up to {@link #TOSS_BRAWN_MAX}).
 	 */
 	public void toss(Player player) {
+		toss(player, 1.0);
+	}
+
+	/** As {@link #toss(Player)}, at {@code share} of a full throw's speed (a shorter hold). */
+	public void toss(Player player, double share) {
 		boolean oneHand = oneHanded();
 		float[] size = standingSize();
 		letGo(player);
 		double light = tossLightness(size[0], size[1]);
-		double fast = TOSS_SPEED * light * (1.0 + TOSS_BRAWN * Math.min(TOSS_BRAWN_MAX, Hauling.brawn(player)));
+		double fast = share * TOSS_SPEED * light * (1.0 + TOSS_BRAWN * Math.min(TOSS_BRAWN_MAX, Hauling.brawn(player)));
 		Vec3 look = player.getViewVector(1.0F);
 		setDeltaMovement(player.getDeltaMovement().multiply(1.0, 0.0, 1.0).add(look.scale(fast)).add(0.0, TOSS_LIFT * Math.sqrt(light), 0.0));
 		fallFromHold(getDeltaMovement(), oneHand);
 		if (level() instanceof ServerLevel level) {
 			play(level, SoundEvents.PLAYER_ATTACK_SWEEP, 0.7F);
 		}
+	}
+
+	/**
+	 * A throw from the arms is held for and goes when it's let go, as every throw from your hands across the mods (Andy,
+	 * 2026-12-01: "i need to condense some actions"): sneak + right-click held under {@link #TOSS_MIN_TICKS} throws
+	 * nothing; from there to {@link #TOSS_FULL_TICKS} it goes from {@link #TOSS_MIN_SHARE} of a full throw to all of it.
+	 * A gap in use's repeats past {@link #TOSS_GRACE} starts a fresh hold.
+	 */
+	static final int TOSS_MIN_TICKS = 5, TOSS_FULL_TICKS = 20, TOSS_GRACE = 8;
+	static final double TOSS_MIN_SHARE = 0.45;
+	/** Carrier -> their throw's hold: {when it began, when use last came} (game time). Not saved. */
+	private static final java.util.Map<java.util.UUID, long[]> TOSS_HOLDS = new java.util.HashMap<>();
+
+	/** Server: the carrier's sneak + right-click is held ({@code down}) or let go: a bar while held, the throw on letting go. */
+	public void tossHold(Player player, boolean down) {
+		long now = player.level().getGameTime();
+		long[] hold = TOSS_HOLDS.get(player.getUUID());
+		if (down) {
+			if (hold == null || now - hold[1] > TOSS_GRACE) {
+				hold = new long[] {now, now};
+				TOSS_HOLDS.put(player.getUUID(), hold);
+			}
+			hold[1] = now;
+			if (player instanceof net.minecraft.server.level.ServerPlayer server) {
+				com.jaymoskitchen.HudBars.hold(server, "corpse_toss", (now - hold[0]) / (float) TOSS_FULL_TICKS, com.jaymoskitchen.HudBars.GREY,
+					Component.translatable("bar.jaymoskitchen.corpse_toss"), true);
+			}
+			return;
+		}
+		TOSS_HOLDS.remove(player.getUUID());
+		if (hold == null || now - hold[1] > TOSS_GRACE) {
+			return;
+		}
+		long held = now - hold[0];
+		if (held < TOSS_MIN_TICKS) {
+			return;
+		}
+		toss(player, Mth.clampedMap(held, TOSS_MIN_TICKS, TOSS_FULL_TICKS, TOSS_MIN_SHARE, 1.0));
 	}
 
 	/** (0.5.76) A tossed body's speed along the look (b/t) and its lift; brawn's share; a person's bulk (w x w x h). */
@@ -5767,6 +5907,7 @@ public class CorpseEntity extends Entity {
 		this.bites = input.getIntOr("Bites", 0);
 		this.entityData.set(MISSING, input.getIntOr("Missing", 0));
 		// (0.5.1) its ragdoll: the rig it was built for and where its points lay (saves without them lie down from the pose seed)
+		this.entityData.set(ROLLS, input.getIntOr("Rolls", 0));
 		this.rigShape = input.getIntOr("RigShape", -1);
 		this.rigWidth = input.getFloatOr("RigW", 0.0F);
 		this.rigHeight = input.getFloatOr("RigH", 0.0F);
@@ -5852,6 +5993,9 @@ public class CorpseEntity extends Entity {
 		output.putInt("Bites", bites);
 		output.putBoolean("Slim", slim);
 		output.putInt("Missing", missing());
+		if (rolls() != 0) {
+			output.putInt("Rolls", rolls());
+		}
 		if (rigShape >= 0) {
 			output.putInt("RigShape", rigShape);
 			output.putFloat("RigW", rigWidth);
