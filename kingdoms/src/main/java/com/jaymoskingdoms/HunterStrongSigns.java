@@ -367,9 +367,13 @@ public final class HunterStrongSigns {
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 0.9F, 0.9F);
 	}
 
-	/** Whether {@code e} can be turned to fight for a hunter: a creature with a will, not one of the cursed, a boss, or anyone's already. */
+	/**
+	 * Whether {@code e} can be turned to fight for a hunter: a creature with a will, not one of the cursed, a boss, anyone's
+	 * already (a thrall, someone's pet or beast), or a worker (as a broken will never takes one, {@code VarroArts}).
+	 */
 	static boolean turnable(LivingEntity e) {
-		return e instanceof Mob && !(e instanceof Player) && !BossBars.boss(e) && !MonsterKinds.is(e, MonsterKinds.CURSED) && Thralls.tag(e) == null;
+		return e instanceof Mob && !(e instanceof Player) && !(e instanceof Worker) && !BossBars.boss(e) && !MonsterKinds.is(e, MonsterKinds.CURSED)
+			&& Thralls.tag(e) == null && !(e instanceof net.minecraft.world.entity.OwnableEntity pet && pet.getOwnerReference() != null);
 	}
 
 	/** The Charm's turning: the foe in the look fights for the hunter. False when there was nothing to turn. */
@@ -422,9 +426,10 @@ public final class HunterStrongSigns {
 			harm *= FLAME_CRIT;
 			level.sendParticles(ParticleTypes.CRIT, e.getX(), e.getY(0.7), e.getZ(), 8, 0.3, 0.3, 0.3, 0.2);
 		}
-		e.hurtServer(level, level.damageSources().indirectMagic(player, player), harm);
+		// (a stack is laid only by fire that landed, not by a pulse the hurt time turned away)
+		boolean landed = e.hurtServer(level, level.damageSources().indirectMagic(player, player), harm);
 		e.igniteForSeconds(seconds);
-		if (has(player, FLAME_SOFTEN) && e.isAlive()) {
+		if (landed && has(player, FLAME_SOFTEN) && e.isAlive()) {
 			soften(e, level.getGameTime());
 		}
 	}
@@ -564,6 +569,10 @@ public final class HunterStrongSigns {
 		if (!STREAMS.isEmpty()) {
 			for (UUID id : List.copyOf(STREAMS.keySet())) {
 				Stream s = STREAMS.get(id);
+				if (s == null) {
+					// (broken this tick by another's flame: a blow on a held working ends it)
+					continue;
+				}
 				ServerPlayer player = server.getPlayerList().getPlayer(id);
 				long now = s.level().getGameTime();
 				if (player == null || !player.isAlive() || player.level() != s.level() || Downed.isDowned(player) || HeldFast.locked(player)
@@ -622,6 +631,8 @@ public final class HunterStrongSigns {
 				ServerPlayer player = server.getPlayerList().getPlayer(id);
 				if (player == null) {
 					WARDS.remove(id);
+				} else if (!WARDS.containsKey(id)) {
+					continue;
 				} else if (WARDS.get(id).until() <= player.level().getGameTime() || !player.hasEffect(MobEffects.ABSORPTION)) {
 					unwarded(player);
 				}

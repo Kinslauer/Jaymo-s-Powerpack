@@ -31,7 +31,8 @@ import net.minecraft.world.phys.Vec3;
  * wild, its roof fallen in, its chests left. Why: the lodges are gone, and their halls stood far from towns.</li>
  * </ul>
  * Their chests hold hunter gear (a lodge's journeyman piece, a hunter's coat, now and then a named hunter's blade), lodge
- * manuals, glyph stones and silver steel ({@link #fill}); Jaymo's Powers' things only when Powers is here.
+ * manuals, glyph stones and silver steel, and a lost lodge's sometimes its medallion ({@link #fill}); Jaymo's Powers' things
+ * only when Powers is here.
  */
 final class HunterGraves {
 	/** A grave: the chance when a road is found, how far off the road it lies, and the tries along a road. */
@@ -45,6 +46,8 @@ final class HunterGraves {
 	static final float WALL_LEFT = 0.6F;
 	/** The chests: a manual's chance (a grave's, a hall's), a deep glyph stone's chance, a named blade's chance. */
 	static final float GRAVE_MANUAL = 0.45F, HALL_MANUAL = 0.9F, DEEP_STONE = 0.2F, NAMED_BLADE = 0.08F;
+	/** A lost lodge's chest: the chance its lodge's medallion is in it (the only place a medallion is found). */
+	static final float HALL_MEDALLION = 0.25F;
 	/** The grave chest and the hall's two chests, as offsets in their designs. */
 	static final int[] GRAVE_CHEST = {1, 0, 4}, HALL_CHEST = {2, 1, 9}, HALL_CHEST_2 = {6, 1, 9};
 
@@ -74,7 +77,8 @@ final class HunterGraves {
 				int side = random.nextBoolean() ? 1 : -1;
 				BlockPos at = BlockPos.containing(mid.x - dz / len * GRAVE_BESIDE * side, mid.y, mid.z + dx / len * GRAVE_BESIDE * side);
 				Direction facing = Direction.getApproximateNearest(mid.x - at.getX(), 0, mid.z - at.getZ());
-				if (!Outliers.free(level, at, Outliers.Kind.HUNTER_GRAVE) || !Outliers.flat(level, at, 2, 1)) {
+				// (the grave runs five deep away from the road: its middle is two back from the marker)
+				if (!Outliers.free(level, at, Outliers.Kind.HUNTER_GRAVE) || !Outliers.flat(level, at.relative(facing.getOpposite(), 2), 2, 1)) {
 					continue;
 				}
 				CampBuildings.Placer placer = Outliers.stamp(level, graveDesign(), at, facing);
@@ -194,6 +198,9 @@ final class HunterGraves {
 		List<ItemStack> in = new ArrayList<>();
 		if (random.nextFloat() < (hall ? HALL_MANUAL : GRAVE_MANUAL) && HunterLodges.MANUALS[0] != null) {
 			in.add(new ItemStack(HunterLodges.MANUALS[lodge.ordinal()]));
+		}
+		if (hall && HunterLodges.MEDALLIONS[0] != null && random.nextFloat() < HALL_MEDALLION) {
+			in.add(new ItemStack(HunterLodges.MEDALLIONS[lodge.ordinal()]));
 		}
 		if (LodgeArmour.ITEMS[0][0][0] != null) {
 			in.add(new ItemStack(LodgeArmour.ITEMS[lodge.ordinal()][LodgeArmour.Grade.JOURNEYMAN.ordinal()][random.nextInt(4)]));

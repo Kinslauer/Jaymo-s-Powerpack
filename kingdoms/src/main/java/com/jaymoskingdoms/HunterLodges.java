@@ -215,7 +215,8 @@ public final class HunterLodges {
 			BRACED.remove(hunter.getUUID());
 			amount *= 1.0F - (medal(hunter, Lodge.IRONBARROW) ? BRACE_CUT_MEDAL : BRACE_CUT);
 		}
-		if (source.getEntity() instanceof ServerPlayer hunter && source.getDirectEntity() == hunter && hunter != target
+		// (a bleed's tick is no blow)
+		if (source.getEntity() instanceof ServerPlayer hunter && source.getDirectEntity() == hunter && hunter != target && !CombatArts.bleedTick()
 			&& CHARGED.getOrDefault(hunter.getUUID(), 0L) > now && gifted(hunter, Lodge.GREYFELL)) {
 			amount += medal(hunter, Lodge.GREYFELL) ? CHARGE_HARM_MEDAL : CHARGE_HARM;
 			if (target.level() instanceof ServerLevel level) {
@@ -233,8 +234,9 @@ public final class HunterLodges {
 		if (victim instanceof ServerPlayer hunter && gifted(hunter, Lodge.IRONBARROW)) {
 			BRACED.put(hunter.getUUID(), hunter.level().getGameTime() + BRACE_TICKS);
 		}
+		// (a bleed's own tick never opens another: the wound would never close, and the bleeds' list is being walked)
 		if (source.getEntity() instanceof ServerPlayer hunter && source.getDirectEntity() == hunter && hunter != victim && victim.isAlive() && !blocked
-			&& afflicted(victim) && gifted(hunter, Lodge.REDTHORN) && hunter.level() instanceof ServerLevel level) {
+			&& !CombatArts.bleedTick() && afflicted(victim) && gifted(hunter, Lodge.REDTHORN) && hunter.level() instanceof ServerLevel level) {
 			CombatArts.bleed(level, hunter, victim, medal(hunter, Lodge.REDTHORN) ? THORN_BLEED_MEDAL : THORN_BLEED);
 		}
 	}
