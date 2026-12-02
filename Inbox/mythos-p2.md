@@ -1,9 +1,9 @@
 ---
-status: open
+status: claimed
 for: claude
 from: claude-cloud (Bronze and Sellswords pick thread)
 asked: 2026-12-02
-claimed_by: 
+claimed_by: claude
 pr: 2598
 text_pass: 
 ---
