@@ -25,7 +25,10 @@ public final class ZFighterNet {
 	public static final int BUY_CRIT_CHANCE = 14;
 	/** (0.19.x) Buy a level of critical damage on the training screen. */
 	public static final int BUY_CRIT_DAMAGE = 15;
-	/** (0.17.61) The Story screen: start saga {@code index / 3} at difficulty {@code index % 3}; give up the saga; give up job {@code index}. */
+	/**
+	 * (0.17.61) The Story screen: give up the saga; give up job {@code index}. (Saga starts no longer come from the screen:
+	 * a master asks for you in the world, Andy's beat sheet S1; the number stays taken so the others keep theirs.)
+	 */
 	public static final int SAGA_START = 20;
 	public static final int SAGA_ABANDON = 21;
 	public static final int JOB_ABANDON = 22;
@@ -376,7 +379,6 @@ public final class ZFighterNet {
 			case WHEEL_SLOT -> ZFighterSlots.toggle(player, train.index());
 			case BUY_CRIT_CHANCE -> ZFighterTraining.buyCritChance(player);
 			case BUY_CRIT_DAMAGE -> ZFighterTraining.buyCritDamage(player);
-			case SAGA_START -> ZFighterSagas.start(player, train.index() / 3, train.index() % 3);
 			case SAGA_ABANDON -> ZFighterSagas.abandon(player);
 			case JOB_ABANDON -> ZFighterSideQuests.abandon(player, train.index());
 			case PICK_FORM -> ZFighterPower.pickForm(player, train.index());

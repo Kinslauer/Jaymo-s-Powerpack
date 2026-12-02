@@ -1,0 +1,148 @@
+{
+  "title": "What the Sky Left Behind",
+  "start": { "by": "master", "keeper": true, "needs": ["zfighter", "zf:done:ashes", "!zf:done:sky", "!zf:active"] },
+  "cast": {
+    "reeve": { "name": ["Tamsin Hurle", "Edric Vane", "Bryony Calder"], "body": "villager", "job": "none", "at": "wall" }
+  },
+  "places": {
+    "lookout": { "at": "zf:lookout", "name": "the Lookout" },
+    "sleeper": { "at": "monolith", "name": "the sleeper's stone" },
+    "wall": { "at": "monolith_town", "name": "the town by the sleeper" },
+    "tower": { "at": "zf:tower", "name": "the white Tower" }
+  },
+  "first": "pillars",
+  "steps": {
+    "pillars": {
+      "do": "zfighter", "op": "pillars",
+      "goal": "Stand with {giver} at the Lookout's edge at sunset",
+      "journal": "At sunset {giver} pointed out over the world, and pillars of light rose one by one where the sleepers lie.",
+      "then": "tell"
+    },
+    "tell": {
+      "do": "talk", "who": "giver",
+      "say": {
+        "?zf=world": ["For the world. Then hear it. Four highlands came apart when the sky did, and each left a sleeper behind.", "When they're still, the world is quieter. Start with the land round the nearest one. It's restless."],
+        "?zf=strength": ["Strength. Honest, at least. Four highlands came apart when the sky did, and each left a sleeper behind.", "They have more strength than you, so you'll get plenty. Start with the land round the nearest one."],
+        "?": ["Because you wanted to know. Good. Four highlands came apart when the sky did, and each left a sleeper behind.", "Go and see the land round the nearest one. It's restless."]
+      },
+      "then": "saga"
+    },
+    "saga": {
+      "do": "zfighter", "op": "saga", "arg": "sky",
+      "goal": "Tell {giver} how hard you want it",
+      "then": { "?zf=begun": "pass_story", "?": "end:not_now" }
+    },
+    "pass_story": { "do": "zfighter", "op": "pass", "arg": "sky:0", "goal": "Hear {giver} out", "then": "to_wall" },
+    "to_wall": {
+      "do": "talk", "who": "reeve",
+      "goal": "Go to {place:wall} ({way:wall})",
+      "say": [
+        "You've come about the nights? Every night since the new moon they've come at the wall. Always from the side the old stone stands on.",
+        "If you'll stand with us after dark, we'll feed you. It's all we have to give."
+      ],
+      "replies": [
+        { "say": "I'll stand with you.", "then": "dusk_one" },
+        { "say": "Why that side?", "then": "dusk_one", "journal": "{reeve} says the creatures always come from the side the sleeper's stone stands on. Nobody in {place:wall} knows why." }
+      ]
+    },
+    "dusk_one": { "do": "go", "to": "wall", "radius": 32, "when": "night", "goal": "Be on the wall at {place:wall} when night falls", "then": "night_one" },
+    "night_one": {
+      "do": "defend", "at": "wall", "from": "sleeper", "foes": "minecraft:zombie", "waves": 2, "stars": 2,
+      "goal": "Hold {place:wall} through the night", "failed": "end:overrun",
+      "journal": "The first night they came from the stone's side, as {reeve} said. We held.",
+      "then": "bread_one"
+    },
+    "bread_one": {
+      "do": "talk", "who": "reeve",
+      "say": "Here. It's still warm. Sleep if you can. They'll be back tonight.",
+      "give": [{ "item": "minecraft:bread", "count": 3 }],
+      "then": "dusk_two"
+    },
+    "dusk_two": { "do": "go", "to": "wall", "radius": 32, "when": "night", "goal": "Be on the wall at {place:wall} again by nightfall", "then": "night_two" },
+    "night_two": {
+      "do": "defend", "at": "wall", "from": "sleeper", "foes": "minecraft:zombie", "waves": 3, "stars": 2,
+      "goal": "Hold {place:wall} through the second night", "failed": "end:overrun",
+      "journal": "The second night there were more of them, and again they came from the stone's side.",
+      "then": "bread_two"
+    },
+    "bread_two": {
+      "do": "talk", "who": "reeve",
+      "say": "Stew, and a bit of meat in it for once. Eat. One more night, I think. It feels like the last of it.",
+      "give": [{ "item": "minecraft:rabbit_stew", "count": 1 }, { "item": "minecraft:bread", "count": 2 }],
+      "then": "dusk_three"
+    },
+    "dusk_three": { "do": "go", "to": "wall", "radius": 32, "when": "night", "goal": "Be on the wall at {place:wall} for the third night", "then": "stone_pulses" },
+    "stone_pulses": { "do": "zfighter", "op": "pulse", "goal": "Watch the sleeper's side", "then": "night_three" },
+    "night_three": {
+      "do": "defend", "at": "wall", "from": "sleeper", "foes": "minecraft:zombie", "waves": 4, "stars": 3,
+      "goal": "Hold {place:wall} through the third night", "failed": "end:overrun",
+      "journal": "On the third night I saw the stone pulse as they came. We held until it was light, and nothing came after.",
+      "then": "thanks"
+    },
+    "thanks": {
+      "do": "talk", "who": "reeve",
+      "say": "Quiet. Listen to it. First quiet night in a month. Go and tell whoever sent you that {place:wall} is still standing.",
+      "then": "pass_land"
+    },
+    "pass_land": { "do": "zfighter", "op": "pass", "arg": "sky:1", "goal": "Leave {place:wall} at rest", "then": "back_up" },
+    "back_up": {
+      "do": "talk", "who": "giver",
+      "goal": "Climb back to {giver} on {place:lookout}",
+      "say": {
+        "?zf:form": "The land by the sleeper is quiet. I felt it from here. Before you go near a Giant, show me what you've become.",
+        "?": "The land by the sleeper is quiet. I felt it from here. But you won't go near a Giant as you are. One shape isn't enough."
+      },
+      "then": { "?zf:form": "show", "?": "door" }
+    },
+    "show": {
+      "do": "zfighter", "op": "show_form",
+      "goal": "Show {giver} your form",
+      "journal": "I showed {giver} my form, and the Lookout's flags snapped in it.",
+      "then": "form_done"
+    },
+    "door": {
+      "do": "zfighter", "op": "chamber_door",
+      "goal": "Go with {giver}",
+      "journal": "{giver} walked me to the Chamber door and left me there. \"Come out when you are more.\"",
+      "then": "form_done"
+    },
+    "form_done": {
+      "do": "zfighter", "op": "wait", "arg": "sky:2",
+      "goal": "Break through to a second shape",
+      "then": { "?zf=done": "tower", "?": "end:set_down" }
+    },
+    "tower": {
+      "do": "zfighter", "op": "wait", "arg": "sky:3",
+      "goal": "Go to {place:tower} ({way:tower})",
+      "journal": "The Hermit at the top of the white Tower showed me the nearest sleeper through his spyglass, grumbled, and gave me a bean for the road.",
+      "then": { "?zf=done": "giant", "?": "end:set_down" }
+    },
+    "giant": {
+      "do": "zfighter", "op": "wait", "arg": "sky:4",
+      "goal": "Find a sleeper's stone and bring down the Giant that wakes beside it",
+      "journal": "The Giant sat up out of the hillside, and I brought it down. Far off, a pillar of light went out.",
+      "then": { "?zf=done": "rest", "?": "end:set_down" }
+    },
+    "rest": { "do": "wait", "days": [1, 2], "wake": "giver", "then": "breath" },
+    "breath": {
+      "do": "talk", "who": "giver",
+      "goal": "Climb back to {giver} on {place:lookout}",
+      "say": {
+        "?zf:why:world": "One less sleeper. The world felt it, and so did I. You did it for the world, and the world won't know your name. That's how it should be.",
+        "?zf:why:strength": "One less sleeper. Stronger now? Good. Remember how it felt to stand where it stood.",
+        "?": "One less sleeper. Well? Was it what you wanted to know?"
+      },
+      "then": "end:still"
+    }
+  },
+  "endings": {
+    "still": {
+      "text": "I held a town by a sleeper's stone for three nights and brought down a Giant. {giver} let out a breath I think he'd held a very long time.",
+      "marks": ["zf_sky_told"],
+      "town": ["They say a fighter held the wall by the old stone three nights running.", "One of the sleepers is gone. You can feel it, can't you?"]
+    },
+    "overrun": { "text": "The wall by the sleeper's stone fell on my watch.", "failed": true, "marks": ["zf_sky_overrun"] },
+    "set_down": { "text": "I set the Keeper's story down, for now.", "failed": true },
+    "not_now": { "text": "{giver} had nothing more to tell me, not yet.", "failed": true }
+  }
+}

@@ -50,6 +50,9 @@ import org.jspecify.annotations.Nullable;
 public final class ZFighterTasks {
 	public enum Kind { DODGE, STANCE, BOULDER, WATERFALL, HORSE }
 
+	/** Told each time a task is done, before the next (the sagas' pupils race you: ZFighterAshes). */
+	static final List<java.util.function.BiConsumer<ServerPlayer, @Nullable LivingEntity>> FINISHED = new java.util.ArrayList<>();
+
 	static final int DODGE_NEED = 10, THROW_EVERY = 28, STONE_LIFE = 30;
 	static final double STONE_SPEED = 0.9, STONE_HIT = 0.35;
 	static final float STONE_HURT = 1.0F;
@@ -192,6 +195,9 @@ public final class ZFighterTasks {
 				say(player, master, Component.translatable("task.jaymospowers.zfighter.nod." + player.getRandom().nextInt(3)));
 			}
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.5F, 1.6F);
+			for (java.util.function.BiConsumer<ServerPlayer, @Nullable LivingEntity> listener : FINISHED) {
+				listener.accept(player, master);
+			}
 			if (task.kind() == Kind.BOULDER) {
 				takeBoulder(player);
 			}

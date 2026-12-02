@@ -6741,4 +6741,90 @@ public final class PowersCompat {
 			return false;
 		}
 	}
+
+	// ---- Z Fighter sagas told as tales (Z Fighter beat sheet Z1) -------------------------------------------------------
+
+	private static java.lang.invoke.@Nullable MethodHandle zfHolds, zfPlace, zfBegin, zfCheck;
+	private static boolean lookedForTales;
+
+	private static boolean zfighterTales() {
+		if (!lookedForTales) {
+			lookedForTales = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					Class<?> tales = Class.forName("com.jaymospowers.power.zfighter.ZFighterTales");
+					java.lang.invoke.MethodHandles.Lookup lookup = java.lang.invoke.MethodHandles.publicLookup();
+					zfHolds = lookup.findStatic(tales, "holds", java.lang.invoke.MethodType.methodType(boolean.class,
+						net.minecraft.server.level.ServerPlayer.class, String.class));
+					zfPlace = lookup.findStatic(tales, "place", java.lang.invoke.MethodType.methodType(net.minecraft.core.BlockPos.class,
+						net.minecraft.server.level.ServerLevel.class, String.class, net.minecraft.core.BlockPos.class));
+					zfBegin = lookup.findStatic(tales, "begin", java.lang.invoke.MethodType.methodType(void.class,
+						net.minecraft.server.level.ServerPlayer.class, net.minecraft.world.entity.LivingEntity.class, String.class, String.class));
+					zfCheck = lookup.findStatic(tales, "check", java.lang.invoke.MethodType.methodType(String.class,
+						net.minecraft.server.level.ServerPlayer.class, net.minecraft.world.entity.LivingEntity.class, String.class, String.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' Z Fighter tales", e);
+					zfHolds = null;
+				}
+			}
+		}
+		return zfHolds != null;
+	}
+
+	/**
+	 * A tale's condition about a Z Fighter ({@code zfighter}, {@code zf:<key>}): Jaymo's Powers' {@code ZFighterTales.holds}
+	 * answers ({@code key} "zfighter" for the power itself). False without Powers.
+	 */
+	public static boolean zfighterHolds(net.minecraft.server.level.ServerPlayer player, String key) {
+		if (!zfighterTales()) {
+			return false;
+		}
+		try {
+			return (boolean) zfHolds.invoke(player, key);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	/** Where a Z Fighter place ({@code shrine}, {@code tower}, {@code lookout}) lies nearest {@code from}, or null. */
+	public static net.minecraft.core.@Nullable BlockPos zfighterPlace(net.minecraft.server.level.ServerLevel level, String key,
+			net.minecraft.core.BlockPos from) {
+		if (!zfighterTales()) {
+			return null;
+		}
+		try {
+			return (net.minecraft.core.BlockPos) zfPlace.invoke(level, key, from);
+		} catch (Throwable e) {
+			return null;
+		}
+	}
+
+	/** A tale's {@code "do": "zfighter"} step opens: Powers starts its part ({@code op} with {@code arg}). */
+	public static void zfighterBegin(net.minecraft.server.level.ServerPlayer player, net.minecraft.world.entity.@Nullable LivingEntity giver,
+			String op, String arg) {
+		if (!zfighterTales()) {
+			return;
+		}
+		try {
+			zfBegin.invoke(player, giver, op, arg);
+		} catch (Throwable e) {
+			JaymosKingdoms.LOGGER.warn("Jaymo's Powers' Z Fighter tale step {} failed to begin", op, e);
+		}
+	}
+
+	/**
+	 * How a {@code "do": "zfighter"} step has come out, or null while it's still going. Without Powers it comes out
+	 * {@code "none"} at once, so a tale never hangs on it.
+	 */
+	public static @Nullable String zfighterCheck(net.minecraft.server.level.ServerPlayer player, net.minecraft.world.entity.@Nullable LivingEntity giver,
+			String op, String arg) {
+		if (!zfighterTales()) {
+			return "none";
+		}
+		try {
+			return (String) zfCheck.invoke(player, giver, op, arg);
+		} catch (Throwable e) {
+			return "none";
+		}
+	}
 }

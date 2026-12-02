@@ -50,6 +50,12 @@ import net.minecraft.world.phys.Vec3;
 public final class ZFighterScenes {
 	/** What a {@link Shot} plays ({@link #GLANCE}: the view swings to someone a moment, no bars or name). */
 	public static final int SENSE = 0, SENSE_MISS = 1, ARRIVAL = 2, GLANCE = 3, WORDS = 4;
+	/**
+	 * (the sagas' scenes) {@link #LOOK}: the view is drawn to a place a while (its ticks are the shot's strength);
+	 * {@link #ORBIT}: bars, and the camera goes once round a spot (its radius is the strength); {@link #DREAD}: the colour
+	 * drains from the edges of the screen a moment; {@link #SCOPE}: a look through a spyglass at a far place.
+	 */
+	public static final int LOOK = 5, ORBIT = 6, DREAD = 7, SCOPE = 8;
 	/** How strong a sense is at most, and the share of it a roll for a hidden power needs to beat (with Ki Sense off). */
 	static final float STRONGEST = 1.0F, HIDDEN_ROLL = 0.35F;
 	/** Who sees an arrival: players within this many blocks of where he lands. */
@@ -133,6 +139,26 @@ public final class ZFighterScenes {
 	/** {@code player}'s view swings a moment to {@code who} and back to them: no bars, no name (a friend running in). */
 	public static void glance(ServerPlayer player, net.minecraft.world.entity.Entity who) {
 		send(player, new Shot(GLANCE, who.getId(), who.getX(), who.getY(), who.getZ(), 1.0F, Component.empty()));
+	}
+
+	/** {@code player}'s view is drawn to {@code at} for {@code ticks} and given back (a master points; a far light rises). */
+	public static void look(ServerPlayer player, Vec3 at, int ticks) {
+		send(player, new Shot(LOOK, -1, at.x, at.y, at.z, ticks, Component.empty()));
+	}
+
+	/** The camera goes once round {@code centre} at {@code radius} blocks, bars in (the sky's stone hums). */
+	public static void orbit(ServerPlayer player, Vec3 centre, float radius) {
+		send(player, new Shot(ORBIT, -1, centre.x, centre.y, centre.z, radius, Component.empty()));
+	}
+
+	/** The colour goes from the edges of {@code player}'s sight a moment: something is coming. */
+	public static void dread(ServerPlayer player) {
+		send(player, new Shot(DREAD, -1, player.getX(), player.getY(), player.getZ(), 1.0F, Component.empty()));
+	}
+
+	/** {@code player} looks through a spyglass at {@code at}: the view is drawn there, ringed in black, for {@code ticks}. */
+	public static void scope(ServerPlayer player, Vec3 at, int ticks) {
+		send(player, new Shot(SCOPE, -1, at.x, at.y, at.z, ticks, Component.empty()));
 	}
 
 	// ---- arrivals -----------------------------------------------------------------------------------------------------

@@ -68,7 +68,10 @@ file. `python3 tools/pr_checks.py` checks every tale (steps exist, every path en
 ### start
 
 - `by`: `giver` (a villager with work offers it), `rumour` (a drunk or a passer-by tells it), `book` (a book you find
-  and read), `letter` (a runner brings it), `companion` (a companion you're close to asks).
+  and read), `letter` (a runner brings it), `companion` (a companion you're close to asks), `master` (a Z Fighter
+  master within 48 blocks asks a fighter for a private word, or with `"keeper": true` the Keeper does; asked about the
+  old story in their menu, he starts it at once: `Tales.masters`, `Tales.startMaster`). A fighter is on one master's
+  tale at a time.
 - `jobs` (giver only): the asker's trade, as villager profession paths (`farmer`, `shepherd`, `fisherman`, `fletcher`,
   `butcher`, `leatherworker`, `mason`, `toolsmith`, `weaponsmith`, `armorer`, `librarian`, `cleric`, `cartographer`,
   `nitwit`, `none`, and MCA's `guard`, `archer`, `miner`, `baker`). Empty or missing: anyone.
@@ -105,7 +108,9 @@ Each role is a person or a creature of the tale. The asker is always the role `g
 
 - `at`: `home` (where the asker stood), `town` (their town's seat), `other_town` (the nearest other settlement),
   `wild` (open ground), `road` (on a road out of town, else wild), `ruin` (the nearest ruin or buried treasure, else
-  wild), `camp` (the nearest raider camp, else wild), `near` (a few dozen blocks from `from`).
+  wild), `camp` (the nearest raider camp, else wild), `near` (a few dozen blocks from `from`), `monolith` (the nearest
+  sleeper's stone, `Monoliths`), `monolith_town` (the settlement nearest that stone), and with Jaymo's Powers
+  `zf:shrine`, `zf:tower`, `zf:lookout` (the nearest sky shrine, the white Tower, the Lookout: `ZFighterTales.place`).
 - `from`: `home` (default) or another place's key. `dist`: `[least, most]` blocks from `from` (wild, road, near).
 - `name`: what it's called in the journal and in text (`{place:<key>}`).
 
@@ -130,7 +135,8 @@ Every step has `do`, and may have:
 | `bring` | `who`, `item`, `count` | Bring so many of an item to `who`. |
 | `slay` | `target`, `count` | Kill so many (`minecraft:zombie`, `#tag`, `*monster`). |
 | `wait` | `days`, `wake`, `letter` | The tale rests `[least, most]` days. `wake`: `giver` (their **!** returns; talking to them goes on), `letter` (a runner brings `letter`: `{ "from", "lines" }`; opening it goes on), `none` (it just goes on). |
-| `defend` | `at`, `waves`, `foes`, `stars` | Hold the town through so many waves after dark. |
+| `defend` | `at`, `waves`, `foes`, `stars`, `from` | Hold the town through so many waves after dark. `from`: a place the waves come from the side of (the sleeper's stone). |
+| `zfighter` | `op`, `arg` | A Z Fighter's beat, asked of Jaymo's Powers (`ZFighterTales`). Begun once, then checked each second until it says how it came out; that answer is the roll `zf` (`"?zf=begun"`). `saga` (`arg` a saga's key: asks how hard, begins it; `begun`/`none`), `pass` (`<saga>:<step>`: that talking step is done), `wait` (`<saga>:<step>`: until the fighter is past it; `done`/`lost`), `fate` (`arg` a story foe: `spared`/`killed`/`left`/`home`), and the beats `palm`, `lesson`, `pillars` (`world`/`strength`/`curious`), `chamber_door`, `show_form`, `pulse`, `scar`, `band`, `home`. |
 | `escort` | `who`, `to` | Walk `who` to the place alive. `"with": ["role", ...]`: others of the cast who keep up with them (set out for the walk even if they're `"late": true`; their own `if` still counts). |
 | `pack` | `at`, `foes`, `count`, `stars` | A pack waits at the place; kill them all. |
 | `build` | `at`, `blocks`, `count` | Place so many blocks (`minecraft:oak_fence`, `#minecraft:fences`) at the place. |
@@ -367,6 +373,7 @@ Anywhere a condition goes (`if`, `needs`, `bars`, a switch's `?` key), besides `
 | `met:<role>` | they've spoken with, or stood near, that one of the cast |
 | `companion`, `companion:<belief>` | a companion is with them (one who holds that belief) |
 | `exists:<item id>` | that item is in the game (a path that needs something another of the pack's mods makes) |
+| `zfighter`, `zf:<key>` | (Jaymo's Powers) they fight with ki; `zf:active`, `zf:form`, `zf:band`, `zf:ward`, `zf:done:<saga>`, `zf:saga:<saga>`, `zf:fate:<foe>:<how>`, `zf:why:<answer>`, `zf:step>=N` |
 
 ### time doesn't wait: `within`, `late`, `clock`, `until`
 
