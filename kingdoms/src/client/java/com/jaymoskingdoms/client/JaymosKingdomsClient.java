@@ -108,6 +108,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		EntityRenderers.register(com.jaymoskingdoms.films.FilmActor.TYPE, com.jaymoskingdoms.client.films.FilmActorRenderer::new);
 		// staged bosses' bars (before the films, so a film still hides them) and the Elemental Titans
 		com.jaymoskingdoms.client.bosses.TitansClient.register();
+		// the Lost Ender Empire's and the great foes' renderers (ported from Celestial Ascent)
+		com.jaymoskingdoms.client.bosses.SkyBossesClient.register();
 		com.jaymoskingdoms.client.films.LoreFilmClient.register();
 		com.jaymoskingdoms.client.films.BossIntroClient.register();
 		com.jaymoskingdoms.client.films.PlaceIntroClient.register();
