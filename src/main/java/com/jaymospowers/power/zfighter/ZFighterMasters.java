@@ -166,8 +166,12 @@ final class ZFighterMasters {
 			// (gaps 2) a Verdant elder's rite
 			options.add(ZFighterPotential.option(player, master, false, back));
 		}
-		ZFighterNpcs.ask(player, master, Component.translatable((dark ? "talk.jaymospowers.dark_master." : "talk.jaymospowers.master.")
-			+ (!fighter ? "no_spark" : today ? "greet_today" : "greet")), options);
+		// (Z Fighter beat sheet, Z10) he greets you by what he remembers of you
+		String greet = !fighter ? "no_spark" : today ? "greet_today" : ZFighterMemory.greeting(player, dark);
+		if ("greet_watched".equals(greet)) {
+			ZFighterMemory.watched(player, false);
+		}
+		ZFighterNpcs.ask(player, master, Component.translatable((dark ? "talk.jaymospowers.dark_master." : "talk.jaymospowers.master.") + greet), options);
 	}
 
 	private static void teach(ServerPlayer player, Entity master, boolean dark) {
@@ -195,13 +199,16 @@ final class ZFighterMasters {
 			return;
 		}
 		player.setAttached(LESSON, day);
+		// (Z10) remembered: who taught you, and whether you bled for a dark one (a good master grows cold to that)
+		boolean cold = !dark && ZFighterMemory.cold(player);
+		ZFighterMemory.lesson(player, master.getUUID(), dark);
 		if (!dark) {
 			// (0.17.50) a good master's lesson is a bond the god form's ring can call on
 			ZFighterGodRitual.lessonTaught(player);
 		}
 		Component lesson = lesson(player, dark);
-		ZFighterTraining.grant(player, LESSON_TP);
-		player.sendSystemMessage(Component.translatable(voice + "_teaches", master.getDisplayName(), lesson).withStyle(style));
+		ZFighterTraining.grant(player, cold ? LESSON_TP / 2 : LESSON_TP);
+		player.sendSystemMessage(Component.translatable(voice + (cold ? "_teaches_cold" : "_teaches"), master.getDisplayName(), lesson).withStyle(style));
 		ServerLevel level = player.level();
 		if (dark) {
 			player.hurtServer(level, level.damageSources().magic(), DARK_PRICE);

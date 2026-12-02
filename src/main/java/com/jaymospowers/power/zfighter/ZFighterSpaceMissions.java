@@ -653,8 +653,9 @@ public final class ZFighterSpaceMissions {
 		ServerLevel level = player.level();
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1.0F, 1.0F);
 		level.sendParticles(MagicFx.LIGHT, player.getX(), player.getY() + 1.0, player.getZ(), 40, 0.5, 0.9, 0.5, 0.06);
-		level.getServer().getPlayerList().broadcastSystemMessage(Component.translatable("message.jaymospowers.space_told", player.getDisplayName(), title)
-			.withStyle(ChatFormatting.GRAY), false);
+		// (Z Fighter beat sheet, Z8) no line to the whole server: whoever saw it there talks of it
+		ZFighterKingdoms.fightSeen(player, player.blockPosition(), java.util.List.of(Component.translatable("town.jaymospowers.zfighter.space."
+			+ player.getRandom().nextInt(ZFighterStoryFight.TALK_LINES), player.getDisplayName(), title)));
 	}
 
 	/** "Liberator of Rustfall" or "Conqueror of Rustfall". */

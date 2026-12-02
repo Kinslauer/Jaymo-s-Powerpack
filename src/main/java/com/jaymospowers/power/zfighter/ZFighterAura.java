@@ -33,10 +33,11 @@ public final class ZFighterAura {
 		return Math.floorMod(player.getAttachedOrElse(STYLE, SPARKING), STYLES);
 	}
 
-	/** Server: take the style the training screen picked (ignored when out of range). */
+	/**
+	 * Server: the training screen's old pick. Andy (Z Fighter beat sheet, S1 note): "the ki aura shouldnt be selectable,
+	 * it should change through forms", so a pick does nothing now and the client draws the look its form gives
+	 * ({@code ZFighterKiAura#style}).
+	 */
 	static void pick(Player player, int style) {
-		if (style >= 0 && style < STYLES && style != style(player)) {
-			player.setAttached(STYLE, style);
-		}
 	}
 }

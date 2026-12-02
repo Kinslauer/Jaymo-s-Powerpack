@@ -293,7 +293,8 @@ public final class Hails {
 		if (who instanceof Player other) {
 			return !other.isSpectator() && !Downed.isDowned(other);
 		}
-		return who instanceof Mob mob && Temperaments.humanoid(mob) && !mob.isNoAi() && !mob.isSleeping() && !Downed.isDowned(mob)
+		// (a Z Fighter foe of Jaymo's Powers stopped to talk before the fight, PowersCompat#WORDS_TAG, hears too)
+		return who instanceof Mob mob && (Temperaments.humanoid(mob) || mob.entityTags().contains(PowersCompat.WORDS_TAG)) && !mob.isNoAi() && !mob.isSleeping() && !Downed.isDowned(mob)
 			&& !mob.hasAttached(Captives.CAPTIVE) && !Thralls.isThrall(mob);
 	}
 
@@ -562,6 +563,10 @@ public final class Hails {
 	private static void answer(ServerLevel level, ServerPlayer player, Mob mob, Act act) {
 		if (!hears(player, mob) || Engaged.with(mob, player)) {
 			// (a blow traded since the words were said: no answer to them)
+			return;
+		}
+		if (mob.entityTags().contains(PowersCompat.WORDS_TAG) && PowersCompat.wordsHailed(player, mob, act.key())) {
+			// (a Z Fighter foe's words before the fight: Jaymo's Powers answers)
 			return;
 		}
 		if (TaleBeats.hailed(level, player, mob, act)) {

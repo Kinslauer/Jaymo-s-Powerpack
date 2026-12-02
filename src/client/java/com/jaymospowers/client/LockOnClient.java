@@ -104,6 +104,11 @@ public final class LockOnClient {
 
 	/** Whether a lock on this one may stay the social one (Kingdoms widens it to its own folk); a lock on anything else is a fight's. */
 	public static Predicate<LivingEntity> social = LockOnClient::socialByDefault;
+	/**
+	 * Foes holding off to talk before a fight (the Z Fighter's words, {@code ZFighterWords}): a lock on one stays the social
+	 * one, monster or not, so the hails wheel can answer him. By entity id; the server says when the words start and end.
+	 */
+	public static final java.util.Set<Integer> PARLEY = new java.util.HashSet<>();
 	/** The social lock's dot colour for the one locked (Kingdoms: by how tense they are with you). */
 	public static ToIntFunction<LivingEntity> dotColour = e -> DOT_COLOR;
 	/** The scroll wheel while the lock is the social one (Kingdoms: what to say); true when it took the scroll. */
@@ -205,7 +210,7 @@ public final class LockOnClient {
 	 */
 	public static boolean fightLock() {
 		LivingEntity target = target(Minecraft.getInstance());
-		return target != null && (!social.test(target) || target instanceof Mob mob && mob.isAggressive());
+		return target != null && !PARLEY.contains(target.getId()) && (!social.test(target) || target instanceof Mob mob && mob.isAggressive());
 	}
 
 	/** Without Kingdoms: people, villagers and their like, and anything that isn't a monster. */

@@ -222,6 +222,39 @@ public final class PowersCompat {
 		}
 	}
 
+	/** On a Z Fighter foe of Jaymo's Powers stopped to talk before the fight: the hails wheel reaches it ({@link Hails}). */
+	public static final String WORDS_TAG = "jaymospowers_words";
+	private static java.lang.invoke.@Nullable MethodHandle wordsHailed;
+	private static boolean lookedForWords;
+
+	/**
+	 * (Z Fighter beat sheet Z4) {@code player} hailed {@code foe} with the act {@code act} (its key) while he waits to fight:
+	 * Jaymo's Powers' {@code ZFighterWords.hailed} answers (taunted he rages, asked he tells his story, calmed you get
+	 * the first move). True when it answered.
+	 */
+	public static boolean wordsHailed(net.minecraft.server.level.ServerPlayer player, net.minecraft.world.entity.LivingEntity foe, String act) {
+		if (!lookedForWords) {
+			lookedForWords = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					wordsHailed = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.power.zfighter.ZFighterWords"),
+						"hailed", java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.server.level.ServerPlayer.class,
+							net.minecraft.world.entity.LivingEntity.class, String.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' words before the fight", e);
+				}
+			}
+		}
+		if (wordsHailed == null) {
+			return false;
+		}
+		try {
+			return (boolean) wordsHailed.invoke(player, foe, act);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
 	/** Whether the Master of the Abyss's throne is in this game at all (Jaymo's Powers is loaded). */
 	public static boolean demonThrone() {
 		return FabricLoader.getInstance().isModLoaded("jaymospowers");
