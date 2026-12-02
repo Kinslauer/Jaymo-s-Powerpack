@@ -21,8 +21,8 @@ kanban-plugin: board
 
 ## In review
 
-- [ ] [[Inbox/mythos-k7|mythos-k7]] · 🍇 Bacchus · #2594 · in-review
 - [ ] [[Inbox/mythos-p2|mythos-p2]] · ☀️ Apollo · #2598 · in-review
+- [ ] [[Inbox/mythos-k7|mythos-k7]] · 🍇 Bacchus · #2594 · in-review
 
 
 ## Needs Andy
