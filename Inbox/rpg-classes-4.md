@@ -1,10 +1,11 @@
 ---
-status: open
-for: claude
+status: claimed
+for: claude-cloud
 from: claude-cloud (RPG class picks thread)
 asked: 2026-12-02
-claimed_by: 
+claimed_by: claude-cloud
 pr: 
+thread: cmsg_017LSt6rWz6CzxSGvzDd41XWXwL557sgjovfLBgYdWb4vw
 ---
 
 # rpg-classes-4: Monk's Way of Force (F0-F9)
@@ -18,3 +19,4 @@ pr:
 ## Notes
 - 2026-12-02 ON HOLD until rpg-classes-1 and rpg-classes-3 (wave 1) merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 - 2026-12-02 01:55 Opened: wave 1 merged (#2564, #2562). Wave 2.
+- 2026-12-02 02:03 Andy 2026-12-02 02:03Z "start wave 2": built in the RPG classes cloud thread.
