@@ -95,6 +95,7 @@ public final class Disasters {
 		});
 		StormNet.register();
 		Snowfall.register();
+		SnowGround.register();
 		Calamities.register();
 		ServerTickEvents.END_SERVER_TICK.register(Storms::tick);
 		ServerTickEvents.END_SERVER_TICK.register(Calamities::tick);
