@@ -4,12 +4,15 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-02 01:06). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-02 01:08). Don't edit. -->
 
 ## Waiting for a bot
 
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/rpg-classes-models|rpg-classes-models]] · for 🔥 Prometheus · open
+- [ ] [[Inbox/mythos-k1|mythos-k1]] · for 💻 Odysseus · open
+- [ ] [[Inbox/mythos-k7|mythos-k7]] · for 💻 Odysseus · open
+- [ ] [[Inbox/mythos-p2|mythos-p2]] · for 💻 Odysseus · open
 
 
 ## Being built
@@ -36,6 +39,18 @@ kanban-plugin: board
 - [ ] [[Inbox/rpg-classes-8|rpg-classes-8]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/hair-salon-2|hair-salon-2]] · ☁️ Cloud · blocked
 - [ ] [[Inbox/hair-salon-3|hair-salon-3]] · ☁️ Cloud · blocked
+- [ ] [[Inbox/mythos-k2|mythos-k2]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/mythos-k3|mythos-k3]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/mythos-k4|mythos-k4]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/mythos-k5|mythos-k5]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/mythos-k6|mythos-k6]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/mythos-k8|mythos-k8]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/mythos-k9|mythos-k9]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/mythos-p1|mythos-p1]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/mythos-p3|mythos-p3]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/mythos-p4|mythos-p4]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/mythos-c1|mythos-c1]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/mythos-c2|mythos-c2]] · for 💻 Odysseus · blocked
 - [ ] [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]] · 💻 Odysseus · stalled
 
 
