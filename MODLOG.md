@@ -10971,3 +10971,9 @@ Andy's smoke picks, wave 1 (the moves):
 - Ships Zsolt Molnar's Paladins & Priests unchanged (all rights reserved, downloaded by id), like Wizards; Kingdoms'
   Paladin and Cleric learn its spells on their trees.
 - Built; not played.
+
+## 0.30.5 (2026-12-02): RPG classes, patch 2 - other mods' stones in gem sockets (#2573)
+
+- Gem sockets take stones of another mod's making as they take cut gems (Kingdoms' glyph stones): set at the Smithing Anvil, pulled with tongs, prised out and shattered the same way; they add no attribute of their own and show by their own name on the tooltip. Pieces that aren't forged can have sockets too when a mod says so (Kingdoms' lodge armour and the hunter's coat); their socket lines sit under the name.
+- Hooks: Sockets.STONES, STONE_ITEMS and SOCKETED.
+- Built; not played.
