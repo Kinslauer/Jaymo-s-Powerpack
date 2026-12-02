@@ -36,6 +36,7 @@ public final class GlimpseClient {
 
 	private static int entity = -1, tick, ticks;
 	private static Vec3 at = Vec3.ZERO;
+	private static boolean hazed = true;
 
 	private GlimpseClient() {
 	}
@@ -53,8 +54,11 @@ public final class GlimpseClient {
 
 	private static void start(Minecraft minecraft, Glimpses.Glimpse g) {
 		if (g.seen()) {
-			// (noticed: a soft bright note, and the moment filmed)
-			minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.AMETHYST_BLOCK_CHIME, 1.5F, 0.7F));
+			// (noticed: a soft bright note, and the moment filmed; shown on purpose, only the film)
+			if (!g.shown()) {
+				minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.AMETHYST_BLOCK_CHIME, 1.5F, 0.7F));
+			}
+			hazed = !g.shown();
 			entity = g.entityId();
 			at = new Vec3(g.x(), g.y(), g.z());
 			tick = 0;
@@ -113,9 +117,9 @@ public final class GlimpseClient {
 			return;
 		}
 		int width = graphics.guiWidth(), height = graphics.guiHeight();
-		// the softened edges: a pale haze, thickest at the rim
+		// the softened edges: a pale haze, thickest at the rim (not on something only shown you)
 		int deep = Math.round(height * HAZE_SHARE);
-		for (int b = 0; b < HAZE_BANDS; b++) {
+		for (int b = 0; hazed && b < HAZE_BANDS; b++) {
 			int alpha = Math.round(HAZE_ALPHA * k * (HAZE_BANDS - b) / HAZE_BANDS / 2.0F);
 			int in = deep * b / HAZE_BANDS, out = deep * (b + 1) / HAZE_BANDS;
 			int color = alpha << 24 | 0xD8D4CC;
