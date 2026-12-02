@@ -10,12 +10,16 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** A body staggered by a hard blow reels (see StaggerPose): the reel is read, and the body knocked back onto its heels. */
+/**
+ * A body staggered by a hard blow reels (see StaggerPose): the reel is read, and the body knocked back onto its heels. A body
+ * shoving, bashing or kicking (BashPose) leans and turns into it the same way.
+ */
 @Mixin(LivingEntityRenderer.class)
 abstract class StaggerLivingEntityRendererMixin {
 	@Inject(method = "setupRotations", at = @At("TAIL"))
 	private void jaymospowers$staggerTip(LivingEntityRenderState state, PoseStack poseStack, float bodyRot, float entityScale, CallbackInfo ci) {
 		StaggerPose.rotate(state, poseStack);
+		com.jaymospowers.client.combat.BashPose.rotate(state, poseStack);
 	}
 
 	@Inject(
@@ -23,5 +27,6 @@ abstract class StaggerLivingEntityRendererMixin {
 		at = @At("TAIL"))
 	private void jaymospowers$staggerReel(LivingEntity entity, LivingEntityRenderState state, float partialTicks, CallbackInfo ci) {
 		StaggerPose.extract(entity, state, partialTicks);
+		com.jaymospowers.client.combat.BashPose.extract(entity, state, partialTicks);
 	}
 }

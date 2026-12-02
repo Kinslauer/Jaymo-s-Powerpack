@@ -282,6 +282,7 @@ public final class PoseTakeover {
 			|| s.getData(com.jaymospowers.client.power.web.WebSuitGrowth.KEY) != null
 			|| s.getData(ChronoFlowPose.KEY) != null || s.getData(ChronoReelPose.KEY) != null
 			|| s.getData(com.jaymospowers.client.combat.StaggerPose.KEY) != null
+			|| s.getData(com.jaymospowers.client.combat.BashPose.KEY) != null
 			|| s.getData(XenoformFlightPose.KEY) != null || s.getData(XenoformSlap.KEY) != null
 			|| s.getData(ZFighterFlightPose.KEY) != null || s.getData(com.jaymospowers.client.power.smoke.SmokeFlightPose.KEY) != null || s.getData(ZFighterChargePose.KEY) != null
 			|| s.getData(com.jaymospowers.client.power.zfighter.ZFighterSpiritPose.KEY) != null

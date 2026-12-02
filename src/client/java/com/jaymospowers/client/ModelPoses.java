@@ -75,6 +75,7 @@ public final class ModelPoses {
 		ChronoFlowPose.applyModel(model, state);
 		ChronoReelPose.applyModel(model, state);
 		com.jaymospowers.client.combat.StaggerPose.applyModel(model, state);
+		com.jaymospowers.client.combat.BashPose.applyModel(model, state);
 		GravityBoardPose.applyModel(model, state);
 		GravityKneelPose.applyModel(model, state);
 		GravityArmPose.applyModel(model, state);

@@ -34,6 +34,14 @@ abstract class HeldInputMixin {
 		}
 	}
 
+	/** With the guard key held, right click is the kick's ({@code BashClient}): held, it uses nothing either. */
+	@Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true)
+	private void jaymospowers$kickUse(CallbackInfo ci) {
+		if (com.jaymospowers.client.combat.BashClient.ownsUse((Minecraft)(Object)this)) {
+			ci.cancel();
+		}
+	}
+
 	@WrapWithCondition(method = "startUseItem", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/client/player/LocalPlayer;swing(Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/item/component/SwingAnimation;Z)Z"))
 	private boolean jaymospowers$heldUse(LocalPlayer player, InteractionHand hand, SwingAnimation animation, boolean sendToServer) {

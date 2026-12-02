@@ -157,7 +157,9 @@ public final class GuardKeyClient {
 			waitRelease = false;
 		}
 		boolean held = down() && !waitRelease && minecraft.gui.screen() == null && !player.isSpectator() && player.isAlive()
-			&& (!ComboClashClient.active() || GuardKey.guards(player)) && !powerOwns(player);
+			&& (!ComboClashClient.active() || GuardKey.guards(player)) && !powerOwns(player)
+			// (a bash charging lets the guard down for its wind-up, and a kick for its recovery: BashClient)
+			&& !BashClient.guardDown();
 		if (held != sent && ClientPlayNetworking.canSend(GuardKey.Held.TYPE)) {
 			sent = held;
 			// told before the raise below, so the server's use goes the same way
