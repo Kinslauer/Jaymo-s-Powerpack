@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-02 04:28). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-02 04:33). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -24,7 +24,6 @@ kanban-plugin: board
 
 ## In review
 
-- [ ] [[Inbox/rpg-classes-7|rpg-classes-7]] · ☁️ Cloud · #2583 · in-review
 
 
 ## Needs Andy
@@ -49,6 +48,7 @@ kanban-plugin: board
 ## Done
 
 **Complete**
+- [x] [[Inbox/Done/rpg-classes-7|rpg-classes-7]]
 - [x] [[Inbox/Done/rpg-classes-6|rpg-classes-6]]
 - [x] [[Inbox/Done/rpg-classes-5|rpg-classes-5]]
 - [x] [[Inbox/Done/rpg-classes-4|rpg-classes-4]]
@@ -56,7 +56,6 @@ kanban-plugin: board
 - [x] [[Inbox/Done/structures-6-stable-mine-farm|structures-6-stable-mine-farm]]
 - [x] [[Inbox/Done/structures-5-faction-table|structures-5-faction-table]]
 - [x] [[Inbox/Done/structures-1-siege-camps|structures-1-siege-camps]]
-- [x] [[Inbox/Done/rpg-classes-3|rpg-classes-3]]
 
 
 %% kanban:settings
