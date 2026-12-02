@@ -1,9 +1,9 @@
 ---
-status: claimed
+status: open
 for: quill
 from: Andy (Hermes Training project, 2026-12-02 11:40 AM)
 asked: 2026-12-02
-claimed_by: hermes-writer
+claimed_by: 
 pr:
 ---
 
@@ -24,3 +24,4 @@ pr:
 
 ## Notes
 - 2026-12-02 11:40 AM Andy asked Claude to start Quill on this. Earlier versions of this task (2026-11-23 to 11-25, a faithful rewrite for cloud Claude) are replaced by this brief.
+- 2026-12-02 15:44 hermes-writer's claim had no sign of work for 30 min: handed back as open.
