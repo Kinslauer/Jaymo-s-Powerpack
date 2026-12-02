@@ -27,6 +27,14 @@ import net.minecraft.world.phys.Vec3;
  * held full; everyone else in it is slowed, can't see out (players are blinded), can't get out (the skin pulls them
  * back), hangs in the water and drowns at {@link #DROWN_DAMAGE} every {@link #DROWN_EVERY} ticks. When it ends, or its
  * caster lets it go by holding C again, the water comes down: {@link #CRASH_DAMAGE} to everyone in it.
+ * <p>
+ * <b>Maelstrom mode</b> (stylish combat patch 5; Andy: "an ascended mode for an extendable time after using the C
+ * ultimate, where it summons a trident with all enchants and applies ink marks on hit"): as the dome ends, its caster
+ * keeps the sea's trident in hand for {@link #MODE_TICKS}, {@link #MODE_PER_HIT} more for every hit it lands (melee or
+ * thrown), never more than {@link #MODE_MOST} ahead. Every hit leaves an ink mark ({@link DarktideMarks}). It carries
+ * every trident enchantment that can sit together: Impaling V, Unbreaking III and Mending always; in water or rain
+ * Riptide III, out of it Loyalty III and Channeling ({@link #trident}). When the mode ends it dissolves, wherever it is,
+ * and the hands hold what they held before.
  */
 final class DarktideMaelstrom {
 	/** C held this long is the Maelstrom; let go sooner, it's the tap (raising a shadow). */
@@ -38,6 +46,8 @@ final class DarktideMaelstrom {
 	/** How fast its caster swims in it (the flight speed; a walking player's is 0.05). */
 	static final float SWIM_SPEED = 0.06F, NORMAL_FLY_SPEED = 0.05F;
 	static final int COLOR = 0x12356E, FOAM = 0xCFE8FF;
+	/** Maelstrom mode: how long it lasts, how much each hit adds, and how far ahead it can run at most (ticks). */
+	static final int MODE_TICKS = 400, MODE_PER_HIT = 60, MODE_MOST = 1200;
 	/** The waves that roll in as it's called and out as it comes down, and how long the ones running out take (ticks). */
 	static final int WAVES = 6, WAVE_TICKS = 14;
 
@@ -112,7 +122,94 @@ final class DarktideMaelstrom {
 	}
 
 	/** The caster's own tick: Flow held full, and the swim (flight) for as long as they're in the water. */
+	// ---- Maelstrom mode ------------------------------------------------------------------------------------------------
+
+	private static void startMode(ServerPlayer player, DarktideLive live) {
+		ServerLevel level = player.level();
+		live.tideMode = level.getGameTime() + MODE_TICKS;
+		DarktideTide.tridentOn(player, trident(level, player.isInWaterOrRain()));
+		Vec3 hand = player.position().add(0.0, 1.0, 0.0);
+		MagicFx.ring(level, player.position().add(0.0, 0.1, 0.0), 1.6F, DarktideLooks.PALE);
+		level.sendParticles(MagicFx.mote(DarktideLooks.DROP, 0.9F), hand.x, hand.y, hand.z, 20, 0.4, 0.5, 0.4, 0.2);
+		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.TRIDENT_RETURN, SoundSource.PLAYERS, 1.0F, 0.7F);
+		player.sendOverlayMessage(Component.translatable("message.jaymospowers.darktide.tide_mode").withStyle(ChatFormatting.DARK_AQUA, ChatFormatting.ITALIC));
+	}
+
+	/** Whether {@code player} is in Maelstrom mode. */
+	static boolean inMode(ServerPlayer player) {
+		DarktideLive live = DarktidePower.liveIfAny(player);
+		return live != null && live.tideMode >= 0L;
+	}
+
+	/** A hit in Maelstrom mode: it runs on {@link #MODE_PER_HIT} longer (no more than {@link #MODE_MOST} ahead). */
+	static void extend(ServerPlayer player) {
+		DarktideLive live = DarktidePower.liveIfAny(player);
+		if (live != null && live.tideMode >= 0L) {
+			live.tideMode = Math.min(live.tideMode + MODE_PER_HIT, player.level().getGameTime() + MODE_MOST);
+		}
+	}
+
+	/** Maelstrom mode ends: the trident dissolves, wherever it is, and the hands get back what they held. */
+	static void endMode(ServerPlayer player, DarktideLive live) {
+		live.tideMode = -1L;
+		for (net.minecraft.world.entity.projectile.arrow.ThrownTrident thrown : player.level().getEntitiesOfClass(
+			net.minecraft.world.entity.projectile.arrow.ThrownTrident.class, player.getBoundingBox().inflate(96.0),
+			t -> t.getOwner() == player && DarktideTide.conjuredBy(t.getWeaponItem(), player))) {
+			DarktideLooks.ink(player.level(), thrown.position(), 8, 0.2);
+			thrown.discard();
+		}
+		if (live.arms == DarktideState.ARMS_TRIDENT) {
+			DarktideTide.revertArms(player, true);
+		}
+	}
+
+	/** The sea's trident: every enchantment a trident can carry together, Riptide's set ({@code wet}) or Loyalty's. */
+	static net.minecraft.world.item.ItemStack trident(ServerLevel level, boolean wet) {
+		net.minecraft.world.item.ItemStack stack = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TRIDENT);
+		enchant(level, stack, wet);
+		return stack;
+	}
+
+	private static void enchant(ServerLevel level, net.minecraft.world.item.ItemStack stack, boolean wet) {
+		stack.set(net.minecraft.core.component.DataComponents.ENCHANTMENTS, net.minecraft.world.item.enchantment.ItemEnchantments.EMPTY);
+		var lookup = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+		java.util.function.BiConsumer<net.minecraft.resources.ResourceKey<net.minecraft.world.item.enchantment.Enchantment>, Integer> add =
+			(key, lvl) -> lookup.get(key).ifPresent(holder -> stack.enchant(holder, lvl));
+		add.accept(net.minecraft.world.item.enchantment.Enchantments.IMPALING, 5);
+		add.accept(net.minecraft.world.item.enchantment.Enchantments.UNBREAKING, 3);
+		add.accept(net.minecraft.world.item.enchantment.Enchantments.MENDING, 1);
+		if (wet) {
+			add.accept(net.minecraft.world.item.enchantment.Enchantments.RIPTIDE, 3);
+		} else {
+			add.accept(net.minecraft.world.item.enchantment.Enchantments.LOYALTY, 3);
+			add.accept(net.minecraft.world.item.enchantment.Enchantments.CHANNELING, 1);
+		}
+	}
+
+	private static void tickMode(ServerPlayer player, DarktideLive live) {
+		if (live.tideMode < 0L) {
+			return;
+		}
+		ServerLevel level = player.level();
+		if (level.getGameTime() >= live.tideMode || !Fate.isAscended(player) || !player.isAlive()) {
+			endMode(player, live);
+			return;
+		}
+		if (player.tickCount % 10 == 0) {
+			// Riptide in water or rain, Loyalty out of it
+			net.minecraft.world.item.ItemStack held = player.getMainHandItem();
+			boolean wet = player.isInWaterOrRain();
+			var riptide = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+				.get(net.minecraft.world.item.enchantment.Enchantments.RIPTIDE);
+			if (DarktideTide.conjuredBy(held, player) && riptide.isPresent()
+				&& (net.minecraft.world.item.enchantment.EnchantmentHelper.getItemEnchantmentLevel(riptide.get(), held) > 0) != wet && !player.isUsingItem()) {
+				enchant(level, held, wet);
+			}
+		}
+	}
+
 	static void tick(ServerPlayer player, DarktideLive live) {
+		tickMode(player, live);
 		Dome dome = live.maelstrom;
 		if (dome == null) {
 			return;
@@ -154,6 +251,10 @@ final class DarktideMaelstrom {
 		}
 		live.maelstrom = null;
 		DOMES.remove(dome);
+		if (crash && player.isAlive() && Fate.isAscended(player)) {
+			// (it came down, let go or run out: not a power lost or a world left)
+			startMode(player, live);
+		}
 		if (dome.swimming) {
 			swim(player, false);
 			// set down gently: the water's own fall is not the caster's

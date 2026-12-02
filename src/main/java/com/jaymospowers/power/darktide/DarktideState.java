@@ -38,7 +38,7 @@ public final class DarktideState {
 		GEDAN = 8, ARMS = 9, DROWN = 10, RAISE = 11, MAELSTROM = 12, SLOTS = 13;
 
 	/** Tide Arms: what's conjured. */
-	public static final int ARMS_BARE = 0, ARMS_DAGGERS = 1, ARMS_KATANA = 2;
+	public static final int ARMS_BARE = 0, ARMS_DAGGERS = 1, ARMS_KATANA = 2, ARMS_FISTS = 3, ARMS_TRIDENT = 4;
 
 	/**
 	 * Saved: katana parries counted toward ascension, stored shadows (entity type ids; a villager's is its whole saved data, so it rises as itself), Tide Arms' stored items and slot,
@@ -168,6 +168,12 @@ public final class DarktideState {
 		builder -> builder.syncWith(ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.all()));
 	/** The feet pool lasts this long after the last move or attack (ticks), the last {@link #POOL_SHRINK} of it shrinking away. */
 	public static final int POOL_FADE = 40, POOL_SHRINK = 12;
+
+	/** The mirror shade is up beside this user ({@code DarktideMirror}). Synced to everyone, who draw it. */
+	public static final AttachmentType<Boolean> MIRROR = AttachmentRegistry.create(JaymosPowers.id("darktide_mirror"),
+		builder -> builder.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
+	/** Where the mirror shade stands beside its user: this far to the right and this far back (blocks). Both sides. */
+	public static final double MIRROR_SIDE = 1.3, MIRROR_BACK = 0.6;
 
 	public static final AttachmentType<Boolean> SHADE = AttachmentRegistry.create(JaymosPowers.id("darktide_shade"),
 		builder -> builder.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));

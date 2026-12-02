@@ -53,6 +53,8 @@ source `stylish-combat/stylish-combat-picklist.html` in the project files) and a
 | Dash attack | attack within 6 ticks of an Alt dash |
 | Darktide step to the foe / behind it / over it | V at a foe or the lock-on target / Back + V / V in the air (Sneak + V stays Sea Calls' dome) |
 | Darktide three arms swap | tap Sneak + C (hold still reverts, as today) |
+| Darktide water needles: volley / ring | Sneak + X with a katana, tapped / held (plain X stays Gedan) |
+| Darktide sheathe (opens your marks) | raising the guard |
 | Arsenal rack: cycle / open wheel | the weapon wheel key tapped / held |
 | Arsenal reel yourself in | Sneak + B with chains on |
 | Arsenal rift step (plain Arsenal) | Sprint + R (the Void keeps Blink there) |
@@ -74,11 +76,17 @@ Keys still to be checked against the live layout as each patch is built; any cha
    step above in the air, pools only at startups and fading after the last attack.
 5. **Darktide cuts and arms**: late cuts + sheathe, Gedan's murky bursts on marked foes, ring of water needles, the
    third tide arm (fists and greaves) with string-keeping swaps, Maelstrom mode with the trident, mirror shade.
-6. **Arsenal rack and movement**: rift rack, reel yourself in, rift step for the plain Arsenal, guns in the air,
-   charged rift shot.
-7. **Arsenal guard, leanings and relic**: rift guard, four leanings, the spinning throw on the relic Andy picks.
-8. **Between the two**: blade lock, twin strike (with the Darktide + Arsenal finisher), weapon toss to an ally,
-   Darktide's step out of an ally's rifts.
+6. **Arsenal Far stance** (Andy, 2026-12-02 18:23Z): every Reach brings the void flintlock pair unless one is in hand;
+   ammo channelled in (a flintlock never goes spent); charged shots (hold up to 5 s, damage scales, full charge explodes
+   like TNT).
+7. **Arsenal Footwork stance**: dashes with no cooldown or recovery, three back to back; a stance-only teleport
+   (Sprint + R: over the lock-on or aimed foe's head, else 8 blocks where you look), reset by the ground or a foe's head.
+8. **Arsenal Guard stance**: portal-coated arms on the guard key that warp any blow and store it; the next blow or
+   execution redirects it; a red sliver inside the perfect parry: the portal closes on the attacker's arm (it comes off)
+   or swallows the foe whole into the void (bosses stagger).
+9. **Arsenal rack and movement**: rift rack, reel yourself in, guns in the air.
+10. **Between the two**: blade lock, twin strike (with the Darktide + Arsenal finisher), weapon toss to an ally,
+    Darktide's step out of an ally's rifts.
 
 No new lore paragraphs are needed: nothing here adds a people, place or faith. Taunt quips are speech, not lore.
 

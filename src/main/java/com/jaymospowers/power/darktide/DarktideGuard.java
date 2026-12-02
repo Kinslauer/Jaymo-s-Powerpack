@@ -95,6 +95,10 @@ public final class DarktideGuard {
 			return;
 		}
 		long now = player.level().getGameTime();
+		if (!live.guarding && player.isAlive() && !player.isSpectator()) {
+			// sheathing: the cuts left on foes open (DarktideMarks), with a blade or the Maelstrom's trident in hand
+			DarktideMarks.sheathe(player);
+		}
 		if (live.guarding || !player.isAlive() || player.isSpectator() || now < live.guardLockedUntil || !DarktideWeapons.canGuard(player)
 			|| DarktideStatus.stunned(player) || live.gedan != null) {
 			return;
