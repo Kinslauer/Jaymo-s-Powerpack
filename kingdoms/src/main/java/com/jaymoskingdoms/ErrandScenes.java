@@ -165,6 +165,8 @@ final class ErrandScenes {
 		final Vec3 to;
 		final long until;
 		final Consumer<Walk> there;
+		/** Coming to the player (wherever they are), not leading them somewhere. */
+		boolean coming;
 
 		Walk(ServerPlayer player, Mob mob, Vec3 to, long until, Consumer<Walk> there) {
 			this.player = player;
@@ -1161,6 +1163,17 @@ final class ErrandScenes {
 					it.remove();
 					continue;
 				}
+				if (w.coming) {
+					if (w.mob.distanceTo(w.player) <= 2.5) {
+						it.remove();
+						stop(w.mob);
+						w.mob.getLookControl().setLookAt(w.player, 30.0F, 30.0F);
+						w.there.accept(w);
+					} else {
+						walkTo(w.mob, w.player.position(), 0.6F);
+					}
+					continue;
+				}
 				boolean arrived = w.mob.position().distanceTo(w.to) <= 2.2;
 				double behind = w.player.distanceTo(w.mob);
 				if (arrived && behind <= SHOW_NEAR) {
@@ -1214,6 +1227,12 @@ final class ErrandScenes {
 	/** {@code mob} leads {@code player} to {@code to}; once both are there (before {@code until}), {@code there} runs. */
 	static void walkThere(ServerPlayer player, Mob mob, Vec3 to, long until, Runnable there) {
 		walk(player, mob, to, until, w -> there.run());
+	}
+
+	/** {@code mob} comes over to {@code player}, wherever they are; once there (before {@code until}), {@code there} runs. */
+	static void comeTo(ServerPlayer player, Mob mob, long until, Runnable there) {
+		walk(player, mob, player.position(), until, w -> there.run());
+		WALKS.getLast().coming = true;
 	}
 
 	private static void walkTo(Mob mob, Vec3 to, float speed) {

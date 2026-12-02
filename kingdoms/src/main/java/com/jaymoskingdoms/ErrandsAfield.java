@@ -914,7 +914,7 @@ public final class ErrandsAfield {
 			}
 			child.getLookControl().setLookAt(player, 30.0F, 30.0F);
 			if (mother instanceof Villager m && m.isAlive()) {
-				ErrandScenes.walkThere(player, m, child.position(), level.getGameTime() + 20 * 60, () -> {
+				ErrandScenes.comeTo(player, m, level.getGameTime() + 20 * 60, () -> {
 					level.sendParticles(ParticleTypes.HEART, child.getX(), child.getEyeY() + 0.4, child.getZ(), 4, 0.3, 0.2, 0.3, 0.0);
 					level.playSound(null, m.blockPosition(), SoundEvents.VILLAGER_CELEBRATE, SoundSource.NEUTRAL, 1.0F, 1.1F);
 					Speech.tell(level, m, player, Component.translatable("errand.jaymoskingdoms.rescue.mother." + level.getRandom().nextInt(LINES)), Speech.GOLD);
