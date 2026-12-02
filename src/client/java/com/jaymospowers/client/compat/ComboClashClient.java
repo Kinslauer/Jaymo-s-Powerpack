@@ -238,10 +238,10 @@ public final class ComboClashClient {
 		}
 	}
 
-	/** Whether Combo Clash's block (on F) stands aside for a power's own guard or counter, or our raise of what's held, just now. */
+	/** Whether Combo Clash's block (on F) stands aside for a power's own guard or counter, our raise of what's held, or a bash or kick letting the guard down, just now. */
 	public static boolean blockYields() {
 		LocalPlayer player = Minecraft.getInstance().player;
-		return player != null && (GuardKeyClient.powerOwns(player) || GuardKey.guards(player));
+		return player != null && (GuardKeyClient.powerOwns(player) || GuardKey.guards(player) || com.jaymospowers.client.combat.BashClient.guardDown());
 	}
 
 	/**
@@ -269,7 +269,8 @@ public final class ComboClashClient {
 			|| DinoClient.riddenDino() != null || player.getAttached(GravityPower.GRIP) != null || Ledge.onLedge(player)
 			|| WebSymbioteClient.inputLocked()
 			|| ZFighterGrab.holding(player) || ApeSmashClient.holdsAttack(minecraft) || RaceHoldClient.holding() || ZFighterPowerClient.holdCombo()
-			|| ChronoFlowClient.ownsAttack(player) || WindStaffSurge.eligible(player) || com.jaymospowers.combat.Seize.grappling(player);
+			|| ChronoFlowClient.ownsAttack(player) || WindStaffSurge.eligible(player) || com.jaymospowers.combat.Seize.grappling(player)
+			|| com.jaymospowers.client.combat.BashClient.holdsAttack(minecraft);
 	}
 
 	/** At a block: a pick, shovel or hoe always digs it; anything else does when there's no fight about. */

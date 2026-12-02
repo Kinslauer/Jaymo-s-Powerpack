@@ -106,7 +106,7 @@ public final class Tempo {
 	/** Server: when each mob last answered a blow (game time). */
 	private static final Map<Mob, Long> ANSWERED = new WeakHashMap<>();
 
-	private static @Nullable MethodHandle kingdomsAnswer, kingdomsSpoil;
+	private static @Nullable MethodHandle kingdomsAnswer, kingdomsSpoil, kingdomsBlow;
 
 	private Tempo() {
 	}
@@ -130,6 +130,7 @@ public final class Tempo {
 				MethodHandles.Lookup lookup = MethodHandles.publicLookup();
 				kingdomsAnswer = lookup.findStatic(combat, "answer", MethodType.methodType(boolean.class, Mob.class, LivingEntity.class, boolean.class));
 				kingdomsSpoil = lookup.findStatic(combat, "spoil", MethodType.methodType(boolean.class, Mob.class));
+				kingdomsBlow = lookup.findStatic(combat, "blowWithin", MethodType.methodType(boolean.class, Mob.class, int.class));
 			} catch (ReflectiveOperationException | LinkageError e) {
 				JaymosPowers.LOGGER.warn("Couldn't reach Jaymo's Kingdoms' fighters (an older Kingdoms?); they keep their own pace", e);
 			}
@@ -307,6 +308,21 @@ public final class Tempo {
 				JaymosPowers.LOGGER.warn("Couldn't spoil a Kingdoms fighter's swing", e);
 				kingdomsSpoil = null;
 			}
+		}
+	}
+
+	/** Whether {@code mob} is a Kingdoms fighter winding up a swing just now (its blow still to land). */
+	public static boolean kingdomsWindingUp(Mob mob) {
+		MethodHandle blow = kingdomsBlow;
+		if (blow == null) {
+			return false;
+		}
+		try {
+			return (boolean)blow.invokeExact(mob, Integer.MAX_VALUE / 2);
+		} catch (Throwable e) {
+			JaymosPowers.LOGGER.warn("Couldn't ask a Kingdoms fighter about its swing", e);
+			kingdomsBlow = null;
+			return false;
 		}
 	}
 

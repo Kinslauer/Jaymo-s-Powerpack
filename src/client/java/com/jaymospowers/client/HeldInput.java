@@ -79,10 +79,12 @@ public final class HeldInput {
 
 	/**
 	 * Whether a hold has the attack key: no click, held swing (Better Combat's too) or digging. (0.20.3) Also while a
-	 * shield is up, where a click bashes with it and a hold charges its throw ({@link ShieldBangClient}).
+	 * shield is up, where a click bashes with it and a hold charges its throw ({@link ShieldBangClient}), and while the guard
+	 * key is held, where a click shoves and a hold charges a bash ({@code BashClient}).
 	 */
 	public static boolean locksAttack(Minecraft minecraft) {
-		return locked || FinisherClient.holdsAttack(minecraft) || ShieldBangClient.holdsAttack(minecraft);
+		return locked || FinisherClient.holdsAttack(minecraft) || ShieldBangClient.holdsAttack(minecraft)
+			|| com.jaymospowers.client.combat.BashClient.holdsAttack(minecraft);
 	}
 
 	/** Whether a hold has the use key: its repeats still go to the server, but don't swing the arm. */
