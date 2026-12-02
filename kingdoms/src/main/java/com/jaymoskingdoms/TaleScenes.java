@@ -72,13 +72,16 @@ import org.jspecify.annotations.Nullable;
  * <li>{@code follow} (who, dist, ticks): they trail after you at that distance.</li>
  * <li>{@code crowd} (at, range, count, watch): townsfolk about gather in and look.</li>
  * <li>{@code sound} (sound, at, volume, pitch, only): a sound there (only you hear it, with {@code only}).</li>
- * <li>{@code particles} (kind, at, count): smoke, ash, crows, embers, tears, sweat, dust, leaves, hearts, sparks.</li>
+ * <li>{@code particles} (kind, at, count): smoke, ash, crows, embers, tears, sweat, dust, leaves, hearts, sparks, bubbles, splash.</li>
  * <li>{@code rain} (ticks): the weather breaks.</li>
  * <li>{@code block} (at, block): set down there, if the spot's free.</li>
  * <li>{@code tree}: a tree comes down across the road ahead of you.</li>
  * <li>{@code beasts} (kind, at, count, watch): a few beasts put there, looking at {@code watch}.</li>
  * <li>{@code ring} (at, block, radius, ticks): a ring of them set out round it, taken up again after.</li>
  * <li>{@code page} (title, by, lines): a written page, opened in your hand (if it's free) or given.</li>
+ * <li>{@code extra} (as, name, at, ticks, female or male, hooded): someone brought on for the scene, aimed at after as
+ * {@code +as}, and gone again after.</li>
+ * <li>{@code effect} (who, effect, ticks, level), {@code item} (item, name, at): an effect on them; a thing left lying there.</li>
  * </ul>
  */
 final class TaleScenes {
@@ -93,6 +96,8 @@ final class TaleScenes {
 	private static final List<Follow> FOLLOWS = new ArrayList<>();
 	private static final List<Gone> GONE = new ArrayList<>();
 	private static final Set<String> NEARED = new HashSet<>();
+	/** Those brought on for a scene, by run and name ({@code instance+name}). */
+	private static final java.util.Map<String, UUID> EXTRAS = new java.util.HashMap<>();
 
 	private TaleScenes() {
 	}
@@ -103,6 +108,7 @@ final class TaleScenes {
 			FOLLOWS.clear();
 			GONE.clear();
 			NEARED.clear();
+			EXTRAS.clear();
 		});
 	}
 
@@ -155,9 +161,8 @@ final class TaleScenes {
 			case "companion" -> Bonds.companions(player, 48.0).stream().min(java.util.Comparator.comparingDouble(m -> m.distanceToSqr(player))).orElse(null);
 			default -> {
 				if (role.startsWith("+")) {
-					// (one brought on for the scene: kept in the step's scratch)
-					String id = run.scratch.get("extra" + role);
-					UUID uuid = id == null ? null : Tales.uuid(id);
+					// (one brought on for the scene: kept for the run, so a later step can still aim at them)
+					UUID uuid = EXTRAS.get(run.instance + role);
 					yield uuid == null ? null : level.getEntity(uuid);
 				}
 				String id = run.cast.get(role);
@@ -477,7 +482,7 @@ final class TaleScenes {
 				}
 				BlockPos ground = Construction.standable(level, BlockPos.containing(at), 4);
 				Vec3 spot = ground != null ? Vec3.atBottomCenterOf(ground) : at;
-				Villager v = McaCompat.talePerson(level, spot, null, Tale.flag(m, "female") ? Boolean.TRUE : null, Tales.text(player, run, Tale.string(m, "name", "")).getString(),
+				Villager v = McaCompat.talePerson(level, spot, null, Tale.flag(m, "female") ? Boolean.TRUE : Tale.flag(m, "male") ? Boolean.FALSE : null, Tales.text(player, run, Tale.string(m, "name", "")).getString(),
 					false);
 				if (v == null) {
 					return;
@@ -487,8 +492,12 @@ final class TaleScenes {
 				if (Tale.flag(m, "hooded")) {
 					v.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));
 				}
-				run.scratch.put("extra+" + Tale.string(m, "as", "extra"), v.getStringUUID());
-				ErrandScenes.later(level, Math.max(40, ticks), () -> McaCompat.vanish(v));
+				String key = run.instance + "+" + Tale.string(m, "as", "extra");
+				EXTRAS.put(key, v.getUUID());
+				ErrandScenes.later(level, Math.max(40, ticks), () -> {
+					EXTRAS.remove(key, v.getUUID());
+					McaCompat.vanish(v);
+				});
 			}
 			case "effect" -> {
 				Identifier id = Identifier.tryParse(Tale.string(m, "effect", "minecraft:slowness"));
@@ -529,6 +538,8 @@ final class TaleScenes {
 			case "leaves" -> ParticleTypes.CHERRY_LEAVES;
 			case "hearts" -> ParticleTypes.HEART;
 			case "sparks" -> ParticleTypes.CRIT;
+			case "bubbles" -> ParticleTypes.BUBBLE_POP;
+			case "splash" -> ParticleTypes.SPLASH;
 			default -> ParticleTypes.CAMPFIRE_COSY_SMOKE;
 		};
 		double spread = kind.equals("tears") || kind.equals("sweat") ? 0.15 : 0.6;

@@ -20,7 +20,8 @@
   "first": "ask",
   "steps": {
     "ask": {
-      "do": "talk", "who": "giver",
+      "do": "talk",
+      "scene_done": [{"op": "walk", "who": "giver", "to": "fold", "speed": 0.5, "delay": 20}], "who": "giver",
       "say": [
         "Three nights running I've counted them in at dusk and counted short at dawn. Seven gone now. No blood on the grass, no wool on the wire. The dog doesn't even bark.",
         "Folk here say wolves. Wolves leave a mess. I'd pay to know what doesn't."
@@ -39,9 +40,11 @@
         { "say": "Not my quarrel.", "then": "end:refused" }
       ]
     },
-    "to_fold": { "do": "go", "to": "fold", "goal": "Go to the fold", "then": "search_fold" },
+    "to_fold": { "do": "go",
+      "scene_near": {"at": "fold", "range": 16, "do": [{"op": "work", "who": "giver", "every": 20, "ticks": 300}, {"op": "look", "who": "giver", "at": "fold"}]}, "to": "fold", "goal": "Go to the fold", "then": "search_fold" },
     "search_fold": {
-      "do": "search", "at": "fold", "need": 2, "goal": "Look over the fold",
+      "do": "search",
+      "scene": [{"op": "glimpse", "at": "fold", "ticks": 50, "delay": 10}], "at": "fold", "need": 2, "goal": "Look over the fold",
       "clues": [
         { "name": "A slipped gate latch", "item": "minecraft:tripwire_hook", "lore": ["The latch was lifted, not forced.", "A beast doesn't lift a latch."], "journal": "The fold's gate was unlatched by a hand.", "if": "!culprit=wolves" },
         { "name": "A torn fleece", "item": "minecraft:white_wool", "lore": ["Ripped, and dragged under the rail.", "There are long grey hairs caught in it."], "journal": "Something dragged a sheep under the rail. Grey hairs in the fleece.", "if": "culprit=wolves" },
@@ -53,7 +56,9 @@
       "then": "boy"
     },
     "boy": {
-      "do": "talk", "who": "herdboy", "goal": "Ask the herd boy what he's seen",
+      "do": "talk",
+      "scene": [{"op": "leave", "who": "herdboy", "far": 10, "delay": 20}],
+      "scene_talk": [{"op": "hold", "who": "herdboy", "item": "minecraft:cookie", "ticks": 200, "delay": 40}, {"op": "swing", "who": "herdboy", "delay": 60}], "who": "herdboy", "goal": "Ask the herd boy what he's seen",
       "say": {
         "?culprit=wolves": "I heard them. Not howling. Wolves don't howl when they're working, my gran says. Just the dog whining and then quiet. In the morning there's a place in the grass going up toward the hills, all pressed flat.",
         "?culprit=denfolk": "Don't tell {giver}. I saw one. Little, in a hood, with a tail. It didn't take a sheep, it carried a lamb, like you'd carry a baby. It looked right at me and put a finger up. Like this. Shh.",
@@ -82,7 +87,8 @@
 
     "to_steading": { "do": "go", "to": "steading", "goal": "Go to {neighbour}'s steading", "then": "confront" },
     "confront": {
-      "do": "talk", "who": "neighbour", "goal": "Speak with {neighbour}",
+      "do": "talk",
+      "scene": [{"op": "beasts", "kind": "minecraft:sheep", "at": "steading", "count": 5, "watch": "player"}], "who": "neighbour", "goal": "Speak with {neighbour}",
       "say": [
         "You've been at the fold. I saw you from the top field. So ask it.",
         "Yes. Seven. They're in my byre, fed and not harmed. I owe a man called {collector} {coins:11} from a bad winter, and he doesn't take 'next season'. He takes fingers. He's due at the crossing in three days and seven sheep is what the debt comes to."
@@ -102,7 +108,8 @@
     "wait_collector": { "do": "wait", "days": [3, 3], "wake": "none", "then": "to_crossing" },
     "to_crossing": { "do": "go", "to": "crossing", "goal": "Meet the collector at the crossing", "then": "parley" },
     "parley": {
-      "do": "talk", "who": "collector", "goal": "Speak with {collector}",
+      "do": "talk",
+      "scene_talk": [{"op": "hold", "who": "collector", "item": "minecraft:writable_book", "ticks": 400}, {"op": "extra", "as": "man1", "at": "collector", "ticks": 1200}, {"op": "extra", "as": "man2", "at": "collector", "ticks": 1200}, {"op": "look", "who": "+man1", "at": "player", "delay": 10}, {"op": "look", "who": "+man2", "at": "player", "delay": 15}], "who": "collector", "goal": "Speak with {collector}",
       "say": "You're not {neighbour}, and you've no sheep with you. So you're here to tell me a story or to pay me. I like the second better.",
       "replies": [
         { "say": "{coins:11}. Count it.", "needs_coins": 11, "then": "end:paid", "mark": "paid_marrec_debt", "against": ["gain"] },
@@ -139,7 +146,8 @@
       "then": "hunt_night"
     },
     "hunt_night": {
-      "do": "vigil", "at": "ridge", "when": "night", "gap": 12, "goal": "Watch the pack move from {place:ridge}",
+      "do": "vigil",
+      "scene": [{"op": "film", "from": "ridge", "up": 3.0, "at": "den", "ticks": 120, "delay": 40}, {"op": "hush", "ticks": 1200}], "at": "ridge", "when": "night", "gap": 12, "goal": "Watch the pack move from {place:ridge}",
       "lines": [
         { "say": "Nothing on the hill but wind. Then, far below, the dog at the fold stops whining.", "sound": "minecraft:entity.wolf.whine" },
         { "say": "They come down out of {place:den} in single file, five of them, without a sound. The old grey goes last." },
@@ -150,7 +158,9 @@
       "then": "to_den"
     },
     "den_wolves": {
-      "do": "foe", "who": "packleader", "goal": "Put an end to the pack",
+      "do": "foe",
+      "scene": [{"op": "hold", "who": "giver", "item": "minecraft:stick", "ticks": 4000}, {"op": "follow", "who": "giver", "dist": 4, "ticks": 4000}],
+      "scene_done": [{"op": "unfollow", "who": "giver"}], "who": "packleader", "goal": "Put an end to the pack",
       "weak_to": [
         { "know": "mark:fold_grey_shies_fire", "item": "minecraft:torch", "share": 0.7, "journal": "I went into the hollow with torches. The old grey would not close with the fire, and the young ones would not close without it.", "bestiary": "An old pack leader that has been burned once shies from flame. Carry torches into its den: it hangs back, and the pack loses heart with it." }
       ],
@@ -163,7 +173,8 @@
       "then": "end:wolves"
     },
     "den_talk": {
-      "do": "talk", "who": "denmother", "when": "night", "goal": "Speak with whoever lives in the hollow",
+      "do": "talk",
+      "scene_talk": [{"op": "hold", "who": "denmother", "item": "minecraft:wooden_spear", "ticks": 600}, {"op": "look", "who": "denmother", "at": "player"}], "who": "denmother", "when": "night", "goal": "Speak with whoever lives in the hollow",
       "say": [
         "Stop there. That's far enough. You came for the sheep.",
         "Five are alive. Two we ate. I have four little ones and the town shut its gate on us at first frost, so tell me what you'd have done. I tell the children to take the old ewes, the ones that won't see spring. They take lambs because lambs are soft to carry. They're children."
@@ -183,7 +194,8 @@
       "do": "wait", "days": [4, 7], "wake": "giver", "then": "den_after"
     },
     "den_after": {
-      "do": "talk", "who": "giver", "goal": "Hear what {giver} has to say",
+      "do": "talk",
+      "scene": [{"op": "item", "item": "minecraft:rabbit", "name": "Dressed and Hung on the Gatepost", "at": "giver"}], "who": "giver", "goal": "Hear what {giver} has to say",
       "say": {
         "?mark:fed_denfolk": "Here's a thing. Five came home the night you left. And this morning there was a hare on my gatepost, dressed and hung, neat as a butcher's. And yesterday a brace of pigeons. Somebody up there pays their debts. You know more than you've told me, and I find I don't need to ask.",
         "?": "Five came home the night you left, and none gone since. Two short still. You know more than you've told me. I'll take five and the quiet, and not ask."

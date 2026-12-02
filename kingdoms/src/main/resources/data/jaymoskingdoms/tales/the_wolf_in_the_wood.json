@@ -131,6 +131,7 @@
     },
     "meet": {
       "do": "talk",
+      "scene_talk": [{"op": "hold", "who": "husband", "item": "minecraft:mutton", "ticks": 200}, {"op": "crouch", "who": "husband", "ticks": 60, "delay": 10}],
       "who": "husband",
       "goal": "Speak with the man at {place:steading}",
       "clock": {
@@ -163,6 +164,7 @@
     },
     "see_daughter": {
       "do": "talk",
+      "scene_talk": [{"op": "hold", "who": "daughter", "item": "minecraft:bone", "ticks": 120}],
       "who": "daughter",
       "goal": "Speak with {daughter}",
       "say": [
@@ -178,6 +180,7 @@
     },
     "see_wife": {
       "do": "talk",
+      "scene_talk": [{"op": "hold", "who": "wife", "item": "minecraft:cooked_mutton", "ticks": 400}],
       "who": "wife",
       "when": "day",
       "goal": "Find {wife} in {place:hollow}, by day",
@@ -216,6 +219,7 @@
     },
     "search_fold": {
       "do": "search",
+      "scene_near": {"at": "fold", "range": 12, "do": [{"op": "glimpse", "at": "fold", "ticks": 40}]},
       "at": "fold",
       "need": 2,
       "when": "day",
@@ -403,6 +407,7 @@
     },
     "rite": {
       "do": "vigil",
+      "scene": [{"op": "hush", "ticks": 2400}, {"op": "sound", "sound": "minecraft:entity.villager.hurt", "at": "wife", "volume": 0.8, "pitch": 0.8, "delay": 300}, {"op": "sound", "sound": "minecraft:entity.wolf.growl", "at": "wife", "volume": 0.8, "delay": 600}, {"op": "particles", "kind": "embers", "at": "hollow", "count": 10, "delay": 700}, {"op": "sound", "sound": "minecraft:entity.villager.hurt", "at": "wife", "volume": 0.9, "pitch": 0.7, "delay": 900}],
       "at": "hollow",
       "when": "night",
       "gap": 11,
@@ -534,6 +539,7 @@
     },
     "night_watch": {
       "do": "vigil",
+      "scene": [{"op": "sit", "who": "wife", "facing": "player", "delay": 20}, {"op": "particles", "kind": "sweat", "at": "wife", "count": 6, "delay": 400}, {"op": "sound", "sound": "minecraft:entity.wolf.growl", "at": "wife", "volume": 0.6, "delay": 800}],
       "at": "hollow",
       "when": "night",
       "gap": 12,
@@ -587,6 +593,7 @@
     },
     "see_hunter": {
       "do": "talk",
+      "scene_talk": [{"op": "hold", "who": "hunter", "item": "minecraft:wooden_spear", "ticks": 400}],
       "who": "hunter",
       "goal": "Speak with {hunter} on {place:green}",
       "say": {
@@ -716,6 +723,7 @@
     },
     "hunt": {
       "do": "foe",
+      "scene": [{"op": "particles", "kind": "embers", "at": "hollow", "count": 20}, {"op": "say", "who": "hunter", "line": "Spread out! Torches high!", "color": "red", "range": 48, "delay": 20}],
       "who": "beast",
       "when": "night",
       "goal": "Hunt the wolf at {place:hollow}, after dark",

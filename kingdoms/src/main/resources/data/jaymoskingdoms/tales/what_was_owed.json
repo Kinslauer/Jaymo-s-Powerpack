@@ -16,7 +16,8 @@
   "first": "ask",
   "steps": {
     "ask": {
-      "do": "talk", "who": "giver",
+      "do": "talk",
+      "scene_talk": [{"op": "look", "who": "giver", "at": "village"}, {"op": "hold", "who": "giver", "item": "minecraft:iron_sword", "ticks": 120, "delay": 60}], "who": "giver",
       "say": [
         "A word, before we go further. Not about pay. You have never asked where I was before you hired me, and I have been glad of it.",
         "There is a young man going from town to town asking after a hired guard with my name. A carter told me so at the last inn. The lad is called Arkle. I knew an Arkle. I was paid to keep him alive, six winters back, and he is dead and I am not."
@@ -40,7 +41,8 @@
     },
     "to_grave": { "do": "go", "to": "grave", "goal": "Go with {giver} to {place:grave}", "then": "search_grave" },
     "search_grave": {
-      "do": "search", "at": "grave", "goal": "Look at what has been left on the grave",
+      "do": "search",
+      "scene": [{"op": "glimpse", "at": "grave", "ticks": 50, "delay": 10}], "at": "grave", "goal": "Look at what has been left on the grave",
       "clues": [
         { "name": "A marker of split oak", "item": "minecraft:oak_sign", "lore": ["{carter}. Carter. The letters are a child's, cut deep, and gone over since by a steadier hand.", "Beneath the name: He was waited for."], "journal": "The marker on {carter}'s grave was cut by a child and deepened later. It says: He was waited for." },
         { "name": "A row of white pebbles", "item": "minecraft:quartz", "lore": ["Laid along the foot of the grave, one beside the next. Seventy and more.", "One for each month. Somebody still comes."], "journal": "Somebody has laid a white pebble on the grave each month for six years." },
@@ -51,7 +53,8 @@
       "then": "grave_talk"
     },
     "grave_talk": {
-      "do": "talk", "who": "giver", "goal": "Speak with {giver} at the grave",
+      "do": "talk",
+      "scene_talk": [{"op": "crouch", "who": "giver", "ticks": 400}], "who": "giver", "goal": "Speak with {giver} at the grave",
       "say": {
         "?truth=ran": [
           "A letter from the salt-master. So she has known. Six years she has known which way I went, and she never sent after me.",
@@ -101,7 +104,8 @@
       ]
     },
     "see_widow": {
-      "do": "talk", "who": "widow", "goal": "Go up to the door of {place:farm}",
+      "do": "talk",
+      "scene_talk": [{"op": "look", "who": "widow", "at": "giver"}, {"op": "particles", "kind": "tears", "at": "widow", "count": 4, "delay": 40}], "who": "widow", "goal": "Go up to the door of {place:farm}",
       "say": [
         "You have been at the grave. I saw you from the yard, and the one hanging back by the wall. So {giver} has come at last, and sends a friend up the path first. That is of a piece.",
         "I am {widow}. It was my man you were looking at. I have nothing to say to that one at the wall yet. But my boy {son} took the sword money out of the seed chest four months ago and went looking. He is nineteen. He has never cut anything but hay."
@@ -128,7 +132,8 @@
       ] },
       "then": "to_ford"
     },
-    "to_ford": { "do": "go", "to": "ford", "goal": "Go to {place:ford}", "then": "son_talk" },
+    "to_ford": { "do": "go",
+      "scene_near": {"at": "ford", "range": 24, "do": [{"op": "hold", "who": "son", "item": "minecraft:iron_sword", "ticks": 600}, {"op": "work", "who": "son", "every": 20, "ticks": 400}, {"op": "glimpse", "at": "son", "ticks": 40}]}, "to": "ford", "goal": "Go to {place:ford}", "then": "son_talk" },
     "son_talk": {
       "do": "talk", "who": "son", "goal": "Speak with {son}",
       "say": [
@@ -141,7 +146,8 @@
       ]
     },
     "son_hears": {
-      "do": "talk", "who": "son",
+      "do": "talk",
+      "scene_talk": [{"op": "walk", "who": "giver", "to": "son", "speed": 0.6}, {"op": "crouch", "who": "giver", "ticks": 60, "delay": 30}], "who": "son",
       "say": {
         "?truth=ran": "Ran. Mother has had that in a letter for six years and would never let me read it. So it is true. And now the guard stands behind a hired friend a second time. No. I have come too far to be told a thing I already knew, and go home.",
         "?truth=talked": "For a jug. My father's road, sold to a stranger for a jug of ale. And I am to hear that, and nod, and go home to the hay? No. I have come too far.",
@@ -209,7 +215,8 @@
       ]
     },
     "table_in": {
-      "do": "talk", "who": "widow", "goal": "Sit down at the Arkle table with {giver}",
+      "do": "talk",
+      "scene_talk": [{"op": "sit", "who": "widow", "facing": "giver"}, {"op": "sit", "who": "giver", "facing": "widow", "delay": 10}], "who": "widow", "goal": "Sit down at the Arkle table with {giver}",
       "say": [
         "Both of you, then. Sit. Not that chair. That one. I have kept it pulled out six years, and I'll not have it wasted on the wrong one of you.",
         "{son} is in the back room with the door open. He'll hear what I hear. I'll not help you, {giver}. I have waited long enough that I can wait through a silence. Begin where it begins."
@@ -362,7 +369,8 @@
       "then": "end:half_told"
     },
     "table_door": {
-      "do": "talk", "who": "widow", "goal": "Hear {widow} out",
+      "do": "talk",
+      "scene_done": [{"op": "stand", "who": "giver"}], "who": "widow", "goal": "Hear {widow} out",
       "say": [
         "You sat in that chair and told me that raiders came and that he died, and you put the half hire on my table as though it were the whole of what you carried up here. I knew raiders came. I knew he died.",
         "{son}. See them to the gate. Do not come into this kitchen again, {giver}, to tell me what I know."

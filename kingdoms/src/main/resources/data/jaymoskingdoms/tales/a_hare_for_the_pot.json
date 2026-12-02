@@ -105,6 +105,7 @@
     },
     "see_poacher": {
       "do": "talk",
+      "scene_talk": [{"op": "sit", "who": "poacher", "facing": "player"}, {"op": "hold", "who": "poacher", "item": "minecraft:bow", "ticks": 120, "delay": 100}, {"op": "swing", "who": "poacher", "delay": 140}],
       "who": "poacher",
       "goal": "Hear {poacher} at {place:cottage}",
       "within": "court",
@@ -130,6 +131,7 @@
     },
     "search_wood": {
       "do": "search",
+      "scene_near": {"at": "wood", "range": 16, "do": [{"op": "glimpse", "at": "wood", "ticks": 60}]},
       "at": "wood",
       "need": 2,
       "goal": "Look over the snare by the split oak in {place:wood}",
@@ -235,6 +237,7 @@
     },
     "poach": {
       "do": "vigil",
+      "scene": [{"op": "crouch", "who": "poacher", "ticks": 600, "delay": 20}, {"op": "hush", "ticks": 1200}, {"op": "sound", "sound": "minecraft:block.wood.break", "at": "wood", "volume": 0.3, "pitch": 1.6, "only": true, "delay": 400}, {"op": "hold", "who": "forester", "item": "minecraft:lantern", "ticks": 2400, "delay": 600}, {"op": "walk", "who": "forester", "to": "wood", "speed": 0.4, "delay": 600}],
       "at": "wood",
       "when": "night",
       "gap": 12,
@@ -409,6 +412,7 @@
     },
     "fine": {
       "do": "talk",
+      "scene_talk": [{"op": "crowd", "at": "lodge", "range": 32, "count": 6, "watch": "forester"}],
       "who": "forester",
       "when": "day",
       "within": "court",

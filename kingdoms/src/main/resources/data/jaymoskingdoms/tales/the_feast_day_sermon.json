@@ -110,6 +110,7 @@
   "steps": {
     "ask": {
       "do": "talk",
+      "scene_talk": [{"op": "crowd", "at": "benches", "range": 40, "count": 8, "watch": "benches"}, {"op": "say", "who": "stranger", "line": "Hands off! Not a crumb till it's said!", "range": 20, "delay": 60}, {"op": "sound", "sound": "minecraft:entity.fox.sleep", "at": "priest", "volume": 1.0, "pitch": 0.6, "delay": 100}],
       "who": "giver",
       "clock": {
         "feast": 0
@@ -150,6 +151,8 @@
     },
     "see_priest": {
       "do": "talk",
+      "scene": [{"op": "sit", "who": "priest", "facing": "vestry"}],
+      "scene_talk": [{"op": "sound", "sound": "minecraft:entity.fox.sleep", "at": "priest", "volume": 1.0, "pitch": 0.6}],
       "who": "priest",
       "goal": "Look at {priest} on {place:vestry}",
       "say": {
@@ -292,6 +295,7 @@
     },
     "sober_water": {
       "do": "bring",
+      "scene_done": [{"op": "sound", "sound": "minecraft:entity.generic.splash", "at": "priest", "volume": 1.0}, {"op": "particles", "kind": "splash", "at": "priest", "count": 20}, {"op": "say", "who": "priest", "line": "AAGH!", "color": "yellow", "range": 32, "delay": 5}, {"op": "crowd", "at": "vestry", "range": 32, "count": 5, "watch": "priest", "delay": 10}, {"op": "say", "who": "stranger", "line": "Ha! Look at him!", "range": 24, "delay": 30}],
       "who": "priest",
       "item": "minecraft:water_bucket",
       "count": 1,
@@ -307,6 +311,7 @@
     },
     "sobered": {
       "do": "talk",
+      "scene_talk": [{"op": "stand", "who": "priest"}, {"op": "say", "who": "priest", "line": "Brothers. Sisters. We are...", "range": 24, "delay": 20}, {"op": "sit", "who": "priest", "facing": "vestry", "delay": 80}],
       "who": "priest",
       "goal": "See whether {priest} can preach",
       "say": {
@@ -333,6 +338,7 @@
     },
     "sermon_open": {
       "do": "talk",
+      "scene_talk": [{"op": "crowd", "at": "benches", "range": 48, "count": 10, "watch": "player"}, {"op": "film", "from": "player", "up": 2.5, "at": "benches", "ticks": 80, "delay": 10}],
       "who": "giver",
       "goal": "Stand up before the congregation and begin",
       "say": [
@@ -362,6 +368,7 @@
     },
     "open_hear": {
       "do": "vigil",
+      "scene": [{"op": "say", "if": "mark:sermon_open_ok", "who": "baker", "line": "Hear, hear!", "range": 24, "delay": 30}, {"op": "say", "if": "mark:sermon_open_ok", "who": "widow", "line": "That's well said.", "range": 24, "delay": 80}, {"op": "say", "if": "!mark:sermon_open_ok", "who": "tanner", "line": "Get on with it!", "range": 24, "delay": 30}, {"op": "say", "if": "!mark:sermon_open_ok", "who": "lad", "line": "Ha!", "range": 24, "delay": 70}],
       "at": "benches",
       "gap": 4,
       "goal": "Hear what the benches make of it",
@@ -618,6 +625,7 @@
     },
     "creed_hear": {
       "do": "vigil",
+      "scene": [{"op": "say", "who": "lad", "line": "Who made you the priest, then?", "color": "yellow", "range": 24, "delay": 20}, {"op": "say", "if": "mark:sermon_creed_ok", "who": "widow", "line": "Hush, you. That's the truth of it.", "range": 24, "delay": 90}, {"op": "say", "if": "!mark:sermon_creed_ok", "who": "tanner", "line": "He's not wrong, mind.", "range": 24, "delay": 90}],
       "at": "benches",
       "gap": 4,
       "goal": "Hear what the benches make of it",
@@ -933,6 +941,7 @@
     },
     "close_hear": {
       "do": "vigil",
+      "scene_done": [{"op": "item", "item": "minecraft:bread", "name": "The First Piece", "at": "player", "delay": 20}],
       "at": "benches",
       "gap": 4,
       "goal": "Hear what the benches make of it",

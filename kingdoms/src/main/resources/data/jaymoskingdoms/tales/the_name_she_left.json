@@ -36,7 +36,8 @@
   },
   "first": "to_clearing",
   "steps": {
-    "to_clearing": { "do": "go", "to": "clearing", "goal": "Find Wren at {place:clearing}", "then": "ask" },
+    "to_clearing": { "do": "go",
+      "scene_near": {"at": "clearing", "range": 20, "do": [{"op": "hold", "who": "wren", "item": "minecraft:charcoal", "ticks": 600}, {"op": "work", "who": "wren", "every": 25, "ticks": 600}, {"op": "particles", "kind": "smoke", "at": "clearing", "count": 12}]}, "to": "clearing", "goal": "Find Wren at {place:clearing}", "then": "ask" },
     "ask": {
       "do": "talk", "who": "wren", "goal": "Speak with Wren",
       "say": {
@@ -176,7 +177,8 @@
 
     "to_gully": { "do": "go", "to": "gully", "goal": "Climb down into {place:gully}", "then": "father_found" },
     "father_found": {
-      "do": "talk", "who": "father", "goal": "Speak with {father}",
+      "do": "talk",
+      "scene": [{"op": "glimpse", "at": "father", "ticks": 50}, {"op": "sit", "who": "father", "facing": "player", "delay": 10}, {"op": "hold", "who": "father", "item": "minecraft:bread", "ticks": 600}], "who": "father", "goal": "Speak with {father}",
       "say": "Don't touch the leg. It went under me two nights back and I heard it go.\nThere's a spring just there, so I've not been dry. I've been lying here working out what I'd say to her. I had it nearly right this morning.\nYou're not one of the search. Who sent you up a hill after an old fool?",
       "replies": [
         { "say": "Your daughter did. She is alive, and a day's walk from here.", "then": "father_truth", "mark": "wren_father_knows", "journal": "I found {father} in the gully with a broken leg, and I told him his daughter lives." },
@@ -185,7 +187,8 @@
     },
     "to_cut": { "do": "go", "to": "cut", "goal": "Follow the boots to {place:cut}", "then": "parley" },
     "parley": {
-      "do": "talk", "who": "chief", "goal": "Speak with whoever holds him",
+      "do": "talk",
+      "scene_talk": [{"op": "hold", "who": "chief", "item": "minecraft:iron_sword", "ticks": 600}], "who": "chief", "goal": "Speak with whoever holds him",
       "say": "That's near enough. You'll be from the miller.\nWe found the old man shouting a girl's name in the hills. Now, a miller forgave that family a debt out of pity, and a miller who'll do that will pay to get the father back. That's only reasoning.\nSo. What did he send?",
       "replies": [
         { "say": "Twenty, and you forget his name.", "then": "freed", "needs_coins": 20, "journal": "I bought {father_held} back from the outlaws at the quarry cut.", "returns": { "who": "chief", "days": [8, 14], "as": "revenge", "say": "Twenty, you paid, for an old man who wasn't worth the porridge. I've turned that over all winter. A purse that opens once opens twice. I've brought friends to help you find it." } },
@@ -232,7 +235,8 @@
     "escort_father": { "do": "escort", "who": "father", "to": "clearing", "goal": "Bring {father} down to {place:clearing}", "journal": "I brought him down off the hill, slowly, on a splinted leg and his own temper.", "then": "reunion" },
     "escort_held": { "do": "escort", "who": "father_held", "to": "clearing", "goal": "Bring {father_held} down to {place:clearing}", "journal": "I brought him down off the hill. He did not stop once.", "then": "reunion" },
     "reunion": {
-      "do": "talk", "who": "wren", "goal": "Speak with Wren",
+      "do": "talk",
+      "scene_talk": [{"op": "film", "from": "player", "up": 3.0, "side": 3.0, "at": "wren", "ticks": 160}], "who": "wren", "goal": "Speak with Wren",
       "say": "You brought him here.\nI asked you to find him. I did not ask... Look at him. He has not said anything. He has just sat down on the ground.\nHe is going to ask me to come home. And I am going to say no, and he is going to have walked up a hill and broken himself for a no.",
       "replies": [
         { "say": "He didn't climb a hill to fetch you. He climbed it to see you. Let him.", "then": "wait_reunited", "journal": "I told Wren her father had not come to fetch her, only to see her. They sat by the burners' fire until it was ash." },
@@ -307,7 +311,8 @@
     },
     "escort_wren": { "do": "escort", "who": "wren", "to": "cairn", "goal": "Take Wren up to the cairn", "then": "build_together" },
     "build_together": {
-      "do": "build", "at": "cairn", "blocks": "minecraft:cobblestone", "count": 8, "goal": "Finish the cairn with her",
+      "do": "build",
+      "scene": [{"op": "walk", "who": "wren", "to": "cairn", "speed": 0.5}, {"op": "hold", "who": "wren", "item": "minecraft:cobblestone", "ticks": 2400, "delay": 60}, {"op": "work", "who": "wren", "every": 30, "ticks": 2400, "delay": 80}], "at": "cairn", "blocks": "minecraft:cobblestone", "count": 8, "goal": "Finish the cairn with her",
       "journal": "We finished his cairn, she and I. She set his hat on top herself, and the stone on the brim.",
       "then": "wait_cairn"
     },

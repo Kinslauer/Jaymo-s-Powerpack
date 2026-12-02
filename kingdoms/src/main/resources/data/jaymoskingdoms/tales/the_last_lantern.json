@@ -56,6 +56,7 @@
     },
     "watch": {
       "do": "vigil",
+      "scene": [{"op": "sound", "sound": "minecraft:block.wood.hit", "at": "hearth", "volume": 0.9, "pitch": 0.8, "only": true, "delay": 1600}, {"op": "item", "item": "minecraft:bread", "name": "Bread Left on the Step", "at": "hearth", "delay": 1640}],
       "at": "hearth",
       "radius": 8,
       "when": "night",
@@ -73,6 +74,7 @@
     },
     "dawn": {
       "do": "go",
+      "scene_done": [{"op": "film", "from": "hearth", "up": 1.6, "at": "town", "ticks": 80}],
       "to": "hearth",
       "radius": 8,
       "when": "day",

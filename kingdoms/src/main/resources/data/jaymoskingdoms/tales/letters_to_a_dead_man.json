@@ -194,6 +194,8 @@
     },
     "runner_talk": {
       "do": "talk",
+      "scene_talk": [{"op": "hold", "who": "runner", "item": "minecraft:paper", "ticks": 200, "delay": 100}],
+      "scene_done": [{"op": "walk", "who": "runner", "to": "cooperage", "speed": 0.45}],
       "who": "runner",
       "goal": "Ask {runner} where the letters come from",
       "say": [
@@ -246,6 +248,8 @@
     },
     "friend_talk": {
       "do": "talk",
+      "scene": [{"op": "hold", "who": "friend", "item": "minecraft:iron_axe", "ticks": 200}, {"op": "work", "who": "friend", "every": 25, "ticks": 200}],
+      "scene_talk": [{"op": "sit", "who": "friend", "facing": "player"}],
       "who": "friend",
       "goal": "Ask {friend} at {place:cooperage} about Ned Averill",
       "say": {
@@ -442,6 +446,7 @@
     },
     "choose": {
       "do": "talk",
+      "scene_talk": [{"op": "sit", "who": "giver", "facing": "player"}, {"op": "hold", "who": "giver", "item": "minecraft:paper", "ticks": 300}],
       "who": "giver",
       "goal": "Decide with {giver} what is to be done about the letters",
       "say": {
@@ -570,6 +575,7 @@
     },
     "told": {
       "do": "talk",
+      "scene_talk": [{"op": "film", "if": "writer=mother", "from": "player", "up": 1.2, "side": 0.8, "at": "mother", "ticks": 100}, {"op": "film", "if": "writer=daughter", "from": "player", "up": 1.2, "side": 0.8, "at": "daughter", "ticks": 100}, {"op": "film", "if": "!writer=mother & !writer=daughter", "from": "player", "up": 1.2, "side": 0.8, "at": "comrade", "ticks": 100}],
       "who": {
         "?writer=mother": "mother",
         "?writer=daughter": "daughter",
@@ -619,6 +625,7 @@
     },
     "at_grave": {
       "do": "vigil",
+      "scene": [{"op": "hush", "ticks": 600}, {"op": "crouch", "if": "writer=mother", "who": "mother", "ticks": 600, "delay": 20}, {"op": "crouch", "if": "writer=daughter", "who": "daughter", "ticks": 600, "delay": 20}, {"op": "crouch", "if": "!writer=mother & !writer=daughter", "who": "comrade", "ticks": 600, "delay": 20}],
       "at": "graveyard",
       "gap": 10,
       "goal": "Stand by at Ned Averill's grave",
@@ -695,6 +702,7 @@
     },
     "friend_meets": {
       "do": "talk",
+      "scene_talk": [{"op": "film", "from": "player", "up": 1.5, "side": 2.0, "at": "friend", "ticks": 120}],
       "who": "friend",
       "goal": "Bring them to {friend}",
       "say": {

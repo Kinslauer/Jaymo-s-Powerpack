@@ -24,7 +24,8 @@
       "then": "meet"
     },
     "meet": {
-      "do": "talk", "who": "hermit", "goal": "Speak with the man at the hut",
+      "do": "talk",
+      "scene": [{"op": "look", "who": "hermit", "at": "player"}], "who": "hermit", "goal": "Speak with the man at the hut",
       "say": [
         "Read the post. No? It says go back. I cut it deep enough.",
         "You have stood there the best part of a minute and you have not asked me what it is. Good. I do not know what it is. Thirty-one years beside it, and I do not know. Anyone who tells you he knows is selling something."
@@ -48,7 +49,8 @@
     },
     "wool": { "do": "bring", "who": "hermit", "item": "minecraft:white_wool", "count": 4, "goal": "Bring {hermit} four white wool", "then": "wool_talk" },
     "wool_talk": {
-      "do": "talk", "who": "hermit",
+      "do": "talk",
+      "scene_talk": [{"op": "hold", "who": "hermit", "item": "minecraft:white_wool", "ticks": 200}, {"op": "swing", "who": "hermit", "delay": 40}], "who": "hermit",
       "say": [
         "Good fleece. Here, take some back. Twist it small and stop your ears when the light goes. That is what it is for. I have slept with wool in my ears every night since my beard was brown, and I give it to any fool who comes up here and will not turn round.",
         "Now. You will have heard that {cleric} wants me gone and the stone split. He has masons coming before the frost. And twice this month men with a mule have been by, asking what I would take for a piece of it.",
@@ -80,7 +82,8 @@
       "then": "see_mother"
     },
     "see_mother": {
-      "do": "talk", "who": "mother", "goal": "See {mother} at {place:house}",
+      "do": "talk",
+      "scene": [{"op": "extra", "as": "davy", "name": "Davy", "male": true, "at": "mother", "ticks": 1200}, {"op": "sit", "who": "+davy", "facing": "mother", "delay": 20}], "who": "mother", "goal": "See {mother} at {place:house}",
       "say": [
         "You have come from {cleric}. He will have told you my Davy does not speak. That is so. He walked out in his sleep in spring. I found him at that stone at first light with his hand laid flat on it, and he has not said a word since.",
         "He will not have told you the rest, because I have not told him. Davy does not sleep. Not here. But when I take him up there, and old {hermit} sits him by the fire and hums that sound back to him, low, he sleeps like a babe."
@@ -157,7 +160,9 @@
       "journal": "I walked {mother} up the sheep track to the stone. She knew every turn of it, and where to step over the wet."
     },
     "still_night": {
-      "do": "vigil", "at": "stone", "when": "night", "gap": 9, "goal": "Sit by {place:stone} with {hermit} and {mother}", "mark": "stone_sat_still_night", "left": "walk_home", "then": "walk_home",
+      "do": "vigil",
+      "scene": [{"op": "hush", "ticks": 1600}, {"op": "sound", "sound": "minecraft:block.beacon.ambient", "at": "stone", "volume": 0.6, "pitch": 0.5, "only": true, "delay": 40}, {"op": "sound", "sound": "minecraft:block.beacon.ambient", "at": "stone", "volume": 0.6, "pitch": 0.5, "only": true, "delay": 400}, {"op": "sound", "sound": "minecraft:block.beacon.ambient", "at": "stone", "volume": 0.6, "pitch": 0.5, "only": true, "delay": 800}],
+      "scene_done": [{"op": "crouch", "who": "mother", "ticks": 100}, {"op": "notice", "at": "mother", "ticks": 40, "delay": 10}], "at": "stone", "when": "night", "gap": 9, "goal": "Sit by {place:stone} with {hermit} and {mother}", "mark": "stone_sat_still_night", "left": "walk_home", "then": "walk_home",
       "lines": [
         {"who": "mother", "say": "Davy is with my sister tonight. I wanted to hear it once with my own two arms empty."},
         {"who": "hermit", "say": "Wool out, the pair of you. A still night, and a long way off the dark of the moon. That is as safe as it gets, which is not safe. A quarter of an hour. I will do the counting."},
@@ -184,7 +189,8 @@
     "wait_masons": { "do": "wait", "days": [3, 3], "wake": "none", "goal": "Wait for the third night", "then": "to_track" },
     "to_track": { "do": "go", "to": "track", "goal": "Meet the mule men on {place:track}", "then": "picker_talk" },
     "picker_talk": {
-      "do": "talk", "who": "picker", "goal": "Speak with {picker}",
+      "do": "talk",
+      "scene_talk": [{"op": "hold", "who": "picker", "item": "minecraft:iron_pickaxe", "ticks": 600}], "who": "picker", "goal": "Speak with {picker}",
       "say": [
         "Evening. You will be the old man's hired hand. No call for that face. We are not robbers. We are in the building trade, in a manner of speaking.",
         "That rock is to be broken up for a sheepfold the day after tomorrow. Everybody knows it. There is a gentleman at a court two realms off who pays by weight for the sort of stone that hums. He does not say why and I do not ask. It seems a waste to pen sheep with it. Stand aside an hour, and there is {coins:25} in it for you."
@@ -256,7 +262,8 @@
       "then": "end:split"
     },
     "mound": {
-      "do": "build", "at": "stone", "blocks": "minecraft:dirt", "count": 24, "goal": "Raise a mound of earth over the stone",
+      "do": "build",
+      "scene": [{"op": "walk", "who": "hermit", "to": "stone", "speed": 0.5}, {"op": "hold", "who": "hermit", "item": "minecraft:dirt", "ticks": 2400, "delay": 60}, {"op": "work", "who": "hermit", "every": 30, "ticks": 2400, "delay": 80}], "at": "stone", "blocks": "minecraft:dirt", "count": 24, "goal": "Raise a mound of earth over the stone",
       "journal": "{hermit} and I buried the stone under a mound of earth before the masons came. He laid the chips from behind his hut in beside it first, one by one.",
       "then": "wait_mound"
     },

@@ -54,9 +54,9 @@ SCENE_OPS = {
     "sit": {"who", "facing"}, "stand": {"who"}, "follow": {"who", "dist", "ticks"}, "unfollow": {"who"},
     "crowd": {"at", "range", "count", "watch"}, "sound": {"sound", "at", "volume", "pitch", "only"},
     "particles": {"kind", "at", "count"}, "rain": {"ticks"}, "block": {"at", "block"}, "ring": {"at", "block", "radius", "ticks"}, "beasts": {"kind", "at", "count", "watch"}, "tree": set(), "wear": {"who", "item", "slot", "ticks"}, "page": {"title", "by", "lines"},
-    "extra": {"as", "name", "at", "ticks", "female", "hooded"}, "effect": {"who", "effect", "ticks", "level"}, "item": {"item", "name", "at"},
+    "extra": {"as", "name", "at", "ticks", "female", "hooded", "male"}, "effect": {"who", "effect", "ticks", "level"}, "item": {"item", "name", "at"},
 }
-SCENE_PARTICLES = {"smoke", "ash", "crows", "embers", "tears", "sweat", "dust", "leaves", "hearts", "sparks"}
+SCENE_PARTICLES = {"smoke", "ash", "crows", "embers", "tears", "sweat", "dust", "leaves", "hearts", "sparks", "bubbles", "splash"}
 # (docs/StoryQuests-Plan.md, section 7) when a step can be done, how a try is made, how someone is dressed
 WHENS = {"night", "day", "moon:full", "moon:new"}
 TRIES = {"persuade", "threaten", "bribe", "dice"}
