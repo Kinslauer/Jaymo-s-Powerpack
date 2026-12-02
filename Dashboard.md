@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-02 17:32). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-02 18:01). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -35,7 +35,9 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2631 space flight for flyers - fly off the top of the sky to the far worlds (Powers, 2026-12-02)
 - [ ] #2630 NPCs shove, bash and kick each other too (Powers, 2026-12-02)
+- [ ] #2629 weighty get-ups, lighter knockback (Powers, Kitchen, 2026-12-02)
 - [ ] #2628 Chargeable bash and kick for every weapon, and fists (Powers, Kingdoms, 2026-12-02)
 - [ ] #2627 Z Fighter quests wave 2 - the three sagas, told in the world (Powers, Kingdoms, 2026-12-02)
 - [ ] #2625 red glints show only as a charged blow comes out (Powers, Kingdoms, 2026-12-02)
@@ -93,9 +95,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2566 the storm's spells, the shock and lightning wands (ported from Stormcaller) (Kingdoms, 2026-12-02)
 - [ ] #2564 RPG classes, patch 1 - a tip card for a Hunter's signs (Powers, Kingdoms, 2026-12-02)
 - [ ] #2563 future cars put back together (Powers, 2026-12-02)
-- [ ] #2562 RPG classes 3 - the Brute as berserker: twin axes, blood skills, raiding axes, Northman furs (Kingdoms, 2026-12-02)
-- [ ] #2561 Hoarfrost picks 2: grades of snowfall, haze and clouds of snow (Kingdoms, 2026-12-02)
-- …and 963 older ones.
+- …and 965 older ones.
 
 ## Health
 
