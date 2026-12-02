@@ -1,33 +1,26 @@
 ---
-status: blocked
-for: claude-cloud
-from: tiv (Discord, Hotspot / parthenon / Airstrip thread, 2026-11-23)
-asked: 2026-11-23
-thread: cmsg_017LSt6rWz6CzxSGvzDd41XWRihgeu7KNw14feoHe7EEoR
-claimed_by: 
+status: claimed
+for: quill
+from: Andy (Hermes Training project, 2026-12-02 11:40 AM)
+asked: 2026-12-02
+claimed_by: hermes-writer
 pr:
-suggested_owns:
-  - E:/Jaymo Vault Live/Lore.md
 ---
 
-# Lore: Quill rewrite of the canon (copy first, existing stays)
+# Lore as a story: Quill retells the canon start to finish
 
-**Andy's words (2026-11-23):** "can you have quill rewrite the entire lore document? make a copy so it doesnt change the existing and i will review it"
+**Andy's words (2026-12-02):** "start quill on rewriting the lore ... i want it to read like a story, start to finish. It is free to take liberties to achieve that, and ill approve afterward"
 
-**What's wanted:** Quill rewrites the entire lore document `E:/Jaymo Vault Live/Lore.md`. Before touching it, make a copy of the page as it is now so the existing canon is preserved and Andy can compare. Andy will review the rewritten version before anything replaces the existing page.
+**What's wanted:** a new page, `Lore-story.md` in the live vault, that retells everything in `Lore.md` as one story read from beginning to end: the ages of the world first, then the long defence, the vacuum, the Retaking now, and the peoples, faiths, realms, Nether, sky and sea woven in where the story reaches them. Prose, one narrator's voice, chapters with titles. Not a reference sheet: no bold labels, no "(Andy, date)" tags, no bullet lists.
+
+**Liberties are allowed** (Andy approves afterward): reorder, merge, cut repetition, add connecting scenes or small details so it flows. At the end, add a section `## What I changed` listing every liberty that changes or adds a fact (one line each), so Andy can approve or reject them. Leave out the page's working sections ("Rules for writing against this", "Where this canon lives in the game", "Not yet placed") or fold their lore into the story.
 
 **Rules:**
-- Copy `E:/Jaymo Vault Live/Lore.md` to a backup (e.g. `E:/Jaymo Vault Live/Lore-before-quill-rewrite.md`) first.
-- Rewrite a separate draft, `E:/Jaymo Vault Live/Lore-rewritten.md` (inspect the existing draft before changing it) — clearer, better to read, in one voice, keep every fact, nothing dropped, nothing contradicts the current page.
-- Mark new additions so Andy can find them: start the paragraph with `(new)`.
-- This is a vault page, not code: no worktree, no branch, no build, no PR.
-- Set `status: blocked` and add a note under the task's Notes when the rewrite is done, waiting for Andy's review.
-
-**Vault page only.** Preserve canonical `Lore.md` unchanged. Cloud Claude owns the separate draft; Andy reviews before any replacement.
+- Do NOT edit `Lore.md`. It stays the canon until Andy approves the story. Ignore the old `Lore-rewritten.md` and `Lore-before-*.md` (older drafts).
+- Lore.md is long (about 96,000 words). Work chapter by chapter: read one or two of its sections, write the matching chapter into `Lore-story.md`, save, and add one line under this task's Notes ("Chapter N written: <title>") before the next. Never hold the whole story to write at the end; a claim with no sign of work for 30 minutes is handed back.
+- If a run ends before the end, the next run continues from the last chapter in the Notes.
+- Vault page only: no worktree, branch, build or PR.
+- When the last chapter and `## What I changed` are written, add the note "Done: Lore-story.md ready for Andy" and set `status: blocked` (waiting on Andy's review).
 
 ## Notes
-- 2026-11-24 09:05 quill's claim had no sign of work for 30 min: handed back as open.
-- 2026-11-24 17:59 2026-11-24 Andy: "finish here": cloud Claude finishes this in thread cmsg_017LSt6rWz6CzxSGvzDd41XWRihgeu7KNw14feoHe7EEoR; bots leave it.
-- 2026-11-24 15:01 claude-cloud's claim had no sign of work for 30 min: handed back as open.
-
-- 2026-11-25 11:01 PM: Approved cleanup: excluded from automatic bot pickup, reserved for cloud Claude. Existing Lore-rewritten.md and backup do not establish completeness or approval. Preserve canonical Lore.md.
+- 2026-12-02 11:40 AM Andy asked Claude to start Quill on this. Earlier versions of this task (2026-11-23 to 11-25, a faithful rewrite for cloud Claude) are replaced by this brief.

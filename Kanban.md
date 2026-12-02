@@ -4,44 +4,45 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-02 10:07). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-02 11:46). Don't edit. -->
 
 ## Waiting for a bot
 
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
 - [ ] [[Inbox/rpg-classes-models|rpg-classes-models]] · for 🔥 Prometheus · open
+- [ ] [[Inbox/mythos-k1|mythos-k1]] · for 💻 Odysseus · #2593 · open
+- [ ] [[Inbox/mythos-k7|mythos-k7]] · for 💻 Odysseus · #2594 · open
+- [ ] [[Inbox/mythos-p2|mythos-p2]] · for 💻 Odysseus · #2598 · open
 
 
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
+- [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · 🪶 Quill · claimed
 
 
 ## In review
 
-- [ ] [[Inbox/mythos-k1|mythos-k1]] · ☀️ Apollo · #2593 · in-review
-- [ ] [[Inbox/mythos-k7|mythos-k7]] · 🍇 Bacchus · #2594 · in-review
-- [ ] [[Inbox/mythos-p2|mythos-p2]] · ☀️ Apollo · #2598 · in-review
 
 
 ## Needs Andy
 
-- [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for ☁️ Cloud · blocked
-- [ ] [[Inbox/mythos-c1|mythos-c1]] · for any · blocked
-- [ ] [[Inbox/mythos-c2|mythos-c2]] · for any · blocked
-- [ ] [[Inbox/mythos-k2|mythos-k2]] · for any · blocked
-- [ ] [[Inbox/mythos-k3|mythos-k3]] · for any · blocked
-- [ ] [[Inbox/mythos-k4|mythos-k4]] · for any · blocked
-- [ ] [[Inbox/mythos-k5|mythos-k5]] · for any · blocked
-- [ ] [[Inbox/mythos-k6|mythos-k6]] · for any · blocked
-- [ ] [[Inbox/mythos-k8|mythos-k8]] · for any · blocked
-- [ ] [[Inbox/mythos-k9|mythos-k9]] · for any · blocked
-- [ ] [[Inbox/mythos-p1|mythos-p1]] · for any · blocked
-- [ ] [[Inbox/mythos-p3|mythos-p3]] · for any · blocked
-- [ ] [[Inbox/mythos-p4|mythos-p4]] · for any · blocked
 - [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/mythos-c1|mythos-c1]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/mythos-c2|mythos-c2]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/mythos-k2|mythos-k2]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/mythos-k3|mythos-k3]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/mythos-k4|mythos-k4]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/mythos-k5|mythos-k5]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/mythos-k6|mythos-k6]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/mythos-k8|mythos-k8]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/mythos-k9|mythos-k9]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/mythos-p1|mythos-p1]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/mythos-p3|mythos-p3]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/mythos-p4|mythos-p4]] · for 💻 Odysseus · blocked
 - [ ] [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]] · 💻 Odysseus · stalled
+- [ ] [[Agents/stylish-combat|stylish-combat]] · 💻 Odysseus · stalled
 
 
 ## Done
