@@ -20,7 +20,7 @@ import net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint;
  * <p>Once per install, before the game reads its config, this switches off the parts other pack mods already do, so
  * nothing is drawn twice: footprints (Soft Imprints), fireflies (Effectual and Vanilla Fireflies), wind streaks (Windy),
  * rain rings on water (Visuality) and grass/flower sway (Interactive Foliage with SWAY API; its leaves still sway).
- * Everything else stays at its own defaults, and after this the player's choices in its settings (K) are never touched.
+ * With Rustling Leaves in, its fallen leaves go too. Everything else stays at its own defaults, and after this the player's choices in its settings (K) are never touched.
  * Writing its config file changes no file of the mod itself.
  */
 public final class LivingHorizonsPreset implements PreLaunchEntrypoint {
@@ -30,17 +30,32 @@ public final class LivingHorizonsPreset implements PreLaunchEntrypoint {
 	/** Its config keys we turn off, each already done by another mod in the pack. */
 	private static final String[] OFF = {"footprints", "fireflies", "windStreaks", "rainRipples", "plantSway"};
 
+	/**
+	 * With Rustling Leaves (simulated leaves that fall, pile up and blow about) its flat fallen leaves would lie under the
+	 * same trees twice; switched off once, on their own marker, so the rest of the player's choices stay theirs.
+	 */
+	private static final String LEAVES_MARKER = "jaymospowers-living-horizons-leaves-v1";
+
 	@Override
 	public void onPreLaunch() {
 		FabricLoader loader = FabricLoader.getInstance();
 		if (!loader.isModLoaded("livinghorizons") || loader.getEnvironmentType() != EnvType.CLIENT) {
 			return;
 		}
-		Path marker = loader.getConfigDir().resolve(MARKER);
+		Path config = loader.getConfigDir().resolve(FILE);
+		if (loader.isModLoaded("rustling_leaves")) {
+			turnOff(config, loader.getConfigDir().resolve(LEAVES_MARKER), new String[] {"fallenLeaves"},
+				"Jaymo's Powers switched off Living Horizons' fallen leaves (Rustling Leaves drops its own). Delete this file to do it again.\n");
+		}
+		turnOff(config, loader.getConfigDir().resolve(MARKER), OFF, "Jaymo's Powers switched off Living Horizons' footprints, fireflies, "
+			+ "wind streaks, rain ripples and plant sway (other pack mods draw those). Delete this file to do it again.\n");
+	}
+
+	/** Once (until {@code marker} is deleted): sets these keys of its config to false, keeping every other key as it is. */
+	private static void turnOff(Path config, Path marker, String[] keys, String note) {
 		if (Files.exists(marker)) {
 			return;
 		}
-		Path config = loader.getConfigDir().resolve(FILE);
 		try {
 			JsonObject json = new JsonObject();
 			if (Files.exists(config)) {
@@ -51,15 +66,14 @@ public final class LivingHorizonsPreset implements PreLaunchEntrypoint {
 					json = new JsonObject();
 				}
 			}
-			for (String key : OFF) {
+			for (String key : keys) {
 				json.addProperty(key, false);
 			}
 			// Missing keys keep Living Horizons' own defaults: Gson builds the config through its no-argument constructor.
 			Gson gson = new GsonBuilder().setPrettyPrinting().create();
 			Files.createDirectories(config.getParent());
 			Files.writeString(config, gson.toJson(json));
-			Files.writeString(marker, "Jaymo's Powers switched off Living Horizons' footprints, fireflies, wind streaks, "
-				+ "rain ripples and plant sway (other pack mods draw those). Delete this file to do it again.\n");
+			Files.writeString(marker, note);
 		} catch (IOException e) {
 			com.jaymospowers.JaymosPowers.LOGGER.warn("Couldn't set up {}", config, e);
 		}
