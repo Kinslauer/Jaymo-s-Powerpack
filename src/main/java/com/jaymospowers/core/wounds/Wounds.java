@@ -142,6 +142,7 @@ public final class Wounds {
 		BlastOut.register();
 		// a hard blow to the legs fells you (ragdoll, prone, roll up)
 		LegFell.register();
+		Crushed.register();
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (++tickCounter < PLAYER_RECONCILE_TICKS) {
 				return;
@@ -573,6 +574,10 @@ public final class Wounds {
 		} else {
 			landed = HitRouting.route(victim, plan, blow.source(), points, poolMax(victim), loss);
 		}
+		// (Andy's Visceral pick) a blade's blow worth the whole body cuts it in two along the line it swung
+		if (Dismember.cutAlongSwing(victim, blow.source(), loss)) {
+			return;
+		}
 		// (gore 4) a hard chop down through the crown, or a power's strong cut, may split the body head to toe
 		if (Dismember.splitHeadToToe(victim, blow.source(), loss, null)) {
 			return;
@@ -754,6 +759,11 @@ public final class Wounds {
 		ROUTED.put(victim, hit);
 		if (HitRouting.headshot(victim, source, hit.landed())) {
 			scale *= HitRouting.HEADSHOT;
+		}
+		// (Andy's Visceral pick) a bullet or bolt through a bare head kills outright (a player is downed by it)
+		if (BrainShot.through(victim, source, hit.landed())) {
+			BrainShot.mark(victim);
+			return 0.0F;
 		}
 		// (never above what vanilla had: the hit only ever takes)
 		return Math.min(before, before - amount * scale);

@@ -91,6 +91,15 @@ public final class LegShots {
 	public static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			tickHobbles();
+			if (server.getTickCount() % LEGLESS_CHECK == 0) {
+				for (ServerLevel level : server.getAllLevels()) {
+					for (net.minecraft.world.entity.Entity entity : level.getAllEntities()) {
+						if (entity instanceof net.minecraft.world.entity.Mob mob) {
+							legless(level, mob);
+						}
+					}
+				}
+			}
 			if (!PENDING.isEmpty()) {
 				List<Runnable> due = new ArrayList<>(PENDING);
 				PENDING.clear();
@@ -213,6 +222,31 @@ public final class LegShots {
 			level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.PLAYER_BIG_FALL, SoundSource.HOSTILE, 0.6F, 0.9F);
 		}
 	}
+
+	/**
+	 * Andy's Visceral pick (2026-12-01): "a mob that loses a leg crawls on". A mob built like a person with a leg cut off
+	 * (Powers' {@code jaymoskitchen.missing.<leg>} tags) stays down on the ground dragging itself along on its arms, as a
+	 * crawl that never runs out ({@link #CRAWL}, renewed every {@link #LEGLESS_CHECK} ticks), slowed to a crawl.
+	 */
+	private static void legless(ServerLevel level, net.minecraft.world.entity.Mob mob) {
+		if (!mob.isAlive() || mob.entityTags().contains(com.jaymoskitchen.climate.BodyHeat.DOWNED_TAG) || !(mob.entityTags().contains(LEFT_LEG_GONE) || mob.entityTags().contains(RIGHT_LEG_GONE))
+			|| !com.jaymoskitchen.ragdoll.MobRagdolls.humanoid(mob)) {
+			return;
+		}
+		long now = level.getGameTime();
+		long end = now + LEGLESS_CHECK * 2L;
+		// (already down: its crawl only runs on, so it doesn't ease up and down again; else it goes down as from a leg shot)
+		long length = isCrawling(mob) ? 0xFFF : LEGLESS_CHECK * 2L;
+		mob.setAttached(CRAWL, end << 12 | length);
+		mob.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, LEGLESS_CHECK * 2 + 5, CRAWL_AMPLIFIER, false, false, false));
+		if (mob.isSprinting()) {
+			mob.setSprinting(false);
+		}
+	}
+
+	/** How often (ticks) a mob missing a leg has its crawl renewed. */
+	static final int LEGLESS_CHECK = 20;
+	private static final String LEFT_LEG_GONE = "jaymoskitchen.missing.left_leg", RIGHT_LEG_GONE = "jaymoskitchen.missing.right_leg";
 
 	/** Whether it's down on the ground right now (it can't shoot or draw a bow while it is). */
 	public static boolean isCrawling(net.minecraft.world.entity.Entity entity) {

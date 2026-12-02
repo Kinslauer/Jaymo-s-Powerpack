@@ -250,6 +250,7 @@ public final class Guard {
 	}
 
 	public static void init() {
+		GuardStances.init();
 		PayloadTypeRegistry.clientboundPlay().register(Parried.TYPE, Parried.CODEC);
 		DefaultItemComponentEvents.MODIFY.register(context -> context.modify(item -> guardable(item) || HammerSlam.isWarhammer(item) || KnifeGuard.guards(item) || item instanceof SorasDagger
 			|| item instanceof com.jaymospowers.power.arsenal.GlassGauntlet.GauntletItem, (builder, lookup, item) ->
@@ -466,7 +467,8 @@ public final class Guard {
 		Entity direct = source.getDirectEntity();
 		boolean projectile = direct instanceof Projectile || source.is(DamageTypeTags.IS_PROJECTILE);
 		LivingEntity attacker = source.getEntity() instanceof LivingEntity living && living != player ? living : null;
-		return timing(player, attacker, projectile, shot(direct), held);
+		// (guard stances: a longer window on the line the stance covers, a shorter one on the line it leaves open)
+		return timing(player, attacker, projectile, shot(direct), held - GuardStances.parryShift(player, source));
 	}
 
 	/** {@link #timing(ServerPlayer, DamageSource, int)} for a blow known by its parts ({@code shot}: a gun's, never parried). */
