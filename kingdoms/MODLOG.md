@@ -20402,3 +20402,8 @@ Andy's smoke picks, wave 3 (the Physics Mod fire look, remade in our own code; t
 - Built; not played.
 - Powers' future androids are MCA villagers too, mostly Earthlings and 1 in 4 Bio-built (`ZFighterFolk.android`, `McaBridge.tagged`), part "Android", bearing "Hostile"; Powers drives them.
 - The life story's birthplace page no longer lists the Bio-built vats until the player has woken that blood (Andy: "remove bio built from the start screen until unlocked").
+
+## 0.15.73 (2026-12-02): storm robe set bonuses load again, so the server starts (#2585)
+
+- **Fulgurite and Stormweave set bonuses**: their `data/jaymoskingdoms/equipment_set` files wrapped the bonus attributes in a `{"modifiers": [...]}` object, the pre-1.21.5 shape. On 26.3 Spell Engine reads `attributes` with `ItemAttributeModifiers.CODEC`, which is the bare list, so the `minecraft:equipment_set` registry failed to load and the dedicated server stopped at "Failed to load datapacks" (Deck pbdr new world, 2026-12-02). The attribute lists are now bare arrays; the bonuses themselves are unchanged.
+- Checked: the Deck server's registry error report named only these two files. The server start with the fix is checked by the pbdr that follows the merge.
