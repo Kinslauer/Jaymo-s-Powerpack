@@ -338,7 +338,7 @@ public final class Necropolis {
 		}
 		level.playSound(null, top.x, top.y, top.z, SoundEvents.BELL_RESONATE, SoundSource.HOSTILE, 2.0F, 0.5F);
 		level.sendParticles(ParticleTypes.SOUL, top.x, top.y, top.z, 60, 1.0, 1.2, 1.0, 0.08);
-		Fx.sigil(level, top, 8.0F, 0x7A1FA2, 80);
+		Fx.spectacle("D8", level, top, "pierre02/gateofcalve", 0.23F, 0x7A1FA2, 80, Fx.SIGIL, Vec3.ZERO, 8.0F); // D8
 	}
 
 	private static @Nullable GreatNecromancer spawn(ServerLevel level, Crypt c, boolean asleep) {

@@ -388,6 +388,7 @@ public final class Restoration {
 		PowersCompat.closeCut(target);
 		PowersCompat.easeFever(target);
 		PowersCompat.cureCurses(target);
+		Fx.spectacle("D2", level, target.position(), "nextsoft01/magicheal1", 0.8F, 22); // D2
 		level.sendParticles(GOLD_MOTE, target.getX(), target.getY(0.6), target.getZ(), 16, 0.35, 0.5, 0.35, 0.02);
 		level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.4F, 1.2F);
 		if (player instanceof ServerPlayer sp) {
@@ -403,7 +404,7 @@ public final class Restoration {
 		CIRCLES.add(circle);
 		// (a held spell: broken, the circle goes out)
 		Concentration.hold(player, "sanctuary", (int) (SANCTUARY_TICKS * power), () -> CIRCLES.remove(circle));
-		ring(level, player.position().add(0.0, 0.1, 0.0), SANCTUARY_RADIUS, GOLD);
+		Fx.spectacle("D2", level, player.position().add(0.0, 0.1, 0.0), "tktk01/cure1", 1.8F, GOLD, 26, Fx.RING, Vec3.ZERO, (float)SANCTUARY_RADIUS); // D2
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.0F, 1.4F);
 		return true;
 	}

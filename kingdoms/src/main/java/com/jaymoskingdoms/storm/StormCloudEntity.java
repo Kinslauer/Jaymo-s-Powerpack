@@ -1,5 +1,6 @@
 package com.jaymoskingdoms.storm;
 
+import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.disasters.Storms;
 import java.util.ArrayList;
 import java.util.List;
@@ -180,6 +181,7 @@ public class StormCloudEntity extends SpellCloud {
 			if (!this.ringSent) {
 				this.ringSent = true;
 				refreshDimensions();
+				Fx.spectacle("D1", server, position(), "nextsoft01/magicthunder", 0.32F, 22); // D1
 				StormFx.ring(server, position().add(0.0, 0.15, 0.0), radius());
 			}
 			float r = radius();

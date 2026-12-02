@@ -1,6 +1,7 @@
 package com.jaymospowers.rig;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.power.chrono.future.FutureAndroid;
 import com.jaymospowers.power.chrono.future.FutureMech;
 import com.jaymospowers.power.chrono.future.FutureOmen;
@@ -397,6 +398,7 @@ public final class RigArmory {
 				}
 				frame.fired("shell");
 				Vec3 from = muzzle(frame, true);
+				MagicFx.spectacle("C4", level, from, "pierre01/missileboost", 0.06F, 14); // C4
 				level.playSound(null, from.x, from.y, from.z, SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.PLAYERS, 1.5F, 0.5F);
 				trail(level, from, land, 0.3);
 			});
