@@ -95,6 +95,9 @@ public final class Armory {
 	public static final Map<ArmorType, Item> PRIMAL_PIECES = new LinkedHashMap<>();
 	/** (Smithing) The steel plate pieces by {@link ArmorType}. */
 	public static final Map<ArmorType, Item> STEEL_PLATE_PIECES = new LinkedHashMap<>();
+	/** (mythos-k1) The Pillared folk's bronze sets: crested (light, for the line) and heavy (for the consul and his guard). */
+	static final ArmorMaterial CRESTED_BRONZE = material("crested_bronze", 16, 2, 5, 6, 3, 12, SoundEvents.ARMOR_EQUIP_COPPER, 0.5F, 0.0F, ItemTags.REPAIRS_COPPER_ARMOR);
+	static final ArmorMaterial HEAVY_BRONZE = material("heavy_bronze", 20, 3, 6, 7, 3, 10, SoundEvents.ARMOR_EQUIP_IRON, 1.0F, 0.05F, ItemTags.REPAIRS_COPPER_ARMOR);
 	/** The sets by name, each its pieces by {@link ArmorType} (helmet, chestplate, leggings, boots). */
 	public static final Map<String, Map<ArmorType, Item>> SETS = new LinkedHashMap<>();
 	private static final ArmorType[] PIECES = {ArmorType.HELMET, ArmorType.CHESTPLATE, ArmorType.LEGGINGS, ArmorType.BOOTS};
@@ -116,6 +119,8 @@ public final class Armory {
 		register("gladiator", GLADIATOR, all);
 		register("ronin", RONIN, all);
 		register("warlord", WARLORD, all);
+		register("crested_bronze", CRESTED_BRONZE, all);
+		register("heavy_bronze", HEAVY_BRONZE, all);
 		STEEL_PLATE_PIECES.putAll(pieces("steel_plate", STEEL_PLATE, all));
 		REVERENT_PIECES.putAll(pieces("reverent", REVERENT, all, properties -> properties.rarity(Rarity.EPIC).fireResistant()));
 		HEAVENLY_PIECES.putAll(pieces("heavenly", HEAVENLY, all, properties -> properties.rarity(Rarity.EPIC).fireResistant()));
