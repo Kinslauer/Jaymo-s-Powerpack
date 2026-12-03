@@ -3,6 +3,7 @@ package com.jaymospowers.client.bits.mixin;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
@@ -14,8 +15,11 @@ import org.spongepowered.asm.mixin.injection.At;
  * otherwise doesn't draw vanilla's hand and item over it. While you are a passenger holding something, it answers that vanilla's
  * hands should show.
  * <p>
- * The same with a spear in either hand: on the body's arm it was the third-person spear standing at the side, and in
- * the first-person hand it is held couched ({@code SpearCouch}).
+ * The same with a spear in either hand, which is held couched in the first-person hand ({@code SpearCouch}). For a spear
+ * it also answers that the body's arms and their items should hide: the vanilla-hands answer alone only adds the
+ * first-person hand, so the body's arm went on holding its own third-person spear in view beside the couched one (two
+ * spears at once in Andy's clips). Items on First-person Model's own vanilla-hands list get both answers; this gives a
+ * spear the same.
  */
 @Pseudo
 @Mixin(targets = "dev.tr7zw.firstperson.LogicHandler", remap = false)
@@ -25,5 +29,11 @@ abstract class FirstPersonModelMountedHandsMixin {
 		LocalPlayer player = Minecraft.getInstance().player;
 		return original || player != null && player.isPassenger() && (!main.isEmpty() || !off.isEmpty())
 			|| com.jaymospowers.client.combat.SpearCouch.spear(main) || com.jaymospowers.client.combat.SpearCouch.spear(off);
+	}
+
+	@ModifyReturnValue(method = "hideArmsAndItems(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;)Z",
+		at = @At("RETURN"), remap = false, require = 0)
+	private boolean jaymospowers$spearHidesBodyArms(boolean original, LivingEntity entity, ItemStack main, ItemStack off) {
+		return original || com.jaymospowers.client.combat.SpearCouch.spear(main) || com.jaymospowers.client.combat.SpearCouch.spear(off);
 	}
 }

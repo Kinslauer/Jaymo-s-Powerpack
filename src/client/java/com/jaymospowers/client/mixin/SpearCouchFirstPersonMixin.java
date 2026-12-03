@@ -11,41 +11,66 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUseAnimation;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** A spear held couched in first person, jabbing ahead on a blow ({@link SpearCouch}). */
+/**
+ * A spear held couched in first person, jabbing out along the shaft on a blow and braced through a charge
+ * ({@link SpearCouch}). The hand's sideways swing, the game's upright stab and the game's charge raise are left out for
+ * spears: the couch does all three.
+ */
 @Mixin(FirstPersonHandsAndItemsRenderer.class)
 abstract class SpearCouchFirstPersonMixin {
 	@Inject(method = "submitArmWithItem", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/client/renderer/item/ItemStackRenderState;submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;III)V"))
 	private void jaymospowers$couchSpear(CallbackInfo ci, @Local(argsOnly = true) InteractionHand hand, @Local(argsOnly = true) ItemStack stack,
-		@Local(argsOnly = true) PoseStack pose) {
+		@Local(argsOnly = true) PoseStack pose, @Local(argsOnly = true, ordinal = 2) float attack) {
 		LocalPlayer player = Minecraft.getInstance().player;
-		if (player == null || !SpearCouch.spear(stack) || player.isUsingItem() && player.getUsedItemHand() == hand) {
-			// (in use, the game's charge, a raised guard or a block holds it)
+		if (player == null || !SpearCouch.spear(stack)) {
 			return;
 		}
-		SpearCouch.couch(pose, hand == InteractionHand.MAIN_HAND ? player.getMainArm() : player.getMainArm().getOpposite());
+		float reach;
+		if (player.isUsingItem() && player.getUsedItemHand() == hand) {
+			if (stack.getUseAnimation() != ItemUseAnimation.SPEAR) {
+				// a raised guard, a block, a throw: that holds it
+				return;
+			}
+			reach = SpearCouch.charge(player.getTicksUsingItem());
+		} else {
+			LivingEntity.SwingDescription swing = player.getCurrentSwing();
+			reach = swing != null && swing.hand() == hand ? SpearCouch.jab(attack) : 0.0F;
+		}
+		SpearCouch.couch(pose, hand == InteractionHand.MAIN_HAND ? player.getMainArm() : player.getMainArm().getOpposite(), reach);
 	}
 
 	@WrapOperation(method = "submitArmWithItem", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/client/renderer/FirstPersonHandsAndItemsRenderer;swingArm(FLcom/mojang/blaze3d/vertex/PoseStack;ILnet/minecraft/world/entity/HumanoidArm;)V"))
-	private void jaymospowers$spearJab(FirstPersonHandsAndItemsRenderer self, float attack, PoseStack pose, int side, HumanoidArm arm,
+	private void jaymospowers$noSpearSwing(FirstPersonHandsAndItemsRenderer self, float attack, PoseStack pose, int side, HumanoidArm arm,
 		Operation<Void> original, @Local(argsOnly = true) ItemStack stack) {
-		if (SpearCouch.spear(stack)) {
-			SpearAnimations.firstPersonAttack(attack, pose, side, arm);
-		} else {
+		if (!SpearCouch.spear(stack)) {
 			original.call(self, attack, pose, side, arm);
 		}
 	}
 
 	@WrapOperation(method = "submitArmWithItem", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/model/effects/SpearAnimations;firstPersonAttack(FLcom/mojang/blaze3d/vertex/PoseStack;ILnet/minecraft/world/entity/HumanoidArm;)V"))
+	private void jaymospowers$noSpearStab(float attack, PoseStack pose, int side, HumanoidArm arm, Operation<Void> original,
+		@Local(argsOnly = true) ItemStack stack) {
+		if (!SpearCouch.spear(stack)) {
+			original.call(attack, pose, side, arm);
+		}
+	}
+
+	@WrapOperation(method = "submitArmWithItem", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/client/model/effects/SpearAnimations;firstPersonUse(FLcom/mojang/blaze3d/vertex/PoseStack;FLnet/minecraft/world/entity/HumanoidArm;Lnet/minecraft/world/item/ItemStack;)V"))
-	private void jaymospowers$chargeCouched(float hitFeedback, PoseStack pose, float ticks, HumanoidArm arm, ItemStack stack, Operation<Void> original) {
-		original.call(hitFeedback, pose, SpearCouch.chargeTicks(ticks, stack), arm, stack);
+	private void jaymospowers$noChargeRaise(float hitFeedback, PoseStack pose, float ticks, HumanoidArm arm, ItemStack stack, Operation<Void> original) {
+		if (!SpearCouch.spear(stack)) {
+			original.call(hitFeedback, pose, ticks, arm, stack);
+		}
 	}
 }
