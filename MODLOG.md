@@ -11530,3 +11530,11 @@ and the endings, and Powers plays the beats (`ZFighterTales`). Without Kingdoms 
 - **Plate-built Core (D2)**: wearing an Octo Core in the chest slot, right click the Rig Forge with any chestplate that guards (iron, diamond, netherite, Kingdoms' plate and mail) and it's built into the Core for 2 salvage points. The Core then guards as that chestplate does (its armour, toughness and knockback resistance in place of the Core's own) and is drawn as it: the chestplate over the body with the reactor showing through its front and the arms out through its back. Another chestplate swaps it (the old one comes back), and Sneak + right click the Forge with a free hand takes it back out. The chestplate's enchantments don't carry over; the Core's own do. The tooltip names the plate.
 - `rig/RigOctoPlate` (new); Rig (`core` reads the back slot), RigOcto (`onBack`, `strapped`), RigForgeBlock (the plate at the Forge), RigItem (tooltip), Baubles (back slot takes the Octo Core, `backOf` on every client), BackSlot; client RigSuit (the plate drawn, the reactor over armour), RigOctoClient (`throughChest`, `overArmour`, mounts out over armour).
 - Built; not played.
+
+## 0.30.50 (2026-12-03): Falling stars and Nadir Reality skip land that isn't loaded (#2656)
+
+- Falling stars no longer read the ground height at a spot whose chunk isn't loaded (it loaded the chunk on the server
+  thread, a Deck watchdog risk); that drop is skipped.
+- When a Nadir Reality wave ends with no one near, the land in chunks that aren't loaded is put back once they load
+  again (or when the server stops) instead of loading every chunk the wave touched at once.
+- Built; not played.
