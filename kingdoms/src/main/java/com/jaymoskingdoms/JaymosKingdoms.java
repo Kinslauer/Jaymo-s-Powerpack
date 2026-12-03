@@ -645,6 +645,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		CampLoot.register();
 		HuntingParties.register();
 		CaptorTalk.register();
+		FeignSick.register();
+		CaptiveOutings.register();
 		PrisonTalk.register();
 		CaptiveHands.register();
 		// (Andy, 2026-11-08) tombs and other #jaymoskingdoms:no_build_dungeons structures: no digging or building inside

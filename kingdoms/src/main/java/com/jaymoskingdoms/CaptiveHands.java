@@ -85,6 +85,10 @@ final class CaptiveHands {
 				return InteractionResult.PASS;
 			}
 			BlockPos pos = hit.getBlockPos();
+			if (FeignSick.curl(server, sp, pos)) {
+				// ((Andy, 2026-12-03) looking straight down, both hands empty: curled up sick, FeignSick)
+				return InteractionResult.SUCCESS;
+			}
 			Shackles.Tether tether = sp.getAttached(Shackles.TETHER);
 			if (tether != null && tether.stake().equals(pos)) {
 				worry(server, sp, tether);

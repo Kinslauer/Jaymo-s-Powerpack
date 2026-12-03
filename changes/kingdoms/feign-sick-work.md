@@ -1,0 +1,15 @@
+# captives fake sick and are put to work
+- **Faking sick** (FeignSick): kneel with both hands empty, look straight down and hold use. You curl up, cough and groan. After about five seconds, a captor who can see you comes over to check. Getting up before he arrives calls it off.
+  - He may see through it: about 40% less 4% per Stealth level. Suspicious and proud captors see through it more often, kind, cheerful and timid ones less. Seen through means a beating, and nobody comes to your groans for three days.
+  - Believed by a kind captor: he unchains you and walks you to the camp's fire to sit there for two in-game hours, under watch. If anyone in the camp sees you stray more than 5 blocks, that's acting up and you go back to the stake. Get 9 blocks out unseen and you're loose.
+  - Believed by anyone else: he leans over you for about 8 seconds. Sneak and hold use on him (the pickpocket hold, from any side) to take the knife off his belt. A felt grab (35% less Stealth) is acting up. Each captor has one knife.
+  - It works once a day.
+- **Knife on a chain** (Shackles): a knife or dagger saws a chain as well as a rope. It takes as many strokes as beating the chain with a rock, but it's quiet: only a captor watching can catch you.
+- **Put to work** (CaptiveOutings): each morning after the dawn search, one player held at each camp is taken off the stake. A guard leads them on a rope; the rope is drawn from his hand and the chain's reach hangs from him.
+  - The job is to haul water (he hands you a bucket: fill it, carry it to the stores, go again) or wood (a blunt hatchet: chop at trees near the camp, carry logs back in loads of four). It lasts two in-game hours.
+  - Idling for 30 seconds gets the slap, and so does coming back with fewer than 2 buckets or 6 logs.
+  - Every 20 to 30 seconds at the work he turns his back to drink for 8 seconds and sees nothing. Pocket the hatchet out of the hotbar then and he curses it lost; the dawn search can still find it. Seen tucking it away, he takes it back and slaps you.
+  - Anything sharp, kneeling, saws through the lead in 8 strokes. Getting loose at work is an escape like any other: the camp hunts you once it sees.
+  - If your guard is downed or killed, the rope drops and you're free.
+- Villagers held at the camp are never taken out to work; only players are.
+- Built; not played.

@@ -159,6 +159,8 @@ public final class CaptiveConduct {
 				case "pick", "worry", "saw", "slam" -> CHAIN;
 				case "informed", "begged" -> GAG;
 				case "stole" -> FOOD;
+				// ((Andy, 2026-12-03) sick, they said, and he saw through it: FeignSick)
+				case "faked" -> BEAT;
 				default -> hitThem ? BEAT : SLAP;
 			};
 		}
@@ -212,7 +214,8 @@ public final class CaptiveConduct {
 			return InteractionResult.PASS;
 		});
 		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, be) -> {
-			if (player instanceof ServerPlayer sp && StoryHard.shackled(sp)) {
+			// ((Andy, 2026-12-03) not the trees they were taken out to chop: CaptiveOutings)
+			if (player instanceof ServerPlayer sp && StoryHard.shackled(sp) && !CaptiveOutings.mayBreak(sp, state)) {
 				actUp(sp, "broke");
 			}
 			return true;
@@ -293,6 +296,11 @@ public final class CaptiveConduct {
 		}
 	}
 
+	/** {@code player} isn't being dealt with just now, nor out cold from it. */
+	static boolean settled(ServerPlayer player) {
+		return !SCOLDS.containsKey(player.getUUID()) && SLAPPED.getOrDefault(player.getUUID(), Long.MIN_VALUE) <= player.level().getGameTime();
+	}
+
 	/** Whether {@code target} is a captive still keeping their place (shackled, and no captor out to kill them). */
 	static boolean behaving(Entity target) {
 		return StoryHard.shackled(target) && !doomed(target);
@@ -312,6 +320,11 @@ public final class CaptiveConduct {
 
 	/** How far {@code player}'s chain reaches from the stake (blocks): its full length, or shorter while cut short. */
 	public static double reach(ServerPlayer player) {
+		// ((Andy, 2026-12-03) out on a guard's rope, or by the fire: CaptiveOutings)
+		double out = CaptiveOutings.reach(player);
+		if (!Double.isNaN(out)) {
+			return out;
+		}
 		Cut cut = player.getAttached(CUT);
 		if (cut == null) {
 			return StoryHard.CHAIN_REACH;
@@ -377,9 +390,10 @@ public final class CaptiveConduct {
 	private static @org.jspecify.annotations.Nullable Mob sees(ServerPlayer player, boolean sight) {
 		int camp = StoryHard.shackleCamp(player);
 		// ((Andy, 2026-12-03) not one asleep, at a camp's night or in a bed; the watch walking his beat sees only what's in front: CampNights)
-		// ((Andy, 2026-12-03) nor one paid to look the other way: CaptorTalk)
+		// ((Andy, 2026-12-03) nor one paid to look the other way: CaptorTalk; nor one with a captive out, his back turned to drink:
+		// CaptiveOutings)
 		return nearest(player, WATCH_RANGE, m -> m.isAlive() && !m.isNoAi() && !Downed.isDowned(m) && !m.isSleeping() && !CampNights.asleep(m)
-			&& captor(m, camp) && !CaptorRounds.away(m) && !CaptorTalk.lookingAway(m, player)
+			&& captor(m, camp) && !CaptorRounds.away(m) && !CaptorTalk.lookingAway(m, player) && !CaptiveOutings.turnedAway(m)
 			&& (!sight || (CaptorRounds.turned(m) || CampNights.walking(m) ? Exposure.sees(m, player, WATCH_RANGE) : m.hasLineOfSight(player))));
 	}
 
@@ -402,7 +416,10 @@ public final class CaptiveConduct {
 		};
 	}
 
-	/** {@code player} did what a captive mustn't ({@code what}: struck, broke, stole, pick, worry, saw, slam, informed). */
+	/**
+	 * {@code player} did what a captive mustn't ({@code what}: struck, broke, stole, pick, worry, saw, slam, informed; faked,
+	 * ran, slacked, pocketed).
+	 */
 	static void actUp(ServerPlayer player, String what) {
 		actUp(player, what, null);
 	}
@@ -657,7 +674,7 @@ public final class CaptiveConduct {
 				mob.setLastHurtByMob(null);
 			}
 			if (mob.getTarget() == null && !mob.getNavigation().isDone() && (scold == null || scold.captor != mob)
-				&& (haul == null || haul.captor != mob)) {
+				&& (haul == null || haul.captor != mob) && !CaptiveOutings.busy(mob) && !FeignSick.busy(mob)) {
 				BlockPos to = mob.getNavigation().getTargetPos();
 				if (to != null && to.closerToCenterThan(player.position(), CROWD)) {
 					mob.getNavigation().stop();

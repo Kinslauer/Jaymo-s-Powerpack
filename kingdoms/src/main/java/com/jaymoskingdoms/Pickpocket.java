@@ -193,7 +193,7 @@ public final class Pickpocket {
 				return InteractionResult.SUCCESS;
 			}
 			if (lift != null || !markable(mark) || !sp.isShiftKeyDown() || !sp.getMainHandItem().isEmpty() || sp.isSpectator()
-				|| sp.distanceTo(mark) > ATTACH_RANGE || !(asleep(mark) || behind(sp, mark, Skills.behindCos(sp, BEHIND_COS)))) {
+				|| sp.distanceTo(mark) > ATTACH_RANGE || !(asleep(mark) || FeignSick.leaning(mark, sp) || behind(sp, mark, Skills.behindCos(sp, BEHIND_COS)))) {
 				return InteractionResult.PASS;
 			}
 			if (rest != null && rest.until() > now) {
@@ -216,6 +216,12 @@ public final class Pickpocket {
 		});
 	}
 
+	/** {@code player}'s hand is in {@code mark}'s pocket just now. */
+	static boolean handIn(ServerPlayer player, LivingEntity mark) {
+		Lift lift = LIFTING.get(player.getUUID());
+		return lift != null && lift.mark == mark;
+	}
+
 	/** Has pockets worth picking: a grown villager, or a settlement's folk short of its ruler. */
 	static boolean markable(LivingEntity e) {
 		// (0.7.141: not a wind dragon in disguise, whose pockets hold nothing a thief could carry)
@@ -224,7 +230,8 @@ public final class Pickpocket {
 		}
 		// ((Andy, 2026-12-03) and the one who keeps a camp's chains, with the key on him: CampNights; and a camp's chief with
 		// the key to the chest a captive's gear is locked in: CampLoot)
-		return e instanceof Villager || e instanceof Folk folk && !folk.leader() || CampNights.keyOn(e) || CampLoot.keyOn(e);
+		// ((Andy, 2026-12-03) and one leaning over a captive faking sick, his knife at his belt: FeignSick)
+		return e instanceof Villager || e instanceof Folk folk && !folk.leader() || CampNights.keyOn(e) || CampLoot.keyOn(e) || FeignSick.knifeOn(e);
 	}
 
 	/** {@code mark} is asleep: in a bed, or lying (or dozing) at a camp's night ({@link CampNights}). */
@@ -355,14 +362,16 @@ public final class Pickpocket {
 				end(player, mark, now);
 				player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.pickpocket.slipped_away", mark.getDisplayName())
 					.withStyle(ChatFormatting.GRAY));
-			} else if (!lift.helpless && !asleep(mark) && !behind(player, mark, Skills.turnCos(player, TURN_COS))) {
+			} else if (!lift.helpless && !asleep(mark) && !FeignSick.leaning(mark, player) && !behind(player, mark, Skills.turnCos(player, TURN_COS))) {
 				it.remove();
 				end(player, mark, now);
 				caught(player, level, mark, law(level, mark));
 			} else if (now >= lift.until) {
 				it.remove();
 				end(player, mark, now);
-				if (!lift.helpless && !asleep(mark) && level.getRandom().nextFloat() < feelChance(player, mark, now)) {
+				// ((Andy, 2026-12-03) a hand at the knife of one leaning over you is felt more often: FeignSick)
+				float feel = FeignSick.leaning(mark, player) ? FeignSick.grabFeel(player) : feelChance(player, mark, now);
+				if (!lift.helpless && !asleep(mark) && level.getRandom().nextFloat() < feel) {
 					// (Andy) picked again and again, they feel the hand come out this time
 					caught(player, level, mark, law(level, mark));
 				} else {
@@ -413,7 +422,7 @@ public final class Pickpocket {
 
 	/** Whether anything is left to lift from {@code mark}: their pockets, or what a villager carries. */
 	static boolean hasAnything(ServerLevel level, LivingEntity mark) {
-		if (CampNights.keyOn(mark) || CampLoot.keyOn(mark)) {
+		if (CampNights.keyOn(mark) || CampLoot.keyOn(mark) || FeignSick.knifeOn(mark)) {
 			return true;
 		}
 		if (mark instanceof net.minecraft.world.entity.Mob mob && NpcPockets.pockets(level, mob).stream().anyMatch(s -> !s.isEmpty())) {
@@ -527,6 +536,11 @@ public final class Pickpocket {
 	 */
 	private static ItemStack loot(ServerPlayer player, LivingEntity mark, RandomSource random) {
 		// (Lift Weapon: what they hold in their hand comes first)
+		// (the knife at the belt of one leaning over a captive faking sick: FeignSick)
+		ItemStack knife = FeignSick.liftKnife(player, mark);
+		if (!knife.isEmpty()) {
+			return knife;
+		}
 		// (the keeper's key to the camp's chains is what a hand in his coat is after: CampNights)
 		ItemStack key = CampNights.liftKey(mark);
 		if (!key.isEmpty()) {
