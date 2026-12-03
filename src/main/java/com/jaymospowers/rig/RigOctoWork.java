@@ -67,6 +67,11 @@ import org.jspecify.annotations.Nullable;
  * Arm Walk the lower pair holds you and only the upper pair digs; with R or G holding something, only the lower pair.</li>
  * <li><b>Torch-setter</b>: while they're at work, wherever it's gone dark round you an upper arm sets a torch from your
  * pack on the nearest wall (or the floor).</li>
+ * <li><b>Arm Build</b> ({@link RigOctoShapes}; Rig menu, one entry a shape: plane, hollow plane, circle, ring, stairs):
+ * with a shape picked and the arms out, right click marks its first point (the space by the face you click), a spark
+ * outline of it follows where you aim, and a second right click sets it; the free arms lay it, bottom first, from the
+ * hold's blocks (stairs climb the way you dragged, stair blocks facing up the flight). Sneak + right click lets the
+ * first point go. Picking the same shape again puts the arms back to plain right clicks (client RigOctoWorkClient).</li>
  * <li><b>Fuel</b>: right click the Core with coal, charcoal, a blaze rod, a lava bucket or any other furnace fuel on the
  * cursor and it goes into the hold's fuel slots; while the Core is worn, the furnace in its spine burns them into charge
  * as room opens up for it (a coal is about 80 blocks dug). A lava bucket gives its bucket back.</li>
@@ -80,8 +85,11 @@ public final class RigOctoWork {
 	public static final double DIG_REACH = 7.0;
 	/** The biggest box they'll take on at once: blocks a side, blocks in all; and how many can wait in line. */
 	public static final int MAX_SIDE = 5, MAX_BOX = 64, MAX_QUEUE = 256;
-	/** Charge each block costs. */
-	static final int DIG_COST = 2;
+	/** Charge each block costs to dig, and to lay. */
+	static final int DIG_COST = 2, BUILD_COST = 1;
+	/** How far from your eyes the arms lay blocks (blocks, to the block's middle), and how long each takes (ticks). */
+	public static final double BUILD_REACH = 9.0;
+	static final int PLACE_TICKS = 5;
 	/** The fewest ticks a block takes, however fast the tool (the arms are machinery, not magic). */
 	static final int MIN_DIG_TICKS = 3;
 	/** How often a digging claw knocks (ticks), and how long after the last block the arms count as at work (ticks). */
@@ -101,6 +109,10 @@ public final class RigOctoWork {
 	/** Which block each arm is digging, synced to everyone so the claws are drawn on it (client RigOctoClient). */
 	public static final AttachmentType<Digs> DIGS = AttachmentRegistry.create(JaymosPowers.id("rig_octo_digs"),
 		builder -> builder.syncWith(Digs.STREAM_CODEC, AttachmentSyncPredicate.all()));
+
+	/** The shape Arm Build is set to ({@link RigOctoShapes}), synced so the wearer's client marks points for it; none when unset. */
+	public static final AttachmentType<Integer> SHAPE = AttachmentRegistry.create(JaymosPowers.id("rig_octo_shape"),
+		builder -> builder.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
 
 	/** Each arm's block (packed {@link BlockPos#asLong}), or {@link #NONE}. */
 	public record Digs(long a, long b, long c, long d) {
@@ -132,10 +144,29 @@ public final class RigOctoWork {
 		}
 	}
 
-	/** One wearer's work: the blocks waiting, and each arm's block and how long it has left. */
+	/** Client to server: build {@code shape} through these two points. */
+	public record Build(int shape, BlockPos a, BlockPos b) implements CustomPacketPayload {
+		public static final Type<Build> TYPE = new Type<>(JaymosPowers.id("rig_octo_build"));
+		public static final StreamCodec<io.netty.buffer.ByteBuf, Build> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Build::shape,
+			BlockPos.STREAM_CODEC, Build::a, BlockPos.STREAM_CODEC, Build::b, Build::new);
+
+		@Override
+		public Type<Build> type() {
+			return TYPE;
+		}
+	}
+
+	/** A block waiting to be laid, and which way a stair block there faces (null: as it comes). */
+	private record Placing(BlockPos pos, @Nullable Direction facing) {
+	}
+
+	/** One wearer's work: the blocks waiting to be dug and to be laid, and each arm's block and how long it has left. */
 	private static final class Job {
 		final ArrayDeque<BlockPos> queue = new ArrayDeque<>();
+		final ArrayDeque<Placing> places = new ArrayDeque<>();
 		final BlockPos[] at = new BlockPos[4];
+		final boolean[] placing = new boolean[4];
+		final Direction[] facing = new Direction[4];
 		final int[] left = new int[4], total = new int[4], stage = new int[4];
 		long lastWork;
 		long lastTorch;
@@ -153,6 +184,8 @@ public final class RigOctoWork {
 		MENU = Registry.register(BuiltInRegistries.MENU, JaymosPowers.id("rig_octo_hold"), new MenuType<>(RigOctoHoldMenu::new, FeatureFlags.VANILLA_SET));
 		PayloadTypeRegistry.serverboundPlay().register(Dig.TYPE, Dig.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Dig.TYPE, (payload, context) -> order(context.player(), payload.from(), payload.to()));
+		PayloadTypeRegistry.serverboundPlay().register(Build.TYPE, Build.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(Build.TYPE, (payload, context) -> build(context.player(), payload.shape(), payload.a(), payload.b()));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> JOBS.clear());
 	}
 
@@ -370,9 +403,12 @@ public final class RigOctoWork {
 	static void tick(ServerPlayer player) {
 		UUID id = player.getUUID();
 		Job job = JOBS.get(id);
-		if (!working(player) || !player.isAlive()) {
-			if (job != null) {
+		if (!RigOcto.out(player) || !player.isAlive()) {
+			if (job != null || player.getAttached(DIGS) != null) {
 				stop(player);
+			}
+			if (player.getAttached(SHAPE) != null && !RigOcto.wears(player)) {
+				player.removeAttached(SHAPE);
 			}
 			return;
 		}
@@ -382,11 +418,16 @@ public final class RigOctoWork {
 			// the hold is open: the arms wait while you rearrange it
 			return;
 		}
-		if (now % BURN_EVERY == 0) {
+		if (working(player) && now % BURN_EVERY == 0) {
 			burnFuel(player);
 		}
 		if (job == null) {
 			return;
+		}
+		boolean digOn = working(player);
+		if (!digOn && !job.queue.isEmpty()) {
+			// the Work Arms switch went off: the digging line is dropped (what's being laid goes on)
+			job.queue.clear();
 		}
 		ItemStack core = Rig.core(player);
 		NonNullList<ItemStack> items = hold(core);
@@ -396,32 +437,64 @@ public final class RigOctoWork {
 		Vec3 eye = player.getEyePosition();
 		for (int arm = 0; arm < 4; arm++) {
 			BlockPos at = job.at[arm];
-			if (at != null && (!armFree(player, arm) || !isTool(tool) || eye.distanceToSqr(Vec3.atCenterOf(at)) > (DIG_REACH + 1.0) * (DIG_REACH + 1.0))) {
-				// pulled away, out of reach or out of a tool: it goes back in the line
-				release(player, job, arm);
-				job.queue.addFirst(at);
-				at = null;
+			if (at != null) {
+				boolean place = job.placing[arm];
+				double reach = (place ? BUILD_REACH : DIG_REACH) + 1.0;
+				if (!armFree(player, arm) || eye.distanceToSqr(Vec3.atCenterOf(at)) > reach * reach || !place && (!digOn || !isTool(tool))) {
+					// pulled away, out of reach, switched off or out of a tool: it goes back in its line
+					release(player, job, arm);
+					if (place) {
+						job.places.addFirst(new Placing(at, job.facing[arm]));
+					} else if (digOn) {
+						job.queue.addFirst(at);
+					}
+					changed = true;
+					at = null;
+				}
 			}
 			if (at == null) {
-				if (!armFree(player, arm) || !isTool(tool)) {
+				if (!armFree(player, arm)) {
 					continue;
 				}
-				BlockPos next = next(player, level, job, tool, eye);
-				if (next == null) {
-					continue;
+				BlockPos next = digOn && isTool(tool) ? next(player, level, job, tool, eye) : null;
+				if (next != null) {
+					if (!RigOcto.pay(player, DIG_COST)) {
+						stop(player);
+						return;
+					}
+					job.at[arm] = next;
+					job.placing[arm] = false;
+					job.total[arm] = job.left[arm] = digTicks(level, next, level.getBlockState(next), tool);
+					job.stage[arm] = -1;
+				} else {
+					Placing lay = nextPlace(player, level, job, items, eye);
+					if (lay == null) {
+						continue;
+					}
+					if (!RigOcto.pay(player, BUILD_COST)) {
+						stop(player);
+						return;
+					}
+					job.at[arm] = lay.pos();
+					job.placing[arm] = true;
+					job.facing[arm] = lay.facing();
+					job.total[arm] = job.left[arm] = PLACE_TICKS;
 				}
-				if (!RigOcto.pay(player, DIG_COST)) {
-					stop(player);
-					return;
-				}
-				job.at[arm] = next;
-				job.total[arm] = job.left[arm] = digTicks(level, next, level.getBlockState(next), tool);
-				job.stage[arm] = -1;
 				changed = true;
-				at = next;
+				at = job.at[arm];
 			}
 			any = true;
 			job.lastWork = now;
+			if (job.placing[arm]) {
+				if (--job.left[arm] > 0) {
+					continue;
+				}
+				// laid
+				job.at[arm] = null;
+				changed = true;
+				lay(player, level, at, job.facing[arm], items, core);
+				continue;
+			}
 			BlockState state = level.getBlockState(at);
 			if (--job.left[arm] > 0) {
 				int stage = Mth.clamp((job.total[arm] - job.left[arm]) * 10 / job.total[arm], 0, 9);
@@ -447,14 +520,140 @@ public final class RigOctoWork {
 		if (changed) {
 			sync(player, job);
 		}
-		if (!any && job.queue.isEmpty() && now - job.lastWork > WORK_LINGER) {
+		if (!any && job.queue.isEmpty() && job.places.isEmpty() && now - job.lastWork > WORK_LINGER) {
 			JOBS.remove(id);
-			player.removeAttached(DIGS);
+			if (player.getAttached(DIGS) != null) {
+				player.removeAttached(DIGS);
+			}
 			return;
 		}
-		if (now - job.lastTorch >= TORCH_EVERY) {
+		if (digOn && now - job.lastTorch >= TORCH_EVERY) {
 			job.lastTorch = now;
 			setTorch(player, level);
+		}
+	}
+
+	// ---- arm build --------------------------------------------------------------------------------------------------------
+
+	/** The shape Arm Build is set to, or 0 (both sides). */
+	public static int shape(Player player) {
+		Integer shape = player.getAttached(SHAPE);
+		return shape == null || !RigOcto.out(player) ? 0 : shape;
+	}
+
+	/** A shape's Rig menu entry: picks it, or, picked again, puts Arm Build away. */
+	static void pickShape(ServerPlayer player, int shape) {
+		boolean off = shape(player) == shape;
+		if (off) {
+			player.removeAttached(SHAPE);
+		} else {
+			player.setAttached(SHAPE, shape);
+		}
+		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PISTON_CONTRACT, SoundSource.PLAYERS, 0.5F, off ? 0.8F : 1.4F);
+		player.sendOverlayMessage((off ? Component.translatable("message.jaymospowers.rig_octo.build_off")
+			: Component.translatable("message.jaymospowers.rig_octo.build_on", Component.translatable("rig.jaymospowers.octo_shape." + shape)))
+			.withStyle(ChatFormatting.AQUA));
+		if (!off && firstBlock(hold(Rig.core(player))) < 0) {
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.rig_octo.no_blocks").withStyle(ChatFormatting.GRAY));
+		}
+	}
+
+	/** A build order from the client: the shape's blocks that are free to fill, in reach, and yours to build on, in line. */
+	static void build(ServerPlayer player, int shape, BlockPos a, BlockPos b) {
+		if (!RigOctoShapes.is(shape) || shape(player) != shape) {
+			return;
+		}
+		if (firstBlock(hold(Rig.core(player))) < 0) {
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.rig_octo.no_blocks").withStyle(ChatFormatting.GRAY));
+			return;
+		}
+		ServerLevel level = player.level();
+		Vec3 eye = player.getEyePosition();
+		Direction facing = shape == RigOctoShapes.STAIRS ? RigOctoShapes.climb(a, b) : null;
+		Job job = JOBS.computeIfAbsent(player.getUUID(), id -> new Job());
+		for (BlockPos pos : RigOctoShapes.blocks(shape, a, b)) {
+			if (job.places.size() >= MAX_QUEUE) {
+				break;
+			}
+			if (layable(player, level, pos, eye)) {
+				job.places.add(new Placing(pos, facing));
+			}
+		}
+		job.lastWork = level.getGameTime();
+	}
+
+	/** Whether a block may be laid at {@code pos}: free (air, grass, water and the like), in reach, and yours to build on. */
+	private static boolean layable(ServerPlayer player, ServerLevel level, BlockPos pos, Vec3 eye) {
+		return eye.distanceToSqr(Vec3.atCenterOf(pos)) <= BUILD_REACH * BUILD_REACH && level.getBlockState(pos).canBeReplaced() && player.mayBuild()
+			&& level.mayInteract(player, pos) && !player.blockActionRestricted(level, pos, player.gameMode()) && level.isInWorldBounds(pos);
+	}
+
+	/** The first block slot in the hold with a block in it, or -1. */
+	static int firstBlock(List<ItemStack> items) {
+		for (int i = BLOCKS; i < BLOCKS + BLOCK_SLOTS; i++) {
+			if (isBlock(items.get(i))) {
+				return i;
+			}
+		}
+		return -1;
+	}
+
+	/** The next block in the building line still free to lay; the line is dropped once the hold runs out of blocks. */
+	private static @Nullable Placing nextPlace(ServerPlayer player, ServerLevel level, Job job, List<ItemStack> items, Vec3 eye) {
+		if (job.places.isEmpty()) {
+			return null;
+		}
+		if (firstBlock(items) < 0) {
+			job.places.clear();
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.rig_octo.no_blocks").withStyle(ChatFormatting.GRAY));
+			return null;
+		}
+		while (!job.places.isEmpty()) {
+			Placing next = job.places.pollFirst();
+			if (layable(player, level, next.pos(), eye) && !laying(job, next.pos())) {
+				return next;
+			}
+		}
+		return null;
+	}
+
+	private static boolean laying(Job job, BlockPos pos) {
+		for (int arm = 0; arm < 4; arm++) {
+			if (job.placing[arm] && pos.equals(job.at[arm])) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** An arm lays a block from the hold at {@code pos}: a stair block faces up the flight; nothing is laid where it can't stand or someone stands. */
+	private static void lay(ServerPlayer player, ServerLevel level, BlockPos pos, @Nullable Direction facing, NonNullList<ItemStack> items, ItemStack core) {
+		int slot = firstBlock(items);
+		if (slot < 0 || !level.getBlockState(pos).canBeReplaced()) {
+			return;
+		}
+		ItemStack stack = items.get(slot);
+		Block block = ((BlockItem)stack.getItem()).getBlock();
+		BlockState state = block.defaultBlockState();
+		if (facing != null && state.hasProperty(net.minecraft.world.level.block.StairBlock.FACING)) {
+			state = state.setValue(net.minecraft.world.level.block.StairBlock.FACING, facing);
+		}
+		if (state.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED)) {
+			state = state.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED, level.getFluidState(pos).isSourceOfType(net.minecraft.world.level.material.Fluids.WATER));
+		}
+		if (!state.canSurvive(level, pos) || !level.isUnobstructed(state, pos, net.minecraft.world.phys.shapes.CollisionContext.empty())) {
+			return;
+		}
+		if (!level.setBlock(pos, state, Block.UPDATE_ALL)) {
+			return;
+		}
+		block.setPlacedBy(level, pos, state, player, stack);
+		level.gameEvent(player, net.minecraft.world.level.gameevent.GameEvent.BLOCK_PLACE, pos);
+		level.playSound(null, pos, state.getSoundType().getPlaceSound(), SoundSource.PLAYERS, 0.9F, 0.9F);
+		player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
+		if (!player.isCreative()) {
+			stack.shrink(1);
+			setHold(core, items);
 		}
 	}
 

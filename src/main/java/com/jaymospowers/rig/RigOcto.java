@@ -106,6 +106,8 @@ public final class RigOcto {
 	public static final int ARMS = 80, GRAB = 81, SKEWER = 82, PINWHEEL = 83, VAULT = 84, ANCHOR = 85, WATCH = 86, WALK = 87, COMBO = 88, CORE_ONLY = 89;
 	/** The work entries ({@link RigOctoWork}): the Work Arms switch and the Core's hold. */
 	public static final int WORK = 90, HOLD = 91;
+	/** Arm Build's shapes ({@link RigOctoShapes}): the entry less {@link #BUILD_BASE} is the shape. */
+	public static final int BUILD_BASE = 91, PLANE_ENTRY = 92, HOLLOW_PLANE_ENTRY = 93, CIRCLE_ENTRY = 94, RING_ENTRY = 95, STAIRS_ENTRY = 96;
 	/** Synced moves ({@link RigMoves}). */
 	public static final int MOVE_GRAB = 80, MOVE_HOLD = 81, MOVE_HURL = 82, MOVE_SKEWER = 83, MOVE_PINWHEEL = 84, MOVE_VAULT = 85,
 		MOVE_DIVE = 86, MOVE_ANCHOR = 87, MOVE_LANCE = 88, MOVE_CRESCENT = 89, MOVE_CLAMP = 90, MOVE_LAUNCH = 91, MOVE_WATCH = 92,
@@ -123,7 +125,7 @@ public final class RigOcto {
 	static final double WIND_BACK = 2.6, WIND_UP = 1.4;
 	/** Mind levels. */
 	public static final int ARMS_LEVEL = 1, GRAB_LEVEL = 1, SKEWER_LEVEL = 2, PINWHEEL_LEVEL = 3, VAULT_LEVEL = 2, ANCHOR_LEVEL = 2, WATCH_LEVEL = 3, WALK_LEVEL = 1,
-		COMBO_LEVEL = 2, WORK_LEVEL = 1, HOLD_LEVEL = 1;
+		COMBO_LEVEL = 2, WORK_LEVEL = 1, HOLD_LEVEL = 1, BUILD_LEVEL = 1;
 	/** Charge each costs (the flurry and the watch per blow or shot). */
 	static final int GRAB_COST = 20, RIP_COST = 30, SKEWER_COST = 45, PINWHEEL_COST = 50, VAULT_COST = 20, DIVE_COST = 25, ANCHOR_COST = 20,
 		FLURRY_COST = 4, WATCH_COST = 3, COMBO_COST = 50;
@@ -404,7 +406,7 @@ public final class RigOcto {
 
 	/** Whether {@code action} is one of these menu entries. */
 	public static boolean is(int action) {
-		return action >= ARMS && action <= HOLD;
+		return action >= ARMS && action <= STAIRS_ENTRY;
 	}
 
 	/** How long one of these moves plays (ticks), or 0. */
@@ -445,6 +447,7 @@ public final class RigOcto {
 			case COMBO -> COMBO_LEVEL;
 			case WORK -> WORK_LEVEL;
 			case HOLD -> HOLD_LEVEL;
+			case PLANE_ENTRY, HOLLOW_PLANE_ENTRY, CIRCLE_ENTRY, RING_ENTRY, STAIRS_ENTRY -> BUILD_LEVEL;
 			default -> WATCH_LEVEL;
 		};
 		if (!RigActives.needs(player, level)) {
@@ -489,6 +492,7 @@ public final class RigOcto {
 			case WALK -> toggleWalk(player);
 			case COMBO -> combo(player);
 			case WORK -> RigOctoWork.toggle(player);
+			case PLANE_ENTRY, HOLLOW_PLANE_ENTRY, CIRCLE_ENTRY, RING_ENTRY, STAIRS_ENTRY -> RigOctoWork.pickShape(player, action - BUILD_BASE);
 			default -> {
 			}
 		}
