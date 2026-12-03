@@ -21429,3 +21429,8 @@ Andy's Disasterpiece picks, patch 5 of docs/Disasterpiece-Plan.md (ideas only; o
 - Classes: Crumbs, Scraps, NamedGear, PrivatePapers, Habits; hooks in Hails, Theft, Bounties, NpcPockets, Heirlooms,
   Crooks, JournalLog, LivingEntityDeathLootMixin, McaCommandMixin, McaBridge, JournalScreen.
 - Built; not played.
+
+## 0.16.64 (2026-12-03): Side jobs with a place and a person (Z Fighter quests, Powers) (#2730)
+
+- Jaymo's Powers' master jobs can now find where a villager lives, so a trouble is set at their home (see the Powers notes).
+- Built; not played.
