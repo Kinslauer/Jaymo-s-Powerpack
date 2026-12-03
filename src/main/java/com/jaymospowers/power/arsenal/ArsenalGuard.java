@@ -93,7 +93,7 @@ public final class ArsenalGuard {
 		long releaseUntil = -1L;
 	}
 
-	/** The client's guard key, held or let go, while the Guard stance owns it ({@code ArsenalStanceKeys}). */
+	/** The client's guard key, held or let go, while an Arsenal stance owns it ({@link ArsenalLeaning#ownsGuardKey}, {@code ArsenalStanceKeys}). */
 	public record Hold(boolean down) implements CustomPacketPayload {
 		public static final Type<Hold> TYPE = new Type<>(JaymosPowers.id("arsenal_rift_guard"));
 		public static final StreamCodec<ByteBuf, Hold> CODEC = ByteBufCodecs.BOOL.map(Hold::new, Hold::down);
@@ -114,7 +114,10 @@ public final class ArsenalGuard {
 		PayloadTypeRegistry.serverboundPlay().register(Hold.TYPE, Hold.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Hold.TYPE, (payload, ctx) -> {
 			if (payload.down()) {
-				HELD.add(ctx.player().getUUID());
+				if (HELD.add(ctx.player().getUUID())) {
+					// the one stance button: Close's relic art, Footwork's rift step
+					ArsenalLeaning.guardPressed(ctx.player());
+				}
 			} else {
 				HELD.remove(ctx.player().getUUID());
 			}

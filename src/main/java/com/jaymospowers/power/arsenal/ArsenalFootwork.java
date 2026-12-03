@@ -1,7 +1,6 @@
 package com.jaymospowers.power.arsenal;
 
 import com.jaymospowers.core.LockOn;
-import com.jaymospowers.api.PowerKey;
 import com.jaymospowers.mortal.AirCombo;
 import com.jaymospowers.stamina.Dodge;
 import java.util.HashMap;
@@ -33,7 +32,7 @@ import org.jspecify.annotations.Nullable;
  * in that form only, that resets after you touch the ground, (or an enemy head)"):
  * <ul>
  * <li>Quick feet: three dashes (or flips) back to back, a flinch no bar to them ({@link Dodge#quickFeet}).</li>
- * <li>The rift step, Sprint + R: through a rift to just over the head of the foe you're locked onto (or the one under the
+ * <li>The rift step, the guard key (F, the one stance button, {@link ArsenalLeaning#ownsGuardKey}): through a rift to just over the head of the foe you're locked onto (or the one under the
  * crosshair, within {@link #FOE_RANGE}), or else {@link #RANGE} blocks the way you look. Once, till you touch the ground
  * or step off a foe's head ({@link AirCombo#onStep}); {@link #COOLDOWN} ticks apart even on the ground.</li>
  * </ul>
@@ -72,22 +71,19 @@ public final class ArsenalFootwork {
 		});
 	}
 
-	/** A power key went down: true when it was Footwork's rift step (Sprint + R in the Footwork stance). */
-	static boolean key(ServerPlayer player, PowerKey key) {
-		if (key != PowerKey.ABILITY_1 || !player.isSprinting() || player.isShiftKeyDown() || !ArsenalLeaning.in(player, ArsenalLeaning.FOOTWORK)) {
-			return false;
-		}
+	/** The guard key went down in the Footwork stance ({@link ArsenalLeaning#guardPressed}): the rift step. */
+	static void step(ServerPlayer player) {
 		ServerLevel level = player.level();
 		long now = level.getGameTime();
 		Long last = LAST.get(player.getUUID());
 		if (SPENT.contains(player.getUUID()) || last != null && now - last < COOLDOWN) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.arsenal.step_spent").withStyle(ChatFormatting.DARK_GRAY));
-			return true;
+			return;
 		}
 		Vec3 from = player.position();
 		Vec3 to = destination(level, player);
 		if (to == null) {
-			return true;
+			return;
 		}
 		player.teleportTo(to.x, to.y, to.z);
 		player.resetFallDistance();
@@ -97,7 +93,6 @@ public final class ArsenalFootwork {
 		level.playSound(null, to.x, to.y, to.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.7F, 1.5F);
 		LAST.put(player.getUUID(), now);
 		SPENT.add(player.getUUID());
-		return true;
 	}
 
 	/** Where the step lands: over the foe's head, else ahead along the look, wherever the body fits. */

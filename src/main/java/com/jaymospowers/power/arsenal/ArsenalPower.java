@@ -240,10 +240,6 @@ public final class ArsenalPower implements Power {
 	@Override
 	public void onKey(ServerPlayer player, PowerKey key, boolean down) {
 		boolean voided = com.jaymospowers.core.Fate.isCorrupted(player) && !com.jaymospowers.core.Mastery.starterOnly(player);
-		// the Footwork stance's rift step: Sprint + R (ArsenalFootwork), ahead of the Void Arsenal's Blink there
-		if (down && ArsenalFootwork.key(player, key)) {
-			return;
-		}
 		// the Void Arsenal's blinks: sprint + R Blink, sprint + B Blink Strike (ArsenalBlinks)
 		if (down && voided && ArsenalBlinks.key(player, key)) {
 			return;

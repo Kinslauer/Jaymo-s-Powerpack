@@ -53,6 +53,8 @@ import org.jspecify.annotations.Nullable;
  * <li>Portal ammo: after the first real shot in Far ({@link #PRIMED}), bows and crossbows draw arrows of portal energy and
  * never use up yours ({@link #portalAmmo}). They can't be picked up, and trail violet.</li>
  * </ul>
+ * The guard key (F, the one stance button, {@link ArsenalLeaning#ownsGuardKey}) draws and charges too: held, it uses the
+ * weapon in hand as right click would, and let go, it looses ({@code ArsenalStanceKeys}).
  * Guns of other mods (TaCZ) fire their own way and aren't charged.
  */
 public final class ArsenalFar {
@@ -79,6 +81,9 @@ public final class ArsenalFar {
 		long seen;
 		boolean crossbow;
 	}
+
+	/** (client) The guard key is drawing a ranged weapon in Far: vanilla mustn't let it down for right click being up. */
+	public static volatile boolean localDraw;
 
 	private static final Map<UUID, Hold> HOLDS = new HashMap<>();
 	/** A crossbow's charge, kept from its loading till it fires. */
@@ -131,7 +136,7 @@ public final class ArsenalFar {
 	}
 
 	/** Whether {@code stack} is shot by holding it (a bow, a crossbow loading, a trident, the flintlock). */
-	static boolean heldShot(ItemStack stack) {
+	public static boolean heldShot(ItemStack stack) {
 		return stack.getItem() instanceof ProjectileWeaponItem || stack.getItem() instanceof TridentItem || ArsenalFlintlock.isFlintlock(stack);
 	}
 
