@@ -2110,8 +2110,13 @@ public final class WebSymbiote {
 			live.burning = false;
 		}
 
-		// wall crawl: hanging on a wall or ceiling is like being on a ladder
-		live.clinging = crawlTendrils(player) && !player.onGround() && touchingWall(player) && WebStamina.cling(player);
+		// wall crawl: hanging on a wall or ceiling is like being on a ladder (the free climb holds you a little off it too,
+		// while the tendrils have bitten in); out of stamina they let go one at a time (WebStamina.climb)
+		boolean onClimb = crawlTendrils(player) && !player.onGround() && (touchingWall(player) || player.getAttached(WebTendrils.CLIMB) != null);
+		live.clinging = onClimb && WebStamina.climb(player);
+		if (!onClimb) {
+			WebStamina.offClimb(player);
+		}
 		if (live.clinging) {
 			player.resetFallDistance();
 		}

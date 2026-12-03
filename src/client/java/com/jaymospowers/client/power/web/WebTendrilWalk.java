@@ -144,7 +144,11 @@ final class WebTendrilWalk {
 
 	/** How many ways out from your middle there's something to grab within {@code reach}. */
 	static int anchors(Player player, double reach) {
-		Vec3 middle = player.getBoundingBox().getCenter();
+		return anchors(player, player.getBoundingBox().getCenter(), reach);
+	}
+
+	/** How many ways out from {@code middle} there's something to grab within {@code reach} (Wall Crawl's free climb holds). */
+	static int anchors(Player player, Vec3 middle, double reach) {
 		int count = 0;
 		for (Vec3 probe : PROBES) {
 			BlockHitResult hit = player.level().clip(new ClipContext(middle, middle.add(probe.scale(reach)), ClipContext.Block.COLLIDER,
@@ -154,6 +158,27 @@ final class WebTendrilWalk {
 			}
 		}
 		return count;
+	}
+
+	/**
+	 * The face nearest {@code middle} within {@code reach} along the rays out from it, as {hit point, the way it faces},
+	 * or null with nothing that near (the free climb's surface when your body isn't pressed to one).
+	 */
+	static Vec3 @Nullable [] nearestFace(Player player, Vec3 middle, double reach) {
+		Vec3[] best = null;
+		double bestDistance = Double.MAX_VALUE;
+		for (Vec3 probe : PROBES) {
+			BlockHitResult hit = player.level().clip(new ClipContext(middle, middle.add(probe.scale(reach)), ClipContext.Block.COLLIDER,
+				ClipContext.Fluid.NONE, player));
+			if (hit.getType() == HitResult.Type.BLOCK) {
+				double distance = hit.getLocation().distanceToSqr(middle);
+				if (distance < bestDistance) {
+					bestDistance = distance;
+					best = new Vec3[] {hit.getLocation(), hit.getDirection().getUnitVec3()};
+				}
+			}
+		}
+		return best;
 	}
 
 	/** How far below your feet the ground is (blocks), or -1 if there's none within {@code max}. */
@@ -293,6 +318,10 @@ final class WebTendrilWalk {
 			}
 			// from the tendril's root on the back, in the body's model space
 			int index = WALKERS[i];
+			if (!stride && i < com.jaymospowers.power.web.WebStamina.slipped(player)) {
+				// too tired: this one has let go, and hangs free (the upper ones go first)
+				continue;
+			}
 			float[] r = roots[index];
 			Vec3 root = feet.add(left.scale(r[0] / 16.0F * scale)).add(0.0, (24.0F - r[1]) / 16.0F * scale, 0.0)
 				.subtract(ahead.scale(r[2] / 16.0F * scale));
@@ -405,8 +434,26 @@ final class WebTendrilWalk {
 		return hit.getType() == HitResult.Type.BLOCK && hit.getDirection() == Direction.DOWN;
 	}
 
-		/** Which way the surface they're climbing faces (out of it): a ceiling above, or the wall their box presses on. */
+	/** How near a surface (blocks, past your box) the free climb holds you, and so how far the walk looks for one. */
+	private static final double FREE_NEAR = 1.0;
+
+	/**
+	 * Which way the surface they're climbing faces (out of it): a ceiling above, or the wall their box presses on; on
+	 * Wall Crawl's free climb, held a little off it or round a corner, the nearest face the rays find.
+	 */
 	private static @Nullable Vec3 surface(Player player) {
+		Vec3 pressed = pressedSurface(player);
+		if (pressed != null || player.getAttached(WebTendrils.CLIMB) == null) {
+			return pressed;
+		}
+		Vec3 middle = player.getBoundingBox().getCenter();
+		Vec3[] face = nearestFace(player, middle, FREE_NEAR * player.getScale() + player.getBbWidth());
+		// (the ground under you is no climb)
+		return face == null || face[1].y > 0.5 ? null : face[1];
+	}
+
+	/** Which way the surface faces that a ceiling over you, or a wall your box presses on, is: null for neither. */
+	private static @Nullable Vec3 pressedSurface(Player player) {
 		AABB box = player.getBoundingBox();
 		if (!player.onGround() && !player.level().noCollision(player, box.move(0.0, 0.15, 0.0).deflate(0.05, 0.0, 0.05))) {
 			return new Vec3(0.0, -1.0, 0.0);

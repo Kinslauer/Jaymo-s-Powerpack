@@ -145,7 +145,7 @@ public final class WebTendrils {
 	static final double CROSS_SIDE = 1.5, CROSS_BACK = 1.3, CROSS_UP = 0.7;
 	static final float CROSS_DAMAGE = 6.0F, CROSS_DAMAGE_PER_PIECE = 1.5F, CROSS_DAMAGE_MAX = 16.0F, CROSS_SHAKE = 1.2F;
 	/** Wall Crawl's latches may be no further than this from your eyes. */
-	static final double CLIMB_LATCH_REACH = 4.5;
+	static final double CLIMB_LATCH_REACH = 5.5;
 	/** How deep a Wall Crawl bite cracks the block it bites (0-9). */
 	static final int CLIMB_CRACK = 5;
 	/**
