@@ -27,17 +27,13 @@ import java.util.UUID;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -53,6 +49,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -61,7 +58,7 @@ import org.jspecify.annotations.Nullable;
  * (0.18.4, Andy) A trip in the space pod, which you now ride: the pod entity ({@link PodEntity}, tagged {@link #TAG} for the trip)
  * takes you in, and it counts down shaking and smoking, then lifts off on its fire with you
  * inside while everyone near watches it go. Then the pilot flies it: up through the sky bands of the world they leave ({@link PodClimb}),
- * and across the dark between the worlds ({@link PodSpace}, shown by {@code PodFlightScreen}), or lets the autopilot do it.
+ * out into deep space with no loading screen, and through it to the world ahead ({@link PodSpace}), or lets the autopilot do it.
  * Then the pod comes down out of the sky over open ground anywhere on the far world (no landing pad: {@link #ground}), slowing
  * on its thrusters, and sets down; it stands there holding the fuel left, and you climb out beside it. (0.18.50) It is the real
  * pod with the parts it was launched with: one that isn't whole lands hard ({@link #HARD_LANDING_DAMAGE}) and shakes
@@ -101,7 +98,7 @@ public final class ZFighterPodTrip {
 		COUNTDOWN, LIFT,
 		/** Patch 9: the pilot flies the pod up through the sky bands, in the real world ({@link PodClimb}). */
 		CLIMB,
-		/** Patch 9: the crossing between the worlds, a flight space the server simulates ({@link PodSpace}). */
+		/** Patch 9: the crossing between the worlds, flown through deep space ({@link PodSpace}). */
 		SPACE,
 		DESCENT,
 		/** (0.20.36) Caught in the high sky by a raider band ({@link ZFighterHighSky}): the pod hangs struck, the pilot is out fighting. */
@@ -145,6 +142,8 @@ public final class ZFighterPodTrip {
 		boolean ambushRolled;
 		boolean crashed;
 		PodTow.@Nullable Towed towed;
+		/** Whether the descent is coming in from deep space (its first seconds glow with the heat of the air). */
+		boolean fromSpace;
 
 		Trip(int dest, int fuelLeft, int fuelBefore, ResourceKey<Level> from, BlockPos origin) {
 			this.dest = dest;
@@ -168,26 +167,6 @@ public final class ZFighterPodTrip {
 	public static final AttachmentType<Integer> FLIGHTS = AttachmentRegistry.create(JaymosPowers.id("zfighter_space_flights"),
 		builder -> builder.persistent(Codec.INT).copyOnDeath());
 
-	/** Server → client: the flight is under way; show it. {@code to} is a destination index or Home. */
-	/** (Lanterns) {@code ki}: flown on the fighter's own ki, no pod (no trip sends it now: flyers cross in the open, {@link SpaceFlight}). */
-	public record Flight(int to, int ticks, boolean skippable, boolean lens, boolean ki) implements CustomPacketPayload {
-		public static final Type<Flight> TYPE = new Type<>(JaymosPowers.id("zfighter_space_flight"));
-		public static final StreamCodec<RegistryFriendlyByteBuf, Flight> CODEC = CustomPacketPayload.codec(
-			(p, buf) -> {
-				buf.writeVarInt(p.to + 1);
-				buf.writeVarInt(p.ticks);
-				buf.writeBoolean(p.skippable);
-				buf.writeBoolean(p.lens);
-				buf.writeBoolean(p.ki);
-			},
-			buf -> new Flight(buf.readVarInt() - 1, buf.readVarInt(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean()));
-
-		@Override
-		public Type<Flight> type() {
-			return TYPE;
-		}
-	}
-
 	private static final Map<UUID, Trip> TRIPS = new HashMap<>();
 	/** (0.18.51) Passengers of a second seat, by who is aboard, to their pilot. */
 	private static final Map<UUID, UUID> GUESTS = new HashMap<>();
@@ -198,7 +177,6 @@ public final class ZFighterPodTrip {
 	}
 
 	static void init() {
-		PayloadTypeRegistry.clientboundPlay().register(Flight.TYPE, Flight.CODEC);
 		// (0.20.36) nothing hurts you on a trip, but in an ambush you are out of the pod and fair game
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> hurting
 			|| !(entity instanceof ServerPlayer player && shielded(player)));
@@ -454,8 +432,15 @@ public final class ZFighterPodTrip {
 					beginDescent(player, trip);
 					return false;
 				}
-				pod.setDeltaMovement(Vec3.ZERO);
 				PodSpace.Result result = sim.tick(player, pod, guest);
+				// the pod is where the crossing says, its nose on the way it flies
+				Vec3 next = sim.podAt(), nose = sim.nose();
+				pod.setDeltaMovement(next.subtract(at));
+				move(pod, next);
+				pod.setYRot((float) Math.toDegrees(Math.atan2(-nose.x, nose.z)));
+				if (pod.tickCount % 2 == 0) {
+					level.sendParticles(ParticleTypes.FLAME, at.x - nose.x * 1.6, at.y - nose.y * 1.6 + 0.3, at.z - nose.z * 1.6, 2, 0.15, 0.15, 0.15, 0.01);
+				}
 				if (sim.takeSaving()) {
 					trip.fuelLeft = Math.min(trip.fuelBefore, trip.fuelLeft + PodSpace.SLING_SAVES);
 				}
@@ -481,6 +466,14 @@ public final class ZFighterPodTrip {
 				}
 				move(pod, at.add(0.0, -speed, 0.0));
 				thrust(level, at, left < 10 ? 10 : 4);
+				if (trip.fromSpace && DESCENT_MAX_TICKS - trip.ticks < SpaceFlight.REENTRY_TICKS) {
+					// down through the world's air from the dark: the hull glows, though the pod keeps the fire out
+					if (trip.ticks % 20 == 0) {
+						heat(player);
+						heat(guest);
+					}
+					level.sendParticles(ParticleTypes.FLAME, at.x, at.y + 1.0, at.z, 6, 0.9, 0.9, 0.9, 0.03);
+				}
 				if (left < 10) {
 					level.sendParticles(ParticleTypes.CLOUD, at.x, ground.getY() + 0.2, at.z, 6, 1.4, 0.1, 1.4, 0.08);
 					if (trip.ticks % 4 == 0) {
@@ -515,19 +508,51 @@ public final class ZFighterPodTrip {
 		player.sendOverlayMessage(Component.translatable(trip.auto ? "message.jaymospowers.pod.climb_auto" : "message.jaymospowers.pod.climb").withStyle(ChatFormatting.GOLD));
 	}
 
-	/** The pod is above the world: the crossing begins, flown by hand or by the autopilot. */
+	/**
+	 * The pod is above the world: it comes out in deep space, with no loading screen, and the crossing begins there, flown by hand
+	 * or by the autopilot. A way with no place in deep space at either end (none now: every world the star map flies to hangs
+	 * there) goes straight to the descent.
+	 */
 	private static void beginSpace(ServerPlayer player, Trip trip) {
 		PodEntity pod = trip.pod;
-		if (pod == null) {
+		MinecraftServer server = player.level().getServer();
+		ServerLevel space = server.getLevel(SpaceFlight.DEEP_SPACE);
+		int from = ZFighterSpace.indexOf(trip.from);
+		Vec3 target = SpaceFlight.centre(trip.dest);
+		if (pod == null || space == null || target == null) {
 			beginDescent(player, trip);
 			return;
 		}
-		int from = ZFighterSpace.indexOf(trip.from);
 		int leagues = PodFlight.leagues(trip.dest, trip.from);
 		boolean hollow = ZFighterSpace.skirtsHollow(from, trip.dest);
+		Vec3 start = SpaceFlight.podStart(from, target, pod.getX(), pod.getZ());
+		ServerPlayer guest = guest(server, trip);
+		SpaceFlight.seamless(player, from, SpaceFlight.SPACE);
+		if (guest != null) {
+			SpaceFlight.seamless(guest, from, SpaceFlight.SPACE);
+		}
+		space.getChunkSource().addTicketWithRadius(SpaceFlight.KEEP, net.minecraft.world.level.ChunkPos.containing(BlockPos.containing(start)), 2);
+		Vec3 facing = target.subtract(start).normalize();
+		float yaw = (float) Math.toDegrees(Math.atan2(-facing.x, facing.z));
+		Entity moved = pod.teleport(new TeleportTransition(space, start, Vec3.ZERO, yaw, 0.0F, TeleportTransition.DO_NOTHING));
+		if (moved instanceof PodEntity there) {
+			trip.pod = there;
+			pod = there;
+		}
 		pod.setDeltaMovement(Vec3.ZERO);
 		trip.phase = Phase.SPACE;
-		trip.sim = new PodSpace(player, pod, from, trip.dest, leagues, trip.auto, ZFighterSpace.readCharts(player), trip.towed != null, hollow, trip.flightScale);
+		trip.sim = new PodSpace(player, pod, from, trip.dest, leagues, trip.auto, ZFighterSpace.readCharts(player), trip.towed != null, hollow, trip.flightScale,
+			start, target, SpaceFlight.size(trip.dest));
+		space.playSound(null, start.x, start.y, start.z, SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.BLOCKS, 2.0F, 0.5F);
+		player.sendOverlayMessage(Component.translatable(trip.auto ? "message.jaymospowers.pod.space_auto" : "message.jaymospowers.pod.space")
+			.withStyle(ChatFormatting.GOLD));
+	}
+
+	/** The glow of coming down through a world's air, on {@code rider}'s view. */
+	private static void heat(@Nullable ServerPlayer rider) {
+		if (rider != null && ServerPlayNetworking.canSend(rider, SpaceFlight.Heat.TYPE)) {
+			ServerPlayNetworking.send(rider, new SpaceFlight.Heat(false));
+		}
 	}
 
 	/** The crossing is over: landed on, docked at the post, or the pod crashed (or the Maw took it). */
@@ -815,11 +840,13 @@ public final class ZFighterPodTrip {
 		if (trip.pod != null) {
 			trip.pod.discard();
 		}
-		// down into the far world's sky with no loading screen
+		// down into the far world's sky with no loading screen (named as it comes up, out of deep space)
+		trip.fromSpace = player.level().dimension() == SpaceFlight.DEEP_SPACE;
 		if (player.level() != to) {
-			SpaceFlight.seamless(player, SpaceFlight.NONE, SpaceFlight.NONE);
+			int named = trip.fromSpace ? SpaceFlight.SPACE : SpaceFlight.NONE, arriving = trip.fromSpace ? ZFighterSpace.indexOf(to.dimension()) : SpaceFlight.NONE;
+			SpaceFlight.seamless(player, named, arriving);
 			if (guest != null) {
-				SpaceFlight.seamless(guest, SpaceFlight.NONE, SpaceFlight.NONE);
+				SpaceFlight.seamless(guest, named, arriving);
 			}
 		}
 		player.teleportTo(to, start.x, start.y + 0.5, start.z, Set.of(), player.getYRot(), 0.0F, true);

@@ -1,6 +1,7 @@
 package com.jaymospowers.client.power.zfighter.sky;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.client.power.zfighter.FlightClient;
 import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.sky.Charts;
@@ -31,6 +32,8 @@ public final class SpaceFlightClient {
 	static final int[] RGB = {0xE6EBFF, 0xFF7A4A, 0x9FE0FF, 0xFFB050, 0xB070FF, 0x7FA8FF};
 	/** Home's colour, marked in deep space: the blue of its air. */
 	static final int HOME_RGB = 0x8FC8FF;
+	/** The Blue Giant's mark (the Black Reef is not marked: it is found, not seen on a chart). */
+	static final int GIANT_RGB = 0x5C9CFF;
 	/** The bracket round a world: the least half-size (gui pixels) and its arms. */
 	static final int MARK = 6, ARM = 3;
 	/** How long (ticks) a seamless crossing's word from the server stays good, waiting for the world change. */
@@ -114,17 +117,33 @@ public final class SpaceFlightClient {
 		Vec3 forward = vec(camera.forwardVector()), left = vec(camera.leftVector()), up = vec(camera.upVector());
 		LocalPlayer player = minecraft.player;
 		Projection view = new Projection(eye, forward, left, up, tan, aspect, width, height);
+		boolean podded = FlightClient.inSpace();
 		for (int world = 0; world < Charts.WORLDS; world++) {
 			int[] spot = view.place(SpaceFlight.planet(world), SpaceFlight.radius(world));
 			if (spot == null) {
 				continue;
 			}
 			bracket(graphics, spot[0], spot[1], spot[2], colour(RGB[world], 0.85F));
+			graphics.centeredText(minecraft.font, place(world), spot[0], spot[1] + spot[2] + 4, colour(RGB[world], 1.0F));
+			if (podded) {
+				// a pod's way is paid in fuel, not in what its pilot has learned
+				graphics.centeredText(minecraft.font, Component.translatable("hud.jaymospowers.space_flight.away", spot[3]), spot[0], spot[1] + spot[2] + 14,
+					colour(RGB[world], 0.85F));
+				continue;
+			}
 			int need = SpaceFlight.LEVELS[world];
 			boolean ready = player.isCreative() || player.experienceLevel >= need;
-			graphics.centeredText(minecraft.font, place(world), spot[0], spot[1] + spot[2] + 4, colour(RGB[world], 1.0F));
 			graphics.centeredText(minecraft.font, Component.translatable(ready ? "hud.jaymospowers.space_flight.need" : "hud.jaymospowers.space_flight.need_more",
 				need, spot[3]), spot[0], spot[1] + spot[2] + 14, ready ? 0xFF7CFF8C : 0xFFFF6A5A);
+		}
+		// the Blue Giant: only a pod comes down there (its winds throw a flyer back out)
+		Vec3 giant = SpaceFlight.centre(ZFighterSpace.GIANT);
+		int[] ring = giant == null ? null : view.place(giant, SpaceFlight.size(ZFighterSpace.GIANT));
+		if (ring != null) {
+			bracket(graphics, ring[0], ring[1], ring[2], colour(GIANT_RGB, 0.85F));
+			graphics.centeredText(minecraft.font, place(ZFighterSpace.GIANT), ring[0], ring[1] + ring[2] + 4, colour(GIANT_RGB, 1.0F));
+			graphics.centeredText(minecraft.font, Component.translatable(podded ? "hud.jaymospowers.space_flight.away" : "hud.jaymospowers.space_flight.pod_only",
+				ring[3]), ring[0], ring[1] + ring[2] + 14, podded ? colour(GIANT_RGB, 0.85F) : 0xFFFF6A5A);
 		}
 		int[] home = view.place(SpaceFlight.HOME_CENTRE, SpaceFlight.HOME_RADIUS);
 		if (home != null) {

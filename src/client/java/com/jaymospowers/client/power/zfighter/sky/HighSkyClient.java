@@ -4,6 +4,7 @@ import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.compat.Stacked;
 import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.ZFighterHighSky;
+import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.Random;
@@ -78,6 +79,14 @@ public final class HighSkyClient {
 	 */
 	static final int[][] FAR_CELLS = {{2, 0}, {3, 0}, {2, 1}, {2, 2}, {3, 2}, {2, 3}};
 	static final int[] HOME_CELL = {3, 3};
+	/** The worlds only a pod can reach (the Blue Giant, the Black Reef), by destination index, and each one's atlas cell. */
+	static final int[] POD_WORLDS = {ZFighterSpace.GIANT, ZFighterSpace.REEF};
+	static final int[][] POD_CELLS = {{1, 2}, {0, 3}};
+	/**
+	 * In deep space the sky is spread out to this share of the render distance (but never nearer than {@link #DOME}), so the rocks,
+	 * wrecks and raiders a pod flies past are drawn in front of it however far off they are, and the fog never reaches it.
+	 */
+	static final float DEEP_SKY_SHARE = 0.85F;
 	static final double FAR_MOST_DEGREES = 80.0;
 	/** Each world is drawn curved round the camera in this many cells a side, so even one filling the view stays inside the dome. */
 	static final int FAR_GRID = 8;
@@ -188,6 +197,12 @@ public final class HighSkyClient {
 		double slideX = camera.x * SLIDE + (level.getGameTime() + partial) * 0.05, slideZ = camera.z * SLIDE;
 		RenderType type = RenderTypes.entityTranslucent(ATLAS);
 		PoseStack poseStack = context.poseStack();
+		poseStack.pushPose();
+		if (deep) {
+			// the same sky, only farther out: everything on it keeps its size on the view
+			float spread = Math.max(1.0F, DEEP_SKY_SHARE * minecraft.options.getEffectiveRenderDistance() * 16.0F / DOME);
+			poseStack.scale(spread, spread, spread);
+		}
 		context.submitNodeCollector().submitCustomGeometry(poseStack, type, (pose, buffer) -> {
 			dome(buffer, pose, alpha, deep);
 			stars(buffer, pose, c, s, fade);
@@ -195,6 +210,12 @@ public final class HighSkyClient {
 			if (deep) {
 				for (int world = 0; world < FAR_CELLS.length; world++) {
 					far(buffer, pose, SpaceFlight.planet(world), SpaceFlight.radius(world), FAR_CELLS[world], camera, alpha, false);
+				}
+				for (int i = 0; i < POD_WORLDS.length; i++) {
+					Vec3 centre = SpaceFlight.centre(POD_WORLDS[i]);
+					if (centre != null) {
+						far(buffer, pose, centre, SpaceFlight.size(POD_WORLDS[i]), POD_CELLS[i], camera, alpha, false);
+					}
 				}
 				far(buffer, pose, SpaceFlight.HOME_CENTRE, SpaceFlight.HOME_RADIUS, HOME_CELL, camera, alpha, true);
 				return;
@@ -205,6 +226,7 @@ public final class HighSkyClient {
 			planet(buffer, pose, slideX, slideZ, sunY, alpha);
 			haze(buffer, pose, sunY, fade);
 		});
+		poseStack.popPose();
 	}
 
 	// ---------------------------------------------------------------- the dome and the stars

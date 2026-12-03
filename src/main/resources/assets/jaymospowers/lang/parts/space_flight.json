@@ -1,4 +1,5 @@
 {
+  "message.jaymospowers.space_flight.pod_only": "No coming down on %s without a pod. Its air throws you back out.",
   "message.jaymospowers.space_flight.too_green": "Its air throws you back out. You need level %s to come down on %s.",
   "message.jaymospowers.space_flight.ki_air": "There's no air out here. Your ki keeps you breathing.",
   "message.jaymospowers.space_flight.no_air": "There's no air out here!",
@@ -8,5 +9,6 @@
   "hud.jaymospowers.space_flight.deep_space": "Deep space",
   "hud.jaymospowers.space_flight.need": "Level %s · %s blocks",
   "hud.jaymospowers.space_flight.need_more": "Level %s needed · %s blocks",
-  "hud.jaymospowers.space_flight.away": "%s blocks"
+  "hud.jaymospowers.space_flight.away": "%s blocks",
+  "hud.jaymospowers.space_flight.pod_only": "Pods only · %s blocks"
 }

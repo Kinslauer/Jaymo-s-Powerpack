@@ -107,7 +107,6 @@ public final class ZFighterPowerClient implements PowerClient {
 		com.jaymospowers.client.power.zfighter.sky.SkyPlanets.init();
 		com.jaymospowers.client.power.zfighter.sky.HighSkyClient.init();
 		com.jaymospowers.client.power.zfighter.sky.SpaceFlightClient.init();
-		ZFighterFlightScreen.register();
 		FlightClient.init();
 		// (0.17.60) the tournament bracket
 		ZFighterBracketScreen.register();

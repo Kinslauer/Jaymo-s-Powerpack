@@ -16,7 +16,6 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from vstyle import MAT, ramp, hx, parts
 
 ICON = 'src/main/resources/assets/jaymospowers/textures/item/space_pod.png'
-FLIGHT = 'src/main/resources/assets/jaymospowers/textures/gui/space_pod_flight.png'
 
 COPPER = MAT['copper']
 SLATE = ramp('24252f', '363744', '454759', '53556c', '686a82', '8a8ca3', 'b4b6c8')
@@ -177,8 +176,6 @@ def icon():
 
 def main():
     icon().save(ICON)
-    os.makedirs(os.path.dirname(FLIGHT), exist_ok=True)
-    paint(48, 34, 0.42, 57, -44, True).save(FLIGHT)
 
 
 main()

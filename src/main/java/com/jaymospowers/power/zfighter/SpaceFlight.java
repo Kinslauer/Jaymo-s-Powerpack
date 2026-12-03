@@ -43,6 +43,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Deep space, flown in the open (Andy: "a version where characters with flight can do it like this", "i dont like the load
@@ -98,6 +99,14 @@ public final class SpaceFlight {
 	public static final double[] RADIUS = {60.0, 75.0, 85.0, 80.0, 70.0, 110.0};
 	/** How high a world hangs: this, plus its declination times {@link #RISE_PER_DEGREE}. */
 	static final double BASE_Y = 120.0, RISE_PER_DEGREE = 3.0;
+	/**
+	 * The two places only a pod goes: the blue giant, hanging out past the Verdant World that circles it (this far beyond it, this
+	 * much higher, this big), and the Black Reef, alone out past the Hollow (right ascension, declination, how far out, how big).
+	 */
+	static final double GIANT_BEYOND = 420.0, GIANT_RISE = 60.0, GIANT_RADIUS = 170.0;
+	static final double REEF_RA = 290.0, REEF_DEC = -10.0, REEF_DISTANCE = 3100.0, REEF_RADIUS = 60.0;
+	/** The places a flyer can't come down on: their air throws anyone but a pod back out. */
+	static final int[] POD_ONLY = {ZFighterSpace.GIANT, ZFighterSpace.REEF};
 	/** Vanilla experience levels each far world asks, by destination index. */
 	public static final int[] LEVELS = {15, 25, 25, 35, 40, 30};
 	/** Ki a second a Z Fighter breathes on out there, and the choking for anyone without (a second, from the first). */
@@ -225,6 +234,52 @@ public final class SpaceFlight {
 
 	public static double radius(int world) {
 		return RADIUS[world];
+	}
+
+	/** Where destination {@code index} (or {@link #HOME}) hangs in deep space: any of the far worlds, the giant or the Black Reef; null for none (the future). */
+	public static @Nullable Vec3 centre(int index) {
+		if (index == HOME) {
+			return HOME_CENTRE;
+		}
+		if (index >= 0 && index < DISTANCE.length) {
+			return planet(index);
+		}
+		if (index == ZFighterSpace.GIANT) {
+			Vec3 verdant = planet(ZFighterSpace.VERDANT);
+			Vec3 out = new Vec3(verdant.x, 0.0, verdant.z).normalize();
+			return verdant.add(out.scale(GIANT_BEYOND)).add(0.0, GIANT_RISE, 0.0);
+		}
+		if (index == ZFighterSpace.REEF) {
+			double ra = Math.toRadians(REEF_RA);
+			return new Vec3(Math.sin(ra) * REEF_DISTANCE, BASE_Y + REEF_DEC * RISE_PER_DEGREE, Math.cos(ra) * REEF_DISTANCE);
+		}
+		return null;
+	}
+
+	/** How big destination {@code index} (or {@link #HOME}) is in deep space (radius, blocks); 0 for none. */
+	public static double size(int index) {
+		if (index == HOME) {
+			return HOME_RADIUS;
+		}
+		if (index >= 0 && index < RADIUS.length) {
+			return RADIUS[index];
+		}
+		return index == ZFighterSpace.GIANT ? GIANT_RADIUS : index == ZFighterSpace.REEF ? REEF_RADIUS : 0.0;
+	}
+
+	/**
+	 * Where a pod comes out in deep space climbing off world {@code from} (or {@link #HOME}, lifting off at {@code x}, {@code z})
+	 * bound for {@code toward}: off home's face over the place it left, as a flyer would, or off a far world's face on the side toward
+	 * where it's going.
+	 */
+	public static Vec3 podStart(int from, Vec3 toward, double x, double z) {
+		Vec3 centre = centre(from);
+		if (from == HOME || centre == null) {
+			return homeExit(x, z);
+		}
+		Vec3 out = toward.subtract(centre);
+		out = out.lengthSqr() < 1.0E-4 ? new Vec3(0.0, 1.0, 0.0) : out.normalize();
+		return centre.add(out.scale(size(from) + EXIT_OFF));
 	}
 
 	/** Where you come out in deep space leaving home from (x, z): just off home's face, over that place. */
@@ -360,6 +415,11 @@ public final class SpaceFlight {
 	/** A tick out in deep space: breath, the edges, the worlds ahead (home among them) made ready and entered. */
 	private static void inSpace(ServerPlayer player, ServerLevel space, int now, boolean ready) {
 		UUID id = player.getUUID();
+		if (podded(player)) {
+			// sealed in a pod: it breathes for you, and the trip flies its own way in and out ({@code PodSpace})
+			player.resetFallDistance();
+			return;
+		}
 		if (now % 20 == 0) {
 			breathe(player);
 		}
@@ -380,6 +440,14 @@ public final class SpaceFlight {
 				Vec3 motion = player.getRootVehicle().getDeltaMovement();
 				move(player, server.overworld(), below, new Vec3(motion.x * 0.2, -0.6, motion.z * 0.2), SPACE, HOME, now);
 				arrived(player, ZFighterSpace.HOME_INDEX, now);
+				return;
+			}
+		}
+		for (int only : POD_ONLY) {
+			Vec3 centre = centre(only);
+			if (centre != null && at.distanceTo(centre) < size(only)) {
+				throwBack(player, centre, Component.translatable("message.jaymospowers.space_flight.pod_only",
+					Component.translatable("space.jaymospowers.dest." + ZFighterSpace.DESTS[only].key())), now);
 				return;
 			}
 		}
@@ -450,6 +518,12 @@ public final class SpaceFlight {
 
 	/** Too green for this world: its air throws you back out, and you're told what it asks. */
 	private static void throwBack(ServerPlayer player, Vec3 centre, int world, int now) {
+		throwBack(player, centre, Component.translatable("message.jaymospowers.space_flight.too_green", LEVELS[world],
+			Component.translatable("space.jaymospowers.dest." + ZFighterSpace.DESTS[world].key())), now);
+	}
+
+	/** Thrown back out of a world's air, told why ({@code why}) now and then. */
+	private static void throwBack(ServerPlayer player, Vec3 centre, Component why, int now) {
 		Entity body = player.getRootVehicle();
 		Vec3 out = body.position().subtract(centre);
 		out = out.lengthSqr() < 1.0E-4 ? new Vec3(0.0, 1.0, 0.0) : out.normalize();
@@ -458,8 +532,7 @@ public final class SpaceFlight {
 		player.syncVelocity = true;
 		if (now - WARNED.getOrDefault(player.getUUID(), Integer.MIN_VALUE / 2) >= WARN_EVERY) {
 			WARNED.put(player.getUUID(), now);
-			player.sendOverlayMessage(Component.translatable("message.jaymospowers.space_flight.too_green", LEVELS[world],
-				Component.translatable("space.jaymospowers.dest." + ZFighterSpace.DESTS[world].key())).withStyle(ChatFormatting.GRAY));
+			player.sendOverlayMessage(why.copy().withStyle(ChatFormatting.GRAY));
 			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), SoundSource.PLAYERS,
 				0.8F, 0.6F);
 		}

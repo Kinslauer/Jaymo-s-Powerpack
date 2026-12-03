@@ -33,11 +33,9 @@ FILES = {
 	f"{PW}/block/landing_beacon.png": "militech/iron_plating_block.png",
 }
 # Master484's ship sheet: (colour group 0 blue, 1 green, 2 red, 3 yellow, 4 pink; row; column), 16 px cells on black.
-# Pods by who flies them (Andy, 2026-11-26): your pod, the warrior-born raiders', a derelict's.
+# Your pod's icon (the raiders' and derelicts' pods are drawn from the pod's own model in deep space).
 SHIPS = {
 	f"{PW}/item/space_pod.png": (3, 9, 1),
-	f"{PW}/gui/pod_raider.png": (2, 1, 2),
-	f"{PW}/gui/pod_wreck.png": (3, 9, 0),
 }
 
 
