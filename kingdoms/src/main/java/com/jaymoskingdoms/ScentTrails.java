@@ -13,6 +13,7 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -44,7 +45,12 @@ public final class ScentTrails {
 	static final double MIN_STEP = 0.8;
 	/** How long a footstep is kept (ticks: three minutes), and the most kept for one player. */
 	public static final int KEEP_TICKS = 3600;
-	static final int MAX_POINTS = 128;
+	/**
+	 * (Andy, 2026-12-03) Footsteps are held longer than a werewolf smells them: a camp's trackers follow a trail up to
+	 * {@link #HELD_TICKS} old ({@link CampChase}). The most held for one player covers that.
+	 */
+	static final int HELD_TICKS = 6000;
+	static final int MAX_POINTS = 220;
 	/** How long they must sneak to take a scent (ticks), how near the one they scent must be (blocks), and the wait before the next (ticks). */
 	static final int SNEAK_TICKS = 40, SNIFF_COOLDOWN = 100;
 	static final double SNIFF_RANGE = 16.0;
@@ -66,8 +72,12 @@ public final class ScentTrails {
 		}
 	}
 
-	/** A footstep: where, in which world, when. */
-	private record Step(double x, double y, double z, Identifier world, long time) {
+	/** A footstep: where, in which world, when; {@code wet}, made in water; {@code bled}, made carrying a body (it bleeds). */
+	private record Step(double x, double y, double z, Identifier world, long time, boolean wet, boolean bled) {
+	}
+
+	/** A footstep a tracker can follow: where, and when it was made. */
+	record Scent(Vec3 at, long time) {
 	}
 
 	/** Who a werewolf is following by scent, till when, and when to send the trail again. */
@@ -121,7 +131,7 @@ public final class ScentTrails {
 			sniff(player, now, night);
 		}
 		if (now % 1200 == 0) {
-			TRAILS.values().removeIf(steps -> steps.isEmpty() || now - steps.peekLast().time() > KEEP_TICKS);
+			TRAILS.values().removeIf(steps -> steps.isEmpty() || now - steps.peekLast().time() > HELD_TICKS);
 		}
 	}
 
@@ -136,8 +146,8 @@ public final class ScentTrails {
 		if (last != null && last.world().equals(world) && player.distanceToSqr(last.x(), last.y(), last.z()) < MIN_STEP * MIN_STEP) {
 			return;
 		}
-		steps.addLast(new Step(player.getX(), player.getY(), player.getZ(), world, now));
-		while (steps.size() > MAX_POINTS || !steps.isEmpty() && now - steps.peekFirst().time() > KEEP_TICKS) {
+		steps.addLast(new Step(player.getX(), player.getY(), player.getZ(), world, now, player.isInWater(), PowersCompat.carrying(player)));
+		while (steps.size() > MAX_POINTS || !steps.isEmpty() && now - steps.peekFirst().time() > HELD_TICKS) {
 			steps.removeFirst();
 		}
 	}
@@ -209,7 +219,8 @@ public final class ScentTrails {
 		}
 		Identifier world = wolf.level().dimension().identifier();
 		UUID freshest = null;
-		long when = Long.MIN_VALUE;
+		// (a werewolf smells no further back than it always has, though footsteps are held longer now)
+		long when = wolf.level().getServer().overworld().getGameTime() - KEEP_TICKS;
 		for (Map.Entry<UUID, Deque<Step>> e : TRAILS.entrySet()) {
 			if (e.getKey().equals(wolf.getUUID())) {
 				continue;
@@ -243,6 +254,36 @@ public final class ScentTrails {
 			if (s.world().equals(world) && from.distanceToSqr(s.x(), s.y(), s.z()) <= range * range) {
 				return new Vec3(s.x(), s.y(), s.z());
 			}
+		}
+		return null;
+	}
+
+	/**
+	 * (Andy, 2026-12-03) For a camp's trackers ({@link CampChase}): the freshest footstep of {@code player}'s in {@code level}
+	 * within {@code range} of {@code from}, made after {@code after} and no older than {@code maxAge} ticks (no older than
+	 * {@code rainAge} where rain falls on it now: rain thins a scent). A step made in water leaves nothing to follow, unless
+	 * a carried body bled there. Null if there's none.
+	 */
+	static @Nullable Scent trail(UUID player, net.minecraft.world.level.Level level, Vec3 from, double range, long after, int maxAge, int rainAge) {
+		Deque<Step> steps = TRAILS.get(player);
+		if (steps == null || !(level instanceof ServerLevel server)) {
+			return null;
+		}
+		long now = server.getServer().overworld().getGameTime();
+		Identifier world = level.dimension().identifier();
+		for (var it = steps.descendingIterator(); it.hasNext(); ) {
+			Step s = it.next();
+			long age = now - s.time();
+			if (s.time() <= after || age > maxAge) {
+				return null;
+			}
+			if (!s.world().equals(world) || s.wet() && !s.bled() || from.distanceToSqr(s.x(), s.y(), s.z()) > range * range) {
+				continue;
+			}
+			if (age > rainAge && !s.bled() && level.isRainingAt(BlockPos.containing(s.x(), s.y() + 1.0, s.z()))) {
+				continue;
+			}
+			return new Scent(new Vec3(s.x(), s.y(), s.z()), s.time());
 		}
 		return null;
 	}

@@ -351,6 +351,21 @@ public final class CampNights {
 		return true;
 	}
 
+	/**
+	 * (Andy, 2026-12-03) Camp {@code camp}'s watch beast, about {@code near} (within {@link #BAND}), to lead its trackers
+	 * ({@link CampChase}); null if it keeps none there.
+	 */
+	static @Nullable Mob beastOf(ServerLevel level, int camp, BlockPos near) {
+		Night n = NIGHTS.get(camp);
+		if (n != null && n.beast != null && n.beast.isAlive() && !n.beast.isRemoved() && n.beast.level() == level) {
+			return n.beast;
+		}
+		for (Mob m : level.getEntitiesOfClass(Mob.class, new AABB(near).inflate(BAND), m -> m.isAlive() && m.getAttachedOrElse(BEAST, -1) == camp)) {
+			return m;
+		}
+		return null;
+	}
+
 	/** {@code player}'s camp keeps a watch beast, near them. */
 	static boolean beastNear(ServerPlayer player) {
 		Night n = NIGHTS.get(StoryHard.shackleCamp(player));
