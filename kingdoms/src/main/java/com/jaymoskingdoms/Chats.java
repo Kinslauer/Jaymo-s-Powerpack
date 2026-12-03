@@ -29,7 +29,12 @@ import net.minecraft.world.entity.LivingEntity;
  * {@link Speech#chat} in that colour, so both (or all) sides' boxes match;</li>
  * <li>{@link #emote}: a body's arms (and head) act out what's said for {@link Emote#ticks} (the client's {@code TalkPose}
  * poses them, as {@code CastPose} poses a caster's);</li>
- * <li>{@link #later}: a line (and its emote) said a few ticks on, for an answer that should come after a beat.</li>
+ * <li>{@link #later}: a line (and its emote) said a few ticks on, for an answer that should come after a beat;</li>
+ * <li>{@link #sorrow}: sadness with a reason (Andy, the same day: "I used to hear sad villagers crying all the time, now
+ * they are either never sad or it is much rarer. which is fine as long as it works with... reason"). Something that hurts
+ * (a fight lost, a snub, a plea refused) lowers an MCA villager's mood, and one brought low enough by it weeps there and
+ * then: face in the hands ({@link Emote#CRY}), MCA's own crying, tears. One who stays that low weeps now and then while
+ * a player is near ({@link #WEEP_EVERY}), so a sad face is never without a cause you could have seen.</li>
  * </ul>
  */
 public final class Chats {
@@ -79,11 +84,20 @@ public final class Chats {
 
 	/** Lines heard this far. */
 	public static final double RANGE = 14.0;
+	/** An MCA mood this low (of -15..15) weeps; one that low weeps again no sooner than this (ticks), now and then. */
+	static final int WEEP_AT = -6;
+	static final long WEEP_GAP = 900L;
+	/** How often the low-spirited near players are looked at (ticks), how near, and the chance each look that one weeps. */
+	static final int WEEP_EVERY = 100;
+	static final double WEEP_NEAR = 32.0;
+	static final float WEEP_CHANCE = 0.12F;
 
 	private record Later(ServerLevel level, Entity speaker, Component words, int colour, long at, Emote emote) {
 	}
 
 	private static final List<Later> LATER = new ArrayList<>();
+	/** When each last wept (game time). */
+	private static final java.util.Map<java.util.UUID, Long> WEPT = new java.util.HashMap<>();
 
 	private Chats() {
 	}
@@ -91,7 +105,10 @@ public final class Chats {
 	static void register() {
 		PayloadTypeRegistry.clientboundPlay().register(Act.TYPE, Act.CODEC);
 		ServerTickEvents.END_SERVER_TICK.register(Chats::tick);
-		ServerLifecycleEvents.SERVER_STOPPED.register(server -> LATER.clear());
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			LATER.clear();
+			WEPT.clear();
+		});
 	}
 
 	/**
@@ -128,7 +145,43 @@ public final class Chats {
 		}
 	}
 
+	/**
+	 * Something hurt {@code v} ({@code depth} off its MCA mood): low enough, it weeps now. True if it did (so a line it was
+	 * about to say can wait).
+	 */
+	static boolean sorrow(ServerLevel level, net.minecraft.world.entity.npc.villager.Villager v, int depth) {
+		McaCompat.cheer(v, -Math.max(0, depth));
+		if (McaCompat.mood(v) > WEEP_AT) {
+			return false;
+		}
+		return weep(level, v);
+	}
+
+	/** {@code v} weeps: face in its hands, MCA's crying, a few tears. Not twice within {@link #WEEP_GAP}. */
+	static boolean weep(ServerLevel level, LivingEntity v) {
+		long now = level.getGameTime();
+		Long last = WEPT.get(v.getUUID());
+		if (last != null && now - last < WEEP_GAP) {
+			return false;
+		}
+		WEPT.put(v.getUUID(), now);
+		emote(level, v, Emote.CRY);
+		if (v instanceof net.minecraft.world.entity.Mob m) {
+			m.getNavigation().stop();
+		}
+		net.minecraft.sounds.SoundEvent cry = net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT
+			.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath("mca", McaCompat.female(v) ? "villager.female.cry" : "villager.male.cry"));
+		if (cry != null) {
+			level.playSound(null, v.getX(), v.getY(), v.getZ(), cry, net.minecraft.sounds.SoundSource.NEUTRAL, 0.8F, 1.0F);
+		}
+		level.sendParticles(net.minecraft.core.particles.ParticleTypes.SPLASH, v.getX(), v.getEyeY(), v.getZ(), 6, 0.15, 0.05, 0.15, 0.0);
+		return true;
+	}
+
 	private static void tick(MinecraftServer server) {
+		if (server.getTickCount() % WEEP_EVERY == 0) {
+			lowSpirits(server);
+		}
 		if (LATER.isEmpty()) {
 			return;
 		}
@@ -140,6 +193,31 @@ public final class Chats {
 			it.remove();
 			if (l.speaker.isAlive() && !l.speaker.isRemoved()) {
 				say(l.level, l.speaker, l.words, l.colour, l.emote);
+			}
+		}
+	}
+
+	/** The low-spirited about players weep now and then, where they stand (and not while busy with anything). */
+	private static void lowSpirits(MinecraftServer server) {
+		if (!McaCompat.LOADED) {
+			return;
+		}
+		if (WEPT.size() > 2048) {
+			long now = server.overworld().getGameTime();
+			WEPT.values().removeIf(at -> now - at > WEEP_GAP);
+		}
+		for (ServerLevel level : server.getAllLevels()) {
+			java.util.Set<java.util.UUID> seen = new java.util.HashSet<>();
+			for (ServerPlayer player : level.players()) {
+				if (player.isSpectator()) {
+					continue;
+				}
+				for (net.minecraft.world.entity.npc.villager.Villager v : level.getEntitiesOfClass(net.minecraft.world.entity.npc.villager.Villager.class,
+					player.getBoundingBox().inflate(WEEP_NEAR), x -> x.isAlive() && !x.isBaby() && !x.isSleeping())) {
+					if (seen.add(v.getUUID()) && McaCompat.mood(v) <= WEEP_AT && Routines.idle(v) && level.getRandom().nextFloat() < WEEP_CHANCE) {
+						weep(level, v);
+					}
+				}
 			}
 		}
 	}

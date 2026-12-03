@@ -122,11 +122,14 @@ final class Overheard {
 		final List<Line> lines;
 		int line = -1, next;
 		final int until;
+		/** The scene's colour: both of their words stand in boxes of it ({@link Chats}). */
+		final int colour;
 
 		Scene(Villager a, Villager b, List<Line> lines, int now) {
 			this.a = a;
 			this.b = b;
 			this.lines = lines;
+			this.colour = Chats.colour(a.getRandom());
 			this.next = now + MEET_TICKS;
 			this.until = now + MEET_TICKS;
 		}
@@ -532,19 +535,21 @@ final class Overheard {
 		Villager speaker = line.who().equals("b") ? s.b : s.a;
 		// (a line to translate reads as its key here: it only times the line and picks the gesture, and a key gets the plain one)
 		String words = line.words().getString();
-		Speech.say(level, speaker, line.words(), Speech.WHITE, HEARD);
-		// a voice and a small gesture to go with it: a shake of the head for a no, a nod's sound for a question answered, a hand for the rest
+		// (Andy, 2026-12-03: talk between people in one colour, acted out: Chats)
+		Speech.chat(level, speaker, line.words(), s.colour, HEARD);
+		// a voice and a gesture to go with it: a shake of the head for a no, a nod for a yes, a laugh, a puzzled rub of the
+		// head for a question, hands going for the rest
 		String low = words.toLowerCase(java.util.Locale.ROOT);
 		if (low.startsWith("no") || low.startsWith("never") || low.startsWith("not ")) {
 			speaker.setUnhappyCounter(30);
 			voice(level, speaker, SoundEvents.VILLAGER_NO);
+			Chats.emote(level, speaker, Chats.Emote.SHAKE);
 		} else if (low.startsWith("aye") || low.startsWith("yes") || low.startsWith("then ")) {
 			voice(level, speaker, SoundEvents.VILLAGER_YES);
+			Chats.emote(level, speaker, Chats.Emote.NOD);
 		} else {
-			if (level.getRandom().nextBoolean()) {
-				speaker.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
-			}
 			voice(level, speaker, SoundEvents.VILLAGER_AMBIENT);
+			Chats.emote(level, speaker, low.startsWith("ha") ? Chats.Emote.LAUGH : words.endsWith("?") ? Chats.Emote.RUB_HEAD : Chats.Emote.GESTURE);
 		}
 		s.next = tick + LINE_TICKS + words.length() * LETTER_TICKS;
 		return true;
