@@ -135,6 +135,7 @@ public final class ZFighterAndroid {
 
 	static void init() {
 		TinkererEchoes.init();
+		TinkererVisits.init();
 		ServerTickEvents.END_SERVER_TICK.register(ZFighterAndroid::tickServer);
 		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
 			if (!entity.entityTags().contains(TAG) || ZFighterNpcs.viaMca(entity)) {
@@ -408,6 +409,27 @@ public final class ZFighterAndroid {
 		ZFighterNpcs.Option octo = ZFighterNpcs.Option.of("talk.jaymospowers.tinkerer.octo", true, () -> ZFighterNpcs.ask(player, scientist,
 			Component.translatable("talk.jaymospowers.tinkerer.octo." + (1 + player.getRandom().nextInt(2))),
 			java.util.List.of(ZFighterNpcs.Option.of("talk.jaymospowers.zfighter.back", true, back))));
+		// (Andy, 2026-12-03) on the road he says why he's come, gives a riddle about the Chrono, and sells his bench wares to anyone
+		if (scientist instanceof net.minecraft.world.entity.Mob mob && TinkererVisits.onRoad(scientist)) {
+			java.util.List<ZFighterNpcs.Option> road = new java.util.ArrayList<>();
+			road.add(ZFighterNpcs.Option.of("talk.jaymospowers.tinkerer.road.ask_why", true, () -> ZFighterNpcs.ask(player, scientist,
+				TinkererVisits.why(player), java.util.List.of(ZFighterNpcs.Option.of("talk.jaymospowers.zfighter.back", true, back)))));
+			road.add(ZFighterNpcs.Option.of("talk.jaymospowers.tinkerer.road.ask_hint", true, () -> ZFighterNpcs.ask(player, scientist,
+				TinkererVisits.hint(player, mob), java.util.List.of(ZFighterNpcs.Option.of("talk.jaymospowers.zfighter.back", true, back)))));
+			road.add(ZFighterNpcs.Option.of("talk.jaymospowers.tinkerer.road.wares", true, () -> {
+				if (!TinkererVisits.wares(player, scientist)) {
+					ZFighterNpcs.ask(player, scientist, Component.translatable("talk.jaymospowers.tinkerer.road.no_wares"),
+						java.util.List.of(ZFighterNpcs.Option.of("talk.jaymospowers.zfighter.back", true, back)));
+				}
+			}));
+			if (gadgets != null) {
+				road.add(gadgets);
+			}
+			road.add(octo);
+			road.add(filings);
+			ZFighterNpcs.ask(player, scientist, Component.translatable("talk.jaymospowers.tinkerer.road.greet"), road);
+			return;
+		}
 		if (!ZFighterBranchForms.fighter(player) || OPERATIONS.containsKey(player.getUUID())) {
 			java.util.List<ZFighterNpcs.Option> bare = new java.util.ArrayList<>();
 			if (gadgets != null) {

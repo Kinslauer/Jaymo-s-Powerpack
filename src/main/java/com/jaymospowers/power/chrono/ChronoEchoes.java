@@ -7,7 +7,9 @@ import com.jaymospowers.core.Powers;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -108,6 +110,14 @@ public final class ChronoEchoes {
 
 	static final AttachmentType<List<Ended>> ENDED = AttachmentRegistry.create(JaymosPowers.id("chrono_echoes_ended"),
 		builder -> builder.persistent(Ended.CODEC.listOf()));
+
+	/**
+	 * Each Chrono's broken echoes, kept in the overworld (Andy, 2026-12-03, for the Tinkerer's road visits: "the shatter and
+	 * fade, not kill"; and only shatters "from a fight where the echo was hunting its owner"): by owner, how many of their
+	 * echoes shattered while hunting them, or faded. A Chrono with {@code TinkererVisits.ECHOES} of them brings the Tinkerer.
+	 */
+	static final AttachmentType<Map<UUID, Integer>> BROKEN = AttachmentRegistry.create(JaymosPowers.id("chrono_echoes_broken"),
+		builder -> builder.persistent(Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.INT)));
 
 	/** A Nether echo that blinked out mid-fight: its health, its bond, and the ticks (in the Nether) until it's back. */
 	record NetherReturn(float health, long bond, int ticks) {
@@ -213,6 +223,31 @@ public final class ChronoEchoes {
 		List<Ended> ended = new ArrayList<>(overworld.getAttachedOrElse(ENDED, List.of()));
 		ended.add(new Ended(owner, echo));
 		overworld.setAttached(ENDED, ended);
+	}
+
+	/** One of {@code owner}'s echoes broke ({@link #BROKEN}): it shattered while hunting them, or faded. */
+	static void broke(MinecraftServer server, @Nullable UUID owner) {
+		if (owner == null) {
+			return;
+		}
+		ServerLevel overworld = server.overworld();
+		Map<UUID, Integer> broken = new HashMap<>(overworld.getAttachedOrElse(BROKEN, Map.of()));
+		broken.merge(owner, 1, Integer::sum);
+		overworld.setAttached(BROKEN, broken);
+	}
+
+	/** How many of {@code owner}'s echoes have broken ({@link #BROKEN}). */
+	public static int broken(MinecraftServer server, UUID owner) {
+		return server.overworld().getAttachedOrElse(BROKEN, Map.<UUID, Integer>of()).getOrDefault(owner, 0);
+	}
+
+	/** The most echoes any one Chrono of this world has broken ({@link #BROKEN}), online or not. */
+	public static int mostBroken(MinecraftServer server) {
+		int most = 0;
+		for (int n : server.overworld().getAttachedOrElse(BROKEN, Map.<UUID, Integer>of()).values()) {
+			most = Math.max(most, n);
+		}
+		return most;
 	}
 
 	private static boolean loadedEcho(ServerPlayer player) {
