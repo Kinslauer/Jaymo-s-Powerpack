@@ -1,6 +1,9 @@
 package com.jaymoskingdoms.client;
 
+import com.jaymoskingdoms.StoryBegin;
 import com.jaymoskingdoms.StoryGround;
+import com.jaymoskingdoms.client.ui.FlatButton;
+import com.mojang.blaze3d.platform.InputConstants;
 import com.jaymoskingdoms.Voices;
 import java.util.ArrayDeque;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -8,7 +11,9 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
@@ -80,6 +85,20 @@ final class StoryHoldScreen extends Screen {
 	private static final long LINE_MS = 2500L;
 	private static final int SHORT = 2;
 
+	/**
+	 * (2026-12-03, Andy) A life story's start being waited on may be skipped ({@link StoryBegin.Wait}): whether it may, the
+	 * start nowhere could be found for ("" while it's only slow), and since when it's been waited on (ms, -1: not yet).
+	 * Andy: "display a message along the bottom if it needs to take more time to load", after SLOW_MS.
+	 */
+	private static boolean skippable;
+	private static String stuck = "";
+	private static long waitFrom = -1L;
+	static final long SLOW_MS = 20_000L;
+	private static final int BUTTON_W = 140, BUTTON_H = 20;
+	private @Nullable Button begin, skip, skipYes, skipNo;
+	/** The skip load button was pressed: it asks first. */
+	private boolean asking;
+
 	private StoryHoldScreen() {
 		super(Component.translatable("gui.jaymoskingdoms.story.hold.title"));
 	}
@@ -121,8 +140,23 @@ final class StoryHoldScreen extends Screen {
 	}
 
 	static void register() {
+		ClientPlayNetworking.registerGlobalReceiver(StoryBegin.Wait.TYPE, (payload, context) -> {
+			skippable = payload.skippable();
+			stuck = payload.stuck();
+			if (skippable && waitFrom < 0L) {
+				waitFrom = System.currentTimeMillis();
+			}
+			if (!skippable) {
+				waitFrom = -1L;
+			}
+		});
 		ClientPlayNetworking.registerGlobalReceiver(StoryGround.Hold.TYPE, (payload, context) -> {
 			holding = payload.key();
+			if (holding.isEmpty() || StoryBegin.READY.equals(holding)) {
+				skippable = false;
+				stuck = "";
+				waitFrom = -1L;
+			}
 			Minecraft minecraft = context.client();
 			if (!holding.isEmpty()) {
 				StoryCurtain.raise();
@@ -169,6 +203,9 @@ final class StoryHoldScreen extends Screen {
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, minecraft) -> {
 			holding = "";
 			landing = false;
+			skippable = false;
+			stuck = "";
+			waitFrom = -1L;
 			hush(minecraft);
 		});
 	}
@@ -256,6 +293,61 @@ final class StoryHoldScreen extends Screen {
 	@Override
 	protected void init() {
 		addRenderableWidget(NarratorSetting.button(this.width - 4 - NarratorSetting.SIZE, 4));
+		int cx = this.width / 2;
+		// (Andy 2026-12-03: "a button that says 'Begin Journey' ... that way players who step away for it to load dont come back dead")
+		this.begin = addRenderableWidget(FlatButton.builder(Component.translatable("gui.jaymoskingdoms.story.begin"), b -> {
+			ClientPlayNetworking.send(new StoryBegin.Begin(true));
+			b.active = false;
+		}).bounds(cx - BUTTON_W / 2, this.height / 2 + 40, BUTTON_W, BUTTON_H).build());
+		// (Andy: "after 2m of wait, a 'skip load' button should appear asking if they want to skip the wait and wild spawn instead")
+		int by = this.height - 8 - BUTTON_H;
+		this.skip = addRenderableWidget(FlatButton.builder(Component.translatable("gui.jaymoskingdoms.story.skip_load"), b -> this.asking = true)
+			.bounds(cx - BUTTON_W / 2, by, BUTTON_W, BUTTON_H).build());
+		this.skipYes = addRenderableWidget(FlatButton.builder(Component.translatable("gui.jaymoskingdoms.story.skip_load.yes"), b -> {
+			ClientPlayNetworking.send(new StoryBegin.Skip(true));
+			skippable = false;
+			stuck = "";
+			this.asking = false;
+		}).bounds(cx - BUTTON_W - 4, by, BUTTON_W, BUTTON_H).build());
+		this.skipNo = addRenderableWidget(FlatButton.builder(Component.translatable("gui.jaymoskingdoms.story.skip_load.no"), b -> this.asking = false)
+			.bounds(cx + 4, by, BUTTON_W, BUTTON_H).build());
+		buttons(System.currentTimeMillis());
+	}
+
+	/** Which of the screen's buttons show now. */
+	private void buttons(long now) {
+		boolean ready = StoryBegin.READY.equals(holding) && landed(Minecraft.getInstance());
+		boolean canSkip = skippable && !StoryBegin.READY.equals(holding) && (!stuck.isEmpty() || waitFrom >= 0L && now - waitFrom >= StoryBegin.SKIP_AFTER_MS);
+		if (!canSkip) {
+			this.asking = false;
+		}
+		if (this.begin != null) {
+			this.begin.visible = ready;
+		}
+		if (this.skip != null) {
+			this.skip.visible = canSkip && !this.asking;
+		}
+		if (this.skipYes != null) {
+			this.skipYes.visible = canSkip && this.asking;
+		}
+		if (this.skipNo != null) {
+			this.skipNo.visible = canSkip && this.asking;
+		}
+	}
+
+	/** (Andy 2026-12-03: "back and forth with the scroll or a, and d") A and D (or the arrows) step the tips too. */
+	@Override
+	public boolean keyPressed(KeyEvent event) {
+		int key = event.key();
+		if (key == InputConstants.KEY_LEFT || key == InputConstants.KEY_A) {
+			back(System.currentTimeMillis());
+			return true;
+		}
+		if (key == InputConstants.KEY_RIGHT || key == InputConstants.KEY_D) {
+			this.next(System.currentTimeMillis());
+			return true;
+		}
+		return super.keyPressed(event);
 	}
 
 	@Override
@@ -284,7 +376,9 @@ final class StoryHoldScreen extends Screen {
 		int cx = this.width / 2, cy = this.height / 2;
 		long now = System.currentTimeMillis();
 		String dots = ".".repeat((int)(now / DOT_MS % 4));
-		graphics.centeredText(this.font, this.title.copy().append(dots), cx, cy - 24, Ui.GOLD);
+		boolean ready = StoryBegin.READY.equals(holding);
+		graphics.centeredText(this.font, ready ? Component.translatable("gui.jaymoskingdoms.story.hold.ready")
+			: this.title.copy().append(dots), cx, cy - 24, Ui.GOLD);
 		// (0.7.360) a hint at how something works, a new one when its time is up (what the hold is for is only heard);
 		// (0.7.499) dealt at random off the shared deck; the wheel steps back and on through those shown
 		if (this.at < 0) {
@@ -323,16 +417,41 @@ final class StoryHoldScreen extends Screen {
 		if (edge >= 0) {
 			graphics.fill(edge, top - 1, edge + 1, bottom, Ui.GOLD);
 		}
-		// that the wheel goes back and on, and where in those shown this one is
-		graphics.centeredText(this.font, Component.translatable("gui.jaymoskingdoms.story.hint.scroll", this.at + 1, this.shown.size()), cx, ty + 4, Ui.HINT);
+		// that the tips go back and on (2026-12-03, Andy: not how many, "just back and forth with the scroll or a, and d")
+		graphics.centeredText(this.font, Component.translatable("gui.jaymoskingdoms.story.hint.keys"), cx, ty + 4, Ui.HINT);
 		ty += Ui.LINE + 2;
-		// a bar that sweeps back and forth: something's happening, not how much is left
-		int x0 = cx - BAR_W / 2, y0 = ty + 8;
-		graphics.fill(x0, y0, x0 + BAR_W, y0 + BAR_H, BAR_BACK);
-		double t = now % SWEEP_MS / (double)SWEEP_MS;
-		double phase = t < 0.5 ? t * 2.0 : 2.0 - t * 2.0;
-		int seg = BAR_W / 4, sx = x0 + (int)((BAR_W - seg) * phase);
-		graphics.fill(sx, y0, sx + seg, y0 + BAR_H, Ui.GOLD);
+		int y0 = ty + 8;
+		buttons(now);
+		if (this.begin != null && this.begin.visible) {
+			// the land is in: the Begin Journey button where the bar was
+			this.begin.setY(y0);
+		} else {
+			// a bar that sweeps back and forth: something's happening, not how much is left
+			int x0 = cx - BAR_W / 2;
+			graphics.fill(x0, y0, x0 + BAR_W, y0 + BAR_H, BAR_BACK);
+			double t = now % SWEEP_MS / (double)SWEEP_MS;
+			double phase = t < 0.5 ? t * 2.0 : 2.0 - t * 2.0;
+			int seg = BAR_W / 4, sx = x0 + (int)((BAR_W - seg) * phase);
+			graphics.fill(sx, y0, sx + seg, y0 + BAR_H, Ui.GOLD);
+		}
+		// along the bottom: why it's taking a while, or that nowhere was found, or the skip being asked
+		int lineY = this.height - 8 - BUTTON_H - 6 - Ui.LINE;
+		Component note = null;
+		if (this.asking) {
+			note = Component.translatable("gui.jaymoskingdoms.story.skip_load.ask");
+		} else if (!ready && !stuck.isEmpty()) {
+			note = Component.translatable("gui.jaymoskingdoms.story.hold.stuck", Component.translatable("story.jaymoskingdoms.road." + stuck));
+		} else if (!ready && skippable && waitFrom >= 0L && now - waitFrom >= SLOW_MS) {
+			note = Component.translatable("gui.jaymoskingdoms.story.hold.slow");
+		}
+		if (note != null) {
+			java.util.List<FormattedCharSequence> noteLines = this.font.split(note, Math.min(HINT_W + 80, this.width - 32));
+			int ny = lineY - (noteLines.size() - 1) * Ui.LINE;
+			for (FormattedCharSequence line : noteLines) {
+				graphics.text(this.font, line, cx - this.font.width(line) / 2, ny, Ui.HINT);
+				ny += Ui.LINE;
+			}
+		}
 		super.extractRenderState(graphics, mouseX, mouseY, a);
 	}
 
@@ -340,13 +459,20 @@ final class StoryHoldScreen extends Screen {
 	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
 		long now = System.currentTimeMillis();
-		if (scrollY > 0.0 && this.at > 0) {
-			this.at--;
-			this.shownAt = now;
+		if (scrollY > 0.0) {
+			back(now);
 		} else if (scrollY < 0.0) {
 			this.next(now);
 		}
 		return true;
+	}
+
+	/** Back to the tip before (if there was one). */
+	private void back(long now) {
+		if (this.at > 0) {
+			this.at--;
+			this.shownAt = now;
+		}
 	}
 
 	/** On to the next hint: the one after this among those shown, or a new one off the deck. */
