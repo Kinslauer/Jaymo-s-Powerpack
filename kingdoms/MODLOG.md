@@ -20745,3 +20745,20 @@ The three Z Fighter sagas are tales now (`zf_ashes`, `zf_sky`, `zf_crown`), with
 - **Hail wheel feedback**: every click on the hail wheel beside the dot now clicks aloud (only you hear it). Taking a line to say, or an answer to someone's question, presses that spoke in (solid, a pixel lower) for a fifth of a second while the others dim, then what you chose stands in a lit plate where the wheel was until the words your character said take its place. An answer to a question (private words, approaches, rulers, quest asks: every question that comes as a hail) stands there 2.2 s. A left click while the plate shows is taken and does nothing but blink the plate's rim, so spam clicks can't double up. Opening a topic or going Back gives a lighter click and flashes the wheel's rim. No chat text (`HailsClient`, `TopicWheel`).
 - **Hail wheel buttons swapped: left click picks, right click goes back**: left click takes the lit spoke (a topic, Back, a line to say, an answer, or the plain right click that talks, bows or introduces you, handed on as that right click). Right click steps back: out of an open topic to the topics, the wheel back in place of what you just said, and on the topics themselves it closes the wheel (a soft low click) until a scroll, another lock or a new question opens it again. Holding either button repeats nothing, and a held left click after a pick neither swings nor digs. Sneaking, both clicks are as they always were (`HailPickMixin` on `Minecraft#startAttack`/`continueAttack`, `HailUseMixin`, `MinecraftUseInvoker`).
 - Built (kingdoms `build`); not played.
+
+## 0.16.3 (2026-12-03): the village waking runs in singleplayer again; fewer far land reads on the server thread (#2644)
+
+- **Fix**: since the join fix, the village waking (`TownWakes`) held off whenever anyone was on, so in singleplayer no
+  village ever woke into a kingdom. It now waits only while someone is joining, and for a minute after.
+- `Loaded.biome` now blends between biome cells the way `level.getBiome` does when the land isn't loaded, so a seat near
+  a biome border reads the same loaded or not (wood, focus, building style).
+- A sweep found more server-thread code reading land far from players, which can freeze the server the same way. These
+  now skip land that isn't made and loaded and try again later: house beds (`Homes`), stolen-crown vaults
+  (`StolenCrowns`), troll quarries (`TrollHolds`, the same structure read that crashed `Provenance`), keep colours,
+  creeper-ward rewinds, carriage outskirts, visitors' roams, sextons' lanterns, ogre hoards (`TribePacts`), festival
+  bursts, glow-wood giants, haven banners, landing yards, town trades' water check, captors' stash, tale candles and
+  graves (`TaleWays`, `TaleAfter`) and builders' spawn spot.
+- Left as they were: milestone roads, the Passage perk, the last-resort start and Forest Ranger deliveries, which load
+  a far place on purpose for the player to go to; the vampire's far crypt, the Speakeasy cell and the whalers' harbour
+  pick, which need a design choice.
+- Built; not played.
