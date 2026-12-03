@@ -12,13 +12,14 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The Octo Core's hold ({@link RigOctoWork}): a tool slot and a weapon slot down the left, the twelve block slots in a
- * block of four by three, and the four fuel slots on the right, with your inventory under them. Its slots are kept on the
+ * block of four by three, the four fuel slots on the right and the pressure tank's slot under them, with your inventory
+ * under it all. Its slots are kept on the
  * worn Core item: every change is written straight back to it. Drawn by the client's RigOctoHoldScreen.
  */
 public class RigOctoHoldMenu extends AbstractContainerMenu {
-	/** Where the slots sit: the tool and weapon column, the blocks, the fuel; the player's inventory under them. */
-	public static final int TOOL_X = 8, TOOL_Y = 20, WEAPON_Y = 56, BLOCKS_X = 38, BLOCKS_Y = 20, FUEL_X = 134, FUEL_Y = 20, INVENTORY_Y = 94;
-	public static final int WIDTH = 176, HEIGHT = 176;
+	/** Where the slots sit: the tool and weapon column, the blocks, the fuel, the tank; the player's inventory under them. */
+	public static final int TOOL_X = 8, TOOL_Y = 20, WEAPON_Y = 56, BLOCKS_X = 38, BLOCKS_Y = 20, FUEL_X = 134, FUEL_Y = 20, TANK_X = 134, TANK_Y = 78, INVENTORY_Y = 104;
+	public static final int WIDTH = 176, HEIGHT = 186;
 
 	private final SimpleContainer hold;
 	private final @Nullable Player owner;
@@ -51,6 +52,7 @@ public class RigOctoHoldMenu extends AbstractContainerMenu {
 		for (int i = 0; i < RigOctoWork.FUEL_SLOTS; i++) {
 			this.addSlot(new Kind(hold, RigOctoWork.FUEL + i, FUEL_X + i % 2 * 18, FUEL_Y + i / 2 * 18, 3, null));
 		}
+		this.addSlot(new Kind(hold, RigOctoWork.TANK, TANK_X, TANK_Y, 4, null));
 		this.addStandardInventorySlots(inventory, 8, INVENTORY_Y);
 	}
 
@@ -78,7 +80,7 @@ public class RigOctoHoldMenu extends AbstractContainerMenu {
 		return container;
 	}
 
-	/** A hold slot that takes only its own kind: 0 tool, 1 weapon, 2 blocks, 3 fuel. */
+	/** A hold slot that takes only its own kind: 0 tool, 1 weapon, 2 blocks, 3 fuel, 4 the tank. */
 	private static final class Kind extends Slot {
 		private final int kind;
 		private final @Nullable Identifier icon;
@@ -96,7 +98,7 @@ public class RigOctoHoldMenu extends AbstractContainerMenu {
 
 		@Override
 		public int getMaxStackSize() {
-			return this.kind < 2 ? 1 : super.getMaxStackSize();
+			return this.kind < 2 || this.kind == 4 ? 1 : super.getMaxStackSize();
 		}
 
 		@Override
@@ -110,6 +112,7 @@ public class RigOctoHoldMenu extends AbstractContainerMenu {
 			case 0 -> RigOctoWork.isTool(stack);
 			case 1 -> RigOctoWork.isWeapon(stack);
 			case 2 -> RigOctoWork.isBlock(stack);
+			case 4 -> RigOctoWork.isTank(stack);
 			default -> RigOctoWork.isFuel(stack);
 		};
 	}
@@ -134,8 +137,9 @@ public class RigOctoHoldMenu extends AbstractContainerMenu {
 				return ItemStack.EMPTY;
 			}
 		} else {
-			// into the first part of the hold that takes it: the tool, the weapon, the fuel, then the blocks
-			boolean placed = RigOctoWork.isTool(stack) && this.moveItemStackTo(stack, RigOctoWork.TOOL, RigOctoWork.TOOL + 1, false)
+			// into the first part of the hold that takes it: the tank, the tool, the weapon, the fuel, then the blocks
+			boolean placed = RigOctoWork.isTank(stack) && this.moveItemStackTo(stack, RigOctoWork.TANK, RigOctoWork.TANK + 1, false)
+				|| RigOctoWork.isTool(stack) && this.moveItemStackTo(stack, RigOctoWork.TOOL, RigOctoWork.TOOL + 1, false)
 				|| RigOctoWork.isWeapon(stack) && this.moveItemStackTo(stack, RigOctoWork.WEAPON, RigOctoWork.WEAPON + 1, false)
 				|| RigOctoWork.isFuel(stack) && this.moveItemStackTo(stack, RigOctoWork.FUEL, RigOctoWork.FUEL + RigOctoWork.FUEL_SLOTS, false)
 				|| RigOctoWork.isBlock(stack) && this.moveItemStackTo(stack, RigOctoWork.BLOCKS, RigOctoWork.BLOCKS + RigOctoWork.BLOCK_SLOTS, false);

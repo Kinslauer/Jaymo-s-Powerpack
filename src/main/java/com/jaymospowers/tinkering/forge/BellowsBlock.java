@@ -1,5 +1,6 @@
 package com.jaymospowers.tinkering.forge;
 
+import com.jaymospowers.rig.RigOctoTank;
 import com.jaymospowers.tinkering.smeltery.DrainEntity;
 import com.jaymospowers.tinkering.smeltery.SmelteryEntity;
 import net.minecraft.core.BlockPos;
@@ -28,7 +29,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * Bellows (after Better With Mods' bellows, Copyright (c) 2016-2018 BeetoGuy, primetoxinz, BordListian, MIT; our own
  * code). Pump it (right-click, at a little hunger) or blow wind into it (Wind Whistle) and for {@link #BELLOWS_TICKS}
  * the block it faces burns hotter: a fire counts {@link #HEAT_BONUS} more heat (a kiln over it, or a kiln it blows
- * into, fires hotter and faster), and a smeltery it blows into melts {@link #MELT_SPEED} times as fast.
+ * into, fires hotter and faster), and a smeltery it blows into melts {@link #MELT_SPEED} times as fast. Each pump also
+ * packs air into the Octo Core's pressure tank of anyone standing in its blast ({@link RigOctoTank#pumped}).
  */
 public class BellowsBlock extends HorizontalDirectionalBlock {
 	/** How long one pump lasts (ticks). */
@@ -93,6 +95,8 @@ public class BellowsBlock extends HorizontalDirectionalBlock {
 		if (smeltery != null) {
 			smeltery.blow(level.getGameTime() + BELLOWS_TICKS);
 		}
+		// anyone standing in the blast gets air packed into their Octo Core's pressure tank
+		RigOctoTank.pumped(level, pos, facing);
 	}
 
 	/** The pump runs out: it opens again. */

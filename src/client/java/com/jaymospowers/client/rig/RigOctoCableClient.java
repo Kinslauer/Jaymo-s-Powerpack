@@ -321,7 +321,7 @@ public final class RigOctoCableClient {
 	private static void fire(LocalPlayer player, float draw) {
 		ClientPlayNetworking.send(new RigOctoCable.Sling(draw));
 		letGoAll();
-		double cap = Rig.charge(player) <= 0 && !player.isCreative() ? 0.5 : 1.0;
+		double cap = Rig.power(player) <= 0 && !player.isCreative() ? 0.5 : 1.0;
 		double speed = Mth.lerp(draw, WebSwing.SLING_MIN_SPEED, WebSwing.SLING_MAX_SPEED) * cap;
 		Vec3 look = player.getViewVector(1.0F);
 		player.setDeltaMovement(look.scale(speed).add(0.0, SLING_LIFT * draw, 0.0));

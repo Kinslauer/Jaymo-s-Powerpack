@@ -416,7 +416,18 @@ public final class Rig {
 		return charge(player) / (float)MAX_CHARGE;
 	}
 
-	/** Spends {@code amount} of the worn Core's charge (server); false, spending nothing, if there isn't that much. */
+	/**
+	 * The worn Core's charge and, on an Octo Core, its pressure tank's air ({@link RigOctoTank}) together: all the power
+	 * there is to spend (0 with no Core).
+	 */
+	public static int power(Player player) {
+		return charge(player) + RigOctoTank.pressure(player);
+	}
+
+	/**
+	 * Spends {@code amount} of the worn Core's power (server): an Octo Core's pressure tank first ({@link RigOctoTank}),
+	 * then the charge. False, spending nothing, if there isn't that much between them.
+	 */
 	static boolean spend(Player player, int amount) {
 		ItemStack core = core(player);
 		if (core.isEmpty()) {
@@ -426,10 +437,17 @@ public final class Rig {
 			return true;
 		}
 		int have = core.getOrDefault(CHARGE, 0);
-		if (have < amount) {
+		if (have + RigOctoTank.pressure(player) < amount) {
 			return false;
 		}
-		core.set(CHARGE, have - amount);
+		int rest = amount - RigOctoTank.draw(player, amount);
+		if (rest > have) {
+			// the tank couldn't be drawn on (the hold is open): only the charge, and there isn't enough of it
+			return false;
+		}
+		if (rest > 0) {
+			core.set(CHARGE, have - rest);
+		}
 		return true;
 	}
 

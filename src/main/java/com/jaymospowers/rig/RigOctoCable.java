@@ -184,7 +184,7 @@ public final class RigOctoCable {
 		float k = Mth.clamp(draw, 0.0F, 1.0F);
 		if (!player.isCreative()) {
 			// the fling's charge goes whether or not there's enough left: the cables are already let go
-			Rig.spend(player, Math.min(Rig.charge(player), Math.max(1, Math.round(SLING_COST * k))));
+			Rig.spend(player, Math.min(Rig.power(player), Math.max(1, Math.round(SLING_COST * k))));
 		}
 		player.resetFallDistance();
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PISTON_EXTEND, SoundSource.PLAYERS, 1.0F, 0.6F + 0.4F * k);

@@ -339,7 +339,7 @@ public final class RigSuitUp {
 	/** Wearing only the Core, falling far enough, with the rest parked and charge to spare: the suit calls itself. */
 	private static void autoFall(ServerPlayer player) {
 		if (player.fallDistance < AUTO_FALL || player.onGround() || player.isInWater() || player.isPassenger() || player.isFallFlying()
-			|| player.getAbilities().flying || Rig.core(player).isEmpty() || Rig.charge(player) < AUTO_CHARGE
+			|| player.getAbilities().flying || Rig.core(player).isEmpty() || Rig.power(player) < AUTO_CHARGE
 			|| RigCall.calling(player) || RigCall.parking(player) || !RigCall.hasParked(player, Rig.Piece.THRUSTERS)
 			|| RigMoves.thrust(player) != RigMoves.THRUST_NONE) {
 			return;

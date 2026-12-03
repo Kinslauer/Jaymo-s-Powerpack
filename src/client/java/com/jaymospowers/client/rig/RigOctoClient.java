@@ -11,6 +11,7 @@ import com.jaymospowers.client.power.web.FirstPersonCompat;
 import com.jaymospowers.rig.Rig;
 import com.jaymospowers.rig.RigMoves;
 import com.jaymospowers.rig.RigOcto;
+import com.jaymospowers.rig.RigOctoTank;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import java.util.HashMap;
@@ -39,6 +40,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.LightCoordsUtil;
@@ -139,6 +141,17 @@ public final class RigOctoClient {
 	static final float EXT_WALK = 3.5F, EXT_FAR = 16.0F;
 	/** How far the rods may run out on a cable (times the struts' own length): as far as a cable reaches ({@code RigOctoCable.CABLE_RANGE}). */
 	static final float EXT_CABLE = 28.0F;
+	/**
+	 * The charge shown on the Core (Andy's pick B3, instead of a gauge): below {@code DIM_BELOW} of a full Core's power the
+	 * reactor's and the arms' lights dim, down to {@code DIM_MIN} at empty, and the arms ease to their poses slower, down to
+	 * {@code SLOW_MIN} of their speed. Below {@code SPUTTER_BELOW} the lights sputter, and the arms hiss steam and smoke now
+	 * and then (one in {@code HISS_ONE_IN} ticks a hiss, one in {@code SMOKE_ONE_IN} a puff). Power is the Core's charge
+	 * and its pressure tank's air together.
+	 */
+	static final float DIM_BELOW = 0.5F, DIM_MIN = 0.3F, SLOW_MIN = 0.45F, SPUTTER_BELOW = 0.1F;
+	static final int HISS_ONE_IN = 40, SMOKE_ONE_IN = 8;
+	/** With a pressure tank fitted, how far each arm's mount moves out from the spine to make room for it (pixels). */
+	static final float TANK_SPREAD = 0.6F;
 	/** Your own first person, at rest: where the upper claws hover (body model pixels: out to the side, up, ahead). */
 	static final float[] FP_HOVER = {8.0F, -8.0F, -15.0F};
 	/** The jab and cross: how far down the look they punch with nothing in reach (blocks). */
@@ -149,7 +162,11 @@ public final class RigOctoClient {
 	/** The arms' paintable sheets ({@code tools/gen_rig_paint.py}): their plates in light greys, and their lights in white. */
 	static final Identifier PAINT = JaymosPowers.id("textures/entity/rig/octo_paint.png");
 	static final Identifier LIGHTS = JaymosPowers.id("textures/entity/rig/octo_lights.png");
-	/** On the render state: per arm {pitch, yaw, roll, elbow, upper reach, fore reach, claw open}; null when the arms aren't worn. */
+	/**
+	 * On the render state: per arm {pitch, yaw, roll, elbow, upper reach, fore reach, claw open}, then whether they're on
+	 * the reactor, how bright their lights are (B3) and whether a pressure tank is slung between them; null when the arms
+	 * aren't worn.
+	 */
 	static final RenderStateDataKey<float[]> ARMS = RenderStateDataKey.create(() -> "jaymospowers:rig_octo");
 
 	/** Arm order: upper right, upper left, lower right, lower left. Where each meets the back (body bone pixels). */
@@ -158,6 +175,10 @@ public final class RigOctoClient {
 	private static final float[][] MOUNT_FRONT = {{-1.3F, 2.0F, -3.9F}, {1.3F, 2.0F, -3.9F}, {-1.3F, 4.0F, -3.9F}, {1.3F, 4.0F, -3.9F}};
 	/** Whether the pose being worked out (or drawn) is on the reactor ({@link #MOUNT_FRONT}): set by {@link #pose} for its own run. */
 	private static boolean front;
+	/** Whether the pose being worked out has a pressure tank between the arms ({@link #TANK_SPREAD}): set by {@link #pose} for its own run. */
+	private static boolean tanked;
+	/** The extra values after the arms' in the pose: on the reactor, the lights' brightness, the tank. */
+	private static final int EXTRA_REACTOR = 0, EXTRA_LIGHT = 1, EXTRA_TANK = 2, EXTRAS = 3;
 	/** The arm's lengths (pixels): the shoulder strut (to the elbow, at rest), the forearm (to the claw), the claw to its prongs' tips. */
 	private static final float UPPER = 10.0F, FORE = 9.0F, CLAW_TIP = 4.2F;
 	/** How much each strut grows (pixels) for every unit of reach past 1: the rods sliding out. */
@@ -178,7 +199,7 @@ public final class RigOctoClient {
 	private record Anchor(long start, Vec3 at) {
 	}
 
-	private static ModelPart root;
+	private static ModelPart root, tank;
 	private static final ModelPart[] ARM = new ModelPart[4], UPPER_RODS = new ModelPart[4], FORE_PART = new ModelPart[4], FORE_RODS = new ModelPart[4],
 		CLAW = new ModelPart[4], PRONG_A = new ModelPart[4], PRONG_B = new ModelPart[4], PRONG_C = new ModelPart[4];
 
@@ -189,6 +210,7 @@ public final class RigOctoClient {
 		RigOctoWorkClient.init();
 		RigOctoCableClient.init();
 		ClientTickEvents.END_CLIENT_TICK.register(RigOctoClient::move);
+		ClientTickEvents.END_CLIENT_TICK.register(RigOctoClient::sputter);
 		ClientTickEvents.START_CLIENT_TICK.register(RigOctoClient::throwKey);
 		LevelRenderEvents.COLLECT_SUBMITS.register(RigOctoClient::firstPerson);
 	}
@@ -222,6 +244,10 @@ public final class RigOctoClient {
 			claw.addOrReplaceChild("prong_c", CubeListBuilder.create().texOffs(22, 28).addBox(-0.4F, -0.4F, 0.0F, 0.8F, 0.8F, 3.0F, none),
 				PartPose.offset(0.6F, 0.5F, 1.2F));
 		}
+		// the pressure tank slung between the arms, upright on the spine, and its valve on top
+		PartDefinition slung = back.addOrReplaceChild("tank", CubeListBuilder.create().texOffs(44, 0).addBox(-1.5F, 0.0F, 0.0F, 3.0F, 6.0F, 3.0F, none),
+			PartPose.offset(0.0F, 2.5F, 2.5F));
+		slung.addOrReplaceChild("valve", CubeListBuilder.create().texOffs(44, 10).addBox(-0.5F, -1.0F, 1.0F, 1.0F, 1.0F, 1.0F, none), PartPose.ZERO);
 		return LayerDefinition.create(mesh, 64, 32);
 	}
 
@@ -230,6 +256,7 @@ public final class RigOctoClient {
 			return;
 		}
 		root = mesh().bakeRoot();
+		tank = root.getChild("tank");
 		for (int i = 0; i < 4; i++) {
 			ARM[i] = root.getChild("arm_" + i);
 			UPPER_RODS[i] = ARM[i].getChild("rod");
@@ -352,7 +379,13 @@ public final class RigOctoClient {
 
 	/** Where arm {@code i} meets the body in the pose being worked out: the spine, or the reactor with the suit hidden. */
 	private static float[] mount(int i) {
-		return (front ? MOUNT_FRONT : MOUNT)[i];
+		float[] m = (front ? MOUNT_FRONT : MOUNT)[i];
+		return tanked && !front ? spread(m) : m;
+	}
+
+	/** A mount on the spine moved out to the side to make room for the pressure tank. */
+	private static float[] spread(float[] m) {
+		return new float[] {m[0] + Math.signum(m[0]) * TANK_SPREAD, m[1], m[2]};
 	}
 
 	/**
@@ -697,14 +730,18 @@ public final class RigOctoClient {
 		boolean reactor = onReactor(player);
 		Boolean wasReactor = FRONT.put(id, reactor);
 		front = reactor;
+		tanked = RigOctoTank.fitted(player);
 		try {
 			float[] pose = pose(player, partialTicks, id, wasReactor != null && wasReactor != reactor);
-			// the last value says which mount it's drawn from
-			float[] out = java.util.Arrays.copyOf(pose, pose.length + 1);
-			out[pose.length] = reactor ? 1.0F : 0.0F;
+			// after the arms: which mount they're drawn from, how bright their lights are, and whether the tank's there
+			float[] out = java.util.Arrays.copyOf(pose, pose.length + EXTRAS);
+			out[pose.length + EXTRA_REACTOR] = reactor ? 1.0F : 0.0F;
+			out[pose.length + EXTRA_LIGHT] = lightLevel(player, player.level().getGameTime() + partialTicks);
+			out[pose.length + EXTRA_TANK] = tanked ? 1.0F : 0.0F;
 			return out;
 		} finally {
 			front = false;
+			tanked = false;
 		}
 	}
 
@@ -738,12 +775,77 @@ public final class RigOctoClient {
 			pose = want.clone();
 			POSE.put(id, pose);
 		} else {
-			float ease = (flags & PLACED) != 0 ? EASE_PLACED : EASE;
+			// low on power, the arms are slow to follow (B3)
+			float ease = ((flags & PLACED) != 0 ? EASE_PLACED : EASE) * Mth.lerp(powerLevel(player), SLOW_MIN, 1.0F);
 			for (int i = 0; i < pose.length; i++) {
 				pose[i] += (i % VALUES < 3 ? turn(pose[i], want[i]) : want[i] - pose[i]) * ease;
 			}
 		}
 		return pose.clone();
+	}
+
+	// ---- the charge shown on the Core (B3) ------------------------------------------------------------------------------
+
+	/** {@code player}'s Core's power (its charge and its tank's air) as a share of a full Core's charge, at most 1. */
+	static float powerShare(Player player) {
+		return Math.min(1.0F, Rig.power(player) / (float)Rig.MAX_CHARGE);
+	}
+
+	/** How far up the arms and the reactor run (0..1): full down to {@link #DIM_BELOW} of their power, then falling to none. */
+	static float powerLevel(Player player) {
+		if (!RigOcto.wears(player) || player.isCreative()) {
+			return 1.0F;
+		}
+		return Mth.clamp(powerShare(player) / DIM_BELOW, 0.0F, 1.0F);
+	}
+
+	/** How bright the lights burn at time {@code time} (0..1): dimmed with the power, and sputtering when it's nearly gone. */
+	static float lightLevel(Player player, float time) {
+		float level = powerLevel(player);
+		if (level >= 1.0F) {
+			return 1.0F;
+		}
+		float v = Mth.lerp(level, DIM_MIN, 1.0F);
+		if (powerShare(player) < SPUTTER_BELOW && Mth.sin(time * 1.7F + player.getId()) * Mth.sin(time * 0.53F) > 0.3F) {
+			// a sputter: the light catches and drops
+			v *= 0.35F;
+		}
+		return v;
+	}
+
+	/** (From {@link RigSuit#extract}) the Core's own glow ({@code glow}, a grey) dimmed as the Octo Core's power falls. */
+	static int powerLight(Player player, float time, int glow) {
+		if (!RigOcto.wears(player)) {
+			return glow;
+		}
+		float v = lightLevel(player, time);
+		return v >= 1.0F ? glow : RigSuit.lit(glow, RigSuit.grey(v));
+	}
+
+	/** Every tick: an Octo Core's arms out with their power nearly gone hiss and puff smoke from their mounts. */
+	private static void sputter(Minecraft minecraft) {
+		if (minecraft.level == null || minecraft.isPaused()) {
+			return;
+		}
+		net.minecraft.util.RandomSource random = minecraft.level.getRandom();
+		for (Player player : minecraft.level.players()) {
+			if (!RigOcto.out(player) || player.isCreative() || player.isSpectator() || player.isInvisible() || powerShare(player) >= SPUTTER_BELOW) {
+				continue;
+			}
+			// between the shoulders, a little behind the back
+			float yaw = player.yBodyRot * Mth.DEG_TO_RAD;
+			double x = player.getX() + Mth.sin(yaw) * 0.3, y = player.getY() + player.getBbHeight() * 0.72, z = player.getZ() - Mth.cos(yaw) * 0.3;
+			if (random.nextInt(SMOKE_ONE_IN) == 0) {
+				minecraft.level.addParticle(ParticleTypes.SMOKE, x + (random.nextDouble() - 0.5) * 0.4, y, z + (random.nextDouble() - 0.5) * 0.4,
+					0.0, 0.02, 0.0);
+			}
+			if (random.nextInt(HISS_ONE_IN) == 0) {
+				minecraft.level.playLocalSound(x, y, z, SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.15F, 1.6F + random.nextFloat() * 0.3F, false);
+				for (int i = 0; i < 4; i++) {
+					minecraft.level.addParticle(ParticleTypes.CLOUD, x, y, z, (random.nextDouble() - 0.5) * 0.08, 0.03, (random.nextDouble() - 0.5) * 0.08);
+				}
+			}
+		}
 	}
 
 	/** The short way round from angle {@code from} to {@code to} (radians). */
@@ -771,13 +873,20 @@ public final class RigOctoClient {
 	/** The arms in pose {@code p}, from the body's model space, in {@code paint} with lights in {@code lights} (-1 for their own). */
 	private static void draw(PoseStack poseStack, SubmitNodeCollector collector, int light, float[] p, int paint, int lights) {
 		bake();
-		float[][] mounts = p.length > 4 * VALUES && p[4 * VALUES] > 0.5F ? MOUNT_FRONT : MOUNT;
+		int extras = 4 * VALUES;
+		boolean reactor = p.length > extras + EXTRA_REACTOR && p[extras + EXTRA_REACTOR] > 0.5F;
+		float bright = p.length > extras + EXTRA_LIGHT ? p[extras + EXTRA_LIGHT] : 1.0F;
+		boolean slung = !reactor && p.length > extras + EXTRA_TANK && p[extras + EXTRA_TANK] > 0.5F;
+		float[][] mounts = reactor ? MOUNT_FRONT : MOUNT;
+		// the tank rides on the spine (not with the suit hidden: the arms are on the reactor then)
+		tank.visible = slung;
 		for (int i = 0; i < 4; i++) {
 			int o = i * VALUES;
 			ModelPart arm = ARM[i];
-			arm.x = mounts[i][0];
-			arm.y = mounts[i][1];
-			arm.z = mounts[i][2];
+			float[] m = slung ? spread(mounts[i]) : mounts[i];
+			arm.x = m[0];
+			arm.y = m[1];
+			arm.z = m[2];
 			// a part points back out of the spine (+z), turned in its socket
 			arm.xRot = p[o];
 			arm.yRot = p[o + 1];
@@ -804,8 +913,9 @@ public final class RigOctoClient {
 		}
 		collector.submitModelPart(root, poseStack, RenderTypes.entityCutout(paint < 0 ? TEXTURE : PAINT), light, OverlayTexture.NO_OVERLAY, null,
 			RigSuit.tint(paint));
+		// the lights, dimmed with the power left (B3)
 		collector.submitModelPart(root, poseStack, RenderTypes.eyes(lights < 0 ? GLOW : LIGHTS), light, OverlayTexture.NO_OVERLAY, null,
-			lights < 0 ? 0xFFFFFFFF : RigSuit.tint(lights));
+			RigSuit.lit(lights < 0 ? 0xFFFFFFFF : RigSuit.tint(lights), RigSuit.grey(bright)));
 	}
 
 	/**

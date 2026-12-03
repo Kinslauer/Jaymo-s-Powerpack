@@ -68,7 +68,7 @@ public final class RigOverride {
         if (cooldown > 0) {
             return;
         }
-        if (Rig.charge(player) < COST && !player.isCreative()) {
+        if (Rig.power(player) < COST && !player.isCreative()) {
             RigMind.empty(player);
             return;
         }

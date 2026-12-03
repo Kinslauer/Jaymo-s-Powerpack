@@ -3,6 +3,7 @@ package com.jaymospowers.client.rig;
 import com.jaymospowers.client.UiStyle;
 import com.jaymospowers.rig.Rig;
 import com.jaymospowers.rig.RigOctoHoldMenu;
+import com.jaymospowers.rig.RigOctoTank;
 import com.jaymospowers.rig.RigOctoWork;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -14,8 +15,8 @@ import net.minecraft.world.item.Items;
 
 /**
  * The Octo Core's hold ({@link RigOctoHoldMenu}), drawn like the other Rig screens (a dark panel, the Rig's cyan stripe,
- * sunken slots): the tool and the weapon down the left, the blocks, and the fuel with the Core's charge under it. An
- * empty slot shows faintly what goes in it.
+ * sunken slots): the tool and the weapon down the left, the blocks, the fuel with the Core's charge under it, and the
+ * pressure tank's slot with its air beside it. An empty slot shows faintly what goes in it.
  */
 public class RigOctoHoldScreen extends AbstractContainerScreen<RigOctoHoldMenu> {
 	static final int ACCENT = 0xFF5FE6FF, TEXT = UiStyle.TEXT, DIM = UiStyle.DIM, CHARGE = 0xFF5FE6FF, CHARGE_TOP = 0xFFC8F6FF;
@@ -23,6 +24,8 @@ public class RigOctoHoldScreen extends AbstractContainerScreen<RigOctoHoldMenu> 
 	static final int GHOST_FADE = 0xA80C0C12;
 	/** The charge bar: under the fuel, this wide and tall. */
 	static final int BAR_X = RigOctoHoldMenu.FUEL_X, BAR_Y = RigOctoHoldMenu.FUEL_Y + 38, BAR_W = 34, BAR_H = 4;
+	/** The tank's air: beside its slot, this wide, in gauge brass. */
+	static final int AIR_X = RigOctoHoldMenu.TANK_X + 20, AIR_Y = RigOctoHoldMenu.TANK_Y + 6, AIR_W = 14, AIR = 0xFFD8A050, AIR_TOP = 0xFFF4D8A0;
 
 	public RigOctoHoldScreen(RigOctoHoldMenu menu, Inventory inventory, Component title) {
 		super(menu, inventory, title, RigOctoHoldMenu.WIDTH, RigOctoHoldMenu.HEIGHT);
@@ -38,6 +41,7 @@ public class RigOctoHoldScreen extends AbstractContainerScreen<RigOctoHoldMenu> 
 		// what goes where (the tool and the weapon slots draw their own outlines)
 		this.ghost(graphics, RigOctoWork.BLOCKS, new ItemStack(Items.COBBLESTONE));
 		this.ghost(graphics, RigOctoWork.FUEL, new ItemStack(Items.COAL));
+		this.ghost(graphics, RigOctoWork.TANK, new ItemStack(RigOctoTank.TANK));
 		// the Core's charge
 		int bx = x + BAR_X, by = y + BAR_Y;
 		UiStyle.well(graphics, bx - 1, by - 1, BAR_W + 2, BAR_H + 2);
@@ -46,6 +50,14 @@ public class RigOctoHoldScreen extends AbstractContainerScreen<RigOctoHoldMenu> 
 		if (w > 0) {
 			graphics.fill(bx, by, bx + w, by + BAR_H, CHARGE);
 			graphics.fill(bx, by, bx + w, by + 1, CHARGE_TOP);
+		}
+		// the tank's air
+		int ax = x + AIR_X, ay = y + AIR_Y;
+		UiStyle.well(graphics, ax - 1, ay - 1, AIR_W + 2, BAR_H + 2);
+		int air = Math.round(AIR_W * RigOctoTank.pressure(this.menu.getSlot(RigOctoWork.TANK).getItem()) / (float)RigOctoTank.TANK_MAX);
+		if (air > 0) {
+			graphics.fill(ax, ay, ax + air, ay + BAR_H, AIR);
+			graphics.fill(ax, ay, ax + air, ay + 1, AIR_TOP);
 		}
 	}
 

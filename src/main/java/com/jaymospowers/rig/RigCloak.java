@@ -90,7 +90,7 @@ public final class RigCloak {
             player.sendOverlayMessage(Component.translatable("message.jaymospowers.rig.woven.needs_frame"));
             return;
         }
-        if (Rig.charge(player) < COST && !player.isCreative()) {
+        if (Rig.power(player) < COST && !player.isCreative()) {
             RigMind.empty(player);
             return;
         }
