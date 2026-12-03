@@ -60,6 +60,15 @@ import org.jspecify.annotations.Nullable;
  * </ul>
  * Every meeting moves the regard (and an MCA villager's mood) its way, so friendships grow and feuds deepen. Their talk
  * floats over their heads ({@link Speech}). A meeting takes its two out of their {@link Routines} while it lasts.
+ * <p>
+ * Andy (2026-12-03): "NPC interactions should also be more readable, they should stop and talk to each other, instead of
+ * the quick lines in passing while on their way to an objective. chats to each other should have the overhead box colored
+ * in the same matching random color ... they should emote". So the two stand face to face for the whole of it, a remark
+ * every {@link #BEAT} (long enough to read), and linger a moment at the end ({@link #LINGER}) before going on their way;
+ * a greeting between two who don't mind each other mostly goes on into a chat ({@link #GREET_TO_CHAT}); each meeting draws
+ * its own colour ({@link Chats#colour}) and both of their words stand in boxes of it; and they act out what they say
+ * ({@link #emote}): hands going as they talk, a laugh at a joke, a clap for a gift, a finger jabbed in a quarrel, the
+ * head shaken, the back of the head rubbed. Hurt by one (a fight lost, a snub), one brought low weeps ({@link Chats#sorrow}).
  */
 final class Neighbours {
 	/** How often pairs are thought about (ticks); how often a meeting under way is (ticks). */
@@ -76,7 +85,13 @@ final class Neighbours {
 	static final double CLOSE = 2.2, HUG_CLOSE = 1.3;
 	/** Walking pace over; the time between one remark and the answer (ticks), and between blows in a fight. */
 	static final float WALK = 0.55F;
-	static final int BEAT = 36, BLOW = 12;
+	static final int BEAT = 60, BLOW = 12;
+	/** After the last word they stay a moment, still face to face, before going (ticks). */
+	static final int LINGER = 30;
+	/** The chance a greeting between two who don't mind each other goes on into a chat. */
+	static final float GREET_TO_CHAT = 0.7F;
+	/** What losing a fight, and being snubbed, takes off an MCA mood (over the meeting's own). */
+	static final int LOST_GLOOM = 2, SNUBBED_GLOOM = 1;
 	/** Speech is heard this far; a fight is watched from this far; a guard breaks one up from this far. */
 	static final double SPEECH_RANGE = 12.0, WATCH_RANGE = 12.0, GUARD_RANGE = 16.0;
 	/** A shove's knock; a blow's. */
@@ -141,6 +156,10 @@ final class Neighbours {
 		boolean ambush;
 		/** (0.7.102) A hug that burned one of them ({@link EmberHugs}): it ends there and comes to nothing (no regard, no mood). */
 		boolean burned;
+		/** The talk's colour: both their words stand in boxes of it ({@link Chats}). */
+		final int colour;
+		/** Done talking: they go once the game time reaches it (-1 while it goes on). */
+		long parting = -1L;
 
 		Meeting(Villager a, Villager b, int faction, Kind kind, long now) {
 			this.a = a;
@@ -148,6 +167,7 @@ final class Neighbours {
 			this.faction = faction;
 			this.kind = kind;
 			this.started = now;
+			this.colour = Chats.colour(a.getRandom());
 		}
 	}
 
@@ -391,11 +411,21 @@ final class Neighbours {
 		if (m.kind != Kind.SNUB || m.beat < 2) {
 			hold(b, a);
 		}
+		if (m.parting >= 0L) {
+			return now < m.parting;
+		}
 		if (now < m.next) {
 			return true;
 		}
 		if (m.beat >= m.kind.beats) {
-			return finish(level, m, now);
+			if (finish(level, m, now)) {
+				return true;
+			}
+			if (m.kind == Kind.FIGHT || m.kind == Kind.SNUB || m.kind == Kind.SHOVE || m.burned) {
+				return false;
+			}
+			m.parting = now + LINGER;
+			return true;
 		}
 		beat(level, m, now);
 		if (m.burned) {
@@ -429,7 +459,7 @@ final class Neighbours {
 		switch (m.kind) {
 			case FIGHT -> {
 				if (m.beat == 0) {
-					say(level, m.a, m.b, Kind.FIGHT, "open");
+					say(level, m.a, m.b, m, "open");
 					onlookers(level, m);
 				}
 				// (blows trade back and forth, the angrier one, the opener, swinging more)
@@ -442,7 +472,7 @@ final class Neighbours {
 					m.bHits++;
 				}
 				if (m.beat > 0 && random.nextFloat() < 0.3F) {
-					say(level, hit, hitter, Kind.FIGHT, "answer");
+					say(level, hit, hitter, m, "answer");
 				}
 				if (guard(level, m) != null) {
 					m.beat = m.kind.beats;
@@ -518,7 +548,34 @@ final class Neighbours {
 				}
 			}
 		}
-		say(level, speaker, other, m.kind, opener ? "open" : "answer");
+		emote(level, m, speaker, other, opener);
+		say(level, speaker, other, m, opener ? "open" : "answer");
+	}
+
+	/** What {@code speaker}'s body does with its words in a meeting of {@code m.kind} ({@link Chats.Emote}). */
+	private static void emote(ServerLevel level, Meeting m, Villager speaker, Villager other, boolean opener) {
+		RandomSource random = level.getRandom();
+		Chats.Emote e = switch (m.kind) {
+			case GREET -> opener ? Chats.Emote.GESTURE : Chats.Emote.NOD;
+			case CHAT -> {
+				float r = random.nextFloat();
+				yield r < 0.55F ? Chats.Emote.GESTURE : r < 0.7F ? Chats.Emote.POINT : r < 0.85F ? Chats.Emote.RUB_HEAD : Chats.Emote.NOD;
+			}
+			case JOKE -> opener ? Chats.Emote.GESTURE : Chats.Emote.LAUGH;
+			case GIFT, PROPOSE -> opener ? Chats.Emote.PLEAD : Chats.Emote.CLAP;
+			case COURT -> opener ? Chats.Emote.RUB_HEAD : Chats.Emote.LAUGH;
+			case MAKEUP -> opener ? Chats.Emote.RUB_HEAD : Chats.Emote.NOD;
+			case SPAT, ARGUE -> opener ? Chats.Emote.POINT : Chats.Emote.SHAKE;
+			case SNUB -> opener ? Chats.Emote.GESTURE : Chats.Emote.SHAKE;
+			default -> null;
+		};
+		if (e != null) {
+			Chats.emote(level, speaker, e);
+		}
+		if (m.kind == Kind.JOKE && !opener) {
+			// (the one who told it laughs along)
+			Chats.emote(level, other, Chats.Emote.LAUGH);
+		}
 	}
 
 	/** {@code hitter} strikes (or shoves) {@code hit}: a swing, a knock back, the sound of it; no one is hurt. */
@@ -583,9 +640,21 @@ final class Neighbours {
 		McaCompat.cheer(m.b, moodBy);
 		switch (m.kind) {
 			case FIGHT -> {
-				// (whoever took the more blows has the last, sore word)
+				// (whoever took the more blows has the last, sore word; brought low by it, tears)
 				Villager loser = m.aHits >= m.bHits ? m.b : m.a;
-				say(level, loser, "fight.lost", Speech.RED, loser == m.a ? m.b : m.a);
+				if (!Chats.sorrow(level, loser, LOST_GLOOM)) {
+					Speech.chat(level, loser, Component.translatable(Rulers.herHere("neighbours.jaymoskingdoms.fight.lost." + deal("fight.lost", random), loser),
+						(loser == m.a ? m.b : m.a).getDisplayName()), Speech.RED, m.colour, SPEECH_RANGE);
+				}
+			}
+			case SNUB -> Chats.sorrow(level, m.a, SNUBBED_GLOOM);
+			case GREET -> {
+				if (random.nextFloat() < GREET_TO_CHAT) {
+					m.kind = Kind.CHAT;
+					m.beat = 0;
+					m.next = now + BEAT;
+					return true;
+				}
 			}
 			case PROPOSE -> {
 				if (McaCompat.marry(m.a, m.b)) {
@@ -620,8 +689,10 @@ final class Neighbours {
 
 	// ---- talk --------------------------------------------------------------------------------------------------------
 
-	private static void say(ServerLevel level, Villager speaker, Villager to, Kind kind, String part) {
-		say(level, speaker, kind.key() + "." + part, kind.color, to);
+	private static void say(ServerLevel level, Villager speaker, Villager to, Meeting m, String part) {
+		String family = m.kind.key() + "." + part;
+		Speech.chat(level, speaker, Component.translatable(Rulers.herHere("neighbours.jaymoskingdoms." + family + "." + deal(family, level.getRandom()), speaker),
+			to.getDisplayName()), m.kind.sour() ? m.kind.color : Speech.WHITE, m.colour, SPEECH_RANGE);
 	}
 
 	/** {@code speaker} says one of family {@code family}'s lines (to {@code to}, whose name a line may use). */

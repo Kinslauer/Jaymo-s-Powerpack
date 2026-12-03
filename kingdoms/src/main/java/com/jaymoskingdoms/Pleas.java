@@ -46,6 +46,8 @@ final class Pleas {
 	/** Refused: asked again this much later (ticks); a want is dropped after this many refusals. */
 	static final long AGAIN = 24000L;
 	static final int MOST_REFUSALS = 3;
+	/** What a refusal takes off its MCA mood. */
+	static final int REFUSED_GLOOM = 2;
 	/** The chance he gives, by temper (TYRANT, NOBLE, WARLORD, PARANOID, REVELER, PURIST); with no temper known. */
 	static final float[] GIVES = {0.1F, 0.85F, 0.4F, 0.25F, 0.7F, 0.5F};
 	static final float GIVES_UNKNOWN = 0.5F;
@@ -267,9 +269,11 @@ final class Pleas {
 		p.given = given;
 		p.phase = Phase.ANSWERED;
 		p.due = now + AFTER + 10L;
+		// (turned away, it's hurt by it: brought low enough, it weeps there and then)
+		boolean wept = !given && Chats.sorrow(level, v, REFUSED_GLOOM);
 		// (its own word back a moment later, in the same colour)
 		Chats.later(level, v, Component.translatable("pleas.jaymoskingdoms." + (given ? "thanks." : "sulk.") + v.getRandom().nextInt(LINES)),
-			p.colour, (int) (AFTER - 10L), given ? Chats.Emote.CLAP : Chats.Emote.RUB_HEAD);
+			p.colour, (int) (AFTER - 10L), given ? Chats.Emote.CLAP : wept ? null : Chats.Emote.RUB_HEAD);
 	}
 
 	/** Both stand where they are, turned to each other. */

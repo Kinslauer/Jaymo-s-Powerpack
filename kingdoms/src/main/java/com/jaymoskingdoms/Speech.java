@@ -161,6 +161,11 @@ public final class Speech {
 		say(level, speaker, words, WHITE, range, tint);
 	}
 
+	/** As {@link #chat}, the words themselves in {@code color} (a spat's yellow, a quarrel's red). */
+	public static void chat(ServerLevel level, Entity speaker, Component words, int color, int tint, double range) {
+		say(level, speaker, words, color, range, tint);
+	}
+
 	private static void say(ServerLevel level, Entity speaker, Component words, int color, double range, int tint) {
 		if (speaker instanceof IronGolem) {
 			// (0.5.42) golems never speak
