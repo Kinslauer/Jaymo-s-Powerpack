@@ -60,6 +60,25 @@ public final class KitchenBlood {
 		send(level, x, y, z, count, dx, dy, dz, speed);
 	}
 
+	/**
+	 * A fleck of {@code color} blood (RGB) {@code size} big (Powers' {@code BloodParticles.fleck}), for a client to add itself;
+	 * null for no blood ({@link #NONE}) or without Powers.
+	 */
+	public static @Nullable ParticleOptions fleck(int color, float size) {
+		if (color == NO_BLOOD) {
+			return null;
+		}
+		lookForBody();
+		if (fleckOf != null) {
+			try {
+				return (ParticleOptions) fleckOf.invoke(color, size);
+			} catch (Throwable e) {
+				fleckOf = null;
+			}
+		}
+		return null;
+	}
+
 	/** Finds Powers' blood by name, once. */
 	private static void lookForBody() {
 		if (!lookedForBody) {

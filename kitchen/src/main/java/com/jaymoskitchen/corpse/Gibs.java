@@ -542,6 +542,7 @@ public final class Gibs {
 				double out = GIB_SPEED * FLAT_SPEED * (0.4 + random.nextDouble() * 0.6);
 				gib.setDeltaMovement(Math.cos(angle) * out, GIB_HOP * 0.3, Math.sin(angle) * out);
 				gib.setUp(corpse.look(), size, life(random));
+				gib.setPiece(Gib.CHUNK, insides.blood() == KitchenBlood.NONE ? KitchenBlood.NONE : KitchenBlood.of(corpse));
 				level.addFreshEntity(gib);
 			}
 			gib.setFlat();
@@ -676,6 +677,8 @@ public final class Gibs {
 		EntityType<?> bodyType = body instanceof CorpseEntity corpse ? corpse.sourceType() : body.getType();
 		// a piñata (a rule, or the Candy Cavity): sweets, no chunks, no gore, no blood
 		boolean sweets = !Corpses.isMachine(bodyType) && GoreRules.pinata(level, body.blockPosition());
+		// each chunk carries its body's own blood, to drip as it flies (none off a machine)
+		int blood = Corpses.isMachine(bodyType) ? KitchenBlood.NONE : KitchenBlood.of(body);
 		for (int i = 0; i < (sweets ? 0 : count); i++) {
 			double angle = random.nextDouble() * Math.PI * 2.0;
 			double cos = Math.cos(angle), sin = Math.sin(angle);
@@ -686,6 +689,7 @@ public final class Gibs {
 			double x = away.x * 0.7 + cos * 0.6, z = away.z * 0.7 + sin * 0.6;
 			gib.setDeltaMovement(x * speed, GIB_HOP * (0.6 + random.nextDouble() * 0.6), z * speed);
 			gib.setUp(look, size, LIFE_MIN + random.nextInt(LIFE_MAX - LIFE_MIN + 1));
+			gib.setPiece(Gib.CHUNK, blood);
 			level.addFreshEntity(gib);
 		}
 		if (sweets) {
