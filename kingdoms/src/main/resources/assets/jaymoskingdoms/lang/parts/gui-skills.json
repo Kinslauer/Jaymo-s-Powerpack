@@ -73,6 +73,7 @@
   "gui.jaymoskingdoms.skills.branch.shadows": "Shadows",
   "gui.jaymoskingdoms.skills.panel.expand": "Expand panel",
   "gui.jaymoskingdoms.skills.panel.collapse": "Collapse panel",
+  "gui.jaymoskingdoms.skills.web.keys.title": "Mouse and keys",
   "gui.jaymoskingdoms.skills.web.keys": "Scroll: zoom   Drag: move   Click: pick   Click again or Enter: learn",
   "gui.jaymoskingdoms.skills.web.pick": "Pick a skill",
   "gui.jaymoskingdoms.skills.web.learn": "Learn",

@@ -101,6 +101,10 @@ public class NoticesScreen extends Screen {
 		UiStyle.button(graphics, this.font, tipsX(), tipsY(), TIPS_W, TIPS_H,
 			Component.translatable(TipCard.enabled() ? "menu.jaymospowers.notices.tips_on" : "menu.jaymospowers.notices.tips_off"), UiStyle.ACCENT,
 			UiStyle.over(mouseX, mouseY, tipsX(), tipsY(), TIPS_W, TIPS_H), true);
+		if (UiStyle.over(mouseX, mouseY, tipsX(), tipsY(), TIPS_W, TIPS_H)) {
+			UiStyle.hover(graphics, this.font, Component.translatable(TipCard.enabled() ? "menu.jaymospowers.notices.tips_on" : "menu.jaymospowers.notices.tips_off"),
+				Component.translatable("menu.jaymospowers.notices.tips.tip"), mouseX, mouseY);
+		}
 		UiStyle.rule(graphics, x + 6, x + W - 6, y + 20);
 		UiStyle.recess(graphics, x + 6, listTop() - 2, W - 12, listHeight() + 4);
 		List<NoticeLog.Notice> notices = NoticeLog.all();

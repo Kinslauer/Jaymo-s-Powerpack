@@ -40,6 +40,9 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Powers:</b> (creative only) every power, to look through and choose.</li>
  * </ul>
  * The inventory has a tab that opens it too ({@link PowerInventoryTab}).
+ *
+ * <p>Andy's menu picks (2026-12-03): names, keys, bars and buttons stay on the page; what a power, a key, an order or a
+ * slot does is in the hover box over it ({@link UiStyle#hover}), and a locked one says why and how to open it there.
  */
 public class PowerScreen extends Screen {
 	/** The window's least and most size: it grows with the screen so a long description has room and needs no scrolling. */
@@ -362,7 +365,7 @@ public class PowerScreen extends Screen {
 				case OVERVIEW -> overview(graphics, power, mouseX, mouseY);
 				case ABILITIES -> abilities(graphics, power, mouseX, mouseY);
 				case CHRONO -> chrono(graphics, mouseX, mouseY);
-				case MASTERY -> mastery(graphics, power);
+				case MASTERY -> mastery(graphics, power, mouseX, mouseY);
 				case POWERS -> list(graphics, mouseX, mouseY);
 			}
 		}
@@ -476,6 +479,12 @@ public class PowerScreen extends Screen {
 			badgeColor = COLOR_DIM;
 		}
 		line(graphics, badge, x + 22, y + 10, w - 22, badgeColor);
+		Component hover = null, hoverTitle = null;
+		boolean hoverLocked = false;
+		if (over(mouseX, mouseY, x, y, w, SLOT + 2)) {
+			hoverTitle = name;
+			hover = power.description();
+		}
 		y += 24;
 		float progress = player != null && !player.isCreative() ? Mastery.progress(player) : -2.0F;
 		if (progress > -2.0F) {
@@ -483,14 +492,19 @@ public class PowerScreen extends Screen {
 				: Component.translatable("screen.jaymospowers.mastery_bar", Math.round(progress * 100.0F));
 			line(graphics, label, x, y, w, progress < 0.0F ? accent(power) : COLOR_TEXT);
 			bar(graphics, x, y + 10, w, progress < 0.0F ? rankBar(player) : progress, accent(power));
+			if (over(mouseX, mouseY, x, y - 1, w, 15)) {
+				hoverTitle = Component.translatable("screen.jaymospowers.tab.mastery");
+				hover = Component.translatable("screen.jaymospowers.mastery.tip");
+			}
 			y += 18;
 		}
-		wrapped(graphics, power.description(), x, y, w, (toggleY() - 6 - y) / 9, COLOR_DIM);
 		// the slots that press keys for you
 		if (player == null) {
+			if (hover != null) {
+				UiStyle.hover(graphics, this.font, hoverTitle, hover, mouseX, mouseY);
+			}
 			return;
 		}
-		Component hover = null;
 		for (int i = 0; i < toggleCount(); i++) {
 			int tx = toggleX(i), ty = toggleY();
 			well(graphics, tx, ty);
@@ -509,12 +523,16 @@ public class PowerScreen extends Screen {
 			int room = (canvasW() - 3 * SLOT) / 4 + SLOT - 2;
 			lineCentred(graphics, label, tx + SLOT / 2, ty + SLOT + 2, room, open ? COLOR_TEXT : COLOR_DIM);
 			if (over(mouseX, mouseY, tx, ty, SLOT, SLOT)) {
+				hoverTitle = label;
+				hoverLocked = !open;
 				hover = i == 3 && extra != null ? extra.extraToggleDesc(this.minecraft.player) : i == 0 ? modeHover(open)
 					: Component.translatable("screen.jaymospowers.toggle." + id + (open ? ".desc" : ".locked"));
 			}
 		}
-		if (hover != null) {
-			UiStyle.tip(graphics, this.font, hover, mouseX, mouseY);
+		if (hover != null && hoverLocked) {
+			UiStyle.hoverLocked(graphics, this.font, hoverTitle, null, hover, mouseX, mouseY);
+		} else if (hover != null) {
+			UiStyle.hover(graphics, this.font, hoverTitle, hover, mouseX, mouseY);
 		}
 	}
 
@@ -650,7 +668,7 @@ public class PowerScreen extends Screen {
 		this.picked = Mth.clamp(this.picked, 0, lines.size() - 1);
 		Player player = owner(power);
 		PowerClient client = player instanceof net.minecraft.client.player.LocalPlayer local ? JaymosPowersClient.active(local) : null;
-		int shown = this.picked;
+		int hovered = -1;
 		int bottom = 0;
 		for (int i = 0; i < lines.size(); i++) {
 			KeyGuide.Line line = lines.get(i);
@@ -678,20 +696,31 @@ public class PowerScreen extends Screen {
 				graphics.fill(x + 1, y + 1, x + SLOT - 1, y + SLOT - 1, 0x40FFFFFF);
 			}
 			if (over(mouseX, mouseY, x, y, SLOT, SLOT)) {
-				shown = i;
+				hovered = i;
 			}
 		}
-		// the picked (or hovered) key in full
-		KeyGuide.Line line = lines.get(shown);
+		// the picked key's name under the slots (what it does is in the hover box)
+		KeyGuide.Line line = lines.get(this.picked);
 		int x = cx() + 4, y = bottom + 2, w = canvasW() - 8;
 		graphics.fill(x, y - 3, x + w, y - 2, COLOR_WELL_LIGHT);
-		Component name = line.name() != null ? line.name() : line.key();
-		line(graphics, Component.literal("[").append(line.key()).append("] ").append(name), x, y, w, line.color());
-		int room = (cy() + canvasH() - 24 - (y + 11)) / 9;
-		wrapped(graphics, line.text(), x, y + 11, w, room, COLOR_TEXT);
+		line(graphics, keyTitle(line), x, y, w, line.color());
+		if (hovered >= 0) {
+			KeyGuide.Line over = lines.get(hovered);
+			if (over.locked()) {
+				UiStyle.hoverLocked(graphics, this.font, keyTitle(over), null, over.text(), mouseX, mouseY);
+			} else {
+				UiStyle.hover(graphics, this.font, keyTitle(over), over.text(), mouseX, mouseY);
+			}
+		}
 		if (this.useButton != null) {
 			this.useButton.active = tapKey(this.picked) >= 0;
 		}
+	}
+
+	/** A key's line as a title: {@code [key] name}. */
+	private static Component keyTitle(KeyGuide.Line line) {
+		Component name = line.name() != null ? line.name() : line.key();
+		return Component.literal("[").append(line.key()).append("] ").append(name);
 	}
 
 	private static @Nullable PowerKey abilityKey(KeyGuide.Line line) {
@@ -763,7 +792,7 @@ public class PowerScreen extends Screen {
 		int filled = (value >> ChronoDirectives.FILLED_SHIFT) & 0x7;
 		graphics.text(this.font, Component.translatable("screen.jaymospowers.chrono.orders"), x, cy() + 4, COLOR_DIM, false);
 		graphics.text(this.font, Component.translatable("screen.jaymospowers.chrono.loops"), x, cy() + 44, COLOR_DIM, false);
-		Component hover = null;
+		Component hover = null, hoverTitle = null, hoverWhy = null;
 		for (int b = 0; b <= ChronoDirectives.CLEAR_LOOP; b++) {
 			int bx = orderX(b), by = orderY(b);
 			well(graphics, bx, by);
@@ -802,9 +831,10 @@ public class PowerScreen extends Screen {
 				graphics.item(new ItemStack(Items.BARRIER), bx + 1, by + 1);
 				desc = Component.translatable("screen.jaymospowers.order.clear.desc");
 			}
+			Component why = null;
 			if (!earned) {
 				graphics.fill(bx + 1, by + 1, bx + SLOT - 1, by + SLOT - 1, 0xA0141418);
-				desc = Component.translatable("screen.jaymospowers.order.locked", orderTier(b));
+				why = Component.translatable("screen.jaymospowers.order.locked", orderTier(b));
 			} else if (over(mouseX, mouseY, bx, by, SLOT, SLOT) && orderOpen(b)) {
 				graphics.fill(bx + 1, by + 1, bx + SLOT - 1, by + SLOT - 1, 0x40FFFFFF);
 			}
@@ -813,16 +843,25 @@ public class PowerScreen extends Screen {
 					earned ? COLOR_TEXT : COLOR_DIM);
 			}
 			if (over(mouseX, mouseY, bx, by, SLOT, SLOT)) {
+				hoverTitle = "slot".equals(name) ? Component.translatable("screen.jaymospowers.order.slot.title", b - ChronoDirectives.SLOT_0 + 1)
+					: Component.translatable("screen.jaymospowers.order." + name);
 				hover = desc;
+				hoverWhy = why;
 			}
 		}
-		// what's going on now, or the hovered order in full
+		// what's going on now (each order says what it does in its hover box)
 		int y = cy() + 84;
 		graphics.fill(x, y - 3, x + w, y - 2, COLOR_WELL_LIGHT);
 		Component now = recording ? Component.translatable("screen.jaymospowers.chrono.recording", slot + 1)
 			: Component.translatable("screen.jaymospowers.chrono.now",
 				Component.translatable("screen.jaymospowers.order." + ChronoDirectives.Directive.values()[Math.min(directive, 3)].name().toLowerCase(Locale.ROOT)));
-		wrapped(graphics, hover != null ? hover : now, x, y, w, (cy() + canvasH() - 4 - y) / 9, hover != null ? COLOR_TEXT : COLOR_DIM);
+		wrapped(graphics, now, x, y, w, (cy() + canvasH() - 4 - y) / 9, COLOR_DIM);
+		if (hover != null && hoverWhy != null) {
+			// what it would do, then why it's shut
+			UiStyle.hoverLocked(graphics, this.font, hoverTitle, hover, hoverWhy, mouseX, mouseY);
+		} else if (hover != null) {
+			UiStyle.hover(graphics, this.font, hoverTitle, hover, mouseX, mouseY);
+		}
 	}
 
 	// ---------------------------------------------------------------- mastery
@@ -843,7 +882,7 @@ public class PowerScreen extends Screen {
 		return next < 0.0F ? 1.0F : next;
 	}
 
-	private void mastery(GuiGraphicsExtractor graphics, Power power) {
+	private void mastery(GuiGraphicsExtractor graphics, Power power, int mouseX, int mouseY) {
 		int x = cx() + 4, y = cy() + 4, w = canvasW() - 8;
 		Player player = owner(power);
 		if (player == null || player.isCreative()) {
@@ -852,6 +891,15 @@ public class PowerScreen extends Screen {
 		}
 		int unlocked = Mastery.unlocked(player);
 		line(graphics, Component.translatable("screen.jaymospowers.mastery.count", unlocked, Mastery.ALL), x, y, w, COLOR_TEXT);
+		Component hoverTitle = null;
+		List<Component> hover = new ArrayList<>();
+		if (over(mouseX, mouseY, x, y - 1, w, 31)) {
+			hoverTitle = Component.translatable("screen.jaymospowers.tab.mastery");
+			hover.add(Component.translatable("screen.jaymospowers.mastery.tip"));
+			if (FabricLoader.getInstance().isModLoaded("jaymoskingdoms")) {
+				hover.add(Component.translatable("screen.jaymospowers.mastery.skill_tree"));
+			}
+		}
 		float progress = Mastery.progress(player);
 		y += 11;
 		if (progress >= 0.0F) {
@@ -870,10 +918,18 @@ public class PowerScreen extends Screen {
 			boolean done = Mastery.isUnlocked(player, key);
 			well(graphics, x, y);
 			graphics.centeredText(this.font, JaymosPowersClient.keyMapping(key).getTranslatedKeyMessage(), x + SLOT / 2, y + 5, done ? COLOR_GOLD : COLOR_DIM);
-			Component name = null;
+			Component name = null, what = null;
 			for (KeyGuide.Line line : lines) {
 				if (line.slot().equals(key.id())) {
 					name = line.name() != null ? line.name() : line.text();
+					what = line.name() != null ? line.text() : null;
+				}
+			}
+			if (name != null && over(mouseX, mouseY, x, y, w, SLOT)) {
+				hoverTitle = name;
+				hover.clear();
+				if (what != null) {
+					hover.add(what);
 				}
 			}
 			line(graphics, name == null ? Component.literal("?") : name, x + 22, y + 1, w - 22, done ? COLOR_TEXT : COLOR_DIM);
@@ -882,8 +938,8 @@ public class PowerScreen extends Screen {
 			line(graphics, state, x + 22, y + 10, w - 22, done ? COLOR_GOLD : COLOR_DIM);
 			y += SLOT + 4;
 		}
-		if (FabricLoader.getInstance().isModLoaded("jaymoskingdoms")) {
-			wrapped(graphics, Component.translatable("screen.jaymospowers.mastery.skill_tree"), x, y + 2, w, 2, COLOR_DIM);
+		if (hoverTitle != null) {
+			UiStyle.hover(graphics, this.font, hoverTitle, hover, mouseX, mouseY);
 		}
 	}
 
@@ -909,6 +965,9 @@ public class PowerScreen extends Screen {
 			}
 			graphics.item(power.icon(), x + 3, y + 1);
 			line(graphics, power.name(), x + 22, y + 5, canvasW() - 30, power == current ? accent(power) : shown ? COLOR_TEXT : COLOR_DIM);
+			if (over(mouseX, mouseY, x, y, canvasW() - 4, ROW)) {
+				UiStyle.hover(graphics, this.font, power.name(), power.description(), mouseX, mouseY);
+			}
 		}
 		if (this.chooseButton != null) {
 			boolean active = this.selected == current;

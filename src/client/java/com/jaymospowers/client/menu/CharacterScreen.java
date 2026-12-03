@@ -24,6 +24,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The character menu's first page ({@link MenuTabs}), in the Codex's shape: a status header (level, who you are, the
@@ -31,6 +32,9 @@ import net.minecraft.world.item.ItemStack;
  * feet, your name and heritage under, and beside it panels of power, vitals, attributes, resistances and a record of what
  * is already tracked. Jaymo's Kingdoms adds to the header, the attributes and the record when it is loaded. The body
  * scrolls with the wheel when the window is too small for all of it.
+ *
+ * <p>Andy's menu picks (2026-12-03): the page shows names and the one number you need; what each thing is, what it
+ * does and how to change it sit in hover boxes ({@link UiStyle#hover}): over a row, a bar, the power, a worn item.
  */
 public class CharacterScreen extends Screen {
 	/** The most the page is wide, the figure box's width and least height, the header's height, a gap, a list row's height. */
@@ -41,14 +45,21 @@ public class CharacterScreen extends Screen {
 	static final int HEALTH = 0xFFC84040, HUNGER = 0xFFB8863C, STAMINA = 0xFFE08A30, ARMOUR = 0xFF8FA3B8, XP = 0xFF80D060, MASTERY = 0xFF6AA8FF,
 		BLOWS = 0xFF6AA8FF;
 
-	/** A line of a list: a label and a value, a heading (label only), or one with a bar (the value its words, share 0-1). */
-	private record Row(Component label, Component value, float share, int color) {
+	/**
+	 * A line of a list: a label and a value, a heading (label only), or one with a bar (the value its words, share 0-1);
+	 * {@code tip} is its hover box's text, if it has one.
+	 */
+	private record Row(Component label, Component value, float share, int color, @Nullable Component tip) {
 		static Row of(Component label, Component value) {
-			return new Row(label, value, -1.0F, PowerScreen.COLOR_TEXT);
+			return new Row(label, value, -1.0F, PowerScreen.COLOR_TEXT, null);
+		}
+
+		static Row of(Component label, Component value, @Nullable Component tip) {
+			return new Row(label, value, -1.0F, PowerScreen.COLOR_TEXT, tip);
 		}
 
 		static Row heading(Component label) {
-			return new Row(label, null, -1.0F, PowerScreen.COLOR_GOLD);
+			return new Row(label, null, -1.0F, PowerScreen.COLOR_GOLD, null);
 		}
 	}
 
@@ -56,6 +67,10 @@ public class CharacterScreen extends Screen {
 	/** The links of the Record panel as last drawn: where each is, and what it opens. */
 	private final List<int[]> linkAt = new ArrayList<>();
 	private final List<Runnable> linkOpens = new ArrayList<>();
+	/** What the mouse points at this frame: its hover box's title and text (null: nothing), or a worn item. */
+	private @Nullable Component hoverTitle;
+	private final List<Component> hoverText = new ArrayList<>();
+	private ItemStack hoverStack = ItemStack.EMPTY;
 
 	/** The H menu's raised window (the Map page's too). */
 	static void frame(GuiGraphicsExtractor graphics, int x, int y, int w, int h) {
@@ -109,7 +124,8 @@ public class CharacterScreen extends Screen {
 		List<Object[]> out = new ArrayList<>();
 		if (Powers.has(player, ZFighterPower.INSTANCE)) {
 			ZFighterState ki = ZFighterPower.state(player);
-			out.add(new Object[] {t("ki"), of(ki.ki(), ki.maxKi()), share(ki.ki(), Math.max(1, ki.maxKi())), 0xFF000000 | ZFighterPower.INSTANCE.color()});
+			out.add(new Object[] {t("ki"), of(ki.ki(), ki.maxKi()), share(ki.ki(), Math.max(1, ki.maxKi())), 0xFF000000 | ZFighterPower.INSTANCE.color(),
+				tip("ki")});
 		}
 		out.addAll(MenuTabs.bars());
 		return out;
@@ -117,6 +133,24 @@ public class CharacterScreen extends Screen {
 
 	private static Component t(String key, Object... args) {
 		return Component.translatable("menu.jaymospowers.character." + key, args);
+	}
+
+	/** The hover text of {@code key} ({@code menu.jaymospowers.character.<key>.tip}). */
+	private static Component tip(String key, Object... args) {
+		return t(key + ".tip", args);
+	}
+
+	/** Points the hover box at {@code title} with {@code text}, if the mouse is in {@code x, y, w, h} (and in the body's view). */
+	private void point(int mouseX, int mouseY, int x, int y, int w, int h, Component title, Component... text) {
+		if (UiStyle.over(mouseX, mouseY, x, y, w, h) && mouseY >= this.viewTop && mouseY < this.viewBottom) {
+			this.hoverTitle = title;
+			this.hoverText.clear();
+			for (Component part : text) {
+				if (part != null) {
+					this.hoverText.add(part);
+				}
+			}
+		}
 	}
 
 	private static Component num(int value) {
@@ -142,13 +176,14 @@ public class CharacterScreen extends Screen {
 		return out;
 	}
 
+	/** The rows another mod gives {@code panel}: each {label}, {label, value} or {label, value, hover text}. */
 	private static List<Row> rows(String panel) {
 		List<Row> rows = new ArrayList<>();
 		for (Component[] r : MenuTabs.characterRows(panel)) {
 			if (r.length == 1) {
 				rows.add(Row.heading(r[0]));
 			} else if (r.length >= 2) {
-				rows.add(Row.of(r[0], r[1]));
+				rows.add(Row.of(r[0], r[1], r.length >= 3 ? r[2] : null));
 			}
 		}
 		return rows;
@@ -156,10 +191,11 @@ public class CharacterScreen extends Screen {
 
 	private List<Row> attributes(LocalPlayer player) {
 		List<Row> rows = new ArrayList<>();
-		rows.add(Row.of(t("max_health"), num(Mth.ceil(player.getMaxHealth()))));
-		rows.add(Row.of(t("damage"), Component.literal(String.format("%.1f", player.getAttributeValue(Attributes.ATTACK_DAMAGE)))));
-		rows.add(Row.of(t("speed"), Component.literal(String.format("%.0f%%", player.getAttributeValue(Attributes.MOVEMENT_SPEED) / 0.1 * 100.0))));
-		rows.add(Row.of(t("luck"), Component.literal(String.format("%.0f", player.getAttributeValue(Attributes.LUCK)))));
+		rows.add(Row.of(t("max_health"), num(Mth.ceil(player.getMaxHealth())), tip("max_health")));
+		rows.add(Row.of(t("damage"), Component.literal(String.format("%.1f", player.getAttributeValue(Attributes.ATTACK_DAMAGE))), tip("damage")));
+		rows.add(Row.of(t("speed"), Component.literal(String.format("%.0f%%", player.getAttributeValue(Attributes.MOVEMENT_SPEED) / 0.1 * 100.0)),
+			tip("speed")));
+		rows.add(Row.of(t("luck"), Component.literal(String.format("%.0f", player.getAttributeValue(Attributes.LUCK))), tip("luck")));
 		rows.addAll(rows("attributes"));
 		return rows;
 	}
@@ -169,9 +205,10 @@ public class CharacterScreen extends Screen {
 		// vanilla's armour rule: what the armour and its toughness take off a blow
 		double armour = player.getArmorValue(), toughness = player.getAttributeValue(Attributes.ARMOR_TOUGHNESS);
 		double blows = Math.min(20.0, Math.max(armour / 5.0, armour - 4.0 / (2.0 + toughness / 4.0))) / 25.0;
-		rows.add(new Row(t("blows"), Component.literal(Math.round(blows * 100.0) + "%"), (float)blows * 4.0F / 3.0F, BLOWS));
+		rows.add(new Row(t("blows"), Component.literal(Math.round(blows * 100.0) + "%"), (float)blows * 4.0F / 3.0F, BLOWS,
+			tip("blows", (int)Math.round(armour), String.format("%.1f", toughness))));
 		double knock = player.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE);
-		rows.add(new Row(t("knockback"), Component.literal(Math.round(knock * 100.0) + "%"), (float)knock, BLOWS));
+		rows.add(new Row(t("knockback"), Component.literal(Math.round(knock * 100.0) + "%"), (float)knock, BLOWS, tip("knockback")));
 		rows.addAll(rows("resistances"));
 		return rows;
 	}
@@ -179,22 +216,22 @@ public class CharacterScreen extends Screen {
 	private List<Row> record(LocalPlayer player) {
 		List<Row> rows = new ArrayList<>();
 		var stats = player.getStats();
-		rows.add(Row.of(t("felled"), num(stats.getValue(Stats.CUSTOM.get(Stats.MOB_KILLS)))));
-		rows.add(Row.of(t("fallen"), num(stats.getValue(Stats.CUSTOM.get(Stats.DEATHS)))));
-		rows.add(Row.of(t("days"), num(stats.getValue(Stats.CUSTOM.get(Stats.PLAY_TIME)) / 24000)));
-		// what keeps part of the stamina bar from you, and what would give it back
+		rows.add(Row.of(t("felled"), num(stats.getValue(Stats.CUSTOM.get(Stats.MOB_KILLS))), tip("felled")));
+		rows.add(Row.of(t("fallen"), num(stats.getValue(Stats.CUSTOM.get(Stats.DEATHS))), tip("fallen")));
+		rows.add(Row.of(t("days"), num(stats.getValue(Stats.CUSTOM.get(Stats.PLAY_TIME)) / 24000), tip("days")));
+		// what keeps part of the stamina bar from you (how much shows; what would give it back is in the hover box)
 		Feathers.View stamina = Feathers.view(player);
 		if (stamina.heat() > 0) {
-			rows.add(Row.of(t("stamina.heat"), t("stamina.heat.fix", stamina.heat())));
+			rows.add(Row.of(t("stamina.heat"), t("stamina.less", stamina.heat()), t("stamina.heat.fix")));
 		}
 		if (stamina.water() > 0) {
-			rows.add(Row.of(t("stamina.water"), t("stamina.water.fix", stamina.water())));
+			rows.add(Row.of(t("stamina.water"), t("stamina.less", stamina.water()), t("stamina.water.fix")));
 		}
 		if (stamina.hunger() > 0) {
-			rows.add(Row.of(t("stamina.hunger"), t("stamina.hunger.fix", stamina.hunger())));
+			rows.add(Row.of(t("stamina.hunger"), t("stamina.less", stamina.hunger()), t("stamina.hunger.fix")));
 		}
 		if (stamina.cold()) {
-			rows.add(Row.of(t("stamina.cold"), t("stamina.cold.fix")));
+			rows.add(Row.of(t("stamina.cold"), t("stamina.slow"), t("stamina.cold.fix")));
 		}
 		rows.addAll(rows("record"));
 		return rows;
@@ -242,6 +279,9 @@ public class CharacterScreen extends Screen {
 		int ry = y + 20;
 		int w8 = w - 16;
 		for (Row r : rows) {
+			if (r.tip() != null) {
+				point(this.mouseX, this.mouseY, x + 4, ry, w - 8, ROW, r.label(), r.tip());
+			}
 			if (r.value() == null) {
 				UiStyle.line(graphics, this.font, r.label(), x + 8, ry + 1, w8, r.color());
 			} else if (r.share() >= 0.0F) {
@@ -260,8 +300,11 @@ public class CharacterScreen extends Screen {
 		return h;
 	}
 
-	/** A bar with its label and numbers over it. */
-	private void meter(GuiGraphicsExtractor graphics, int x, int y, int w, Component label, Component value, float share, int color) {
+	/** A bar with its label and numbers over it; {@code tip}, if any, is its hover box's text. */
+	private void meter(GuiGraphicsExtractor graphics, int x, int y, int w, Component label, Component value, float share, int color, @Nullable Component tip) {
+		if (tip != null) {
+			point(this.mouseX, this.mouseY, x - 2, y - 2, w + 4, VITAL_ROW - 4, label, value, tip);
+		}
 		int valueW = Math.min(this.font.width(value), w / 2);
 		UiStyle.line(graphics, this.font, label, x, y, w - valueW - 4, PowerScreen.COLOR_DIM);
 		UiStyle.lineRight(graphics, this.font, value, x + w, y, valueW, PowerScreen.COLOR_TEXT);
@@ -294,13 +337,24 @@ public class CharacterScreen extends Screen {
 		if (!stack.isEmpty()) {
 			graphics.item(stack, x + 1, y + 1);
 			graphics.itemDecorations(this.font, stack, x + 1, y + 1);
+			// a worn thing shows its own tooltip, as in the inventory
+			if (UiStyle.over(this.mouseX, this.mouseY, x, y, WELL, WELL) && this.mouseY >= this.viewTop && this.mouseY < this.viewBottom) {
+				this.hoverStack = stack;
+			}
 		}
 	}
+
+	/** The mouse this frame, and the body's view (a hover box only for what shows in it). */
+	private int mouseX, mouseY, viewTop, viewBottom;
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
 		LocalPlayer player = this.minecraft.player;
 		int pw = pageW(), x = left(), y = top(), bottom = this.height - 6 - 6;
+		this.mouseX = mouseX;
+		this.mouseY = mouseY;
+		this.hoverTitle = null;
+		this.hoverStack = ItemStack.EMPTY;
 		UiStyle.window(graphics, x - 6, y - 6, pw + 12, bottom - y + 12);
 		if (player == null) {
 			return;
@@ -320,8 +374,13 @@ public class CharacterScreen extends Screen {
 		UiStyle.line(graphics, this.font, Component.literal(line.toString()), x, y, pw - xpW - 8, PowerScreen.COLOR_GOLD);
 		UiStyle.lineRight(graphics, this.font, xp, x + pw, y, xpW, PowerScreen.COLOR_DIM);
 		UiStyle.bar(graphics, x, y + 12, pw, 3, share(player.experienceProgress, 1.0F), PowerScreen.COLOR_GOLD);
+		this.viewTop = y - 2;
+		this.viewBottom = y + 16;
+		point(mouseX, mouseY, x, y - 2, pw, 18, level, tip("experience", xpNeeded - Mth.floor(player.experienceProgress * xpNeeded)));
 		// the body scrolls under the header
 		int bodyTop = y + HEADER_H + GAP, view = bottom - bodyTop;
+		this.viewTop = bodyTop;
+		this.viewBottom = bottom;
 		int figW = Math.min(FIG_W, pw / 2), figH = Math.max(FIG_MIN_H, view);
 		int rx = x + figW + GAP * 2, rw = pw - figW - GAP * 2;
 		boolean pair = rw >= 250;
@@ -366,6 +425,8 @@ public class CharacterScreen extends Screen {
 		box(graphics, rx, ry, rw, powerH, POWER);
 		Power power = Powers.of(player);
 		Component powerName = power == null ? t("no_power") : power.name();
+		point(mouseX, mouseY, rx, ry, rw, powerH, power == null ? t("no_power") : power.name(), power == null ? tip("no_power") : power.description(),
+			power == null || player.isCreative() ? null : tip("mastery"));
 		UiStyle.line(graphics, this.font, t("power", powerName), rx + 8, ry + 6, rw - 16, power == null ? PowerScreen.COLOR_DIM : POWER);
 		if (power != null) {
 			Component fate = Component.translatable(Fate.isAscended(player)
@@ -386,18 +447,21 @@ public class CharacterScreen extends Screen {
 		int colW = (rw - 16 - 2 * 8) / 3;
 		Feathers.View stamina = Feathers.view(player);
 		meter(graphics, rx + 8, ry + 6, colW, t("health"), of(Mth.ceil(player.getHealth()), Mth.ceil(player.getMaxHealth())),
-			share(player.getHealth(), player.getMaxHealth()), HEALTH);
+			share(player.getHealth(), player.getMaxHealth()), HEALTH, tip("health"));
 		meter(graphics, rx + 8 + colW + 8, ry + 6, colW, t("hunger"), of(player.getFoodData().getFoodLevel(), 20),
-			share(player.getFoodData().getFoodLevel(), 20.0F), HUNGER);
+			share(player.getFoodData().getFoodLevel(), 20.0F), HUNGER, tip("hunger"));
 		meter(graphics, rx + 8 + 2 * (colW + 8), ry + 6, colW, t("stamina"), of(stamina.feathers(), stamina.cap()),
-			share(stamina.feathers(), stamina.cap()), STAMINA);
-		meter(graphics, rx + 8, ry + 34, colW, t("armour"), num(player.getArmorValue()), share(player.getArmorValue(), 20.0F), ARMOUR);
-		meter(graphics, rx + 8 + colW + 8, ry + 34, colW, t("experience"), t("level", player.experienceLevel), player.experienceProgress, XP);
+			share(stamina.feathers(), stamina.cap()), STAMINA, tip("stamina"));
+		meter(graphics, rx + 8, ry + 34, colW, t("armour"), num(player.getArmorValue()), share(player.getArmorValue(), 20.0F), ARMOUR,
+			tip("armour"));
+		meter(graphics, rx + 8 + colW + 8, ry + 34, colW, t("experience"), t("level", player.experienceLevel), player.experienceProgress, XP,
+			tip("experience", xpNeeded - Mth.floor(player.experienceProgress * xpNeeded)));
 		// the reserves a power or magic keeps (ki, mana), after the rest
 		for (int i = 0; i < reserves.size(); i++) {
 			Object[] r = reserves.get(i);
 			int slot = 5 + i;
-			meter(graphics, rx + 8 + slot % 3 * (colW + 8), ry + 6 + slot / 3 * VITAL_ROW, colW, (Component)r[0], (Component)r[1], (Float)r[2], (Integer)r[3]);
+			meter(graphics, rx + 8 + slot % 3 * (colW + 8), ry + 6 + slot / 3 * VITAL_ROW, colW, (Component)r[0], (Component)r[1], (Float)r[2], (Integer)r[3],
+				r.length >= 5 && r[4] instanceof Component tip ? tip : null);
 		}
 		ry += vitalsH + GAP;
 		// attributes and resistances, side by side when there is room
@@ -440,5 +504,10 @@ public class CharacterScreen extends Screen {
 			UiStyle.scrollbar(graphics, x + pw + 1, bodyTop, view, view, total, this.scroll);
 		}
 		super.extractRenderState(graphics, mouseX, mouseY, a);
+		if (!this.hoverStack.isEmpty()) {
+			graphics.setTooltipForNextFrame(this.font, this.hoverStack, mouseX, mouseY);
+		} else if (this.hoverTitle != null) {
+			UiStyle.hover(graphics, this.font, this.hoverTitle, this.hoverText, mouseX, mouseY);
+		}
 	}
 }

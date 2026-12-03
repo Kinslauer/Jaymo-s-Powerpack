@@ -60,6 +60,12 @@ import org.jspecify.annotations.Nullable;
  * rows in a framed panel and what the mouse points at in the framed panel on the right; Standing (what used to be its
  * own screen) is the framed panel on the left of the Jobs tab. Valor's and the world tiers' buttons show only once you
  * have them: a Valor awakened, and a world tier past Hearth open to you ({@link WorldTiers#unlocked}).
+ *
+ * <p>Andy's menu picks (2026-12-03): the page keeps names, levels, points, bars and buttons. What a skill does, costs,
+ * needs and leads to, what an attribute's points do and where they came from, a job's perks and orders, and how the
+ * keys work are in hover boxes ({@link Ui#hover}): over a node, a row, the header or the foot. The right panel holds
+ * only the picked skill, whether it can be learnt and the button that learns it; the Attributes and Jobs rows take the
+ * whole width.
  */
 final class SkillScreen extends Screen {
 	/**
@@ -67,7 +73,7 @@ final class SkillScreen extends Screen {
 	 * {@link #HEADER} tall. Rows that don't fit scroll (the wheel), clipped to their own area. The tabs are at least
 	 * {@link #TAB_W} wide; Standing's panel is {@link #STAND_MIN} to {@link #STAND_MAX} wide, its lines {@link #STAND_LINE} apart.
 	 */
-	static final int CONTENT_W = 340, HEADER = 34, TAB_W = 40, TAB_H = 16, STAT_ROW = 27, STAND_MIN = 110, STAND_MAX = 170, STAND_LINE = 10,
+	static final int CONTENT_W = 340, HEADER = 34, TAB_W = 40, TAB_H = 16, STAT_ROW = 17, STAND_MIN = 110, STAND_MAX = 170, STAND_LINE = 10,
 		GIVE_RANGE = 8;
 	/** (0.7.540) The attribute bar: ten segments of ten points each. */
 	static final int SEG_W = 13, SEG_GAP = 2, SEGMENTS = 10, LOCKED = 0xFF0E0E14;
@@ -231,7 +237,8 @@ final class SkillScreen extends Screen {
 	}
 
 	private int mainR() {
-		return this.width - railR();
+		// (the Attributes and Jobs tabs: their side panel's text is in hover boxes now, so the rows take the width)
+		return this.width;
 	}
 
 	/** The rows' width and left edge, in the middle of their panel. */
@@ -884,13 +891,27 @@ final class SkillScreen extends Screen {
 		}
 	}
 
-	/** The bar along the foot: what the mouse and keys do; the buttons sit at its right. */
+	/** The bar along the foot; the buttons sit at its right. What the mouse and keys do is its hover box ({@link #footHover}). */
 	private void bottomBar(GuiGraphicsExtractor graphics) {
 		frame(graphics, 0, this.height - WEB_FOOTER, this.width, WEB_FOOTER);
 		if (onWeb() || classTab) {
-			Ui.line(graphics, this.font, Component.translatable(classTab ? "gui.jaymoskingdoms.classtree.keys" : "gui.jaymoskingdoms.skills.web.keys"), 8,
-				this.height - WEB_FOOTER + 7, this.footLeft - 16, Ui.DIM);
+			Ui.line(graphics, this.font, Component.translatable("gui.jaymoskingdoms.skills.web.keys.title"), 8, this.height - WEB_FOOTER + 7,
+				this.footLeft - 16, Ui.HINT);
 		}
+	}
+
+	/** Over the foot's empty stretch on the web or the class tree: how its mouse and keys work. Returns whether it showed. */
+	private boolean footHover(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+		if (!(onWeb() || classTab) || !Ui.over(mouseX, mouseY, 0, this.height - WEB_FOOTER, this.footLeft, WEB_FOOTER)) {
+			return false;
+		}
+		List<Component> text = new ArrayList<>();
+		text.add(Component.translatable(classTab ? "gui.jaymoskingdoms.classtree.keys" : "gui.jaymoskingdoms.skills.web.keys"));
+		if (!classTab) {
+			text.add(Component.translatable("gui.jaymoskingdoms.skills.web.help"));
+		}
+		Ui.hover(graphics, this.font, Component.translatable("gui.jaymoskingdoms.skills.web.keys.title"), text, mouseX, mouseY);
+		return true;
 	}
 
 	/** Where pillar {@code i}'s block starts in the left panel, and where its attribute rows start. */
@@ -999,16 +1020,16 @@ final class SkillScreen extends Screen {
 	}
 
 	/**
-	 * The right panel: the perk pointed at, or else the one picked, in full (its picture, name, branch and rank, what it
-	 * does, costs, needs and leads to) with the button that learns the picked one; a pointed-at crest's pillar; or else
-	 * how the web works.
+	 * The right panel: the perk picked (its picture, name, branch and rank, whether it can be learnt) with the button that
+	 * learns it, or else a line asking for a pick. Everything else about a perk is its hover box: over its node on the web,
+	 * or over the panel's name for the picked one; a crest's pillar is the crest's hover box, and how the web works the
+	 * foot's.
 	 */
 	private void rightRail(GuiGraphicsExtractor graphics, Skills.Progress shown, Skills.@Nullable Perk hovered, Skills.@Nullable Pillar crest, int mouseX,
 		int mouseY) {
 		int w = railR(), x = this.width - w, y = WEB_HEADER, h = this.height - WEB_HEADER - WEB_FOOTER, ty = y + 8;
 		frame(graphics, x, y, w, h);
-		Skills.Perk perk = hovered != null ? hovered : selected;
-		List<Component> text = new ArrayList<>();
+		Skills.Perk perk = selected;
 		int accent = Ui.GOLD;
 		if (perk != null) {
 			int rank = shown.rank(perk);
@@ -1017,28 +1038,30 @@ final class SkillScreen extends Screen {
 			graphics.fill(x + 9, ty + 1, x + 29, ty + 21, COLOR_OPEN_FILL);
 			icon(graphics, SkillIcons.of(perk), x + 19, ty + 11, 10);
 			Ui.line(graphics, this.font, Component.translatable("skill.jaymoskingdoms.perk." + perk.key()), x + 35, ty + 2, w - 43, accent);
-			SkillWeb.Branch branch = SkillWeb.BRANCHES.get(perk);
-			Component where = branch == null ? Component.translatable("skill.jaymoskingdoms." + perk.pillar.key())
-				: Component.translatable("gui.jaymoskingdoms.skills.branch." + branch.key());
-			Ui.line(graphics, this.font, Component.empty().append(where).append("  " + rank + "/" + perk.maxRank), x + 35, ty + 12, w - 43, Ui.DIM);
-			ty += 28;
+			Ui.line(graphics, this.font, where(perk, rank), x + 35, ty + 12, w - 43, Ui.DIM);
+			// whether it can be learnt now (the last line of its text): the one thing to know before pressing
+			List<Component> text = new ArrayList<>();
 			describe(text, shown, perk);
-		} else if (crest != null) {
-			accent = accent(crest);
-			Ui.line(graphics, this.font, Component.translatable("skill.jaymoskingdoms." + crest.key()), x + 9, ty, w - 18, accent);
-			ty += 12;
-			text.add(Component.translatable("gui.jaymoskingdoms.skills.hint." + crest.key()).withColor(Ui.TEXT));
+			Component state = text.getLast();
+			Ui.wrapped(graphics, this.font, state, x + 9, ty + 30, w - 18, 3, Ui.LINE, state.getStyle().getColor() == null ? Ui.DIM
+				: 0xFF000000 | state.getStyle().getColor().getValue(), false);
+			if (hovered == null && crest == null && Ui.over(mouseX, mouseY, x + 6, ty - 2, w - 12, 26)) {
+				perkHover(graphics, shown, perk, mouseX, mouseY);
+			}
 		} else {
 			Ui.line(graphics, this.font, Component.translatable("gui.jaymoskingdoms.skills.web.pick"), x + 9, ty, w - 18, accent);
-			ty += 12;
-			text.add(Component.translatable("gui.jaymoskingdoms.skills.web.help").withColor(Ui.DIM));
 		}
-		boolean button = perk != null && perk == selected;
-		int[] box = learnBox();
-		int bottom = button ? box[1] - 4 : y + h - 6;
-		Ui.detail(graphics, this.font, x, ty, w, Math.max(1, (bottom - ty - 5) / Ui.LINE), null, accent, text);
-		if (button) {
+		if (hovered != null) {
+			perkHover(graphics, shown, hovered, mouseX, mouseY);
+		} else if (crest != null) {
+			Ui.hover(graphics, this.font, Component.translatable("skill.jaymoskingdoms." + crest.key()),
+				Component.translatable("gui.jaymoskingdoms.skills.hint." + crest.key()), mouseX, mouseY);
+		} else {
+			footHover(graphics, mouseX, mouseY);
+		}
+		if (perk != null) {
 			int rank = shown.rank(perk);
+			int[] box = learnBox();
 			Component label = rank >= perk.maxRank ? Component.translatable("gui.jaymoskingdoms.skills.web.learnt")
 				: rank > 0 ? Component.translatable("gui.jaymoskingdoms.skills.web.raise", rank + 1, perk.maxRank)
 				: Component.translatable("gui.jaymoskingdoms.skills.web.learn");
@@ -1049,6 +1072,22 @@ final class SkillScreen extends Screen {
 			Ui.button(graphics, this.font, box[0], box[1], box[2], box[3], label, accent, Ui.over(mouseX, mouseY, box[0], box[1], box[2], box[3]),
 				renown || canLearn(shown, perk));
 		}
+	}
+
+	/** Where {@code perk} sits (its branch, or its pillar) and its rank: {@code Branch  1/3}. */
+	private static Component where(Skills.Perk perk, int rank) {
+		SkillWeb.Branch branch = SkillWeb.BRANCHES.get(perk);
+		Component where = branch == null ? Component.translatable("skill.jaymoskingdoms." + perk.pillar.key())
+			: Component.translatable("gui.jaymoskingdoms.skills.branch." + branch.key());
+		return Component.empty().append(where).append("  " + rank + "/" + perk.maxRank);
+	}
+
+	/** {@code perk}'s hover box: its name, where it sits and its rank, then all it does, costs, needs and leads to. */
+	private void perkHover(GuiGraphicsExtractor graphics, Skills.Progress shown, Skills.Perk perk, int mouseX, int mouseY) {
+		List<Component> text = new ArrayList<>();
+		text.add(where(perk, shown.rank(perk)).copy().withColor(perk.bridge() ? Ui.GOLD : accent(perk.pillar)));
+		describe(text, shown, perk);
+		Ui.hover(graphics, this.font, Component.translatable("skill.jaymoskingdoms.perk." + perk.key()), text, mouseX, mouseY);
 	}
 
 	/** What {@code perk} does, costs, needs and leads to, and whether it can be learnt (the right panel's text). */
@@ -1163,15 +1202,13 @@ final class SkillScreen extends Screen {
 	}
 
 	/**
-	 * The right panel on the Attributes and Jobs tabs, framed like the web's: {@code name} in {@code accent}, then
-	 * {@code text} under a rule (more than fits scrolls slowly through).
+	 * The Attributes and Jobs tabs' hover box: the row pointed at in full, or over the header what the tab is about (what
+	 * used to fill their right panel).
 	 */
-	private void sidePanel(GuiGraphicsExtractor graphics, Component name, int accent, List<Component> text) {
-		int w = railR(), x = this.width - w, y = WEB_HEADER, h = this.height - WEB_HEADER - WEB_FOOTER, ty = y + 8;
-		frame(graphics, x, y, w, h);
-		Ui.line(graphics, this.font, name, x + 9, ty, w - 18, accent);
-		ty += 12;
-		Ui.detail(graphics, this.font, x, ty, w, Math.max(1, (y + h - 6 - ty - 5) / Ui.LINE), null, accent, text);
+	private void tabHover(GuiGraphicsExtractor graphics, boolean row, Component name, List<Component> text, int mouseX, int mouseY) {
+		if (row || Ui.over(mouseX, mouseY, contentX(), WEB_HEADER, contentW(), HEADER - 4)) {
+			Ui.hover(graphics, this.font, name, text, mouseX, mouseY);
+		}
 	}
 
 	/** The framed panel the Attributes or Jobs rows sit in. */
@@ -1283,8 +1320,6 @@ final class SkillScreen extends Screen {
 				graphics.fill(nx, ry + 2, nx + 1, ry + 12, accent);
 			}
 			Ui.line(graphics, this.font, Component.literal(value + "/" + Stats.MAX), numX, ry + 3, plusX - numX - 2, value >= cap ? accent : Ui.TEXT);
-			// what the points do now, read from the same formulas that put them on you
-			Ui.line(graphics, this.font, Stats.now(stat, value), x + 13, ry + 14, rowRight - x - 18, Ui.DIM);
 			if (blocked == null) {
 				boolean overPlus = Ui.over(mouseX, mouseY, plusX - 2, ry + 1, 12, 12);
 				graphics.fill(plusX - 2, ry + 1, plusX + 10, ry + 13, overPlus ? Ui.ROW_HOVER : Ui.ROW);
@@ -1355,7 +1390,7 @@ final class SkillScreen extends Screen {
 				}
 			}
 		}
-		sidePanel(graphics, name, accent, text);
+		tabHover(graphics, hovered != null && player != null, name, text, mouseX, mouseY);
 	}
 
 	// ---- (0.7.220) the Jobs tab --------------------------------------------------------------------------------------
@@ -1389,7 +1424,6 @@ final class SkillScreen extends Screen {
 		Ui.lineRight(graphics, this.font, c.stall().isEmpty() ? Component.translatable("gui.jaymoskingdoms.jobs.no_stall")
 			: Component.translatable("gui.jaymoskingdoms.jobs.stall", c.stall().get().getX(), c.stall().get().getZ()), x + w - 9, y + 8, w / 2 - 12,
 			c.stall().isEmpty() ? Ui.DIM : Ui.GOOD);
-		Ui.lineRight(graphics, this.font, Component.translatable("gui.jaymoskingdoms.jobs.hint"), x + w - 9, y + 19, w / 2 - 12, Ui.HINT);
 		Ui.rule(graphics, x + 6, x + w - 6, y + HEADER - 4);
 
 		listScroll = Math.clamp(listScroll, 0, maxScroll());
@@ -1445,9 +1479,10 @@ final class SkillScreen extends Screen {
 		} else {
 			title = Component.translatable("gui.jaymoskingdoms.jobs.tab");
 			text.add(Component.translatable("gui.jaymoskingdoms.jobs.about").withColor(Ui.DIM));
-			text.add(Component.translatable("gui.jaymoskingdoms.jobs.ranks", Careers.JOURNEYMAN_XP, Careers.MASTER_XP).withColor(Ui.HINT));
+			text.add(Component.translatable("gui.jaymoskingdoms.jobs.ranks", Careers.JOURNEYMAN_XP, Careers.MASTER_XP).withColor(Ui.DIM));
+			text.add(Component.translatable("gui.jaymoskingdoms.jobs.hint").withColor(Ui.DIM));
 		}
-		sidePanel(graphics, title, accent, text);
+		tabHover(graphics, hovered != null, title, text, mouseX, mouseY);
 	}
 
 	// ---- Standing, on the Jobs tab ----------------------------------------------------------------------------------
@@ -1735,6 +1770,7 @@ final class SkillScreen extends Screen {
 				: Component.translatable("gui.jaymoskingdoms.classtree.title", Component.translatable("class.jaymoskingdoms." + cls.key())), this.width / 2);
 			bottomBar(graphics);
 			ClassTreeTab.render(graphics, this.font, this.minecraft.player, 0, WEB_HEADER, this.width, this.height - WEB_FOOTER, mouseX, mouseY);
+			footHover(graphics, mouseX, mouseY);
 			super.extractRenderState(graphics, mouseX, mouseY, a);
 			return;
 		}
