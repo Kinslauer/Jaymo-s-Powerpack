@@ -75,6 +75,22 @@ public final class CityBank {
 		server.overworld().setAttached(BOOKS, Map.copyOf(b));
 	}
 
+	/** {@code player}'s account as it stands (no interest worked in), for an op's restore of a dead character ({@link KeptLives}). */
+	static net.minecraft.nbt.CompoundTag kept(MinecraftServer server, UUID player) {
+		net.minecraft.nbt.CompoundTag out = new net.minecraft.nbt.CompoundTag();
+		Account a = books(server).get(player.toString());
+		if (a != null) {
+			out.putLong("milli", a.milli());
+			out.putLong("day", a.day());
+		}
+		return out;
+	}
+
+	/** (An op's restore, {@link KeptLives}) {@code player}'s account as {@link #kept} took it. What an heir was paid stays theirs. */
+	static void bringBack(MinecraftServer server, UUID player, net.minecraft.nbt.CompoundTag kept) {
+		put(server, player, kept.getLongOr("milli", 0L), kept.getLongOr("day", 0L));
+	}
+
 	/** {@code player}'s balance (milli), with the interest owed to them since it was last looked at put in. */
 	static long balance(MinecraftServer server, UUID player) {
 		Account a = books(server).get(player.toString());

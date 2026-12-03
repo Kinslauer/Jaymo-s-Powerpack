@@ -3762,6 +3762,17 @@ public final class LifeStory {
 	}
 
 	/**
+	 * An op brought {@code p}'s old character back ({@link KeptLives}): whatever the new life's story was still doing for them
+	 * (setting out on its road, landing at its start) is forgotten, as on leaving.
+	 */
+	static void lifeRestored(ServerPlayer p) {
+		DEPARTED.remove(p.getUUID());
+		ROAD_ASKED.remove(p.getUUID());
+		LANDINGS.remove(p.getUUID());
+		TIMELOST_PENDING.remove(p.getUUID());
+	}
+
+	/**
 	 * (0.7.466) Whether {@code player} can be born again (their client shows the story screen). Called by Jaymo's Powers
 	 * (reflection) before the Other World offers it.
 	 */

@@ -431,6 +431,7 @@ public final class Mortality {
 		DeathToll.register();
 		Karma.register();
 		Reincarnate.register();
+		DeadCharacters.register();
 	}
 
 	// ---- told by the downed state -----------------------------------------------------------------------------------------
@@ -455,6 +456,10 @@ public final class Mortality {
 
 	/** (0.20.50) Chrono rewound a death decided final: the character goes on (no rebirth). */
 	public static void undoFinal(Player player) {
+		// (the character kept as it died isn't dead after all)
+		if (player instanceof ServerPlayer server) {
+			DeadCharacters.notDead(server);
+		}
 		player.removeAttached(FINAL);
 		REBIRTHS.remove(player.getUUID());
 		// ((0.20.117) and the black of a new life, if it had begun)
@@ -1702,6 +1707,8 @@ public final class Mortality {
 	 * every start unlocked (Kingdoms, through {@link ZFighterAfterlife#bornAgain}).
 	 */
 	public static void endLife(ServerPlayer player) {
+		// (kept for an op's restore, before anything of it goes: DeadCharacters)
+		DeadCharacters.lifeEnds(player);
 		player.removeAttached(FINAL);
 		player.removeAttached(SURVIVOR);
 		HeartCrystals.onFinalDeath(player);
@@ -1859,6 +1866,32 @@ public final class Mortality {
 		}
 		BlockPos top = ground(level, at.getX(), at.getZ(), false);
 		return top != null ? top : at;
+	}
+
+	/** The mods whose marks on a player make up their character ({@link #wipe}, and what {@link DeadCharacters} keeps). */
+	static boolean ours(Identifier id) {
+		return OURS.contains(id.getNamespace());
+	}
+
+	/**
+	 * An op brought {@code player}'s old character back ({@link DeadCharacters}): their life isn't over (no rebirth waits,
+	 * no black of a new life), and they stand up from whatever they were lying in, whole.
+	 */
+	static void restored(ServerPlayer player) {
+		player.removeAttached(FINAL);
+		REBIRTHS.remove(player.getUUID());
+		WAKES.remove(player.getUUID());
+		player.removeAttached(REBORNING);
+		player.removeAttached(WAKE_LINE);
+		player.removeAttached(TURN_TINT);
+		player.removeAttached(SURVIVOR);
+		if (Downed.isDowned(player)) {
+			Downed.forgetQuietly(player);
+		}
+		Afflictions.clear(player);
+		Breaks.clearAll(player);
+		player.removeAttached(Lodged.LODGED);
+		Wounds.healAll(player);
 	}
 
 	/** Every player whose life ended, waiting to be born again ({@code /wounds} and tests). */

@@ -71,6 +71,7 @@
 		"UseLeftoverHandMixin",
 		"StackedHeightMixin",
 		"DroppedArmsDeathMixin",
+		"DeadCharacterKeepMixin",
 		"YoungLivingMixin",
 		"KnockApartMixin",
 		"DownedStillMixin",
