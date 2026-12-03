@@ -28,6 +28,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -148,6 +149,14 @@ public final class ZFighterCaveBand {
 				brute.setTarget(beast);
 			}
 		}
+	}
+
+	/**
+	 * One cave fighter dressed as a band's (hide, his tail) at {@code at}, tagged {@code tag}, for a saga's scene (the
+	 * Full Moon's elder and drummers): not drawn to any beast; the caller calms him. Null if none could be made.
+	 */
+	static @Nullable ZFighterRogue fighter(ServerLevel level, Vec3 at, String tag) {
+		return ZFighterRaiders.raider(level, at.x, at.y, at.z, false, 0, tag, ZFighterCaveBand::dress);
 	}
 
 	/** Standing room near {@code near}: a sturdy floor with two blocks of air above, a few blocks up or down. */

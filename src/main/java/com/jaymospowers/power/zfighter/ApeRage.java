@@ -285,11 +285,17 @@ public final class ApeRage {
 		player.setAttached(RAGE, 0.0F);
 		MINUTES.put(player.getUUID(), 0);
 		addPrimal(player, PRIMAL_CHANGE);
+		// (Under the Full Moon) the controlled night may begin
+		ZFighterFullMoon.began(player);
 	}
 
 	/** He's himself again: the rage and any fit go with the ape. */
 	static void ended(ServerPlayer player) {
-		FITS.remove(player.getUUID());
+		if (FITS.remove(player.getUUID()) != null) {
+			// (a fit that still had him when the ape let go: lost)
+			ZFighterFullMoon.fitEnded(player, false);
+		}
+		ZFighterFullMoon.apeEnded(player);
 		MINUTES.remove(player.getUUID());
 		player.removeAttached(RAGE);
 		player.removeAttached(FIT);
@@ -325,7 +331,8 @@ public final class ApeRage {
 		Fit fit = FITS.get(player.getUUID());
 		if (fit == null) {
 			if (now % 20 == 0) {
-				addRage(player, RAGE_SECOND * (1.0F + primal(player) / PRIMAL_RAGE_SCALE) * ZFighterGoldenApe.rageFactor(player));
+				addRage(player, RAGE_SECOND * (1.0F + primal(player) / PRIMAL_RAGE_SCALE) * ZFighterGoldenApe.rageFactor(player)
+					* ZFighterFullMoon.rageFactor(player));
 			}
 			if (rage(player) >= 100.0F && live.apeSize >= 0.5F) {
 				startFit(player, live, level, now);
@@ -338,6 +345,10 @@ public final class ApeRage {
 		if (now >= fit.until) {
 			endFit(player, live, false);
 			return false;
+		}
+		if (now % 20 == 0) {
+			// (Under the Full Moon) a villager who sees the ape in a fit saw it
+			ZFighterFullMoon.inFit(player);
 		}
 		if ((now - fit.since) % FIT_PULSE_EVERY == 0) {
 			com.jaymospowers.core.Shakes.send(player, FIT_PULSE_SHAKE, null);
@@ -393,6 +404,7 @@ public final class ApeRage {
 			return;
 		}
 		player.removeAttached(FIT);
+		ZFighterFullMoon.fitEnded(player, won);
 		player.removeAttached(ZFighterLineage.BERSERK);
 		player.removeAttached(ZFighterLineage.WILD_GOAL);
 		player.removeAttached(ZFighterLineage.WILD_FLEE);
@@ -404,7 +416,8 @@ public final class ApeRage {
 		if (won) {
 			int tamed = player.getAttachedOrElse(TAMED, 0) + ZFighterGoldenApe.fitWeight(player);
 			player.setAttached(TAMED, tamed);
-			if (tamed >= SUPER_4_FITS && !Boolean.TRUE.equals(player.getAttached(SUPER_4_OPEN))) {
+			// (Under the Full Moon) on that saga, only the controlled night opens it
+			if (tamed >= SUPER_4_FITS && !Boolean.TRUE.equals(player.getAttached(SUPER_4_OPEN)) && !ZFighterFullMoon.holdsBack(player)) {
 				openSuper4(player);
 				return;
 			}

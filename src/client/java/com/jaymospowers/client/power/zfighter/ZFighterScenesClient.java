@@ -87,6 +87,8 @@ public final class ZFighterScenesClient {
 	private static Vec3 vistaAt = Vec3.ZERO;
 	/** The colour draining: ticks left. */
 	private static int dread;
+	/** Coming to: ticks left of the black, and how long it was. */
+	private static int black, blackTicks;
 	private static boolean movingBefore;
 	private static float bars, barsO;
 	/** The view the camera last gave (yaw, pitch), handed back to you when a shot lets go. */
@@ -109,6 +111,7 @@ public final class ZFighterScenesClient {
 			orbit = -1;
 			vista = -1;
 			dread = 0;
+			black = 0;
 			named = 0;
 			com.jaymospowers.client.LockOnClient.PARLEY.clear();
 			bars = 0.0F;
@@ -175,6 +178,12 @@ public final class ZFighterScenesClient {
 				movingBefore = moving(minecraft);
 				// the wind off the edge
 				sound(minecraft, SoundEvents.ELYTRA_FLYING, 0.35F, 0.55F);
+			}
+			case ZFighterScenes.WAKE -> {
+				blackTicks = Math.max(1, Math.round(shot.strength()));
+				black = blackTicks;
+				// a slow breath in the dark
+				sound(minecraft, SoundEvents.WARDEN_HEARTBEAT, 0.35F, 0.6F);
 			}
 			case ZFighterScenes.DREAD -> {
 				dread = DREAD_TICKS;
@@ -301,6 +310,9 @@ public final class ZFighterScenesClient {
 		if (dread > 0) {
 			dread--;
 		}
+		if (black > 0) {
+			black--;
+		}
 		// his music comes in with the bars and lingers on after them, whatever broke the shot
 		if (named > 0) {
 			named--;
@@ -394,6 +406,12 @@ public final class ZFighterScenesClient {
 				graphics.fill(0, y, Math.max(0, cx - half), y + 1, 0xFF000000);
 				graphics.fill(Math.min(width, cx + half), y, width, y + 1, 0xFF000000);
 			}
+		}
+		if (black > 0) {
+			// black, the last third of it fading back to the world
+			float fade = blackTicks / 3.0F;
+			float k = black >= fade ? 1.0F : Mth.clamp((black - delta.getGameTimeDeltaPartialTick(false)) / fade, 0.0F, 1.0F);
+			graphics.fill(0, 0, width, height, Math.round(255 * k) << 24);
 		}
 		if (dread > 0) {
 			// the colour drains in from the edges and back: grey bands, deepest at the rim

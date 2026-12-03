@@ -67,6 +67,8 @@ public final class ZFighterKingdoms {
 	private static Method FLOWN, FIRST_FIND;
 	/** Kingdoms' Speech.say(level, speaker, words, colour, range) and Overheard.fightSeen(player, at, lines) (the Z Fighter's scenes). */
 	private static Method SAY, FIGHT_SEEN, TOWN_TALK;
+	/** (Under the Full Moon) Kingdoms' PowersCompat: a found tale started, a deed witnessed, a farm watched on full moons. */
+	private static Method FOUND_TALE, WITNESSED, MOON_WATCH;
 	private static Object[] STATS;
 	private static int STAT_MAX;
 	private static final long UNKNOWN = Long.MIN_VALUE, CHILD = Long.MIN_VALUE + 1;
@@ -223,6 +225,16 @@ public final class ZFighterKingdoms {
 			} catch (ReflectiveOperationException | LinkageError e) {
 				TOWN_TALK = null;
 			}
+			try {
+				Class<?> compat = Class.forName("com.jaymoskingdoms.PowersCompat");
+				FOUND_TALE = compat.getMethod("zfighterFound", ServerPlayer.class, String.class, net.minecraft.world.entity.LivingEntity.class);
+				WITNESSED = compat.getMethod("zfighterWitnessed", ServerPlayer.class, Entity.class, String.class, String.class);
+				MOON_WATCH = compat.getMethod("zfighterMoonWatch", ServerLevel.class, BlockPos.class);
+			} catch (ReflectiveOperationException | LinkageError e) {
+				FOUND_TALE = null;
+				WITNESSED = null;
+				MOON_WATCH = null;
+			}
 		}
 	}
 
@@ -240,6 +252,42 @@ public final class ZFighterKingdoms {
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			SAY = null;
 			return false;
+		}
+	}
+
+	/** (Under the Full Moon) The Kingdoms tale {@code tale}, told by finding {@code giver}, starts for {@code player}. False without Kingdoms or if it can't. */
+	static boolean foundTale(ServerPlayer player, String tale, net.minecraft.world.entity.LivingEntity giver) {
+		if (FOUND_TALE == null) {
+			return false;
+		}
+		try {
+			return (boolean)FOUND_TALE.invoke(null, player, tale, giver);
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return false;
+		}
+	}
+
+	/** (Under the Full Moon) {@code player} did {@code deed} at {@code scene}: a villager who saw it may come to them about it (Kingdoms' witnesses). */
+	static void witnessed(ServerPlayer player, Entity scene, String deed, String detail) {
+		if (WITNESSED == null) {
+			return;
+		}
+		try {
+			WITNESSED.invoke(null, player, scene, deed, detail);
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			WITNESSED = null;
+		}
+	}
+
+	/** (Under the Full Moon) The town's guards keep a night watch at the farm at {@code at} on full moons. */
+	static void moonWatch(ServerLevel level, BlockPos at) {
+		if (MOON_WATCH == null) {
+			return;
+		}
+		try {
+			MOON_WATCH.invoke(null, level, at);
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			MOON_WATCH = null;
 		}
 	}
 

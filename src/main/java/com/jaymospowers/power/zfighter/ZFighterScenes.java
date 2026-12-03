@@ -58,6 +58,8 @@ public final class ZFighterScenes {
 	public static final int LOOK = 5, ORBIT = 6, DREAD = 7, SCOPE = 8;
 	/** {@link #VISTA}: bars, and a long shot from behind someone looking out (the Chamber-Worn at the Lookout's edge), the wind. */
 	public static final int VISTA = 9;
+	/** {@link #WAKE}: the screen black a while, then the world fading back in (coming to after the ape lets go). */
+	public static final int WAKE = 10;
 	/** How strong a sense is at most, and the share of it a roll for a hidden power needs to beat (with Ki Sense off). */
 	static final float STRONGEST = 1.0F, HIDDEN_ROLL = 0.35F;
 	/** Who sees an arrival: players within this many blocks of where he lands. */
@@ -159,6 +161,11 @@ public final class ZFighterScenes {
 	 */
 	public static void vista(ServerPlayer player, net.minecraft.world.entity.Entity who, int ticks) {
 		send(player, new Shot(VISTA, who.getId(), who.getX(), who.getY(), who.getZ(), ticks, Component.empty()));
+	}
+
+	/** {@code player}'s screen goes black for {@code ticks}, the last third of it fading back to the world: coming to. */
+	public static void wake(ServerPlayer player, int ticks) {
+		send(player, new Shot(WAKE, -1, player.getX(), player.getY(), player.getZ(), ticks, Component.empty()));
 	}
 
 	/** The colour goes from the edges of {@code player}'s sight a moment: something is coming. */
