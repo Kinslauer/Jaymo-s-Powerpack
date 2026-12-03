@@ -617,9 +617,9 @@ def packModsNoCf = [
 	// hauling and travel ships, wanderer rafts, wrecks, Atlantis ruins, sea temples and sea dragon bones, all from vanilla
 	// blocks. Server-side worldgen. 1.1.1. No CurseForge file id found for 26.3 (checked 2026-11-14).
 	[dep: "maven.modrinth:mos-moogs-ocean-structures:QfMITqh9", cf: null],
-	// Better Ping (MIT, UltimateGamerMC): exact ping in ms, color-coded, in the tab list. Client-only, works on any server.
-	// Fabric 26.3-native; CurseForge [project id, file id] to look up from the home PC (cloud can't reach CurseForge).
-	[dep: "maven.modrinth:betterping:ss1Ygqnx", cf: null],
+	// (Better Ping, UltimateGamerMC's exact-ms tab list ping, left on 2026-12-03: its author pulled it from Modrinth, so
+	// every pack build failed to download it. The tab list shows vanilla's ping bars again. ManilManune's "Better Ping" on
+	// Modrinth is a resource pack that only redraws those bars, not a mod.)
 	// Spooky Doors (all rights reserved, BlayTheNinth; shipped unchanged, never copied): doors open partway, creak and slam.
 	// Andy, 2026-11-07: "include the mod". A downed player's struggle pushes one open a bit more every moment through its
 	// public API (compat.SpookyDoorsCompat, by reflection). Needs Balm (packMods). 26.3.0.2, by Blay's version number
