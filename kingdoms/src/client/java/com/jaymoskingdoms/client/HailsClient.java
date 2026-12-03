@@ -23,7 +23,9 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
@@ -45,8 +47,14 @@ import org.jspecify.annotations.Nullable;
  * grow tense with you ({@code LockOnClient#dotColour}). Andy (2026-12-02): "the right click on an option should remove the wheel,
  * so you know what you entered went through, then you should see your character's actual chat line": once you say
  * something the wheel steps aside and the words you actually said (the server picks them, worded unlike the spoke's
- * label) stand where it was, until they fade or {@link #HUSH_MS}; a scroll brings the wheel back sooner. Kingdoms also tells Powers who a lock may stay social on
- * ({@code LockOnClient#social}): people, its folk (raiders too, to get the drop on), and anything not a monster.
+ * label) stand where it was, until they fade or {@link #HUSH_MS}; a scroll brings the wheel back sooner. Andy (2026-12-03):
+ * "the wheel needs to react to your inputs, so show the player their click went through, there is currently no feedback so
+ * players spam click": every click on the wheel clicks aloud; the spoke you took presses in, lit solid, for
+ * {@link #PRESS_MS} while the rest dim, then what you chose stands in a plate where the wheel was until the words you
+ * said take its place (an answer to their question stands there for {@link #ANSWER_MS}); a click while it's away is
+ * taken and does nothing but blink the plate's rim. Opening a topic or going Back flashes the wheel's rim. Kingdoms also
+ * tells Powers who a lock may stay social on ({@code LockOnClient#social}): people, its folk (raiders too, to get the drop
+ * on), and anything not a monster.
  */
 public final class HailsClient {
 	/** Spokes that aren't acts: the plain right click, Back out of a topic, and each topic (this plus its ordinal). */
@@ -64,6 +72,13 @@ public final class HailsClient {
 	 * {@link #WAIT_MS} if no words came (the server didn't let it be said).
 	 */
 	static final long HUSH_MS = 3500, WAIT_MS = 1000;
+	/**
+	 * After a click (ms): the spoke taken shows pressed this long before the wheel steps aside; an answer to their question
+	 * stands in its plate this long (no words of yours come back for it); a rim flash lasts this long.
+	 */
+	static final long PRESS_MS = 200, ANSWER_MS = 2200, FLASH_MS = 220;
+	/** The plate of what you chose while your words are on their way: its text, and its rim lit (ARGB). */
+	static final int SENT_TEXT = 0xFFCFC4E0, SENT_RIM = 0xFFB98CFF;
 	/** A row of your words (gui pixels). */
 	static final int OWN_ROW = 10;
 
@@ -79,6 +94,16 @@ public final class HailsClient {
 	private static boolean said;
 	/** When you last said something from the wheel ({@code Util.getMillis()}), 0 for not lately. */
 	private static long saidAt;
+	/** What you chose (its label), and the wheel as it was when you clicked (its labels and the spoke taken). */
+	private static Component sent = Component.empty();
+	private static String[] pressedLabels = new String[0];
+	private static int pressedLit;
+	/** The choice was an answer to their question (it stands for {@link #ANSWER_MS}, not {@link #WAIT_MS}). */
+	private static boolean answered;
+	/** Whom you chose it for. */
+	private static int sentTo = -1;
+	/** When the wheel's rim last flashed (a topic opened, Back), and when a click was taken while the wheel was away. */
+	private static long flashAt, nudgedAt;
 	private static java.lang.reflect.@Nullable Field dotX, dotY;
 
 	private HailsClient() {
@@ -90,6 +115,8 @@ public final class HailsClient {
 			offer = new Hails.Offer(-1, 0, 0);
 			litFor = -1;
 			saidAt = 0;
+			flashAt = 0;
+			nudgedAt = 0;
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
 			if (!minecraft.options.keyUse.isDown()) {
@@ -135,8 +162,9 @@ public final class HailsClient {
 		if (!(e instanceof LivingEntity living) || !living.isAlive()) {
 			return null;
 		}
-		// (someone waiting on your answer to a question has the wheel for it, hails or no)
-		return offer.id() == id && offer.acts() != 0 || AskHails.answerable(living) ? living : null;
+		// (someone waiting on your answer to a question has the wheel for it, hails or no; and whoever you just chose something
+		// for keeps it while what you chose shows)
+		return offer.id() == id && offer.acts() != 0 || AskHails.answerable(living) || id == sentTo && hushed() ? living : null;
 	}
 
 	/** The wheel is up on {@code entityId} (so a right click on them is the wheel's, not the talk box's: {@link AskHails#use}). */
@@ -225,7 +253,10 @@ public final class HailsClient {
 			return false;
 		}
 		if (hushed()) {
-			// (a scroll while your words show brings the wheel back, and turns nothing yet)
+			// (a scroll while your words show brings the wheel back, and turns nothing yet; not in the moment of the press)
+			if (Util.getMillis() - saidAt < PRESS_MS) {
+				return true;
+			}
 			saidAt = 0;
 			wheel = 0.0;
 			return true;
@@ -259,40 +290,90 @@ public final class HailsClient {
 		if (who == null || minecraft.gui.screen() != null || minecraft.player.isShiftKeyDown() || minecraft.player.isSpectator()) {
 			return false;
 		}
+		if (hushed()) {
+			// (while what you chose shows, a click is taken and does nothing: the wheel is away; a fresh press blinks the
+			// plate so you can see it's in hand)
+			if (!said) {
+				said = true;
+				nudgedAt = Util.getMillis();
+			}
+			return true;
+		}
 		List<Integer> list = spokes(who);
 		if (list.isEmpty()) {
 			return false;
 		}
 		int spoke = list.get(lit(who, list));
-		if (spoke == TALK && !hushed()) {
+		if (spoke == TALK) {
 			return false;
 		}
-		if (said || hushed()) {
-			// (while your words show, a click is taken and does nothing: the wheel is away)
+		if (said) {
+			// (holding use repeats the click: one choice a press)
 			return true;
 		}
 		said = true;
 		if (spoke >= ANSWER) {
+			pressed(who, list, spoke, true);
 			AskHails.answer(who.getId(), spoke - ANSWER);
-			saidAt = Util.getMillis();
 			lit = 0;
 		} else if (spoke == BACK) {
 			Topic was = open;
 			open = null;
 			lit = Math.max(0, spokes(who).indexOf(TOPIC + (was == null ? 0 : was.ordinal())));
+			turned();
 		} else if (spoke >= TOPIC) {
 			open = Topic.values()[spoke - TOPIC];
 			lit = 0;
+			turned();
 		} else {
 			Act act = Act.values()[spoke];
+			pressed(who, list, spoke, false);
 			ClientPlayNetworking.send(new Hails.Hail(who.getId(), spoke));
-			saidAt = Util.getMillis();
 			open = null;
 			List<Integer> top = spokes(who);
 			int at = top.indexOf(TOPIC + act.topic.ordinal());
 			lit = at >= 0 ? at : Math.max(0, top.indexOf(spoke));
 		}
 		return true;
+	}
+
+	/**
+	 * You took {@code spoke} (an act to say, or an answer): the wheel as it is now is kept to show it pressed, what it says is
+	 * kept for the plate, and it clicks.
+	 */
+	private static void pressed(LivingEntity who, List<Integer> list, int spoke, boolean answer) {
+		Minecraft minecraft = Minecraft.getInstance();
+		pressedLabels = new String[list.size()];
+		for (int i = 0; i < pressedLabels.length; i++) {
+			pressedLabels[i] = Ui.cut(minecraft.font, label(who, list.get(i)).getString(), TopicWheel.LABEL_MAX);
+		}
+		pressedLit = Math.max(0, list.indexOf(spoke));
+		sent = label(who, spoke);
+		answered = answer;
+		sentTo = who.getId();
+		saidAt = Util.getMillis();
+		nudgedAt = 0;
+		click(1.0F, 0.45F);
+	}
+
+	/** A topic opened or Back: a lighter click, and the rim flashes. */
+	private static void turned() {
+		flashAt = Util.getMillis();
+		click(1.35F, 0.3F);
+	}
+
+	/** The wheel's own click, heard only by you. */
+	private static void click(float pitch, float volume) {
+		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), pitch, volume));
+	}
+
+	/** How lit a flash begun at {@code at} still is (1 just begun, 0 gone). */
+	private static float flash(long at) {
+		if (at == 0) {
+			return 0.0F;
+		}
+		long since = Util.getMillis() - at;
+		return since >= FLASH_MS ? 0.0F : 1.0F - (float)since / FLASH_MS;
 	}
 
 	/** The words you just said from the wheel, while they show in its place; null when the wheel is up. */
@@ -310,15 +391,19 @@ public final class HailsClient {
 		return SpeechBubbles.newestSince(minecraft.player.getId(), saidAt - 50);
 	}
 
-	/** The wheel is away: your words show in its place, or they're still on their way from the server. */
+	/**
+	 * The wheel is away (or showing your press): your words show in its place, or what you chose does while they're on their
+	 * way from the server (an answer, for {@link #ANSWER_MS}).
+	 */
 	private static boolean hushed() {
 		if (saidAt == 0) {
 			return false;
 		}
-		if (ownLine() != null) {
+		long since = Util.getMillis() - saidAt;
+		if (since < PRESS_MS || ownLine() != null) {
 			return true;
 		}
-		if (saidAt != 0 && Util.getMillis() - saidAt >= WAIT_MS) {
+		if (since >= (answered ? ANSWER_MS : WAIT_MS)) {
 			// (no words came, or they've faded: the wheel comes back)
 			saidAt = 0;
 		}
@@ -365,21 +450,45 @@ public final class HailsClient {
 			return;
 		}
 		if (hushed()) {
-			// your words, beside the dot where the wheel stood (nothing at all for the moment before they come)
+			if (Util.getMillis() - saidAt < PRESS_MS && pressedLabels.length > 0) {
+				// the wheel as you clicked it, the spoke you took pressed in
+				wheel(graphics, minecraft, who, x, y, pressedLabels, pressedLit, true, 1.0F);
+				return;
+			}
+			// your words, beside the dot where the wheel stood; what you chose until they come
 			Map.Entry<List<FormattedCharSequence>, Integer> line = ownLine();
+			List<FormattedCharSequence> rows;
+			int color;
 			if (line != null) {
-				List<FormattedCharSequence> rows = line.getKey();
-				int w = 0;
-				for (FormattedCharSequence row : rows) {
-					w = Math.max(w, minecraft.font.width(row));
-				}
-				int right = x - GAP;
-				int top = Math.clamp(y - rows.size() * OWN_ROW / 2, 2, Math.max(2, graphics.guiHeight() - rows.size() * OWN_ROW - 2));
-				graphics.fill(right - w - 3, top - 2, right + 2, top + rows.size() * OWN_ROW, HudStyle.PLATE);
-				for (int i = 0; i < rows.size(); i++) {
-					FormattedCharSequence row = rows.get(i);
-					graphics.text(minecraft.font, row, right - minecraft.font.width(row), top + i * OWN_ROW, 0xFF000000 | line.getValue());
-				}
+				rows = line.getKey();
+				color = 0xFF000000 | line.getValue();
+			} else {
+				rows = minecraft.font.split(sent, TopicWheel.LABEL_MAX * 2);
+				color = SENT_TEXT;
+			}
+			if (rows.isEmpty()) {
+				return;
+			}
+			int w = 0;
+			for (FormattedCharSequence row : rows) {
+				w = Math.max(w, minecraft.font.width(row));
+			}
+			int right = x - GAP;
+			int top = Math.clamp(y - rows.size() * OWN_ROW / 2, 2, Math.max(2, graphics.guiHeight() - rows.size() * OWN_ROW - 2));
+			int x0 = right - w - 3, y0 = top - 2, x1 = right + 2, y1 = top + rows.size() * OWN_ROW;
+			graphics.fill(x0, y0, x1, y1, HudStyle.PLATE);
+			// (its rim lit while what you chose is on its way, and blinking at a click taken while the wheel is away)
+			float nudge = flash(nudgedAt);
+			if (line == null || nudge > 0.0F) {
+				int rim = nudge > 0.0F ? lerp(SENT_RIM, 0xFFFFFFFF, nudge) : SENT_RIM;
+				graphics.fill(x0, y0, x1, y0 + 1, rim);
+				graphics.fill(x0, y1 - 1, x1, y1, rim);
+				graphics.fill(x0, y0, x0 + 1, y1, rim);
+				graphics.fill(x1 - 1, y0, x1, y1, rim);
+			}
+			for (int i = 0; i < rows.size(); i++) {
+				FormattedCharSequence row = rows.get(i);
+				graphics.text(minecraft.font, row, right - minecraft.font.width(row), top + i * OWN_ROW, color);
 			}
 			return;
 		}
@@ -392,9 +501,26 @@ public final class HailsClient {
 		for (int i = 0; i < labels.length; i++) {
 			labels[i] = Ui.cut(minecraft.font, label(who, list.get(i)).getString(), TopicWheel.LABEL_MAX);
 		}
+		wheel(graphics, minecraft, who, x, y, labels, at, false, flash(flashAt));
+	}
+
+	/** The wheel itself, left of the dot at {@code x, y}. */
+	private static void wheel(GuiGraphicsExtractor graphics, Minecraft minecraft, LivingEntity who, int x, int y, String[] labels, int at,
+		boolean pressed, float flash) {
 		int cx = x - GAP - TopicWheel.rightRoom(minecraft.font, labels) - RADIUS;
 		int room = RADIUS + TopicWheel.LABEL_HIGH + 2;
 		int cy = Math.clamp(y, room, Math.max(room, graphics.guiHeight() - room));
-		TopicWheel.draw(graphics, minecraft.font, cx, cy, RADIUS, labels, at, WheelCentre.lines(who, offer.id() == who.getId() ? offer.tension() : 0));
+		TopicWheel.draw(graphics, minecraft.font, cx, cy, RADIUS, labels, at, WheelCentre.lines(who, offer.id() == who.getId() ? offer.tension() : 0),
+			pressed, flash);
+	}
+
+	/** {@code a} toward {@code b} by {@code t} (ARGB, each channel). */
+	static int lerp(int a, int b, float t) {
+		int out = 0;
+		for (int shift = 0; shift <= 24; shift += 8) {
+			int ca = a >>> shift & 0xFF, cb = b >>> shift & 0xFF;
+			out |= Math.round(ca + (cb - ca) * t) << shift;
+		}
+		return out;
 	}
 }
