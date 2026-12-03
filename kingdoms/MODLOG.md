@@ -21207,3 +21207,16 @@ Andy's Disasterpiece picks, patch 5 of docs/Disasterpiece-Plan.md (ideas only; o
   - If your guard is downed or killed, the rope drops and you're free.
 - Villagers held at the camp are never taken out to work; only players are.
 - Built; not played.
+
+## 0.16.50 (2026-12-03): legendary parley - talk to a downed legendary Warrior-born from the Tinkerer's tubes (#2711)
+
+- **"Speak with them"** on the body menu of a downed legendary Warrior-born (`LegendaryParley`). They answer by temperament, get up, and then:
+  - Kindhearted, cheerful, devout: join you as a companion.
+  - Dutiful: swear a debt, set off on the road to the nearest town to live there, and come to get you up whenever you're downed near them.
+  - Brave, proud: promise a rematch and walk away.
+  - Hotheaded, spiteful: fight you again for half a minute once up.
+  - Timid: beg, then run.
+  - Greedy: buy you off with 5 emeralds' worth of coin, and go.
+  - Suspicious, gloomy: say nothing and walk off into the caves.
+- Those who go are gone once nobody is within 40 blocks.
+- Built; not played. Unknown: how far a dutiful one gets from the caves to the town on foot before the road takes them out of sight.
