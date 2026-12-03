@@ -60,7 +60,7 @@ public class ZFighterStoryScreen extends Screen {
 
 	/** Where the saga rows start. */
 	private int sagasY() {
-		return top() + 52;
+		return top() + 28;
 	}
 
 	private int questY() {
@@ -121,7 +121,6 @@ public class ZFighterStoryScreen extends Screen {
 		graphics.fill(x, y, x + w, y + H, COLOR_PANEL);
 		graphics.fill(x, y, x + w, y + 2, COLOR_ACCENT);
 		graphics.centeredText(this.font, this.title, this.width / 2, y + 6, COLOR_ACCENT);
-		wrapped(graphics, Component.translatable("screen.jaymospowers.zfighter_story.how"), x + 8, y + 24, w - 16, 2, COLOR_DIM);
 		// the sagas
 		for (int i = 0; i < ZFighterSagas.sagaCount(); i++) {
 			int ry = sagasY() + i * ROW;
@@ -170,5 +169,9 @@ public class ZFighterStoryScreen extends Screen {
 			}
 		}
 		super.extractRenderState(graphics, mouseX, mouseY, a);
+		// (Andy's menu picks, 2026-12-03) how sagas work is the title's hover box; the sagas' own text stays, it's for reading
+		if (mouseY >= y && mouseY < y + 20 && mouseX >= x && mouseX < x + w) {
+			UiStyle.hover(graphics, this.font, this.title, Component.translatable("screen.jaymospowers.zfighter_story.how"), mouseX, mouseY);
+		}
 	}
 }

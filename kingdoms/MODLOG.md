@@ -21104,3 +21104,40 @@ Andy's Disasterpiece picks, patch 5 of docs/Disasterpiece-Plan.md (ideas only; o
 - 84 lines in `lang/parts/out-of-place.json` (home, about, you, thought for each of 7 lands).
 - Villagers already in the world keep their heritage (Andy is starting a new world).
 - Built; not played.
+
+## 0.16.40 (2026-12-03): menu declutter, wave 2 - the mason's table (#2702)
+
+- **Mason's table**: "Draw a plan, use it on the ground where it's to stand, then use it on this table" moved off the screen into the hover box over "No plan in the table". Each design, pattern book and file in the lists has a hover box: who drew it, how many blocks, its size, and whether a settlement's builders can put it up or only a mason's table can (a pattern book's land too). Picking a pattern book no longer writes its details along the bottom; that line is left for the table's answers. "Blank plans: N" says in its box that a drawing uses one up.
+- Every button on the table has a hover box: what it does, or, while it's greyed, what it's waiting on (in the locked orange): Draw needs a picked design and a blank plan, Offer needs a design small enough for builders.
+- Built; not played.
+
+## 0.16.41 (2026-12-03): Town building plans and village wakings no longer hog the server (#2706)
+
+- **Server freezes**: a town looking for a place to build tried every building, three designs each and up to 700 sites
+  a design, in a single tick: several hundred ms on the Deck when nothing fit, again every few minutes. It now looks
+  for at most 8 ms a turn and goes on from where it stopped a second later; all towns together take at most 12 ms of a
+  tick, and each town plans on its own tick instead of all at once. A site found over several turns is checked again
+  before building starts, in case another town claimed it meanwhile. Commands, town needs, storm cellars, Grim sites
+  and a new kingdom's farm still plan in one go.
+- **Village wakings** (kingdoms raised in far towns without a visit) wait while anyone is telling their life story,
+  setting out, or just arrived with the land round them still being made, and for a minute after; they begin no new
+  town and found no kingdom while the server is behind. The search for a far town for a lone castle waits the same way.
+- Planner (Result, SiteSearch, Search, searching), Construction.plan, TownWakes (arriving, behind), ArrivalGround.busy,
+  EpicTowns.seekTick.
+- Built; not played.
+
+## 0.16.42 (2026-12-03): menu declutter, wave 4 - one-off screens and shorter item tooltips (#2707)
+
+- **Item tooltips**: our items' long tooltip lines (over 40 letters) wait behind Shift, with a dim "Hold Shift for more" line; names and short lines stay (`Ui.foldTooltip`). Only Kingdoms' own items.
+- **Growth (feats and paths)**: the right side keeps the picked feat's or path's name, whether it's yours or locked, and the button; what a feat or path does is the hover box of its row or chip and its name (a locked path's box says why, in the locked orange); how feats and paths work is the title's box.
+- **Realm page**: how to join a realm is the hover box over its name, not a paragraph; no relations shows "None on record" with the reason in the Relations heading's box. **Party**: out of a party, the card says so and how to form one is its hover box. **Vow book**: how the terms work is the title's box. **World tiers**: a tier's tale is the hover box over its name, so its effects get the room. **Stables**: each row shows its name; its detail is the row's hover box, and the line under the list now only shows what just happened. **Patron boon**: what the boon does is the hover box of its name and of Call.
+- Built; not played.
+
+## 0.16.43 (2026-12-03): fallen Divine-born - why one of the Divine-born is on the Overworld (#2705)
+
+- **Andy**: the Divine-born live "strictly in the aether kingdoms/ villages"; one on the Overworld needs a reason ("technically a fallen angel"). He picked five: cast down for a crime, fell from a sky battle, came down for love, child of the fallen, hunting something that fled the Aether; and the watchers keep their halo.
+- **Who** (`Fallen`): about one Overworld village in forty has one living among its folk (each MCA villager first in the world, 1 in 400, with no Divine-born within 96 blocks). Each is given a reason: cast down, fell, love, hunting or watcher. Their children, and any other Overworld Divine-born, are children of the fallen. Saved and synced as `Fallen.WHY`.
+- **Look**: the fallen and their children have no halo; hunters and watchers keep it (`VillagerLooks` now draws the halo on Divine-born villagers, so the Aether's have one too: over the head, or round the neck for the Starlit and Seraphic, as on players). The one who fell walks 15% slower (a limp).
+- **Hints, never said outright**: asked about their blood or chatting (`blood_fallen_<reason>`), what they mutter when out of place (`OutOfPlace`), and their neighbours' gossip about them (35% of gossip when one lives within 64 blocks). 54 lines in `lang/parts/fallen.json`.
+- Villagers only: a player who became Divine-born keeps their own story. The hunt is flavour for now.
+- Built; not played.

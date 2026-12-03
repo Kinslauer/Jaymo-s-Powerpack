@@ -182,15 +182,14 @@ final class RigTableScreen extends Screen {
 		int cx = x + PAD, cy = y + UiStyle.HEADER + TAB_H + 6, cw = W - 2 * PAD, ch = H - UiStyle.HEADER - TAB_H - 6 - PAD;
 		tipShown = null;
 		switch (tab) {
-			case 0 -> map(graphics, player, cx, cy, cw, ch);
+			case 0 -> map(graphics, player, mouseX, mouseY, cx, cy, cw, ch);
 			case 1 -> studied(graphics, mouseX, mouseY, cx, cy, cw, ch);
 			default -> orders(graphics, mouseX, mouseY, cx, cy, cw, ch);
 		}
 	}
 
-	private void map(GuiGraphicsExtractor graphics, LocalPlayer player, int cx, int cy, int cw, int ch) {
-		int legendH = 12;
-		int mapH = ch - legendH - 2;
+	private void map(GuiGraphicsExtractor graphics, LocalPlayer player, int mouseX, int mouseY, int cx, int cy, int cw, int ch) {
+		int mapH = ch;
 		graphics.fill(cx, cy, cx + cw, cy + mapH, 0xFF0A0A10);
 		int mx = cx + cw / 2, my = cy + mapH / 2 + 8;
 		graphics.enableScissor(cx, cy, cx + cw, cy + mapH);
@@ -242,7 +241,11 @@ final class RigTableScreen extends Screen {
 		pin(graphics, mx, my, player.getX(), player.getY() + 1.0, player.getZ(), 0xFFFFFFFF, 3, 2);
 		graphics.disableScissor();
 		graphics.outline(cx, cy, cw, mapH, HULL_DARK);
-		UiStyle.line(graphics, font, Component.translatable("gui.jaymospowers.rig_table.legend"), cx, cy + mapH + 3, cw, UiStyle.DIM);
+		// (Andy's menu picks, 2026-12-03) the key to the pins is the map's hover box, not a line under it
+		if (UiStyle.over(mouseX, mouseY, cx, cy, cw, mapH)) {
+			UiStyle.hover(graphics, font, Component.translatable("gui.jaymospowers.rig_table.tab." + TAB_NAMES[0]),
+				Component.translatable("gui.jaymospowers.rig_table.legend"), mouseX, mouseY);
+		}
 	}
 
 	/** A pin on the map: a small square with a stalk up from the ground. */
@@ -257,7 +260,11 @@ final class RigTableScreen extends Screen {
 
 	private void studied(GuiGraphicsExtractor graphics, int mouseX, int mouseY, int cx, int cy, int cw, int ch) {
 		if (ids.isEmpty()) {
-			UiStyle.wrapped(graphics, font, Component.translatable("gui.jaymospowers.rig_table.studied.none"), cx + 2, cy + 4, cw - 8, ch / 10, 10, UiStyle.DIM, false);
+			Component none = Component.translatable("gui.jaymospowers.rig_table.studied.none.short");
+			UiStyle.line(graphics, font, none, cx + 2, cy + 4, cw - 8, UiStyle.DIM);
+			if (UiStyle.over(mouseX, mouseY, cx, cy, cw, 16)) {
+				UiStyle.hover(graphics, font, none, Component.translatable("gui.jaymospowers.rig_table.studied.none"), mouseX, mouseY);
+			}
 			return;
 		}
 		UiStyle.line(graphics, font, Component.translatable("gui.jaymospowers.rig_table.studied.count", ids.size()), cx, cy, cw, UiStyle.DIM);

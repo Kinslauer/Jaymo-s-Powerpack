@@ -896,6 +896,9 @@ public final class JaymosKingdoms implements ModInitializer {
 		Verdants.register();
 		// villagers born into heritages (MCA's and the settlements' own folk), a Warrior-born's tail wrapped or cut
 		VillagerHeritage.register();
+		// (Andy 2026-12-03) folk out of their land's climate remark and are remarked on
+		OutOfPlace.register();
+		Fallen.register();
 		NpcKits.register();
 		// (0.7.509) every villager and townsperson holds a faith (patron gods, patch 11a)
 		LOGGER.debug("faith attachment: {}", Faiths.FAITH);

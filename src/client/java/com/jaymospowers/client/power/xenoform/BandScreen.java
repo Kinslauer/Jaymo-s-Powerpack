@@ -32,7 +32,6 @@ public class BandScreen extends Screen {
 	private static final int MAX_W = 360;
 	private static final int ROW = 20;
 	private static final int TABS = 22;
-	private static final int DETAIL_LINES = 4;
 	private static final int ACCENT = 0xFF5CF07A;
 	private static final String[] TAB_KEYS = {"modules", "skills", "aliens", "looks"};
 	/** The Looks tab: its band rows before the aliens', the preview's width and size, and how fast it turns (radians a tick). */
@@ -67,12 +66,12 @@ public class BandScreen extends Screen {
 	}
 
 	private int rows() {
-		int room = this.height - 8 - UiStyle.HEADER - TABS - UiStyle.detailHeight(DETAIL_LINES) - ROW - 6;
+		int room = this.height - 8 - UiStyle.HEADER - TABS - ROW - 6;
 		return Math.max(3, Math.min(8, room / ROW));
 	}
 
 	private int panelH() {
-		return UiStyle.HEADER + TABS + rows() * ROW + ROW + 6 + UiStyle.detailHeight(DETAIL_LINES);
+		return UiStyle.HEADER + TABS + rows() * ROW + ROW + 6;
 	}
 
 	private int left() {
@@ -315,13 +314,12 @@ public class BandScreen extends Screen {
 		if (tab == 3) {
 			preview(graphics, a);
 		}
-		int dy = y + panelH() - UiStyle.detailHeight(DETAIL_LINES);
-		if (hovered >= 0) {
-			UiStyle.detail(graphics, this.font, x, dy, w, DETAIL_LINES, details.get(hovered)[0], ACCENT, List.of(details.get(hovered)[1]));
-		} else {
-			UiStyle.detail(graphics, this.font, x, dy, w, DETAIL_LINES, null, ACCENT,
-				List.of(Component.translatable("screen.jaymospowers.band.help." + TAB_KEYS[tab])));
-		}
 		super.extractRenderState(graphics, mouseX, mouseY, a);
+		// (Andy's menu picks, 2026-12-03) a row's detail is its hover box; how the tab works is the header's
+		if (hovered >= 0) {
+			UiStyle.hover(graphics, this.font, details.get(hovered)[0], details.get(hovered)[1], mouseX, mouseY);
+		} else if (UiStyle.over(mouseX, mouseY, x, y, w, UiStyle.HEADER)) {
+			UiStyle.hover(graphics, this.font, this.title, Component.translatable("screen.jaymospowers.band.help." + TAB_KEYS[tab]), mouseX, mouseY);
+		}
 	}
 }

@@ -105,7 +105,7 @@ public final class OutOfPlace {
 			}
 			if (!villager.isBaby() && calm(villager) && fresh(villager, now) && random.nextFloat() < SAY_CHANCE) {
 				SAID.put(villager.getUUID(), now);
-				Speech.say(level, villager, line("home", kind, random), Speech.WHITE, HEAR);
+				Speech.say(level, villager, own(villager, kind, random), Speech.WHITE, HEAR);
 			} else {
 				remarkOn(level, villager, kind, now, random);
 			}
@@ -151,10 +151,19 @@ public final class OutOfPlace {
 		}
 		Heritage.Kind own = astray(villager);
 		if (own != null) {
-			return line("home", own, random);
+			return own(villager, own, random);
 		}
 		Heritage.Kind theirs = astray(player);
 		return theirs != null && theirs != VillagerHeritage.of(villager) ? line("you", theirs, random) : null;
+	}
+
+	/**
+	 * What {@code villager} (out of their land, of {@code kind}) mutters of home; one of the Divine-born come down, a hint
+	 * at why they're here ({@link Fallen}).
+	 */
+	private static Component own(LivingEntity villager, Heritage.Kind kind, RandomSource random) {
+		String why = kind == Heritage.Kind.DIVINE ? Fallen.why(villager) : null;
+		return why != null ? Component.translatable("speech.jaymoskingdoms.astray.fallen." + why + "." + random.nextInt(LINES)) : line("home", kind, random);
 	}
 
 	/** One of the {@code which} lines for {@code kind}'s land, its heritage's name for {@code %1$s}. */

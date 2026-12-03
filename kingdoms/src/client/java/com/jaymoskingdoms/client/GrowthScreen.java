@@ -198,16 +198,31 @@ final class GrowthScreen extends Screen {
 				Ui.line(graphics, this.font, Component.translatable("class.jaymoskingdoms." + c.key()), x + 9, ry + 4, LIST_W - 22, picked ? Ui.GOLD : Ui.TEXT);
 			}
 		}
+		// (Andy's menu picks, 2026-12-03) the right side keeps the picked feat's or path's name, its state and the button;
+		// what it does is the hover box of its row (or chip) and its name, how feats and paths work the title's
+		Component hoverTitle = null;
+		List<Component> hoverText = List.of();
+		if (this.feats && hover >= 0 && hover < Feats.Feat.values().length) {
+			Feats.Feat f = Feats.Feat.values()[hover];
+			hoverTitle = Component.translatable("feat.jaymoskingdoms." + f.key());
+			hoverText = List.of(Component.translatable("feat.jaymoskingdoms." + f.key() + ".desc"));
+		}
 		boolean ready = false;
 		if (this.feats) {
 			if (this.pickedFeat >= 0) {
 				Feats.Feat f = Feats.Feat.values()[this.pickedFeat];
-				Ui.detail(graphics, this.font, px, y + HEADER, pw, (h - HEADER - FOOTER - 8) / Ui.LINE, Component.translatable("feat.jaymoskingdoms." + f.key()), Ui.GOLD,
-					List.of(Component.translatable("feat.jaymoskingdoms." + f.key() + ".desc")));
-				ready = owed > 0 && !Feats.has(player, f);
-			} else {
-				Ui.detail(graphics, this.font, px, y + HEADER, pw, (h - HEADER - FOOTER - 8) / Ui.LINE, this.title, Ui.GOLD,
-					List.of(Component.translatable("gui.jaymoskingdoms.growth.feats_help")));
+				Component name = Component.translatable("feat.jaymoskingdoms." + f.key());
+				Ui.line(graphics, this.font, name, px + 9, y + HEADER + 2, pw - 18, Ui.GOLD);
+				boolean has = Feats.has(player, f);
+				if (has || owed == 0) {
+					Ui.line(graphics, this.font, Component.translatable(has ? "gui.jaymoskingdoms.growth.taken" : "gui.jaymoskingdoms.growth.none_owed"),
+						px + 9, y + HEADER + 14, pw - 18, has ? Ui.GOOD : Ui.DIM);
+				}
+				if (Ui.over(mouseX, mouseY, px + 9, y + HEADER, pw - 18, 12)) {
+					hoverTitle = name;
+					hoverText = List.of(Component.translatable("feat.jaymoskingdoms." + f.key() + ".desc"));
+				}
+				ready = owed > 0 && !has;
 			}
 		} else if (this.pickedClass != null) {
 			PlayerClass c = this.pickedClass;
@@ -219,29 +234,49 @@ final class GrowthScreen extends Screen {
 			for (int i = 0; i < rows.size(); i++) {
 				int[] r = rows.get(i);
 				boolean mine = paths.get(i).equals(have), sel = i == this.pickedPath;
-				graphics.fill(r[0], r[1], r[0] + r[2], r[1] + 15, sel ? Ui.ROW_PICKED : Ui.over(mouseX, mouseY, r[0], r[1], r[2], 15) ? Ui.ROW_HOVER : Ui.CHIP);
-				Ui.line(graphics, this.font, Component.translatable("path.jaymoskingdoms." + c.key() + "." + paths.get(i)), r[0] + 5, r[1] + 4, r[2] - 10,
-					mine ? Ui.GOOD : sel ? Ui.GOLD : Ui.TEXT);
+				boolean on = Ui.over(mouseX, mouseY, r[0], r[1], r[2], 15);
+				graphics.fill(r[0], r[1], r[0] + r[2], r[1] + 15, sel ? Ui.ROW_PICKED : on ? Ui.ROW_HOVER : Ui.CHIP);
+				Component name = Component.translatable("path.jaymoskingdoms." + c.key() + "." + paths.get(i));
+				Ui.line(graphics, this.font, name, r[0] + 5, r[1] + 4, r[2] - 10, mine ? Ui.GOOD : sel ? Ui.GOLD : Ui.TEXT);
+				if (on) {
+					hoverTitle = name;
+					hoverText = pathAbout(player, c, paths.get(i));
+				}
 			}
 			int below = y + HEADER + 16 + rows.size() * 17 + 4;
 			if (this.pickedPath >= 0) {
 				String p = paths.get(this.pickedPath);
 				// (Andy's skill-tree locks) walking a path is learned: a path perk in the tree
 				boolean may = Paths.mayWalk(player);
-				List<Component> about = may ? List.of(Component.translatable("path.jaymoskingdoms." + c.key() + "." + p + ".desc"))
-					: List.of(Component.translatable("path.jaymoskingdoms." + c.key() + "." + p + ".desc"),
-						Component.translatable("gui.jaymoskingdoms.growth.path_locked").withColor(Ui.BAD));
-				Ui.detail(graphics, this.font, px, below, pw, Math.max(3, (y + h - FOOTER - below - 6) / Ui.LINE), Component.translatable("path.jaymoskingdoms." + c.key() + "." + p),
-					Ui.GOLD, about);
+				Component name = Component.translatable("path.jaymoskingdoms." + c.key() + "." + p);
+				Ui.line(graphics, this.font, name, px + 9, below + 2, pw - 18, may ? Ui.GOLD : Ui.DIM);
+				if (!may) {
+					Ui.line(graphics, this.font, Component.translatable("gui.jaymoskingdoms.growth.locked"), px + 9, below + 14, pw - 18, Ui.BAD);
+				}
+				if (Ui.over(mouseX, mouseY, px + 9, below, pw - 18, may ? 12 : 24)) {
+					hoverTitle = name;
+					hoverText = pathAbout(player, c, p);
+				}
 				ready = have.isEmpty() && may;
 			}
-		} else {
-			Ui.detail(graphics, this.font, px, y + HEADER, pw, 5, this.title, Ui.GOLD, List.of(Component.translatable("gui.jaymoskingdoms.growth.paths_help")));
+		}
+		if (hoverTitle == null && Ui.over(mouseX, mouseY, x, y, LIST_W, HEADER)) {
+			hoverTitle = this.title;
+			hoverText = List.of(Component.translatable(this.feats ? "gui.jaymoskingdoms.growth.feats_help" : "gui.jaymoskingdoms.growth.paths_help"));
 		}
 		this.take.active = ready;
 		this.take.setMessage(Component.translatable(this.feats ? "gui.jaymoskingdoms.growth.take" : "gui.jaymoskingdoms.growth.walk"));
 		this.featsTab.active = !this.feats;
 		this.pathsTab.active = this.feats;
 		super.extractRenderState(graphics, mouseX, mouseY, a);
+		if (hoverTitle != null) {
+			Ui.hover(graphics, this.font, hoverTitle, hoverText, mouseX, mouseY);
+		}
+	}
+
+	/** A path's hover box: what it does, and (until a Path perk is learned) why it can't be walked yet. */
+	private static List<Component> pathAbout(net.minecraft.world.entity.player.Player player, PlayerClass c, String path) {
+		Component desc = Component.translatable("path.jaymoskingdoms." + c.key() + "." + path + ".desc");
+		return Paths.mayWalk(player) ? List.of(desc) : List.of(desc, Component.translatable("gui.jaymoskingdoms.growth.path_locked").withColor(Ui.LOCKED_WHY));
 	}
 }

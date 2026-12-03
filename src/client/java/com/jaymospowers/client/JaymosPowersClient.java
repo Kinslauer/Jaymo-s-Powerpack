@@ -49,6 +49,10 @@ public class JaymosPowersClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
+		// (Andy's menu picks) our items' long tooltip lines wait behind Shift: after every other tooltip listener
+		net.minecraft.resources.Identifier fold = net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymospowers", "fold_tooltip");
+		net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.addPhaseOrdering(net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE, fold);
+		net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register(fold, (stack, context, flag, lines) -> UiStyle.foldTooltip(stack, lines));
 		com.jaymospowers.armory.PatronWeapons.VIEWER = () -> Minecraft.getInstance().player;
 		// (0.17.67) after every mod's main entrypoint (TaCZ's vanilla registry lookup), for singleplayer worlds
 		com.jaymospowers.power.zfighter.ZFighterDemonRealm.addBiomes();

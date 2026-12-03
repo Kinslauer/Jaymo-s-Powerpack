@@ -26,7 +26,7 @@ import net.minecraft.world.item.Items;
  * and a swap button each, the swaps left and how far up the ladder you are; and the pinned trial on the HUD (top-left rail).
  */
 public class TrialsScreen extends Screen {
-	private static final int W = 300, ROW = 40, H = UiStyle.HEADER + PowerTrials.OPEN * ROW + 24;
+	private static final int W = 300, ROW = 40, H = UiStyle.HEADER + PowerTrials.OPEN * ROW + 8;
 	/** The HUD line's rail row (under the move hints), its padding and line height. */
 	static final int HUD_ROW = 45, PAD = 3, LINE = 10;
 
@@ -125,9 +125,11 @@ public class TrialsScreen extends Screen {
 					: "screen.jaymospowers.trials.waiting"), x + 8, y + UiStyle.HEADER + 4, W - 16, 0xFFE8E0D0);
 			}
 		}
-		UiStyle.line(graphics, this.font, Component.translatable("screen.jaymospowers.trials.how").withStyle(net.minecraft.ChatFormatting.ITALIC),
-			x + 8, y + H - 14, W - 16, 0xFF9A9080);
 		super.extractRenderState(graphics, mouseX, mouseY, a);
+		// (Andy's menu picks, 2026-12-03) how trials work is the header's hover box, not a line along the bottom
+		if (UiStyle.over(mouseX, mouseY, x, y, W, UiStyle.HEADER)) {
+			UiStyle.hover(graphics, this.font, this.title, Component.translatable("screen.jaymospowers.trials.how"), mouseX, mouseY);
+		}
 	}
 
 	/** The pinned trial, small, on the top-left rail. */

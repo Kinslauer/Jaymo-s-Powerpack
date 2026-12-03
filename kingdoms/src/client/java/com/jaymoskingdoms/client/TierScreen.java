@@ -165,9 +165,8 @@ final class TierScreen extends Screen {
 		}
 		int ry = y + HEADER, bottom = y + h - FOOTER - 2;
 		int textW = pw - 20;
-		List<Component> story = List.of(Component.translatable("tier.jaymoskingdoms." + tier.key() + ".desc"));
-		int storyLines = Math.min(3, Ui.detailLines(this.font, pw, null, story));
-		int rowsBottom = bottom - 6 - storyLines * Ui.LINE;
+		// (Andy's menu picks, 2026-12-03) the tier's tale is the hover box over its name, not a box under the rows
+		int rowsBottom = bottom - 4;
 		// (UI text pass) rows past the room scroll slowly through it and back instead of being left off
 		int rowsTop = ry, rowsH = 0;
 		for (Component row : rows) {
@@ -193,7 +192,6 @@ final class TierScreen extends Screen {
 			graphics.disableScissor();
 			Ui.scrollbar(graphics, px + pw - 7, rowsTop, view - 1, view, rowsH, shift);
 		}
-		Ui.detail(graphics, this.font, px, rowsBottom, pw, storyLines, null, tier.color, story);
 
 		if (this.enter != null) {
 			WorldTiers.Tier pick = this.picked != null ? this.picked : current;
@@ -201,6 +199,9 @@ final class TierScreen extends Screen {
 			this.enter.active = pick != current && open(pick);
 		}
 		super.extractRenderState(graphics, mouseX, mouseY, a);
+		if (Ui.over(mouseX, mouseY, px, y, pw, HEADER - 4)) {
+			Ui.hover(graphics, this.font, tier.title(), Component.translatable("tier.jaymoskingdoms." + tier.key() + ".desc"), mouseX, mouseY);
+		}
 	}
 
 	/** Every tier down the left: yours marked, the picked one lit, the locked ones dim. */

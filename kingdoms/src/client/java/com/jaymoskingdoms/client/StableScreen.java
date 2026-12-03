@@ -32,7 +32,7 @@ import net.minecraft.world.item.ItemStack;
  * striped rows that light up under the mouse, and a box under the list with the hovered row in full (or what happened).
  */
 final class StableScreen extends Screen {
-	static final int PANEL_W = 360, PAD = 8, HEADER = 34, FOOTER = 24, DETAIL_LINES = 3, HEADING_H = 14, ROW_H = 24, ICON_W = 28, EMPTY_H = 12, SCROLL_STEP = 12, BUTTON_H = 16;
+	static final int PANEL_W = 360, PAD = 8, HEADER = 34, FOOTER = 24, DETAIL_LINES = 1, HEADING_H = 14, ROW_H = 24, ICON_W = 28, EMPTY_H = 12, SCROLL_STEP = 12, BUTTON_H = 16;
 
 	/** One line of the list: a heading, a section's "none" line, or a row; {@code y} from the list's top. */
 	private record Line(int y, int h, Component heading, StableNet.@Nullable Row row) {
@@ -53,8 +53,6 @@ final class StableScreen extends Screen {
 	private int contentH;
 	private int scroll;
 	/** Where the mouse was when the screen came: until it moves, the box shows what just happened, not the row under it. */
-	private int firstX = Integer.MIN_VALUE, firstY;
-	private boolean moved;
 
 	StableScreen(StableNet.Open open, int scroll) {
 		super(open.title());
@@ -88,7 +86,7 @@ final class StableScreen extends Screen {
 		return Math.max(4, (this.height - panelHeight()) / 2);
 	}
 
-	/** The box under the list: the hovered row in full, or what just happened. */
+	/** The line under the list: what just happened. */
 	private int detailH() {
 		return 10 + DETAIL_LINES * Ui.LINE + 4;
 	}
@@ -224,26 +222,19 @@ final class StableScreen extends Screen {
 				buttonsW += this.font.width(b.text()) + 15;
 			}
 			int textW = x + PANEL_W - PAD - buttonsW - textX - 2;
-			Ui.line(graphics, this.font, r.label(), textX, ly + 3, textW, Ui.TEXT);
-			Ui.line(graphics, this.font, r.detail(), textX, ly + 13, textW, Ui.DIM);
+			// (Andy's menu picks, 2026-12-03) the row's name; its detail is the row's hover box
+			Ui.line(graphics, this.font, r.label(), textX, ly + 8, textW, Ui.TEXT);
 		}
 		graphics.disableScissor();
 		Ui.scrollbar(graphics, x + PANEL_W - 4, top, view, view, contentH, scroll);
-		// the box under the list: the hovered row in full, or what just happened (until the mouse moves off the button pressed)
-		if (firstX == Integer.MIN_VALUE) {
-			firstX = mouseX;
-			firstY = mouseY;
-		}
-		moved |= Math.abs(mouseX - firstX) + Math.abs(mouseY - firstY) > 4;
-		if (hoveredRow != null && (moved || open.note().getString().isEmpty())) {
-			Ui.detail(graphics, this.font, x, top + view, PANEL_W, DETAIL_LINES, hoveredRow.label(), Ui.TEXT, List.of(hoveredRow.detail().copy().withColor(Ui.DIM)));
-		} else if (!open.note().getString().isEmpty()) {
+		// the line under the list: what just happened
+		if (!open.note().getString().isEmpty()) {
 			Ui.detail(graphics, this.font, x, top + view, PANEL_W, DETAIL_LINES, Component.empty(), Ui.TEXT, List.of(open.note().copy().withColor(Ui.TEXT)));
-		} else {
-			Ui.detail(graphics, this.font, x, top + view, PANEL_W, DETAIL_LINES, Component.empty(), Ui.TEXT,
-				List.of(Component.translatable("gui.jaymoskingdoms.stable.hover").withColor(Ui.HINT)));
 		}
 		super.extractRenderState(graphics, mouseX, mouseY, a);
+		if (hoveredRow != null && hovered.isEmpty() && !hoveredRow.detail().getString().isEmpty()) {
+			Ui.hover(graphics, this.font, hoveredRow.label(), hoveredRow.detail(), mouseX, mouseY);
+		}
 		if (!hovered.isEmpty()) {
 			graphics.setTooltipForNextFrame(this.font, hovered, mouseX, mouseY);
 		}

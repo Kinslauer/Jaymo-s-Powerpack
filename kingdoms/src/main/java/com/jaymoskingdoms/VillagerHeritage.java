@@ -96,6 +96,9 @@ public final class VillagerHeritage {
 	 */
 	static final double NEIGHBOURS_RANGE = 64.0;
 	static final float NEIGHBOURS_RARE_CHANCE = 0.3F, NEIGHBOURS_PLAIN_CHANCE = 0.06F;
+	/** (Andy, 2026-12-03) with one of the Divine-born come down living near, the chance the gossip is of them, and its lines. */
+	static final float FALLEN_GOSSIP_CHANCE = 0.35F;
+	static final int FALLEN_GOSSIP_LINES = 3;
 	static final int NEIGHBOURS_ONE_LINES = 4, NEIGHBOURS_MANY_LINES = 3, NEIGHBOURS_MIXED_LINES = 3, NEIGHBOURS_PLAIN_LINES = 3;
 	/** A heritage whose land it is counts this many times over; one that shuns the land (ember in the cold, frost in the heat) this share. */
 	static final int LEAN = 5;
@@ -470,6 +473,8 @@ public final class VillagerHeritage {
 				McaBridge.keepBody(living, kind);
 			}
 		}
+		// (Andy, 2026-12-03) now and then one of the Divine-born come down lives among them; a Divine-born's child is of the fallen
+		Fallen.settle(living, level, kind == null && settled == null);
 		LOADED.add(living);
 	}
 
@@ -637,6 +642,10 @@ public final class VillagerHeritage {
 			// the scouter or the limb they wear, or the Overworld-raised one's own lines
 			return FrostTech.talk(villager, random);
 		}
+		if (kind == Heritage.Kind.DIVINE && Fallen.why(villager) != null) {
+			// (Andy, 2026-12-03) one of the Divine-born on the Overworld hints at why they're there (Fallen)
+			return "fallen_" + Fallen.why(villager);
+		}
 		if (kind != Heritage.Kind.WARRIORBORN) {
 			// up in the Aether, the sky folk's own lines
 			String sky = SkyFolk.talk(villager, kind);
@@ -670,6 +679,7 @@ public final class VillagerHeritage {
 	static @Nullable Component neighbours(ServerLevel level, Entity villager, ServerPlayer player) {
 		java.util.Map<Heritage.Kind, Integer> rare = new java.util.EnumMap<>(Heritage.Kind.class);
 		boolean frostTech = false;
+		LivingEntity fallen = null;
 		for (LivingEntity other : level.getEntitiesOfClass(LivingEntity.class, villager.getBoundingBox().inflate(NEIGHBOURS_RANGE),
 			e -> e != villager && e.isAlive() && eligible(e))) {
 			Heritage.Kind kind = of(other);
@@ -677,8 +687,16 @@ public final class VillagerHeritage {
 				rare.merge(kind, 1, Integer::sum);
 			}
 			frostTech |= FrostTech.wearsWork(other);
+			if (kind == Heritage.Kind.DIVINE && Fallen.why(other) != null && fallen == null) {
+				fallen = other;
+			}
 		}
 		var random = level.getRandom();
+		if (fallen != null && random.nextFloat() < FALLEN_GOSSIP_CHANCE) {
+			// (Andy, 2026-12-03) one of the Divine-born living among them: what's said of why they came down (Fallen)
+			return Component.translatable("talk.jaymoskingdoms.fallen." + Fallen.why(fallen) + "." + random.nextInt(FALLEN_GOSSIP_LINES),
+				Identities.shownName(player), Introductions.called(player, fallen));
+		}
 		if (random.nextFloat() >= (rare.isEmpty() ? NEIGHBOURS_PLAIN_CHANCE : NEIGHBOURS_RARE_CHANCE)) {
 			return null;
 		}

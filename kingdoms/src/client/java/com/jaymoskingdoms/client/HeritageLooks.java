@@ -487,7 +487,7 @@ public final class HeritageLooks extends RenderLayer<AvatarRenderState, PlayerMo
 		return halo;
 	}
 
-	private static void halo(PoseStack poseStack, SubmitNodeCollector collector, net.minecraft.client.model.HumanoidModel<?> model, float age) {
+	static void halo(PoseStack poseStack, SubmitNodeCollector collector, net.minecraft.client.model.HumanoidModel<?> model, float age) {
 		poseStack.pushPose();
 		model.head.translateAndRotate(poseStack);
 		poseStack.translate(0.0F, (-8.0F - HALO_RISE + Mth.sin(age * HALO_SPEED) * HALO_BOB) / 16.0F, 0.0F);
@@ -506,7 +506,7 @@ public final class HeritageLooks extends RenderLayer<AvatarRenderState, PlayerMo
 	private static final Identifier HALO_WHITE = JaymosKingdoms.id("textures/entity/heritage/halo_white.png");
 
 	/** (0.7.320) The halo floating round the neck (body space: the top of the body at y 0). */
-	private static void neckHalo(PoseStack poseStack, SubmitNodeCollector collector, net.minecraft.client.model.HumanoidModel<?> model, float age,
+	static void neckHalo(PoseStack poseStack, SubmitNodeCollector collector, net.minecraft.client.model.HumanoidModel<?> model, float age,
 		int color) {
 		poseStack.pushPose();
 		model.body.translateAndRotate(poseStack);

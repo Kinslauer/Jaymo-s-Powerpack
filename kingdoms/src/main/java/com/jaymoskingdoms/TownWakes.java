@@ -139,7 +139,7 @@ public final class TownWakes {
 		if (!level.structureManager().shouldGenerateStructures()) {
 			return;
 		}
-		if (joining(server)) {
+		if (joining(server) || arriving(server)) {
 			quietUntil = server.getTickCount() + JOIN_QUIET;
 		}
 		if (server.getTickCount() < quietUntil) {
@@ -151,6 +151,10 @@ public final class TownWakes {
 			readSaved(level);
 		}
 		if (waiting == null) {
+			if (behind(server)) {
+				// (no new town's land is begun while the server is behind)
+				return;
+			}
 			String town = nextLand(level);
 			if (town == null) {
 				stopSearch();
@@ -246,12 +250,35 @@ public final class TownWakes {
 		return false;
 	}
 
-	/** Someone is joining: the search stops, and a town being made ready is let go (not passed over) and its land's ticket taken off. */
+	/**
+	 * Someone on the way into the world after joining: telling their life story, held while their start is made, setting
+	 * out, or just arrived with the land round them still being made ({@link ArrivalGround}). The worldgen threads are
+	 * theirs then: on 2026-12-03 a life story set a player down in fresh land, and the Deck ran behind for over a minute
+	 * until its watchdog stopped it.
+	 */
+	static boolean arriving(MinecraftServer server) {
+		if (ArrivalGround.busy()) {
+			return true;
+		}
+		for (net.minecraft.server.level.ServerPlayer p : server.getPlayerList().getPlayers()) {
+			if (LifeStory.departing(p) || StoryGround.waiting(p) || StoryGround.unseen(p)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Whether the server's average tick is over {@link ArrivalGround#BUSY_MS}. */
+	static boolean behind(MinecraftServer server) {
+		return server.getAverageTickTimeNanos() > ArrivalGround.BUSY_MS * 1_000_000L;
+	}
+
+	/** Someone is joining or arriving: the search stops, and a town being made ready is let go (not passed over) and its land's ticket taken off. */
 	private static void hold(ServerLevel level) {
 		stopSearch();
 		if (waiting != null) {
 			level.getChunkSource().removeTicketWithRadius(WAKE, waiting.chunk(), LAND);
-			JaymosKingdoms.LOGGER.info("The waking of the {} at chunk {} waits: a player is joining", waiting.town(), waiting.chunk());
+			JaymosKingdoms.LOGGER.info("The waking of the {} at chunk {} waits: a player is joining or arriving", waiting.town(), waiting.chunk());
 			waiting = null;
 			starts = null;
 		}
@@ -340,6 +367,12 @@ public final class TownWakes {
 			return;
 		}
 		if (!Loaded.made(level, box.minX(), box.minZ(), box.maxX(), box.maxZ())) {
+			return;
+		}
+		if (behind(level.getServer())) {
+			// (founding a kingdom is a lot of work for one tick: it waits for a tick the server has room for, and the wait
+			// isn't counted against its land's time to be made)
+			waiting = new Waiting(w.town(), w.chunk(), w.since() + STEP_TICKS);
 			return;
 		}
 		Faction kingdom = EpicTowns.crown(level, start, w.town());

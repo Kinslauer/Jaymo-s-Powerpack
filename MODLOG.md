@@ -11817,3 +11817,31 @@ and the endings, and Powers plays the beats (`ZFighterTales`). Without Kingdoms 
 - ZFighterPatrol, SalmonRun, FallingStars, WebHive (healing resumes from the same column instead of skipping it),
   ZFighterGapRaids (site finders check the whole build footprint).
 - Built; not played.
+
+## 0.30.79 (2026-12-03): menu declutter, wave 2 - the crafting stations (#2702)
+
+- **Enchanting table**: an enchantment row's hover box now has its name as the title, then its levels, what it does, and, when it can't be taken, why (in the locked orange). The rows still show the name and a short greyed tag (maxed, clashes, no room).
+- **Rig table**: the detail box under the orders is gone; an order's description is its hover box (the "point at an order" hint went with it).
+- **Rig Forge**: the frame's note and its numbers against the standard frame (armour, speeds, shots, missiles) left the middle of the screen; they are the frame button's hover box, in green where better and red where worse, so you can click through frames and read each one.
+- **Tinkers tables**: the side panel keeps only what you need at a glance, and its lines have hover boxes (`SidePanel.tooltip`). Tool Station: the recipe list shows just the tools' names; a name's hover box lists its parts, and "tools of more than 3 parts are made at a Tool Forge" is the list title's box. A finished tool shows its name and what's being done (repair, modifier); its stats are the name's hover box (the result slot's tooltip still has them). Part Builder: the panel says what's still wanted or "Needs 2 Flint (you have 5)"; the part's stats are that line's box, what a weapon head makes is its line's box, a material's worth per item is the title's box, and "parts of this are cast" is a short line with the how-to in its box. Each part in the grid now shows its cost and, with a material in, its stats when you hover it.
+- **Smeltery and foundry**: an unfinished one says only "Not a smeltery yet" / "Not a foundry yet" on the pool; how to build it is the pool's hover box.
+- Kept on purpose: knapping, whittling and fletching already show only names; the rolling mini-game keeps its step hint on screen, since the mouse is busy while it runs.
+- Built; not played.
+
+## 0.30.80 (2026-12-03): menu declutter, wave 3 - each power's screens (#2704)
+
+- **Xeno-Band** (B): the detail box under the rows is gone, so more rows fit; a module's, skill's, alien's or look's description is its row's hover box, and how the tab works is the header's.
+- **Nadir's rules**: a rule's full sentence and what its effect does are its row's hover box; how the rules work is the header's. The box at the bottom is gone.
+- **Z Fighter**: Wishes show just each wish's name and button; the one-line summary and full description are the row's hover box, how wishing works the header's. Drills list just the names (with the last score on the drill it was for); how a drill goes is its hover box, how drills pay is the header's (a running drill keeps its hint on screen, since the mouse is busy). Training: the 4-line box at the bottom is gone (the panel is shorter); a stat's growth and methods, a form's need (in the locked orange) or mastery note, Limit Break's how-to, the aura and each technique's description (and why it can't be learned yet) are hover boxes with the thing's name as the title; a locked form says just "Locked"; what each page is for is the title's box. Creator: what a shape does is the shape button's box. Story: the "how sagas work" lines left the top (the sagas move up); the sagas' own text stays, since it's for reading. Star map: a world's long write-up is the hover box over its picture and name.
+- **Web Slinger**: symbiote Settings show just each setting's name and switch, what it does on hover. The symbiote's status: an order's meaning (or the trust it needs, in the locked orange), the mood's meaning and the strain's nature are hover boxes on the order buttons, the mood row and the strain row, not lines under the orders. The arm's "click one, then another, to swap" is the header's box.
+- Kept on purpose: the radial wheels (gravity rocks, arsenal wing and places, web, Z Fighter, forms, rig) already show only the pointed slice's name and one line under the wheel; the Z Fighter HUD editor keeps its two instruction lines, since the mouse is dragging HUD pieces there; the tournament bracket's footer is one status line; the Darktide shadows screen is already names and buttons.
+- Built; not played.
+
+## 0.30.81 (2026-12-03): menu declutter, wave 4 - one-off screens and shorter item tooltips (#2707)
+
+- **Item tooltips**: our items' tooltips keep their name and short lines (a count, a charge, a stat, a state); any line longer than 40 letters (what it does, how to use it) waits behind Shift, and a dim "Hold Shift for more" line says so (`UiStyle.foldTooltip`, run after every other tooltip listener, shared with Kingdoms and Kitchen through `tools/ui_style.py`). A tooltip that already has its own Shift line (Tinkers tools' traits) is left as it was. Only our own items: vanilla's and other mods' tooltips are untouched.
+- **Affinity pick**: the cells show each power's icon and name; its description is the cell's hover box, and what leaning means is the header's (the box at the bottom is gone).
+- **Wounds screen**: a body part's health and state are its hover box; how treating works is the header's (the box at the bottom is gone).
+- **Trials**: "how trials work" left the bottom line for the header's hover box. **Rig table**: the map's key (white you, cyan drones...) is the map's hover box, and an empty study list says "Nothing studied yet" with how to study in its box. **Gore reader**: a short subtitle; what gold means and how to change a row is the header's box.
+- Kept on purpose: the Codex, the fishing journal, the finisher's question log and the radial wheels.
+- Built; not played.

@@ -40,6 +40,10 @@ public class JaymosKitchenClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
+		// (Andy's menu picks) our items' long tooltip lines wait behind Shift: after every other tooltip listener
+		net.minecraft.resources.Identifier fold = net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymoskitchen", "fold_tooltip");
+		net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.addPhaseOrdering(net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE, fold);
+		net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register(fold, (stack, context, flag, lines) -> KitchenUi.foldTooltip(stack, lines));
 		// a corpse is named to the one looking at it only if they can read it (CorpseEntity#reads)
 		com.jaymoskitchen.corpse.CorpseEntity.viewer = () -> net.minecraft.client.Minecraft.getInstance().player;
 		com.jaymoskitchen.client.corpse.LootGesture.register();

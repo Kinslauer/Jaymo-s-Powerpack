@@ -41,7 +41,8 @@ public final class VillagerLooks {
 	 * On a villager's render state: its heritage, which drawing, whether the eyes glow now, the glow's tint (0: none).
 	 * (0.7.214) {@code style}: its heritage variant's look ({@link VariantLooks}), drawn instead of the first's.
 	 */
-	record Look(Heritage.Kind heritage, int variant, boolean eyesLit, int glow, boolean avatar, VariantLooks.@Nullable Style style, int palette) {
+	record Look(Heritage.Kind heritage, int variant, boolean eyesLit, int glow, boolean avatar, VariantLooks.@Nullable Style style, int palette,
+		boolean halo) {
 	}
 
 	/**
@@ -130,7 +131,9 @@ public final class VillagerLooks {
 		if (avatar && !entity.isInWater() && !entity.isInvisible()) {
 			state.displayFireAnimation = true;
 		}
-		state.setData(KEY, new Look(heritage, variant, lit, glow, avatar, style, heritage == Heritage.Kind.BIOBUILT ? BioForms.palette(entity) : 0));
+		// (Andy, 2026-12-03) the Divine-born's halo: all but the fallen and their children wear it (Fallen)
+		boolean halo = heritage == Heritage.Kind.DIVINE && com.jaymoskingdoms.Fallen.haloed(entity);
+		state.setData(KEY, new Look(heritage, variant, lit, glow, avatar, style, heritage == Heritage.Kind.BIOBUILT ? BioForms.palette(entity) : 0, halo));
 	}
 
 	static final class Layer<S extends HumanoidRenderState> extends RenderLayer<S, HumanoidModel<S>> {
@@ -197,6 +200,18 @@ public final class VillagerLooks {
 			} else if (look.eyesLit() && kind != null && kind.stockEyes != null) {
 				collector.order(2).submitModel(glowing, state, poseStack, RenderTypes.eyes(eyes(state, kind.eyeColor, kind.stockEyes)), lightCoords,
 					OverlayTexture.NO_OVERLAY, look.glow(), null, state.outlineColor);
+			}
+			if (look.halo()) {
+				// as a player's (HeritageLooks): the Starlit and the Seraphic round the neck, the rest over the head
+				if (style != null && (style.variant() == com.jaymoskingdoms.HeritageVariants.Variant.STARLIT
+					|| style.variant() == com.jaymoskingdoms.HeritageVariants.Variant.SERAPHIC)) {
+					if (marks.body.visible) {
+						HeritageLooks.neckHalo(poseStack, collector, marks, state.ageInTicks,
+							style.variant() == com.jaymoskingdoms.HeritageVariants.Variant.STARLIT ? HeritageLooks.STARLIT_HALO : HeritageLooks.SERAPHIC_HALO);
+					}
+				} else if (marks.head.visible) {
+					HeritageLooks.halo(poseStack, collector, marks, state.ageInTicks);
+				}
 			}
 			if (kind == HeritageLooks.Kind.TIDEBORN) {
 				HeritageLooks.finTextures(style);

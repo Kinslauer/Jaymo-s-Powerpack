@@ -22,6 +22,8 @@ import net.minecraft.world.entity.player.Player;
 final class VowBookScreen extends Screen {
 	private static final int ACCENT = 0xFFE8C66A, STRUCK = 0xFFE05050;
 	private static final int W = 380, PAD = 8, ROW = 30, TERM_W = 118, TERM_GAP = 4;
+	/** Where the vow's own text starts, under its title and rule. */
+	private static final int TEXT_TOP = 23;
 	private static final int[] COL_X = {6, 110, 220, 270, 320}, COL_W = {100, 106, 46, 46, 34};
 
 	/** The rule picked, kept while the game runs (the server is told on each Write). */
@@ -74,7 +76,7 @@ final class VowBookScreen extends Screen {
 	}
 
 	private int termsY() {
-		return top() + 34 + ownLines() * 10 + 4;
+		return top() + TEXT_TOP + ownLines() * 10 + 4;
 	}
 
 	private int rulesY() {
@@ -82,7 +84,7 @@ final class VowBookScreen extends Screen {
 	}
 
 	private int panelH() {
-		return 34 + ownLines() * 10 + 4 + Ui.BUTTON_H + 22 + VowBook.MOST * ROW + 30;
+		return TEXT_TOP + ownLines() * 10 + 4 + Ui.BUTTON_H + 22 + VowBook.MOST * ROW + 30;
 	}
 
 	private int top() {
@@ -243,9 +245,8 @@ final class VowBookScreen extends Screen {
 		Ui.panel(g, x, y, W, panelH(), ACCENT);
 		Component title = Component.translatable(this.oath ? "screen.jaymoskingdoms.vow_book.oath" : "screen.jaymoskingdoms.vow_book.pact", this.vowName);
 		Ui.line(g, this.font, title, x + PAD, y + 8, W - PAD * 2, ACCENT);
-		Ui.line(g, this.font, Component.translatable("screen.jaymoskingdoms.vow_book.terms_hint"), x + PAD, y + 20, W - PAD * 2, Ui.DIM);
-		Ui.rule(g, x + 6, x + W - 6, y + 31);
-		int ly = y + 34;
+		Ui.rule(g, x + 6, x + W - 6, y + TEXT_TOP - 3);
+		int ly = y + TEXT_TOP;
 		for (var line : this.font.split(ownText(), W - PAD * 2)) {
 			g.text(this.font, line, x + PAD, ly, Ui.TEXT);
 			ly += 10;
@@ -276,5 +277,9 @@ final class VowBookScreen extends Screen {
 			Ui.line(g, this.font, Component.translatable("screen.jaymoskingdoms.vow_book.no_lines"), x + 8, rulesY() + 4, W - 16, Ui.TEXT);
 		}
 		super.extractRenderState(g, mouseX, mouseY, a);
+		// (Andy's menu picks, 2026-12-03) how the terms work is the title's hover box
+		if (Ui.over(mouseX, mouseY, x, y, W, TEXT_TOP - 3)) {
+			Ui.hover(g, this.font, title, Component.translatable("screen.jaymoskingdoms.vow_book.terms_hint"), mouseX, mouseY);
+		}
 	}
 }

@@ -1,4 +1,0 @@
-# menu declutter, wave 2 - the mason's table
-- **Mason's table**: "Draw a plan, use it on the ground where it's to stand, then use it on this table" moved off the screen into the hover box over "No plan in the table". Each design, pattern book and file in the lists has a hover box: who drew it, how many blocks, its size, and whether a settlement's builders can put it up or only a mason's table can (a pattern book's land too). Picking a pattern book no longer writes its details along the bottom; that line is left for the table's answers. "Blank plans: N" says in its box that a drawing uses one up.
-- Every button on the table has a hover box: what it does, or, while it's greyed, what it's waiting on (in the locked orange): Draw needs a picked design and a blank plan, Offer needs a design small enough for builders.
-- Built; not played.

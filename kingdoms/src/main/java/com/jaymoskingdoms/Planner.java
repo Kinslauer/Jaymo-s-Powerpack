@@ -118,6 +118,16 @@ public final class Planner {
 	/** (0.7.490) Builds that stand on the shore, by entry: {the blueprint row their water end starts at, the least of their columns over water}. */
 	private static final Map<String, int[]> SHORE = new HashMap<>();
 	private static final Map<Integer, Map<Item, Integer>> NEEDS = new HashMap<>();
+	/**
+	 * How long one background plan may search in a tick (ns). A town with nowhere to build used to try every building,
+	 * three designs each and up to {@link #MAX_CANDIDATES} sites a design, in a single tick: several hundred ms on the
+	 * Deck, again every few minutes. Past this the search stops and goes on from there the next time ({@link #SEARCHES}).
+	 */
+	static final long BUDGET_NANOS = 8_000_000L;
+	/** Ticks a search that ended with no site, or one not gone on with, is kept before it starts over (land and claims change). */
+	static final long SEARCH_KEEP_TICKS = 2400L;
+	/** Each faction's background search under way, or ended with no site, by faction and the building asked for. */
+	private static final Map<String, Search> SEARCHES = new HashMap<>();
 	private static final Map<Integer, Long> NEEDS_AT = new HashMap<>();
 
 	private Planner() {
@@ -264,9 +274,38 @@ public final class Planner {
 	 * say (operators). Returns the project, or null if there's nothing to build or nowhere to put it.
 	 */
 	static Works.@Nullable Project plan(ServerLevel level, Faction f, boolean force, @Nullable String only) {
+		return plan(level, f, force, only, Long.MAX_VALUE).project();
+	}
+
+	/**
+	 * What a background plan came to: a project started, nothing (no building, or nowhere to put it), or {@code unfinished}:
+	 * the time ran out mid-search, and the next call goes on where it stopped.
+	 */
+	record Result(Works.@Nullable Project project, boolean unfinished) {
+		static final Result NONE = new Result(null, false);
+		static final Result UNFINISHED = new Result(null, true);
+	}
+
+	/** Whether {@code faction} has a background search to go on with. */
+	static boolean searching(int faction) {
+		String prefix = faction + "|";
+		for (Map.Entry<String, Search> e : SEARCHES.entrySet()) {
+			if (e.getKey().startsWith(prefix) && !e.getValue().ended) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * {@link #plan(ServerLevel, Faction, boolean, String)} that stops looking for a site once {@code deadline}
+	 * ({@link System#nanoTime}) has passed, and goes on with the same search at the next call. A search is started over
+	 * once the faction's works change or it's {@link #SEARCH_KEEP_TICKS} old.
+	 */
+	static Result plan(ServerLevel level, Faction f, boolean force, @Nullable String only, long deadline) {
 		MinecraftServer server = level.getServer();
 		if (!force && !ready(level, f)) {
-			return null;
+			return Result.NONE;
 		}
 		Works.Site works = Works.of(server, f.id());
 		// a lord's plot first
@@ -292,7 +331,7 @@ public final class Planner {
 					long variant = attempt < VARIANT_TRIES ? variant(level, f, e.id(), attempt) : 0L;
 					Placing at = onPlot(f, plot, e.maker().make(level, f, variant));
 					if (at != null) {
-						return start(level, f, e.id(), at, plot.id(), variant);
+						return new Result(start(level, f, e.id(), at, plot.id(), variant), false);
 					}
 				}
 			}
@@ -310,20 +349,77 @@ public final class Planner {
 			Enclosure.Piece piece = Enclosure.next(level, f);
 			Blueprint.Entry wallEntry = piece == null ? null : entry(f, piece.entry());
 			if (piece != null && wallEntry != null) {
-				return start(level, f, piece.entry(), new Placing(piece.origin(), piece.rotation(), 0.0, true), -1,
-					variant(level, f, piece.entry(), 0));
+				return new Result(start(level, f, piece.entry(), new Placing(piece.origin(), piece.rotation(), 0.0, true), -1,
+					variant(level, f, piece.entry(), 0)), false);
 			}
 		}
-		for (Blueprint.Entry e : choices) {
-			for (int attempt = 0; attempt < VARIANT_TRIES; attempt++) {
-				long variant = variant(level, f, e.id(), attempt);
-				Placing at = site(level, f, e.id(), e.maker().make(level, f, variant));
-				if (at != null) {
-					return start(level, f, e.id(), at, -1, variant);
+		String key = f.id() + "|" + only;
+		long stamp = stamp(works);
+		long now = level.getGameTime();
+		Search s = SEARCHES.get(key);
+		// (an unfinished search is let go only when the works change or it hasn't been gone on with for a while, never for
+		// its age: one too big to end in the keeping time would otherwise start over for ever)
+		if (deadline == Long.MAX_VALUE || s == null || s.stamp != stamp || now - s.touched >= SEARCH_KEEP_TICKS) {
+			s = new Search(stamp, List.copyOf(choices), now);
+			if (deadline != Long.MAX_VALUE) {
+				SEARCHES.put(key, s);
+			}
+		}
+		s.touched = s.ended ? s.touched : now;
+		if (s.ended) {
+			return Result.NONE;
+		}
+		for (; s.choice < s.choices.size(); s.choice++, s.attempt = 0, s.site = null) {
+			Blueprint.Entry e = s.choices.get(s.choice);
+			for (; s.attempt < VARIANT_TRIES; s.attempt++, s.site = null) {
+				long variant = variant(level, f, e.id(), s.attempt);
+				if (s.site == null) {
+					s.site = new SiteSearch(level, f, e.id(), e.maker().make(level, f, variant));
+				}
+				if (!s.site.run(level, f, deadline)) {
+					return Result.UNFINISHED;
+				}
+				if (s.site.best != null && !s.site.stillFits(level, f)) {
+					// (claimed by another faction while this search went on over several ticks: look again for this design)
+					s.attempt--;
+					continue;
+				}
+				if (s.site.best != null) {
+					SEARCHES.remove(key);
+					return new Result(start(level, f, e.id(), s.site.best, -1, variant), false);
 				}
 			}
 		}
-		return null;
+		// (kept, ended, so a Master Builder's pick with no site doesn't search all over again before the rest each time;
+		// it's looked through afresh once it has been ended for the keeping time)
+		s.ended = true;
+		s.touched = now;
+		return Result.NONE;
+	}
+
+	/**
+	 * What a kept search hangs on: the faction's works (the designs tried depend on them). The buildings it chooses among
+	 * are the ones it began with: a town grown by a villager meanwhile doesn't start it over.
+	 */
+	private static long stamp(Works.Site works) {
+		return works.built().size() * 31L + works.projects().size() * 961L + works.plots().size() * 29791L;
+	}
+
+	/** A background plan's place in its choices: the building, its design try, and that design's site search. */
+	private static final class Search {
+		final long stamp;
+		final List<Blueprint.Entry> choices;
+		/** When it was last gone on with, or when it ended. */
+		long touched;
+		int choice, attempt;
+		@Nullable SiteSearch site;
+		boolean ended;
+
+		Search(long stamp, List<Blueprint.Entry> choices, long touched) {
+			this.stamp = stamp;
+			this.choices = choices;
+			this.touched = touched;
+		}
 	}
 
 	/**
@@ -471,54 +567,106 @@ public final class Planner {
 
 	/** The best open site for {@code bp} in {@code f}'s land, ring by ring out from the seat; null if none. */
 	static @Nullable Placing site(ServerLevel level, Faction f, String entry, Blueprint bp) {
-		int[] rings = RINGS.getOrDefault(entry, new int[] {RING_MIN, MAX_RADIUS});
-		int[] shore = SHORE.get(entry);
-		int reach = Math.min(rings[1], landRadius(f));
-		Palette palette = Palette.at(level, f.seat());
-		List<int[]> taken = taken(level, f);
-		Placing best = null;
-		int firstRing = -1, candidates = 0, ringIndex = 0;
-		double start = (f.id() * 0.618) % 1.0 * Math.PI * 2.0;
-		Works.Site works = Works.of(level.getServer(), f.id());
-		boolean town = WalledTowns.walled(level.getServer(), f);
-		for (int r = Math.max(rings[0], SEAT_CLEAR + Math.max(bp.width(), bp.depth())); r <= reach; r += RING_STEP, ringIndex++) {
-			if (firstRing >= 0 && ringIndex > firstRing + RING_LOOKAHEAD) {
-				break;
-			}
-			int angles = Math.max(MIN_ANGLES, (int)(Math.PI * 2.0 * r / ANGLE_SPACING));
-			for (int i = 0; i < angles && candidates < MAX_CANDIDATES; i++) {
-				double a = start + (i + (ringIndex % 2) * 0.5) / angles * Math.PI * 2.0;
-				BlockPos center = f.seat().offset((int)Math.round(Math.cos(a) * r), 0, (int)Math.round(Math.sin(a) * r));
-				if (!com.jaymoskingdoms.Loaded.made(level, center)) {
-					continue;
-				}
-				candidates++;
-				Rotation rotation = facing(Direction.getApproximateNearest(f.seat().getX() - center.getX(), 0, f.seat().getZ() - center.getZ()));
-				int[] size = turned(bp, rotation);
-				BlockPos corner = center.offset(-size[0] / 2, 0, -size[1] / 2);
-				// (0.7.490) a walled town's builders keep inside its newest wall and off its band's plots, whatever rectangle it had
-				if (town ? !WalledTowns.plannable(level, f, corner.getX() - GAP, corner.getZ() - GAP, corner.getX() + size[0] + GAP,
-					corner.getZ() + size[1] + GAP) : !Enclosure.inside(works, corner.getX() - GAP, corner.getZ() - GAP, corner.getX() + size[0] + GAP,
-					corner.getZ() + size[1] + GAP)) {
-					continue;
-				}
-				Footing footing = check(level, f, corner, size[0], size[1], bp.height(), taken, rotation, bp.depth(), shore);
-				if (footing == null) {
-					continue;
-				}
-				int floor = footing.floor();
-				double score = ringIndex * RING_WEIGHT + road(level, palette, corner.atY(floor), size[0], size[1])
-					+ (footing.ruins() ? RUINS_PENALTY : 0.0);
-				if (best == null || score < best.score()) {
-					best = new Placing(corner.atY(floor), rotation, score, footing.ruins());
-				}
-				// (only natural ground ends the search: old structures nearer in are weighed against it)
-				if (firstRing < 0 && !footing.ruins()) {
-					firstRing = ringIndex;
-				}
-			}
+		SiteSearch search = new SiteSearch(level, f, entry, bp);
+		search.run(level, f, Long.MAX_VALUE);
+		return search.best;
+	}
+
+	/**
+	 * {@link #site}'s search, ring by ring out from the seat, able to stop when its time is up and go on from the same
+	 * site at the next {@link #run}. What other factions have claimed is read afresh at each run.
+	 */
+	static final class SiteSearch {
+		private final Blueprint bp;
+		private final int @Nullable [] shore;
+		private final int reach;
+		private final Palette palette;
+		private final double start;
+		private int r, ringIndex, i, candidates, firstRing = -1;
+		private boolean done;
+		private int runs;
+		@Nullable Placing best;
+
+		SiteSearch(ServerLevel level, Faction f, String entry, Blueprint bp) {
+			this.bp = bp;
+			int[] rings = RINGS.getOrDefault(entry, new int[] {RING_MIN, MAX_RADIUS});
+			this.shore = SHORE.get(entry);
+			this.reach = Math.min(rings[1], landRadius(f));
+			this.palette = Palette.at(level, f.seat());
+			this.start = (f.id() * 0.618) % 1.0 * Math.PI * 2.0;
+			this.r = Math.max(rings[0], SEAT_CLEAR + Math.max(bp.width(), bp.depth()));
 		}
-		return best;
+
+		/**
+		 * Looks on until the search is done (true; {@link #best} is the answer) or {@code deadline} has passed (false;
+		 * call again). At least one site is looked at each run, so it always gets further.
+		 */
+		boolean run(ServerLevel level, Faction f, long deadline) {
+			if (done) {
+				return true;
+			}
+			runs++;
+			List<int[]> taken = taken(level, f);
+			Works.Site works = Works.of(level.getServer(), f.id());
+			boolean town = WalledTowns.walled(level.getServer(), f);
+			boolean looked = false;
+			for (; r <= reach; r += RING_STEP, ringIndex++, i = 0) {
+				if (firstRing >= 0 && ringIndex > firstRing + RING_LOOKAHEAD) {
+					break;
+				}
+				int angles = Math.max(MIN_ANGLES, (int)(Math.PI * 2.0 * r / ANGLE_SPACING));
+				for (; i < angles && candidates < MAX_CANDIDATES; i++) {
+					if (looked && System.nanoTime() > deadline) {
+						return false;
+					}
+					looked = true;
+					double a = start + (i + (ringIndex % 2) * 0.5) / angles * Math.PI * 2.0;
+					BlockPos center = f.seat().offset((int)Math.round(Math.cos(a) * r), 0, (int)Math.round(Math.sin(a) * r));
+					if (!com.jaymoskingdoms.Loaded.made(level, center)) {
+						continue;
+					}
+					candidates++;
+					Rotation rotation = facing(Direction.getApproximateNearest(f.seat().getX() - center.getX(), 0, f.seat().getZ() - center.getZ()));
+					int[] size = turned(bp, rotation);
+					BlockPos corner = center.offset(-size[0] / 2, 0, -size[1] / 2);
+					// (0.7.490) a walled town's builders keep inside its newest wall and off its band's plots, whatever rectangle it had
+					if (town ? !WalledTowns.plannable(level, f, corner.getX() - GAP, corner.getZ() - GAP, corner.getX() + size[0] + GAP,
+						corner.getZ() + size[1] + GAP) : !Enclosure.inside(works, corner.getX() - GAP, corner.getZ() - GAP, corner.getX() + size[0] + GAP,
+						corner.getZ() + size[1] + GAP)) {
+						continue;
+					}
+					Footing footing = check(level, f, corner, size[0], size[1], bp.height(), taken, rotation, bp.depth(), shore);
+					if (footing == null) {
+						continue;
+					}
+					int floor = footing.floor();
+					double score = ringIndex * RING_WEIGHT + road(level, palette, corner.atY(floor), size[0], size[1])
+						+ (footing.ruins() ? RUINS_PENALTY : 0.0);
+					if (best == null || score < best.score()) {
+						best = new Placing(corner.atY(floor), rotation, score, footing.ruins());
+					}
+					// (only natural ground ends the search: old structures nearer in are weighed against it)
+					if (firstRing < 0 && !footing.ruins()) {
+						firstRing = ringIndex;
+					}
+				}
+			}
+			done = true;
+			return true;
+		}
+
+		/**
+		 * Whether {@link #best} still fits: a search that ran over several ticks checked it against what was claimed then,
+		 * and another faction may have staked the ground since. One that ran in one go needs no second look.
+		 */
+		boolean stillFits(ServerLevel level, Faction f) {
+			if (best == null || runs <= 1) {
+				return best != null;
+			}
+			int[] size = turned(bp, best.rotation());
+			// (check reads only land made and loaded, and turns the site down otherwise)
+			return check(level, f, best.origin(), size[0], size[1], bp.height(), taken(level, f), best.rotation(), bp.depth(), shore) != null;
+		}
 	}
 
 	/**
@@ -787,10 +935,12 @@ public final class Planner {
 	static void forget(int faction) {
 		NEEDS.remove(faction);
 		NEEDS_AT.remove(faction);
+		SEARCHES.keySet().removeIf(k -> k.startsWith(faction + "|"));
 	}
 
 	static void clear() {
 		NEEDS.clear();
 		NEEDS_AT.clear();
+		SEARCHES.clear();
 	}
 }

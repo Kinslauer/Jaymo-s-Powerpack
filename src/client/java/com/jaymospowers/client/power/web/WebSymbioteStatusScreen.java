@@ -24,7 +24,7 @@ import net.minecraft.util.Mth;
  * (server side); the lit button is the order it holds. Everything is read from the synced state and mind.
  */
 final class WebSymbioteStatusScreen extends Screen {
-	private static final int W = 250, BASE_H = 209 + 12, GRUDGE_ROW = 10, GRUDGE_HEAD = 14;
+	private static final int W = 250, BASE_H = 187 + 18, GRUDGE_ROW = 10, GRUDGE_HEAD = 14;
 	private static final int ACCENT = 0xFF8A5AB0;
 	private static final int ROW_H = 13;
 	/** The Settings button at the panel's bottom left. */
@@ -34,6 +34,8 @@ final class WebSymbioteStatusScreen extends Screen {
 	private static final int[] ORDERS = {WebSymbioteMind.PROTECT, WebSymbioteMind.HUNT, WebSymbioteMind.HIDE, WebSymbioteMind.ORDER_NONE};
 
 	private int hovered = -1;
+	/** The status rows with a hover box: the strain (its nature) and the mood (what it means). */
+	private static final int STRAIN_ROW = 0, MOOD_ROW = 4;
 
 	/** The panel's height: the base page, and a section for what it holds against anyone when there is any. */
 	private int panelHeight() {
@@ -183,23 +185,10 @@ final class WebSymbioteStatusScreen extends Screen {
 				graphics.fill(bx + 3, by + BUTTON_H - 3, bx + BUTTON_W - 3, by + BUTTON_H - 1, ACCENT);
 			}
 		}
-		// what the hovered button (or, failing that, the mood) means
-		int opens = hovered >= 0 ? WebSymbioteMind.orderTrust(player, ORDERS[hovered]) : 0;
-		Component tip = hovered >= 0 && mind.trust() < opens
-			? Component.translatable("gui.jaymospowers.web_symbiote.order.red_locked", opens)
-			: hovered >= 0 && WebSymbioteMind.red(player)
-			? Component.translatable("gui.jaymospowers.web_symbiote.order." + WebSymbioteMind.orderName(ORDERS[hovered]) + ".red_tip")
-			: hovered >= 0
-			? Component.translatable("gui.jaymospowers.web_symbiote.order." + WebSymbioteMind.orderName(ORDERS[hovered]) + ".tip")
-			: Component.translatable("gui.jaymospowers.web_symbiote.mood." + mood.key() + ".tip");
-		UiStyle.line(graphics, font, tip, x + 10, buttonY() + BUTTON_H + 5, W - 20, UiStyle.HINT);
-		// its nature, in a line
-		UiStyle.line(graphics, font, Component.translatable("gui.jaymospowers.web_symbiote.status.blurb." + state.kind().name().toLowerCase(Locale.ROOT)),
-			x + 10, buttonY() + BUTTON_H + 17, W - 20, UiStyle.DIM);
 		// what it remembers: who hurt you, and how much
 		var grudges = WebGrudges.book(player).entries();
 		if (!grudges.isEmpty()) {
-			int gy = buttonY() + BUTTON_H + 30;
+			int gy = buttonY() + BUTTON_H + 8;
 			UiStyle.rule(graphics, x + 6, x + W - 6, gy - 3);
 			UiStyle.line(graphics, font, Component.translatable("gui.jaymospowers.web_symbiote.status.grudges"), x + 10, gy, W - 20, ACCENT);
 			for (int i = 0; i < grudges.size(); i++) {
@@ -212,6 +201,26 @@ final class WebSymbioteStatusScreen extends Screen {
 		UiStyle.button(graphics, font, x + 8, settingsY(), SETTINGS_W, SETTINGS_H, Component.translatable("gui.jaymospowers.web_symbiote.status.settings"), ACCENT,
 			UiStyle.over(mouseX, mouseY, x + 8, settingsY(), SETTINGS_W, SETTINGS_H), true);
 		UiStyle.lineRight(graphics, font, Component.translatable("gui.jaymospowers.web_symbiote.status.close"), x + W - 8, y + h - 12, 60, UiStyle.HINT);
+		// (Andy's menu picks, 2026-12-03) what an order does (or why it's shut), what the mood means and the strain's nature
+		// are hover boxes, not lines under the orders
+		if (hovered >= 0) {
+			int opens = WebSymbioteMind.orderTrust(player, ORDERS[hovered]);
+			String order = "gui.jaymospowers.web_symbiote.order." + WebSymbioteMind.orderName(ORDERS[hovered]);
+			if (mind.trust() < opens) {
+				UiStyle.hoverLocked(graphics, font, Component.translatable(order), null,
+					Component.translatable("gui.jaymospowers.web_symbiote.order.red_locked", opens), mouseX, mouseY);
+			} else {
+				UiStyle.hover(graphics, font, Component.translatable(order), Component.translatable(order + (WebSymbioteMind.red(player) ? ".red_tip" : ".tip")),
+					mouseX, mouseY);
+			}
+		} else if (UiStyle.over(mouseX, mouseY, x + 4, rowY + MOOD_ROW * ROW_H - 1, W - 8, ROW_H - 1)) {
+			UiStyle.hover(graphics, font, Component.translatable("gui.jaymospowers.web_symbiote.mood." + mood.key()),
+				Component.translatable("gui.jaymospowers.web_symbiote.mood." + mood.key() + ".tip"), mouseX, mouseY);
+		} else if (UiStyle.over(mouseX, mouseY, x + 4, rowY + STRAIN_ROW * ROW_H - 1, W - 8, ROW_H - 1)) {
+			String kind = state.kind().name().toLowerCase(Locale.ROOT);
+			UiStyle.hover(graphics, font, Component.translatable("gui.jaymospowers.web_symbiote.status.strain." + kind),
+				Component.translatable("gui.jaymospowers.web_symbiote.status.blurb." + kind), mouseX, mouseY);
+		}
 	}
 
 	private void row(GuiGraphicsExtractor graphics, int index, int rowY, int labelX, String label, Component value, int color, int valueX) {
