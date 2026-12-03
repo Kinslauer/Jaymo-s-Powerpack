@@ -379,6 +379,10 @@ public final class Visitors {
 			double angle = random.nextDouble() * Math.PI * 2;
 			int r = 6 + random.nextInt(ROAM);
 			BlockPos column = f.seat().offset((int)(Math.cos(angle) * r), 0, (int)(Math.sin(angle) * r));
+			// (land out there not made and loaded yet: a look round near the seat instead)
+			if (!Loaded.made(level, column)) {
+				return new Roam(Construction.standable(level, f.seat().offset(random.nextInt(9) - 4, 0, random.nextInt(9) - 4), 3), now, linger, false);
+			}
 			return new Roam(Construction.standable(level, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column), 3), now, linger, false);
 		}
 		return new Roam(Construction.standable(level, f.seat().offset(random.nextInt(9) - 4, 0, random.nextInt(9) - 4), 3), now, linger, true);

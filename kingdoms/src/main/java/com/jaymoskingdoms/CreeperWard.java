@@ -450,6 +450,8 @@ public final class CreeperWard {
             int restored = 0;
             for (RewindBlock rb : List.copyOf(blocks)) {
                 if (restored >= 8) break;
+                // Leave it for a later tick while its chunk is not loaded
+                if (!Loaded.made(level, rb.pos())) continue;
                 if (!level.getBlockState(rb.pos()).canBeReplaced()) {
                     // Player placed something there: skip this block
                     blocks.remove(rb);

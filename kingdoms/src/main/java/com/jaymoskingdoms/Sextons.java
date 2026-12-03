@@ -600,12 +600,15 @@ public final class Sextons {
 	/** Where {@code f}'s burying ground could have its lantern: open ground beside its first headstone; null with no graves, or no lantern needed. */
 	private static @Nullable BlockPos lanternSpot(ServerLevel level, Faction f) {
 		BlockPos first = Bearers.firstGrave(level, f.id());
-		if (first == null || !level.isLoaded(first)
+		if (first == null || !Loaded.made(level, first)
 			|| level.getPoiManager().findClosest(h -> h.is(POI), first, LANTERN_REACH / 2, PoiManager.Occupancy.ANY).isPresent()) {
 			return null;
 		}
 		for (int[] o : LANTERN_SPOTS) {
 			int x = first.getX() + o[0], z = first.getZ() + o[1];
+			if (!Loaded.made(level, x, z)) {
+				continue;
+			}
 			BlockPos top = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
 			if (Math.abs(top.getY() - first.getY()) <= 2 && level.getBlockState(top).canBeReplaced() && level.getBlockState(top.above()).isAir()
 				&& level.getFluidState(top).isEmpty() && level.getBlockState(top.below()).isFaceSturdy(level, top.below(), Direction.UP)

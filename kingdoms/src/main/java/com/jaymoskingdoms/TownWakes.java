@@ -47,9 +47,10 @@ import org.jspecify.annotations.Nullable;
  * Which lands are done is read from the kingdoms that stand (the land round each seat); those with no town left are
  * saved ({@link Saved}), so a restart doesn't look through them all again.
  *
- * <p>It waits while anyone is on or joining ({@link #playing}), as Chunky's pre-generation does: a town's land keeps the
- * Deck's few worldgen threads busy for minutes, and a player joining then waited behind it for their own chunks until the
- * join gave up (2026-12-02, after each restart). A town being made ready is let go then, and looked for again later.
+ * <p>It waits while anyone is joining and for {@link #JOIN_QUIET} after ({@link #joining}): a town's land keeps the Deck's
+ * few worldgen threads busy for minutes, and a player joining then waited behind it for their own chunks until the join
+ * gave up (2026-12-02, after each restart). A town being made ready is let go then, and looked for again later. Players
+ * already on don't stop it, so it still runs in singleplayer, where the host is always on.
  */
 public final class TownWakes {
 	/** Kingdoms each land should hold before its towns are left to be found by players. */
@@ -61,6 +62,10 @@ public final class TownWakes {
 	/** The chunks made round a town's start while it waits. */
 	static final int LAND = 10;
 	private static final TicketType WAKE = new TicketType(300L, TicketType.FLAG_LOADING);
+	/** Ticks after a player has joined before the waking goes on: their own land is made first. */
+	static final int JOIN_QUIET = 1200;
+	/** The server tick before which the waking waits, set while someone is joining. */
+	private static int quietUntil;
 
 	/** Start chunks (packed) already founded in or passed over; the lands that have nothing left to look at. */
 	private static final Set<Long> PASSED = new HashSet<>();
@@ -114,6 +119,7 @@ public final class TownWakes {
 			EXHAUSTED.clear();
 			UNSURE.clear();
 			LANDS.clear();
+			quietUntil = 0;
 			read = false;
 			waiting = null;
 			starts = null;
@@ -133,7 +139,10 @@ public final class TownWakes {
 		if (!level.structureManager().shouldGenerateStructures()) {
 			return;
 		}
-		if (playing(server)) {
+		if (joining(server)) {
+			quietUntil = server.getTickCount() + JOIN_QUIET;
+		}
+		if (server.getTickCount() < quietUntil) {
 			hold(level);
 			return;
 		}
@@ -218,17 +227,14 @@ public final class TownWakes {
 		return level.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(Identifier.parse(town));
 	}
 
-	/** Anyone on, or on the way in (logging in, or being sent the server's setup before they appear). */
-	static boolean playing(MinecraftServer server) {
-		if (!server.getPlayerList().getPlayers().isEmpty()) {
-			return true;
-		}
+	/** Someone on the way in: logging in, or being sent the server's setup (and their land) before they appear. */
+	static boolean joining(MinecraftServer server) {
 		ServerConnectionListener listener = server.getConnection();
 		if (listener == null) {
 			return false;
 		}
 		List<Connection> all = listener.getConnections();
-		// (the list is the game's synchronized one, added to from the network threads)
+		// (the game's synchronized list: its own tick adds to it holding the same lock)
 		synchronized (all) {
 			for (Connection c : all) {
 				if (c.isConnected() && (c.getPacketListener() instanceof ServerLoginPacketListenerImpl
@@ -240,12 +246,12 @@ public final class TownWakes {
 		return false;
 	}
 
-	/** Someone is on: the search stops, and a town being made ready is let go (not passed over) and its land's ticket taken off. */
+	/** Someone is joining: the search stops, and a town being made ready is let go (not passed over) and its land's ticket taken off. */
 	private static void hold(ServerLevel level) {
 		stopSearch();
 		if (waiting != null) {
 			level.getChunkSource().removeTicketWithRadius(WAKE, waiting.chunk(), LAND);
-			JaymosKingdoms.LOGGER.info("The waking of the {} at chunk {} waits: a player is on", waiting.town(), waiting.chunk());
+			JaymosKingdoms.LOGGER.info("The waking of the {} at chunk {} waits: a player is joining", waiting.town(), waiting.chunk());
 			waiting = null;
 			starts = null;
 		}

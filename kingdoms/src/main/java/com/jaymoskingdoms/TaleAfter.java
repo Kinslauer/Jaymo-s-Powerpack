@@ -47,7 +47,7 @@ final class TaleAfter {
 	 */
 	static boolean grave(ServerLevel level, Faction f, List<String> lines) {
 		BlockPos seat = f.seat();
-		if (!level.isLoaded(seat)) {
+		if (!Loaded.made(level, seat)) {
 			return false;
 		}
 		RandomSource random = level.getRandom();
@@ -56,7 +56,7 @@ final class TaleAfter {
 		for (int dx = -GRAVES_REACH; dx <= GRAVES_REACH; dx++) {
 			for (int dz = -GRAVES_REACH; dz <= GRAVES_REACH; dz++) {
 				BlockPos column = seat.offset(dx, 0, dz);
-				if (!level.isLoaded(column)) {
+				if (!Loaded.made(level, column)) {
 					continue;
 				}
 				// (a mound is too low to stop the heightmap: it's the block the map gives, or the one under it)
@@ -75,7 +75,7 @@ final class TaleAfter {
 			spots.add(seat.offset((int) Math.round(Math.cos(a) * r), 0, (int) Math.round(Math.sin(a) * r)));
 		}
 		for (BlockPos spot : spots) {
-			if (!level.isLoaded(spot)) {
+			if (!Loaded.made(level, spot)) {
 				continue;
 			}
 			BlockPos at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spot);

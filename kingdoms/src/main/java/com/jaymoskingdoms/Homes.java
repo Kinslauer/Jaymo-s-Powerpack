@@ -134,6 +134,10 @@ final class Homes {
 			if (!b.entry().equals("house") && !b.entry().equals("barracks")) {
 				continue;
 			}
+			if (!Loaded.made(level, b.min(), b.top())) {
+				// (its land isn't loaded: nothing there to read without waiting on it)
+				continue;
+			}
 			for (BlockPos p : BlockPos.betweenClosed(b.min(), b.top())) {
 				if (head(level.getBlockState(p)) && free(level, p) && !taken(id, p)) {
 					double d = p.distSqr(folk.blockPosition()) - 1_000_000;

@@ -76,6 +76,11 @@ final class Carriages {
 
 	/** (0.7.90) The nearest open ground to {@code near} a carriage can stand on (see {@link #OPEN}), or null. */
 	static @Nullable BlockPos open(ServerLevel level, BlockPos near) {
+		// (only over land that's made and loaded: reading the heights of land still being made would hold the server thread)
+		int reach = OPEN_SEARCH + OPEN;
+		if (!Loaded.made(level, near.offset(-reach, 0, -reach), near.offset(reach, 0, reach))) {
+			return null;
+		}
 		BlockPos best = null;
 		double bestDistance = Double.MAX_VALUE;
 		for (int dx = -OPEN_SEARCH; dx <= OPEN_SEARCH; dx += OPEN_STEP) {

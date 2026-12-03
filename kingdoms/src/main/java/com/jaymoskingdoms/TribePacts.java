@@ -247,10 +247,10 @@ public final class TribePacts {
 
 	/** The tribute goes into a chest of the king's hold, if it's loaded ((0.7.490) as bent copper, so many to the emerald). */
 	private static void hoard(ServerLevel level, BlockPos at, int emeralds) {
-		if (!level.isLoaded(at)) {
+		int r = OgreHolds.HOLD_RADIUS;
+		if (!Loaded.made(level, at.offset(-r, 0, -r), at.offset(r, 0, r))) {
 			return;
 		}
-		int r = OgreHolds.HOLD_RADIUS;
 		for (BlockPos pos : BlockPos.betweenClosed(at.offset(-r, -3, -r), at.offset(r, 5, r))) {
 			if (level.getBlockEntity(pos) instanceof ChestBlockEntity chest) {
 				for (int slot = 0; slot < chest.getContainerSize(); slot++) {

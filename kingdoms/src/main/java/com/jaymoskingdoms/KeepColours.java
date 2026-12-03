@@ -143,12 +143,12 @@ final class KeepColours {
 				if (done.contains(chunk)) {
 					continue;
 				}
-				if (!level.hasChunk(cx, cz)) {
+				int x0 = Math.max(cx << 4, box.minX()), x1 = Math.min((cx << 4) + 15, box.maxX());
+				int z0 = Math.max(cz << 4, box.minZ()), z1 = Math.min((cz << 4) + 15, box.maxZ());
+				if (!Loaded.made(level, x0, z0, x1, z1)) {
 					all = false;
 					continue;
 				}
-				int x0 = Math.max(cx << 4, box.minX()), x1 = Math.min((cx << 4) + 15, box.maxX());
-				int z0 = Math.max(cz << 4, box.minZ()), z1 = Math.min((cz << 4) + 15, box.maxZ());
 				for (BlockPos p : BlockPos.betweenClosed(x0, box.minY(), z0, x1, box.maxY(), z1)) {
 					BlockState state = level.getBlockState(p);
 					if (!(state.getBlock() instanceof AbstractBannerBlock b) || b.getColor() != was

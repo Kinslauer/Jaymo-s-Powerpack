@@ -357,16 +357,16 @@ final class TaleWays {
 		}
 		BlockPos tavern = tavern(level, f);
 		BlockPos at = tavern != null ? tavern : f.seat();
-		if (!level.isLoaded(at)) {
+		if (!Loaded.made(level, at)) {
 			return false;
 		}
 		Block block = BuiltInRegistries.BLOCK.getOptional(Identifier.withDefaultNamespace(colour + "_candle")).orElse(Blocks.CANDLE);
 		BlockPos spot = null;
 		for (BlockPos p : BlockPos.betweenClosed(at.offset(-CANDLE_REACH, -1, -CANDLE_REACH), at.offset(CANDLE_REACH, 3, CANDLE_REACH))) {
-			if (level.isLoaded(p) && level.getBlockState(p).is(block)) {
+			if (Loaded.made(level, p) && level.getBlockState(p).is(block)) {
 				return true;
 			}
-			if (!level.isLoaded(p) || !level.getBlockState(p).isAir() || !level.getBlockState(p.below()).isFaceSturdy(level, p.below(), Direction.UP)) {
+			if (!Loaded.made(level, p) || !level.getBlockState(p).isAir() || !level.getBlockState(p.below()).isFaceSturdy(level, p.below(), Direction.UP)) {
 				continue;
 			}
 			boolean window = false;
@@ -1549,7 +1549,7 @@ final class TaleWays {
 			}
 			case "grave" -> {
 				Faction town = f != null ? f : Tales.nearest(server, player.blockPosition(), null, false);
-				if (town == null || !world.isLoaded(town.seat())) {
+				if (town == null || !Loaded.made(world, town.seat())) {
 					// (dug while somebody is near enough the town for it to be there)
 					return false;
 				}
