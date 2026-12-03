@@ -47,6 +47,9 @@ public final class Disasters {
 	static final int DEFAULT_DAYS = 6;
 
 	public static Block STORM_BELL, WEATHERVANE;
+	/** Blocks no disaster breaks (obsidian, iron doors and bars, concrete and a few more), so a shelter of them lasts. */
+	public static final net.minecraft.tags.TagKey<Block> STORM_PROOF = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK,
+		com.jaymoskingdoms.JaymosKingdoms.id("storm_proof"));
 	/** (0.7.31) The sand a sandstorm piles up, in layers like snow. */
 	public static Block SAND_LAYER, RED_SAND_LAYER;
 	/** The ash a volcano lets fall, in layers like snow ({@link Volcanoes}). */

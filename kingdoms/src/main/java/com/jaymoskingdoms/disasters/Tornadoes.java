@@ -22,6 +22,7 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -47,18 +48,37 @@ public final class Tornadoes {
 	static final double[] INWARD = {0.03, 0.07, 0.1}, SPIN = {0.06, 0.13, 0.18}, LIFT = {0.1, 0.2, 0.26};
 	/** How high above the ground the winds carry a player before throwing them out (Wind users ride higher). */
 	static final double[] CARRY = {4.0, 22.0, 38.0};
-	/** Blocks torn up per tick at full strength. */
+	/** Blocks a dust devil tears up per tick (it only flattens plants; a tornado's are by its strength, {@link #TEARS}). */
 	static final int[] BLOCKS_PER_TICK = {0, 5, 12};
-	/** How hard a block can be for it to tear it up (axe, hoe, plants), and for stone (a monster only). */
-	static final float[] SOFT_HARDNESS = {0.0F, 2.5F, 3.0F}, STONE_HARDNESS = {-1.0F, -1.0F, 2.0F};
-	/** At most this many torn-up blocks in the air at once per tornado (the rest are smashed). */
-	static final int THROWN_MOST = 40;
+	/**
+	 * By strength (0..5, {@link Tornado#ef}; a tornado rolls 0 to 3, a monster 4 or 5): its width (times its size's own),
+	 * how long it lasts and how hard its winds are (times its size's own; a tornado's own is its 2, a monster's its 4),
+	 * blocks it tears up a tick, the hardest wood and other soft things it tears up and the hardest stone (-1 none), the
+	 * chance a tree it strikes is torn out whole, its most logs, the most torn-up trees in the air at once, the chance a
+	 * tree too big to tear out snaps halfway up instead, the most torn-up blocks in the air at once (the rest are
+	 * smashed), and how many patches of ground a tick it scours bare.
+	 */
+	static final float[] WIDTH = {0.8F, 0.9F, 1.0F, 1.15F, 1.0F, 1.35F}, LASTS = {0.6F, 0.8F, 1.0F, 1.15F, 1.0F, 1.25F},
+		POWER = {0.55F, 0.8F, 1.0F, 1.2F, 1.0F, 1.3F};
+	static final int[] TEARS = {2, 4, 5, 8, 12, 18};
+	static final float[] SOFT_EF = {0.5F, 1.0F, 2.0F, 2.5F, 3.0F, 3.0F}, STONE_EF = {-1.0F, -1.0F, -1.0F, 1.5F, 2.0F, 3.0F};
+	static final float[] UPROOT_EF = {0.0F, 0.04F, 0.12F, 0.25F, 0.45F, 0.65F}, SNAP_EF = {0.0F, 0.0F, 0.25F, 0.4F, 0.5F, 0.5F};
+	static final int[] LOGS_EF = {0, 6, 12, 24, 64, 96}, TREES_EF = {0, 1, 3, 5, 8, 12}, THROWN_EF = {10, 20, 30, 45, 60, 90}, SCOUR_EF = {0, 0, 0, 2, 4, 7};
+	/** The odds a monster is the very worst (5) instead of a 4. */
+	static final float WORST = 0.25F;
+	/** It leans its track toward the herds and houses in its path: looked for this often (ticks), this far off, at least
+	 * this many, pulling this hard (blocks a tick, against a storm's drift of about 0.06). */
+	static final int HUNT_EVERY = 100, HUNT_LEAST = 3;
+	static final double HUNT_RANGE = 96.0, HUNT_PULL = 0.012;
+	/** A fire whirl: how long it lasts (ticks), how often it lights a spot round its foot and how far out (times its foot), how
+	 * often it flings a burning ember and how hard; how long those it catches burn (seconds). */
+	static final int WHIRL_LIFE_MIN = 500, WHIRL_LIFE_MAX = 1100, WHIRL_LIGHT_EVERY = 5, WHIRL_EMBER_EVERY = 25, WHIRL_BURN = 4;
+	static final float WHIRL_LIGHT_REACH = 2.5F;
+	static final double WHIRL_EMBER = 0.7;
+	/** At most this many torn-up blocks in the air at once per dust devil. */
+	static final int THROWN_MOST = 10;
 	/** (0.6.12) Torn-up blocks and trees ride its winds this long (ticks), then fall like anything else. */
 	static final int THROWN_RIDE = 50;
-	/** (0.6.12) By size: the chance a tree it strikes is torn out whole (at full strength), its most logs, and the most
-	 * torn-up trees in the air at once. */
-	static final float[] UPROOT = {0.0F, 0.12F, 0.45F};
-	static final int[] TREE_LOGS = {0, 12, 64}, TREES_MOST = {0, 3, 8};
 	/** The share of smashed blocks that drop as items. */
 	static final float SMASHED_DROP = 0.25F;
 	/** The fastest anything moves in its winds (blocks/tick). */
@@ -146,6 +166,10 @@ public final class Tornadoes {
 		// a dust devil whirls up off the ground; anything under a storm gathers in the cloud first
 		int age = size == Tornado.DUST_DEVIL ? 0 : -BUILDUP;
 		Tornado t = new Tornado(Storms.nextId(), size, storm == null ? -1 : storm.id, x, y, z, vx, vz, age, life, random.nextFloat() * 100.0F);
+		t.ef = strength(level, size, random);
+		if (size != Tornado.DUST_DEVIL) {
+			t.life = Math.max(FORM_TICKS * 2, Math.round(life * LASTS[t.ef]));
+		}
 		t.water = onWater(level, x, y, z);
 		SERVER.add(t);
 		if (size != Tornado.DUST_DEVIL && !quiet) {
@@ -159,6 +183,36 @@ public final class Tornadoes {
 				}
 			}
 		}
+		return t;
+	}
+
+	/**
+	 * How strong a tornado of {@code size} is on the damage scale: a tornado by the magnitude it rolls (minor 0 up to
+	 * great and worse 3), a monster 4, or now and then (and under a Blood Moon) 5. A dust devil is 0.
+	 */
+	static int strength(ServerLevel level, int size, RandomSource random) {
+		if (size == Tornado.DUST_DEVIL) {
+			return 0;
+		}
+		if (size == Tornado.MONSTER) {
+			return random.nextFloat() < WORST || Calamities.bloodMoon(level) ? 5 : 4;
+		}
+		return Mth.clamp(Magnitude.roll(level, random, Magnitude.MINOR) - 1, 0, 3);
+	}
+
+	/**
+	 * A fire whirl at (x, z): off the front of a great wildfire in a strong wind, a whirl of flame and black smoke with a
+	 * dust devil's strength that lights what it crosses and flings burning embers ahead of it. Null if the land there
+	 * isn't loaded.
+	 */
+	public static @Nullable Tornado fireWhirl(ServerLevel level, double x, double z, RandomSource random) {
+		if (!com.jaymoskingdoms.Loaded.made(level, BlockPos.containing(x, level.getSeaLevel(), z))) {
+			return null;
+		}
+		Tornado t = spawn(level, Tornado.DUST_DEVIL, null, x, z, random);
+		t.fire = true;
+		t.life = Mth.nextInt(random, WHIRL_LIFE_MIN, WHIRL_LIFE_MAX);
+		level.playSound(null, x, t.y + 3.0, z, SoundEvents.BLAZE_SHOOT, SoundSource.WEATHER, 4.0F, 0.5F);
 		return t;
 	}
 
@@ -225,6 +279,16 @@ public final class Tornadoes {
 				spray(level, t, random);
 			} else if (level.getGameRules().get(Disasters.DISASTER_DAMAGE)) {
 				tear(level, t, random);
+				if (t.fire) {
+					burn(level, t, now, random);
+				}
+			}
+			if (t.fire && t.age < t.life - FORM_TICKS && (t.water || level.isRainingAt(BlockPos.containing(t.x, t.y + 1.0, t.z)))) {
+				// rain or the sea puts a fire whirl out
+				cut(t);
+			}
+			if (now % HUNT_EVERY == t.id % HUNT_EVERY && t.size > Tornado.DUST_DEVIL) {
+				hunt(level, t);
 			}
 			if (now % 40 == t.id % 40) {
 				roar(level, t, random);
@@ -279,6 +343,11 @@ public final class Tornadoes {
 				vx += dx / d * 0.02;
 				vz += dz / d * 0.02;
 			}
+		}
+		if (left > HOOK_TICKS) {
+			// a lean toward the herds and houses in its path
+			vx += t.huntX;
+			vz += t.huntZ;
 		}
 		if (left < HOOK_TICKS && t.size > Tornado.DUST_DEVIL) {
 			// the hook: its heading swings round to the left (left of (x, z) is (z, -x) here) and it slows
@@ -346,18 +415,22 @@ public final class Tornadoes {
 			boolean player = e instanceof Player;
 			double carry = wind ? height * 0.9 : player ? CARRY[size] : height * 0.7;
 			Vec3 v = e.getDeltaMovement().scale(0.92);
-			double in = INWARD[size] * reach * f, spin = SPIN[size] * (0.4 + reach) * f;
+			double power = size == Tornado.DUST_DEVIL ? 1.0 : POWER[t.ef];
+			double in = INWARD[size] * reach * f * power, spin = SPIN[size] * (0.4 + reach) * f * power;
 			v = v.add(-nx * in - nz * spin, 0.0, -nz * in + nx * spin);
 			if (d < core) {
 				if (h < carry) {
-					v = v.add(0.0, LIFT[size] * f * (wind ? 1.3 : 1.0) + 0.08, 0.0);
+					v = v.add(0.0, LIFT[size] * f * power * (wind ? 1.3 : 1.0) + 0.08, 0.0);
 				} else {
 					// thrown out at the top (a Wind user simply leaves the winds there)
 					double out = wind ? 0.3 : 0.9 + size * 0.4;
 					v = new Vec3(v.x + nx * out, wind ? 0.6 : 0.25, v.z + nz * out);
 				}
 				if (!wind && e instanceof LivingEntity living && now % 20 == 0 && size > Tornado.DUST_DEVIL) {
-					living.hurtServer(level, level.damageSources().flyIntoWall(), CORE_DAMAGE * size);
+					living.hurtServer(level, level.damageSources().flyIntoWall(), CORE_DAMAGE * (1.0F + t.ef * 0.5F));
+				}
+				if (t.fire && !wind && !e.fireImmune()) {
+					e.igniteForSeconds(WHIRL_BURN);
 				}
 				if (wind) {
 					e.resetFallDistance();
@@ -400,7 +473,10 @@ public final class Tornadoes {
 
 	/** It tears up a few blocks in its path. */
 	private static void tear(ServerLevel level, Tornado t, RandomSource random) {
-		int tries = Math.round(BLOCKS_PER_TICK[t.size] * t.formed());
+		int tries = Math.round((t.size == Tornado.DUST_DEVIL ? BLOCKS_PER_TICK[0] : TEARS[t.ef]) * t.formed());
+		if (t.size > Tornado.DUST_DEVIL) {
+			scour(level, t, random);
+		}
 		if (tries <= 0) {
 			return;
 		}
@@ -422,11 +498,12 @@ public final class Tornadoes {
 				continue;
 			}
 			BlockState state = level.getBlockState(pos);
-			if (!breakable(level, pos, state, t.size)) {
+			if (!breakable(level, pos, state, t.size, t.ef)) {
 				continue;
 			}
 			double nx = (x - t.x) / Math.max(0.5, r), nz = (z - t.z) / Math.max(0.5, r);
-			if (state.is(BlockTags.LOGS) && trees.size() < TREES_MOST[t.size] && com.jaymoskingdoms.SettledTrees.settled(level, pos)) {
+			int treesMost = t.size == Tornado.DUST_DEVIL ? 0 : TREES_EF[t.ef];
+			if (state.is(BlockTags.LOGS) && trees.size() < treesMost && com.jaymoskingdoms.SettledTrees.settled(level, pos)) {
 				// a fallen tree lying settled as blocks: it wakes, and the winds take it as they take any fallen tree
 				FallingTree woken = com.jaymoskingdoms.SettledTrees.wake(level, pos);
 				if (woken != null) {
@@ -434,11 +511,21 @@ public final class Tornadoes {
 					continue;
 				}
 			}
-			if ((state.is(BlockTags.LOGS) || state.is(BlockTags.LEAVES)) && trees.size() < TREES_MOST[t.size]
-				&& random.nextFloat() < UPROOT[t.size] * t.formed()) {
+			if ((state.is(BlockTags.LOGS) || state.is(BlockTags.LEAVES)) && trees.size() < treesMost
+				&& random.nextFloat() < UPROOT_EF[t.ef] * t.formed()) {
 				FallingTree tree = uproot(level, t, pos, nx, nz, random);
 				if (tree != null) {
 					trees.add(tree);
+					continue;
+				}
+			}
+			if (state.is(BlockTags.LOGS) && trees.size() < treesMost && random.nextFloat() < SNAP_EF[t.ef] * t.formed()) {
+				// too big to tear out whole: it snaps halfway up, the top flung off and the stump left stripped bare
+				double power = 1.0 + t.ef * 0.12;
+				Vec3 v = new Vec3(-nz * 0.5 + nx * 0.1, 0.45 + random.nextDouble() * 0.3, nx * 0.5 + nz * 0.1).scale(power);
+				FallingTree top = com.jaymoskingdoms.Trees.snap(level, pos, v, (float)Math.atan2(v.z, v.x), 4.0F + random.nextFloat() * 6.0F);
+				if (top != null) {
+					trees.add(top);
 					continue;
 				}
 			}
@@ -446,7 +533,7 @@ public final class Tornadoes {
 				level.destroyBlock(pos, false);
 			} else if (state.getSoundType() == SoundType.GLASS) {
 				level.destroyBlock(pos, false);
-			} else if (thrown.size() < THROWN_MOST && !state.getFluidState().isSource()) {
+			} else if (thrown.size() < (t.size == Tornado.DUST_DEVIL ? THROWN_MOST : THROWN_EF[t.ef]) && !state.getFluidState().isSource()) {
 				FallingBlockEntity block = FallingBlockEntity.fall(level, pos, state);
 				block.setDeltaMovement(-nz * 0.6 + nx * 0.1, 0.7 + random.nextDouble() * 0.5, nx * 0.6 + nz * 0.1);
 				block.setHurtsEntities(THROWN_DAMAGE, 6);
@@ -482,12 +569,24 @@ public final class Tornadoes {
 		double power = 1.0 + (t.size - Tornado.TORNADO) * 0.35;
 		Vec3 v = new Vec3(-nz * 0.55 + nx * 0.1, 0.55 + random.nextDouble() * 0.35, nx * 0.55 + nz * 0.1).scale(power);
 		float heading = (float)Math.atan2(v.z, v.x), tumble = 4.0F + random.nextFloat() * 6.0F;
-		return Trees.uproot(level, foot, TREE_LOGS[t.size], v, heading, tumble);
+		return Trees.uproot(level, foot, LOGS_EF[t.ef], v, heading, tumble);
 	}
 
-	/** Whether a tornado of {@code size} tears up this block. */
+	/** Whether a tornado of {@code size} at its usual strength tears up this block. */
 	static boolean breakable(ServerLevel level, BlockPos pos, BlockState state, int size) {
+		return breakable(level, pos, state, size, size == Tornado.MONSTER ? 4 : size == Tornado.TORNADO ? 2 : 0);
+	}
+
+	/**
+	 * Whether a tornado of {@code size} and strength {@code ef} tears up this block: the weakest only plants, leaves, wool,
+	 * fences and the like; stronger ones timber of rising hardness (roofs, then walls), the strongest stone too. Nothing
+	 * storm-proof ({@link Disasters#STORM_PROOF}) ever goes.
+	 */
+	static boolean breakable(ServerLevel level, BlockPos pos, BlockState state, int size, int ef) {
 		if (state.isAir() || state.hasBlockEntity() || !state.getFluidState().isEmpty() && state.canBeReplaced()) {
+			return false;
+		}
+		if (state.is(Disasters.STORM_PROOF)) {
 			return false;
 		}
 		if (state.is(Disasters.STORM_BELL) || state.is(Disasters.WEATHERVANE)) {
@@ -504,10 +603,96 @@ public final class Tornadoes {
 		if (plant || state.is(BlockTags.LEAVES) || state.is(BlockTags.WOOL) || state.getSoundType() == SoundType.GLASS) {
 			return true;
 		}
-		if ((state.is(BlockTags.MINEABLE_WITH_AXE) || state.is(BlockTags.MINEABLE_WITH_HOE)) && hardness <= SOFT_HARDNESS[size]) {
+		if (state.is(BlockTags.FENCES) || state.is(BlockTags.FENCE_GATES) || state.is(BlockTags.WOODEN_TRAPDOORS) || state.is(BlockTags.WOOL_CARPETS)
+			|| state.is(net.minecraft.world.level.block.Blocks.LADDER) || state.is(net.minecraft.world.level.block.Blocks.SCAFFOLDING)) {
 			return true;
 		}
-		return state.is(BlockTags.MINEABLE_WITH_PICKAXE) && hardness <= STONE_HARDNESS[size];
+		if ((state.is(BlockTags.MINEABLE_WITH_AXE) || state.is(BlockTags.MINEABLE_WITH_HOE)) && hardness <= SOFT_EF[ef]) {
+			return true;
+		}
+		return state.is(BlockTags.MINEABLE_WITH_PICKAXE) && hardness <= STONE_EF[ef];
+	}
+
+	/**
+	 * A strong one (3 and up) scours the ground in its foot: grass, moss and farmland torn down to bare dirt (the worst
+	 * leaves coarse, stony dirt), so the path it took shows from a hill. Through the shared {@link BlockBudget}.
+	 */
+	private static void scour(ServerLevel level, Tornado t, RandomSource random) {
+		int n = Math.round(SCOUR_EF[t.ef] * t.formed());
+		double foot = t.radiusAt(0.0F);
+		for (int i = 0; i < n; i++) {
+			double a = random.nextDouble() * Math.PI * 2.0, r = Math.sqrt(random.nextDouble()) * foot;
+			BlockPos column = BlockPos.containing(t.x + Math.cos(a) * r, level.getMinY(), t.z + Math.sin(a) * r);
+			if (!com.jaymoskingdoms.Loaded.made(level, column)) {
+				continue;
+			}
+			BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column).below();
+			if (top.getY() < t.y - 4 || top.getY() > t.y + 4) {
+				continue;
+			}
+			BlockState s = level.getBlockState(top);
+			if (s.is(Disasters.STORM_PROOF)) {
+				continue;
+			}
+			boolean worst = t.ef >= 5 && random.nextInt(3) == 0;
+			if (s.is(Blocks.GRASS_BLOCK) || s.is(Blocks.PODZOL) || s.is(Blocks.MYCELIUM) || s.is(Blocks.FARMLAND) || s.is(Blocks.MOSS_BLOCK)
+				|| s.is(Blocks.DIRT_PATH) || worst && s.is(Blocks.DIRT)) {
+				BlockBudget.set(BlockBudget.Of.TORNADO, level, top, (worst ? Blocks.COARSE_DIRT : Blocks.DIRT).defaultBlockState());
+			}
+		}
+	}
+
+	/**
+	 * It leans its track toward the living in its path: where three or more animals or villagers are gathered within
+	 * {@link #HUNT_RANGE} of it, a little of its drift turns toward them (folk say it follows the herds). A nudge, not a
+	 * chase: its storm's drift is several times stronger.
+	 */
+	private static void hunt(ServerLevel level, Tornado t) {
+		AABB box = new AABB(t.x - HUNT_RANGE, t.y - 24.0, t.z - HUNT_RANGE, t.x + HUNT_RANGE, t.y + 40.0, t.z + HUNT_RANGE);
+		double sx = 0.0, sz = 0.0;
+		int n = 0;
+		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box, e -> e.isAlive()
+			&& (e instanceof net.minecraft.world.entity.animal.Animal || e instanceof net.minecraft.world.entity.npc.villager.AbstractVillager))) {
+			sx += e.getX();
+			sz += e.getZ();
+			n++;
+		}
+		double dx = n == 0 ? 0.0 : sx / n - t.x, dz = n == 0 ? 0.0 : sz / n - t.z, d = Math.sqrt(dx * dx + dz * dz);
+		if (n < HUNT_LEAST || d < 4.0) {
+			t.huntX = 0.0;
+			t.huntZ = 0.0;
+			return;
+		}
+		t.huntX = dx / d * HUNT_PULL;
+		t.huntZ = dz / d * HUNT_PULL;
+	}
+
+	/**
+	 * A fire whirl lights what it crosses: now and then a spot of the ground round its foot catches, and it flings a
+	 * burning ember (a small fireball) out ahead of it, which lights wherever it lands.
+	 */
+	private static void burn(ServerLevel level, Tornado t, long now, RandomSource random) {
+		if (t.formed() < 0.3F) {
+			return;
+		}
+		if (now % WHIRL_LIGHT_EVERY == 0) {
+			double a = random.nextDouble() * Math.PI * 2.0, r = Math.sqrt(random.nextDouble()) * t.radiusAt(0.0F) * WHIRL_LIGHT_REACH;
+			BlockPos column = BlockPos.containing(t.x + Math.cos(a) * r, level.getMinY(), t.z + Math.sin(a) * r);
+			if (com.jaymoskingdoms.Loaded.made(level, column)) {
+				BlockPos at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
+				BlockState here = level.getBlockState(at);
+				BlockState fire = net.minecraft.world.level.block.BaseFireBlock.getState(level, at);
+				if ((here.isAir() || here.canBeReplaced() && here.getFluidState().isEmpty()) && fire.canSurvive(level, at)) {
+					level.setBlock(at, fire, net.minecraft.world.level.block.Block.UPDATE_ALL);
+				}
+			}
+		}
+		if (now % WHIRL_EMBER_EVERY == t.id % WHIRL_EMBER_EVERY) {
+			double a = random.nextDouble() * Math.PI * 2.0;
+			Vec3 out = new Vec3(Math.cos(a) * WHIRL_EMBER, 0.35 + random.nextDouble() * 0.3, Math.sin(a) * WHIRL_EMBER);
+			float h = 4.0F + random.nextFloat() * t.height() * 0.5F;
+			level.addFreshEntity(new net.minecraft.world.entity.projectile.hurtingprojectile.SmallFireball(level, t.centreX(h), t.y + h, t.centreZ(h), out));
+		}
 	}
 
 	/** Its roar, heard a long way off. */

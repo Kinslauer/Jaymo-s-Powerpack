@@ -20,7 +20,7 @@ public final class BlockBudget {
 
 	/** Who is spending: each has its own {@link #ONE_MOST} a tick out of the shared {@link #PER_TICK}. */
 	public enum Of {
-		VOLCANO, TSUNAMI, HURRICANE, SLIDE, STONE, QUAKE, RODS
+		VOLCANO, TSUNAMI, HURRICANE, SLIDE, STONE, QUAKE, RODS, TORNADO
 	}
 
 	private static int left = PER_TICK;

@@ -47,7 +47,9 @@ public final class TornadoFunnels {
 	/** The funnel reaches up to this height (the storm deck's belly), at least this far and at most this far over its foot. */
 	static final float CLOUD_BELLY = StormsClient.CLOUD_Y - 20.0F, LEAST_REACH = 25.0F, ABOVE_HEIGHT = 30.0F;
 	/** The outer shell's size (times the inner's radius) and how solid each shell is. */
-	static final float OUTER = 1.22F, INNER_ALPHA = 0.9F, OUTER_ALPHA = 0.38F, DEVIL_ALPHA = 0.55F;
+	static final float OUTER = 1.22F, INNER_ALPHA = 0.9F, OUTER_ALPHA = 0.38F, DEVIL_ALPHA = 0.55F, FIRE_ALPHA = 0.85F;
+	/** A fire whirl's flame reaches this high up it (blocks); above, it's smoke. */
+	static final float FIRE_HIGH = 9.0F;
 	/** How fast each shell's streaks turn (texture widths a tick) and rise (texture heights a tick). */
 	static final float SPIN_INNER = 0.022F, SPIN_OUTER = 0.012F, RISE = 0.006F;
 	/** How much the funnel's edge bulges in and out as it turns. */
@@ -160,7 +162,7 @@ public final class TornadoFunnels {
 			down = devil ? 1.0F : Math.min(1.0F, STUB + (1.0F - STUB) * t.age / (com.jaymoskingdoms.disasters.Tornadoes.FORM_TICKS * DESCENT));
 		}
 		boolean grounded = down >= 0.999F;
-		float alphaAll = seen * (devil ? DEVIL_ALPHA : 1.0F) * (t.gathering() ? gathered : 1.0F);
+		float alphaAll = seen * (t.fire ? FIRE_ALPHA : devil ? DEVIL_ALPHA : 1.0F) * (t.gathering() ? gathered : 1.0F);
 		if (alphaAll <= 0.01F) {
 			return;
 		}
@@ -181,7 +183,9 @@ public final class TornadoFunnels {
 		int rings = devil || low ? RINGS_SMALL : RINGS, sides = devil || low ? SIDES_SMALL : SIDES;
 		// colours: a dark grey funnel (browner at its foot), a dust devil's sand, a waterspout's spray-white
 		float[] tone;
-		if (t.water) {
+		if (t.fire) {
+			tone = new float[]{0.2F, 0.18F, 0.17F};
+		} else if (t.water) {
 			tone = new float[]{0.72F, 0.77F, 0.82F};
 		} else if (devil) {
 			tone = new float[]{0.74F, 0.64F, 0.47F};
@@ -255,7 +259,7 @@ public final class TornadoFunnels {
 		float x = (float)(cx + nx * r - camera.x), y = (float)(t.y + h - camera.y), z = (float)(cz + nz * r - camera.z);
 		// browner near the ground where it's full of dirt (or the colour of whatever ground it's tearing at)
 		float low = 1.0F - Math.min(1.0F, h / 22.0F);
-		float dirt = t.water ? 0.0F : 0.45F * low;
+		float dirt = t.water || t.fire ? 0.0F : 0.45F * low;
 		float red = Mth.lerp(dirt, tone[0], gr * 0.7F), green = Mth.lerp(dirt, tone[1], gg * 0.7F), blue = Mth.lerp(dirt, tone[2], gb * 0.7F);
 		if (t.water) {
 			red += 0.15F * low;
@@ -267,8 +271,17 @@ public final class TornadoFunnels {
 		if (from > 0.0F) {
 			alpha *= Mth.clamp((s - from) / 0.08F, 0.0F, 1.0F);
 		}
-		int colour = ARGB.colorFromFloat(Mth.clamp(alpha, 0.0F, 1.0F), Mth.clamp(red * light, 0.0F, 1.0F), Mth.clamp(green * light, 0.0F, 1.0F),
-			Mth.clamp(blue * light, 0.0F, 1.0F));
+		red *= light;
+		green *= light;
+		blue *= light;
+		if (t.fire) {
+			// a fire whirl is flame low down, glowing through the dark, and black smoke above
+			float flame = (1.0F - Math.min(1.0F, h / FIRE_HIGH)) * (0.75F + 0.25F * Mth.sin(time * 0.6F + a * 9.0F));
+			red = Mth.lerp(flame, red, 1.0F);
+			green = Mth.lerp(flame, green, 0.5F);
+			blue = Mth.lerp(flame, blue, 0.12F);
+		}
+		int colour = ARGB.colorFromFloat(Mth.clamp(alpha, 0.0F, 1.0F), Mth.clamp(red, 0.0F, 1.0F), Mth.clamp(green, 0.0F, 1.0F), Mth.clamp(blue, 0.0F, 1.0F));
 		float u = a * 2.0F + spin, v = hs / (t.height() * 0.5F) - rise;
 		buffer.addVertex(pose, x, y, z).setColor(colour).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(pose, nx, 0.0F, nz);
 	}
@@ -307,6 +320,12 @@ public final class TornadoFunnels {
 		float foot = t.radiusAt(0.0F);
 		float wide = foot * SKIRT_WIDE, high = SKIRT_HIGH + t.core() * SKIRT_CORE;
 		float red = Mth.lerp(0.55F, 0.5F, gr) * light, green = Mth.lerp(0.55F, 0.46F, gg) * light, blue = Mth.lerp(0.55F, 0.4F, gb) * light;
+		if (t.fire) {
+			// a ring of embers and flame
+			red = 1.0F;
+			green = 0.45F;
+			blue = 0.1F;
+		}
 		band(context, poseStack, fx, t.y - 0.5, fz, wide, foot * 1.05F, high, camera, time * 0.05F, ARGB.colorFromFloat(alpha * (devil ? 0.5F : 0.7F), red, green, blue),
 			ARGB.colorFromFloat(0.0F, red, green, blue));
 	}

@@ -95,6 +95,10 @@ public final class Calamities {
 	/** Wildfires: how long they burn (ticks), how often the front spreads, how many of its fires spread each time, how
 	 * far it runs from where it began, how many burning spots the front keeps. */
 	static final int FIRE_LIFE_MIN = 2400, FIRE_LIFE_MAX = 4800, FIRE_SPREAD_EVERY = 8, FIRE_SPREAD = 5, FIRE_FRONT = 48;
+	/** A great wildfire throws up a fire whirl ({@link Tornadoes#fireWhirl}): once its front is this many fires, in a wind
+	 * at least this strong (0..1), with these odds a second, at most this many in its life. */
+	static final int WHIRL_FRONT = 24, WHIRL_ODDS = 60, WHIRLS_MOST = 2;
+	static final float WHIRL_WIND = 0.45F;
 	static final double FIRE_REACH = 90.0;
 	/** Where dry lightning starts one: this far from the one it's for. */
 	static final double FIRE_MIN = 45.0, FIRE_MAX = 75.0;
@@ -810,6 +814,8 @@ public final class Calamities {
 		final int spread;
 		final double reach;
 		int age;
+		/** Fire whirls it has thrown up. */
+		int whirls;
 		final ArrayDeque<BlockPos> front = new ArrayDeque<>();
 
 		Wildfire(double x, double z, int life, int spread, double reach) {
@@ -885,6 +891,13 @@ public final class Calamities {
 					}
 				}
 				front.removeIf(f -> com.jaymoskingdoms.Loaded.made(level, f) && !level.getBlockState(f).is(BlockTags.FIRE) && random.nextInt(3) == 0);
+				// a great fire in a strong wind throws up a whirl of flame off its front
+				if (front.size() >= WHIRL_FRONT && whirls < WHIRLS_MOST && Storms.windStrength() >= WHIRL_WIND && random.nextInt(WHIRL_ODDS) == 0) {
+					BlockPos at = new ArrayList<>(front).get(random.nextInt(front.size()));
+					if (Tornadoes.fireWhirl(level, at.getX() + 0.5, at.getZ() + 0.5, random) != null) {
+						whirls++;
+					}
+				}
 			}
 			return true;
 		}
