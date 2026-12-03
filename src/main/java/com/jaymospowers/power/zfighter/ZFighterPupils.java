@@ -215,6 +215,11 @@ final class ZFighterPupils {
 		if (busy(player)) {
 			return true;
 		}
+		if (ZFighterMasterWays.turned(player, master)) {
+			// (M4) you turned from their master: they won't spar you
+			ZFighterTales.tell(player, master, Component.translatable("jobs.jaymospowers.pupil.turned"));
+			return true;
+		}
 		ServerLevel level = player.level();
 		if (player.getHealth() <= YIELD_HEALTH + 4.0F) {
 			ZFighterTales.tell(player, master, Component.translatable("jobs.jaymospowers.pupil.hurt"));

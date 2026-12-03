@@ -21,6 +21,8 @@ abstract class SwingNoteMixin {
 			Feints.swung((LivingEntity) (Object) this);
 			if ((Object) this instanceof net.minecraft.server.level.ServerPlayer player && hand == InteractionHand.MAIN_HAND) {
 				com.jaymospowers.combat.KatanaForms.swung(player);
+				// (a master's lesson: a strike as the ring meets; a style's form followed; a child scared off for a dark master)
+				com.jaymospowers.power.zfighter.ZFighterLessons.swung(player);
 			}
 		}
 	}

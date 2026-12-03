@@ -373,6 +373,36 @@ public final class PowersCompat {
 		}
 	}
 
+	private static java.lang.invoke.@Nullable MethodHandle lifted;
+	private static boolean lookedForLifted;
+
+	/**
+	 * (Z Fighter beat sheet M3) {@code player} lifted something from {@code mark}'s pocket ({@code beggar}: one of the
+	 * drifters): Jaymo's Powers' {@code ZFighterLessons.lifted} hears it, for a dark master's cruel ask.
+	 */
+	public static void lifted(net.minecraft.server.level.ServerPlayer player, net.minecraft.world.entity.LivingEntity mark, boolean beggar) {
+		if (!lookedForLifted) {
+			lookedForLifted = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					lifted = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.power.zfighter.ZFighterLessons"),
+						"lifted", java.lang.invoke.MethodType.methodType(void.class, net.minecraft.server.level.ServerPlayer.class,
+							net.minecraft.world.entity.LivingEntity.class, boolean.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' lessons", e);
+				}
+			}
+		}
+		if (lifted == null) {
+			return;
+		}
+		try {
+			lifted.invoke(player, mark, beggar);
+		} catch (Throwable e) {
+			// (Powers' trouble, not the theft's)
+		}
+	}
+
 	/** Whether the Master of the Abyss's throne is in this game at all (Jaymo's Powers is loaded). */
 	public static boolean demonThrone() {
 		return FabricLoader.getInstance().isModLoaded("jaymospowers");
