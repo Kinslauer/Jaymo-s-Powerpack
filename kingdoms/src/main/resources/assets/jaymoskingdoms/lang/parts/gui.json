@@ -87,7 +87,6 @@
   "gui.jaymoskingdoms.journey.left": "%s blocks, there in %ss",
   "gui.jaymoskingdoms.journey.arriving": "Nearly there...",
   "gui.jaymoskingdoms.journey.turn_back": "Turn back",
-  "gui.jaymoskingdoms.stable.hover": "Point at a row to read it in full.",
   "gui.jaymoskingdoms.stats.tab": "Attributes",
   "gui.jaymoskingdoms.stats.level": "Character level %s",
   "gui.jaymoskingdoms.stats.points": "%s attribute points to spend",

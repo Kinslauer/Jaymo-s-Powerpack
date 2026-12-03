@@ -70,17 +70,17 @@ final class BoonScreen extends Screen {
 			return;
 		}
 		Ui.line(graphics, this.font, p.named(), x + 10, y + 8, W - 20, p.colour);
-		Ui.line(graphics, this.font, Component.translatable("blessing.jaymoskingdoms." + p.key + ".4"), x + 10, y + 21, W - 20, Ui.TEXT);
-		int ty = y + 34;
-		for (var line : this.font.split(Component.translatable("blessing.jaymoskingdoms." + p.key + ".4.desc"), W - 20)) {
-			graphics.text(this.font, line, x + 10, ty, Ui.DIM);
-			ty += Ui.LINE;
-		}
+		Component boon = Component.translatable("blessing.jaymoskingdoms." + p.key + ".4");
+		Ui.line(graphics, this.font, boon, x + 10, y + 21, W - 20, Ui.TEXT);
 		boolean ready = s.tier() >= 4 && s.boonReady() <= (this.minecraft.level == null ? 0L : this.minecraft.level.getGameTime());
 		Ui.line(graphics, this.font, stateLine(s, this.minecraft), x + 10, y + H - 40, W - 20, ready ? Ui.GOOD : Ui.HINT);
 		if (this.call != null) {
 			this.call.active = ready;
 		}
 		super.extractRenderState(graphics, mouseX, mouseY, a);
+		// (Andy's menu picks, 2026-12-03) what the boon does is the hover box of its name and of Call
+		if (Ui.over(mouseX, mouseY, x + 10, y + 20, W - 20, 10) || this.call != null && this.call.isHovered()) {
+			Ui.hover(graphics, this.font, boon, Component.translatable("blessing.jaymoskingdoms." + p.key + ".4.desc"), mouseX, mouseY);
+		}
 	}
 }

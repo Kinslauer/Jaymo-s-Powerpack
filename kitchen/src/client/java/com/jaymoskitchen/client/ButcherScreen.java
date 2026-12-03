@@ -2,7 +2,6 @@ package com.jaymoskitchen.client;
 
 import com.jaymoskitchen.net.Payloads;
 import com.jaymoskitchen.net.Payloads.OpenButcher;
-import java.util.List;
 import java.util.Locale;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import com.jaymoskitchen.client.ui.FlatButton;
@@ -20,7 +19,7 @@ import net.minecraft.world.item.Items;
  */
 public class ButcherScreen extends Screen {
 	private static final int PANEL_W = 260;
-	private static final int PANEL_H = 150;
+	private static final int PANEL_H = 125;
 	private static final int BUTTON_H = 20;
 	private static final int TIERS = 5;
 
@@ -106,11 +105,12 @@ public class ButcherScreen extends Screen {
 		}
 		ry += ROW_H + 3;
 
-		// what he says about himself, in full underneath
-		KitchenUi.detail(graphics, this.font, x, ry, PANEL_W, 2, null, KitchenUi.DIM, List.of(Component.translatable(
-			known ? "screen.jaymoskitchen.butcher.flavour." + offer.tier() : "screen.jaymoskitchen.butcher.boast")));
-
 		super.extractRenderState(graphics, mouseX, mouseY, a);
+		// (Andy's menu picks, 2026-12-03) what he says about himself is the hover box over his name and skill
+		if (KitchenUi.over(mouseX, mouseY, x, y, PANEL_W, KitchenUi.HEADER)) {
+			KitchenUi.hover(graphics, this.font, this.title, Component.translatable(
+				known ? "screen.jaymoskitchen.butcher.flavour." + offer.tier() : "screen.jaymoskitchen.butcher.boast"), mouseX, mouseY);
+		}
 	}
 
 	@Override

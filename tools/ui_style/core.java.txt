@@ -447,6 +447,32 @@
 			.append(detail.getStyle().getColor() != null ? detail : detail.copy().withColor(TIP_INK)), Optional.empty(), TIP);
 	}
 
+	/**
+	 * (Andy's menu picks, 2026-12-03: "also shorten our items' tooltips") This mod's items keep their name and short lines
+	 * in the tooltip (a count, a charge, a stat, a state); a long line (what it does, how to use it) waits behind Shift, and
+	 * one dim line says so ({@code tooltip.<mod>.more}). A tooltip that already has its own Shift line is left alone. The
+	 * mod's client start runs it after every other tooltip listener, so lines added there fold too.
+	 */
+	public static void foldTooltip(ItemStack stack, List<Component> lines) {
+		if (lines.size() < 2 || net.minecraft.client.Minecraft.getInstance().hasShiftDown()
+			|| !TIP.getNamespace().equals(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace())) {
+			return;
+		}
+		for (Component line : lines) {
+			if (line.getString().contains("Shift")) {
+				return;
+			}
+		}
+		Component name = lines.getFirst();
+		boolean folded = lines.removeIf(line -> line != name && line.getString().length() > LONG_TIP_LINE);
+		if (folded) {
+			lines.add(Component.translatable("tooltip." + TIP.getNamespace() + ".more").withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
+		}
+	}
+
+	/** The longest an item's tooltip line runs before it waits behind Shift ({@link #foldTooltip}). */
+	public static final int LONG_TIP_LINE = 40;
+
 	/** Gives {@code widget} the hover box {@code tooltip}, after the same rest as every other ({@link #HOVER_DELAY_MS}). */
 	public static void tip(net.minecraft.client.gui.components.AbstractWidget widget, @Nullable Tooltip tooltip) {
 		widget.setTooltip(tooltip);

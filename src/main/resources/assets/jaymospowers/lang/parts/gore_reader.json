@@ -1,6 +1,7 @@
 {
 	"screen.jaymospowers.gore_reader.title": "Gore reader",
 	"screen.jaymospowers.gore_reader.sub": "How each creature and weapon is read. Gold: set by an op. Click a row to change it.",
+	"screen.jaymospowers.gore_reader.sub.short": "How each creature and weapon is read",
 	"screen.jaymospowers.gore_reader.tab_mobs": "Creatures",
 	"screen.jaymospowers.gore_reader.tab_weapons": "Weapons",
 	"screen.jaymospowers.gore_reader.search": "Find by id",
