@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-03 08:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-03 09:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -35,6 +35,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2709 the black lets a march's footsteps through (Powers, Kingdoms, 2026-12-03)
 - [ ] #2708 the camp at night: sleep, the watch's beat, the keeper's key, watch beasts, searches, hiding things (Kingdoms, 2026-12-03)
 - [ ] #2707 menu declutter, wave 4 - one-off screens and shorter item tooltips (Powers, Kingdoms, Kitchen, 2026-12-03)
 - [ ] #2706 Town building plans and village wakings no longer hog the server (Kingdoms, 2026-12-03)
@@ -94,8 +95,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2651 tornadoes - strengths 0 to 5, scoured paths, snapped trees, fire whirls (Kingdoms, 2026-12-03)
 - [ ] #2650 Octo Core: charge shown on the Core, and the pressure tank (Powers, 2026-12-03)
 - [ ] #2649 tornadoes - solid leaning funnels, the sky closes over first (Kingdoms, 2026-12-03)
-- [ ] #2648 Octo Core cables: hold J on Arm Anchor to swing, and the Arm Slingshot (Powers, 2026-12-03)
-- …and 1039 older ones.
+- …and 1040 older ones.
 
 ## Health
 
