@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-02 19:55). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-02 20:26). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -35,6 +35,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2638 GeckoLib body going down no longer crashes the game (Powers, Kitchen, 2026-12-03)
 - [ ] #2637 Space pods fly through deep space: no flight screen, the crossing is the real dark between the worlds (Powers, 2026-12-03)
 - [ ] #2635 home as a planet in deep space - fly back to it and come in through its air; nothing falls out there (Powers, 2026-12-02)
 - [ ] #2633 Distant Horizons' chat warnings off; parasols and umbrella stands draw again (Powers, Kingdoms, Kitchen, 2026-12-02)
@@ -94,8 +95,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2572 future survivors - holdouts, trust, Butterfingers on their side (Powers, Kingdoms, 2026-12-02)
 - [ ] #2570 Boss stages and the Storm Titan (ported from Celestial Ascent) (Kingdoms, 2026-12-02)
 - [ ] #2569 The Brute's class damage counts axes too (Kingdoms, 2026-12-02)
-- [ ] #2568 Villagers' purses at the hip (Powers, Kingdoms, 2026-12-02)
-- …and 969 older ones.
+- …and 970 older ones.
 
 ## Health
 
