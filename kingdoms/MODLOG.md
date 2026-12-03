@@ -21382,3 +21382,16 @@ Andy's Disasterpiece picks, patch 5 of docs/Disasterpiece-Plan.md (ideas only; o
 - Moon watch: once a farm has been torn up by the ape, two of the town's nearest guards walk out to it at dusk on every full moon, lanterns lit, and stand at the field's edge until the sky goes light.
 - A new witness deed: a villager who saw the ape and then heard you lie to the farm family comes to you about it later (warns you, names a price, or confronts you, by what they believe).
 - Built; not played.
+
+## 0.16.62 (2026-12-03): The Tinkerer's Children: a Bio-built farmhand that works, absorbs and grows (#2728)
+
+- New tale for a Z Fighter of Jaymo's Powers, The Tinkerer's Children (see the Powers notes).
+- **The farmhand** is a Bio-built villager with its own 4x4 scrap house (iron-bar windows, slab roof, lightning rod) beside a town's farm.
+- **Work**: by day it works the field: it harvests ripe crops and replants them, sometimes pulls up green ones by mistake, and sows the commonest crop. It gets better with each day worked (it says so after 3, 6 and 10 days). At dusk it goes home.
+- **Absorbing**: at night it takes in downed monsters that come at the farm, the way Bio-built folk do, never people or the farm's animals. That grows it like a player: its second form at 16 and Perfect at 48, with more health and size, and the look of each form.
+- **Perfect**: it stays a farmhand, guards the farm at night, and buds two copies of itself.
+- **Talk and hails**: talk to it and it tells you what it's been doing lately, how it's growing and how the work goes. The player who let it be gets a hail bubble from it after each change; others get a nod.
+- **Word of mouth**: the farm's family and the neighbours pass its news person to person, so you hear about it in town.
+- **Leaving**: if you or the farm's family hurt it, it leaves the farm for good.
+- **The legion turn**: when an android legion's boss lands at a town, every farmhand at a loaded farm within 320 blocks is set down at the town's line and fights the invaders, hitting harder the more it has grown (x1.5, x2.25, x3 by form). A Perfect one buds.
+- Built; not played.
