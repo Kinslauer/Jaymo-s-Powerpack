@@ -123,7 +123,9 @@ public final class Hails {
 	public enum Topic {
 		FRIENDLY, FUNNY, MEAN, CALM,
 		/** (Andy, 2026-12-03) one captive to another, in chains together ({@link PrisonTalk}). */
-		PRISON;
+		PRISON,
+		/** (Andy, 2026-12-03) a captive to their captors: begging, and a bribe ({@link CaptorTalk}). */
+		BEG, BRIBE;
 
 		public String key() {
 			return this.name().toLowerCase(java.util.Locale.ROOT);
@@ -139,7 +141,9 @@ public final class Hails {
 		// (the ] wheel's Laugh, here too: Andy, 2026-12-03, "also accessible through hails"; last, so the numbers above stay put)
 		LAUGH(Topic.MEAN),
 		// (Andy, 2026-12-03: "hail other prisoners and chat with them") a fellow captive's plotting, PrisonTalk; last again
-		ASK_WATCH(Topic.PRISON), ASK_WAY(Topic.PRISON), STIR(Topic.PRISON), TEACH(Topic.PRISON);
+		ASK_WATCH(Topic.PRISON), ASK_WAY(Topic.PRISON), STIR(Topic.PRISON), TEACH(Topic.PRISON),
+		// (Andy, 2026-12-03: beg, bribe and lie to your captors) a captive to the camp holding them, CaptorTalk; last again
+		BEG_WATER(Topic.BEG), BEG_FOOD(Topic.BEG), BRIBE(Topic.BRIBE);
 
 		public final Topic topic;
 
@@ -327,6 +331,8 @@ public final class Hails {
 			// (in chains: what a captive can be told, PrisonTalk)
 			return PrisonTalk.acts(player, mob);
 		}
+		// (a captive to those holding them: begging and bribes, CaptorTalk)
+		int captive = CaptorTalk.acts(player, mob);
 		if (Engaged.with(mob, player)) {
 			// (Andy 2026-12-02: Grigory swung at him, then "well met, traveller") in direct combat there's nothing to say: right
 			// click does no greeting, and no wheel of words comes up
@@ -356,7 +362,7 @@ public final class Hails {
 		if (TalkBusy.armed(player) && (foe || squared || tension >= SQUARE)) {
 			acts |= Act.STAND_DOWN.bit();
 		}
-		return acts;
+		return acts | captive;
 	}
 
 	/**
@@ -597,6 +603,11 @@ public final class Hails {
 			PrisonTalk.answer(level, player, mob, act);
 			return;
 		}
+		if (act.topic == Topic.BEG || act.topic == Topic.BRIBE) {
+			// (a captor answers his captive's begging or bribe, CaptorTalk)
+			CaptorTalk.answer(level, player, mob, act);
+			return;
+		}
 		mob.getLookControl().setLookAt(player);
 		switch (act) {
 			case GREET -> greet(level, player, mob);
@@ -609,8 +620,8 @@ public final class Hails {
 			case DEFUSE -> defuse(level, player, mob, 0.0F);
 			case APOLOGISE -> defuse(level, player, mob, APOLOGY_BONUS);
 			case STAND_DOWN -> standDown(level, player, mob);
-			case ASK_WATCH, ASK_WAY, STIR, TEACH -> {
-				// (only ever offered to one in chains, answered above)
+			case ASK_WATCH, ASK_WAY, STIR, TEACH, BEG_WATER, BEG_FOOD, BRIBE -> {
+				// (only ever offered to one in chains, or by one in chains to their captors: answered above)
 			}
 		}
 	}
