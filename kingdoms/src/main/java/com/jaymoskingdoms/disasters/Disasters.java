@@ -57,6 +57,9 @@ public final class Disasters {
 	public static Item STORM_BELL_ITEM, WEATHERVANE_ITEM, BAROMETER;
 	/** (0.7.31) The almanac: use it to read what disasters are foretold near you. */
 	public static Item ALMANAC;
+	/** (Disasterpiece picks, n-chaser) What storms leave behind, that the storm-chaser buys ({@code StormChasers}): a great
+	 * hailstone, out of giant hail; a fulgurite, sand a storm's bolt fused to glass. */
+	public static Item HAILSTONE, FULGURITE;
 	/** The client's storm-cloud and funnel particles (spawned by the client only, from its copy of the storms). */
 	public static SimpleParticleType STORM_CLOUD, FUNNEL;
 	/** (0.7.31) The client's blowing sand, snow and hail (stage 2, {@link Calamities}). */
@@ -87,6 +90,15 @@ public final class Disasters {
 		BAROMETER = Registry.register(BuiltInRegistries.ITEM, barometer, new Item(new Item.Properties().setId(barometer).stacksTo(1)));
 		ResourceKey<Item> almanac = ResourceKey.create(Registries.ITEM, JaymosKingdoms.id("almanac"));
 		ALMANAC = Registry.register(BuiltInRegistries.ITEM, almanac, new Almanac(new Item.Properties().setId(almanac).stacksTo(1)));
+		ResourceKey<Item> hailstone = ResourceKey.create(Registries.ITEM, JaymosKingdoms.id("great_hailstone"));
+		HAILSTONE = Registry.register(BuiltInRegistries.ITEM, hailstone, new Item(new Item.Properties().setId(hailstone).stacksTo(16)));
+		ResourceKey<Item> fulgurite = ResourceKey.create(Registries.ITEM, JaymosKingdoms.id("fulgurite"));
+		FULGURITE = Registry.register(BuiltInRegistries.ITEM, fulgurite, new Item(new Item.Properties().setId(fulgurite).stacksTo(16)
+			.rarity(net.minecraft.world.item.Rarity.UNCOMMON)));
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(output -> {
+			output.insertAfter(Items.FLINT, HAILSTONE);
+			output.insertAfter(HAILSTONE, FULGURITE);
+		});
 		LastBell.register();
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(output -> {
 			output.insertAfter(Items.CLOCK, BAROMETER);

@@ -117,6 +117,8 @@ final class Buildings {
 		Library.registerOwn();
 		// a working windmill, raised only where a plains town has none ({@link TownNeeds})
 		TownNeeds.registerCatalogue();
+		// a storm cellar, dug only where a town in tornado country has none ({@link StormCellars})
+		StormCellars.registerCatalogue();
 		// the song stone, where a capital's firsts are cut ({@link Firsts})
 		realm(FactionType.KINGDOM, "song_stone", Buildings::songStone, 1, 18);
 		// (0.7.518) the Truth's great temple, only the capital of a Faith-creed realm ({@link Planner#eligible})

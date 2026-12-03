@@ -119,6 +119,8 @@ public final class Calamities {
 	/** (nd-hailhelm) Hail this strong ({@link Magnitude}) comes down as great stones: this much a hit on the bareheaded; a
 	 * helmet turns it and takes this much wear. */
 	static final int GIANT_HAIL = Magnitude.GREAT;
+	/** The chance a great hailstone that strikes the ground lies there whole, to be picked up. */
+	static final float GREAT_HAILSTONE = 0.04F;
 	static final float GIANT_DAMAGE = 5.0F;
 	static final int GIANT_HELMET_WEAR = 3;
 	/** (nd-chains) A blizzard this strong may let go a slope above someone: the odds a tick, at full strength. */
@@ -699,6 +701,13 @@ public final class Calamities {
 			level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, Blocks.PACKED_ICE.defaultBlockState()),
 				x + 0.5, y + 0.1, z + 0.5, 6, 0.2, 0.05, 0.2, 0.1);
 			level.playSound(null, x + 0.5, y, z + 0.5, SoundEvents.GLASS_HIT, SoundSource.WEATHER, 0.7F, 0.5F);
+			// (Disasterpiece picks, n-chaser) now and then one lies there whole, for the storm-chaser
+			if (random.nextFloat() < GREAT_HAILSTONE) {
+				net.minecraft.world.entity.item.ItemEntity stone = new net.minecraft.world.entity.item.ItemEntity(level, x + 0.5, y + 0.2, z + 0.5,
+					new net.minecraft.world.item.ItemStack(Disasters.HAILSTONE));
+				stone.setDeltaMovement(0.0, 0.1, 0.0);
+				level.addFreshEntity(stone);
+			}
 		}
 	}
 
