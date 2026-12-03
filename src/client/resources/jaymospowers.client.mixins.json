@@ -181,6 +181,7 @@
 		"SoundEngineAccessor",
 		"SoundManagerAccessor",
 		"HitFlashMixin",
+		"LocalPlayerOwnSparksMixin",
 		"HitFlashGeoMixin",
 		"HitWeightDamageEventMixin",
 		"HurtGreyGameRendererMixin",
