@@ -416,6 +416,9 @@ public final class ZFighterAndroid {
 				TinkererVisits.why(player), java.util.List.of(ZFighterNpcs.Option.of("talk.jaymospowers.zfighter.back", true, back)))));
 			road.add(ZFighterNpcs.Option.of("talk.jaymospowers.tinkerer.road.ask_hint", true, () -> ZFighterNpcs.ask(player, scientist,
 				TinkererVisits.hint(player, mob), java.util.List.of(ZFighterNpcs.Option.of("talk.jaymospowers.zfighter.back", true, back)))));
+			road.add(ZFighterNpcs.Option.of("talk.jaymospowers.tinkerer.road.ask_tower", true, () -> ZFighterNpcs.ask(player, scientist,
+				Component.translatable(TinkererVisits.chart(player) ? "talk.jaymospowers.tinkerer.road.tower" : "talk.jaymospowers.tinkerer.road.no_tower"),
+				java.util.List.of(ZFighterNpcs.Option.of("talk.jaymospowers.zfighter.back", true, back)))));
 			road.add(ZFighterNpcs.Option.of("talk.jaymospowers.tinkerer.road.wares", true, () -> {
 				if (!TinkererVisits.wares(player, scientist)) {
 					ZFighterNpcs.ask(player, scientist, Component.translatable("talk.jaymospowers.tinkerer.road.no_wares"),
@@ -430,8 +433,18 @@ public final class ZFighterAndroid {
 			ZFighterNpcs.ask(player, scientist, Component.translatable("talk.jaymospowers.tinkerer.road.greet"), road);
 			return;
 		}
+		// (at his tower his bench wares are for anyone, as on the road)
+		ZFighterNpcs.Option wares = TinkererVisits.atTower(scientist) ? ZFighterNpcs.Option.of("talk.jaymospowers.tinkerer.road.wares", true, () -> {
+			if (!TinkererVisits.wares(player, scientist)) {
+				ZFighterNpcs.ask(player, scientist, Component.translatable("talk.jaymospowers.tinkerer.road.no_wares"),
+					java.util.List.of(ZFighterNpcs.Option.of("talk.jaymospowers.zfighter.back", true, back)));
+			}
+		}) : null;
 		if (!ZFighterBranchForms.fighter(player) || OPERATIONS.containsKey(player.getUUID())) {
 			java.util.List<ZFighterNpcs.Option> bare = new java.util.ArrayList<>();
+			if (wares != null) {
+				bare.add(wares);
+			}
 			if (gadgets != null) {
 				bare.add(gadgets);
 			}
@@ -455,6 +468,9 @@ public final class ZFighterAndroid {
 				: "talk.jaymospowers.tinkerer.test", true, next));
 			case OPERATION_STAGE -> options.add(ZFighterNpcs.Option.of("talk.jaymospowers.tinkerer.operate", true, next));
 			default -> options.add(ZFighterNpcs.Option.of("talk.jaymospowers.tinkerer.after", true, next));
+		}
+		if (wares != null) {
+			options.add(wares);
 		}
 		if (gadgets != null) {
 			options.add(gadgets);

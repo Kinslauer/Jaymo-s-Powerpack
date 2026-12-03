@@ -33,8 +33,9 @@ import net.minecraft.world.phys.Vec3;
  * (0.18.83) Life story road "Fresh off the bench" (Kingdoms calls {@link #start} through {@code PowersCompat.androidStart}).
  * You wake on the Mad Tinkerer's bench already rebuilt: the state his operation leaves ({@link ZFighterAndroid#DONE}: endless
  * ki, a food bar that never drops, mending with metal instead of bandages, the Overdrive form) is put on you directly, with no
- * operation and no test. The Tinkerer wanders ({@link ZFighterAndroid}) and has no workshop of his own, so a small one is
- * raised on open ground in the wild ({@link WildRoom}) and he is stood at his bench in it. A note is in your pocket: short, odd,
+ * operation and no test. You wake in the bench room of his tower (Kingdoms' {@code TinkererTower}, put up now if it isn't), his
+ * copy at the bench beside you; without the tower (no Kingdoms or no Moog's Voyager Structures) a small workshop is raised on
+ * open ground in the wild ({@link WildRoom}) and he is stood at his bench in it. A note is in your pocket: short, odd,
  * and it says nothing outright. Wake without a power and you are given the Z Fighter's (an android's ki is that power's);
  * with another power the android body is set but its ki and hunger perks wait for the Z Fighter's.
  */
@@ -68,6 +69,20 @@ public final class ZFighterAndroidStart {
 		ServerLevel level = player.level().dimension() == Level.OVERWORLD ? player.level() : server.overworld();
 		RandomSource random = player.getRandom();
 		try {
+			// (Andy, 2026-12-03: "Fresh off the bench" wakes you in his tower, Kingdoms' TinkererTower, put up now if it isn't)
+			if (com.jaymospowers.compat.KingdomsCompat.call("TinkererTower", "wake", new Class<?>[] {MinecraftServer.class}, null, server) instanceof BlockPos wake) {
+				BlockPos post = TinkererVisits.towerPost(server);
+				if (post != null && level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, new net.minecraft.world.phys.AABB(post).inflate(24.0),
+					e -> e.isAlive() && e.entityTags().contains(ZFighterAndroid.TAG)).isEmpty()) {
+					Entity npc = ZFighterAndroid.tinkerer(level, Vec3.atBottomCenterOf(post), 90.0F);
+					if (npc != null) {
+						npc.addTag(TinkererVisits.TOWER_TAG);
+						npc.addTag(ZFighterAndroid.UNTIL_TAG + (level.getGameTime() + TinkererVisits.TOWER_SHIFT));
+					}
+				}
+				wake(player, level, Vec3.atBottomCenterOf(wake));
+				return true;
+			}
 			BlockPos near = player.level() == level ? player.blockPosition() : level.getRespawnData().pos();
 			BlockPos origin = WildRoom.find(level, near, SITE_MIN, SITE_MAX, W, D, H, random, free);
 			if (origin == null) {
@@ -78,20 +93,25 @@ public final class ZFighterAndroidStart {
 			}
 			build(level, origin, random);
 			tinkerer(level, origin, random);
-			player.teleportTo(level, origin.getX() + 4.5, origin.getY() + 0.5, origin.getZ() + 3.5, Set.of(), 180.0F, 0.0F, true);
-			player.resetFallDistance();
-			player.setDeltaMovement(Vec3.ZERO);
-			rebuild(player);
-			player.getInventory().placeItemBackInInventory(note(), Prediction.SERVER_ONLY);
-			player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, WAKE_BLUR, 0, true, false, false));
-			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.0F, 1.4F);
-			level.sendParticles(MagicFx.CRACKLE, player.getX(), player.getY() + 1.0, player.getZ(), 30, 0.4, 0.7, 0.4, 0.2);
-			player.sendSystemMessage(Component.translatable("message.jaymospowers.android_start.wake").withStyle(ChatFormatting.AQUA, ChatFormatting.ITALIC));
+			wake(player, level, new Vec3(origin.getX() + 4.5, origin.getY() + 0.5, origin.getZ() + 3.5));
 			return true;
 		} catch (RuntimeException e) {
 			JaymosPowers.LOGGER.warn("Couldn't build the Tinkerer's workshop for {}", player.getGameProfile().name(), e);
 			return false;
 		}
+	}
+
+	/** {@code player} wakes at {@code at}: rebuilt, the note in their pocket, a moment's blur. */
+	private static void wake(ServerPlayer player, ServerLevel level, Vec3 at) {
+		player.teleportTo(level, at.x, at.y, at.z, Set.of(), 180.0F, 0.0F, true);
+		player.resetFallDistance();
+		player.setDeltaMovement(Vec3.ZERO);
+		rebuild(player);
+		player.getInventory().placeItemBackInInventory(note(), Prediction.SERVER_ONLY);
+		player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, WAKE_BLUR, 0, true, false, false));
+		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.0F, 1.4F);
+		level.sendParticles(MagicFx.CRACKLE, player.getX(), player.getY() + 1.0, player.getZ(), 30, 0.4, 0.7, 0.4, 0.2);
+		player.sendSystemMessage(Component.translatable("message.jaymospowers.android_start.wake").withStyle(ChatFormatting.AQUA, ChatFormatting.ITALIC));
 	}
 
 	/** Puts the rebuilt state on {@code player} directly: the Z Fighter's power if they have none, then the android body. */
