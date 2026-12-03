@@ -38,12 +38,21 @@ import org.jspecify.annotations.Nullable;
  * <li><b>How do I get loose?</b> A tip each time, for how you're held: a rope frays at anything sharp, a chain gives to a
  * rock, the stake can be worked at bare-handed ({@link CaptiveHands}), flint turns up in the gravel, the shackle slips
  * while the camp is off.</li>
- * <li><b>Make a scene for me</b>: one who trusts you ({@link #TRUST_STIR}, from the kindness you've shown them) wails and
- * rattles their chain, and the camp's folk nearby go to shout them down ({@link CaptorRounds#stir}), their backs to you.
+ * <li><b>Make a scene for me</b>: one who trusts you enough (by their temperament, {@link #plotting}; trust comes from the
+ * kindness you've shown them) wails and rattles their chain, and the camp's folk nearby go to shout them down ({@link CaptorRounds#stir}), their backs to you.
  * They won't do it again for a while ({@link #STIR_GAP}), and it costs them some of that trust.</li>
  * <li><b>Teach me their words</b> (only while you don't speak their tongue): they point and name things, slowly, and you
  * pick up {@link #TEACH_POINTS} of it ({@link Languages#learn}), once every {@link #TEACH_GAP}.</li>
  * </ul>
+ * Andy (2026-12-03): "Not all the villagers are willing to work with you either, it should depend on temperament how they
+ * respond to plots". Each of the three plots (when, how, a scene) is weighed by the captive's temperament
+ * ({@link Temperaments}, {@link #plotting}): the kindhearted and the brave tell you what they know at once and the brave
+ * and hotheaded will make a scene for a word; the suspicious and the proud want to know you first, the dutiful and the
+ * devout would rather keep their heads down, the greedy ask what's in it for them, the gloomy see no use in it, the timid
+ * won't breathe a word with a captor looking ({@link CaptiveConduct#watched}), and the spiteful barely ever. Worse: a
+ * greedy or spiteful one who has no time for you calls out to the camp that you're plotting ({@link #inform}), and that is
+ * acting up ({@link CaptiveConduct#actUp}). Each says no in their own way.
+ * <p>
  * Everything they say is in their tongue ({@link Speech#sayTo}): without it you get words you don't know, and only their
  * nod toward the gathering place or the gravel. A stir needs words to plan, so without a shared tongue they only shrug;
  * the words they teach are said plainly. A gagged one only mumbles. Plain right click on a captive while you're in chains
@@ -52,8 +61,13 @@ import org.jspecify.annotations.Nullable;
 public final class PrisonTalk {
 	/** Lines for each of their answers. */
 	static final int LINES = 3;
-	/** Trust (per captive, per player, in memory): what a stir takes, the most, what a kindness and a slight move it. */
-	static final int TRUST_STIR = 2, TRUST_MOST = 5, MEAN_COST = 2;
+	/** Trust (per captive, per player, in memory): the most, and what a slight takes off it. */
+	static final int TRUST_MOST = 5, MEAN_COST = 2;
+	/** A captive who has told the camp on someone won't again (to anyone) for this long (ticks); and they call it this loud (blocks). */
+	static final long INFORM_GAP = 20L * 60 * 5;
+	static final double INFORM_RANGE = 16.0;
+	/** Never calls out to the camp, whatever you've done. */
+	private static final int NEVER = Integer.MIN_VALUE;
 	/** A stir again from the same captive only after this long (ticks); their wail comes this long after they agree. */
 	static final long STIR_GAP = 20L * 60 * 5;
 	static final int STIR_DELAY = 50;
@@ -101,6 +115,7 @@ public final class PrisonTalk {
 			TIPS.clear();
 			HUSHED.clear();
 			PENDING.clear();
+			INFORMED.clear();
 		});
 	}
 
@@ -137,8 +152,16 @@ public final class PrisonTalk {
 		}
 		boolean fellow = StoryHard.shackled(player);
 		switch (act) {
-			case ASK_WATCH -> watch(level, player, v, random);
-			case ASK_WAY -> way(level, player, v, random);
+			case ASK_WATCH -> {
+				if (willing(level, player, v, false, random)) {
+					watch(level, player, v, random);
+				}
+			}
+			case ASK_WAY -> {
+				if (willing(level, player, v, false, random)) {
+					way(level, player, v, random);
+				}
+			}
 			case STIR -> stir(level, player, v, random);
 			case TEACH -> teach(level, player, v, random);
 			case ANTAGONIZE, MOCK, RUDE_GESTURE, LAUGH -> {
@@ -262,8 +285,7 @@ public final class PrisonTalk {
 			say(level, player, v, "stir.again." + random.nextInt(LINES), Speech.YELLOW);
 			return;
 		}
-		if (trust(v, player, 0) < TRUST_STIR) {
-			say(level, player, v, "stir.no." + random.nextInt(LINES), Speech.YELLOW);
+		if (!willing(level, player, v, true, random)) {
 			return;
 		}
 		STIRRED.put(v.getUUID(), now);
@@ -293,6 +315,83 @@ public final class PrisonTalk {
 		Languages.learn(player, t, TEACH_POINTS);
 		trust(v, player, 1);
 	}
+
+	// ---- temperament ----------------------------------------------------------------------------------------------------
+
+	/**
+	 * How a temperament takes to plotting: the trust it takes before they'll tell you what they know ({@code share}: when
+	 * the camp looks away, how to get loose) and before they'll make a scene ({@code stir}); at or below what trust they
+	 * tell the camp on you instead ({@code informs}, or {@link #NEVER}); whether a captor looking on shuts them up
+	 * ({@code scared}); and how they say no ({@code no}: a {@code plot.} line group, or null for the plain one).
+	 */
+	record Plotting(int share, int stir, int informs, boolean scared, @Nullable String no) {
+	}
+
+	static Plotting plotting(Temperaments.@Nullable Temperament t) {
+		if (t == null) {
+			return new Plotting(-1, 2, NEVER, false, null);
+		}
+		return switch (t) {
+			case KINDHEARTED -> new Plotting(-TRUST_MOST, 1, NEVER, false, null);
+			case CHEERFUL -> new Plotting(-2, 2, NEVER, false, null);
+			case BRAVE -> new Plotting(-2, 0, NEVER, false, null);
+			case HOTHEADED -> new Plotting(0, 0, NEVER, false, null);
+			case DEVOUT -> new Plotting(-1, 3, NEVER, false, "rules");
+			case DUTIFUL -> new Plotting(0, 4, NEVER, false, "rules");
+			case PROUD -> new Plotting(1, 3, NEVER, false, "wary");
+			case SUSPICIOUS -> new Plotting(2, 3, NEVER, false, "wary");
+			case GREEDY -> new Plotting(1, 3, -1, false, "price");
+			case TIMID -> new Plotting(0, 4, NEVER, true, "scared");
+			case GLOOMY -> new Plotting(1, 4, NEVER, false, "hopeless");
+			case SPITEFUL -> new Plotting(2, TRUST_MOST, -1, false, "spite");
+		};
+	}
+
+	/**
+	 * Whether {@code v} goes along with {@code player}'s plot (a scene if {@code stir}, else what they know). If not they
+	 * say why, as their temperament has it; or, sour enough on {@code player}, they tell the camp.
+	 */
+	private static boolean willing(ServerLevel level, ServerPlayer player, Villager v, boolean stir, RandomSource random) {
+		Plotting p = plotting(Temperaments.of(v));
+		int trust = trust(v, player, 0);
+		if (trust <= p.informs() && inform(level, player, v, random)) {
+			return false;
+		}
+		if (p.scared() && CaptiveConduct.watched(player)) {
+			say(level, player, v, "plot.scared." + random.nextInt(LINES), Speech.YELLOW);
+			return false;
+		}
+		if (trust < (stir ? p.stir() : p.share())) {
+			say(level, player, v, (p.no() != null ? "plot." + p.no() : stir ? "stir.no" : "plot.wary") + "." + random.nextInt(LINES), Speech.YELLOW);
+			return false;
+		}
+		return true;
+	}
+
+	/**
+	 * {@code v} calls out to the camp that {@code player} is plotting: if a captor is near enough to hear and they haven't
+	 * lately. It's said aloud, for everyone near, and the camp takes it as acting up.
+	 */
+	private static boolean inform(ServerLevel level, ServerPlayer player, Villager v, RandomSource random) {
+		long now = level.getGameTime();
+		Long last = INFORMED.get(v.getUUID());
+		if (last != null && now - last < INFORM_GAP) {
+			return false;
+		}
+		int camp = StoryHard.shackleCamp(player);
+		boolean heard = !level.getEntitiesOfClass(Mob.class, v.getBoundingBox().inflate(INFORM_RANGE),
+			m -> m.isAlive() && CaptiveConduct.captor(m, camp) && !CaptorRounds.away(m)).isEmpty();
+		if (!heard) {
+			return false;
+		}
+		INFORMED.put(v.getUUID(), now);
+		Speech.say(level, v, Component.translatable("hail.jaymoskingdoms.prison.plot.inform." + random.nextInt(LINES)), Speech.RED, INFORM_RANGE);
+		CaptiveConduct.actUp(player, "informed");
+		return true;
+	}
+
+	/** Captive → the game time they last told the camp on someone. */
+	private static final Map<UUID, Long> INFORMED = new HashMap<>();
 
 	// ---- a chained player near or at them ------------------------------------------------------------------------------
 
