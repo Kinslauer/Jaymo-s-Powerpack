@@ -20975,3 +20975,9 @@ Andy's Disasterpiece picks, patch 5 of docs/Disasterpiece-Plan.md (ideas only; o
 - Both are walked to and done by hand: a swing, the block's sound, a line said (`lang/parts/homemaking.json`). At most 3 villagers looked over a second, each room at most every 20-30 s, each job thought about every 2 minutes. Routines leaves a villager be while it's at this. The scanner's dev view shows "clearing", "moving" or "setting up" with the block over its head.
 - New `Homemaking`; `NpcPockets.purse`; `Routines` waits for `Homemaking.busy`; `Surroundings` dev view shows `Homemaking.doing`.
 - Built; not played.
+
+## 0.16.26 (2026-12-03): Spectator lock-on and orbit camera for the NPC dev views (#2690)
+
+- The lock-on key (middle mouse if Powers isn't there) in spectator holds one NPC: its scanner and eyes views keep running when the crosshair leaves it, with a yellow marker over it. Press on nothing, or leave spectator, to let go.
+- Left-click spectating an NPC no longer locks the view to where it looks: the camera orbits behind it. Hold right mouse and drag to swing round, scroll to zoom (1.5 to 16 blocks).
+- Built; not played.
