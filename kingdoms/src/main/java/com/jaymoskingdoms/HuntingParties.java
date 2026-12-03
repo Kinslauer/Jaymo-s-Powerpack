@@ -244,10 +244,13 @@ final class HuntingParties {
 		return p;
 	}
 
-	/** One of camp {@code f}'s band who can go: up, about, not its chief nor its keeper, nor wanted elsewhere. */
-	private static boolean member(Mob m, Faction f) {
+	/**
+	 * One of camp {@code f}'s band who can go: up, about, not its chief nor its keeper, nor wanted elsewhere (out hunting, or
+	 * on an escaped captive's trail: {@link CampChase}).
+	 */
+	static boolean member(Mob m, Faction f) {
 		if (!m.isAlive() || m.isRemoved() || m.isBaby() || m.isNoAi() || m.isPassenger() || Downed.isDowned(m) || Captives.bound(m)
-			|| !Temperaments.humanoid(m) || m.getTarget() != null || Comrades.target(m) != null || MEMBERS.containsKey(m)) {
+			|| !Temperaments.humanoid(m) || m.getTarget() != null || Comrades.target(m) != null || MEMBERS.containsKey(m) || CampChase.tracking(m)) {
 			return false;
 		}
 		if (f.leader().isPresent() && f.leader().get().equals(m.getUUID()) || m.hasAttached(CampNights.KEEPER) || CampNights.claimed(m)

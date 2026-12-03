@@ -3921,9 +3921,19 @@ public final class LifeStory {
 	/** (0.7.412) {@code player} slipped their shackles: camp {@code camp} hunts them from now for the day. */
 	static void startHunt(MinecraftServer server, ServerPlayer player, int camp) {
 		HUNTS.put(player.getUUID(), new Hunt(camp, server.getTickCount() + HUNT_TICKS));
+		// ((Andy, 2026-12-03) and a tracking party sets out on their trail, the watch beast leading: CampChase)
+		CampChase.start(player, camp);
 	}
 
-	/** The camp's raiders near a hunted captive come after them, till the day is out (or the camp spares them). */
+	/** {@code player}'s camp gives up hunting them (its trackers went home: {@link CampChase}). */
+	static void endHunt(ServerPlayer player) {
+		HUNTS.remove(player.getUUID());
+	}
+
+	/**
+	 * The camp's raiders near a hunted captive come after them, till the day is out (or the camp spares them): (Andy,
+	 * 2026-12-03) those who see them, as the trackers do ({@link CampChase#spots}), not knowing where they are unseen.
+	 */
 	private static void hunt(MinecraftServer server) {
 		if (HUNTS.isEmpty() || server.getTickCount() % HUNT_EVERY != 0) {
 			return;
@@ -3936,7 +3946,7 @@ public final class LifeStory {
 				continue;
 			}
 			for (Folk folk : player.level().getEntitiesOfClass(Folk.class, player.getBoundingBox().inflate(HUNT_RADIUS))) {
-				if (folk.factionId() == e.getValue().camp && Barbarians.isRaider(folk) && folk.getTarget() == null) {
+				if (folk.factionId() == e.getValue().camp && Barbarians.isRaider(folk) && folk.getTarget() == null && CampChase.spots(folk, player)) {
 					folk.setTarget(player);
 				}
 			}

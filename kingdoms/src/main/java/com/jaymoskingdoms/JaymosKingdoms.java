@@ -644,6 +644,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		CampNights.register();
 		CampLoot.register();
 		HuntingParties.register();
+		// (Andy, 2026-12-03) a tracking party on a loose captive's trail, led by the watch beast
+		CampChase.register();
 		CaptorTalk.register();
 		FeignSick.register();
 		CaptiveOutings.register();

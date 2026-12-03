@@ -836,6 +836,26 @@ public final class PrisonTalk {
 		}
 		// caught: back in chains, and taken back to the camp once nobody's about to see
 		nearest.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+		caught(level, v, c, camp);
+		return true;
+	}
+
+	/**
+	 * (Andy, 2026-12-03) {@code player} was caught by camp {@code camp}'s trackers ({@link CampChase}): whoever got out with them
+	 * and is still at their side, within {@link #CHASE_SIGHT}, is chained again too.
+	 */
+	static void caughtWith(ServerLevel level, ServerPlayer player, int camp) {
+		for (Villager v : level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(CHASE_SIGHT),
+			x -> x.isAlive() && Captives.rescuedBy(x, player))) {
+			Captives.Captive c = v.getAttached(Captives.CAPTIVE);
+			if (c != null) {
+				caught(level, v, c, camp);
+			}
+		}
+	}
+
+	/** {@code v}, freed from camp {@code camp}, is caught: back in chains, and taken back to the camp once nobody's about to see. */
+	private static void caught(ServerLevel level, Villager v, Captives.Captive c, int camp) {
 		Speech.say(level, v, Component.translatable("hail.jaymoskingdoms.prison.come.caught." + level.getRandom().nextInt(LINES)), Speech.YELLOW, INFORM_RANGE);
 		level.playSound(null, v.getX(), v.getY(), v.getZ(), SoundEvents.CHAIN_PLACE, SoundSource.NEUTRAL, 1.0F, 0.9F);
 		Captives.rechain(level, v);
@@ -852,7 +872,6 @@ public final class PrisonTalk {
 				Post.report(rescuer.getUUID(), Component.translatable("tidings.jaymoskingdoms.captive.caught", v.getDisplayName()));
 			}
 		}
-		return true;
 	}
 
 	/**
