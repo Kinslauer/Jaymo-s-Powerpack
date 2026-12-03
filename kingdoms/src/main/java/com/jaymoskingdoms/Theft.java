@@ -166,7 +166,9 @@ public final class Theft {
 		/** (gb-tent) someone else's homestead broken into where a realm's law holds ({@link Homesteads}). */
 		HOMESTEAD(Weight.LIGHT, "vandal"),
 		/** Someone unwilling led off by the hand ({@link HandInHand}). */
-		DRAGGING(Weight.MEDIUM, "dragging");
+		DRAGGING(Weight.MEDIUM, "dragging"),
+		/** (Andy's pick D10) the seal broken on a crown's letter, where its people see ({@link WaylaidPost}). */
+		MAIL(Weight.MEDIUM, "mail");
 
 		final Weight weight;
 		final String cry;
@@ -275,6 +277,8 @@ public final class Theft {
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
 			if (player instanceof ServerPlayer sp && level instanceof ServerLevel server && !(sp.isSecondaryUseActive() && !sp.getItemInHand(hand).isEmpty())) {
 				// (a home's chest gets its private papers the first time it's opened, before what's in it is counted)
+				// (and a staged scene's chest its crumb: StagedScenes)
+				StagedScenes.opened(sp, server, hit.getBlockPos());
 				PrivatePapers.opened(sp, server, hit.getBlockPos());
 				opened(sp, server, hit.getBlockPos());
 			}

@@ -95,6 +95,8 @@ public final class Roads {
 	static final int HALF = 1, BRIDGE_HALF = 2;
 	/** Graded up or down at most this many blocks to keep it even (more than that, it follows the ground). */
 	static final int GRADE = 3;
+	/** (Andy's pick B6) A roadside scene may stand by every this many route points, at least this much further from a town than the road's own clearing. */
+	static final int SCENE_EVERY = 8, SCENE_CLEAR = 48;
 	/** A lantern post every this many route points; trees felled up to this many logs. */
 	static final int LAMP_EVERY = 12, TREE_MOST = 160;
 	/** Chunks paved a tick, at most. */
@@ -699,6 +701,13 @@ public final class Roads {
 			BlockPos at = beside(pts, i, side * (HALF + 2));
 			if (inside(at, x0, z0) && nearest(seats, at.getX(), at.getZ()) >= TOWN_CLEAR) {
 				lamp(level, at);
+			}
+		}
+		// (Andy's pick B6) now and then a staged scene a little way off it, away from the towns
+		for (int i = 0; i + 1 < pts.size(); i += SCENE_EVERY) {
+			BlockPos p = BlockPos.of(pts.get(i));
+			if (inside(p, x0, z0) && nearest(seats, p.getX(), p.getZ()) >= TOWN_CLEAR + SCENE_CLEAR) {
+				StagedScenes.roadside(level, p, BlockPos.of(pts.get(i + 1)), random);
 			}
 		}
 		int first = -1, last = -1;
