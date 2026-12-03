@@ -20937,3 +20937,9 @@ Andy's Disasterpiece picks, patch 5 of docs/Disasterpiece-Plan.md (ideas only; o
 
 - **Busy hint**: an MCA villager who won't stop to talk because they're running for their life or there's danger near them (`TalkBusy.Why.DANGER`) showed the raw key `jaymoskingdoms.context.busy.danger` in the hint by the crosshair. It now reads "Right Button: busy (running from danger)". Every other `context.busy.*` reason (fight, talk, tend, dead, prisoner, loot) and every other `context.*` key in Kingdoms and Powers already had its text.
 - Built; not played.
+
+## 0.16.21 (2026-12-03): NPC anglers fish only in a real body of water (#2680)
+
+- **Real water only**: town fishers, fishermen at their barrels, any NPC casting from the bank and MCA's fishing chore now only fish water a fish could live in: at least 24 joined blocks across the top (a 5x5 pond) and 2 deep somewhere. A farm's water hole, a puddle, a fountain or a one-deep ditch no longer gets a line in it; with only those near, they don't fish. Ship crews casting off the rail are at sea and skip it.
+- New `OpenWater.fishable` (flood across the top, cached per tick); used by `TownWork.fish`, `Jobs.water`, `Anglers.cast` and `McaFishingMixin` (MCA `FishingTask` water filter).
+- Built; not played.
