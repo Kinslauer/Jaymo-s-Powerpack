@@ -11926,3 +11926,29 @@ and the endings, and Powers plays the beats (`ZFighterTales`). Without Kingdoms 
 - **The second master**: he stays at the Lookout's edge for good (for the whole world), looking out. Right click him: he teaches one thing, how to hold out, the Last Stand style (if you have no style yet), talks about his years in the white, and you can give him back his band. The Keeper's daily trial stays: he steps up from the edge for it.
 - If someone else reached him first, you meet him at the edge instead and he knows you for one who's been in his room.
 - Built; not played.
+
+## 0.30.92 (2026-12-03): Expressions on the ] wheel (#2726)
+
+- A new Expressions slot on the ] wheel opens a ring of 20 in four topics: scary (growl, threaten, crack knuckles,
+  throat slash, roar), flirty (blow a kiss, wink, pose, follow me, beckon), funny (dance, flex, chicken, belch, fart)
+  and calm (bow, curtsy, salute, kneel, pray). Unlearned ones are dimmed; the bow is known to everyone.
+- Hold the mouse on one to build it: a small ring fills by the crosshair. Let go in the bright band at the top for a
+  strong one; too early is weak; too late and it backfires (a belch gone wrong doubles you over). A tap of ] repeats
+  the last one, building until the next tap.
+- Each has its own pose and sound, seen by everyone. With Kingdoms in, the people who see it react (Crowd), and
+  bards, drinkers, children and books of manners teach the ones you don't know.
+- Classes: core Expressions; client ExpressionWheelScreen, ExpressionBuild, ExpressionPose; ActionWheelScreen and
+  EmotePose wired in. Built; not played.
+
+## 0.30.93 (2026-12-03): Under the Full Moon: the Great Ape from the inside, for the Warrior-born (Z Fighter quests wave 3, part 3) (#2725)
+
+- **New saga, told as a Kingdoms tale** (needs Jaymo's Kingdoms). It begins the first time a Warrior-born Z Fighter loses a fit to the Great Ape.
+- **Waking in the field**: when the ape lets go after that first lost fit, the screen is black a while and then fades in on you lying in a field of flattened crops, at the farm nearest where the fit took you. The damage is real: crops flattened round you, up to six of the farm's fences knocked down, and a hole torn in the nearest barn wall. Follow it back to the barn.
+- **The farm family** has packed to leave. If a villager saw the ape in its fit that night, they know a man was at the end of it and ask you plainly. Tell them it was you (afraid, then angry, then they ask you to put it right), lie that you were sleeping rough, or say you're sorry for their trouble and walk away (the saga ends there).
+- **Putting it back**: tell or lie, you rebuild every fence and the barn wall yourself (any fence, any planks or logs). Where something is still missing, a faint mark shows up close. If you lied and someone saw, a witness comes to you about it some days later (Kingdoms' witnesses). The town's guards keep a watch at that farm on every full moon from then on.
+- **An old Warrior-born**: the farmer's gran told of tailed fighters under the ferns. In the Primordial Caves, find a cave band wrestling a beast and stand by without striking any of them for a while: their elder comes over, says he knows what you are, and asks you to his fire.
+- **The fire**: from dusk the elder and two drummers are at his fire. Sit within a few blocks of it by midnight and don't move until the sky goes grey (about five real minutes) while the band drums. Move and it's tomorrow night again.
+- **The controlled night**: on a full moon, let the ape out far from any town (more than 128 blocks from a town's seat), with the elder watching from the highest rock nearby. The nearest town's lights are shown on the horizon, and the rage climbs up to twice as fast the nearer you go. Win at least one fit, lose none and never come within 80 blocks of the town, and at dawn the band drums at the elder's fire and **Primal Super opens**. Otherwise the elder says "Not this moon. The next."
+- While you're on this saga, winning fits no longer opens Primal Super on its own: the controlled night is the only way. Everyone else (and anyone who walked away from the farm) still opens it with five fits won, as before.
+- A day later a letter comes from the farm: the barn is up, the guard still stands watch, and they're staying.
+- Built; not played.
