@@ -207,7 +207,7 @@ final class CaptiveHands {
 	}
 
 	/** A loose rock (Jaymo's Powers' ground rock), or flint without Powers. */
-	private static Item rock() {
+	static Item rock() {
 		return BuiltInRegistries.ITEM.getOptional(Identifier.fromNamespaceAndPath("jaymospowers", "stone_rock")).orElse(Items.FLINT);
 	}
 

@@ -383,6 +383,26 @@ public final class CaptiveConduct {
 		return false;
 	}
 
+	/**
+	 * The nearest of {@code player}'s captors who can see {@code what} (a fellow captive passing them something:
+	 * {@link PrisonTalk}), by the same rules as watching {@code player}; or null.
+	 */
+	static @org.jspecify.annotations.Nullable Mob seenBy(ServerPlayer player, Entity what) {
+		int camp = StoryHard.shackleCamp(player);
+		Mob best = null;
+		double bestDistance = Double.MAX_VALUE;
+		for (Mob m : what.level().getEntitiesOfClass(Mob.class, what.getBoundingBox().inflate(WATCH_RANGE), m -> m.isAlive() && !m.isNoAi()
+			&& !Downed.isDowned(m) && !m.isSleeping() && !CampNights.asleep(m) && captor(m, camp) && !CaptorRounds.away(m)
+			&& !CaptorTalk.lookingAway(m, player) && !CaptiveOutings.turnedAway(m) && m.hasLineOfSight(what))) {
+			double d = m.distanceToSqr(what);
+			if (d < bestDistance) {
+				best = m;
+				bestDistance = d;
+			}
+		}
+		return best;
+	}
+
 	/** The nearest captor who can see {@code player}, or null. */
 	static @org.jspecify.annotations.Nullable Mob watcher(ServerPlayer player) {
 		return sees(player, true);
@@ -420,7 +440,7 @@ public final class CaptiveConduct {
 
 	/**
 	 * {@code player} did what a captive mustn't ({@code what}: struck, broke, stole, pick, worry, saw, slam, informed; faked,
-	 * ran, slacked, pocketed, ransom).
+	 * ran, slacked, pocketed, ransom; passed).
 	 */
 	static void actUp(ServerPlayer player, String what) {
 		actUp(player, what, null);

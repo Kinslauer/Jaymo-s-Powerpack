@@ -646,6 +646,8 @@ public final class Captives {
 					// (a fellow captive in chains nearby isn't begged: they go on with what they were at, PrisonTalk)
 					CaptiveIdle.step(level, v, near == null || near.isSpectator() || StoryHard.shackled(near) ? null : near, now);
 					plead(level, v, now);
+					// (turning something up in the dirt, to pass a fellow captive: PrisonTalk)
+					PrisonTalk.scratch(level, v, c.since(), now);
 				} else {
 					walkFree(v);
 				}
