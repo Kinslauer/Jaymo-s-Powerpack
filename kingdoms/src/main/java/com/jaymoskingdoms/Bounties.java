@@ -583,6 +583,11 @@ public final class Bounties {
 				Component.translatable("bounty.jaymoskingdoms.crime." + b.crime()), ruler, coin(level.getServer(), court.id(), b.price()),
 				coin(level.getServer(), court.id(), head))
 			.append(b.boss() ? Component.literal(" ").append(Component.translatable("bounty.jaymoskingdoms.text.boss")) : Component.empty());
+		if (!b.dead()) {
+			for (Component habit : Habits.lines(level.getServer(), b.target())) {
+				text = text.copy().append(" ").append(habit);
+			}
+		}
 		Component objective;
 		if (b.dead()) {
 			objective = Component.translatable("bounty.jaymoskingdoms.objective.dead", ruler, coin(level.getServer(), court.id(), head));
@@ -707,6 +712,12 @@ public final class Bounties {
 		unpinAll(level, b.key());
 		tearUp(player, b.key());
 		give(player, notice(level, taken, player.getUUID()));
+		// (what the notice says of them goes in the journal's People page)
+		Crumbs.person(player, b.target(), b.name(), Component.translatable("journal.jaymoskingdoms.crumbs.wanted",
+			Component.translatable("bounty.jaymoskingdoms.crime." + b.crime()), coin(server, b.court(), b.price()), coin(server, b.court(), headPrice(b))));
+		for (Component habit : Habits.lines(server, b.target())) {
+			Crumbs.person(player, b.target(), b.name(), habit);
+		}
 		player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.bounty.took", Component.literal(b.name()), coin(server, b.court(), b.price()))
 			.withStyle(ChatFormatting.GOLD));
 		player.sendSystemMessage(where(level, taken, player.getUUID()).copy().withStyle(ChatFormatting.YELLOW));
@@ -733,6 +744,8 @@ public final class Bounties {
 		lore.add(Component.translatable("bounty.jaymoskingdoms.notice.price", coin(level.getServer(), b.court(), b.price()),
 			coin(level.getServer(), b.court(), headPrice(b))));
 		lore.add(Component.translatable("bounty.jaymoskingdoms.notice.crime", Component.translatable("bounty.jaymoskingdoms.crime." + b.crime())));
+		// (Andy's pick B8: two habits from their real routine, once they've been seen living it)
+		lore.addAll(Habits.lines(level.getServer(), b.target()));
 		if (hunter != null) {
 			lore.add(where(level, b, hunter));
 		}
@@ -1118,11 +1131,20 @@ public final class Bounties {
 				dirty = true;
 				continue;
 			}
-			if (b.player() || b.dead()) {
+			if (b.dead()) {
+				continue;
+			}
+			if (b.player()) {
+				// (their habits, as they're seen living: Habits)
+				ServerPlayer p = target(server, b);
+				if (p != null && p.level() == level) {
+					Habits.watch(level, b.target(), p);
+				}
 				continue;
 			}
 			Entity e = level.getEntity(UUID.fromString(b.target()));
 			if (e instanceof LivingEntity crook && crook.isAlive()) {
+				Habits.watch(level, b.target(), crook);
 				if (crook.blockPosition().distManhattan(b.last()) > 8) {
 					changed.put(b.key(), b.seen(crook.blockPosition()));
 					dirty = true;

@@ -313,7 +313,7 @@ public final class Journal {
 		entries.addAll(Captains.journal(player));
 		// (0.7.523) your promises to villagers
 		entries.addAll(Promises.journal(player));
-		// the people you know, the great foes you have seen and the structures you have walked into
+		// the great foes you have seen
 		entries.addAll(JournalLog.journal(player));
 		// (0.7.31) the weather foretold, first
 		Component weather = DisasterRelief.journal(level, player);
@@ -334,6 +334,8 @@ public final class Journal {
 				Hordes.journalKind(server, f), f.type() == FactionType.KINGDOM || Hordes.realm(server, f.id())));
 		}
 		Casebook.send(player);
+		// (the People, Places and Secrets pages)
+		Crumbs.send(player);
 		ServerPlayNetworking.send(player, new Book(entries, places, level == Factions.level(server), Tales.stories(player), QuestPast.of(player)));
 	}
 }

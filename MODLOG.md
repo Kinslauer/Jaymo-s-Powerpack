@@ -11952,3 +11952,25 @@ and the endings, and Powers plays the beats (`ZFighterTales`). Without Kingdoms 
 - While you're on this saga, winning fits no longer opens Primal Super on its own: the controlled night is the only way. Everyone else (and anyone who walked away from the farm) still opens it with five fits won, as before.
 - A day later a letter comes from the farm: the barn is up, the guard still stands watch, and they're staying.
 - Built; not played.
+
+## 0.30.94 (2026-12-03): The Tinkerer's Children: the Tinkerer's runaway Bio-built test unit (Z Fighter quests wave 3, part 4) (#2728)
+
+- **New saga, told as a Kingdoms tale** (needs Jaymo's Kingdoms). The Tinkerer asks it of you by day if you stand near him and you've been rebuilt as an android, or you've held a town against an android legion.
+- **The ask**: one of his test units, a grown Bio-built, crawled off the scrap heap. It's been seen walking by the road near a town's farms, watching people work. Find it and bring it back without breaking it.
+- **Finding it**: it turns up by the road at the farm nearest the town you're closest to, once you come within about 96 blocks. While you look, you get a faint sense of it now and then. Get within 14 blocks with a clear view and the step is done.
+- **Following it**: keep out of its sight (16 blocks, 8 if you sneak, and only in front of it). If it sees you, it's spooked and the message tells you to fall back. It works the farm by day, copying the farmer badly, and at dusk goes home to a little 4x4 house it built from scrap, with a lightning rod on top. Watch it go home at night unseen for 20 seconds and the step is done.
+- **Telling the Tinkerer**: a day later he turns up near you and asks whether to bring it home or leave it be (he asks again every 30 seconds until you answer).
+- **Bring it in**: hail it friendly and it follows you. Walk it 40 blocks from its house and the Tinkerer comes for it; within a few blocks of him he takes it back to his bench, for its parts. If it goes missing for 30 seconds while you're near its house, it's gone for good and nobody knows where.
+- **Leave it be**: it stays as the farm's hand (see the Kingdoms notes for how it lives and grows). The Tinkerer grumbles about it.
+- **Later**: if you're rebuilt as an android after meeting the unit, the Tinkerer tells you some of your cells were his runaway's. When an android legion lands at a town, any farmhand left at a farm near it turns on its own side (see the Kingdoms notes).
+- Built; not played.
+
+## 0.30.95 (2026-12-03): tinkerer road scenes - a mech field test, a grounded pod, Rig flight and an Octo Core dig (#2727)
+
+- **Four more things the Mad Tinkerer may be at on the road** (`TinkererScenes`), picked as evenly as the first four:
+  - **Mech field test**: his android test-unit mech walks a loop and fires at three straw dummies while he takes notes. It leaves you be unless you hit it or him; then it fights. It goes when he goes.
+  - **Grounded pod**: a salvaged pod come down hard by the road, smoking, three of its parts laid on the grass (his, not to be picked up). He fits them back one by one, and when his time's up he climbs in and it lifts off.
+  - **Rig flight**: he flies in overhead in a full gunmetal Rig on cyan jets, lands near you, and flies off again.
+  - **Octo Core dig**: an Octo Core's four arms, drawn on him in gunmetal, dig a 3x3 pit three deep beside him (soil, sand, gravel and stone only) and turn up old scrap. The pit is filled in again when he goes.
+- `/tinkerer visit <activity>` (game masters) sends him at a chosen one.
+- Built; not played. Unknown in game: how the Octo arms look on him, and whether the mech's shots at the dummies stray.

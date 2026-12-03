@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.TreeSet;
 import java.util.UUID;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -28,8 +27,8 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
 /**
  * What the traveller's journal ({@link Journal}) fills in by itself as you go, beside the quests it already writes up:
  * the people you have been introduced to ({@link Introductions}: every name asked or told), the great foes whose entrance
- * you have witnessed ({@link BossIntros}), and the structures you have walked into. Each is one entry on the quests
- * page; nothing is shown anywhere else, and the player does nothing to fill it.
+ * you have witnessed ({@link BossIntros}), and the structures you have walked into. The foes are one entry on the quests
+ * page; the people and the places are listed on their own pages ({@link Crumbs}). The player does nothing to fill it.
  */
 public final class JournalLog {
 	// ---- tuning ----
@@ -177,18 +176,13 @@ public final class JournalLog {
 		return names.size() > shown ? Component.translatable("journal.jaymoskingdoms.log.more", text, names.size() - shown) : text;
 	}
 
-	/** {@code player}'s people, great foes and places, as journal entries (the Quests page). */
+	/**
+	 * {@code player}'s great foes, as a journal entry (the Quests page). The people and the places have pages of their
+	 * own now ({@link Crumbs}).
+	 */
 	static List<Journal.Entry> journal(ServerPlayer player) {
 		List<Journal.Entry> out = new ArrayList<>();
 		Component giver = Component.translatable("journal.jaymoskingdoms.log.giver");
-		Map<String, String> people = player.getAttachedOrElse(PEOPLE, Map.of());
-		if (!people.isEmpty()) {
-			Set<String> sorted = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
-			sorted.addAll(people.values());
-			List<String> names = new ArrayList<>(sorted);
-			out.add(new Journal.Entry(false, false, Component.translatable("journal.jaymoskingdoms.log.people"), giver, list(names, Map.of()),
-				Component.translatable("journal.jaymoskingdoms.log.people.objective", people.size()), Optional.empty()));
-		}
 		List<String> seen = BossIntros.seen(player);
 		if (!seen.isEmpty()) {
 			Map<String, Integer> kinds = new LinkedHashMap<>();
@@ -202,24 +196,6 @@ public final class JournalLog {
 			kinds.replaceAll((name, count) -> 1);
 			out.add(new Journal.Entry(false, false, Component.translatable("journal.jaymoskingdoms.log.foes"), giver, list(new ArrayList<>(kinds.keySet()), kinds),
 				Component.translatable("journal.jaymoskingdoms.log.foes.objective"), Optional.empty()));
-		}
-		List<String> places = player.getAttachedOrElse(PLACES, List.of());
-		if (!places.isEmpty()) {
-			Map<String, Integer> kinds = new LinkedHashMap<>();
-			BlockPos last = null;
-			for (String p : places) {
-				String[] parts = p.split("\\|");
-				if (parts.length != 4) {
-					continue;
-				}
-				String id = parts[0];
-				kinds.merge(pretty(id.substring(id.indexOf(':') + 1)), 1, Integer::sum);
-				last = new BlockPos(Integer.parseInt(parts[1]), Integer.parseInt(parts[2]), Integer.parseInt(parts[3]));
-			}
-			if (!kinds.isEmpty()) {
-				out.add(new Journal.Entry(false, false, Component.translatable("journal.jaymoskingdoms.log.places"), giver, list(new ArrayList<>(kinds.keySet()), kinds),
-					Component.translatable("journal.jaymoskingdoms.log.places.objective"), Optional.ofNullable(last)));
-			}
 		}
 		return out;
 	}

@@ -506,6 +506,8 @@ public final class NpcPockets {
 			if (stack.isEmpty()) {
 				return;
 			}
+			// (gear taken off a named person carries their name: NamedGear)
+			NamedGear.stamp(stack, this.body);
 			Faction f = Pickpocket.law(this.level, this.body);
 			if (f == null) {
 				return;

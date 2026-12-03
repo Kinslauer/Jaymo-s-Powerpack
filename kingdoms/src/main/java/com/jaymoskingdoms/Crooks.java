@@ -975,6 +975,13 @@ public final class Crooks {
 		}
 	}
 
+	/** {@code crook}'s thefts are shown to a priest on their own tally ({@link PrivatePapers}): found out, as if seen at it. */
+	static void foundOut(ServerLevel level, Villager crook, int faction) {
+		if (isCrook(crook) && faction >= 0) {
+			known(level, crook, faction, 1);
+		}
+	}
+
 	private static void home(Villager crook, int faction) {
 		crook.setAttached(HOME, faction);
 	}

@@ -157,8 +157,10 @@ public final class Hails {
 		// (Andy, 2026-12-03: a captive shouts for help, heard far off: CallForHelp) last again
 		HELP(Topic.HELP),
 		// (Andy's picks A11, E5, C1, E2, E11: social life) hand in hand, what they like, news, a lesson, a title; last again.
-		// That's 32: every bit of the int that carries them is used (BUY_TITLE's the sign bit), so the next act needs a long
-		TAKE_HAND(Topic.FRIENDLY), ASK_LIKES(Topic.KNOW), TELL_NEWS(Topic.KNOW), SHOW_ME(Topic.KNOW), BUY_TITLE(Topic.KNOW);
+		// (32 of them filled the int that carried them; the bits are a long now)
+		TAKE_HAND(Topic.FRIENDLY), ASK_LIKES(Topic.KNOW), TELL_NEWS(Topic.KNOW), SHOW_ME(Topic.KNOW), BUY_TITLE(Topic.KNOW),
+		// (Andy's picks B2, B3, B4: crumbs) a scrap, a named piece or a paper handed over; "I know about..." with a paper; last again
+		HAND_OVER(Topic.KNOW), KNOW_ABOUT(Topic.MEAN);
 
 		public final Topic topic;
 
@@ -166,8 +168,8 @@ public final class Hails {
 			this.topic = topic;
 		}
 
-		public int bit() {
-			return 1 << this.ordinal();
+		public long bit() {
+			return 1L << this.ordinal();
 		}
 
 		public String key() {
@@ -215,16 +217,16 @@ public final class Hails {
 	 * and how tense they are with you (0 to {@link #MOST}); {@code id} -1: no one. {@code known}: what you've found out of
 	 * what they like ({@link Likes#packed}), for the wheel's middle.
 	 */
-	public record Offer(int id, int tension, int acts, long known) implements CustomPacketPayload {
+	public record Offer(int id, int tension, long acts, long known) implements CustomPacketPayload {
 		public static final Type<Offer> TYPE = new Type<>(JaymosKingdoms.id("hail_offer"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Offer> CODEC = CustomPacketPayload.codec(
 			(p, buf) -> {
 				buf.writeVarInt(p.id);
 				buf.writeVarInt(p.tension);
-				buf.writeVarInt(p.acts);
+				buf.writeVarLong(p.acts);
 				buf.writeVarLong(p.known);
 			},
-			buf -> new Offer(buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarLong()));
+			buf -> new Offer(buf.readVarInt(), buf.readVarInt(), buf.readVarLong(), buf.readVarLong()));
 
 		static final Offer NONE = new Offer(-1, 0, 0, 0L);
 
@@ -249,7 +251,7 @@ public final class Hails {
 		long lastActAt;
 		/** The day the acts in {@link #heartActs} ({@link Act#bit}s) were each worth a heart (or cost one). */
 		long heartDay = -1L;
-		int heartActs;
+		long heartActs;
 		/** Where they start with this player before a word is said (KarmaMarks#lean: the marks on them, a mask), as of the last look. */
 		float lean;
 	}
@@ -334,7 +336,7 @@ public final class Hails {
 	}
 
 	/** The friendly, funny and mean acts: there's always room for those. */
-	static final int FRIENDLY = Act.GREET.bit() | Act.WAVE.bit() | Act.COMPLIMENT.bit() | Act.THANK.bit() | Act.ENCOURAGE.bit(),
+	static final long FRIENDLY = Act.GREET.bit() | Act.WAVE.bit() | Act.COMPLIMENT.bit() | Act.THANK.bit() | Act.ENCOURAGE.bit(),
 		FUNNY = Act.JOKE.bit() | Act.TEASE.bit(), MEAN = Act.ANTAGONIZE.bit() | Act.MOCK.bit() | Act.RUDE_GESTURE.bit()
 			| Act.LAUGH.bit();
 
@@ -342,13 +344,13 @@ public final class Hails {
 	 * What {@code player} can say to {@code who} just now ({@link Act#bit}s). A captive in chains, not gagged, can always shout
 	 * for help ({@link Act#HELP}, {@link CallForHelp}), whoever they're looking at: everyone near hears it.
 	 */
-	static int acts(ServerPlayer player, LivingEntity who) {
-		int help = StoryHard.shackled(player) && !Gags.gagged(player) ? Act.HELP.bit() : 0;
+	static long acts(ServerPlayer player, LivingEntity who) {
+		long help = StoryHard.shackled(player) && !Gags.gagged(player) ? Act.HELP.bit() : 0;
 		return said(player, who) | help;
 	}
 
 	/** What {@code player} can say to {@code who} just now, besides a shout for help. */
-	private static int said(ServerPlayer player, LivingEntity who) {
+	private static long said(ServerPlayer player, LivingEntity who) {
 		if (who instanceof Player) {
 			return FRIENDLY | FUNNY | MEAN | Act.APOLOGISE.bit();
 		}
@@ -360,7 +362,7 @@ public final class Hails {
 			return PrisonTalk.acts(player, mob);
 		}
 		// (a captive to those holding them: begging and bribes, CaptorTalk)
-		int captive = CaptorTalk.acts(player, mob);
+		long captive = CaptorTalk.acts(player, mob);
 		if (Engaged.with(mob, player) && mob.entityTags().contains(PowersCompat.WORDS_TAG)) {
 			// (a Z Fighter foe Jaymo's Powers has opened to words mid-fight, the Keeper's pupil spent in his trial: The
 			// Chamber-Worn's Years, a calm word is the one thing to say)
@@ -379,7 +381,7 @@ public final class Hails {
 		float tension = m == null ? KarmaMarks.lean(player, mob) : level(m, mob, now);
 		boolean squared = m != null && m.squaredUntil > now;
 		boolean foe = foe(mob, player);
-		int acts;
+		long acts;
 		if (foe) {
 			// a foe: a greeting, a compliment or a defusing is a parley, and the mean ones are what they'd expect
 			acts = Act.GREET.bit() | Act.COMPLIMENT.bit() | MEAN | Act.DEFUSE.bit();
@@ -405,8 +407,8 @@ public final class Hails {
 	 * (Andy's picks A11, E5, C1, E2, E11) The social life's acts {@code player} can offer {@code mob} (not a foe): a hand to
 	 * hold, what they like, news, a lesson, a title for sale; for a child ({@code grown} false) only the hand and a lesson.
 	 */
-	private static int social(ServerPlayer player, Mob mob, boolean grown) {
-		int acts = 0;
+	private static long social(ServerPlayer player, Mob mob, boolean grown) {
+		long acts = 0;
 		if (HandInHand.offered(player, mob)) {
 			acts |= Act.TAKE_HAND.bit();
 		}
@@ -424,6 +426,13 @@ public final class Hails {
 		}
 		if (mob instanceof Villager v && CrierTitles.offered(player, v)) {
 			acts |= Act.BUY_TITLE.bit();
+		}
+		// (Andy's picks B2, B3, B4) something in hand that's theirs or their kin's, or a paper of theirs to hold over them
+		if (Scraps.offered(player, mob)) {
+			acts |= Act.HAND_OVER.bit();
+		}
+		if (mob instanceof Villager v && PrivatePapers.blackmailable(player, v)) {
+			acts |= Act.KNOW_ABOUT.bit();
 		}
 		return acts;
 	}
@@ -735,6 +744,12 @@ public final class Hails {
 			case BUY_TITLE -> {
 				if (mob instanceof Villager v) {
 					CrierTitles.sell(level, player, v);
+				}
+			}
+			case HAND_OVER -> Scraps.handOver(level, player, mob);
+			case KNOW_ABOUT -> {
+				if (mob instanceof Villager v) {
+					PrivatePapers.blackmail(level, player, v);
 				}
 			}
 			case ASK_WATCH, ASK_WAY, STIR, TEACH, BEG_WATER, BEG_FOOD, BRIBE, GIVE, ASK_PASS, TOGETHER_SCENE, TOGETHER_RUN, NOW, HELP -> {

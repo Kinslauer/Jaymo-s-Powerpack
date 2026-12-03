@@ -121,7 +121,15 @@ public final class TinkererVisits {
 		/** Camped at a bench he set down, at work. */
 		CAMP,
 		/** Following an animal about with a notebook. */
-		BEAST
+		BEAST,
+		/** Watching his android test-unit mech fire at straw dummies ({@link TinkererScenes}). */
+		MECH,
+		/** Patching a salvaged pod that came down hard; he flies off in it. */
+		POD,
+		/** Flying in overhead in a full Rig, and off again. */
+		RIG,
+		/** Digging for scrap with an Octo Core's arms. */
+		OCTO
 	}
 
 	/** A visit, on him: what he's at, where, for whom, when he goes, the blocks he set down, his ride, and how far along (0 riding in, 1 there). */
@@ -146,6 +154,14 @@ public final class TinkererVisits {
 
 		Visit there(long now) {
 			return new Visit(this.activity, this.anchor, this.guest, this.leaveAt, this.placed, Optional.empty(), 1, now, this.hinted);
+		}
+
+		Visit leaving(long now) {
+			return new Visit(this.activity, this.anchor, this.guest, this.leaveAt, this.placed, Optional.empty(), 2, now, this.hinted);
+		}
+
+		Visit placing(List<BlockPos> placed) {
+			return new Visit(this.activity, this.anchor, this.guest, this.leaveAt, placed, this.ride, this.phase, this.phaseAt, this.hinted);
 		}
 
 		Visit hinting(UUID who) {
@@ -201,12 +217,17 @@ public final class TinkererVisits {
 	}
 
 	private static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+		var visit = Commands.literal("visit").executes(c -> {
+			ServerPlayer player = c.getSource().getPlayerOrException();
+			return send(player) ? 1 : 0;
+		});
+		for (Activity kind : Activity.values()) {
+			// (/tinkerer visit <activity>: him at that one)
+			visit.then(Commands.literal(kind.name().toLowerCase(java.util.Locale.ROOT)).executes(c -> send(c.getSource().getPlayerOrException(), kind) ? 1 : 0));
+		}
 		dispatcher.register(Commands.literal("tinkerer")
 			.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-			.then(Commands.literal("visit").executes(c -> {
-				ServerPlayer player = c.getSource().getPlayerOrException();
-				return send(player) ? 1 : 0;
-			}))
+			.then(visit)
 			.then(Commands.literal("tower").executes(c -> {
 				// (builds the tower now if it isn't up, and takes you to its bench room)
 				ServerPlayer player = c.getSource().getPlayerOrException();
@@ -272,7 +293,17 @@ public final class TinkererVisits {
 		if (now % TOWER_EVERY == 0) {
 			keepTower(server, now);
 		}
-		ORPHANS.removeIf(o -> now > o.until());
+		ORPHANS.removeIf(o -> {
+			if (now <= o.until()) {
+				return false;
+			}
+			// (no echo took the visit up: what he set down is taken up all the same)
+			ServerLevel there = server.getLevel(o.dimension());
+			if (there != null) {
+				clear(there, o.visit());
+			}
+			return true;
+		});
 		if (now % 10 == 0) {
 			// (an echo steps out with the dead one's tags put on after he was added, so the load event missed him: find him here)
 			for (Orphan o : List.copyOf(ORPHANS)) {
@@ -344,6 +375,11 @@ public final class TinkererVisits {
 
 	/** He sets out for {@code guest} at one of his activities. False if no spot was found. */
 	static boolean send(ServerPlayer guest) {
+		return send(guest, null);
+	}
+
+	/** As {@link #send(ServerPlayer)}, at {@code only} if given. */
+	static boolean send(ServerPlayer guest, @Nullable Activity only) {
 		ServerLevel level = guest.level();
 		RandomSource random = level.getRandom();
 		for (int attempt = 0; attempt < 10; attempt++) {
@@ -353,7 +389,7 @@ public final class TinkererVisits {
 			if (anchor == null) {
 				continue;
 			}
-			Activity kind = Activity.values()[random.nextInt(Activity.values().length)];
+			Activity kind = only != null ? only : Activity.values()[random.nextInt(Activity.values().length)];
 			Vec3 from = Vec3.atBottomCenterOf(anchor);
 			Vec3 away = new Vec3(Math.cos(angle), 0.0, Math.sin(angle));
 			if (kind == Activity.HOVERBOARD) {
@@ -363,7 +399,7 @@ public final class TinkererVisits {
 				} else {
 					from = Vec3.atBottomCenterOf(start).add(0.0, 1.0, 0.0);
 				}
-			} else if (kind == Activity.GLIDER) {
+			} else if (kind == Activity.GLIDER || kind == Activity.RIG) {
 				from = from.add(away.x * GLIDE_FROM, GLIDE_HIGH, away.z * GLIDE_FROM);
 			}
 			float yaw = (float)(Math.toDegrees(Math.atan2(-(anchor.getX() + 0.5 - from.x), anchor.getZ() + 0.5 - from.z)));
@@ -376,9 +412,14 @@ public final class TinkererVisits {
 			npc.addTag(ROAD_TAG);
 			// (ZFighterAndroid sends any Tinkerer away once his time is out: his is well after the visit's, which ends it itself)
 			npc.addTag(ZFighterAndroid.UNTIL_TAG + (leaveAt + DAY));
-			List<BlockPos> placed = kind == Activity.CAMP ? camp(level, anchor, guest) : List.of();
+			List<BlockPos> placed = kind == Activity.CAMP ? camp(level, anchor, guest) : TinkererScenes.setUp(level, kind, anchor, guest, npc);
 			Optional<UUID> ride = Optional.empty();
 			int phase = 1;
+			if (kind == Activity.RIG) {
+				// (no board: he flies in on the Rig's own jets)
+				phase = 0;
+				npc.setNoGravity(true);
+			}
 			if (kind == Activity.HOVERBOARD || kind == Activity.GLIDER) {
 				Entity board = kind == Activity.HOVERBOARD ? ArmoryEntities.HOVERBOARD.create(level, EntitySpawnReason.EVENT)
 					: ArmoryEntities.BOMB_GLIDER.create(level, EntitySpawnReason.EVENT);
@@ -452,7 +493,22 @@ public final class TinkererVisits {
 			ride(level, npc, v, now);
 			return;
 		}
-		if (now >= v.leaveAt() && level.getNearestPlayer(npc, GONE_RANGE) == null) {
+		if (v.phase() == 2) {
+			// (flying off by Rig, or into his pod: seen going)
+			if (TinkererScenes.depart(level, npc, v, now)) {
+				leave(level, npc, v);
+			}
+			return;
+		}
+		if (v.kind() == Activity.MECH) {
+			TinkererScenes.guard(level, npc, v);
+		}
+		boolean flies = v.kind() == Activity.RIG || v.kind() == Activity.POD;
+		if (flies && now >= v.leaveAt() && level.getNearestPlayer(npc, FACE_NEAR) == null) {
+			npc.setAttached(VISIT, v.leaving(now));
+			return;
+		}
+		if (!flies && now >= v.leaveAt() && level.getNearestPlayer(npc, GONE_RANGE) == null) {
 			leave(level, npc, v);
 			return;
 		}
@@ -466,6 +522,14 @@ public final class TinkererVisits {
 		switch (v.kind()) {
 			case CAMP -> work(level, npc, v, now);
 			case BEAST -> study(level, npc, v, now);
+			case MECH -> TinkererScenes.field(level, npc, v, now);
+			case POD -> TinkererScenes.patch(level, npc, v, now);
+			case OCTO -> {
+				List<BlockPos> dug = TinkererScenes.dig(level, npc, v, now);
+				if (dug != null) {
+					npc.setAttached(VISIT, v.placing(dug));
+				}
+			}
 			default -> {
 				// (off his board or glider: he tinkers with it where he stands)
 				if (npc.getNavigation().isDone() && npc.distanceToSqr(Vec3.atBottomCenterOf(v.anchor())) > 4.0) {
@@ -495,6 +559,10 @@ public final class TinkererVisits {
 
 	/** Riding in: board or glider and him with it, straight to the spot; there, he steps off and it's folded away. */
 	private static void ride(ServerLevel level, Mob npc, Visit v, long now) {
+		if (v.kind() == Activity.RIG) {
+			fly(level, npc, v, now);
+			return;
+		}
 		Entity board = v.ride().map(level::getEntity).orElse(null);
 		Vec3 to = Vec3.atBottomCenterOf(v.anchor());
 		if (board == null || !board.isAlive() || now - v.phaseAt() > RIDE_MOST) {
@@ -531,6 +599,29 @@ public final class TinkererVisits {
 		if (now % 10 == 0) {
 			level.sendParticles(glider ? ParticleTypes.SMOKE : MagicFx.CRACKLE, nx, ny + 0.1, nz, 3, 0.2, 0.05, 0.2, 0.01);
 		}
+	}
+
+	/** Flying in by Rig: down a slope to the spot on his jets, and set down on his feet. */
+	private static void fly(ServerLevel level, Mob npc, Visit v, long now) {
+		Vec3 to = Vec3.atBottomCenterOf(v.anchor());
+		Vec3 at = npc.position();
+		Vec3 flat = new Vec3(to.x - at.x, 0.0, to.z - at.z);
+		double left = flat.length();
+		if (left <= GLIDE_PACE * 2.0 || now - v.phaseAt() > RIDE_MOST) {
+			npc.snapTo(to.x, to.y, to.z, npc.getYRot(), 0.0F);
+			level.sendParticles(ParticleTypes.CLOUD, to.x, to.y + 0.1, to.z, 12, 0.6, 0.05, 0.6, 0.05);
+			arrive(level, npc, v, null, now);
+			return;
+		}
+		Vec3 dir = flat.scale(1.0 / left);
+		double over = at.y - to.y;
+		double ny = at.y - Math.max(0.0, over) * GLIDE_PACE / Math.max(GLIDE_PACE, left);
+		float yaw = (float)Math.toDegrees(Math.atan2(-dir.x, dir.z));
+		npc.snapTo(at.x + dir.x * GLIDE_PACE, ny, at.z + dir.z * GLIDE_PACE, yaw, 0.0F);
+		npc.setYHeadRot(yaw);
+		npc.setDeltaMovement(Vec3.ZERO);
+		npc.getNavigation().stop();
+		TinkererScenes.jets(level, npc);
 	}
 
 	/** Off his ride: it folds up (into his coat) and he's on his feet. */
@@ -608,6 +699,7 @@ public final class TinkererVisits {
 			}
 		}
 		v.ride().map(level::getEntity).ifPresent(Entity::discard);
+		TinkererScenes.clear(level, v);
 	}
 
 	/** Killed on the road: his ride is folded, and his visit waits for the echo that steps out where he fell ({@link TinkererEchoes}). */

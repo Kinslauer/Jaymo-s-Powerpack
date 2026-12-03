@@ -139,7 +139,7 @@ final class CaptorTalk {
 	// ---- what can be said -------------------------------------------------------------------------------------------
 
 	/** What a captive {@code player} can say to {@code mob} as one of those holding them ({@link Hails.Act#bit}s); 0 if not. */
-	static int acts(ServerPlayer player, Mob mob) {
+	static long acts(ServerPlayer player, Mob mob) {
 		if (!StoryHard.shackled(player) || Gags.gagged(player) || Captives.bound(mob) || mob.isBaby()
 			|| !CaptiveConduct.captor(mob, StoryHard.shackleCamp(player)) || CaptiveConduct.doomed(player)) {
 			return 0;
