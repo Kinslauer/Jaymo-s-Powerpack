@@ -110,6 +110,15 @@ public final class KingdomsCompat {
 	}
 
 	/**
+	 * {@code player} made expression {@code name} (of {@code topic}), {@code how} it went ({@code core.Expressions#WEAK},
+	 * {@code STRONG}, {@code BACKFIRE}): Kingdoms' crowd takes it as its people like ({@code Crowd#expressed}).
+	 */
+	public static void expressed(net.minecraft.server.level.ServerPlayer player, String name, String topic, int how) {
+		call("Crowd", "expressed", new Class<?>[] {net.minecraft.server.level.ServerPlayer.class, String.class, String.class, int.class}, null,
+			player, name, topic, how);
+	}
+
+	/**
 	 * Whether {@code player}'s held dodge would be Kingdoms' bat cloud ({@code BatCloud#unlocked}: a full vampire with a bat
 	 * gift learned). Synced to its owner, so it answers alike on the client (for yourself) and the server. False without Kingdoms.
 	 */

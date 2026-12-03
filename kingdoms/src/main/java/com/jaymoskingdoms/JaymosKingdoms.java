@@ -415,6 +415,17 @@ public final class JaymosKingdoms implements ModInitializer {
 		Retaliation.register();
 		// (Andy, 2026-12-01) greeting, complimenting and antagonizing whoever the social lock holds, and the tension it makes
 		Hails.register();
+		// (Andy's Fable picks, wave 2: social life) what people like, the crowd at an expression, admirers, a hand held,
+		// a friend's asks, news, bumps, crier titles, and who teaches expressions
+		Likes.register();
+		Crowd.register();
+		Admirers.register();
+		HandInHand.register();
+		FriendAsks.register();
+		News.register();
+		Bumps.register();
+		ExpressionLessons.register();
+		LOGGER.debug("crier titles attachment: {}", CrierTitles.OWNED);
 		HeartPops.register();
 		Customs.register();
 		// (gb-tent) the tent, and the homestead it claims

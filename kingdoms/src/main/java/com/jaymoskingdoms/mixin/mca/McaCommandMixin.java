@@ -18,6 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * ({@link com.jaymoskingdoms.HairSalon}).
  * (0.7.69) And a tailor sells a Costume Table and sews costumes ({@link com.jaymoskingdoms.TailorCostumes}).
  * (0.7.109) A gift is remembered ({@link com.jaymoskingdoms.Recollections}): what it was, and whether it was welcome.
+ * A favourite kind of gift counts three times ({@link com.jaymoskingdoms.Likes#gifted}).
  * (0.7.203) Following, staying, being picked up or ridden, their armour and their home are only for folk they're
  * involved with ({@link com.jaymoskingdoms.Strangers}).
  * (0.7.454) And the Interact page's actions ({@link com.jaymoskingdoms.InteractActions}).
@@ -159,6 +160,8 @@ abstract class McaCommandMixin extends EntityCommandHandler<VillagerEntityMCA> {
 			if (now != this.jaymoskingdoms$giftHearts) {
 				com.jaymoskingdoms.Recollections.gifted(this.entity, player, this.jaymoskingdoms$gift, now > this.jaymoskingdoms$giftHearts);
 			}
+			// a favourite kind is worth three times the hearts, and may be what a friend asked for (Likes, FriendAsks)
+			com.jaymoskingdoms.Likes.gifted(this.entity, player, this.jaymoskingdoms$gift, now - this.jaymoskingdoms$giftHearts);
 			this.jaymoskingdoms$gift = net.minecraft.world.item.ItemStack.EMPTY;
 		}
 	}

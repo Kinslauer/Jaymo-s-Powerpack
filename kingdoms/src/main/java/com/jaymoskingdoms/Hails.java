@@ -129,7 +129,9 @@ public final class Hails {
 		/** (Andy, 2026-12-03) a captive to their captors: begging, and a bribe ({@link CaptorTalk}). */
 		BEG, BRIBE,
 		/** (Andy, 2026-12-03) a captive calling to anyone near for help ({@link CallForHelp}). */
-		HELP;
+		HELP,
+		/** (Andy's picks E5, C1, E2, E11) getting to know someone: what they like, the news, a lesson, a crier's titles. */
+		KNOW;
 
 		public String key() {
 			return this.name().toLowerCase(java.util.Locale.ROOT);
@@ -153,7 +155,10 @@ public final class Hails {
 		// (Andy, 2026-12-03: a breakout planned with fellow captives, and its signal) PrisonTalk again; last again
 		TOGETHER_SCENE(Topic.PRISON), TOGETHER_RUN(Topic.PRISON), NOW(Topic.PRISON),
 		// (Andy, 2026-12-03: a captive shouts for help, heard far off: CallForHelp) last again
-		HELP(Topic.HELP);
+		HELP(Topic.HELP),
+		// (Andy's picks A11, E5, C1, E2, E11: social life) hand in hand, what they like, news, a lesson, a title; last again.
+		// That's 32: every bit of the int that carries them is used (BUY_TITLE's the sign bit), so the next act needs a long
+		TAKE_HAND(Topic.FRIENDLY), ASK_LIKES(Topic.KNOW), TELL_NEWS(Topic.KNOW), SHOW_ME(Topic.KNOW), BUY_TITLE(Topic.KNOW);
 
 		public final Topic topic;
 
@@ -207,19 +212,21 @@ public final class Hails {
 
 	/**
 	 * Server to client: what can be said to entity {@code id}, the one the social lock holds ({@code acts}: {@link Act#bit}s),
-	 * and how tense they are with you (0 to {@link #MOST}); {@code id} -1: no one.
+	 * and how tense they are with you (0 to {@link #MOST}); {@code id} -1: no one. {@code known}: what you've found out of
+	 * what they like ({@link Likes#packed}), for the wheel's middle.
 	 */
-	public record Offer(int id, int tension, int acts) implements CustomPacketPayload {
+	public record Offer(int id, int tension, int acts, long known) implements CustomPacketPayload {
 		public static final Type<Offer> TYPE = new Type<>(JaymosKingdoms.id("hail_offer"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Offer> CODEC = CustomPacketPayload.codec(
 			(p, buf) -> {
 				buf.writeVarInt(p.id);
 				buf.writeVarInt(p.tension);
 				buf.writeVarInt(p.acts);
+				buf.writeVarLong(p.known);
 			},
-			buf -> new Offer(buf.readVarInt(), buf.readVarInt(), buf.readVarInt()));
+			buf -> new Offer(buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarLong()));
 
-		static final Offer NONE = new Offer(-1, 0, 0);
+		static final Offer NONE = new Offer(-1, 0, 0, 0L);
 
 		@Override
 		public Type<Offer> type() {
@@ -365,7 +372,7 @@ public final class Hails {
 			return 0;
 		}
 		if (mob.isBaby()) {
-			return Act.GREET.bit() | Act.WAVE.bit() | Act.COMPLIMENT.bit() | Act.JOKE.bit();
+			return Act.GREET.bit() | Act.WAVE.bit() | Act.COMPLIMENT.bit() | Act.JOKE.bit() | social(player, mob, false);
 		}
 		long now = player.level().getGameTime();
 		Mood m = mood(mob, player, false);
@@ -388,7 +395,37 @@ public final class Hails {
 		if (TalkBusy.armed(player) && (foe || squared || tension >= SQUARE)) {
 			acts |= Act.STAND_DOWN.bit();
 		}
+		if (!foe) {
+			acts |= social(player, mob, true);
+		}
 		return acts | captive;
+	}
+
+	/**
+	 * (Andy's picks A11, E5, C1, E2, E11) The social life's acts {@code player} can offer {@code mob} (not a foe): a hand to
+	 * hold, what they like, news, a lesson, a title for sale; for a child ({@code grown} false) only the hand and a lesson.
+	 */
+	private static int social(ServerPlayer player, Mob mob, boolean grown) {
+		int acts = 0;
+		if (HandInHand.offered(player, mob)) {
+			acts |= Act.TAKE_HAND.bit();
+		}
+		if (ExpressionLessons.offered(player, mob)) {
+			acts |= Act.SHOW_ME.bit();
+		}
+		if (!grown) {
+			return acts;
+		}
+		if (Likes.of(mob) != null) {
+			acts |= Act.ASK_LIKES.bit();
+		}
+		if (News.offered(player, mob)) {
+			acts |= Act.TELL_NEWS.bit();
+		}
+		if (mob instanceof Villager v && CrierTitles.offered(player, v)) {
+			acts |= Act.BUY_TITLE.bit();
+		}
+		return acts;
 	}
 
 	/**
@@ -436,6 +473,19 @@ public final class Hails {
 	private static void set(Mood m, float level, long now) {
 		m.level = Mth.clamp(level - m.lean, 0.0F, MOST);
 		m.at = now;
+	}
+
+	/**
+	 * {@code who}'s tension with {@code player} moved {@code by} (up for a slight, down for something liked) by something
+	 * other than words: an expression ({@link Crowd}), a bump ({@link Bumps}), a hand pulled ({@link HandInHand}).
+	 */
+	static void nudge(LivingEntity who, ServerPlayer player, float by) {
+		if (by == 0.0F) {
+			return;
+		}
+		long now = player.level().getGameTime();
+		Mood m = mood(who, player, true);
+		set(m, level(m, who, now) + by, now);
 	}
 
 	/**
@@ -612,7 +662,9 @@ public final class Hails {
 		int color = act.mean() ? Speech.RED : act == Act.STAND_DOWN ? Speech.GOLD : Speech.WHITE;
 		if (act != Act.LAUGH || !PowersCompat.laugh(player)) {
 			// (a laugh is the ] wheel's, its sound and pose, when Jaymo's Powers is there)
-			Speech.say(level, player, Component.translatable("hail.jaymoskingdoms.you." + act.key() + "." + random.nextInt(YOU_LINES)), color, SPEECH_RANGE);
+			// (a hand you hold already: the act lets go, and you say so)
+			String said = act == Act.TAKE_HAND && HandInHand.heldBy(who, player) ? "take_hand.let_go" : act.key();
+			Speech.say(level, player, Component.translatable("hail.jaymoskingdoms.you." + said + "." + random.nextInt(YOU_LINES)), color, SPEECH_RANGE);
 		}
 		if (who instanceof Mob) {
 			REPLIES.add(new Reply(player.getUUID(), who.getUUID(), act, now + REPLY_TICKS));
@@ -660,6 +712,27 @@ public final class Hails {
 			case DEFUSE -> defuse(level, player, mob, 0.0F);
 			case APOLOGISE -> defuse(level, player, mob, APOLOGY_BONUS);
 			case STAND_DOWN -> standDown(level, player, mob);
+			case TAKE_HAND -> {
+				if (mob instanceof Villager v) {
+					HandInHand.take(level, player, v);
+				}
+			}
+			case ASK_LIKES -> Likes.ask(level, player, mob);
+			case TELL_NEWS -> {
+				if (mob instanceof Villager v) {
+					News.tell(level, player, v);
+				}
+			}
+			case SHOW_ME -> {
+				if (mob instanceof Villager v) {
+					ExpressionLessons.teach(level, player, v);
+				}
+			}
+			case BUY_TITLE -> {
+				if (mob instanceof Villager v) {
+					CrierTitles.sell(level, player, v);
+				}
+			}
 			case ASK_WATCH, ASK_WAY, STIR, TEACH, BEG_WATER, BEG_FOOD, BRIBE, GIVE, ASK_PASS, TOGETHER_SCENE, TOGETHER_RUN, NOW, HELP -> {
 				// (only ever offered to one in chains, or by one in chains to their captors: answered above; a shout for help never waits on an answer)
 			}
@@ -729,6 +802,10 @@ public final class Hails {
 			parley(level, player, mob, 1.0F);
 			return;
 		}
+		// (Andy's pick A12) a neighbour a friend asked you to say hello to
+		FriendAsks.greeted(player, mob);
+		// (Andy's pick E5) and they take in how you look
+		Likes.lookedAt(level, player, mob);
 		long now = level.getGameTime();
 		Mood m = mood(mob, player, true);
 		float tension = level(m, mob, now);
@@ -1054,7 +1131,7 @@ public final class Hails {
 			if (who != null && PowersCompat.lockTarget(player) == null && hears(player, who)) {
 				Mood m = mood(who, player, false);
 				int tension = (int)Math.max(0.0F, m == null ? KarmaMarks.lean(player, who) : level(m, who, player.level().getGameTime()));
-				offer = new Offer(who.getId(), tension, acts(player, who));
+				offer = new Offer(who.getId(), tension, acts(player, who), Likes.packed(player, who));
 			}
 			if (!offer.equals(OFFERED.get(player.getUUID())) && ServerPlayNetworking.canSend(player, Offer.TYPE)) {
 				OFFERED.put(player.getUUID(), offer);

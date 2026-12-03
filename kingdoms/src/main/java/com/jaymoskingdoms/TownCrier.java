@@ -219,6 +219,19 @@ public final class TownCrier {
 		post.next = now + (more ? OPEN_TICKS + GAP_TICKS / 2 : GAP_TICKS);
 	}
 
+	/** {@code v} is the crier of the town they stand in (who sells titles, {@link CrierTitles}). */
+	static boolean isCrier(ServerLevel level, Villager v) {
+		Faction f = Theft.lawAt(level, v.blockPosition());
+		if (f == null) {
+			return false;
+		}
+		Stand post = POSTS.computeIfAbsent(f.id(), id -> new Stand());
+		if (post.crier == null || !(level.getEntity(post.crier) instanceof Villager)) {
+			crier(level, f, post);
+		}
+		return v.getUUID().equals(post.crier);
+	}
+
 	/** {@code f}'s crier: the one who had the post if he's still fit for it, else its grown townsfolk nearest the seat. */
 	private static @Nullable Villager crier(ServerLevel level, Faction f, Stand post) {
 		Vec3 seat = Vec3.atBottomCenterOf(f.seat());

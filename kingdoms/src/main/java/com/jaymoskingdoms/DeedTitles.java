@@ -145,16 +145,22 @@ public final class DeedTitles {
 		}
 	}
 
-	/** A villager near hails you by the title you wear. */
+	/** A villager near hails you by the title you wear (or, for a silly one bought from a crier, may laugh at it). */
 	private static void greeted(ServerPlayer p) {
 		String worn = TitleChoice.worn(p);
-		Component title = worn.startsWith(PREFIX) ? shown(worn) : null;
+		Component title = worn.startsWith(PREFIX) ? shown(worn) : worn.startsWith(CrierTitles.PREFIX) ? CrierTitles.shown(worn) : null;
 		if (title == null || p.getRandom().nextFloat() >= GREET_CHANCE || !(p.level() instanceof ServerLevel level)) {
 			return;
 		}
 		List<Villager> near = level.getEntitiesOfClass(Villager.class, p.getBoundingBox().inflate(EARSHOT), v -> v.isAlive() && !v.isSleeping() && v.getTarget() == null);
 		if (!near.isEmpty()) {
 			Villager who = near.get(p.getRandom().nextInt(near.size()));
+			if (CrierTitles.silly(worn) && CrierTitles.laughs(who)) {
+				// (Andy's pick E11) a silly title gets a laugh: you're that bit funnier to them
+				Speech.tell(level, who, p, Component.translatable("crier_title.jaymoskingdoms.laugh." + p.getRandom().nextInt(CrierTitles.LINES), title), Speech.WHITE);
+				Opinions.laughed(who, p);
+				return;
+			}
 			Speech.tell(level, who, p, Component.translatable("talk.jaymoskingdoms.title.greet." + p.getRandom().nextInt(GREET_LINES), title), Speech.WHITE);
 		}
 	}

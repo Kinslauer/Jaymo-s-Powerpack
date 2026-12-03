@@ -79,7 +79,7 @@ public final class Bards {
 		});
 	}
 
-	private static boolean holdsLute(Villager villager) {
+	static boolean holdsLute(Villager villager) {
 		return villager.isAlive() && villager.getItemBySlot(EquipmentSlot.MAINHAND).is(Nightfall.LUTE);
 	}
 

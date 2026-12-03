@@ -350,6 +350,8 @@ public final class Wars {
 			KingdomEvents.announce(server, Component.translatable("message.jaymoskingdoms.war.sides", from.name(), a.name(), on.name(), d.name())
 				.withStyle(ChatFormatting.GOLD));
 		}
+		// (Andy's pick C1) news everyone carries, worth telling in towns that haven't heard
+		News.war(server, a, d);
 		JaymosKingdoms.LOGGER.info("{} declared war on {} (war {})", a.name(), d.name(), id);
 		if (skipWarmup) {
 			begin(server, war);

@@ -30,8 +30,10 @@ import org.jspecify.annotations.Nullable;
  * key, shared as {@link #HERITAGE_NAME} and {@link #HERITAGE_CAST}); your horse's orders (Kingdoms' horse wheel, shared as
  * {@link #HORSE_KNOWN} and {@link #HORSE_OPEN}: it took the old horse whistle key's place, Andy 2026-12-03, "freeing that
  * bind"); then sit ({@link Sitting}) and the emotes: wave, taunt, clap, whistle, snap, shush, cheer, bow, laugh, bird call
- * and stomp ({@link Emotes}; the taunt is {@code combat.Taunt}). It doesn't pause, and the world stays in view. With Clap
- * (or Snap, or Stomp) picked, each tap of ] does it again, so mashing it claps.
+ * and stomp ({@link Emotes}; the taunt is {@code combat.Taunt}); and Expressions (Andy's picks E1 and E2,
+ * {@link ExpressionWheelScreen}: "they should go to where the emotes are on ]"). It doesn't pause, and the world stays in
+ * view. With Clap (or Snap, or Stomp) picked, each tap of ] does it again, so mashing it claps. With an expression picked, a
+ * tap of ] starts building it again and the next tap lets it go ({@link ExpressionBuild}).
  */
 final class ActionWheelScreen extends Screen {
 	/** Jaymo's Kingdoms' share: the player's heritage ability's name (null: no heritage), and what pressing it does. */
@@ -40,11 +42,11 @@ final class ActionWheelScreen extends Screen {
 	static final String HORSE_KNOWN = "jaymoskingdoms:horse_wheel_known", HORSE_OPEN = "jaymoskingdoms:horse_wheel_open";
 	/** The slots, by the number kept for a tap (so old picks still mean the same). */
 	private static final int HERITAGE = 0, SIT = 1, WAVE = 2, TAUNT = 3, CLAP = 4, WHISTLE = 5, HORSE = 6, SNAP = 7, SHUSH = 8, CHEER = 9, BOW = 10,
-		LAUGH = 11, BIRD_CALL = 12, STOMP = 13;
+		LAUGH = 11, BIRD_CALL = 12, STOMP = 13, EXPRESSIONS = 14;
 	private static final String[] IDS = {"heritage", "sit", "wave", "taunt", "clap", "whistle", "horse", "snap", "shush", "cheer", "bow", "laugh",
-		"bird_call", "stomp"};
+		"bird_call", "stomp", "expressions"};
 	/** The slots round the ring, clockwise from the left (the heritage ability). */
-	private static final int[] RING = {HERITAGE, HORSE, SIT, WAVE, TAUNT, CLAP, WHISTLE, SNAP, SHUSH, CHEER, BOW, LAUGH, BIRD_CALL, STOMP};
+	private static final int[] RING = {HERITAGE, HORSE, SIT, WAVE, TAUNT, CLAP, WHISTLE, SNAP, SHUSH, CHEER, BOW, EXPRESSIONS, LAUGH, BIRD_CALL, STOMP};
 	/** Where each slot sits on the ring (degrees, clockwise from the right), by slot number. */
 	private static final double[] AT = new double[IDS.length];
 
@@ -112,6 +114,7 @@ final class ActionWheelScreen extends Screen {
 			case LAUGH -> Items.SLIME_BALL;
 			case BIRD_CALL -> Items.EGG;
 			case STOMP -> Items.LEATHER_BOOTS;
+			case EXPRESSIONS -> Items.CARVED_PUMPKIN;
 			default -> Items.OAK_STAIRS;
 		};
 	}
@@ -172,8 +175,17 @@ final class ActionWheelScreen extends Screen {
 		use(player, slot);
 	}
 
-	/** A tap of ]: whatever was picked last on the wheel (Sit at first). */
+	/** A tap of ]: whatever was picked last on the wheel (Sit at first); with an expression being built, lets it go. */
 	static void tap(Player player) {
+		if (ExpressionBuild.building()) {
+			ExpressionBuild.letGo();
+			return;
+		}
+		if (last() == EXPRESSIONS) {
+			// (the expression picked last, built again: the next tap lets it go)
+			ExpressionBuild.start(player, ExpressionWheelScreen.last(), false);
+			return;
+		}
 		use(player, last());
 	}
 
@@ -201,6 +213,8 @@ final class ActionWheelScreen extends Screen {
 			case LAUGH -> ClientPlayNetworking.send(new Emotes.Play(Emotes.LAUGH));
 			case BIRD_CALL -> ClientPlayNetworking.send(new Emotes.Play(Emotes.BIRD_CALL));
 			case STOMP -> ClientPlayNetworking.send(new Emotes.Play(Emotes.STOMP));
+			// (on the next tick: this screen is still closing)
+			case EXPRESSIONS -> Minecraft.getInstance().schedule(ExpressionWheelScreen::open);
 			default -> ClientPlayNetworking.send(new Sitting.Key());
 		}
 	}

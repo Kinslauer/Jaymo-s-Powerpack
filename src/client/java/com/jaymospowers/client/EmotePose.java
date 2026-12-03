@@ -56,6 +56,7 @@ public final class EmotePose {
 		float g = entity instanceof Player player ? Emotes.gestureTime(player, partialTicks) : -1.0F;
 		state.setData(GESTURE, g >= 0.0F ? Emotes.gesture((Player)entity) : null);
 		state.setData(GESTURE_T, g >= 0.0F ? g : null);
+		ExpressionPose.extract(entity, state, partialTicks);
 	}
 
 	/**
@@ -64,7 +65,7 @@ public final class EmotePose {
 	 */
 	public static boolean on(AvatarRenderState state) {
 		return state.getData(KEY) != null || state.getData(BECKON) != null || state.getData(CLAP) != null || state.getData(WHISTLE) != null
-			|| state.getData(GESTURE) != null;
+			|| state.getData(GESTURE) != null || ExpressionPose.on(state);
 	}
 
 	public static void applyModel(Model<?> model, Object renderState) {
@@ -92,6 +93,7 @@ public final class EmotePose {
 		if (gesture != null && gt != null) {
 			gesture(h, state, gesture, gt);
 		}
+		ExpressionPose.apply(h, state);
 		Float t = state.getData(KEY);
 		if (t == null) {
 			return;
