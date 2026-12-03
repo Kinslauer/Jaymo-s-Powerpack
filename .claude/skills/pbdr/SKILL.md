@@ -82,7 +82,12 @@ show Andy the error (a broken master is fixed in a PR, not on the Deck).
 
 ## 3. Stop the server
 
-Check whether it's running: `ss -ltn | grep -q ':25565 '`. If it is:
+First put the Deck's watchdog on hold, so it doesn't start the server again while you swap mods or move the world:
+`bash "$SRV/watchdog.sh" hold` (skip it if there is no `watchdog.sh` there). Release it once the server is up again
+(step 5); if the pbdr stops early with the server down, leave the hold (it ends by itself after 2 hours) and tell Andy.
+
+Check whether it's running: `ss -ltn | grep -q ':25565 '` or `pgrep -f fabric-server-launch` (a server still
+starting hasn't opened the port yet). If it is:
 
 1. Warn players: `cd "$SRV" && ./rcon.py "say Server restarting for an update in 30 seconds"`, wait 30 s.
 2. `./rcon.py stop`. If RCON is off (`enable-rcon=true` missing in `server.properties`), send SIGTERM instead:
@@ -137,7 +142,9 @@ systemd-run --user --collect --quiet --service-type=exec --working-directory="$S
 
 (`start.sh` starts the playit tunnel too.) Then watch `logs/latest.log` until `Done (` appears (a few minutes
 on the Deck), in the new log only: until the new server writes it, `latest.log` is still the old run's and has the old
-`Done (` in it (check its time against `START`, or that the java process is running). If it crashes instead, read the log and `crash-reports/`, report the cause, and don't loop restarting.
+`Done (` in it (check its time against `START`, or that the java process is running). Then end the watchdog's hold:
+`bash "$SRV/watchdog.sh" release`. If it crashes instead, read the log and `crash-reports/`, report the cause, and
+don't loop restarting (leave the hold on, so the watchdog doesn't either).
 
 ## 6. Voice chat host (once, after the first start with Simple Voice Chat)
 

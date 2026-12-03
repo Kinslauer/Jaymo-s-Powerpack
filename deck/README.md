@@ -36,6 +36,15 @@ belongs to a premium account, use `./whitelist.py add TheirName --offline`. `./w
 `./whitelist.py remove TheirName` takes someone off. A friend who forgot their password: `./rcon.py auth remove TheirName`,
 then they choose a new one on their next join.
 
+**Watchdog (restarts it after a crash):** `watchdog.sh` checks the server once a minute from a systemd timer on the
+Deck, and when it crashed, was killed or its window was closed, it starts it again with `start.sh` (in a Konsole window
+in Desktop Mode). To shut the server down for good, type `stop` in its window (or `bash watchdog.sh off`). It stands
+aside during a deploy or pbdr, doesn't start it after the Deck itself restarted or without the world's `level.dat`, and
+gives up after 3 restarts in 2 hours (until someone starts it by hand).
+Each restart and what crashed it is in `~/jaymos-server/watchdog.log`. Once, in `~/jaymos-server`:
+`bash watchdog.sh install`. Then `bash watchdog.sh status` shows what it sees, `off` and `on` stop and start it,
+`hold` and `release` keep it away while you work on the server by hand, and `reset` lets it try again after it gave up.
+
 **Only run one copy of the world.** Don't start the PC's server again: its world is now older than the Deck's.
 
 **Updates:** on each release, Claude sends `Deck-mods-<version>.tar.gz` in parts (`.part00`, `.part01`, ...).

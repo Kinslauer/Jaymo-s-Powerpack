@@ -32,7 +32,14 @@ watch are history and aren't told. The watch lasts while this session and the PC
 
 ## Restart (server only, same world)
 
-`bash deck/crash-watch.sh restart`, in the background (it can take 15 minutes). It enforces the rules itself: one
+**The Deck restarts it itself** when `status` shows `watchdog=active`: `deck/watchdog.sh`, a systemd user timer on the
+Deck (works with the PC off), starts a crashed or killed server again within about 2 minutes with `start.sh`, at most
+3 times in 2 hours, under the same rules as below. Then `restart` refuses; don't start it yourself. See what it did and
+why the server died: `ssh jaymos-deck bash jaymos-server/watchdog.sh status`. `watchdog=gave-up` means a crash loop:
+tell Andy, don't start it. To install or update it: copy `deck/watchdog.sh` to the Deck and run
+`bash watchdog.sh install` there; `off`, `on`, `hold`, `release` and `reset` are in its header.
+
+Otherwise: `bash deck/crash-watch.sh restart`, in the background (it can take 15 minutes). It enforces the rules itself: one
 restart in two hours, and never after a stop on purpose, during a deploy, after a Deck reboot, without `level.dat`, or
 over a live process. On `REFUSED` or exit 5, don't work around it (no other start command, no edits to its state):
 tell Andy why. `REFUSED` because the process is still there, right after a crash: it may be saving, so try once more
