@@ -20902,3 +20902,19 @@ Andy's Disasterpiece picks, patch 5 of docs/Disasterpiece-Plan.md (ideas only; o
 - A village Dynamic Waters would move off a river now counts as standing for Country Roads' roads, as it did before the
   check was added. Kingdoms' own village searches (`PoolPick.winner`) still run the full generate.
 - Built; not played. Not measured on the Deck.
+
+## 0.16.17 (2026-12-03): Townsfolk turn to thrown-rock thuds and come to a whistle (#2661)
+
+- **Thrown things draw townsfolk** (`Curiosity`, from `Awareness`): a rock (or snowball, egg, anything a player throws, not arrows) landing makes villagers near enough to hear it through the walls turn to look, and the nearest 3 who are free (not trading, asleep, on guard, fleeing, running for a coin) walk over to where they *think* it landed, look about for 3 s and go back to what they were doing. The timid and the gloomy only look. Some say a line ("Hm? Who's there?").
+- **Where they think it was** (`Hearing.guess`): monsters, outlaws, guards and townsfolk who hear a thing land, a shot strike or a whistle now go to a guess, off by a tenth of how far they were plus up to 3 blocks more through walls (6 at most), instead of the exact block.
+- **Whistle** (Powers' ] wheel, `Hearing.emote`, new noise kind `CALL`, 32 blocks): the nearest 4 free villagers come over to you and face you (not the proud, the spiteful or the gloomy, who only look); your own tamed animals that aren't sitting come; monsters and outlaws come to look (it's urgent, never just a faint sound); guards come over. Some villagers answer ("You whistled?").
+- **Clap** (12 blocks): villagers near look your way; monsters that mind what they hear may come.
+- In creative, monsters and guards don't hear a whistle or clap (as with every noise), but townsfolk and pets still answer it; a rock thrown in creative still draws nobody, as before.
+- **Horse whistle is the ] wheel's Whistle** (Andy: "freeing that bind"): the N key is gone. Whistling calls your nearest trusting horse as the key did (once Horseman is learned); it says nothing if no horse is near, since a whistle has other uses. The command wheel opens from the ] wheel's Horse slot and is picked with a click. Handbook and Horseman text updated.
+- **Shush** (`Hush`, `CrimeWord.shushed`): companions within 16 blocks (anyone who takes your orders) crouch and go silent for a minute, no speech bubbles either; they stand up if hurt or fighting. A witness running to the guards who can see you shush may stop and go home quiet (about 30% from someone of stronger will, more with Stare Down ranks, 10% otherwise; timid ones more, brave, proud and hotheaded ones less), once per witness.
+- **Snap** (`Manners`): your tamed animals within 24 blocks come; its noise carries only 3 blocks.
+- **Cheer**: villagers who see it turn to look; festival-goers warm to you and gain a heart (once a day each), and some cheer back. Carries 20 blocks.
+- **Bow**: to the person you face within 6 blocks. A ruler: +2 realm reputation, respect, and a line ("Your courtesy is noted."), once a day each; anyone else a little respect and warmth. The proud like it more.
+- **Laugh**: a hothead near who sees it has a 1 in 4 chance to take it badly and start a fist fight (as a Hails provocation, so no crime of yours). Also on the Hails wheel's Mean topic ("Laugh at"), where it plays Powers' laugh and riles like a mock.
+- **Stomp** makes a 6-block thump; the **bird call** is heard by no one (monsters ignore it).
+- Built (compileClientJava); not played.
