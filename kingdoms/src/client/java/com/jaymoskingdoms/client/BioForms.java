@@ -276,11 +276,15 @@ public final class BioForms {
 		return true;
 	}
 
-	/** (0.7.443, Havens patch 7b) A Bio-built villager: the first form's parts and its tail over their own body (their marks under it). */
-	static void villagerForm(PoseStack poseStack, SubmitNodeCollector collector, int light, HumanoidModel<?> model, int palette, float age) {
-		parts(poseStack, collector, light, model, 0, palette, false, false);
-		if (model.body.visible && TAILS[0] != null) {
-			tail(poseStack, collector, light, model.body, 0, palette, TAILS[0], age);
+	/**
+	 * (0.7.443, Havens patch 7b) A Bio-built villager: their form's parts (the first, unless one has grown, as the Tinkerer's
+	 * farmhand does) and that form's tail if it has one, over their own body (their marks under it).
+	 */
+	static void villagerForm(PoseStack poseStack, SubmitNodeCollector collector, int light, HumanoidModel<?> model, int form, int palette, float age) {
+		form = Math.clamp(form, 0, TAILS.length - 1);
+		parts(poseStack, collector, light, model, form, palette, false, false);
+		if (model.body.visible && TAILS[form] != null) {
+			tail(poseStack, collector, light, model.body, form, palette, TAILS[form], age);
 		}
 	}
 

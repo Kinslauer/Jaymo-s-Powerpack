@@ -1,0 +1,11 @@
+# The Tinkerer's Children: a Bio-built farmhand that works, absorbs and grows
+- New tale for a Z Fighter of Jaymo's Powers, The Tinkerer's Children (see the Powers notes).
+- **The farmhand** is a Bio-built villager with its own 4x4 scrap house (iron-bar windows, slab roof, lightning rod) beside a town's farm.
+- **Work**: by day it works the field: it harvests ripe crops and replants them, sometimes pulls up green ones by mistake, and sows the commonest crop. It gets better with each day worked (it says so after 3, 6 and 10 days). At dusk it goes home.
+- **Absorbing**: at night it takes in downed monsters that come at the farm, the way Bio-built folk do, never people or the farm's animals. That grows it like a player: its second form at 16 and Perfect at 48, with more health and size, and the look of each form.
+- **Perfect**: it stays a farmhand, guards the farm at night, and buds two copies of itself.
+- **Talk and hails**: talk to it and it tells you what it's been doing lately, how it's growing and how the work goes. The player who let it be gets a hail bubble from it after each change; others get a nod.
+- **Word of mouth**: the farm's family and the neighbours pass its news person to person, so you hear about it in town.
+- **Leaving**: if you or the farm's family hurt it, it leaves the farm for good.
+- **The legion turn**: when an android legion's boss lands at a town, every farmhand at a loaded farm within 320 blocks is set down at the town's line and fights the invaders, hitting harder the more it has grown (x1.5, x2.25, x3 by form). A Perfect one buds.
+- Built; not played.

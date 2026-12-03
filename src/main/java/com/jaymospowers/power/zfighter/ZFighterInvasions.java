@@ -629,6 +629,10 @@ public final class ZFighterInvasions {
 		inv.boss = tyrant.getUUID();
 		inv.invaders.add(tyrant.getUUID());
 		inv.level.addFreshEntity(tyrant);
+		if (inv.theme == Theme.ANDROID) {
+			// (the Tinkerer's Children, TC4) a runaway test unit let be at a farm near here turns on its own side at the end
+			ZFighterChildren.legion(inv.level, inv.seat, BOUNDARY, List.copyOf(inv.invaders));
+		}
 		ZFighterPatrol.showdown(inv.level, tyrant.blockPosition(), tyrant.getUUID(), null);
 		LightningBolt bolt = EntityTypes.LIGHTNING_BOLT.create(inv.level, EntitySpawnReason.TRIGGERED);
 		if (bolt != null) {
@@ -724,6 +728,10 @@ public final class ZFighterInvasions {
 			Defender d = entry.getValue();
 			if (player == null) {
 				continue;
+			}
+			if (inv.theme == Theme.ANDROID) {
+				// (the Tinkerer's Children) a fighter who held against his android legion may be asked about one of his units
+				ZFighterChildren.heldLegion(player);
 			}
 			if (d.forfeited) {
 				player.sendSystemMessage(Component.translatable("message.jaymospowers.zfighter_invasion_forfeited_no_share").withStyle(ChatFormatting.RED));

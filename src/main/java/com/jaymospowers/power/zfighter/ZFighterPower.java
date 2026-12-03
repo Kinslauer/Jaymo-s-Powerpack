@@ -494,6 +494,7 @@ public final class ZFighterPower implements Power {
 		ZFighterRaiders.init();
 		ZFighterCaveBand.init();
 		ZFighterFullMoon.init();
+		ZFighterChildren.init();
 		ZFighterHighSky.init();
 		ZFighterCorruption.init();
 		ZFighterGapRaids.init();
