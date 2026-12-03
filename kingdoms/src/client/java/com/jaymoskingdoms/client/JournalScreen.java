@@ -3,6 +3,7 @@ package com.jaymoskingdoms.client;
 import com.jaymoskingdoms.FactionType;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.Casebook;
+import com.jaymoskingdoms.Crumbs;
 import com.jaymoskingdoms.Journal;
 import com.jaymoskingdoms.QuestPast;
 import com.jaymoskingdoms.Tales;
@@ -40,7 +41,8 @@ import net.minecraft.world.level.material.MapColor;
  * under the mouse, and on the quests page a box at the bottom with the hovered (or pressed) quest in full. The illustrated
  * tabs show the current page and light up under the mouse. Two more pages: <b>Stories</b>, each tale you're in or have
  * seen the end of, with what's open now and the notes written so far; <b>Past</b>, the quests you finished, failed or gave
- * up. On the quests page a quest's pin tracks that quest alone on screen ({@link QuestClient}).
+ * up. On the quests page a quest's pin tracks that quest alone on screen ({@link QuestClient}). (Andy's pick B7) Three more:
+ * <b>People</b>, <b>Places</b> and <b>Secrets</b>, holding only what you've learned ({@link Crumbs}).
  */
 final class JournalScreen extends Screen {
 	static final int PANEL_W = 400, PANEL_H = 280, HEADER = 34, TAB_H = 20, BODY_Y = 60, FOOTER = 24, QUEST_ROW = 18,
@@ -52,9 +54,11 @@ final class JournalScreen extends Screen {
 	static final int DEFAULT_ZOOM = 2;
 	static final int COLOR_TEXT = Ui.TEXT, COLOR_DIM = Ui.DIM, COLOR_ROYAL = 0xFFFF6A50, COLOR_GOLD = Ui.GOLD, COLOR_DONE = 0xFF66EE66,
 		COLOR_PARCHMENT = Ui.PAPER, COLOR_HATED = 0xFFE04040;
-	static final int QUESTS = 0, MAP = 1, REPUTATION = 2, STORIES = 3, PAST = 4, CASEBOOK = 5;
+	static final int QUESTS = 0, MAP = 1, REPUTATION = 2, STORIES = 3, PAST = 4, CASEBOOK = 5, PEOPLE = 6, PLACES = 7, SECRETS = 8;
 	/** The pages' tabs, in order; the first three have their icons in {@link #TAB_ICONS}, the rest show an item. */
-	private static final String[] TABS = {"quests", "map", "reputation", "stories", "past", "casebook"};
+	private static final String[] TABS = {"quests", "map", "reputation", "stories", "past", "casebook", "people", "places", "secrets"};
+	/** A tab shown by its icon alone (when the names don't all fit, every tab but the open one): its width (px). */
+	static final int TAB_ICON_W = 24;
 	/** A tab's width beside its name (icon and edges), the gap between two tabs, and the size of a quest's pin (px). */
 	static final int TAB_PAD = 31, TAB_GAP = 4, PIN = 9;
 	/** Stories: the list's widest, a row's height, and where the picked tale's text starts under its name. Past: an entry's head, and the gap to the next. */
@@ -79,6 +83,9 @@ final class JournalScreen extends Screen {
 	private List<StoryLine> storyText = List.of();
 	/** Past: each entry's text, wrapped. */
 	private List<List<FormattedCharSequence>> pastText = List.of();
+	/** People, Places, Secrets: the note picked, the page and note its text was last wrapped for, that text. */
+	private int crumb, crumbWrappedPage = -1, crumbWrapped = -1;
+	private List<FormattedCharSequence> crumbText = List.of();
 
 	/** One line of a tale's page: a note's first line has a mark before it. */
 	private record StoryLine(FormattedCharSequence text, int color, boolean note, boolean first) {
@@ -142,16 +149,27 @@ final class JournalScreen extends Screen {
 		return x;
 	}
 
-	/** The tabs share the panel's width by what each one's name needs (a name still too long for its tab slides). */
+	/**
+	 * The tabs share the panel's width by what each one's name needs. When the names don't all fit, every tab but the open
+	 * one shows its icon alone (its name under the mouse), and the open one has the rest (a name still too long slides).
+	 */
 	private void layTabs() {
 		int room = panelW() - 20 - (TABS.length - 1) * TAB_GAP, need = 0;
 		for (int i = 0; i < TABS.length; i++) {
 			tabWidths[i] = TAB_PAD + this.font.width(Component.translatable("journal.jaymoskingdoms.tab." + TABS[i]));
 			need += tabWidths[i];
 		}
-		for (int i = 0; i < TABS.length; i++) {
-			tabWidths[i] = tabWidths[i] * room / need;
+		if (need <= room) {
+			return;
 		}
+		for (int i = 0; i < TABS.length; i++) {
+			tabWidths[i] = i == page ? Math.max(TAB_ICON_W, room - (TABS.length - 1) * TAB_ICON_W) : TAB_ICON_W;
+		}
+	}
+
+	/** Whether tab {@code i} has room for its name. */
+	private boolean named(int i) {
+		return tabWidths[i] - TAB_PAD >= 12;
 	}
 
 	/** (0.7.649) The panel's top-left corner, where Jaymo's Powers' character menu hangs its tabs ({@link MenuCompat}). */
@@ -241,6 +259,8 @@ final class JournalScreen extends Screen {
 		page = lastPage = which;
 		scroll = 0;
 		textScroll = 0;
+		crumb = 0;
+		crumbWrapped = -1;
 		rebuildWidgets();
 	}
 
@@ -270,11 +290,16 @@ final class JournalScreen extends Screen {
 			textScroll = Mth.clamp(textScroll - (int)Math.signum(scrollY), 0, Math.max(0, storyText.size() - storyTextRows()));
 			return true;
 		}
+		if (crumbsPage() && x >= storyTextX()) {
+			textScroll = Mth.clamp(textScroll - (int)Math.signum(scrollY), 0, Math.max(0, crumbText.size() - storyTextRows()));
+			return true;
+		}
 		int rows = switch (page) {
 			case QUESTS -> book.entries().size() - questRows();
 			case STORIES -> book.stories().size() - storyRows();
 			case PAST -> pastMaxScroll();
 			case CASEBOOK -> Math.max(JournalClient.casebook.clues().size(), JournalClient.casebook.faces().size()) - casebookRows();
+			case PEOPLE, PLACES, SECRETS -> notes().size() - storyRows();
 			default -> (int)book.places().stream().filter(Journal.Place::rated).count() - repRows();
 		};
 		scroll = Mth.clamp(scroll - (int)Math.signum(scrollY), 0, Math.max(0, rows));
@@ -332,6 +357,14 @@ final class JournalScreen extends Screen {
 				return true;
 			}
 		}
+		if (crumbsPage()) {
+			int index = crumbAt(mouseX, mouseY);
+			if (index >= 0) {
+				crumb = index;
+				click();
+				return true;
+			}
+		}
 		return super.mouseClicked(event, doubleClick);
 	}
 
@@ -353,6 +386,7 @@ final class JournalScreen extends Screen {
 			}
 			case PAST -> Component.translatable("journal.jaymoskingdoms.sub.past", book.past().size());
 			case CASEBOOK -> Component.translatable("journal.jaymoskingdoms.sub.casebook", JournalClient.casebook.clues().size(), JournalClient.casebook.faces().size());
+			case PEOPLE, PLACES, SECRETS -> Component.translatable("journal.jaymoskingdoms.sub." + TABS[page], notes().size());
 			default -> Component.translatable("journal.jaymoskingdoms.sub.quests", book.entries().size());
 		};
 		Ui.line(graphics, this.font, sub, x + 28, y + 18, w - 36, COLOR_DIM);
@@ -365,6 +399,7 @@ final class JournalScreen extends Screen {
 			case STORIES -> stories(graphics, x, bodyTop, mouseX, mouseY);
 			case PAST -> past(graphics, x, bodyTop, mouseX, mouseY);
 			case CASEBOOK -> casebook(graphics, x, bodyTop, mouseX, mouseY);
+			case PEOPLE, PLACES, SECRETS -> crumbs(graphics, x, bodyTop, mouseX, mouseY);
 			default -> quests(graphics, x, bodyTop, mouseX, mouseY);
 		}
 		super.extractRenderState(graphics, mouseX, mouseY, a);
@@ -378,14 +413,119 @@ final class JournalScreen extends Screen {
 			boolean picked = page == i, hover = Ui.over(mouseX, mouseY, x, y, w, TAB_H);
 			graphics.fill(x, y, x + w, y + TAB_H, picked ? Ui.ROW_PICKED : hover ? Ui.ROW_HOVER : Ui.CHIP);
 			graphics.fill(x, y + TAB_H - 2, x + w, y + TAB_H, picked ? COLOR_GOLD : hover ? Ui.ROW_HOVER : Ui.ROW);
+			int ix = named(i) ? x + 5 : x + (w - 16) / 2;
 			if (i < 3) {
-				graphics.blit(RenderPipelines.GUI_TEXTURED, TAB_ICONS, x + 5, y + 2, i * 16.0F, 0.0F, 16, 16, 16, 16, 48, 16);
+				graphics.blit(RenderPipelines.GUI_TEXTURED, TAB_ICONS, ix, y + 2, i * 16.0F, 0.0F, 16, 16, 16, 16, 48, 16);
 			} else {
-				graphics.item(new ItemStack(i == STORIES ? Items.WRITABLE_BOOK : i == CASEBOOK ? Items.SPYGLASS : Items.CLOCK), x + 5, y + 2);
+				graphics.item(tabIcon(i), ix, y + 2);
 			}
-			Ui.line(graphics, this.font, Component.translatable("journal.jaymoskingdoms.tab." + TABS[i]), x + 26, y + 6, w - 31,
-				picked ? COLOR_GOLD : hover ? COLOR_TEXT : COLOR_DIM);
+			Component name = Component.translatable("journal.jaymoskingdoms.tab." + TABS[i]);
+			if (named(i)) {
+				Ui.line(graphics, this.font, name, x + 26, y + 6, w - 31, picked ? COLOR_GOLD : hover ? COLOR_TEXT : COLOR_DIM);
+			} else if (hover) {
+				Ui.tip(graphics, this.font, name, mouseX, mouseY);
+			}
 		}
+	}
+
+	/** The item a tab past the first three shows. */
+	private static ItemStack tabIcon(int i) {
+		return new ItemStack(switch (i) {
+			case STORIES -> Items.WRITABLE_BOOK;
+			case CASEBOOK -> Items.SPYGLASS;
+			case PEOPLE -> Items.NAME_TAG;
+			case PLACES -> Items.COMPASS;
+			case SECRETS -> Items.PAPER;
+			default -> Items.CLOCK;
+		});
+	}
+
+	// ---- people, places, secrets -----------------------------------------------------------------------------------------
+
+	private boolean crumbsPage() {
+		return page == PEOPLE || page == PLACES || page == SECRETS;
+	}
+
+	/** The notes on this page ({@link Crumbs}): {@link #PEOPLE} is page 0 of theirs. */
+	private List<Crumbs.Note> notes() {
+		int tab = page - PEOPLE;
+		List<Crumbs.Note> out = new ArrayList<>();
+		for (Crumbs.Note n : JournalClient.crumbs.notes()) {
+			if (n.tab() == tab) {
+				out.add(n);
+			}
+		}
+		return out;
+	}
+
+	private int crumbAt(int mouseX, int mouseY) {
+		int x = left(), top = top() + BODY_Y;
+		int end = Math.min(notes().size(), scroll + storyRows());
+		for (int i = scroll; i < end; i++) {
+			int ry = top + (i - scroll) * STORY_ROW;
+			if (Ui.over(mouseX, mouseY, x + 6, ry, storyListW(), STORY_ROW - 1)) {
+				return i;
+			}
+		}
+		return -1;
+	}
+
+	/** The picked note's lines wrapped to {@code width}, each line's first row marked. */
+	private List<FormattedCharSequence> wrap(Crumbs.Note n, int width) {
+		List<FormattedCharSequence> out = new ArrayList<>();
+		for (Component line : n.lines()) {
+			out.addAll(this.font.split(line, width));
+		}
+		return out;
+	}
+
+	/**
+	 * A row per subject down the left (the last learned of first, then those only met or walked into), and the pressed
+	 * one beside them: its name, where it is if that's known, and everything learned of it, which the wheel scrolls.
+	 */
+	private void crumbs(GuiGraphicsExtractor graphics, int x, int top, int mouseX, int mouseY) {
+		int w = panelW(), rows = storyRows(), h = rows * STORY_ROW + 2;
+		List<Crumbs.Note> notes = notes();
+		if (notes.isEmpty()) {
+			Ui.well(graphics, x + 5, top - 1, w - 10, h);
+			graphics.centeredText(this.font, Component.translatable("journal.jaymoskingdoms.crumbs.none." + TABS[page]), x + w / 2, top + 20, COLOR_DIM);
+			return;
+		}
+		int listW = storyListW();
+		Ui.well(graphics, x + 5, top - 1, listW + 2, h);
+		scroll = Mth.clamp(scroll, 0, Math.max(0, notes.size() - rows));
+		crumb = Mth.clamp(crumb, 0, notes.size() - 1);
+		int hovered = crumbAt(mouseX, mouseY);
+		int end = Math.min(notes.size(), scroll + rows);
+		for (int i = scroll; i < end; i++) {
+			Crumbs.Note n = notes.get(i);
+			int ry = top + (i - scroll) * STORY_ROW;
+			boolean learned = n.day() > 0L;
+			graphics.fill(x + 6, ry, x + 6 + listW, ry + STORY_ROW - 1, i == hovered ? Ui.ROW_HOVER : i == crumb ? Ui.ROW_PICKED : i % 2 == 0 ? Ui.ROW : Ui.ROW_ALT);
+			graphics.fill(x + 6, ry, x + 8, ry + STORY_ROW - 1, learned ? COLOR_GOLD : COLOR_DIM);
+			Ui.line(graphics, this.font, n.name(), x + 12, ry + 4, listW - 9, learned ? COLOR_TEXT : COLOR_DIM);
+		}
+		Ui.scrollbar(graphics, x + 6 + listW + 2, top, rows * STORY_ROW, rows, notes.size(), scroll);
+		Crumbs.Note shown = notes.get(crumb);
+		int px = storyTextX(), pw = x + w - 6 - px;
+		Ui.well(graphics, px - 1, top - 1, pw + 2, h);
+		Ui.line(graphics, this.font, shown.name(), px + 5, top + 4, pw - 10, COLOR_TEXT);
+		Component sub = shown.pos().map(p -> (Component)Component.translatable("journal.jaymoskingdoms.crumbs.at", p.getX(), p.getZ()))
+			.orElse(shown.day() > 0L ? Component.translatable("journal.jaymoskingdoms.crumbs.day", shown.day()) : Component.empty());
+		Ui.line(graphics, this.font, sub, px + 5, top + 14, pw - 10, COLOR_DIM);
+		Ui.rule(graphics, px + 4, px + pw - 4, top + STORY_HEAD - 5);
+		if (crumbWrapped != crumb || crumbWrappedPage != page) {
+			crumbText = wrap(shown, pw - 10);
+			crumbWrapped = crumb;
+			crumbWrappedPage = page;
+			textScroll = 0;
+		}
+		int view = storyTextRows();
+		textScroll = Mth.clamp(textScroll, 0, Math.max(0, crumbText.size() - view));
+		for (int i = textScroll; i < Math.min(crumbText.size(), textScroll + view); i++) {
+			graphics.text(this.font, crumbText.get(i), px + 5, top + STORY_HEAD + (i - textScroll) * Ui.LINE, COLOR_TEXT);
+		}
+		Ui.scrollbar(graphics, x + w - 4, top + STORY_HEAD, view * Ui.LINE, view, crumbText.size(), textScroll);
 	}
 
 	// ---- casebook --------------------------------------------------------------------------------------------------------

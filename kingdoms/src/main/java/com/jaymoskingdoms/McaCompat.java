@@ -384,6 +384,19 @@ public final class McaCompat {
 		return LOADED ? McaBridge.kin(a, b) : STRANGERS;
 	}
 
+	/**
+	 * {@code e}'s living family (MCA's family tree, players left out): each one's UUID, name and relation to {@code e}
+	 * ({@code spouse_f}, {@code parent_m}, {@code sibling_f}, {@code child_m}...). None without MCA.
+	 */
+	static java.util.List<String[]> family(net.minecraft.world.entity.Entity e) {
+		return LOADED ? McaBridge.family(e) : java.util.List.of();
+	}
+
+	/** A name from MCA's pools for someone who has none of their own ({@code e} for the land's names); "" without MCA. */
+	static String citizenName(net.minecraft.world.entity.Entity e, boolean female) {
+		return LOADED ? McaBridge.citizenName(e, female) : "";
+	}
+
 	/** (0.7.132) How {@code v} was related to someone now dead ({@code dead}, by UUID): {@link #STRANGERS} without MCA. */
 	static int kinOf(Villager v, java.util.UUID dead) {
 		return LOADED ? McaBridge.kinOf(v, dead) : STRANGERS;

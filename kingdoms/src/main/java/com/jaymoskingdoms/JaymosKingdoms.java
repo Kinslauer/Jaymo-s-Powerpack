@@ -426,6 +426,14 @@ public final class JaymosKingdoms implements ModInitializer {
 		Bumps.register();
 		ExpressionLessons.register();
 		LOGGER.debug("crier titles attachment: {}", CrierTitles.OWNED);
+		// (Andy's picks B2, B3, B4, B7, B8: crumbs) scraps on the dead, named gear, private papers, the journal's people,
+		// places and secrets, outlaws' habits
+		Crumbs.register();
+		Scraps.register();
+		NamedGear.register();
+		PrivatePapers.register();
+		Habits.register();
+		LOGGER.debug("named gear attachment: {}", NamedGear.KNOWN);
 		HeartPops.register();
 		Customs.register();
 		// (gb-tent) the tent, and the homestead it claims

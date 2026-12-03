@@ -274,6 +274,8 @@ public final class Theft {
 		CrimeWord.register();
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
 			if (player instanceof ServerPlayer sp && level instanceof ServerLevel server && !(sp.isSecondaryUseActive() && !sp.getItemInHand(hand).isEmpty())) {
+				// (a home's chest gets its private papers the first time it's opened, before what's in it is counted)
+				PrivatePapers.opened(sp, server, hit.getBlockPos());
 				opened(sp, server, hit.getBlockPos());
 			}
 			if (player instanceof ServerPlayer sp && level instanceof ServerLevel server && server == Factions.level(server.getServer()) && lightsFire(sp, hand)) {

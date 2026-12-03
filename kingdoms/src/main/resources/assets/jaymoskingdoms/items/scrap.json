@@ -1,0 +1,55 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "cases": [
+      {
+        "when": "letter",
+        "model": {
+          "type": "minecraft:model",
+          "model": "jaymoskingdoms:item/scrap_letter"
+        }
+      },
+      {
+        "when": "love",
+        "model": {
+          "type": "minecraft:model",
+          "model": "jaymoskingdoms:item/scrap_love"
+        }
+      },
+      {
+        "when": "tally",
+        "model": {
+          "type": "minecraft:model",
+          "model": "jaymoskingdoms:item/scrap_tally"
+        }
+      },
+      {
+        "when": "map",
+        "model": {
+          "type": "minecraft:model",
+          "model": "jaymoskingdoms:item/scrap_map"
+        }
+      },
+      {
+        "when": "ring",
+        "model": {
+          "type": "minecraft:model",
+          "model": "jaymoskingdoms:item/scrap_ring"
+        }
+      },
+      {
+        "when": "paper",
+        "model": {
+          "type": "minecraft:model",
+          "model": "jaymoskingdoms:item/scrap_paper"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "jaymoskingdoms:item/scrap_paper"
+    }
+  }
+}

@@ -52,6 +52,11 @@ abstract class McaCommandMixin extends EntityCommandHandler<VillagerEntityMCA> {
 			cir.setReturnValue(true);
 			return;
 		}
+		// (Andy's picks B2, B3, B4) a scrap, a named piece or a paper given as a gift is handed over instead (Scraps)
+		if (command.equals("gift") && com.jaymoskingdoms.Scraps.giftedBack(player, this.entity)) {
+			cir.setReturnValue(true);
+			return;
+		}
 		// (0.5.29) the main page's Quests button
 		if (command.equals("quests")) {
 			com.jaymoskingdoms.Quests.openLater(player, this.entity);
