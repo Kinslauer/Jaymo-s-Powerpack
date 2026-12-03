@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-03 08:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-03 08:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -35,6 +35,9 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2701 Background checks no longer wait on land still being made (Powers, Kingdoms, 2026-12-03)
+- [ ] #2699 menu declutter, wave 1 - hover boxes and the H menu's pages (Powers, Kingdoms, Kitchen, 2026-12-03)
+- [ ] #2698 flint on iron replaces flint and steel; two rocks spark; whittling crude lockpicks (Powers, Kingdoms, 2026-12-03)
 - [ ] #2697 tinkerer's tower - his workshop, a copy of him by day, and a chart to it (Powers, Kingdoms, 2026-12-03)
 - [ ] #2696 starts land where they say - wait for the place, skip load, Begin Journey, heritage lands (Kingdoms, 2026-12-03)
 - [ ] #2695 carried bodies drip, and heaps of bodies are vaulted (Powers, Kingdoms, Kitchen, 2026-12-03)
@@ -92,10 +95,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2642 Your own crit stars no longer fill your screen (Powers, 2026-12-03)
 - [ ] #2641 Hail wheel answers your clicks (Kingdoms, 2026-12-03)
 - [ ] #2640 Cooking fires no longer heal anyone mid-fight (Kitchen, 2026-12-03)
-- [ ] #2639 joins no longer hang while villages wake into kingdoms (Kingdoms, 2026-12-03)
-- [ ] #2638 GeckoLib body going down no longer crashes the game (Powers, Kitchen, 2026-12-03)
-- [ ] #2637 Space pods fly through deep space: no flight screen, the crossing is the real dark between the worlds (Powers, 2026-12-03)
-- …and 1028 older ones.
+- …and 1031 older ones.
 
 ## Health
 
