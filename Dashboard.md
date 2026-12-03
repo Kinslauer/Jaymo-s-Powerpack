@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-02 18:01). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-02 19:12). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -35,6 +35,9 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2635 home as a planet in deep space - fly back to it and come in through its air; nothing falls out there (Powers, 2026-12-02)
+- [ ] #2633 Distant Horizons' chat warnings off; parasols and umbrella stands draw again (Powers, Kingdoms, Kitchen, 2026-12-02)
+- [ ] #2632 deep space - fly out of the sky into real space, the far worlds hanging in it, no loading screens (Powers, 2026-12-02)
 - [ ] #2631 space flight for flyers - fly off the top of the sky to the far worlds (Powers, 2026-12-02)
 - [ ] #2630 NPCs shove, bash and kick each other too (Powers, 2026-12-02)
 - [ ] #2629 weighty get-ups, lighter knockback (Powers, Kitchen, 2026-12-02)
@@ -92,10 +95,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2569 The Brute's class damage counts axes too (Kingdoms, 2026-12-02)
 - [ ] #2568 Villagers' purses at the hip (Powers, Kingdoms, 2026-12-02)
 - [ ] #2567 Fire fills rooms with smoke, burning bodies burn (Powers, Kingdoms, 2026-12-02)
-- [ ] #2566 the storm's spells, the shock and lightning wands (ported from Stormcaller) (Kingdoms, 2026-12-02)
-- [ ] #2564 RPG classes, patch 1 - a tip card for a Hunter's signs (Powers, Kingdoms, 2026-12-02)
-- [ ] #2563 future cars put back together (Powers, 2026-12-02)
-- …and 965 older ones.
+- …and 968 older ones.
 
 ## Health
 
