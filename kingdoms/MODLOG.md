@@ -20890,3 +20890,15 @@ Andy's Disasterpiece picks, patch 5 of docs/Disasterpiece-Plan.md (ideas only; o
 - **Plants bend** (PlantBend): grass, flowers, ferns, crops and the crowns of trees round you lean toward a tornado from up to 220 blocks away, harder the nearer it is. They flutter in its wind. A blast's ring flattens them away from it as it passes, and they whip back up. In a quake they sway, and trees sway with them (q-world's tree sway, moved here from patch 3). This works like the swinging lanterns: on your screen only, each plant or leaf block is swapped for an unseen stand-in and drawn bent from its foot, or from its trunk's foot. A plant's stand-in is an unlit light and a leaf's is a barrier, so you still can't walk through a crown. They're put back once everything is still. This costs frame rate. At most 320 plants and 640 leaves bend at once, within 12 blocks. While they're bent, you can't cut that grass or break those leaves until they're back.
 - **Dust and smoke stop at walls** (x-gaps): sandstorm and blizzard specks, ash, fire smoke and a tornado's churned-up dust no longer pass through solid blocks. Smoke banks up against a wall and rises instead. Under a roof, the storm's fog, ash and fire haze only come in when there's a way open to the wind: a door or a gap a few blocks upwind, with open sky beyond it. This uses the same upwind check as wind on cloth (WindPush). Then about a third of it seeps in, and specks blow in through the gap. Shut in, or deep in a cave, none gets in. Before, any roof cut it to nothing for sand and snow, and to a third for smoke.
 - Built; not played.
+
+## 0.16.16 (2026-12-03): Country Roads' village scan no longer holds up world gen (#2667)
+
+- **Fix**: Country Roads checks whether a village really lays its pieces before it plans a road to it. That check ran a
+  second full structure generate per village, and that also ran Dynamic Waters' river check, which builds the watershed
+  tiles round every village looked at, including villages far past the made land. On the Deck (crash 2026-12-02 22:42)
+  one such village held Country Roads' scan for minutes. Every chunk worker waited on its road plans until the watchdog
+  stopped the server. The check now lays the pieces of the place Country Roads has just found, as the game does, without
+  finding the place again or running the river check (`VillageOracleRoadPoolMixin`).
+- A village Dynamic Waters would move off a river now counts as standing for Country Roads' roads, as it did before the
+  check was added. Kingdoms' own village searches (`PoolPick.winner`) still run the full generate.
+- Built; not played. Not measured on the Deck.
