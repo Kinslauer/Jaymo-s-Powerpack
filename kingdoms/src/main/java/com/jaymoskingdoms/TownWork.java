@@ -418,7 +418,7 @@ final class TownWork {
 		return false;
 	}
 
-	/** A fisher casts into open water near them; what they land goes into the stores as it's landed ({@link Anglers}). */
+	/** A fisher casts into open water near them (a real body of it: {@link OpenWater}); what they land goes into the stores as it's landed ({@link Anglers}). */
 	private static boolean fish(ServerLevel level, Villager v, List<Container> stores, @Nullable Faction f, BlockPos site) {
 		if (Anglers.angling(v)) {
 			return true;
@@ -427,7 +427,7 @@ final class TownWork {
 			return false;
 		}
 		for (BlockPos p : BlockPos.betweenClosed(v.blockPosition().offset(-WATER, -4, -WATER), v.blockPosition().offset(WATER, 1, WATER))) {
-			if (level.getFluidState(p).is(FluidTags.WATER) && level.getBlockState(p.above()).isAir()) {
+			if (level.getFluidState(p).is(FluidTags.WATER) && level.getBlockState(p.above()).isAir() && OpenWater.fishable(level, p)) {
 				return Anglers.cast(level, v, new Vec3(p.getX() + 0.5, p.getY() + 0.9, p.getZ() + 0.5), fish -> {
 					put(f != null ? Storage.containers(level, f) : stores(level, site), fish);
 					added(level, f, site, Economy.worth(level.getServer(), fish.getItem()) * fish.getCount());

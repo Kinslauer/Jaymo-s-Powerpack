@@ -152,12 +152,13 @@ final class Jobs {
 		return trade.is(VillagerProfession.FARMER) ? ParticleTypes.COMPOSTER : ParticleTypes.CRIT;
 	}
 
-	/** Open water (a water block under open air) within {@link #FISH_WATER} of {@code at}: the nearest, or null. */
+	/** Open water (a water block under open air, in a real body of water: {@link OpenWater}) within {@link #FISH_WATER} of {@code at}: the nearest, or null. */
 	private static @org.jspecify.annotations.Nullable BlockPos water(ServerLevel level, BlockPos at) {
 		BlockPos best = null;
 		double bestD = Double.MAX_VALUE;
 		for (BlockPos p : BlockPos.betweenClosed(at.offset(-FISH_WATER, -4, -FISH_WATER), at.offset(FISH_WATER, 1, FISH_WATER))) {
-			if (level.getFluidState(p).is(net.minecraft.tags.FluidTags.WATER) && level.getBlockState(p.above()).isAir() && p.distSqr(at) < bestD) {
+			if (level.getFluidState(p).is(net.minecraft.tags.FluidTags.WATER) && level.getBlockState(p.above()).isAir() && p.distSqr(at) < bestD
+				&& OpenWater.fishable(level, p)) {
 				bestD = p.distSqr(at);
 				best = p.immutable();
 			}
