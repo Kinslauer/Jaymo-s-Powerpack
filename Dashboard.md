@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-02 20:26). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-02 21:55). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -35,6 +35,16 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2648 Octo Core cables: hold J on Arm Anchor to swing, and the Arm Slingshot (Powers, 2026-12-03)
+- [ ] #2647 Octo Core Arm Walk: a free climb round any corner, and arms that let go one at a time (Powers, 2026-12-03)
+- [ ] #2646 Octo Core Arm Build: planes, circles, rings and stairs laid from the Core Hold (Powers, 2026-12-03)
+- [ ] #2645 Octo Core work arms: the Core Hold, digging, the torch-setter and the spine's furnace (Powers, 2026-12-03)
+- [ ] #2644 the village waking runs in singleplayer again; fewer far land reads on the server thread (Kingdoms, 2026-12-03)
+- [ ] #2643 baubles kept in Trinkets Updated slots (Powers, 2026-12-03)
+- [ ] #2642 Your own crit stars no longer fill your screen (Powers, 2026-12-03)
+- [ ] #2641 Hail wheel answers your clicks (Kingdoms, 2026-12-03)
+- [ ] #2640 Cooking fires no longer heal anyone mid-fight (Kitchen, 2026-12-03)
+- [ ] #2639 joins no longer hang while villages wake into kingdoms (Kingdoms, 2026-12-03)
 - [ ] #2638 GeckoLib body going down no longer crashes the game (Powers, Kitchen, 2026-12-03)
 - [ ] #2637 Space pods fly through deep space: no flight screen, the crossing is the real dark between the worlds (Powers, 2026-12-03)
 - [ ] #2635 home as a planet in deep space - fly back to it and come in through its air; nothing falls out there (Powers, 2026-12-02)
@@ -85,17 +95,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2582 Ranger ways of the bow - bounty hunter, frost tracker, war bowman (RPG classes 5) (Kingdoms, 2026-12-02)
 - [ ] #2581 RPG classes 6: the grave knight (Kingdoms, 2026-12-02)
 - [ ] #2580 spears at polearm length, couched in first person (Powers, 2026-12-02)
-- [ ] #2579 Blast smoke: fireball, rising cloud, ground dust and thrown soil (Incoming port) (Kingdoms, 2026-12-02)
-- [ ] #2578 The Lost Ender Empire and the great foes above and beyond (ported from Celestial Ascent) (Kingdoms, 2026-12-02)
-- [ ] #2577 Blasts throw real blocks that land where they come down (Incoming port) (Kingdoms, 2026-12-02)
-- [ ] #2576 Staggers, broken foes running to heal or to die alone, and thrown weapons that stick (Powers, Kingdoms, 2026-12-02)
-- [ ] #2575 The rest of the storm: robes, staves, jewels, relics and the storm column's upgrades (ported from Stormcaller) (Kingdoms, 2026-12-02)
-- [ ] #2574 RPG classes 4: the Monk's Way of Force, fighting knuckles and the light fighter's garb (Kingdoms, 2026-12-02)
-- [ ] #2573 RPG classes, patch 2 - other mods' stones in gem sockets (Powers, Kingdoms, 2026-12-02)
-- [ ] #2572 future survivors - holdouts, trust, Butterfingers on their side (Powers, Kingdoms, 2026-12-02)
-- [ ] #2570 Boss stages and the Storm Titan (ported from Celestial Ascent) (Kingdoms, 2026-12-02)
-- [ ] #2569 The Brute's class damage counts axes too (Kingdoms, 2026-12-02)
-- …and 970 older ones.
+- …and 980 older ones.
 
 ## Health
 
