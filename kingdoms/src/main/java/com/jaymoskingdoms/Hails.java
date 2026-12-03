@@ -695,6 +695,10 @@ public final class Hails {
 			// (a tale's own answer: a searcher steered, someone called in, a heckler answered)
 			return;
 		}
+		if (BioFarmhand.hailed(level, player, mob, act)) {
+			// (the Tinkerer's runaway unit: a friendly word from the one it's been told to go with, and it follows)
+			return;
+		}
 		if (mob instanceof PathfinderMob pm && TalkBusy.occupied(pm) && !foe(mob, player)) {
 			// in the middle of something that can't wait: it goes past them
 			return;

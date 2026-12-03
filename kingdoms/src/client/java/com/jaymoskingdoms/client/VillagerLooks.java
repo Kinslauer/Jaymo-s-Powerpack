@@ -42,7 +42,7 @@ public final class VillagerLooks {
 	 * (0.7.214) {@code style}: its heritage variant's look ({@link VariantLooks}), drawn instead of the first's.
 	 */
 	record Look(Heritage.Kind heritage, int variant, boolean eyesLit, int glow, boolean avatar, VariantLooks.@Nullable Style style, int palette,
-		boolean halo, FallenScar.@Nullable Scar scar) {
+		boolean halo, FallenScar.@Nullable Scar scar, int form) {
 	}
 
 	/**
@@ -135,8 +135,10 @@ public final class VillagerLooks {
 		boolean halo = heritage == Heritage.Kind.DIVINE && com.jaymoskingdoms.Fallen.haloed(entity);
 		// (Andy, 2026-12-03) and the one who fell in the fight, a scar on the face, no two the same (FallenScar)
 		FallenScar.Scar scar = heritage == Heritage.Kind.DIVINE ? FallenScar.of(entity) : null;
+		// (the Tinkerer's Children) a Bio-built farmhand grows through the forms as a Bio-built player does (BioBuilt#FORM)
+		int form = heritage == Heritage.Kind.BIOBUILT ? com.jaymoskingdoms.BioBuilt.form(entity) : 0;
 		state.setData(KEY, new Look(heritage, variant, lit, glow, avatar, style, heritage == Heritage.Kind.BIOBUILT ? BioForms.palette(entity) : 0, halo,
-			scar));
+			scar, form));
 	}
 
 	static final class Layer<S extends HumanoidRenderState> extends RenderLayer<S, HumanoidModel<S>> {
@@ -232,7 +234,7 @@ public final class VillagerLooks {
 			}
 			if (kind == HeritageLooks.Kind.BIOBUILT) {
 				// (0.7.443) more than marks: the first form's horns, beak, claws and growths, and its tail
-				BioForms.villagerForm(poseStack, collector, lightCoords, marks, look.palette(), state.ageInTicks);
+				BioForms.villagerForm(poseStack, collector, lightCoords, marks, look.form(), look.palette(), state.ageInTicks);
 			}
 		}
 	}

@@ -40,6 +40,8 @@ import org.jspecify.annotations.Nullable;
  * Rival's Road, played by {@link ZFighterRival} (and the condition {@code zf:rival:<saved|lost|dead>}).</li>
  * <li>{@code fm_trail}, {@code fm_rebuild}, {@code fm_elder}, {@code fm_fire}, {@code fm_night}, {@code fm_walk}: Under the Full Moon,
  * played by {@link ZFighterFullMoon} (and the condition {@code zf:moon_seen}).</li>
+ * <li>{@code tc_spot}, {@code tc_follow}, {@code tc_meet}, {@code tc_bring}, {@code tc_leave}: The Tinkerer's Children,
+ * played by {@link ZFighterChildren} (its runaway unit lives by Kingdoms' {@code BioFarmhand}).</li>
  * </ul></li>
  * </ul>
  */
@@ -177,6 +179,11 @@ public final class ZFighterTales {
 			ZFighterFullMoon.begin(player, op, arg);
 			return;
 		}
+		if (ZFighterChildren.op(op)) {
+			// (and The Tinkerer's Children)
+			ZFighterChildren.begin(player, op, arg);
+			return;
+		}
 		Op o = new Op(op, arg, player.level().getGameTime());
 		OPS.put(player.getUUID(), o);
 		start(player, giver, o);
@@ -192,6 +199,9 @@ public final class ZFighterTales {
 		}
 		if (ZFighterFullMoon.op(op)) {
 			return ZFighterFullMoon.check(player, op, arg);
+		}
+		if (ZFighterChildren.op(op)) {
+			return ZFighterChildren.check(player, op, arg);
 		}
 		long now = player.level().getGameTime();
 		Op o = OPS.get(player.getUUID());
