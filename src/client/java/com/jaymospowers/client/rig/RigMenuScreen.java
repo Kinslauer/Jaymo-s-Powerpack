@@ -153,7 +153,8 @@ final class RigMenuScreen extends Screen {
 	RigMenuScreen() {
 		super(Component.translatable("screen.jaymospowers.rig_menu"));
 		LocalPlayer player = net.minecraft.client.Minecraft.getInstance().player;
-		boolean octo = player != null && RigOcto.wears(player);
+		// (a steam work harness shows the arms' groups too: its Work Arms, hold and shapes answer there)
+		boolean octo = player != null && (RigOcto.wears(player) || com.jaymospowers.rig.SteamHarness.in(player));
 		boolean frame = player != null && com.jaymospowers.rig.RigHeavy.piloting(player) != null;
 		int[] list = new int[GROUPS.length];
 		int n = 0;
@@ -336,6 +337,10 @@ final class RigMenuScreen extends Screen {
 
 	/** Why this entry can't be used now, or null if it can. */
 		private static Component blocker(LocalPlayer player, int i) {
+			if (!RigOcto.wears(player) && com.jaymospowers.rig.SteamHarness.in(player) && harnessEntry(ACTIONS[i])) {
+				// a steam work harness's own: no Mind level, no Octo Core
+				return null;
+			}
 			int level = Rig.level(player);
 			if (level < LEVEL[i]) {
 				return Component.translatable("gui.jaymospowers.rig_menu.level", LEVEL[i]);
@@ -375,6 +380,11 @@ final class RigMenuScreen extends Screen {
 			}
 			return null;
 		}
+
+	/** The arms' entries a steam work harness answers: Work Arms, the hold, the build shapes. */
+	private static boolean harnessEntry(int action) {
+		return action == RigOcto.WORK || action == RigOcto.HOLD || action >= RigOcto.PLANE_ENTRY && action <= RigOcto.STAIRS_ENTRY;
+	}
 
 	/** Ticks left on this entry's cooldown. */
 	private static int left(int i) {
@@ -541,7 +551,7 @@ final class RigMenuScreen extends Screen {
 			String seconds = left >= 200 ? Integer.toString((left + 19) / 20) : String.format(Locale.ROOT, "%.1f", left / 20.0);
 			graphics.text(font, seconds, x + tile / 2 - font.width(seconds) / 2, y + tile / 2 - 4, 0xFFFFFFFF);
 		}
-		if (Rig.level(player) < LEVEL[i]) {
+		if (Rig.level(player) < LEVEL[i] && blocked) {
 			// not yet: nearly black, with the Mind level it waits for
 			graphics.fill(x + 1, y + 1, x + tile - 1, y + tile - 1, 0xD8000000);
 			String need = "Lv" + LEVEL[i];

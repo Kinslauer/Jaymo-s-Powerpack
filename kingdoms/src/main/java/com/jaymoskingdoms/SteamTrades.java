@@ -29,7 +29,8 @@ import org.jspecify.annotations.Nullable;
  * <li><b>tinkers</b> ({@link Professions#TINKER}), who build steam and sell its parts: Jaymo's Kitchen's steam cylinder,
  * safety valve, fireboxes, boilers, steam engines, shafts and gearboxes, windmill sails and the windsock;</li>
  * <li><b>engineers</b> ({@link Professions#ENGINEER}), who keep the coke yard and the boilers fed: Jaymo's Powers' coal
- * coke, creosote, treated planks, coke oven bricks, firebricks and tin;</li>
+ * coke, creosote, treated planks, coke oven bricks, firebricks and tin, and the town's own steam work harness, one a day
+ * ({@link SteamHarnesses});</li>
  * <li>an <b>aeronaut</b> ({@link Professions#AERONAUT}), the airship's captain, who sells passage ({@link SteamAirships})
  * and a few things for the sky.</li>
  * </ul>
@@ -46,6 +47,8 @@ public final class SteamTrades {
 	/** Uses of each offer before it runs out (restocked daily), the trader's experience, the price rise. */
 	static final int USES = 8, XP = 2;
 	static final float PRICE_MULT = 0.05F;
+	/** What an engineer asks for a steam work harness (emeralds' worth). */
+	static final int HARNESS_PRICE = 24;
 
 	/** A steam trade: its profession, how many a town keeps, its stall, and what it carries at work. */
 	record Job(Supplier<VillagerProfession> profession, int perTown, Supplier<MerchantOffers> wares, Supplier<ItemStack> tool) {
@@ -136,6 +139,11 @@ public final class SteamTrades {
 		sell(list, 2, SteamGoods.item(p, "coke_oven_brick"), 8);
 		sell(list, 3, SteamGoods.item(p, "firebrick"), 8);
 		sell(list, 3, SteamGoods.item(p, "tin_ingot"), 2);
+		// the steam work harness: the towns' own make, sold nowhere else, one a day (SteamHarnesses)
+		Item harness = SteamGoods.item(p, "steam_harness");
+		if (harness != null) {
+			list.add(new MerchantOffer(new ItemCost(Items.EMERALD, HARNESS_PRICE), new ItemStack(harness), 1, XP * 5, PRICE_MULT));
+		}
 		sell(list, 1, SteamGoods.item(p, "tin_nugget"), 6);
 		buy(list, SteamGoods.item(p, "raw_tin"), 6, 1);
 		buy(list, Items.COAL, 16, 1);

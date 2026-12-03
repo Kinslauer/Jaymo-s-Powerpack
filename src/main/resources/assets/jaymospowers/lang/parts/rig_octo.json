@@ -70,5 +70,15 @@
   "message.jaymospowers.rig_octo.plated": "%s is built into the Octo Core",
   "message.jaymospowers.rig_octo.unplated": "%s comes off the Octo Core",
   "tooltip.jaymospowers.rig.octo.grade": "Each Forge tier lengthens its arms, digs faster and wider, and holds more charge; at tier %s a fifth and sixth arm come out",
-  "tooltip.jaymospowers.rig.octo.six_arms": "Top grade: six arms, the longest reach and the biggest charge"
+  "tooltip.jaymospowers.rig.octo.six_arms": "Top grade: six arms, the longest reach and the biggest charge",
+  "item.jaymospowers.steam_harness": "Steam Work Harness",
+  "item.jaymospowers.steam_harness.steam": "Steam: %s%%",
+  "item.jaymospowers.steam_harness.what": "Two brass arms round a little boiler, strapped on the back. They dig and build, nothing else. Made in the steam towns",
+  "item.jaymospowers.steam_harness.keys": "Wear it in the back slot. J: arms out or away. Sneak + J: its hold, shapes and switch",
+  "item.jaymospowers.steam_harness.fuel": "Right click it with coal or other fuel to stoke it",
+  "gui.jaymospowers.steam_harness_hold": "Harness Hold",
+  "gui.jaymospowers.steam_harness_hold.steam": "Steam %s%%",
+  "message.jaymospowers.steam_harness.on": "Harness arms out",
+  "message.jaymospowers.steam_harness.off": "Harness arms folded",
+  "message.jaymospowers.steam_harness.no_steam": "The harness is out of steam: stoke its firebox"
 }

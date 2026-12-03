@@ -39,5 +39,7 @@ abstract class DismemberLivingEntityRendererMixin {
 		com.jaymospowers.client.power.web.WebbedLook.extract(entity, state);
 		// and an NPC's weapons in their places on the body (a player's come from the avatar renderer)
 		com.jaymospowers.client.armory.BodyWeaponsLayer.extractNpc(entity, state);
+		// and a steam work harness's arms (a player's or a steam-town worker's)
+		com.jaymospowers.client.rig.SteamHarnessLayer.extract(entity, state, partialTicks);
 	}
 }

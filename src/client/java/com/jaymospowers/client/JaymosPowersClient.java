@@ -319,6 +319,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.armory.GunHandling.init();
 		com.jaymospowers.client.armory.MusketSights.init();
 		com.jaymospowers.client.armory.BodyWeaponsLayer.init();
+		com.jaymospowers.client.rig.SteamHarnessLayer.init();
 		com.jaymospowers.client.armory.WeaponWheelScreen.register();
 		com.jaymospowers.client.armory.ToolbeltScreen.register();
 		com.jaymospowers.client.armory.guns.AnimatedGunModel.init();

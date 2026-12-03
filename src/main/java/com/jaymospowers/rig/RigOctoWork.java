@@ -214,24 +214,51 @@ public final class RigOctoWork {
 		}
 	}
 
+	/**
+	 * What {@code player}'s arms work from: the worn Octo Core, else a steam work harness on the back ({@link SteamHarness},
+	 * two arms that only dig and build, paid in steam), else empty.
+	 */
+	public static ItemStack rig(Player player) {
+		ItemStack core = Rig.core(player);
+		return RigOcto.is(core) ? core : SteamHarness.worn(player);
+	}
+
+	/** Whether the arms at work are a steam harness's, not an Octo Core's. */
+	static boolean harness(Player player) {
+		return SteamHarness.in(player);
+	}
+
+	/** Whether {@code player}'s arms are out to work and build: the Octo Core's arms out, or the harness's switched on (both sides). */
+	public static boolean active(Player player) {
+		return RigOcto.out(player) || SteamHarness.working(player);
+	}
+
 	/** How far from {@code player}'s eyes their arms dig, at their Core's grade (blocks). */
 	public static double digReach(Player player) {
-		return DIG_REACH + GRADE_REACH * (RigOcto.grade(player) - 1);
+		return harness(player) ? SteamHarness.DIG_REACH : DIG_REACH + GRADE_REACH * (RigOcto.grade(player) - 1);
 	}
 
 	/** How far from {@code player}'s eyes their arms build, at their Core's grade (blocks). */
 	public static double buildReach(Player player) {
-		return BUILD_REACH + GRADE_REACH * (RigOcto.grade(player) - 1);
+		return harness(player) ? SteamHarness.BUILD_REACH : BUILD_REACH + GRADE_REACH * (RigOcto.grade(player) - 1);
 	}
 
 	/** The biggest box {@code player}'s arms take on at once: blocks a side, at their Core's grade. */
 	public static int maxSide(Player player) {
-		return MAX_SIDE + GRADE_SIDE * (RigOcto.grade(player) - 1);
+		return harness(player) ? SteamHarness.MAX_SIDE : MAX_SIDE + GRADE_SIDE * (RigOcto.grade(player) - 1);
 	}
 
 	/** The biggest box {@code player}'s arms take on at once: blocks in all, at their Core's grade. */
 	public static int maxBox(Player player) {
-		return MAX_BOX + GRADE_BOX * (RigOcto.grade(player) - 1);
+		return harness(player) ? SteamHarness.MAX_BOX : MAX_BOX + GRADE_BOX * (RigOcto.grade(player) - 1);
+	}
+
+	/** Pays for a block dug or laid: the Core's charge, or the harness's steam. False (and the arms stop) when it can't. */
+	private static boolean pay(ServerPlayer player, boolean dig) {
+		if (harness(player)) {
+			return SteamHarness.spend(player, dig ? SteamHarness.DIG_STEAM : SteamHarness.BUILD_STEAM);
+		}
+		return RigOcto.pay(player, dig ? DIG_COST : BUILD_COST);
 	}
 
 	/** What the tool slot takes: anything that mines (it carries a tool's rules). */
@@ -304,7 +331,7 @@ public final class RigOctoWork {
 	 * went in (or the cursor held fuel at all, so the click isn't taken as a swap).
 	 */
 	public static boolean loadFuel(ItemStack core, ItemStack fuel) {
-		if (!RigOcto.is(core) || fuel.isEmpty() || !isFuel(fuel)) {
+		if (!RigOcto.is(core) && !SteamHarness.is(core) || fuel.isEmpty() || !isFuel(fuel)) {
 			return false;
 		}
 		NonNullList<ItemStack> items = hold(core);
@@ -334,9 +361,9 @@ public final class RigOctoWork {
 
 	// ---- work arms --------------------------------------------------------------------------------------------------------
 
-	/** Whether the Work Arms switch is on with the arms out (both sides). */
+	/** Whether the Work Arms switch is on with the arms out, or a steam harness's arms are out (both sides). */
 	public static boolean working(Player player) {
-		return RigOcto.out(player) && RigOcto.has(player, RigOcto.WORKING);
+		return RigOcto.out(player) && RigOcto.has(player, RigOcto.WORKING) || SteamHarness.working(player);
 	}
 
 	/** The switch, from the Rig menu. */
@@ -349,7 +376,7 @@ public final class RigOctoWork {
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PISTON_EXTEND, SoundSource.PLAYERS, 0.5F, on ? 1.5F : 0.8F);
 		player.sendOverlayMessage(Component.translatable(on ? "message.jaymospowers.rig_octo.work_on" : "message.jaymospowers.rig_octo.work_off")
 			.withStyle(ChatFormatting.AQUA));
-		if (on && !isTool(hold(Rig.core(player)).get(TOOL))) {
+		if (on && !isTool(hold(rig(player)).get(TOOL))) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.rig_octo.no_tool").withStyle(ChatFormatting.GRAY));
 		}
 	}
@@ -359,7 +386,7 @@ public final class RigOctoWork {
 		if (!working(player)) {
 			return;
 		}
-		ItemStack tool = hold(Rig.core(player)).get(TOOL);
+		ItemStack tool = hold(rig(player)).get(TOOL);
 		if (!isTool(tool)) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.rig_octo.no_tool").withStyle(ChatFormatting.GRAY));
 			return;
@@ -444,6 +471,10 @@ public final class RigOctoWork {
 
 	/** Which arms may dig now: the lower pair holds you on the Arm Walk, the upper pair is busy holding what R, G or the grab took. */
 	private static boolean armFree(ServerPlayer player, int arm) {
+		if (harness(player)) {
+			// a steam harness has the upper pair alone
+			return arm < SteamHarness.ARMS;
+		}
 		if (arm >= 4) {
 			// the top grade's middle pair: there only to work, and only on that grade
 			return arm < RigOcto.arms(player);
@@ -458,11 +489,11 @@ public final class RigOctoWork {
 	static void tick(ServerPlayer player) {
 		UUID id = player.getUUID();
 		Job job = JOBS.get(id);
-		if (!RigOcto.out(player) || !player.isAlive()) {
+		if (!active(player) || !player.isAlive()) {
 			if (job != null || player.getAttached(DIGS) != null) {
 				stop(player);
 			}
-			if (player.getAttached(SHAPE) != null && !RigOcto.wears(player)) {
+			if (player.getAttached(SHAPE) != null && !RigOcto.wears(player) && !SteamHarness.working(player)) {
 				player.removeAttached(SHAPE);
 			}
 			return;
@@ -484,7 +515,7 @@ public final class RigOctoWork {
 			// the Work Arms switch went off: the digging line is dropped (what's being laid goes on)
 			job.queue.clear();
 		}
-		ItemStack core = Rig.core(player);
+		ItemStack core = rig(player);
 		NonNullList<ItemStack> items = hold(core);
 		ItemStack tool = items.get(TOOL);
 		boolean changed = false;
@@ -513,21 +544,21 @@ public final class RigOctoWork {
 				}
 				BlockPos next = digOn && isTool(tool) ? next(player, level, job, tool, eye) : null;
 				if (next != null) {
-					if (!RigOcto.pay(player, DIG_COST)) {
+					if (!pay(player, true)) {
 						stop(player);
 						return;
 					}
 					job.at[arm] = next;
 					job.placing[arm] = false;
-					job.total[arm] = job.left[arm] = Math.max(MIN_DIG_TICKS,
-						Math.round(digTicks(level, next, level.getBlockState(next), tool) / (1.0F + GRADE_SPEED * (RigOcto.grade(player) - 1))));
+					float speed = harness(player) ? SteamHarness.DIG_SPEED : 1.0F + GRADE_SPEED * (RigOcto.grade(player) - 1);
+					job.total[arm] = job.left[arm] = Math.max(MIN_DIG_TICKS, Math.round(digTicks(level, next, level.getBlockState(next), tool) / speed));
 					job.stage[arm] = -1;
 				} else {
 					Placing lay = nextPlace(player, level, job, items, eye);
 					if (lay == null) {
 						continue;
 					}
-					if (!RigOcto.pay(player, BUILD_COST)) {
+					if (!pay(player, false)) {
 						stop(player);
 						return;
 					}
@@ -583,7 +614,7 @@ public final class RigOctoWork {
 			}
 			return;
 		}
-		if (digOn && now - job.lastTorch >= TORCH_EVERY) {
+		if (digOn && !harness(player) && now - job.lastTorch >= TORCH_EVERY) {
 			job.lastTorch = now;
 			setTorch(player, level);
 		}
@@ -594,7 +625,7 @@ public final class RigOctoWork {
 	/** The shape Arm Build is set to, or 0 (both sides). */
 	public static int shape(Player player) {
 		Integer shape = player.getAttached(SHAPE);
-		return shape == null || !RigOcto.out(player) ? 0 : shape;
+		return shape == null || !active(player) ? 0 : shape;
 	}
 
 	/** A shape's Rig menu entry: picks it, or, picked again, puts Arm Build away. */
@@ -609,7 +640,7 @@ public final class RigOctoWork {
 		player.sendOverlayMessage((off ? Component.translatable("message.jaymospowers.rig_octo.build_off")
 			: Component.translatable("message.jaymospowers.rig_octo.build_on", Component.translatable("rig.jaymospowers.octo_shape." + shape)))
 			.withStyle(ChatFormatting.AQUA));
-		if (!off && firstBlock(hold(Rig.core(player))) < 0) {
+		if (!off && firstBlock(hold(rig(player))) < 0) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.rig_octo.no_blocks").withStyle(ChatFormatting.GRAY));
 		}
 	}
@@ -619,7 +650,7 @@ public final class RigOctoWork {
 		if (!RigOctoShapes.is(shape) || shape(player) != shape) {
 			return;
 		}
-		if (firstBlock(hold(Rig.core(player))) < 0) {
+		if (firstBlock(hold(rig(player))) < 0) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.rig_octo.no_blocks").withStyle(ChatFormatting.GRAY));
 			return;
 		}
@@ -853,6 +884,10 @@ public final class RigOctoWork {
 	static void burnFuel(ServerPlayer player) {
 		ItemStack core = Rig.core(player);
 		if (!RigOcto.is(core)) {
+			// a steam harness's firebox makes steam instead
+			if (harness(player)) {
+				SteamHarness.burn(player);
+			}
 			return;
 		}
 		NonNullList<ItemStack> items = hold(core);
@@ -877,7 +912,7 @@ public final class RigOctoWork {
 		}
 	}
 
-	/** Every second while an Octo Core is worn, whether or not the arms work: its furnace. */
+	/** Every second while an Octo Core (or a steam harness) is worn, whether or not the arms work: its furnace. */
 	static void tickWorn(ServerPlayer player) {
 		if (!working(player) && !(player.containerMenu instanceof RigOctoHoldMenu) && player.level().getGameTime() % BURN_EVERY == 0) {
 			burnFuel(player);

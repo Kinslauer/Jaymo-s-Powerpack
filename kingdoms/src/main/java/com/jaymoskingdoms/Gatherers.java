@@ -594,7 +594,8 @@ public final class Gatherers {
 			}
 		}
 		if (job.actAt == 0) {
-			job.actAt = now + (ore ? ORE_TICKS : STONE_TICKS);
+			// (a steam town's harnessed miner digs faster: SteamHarnesses)
+			job.actAt = now + SteamHarnesses.pace(folk.mob(), ore ? ORE_TICKS : STONE_TICKS);
 			folk.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 			return;
 		}

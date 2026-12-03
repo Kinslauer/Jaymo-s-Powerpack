@@ -14,6 +14,7 @@ import com.jaymospowers.rig.RigOcto;
 import com.jaymospowers.rig.RigOctoTank;
 import com.jaymospowers.rig.RigOctoPlate;
 import com.jaymospowers.rig.RigOctoWield;
+import com.jaymospowers.rig.SteamHarness;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import java.util.HashMap;
@@ -182,6 +183,8 @@ public final class RigOctoClient {
 	 * aren't worn.
 	 */
 	static final RenderStateDataKey<float[]> ARMS = RenderStateDataKey.create(() -> "jaymospowers:rig_octo");
+	/** On the render state: a steam work harness's arms ({@link SteamHarnessLayer}), as {@link #ARMS}; null when none is worn. */
+	static final RenderStateDataKey<float[]> HARNESS = RenderStateDataKey.create(() -> "jaymospowers:steam_harness");
 	/** On the render state: what the arms hold from the hold's weapon slot, and in which claw; null when nothing. */
 	static final RenderStateDataKey<Held> HELD = RenderStateDataKey.create(() -> "jaymospowers:rig_octo_held");
 
@@ -206,8 +209,15 @@ public final class RigOctoClient {
 	private static boolean tanked;
 	/** Whether the pose being worked out is over a chestplate ({@link #OVER_ARMOUR}): set by {@link #pose} for its own run. */
 	private static boolean over;
-	/** The extra values after the arms' in the pose: on the reactor, the lights' brightness, the tank, over a chestplate. */
-	private static final int EXTRA_REACTOR = 0, EXTRA_LIGHT = 1, EXTRA_TANK = 2, EXTRA_OVER = 3, EXTRAS = 4;
+	/** Whether the pose being worked out is a steam work harness's (two brass arms round its boiler): set by {@link #pose} for its own run. */
+	private static boolean steam;
+	/**
+	 * The extra values after the arms' in the pose: on the reactor, the lights' brightness, the tank (a harness's boiler),
+	 * over a chestplate, a steam harness's.
+	 */
+	private static final int EXTRA_REACTOR = 0, EXTRA_LIGHT = 1, EXTRA_TANK = 2, EXTRA_OVER = 3, EXTRA_STEAM = 4, EXTRAS = 5;
+	/** A steam work harness's brass, its paint over the arms' sheet. */
+	static final int HARNESS_BRASS = 0xC0904A;
 	/** The arm's lengths (pixels): the shoulder strut (to the elbow, at rest), the forearm (to the claw), the claw to its prongs' tips. */
 	private static final float UPPER = 10.0F, FORE = 9.0F, CLAW_TIP = 4.2F;
 	/** How much each strut grows (pixels) for every unit of reach past 1: the rods sliding out. */
@@ -771,9 +781,94 @@ public final class RigOctoClient {
 
 	/** (From {@link RigSuit#extract}) what the arms are doing on {@code player} this frame. */
 	static void extract(Player player, AvatarRenderState state, float partialTicks) {
-		float[] arms = pose(player, partialTicks);
+		// (a steam harness's arms are SteamHarnessLayer's)
+		float[] arms = RigOcto.wears(player) ? pose(player, partialTicks) : null;
 		state.setData(ARMS, arms);
 		state.setData(HELD, arms == null ? null : held(player));
+	}
+
+	/**
+	 * (From the living renderers' state, SteamHarnessLayer) a steam work harness's arms on {@code entity}: a player's as they
+	 * work (and not when an Octo Core is worn, whose arms are drawn instead), anyone else's at rest, striking at the job
+	 * with each swing of the hand.
+	 */
+	static void extractHarness(LivingEntity entity, net.minecraft.client.renderer.entity.state.LivingEntityRenderState state, float partialTicks) {
+		float[] arms = null;
+		if (entity instanceof Player player) {
+			arms = SteamHarness.in(player) ? pose(player, partialTicks) : null;
+		} else if (SteamHarness.wears(entity)) {
+			arms = poseWorker(entity, partialTicks);
+		} else {
+			WORKERS.remove(entity);
+		}
+		state.setData(HARNESS, arms);
+	}
+
+	/** (From SteamHarnessLayer) a steam harness's arms, drawn on the body bone of any humanoid. */
+	static void submitHarness(PoseStack poseStack, SubmitNodeCollector collector, int light, net.minecraft.client.renderer.entity.state.LivingEntityRenderState state,
+		net.minecraft.client.model.HumanoidModel<?> parent) {
+		float[] p = state.getData(HARNESS);
+		if (p == null) {
+			return;
+		}
+		poseStack.pushPose();
+		parent.body.translateAndRotate(poseStack);
+		draw(poseStack, collector, light, p, HARNESS_BRASS, -1, null);
+		poseStack.popPose();
+	}
+
+	/** A worker's harness pose, eased on from the last (kept as long as the worker is). */
+	private static final Map<LivingEntity, float[]> WORKERS = new java.util.WeakHashMap<>();
+	/** A worker's claws strike this far out along the look (pixels), from the eyes this high over the neck (pixels). */
+	static final float WORKER_STRIKE = 22.0F, WORKER_EYES = -4.0F;
+
+	/**
+	 * A steam-town worker's harness (Jaymo's Kingdoms puts it on them): the arms arched over the shoulders at rest, and with
+	 * each swing of the worker's hand both claws strike out along the look at what they're working, a pick blow or a block
+	 * set, the two a beat apart.
+	 */
+	private static float[] poseWorker(LivingEntity entity, float partial) {
+		float now = entity.level().getGameTime() + partial;
+		float[] want = new float[ARM_COUNT * VALUES];
+		float[] fold = new float[ARM_COUNT * VALUES];
+		front = false;
+		steam = true;
+		tanked = true;
+		over = !entity.getItemBySlot(EquipmentSlot.CHEST).isEmpty();
+		try {
+			rest(want, now + entity.getId() * 7.0F);
+			folded(fold);
+			System.arraycopy(fold, SteamHarness.ARMS * VALUES, want, SteamHarness.ARMS * VALUES, (ARM_COUNT - SteamHarness.ARMS) * VALUES);
+			float swing = entity.getSwingAnimation(partial);
+			if (swing > 0.0F) {
+				float pitch = entity.getViewXRot(partial) * Mth.DEG_TO_RAD;
+				Vec3 eyes = v(0.0, WORKER_EYES, 0.0);
+				Vec3 look = new Vec3(0.0, Math.sin(pitch), -Math.cos(pitch));
+				for (int i = 0; i < SteamHarness.ARMS; i++) {
+					float k = Mth.clamp(swing * 1.4F - i * 0.3F, 0.0F, 1.0F);
+					Vec3 point = eyes.add(look.scale(WORKER_STRIKE * (0.6F + 0.4F * bump(k)))).add(side(i) * 3.0, 0.0, 0.0);
+					at(want, i, tip(want, i).lerp(point, bump(k)), 0.6F - 0.5F * bump(k));
+				}
+			}
+			float[] pose = WORKERS.get(entity);
+			if (pose == null || pose.length != want.length) {
+				pose = want.clone();
+				WORKERS.put(entity, pose);
+			} else {
+				for (int i = 0; i < pose.length; i++) {
+					pose[i] += (i % VALUES < 3 ? turn(pose[i], want[i]) : want[i] - pose[i]) * EASE_PLACED;
+				}
+			}
+			float[] out = java.util.Arrays.copyOf(pose, pose.length + EXTRAS);
+			out[pose.length + EXTRA_TANK] = 1.0F;
+			out[pose.length + EXTRA_OVER] = over ? 1.0F : 0.0F;
+			out[pose.length + EXTRA_STEAM] = 1.0F;
+			return out;
+		} finally {
+			steam = false;
+			tanked = false;
+			over = false;
+		}
 	}
 
 	/** The hold's weapon or shield, in the claw that carries it, while the arms are out (null otherwise). */
@@ -794,7 +889,7 @@ public final class RigOctoClient {
 	/** The arms' pose on {@code player} this frame, eased on from the last; null when they aren't worn. */
 	private static float @Nullable [] pose(Player player, float partialTicks) {
 		UUID id = player.getUUID();
-		if (!RigOcto.wears(player)) {
+		if (!RigOcto.wears(player) && !SteamHarness.in(player)) {
 			POSE.remove(id);
 			UNFOLD.remove(id);
 			ANCHORS.remove(id);
@@ -804,27 +899,31 @@ public final class RigOctoClient {
 		boolean reactor = onReactor(player);
 		Boolean wasReactor = FRONT.put(id, reactor);
 		front = reactor;
-		tanked = RigOctoTank.fitted(player);
-		over = overArmour(player);
+		// a steam harness: its two arms round the boiler on its spine, out over a chestplate
+		steam = !RigOcto.wears(player);
+		tanked = steam || RigOctoTank.fitted(player);
+		over = steam ? !player.getItemBySlot(EquipmentSlot.CHEST).isEmpty() && !HiddenArmor.hidden(player, EquipmentSlot.CHEST) : overArmour(player);
 		try {
 			float[] pose = pose(player, partialTicks, id, wasReactor != null && wasReactor != reactor);
 			// after the arms: which mount they're drawn from, how bright their lights are, and whether the tank's there
 			float[] out = java.util.Arrays.copyOf(pose, pose.length + EXTRAS);
 			out[pose.length + EXTRA_REACTOR] = reactor ? 1.0F : 0.0F;
-			out[pose.length + EXTRA_LIGHT] = lightLevel(player, player.level().getGameTime() + partialTicks);
+			out[pose.length + EXTRA_LIGHT] = steam ? 0.0F : lightLevel(player, player.level().getGameTime() + partialTicks);
 			out[pose.length + EXTRA_TANK] = tanked ? 1.0F : 0.0F;
 			out[pose.length + EXTRA_OVER] = over ? 1.0F : 0.0F;
+			out[pose.length + EXTRA_STEAM] = steam ? 1.0F : 0.0F;
 			return out;
 		} finally {
 			front = false;
 			tanked = false;
 			over = false;
+			steam = false;
 		}
 	}
 
 	private static float[] pose(Player player, float partialTicks, UUID id, boolean moved) {
 		float now = player.level().getGameTime() + partialTicks;
-		boolean out = RigOcto.out(player);
+		boolean out = steam ? SteamHarness.working(player) : RigOcto.out(player);
 		float unfold = UNFOLD.getOrDefault(id, 0.0F);
 		unfold += ((out ? 1.0F : 0.0F) - unfold) * UNFOLD_EASE;
 		UNFOLD.put(id, unfold);
@@ -843,8 +942,8 @@ public final class RigOctoClient {
 		if (front) {
 			faceFront(fold);
 		}
-		// short of the top grade, the middle pair stays folded away
-		int arms = RigOcto.arms(player);
+		// short of the top grade, the middle pair stays folded away (a steam harness has the upper pair alone)
+		int arms = steam ? SteamHarness.ARMS : RigOcto.arms(player);
 		System.arraycopy(fold, arms * VALUES, want, arms * VALUES, (ARM_COUNT - arms) * VALUES);
 		for (int i = 0; i < want.length; i++) {
 			// the three turns of the socket go the short way round
@@ -873,8 +972,12 @@ public final class RigOctoClient {
 
 	/** How far up the arms and the reactor run (0..1): full down to {@link #DIM_BELOW} of their power, then falling to none. */
 	static float powerLevel(Player player) {
-		if (!RigOcto.wears(player) || player.isCreative()) {
+		if (player.isCreative()) {
 			return 1.0F;
+		}
+		if (!RigOcto.wears(player)) {
+			// a steam harness slows as its steam runs low
+			return SteamHarness.in(player) ? Mth.clamp(SteamHarness.steamShare(player) / DIM_BELOW, 0.0F, 1.0F) : 1.0F;
 		}
 		return Mth.clamp(powerShare(player) / DIM_BELOW, 0.0F, 1.0F);
 	}
@@ -958,6 +1061,11 @@ public final class RigOctoClient {
 		float bright = p.length > extras + EXTRA_LIGHT ? p[extras + EXTRA_LIGHT] : 1.0F;
 		boolean slung = !reactor && p.length > extras + EXTRA_TANK && p[extras + EXTRA_TANK] > 0.5F;
 		boolean armour = !reactor && p.length > extras + EXTRA_OVER && p[extras + EXTRA_OVER] > 0.5F;
+		boolean harness = p.length > extras + EXTRA_STEAM && p[extras + EXTRA_STEAM] > 0.5F;
+		if (harness) {
+			// boiler brass, and no lights
+			paint = HARNESS_BRASS;
+		}
 		float[][] mounts = reactor ? MOUNT_FRONT : MOUNT;
 		// the tank rides on the spine (not with the suit hidden: the arms are on the reactor then)
 		tank.visible = slung;
@@ -996,8 +1104,10 @@ public final class RigOctoClient {
 		collector.submitModelPart(root, poseStack, RenderTypes.entityCutout(paint < 0 ? TEXTURE : PAINT), light, OverlayTexture.NO_OVERLAY, null,
 			RigSuit.tint(paint));
 		// the lights, dimmed with the power left (B3)
-		collector.submitModelPart(root, poseStack, RenderTypes.eyes(lights < 0 ? GLOW : LIGHTS), light, OverlayTexture.NO_OVERLAY, null,
-			RigSuit.lit(lights < 0 ? 0xFFFFFFFF : RigSuit.tint(lights), RigSuit.grey(bright)));
+		if (!harness) {
+			collector.submitModelPart(root, poseStack, RenderTypes.eyes(lights < 0 ? GLOW : LIGHTS), light, OverlayTexture.NO_OVERLAY, null,
+				RigSuit.lit(lights < 0 ? 0xFFFFFFFF : RigSuit.tint(lights), RigSuit.grey(bright)));
+		}
 		if (held != null && ARM[held.arm()].visible) {
 			// the weapon or shield, gripped in its claw's prongs and pointing on down the arm
 			int i = held.arm();
