@@ -76,6 +76,16 @@ public final class VillagerHeritage {
 	static final int W_RUBBERFOLK = 20, W_DIVINE = 4;
 	/** (0.7.490) The beastfolk: fairly rare, leaning to the savannas, taigas and jungles; the Hollow are earned, only ever inherited. */
 	static final int W_BEASTFOLK = 18;
+	/**
+	 * (Andy, 2026-12-03, "mostly at home") the share of those born in a land who are of its own heritages
+	 * ({@link HomeLands}); the rest are travellers' children, of some other blood, who stand out ({@link OutOfPlace}).
+	 */
+	static final float HOME_SHARE = 0.9F;
+	/**
+	 * A Dawnborn's weight among the savanna's own folk (Andy: "80/20 split desert and savanna"): about a quarter of them,
+	 * so that, with deserts and savannas about as wide, one Dawnborn in five is born in the savanna.
+	 */
+	static final int W_DAWNBORN_SAVANNA = 26;
 	/** (0.7.106) The heights (the peaks, where the storms break): HeritageVariants' HIGH land. */
 	static final int HIGH_Y = 110;
 	/** (0.7.91) The share of folk born plain Heartlanders or Earthlings; the rest are of the rarer bloods. */
@@ -117,8 +127,8 @@ public final class VillagerHeritage {
 	/** (0.7.509) Dawnborn have two more: they praise the sun. */
 	static final int DAWNBORN_LINES = 5;
 
-	/** The villagers in the world with a heritage (their gifts are kept up). */
-	private static final Set<LivingEntity> LOADED = Collections.newSetFromMap(new IdentityHashMap<>());
+	/** The villagers in the world with a heritage (their gifts are kept up; and, out of their land, remarked on: {@link OutOfPlace}). */
+	static final Set<LivingEntity> LOADED = Collections.newSetFromMap(new IdentityHashMap<>());
 
 	private VillagerHeritage() {
 	}
@@ -193,19 +203,93 @@ public final class VillagerHeritage {
 				return haven;
 			}
 		}
+		// (Andy, 2026-12-03, "mostly at home") most are born to the land's own heritages; the rest are travellers' children
+		java.util.Set<HomeLands.Land> lands = HomeLands.landsAt(level, pos);
+		Heritage.Kind[] kinds = Heritage.Kind.values();
+		float[] own = new float[kinds.length];
+		float ownTotal = 0.0F;
+		for (int i = 0; i < kinds.length; i++) {
+			own[i] = ownWeight(kinds[i], lands);
+			ownTotal += own[i];
+		}
+		if (random.nextFloat() < HOME_SHARE) {
+			Heritage.Kind kind = pick(kinds, own, ownTotal, random);
+			if (kind != null) {
+				return kind;
+			}
+		}
+		return traveller(level, pos, random, kinds, own);
+	}
+
+	/**
+	 * How likely {@code kind} is among the folk of {@code lands} (0: not one of theirs). The harsher lands' own heritages by
+	 * their weights; the mild lands' (no harsher land, or only the heights, where the Divine-born are few) the plain folk;
+	 * the Verdant among the jungle's, as before.
+	 */
+	private static float ownWeight(Heritage.Kind kind, java.util.Set<HomeLands.Land> lands) {
+		boolean harsh = lands.stream().anyMatch(l -> l != HomeLands.Land.HIGH);
+		if (!harsh && common(kind)) {
+			return kind == Heritage.Kind.HEARTLANDER ? W_HEARTLANDER : W_EARTHLING;
+		}
+		if (kind == Heritage.Kind.VERDANT) {
+			return lands.contains(HomeLands.Land.WET) ? W_VERDANT : 0.0F;
+		}
+		if (kind == Heritage.Kind.DAWNBORN) {
+			return lands.contains(HomeLands.Land.DESERT) ? W_DAWNBORN : lands.contains(HomeLands.Land.SAVANNA) ? W_DAWNBORN_SAVANNA : 0.0F;
+		}
+		HomeLands.Land home = HomeLands.home(kind);
+		if (home == null || !lands.contains(home)) {
+			return 0.0F;
+		}
+		return switch (kind) {
+			case FROSTBORN -> W_FROSTBORN;
+			case BEASTFOLK -> W_BEASTFOLK;
+			case EMBERBORN -> W_EMBERBORN;
+			case WARRIORBORN -> W_WARRIORBORN;
+			case STONEBORN -> W_STONEBORN;
+			case SYLVAN -> W_SYLVAN;
+			case NIGHTBORN -> W_NIGHTBORN;
+			case TIDEBORN -> W_TIDEBORN;
+			case RUBBERFOLK -> W_RUBBERFOLK;
+			case DIVINE -> W_DIVINE;
+			// (the Hollow are earned: only ever inherited)
+			default -> 0.0F;
+		};
+	}
+
+	/** One of {@code kinds} by {@code weights} (summing to {@code total}); null if none has any. */
+	private static Heritage.@Nullable Kind pick(Heritage.Kind[] kinds, float[] weights, float total, RandomSource random) {
+		if (total <= 0.0F) {
+			return null;
+		}
+		float pick = random.nextFloat() * total;
+		for (int i = 0; i < kinds.length; i++) {
+			pick -= weights[i];
+			if (pick < 0.0F && weights[i] > 0.0F) {
+				return kinds[i];
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * A traveller's child: of a blood not the land's own ({@code own} 0), by the weights as the land leans them, most of them
+	 * plain folk ({@link #COMMON_SHARE}) unless the plain folk are the land's own, then of the rarer bloods only.
+	 */
+	private static Heritage.Kind traveller(Level level, BlockPos pos, RandomSource random, Heritage.Kind[] kinds, float[] own) {
 		Holder<Biome> biome = level.getBiome(pos);
 		float heat = biome.value().getBaseTemperature();
 		boolean hot = heat >= Heritage.HOT, cold = heat <= Heritage.COLD;
 		boolean water = biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_RIVER) || biome.is(BiomeTags.IS_BEACH);
 		boolean forest = biome.is(BiomeTags.IS_FOREST) || biome.is(BiomeTags.IS_TAIGA) || biome.is(BiomeTags.IS_JUNGLE);
 		boolean stone = biome.is(BiomeTags.IS_MOUNTAIN) || biome.is(BiomeTags.IS_HILL) || biome.is(BiomeTags.IS_BADLANDS) || pos.getY() < DEEP_Y;
-		Heritage.Kind[] kinds = Heritage.Kind.values();
 		float[] weights = new float[kinds.length];
 		float total = 0.0F;
 		// (0.7.91) most are plain folk; the rest roll among the rarer bloods only
-		boolean common = random.nextFloat() < COMMON_SHARE;
+		boolean plainOwn = own[Heritage.Kind.HEARTLANDER.ordinal()] > 0.0F;
+		boolean common = !plainOwn && random.nextFloat() < COMMON_SHARE;
 		for (int i = 0; i < kinds.length; i++) {
-			if (common(kinds[i]) != common) {
+			if (common(kinds[i]) != common || own[i] > 0.0F) {
 				continue;
 			}
 			float w = switch (kinds[i]) {
@@ -238,14 +322,8 @@ public final class VillagerHeritage {
 			weights[i] = w;
 			total += w;
 		}
-		float pick = random.nextFloat() * total;
-		for (int i = 0; i < kinds.length; i++) {
-			pick -= weights[i];
-			if (pick < 0.0F) {
-				return kinds[i];
-			}
-		}
-		return Heritage.Kind.HEARTLANDER;
+		Heritage.Kind kind = pick(kinds, weights, total, random);
+		return kind != null ? kind : Heritage.Kind.HEARTLANDER;
 	}
 
 	/** (0.7.91) Plain folk: a Heartlander or an Earthling (not one of the rarer bloods). */
