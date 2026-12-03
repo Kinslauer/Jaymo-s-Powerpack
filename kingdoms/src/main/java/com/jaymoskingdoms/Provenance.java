@@ -152,9 +152,10 @@ public final class Provenance {
 	public static Origin at(ServerLevel level, @Nullable BlockPos pos, String source, String detail, @Nullable Player finder) {
 		String biome = "", structure = "";
 		boolean oldCity = false, wreck = false;
-		if (pos != null && level.isLoaded(pos)) {
+		// only what's already loaded: this runs for every loot roll, some far from players (a mod sampling a mob's loot)
+		if (pos != null && Loaded.made(level, pos)) {
 			biome = level.getBiome(pos).unwrapKey().map(k -> k.identifier().toString()).orElse("");
-			StructureStart start = level.structureManager().getStructureWithPieceAt(pos, h -> true);
+			StructureStart start = Loaded.structureWithPieceAt(level, pos, h -> true);
 			if (start.isValid()) {
 				Registry<Structure> structures = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
 				Identifier key = structures.getKey(start.getStructure());
