@@ -20923,3 +20923,12 @@ Andy's Disasterpiece picks, patch 5 of docs/Disasterpiece-Plan.md (ideas only; o
 
 - Rustling Leaves is out of the pack (for lag), so the wind and season hooks for it are gone (`client/compat/RustlingLeaves`, `RustlingLeavesMixin`, `jaymoskingdoms.rustling.client.mixins.json`). Our wind, smoke drift and Kitchen's seasons are unchanged.
 - Built; not played.
+
+## 0.16.19 (2026-12-03): Place intros hold you still for their first second (#2670)
+
+- **Place intros and tale arrival films** (the bars-and-name establishing shot when you first walk into a kind of place,
+  or reach a tale's key place) now hold you still for their first second. Before, a movement key already held as the
+  film began (walking into the village) ended it at once, so the shot barely showed. After that second you can walk
+  again, which glides the camera back as before, and the skip buttons (a click, or holding sneak) work from the start.
+- `PlaceIntroClient` (`HOLD_TICKS`, `holding()`), `ClashInputMixin`.
+- Built; not played.

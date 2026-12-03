@@ -11652,3 +11652,9 @@ and the endings, and Powers plays the beats (`ZFighterTales`). Without Kingdoms 
   starts the punch clip with no fade in from the last pose (`CombatAnimMixin`, `EvadePose.cutIn`), and its own air dash
   drops in one frame too (the 3-tick ease out is gone). Z Fighter blows thrown out of a dash come in at full.
 - Built; not played.
+
+## 0.30.61 (2026-12-03): Hails lock lets go 1.5 s after looking away (#2674)
+
+- **Hails lock (the dot)**: turn the camera yourself more than about 20° off the one you've hailed and the view stays yours instead of being eased back after half a second; still looking away 1.5 s later, the lock lets go (dot and hails wheel with it). Look back at them before then and the lock stays. `LockOnClient` (`AWAY_DEGREES`, `AWAY_TICKS`).
+- The combat-mode lock, cutscene and talk-scene cameras are unchanged.
+- Built; not played.
