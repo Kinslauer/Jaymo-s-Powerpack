@@ -51,6 +51,11 @@ import org.jspecify.annotations.Nullable;
  * Fire does it too (Andy, 2026-11-26, a clip of a burning house "literally crumbling"): each built block a fire burns
  * away ({@link #burnt}, from {@code FireBlockBurnMixin}) is looked round the same way, and what it held up comes down
  * still alight. Natural wood is left to {@link LooseWood}.
+ * <p>
+ * Quakes do it too ({@link #shaken}, from {@code Earthquakes}): while the ground shakes, every span holds a block or two
+ * less than it does at rest, so long floors and overhangs that only just held come down, and a lone column more than
+ * {@link #LONE_MOST} blocks tall (a chimney, a post) topples. Support beams keep their full span: a braced build stands.
+ * Storm-proof blocks ({@code jaymoskingdoms:storm_proof}) hold like the land in a quake.
  */
 public final class Collapse {
 	/** How far round a blast (blocks, by its radius, plus this, at most this) and above and below it is looked at. */
@@ -75,6 +80,8 @@ public final class Collapse {
 	static final double FIRE_RADIUS = 1.0;
 	static final float FALLING_BURNS = 6.0F;
 	static final Identifier SUPPORT_BEAM = Identifier.fromNamespaceAndPath("jaymospowers", "support_beam");
+	/** In a quake: a lone column (nothing built beside it) holds this many blocks tall; above that it topples. */
+	static final int LONE_MOST = 2;
 
 	private static final int AIR = 0, LAND = 1, BUILT = 2, BEAM = 3;
 	/** Land holds without end. */
@@ -89,6 +96,10 @@ public final class Collapse {
 		@Nullable BitSet before;
 		/** A fire's, not a blast's: what falls comes down burning. */
 		boolean fire;
+		/** A quake's: spans hold {@link #cut} less (beams excepted), lone columns topple, and what falls is thrown this way. */
+		boolean quake;
+		int cut;
+		double shoveX, shoveZ;
 
 		Look(ServerLevel level, BlockPos min, int sx, int sy, int sz) {
 			this.level = level;
@@ -128,6 +139,33 @@ public final class Collapse {
 	 * {@link #after}. Null if there's nothing to look at (the land isn't loaded).
 	 */
 	public static @Nullable Look before(ServerLevel level, Vec3 center, double radius) {
+		Look look = box(level, center, radius);
+		if (look != null) {
+			look.before = held(look, 0);
+		}
+		return look;
+	}
+
+	/**
+	 * A quake shakes the buildings round {@code center} ({@code radius} as a blast's): what holds at rest now, for
+	 * {@link #after}, which brings down what doesn't hold while it shakes (every span {@code cut} blocks shorter, beams
+	 * excepted, lone columns toppling), thrown a little along (shoveX, shoveZ). Call {@link #after} straight away, or once
+	 * the ground has been changed under it. Null if there's nothing to look at.
+	 */
+	public static @Nullable Look shaken(ServerLevel level, Vec3 center, double radius, int cut, double shoveX, double shoveZ) {
+		Look look = box(level, center, radius);
+		if (look != null) {
+			look.quake = true;
+			look.cut = cut;
+			look.shoveX = shoveX;
+			look.shoveZ = shoveZ;
+			look.before = held(look, 0);
+		}
+		return look;
+	}
+
+	/** The box looked at round {@code center}, nothing yet worked out in it; null if its land isn't loaded or too many wait. */
+	private static @Nullable Look box(ServerLevel level, Vec3 center, double radius) {
 		if (AFTER.size() >= WAITING_MOST) {
 			return null;
 		}
@@ -139,9 +177,7 @@ public final class Collapse {
 			|| !Loaded.made(level, min.offset(2 * reach, 0, 0)) || !Loaded.made(level, min.offset(0, 0, 2 * reach))) {
 			return null;
 		}
-		Look look = new Look(level, min, 2 * reach + 1, top - min.getY() + 1, 2 * reach + 1);
-		look.before = held(look);
-		return look;
+		return new Look(level, min, 2 * reach + 1, top - min.getY() + 1, 2 * reach + 1);
 	}
 
 	/**
@@ -149,7 +185,7 @@ public final class Collapse {
 	 * anything that isn't part of a building (the land, a living tree), or while many burnt blocks already wait.
 	 */
 	public static @Nullable Look burnt(ServerLevel level, BlockPos pos, BlockState state) {
-		if (fireWaiting() >= FIRE_WAITING_MOST || kind(level, pos, state) != BUILT) {
+		if (fireWaiting() >= FIRE_WAITING_MOST || kind(level, pos, state, false) != BUILT) {
 			return null;
 		}
 		Look look = before(level, Vec3.atCenterOf(pos), FIRE_RADIUS);
@@ -208,7 +244,7 @@ public final class Collapse {
 		if (!Loaded.made(level, look.min) || !Loaded.made(level, look.min.offset(look.sx - 1, 0, look.sz - 1))) {
 			return;
 		}
-		BitSet now = held(look);
+		BitSet now = held(look, look.quake ? look.cut : 0);
 		BitSet before = look.before;
 		int fell = 0;
 		// (what most of it is made of, for the sound of it giving way)
@@ -224,7 +260,7 @@ public final class Collapse {
 					}
 					p.set(look.min.getX() + x, look.min.getY() + y, look.min.getZ() + z);
 					BlockState state = level.getBlockState(p);
-					int kind = kind(level, p, state);
+					int kind = kind(level, p, state, look.quake);
 					if (kind != BUILT && kind != BEAM) {
 						continue;
 					}
@@ -233,7 +269,7 @@ public final class Collapse {
 						made.merge(made1, 1, Integer::sum);
 						sample.putIfAbsent(made1, state);
 					}
-					drop(level, p.immutable(), state, look.fire);
+					drop(level, p.immutable(), state, look);
 					fell++;
 				}
 			}
@@ -247,7 +283,8 @@ public final class Collapse {
 	}
 
 	/** The block at {@code pos} comes down: as a falling block, a chest with what's in it; a door or bed just breaks. */
-	private static void drop(ServerLevel level, BlockPos pos, BlockState state, boolean burning) {
+	private static void drop(ServerLevel level, BlockPos pos, BlockState state, Look look) {
+		boolean burning = look.fire;
 		Sieges.broken(level, pos, state);
 		if (state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF) || state.hasProperty(BlockStateProperties.BED_PART)) {
 			level.destroyBlock(pos, true);
@@ -280,6 +317,10 @@ public final class Collapse {
 		if (burning) {
 			falling.igniteForSeconds(FALLING_BURNS);
 		}
+		if (look.quake) {
+			// shaken off, not dropped straight: thrown a little the way the ground last lurched
+			falling.setDeltaMovement(look.shoveX, 0.0, look.shoveZ);
+		}
 		if (!things.isEmpty()) {
 			CARRIED.add(new Carried(falling, level, things));
 		}
@@ -288,12 +329,14 @@ public final class Collapse {
 	/**
 	 * What holds in {@code look}, from the bottom up: a block on a held one is held as far as its span reaches, and
 	 * passes its hold on sideways one block less each block out; land always holds; the box's sides and floor are taken
-	 * as held (what's past them isn't looked at).
+	 * as held (what's past them isn't looked at). In a quake's look, every span but a beam's is {@code cut} shorter (one at
+	 * least), and a lone column (nothing beside it) holds only {@link #LONE_MOST} blocks tall.
 	 */
-	private static BitSet held(Look look) {
+	private static BitSet held(Look look, int cut) {
 		ServerLevel level = look.level;
 		int layer = look.sx * look.sz;
 		int[] kinds = new int[layer], below = new int[layer], here = new int[layer], spans = new int[layer];
+		int[] lone = new int[layer], loneBelow = new int[layer];
 		BitSet out = new BitSet(layer * look.sy);
 		BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
 		for (int y = 0; y < look.sy; y++) {
@@ -302,7 +345,7 @@ public final class Collapse {
 					int j = x + look.sx * z;
 					p.set(look.min.getX() + x, look.min.getY() + y, look.min.getZ() + z);
 					BlockState state = level.getBlockState(p);
-					int kind = kind(level, p, state);
+					int kind = kind(level, p, state, look.quake);
 					kinds[j] = kind;
 					if (kind == AIR) {
 						here[j] = 0;
@@ -312,11 +355,28 @@ public final class Collapse {
 						here[j] = HELD_FOREVER;
 						continue;
 					}
-					int span = kind == BEAM ? SPAN_BEAM : state.getBlock().getExplosionResistance() >= STONE_RESISTANCE ? SPAN_STONE : SPAN_OTHER;
+					int span = kind == BEAM ? SPAN_BEAM
+						: Math.max(1, (state.getBlock().getExplosionResistance() >= STONE_RESISTANCE ? SPAN_STONE : SPAN_OTHER) - cut);
 					spans[j] = span;
 					boolean edge = y == 0 || x == 0 || z == 0 || x == look.sx - 1 || z == look.sz - 1;
 					here[j] = edge || below[j] > 0 ? span : 0;
 				}
+			}
+			if (look.quake && cut > 0) {
+				// a lone column: built, with nothing (built or land) beside it; past its height it topples in a quake
+				for (int z = 0; z < look.sz; z++) {
+					for (int x = 0; x < look.sx; x++) {
+						int j = x + look.sx * z;
+						boolean alone = kinds[j] == BUILT && x > 0 && z > 0 && x < look.sx - 1 && z < look.sz - 1
+							&& kinds[j - 1] == AIR && kinds[j + 1] == AIR && kinds[j - look.sx] == AIR && kinds[j + look.sx] == AIR;
+						lone[j] = alone ? loneBelow[j] + 1 : 0;
+						if (lone[j] > LONE_MOST) {
+							here[j] = 0;
+							spans[j] = 0;
+						}
+					}
+				}
+				System.arraycopy(lone, 0, loneBelow, 0, layer);
 			}
 			// sideways: each pass carries a hold one block further out
 			for (int pass = 0; pass < SPAN_BEAM; pass++) {
@@ -361,8 +421,11 @@ public final class Collapse {
 		return out;
 	}
 
-	/** What the block at {@code pos} is to a building: nothing, the land, part of the building, or a support beam. */
-	private static int kind(ServerLevel level, BlockPos pos, BlockState state) {
+	/**
+	 * What the block at {@code pos} is to a building: nothing, the land, part of the building, or a support beam. In a
+	 * {@code quake}, storm-proof blocks hold like the land.
+	 */
+	private static int kind(ServerLevel level, BlockPos pos, BlockState state, boolean quake) {
 		if (state.isAir() || state.getCollisionShape(level, pos).isEmpty()) {
 			return AIR;
 		}
@@ -375,10 +438,17 @@ public final class Collapse {
 			|| state.is(BlockTags.SAND) || state.is(BlockTags.MINEABLE_WITH_SHOVEL) || state.is(BlockTags.TERRACOTTA)
 			|| state.is(BlockTags.ICE) || state.is(ConventionalBlockTags.ORES) || state.is(Blocks.END_STONE)
 			|| block instanceof LeavesBlock && !state.getValue(LeavesBlock.PERSISTENT)
-			|| state.is(BlockTags.LOGS) && Trees.natural(level, pos)) {
+			|| state.is(BlockTags.LOGS) && Trees.natural(level, pos)
+			|| quake && state.is(com.jaymoskingdoms.disasters.Disasters.STORM_PROOF)) {
 			return LAND;
 		}
 		return BUILT;
+	}
+
+	/** Whether the block at {@code pos} is part of a building (or a support beam), not the land or the air. */
+	public static boolean built(ServerLevel level, BlockPos pos, BlockState state) {
+		int kind = kind(level, pos, state, false);
+		return kind == BUILT || kind == BEAM;
 	}
 
 	private static @Nullable Block beam() {
