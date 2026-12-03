@@ -3608,7 +3608,8 @@ public final class LifeStory {
 	 * Read once a setting out ({@link Wanted#place}). Null: a heritage of the mild lands, or none of its land that near.
 	 */
 	private static @Nullable BlockPos homeLand(ServerLevel level, Heritage.@Nullable Kind heritage, BlockPos from, @Nullable Wanted wanted) {
-		java.util.function.Predicate<Holder<net.minecraft.world.level.biome.Biome>> land = HomeLands.of(heritage);
+		// (a Dawnborn one in five from the savanna: HomeLands.startLand)
+		java.util.function.Predicate<Holder<net.minecraft.world.level.biome.Biome>> land = HomeLands.startLand(heritage, level.getRandom());
 		if (land == null) {
 			return null;
 		}
