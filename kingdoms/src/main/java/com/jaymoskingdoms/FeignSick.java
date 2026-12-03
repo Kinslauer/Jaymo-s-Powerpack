@@ -30,7 +30,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Andy (captive escapes, 2026-12-03): faking sick. Down on one knee ({@link KneelFirst}) with nothing in either hand, a
- * captive looks straight down at their own feet and holds use: they curl up, groan and cough. After {@link #CALL_AFTER}
+ * captive looks straight down at their own feet and holds use: they curl up on their side ({@link #CURLING}), groan and cough. After {@link #CALL_AFTER}
  * ticks of it a captor who can see them ({@link CaptiveConduct#watcher}) comes over to look. Getting up before he's there
  * calls it off.
  * <ul>
@@ -44,7 +44,7 @@ import org.jspecify.annotations.Nullable;
  * </ul>
  * Someone comes once a day at most ({@link #ONCE}).
  */
-final class FeignSick {
+public final class FeignSick {
 	/** How far down (degrees of pitch) the captive must look: straight at their own feet. */
 	static final float LOOK_DOWN = 70.0F;
 	/** Holding use repeats every 4 ticks: no repeat for this long and they've stopped. */
@@ -72,6 +72,16 @@ final class FeignSick {
 	/** On a captor: the knife on his belt was lifted by a captive. Saved. */
 	static final AttachmentType<Boolean> KNIFE_GONE = AttachmentRegistry.create(JaymosKingdoms.id("feign_knife_gone"),
 		builder -> builder.persistent(Codec.BOOL));
+
+	/**
+	 * On a captive curled up: the game time of their last cough, so everyone draws them lying curled on their side and the
+	 * shoulders jerk with each cough ({@code FeignPose}). Synced to everyone, not saved.
+	 */
+	public static final AttachmentType<Long> CURLING = AttachmentRegistry.create(JaymosKingdoms.id("feign_curling"),
+		builder -> builder.syncWith(net.minecraft.network.codec.ByteBufCodecs.VAR_LONG, net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate.all()));
+	/** On a captor leaning over one sick: the captive's entity id ({@code FeignPose} bends him over them). Synced to everyone, not saved. */
+	public static final AttachmentType<Integer> LEANING_OVER = AttachmentRegistry.create(JaymosKingdoms.id("feign_leaning_over"),
+		builder -> builder.syncWith(net.minecraft.network.codec.ByteBufCodecs.VAR_INT, net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate.all()));
 
 	private static final Identifier COUGH = JaymosKingdoms.id("blight.cough");
 
@@ -111,6 +121,9 @@ final class FeignSick {
 	static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(FeignSick::tick);
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+			for (Lean l : LEANING.values()) {
+				l.captor.removeAttached(LEANING_OVER);
+			}
 			CURLED.clear();
 			LEANING.clear();
 		});
@@ -130,6 +143,7 @@ final class FeignSick {
 		Curl c = CURLED.get(player.getUUID());
 		if (c == null) {
 			CURLED.put(player.getUUID(), new Curl(now));
+			player.setAttached(CURLING, now);
 		} else {
 			c.held = now;
 		}
@@ -227,6 +241,9 @@ final class FeignSick {
 			if (player == null || !player.isAlive() || !CaptiveConduct.behaving(player) || Downed.isDowned(player)) {
 				stop(c);
 				it.remove();
+				if (player != null) {
+					player.removeAttached(CURLING);
+				}
 				continue;
 			}
 			ServerLevel level = player.level();
@@ -235,10 +252,12 @@ final class FeignSick {
 				// (up again before anyone came: called off)
 				stop(c);
 				it.remove();
+				player.removeAttached(CURLING);
 				continue;
 			}
 			if (now >= c.nextGroan) {
 				groan(level, player);
+				player.setAttached(CURLING, now);
 				c.nextGroan = now + GROAN_EVERY + level.getRandom().nextInt(20);
 			}
 			if (c.checker == null) {
@@ -264,6 +283,7 @@ final class FeignSick {
 				continue;
 			}
 			it.remove();
+			player.removeAttached(CURLING);
 			check(level, player, m, now);
 		}
 		for (Iterator<Map.Entry<UUID, Lean>> it = LEANING.entrySet().iterator(); it.hasNext();) {
@@ -273,7 +293,7 @@ final class FeignSick {
 			Mob m = l.captor;
 			if (player == null || !StoryHard.shackled(player) || !m.isAlive() || m.isRemoved() || Downed.isDowned(m) || m.level() != player.level()
 				|| m.getTarget() != null) {
-				m.setShiftKeyDown(false);
+				m.removeAttached(LEANING_OVER);
 				it.remove();
 				continue;
 			}
@@ -283,14 +303,13 @@ final class FeignSick {
 				l.until = Math.max(l.until, now + 10L);
 			}
 			if (now >= l.until) {
-				m.setShiftKeyDown(false);
+				m.removeAttached(LEANING_OVER);
 				say(player.level(), m, "done", Speech.WHITE);
 				it.remove();
 				continue;
 			}
 			m.getNavigation().stop();
 			m.getLookControl().setLookAt(player);
-			m.setShiftKeyDown(true);
 		}
 	}
 
@@ -329,7 +348,8 @@ final class FeignSick {
 			return;
 		}
 		say(level, captor, "lean", Speech.WHITE);
-		captor.setShiftKeyDown(true);
+		// (bent at the waist over them, a hand on his knee: FeignPose)
+		captor.setAttached(LEANING_OVER, player.getId());
 		LEANING.put(player.getUUID(), new Lean(captor, now + LEAN_TICKS));
 	}
 
