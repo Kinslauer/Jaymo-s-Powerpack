@@ -1,11 +1,7 @@
 package com.jaymospowers.combat;
 
-import java.util.ArrayDeque;
-import java.util.Optional;
 import java.util.Set;
 import java.util.function.Supplier;
-
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.ParticleType;
@@ -21,37 +17,26 @@ import org.jspecify.annotations.Nullable;
  * show for everyone else, but they clutter the screen during a fight, and make it impossible to see the hit fx and read
  * your opponent's animations. It should be as clear as possible."
  * <p>
- * While a player's own blow is worked out on the server ({@link #as}), the sparks it throws go to everyone near but that
- * player ({@code OwnSparksLevelMixin}): our clash and metal sparks ({@link ClashFx#SPARKS}), the crit and enchanted-hit
- * stars and the sweep. A blow is the player's own when they are both its dealer and the thing that struck (a melee blow,
- * not their arrow): {@code LivingEntityOwnSparksMixin} wraps every blow taken this way, {@code PlayerOwnSparksMixin} a
- * vanilla swing (its sweep and crit stars), {@link ClashFx#met} a blow meeting a guard, and Combo Clash's own blows are
- * wrapped too ({@code CombatManagerOwnSparksMixin}). The crit stars the attacker's own client makes are stopped there
- * ({@code LocalPlayerOwnSparksMixin}), and so are Combo Clash's (its client {@code HitFx}).
+ * Andy then (2026-12-03), of the list: the clash and metal sparks "can stay", the sweep arc "needs to stay". So only the
+ * crit and enchanted-hit stars of a player's own blow are kept from them.
  * <p>
- * What stays for the attacker: the white hit flash, hit-stop, blood and bone chips, the crit flash and punch
- * ({@link CritCue}), wood splinters, dust, and every sound.
+ * While a blow a player dealt with their own hands is worked out on the server ({@code LivingEntityOwnSparksMixin} wraps
+ * every {@code hurtServer} in {@link #as}), the stars it throws (ours: a blow at its sweet spot, armour bitten through,
+ * a named weapon's) go to everyone near but that player ({@code OwnSparksLevelMixin}). Vanilla's crit stars go to
+ * watchers only ({@code ServerPlayerOwnSparksMixin}); the ones the attacker's own client makes aren't made
+ * ({@code LocalPlayerOwnSparksMixin}), and nor are Combo Clash's (its client {@code HitFx}).
+ * <p>
+ * What stays for the attacker: the clash and metal sparks, the sweep, the white hit flash, hit-stop, blood and bone
+ * chips, the crit flash and punch ({@link CritCue}), wood splinters, dust, and every sound.
  */
 public final class OwnSparks {
 	/** What a player's own blow doesn't show them. */
-	private static final Set<ParticleType<?>> HIDDEN = Set.of(ClashFx.SPARKS, ParticleTypes.CRIT, ParticleTypes.ENCHANTED_HIT,
-		ParticleTypes.SWEEP_ATTACK);
+	private static final Set<ParticleType<?>> HIDDEN = Set.of(ParticleTypes.CRIT, ParticleTypes.ENCHANTED_HIT);
 
 	/** The player whose blow is being worked out right now (the server thread only), or null. */
 	private static @Nullable ServerPlayer striker;
 
-	/** The strikers {@link #begin} put aside, to put back at {@link #end}. */
-	private static final ArrayDeque<Optional<ServerPlayer>> PUT_ASIDE = new ArrayDeque<>();
-
 	private OwnSparks() {
-	}
-
-	public static void init() {
-		// (a blow begun and never ended, if something threw on the way, is forgotten at the tick's end)
-		ServerTickEvents.END_SERVER_TICK.register(server -> {
-			PUT_ASIDE.clear();
-			striker = null;
-		});
 	}
 
 	/** {@code work} done as {@code who}'s blow ({@code who} not a player: no one's), then the one before put back. */
@@ -65,39 +50,17 @@ public final class OwnSparks {
 		}
 	}
 
-	/** {@link #as(Entity, Supplier)} with nothing to give back. */
-	public static void as(@Nullable Entity who, Runnable work) {
-		as(who, () -> {
-			work.run();
-			return null;
-		});
-	}
-
-	/**
-	 * From here on, until {@link #end}, it's {@code who}'s blow (for mixins that can only hook a method's start and end:
-	 * Combo Clash's, {@code CombatManagerOwnSparksMixin}).
-	 */
-	public static void begin(@Nullable Entity who) {
-		PUT_ASIDE.push(Optional.ofNullable(striker));
-		striker = who instanceof ServerPlayer player ? player : null;
-	}
-
-	/** The blow {@link #begin} began is over. */
-	public static void end() {
-		striker = PUT_ASIDE.isEmpty() ? null : PUT_ASIDE.pop().orElse(null);
-	}
-
 	/** Whose own blow {@code source} is: a player who dealt it with their own hands (or a power from them), or null. */
 	public static @Nullable ServerPlayer striker(DamageSource source) {
 		return source.getEntity() instanceof ServerPlayer player && source.getDirectEntity() == player ? player : null;
 	}
 
-	/** Whether {@code what} is a spark of a blow and the kind a player's own blow doesn't show them. */
+	/** Whether {@code what} is a kind of star a player's own blow doesn't show them. */
 	public static boolean spark(ParticleType<?> what) {
 		return HIDDEN.contains(what);
 	}
 
-	/** Whether {@code packet}, about to go to {@code to}, is a spark of {@code to}'s own blow. */
+	/** Whether {@code packet}, about to go to {@code to}, is a star of {@code to}'s own blow. */
 	public static boolean hidden(ServerPlayer to, Packet<?> packet) {
 		return striker == to && packet instanceof ClientboundLevelParticlesPacket particles && spark(particles.particle().getType());
 	}

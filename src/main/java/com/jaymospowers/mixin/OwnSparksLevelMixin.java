@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** The sparks of a player's own blow don't go to that player ({@link OwnSparks}); everyone else near still gets them. */
+/** The crit and enchanted-hit stars of a player's own blow don't go to that player ({@link OwnSparks}); everyone else near still gets them. */
 @Mixin(ServerLevel.class)
 abstract class OwnSparksLevelMixin {
 	// (every sendParticles, to everyone near or to one player, ends here, one player at a time)

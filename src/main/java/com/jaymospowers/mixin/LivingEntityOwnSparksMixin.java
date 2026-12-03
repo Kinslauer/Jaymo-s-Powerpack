@@ -9,8 +9,8 @@ import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
 
 /**
- * Every blow a body takes is worked out as its dealer's ({@link OwnSparks}): what it sparks off armour, a body of metal or
- * a raised guard isn't shown to the player who struck it.
+ * Every blow a body takes is worked out as its dealer's ({@link OwnSparks}): the crit and enchanted-hit stars it throws
+ * aren't shown to the player who struck it.
  */
 @Mixin(LivingEntity.class)
 abstract class LivingEntityOwnSparksMixin {

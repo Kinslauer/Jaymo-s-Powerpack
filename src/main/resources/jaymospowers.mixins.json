@@ -50,7 +50,6 @@
 		"BlowsPlayerMixin",
 		"LockedSwingMixin",
 		"PlayerCritMixin",
-		"PlayerOwnSparksMixin",
 		"ServerPlayerOwnSparksMixin",
 		"LivingEntityOwnSparksMixin",
 		"OwnSparksLevelMixin",

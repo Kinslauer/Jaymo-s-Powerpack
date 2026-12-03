@@ -281,8 +281,7 @@ public final class ShieldBang {
 			target.needsSync = true;
 			DarktideStatus.stun(target, BASH_STUN);
 			Vec3 at = target.getBoundingBox().getCenter().subtract(away.scale(target.getBbWidth() * 0.5));
-			// (the basher's own clang isn't shown to them)
-			OwnSparks.as(player, () -> ClashFx.clang(level, at, look, shield, target.getMainHandItem()));
+			ClashFx.clang(level, at, look, shield, target.getMainHandItem());
 		}
 		if (!near.isEmpty()) {
 			level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 1.4F, 0.6F);

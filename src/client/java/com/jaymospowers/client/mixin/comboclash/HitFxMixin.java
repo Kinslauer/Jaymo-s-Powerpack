@@ -18,8 +18,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Combo Clash's own hit sparks (its crit and enchanted-hit bursts, {@code HitFx.spawn}) aren't made for a blow you struck:
- * a player's own blow throws no sparks in their view ({@link OwnSparks}). Whoever else watches still sees them, and you
+ * Combo Clash's own hit stars (its crit and enchanted-hit bursts, {@code HitFx.spawn}) aren't made for a blow you struck:
+ * a player's own blow throws no stars in their view ({@link OwnSparks}). Whoever else watches still sees them, and you
  * keep its dust, chips and shield bits. Combo Clash is "Combo Clash" by HanHoYoung, shipped unmodified; nothing of it is
  * copied. Without it this applies to nothing.
  */

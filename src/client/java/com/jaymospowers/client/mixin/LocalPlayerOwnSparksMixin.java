@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Your own crit and enchanted-hit stars, which your client makes as your swing lands, aren't made: a player's own blow
- * throws no sparks in their view ({@code combat.OwnSparks}). Everyone else still sees them (the server sends them on).
+ * throws no stars in their view ({@code combat.OwnSparks}). Everyone else still sees them (the server sends them on).
  */
 @Mixin(LocalPlayer.class)
 abstract class LocalPlayerOwnSparksMixin {
