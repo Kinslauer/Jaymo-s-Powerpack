@@ -3408,3 +3408,10 @@ Not tested in game.
 
 - **The hover box** (Andy's menu picks, 2026-12-03): every hover box on a Kitchen screen takes the pack's dark panel with a bronze stripe (`textures/gui/sprites/tooltip/hover_*`), shows after the mouse rests a quarter of a second, and can carry a bold title (`KitchenUi.hover`, `KitchenUi.hoverLocked`; shared with Powers and Kingdoms through `tools/ui_style.py`). The Kitchen's own screens are decluttered in wave 2.
 - Built; not played.
+
+## 0.7.61 (2026-12-03): menu declutter, wave 2 - cooking and prep (#2702)
+
+- **Cooking station**: the detail box under the dish list is gone, so the list shows nine dishes. A dish's hover box says how it's cooked, what a perfect one gives (green) and what's missing (red); an ingredient icon shows the item's own tooltip; the station's hint is the hover box over its header.
+- **Prep table**: the three how-to lines, the oil hint and "the bowl is kept" moved into the hover box of one "How it goes" row; the ingredient wells show their items' tooltips; the roll-or-press choice is the header's box.
+- Kept on purpose: the rolling mini-game keeps its step hint on screen, since the mouse is busy while it runs.
+- Built; not played.
