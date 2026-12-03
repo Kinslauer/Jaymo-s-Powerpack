@@ -3367,3 +3367,8 @@ Not tested in game.
 
 - **Crash fixed** (Andy's crash 2026-12-02 19:54, `StackOverflowError` in `GeoBone.hashCode`): a GeckoLib body going limp (a grave-gnawer, hag, drowned and the like) could crash the game, because the straightening added for hunched bodies kept its bones in a `HashSet`, and GeckoLib's own `GeoBone.hashCode` hashes a bone's parent and children, which hash it back without end. `GeoStraighten.spine` now keeps them by identity.
 - Built; not played.
+
+## 0.7.55 (2026-12-03): Cooking fires no longer heal anyone mid-fight (#2640)
+
+- **Cook-fire comfort waits for the fight to end** (Andy's clip 2026-12-02 20:33, picked on the card): a fire with food cooking gave Regeneration to everyone within 5 blocks every 2.5 s, even while they were being beaten in an enemy camp, so three hearts kept filling back up between blows. Now anyone struck by something, or who struck something, in the last 10 s gets nothing from it; the comfort comes back once things are quiet. `CookfireComfort.fighting`.
+- Built (Kitchen compiles); not played.
