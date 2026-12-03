@@ -1,0 +1,8 @@
+# harness cloth keeps out of the arms and legs, hoods and cloaks sit closer
+- Andy (2026-12-03): "The harness seems to clip on a few of these npcs, one while swimming, another while opening a chest ... maybe sink the harness into the skin a bit so it doesnt look as bulky?"
+- **Shoulders**: the cloth a hood, coif, cowl, mantle or cloak hangs over the shoulders (and the cloak's sides, which fell inside the arms) now turns with the arm under it, so an arm reaching into a chest or swung in a swimming stroke no longer comes up through it or leaves a slab of cloak where it was.
+- **Skirts**: the hem of every body piece below the hips (tabards, giornea, robes, coats, a cuirass's tassets) is cut front from back, and each half swings with the leg that pushes it, once the leg would touch it: a loose tabard hardly moves, a tight skirt goes with the knee. Legs no longer kick through them walking or swimming.
+- **Cloak cape**: lifted back clear of a leg or arm swung back into it.
+- **Closer fit**: fitted hoods and over-garments sit 0.2 / 0.25 px past what is under them (was 0.3 / 0.4), and over the body and legs measure from the shirt (0.4) unless mail is worn (0.5).
+- New `HarnessDrape` (client); `HeraldryLayer.Worn` builds its body bone from the cut parts and poses them; `BbModel` keeps each bone's quads and children (`quads`, `children`, `bake`); `ReverentLayer.skeleton` takes a part lookup; `HarnessFit.Shell` takes whether mail is worn.
+- Built; standing still every piece is drawn exactly as before (checked vertex for vertex on the hood, cloak, giornea, cuirass, tabard, cowl, coifs and mantle). Poses checked in an offline render, not in game.

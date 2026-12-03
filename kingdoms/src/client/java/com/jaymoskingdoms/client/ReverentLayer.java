@@ -24,6 +24,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.equipment.ArmorType;
+import org.jspecify.annotations.Nullable;
 
 /**
  * (0.7.326) {@link Armory}'s Reverent Warplate, drawn over anything humanoid that wears it: eanncrod's model (Blockbench
@@ -99,20 +100,26 @@ public final class ReverentLayer<S extends HumanoidRenderState> extends RenderLa
 
 	/** The humanoid's bones at their usual places, with {@code pieces} hung on them. */
 	static ModelPart skeleton(BbModel model, Map<String, String> pieces) {
+		return skeleton(model, pieces, model::find);
+	}
+
+	/** As {@link #skeleton(BbModel, Map)}, each piece's part found by {@code find} (a piece cut up and put back together: {@link HarnessDrape}). */
+	static ModelPart skeleton(BbModel model, Map<String, String> pieces, java.util.function.Function<String, @Nullable ModelPart> find) {
 		Map<String, ModelPart> bones = new LinkedHashMap<>();
-		bones.put("head", bone(model, pieces, "head", PartPose.ZERO, Map.of("hat", new ModelPart(List.of(), Map.of()))));
-		bones.put("body", bone(model, pieces, "body", PartPose.ZERO, Map.of()));
-		bones.put("right_arm", bone(model, pieces, "right_arm", PartPose.offset(-5.0F, 2.0F, 0.0F), Map.of()));
-		bones.put("left_arm", bone(model, pieces, "left_arm", PartPose.offset(5.0F, 2.0F, 0.0F), Map.of()));
-		bones.put("right_leg", bone(model, pieces, "right_leg", PartPose.offset(-1.9F, 12.0F, 0.0F), Map.of()));
-		bones.put("left_leg", bone(model, pieces, "left_leg", PartPose.offset(1.9F, 12.0F, 0.0F), Map.of()));
+		bones.put("head", bone(model, pieces, find, "head", PartPose.ZERO, Map.of("hat", new ModelPart(List.of(), Map.of()))));
+		bones.put("body", bone(model, pieces, find, "body", PartPose.ZERO, Map.of()));
+		bones.put("right_arm", bone(model, pieces, find, "right_arm", PartPose.offset(-5.0F, 2.0F, 0.0F), Map.of()));
+		bones.put("left_arm", bone(model, pieces, find, "left_arm", PartPose.offset(5.0F, 2.0F, 0.0F), Map.of()));
+		bones.put("right_leg", bone(model, pieces, find, "right_leg", PartPose.offset(-1.9F, 12.0F, 0.0F), Map.of()));
+		bones.put("left_leg", bone(model, pieces, find, "left_leg", PartPose.offset(1.9F, 12.0F, 0.0F), Map.of()));
 		return new ModelPart(List.of(), bones);
 	}
 
-	private static ModelPart bone(BbModel model, Map<String, String> pieces, String name, PartPose pose, Map<String, ModelPart> extra) {
+	private static ModelPart bone(BbModel model, Map<String, String> pieces, java.util.function.Function<String, @Nullable ModelPart> find, String name,
+		PartPose pose, Map<String, ModelPart> extra) {
 		Map<String, ModelPart> children = new LinkedHashMap<>(extra);
 		pieces.forEach((piece, on) -> {
-			ModelPart part = model.find(piece);
+			ModelPart part = find.apply(piece);
 			if (on.equals(name) && part != null && !(piece.equals(WAIST) && model.find("bipedWaist") != null)) {
 				children.put(piece, part);
 			}

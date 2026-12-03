@@ -38,6 +38,9 @@ public final class BbModel {
 	private final Map<String, Anim> anims = new HashMap<>();
 	/** Each bone's box round its own cubes and its children's, in its own frame: {minX, maxX, minY, maxY, minZ, maxZ}. */
 	private final Map<String, float[]> bounds = new HashMap<>();
+	/** Each bone's own quads as read ({x, y, z, u, v} four times, then the normal), and its children by name. */
+	private final Map<String, List<float[]>> quads = new HashMap<>();
+	private final Map<String, Map<String, ModelPart>> children = new HashMap<>();
 
 	private BbModel(ModelPart root, Identifier texture) {
 		this.root = root;
@@ -111,6 +114,12 @@ public final class BbModel {
 		BbModel model = new BbModel(new ModelPart(List.of(), top), texture);
 		for (int i = 0; i < count; i++) {
 			model.parts.put(names[i], built[i]);
+			model.children.put(names[i], children.get(i));
+			List<float[]> own = new ArrayList<>();
+			for (JsonElement quad : bones.get(i).getAsJsonObject().getAsJsonArray("quads")) {
+				own.add(floats(quad.getAsJsonArray()));
+			}
+			model.quads.put(names[i], own);
 		}
 		// a child's box joins its parent's, moved by its pivot (its turn left out: near enough for how far a piece reaches)
 		for (int i = count - 1; i >= 0; i--) {
@@ -164,6 +173,18 @@ public final class BbModel {
 
 	/** The quads, six to a cube (a vanilla cube's six faces are swapped for ours), the last cube with as many as are left. */
 	private static List<ModelPart.Cube> cubes(JsonArray quads) {
+		List<float[]> read = new ArrayList<>();
+		for (JsonElement quad : quads) {
+			read.add(floats(quad.getAsJsonArray()));
+		}
+		return bake(read);
+	}
+
+	/**
+	 * Quads in this file's form ({x, y, z, u, v} for each of four corners, then the normal) as cubes that draw them, six
+	 * to a cube: for parts cut from a bone's quads ({@link #quads}).
+	 */
+	public static List<ModelPart.Cube> bake(List<float[]> quads) {
 		List<ModelPart.Cube> out = new ArrayList<>();
 		Direction[] sides = Direction.values();
 		for (int start = 0; start < quads.size(); start += 6) {
@@ -172,7 +193,7 @@ public final class BbModel {
 			float maxX = -Float.MAX_VALUE, maxY = -Float.MAX_VALUE, maxZ = -Float.MAX_VALUE;
 			ModelPart.Polygon[] polygons = new ModelPart.Polygon[n];
 			for (int q = 0; q < n; q++) {
-				float[] f = floats(quads.get(start + q).getAsJsonArray());
+				float[] f = quads.get(start + q);
 				ModelPart.Vertex[] vertices = new ModelPart.Vertex[4];
 				for (int v = 0; v < 4; v++) {
 					float x = f[v * 5], y = f[v * 5 + 1], z = f[v * 5 + 2];
@@ -243,6 +264,20 @@ public final class BbModel {
 
 	public @Nullable ModelPart find(String name) {
 		return this.parts.get(name);
+	}
+
+	/** Bone {@code name}'s own quads, as read ({x, y, z, u, v} four times, then the normal; copies), empty for none. */
+	public List<float[]> quads(String name) {
+		List<float[]> out = new ArrayList<>();
+		for (float[] quad : this.quads.getOrDefault(name, List.of())) {
+			out.add(quad.clone());
+		}
+		return out;
+	}
+
+	/** Bone {@code name}'s child bones by name (as built: posed, with their own children), empty for none. */
+	public Map<String, ModelPart> children(String name) {
+		return new LinkedHashMap<>(this.children.getOrDefault(name, Map.of()));
 	}
 
 	/**

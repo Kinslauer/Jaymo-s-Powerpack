@@ -15,17 +15,23 @@ import org.jspecify.annotations.Nullable;
  * The hood, the cowl, the mantle, the cloak, the giornea, the tabard, the surcoat, the kaftan and the rest are cut wide
  * enough to go on over a helm and a cuirass. Over a bare head or a shirt they stood a pixel or two off it all round, and
  * the cloak's cape hung far out behind. Now each is drawn a little smaller, about the bone it hangs on, until it sits
- * {@link #HEAD_GAP} or {@link #BODY_GAP} past what is actually under it: the bare body (with MCA's clothes and the suit under
- * the harness, {@link #BARE}), then every harness piece drawn before it, innermost first ({@link Shell}). Never larger
- * than it was made: over a helm or a cuirass it stays as it is cut, or close to it.
+ * {@link #HEAD_GAP} or {@link #BODY_GAP} past what is actually under it: the bare body (with MCA's clothes and the shirt or
+ * the mail under the harness, {@link #BARE}), then every harness piece drawn before it, innermost first ({@link Shell}).
+ * Never larger than it was made: over a helm or a cuirass it stays as it is cut, or close to it. Andy (2026-12-03) wanted it
+ * sunk closer still ("sink the harness into the skin a bit so it doesnt look as bulky"): the gaps were 0.3 and 0.4, and the
+ * body was measured as though everyone wore mail.
  * <p>
  * Armour from anywhere else (vanilla's, the Armory's, other mods') isn't measured: over it a piece is left as it was made.
  */
 final class HarnessFit {
-	/** How far past its bone the bare body reaches in each direction (pixels): MCA's clothes layer (0.3125) and the mail sheet under the harness (0.5). */
-	static final float BARE = 0.5F;
+	/**
+	 * How far past its bone the bare body reaches in each direction (pixels): the head with its hat layer (0.5); the body and
+	 * legs with the mail sheet under the harness (0.5), or without it MCA's clothes (0.3125) and the shirt and hose under the
+	 * harness ({@link McaUnderArmour}, 0.4).
+	 */
+	static final float BARE = 0.5F, BARE_UNMAILED = 0.4F;
 	/** How far a fitted hood stands off what is under it (pixels), and an over-garment or a skirt. */
-	static final float HEAD_GAP = 0.3F, BODY_GAP = 0.4F;
+	static final float HEAD_GAP = 0.2F, BODY_GAP = 0.25F;
 	/** How much of the cloak's resting swing back the cape keeps when the cloak is fitted close (it hung 7 degrees out, for plate). */
 	static final float CAPE_TILT = 0.4F;
 
@@ -80,12 +86,16 @@ final class HarnessFit {
 	static final class Shell {
 		private final float[] @Nullable [] reach = new float[Zone.values().length][];
 
-		/** The bare body; {@code head}, {@code chest}, {@code legs}, {@code feet}: whether armour from elsewhere is worn there. */
-		Shell(boolean head, boolean chest, boolean legs, boolean feet) {
+		/**
+		 * The bare body; {@code head}, {@code chest}, {@code legs}, {@code feet}: whether armour from elsewhere is worn there;
+		 * {@code mail}: whether the harness's mail is (its sheet stands furthest out of what is under it).
+		 */
+		Shell(boolean head, boolean chest, boolean legs, boolean feet, boolean mail) {
 			for (Zone zone : Zone.values()) {
 				float[] box = zone.bone.clone();
+				float bare = zone == Zone.HEAD || mail ? BARE : BARE_UNMAILED;
 				for (int i = 0; i < 6; i++) {
-					box[i] += i % 2 == 0 ? -BARE : BARE;
+					box[i] += i % 2 == 0 ? -bare : bare;
 				}
 				this.reach[zone.ordinal()] = box;
 			}

@@ -140,8 +140,9 @@ public final class HeraldryLayer<S extends HumanoidRenderState> extends RenderLa
 		// (what is on so far, innermost first, so the hoods and over-garments are drawn close over it: HarnessFit)
 		// (over a costume, only the metal and mail)
 		boolean costume = PowersCover.costume(state);
+		List<ItemStack> harness = state.getData(HARNESS);
 		HarnessFit.Shell shell = new HarnessFit.Shell(foreign(state.headEquipment), foreign(state.chestEquipment), foreign(state.legsEquipment),
-			foreign(state.feetEquipment));
+			foreign(state.feetEquipment), harness != null && !harness.get(Harness.Slot.MAIL.ordinal()).isEmpty());
 		Map<String, HarnessFit.Fit> fits = new HashMap<>();
 		state.setData(FITS, fits);
 		for (ItemStack stack : new ItemStack[] {state.feetEquipment, state.chestEquipment, state.headEquipment}) {
@@ -153,7 +154,6 @@ public final class HeraldryLayer<S extends HumanoidRenderState> extends RenderLa
 				cover(shell, piece.model(), null);
 			}
 		}
-		List<ItemStack> harness = state.getData(HARNESS);
 		if (harness == null) {
 			return;
 		}
@@ -439,9 +439,17 @@ public final class HeraldryLayer<S extends HumanoidRenderState> extends RenderLa
 		/** The model's name, and the box round its cubes on each of the wearer's bones (by skeleton name; {@link HarnessFit}). */
 		private final String name;
 		final Map<String, float[]> bounds = new HashMap<>();
+		/** The cloth on the body cut off to move with the arms and legs ({@link HarnessDrape}); null for a piece with none. */
+		private final HarnessDrape.@Nullable Parts drape;
 
 		Worn(BbModel model, Supplier<HumanoidModel<?>> wearer, String name) {
-			super(ReverentLayer.skeleton(model, BONES), wearer);
+			this(model, HarnessDrape.cut(model, "armorBody"), wearer, name);
+		}
+
+		private Worn(BbModel model, HarnessDrape.@Nullable Cut cut, Supplier<HumanoidModel<?>> wearer, String name) {
+			super(cut == null ? ReverentLayer.skeleton(model, BONES) : ReverentLayer.skeleton(model, BONES, p -> p.equals("armorBody") ? cut.body() : model.find(p)),
+				wearer);
+			this.drape = cut == null ? null : cut.parts();
 			this.visor = model.find("visor");
 			// (the crown, antlers, horns and wings are fixed round or to the sides of the helm, not on its crown)
 			boolean stands = name.equals(TORSE) || name.equals("heraldry_orle") || name.startsWith("heraldry_crest_") && !name.equals("heraldry_crest_horns")
@@ -492,6 +500,13 @@ public final class HeraldryLayer<S extends HumanoidRenderState> extends RenderLa
 			if (McaCompat.LOADED) {
 				// (Andy, 2026-11-19) fitted to the body MCA draws: its head size, breasts and clothes
 				McaHarnessFit.fit(this, state);
+			}
+			// the cloth over the shoulders turned with the arms, the skirts swung with the legs, the cape lifted off them
+			if (this.drape != null) {
+				HarnessDrape.pose(this, this.drape);
+			}
+			if (this.cape != null) {
+				this.cape.xRot = HarnessDrape.capeClear(this, this.cape.xRot);
 			}
 		}
 	}
