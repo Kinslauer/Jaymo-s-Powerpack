@@ -29,6 +29,9 @@ import net.minecraft.world.phys.Vec3;
  * ({@link Calamities}, {@link Earthquakes}); mountain roads and villages under the slopes are where it hurts.
  * <p>
  * Kept cheap: one front a few blocks wide worked a row at a time, every block through the shared {@link BlockBudget}.
+ * <p>
+ * (Andy's Disasterpiece picks, q-mud.) On wet ground (in the rain, in a swamp or jungle, by a river or a lake) a slope of
+ * earth lets go as mud instead: slower, longer, thicker where it comes to rest, laying mud, and what it catches is mired.
  */
 public final class Avalanches {
 	/** It breaks from a slope this much higher than whoever it's for, looked for this far round them, this many tries. */
@@ -48,24 +51,33 @@ public final class Avalanches {
 	static final int TUMBLE = 2;
 	/** At most this many at once. */
 	static final int MOST = 3;
+	/** A mudslide: its speed and length against a landslide's, the more it buries, how far round its top water wets it, and
+	 * how long (ticks) what it catches is mired. */
+	static final double MUD_SPEED = 0.7, MUD_LONGER = 1.3;
+	static final int MUD_BURY = 1, MUD_WET_REACH = 6, MIRED = 60;
 
 	private static final class Slide {
 		final Vec3 top, dir, perp;
 		final int width, length, magnitude;
-		final boolean snow;
+		final boolean snow, mud;
 		double front, speed;
 		int row = -1, carried;
 		long nextHurt;
 
-		Slide(Vec3 top, Vec3 dir, int magnitude, boolean snow) {
+		Slide(Vec3 top, Vec3 dir, int magnitude, boolean snow, boolean mud) {
 			this.top = top;
 			this.dir = dir;
 			this.perp = new Vec3(-dir.z, 0.0, dir.x);
 			this.magnitude = magnitude;
 			this.width = WIDTH + WIDTH_PER_MAGNITUDE * magnitude;
-			this.length = LENGTH + LENGTH_PER_MAGNITUDE * magnitude;
+			this.length = (int)Math.round((LENGTH + LENGTH_PER_MAGNITUDE * magnitude) * (mud ? MUD_LONGER : 1.0));
 			this.snow = snow;
-			this.speed = START_SPEED * Magnitude.speed(magnitude);
+			this.mud = mud;
+			this.speed = START_SPEED * Magnitude.speed(magnitude) * (mud ? MUD_SPEED : 1.0);
+		}
+
+		double topSpeed() {
+			return TOP_SPEED * Magnitude.speed(magnitude) * (mud ? MUD_SPEED : 1.0);
 		}
 
 		Vec3 at(double along, double across) {
@@ -93,7 +105,29 @@ public final class Avalanches {
 	}
 
 	private static boolean loose(BlockState s) {
-		return s.is(BlockTags.DIRT) || s.is(Blocks.GRAVEL) || s.is(BlockTags.SAND) || s.is(Blocks.COARSE_DIRT) || s.is(Blocks.CLAY);
+		return s.is(BlockTags.DIRT) || s.is(Blocks.GRAVEL) || s.is(BlockTags.SAND) || s.is(Blocks.COARSE_DIRT) || s.is(Blocks.CLAY) || s.is(Blocks.MUD);
+	}
+
+	/** Whether the slope at {@code top} is wet: rained on, in a swamp or jungle, or with a river or lake near. */
+	static boolean wet(ServerLevel level, BlockPos top) {
+		var biome = level.getBiome(top);
+		if (level.isRainingAt(top.above()) || biome.is(net.minecraft.world.level.biome.Biomes.SWAMP)
+			|| biome.is(net.minecraft.world.level.biome.Biomes.MANGROVE_SWAMP) || biome.is(net.minecraft.tags.BiomeTags.IS_JUNGLE)
+			|| biome.is(net.minecraft.tags.BiomeTags.IS_RIVER)) {
+			return true;
+		}
+		BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+		for (int dx = -MUD_WET_REACH; dx <= MUD_WET_REACH; dx += 2) {
+			for (int dz = -MUD_WET_REACH; dz <= MUD_WET_REACH; dz += 2) {
+				for (int dy = -3; dy <= 1; dy++) {
+					p.set(top.getX() + dx, top.getY() + dy, top.getZ() + dz);
+					if (level.getFluidState(p).is(net.minecraft.tags.FluidTags.WATER)) {
+						return true;
+					}
+				}
+			}
+		}
+		return false;
 	}
 
 	/** A slope above {@code p} lets go, as strong as {@code m} (0: by chance). Whether there was one to. */
@@ -135,9 +169,10 @@ public final class Avalanches {
 		m = Magnitude.clamp(m);
 		BlockState surface = level.getBlockState(best.below());
 		boolean snow = snowy(surface) || snowy(level.getBlockState(best));
-		Slide s = new Slide(Vec3.atBottomCenterOf(best), dir.normalize(), m, snow);
+		boolean mud = !snow && wet(level, best);
+		Slide s = new Slide(Vec3.atBottomCenterOf(best), dir.normalize(), m, snow, mud);
 		SLIDES.add(s);
-		level.playSound(null, best, snow ? SoundEvents.POWDER_SNOW_BREAK : SoundEvents.GRAVEL_BREAK, SoundSource.BLOCKS, 6.0F, 0.4F);
+		level.playSound(null, best, snow ? SoundEvents.POWDER_SNOW_BREAK : mud ? SoundEvents.MUD_BREAK : SoundEvents.GRAVEL_BREAK, SoundSource.BLOCKS, 6.0F, 0.4F);
 		level.playSound(null, best, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 3.0F, 0.3F);
 		Vec3 mid = s.at(s.length / 2.0, 0.0);
 		com.jaymoskingdoms.DisasterRelief.struck(level, mid.x, mid.z, s.length, snow ? "avalanche" : "landslide", m);
@@ -156,7 +191,7 @@ public final class Avalanches {
 
 	/** One tick of a slide; false when it has come to rest. */
 	private static boolean run(ServerLevel level, Slide s, RandomSource random) {
-		s.speed = Math.min(TOP_SPEED * Magnitude.speed(s.magnitude), s.speed + GATHER);
+		s.speed = Math.min(s.topSpeed(), s.speed + GATHER);
 		int target = Mth.floor(s.front + s.speed);
 		while (s.row < target && !BlockBudget.empty(BlockBudget.Of.SLIDE)) {
 			s.row++;
@@ -166,7 +201,8 @@ public final class Avalanches {
 		sweep(level, s);
 		if (ticks % 10 == 0) {
 			Vec3 at = s.at(s.front, 0.0);
-			level.playSound(null, at.x, at.y, at.z, s.snow ? SoundEvents.POWDER_SNOW_STEP : SoundEvents.GRAVEL_STEP, SoundSource.BLOCKS, 4.0F, 0.3F);
+			level.playSound(null, at.x, at.y, at.z, s.snow ? SoundEvents.POWDER_SNOW_STEP : s.mud ? SoundEvents.MUD_STEP : SoundEvents.GRAVEL_STEP,
+				SoundSource.BLOCKS, 4.0F, 0.3F);
 			level.playSound(null, at.x, at.y, at.z, SoundEvents.ELYTRA_FLYING, SoundSource.BLOCKS, 2.0F, 0.3F);
 		}
 		return s.row < s.length;
@@ -175,7 +211,7 @@ public final class Avalanches {
 	/** The front reaches row {@code r}: high up it strips the slope; lower down it buries what's there. */
 	private static void row(ServerLevel level, Slide s, int r, RandomSource random) {
 		boolean release = r < s.length * RELEASE;
-		int bury = BURY + s.magnitude / 2;
+		int bury = BURY + s.magnitude / 2 + (s.mud ? MUD_BURY : 0);
 		for (int i = 0; i < s.width; i++) {
 			Vec3 at = s.at(r, i - s.width / 2.0);
 			int x = Mth.floor(at.x), z = Mth.floor(at.z);
@@ -208,6 +244,7 @@ public final class Avalanches {
 						break;
 					}
 					BlockState laid = s.snow ? Blocks.SNOW_BLOCK.defaultBlockState()
+						: s.mud ? (random.nextInt(3) != 0 ? Blocks.MUD.defaultBlockState() : Blocks.DIRT.defaultBlockState())
 						: random.nextInt(3) == 0 ? Blocks.GRAVEL.defaultBlockState() : random.nextBoolean() ? Blocks.COARSE_DIRT.defaultBlockState() : Blocks.DIRT.defaultBlockState();
 					if (!state.isAir() && !BlockBudget.destroy(BlockBudget.Of.SLIDE, level, p, true) || !BlockBudget.set(BlockBudget.Of.SLIDE, level, p, laid)) {
 						return;
@@ -216,7 +253,7 @@ public final class Avalanches {
 				}
 			}
 			if (random.nextInt(3) == 0) {
-				BlockState look = s.snow ? Blocks.SNOW_BLOCK.defaultBlockState() : Blocks.DIRT.defaultBlockState();
+				BlockState look = s.snow ? Blocks.SNOW_BLOCK.defaultBlockState() : s.mud ? Blocks.MUD.defaultBlockState() : Blocks.DIRT.defaultBlockState();
 				level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, look), x + 0.5, ground + 0.5, z + 0.5, 6, 0.6, 0.4, 0.6, 0.1);
 				if (s.snow) {
 					level.sendParticles(ParticleTypes.SNOWFLAKE, x + 0.5, ground + 1.0, z + 0.5, 4, 0.8, 0.6, 0.8, 0.05);
@@ -228,7 +265,7 @@ public final class Avalanches {
 			Vec3 at = s.at(r, (random.nextDouble() - 0.5) * s.width);
 			BlockPos p = BlockPos.containing(at.x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(at.x), Mth.floor(at.z)) + 1, at.z);
 			if (Loaded.made(level, p) && level.getBlockState(p).isAir() && BlockBudget.spend(BlockBudget.Of.SLIDE)) {
-				BlockState look = s.snow ? Blocks.SNOW_BLOCK.defaultBlockState() : Blocks.GRAVEL.defaultBlockState();
+				BlockState look = s.snow ? Blocks.SNOW_BLOCK.defaultBlockState() : s.mud ? Blocks.MUD.defaultBlockState() : Blocks.GRAVEL.defaultBlockState();
 				level.setBlock(p, look, net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
 				FallingBlockEntity tumble = FallingBlockEntity.fall(level, p, look);
 				tumble.setDeltaMovement(s.dir.x * s.speed * 1.2, 0.15, s.dir.z * s.speed * 1.2);
@@ -254,6 +291,10 @@ public final class Avalanches {
 			}
 			e.push(s.dir.x * SWEEP * s.speed * 3.0, 0.05, s.dir.z * SWEEP * s.speed * 3.0);
 			e.syncVelocity = true;
+			if (s.mud) {
+				// mired: it drags at the legs of whatever it catches
+				e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, MIRED, 2, false, false));
+			}
 			if (hurt) {
 				e.hurtServer(level, level.damageSources().generic(), HURT * Magnitude.harm(s.magnitude));
 			}

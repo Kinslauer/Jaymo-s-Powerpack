@@ -124,6 +124,7 @@ public final class Disasters {
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			Calamities.clear(server.overworld());
 			Tsunamis.stop(server.overworld());
+			Earthquakes.stopping(server.overworld());
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			Storms.clear();

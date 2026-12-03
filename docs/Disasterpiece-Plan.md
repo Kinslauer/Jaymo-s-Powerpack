@@ -55,5 +55,6 @@ Rows: w-bell, w-horn, w-signs, w-nochat, n-cellar, n-open, n-missing, n-chaser.
 ## Patch 5: shockwave, plants, dust
 Rows: x-wave, x-bend, x-gaps.
 - A ring you can watch roll out from meteors, volcanoes and the biggest blasts; flash and ringing ears in the open.
-- Plants lean toward a funnel and away from blasts (our own sway, no shader).
+- Plants lean toward a funnel and away from blasts (our own sway, no shader); the same sway shakes trees in a quake
+  (q-world's tree sway, moved here from patch 3).
 - Disaster dust and smoke stop at walls and come in through gaps.

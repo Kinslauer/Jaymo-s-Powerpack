@@ -25,6 +25,8 @@ public final class Calamity {
 	public final int storm;
 	/** (Medieval picks, nd-tiers) Its strength, minor (1) to catastrophic (5): {@link Magnitude}. */
 	public int magnitude = Magnitude.MODERATE;
+	/** (Server only) A quake that is itself an aftershock, and brings none of its own ({@link Earthquakes}). */
+	boolean aftershock;
 
 	public Calamity(int id, int kind, double x, double z, double vx, double vz, float radius, int age, int life, int storm) {
 		this.id = id;

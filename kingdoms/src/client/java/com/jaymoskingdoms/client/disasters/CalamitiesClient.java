@@ -42,6 +42,11 @@ public final class CalamitiesClient {
 	static final float THUMP_FADE = 0.1F;
 	/** A quake's rattle per magnitude (degrees), and how fast it rattles. */
 	static final float QUAKE_DEGREES = 0.9F, QUAKE_SPEED = 2.2F;
+	/** (Disasterpiece picks, q-jolt) The jolt before a quake: its kick per magnitude (degrees) and how fast it dies (ticks). */
+	static final float JOLT_DEGREES = 1.6F, JOLT_FADE = 4.0F;
+	static final int JOLT_TICKS = 24;
+	/** (q-world) The ground's slow roll under a quake, on top of the rattle: how far it rolls (times the rattle) and how fast. */
+	static final float ROLL = 1.3F, ROLL_SPEED = 0.09F;
 	private static int clock;
 	/** The storm's howl where you stand (eased, sheltered or not), a gust swelling it now and then, and the next gust. */
 	private static float around, gust;
@@ -119,9 +124,18 @@ public final class CalamitiesClient {
 		clock++;
 		float shaking = Math.max(LastBellClient.shake, felt);
 		int hailMagnitude = Magnitude.MODERATE;
+		float jolt = 0.0F;
 		for (Calamity c : Calamities.CLIENT) {
 			if (c.kind == Calamity.QUAKE) {
 				shaking = Math.max(shaking, c.over(eye.x, eye.z) * (0.5F + 0.5F * c.magnitude) * QUAKE_DEGREES);
+				// one sharp jolt a few seconds before the shaking
+				int since = c.age + com.jaymoskingdoms.disasters.Earthquakes.JOLT;
+				if (since >= 0 && since < JOLT_TICKS) {
+					double far = Math.sqrt((eye.x - c.x) * (eye.x - c.x) + (eye.z - c.z) * (eye.z - c.z)) / c.radius;
+					if (far < 1.0) {
+						jolt = Math.max(jolt, (float)((1.0 - far * 0.8) * (0.5F + 0.5F * c.magnitude) * JOLT_DEGREES * Math.exp(-since / JOLT_FADE)));
+					}
+				}
 			} else if (c.kind == Calamity.HAIL && c.over(eye.x, eye.z) > 0.05F) {
 				hailMagnitude = Math.max(hailMagnitude, c.magnitude);
 			}
@@ -129,6 +143,8 @@ public final class CalamitiesClient {
 		// the ground trembles in the signs before a great one
 		shaking = Math.max(shaking, sign * SIGN_DEGREES);
 		quake += (shaking - quake) * 0.2F;
+		// (the jolt hits at once, not eased in)
+		quake = Math.max(quake, jolt);
 		if (sign > 0.2F && level.getRandom().nextFloat() < SIGN_RUMBLE * sign) {
 			RandomSource r = level.getRandom();
 			level.playLocalSound(eye.x + r.nextGaussian() * 40.0, eye.y - 10.0, eye.z + r.nextGaussian() * 40.0, SoundEvents.GENERIC_EXPLODE.value(),
@@ -258,6 +274,10 @@ public final class CalamitiesClient {
 		float pitch = quake * (0.6F * Mth.sin(p * 1.13F) + 0.4F * Mth.sin(p * 2.31F + 1.7F));
 		float roll = quake * 0.8F * (0.6F * Mth.sin(p * 0.97F + 3.1F) + 0.4F * Mth.sin(p * 1.87F + 0.6F));
 		float yaw = quake * 0.4F * Mth.sin(p * 0.71F + 2.0F);
+		// and under the rattle the ground rolls, slow and heavy, as if the land were afloat
+		float slow = (clock + partialTicks) * ROLL_SPEED;
+		roll += quake * ROLL * (0.7F * Mth.sin(slow) + 0.3F * Mth.sin(slow * 2.3F + 1.1F));
+		pitch += quake * ROLL * 0.45F * Mth.sin(slow * 0.8F + 2.4F);
 		pose.rotateDegrees(com.mojang.math.Axis.XP, pitch);
 		pose.rotateDegrees(com.mojang.math.Axis.YP, yaw);
 		pose.rotateDegrees(com.mojang.math.Axis.ZP, roll);
