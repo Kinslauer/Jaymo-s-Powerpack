@@ -11751,3 +11751,12 @@ and the endings, and Powers plays the beats (`ZFighterTales`). Without Kingdoms 
 
 - **Ground bits**: Living Horizons' pebbles (little stone cubes on grass, dirt and gravel, which looked like buttons) and shells (on sand) are switched off once per install. They were client-side particles, not blocks, so nothing could pick them up; our own loose rocks, pebble piles and flint are real blocks you can pick up and throw. Players can turn them back on in its settings (K). `client/LivingHorizonsPreset` (new marker `jaymospowers-living-horizons-pebbles-shells-v1`).
 - Compile-checked for syntax only (no game classpath here); not played.
+
+## 0.30.72 (2026-12-03): tinkerer road visits - the Mad Tinkerer turns up on the road (#2691)
+
+- **When** (`TinkererVisits`): once the world is at Wildlands or past it and some Chrono of this world has broken 2 or more echoes, the Mad Tinkerer comes for everyone, at random every 10-15 in-game days, to the player who has gone longest without meeting him. An echo counts when it shatters in a fight where it was hunting its owner, or fades (the owner loses Chrono or their bond changes); kills don't count (`ChronoEchoes.BROKEN`, `ChronoEcho.shatter`/`fade`).
+- **What he's at**: rides in on a hoverboard, glides down on a bomb glider, is camped by the road at a Future Workbench with a fire, or follows some animal about with a notebook. He turns to whoever comes near, and after about 5 minutes leaves once nobody is within 32 blocks, taking his bench and fire with him.
+- **His road talk** (`ZFighterAndroid.talkMenu`): "Ask why he's out here" (the why the first time, "Spreading the love, err ... baby" after), "Ask what the Chrono is seeing" (one of 8 riddles a meeting, in order, then at random), "Ask what he's got for sale" (his bench wares for anyone, Kingdoms' `TinkererWares`). His gadgets stay a Tinkerer's only.
+- Killed on the road, an echo steps out where he fell (as always) and carries on with the visit.
+- `/tinkerer visit` (game masters) sends him to you now; `/tinkerer status` shows the gate and the clock.
+- Built; not played. Unknowns: how the board and glider look driven by hand with him on them (they normally take only players), and how MCA takes to him off his post.
