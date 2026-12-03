@@ -100,6 +100,7 @@ public final class DarktidePower implements Power {
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register(DarktideGuard::allowDamage);
 		ServerLivingEntityEvents.AFTER_DAMAGE.register(DarktideGuard::afterDamage);
 		DarktideMarks.init();
+		DarktideEdge.init();
 		DarktideNeedles.init();
 		DarktideMirror.init();
 		ServerLivingEntityEvents.ALLOW_DEATH.register(DarktideTide::allowDeath);
@@ -581,6 +582,7 @@ public final class DarktidePower implements Power {
 		}
 		live.flow = Math.max(0.0F, Math.min(DarktideFlow.MAX, live.flow + DarktideFlow.tickGain(player, live.flow)));
 		DarktideFlow.tickWet(player);
+		DarktideEdge.tick(player);
 		tickTide(player, live);
 		if (player.getAirSupply() < player.getMaxAirSupply()) {
 			player.setAirSupply(player.getMaxAirSupply());

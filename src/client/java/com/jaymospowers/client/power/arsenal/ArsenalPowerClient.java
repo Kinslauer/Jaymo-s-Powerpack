@@ -45,6 +45,8 @@ public final class ArsenalPowerClient implements PowerClient {
 		PowerClients.register(ArsenalPower.ID, INSTANCE);
 		// the four stances on the arrow keys (ArsenalLeaning)
 		ArsenalStanceKeys.init();
+		// the switch shown: pose, flash and the name over the ability block (ArsenalLeaning.Show)
+		ArsenalStanceShow.init();
 		// the thrown axe (ArsenalAxeThrow): whether it's in the throwing grip, and how to change it
 		net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
 			if (com.jaymospowers.power.arsenal.ArsenalAxeThrow.throwable(stack)) {
@@ -248,6 +250,7 @@ public final class ArsenalPowerClient implements PowerClient {
 		int color = !batches.isEmpty() && soonest < 200 ? 0xFFFF7070 : 0xFFD8C8FF;
 		graphics.fill(x - 2, y + 21, x + font.width(summons) + 2, y + 31, 0x60000000);
 		graphics.text(font, summons, x, y + 22, color, true);
+		ArsenalStanceShow.renderName(graphics, font, player, com.jaymospowers.client.hud.PowerDock.bottom() - hudHeight(player));
 	}
 
 	/** Attendant Blades: one icon a blade, dimmed while it is away striking, with a bar for the time before it goes home. */
