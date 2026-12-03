@@ -11612,3 +11612,8 @@ and the endings, and Powers plays the beats (`ZFighterTales`). Without Kingdoms 
 - **LeafRustle**: pushing through a canopy shakes vanilla's falling leaves loose again (`RustlingLeavesShake` removed).
 - **LivingHorizonsPreset**: Living Horizons' flat fallen leaves stay switched off (now always, not only with Rustling Leaves), so leaf litter doesn't come back another way. Installs that already had them off see no change.
 - Built; not played.
+
+## 0.30.57 (2026-12-03): Better Ping left the pack (#2672)
+
+- Better Ping (exact ping in ms in the tab list) is out: its author pulled it from Modrinth, so every pack build and the tester pack failed to download it. The tab list shows vanilla's ping bars again. Only `build.gradle`'s pack list changed.
+- Built; not played.
