@@ -20797,3 +20797,16 @@ Andy's Disasterpiece picks, patch 1 of docs/Disasterpiece-Plan.md (ideas only; o
   stays vanilla's. Covers every search through the check: Scout in Kingdoms and Powers (Z-Fighter starts and chapel),
   explorer maps, /locate. Other threads wait as before.
 - Built; not played. Not tested with a jammed read queue.
+
+## 0.16.7 (2026-12-03): tornadoes - strengths 0 to 5, scoured paths, snapped trees, fire whirls (#2651)
+
+Andy's Disasterpiece picks, patch 2 of docs/Disasterpiece-Plan.md (ideas only; our own code).
+- **Six strengths**: every tornado rolls a strength when it comes down (Tornado.ef, synced; Tornadoes.strength): a tornado 0 to 3 by the magnitude it rolls, a monster 4, or 5 one time in four (always under a Blood Moon). Strength sets its width (Tornadoes.WIDTH), how long it lasts (LASTS), how hard its winds pull and lift (POWER), how hard it hurts in its core, and what it tears up: 0 strips leaves, plants, wool, fences, gates, carpets, ladders; 1 adds soft timber; 2 roofs and planks; 3 walls and the softest stone; 4 stone; 5 near everything (SOFT_EF, STONE_EF, TEARS).
+- **A path you can see**: from strength 3 its foot scours the ground (Tornadoes.scour, through BlockBudget's new TORNADO share): grass, podzol, moss, farmland and paths torn to bare dirt; a 5 leaves coarse dirt.
+- **Snapped trees**: a tree too big to tear out whole may snap halfway up instead (Trees.snap): the top is flung off and the stump left standing, stripped of its bark.
+- **Heavier debris**: more blocks torn up a tick and more in the air at once the stronger it is (THROWN_EF, TREES_EF, LOGS_EF).
+- **Storm-proof blocks**: block tag `jaymoskingdoms:storm_proof` (obsidian, crying obsidian, iron doors, trapdoors, bars and blocks, netherite, anvils, reinforced deepslate, all concrete) that no tornado tears up or scours, so a shelter of them lasts.
+- **Drawn to life**: every 5 s it looks for three or more animals or villagers within 96 blocks and leans its track a little toward them (Tornadoes.hunt); a nudge, a fifth of a storm's drift, and not over its last minute.
+- **Fire whirls**: a wildfire with a front of 24+ fires in a strong wind may throw up a fire whirl off its front (up to two per fire; Tornadoes.fireWhirl from Calamities): a dust-devil-sized whirl of flame low down and black smoke above, flames whirling up it, that lights spots round its foot, flings burning embers (small fireballs) ahead of it, sets those it catches alight, and dies in rain or over water. The fire alarm folk see the fires it starts.
+- A Smoke user unwinding a tornado a rank also caps its strength (SkyCalm).
+- Built; not played.
