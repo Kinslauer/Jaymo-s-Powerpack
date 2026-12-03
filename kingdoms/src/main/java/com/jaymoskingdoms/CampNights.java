@@ -430,10 +430,20 @@ public final class CampNights {
 		return new Vec3(x / k, y / k, z / k);
 	}
 
+	/** {@code player} is still to be searched this dawn (or being searched). */
+	static boolean searching(ServerPlayer player) {
+		for (Night n : NIGHTS.values()) {
+			if (n.toSearch.contains(player.getUUID())) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/** One of camp {@code camp}'s band: grown, a person, theirs, not downed or bound. */
 	private static boolean member(Mob m, int camp) {
 		if (!m.isAlive() || m.isRemoved() || m.isBaby() || m.isNoAi() || Downed.isDowned(m) || Captives.bound(m) || !Temperaments.humanoid(m)
-			|| HuntingParties.out(m)) {
+			|| HuntingParties.out(m) || CaptiveOutings.busy(m)) {
 			return false;
 		}
 		Faction f = Factions.get(m.level().getServer(), camp);

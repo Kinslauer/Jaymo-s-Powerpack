@@ -50,7 +50,9 @@ import net.minecraft.world.level.block.state.BlockState;
  * flint shard, cobble or any stone held and used) in {@link #CHAIN_SLAMS} loud slams, each heard by any captor within
  * {@link #HEAR_RANGE} at {@link #HEARD_CHANCE}; a <b>rope</b> is sawn through with anything sharp (flint, a shard, a
  * blade, shears) in {@link #ROPE_STROKES} strokes, each seen by a watching captor at {@link #SEEN_CHANCE}. Caught, the
- * captive has acted up ({@link CaptiveConduct#actUp}). Through, they're free and hunted as from a picked lock.
+ * captive has acted up ({@link CaptiveConduct#actUp}). Through, they're free and hunted as from a picked lock. A knife
+ * (Andy, 2026-12-03: lifted off a captor leaning over a captive faking sick, {@link FeignSick}) saws a chain as well, as
+ * many strokes as the slams but quiet: only a captor watching may see it.
  */
 public final class Shackles {
 	/** Slams a chain takes to break (a rock), and strokes a rope takes to saw through; the time (ticks) between each. */
@@ -104,7 +106,8 @@ public final class Shackles {
 			if (sp.getCooldowns().isOnCooldown(held)) {
 				return InteractionResult.FAIL;
 			}
-			if (tether.rope() ? cutter(held) : rock(held)) {
+			// ((Andy, 2026-12-03) a knife saws through a chain too, slowly and quietly: FeignSick)
+			if (tether.rope() ? cutter(held) : rock(held) || saw(held)) {
 				if (!KneelFirst.ready(sp, tether.rope() ? "rope" : "chain")) {
 					// (Andy, 2026-11-14) the chain is beaten and the rope sawn from a kneel ({@link KneelFirst}); standing, the
 					// rock or blade does what it otherwise would
@@ -182,16 +185,31 @@ public final class Shackles {
 			|| path.contains("cleaver") || path.contains("machete") || path.contains("saw");
 	}
 
-	/** One slam on the chain, or one stroke of the saw on the rope. */
+	/** A blade that saws at a chain's links: a knife, a dagger or a saw. */
+	static boolean saw(ItemStack stack) {
+		if (stack.isEmpty()) {
+			return false;
+		}
+		String path = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
+		return path.contains("knife") || path.contains("dagger") || path.endsWith("saw");
+	}
+
+	/** One slam on the chain, or one stroke of the saw on the rope (or of a knife on the chain). */
 	private static void work(ServerPlayer player, Tether tether, ItemStack held) {
 		ServerLevel level = player.level();
 		RandomSource random = player.getRandom();
 		player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 		double nx = player.getX(), ny = player.getEyeY() - 0.3, nz = player.getZ();
-		if (tether.rope()) {
+		boolean sawing = tether.rope() || !rock(held);
+		if (sawing) {
 			player.getCooldowns().addCooldown(held, STROKE_COOLDOWN);
-			level.playSound(null, nx, ny, nz, SoundEvents.SHEEP_SHEAR, SoundSource.PLAYERS, 0.35F, 0.7F + random.nextFloat() * 0.2F);
-			level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(new ItemStack(Items.STRING))), nx, ny, nz, 3, 0.1, 0.05, 0.1, 0.02);
+			if (tether.rope()) {
+				level.playSound(null, nx, ny, nz, SoundEvents.SHEEP_SHEAR, SoundSource.PLAYERS, 0.35F, 0.7F + random.nextFloat() * 0.2F);
+				level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(new ItemStack(Items.STRING))), nx, ny, nz, 3, 0.1, 0.05, 0.1, 0.02);
+			} else {
+				level.playSound(null, nx, ny, nz, SoundEvents.CHAIN_STEP, SoundSource.PLAYERS, 0.4F, 1.4F + random.nextFloat() * 0.2F);
+				level.sendParticles(ParticleTypes.CRIT, nx, ny, nz, 1, 0.05, 0.05, 0.05, 0.02);
+			}
 			if (held.isDamageableItem()) {
 				held.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
 			}
@@ -207,10 +225,10 @@ public final class Shackles {
 				held.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
 			}
 		}
-		if (caught(player, tether.rope())) {
-			CaptiveConduct.actUp(player, tether.rope() ? "saw" : "slam");
+		if (caught(player, sawing)) {
+			CaptiveConduct.actUp(player, sawing ? "saw" : "slam");
 		}
-		advance(player, tether, STROKE, tether.rope() ? "sawing" : "slamming", tether.rope() ? "cut" : "broken");
+		advance(player, tether, STROKE, tether.rope() ? "sawing" : sawing ? "chain_sawing" : "slamming", tether.rope() ? "cut" : sawing ? "sawn" : "broken");
 	}
 
 	/**
@@ -233,12 +251,12 @@ public final class Shackles {
 	}
 
 	/** Whether a captor hears the slam (any within {@link #HEAR_RANGE}) or sees the sawing (one watching). */
-	private static boolean caught(ServerPlayer player, boolean rope) {
+	private static boolean caught(ServerPlayer player, boolean sawing) {
 		if (!CaptiveConduct.behaving(player)) {
 			return false;
 		}
 		RandomSource random = player.getRandom();
-		if (rope) {
+		if (sawing) {
 			return CaptiveConduct.watched(player) && random.nextFloat() < SEEN_CHANCE || CampNights.barkDraws(player);
 		}
 		int camp = StoryHard.shackleCamp(player);
