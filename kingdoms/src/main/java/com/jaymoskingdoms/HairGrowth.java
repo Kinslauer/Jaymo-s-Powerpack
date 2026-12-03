@@ -192,6 +192,9 @@ public final class HairGrowth {
 	/** The tie a player's heritage or start wears its hair in ({@link #roughStart}), until their hair is first looked at. */
 	static final AttachmentType<Integer> START_TIE = AttachmentRegistry.create(JaymosKingdoms.id("hair_start_tie"),
 		builder -> builder.persistent(Codec.INT));
+	/** The beard a man picked in MCA's creator ({@link StartBeard}, days of growth), put on once his hair is next looked at. */
+	static final AttachmentType<Float> START_BEARD = AttachmentRegistry.create(JaymosKingdoms.id("hair_start_beard"),
+		builder -> builder.persistent(Codec.FLOAT));
 
 	/** A comb (restyling within your length) or a tailor's chair ({@link HairSalon}), open for {@code player}. */
 	record Session(int kind, @Nullable UUID tailor, int fee, long opened, boolean paid) {
@@ -219,6 +222,18 @@ public final class HairGrowth {
 
 		@Override
 		public Type<Ask> type() {
+			return TYPE;
+		}
+	}
+
+	/** Client → server: the beard picked on the Hair page of MCA's creator (a stage, {@link HairCuts#NO_BEARD} to {@link HairCuts#FULL_BEARD}). */
+	public record StartBeard(int stage) implements CustomPacketPayload {
+		public static final Type<StartBeard> TYPE = new Type<>(JaymosKingdoms.id("hair_start_beard"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, StartBeard> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, StartBeard::stage,
+			StartBeard::new);
+
+		@Override
+		public Type<StartBeard> type() {
 			return TYPE;
 		}
 	}
@@ -256,6 +271,8 @@ public final class HairGrowth {
 		PayloadTypeRegistry.serverboundPlay().register(Ask.TYPE, Ask.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Info.TYPE, Info.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Ask.TYPE, (payload, context) -> sendInfo(context.player()));
+		PayloadTypeRegistry.serverboundPlay().register(StartBeard.TYPE, StartBeard.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(StartBeard.TYPE, (payload, context) -> startBeard(context.player(), payload.stage()));
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> loadConfig());
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			SESSIONS.clear();
@@ -366,6 +383,14 @@ public final class HairGrowth {
 				dye = UNDYED;
 			}
 			s = s.withDye(UNDYED, 0L);
+		}
+		Float startBeard = who instanceof ServerPlayer p ? p.getAttached(START_BEARD) : null;
+		if (startBeard != null) {
+			// the beard picked in MCA's creator (a hard start still leaves it full, below)
+			who.removeAttached(START_BEARD);
+			if (bearded) {
+				s = s.withBeard(startBeard);
+			}
 		}
 		if (who instanceof ServerPlayer p && Boolean.TRUE.equals(p.getAttached(ROUGH))) {
 			p.removeAttached(ROUGH);
@@ -1029,6 +1054,24 @@ public final class HairGrowth {
 		if (tie != UNTIED) {
 			player.setAttached(START_TIE, tie);
 		}
+	}
+
+	/**
+	 * Andy: "where is the hair customization?" A man picks his beard on the Hair page of MCA's creator ({@link StartBeard}):
+	 * while he is still making his character it is put on as that many days' growth, and grows on from there. Only then; in
+	 * play a beard is grown, or taken off with a razor, scissors or at the tailor's.
+	 */
+	static void startBeard(ServerPlayer player, int stage) {
+		if (!McaCompat.LOADED || !(LifeStory.making(player) || McaCompat.destinyPending(player))) {
+			return;
+		}
+		float days = switch (Math.clamp(stage, HairCuts.NO_BEARD, HairCuts.FULL_BEARD)) {
+			case HairCuts.STUBBLE -> STUBBLE_DAYS;
+			case HairCuts.SHORT_BEARD -> SHORT_DAYS;
+			case HairCuts.FULL_BEARD -> FULL_DAYS;
+			default -> 0.0F;
+		};
+		player.setAttached(START_BEARD, days);
 	}
 
 	private static void sendInfo(ServerPlayer player) {

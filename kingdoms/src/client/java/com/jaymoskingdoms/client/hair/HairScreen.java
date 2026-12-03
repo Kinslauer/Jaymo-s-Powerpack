@@ -20,13 +20,16 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 
 /**
- * The H menu's Hair page (Andy's pick B5; the mod's own hair menu was on H, which is our character menu): how long your
+ * Your hair page (Andy's pick B5), opened from a link on the Character page of the H menu (Andy: "this should be accessed
+ * from the character page then, not a key"), and back there on Escape: how long your
  * hair is, roughly when it next grows, any tie or dye on it, and what the tools you carry let you do with it (all of them
  * in creative). The numbers come from the server ({@link HairGrowth.Info}), asked for when the page opens.
  */
 public final class HairScreen extends Screen {
 	private static final int W = 270, H = 244, PAD = 10, ROW = 18, HEAD = 36;
 	private static final Identifier COMB = Identifier.fromNamespaceAndPath("mca", "comb");
+	/** Jaymo's Powers' menu, reached by reflection ({@code MenuCompat}). */
+	private static final String MENU = "com.jaymospowers.client.menu.MenuTabs";
 
 	public HairScreen() {
 		super(Component.translatable("menu.jaymoskingdoms.tab.hair"));
@@ -46,6 +49,30 @@ public final class HairScreen extends Screen {
 	@Override
 	public boolean isPauseScreen() {
 		return false;
+	}
+
+	/** Back to the Character page it was opened from. */
+	@Override
+	public void onClose() {
+		try {
+			Class.forName(MENU).getMethod("open", String.class).invoke(null, "character");
+		} catch (ReflectiveOperationException | LinkageError e) {
+			super.onClose();
+		}
+	}
+
+	/** Puts "Your hair" on the Character page's Record panel (Jaymo's Powers' {@code MenuTabs.characterLink}), with MCA. */
+	public static void link(Class<?> menu) {
+		if (!available()) {
+			return;
+		}
+		try {
+			menu.getMethod("characterLink", java.util.function.Supplier.class, Runnable.class).invoke(null,
+				(java.util.function.Supplier<Component>)() -> Component.translatable("gui.jaymoskingdoms.hair.link"),
+				(Runnable)() -> Minecraft.getInstance().gui.setScreen(new HairScreen()));
+		} catch (ReflectiveOperationException | LinkageError e) {
+			// an older Powers without links: the hair page isn't reachable, but hair still grows and is cut
+		}
 	}
 
 	private int left() {
