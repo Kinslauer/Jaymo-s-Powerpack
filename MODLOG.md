@@ -11522,3 +11522,11 @@ and the endings, and Powers plays the beats (`ZFighterTales`). Without Kingdoms 
 - Wear isn't taken while the Core Hold is open.
 - `rig/RigOctoWield` (new); RigOcto (blows and reach go through it), RigOctoWork (weapon slot takes blockers), RigOctoClient (the held item in its claw, the shield arm's guard pose).
 - Built; not played.
+
+## 0.30.49 (2026-12-03): Octo Core: wear it strapped on in the back slot, or with a chestplate built into it (#2654)
+
+- Andy's picks B5 and D2 from Adventurer's Harness (patch 6b of docs/OctoHarness-Plan.md; our own code). Both let you wear armour with the arms.
+- **Back slot (B5)**: the Octo Core now fits the worn panel's back slot. Strapped on there it works exactly as in the chest slot (the arms, the Rig menu, charge, the hold, every power), and the chest slot is free for any chestplate. As Andy asked, it goes through your chest. The reactor shows on your front, standing out over the chestplate, and the arms come out of your back over it, the way the Core looks with the suit hidden. Everyone sees it. The back-slot swap key leaves a strapped Core where it is (it comes off in the worn panel). A strapped Core gives no armour of its own.
+- **Plate-built Core (D2)**: wearing an Octo Core in the chest slot, right click the Rig Forge with any chestplate that guards (iron, diamond, netherite, Kingdoms' plate and mail) and it's built into the Core for 2 salvage points. The Core then guards as that chestplate does (its armour, toughness and knockback resistance in place of the Core's own) and is drawn as it: the chestplate over the body with the reactor showing through its front and the arms out through its back. Another chestplate swaps it (the old one comes back), and Sneak + right click the Forge with a free hand takes it back out. The chestplate's enchantments don't carry over; the Core's own do. The tooltip names the plate.
+- `rig/RigOctoPlate` (new); Rig (`core` reads the back slot), RigOcto (`onBack`, `strapped`), RigForgeBlock (the plate at the Forge), RigItem (tooltip), Baubles (back slot takes the Octo Core, `backOf` on every client), BackSlot; client RigSuit (the plate drawn, the reactor over armour), RigOctoClient (`throughChest`, `overArmour`, mounts out over armour).
+- Built; not played.
