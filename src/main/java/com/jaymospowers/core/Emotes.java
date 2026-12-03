@@ -38,11 +38,40 @@ import net.minecraft.world.entity.player.Player;
  * {@link #CLAP_GAP} ticks apart. The hands stay up {@link #CLAP_HOLD} ticks after the last clap ({@link #CLAPPED}). The
  * <b>whistle</b>: fingers to the lips and a loud call ({@link #WHISTLE_SOUND}), at most every {@link #WHISTLE_GAP} ticks
  * ({@link #WHISTLING}). Both are heard by Jaymo's Kingdoms' ears when it's there ({@code KingdomsCompat#emoteHeard}):
- * a whistle brings villagers over to you, and monsters, outlaws and guards to look; a clap turns heads.
+ * a whistle brings villagers over to you, and monsters, outlaws and guards to look; a clap turns heads. The whistle
+ * also calls your horse, as the old horse whistle key did (Andy, 2026-12-03: "this should also operate for horse
+ * whistles. freeing that bind").
+ * <p>
+ * Andy's picks the same day (each with a CC0 sound, {@code sounds/emote/CREDITS.txt}; one at a time, {@link #GESTURE}):
+ * <ul>
+ * <li><b>Snap</b>: a quiet snap of the fingers that calls your pets without anything else hearing much.</li>
+ * <li><b>Shush</b>: a finger to the lips. Your companions crouch and keep quiet a while; a witness running for the guards
+ * may be cowed into stopping (Kingdoms).</li>
+ * <li><b>Cheer</b>: arms up and a shout. You and your allies near get a little Flourish meter ({@link #CHEER_METER});
+ * townsfolk at a festival warm to you (Kingdoms).</li>
+ * <li><b>Bow</b>: a polite bow to whoever you face. A ruler thinks better of you, once a day (Kingdoms).</li>
+ * <li><b>Laugh</b>: at a downed foe it fills the meter ({@link #LAUGH_METER}); hotheads near may take it badly and pick a
+ * fight (Kingdoms, which also puts it on the Hails talk wheel).</li>
+ * <li><b>Bird call</b>: an owl's hoot through cupped hands. Nothing hostile minds it; your party sees where you are for a
+ * few seconds (Kingdoms).</li>
+ * <li><b>Stomp</b>: a stamp of the foot ({@link Stomp}): small critters scatter, and a spider, silverfish or any small bug
+ * underfoot is squashed.</li>
+ * </ul>
  */
 public final class Emotes {
 	/** The emotes, as sent from the wheel. */
-	public static final int WAVE = 0, TAUNT = 1, CLAP = 2, WHISTLE = 3;
+	public static final int WAVE = 0, TAUNT = 1, CLAP = 2, WHISTLE = 3, SNAP = 4, SHUSH = 5, CHEER = 6, BOW = 7, LAUGH = 8, BIRD_CALL = 9,
+		STOMP = 10;
+	/** Snap to stomp, by {@code kind - SNAP}: their names (sounds {@code emote.<name>}, Kingdoms' {@code Hearing#emote}). */
+	public static final String[] NAMES = {"snap", "shush", "cheer", "bow", "laugh", "bird_call", "stomp"};
+	/** Snap to stomp: how long each shows (ticks), and the least time between two of it (ticks). */
+	public static final int[] TICKS = {12, 30, 30, 34, 32, 32, 12};
+	static final int[] GAPS = {8, 40, 60, 40, 40, 60, 8};
+	/** Snap to stomp: how loud (16 blocks a unit over 1). The bow is only a rustle of clothes. */
+	static final float[] VOLUMES = {0.6F, 0.5F, 1.6F, 0.4F, 1.1F, 1.8F, 1.0F};
+	/** Flourish meter for a cheer (you and each ally within {@link #CHEER_RANGE}) and a laugh at a downed foe (within {@link #LAUGH_RANGE}), at most every {@link #METER_GAP} ticks. */
+	static final int CHEER_METER = 15, LAUGH_METER = 20, METER_GAP = 200;
+	static final double CHEER_RANGE = 16.0, LAUGH_RANGE = 10.0;
 	/** How long a wave and a taunt's beckon last (ticks). */
 	public static final int WAVE_TICKS = 40, TAUNT_TICKS = 30;
 	/** Claps no closer than this (ticks); the hands stay up this long after the last one; a hand comes back out over this (ticks). */
@@ -53,6 +82,20 @@ public final class Emotes {
 	static final float CLAP_VOLUME = 1.0F, WHISTLE_VOLUME = 2.5F;
 	static final SoundEvent CLAP_SOUND = SoundEvent.createVariableRangeEvent(JaymosPowers.id("emote.clap"));
 	static final SoundEvent WHISTLE_SOUND = SoundEvent.createVariableRangeEvent(JaymosPowers.id("emote.whistle"));
+	private static final SoundEvent[] SOUNDS = new SoundEvent[NAMES.length];
+
+	static {
+		for (int i = 0; i < NAMES.length; i++) {
+			SOUNDS[i] = SoundEvent.createVariableRangeEvent(JaymosPowers.id("emote." + NAMES[i]));
+		}
+	}
+
+	/**
+	 * The emote from snap to stomp this player is making, packed: when it began (game time) shifted up four bits, and
+	 * {@code kind - SNAP} in the low four. Synced to everyone; taken off once it's done.
+	 */
+	public static final AttachmentType<Long> GESTURE = AttachmentRegistry.create(JaymosPowers.id("gesture"),
+		builder -> builder.syncWith(ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.all()));
 
 	/** When this player last clapped (game time). Synced to everyone; taken off once the hands are down. */
 	public static final AttachmentType<Long> CLAPPED = AttachmentRegistry.create(JaymosPowers.id("clapped"),
@@ -81,6 +124,21 @@ public final class Emotes {
 		}
 	}
 
+	/** Server → client: an ally's bird call, heard from {@code (x, y, z)}: the client marks it on screen a few seconds. */
+	public record BirdCalled(double x, double y, double z, String name) implements CustomPacketPayload {
+		public static final Type<BirdCalled> TYPE = new Type<>(JaymosPowers.id("bird_called"));
+		public static final StreamCodec<ByteBuf, BirdCalled> CODEC = StreamCodec.composite(ByteBufCodecs.DOUBLE, BirdCalled::x,
+			ByteBufCodecs.DOUBLE, BirdCalled::y, ByteBufCodecs.DOUBLE, BirdCalled::z, ByteBufCodecs.STRING_UTF8, BirdCalled::name, BirdCalled::new);
+
+		@Override
+		public Type<BirdCalled> type() {
+			return TYPE;
+		}
+	}
+
+	/** How far (blocks) an ally may be and still have a bird call marked for them. */
+	static final double BIRD_CALL_REACH = 192.0;
+
 	/** Who has an emote showing, and when each kind ends (game time, by {@link #WAVE} .. {@link #WHISTLE}; 0: none). */
 	private static final Map<UUID, long[]> ENDS = new HashMap<>();
 
@@ -89,11 +147,21 @@ public final class Emotes {
 
 	public static void init() {
 		PayloadTypeRegistry.serverboundPlay().register(Play.TYPE, Play.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(BirdCalled.TYPE, BirdCalled.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Play.TYPE, (payload, ctx) -> play(ctx.player(), payload.kind()));
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> LAST_METER.clear());
 		ServerTickEvents.END_SERVER_TICK.register(Emotes::tick);
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> ENDS.remove(handler.player.getUUID()));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> ENDS.clear());
 	}
+
+	/** (For Jaymo's Kingdoms, by reflection: the Hails talk wheel's Laugh) {@code player} makes emote {@code kind}, as from the wheel. */
+	public static void perform(ServerPlayer player, int kind) {
+		play(player, kind);
+	}
+
+	/** Player → when a cheer or a laugh last filled their meter. */
+	private static final Map<UUID, Long> LAST_METER = new HashMap<>();
 
 	private static void play(ServerPlayer player, int kind) {
 		long now = player.level().getGameTime();
@@ -104,7 +172,7 @@ public final class Emotes {
 			}
 			return;
 		}
-		if (kind < WAVE || kind > WHISTLE || !player.isAlive() || player.isSpectator() || com.jaymospowers.core.wounds.Downed.isDowned(player)) {
+		if (kind < WAVE || kind > STOMP || !player.isAlive() || player.isSpectator() || com.jaymospowers.core.wounds.Downed.isDowned(player)) {
 			return;
 		}
 		switch (kind) {
@@ -128,16 +196,71 @@ public final class Emotes {
 				sound(player, WHISTLE_SOUND, WHISTLE_VOLUME, 1.0F);
 				com.jaymospowers.compat.KingdomsCompat.emoteHeard(player, "whistle");
 			}
-			default -> {
+			case WAVE -> {
 				player.setAttached(WAVING, now);
 				end(player, WAVE, now + WAVE_TICKS);
 			}
+			default -> gesture(player, kind, now);
 		}
+	}
+
+	/** Snap to stomp: the pose (one at a time), the sound, and what it does. */
+	private static void gesture(ServerPlayer player, int kind, long now) {
+		int i = kind - SNAP;
+		Long packed = player.getAttached(GESTURE);
+		if (packed != null && (packed & 15L) == i && now - (packed >> 4) < GAPS[i] && now >= packed >> 4) {
+			return;
+		}
+		player.setAttached(GESTURE, now << 4 | i);
+		long[] ends = ENDS.computeIfAbsent(player.getUUID(), id -> new long[STOMP + 1]);
+		for (int k = SNAP; k <= STOMP; k++) {
+			// (one gesture at a time: the one before it is over)
+			ends[k] = 0L;
+		}
+		ends[kind] = now + TICKS[i];
+		if (kind == BOW) {
+			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_LEATHER.value(),
+				SoundSource.PLAYERS, VOLUMES[i], 0.9F);
+		} else {
+			sound(player, SOUNDS[i], VOLUMES[i], 1.0F);
+		}
+		switch (kind) {
+			case CHEER -> {
+				if (metered(player, now)) {
+					for (ServerPlayer other : player.level().getEntitiesOfClass(ServerPlayer.class, player.getBoundingBox().inflate(CHEER_RANGE),
+						p -> p.isAlive() && !p.isSpectator() && p.distanceToSqr(player) <= CHEER_RANGE * CHEER_RANGE && TeamTime.allied(player, p))) {
+						com.jaymospowers.combat.Flourish.add(other, CHEER_METER);
+					}
+				}
+			}
+			case LAUGH -> {
+				boolean downedFoe = !player.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
+					player.getBoundingBox().inflate(LAUGH_RANGE), e -> e != player && e.isAlive() && com.jaymospowers.core.wounds.Downed.isDowned(e)
+						&& !(e instanceof ServerPlayer p && TeamTime.allied(player, p))).isEmpty();
+				if (downedFoe && metered(player, now)) {
+					com.jaymospowers.combat.Flourish.add(player, LAUGH_METER);
+				}
+			}
+			case STOMP -> Stomp.stomp(player);
+			default -> {
+			}
+		}
+		com.jaymospowers.compat.KingdomsCompat.emoteHeard(player, NAMES[i]);
+	}
+
+	/** A cheer or a laugh may fill the meter now (not again for {@link #METER_GAP} ticks). */
+	private static boolean metered(ServerPlayer player, long now) {
+		Long last = LAST_METER.get(player.getUUID());
+		if (last != null && now - last < METER_GAP && now >= last) {
+			return false;
+		}
+		LAST_METER.put(player.getUUID(), now);
+		return true;
 	}
 
 	/** {@code player}'s emote {@code kind} shows until {@code until} (game time). */
 	private static void end(ServerPlayer player, int kind, long until) {
-		ENDS.computeIfAbsent(player.getUUID(), id -> new long[WHISTLE + 1])[kind] = until;
+		ENDS.computeIfAbsent(player.getUUID(), id -> new long[STOMP + 1])[kind] = until;
 	}
 
 	/** A sound from {@code player}'s head, heard by everyone near (themselves too), its pitch a little different each time. */
@@ -152,7 +275,8 @@ public final class Emotes {
 			case TAUNT -> TAUNTING;
 			case CLAP -> CLAPPED;
 			case WHISTLE -> WHISTLING;
-			default -> WAVING;
+			case WAVE -> WAVING;
+			default -> GESTURE;
 		};
 	}
 
@@ -192,6 +316,23 @@ public final class Emotes {
 		}
 		float t = player.level().getGameTime() - since + partialTicks;
 		return t >= 0.0F && t < TAUNT_TICKS ? t : -1.0F;
+	}
+
+	/** Which of snap to stomp {@code player} is making, or -1. */
+	public static int gesture(Player player) {
+		Long packed = player.getAttached(GESTURE);
+		return packed == null ? -1 : SNAP + (int)(packed & 15L);
+	}
+
+	/** How far into their gesture (snap to stomp) {@code player} is (ticks), or -1 when they aren't making one. */
+	public static float gestureTime(Player player, float partialTicks) {
+		Long packed = player.getAttached(GESTURE);
+		if (packed == null) {
+			return -1.0F;
+		}
+		int i = (int)(packed & 15L);
+		float t = player.level().getGameTime() - (packed >> 4) + partialTicks;
+		return i < TICKS.length && t >= 0.0F && t < TICKS[i] ? t : -1.0F;
 	}
 
 	/** How long since {@code player}'s last clap (ticks), or -1 when their hands aren't up to clap. */

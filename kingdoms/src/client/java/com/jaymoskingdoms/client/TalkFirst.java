@@ -87,7 +87,7 @@ public final class TalkFirst {
 	public static final int PER_RING = 8;
 	/** The lock-on's acts that MCA's talk has nothing like, by topic: on the wheel too. */
 	static final List<Hails.Act> HAILS = List.of(Hails.Act.COMPLIMENT, Hails.Act.ENCOURAGE, Hails.Act.TEASE, Hails.Act.ANTAGONIZE,
-		Hails.Act.MOCK, Hails.Act.RUDE_GESTURE);
+		Hails.Act.MOCK, Hails.Act.RUDE_GESTURE, Hails.Act.LAUGH);
 	/** Answers (less our {@code jaymoskingdoms_}) and buttons by topic; anything else goes under More. */
 	static final Map<String, String> TOPIC_OF = new java.util.HashMap<>();
 
@@ -97,7 +97,7 @@ public final class TalkFirst {
 		topic("know", "name", "whats_up", "rumors", "stars", "tail", "blood", "magic", "gift", "alchemy", "old_adventures", "fishing",
 			"training", "work", "school", "valor", "boxing", "word", "tribe_mood", "pedlar_captains", "ranger_hunt", "rescue", FAMILY);
 		topic("close", "hug", "flirt", "kiss", "procreate", "procreate_engaged", "adopt", "divorcePapers", "divorceInitiate", "newborn");
-		topic("mean", "hail.antagonize", "hail.mock", "hail.rude_gesture", "accuse", "thief");
+		topic("mean", "hail.antagonize", "hail.mock", "hail.rude_gesture", "hail.laugh", "accuse", "thief");
 		topic("favours", "hire", "stay", "banking", "bargain", "errands", "discipline", "drill", "bout", "duel", "valor_spar", "trial",
 			"kings_trial", "audience", "tribute", "enchanted_tack", "revive_horse", "hunt", "ranger_way", "pedlar_wares", "sworn_raid",
 			"sworn_spy", "haven_vouch", "leaf_cloak", "bone_charm", "ask_drink", INTERACT);

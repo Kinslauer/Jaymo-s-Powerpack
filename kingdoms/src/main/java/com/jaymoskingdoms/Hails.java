@@ -133,7 +133,9 @@ public final class Hails {
 		GREET(Topic.FRIENDLY), WAVE(Topic.FRIENDLY), COMPLIMENT(Topic.FRIENDLY), THANK(Topic.FRIENDLY), ENCOURAGE(Topic.FRIENDLY),
 		JOKE(Topic.FUNNY), TEASE(Topic.FUNNY),
 		ANTAGONIZE(Topic.MEAN), MOCK(Topic.MEAN), RUDE_GESTURE(Topic.MEAN),
-		DEFUSE(Topic.CALM), APOLOGISE(Topic.CALM), STAND_DOWN(Topic.CALM);
+		DEFUSE(Topic.CALM), APOLOGISE(Topic.CALM), STAND_DOWN(Topic.CALM),
+		// (the ] wheel's Laugh, here too: Andy, 2026-12-03, "also accessible through hails"; last, so the numbers above stay put)
+		LAUGH(Topic.MEAN);
 
 		public final Topic topic;
 
@@ -305,7 +307,8 @@ public final class Hails {
 
 	/** The friendly, funny and mean acts: there's always room for those. */
 	static final int FRIENDLY = Act.GREET.bit() | Act.WAVE.bit() | Act.COMPLIMENT.bit() | Act.THANK.bit() | Act.ENCOURAGE.bit(),
-		FUNNY = Act.JOKE.bit() | Act.TEASE.bit(), MEAN = Act.ANTAGONIZE.bit() | Act.MOCK.bit() | Act.RUDE_GESTURE.bit();
+		FUNNY = Act.JOKE.bit() | Act.TEASE.bit(), MEAN = Act.ANTAGONIZE.bit() | Act.MOCK.bit() | Act.RUDE_GESTURE.bit()
+			| Act.LAUGH.bit();
 
 	/** What {@code player} can say to {@code who} just now ({@link Act#bit}s). */
 	static int acts(ServerPlayer player, LivingEntity who) {
@@ -553,7 +556,10 @@ public final class Hails {
 		SAID.put(player.getUUID(), now);
 		RandomSource random = level.getRandom();
 		int color = act.mean() ? Speech.RED : act == Act.STAND_DOWN ? Speech.GOLD : Speech.WHITE;
-		Speech.say(level, player, Component.translatable("hail.jaymoskingdoms.you." + act.key() + "." + random.nextInt(YOU_LINES)), color, SPEECH_RANGE);
+		if (act != Act.LAUGH || !PowersCompat.laugh(player)) {
+			// (a laugh is the ] wheel's, its sound and pose, when Jaymo's Powers is there)
+			Speech.say(level, player, Component.translatable("hail.jaymoskingdoms.you." + act.key() + "." + random.nextInt(YOU_LINES)), color, SPEECH_RANGE);
+		}
 		if (who instanceof Mob) {
 			REPLIES.add(new Reply(player.getUUID(), who.getUUID(), act, now + REPLY_TICKS));
 		}
@@ -585,6 +591,7 @@ public final class Hails {
 			case ANTAGONIZE -> antagonize(level, player, mob, 1.0F);
 			case MOCK -> antagonize(level, player, mob, MOCK_RISE);
 			case RUDE_GESTURE -> antagonize(level, player, mob, GESTURE_RISE);
+			case LAUGH -> antagonize(level, player, mob, MOCK_RISE);
 			case DEFUSE -> defuse(level, player, mob, 0.0F);
 			case APOLOGISE -> defuse(level, player, mob, APOLOGY_BONUS);
 			case STAND_DOWN -> standDown(level, player, mob);

@@ -145,8 +145,8 @@ public final class Hearing {
 	 * how far they were, and by up to {@link #GUESS_WALLS} more as walls muffle it, never more than {@link #GUESS_MAX} (blocks).
 	 */
 	static final double GUESS_PER_BLOCK = 0.1, GUESS_WALLS = 3.0, GUESS_MAX = 6.0;
-	/** How far a whistle and a clap carry (blocks), before walls and cover ({@link #emote}). */
-	public static final double WHISTLE = 32.0, CLAP = 12.0;
+	/** How far a whistle, a clap, a snap, a cheer, a laugh and a stomp carry (blocks), before walls and cover ({@link #emote}). */
+	public static final double WHISTLE = 32.0, CLAP = 12.0, SNAP = 3.0, CHEER = 20.0, LAUGH = 14.0, STOMP = 6.0;
 
 	/** How a voice sounds, for the meter. */
 	public static final int QUIET = 0, WHISPER = 1, TALK = 2, SHOUT = 3;
@@ -519,8 +519,11 @@ public final class Hearing {
 	/**
 	 * (Andy, 2026-12-03) {@code player} made a sound with the ] wheel (Jaymo's Powers' {@code Emotes}, by reflection):
 	 * {@code "whistle"}, a call ({@link Kind#CALL}, {@link #WHISTLE} blocks) that brings monsters, outlaws and guards to look and
-	 * villagers to you ({@link Curiosity#whistled}); {@code "clap"}, a noise ({@link #CLAP} blocks) that turns heads and
-	 * may draw a monster that minds what it hears ({@link Curiosity#clapped}).
+	 * villagers to you ({@link Curiosity#whistled}), and your horse ({@code Bonding#whistled}); {@code "clap"}, a noise
+	 * ({@link #CLAP} blocks) that turns heads and may draw a monster that minds what it hears ({@link Curiosity#clapped}).
+	 * And the gestures: a snap (pets come, {@link Manners#snapped}; hardly a sound), a shush (companions hush, {@link Hush};
+	 * a runner to the guards may stop, {@link CrimeWord#shushed}; silent), a cheer, a bow and a laugh ({@link Manners}),
+	 * a stomp (a thump near your feet). The bird call is heard by no one here.
 	 */
 	public static void emote(ServerPlayer player, String what) {
 		if (!player.isAlive() || player.isSpectator() || !(player.level() instanceof ServerLevel level)) {
@@ -528,16 +531,54 @@ public final class Hearing {
 		}
 		// (in creative the monsters don't hear it, as with every noise; the townsfolk and your pets still do)
 		boolean heard = !silent(player);
-		if ("whistle".equals(what)) {
-			if (heard) {
-				noise(level, player.getEyePosition(), WHISTLE, player.getUUID(), Kind.CALL);
+		Vec3 at = player.getEyePosition();
+		switch (what) {
+			case "whistle" -> {
+				if (heard) {
+					noise(level, at, WHISTLE, player.getUUID(), Kind.CALL);
+				}
+				Curiosity.whistled(player);
+				// (the horse whistle, now the wheel's Whistle: Andy, "freeing that bind")
+				com.jaymoskingdoms.equestrian.Bonding.whistled(player);
 			}
-			Curiosity.whistled(player);
-		} else if ("clap".equals(what)) {
-			if (heard) {
-				noise(level, player.getEyePosition(), CLAP, player.getUUID(), Kind.ACTION);
+			case "clap" -> {
+				if (heard) {
+					noise(level, at, CLAP, player.getUUID(), Kind.ACTION);
+				}
+				Curiosity.clapped(player);
 			}
-			Curiosity.clapped(player);
+			case "snap" -> {
+				// (barely carries: only something right by you hears it)
+				if (heard) {
+					noise(level, at, SNAP, player.getUUID(), Kind.ACTION);
+				}
+				Manners.snapped(player);
+			}
+			case "shush" -> {
+				Hush.shushed(player);
+				CrimeWord.shushed(player);
+			}
+			case "cheer" -> {
+				if (heard) {
+					noise(level, at, CHEER, player.getUUID(), Kind.ACTION);
+				}
+				Manners.cheered(player);
+			}
+			case "bow" -> Manners.bowed(player);
+			case "laugh" -> {
+				if (heard) {
+					noise(level, at, LAUGH, player.getUUID(), Kind.ACTION);
+				}
+				Manners.laughed(player);
+			}
+			case "stomp" -> {
+				if (heard) {
+					noise(level, player.position(), STOMP, player.getUUID(), Kind.ACTION);
+				}
+			}
+			// (the bird call: nothing hostile minds an owl; Jaymo's Powers shows your party where you are)
+			default -> {
+			}
 		}
 	}
 

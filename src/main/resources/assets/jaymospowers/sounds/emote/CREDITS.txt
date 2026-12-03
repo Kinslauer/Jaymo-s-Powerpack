@@ -5,3 +5,14 @@ under Creative Commons 0 (public domain dedication, https://creativecommons.org/
   (four single claps cut from 6.1 s to 7.8 s).
 - whistle_1..4: "come_here_whistle.wav" by mael46, https://freesound.org/s/551960/
   (four of its whistles, cut at 2.4 s, 8.9 s, 15.1 s and 19.6 s).
+
+Added with Snap, Shush, Cheer, Laugh, Bird call and Stomp (the Bow uses the game's own leather rustle), all CC0:
+
+- snap_1..4: finger snaps by DSISStudios, https://freesound.org/s/386718/ (cut at 2.0 s, 2.52 s, 3.75 s and 4.25 s).
+- stomp_1..4: foot stomps by 000600, https://freesound.org/s/180015/ (cut at 0.04 s, 4.17 s, 7.51 s and 10.73 s).
+- shush_1: a shush by OwlStorm, https://freesound.org/s/151224/.
+- cheer_1: "Shouting Yeah" by tonsil5, https://freesound.org/s/416843/.
+- cheer_2: "Woo Hoo" by Rocotilos, https://freesound.org/s/341488/.
+- laugh_1..3: "Ha ha ha" by esperar, https://freesound.org/s/170782/ (three laughs cut from it).
+- laugh_4: "man laugh" by tadiyan, https://freesound.org/s/693938/.
+- birdcall_1..2: "Owl Hoot" by Breviceps, https://freesound.org/s/465697/ (two hoots, band-passed and levelled).

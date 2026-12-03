@@ -14,5 +14,7 @@
   "talk.jaymoskingdoms.crime_word.threaten.yes": "A-all right! I won't say a thing.",
   "talk.jaymoskingdoms.crime_word.threaten.no": "You don't scare me! Guards!",
   "recall.jaymoskingdoms.about_heard.crime.0": "They say %1$s was at their %2$s. %3$s told me.",
-  "recall.jaymoskingdoms.about_heard.crime.1": "Word is %1$s is guilty of %2$s. Watch your things."
+  "recall.jaymoskingdoms.about_heard.crime.1": "Word is %1$s is guilty of %2$s. Watch your things.",
+  "talk.jaymoskingdoms.crime_word.shush.yes": "...I didn't see anything. I didn't.",
+  "talk.jaymoskingdoms.crime_word.shush.no": "Don't you shush me! Guards!"
 }

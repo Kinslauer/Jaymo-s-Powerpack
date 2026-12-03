@@ -15,7 +15,8 @@ import net.minecraft.world.entity.player.Player;
  * An emote from the ] wheel ({@link Emotes}) drawn on a player: the wave, the main hand raised high and swung side to
  * side, eased in and out; or the taunt's beckon, the off hand held out palm up and the main hand curling twice toward
  * you; the clap, both hands up in front of the chest, snapped together at each clap and opening again; the whistle, the
- * main hand's fingers at the lips, the head tipped up a little. Read onto the render state with the meditating pose, and
+ * main hand's fingers at the lips, the head tipped up a little; and the gestures from snap to stomp ({@link #gesture}).
+ * Read onto the render state with the meditating pose, and
  * laid on right after it.
  */
 public final class EmotePose {
@@ -27,6 +28,9 @@ public final class EmotePose {
 	public static final RenderStateDataKey<Float> CLAP = RenderStateDataKey.create(() -> "jaymospowers:clap");
 	/** How far into the whistle (ticks), or none. */
 	public static final RenderStateDataKey<Float> WHISTLE = RenderStateDataKey.create(() -> "jaymospowers:whistle");
+	/** Which gesture (snap to stomp, {@link Emotes#SNAP}..), and how far into it (ticks), or none. */
+	public static final RenderStateDataKey<Integer> GESTURE = RenderStateDataKey.create(() -> "jaymospowers:gesture");
+	public static final RenderStateDataKey<Float> GESTURE_T = RenderStateDataKey.create(() -> "jaymospowers:gesture_t");
 	/** The clap: how far each arm turns in to bring the hands together, and how far apart they open between claps (radians). */
 	private static final float CLAP_IN = 0.42F, CLAP_APART = 0.12F;
 	/** Easing in and out (ticks), and how fast the hand swings (radians a tick). */
@@ -44,6 +48,9 @@ public final class EmotePose {
 		state.setData(CLAP, c >= 0.0F ? c : null);
 		float w = entity instanceof Player player ? Emotes.whistling(player, partialTicks) : -1.0F;
 		state.setData(WHISTLE, w >= 0.0F ? w : null);
+		float g = entity instanceof Player player ? Emotes.gestureTime(player, partialTicks) : -1.0F;
+		state.setData(GESTURE, g >= 0.0F ? Emotes.gesture((Player)entity) : null);
+		state.setData(GESTURE_T, g >= 0.0F ? g : null);
 	}
 
 	public static void applyModel(Model<?> model, Object renderState) {
@@ -61,6 +68,11 @@ public final class EmotePose {
 		Float whistle = state.getData(WHISTLE);
 		if (whistle != null) {
 			whistle(h, state, whistle);
+		}
+		Integer gesture = state.getData(GESTURE);
+		Float gt = state.getData(GESTURE_T);
+		if (gesture != null && gt != null) {
+			gesture(h, state, gesture, gt);
 		}
 		Float t = state.getData(KEY);
 		if (t == null) {
@@ -123,5 +135,102 @@ public final class EmotePose {
 		off.yRot = Mth.lerp(k, off.yRot, out * 0.35F);
 		off.zRot = Mth.lerp(k, off.zRot, 0.0F);
 		h.head.xRot = Mth.lerp(k, h.head.xRot, h.head.xRot - 0.15F);
+	}
+
+	/** Eased 0..1..0 over a gesture {@code length} ticks long. */
+	static float ease(float t, float length) {
+		float k = Mth.clamp(Math.min(t, length - t) / EASE, 0.0F, 1.0F);
+		return k * k * (3.0F - 2.0F * k);
+	}
+
+	/**
+	 * The gestures: snap (main hand out at chest height, the fingers flicking at the snap); shush (a finger to the lips,
+	 * head bowed a touch); cheer (both arms flung up, pumping); bow (a bend at the waist, head down, arms hanging); laugh
+	 * (head thrown back and shaking, hands at the belly); bird call (both hands cupped at the mouth); stomp (a knee raised
+	 * and stamped down).
+	 */
+	private static void gesture(HumanoidModel<?> h, AvatarRenderState state, int kind, float t) {
+		float length = Emotes.TICKS[kind - Emotes.SNAP];
+		float k = ease(t, length);
+		boolean right = state.mainArm == HumanoidArm.RIGHT;
+		ModelPart main = right ? h.rightArm : h.leftArm, off = right ? h.leftArm : h.rightArm;
+		float out = right ? 1.0F : -1.0F;
+		switch (kind) {
+			case Emotes.SNAP -> {
+				k = ease(t, length) > 0.0F ? Mth.clamp(Math.min(t, length - t) / 3.0F, 0.0F, 1.0F) : 0.0F;
+				float flick = t > 3.0F && t < 6.0F ? 0.25F : 0.0F;
+				main.xRot = Mth.lerp(k, main.xRot, -1.25F - flick);
+				main.yRot = Mth.lerp(k, main.yRot, -out * 0.15F);
+				main.zRot = Mth.lerp(k, main.zRot, out * flick);
+			}
+			case Emotes.SHUSH -> {
+				main.xRot = Mth.lerp(k, main.xRot, -2.05F);
+				main.yRot = Mth.lerp(k, main.yRot, -out * 0.45F);
+				main.zRot = Mth.lerp(k, main.zRot, 0.0F);
+				h.head.xRot = Mth.lerp(k, h.head.xRot, h.head.xRot + 0.12F);
+			}
+			case Emotes.CHEER -> {
+				float pump = 0.18F * Mth.sin(t * 0.7F);
+				h.rightArm.xRot = Mth.lerp(k, h.rightArm.xRot, -2.85F + pump);
+				h.rightArm.yRot = Mth.lerp(k, h.rightArm.yRot, 0.0F);
+				h.rightArm.zRot = Mth.lerp(k, h.rightArm.zRot, 0.35F);
+				h.leftArm.xRot = Mth.lerp(k, h.leftArm.xRot, -2.85F - pump);
+				h.leftArm.yRot = Mth.lerp(k, h.leftArm.yRot, 0.0F);
+				h.leftArm.zRot = Mth.lerp(k, h.leftArm.zRot, -0.35F);
+				h.head.xRot = Mth.lerp(k, h.head.xRot, h.head.xRot - 0.25F);
+			}
+			case Emotes.BOW -> {
+				if (state.isCrouching) {
+					h.head.xRot = Mth.lerp(k, h.head.xRot, h.head.xRot + 0.4F);
+					return;
+				}
+				// as the crouch bends the body (HumanoidModel's own numbers), a little deeper, the legs left straight
+				h.body.xRot = Mth.lerp(k, h.body.xRot, 0.6F);
+				h.body.y += 3.2F * k;
+				h.head.y += 4.2F * k;
+				h.head.xRot = Mth.lerp(k, h.head.xRot, 0.5F);
+				h.rightArm.y += 3.2F * k;
+				h.leftArm.y += 3.2F * k;
+				h.rightArm.xRot = Mth.lerp(k, h.rightArm.xRot, 0.6F);
+				h.leftArm.xRot = Mth.lerp(k, h.leftArm.xRot, 0.6F);
+				h.rightArm.zRot = Mth.lerp(k, h.rightArm.zRot, 0.05F);
+				h.leftArm.zRot = Mth.lerp(k, h.leftArm.zRot, -0.05F);
+				h.rightLeg.z += 4.0F * k;
+				h.leftLeg.z += 4.0F * k;
+				h.rightLeg.y -= 0.2F * k;
+				h.leftLeg.y -= 0.2F * k;
+			}
+			case Emotes.LAUGH -> {
+				float shake = Math.abs(Mth.sin(t * 1.4F));
+				h.head.xRot = Mth.lerp(k, h.head.xRot, -0.35F - 0.12F * shake);
+				h.body.xRot = Mth.lerp(k, h.body.xRot, -0.05F * shake);
+				h.rightArm.xRot = Mth.lerp(k, h.rightArm.xRot, -0.55F);
+				h.rightArm.yRot = Mth.lerp(k, h.rightArm.yRot, -0.55F);
+				h.rightArm.zRot = Mth.lerp(k, h.rightArm.zRot, 0.0F);
+				h.leftArm.xRot = Mth.lerp(k, h.leftArm.xRot, -0.55F);
+				h.leftArm.yRot = Mth.lerp(k, h.leftArm.yRot, 0.55F);
+				h.leftArm.zRot = Mth.lerp(k, h.leftArm.zRot, 0.0F);
+			}
+			case Emotes.BIRD_CALL -> {
+				h.rightArm.xRot = Mth.lerp(k, h.rightArm.xRot, -2.1F);
+				h.rightArm.yRot = Mth.lerp(k, h.rightArm.yRot, -0.5F);
+				h.rightArm.zRot = Mth.lerp(k, h.rightArm.zRot, 0.0F);
+				h.leftArm.xRot = Mth.lerp(k, h.leftArm.xRot, -2.1F);
+				h.leftArm.yRot = Mth.lerp(k, h.leftArm.yRot, 0.5F);
+				h.leftArm.zRot = Mth.lerp(k, h.leftArm.zRot, 0.0F);
+				h.head.xRot = Mth.lerp(k, h.head.xRot, h.head.xRot - 0.15F);
+			}
+			case Emotes.STOMP -> {
+				// up over the first ticks, down hard at the stamp
+				float lift = t < 4.0F ? t / 4.0F : Math.max(0.0F, 1.0F - (t - 4.0F) / 1.5F);
+				ModelPart leg = right ? h.rightLeg : h.leftLeg;
+				leg.xRot = Mth.lerp(lift, leg.xRot, -1.0F);
+				leg.z -= 2.0F * lift;
+				off.xRot = Mth.lerp(lift, off.xRot, 0.25F);
+				main.zRot = Mth.lerp(lift, main.zRot, out * 0.2F);
+			}
+			default -> {
+			}
+		}
 	}
 }

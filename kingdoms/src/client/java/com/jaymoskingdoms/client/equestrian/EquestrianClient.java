@@ -50,10 +50,10 @@ import org.jspecify.annotations.Nullable;
  * (0.5.34) Riding, client side: the scroll wheel shifts gait, sprint bursts at the gallop, and the HUD (bottom right,
  * right of the hotbar, above the powers' chips, in Wind's style) shows the breed, the gait and a stamina bar with the
  * mark where a blown horse gets its wind back. A tamed horse's inventory screen shows its breed and stats.
- * (0.5.44) Bond and tack: the whistle (N) and trick (J; hold back for the kick) keys, hunger and thirst bars over the
+ * (0.5.44) Bond and tack: the trick key (J; hold back for the kick; the horse whistle is the ] wheel's Whistle now), hunger and thirst bars over the
  * stamina bar (and under the crosshair when you look at your horse), the tack screen and its button on the horse's own
  * screen, and the stats only for a horse that trusts you enough.
- * (0.7.305, ideas from Icy's Better Horses) Hold the whistle key for the command wheel ({@link HorseWheelScreen}); double-tap
+ * (0.7.305, ideas from Icy's Better Horses) The command wheel ({@link HorseWheelScreen}), from the ] wheel's Horse slot; double-tap
  * forward in the saddle to ride on without holding it (back stops); the HUD shows riding on and the charge; a Rider
  * holding a saddle sees a wild horse's breed, sex and stats under the crosshair; the handbook.
  */
@@ -76,19 +76,16 @@ public final class EquestrianClient {
 	private static boolean sentSprint;
 
 	private static final int TAG_RANGE = 8;
-	/** (0.7.305) Hold the whistle this many ticks for the wheel (shorter: a whistle); two taps of forward this close together ride on. */
-	private static final int WHEEL_HOLD = 6, DOUBLE_TAP = 7;
+	/** Two taps of forward this close together (ticks) ride on. */
+	private static final int DOUBLE_TAP = 7;
 	private static final int CHARGE_COLOR = 0xFF9A4A, CRUISE_COLOR = 0xBFF4EA;
 	private static final int MARE_COLOR = 0xFF9AC8, STALLION_COLOR = 0x8AC8FF;
 	/** (0.7.445) A coat's name in the readouts: plain, and a rare (or moonlit) one. */
 	static final int COAT_COLOR = 0xC8B8A0, RARE_COAT_COLOR = 0xFFD966;
-	/** How long the whistle's been held (-1: it opened the wheel; wait for it to come up). */
-	private static int whistleHeld;
 	/** Riding on without holding forward; the tick forward was last pressed; whether it was down last tick. */
 	private static boolean cruising;
 	private static int lastForward = -100;
 	private static boolean forwardWas;
-	private static KeyMapping whistleKey;
 	private static KeyMapping trickKey;
 
 	/** (Implemented by {@code AbstractMountInventoryScreenMixin}) the animal a mount screen is for. */
@@ -142,7 +139,11 @@ public final class EquestrianClient {
 		HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, JaymosKingdoms.id("equestrian"), EquestrianClient::hud);
 		// 0.5.44: bond and tack
 		KeyMapping.Category category = KeyMapping.Category.register(JaymosKingdoms.id("equestrian"));
-		whistleKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymoskingdoms.whistle", InputConstants.KEY_N, category));
+		// (the whistle key is gone: Jaymo's Powers' ] wheel whistles for your horse, and has the command wheel as a slot of
+		// its own; Andy, 2026-12-03, "freeing that bind")
+		net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().put("jaymoskingdoms:horse_wheel_known",
+			(java.util.function.Predicate<Player>)player -> com.jaymoskingdoms.TreeLocks.has(player, com.jaymoskingdoms.TreeLocks.Lock.WHISTLE));
+		net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().put("jaymoskingdoms:horse_wheel_open", (Runnable)EquestrianClient::openWheel);
 		trickKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymoskingdoms.trick", InputConstants.KEY_J, category));
 		// (0.7.110) free rein: the camera free, the keys turn the horse toward it
 		FreeReinClient.register(category);
@@ -172,27 +173,6 @@ public final class EquestrianClient {
 	}
 
 	private static void tick(Minecraft minecraft) {
-		// (0.7.305) a tap whistles; held, the command wheel opens
-		boolean whistling = whistleKey.isDown();
-		while (whistleKey.consumeClick()) {
-			if (whistleHeld == 0) {
-				whistleHeld = 1;
-			}
-		}
-		if (whistling && whistleHeld > 0) {
-			if (++whistleHeld > WHEEL_HOLD && minecraft.player != null && minecraft.gui.screen() == null) {
-				whistleHeld = -1;
-				// (Andy's skill-tree locks) the wheel is learned: Horseman (the server refuses its commands too)
-				if (com.jaymoskingdoms.TreeLocks.check(minecraft.player, com.jaymoskingdoms.TreeLocks.Lock.WHISTLE)) {
-					minecraft.gui.setScreen(new HorseWheelScreen(whistleKey, commanded(minecraft.player)));
-				}
-			}
-		} else if (!whistling) {
-			if (whistleHeld > 0 && minecraft.player != null) {
-				ClientPlayNetworking.send(new Bonding.Whistle());
-			}
-			whistleHeld = 0;
-		}
 		while (trickKey.consumeClick()) {
 			if (ridden(minecraft.player) != null) {
 				ClientPlayNetworking.send(new Bonding.Trick(minecraft.options.keyDown.isDown()));
@@ -247,6 +227,18 @@ public final class EquestrianClient {
 		cruising = !cruising && ridden(player) != null;
 		if (player != null && ridden(player) != null) {
 			player.sendOverlayMessage(Component.translatable(cruising ? "message.jaymoskingdoms.ride_on" : "message.jaymoskingdoms.ride_off"));
+		}
+	}
+
+	/** (Jaymo's Powers' ] wheel, its Horse slot) the command wheel, chosen with a click. */
+	private static void openWheel() {
+		Minecraft minecraft = Minecraft.getInstance();
+		if (minecraft.player == null || minecraft.gui.screen() != null) {
+			return;
+		}
+		// (Andy's skill-tree locks) the wheel is learned: Horseman (the server refuses its commands too)
+		if (com.jaymoskingdoms.TreeLocks.check(minecraft.player, com.jaymoskingdoms.TreeLocks.Lock.WHISTLE)) {
+			minecraft.gui.setScreen(new HorseWheelScreen(null, commanded(minecraft.player)));
 		}
 	}
 

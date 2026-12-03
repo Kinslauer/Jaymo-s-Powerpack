@@ -26,19 +26,35 @@ import org.jspecify.annotations.Nullable;
 /**
  * The ] wheel (Andy, 2026-12-01: "] should give you a wheel, for now it can have two sides, the heritage ability, and
  * emotes, for sitting and a wave"). Hold ] to open it, point the mouse at a slot and let go (or click); a tap of ] does
- * whatever was picked last ({@link #tap}). The left side is
- * the heritage ability (Jaymo's Kingdoms' heritage key, shared as {@link #HERITAGE_NAME} and {@link #HERITAGE_CAST}); the
- * right side the emotes: sit ({@link Sitting}), wave, taunt, clap and whistle ({@link Emotes}; the taunt is {@code combat.Taunt}).
- * It doesn't pause, and the world stays in view. With Clap picked, each tap of ] claps again, so mashing it claps.
+ * whatever was picked last ({@link #tap}). Round the ring from the left: the heritage ability (Jaymo's Kingdoms' heritage
+ * key, shared as {@link #HERITAGE_NAME} and {@link #HERITAGE_CAST}); your horse's orders (Kingdoms' horse wheel, shared as
+ * {@link #HORSE_KNOWN} and {@link #HORSE_OPEN}: it took the old horse whistle key's place, Andy 2026-12-03, "freeing that
+ * bind"); then sit ({@link Sitting}) and the emotes: wave, taunt, clap, whistle, snap, shush, cheer, bow, laugh, bird call
+ * and stomp ({@link Emotes}; the taunt is {@code combat.Taunt}). It doesn't pause, and the world stays in view. With Clap
+ * (or Snap, or Stomp) picked, each tap of ] does it again, so mashing it claps.
  */
 final class ActionWheelScreen extends Screen {
 	/** Jaymo's Kingdoms' share: the player's heritage ability's name (null: no heritage), and what pressing it does. */
 	static final String HERITAGE_NAME = "jaymoskingdoms:heritage_wheel_name", HERITAGE_CAST = "jaymoskingdoms:heritage_wheel_cast";
-	private static final int HERITAGE = 0, SIT = 1, WAVE = 2, TAUNT = 3, CLAP = 4, WHISTLE = 5;
-	private static final String[] IDS = {"heritage", "sit", "wave", "taunt", "clap", "whistle"};
-	/** Where each slot sits on the ring (degrees, clockwise from the right): the heritage side on the left, the emotes on the right. */
-	private static final double[] AT = {180.0, -84.0, -42.0, 0.0, 42.0, 84.0};
-	private static final int RADIUS = 62;
+	/** Kingdoms' share: whether the player has a horse that knows them (a {@code Predicate<Player>}), and opening its wheel (a {@code Runnable}). */
+	static final String HORSE_KNOWN = "jaymoskingdoms:horse_wheel_known", HORSE_OPEN = "jaymoskingdoms:horse_wheel_open";
+	/** The slots, by the number kept for a tap (so old picks still mean the same). */
+	private static final int HERITAGE = 0, SIT = 1, WAVE = 2, TAUNT = 3, CLAP = 4, WHISTLE = 5, HORSE = 6, SNAP = 7, SHUSH = 8, CHEER = 9, BOW = 10,
+		LAUGH = 11, BIRD_CALL = 12, STOMP = 13;
+	private static final String[] IDS = {"heritage", "sit", "wave", "taunt", "clap", "whistle", "horse", "snap", "shush", "cheer", "bow", "laugh",
+		"bird_call", "stomp"};
+	/** The slots round the ring, clockwise from the left (the heritage ability). */
+	private static final int[] RING = {HERITAGE, HORSE, SIT, WAVE, TAUNT, CLAP, WHISTLE, SNAP, SHUSH, CHEER, BOW, LAUGH, BIRD_CALL, STOMP};
+	/** Where each slot sits on the ring (degrees, clockwise from the right), by slot number. */
+	private static final double[] AT = new double[IDS.length];
+
+	static {
+		for (int i = 0; i < RING.length; i++) {
+			AT[RING[i]] = 180.0 + i * 360.0 / RING.length;
+		}
+	}
+
+	private static final int RADIUS = 86;
 	private static final int TILE = 26;
 	private static final int DEAD_ZONE = 24;
 	private static final int ACCENT = 0xFFD8A040;
@@ -74,6 +90,13 @@ final class ActionWheelScreen extends Screen {
 		return shared instanceof Function<?, ?> f ? ((Function<Player, Component>)f).apply(player) : null;
 	}
 
+	/** Whether the player has a horse that knows them, from Jaymo's Kingdoms (false without it). */
+	@SuppressWarnings("unchecked")
+	private static boolean horse(Player player) {
+		Object shared = FabricLoader.getInstance().getObjectShare().get(HORSE_KNOWN);
+		return shared instanceof java.util.function.Predicate<?> p && ((java.util.function.Predicate<Player>)p).test(player);
+	}
+
 	private static Item icon(int slot) {
 		return switch (slot) {
 			case HERITAGE -> Items.BLAZE_POWDER;
@@ -81,7 +104,15 @@ final class ActionWheelScreen extends Screen {
 			case TAUNT -> Items.GOAT_HORN;
 			case CLAP -> Items.NOTE_BLOCK;
 			case WHISTLE -> Items.BELL;
-			default -> Items.FEATHER;
+			case HORSE -> Items.SADDLE;
+			case SNAP -> Items.STRING;
+			case SHUSH -> Items.FEATHER;
+			case CHEER -> Items.FIREWORK_ROCKET;
+			case BOW -> Items.GOLDEN_HELMET;
+			case LAUGH -> Items.SLIME_BALL;
+			case BIRD_CALL -> Items.EGG;
+			case STOMP -> Items.LEATHER_BOOTS;
+			default -> Items.OAK_STAIRS;
 		};
 	}
 
@@ -157,6 +188,19 @@ final class ActionWheelScreen extends Screen {
 			case TAUNT -> ClientPlayNetworking.send(new Emotes.Play(Emotes.TAUNT));
 			case CLAP -> ClientPlayNetworking.send(new Emotes.Play(Emotes.CLAP));
 			case WHISTLE -> ClientPlayNetworking.send(new Emotes.Play(Emotes.WHISTLE));
+			case HORSE -> {
+				if (horse(player) && FabricLoader.getInstance().getObjectShare().get(HORSE_OPEN) instanceof Runnable open) {
+					// (on the next tick: this screen is still closing)
+					Minecraft.getInstance().schedule(open);
+				}
+			}
+			case SNAP -> ClientPlayNetworking.send(new Emotes.Play(Emotes.SNAP));
+			case SHUSH -> ClientPlayNetworking.send(new Emotes.Play(Emotes.SHUSH));
+			case CHEER -> ClientPlayNetworking.send(new Emotes.Play(Emotes.CHEER));
+			case BOW -> ClientPlayNetworking.send(new Emotes.Play(Emotes.BOW));
+			case LAUGH -> ClientPlayNetworking.send(new Emotes.Play(Emotes.LAUGH));
+			case BIRD_CALL -> ClientPlayNetworking.send(new Emotes.Play(Emotes.BIRD_CALL));
+			case STOMP -> ClientPlayNetworking.send(new Emotes.Play(Emotes.STOMP));
 			default -> ClientPlayNetworking.send(new Sitting.Key());
 		}
 	}
@@ -230,17 +274,12 @@ final class ActionWheelScreen extends Screen {
 		if (selected >= 0) {
 			UiStyle.wheelPointer(graphics, cx, cy, RADIUS, TILE, Math.atan2(dy, dx), ACCENT);
 		}
-		// the two sides' names, outside the ring
-		UiStyle.lineCentred(graphics, font, Component.translatable("screen.jaymospowers.action_wheel.side.heritage"), cx - outer - 30, cy - TILE, 60,
-			UiStyle.DIM);
-		UiStyle.lineCentred(graphics, font, Component.translatable("screen.jaymospowers.action_wheel.side.emotes"), cx + outer + 30, cy - 4, 60,
-			UiStyle.DIM);
 		for (int i = 0; i < AT.length; i++) {
 			double t = Math.toRadians(AT[i]);
 			int x = cx + (int)Math.round(Math.cos(t) * RADIUS) - TILE / 2;
 			int y = cy + (int)Math.round(Math.sin(t) * RADIUS) - TILE / 2;
 			boolean picked = i == selected;
-			boolean off = i == HERITAGE && heritage == null;
+			boolean off = i == HERITAGE && heritage == null || i == HORSE && !horse(player);
 			boolean on = i == last();
 			UiStyle.wheelTile(graphics, x, y, TILE, i, picked, picked ? ACCENT : off ? 0x30FFFFFF : on ? 0xA0D8A040 : 0x60FFFFFF);
 			graphics.item(new ItemStack(icon(i)), x + (TILE - 16) / 2, y + (TILE - 16) / 2);
@@ -260,7 +299,8 @@ final class ActionWheelScreen extends Screen {
 		int iy = Math.min(cy + outer + 4, height - 4 - INFO_H);
 		UiStyle.panel(graphics, ix, iy, INFO_W, INFO_H, ACCENT);
 		UiStyle.line(graphics, font, name, ix + 8, iy + 6, INFO_W - 16, ACCENT);
-		String desc = selected < 0 ? "hint" : selected == HERITAGE && heritage == null ? "heritage.none" : IDS[selected] + ".desc";
+		String desc = selected < 0 ? "hint" : selected == HERITAGE && heritage == null ? "heritage.none"
+			: selected == HORSE && !horse(player) ? "horse.none" : IDS[selected] + ".desc";
 		UiStyle.line(graphics, font, Component.translatable("screen.jaymospowers.action_wheel." + desc), ix + 8, iy + 17, INFO_W - 16, UiStyle.DIM);
 	}
 }
