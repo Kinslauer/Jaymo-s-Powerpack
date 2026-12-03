@@ -21,6 +21,11 @@ final class EnvoyScreen extends Screen {
 
 	private final DiplomacyNet.EnvoyOffer offer;
 	private List<FormattedCharSequence> lines = List.of();
+	/** Each paragraph on screen: its first and last line, and what its hover box says (empty: none). */
+	private final List<Para> paras = new ArrayList<>();
+
+	private record Para(Component text, List<Component> tip, int from, int to) {
+	}
 	private boolean answered;
 
 	EnvoyScreen(DiplomacyNet.EnvoyOffer offer) {
@@ -34,21 +39,29 @@ final class EnvoyScreen extends Screen {
 
 	@Override
 	protected void init() {
+		// (on the card: the offer and where you stand; what the treaty does and who the realm is are their hover boxes)
 		List<Component> text = new ArrayList<>();
+		List<List<Component>> tips = new ArrayList<>();
 		Component kind = Component.translatable("treaty.jaymoskingdoms." + this.offer.kind());
 		text.add(Component.translatable(this.offer.renew() ? "gui.jaymoskingdoms.envoy.renew" : "gui.jaymoskingdoms.envoy.offer", this.offer.envoy(), this.offer.realm(), kind,
 			this.offer.days()));
-		text.add(Component.translatable("treaty.jaymoskingdoms." + this.offer.kind() + ".about"));
+		tips.add(List.of(Component.translatable("treaty.jaymoskingdoms." + this.offer.kind() + ".about")));
 		Component creed = Component.translatable("creed.jaymoskingdoms." + this.offer.creed());
-		if (this.offer.playerRealm()) {
-			text.add(Component.translatable("gui.jaymoskingdoms.envoy.realm_player", this.offer.realm(), creed));
-		} else if (!this.offer.temper().isEmpty()) {
-			text.add(Component.translatable("gui.jaymoskingdoms.envoy.realm", this.offer.realm(), creed, Component.translatable("temper.jaymoskingdoms." + this.offer.temper())));
-		}
 		text.add(Component.translatable("gui.jaymoskingdoms.envoy.relation", Component.translatable("relation.jaymoskingdoms." + this.offer.relation()), this.offer.tension()));
+		if (this.offer.playerRealm()) {
+			tips.add(List.of(Component.translatable("gui.jaymoskingdoms.envoy.realm_player", this.offer.realm(), creed)));
+		} else if (!this.offer.temper().isEmpty()) {
+			tips.add(List.of(Component.translatable("gui.jaymoskingdoms.envoy.realm", this.offer.realm(), creed,
+				Component.translatable("temper.jaymoskingdoms." + this.offer.temper()))));
+		} else {
+			tips.add(List.of());
+		}
 		List<FormattedCharSequence> out = new ArrayList<>();
-		for (Component c : text) {
-			out.addAll(this.font.split(c, W - 2 * PAD));
+		this.paras.clear();
+		for (int i = 0; i < text.size(); i++) {
+			int from = out.size();
+			out.addAll(this.font.split(text.get(i), W - 2 * PAD));
+			this.paras.add(new Para(text.get(i), tips.get(i), from, out.size()));
 			out.add(FormattedCharSequence.EMPTY);
 		}
 		this.lines = out;
@@ -86,6 +99,11 @@ final class EnvoyScreen extends Screen {
 			ly += Ui.LINE;
 		}
 		super.extractRenderState(graphics, mouseX, mouseY, a);
+		for (Para p : this.paras) {
+			if (!p.tip().isEmpty() && Ui.over(mouseX, mouseY, x + PAD, y + 27 + p.from() * Ui.LINE, W - 2 * PAD, (p.to() - p.from()) * Ui.LINE)) {
+				Ui.hover(graphics, this.font, p.text(), p.tip(), mouseX, mouseY);
+			}
+		}
 	}
 
 	@Override

@@ -103,14 +103,13 @@ final class FishermanScreen extends Screen {
 		int cx = x + marketW() + PAD, cy = y + UiStyle.HEADER, cw = W - marketW() - 2 * PAD;
 		UiStyle.line(graphics, font, Component.translatable("gui.jaymospowers.fisherman.contest"), cx, cy, cw, ACCENT);
 		cy += 12;
-		Component status = switch (view.contest()) {
-			case 1 -> Component.translatable("gui.jaymospowers.fisherman.contest.entered", view.day() - view.today());
-			case 2 -> Component.translatable("gui.jaymospowers.fisherman.contest.running");
-			case 3 -> Component.translatable(view.won() ? "gui.jaymospowers.fisherman.contest.won" : "gui.jaymospowers.fisherman.contest.results");
-			default -> view.day() == view.today() ? Component.translatable("gui.jaymospowers.fisherman.contest.today")
-				: Component.translatable("gui.jaymospowers.fisherman.contest.next", view.day() - view.today());
-		};
+		Component status = status(true);
+		int sy = cy;
 		cy += UiStyle.wrapped(graphics, font, status, cx, cy, cw, 4, UiStyle.LINE, UiStyle.TEXT, false) * UiStyle.LINE;
+		// (when it runs, where to fish and what counts: the status line's hover box)
+		if (view.contest() != 3 && UiStyle.over(mouseX, mouseY, cx, sy - 12, cw, cy - sy + 12)) {
+			UiStyle.hover(graphics, font, Component.translatable("gui.jaymospowers.fisherman.contest"), status(false), mouseX, mouseY);
+		}
 		cy += 4;
 		for (int i = 0; i < view.standings().size() && i < 6; i++) {
 			Fishermen.Standing s = view.standings().get(i);
@@ -127,10 +126,29 @@ final class FishermanScreen extends Screen {
 		cy += 6;
 		UiStyle.line(graphics, font, Component.translatable("gui.jaymospowers.fisherman.water"), cx, cy, cw, ACCENT);
 		cy += 12;
+		// (on screen its name, kind and weight; the tale of it is the hover box)
 		Component rumour = view.legend().isEmpty() ? Component.translatable("gui.jaymospowers.fisherman.no_legend")
 			: Component.translatable("gui.jaymospowers.fisherman.legend", view.legend(), Component.translatable(view.legendSpecies()),
 				String.valueOf(Math.round(view.legendKg())));
-		UiStyle.wrapped(graphics, font, rumour, cx, cy, cw, 6, UiStyle.LINE, UiStyle.DIM, false);
+		Component brief = view.legend().isEmpty() ? Component.translatable("gui.jaymospowers.fisherman.no_legend.short")
+			: Component.translatable("gui.jaymospowers.fisherman.legend.short", view.legend(), Component.translatable(view.legendSpecies()),
+				String.valueOf(Math.round(view.legendKg())));
+		int lines = UiStyle.wrapped(graphics, font, brief, cx, cy, cw, 2, UiStyle.LINE, UiStyle.DIM, false);
+		if (UiStyle.over(mouseX, mouseY, cx, cy - 12, cw, lines * UiStyle.LINE + 12)) {
+			UiStyle.hover(graphics, font, Component.translatable("gui.jaymospowers.fisherman.water"), rumour, mouseX, mouseY);
+		}
+	}
+
+	/** The contest's state: in a few words ({@code brief}, on the screen), or in full (its hover box). */
+	private Component status(boolean brief) {
+		String end = brief ? ".short" : "";
+		return switch (view.contest()) {
+			case 1 -> Component.translatable("gui.jaymospowers.fisherman.contest.entered" + end, view.day() - view.today());
+			case 2 -> Component.translatable("gui.jaymospowers.fisherman.contest.running" + end);
+			case 3 -> Component.translatable(view.won() ? "gui.jaymospowers.fisherman.contest.won" : "gui.jaymospowers.fisherman.contest.results");
+			default -> view.day() == view.today() ? Component.translatable("gui.jaymospowers.fisherman.contest.today" + end)
+				: Component.translatable("gui.jaymospowers.fisherman.contest.next" + end, view.day() - view.today());
+		};
 	}
 
 	private void button(GuiGraphicsExtractor graphics, int mouseX, int mouseY, int x, int y, int w, Component label) {
@@ -159,9 +177,7 @@ final class FishermanScreen extends Screen {
 			int cx = x + marketW() + PAD, cw = W - marketW() - 2 * PAD;
 			// the enter button sits under the status line(s): find it by its row
 			int cy = y + UiStyle.HEADER + 12;
-			Component status = view.day() == view.today() ? Component.translatable("gui.jaymospowers.fisherman.contest.today")
-				: Component.translatable("gui.jaymospowers.fisherman.contest.next", view.day() - view.today());
-			int lines = Math.min(4, font.split(status, cw).size());
+			int lines = Math.min(4, font.split(status(true), cw).size());
 			cy += lines * UiStyle.LINE + 4 + Math.min(6, view.standings().size()) * 10 + 2;
 			if (UiStyle.over(mouseX, mouseY, cx, cy, cw, 14)) {
 				ClientPlayNetworking.send(new Fishermen.Action(view.villager(), Fishermen.Action.ENTER, 0));

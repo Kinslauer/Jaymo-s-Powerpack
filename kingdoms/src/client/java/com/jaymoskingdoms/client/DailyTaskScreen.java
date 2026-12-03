@@ -79,7 +79,11 @@ final class DailyTaskScreen extends Screen {
 		Ui.line(graphics, this.font, Component.translatable("menu.jaymoskingdoms.tab.daily"), x + PAD, y + 8, w, Ui.GOLD);
 		Ui.rule(graphics, x + 6, x + W - 6, y + 20);
 		if (!live) {
-			Ui.wrapped(graphics, this.font, Component.translatable("gui.jaymoskingdoms.daily.waiting"), x + PAD, y + 28, w, 4, Ui.LINE, Ui.DIM, false);
+			Component wait = Component.translatable("gui.jaymoskingdoms.daily.waiting.short");
+			Ui.line(graphics, this.font, wait, x + PAD, y + 28, w, Ui.DIM);
+			if (Ui.over(mouseX, mouseY, x + PAD, y + 26, w, 12)) {
+				Ui.hover(graphics, this.font, wait, Component.translatable("gui.jaymoskingdoms.daily.waiting"), mouseX, mouseY);
+			}
 			super.extractRenderState(graphics, mouseX, mouseY, a);
 			return;
 		}
@@ -94,8 +98,13 @@ final class DailyTaskScreen extends Screen {
 			by + 9, w / 2 - 4, Ui.HINT);
 		int sy = by + 24;
 		Ui.line(graphics, this.font, Component.translatable("gui.jaymoskingdoms.daily.streak", DailyTasks.streakNow(s), s.best()), x + PAD, sy, w, Ui.TEXT);
-		Component pays = Component.translatable("gui.jaymoskingdoms.daily.pays", Money.text(Money.worth(DailyTasks.payNow(s))), DailyTasks.STREAK_MOST);
+		Component pay = Money.text(Money.worth(DailyTasks.payNow(s)));
+		Component pays = Component.translatable("gui.jaymoskingdoms.daily.pays.short", pay);
 		Ui.line(graphics, this.font, pays, x + PAD, sy + 12, w, Ui.DIM);
+		// (how the streak grows the pay: the pay line's hover box)
+		if (Ui.over(mouseX, mouseY, x + PAD, sy - 2, w, 26)) {
+			Ui.hover(graphics, this.font, pays, Component.translatable("gui.jaymoskingdoms.daily.pays", pay, DailyTasks.STREAK_MOST), mouseX, mouseY);
+		}
 		boolean ready = s.done() && !s.claimed();
 		Ui.line(graphics, this.font, Component.translatable(s.claimed() ? "gui.jaymoskingdoms.daily.claimed" : s.done() ? "gui.jaymoskingdoms.daily.ready" : "gui.jaymoskingdoms.daily.open"),
 			x + PAD, buttonY() + 4, w - BUTTON_W - 8, s.claimed() ? Ui.GOOD : s.done() ? Ui.GOLD : Ui.DIM);

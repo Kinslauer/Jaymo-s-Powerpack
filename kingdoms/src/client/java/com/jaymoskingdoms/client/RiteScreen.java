@@ -2,6 +2,7 @@ package com.jaymoskingdoms.client;
 
 import com.jaymoskingdoms.Patron;
 import com.jaymoskingdoms.Rites;
+import java.util.List;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import com.jaymoskingdoms.client.ui.FlatButton;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -15,7 +16,7 @@ import net.minecraft.util.FormattedCharSequence;
  * cleric offers the rite from MCA's Interact page: what it does, the price, Pay or Not now. Names and numbers only.
  */
 final class RiteScreen extends Screen {
-	private static final int W = 240, H = 132;
+	private static final int W = 240, H = 104;
 	private final Rites.OpenRite offer;
 	private final Patron from;
 	private final Patron to;
@@ -76,12 +77,16 @@ final class RiteScreen extends Screen {
 		ty = paragraph(graphics, trial
 			? Component.translatable("gui.jaymoskingdoms.rite.trial", this.from.named(), this.offer.daysLeft())
 			: Component.translatable("gui.jaymoskingdoms.rite.streak", this.from.named(), this.to.named()), tx, ty, tw, Ui.TEXT);
-		ty = paragraph(graphics, Component.translatable(trial ? "gui.jaymoskingdoms.rite.after" : "gui.jaymoskingdoms.rite.after_streak", this.offer.daysAfter()), tx, ty + 2, tw, Ui.DIM);
-		ty = paragraph(graphics, Component.translatable("gui.jaymoskingdoms.rite.scar"), tx, ty + 2, tw, Ui.HINT);
-		ty = paragraph(graphics, Component.translatable("gui.jaymoskingdoms.rite.price", this.offer.price()), tx, ty + 2, tw, Ui.TEXT);
+		ty = paragraph(graphics, Component.translatable("gui.jaymoskingdoms.rite.price", this.offer.price()), tx, ty + 4, tw, Ui.TEXT);
 		if (!this.offer.canPay()) {
 			paragraph(graphics, Component.translatable("gui.jaymoskingdoms.rite.cannot"), tx, ty, tw, Ui.BAD);
 		}
 		super.extractRenderState(graphics, mouseX, mouseY, a);
+		// (what the rite does, and the scar it leaves: the hover box over the text or the Pay button)
+		if (Ui.over(mouseX, mouseY, x, y, W, 52) || Ui.over(mouseX, mouseY, x + 10, y + H - 24, 80, 16)) {
+			Ui.hover(graphics, this.font, this.title, List.of(
+				Component.translatable(trial ? "gui.jaymoskingdoms.rite.after" : "gui.jaymoskingdoms.rite.after_streak", this.offer.daysAfter()),
+				Component.translatable("gui.jaymoskingdoms.rite.scar").withColor(Ui.HINT)), mouseX, mouseY);
+		}
 	}
 }

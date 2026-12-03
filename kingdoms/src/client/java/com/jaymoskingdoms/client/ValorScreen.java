@@ -96,15 +96,19 @@ final class ValorScreen extends Screen {
 				Component.translatable("valor.jaymoskingdoms.wings." + com.jaymoskingdoms.ValorWings.DESIGNS[data.wingDesign()])));
 		}
 		// (0.7.410) ki and magic leave it dormant; a power holds it back
-		if (Valor.unbound(player)) {
-			left.add(Component.translatable("gui.jaymoskingdoms.valor.unbound").withColor(Ui.DIM));
-		} else if (Valor.powered(player)) {
-			left.add(Component.translatable("gui.jaymoskingdoms.valor.powered").withColor(Ui.DIM));
+		// (the short word on the card; what it means is its hover box)
+		String held = Valor.unbound(player) ? "unbound" : Valor.powered(player) ? "powered" : null;
+		if (held != null) {
+			left.add(Component.translatable("gui.jaymoskingdoms.valor." + held + ".short").withColor(Ui.DIM));
 		}
 		for (Component c : left) {
+			int from = ly;
 			for (var line : this.font.split(c, lw)) {
 				graphics.text(this.font, line, lx, ly, c.getStyle().getColor() == null ? Ui.TEXT : ARGB.opaque(c.getStyle().getColor().getValue()));
 				ly += Ui.LINE + 1;
+			}
+			if (held != null && c == left.getLast() && Ui.over(mouseX, mouseY, lx, from - 1, lw, ly - from)) {
+				Ui.hover(graphics, this.font, c, Component.translatable("gui.jaymoskingdoms.valor." + held), mouseX, mouseY);
 			}
 			ly += 2;
 		}
@@ -139,7 +143,10 @@ final class ValorScreen extends Screen {
 				e.getValue()), rx, ry, w / 2 - 14, Ui.TEXT);
 			ry += Ui.LINE + 1;
 		}
-		Ui.line(graphics, this.font, Component.translatable("gui.jaymoskingdoms.valor.hint"), x + 9, y + PANEL_H - 15, w - 90, Ui.HINT);
+		// (the keys: the name's hover box)
+		if (Ui.over(mouseX, mouseY, x, y, w - 140, 30)) {
+			Ui.hover(graphics, this.font, Component.literal(capital(data.name())), Component.translatable("gui.jaymoskingdoms.valor.hint"), mouseX, mouseY);
+		}
 		super.extractRenderState(graphics, mouseX, mouseY, a);
 	}
 

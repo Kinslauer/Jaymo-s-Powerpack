@@ -67,7 +67,7 @@ public final class ShopStalls {
 		long rent = Money.worth(RENT);
 		new CityCard.Builder(pos, title(stall))
 			.line(Component.translatable("trade_city.jaymoskingdoms.stall.free", Money.text(level, pos, rent), RENT_DAYS))
-			.line(Component.translatable("trade_city.jaymoskingdoms.stall.how"))
+			.about(Component.translatable("trade_city.jaymoskingdoms.stall.how"))
 			.option(Component.translatable("trade_city.jaymoskingdoms.stall.rent", Money.text(level, pos, rent)), Money.canPay(player, rent), () -> {
 				if (stall.held() || stall.isRemoved() || !Money.charge(player, rent)) {
 					return;

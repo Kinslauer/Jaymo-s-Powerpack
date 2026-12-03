@@ -260,9 +260,10 @@ final class RetakingScreen extends Screen {
 		Ui.rule(graphics, px + 6, px + w - LIST_W - 6, y + HEADER - 4);
 		int ry = y + HEADER, bottom = y + h - 6, textW = pw - 34;
 		if (!reached(shown)) {
-			for (FormattedCharSequence line : this.font.split(Component.translatable("menu.jaymoskingdoms.story.not_yet"), pw - 20)) {
-				graphics.text(this.font, line, px + 10, ry + 2, Ui.DIM, false);
-				ry += Ui.LINE + 1;
+			// (an act not reached: its header says Locked; how to reach it is the header's hover box)
+			if (Ui.over(mouseX, mouseY, px, y, pw, HEADER - 4)) {
+				Ui.hoverLocked(graphics, this.font, Component.translatable("menu.jaymoskingdoms.story.act", shown.ordinal() + 1, actName(shown)), null,
+					Component.translatable("menu.jaymoskingdoms.story.not_yet"), mouseX, mouseY);
 			}
 		} else {
 			List<Retaking.Milestone> goals = new ArrayList<>();

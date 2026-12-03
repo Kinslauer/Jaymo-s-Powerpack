@@ -41,9 +41,7 @@ final class UnboundKeyScreen extends Screen {
 
 	@Override
 	protected void init() {
-		Component action = Component.translatable(this.mapping.getName());
-		this.lines = this.font.split(Component.translatable("screen.jaymospowers.unbound_key.body", action,
-			this.mapping.getCategory().label()), W - PAD * 2);
+		this.lines = this.font.split(Component.translatable("screen.jaymospowers.unbound_key.body.short"), W - PAD * 2);
 		int y = top() + panelH() - PAD - UiStyle.BUTTON_H;
 		int half = (W - PAD * 3) / 2;
 		addRenderableWidget(FlatButton.builder(Component.translatable("screen.jaymospowers.unbound_key.later"), b -> onClose())
@@ -97,5 +95,10 @@ final class UnboundKeyScreen extends Screen {
 			ty += UiStyle.LINE + 2;
 		}
 		super.extractRenderState(graphics, mouseX, mouseY, a);
+		// (whose key it is, Esc, and where to change it later: the hover box over the panel's text)
+		if (UiStyle.over(mouseX, mouseY, x, y, W, ty - y)) {
+			UiStyle.hover(graphics, this.font, Component.translatable(this.mapping.getName()), Component.translatable("screen.jaymospowers.unbound_key.body",
+				Component.translatable(this.mapping.getName()), this.mapping.getCategory().label()), mouseX, mouseY);
+		}
 	}
 }
