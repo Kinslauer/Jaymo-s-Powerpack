@@ -163,6 +163,8 @@ public final class ArsenalPower implements Power {
 		ArsenalLeaning.init();
 		ArsenalFar.init();
 		ArsenalFootwork.init();
+		ArsenalRack.init();
+		ArsenalAirGuns.init();
 		ArsenalGuard.init();
 		ArsenalReach.init();
 		ArsenalAnywhere.init();
@@ -416,6 +418,7 @@ public final class ArsenalPower implements Power {
 		ArsenalStorm.onLost(player);
 		ArsenalRide.onLost(player);
 		ArsenalChains.onLost(player);
+		ArsenalRack.onLost(player);
 		ArsenalStanding.closeAll(player, false);
 		ArsenalPlaces.forget(player);
 		PENDING.remove(player.getUUID());
@@ -660,7 +663,8 @@ public final class ArsenalPower implements Power {
 		for (int i = 0; i < stacks.size(); i++) {
 			ItemStack stack = stacks.get(i);
 			stack.set(Summoned.TYPE, tag);
-			if (i == 0 && player.getMainHandItem().isEmpty()) {
+			// (the rift rack) a weapon already in hand goes into the rack first, if there's room for its kind
+			if (i == 0 && (player.getMainHandItem().isEmpty() || ArsenalRack.offer(player, player.getMainHandItem()))) {
 				player.setItemInHand(InteractionHand.MAIN_HAND, stack);
 			} else {
 				// into the inventory; at your feet if it's full (where it dissolves after a few seconds)
