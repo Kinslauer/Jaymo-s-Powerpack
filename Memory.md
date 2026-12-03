@@ -7,3 +7,9 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-03 mythos-k7: Boldness now grants Resistance I, and a furnace recipe converts amphora to oil.
 - 2026-12-03 road-traders: PR #2691 was merged into master.
 - 2026-12-03 road-traders: The item moved to Agents/Done.
+- 2026-12-03 mythos-c1: mythos-p2 was merged into the vault.
+- 2026-12-03 mythos-c1: The task status changed from blocked to open.
+- 2026-12-03 mythos-k2: mythos-k1 merged into the vault.
+- 2026-12-03 mythos-k2: The task status changed from blocked to open.
+- 2026-12-03 mythos-p1: Two tasks were merged into the main vault.
+- 2026-12-03 mythos-p1: The status changed from blocked to open.
