@@ -11908,3 +11908,9 @@ and the endings, and Powers plays the beats (`ZFighterTales`). Without Kingdoms 
 - **The dark master's offer**: a few days later he's been seen at the nearest barbarian camp. Follow his footprints (and his dropped training band) to find him on his knees, bleeding under the dark master's lessons. Talk him out of it (calm or friendly on the wheel: taking his challenge, helping him up after the duel, meeting him in the tournament and carrying his band all count; refusing him or letting him go to the tournament alone count against) or fight him: beaten and brought round he's saved, killed the road ends, walked away from he's lost.
 - **Which road**: saved, he drops in unasked whenever an invading army or a raider band is on you, fights beside you (never you, the townsfolk or the guards) and flies off when it's done. Lost, he wears the crimson mark and leads the next invasion near you as its tyrant, at least 3 days on; beat him down and bring him round instead of killing him, and the mark goes out of him and he's back.
 - Built; not played.
+
+## 0.30.90 (2026-12-03): The ] wheel's Wave reaches Kingdoms (a captive's silent call for help) (#2722)
+
+- Waving from the ] wheel now tells Jaymo's Kingdoms you waved (KingdomsCompat.emoteHeard "wave"), so a captive in a
+  camp's chains can wave down a passing patrol, caravan or traveller. Nothing changes without Kingdoms.
+- Built; not played.
