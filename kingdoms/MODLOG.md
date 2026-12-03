@@ -20989,3 +20989,11 @@ Andy's Disasterpiece picks, patch 5 of docs/Disasterpiece-Plan.md (ideas only; o
 - Can't pay for it: the villager grumbles, then by day takes it to its ruler, at the throne while he holds court or by walking up to him when he passes in the street. They stop face to face; he answers by his temper (a noble mostly gives, a tyrant mostly doesn't). Given, the shortfall comes out of the treasury into its purse and it tries again at once; refused, it sulks and asks again a day later (three refusals and it gives up).
 - Talk between two people shares one random colour: both sides' words stand in a chat box of that colour. Speakers act out their words (gesture, point, clap, laugh, rub head, plead, shake head, cry, nod).
 - Built; not played.
+
+## 0.16.28 (2026-12-03): Villagers stop and talk to each other, in one colour, acting it out; sad ones cry with a reason (#2693)
+
+- Two neighbours who meet stand face to face for the whole of it, a remark every 3 seconds (it was under 2), and linger a moment before going on. A greeting between two who don't mind each other mostly goes on into a chat.
+- Each meeting, and each overheard scene, draws its own colour: both people's words stand in chat boxes of it. A spat's or quarrel's words keep their yellow or red.
+- They act out what they say: hands going as they talk, pointing, a nod, a laugh at a joke (the teller too), a clap for a gift, a rub of the head, a jabbed finger and a shaken head in a quarrel.
+- Sadness has a cause: losing a fight, being snubbed or having a plea turned down lowers the mood, and one brought low enough weeps there and then (face in the hands, MCA's crying, tears). Villagers who stay that low weep now and then while a player is near.
+- Built; not played.
