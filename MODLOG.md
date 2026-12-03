@@ -11746,3 +11746,8 @@ and the endings, and Powers plays the beats (`ZFighterTales`). Without Kingdoms 
 - **Bursts 15% more often**: a body as big as the mutant bursts far less often than a man (its bulk cut). Its burst chance is now 1.15 times that (new tag `jaymospowers:bursts_more`, `BlastGore.BURSTS_MORE_SCALE`).
 - Classes: `Dismember` (new `BRUTES` tag, `brute`), `BlastGore` (`fightOver`, `gibs`), `LimbBoxes.applies`; tags `dismemberable`, new `brutes` and `bursts_more`.
 - Built; not played.
+
+## 0.30.71 (2026-12-03): no fake pebbles or shells on the ground (#2684)
+
+- **Ground bits**: Living Horizons' pebbles (little stone cubes on grass, dirt and gravel, which looked like buttons) and shells (on sand) are switched off once per install. They were client-side particles, not blocks, so nothing could pick them up; our own loose rocks, pebble piles and flint are real blocks you can pick up and throw. Players can turn them back on in its settings (K). `client/LivingHorizonsPreset` (new marker `jaymospowers-living-horizons-pebbles-shells-v1`).
+- Compile-checked for syntax only (no game classpath here); not played.
