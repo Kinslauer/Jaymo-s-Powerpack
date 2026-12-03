@@ -291,6 +291,29 @@ public final class RigOcto {
 		return OCTO != null && !stack.isEmpty() && stack.is(Rig.CORE) && stack.getOrDefault(OCTO, false);
 	}
 
+	/**
+	 * Forge grades (Andy's pick E1): an Octo Core's grade is its Rig Forge tier ({@link RigTiers}, 1 to 5; refitting it at a
+	 * higher Forge raises it). Each grade past the first adds arm reach, dig speed and box size (RigOctoWork) and
+	 * {@code GRADE_CHARGE} charge held ({@link Rig#maxCharge}); at {@code SIX_ARMS_GRADE} a fifth and sixth arm come out of
+	 * the middle of the spine and work with the rest ({@link #arms}). {@code MAX_ARMS} is the most any Core has.
+	 */
+	public static final int GRADE_CHARGE = 150, SIX_ARMS_GRADE = RigTiers.MAX_TIER, MAX_ARMS = 6;
+
+	/** {@code core}'s grade: its Forge tier for an Octo Core, else 1. */
+	public static int grade(ItemStack core) {
+		return is(core) ? RigTiers.of(core) : 1;
+	}
+
+	/** The grade of {@code player}'s worn Octo Core (1 with none; both sides). */
+	public static int grade(Player player) {
+		return grade(Rig.core(player));
+	}
+
+	/** How many arms {@code player}'s Octo Core has: four, six at the top grade (both sides). */
+	public static int arms(Player player) {
+		return grade(player) >= SIX_ARMS_GRADE ? MAX_ARMS : 4;
+	}
+
 	/** Whether {@code player} wears an Octo Core (both sides). */
 	public static boolean wears(Player player) {
 		return is(Rig.core(player));

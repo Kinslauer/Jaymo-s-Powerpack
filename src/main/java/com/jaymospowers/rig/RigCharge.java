@@ -58,7 +58,7 @@ public final class RigCharge {
 				|| !level.getBlockState(hit.getBlockPos()).is(Blocks.REDSTONE_BLOCK)) {
 				return InteractionResult.PASS;
 			}
-			if (Rig.charge(player) >= Rig.MAX_CHARGE) {
+			if (Rig.charge(player) >= Rig.maxCharge(player)) {
 				return InteractionResult.PASS;
 			}
 			if (player instanceof ServerPlayer server && level instanceof ServerLevel serverLevel) {
@@ -89,8 +89,8 @@ public final class RigCharge {
 
 	/** Lightning fills the Core and overfills it: a short burst of stronger, free shots ({@link RigActives#overcharge}). */
 	private static void strike(ServerPlayer player) {
-		boolean wasFull = Rig.charge(player) >= Rig.MAX_CHARGE;
-		Rig.addCharge(player, Rig.MAX_CHARGE);
+		boolean wasFull = Rig.charge(player) >= Rig.maxCharge(player);
+		Rig.addCharge(player, Rig.maxCharge(player));
 		RigActives.overcharge(player);
 		ServerLevel level = player.level();
 		Vec3 chest = player.position().add(0.0, 1.1, 0.0);
@@ -109,7 +109,7 @@ public final class RigCharge {
 			worn += Rig.wears(player, piece) ? 1 : 0;
 		}
 		int gain = Math.min(ABSORB_MAX, Math.round(amount * rate * worn / Rig.Piece.values().length));
-		if (gain <= 0 || Rig.charge(player) >= Rig.MAX_CHARGE) {
+		if (gain <= 0 || Rig.charge(player) >= Rig.maxCharge(player)) {
 			return;
 		}
 		add(player, gain);
@@ -126,7 +126,7 @@ public final class RigCharge {
 	}
 
 	static void tick(ServerPlayer player) {
-		if (Rig.core(player).isEmpty() || Rig.charge(player) >= Rig.MAX_CHARGE) {
+		if (Rig.core(player).isEmpty() || Rig.charge(player) >= Rig.maxCharge(player)) {
 			return;
 		}
 		ServerLevel level = player.level();

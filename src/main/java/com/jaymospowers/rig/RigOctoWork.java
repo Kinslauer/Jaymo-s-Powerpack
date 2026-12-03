@@ -86,6 +86,15 @@ public final class RigOctoWork {
 		SIZE = TANK + 1;
 	/** How far from your eyes the arms dig (blocks, to the block's middle). */
 	public static final double DIG_REACH = 7.0;
+	/**
+	 * Forge grades (Andy's pick E1; the grade is the Core's Rig Forge tier, {@link RigOcto#grade}): each grade past the
+	 * first adds {@code GRADE_REACH} to how far the arms dig and build, {@code GRADE_SIDE} to the biggest box's side and
+	 * {@code GRADE_BOX} to its blocks, and digs {@code GRADE_SPEED} faster. (It also adds charge held, Rig#maxCharge, and
+	 * at the top grade a fifth and sixth arm, {@link RigOcto#arms}.)
+	 */
+	public static final double GRADE_REACH = 1.0;
+	public static final int GRADE_SIDE = 1, GRADE_BOX = 32;
+	static final float GRADE_SPEED = 0.15F;
 	/** The biggest box they'll take on at once: blocks a side, blocks in all; and how many can wait in line. */
 	public static final int MAX_SIDE = 5, MAX_BOX = 64, MAX_QUEUE = 256;
 	/** Charge each block costs to dig, and to lay. */
@@ -118,19 +127,14 @@ public final class RigOctoWork {
 		builder -> builder.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
 
 	/** Each arm's block (packed {@link BlockPos#asLong}), or {@link #NONE}. */
-	public record Digs(long a, long b, long c, long d) {
+	public record Digs(List<Long> at) {
 		public static final long NONE = Long.MAX_VALUE;
-		static final StreamCodec<io.netty.buffer.ByteBuf, Digs> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.LONG, Digs::a, ByteBufCodecs.LONG,
-			Digs::b, ByteBufCodecs.LONG, Digs::c, ByteBufCodecs.LONG, Digs::d, Digs::new);
+		static final StreamCodec<io.netty.buffer.ByteBuf, Digs> STREAM_CODEC = ByteBufCodecs.LONG.apply(ByteBufCodecs.list(RigOcto.MAX_ARMS))
+			.map(Digs::new, Digs::at);
 
 		/** Arm {@code i}'s block, or null. */
 		public @Nullable BlockPos arm(int i) {
-			long at = switch (i) {
-				case 0 -> this.a;
-				case 1 -> this.b;
-				case 2 -> this.c;
-				default -> this.d;
-			};
+			long at = i < this.at.size() ? this.at.get(i) : NONE;
 			return at == NONE ? null : BlockPos.of(at);
 		}
 	}
@@ -167,10 +171,10 @@ public final class RigOctoWork {
 	private static final class Job {
 		final ArrayDeque<BlockPos> queue = new ArrayDeque<>();
 		final ArrayDeque<Placing> places = new ArrayDeque<>();
-		final BlockPos[] at = new BlockPos[4];
-		final boolean[] placing = new boolean[4];
-		final Direction[] facing = new Direction[4];
-		final int[] left = new int[4], total = new int[4], stage = new int[4];
+		final BlockPos[] at = new BlockPos[RigOcto.MAX_ARMS];
+		final boolean[] placing = new boolean[RigOcto.MAX_ARMS];
+		final Direction[] facing = new Direction[RigOcto.MAX_ARMS];
+		final int[] left = new int[RigOcto.MAX_ARMS], total = new int[RigOcto.MAX_ARMS], stage = new int[RigOcto.MAX_ARMS];
 		long lastWork;
 		long lastTorch;
 	}
@@ -208,6 +212,26 @@ public final class RigOctoWork {
 		if (!core.isEmpty()) {
 			core.set(HOLD_CONTENTS, ItemContainerContents.fromItems(items));
 		}
+	}
+
+	/** How far from {@code player}'s eyes their arms dig, at their Core's grade (blocks). */
+	public static double digReach(Player player) {
+		return DIG_REACH + GRADE_REACH * (RigOcto.grade(player) - 1);
+	}
+
+	/** How far from {@code player}'s eyes their arms build, at their Core's grade (blocks). */
+	public static double buildReach(Player player) {
+		return BUILD_REACH + GRADE_REACH * (RigOcto.grade(player) - 1);
+	}
+
+	/** The biggest box {@code player}'s arms take on at once: blocks a side, at their Core's grade. */
+	public static int maxSide(Player player) {
+		return MAX_SIDE + GRADE_SIDE * (RigOcto.grade(player) - 1);
+	}
+
+	/** The biggest box {@code player}'s arms take on at once: blocks in all, at their Core's grade. */
+	public static int maxBox(Player player) {
+		return MAX_BOX + GRADE_BOX * (RigOcto.grade(player) - 1);
 	}
 
 	/** What the tool slot takes: anything that mines (it carries a tool's rules). */
@@ -342,19 +366,21 @@ public final class RigOctoWork {
 		}
 		// never bigger than the arms take on at once, however far the drag went
 		int minX = Math.min(from.getX(), to.getX()), minY = Math.min(from.getY(), to.getY()), minZ = Math.min(from.getZ(), to.getZ());
-		int maxX = Math.min(Math.max(from.getX(), to.getX()), minX + MAX_SIDE - 1), maxY = Math.min(Math.max(from.getY(), to.getY()), minY + MAX_SIDE - 1),
-			maxZ = Math.min(Math.max(from.getZ(), to.getZ()), minZ + MAX_SIDE - 1);
+		int side = maxSide(player);
+		int maxX = Math.min(Math.max(from.getX(), to.getX()), minX + side - 1), maxY = Math.min(Math.max(from.getY(), to.getY()), minY + side - 1),
+			maxZ = Math.min(Math.max(from.getZ(), to.getZ()), minZ + side - 1);
 		ServerLevel level = player.level();
 		Vec3 eye = player.getEyePosition();
+		double digReach = digReach(player);
 		List<BlockPos> box = new ArrayList<>();
 		for (BlockPos pos : BlockPos.betweenClosed(minX, minY, minZ, maxX, maxY, maxZ)) {
-			if (eye.distanceToSqr(Vec3.atCenterOf(pos)) <= DIG_REACH * DIG_REACH && diggable(player, level, pos, level.getBlockState(pos), tool)) {
+			if (eye.distanceToSqr(Vec3.atCenterOf(pos)) <= digReach * digReach && diggable(player, level, pos, level.getBlockState(pos), tool)) {
 				box.add(pos.immutable());
 			}
 		}
 		box.sort(Comparator.<BlockPos>comparingInt(p -> -p.getY()).thenComparingDouble(p -> eye.distanceToSqr(Vec3.atCenterOf(p))));
-		if (box.size() > MAX_BOX) {
-			box = box.subList(0, MAX_BOX);
+		if (box.size() > maxBox(player)) {
+			box = box.subList(0, maxBox(player));
 		}
 		if (box.isEmpty()) {
 			return;
@@ -418,6 +444,10 @@ public final class RigOctoWork {
 
 	/** Which arms may dig now: the lower pair holds you on the Arm Walk, the upper pair is busy holding what R, G or the grab took. */
 	private static boolean armFree(ServerPlayer player, int arm) {
+		if (arm >= 4) {
+			// the top grade's middle pair: there only to work, and only on that grade
+			return arm < RigOcto.arms(player);
+		}
 		boolean upper = arm < 2;
 		if (RigOcto.walking(player)) {
 			return upper && !RigOcto.busyUpper(player);
@@ -460,11 +490,11 @@ public final class RigOctoWork {
 		boolean changed = false;
 		boolean any = false;
 		Vec3 eye = player.getEyePosition();
-		for (int arm = 0; arm < 4; arm++) {
+		for (int arm = 0; arm < RigOcto.MAX_ARMS; arm++) {
 			BlockPos at = job.at[arm];
 			if (at != null) {
 				boolean place = job.placing[arm];
-				double reach = (place ? BUILD_REACH : DIG_REACH) + 1.0;
+				double reach = (place ? buildReach(player) : digReach(player)) + 1.0;
 				if (!armFree(player, arm) || eye.distanceToSqr(Vec3.atCenterOf(at)) > reach * reach || !place && (!digOn || !isTool(tool))) {
 					// pulled away, out of reach, switched off or out of a tool: it goes back in its line
 					release(player, job, arm);
@@ -489,7 +519,8 @@ public final class RigOctoWork {
 					}
 					job.at[arm] = next;
 					job.placing[arm] = false;
-					job.total[arm] = job.left[arm] = digTicks(level, next, level.getBlockState(next), tool);
+					job.total[arm] = job.left[arm] = Math.max(MIN_DIG_TICKS,
+						Math.round(digTicks(level, next, level.getBlockState(next), tool) / (1.0F + GRADE_SPEED * (RigOcto.grade(player) - 1))));
 					job.stage[arm] = -1;
 				} else {
 					Placing lay = nextPlace(player, level, job, items, eye);
@@ -609,7 +640,8 @@ public final class RigOctoWork {
 
 	/** Whether a block may be laid at {@code pos}: free (air, grass, water and the like), in reach, and yours to build on. */
 	private static boolean layable(ServerPlayer player, ServerLevel level, BlockPos pos, Vec3 eye) {
-		return eye.distanceToSqr(Vec3.atCenterOf(pos)) <= BUILD_REACH * BUILD_REACH && level.getBlockState(pos).canBeReplaced() && player.mayBuild()
+		double reach = buildReach(player);
+		return eye.distanceToSqr(Vec3.atCenterOf(pos)) <= reach * reach && level.getBlockState(pos).canBeReplaced() && player.mayBuild()
 			&& level.mayInteract(player, pos) && !player.blockActionRestricted(level, pos, player.gameMode()) && level.isInWorldBounds(pos);
 	}
 
@@ -643,7 +675,7 @@ public final class RigOctoWork {
 	}
 
 	private static boolean laying(Job job, BlockPos pos) {
-		for (int arm = 0; arm < 4; arm++) {
+		for (int arm = 0; arm < RigOcto.MAX_ARMS; arm++) {
 			if (job.placing[arm] && pos.equals(job.at[arm])) {
 				return true;
 			}
@@ -686,7 +718,8 @@ public final class RigOctoWork {
 	private static @Nullable BlockPos next(ServerPlayer player, ServerLevel level, Job job, ItemStack tool, Vec3 eye) {
 		while (!job.queue.isEmpty()) {
 			BlockPos pos = job.queue.pollFirst();
-			if (eye.distanceToSqr(Vec3.atCenterOf(pos)) <= DIG_REACH * DIG_REACH && diggable(player, level, pos, level.getBlockState(pos), tool)) {
+			double reach = digReach(player);
+			if (eye.distanceToSqr(Vec3.atCenterOf(pos)) <= reach * reach && diggable(player, level, pos, level.getBlockState(pos), tool)) {
 				return pos;
 			}
 		}
@@ -728,7 +761,7 @@ public final class RigOctoWork {
 	static void stop(ServerPlayer player) {
 		Job job = JOBS.remove(player.getUUID());
 		if (job != null) {
-			for (int arm = 0; arm < 4; arm++) {
+			for (int arm = 0; arm < RigOcto.MAX_ARMS; arm++) {
 				release(player, job, arm);
 			}
 		}
@@ -746,18 +779,18 @@ public final class RigOctoWork {
 
 	/** Each arm's own id for the cracks it leaves (clear of every entity's). */
 	private static int breaker(Player player, int arm) {
-		return -(player.getId() * 4 + arm + 1) - 1_000_000;
+		return -(player.getId() * RigOcto.MAX_ARMS + arm + 1) - 1_000_000;
 	}
 
 	private static void sync(ServerPlayer player, Job job) {
-		long[] at = new long[4];
+		List<Long> at = new ArrayList<>(RigOcto.MAX_ARMS);
 		boolean any = false;
-		for (int arm = 0; arm < 4; arm++) {
-			at[arm] = job.at[arm] == null ? Digs.NONE : job.at[arm].asLong();
+		for (int arm = 0; arm < RigOcto.MAX_ARMS; arm++) {
+			at.add(job.at[arm] == null ? Digs.NONE : job.at[arm].asLong());
 			any |= job.at[arm] != null;
 		}
 		if (any) {
-			player.setAttached(DIGS, new Digs(at[0], at[1], at[2], at[3]));
+			player.setAttached(DIGS, new Digs(List.copyOf(at)));
 		} else if (player.getAttached(DIGS) != null) {
 			player.removeAttached(DIGS);
 		}
@@ -828,8 +861,8 @@ public final class RigOctoWork {
 			if (fuel.isEmpty() || !isFuel(fuel)) {
 				continue;
 			}
-			int charge = Math.min(fuelCharge(fuel), Rig.MAX_CHARGE);
-			if (Rig.charge(player) + charge > Rig.MAX_CHARGE) {
+			int charge = Math.min(fuelCharge(fuel), Rig.maxCharge(player));
+			if (Rig.charge(player) + charge > Rig.maxCharge(player)) {
 				return;
 			}
 			ItemStack left = fuel.getItem().getCraftingRemainder() == null ? ItemStack.EMPTY : fuel.getItem().getCraftingRemainder().create();

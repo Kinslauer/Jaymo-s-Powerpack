@@ -48,7 +48,7 @@ public class RigItem extends Item {
 		builder.accept(Component.translatable("tooltip.jaymospowers.rig.tier", RigTiers.of(stack), RigTiers.MAX_TIER).withStyle(ChatFormatting.DARK_AQUA));
 		if (this.piece == Rig.Piece.CORE) {
 			int charge = stack.getOrDefault(Rig.CHARGE, 0);
-			builder.accept(Component.translatable("tooltip.jaymospowers.rig.charge", Math.round(charge * 100.0F / Rig.MAX_CHARGE))
+			builder.accept(Component.translatable("tooltip.jaymospowers.rig.charge", Math.round(charge * 100.0F / Rig.maxCharge(stack)))
 				.withStyle(ChatFormatting.AQUA));
 			String mind = stack.get(Rig.MIND);
 			builder.accept(mind == null ? Component.translatable("tooltip.jaymospowers.rig.mind_asleep").withStyle(ChatFormatting.DARK_GRAY)
@@ -63,8 +63,11 @@ public class RigItem extends Item {
 			}
 		}
 		if (RigOcto.is(stack)) {
-			// the Octo Core: the four arms on its spine
+			// the Octo Core: the arms on its spine, and what its grade adds (E1)
 			builder.accept(Component.translatable("tooltip.jaymospowers.rig.octo.arms").withStyle(ChatFormatting.GRAY));
+			int grade = RigOcto.grade(stack);
+			builder.accept(grade >= RigOcto.SIX_ARMS_GRADE ? Component.translatable("tooltip.jaymospowers.rig.octo.six_arms").withStyle(ChatFormatting.AQUA)
+				: Component.translatable("tooltip.jaymospowers.rig.octo.grade", RigOcto.SIX_ARMS_GRADE).withStyle(ChatFormatting.DARK_GRAY));
 			builder.accept(Component.translatable("tooltip.jaymospowers.rig.octo.menu").withStyle(ChatFormatting.DARK_AQUA));
 			builder.accept(Component.translatable("tooltip.jaymospowers.rig.octo.work").withStyle(ChatFormatting.DARK_AQUA));
 			ItemStack plate = RigOctoPlate.plate(stack);

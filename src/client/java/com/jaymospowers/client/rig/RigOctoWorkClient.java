@@ -86,13 +86,14 @@ public final class RigOctoWorkClient {
 
 	/** The block you look at within the arms' reach, or null. */
 	private static @Nullable BlockPos looked(LocalPlayer player) {
-		HitResult hit = player.pick(RigOctoWork.DIG_REACH, 1.0F, false);
+		HitResult hit = player.pick(RigOctoWork.digReach(player), 1.0F, false);
 		return hit instanceof BlockHitResult block && hit.getType() == HitResult.Type.BLOCK ? block.getBlockPos() : null;
 	}
 
 	/** {@code to}, pulled in so the box from {@code from} is no bigger than the arms take on at once. */
 	private static BlockPos clamp(BlockPos from, BlockPos to) {
-		int max = RigOctoWork.MAX_SIDE - 1;
+		LocalPlayer player = Minecraft.getInstance().player;
+		int max = (player == null ? RigOctoWork.MAX_SIDE : RigOctoWork.maxSide(player)) - 1;
 		return new BlockPos(from.getX() + Math.max(-max, Math.min(max, to.getX() - from.getX())),
 			from.getY() + Math.max(-max, Math.min(max, to.getY() - from.getY())), from.getZ() + Math.max(-max, Math.min(max, to.getZ() - from.getZ())));
 	}
@@ -103,8 +104,9 @@ public final class RigOctoWorkClient {
 		if (minecraft.level == null || start == null || end == null) {
 			return;
 		}
+		int most = minecraft.player == null ? RigOctoWork.MAX_BOX : RigOctoWork.maxBox(minecraft.player);
 		for (BlockPos pos : BlockPos.betweenClosed(start, end)) {
-			if (MARKED.size() >= RigOctoWork.MAX_BOX) {
+			if (MARKED.size() >= most) {
 				break;
 			}
 			if (!minecraft.level.getBlockState(pos).isAir()) {
