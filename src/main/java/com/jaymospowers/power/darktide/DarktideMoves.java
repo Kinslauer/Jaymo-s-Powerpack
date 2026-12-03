@@ -52,7 +52,8 @@ import org.jspecify.annotations.Nullable;
  * <li>R (knives, ascended) Pounce: a stab stance, then a leap onto the enemy's back; three stabs on a crippled humanoid.</li>
  * <li>V Undertow: sink into water or shadow where you look and surface there. Aimed at a foe (or with one locked on),
  * the step to the foe: you fall back into the pool and come up at its face, behind it with Back held, or over its head
- * from the air ({@link #stepTo}).</li>
+ * from the air ({@link #stepTo}). Aimed at an ally Arsenal's open rift or gate, it comes up out of that, as far off as it
+ * is ({@code power.arsenal.ArsenalDoors}; stylish combat, Andy's pick {@code through-doors}).</li>
  * <li>G Crescent (katana): a 120° slash, aimed: low cripples a humanoid (and may take a leg), high may take its head,
  * between an arm ({@link Dismember#KATANA_CHANCE} against humanoid mobs, players {@link Dismember#PLAYER_CHANCE}); Ink
  * Cross (knife): a crossing slash that slows, and cripples; Fang Barrage (knives, ascended).</li>
@@ -427,8 +428,10 @@ final class DarktideMoves {
 		// aimed at one of your own risen shadows: you trade places with it, anywhere (the shadow is the shade)
 		Mob swap = DarktideTide.aimedRisen(player, range);
 		// aimed at a foe, or one locked on: the step to it (no water or shadow needed there)
-		LivingEntity foe = swap == null ? stepFoe(player, range) : null;
-		Vec3 to = swap != null ? swap.position() : foe != null ? stepTo(player, level, foe) : null;
+		// aimed at an ally Arsenal's open rift or gate (or your own side's): out of it, however far (ArsenalDoors)
+		Vec3 door = swap == null ? com.jaymospowers.power.arsenal.ArsenalDoors.aimed(player) : null;
+		LivingEntity foe = swap == null && door == null ? stepFoe(player, range) : null;
+		Vec3 to = swap != null ? swap.position() : door != null ? door : foe != null ? stepTo(player, level, foe) : null;
 		if (to == null) {
 			foe = null;
 			to = swap != null ? null : destination(player, level, level.clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, player)));

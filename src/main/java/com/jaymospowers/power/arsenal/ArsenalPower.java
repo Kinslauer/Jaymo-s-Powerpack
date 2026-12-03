@@ -313,8 +313,9 @@ public final class ArsenalPower implements Power {
 				if (ArsenalPlaces.sneakKey(player)) {
 					return;
 				}
-				// a standing Sword of Damocles is called back first; with the blades out, what's in hand joins them
-				if (!ArsenalDamocles.recall(player) && !ArsenalWing.give(player)) {
+				// a standing Sword of Damocles is called back first; looking at an ally, what's in hand goes to them through
+				// the rift (ArsenalHandOff); with the blades out, what's in hand joins them
+				if (!ArsenalDamocles.recall(player) && !ArsenalHandOff.toss(player) && !ArsenalWing.give(player)) {
 					sendBack(player);
 				}
 			}

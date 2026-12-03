@@ -92,6 +92,8 @@ public class JaymosPowers implements ModInitializer {
 		com.jaymospowers.combat.SwapString.init();
 		// the Flourish meter and the taunt (on the ] wheel)
 		com.jaymospowers.combat.Flourish.init();
+		com.jaymospowers.combat.BladeLock.init();
+		com.jaymospowers.combat.TwinStrike.init();
 		com.jaymospowers.combat.DashAttack.init();
 		com.jaymospowers.tinkering.WeaponProcs.init();
 		// sparks off meeting steel, shards off wooden shields, and the shields that break

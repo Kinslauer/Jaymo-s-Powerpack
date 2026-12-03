@@ -352,6 +352,7 @@ public final class AirCombo {
 		if (ServerPlayNetworking.canSend(player, Launched.TYPE)) {
 			ServerPlayNetworking.send(player, new Launched(target.getId()));
 		}
+		onLaunch.accept(player, target);
 		return up;
 	}
 
@@ -477,6 +478,10 @@ public final class AirCombo {
 		target.setAttached(STEPPABLE, true);
 		return true;
 	}
+
+	/** (stylish combat, the twin strike: {@code combat.TwinStrike}) Told of every launch: who threw what up. */
+	public static java.util.function.BiConsumer<ServerPlayer, LivingEntity> onLaunch = (player, target) -> {
+	};
 
 	/**
 	 * The enemy step, as the client made it: checked, then the combo starts again and the foe is kicked down (a heavy

@@ -1,4 +1,9 @@
 {
+ "message.jaymospowers.blade_lock": "Blades locked! Strike as they ring.",
+ "message.jaymospowers.blade_lock.won": "You threw them off balance",
+ "message.jaymospowers.blade_lock.lost": "Thrown off balance",
+ "message.jaymospowers.twin_strike": "Twin strike!",
+ "message.jaymospowers.twin_strike.pair": "Twin strike! Into the rift and out",
  "jaymospowers.flourish.name": "Flourish",
  "jaymospowers.flourish.tier.1": "Keen",
  "jaymospowers.flourish.tier.2": "Bold",

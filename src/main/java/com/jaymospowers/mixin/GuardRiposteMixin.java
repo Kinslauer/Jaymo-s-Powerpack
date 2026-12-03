@@ -13,6 +13,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 abstract class GuardRiposteMixin {
 	@ModifyVariable(method = "hurtServer", at = @At("HEAD"), argsOnly = true)
 	private float jaymospowers$riposte(float damage, @Local(argsOnly = true) DamageSource source) {
-		return Guard.riposte((LivingEntity) (Object) this, source, damage);
+		// (and an ally's blow on a foe just launched: the twin strike)
+		return com.jaymospowers.combat.TwinStrike.modify((LivingEntity) (Object) this, source, Guard.riposte((LivingEntity) (Object) this, source, damage));
 	}
 }
