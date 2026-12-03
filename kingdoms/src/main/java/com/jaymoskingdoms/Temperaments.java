@@ -211,6 +211,10 @@ public final class Temperaments {
 	 * nature, the place ({@code f}: the settlement the player lies in, null in the wild) and the player's name there.
 	 */
 	static boolean helpsPlayer(ServerLevel level, LivingEntity helper, ServerPlayer player, @Nullable Faction f) {
+		if (LegendaryParley.owes(helper, player)) {
+			// (a legendary Warrior-born who swore a debt to them comes, whatever else)
+			return true;
+		}
 		Temperament t = of(helper);
 		if (t == null) {
 			return false;
