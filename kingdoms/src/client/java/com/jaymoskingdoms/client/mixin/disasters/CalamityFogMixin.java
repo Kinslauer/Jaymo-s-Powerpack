@@ -18,6 +18,18 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(FogRenderer.class)
 abstract class CalamityFogMixin {
+	/** (Disasterpiece picks, w-signs) Under a tornado's storm the light turns a sickly green ({@code TornadoFunnels#green}). */
+	@Inject(method = "setupFog", at = @At("RETURN"))
+	private void jaymoskingdoms$greenSky(Camera camera, int renderDistanceInChunks, DeltaTracker deltaTracker, float darkenWorldAmount,
+		ClientLevel level, CallbackInfoReturnable<FogData> cir) {
+		float green = com.jaymoskingdoms.client.disasters.TornadoFunnels.green;
+		if (green <= 0.001F) {
+			return;
+		}
+		FogData fog = cir.getReturnValue();
+		fog.color.set(fog.color.x() * (1.0F - 0.3F * green), fog.color.y() * (1.0F + 0.06F * green), fog.color.z() * (1.0F - 0.45F * green), fog.color.w());
+	}
+
 	@Inject(method = "setupFog", at = @At("RETURN"))
 	private void jaymoskingdoms$calamityFog(Camera camera, int renderDistanceInChunks, DeltaTracker deltaTracker, float darkenWorldAmount,
 		ClientLevel level, CallbackInfoReturnable<FogData> cir) {

@@ -76,6 +76,8 @@ public final class CloudDecks {
 	static final int SHADER_CHECK = 40;
 
 	private static final int FULL_BRIGHT = 15728880;
+	/** How much red and blue go out of the decks' light where the sky has turned green over a tornado ({@link TornadoFunnels#green}). */
+	static final float SICK_RED = 0.32F, SICK_BLUE = 0.48F;
 	/** Under a tornado's gloom ({@link TornadoFunnels#gloom}) the decks go this much darker, and the low one hangs this much lower. */
 	static final float GLOOM_DARK = 0.6F, GLOOM_LOWER = 25.0F;
 	private static final Identifier LIGHT = JaymosKingdoms.id("textures/skies/cloud_light.png");
@@ -221,6 +223,8 @@ public final class CloudDecks {
 		float leanX = Mth.cos(Storms.clientWindAngle) * LEAN, leanZ = Mth.sin(Storms.clientWindAngle) * LEAN;
 		int day = (int)rolledDay, before = (int)prevDay;
 		float mix = gapMix;
+		// (Disasterpiece picks, w-signs) the sickly green light under a tornado's storm
+		final float sick = TornadoFunnels.green;
 		context.submitNodeCollector().submitCustomGeometry(poseStack, RenderTypes.entityShadow(texture), (pose, buffer) -> {
 			for (int slice = 0; slice < slices + bumps; slice++) {
 				boolean bump = slice >= slices;
@@ -228,7 +232,8 @@ public final class CloudDecks {
 				// underside grey and warm at the horizon's glow, top bright; the wisps are near white all through
 				float shade = Mth.lerp(top, wisp ? 0.9F : BELLY, 1.0F) * light;
 				float warm = glow * (wisp ? 1.0F : 1.0F - top);
-				float red = shade, green = shade * Mth.lerp(warm, 1.0F, 0.74F), blue = shade * Mth.lerp(warm, 1.0F, 0.52F);
+				float red = shade * (1.0F - SICK_RED * sick), green = shade * Mth.lerp(warm, 1.0F, 0.74F),
+					blue = shade * Mth.lerp(warm, 1.0F, 0.52F) * (1.0F - SICK_BLUE * sick);
 				float y = base + slice * SLICE_GAP - (float)camera.y;
 				float ox = dx + slice * leanX, oz = dz + slice * leanZ;
 				// the squares are fixed to the field, which slides: find which ones are over the camera now

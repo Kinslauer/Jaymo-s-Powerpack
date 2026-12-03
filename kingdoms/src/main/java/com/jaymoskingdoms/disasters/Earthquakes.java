@@ -319,8 +319,16 @@ public final class Earthquakes {
 			prelude(level, c, m, random);
 			return;
 		}
-		if (c.age == c.life - 1 && m >= AFTER_FROM && !c.aftershock) {
-			aftershocks(level, c, m, random);
+		if (c.age == c.life - 1) {
+			if (m >= AFTER_FROM && !c.aftershock) {
+				aftershocks(level, c, m, random);
+			}
+			// it's over: folk call out to their neighbours
+			for (ServerPlayer p : level.players()) {
+				if (!p.isSpectator() && near(c, p.getX(), p.getZ(), 1.0)) {
+					QuakeFolk.after(level, p);
+				}
+			}
 		}
 		float s = c.strength();
 		ServerPlayer shaken = null;
@@ -337,6 +345,8 @@ public final class Earthquakes {
 			}
 			// bells, shelves, frames and cauldrons (and, doing damage, glass and old stonework)
 			QuakeWorld.shake(level, p, m, here, random, now, damage);
+			// (n-open) the folk run out of doors
+			QuakeFolk.out(level, p, now, false);
 			if (damage) {
 				int loose = Math.round(LOOSE[m] * here);
 				for (int i = 0; i < loose; i++) {
@@ -399,6 +409,7 @@ public final class Earthquakes {
 			}
 			Herds.dread(level, p.position(), new Vec3(c.x, p.getY(), c.z), DREAD_RANGE, PRELUDE + GATHER);
 			QuakeWorld.jolt(level, p, random);
+			QuakeFolk.out(level, p, level.getGameTime(), true);
 		}
 	}
 

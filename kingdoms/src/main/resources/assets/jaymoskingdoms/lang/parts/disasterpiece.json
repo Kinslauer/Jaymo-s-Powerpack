@@ -1,0 +1,16 @@
+{
+  "disaster.jaymoskingdoms.storm_bell.reading": "%s (listening for %s)",
+  "disaster.jaymoskingdoms.storm_bell.listens.all": "every disaster",
+  "disaster.jaymoskingdoms.storm_bell.listens.tornado": "tornadoes",
+  "disaster.jaymoskingdoms.storm_bell.listens.quake": "earthquakes",
+  "disaster.jaymoskingdoms.storm_bell.listens.wave": "waves and hurricanes",
+  "disaster.jaymoskingdoms.storm_bell.listens.fire": "wildfires and volcanoes",
+  "talk.jaymoskingdoms.quake_out.0": "Get out! Out of the house!",
+  "talk.jaymoskingdoms.quake_out.1": "Away from the walls!",
+  "talk.jaymoskingdoms.quake_out.2": "Into the open, quick!",
+  "talk.jaymoskingdoms.quake_out.3": "The ground's moving! Outside!",
+  "talk.jaymoskingdoms.quake_after.0": "Is everyone all right?",
+  "talk.jaymoskingdoms.quake_after.1": "Anyone hurt? Call out!",
+  "talk.jaymoskingdoms.quake_after.2": "Check on the neighbours!",
+  "talk.jaymoskingdoms.quake_after.3": "Is anyone under there?"
+}

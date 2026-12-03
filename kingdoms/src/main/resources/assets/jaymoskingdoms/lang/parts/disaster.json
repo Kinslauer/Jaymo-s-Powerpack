@@ -8,8 +8,6 @@
   "disaster.jaymoskingdoms.dir.west": "west",
   "disaster.jaymoskingdoms.dir.north_west": "north-west",
   "disaster.jaymoskingdoms.supercell": "The sky to the %s turns black, with a sickly green to it. The air has gone very still.",
-  "disaster.jaymoskingdoms.touchdown.tornado": "A tornado has touched down to the %s!",
-  "disaster.jaymoskingdoms.touchdown.monster": "A monstrous tornado has touched down to the %s! Get underground!",
   "disaster.jaymoskingdoms.barometer.fair": "Barometer: steady. Fair weather.",
   "disaster.jaymoskingdoms.barometer.rain": "Barometer: falling. Rain to the %s, %s blocks off.",
   "disaster.jaymoskingdoms.barometer.thunder": "Barometer: falling fast. A thunderstorm to the %s, %s blocks off.",
