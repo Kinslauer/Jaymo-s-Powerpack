@@ -833,6 +833,11 @@ public final class Roads {
 		}
 		for (Direction d : Direction.Plane.HORIZONTAL) {
 			BlockPos higher = at.relative(d);
+			// a road top on the chunk's edge looks into the next chunk; paving runs in the background, so if that
+			// chunk isn't made and loaded it's passed over rather than loaded on the server thread (the Deck's watchdog)
+			if (!Loaded.made(level, higher)) {
+				continue;
+			}
 			if (EarthSlabs.stepFor(level.getBlockState(higher)) != null && !level.getBlockState(higher).is(BlockTags.SLABS)
 				&& level.getBlockState(higher.above()).isAir()) {
 				level.setBlock(at, slab, Block.UPDATE_CLIENTS);
@@ -876,6 +881,12 @@ public final class Roads {
 			BlockPos p = open.poll();
 			logs.add(p);
 			for (BlockPos n : BlockPos.betweenClosed(p.offset(-1, -1, -1), p.offset(1, 1, 1))) {
+				// a tree can reach into the next chunk; paving runs in the background, so where that chunk isn't made
+				// and loaded the tree is left standing (that bit of road skipped) rather than the chunk loaded on the
+				// server thread, which froze the Deck's server past its watchdog
+				if (!Loaded.made(level, n)) {
+					return false;
+				}
 				BlockState s = level.getBlockState(n);
 				if (s.getBlock() instanceof LeavesBlock && !s.getValue(LeavesBlock.PERSISTENT)) {
 					leafy = true;

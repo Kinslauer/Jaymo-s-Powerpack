@@ -2,6 +2,7 @@ package com.jaymospowers.power.xenoform;
 
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.core.BlockCluster;
+import com.jaymospowers.core.Loaded;
 import com.jaymospowers.power.web.WebCraterFeature;
 import com.jaymospowers.power.web.WebPower;
 import com.jaymospowers.tinkering.Tinkering;
@@ -206,6 +207,11 @@ public final class FallingStars {
 	public static boolean drop(ServerLevel level, Vec3 near) {
 		int x = Mth.floor(near.x);
 		int z = Mth.floor(near.z);
+		// the roll picks a spot up to 100 blocks out, maybe past the land that's made: reading the ground there would load
+		// or make the chunk on the server thread, which froze the Deck's server past its 60 s watchdog. No star there then.
+		if (!Loaded.made(level, x, z)) {
+			return false;
+		}
 		int groundY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
 		BlockPos ground = new BlockPos(x, groundY, z);
 		if (groundY <= level.getMinY() + 5 || !level.getFluidState(ground).isEmpty() || !level.getFluidState(ground.above()).isEmpty()) {

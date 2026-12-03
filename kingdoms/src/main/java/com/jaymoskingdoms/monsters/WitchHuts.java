@@ -99,9 +99,13 @@ public final class WitchHuts {
 		}
 	}
 
-	/** The witch's hut {@code pos} is in, or null. */
+	/**
+	 * The witch's hut {@code pos} is in, or null. Read only from loaded chunks: the plain structure lookup loads the hut's
+	 * start chunk on the server thread, which can run past the Deck's 60 s watchdog. A hut whose start chunk isn't loaded
+	 * is missed until it is.
+	 */
 	private static @Nullable StructureStart hut(ServerLevel level, BlockPos pos) {
-		StructureStart start = level.structureManager().getStructureWithPieceAt(pos, holder -> holder.is(BuiltinStructures.SWAMP_HUT));
+		StructureStart start = com.jaymoskingdoms.Loaded.structureWithPieceAt(level, pos, holder -> holder.is(BuiltinStructures.SWAMP_HUT));
 		return start.isValid() ? start : null;
 	}
 

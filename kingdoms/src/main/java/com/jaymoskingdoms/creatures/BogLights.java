@@ -116,10 +116,9 @@ public final class BogLights {
 		int cx = player.chunkPosition().x(), cz = player.chunkPosition().z();
 		for (int dx = -HUT_CHUNKS; dx <= HUT_CHUNKS; dx++) {
 			for (int dz = -HUT_CHUNKS; dz <= HUT_CHUNKS; dz++) {
-				if (level.getChunkSource().getChunkNow(cx + dx, cz + dz) == null) {
-					continue;
-				}
-				for (var start : level.structureManager().startsForStructure(cx + dx, cz + dz, s -> s == structure)) {
+				// only chunks made and loaded, start chunks too: the vanilla startsForStructure loads the chunk each hut
+				// starts in on the server thread, which can wait past the Deck's 60 s watchdog
+				for (var start : com.jaymoskingdoms.Loaded.startsForStructure(level, cx + dx, cz + dz, s -> s == structure)) {
 					if (start.isValid()) {
 						var box = start.getBoundingBox();
 						BlockPos door = new BlockPos(box.getCenter().getX(), box.minY(), box.getCenter().getZ());

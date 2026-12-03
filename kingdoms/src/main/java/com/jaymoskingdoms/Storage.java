@@ -31,7 +31,9 @@ public final class Storage {
 		List<Container> out = new ArrayList<>();
 		for (BlockPos pos : faction.holdings().storage()) {
 			// (0.7.497) not one under a player's lock
-			if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof Container container && !Locks.barredTo(level, pos, faction)) {
+			// Loaded.made, not isLoaded: isLoaded is also true of a chunk only scheduled, and reading its block entity
+			// then waits on the server thread for the land to be made (past the Deck's 60 s watchdog)
+			if (Loaded.made(level, pos) &&level.getBlockEntity(pos) instanceof Container container && !Locks.barredTo(level, pos, faction)) {
 				out.add(container);
 			}
 		}

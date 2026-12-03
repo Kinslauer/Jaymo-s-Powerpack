@@ -352,8 +352,11 @@ public final class Cordon {
 			BlockPos marked = BlockPos.of(Long.parseLong(e.getKey()));
 			for (ServerPlayer player : level.players()) {
 				double dx = player.getX() - marked.getX(), dz = player.getZ() - marked.getZ();
+				// every chunk built() looks through (the court's round and two blocks more) must be made and loaded: reading one
+				// that isn't loads it on the server thread, which ran past the 60 s watchdog on the Deck. Not yet loaded, the
+				// court waits for a later look.
 				if (dx * dx + dz * dz <= COURT_NEAR * COURT_NEAR && Loaded.made(level, marked)
-					&& Loaded.made(level, marked.offset(-COURT_RADIUS, 0, -COURT_RADIUS), marked.offset(COURT_RADIUS, 0, COURT_RADIUS))) {
+					&& Loaded.made(level, marked.offset(-COURT_RADIUS - 2, 0, -COURT_RADIUS - 2), marked.offset(COURT_RADIUS + 2, 0, COURT_RADIUS + 2))) {
 					// never over anyone's work: a realm's land, or ground with a chest, bed, furnace or the like on it
 					if (Factions.at(level.getServer(), level, marked) == null && !built(level, marked)) {
 						raise(level, marked);

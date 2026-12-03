@@ -267,7 +267,10 @@ public final class Groves {
 		}
 		BlockPos here = player.blockPosition();
 		for (BlockPos at : new BlockPos[] {here, here.east(HOME_LOOK), here.west(HOME_LOOK), here.south(HOME_LOOK), here.north(HOME_LOOK)}) {
-			StructureStart start = level.structureManager().getStructureAt(at, homes);
+			// Read from loaded chunks only: getStructureAt loads or makes the chunks it looks at on the server thread, and
+			// player +/-16 can be unloaded land, which froze the Deck's server past its watchdog. A home missed now is
+			// looked at again on a later check, once its chunks are loaded.
+			StructureStart start = Loaded.structureAt(level, at, homes::contains);
 			if (!start.isValid()) {
 				continue;
 			}

@@ -2,6 +2,7 @@ package com.jaymoskingdoms.nether;
 
 import com.jaymoskingdoms.Armory;
 import com.jaymoskingdoms.JaymosKingdoms;
+import com.jaymoskingdoms.Loaded;
 import com.jaymoskingdoms.McaCompat;
 import com.jaymoskingdoms.Stacked;
 import com.mojang.serialization.Codec;
@@ -98,9 +99,13 @@ public final class FortressHaunts {
 		return mob.hasAttached(POSSESSED);
 	}
 
-	/** {@code pos} is in a piece of a Nether fortress. */
+	/**
+	 * {@code pos} is in a piece of a Nether fortress. Read from loaded chunks only: this runs every half minute for each
+	 * player in the Nether, and the vanilla lookup loads the fortress's start chunk, which can be far off and unmade, on
+	 * the server thread (past the 60 s watchdog on the Deck). A fortress whose start chunk isn't loaded counts as none.
+	 */
 	static boolean inFortress(ServerLevel level, BlockPos pos) {
-		return level.structureManager().getStructureWithPieceAt(pos, holder -> holder.is(BuiltinStructures.FORTRESS)).isValid();
+		return Loaded.structureWithPieceAt(level, pos, holder -> holder.is(BuiltinStructures.FORTRESS)).isValid();
 	}
 
 	/** No cure for the possessed: the golden apple is refused, and the soul in them screams. */

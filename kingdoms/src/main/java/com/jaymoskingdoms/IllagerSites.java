@@ -983,9 +983,13 @@ final class IllagerSites {
 		return e instanceof Villager v && !v.hasAttached(Captives.CAPTIVE) && !v.isPersistenceRequired();
 	}
 
-	/** Whether {@code pos} is inside one of Illager Arena's arenas. */
+	/**
+	 * Whether {@code pos} is inside one of Illager Arena's arenas. Read only from chunks made and loaded: the vanilla
+	 * lookup loads the arena's start chunk on the server thread, which on the Deck could wait past the 60 s watchdog
+	 * while mobs loaded in far from anyone. An arena whose start chunk isn't loaded is missed.
+	 */
 	static boolean inIllagerArena(ServerLevel level, BlockPos pos) {
-		return level.structureManager().getStructureWithPieceAt(pos, holder -> holder.is(ILLAGER_ARENA_ID)).isValid();
+		return Loaded.structureWithPieceAt(level, pos, holder -> holder.is(ILLAGER_ARENA_ID)).isValid();
 	}
 
 	private static void caged(ServerLevel level, BlockPos at) {
