@@ -11633,3 +11633,22 @@ and the endings, and Powers plays the beats (`ZFighterTales`). Without Kingdoms 
 - client/combat/SpearCouch (the couch is now set from where the shaft lies in view: GRIP, AIM, GRIP_ALONG),
   client/mixin/SpearCouchFirstPersonMixin, bits/mixin/FirstPersonModelMountedHandsMixin (hideArmsAndItems).
 - Built; not played. The couch was checked against a projection of the game's own first-person maths, not in game.
+
+## 0.30.59 (2026-12-03): Distant Horizons' far land fogs over with our weather (#2673)
+
+- **Rain, sea fog, dust**: in a downpour, a sea fog bank, a sandstorm, blizzard or ash, the Nightfall's miasma or the Long Dark, Distant Horizons' far land now sinks into the same fog as the chunks in front of it, in the same colour. Before, everything inside the render distance went grey while the far land past it stayed sharp, leaving a round grey hole ringed by clear land with its cut edge hanging down in streaks (Andy's clip, 2026-12-03). Clear days and ordinary vanilla rain look as before.
+- Underwater, in lava and in the Nether's short fog the far land fogs over too.
+- `client/mixin/FarFogEdgeMixin` keeps each frame's fog; `client/DhWeatherFog` measures how closed-in it is at the render distance's edge; `client/DhWeatherFogEvent` (Distant Horizons' fog render event) thickens its far fog and takes Minecraft's fog colour. Distant Horizons is compileOnly; nothing loads without it. With an Iris shader pack on, the pack draws that fog itself and this does nothing.
+- Built; not played.
+
+## 0.30.60 (2026-12-03): dash cancels are hard cuts (#2671)
+
+- **Dash out of a swing**: the swing stops on the spot and the dash plays clean from its first frame. Your own client cuts
+  Combo Clash's clip the moment you press Alt (`ComboClashClient.cutForDodge`) instead of waiting for the server's cut, its
+  motion isn't drawn at all while a dodge has the body (`PlayerPoserMixin`, third person), Z Fighter blows drop out at
+  once (`ZFighterComboPose`, was a 2-tick fade), the game's own arm swing isn't drawn under the dash, and the dash's limbs
+  and turn are there from frame one (`EvadePose`, was a 2-tick ease in).
+- **Punch out of a dash**: the dash lets go of the body the same frame the punch starts (was a 3-tick fade), Combo Clash
+  starts the punch clip with no fade in from the last pose (`CombatAnimMixin`, `EvadePose.cutIn`), and its own air dash
+  drops in one frame too (the 3-tick ease out is gone). Z Fighter blows thrown out of a dash come in at full.
+- Built; not played.

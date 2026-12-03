@@ -1,5 +1,0 @@
-# Distant Horizons' far land fogs over with our weather
-- **Rain, sea fog, dust**: in a downpour, a sea fog bank, a sandstorm, blizzard or ash, the Nightfall's miasma or the Long Dark, Distant Horizons' far land now sinks into the same fog as the chunks in front of it, in the same colour. Before, everything inside the render distance went grey while the far land past it stayed sharp, leaving a round grey hole ringed by clear land with its cut edge hanging down in streaks (Andy's clip, 2026-12-03). Clear days and ordinary vanilla rain look as before.
-- Underwater, in lava and in the Nether's short fog the far land fogs over too.
-- `client/mixin/FarFogEdgeMixin` keeps each frame's fog; `client/DhWeatherFog` measures how closed-in it is at the render distance's edge; `client/DhWeatherFogEvent` (Distant Horizons' fog render event) thickens its far fog and takes Minecraft's fog colour. Distant Horizons is compileOnly; nothing loads without it. With an Iris shader pack on, the pack draws that fog itself and this does nothing.
-- Built; not played.
