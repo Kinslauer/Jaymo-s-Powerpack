@@ -20777,3 +20777,11 @@ Andy's Disasterpiece picks, patch 1 of docs/Disasterpiece-Plan.md (ideas only; o
 - **Grab matches the look**: its pull and lift are measured from the funnel's own leaning middle at your height, out to its drawn width; its torn-up path is as wide as the foot you see.
 - Not done: ships don't heel over by a waterspout (our ships have no roll); they're still dragged round, flooded and have sails torn as before. Works the same with or without a shader pack.
 - Built; not played.
+
+## 0.16.5 (2026-12-03): Hair you can find: new styles in the creator, a beard pick, Your hair on the Character page (#2652)
+
+- **Creator styles**: waist-length hair, long locks, a braid, two braids, a sailor's queue and a topknot are now in the creator's Hair arrows, Select Hair and Random Hair (not only under Advanced Hair). MCA never hands the braids, queue or topknot to random villagers; their land or calling still decides those.
+- **Beard pick**: a man picks his beard on the creator's Hair page (Beard: None, Stubble, Short or Full, beside Advanced Hair). It grows on from there; a hard start still begins with a full one.
+- **Your hair**: the hair page left the H menu's tab strip and opens from a "Your hair" link on the Character page; Escape goes back to the Character page.
+- Classes: CreatorBeard, McaCreatorBeardMixin, HairGrowth (StartBeard, hair_start_beard), HairScreen, MenuCompat; data skins/hair_styles/neutral.json.
+- Built; not played (where the Beard button sits on the Hair page is unchecked).
