@@ -37,6 +37,9 @@
     "omni-ai-mcp"
   ],
   "permissions": {
+     "allow": [
+      "Bash(java -jar /tmp/claude-0/tools/vf.jar:*)"
+     ],
     "deny": [
       "mcp__omni-ai-mcp__ask_model",
       "mcp__omni-ai-mcp__gemini_agent_task",
