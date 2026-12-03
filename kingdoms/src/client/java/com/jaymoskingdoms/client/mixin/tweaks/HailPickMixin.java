@@ -9,22 +9,22 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Left click with the hail wheel up goes back ({@link HailsClient#back}): out of an open topic to the topics, or the wheel
- * back in place of what you just said. Holding it then neither swings nor digs. Anywhere else the click is as it always was.
- * Ahead of the default priority so Better Combat doesn't take the click first.
+ * Left click with the hail wheel up picks its lit spoke ({@link HailsClient#pick}): a topic, Back, words to say, an answer,
+ * or the plain right click. Holding it then neither swings nor digs. With no wheel up, or sneaking, the click is as it
+ * always was. Ahead of the default priority so Better Combat doesn't take the click first.
  */
 @Mixin(value = Minecraft.class, priority = 900)
-abstract class HailBackMixin {
+abstract class HailPickMixin {
 	@Inject(method = "startAttack", at = @At("HEAD"), cancellable = true)
-	private void jaymoskingdoms$hailBack(CallbackInfoReturnable<Boolean> cir) {
-		if (HailsClient.back()) {
+	private void jaymoskingdoms$hailPick(CallbackInfoReturnable<Boolean> cir) {
+		if (HailsClient.pick()) {
 			cir.setReturnValue(false);
 		}
 	}
 
 	@Inject(method = "continueAttack", at = @At("HEAD"), cancellable = true)
-	private void jaymoskingdoms$hailBackHeld(boolean down, CallbackInfo ci) {
-		if (HailsClient.backHeld()) {
+	private void jaymoskingdoms$hailPickHeld(boolean down, CallbackInfo ci) {
+		if (HailsClient.pickHeld()) {
 			ci.cancel();
 		}
 	}

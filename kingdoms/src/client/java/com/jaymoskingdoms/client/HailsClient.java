@@ -38,11 +38,12 @@ import org.jspecify.annotations.Nullable;
  * The client half of {@link Hails}: while Powers' social lock (out of combat mode, a dot) holds someone the server says can
  * hear you, a talk wheel stands to the left of the dot. Andy (2026-12-01): "the sections of the talk wheel should branch
  * based on topic like the gif instead of scrolling tabs": its spokes are the topics (Friendly, Funny, Mean, and Calm once
- * there's something to calm), and right click opens one to its acts, with Back to return; a topic with only one act shows
+ * there's something to calm), and picking one opens it to its acts, with Back to return; a topic with only one act shows
  * that act itself. The scroll wheel turns the lit spoke round (Powers hands it the wheel then, {@code LockOnClient#softScroll})
- * and right click takes it ({@code mixin.tweaks.HailUseMixin}), from as far off as {@link Hails#RANGE} (Andy: "the point is
+ * and left click takes it ({@code mixin.tweaks.HailPickMixin}), from as far off as {@link Hails#RANGE} (Andy: "the point is
  * to be able to engage with villagers from a distance outside of talk range"). Within a plain right click's reach of one
- * of MCA's folk, the last spoke is what right click always did there (talk, bow, introduce yourself). The middle shows who
+ * of MCA's folk, the last spoke is what right click always did there (talk, bow, introduce yourself), and picking it does
+ * that right click. The middle shows who
  * they are, their mood and where you stand, hearts and all ({@link WheelCentre}). The dot turns amber, then red, as they
  * grow tense with you ({@code LockOnClient#dotColour}). Andy (2026-12-02): "the right click on an option should remove the wheel,
  * so you know what you entered went through, then you should see your character's actual chat line": once you say
@@ -53,8 +54,10 @@ import org.jspecify.annotations.Nullable;
  * {@link #PRESS_MS} while the rest dim, then what you chose stands in a plate where the wheel was until the words you
  * said take its place (an answer to their question stands there for {@link #ANSWER_MS}); a click while it's away is
  * taken and does nothing but blink the plate's rim. Opening a topic or going Back flashes the wheel's rim. Andy (2026-12-03):
- * "left click should go back in the hails wheel": left click is Back out of an open topic, and brings the wheel back in
- * place of what you just said ({@link #back}); on the topics themselves it's the click it always was. Kingdoms also
+ * "left click should go back in the hails wheel", then "it should close the wheel, and now that we use both keys, it should
+ * be swapped. left click selects, right click goes back": left click picks ({@link #pick}); right click ({@link #back},
+ * from {@code HailUseMixin}) is Back out of an open topic, brings the wheel back in place of what you just said, and on the
+ * topics themselves closes the wheel until a scroll, another lock or a new question opens it again. Kingdoms also
  * tells Powers who a lock may stay social on ({@code LockOnClient#social}): people, its folk (raiders too, to get the drop
  * on), and anything not a monster.
  */
@@ -92,8 +95,12 @@ public final class HailsClient {
 	/** The question the wheel last showed answers to ({@link AskHails#asked}), so a new one starts on its first answer. */
 	private static int answersFor = -1;
 	private static double wheel;
-	/** Said something this press of use (holding it repeats the click). */
-	private static boolean said;
+	/** This press of attack picked on the wheel, and this press of use went back on it (holding either repeats nothing). */
+	private static boolean pickHeld, useHeld;
+	/** Whom the wheel was closed on (right click on the topics), -1 for none; and the question it was closed under. */
+	private static int closedFor = -1, closedAsked;
+	/** A pick of the plain right click is handing it on to vanilla's use ({@code HailUseMixin} lets it by). */
+	private static boolean passing;
 	/** When you last said something from the wheel ({@code Util.getMillis()}), 0 for not lately. */
 	private static long saidAt;
 	/** What you chose (its label), and the wheel as it was when you clicked (its labels and the spoke taken). */
@@ -104,8 +111,6 @@ public final class HailsClient {
 	private static boolean answered;
 	/** Whom you chose it for. */
 	private static int sentTo = -1;
-	/** This press of attack went back on the wheel (holding it swings nothing). */
-	private static boolean backHeld;
 	/** When the wheel's rim last flashed (a topic opened, Back), and when a click was taken while the wheel was away. */
 	private static long flashAt, nudgedAt;
 	private static java.lang.reflect.@Nullable Field dotX, dotY;
@@ -119,15 +124,16 @@ public final class HailsClient {
 			offer = new Hails.Offer(-1, 0, 0);
 			litFor = -1;
 			saidAt = 0;
+			closedFor = -1;
 			flashAt = 0;
 			nudgedAt = 0;
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
 			if (!minecraft.options.keyUse.isDown()) {
-				said = false;
+				useHeld = false;
 			}
 			if (!minecraft.options.keyAttack.isDown()) {
-				backHeld = false;
+				pickHeld = false;
 			}
 		});
 		HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, JaymosKingdoms.id("hails"), HailsClient::draw);
@@ -158,8 +164,21 @@ public final class HailsClient {
 		return offer.tension() >= Hails.SQUARE ? SQUARED : offer.tension() >= Hails.TENSE ? TENSE : CALM;
 	}
 
-	/** Whom the social lock holds, if the server says they can hear you, else null. */
+	/** Whom the social lock holds, if the server says they can hear you and the wheel isn't closed on them, else null. */
 	private static @Nullable LivingEntity current() {
+		LivingEntity who = held();
+		if (who != null && closedFor >= 0) {
+			if (closedFor == who.getId() && closedAsked == AskHails.asked()) {
+				return null;
+			}
+			// (another lock, or a new question: the wheel is open again)
+			closedFor = -1;
+		}
+		return who;
+	}
+
+	/** Whom the social lock holds, if the server says they can hear you, else null (closed wheel or not). */
+	private static @Nullable LivingEntity held() {
 		Minecraft minecraft = Minecraft.getInstance();
 		int id = PowersCompat.softLockId();
 		if (id < 0 || minecraft.level == null || minecraft.player == null) {
@@ -257,6 +276,14 @@ public final class HailsClient {
 	static boolean scroll(double yOffset) {
 		LivingEntity who = current();
 		if (who == null) {
+			LivingEntity closed = held();
+			if (closed != null && closed.getId() == closedFor) {
+				// (a scroll opens a closed wheel again, and turns nothing yet)
+				closedFor = -1;
+				wheel = 0.0;
+				turned();
+				return true;
+			}
 			return false;
 		}
 		if (hushed()) {
@@ -287,11 +314,11 @@ public final class HailsClient {
 	}
 
 	/**
-	 * Right click (from {@code HailUseMixin}): opens the lit topic, goes Back, or says the lit act (once a press, and back
-	 * to the topics, on the topic it came from). False when it isn't ours to take (no social lock, the plain right click
-	 * lit, sneaking, a screen open).
+	 * Left click (from {@code HailPickMixin}): opens the lit topic, goes Back, says the lit act or answer (back to the
+	 * topics, on the topic it came from), or does the plain right click when that's lit. False when it isn't ours to take
+	 * (no wheel, sneaking, a screen open), and the click swings as ever.
 	 */
-	public static boolean use() {
+	public static boolean pick() {
 		Minecraft minecraft = Minecraft.getInstance();
 		LivingEntity who = current();
 		if (who == null || minecraft.gui.screen() != null || minecraft.player.isShiftKeyDown() || minecraft.player.isSpectator()) {
@@ -300,26 +327,31 @@ public final class HailsClient {
 		if (hushed()) {
 			// (while what you chose shows, a click is taken and does nothing: the wheel is away; a fresh press blinks the
 			// plate so you can see it's in hand)
-			if (!said) {
-				said = true;
+			if (!pickHeld) {
 				nudgedAt = Util.getMillis();
 			}
+			pickHeld = true;
 			return true;
 		}
 		List<Integer> list = spokes(who);
 		if (list.isEmpty()) {
 			return false;
 		}
-		int spoke = list.get(lit(who, list));
-		if (spoke == TALK) {
-			return false;
-		}
-		if (said) {
-			// (holding use repeats the click: one choice a press)
+		if (pickHeld) {
 			return true;
 		}
-		said = true;
-		if (spoke >= ANSWER) {
+		pickHeld = true;
+		int spoke = list.get(lit(who, list));
+		if (spoke == TALK) {
+			// what right click always did there: handed on to vanilla's use, past HailUseMixin
+			click(1.0F, 0.35F);
+			passing = true;
+			try {
+				((com.jaymoskingdoms.client.mixin.tweaks.MinecraftUseInvoker)minecraft).jaymoskingdoms$startUseItem();
+			} finally {
+				passing = false;
+			}
+		} else if (spoke >= ANSWER) {
 			pressed(who, list, spoke, true);
 			AskHails.answer(who.getId(), spoke - ANSWER);
 			lit = 0;
@@ -344,40 +376,56 @@ public final class HailsClient {
 		return true;
 	}
 
+	/** Attack is held from a click the wheel took (holding it then neither swings nor digs). */
+	public static boolean pickHeld() {
+		return pickHeld;
+	}
+
 	/**
-	 * Left click (from {@code HailBackMixin}): with a topic open, back to the topics (as its Back spoke); with what you just
-	 * said in the wheel's place, the wheel back. False when it isn't ours to take (no wheel, the topics already, a screen
-	 * open), and the click swings as ever.
+	 * Right click (from {@code HailUseMixin}): with a topic open, back to the topics; with what you just said in the wheel's
+	 * place, the wheel back; on the topics, the wheel closes. False when it isn't ours to take (no wheel, sneaking, a screen
+	 * open), and the click uses as ever.
 	 */
 	public static boolean back() {
 		Minecraft minecraft = Minecraft.getInstance();
-		LivingEntity who = current();
-		if (who == null || minecraft.gui.screen() != null || minecraft.player.isSpectator()) {
+		if (passing) {
 			return false;
 		}
+		LivingEntity who = current();
+		if (who == null || minecraft.gui.screen() != null || minecraft.player.isShiftKeyDown() || minecraft.player.isSpectator()) {
+			return false;
+		}
+		if (useHeld) {
+			// (holding use repeats the click: one step back a press)
+			return true;
+		}
+		useHeld = true;
 		if (hushed()) {
 			if (Util.getMillis() - saidAt >= PRESS_MS) {
 				saidAt = 0;
 				wheel = 0.0;
 				turned();
 			}
-			backHeld = true;
 			return true;
 		}
-		if (open == null || !spokes(who).contains(BACK)) {
-			return false;
+		if (open != null && spokes(who).contains(BACK)) {
+			Topic was = open;
+			open = null;
+			lit = Math.max(0, spokes(who).indexOf(TOPIC + was.ordinal()));
+			turned();
+			return true;
 		}
-		Topic was = open;
+		// on the topics: the wheel closes (a scroll, another lock or a new question opens it again)
+		closedFor = who.getId();
+		closedAsked = AskHails.asked();
 		open = null;
-		lit = Math.max(0, spokes(who).indexOf(TOPIC + was.ordinal()));
-		turned();
-		backHeld = true;
+		click(0.8F, 0.3F);
 		return true;
 	}
 
-	/** Attack is held from a click that went back on the wheel. */
-	public static boolean backHeld() {
-		return backHeld;
+	/** A pick of the plain right click is being handed on to vanilla's use. */
+	public static boolean passing() {
+		return passing;
 	}
 
 	/**
