@@ -4684,5 +4684,70 @@
 			{"name": "jaymospowers:impact/crisp_3", "preload": true},
 			{"name": "jaymospowers:impact/crisp_4", "preload": true}
 		]
+	},
+	"emote.clap": {
+		"subtitle": "subtitles.jaymospowers.emote.clap",
+		"sounds": [
+			{"name": "jaymospowers:emote/clap_1", "preload": true},
+			{"name": "jaymospowers:emote/clap_2", "preload": true},
+			{"name": "jaymospowers:emote/clap_3", "preload": true},
+			{"name": "jaymospowers:emote/clap_4", "preload": true}
+		]
+	},
+	"emote.whistle": {
+		"subtitle": "subtitles.jaymospowers.emote.whistle",
+		"sounds": [
+			{"name": "jaymospowers:emote/whistle_1"},
+			{"name": "jaymospowers:emote/whistle_2"},
+			{"name": "jaymospowers:emote/whistle_3"},
+			{"name": "jaymospowers:emote/whistle_4"}
+		]
+	},
+	"emote.snap": {
+		"subtitle": "subtitles.jaymospowers.emote.snap",
+		"sounds": [
+			{"name": "jaymospowers:emote/snap_1", "preload": true},
+			{"name": "jaymospowers:emote/snap_2", "preload": true},
+			{"name": "jaymospowers:emote/snap_3", "preload": true},
+			{"name": "jaymospowers:emote/snap_4", "preload": true}
+		]
+	},
+	"emote.shush": {
+		"subtitle": "subtitles.jaymospowers.emote.shush",
+		"sounds": [
+			{"name": "jaymospowers:emote/shush_1"}
+		]
+	},
+	"emote.cheer": {
+		"subtitle": "subtitles.jaymospowers.emote.cheer",
+		"sounds": [
+			{"name": "jaymospowers:emote/cheer_1"},
+			{"name": "jaymospowers:emote/cheer_2"}
+		]
+	},
+	"emote.laugh": {
+		"subtitle": "subtitles.jaymospowers.emote.laugh",
+		"sounds": [
+			{"name": "jaymospowers:emote/laugh_1"},
+			{"name": "jaymospowers:emote/laugh_2"},
+			{"name": "jaymospowers:emote/laugh_3"},
+			{"name": "jaymospowers:emote/laugh_4"}
+		]
+	},
+	"emote.bird_call": {
+		"subtitle": "subtitles.jaymospowers.emote.bird_call",
+		"sounds": [
+			{"name": "jaymospowers:emote/birdcall_1"},
+			{"name": "jaymospowers:emote/birdcall_2"}
+		]
+	},
+	"emote.stomp": {
+		"subtitle": "subtitles.jaymospowers.emote.stomp",
+		"sounds": [
+			{"name": "jaymospowers:emote/stomp_1", "preload": true},
+			{"name": "jaymospowers:emote/stomp_2", "preload": true},
+			{"name": "jaymospowers:emote/stomp_3", "preload": true},
+			{"name": "jaymospowers:emote/stomp_4", "preload": true}
+		]
 	}
 }

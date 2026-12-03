@@ -222,6 +222,38 @@ public final class PowersCompat {
 		}
 	}
 
+	private static java.lang.invoke.@Nullable MethodHandle performEmote;
+	private static boolean lookedForEmote;
+	/** Jaymo's Powers' {@code core.Emotes.LAUGH}. */
+	private static final int LAUGH_EMOTE = 8;
+
+	/**
+	 * (Hails' Laugh) {@code player} laughs as the ] wheel's Laugh does, with its sound and pose (Jaymo's Powers'
+	 * {@code core.Emotes.perform}). False without Powers, so the words are said instead.
+	 */
+	public static boolean laugh(net.minecraft.server.level.ServerPlayer player) {
+		if (!lookedForEmote) {
+			lookedForEmote = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					performEmote = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.core.Emotes"), "perform",
+						java.lang.invoke.MethodType.methodType(void.class, net.minecraft.server.level.ServerPlayer.class, int.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' emotes", e);
+				}
+			}
+		}
+		if (performEmote == null) {
+			return false;
+		}
+		try {
+			performEmote.invoke(player, LAUGH_EMOTE);
+			return true;
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
 	/** On a Z Fighter foe of Jaymo's Powers stopped to talk before the fight: the hails wheel reaches it ({@link Hails}). */
 	public static final String WORDS_TAG = "jaymospowers_words";
 	private static java.lang.invoke.@Nullable MethodHandle wordsHailed;

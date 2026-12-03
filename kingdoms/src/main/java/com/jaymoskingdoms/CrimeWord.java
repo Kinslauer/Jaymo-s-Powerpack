@@ -77,7 +77,7 @@ final class CrimeWord {
 		final Theft.Weight weight;
 		final long until;
 		@Nullable Mob guard;
-		boolean asked;
+		boolean asked, shushed;
 		long holdUntil;
 
 		Runner(ServerLevel level, Mob who, Mob guard, UUID player, int faction, String cry, Theft.Weight weight, long until) {
@@ -246,6 +246,38 @@ final class CrimeWord {
 		boolean cowed = r.level.getRandom().nextFloat() < chance;
 		Bearings.move(r.who, player, THREAT_TRUST, cowed ? THREAT_RESPECT : 0, THREAT_WARMTH);
 		hushed(player, r, "threaten", cowed);
+	}
+
+	/** The ] wheel's Shush: how far a witness running to the guards can see it (blocks), and the odds it cows them. */
+	static final double SHUSH_RANGE = 16.0;
+	static final float SHUSH_WEAKER = 0.3F, SHUSH_PER_RANK = 0.15F, SHUSH_STRONGER = 0.1F, SHUSH_TIMID = 0.25F, SHUSH_BOLD = 0.2F;
+
+	/**
+	 * (From {@code Hearing#emote}) {@code player} shushed (the ] wheel's Shush; Andy, 2026-12-03: "the people that are
+	 * running to guards may be intimidated enough by the gesture to stop"): each witness of theirs on the way to a guard
+	 * who can see it, once each, may be cowed into going home quiet. Likelier from someone of stronger will than them
+	 * ({@link Will#weaker}, and Stare Down's ranks), and from the timid; less from the brave, the proud and hotheads.
+	 */
+	static void shushed(ServerPlayer player) {
+		for (Runner r : new ArrayList<>(RUNNERS)) {
+			if (r.shushed || !r.player.equals(player.getUUID()) || r.level != player.level() || !r.who.isAlive()
+				|| r.who.distanceToSqr(player) > SHUSH_RANGE * SHUSH_RANGE || !r.who.hasLineOfSight(player)) {
+				continue;
+			}
+			r.shushed = true;
+			float chance = Will.weaker(player, r.who) ? SHUSH_WEAKER + SHUSH_PER_RANK * Will.rank(player, Skills.Perk.STARE_DOWN) : SHUSH_STRONGER;
+			Temperaments.Temperament t = Temperaments.of(r.who);
+			if (t == Temperaments.Temperament.TIMID) {
+				chance += SHUSH_TIMID;
+			} else if (t == Temperaments.Temperament.BRAVE || t == Temperaments.Temperament.PROUD || t == Temperaments.Temperament.HOTHEADED) {
+				chance -= SHUSH_BOLD;
+			}
+			boolean cowed = r.level.getRandom().nextFloat() < chance;
+			if (cowed) {
+				Bearings.move(r.who, player, THREAT_TRUST / 2, THREAT_RESPECT, THREAT_WARMTH / 2);
+			}
+			hushed(player, r, "shush", cowed);
+		}
 	}
 
 	/** How the talk went: hushed, the runner goes home quiet; not, they run on at once. */

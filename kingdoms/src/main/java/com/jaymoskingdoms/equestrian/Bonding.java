@@ -761,7 +761,22 @@ public final class Bonding {
 	// ---- whistle and tricks ----------------------------------------------------------------------------------------------
 
 	private static void whistle(ServerPlayer player) {
-		if (!com.jaymoskingdoms.TreeLocks.check(player, com.jaymoskingdoms.TreeLocks.Lock.WHISTLE)) {
+		whistle(player, false);
+	}
+
+	/**
+	 * (From {@code Hearing#emote}) {@code player} whistled with the ] wheel's Whistle, which calls their horse now that
+	 * the horse whistle has no key of its own (Andy, 2026-12-03: "this should also operate for horse whistles. freeing
+	 * that bind"). The emote makes its own sound, and the whistle has other uses, so nothing is said when there's no horse
+	 * near or the call isn't learned yet.
+	 */
+	public static void whistled(ServerPlayer player) {
+		whistle(player, true);
+	}
+
+	private static void whistle(ServerPlayer player, boolean emote) {
+		if (emote ? !com.jaymoskingdoms.TreeLocks.has(player, com.jaymoskingdoms.TreeLocks.Lock.WHISTLE)
+			: !com.jaymoskingdoms.TreeLocks.check(player, com.jaymoskingdoms.TreeLocks.Lock.WHISTLE)) {
 			// (Andy's skill-tree locks) the whistle is learned: Horseman (a Rider knows it)
 			return;
 		}
@@ -770,7 +785,9 @@ public final class Bonding {
 			return;
 		}
 		ServerLevel level = player.level();
-		level.playSound(null, player.blockPosition(), SoundEvents.NOTE_BLOCK_FLUTE.value(), SoundSource.PLAYERS, 1.2F, 1.9F);
+		if (!emote) {
+			level.playSound(null, player.blockPosition(), SoundEvents.NOTE_BLOCK_FLUTE.value(), SoundSource.PLAYERS, 1.2F, 1.9F);
+		}
 		AbstractHorse best = null;
 		boolean shy = false;
 		double bestDist = Double.MAX_VALUE;
@@ -790,7 +807,9 @@ public final class Bonding {
 			}
 		}
 		if (best == null) {
-			player.sendOverlayMessage(Component.translatable(shy ? "message.jaymoskingdoms.whistle_shy" : "message.jaymoskingdoms.whistle_none"));
+			if (shy || !emote) {
+				player.sendOverlayMessage(Component.translatable(shy ? "message.jaymoskingdoms.whistle_shy" : "message.jaymoskingdoms.whistle_none"));
+			}
 			return;
 		}
 		CALLED.put(best.getId(), new Call(player.getUUID(), level.getGameTime() + WHISTLE_TICKS));

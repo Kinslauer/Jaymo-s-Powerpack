@@ -24,8 +24,8 @@ import net.minecraft.world.item.Items;
 import org.jspecify.annotations.Nullable;
 
 /**
- * (0.7.305, ideas from Icy's Better Horses) The horse command wheel: hold the whistle key (N), point at a slice and let
- * go (or click). Orders go to the horse under the crosshair, or the one you ride: let it be, follow, stay, wander here,
+ * (0.7.305, ideas from Icy's Better Horses) The horse command wheel: the ] wheel's Horse slot (Jaymo's Powers), point at a slice and
+ * click. Orders go to the horse under the crosshair, or the one you ride: let it be, follow, stay, wander here,
  * make this its home, go home. Ride on (in the saddle) keeps it going without holding forward. Horses opens the roster
  * of every horse you own; Handbook opens the horse handbook. Laid out like the Z Fighter technique wheel; it doesn't
  * pause, and the world stays in view. A Rider's horses heed all of it from the start; anyone else's once they trust them.
@@ -71,12 +71,13 @@ final class HorseWheelScreen extends Screen {
 
 	private static final int SLICE = 360 / Slice.values().length;
 
-	private final KeyMapping key;
+	/** The key held to keep it open, chosen on letting go; null: chosen with a click (opened from the ] wheel). */
+	private final @Nullable KeyMapping key;
 	private final @Nullable AbstractHorse horse;
 	private int selected = -1;
 	private boolean chosen;
 
-	HorseWheelScreen(KeyMapping key, @Nullable AbstractHorse horse) {
+	HorseWheelScreen(@Nullable KeyMapping key, @Nullable AbstractHorse horse) {
 		super(Component.translatable("screen.jaymoskingdoms.horse_wheel"));
 		this.key = key;
 		this.horse = horse;
@@ -95,8 +96,8 @@ final class HorseWheelScreen extends Screen {
 	@Override
 	public void tick() {
 		// let go of the key: take what's picked (polled, in case the release went elsewhere)
-		InputConstants.Key bound = KeyMappingHelper.getBoundKeyOf(this.key);
-		if (bound.getType() == InputConstants.Type.KEYBOARD && !InputConstants.isKeyDown(bound.getValue())) {
+		InputConstants.Key bound = this.key == null ? null : KeyMappingHelper.getBoundKeyOf(this.key);
+		if (bound != null && bound.getType() == InputConstants.Type.KEYBOARD && !InputConstants.isKeyDown(bound.getValue())) {
 			choose();
 		}
 		LocalPlayer player = this.minecraft.player;
@@ -107,7 +108,7 @@ final class HorseWheelScreen extends Screen {
 
 	@Override
 	public boolean keyReleased(KeyEvent event) {
-		if (this.key.matches(event)) {
+		if (this.key != null && this.key.matches(event)) {
 			choose();
 			return true;
 		}

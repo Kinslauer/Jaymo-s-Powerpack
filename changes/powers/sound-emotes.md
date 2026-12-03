@@ -1,0 +1,18 @@
+# Clap and Whistle emotes on the ] wheel, with real sounds
+- **Clap** (`core.Emotes`, client `EmotePose`, ] wheel): both hands come up before the chest and meet with a real clap (four CC0 recordings, `sounds/emote/`). The wheel's quick tap of ] does the last pick, so once Clap is picked, mashing ] claps as fast as you press, down to 3 ticks apart; the hands stay up 0.8 s after the last clap. Everyone near hears and sees it.
+- **Whistle** (] wheel): fingers to the lips and a loud two-note "come here" whistle (four CC0 recordings), heard about 40 blocks off, once every 1.5 s at most. With Jaymo's Kingdoms (`KingdomsCompat.emoteHeard`): villagers come over to you, your tamed animals that aren't sitting come, and monsters, outlaws and guards come to look where it came from.
+- Not while downed.
+- Sounds: "Single Hand Clapping" by florianreichelt (freesound 405624) and "come_here_whistle" by mael46 (freesound 551960), both CC0; credited in `sounds/emote/CREDITS.txt`.
+- **Seven more emotes** on the ] wheel, each with its own pose and a CC0 sound:
+  - **Snap**: a quiet finger snap; your pets come (Kingdoms), and hardly anything else hears it.
+  - **Shush**: finger to the lips (no real sound past a few blocks). With Kingdoms your companions crouch and keep quiet for a minute, and a witness running to the guards who sees it may be cowed into going home.
+  - **Cheer**: arms flung up and a shout. You and allied players within 16 blocks get some Flourish (at most every 10 s); with Kingdoms, festival crowds warm to you.
+  - **Bow**: a bow at the waist to whoever you face. With Kingdoms a ruler thinks better of you (a little realm reputation, once a day), anyone else a touch.
+  - **Laugh**: head back, hands on the belly. Laughing near a downed foe fills Flourish; with Kingdoms a hothead near may pick a fight, and Laugh is also on the Hails talk wheel.
+  - **Bird call**: an owl hoot through cupped hands. Nothing hostile minds it; your party members (or team) within 192 blocks see a marker where you called from, with your name and distance, for 6 s.
+  - **Stomp**: a stamp of the foot (`core.Stomp`). Any small bug underfoot is squashed (anything Bane of Arthropods hurts that's no bigger than a cave spider: cave spiders, silverfish, endermites, bees, modded bugs); chickens, rabbits and other small wild critters within 6 blocks bolt.
+- **Whistle calls your horse** too (with Kingdoms; it replaces the N key, now gone), and the wheel has a **Horse** slot that opens Kingdoms' horse command wheel (click to pick).
+- **The wheel** now has 14 slots round one ring: Heritage, Horse, Sit, Wave, Taunt, Clap, Whistle, Snap, Shush, Cheer, Bow, Laugh, Bird call, Stomp. A tap of ] still repeats the last pick (old picks keep their meaning).
+- **First person**: the emotes that use the hands now show them in your own view (clap, wave, taunt, whistle, snap, shush, cheer, bird call), drawn in place of the held-item hands while they last; with First-person Model's body showing, its arms are hidden meanwhile so there's no second pair.
+- Sounds: snaps by DSISStudios (freesound 386718), stomps by 000600 (180015), shush by OwlStorm (151224), "Shouting Yeah" by tonsil5 (416843), "Woo Hoo" by Rocotilos (341488), "Ha ha ha" by esperar (170782), "man laugh" by tadiyan (693938), "Owl Hoot" by Breviceps (465697), all CC0; the bow uses the game's leather rustle.
+- Built (compileClientJava); not played. Not seen: any of the poses or first-person hands on screen (angles set from the model's maths), the bird call marker.

@@ -207,6 +207,8 @@ public final class Awareness {
 		Double reach = SOUNDS.get(event);
 		Entity source = context == null ? null : context.sourceEntity();
 		Hearing.Kind kind = event == GameEvent.EXPLODE || event == GameEvent.LIGHTNING_STRIKE ? Hearing.Kind.BLAST : Hearing.Kind.ACTION;
+		// (a thrown thing, a rock or a snowball, not an arrow: the townsfolk go and look at it, Curiosity)
+		boolean thrownLanded = false;
 		if (event == GameEvent.BLOCK_CHANGE && level.getBlockState(BlockPos.containing(at)).getBlock() instanceof BellBlock) {
 			// a bell rung
 			reach = BELL;
@@ -223,6 +225,7 @@ public final class Awareness {
 			}
 			reach = source instanceof ItemSupplier thrown ? Hearing.decoy(thrown.getItem()) : LANDED;
 			kind = Hearing.Kind.DECOY;
+			thrownLanded = source instanceof ItemSupplier;
 		}
 		if (reach == null) {
 			return;
@@ -243,6 +246,10 @@ public final class Awareness {
 			}
 		}
 		sound(level, at, r, who, kind);
+		if (thrownLanded) {
+			// (Curiosity) a thing a player threw lands: the townsfolk near turn, and a few go over to see
+			Curiosity.landed(level, at, r, who);
+		}
 	}
 
 	// ---- the tick: footsteps, light, blood ---------------------------------------------------------------------------

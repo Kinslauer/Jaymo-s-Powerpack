@@ -761,6 +761,9 @@ public final class JaymosKingdoms implements ModInitializer {
 		Torches.register();
 		// coins tossed from the hand draw the villagers near to scramble for them
 		CoinToss.register();
+		Curiosity.register();
+		Hush.register();
+		Manners.register();
 		Lanterns.register();
 		Lamplight.register();
 		// NPCs need light to see by: they fetch a torch or lantern for the dark, and the night watch always carries one

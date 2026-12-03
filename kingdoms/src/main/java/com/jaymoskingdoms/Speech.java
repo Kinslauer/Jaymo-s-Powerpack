@@ -144,6 +144,10 @@ public final class Speech {
 			// (0.5.42) golems never speak
 			return;
 		}
+		if (Hush.hushed(speaker)) {
+			// shushed by the one they follow (the ] wheel's Shush): keeping quiet
+			return;
+		}
 		// a villager's cry ("Help! Thief!") is something they'll tell you about if you ask what's wrong (Outcry)
 		Outcry.cried(speaker, words);
 		for (ServerPlayer p : level.getEntitiesOfClass(ServerPlayer.class, speaker.getBoundingBox().inflate(range))) {

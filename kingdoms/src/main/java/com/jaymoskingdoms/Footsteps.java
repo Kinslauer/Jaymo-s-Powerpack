@@ -239,8 +239,8 @@ public final class Footsteps {
 			GuardWatch.heard(mob, player, at, reach, loudness);
 		}
 		if (guard && loudness >= COME_LOUDNESS && (kind == Hearing.Kind.DECOY || kind == Hearing.Kind.SHOT || kind == Hearing.Kind.IMPACT
-			|| kind == Hearing.Kind.VOICE)) {
-			// something thrown, a shot, a voice in the night: he goes over to see
+			|| kind == Hearing.Kind.VOICE || kind == Hearing.Kind.CALL)) {
+			// something thrown, a shot, a voice in the night, a whistle: he goes over to see
 			mob.getNavigation().moveTo(at.x, at.y, at.z, COME_SPEED);
 		}
 	}

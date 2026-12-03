@@ -218,13 +218,26 @@ public final class CoinToss {
 
 	/** Whether {@code v} would run for a coin just now. */
 	private static boolean comes(Villager v) {
-		if (!v.isAlive() || v.isNoAi() || v.isSleeping() || v.isTrading() || v.isPassenger() || proud(v) || Downed.isGuard(v)
+		return !proud(v) && free(v);
+	}
+
+	/**
+	 * {@code v} is free to go and look at something (a coin here, a noise for {@link Curiosity}): awake, not trading,
+	 * riding, on guard, downed, bound, held, fleeing, in a panic or a raid, nor under attack.
+	 */
+	static boolean free(Villager v) {
+		if (!v.isAlive() || v.isNoAi() || v.isSleeping() || v.isTrading() || v.isPassenger() || Downed.isGuard(v)
 			|| Downed.isDowned(v) || Captives.bound(v) || HeldFast.locked(v) || CreeperFlight.fleeing(v)) {
 			return false;
 		}
 		var brain = v.getBrain();
 		return !brain.isActive(Activity.PANIC) && !brain.isActive(Activity.RAID) && !brain.isActive(Activity.PRE_RAID)
 			&& !brain.hasMemoryValue(MemoryModuleType.HURT_BY) && !brain.hasMemoryValue(MemoryModuleType.NEAREST_HOSTILE);
+	}
+
+	/** {@code v} is running for a tossed coin. */
+	static boolean chasing(Villager v) {
+		return CHASING.containsKey(v);
 	}
 
 	/** The few who never stoop for a thrown coin: always the same ones. */
