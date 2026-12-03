@@ -666,6 +666,9 @@ public final class Surroundings {
 					hits.add(new Hit(seen.kind.ordinal(), (float) at.x, (float) at.y, (float) at.z, seen.score, s.top.contains(seen)));
 				}
 				String room = Homemaking.doing(v);
+				if (room == null) {
+					room = Pleas.doing(v);
+				}
 				String why = room != null ? room : !s.finished() ? "" : s.top.isEmpty() ? (s.danger != null ? "-" + s.danger.kind.key() : "")
 					: s.top.get(0).kind.key();
 				npcs.add(new Npc(v.getId(), (float) s.eye.x, (float) s.eye.y, (float) s.eye.z, s.lengths.clone(), s.next, s.finished(), hits, why));

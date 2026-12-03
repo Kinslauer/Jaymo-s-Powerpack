@@ -27,6 +27,7 @@ public final class ModelPoses {
 		}
 		HandshakePose.apply(model, state);
 		CastPose.apply(model, state);
+		TalkPose.apply(model, state);
 		HangPose.apply(model, state);
 		HordePoses.apply(model, state);
 		FiresidePose.apply(model, state);

@@ -83,11 +83,23 @@ public final class SpeechBubbles {
 	 */
 	static final int PANEL_PAD_X = 4, PANEL_PAD_Y = 3, TAIL = 4, TAIL_HALF = 4, PANEL_RIM = 0x6A5E52;
 
-	private record Line(String said, List<FormattedCharSequence> rows, int color, long shownAt, long until, boolean toYou) {
+	/**
+	 * Andy, 2026-12-03: "chats to each other should have the overhead box colored in the same matching random color, so that
+	 * interactions are also readable literally". Words said in a talk between people ({@link Speech#chat}) stand in a chat
+	 * box of that talk's colour: its rim the colour, its fill a dark shade of it, the words white.
+	 */
+	static final float TINT_FILL = 0.42F;
+	/** A row's panel ({@link Bubble#panels}): none, or the panel of words to you; else the RGB of the talk's tint. */
+	static final int NO_PANEL = -1, TO_YOU_PANEL = -2;
+
+	private record Line(String said, List<FormattedCharSequence> rows, int color, long shownAt, long until, boolean toYou, int tint) {
+		int panel() {
+			return this.toYou ? TO_YOU_PANEL : this.tint >= 0 ? this.tint : NO_PANEL;
+		}
 	}
 
-	/** What a speaker shows this frame, taken off the entity for the renderer; {@code toYou}, per row, as {@link Line#toYou}. */
-	public record Bubble(List<FormattedCharSequence> rows, List<Integer> colors, List<Boolean> toYou, Vec3 attachment, long exclaimAge) {
+	/** What a speaker shows this frame, taken off the entity for the renderer; each row's panel ({@link Line#panel}). */
+	public record Bubble(List<FormattedCharSequence> rows, List<Integer> colors, List<Integer> panels, Vec3 attachment, long exclaimAge) {
 	}
 
 	private static final Map<Integer, Deque<Line>> SAID = new HashMap<>();
@@ -100,7 +112,7 @@ public final class SpeechBubbles {
 	}
 
 	static void register() {
-		ClientPlayNetworking.registerGlobalReceiver(Speech.Said.TYPE, (payload, context) -> add(payload.entityId(), payload.text(), payload.color(), payload.toYou()));
+		ClientPlayNetworking.registerGlobalReceiver(Speech.Said.TYPE, (payload, context) -> add(payload.entityId(), payload.text(), payload.color(), payload.toYou(), payload.tint()));
 		ClientTickEvents.END_CLIENT_TICK.register(client -> prune());
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			SAID.clear();
@@ -124,6 +136,10 @@ public final class SpeechBubbles {
 	}
 
 	static void add(int entityId, Component text, int color, boolean toYou) {
+		add(entityId, text, color, toYou, Speech.NO_TINT);
+	}
+
+	static void add(int entityId, Component text, int color, boolean toYou, int tint) {
 		// (an illager's line, as far as you know their tongue)
 		text = IllagerWords.resolve(text);
 		// (an illager you are talking with: its words box has it too)
@@ -136,7 +152,7 @@ public final class SpeechBubbles {
 		if (toYou) {
 			lasts = Math.min(TO_YOU_MAX_MS, (long)(lasts * TO_YOU_LONGER));
 		}
-		put(entityId, text, color, toYou, lasts);
+		put(entityId, text, color, toYou, lasts, tint);
 	}
 
 	/**
@@ -147,7 +163,7 @@ public final class SpeechBubbles {
 		text = IllagerWords.resolve(text);
 		IllagerTalkScreen.heard(entityId, text);
 		DialogueCinematic.said(entityId, text);
-		put(entityId, text, color, true, AskHails.WAITS_MS);
+		put(entityId, text, color, true, AskHails.WAITS_MS, Speech.NO_TINT);
 	}
 
 	/** {@code entityId}'s words to you are answered (or left): they go shortly. */
@@ -159,13 +175,13 @@ public final class SpeechBubbles {
 		long by = Util.getMillis() + SETTLE_MS;
 		List<Line> kept = new ArrayList<>();
 		for (Line line : lines) {
-			kept.add(line.toYou && line.until > by ? new Line(line.said, line.rows, line.color, line.shownAt, by, true) : line);
+			kept.add(line.toYou && line.until > by ? new Line(line.said, line.rows, line.color, line.shownAt, by, true, line.tint) : line);
 		}
 		lines.clear();
 		lines.addAll(kept);
 	}
 
-	private static void put(int entityId, Component text, int color, boolean toYou, long lasts) {
+	private static void put(int entityId, Component text, int color, boolean toYou, long lasts, int tint) {
 		Font font = Minecraft.getInstance().font;
 		long now = Util.getMillis();
 		Deque<Line> lines = SAID.computeIfAbsent(entityId, id -> new ArrayDeque<>());
@@ -179,11 +195,11 @@ public final class SpeechBubbles {
 					return;
 				}
 				it.remove();
-				lines.addLast(new Line(said, old.rows, color, old.shownAt, Math.max(old.until, now + lasts), old.toYou || toYou));
+				lines.addLast(new Line(said, old.rows, color, old.shownAt, Math.max(old.until, now + lasts), old.toYou || toYou, tint >= 0 ? tint : old.tint));
 				return;
 			}
 		}
-		lines.addLast(new Line(said, font.split(text, WRAP_WIDTH), color, now, now + lasts, toYou));
+		lines.addLast(new Line(said, font.split(text, WRAP_WIDTH), color, now, now + lasts, toYou, tint));
 		while (lines.size() > MAX_LINES) {
 			lines.removeFirst();
 		}
@@ -251,7 +267,7 @@ public final class SpeechBubbles {
 		}
 		List<FormattedCharSequence> rows = new ArrayList<>();
 		List<Integer> colors = new ArrayList<>();
-		List<Boolean> toYou = new ArrayList<>();
+		List<Integer> panels = new ArrayList<>();
 		for (Line line : lines) {
 			float alpha = Math.clamp((line.until - now) / (float)FADE_MS, 0.0F, 1.0F) * Math.clamp((now - line.shownAt) / 150.0F, 0.0F, 1.0F);
 			if (alpha <= 0.02F) {
@@ -260,19 +276,19 @@ public final class SpeechBubbles {
 			for (FormattedCharSequence row : line.rows) {
 				rows.add(row);
 				colors.add(ARGB.color(alpha, line.color));
-				toYou.add(line.toYou);
+				panels.add(line.panel());
 			}
 		}
 		while (rows.size() > MAX_ROWS) {
 			rows.removeFirst();
 			colors.removeFirst();
-			toYou.removeFirst();
+			panels.removeFirst();
 		}
 		Vec3 at = entity.getAttachments().getNullable(EntityAttachment.NAME_TAG, 0, entity.getYRot(partialTicks));
 		if (at == null) {
 			at = new Vec3(0.0, entity.getBbHeight(), 0.0);
 		}
-		state.setData(KEY, rows.isEmpty() && exclaimAge < 0 ? null : new Bubble(rows, colors, toYou, at, exclaimAge));
+		state.setData(KEY, rows.isEmpty() && exclaimAge < 0 ? null : new Bubble(rows, colors, panels, at, exclaimAge));
 	}
 
 	/** Draws them, facing the camera, over the name tag (the pose is at the entity's feet). */
@@ -296,7 +312,7 @@ public final class SpeechBubbles {
 		float scale = SCALE * (float)Math.min(1.0, away / FULL_SIZE_FROM);
 		// (the bottom row's foot just above the name tag; rows are drawn from their top, down; a bubble's padding and tail
 		// under words to you go above the name tag too)
-		boolean tailed = n > 0 && bubble.toYou().get(n - 1);
+		boolean tailed = n > 0 && bubble.panels().get(n - 1) != NO_PANEL;
 		double lift = NAME_TAG_TOP + NAME_TAG_GAP + (font.lineHeight + (tailed ? PANEL_PAD_Y + TAIL : 0)) * scale;
 		poseStack.translate(bubble.attachment().x, bubble.attachment().y + lift, bubble.attachment().z);
 		poseStack.rotate(camera.orientation);
@@ -305,9 +321,9 @@ public final class SpeechBubbles {
 		for (int i = 0; i < n; i++) {
 			FormattedCharSequence row = bubble.rows().get(i);
 			int color = bubble.colors().get(i);
-			boolean mine = bubble.toYou().get(i);
-			// (words to you have their chat bubble behind them instead: panels)
-			int background = mine ? 0 : ARGB.color((int)(ARGB.alpha(color) / 255.0F * BACKGROUND_ALPHA), 0);
+			boolean boxed = bubble.panels().get(i) != NO_PANEL;
+			// (words to you, and a talk's words, have their chat bubble behind them instead: panels)
+			int background = boxed ? 0 : ARGB.color((int)(ARGB.alpha(color) / 255.0F * BACKGROUND_ALPHA), 0);
 			float x = -font.width(row) / 2.0F;
 			float y = (i - n + 1) * (font.lineHeight + 1);
 			// (0.7.597) Andy's clip showed words cut off where a wall stood between them and the camera: like a name tag, a
@@ -343,12 +359,13 @@ public final class SpeechBubbles {
 		int n = bubble.rows().size();
 		int row = font.lineHeight + 1;
 		for (int start = 0; start < n; start++) {
-			if (!bubble.toYou().get(start)) {
+			int panel = bubble.panels().get(start);
+			if (panel == NO_PANEL) {
 				continue;
 			}
 			int end = start;
 			int wide = 0, alpha = 0;
-			while (end < n && bubble.toYou().get(end)) {
+			while (end < n && bubble.panels().get(end) == panel) {
 				wide = Math.max(wide, font.width(bubble.rows().get(end)));
 				alpha = Math.max(alpha, ARGB.alpha(bubble.colors().get(end)));
 				end++;
@@ -356,7 +373,8 @@ public final class SpeechBubbles {
 			float x0 = -wide / 2.0F - PANEL_PAD_X, x1 = wide / 2.0F + PANEL_PAD_X;
 			float y0 = (start - n + 1) * row - PANEL_PAD_Y, y1 = (end - 1 - n + 1) * row + font.lineHeight - 1 + PANEL_PAD_Y;
 			boolean tail = end == n;
-			int fill = ARGB.color(alpha, TO_YOU_BACKGROUND), rim = ARGB.color(alpha, PANEL_RIM);
+			int fill = ARGB.color(alpha, panel == TO_YOU_PANEL ? TO_YOU_BACKGROUND : ARGB.scaleRGB(panel, TINT_FILL));
+			int rim = ARGB.color(alpha, panel == TO_YOU_PANEL ? PANEL_RIM : panel);
 			collector.submitCustomGeometry(poseStack, net.minecraft.client.renderer.rendertype.RenderTypes.debugQuads(), (pose, buffer) -> {
 				// the rim: the panel a pixel bigger, corners cut, behind the fill
 				rect(pose, buffer, x0 - 1, y0, x1 + 1, y1, -0.1F, rim);

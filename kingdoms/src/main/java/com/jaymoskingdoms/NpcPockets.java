@@ -241,22 +241,28 @@ public final class NpcPockets {
 		if (moved.isEmpty()) {
 			return 0L;
 		}
-		if (has(payee)) {
-			List<ItemStack> to = pockets(level, payee);
-			int theirs = purseSlot(to);
-			if (theirs >= 0) {
-				ItemStack mine = to.get(theirs).copy();
-				PurseContents now = PurseContents.of(mine);
-				for (Map.Entry<Currency, Integer> e : moved.held().entrySet()) {
-					now = now.with(e.getKey(), e.getValue());
-				}
-				PurseContents.set(mine, now);
-				set(payee, theirs, mine);
-			} else {
-				give(level, payee, PurseContents.filled(moved));
-			}
-		}
+		receive(level, payee, moved);
 		return moved.value();
+	}
+
+	/** {@code coins} go into {@code mob}'s purse (a new one in their pockets if they have none; nothing if they have no pockets). */
+	static void receive(ServerLevel level, Mob mob, PurseContents coins) {
+		if (coins.isEmpty() || !has(mob)) {
+			return;
+		}
+		List<ItemStack> to = pockets(level, mob);
+		int theirs = purseSlot(to);
+		if (theirs >= 0) {
+			ItemStack mine = to.get(theirs).copy();
+			PurseContents now = PurseContents.of(mine);
+			for (Map.Entry<Currency, Integer> e : coins.held().entrySet()) {
+				now = now.with(e.getKey(), e.getValue());
+			}
+			PurseContents.set(mine, now);
+			set(mob, theirs, mine);
+		} else {
+			give(level, mob, PurseContents.filled(coins));
+		}
 	}
 
 	/** A fresh roll of {@code mob}'s pockets (see the class comment), {@link #SLOTS} long. */
