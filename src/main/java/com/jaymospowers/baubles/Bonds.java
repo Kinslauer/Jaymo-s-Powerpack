@@ -226,7 +226,7 @@ public final class Bonds {
 		for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
 			out.add(player.getItemBySlot(slot));
 		}
-		List<ItemStack> saved = player.getAttached(Baubles.WORN);
+		List<ItemStack> saved = Baubles.live(player);
 		if (saved != null) {
 			for (int i = 0; i < saved.size() && i < Baubles.SIZE; i++) {
 				if (Baubles.fits(i, saved.get(i))) {

@@ -191,12 +191,17 @@ def packMods = [
 	// Its key starts on R (a power key): client/KeyConflicts moves it to Caps Lock. Needs Forge Config API Port.
 	// Client and server.
 	[dep: "maven.modrinth:traveler-tool-belt:r5bfVDn1", cf: [1457447, 9070319]],
+	// Trinkets Updated 4.2.0 (MIT, Patbox's fork of Emi's Trinkets; Andy 2026-12-03: "move baubles onto Trinkets Updated").
+	// Our eleven bauble slots are kept in its slots (baubles/BaublesTrinkets), so outside accessory mods (Spell Engine's
+	// rings and quivers) see what is worn. Its own inventory UI is hidden for our slots: the worn panel stays ours.
+	// Client and server. Required by Jaymo's Powers.
+	[dep: "maven.modrinth:trinkets-updated:GjCPLWaf", cf: [1509777, 8957515]],
 	// Zsolt Molnar's RPG Series (2026-11-04, Andy: "upgrade our classes with these"): Wizards (Arcane, Fire and Frost
 	// schools), Archers (bow, crossbow and spear skills) and Rogues & Warriors (dagger, sickle, double axe and glaive
 	// skills). All three are all rights reserved: shipped unchanged, downloaded by id, never copied. Built on Better
 	// Combat (above). Their iron, golden, stone and diamond weapons' grid recipes are dropped (tinkering/Uncraftable) and
 	// the iron, golden and stone ones forged from heads (tinkering/WeaponParts). Spell books, scrolls and quivers are worn
-	// in our bauble slots (compat/SpellEngineCompat), so no Trinkets. Client and server.
+	// in our bauble slots, which Trinkets Updated (above) holds, so Spell Engine reads them itself. Client and server.
 	[dep: "maven.modrinth:wizards:KQuYpfVP", cf: [734325, 9062861]],
 	[dep: "maven.modrinth:archers:SXwTz6Sf", cf: [932359, 9062864]],
 	[dep: "maven.modrinth:rogues-and-warriors:vMFN5Fd1", cf: [1048409, 9110999]],
@@ -1150,8 +1155,12 @@ dependencies {
 	compileOnly "maven.modrinth:chunky:4Eotm6ov"
 	// (0.15.47) compiled against to keep its panel off blocks; touched only via client/compat/JadeEntitiesOnly (its jade entrypoint)
 	compileOnly "maven.modrinth:jade:71CTWqdE"
-	// (RPG Series) compiled against to wear spell books, scrolls and quivers in bauble slots; touched only via compat/SpellEngineCompat
+	// (RPG Series) compiled against for Whirlwind, spell throws, rolls and blocks; touched only via compat/SpellEngineCompat
 	compileOnly "maven.modrinth:spell-engine:kgVsejrW"
+	// (Trinkets Updated) compiled against to keep the bauble slots in its slots; touched only via baubles/BaublesTrinkets.
+	// Its events run on Yumi, which it carries inside its jar, so Yumi is on the compile path too.
+	compileOnly "maven.modrinth:trinkets-updated:GjCPLWaf"
+	compileOnly "dev.yumi.mc.core:yumi-mc-foundation:1.1.3+26.2"
 	// its spell power result is in Spell Engine's custom impact handlers (compat/SpellEngineCompat's leg wound)
 	compileOnly "maven.modrinth:spell-power:YdRPWTj8"
 	// compiled against for its throw message only; touched only via mixin/interactic (an optional mixin config)

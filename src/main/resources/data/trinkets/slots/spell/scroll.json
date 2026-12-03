@@ -1,0 +1,20 @@
+{
+  "_comment": "A Spell Engine slot Jaymo's Powers turns off: what it held is worn in the bauble slots instead (spells are never learned from books).",
+  "is_hidden": true,
+  "validator_predicates": [
+    "trinkets:none"
+  ],
+  "validator_predicates:merge_type": "replace",
+  "quick_move_predicates": [
+    "trinkets:none"
+  ],
+  "quick_move_predicates:merge_type": "replace",
+  "interact_equipable_predicates": [
+    "trinkets:none"
+  ],
+  "interact_equipable_predicates:merge_type": "replace",
+  "tooltip_predicates": [
+    "trinkets:none"
+  ],
+  "tooltip_predicates:merge_type": "replace"
+}

@@ -74,7 +74,7 @@ public final class HandPlace {
 
 	/** The bauble slot's stack (live on the server and the wearer's client; others' clients know only the item). */
 	private static ItemStack slot(Player player) {
-		List<ItemStack> saved = player.getAttached(Baubles.WORN);
+		List<ItemStack> saved = Baubles.live(player);
 		if (saved != null) {
 			return SLOT < saved.size() ? saved.get(SLOT) : ItemStack.EMPTY;
 		}
