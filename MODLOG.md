@@ -11605,3 +11605,10 @@ and the endings, and Powers plays the beats (`ZFighterTales`). Without Kingdoms 
 - **First person**: the emotes that use the hands now show them in your own view (clap, wave, taunt, whistle, snap, shush, cheer, bird call), drawn in place of the held-item hands while they last; with First-person Model's body showing, its arms are hidden meanwhile so there's no second pair.
 - Sounds: snaps by DSISStudios (freesound 386718), stomps by 000600 (180015), shush by OwlStorm (151224), "Shouting Yeah" by tonsil5 (416843), "Woo Hoo" by Rocotilos (341488), "Ha ha ha" by esperar (170782), "man laugh" by tadiyan (693938), "Owl Hoot" by Breviceps (465697), all CC0; the bow uses the game's leather rustle.
 - Built (compileClientJava); not played. Not seen: any of the poses or first-person hands on screen (angles set from the model's maths), the bird call marker.
+
+## 0.30.56 (2026-12-03): Rustling Leaves taken out for lag (#2668)
+
+- **Rustling Leaves** is out of the pack (Andy, 2026-12-03: "you can remove the leaf litter mod, doesnt add enough to justify the lag"). No more simulated leaves falling, piling up, floating or raked.
+- **LeafRustle**: pushing through a canopy shakes vanilla's falling leaves loose again (`RustlingLeavesShake` removed).
+- **LivingHorizonsPreset**: Living Horizons' flat fallen leaves stay switched off (now always, not only with Rustling Leaves), so leaf litter doesn't come back another way. Installs that already had them off see no change.
+- Built; not played.
