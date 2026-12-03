@@ -3389,3 +3389,9 @@ Not tested in game.
 - Gibs and spider legs come down on bodies lying under them and rest there, instead of falling through to the ground (`LevelRagdollWorld.bodyTop`, also used by Jaymo's Powers' severed limbs).
 - Walkers still step over bodies (the drifting fix of 2026-12-01); a body isn't a wall. A client doesn't know who is downed, so a limp player's own body doesn't lie on the downed (the server's bodies do).
 - Built; not played.
+
+## 0.7.58 (2026-12-03): mutant zombies blown apart or beheaded stay down (#2688)
+
+- **No getting up headless**: a mutant zombie lies down when it dies and gets back up on a spare life. Blown apart, or with its head (or a half of itself) gone, it now stays down for good on the spot. It bursts into chunks there, or leaves a body like any other mob, with its loot and the kill credited as at its last death. Before, its own death never reached the point where a body is left, so it was never blown apart, and it would have got up again headless.
+- Classes: `corpse/Corpses` (new `gets_up` tag, `downForGood`), `mixin/LivingEntityMixin` (the game's own death dealt past the mutant's).
+- Built; not played.
