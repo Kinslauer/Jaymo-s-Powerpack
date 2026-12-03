@@ -2,3 +2,6 @@
 
 Short dated lines from every agent report, newest last. Written by a local model (Hermes `scripts/vault_memory.py`); lines are only added, never rewritten. Read this before you start; don't edit it by hand.
 
+- 2026-12-03 mythos-k7: Worldgen data files were created for all blocks and items.
+- 2026-12-03 mythos-k7: Marble no longer ignites by lava, and oil marinates food.
+- 2026-12-03 mythos-k7: Boldness now grants Resistance I, and a furnace recipe converts amphora to oil.
