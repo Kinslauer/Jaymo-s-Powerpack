@@ -20918,3 +20918,8 @@ Andy's Disasterpiece picks, patch 5 of docs/Disasterpiece-Plan.md (ideas only; o
 - **Laugh**: a hothead near who sees it has a 1 in 4 chance to take it badly and start a fist fight (as a Hails provocation, so no crime of yours). Also on the Hails wheel's Mean topic ("Laugh at"), where it plays Powers' laugh and riles like a mock.
 - **Stomp** makes a 6-block thump; the **bird call** is heard by no one (monsters ignore it).
 - Built (compileClientJava); not played.
+
+## 0.16.18 (2026-12-03): Rustling Leaves hooks removed (#2668)
+
+- Rustling Leaves is out of the pack (for lag), so the wind and season hooks for it are gone (`client/compat/RustlingLeaves`, `RustlingLeavesMixin`, `jaymoskingdoms.rustling.client.mixins.json`). Our wind, smoke drift and Kitchen's seasons are unchanged.
+- Built; not played.

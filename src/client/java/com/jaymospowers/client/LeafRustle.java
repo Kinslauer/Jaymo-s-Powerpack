@@ -22,8 +22,7 @@ import net.minecraft.world.phys.AABB;
 /**
  * The look and sound of soft leaves ({@link Leaves}): anything moving through leaves rustles them (the leaves' own step
  * sound, soft), knocks bits off, and shakes real falling leaves loose out of the bottom of the block. All vanilla sounds
- * and particles drawn on this side, so it's the same under Iris. Particles are off when Particles is set to Minimal. With
- * Rustling Leaves installed, the leaves shaken loose are its simulated ones ({@link RustlingLeavesShake}).
+ * and particles drawn on this side, so it's the same under Iris. Particles are off when Particles is set to Minimal.
  */
 public final class LeafRustle {
 	/** Bodies moving through leaves are heard and seen this far away. */
@@ -106,8 +105,7 @@ public final class LeafRustle {
 			level.addParticle(bits, box.minX + random.nextDouble() * box.getXsize(), box.minY + random.nextDouble() * box.getYsize(),
 				box.minZ + random.nextDouble() * box.getZsize(), 0.0, 0.0, 0.0);
 		}
-		if (random.nextFloat() < SHAKE_CHANCE && !RustlingLeavesShake.shake(level, pos, state, entity, size)
-			&& state.getBlock() instanceof FallingParticlesLeavesBlock falling) {
+		if (state.getBlock() instanceof FallingParticlesLeavesBlock falling && random.nextFloat() < SHAKE_CHANCE) {
 			((FallingLeavesInvoker)falling).jaymospowers$shakeLoose(level, pos, random);
 		}
 	}

@@ -480,12 +480,6 @@ def packMods = [
 	// Imprints, Effectual, Vanilla Fireflies, Windy, Visuality and Interactive Foliage already draw those. Andy,
 	// 2026-12-01: "it's waves are nice, and the other effects are a good bonus that we lack".
 	[dep: "curse.maven:living-horizons-1770037:9687357", cf: [1770037, 9687357], dev: false],
-	// Rustling Leaves (MIT, Pocky; shipped unchanged): simulated falling leaves for every tree (needles, petals, its own
-	// leaf shapes), piles you wade and jump through, sneak with a hoe or shovel to rake them, leaves floating on water,
-	// squalls and whirlwinds. Client-side (a server copy only shares raking). Needs Fabric API and Forge Config API Port
-	// (above). Kingdoms' client/compat/RustlingLeaves gives it our wind and Kitchen's seasons; Powers' LeafRustle shakes its
-	// leaves loose; LivingHorizonsPreset turns Living Horizons' fallen leaves off. 2.9.0+26.3. Andy, 2026-12-02.
-	[dep: "curse.maven:rustling-leaves-1729578:9824489", cf: [1729578, 9824489]],
 	// Particle Rain (MIT, PigCart): rain and snow as falling particles with splashes. Client-only. 4.0.3.
 	// Biome Blends (MIT): smoother colour blending between biomes. 1.5.1.
 	[dep: "maven.modrinth:particle-rain:ddleyxF8", cf: [421897, 9430146]],
@@ -623,9 +617,9 @@ def packModsNoCf = [
 	// hauling and travel ships, wanderer rafts, wrecks, Atlantis ruins, sea temples and sea dragon bones, all from vanilla
 	// blocks. Server-side worldgen. 1.1.1. No CurseForge file id found for 26.3 (checked 2026-11-14).
 	[dep: "maven.modrinth:mos-moogs-ocean-structures:QfMITqh9", cf: null],
-	// Better Ping (MIT, UltimateGamerMC): exact ping in ms, color-coded, in the tab list. Client-only, works on any server.
-	// Fabric 26.3-native; CurseForge [project id, file id] to look up from the home PC (cloud can't reach CurseForge).
-	[dep: "maven.modrinth:betterping:ss1Ygqnx", cf: null],
+	// (Better Ping, UltimateGamerMC's exact-ms tab list ping, left on 2026-12-03: its author pulled it from Modrinth, so
+	// every pack build failed to download it. The tab list shows vanilla's ping bars again. ManilManune's "Better Ping" on
+	// Modrinth is a resource pack that only redraws those bars, not a mod.)
 	// Spooky Doors (all rights reserved, BlayTheNinth; shipped unchanged, never copied): doors open partway, creak and slam.
 	// Andy, 2026-11-07: "include the mod". A downed player's struggle pushes one open a bit more every moment through its
 	// public API (compat.SpookyDoorsCompat, by reflection). Needs Balm (packMods). 26.3.0.2, by Blay's version number
