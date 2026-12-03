@@ -1,7 +1,0 @@
-# tinkerer's lab - stasis tubes under the Toxic Caves, his copy, and a chart to it
-- **His copy at the lab** (`TinkererLabs`): always at his bench while someone is within 48 blocks, day or night. He sells the lab's goods (prices tripled): an Octo Core 144 emeralds, each salvaged pod part 36, a fuel can 18, Alex's Caves' hazmat suit 30 a piece, and Butterfingers' Cradle mech 144. Without Alex's Caves his tower copy sells these beside his bench wares.
-- **Six stasis tubes**: three androids in the future's gunmetal, two legendary Warrior-born (a head taller, 160 health) and one half-grown copy of him, held still in the green water. Nothing hurts them while the glass is whole.
-- **Smash a tube** and its sleeper wakes: an android arms itself and fights, a Warrior-born wakes with the Z Fighter's gift at the Patrol's top rank and goes for whoever let them out, and the half-grown copy just says "Oh. Early." His copy at the bench has a dry word for each. A broken tube is mended three days later, once nobody is within 32 blocks.
-- **Finding it**: his tower copy has "Ask about his deeper work" for anyone who has met him on the road: a vague hint and a chart to the lab. Each road visit sets the lab's digging going.
-- `/tinkerer lab` (game masters) takes you there once it's dug.
-- Built; not played. Unknown in game: how MCA villagers held in water look, and how hard the legendary Warrior-born hit.

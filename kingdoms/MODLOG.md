@@ -21155,3 +21155,13 @@ Andy's Disasterpiece picks, patch 5 of docs/Disasterpiece-Plan.md (ideas only; o
 - New captive tips for hiding things, the night, the key and the beast.
 - Classes: `CampNights` (new), `CaptiveHands` (burying, digging up), `CaptiveConduct` (`caughtAtIt`, `dealing`, `watcher`; sleepers don't watch; search after dealing), `Shackles`, `StoryHard` (`looseFrom`, `missed`, night slipping), `Pickpocket` (keeper markable, key first, caught captive acts up), `Firesides` (`release`, drinking songs), `CaptorRounds` (share-out starts a drinking night), `Captives` (key frees a fellow captive), `CampBeasts` (watch beast spared), `CaptiveTips`; client `CampSleepPose`, `LassoLyingMixin`, `MobSwingLivingEntityRendererMixin`; lang part `camp-nights.json`.
 - Built; not played.
+
+## 0.16.45 (2026-12-03): tinkerer's lab - a hall cut under the Toxic Caves (#2703)
+
+- **The lab** (`TinkererLab`): when first wanted (a road visit or a chart ask), the Toxic Caves nearest the world's middle are found (within 6400 blocks) and a hall is cut well under the ground there: a quartz floor rimmed in deepslate, iron pillars, sea lanterns overhead, four tunnels out into the caves.
+- **Six stasis tubes**: a quartz base with sea lanterns at the corners, lime glass round a column of water over soul sand (bubbles), an iron cap, chains up to the ceiling and a lightning rod on top. A broken one can be mended (Powers mends it three days after).
+- **His bench**: a Future Workbench, a Rig Forge, a lectern, barrels, a brewing stand, a blast furnace and an anvil. Powers keeps his copy there.
+- **The Tinkerer's lab chart** ("A Chart to the Sick Caves"), for Powers to hand out.
+- **Legendary Warrior-born** for the tubes: MCA villagers of the Warrior-born, tail wrapped, 160 health, a little larger than most.
+- His wares counter now takes any list of goods and prices (the lab's), restocked 1-2 of each a day.
+- Without Alex's Caves there's no lab. Built; not played. Unknown: whether acid from the caves floods the tunnels.
