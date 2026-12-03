@@ -506,6 +506,8 @@ public final class DodgeClient {
 		wayZ = (float)dir.z;
 		holding = keyDown();
 		begin(player, landing ? Dodge.ROLL : Dodge.DASH, now);
+		// a swing under way is cut here and now, not when the server's word of it comes back: the dash is drawn clean
+		com.jaymospowers.client.compat.ComboClashClient.cutForDodge(player);
 		Vec3 facing = Vec3.directionFromRotation(0.0F, player.getYRot());
 		// a backward dash: Jump soon after it throws the backflip (tickBackflip)
 		backDashAt = !landing && dir.x * facing.x + dir.z * facing.z < Dodge.BACKWARD_COS ? now : Long.MIN_VALUE;

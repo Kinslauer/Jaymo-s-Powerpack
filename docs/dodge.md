@@ -164,5 +164,11 @@ powers' dodges, the evasive and the landing roll stay); one roll until you're ba
 - **The look** (`client/stamina/EvadePose`, keyed in `EvadeKeys`): the body turns to face its way (a back dash doesn't). Every
   frame its boxes are measured and the lowest stood on the ground, so it can't sink in. `tools/evade_preview.py` reads the same
   rows, draws each motion and measures the ground and the limbs against the trunk: run it after changing a row.
-- A dodge starts from however the last had the body; a blow thrown out of one takes the body over 3 ticks.
+- A dodge starts from however the last had the body. Cancels are hard cuts both ways (Andy, 2026-12-03: "the cancel should
+  actually cancel the previous animation and clearly play the dash, and the dash itself can be canceled into the punch
+  animation, dont try to blend it"): a dodge out of a swing cuts the swing on the spot (`ComboClashClient.cutForDodge`, before
+  the server's cut arrives), Combo Clash's motion isn't drawn while the dodge has the body (`PlayerPoserMixin`), Z Fighter
+  blows drop out at once (`ZFighterComboPose`), and the dash's limbs and turn are all there from frame one; a blow thrown
+  out of a dodge takes the body the same frame, and Combo Clash starts its clip with no fade in (`CombatAnimMixin`,
+  `EvadePose.cutIn`). A held heavy is still carried through a dodge, drawn under nothing, and back after.
 - The third-party dodge clips (`longroll`, `evade_one` to `three`) no longer play: they were drawn over ours.
