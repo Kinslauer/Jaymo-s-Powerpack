@@ -1107,8 +1107,12 @@ public final class JaymosKingdoms implements ModInitializer {
 		Needs.register();
 		// what villagers see round them that they could do something with, scored by their nature and needs (and its dev view)
 		Surroundings.register();
-		// villagers making their rooms work: clearing what boxes them in, setting up the job block their trade lacks
+		// villagers making their rooms work: clearing what boxes them in, setting up the job block their trade lacks in an empty shop
 		Homemaking.register();
+		// talk between people readable: one colour per talk for every side's box, arms acting out the words
+		Chats.register();
+		// a villager that can't pay for its job block pleads to its ruler, at court or in the street
+		Pleas.register();
 		// villagers left standing still for minutes: written to the log, then sent on their way
 		Unstick.register();
 		// humanoids stranded on a roof or a ledge climb down

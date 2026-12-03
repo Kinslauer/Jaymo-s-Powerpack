@@ -39,6 +39,8 @@ abstract class MobSwingLivingEntityRendererMixin {
 		com.jaymoskingdoms.client.RubberEngulf.extract(entity, state, partialTicks);
 		com.jaymoskingdoms.client.HandshakePose.extract(entity, state, partialTicks);
 		com.jaymoskingdoms.client.CastPose.extract(entity, state, partialTicks);
+		// (talking: arms and head acting out the words, Chats)
+		com.jaymoskingdoms.client.TalkPose.extract(entity, state, partialTicks);
 		// (class trees) a Rider hanging off the side of the horse
 		com.jaymoskingdoms.client.HangPose.extract(entity, state, partialTicks);
 		// a horde's dead reaching, shouldering doors, staggering, lunging
@@ -109,6 +111,7 @@ abstract class MobSwingLivingEntityRendererMixin {
 		com.jaymoskingdoms.client.BioForms.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		com.jaymoskingdoms.client.HandshakePose.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		com.jaymoskingdoms.client.CastPose.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
+		com.jaymoskingdoms.client.TalkPose.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		com.jaymoskingdoms.client.HangPose.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		com.jaymoskingdoms.client.HordePoses.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		com.jaymoskingdoms.client.FiresidePose.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);

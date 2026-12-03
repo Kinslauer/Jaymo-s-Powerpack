@@ -29,6 +29,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.PoiTypeTags;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.ai.behavior.BehaviorUtils;
@@ -75,11 +76,14 @@ import org.jspecify.annotations.Nullable;
  * logs, anything harder than {@link #HARDEST}, anything with something in it, anything near what a player placed. (Unlike
  * {@link WayClear}, which breaks through a wall on a path and puts it back, this is the room rearranged, and it stays.)</li>
  * <li><b>Setting up a job block</b> ({@link #build}): a villager with a trade whose job block it has none of, and none free
- * about for it to take, sets one up against a wall of its own home ({@link #jobBlock}: the block its trade works at), where
- * it cuts no floor off and leaves its bed reachable. Nothing comes out of nowhere: its realm's storehouse gives the
- * materials ({@link #costs}: roughly the block's recipe, in logs, cobblestone, iron and the like) and the villager pays the
- * town for them out of its own purse what it can; without a storehouse that has them, it buys them at market with its own
- * coin ({@link #PRICES}) if it can pay the lot; otherwise it does without and tries again in a day.</li>
+ * about for it to take, sets one up against a wall of an empty shop in its village ({@link #emptyShop}; Andy, 2026-12-03:
+ * "yes they need their own shop", not their home: a trade building, or a store, with no bed in it and nobody working
+ * there), where it cuts no floor off ({@link #jobBlock}: the block its trade works at). Nothing comes out of nowhere: its
+ * realm's storehouse gives the materials ({@link #costs}: roughly the block's recipe, in logs, cobblestone, iron and the
+ * like) and the villager pays the town for them out of its own purse what it can; without a storehouse that has them, it
+ * buys them at market with its own coin ({@link #PRICES}) if it can pay the lot. If it can't, it grumbles about it and
+ * takes it to its ruler ({@link Pleas}); with no empty shop, it grumbles about that. Either way it tries again in a day.
+ * Priests, healers, court wizards and necromancers work wherever they are ({@link #worksAnywhere}): they never set one up.</li>
  * </ul>
  * Both are walked to and done by hand (a swing, the block's sound, a word said). At most {@link #CHECKS_PER_GO} villagers
  * are looked over each second, each no more often than every {@link #ROOM_EACH} ticks.
@@ -89,8 +93,11 @@ final class Homemaking {
 	static final int EVERY = 20, CHECKS_PER_GO = 3;
 	/** A villager's room is looked over at most this often (ticks); its job block thought about this often; tried again after this when it can't pay. */
 	static final long ROOM_EACH = 400L, JOB_EACH = 2400L, JOB_RETRY = 24000L;
-	/** The longest the walk there may take (ticks); close enough to do it (blocks). */
-	static final long PLAN_TICKS = 600L;
+	/** The longest the walk there may take (ticks), to an empty shop across the village; close enough to do it (blocks). */
+	static final long PLAN_TICKS = 600L, SHOP_PLAN_TICKS = 1800L;
+	/** An empty shop is looked for this far off (blocks), the nearest few of them looked over at most. */
+	static final double SHOP_REACH = 96.0;
+	static final int SHOPS_TRIED = 4;
 	static final double AT = 2.2;
 	/** Villagers this near a player are looked at; its home this near for it to see to it. */
 	static final double AROUND = 48.0, HOME_NEAR = 16.0;
@@ -139,6 +146,8 @@ final class Homemaking {
 	private static final Map<UUID, Plan> PLANS = new HashMap<>();
 	private static final Map<UUID, Long> NEXT_ROOM = new HashMap<>();
 	private static final Map<UUID, Long> NEXT_JOB = new HashMap<>();
+	/** Shops somebody has just set out to set up in (their box's middle), left to them until then (game time). */
+	private static final Map<Long, Long> SHOPS_TAKEN = new HashMap<>();
 	/** Each trade's job block, once worked out. */
 	private static final Map<VillagerProfession, Optional<Block>> JOB_BLOCKS = new HashMap<>();
 
@@ -151,6 +160,7 @@ final class Homemaking {
 			PLANS.clear();
 			NEXT_ROOM.clear();
 			NEXT_JOB.clear();
+			SHOPS_TAKEN.clear();
 			JOB_BLOCKS.clear();
 		});
 	}
@@ -199,6 +209,7 @@ final class Homemaking {
 			long now = server.overworld().getGameTime();
 			NEXT_ROOM.values().removeIf(at -> at < now);
 			NEXT_JOB.values().removeIf(at -> at < now);
+			SHOPS_TAKEN.values().removeIf(at -> at < now);
 		}
 	}
 
@@ -360,14 +371,13 @@ final class Homemaking {
 
 	// ---- setting up a job block -------------------------------------------------------------------------------------------
 
-	/** Where {@code v} would set up the job block its trade lacks, against a wall of its home, if it can be paid for. */
+	/** Where {@code v} would set up the job block its trade lacks, against a wall of an empty shop, if it can be paid for. */
 	private static @Nullable Plan build(ServerLevel level, Villager v, long now) {
-		if (v instanceof Worker w && w.role() >= 0) {
+		if (worksAnywhere(v) || hasJobSite(v)) {
 			return null;
 		}
 		VillagerProfession trade = v.getVillagerData().profession().value();
-		if (trade.acquirableJobSite() == PoiType.NONE || v.getBrain().checkMemory(MemoryModuleType.JOB_SITE, MemoryStatus.VALUE_PRESENT)
-			|| v.getBrain().checkMemory(MemoryModuleType.POTENTIAL_JOB_SITE, MemoryStatus.VALUE_PRESENT)) {
+		if (trade.acquirableJobSite() == PoiType.NONE) {
 			return null;
 		}
 		Block block = jobBlock(trade);
@@ -378,47 +388,109 @@ final class Homemaking {
 		if (level.getPoiManager().find(trade.acquirableJobSite(), p -> true, v.blockPosition(), 48, PoiManager.Occupancy.HAS_SPACE).isPresent()) {
 			return null;
 		}
-		BlockPos bed = home(level, v).orElse(null);
-		if (bed == null || !bed.closerThan(v.blockPosition(), HOME_NEAR) || ShutIn.playerBuilt(level, bed)) {
+		Shop shop = emptyShop(level, v, now);
+		if (shop == null) {
+			NEXT_JOB.put(v.getUUID(), now + JOB_RETRY);
+			say(level, v, "noshop");
 			return null;
 		}
-		BlockPos start = null;
-		for (Direction d : Direction.Plane.HORIZONTAL) {
-			BlockPos n = bed.relative(d);
-			if (cell(level, n) && Overgrowth.roofed(level, n)) {
-				start = n;
+		List<Cost> costs = costs(block);
+		if (!canPay(level, v, costs)) {
+			NEXT_JOB.put(v.getUUID(), now + JOB_RETRY);
+			say(level, v, "broke");
+			Pleas.want(level, v, block, price(costs) - NpcPockets.purse(level, v));
+			return null;
+		}
+		SHOPS_TAKEN.put(shop.key, now + JOB_RETRY);
+		BlockState state = Hearthstead.facing(block, Interiors.awayFromWall(level, shop.spot));
+		return new Plan(Work.BUILD, level, shop.spot, shop.stand, state, null, now + SHOP_PLAN_TICKS);
+	}
+
+	/** {@code v} is a priest, a healer, a court wizard or necromancer, or holds some other office: its work is wherever it is. */
+	static boolean worksAnywhere(Villager v) {
+		return v instanceof Worker w && w.role() >= 0 || CourtWizards.is(v) || TownTrades.healer(v)
+			|| v.getVillagerData().profession().is(VillagerProfession.CLERIC);
+	}
+
+	/** {@code v} has a job block of its own, or one it's on its way to take. */
+	static boolean hasJobSite(Villager v) {
+		return v.getBrain().checkMemory(MemoryModuleType.JOB_SITE, MemoryStatus.VALUE_PRESENT)
+			|| v.getBrain().checkMemory(MemoryModuleType.POTENTIAL_JOB_SITE, MemoryStatus.VALUE_PRESENT);
+	}
+
+	/** Its ruler gave {@code v} what it lacked ({@link Pleas}): it goes over its job block again at once. */
+	static void tryAgain(Villager v) {
+		NEXT_JOB.remove(v.getUUID());
+		NEXT_ROOM.remove(v.getUUID());
+	}
+
+	/** A shop for a job block: the spot against its wall, where to stand at it, and its building (its box's middle). */
+	private record Shop(BlockPos spot, BlockPos stand, long key) {
+	}
+
+	/**
+	 * The nearest empty shop in {@code v}'s village, within {@link #SHOP_REACH}: a trade building or a store (never a temple,
+	 * a home with beds, or one somebody already works in or another has just set up in), and the spot against a wall of its
+	 * main room where a job block would cut no floor off. Null if there's none.
+	 */
+	private static @Nullable Shop emptyShop(ServerLevel level, Villager v, long now) {
+		Seats.Found found = Seats.structureAt(level, v.blockPosition(), Seats::village);
+		if (found.status() != Seats.Status.FOUND || found.start() == null) {
+			return null;
+		}
+		List<Seats.Building> shops = new ArrayList<>();
+		for (Seats.Building b : Seats.buildings(found.start())) {
+			if ((Interiors.trade(b.name()) != null || b.store()) && !b.church()
+				&& b.box().getCenter().closerThan(v.blockPosition(), SHOP_REACH)) {
+				shops.add(b);
+			}
+		}
+		shops.sort(Comparator.comparingDouble(b -> b.box().getCenter().distSqr(v.blockPosition())));
+		int tried = 0;
+		for (Seats.Building b : shops) {
+			long key = b.box().getCenter().asLong();
+			if (SHOPS_TAKEN.getOrDefault(key, 0L) > now || !Loaded.made(level, b.box().getCenter())) {
+				continue;
+			}
+			if (tried++ >= SHOPS_TRIED) {
 				break;
 			}
-		}
-		if (start == null) {
-			return null;
-		}
-		Set<BlockPos> floor = reach(floor(level, start, ROOM_REACH), start);
-		BlockPos spot = wallSpot(level, floor, List.of(bed), null);
-		if (spot == null || !canPay(level, v, costs(block))) {
-			if (spot != null) {
-				NEXT_JOB.put(v.getUUID(), now + JOB_RETRY);
+			if (Interiors.hasBed(level, b.box()) || worked(level, b)) {
+				continue;
 			}
-			return null;
-		}
-		BlockPos stand = null;
-		for (Direction d : Direction.Plane.HORIZONTAL) {
-			if (floor.contains(spot.relative(d))) {
-				stand = spot.relative(d);
-				break;
+			Seats.Room room = Seats.room(level, b, b.box().getCenter());
+			if (room == null) {
+				continue;
+			}
+			Set<BlockPos> floor = Interiors.walkable(room);
+			BlockPos spot = Interiors.wallSpot(level, room, floor);
+			if (spot == null) {
+				continue;
+			}
+			for (Direction d : Direction.Plane.HORIZONTAL) {
+				if (floor.contains(spot.relative(d))) {
+					return new Shop(spot, spot.relative(d), key);
+				}
 			}
 		}
-		if (stand == null) {
-			return null;
-		}
-		BlockState state = Hearthstead.facing(block, Interiors.awayFromWall(level, spot));
-		return new Plan(Work.BUILD, level, spot, stand, state, null, now + PLAN_TICKS);
+		return null;
+	}
+
+	/** Somebody works in {@code b}: a job block in it is held. */
+	private static boolean worked(ServerLevel level, Seats.Building b) {
+		BlockPos centre = b.box().getCenter();
+		int reach = Math.max(b.box().getXSpan(), Math.max(b.box().getYSpan(), b.box().getZSpan())) / 2 + 1;
+		return level.getPoiManager().getInSquare(h -> h.is(PoiTypeTags.ACQUIRABLE_JOB_SITE), centre, reach, PoiManager.Occupancy.IS_OCCUPIED)
+			.anyMatch(r -> b.box().isInside(r.getPos()));
 	}
 
 	/** At its spot: paid for, then set against the wall, if the spot's still free and its trade still lacks one. */
 	private static void setUp(ServerLevel level, Villager v, Plan plan) {
-		if (!level.getBlockState(plan.at).canBeReplaced() || v.getBrain().checkMemory(MemoryModuleType.JOB_SITE, MemoryStatus.VALUE_PRESENT)
-			|| !pay(level, v, costs(plan.block.getBlock()))) {
+		if (!level.getBlockState(plan.at).canBeReplaced() || v.getBrain().checkMemory(MemoryModuleType.JOB_SITE, MemoryStatus.VALUE_PRESENT)) {
+			return;
+		}
+		if (!pay(level, v, costs(plan.block.getBlock()))) {
+			say(level, v, "broke");
 			return;
 		}
 		v.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);

@@ -183,8 +183,8 @@ final class Routines {
 					continue;
 				}
 				if (d == null) {
-					// (not while it's seeing to its room: Homemaking)
-					if (t < NIGHT && !Homemaking.busy(v) && level.getRandom().nextFloat() < Needs.startChance(v)) {
+					// (not while it's seeing to its room, Homemaking, or taking a plea to its ruler, Pleas)
+					if (t < NIGHT && !Homemaking.busy(v) && !Pleas.pleading(v) && level.getRandom().nextFloat() < Needs.startChance(v)) {
 						start(level, f, marks, v, folk, t, now);
 					}
 				} else if (!step(level, v, d, now) || t >= NIGHT) {
@@ -231,7 +231,8 @@ final class Routines {
 	 */
 	private static boolean noWorkplace(Villager v) {
 		VillagerProfession job = v.getVillagerData().profession().value();
-		return job.acquirableJobSite() != net.minecraft.world.entity.ai.village.poi.PoiType.NONE && !Meals.cook(v)
+		// (Andy, 2026-12-03: "priests, court wizards/necromancers and healers should still be able to do their job anywhere")
+		return job.acquirableJobSite() != net.minecraft.world.entity.ai.village.poi.PoiType.NONE && !Meals.cook(v) && !Homemaking.worksAnywhere(v)
 			&& v.getBrain().checkMemory(MemoryModuleType.JOB_SITE, net.minecraft.world.entity.ai.memory.MemoryStatus.VALUE_ABSENT)
 			&& !v.getBrain().checkMemory(MemoryModuleType.POTENTIAL_JOB_SITE, net.minecraft.world.entity.ai.memory.MemoryStatus.VALUE_PRESENT);
 	}

@@ -22,6 +22,11 @@ import org.jspecify.annotations.Nullable;
 public final class Speech {
 	/** Bubble colours (RGB): plain talk, a warning, an angry shout. */
 	public static final int WHITE = 0xFFFFFF, GOLD = 0xFFD966, YELLOW = 0xFFFF66, RED = 0xFF6655;
+	/**
+	 * {@link Said#tint}: none (the plain dark background), else the RGB of the chat box the words stand in. Two (or more)
+	 * talking to each other share one ({@link Chats#colour}), so whose words answer whose reads at a glance.
+	 */
+	public static final int NO_TINT = -1;
 	/** (0.7.51) How near (blocks) others see words said to one player. */
 	static final double OVERHEARD_RANGE = 16.0;
 
@@ -29,9 +34,13 @@ public final class Speech {
 	 * Server → nearby players: {@code entityId} says {@code text}, drawn in {@code color}. {@code toYou} marks words said to
 	 * this player (a hail back, a quest-giver's answer): their bubble gets a solid background so it reads as meant for them.
 	 */
-	public record Said(int entityId, Component text, int color, boolean toYou) implements CustomPacketPayload {
+	public record Said(int entityId, Component text, int color, boolean toYou, int tint) implements CustomPacketPayload {
 		public Said(int entityId, Component text, int color) {
-			this(entityId, text, color, false);
+			this(entityId, text, color, false, NO_TINT);
+		}
+
+		public Said(int entityId, Component text, int color, boolean toYou) {
+			this(entityId, text, color, toYou, NO_TINT);
 		}
 
 		public static final Type<Said> TYPE = new Type<>(JaymosKingdoms.id("said"));
@@ -41,8 +50,9 @@ public final class Speech {
 				ComponentSerialization.STREAM_CODEC.encode(buf, p.text);
 				buf.writeInt(p.color);
 				buf.writeBoolean(p.toYou);
+				buf.writeInt(p.tint);
 			},
-			buf -> new Said(buf.readVarInt(), ComponentSerialization.STREAM_CODEC.decode(buf), buf.readInt(), buf.readBoolean()));
+			buf -> new Said(buf.readVarInt(), ComponentSerialization.STREAM_CODEC.decode(buf), buf.readInt(), buf.readBoolean(), buf.readInt()));
 
 		@Override
 		public Type<Said> type() {
@@ -140,6 +150,18 @@ public final class Speech {
 
 	/** {@code speaker} says {@code words} aloud: every player within {@code range} sees it over their head. */
 	public static void say(ServerLevel level, Entity speaker, Component words, int color, double range) {
+		say(level, speaker, words, color, range, NO_TINT);
+	}
+
+	/**
+	 * {@code speaker} says {@code words} aloud to someone, in a talk of theirs: the words stand in a chat box of {@code tint}
+	 * (RGB), the same colour as the others' in that talk, so a talk between people reads as one ({@link Chats}).
+	 */
+	public static void chat(ServerLevel level, Entity speaker, Component words, int tint, double range) {
+		say(level, speaker, words, WHITE, range, tint);
+	}
+
+	private static void say(ServerLevel level, Entity speaker, Component words, int color, double range, int tint) {
 		if (speaker instanceof IronGolem) {
 			// (0.5.42) golems never speak
 			return;
@@ -158,7 +180,7 @@ public final class Speech {
 			// (0.7.20) in a tongue they don't speak, it's words they don't know
 			Component heard = Languages.heard(p, speaker, words);
 			if (ServerPlayNetworking.canSend(p, Said.TYPE)) {
-				ServerPlayNetworking.send(p, new Said(speaker.getId(), heard, color));
+				ServerPlayNetworking.send(p, new Said(speaker.getId(), heard, color, false, tint));
 			} else {
 				// (a client without the mod: chat, as before)
 				p.sendSystemMessage(Component.translatable("message.jaymoskingdoms.says", Introductions.called(p, speaker), heard)

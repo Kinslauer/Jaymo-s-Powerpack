@@ -257,7 +257,7 @@ final class Interiors {
 		return Direction.NORTH;
 	}
 
-	private static boolean hasBed(ServerLevel level, BoundingBox box) {
+	static boolean hasBed(ServerLevel level, BoundingBox box) {
 		for (BlockPos p : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
 			if (level.getBlockState(p).getBlock() instanceof BedBlock) {
 				return true;
