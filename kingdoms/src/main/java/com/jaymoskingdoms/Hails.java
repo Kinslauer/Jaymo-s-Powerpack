@@ -145,7 +145,9 @@ public final class Hails {
 		// (Andy, 2026-12-03: beg, bribe and lie to your captors) a captive to the camp holding them, CaptorTalk; last again
 		BEG_WATER(Topic.BEG), BEG_FOOD(Topic.BEG), BRIBE(Topic.BRIBE),
 		// (Andy, 2026-12-03: fellow captives paid and passing things) PrisonTalk again; last again
-		GIVE(Topic.PRISON), ASK_PASS(Topic.PRISON);
+		GIVE(Topic.PRISON), ASK_PASS(Topic.PRISON),
+		// (Andy, 2026-12-03: a breakout planned with fellow captives, and its signal) PrisonTalk again; last again
+		TOGETHER_SCENE(Topic.PRISON), TOGETHER_RUN(Topic.PRISON), NOW(Topic.PRISON);
 
 		public final Topic topic;
 
@@ -622,7 +624,7 @@ public final class Hails {
 			case DEFUSE -> defuse(level, player, mob, 0.0F);
 			case APOLOGISE -> defuse(level, player, mob, APOLOGY_BONUS);
 			case STAND_DOWN -> standDown(level, player, mob);
-			case ASK_WATCH, ASK_WAY, STIR, TEACH, BEG_WATER, BEG_FOOD, BRIBE, GIVE, ASK_PASS -> {
+			case ASK_WATCH, ASK_WAY, STIR, TEACH, BEG_WATER, BEG_FOOD, BRIBE, GIVE, ASK_PASS, TOGETHER_SCENE, TOGETHER_RUN, NOW -> {
 				// (only ever offered to one in chains, or by one in chains to their captors: answered above)
 			}
 		}

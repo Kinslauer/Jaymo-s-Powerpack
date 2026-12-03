@@ -155,6 +155,8 @@ public final class CampNights {
 		boolean sleeping;
 		long alarmUntil;
 		@Nullable Mob watch;
+		/** (a plot told on: PrisonTalk) a second one kept up by the captives all night. */
+		@Nullable Mob guard;
 		boolean second;
 		int post;
 		long pauseUntil, dozeUntil;
@@ -177,6 +179,8 @@ public final class CampNights {
 	}
 
 	private static final Map<Integer, Night> NIGHTS = new HashMap<>();
+	/** Camp → until when (game time) its watch is doubled: a breakout plot told on ({@link PrisonTalk}). */
+	private static final Map<Integer, Long> ALERT = new HashMap<>();
 	/** Camp → the game time its drinking night is over (mid-morning after). */
 	private static final Map<Integer, Long> DRUNK = new HashMap<>();
 	/** Everyone a night has its hands on (asleep, walking to bed, on the beat, at the chains, searching): left alone by the fire. */
@@ -189,6 +193,7 @@ public final class CampNights {
 		ServerTickEvents.END_SERVER_TICK.register(CampNights::tick);
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			NIGHTS.clear();
+			ALERT.clear();
 			DRUNK.clear();
 			CLAIMED.clear();
 		});
@@ -299,9 +304,23 @@ public final class CampNights {
 		return true;
 	}
 
+	/** Camp {@code camp}'s watch is doubled until {@code until} (game time): a breakout plot was told on ({@link PrisonTalk}). */
+	static void alert(int camp, long until) {
+		ALERT.put(camp, until);
+		ALERT.values().removeIf(t -> t < until - 2L * 24000L);
+	}
+
 	/** A noise at {@code at}: sleepers near enough may wake (a {@code big} one carries further and rouses even the drunk now and then). */
 	static void noise(ServerLevel level, Vec3 at, boolean big) {
-		double range = big ? BIG_NOISE : SMALL_NOISE;
+		noise(level, at, big, big ? BIG_NOISE : SMALL_NOISE);
+	}
+
+	/** A small noise heard only {@code range} blocks off (a chain worked loose: {@link PrisonTalk}): light sleepers that near may wake. */
+	static void noise(ServerLevel level, Vec3 at, double range) {
+		noise(level, at, false, range);
+	}
+
+	private static void noise(ServerLevel level, Vec3 at, boolean big, double range) {
 		long now = level.getGameTime();
 		RandomSource random = level.getRandom();
 		for (Night n : NIGHTS.values()) {
@@ -495,6 +514,23 @@ public final class CampNights {
 				up(n, n.watch);
 			}
 		}
+		// ((Andy, 2026-12-03) a breakout plot told on: the watch doubled, a second one kept up by the captives all night)
+		if (now < ALERT.getOrDefault(n.camp, Long.MIN_VALUE)) {
+			if (n.guard != null && (!band.contains(n.guard) || n.guard.getTarget() != null || n.guard == n.watch)) {
+				release(n, n.guard);
+			}
+			if (n.guard == null) {
+				n.guard = pickWatch(band, keeper, n.watch, random);
+				if (n.guard != null) {
+					up(n, n.guard);
+					say(level, n.guard, "doubled", Speech.WHITE);
+				}
+			}
+		} else if (n.guard != null) {
+			Mob off = n.guard;
+			release(n, off);
+			lieDown(level, n, off, hearth);
+		}
 		int i = 0;
 		for (Mob m : band) {
 			i++;
@@ -504,6 +540,17 @@ public final class CampNights {
 			}
 			if (m == n.watch) {
 				beat(level, n, m, anchor, now, drunk && late, random);
+				continue;
+			}
+			if (m == n.guard) {
+				// (stood by the captives, wide awake, eyes on them)
+				CLAIMED.add(m);
+				if (walk(m, ground(level, anchor.add(-KEEPER_BY, 0.0, KEEPER_BY), anchor.y), now)) {
+					net.minecraft.world.entity.player.Player near = level.getNearestPlayer(m, 16.0);
+					if (near != null) {
+						m.getLookControl().setLookAt(near);
+					}
+				}
 				continue;
 			}
 			if (m == keeper && drunk) {
@@ -598,6 +645,9 @@ public final class CampNights {
 		if (n.watch == m) {
 			n.watch = null;
 		}
+		if (n.guard == m) {
+			n.guard = null;
+		}
 		CLAIMED.remove(m);
 	}
 
@@ -664,6 +714,7 @@ public final class CampNights {
 			}
 		}
 		n.watch = null;
+		n.guard = null;
 		n.dozeUntil = 0L;
 		if (fight) {
 			return;
@@ -693,6 +744,7 @@ public final class CampNights {
 		CLAIMED.removeIf(m -> m.isRemoved() || !m.isAlive());
 		n.sleeping = false;
 		n.watch = null;
+		n.guard = null;
 	}
 
 	/** On a drinking night, before bed: the jug goes round the fire. */

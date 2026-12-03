@@ -479,6 +479,11 @@ public final class CaptorRounds {
 	 * folk within {@link #STIR_FROM} who aren't off at a round go to shout them down. True if anyone came.
 	 */
 	static boolean stir(ServerLevel level, Villager captive, int camp) {
+		return stir(level, captive, camp, STIR_TICKS);
+	}
+
+	/** As above, for {@code ticks} (a breakout's scene, all the captives at once, goes on longer: {@link PrisonTalk}). */
+	static boolean stir(ServerLevel level, Villager captive, int camp, int ticks) {
 		Faction f = Factions.get(level.getServer(), camp);
 		if (f == null) {
 			return false;
@@ -491,7 +496,7 @@ public final class CaptorRounds {
 		if (crowd.isEmpty()) {
 			return false;
 		}
-		Stir s = new Stir(captive, crowd, level.getGameTime() + STIR_TICKS);
+		Stir s = new Stir(captive, crowd, level.getGameTime() + ticks);
 		STIRS.add(s);
 		for (Mob m : crowd) {
 			STIRRED.put(m, s);

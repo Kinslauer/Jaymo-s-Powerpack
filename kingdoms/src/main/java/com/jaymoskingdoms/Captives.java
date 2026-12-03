@@ -131,6 +131,8 @@ public final class Captives {
 	static final int FAVOURS_MOST = 3;
 	/** (0.7.340) How near (blocks) a guard of theirs must be to tell you they're letting an arrest go. */
 	static final double PARDON_RANGE = 24.0;
+	/** One brought home who got out of a camp's chains with you: this much more reputation with their home, and hearts. */
+	static final int TOGETHER_REP = 40, TOGETHER_HEARTS = 50;
 	/** Freeing them all from one captive's talk card frees every captive still in chains this near them (blocks). */
 	static final double GROUP_RANGE = 10.0;
 	/** (0.7.340) The MCA {@code main} menu answer (our dialogue data): "Speak of the rescue". */
@@ -214,6 +216,10 @@ public final class Captives {
 			if (StoryHard.shackled(sp)) {
 				// (Andy, 2026-12-03) in chains yourself, you can't break anyone's: no rescue card, they hush you (PrisonTalk)
 				PrisonTalk.clicked(server, sp, v);
+				return InteractionResult.SUCCESS;
+			}
+			if (PrisonTalk.work(server, sp, v)) {
+				// ((Andy, 2026-12-03) with the camp about, their chain is worked loose by holding use on them: PrisonTalk)
 				return InteractionResult.SUCCESS;
 			}
 			if (!sp.isShiftKeyDown()) {
@@ -611,6 +617,19 @@ public final class Captives {
 		Deeds.done(player, "captive.freed");
 		// (a carried-off child: carried home on you, ErrandsAfield)
 		ErrandsAfield.pickedUp(level, player, captive);
+		// ((Andy, 2026-12-03) freed with the camp about: it chases them too; got out of its chains together: friends for life. PrisonTalk)
+		PrisonTalk.freed(level, player, captive);
+	}
+
+	/** {@code v}, freed, is caught by the camp again: back in chains (they're taken back to it unseen: {@link PrisonTalk}). */
+	static void rechain(ServerLevel level, Villager v) {
+		Captive c = v.getAttached(CAPTIVE);
+		v.setAttached(CAPTIVE, new Captive(c == null ? -1 : c.home(), Optional.empty(), level.getGameTime(), c == null ? FOLK : c.standing()));
+		v.getNavigation().stop();
+		bind(v, true);
+		v.setPersistenceRequired();
+		LOADED.add(v);
+		LOST.remove(v.getUUID());
 	}
 
 	private static void tick(MinecraftServer server) {
@@ -706,6 +725,10 @@ public final class Captives {
 			}
 			return;
 		}
+		if (PrisonTalk.chased(level, v, c, now)) {
+			// ((Andy, 2026-12-03) the camp they got out of caught them up: in chains again)
+			return;
+		}
 		boolean far = p == null || p.level() != level || p.distanceTo(v) > LOST_RANGE;
 		if (Geas.sworn(v)) {
 			// sworn to see it through: they do not go their own way, and the oath draws them on
@@ -730,8 +753,13 @@ public final class Captives {
 			// (carried home on their rescuer, or led by the one whose life they stole)
 			return;
 		}
+		if (PrisonTalk.runOff(level, v, p)) {
+			// (a breakout's runner whose rescuer is still in chains: off away from the camp on their own)
+			return;
+		}
 		if (p.distanceTo(v) > FOLLOW_CLOSE) {
-			BehaviorUtils.setWalkAndLookTargetMemories(v, new EntityTracker(p, false), FOLLOW_SPEED, 2);
+			// (out of a camp with you, they run when you run: PrisonTalk)
+			BehaviorUtils.setWalkAndLookTargetMemories(v, new EntityTracker(p, false), PrisonTalk.pace(v, p, FOLLOW_SPEED), 2);
 		}
 	}
 
@@ -774,7 +802,12 @@ public final class Captives {
 			// (Andy's pick: land) a manor in the realm, granted by the crown
 			rewards.add(new ItemStack(EstateCharters.CHARTER));
 		}
-		Deeds.broughtHome(level, player, v, home, rewards, HOME_REP[standing], HOME_HEARTS[standing]);
+		// ((Andy, 2026-12-03) one you got out of a camp's chains with: a friend for life, and their home hears how you got out together)
+		boolean together = PrisonTalk.together(v, player);
+		Deeds.broughtHome(level, player, v, home, rewards, HOME_REP[standing] + (together ? TOGETHER_REP : 0), HOME_HEARTS[standing] + (together ? TOGETHER_HEARTS : 0));
+		if (together) {
+			Post.report(player.getUUID(), Component.translatable("tidings.jaymoskingdoms.captive.together", v.getDisplayName(), home.name()));
+		}
 		Deeds.family(level, player, v, FAMILY, FAMILY_RANGE, FAMILY_HEARTS);
 		if (known) {
 			Faction.Member member = home.member(player.getUUID());
