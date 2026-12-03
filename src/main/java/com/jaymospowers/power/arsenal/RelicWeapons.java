@@ -78,9 +78,9 @@ import org.jspecify.annotations.Nullable;
  * and chills everyone about you.</li>
  * </ul>
  * <b>Their arts</b> (Andy, 2026-12-02: "all weapon abilities should only be accessible through sword master", the melee
- * one of the Arsenal's four stances): the right click of every relic, and the Grand Shield's throwback, answer only an
- * Arsenal in the Close stance ({@link ArsenalLeaning}); their gifts on a hit (life drawn, fire, wither, chill) are
- * anyone's.
+ * one of the Arsenal's four stances): every relic's art, and the Grand Shield's throwback, answer only an Arsenal in the
+ * Close stance ({@link ArsenalLeaning}); their gifts on a hit (life drawn, fire, wither, chill) are anyone's. The arts
+ * come on the guard key (F, the one stance button, {@link #art}); a right click only says so.
  */
 public final class RelicWeapons {
 	/** Sunfang's spinning throw: how fast it leaves the hand, what it deals, how long it grinds, and its cooldown (ticks). */
@@ -90,6 +90,25 @@ public final class RelicWeapons {
 	/** Whether the relics show {@code player} their arts: only an Arsenal in the Close stance. */
 	public static boolean arts(Player player) {
 		return ArsenalLeaning.close(player);
+	}
+
+	/** The hand holding a relic with an art for F (not the Grand Shield, raised on F like any shield), main hand first. */
+	static @Nullable InteractionHand artHand(Player player) {
+		for (InteractionHand hand : InteractionHand.values()) {
+			if (player.getItemInHand(hand).getItem() instanceof Relic) {
+				return hand;
+			}
+		}
+		return null;
+	}
+
+	/** The guard key in the Close stance ({@link ArsenalLeaning#guardPressed}): the held relic's art; Sneak + F throws Sunfang. */
+	static void art(ServerPlayer player) {
+		InteractionHand hand = artHand(player);
+		if (hand == null || !arts(player) || !(player.getItemInHand(hand).getItem() instanceof Relic relic)) {
+			return;
+		}
+		relic.art(player.level(), player, hand);
 	}
 
 	public enum Kind { SOUL_SABER, GRAND_SHIELD, VOIDREAVER, ECHO_CLEAVER, TIDEBREAKER, SUNFANG, LONG_VIGIL, RIMECLAW }
@@ -337,36 +356,39 @@ public final class RelicWeapons {
 
 		@Override
 		public InteractionResult use(Level level, Player player, InteractionHand hand) {
+			// the art is on the guard key now (the one stance button); a right click only says where it is
+			if (player instanceof ServerPlayer serverPlayer && !player.getCooldowns().isOnCooldown(player.getItemInHand(hand))) {
+				serverPlayer.sendOverlayMessage(Component.translatable(arts(serverPlayer) ? "message.jaymospowers.relic.art_key"
+					: "message.jaymospowers.relic.no_arts", Component.keybind("key.jaymospowers.guard")).withStyle(net.minecraft.ChatFormatting.GRAY));
+			}
+			return InteractionResult.PASS;
+		}
+
+		/** The relic's art, out of {@code hand}. */
+		void art(ServerLevel server, ServerPlayer player, InteractionHand hand) {
 			ItemStack stack = player.getItemInHand(hand);
 			if (player.getCooldowns().isOnCooldown(stack)) {
-				return InteractionResult.PASS;
-			}
-			if (!(level instanceof ServerLevel server) || !(player instanceof ServerPlayer serverPlayer)) {
-				return InteractionResult.SUCCESS;
-			}
-			if (!arts(serverPlayer)) {
-				serverPlayer.sendOverlayMessage(Component.translatable("message.jaymospowers.relic.no_arts").withStyle(net.minecraft.ChatFormatting.GRAY));
-				return InteractionResult.PASS;
+				return;
 			}
 			if (this.kind == Kind.SUNFANG && player.isShiftKeyDown()) {
-				return spin(server, serverPlayer, hand) ? InteractionResult.SUCCESS : InteractionResult.PASS;
+				spin(server, player, hand);
+				return;
 			}
 			int cooldown = switch (this.kind) {
-				case SOUL_SABER -> slash(server, serverPlayer);
-				case VOIDREAVER -> blink(server, serverPlayer);
-				case ECHO_CLEAVER -> boom(server, serverPlayer);
-				case TIDEBREAKER -> riptide(server, serverPlayer, stack);
-				case SUNFANG -> sand(server, serverPlayer);
-				case LONG_VIGIL -> vigil(server, serverPlayer);
-				case RIMECLAW -> rimeSlam(server, serverPlayer);
+				case SOUL_SABER -> slash(server, player);
+				case VOIDREAVER -> blink(server, player);
+				case ECHO_CLEAVER -> boom(server, player);
+				case TIDEBREAKER -> riptide(server, player, stack);
+				case SUNFANG -> sand(server, player);
+				case LONG_VIGIL -> vigil(server, player);
+				case RIMECLAW -> rimeSlam(server, player);
 				default -> 0;
 			};
 			if (cooldown <= 0) {
-				return InteractionResult.PASS;
+				return;
 			}
 			player.getCooldowns().addCooldown(stack, cooldown);
 			player.swing(hand, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
-			return InteractionResult.SUCCESS;
 		}
 
 		private static int rimeSlam(ServerLevel level, ServerPlayer player) {

@@ -57,8 +57,7 @@ source `stylish-combat/stylish-combat-picklist.html` in the project files) and a
 | Darktide sheathe (opens your marks) | raising the guard |
 | Arsenal rack: cycle / open wheel | the weapon wheel key tapped / held |
 | Arsenal reel yourself in | Sneak + B with chains on |
-| Arsenal rift step (Footwork stance only) | Sprint + R (ahead of the Void's Blink while in Footwork) |
-| Arsenal rift arms (Guard stance only) | the guard key (F); the red sliver opens the parry window |
+| Arsenal stance button (Andy, 2026-12-03) | the guard key (F): Close the held relic's art (Sneak + F Sunfang's throw), Far hold to draw and charge / let go to loose, Footwork the rift step, Guard the rift arms (the red sliver opens the parry window); the plain guard when the stance has nothing to do |
 | Arsenal stances (Close / Far / Footwork / Guard) | right / left / up / down arrow |
 
 Keys still to be checked against the live layout as each patch is built; any change goes in this table.

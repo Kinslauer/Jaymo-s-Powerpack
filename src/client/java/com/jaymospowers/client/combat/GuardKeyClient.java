@@ -128,8 +128,8 @@ public final class GuardKeyClient {
 		if (bare && Powers.has(player, ZFighterPower.INSTANCE)) {
 			return true;
 		}
-		if (com.jaymospowers.power.arsenal.ArsenalGuard.owns(player)) {
-			// the Arsenal's Guard stance: F raises the rift arms, whatever is in hand
+		if (com.jaymospowers.power.arsenal.ArsenalLeaning.ownsGuardKey(player)) {
+			// the Arsenal's one stance button: the relic's art, the charged shot, the rift step, the rift arms
 			return true;
 		}
 		return DarktidePower.has(player) && DarktideWeapons.canGuard(player);

@@ -24,7 +24,13 @@ import net.minecraft.world.entity.player.Player;
  * with the arrow keys, right Close, left Far, up Footwork, down Guard (the client's {@code ArsenalStanceKeys}). Close is
  * the sword master's: only in it do weapons show their own arts (Andy: "all weapon abilities should only be accessible
  * through sword master"), which are the relics' right clicks, the Grand Shield's throwback and Sunfang's spinning throw
- * ({@link RelicWeapons#arts}). Far, Footwork and Guard bring their own moves in the stylish combat patches that follow.
+ * ({@link RelicWeapons#arts}).
+ * <p>
+ * <b>One stance button</b> (Andy, 2026-12-03: "a single button to activate the stance abilities ... make it F"): the
+ * guard key (F) is each stance's move while there is one to make ({@link #ownsGuardKey}), and the plain guard otherwise.
+ * Close: the held relic's art (Sneak + F throws Sunfang spinning; the Grand Shield is still raised on F like any shield,
+ * and turns shots back). Far: held, it draws the ranged weapon in hand and charges the shot; let go, it looses
+ * ({@link ArsenalFar}). Footwork: the rift step ({@link ArsenalFootwork}). Guard: the rift arms ({@link ArsenalGuard}).
  */
 public final class ArsenalLeaning {
 	public static final int CLOSE = 0, FAR = 1, FOOTWORK = 2, GUARD = 3, COUNT = 4;
@@ -67,6 +73,35 @@ public final class ArsenalLeaning {
 	/** Whether {@code player} is an Arsenal in the Close stance. */
 	public static boolean close(Player player) {
 		return in(player, CLOSE);
+	}
+
+	/**
+	 * Whether the guard key (F) is {@code player}'s stance move just now instead of the plain guard: Close with a relic
+	 * that has an art in hand (not the Grand Shield, which F raises), Far with a weapon that is held to shoot, Footwork and
+	 * Guard always.
+	 */
+	public static boolean ownsGuardKey(Player player) {
+		if (!Powers.has(player, ArsenalPower.INSTANCE) || !player.isAlive() || player.isSpectator()) {
+			return false;
+		}
+		return switch (of(player)) {
+			case CLOSE -> RelicWeapons.artHand(player) != null;
+			case FAR -> ArsenalFar.heldShot(player.getMainHandItem()) || ArsenalFar.heldShot(player.getOffhandItem());
+			default -> true;
+		};
+	}
+
+	/** The guard key went down for {@code player} (told by the client, {@link ArsenalGuard.Hold}): Close and Footwork's moves. */
+	static void guardPressed(ServerPlayer player) {
+		if (!ownsGuardKey(player)) {
+			return;
+		}
+		switch (of(player)) {
+			case CLOSE -> RelicWeapons.art(player);
+			case FOOTWORK -> ArsenalFootwork.step(player);
+			default -> {
+			}
+		}
 	}
 
 	private static void pick(ServerPlayer player, int stance) {
