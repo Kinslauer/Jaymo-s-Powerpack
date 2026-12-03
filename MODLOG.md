@@ -11725,3 +11725,15 @@ and the endings, and Powers plays the beats (`ZFighterTales`). Without Kingdoms 
 - **First person**: with First-person Model on, your own body (your MCA look) shows the emote on its arms, and the held-item hands step aside while it plays, instead of a separate pair of grey arms drawn in view. Without First-person Model the emote's hands are still drawn in view; the clap's hands now meet in the middle.
 - The bow sets its body offsets instead of adding them, so it can't bend twice as deep.
 - Built (compileClientJava); not played.
+
+## 0.30.68 (2026-12-03): downed bodies: no more lying through each other (#2683)
+
+- Andy (2026-12-03): "dead bodies still seem to be clipping, can they ALL have collision?" The downed lie their length along the ground, but the game only pushes people apart by their narrow standing boxes, so two who went down side by side lay one through the other. A downed mob lying across another downed body is now eased off it sideways (up to 0.06 blocks a tick) until their lengths only touch; against a downed player, the mob does all the moving (`DownedSpacing`).
+- Severed heads and limbs come down on bodies lying under them (Kitchen's corpses, the limp, the downed) instead of through them (needs the Kitchen from this same change).
+- Not covered: two downed players (each player's own client moves them).
+- Built; not played.
+
+## 0.30.69 (2026-12-03): captive tips: three more hint cards (#2683)
+
+- Kingdoms' three new captive tips (bare hands at the bonds, the camp's rounds away, hailing fellow captives) show as tip cards (`hint_keys.txt`).
+- Built; not played.
