@@ -491,6 +491,8 @@ public final class ZFighterPower implements Power {
 		ZFighterNpcs.init();
 		ZFighterPatrol.init();
 		ZFighterEscorts.init();
+		ZFighterJobs.init();
+		ZFighterPupils.init();
 		ZFighterRaiders.init();
 		ZFighterCaveBand.init();
 		ZFighterFullMoon.init();
@@ -1965,7 +1967,8 @@ public final class ZFighterPower implements Power {
 	}
 
 	static void cooldown(ServerPlayer player, int slot, int ticks) {
-		set(player, state(player).withCooldown(slot, player.level().getGameTime(), ZFighterStyles.cooldown(player, ticks)));
+		// (J4) a master's tricks take a little off the technique's own
+		set(player, state(player).withCooldown(slot, player.level().getGameTime(), ZFighterTricks.cooldown(player, slot, ZFighterStyles.cooldown(player, ticks))));
 	}
 
 	private static void sync(ServerPlayer player, Live live, int max) {
