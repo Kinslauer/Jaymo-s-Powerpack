@@ -59,7 +59,7 @@ public final class CokeAndSteelJei implements IModPlugin {
 	public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
 		registration.addCraftingStation(COKE_OVEN, CokeAndSteel.COKE_OVEN);
 		registration.addCraftingStation(BLAST_FURNACE, CokeAndSteel.BLAST_FURNACE);
-		registration.addCraftingStation(CHARCOAL_PIT, Items.FLINT_AND_STEEL);
+		registration.addCraftingStation(CHARCOAL_PIT, Items.FLINT);
 	}
 
 	@Override
@@ -87,7 +87,7 @@ public final class CokeAndSteelJei implements IModPlugin {
 			}
 		}
 		SimpleCategory.addRecipes(registration, CHARCOAL_PIT, List.of(
-			new SimpleCategory.Recipe(List.of(logs, cover, List.of(new ItemStack(Items.FLINT_AND_STEEL), new ItemStack(Items.FIRE_CHARGE))),
+			new SimpleCategory.Recipe(List.of(logs, cover, List.of(new ItemStack(Items.FLINT), new ItemStack(Items.FIRE_CHARGE))),
 				List.of(new ItemStack(CokeAndSteel.CHARRED_LOG)), List.of(Component.translatable("jei.jaymospowers.charcoal_pit.days", CharcoalPit.BURN_DAYS),
 				Component.translatable("jei.jaymospowers.charcoal_pit.air"))),
 			new SimpleCategory.Recipe(List.of(List.of(new ItemStack(CokeAndSteel.CHARRED_LOG))), List.of(new ItemStack(Items.CHARCOAL, CharcoalPit.CHARCOAL_PER_LOG)),

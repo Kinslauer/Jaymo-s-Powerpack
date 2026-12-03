@@ -150,7 +150,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:flint_and_steel",
+          "name": "minecraft:flint",
           "weight": 3
         },
         {

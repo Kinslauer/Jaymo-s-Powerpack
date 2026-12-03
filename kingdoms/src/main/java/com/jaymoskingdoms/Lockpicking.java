@@ -117,8 +117,10 @@ public final class Lockpicking {
 	public static Item LOCKPICK;
 	/**
 	 * Andy (2026-11-27): "lockpicks should be craftable with a stick and a rock. for a weaker one with less durability". A
-	 * crude lockpick, a stick with a chipped rock lashed on, works every lock a lockpick does, but its strain builds
-	 * {@link #CRUDE_STRAIN} times as fast, so it snaps (and is used up) sooner.
+	 * crude lockpick, a whittled stick, works every lock a lockpick does, but its strain builds {@link #CRUDE_STRAIN} times
+	 * as fast, so it snaps (and is used up) sooner. (Andy, 2026-12-03) It's whittled, not crafted: a stick in the main
+	 * hand and a rock or flint in the off hand open Powers' whittling grid, which shaves one stick into two
+	 * ({@code ground/whittling/Whittling}).
 	 */
 	public static Item CRUDE_LOCKPICK;
 	/** How much faster a crude lockpick's strain builds than a lockpick's. */

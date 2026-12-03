@@ -4,6 +4,7 @@
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
 		"ButterfingersCraftMixin",
+		"FlintIronUseMixin",
 		"AbilityPowerEffectMixin",
 		"StaggerFlightAiMixin",
 		"CrossbowBoltsMixin",

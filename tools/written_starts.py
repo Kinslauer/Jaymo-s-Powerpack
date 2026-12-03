@@ -114,7 +114,7 @@ def way_hut():
                 g.put(x, GROUND + 5, z, "cobblestone")
     # the hearth, laid and not lit, on the north wall; the keeper's chest beside it
     g.put(4, GROUND + 1, 1, "campfire", {"facing": "south", "lit": "false", "signal_fire": "false", "waterlogged": "false"})
-    chest(g, 5, GROUND + 1, 1, "south", (0, "bread", 4), (1, "apple", 2), (2, "flint_and_steel", 1), (4, "stick", 6), (5, "string", 2))
+    chest(g, 5, GROUND + 1, 1, "south", (0, "bread", 4), (1, "apple", 2), (2, "flint", 1), (3, "iron_ingot", 1), (4, "stick", 6), (5, "string", 2))
     g.put(1, GROUND + 1, 1, "lantern", {"hanging": "false", "waterlogged": "false"})
     # the cot, east, and the board by the west wall with the keeper's slate on it
     g.put(6, GROUND + 1, 6, "white_bed", {"facing": "east", "occupied": "false", "part": "foot"})
