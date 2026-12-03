@@ -26,7 +26,8 @@ import org.jspecify.annotations.Nullable;
  * own, are the children of the fallen.
  * <p>
  * The fallen lose their halo; the hunters and the watchers, who were sent, keep it ({@link #haloed}, drawn by the client's
- * VillagerLooks). The one who fell in the fight walks with a limp ({@link #LIMP}). The reason is never said outright: it
+ * VillagerLooks). The one who fell in the fight walks with a limp ({@link #LIMP}) and carries a scar on the face, no two the
+ * same (the client's FallenScar). The reason is never said outright: it
  * shows in hints, asked of their blood or chatting ({@code VillagerHeritage.talkKey}), in what they mutter to themselves
  * ({@link OutOfPlace}), and in their neighbours' gossip ({@code VillagerHeritage.neighbours}). Villagers only: a player
  * who became Divine-born has their own story.
