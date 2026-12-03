@@ -28,7 +28,6 @@ public class BodyScreen extends Screen {
 	private static final int MAX_W = 320;
 	private static final int ROW = 18;
 	private static final int BUTTON_W = 130;
-	private static final int DETAIL_LINES = 4;
 	/** The silhouette's unit (pixels), and its size in units (as {@link WoundsHud}'s). */
 	private static final int UNIT = 5, SIL_W = 8, SIL_H = 17;
 	private static final int ACCENT = 0xFFC83232;
@@ -97,7 +96,7 @@ public class BodyScreen extends Screen {
 	}
 
 	private int panelH() {
-		return UiStyle.HEADER + bodyH() + UiStyle.detailHeight(DETAIL_LINES);
+		return UiStyle.HEADER + bodyH() + 6;
 	}
 
 	private int left() {
@@ -218,7 +217,8 @@ public class BodyScreen extends Screen {
 				UiStyle.line(graphics, this.font, states(i), x + 12, ry + 4, buttonX() - x - 20, UiStyle.DIM);
 			}
 		}
-		int dy = y + panelH() - UiStyle.detailHeight(DETAIL_LINES);
+		super.extractRenderState(graphics, mouseX, mouseY, a);
+		// (Andy's menu picks, 2026-12-03) a part's health and state are its hover box; how treating works is the header's
 		if (hovered >= 0) {
 			List<Component> lines = new ArrayList<>();
 			int percent = Math.round(Mth.clamp(this.body.fractions().get(hovered), 0.0F, 1.0F) * 100.0F);
@@ -227,12 +227,11 @@ public class BodyScreen extends Screen {
 			if ((state(hovered) & Treatment.HELPS) == 0 && treating()) {
 				lines.add(Component.translatable("screen.jaymospowers.wounds.state.cannot"));
 			}
-			UiStyle.detail(graphics, this.font, x, dy, w, DETAIL_LINES, part(hovered).displayName(), ACCENT, lines);
-		} else {
-			UiStyle.detail(graphics, this.font, x, dy, w, DETAIL_LINES, null, ACCENT, 
-				List.of(Component.translatable(treating() || !this.body.look() ? "screen.jaymospowers.wounds.help" : "screen.jaymospowers.wounds.look_help")));
+			UiStyle.hover(graphics, this.font, part(hovered).displayName(), lines, mouseX, mouseY);
+		} else if (UiStyle.over(mouseX, mouseY, x, y, w, UiStyle.HEADER)) {
+			UiStyle.hover(graphics, this.font, this.title,
+				Component.translatable(treating() || !this.body.look() ? "screen.jaymospowers.wounds.help" : "screen.jaymospowers.wounds.look_help"), mouseX, mouseY);
 		}
-		super.extractRenderState(graphics, mouseX, mouseY, a);
 	}
 
 	/** The part's states, joined: broken, bleeding, festering, splinted, bandaged, gone. */

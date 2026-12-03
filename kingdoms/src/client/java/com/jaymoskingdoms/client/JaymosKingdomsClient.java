@@ -31,6 +31,10 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
+		// (Andy's menu picks) our items' long tooltip lines wait behind Shift: after every other tooltip listener
+		net.minecraft.resources.Identifier fold = net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymoskingdoms", "fold_tooltip");
+		net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.addPhaseOrdering(net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE, fold);
+		net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register(fold, (stack, context, flag, lines) -> Ui.foldTooltip(stack, lines));
 		// the pale grove joins the Nether's biomes once every mod's main entrypoint has run
 		com.jaymoskingdoms.blossomland.BlossomWilds.addBiomes();
 		com.jaymoskingdoms.wild.nest.SilkDeeps.place();

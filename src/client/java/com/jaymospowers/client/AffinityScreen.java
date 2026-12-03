@@ -26,10 +26,7 @@ public class AffinityScreen extends Screen {
 	private static final int MAX_W = 380;
 	private static final int CELL_H = 20;
 	/** The widest the name column gets, before the description cut short beside it. */
-	private static final int NAME_W = 84;
 	private static final int FOOTER = 24;
-	private static final int DETAIL_MIN_LINES = 3;
-	private static final int DETAIL_MAX_LINES = 6;
 	/** The stripe's colour while nothing is picked: fate's. */
 	private static final int COLOR_FATE = 0xFFC8B8FF;
 
@@ -59,23 +56,9 @@ public class AffinityScreen extends Screen {
 		return (panelW() - 12) / cols();
 	}
 
-	/** The longest description's lines, so the box doesn't jump as you look along the rows. */
-	private int detailWanted() {
-		int most = 0;
-		for (Power power : powers) {
-			most = Math.max(most, 1 + this.font.split(power.description(), panelW() - 18).size());
-		}
-		return Mth.clamp(most, DETAIL_MIN_LINES, DETAIL_MAX_LINES);
-	}
-
 	private int panelH() {
-		int h = UiStyle.HEADER + gridRows() * CELL_H + 6 + UiStyle.detailHeight(detailWanted()) + FOOTER;
+		int h = UiStyle.HEADER + gridRows() * CELL_H + 6 + FOOTER;
 		return Math.min(h, this.height - 8);
-	}
-
-	private int detailLines() {
-		int room = (panelH() - UiStyle.HEADER - Math.min(gridRows(), 2) * CELL_H - 6 - FOOTER - 9) / UiStyle.LINE;
-		return Math.max(2, Math.min(detailWanted(), room));
 	}
 
 	private int left() {
@@ -90,12 +73,8 @@ public class AffinityScreen extends Screen {
 		return top() + UiStyle.HEADER;
 	}
 
-	private int detailY() {
-		return top() + panelH() - FOOTER - UiStyle.detailHeight(detailLines());
-	}
-
 	private int visibleRows() {
-		return Math.max(1, (detailY() - 4 - rowsY()) / CELL_H);
+		return Math.max(1, (top() + panelH() - FOOTER - 4 - rowsY()) / CELL_H);
 	}
 
 	private int maxScroll() {
@@ -179,11 +158,6 @@ public class AffinityScreen extends Screen {
 		UiStyle.header(graphics, this.font, x, y, w, null, this.title, Component.translatable("screen.jaymospowers.affinity.sub"), accent, 0);
 
 		int cw = cellW();
-		int nameW = 40;
-		for (Power power : powers) {
-			nameW = Math.max(nameW, this.font.width(power.name()));
-		}
-		nameW = Math.min(NAME_W, nameW);
 		for (int i = 0; i < powers.size(); i++) {
 			int cy = cellY(i);
 			if (cy < 0) {
@@ -200,26 +174,22 @@ public class AffinityScreen extends Screen {
 				UiStyle.row(graphics, cx, cy, cx + cw - 2, cy + CELL_H - 2, i / cols() + i % cols(), power == hovered);
 			}
 			graphics.item(power.icon(), cx + 4, cy + 1);
-			UiStyle.line(graphics, this.font, power.name(), cx + 23, cy + 5, nameW, color);
-			int textX = cx + 23 + nameW + 6;
-			UiStyle.line(graphics, this.font, power.description(), textX, cy + 5, cx + cw - 6 - textX, UiStyle.DIM);
+			UiStyle.line(graphics, this.font, power.name(), cx + 23, cy + 5, cx + cw - 6 - (cx + 23), color);
 		}
 		UiStyle.scrollbar(graphics, x + w - 4, rowsY(), visibleRows() * CELL_H, visibleRows(), gridRows(), scroll);
 
-		// the box at the bottom: the hovered power (or the one picked) in full, or what this is
-		Power shown = hovered != null ? hovered : picked;
-		if (shown != null) {
-			UiStyle.detail(graphics, this.font, x, detailY(), w, detailLines(), shown.name(), 0xFF000000 | shown.color(), List.of(shown.description()));
-		} else {
-			UiStyle.detail(graphics, this.font, x, detailY(), w, detailLines(), null, accent,
-				List.of(Component.translatable("screen.jaymospowers.affinity.hint"),
-					Component.translatable("screen.jaymospowers.affinity.pick").withColor(UiStyle.HINT & 0xFFFFFF)));
-		}
 		if (leanButton != null) {
 			leanButton.active = picked != null;
 			leanButton.setMessage(picked != null ? Component.translatable("screen.jaymospowers.affinity.lean", picked.name())
 				: Component.translatable("screen.jaymospowers.affinity.choose"));
 		}
 		super.extractRenderState(graphics, mouseX, mouseY, a);
+		// (Andy's menu picks, 2026-12-03) a power's description is its cell's hover box; what leaning means is the header's
+		if (hovered != null) {
+			UiStyle.hover(graphics, this.font, hovered.name(), hovered.description(), mouseX, mouseY);
+		} else if (UiStyle.over(mouseX, mouseY, x, y, w, UiStyle.HEADER)) {
+			UiStyle.hover(graphics, this.font, this.title, List.of(Component.translatable("screen.jaymospowers.affinity.hint"),
+				Component.translatable("screen.jaymospowers.affinity.pick")), mouseX, mouseY);
+		}
 	}
 }

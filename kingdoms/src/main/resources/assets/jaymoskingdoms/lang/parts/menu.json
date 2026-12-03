@@ -1,4 +1,5 @@
 {
+	"tooltip.jaymoskingdoms.more": "Hold Shift for more",
 	"menu.jaymoskingdoms.tab.skills": "Skills (K)",
 	"menu.jaymoskingdoms.tab.journal": "Journal & Quests (M)",
 	"menu.jaymoskingdoms.tab.faction": "Faction",
@@ -33,6 +34,7 @@
 	"menu.jaymoskingdoms.faction.no_patron": "None",
 	"menu.jaymoskingdoms.faction.relations": "Relations",
 	"menu.jaymoskingdoms.faction.no_relations": "No allies, rivals or wars on record. The journal's Reputation page shows what each settlement thinks of you.",
+	"menu.jaymoskingdoms.faction.no_relations.short": "None on record",
 	"menu.jaymoskingdoms.party.title": "Party",
 	"menu.jaymoskingdoms.party.count": "%s of %s",
 	"menu.jaymoskingdoms.party.none": "Not in a party",

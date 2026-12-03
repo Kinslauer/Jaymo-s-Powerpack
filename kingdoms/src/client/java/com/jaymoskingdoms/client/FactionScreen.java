@@ -12,7 +12,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import org.jspecify.annotations.Nullable;
@@ -144,12 +143,6 @@ final class FactionScreen extends Screen {
 				Ui.TEXT);
 			ly = row(graphics, lx, ly, lw, Component.translatable("menu.jaymoskingdoms.faction.treasury"),
 				Component.translatable("menu.jaymoskingdoms.faction.emeralds", i.treasury()), Ui.TEXT);
-		} else if (i != null) {
-			for (FormattedCharSequence line : this.font.split(Component.translatable("menu.jaymoskingdoms.faction.how"), lw)) {
-				graphics.text(this.font, line, lx, ly, Ui.DIM, false);
-				ly += Ui.LINE + 1;
-			}
-			ly += 4;
 		}
 		if (player != null) {
 			Patron patron = Patrons.of(player);
@@ -162,11 +155,9 @@ final class FactionScreen extends Screen {
 		graphics.fill(rx - 8, y + HEADER, rx - 7, y + PANEL_H - 8, Ui.ROW);
 		Ui.line(graphics, this.font, Component.translatable("menu.jaymoskingdoms.faction.relations"), rx, ry, rw, Ui.GOLD);
 		ry += 12;
-		if (i == null || !i.sworn() || i.ties().isEmpty()) {
-			for (FormattedCharSequence line : this.font.split(Component.translatable("menu.jaymoskingdoms.faction.no_relations"), rw)) {
-				graphics.text(this.font, line, rx, ry, Ui.DIM, false);
-				ry += Ui.LINE + 1;
-			}
+		boolean noTies = i == null || !i.sworn() || i.ties().isEmpty();
+		if (noTies) {
+			Ui.line(graphics, this.font, Component.translatable("menu.jaymoskingdoms.faction.no_relations.short"), rx, ry, rw, Ui.DIM);
 		} else {
 			int n = 0;
 			for (MenuNet.Tie t : i.ties()) {
@@ -183,5 +174,13 @@ final class FactionScreen extends Screen {
 			}
 		}
 		super.extractRenderState(graphics, mouseX, mouseY, a);
+		// (Andy's menu picks, 2026-12-03) how to join a realm is the hover box over its name; why there are no relations
+		// over the Relations heading
+		if (i != null && !i.sworn() && Ui.over(mouseX, mouseY, x, y, w, HEADER - 4)) {
+			Ui.hover(graphics, this.font, name, Component.translatable("menu.jaymoskingdoms.faction.how"), mouseX, mouseY);
+		} else if (noTies && Ui.over(mouseX, mouseY, rx, y + HEADER + 2, rw, 24)) {
+			Ui.hover(graphics, this.font, Component.translatable("menu.jaymoskingdoms.faction.relations"),
+				Component.translatable("menu.jaymoskingdoms.faction.no_relations"), mouseX, mouseY);
+		}
 	}
 }

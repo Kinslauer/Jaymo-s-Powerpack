@@ -328,7 +328,7 @@ public class GoreReaderScreen extends Screen {
 		scroll = Mth.clamp(scroll, 0, Math.max(0, shown.size() - visible()));
 		int x = left(), y = top(), w = panelW();
 		UiStyle.panel(graphics, x, y, w, panelH(), ACCENT);
-		UiStyle.header(graphics, font, x, y, w, null, title, Component.translatable("screen.jaymospowers.gore_reader.sub"), ACCENT, 0);
+		UiStyle.header(graphics, font, x, y, w, null, title, Component.translatable("screen.jaymospowers.gore_reader.sub.short"), ACCENT, 0);
 		UiStyle.button(graphics, font, x + 8, toolsY(), 60, UiStyle.BUTTON_H, Component.translatable("screen.jaymospowers.gore_reader.tab_mobs"), ACCENT,
 			UiStyle.over(mouseX, mouseY, x + 8, toolsY(), 60, UiStyle.BUTTON_H), weaponTab);
 		UiStyle.button(graphics, font, x + 72, toolsY(), 72, UiStyle.BUTTON_H, Component.translatable("screen.jaymospowers.gore_reader.tab_weapons"), ACCENT,
@@ -351,6 +351,10 @@ public class GoreReaderScreen extends Screen {
 		UiStyle.scrollbar(graphics, x + w - 5, listTop(), visible() * ROW_H, visible(), shown.size(), scroll);
 		detail(graphics, mouseX, mouseY);
 		super.extractRenderState(graphics, mouseX, mouseY, a);
+		// (Andy's menu picks, 2026-12-03) what gold means and how to change a row is the header's hover box
+		if (UiStyle.over(mouseX, mouseY, x, y, w, UiStyle.HEADER)) {
+			UiStyle.hover(graphics, font, title, Component.translatable("screen.jaymospowers.gore_reader.sub"), mouseX, mouseY);
+		}
 	}
 
 	/** A creature row: its id, then plan, weight, blood colour and name, and "metal". */

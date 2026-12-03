@@ -166,6 +166,7 @@ final class PartyScreen extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
 		LocalPlayer me = this.minecraft.player;
 		int x = left(), y = top(), w = panelW();
+		boolean howHover = false;
 		List<Parties.Entry> party = PartyClient.party();
 		RosterLayout.frame(graphics, this.font, x, y, w, PANEL_H, this.title, inParty()
 			? Component.translatable("menu.jaymoskingdoms.party.count", party.size(), Parties.MAX_SIZE) : Component.translatable("menu.jaymoskingdoms.party.none"));
@@ -205,11 +206,9 @@ final class PartyScreen extends Screen {
 			}
 			Ui.line(graphics, this.font, where, dx + 8, py + 18, dw - 16, Ui.DIM);
 		} else {
-			int ry = dy + 7;
-			for (var line : this.font.split(Component.translatable("menu.jaymoskingdoms.party.how"), dw - 16)) {
-				graphics.text(this.font, line, dx + 8, ry, Ui.DIM, false);
-				ry += Ui.LINE + 1;
-			}
+			// (Andy's menu picks, 2026-12-03) how to form a party is this card's hover box
+			Ui.line(graphics, this.font, Component.translatable("menu.jaymoskingdoms.party.none"), dx + 8, dy + 7, dw - 16, Ui.DIM);
+			howHover = Ui.over(mouseX, mouseY, dx, dy, dw, 30);
 		}
 		int ny = nearTop();
 		List<Player> near = near();
@@ -221,5 +220,9 @@ final class PartyScreen extends Screen {
 			ny += NEAR_ROW;
 		}
 		super.extractRenderState(graphics, mouseX, mouseY, a);
+		if (howHover) {
+			Ui.hover(graphics, this.font, Component.translatable("menu.jaymoskingdoms.party.title"), Component.translatable("menu.jaymoskingdoms.party.how"),
+				mouseX, mouseY);
+		}
 	}
 }
