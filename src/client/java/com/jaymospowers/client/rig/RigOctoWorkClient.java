@@ -37,6 +37,7 @@ public final class RigOctoWorkClient {
 		MenuScreens.register(RigOctoWork.MENU, RigOctoHoldScreen::new);
 		ClientPreAttackCallback.EVENT.register(RigOctoWorkClient::attack);
 		ClientTickEvents.END_CLIENT_TICK.register(RigOctoWorkClient::tick);
+		RigOctoBuildClient.init();
 	}
 
 	/** Left click (pressed, or held): taken for the arms when it's on a block and they're at work. */
