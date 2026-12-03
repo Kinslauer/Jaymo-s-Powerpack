@@ -394,6 +394,15 @@ public final class StoryHard {
 		PrisonTalk.gotLoose(player, shackle.camp(), shackle.at());
 	}
 
+	/**
+	 * (Andy, 2026-12-03) Those {@code player} called beat the camp holding them and broke their chain ({@link CallForHelp}): free,
+	 * and with the camp beaten nobody hunts them for it.
+	 */
+	static void rescued(ServerPlayer player) {
+		free(player, "rescued");
+		LOOSE.remove(player.getUUID());
+	}
+
 	/** One who got loose, while the camp hasn't missed them: one of its people who sees them, or the empty chain, raises the cry. */
 	private static void loose(MinecraftServer server, ServerLevel level, ServerPlayer player) {
 		Loose loose = LOOSE.get(player.getUUID());

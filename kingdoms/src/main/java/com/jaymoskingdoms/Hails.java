@@ -127,7 +127,9 @@ public final class Hails {
 		/** (Andy, 2026-12-03) one captive to another, in chains together ({@link PrisonTalk}). */
 		PRISON,
 		/** (Andy, 2026-12-03) a captive to their captors: begging, and a bribe ({@link CaptorTalk}). */
-		BEG, BRIBE;
+		BEG, BRIBE,
+		/** (Andy, 2026-12-03) a captive calling to anyone near for help ({@link CallForHelp}). */
+		HELP;
 
 		public String key() {
 			return this.name().toLowerCase(java.util.Locale.ROOT);
@@ -149,7 +151,9 @@ public final class Hails {
 		// (Andy, 2026-12-03: fellow captives paid and passing things) PrisonTalk again; last again
 		GIVE(Topic.PRISON), ASK_PASS(Topic.PRISON),
 		// (Andy, 2026-12-03: a breakout planned with fellow captives, and its signal) PrisonTalk again; last again
-		TOGETHER_SCENE(Topic.PRISON), TOGETHER_RUN(Topic.PRISON), NOW(Topic.PRISON);
+		TOGETHER_SCENE(Topic.PRISON), TOGETHER_RUN(Topic.PRISON), NOW(Topic.PRISON),
+		// (Andy, 2026-12-03: a captive shouts for help, heard far off: CallForHelp) last again
+		HELP(Topic.HELP);
 
 		public final Topic topic;
 
@@ -327,8 +331,17 @@ public final class Hails {
 		FUNNY = Act.JOKE.bit() | Act.TEASE.bit(), MEAN = Act.ANTAGONIZE.bit() | Act.MOCK.bit() | Act.RUDE_GESTURE.bit()
 			| Act.LAUGH.bit();
 
-	/** What {@code player} can say to {@code who} just now ({@link Act#bit}s). */
+	/**
+	 * What {@code player} can say to {@code who} just now ({@link Act#bit}s). A captive in chains, not gagged, can always shout
+	 * for help ({@link Act#HELP}, {@link CallForHelp}), whoever they're looking at: everyone near hears it.
+	 */
 	static int acts(ServerPlayer player, LivingEntity who) {
+		int help = StoryHard.shackled(player) && !Gags.gagged(player) ? Act.HELP.bit() : 0;
+		return said(player, who) | help;
+	}
+
+	/** What {@code player} can say to {@code who} just now, besides a shout for help. */
+	private static int said(ServerPlayer player, LivingEntity who) {
 		if (who instanceof Player) {
 			return FRIENDLY | FUNNY | MEAN | Act.APOLOGISE.bit();
 		}
@@ -585,6 +598,12 @@ public final class Hails {
 		}
 		SAID.put(player.getUUID(), now);
 		RandomSource random = level.getRandom();
+		if (act == Act.HELP) {
+			// (a shout, heard far off by anyone, the camp too: CallForHelp)
+			Speech.say(level, player, Component.translatable("hail.jaymoskingdoms.you.help." + random.nextInt(YOU_LINES)), Speech.RED, CallForHelp.SHOUT_HEARD);
+			CallForHelp.shouted(player);
+			return;
+		}
 		int color = act.mean() ? Speech.RED : act == Act.STAND_DOWN ? Speech.GOLD : Speech.WHITE;
 		if (act != Act.LAUGH || !PowersCompat.laugh(player)) {
 			// (a laugh is the ] wheel's, its sound and pose, when Jaymo's Powers is there)
@@ -635,8 +654,8 @@ public final class Hails {
 			case DEFUSE -> defuse(level, player, mob, 0.0F);
 			case APOLOGISE -> defuse(level, player, mob, APOLOGY_BONUS);
 			case STAND_DOWN -> standDown(level, player, mob);
-			case ASK_WATCH, ASK_WAY, STIR, TEACH, BEG_WATER, BEG_FOOD, BRIBE, GIVE, ASK_PASS, TOGETHER_SCENE, TOGETHER_RUN, NOW -> {
-				// (only ever offered to one in chains, or by one in chains to their captors: answered above)
+			case ASK_WATCH, ASK_WAY, STIR, TEACH, BEG_WATER, BEG_FOOD, BRIBE, GIVE, ASK_PASS, TOGETHER_SCENE, TOGETHER_RUN, NOW, HELP -> {
+				// (only ever offered to one in chains, or by one in chains to their captors: answered above; a shout for help never waits on an answer)
 			}
 		}
 	}

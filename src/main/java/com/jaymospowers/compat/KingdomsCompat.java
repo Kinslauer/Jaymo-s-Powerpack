@@ -101,8 +101,9 @@ public final class KingdomsCompat {
 	}
 
 	/**
-	 * {@code player} made a sound from the ] wheel ({@code core.Emotes}): {@code "whistle"} or {@code "clap"}. Kingdoms' ears hear
-	 * it ({@code Hearing#emote}): monsters, guards and townsfolk turn, and to a whistle some come. Nothing without Kingdoms.
+	 * {@code player} made a sound or gesture from the ] wheel ({@code core.Emotes}): {@code "whistle"}, {@code "clap"}, a gesture,
+	 * or {@code "wave"}. Kingdoms' ears hear it ({@code Hearing#emote}): monsters, guards and townsfolk turn, and to a whistle
+	 * some come; a captive's wave calls for help. Nothing without Kingdoms.
 	 */
 	public static void emoteHeard(net.minecraft.server.level.ServerPlayer player, String what) {
 		call("Hearing", "emote", new Class<?>[] {net.minecraft.server.level.ServerPlayer.class, String.class}, null, player, what);

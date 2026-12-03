@@ -863,6 +863,18 @@ public final class Captives {
 		return true;
 	}
 
+	/**
+	 * (Andy, 2026-12-03) {@code f}'s people broke {@code player} out of a camp's chains ({@link CallForHelp}): a favour it owed
+	 * them is spent on it, or, owing none, they owe {@code f} one (a favour below none), paid off by the next they'd have earned
+	 * of it. Never more than {@link #FAVOURS_MOST} owed either way.
+	 */
+	static void indebt(ServerPlayer player, Faction f) {
+		String id = Integer.toString(f.id());
+		Map<String, Integer> all = new HashMap<>(player.getAttachedOrElse(FAVOURS, Map.of()));
+		all.put(id, Math.max(-FAVOURS_MOST, all.getOrDefault(id, 0) - 1));
+		player.setAttached(FAVOURS, Map.copyOf(all));
+	}
+
 	/** (Theft) {@code f}'s guards would arrest {@code player}: if it owes them a favour, it's spent and they let it go. */
 	static boolean pardon(ServerPlayer player, Faction f) {
 		int had = owed(player, f.id());
