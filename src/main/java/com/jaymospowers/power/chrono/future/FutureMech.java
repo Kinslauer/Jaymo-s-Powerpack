@@ -224,6 +224,23 @@ public class FutureMech extends Monster implements GeoEntity, MechLook {
 		}
 	}
 
+	/**
+	 * Target practice (the Mad Tinkerer's field test on the road): it looks at {@code dummy} and fires its cannon at it as at
+	 * a foe, when in range and in sight. Its own fights go on as ever; this is for while it has none.
+	 */
+	public void practice(ServerLevel level, LivingEntity dummy) {
+		double d = distanceTo(dummy);
+		if (!dummy.isAlive() || d <= CANNON_NEAREST || d >= CANNON_RANGE || !hasLineOfSight(dummy)) {
+			return;
+		}
+		getLookControl().setLookAt(dummy, 30.0F, 30.0F);
+		this.entityData.set(DATA_AIMING, true);
+		aimingFor = 30;
+		if (FutureGuns.tickWith(level, this, dummy, android() ? ANDROID_CANNON : CANNON)) {
+			this.triggerAnim("action", "cannon");
+		}
+	}
+
 	/** A shell from its shoulder: a smoke trail, then a blast where the target stands (nothing broken). */
 	private void shell(ServerLevel level, LivingEntity foe) {
 		this.triggerAnim("action", "shell");

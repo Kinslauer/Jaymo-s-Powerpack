@@ -137,6 +137,7 @@ public final class ZFighterAndroid {
 		TinkererEchoes.init();
 		TinkererVisits.init();
 		TinkererLabs.init();
+		TinkererScenes.init();
 		ServerTickEvents.END_SERVER_TICK.register(ZFighterAndroid::tickServer);
 		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
 			if (!entity.entityTags().contains(TAG) || ZFighterNpcs.viaMca(entity)) {
