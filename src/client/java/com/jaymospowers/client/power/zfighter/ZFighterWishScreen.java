@@ -20,7 +20,6 @@ import net.minecraft.world.item.ItemStack;
 public class ZFighterWishScreen extends Screen {
 	private static final int MAX_W = 300;
 	private static final int ROW = 16;
-	private static final int DETAIL_LINES = 4;
 	private static final int BUTTON_W = 50;
 	private static final int ACCENT = 0xFF3CC85A;
 
@@ -37,7 +36,7 @@ public class ZFighterWishScreen extends Screen {
 	}
 
 	private int panelH() {
-		return UiStyle.HEADER + ZFighterWishes.WISHES * ROW + 6 + UiStyle.detailHeight(DETAIL_LINES);
+		return UiStyle.HEADER + ZFighterWishes.WISHES * ROW + 6;
 	}
 
 	private int left() {
@@ -85,14 +84,10 @@ public class ZFighterWishScreen extends Screen {
 		UiStyle.panel(graphics, x, y, w, panelH(), ACCENT);
 		UiStyle.header(graphics, this.font, x, y, w, ZFighterWishes.ORB[3] == null ? null : new ItemStack(ZFighterWishes.ORB[3]), this.title,
 			Component.translatable("screen.jaymospowers.zfighter.wish_sub"), ACCENT, 0);
+		// (Andy's menu picks, 2026-12-03) each wish's name and its button; what it does is the row's hover box, how wishing
+		// works the header's
 		int hovered = -1;
-		int nameW = 0;
-		for (int i = 0; i < ZFighterWishes.WISHES; i++) {
-			nameW = Math.max(nameW, this.font.width(Component.translatable(key(i))));
-		}
-		nameW = Math.min(110, nameW);
-		int textX = x + 12 + nameW + 8;
-		int textW = x + w - BUTTON_W - 14 - textX;
+		int nameW = w - BUTTON_W - 26;
 		for (int i = 0; i < ZFighterWishes.WISHES; i++) {
 			int ry = rowY(i);
 			boolean hover = UiStyle.over(mouseX, mouseY, x + 6, ry, w - 12, ROW - 2);
@@ -101,16 +96,13 @@ public class ZFighterWishScreen extends Screen {
 			}
 			UiStyle.row(graphics, x + 6, ry, x + w - 6, ry + ROW - 2, i, hover);
 			UiStyle.line(graphics, this.font, Component.translatable(key(i)), x + 12, ry + 4, nameW, UiStyle.TEXT);
-			UiStyle.line(graphics, this.font, Component.translatable(key(i) + ".short"), textX, ry + 4, textW, UiStyle.DIM);
-		}
-		int dy = y + panelH() - UiStyle.detailHeight(DETAIL_LINES);
-		if (hovered >= 0) {
-			UiStyle.detail(graphics, this.font, x, dy, w, DETAIL_LINES, Component.translatable(key(hovered)), ACCENT,
-				List.of(Component.translatable(key(hovered) + ".desc")));
-		} else {
-			UiStyle.detail(graphics, this.font, x, dy, w, DETAIL_LINES, null, ACCENT,
-				List.of(Component.translatable("screen.jaymospowers.zfighter.wish_help")));
 		}
 		super.extractRenderState(graphics, mouseX, mouseY, a);
+		if (hovered >= 0) {
+			UiStyle.hover(graphics, this.font, Component.translatable(key(hovered)), List.of(Component.translatable(key(hovered) + ".short"),
+				Component.translatable(key(hovered) + ".desc")), mouseX, mouseY);
+		} else if (UiStyle.over(mouseX, mouseY, x, y, w, UiStyle.HEADER)) {
+			UiStyle.hover(graphics, this.font, this.title, Component.translatable("screen.jaymospowers.zfighter.wish_help"), mouseX, mouseY);
+		}
 	}
 }

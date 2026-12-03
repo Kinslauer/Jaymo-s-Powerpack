@@ -38,7 +38,6 @@ public class ZFighterDrillScreen extends Screen {
 	private static final int ARENA_TOP = UiStyle.HEADER;
 	/** The menu's rows, and the lines of the box under them (or under the arena). */
 	private static final int MENU_ROW = 18;
-	private static final int MENU_DETAIL_LINES = 4;
 	private static final int DRILL_DETAIL_LINES = 2;
 	private static final int ARENA_H = 120;
 	private static final int ACCENT = 0xFF000000 | ZFighterPower.COLOR;
@@ -525,22 +524,21 @@ public class ZFighterDrillScreen extends Screen {
 			for (int i = 0; i < ZFighterDrills.DRILLS; i++) {
 				int ry = menuRowY(i);
 				UiStyle.row(graphics, x + 6, ry, x + W - 6, ry + MENU_ROW - 2, i, i == hovered);
-				UiStyle.line(graphics, this.font, Component.translatable(key(i)), x + 12, ry + 4, 80, UiStyle.TEXT);
-				UiStyle.line(graphics, this.font, Component.translatable(key(i) + ".help"), x + 96, ry + 4, W - 96 - 12, UiStyle.DIM);
-			}
-			int dy = y + H - UiStyle.detailHeight(MENU_DETAIL_LINES);
-			if (hovered >= 0) {
-				UiStyle.detail(graphics, this.font, x, dy, W, MENU_DETAIL_LINES, Component.translatable(key(hovered)), ACCENT,
-					List.of(Component.translatable(key(hovered) + ".help")));
-			} else {
-				Component lead = Component.translatable("screen.jaymospowers.zfighter.drills_help");
-				Component hint = Component.translatable("screen.jaymospowers.zfighter.drills_pick").withColor(UiStyle.HINT & 0xFFFFFF);
-				List<Component> text = lastScore < 0 ? List.of(lead, hint)
-					: List.of(Component.translatable("screen.jaymospowers.zfighter.drill_score", Component.translatable(key(lastDrill)), lastScore)
-						.withColor(UiStyle.TEXT & 0xFFFFFF), lead, hint);
-				UiStyle.detail(graphics, this.font, x, dy, W, MENU_DETAIL_LINES, null, ACCENT, text);
+				// (Andy's menu picks, 2026-12-03) the drill's name, and the last score on the drill it was for; how a drill
+				// goes is its hover box, how drills pay the header's
+				Component score = lastScore >= 0 && i == lastDrill ? Component.translatable("screen.jaymospowers.zfighter.drill_points", lastScore)
+					: Component.empty();
+				int scoreW = this.font.width(score);
+				UiStyle.line(graphics, this.font, Component.translatable(key(i)), x + 12, ry + 4, W - 24 - scoreW - 6, UiStyle.TEXT);
+				graphics.text(this.font, score, x + W - 12 - scoreW, ry + 4, ACCENT);
 			}
 			super.extractRenderState(graphics, mouseX, mouseY, a);
+			if (hovered >= 0) {
+				UiStyle.hover(graphics, this.font, Component.translatable(key(hovered)), Component.translatable(key(hovered) + ".help"), mouseX, mouseY);
+			} else if (UiStyle.over(mouseX, mouseY, x, y, W, UiStyle.HEADER)) {
+				UiStyle.hover(graphics, this.font, this.title, List.of(Component.translatable("screen.jaymospowers.zfighter.drills_help"),
+					Component.translatable("screen.jaymospowers.zfighter.drills_pick")), mouseX, mouseY);
+			}
 			return;
 		}
 		// running: the drill and its points up top, how far along it is under them

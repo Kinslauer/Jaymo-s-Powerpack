@@ -184,7 +184,6 @@ public class ZFighterCreatorScreen extends Screen {
 		String shapeKey = "screen.jaymospowers.zfighter_creator.shape."
 			+ (charged ? ZFighterCreator.CHARGED_SHAPE_KEYS : ZFighterCreator.QUICK_SHAPE_KEYS)[shape];
 		shapeButton.setMessage(Component.translatable(shapeKey));
-		UiStyle.wrapped(graphics, this.font, Component.translatable(shapeKey + ".desc"), fx, y + 79, x + w - 8 - fx, 2, 9, COLOR_DIM, true);
 		line(graphics, Component.translatable("screen.jaymospowers.zfighter_creator.color"), x + 8, y + 101, fx - x - 12, COLOR_DIM);
 		for (int i = 0; i < swatches.size(); i++) {
 			Button swatch = swatches.get(i);
@@ -231,5 +230,9 @@ public class ZFighterCreatorScreen extends Screen {
 			forget.visible = true;
 		}
 		super.extractRenderState(graphics, mouseX, mouseY, a);
+		// (Andy's menu picks, 2026-12-03) what the shape does is the shape button's hover box, not lines under it
+		if (shapeButton.isHovered()) {
+			UiStyle.hover(graphics, this.font, Component.translatable(shapeKey), Component.translatable(shapeKey + ".desc"), mouseX, mouseY);
+		}
 	}
 }

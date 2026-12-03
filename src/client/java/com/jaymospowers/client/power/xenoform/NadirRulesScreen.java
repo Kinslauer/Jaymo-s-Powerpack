@@ -23,7 +23,6 @@ import net.minecraft.world.item.Items;
 public class NadirRulesScreen extends Screen {
 	private static final int MAX_W = 340;
 	private static final int ROW = 22;
-	private static final int DETAIL_LINES = 4;
 	private static final int ACCENT = 0xFF7A4FD0;
 	private static final String[] NUMERALS = {"I", "II", "III", "IV", "V"};
 
@@ -44,7 +43,7 @@ public class NadirRulesScreen extends Screen {
 	}
 
 	private int panelH() {
-		return UiStyle.HEADER + NadirRules.SLOTS * ROW + 6 + UiStyle.detailHeight(DETAIL_LINES);
+		return UiStyle.HEADER + NadirRules.SLOTS * ROW + 6;
 	}
 
 	private int left() {
@@ -166,14 +165,14 @@ public class NadirRulesScreen extends Screen {
 			boolean on = rules.get(i * NadirRules.FIELDS + 3) == 1;
 			UiStyle.line(graphics, this.font, Component.literal(NUMERALS[i]), x + 10, ry + 7, 18, on ? ACCENT : UiStyle.DIM);
 		}
-		int dy = y + panelH() - UiStyle.detailHeight(DETAIL_LINES);
-		if (hovered >= 0) {
-			UiStyle.detail(graphics, this.font, x, dy, w, DETAIL_LINES, sentence(hovered), ACCENT, List.of(Component.translatable(
-				"screen.jaymospowers.nadir_rules.what." + NadirRules.WHAT[rules.get(hovered * NadirRules.FIELDS + 1)] + ".desc")));
-		} else {
-			UiStyle.detail(graphics, this.font, x, dy, w, DETAIL_LINES, null, ACCENT,
-				List.of(Component.translatable("screen.jaymospowers.nadir_rules.help")));
-		}
 		super.extractRenderState(graphics, mouseX, mouseY, a);
+		// (Andy's menu picks, 2026-12-03) a rule's sentence and what its effect does are its row's hover box; how the
+		// rules work is the header's
+		if (hovered >= 0) {
+			UiStyle.hover(graphics, this.font, sentence(hovered), Component.translatable(
+				"screen.jaymospowers.nadir_rules.what." + NadirRules.WHAT[rules.get(hovered * NadirRules.FIELDS + 1)] + ".desc"), mouseX, mouseY);
+		} else if (UiStyle.over(mouseX, mouseY, x, y, w, UiStyle.HEADER)) {
+			UiStyle.hover(graphics, this.font, this.title, Component.translatable("screen.jaymospowers.nadir_rules.help"), mouseX, mouseY);
+		}
 	}
 }

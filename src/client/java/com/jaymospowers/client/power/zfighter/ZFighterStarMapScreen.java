@@ -301,6 +301,9 @@ public class ZFighterStarMapScreen extends Screen {
 
 	// ---------------------------------------------------------------- drawing
 
+	/** Whether the mouse is on the picked world's picture and name (its hover box tells what it's like). */
+	private boolean aboutHovered;
+
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
 		LocalPlayer player = this.minecraft.player;
@@ -320,6 +323,10 @@ public class ZFighterStarMapScreen extends Screen {
 		card(graphics, player, mx, my, dark);
 		graphics.pose().popMatrix();
 		super.extractRenderState(graphics, mouseX, mouseY, a);
+		if (this.aboutHovered) {
+			UiStyle.hover(graphics, this.font, Component.translatable("space.jaymospowers.dest." + key(this.picked)),
+				Component.translatable("space.jaymospowers." + key(this.picked) + ".about"), mouseX, mouseY);
+		}
 	}
 
 	private void fuelGauge(GuiGraphicsExtractor graphics) {
@@ -413,9 +420,9 @@ public class ZFighterStarMapScreen extends Screen {
 			UiStyle.line(graphics, this.font, Component.translatable("screen.jaymospowers.zfighter_space.needs_grade", PodFuel.roman(PodFuel.needed(index))), x + 50,
 				y + 32, w - 54, tooCoarse(player, index) ? RED : UiStyle.DIM);
 		}
+		// (Andy's menu picks, 2026-12-03) what the world is like is the hover box over its picture and name, not a block of text
+		this.aboutHovered = mx >= x && mx < x + w && my >= y && my < y + 46;
 		int ty = y + 52;
-		ty += 2 + 9 * UiStyle.wrapped(graphics, this.font, Component.translatable("space.jaymospowers." + key(index) + ".about"), x + 2, ty, w - 8, 7, 9,
-			UiStyle.TEXT, true);
 		int planet = index == ZFighterSpace.HOME_INDEX ? -1 : ZFighterSpaceMissions.planetAt(index);
 		if (planet >= 0) {
 			UiStyle.line(graphics, this.font, status(index, data), x + 2, ty, w - 6, GOLD);
