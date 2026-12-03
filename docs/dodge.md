@@ -170,6 +170,5 @@ powers' dodges, the evasive and the landing roll stay); one roll until you're ba
   the server's cut arrives), Combo Clash's motion isn't drawn while the dodge has the body (`PlayerPoserMixin`), Z Fighter
   blows drop out at once (`ZFighterComboPose`), and the dash's limbs and turn are all there from frame one; a blow thrown
   out of a dodge takes the body the same frame, and Combo Clash starts its clip with no fade in (`CombatAnimMixin`,
-  `EvadePose.cutIn`). A held heavy is still carried through a dodge, drawn under nothing, and back after; it now waits
-  for the key to be let go even past the dodge's stop (its red star only ever follows the let-go).
+  `EvadePose.cutIn`). A held heavy is still carried through a dodge, drawn under nothing, and back after.
 - The third-party dodge clips (`longroll`, `evade_one` to `three`) no longer play: they were drawn over ours.
