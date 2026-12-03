@@ -88,7 +88,7 @@ public final class HailsClient {
 	/** A row of your words (gui pixels). */
 	static final int OWN_ROW = 10;
 
-	private static Hails.Offer offer = new Hails.Offer(-1, 0, 0);
+	private static Hails.Offer offer = new Hails.Offer(-1, 0, 0, 0L);
 	/** The topic open (null: the topics), the lit spoke, and whom they were for. */
 	private static @Nullable Topic open;
 	private static int lit;
@@ -122,7 +122,7 @@ public final class HailsClient {
 	public static void register() {
 		ClientPlayNetworking.registerGlobalReceiver(Hails.Offer.TYPE, (payload, context) -> offer = payload);
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
-			offer = new Hails.Offer(-1, 0, 0);
+			offer = new Hails.Offer(-1, 0, 0, 0L);
 			litFor = -1;
 			saidAt = 0;
 			closedFor = -1;
@@ -537,7 +537,17 @@ public final class HailsClient {
 		if (spoke >= TOPIC) {
 			return Component.translatable("gui.jaymoskingdoms.talk.topic." + Topic.values()[spoke - TOPIC].key());
 		}
-		return Component.translatable("hail.jaymoskingdoms.act." + Act.values()[spoke].key());
+		Act act = Act.values()[spoke];
+		if (act == Act.TAKE_HAND && who.hasAttached(com.jaymoskingdoms.HandInHand.HAND)) {
+			// (their hand in yours already: the spoke lets go)
+			return Component.translatable("hail.jaymoskingdoms.act.take_hand.let_go");
+		}
+		return Component.translatable("hail.jaymoskingdoms.act." + act.key());
+	}
+
+	/** What you've found out of what {@code who} likes ({@code Likes#packed}), if the wheel is on them; else 0. */
+	static long known(LivingEntity who) {
+		return offer.id() == who.getId() ? offer.known() : 0L;
 	}
 
 	/** The wheel, to the left of the dot. */

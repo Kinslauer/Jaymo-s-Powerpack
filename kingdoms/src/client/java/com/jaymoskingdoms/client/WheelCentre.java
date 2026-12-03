@@ -2,7 +2,9 @@ package com.jaymoskingdoms.client;
 
 import com.jaymoskingdoms.Hails;
 import com.jaymoskingdoms.Introductions;
+import com.jaymoskingdoms.Likes;
 import com.jaymoskingdoms.McaCompat;
+import com.jaymoskingdoms.Temperaments;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
@@ -22,6 +24,8 @@ public final class WheelCentre {
 	/** Hearts at which one you know is an acquaintance, a friend, a close friend; below 0 they dislike you, below -20 loathe you. */
 	static final int ACQUAINTANCE = 0, FRIEND = 25, CLOSE = 60, LOATHE = -20;
 	static final int NAME = 0xFFFFD27A, PLAIN = 0xFFE0E0E0, HEART = 0xFFFF6A80;
+	/** What you've found out they like: their temper, likes, dislikes, favourite gifts. */
+	static final int TEMPER = 0xFFC8C0E8, LIKED = 0xFFA8E0A0, DISLIKED = 0xFFE8A090, GIFTS = 0xFFF0D080;
 
 	private WheelCentre() {
 	}
@@ -59,7 +63,38 @@ public final class WheelCentre {
 				out.add(new Line(HeartPopsClient.label(recent), 0xFF000000 | HeartPopsClient.colour(recent)));
 			}
 		}
+		likes(out, HailsClient.known(who));
 		return out;
+	}
+
+	/**
+	 * (Andy's picks E5 and E7) What you've found out of what they like, only here (Andy: "shown on the wheel centre only"):
+	 * their temper, then a line each of likes, dislikes and favourite gifts, as far as you know them.
+	 */
+	private static void likes(List<Line> out, long known) {
+		if (known == 0L) {
+			return;
+		}
+		Temperaments.Temperament t = Likes.unpackTemper(known);
+		if (t != null) {
+			out.add(new Line(Component.translatable("gui.jaymoskingdoms.wheel.temper", Component.translatable("temperament.jaymoskingdoms." + t.key())), TEMPER));
+		}
+		String[] heads = {"likes", "dislikes", "gifts"};
+		int[] colours = {LIKED, DISLIKED, GIFTS};
+		for (int h = 0; h < heads.length; h++) {
+			Likes.Thing a = Likes.unpack(known, h * 2), b = Likes.unpack(known, h * 2 + 1);
+			if (a == null && b == null) {
+				continue;
+			}
+			Component things = a != null && b != null
+				? Component.translatable("gui.jaymoskingdoms.wheel.and", thing(a), thing(b))
+				: thing(a != null ? a : b);
+			out.add(new Line(Component.translatable("gui.jaymoskingdoms.wheel." + heads[h], things), colours[h]));
+		}
+	}
+
+	private static Component thing(Likes.Thing t) {
+		return Component.translatable("likes.jaymoskingdoms.thing." + t.key());
 	}
 
 	/** Stranger, acquaintance, friend and so on; null for one it means nothing to (a raider, a beast). */

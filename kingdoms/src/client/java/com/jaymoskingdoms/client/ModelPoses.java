@@ -26,6 +26,7 @@ public final class ModelPoses {
 			BioForms.apply(model, state);
 		}
 		HandshakePose.apply(model, state);
+		HandHoldPose.apply(model, state);
 		CastPose.apply(model, state);
 		TalkPose.apply(model, state);
 		HangPose.apply(model, state);

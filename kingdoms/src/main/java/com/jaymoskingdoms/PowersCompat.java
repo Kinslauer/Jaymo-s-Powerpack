@@ -109,6 +109,62 @@ public final class PowersCompat {
 		}
 	}
 
+	/** Powers' {@code Expressions.learn(ServerPlayer, String)} and {@code Expressions.knows(Player, String)}, looked up once. */
+	private static java.lang.invoke.@Nullable MethodHandle learnExpression, knowsExpression;
+	private static boolean lookedForExpressions;
+
+	private static void expressions() {
+		if (lookedForExpressions) {
+			return;
+		}
+		lookedForExpressions = true;
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		try {
+			Class<?> c = Class.forName("com.jaymospowers.core.Expressions");
+			var lookup = java.lang.invoke.MethodHandles.publicLookup();
+			learnExpression = lookup.findStatic(c, "learn", java.lang.invoke.MethodType.methodType(boolean.class,
+				net.minecraft.server.level.ServerPlayer.class, String.class));
+			knowsExpression = lookup.findStatic(c, "knows", java.lang.invoke.MethodType.methodType(boolean.class,
+				net.minecraft.world.entity.player.Player.class, String.class));
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.warn("Jaymo's Powers has no expressions (older Powers?)", e);
+		}
+	}
+
+	/** (Andy's pick E2) Powers has the ] wheel's expressions. */
+	static boolean hasExpressions() {
+		expressions();
+		return learnExpression != null;
+	}
+
+	/** (Andy's pick E2) {@code player} learns expression {@code name} on Powers' ] wheel: true if it was new. False without Powers. */
+	static boolean learnExpression(net.minecraft.server.level.ServerPlayer player, String name) {
+		expressions();
+		if (learnExpression == null) {
+			return false;
+		}
+		try {
+			return (boolean)learnExpression.invokeExact(player, name);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	/** {@code player} knows expression {@code name} (Powers' {@code Expressions}). False without Powers. */
+	static boolean knowsExpression(net.minecraft.world.entity.player.Player player, String name) {
+		expressions();
+		if (knowsExpression == null) {
+			return false;
+		}
+		try {
+			return (boolean)knowsExpression.invokeExact(player, name);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
 	/** Powers' {@code KarmaFeed.karma(ServerPlayer, int, float)}, looked up once (null without Powers). */
 	private static java.lang.invoke.@Nullable MethodHandle karmaFeed;
 	private static boolean lookedForKarmaFeed;

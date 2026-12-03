@@ -124,6 +124,7 @@ public final class TitleChoice {
 			out.add(new Entry("crown_saviour", saviour, 0xF0D060));
 		}
 		out.addAll(DeedTitles.earned(player));
+		out.addAll(CrierTitles.earned(player));
 		out.addAll(MonsterBorn.earned(player));
 		out.addAll(DemonThrone.earned(player));
 		Component aim = LifeAims.title(player);
@@ -182,6 +183,9 @@ public final class TitleChoice {
 		}
 		if (id.startsWith(DeedTitles.PREFIX)) {
 			return DeedTitles.shown(id);
+		}
+		if (id.startsWith(CrierTitles.PREFIX)) {
+			return CrierTitles.shown(id);
 		}
 		return id.equals(AIM) ? LifeAims.title(player) : null;
 	}

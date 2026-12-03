@@ -164,7 +164,9 @@ public final class Theft {
 		/** (gb-customs) water drawn in the sands' land without paying its toll ({@link Customs}). */
 		WATER(Weight.LIGHT, "water"),
 		/** (gb-tent) someone else's homestead broken into where a realm's law holds ({@link Homesteads}). */
-		HOMESTEAD(Weight.LIGHT, "vandal");
+		HOMESTEAD(Weight.LIGHT, "vandal"),
+		/** Someone unwilling led off by the hand ({@link HandInHand}). */
+		DRAGGING(Weight.MEDIUM, "dragging");
 
 		final Weight weight;
 		final String cry;

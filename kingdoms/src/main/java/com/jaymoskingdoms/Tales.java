@@ -2830,6 +2830,8 @@ public final class Tales {
 		Karma.light(player, Tale.number(karma, "light", 0), why);
 		Karma.malice(player, Tale.number(karma, "malice", 0), why);
 		Karma.blood(player, Tale.number(karma, "blood", 0), why);
+		// (Andy's pick C1) news to tell
+		News.tale(player, tale.title(), tale.id + "/" + id);
 		JsonObject reward = Tale.object(ending, "reward");
 		Quest q = new Quest(run.quest(), Quest.TALE, QUEST + tale.id,
 			new Quest.Giver(run.giverId() == null ? new UUID(0L, 0L) : run.giverId(), run.giverName, run.faction, false, run.job),
