@@ -175,6 +175,7 @@ public final class RigOctoClient {
 	}
 
 	public static void init() {
+		RigOctoWorkClient.init();
 		ClientTickEvents.END_CLIENT_TICK.register(RigOctoClient::move);
 		ClientTickEvents.START_CLIENT_TICK.register(RigOctoClient::throwKey);
 		LevelRenderEvents.COLLECT_SUBMITS.register(RigOctoClient::firstPerson);
@@ -624,6 +625,21 @@ public final class RigOctoClient {
 				flags |= at(t, i, point, 0.0F);
 			}
 			default -> {
+			}
+		}
+		com.jaymospowers.rig.RigOctoWork.Digs digs = player.getAttached(com.jaymospowers.rig.RigOctoWork.DIGS);
+		if (digs != null) {
+			// the work arms: each digging claw on the near face of its block, its prongs working open and shut
+			Vec3 eye = player.getEyePosition(partial);
+			for (int i = 0; i < 4; i++) {
+				net.minecraft.core.BlockPos block = digs.arm(i);
+				if (block != null) {
+					Vec3 centre = Vec3.atCenterOf(block);
+					Vec3 toward = eye.subtract(centre);
+					toward = toward.lengthSqr() < 1.0E-4 ? Vec3.ZERO : toward.normalize().scale(0.55);
+					float chew = 0.35F + 0.3F * Mth.sin(now * 1.7F + i);
+					flags |= at(t, i, model(player, partial, centre.add(toward)), chew);
+				}
 			}
 		}
 		return flags;
