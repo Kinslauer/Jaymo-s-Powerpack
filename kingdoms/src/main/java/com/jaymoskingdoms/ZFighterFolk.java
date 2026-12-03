@@ -109,7 +109,9 @@ public final class ZFighterFolk {
 		Map.entry(WARD_TAG, "escort_ward"),
 		Map.entry(TROOPER_TAG, TROOPER_KIND),
 		Map.entry(SURVIVOR_TAG, SURVIVOR_KIND),
-		Map.entry(ANDROID_TAG, ANDROID_KIND));
+		Map.entry(ANDROID_TAG, ANDROID_KIND),
+		// (the Tinkerer's Children) his runaway test unit, a Bio-built farmhand: BioFarmhand walks and talks for it
+		Map.entry(BioFarmhand.TAG, BioFarmhand.KIND));
 	/**
 	 * (0.7.405) Andy: the Judge's MCA screen said "Jobless" and "Mood: Depressed". Which character they are ({@link #KINDS}),
 	 * synced so MCA's screen shows their part and bearing in place of a trade and a mood ({@code McaZFighterInfoMixin}).
@@ -248,7 +250,7 @@ public final class ZFighterFolk {
 		if (mob.entityTags().contains(PILOT_TAG) || mob.entityTags().contains(PATROL_TAG) || mob.entityTags().contains(HUNTER_TAG)
 			|| mob.entityTags().contains(HUNTER_FLED_TAG) || mob.entityTags().contains(WARD_TAG) || mob.entityTags().contains(TROOPER_TAG)
 			|| mob.entityTags().contains(SURVIVOR_TAG) || mob.entityTags().contains(ANDROID_TAG)
-			|| mob.entityTags().contains(TINKERER_ROAD_TAG)) {
+			|| mob.entityTags().contains(TINKERER_ROAD_TAG) || mob.entityTags().contains(BioFarmhand.TAG)) {
 			// (0.7.348) an Omen's pilot: Powers walks them to whoever they're curious about, and has them look
 			// ((0.7.359) a galactic patrolman: Powers walks them round the town and into fights)
 			// ((0.7.446) the band hunter: Powers walks him down his prey, and off once he's beaten)
@@ -280,7 +282,8 @@ public final class ZFighterFolk {
 	static @Nullable List<String> outfits(Entity e) {
 		String kind = kind(e);
 		// (an Omen's pilot and a survivor keep MCA's own clothes: no outfits of ours; a trooper's are under the Rig)
-		return kind == null ? null : PILOT_KIND.equals(kind) || TROOPER_KIND.equals(kind) || SURVIVOR_KIND.equals(kind) || ANDROID_KIND.equals(kind) ? List.of()
+		return kind == null ? null : PILOT_KIND.equals(kind) || TROOPER_KIND.equals(kind) || SURVIVOR_KIND.equals(kind) || ANDROID_KIND.equals(kind)
+			|| BioFarmhand.KIND.equals(kind) ? List.of()
 			: Uniforms.zfighter(kind);
 	}
 
@@ -308,6 +311,11 @@ public final class ZFighterFolk {
 	}
 
 	private static void workTalk(ServerPlayer player, LivingEntity speaker) {
+		if (BioFarmhand.KIND.equals(kind(speaker))) {
+			// (the Tinkerer's runaway unit: what it took in lately, and what's changing in it)
+			BioFarmhand.talk(player, speaker);
+			return;
+		}
 		if ("demon_master".equals(kind(speaker)) && com.jaymoskingdoms.films.LoreFilms.canPlay(player)) {
 			// a demon master will tell the old war too, if you ask for the story over the work (LoreFilms)
 			ask(player, speaker, Component.translatable("talk.jaymoskingdoms.zfighter.demon_master.story"),

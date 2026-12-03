@@ -732,5 +732,7 @@ public final class ZFighterAndroid {
 		level.sendParticles(MagicFx.LIGHT, true, false, player.getX(), player.getY() + 1.0, player.getZ(), 60, 0.5, 0.9, 0.5, 0.2);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.5F, 1.2F);
 		player.sendSystemMessage(Component.translatable("message.jaymospowers.zfighter_android_done").withStyle(ChatFormatting.AQUA));
+		// (the Tinkerer's Children, TC4) if you brought his runaway in, its parts are in you now, and he says so
+		ZFighterChildren.rebuilt(player);
 	}
 }

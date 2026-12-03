@@ -301,6 +301,12 @@ public final class ZFighterFullMoon {
 		player.setDeltaMovement(Vec3.ZERO);
 	}
 
+	/** (the Tinkerer's Children) The middle of the field of the farm nearest {@code from} (see {@link #farm}), or null. */
+	static @Nullable BlockPos fieldNear(ServerLevel level, BlockPos from) {
+		Farm farm = farm(level, from);
+		return farm == null ? null : farm.field();
+	}
+
 	/** The farm nearest {@code from}: a field of crops on farmland, its farmer, fences and a barn wall near it; or null. */
 	private static @Nullable Farm farm(ServerLevel level, BlockPos from) {
 		BlockPos town = null;

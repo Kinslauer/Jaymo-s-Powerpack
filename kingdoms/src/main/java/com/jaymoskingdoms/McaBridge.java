@@ -1197,6 +1197,31 @@ final class McaBridge {
 	}
 
 	/**
+	 * {@link BioFarmhand#spawn}: the Tinkerer's runaway test unit, a grown villager of no settlement with a name of MCA's
+	 * own, tagged {@link BioFarmhand#TAG}, out of MCA's family tree, in the world, kept for good and living at {@code home}
+	 * (its scrap house); it can be hurt and killed, and {@link BioFarmhand} walks it.
+	 */
+	static @Nullable PathfinderMob farmhand(ServerLevel level, Vec3 at, float yaw, boolean female, BlockPos home) {
+		VillagerEntityMCA villager = VillagerFactory.newVillager(level).withPosition(at).withAge(0).withGender(female ? Gender.FEMALE : Gender.MALE)
+			.build(EntitySpawnReason.EVENT);
+		if (villager == null) {
+			return null;
+		}
+		villager.snapTo(at.x, at.y, at.z, yaw, 0.0F);
+		villager.setYHeadRot(yaw);
+		villager.addTag(BioFarmhand.TAG);
+		villager.setPersistenceRequired();
+		worker(villager).enlist(ZFighterFolk.ROLE, -1);
+		villager.setHomeTo(home, 24);
+		if (!level.addFreshEntity(villager)) {
+			return null;
+		}
+		FamilyTree.get(level).remove(villager.getUUID());
+		Uniforms.fit(villager);
+		return villager;
+	}
+
+	/**
 	 * {@link ZFighterFolk#survivor}: one of Powers' survivors of the future, a grown villager of no settlement with a name of
 	 * MCA's own, tagged {@link ZFighterFolk#SURVIVOR_TAG}, out of MCA's family tree, in the world, kept for good and living
 	 * at {@code home}; it can be hurt and killed, and Powers walks it.

@@ -1,0 +1,10 @@
+# The Tinkerer's Children: the Tinkerer's runaway Bio-built test unit (Z Fighter quests wave 3, part 4)
+- **New saga, told as a Kingdoms tale** (needs Jaymo's Kingdoms). The Tinkerer asks it of you by day if you stand near him and you've been rebuilt as an android, or you've held a town against an android legion.
+- **The ask**: one of his test units, a grown Bio-built, crawled off the scrap heap. It's been seen walking by the road near a town's farms, watching people work. Find it and bring it back without breaking it.
+- **Finding it**: it turns up by the road at the farm nearest the town you're closest to, once you come within about 96 blocks. While you look, you get a faint sense of it now and then. Get within 14 blocks with a clear view and the step is done.
+- **Following it**: keep out of its sight (16 blocks, 8 if you sneak, and only in front of it). If it sees you, it's spooked and the message tells you to fall back. It works the farm by day, copying the farmer badly, and at dusk goes home to a little 4x4 house it built from scrap, with a lightning rod on top. Watch it go home at night unseen for 20 seconds and the step is done.
+- **Telling the Tinkerer**: a day later he turns up near you and asks whether to bring it home or leave it be (he asks again every 30 seconds until you answer).
+- **Bring it in**: hail it friendly and it follows you. Walk it 40 blocks from its house and the Tinkerer comes for it; within a few blocks of him he takes it back to his bench, for its parts. If it goes missing for 30 seconds while you're near its house, it's gone for good and nobody knows where.
+- **Leave it be**: it stays as the farm's hand (see the Kingdoms notes for how it lives and grows). The Tinkerer grumbles about it.
+- **Later**: if you're rebuilt as an android after meeting the unit, the Tinkerer tells you some of your cells were his runaway's. When an android legion lands at a town, any farmhand left at a farm near it turns on its own side (see the Kingdoms notes).
+- Built; not played.

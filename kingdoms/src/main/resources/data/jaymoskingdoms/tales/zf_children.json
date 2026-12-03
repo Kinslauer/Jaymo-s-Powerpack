@@ -1,0 +1,68 @@
+{
+  "title": "The Tinkerer's Children",
+  "start": { "by": "found", "needs": ["zfighter"] },
+  "first": "ask",
+  "steps": {
+    "ask": {
+      "do": "talk", "who": "giver",
+      "say": [
+        "Ah. You. Good. No, not good. Awkward. Listen.",
+        "One of my test units didn't stay scrap. A grown one, a Bio-built, every blood but two. I put it on the heap and the heap was empty in the morning.",
+        "It's been seen walking by the road near a town's farms. On its own. It doesn't fight anyone. It watches people work, they say. Just stands and watches.",
+        "I'd go myself, but it knows my face, and I'd rather it didn't run. Find it and bring it back. Without breaking it, if you please. It took me months."
+      ],
+      "then": "spot"
+    },
+    "spot": {
+      "do": "zfighter", "op": "tc_spot",
+      "goal": "Find the Tinkerer's test unit, walking by the road near a town's farms",
+      "journal": "I found the Tinkerer's runaway by the road. It didn't run. It was watching a farmer at work.",
+      "then": "follow"
+    },
+    "follow": {
+      "do": "zfighter", "op": "tc_follow",
+      "goal": "Follow it without being seen, and see where it sleeps",
+      "journal": "I followed it to a farm, where it copied the farmer's work, badly. At dusk it went home to a little house it had built itself out of scrap, with a lightning rod on top.",
+      "then": "settle"
+    },
+    "settle": { "do": "wait", "days": [1, 1], "then": "meet" },
+    "meet": {
+      "do": "zfighter", "op": "tc_meet",
+      "goal": "Tell the Tinkerer what you found",
+      "journal": {
+        "?zf=bring": "I told the Tinkerer about the house and the farm. He wants it back, and I said I'd bring it.",
+        "?": "I told the Tinkerer about the house and the farm, and to leave it be. He grumbled about it all the way off."
+      },
+      "then": { "?zf=bring": "bring", "?": "leave" }
+    },
+    "bring": {
+      "do": "zfighter", "op": "tc_bring",
+      "goal": "Hail it friendly so it follows you, and walk it away from the farm for the Tinkerer",
+      "journal": {
+        "?zf=lost": "When I went back for it, it was gone. Nobody at the farm could say where.",
+        "?": "It followed me away from the farm, and the Tinkerer came for it. He took it back to his bench, for its parts."
+      },
+      "then": { "?zf=lost": "end:lost", "?": "end:taken" }
+    },
+    "leave": {
+      "do": "zfighter", "op": "tc_leave",
+      "goal": "Leave it be",
+      "journal": "It stays at the farm. The farmer has given it a name.",
+      "then": "end:farmhand"
+    }
+  },
+  "endings": {
+    "taken": {
+      "text": "The Tinkerer took his runaway back to the bench. Whatever it was becoming, it will be parts of something else now.",
+      "marks": ["zf_children_taken"]
+    },
+    "farmhand": {
+      "text": "The Tinkerer's runaway works a farm now. It takes in what comes at the fence at night, and it's growing. It nods when I pass.",
+      "marks": ["zf_children_farmhand"],
+      "town": ["There's an odd one working out at one of the farms. Never says much. Nods at you, though."]
+    },
+    "lost": {
+      "text": "The Tinkerer's runaway is gone, and nobody knows where."
+    }
+  }
+}
