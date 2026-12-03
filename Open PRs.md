@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-02 18:01
+updated: 2026-12-02 19:12
 ---
 # Open PRs
 
-2 open, as of 2026-12-02 18:01. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+3 open, as of 2026-12-02 19:12. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#2594](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2594) k7: Olives, oil, amphora, marble, wine courage
@@ -13,5 +13,10 @@ Andy merges only on "merge", one at a time.
 
 ## [#2598](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2598) Box crossbow: Tinkers repeating crossbow with a 5-bolt box magazine
 - **Branch:** `claude/mythos-p2-boxfed` · **Updated:** 2026-12-02 (today)
+- **Checks:** ✅ 5 passed
+- **Agent:** no agent note
+
+## [#2634](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2634) Deck watchdog: restart the server after a crash, from the Deck itself
+- **Branch:** `claude/project-thread-75a1w0` · **Updated:** 2026-12-02 (today)
 - **Checks:** ✅ 5 passed
 - **Agent:** no agent note
