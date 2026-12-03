@@ -138,7 +138,7 @@ public final class Havens {
 		if (Math.floorMod(mix >>> 7, 1000L) < (long)(MIXED_SHARE * 1000)) {
 			return MIXED;
 		}
-		Holder<Biome> biome = level.getBiome(f.seat());
+		Holder<Biome> biome = Loaded.biome(level, f.seat());
 		// (0.7.486, Andy: "it just makes sense for their havens or settlements to be by the shore") a seat with the sea,
 		// a river or a beach anywhere round it is the Tideborn's; and inland, never theirs
 		if (shore(level, f.seat())) {
@@ -162,7 +162,7 @@ public final class Havens {
 		for (int r = 0; r <= SHORE_REACH; r += SHORE_STEP) {
 			for (int i = 0; i < (r == 0 ? 1 : SHORE_POINTS); i++) {
 				double a = i * Math.PI * 2.0 / SHORE_POINTS;
-				Holder<Biome> biome = level.getBiome(new BlockPos(pos.getX() + (int)(Math.cos(a) * r), level.getSeaLevel(), pos.getZ() + (int)(Math.sin(a) * r)));
+				Holder<Biome> biome = Loaded.biome(level, new BlockPos(pos.getX() + (int)(Math.cos(a) * r), level.getSeaLevel(), pos.getZ() + (int)(Math.sin(a) * r)));
 				if (biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_RIVER) || biome.is(BiomeTags.IS_BEACH)) {
 					return true;
 				}

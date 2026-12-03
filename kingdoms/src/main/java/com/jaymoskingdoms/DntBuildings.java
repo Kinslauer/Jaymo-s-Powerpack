@@ -88,7 +88,7 @@ final class DntBuildings {
 
 	/** D&T's building for {@code entry} round {@code f}'s seat, or null. */
 	static @Nullable Blueprint pick(ServerLevel level, Faction f, String entry, long variant) {
-		String wood = wood(level.getBiome(f.seat()));
+		String wood = wood(Loaded.biome(level, f.seat()));
 		return switch (entry) {
 			case "tavern" -> first(level.getServer(), entry, "tavern/tavern_house_" + wood, "tavern/tavern_house_oak");
 			case "well" -> first(level.getServer(), entry, "well/main/well_archy_" + (wood.equals("acacia") ? "savanna" : wood), "well/main/well_archy_oak");

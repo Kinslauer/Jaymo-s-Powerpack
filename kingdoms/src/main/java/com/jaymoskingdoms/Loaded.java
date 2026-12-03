@@ -5,12 +5,14 @@ import java.util.function.Predicate;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.QuartPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -101,5 +103,19 @@ public final class Loaded {
 			}
 		}
 		return StructureStart.INVALID_START;
+	}
+
+	/**
+	 * The biome at {@code pos}: read from its chunk when that is made and loaded, else worked out by the level's generator
+	 * the way it makes that land (nothing is loaded or made for it). {@code level.getBiome} on a chunk that isn't loaded
+	 * loads it on the server thread, and while land was being made elsewhere that waited past the 60 s watchdog on the
+	 * Deck (the town waking reading every kingdom's land, which also held up players joining).
+	 */
+	public static Holder<Biome> biome(ServerLevel level, BlockPos pos) {
+		if (made(level, pos)) {
+			return level.getBiome(pos);
+		}
+		return level.getChunkSource().getGenerator().getBiomeSource().createUncachedResolver(level.getChunkSource().randomState())
+			.getNoiseBiome(QuartPos.fromBlock(pos.getX()), QuartPos.fromBlock(pos.getY()), QuartPos.fromBlock(pos.getZ()));
 	}
 }

@@ -489,7 +489,7 @@ final class Library {
 			// (the cherry groves and the havens build their own way)
 			return List.of();
 		}
-		String biome = level.getBiome(f.seat()).unwrapKey().map(k -> k.identifier().getPath()).orElse("");
+		String biome = Loaded.biome(level, f.seat()).unwrapKey().map(k -> k.identifier().getPath()).orElse("");
 		List<Book> kept = new ArrayList<>(), open = new ArrayList<>();
 		for (Book b : all()) {
 			if (!b.kinds().contains(kind) || !b.suits(land)) {
