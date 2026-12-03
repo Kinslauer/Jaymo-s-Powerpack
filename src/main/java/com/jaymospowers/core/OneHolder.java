@@ -155,7 +155,7 @@ public final class OneHolder {
 	}
 
 	/** {@code player} now holds {@code power} (or nothing, for null): kept in step as powers change hands. */
-	static void record(ServerPlayer player, @Nullable Power power) {
+	public static void record(ServerPlayer player, @Nullable Power power) {
 		MinecraftServer server = player.level().getServer();
 		State state = state(server);
 		String id = player.getUUID().toString();

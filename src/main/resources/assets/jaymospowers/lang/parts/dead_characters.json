@@ -1,0 +1,19 @@
+{
+	"commands.jaymospowers.dead_characters.header": "Dead characters, newest first (click one to restore it):",
+	"commands.jaymospowers.dead_characters.line": "%1$s #%2$s%3$s, %4$s ago: %5$s at %6$s, power %7$s",
+	"commands.jaymospowers.dead_characters.no_power": "none",
+	"commands.jaymospowers.dead_characters.was_restored": " [restored %s ago]",
+	"commands.jaymospowers.dead_characters.waiting": " [not born again yet]",
+	"commands.jaymospowers.dead_characters.click": "Click to put %s in the chat",
+	"commands.jaymospowers.dead_characters.how.died": "died (%s)",
+	"commands.jaymospowers.dead_characters.how.chosen": "chose to reincarnate",
+	"commands.jaymospowers.dead_characters.how.other": "lost in the Other World",
+	"commands.jaymospowers.dead_characters.how.replaced": "set aside by a restore",
+	"commands.jaymospowers.dead_characters.none": "No dead characters are kept yet.",
+	"commands.jaymospowers.dead_characters.none_for": "No dead characters are kept for %s.",
+	"commands.jaymospowers.dead_characters.only": "%s has only %s kept characters.",
+	"commands.jaymospowers.dead_characters.owed": "%s isn't on their feet right now: the character kept %s ago comes back to them as soon as they are.",
+	"commands.jaymospowers.dead_characters.done": "Brought back %s's character kept %s ago.",
+	"commands.jaymospowers.dead_characters.unreadable": "%s's kept character couldn't be read (see the server log).",
+	"message.jaymospowers.dead_characters.restored": "Your old life comes back to you."
+}

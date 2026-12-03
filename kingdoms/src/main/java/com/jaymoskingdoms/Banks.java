@@ -226,6 +226,57 @@ public final class Banks {
 		return ledger(server).reborn().getOrDefault(player.toString(), -1L);
 	}
 
+	/**
+	 * What {@code player} has at every bank, and when they last died for good, for an op's restore of a dead character
+	 * ({@link KeptLives}): realm id → balance (milli) and loan.
+	 */
+	static net.minecraft.nbt.CompoundTag kept(MinecraftServer server, UUID player) {
+		Ledger l = ledger(server);
+		net.minecraft.nbt.CompoundTag out = new net.minecraft.nbt.CompoundTag(), vaults = new net.minecraft.nbt.CompoundTag();
+		l.vaults().forEach((id, v) -> {
+			Loan loan = v.loan(player);
+			if (v.balance(player) <= 0L && loan == null) {
+				return;
+			}
+			net.minecraft.nbt.CompoundTag at = new net.minecraft.nbt.CompoundTag();
+			at.putLong("balance", v.balance(player));
+			if (loan != null) {
+				at.putLong("owed", loan.owed());
+				at.putLong("due", loan.due());
+			}
+			vaults.put(id, at);
+		});
+		out.put("vaults", vaults);
+		Long reborn = l.reborn().get(player.toString());
+		if (reborn != null) {
+			out.putLong("reborn", reborn);
+		}
+		return out;
+	}
+
+	/**
+	 * (An op's restore, {@link KeptLives}) {@code player}'s balances and loans at every bank still standing are put back as
+	 * {@link #kept} took them, and their last final death as it was. What an heir was paid stays theirs.
+	 */
+	static void bringBack(MinecraftServer server, UUID player, net.minecraft.nbt.CompoundTag kept) {
+		Ledger l = ledger(server);
+		net.minecraft.nbt.CompoundTag at = kept.getCompoundOrEmpty("vaults");
+		Map<String, Vault> vaults = new HashMap<>();
+		l.vaults().forEach((id, v) -> {
+			net.minecraft.nbt.CompoundTag was = at.getCompoundOrEmpty(id);
+			long owed = was.getLongOr("owed", 0L);
+			vaults.put(id, v.withBalance(player, was.getLongOr("balance", 0L))
+				.withLoan(player, owed > 0L ? new Loan(owed, was.getLongOr("due", 0L)) : null));
+		});
+		Map<String, Long> reborn = new HashMap<>(l.reborn());
+		if (kept.contains("reborn")) {
+			reborn.put(player.toString(), kept.getLongOr("reborn", 0L));
+		} else {
+			reborn.remove(player.toString());
+		}
+		save(server, new Ledger(Map.copyOf(vaults), Map.copyOf(reborn)));
+	}
+
 	/** Whether realm {@code id} still stands where its vault was kept. */
 	static boolean stands(MinecraftServer server, int id, BlockPos seat) {
 		Faction f = Factions.get(server, id);

@@ -267,6 +267,62 @@ final class McaBridge {
 		Network.sendToPlayer(new net.conczin.mca.network.s2c.GetVillagerResponse(shown), player);
 	}
 
+	/**
+	 * {@code player}'s own MCA data as it stands (look, whether it was ever made, the name and gender in the family tree, and
+	 * their last rebirth that villagers away still have to forget), for an op's restore of a dead character ({@link KeptLives}).
+	 */
+	static CompoundTag kept(ServerPlayer player) {
+		PlayerSaveData save = PlayerSaveData.get(player);
+		CompoundTag out = new CompoundTag();
+		out.put("data", save.getEntityData().copy());
+		out.putBoolean("set", save.isEntityDataSet());
+		FamilyTreeNode node = FamilyTree.get(player.level()).getOrEmpty(player.getUUID()).orElse(null);
+		if (node != null) {
+			out.putString("name", node.getName());
+			out.putString("gender", node.gender().name());
+		}
+		Long reborn = player.level().getServer().overworld().getAttachedOrElse(REBORN, Map.of()).get(player.getUUID().toString());
+		if (reborn != null) {
+			out.putLong("reborn", reborn);
+		}
+		return out;
+	}
+
+	/**
+	 * (An op's restore, {@link KeptLives}) {@code player}'s MCA look, name and gender as {@link #kept} took them, shown to
+	 * everyone, and villagers still away no longer forget the old life when they load. Those who forgot it already, and a
+	 * marriage or family the rebirth ended, stay as they are now.
+	 */
+	static void bringBack(ServerPlayer player, CompoundTag kept) {
+		PlayerSaveData save = PlayerSaveData.get(player);
+		CompoundTag look = kept.getCompoundOrEmpty("data");
+		save.setEntityData(look);
+		save.setEntityDataSet(kept.getBooleanOr("set", !look.isEmpty()));
+		String name = kept.getStringOr("name", "");
+		if (!name.isBlank()) {
+			FamilyTree tree = FamilyTree.get(player.level());
+			FamilyTreeNode node = tree.getOrCreate(player);
+			node.setName(name);
+			try {
+				node.setGender(Gender.valueOf(kept.getStringOr("gender", "")));
+			} catch (IllegalArgumentException e) {
+				// (no gender kept, or one MCA no longer has: theirs now stays)
+			}
+			tree.setDirty();
+		}
+		ServerLevel over = player.level().getServer().overworld();
+		Map<String, Long> reborn = new HashMap<>(over.getAttachedOrElse(REBORN, Map.of()));
+		if (kept.contains("reborn")) {
+			reborn.put(player.getUUID().toString(), kept.getLongOr("reborn", 0L));
+		} else {
+			reborn.remove(player.getUUID().toString());
+		}
+		over.setAttached(REBORN, Map.copyOf(reborn));
+		for (ServerPlayer other : player.level().getServer().getPlayerList().getPlayers()) {
+			Network.sendToPlayer(new PlayerDataMessage(player.getUUID(), look), other);
+		}
+	}
+
 	/** {@code player}'s MCA look becomes {@code data}, shown to everyone. */
 	static void setLook(ServerPlayer player, CompoundTag data) {
 		PlayerSaveData.get(player).setEntityData(data);
