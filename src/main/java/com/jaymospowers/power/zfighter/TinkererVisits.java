@@ -218,6 +218,15 @@ public final class TinkererVisits {
 				player.teleportTo(server.overworld(), wake.getX() + 0.5, wake.getY(), wake.getZ() + 0.5, java.util.Set.of(), player.getYRot(), 0.0F, true);
 				return 1;
 			}))
+			.then(Commands.literal("lab").executes(c -> {
+				// (takes you to his lab's bench once it's cut; else sets the cutting going)
+				if (!TinkererLabs.visit(c.getSource().getPlayerOrException())) {
+					c.getSource().sendFailure(Component.literal(TinkererLabs.possible() ? "The lab isn't cut yet: it's being looked for now. Try again shortly."
+						: "No lab: Alex's Caves or Jaymo's Kingdoms is missing."));
+					return 0;
+				}
+				return 1;
+			}))
 			.then(Commands.literal("status").executes(c -> {
 				MinecraftServer server = c.getSource().getServer();
 				Road road = road(server);
@@ -319,6 +328,11 @@ public final class TinkererVisits {
 		}
 	}
 
+	/** Whether {@code player} has ever met him on the road. */
+	static boolean metOnRoad(ServerPlayer player) {
+		return road(player.level().getServer()).met().containsKey(player.getUUID());
+	}
+
 	/** {@code player} met him now (a visit sent to them, or a talk). */
 	static void met(ServerPlayer player) {
 		MinecraftServer server = player.level().getServer();
@@ -383,6 +397,7 @@ public final class TinkererVisits {
 			met(guest);
 			// (he points the way to his tower: it's put up now, if it isn't, so it's there by the time he's asked)
 			KingdomsCompat.call("TinkererTower", "want", new Class<?>[] {MinecraftServer.class}, null, guest.level().getServer());
+			TinkererLabs.want(guest.level().getServer());
 			JaymosPowers.LOGGER.info("The Tinkerer is on the road ({}) near {} at {}", kind, guest.getName().getString(), anchor.toShortString());
 			return true;
 		}

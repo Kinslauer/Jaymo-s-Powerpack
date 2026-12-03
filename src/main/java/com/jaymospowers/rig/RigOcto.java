@@ -341,6 +341,11 @@ public final class RigOcto {
 		core.set(DataComponents.ITEM_MODEL, JaymosPowers.id("rig_octo_core"));
 	}
 
+	/** An Octo Core, ready to wear (the Tinkerer's lab sells them). */
+	public static ItemStack stack() {
+		return creativeStack();
+	}
+
 	/** An Octo Core as the creative tab shows it. */
 	static ItemStack creativeStack() {
 		ItemStack core = new ItemStack(Rig.CORE);

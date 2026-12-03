@@ -49,7 +49,10 @@ public final class TinkererWares {
 	/** How far you may stand from him to buy. */
 	public static final double RANGE = 8.0;
 
-	/** What he still has of each ware (by id), this visit; set the first time anyone asks. */
+	/** The day his stock is for (a key in {@link #STOCK}). */
+	private static final String DAY = "day";
+
+	/** What he still has of each ware (by item id and place in his list), today; set the first time anyone asks. */
 	public static final AttachmentType<Map<String, Integer>> STOCK = AttachmentRegistry.create(JaymosKingdoms.id("tinkerer_wares"),
 		builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, Codec.INT)));
 
@@ -77,30 +80,71 @@ public final class TinkererWares {
 	 * has. False (nothing opens) if he isn't a villager, is busy with someone else, is too far, or has sold out.
 	 */
 	public static boolean open(ServerPlayer player, LivingEntity npc) {
+		return open(player, npc, benchGoods(), benchPrices());
+	}
+
+	/** His bench wares, as items (those that are in the game), for Powers to add to. */
+	public static List<ItemStack> benchGoods() {
+		List<ItemStack> goods = new ArrayList<>();
+		for (Ware w : WARES) {
+			Item item = BuiltInRegistries.ITEM.getOptional(Identifier.parse(w.id())).orElse(null);
+			if (item != null && item != Items.AIR) {
+				goods.add(new ItemStack(item));
+			}
+		}
+		return goods;
+	}
+
+	/** Their prices in emeralds, in the same order as {@link #benchGoods}. */
+	public static List<Integer> benchPrices() {
+		List<Integer> prices = new ArrayList<>();
+		for (Ware w : WARES) {
+			Item item = BuiltInRegistries.ITEM.getOptional(Identifier.parse(w.id())).orElse(null);
+			if (item != null && item != Items.AIR) {
+				prices.add(w.price());
+			}
+		}
+		return prices;
+	}
+
+	/**
+	 * (Jaymo's Powers calls this by reflection, for his lab's goods.) His counter with {@code goods} at {@code prices}
+	 * (emeralds), {@link #STOCK_MIN}-{@link #STOCK_MAX} of each a day. False as {@link #open(ServerPlayer, LivingEntity)}.
+	 */
+	public static boolean open(ServerPlayer player, LivingEntity npc, List<ItemStack> goods, List<Integer> prices) {
 		if (!(npc instanceof Villager v) || !v.isAlive() || v.level() != player.level() || v.distanceTo(player) > RANGE
 			|| v.getTradingPlayer() != null && v.getTradingPlayer() != player) {
 			return false;
 		}
+		int day = (int)(v.level().getGameTime() / 24000L);
 		Map<String, Integer> stock = v.getAttached(STOCK);
-		if (stock == null) {
+		if (stock == null || stock.getOrDefault(DAY, -1) != day) {
+			// (a fresh day, a fresh bench: he never has much of anything)
 			stock = new HashMap<>();
-			for (Ware w : WARES) {
-				stock.put(w.id(), STOCK_MIN + v.getRandom().nextInt(STOCK_MAX - STOCK_MIN + 1));
-			}
+			stock.put(DAY, day);
 			v.setAttached(STOCK, stock);
 		}
 		MerchantOffers offers = v.getOffers();
 		offers.clear();
 		List<String> ids = new ArrayList<>();
-		for (Ware w : WARES) {
-			Item item = BuiltInRegistries.ITEM.getOptional(Identifier.parse(w.id())).orElse(null);
-			int left = stock.getOrDefault(w.id(), 0);
-			if (item == null || item == Items.AIR || left <= 0) {
+		Map<String, Integer> fresh = new HashMap<>(stock);
+		for (int i = 0; i < goods.size() && i < prices.size(); i++) {
+			ItemStack good = goods.get(i);
+			if (good.isEmpty()) {
 				continue;
 			}
-			offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, w.price()), new ItemStack(item), left, 0, 0.0F));
-			ids.add(w.id());
+			String key = BuiltInRegistries.ITEM.getKey(good.getItem()) + "#" + i;
+			if (!fresh.containsKey(key)) {
+				fresh.put(key, STOCK_MIN + v.getRandom().nextInt(STOCK_MAX - STOCK_MIN + 1));
+			}
+			int left = fresh.get(key);
+			if (left <= 0) {
+				continue;
+			}
+			offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, prices.get(i)), good.copy(), left, 0, 0.0F));
+			ids.add(key);
 		}
+		v.setAttached(STOCK, fresh);
 		if (offers.isEmpty()) {
 			return false;
 		}

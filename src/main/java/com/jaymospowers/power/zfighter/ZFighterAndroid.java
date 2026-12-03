@@ -136,6 +136,7 @@ public final class ZFighterAndroid {
 	static void init() {
 		TinkererEchoes.init();
 		TinkererVisits.init();
+		TinkererLabs.init();
 		ServerTickEvents.END_SERVER_TICK.register(ZFighterAndroid::tickServer);
 		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
 			if (!entity.entityTags().contains(TAG) || ZFighterNpcs.viaMca(entity)) {
@@ -434,16 +435,24 @@ public final class ZFighterAndroid {
 			return;
 		}
 		// (at his tower his bench wares are for anyone, as on the road)
-		ZFighterNpcs.Option wares = TinkererVisits.atTower(scientist) ? ZFighterNpcs.Option.of("talk.jaymospowers.tinkerer.road.wares", true, () -> {
-			if (!TinkererVisits.wares(player, scientist)) {
+		ZFighterNpcs.Option wares = TinkererVisits.atTower(scientist) || TinkererLabs.atLab(scientist) ? ZFighterNpcs.Option.of("talk.jaymospowers.tinkerer.road.wares", true, () -> {
+			if (!TinkererLabs.wares(player, scientist)) {
 				ZFighterNpcs.ask(player, scientist, Component.translatable("talk.jaymospowers.tinkerer.road.no_wares"),
 					java.util.List.of(ZFighterNpcs.Option.of("talk.jaymospowers.zfighter.back", true, back)));
 			}
 		}) : null;
+		// (Andy, 2026-12-03) at his tower, someone who has met him on the road may ask about his deeper work: the lab, and a chart to it
+		ZFighterNpcs.Option deeper = TinkererVisits.atTower(scientist) && TinkererVisits.metOnRoad(player)
+			? ZFighterNpcs.Option.of("talk.jaymospowers.tinkerer.deeper", true, () -> ZFighterNpcs.ask(player, scientist, TinkererLabs.deeper(player),
+				java.util.List.of(ZFighterNpcs.Option.of("talk.jaymospowers.zfighter.back", true, back))))
+			: null;
 		if (!ZFighterBranchForms.fighter(player) || OPERATIONS.containsKey(player.getUUID())) {
 			java.util.List<ZFighterNpcs.Option> bare = new java.util.ArrayList<>();
 			if (wares != null) {
 				bare.add(wares);
+			}
+			if (deeper != null) {
+				bare.add(deeper);
 			}
 			if (gadgets != null) {
 				bare.add(gadgets);
@@ -451,7 +460,8 @@ public final class ZFighterAndroid {
 			bare.add(octo);
 			bare.add(filings);
 			ZFighterNpcs.ask(player, scientist, Component.translatable(OPERATIONS.containsKey(player.getUUID())
-				? "message.jaymospowers.zfighter_scientist_operating" : gadgets != null ? "talk.jaymospowers.tinkerer.gadgets.greet"
+				? "message.jaymospowers.zfighter_scientist_operating" : TinkererLabs.atLab(scientist) ? "talk.jaymospowers.tinkerer.lab.greet"
+				: gadgets != null ? "talk.jaymospowers.tinkerer.gadgets.greet"
 				: "message.jaymospowers.zfighter_scientist_no_spark"), bare);
 			return;
 		}
@@ -471,6 +481,9 @@ public final class ZFighterAndroid {
 		}
 		if (wares != null) {
 			options.add(wares);
+		}
+		if (deeper != null) {
+			options.add(deeper);
 		}
 		if (gadgets != null) {
 			options.add(gadgets);

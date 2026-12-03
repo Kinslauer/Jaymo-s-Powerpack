@@ -1153,6 +1153,28 @@ final class McaBridge {
 	}
 
 	/**
+	 * One asleep in the Mad Tinkerer's tubes ({@link TinkererLab#warriorBorn}): a grown villager of no settlement with a name of
+	 * MCA's own, tagged {@code tag}, out of MCA's family tree, kept for good, in the world. Not held to any post: once let out,
+	 * MCA's own brain has them (with Powers' gift to fight with).
+	 */
+	static @Nullable PathfinderMob sleeper(ServerLevel level, Vec3 at, float yaw, boolean female, String tag) {
+		VillagerEntityMCA villager = VillagerFactory.newVillager(level).withPosition(at).withAge(0).withGender(female ? Gender.FEMALE : Gender.MALE)
+			.build(EntitySpawnReason.EVENT);
+		if (villager == null) {
+			return null;
+		}
+		villager.snapTo(at.x, at.y, at.z, yaw, 0.0F);
+		villager.setYHeadRot(yaw);
+		villager.addTag(tag);
+		villager.setPersistenceRequired();
+		if (!level.addFreshEntity(villager)) {
+			return null;
+		}
+		FamilyTree.get(level).remove(villager.getUUID());
+		return villager;
+	}
+
+	/**
 	 * One of Powers' fighters of the future ({@link ZFighterFolk#android}): a grown villager of no settlement with a name of
 	 * MCA's own, tagged {@code tag}, out of MCA's family tree, in the world; it can be hurt and killed, and Powers walks it.
 	 */
