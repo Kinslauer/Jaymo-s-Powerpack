@@ -6,7 +6,8 @@
 		"AnimStateMixin", "ClientCombatMixin",
 		"CombatAnimMixin",
 		"HitFeelMixin",
-		"HitFxMixin"
+		"HitFxMixin",
+		"PlayerPoserMixin"
 	],
 	"injectors": {
 		"defaultRequire": 0

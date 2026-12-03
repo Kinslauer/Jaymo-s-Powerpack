@@ -34,15 +34,24 @@ import org.jspecify.annotations.Nullable;
  * a dash backward doesn't: it goes back facing what it's dodging.</li>
  * <li><b>Never in the ground</b>: every frame the pose's own boxes are measured and the body stood with the lowest of them on
  * the ground ({@link EvadeKeys#lowest}), armour's thickness allowed for as it goes over.</li>
- * <li><b>Nothing snaps</b>: a dodge starts from however the last one had the body ({@link Track}), and if a blow is thrown
- * out of one, the dodge lets the body go over {@link #CUT_TICKS}.</li>
+ * <li><b>One dodge runs on into the next</b>: a dodge starts from however the last one had the body ({@link Track}).</li>
+ * <li><b>Cancels are hard cuts, both ways</b> (Andy, 2026-12-03: "the cancel should actually cancel the previous animation
+ * and clearly play the dash, and the dash itself can be canceled into the punch animation, dont try to blend it ...
+ * 'animation cancelling' for a reason"). A dodge out of a swing has the whole body from its first frame: the swing stops
+ * being drawn ({@link #holdsBody}; Combo Clash's clip is cut, {@code ComboClashClient#cutForDodge}, and not drawn while the
+ * dodge has the body, {@code PlayerPoserMixin}) and the dash's limbs and turn are all there at once. A blow thrown out of a
+ * dodge takes the body back the same frame its own motion starts, with no fade either way ({@link #cutIn}).</li>
  * </ul>
  * The flip in the air ({@link Dodge#FLIP}) and the stretch of Rubber-folk and Verdants are drawn here too, as they were.
  * Your own dodge draws at once from {@link DodgeClient}; everyone else's from the synced {@link Dodge#ROLLING}.
  */
 public final class EvadePose {
-	/** From one dodge into the next, and out of one for a blow (ticks). */
-	static final float BLEND_TICKS = 3.0F, CUT_TICKS = 3.0F;
+	/** From one dodge into the next (ticks). */
+	static final float BLEND_TICKS = 3.0F;
+	/** A blow started this soon after a dodge was last drawn is a cancel out of it: its motion starts with no fade (ticks). */
+	static final int CUT_IN_TICKS = 4;
+	/** How long the game's own arm swing runs (ticks). */
+	static final float SWING_TICKS = 6.0F;
 	/** The body turns to its way over this long, and back over this long as it rises (ticks). */
 	static final float TURN_IN = 2.0F, TURN_OUT = 6.0F;
 	/** A dash further round than this is a dash backward (radians off where it faces). */
@@ -91,6 +100,8 @@ public final class EvadePose {
 		/** A blow was already under way as it started; when one was thrown out of it (NaN: none). */
 		boolean busyBefore;
 		float cut = Float.NaN;
+		/** It cancelled a swing: its limbs and turn are all there from its first frame. */
+		boolean cancelled;
 	}
 
 	private static final Map<Integer, Track> TRACKS = new HashMap<>();
@@ -131,9 +142,26 @@ public final class EvadePose {
 		return track == null || track.start != now.start() || Float.isNaN(track.cut);
 	}
 
+	/**
+	 * Whether a blow's motion starting on {@code player} now is a cancel out of a dodge: one is being drawn, or was a moment
+	 * ago ({@link #CUT_IN_TICKS}). Its motion then starts at full, not faded in from the last pose ({@code CombatAnimMixin}).
+	 */
+	public static boolean cutIn(Player player) {
+		long time = player.level().getGameTime();
+		long end = Long.MIN_VALUE;
+		if (player == Minecraft.getInstance().player && DodgeClient.start != Long.MIN_VALUE) {
+			end = DodgeClient.start + Dodge.drawn(DodgeClient.kind);
+		}
+		Dodge.Rolling rolling = player.getAttached(Dodge.ROLLING);
+		if (rolling != null) {
+			end = Math.max(end, rolling.start() + Dodge.drawn(rolling.kind()));
+		}
+		return end != Long.MIN_VALUE && time <= end + CUT_IN_TICKS;
+	}
+
 	/** A blow of some kind is being drawn on {@code player}. */
-	private static boolean striking(Player player, AvatarRenderState state) {
-		if (state.swingAnimation > 0.0F || CombatAnimCompat.attack(player) != null || player.getAttached(ZFighterCombo.MOVE) != null) {
+	private static boolean striking(Player player, AvatarRenderState state, boolean armSwing) {
+		if (armSwing && state.swingAnimation > 0.0F || CombatAnimCompat.attack(player) != null || player.getAttached(ZFighterCombo.MOVE) != null) {
 			return true;
 		}
 		String clash = player instanceof AbstractClientPlayer client ? ComboClashClient.motion(client) : null;
@@ -164,7 +192,7 @@ public final class EvadePose {
 			return;
 		}
 		Track track = TRACKS.computeIfAbsent(player.getId(), id -> new Track());
-		boolean striking = striking(player, state);
+		boolean striking = striking(player, state, true);
 		if (track.start != now.start() || track.kind != now.kind()) {
 			// a new dodge: from however the last one still had the body, if it did
 			track.carried = time - track.at < 2.0F;
@@ -178,6 +206,7 @@ public final class EvadePose {
 			if (!same) {
 				track.way = Float.NaN;
 				track.busyBefore = striking;
+				track.cancelled = striking;
 				track.cut = Float.NaN;
 			}
 		}
@@ -185,6 +214,10 @@ public final class EvadePose {
 		if (heavy != null && heavy.released() >= now.start()) {
 			// a heavy carried through the dodge is let go: it's a blow thrown out of it, though its swing began before
 			track.busyBefore = false;
+		}
+		if (track.cancelled && t < SWING_TICKS) {
+			// (the game's own arm swing the dodge cancelled runs out under it: not a blow thrown out of it)
+			striking = striking(player, state, false);
 		}
 		if (track.busyBefore && !striking) {
 			track.busyBefore = false;
@@ -211,7 +244,9 @@ public final class EvadePose {
 		} else {
 			turn = way * DASH_TURN;
 		}
-		turn *= smooth(Math.min(1.0F, Math.min(track.carried ? 1.0F : t / TURN_IN, (length - t) / TURN_OUT)));
+		// (out of another dodge, or a hard cancel out of a swing: no easing in)
+		boolean straightIn = track.carried || track.cancelled;
+		turn *= smooth(Math.min(1.0F, Math.min(straightIn ? 1.0F : t / TURN_IN, (length - t) / TURN_OUT)));
 		EvadeKeys.at(roll ? EvadeKeys.ROLL : back ? EvadeKeys.BACK : EvadeKeys.DASH, t, frame);
 		if (track.carried && t < BLEND_TICKS) {
 			float k = smooth(t / BLEND_TICKS);
@@ -220,17 +255,14 @@ public final class EvadePose {
 			}
 			turn = track.fromTurn + wrap(turn - track.fromTurn) * k;
 		}
-		float body = Float.isNaN(track.cut) ? 1.0F : 1.0F - smooth(Mth.clamp((time - track.cut) / CUT_TICKS, 0.0F, 1.0F));
-		float limbs = body * smooth(Mth.clamp(Math.min(track.carried ? 1.0F : t / LIMBS_IN, (length - t) / LIMBS_OUT), 0.0F, 1.0F));
+		// a blow thrown out of it takes the body back at once: a hard cut, not a fade
+		float body = Float.isNaN(track.cut) ? 1.0F : 0.0F;
+		float limbs = body * smooth(Mth.clamp(Math.min(straightIn ? 1.0F : t / LIMBS_IN, (length - t) / LIMBS_OUT), 0.0F, 1.0F));
 		System.arraycopy(frame, 0, track.shown, 0, EvadeKeys.SLOTS);
 		track.turn = turn;
 		track.at = time;
 		if (body <= 0.001F) {
 			return;
-		}
-		if (body < 1.0F && frame[EvadeKeys.SPIN] > Mth.PI) {
-			// let go part-way over, it finishes the turn rather than unwinding it
-			frame[EvadeKeys.SPIN] -= Mth.TWO_PI;
 		}
 		// the body is the low one for a roll (so it goes under a gap); it's drawn standing, not laid flat as a crawl is
 		if (roll) {
@@ -239,6 +271,10 @@ public final class EvadePose {
 			state.swimAmount = 0.0F;
 		}
 		state.isCrouching = false;
+		if (track.cancelled) {
+			// the swing it cancelled isn't drawn under it (the dash's limbs take the arms; this is the game's own arm swing)
+			state.swingAnimation = 0.0F;
+		}
 		if (!ownFirstPerson(state)) {
 			float degrees = turn * body * Mth.RAD_TO_DEG;
 			state.bodyRot += degrees;

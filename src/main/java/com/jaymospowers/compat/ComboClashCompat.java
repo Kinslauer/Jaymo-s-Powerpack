@@ -367,8 +367,9 @@ public final class ComboClashCompat {
 	 * before that, it goes on as the plain blow it was). It waits wound up until the key is let go or for {@link #CHARGE_MOST},
 	 * and the same motion runs on into its blow ({@link #release}). You can walk with it; a stun or a move ends it as it does
 	 * any blow. The same day: "you should be able to dash with a heavy held, but it fires as you come to a stop": a dash
-	 * carries it along ({@link #beforeDash}), and it goes as the dash, or the roll or flip it goes on into, ends
-	 * ({@link #stopping}). With Jump held too as it's let go it's the launcher.
+	 * carries it along ({@link #beforeDash}), and if the key was let go during it, it goes as the dash, or the roll or flip
+	 * it goes on into, ends ({@link #stopping}). Still held at the stop, it waits on for the let-go like any heavy: its red
+	 * star only ever comes after the key is let go. With Jump held too as it's let go it's the launcher.
 	 */
 	private static void heldTick(ServerPlayer player) {
 		com.jaymospowers.combat.HeavyHold.Hold hold = player.getAttached(com.jaymospowers.combat.HeavyHold.HOLD);
@@ -417,7 +418,13 @@ public final class ComboClashCompat {
 			if (down) {
 				swing.launch = HELD_JUMP.contains(player.getUUID());
 			}
-			if (swing.dashedAt >= 0L ? stopping(player, state, swing.dashedAt) : !down || at - swing.chargedAt >= CHARGE_MOST) {
+			// carried through a dodge, it waits for that to come to its stop; still held then, it waits on for the let-go (Andy,
+			// 2026-12-03: "the red glint should flash after players let go of the button": the dodge's stop doesn't throw it)
+			boolean carried = swing.dashedAt >= 0L && !stopping(player, state, swing.dashedAt);
+			if (swing.dashedAt >= 0L && !carried && down) {
+				swing.dashedAt = -1L;
+			}
+			if (!carried && (!down || at - swing.chargedAt >= CHARGE_MOST)) {
 				release(player, state, swing, at, age);
 			} else {
 				wait(state, at, age, swing);

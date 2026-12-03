@@ -46,8 +46,6 @@ public final class ZFighterComboPose {
 	/** How fast the pose comes on and goes off (share a tick). */
 	static final float EASE_IN = 0.34F;
 	static final float EASE_OUT = 0.2F;
-	/** A dash out of a blow: the blow gives way this fast (share a tick), as Combo Clash's dash comes on over its 2 ticks. */
-	static final float DASH_OUT = 0.5F;
 	/** Into a new move: how much of it blends out of where the last one was. */
 	static final float BLEND = 0.3F;
 	/** Shadowboxing: how much of a move fades in and out next to a move that isn't one of these, and the settle in (ticks). */
@@ -277,15 +275,16 @@ public final class ZFighterComboPose {
 				if (packed == null) {
 					continue;
 				}
-				s = new float[8];
+				s = new float[9];
 				s[5] = Float.NaN;
 				s[6] = Float.NaN;
 				STATE.put(player.getId(), s);
 			}
 			s[1] = s[0];
-			if (packed != null && s[5] != packed.floatValue()) {
-				// a new blow: it blends out of wherever the last one had got to
-				if (s[0] > 0.0F) {
+			boolean thrown = packed != null && s[5] != packed.floatValue();
+			if (thrown) {
+				// a new blow: it blends out of wherever the last one had got to (out of a dash, it starts clean)
+				if (s[0] > 0.0F && s[8] == 0.0F) {
 					s[6] = s[3];
 					s[7] = Mth.clamp((s[2] + 1.0F) / Math.max(1.0F, s[4]), 0.0F, 1.0F);
 				} else {
@@ -299,20 +298,42 @@ public final class ZFighterComboPose {
 				// on through the move (let go, it finishes as it fades)
 				s[2]++;
 			}
-			if (player instanceof AbstractClientPlayer dasher && (com.jaymospowers.client.compat.ComboClashClient.dashing(dasher)
-				|| com.jaymospowers.client.stamina.EvadePose.holdsBody(dasher))) {
+			AbstractClientPlayer dasher = player instanceof AbstractClientPlayer client ? client : null;
+			boolean dodging = dasher != null && (com.jaymospowers.client.compat.ComboClashClient.dashing(dasher)
+				|| com.jaymospowers.client.stamina.EvadePose.holdsBody(dasher));
+			// s[8]: 0 nothing to do with a dash; 1 cut by one; 2 thrown out of the one going on now
+			if (dodging && !thrown && s[8] != 2.0F) {
+				// (Andy, 2026-12-03: "the cancel should actually cancel the previous animation and clearly play the dash ...
+				// dont try to blend it") a dash out of a blow: the blow is gone at once, and a blow out of the dash (or a heavy
+				// carried through it) is back at once
 				if (packed == null) {
 					s[5] = Float.NaN;
 				}
-				s[0] = Math.max(0.0F, s[0] - DASH_OUT);
+				s[0] = 0.0F;
+				s[1] = 0.0F;
+				s[6] = Float.NaN;
+				s[8] = 1.0F;
 			} else if (packed != null) {
-				s[0] = Math.min(1.0F, s[0] + EASE_IN);
+				if (s[8] == 1.0F || thrown && dasher != null && com.jaymospowers.client.stamina.EvadePose.cutIn(dasher)) {
+					s[6] = Float.NaN;
+					s[0] = 1.0F;
+					s[1] = 1.0F;
+					s[8] = dodging ? 2.0F : 0.0F;
+				} else {
+					if (!dodging) {
+						s[8] = 0.0F;
+					}
+					s[0] = Math.min(1.0F, s[0] + EASE_IN);
+				}
 			} else {
 				s[5] = Float.NaN;
+				s[8] = 0.0F;
 				s[0] = Math.max(0.0F, s[0] - EASE_OUT);
 			}
 		}
-		STATE.entrySet().removeIf(entry -> entry.getValue()[0] <= 0.0F && entry.getValue()[1] <= 0.0F || level.getEntity(entry.getKey()) == null);
+		// (one cut by a dash is kept: what's carried through it comes back where it was)
+		STATE.entrySet().removeIf(entry -> entry.getValue()[0] <= 0.0F && entry.getValue()[1] <= 0.0F && entry.getValue()[8] == 0.0F
+			|| level.getEntity(entry.getKey()) == null);
 	}
 
 	static void extract(net.minecraft.world.entity.LivingEntity entity, AvatarRenderState state, float partialTicks) {

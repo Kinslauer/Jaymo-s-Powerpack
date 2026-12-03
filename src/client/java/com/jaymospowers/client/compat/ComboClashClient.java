@@ -215,27 +215,55 @@ public final class ComboClashClient {
 		return name != null && (name.startsWith("dash_") || name.startsWith("jaymospowers:dash_"));
 	}
 
-	/** A dash cut short by the next blow eases out over this many ticks, as that blow's pose comes on. */
-	private static final int DASH_EASE = 3;
-	private static Method stop;
+	private static Method giveWay;
+	private static boolean cutLost;
 
 	/**
-	 * From {@code CombatAnimMixin}: {@code player}'s motion is giving way to ours. Combo Clash drops it in one frame; a
-	 * dash eases out instead ({@link #DASH_EASE}), so a blow out of a dash doesn't snap upright first. False: drop it.
+	 * Our own dodge is starting on {@code player} (Andy, 2026-12-03: "the cancel should actually cancel the previous
+	 * animation and clearly play the dash"): the blow Combo Clash is drawing stops here and now, the same cut its server
+	 * sends everyone a moment later ({@code ComboClashCompat#dodged}), so the dash is drawn clean from its first frame. A
+	 * heavy still held is carried through the dodge (its server keeps it) and is left: it isn't drawn under the dodge
+	 * ({@code PlayerPoserMixin}) and is there again after.
 	 */
-	public static boolean easeOut(AbstractClientPlayer player, Object animation) {
-		if (!dashing(player)) {
-			return false;
+	public static void cutForDodge(AbstractClientPlayer player) {
+		if (cutLost || motion(player) == null) {
+			return;
+		}
+		com.jaymospowers.combat.HeavyHold.Hold heavy = player.getAttached(com.jaymospowers.combat.HeavyHold.HOLD);
+		if (heavy != null && heavy.released() < 0L) {
+			return;
 		}
 		try {
-			if (stop == null) {
-				stop = animation.getClass().getMethod("stop", int.class);
+			if (giveWay == null) {
+				giveWay = Class.forName("com.comboclash.client.CombatAnim").getMethod("giveWay", AbstractClientPlayer.class);
 			}
-			stop.invoke(animation, DASH_EASE);
-			return true;
-		} catch (ReflectiveOperationException | RuntimeException e) {
+			giveWay.invoke(null, player);
+		} catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+			JaymosPowers.LOGGER.warn("Couldn't cut Combo Clash's motion for a dodge", e);
+			cutLost = true;
+		}
+	}
+
+	/**
+	 * From {@code PlayerPoserMixin}: whether Combo Clash's motion isn't drawn on {@code player} just now, because one of our
+	 * dodges has the body (a swing it cancelled, or a heavy carried through it, stays out from under the dash). Your own arms
+	 * seen from your eyes are left to it.
+	 */
+	public static boolean dodgeHasBody(AbstractClientPlayer player) {
+		Minecraft minecraft = Minecraft.getInstance();
+		if (player == minecraft.player && minecraft.options.getCameraType().isFirstPerson()) {
 			return false;
 		}
+		return com.jaymospowers.client.stamina.EvadePose.holdsBody(player);
+	}
+
+	/**
+	 * From {@code CombatAnimMixin}: how many ticks Combo Clash fades a motion it's starting on {@code player} in over. A
+	 * blow out of a dash (one of our dodges, or its own dash in the air) is a hard cut, none (Andy, 2026-12-03: "the dash
+	 * itself can be canceled into the punch animation, dont try to blend it"); anything else as it would.
+	 */
+	public static int fadeIn(AbstractClientPlayer player, int ticks) {
+		return dashing(player) || com.jaymospowers.client.stamina.EvadePose.cutIn(player) ? 0 : ticks;
 	}
 
 	/** Whether Combo Clash's block (on F) stands aside for a power's own guard or counter, our raise of what's held, or a bash or kick letting the guard down, just now. */
