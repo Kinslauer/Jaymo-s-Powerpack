@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-02 21:55). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-02 22:13). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -35,6 +35,10 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2653 Octo Core arms wield the hold's weapon, and a shield arm guards your back (Powers, 2026-12-03)
+- [ ] #2652 Hair you can find: new styles in the creator, a beard pick, Your hair on the Character page (Kingdoms, 2026-12-03)
+- [ ] #2650 Octo Core: charge shown on the Core, and the pressure tank (Powers, 2026-12-03)
+- [ ] #2649 tornadoes - solid leaning funnels, the sky closes over first (Kingdoms, 2026-12-03)
 - [ ] #2648 Octo Core cables: hold J on Arm Anchor to swing, and the Arm Slingshot (Powers, 2026-12-03)
 - [ ] #2647 Octo Core Arm Walk: a free climb round any corner, and arms that let go one at a time (Powers, 2026-12-03)
 - [ ] #2646 Octo Core Arm Build: planes, circles, rings and stairs laid from the Core Hold (Powers, 2026-12-03)
@@ -91,11 +95,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2587 Talk wheel steps aside for your words; no sneak-click trade (Kingdoms, 2026-12-02)
 - [ ] #2586 Hunter and Ranger split, no more favoured-foe picks (Kingdoms, 2026-12-02)
 - [ ] #2584 RPG classes 8: the Sorcerer's fire, ice, lightning, restoration, death, blood and wild arts, their spirits, and the element robes (Kingdoms, 2026-12-02)
-- [ ] #2583 RPG classes 7: the Sorcerer's water, earth and air arts, element staves and wands, and the Avatar (Kingdoms, 2026-12-02)
-- [ ] #2582 Ranger ways of the bow - bounty hunter, frost tracker, war bowman (RPG classes 5) (Kingdoms, 2026-12-02)
-- [ ] #2581 RPG classes 6: the grave knight (Kingdoms, 2026-12-02)
-- [ ] #2580 spears at polearm length, couched in first person (Powers, 2026-12-02)
-- …and 980 older ones.
+- …and 984 older ones.
 
 ## Health
 
