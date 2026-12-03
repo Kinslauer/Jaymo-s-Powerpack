@@ -191,5 +191,7 @@
 	"message.jaymospowers.carry.temper.bites": "%s bites you and twists free.",
 	"message.jaymospowers.carry.temper.scratches": "%s scratches you and leaps from your arms.",
 	"message.jaymospowers.carry.temper.squirms": "%s squirms out of your arms.",
-	"entity.jaymospowers.block_cluster": "Torn Chunk"
+	"entity.jaymospowers.block_cluster": "Torn Chunk",
+	"screen.jaymospowers.mastery.tip": "Grows as you use your power. Each step unlocks its next ability; past all four, it climbs through the ranks.",
+	"screen.jaymospowers.order.slot.title": "Loop slot %s"
 }

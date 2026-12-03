@@ -23,8 +23,8 @@ import org.jspecify.annotations.Nullable;
 final class MenuBar {
 	/** A dropdown row's height, a side list row's, and a group heading's. */
 	private static final int ROW = 18, SIDE_ROW = 12, HEAD = 14;
-	/** The gap between plates, a plate's padding round its name, the look button's width, and the room a hint needs. */
-	private static final int GAP = 6, PAD = 8, BTN_W = 18, HINT_PAD = 10;
+	/** The gap between plates, a plate's padding round its name, and the look button's width. */
+	private static final int GAP = 6, PAD = 8, BTN_W = 18;
 	/** The side list's header, and its footer (where the look button sits). */
 	private static final int SIDE_TOP = 20, SIDE_FOOT = 22;
 	private static final int GOLD_EDGE = 0xFFB89B3F, GOLD_FILL = 0x40FFD54A, LOCKED = 0xFF5C5C68;
@@ -229,15 +229,15 @@ final class MenuBar {
 		if (bar.nameX() >= 0) {
 			hintX = bar.nameX() + font.width(page.label()) + 3 * GAP;
 		}
-		int hintW = font.width(hint);
-		if (hintX + hintW + HINT_PAD < bar.buttonX()) {
-			graphics.text(font, hint, bar.buttonX() - HINT_PAD - hintW, MenuTabs.STRIP_Y + (MenuTabs.STRIP_H - 8) / 2, PowerScreen.COLOR_DIM, false);
-		}
+		// (Andy's menu picks: how-to lines go in the hover box) the menu's keys, over the bar's empty stretch and the page's name
+		int hintFrom = bar.nameX() >= 0 ? bar.nameX() : hintX;
+		boolean overHint = hintFrom < bar.buttonX() && in(mouseX, mouseY, hintFrom, MenuTabs.STRIP_Y, bar.buttonX() - hintFrom, MenuTabs.STRIP_H);
 		boolean overButton = showButton() && in(mouseX, mouseY, bar.buttonX(), MenuTabs.STRIP_Y, BTN_W, MenuTabs.STRIP_H);
 		if (showButton()) {
 			lookButton(graphics, bar.buttonX(), MenuTabs.STRIP_Y, BTN_W, MenuTabs.STRIP_H, true, overButton);
 		}
 		Component tip = overButton ? Component.translatable("menu.jaymospowers.bar.to_side") : null;
+		Component lockedTitle = null;
 		Drop d = drop(screen, bar, open);
 		if (d != null) {
 			dropScroll = Math.clamp(dropScroll, 0, Math.max(0, d.tabs().size() - d.rows()));
@@ -264,14 +264,19 @@ final class MenuBar {
 					lock != null ? LOCKED : here ? PowerScreen.COLOR_GOLD : PowerScreen.COLOR_TEXT);
 				if (hover && lock != null && !lock.getString().isEmpty()) {
 					tip = lock;
+					lockedTitle = t.label();
 				}
 			}
 			if (d.tabs().size() > d.rows()) {
 				UiStyle.scrollbar(graphics, d.x() + d.w() - 4, d.y() + 2, d.h() - 4, d.rows(), d.tabs().size(), dropScroll);
 			}
 		}
-		if (tip != null) {
+		if (tip != null && lockedTitle != null) {
+			UiStyle.hoverLocked(graphics, font, lockedTitle, null, tip, mouseX, mouseY);
+		} else if (tip != null) {
 			UiStyle.tip(graphics, font, tip, mouseX, mouseY);
+		} else if (overHint && d == null) {
+			UiStyle.hover(graphics, font, page.label(), hint, mouseX, mouseY);
 		}
 	}
 
@@ -323,7 +328,7 @@ final class MenuBar {
 			}
 		}
 		sideScroll = Math.clamp(sideScroll, 0, Math.max(0, total - view));
-		Component tip = null;
+		Component tip = null, lockedTitle = null;
 		graphics.enableScissor(0, top, w - 1, bottom);
 		int y = top - sideScroll;
 		for (Entry e : entries) {
@@ -343,6 +348,7 @@ final class MenuBar {
 						lock != null ? LOCKED : here ? PowerScreen.COLOR_GOLD : PowerScreen.COLOR_TEXT);
 					if (hover && lock != null && !lock.getString().isEmpty()) {
 						tip = lock;
+						lockedTitle = e.tab().label();
 					}
 				}
 			}
@@ -356,7 +362,9 @@ final class MenuBar {
 		boolean overButton = in(mouseX, mouseY, 6, fy, w - 12, 14);
 		lookButton(graphics, 6, fy, 18, 14, false, overButton);
 		graphics.text(font, Component.translatable("menu.jaymospowers.side.to_bar"), 28, fy + 3, overButton ? PowerScreen.COLOR_GOLD : PowerScreen.COLOR_DIM, false);
-		if (tip != null) {
+		if (tip != null && lockedTitle != null) {
+			UiStyle.hoverLocked(graphics, font, lockedTitle, null, tip, mouseX, mouseY);
+		} else if (tip != null) {
 			UiStyle.tip(graphics, font, tip, mouseX, mouseY);
 		}
 	}

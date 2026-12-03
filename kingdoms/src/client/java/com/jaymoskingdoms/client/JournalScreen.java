@@ -449,6 +449,11 @@ final class JournalScreen extends Screen {
 				Component text = Component.translatable("casebook.jaymoskingdoms.clue." + c.kind(), c.arg());
 				Ui.line(graphics, this.font, Component.translatable(c.pinned() ? "casebook.jaymoskingdoms.pinned" : "casebook.jaymoskingdoms.unpinned", text),
 					x + 16, ry + 5, half - 8, c.pinned() ? COLOR_GOLD : COLOR_TEXT);
+				if (hover) {
+					// (Andy's menu picks: what a press does is in the hover box)
+					Ui.hover(graphics, this.font, text, Component.translatable(c.pinned() ? "casebook.jaymoskingdoms.unpin.tip" : "casebook.jaymoskingdoms.pin.tip"),
+						mouseX, mouseY);
+				}
 			}
 			if (i < cb.faces().size()) {
 				Casebook.Face f = cb.faces().get(i);
@@ -459,6 +464,12 @@ final class JournalScreen extends Screen {
 					: Component.translatable("casebook.jaymoskingdoms.face", f.name(), Component.translatable("entity.minecraft.villager." + f.trade()));
 				Ui.line(graphics, this.font, who, fx + 4, ry + 5, half - 70, markColor(f.mark()));
 				Ui.line(graphics, this.font, Component.translatable("casebook.jaymoskingdoms.seen", f.seen(), markName(f.mark())), fx + half - 66, ry + 5, 62, markColor(f.mark()));
+				if (hover) {
+					int next = (f.mark() + 1) % 4;
+					Ui.hover(graphics, this.font, who, f.mark() == 0 ? Component.translatable("casebook.jaymoskingdoms.mark.tip.none", markName(next))
+						: next == 0 ? Component.translatable("casebook.jaymoskingdoms.mark.tip.clear", markName(f.mark()))
+						: Component.translatable("casebook.jaymoskingdoms.mark.tip", markName(f.mark()), markName(next)), mouseX, mouseY);
+				}
 			}
 		}
 	}

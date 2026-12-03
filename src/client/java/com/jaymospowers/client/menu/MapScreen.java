@@ -199,6 +199,7 @@ public class MapScreen extends Screen {
 			UiStyle.wrapped(graphics, this.font, Component.translatable("menu.jaymospowers.map.none"), lx, ly, lw, 6, UiStyle.LINE, PowerScreen.COLOR_DIM, false);
 		}
 		BlockPos here = player.blockPosition();
+		Pin hoverPin = null;
 		for (int i = 0; i < rows && i + this.scroll < pins.size(); i++) {
 			Pin p = pins.get(i + this.scroll);
 			int ry = ly + i * LIST_ROW;
@@ -210,15 +211,18 @@ public class MapScreen extends Screen {
 			UiStyle.line(graphics, this.font, p.name(), lx + 8, ry, lw - farW - 12, PowerScreen.COLOR_TEXT);
 			graphics.text(this.font, far, lx + lw - farW - 1, ry, PowerScreen.COLOR_DIM, false);
 			if (over) {
-				hover.add(p.name());
-				hover.add(Component.translatable("menu.jaymospowers.map.at", p.pos().getX(), p.pos().getY(), p.pos().getZ()).withColor(PowerScreen.COLOR_DIM));
+				hoverPin = p;
 			}
 		}
 		if (pins.size() > rows) {
 			UiStyle.scrollbar(graphics, x + W - 6, ly - 2, rows * LIST_ROW, rows, pins.size(), this.scroll);
 		}
 		graphics.text(this.font, Component.translatable("menu.jaymospowers.map.zoom", this.zoom), mx + 2, my + MAP_SIZE - 9, PowerScreen.COLOR_DIM, true);
-		if (!hover.isEmpty()) {
+		if (hoverPin != null) {
+			// a waypoint in the list: its name, and where it is
+			UiStyle.hover(graphics, this.font, hoverPin.name(), Component.translatable("menu.jaymospowers.map.at", hoverPin.pos().getX(), hoverPin.pos().getY(),
+				hoverPin.pos().getZ()), mouseX, mouseY);
+		} else if (!hover.isEmpty()) {
 			UiStyle.tip(graphics, this.font, hover, mouseX, mouseY);
 		}
 		super.extractRenderState(graphics, mouseX, mouseY, a);

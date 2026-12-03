@@ -23,6 +23,8 @@ import org.jspecify.annotations.Nullable;
  * The K screen's class tab ({@link ClassTrees}): your class's level, its experience and its points on the left, its tree
  * as rows of tiles on the right (a perk's ties run up to what it needs; a crossroads' perks are joined by a dashed line).
  * Click a tile to see it, click it again to learn a rank. With a second class, the foot's button shows its tree instead.
+ * (Andy's menu picks, 2026-12-03) A tile's whole text is its hover box; the left panel keeps only the picked one's name
+ * and whether it can be learnt.
  */
 final class ClassTreeTab {
 	static final int TILE = 24, GAP_X = 28, GAP_Y = 14, SIDE = 150;
@@ -157,14 +159,23 @@ final class ClassTreeTab {
 			g.text(font, cut, x + TILE / 2 - font.width(cut) / 2, y + TILE + 2, rank > 0 ? Ui.TEXT : Ui.DIM);
 		}
 		g.disableScissor();
-		ClassTrees.Node show = hovered != null ? hovered : selected == null ? null : ClassTrees.node(selected);
-		if (show != null) {
-			detail(g, font, player, show, cls, left + 10, top + 90, SIDE - 20, bottom - top - 100);
+		ClassTrees.Node picked = selected == null ? null : ClassTrees.node(selected);
+		if (picked != null) {
+			// the picked perk on the left: its name, and whether it can be learnt (the rest is its hover box)
+			List<Component> lines = lines(player, picked, cls);
+			Component state = lines.getLast();
+			Ui.rule(g, left + 10, left + SIDE - 10, top + 88);
+			Ui.line(g, font, Component.translatable(picked.nameKey()), left + 10, top + 93, SIDE - 20, colour(cls));
+			Ui.wrapped(g, font, state, left + 10, top + 105, SIDE - 20, 4, Ui.LINE, state.getStyle().getColor() == null ? Ui.DIM
+				: 0xFF000000 | state.getStyle().getColor().getValue(), false);
+		}
+		if (hovered != null) {
+			Ui.hover(g, font, Component.translatable(hovered.nameKey()), lines(player, hovered, cls), mouseX, mouseY);
 		}
 	}
 
-	/** The perk shown on the left: its name, what it does, its cost and level, and why it can't be learned yet. */
-	private static void detail(GuiGraphicsExtractor g, Font font, Player player, ClassTrees.Node n, PlayerClass cls, int x, int y, int w, int h) {
+	/** A perk's hover text: what it does, its rank, cost and level, what it needs and joins, and why it can't be learned yet. */
+	private static List<Component> lines(Player player, ClassTrees.Node n, PlayerClass cls) {
 		List<Component> lines = new ArrayList<>();
 		lines.add(Component.translatable(n.descKey()).withColor(Ui.TEXT));
 		lines.add(Component.translatable("gui.jaymoskingdoms.classtree.rank", ClassTrees.rank(Skills.of(player), n), n.maxRank()).withColor(Ui.DIM));
@@ -193,7 +204,7 @@ final class ClassTreeTab {
 		String why = ClassTrees.blocked(player, n);
 		lines.add(why == null ? Component.translatable("gui.jaymoskingdoms.skills.learn").withColor(Ui.GOOD)
 			: Component.translatable(why).withColor(why.endsWith(".max") ? Ui.GOLD : Ui.BAD));
-		Ui.detail(g, font, x, y, w, Math.max(1, h / Ui.LINE), Component.translatable(n.nameKey()), colour(cls), lines);
+		return lines;
 	}
 
 	private static Component names(List<String> keys) {
