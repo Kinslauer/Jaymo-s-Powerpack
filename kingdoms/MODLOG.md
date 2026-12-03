@@ -21053,3 +21053,11 @@ Andy's Disasterpiece picks, patch 5 of docs/Disasterpiece-Plan.md (ideas only; o
 - **Heritage lands** (`HomeLands`): Alone in the wild, Unarmed, Family blade, Pup and Nobodies wake in their heritage's own land (Frostborn snow, Dawnborn desert, Beastfolk/Emberborn/Warrior-born savanna, Stoneborn/Sylvan/Nightborn/Hollow taiga); the Family farmhand takes a farmhouse there, the nearest anywhere if none.
 - **Loading screen tips**: no "x of y" count; scroll, A/D or the arrow keys step back and on.
 - Compiled with Gradle (compileClientJava); not played.
+
+## 0.16.35 (2026-12-03): tinkerer's tower - one per world, Moog's cartographer tower fitted out as his (#2697)
+
+- **The tower** (`TinkererTower`): the first time it's needed (his road visit, a chart, the "Fresh off the bench" start), a site is sought 400-800 blocks from world spawn, on dry Overworld land at least 128 blocks from any town, and Moog's Voyager Structures' cartographer tower is placed there a chunk a tick, as world generation would place it, and entered in its chunks as that structure. One per world, saved; a tower half placed at a restart is finished from the same site.
+- **Fitted out as his**: the ground-floor crafting table becomes a Future Workbench (his post is beside it), the upstairs cartography table a Rig Forge, and the mapmaker villager the tower comes with is sent off. The chests keep Moog's loot.
+- **The Tinkerer's Chart**: a map marked with the tower, for Powers to hand out.
+- Without Moog's Voyager Structures there's no tower. If no site turns up in a minute of looking it gives up until next asked.
+- Built; not played. Unknown: the exact spots inside are read from Moog's tower file (base.nbt) and turned with the piece; not seen in a world.
