@@ -5,6 +5,8 @@ import com.jaymospowers.core.Fate;
 import com.jaymospowers.power.web.WebNet;
 import com.jaymospowers.power.web.WebPose;
 import com.jaymospowers.power.web.WebPower;
+import com.jaymospowers.power.web.WebStamina;
+import com.jaymospowers.power.web.WebStrainClimb;
 import com.jaymospowers.power.web.WebSymbiote;
 import com.jaymospowers.power.web.WebSymbioteState;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -153,6 +155,13 @@ public final class WebSymbioteClient {
 	 */
 	static final double CLIMB_REACH = 2.3, CLIMB_PULL_STEER = 0.32, CLIMB_PULL_MAX = 0.42, CLIMB_SHORT = 0.45, CLIMB_ARRIVE = 0.25;
 	static final int CLIMB_REACH_TICKS = 3, CLIMB_PULL_TICKS = 9;
+	/**
+	 * The free climb: you stay on while a wall is within {@code CLIMB_NEAR} blocks of your sides (or a ceiling of your head)
+	 * and the strain's holds are in reach (WebStrainClimb); pushing forward into a wall adds {@code CLIMB_UP_PUSH} of up.
+	 * Too tired, each walking tendril that has let go slows the haul by a share of {@code SLIP_SLOW} and slides you down a
+	 * share of {@code SLIP_SLIDE} a tick (all of them, near enough: the last one holding).
+	 */
+	static final double CLIMB_NEAR = 1.0, CLIMB_UP_PUSH = 0.8, SLIP_SLOW = 0.88, SLIP_SLIDE = 0.14;
 	/** While a tendril reaches: you sag this much a tick; and you hang this far out from the wall. */
 	static final double CLIMB_SAG = -0.03, CLIMB_OFF_WALL = 0.4;
 	/** Pressed up into a ceiling this hard each tick to stay stuck. */
@@ -326,6 +335,12 @@ public final class WebSymbioteClient {
 	private static boolean climbLedge;
 	private static int climbPhase;
 	private static boolean climbSent;
+	/** The way the face the tendril last bit faces (out of it), or null: the free climb's surface when you're off it or round a corner. */
+	private static @org.jspecify.annotations.Nullable Vec3 climbFace;
+	/** This climb's pace: the strain's, slowed by the tendrils that have let go (WebStamina.SLIP). */
+	private static double pace = 1.0;
+	/** The last walking tendril let go: no climbing, and no tendrils to carry you, until you're back on your feet. */
+	private static boolean fellTired;
 	/** (0.16.2) This reach is a bound up a wall; its slam has landed; and how many more ticks the four hold the wall after it. */
 	private static boolean bounding, slammed;
 	private static int slamHold;
@@ -1934,10 +1949,19 @@ public final class WebSymbioteClient {
 			return;
 		}
 		AABB box = player.getBoundingBox();
-		// (too tired to hold on, WebStamina: no wall or ceiling to cling to until it has rested)
-		boolean tired = com.jaymospowers.power.web.WebStamina.tired(player);
-		boolean wall = !tired && !player.level().noCollision(player, box.inflate(0.12, -0.1, 0.12));
-		boolean ceiling = !tired && !player.onGround() && !player.level().noCollision(player, box.move(0.0, 0.15, 0.0).deflate(0.05, 0.0, 0.05));
+		// out of stamina the walking tendrils let go one at a time (WebStamina.climb); with the last gone you fall, and too
+		// tired there's no new wall or ceiling to cling to (nor tendrils to carry you) until you've rested on your feet
+		int walkers = WebStrainClimb.walkers(player);
+		int slip = Math.min(WebStamina.slipped(player), walkers);
+		if (slip >= walkers) {
+			fellTired = true;
+		} else if (player.onGround() || player.isInWater()) {
+			fellTired = false;
+		}
+		boolean climbing = wallClinging || ceilingClinging;
+		boolean spent = slip >= walkers || fellTired || !climbing && WebStamina.tired(player);
+		boolean wall = !spent && !player.level().noCollision(player, box.inflate(0.12, -0.1, 0.12));
+		boolean ceiling = !spent && !player.onGround() && !player.level().noCollision(player, box.move(0.0, 0.15, 0.0).deflate(0.05, 0.0, 0.05));
 		Input input = player.input.keyPresses;
 		WebPose brute = player.getAttached(WebPower.POSE);
 		boolean serverPose = brute != null && (brute.kind() == WebPose.BRUTE_AIR || brute.kind() == WebPose.BRUTE_NOVA
@@ -1978,31 +2002,40 @@ public final class WebSymbioteClient {
 			player.resetFallDistance();
 			return;
 		}
-		if (ceiling && (input.jump() && !input.shift() || ceilingClinging)) {
-			// on the ceiling: dragged about upside down, the same as along a wall (pinned still just after a slam)
-			ceilingClinging = true;
-			wallClinging = false;
-			drag(player, latchHold > 0 ? Vec3.ZERO : move, new Vec3(0.0, -1.0, 0.0));
-			player.resetFallDistance();
-			return;
-		}
-		ceilingClinging = false;
-		if (wall && sneakPressed && !wallClinging) {
+		if (wall && sneakPressed && !climbing) {
 			slamLatch(player);
 			return;
 		}
-		if (wall && (!player.onGround() || input.forward() && player.horizontalCollision || latchHold > 0)) {
-			Vec3 out = wallNormal(player);
-			// the way you want to go along the wall: up or down, and sideways (pinned still just after a slam)
-			double vertical = latchHold > 0 ? 0.0 : (input.jump() || input.forward() ? 1.0 : 0.0) - (input.shift() || input.backward() ? 1.0 : 0.0);
-			Vec3 along = out.cross(new Vec3(0.0, 1.0, 0.0));
-			along = along.lengthSqr() < 1.0E-4 ? Vec3.ZERO : along.normalize();
-			Vec3 want = new Vec3(0.0, vertical, 0.0).add(along.scale(move.dot(along)));
-			wallClinging = true;
-			drag(player, want.lengthSqr() < 1.0E-4 ? Vec3.ZERO : want.normalize(), out);
-			player.resetFallDistance();
-			return;
+		// the free climb (Andy: "cast rays like the octo rig"): onto a wall or a ceiling, and on about it the way you look,
+		// round corners and pillars, from a wall onto the ceiling over it and under overhangs, for as long as the rays out from
+		// your middle find holds in reach (WebStrainClimb); the tendrils still reach on, bite and haul you, but never to
+		// where they couldn't hold you
+		boolean onto = ceiling && input.jump() && !input.shift() || wall && (!player.onGround() || input.forward() && player.horizontalCollision);
+		if (!spent && (onto || latchHold > 0 || climbing && !player.onGround() && near(player))) {
+			Vec3 out = climbSurface(player, wall, ceiling);
+			boolean overhang = out != null && out.y < -0.5;
+			if (out != null && (latchHold > 0 || held(player, box.getCenter(), overhang))) {
+				if (overhang && walkers - slip < WebStrainClimb.holds(player, true)) {
+					// too few still holding to hang from a ceiling
+					ceilingClinging = false;
+					wallClinging = false;
+					letGoOfWall();
+					return;
+				}
+				ceilingClinging = overhang;
+				wallClinging = !overhang;
+				double share = slip / (double)walkers;
+				pace = WebStrainClimb.pace(player) * (1.0 - SLIP_SLOW * share);
+				drag(player, latchHold > 0 ? Vec3.ZERO : climbWish(player, input, out), out);
+				if (slip > 0) {
+					// each one that has let go slides you lower
+					player.setDeltaMovement(player.getDeltaMovement().add(0.0, -SLIP_SLIDE * share, 0.0));
+				}
+				player.resetFallDistance();
+				return;
+			}
 		}
+		ceilingClinging = false;
 		if (wallClinging && climbLedge && climbAt != null && !player.onGround()) {
 			// hauled up over the edge: the tendril drags you onto the ledge
 			drag(player, climbWant, Vec3.ZERO);
@@ -2019,9 +2052,65 @@ public final class WebSymbioteClient {
 		}
 		wallClinging = false;
 		letGoOfWall();
-		if (!wasClinging) {
+		if (!wasClinging && !fellTired) {
 			stride(player, input, move);
 		}
+	}
+
+	/** Whether there's a wall within {@link #CLIMB_NEAR} of your sides, or a ceiling that near over your head. */
+	private static boolean near(LocalPlayer player) {
+		AABB box = player.getBoundingBox();
+		double near = CLIMB_NEAR * player.getScale();
+		return !player.level().noCollision(player, box.inflate(near, -0.1, near))
+			|| !player.level().noCollision(player, box.expandTowards(0.0, near, 0.0).deflate(0.05, 0.0, 0.05));
+	}
+
+	/** Enough holds within the strain's reach of {@code middle} to hang there (fewer for the red one under an overhang). */
+	private static boolean held(LocalPlayer player, Vec3 middle, boolean overhang) {
+		return WebTendrilWalk.anchors(player, middle, WebStrainClimb.reach(player)) >= WebStrainClimb.holds(player, overhang);
+	}
+
+	/**
+	 * Which way the surface you're climbing faces (out of it): the ceiling over you, the wall you're pressed to, else the
+	 * face the tendril last bit (held off it, or round a corner), else the nearest face the rays find; null for none (the
+	 * ground under you is no climb).
+	 */
+	private static @org.jspecify.annotations.Nullable Vec3 climbSurface(LocalPlayer player, boolean wall, boolean ceiling) {
+		if (ceiling) {
+			return new Vec3(0.0, -1.0, 0.0);
+		}
+		if (wall) {
+			return wallNormal(player);
+		}
+		if (climbFace != null && climbAt != null && climbFace.y <= 0.5) {
+			return climbFace;
+		}
+		Vec3[] face = WebTendrilWalk.nearestFace(player, player.getBoundingBox().getCenter(), CLIMB_NEAR * player.getScale() + player.getBbWidth());
+		return face == null || face[1].y > 0.5 ? null : face[1];
+	}
+
+	/**
+	 * The way the keys point on the climb, as the Octo Core's free climb steers: forward along your look (flat while Jump
+	 * or Sneak is held), strafing sideways, Jump up and Sneak down, a push forward into a wall up it; never into the
+	 * surface you're on ({@code out}). Unit, or zero.
+	 */
+	private static Vec3 climbWish(LocalPlayer player, Input input, Vec3 out) {
+		double forward = (input.forward() ? 1 : 0) - (input.backward() ? 1 : 0);
+		double strafe = (input.left() ? 1 : 0) - (input.right() ? 1 : 0);
+		double vertical = (input.jump() ? 1 : 0) - (input.shift() ? 1 : 0);
+		float yaw = player.getYRot() * Mth.DEG_TO_RAD;
+		Vec3 left = new Vec3(Mth.cos(yaw), 0.0, Mth.sin(yaw));
+		Vec3 ahead = vertical != 0.0 ? new Vec3(-Mth.sin(yaw), 0.0, Mth.cos(yaw)) : player.getLookAngle();
+		Vec3 wish = ahead.scale(forward).add(left.scale(strafe)).add(0.0, vertical, 0.0);
+		if (forward > 0.0 && Math.abs(ahead.y) < 0.6 && out.y > -0.5 && (player.horizontalCollision || ahead.dot(out) < -0.5)) {
+			// pushing into a wall (the tendrils hold you just off it): up it
+			wish = wish.add(0.0, CLIMB_UP_PUSH, 0.0);
+		}
+		double into = wish.dot(out);
+		if (into < 0.0) {
+			wish = wish.subtract(out.scale(into));
+		}
+		return wish.lengthSqr() < 1.0E-3 ? Vec3.ZERO : wish.normalize();
 	}
 
 	/** Carried on four tendrils, off the wall (see {@link #STRIDE_HEIGHT}). */
@@ -2186,7 +2275,12 @@ public final class WebSymbioteClient {
 				climbLedge = false;
 				return;
 			}
-			reachOn(player, want, out);
+			if (!reachOn(player, want, out)) {
+				// nothing it could hold you from that way: you hang where you are
+				player.setDeltaMovement(ceiling ? new Vec3(0.0, CEILING_PRESS, 0.0) : out.scale(-0.02));
+				climbPhase = 0;
+				return;
+			}
 			goal = climbGoal(player, out);
 			reachTicks = bounding ? big ? BOUND_GATHER_BIG : BOUND_GATHER : CLIMB_REACH_TICKS;
 		}
@@ -2199,7 +2293,7 @@ public final class WebSymbioteClient {
 		if (bounding) {
 			// the heave: flung up at the bite, hardest at the start, slowing as the body nears it
 			int t = climbPhase - reachTicks;
-			double speed = (big ? BOUND_HEAVE_BIG : BOUND_HEAVE) * Math.max(BOUND_HEAVE_FLOOR, 1.0 - (t - 1) * BOUND_HEAVE_DECAY);
+			double speed = (big ? BOUND_HEAVE_BIG : BOUND_HEAVE) * Math.max(BOUND_HEAVE_FLOOR, 1.0 - (t - 1) * BOUND_HEAVE_DECAY) * pace;
 			Vec3 gap = goal.subtract(center);
 			Vec3 heave = gap.length() <= speed ? gap : gap.normalize().scale(speed);
 			player.setDeltaMovement(heave.add(out.scale(-0.03)));
@@ -2209,9 +2303,9 @@ public final class WebSymbioteClient {
 			return;
 		}
 		// bitten in: hauled to it, hard at first, easing as it nears
-		Vec3 v = goal.subtract(center).scale(CLIMB_PULL_STEER);
-		if (v.length() > CLIMB_PULL_MAX) {
-			v = v.normalize().scale(CLIMB_PULL_MAX);
+		Vec3 v = goal.subtract(center).scale(CLIMB_PULL_STEER * pace);
+		if (v.length() > CLIMB_PULL_MAX * pace) {
+			v = v.normalize().scale(CLIMB_PULL_MAX * pace);
 		}
 		if (ceiling) {
 			v = new Vec3(v.x, Math.max(v.y, CEILING_PRESS), v.z);
@@ -2223,46 +2317,95 @@ public final class WebSymbioteClient {
 	}
 
 	/**
-	 * The other side's tendril reaches {@link #CLIMB_REACH} on along the surface and bites in (the server shows the cord).
-	 * (0.16.2) Straight up a wall it reaches {@link #BOUND_REACH} instead, and the body follows in a bound.
+	 * The other side's tendril reaches {@link #CLIMB_REACH} on the way you want to go and bites in (the server shows the
+	 * cord). (0.16.2) Straight up a wall it reaches {@link #BOUND_REACH} instead, and the body follows in a bound. Where it
+	 * bites is found by rays, as the Octo Core's arms find their holds: first anything in the way (an inside corner, the
+	 * ceiling over a wall), then on along the same surface, then over the top of a wall onto its ledge or round an outside
+	 * corner onto the far face, then the nearest face round where it reaches. It won't bite where the strain's holds
+	 * wouldn't hold you once hauled there (false: nothing to bite, you hang).
 	 */
-	private static void reachOn(LocalPlayer player, Vec3 want, Vec3 out) {
-		climbHand = climbHand == WebNet.MAIN ? WebNet.OFF : WebNet.MAIN;
-		climbWant = want;
-		climbPhase = 0;
-		climbLedge = false;
-		slammed = false;
-		slamHold = 0;
-		bounding = out.y > -0.5 && out.lengthSqr() > 1.0E-4 && want.y > 0.5;
+	private static boolean reachOn(LocalPlayer player, Vec3 want, Vec3 out) {
+		boolean wallFace = out.y > -0.5 && out.lengthSqr() > 1.0E-4;
+		boolean bound = wallFace && want.y > 0.5;
 		Vec3 center = player.getBoundingBox().getCenter();
-		Vec3 ahead = center.add(want.scale(bounding ? WebSymbiote.bulked(player) ? BOUND_REACH_BIG : BOUND_REACH : CLIMB_REACH));
+		Vec3 ahead = center.add(want.scale(bound ? WebSymbiote.bulked(player) ? BOUND_REACH_BIG : BOUND_REACH : CLIMB_REACH));
 		Vec3 into = out.lengthSqr() < 1.0E-4 ? want : out.reverse();
-		net.minecraft.world.phys.BlockHitResult hit = player.level().clip(new net.minecraft.world.level.ClipContext(ahead.subtract(into.scale(0.3)),
-			ahead.add(into.scale(1.8)), net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, player));
-		Vec3 at;
-		if (hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK) {
+		Vec3 at = null;
+		Vec3 face = out;
+		boolean ledge = false;
+		Vec3 wantNext = want;
+		// something in the way of it: another wall at an inside corner, the ceiling over the wall
+		net.minecraft.world.phys.BlockHitResult hit = clip(player, center, ahead);
+		if (hit != null) {
 			at = hit.getLocation();
-		} else {
-			// nothing there to bite: over the top of the wall? It bites the ledge, to haul you up onto it
-			Vec3 over = ahead.add(into.scale(0.7));
-			net.minecraft.world.phys.BlockHitResult top = player.level().clip(new net.minecraft.world.level.ClipContext(over.add(0.0, 1.0, 0.0),
-				over.subtract(0.0, 2.0, 0.0), net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, player));
-			if (top.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK && top.getDirection() == net.minecraft.core.Direction.UP) {
-				at = top.getLocation();
-				climbLedge = true;
-				// (hauled over the top the old way, no slam)
-				bounding = false;
-				climbWant = want.add(into).normalize();
-			} else {
-				at = ahead.add(into.scale(0.5));
+			face = hit.getDirection().getUnitVec3();
+		}
+		if (at == null) {
+			// on along the same surface
+			hit = clip(player, ahead.subtract(into.scale(0.3)), ahead.add(into.scale(1.8)));
+			if (hit != null) {
+				at = hit.getLocation();
+				face = hit.getDirection().getUnitVec3();
 			}
 		}
+		if (at == null && Math.abs(want.y) < 0.5) {
+			// along the wall past its end: round the outside corner, onto the face beyond it
+			Vec3 past = ahead.add(into.scale(0.7));
+			hit = clip(player, past, past.subtract(want.scale(CLIMB_REACH)));
+			if (hit != null && hit.getDirection().getUnitVec3().dot(want) > 0.5) {
+				at = hit.getLocation();
+				face = hit.getDirection().getUnitVec3();
+			}
+		}
+		if (at == null) {
+			// nothing there to bite: over the top of the wall? It bites the ledge, to haul you up onto it
+			Vec3 over = ahead.add(into.scale(0.7));
+			net.minecraft.world.phys.BlockHitResult top = clip(player, over.add(0.0, 1.0, 0.0), over.subtract(0.0, 2.0, 0.0));
+			if (top != null && top.getDirection() == net.minecraft.core.Direction.UP) {
+				at = top.getLocation();
+				face = new Vec3(0.0, 1.0, 0.0);
+				ledge = true;
+				wantNext = want.add(into).normalize();
+			}
+		}
+		if (at == null) {
+			// the nearest face round where it reaches (a pillar's far side, the underside of an overhang)
+			Vec3[] near = WebTendrilWalk.nearestFace(player, ahead, CLIMB_NEAR * player.getScale() + player.getBbWidth());
+			if (near != null && near[1].y <= 0.5) {
+				at = near[0];
+				face = near[1];
+			}
+		}
+		if (at == null) {
+			return false;
+		}
+		// never where it couldn't hold you from (a ledge is solid footing)
+		if (!ledge && !held(player, goalFor(player, at, face, wantNext, false), face.y < -0.5)) {
+			return false;
+		}
+		climbHand = climbHand == WebNet.MAIN ? WebNet.OFF : WebNet.MAIN;
+		climbWant = wantNext;
+		climbPhase = 0;
+		climbLedge = ledge;
+		slammed = false;
+		slamHold = 0;
+		// a bound only straight up the same wall (hauled over the top the old way, no slam; corners are hauled)
+		bounding = bound && !ledge && face.dot(out) > 0.9;
 		climbAt = at;
+		climbFace = face;
 		if (ClientPlayNetworking.canSend(WebNet.ClimbLatch.TYPE)) {
 			ClientPlayNetworking.send(new WebNet.ClimbLatch(climbHand, at, true));
 			climbSent = true;
 		}
 		WebSwing.play(player, net.minecraft.sounds.SoundEvents.SLIME_ATTACK, 0.35F, 0.7F + player.getRandom().nextFloat() * 0.2F);
+		return true;
+	}
+
+	/** The block a ray from {@code from} to {@code to} meets first, or null. */
+	private static net.minecraft.world.phys.@org.jspecify.annotations.Nullable BlockHitResult clip(LocalPlayer player, Vec3 from, Vec3 to) {
+		net.minecraft.world.phys.BlockHitResult hit = player.level().clip(new net.minecraft.world.level.ClipContext(from, to,
+			net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, player));
+		return hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK ? hit : null;
 	}
 
 	/**
@@ -2281,20 +2424,31 @@ public final class WebSymbioteClient {
 	/** Where the bite hauls your middle: just short of it, off the surface (onto the ledge, over the top). */
 	private static Vec3 climbGoal(LocalPlayer player, Vec3 out) {
 		Vec3 at = climbAt == null ? player.getBoundingBox().getCenter() : climbAt;
+		return goalFor(player, at, climbFace == null ? out : climbFace, climbWant, climbLedge);
+	}
+
+	/**
+	 * Where a bite at {@code at} on a face facing {@code face} hauls your middle: onto the ledge over the top; under a
+	 * ceiling, hung below it; on a wall, off it; in each just short of the bite along the way you're going.
+	 */
+	private static Vec3 goalFor(LocalPlayer player, Vec3 at, Vec3 face, Vec3 want, boolean ledge) {
 		double half = player.getBbHeight() * 0.5;
-		if (climbLedge) {
+		if (ledge) {
 			return at.add(0.0, half + 0.1, 0.0);
 		}
-		if (out.y < -0.5) {
+		// the way you're going, along the face the tendril bit
+		Vec3 along = want.subtract(face.scale(want.dot(face)));
+		if (face.y < -0.5) {
 			// hanging under the ceiling
-			return at.subtract(0.0, half - 0.1, 0.0).subtract(climbWant.scale(CLIMB_SHORT));
+			return at.subtract(0.0, half - 0.1, 0.0).subtract(along.scale(CLIMB_SHORT));
 		}
-		return at.add(out.scale(CLIMB_OFF_WALL)).subtract(climbWant.scale(CLIMB_SHORT));
+		return at.add(face.scale(CLIMB_OFF_WALL)).subtract(along.scale(CLIMB_SHORT));
 	}
 
 	/** Off the wall: the tendrils let go. */
 	private static void letGoOfWall() {
 		climbAt = null;
+		climbFace = null;
 		climbLedge = false;
 		climbPhase = 0;
 		bounding = false;

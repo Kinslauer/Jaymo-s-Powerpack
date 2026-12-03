@@ -21,6 +21,11 @@ import net.minecraft.world.entity.player.Player;
  * or a parkour cling). It comes back at rest, {@link #REST_TICKS} after the last spend. Out of it the moves refuse with
  * a line (rate-limited), and the client lets go of the wall below {@link #CLING_MIN}. Synced to its owner for the HUD.
  * Creative spends nothing.
+ * <p>
+ * On Wall Crawl's climb it doesn't drop you all at once: out of stamina the walking tendrils let go one at a time
+ * ({@link #climb}, {@link #SLIP}; the upper ones first, every {@link WebStrainClimb#slipEvery} ticks), you slow and slide
+ * lower with each, and with the last you fall. Hanging on is effort, so no rest comes while you hang there; off the wall
+ * (on the ground or a ledge) they all take hold again and the rest begins.
  */
 public final class WebStamina {
 	/** A full stamina (tenths of a point). */
@@ -37,6 +42,15 @@ public final class WebStamina {
 	/** Stamina, 0 to {@link #MAX}. Saved, and synced to its owner for the HUD. */
 	public static final AttachmentType<Integer> STAMINA = AttachmentRegistry.create(JaymosPowers.id("web_stamina"),
 		builder -> builder.persistent(Codec.INT).syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly()));
+
+	/**
+	 * How many of the walking tendrils have let go on Wall Crawl's climb for want of stamina (0: all hold). Synced to
+	 * everyone, so the ones that have let go are drawn hanging free.
+	 */
+	public static final AttachmentType<Integer> SLIP = AttachmentRegistry.create(JaymosPowers.id("web_climb_slip"),
+		builder -> builder.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
+	/** A tendril letting go: the jolt on your screen. */
+	private static final float SLIP_SHAKE = 0.3F;
 
 	/** Game time of each player's last spend and last complaint (server only). */
 	private static final Map<UUID, Long> SPENT = new HashMap<>();
@@ -116,6 +130,61 @@ public final class WebStamina {
 		}
 		spend(player, CLING_TICK);
 		return true;
+	}
+
+	/** How many walking tendrils have let go on the climb (either side). */
+	public static int slipped(Player player) {
+		return player.getAttachedOrElse(SLIP, 0);
+	}
+
+	/**
+	 * One tick on Wall Crawl's climb: spends stamina while there is some; out of it, the walking tendrils let go one at a
+	 * time (see {@link #SLIP}). False once the last has let go: the climb can't hold you.
+	 */
+	public static boolean climb(ServerPlayer player) {
+		if (!applies(player)) {
+			offClimb(player);
+			return true;
+		}
+		int slip = slipped(player);
+		int walkers = WebStrainClimb.walkers(player);
+		if (slip == 0) {
+			if (get(player) >= CLING_MIN) {
+				spend(player, CLING_TICK);
+				return true;
+			}
+			// out of it: the first one's grip goes
+			complain(player);
+			slip(player, 1);
+			return true;
+		}
+		// hanging on is effort: no rest while it holds you up
+		SPENT.put(player.getUUID(), player.level().getGameTime());
+		if (slip >= walkers) {
+			return false;
+		}
+		if (player.tickCount % WebStrainClimb.slipEvery(player) == 0) {
+			slip(player, slip + 1);
+			return slip + 1 < walkers;
+		}
+		return true;
+	}
+
+	/** Off the climb (on the ground, or let go): every tendril takes hold again. */
+	public static void offClimb(ServerPlayer player) {
+		if (player.hasAttached(SLIP)) {
+			player.removeAttached(SLIP);
+		}
+	}
+
+	/** One more tendril lets go: a wet tear, lower each time, and a jolt on your screen. */
+	private static void slip(ServerPlayer player, int slip) {
+		player.setAttached(SLIP, slip);
+		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), net.minecraft.sounds.SoundEvents.SLIME_SQUISH,
+			net.minecraft.sounds.SoundSource.PLAYERS, 0.7F, 0.9F - slip * 0.08F);
+		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), net.minecraft.sounds.SoundEvents.HONEY_BLOCK_SLIDE,
+			net.minecraft.sounds.SoundSource.PLAYERS, 0.6F, 0.7F + slip * 0.05F);
+		com.jaymospowers.core.Shakes.send(player, SLIP_SHAKE);
 	}
 
 	/** The client's check: too tired to hold a wall. */
