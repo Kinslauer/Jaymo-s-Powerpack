@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-03 11:31). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-03 12:06). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -35,10 +35,14 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2693 Villagers stop and talk to each other, in one colour, acting it out; sad ones cry with a reason (Kingdoms, 2026-12-03)
+- [ ] #2692 Job blocks go in empty shops, and villagers who can't pay plead to their ruler (Kingdoms, 2026-12-03)
+- [ ] #2690 Spectator lock-on and orbit camera for the NPC dev views (Kingdoms, 2026-12-03)
 - [ ] #2689 Villagers make their rooms work: clearing what boxes them in, setting up the job block their trade lacks (Kingdoms, 2026-12-03)
 - [ ] #2688 mutant zombies lose arms, legs and heads, and burst a little more often (Powers, Kitchen, 2026-12-03)
 - [ ] #2686 NPC interaction scanner: villagers look round them before picking what to do (Kingdoms, 2026-12-03)
 - [ ] #2685 Emotes show on your body, in third person and with First-person Model (Powers, Kingdoms, 2026-12-03)
+- [ ] #2684 no fake pebbles or shells on the ground (Powers, Kingdoms, 2026-12-03)
 - [ ] #2683 downed bodies: no more lying through each other (Powers, Kingdoms, Kitchen, 2026-12-03)
 - [ ] #2682 stylish combat 10 - between the two (Powers, 2026-12-03)
 - [ ] #2681 stylish combat 9 - the Arsenal's rack, reel and guns in the air (Powers, 2026-12-03)
@@ -91,11 +95,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2632 deep space - fly out of the sky into real space, the far worlds hanging in it, no loading screens (Powers, 2026-12-02)
 - [ ] #2631 space flight for flyers - fly off the top of the sky to the far worlds (Powers, 2026-12-02)
 - [ ] #2630 NPCs shove, bash and kick each other too (Powers, 2026-12-02)
-- [ ] #2629 weighty get-ups, lighter knockback (Powers, Kitchen, 2026-12-02)
-- [ ] #2628 Chargeable bash and kick for every weapon, and fists (Powers, Kingdoms, 2026-12-02)
-- [ ] #2627 Z Fighter quests wave 2 - the three sagas, told in the world (Powers, Kingdoms, 2026-12-02)
-- [ ] #2625 red glints show only as a charged blow comes out (Powers, Kingdoms, 2026-12-02)
-- …and 1019 older ones.
+- …and 1023 older ones.
 
 ## Health
 
