@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-03 23:35). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-03 18:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -32,6 +32,8 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2732 Escort jobs with a story: the courier's road, the lure, the vigil's night, the hush past the Giant, feeling for the fallen (Z Fighter quests wave 4, part 2) (Powers, 2026-12-03)
+- [ ] #2731 Crumbs, part 2 - lantern echoes: grey figures replaying the last deeds done somewhere, seen only with a soul fire lantern (Kingdoms, 2026-12-03)
 - [ ] #2730 Side jobs with a place and a person: troubles, deliveries, pupils and tricks (Z Fighter quests wave 4, part 1) (Powers, Kingdoms, 2026-12-03)
 - [ ] #2729 Crumbs, part 1 - the journal's People, Places and Secrets, scraps on the dead, named gear, private papers, outlaws' habits (Kingdoms, 2026-12-03)
 - [ ] #2728 The Tinkerer's Children: the Tinkerer's runaway Bio-built test unit (Z Fighter quests wave 3, part 4) (Powers, Kingdoms, 2026-12-03)
@@ -90,9 +92,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2674 Hails lock lets go 1.5 s after looking away (Powers, 2026-12-03)
 - [ ] #2673 Distant Horizons' far land fogs over with our weather (Powers, 2026-12-03)
 - [ ] #2672 Better Ping left the pack (Powers, 2026-12-03)
-- [ ] #2671 dash cancels are hard cuts (Powers, 2026-12-03)
-- [ ] #2670 Place intros hold you still for their first second (Kingdoms, 2026-12-03)
-- …and 1061 older ones.
+- …and 1063 older ones.
 
 ## Health
 
