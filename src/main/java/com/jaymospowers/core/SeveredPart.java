@@ -550,7 +550,18 @@ public class SeveredPart extends Entity {
 				before = this.getDeltaMovement();
 			}
 		}
+		double bottom = this.getY();
 		this.move(MoverType.SELF, before);
+		if (!this.onGround() && before.y <= 0.0) {
+			// (Andy 2026-12-03, "can they ALL have collision?") it comes down on a body lying under it (Kitchen's corpses,
+			// the limp, the downed), not through it
+			double top = com.jaymospowers.power.web.KitchenCompat.bodyTop(this.level(), this, this.getBoundingBox(), bottom);
+			if (!Double.isNaN(top)) {
+				this.setPos(this.getX(), top, this.getZ());
+				this.setOnGround(true);
+				this.verticalCollision = true;
+			}
+		}
 		if (this.verticalCollision && before.y < -0.15) {
 			// a thud and a little bounce
 			this.setDeltaMovement(this.getDeltaMovement().x, -before.y * BOUNCE, this.getDeltaMovement().z);

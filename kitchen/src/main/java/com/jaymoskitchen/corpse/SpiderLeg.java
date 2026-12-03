@@ -115,7 +115,16 @@ public class SpiderLeg extends Entity {
 		}
 		applyGravity();
 		Vec3 before = getDeltaMovement();
+		double bottom = getY();
 		move(MoverType.SELF, before);
+		if (!onGround() && before.y <= 0.0) {
+			// (Andy 2026-12-03, "can they ALL have collision?") it comes down on a body lying under it, not through it
+			double top = com.jaymoskitchen.ragdoll.LevelRagdollWorld.bodyTop(level(), this, getBoundingBox(), bottom);
+			if (!Double.isNaN(top)) {
+				setPos(getX(), top, getZ());
+				setOnGround(true);
+			}
+		}
 		Vec3 v = getDeltaMovement();
 		if (onGround()) {
 			// a hard landing bounces a little; then it slides to a stop

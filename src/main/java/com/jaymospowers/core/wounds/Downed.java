@@ -1507,6 +1507,8 @@ public final class Downed {
 			mob.getNavigation().stop();
 			return;
 		}
+		// (Andy 2026-12-03) not lying through another of the fallen
+		DownedSpacing.step(level, mob);
 		// (0.15.142) groaning, and a crawler crawling: away from the fight, or to a friend who'll see to it
 		DamageSource source = FELLED_BY.get(mob);
 		DownedCrawl.tick(level, mob, source == null ? null : source.getEntity());

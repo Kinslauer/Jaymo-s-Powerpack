@@ -232,6 +232,12 @@ public final class ClientRagdolls {
 			Track track = TRACKS.get(corpse.getId());
 			return track == null ? null : track.bounds();
 		};
+		// (Andy 2026-12-03, "can they ALL have collision?") a body worked out here (this client's own limp player, a body
+		// being dragged) lies on the others as they're drawn
+		com.jaymoskitchen.ragdoll.LevelRagdollWorld.setClientBodies(id -> {
+			Track track = TRACKS.get(id);
+			return track == null ? null : new com.jaymoskitchen.ragdoll.LevelRagdollWorld.Laid(track.rig, track.points(1.0F));
+		});
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> TRACKS.clear());
 	}
 

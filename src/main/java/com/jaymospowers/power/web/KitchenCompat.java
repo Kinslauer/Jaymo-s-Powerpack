@@ -18,6 +18,37 @@ public final class KitchenCompat {
 	private KitchenCompat() {
 	}
 
+	private static java.lang.invoke.@Nullable MethodHandle bodyTop;
+	private static boolean bodyTopLooked;
+
+	/**
+	 * Kitchen's {@code LevelRagdollWorld.bodyTop}: the top of the bodies (corpses, the limp, the downed) under {@code box}
+	 * that something falling comes down on, no higher than {@code from}; NaN if none, without Kitchen, or with one too old.
+	 */
+	public static double bodyTop(net.minecraft.world.level.Level level, net.minecraft.world.entity.Entity skip, net.minecraft.world.phys.AABB box, double from) {
+		if (!LOADED) {
+			return Double.NaN;
+		}
+		if (!bodyTopLooked) {
+			bodyTopLooked = true;
+			try {
+				bodyTop = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymoskitchen.ragdoll.LevelRagdollWorld"), "bodyTop",
+					java.lang.invoke.MethodType.methodType(double.class, net.minecraft.world.level.Level.class, net.minecraft.world.entity.Entity.class,
+						net.minecraft.world.phys.AABB.class, double.class));
+			} catch (ReflectiveOperationException | LinkageError e) {
+				bodyTop = null;
+			}
+		}
+		if (bodyTop != null) {
+			try {
+				return (double) bodyTop.invoke(level, skip, box, from);
+			} catch (Throwable e) {
+				bodyTop = null;
+			}
+		}
+		return Double.NaN;
+	}
+
 	private static java.lang.invoke.@Nullable MethodHandle livingGuts;
 	private static boolean livingGutsLooked;
 
