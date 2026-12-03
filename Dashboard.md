@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-02 22:53). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-02 23:10). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -35,6 +35,10 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2666 shockwaves, plants bending, dust stops at walls (Kingdoms, 2026-12-03)
+- [ ] #2665 Respawn and chunk loads no longer freeze the server while Country Roads plans its roads (Kingdoms, 2026-12-03)
+- [ ] #2664 storm cellars, missing after a tornado, the storm-chaser (Kingdoms, 2026-12-03)
+- [ ] #2663 Lithostitched's structure check no longer loads land on the server thread (Powers, 2026-12-03)
 - [ ] #2662 Steam work harness: a lesser two-arm harness from the steam towns that only digs and builds, on steam (Powers, Kingdoms, 2026-12-03)
 - [ ] #2660 disaster warnings - the storm bell listens for more, a town storm horn, tornado signs, no touchdown chat, folk run out of doors in a quake (Kingdoms, 2026-12-03)
 - [ ] #2659 earthquakes - a jolt first, running cracks and ravines, draining lakes, mudslides, buildings shaken down, the world shaking (Kingdoms, 2026-12-03)
@@ -91,11 +95,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2604 quest beats, wave 2b (part 2) - the errands that take you afield: a chief's vigil and single combat, regicide by night and the oath, the war party's muster, races, legends, escorted ships, a carried-off child (Kingdoms, 2026-12-02)
 - [ ] #2603 lock-on bracket fades after the pick (Powers, 2026-12-02)
 - [ ] #2602 quest beats, wave 2b (part 1) - the older errands given scenes: letters read in front of you, damage and trophies, keepsakes unwrapped, goods used and a gift made, the court, grudges, relief diggers, beasts looked over (Kingdoms, 2026-12-02)
-- [ ] #2601 AAA polish: hit weight, hurt side, music in a fight, jump buffer, warm-up (Powers, 2026-12-02)
-- [ ] #2600 quest beats, wave 2a - how quests start: worries, fetching children, nailed notices, table rumours, found books, runners, seals, night-fire asks, written starts (Kingdoms, 2026-12-02)
-- [ ] #2597 quest beats, wave 1 - private words, witnesses, summons, shadowers, suppers, tale clocks, rumours, glimpses (Kingdoms, 2026-12-02)
-- [ ] #2596 executions lock in like grabs, no hold bar (Powers, Kingdoms, 2026-12-02)
-- …and 993 older ones.
+- …and 997 older ones.
 
 ## Health
 
