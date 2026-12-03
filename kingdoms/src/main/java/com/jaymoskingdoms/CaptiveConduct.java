@@ -158,6 +158,9 @@ public final class CaptiveConduct {
 			return switch (what) {
 				case "pick", "worry", "saw", "slam" -> CHAIN;
 				case "informed", "begged" -> GAG;
+				// ((Andy, 2026-12-03) shouting for help, heard by a captor near: gagged. Called help that lost: beaten. CallForHelp)
+				case "shouted" -> GAG;
+				case "called" -> BEAT;
 				case "stole" -> FOOD;
 				// ((Andy, 2026-12-03) sick, they said, and he saw through it: FeignSick)
 				case "faked" -> BEAT;
@@ -433,14 +436,14 @@ public final class CaptiveConduct {
 			return seeing;
 		}
 		return switch (what) {
-			case "slam", "informed", "pick", "worry", "saw", "key", "lifted" -> sees(player, false);
+			case "slam", "informed", "pick", "worry", "saw", "key", "lifted", "shouted" -> sees(player, false);
 			default -> null;
 		};
 	}
 
 	/**
 	 * {@code player} did what a captive mustn't ({@code what}: struck, broke, stole, pick, worry, saw, slam, informed; faked,
-	 * ran, slacked, pocketed, ransom; passed).
+	 * ran, slacked, pocketed, ransom; passed; shouted, called).
 	 */
 	static void actUp(ServerPlayer player, String what) {
 		actUp(player, what, null);

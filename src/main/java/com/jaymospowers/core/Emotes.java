@@ -199,6 +199,8 @@ public final class Emotes {
 			case WAVE -> {
 				player.setAttached(WAVING, now);
 				end(player, WAVE, now + WAVE_TICKS);
+				// (a captive's wave is a silent call for help to someone passing: Kingdoms' CallForHelp)
+				com.jaymospowers.compat.KingdomsCompat.emoteHeard(player, "wave");
 			}
 			default -> gesture(player, kind, now);
 		}

@@ -523,7 +523,8 @@ public final class Hearing {
 	 * ({@link #CLAP} blocks) that turns heads and may draw a monster that minds what it hears ({@link Curiosity#clapped}).
 	 * And the gestures: a snap (pets come, {@link Manners#snapped}; hardly a sound), a shush (companions hush, {@link Hush};
 	 * a runner to the guards may stop, {@link CrimeWord#shushed}; silent), a cheer, a bow and a laugh ({@link Manners}),
-	 * a stomp (a thump near your feet). The bird call is heard by no one here.
+	 * a stomp (a thump near your feet). A wave from a captive in chains is a silent call for help ({@link CallForHelp#waved}).
+ * The bird call is heard by no one here.
 	 */
 	public static void emote(ServerPlayer player, String what) {
 		if (!player.isAlive() || player.isSpectator() || !(player.level() instanceof ServerLevel level)) {
@@ -565,6 +566,8 @@ public final class Hearing {
 				Manners.cheered(player);
 			}
 			case "bow" -> Manners.bowed(player);
+			// ((Andy, 2026-12-03) a captive waving to someone passing, silently: CallForHelp)
+			case "wave" -> CallForHelp.waved(player);
 			case "laugh" -> {
 				if (heard) {
 					noise(level, at, LAUGH, player.getUUID(), Kind.ACTION);

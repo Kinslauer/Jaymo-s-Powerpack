@@ -648,6 +648,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		FeignSick.register();
 		CaptiveOutings.register();
 		PrisonTalk.register();
+		// (Andy, 2026-12-03) a captive calling for help, and the road patrols that might hear it
+		CallForHelp.register();
 		CaptiveHands.register();
 		// (Andy, 2026-11-08) tombs and other #jaymoskingdoms:no_build_dungeons structures: no digging or building inside
 		NoBuildDungeons.register();
