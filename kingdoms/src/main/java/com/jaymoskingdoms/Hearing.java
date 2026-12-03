@@ -83,7 +83,9 @@ public final class Hearing {
 	// ---- tuning ----
 	/** The kinds of noise. Urgent ones are never faint: a mob goes straight there. */
 	public enum Kind {
-		STEP(false), ACTION(false), DECOY(false), VOICE(false), SHOT(true), IMPACT(true), BLAST(true);
+		STEP(false), ACTION(false), DECOY(false), VOICE(false), SHOT(true), IMPACT(true), BLAST(true),
+		/** A whistle ({@link #emote}): a call, so those who hear it come. */
+		CALL(true);
 
 		final boolean urgent;
 
@@ -137,6 +139,14 @@ public final class Hearing {
 	static final int SPREAD_GAP = 100;
 	/** A ring place is moved to standable ground within this many blocks up or down, or else it is the spot itself. */
 	static final int STAND_UP = 2, STAND_DOWN = 4;
+
+	/**
+	 * Where a listener thinks a thrown thing landed, a strike or a whistle came from ({@link #guess}): off by this share of
+	 * how far they were, and by up to {@link #GUESS_WALLS} more as walls muffle it, never more than {@link #GUESS_MAX} (blocks).
+	 */
+	static final double GUESS_PER_BLOCK = 0.1, GUESS_WALLS = 3.0, GUESS_MAX = 6.0;
+	/** How far a whistle and a clap carry (blocks), before walls and cover ({@link #emote}). */
+	public static final double WHISTLE = 32.0, CLAP = 12.0;
 
 	/** How a voice sounds, for the meter. */
 	public static final int QUIET = 0, WHISPER = 1, TALK = 2, SHOUT = 3;
@@ -342,7 +352,9 @@ public final class Hearing {
 			}
 			double loudness = s.reach * through - d;
 			if (loudness >= FAINTEST) {
-				heard(mob, s, loudness);
+				// (a thing landing, a strike, a call: they go where they think it was, not to the very block)
+				boolean guessed = s.who != null && (s.kind == Kind.DECOY || s.kind == Kind.IMPACT || s.kind == Kind.CALL);
+				heard(mob, s, loudness, guessed ? guess(s.level, s.at, d, through) : s.at);
 			}
 		}
 		if (!FALLING.isEmpty()) {
@@ -353,8 +365,11 @@ public final class Hearing {
 		}
 	}
 
-	/** {@code mob} heard {@code s} as loud as {@code loudness} (blocks of its reach left where it stands). */
-	private static void heard(Mob mob, Sound s, double loudness) {
+	/**
+	 * {@code mob} heard {@code s} as loud as {@code loudness} (blocks of its reach left where it stands), and thinks it came
+	 * from {@code at}.
+	 */
+	private static void heard(Mob mob, Sound s, double loudness, Vec3 at) {
 		ServerLevel level = s.level;
 		Held held = HELD.get(mob);
 		if (held != null) {
@@ -369,21 +384,21 @@ public final class Hearing {
 		ServerPlayer player = s.who == null ? null : level.getServer().getPlayerList().getPlayer(s.who);
 		boolean animal = mob.getType().builtInRegistryHolder().is(Footsteps.HEARS);
 		if (Footsteps.guard(mob) || animal && mob instanceof TamableAnimal tame && tame.isTame()) {
-			Footsteps.heard(level, mob, player, s.at, s.reach, loudness, s.kind);
+			Footsteps.heard(level, mob, player, at, s.reach, loudness, s.kind);
 			return;
 		}
 		if (mob instanceof Spider spider) {
-			if (SpiderMinds.heard(spider, s.at) && s.who != null) {
-				ring(level, mob, s, loudness);
+			if (SpiderMinds.heard(spider, at) && s.who != null) {
+				ring(level, mob, s, loudness, at);
 			}
 			return;
 		}
 		if (animal) {
-			Footsteps.heard(level, mob, player, s.at, s.reach, loudness, s.kind);
+			Footsteps.heard(level, mob, player, at, s.reach, loudness, s.kind);
 		}
 		boolean faint = !s.kind.urgent && loudness < s.reach * EDGE_SHARE;
-		if (Senses.hear(mob, s.at, s.who, loudness, faint) == Senses.LURED && s.who != null) {
-			ring(level, mob, s, loudness);
+		if (Senses.hear(mob, at, s.who, loudness, faint) == Senses.LURED && s.who != null) {
+			ring(level, mob, s, loudness, at);
 		}
 	}
 
@@ -393,15 +408,16 @@ public final class Hearing {
 	 * {@code caller} heard {@code s} (a player's) and goes to look: it calls (its own cry, or a band leader's shout) and the
 	 * idle friends near it come too, spread round the spot in a ring instead of all on the one block. One ring a sound: the
 	 * first to hear it calls, and those it sends keep their places ({@link #HELD}) against what they hear of it themselves.
+	 * They spread round {@code thought}, where the caller thinks it was.
 	 */
-	static void ring(ServerLevel level, Mob caller, Sound s, double loudness) {
+	static void ring(ServerLevel level, Mob caller, Sound s, double loudness, Vec3 thought) {
 		long now = level.getGameTime();
 		Long last = RANG.get(caller);
 		UUID who = s.who;
 		if (s.rung || who == null || last != null && now - last < RING_GAP) {
 			return;
 		}
-		Vec3 spot = s.at;
+		Vec3 spot = thought;
 		RANG.put(caller, now);
 		double range = BandLeaders.isLeader(caller) ? BandLeaders.BAND : RING_RANGE;
 		String side = Comrades.side(caller);
@@ -446,7 +462,11 @@ public final class Hearing {
 	static Vec3 ringSpot(ServerLevel level, Vec3 spot, double base, int i, int n, double most) {
 		double a = base + Mth.TWO_PI * i / n;
 		double r = Math.min(most, RING_RADIUS + RING_RADIUS_PER * n);
-		double x = spot.x + Math.cos(a) * r, z = spot.z + Math.sin(a) * r;
+		return stand(level, spot, spot.x + Math.cos(a) * r, spot.z + Math.sin(a) * r);
+	}
+
+	/** Standable ground at {@code x, z} within {@link #STAND_UP} up or {@link #STAND_DOWN} down of {@code spot}'s height, else {@code spot}. */
+	private static Vec3 stand(ServerLevel level, Vec3 spot, double x, double z) {
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 		int y0 = Mth.floor(spot.y);
 		for (int k = 0; k <= STAND_UP + STAND_DOWN; k++) {
@@ -475,6 +495,50 @@ public final class Hearing {
 	/** {@code m} is {@code caller}'s friend: of its side, or both plain monsters. */
 	private static boolean friends(Mob caller, String side, Mob m) {
 		return Comrades.side(m).equals(side) || caller instanceof Enemy && m instanceof Enemy && !(caller instanceof Folk) && !(m instanceof Folk);
+	}
+
+	// ---- where they think it was ---------------------------------------------------------------------------------------
+
+	/**
+	 * Where one who heard a noise at {@code at} from {@code distance} blocks off, {@code through} of it coming through the
+	 * walls, thinks it was: off by more the farther and the more muffled ({@link #GUESS_PER_BLOCK}), on ground one could
+	 * stand on near there (else the spot itself).
+	 */
+	public static Vec3 guess(ServerLevel level, Vec3 at, double distance, double through) {
+		double off = Math.min(GUESS_MAX, distance * GUESS_PER_BLOCK + (1.0 - Mth.clamp(through, 0.0, 1.0)) * GUESS_WALLS);
+		if (off < 0.5) {
+			return at;
+		}
+		double a = level.getRandom().nextDouble() * Mth.TWO_PI;
+		double r = off * Math.sqrt(level.getRandom().nextDouble());
+		return stand(level, at, at.x + Math.cos(a) * r, at.z + Math.sin(a) * r);
+	}
+
+	// ---- emotes (Jaymo's Powers' ] wheel) ------------------------------------------------------------------------------
+
+	/**
+	 * (Andy, 2026-12-03) {@code player} made a sound with the ] wheel (Jaymo's Powers' {@code Emotes}, by reflection):
+	 * {@code "whistle"}, a call ({@link Kind#CALL}, {@link #WHISTLE} blocks) that brings monsters, outlaws and guards to look and
+	 * villagers to you ({@link Curiosity#whistled}); {@code "clap"}, a noise ({@link #CLAP} blocks) that turns heads and
+	 * may draw a monster that minds what it hears ({@link Curiosity#clapped}).
+	 */
+	public static void emote(ServerPlayer player, String what) {
+		if (!player.isAlive() || player.isSpectator() || !(player.level() instanceof ServerLevel level)) {
+			return;
+		}
+		// (in creative the monsters don't hear it, as with every noise; the townsfolk and your pets still do)
+		boolean heard = !silent(player);
+		if ("whistle".equals(what)) {
+			if (heard) {
+				noise(level, player.getEyePosition(), WHISTLE, player.getUUID(), Kind.CALL);
+			}
+			Curiosity.whistled(player);
+		} else if ("clap".equals(what)) {
+			if (heard) {
+				noise(level, player.getEyePosition(), CLAP, player.getUUID(), Kind.ACTION);
+			}
+			Curiosity.clapped(player);
+		}
 	}
 
 	// ---- decoys --------------------------------------------------------------------------------------------------------

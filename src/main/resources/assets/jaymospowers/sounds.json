@@ -4684,5 +4684,23 @@
 			{"name": "jaymospowers:impact/crisp_3", "preload": true},
 			{"name": "jaymospowers:impact/crisp_4", "preload": true}
 		]
+	},
+	"emote.clap": {
+		"subtitle": "subtitles.jaymospowers.emote.clap",
+		"sounds": [
+			{"name": "jaymospowers:emote/clap_1", "preload": true},
+			{"name": "jaymospowers:emote/clap_2", "preload": true},
+			{"name": "jaymospowers:emote/clap_3", "preload": true},
+			{"name": "jaymospowers:emote/clap_4", "preload": true}
+		]
+	},
+	"emote.whistle": {
+		"subtitle": "subtitles.jaymospowers.emote.whistle",
+		"sounds": [
+			{"name": "jaymospowers:emote/whistle_1"},
+			{"name": "jaymospowers:emote/whistle_2"},
+			{"name": "jaymospowers:emote/whistle_3"},
+			{"name": "jaymospowers:emote/whistle_4"}
+		]
 	}
 }

@@ -1,0 +1,6 @@
+# Clap and Whistle emotes on the ] wheel, with real sounds
+- **Clap** (`core.Emotes`, client `EmotePose`, ] wheel): both hands come up before the chest and meet with a real clap (four CC0 recordings, `sounds/emote/`). The wheel's quick tap of ] does the last pick, so once Clap is picked, mashing ] claps as fast as you press, down to 3 ticks apart; the hands stay up 0.8 s after the last clap. Everyone near hears and sees it.
+- **Whistle** (] wheel): fingers to the lips and a loud two-note "come here" whistle (four CC0 recordings), heard about 40 blocks off, once every 1.5 s at most. With Jaymo's Kingdoms (`KingdomsCompat.emoteHeard`): villagers come over to you, your tamed animals that aren't sitting come, and monsters, outlaws and guards come to look where it came from.
+- Not while downed. The wheel's emote side is now Sit, Wave, Taunt, Clap, Whistle.
+- Sounds: "Single Hand Clapping" by florianreichelt (freesound 405624) and "come_here_whistle" by mael46 (freesound 551960), both CC0; credited in `sounds/emote/CREDITS.txt`.
+- Built (compileClientJava); not played. Not seen: the clap and whistle poses on a model (angles set from the model's maths), first person (the poses are third person only, as the wave is).

@@ -28,15 +28,16 @@ import org.jspecify.annotations.Nullable;
  * emotes, for sitting and a wave"). Hold ] to open it, point the mouse at a slot and let go (or click); a tap of ] does
  * whatever was picked last ({@link #tap}). The left side is
  * the heritage ability (Jaymo's Kingdoms' heritage key, shared as {@link #HERITAGE_NAME} and {@link #HERITAGE_CAST}); the
- * right side the emotes: sit ({@link Sitting}), wave and taunt ({@link Emotes}; the taunt is {@code combat.Taunt}). It doesn't pause, and the world stays in view.
+ * right side the emotes: sit ({@link Sitting}), wave, taunt, clap and whistle ({@link Emotes}; the taunt is {@code combat.Taunt}).
+ * It doesn't pause, and the world stays in view. With Clap picked, each tap of ] claps again, so mashing it claps.
  */
 final class ActionWheelScreen extends Screen {
 	/** Jaymo's Kingdoms' share: the player's heritage ability's name (null: no heritage), and what pressing it does. */
 	static final String HERITAGE_NAME = "jaymoskingdoms:heritage_wheel_name", HERITAGE_CAST = "jaymoskingdoms:heritage_wheel_cast";
-	private static final int HERITAGE = 0, SIT = 1, WAVE = 2, TAUNT = 3;
-	private static final String[] IDS = {"heritage", "sit", "wave", "taunt"};
+	private static final int HERITAGE = 0, SIT = 1, WAVE = 2, TAUNT = 3, CLAP = 4, WHISTLE = 5;
+	private static final String[] IDS = {"heritage", "sit", "wave", "taunt", "clap", "whistle"};
 	/** Where each slot sits on the ring (degrees, clockwise from the right): the heritage side on the left, the emotes on the right. */
-	private static final double[] AT = {180.0, -50.0, 0.0, 50.0};
+	private static final double[] AT = {180.0, -84.0, -42.0, 0.0, 42.0, 84.0};
 	private static final int RADIUS = 62;
 	private static final int TILE = 26;
 	private static final int DEAD_ZONE = 24;
@@ -78,6 +79,8 @@ final class ActionWheelScreen extends Screen {
 			case HERITAGE -> Items.BLAZE_POWDER;
 			case SIT -> Items.OAK_STAIRS;
 			case TAUNT -> Items.GOAT_HORN;
+			case CLAP -> Items.NOTE_BLOCK;
+			case WHISTLE -> Items.BELL;
 			default -> Items.FEATHER;
 		};
 	}
@@ -152,6 +155,8 @@ final class ActionWheelScreen extends Screen {
 			}
 			case WAVE -> ClientPlayNetworking.send(new Emotes.Play(Emotes.WAVE));
 			case TAUNT -> ClientPlayNetworking.send(new Emotes.Play(Emotes.TAUNT));
+			case CLAP -> ClientPlayNetworking.send(new Emotes.Play(Emotes.CLAP));
+			case WHISTLE -> ClientPlayNetworking.send(new Emotes.Play(Emotes.WHISTLE));
 			default -> ClientPlayNetworking.send(new Sitting.Key());
 		}
 	}

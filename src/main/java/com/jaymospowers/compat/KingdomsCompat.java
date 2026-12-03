@@ -101,6 +101,14 @@ public final class KingdomsCompat {
 	}
 
 	/**
+	 * {@code player} made a sound from the ] wheel ({@code core.Emotes}): {@code "whistle"} or {@code "clap"}. Kingdoms' ears hear
+	 * it ({@code Hearing#emote}): monsters, guards and townsfolk turn, and to a whistle some come. Nothing without Kingdoms.
+	 */
+	public static void emoteHeard(net.minecraft.server.level.ServerPlayer player, String what) {
+		call("Hearing", "emote", new Class<?>[] {net.minecraft.server.level.ServerPlayer.class, String.class}, null, player, what);
+	}
+
+	/**
 	 * Whether {@code player}'s held dodge would be Kingdoms' bat cloud ({@code BatCloud#unlocked}: a full vampire with a bat
 	 * gift learned). Synced to its owner, so it answers alike on the client (for yourself) and the server. False without Kingdoms.
 	 */

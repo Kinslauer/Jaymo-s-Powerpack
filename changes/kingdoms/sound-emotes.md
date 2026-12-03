@@ -1,0 +1,7 @@
+# Townsfolk turn to thrown-rock thuds and come to a whistle
+- **Thrown things draw townsfolk** (`Curiosity`, from `Awareness`): a rock (or snowball, egg, anything a player throws, not arrows) landing makes villagers near enough to hear it through the walls turn to look, and the nearest 3 who are free (not trading, asleep, on guard, fleeing, running for a coin) walk over to where they *think* it landed, look about for 3 s and go back to what they were doing. The timid and the gloomy only look. Some say a line ("Hm? Who's there?").
+- **Where they think it was** (`Hearing.guess`): monsters, outlaws, guards and townsfolk who hear a thing land, a shot strike or a whistle now go to a guess, off by a tenth of how far they were plus up to 3 blocks more through walls (6 at most), instead of the exact block.
+- **Whistle** (Powers' ] wheel, `Hearing.emote`, new noise kind `CALL`, 32 blocks): the nearest 4 free villagers come over to you and face you (not the proud, the spiteful or the gloomy, who only look); your own tamed animals that aren't sitting come; monsters and outlaws come to look (it's urgent, never just a faint sound); guards come over. Some villagers answer ("You whistled?").
+- **Clap** (12 blocks): villagers near look your way; monsters that mind what they hear may come.
+- In creative, monsters and guards don't hear a whistle or clap (as with every noise), but townsfolk and pets still answer it; a rock thrown in creative still draws nobody, as before.
+- Built (compileJava); not played.

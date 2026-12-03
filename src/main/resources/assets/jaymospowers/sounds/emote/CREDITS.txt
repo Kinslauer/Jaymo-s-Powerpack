@@ -1,0 +1,7 @@
+Emote sounds (the ] wheel's Clap and Whistle), cut and levelled for the pack from Freesound recordings released
+under Creative Commons 0 (public domain dedication, https://creativecommons.org/publicdomain/zero/1.0/):
+
+- clap_1..4: "Single Hand Clapping - Klatschen einer Person" by florianreichelt, https://freesound.org/s/405624/
+  (four single claps cut from 6.1 s to 7.8 s).
+- whistle_1..4: "come_here_whistle.wav" by mael46, https://freesound.org/s/551960/
+  (four of its whistles, cut at 2.4 s, 8.9 s, 15.1 s and 19.6 s).
