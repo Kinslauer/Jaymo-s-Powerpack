@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-03 09:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-03 09:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -35,6 +35,9 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2713 beg, bribe and lie to your captors (Kingdoms, 2026-12-03)
+- [ ] #2712 fallen Divine-born scar - the one who fell in the fight carries a scar, no two the same (Kingdoms, 2026-12-03)
+- [ ] #2710 Symbiote free climb: Wall Crawl finds its holds by rays, like the Octo Core (Powers, 2026-12-03)
 - [ ] #2709 the black lets a march's footsteps through (Powers, Kingdoms, 2026-12-03)
 - [ ] #2708 the camp at night: sleep, the watch's beat, the keeper's key, watch beasts, searches, hiding things (Kingdoms, 2026-12-03)
 - [ ] #2707 menu declutter, wave 4 - one-off screens and shorter item tooltips (Powers, Kingdoms, Kitchen, 2026-12-03)
@@ -92,10 +95,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2654 Octo Core: wear it strapped on in the back slot, or with a chestplate built into it (Powers, 2026-12-03)
 - [ ] #2653 Octo Core arms wield the hold's weapon, and a shield arm guards your back (Powers, 2026-12-03)
 - [ ] #2652 Hair you can find: new styles in the creator, a beard pick, Your hair on the Character page (Kingdoms, 2026-12-03)
-- [ ] #2651 tornadoes - strengths 0 to 5, scoured paths, snapped trees, fire whirls (Kingdoms, 2026-12-03)
-- [ ] #2650 Octo Core: charge shown on the Core, and the pressure tank (Powers, 2026-12-03)
-- [ ] #2649 tornadoes - solid leaning funnels, the sky closes over first (Kingdoms, 2026-12-03)
-- …and 1040 older ones.
+- …and 1043 older ones.
 
 ## Health
 
