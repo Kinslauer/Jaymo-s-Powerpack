@@ -1,15 +1,17 @@
 package com.jaymospowers.client.rig;
 
 import com.jaymospowers.client.UiStyle;
+import com.jaymospowers.client.ui.FlatButton;
 import com.jaymospowers.rig.Rig;
-import com.jaymospowers.rig.RigForgeBlock;
 import com.jaymospowers.rig.RigFinish;
+import com.jaymospowers.rig.RigForgeBlock;
 import com.jaymospowers.rig.RigForgeEntity;
 import com.jaymospowers.rig.RigFrame;
-import com.jaymospowers.rig.RigTiers;
 import com.jaymospowers.rig.RigNet;
+import com.jaymospowers.rig.RigTiers;
+import java.util.ArrayList;
+import java.util.List;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import com.jaymospowers.client.ui.FlatButton;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -20,6 +22,7 @@ import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
@@ -31,8 +34,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * The Rig Forge's screen, in the Costume Table designer's look (Andy: "they deserve a costume style UI"): on the left a
  * preview of you in the whole suit in the picked frame and paint (drag it to turn it); in the middle what to build (the
- * four pieces, a Rig arm, a Rig leg) and the frame, each a button that cycles (right-click steps back), with the frame's
- * numbers under them; on the right the paints (Andy: "you should also be able to customize the rigs in the forge ... I'd
+ * four pieces, a Rig arm, a Rig leg) and the frame, each a button that cycles (right-click steps back), the frame's
+ * note and numbers in its hover box; on the right the paints (Andy: "you should also be able to customize the rigs in the forge ... I'd
  * like the ability to recolor it"): a tab for each of the plates, the trim, the second colour (the under-suit
  * and the second plates: biceps, belt, thighs, boots) and the lights, then the
  * sixteen dyes, a mixer (a hue bar and a shade bar, for any colour) and a chip to take the paint off; along the bottom
@@ -398,7 +401,6 @@ public class RigForgeScreen extends Screen {
 		UiStyle.header(graphics, this.font, x, y, W, new ItemStack(Rig.CORE), this.title,
 			Component.translatable("screen.jaymospowers.rig_forge.sub"), ACCENT, 0);
 		preview(graphics, player);
-		stats(graphics);
 		paints(graphics, mouseX, mouseY);
 		finishes(graphics, player, mouseX, mouseY);
 		cost(graphics, player);
@@ -406,6 +408,9 @@ public class RigForgeScreen extends Screen {
 		RigForgeEntity forge = forge();
 		this.paint.active = forge != null && changed(forge);
 		super.extractRenderState(graphics, mouseX, mouseY, a);
+		if (this.frameButton.isHovered()) {
+			UiStyle.hover(graphics, this.font, Component.translatable("rig.jaymospowers.frame." + this.frame.id()), stats(), mouseX, mouseY);
+		}
 	}
 
 	/** The player in the whole suit, in the picked frame and paint, turned by dragging. */
@@ -436,24 +441,26 @@ public class RigForgeScreen extends Screen {
 		graphics.entity(renderState, PREVIEW_SCALE, translation, rotation, camera, px, py, px + PREVIEW_W, py + PREVIEW_H - 12);
 	}
 
-	/** Under the two buttons: what the picked frame is like, against the standard one. */
-	private void stats(GuiGraphicsExtractor graphics) {
-		int mx = middleX(), y = contentY() + 40;
-		UiStyle.line(graphics, this.font, Component.translatable("screen.jaymospowers.rig_forge.note." + this.frame.id()), mx, y, MIDDLE_W, UiStyle.TEXT);
-		y += UiStyle.LINE + 4;
-		y = stat(graphics, mx, y, "armor", signed(this.frame.armor), this.frame.armor);
-		y = stat(graphics, mx, y, "ground", percent(1.0 + this.frame.speed), this.frame.speed);
-		y = stat(graphics, mx, y, "air", percent(this.frame.airSpeed), this.frame.airSpeed - 1.0);
-		y = stat(graphics, mx, y, "shots", percent(this.frame.shotDamage), this.frame.shotDamage - 1.0);
+	/**
+	 * What the picked frame is like, against the standard one: the frame button's hover box (Andy's menu picks, 2026-12-03:
+	 * exact numbers off the screen), in green where it's better and red where it's worse.
+	 */
+	private List<Component> stats() {
+		List<Component> lines = new ArrayList<>();
+		lines.add(Component.translatable("screen.jaymospowers.rig_forge.note." + this.frame.id()));
+		lines.add(stat("armor", signed(this.frame.armor), this.frame.armor));
+		lines.add(stat("ground", percent(1.0 + this.frame.speed), this.frame.speed));
+		lines.add(stat("air", percent(this.frame.airSpeed), this.frame.airSpeed - 1.0));
+		lines.add(stat("shots", percent(this.frame.shotDamage), this.frame.shotDamage - 1.0));
 		if (this.frame.extraMissiles > 0) {
-			stat(graphics, mx, y, "missiles", String.valueOf(this.frame.extraMissiles), 1.0);
+			lines.add(stat("missiles", String.valueOf(this.frame.extraMissiles), 1.0));
 		}
+		return lines;
 	}
 
-	private int stat(GuiGraphicsExtractor graphics, int x, int y, String key, String value, double better) {
-		UiStyle.line(graphics, this.font, Component.translatable("screen.jaymospowers.rig_forge.stat." + key, value), x, y, MIDDLE_W,
-			better > 1.0E-6 ? OK : better < -1.0E-6 ? SHORT : UiStyle.DIM);
-		return y + UiStyle.LINE + 1;
+	private static Component stat(String key, String value, double better) {
+		MutableComponent line = Component.translatable("screen.jaymospowers.rig_forge.stat." + key, value);
+		return better > 1.0E-6 ? line.withColor(OK) : better < -1.0E-6 ? line.withColor(SHORT) : line;
 	}
 
 	private static String signed(double value) {
