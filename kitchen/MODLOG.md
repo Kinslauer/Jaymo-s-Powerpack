@@ -3415,3 +3415,10 @@ Not tested in game.
 - **Prep table**: the three how-to lines, the oil hint and "the bowl is kept" moved into the hover box of one "How it goes" row; the ingredient wells show their items' tooltips; the roll-or-press choice is the header's box.
 - Kept on purpose: the rolling mini-game keeps its step hint on screen, since the mouse is busy while it runs.
 - Built; not played.
+
+## 0.7.62 (2026-12-03): menu declutter, wave 4 - the butcher and shorter item tooltips (#2707)
+
+- **Item tooltips**: our items' long tooltip lines (over 40 letters) wait behind Shift, with a dim "Hold Shift for more" line; names and short lines stay (`KitchenUi.foldTooltip`). Only Kitchen's own items.
+- **Butcher**: what he says about himself is the hover box over his name and skill; the panel is shorter.
+- Kept on purpose: the cooking result's write-up (shown once, after a dish), the corpse cut list.
+- Built; not played.

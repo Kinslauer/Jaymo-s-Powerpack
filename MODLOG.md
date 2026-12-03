@@ -11836,3 +11836,12 @@ and the endings, and Powers plays the beats (`ZFighterTales`). Without Kingdoms 
 - **Web Slinger**: symbiote Settings show just each setting's name and switch, what it does on hover. The symbiote's status: an order's meaning (or the trust it needs, in the locked orange), the mood's meaning and the strain's nature are hover boxes on the order buttons, the mood row and the strain row, not lines under the orders. The arm's "click one, then another, to swap" is the header's box.
 - Kept on purpose: the radial wheels (gravity rocks, arsenal wing and places, web, Z Fighter, forms, rig) already show only the pointed slice's name and one line under the wheel; the Z Fighter HUD editor keeps its two instruction lines, since the mouse is dragging HUD pieces there; the tournament bracket's footer is one status line; the Darktide shadows screen is already names and buttons.
 - Built; not played.
+
+## 0.30.81 (2026-12-03): menu declutter, wave 4 - one-off screens and shorter item tooltips (#2707)
+
+- **Item tooltips**: our items' tooltips keep their name and short lines (a count, a charge, a stat, a state); any line longer than 40 letters (what it does, how to use it) waits behind Shift, and a dim "Hold Shift for more" line says so (`UiStyle.foldTooltip`, run after every other tooltip listener, shared with Kingdoms and Kitchen through `tools/ui_style.py`). A tooltip that already has its own Shift line (Tinkers tools' traits) is left as it was. Only our own items: vanilla's and other mods' tooltips are untouched.
+- **Affinity pick**: the cells show each power's icon and name; its description is the cell's hover box, and what leaning means is the header's (the box at the bottom is gone).
+- **Wounds screen**: a body part's health and state are its hover box; how treating works is the header's (the box at the bottom is gone).
+- **Trials**: "how trials work" left the bottom line for the header's hover box. **Rig table**: the map's key (white you, cyan drones...) is the map's hover box, and an empty study list says "Nothing studied yet" with how to study in its box. **Gore reader**: a short subtitle; what gold means and how to change a row is the header's box.
+- Kept on purpose: the Codex, the fishing journal, the finisher's question log and the radial wheels.
+- Built; not played.
