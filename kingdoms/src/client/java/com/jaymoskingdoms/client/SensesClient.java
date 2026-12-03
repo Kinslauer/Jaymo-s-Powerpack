@@ -88,6 +88,8 @@ public final class SensesClient {
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, JaymosKingdoms.id("awareness"), SensesClient::hud);
 		// (ey-dev) an operator spectating an NPC sees its eyes
 		NpcEyesClient.register();
+		// an operator spectating sees what the villagers round them make of their surroundings (Surroundings)
+		ScanViewClient.register();
 	}
 
 	private static void hud(GuiGraphicsExtractor graphics, DeltaTracker delta) {
