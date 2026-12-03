@@ -44,7 +44,6 @@
   "gui.jaymospowers.rig_table.decoy": "Cast decoy",
   "gui.jaymospowers.rig_table.bank": "Bank shot",
   "gui.jaymospowers.rig_table.field": "Field (%1$s kept)",
-  "gui.jaymospowers.rig_table.tip.hint": "Point at an order to read what it does.",
   "gui.jaymospowers.rig_table.tip.deploy.name": "Launch the drones",
   "gui.jaymospowers.rig_table.tip.deploy": "Drones leave the Core and fly with you: one for each level of the Mind, up to five. Costs charge. A blow to a drone is partly felt by you.",
   "gui.jaymospowers.rig_table.tip.stow.name": "Stow the drones",

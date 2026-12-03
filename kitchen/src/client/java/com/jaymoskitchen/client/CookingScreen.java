@@ -38,6 +38,9 @@ import net.minecraft.world.level.block.Blocks;
  * press, so you have to find the next one each time. The server judges every press. (0.4.40) Restyled like the H
  * screen all the way through, not just the dish list: a dark panel with the Kitchen's stripe (red on a mistake), a
  * header with the dish (or the stove) and what to do, the recipe as striped rows, the dish made in a sunken well.
+ * (Andy's menu picks, 2026-12-03) The dish list shows names, methods and what goes in; how a dish is cooked, what a
+ * Perfect one gives and what's missing are its row's hover box, an ingredient's name is its icon's, and the station's
+ * hint is the header's. The box that sat under the list is gone, so more dishes fit.
  */
 public class CookingScreen extends Screen {
 	private enum Phase { SELECT, WAITING, COOKING, GRILLING, SMOKING, SEARING, PLAYING, RESULT }
@@ -51,8 +54,8 @@ public class CookingScreen extends Screen {
 	private static final int METHOD_X = 142;
 	/** Where the dish list starts, under the title. */
 	private static final int LIST_TOP = KitchenUi.HEADER;
-	/** The box under the dish list that tells about the hovered dish. */
-	private static final int DETAIL_H = 46;
+	/** The room under the dish list (none: the hovered dish is told in its hover box). */
+	private static final int DETAIL_H = 0;
 	/** Dish rows shown at once; longer lists (a furnace, an oven with pot and pan on the hob) scroll. */
 	private static final int LIST_ROWS = (PANEL_H - LIST_TOP - DETAIL_H - 4) / ROW_PITCH;
 	private static final int BUTTON_W = 100;
@@ -678,12 +681,13 @@ public class CookingScreen extends Screen {
 
 	/**
 	 * The dish list, in the powers screen's style: a striped row per dish (its picture, its name, how it's cooked and
-	 * what goes in), the hovered one lit; the box underneath tells about the hovered dish.
+	 * what goes in), the hovered one lit; the hovered dish's hover box tells about it.
 	 */
 	private void drawSelect(GuiGraphicsExtractor graphics, int x, int y, int mouseX, int mouseY) {
 		List<Dish> dishes = station.dishes();
 		int end = Math.min(dishes.size(), listScroll + LIST_ROWS);
 		int hovered = rowAt(mouseX, mouseY);
+		ItemStack hoveredStack = null;
 		for (int i = listScroll; i < end; i++) {
 			Dish d = dishes.get(i);
 			boolean can = canMake(i, d);
@@ -700,35 +704,38 @@ public class CookingScreen extends Screen {
 				ItemStack stack = need.getKey().icon(need.getValue(), System.currentTimeMillis() / 1000L);
 				graphics.item(stack, iconX, ry + 1);
 				graphics.itemDecorations(this.font, stack, iconX, ry + 1, null);
+				if (KitchenUi.over(mouseX, mouseY, iconX, ry + 1, 16, 16)) {
+					hoveredStack = stack;
+				}
 				iconX += 17;
 			}
 		}
 		// a thin scrollbar down the right
 		KitchenUi.scrollbar(graphics, x + PANEL_W - 4, y + LIST_TOP, LIST_ROWS * ROW_PITCH, LIST_ROWS, dishes.size(), listScroll);
 
-		// the box underneath: the hovered dish, or the station's hint
-		int dy = y + PANEL_H - DETAIL_H;
-		KitchenUi.rule(graphics, x + 6, x + PANEL_W - 6, dy);
-		if (hovered >= 0) {
+		// the hovered dish in its hover box: how it's cooked, what a Perfect one gives, and whether something's missing
+		if (hoveredStack != null) {
+			graphics.setTooltipForNextFrame(this.font, hoveredStack, mouseX, mouseY);
+		} else if (hovered >= 0) {
 			Dish d = dishes.get(hovered);
-			graphics.text(this.font, dishName(d), x + 9, dy + 5, COLOR_CURRENT);
-			Component how = Component.translatable("screen.jaymoskitchen.how." + d.method().name().toLowerCase());
-			KitchenUi.line(graphics, this.font, how, x + 9, dy + 16, PANEL_W - 18, COLOR_DIM);
+			List<Component> text = new ArrayList<>();
+			text.add(Component.translatable("screen.jaymoskitchen.how." + d.method().name().toLowerCase()));
 			Component perfect = Component.translatable("screen.jaymoskitchen.perfect_gives");
 			for (int b = 0; b < d.perfectBuffs().size(); b++) {
 				Dish.Buff buff = d.perfectBuffs().get(b);
 				perfect = perfect.copy().append(b == 0 ? " " : ", ").append(Component.translatable(buff.effect().value().getDescriptionId()))
 					.append(buff.amplifier() > 0 ? " " + (buff.amplifier() + 1) : "").append(" (" + buff.ticks() / 20 + "s)");
 			}
-			KitchenUi.line(graphics, this.font, perfect, x + 9, dy + 27, PANEL_W - 18, KitchenUi.OK);
+			text.add(perfect.copy().withColor(KitchenUi.OK));
 			if (!canMake(hovered, d)) {
-				graphics.text(this.font, Component.translatable("screen.jaymoskitchen.missing"), x + 9, dy + 37, COLOR_BAD);
+				text.add(Component.translatable("screen.jaymoskitchen.missing").withColor(COLOR_BAD));
 			}
-		} else {
-			// "pick a dish" is already the header's line; here, the station's hint
+			KitchenUi.hover(graphics, this.font, dishName(d), text, mouseX, mouseY);
+		} else if (KitchenUi.over(mouseX, mouseY, x, y, PANEL_W, LIST_TOP)) {
+			// the station's hint ("pick a dish" is already the header's line)
 			String hint = "screen.jaymoskitchen.hint." + station.name().toLowerCase();
 			if (net.minecraft.locale.Language.getInstance().has(hint)) {
-				KitchenUi.wrapped(graphics, this.font, Component.translatable(hint), x + 9, dy + 5, PANEL_W - 18, 4, 10, COLOR_DIM, true);
+				KitchenUi.hover(graphics, this.font, Component.translatable(station.translationKey()), Component.translatable(hint), mouseX, mouseY);
 			}
 		}
 	}

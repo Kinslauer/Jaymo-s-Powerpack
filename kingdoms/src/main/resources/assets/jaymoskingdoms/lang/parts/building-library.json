@@ -3,8 +3,6 @@
   "gui.jaymoskingdoms.mason.tab_books": "Pattern books",
   "gui.jaymoskingdoms.mason.folder": "Folder",
   "gui.jaymoskingdoms.mason.no_books": "No pattern books on this world",
-  "gui.jaymoskingdoms.mason.book": "%s, by %s (%s, %s): the mason's table only",
-  "gui.jaymoskingdoms.mason.book_builders": "%s, by %s (%s, %s): builders put it up too",
   "message.jaymoskingdoms.library.unreadable": "The pattern book %s can't be read.",
   "message.jaymoskingdoms.library.copied": "Copied %s (by %s) from the pattern books as your design %s.",
   "message.jaymoskingdoms.library.reloaded": "%s pattern books of this world's own, from %s.",
