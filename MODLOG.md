@@ -11447,3 +11447,10 @@ and the endings, and Powers plays the beats (`ZFighterTales`). Without Kingdoms 
 
 - **Crash fixed** (Andy's crash 2026-12-02 19:54, `StackOverflowError` in `GeoBone.hashCode`): the game crashed as soon as a GeckoLib body (a grave-gnawer, hag, drowned and the like) was laid downed, because the straightening added for hunched bodies kept its bones in a `HashSet`, and GeckoLib's own `GeoBone.hashCode` hashes a bone's parent and children, which hash it back without end. `GeoStraighten.spine` now keeps them by identity, as `Dismembered` already did.
 - Built; not played.
+
+## 0.30.41 (2026-12-03): Your own crit stars no longer fill your screen (#2642)
+
+- **Crit and enchant stars off your own blows are hidden from you** (Andy: "there should be no more spark visible from the player's attacks inside their own fov, they still show for everyone else"; then the clash sparks "can stay" and the sweep arc "needs to stay"). In first and third person, a blow you strike no longer throws vanilla's crit and enchanted-hit stars into your view, nor ours (a blow at its sweet spot, armour bitten through, a named weapon's), nor Combo Clash's own crit and enchanted-hit bursts. Everyone else near still sees them, and you still see the stars of blows struck by others, including ones aimed at you.
+- **What stays for you**: the clash and metal sparks, the sweep arc, the white hit flash, hit-stop, blood and bone chips, the crit flash and camera punch, wood splinters, Combo Clash's dust, chips and shield bits, the damage hearts, and every sound. Stars off your arrows still show.
+- How: `combat/OwnSparks` marks whose blow `hurtServer` is working out (`LivingEntityOwnSparksMixin`, melee only) and `OwnSparksLevelMixin` drops crit and enchanted-hit particle packets for that one player. `ServerPlayerOwnSparksMixin` sends vanilla's crit stars to watchers only, `LocalPlayerOwnSparksMixin` stops the client's own, and `HitFxMixin` skips Combo Clash's star bursts on your own blows.
+- Built; not played.
