@@ -1,8 +1,0 @@
-# Octo Core arms wield the hold's weapon, and a shield arm guards your back
-- Andy's picks D1 and D3 from Adventurer's Harness (patch 6a of docs/OctoHarness-Plan.md; our own code).
-- **Arms wield your weapon (D1)**: with a weapon in the Core Hold's weapon slot, Arm Watch and the flurry (the arm blow that follows yours) strike with it. Each blow is scaled by how much harder the weapon hits than a bare claw (5), never softer, so a netherite sword hits 1.6 times as hard. Its enchantments add their damage and take hold as from your hand (Fire Aspect, Knockback and the rest), it wears a point a blow, and a longer weapon (a spear, a Better Combat polearm) lengthens the arms' reach by however far it reaches past a hand. With nothing there, the claws strike as before. The upper left claw carries it, pointing on down the arm, and you see it in first person too.
-- **Shield arm (D3)**: with a shield in the weapon slot instead, the lower left arm holds it up over your back. A blow from behind or beside you lands on it: no damage to you, 3 charge, and the shield wears as a block would, with the block's clang. Blows from in front are still yours to block. It doesn't guard while the lower arms carry you on the arm walk, or against what gets past shields anyway.
-- The weapon slot now also takes anything that blocks (guards and shields from the tinkering tables).
-- Wear isn't taken while the Core Hold is open.
-- `rig/RigOctoWield` (new); RigOcto (blows and reach go through it), RigOctoWork (weapon slot takes blockers), RigOctoClient (the held item in its claw, the shield arm's guard pose).
-- Built; not played.
