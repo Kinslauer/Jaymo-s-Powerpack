@@ -29,7 +29,7 @@ import org.jspecify.annotations.Nullable;
  * the ground on the four, each reaching out ({@code STRIDE_REACH}) to grab whatever is near (the ground, a wall, a
  * ceiling, a tree), the body carried along between them. Each tip that plants cracks the block it grabs, and the crack
  * lingers ({@code WebCracks}). The other tendrils stay free: while the four walk, four more grow to stand in for them, so
- * every other ability still has its tendrils.
+ * every other ability still has its tendrils. The red one walks on six, and grows six ({@link #walkers}).
  */
 final class WebTendrilWalk {
 	/** The walking tendrils (see {@link WebTendrilLayer}'s roots): the middle pair, then the low pair. */
@@ -64,6 +64,33 @@ final class WebTendrilWalk {
 	 * Grab's tethers bite a wall, and walk along it overhead while the back pair walk the ground: you still only walk.
 	 */
 	private static final double[][] CEILING_DIRS = {{0.55, 1.0, 0.5}, {-0.55, 1.0, 0.5}};
+	/**
+	 * A strain's walk ({@link com.jaymospowers.power.web.WebStrainClimb#walkers}): which tendrils walk, upper first; where
+	 * each plants on a wall ({@code home}, as {@link #HOME}); its pair ({@code pair}, as {@link #PAIR}); and which way it
+	 * reaches striding ({@code stride}, as {@link #STRIDE_DIRS}). The black and the white walk on four; the red one on six,
+	 * its low-back pair between the middle and the low ones, stepping in threes (each side's front and back with the
+	 * other side's middle) like an insect.
+	 */
+	private record Gait(int[] walkers, double[][] home, int[] pair, double[][] stride) {
+	}
+
+	private static final Gait FOUR = new Gait(WALKERS, HOME, PAIR, STRIDE_DIRS);
+	private static final Gait SIX = new Gait(new int[] {4, 5, 14, 15, 6, 7},
+		new double[][] {{0.85, 0.95}, {-0.85, 0.95}, {0.95, 0.05}, {-0.95, 0.05}, {0.75, -0.85}, {-0.75, -0.85}},
+		new int[] {0, 1, 1, 0, 0, 1},
+		new double[][] {{0.8, -1.0, 0.7}, {-0.8, -1.0, 0.7}, {0.95, -1.0, 0.05}, {-0.95, -1.0, 0.05}, {0.8, -1.0, -0.6}, {-0.8, -1.0, -0.6}});
+	/** The most tendrils any strain walks on. */
+	private static final int MOST_WALKERS = 6;
+
+	private static Gait gait(Player player) {
+		return com.jaymospowers.power.web.WebStrainClimb.walkers(player) >= SIX.walkers().length ? SIX : FOUR;
+	}
+
+	/** The tendrils {@code player}'s strain walks on (indices into WebTendrilLayer's roots), upper first. */
+	static int[] walkers(Player player) {
+		return gait(player).walkers();
+	}
+
 	/** Striding, a tip trails its spot this far (blocks) before it steps, and steps this high. */
 	private static final double STRIDE_STEP_FAR = 1.1;
 	private static final float STRIDE_STEP_LIFT = 0.9F;
@@ -78,7 +105,7 @@ final class WebTendrilWalk {
 	}
 
 	private static final class Walk {
-		final Leg[] legs = new Leg[WALKERS.length];
+		final Leg[] legs = new Leg[MOST_WALKERS];
 		final float[] pairDone = {-100.0F, -100.0F};
 		Vec3 lastPos = Vec3.ZERO;
 		Vec3 velocity = Vec3.ZERO;
@@ -255,7 +282,9 @@ final class WebTendrilWalk {
 		Vec3 middle = feet.add(0.0, player.getBbHeight() * 0.5, 0.0);
 		Vec3 lead = walk.velocity.subtract(normal.scale(walk.velocity.dot(normal))).scale(LEAD_TICKS);
 		float[] out = new float[roots.length * 6];
-		for (int i = 0; i < WALKERS.length; i++) {
+		Gait gait = gait(player);
+		int[] walkers = gait.walkers();
+		for (int i = 0; i < walkers.length; i++) {
 			Leg leg = walk.legs[i];
 			Vec3 legOut = Vec3.ZERO;
 			Vec3 away = normal;
@@ -268,28 +297,28 @@ final class WebTendrilWalk {
 				away = new Vec3(0.0, -1.0, 0.0);
 			} else if (stride) {
 				// reaching out round you and down for whatever there is to grab
-				double[] d = STRIDE_DIRS[i];
+				double[] d = gait.stride()[i];
 				legOut = left.scale(-d[0]).add(0.0, d[1], 0.0).add(ahead.scale(d[2])).normalize();
 				spot = grab(player, middle.add(lead), legOut, STRIDE_REACH * scale);
 			} else {
-				spot = plant(player, middle.add(right.scale(HOME[i][0] * scale)).add(up.scale(HOME[i][1] * scale)).add(lead), normal);
+				spot = plant(player, middle.add(right.scale(gait.home()[i][0] * scale)).add(up.scale(gait.home()[i][1] * scale)).add(lead), normal);
 			}
 			if (leg.foot == null) {
 				leg.foot = spot;
 			}
-			int pair = PAIR[i];
+			int pair = gait.pair()[i];
 			int other = 1 - pair;
 			boolean otherStepping = false;
-			for (int j = 0; j < WALKERS.length; j++) {
-				if (PAIR[j] == other && walk.legs[j].stepStart >= 0.0F) {
+			for (int j = 0; j < walkers.length; j++) {
+				if (gait.pair()[j] == other && walk.legs[j].stepStart >= 0.0F) {
 					otherStepping = true;
 				}
 			}
 			if (leg.stepStart < 0.0F && leg.foot.distanceTo(spot) > (stride ? STRIDE_STEP_FAR : STEP_FAR) * scale && !otherStepping && time - walk.pairDone[other] >= PAIR_GAP) {
 				// it trails: up it comes, and over to plant ahead (its partner goes with it)
-				for (int j = 0; j < WALKERS.length; j++) {
+				for (int j = 0; j < walkers.length; j++) {
 					Leg partner = walk.legs[j];
-					if (PAIR[j] == pair && partner.stepStart < 0.0F && partner.foot != null) {
+					if (gait.pair()[j] == pair && partner.stepStart < 0.0F && partner.foot != null) {
 						partner.stepStart = time;
 						partner.from = partner.foot;
 					}
@@ -317,7 +346,7 @@ final class WebTendrilWalk {
 				}
 			}
 			// from the tendril's root on the back, in the body's model space
-			int index = WALKERS[i];
+			int index = walkers[i];
 			if (!stride && i < com.jaymospowers.power.web.WebStamina.slipped(player)) {
 				// too tired: this one has let go, and hangs free (the upper ones go first)
 				continue;

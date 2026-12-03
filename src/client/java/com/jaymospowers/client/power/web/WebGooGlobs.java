@@ -29,9 +29,9 @@ import org.joml.Vector3f;
  * skin between them that thins out, then flows back together). Never on the head (0.17.172, Andy), the pecs (the front of the
  * chest's upper half) or the soles of the feet.
  *
- * <p>The first twelve each carry a tendril ({@link WebTendrilLayer}, tendril {@code i} out of glob {@code i}): it grows
+ * <p>The first eighteen each carry a tendril ({@link WebTendrilLayer}, tendril {@code i} out of glob {@code i}): it grows
  * from wherever its glob has crept to, out along the surface's outward way. (0.19.71, Andy: the blobs "should only grow
- * tendrils for living tendril grabs and attacks while they move along the back") those twelve only ever creep over the
+ * tendrils for living tendril grabs and attacks while they move along the back") those eighteen only ever creep over the
  * back; the rest, on the shoulders, arms, legs, sides and belly, carry none (the webs and spikes the tendrils form
  * still come off the arms and anywhere else, as before). A tendril on a job that needs its old root
  * (a strike, the weapon, a walker on a wall, a tether, a barrage stab, something held; everything in first person)
@@ -44,9 +44,12 @@ final class WebGooGlobs {
 	static final RenderStateDataKey<float[]> ROOTS = RenderStateDataKey.create(() -> "jaymospowers:web_goo_roots");
 	static final int STRIDE = 7;
 
-	/** How many globs: the first {@code TENDRIL_GLOBS} carry a tendril each (as many as WebTendrilLayer has) and keep to the back; the rest roam the body bare. */
-	static final int GLOBS = 22, TENDRIL_GLOBS = 12;
-	/** The back's tendril globs: how far round from the middle of the back they wander (the torso's round, see {@link #place}), and how much smaller they are, so twelve fit. */
+	/**
+	 * How many globs: the first {@code TENDRIL_GLOBS} carry a tendril each (as many as WebTendrilLayer has; only those the
+	 * strain has are drawn, WebTendrilLayer#owns) and keep to the back; the rest roam the body bare.
+	 */
+	static final int TENDRIL_GLOBS = 18, GLOBS = TENDRIL_GLOBS + 10;
+	/** The back's tendril globs: how far round from the middle of the back they wander (the torso's round, see {@link #place}), and how much smaller they are, so they all fit. */
 	private static final float BACK_ROUND_MIN = 0.2F, BACK_ROUND_MAX = 0.95F, BACK_ROUND_WANDER = 0.4F, BACK_SIZE = 0.8F;
 	/**
 	 * A glob's half-width (pixels, between these, per glob), how flat it lies ({@code GLOB_FLAT}: its thickness, of
@@ -142,6 +145,7 @@ final class WebGooGlobs {
 		float flail = flailAt == null ? 0.0F : 1.0F - smooth((flailAt - (WebSymbiote.FLAIL_TICKS - FLAIL_EASE_TICKS)) / FLAIL_EASE_TICKS);
 		float grown = smooth(tendrils.growth() / GROWN_AT);
 
+		com.jaymospowers.power.web.WebSymbioteStrain strain = WebStrainLook.of(state);
 		Matrix4f body = matrix(model.body);
 		Matrix4f toBody = new Matrix4f(body).invert();
 		float[] roots = new float[TENDRIL_GLOBS * STRIDE];
@@ -205,6 +209,10 @@ final class WebGooGlobs {
 				roots[o + 4] = gn.y;
 				roots[o + 5] = gn.z;
 				roots[o + 6] = 1.0F - on;
+				if (!WebTendrilLayer.owns(strain, i)) {
+					// a tendril this strain hasn't got: no glob for it
+					continue;
+				}
 			}
 			if (grown < 0.03F) {
 				continue;

@@ -70,9 +70,39 @@ final class WebTendrilLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 		{2.5F, 3.0F, 2.5F, 0.8F, -0.8F},
 		{-1.0F, 5.5F, 2.5F, -0.45F, -1.1F},
 		{1.0F, 5.5F, 2.5F, 0.45F, -1.1F},
+		// the red one's four more: an outer pair below the shoulders, and a pair low on the back (it walks on those too)
+		{-3.8F, 2.8F, 2.2F, -1.15F, -0.8F},
+		{3.8F, 2.8F, 2.2F, 1.15F, -0.8F},
+		{-3.0F, 6.5F, 2.2F, -1.1F, -0.35F},
+		{3.0F, 6.5F, 2.2F, 1.1F, -0.35F},
+		// and its two more spares, for the two more it walks on
+		{-1.6F, 7.0F, 2.6F, -0.9F, -0.5F},
+		{1.6F, 7.0F, 2.6F, 0.9F, -0.5F},
 	};
-	/** The first of the spares (see {@link #ROOTS}): hidden unless the tendrils are walking you. */
-	static final int FIRST_SPARE = 8;
+	/**
+	 * The base tendrils every strain grows from (see {@link #ROOTS}); from here the first spares, hidden unless the
+	 * tendrils are walking you; then the red one's extra tendrils; then its extra spares.
+	 */
+	static final int FIRST_SPARE = 8, FIRST_RED = 12, FIRST_RED_SPARE = 16;
+	/**
+	 * How many each strain has out (Andy: "keeping the large tendril amount for venom, less for anti and most for
+	 * carnage"): the black one its eight; the white one six (not the inner shoulder pair, {@code WHITE_LACKS}); the red
+	 * one twelve. Each grows a spare for every one walking you along, so the free ones stay free.
+	 */
+	private static final int[] WHITE_LACKS = {2, 3};
+
+	/** Whether a {@code strain}'s symbiote has tendril {@code t} (see {@link #ROOTS}) at all. */
+	static boolean owns(com.jaymospowers.power.web.WebSymbioteStrain strain, int t) {
+		if (t >= FIRST_RED) {
+			return strain == com.jaymospowers.power.web.WebSymbioteStrain.RED;
+		}
+		return strain != com.jaymospowers.power.web.WebSymbioteStrain.WHITE || t != WHITE_LACKS[0] && t != WHITE_LACKS[1];
+	}
+
+	/** Whether tendril {@code t} is a spare, out only while others walk you along. */
+	static boolean spare(int t) {
+		return t >= FIRST_SPARE && t < FIRST_RED || t >= FIRST_RED_SPARE;
+	}
 	/** The barrage's stabbers (Andy): the outermost pair, left and right by turns; walking, the outer spares. */
 	private static final int[] BARRAGE_FREE = {4, 5}, BARRAGE_FREE_WALKING = {8, 9};
 	/** Roots higher than this (model y) are the upper ones: the strikers, and the ones seen in first person. */
@@ -263,7 +293,7 @@ final class WebTendrilLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 		boolean striking = tendrils.strike() >= 0.0F || tendrils.combo() >= 0 || morph;
 		int[] stabbers = legs == null ? BARRAGE_FREE : BARRAGE_FREE_WALKING;
 		for (int t = 0; t < ROOTS.length; t++) {
-			boolean walking = legs != null && (t >= FIRST_SPARE || legs[t * 6] != 0.0F || legs[t * 6 + 1] != 0.0F || legs[t * 6 + 2] != 0.0F);
+			boolean walking = legs != null && (spare(t) || legs[t * 6] != 0.0F || legs[t * 6 + 1] != 0.0F || legs[t * 6 + 2] != 0.0F);
 			boolean stab = tendrils.combo() == WebTendrilCombos.BARRAGE && (t == stabbers[0] || t == stabbers[1]);
 			boolean holding = t == 0 && (tendrils.held() & 1) != 0 || t == 1 && (tendrils.held() & 2) != 0;
 			out[t] = all || walking || stab || holding || tendrils.tethers() != null && t >= FIRST_TETHER
@@ -588,8 +618,16 @@ final class WebTendrilLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 		net.minecraft.world.phys.Vec3 normal = net.minecraft.core.Direction.from3DDataValue(wall.face()).getUnitVec3();
 		net.minecraft.world.phys.Vec3 drift = feet.subtract(wall.rest());
 		drift = drift.subtract(normal.scale(drift.dot(normal))).scale(WebSymbiote.TETHER_FOLLOW);
-		for (int i = 0; i < wall.points().size() && i + FIRST_TETHER < FIRST_SPARE; i++) {
-			int t = i + FIRST_TETHER;
+		com.jaymospowers.power.web.WebSymbioteStrain strain = com.jaymospowers.power.web.WebSymbioteStrains.of(player);
+		int t = FIRST_TETHER - 1;
+		for (int i = 0; i < wall.points().size(); i++) {
+			// the next tendril the strain has (the white one has fewer to tether with)
+			do {
+				t++;
+			} while (t < FIRST_SPARE && !owns(strain, t));
+			if (t >= FIRST_SPARE) {
+				break;
+			}
 			// (from where they root on the strain's own body, as they're drawn: walkRoots)
 			float[] r = walkRoots(player)[t];
 			net.minecraft.world.phys.Vec3 root = feet.add(left.scale(r[0] / 16.0F * scale)).add(0.0, (24.0F - r[1]) / 16.0F * scale, 0.0)
@@ -631,7 +669,9 @@ final class WebTendrilLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 	private static float[][] bodyRoots(float[][] rest, float lift) {
 		float[][] out = new float[ROOTS.length][];
 		for (int t = 0; t < ROOTS.length; t++) {
-			float[] r = t < rest.length ? rest[t] : ROOTS[t];
+			// (the red one's four more on the slender body: WebSlender.RED_REST)
+			float[] r = t < rest.length ? rest[t] : rest == WebSlender.TENDRIL_REST && t >= FIRST_RED && t < FIRST_RED_SPARE
+				? WebSlender.RED_REST[t - FIRST_RED] : ROOTS[t];
 			out[t] = new float[] {r[0], r[1] - lift, r[2]};
 		}
 		return out;
@@ -804,10 +844,13 @@ final class WebTendrilLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 			float[][] rest = slender ? WebSlender.TENDRIL_REST : onBody ? WebHulk.TENDRIL_REST : null;
 			Float airborne = state.getData(WebSlender.AIR);
 			float pounce = airborne == null ? 0.0F : airborne;
+			com.jaymospowers.power.web.WebSymbioteStrain strain = WebStrainLook.of(state);
 			for (int t = 0; t < ROOTS.length; t++) {
 				float[] r = ROOTS[t];
-				// (on the strain's own body each has its own rest, size and length: WebSlender.TENDRIL_REST, WebHulk.TENDRIL_REST)
-				float[] sl = rest != null && t < rest.length ? rest[t] : null;
+				// (on the strain's own body each has its own rest, size and length: WebSlender.TENDRIL_REST, WebHulk.TENDRIL_REST;
+				// the red one's four more on its slender body, WebSlender.RED_REST)
+				float[] sl = rest == null ? null : t < rest.length ? rest[t]
+					: slender && t >= FIRST_RED && t < FIRST_RED_SPARE ? WebSlender.RED_REST[t - FIRST_RED] : null;
 				float tThick = sl != null ? thick * sl[6] : thick, tLength = sl != null ? length * sl[7] : length;
 				boolean upper = r[1] < UPPER_ROOT_Y;
 				float side = Math.signum(r[0]);
@@ -856,7 +899,7 @@ final class WebTendrilLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 				// the top two (right, left) are the ones that reach out and hold: while holding, they're drawn reaching
 				base.visible = !(t == 0 && (tendrils.held() & 1) != 0 || t == 1 && (tendrils.held() & 2) != 0);
 				float[] legs = tendrils.legs();
-				if (t >= FIRST_SPARE && legs == null) {
+				if (!owns(strain, t) || spare(t) && legs == null) {
 					// a spare: only out while the others walk
 					base.visible = false;
 					continue;
@@ -866,7 +909,7 @@ final class WebTendrilLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 					bend(this.parts[t], legs[t * 6], legs[t * 6 + 1], legs[t * 6 + 2], legs[t * 6 + 3], legs[t * 6 + 4], legs[t * 6 + 5], eased);
 					continue;
 				}
-				if (slender && t >= WebSlender.SKITTER_FIRST && legs == null && weight <= 0.0F && combo < 0 && drag > WebSlender.SKITTER_FROM
+				if (slender && (t >= WebSlender.SKITTER_FIRST && t < FIRST_SPARE || t >= FIRST_RED + 2) && legs == null && weight <= 0.0F && combo < 0 && drag > WebSlender.SKITTER_FROM
 					&& !fp && tendrils.tethers() == null && !state.isFallFlying && !state.isPassenger && state.swimAmount <= 0.0F) {
 					// the slender body on the move: its low tendrils plant on the ground and stride with its legs, out to
 					// each side and behind, lifting and reaching on in step (a skitter, its favourite way about)
