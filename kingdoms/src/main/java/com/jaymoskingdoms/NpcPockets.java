@@ -189,6 +189,13 @@ public final class NpcPockets {
 		PowersCompat.hangAtHip(mob, slot < 0 ? ItemStack.EMPTY : pockets.get(slot));
 	}
 
+	/** What {@code mob}'s own purse holds (thousandths of an emerald; 0 with no purse). */
+	static long purse(ServerLevel level, Mob mob) {
+		List<ItemStack> pockets = pockets(level, mob);
+		int slot = purseSlot(pockets);
+		return slot < 0 ? 0L : PurseContents.of(pockets.get(slot)).value();
+	}
+
 	/** Whether {@code mob} wears a purse with coin in it (a thief's hand goes for it: {@code Pickpocket.Reach#purse}). */
 	static boolean wearsPurse(ServerLevel level, Mob mob) {
 		List<ItemStack> pockets = pockets(level, mob);
