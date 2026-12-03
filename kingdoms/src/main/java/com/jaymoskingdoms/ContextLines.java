@@ -62,8 +62,7 @@ public final class ContextLines {
 		// sneaking up behind them (or at their bedside) empty handed, the hand goes in their pocket (Pickpocket), which takes
 		// the sneak click
 		boolean pocket = Pickpocket.markable(person) && player.getMainHandItem().isEmpty() && player.distanceTo(person) <= Pickpocket.ATTACH_RANGE
-			&& (person.isSleeping() || behind(player, person, Skills.behindCos(player, Pickpocket.BEHIND_COS)))
-			&& TreeLocks.has(player, TreeLocks.Lock.PICKPOCKET);
+			&& (person.isSleeping() || behind(player, person, Skills.behindCos(player, Pickpocket.BEHIND_COS)));
 		if (pocket) {
 			list.add(new String[] {"hold", "jaymoskingdoms.context.pickpocket", "key.sneak", "key.use"});
 		}

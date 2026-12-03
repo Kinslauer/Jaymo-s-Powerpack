@@ -83,7 +83,7 @@ public final class TreeLocks {
 		BOXING(Perk.BOXER, 1),
 		// carrying, crime and people
 		HAUL_BOUND(Perk.HAUL_BOUND, 1),
-		PICKPOCKET(Perk.LIGHT_FINGERS, 1, PlayerClass.THIEF),
+		// (Andy, 2026-12-03) picking pockets is everyone's now: Light Fingers only makes it quicker
 		LOCKPICK(Perk.LOCKPICKING, 1, PlayerClass.THIEF),
 		ORDERS(Perk.COMMAND, 1),
 		// healing and magic

@@ -50,7 +50,7 @@
   "message.jaymospowers.beacon.lit": "The beacon is lit (%1$s of %2$s). The pod will come down beside it.",
   "message.jaymospowers.beacon.already": "This beacon is already lit.",
   "message.jaymospowers.beacon.home": "This beacon is home now.",
-  "message.jaymospowers.beacon.unlit": "Light it first, with flint and steel or a fire charge.",
+  "message.jaymospowers.beacon.unlit": "Light it first, with flint struck on iron or a fire charge.",
   "message.jaymospowers.fuel_works.full": "The works are full.",
   "message.jaymospowers.fuel_works.empty": "No cans yet. Feed it coal: %1$s to a can.",
   "message.jaymospowers.scanner.wreck": "%1$s Wreck %2$s m",

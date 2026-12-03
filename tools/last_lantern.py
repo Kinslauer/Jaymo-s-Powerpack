@@ -85,7 +85,7 @@ def last_lantern():
                 elif (x, z) != (6, 3) or y >= 7:
                     g.put(x, y, z, "cobblestone")
     g.put(6, 5, 2, "campfire", {"facing": "south", "lit": "false", "signal_fire": "false", "waterlogged": "false"})
-    ws.chest(g, 9, 5, 2, "south", (0, "bread", 4), (2, "apple", 2), (4, "flint_and_steel", 1),
+    ws.chest(g, 9, 5, 2, "south", (0, "bread", 4), (2, "apple", 2), (4, "flint", 1), (5, "iron_ingot", 1),
              (9, "stick", 6), (11, "string", 2))
     g.put(9, 5, 6, "white_bed", {"facing": "east", "occupied": "false", "part": "foot"})
     g.put(10, 5, 6, "white_bed", {"facing": "east", "occupied": "false", "part": "head"})
