@@ -854,6 +854,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		com.jaymoskingdoms.tinker.TinkererWares.register();
 		TinkererTower.register();
 		TinkererLab.register();
+		// (Andy, 2026-12-03) a downed legendary Warrior-born, spoken with, answers by temperament
+		LegendaryParley.register();
 		// plated carts and ambushes on the road (Black Panther k5); a saved settlement's thanks
 		Convoys.register();
 		SettlementThanks.register();

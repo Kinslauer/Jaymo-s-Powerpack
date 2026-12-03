@@ -531,6 +531,14 @@ public final class Emigrants {
 	}
 
 	/**
+	 * ({@link LegendaryParley}) {@code v} sets off alone, now, for {@code f}'s seat, from {@code from}: on the road as any
+	 * emigrant, and taken in there when they arrive.
+	 */
+	static void sendTo(ServerLevel level, Villager v, Faction f, String from) {
+		v.setAttached(MOVE, new Move(from, f.seat(), f.name(), WANDER, true, PACKING, level.getGameTime()));
+	}
+
+	/**
 	 * {@code v} and their household pack up and go for {@code reason}: they say so aloud if anyone's about, and set off
 	 * once packed. False if there's nowhere for them to go just now. {@code mayBeCaught}: a stubborn ruler's guards may
 	 * turn them back at the gate.
