@@ -112,5 +112,14 @@
   "captive_tip.jaymoskingdoms.bury": "Something to hide? Kneel with nothing in your main hand and it in your off hand, and press %2$s on dirt, sand or gravel beside you. Searches never find it; scrape there to dig it back up.",
   "captive_tip.jaymoskingdoms.night": "At night the camp sleeps, and one walks a beat round you. Sleepers see nothing, though a noise near them may wake them. Slip the shackle (hold %1$s, perfectly still) while the watch looks the other way.",
   "captive_tip.jaymoskingdoms.key": "The keeper carries the key to these chains. Come up on him asleep or from behind with an empty hand, and hold %2$s while sneaking to lift it. Use it to free yourself, or on a fellow captive.",
-  "captive_tip.jaymoskingdoms.beast": "The camp's beast barks at a captive it sees at their bonds, digging or slipping free. Toss it scraps of food and, after three, it lets you be."
+  "captive_tip.jaymoskingdoms.beast": "The camp's beast barks at a captive it sees at their bonds, digging or slipping free. Toss it scraps of food and, after three, it lets you be.",
+  "speech.jaymoskingdoms.nights.doubled.0": "I'm sitting up with this lot tonight. Somebody's planning something.",
+  "speech.jaymoskingdoms.nights.doubled.1": "Two of us on watch tonight. No sleep for me.",
+  "speech.jaymoskingdoms.nights.doubled.2": "I'll be right here by the chains. Try it.",
+  "dialect.jaymoskingdoms.orc.speech.jaymoskingdoms.nights.doubled.0": "Me sittin' up wiv dis lot. Someone's plottin'.",
+  "dialect.jaymoskingdoms.orc.speech.jaymoskingdoms.nights.doubled.1": "Two on watch tonight. No kip for me.",
+  "dialect.jaymoskingdoms.orc.speech.jaymoskingdoms.nights.doubled.2": "Me right 'ere by the chains. Go on, try it.",
+  "dialect.jaymoskingdoms.goblin.speech.jaymoskingdoms.nights.doubled.0": "I watch the chained ones! Someone plots, yes?",
+  "dialect.jaymoskingdoms.goblin.speech.jaymoskingdoms.nights.doubled.1": "Two watch tonight! No sleep, no sleep.",
+  "dialect.jaymoskingdoms.goblin.speech.jaymoskingdoms.nights.doubled.2": "I sit by chains. You try, I see!"
 }

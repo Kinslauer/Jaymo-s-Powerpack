@@ -2,9 +2,11 @@ package com.jaymoskingdoms;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -80,6 +82,24 @@ import org.jspecify.annotations.Nullable;
  * captor who sees the toss deals with you for it (acting up, "passed"), and they're gagged for a day.</li>
  * <li>Two players in the same camp's chains: one who sneaks and drops what they hold tosses it to the other
  * ({@link #tossed}); seen, it's acting up.</li>
+ * <li><b>They come with you</b>: you get loose, and as you pass, those who trust you as much as they'd need to tell you
+ * what they know whisper to be taken along ({@link #gotLoose}); a soured greedy or spiteful one yells to the camp that
+ * you're loose instead (it misses you, and hunts). With the camp about ({@link #about}), a captive's chain is worked loose
+ * by holding use on them ({@link #work}): {@link #WORK_POINTS} a few seconds bare-handed, quicker with a rock, flint or
+ * blade (the keeper's key opens it at once, {@link CampNights#unlock}). It clanks as it gives, and a light sleeper within
+ * {@link #CLANK_RANGE} may wake. Freed so, they follow you home as any rescue does, and run when you run; the camp's people
+ * who see them chase them, and one caught is chained again (taken back unseen) and trusts you less ({@link #chased}).
+ * One who got out of the chains with you is a friend for life ({@link #TOGETHER}): more hearts and reputation at home
+ * ({@link Captives}), and caught with you again they help without being asked (always willing, and pass you what they
+ * find unasked).</li>
+ * <li><b>A breakout together</b> ({@link Hails.Act#TOGETHER_SCENE}, {@link Hails.Act#TOGETHER_RUN}): one who trusts you as
+ * much as they'd need to make a scene agrees, for tonight only (it's off at dawn), to a scene or a run, as you ask. The
+ * signal is your own chain coming off, or <b>Now!</b> ({@link Hails.Act#NOW}), heard within {@link #SIGNAL_RANGE}; either
+ * of two players held at the camp can give it. A scene: they all wail and rattle at once, for {@link #SCENE_TICKS}. A
+ * run: their chains give (they've been at them since), and they run with you; the camp chases whoever it sees. Ask a
+ * soured greedy or spiteful one and they tell the camp: that night its watch is doubled ({@link CampNights#alert}) and
+ * everyone held there is searched, which finds what the runners were working with. A timid one who agreed may lose their
+ * nerve ({@link #NERVE}).</li>
  * </ul>
  */
 public final class PrisonTalk {
@@ -120,6 +140,36 @@ public final class PrisonTalk {
 	static final long TOSS_DELAY = 30L, TOSS_WAIT = 20L * 30;
 	/** A captive seen passing things is gagged this long after (ticks), for this long. */
 	static final long SEEN_GAG_AFTER = 200L, SEEN_GAG = 24000L;
+	/** Loose, you're whispered to by captives this near (blocks), for this long after (ticks). */
+	static final double WHISPER_RANGE = 5.0;
+	static final long LOOSE_TICKS = 24000L;
+	/** Working a captive's chain loose: points it takes (one a use, bare-handed), a tool's points a use, how long a let-go is forgiven (ticks). */
+	static final float WORK_POINTS = 30.0F, WORK_TOOL = 1.5F;
+	static final long WORK_GAP = 10L;
+	/** How far the clank of a chain giving carries to the camp's sleepers (blocks). */
+	static final double CLANK_RANGE = 8.0;
+	/** A camp is a captive's if its middle is this near (blocks); it's about if any of its people are this near them (blocks). */
+	static final double CAMP_NEAR = 40.0, ABOUT = 32.0;
+	/** The camp's people chase a freed captive they see this near (blocks), at this pace; this close, they've caught them. */
+	static final double CHASE_SIGHT = 24.0, CAUGHT = 1.6;
+	static final double CHASE_SPEED = 1.15;
+	/** Out of a camp with you, they keep up at this pace when you run; caught, their trust in you falls this much. */
+	static final float FLEE_PACE = 1.1F;
+	static final int CAUGHT_TRUST = 2;
+	/** A freed captive is chased for this long after they got out (ticks). */
+	static final long CHASED_FOR = 24000L;
+	/** A breakout's signal is heard this far (blocks); a scene of them all goes on this long (ticks); the chance a timid one loses their nerve. */
+	static final double SIGNAL_RANGE = 16.0;
+	static final int SCENE_TICKS = CaptorRounds.STIR_TICKS * 2;
+	static final float NERVE = 0.5F;
+
+	/** On a captive freed with their camp about: the camp, which chases them. Saved. */
+	static final AttachmentType<Integer> FLED = AttachmentRegistry.create(JaymosKingdoms.id("prison_fled"), builder -> builder.persistent(Codec.INT));
+	/** On a captive: the players (UUIDs) they got out of a camp's chains with, friends for life. Saved. */
+	static final AttachmentType<List<String>> TOGETHER = AttachmentRegistry.create(JaymosKingdoms.id("prison_together"),
+		builder -> builder.persistent(Codec.STRING.listOf()));
+	/** On a captive caught again: the camp's middle, where they're taken back to once nobody's near to see. Saved. */
+	static final AttachmentType<BlockPos> RETURN = AttachmentRegistry.create(JaymosKingdoms.id("prison_return"), builder -> builder.persistent(BlockPos.CODEC));
 
 	/** On a captive in chains: the trust they have in each player (by UUID). Saved. */
 	static final AttachmentType<Map<String, Integer>> TRUSTED = AttachmentRegistry.create(JaymosKingdoms.id("prison_trust"),
@@ -157,6 +207,35 @@ public final class PrisonTalk {
 	private record Toss(Villager captive, UUID player, long from, long until) {
 	}
 
+	/** A player just loose from {@code camp}'s chains at {@code at}, till {@code until}; the captives who've whispered to them. */
+	private record Escape(int camp, BlockPos at, long until, Set<UUID> heard) {
+	}
+
+	/** A chain being worked loose: whose, how far along, when last. */
+	private static final class Work {
+		final Villager captive;
+		float points;
+		long last;
+
+		Work(Villager captive, long last) {
+			this.captive = captive;
+			this.last = last;
+		}
+	}
+
+	/** A breakout agreed: by whom, at which camp, a run (else a scene), till when. */
+	private record Plan(UUID player, int camp, boolean run, long until) {
+	}
+
+	/** Player → their escape, fresh. */
+	private static final Map<UUID, Escape> ESCAPES = new HashMap<>();
+	/** Player → the chain they're working at. */
+	private static final Map<UUID, Work> WORKING = new HashMap<>();
+	/** Captive → the breakout they've agreed to. */
+	private static final Map<Villager, Plan> PLANS = new HashMap<>();
+	/** Camp → until when its breakout plans are spoiled (told on, searched). */
+	private static final Map<Integer, Long> SPOILED = new HashMap<>();
+
 	private PrisonTalk() {
 	}
 
@@ -164,6 +243,10 @@ public final class PrisonTalk {
 		ServerTickEvents.END_SERVER_TICK.register(PrisonTalk::tick);
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			GIFTED.clear();
+			ESCAPES.clear();
+			WORKING.clear();
+			PLANS.clear();
+			SPOILED.clear();
 			TOSSES.clear();
 			GAGS.clear();
 			LAST.clear();
@@ -191,7 +274,12 @@ public final class PrisonTalk {
 			return Hails.Act.WAVE.bit() | Hails.Act.RUDE_GESTURE.bit();
 		}
 		int acts = Hails.FRIENDLY | Hails.FUNNY | Hails.MEAN;
+		if (planned(heldAt(player), player.level().getGameTime())) {
+			// (a breakout agreed at your camp: the signal, chained or loose)
+			acts |= Hails.Act.NOW.bit();
+		}
 		if (StoryHard.shackled(player)) {
+			acts |= Hails.Act.TOGETHER_SCENE.bit() | Hails.Act.TOGETHER_RUN.bit();
 			acts |= Hails.Act.ASK_WATCH.bit() | Hails.Act.ASK_WAY.bit() | Hails.Act.STIR.bit() | Hails.Act.ASK_PASS.bit() | give;
 			Languages.Tongue t = Languages.of(captive);
 			if (t != null && !Languages.speaks(player, t)) {
@@ -212,6 +300,11 @@ public final class PrisonTalk {
 		RandomSource random = level.getRandom();
 		if (act == Hails.Act.GIVE) {
 			give(level, player, v, random);
+			return;
+		}
+		if (act == Hails.Act.NOW) {
+			// (gagged or not, they hear it)
+			signal(player);
 			return;
 		}
 		if (Gags.gagged(v)) {
@@ -235,6 +328,8 @@ public final class PrisonTalk {
 					pass(level, player, v, random);
 				}
 			}
+			case TOGETHER_SCENE -> plan(level, player, v, false, random);
+			case TOGETHER_RUN -> plan(level, player, v, true, random);
 			case STIR -> stir(level, player, v, random);
 			case TEACH -> teach(level, player, v, random);
 			case ANTAGONIZE, MOCK, RUDE_GESTURE, LAUGH -> {
@@ -551,13 +646,381 @@ public final class PrisonTalk {
 			v.removeAttached(GAGGED_UNTIL);
 			v.removeAttached(Gags.GAGGED);
 		}
-		if (v.hasAttached(FOUND) || (now + v.getId() * 20L) % FIND_EVERY != 0L) {
+		BlockPos back = v.getAttached(RETURN);
+		if (back != null && level.getNearestPlayer(v, 48.0) == null && level.isLoaded(back)) {
+			// (caught and led back to the camp, out of anyone's sight)
+			v.removeAttached(RETURN);
+			RandomSource random = level.getRandom();
+			BlockPos spot = Construction.standable(level, back.offset(Mth.nextInt(random, -6, 6), 0, Mth.nextInt(random, -6, 6)), 4);
+			v.teleportTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5);
+		}
+		if (v.hasAttached(FOUND)) {
+			// (a friend for life in the same chains as you: what they find is yours, unasked)
+			helpUnasked(level, v, now);
+			return;
+		}
+		if ((now + v.getId() * 20L) % FIND_EVERY != 0L) {
 			return;
 		}
 		RandomSource random = level.getRandom();
 		long days = Math.max(0L, now - since) / 24000L;
 		if (random.nextFloat() < FIND_CHANCE * (1 + Math.min(days, FIND_DAYS))) {
 			v.setAttached(FOUND, new ItemStack(random.nextFloat() < FIND_FLINT ? Items.FLINT : CaptiveHands.rock()));
+		}
+	}
+
+	// ---- they come with you --------------------------------------------------------------------------------------------
+
+	/** {@code player} is loose from camp {@code camp}'s chains at {@code at}: the captives near will whisper, and it's a breakout's signal. */
+	static void gotLoose(ServerPlayer player, int camp, BlockPos at) {
+		ESCAPES.put(player.getUUID(), new Escape(camp, at, player.level().getGameTime() + LOOSE_TICKS, new HashSet<>()));
+		signal(player);
+	}
+
+	/** Those loose: captives in chains they pass beg to come (or yell to the camp). */
+	private static void escapes(MinecraftServer server, long now) {
+		for (Iterator<Map.Entry<UUID, Escape>> it = ESCAPES.entrySet().iterator(); it.hasNext();) {
+			Map.Entry<UUID, Escape> e = it.next();
+			ServerPlayer player = server.getPlayerList().getPlayer(e.getKey());
+			Escape esc = e.getValue();
+			if (now >= esc.until() || player != null && (StoryHard.shackled(player) || player.distanceToSqr(Vec3.atCenterOf(esc.at())) > 96.0 * 96.0)) {
+				it.remove();
+				continue;
+			}
+			if (player == null || !player.isAlive() || player.isSpectator()) {
+				continue;
+			}
+			ServerLevel level = player.level();
+			for (Villager v : level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(WHISPER_RANGE), Captives::bound)) {
+				if (Gags.gagged(v) || !esc.heard().add(v.getUUID())) {
+					continue;
+				}
+				Plotting p = plotting(Temperaments.of(v));
+				int trust = trust(v, player, 0);
+				RandomSource random = level.getRandom();
+				if (together(v, player) || trust >= p.share()) {
+					Captives.face(v, player);
+					say(level, player, v, "come.beg." + random.nextInt(LINES), Speech.WHITE);
+				} else if (trust <= p.informs() && now - INFORMED.getOrDefault(v.getUUID(), Long.MIN_VALUE / 2) >= INFORM_GAP) {
+					// (a soured greedy or spiteful one: they yell that you're loose, and the camp misses you)
+					INFORMED.put(v.getUUID(), now);
+					Speech.say(level, v, Component.translatable("hail.jaymoskingdoms.prison.come.yell." + random.nextInt(LINES)), Speech.RED, INFORM_RANGE);
+					StoryHard.missed(player);
+				}
+			}
+		}
+	}
+
+	/** The camp {@code at} lies in (a camp's middle within {@link #CAMP_NEAR}), or -1. */
+	static int campOf(ServerLevel level, BlockPos at) {
+		MinecraftServer server = level.getServer();
+		int best = -1;
+		double bestD = CAMP_NEAR * CAMP_NEAR;
+		for (Faction f : Factions.all(server, FactionType.BARBARIAN)) {
+			if (f.fallen()) {
+				continue;
+			}
+			Camps.CampData data = Camps.data(server, f.id());
+			BlockPos center = data != null ? data.center() : f.seat();
+			double d = center.distSqr(at);
+			if (d < bestD) {
+				bestD = d;
+				best = f.id();
+			}
+		}
+		return best;
+	}
+
+	/** Camp {@code camp}'s people are about {@code at}: one of them alive and on their feet (awake or asleep) this near. */
+	static boolean about(ServerLevel level, Vec3 at, int camp) {
+		return camp >= 0 && !level.getEntitiesOfClass(Mob.class, new net.minecraft.world.phys.AABB(at, at).inflate(ABOUT),
+			m -> m.isAlive() && !m.isNoAi() && !Downed.isDowned(m) && !Captives.bound(m) && CaptiveConduct.captor(m, camp)).isEmpty();
+	}
+
+	/**
+	 * {@code player}, free, uses their hand on {@code v} in chains: with the camp about, they work the chain loose (held use,
+	 * quicker with a rock or blade), and it clanks as it gives. False if the camp isn't about (the rescue card as ever).
+	 */
+	static boolean work(ServerLevel level, ServerPlayer player, Villager v) {
+		ItemStack held = player.getMainHandItem();
+		if (Gags.RAG != null && held.is(Gags.RAG) && !Gags.gagged(v)) {
+			return false;
+		}
+		int camp = campOf(level, v.blockPosition());
+		if (!about(level, v.position(), camp)) {
+			return false;
+		}
+		long now = level.getGameTime();
+		Work w = WORKING.get(player.getUUID());
+		if (w == null || w.captive != v || now - w.last > WORK_GAP) {
+			w = new Work(v, now);
+			WORKING.put(player.getUUID(), w);
+			Captives.face(v, player);
+			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.captive.working").withStyle(net.minecraft.ChatFormatting.GRAY));
+		}
+		w.last = now;
+		boolean tool = Shackles.rock(held) || Shackles.cutter(held) || Shackles.saw(held);
+		w.points += tool ? WORK_TOOL : 1.0F;
+		if ((int)w.points % 4 == 0) {
+			player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+			level.playSound(null, v.getX(), v.getY(), v.getZ(), SoundEvents.CHAIN_STEP, SoundSource.NEUTRAL, 0.5F, 0.8F);
+		}
+		if (w.points < WORK_POINTS) {
+			return true;
+		}
+		WORKING.remove(player.getUUID());
+		// (it gives with a clank: a light sleeper near may wake)
+		level.playSound(null, v.getX(), v.getY(), v.getZ(), SoundEvents.CHAIN_BREAK, SoundSource.NEUTRAL, 0.8F, 1.0F);
+		CampNights.noise(level, v.position(), CLANK_RANGE);
+		Captives.free(level, player, v);
+		if (!Gags.gagged(v)) {
+			say(level, player, v, "come.free." + level.getRandom().nextInt(LINES), Speech.WHITE);
+		}
+		return true;
+	}
+
+	/** {@code captive} was just freed by {@code player}: with their camp about it'll chase them; out of its chains together, friends for life. */
+	static void freed(ServerLevel level, ServerPlayer player, Villager captive) {
+		PLANS.remove(captive);
+		int camp = campOf(level, captive.blockPosition());
+		if (!about(level, captive.position(), camp)) {
+			return;
+		}
+		captive.setAttached(FLED, camp);
+		Escape esc = ESCAPES.get(player.getUUID());
+		if (esc != null && esc.camp() == camp || StoryHard.shackleCamp(player) == camp) {
+			List<String> with = new ArrayList<>(captive.getAttachedOrElse(TOGETHER, List.of()));
+			if (!with.contains(player.getStringUUID())) {
+				with.add(player.getStringUUID());
+				captive.setAttached(TOGETHER, with);
+			}
+		}
+	}
+
+	/** {@code v} got out of a camp's chains with {@code player}: friends for life. */
+	public static boolean together(Villager v, ServerPlayer player) {
+		return v.getAttachedOrElse(TOGETHER, List.of()).contains(player.getStringUUID());
+	}
+
+	/** How fast {@code v}, following {@code rescuer}, walks: out of a camp with them, they run when they run. */
+	static float pace(Villager v, ServerPlayer rescuer, float walk) {
+		return v.hasAttached(FLED) && rescuer.isSprinting() ? FLEE_PACE : walk;
+	}
+
+	/**
+	 * {@code v}, freed with their camp about, following their rescuer: the camp's people who see them come after them, and
+	 * one who reaches them puts them back in chains. True if they were caught.
+	 */
+	static boolean chased(ServerLevel level, Villager v, Captives.Captive c, long now) {
+		Integer camp = v.getAttached(FLED);
+		if (camp == null) {
+			return false;
+		}
+		if (now - c.since() > CHASED_FOR) {
+			v.removeAttached(FLED);
+			return false;
+		}
+		Mob nearest = null;
+		double best = Double.MAX_VALUE;
+		for (Mob m : level.getEntitiesOfClass(Mob.class, v.getBoundingBox().inflate(CHASE_SIGHT), m -> m.isAlive() && !m.isNoAi() && !Downed.isDowned(m)
+			&& !m.isSleeping() && !CampNights.asleep(m) && !Captives.bound(m) && m.getTarget() == null && CaptiveConduct.captor(m, camp) && m.hasLineOfSight(v))) {
+			double d = m.distanceToSqr(v);
+			m.getNavigation().moveTo(v, CHASE_SPEED);
+			if (d < best) {
+				best = d;
+				nearest = m;
+			}
+		}
+		if (nearest == null || best > CAUGHT * CAUGHT) {
+			return false;
+		}
+		// caught: back in chains, and taken back to the camp once nobody's about to see
+		nearest.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+		Speech.say(level, v, Component.translatable("hail.jaymoskingdoms.prison.come.caught." + level.getRandom().nextInt(LINES)), Speech.YELLOW, INFORM_RANGE);
+		level.playSound(null, v.getX(), v.getY(), v.getZ(), SoundEvents.CHAIN_PLACE, SoundSource.NEUTRAL, 1.0F, 0.9F);
+		Captives.rechain(level, v);
+		v.removeAttached(FLED);
+		Faction f = Factions.get(level.getServer(), camp);
+		Camps.CampData data = Camps.data(level.getServer(), camp);
+		if (data != null || f != null) {
+			v.setAttached(RETURN, data != null ? data.center() : f.seat());
+		}
+		if (c.rescuer().isPresent()) {
+			ServerPlayer rescuer = level.getServer().getPlayerList().getPlayer(c.rescuer().get());
+			trust(v, c.rescuer().get().toString(), -CAUGHT_TRUST);
+			if (rescuer != null) {
+				Post.report(rescuer.getUUID(), Component.translatable("tidings.jaymoskingdoms.captive.caught", v.getDisplayName()));
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * {@code v}, out of a camp's chains on a breakout's signal, while {@code rescuer} is still held there (Now! given from the
+	 * chain): they don't wait about, they run off away from the camp. True if they did.
+	 */
+	static boolean runOff(ServerLevel level, Villager v, ServerPlayer rescuer) {
+		Integer camp = v.getAttached(FLED);
+		if (camp == null || !StoryHard.shackled(rescuer)) {
+			return false;
+		}
+		Faction f = Factions.get(level.getServer(), camp);
+		Camps.CampData data = Camps.data(level.getServer(), camp);
+		BlockPos center = data != null ? data.center() : f != null ? f.seat() : rescuer.blockPosition();
+		Vec3 away = v.position().subtract(Vec3.atCenterOf(center)).multiply(1.0, 0.0, 1.0);
+		if (away.lengthSqr() < 0.01) {
+			away = new Vec3(1.0, 0.0, 0.0);
+		}
+		Vec3 to = v.position().add(away.normalize().scale(16.0));
+		net.minecraft.world.entity.ai.behavior.BehaviorUtils.setWalkAndLookTargetMemories(v, BlockPos.containing(to), FLEE_PACE, 1);
+		return true;
+	}
+
+	/** {@code v} holds something they found: to a friend for life in chains near them, it's tossed unasked. */
+	private static void helpUnasked(ServerLevel level, Villager v, long now) {
+		List<String> with = v.getAttachedOrElse(TOGETHER, List.of());
+		if (with.isEmpty() || Gags.gagged(v)) {
+			return;
+		}
+		for (Toss t : TOSSES) {
+			if (t.captive == v) {
+				return;
+			}
+		}
+		for (String id : with) {
+			ServerPlayer p = level.getServer().getPlayerList().getPlayer(UUID.fromString(id));
+			if (p != null && p.level() == level && StoryHard.shackled(p) && p.distanceTo(v) <= TOSS_REACH) {
+				say(level, p, v, "pass.wait." + level.getRandom().nextInt(LINES), Speech.WHITE);
+				TOSSES.add(new Toss(v, p.getUUID(), now + TOSS_DELAY, now + TOSS_WAIT));
+				return;
+			}
+		}
+	}
+
+	// ---- a breakout together ------------------------------------------------------------------------------------------
+
+	/** Tonight, together? {@code v} agrees to a breakout ({@code run}, or a scene) if they trust you enough to make a scene. */
+	private static void plan(ServerLevel level, ServerPlayer player, Villager v, boolean run, RandomSource random) {
+		if (!Languages.understands(player, v)) {
+			// (a plan needs words: they don't follow)
+			Languages.shrug(player, v);
+			return;
+		}
+		if (PLANS.containsKey(v)) {
+			say(level, player, v, "plan.again." + random.nextInt(LINES), Speech.YELLOW);
+			return;
+		}
+		long now = level.getGameTime();
+		int camp = StoryHard.shackleCamp(player);
+		if (!willing(level, player, v, true, random)) {
+			Long told = INFORMED.get(v.getUUID());
+			if (told != null && told == now) {
+				// (told on: the camp knows something's planned)
+				spoil(level, player, camp, now);
+			}
+			return;
+		}
+		PLANS.put(v, new Plan(player.getUUID(), camp, run, now + Accusations.untilDawn(level.getOverworldClockTime())));
+		say(level, player, v, "plan.yes." + (run ? "run." : "scene.") + random.nextInt(LINES), Speech.WHITE);
+	}
+
+	/** A breakout at camp {@code camp} is told on: the watch is doubled tonight, and everyone held there is searched. */
+	private static void spoil(ServerLevel level, ServerPlayer teller, int camp, long now) {
+		if (camp < 0) {
+			return;
+		}
+		long until = now + Accusations.untilDawn(level.getOverworldClockTime());
+		SPOILED.put(camp, until);
+		CampNights.alert(camp, until);
+		Faction f = Factions.get(level.getServer(), camp);
+		Camps.CampData data = Camps.data(level.getServer(), camp);
+		BlockPos center = data != null ? data.center() : f != null ? f.seat() : teller.blockPosition();
+		// (the captives in chains: what they were working at their chains with is found)
+		for (Villager v : level.getEntitiesOfClass(Villager.class, new net.minecraft.world.phys.AABB(center).inflate(CAMP_NEAR), Captives::bound)) {
+			v.removeAttached(FOUND);
+		}
+		for (ServerPlayer p : level.players()) {
+			if (p != teller && StoryHard.shackled(p) && StoryHard.shackleCamp(p) == camp) {
+				Mob searcher = CaptiveConduct.watcher(p);
+				if (searcher == null) {
+					searcher = level.getNearestEntity(Mob.class, net.minecraft.world.entity.ai.targeting.TargetingConditions.forNonCombat().ignoreLineOfSight(),
+						p, p.getX(), p.getY(), p.getZ(), p.getBoundingBox().inflate(ABOUT));
+				}
+				if (searcher != null && CaptiveConduct.captor(searcher, camp)) {
+					CampNights.patDown(level, searcher, p);
+				}
+			}
+		}
+	}
+
+	/** The camp whose chains hold {@code player}, or that they're freshly loose from; or -1. */
+	static int heldAt(ServerPlayer player) {
+		int camp = StoryHard.shackleCamp(player);
+		if (camp >= 0) {
+			return camp;
+		}
+		Escape esc = ESCAPES.get(player.getUUID());
+		return esc == null ? -1 : esc.camp();
+	}
+
+	/** A breakout agreed at camp {@code camp}, still on. */
+	private static boolean planned(int camp, long now) {
+		if (camp < 0) {
+			return false;
+		}
+		for (Plan p : PLANS.values()) {
+			if (p.camp() == camp && now < p.until()) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** The signal, from {@code player} (their chain off, or Now!): every breakout agreed at their camp, near enough to hear, goes. */
+	static void signal(ServerPlayer player) {
+		int camp = heldAt(player);
+		if (camp < 0 || PLANS.isEmpty()) {
+			return;
+		}
+		ServerLevel level = player.level();
+		long now = level.getGameTime();
+		RandomSource random = level.getRandom();
+		boolean spoiled = SPOILED.containsKey(camp);
+		boolean ran = false;
+		for (Map.Entry<Villager, Plan> e : new ArrayList<>(PLANS.entrySet())) {
+			Villager v = e.getKey();
+			Plan plan = e.getValue();
+			if (plan.camp() != camp || now >= plan.until() || v.level() != level || v.distanceTo(player) > SIGNAL_RANGE) {
+				continue;
+			}
+			PLANS.remove(v);
+			if (!v.isAlive() || !Captives.bound(v)) {
+				continue;
+			}
+			ServerPlayer owner = level.getServer().getPlayerList().getPlayer(plan.player());
+			ServerPlayer with = owner != null && owner.level() == level ? owner : player;
+			if (Temperaments.of(v) == Temperaments.Temperament.TIMID && random.nextFloat() < NERVE) {
+				// (they lose their nerve, and stay put)
+				say(level, with, v, "plan.nerve." + random.nextInt(LINES), Speech.YELLOW);
+				continue;
+			}
+			if (!plan.run()) {
+				CaptorRounds.stir(level, v, camp, SCENE_TICKS);
+				continue;
+			}
+			if (spoiled) {
+				// (the search found what they'd been working at the chain with: it holds)
+				say(level, with, v, "plan.found." + random.nextInt(LINES), Speech.YELLOW);
+				continue;
+			}
+			// their chain gives (they've been at it since), and they run with you
+			level.playSound(null, v.getX(), v.getY(), v.getZ(), SoundEvents.CHAIN_BREAK, SoundSource.NEUTRAL, 1.0F, 1.1F);
+			Captives.free(level, with, v);
+			say(level, with, v, "plan.run." + random.nextInt(LINES), Speech.WHITE);
+			ran = true;
+		}
+		if (ran) {
+			CampNights.noise(level, player.position(), true);
 		}
 	}
 
@@ -597,6 +1060,10 @@ public final class PrisonTalk {
 	 * say why, as their temperament has it; or, sour enough on {@code player}, they tell the camp.
 	 */
 	private static boolean willing(ServerLevel level, ServerPlayer player, Villager v, boolean stir, RandomSource random) {
+		if (together(v, player)) {
+			// (one who got out of a camp's chains with you before: they help without being asked twice)
+			return true;
+		}
 		Plotting p = plotting(Temperaments.of(v));
 		int trust = trust(v, player, 0);
 		if (trust <= p.informs() && inform(level, player, v, random)) {
@@ -690,6 +1157,12 @@ public final class PrisonTalk {
 				CaptorRounds.stir(there, p.captive, p.camp);
 			}
 		}
+		if (now % 10L == 0L) {
+			escapes(server, now);
+		}
+		PLANS.entrySet().removeIf(e -> now >= e.getValue().until() || !e.getKey().isAlive() || !Captives.bound(e.getKey()));
+		SPOILED.values().removeIf(t -> now >= t);
+		WORKING.values().removeIf(w -> now - w.last > WORK_GAP * 4);
 		for (Iterator<Toss> it = TOSSES.iterator(); it.hasNext();) {
 			Toss t = it.next();
 			if (now < t.from) {
@@ -742,8 +1215,12 @@ public final class PrisonTalk {
 
 	/** {@code v}'s trust in {@code player}, moved by {@code by} (kept between -{@link #TRUST_MOST} and {@link #TRUST_MOST}). Saved on them. */
 	static int trust(Villager v, ServerPlayer player, int by) {
+		return trust(v, player.getStringUUID(), by);
+	}
+
+	/** As above, for the player whose UUID is {@code key}. */
+	static int trust(Villager v, String key, int by) {
 		Map<String, Integer> of = v.getAttachedOrElse(TRUSTED, Map.of());
-		String key = player.getStringUUID();
 		int was = of.getOrDefault(key, 0);
 		int now = Mth.clamp(was + by, -TRUST_MOST, TRUST_MOST);
 		if (now != was) {
