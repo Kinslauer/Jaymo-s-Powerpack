@@ -18,6 +18,10 @@ import net.minecraft.world.phys.Vec3;
  * within {@link #RANGE} blocks are given a gentle Regeneration, refreshed while the cooking goes on. A signal fire (hay
  * under it) carries it {@link #SIGNAL_RANGE}. An empty fire does nothing here: sitting by one is Comfortable Campfires',
  * and resting by one Jaymo's Powers' ({@code Resting}).
+ * <p>
+ * Nobody in a fight is eased ({@link #fighting}): struck by something, or striking something, within {@link #FIGHT_TICKS}.
+ * Andy's clip (2026-12-02): taken in an enemy camp and beaten beside its supper fires, three hearts kept filling back up
+ * between the blows. A meal's own healing already waits till you haven't been hurt for a while (Stomach); so does this.
  */
 public final class CookfireComfort {
 	/** How often (ticks) a cooking fire eases those round it. */
@@ -28,6 +32,8 @@ public final class CookfireComfort {
 	static final int REGEN_AMPLIFIER = 0;
 	/** How far (blocks) a cooking fire's comfort reaches, and a signal fire's. */
 	static final double RANGE = 5.0, SIGNAL_RANGE = 10.0;
+	/** How long (ticks) after a blow taken or struck someone counts as fighting, and the fire eases them no more. */
+	static final int FIGHT_TICKS = 200;
 
 	private CookfireComfort() {
 	}
@@ -43,12 +49,21 @@ public final class CookfireComfort {
 		Vec3 centre = Vec3.atCenterOf(fire);
 		for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, new AABB(fire).inflate(range),
 				e -> e.isAlive() && (e instanceof Player p && !p.isSpectator() || e instanceof AbstractVillager)
-					&& e.distanceToSqr(centre) <= range * range)) {
+					&& e.distanceToSqr(centre) <= range * range && !fighting(e))) {
 			MobEffectInstance had = near.getEffect(MobEffects.REGENERATION);
 			// (a stronger or longer Regeneration from a potion or a healer is left as it is)
 			if (had == null || had.getAmplifier() <= REGEN_AMPLIFIER && had.getDuration() <= REGEN_TICKS) {
 				near.addEffect(new MobEffectInstance(MobEffects.REGENERATION, REGEN_TICKS, REGEN_AMPLIFIER, true, false, true));
 			}
 		}
+	}
+
+	/** Whether {@code entity} was struck by something, or struck something, within {@link #FIGHT_TICKS}. */
+	static boolean fighting(LivingEntity entity) {
+		return recent(entity, entity.getLastHurtByMobTimestamp()) || recent(entity, entity.getLastHurtMobTimestamp());
+	}
+
+	private static boolean recent(LivingEntity entity, int stamp) {
+		return stamp > 0 && entity.tickCount >= stamp && entity.tickCount - stamp < FIGHT_TICKS;
 	}
 }
