@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-03 21:36). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-03 18:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -32,6 +32,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2728 The Tinkerer's Children: the Tinkerer's runaway Bio-built test unit (Z Fighter quests wave 3, part 4) (Powers, Kingdoms, 2026-12-03)
 - [ ] #2726 Expressions on the ] wheel (Powers, Kingdoms, 2026-12-03)
 - [ ] #2725 Under the Full Moon: the Great Ape from the inside, for the Warrior-born (Z Fighter quests wave 3, part 3) (Powers, Kingdoms, 2026-12-03)
 - [ ] #2724 The chase: a camp's trackers on your trail (captive escapes wave 6b) (Kingdoms, 2026-12-03)
@@ -91,8 +92,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2669 Held heavy's red glint only after the key is let go (Powers, 2026-12-03)
 - [ ] #2668 Rustling Leaves taken out for lag (Powers, Kingdoms, 2026-12-03)
 - [ ] #2667 Country Roads' village scan no longer holds up world gen (Kingdoms, 2026-12-03)
-- [ ] #2666 shockwaves, plants bending, dust stops at walls (Kingdoms, 2026-12-03)
-- …and 1057 older ones.
+- …and 1058 older ones.
 
 ## Health
 
