@@ -71,7 +71,7 @@ public final class VillagerHeritage {
 		W_FROSTBORN = 35, W_NIGHTBORN = 30, W_WARRIORBORN = 25, W_EARTHLING = 70, W_DAWNBORN = 30;
 	/**
 	 * (0.7.262) The new bloods among the rarer ones: the Rubber-folk fairly common (they lean to the swamps and the jungle), the
-	 * Divine-born very rare (the peaks lean them); the Bio-built aren't born to villagers at all, only to a Bio-built parent.
+	 * Divine-born never rolled on the Overworld (W_DIVINE kept for reference; Andy, 2026-12-03: only in the Aether); the Bio-built aren't born to villagers at all, only to a Bio-built parent.
 	 */
 	static final int W_RUBBERFOLK = 20, W_DIVINE = 4;
 	/** (0.7.490) The beastfolk: fairly rare, leaning to the savannas, taigas and jungles; the Hollow are earned, only ever inherited. */
@@ -223,11 +223,11 @@ public final class VillagerHeritage {
 
 	/**
 	 * How likely {@code kind} is among the folk of {@code lands} (0: not one of theirs). The harsher lands' own heritages by
-	 * their weights; the mild lands' (no harsher land, or only the heights, where the Divine-born are few) the plain folk;
+	 * their weights; the mild lands' (no harsher land) the plain folk;
 	 * the Verdant among the jungle's, as before.
 	 */
 	private static float ownWeight(Heritage.Kind kind, java.util.Set<HomeLands.Land> lands) {
-		boolean harsh = lands.stream().anyMatch(l -> l != HomeLands.Land.HIGH);
+		boolean harsh = !lands.isEmpty();
 		if (!harsh && common(kind)) {
 			return kind == Heritage.Kind.HEARTLANDER ? W_HEARTLANDER : W_EARTHLING;
 		}
@@ -251,7 +251,6 @@ public final class VillagerHeritage {
 			case NIGHTBORN -> W_NIGHTBORN;
 			case TIDEBORN -> W_TIDEBORN;
 			case RUBBERFOLK -> W_RUBBERFOLK;
-			case DIVINE -> W_DIVINE;
 			// (the Hollow are earned: only ever inherited)
 			default -> 0.0F;
 		};
@@ -311,7 +310,8 @@ public final class VillagerHeritage {
 				case ENDBORN, DRAGONBLOOD, DEEPBORN -> 0;
 				// (0.7.262) rubber likes it wet and green, the divine live up high; the made are only ever inherited
 				case RUBBERFOLK -> W_RUBBERFOLK * (biome.is(BiomeTags.IS_JUNGLE) || biome.is(Biomes.SWAMP) || biome.is(Biomes.MANGROVE_SWAMP) ? LEAN : 1);
-				case DIVINE -> W_DIVINE * (pos.getY() >= HIGH_Y ? LEAN : 1);
+				// (Andy, 2026-12-03: "strictly in the aether kingdoms/ villages") never born on the Overworld; the Aether's are SkyFolk's
+				case DIVINE -> 0;
 				case BIOBUILT -> 0;
 				// (0.7.292) goblins and orcs are only ever born to their own (Greenskins)
 				case GOBLIN, ORC -> 0;

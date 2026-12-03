@@ -20,8 +20,9 @@ import org.jspecify.annotations.Nullable;
  * Andy (2026-12-03): the heritages of a harsher land wake in it ("yes thats the point"). Each heritage's own land, as its
  * villages are of it ({@code LifeStory.villages}): the Frostborn's snow, the Dawnborn's desert (and, one in five, the
  * savanna), the savanna of the Beastfolk, Emberborn and Warrior-born, the taiga of the Stoneborn, Sylvan, Nightborn and
- * Hollow, and (his second round of picks) the coasts of the Tideborn, the jungles and swamps of the Rubber-folk and the
- * heights of the Divine-born. Every other heritage is at home in the mild lands, anywhere; the Verdant go "any and
+ * Hollow, and (his second round of picks) the coasts of the Tideborn, the jungles and swamps of the Rubber-folk. The Divine-born
+ * (Andy: "strictly in the aether kingdoms/ villages") are at home only in the Aether ({@link Land#SKY}): one on the
+ * Overworld is a fallen angel, and out of place anywhere there. Every other heritage is at home in the mild lands, anywhere; the Verdant go "any and
  * everywhere they please". The land is read ahead from the seed, as /locate reads it, to find the nearest of one; and
  * where someone stands, to say whether they're at home there ({@link #atHome}: villagers born to it, {@code
  * VillagerHeritage.roll}; and those out of it remarked on, {@link OutOfPlace}).
@@ -39,7 +40,9 @@ public final class HomeLands {
 
 	/** The lands of the harsher climates; anywhere none of them is, the mild lands. */
 	public enum Land {
-		SNOW, DESERT, SAVANNA, TAIGA, COAST, WET, HIGH;
+		SNOW, DESERT, SAVANNA, TAIGA, COAST, WET,
+		/** The Aether, the Divine-born's (never one of the Overworld's lands). */
+		SKY;
 
 		/** Its name in line keys. */
 		public String key() {
@@ -62,7 +65,7 @@ public final class HomeLands {
 			case STONEBORN, SYLVAN, NIGHTBORN, HOLLOW -> Land.TAIGA;
 			case TIDEBORN -> Land.COAST;
 			case RUBBERFOLK -> Land.WET;
-			case DIVINE -> Land.HIGH;
+			case DIVINE -> Land.SKY;
 			default -> null;
 		};
 	}
@@ -93,11 +96,6 @@ public final class HomeLands {
 		if (coast(level, pos, biome)) {
 			lands.add(Land.COAST);
 		}
-		// (the heights in the Overworld's own terms, in a stacked world as in a plain one)
-		int shift = level instanceof ServerLevel server ? Stacked.shift(server.getServer(), Level.OVERWORLD) : 0;
-		if (pos.getY() - shift >= VillagerHeritage.HIGH_Y) {
-			lands.add(Land.HIGH);
-		}
 		return lands;
 	}
 
@@ -105,6 +103,9 @@ public final class HomeLands {
 	public static boolean atHome(Heritage.Kind kind, Level level, BlockPos pos) {
 		if (home(kind) == null) {
 			return true;
+		}
+		if (kind == Heritage.Kind.DIVINE) {
+			return SkyFolk.at(level, pos);
 		}
 		for (Land land : landsAt(level, pos)) {
 			if (homeIs(kind, land)) {
@@ -157,10 +158,9 @@ public final class HomeLands {
 			case DAWNBORN -> b -> b.is(ConventionalBiomeTags.IS_DESERT);
 			case BEASTFOLK, EMBERBORN, WARRIORBORN -> b -> b.is(BiomeTags.IS_SAVANNA) || b.is(ConventionalBiomeTags.IS_SAVANNA);
 			case STONEBORN, SYLVAN, NIGHTBORN, HOLLOW -> b -> b.is(BiomeTags.IS_TAIGA) && !snowy(b);
-			// (round two) the sand of the coasts, the jungles and swamps, and (high ground, as the seed has it) the mountains
+			// (round two) the sand of the coasts, and the jungles and swamps (a Divine-born's is the Aether: no Overworld start for it)
 			case TIDEBORN -> b -> b.is(BiomeTags.IS_BEACH) && !snowy(b);
 			case RUBBERFOLK -> HomeLands::wet;
-			case DIVINE -> b -> b.is(BiomeTags.IS_MOUNTAIN) || b.is(ConventionalBiomeTags.IS_MOUNTAIN_PEAK);
 			default -> null;
 		};
 	}
