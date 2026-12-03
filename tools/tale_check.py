@@ -100,7 +100,8 @@ REQUIRED = {
 # Whose kin a captive is, and what a criminal is wanted for (work.jaymoskingdoms.kin.* / crime.* in lang/parts/captures.json).
 KIN = {"daughter", "son", "sister", "brother", "wife", "husband", "mother", "father", "apprentice", "neighbour"}
 CRIMES = {"theft", "murder", "arson", "smuggling", "poaching", "desertion", "kidnapping", "forgery"}
-ENDING_FIELDS = {"text", "reward", "marks", "failed", "town", "returns", "joins", "against", "later", "supper"}
+ENDING_FIELDS = {"text", "reward", "marks", "failed", "town", "returns", "joins", "against", "later", "supper", "karma"}
+KARMA_FIELDS = {"light", "malice", "blood"}
 REWARD_FIELDS = {"coins", "items", "relic", "book", "hearts", "reputation"}
 RETURNS = {"thanks", "warning", "recruit", "revenge"}
 # What a companion can truly believe in (Convictions.java); "self" is the companion whose own tale it is.
@@ -1056,6 +1057,15 @@ def check_tale(path):
             check_against(c, where + ".against", ending["against"], tale)
         if "joins" in ending:
             check_role(c, where + ".joins", ending["joins"], tale)
+        if "karma" in ending:
+            # (what the ending weighs on the hidden meter, Tales#end through Karma)
+            karma = ending["karma"]
+            if not isinstance(karma, dict) or not karma or set(karma) - KARMA_FIELDS:
+                c.err(where + ".karma", f"karma is {{ light, malice, blood }}, any of them")
+            else:
+                for k, n in karma.items():
+                    if not isinstance(n, (int, float)) or isinstance(n, bool) or not 0 < n <= 20:
+                        c.err(where + ".karma." + k, "a number above 0, at most 20")
         for i, later in enumerate(ending.get("later", [])):
             check_later(c, f"{where}.later[{i}]", later, tale)
     if not written and len(tale["endings"]) < 2:
