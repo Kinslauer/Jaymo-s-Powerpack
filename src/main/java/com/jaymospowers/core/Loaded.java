@@ -1,10 +1,20 @@
 package com.jaymospowers.core;
 
+import it.unimi.dsi.fastutil.longs.LongSet;
+import java.util.Map;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
 
 /**
  * Whether land is there to read without waiting. In 26.3 {@code Level.isLoaded} and {@code hasChunkAt} are also true of a
@@ -62,5 +72,33 @@ public final class Loaded {
 	 */
 	public static BlockPos top(LevelReader level, Heightmap.Types type, BlockPos pos) {
 		return made(level, pos) ? level.getHeightmapPos(type, pos) : pos;
+	}
+
+	/**
+	 * StructureManager.getStructureWithPieceAt over chunks made and loaded only: the start of a structure {@code which}
+	 * accepts with a piece at {@code pos}. The vanilla call gets {@code pos}'s chunk and every start chunk it references
+	 * with getChunk, which loads or makes them on the server thread. INVALID_START when {@code pos}'s chunk isn't loaded;
+	 * a structure whose start chunk isn't loaded is missed.
+	 */
+	public static StructureStart structureWithPieceAt(ServerLevel level, BlockPos pos, Predicate<Holder<Structure>> which) {
+		LevelChunk here = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+		if (here == null || !level.isInValidBounds(pos)) {
+			return StructureStart.INVALID_START;
+		}
+		Registry<Structure> registry = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
+		for (Map.Entry<Structure, LongSet> e : here.getAllReferences().entrySet()) {
+			if (!which.test(registry.wrapAsHolder(e.getKey()))) {
+				continue;
+			}
+			for (long ref : e.getValue()) {
+				ChunkPos from = ChunkPos.unpack(ref);
+				LevelChunk origin = level.getChunkSource().getChunkNow(from.x(), from.z());
+				StructureStart start = origin == null ? null : origin.getStartForStructure(e.getKey());
+				if (start != null && start.isValid() && level.structureManager().structureHasPieceAt(pos, start)) {
+					return start;
+				}
+			}
+		}
+		return StructureStart.INVALID_START;
 	}
 }
