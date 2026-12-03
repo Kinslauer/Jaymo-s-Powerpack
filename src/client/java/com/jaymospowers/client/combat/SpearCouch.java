@@ -2,41 +2,60 @@ package com.jaymospowers.client.combat;
 
 import com.jaymospowers.JaymosPowers;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.util.Ease;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.KineticWeapon;
+import org.joml.Matrix3f;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 /**
- * A spear held couched in first person: levelled under the arm, the point out ahead at what you're looking at, the way
- * the game itself holds one through a spear charge (Andy: "it should couch in fpv"). Every spear: the game's own (the
- * {@code #minecraft:spears} tag), ours (the primitive, leaf and Huntsman's spears) and Balkon's WeaponMod spears.
+ * A spear held couched in first person: the shaft levelled along your view, coming in from the bottom corner on your
+ * weapon side with the point out ahead, just under what you're looking at (Andy: "it should couch in fpv"). Every
+ * spear: the game's own (the {@code #minecraft:spears} tag), ours (the primitive, leaf and Huntsman's spears) and
+ * Balkon's WeaponMod spears.
  * <ul>
- * <li><b>Held.</b> The game's full-raised charge pose ({@code SpearAnimations.firstPersonUse} at its end), from the
- * upright first-person hold every spear's model has ({@code firstperson_righthand} rotation -20, 90, -35 on the
- * game's own, mirrored on ours, whose point is drawn top-right).</li>
- * <li><b>A blow.</b> A jab straight ahead along the shaft (the game's spear stab, {@code SpearAnimations.firstPersonAttack})
- * in place of the hand's sideways swing, so a couched spear thrusts rather than sweeps.</li>
- * <li><b>A charge</b> (the game's spears, right click held): starts already couched, without first standing the spear up
- * and lowering it again ({@link #chargeTicks}).</li>
+ * <li><b>Held.</b> The whole hold is set here from where the shaft should lie in your view ({@link #GRIP}, {@link #AIM}),
+ * not by turning the spear's own upright first-person hold about the hand. Turning that hold the way the game's spear
+ * charge does (levelled 65 degrees, swung 90 round) left the butt end behind your eye, so the spear filled the side of
+ * the screen as one huge flat sprite (Andy's clips, 2026-12-03).</li>
+ * <li><b>A blow.</b> A short draw back, then a thrust straight out along the shaft, then back to the couch
+ * ({@link #jab}), in place of the hand's sideways swing and the game's upright stab.</li>
+ * <li><b>A charge</b> (the game's spears, right click held): stays couched and pushes a little forward, braced, without
+ * first standing the spear up and lowering it again.</li>
  * </ul>
- * Using anything else with it (a raised guard, a block) leaves the hold to that. First-person Model draws the game's own
- * first-person hands while a spear is out ({@code FirstPersonModelMountedHandsMixin}): on its own body's arm the spear
- * was the third-person one, standing at the side.
+ * Every spear model's first-person hold is the game's own one ({@code firstperson_righthand} rotation -20, 90, -35) or
+ * its mirror on a sprite drawn the other way round (ours, whose point is top-right), which lands the shaft in the same
+ * place, so one couch fits them all. Using anything else with it (a raised guard, a block) leaves the hold to that.
+ * First-person Model shows the game's first-person hands and hides your body's arms while a spear is out
+ * ({@code FirstPersonModelMountedHandsMixin}): before, both were drawn and a second spear stood on the body's arm.
  */
 public final class SpearCouch {
-	// ===== the knobs: the game's own charge at full raise ===========================================================
-	/** The levelling turn (degrees) about the point {@link #TILT_PIVOT_Y} up from the hand. */
-	static final float TILT = -65.0F, TILT_PIVOT_Y = 0.1F;
-	/** The turn that brings the point round in front (degrees, weapon side) about the point {@link #TURN_PIVOT_X} out to that side. */
-	static final float TURN = 90.0F, TURN_PIVOT_X = 0.15F;
-	/** How far the hold sits out to the weapon side. */
-	static final float SHIFT_X = 0.1F;
+	// ===== the knobs (blocks from your eye, right hand; the left hand is the mirror) ================================
+	/** Where the hand holds the shaft: out to the weapon side, low, a little ahead. */
+	static final Vector3f GRIP = new Vector3f(0.36F, -0.42F, -0.62F);
+	/** The line the shaft lies along, butt to point: ahead, a little in toward the middle and up. */
+	static final Vector3f AIM = new Vector3f(-0.17F, 0.14F, -1.0F);
+	/** How far up the shaft from the butt the hand holds it (0 the butt, 1 the point). */
+	static final float GRIP_ALONG = 0.3F;
+	/** A blow: how far the spear draws back before the thrust, and how far the thrust carries it out (blocks). */
+	static final float JAB_BACK = 0.15F, JAB_OUT = 0.5F;
+	/** A charge: how far forward the braced spear sits. */
+	static final float CHARGE_PUSH = 0.12F;
 	// ================================================================================================================
+
+	/** The game's spear first-person hold (models/item/spear_in_hand.json, firstperson_righthand). */
+	private static final float HOLD_X = -20.0F, HOLD_Y = 90.0F, HOLD_Z = -35.0F;
+	private static final Vector3f HOLD_SHIFT = new Vector3f(3.13F / 16.0F, 2.0F / 16.0F, 0.13F / 16.0F);
+	private static final Vector3f HOLD_SCALE = new Vector3f(1.36F, 1.36F, 0.68F);
+	/** Where the game puts the first-person hand before an item's own hold ({@code applyItemArmTransform}). */
+	private static final Vector3f HAND = new Vector3f(0.56F, -0.52F, -0.72F);
+
+	private static final Hold RIGHT = hold(1.0F), LEFT = hold(-1.0F);
 
 	private SpearCouch() {
 	}
@@ -55,21 +74,57 @@ public final class SpearCouch {
 			: id.getNamespace().equals("weaponmod") && id.getPath().startsWith("spear.");
 	}
 
-	/** Levels the spear drawn next on {@code pose} ahead, from its upright first-person hold. */
-	public static void couch(PoseStack pose, HumanoidArm arm) {
-		float side = arm == HumanoidArm.RIGHT ? 1.0F : -1.0F;
-		pose.translate(side * SHIFT_X, 0.0F, 0.0F);
-		pose.rotateAround(Axis.XP.rotationDegrees(TILT), 0.0F, TILT_PIVOT_Y, 0.0F);
-		pose.rotateAround(Axis.YN.rotationDegrees(-side * TURN), side * TURN_PIVOT_X, 0.0F, 0.0F);
+	/**
+	 * Lays the spear drawn next on {@code pose} couched, pushed {@code reach} blocks out along the shaft (a jab or a
+	 * braced charge; negative draws it back). {@code pose} is at the first-person hand, as the game leaves it just before
+	 * the item's own hold.
+	 */
+	public static void couch(PoseStack pose, HumanoidArm arm, float reach) {
+		Hold hold = arm == HumanoidArm.RIGHT ? RIGHT : LEFT;
+		pose.translate(hold.shift.x + hold.along.x * reach, hold.shift.y + hold.along.y * reach, hold.shift.z + hold.along.z * reach);
+		pose.rotate(hold.turn);
 	}
 
-	/**
-	 * The ticks a spear charge has run, as the game's charge animation is handed them: never short of the raise, so the
-	 * spear, already couched, stays couched. The later parts (the lowering as it tires, the lift when spent) come at
-	 * their own times.
-	 */
-	public static float chargeTicks(float ticks, ItemStack stack) {
-		KineticWeapon kinetic = stack.get(DataComponents.KINETIC_WEAPON);
-		return kinetic == null ? ticks : Math.max(ticks, kinetic.delayTicks());
+	/** How far out along the shaft a blow carries the spear, {@code attack} through it (0 to 1). */
+	public static float jab(float attack) {
+		float draw = Ease.inOutSine(progress(attack, 0.0F, 0.1F));
+		float thrust = Ease.outBack(progress(attack, 0.1F, 0.3F));
+		float back = Ease.inOutSine(progress(attack, 0.45F, 1.0F));
+		return -JAB_BACK * draw * (1.0F - thrust) + JAB_OUT * thrust * (1.0F - back);
+	}
+
+	/** A charge's brace: eased in over its first few ticks. */
+	public static float charge(float ticksUsing) {
+		return CHARGE_PUSH * Ease.inOutSine(Mth.clamp(ticksUsing / 5.0F, 0.0F, 1.0F));
+	}
+
+	private static float progress(float t, float from, float to) {
+		return Mth.clamp((t - from) / (to - from), 0.0F, 1.0F);
+	}
+
+	/** The couch for one hand: the turn and shift that carry the spear's own hold onto the shaft's line. */
+	private record Hold(Quaternionf turn, Vector3f shift, Vector3f along) {
+	}
+
+	private static Hold hold(float side) {
+		// the spear's own hold on this hand (the left one mirrors it, as the game does)
+		Quaternionf own = new Quaternionf().rotationXYZ(HOLD_X * Mth.DEG_TO_RAD, side * HOLD_Y * Mth.DEG_TO_RAD, side * HOLD_Z * Mth.DEG_TO_RAD);
+		Vector3f ownShift = new Vector3f(side * HOLD_SHIFT.x, HOLD_SHIFT.y, HOLD_SHIFT.z);
+		// the game's sprite: point top-left, butt bottom-right; the face looks out along z
+		Vector3f shaft = own.transform(new Vector3f(-1.0F, 1.0F, 0.0F)).normalize();
+		Vector3f face = own.transform(new Vector3f(0.0F, 0.0F, 1.0F));
+		// where it should lie: along the aim, its face turned as far toward your eye as the shaft allows
+		Vector3f grip = new Vector3f(side * GRIP.x, GRIP.y, GRIP.z);
+		Vector3f along = new Vector3f(side * AIM.x, AIM.y, AIM.z).normalize();
+		Vector3f toEye = new Vector3f(grip).negate().normalize();
+		Vector3f facing = new Vector3f(toEye).fma(-toEye.dot(along), along).normalize();
+		Matrix3f to = new Matrix3f(along, facing, new Vector3f(along).cross(facing));
+		Matrix3f from = new Matrix3f(shaft, face, new Vector3f(shaft).cross(face));
+		Quaternionf turn = new Quaternionf().setFromNormalized(to.mul(from.transpose()));
+		// the grip point on the sprite (texture corner to corner), through the spear's own hold, turned, set at the grip
+		Vector3f onSprite = new Vector3f(0.5F - GRIP_ALONG, GRIP_ALONG - 0.5F, 0.0F).mul(HOLD_SCALE);
+		Vector3f held = own.transform(onSprite).add(ownShift);
+		Vector3f shift = new Vector3f(grip).sub(side * HAND.x, HAND.y, HAND.z).sub(turn.transform(held));
+		return new Hold(turn, shift, along);
 	}
 }
