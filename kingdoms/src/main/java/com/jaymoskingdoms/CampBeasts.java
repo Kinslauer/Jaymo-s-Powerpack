@@ -45,10 +45,15 @@ public final class CampBeasts {
 	}
 
 	/**
-	 * The camp {@code e} is hired to or kept by (a scalebane sellsword, a froglin, a plague bearer), or -1: a wild one, or
+	 * The camp {@code e} is hired to or kept by (a scalebane sellsword, a froglin, a plague bearer, a watch beast), or -1: a wild one, or
 	 * anything else.
 	 */
 	public static int hiredCamp(@Nullable Entity e) {
+		// ((Andy, 2026-12-03) the beast a camp keeps tied by its captives: CampNights)
+		Integer kept = e == null ? null : e.getAttached(CampNights.BEAST);
+		if (kept != null) {
+			return kept;
+		}
 		if (e instanceof ScalebaneArcher s) {
 			return s.camp();
 		}

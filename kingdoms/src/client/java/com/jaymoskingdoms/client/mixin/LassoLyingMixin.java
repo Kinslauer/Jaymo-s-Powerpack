@@ -9,11 +9,12 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Someone hogtied by a lasso is laid on their side (LassoPose). */
+/** Someone hogtied by a lasso is laid on their side (LassoPose), and so is one asleep at a camp's night (CampSleepPose). */
 @Mixin(LivingEntityRenderer.class)
 abstract class LassoLyingMixin {
 	@Inject(method = "setupRotations", at = @At("TAIL"))
 	private void jaymoskingdoms$hogtiedLying(LivingEntityRenderState state, PoseStack poseStack, float bodyRot, float entityScale, CallbackInfo ci) {
 		LassoPose.rotate(state, poseStack, entityScale);
+		com.jaymoskingdoms.client.CampSleepPose.rotate(state, poseStack, entityScale);
 	}
 }

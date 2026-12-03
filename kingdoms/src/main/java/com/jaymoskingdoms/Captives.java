@@ -207,6 +207,10 @@ public final class Captives {
 			if (!(player instanceof ServerPlayer sp) || !(level instanceof ServerLevel server)) {
 				return InteractionResult.SUCCESS;
 			}
+			if (CampNights.unlock(server, sp, v)) {
+				// ((Andy, 2026-12-03) the keeper's key opens any of his camp's chains: CampNights)
+				return InteractionResult.SUCCESS;
+			}
 			if (StoryHard.shackled(sp)) {
 				// (Andy, 2026-12-03) in chains yourself, you can't break anyone's: no rescue card, they hush you (PrisonTalk)
 				PrisonTalk.clicked(server, sp, v);

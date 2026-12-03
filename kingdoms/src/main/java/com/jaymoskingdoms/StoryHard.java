@@ -168,7 +168,7 @@ public final class StoryHard {
 				return InteractionResult.FAIL;
 			}
 			// (0.7.584) working at the shackle where a captor can see is trying to escape: the camp turns on them
-			if (CaptiveConduct.watched(sp)) {
+			if (CaptiveConduct.caughtAtIt(sp)) {
 				CaptiveConduct.actUp(sp, "pick");
 			}
 			if (!Lockpicking.pickVirtual(sp, shackle.at(), SHACKLE_LEVEL, shackle.at().asLong() ^ 0x5DEECE66DL, () -> {
@@ -357,8 +357,10 @@ public final class StoryHard {
 		Vec3 before = STOOD.put(player.getUUID(), player.position());
 		boolean still = before != null && before.distanceToSqr(player.position()) < 0.0004;
 		// ((Andy, 2026-12-03) or by day while the camp is off at a round, so long as nobody sees: CaptorRounds)
-		boolean cover = level.isDarkOutside() || CaptorRounds.open(player) && !CaptiveConduct.watched(player);
-		if (!(cover && player.isShiftKeyDown() && still)) {
+		// ((Andy, 2026-12-03) and by night only out of anyone's sight: the camp asleep, the watch looking the other way, the
+		// watch beast won over or not looking: CampNights)
+		boolean cover = player.isShiftKeyDown() && still && (level.isDarkOutside() || CaptorRounds.open(player)) && !CaptiveConduct.caughtAtIt(player);
+		if (!cover) {
 			SLIPPING.remove(player.getUUID());
 			return;
 		}
@@ -407,7 +409,7 @@ public final class StoryHard {
 		Folk saw = null;
 		if (player.level() == level) {
 			for (Folk folk : level.getEntitiesOfClass(Folk.class, player.getBoundingBox().inflate(LOOSE_SIGHT))) {
-				if (folk.isAlive() && folk.factionId() == loose.camp() && Exposure.sees(folk, player, LOOSE_SIGHT)) {
+				if (folk.isAlive() && folk.factionId() == loose.camp() && !folk.isSleeping() && !CampNights.asleep(folk) && Exposure.sees(folk, player, LOOSE_SIGHT)) {
 					saw = folk;
 					break;
 				}
@@ -416,7 +418,7 @@ public final class StoryHard {
 		if (saw == null) {
 			Vec3 chain = Vec3.atCenterOf(loose.at());
 			for (Folk folk : level.getEntitiesOfClass(Folk.class, new net.minecraft.world.phys.AABB(loose.at()).inflate(EMPTY_CHAIN_SIGHT))) {
-				if (folk.isAlive() && folk.factionId() == loose.camp() && folk.getEyePosition().distanceToSqr(chain) <= EMPTY_CHAIN_SIGHT * EMPTY_CHAIN_SIGHT
+				if (folk.isAlive() && folk.factionId() == loose.camp() && !folk.isSleeping() && !CampNights.asleep(folk) && folk.getEyePosition().distanceToSqr(chain) <= EMPTY_CHAIN_SIGHT * EMPTY_CHAIN_SIGHT
 					&& level.clip(new net.minecraft.world.level.ClipContext(folk.getEyePosition(), chain, net.minecraft.world.level.ClipContext.Block.VISUAL,
 						net.minecraft.world.level.ClipContext.Fluid.NONE, folk)).getType() == net.minecraft.world.phys.HitResult.Type.MISS) {
 					saw = folk;
@@ -432,6 +434,37 @@ public final class StoryHard {
 		Speech.say(level, saw, Dialects.trShared(saw, "speech.jaymoskingdoms.hard.loose." + level.getRandom().nextInt(LOOSE_LINES)), Speech.RED, LOOSE_SIGHT);
 		player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.hard.chains.hunted").withStyle(ChatFormatting.GRAY));
 		JaymosKingdoms.LOGGER.info("{}'s escape was seen by camp {}", player.getScoreboardName(), loose.camp());
+	}
+
+	/** Those loose from camp {@code camp}'s chains whom it hasn't missed yet. */
+	static List<UUID> looseFrom(int camp) {
+		List<UUID> out = new java.util.ArrayList<>();
+		for (Map.Entry<UUID, Loose> e : LOOSE.entrySet()) {
+			if (e.getValue().camp() == camp) {
+				out.add(e.getKey());
+			}
+		}
+		return out;
+	}
+
+	/** Camp {@code camp} misses whoever got loose from its chains (the keeper's key is gone: CampNights): it hunts them. */
+	static void missed(MinecraftServer server, int camp) {
+		for (UUID id : looseFrom(camp)) {
+			ServerPlayer player = server.getPlayerList().getPlayer(id);
+			if (player != null) {
+				missed(player);
+			}
+		}
+	}
+
+	/** {@code player}, loose, is missed by their camp (its watch beast barked at them, or the keeper found his key gone): it hunts them. */
+	static void missed(ServerPlayer player) {
+		Loose loose = LOOSE.remove(player.getUUID());
+		if (loose == null) {
+			return;
+		}
+		LifeStory.startHunt(player.level().getServer(), player, loose.camp());
+		player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.hard.chains.hunted").withStyle(ChatFormatting.GRAY));
 	}
 
 	/**

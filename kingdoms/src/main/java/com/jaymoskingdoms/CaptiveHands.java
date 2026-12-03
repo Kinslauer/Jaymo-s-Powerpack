@@ -1,11 +1,18 @@
 package com.jaymoskingdoms;
 
+import com.mojang.serialization.Codec;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -25,8 +32,10 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.SwingAnimation;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Andy (2026-12-03): captives need more to do than "wait around till night, doing literally nothing". With nothing in hand
@@ -39,6 +48,8 @@ import net.minecraft.world.level.block.state.BlockState;
  * <li><b>Scrape at the ground</b> for something to work with: right click dirt, grass, sand or gravel within reach. Now and
  * then it turns up a rock (to beat a chain) or flint (sharp enough for a rope): gravel most often ({@link #GRAVEL_FIND}),
  * sand less, earth least. A captor who sees it barks at them, and that scrape finds nothing; it isn't acting up.</li>
+ * <li><b>Hide something in the ground</b> (Andy, 2026-12-03): with it in the off hand, right click dirt, sand or gravel
+ * within reach ({@link #bury}). A camp's search never finds it ({@link CampNights}); a scrape there digs it back up.</li>
  * </ul>
  * Fellow captives tell you of both ({@link PrisonTalk}), and the camp being off at a round ({@link CaptorRounds}) is the time
  * for them.
@@ -56,6 +67,10 @@ final class CaptiveHands {
 	static final double REACH = 2.5;
 	/** Lines a captor barks at one scraping. */
 	static final int BARK_LINES = 3;
+
+	/** What captives have buried in the ground (block position → the things), kept on the Overworld. */
+	static final AttachmentType<Map<String, List<ItemStack>>> BURIED = AttachmentRegistry.create(JaymosKingdoms.id("captive_buried"),
+		builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, ItemStack.OPTIONAL_CODEC.listOf())));
 
 	/** Player → the game time of their last go. */
 	private static final Map<UUID, Long> LAST = new HashMap<>();
@@ -77,10 +92,23 @@ final class CaptiveHands {
 			}
 			BlockState ground = level.getBlockState(pos);
 			if (diggable(ground) && net.minecraft.world.phys.Vec3.atCenterOf(pos).distanceToSqr(sp.getEyePosition()) <= REACH * REACH + 4.0) {
-				scrape(server, sp, pos, ground);
+				if (!sp.getOffhandItem().isEmpty()) {
+					bury(server, sp, pos, ground);
+				} else {
+					scrape(server, sp, pos, ground);
+				}
 				return InteractionResult.SUCCESS;
 			}
 			return InteractionResult.PASS;
+		});
+		// (the turned earth dug out some other way: what was hidden there comes up with it)
+		PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, be) -> {
+			if (level instanceof ServerLevel server && !buried(server, pos).isEmpty()) {
+				for (ItemStack stack : buried(server, pos)) {
+					Block.popResource(server, pos, stack.copy());
+				}
+				unbury(server, pos);
+			}
 		});
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> LAST.remove(handler.player.getUUID()));
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> LAST.clear());
@@ -113,8 +141,12 @@ final class CaptiveHands {
 			level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, level.getBlockState(stake.below())), stake.getX() + 0.5, stake.getY() + 0.05,
 				stake.getZ() + 0.5, 3, 0.2, 0.02, 0.2, 0.05);
 		}
-		if (CaptiveConduct.behaving(player) && CaptiveConduct.watched(player) && random.nextFloat() < SEEN_CHANCE) {
+		if (CaptiveConduct.behaving(player) && CaptiveConduct.caughtAtIt(player) && random.nextFloat() < SEEN_CHANCE) {
 			CaptiveConduct.actUp(player, "worry");
+		}
+		if (!tether.rope()) {
+			// (the stake rocked in the ground: a small noise, that may wake a sleeper near: CampNights)
+			CampNights.noise(level, Vec3.atCenterOf(stake), false);
 		}
 		if (Shackles.advance(player, tether, tether.rope() ? Shackles.KNOT : Shackles.STAKE, tether.rope() ? "worrying" : "rocking",
 			tether.rope() ? "untied" : "stake") && !tether.rope()) {
@@ -142,12 +174,21 @@ final class CaptiveHands {
 		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), pos.getX() + 0.5, pos.getY() + 1.05, pos.getZ() + 0.5, 5, 0.25, 0.05, 0.25, 0.05);
 		level.playSound(null, pos, gravel ? SoundEvents.GRAVEL_HIT : sand ? SoundEvents.SAND_HIT : SoundEvents.ROOTED_DIRT_HIT, SoundSource.PLAYERS, 0.6F,
 			0.9F + random.nextFloat() * 0.2F);
-		if (CaptiveConduct.behaving(player) && CaptiveConduct.watched(player)) {
+		if (seen(level, player, random)) {
 			// seen: barked at, and this scrape finds nothing (it isn't acting up)
-			Mob barker = watcher(player);
-			if (barker != null && random.nextFloat() < 0.5F) {
-				Speech.say(level, barker, Dialects.trShared(barker, "speech.jaymoskingdoms.rounds.bark." + random.nextInt(BARK_LINES)), Speech.RED, 16.0);
+			return;
+		}
+		List<ItemStack> hidden = buried(level, pos);
+		if (!hidden.isEmpty()) {
+			// what was buried here, dug back up
+			unbury(level, pos);
+			for (ItemStack stack : hidden) {
+				if (!player.getInventory().add(stack.copy())) {
+					player.spawnAtLocation(level, stack.copy());
+				}
 			}
+			level.playSound(null, pos, SoundEvents.ROOTED_DIRT_BREAK, SoundSource.PLAYERS, 0.7F, 1.1F);
+			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.nights.dug_up").withStyle(ChatFormatting.GRAY));
 			return;
 		}
 		float chance = gravel ? GRAVEL_FIND : sand ? SAND_FIND : EARTH_FIND;
@@ -166,13 +207,68 @@ final class CaptiveHands {
 		return BuiltInRegistries.ITEM.getOptional(Identifier.fromNamespaceAndPath("jaymospowers", "stone_rock")).orElse(Items.FLINT);
 	}
 
-	/** A captor who can see {@code player}, or null. */
-	private static Mob watcher(ServerPlayer player) {
-		int camp = StoryHard.shackleCamp(player);
-		for (Mob m : player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(CaptiveConduct.WATCH_RANGE),
-			m -> m.isAlive() && CaptiveConduct.captor(m, camp) && !CaptorRounds.away(m) && m.hasLineOfSight(player))) {
-			return m;
+	/**
+	 * Whether {@code player}, at the ground, is seen (by a captor, who barks at them, or by the camp's watch beast, which
+	 * barks: {@link CaptiveConduct#caughtAtIt}).
+	 */
+	private static boolean seen(ServerLevel level, ServerPlayer player, RandomSource random) {
+		if (!CaptiveConduct.behaving(player) || !CaptiveConduct.caughtAtIt(player)) {
+			return false;
 		}
-		return null;
+		Mob barker = CaptiveConduct.watcher(player);
+		if (barker != null && random.nextFloat() < 0.5F) {
+			Speech.say(level, barker, Dialects.trShared(barker, "speech.jaymoskingdoms.rounds.bark." + random.nextInt(BARK_LINES)), Speech.RED, 16.0);
+		}
+		return true;
+	}
+
+	// ---- hiding things in the ground ---------------------------------------------------------------------------------
+
+	/**
+	 * (Andy, 2026-12-03) {@code player}, kneeling with nothing in the main hand, pushes what's in their off hand into the
+	 * ground at {@code pos}: the earth there is turned ({@link Blocks#COARSE_DIRT} on soil), and a camp's search never finds it
+	 * ({@link CampNights#patDown}). A scrape there digs it back up. Not where a captor (or the beast) sees them.
+	 */
+	private static void bury(ServerLevel level, ServerPlayer player, BlockPos pos, BlockState ground) {
+		if (!ready(player, SCRAPE_TICKS)) {
+			return;
+		}
+		RandomSource random = player.getRandom();
+		player.swing(InteractionHand.OFF_HAND, SwingAnimation.DEFAULT, true);
+		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), pos.getX() + 0.5, pos.getY() + 1.05, pos.getZ() + 0.5, 5, 0.25, 0.05, 0.25, 0.05);
+		level.playSound(null, pos, ground.is(Blocks.GRAVEL) ? SoundEvents.GRAVEL_HIT : ground.is(BlockTags.SAND) ? SoundEvents.SAND_HIT : SoundEvents.ROOTED_DIRT_HIT,
+			SoundSource.PLAYERS, 0.6F, 0.9F + random.nextFloat() * 0.2F);
+		if (seen(level, player, random)) {
+			return;
+		}
+		ItemStack stack = player.getOffhandItem().copy();
+		player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+		Map<String, List<ItemStack>> all = new HashMap<>(level.getAttachedOrElse(BURIED, Map.of()));
+		List<ItemStack> here = new ArrayList<>(all.getOrDefault(Long.toString(pos.asLong()), List.of()));
+		here.add(stack);
+		all.put(Long.toString(pos.asLong()), List.copyOf(here));
+		level.setAttached(BURIED, Map.copyOf(all));
+		if (ground.is(BlockTags.DIRT) && !ground.is(Blocks.COARSE_DIRT)) {
+			level.setBlock(pos, Blocks.COARSE_DIRT.defaultBlockState(), 3);
+		}
+		level.playSound(null, pos, SoundEvents.ROOTED_DIRT_PLACE, SoundSource.PLAYERS, 0.7F, 0.9F);
+		player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.nights.buried", stack.getHoverName()).withStyle(ChatFormatting.GRAY));
+	}
+
+	/** What's buried at {@code pos} (empty if nothing). */
+	static List<ItemStack> buried(ServerLevel level, BlockPos pos) {
+		ServerLevel overworld = Factions.level(level.getServer());
+		if (level != overworld) {
+			return List.of();
+		}
+		return overworld.getAttachedOrElse(BURIED, Map.of()).getOrDefault(Long.toString(pos.asLong()), List.of());
+	}
+
+	/** Nothing is buried at {@code pos} any more. */
+	private static void unbury(ServerLevel level, BlockPos pos) {
+		Map<String, List<ItemStack>> all = new HashMap<>(level.getAttachedOrElse(BURIED, Map.of()));
+		if (all.remove(Long.toString(pos.asLong())) != null) {
+			level.setAttached(BURIED, Map.copyOf(all));
+		}
 	}
 }

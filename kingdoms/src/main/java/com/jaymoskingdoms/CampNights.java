@@ -1,0 +1,1092 @@
+package com.jaymoskingdoms;
+
+import com.mojang.serialization.Codec;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.particles.ItemParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.hoglin.Hoglin;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.SwingAnimation;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Andy (2026-12-03, the captive-escape picks): a camp holding a player in chains keeps a night of its own round them.
+ * <ul>
+ * <li><b>Sleep</b>: at {@link #BED} most of the band lies down round the fire, on the ground where they sit or in a ring
+ * about it ({@link #ASLEEP}, drawn lying on their side by the client's {@code CampSleepPose}); those already in a tent's
+ * bed stay there. Sleepers see nothing ({@link CaptiveConduct#watched} passes them over), are woken by a noise near them
+ * ({@link #noise}: a chain beaten, a beast's bark, a captive dealt with), get up at dawn ({@link #DAWN}), and all of them
+ * at once when the camp is in a fight.</li>
+ * <li><b>The beat</b>: one stays up as the watch and walks a fixed loop round the captives ({@link #BEAT_POINTS} posts,
+ * {@link #BEAT_RADIUS} out), pausing at each; walking his beat he sees only what's in front of him ({@link #walking},
+ * {@link Exposure#sees}). At midnight ({@link #MIDNIGHT}) he wakes another and lies down.</li>
+ * <li><b>A drinking night</b>: after a share-out ({@link CaptorRounds} SHARE) a jug goes round the fire and they sing louder
+ * ({@link Firesides}); they go to bed late ({@link #BED_DRUNK}) and sleep till mid-morning ({@link #WAKE_DRUNK}), through
+ * any small noise; after midnight the watch now and then sits down and dozes for a minute ({@link #DOZE_TICKS}).</li>
+ * <li><b>The keeper</b>: one of the band carries the key to the camp's chains ({@link #KEEPER}, {@link #KEY_ON}). At dusk
+ * ({@link #DUSK_FROM}) he goes round the captives, standing over each to look at their chain. On a drinking night he dozes
+ * off sitting by the captives. His key is lifted as any pocket is ({@link Pickpocket}): a captive caught at it is acting
+ * up. The key ({@link #key}) opens this camp's chains at once: your own (use it) and any fellow captive's (use it on them).
+ * He misses it the next time he wakes or checks the chains: one still in chains who has it is found out, and the camp hunts
+ * whoever got loose ({@link StoryHard#missed}). He has a spare by the next dusk.</li>
+ * <li><b>The watch beast</b>: each camp keeps one tied up by its captives ({@link #BEAST}): a wolf for bandits and
+ * barbarians, a hoglin for orcs, a froglin for goblins, a ravager for illagers, a parrot for pirates. It barks at a captive
+ * at their bonds or the ground, slipping their shackle or loose ({@link #barks}), which wakes the camp near it; scraps of
+ * food tossed to it win it over, {@link #TRUST} and it lets that captive be.</li>
+ * <li><b>Searches</b>: at dawn, and right after a captive's been dealt with for acting up, a captor pats them down and takes
+ * rocks, flint, shards, blades, lockpicks and keys ({@link #contraband}). What's buried in the ground beside them
+ * ({@link CaptiveHands}) is never found.</li>
+ * </ul>
+ */
+public final class CampNights {
+	/** Looked over this often (ticks). */
+	static final int EVERY = 10;
+	/** When the band goes to bed, and gets up (time of day): an ordinary night, and a drinking night. */
+	static final long BED = 15000L, DAWN = 23500L, BED_DRUNK = 17500L, WAKE_DRUNK = 4000L;
+	/** The watch hands over at midnight. */
+	static final long MIDNIGHT = 18000L;
+	/** The keeper goes round the chains between these times (before supper). */
+	static final long DUSK_FROM = 11200L, DUSK_TO = 12000L;
+	/** The jug goes round from supper's end till bed on a drinking night. */
+	static final long JUG_FROM = 13800L;
+	/** The camp's people this near the captives (blocks) are the band. */
+	static final double BAND = 48.0;
+	/** The beat: how many posts, how far out from the captives (blocks), how long he stops at each (ticks). */
+	static final int BEAT_POINTS = 6, PAUSE_LEAST = 60, PAUSE_MORE = 80;
+	static final double BEAT_RADIUS = 6.0;
+	/** Close enough to a spot (blocks). */
+	static final double ARRIVE = 1.4;
+	/** A drinking night after midnight: the chance at each post the watch dozes off, and for how long (ticks). */
+	static final float DOZE_CHANCE = 0.3F;
+	static final int DOZE_TICKS = 1200;
+	/** How long one woken by a noise stays up before lying down again (ticks). */
+	static final int WOKEN_TICKS = 400;
+	/** How long one walks to bed before lying down where they are (ticks). */
+	static final int BED_WALK = 600;
+	/** After a fight, how long nobody sleeps (ticks). */
+	static final int ALARM_TICKS = 2400;
+	/** The keeper: how long he stands over each captive at dusk (ticks), and how long he tries to reach one. */
+	static final int CHECK_TICKS = 50, CHECK_WALK = 300;
+	/** How close the keeper sits by the captives on a drinking night (blocks). */
+	static final double KEEPER_BY = 2.5;
+	/** A search: how close the searcher comes (blocks), and how long they try to reach the captive (ticks). */
+	static final double SEARCH_REACH = 2.0;
+	static final int SEARCH_WALK = 400;
+	/** The beast: how far it sees (blocks), how far from the captives it's tied (blocks), how often it may bark (ticks). */
+	static final double BEAST_SIGHT = 12.0, BEAST_POST = 3.5, BEAST_EATS = 2.5;
+	static final int BARK_GAP = 60, BEAST_RETRY = 6000;
+	/** Scraps fed before it lets a captive be. */
+	static final int TRUST = 3;
+	/** The chance its bark brings a captor down on a slam or a saw stroke it saw. */
+	static final float BARK_DRAWS = 0.5F;
+	/** How far a noise carries to sleepers (blocks): a small one (a bark, a stake rocked), a big one (a chain beaten, a beating). */
+	static final double SMALL_NOISE = 10.0, BIG_NOISE = 16.0;
+	/** The chance each sleeper near a noise wakes: a small one, a big one, a big one on a drinking night. */
+	static final float WAKE_SMALL = 0.5F, WAKE_BIG = 0.8F, WAKE_DRUNK_BIG = 0.1F;
+	/** How far their words carry (blocks). */
+	static final double SPEECH = 20.0;
+	/** Lines per kind (lang part {@code camp-nights.json}). */
+	static final int LINES = 3;
+
+	/** Lying asleep ({@link #LIE}) or dozing where they sit ({@link #DOZE}), for the client to draw. Not kept. */
+	public static final int LIE = 1, DOZE = 2;
+	public static final AttachmentType<Integer> ASLEEP = AttachmentRegistry.create(JaymosKingdoms.id("camp_asleep"),
+		builder -> builder.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
+	/** On the keeper: the camp whose chains he keeps. */
+	static final AttachmentType<Integer> KEEPER = AttachmentRegistry.create(JaymosKingdoms.id("camp_keeper"), builder -> builder.persistent(Codec.INT));
+	/** On the keeper: he has the key on him. */
+	static final AttachmentType<Boolean> KEY_ON = AttachmentRegistry.create(JaymosKingdoms.id("camp_key_on"), builder -> builder.persistent(Codec.BOOL));
+	/** On the keeper: the day (game time / a day) he found the key gone; a spare comes the dusk after. */
+	static final AttachmentType<Long> KEY_LOST = AttachmentRegistry.create(JaymosKingdoms.id("camp_key_lost"), builder -> builder.persistent(Codec.LONG));
+	/** On a watch beast: the camp it's kept by. */
+	static final AttachmentType<Integer> BEAST = AttachmentRegistry.create(JaymosKingdoms.id("camp_beast"), builder -> builder.persistent(Codec.INT));
+	/** On a watch beast: player → the scraps they've fed it. */
+	static final AttachmentType<Map<String, Integer>> FED = AttachmentRegistry.create(JaymosKingdoms.id("camp_beast_fed"),
+		builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, Codec.INT)));
+	/** A shackle key's lock id: this, with the camp's id in the low half. */
+	static final long KEY_BASE = 0x4348414E00000000L;
+
+	/** One camp's night (and the dusk and dawn either side). */
+	private static final class Night {
+		final int camp;
+		boolean sleeping;
+		long alarmUntil;
+		@Nullable Mob watch;
+		boolean second;
+		int post;
+		long pauseUntil, dozeUntil;
+		final Map<Mob, Long> walking = new IdentityHashMap<>(), woken = new IdentityHashMap<>();
+		long checkedDay = -1L;
+		@Nullable Mob checking;
+		final Deque<LivingEntity> toCheck = new ArrayDeque<>();
+		long checkSince, checkAt;
+		@Nullable Mob searcher;
+		final Deque<UUID> toSearch = new ArrayDeque<>();
+		long searchSince;
+		@Nullable Mob beast;
+		long beastTried = Long.MIN_VALUE, jugAt;
+		final Map<UUID, Long> barked = new HashMap<>();
+		long seen;
+
+		Night(int camp) {
+			this.camp = camp;
+		}
+	}
+
+	private static final Map<Integer, Night> NIGHTS = new HashMap<>();
+	/** Camp → the game time its drinking night is over (mid-morning after). */
+	private static final Map<Integer, Long> DRUNK = new HashMap<>();
+	/** Everyone a night has its hands on (asleep, walking to bed, on the beat, at the chains, searching): left alone by the fire. */
+	private static final Set<Mob> CLAIMED = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
+
+	private CampNights() {
+	}
+
+	static void register() {
+		ServerTickEvents.END_SERVER_TICK.register(CampNights::tick);
+		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+			NIGHTS.clear();
+			DRUNK.clear();
+			CLAIMED.clear();
+		});
+		// the keeper's key: used in chains, it opens your own shackle
+		UseItemCallback.EVENT.register((player, level, hand) -> {
+			if (!(player instanceof ServerPlayer sp) || !(level instanceof ServerLevel) || hand != InteractionHand.MAIN_HAND || !StoryHard.shackled(sp)) {
+				return InteractionResult.PASS;
+			}
+			int camp = keyCamp(sp.getMainHandItem());
+			if (camp < 0 || camp != StoryHard.shackleCamp(sp)) {
+				return InteractionResult.PASS;
+			}
+			sp.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+			sp.level().playSound(null, sp.getX(), sp.getEyeY() - 0.3, sp.getZ(), SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.PLAYERS, 0.6F, 1.4F);
+			StoryHard.free(sp, "key");
+			return InteractionResult.SUCCESS;
+		});
+		// the keeper's key falls where he does
+		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+			if (entity.hasAttached(KEEPER) && Boolean.TRUE.equals(entity.getAttached(KEY_ON)) && entity.level() instanceof ServerLevel level) {
+				entity.setAttached(KEY_ON, false);
+				entity.spawnAtLocation(level, key(entity.getAttachedOrElse(KEEPER, -1)));
+			}
+		});
+	}
+
+	// ---- asked by the rest -------------------------------------------------------------------------------------------
+
+	/** {@code e} is asleep (lying down or dozing) at a camp's night. */
+	public static boolean asleep(LivingEntity e) {
+		return e.hasAttached(ASLEEP);
+	}
+
+	/** {@code m} walks the beat: he sees only what's in front of him. */
+	static boolean walking(Mob m) {
+		for (Night n : NIGHTS.values()) {
+			if (n.watch == m) {
+				return !asleep(m);
+			}
+		}
+		return false;
+	}
+
+	/** {@code m} is in a night's hands just now (the fire leaves them be). */
+	static boolean claimed(Mob m) {
+		return CLAIMED.contains(m) || asleep(m);
+	}
+
+	/** Camp {@code camp} is on a drinking night (from the share-out till mid-morning after). */
+	static boolean drinking(int camp, long now) {
+		Long until = DRUNK.get(camp);
+		return until != null && now < until;
+	}
+
+	/** A share-out at camp {@code camp} is done: tonight they drink. */
+	static void sharedOut(ServerLevel level, int camp) {
+		long dayTime = level.getOverworldClockTime() % 24000L;
+		DRUNK.put(camp, level.getGameTime() + (24000L - dayTime) + WAKE_DRUNK);
+	}
+
+	/** {@code e} keeps a camp's chains and has the key on him: a pocket worth picking. */
+	static boolean keyOn(LivingEntity e) {
+		return e.hasAttached(KEEPER) && Boolean.TRUE.equals(e.getAttached(KEY_ON));
+	}
+
+	/** Lifted from {@code mark}: the key to its camp's chains, if he keeps them and has it on him; else nothing. */
+	static ItemStack liftKey(LivingEntity mark) {
+		if (!keyOn(mark)) {
+			return ItemStack.EMPTY;
+		}
+		mark.setAttached(KEY_ON, false);
+		return key(mark.getAttachedOrElse(KEEPER, -1));
+	}
+
+	/** The key to camp {@code camp}'s chains. */
+	static ItemStack key(int camp) {
+		ItemStack key = new ItemStack(Locks.KEY);
+		key.set(Locks.LOCK_ID, KEY_BASE | (camp & 0xFFFFFFFFL));
+		key.set(DataComponents.ITEM_NAME, Component.translatable("item.jaymoskingdoms.shackle_key"));
+		return key;
+	}
+
+	/** The camp whose chains {@code stack} opens, or -1 (not a shackle key). */
+	static int keyCamp(ItemStack stack) {
+		if (stack.isEmpty() || Locks.KEY == null || !stack.is(Locks.KEY)) {
+			return -1;
+		}
+		Long id = stack.get(Locks.LOCK_ID);
+		return id == null || (id & 0xFFFFFFFF00000000L) != KEY_BASE ? -1 : (int)(id & 0xFFFFFFFFL);
+	}
+
+	/**
+	 * {@code player} uses what's in their hand on {@code captive}, a fellow captive in chains: with the key to the chains of
+	 * the camp holding them, they're free. True if it was that key.
+	 */
+	static boolean unlock(ServerLevel level, ServerPlayer player, Villager captive) {
+		int camp = keyCamp(player.getMainHandItem());
+		if (camp < 0) {
+			return false;
+		}
+		Camps.CampData data = Camps.data(level.getServer(), camp);
+		if (data == null || !captive.blockPosition().closerThan(data.center(), BAND + 16.0)) {
+			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.nights.wrong_key").withStyle(ChatFormatting.GRAY));
+			return true;
+		}
+		level.playSound(null, captive.getX(), captive.getY(), captive.getZ(), SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.NEUTRAL, 0.6F, 1.4F);
+		Captives.free(level, player, captive);
+		return true;
+	}
+
+	/** A noise at {@code at}: sleepers near enough may wake (a {@code big} one carries further and rouses even the drunk now and then). */
+	static void noise(ServerLevel level, Vec3 at, boolean big) {
+		double range = big ? BIG_NOISE : SMALL_NOISE;
+		long now = level.getGameTime();
+		RandomSource random = level.getRandom();
+		for (Night n : NIGHTS.values()) {
+			if (!n.sleeping) {
+				continue;
+			}
+			boolean drunk = drinking(n.camp, now);
+			if (drunk && !big) {
+				// (they sleep it off through any small noise)
+				continue;
+			}
+			float chance = !big ? WAKE_SMALL : drunk ? WAKE_DRUNK_BIG : WAKE_BIG;
+			for (Mob m : level.getEntitiesOfClass(Mob.class, new AABB(at, at).inflate(range), m -> m.getAttachedOrElse(ASLEEP, 0) == LIE)) {
+				if (random.nextFloat() < chance && member(m, n.camp)) {
+					wake(level, n, m, at, now);
+				}
+			}
+		}
+	}
+
+	/** The camp's watch beast sees {@code player} at their bonds or the ground and barks (now and then). True if it saw. */
+	static boolean barks(ServerPlayer player) {
+		Night n = NIGHTS.get(StoryHard.shackleCamp(player));
+		if (n == null || !sees(n, player)) {
+			return false;
+		}
+		bark(player.level(), n, player);
+		return true;
+	}
+
+	/** {@code player}'s camp keeps a watch beast, near them. */
+	static boolean beastNear(ServerPlayer player) {
+		Night n = NIGHTS.get(StoryHard.shackleCamp(player));
+		return n != null && n.beast != null && n.beast.isAlive() && n.beast.distanceToSqr(player) < BAND * BAND;
+	}
+
+	/** The watch beast's bark at a captive's work brings a captor down on a slam or a stroke ({@link Shackles}). */
+	static boolean barkDraws(ServerPlayer player) {
+		return barks(player) && player.getRandom().nextFloat() < BARK_DRAWS;
+	}
+
+	// ---- the tick ----------------------------------------------------------------------------------------------------
+
+	private static void tick(MinecraftServer server) {
+		if (server.getTickCount() % EVERY != 0) {
+			return;
+		}
+		ServerLevel level = Factions.level(server);
+		long now = level.getGameTime();
+		long dayTime = level.getOverworldClockTime() % 24000L;
+		DRUNK.values().removeIf(until -> until <= now);
+		Map<Integer, List<ServerPlayer>> held = new HashMap<>();
+		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			if (player.isAlive() && !player.isSpectator() && player.level() == level && StoryHard.shackled(player)) {
+				int camp = StoryHard.shackleCamp(player);
+				if (camp >= 0) {
+					held.computeIfAbsent(camp, k -> new ArrayList<>()).add(player);
+				}
+			}
+		}
+		for (Map.Entry<Integer, List<ServerPlayer>> e : held.entrySet()) {
+			Night n = NIGHTS.computeIfAbsent(e.getKey(), Night::new);
+			n.seen = now;
+			step(level, n, e.getValue(), now, dayTime);
+		}
+		for (Night n : new ArrayList<>(NIGHTS.values())) {
+			if (n.seen != now) {
+				// nobody held there now: the camp goes back to its own ways
+				end(level, n);
+				NIGHTS.remove(n.camp);
+			}
+		}
+	}
+
+	private static void step(ServerLevel level, Night n, List<ServerPlayer> players, long now, long dayTime) {
+		Faction f = Factions.get(level.getServer(), n.camp);
+		if (f == null) {
+			end(level, n);
+			return;
+		}
+		Camps.CampData data = Camps.data(level.getServer(), n.camp);
+		BlockPos center = data != null ? data.center() : f.seat();
+		Vec3 anchor = anchor(players);
+		List<Mob> band = level.getEntitiesOfClass(Mob.class, new AABB(BlockPos.containing(anchor)).inflate(BAND), m -> member(m, n.camp));
+		boolean drunk = drinking(n.camp, now);
+		boolean fight = false;
+		for (Mob m : band) {
+			if (m.getTarget() != null || Comrades.target(m) != null) {
+				fight = true;
+				break;
+			}
+		}
+		if (fight) {
+			n.alarmUntil = now + ALARM_TICKS;
+		}
+		boolean night = now >= n.alarmUntil && (drunk ? dayTime >= BED_DRUNK || dayTime < WAKE_DRUNK : dayTime >= BED && dayTime < DAWN);
+		Mob keeper = keeper(level, n, band, dayTime, now);
+		if (night) {
+			sleep(level, n, band, keeper, anchor, center, now, dayTime, drunk);
+		} else if (n.sleeping) {
+			dawn(level, n, players, keeper, now, fight);
+		} else {
+			if (keeper != null && dayTime >= DUSK_FROM && dayTime < DUSK_TO && n.checkedDay != now / 24000L && n.searcher != keeper) {
+				startCheck(level, n, keeper, players, anchor, now);
+			}
+			if (drunk && dayTime >= JUG_FROM) {
+				jug(level, n, band, now);
+			}
+		}
+		check(level, n, players, now);
+		search(level, n, band, now);
+		beast(level, n, players, anchor, now);
+	}
+
+	/** The middle of the captives held at a camp. */
+	private static Vec3 anchor(List<ServerPlayer> players) {
+		double x = 0.0, y = 0.0, z = 0.0;
+		for (ServerPlayer p : players) {
+			StoryHard.Shackle s = p.getAttached(StoryHard.SHACKLE);
+			Vec3 at = s != null ? Vec3.atBottomCenterOf(s.at()) : p.position();
+			x += at.x;
+			y += at.y;
+			z += at.z;
+		}
+		int k = Math.max(1, players.size());
+		return new Vec3(x / k, y / k, z / k);
+	}
+
+	/** One of camp {@code camp}'s band: grown, a person, theirs, not downed or bound. */
+	private static boolean member(Mob m, int camp) {
+		if (!m.isAlive() || m.isRemoved() || m.isBaby() || m.isNoAi() || Downed.isDowned(m) || Captives.bound(m) || !Temperaments.humanoid(m)) {
+			return false;
+		}
+		Faction f = Factions.get(m.level().getServer(), camp);
+		return f != null && (Captors.ofCamp(m, f) || ("f:" + camp).equals(Comrades.side(m)));
+	}
+
+	// ---- the night ---------------------------------------------------------------------------------------------------
+
+	private static void sleep(ServerLevel level, Night n, List<Mob> band, @Nullable Mob keeper, Vec3 anchor, BlockPos center, long now, long dayTime,
+		boolean drunk) {
+		RandomSource random = level.getRandom();
+		BlockPos fire = Firesides.findFire(level, center);
+		Vec3 hearth = Vec3.atBottomCenterOf(fire != null ? fire : center);
+		boolean late = dayTime >= MIDNIGHT || dayTime < DUSK_FROM;
+		if (!n.sleeping) {
+			n.sleeping = true;
+			n.watch = null;
+			n.second = late;
+			n.toCheck.clear();
+			n.checking = null;
+			Mob caller = keeper != null ? keeper : band.isEmpty() ? null : band.get(random.nextInt(band.size()));
+			if (caller != null) {
+				say(level, caller, drunk ? "bed_drunk" : "bed", Speech.WHITE);
+			}
+		}
+		// the watch: one up, walking the beat; at midnight he wakes another and lies down
+		if (n.watch != null && (!band.contains(n.watch) || n.watch.getTarget() != null)) {
+			lieDown(level, n, n.watch, hearth);
+			n.watch = null;
+		}
+		if (late && !n.second) {
+			n.second = true;
+			Mob old = n.watch;
+			n.watch = pickWatch(band, keeper, old, random);
+			if (old != null) {
+				if (n.watch != null) {
+					say(level, old, "handover", Speech.WHITE);
+				}
+				release(n, old);
+				lieDown(level, n, old, hearth);
+			}
+			if (n.watch != null) {
+				up(n, n.watch);
+			}
+		}
+		if (n.watch == null) {
+			n.watch = pickWatch(band, keeper, null, random);
+			if (n.watch != null) {
+				up(n, n.watch);
+			}
+		}
+		int i = 0;
+		for (Mob m : band) {
+			i++;
+			if (CaptiveConduct.dealing(m) || m.isSleeping()) {
+				// (one dealing with a captive gets on with it; one in a tent's bed sleeps there)
+				continue;
+			}
+			if (m == n.watch) {
+				beat(level, n, m, anchor, now, drunk && late, random);
+				continue;
+			}
+			if (m == keeper && drunk) {
+				// a drinking night: the keeper nods off sitting by the captives
+				CLAIMED.add(m);
+				if (!asleep(m)) {
+					long since = n.walking.computeIfAbsent(m, k -> now);
+					if (walk(m, ground(level, anchor.add(KEEPER_BY, 0.0, 0.0), anchor.y), now) || now - since > BED_WALK) {
+						n.walking.remove(m);
+						GroundSeats.sitDown(m, anchor);
+						m.setAttached(ASLEEP, DOZE);
+					}
+				}
+				continue;
+			}
+			Long woke = n.woken.get(m);
+			if (woke != null) {
+				if (now < woke) {
+					continue;
+				}
+				n.woken.remove(m);
+			}
+			if (asleep(m)) {
+				m.getNavigation().stop();
+				if (!GroundSeats.sitting(m) && m.onGround() && !m.isPassenger()) {
+					GroundSeats.sitDown(m, hearth);
+				}
+				continue;
+			}
+			if (Firesides.sitting(m) && GroundSeats.sitting(m)) {
+				// asleep where they sat by the fire
+				Firesides.release(m);
+				lieDown(level, n, m, hearth);
+				continue;
+			}
+			CLAIMED.add(m);
+			long since = n.walking.computeIfAbsent(m, k -> now);
+			Vec3 bed = fire != null ? Firesides.ringSeat(level, fire, i, band.size()) : hearth.add(Mth.cos(i) * 3.0, 0.0, Mth.sin(i) * 3.0);
+			if (walk(m, bed, now) || now - since > BED_WALK) {
+				n.walking.remove(m);
+				lieDown(level, n, m, hearth);
+			}
+		}
+	}
+
+	/** Who takes the watch: one of the band up and about, not the keeper on his own work, not {@code not}; the chief last. */
+	private static @Nullable Mob pickWatch(List<Mob> band, @Nullable Mob keeper, @Nullable Mob not, RandomSource random) {
+		List<Mob> can = new ArrayList<>();
+		for (Mob m : band) {
+			if (m != keeper && m != not && !m.isSleeping() && !CaptiveConduct.dealing(m) && !BandLeaders.isLeader(m)) {
+				can.add(m);
+			}
+		}
+		if (can.isEmpty()) {
+			for (Mob m : band) {
+				if (m != not && !m.isSleeping()) {
+					can.add(m);
+				}
+			}
+		}
+		return can.isEmpty() ? null : can.get(random.nextInt(can.size()));
+	}
+
+	/** {@code m} gets up (off the ground or their seat) and is the night's to move. */
+	private static void up(Night n, Mob m) {
+		m.removeAttached(ASLEEP);
+		m.removeAttached(Firesides.POSE);
+		if (Firesides.sitting(m)) {
+			Firesides.release(m);
+		}
+		GroundSeats.standUp(m);
+		CLAIMED.add(m);
+	}
+
+	/** {@code m} lies down to sleep where they are (on the ground, facing {@code toward}). */
+	private static void lieDown(ServerLevel level, Night n, Mob m, Vec3 toward) {
+		m.getNavigation().stop();
+		m.setShiftKeyDown(false);
+		m.removeAttached(Firesides.POSE);
+		if (!GroundSeats.sitting(m)) {
+			GroundSeats.sitDown(m, toward);
+		}
+		m.setAttached(ASLEEP, LIE);
+		CLAIMED.add(m);
+		n.walking.remove(m);
+	}
+
+	/** {@code m} isn't the night's any more: off the beat, out of bed. */
+	private static void release(Night n, Mob m) {
+		n.walking.remove(m);
+		n.woken.remove(m);
+		if (n.watch == m) {
+			n.watch = null;
+		}
+		CLAIMED.remove(m);
+	}
+
+	/** {@code m} wakes at a noise at {@code at}: up, looking about, for a while. */
+	private static void wake(ServerLevel level, Night n, Mob m, Vec3 at, long now) {
+		m.removeAttached(ASLEEP);
+		GroundSeats.standUp(m);
+		m.getLookControl().setLookAt(at.x, at.y + 1.0, at.z);
+		n.woken.put(m, now + WOKEN_TICKS);
+		if (level.getRandom().nextInt(3) == 0) {
+			say(level, m, "woken", Speech.WHITE);
+		}
+	}
+
+	/** One look at the watch: to the next post, a stop there looking out, and on; on a late drinking night now and then a doze. */
+	private static void beat(ServerLevel level, Night n, Mob m, Vec3 anchor, long now, boolean nodding, RandomSource random) {
+		CLAIMED.add(m);
+		if (now < n.dozeUntil) {
+			m.getNavigation().stop();
+			if (!asleep(m)) {
+				GroundSeats.sitDown(m, anchor);
+				m.setAttached(ASLEEP, DOZE);
+			}
+			return;
+		}
+		if (asleep(m)) {
+			m.removeAttached(ASLEEP);
+			GroundSeats.standUp(m);
+		}
+		double a = Mth.TWO_PI * n.post / BEAT_POINTS;
+		Vec3 post = ground(level, anchor.add(Math.cos(a) * BEAT_RADIUS, 0.0, Math.sin(a) * BEAT_RADIUS), anchor.y);
+		if (!walk(m, post, now)) {
+			return;
+		}
+		if (n.pauseUntil == 0L) {
+			n.pauseUntil = now + PAUSE_LEAST + random.nextInt(PAUSE_MORE);
+		}
+		// at the post: looking out, then back at the captives
+		Vec3 look = (now / 40L) % 2L == 0L ? post.add(post.subtract(anchor)) : anchor;
+		m.getLookControl().setLookAt(look.x, look.y + 1.0, look.z, 10.0F, 30.0F);
+		if (now >= n.pauseUntil) {
+			n.post = (n.post + 1) % BEAT_POINTS;
+			n.pauseUntil = 0L;
+			if (nodding && random.nextFloat() < DOZE_CHANCE) {
+				n.dozeUntil = now + DOZE_TICKS;
+			}
+		}
+	}
+
+	/** Dawn (or mid-morning after a drinking night), or a fight: everyone up; the keeper feels for his key; the captives are searched. */
+	private static void dawn(ServerLevel level, Night n, List<ServerPlayer> players, @Nullable Mob keeper, long now, boolean fight) {
+		n.sleeping = false;
+		boolean drunk = drinking(n.camp, now);
+		Mob speaker = null;
+		for (Mob m : new ArrayList<>(CLAIMED)) {
+			if (m.level() != level || !member(m, n.camp)) {
+				continue;
+			}
+			m.removeAttached(ASLEEP);
+			GroundSeats.standUp(m);
+			release(n, m);
+			if (speaker == null || BandLeaders.isLeader(m)) {
+				speaker = m;
+			}
+		}
+		n.watch = null;
+		n.dozeUntil = 0L;
+		if (fight) {
+			return;
+		}
+		if (speaker != null) {
+			say(level, speaker, drunk ? "wake_drunk" : "wake", Speech.WHITE);
+		}
+		if (keeper != null && !keyOn(keeper)) {
+			missing(level, n, keeper, players, now);
+		}
+		n.toSearch.clear();
+		for (ServerPlayer p : players) {
+			n.toSearch.add(p.getUUID());
+		}
+		n.searchSince = now;
+	}
+
+	/** The night's over for camp {@code n} (nobody held there any more): all up. */
+	private static void end(ServerLevel level, Night n) {
+		for (Mob m : new ArrayList<>(CLAIMED)) {
+			if (m.level() == level && (m.isRemoved() || member(m, n.camp) || m.hasAttached(ASLEEP))) {
+				m.removeAttached(ASLEEP);
+				GroundSeats.standUp(m);
+				CLAIMED.remove(m);
+			}
+		}
+		CLAIMED.removeIf(m -> m.isRemoved() || !m.isAlive());
+		n.sleeping = false;
+		n.watch = null;
+	}
+
+	/** On a drinking night, before bed: the jug goes round the fire. */
+	private static void jug(ServerLevel level, Night n, List<Mob> band, long now) {
+		if (now < n.jugAt) {
+			return;
+		}
+		RandomSource random = level.getRandom();
+		n.jugAt = now + 120 + random.nextInt(160);
+		List<Mob> sat = new ArrayList<>();
+		for (Mob m : band) {
+			if (Firesides.sitting(m)) {
+				sat.add(m);
+			}
+		}
+		if (sat.isEmpty()) {
+			return;
+		}
+		Mob m = sat.get(random.nextInt(sat.size()));
+		m.swing(InteractionHand.OFF_HAND, SwingAnimation.DEFAULT, true);
+		level.playSound(null, m.getX(), m.getEyeY(), m.getZ(), SoundEvents.GENERIC_DRINK.value(), SoundSource.NEUTRAL, 0.8F, 0.8F + random.nextFloat() * 0.2F);
+		if (random.nextInt(2) == 0) {
+			say(level, m, "jug", Speech.YELLOW);
+		}
+	}
+
+	// ---- the keeper --------------------------------------------------------------------------------------------------
+
+	/** Camp {@code n}'s keeper: the one of the band who has the chains; one is given them at dusk if nobody has. */
+	private static @Nullable Mob keeper(ServerLevel level, Night n, List<Mob> band, long dayTime, long now) {
+		Mob keeper = null;
+		for (Mob m : band) {
+			if (m.hasAttached(KEEPER) && m.getAttachedOrElse(KEEPER, -1) == n.camp) {
+				keeper = m;
+				break;
+			}
+		}
+		long day = now / 24000L;
+		if (keeper == null && dayTime >= DUSK_FROM && dayTime < DUSK_TO && !band.isEmpty()) {
+			// one is given the chains to keep: not the chief, if there's another
+			for (Mob m : band) {
+				if (!BandLeaders.isLeader(m) && !m.isSleeping()) {
+					keeper = m;
+					break;
+				}
+			}
+			if (keeper == null) {
+				keeper = band.getFirst();
+			}
+			keeper.setAttached(KEEPER, n.camp);
+			keeper.setAttached(KEY_ON, true);
+		}
+		if (keeper != null && !keyOn(keeper) && dayTime >= DUSK_FROM && dayTime < DUSK_TO) {
+			Long lost = keeper.getAttached(KEY_LOST);
+			if (lost != null && day > lost) {
+				// a spare, by the next dusk
+				keeper.setAttached(KEY_ON, true);
+				keeper.removeAttached(KEY_LOST);
+			}
+		}
+		return keeper;
+	}
+
+	/** Dusk: the keeper sets out round the captives' chains (feeling for his key first). */
+	private static void startCheck(ServerLevel level, Night n, Mob keeper, List<ServerPlayer> players, Vec3 anchor, long now) {
+		n.checkedDay = now / 24000L;
+		if (!keyOn(keeper)) {
+			missing(level, n, keeper, players, now);
+		}
+		n.toCheck.clear();
+		n.toCheck.addAll(players);
+		n.toCheck.addAll(level.getEntitiesOfClass(Villager.class, new AABB(BlockPos.containing(anchor)).inflate(16.0), Captives::bound));
+		n.checking = keeper;
+		n.checkSince = now;
+		n.checkAt = -1L;
+	}
+
+	/** The keeper going round: to each captive, standing over them a while, looking at the chain. */
+	private static void check(ServerLevel level, Night n, List<ServerPlayer> players, long now) {
+		Mob keeper = n.checking;
+		if (keeper == null) {
+			return;
+		}
+		if (!keeper.isAlive() || Downed.isDowned(keeper) || keeper.getTarget() != null || n.toCheck.isEmpty() || n.sleeping) {
+			n.checking = null;
+			n.toCheck.clear();
+			release(n, keeper);
+			return;
+		}
+		CLAIMED.add(keeper);
+		LivingEntity captive = n.toCheck.peekFirst();
+		if (!captive.isAlive() || captive.isRemoved() || captive instanceof ServerPlayer p && !StoryHard.shackled(p)) {
+			n.toCheck.pollFirst();
+			n.checkSince = now;
+			n.checkAt = -1L;
+			return;
+		}
+		if (n.checkAt < 0L) {
+			Vec3 by = captive.position().add(captive.position().subtract(keeper.position()).normalize().scale(-1.2));
+			if (!walk(keeper, by, now) && now - n.checkSince < CHECK_WALK) {
+				return;
+			}
+			n.checkAt = now;
+			keeper.getNavigation().stop();
+			say(level, keeper, "check", Speech.WHITE);
+		}
+		keeper.getLookControl().setLookAt(captive.getX(), captive.getY() + 0.3, captive.getZ());
+		if (now - n.checkAt >= CHECK_TICKS) {
+			keeper.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+			level.playSound(null, captive.getX(), captive.getY(), captive.getZ(), SoundEvents.CHAIN_STEP, SoundSource.NEUTRAL, 0.7F, 0.9F);
+			n.toCheck.pollFirst();
+			n.checkSince = now;
+			n.checkAt = -1L;
+		}
+	}
+
+	/**
+	 * The keeper finds his key gone: a captive still in chains who has it is found out (it's taken back, and that's acting
+	 * up); anyone who got loose, the camp hunts.
+	 */
+	private static void missing(ServerLevel level, Night n, Mob keeper, List<ServerPlayer> players, long now) {
+		if (!keeper.hasAttached(KEY_LOST)) {
+			keeper.setAttached(KEY_LOST, now / 24000L);
+		}
+		say(level, keeper, "key_gone", Speech.RED);
+		for (ServerPlayer p : players) {
+			for (int slot = 0; slot < p.getInventory().getContainerSize(); slot++) {
+				if (keyCamp(p.getInventory().getItem(slot)) == n.camp) {
+					p.getInventory().setItem(slot, ItemStack.EMPTY);
+					keeper.setAttached(KEY_ON, true);
+					keeper.removeAttached(KEY_LOST);
+					CaptiveConduct.actUp(p, "key");
+				}
+			}
+		}
+		StoryHard.missed(level.getServer(), n.camp);
+	}
+
+	// ---- searches ----------------------------------------------------------------------------------------------------
+
+	/** A dawn search under way: the searcher goes to each captive in turn and pats them down. */
+	private static void search(ServerLevel level, Night n, List<Mob> band, long now) {
+		if (n.toSearch.isEmpty() || n.sleeping) {
+			if (n.searcher != null) {
+				release(n, n.searcher);
+				n.searcher = null;
+			}
+			return;
+		}
+		ServerPlayer player = level.getServer().getPlayerList().getPlayer(n.toSearch.peekFirst());
+		if (player == null || !StoryHard.shackled(player) || now - n.searchSince > SEARCH_WALK) {
+			n.toSearch.pollFirst();
+			n.searchSince = now;
+			return;
+		}
+		Mob s = n.searcher;
+		if (s == null || !band.contains(s) || s.getTarget() != null) {
+			s = null;
+			double best = Double.MAX_VALUE;
+			for (Mob m : band) {
+				if (!asleep(m) && !m.isSleeping() && !CaptiveConduct.dealing(m) && m.distanceToSqr(player) < best) {
+					best = m.distanceToSqr(player);
+					s = m;
+				}
+			}
+			n.searcher = s;
+			if (s == null) {
+				return;
+			}
+		}
+		CLAIMED.add(s);
+		if (s.distanceToSqr(player) > SEARCH_REACH * SEARCH_REACH) {
+			if (s.getNavigation().isDone() || now % 40L == 0L) {
+				s.getNavigation().moveTo(player, 0.8);
+			}
+			return;
+		}
+		s.getNavigation().stop();
+		patDown(level, s, player);
+		n.toSearch.pollFirst();
+		n.searchSince = now;
+	}
+
+	/** {@code searcher} pats {@code player} down and takes what a captive mustn't have ({@link #contraband}). */
+	static void patDown(ServerLevel level, Mob searcher, ServerPlayer player) {
+		searcher.getLookControl().setLookAt(player);
+		searcher.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, 0.8F, 0.8F);
+		List<ItemStack> taken = new ArrayList<>();
+		for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+			ItemStack stack = player.getInventory().getItem(slot);
+			if (contraband(stack)) {
+				taken.add(stack.copy());
+				player.getInventory().setItem(slot, ItemStack.EMPTY);
+			}
+		}
+		Speech.sayTo(level, searcher, player, Dialects.trShared(searcher, "speech.jaymoskingdoms.nights." + (taken.isEmpty() ? "search_clean" : "search_found") + "."
+			+ level.getRandom().nextInt(LINES)), Speech.RED);
+		if (taken.isEmpty()) {
+			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.nights.searched_clean").withStyle(ChatFormatting.GRAY));
+			return;
+		}
+		player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.nights.searched", taken.size()).withStyle(ChatFormatting.GRAY));
+		// into the searcher's pockets, where there's room (a key goes back to the keeper)
+		for (ItemStack stack : taken) {
+			int camp = keyCamp(stack);
+			if (camp >= 0) {
+				for (Mob m : level.getEntitiesOfClass(Mob.class, searcher.getBoundingBox().inflate(BAND), m -> m.getAttachedOrElse(KEEPER, -1) == camp)) {
+					m.setAttached(KEY_ON, true);
+					m.removeAttached(KEY_LOST);
+					break;
+				}
+				continue;
+			}
+			if (NpcPockets.has(searcher)) {
+				List<ItemStack> pockets = NpcPockets.pockets(level, searcher);
+				for (int slot = 0; slot < NpcPockets.SLOTS; slot++) {
+					if (slot >= pockets.size() || pockets.get(slot).isEmpty()) {
+						NpcPockets.set(searcher, slot, stack);
+						break;
+					}
+				}
+			}
+		}
+	}
+
+	/** What a captive mustn't have on them: a rock, flint or a shard, a blade, a lockpick, a key. */
+	static boolean contraband(ItemStack stack) {
+		if (stack.isEmpty()) {
+			return false;
+		}
+		if (stack.is(Items.FLINT) || stack.is(Items.SHEARS) || stack.is(ItemTags.SWORDS) || stack.is(ItemTags.AXES) || Lockpicking.isPick(stack)
+			|| Locks.KEY != null && stack.is(Locks.KEY)) {
+			return true;
+		}
+		Identifier id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+		String path = id.getPath();
+		return path.endsWith("_rock") || path.contains("flint_shard") || path.contains("knife") || path.contains("dagger") || path.contains("lockpick");
+	}
+
+	// ---- the watch beast ---------------------------------------------------------------------------------------------
+
+	/** The camp's beast, tied by its captives: kept there (put there if there's none), turning to look, eating scraps, barking at the loose. */
+	private static void beast(ServerLevel level, Night n, List<ServerPlayer> players, Vec3 anchor, long now) {
+		Mob b = n.beast;
+		if (b == null || !b.isAlive() || b.isRemoved() || b.level() != level) {
+			b = null;
+			for (Mob m : level.getEntitiesOfClass(Mob.class, new AABB(BlockPos.containing(anchor)).inflate(BAND), m -> m.getAttachedOrElse(BEAST, -1) == n.camp)) {
+				b = m;
+				break;
+			}
+			if (b == null && now - n.beastTried > BEAST_RETRY) {
+				n.beastTried = now;
+				b = tieUp(level, n.camp, anchor);
+			}
+			n.beast = b;
+			if (b == null) {
+				return;
+			}
+		}
+		RandomSource random = level.getRandom();
+		// whom it looks at: a captive near, now and then another
+		ServerPlayer near = null;
+		for (ServerPlayer p : players) {
+			if (near == null || p.distanceToSqr(b) < near.distanceToSqr(b)) {
+				near = p;
+			}
+		}
+		if (near != null && random.nextInt(4) != 0) {
+			turn(b, near.getEyePosition());
+		} else if (random.nextInt(6) == 0) {
+			turn(b, b.getEyePosition().add(random.nextGaussian() * 4.0, 0.0, random.nextGaussian() * 4.0));
+		}
+		// scraps tossed to it
+		for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, b.getBoundingBox().inflate(BEAST_EATS),
+			e -> e.isAlive() && e.getItem().has(DataComponents.FOOD) && e.getOwner() instanceof ServerPlayer)) {
+			ServerPlayer from = (ServerPlayer) item.getOwner();
+			ItemStack one = item.getItem().split(1);
+			if (item.getItem().isEmpty()) {
+				item.discard();
+			}
+			turn(b, item.position());
+			level.playSound(null, b.getX(), b.getY(), b.getZ(), SoundEvents.GENERIC_EAT.value(), SoundSource.NEUTRAL, 0.8F, 0.9F);
+			level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(one)),
+				b.getX(), b.getEyeY(), b.getZ(), 6, 0.15, 0.1, 0.15, 0.05);
+			Map<String, Integer> fed = new HashMap<>(b.getAttachedOrElse(FED, Map.of()));
+			int had = fed.merge(from.getStringUUID(), 1, Integer::sum);
+			b.setAttached(FED, Map.copyOf(fed));
+			if (had == TRUST) {
+				level.sendParticles(ParticleTypes.HEART, b.getX(), b.getEyeY() + 0.4, b.getZ(), 3, 0.3, 0.2, 0.3, 0.0);
+				from.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.nights.beast_trusts", b.getDisplayName()).withStyle(ChatFormatting.GRAY));
+			} else if (had < TRUST) {
+				from.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.nights.beast_fed", b.getDisplayName()).withStyle(ChatFormatting.GRAY));
+			}
+			break;
+		}
+		// one of its camp's captives loose in its sight
+		for (UUID id : StoryHard.looseFrom(n.camp)) {
+			ServerPlayer p = level.getServer().getPlayerList().getPlayer(id);
+			if (p != null && p.level() == level && sees(n, p)) {
+				bark(level, n, p);
+				StoryHard.missed(p);
+			}
+		}
+	}
+
+	/** Ties up a beast for camp {@code camp} by its captives at {@code anchor}: what kind is the camp's own. Null if it can't. */
+	private static @Nullable Mob tieUp(ServerLevel level, int camp, Vec3 anchor) {
+		MinecraftServer server = level.getServer();
+		BlockPos at = BlockPos.containing(ground(level, anchor.add(BEAST_POST, 0.0, BEAST_POST * 0.5), anchor.y));
+		if (!level.isLoaded(at) || !Loaded.made(level, at)) {
+			return null;
+		}
+		String kind = Camps.kind(server, camp);
+		EntityType<? extends Mob> type;
+		if (Camps.orc(server, camp)) {
+			type = EntityTypes.HOGLIN;
+		} else if (Camps.goblin(server, camp) && com.jaymoskingdoms.inhabitants.fts.Fts.FROGLIN != null) {
+			type = com.jaymoskingdoms.inhabitants.fts.Fts.FROGLIN;
+		} else if (Camps.illager(server, camp)) {
+			type = EntityTypes.RAVAGER;
+		} else if (Camps.pirate(server, camp) || "skycove".equals(kind)) {
+			type = EntityTypes.PARROT;
+		} else {
+			type = EntityTypes.WOLF;
+		}
+		Mob b = type.create(level, EntitySpawnReason.EVENT);
+		if (b == null) {
+			return null;
+		}
+		b.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, level.getRandom().nextFloat() * 360.0F, 0.0F);
+		b.finalizeSpawn(level, level.getCurrentDifficultyAt(at), EntitySpawnReason.EVENT, null);
+		// (tied to its post: it stands there and turns its head, it doesn't hunt or roam)
+		b.setNoAi(true);
+		b.setPersistenceRequired();
+		if (b instanceof Hoglin hoglin) {
+			hoglin.setImmuneToZombification(true);
+		}
+		b.setAttached(BEAST, camp);
+		level.addFreshEntity(b);
+		return b;
+	}
+
+	/** Turns the beast's head and body toward {@code at}. */
+	private static void turn(Mob b, Vec3 at) {
+		Vec3 to = at.subtract(b.getEyePosition());
+		float yaw = (float)(Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90.0F;
+		b.setYRot(yaw);
+		b.setYHeadRot(yaw);
+		b.setYBodyRot(yaw);
+	}
+
+	/** The camp's beast sees {@code player} (who hasn't won it over). */
+	private static boolean sees(Night n, ServerPlayer player) {
+		Mob b = n.beast;
+		if (b == null || !b.isAlive() || b.isRemoved() || b.level() != player.level() || b.distanceToSqr(player) > BEAST_SIGHT * BEAST_SIGHT
+			|| !b.hasLineOfSight(player)) {
+			return false;
+		}
+		return b.getAttachedOrElse(FED, Map.of()).getOrDefault(player.getStringUUID(), 0) < TRUST;
+	}
+
+	/** The beast barks (or squawks, or roars) at {@code player}, now and then: a small noise that wakes those near it. */
+	private static void bark(ServerLevel level, Night n, ServerPlayer player) {
+		Mob b = n.beast;
+		long now = level.getGameTime();
+		if (b == null || n.barked.getOrDefault(player.getUUID(), Long.MIN_VALUE) + BARK_GAP > now) {
+			return;
+		}
+		n.barked.put(player.getUUID(), now);
+		turn(b, player.getEyePosition());
+		b.playAmbientSound();
+		level.playSound(null, b.getX(), b.getY(), b.getZ(), SoundEvents.CHAIN_HIT, SoundSource.NEUTRAL, 0.5F, 1.2F);
+		noise(level, b.position(), false);
+	}
+
+	// ---- helpers -----------------------------------------------------------------------------------------------------
+
+	/** Walks {@code m} toward {@code to}; true once they're there. */
+	private static boolean walk(Mob m, Vec3 to, long now) {
+		if (m.position().distanceToSqr(to) <= ARRIVE * ARRIVE) {
+			m.getNavigation().stop();
+			return true;
+		}
+		if (GroundSeats.sitting(m)) {
+			GroundSeats.standUp(m);
+		}
+		if (m.getNavigation().isDone() || now % 40L == 0L) {
+			m.getNavigation().moveTo(to.x, to.y, to.z, 0.6);
+		}
+		return false;
+	}
+
+	/** {@code at} brought down (or up) to the ground there, near height {@code y}. */
+	private static Vec3 ground(ServerLevel level, Vec3 at, double y) {
+		int x = Mth.floor(at.x), z = Mth.floor(at.z);
+		if (!level.isLoaded(new BlockPos(x, (int) y, z))) {
+			return new Vec3(at.x, y, at.z);
+		}
+		int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+		return new Vec3(at.x, Math.abs(top - y) <= 4.0 ? top : y, at.z);
+	}
+
+	private static void say(ServerLevel level, Mob speaker, String kind, int color) {
+		// (in the camp's tongue: an orc's and a goblin's in their own way)
+		Speech.say(level, speaker, Dialects.trShared(speaker, "speech.jaymoskingdoms.nights." + kind + "." + level.getRandom().nextInt(LINES)), color, SPEECH);
+	}
+}

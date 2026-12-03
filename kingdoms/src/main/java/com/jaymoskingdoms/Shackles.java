@@ -239,12 +239,17 @@ public final class Shackles {
 		}
 		RandomSource random = player.getRandom();
 		if (rope) {
-			return CaptiveConduct.watched(player) && random.nextFloat() < SEEN_CHANCE;
+			return CaptiveConduct.watched(player) && random.nextFloat() < SEEN_CHANCE || CampNights.barkDraws(player);
 		}
 		int camp = StoryHard.shackleCamp(player);
-		// ((Andy, 2026-12-03) those called away to a round don't hear it, and the din of a noisy one covers it: CaptorRounds)
+		// ((Andy, 2026-12-03) those called away to a round don't hear it, and the din of a noisy one covers it: CaptorRounds; the
+		// camp's sleepers don't, but it may wake them, and the watch beast barks at it: CampNights)
+		CampNights.noise(player.level(), player.position(), true);
+		if (CampNights.barkDraws(player)) {
+			return true;
+		}
 		int hearers = player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(HEAR_RANGE),
-			m -> m.isAlive() && CaptiveConduct.captor(m, camp) && !CaptorRounds.away(m)).size();
+			m -> m.isAlive() && CaptiveConduct.captor(m, camp) && !CaptorRounds.away(m) && !m.isSleeping() && !CampNights.asleep(m)).size();
 		float chance = CaptorRounds.loud(player) ? HEARD_CHANCE * DIN : HEARD_CHANCE;
 		for (int i = 0; i < hearers; i++) {
 			if (random.nextFloat() < chance) {
