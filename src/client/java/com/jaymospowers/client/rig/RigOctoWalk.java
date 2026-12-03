@@ -79,7 +79,11 @@ final class RigOctoWalk {
 
 	/** How many ways out from your middle there's something to grab within {@code reach}. */
 	static int anchors(Player player, double reach) {
-		Vec3 middle = player.getBoundingBox().getCenter();
+		return anchors(player, player.getBoundingBox().getCenter(), reach);
+	}
+
+	/** How many ways out from {@code middle} there's something to grab within {@code reach}. */
+	static int anchors(Player player, Vec3 middle, double reach) {
 		int count = 0;
 		for (Vec3 probe : PROBES) {
 			BlockHitResult hit = player.level().clip(new ClipContext(middle, middle.add(probe.scale(reach)), ClipContext.Block.COLLIDER,
@@ -157,6 +161,7 @@ final class RigOctoWalk {
 		Vec3 middle = feet.add(0.0, player.getBbHeight() * 0.5, 0.0);
 		Vec3 lead = walk.velocity.subtract(normal.scale(walk.velocity.dot(normal))).scale(LEAD_TICKS);
 		Vec3[] out = new Vec3[4];
+		int slipped = RigOcto.slipped(player);
 		for (int i = 0; i < 4; i++) {
 			Leg leg = walk.legs[i];
 			Vec3 away = normal;
@@ -215,7 +220,8 @@ final class RigOctoWalk {
 					tip = leg.from.lerp(leg.to, e).add(away.scale((stride ? STRIDE_STEP_LIFT : STEP_LIFT) * scale * Mth.sin(t * Mth.PI)));
 				}
 			}
-			out[i] = busyUpper && i < 2 ? null : tip;
+			// out of charge, the arms that have let go hang free (the upper pair first)
+			out[i] = busyUpper && i < 2 || i < slipped ? null : tip;
 		}
 		return out;
 	}

@@ -108,6 +108,15 @@ public final class RigOctoClient {
 	/** Over the top of a wall: the hop onto the ledge (up, forward). */
 	static final double LEDGE_HOP = 0.35, LEDGE_FORWARD = 0.18;
 	/**
+	 * The free climb (Adventurer's Harness's way, Andy's pick): how near a wall or a ceiling keeps you climbing (blocks
+	 * out from your box), how far the arms reach for holds (blocks), how many holds they need, and how much the climb
+	 * lifts you when you push forward into a wall.
+	 */
+	static final double CLIMB_NEAR = 1.0, CLIMB_REACH = RigOctoWalk.STRIDE_REACH, CLIMB_UP_PUSH = 0.8;
+	static final int CLIMB_HOLDS = 2;
+	/** Out of charge on the walk ({@link RigOcto#SLIP_EVERY}): each arm gone slows you by a share and slides you down this fast (blocks a tick). */
+	static final double SLIP_SLOW = 0.22, SLIP_SLIDE = 0.035;
+	/**
 	 * The coiled leap: holding Jump on the walk where there's no climbing to be had (fewer than {@code STRIDE_RISE_ANCHORS}
 	 * grips round you) or sprinting, the arms sink you to {@code STRIDE_COIL} of your height on them; let go after at least
 	 * {@code COIL_MIN} ticks and they fling you down the look, harder the longer they coiled (full at {@code COIL_FULL}),
@@ -948,16 +957,18 @@ public final class RigOctoClient {
 
 	// ---- the crawl and the walk ---------------------------------------------------------------------------------------------
 
-	/** The crawl, on the wearer's own client: on a wall, on a ceiling, ticks left of a slam's pin and of a leap's flight, the coil's ticks. */
+	/** The climb, on the wearer's own client: on a wall, on a ceiling, ticks left of a slam's pin and of a leap's flight, the coil's ticks. */
 	private static boolean wallClinging, ceilingClinging, sneakWas;
 	private static int latchHold, leapGrace, coil;
 
 	/**
-	 * On the wearer's own client, with the arm walk on: the arms' Wall Crawl, as the symbiote's (Andy: "the same as the
-	 * tendrils"). Against a wall, forward or Jump climbs, Sneak or back goes down and strafing goes along it; Jump under a
-	 * ceiling (or a Sneak press under it) takes you up onto it, where the movement keys crawl you about upside down, and
-	 * another Sneak press drops you. A Sneak press at a wall slams all four into it. Over the top of a wall, a hop onto the
-	 * ledge. Anywhere else the stride, and the coiled leap. Water doesn't stop them.
+	 * On the wearer's own client, with the arm walk on. On a wall or a ceiling, the free climb (Andy's pick from
+	 * Adventurer's Harness, over the Wall Crawl's crawl along one face): the arms keep holds on whatever is in reach round
+	 * you, and you go wherever you look and steer (Jump up, Sneak down, forward into a wall up it), so corners, pillars,
+	 * overhangs and edges need nothing of their own; you stay on while a wall or a ceiling is near and they have holds,
+	 * and never go further than they can hold you from. Jump under a ceiling (or a Sneak press under it) takes you up onto
+	 * it, and another Sneak press there, with no wall to hand, drops you. A Sneak press at a wall slams all four into it.
+	 * Over the top of a wall, a hop onto the ledge. Anywhere else the stride, and the coiled leap. Water doesn't stop them.
 	 */
 	private static void move(Minecraft minecraft) {
 		LocalPlayer player = minecraft.player;
@@ -1007,31 +1018,27 @@ public final class RigOctoClient {
 			player.resetFallDistance();
 			return;
 		}
-		if (ceiling && (input.jump() && !input.shift() || ceilingClinging)) {
-			// on the ceiling: crawled about upside down (pinned still just after a slam)
-			ceilingClinging = true;
-			wallClinging = false;
-			coil = 0;
-			crawl(player, latchHold > 0 ? Vec3.ZERO : move, new Vec3(0.0, -1.0, 0.0));
-			return;
-		}
-		ceilingClinging = false;
-		if (wall && sneakPressed && !wallClinging) {
+		if (wall && sneakPressed && !wallClinging && !ceilingClinging) {
 			slamWall(player);
 			return;
 		}
-		if (wall && (!player.onGround() || input.forward() && player.horizontalCollision || latchHold > 0)) {
-			Vec3 out = wallNormal(player);
-			// the way you want to go along the wall: up or down, and sideways (pinned still just after a slam)
-			double vertical = latchHold > 0 ? 0.0 : (input.jump() || input.forward() ? 1.0 : 0.0) - (input.shift() || input.backward() ? 1.0 : 0.0);
-			Vec3 along = out.cross(new Vec3(0.0, 1.0, 0.0));
-			along = along.lengthSqr() < 1.0E-4 ? Vec3.ZERO : along.normalize();
-			Vec3 want = new Vec3(0.0, vertical, 0.0).add(along.scale(latchHold > 0 ? 0.0 : move.dot(along)));
-			wallClinging = true;
+		// the free climb: onto a wall or a ceiling, and about it in any way you look while the arms can reach holds
+		boolean climbing = wallClinging || ceilingClinging;
+		boolean onto = ceiling && input.jump() && !input.shift() || wall && (!player.onGround() || input.forward() && player.horizontalCollision);
+		if ((onto || latchHold > 0 || climbing && !player.onGround() && near(player))
+			&& (latchHold > 0 || RigOctoWalk.anchors(player, player.getBoundingBox().getCenter(), CLIMB_REACH * player.getScale()) >= CLIMB_HOLDS)) {
+			if (ceiling && !wall && RigOcto.slipped(player) >= 2) {
+				// only the lower pair holds: not enough to hang from a ceiling
+				letGo();
+				return;
+			}
+			ceilingClinging = ceiling && !wall;
+			wallClinging = !ceilingClinging;
 			coil = 0;
-			crawl(player, want, out);
+			climb(player, input, wall, ceiling);
 			return;
 		}
+		ceilingClinging = false;
 		boolean wasClinging = wallClinging;
 		if (wallClinging && !player.onGround() && player.getDeltaMovement().y > 0.0) {
 			// over the top: a hop onto the ledge
@@ -1052,22 +1059,57 @@ public final class RigOctoClient {
 		coil = 0;
 	}
 
+	/** Whether there's a wall within {@link #CLIMB_NEAR} of your sides, or a ceiling that near over your head. */
+	private static boolean near(LocalPlayer player) {
+		AABB box = player.getBoundingBox();
+		double near = CLIMB_NEAR * player.getScale();
+		return !player.level().noCollision(player, box.inflate(near, -0.1, near)) || !player.level().noCollision(player, box.expandTowards(0.0, near, 0.0).deflate(0.05, 0.0, 0.05));
+	}
+
 	/**
-	 * One tick of the crawl: the arms haul you along the surface facing {@code out} toward {@code want} (zero: you hang
-	 * where you are), at {@link #CRAWL_SPEED}, held to the wall or up into the ceiling.
+	 * One tick of the free climb: you go where the keys and your look point (forward along the look, up and down with
+	 * Jump and Sneak, a push forward into a wall goes up it), never further than the arms can keep holds, and held still
+	 * against the wall or up into the ceiling when you let go of the keys (pinned still just after a slam). Out of
+	 * charge, each arm gone slows you and slides you down.
 	 */
-	private static void crawl(LocalPlayer player, Vec3 want, Vec3 out) {
-		boolean ceiling = out.y < -0.5;
-		Vec3 go = want.lengthSqr() < 1.0E-4 ? Vec3.ZERO : want.normalize().scale(CRAWL_SPEED * player.getScale());
-		Vec3 v = player.getDeltaMovement();
-		Vec3 next = new Vec3(Mth.lerp(CRAWL_GRIP, v.x, go.x), Mth.lerp(CRAWL_GRIP, v.y, go.y), Mth.lerp(CRAWL_GRIP, v.z, go.z));
-		if (ceiling) {
+	private static void climb(LocalPlayer player, Input input, boolean wall, boolean ceiling) {
+		double scale = player.getScale();
+		int slip = RigOcto.slipped(player);
+		Vec3 wish = latchHold > 0 ? Vec3.ZERO : climbWish(player, input);
+		double length = wish.length();
+		Vec3 want = length < 1.0E-4 ? Vec3.ZERO : wish.scale((length > 1.0 ? 1.0 / length : 1.0) * CRAWL_SPEED * scale * (1.0 - SLIP_SLOW * slip));
+		Vec3 next = player.getDeltaMovement().lerp(want, CRAWL_GRIP);
+		if (ceiling && !wall && want.y >= 0.0) {
 			next = new Vec3(next.x, CEILING_PRESS, next.z);
-		} else {
-			next = next.subtract(out.scale(WALL_PRESS));
+		} else if (wall && length < 1.0E-4) {
+			next = next.subtract(wallNormal(player).scale(WALL_PRESS));
+		}
+		// the arms won't let you go further than they can hold you from
+		Vec3 middle = player.getBoundingBox().getCenter();
+		if (next.lengthSqr() > 1.0E-6 && RigOctoWalk.anchors(player, middle.add(next.scale(3.0)), CLIMB_REACH * scale) < CLIMB_HOLDS) {
+			next = Vec3.ZERO;
+		}
+		if (slip > 0) {
+			next = next.add(0.0, -SLIP_SLIDE * slip, 0.0);
 		}
 		player.setDeltaMovement(next);
 		player.resetFallDistance();
+	}
+
+	/** The way the keys point on the climb: forward along your look (flat while Jump or Sneak is held), strafing sideways, Jump up and Sneak down. */
+	private static Vec3 climbWish(LocalPlayer player, Input input) {
+		double forward = (input.forward() ? 1 : 0) - (input.backward() ? 1 : 0);
+		double strafe = (input.left() ? 1 : 0) - (input.right() ? 1 : 0);
+		double vertical = (input.jump() ? 1 : 0) - (input.shift() ? 1 : 0);
+		float yaw = player.getYRot() * Mth.DEG_TO_RAD;
+		Vec3 left = new Vec3(Mth.cos(yaw), 0.0, Mth.sin(yaw));
+		Vec3 ahead = vertical != 0.0 ? new Vec3(-Mth.sin(yaw), 0.0, Mth.cos(yaw)) : player.getLookAngle();
+		Vec3 wish = ahead.scale(forward).add(left.scale(strafe)).add(0.0, vertical, 0.0);
+		if (player.horizontalCollision && forward > 0.0 && Math.abs(ahead.y) < 0.6) {
+			// pushing into a wall: up it
+			wish = wish.add(0.0, CLIMB_UP_PUSH, 0.0);
+		}
+		return wish;
 	}
 
 	/** Sneak at a wall: all four slam into it at once, throwing you against it, and you hang there. */
@@ -1202,7 +1244,12 @@ public final class RigOctoClient {
 				vy = 0.0;
 			}
 		}
-		Vec3 want = move.scale(coiling ? STRIDE_SPEED * 0.5 : player.isSprinting() ? STRIDE_SPRINT : STRIDE_SPEED);
+		int slip = RigOcto.slipped(player);
+		if (slip > 0) {
+			// short of arms: they sag, and you sink
+			vy -= SLIP_SLIDE * slip;
+		}
+		Vec3 want = move.scale((coiling ? STRIDE_SPEED * 0.5 : player.isSprinting() ? STRIDE_SPRINT : STRIDE_SPEED) * (1.0 - SLIP_SLOW * slip));
 		Vec3 v = player.getDeltaMovement();
 		player.setDeltaMovement(Mth.lerp(STRIDE_GRIP, v.x, want.x), vy, Mth.lerp(STRIDE_GRIP, v.z, want.z));
 		player.resetFallDistance();
