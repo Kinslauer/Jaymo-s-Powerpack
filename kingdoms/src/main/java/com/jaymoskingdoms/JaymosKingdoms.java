@@ -847,6 +847,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		RoadTraders.register();
 		com.jaymoskingdoms.tinker.TinkererWares.register();
 		TinkererTower.register();
+		TinkererLab.register();
 		// plated carts and ambushes on the road (Black Panther k5); a saved settlement's thanks
 		Convoys.register();
 		SettlementThanks.register();

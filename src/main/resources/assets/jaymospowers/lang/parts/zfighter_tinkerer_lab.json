@@ -1,0 +1,11 @@
+{
+  "talk.jaymospowers.tinkerer.lab.greet": "\"Don't tap the glass. They can hear it. Some of them.\"",
+  "talk.jaymospowers.tinkerer.deeper": "Ask about his deeper work",
+  "talk.jaymospowers.tinkerer.deeper.lab": "\"Deeper. Yes. Under the caves that make you sick, where nobody goes looking. Bring a mask. I've marked it, and I didn't give you this.\"",
+  "talk.jaymospowers.tinkerer.deeper.soon": "\"There's somewhere under the green caves. It isn't dug yet. Ask me again in a while.\"",
+  "talk.jaymospowers.tinkerer.deeper.none": "\"Deeper work? There is no deeper. This is all of it. Probably.\"",
+  "message.jaymospowers.tinkerer_lab.copy_wakes": "Oh. Early.",
+  "message.jaymospowers.tinkerer_lab.woke.android": "That one never held a charge anyway.",
+  "message.jaymospowers.tinkerer_lab.woke.warrior": "I'd run, if I were you. I'd have run already.",
+  "message.jaymospowers.tinkerer_lab.woke.copy": "Don't look at him. He isn't finished."
+}

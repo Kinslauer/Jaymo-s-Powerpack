@@ -273,6 +273,10 @@ public final class FutureAndroids {
 
 	/** A step: keep or find a target and go for it (a gunner keeps its distance itself), strike; with none, wander. */
 	private static void step(ServerLevel level, Mob man) {
+		if (man.isNoAi()) {
+			// (asleep in one of the Tinkerer's tubes, TinkererLabs: nothing until it's let out)
+			return;
+		}
 		LivingEntity target = man.getTarget();
 		if (!fair(man, target)) {
 			target = nearest(level, man);
