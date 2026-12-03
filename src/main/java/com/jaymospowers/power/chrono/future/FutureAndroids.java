@@ -196,6 +196,20 @@ public final class FutureAndroids {
 	 * helm so the face shows. Bolted on: it never drops on death, only with the limb under it ({@code Rig#boltedOn}). Most
 	 * get a gun.
 	 */
+	/** The Mad Tinkerer's gunmetal Rig bolted onto {@code mob}, every piece (with the helm if {@code helm}); no gun. */
+	public static void rigUp(Mob mob, boolean helm) {
+		for (Rig.Piece piece : Rig.Piece.values()) {
+			if (piece == Rig.Piece.HELM && !helm || piece.item() == null) {
+				continue;
+			}
+			ItemStack worn = new ItemStack(piece.item());
+			Rig.stamp(worn, RigFrame.TINKER);
+			CustomData.update(DataComponents.CUSTOM_DATA, worn, tag -> tag.putBoolean(FutureTroopers.BOLTED, true));
+			mob.setItemSlot(piece.slot, worn);
+			mob.setDropChance(piece.slot, 0.0F);
+		}
+	}
+
 	static void outfit(Mob mob, RandomSource random) {
 		for (Rig.Piece piece : Rig.Piece.values()) {
 			if (piece == Rig.Piece.HELM || piece.item() == null) {

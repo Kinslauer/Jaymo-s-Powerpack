@@ -797,7 +797,10 @@ public final class RigOctoClient {
 		if (entity instanceof Player player) {
 			arms = SteamHarness.in(player) ? pose(player, partialTicks) : null;
 		} else if (SteamHarness.wears(entity)) {
-			arms = poseWorker(entity, partialTicks);
+			arms = poseWorker(entity, partialTicks, false);
+		} else if (RigOcto.is(entity.getItemBySlot(EquipmentSlot.CHEST))) {
+			// (an Octo Core on someone not a player: the Mad Tinkerer digging on the road) its four arms, worked as a harness's
+			arms = poseWorker(entity, partialTicks, true);
 		} else {
 			WORKERS.remove(entity);
 		}
@@ -813,7 +816,10 @@ public final class RigOctoClient {
 		}
 		poseStack.pushPose();
 		parent.body.translateAndRotate(poseStack);
-		draw(poseStack, collector, light, p, HARNESS_BRASS, -1, null);
+		int extras = ARM_COUNT * VALUES;
+		boolean steamArms = p.length > extras + EXTRA_STEAM && p[extras + EXTRA_STEAM] > 0.5F;
+		// (a harness's brass; an Octo Core's own gunmetal sheet, unpainted)
+		draw(poseStack, collector, light, p, steamArms ? HARNESS_BRASS : -1, -1, null);
 		poseStack.popPose();
 	}
 
@@ -827,24 +833,26 @@ public final class RigOctoClient {
 	 * each swing of the worker's hand both claws strike out along the look at what they're working, a pick blow or a block
 	 * set, the two a beat apart.
 	 */
-	private static float[] poseWorker(LivingEntity entity, float partial) {
+	private static float[] poseWorker(LivingEntity entity, float partial, boolean octo) {
 		float now = entity.level().getGameTime() + partial;
 		float[] want = new float[ARM_COUNT * VALUES];
 		float[] fold = new float[ARM_COUNT * VALUES];
+		// (a harness has two arms; an Octo Core four, the Core itself in the chest slot and no boiler)
+		int armsOut = octo ? 4 : SteamHarness.ARMS;
 		front = false;
-		steam = true;
-		tanked = true;
-		over = !entity.getItemBySlot(EquipmentSlot.CHEST).isEmpty();
+		steam = !octo;
+		tanked = !octo;
+		over = !octo && !entity.getItemBySlot(EquipmentSlot.CHEST).isEmpty();
 		try {
 			rest(want, now + entity.getId() * 7.0F);
 			folded(fold);
-			System.arraycopy(fold, SteamHarness.ARMS * VALUES, want, SteamHarness.ARMS * VALUES, (ARM_COUNT - SteamHarness.ARMS) * VALUES);
+			System.arraycopy(fold, armsOut * VALUES, want, armsOut * VALUES, (ARM_COUNT - armsOut) * VALUES);
 			float swing = entity.getSwingAnimation(partial);
 			if (swing > 0.0F) {
 				float pitch = entity.getViewXRot(partial) * Mth.DEG_TO_RAD;
 				Vec3 eyes = v(0.0, WORKER_EYES, 0.0);
 				Vec3 look = new Vec3(0.0, Math.sin(pitch), -Math.cos(pitch));
-				for (int i = 0; i < SteamHarness.ARMS; i++) {
+				for (int i = 0; i < armsOut; i++) {
 					float k = Mth.clamp(swing * 1.4F - i * 0.3F, 0.0F, 1.0F);
 					Vec3 point = eyes.add(look.scale(WORKER_STRIKE * (0.6F + 0.4F * bump(k)))).add(side(i) * 3.0, 0.0, 0.0);
 					at(want, i, tip(want, i).lerp(point, bump(k)), 0.6F - 0.5F * bump(k));
@@ -860,9 +868,10 @@ public final class RigOctoClient {
 				}
 			}
 			float[] out = java.util.Arrays.copyOf(pose, pose.length + EXTRAS);
-			out[pose.length + EXTRA_TANK] = 1.0F;
+			out[pose.length + EXTRA_LIGHT] = octo ? 1.0F : 0.0F;
+			out[pose.length + EXTRA_TANK] = octo ? 0.0F : 1.0F;
 			out[pose.length + EXTRA_OVER] = over ? 1.0F : 0.0F;
-			out[pose.length + EXTRA_STEAM] = 1.0F;
+			out[pose.length + EXTRA_STEAM] = octo ? 0.0F : 1.0F;
 			return out;
 		} finally {
 			steam = false;
