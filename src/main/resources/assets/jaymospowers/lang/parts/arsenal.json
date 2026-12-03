@@ -143,6 +143,8 @@
 	"message.jaymospowers.arsenal.leaning": "Stance: %s",
 	"message.jaymospowers.arsenal.rift_kept": "Kept in the rift: %s / %s",
 	"message.jaymospowers.arsenal.rift_guard_broken": "The rift on your arms gives way.",
+	"message.jaymospowers.arsenal.hand_off": "%s through the rift to %s",
+	"message.jaymospowers.arsenal.hand_off_got": "%s out of the rift, from %s",
 	"message.jaymospowers.arsenal.rack_empty": "Nothing waits in the rift. Tap with a weapon in hand to rack it.",
 	"message.jaymospowers.arsenal.rack_out": "Out of the rift: %s",
 	"message.jaymospowers.arsenal.rack_away": "Into the rift",
