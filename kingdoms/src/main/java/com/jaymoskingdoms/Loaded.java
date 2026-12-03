@@ -105,6 +105,48 @@ public final class Loaded {
 	}
 
 	/**
+	 * StructureManager.startsForStructure over chunks made and loaded only: the structures {@code which} accepts that
+	 * reach the chunk at {@code chunkX, chunkZ} (its references), from start chunks that are loaded. The vanilla call gets
+	 * that chunk and every start chunk it references with getChunk, loading or making them on the server thread. Empty
+	 * when the chunk isn't loaded; a start whose chunk isn't loaded is missed.
+	 */
+	public static java.util.List<StructureStart> startsForStructure(ServerLevel level, int chunkX, int chunkZ, Predicate<Structure> which) {
+		LevelChunk here = level.getChunkSource().getChunkNow(chunkX, chunkZ);
+		if (here == null) {
+			return java.util.List.of();
+		}
+		java.util.List<StructureStart> found = new java.util.ArrayList<>();
+		for (Map.Entry<Structure, LongSet> e : here.getAllReferences().entrySet()) {
+			if (!which.test(e.getKey())) {
+				continue;
+			}
+			for (long ref : e.getValue()) {
+				ChunkPos from = ChunkPos.unpack(ref);
+				LevelChunk origin = level.getChunkSource().getChunkNow(from.x(), from.z());
+				StructureStart start = origin == null ? null : origin.getStartForStructure(e.getKey());
+				if (start != null && start.isValid()) {
+					found.add(start);
+				}
+			}
+		}
+		return found;
+	}
+
+	/**
+	 * StructureManager.getStructureAt over chunks made and loaded only: the structure {@code which} accepts whose bounds
+	 * hold {@code pos}, else {@link StructureStart#INVALID_START} (also when its chunks aren't loaded).
+	 */
+	public static StructureStart structureAt(ServerLevel level, BlockPos pos, Predicate<Holder<Structure>> which) {
+		Registry<Structure> registry = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
+		for (StructureStart start : startsForStructure(level, pos.getX() >> 4, pos.getZ() >> 4, s -> which.test(registry.wrapAsHolder(s)))) {
+			if (start.getBoundingBox().isInside(pos)) {
+				return start;
+			}
+		}
+		return StructureStart.INVALID_START;
+	}
+
+	/**
 	 * The biome at {@code pos}, as {@code level.getBiome} gives it, but without loading or making any chunk: read from the
 	 * chunks when every one its answer looks at is made and loaded, else worked out by the level's generator through the
 	 * same blending between biome cells. {@code level.getBiome} on a chunk that isn't loaded loads it on the server thread,

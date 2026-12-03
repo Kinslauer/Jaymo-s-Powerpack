@@ -179,10 +179,10 @@ public final class ShaftMiners {
 			int px = player.blockPosition().getX() >> 4, pz = player.blockPosition().getZ() >> 4;
 			for (int cx = px - LOOK_CHUNKS; cx <= px + LOOK_CHUNKS; cx++) {
 				for (int cz = pz - LOOK_CHUNKS; cz <= pz + LOOK_CHUNKS; cz++) {
-					if (!level.hasChunk(cx, cz)) {
-						continue;
-					}
-					for (StructureStart start : level.structureManager().startsForStructure(cx, cz,
+					// only chunks made and loaded, and shafts whose start chunk is loaded too: the game's startsForStructure
+					// loads (or makes) the start chunk of every shaft reaching here on the server thread, which can run past the
+					// Deck's 60 s watchdog. A shaft missed now is looked at again next time round, once its land is loaded.
+					for (StructureStart start : com.jaymoskingdoms.Loaded.startsForStructure(level, cx, cz,
 							(Structure s) -> structures.wrapAsHolder(s).is(Mineshafts.SHAFTS))) {
 						long key = start.getChunkPos().pack();
 						if (seen.add(key)) {
@@ -244,7 +244,8 @@ public final class ShaftMiners {
 		BlockPos best = null;
 		double bestD = Double.MAX_VALUE;
 		for (BlockPos at : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
-			if (level.isLoaded(at) && open(level, at) && open(level, at.above()) && level.getBlockState(at.below()).isSolid() && !level.canSeeSky(at)) {
+			// made and loaded, not just scheduled (isLoaded is true of those too, and reading one waits for it to be made)
+			if (com.jaymoskingdoms.Loaded.made(level, at) && open(level, at) && open(level, at.above()) && level.getBlockState(at.below()).isSolid() && !level.canSeeSky(at)) {
 				double d = at.distSqr(middle);
 				if (d < bestD) {
 					bestD = d;

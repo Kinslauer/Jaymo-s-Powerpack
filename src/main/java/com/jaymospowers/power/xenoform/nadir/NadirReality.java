@@ -95,6 +95,11 @@ public final class NadirReality {
 	}
 
 	private static final List<Wave> WAVES = new ArrayList<>();
+	/**
+	 * Waves that are over but still have land to put back in chunks that weren't loaded when they ended (everyone had gone);
+	 * that land is put back once its chunk is loaded again, or when the server stops.
+	 */
+	private static final List<Wave> LEFT = new ArrayList<>();
 	private static final Map<UUID, Long> NEXT = new HashMap<>();
 
 	private NadirReality() {
@@ -108,6 +113,11 @@ public final class NadirReality {
 				restore(w);
 			}
 			WAVES.clear();
+			// here the chunks are loaded if they must be: nothing is left changed in the saved world
+			for (Wave w : LEFT) {
+				putBack(w, true);
+			}
+			LEFT.clear();
 		});
 	}
 
@@ -148,6 +158,9 @@ public final class NadirReality {
 	}
 
 	private static void tick(MinecraftServer server) {
+		if (!LEFT.isEmpty() && server.getTickCount() % 20 == 0) {
+			LEFT.removeIf(w -> putBack(w, false));
+		}
 		if (WAVES.isEmpty()) {
 			return;
 		}
@@ -265,30 +278,57 @@ public final class NadirReality {
 		}
 	}
 
-	/** The land comes back: the blocks still as the wave left them, and every biome cell. */
+	/**
+	 * The land comes back: the blocks still as the wave left them, and every biome cell. What lies in chunks not loaded now
+	 * is put back later, when they are (see {@link #LEFT}).
+	 */
 	private static void restore(Wave w) {
 		ServerLevel level = w.level;
-		for (Map.Entry<Long, BlockState[]> e : w.blocks.entrySet()) {
+		if (!putBack(w, false)) {
+			LEFT.add(w);
+		}
+		Vec3 at = w.center;
+		MagicFx.ring(level, at.add(0.0, 0.3, 0.0), null, RADIUS, WAVE, 20);
+		level.playSound(null, at.x, at.y, at.z, SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 2.0F, 0.6F);
+	}
+
+	/**
+	 * Puts back what the wave changed and forgets each part once it's back; returns whether all of it is. Unless {@code load},
+	 * only chunks made and loaded are touched: the wave ends on a timer, often with no one near, and loading its chunks
+	 * then on the server thread ran the Steam Deck's server past its 60 s watchdog. The rest waits for another try.
+	 */
+	private static boolean putBack(Wave w, boolean load) {
+		ServerLevel level = w.level;
+		for (Iterator<Map.Entry<Long, BlockState[]>> it = w.blocks.entrySet().iterator(); it.hasNext(); ) {
+			Map.Entry<Long, BlockState[]> e = it.next();
 			BlockPos pos = BlockPos.of(e.getKey());
+			if (!load && level.getChunkSource().getChunkNow(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ())) == null) {
+				continue;
+			}
 			if (level.getBlockState(pos) == e.getValue()[1]) {
 				level.setBlock(pos, e.getValue()[0], Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
 			}
+			it.remove();
 		}
 		List<ChunkAccess> changed = new ArrayList<>();
-		for (long packed : w.chunks) {
-			ChunkAccess chunk = level.getChunk(ChunkPos.getX(packed), ChunkPos.getZ(packed));
+		for (Iterator<Long> it = w.chunks.iterator(); it.hasNext(); ) {
+			long packed = it.next();
+			int x = ChunkPos.getX(packed), z = ChunkPos.getZ(packed);
+			ChunkAccess chunk = load ? level.getChunk(x, z) : level.getChunkSource().getChunkNow(x, z);
+			if (chunk == null) {
+				continue;
+			}
 			chunk.fillBiomesFromNoise((qx, qy, qz) -> {
 				Holder<Biome> was = w.biomes.get(BlockPos.asLong(qx, qy, qz));
 				return was != null ? was : chunk.getNoiseBiome(qx, qy, qz);
 			});
 			chunk.markUnsaved();
 			changed.add(chunk);
+			it.remove();
 		}
 		if (!changed.isEmpty()) {
 			level.getChunkSource().chunkMap.resendBiomesForChunks(changed);
 		}
-		Vec3 at = w.center;
-		MagicFx.ring(level, at.add(0.0, 0.3, 0.0), null, RADIUS, WAVE, 20);
-		level.playSound(null, at.x, at.y, at.z, SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 2.0F, 0.6F);
+		return w.blocks.isEmpty() && w.chunks.isEmpty();
 	}
 }

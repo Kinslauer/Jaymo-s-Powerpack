@@ -195,10 +195,12 @@ public final class StructuresModSites {
 	/**
 	 * A grown villager come into the world inside the illager fort is its prisoner: held in chains as a captive from the
 	 * nearest settlement ({@link Captives}), to be freed and taken home. Done as they load, so the fort's garrison never
-	 * gets at them first (MCA swaps the saved villager for its own as it loads; that one is held in turn).
+	 * gets at them first (MCA swaps the saved villager for its own as it loads; that one is held in turn). The fort is read
+	 * from loaded chunks only (the game's own lookup could load or make the fort's start chunk on the server thread, past
+	 * the Deck's 60 s watchdog); a villager missed while that chunk isn't loaded is looked at again the next time it loads.
 	 */
 	static void prisoner(ServerLevel level, Villager v) {
-		if (!level.structureManager().getStructureWithPieceAt(v.blockPosition(), h -> h.is(FORT)).isValid()) {
+		if (!Loaded.structureWithPieceAt(level, v.blockPosition(), h -> h.is(FORT)).isValid()) {
 			return;
 		}
 		Faction home = Captives.nearestSettlement(level.getServer(), v.blockPosition());
@@ -212,10 +214,10 @@ public final class StructuresModSites {
 
 	/**
 	 * A grown villager come into the world inside the ruined council chamber (its old librarian, or MCA's in their place)
-	 * is the hall's keeper: kept, and keeping near the hall.
+	 * is the hall's keeper: kept, and keeping near the hall. Read from loaded chunks only, as {@link #prisoner} is.
 	 */
 	static void keeper(ServerLevel level, Villager v) {
-		if (v.hasAttached(KEEPER) || !level.structureManager().getStructureWithPieceAt(v.blockPosition(), h -> h.is(COUNCIL)).isValid()) {
+		if (v.hasAttached(KEEPER) || !Loaded.structureWithPieceAt(level, v.blockPosition(), h -> h.is(COUNCIL)).isValid()) {
 			return;
 		}
 		v.setAttached(KEEPER, true);

@@ -97,10 +97,10 @@ public final class Labyrinths {
 			for (int dx = -LOOK_CHUNKS; dx <= LOOK_CHUNKS; dx++) {
 				for (int dz = -LOOK_CHUNKS; dz <= LOOK_CHUNKS; dz++) {
 					int cx = middle.x() + dx, cz = middle.z() + dz;
-					if (level.getChunkSource().getChunkNow(cx, cz) == null) {
-						continue;
-					}
-					for (StructureStart start : level.structureManager().startsForStructure(cx, cz, s -> labyrinth(structures, s))) {
+					// only from chunks made and loaded: the vanilla startsForStructure loads each labyrinth's start chunk,
+					// which can lie well past the player, on the server thread (the Deck's 60 s watchdog). A labyrinth whose
+					// start chunk isn't loaded yet is looked at again next time, as nothing is noted for it.
+					for (StructureStart start : Loaded.startsForStructure(level, cx, cz, s -> labyrinth(structures, s))) {
 						long key = start.getChunkPos().pack();
 						if (!start.isValid() || !looked.add(key)) {
 							continue;

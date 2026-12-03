@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import it.unimi.dsi.fastutil.longs.LongSet;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -20,6 +21,9 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -42,11 +46,14 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.structure.BuiltinStructures;
+import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -244,14 +251,46 @@ public final class Allays {
 			return;
 		}
 		BlockPos at = allay.blockPosition();
-		boolean held = level.structureManager().getStructureWithPieceAt(at,
-			holder -> holder.is(BuiltinStructures.PILLAGER_OUTPOST) || holder.is(BuiltinStructures.WOODLAND_MANSION)).isValid();
+		// Read from loaded chunks only: the game's own lookup loads the outpost's or mansion's start chunk on the server
+		// thread, and an allay loading in at the edge of the loaded land could freeze the Deck's server past its 60 s watchdog.
+		boolean held = Loaded.structureWithPieceAt(level, at, Allays::prison).isValid();
+		if (!held && prisonStartUnloaded(level, at)) {
+			// An outpost or mansion reaches here but its start chunk isn't loaded yet: look again next tick.
+			ARRIVED.add(allay);
+			return;
+		}
 		if (held && enclosed(level, at)) {
 			allay.addTag(CAGED_TAG);
 			allay.setPersistenceRequired();
 			CAGED.add(allay);
 			SEEN_SHUT.add(allay.getUUID());
 		}
+	}
+
+	/** A pillager outpost or a woodland mansion: where an allay is found shut in. */
+	private static boolean prison(Holder<Structure> holder) {
+		return holder.is(BuiltinStructures.PILLAGER_OUTPOST) || holder.is(BuiltinStructures.WOODLAND_MANSION);
+	}
+
+	/** {@code pos}'s chunk is loaded and an outpost or mansion reaching it starts in a chunk that isn't loaded yet. */
+	private static boolean prisonStartUnloaded(ServerLevel level, BlockPos pos) {
+		LevelChunk here = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+		if (here == null) {
+			return false;
+		}
+		Registry<Structure> registry = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
+		for (Map.Entry<Structure, LongSet> e : here.getAllReferences().entrySet()) {
+			if (!prison(registry.wrapAsHolder(e.getKey()))) {
+				continue;
+			}
+			for (long ref : e.getValue()) {
+				ChunkPos from = ChunkPos.unpack(ref);
+				if (level.getChunkSource().getChunkNow(from.x(), from.z()) == null) {
+					return true;
+				}
+			}
+		}
+		return false;
 	}
 
 	// ---- caged and freed ---------------------------------------------------------------------------------------------

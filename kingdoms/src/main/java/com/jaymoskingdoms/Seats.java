@@ -119,11 +119,11 @@ final class Seats {
 	 */
 	static Found structureAt(ServerLevel level, BlockPos pos, Predicate<Holder<Structure>> which) {
 		int cx = SectionPos.blockToSectionCoord(pos.getX()), cz = SectionPos.blockToSectionCoord(pos.getZ());
-		if (level.getChunkSource().getChunkNow(cx, cz) == null) {
+		ChunkAccess chunk = level.getChunkSource().getChunkNow(cx, cz);
+		if (chunk == null) {
 			return Found.UNREADY;
 		}
 		Registry<Structure> registry = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
-		ChunkAccess chunk = level.getChunk(cx, cz);
 		boolean pending = false;
 		for (Map.Entry<Structure, LongSet> e : chunk.getAllReferences().entrySet()) {
 			Holder<Structure> holder = registry.wrapAsHolder(e.getKey());
@@ -132,11 +132,14 @@ final class Seats {
 			}
 			for (long ref : e.getValue()) {
 				ChunkPos from = ChunkPos.unpack(ref);
-				if (!level.hasChunk(from.x(), from.z())) {
+				// Only a start chunk that's made and loaded: hasChunk is also true of one still being made, and getChunk then
+				// waited on the server thread for it, past the Deck's 60 s watchdog. Not ready yet reads as UNREADY, to try again.
+				ChunkAccess origin = level.getChunkSource().getChunkNow(from.x(), from.z());
+				if (origin == null) {
 					pending = true;
 					continue;
 				}
-				StructureStart start = level.getChunk(from.x(), from.z()).getStartForStructure(e.getKey());
+				StructureStart start = origin.getStartForStructure(e.getKey());
 				if (start == null || !start.isValid()) {
 					continue;
 				}

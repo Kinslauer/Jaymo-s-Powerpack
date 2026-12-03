@@ -7,6 +7,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import it.unimi.dsi.fastutil.longs.LongSet;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -16,6 +17,9 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -38,12 +42,15 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -258,7 +265,7 @@ public final class KeepingCells {
 			for (Villager v : new ArrayList<>(FRESH)) {
 				FRESH.remove(v);
 				if (!v.isRemoved() && v.isAlive() && v.level() instanceof ServerLevel level) {
-					if (!loaded(level, v.blockPosition(), LIGHT_REACH + BED_REACH)) {
+					if (!loaded(level, v.blockPosition(), LIGHT_REACH + BED_REACH) || !look(level, v)) {
 						if (WAITED.merge(v, 1, Integer::sum) < LOOK_TRIES) {
 							FRESH.add(v);
 						} else {
@@ -267,7 +274,6 @@ public final class KeepingCells {
 						continue;
 					}
 					WAITED.remove(v);
-					look(level, v);
 				}
 			}
 		}
@@ -282,8 +288,12 @@ public final class KeepingCells {
 		}
 	}
 
-	/** A villager loaded for the first time: if he's the smith in an old home's cell, he's laid down under his keeping. */
-	private static void look(ServerLevel level, Villager v) {
+	/**
+	 * A villager loaded for the first time: if he's the smith in an old home's cell, he's laid down under his keeping. False
+	 * when the old home's start chunk isn't loaded yet, so he's looked at again on a later tick (reading the structure from
+	 * an unloaded start chunk would load or make it on the server thread, past the Deck's 60 s watchdog); true otherwise.
+	 */
+	private static boolean look(ServerLevel level, Villager v) {
 		BlockPos at = v.blockPosition();
 		BlockPos light = null;
 		for (BlockPos p : BlockPos.betweenClosed(at.offset(-LIGHT_REACH, -1, -LIGHT_REACH), at.offset(LIGHT_REACH, 1, LIGHT_REACH))) {
@@ -293,22 +303,21 @@ public final class KeepingCells {
 			}
 		}
 		if (light == null) {
-			return;
+			return true;
 		}
-		if (!level.structureManager().getStructureWithPieceAt(light,
-			holder -> holder.unwrapKey().map(k -> k.identifier().equals(OLD_HOME)).orElse(false)).isValid()) {
-			return;
+		if (!Loaded.structureWithPieceAt(level, light, KeepingCells::isOldHome).isValid()) {
+			return !homeStartWaiting(level, light);
 		}
 		v.addTag(LOOKED_TAG);
 		BlockPos bed = bed(level, light);
 		if (bed == null) {
-			return;
+			return true;
 		}
 		BlightSpread.catchIt(v, new Hollows.Turn(HeritageVariants.Variant.ZOMBIE, 1.0F, "zombie"), null);
 		HollowBlight.Blight blight = v.getAttached(HollowBlight.BLIGHT);
 		if (blight == null) {
 			// (proof against it: there's nothing to keep)
-			return;
+			return true;
 		}
 		long since = level.getGameTime() - (long) (BlightSpread.VILLAGER_TURN * HELD);
 		v.setAttached(HollowBlight.BLIGHT, new HollowBlight.Blight(blight.look(), blight.line(), since, blight.told(), false, 0L, 0L));
@@ -320,6 +329,32 @@ public final class KeepingCells {
 		v.startSleeping(bed);
 		KEEPING.add(v);
 		JaymosKingdoms.LOGGER.info("An old home's smith ({}) sleeps under his keeping at {}", v.getName().getString(), light.toShortString());
+		return true;
+	}
+
+	private static boolean isOldHome(Holder<Structure> holder) {
+		return holder.unwrapKey().map(k -> k.identifier().equals(OLD_HOME)).orElse(false);
+	}
+
+	/** Whether an old home reaches {@code light}'s chunk from a start chunk that isn't loaded yet (so it can't be read now). */
+	private static boolean homeStartWaiting(ServerLevel level, BlockPos light) {
+		LevelChunk here = level.getChunkSource().getChunkNow(light.getX() >> 4, light.getZ() >> 4);
+		if (here == null) {
+			return true;
+		}
+		Registry<Structure> registry = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
+		for (Map.Entry<Structure, LongSet> e : here.getAllReferences().entrySet()) {
+			if (!isOldHome(registry.wrapAsHolder(e.getKey()))) {
+				continue;
+			}
+			for (long ref : e.getValue()) {
+				ChunkPos from = ChunkPos.unpack(ref);
+				if (level.getChunkSource().getChunkNow(from.x(), from.z()) == null) {
+					return true;
+				}
+			}
+		}
+		return false;
 	}
 
 	/** Whether every chunk within {@code reach} blocks (across) of {@code at} is loaded, so reading them never makes one. */

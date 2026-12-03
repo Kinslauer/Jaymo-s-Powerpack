@@ -177,16 +177,14 @@ public final class MireMonsters {
 		return false;
 	}
 
-	/** Whether {@code pos} is in or by a wreck (a sunk or beached ship): the drowned crews draw the wretches there. */
+	/**
+	 * Whether {@code pos} is in or by a wreck (a sunk or beached ship): the drowned crews draw the wretches there. Read only
+	 * from chunks made and loaded: the game's own lookup loads the wreck's start chunk on the server thread, which can wait
+	 * past the 60 s watchdog on the Deck; a wreck whose start chunk isn't loaded just doesn't count this time.
+	 */
 	static boolean nearWreck(ServerLevel level, BlockPos pos) {
-		var structures = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
-		for (var key : java.util.List.of(BuiltinStructures.SHIPWRECK, BuiltinStructures.SHIPWRECK_BEACHED)) {
-			var structure = structures.get(key);
-			if (structure.isPresent() && level.structureManager().getStructureAt(pos, structure.get().value()).isValid()) {
-				return true;
-			}
-		}
-		return false;
+		return com.jaymoskingdoms.Loaded.structureAt(level, pos,
+			s -> s.is(BuiltinStructures.SHIPWRECK) || s.is(BuiltinStructures.SHIPWRECK_BEACHED)).isValid();
 	}
 
 	/**
