@@ -11658,3 +11658,9 @@ and the endings, and Powers plays the beats (`ZFighterTales`). Without Kingdoms 
 - **Hails lock (the dot)**: turn the camera yourself more than about 20° off the one you've hailed and the view stays yours instead of being eased back after half a second; still looking away 1.5 s later, the lock lets go (dot and hails wheel with it). Look back at them before then and the lock stays. `LockOnClient` (`AWAY_DEGREES`, `AWAY_TICKS`).
 - The combat-mode lock, cutscene and talk-scene cameras are unchanged.
 - Built; not played.
+
+## 0.30.62 (2026-12-03): Held heavy's red glint only after the key is let go (#2669)
+
+- **Held heavies**: a heavy carried through a dash no longer goes off by itself as the dash comes to its stop. That was the early red glint: the blow was let go for you about 3 ticks before the predicted stop, with the attack key still down. Now it goes only once the key is let go. If you let go during the dash, it still lands as the dash (or the roll or flip after it) comes to a stop. If you're still holding at the stop, it stays wound up until you let go. The 8 s cap still sends it out by itself (ComboClashCompat.heldTick).
+- NPC red blows are unchanged (their star still shows 5-8 ticks before the hit).
+- Built; not played.
