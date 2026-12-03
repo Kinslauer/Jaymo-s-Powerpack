@@ -68,15 +68,12 @@ public final class ToolBeltCompat {
 	}
 
 	/**
-	 * Tells the wearer's client again after the server changed the worn belt's tools in place (a tool swap). The belt is
-	 * put back as a copy: the attachment only syncs when the list stops being equal, and an unchanged stack object is.
+	 * Tells the wearer's client again after the server changed the worn belt's tools in place (a tool swap): saving the
+	 * worn slots again sends the changed belt at once, rather than at the next periodic check.
 	 */
 	public static void resync(ServerPlayer player) {
-		ItemStack belt = worn(player);
-		if (!belt.isEmpty()) {
-			List<ItemStack> worn = Baubles.worn(player);
-			worn.set(Baubles.BELT_SLOT, belt.copy());
-			Baubles.setWorn(player, worn);
+		if (!worn(player).isEmpty()) {
+			Baubles.setWorn(player, Baubles.worn(player));
 		}
 	}
 

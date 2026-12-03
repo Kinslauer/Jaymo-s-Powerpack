@@ -1,0 +1,21 @@
+{
+  "_comment": "Jaymo's Powers bauble slot (charm): kept out of Trinkets' own inventory UI and item tooltips (the worn panel is ours), what fits it is decided by Baubles.fits, and it is dropped by Baubles itself on death.",
+  "is_hidden": true,
+  "drop_rule": "keep",
+  "validator_predicates": [
+    "jaymospowers:bauble"
+  ],
+  "validator_predicates:merge_type": "replace",
+  "quick_move_predicates": [
+    "trinkets:none"
+  ],
+  "quick_move_predicates:merge_type": "replace",
+  "interact_equipable_predicates": [
+    "trinkets:none"
+  ],
+  "interact_equipable_predicates:merge_type": "replace",
+  "tooltip_predicates": [
+    "trinkets:none"
+  ],
+  "tooltip_predicates:merge_type": "replace"
+}

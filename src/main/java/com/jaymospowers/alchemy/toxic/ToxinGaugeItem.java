@@ -47,7 +47,7 @@ public final class ToxinGaugeItem extends BaubleItem {
 		if (player.getMainHandItem().is(GAUGE) || player.getOffhandItem().is(GAUGE)) {
 			return true;
 		}
-		List<ItemStack> worn = player.getAttached(Baubles.WORN);
+		List<ItemStack> worn = Baubles.live(player);
 		if (worn == null) {
 			return false;
 		}

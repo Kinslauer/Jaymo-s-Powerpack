@@ -88,7 +88,7 @@ public final class WornTotems {
 
 	/** The worn totem (the live stack) that would save {@code player}, or null. */
 	private static @Nullable ItemStack worn(Player player) {
-		List<ItemStack> saved = player.getAttached(Baubles.WORN);
+		List<ItemStack> saved = Baubles.live(player);
 		if (saved != null) {
 			for (int i = 0; i < saved.size() && i < Baubles.SIZE; i++) {
 				ItemStack stack = saved.get(i);

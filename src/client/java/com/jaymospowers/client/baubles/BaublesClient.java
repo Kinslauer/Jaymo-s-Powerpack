@@ -47,6 +47,10 @@ public final class BaublesClient {
 		backKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymospowers.back_slot", InputConstants.UNKNOWN.getType(),
 			InputConstants.UNKNOWN.getValue(), JaymosPowersClient.CATEGORY));
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
+			// what this player wears, into their own Trinkets slots here too (Spell Engine reads those on the client)
+			if (minecraft.player != null) {
+				com.jaymospowers.baubles.BaublesTrinkets.mirror(minecraft.player);
+			}
 			while (backKey.consumeClick()) {
 				if (minecraft.player != null && minecraft.gui.screen() == null && ClientPlayNetworking.canSend(com.jaymospowers.baubles.BackSlot.Swap.TYPE)) {
 					ClientPlayNetworking.send(new com.jaymospowers.baubles.BackSlot.Swap());

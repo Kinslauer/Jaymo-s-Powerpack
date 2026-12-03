@@ -43,9 +43,8 @@ import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.gamerules.GameRules;
 
 /**
- * (0.17.184) Baubles (Andy: "need this", the CurseForge Baubles mod). Baubles itself is a 1.12 Forge mod and no
- * accessory-slot mod (Trinkets, Accessories, Curios) has a Fabric 26.3 build, so this is our own, laid out as Baubles
- * was: seven slots, an amulet, two rings, a belt, a head piece, a body piece and a charm, and a wrist (0.19.87) for bracelets;
+ * (0.17.184) Baubles (Andy: "need this", the CurseForge Baubles mod). Baubles itself is a 1.12 Forge mod, so this is
+ * our own, laid out as Baubles was: seven slots, an amulet, two rings, a belt, a head piece, a body piece and a charm, and a wrist (0.19.87) for bracelets;
  * then the feet and a back slot for one weapon or tool.
  * <ul>
  * <li>The slots have their own screen, opened from a tab on the inventory's left edge (or the unbound Baubles key).</li>
@@ -53,6 +52,8 @@ import net.minecraft.world.level.gamerules.GameRules;
  * data. Our own {@link BaubleItem}s give their bonuses while worn there, and only there; any worn item ticks as if
  * carried, so Alchemy's Runic Amulet (tagged an amulet) works from its slot.</li>
  * <li>Worn baubles drop where you die unless keepInventory holds.</li>
+ * <li>What is worn is kept in Trinkets Updated's slots ({@link BaublesTrinkets}, Andy: "move baubles onto Trinkets
+ * Updated"; Curios has no Fabric build), so accessory mods that read Trinkets see it. This class is still the way in.</li>
  * </ul>
  */
 public final class Baubles {
@@ -87,11 +88,13 @@ public final class Baubles {
 	/** How often (ticks) worn bonuses are checked again, besides whenever the slots change. */
 	static final int REFRESH_TICKS = 20;
 
-	/** On a player: what they wear in the slots (saved on the server, synced to the wearer). */
+	/**
+	 * On a player: a copy of what they wear, sent to the wearer's client only (absent when nothing is worn). Not saved:
+	 * the worn stacks themselves are kept in Trinkets' slots on the server ({@link BaublesTrinkets}); this is how the
+	 * wearer's own client knows them ({@link #live}), and it is copied into their Trinkets slots there for Spell Engine.
+	 */
 	public static final AttachmentType<List<ItemStack>> WORN = AttachmentRegistry.create(JaymosPowers.id("baubles"),
-		builder -> builder.persistent(ItemStack.OPTIONAL_CODEC.listOf()).copyOnDeath()
-			// (RPG Series) synced to the wearer too: Spell Engine reads worn quivers on the client as well
-			.syncWith(ItemStack.OPTIONAL_LIST_STREAM_CODEC, AttachmentSyncPredicate.targetOnly()));
+		builder -> builder.syncWith(ItemStack.OPTIONAL_LIST_STREAM_CODEC, AttachmentSyncPredicate.targetOnly()));
 
 	/**
 	 * (Motion patch 4) On a player: the worn things others see, synced to everyone for drawing them: the lantern hung
@@ -179,6 +182,7 @@ public final class Baubles {
 		Wondrous.init();
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(output -> ITEMS.forEach(output::accept));
 		BaublesNet.init();
+		BaublesTrinkets.init();
 		Bonds.init();
 		BaublesQuickEquip.init();
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
@@ -191,6 +195,9 @@ public final class Baubles {
 				}
 			}
 		});
+		// the wearer's client learns what they wear as soon as they join or come back, not at the next check
+		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> refresh(handler.player));
+		net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.AFTER_RESPAWN.register((old, now, alive) -> refresh(now));
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			if (entity instanceof ServerPlayer player && !player.level().getGameRules().get(GameRules.KEEP_INVENTORY)) {
 				dropAll(player);
@@ -212,9 +219,24 @@ public final class Baubles {
 		return item;
 	}
 
-	/** A copy of what this player wears, always {@link #SIZE} long (server). */
+	/**
+	 * The worn stacks themselves, {@link #SIZE} long, or null. On the server, what Trinkets keeps in the slots (never
+	 * null); on a client, the wearer's own synced copy ({@link #WORN}), null for anyone else or when nothing is worn.
+	 */
+	public static @org.jspecify.annotations.Nullable List<ItemStack> live(Player player) {
+		if (player.level().isClientSide()) {
+			return player.getAttached(WORN);
+		}
+		List<ItemStack> out = new ArrayList<>(SIZE);
+		for (int i = 0; i < SIZE; i++) {
+			out.add(BaublesTrinkets.get(player, i));
+		}
+		return out;
+	}
+
+	/** A list of what this player wears (the stacks themselves), always {@link #SIZE} long (server, and the wearer's client). */
 	public static List<ItemStack> worn(Player player) {
-		List<ItemStack> saved = player.getAttached(WORN);
+		List<ItemStack> saved = live(player);
 		List<ItemStack> out = new ArrayList<>(SIZE);
 		for (int i = 0; i < SIZE; i++) {
 			out.add(saved != null && i < saved.size() ? saved.get(i) : ItemStack.EMPTY);
@@ -225,17 +247,14 @@ public final class Baubles {
 	/**
 	 * Saves what this player wears and puts its bonuses on (server). The stacks themselves are kept, not copies, so the
 	 * open bauble screen and the saved slots stay the same objects: a worn totem used up while the screen is open
-	 * (FriendsAndFoesCompat) can't come back when it closes.
+	 * (FriendsAndFoesCompat) can't come back when it closes. A stack whose Trinkets slot is missing goes back to the pack.
 	 */
 	public static void setWorn(ServerPlayer player, List<ItemStack> stacks) {
-		List<ItemStack> copy = new ArrayList<>(SIZE);
 		for (int i = 0; i < SIZE; i++) {
-			copy.add(i < stacks.size() ? stacks.get(i) : ItemStack.EMPTY);
-		}
-		if (copy.stream().allMatch(ItemStack::isEmpty)) {
-			player.removeAttached(WORN);
-		} else {
-			player.setAttached(WORN, copy);
+			ItemStack stack = i < stacks.size() ? stacks.get(i) : ItemStack.EMPTY;
+			if (!BaublesTrinkets.set(player, i, stack) && !stack.isEmpty()) {
+				player.getInventory().placeItemBackInInventory(stack, net.minecraft.util.Prediction.SERVER_ONLY);
+			}
 		}
 		refresh(player);
 	}
@@ -243,9 +262,11 @@ public final class Baubles {
 	/** Whether {@code stack} may go in slot {@code slot}. */
 	public static boolean fits(int slot, ItemStack stack) {
 		if (slot == BACK_SLOT) {
-			return !stack.isEmpty() && (stack.is(Kind.BACK.tag) || com.jaymospowers.armory.BodyWeapons.carriedOnBody(stack));
+			return !stack.isEmpty() && (stack.is(Kind.BACK.tag) || stack.is(BaublesTrinkets.TAGS.get(BACK_SLOT))
+				|| com.jaymospowers.armory.BodyWeapons.carriedOnBody(stack));
 		}
-		return slot >= 0 && slot < SIZE && stack.is(SLOTS[slot].tag);
+		// (anything other mods made for this Trinkets slot fits too)
+		return slot >= 0 && slot < SIZE && (stack.is(SLOTS[slot].tag) || stack.is(BaublesTrinkets.TAGS.get(slot)));
 	}
 
 	/**
@@ -258,8 +279,16 @@ public final class Baubles {
 
 	/** What {@code player} carries on the back (empty if nothing); server, and the wearer's own client. */
 	public static ItemStack back(Player player) {
+		return at(player, BACK_SLOT);
+	}
+
+	/** The live stack in {@code slot}, as {@link #live} has it, without building the list (it is asked often), or empty. */
+	static ItemStack at(Player player, int slot) {
+		if (!player.level().isClientSide()) {
+			return BaublesTrinkets.get(player, slot);
+		}
 		List<ItemStack> saved = player.getAttached(WORN);
-		return saved != null && BACK_SLOT < saved.size() ? saved.get(BACK_SLOT) : ItemStack.EMPTY;
+		return saved != null && slot < saved.size() ? saved.get(slot) : ItemStack.EMPTY;
 	}
 
 	/**
@@ -267,27 +296,15 @@ public final class Baubles {
 	 * server, and on the client for the local player (the worn list syncs to its wearer).
 	 */
 	public static boolean wears(Player player, Item item) {
-		List<ItemStack> saved = player.getAttached(WORN);
-		if (saved == null) {
-			return false;
-		}
-		for (int i = 0; i < saved.size() && i < SIZE; i++) {
-			ItemStack stack = saved.get(i);
-			if (stack.is(item) && fits(i, stack) && Bonds.works(player, stack)) {
-				return true;
-			}
-		}
-		return false;
+		return !wornStack(player, item).isEmpty();
 	}
 
 	/** The worn stack of {@code item} (live), or empty: for cooldowns, which are keyed by the stack. */
 	public static ItemStack wornStack(Player player, Item item) {
-		List<ItemStack> saved = player.getAttached(WORN);
-		if (saved != null) {
-			for (int i = 0; i < saved.size() && i < SIZE; i++) {
-				if (saved.get(i).is(item) && fits(i, saved.get(i)) && Bonds.works(player, saved.get(i))) {
-					return saved.get(i);
-				}
+		for (int i = 0; i < SIZE; i++) {
+			ItemStack stack = at(player, i);
+			if (stack.is(item) && fits(i, stack) && Bonds.works(player, stack)) {
+				return stack;
 			}
 		}
 		return ItemStack.EMPTY;
@@ -336,6 +353,35 @@ public final class Baubles {
 			player.setHealth(player.getMaxHealth());
 		}
 		show(player, worn);
+		mirror(player, worn);
+	}
+
+	/**
+	 * Sends the wearer's client what they wear ({@link #WORN}) when it has changed, a changed purse or a used-up charge
+	 * included: the copy already there is compared stack by stack, so nothing is sent while nothing changes.
+	 */
+	static void mirror(ServerPlayer player, List<ItemStack> worn) {
+		List<ItemStack> now = player.getAttached(WORN);
+		if (worn.stream().allMatch(ItemStack::isEmpty)) {
+			if (now != null) {
+				player.removeAttached(WORN);
+			}
+			return;
+		}
+		if (now != null && now.size() == worn.size()) {
+			boolean same = true;
+			for (int i = 0; i < worn.size() && same; i++) {
+				same = ItemStack.matches(now.get(i), worn.get(i));
+			}
+			if (same) {
+				return;
+			}
+		}
+		List<ItemStack> copy = new ArrayList<>(worn.size());
+		for (ItemStack stack : worn) {
+			copy.add(stack.copy());
+		}
+		player.setAttached(WORN, copy);
 	}
 
 	/** A hip lantern: any lantern ({@code #minecraft:lanterns}) in the belt slot. */
@@ -350,8 +396,7 @@ public final class Baubles {
 
 	/** What sits in the belt slot itself (the live stack), or empty: a tool belt stays a tool belt here. */
 	public static ItemStack beltSlot(Player player) {
-		List<ItemStack> saved = player.getAttached(WORN);
-		return saved != null && BELT_SLOT < saved.size() ? saved.get(BELT_SLOT) : ItemStack.EMPTY;
+		return at(player, BELT_SLOT);
 	}
 
 	/**
@@ -492,7 +537,7 @@ public final class Baubles {
 	 * too. No equipment slot is passed: to the item it is just carried.
 	 */
 	private static void tickWorn(ServerPlayer player) {
-		List<ItemStack> saved = player.getAttached(WORN);
+		List<ItemStack> saved = live(player);
 		if (saved == null) {
 			return;
 		}
@@ -501,7 +546,7 @@ public final class Baubles {
 				stack.getItem().inventoryTick(stack, player.level(), player, null);
 				if (Bonds.needs(stack) && player.tickCount % Bonds.USE_STEP == 0 && Bonds.use(stack, Bonds.USE_STEP)) {
 					player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.9F, 1.3F);
-					player.setAttached(WORN, new ArrayList<>(saved));
+					mirror(player, saved);
 				}
 			}
 		}
@@ -510,7 +555,10 @@ public final class Baubles {
 	/** Drops everything worn where the player fell (on death, without keepInventory). */
 	private static void dropAll(ServerPlayer player) {
 		List<ItemStack> worn = worn(player);
-		player.removeAttached(WORN);
+		// (Trinkets keeps these slots through death, so they are emptied here, before the respawn copies them)
+		for (int i = 0; i < SIZE; i++) {
+			BaublesTrinkets.set(player, i, ItemStack.EMPTY);
+		}
 		for (int i = 0; i < worn.size(); i++) {
 			ItemStack stack = worn.get(i);
 			// left on their body with the rest of what they carried (Jaymo's Kitchen), shed with the part it's worn on
