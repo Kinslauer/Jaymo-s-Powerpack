@@ -26,7 +26,7 @@ import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
 
 /**
- * The Mad Tinkerer's bench wares on the road (Andy, 2026-12-03): hoverboards, bomb gliders, Ki Cells and Rig parts, sold to
+ * The Mad Tinkerer's bench wares on the road (Andy, 2026-12-03): hoverboards, bomb gliders, Ki Cells and Rig parts (the Core too), sold to
  * anyone (his gadgets stay a Tinkerer's only, {@link MimicBench#shop}). One or two of each a visit, kept on him, priced in
  * emeralds and shown in the coin of where he stands ({@link Currencies#localize}). Jaymo's Powers opens it by reflection
  * from his road talk ({@code TinkererVisits.wares}).
@@ -41,6 +41,7 @@ public final class TinkererWares {
 		new Ware("jaymospowers:bomb_glider", 18),
 		new Ware("jaymospowers:ki_cell", 4),
 		new Ware("jaymospowers:rig_helm", 16),
+		new Ware("jaymospowers:rig_core", 32),
 		new Ware("jaymospowers:rig_arms", 16),
 		new Ware("jaymospowers:rig_thrusters", 20));
 	/** How many of each he brings on a visit. */
