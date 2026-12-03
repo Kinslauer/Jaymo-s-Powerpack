@@ -217,7 +217,7 @@ public final class RigOctoWork {
 
 	/** What the weapon slot takes: anything made to hit with, or a shield. */
 	public static boolean isWeapon(ItemStack stack) {
-		return stack.has(DataComponents.WEAPON) || stack.is(Items.SHIELD);
+		return stack.has(DataComponents.WEAPON) || stack.is(Items.SHIELD) || stack.has(DataComponents.BLOCKS_ATTACKS);
 	}
 
 	/** What the block slots take: blocks. */

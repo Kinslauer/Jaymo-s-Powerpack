@@ -12,6 +12,7 @@ import com.jaymospowers.rig.Rig;
 import com.jaymospowers.rig.RigMoves;
 import com.jaymospowers.rig.RigOcto;
 import com.jaymospowers.rig.RigOctoTank;
+import com.jaymospowers.rig.RigOctoWield;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import java.util.HashMap;
@@ -34,6 +35,7 @@ import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
@@ -51,6 +53,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.level.ClipContext;
@@ -150,6 +153,14 @@ public final class RigOctoClient {
 	 */
 	static final float DIM_BELOW = 0.5F, DIM_MIN = 0.3F, SLOW_MIN = 0.45F, SPUTTER_BELOW = 0.1F;
 	static final int HISS_ONE_IN = 40, SMOKE_ONE_IN = 8;
+	/**
+	 * The hold's weapon slot (RigOctoWield): a weapon rides in the upper left claw ({@code WEAPON_ARM}), a shield in the
+	 * lower left ({@code SHIELD_ARM}), which holds it up over the back at {@code SHIELD_GUARD} (body model pixels: out to
+	 * the side, down, back), both drawn at {@code HELD_SCALE} of their size in a hand.
+	 */
+	static final int WEAPON_ARM = 1, SHIELD_ARM = 3;
+	static final float[] SHIELD_GUARD = {5.0F, 6.0F, 11.0F};
+	static final float HELD_SCALE = 0.75F;
 	/** With a pressure tank fitted, how far each arm's mount moves out from the spine to make room for it (pixels). */
 	static final float TANK_SPREAD = 0.6F;
 	/** Your own first person, at rest: where the upper claws hover (body model pixels: out to the side, up, ahead). */
@@ -168,6 +179,12 @@ public final class RigOctoClient {
 	 * aren't worn.
 	 */
 	static final RenderStateDataKey<float[]> ARMS = RenderStateDataKey.create(() -> "jaymospowers:rig_octo");
+	/** On the render state: what the arms hold from the hold's weapon slot, and in which claw; null when nothing. */
+	static final RenderStateDataKey<Held> HELD = RenderStateDataKey.create(() -> "jaymospowers:rig_octo_held");
+
+	/** An item from the hold drawn in arm {@code arm}'s claw. */
+	record Held(ItemStackRenderState item, int arm) {
+	}
 
 	/** Arm order: upper right, upper left, lower right, lower left. Where each meets the back (body bone pixels). */
 	private static final float[][] MOUNT = {{-2.5F, 2.5F, 3.0F}, {2.5F, 2.5F, 3.0F}, {-2.5F, 8.5F, 3.0F}, {2.5F, 8.5F, 3.0F}};
@@ -527,6 +544,10 @@ public final class RigOctoClient {
 				}
 			}
 		}
+		// the shield arm (RigOctoWield): the lower left claw holds the hold's shield up over your back
+		if (!front && (claws == null || claws[SHIELD_ARM] == null) && RigOctoWield.isShield(RigOctoWield.held(player))) {
+			reach(t, SHIELD_ARM, v(side(SHIELD_ARM) * SHIELD_GUARD[0], SHIELD_GUARD[1], SHIELD_GUARD[2]), 0.0F, EXT_WALK);
+		}
 		float[] base = t.clone();
 		Entity hold = held >= 0 ? player.level().getEntity(held) : null;
 		if (hold != null) {
@@ -714,7 +735,24 @@ public final class RigOctoClient {
 
 	/** (From {@link RigSuit#extract}) what the arms are doing on {@code player} this frame. */
 	static void extract(Player player, AvatarRenderState state, float partialTicks) {
-		state.setData(ARMS, pose(player, partialTicks));
+		float[] arms = pose(player, partialTicks);
+		state.setData(ARMS, arms);
+		state.setData(HELD, arms == null ? null : held(player));
+	}
+
+	/** The hold's weapon or shield, in the claw that carries it, while the arms are out (null otherwise). */
+	private static @Nullable Held held(Player player) {
+		if (!RigOcto.out(player)) {
+			return null;
+		}
+		ItemStack stack = RigOctoWield.held(player);
+		boolean shield = RigOctoWield.isShield(stack);
+		if (!shield && !RigOctoWield.wields(stack)) {
+			return null;
+		}
+		ItemStackRenderState item = new ItemStackRenderState();
+		Minecraft.getInstance().getItemModelResolver().updateForLiving(item, stack, ItemDisplayContext.THIRD_PERSON_LEFT_HAND, player);
+		return item.isEmpty() ? null : new Held(item, shield ? SHIELD_ARM : WEAPON_ARM);
 	}
 
 	/** The arms' pose on {@code player} this frame, eased on from the last; null when they aren't worn. */
@@ -866,12 +904,12 @@ public final class RigOctoClient {
 		int[] plates = state.getData(RigSuit.COLORS);
 		int paint = trim != null ? trim : plates != null ? plates[Rig.Piece.CORE.ordinal()] : -1;
 		Integer lights = state.getData(RigSuit.LIGHTS);
-		draw(poseStack, collector, light, p, paint, lights == null ? -1 : lights);
+		draw(poseStack, collector, light, p, paint, lights == null ? -1 : lights, state.getData(HELD));
 		poseStack.popPose();
 	}
 
 	/** The arms in pose {@code p}, from the body's model space, in {@code paint} with lights in {@code lights} (-1 for their own). */
-	private static void draw(PoseStack poseStack, SubmitNodeCollector collector, int light, float[] p, int paint, int lights) {
+	private static void draw(PoseStack poseStack, SubmitNodeCollector collector, int light, float[] p, int paint, int lights, @Nullable Held held) {
 		bake();
 		int extras = 4 * VALUES;
 		boolean reactor = p.length > extras + EXTRA_REACTOR && p[extras + EXTRA_REACTOR] > 0.5F;
@@ -916,6 +954,22 @@ public final class RigOctoClient {
 		// the lights, dimmed with the power left (B3)
 		collector.submitModelPart(root, poseStack, RenderTypes.eyes(lights < 0 ? GLOW : LIGHTS), light, OverlayTexture.NO_OVERLAY, null,
 			RigSuit.lit(lights < 0 ? 0xFFFFFFFF : RigSuit.tint(lights), RigSuit.grey(bright)));
+		if (held != null && ARM[held.arm()].visible) {
+			// the weapon or shield, gripped in its claw's prongs and pointing on down the arm
+			int i = held.arm();
+			poseStack.pushPose();
+			root.translateAndRotate(poseStack);
+			ARM[i].translateAndRotate(poseStack);
+			FORE_PART[i].translateAndRotate(poseStack);
+			CLAW[i].translateAndRotate(poseStack);
+			poseStack.translate(0.0F, 0.0F, 2.5F / 16.0F);
+			// the game's turn from a hand to the item in it (ItemInHandLayer), from a claw that points along z, not down y
+			poseStack.rotateDegrees(Axis.XP, 90.0F);
+			poseStack.rotateDegrees(Axis.YP, 180.0F);
+			poseStack.scale(HELD_SCALE, HELD_SCALE, HELD_SCALE);
+			held.item().submit(poseStack, collector, light, OverlayTexture.NO_OVERLAY, 0);
+			poseStack.popPose();
+		}
 	}
 
 	/**
@@ -970,7 +1024,7 @@ public final class RigOctoClient {
 		poseStack.translate(at.x, at.y, at.z);
 		poseStack.rotate(Axis.YP.rotationDegrees(180.0F - Mth.rotLerp(partial, player.yBodyRotO, player.yBodyRot)));
 		poseStack.scale(-scale, -scale, scale);
-		draw(poseStack, context.submitNodeCollector(), light, p, paint, lights);
+		draw(poseStack, context.submitNodeCollector(), light, p, paint, lights, held(player));
 		poseStack.popPose();
 	}
 
