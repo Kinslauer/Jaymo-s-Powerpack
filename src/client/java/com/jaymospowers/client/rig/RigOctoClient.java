@@ -137,6 +137,8 @@ public final class RigOctoClient {
 	static final float SPIN_RATE = 0.9F;
 	/** How far the rods may run out (times the struts' own length): walking, and reaching for something far off (a grab, the anchor, a punch). */
 	static final float EXT_WALK = 3.5F, EXT_FAR = 16.0F;
+	/** How far the rods may run out on a cable (times the struts' own length): as far as a cable reaches ({@code RigOctoCable.CABLE_RANGE}). */
+	static final float EXT_CABLE = 28.0F;
 	/** Your own first person, at rest: where the upper claws hover (body model pixels: out to the side, up, ahead). */
 	static final float[] FP_HOVER = {8.0F, -8.0F, -15.0F};
 	/** The jab and cross: how far down the look they punch with nothing in reach (blocks). */
@@ -185,6 +187,7 @@ public final class RigOctoClient {
 
 	public static void init() {
 		RigOctoWorkClient.init();
+		RigOctoCableClient.init();
 		ClientTickEvents.END_CLIENT_TICK.register(RigOctoClient::move);
 		ClientTickEvents.START_CLIENT_TICK.register(RigOctoClient::throwKey);
 		LevelRenderEvents.COLLECT_SUBMITS.register(RigOctoClient::firstPerson);
@@ -477,6 +480,16 @@ public final class RigOctoClient {
 			for (int i = 0; i < 4; i++) {
 				if (claws[i] != null) {
 					reach(t, i, model(player, partial, claws[i]), 0.15F, EXT_WALK, knee(i));
+					flags |= PLACED;
+				}
+			}
+		}
+		// the cables: each upper claw run out on its struts to where it bit (RigOctoCable)
+		com.jaymospowers.rig.RigOctoCable.Cables cables = player.getAttached(com.jaymospowers.rig.RigOctoCable.CABLES);
+		if (cables != null) {
+			for (int i = 0; i < 2; i++) {
+				if (cables.has(i)) {
+					reach(t, i, model(player, partial, cables.get(i)), 0.0F, EXT_CABLE);
 					flags |= PLACED;
 				}
 			}
@@ -982,7 +995,8 @@ public final class RigOctoClient {
 			return;
 		}
 		if (!player.isAlive() || player.isSpectator() || player.getAbilities().flying || player.isPassenger() || player.isFallFlying()
-			|| player.isInLava() || !RigOcto.walking(player)) {
+			|| player.isInLava() || !RigOcto.walking(player) || RigOctoCableClient.active()) {
+			// (on a cable, the cable has you: RigOctoCableClient)
 			letGo();
 			sneakWas = false;
 			return;

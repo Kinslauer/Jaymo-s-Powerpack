@@ -68,13 +68,15 @@ final class RigMenuScreen extends Screen {
 		RigOcto.ARMS, RigOcto.GRAB, RigOcto.SKEWER, RigOcto.PINWHEEL, RigOcto.VAULT, RigOcto.ANCHOR, RigOcto.WATCH, RigOcto.WALK, RigOcto.COMBO, RigOcto.CORE_ONLY,
 		RigOcto.WORK, RigOcto.HOLD,
 		// Arm Build's shapes (RigOctoWork, RigOctoShapes)
-		RigOcto.PLANE_ENTRY, RigOcto.HOLLOW_PLANE_ENTRY, RigOcto.CIRCLE_ENTRY, RigOcto.RING_ENTRY, RigOcto.STAIRS_ENTRY};
+		RigOcto.PLANE_ENTRY, RigOcto.HOLLOW_PLANE_ENTRY, RigOcto.CIRCLE_ENTRY, RigOcto.RING_ENTRY, RigOcto.STAIRS_ENTRY,
+		// the cables' slingshot (RigOctoCable)
+		RigOcto.SLING};
 	private static final String[] NAMES = {"hover", "palm", "launcher", "unibeam", "scan", "call", "sentry", "faceplate", "night", "drones", "mark", "table", "decoy", "field", "bank", "jet_start", "dash", "barrage",
 		"slow_beat", "failsafe", "blade", "mace", "pile", "drill", "lance", "lash", "mimic", "wingslash", "spears", "pincer", "grapple", "horns",
 		"palm_charge", "gatling", "railgun", "sonic", "twin", "siege", "pullup", "hyper", "bank_turn", "meteor", "smooth", "woven_release", "cloak", "blood_sense", "sonar", "hex",
 		"frame_cannon", "frame_minigun", "frame_incendiary", "frame_mortar", "frame_turret", "frame_emp", "frame_mend", "frame_eject",
 		"octo_arms", "octo_grab", "octo_skewer", "octo_pinwheel", "octo_vault", "octo_anchor", "octo_watch", "octo_walk", "octo_combo", "octo_core_only", "octo_work", "octo_hold",
-		"octo_plane", "octo_hollow_plane", "octo_circle", "octo_ring", "octo_stairs"};
+		"octo_plane", "octo_hollow_plane", "octo_circle", "octo_ring", "octo_stairs", "octo_sling"};
 	private static final int[] LEVEL = {1, 1, 1, Rig.UNIBEAM_LEVEL, Rig.SCAN_LEVEL, Rig.CALL_LEVEL, Rig.CALL_LEVEL, 1, 1, 1, 1, 1, 1, 1, 1, Rig.FLIGHT_LEVEL, 1, Rig.MAX_LEVEL, Rig.UNIBEAM_LEVEL, 1,
 		RigForms.BLADE_LEVEL, RigForms.MACE_LEVEL, RigForms.PILE_LEVEL, RigForms.DRILL_LEVEL, RigForms.LANCE_LEVEL, RigForms.LASH_LEVEL, RigForms.MIMIC_LEVEL,
 		3, 2, 3, 2, 4,
@@ -84,7 +86,7 @@ final class RigMenuScreen extends Screen {
 		1, 1, 1, 1, 1, 1, 1, 1,
 		RigOcto.ARMS_LEVEL, RigOcto.GRAB_LEVEL, RigOcto.SKEWER_LEVEL, RigOcto.PINWHEEL_LEVEL, RigOcto.VAULT_LEVEL, RigOcto.ANCHOR_LEVEL, RigOcto.WATCH_LEVEL,
 		RigOcto.WALK_LEVEL, RigOcto.COMBO_LEVEL, 1, RigOcto.WORK_LEVEL, RigOcto.HOLD_LEVEL,
-		RigOcto.BUILD_LEVEL, RigOcto.BUILD_LEVEL, RigOcto.BUILD_LEVEL, RigOcto.BUILD_LEVEL, RigOcto.BUILD_LEVEL};
+		RigOcto.BUILD_LEVEL, RigOcto.BUILD_LEVEL, RigOcto.BUILD_LEVEL, RigOcto.BUILD_LEVEL, RigOcto.BUILD_LEVEL, RigOcto.SLING_LEVEL};
 	/** Cooldowns' full lengths (ticks), for the shading; 0 for none. */
 	private static final int[] COOLDOWN = {0, RigHud.PALM_COOLDOWN, RigHud.LAUNCHER_COOLDOWN, RigHud.UNIBEAM_COOLDOWN, RigScan.SCAN_COOLDOWN, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 		RigForms.BLADE_COOLDOWN, RigForms.MACE_COOLDOWN, RigForms.PILE_COOLDOWN, RigForms.DRILL_COOLDOWN, RigForms.LANCE_COOLDOWN, RigForms.LASH_COOLDOWN, RigForms.MIMIC_COOLDOWN,
@@ -92,7 +94,7 @@ final class RigMenuScreen extends Screen {
 		0, 0, 0,
 		0, 0, 0, 0, 0, 0, 0, 0,
 		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0};
+		0, 0, 0, 0, 0, 0};
 	/**
 	 * The groups on the inner ring, clockwise from the top: a lang key (gui.jaymospowers.rig_menu.group.*), the icon, and
 	 * its entries by {@link #NAMES}. Every entry is in exactly one group (checked when the class loads).
@@ -109,7 +111,7 @@ final class RigMenuScreen extends Screen {
 		groupOf("helm", Items.SPYGLASS, "faceplate", "night", "scan", "mark", "table", "bank", "blood_sense", "sonar"),
 		groupOf("suit", Items.ARMOR_STAND, "call", "sentry", "failsafe", "drones", "decoy", "field", "woven_release", "cloak", "hex"),
 		groupOf("frame", Items.IRON_BLOCK, "frame_cannon", "frame_minigun", "frame_incendiary", "frame_mortar", "frame_turret", "frame_emp", "frame_mend", "frame_eject"),
-		groupOf("octo", Items.PISTON, "octo_arms", "octo_grab", "octo_skewer", "octo_pinwheel", "octo_vault", "octo_anchor", "octo_watch", "octo_walk", "octo_combo", "octo_core_only", "octo_work", "octo_hold"),
+		groupOf("octo", Items.PISTON, "octo_arms", "octo_grab", "octo_skewer", "octo_pinwheel", "octo_vault", "octo_anchor", "octo_watch", "octo_walk", "octo_combo", "octo_core_only", "octo_work", "octo_hold", "octo_sling"),
 		groupOf("octo_build", Items.BRICKS, "octo_plane", "octo_hollow_plane", "octo_circle", "octo_ring", "octo_stairs")};
 
 	static {
@@ -216,6 +218,8 @@ final class RigMenuScreen extends Screen {
 				return Items.STONE_BRICK_WALL;
 			case RigOcto.STAIRS_ENTRY:
 				return Items.STONE_BRICK_STAIRS;
+			case RigOcto.SLING:
+				return Items.CROSSBOW;
 			default:
 				break;
 		}

@@ -110,6 +110,8 @@ public final class RigOcto {
 	public static final int WORK = 90, HOLD = 91;
 	/** Arm Build's shapes ({@link RigOctoShapes}): the entry less {@link #BUILD_BASE} is the shape. */
 	public static final int BUILD_BASE = 91, PLANE_ENTRY = 92, HOLLOW_PLANE_ENTRY = 93, CIRCLE_ENTRY = 94, RING_ENTRY = 95, STAIRS_ENTRY = 96;
+	/** The Arm Slingshot ({@link RigOctoCable}): worked on the wearer's own client, so the server's use of it does nothing. */
+	public static final int SLING = 97;
 	/** Synced moves ({@link RigMoves}). */
 	public static final int MOVE_GRAB = 80, MOVE_HOLD = 81, MOVE_HURL = 82, MOVE_SKEWER = 83, MOVE_PINWHEEL = 84, MOVE_VAULT = 85,
 		MOVE_DIVE = 86, MOVE_ANCHOR = 87, MOVE_LANCE = 88, MOVE_CRESCENT = 89, MOVE_CLAMP = 90, MOVE_LAUNCH = 91, MOVE_WATCH = 92,
@@ -127,7 +129,7 @@ public final class RigOcto {
 	static final double WIND_BACK = 2.6, WIND_UP = 1.4;
 	/** Mind levels. */
 	public static final int ARMS_LEVEL = 1, GRAB_LEVEL = 1, SKEWER_LEVEL = 2, PINWHEEL_LEVEL = 3, VAULT_LEVEL = 2, ANCHOR_LEVEL = 2, WATCH_LEVEL = 3, WALK_LEVEL = 1,
-		COMBO_LEVEL = 2, WORK_LEVEL = 1, HOLD_LEVEL = 1, BUILD_LEVEL = 1;
+		COMBO_LEVEL = 2, WORK_LEVEL = 1, HOLD_LEVEL = 1, BUILD_LEVEL = 1, SLING_LEVEL = 2;
 	/** Charge each costs (the flurry and the watch per blow or shot). */
 	static final int GRAB_COST = 20, RIP_COST = 30, SKEWER_COST = 45, PINWHEEL_COST = 50, VAULT_COST = 20, DIVE_COST = 25, ANCHOR_COST = 20,
 		FLURRY_COST = 4, WATCH_COST = 3, COMBO_COST = 50;
@@ -261,6 +263,7 @@ public final class RigOcto {
 			return InteractionResult.PASS;
 		});
 		RigOctoWork.init();
+		RigOctoCable.init();
 		net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.serverboundPlay().register(Wind.TYPE, Wind.CODEC);
 		net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.registerGlobalReceiver(Wind.TYPE, (payload, context) -> wind(context.player(), payload.down()));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
@@ -361,8 +364,8 @@ public final class RigOcto {
 		setBits(player, on ? bits(player) | bit : bits(player) & ~bit);
 	}
 
-	/** Whether the upper pair is busy: holding what the grab took, or what R or G took. */
-	static boolean busyUpper(Player player) {
+	/** Whether the upper pair is busy (both sides): holding what the grab took, or what R or G took. */
+	public static boolean busyUpper(Player player) {
 		return heldId(player) >= 0 || gripping(player);
 	}
 
@@ -420,7 +423,7 @@ public final class RigOcto {
 
 	/** Whether {@code action} is one of these menu entries. */
 	public static boolean is(int action) {
-		return action >= ARMS && action <= STAIRS_ENTRY;
+		return action >= ARMS && action <= SLING;
 	}
 
 	/** How long one of these moves plays (ticks), or 0. */
@@ -462,6 +465,7 @@ public final class RigOcto {
 			case WORK -> WORK_LEVEL;
 			case HOLD -> HOLD_LEVEL;
 			case PLANE_ENTRY, HOLLOW_PLANE_ENTRY, CIRCLE_ENTRY, RING_ENTRY, STAIRS_ENTRY -> BUILD_LEVEL;
+			case SLING -> SLING_LEVEL;
 			default -> WATCH_LEVEL;
 		};
 		if (!RigActives.needs(player, level)) {
@@ -1308,6 +1312,8 @@ public final class RigOcto {
 			return;
 		}
 		long now = player.level().getGameTime();
+		// the cables (RigOctoCable)
+		RigOctoCable.tick(player, now);
 		if (player.getAttached(HELD) != null) {
 			tickHeld(player, now);
 		}

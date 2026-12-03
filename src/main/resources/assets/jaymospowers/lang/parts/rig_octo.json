@@ -7,7 +7,7 @@
   "gui.jaymospowers.rig_menu.octo_skewer": "Skewer and Hoist",
   "gui.jaymospowers.rig_menu.octo_pinwheel": "Pinwheel",
   "gui.jaymospowers.rig_menu.octo_vault": "Arm Vault (again in the air: dive)",
-  "gui.jaymospowers.rig_menu.octo_anchor": "Arm Anchor",
+  "gui.jaymospowers.rig_menu.octo_anchor": "Arm Anchor (hold J: swing on a cable)",
   "gui.jaymospowers.rig_menu.octo_watch": "Arm Watch",
   "gui.jaymospowers.rig_menu.octo_walk": "Arm Walk (and Wall Crawl)",
   "gui.jaymospowers.rig_menu.octo_combo": "Jab, Cross, Blast",
@@ -58,5 +58,8 @@
   "rig.jaymospowers.octo_shape.5": "stairs",
   "message.jaymospowers.rig_octo.build_on": "The arms are ready to build %s",
   "message.jaymospowers.rig_octo.build_off": "The arms put the building away",
-  "message.jaymospowers.rig_octo.no_blocks": "Put blocks in the Core Hold for the arms to build with"
+  "message.jaymospowers.rig_octo.no_blocks": "Put blocks in the Core Hold for the arms to build with",
+  "gui.jaymospowers.rig_menu.octo_sling": "Arm Slingshot (hold Sneak to draw, let go to fly)",
+  "message.jaymospowers.rig_octo.cable_nothing": "Nothing in reach for the cable to bite",
+  "message.jaymospowers.rig_octo.sling_nothing": "The slingshot needs something to bite on either side ahead"
 }

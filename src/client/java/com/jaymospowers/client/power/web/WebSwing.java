@@ -30,7 +30,7 @@ public final class WebSwing {
 	/** The rope starts at this fraction of the distance to the anchor: 1 = no tug when it sticks (Jump reels you in). */
 	static final double ATTACH_SLACK = 1.0;
 	/** Shortest the rope can be reeled to. */
-	static final double ROPE_MIN = 3.0;
+	public static final double ROPE_MIN = 3.0;
 	/**
 	 * (0.12.3) The rope is a true rope, not a spring: slack, it does nothing at all; pulled to its length (taut,
 	 * |body - anchor| >= rope) the body is put back on the sphere of that length round the anchor, and only the speed
@@ -38,17 +38,17 @@ public final class WebSwing {
 	 * tick, so two webs settle against each other; the body is moved back at most {@code ROPE_MAX_CATCH} blocks a tick
 	 * (an anchor on something running away, or a rope reeled in hard, catches up smoothly instead of teleporting you).
 	 */
-	static final int ROPE_PASSES = 2;
-	static final double ROPE_MAX_CATCH = 1.5;
+	public static final int ROPE_PASSES = 2;
+	public static final double ROPE_MAX_CATCH = 1.5;
 	/** Extra gravity while swinging (vanilla is 0.08/tick): heavier, snappier arcs that build speed at the bottom. */
-	static final double SWING_GRAVITY = 0.025;
+	public static final double SWING_GRAVITY = 0.025;
 	/**
 	 * Velocity kept per tick while on the web, after vanilla's 0.91 horizontal / 0.98 vertical air drag is undone (1 is
 	 * break-even: gravity alone, as the rope wants; the taut swing loses its little through {@code PENDULUM_DRAG}).
 	 */
 	static final double SWING_DRAG = 1.0;
 	/** Holding forward on the downswing pumps this much extra speed along the swing, per tick. */
-	static final double PUMP = 0.015;
+	public static final double PUMP = 0.015;
 	/** Holding Jump on a web also thrusts you along the swing this much per tick (on top of reeling in): it rockets
 	 * you round the arc, and a release flings you out of it with the extra speed. */
 	static final double JUMP_THRUST = 0.035;
@@ -73,10 +73,10 @@ public final class WebSwing {
 	 */
 	static final double STILL_SPEED = 0.3, HANG_REEL = 0.07, HANG_DAMP = 0.8;
 	/** Jump reels in, sneak lets out (blocks per tick), every web that's out. */
-	static final double REEL_IN = 0.45;
-	static final double LET_OUT = 0.35;
+	public static final double REEL_IN = 0.45;
+	public static final double LET_OUT = 0.35;
 	/** Speed cap while swinging or flying from a swing (blocks/tick; sprinting is ~0.28). */
-	static final double MAX_SPEED = 2.6;
+	public static final double MAX_SPEED = 2.6;
 	/**
 	 * Momentum has to be built: a swing chain starts capped at {@code SWING_START_SPEED}, and the cap only climbs
 	 * ({@code SWING_RAMP} a tick) while you're on a web actually moving at {@code RAMP_AT} of it or more, so it takes
@@ -101,19 +101,19 @@ public final class WebSwing {
 	 * through the bottom of the arc and slows to a stall at the top, as a real pendulum does. {@code PENDULUM_DRAG}
 	 * is the share of the moving energy kept each tick; Jump and the pump add to it.
 	 */
-	static final double PENDULUM_DRAG = 0.996;
+	public static final double PENDULUM_DRAG = 0.996;
 	/** A rope counts as taut within this much of its length. */
-	static final double TAUT_SLACK = 0.15;
+	public static final double TAUT_SLACK = 0.15;
 	/** Holding a swing key in the air with nothing to stick to retries every this many ticks. */
 	static final int RETRY_TICKS = 3;
 	// ===== slingshot (two webs out: hold Sneak to brace, hold Jump to draw back, let Jump go to fire) ================
 	/** Ticks of Jump to a full draw (you stay where you braced: the draw grinds into what's under and behind you instead). */
-	static final int SLING_DRAW_TICKS = 30;
+	public static final int SLING_DRAW_TICKS = 30;
 	/** Living Armor drawing this long (5 s) breaks what it's ground into and fires you off as if you'd let go. */
 	static final int SLING_ARMOR_BREAK_TICKS = 100;
 	/** Launch speed at no draw and at a full draw (blocks/tick; the swing cap is lifted for the flight). */
-	static final double SLING_MIN_SPEED = 0.9;
-	static final double SLING_MAX_SPEED = 3.4;
+	public static final double SLING_MIN_SPEED = 0.9;
+	public static final double SLING_MAX_SPEED = 3.4;
 	/** How much the launch follows where you look, versus straight between the webs (0 = all webs). */
 	static final double SLING_AIM = 0.8;
 	/** After a launch, no web can be shot for this long (and held web keys must be pressed again), so a held key can't
@@ -185,10 +185,10 @@ public final class WebSwing {
 	/** The rope length is sent to the server (for everyone else to draw) when it's changed by this much (blocks). */
 	private static final double ROPE_SYNC_CHANGE = 0.3;
 	/** Vanilla's air drag, which the swing and flight undo before applying their own. */
-	private static final double VANILLA_AIR_DRAG = 0.91;
-	private static final double VANILLA_AIR_DRAG_Y = 0.98;
+	public static final double VANILLA_AIR_DRAG = 0.91;
+	public static final double VANILLA_AIR_DRAG_Y = 0.98;
 	/** The rope pulls on the body at about hand height. */
-	private static final double ROPE_HEIGHT = 1.2;
+	public static final double ROPE_HEIGHT = 1.2;
 
 	/** One hand's swing web ({@link WebNet#MAIN} or {@link WebNet#OFF}). */
 	static final class Strand {

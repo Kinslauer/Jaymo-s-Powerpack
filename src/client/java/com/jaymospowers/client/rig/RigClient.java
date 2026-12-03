@@ -12,6 +12,7 @@ import com.jaymospowers.rig.Rig;
 import com.jaymospowers.rig.RigActives;
 import com.jaymospowers.rig.RigCall;
 import com.jaymospowers.rig.RigNet;
+import com.jaymospowers.rig.RigOcto;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
@@ -188,6 +189,13 @@ public final class RigClient {
 			&& action != com.jaymospowers.rig.RigPicks.FAILSAFE) {
 			selected = action;
 		}
+		if (action == RigOcto.SLING) {
+			// worked here: the claws bite and the draw is yours (RigOctoCableClient)
+			if (Minecraft.getInstance().player != null) {
+				RigOctoCableClient.sling(Minecraft.getInstance().player);
+			}
+			return;
+		}
 		send(action);
 	}
 
@@ -313,7 +321,12 @@ public final class RigClient {
 		}
 		if (down) {
 			rigHeld++;
-			if (rigHeld == LOCK_HOLD && wearing && !rigShift && Rig.wears(player, Rig.Piece.HELM) && level >= Rig.LOCK_LEVEL) {
+			if (rigHeld == RigOctoCableClient.HOLD_TICKS && wearing && !rigShift && selected == RigOcto.ANCHOR && RigOcto.out(player)) {
+				// Arm Anchor held: a cable to swing from, not a zip (and no lock-on)
+				RigOctoCableClient.startSwing(player);
+				rigHeldDone = true;
+			}
+			if (rigHeld == LOCK_HOLD && !rigHeldDone && wearing && !rigShift && Rig.wears(player, Rig.Piece.HELM) && level >= Rig.LOCK_LEVEL) {
 				LivingEntity target = pick(player);
 				ClientPlayNetworking.send(new RigNet.Lock(target == null ? -1 : target.getId()));
 				rigHeldDone = true;
@@ -330,7 +343,11 @@ public final class RigClient {
 				if (!available(selected, level)) {
 					selected = RigNet.PALM;
 				}
-				send(selected);
+				if (selected == RigOcto.SLING) {
+					RigOctoCableClient.sling(player);
+				} else {
+					send(selected);
+				}
 			}
 		}
 		rigWasDown = down;
