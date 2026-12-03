@@ -11454,3 +11454,13 @@ and the endings, and Powers plays the beats (`ZFighterTales`). Without Kingdoms 
 - **What stays for you**: the clash and metal sparks, the sweep arc, the white hit flash, hit-stop, blood and bone chips, the crit flash and camera punch, wood splinters, Combo Clash's dust, chips and shield bits, the damage hearts, and every sound. Stars off your arrows still show.
 - How: `combat/OwnSparks` marks whose blow `hurtServer` is working out (`LivingEntityOwnSparksMixin`, melee only) and `OwnSparksLevelMixin` drops crit and enchanted-hit particle packets for that one player. `ServerPlayerOwnSparksMixin` sends vanilla's crit stars to watchers only, `LocalPlayerOwnSparksMixin` stops the client's own, and `HitFxMixin` skips Combo Clash's star bursts on your own blows.
 - Built; not played.
+
+## 0.30.42 (2026-12-03): baubles kept in Trinkets Updated slots (#2643)
+
+- **Baubles on Trinkets Updated** (Andy: "move baubles onto Trinkets Updated"; Curios is NeoForge only on 26.3): the eleven bauble slots are now kept in Trinkets Updated's slots (`baubles/BaublesTrinkets`), so accessory mods that read Trinkets see what is worn. Trinkets Updated 4.2.0 (MIT) joins the pack and is required by Jaymo's Powers.
+- The worn panel is still the only screen: our slots are hidden from Trinkets' inventory buttons and tooltips, and what fits each is still `Baubles.fits`. Accessories other mods made for a Trinkets slot (`trinkets:<group>/<slot>`) now fit the matching bauble slot.
+- Death is unchanged: worn baubles drop where you fall (or stay on the body with Kitchen) unless keepInventory holds.
+- Spell Engine reads worn spell rings, necklaces, charms and quivers itself; its own spell book, spell trinket and quiver slots are turned off. `SpellEngineCompat` no longer adds its own source.
+- `Baubles.WORN` is now an unsaved copy sent to the wearer only; read what is worn with `Baubles.worn`/`live`. Baubles worn in old worlds don't carry over.
+- Worn baubles (and a weapon on the back) can now be mended by XP, as Trinkets does for its slots.
+- Built; not played.
