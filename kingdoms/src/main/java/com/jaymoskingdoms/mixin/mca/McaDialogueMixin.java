@@ -467,6 +467,13 @@ abstract class McaDialogueMixin {
 			ci.cancel();
 			return;
 		}
+		if ("main".equals(question) && com.jaymoskingdoms.StormChasers.ANSWER.equals(answer)) {
+			// (Disasterpiece picks, n-chaser) the storm-chaser's sky reading, and what storms leave behind
+			villager.getInteractions().stopInteracting();
+			com.jaymoskingdoms.StormChasers.talk(player, villager);
+			ci.cancel();
+			return;
+		}
 		if ("main".equals(question) && com.jaymoskingdoms.HuntTalk.ANSWER.equals(answer)) {
 			// (Hunter's Road) a monster contract's questions, answers and fee
 			villager.getInteractions().stopInteracting();

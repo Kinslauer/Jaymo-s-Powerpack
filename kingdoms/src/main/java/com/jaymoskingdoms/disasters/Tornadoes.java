@@ -140,6 +140,17 @@ public final class Tornadoes {
 	private static final java.util.Map<Integer, List<FallingBlockEntity>> THROWN = new java.util.HashMap<>();
 	/** Each tornado's torn-up trees in the air (by tornado id), to cap them. */
 	private static final java.util.Map<Integer, List<FallingTree>> TREES = new java.util.HashMap<>();
+	/** Every block thrown and still in the air, whichever tornado threw it (it may outlive its tornado). */
+	private static final List<FallingBlockEntity> FLYING = new ArrayList<>();
+
+	/** A thrown block that came down as a block: where, and when. The wreck a town clears ({@code StormCellars}). */
+	public record Wreck(BlockPos pos, net.minecraft.world.level.block.Block block, long at) {
+	}
+
+	/** Where thrown blocks have landed lately, oldest first, kept {@link #WRECK_KEPT} ticks, {@link #WRECK_MOST} at most. */
+	public static final List<Wreck> WRECK = new ArrayList<>();
+	static final long WRECK_KEPT = 48_000L;
+	static final int WRECK_MOST = 4096;
 
 	private Tornadoes() {
 	}
@@ -150,6 +161,8 @@ public final class Tornadoes {
 	static void clear() {
 		SERVER.clear();
 		THROWN.clear();
+		FLYING.clear();
+		WRECK.clear();
 		TREES.clear();
 		LANCED.clear();
 		CRIED.clear();
@@ -307,6 +320,9 @@ public final class Tornadoes {
 				}
 			}
 		}
+		if (now % 5 == 0 && !FLYING.isEmpty()) {
+			landed(level, now);
+		}
 		SERVER.removeIf(t -> {
 			boolean gone = t.age >= t.life || t.storm >= 0 && storm(t) == null && t.age < t.life - FORM_TICKS && cut(t);
 			if (gone) {
@@ -425,6 +441,10 @@ public final class Tornadoes {
 			double in = INWARD[size] * reach * f * power, spin = SPIN[size] * (0.4 + reach) * f * power;
 			v = v.add(-nx * in - nz * spin, 0.0, -nz * in + nx * spin);
 			if (d < core) {
+				// (Disasterpiece picks, n-missing) high enough up, a townsman or a beast is carried off and dropped far away
+				if (!wind && !player && h > com.jaymoskingdoms.TornadoMissing.CARRY_AT && com.jaymoskingdoms.TornadoMissing.carry(level, t, e, h)) {
+					continue;
+				}
 				if (h < carry) {
 					v = v.add(0.0, LIFT[size] * f * power * (wind ? 1.3 : 1.0) + 0.08, 0.0);
 				} else {
@@ -449,6 +469,39 @@ public final class Tornadoes {
 			e.setDeltaMovement(v);
 			e.syncVelocity = true;
 		}
+	}
+
+	/** The thrown blocks that have come down: those that landed as blocks are wreck ({@link #WRECK}). */
+	private static void landed(ServerLevel level, long now) {
+		for (java.util.Iterator<FallingBlockEntity> it = FLYING.iterator(); it.hasNext();) {
+			FallingBlockEntity e = it.next();
+			if (e.isAlive()) {
+				continue;
+			}
+			it.remove();
+			BlockPos at = e.blockPosition();
+			if (e.getRemovalReason() == Entity.RemovalReason.DISCARDED && level.getBlockState(at).is(e.getBlockState().getBlock())) {
+				WRECK.add(new Wreck(at, e.getBlockState().getBlock(), now));
+			}
+		}
+		WRECK.removeIf(w -> now - w.at() > WRECK_KEPT);
+		while (WRECK.size() > WRECK_MOST) {
+			WRECK.removeFirst();
+		}
+	}
+
+	/** The nearest funnel (not a dust devil) within {@code range} of {@code x, z}; null if there's none. */
+	public static @Nullable Tornado funnelNear(double x, double z, double range) {
+		Tornado best = null;
+		double bestSq = range * range;
+		for (Tornado t : SERVER) {
+			double dx = t.x - x, dz = t.z - z, d = dx * dx + dz * dz;
+			if (t.size > Tornado.DUST_DEVIL && d < bestSq) {
+				best = t;
+				bestSq = d;
+			}
+		}
+		return best;
 	}
 
 	/** (0.6.12) A torn-up block or tree it has carried long enough (or a tree only toppling): it falls on its own now. */
@@ -545,6 +598,7 @@ public final class Tornadoes {
 				block.setHurtsEntities(THROWN_DAMAGE, 6);
 				block.syncVelocity = true;
 				thrown.add(block);
+				FLYING.add(block);
 			} else {
 				level.destroyBlock(pos, random.nextFloat() < SMASHED_DROP);
 			}
@@ -729,12 +783,11 @@ public final class Tornadoes {
 		Villager nearest = null;
 		for (Villager v : level.getEntitiesOfClass(Villager.class, box, v -> v.isAlive() && !com.jaymoskingdoms.Downed.isDowned(v))) {
 			Optional<GlobalPos> home = v.getBrain().getMemoryInternal(MemoryModuleType.HOME);
-			BlockPos to;
-			if (home != null && home.isPresent() && home.get().dimension() == level.dimension() && home.get().pos().closerThan(v.blockPosition(), HOME_NEAR)
-				&& home.get().pos().distToCenterSqr(t.x, home.get().pos().getY(), t.z) > danger * danger) {
-				to = home.get().pos();
-			} else {
-				to = away(level, v, foot);
+			// (Disasterpiece picks, n-cellar) the town's storm cellar first, while its hatch is open
+			BlockPos to = com.jaymoskingdoms.StormCellars.take(level, v, now);
+			if (to == null) {
+				to = home != null && home.isPresent() && home.get().dimension() == level.dimension() && home.get().pos().closerThan(v.blockPosition(), HOME_NEAR)
+					&& home.get().pos().distToCenterSqr(t.x, home.get().pos().getY(), t.z) > danger * danger ? home.get().pos() : away(level, v, foot);
 			}
 			com.jaymoskingdoms.Frights.takeCover(level, v, to, now + COVER_TICKS);
 			// (a guard stands firm against monsters, so Frights lets go of him: the walk is set here as well)
@@ -745,7 +798,10 @@ public final class Tornadoes {
 		}
 		// a settlement's own folk (its builders, farmers, guards) not in a fight run from it as well
 		for (com.jaymoskingdoms.Folk folk : level.getEntitiesOfClass(com.jaymoskingdoms.Folk.class, box, f -> f.isAlive() && f.getTarget() == null)) {
-			BlockPos to = away(level, folk, foot);
+			BlockPos to = com.jaymoskingdoms.StormCellars.take(level, folk, now);
+			if (to == null) {
+				to = away(level, folk, foot);
+			}
 			folk.getNavigation().moveTo(to.getX() + 0.5, to.getY(), to.getZ() + 0.5, 1.25);
 		}
 		if (nearest != null) {

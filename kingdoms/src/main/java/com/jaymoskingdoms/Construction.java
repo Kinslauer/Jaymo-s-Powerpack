@@ -848,6 +848,7 @@ public final class Construction {
 		Gatherers.built(level, f, p.entry(), l.min(), l.max());
 		Homes.built(level, f, p.entry(), l.min(), l.max());
 		RainBarrels.built(level, f, p.entry(), l.min(), l.max());
+		StormCellars.built(level, f, p.entry(), l.min(), l.max());
 		Displays.built(level, f, p.entry(), l.min(), l.max().above(Math.max(0, l.height() - 1)));
 	}
 

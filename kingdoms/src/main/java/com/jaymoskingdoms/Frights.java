@@ -90,6 +90,11 @@ public final class Frights {
 		return f != null && !f.cover();
 	}
 
+	/** It's let go of whatever it was running from or hiding from: the danger's past ({@link StormCellars}, coming up after a tornado). */
+	static void calm(UUID villager) {
+		FRIGHTS.remove(villager);
+	}
+
 	/** Where it's going in out of the rain or the night ({@link #cover}); null if it isn't, or is frightened instead. */
 	static @Nullable BlockPos covering(UUID villager) {
 		Fright f = FRIGHTS.get(villager);

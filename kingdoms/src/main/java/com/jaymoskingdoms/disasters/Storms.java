@@ -49,6 +49,9 @@ public final class Storms {
 	/** (0.7.120) A storm's bolt lights a fire only this often, and then only where it struck (no sparks around it, and
 	 * none from its after-flashes): every bolt lighting five fires burnt whole forests down. */
 	public static final float STRIKE_FIRE_CHANCE = 0.25F;
+	/** The chance a storm's bolt that strikes sand leaves a fulgurite. */
+	static final float FULGURITE = 0.5F;
+
 	/** The entity tag a storm cell's bolts carry, so {@code LightningBoltMixin} tames their fire. */
 	public static final String BOLT_TAG = "jaymoskingdoms.storm_bolt";
 	/** A supercell puts down its tornado once it's this close to someone (and gathered); the chance each roll. */
@@ -357,7 +360,55 @@ public final class Storms {
 			bolt.addTag(BOLT_TAG);
 			bolt.snapTo(Vec3.atBottomCenterOf(rod != null ? rod.above() : top));
 			level.addFreshEntity(bolt);
+			// (Disasterpiece picks, n-chaser) a bolt into sand fuses a fulgurite out of it
+			if (rod == null && level.getBlockState(top.below()).is(net.minecraft.tags.BlockTags.SAND) && random.nextFloat() < FULGURITE) {
+				net.minecraft.world.entity.item.ItemEntity glass = new net.minecraft.world.entity.item.ItemEntity(level, top.getX() + 0.5, top.getY() + 0.1,
+					top.getZ() + 0.5, new net.minecraft.world.item.ItemStack(Disasters.FULGURITE));
+				glass.setDeltaMovement(0.0, 0.15, 0.0);
+				level.addFreshEntity(glass);
+			}
 		}
+	}
+
+	/** How far the storm-chaser's sky reading looks (blocks). */
+	static final double READING_RANGE = 640.0;
+
+	/**
+	 * (Disasterpiece picks, n-chaser) The storm-chaser's sky reading round {@code pos}: every storm cell within
+	 * {@link #READING_RANGE}, what it is, where, and which way it's going, and any funnel down under it.
+	 */
+	public static List<Component> skyReading(BlockPos pos) {
+		List<Component> lines = new ArrayList<>();
+		for (Storm s : SERVER) {
+			double dx = s.x - pos.getX(), dz = s.z - pos.getZ(), d = Math.sqrt(dx * dx + dz * dz);
+			if (d > READING_RANGE) {
+				continue;
+			}
+			Component where = d < s.radius ? Component.translatable("disaster.jaymoskingdoms.reading.over")
+				: Component.translatable("disaster.jaymoskingdoms.forecast.there", direction(pos.getX(), pos.getZ(), s.x, s.z), (int)Math.round(d));
+			String kind = s.kind == Storm.SUPERCELL ? "supercell" : s.kind == Storm.THUNDER ? "thunder" : "rain";
+			lines.add(Component.translatable("disaster.jaymoskingdoms.reading.cell." + kind, where, direction(0.0, 0.0, s.vx, s.vz)));
+			for (Tornado t : Tornadoes.SERVER) {
+				if (t.storm == s.id && t.size > Tornado.DUST_DEVIL) {
+					lines.add(Component.translatable("disaster.jaymoskingdoms.reading.funnel", t.ef));
+				}
+			}
+		}
+		return lines;
+	}
+
+	/** The nearest supercell within {@code range} of {@code x, z} (the storm-chaser follows one); null if none. */
+	public static @Nullable Storm supercellNear(double x, double z, double range) {
+		Storm best = null;
+		double bestSq = range * range;
+		for (Storm s : SERVER) {
+			double dx = s.x - x, dz = s.z - z, d = dx * dx + dz * dz;
+			if (s.kind == Storm.SUPERCELL && d < bestSq) {
+				best = s;
+				bestSq = d;
+			}
+		}
+		return best;
 	}
 
 	/** Which way (x, z) lies from (fromX, fromZ), as a compass word for messages. */
