@@ -3,6 +3,9 @@ package com.jaymoskingdoms;
 import com.jaymoskingdoms.mixin.ChestedHorseInvoker;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -14,10 +17,13 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -25,6 +31,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -46,11 +53,14 @@ import net.minecraft.world.entity.npc.wanderingtrader.WanderingTrader;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -69,15 +79,23 @@ import org.jspecify.annotations.Nullable;
  * the game's own wandering-trader wares, plus a few of the land's goods, and each lies in his packs as real items. An
  * offer is made only for what the packs still hold, and only as many times as they hold it. When you buy, the goods leave
  * his packs and what you paid goes into them ({@link #settle}), so killing him or stealing a llama gets you exactly what
- * his counter showed, plus his takings.</li>
- * <li><b>He is an old hand of the road</b>, a {@link Style#SWORD swordsman} (a merchant master's coat and a diamond blade,
- * Better Combat's full combo when it's there) or a {@link Style#SORCERY sorcerer} (blue robes and a wizard's staff: arcane
- * bolts, a ring of force when you close in, a ward on himself, a short blink out of reach). Strike him or his animals, or
- * let a monster near, and he fights, far tougher than a guard ({@link #SWORD_HEALTH}, {@link #SORCERY_HEALTH}). He stops
- * when his foe is down: he bests you, he doesn't kill you.</li>
+ * his counter showed, plus his takings. Andy: "he should retain all vanilla trade functionality too": he buys what the
+ * game's trader buys ({@link Buy}), but pays only out of the coin in his packs (his purse and his takings), so he can run
+ * dry; what he buys goes into his packs and is on his counter next time, at a mark-up ({@link #RESALE}). Prices are in the
+ * town's coin, as every trader's ({@link Currencies#localize}).</li>
+ * <li><b>He is an old hand of the road</b>, a {@link Style#SWORD swordsman} or a {@link Style#SORCERY sorcerer}. The
+ * swordsman wears a doublet and mail under his coat (harness, fitted so nothing clips: {@code HarnessFit}), maybe a cloak,
+ * and carries a blade of his own choosing, graded by the smith who made it ({@link #BLADE_GRADES}): a forged iron sword,
+ * a rapier, a folded-steel katana from Mohknee, or one like those he deals in (he has spares in his packs). Better
+ * Combat's full combo when it's there. The sorcerer is of any element but death and blood ({@link #ELEMENTS}), with its
+ * staff: bolts of his element, a ring of force when you close in, a ward on himself (a restoration sorcerer mends
+ * himself), a short blink out of reach. Strike him or his animals, or let a monster near, and he fights, far tougher than
+ * a guard ({@link #SWORD_HEALTH}, {@link #SORCERY_HEALTH}). He stops when his foe is down: he bests you, he doesn't kill
+ * you.</li>
  * <li><b>He gets away</b> when a fight goes against him ({@link #ESCAPE_SHARE} of his health): a smoke bank over him and
- * his animals, a drink of invisibility (the game's trader's own trick), then the swordsman is up on his mule and gone at
- * a gallop, the sorcerer blinks off down the road; once nobody is near, the whole caravan is gone with its goods.</li>
+ * his animals, then he drinks from his kit (the game's trader's own potions, carried in his packs): milk first if he's
+ * been slowed, poisoned or the like, then invisibility. The swordsman is up on his mule and gone at a gallop, the
+ * sorcerer blinks off down the road; once nobody is near, the whole caravan is gone with its goods.</li>
  * <li>Killed outright, his animals are let go with their chests (tame one to open it).</li>
  * </ul>
  * Without MCA nothing changes: the game's wandering trader comes as ever.
@@ -90,7 +108,7 @@ public final class RoadTraders {
 	/** His walking and riding pace, and a sorcerer's pace in a fight; a swordsman's when he closes. */
 	static final double PACE = 0.5, FIGHT_PACE = 0.7, CHARGE_PACE = 0.85;
 	/** Swordsman: health, armour, damage; sorcerer: health, armour (his bolts are {@link Sorcery}'s). */
-	static final double SWORD_HEALTH = 80.0, SWORD_ARMOUR = 10.0, SWORD_DAMAGE = 9.0, SORCERY_HEALTH = 60.0, SORCERY_ARMOUR = 4.0;
+	static final double SWORD_HEALTH = 80.0, SWORD_ARMOUR = 7.0, SWORD_DAMAGE = 9.0, SORCERY_HEALTH = 60.0, SORCERY_ARMOUR = 4.0;
 	/** A sorcerer keeps this far from his foe, casts every this many ticks, blinks from one closer than this (ticks between blinks). */
 	static final double KEEP_AWAY = 7.0, BLINK_WHEN = 2.5;
 	static final int CAST_EVERY = 30, BLINK_COOLDOWN = 100;
@@ -99,9 +117,9 @@ public final class RoadTraders {
 	static final int BLOW_EVERY = 16;
 	/** Under this share of his health he gets away. */
 	static final float ESCAPE_SHARE = 0.35F;
-	/** The smoke's radius and how long it hangs (ticks); how long he stays invisible; how long an escape may take before he is gone anyway. */
+	/** The smoke's radius and how long it hangs (ticks); how long an escape may take before he is gone anyway. */
 	static final double SMOKE_RADIUS = 5.0;
-	static final int SMOKE_TICKS = 160, HIDDEN_TICKS = 240, ESCAPE_TICKS = 260;
+	static final int SMOKE_TICKS = 160, ESCAPE_TICKS = 260;
 	/** He is gone from his escape once no player is this near (blocks). */
 	static final double GONE_RANGE = 28.0;
 	/** A monster this near him or his animals is a foe; a foe further than this (or one he lost) is let go. */
@@ -111,7 +129,15 @@ public final class RoadTraders {
 	/** Pack animals further than this from him are brought back. */
 	static final double LEASH_SNAP = 8.0;
 	/** The land's goods he carries besides the game's trader wares: rolls; and the emeralds in his purse (least, most). */
-	static final int LAND_ROLLS = 4, PURSE_MIN = 3, PURSE_MAX = 10;
+	static final int LAND_ROLLS = 4, PURSE_MIN = 8, PURSE_MAX = 16;
+	/** What he asks for a lot he bought: what he paid for it, and this share more (at least one emerald more). */
+	static final float RESALE = 0.5F;
+	/** His blade's grade, drawn by these weights (poor, well, expert, perfect, masterwork): an old hand carries a good one. */
+	static final int[] BLADE_GRADES = {0, 30, 45, 20, 5};
+	/** One who deals in blades: how many spares he carries (least, most), and what one costs (emeralds, and more for each grade up). */
+	static final int SPARES_MIN = 1, SPARES_MAX = 2, BLADE_PRICE = 10, BLADE_PRICE_GRADE = 4;
+	/** His kit (not for sale): potions of invisibility and buckets of milk; how long a drink takes him (ticks). */
+	static final int KIT_INVISIBILITY = 2, KIT_MILK = 1, DRINK_TICKS = 16;
 	/** Share of road traders who are sorcerers (the rest swordsmen), and who ride rather than lead the mule. */
 	static final float SORCERY_SHARE = 0.5F, RIDE_SHARE = 0.5F;
 	// ================================================================================================================
@@ -124,6 +150,12 @@ public final class RoadTraders {
 		SWORD, SORCERY
 	}
 
+	/** A sorcerer's elements (Andy: "he should vary between them all. just no blood or death magic"); arcane is the wizard's own. */
+	static final String ARCANE = "arcane", RESTORATION = "restoration";
+	static final List<String> ELEMENTS = List.of(ARCANE, "fire", "water", "earth", "air", "lightning", "ice", RESTORATION);
+	/** The blades: the iron sword, Powers' rapier and longsword, WeaponMod's katana (each only where its mod is). */
+	static final String RAPIER = "jaymospowers:iron_rapier", LONGSWORD = "jaymospowers:iron_longsword", KATANA = "weaponmod:katana.iron";
+
 	/** One of his wares: the thing (count 1), how many to a lot, and its price in emeralds (the town's coin when the counter opens). */
 	record Ware(ItemStack item, int lot, int price) {
 		static final Codec<Ware> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -133,13 +165,27 @@ public final class RoadTraders {
 			.apply(i, Ware::new));
 	}
 
+	/** One thing he buys, as the game's trader does: what he asks for (a lot of it), what he pays (emeralds), how many lots more he'll take. */
+	record Buy(ItemCost cost, int pay, int left) {
+		static final Codec<Buy> CODEC = RecordCodecBuilder.create(i -> i.group(
+				ItemCost.CODEC.fieldOf("cost").forGetter(Buy::cost),
+				Codec.INT.fieldOf("pay").forGetter(Buy::pay),
+				Codec.INT.fieldOf("left").forGetter(Buy::left))
+			.apply(i, Buy::new));
+
+		/** One of the thing, as it goes into his packs. */
+		ItemStack item() {
+			return this.cost.itemStack().copyWithCount(1);
+		}
+	}
+
 	/**
 	 * A road trader's lot, kept on him: his calling (0 sword, 1 sorcery), when he leaves (game time), where he's going,
-	 * his mule, his pack animals, his wares, whether he rides, and whether a {@link RoamingCaravans roaming caravan} leads him
-	 * (then it says when he goes).
+	 * his mule, his pack animals, his wares, whether he rides, whether a {@link RoamingCaravans roaming caravan} leads him
+	 * (then it says when he goes), his blade or staff, a sorcerer's element, and what he buys.
 	 */
 	record State(int style, long leaveAt, Optional<BlockPos> target, BlockPos home, Optional<UUID> mule, List<UUID> packs, List<Ware> wares,
-		boolean rides, boolean managed) {
+		boolean rides, boolean managed, ItemStack tool, String element, List<Buy> buys) {
 		static final Codec<State> CODEC = RecordCodecBuilder.create(i -> i.group(
 				Codec.INT.fieldOf("style").forGetter(State::style),
 				Codec.LONG.fieldOf("leave_at").forGetter(State::leaveAt),
@@ -149,7 +195,10 @@ public final class RoadTraders {
 				UUIDUtil.CODEC.listOf().optionalFieldOf("packs", List.of()).forGetter(State::packs),
 				Ware.CODEC.listOf().optionalFieldOf("wares", List.of()).forGetter(State::wares),
 				Codec.BOOL.optionalFieldOf("rides", false).forGetter(State::rides),
-				Codec.BOOL.optionalFieldOf("managed", false).forGetter(State::managed))
+				Codec.BOOL.optionalFieldOf("managed", false).forGetter(State::managed),
+				ItemStack.OPTIONAL_CODEC.optionalFieldOf("tool", ItemStack.EMPTY).forGetter(State::tool),
+				Codec.STRING.optionalFieldOf("element", ARCANE).forGetter(State::element),
+				Buy.CODEC.listOf().optionalFieldOf("buys", List.of()).forGetter(State::buys))
 			.apply(i, State::new));
 
 		Style calling() {
@@ -166,7 +215,20 @@ public final class RoadTraders {
 
 		State withTarget(@Nullable BlockPos to) {
 			return new State(this.style, this.leaveAt, Optional.ofNullable(to), to == null ? this.home : to, this.mule, this.packs, this.wares, this.rides,
-				this.managed);
+				this.managed, this.tool, this.element, this.buys);
+		}
+
+		State withGoods(List<Ware> wares, List<Buy> buys) {
+			return new State(this.style, this.leaveAt, this.target, this.home, this.mule, this.packs, List.copyOf(wares), this.rides, this.managed,
+				this.tool, this.element, List.copyOf(buys));
+		}
+
+		/** What he fights with: his blade or staff (an old save without one: an iron sword or a wizard's staff). */
+		ItemStack weapon() {
+			if (!this.tool.isEmpty()) {
+				return this.tool.copy();
+			}
+			return this.calling() == Style.SWORD ? new ItemStack(Items.IRON_SWORD) : new ItemStack(Arcana.WIZARD_STAFF);
 		}
 	}
 
@@ -179,14 +241,20 @@ public final class RoadTraders {
 		long escapeAt = -1L;
 		long nextCast, nextBlink, nextBlow, nextStroll;
 		final int[] timers = new int[Sorcery.TIMERS];
+		/** On the run: what he still means to drink from his kit, and when the one in his hand is down. */
+		final List<ItemStack> drinks = new ArrayList<>();
+		long drunkAt = -1L;
 	}
 
 	private static final Map<UUID, Doing> DOING = new HashMap<>();
 	/** The game's wandering traders just sent ({@code WanderingTraderSpawnerMixin}), made road traders at the end of the tick. */
 	private static final List<WanderingTrader> FRESH = new ArrayList<>();
 
-	/** An open counter: whose, and each offer's uses when last booked. */
-	private record Session(Villager merchant, List<Integer> booked) {
+	/**
+	 * An open counter: whose, each offer's uses when last booked, and what each offer is: one of his wares (its place in
+	 * {@link State#wares}) or, as {@code -1 - n}, the {@code n}th thing he buys.
+	 */
+	private record Session(Villager merchant, List<Integer> booked, List<Integer> source) {
 	}
 
 	private static final Map<UUID, Session> SESSIONS = new HashMap<>();
@@ -294,19 +362,31 @@ public final class RoadTraders {
 		if (man == null) {
 			return null;
 		}
-		arm(man, style);
-		// his goods: the game's trader wares, then the land's
+		// his goods: the game's trader wares (what it sells, and what it buys), then the land's
 		List<Ware> list = new ArrayList<>();
+		List<Buy> buys = new ArrayList<>();
 		List<ItemStack> load = new ArrayList<>();
 		MerchantOffers offers = wares != null ? wares : freshWares(level);
 		for (MerchantOffer o : offers) {
 			ItemStack result = o.getResult();
-			if (result.isEmpty() || result.is(Items.EMERALD) || !o.getItemCostA().item().value().equals(Items.EMERALD)) {
-				// (the game's trader buys a few things too: a road trader only sells)
+			ItemStack cost = o.getItemCostA().itemStack();
+			if (result.isEmpty() || cost.isEmpty() || o.getItemCostB().isPresent()) {
 				continue;
 			}
-			list.add(new Ware(result.copyWithCount(1), result.getCount(), Math.max(1, o.getItemCostA().count())));
-			load.add(result.copyWithCount(result.getCount() * Math.max(1, o.getMaxUses())));
+			if (result.is(Items.EMERALD) && !cost.is(Items.EMERALD)) {
+				// (what the game's trader buys: he pays out of his packs)
+				buys.add(new Buy(o.getItemCostA(), result.getCount(), Math.max(1, o.getMaxUses())));
+			} else if (cost.is(Items.EMERALD) && !result.is(Items.EMERALD)) {
+				list.add(new Ware(result.copyWithCount(1), result.getCount(), Math.max(1, cost.getCount())));
+				load.add(result.copyWithCount(result.getCount() * Math.max(1, o.getMaxUses())));
+			}
+		}
+		// his blade or staff (a swordsman who deals in blades has spares of his own among his wares)
+		String element = style == Style.SORCERY ? ELEMENTS.get(random.nextInt(ELEMENTS.size())) : ARCANE;
+		ItemStack tool = style == Style.SORCERY ? staff(element) : blade(random, list, load);
+		arm(man, style, tool);
+		if (style == Style.SWORD) {
+			harness(man, random);
 		}
 		Climate climate = Climate.at(level, BlockPos.containing(at));
 		for (int i = 0; i < LAND_ROLLS; i++) {
@@ -319,8 +399,9 @@ public final class RoadTraders {
 			list.add(new Ware(g.copyWithCount(1), lot, 1 + random.nextInt(3)));
 			load.add(g.copy());
 		}
-		// his purse, carried in the mule's chest with the rest
-		List<ItemStack> purse = List.of(new ItemStack(Items.EMERALD, PURSE_MIN + random.nextInt(PURSE_MAX - PURSE_MIN + 1)));
+		// his purse and his kit, carried in the mule's chest with the rest
+		List<ItemStack> purse = List.of(new ItemStack(Items.EMERALD, PURSE_MIN + random.nextInt(PURSE_MAX - PURSE_MIN + 1)),
+			PotionContents.createItemStack(Items.POTION, Potions.INVISIBILITY).copyWithCount(KIT_INVISIBILITY), new ItemStack(Items.MILK_BUCKET, KIT_MILK));
 		AbstractChestedHorse mule = animal(level, man, EntityTypes.MULE, true);
 		List<UUID> packs = new ArrayList<>();
 		List<AbstractChestedHorse> carriers = new ArrayList<>();
@@ -334,12 +415,14 @@ public final class RoadTraders {
 		if (mule != null) {
 			carriers.add(mule);
 			stow(List.of(mule), purse);
+		} else {
+			stow(carriers, purse);
 		}
 		// (what won't fit isn't carried, so it isn't sold either)
 		stow(carriers, load);
 		boolean rides = mule != null && random.nextFloat() < RIDE_SHARE;
 		man.setAttached(STATE, new State(style.ordinal(), level.getGameTime() + stays, Optional.of(target), target,
-			Optional.ofNullable(mule == null ? null : mule.getUUID()), packs, list, rides, managed));
+			Optional.ofNullable(mule == null ? null : mule.getUUID()), packs, list, rides, managed, tool, element, buys));
 		man.setHomeTo(target, ROAM);
 		if (rides) {
 			man.startRiding(mule);
@@ -359,7 +442,7 @@ public final class RoadTraders {
 	}
 
 	/** His calling's strength, gear and skill: a road veteran's grade (the fighting AI's "skilled"), a knight's at that. */
-	private static void arm(PathfinderMob man, Style style) {
+	private static void arm(PathfinderMob man, Style style, ItemStack tool) {
 		boolean sword = style == Style.SWORD;
 		set(man, Attributes.MAX_HEALTH, sword ? SWORD_HEALTH : SORCERY_HEALTH);
 		set(man, Attributes.ARMOR, sword ? SWORD_ARMOUR : SORCERY_ARMOUR);
@@ -368,13 +451,113 @@ public final class RoadTraders {
 		}
 		man.setHealth(man.getMaxHealth());
 		man.setAttached(Veterans.GRADE, Veterans.KNIGHT);
-		equip(man, style);
+		man.setItemSlot(EquipmentSlot.MAINHAND, tool.copy());
+		man.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
 	}
 
 	/** His blade or his staff back in his hand. */
-	private static void equip(PathfinderMob man, Style style) {
-		man.setItemSlot(EquipmentSlot.MAINHAND, style == Style.SWORD ? new ItemStack(Items.DIAMOND_SWORD) : new ItemStack(Arcana.WIZARD_STAFF));
+	private static void equip(PathfinderMob man, State s) {
+		man.setItemSlot(EquipmentSlot.MAINHAND, s.weapon());
 		man.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
+	}
+
+	/** A sorcerer's staff: his element's iron staff (with Spell Engine), else a wizard's. */
+	private static ItemStack staff(String element) {
+		if (!element.equals(ARCANE)) {
+			var item = BuiltInRegistries.ITEM.getOptional(JaymosKingdoms.id("iron_" + element + "_staff"));
+			if (item.isPresent()) {
+				return new ItemStack(item.get());
+			}
+		}
+		return new ItemStack(Arcana.WIZARD_STAFF);
+	}
+
+	/**
+	 * A swordsman's blade, one of four ways (Andy: "all these"): a forged iron sword, a rapier, a folded-steel katana, or a
+	 * blade like the ones he deals in, with {@link #SPARES_MIN}-{@link #SPARES_MAX} spares put among his wares ({@code wares},
+	 * {@code load}). A way whose mod isn't here falls to the iron sword. Each blade is graded ({@link #BLADE_GRADES}).
+	 */
+	private static ItemStack blade(RandomSource random, List<Ware> wares, List<ItemStack> load) {
+		ItemStack rapier = item(RAPIER), katana = item(KATANA), longsword = item(LONGSWORD);
+		ItemStack blade = switch (random.nextInt(4)) {
+			case 1 -> rapier;
+			case 2 -> katana;
+			case 3 -> {
+				List<ItemStack> kinds = new ArrayList<>(List.of(new ItemStack(Items.IRON_SWORD)));
+				for (ItemStack k : List.of(rapier, katana, longsword)) {
+					if (!k.isEmpty()) {
+						kinds.add(k);
+					}
+				}
+				ItemStack kind = kinds.get(random.nextInt(kinds.size()));
+				int spares = SPARES_MIN + random.nextInt(SPARES_MAX - SPARES_MIN + 1);
+				for (int i = 0; i < spares; i++) {
+					ItemStack spare = kind.copy();
+					int grade = grade(spare, random);
+					wares.add(new Ware(spare.copy(), 1, BLADE_PRICE + Math.max(0, grade - 1) * BLADE_PRICE_GRADE));
+					load.add(spare);
+				}
+				yield kind.copy();
+			}
+			default -> ItemStack.EMPTY;
+		};
+		if (blade.isEmpty()) {
+			blade = new ItemStack(Items.IRON_SWORD);
+		}
+		grade(blade, random);
+		return blade;
+	}
+
+	/** One of {@code id}, or empty where its mod isn't here. */
+	private static ItemStack item(String id) {
+		return BuiltInRegistries.ITEM.getOptional(Identifier.parse(id)).map(ItemStack::new).orElse(ItemStack.EMPTY);
+	}
+
+	private static boolean lookedForGrades;
+	private static @Nullable MethodHandle rollGrade, setGrade;
+
+	/** Jaymo's Tinkering's grade on {@code stack}, drawn by {@link #BLADE_GRADES} (by reflection): its place (0 poor .. 4 masterwork), or -1 without Powers. */
+	private static int grade(ItemStack stack, RandomSource random) {
+		if (!lookedForGrades) {
+			lookedForGrades = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					Class<?> grade = Class.forName("com.jaymospowers.tinkering.smithing.Grade");
+					rollGrade = MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.tinkering.smithing.GradedLoot"), "roll",
+						MethodType.methodType(grade, RandomSource.class, int[].class));
+					setGrade = MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.tinkering.smithing.Grades"), "set",
+						MethodType.methodType(void.class, ItemStack.class, grade));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("RoadTraders: couldn't reach Jaymo's Tinkering's grades; road traders' blades go ungraded", e);
+				}
+			}
+		}
+		if (rollGrade == null || setGrade == null) {
+			return -1;
+		}
+		try {
+			Object g = rollGrade.invoke(random, BLADE_GRADES);
+			setGrade.invoke(stack, g);
+			return ((Enum<?>)g).ordinal();
+		} catch (Throwable e) {
+			JaymosKingdoms.LOGGER.warn("RoadTraders: couldn't grade a blade", e);
+			return -1;
+		}
+	}
+
+	/**
+	 * A swordsman's harness under his coat (Andy: "yes, with no clipping"): a padded doublet and mail, maybe a cloak, all
+	 * harness pieces, which {@code HarnessFit} and {@code McaUnderArmour} fit to his body and to each other.
+	 */
+	private static void harness(PathfinderMob man, RandomSource random) {
+		List<ItemStack> on = new ArrayList<>();
+		on.add(HeraldryArmour.stack(random.nextBoolean() ? "arming_doublet" : "aketon"));
+		on.add(HeraldryArmour.stack(random.nextBoolean() ? "mail_haubergeon" : "jazerant"));
+		if (random.nextFloat() < 0.6F) {
+			on.add(HeraldryArmour.stack("cloak"));
+		}
+		on.removeIf(ItemStack::isEmpty);
+		Harness.dress(man, on.toArray(ItemStack[]::new));
 	}
 
 	private static void set(LivingEntity e, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute, double value) {
@@ -489,7 +672,9 @@ public final class RoadTraders {
 
 	/**
 	 * (The Interact page's "Show me your wares") his counter: one offer for each of his wares his packs still hold a lot
-	 * of, good for as many lots as they hold, priced in the coin of where he stands ({@link Currencies#localize}).
+	 * of, good for as many lots as they hold; then what he buys, each good for as many lots as he has asked for and the
+	 * coin in his packs still covers (shared out in order, so all of them together never come to more than he holds).
+	 * Everything priced in the coin of where he stands ({@link Currencies#localize}).
 	 */
 	static void trade(ServerPlayer player, LivingEntity e) {
 		if (!(e instanceof Villager v) || v.getTradingPlayer() != null || !(v.level() instanceof ServerLevel level)) {
@@ -502,22 +687,49 @@ public final class RoadTraders {
 		List<AbstractChestedHorse> carriers = carriers(level, s);
 		MerchantOffers offers = v.getOffers();
 		offers.clear();
-		for (Ware w : s.wares()) {
+		List<Integer> source = new ArrayList<>();
+		for (int i = 0; i < s.wares().size(); i++) {
+			Ware w = s.wares().get(i);
 			int lots = count(carriers, w.item()) / w.lot();
 			if (lots > 0) {
 				offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, w.price()), w.item().copyWithCount(w.lot()), lots, 0, 0.05F));
+				source.add(i);
+			}
+		}
+		for (int i = 0; i < s.buys().size(); i++) {
+			Buy b = s.buys().get(i);
+			if (b.left() > 0) {
+				offers.add(new MerchantOffer(b.cost(), new ItemStack(Items.EMERALD, b.pay()), b.left(), 0, 0.05F));
+				source.add(-1 - i);
 			}
 		}
 		Currencies.localize(v, player);
 		// (the town's coin may have changed how many make a lot: each offer is still good only for what the packs hold)
+		long purse = purse(carriers);
 		for (int i = offers.size() - 1; i >= 0; i--) {
 			MerchantOffer o = offers.get(i);
-			int lots = count(carriers, o.getResult()) / Math.max(1, o.getResult().getCount());
-			if (lots <= 0) {
-				offers.remove(i);
-			} else if (lots != o.getMaxUses()) {
-				offers.set(i, new MerchantOffer(o.getItemCostA(), o.getItemCostB(), o.getResult(), 0, lots, 0, 0.05F));
+			int from = source.get(i);
+			if (from >= 0) {
+				int lots = count(carriers, o.getResult()) / Math.max(1, o.getResult().getCount());
+				if (lots <= 0) {
+					offers.remove(i);
+					source.remove(i);
+				} else if (lots != o.getMaxUses()) {
+					offers.set(i, new MerchantOffer(o.getItemCostA(), o.getItemCostB(), o.getResult(), 0, lots, 0, 0.05F));
+				}
 			}
+		}
+		// (what he buys, in order: each takes what it may pay of the coin that's left; none left, it shows as closed)
+		for (int i = 0; i < offers.size(); i++) {
+			MerchantOffer o = offers.get(i);
+			int from = source.get(i);
+			if (from >= 0) {
+				continue;
+			}
+			long each = milli(o.getResult());
+			int lots = each <= 0L ? 0 : (int)Math.min(s.buys().get(-1 - from).left(), purse / each);
+			purse -= lots * each;
+			offers.set(i, new MerchantOffer(o.getItemCostA(), o.getItemCostB(), o.getResult(), 0, lots, 0, 0.05F));
 		}
 		if (offers.isEmpty()) {
 			Speech.sayTo(level, v, player, Component.translatable("speech.jaymoskingdoms.road_trader.sold_out"), Speech.YELLOW);
@@ -525,9 +737,78 @@ public final class RoadTraders {
 		}
 		List<Integer> booked = new ArrayList<>();
 		offers.forEach(o -> booked.add(o.getUses()));
-		SESSIONS.put(v.getUUID(), new Session(v, booked));
+		SESSIONS.put(v.getUUID(), new Session(v, booked, source));
 		v.setTradingPlayer(player);
 		v.openTradingScreen(player, v.getDisplayName(), 1);
+	}
+
+	/** {@code stack}'s worth in thousandths of an emerald, if it's a coin a town takes (the emerald too); else 0. */
+	private static long milli(ItemStack stack) {
+		Currency c = stack.isEmpty() ? null : Currency.byItem(stack.getItem());
+		return c != null && c.human() ? (long)stack.getCount() * c.base : 0L;
+	}
+
+	/** The worth of the coin in his packs (thousandths of an emerald). */
+	private static long purse(List<AbstractChestedHorse> carriers) {
+		long milli = 0L;
+		for (AbstractChestedHorse a : carriers) {
+			for (int i = 0; i < a.getInventorySize(); i++) {
+				milli += milli(a.getSlot(AbstractHorse.INVENTORY_SLOT_OFFSET + i).get());
+			}
+		}
+		return milli;
+	}
+
+	/**
+	 * {@code milli} of coin taken out of his packs (what he paid out across the counter): the coin he paid in first, then
+	 * any other, the smallest first; what he took over the sum comes back as change in {@code change}'s coin.
+	 */
+	private static void spend(List<AbstractChestedHorse> carriers, long milli, ItemStack paidIn, PathfinderMob v) {
+		long need = milli;
+		Currency in = Currency.byItem(paidIn.getItem());
+		List<Currency> order = new ArrayList<>();
+		if (in != null) {
+			order.add(in);
+		}
+		List<Currency> rest = new ArrayList<>(List.of(Currency.values()));
+		rest.sort(java.util.Comparator.comparingInt(c -> c.base));
+		for (Currency c : rest) {
+			if (c.human() && !order.contains(c)) {
+				order.add(c);
+			}
+		}
+		for (Currency c : order) {
+			for (AbstractChestedHorse a : carriers) {
+				for (int i = 0; i < a.getInventorySize() && need > 0L; i++) {
+					var slot = a.getSlot(AbstractHorse.INVENTORY_SLOT_OFFSET + i);
+					ItemStack coin = slot.get();
+					if (coin.isEmpty() || !coin.is(c.item())) {
+						continue;
+					}
+					int k = (int)Math.min(coin.getCount(), (need + c.base - 1L) / c.base);
+					coin.shrink(k);
+					slot.set(coin.isEmpty() ? ItemStack.EMPTY : coin);
+					need -= (long)k * c.base;
+				}
+			}
+		}
+		if (need < 0L && in != null) {
+			for (ItemStack change : Currencies.pay(in, -need).stacks()) {
+				keep(carriers, change, v);
+			}
+		}
+	}
+
+	/** {@code stack} into his packs; what won't fit, into his own pockets. */
+	private static void keep(List<AbstractChestedHorse> carriers, ItemStack stack, PathfinderMob v) {
+		ItemStack rest = stack;
+		for (AbstractChestedHorse a : carriers) {
+			rest = put(a, rest);
+			if (rest.isEmpty()) {
+				return;
+			}
+		}
+		McaCompat.stow(v, rest);
 	}
 
 	/** Every open counter booked: what was sold leaves his packs, what was paid goes in; one closed (or {@code all}) is done. */
@@ -543,6 +824,11 @@ public final class RoadTraders {
 		}
 	}
 
+	/**
+	 * What went over his counter since last booked: a ware sold leaves his packs and the coin goes in; a thing he bought
+	 * goes into his packs (and onto his wares, if it isn't one already, at {@link #RESALE} over what he paid), and the coin
+	 * he paid comes out of them.
+	 */
 	private static void settle(Session session) {
 		Villager v = session.merchant();
 		State s = v.getAttached(STATE);
@@ -551,30 +837,38 @@ public final class RoadTraders {
 		}
 		List<AbstractChestedHorse> carriers = carriers(level, s);
 		MerchantOffers offers = v.getOffers();
-		for (int i = 0; i < offers.size() && i < session.booked().size(); i++) {
+		List<Ware> wares = new ArrayList<>(s.wares());
+		List<Buy> buys = new ArrayList<>(s.buys());
+		boolean changed = false;
+		for (int i = 0; i < offers.size() && i < session.booked().size() && i < session.source().size(); i++) {
 			MerchantOffer o = offers.get(i);
 			int sold = o.getUses() - session.booked().get(i);
 			if (sold <= 0) {
 				continue;
 			}
 			session.booked().set(i, o.getUses());
-			take(carriers, o.getResult(), o.getResult().getCount() * sold);
 			List<ItemStack> paid = new ArrayList<>();
 			paid.add(o.getItemCostA().itemStack().copyWithCount(o.getItemCostA().count() * sold));
 			o.getItemCostB().ifPresent(b -> paid.add(b.itemStack().copyWithCount(b.count() * sold)));
-			for (ItemStack p : paid) {
-				ItemStack rest = p;
-				for (AbstractChestedHorse a : carriers) {
-					rest = put(a, rest);
-					if (rest.isEmpty()) {
-						break;
-					}
+			int from = session.source().get(i);
+			if (from >= 0) {
+				take(carriers, o.getResult(), o.getResult().getCount() * sold);
+			} else {
+				spend(carriers, milli(o.getResult()) * sold, o.getResult(), v);
+				int n = -1 - from;
+				Buy b = buys.get(n);
+				buys.set(n, new Buy(b.cost(), b.pay(), Math.max(0, b.left() - sold)));
+				if (wares.stream().noneMatch(w -> ItemStack.isSameItemSameComponents(w.item(), b.item()))) {
+					wares.add(new Ware(b.item(), b.cost().count(), b.pay() + Math.max(1, Math.round(b.pay() * RESALE))));
 				}
-				if (!rest.isEmpty()) {
-					// (his packs are full: it goes in his own pockets)
-					McaCompat.stow(v, rest);
-				}
+				changed = true;
 			}
+			for (ItemStack p : paid) {
+				keep(carriers, p, v);
+			}
+		}
+		if (changed) {
+			v.setAttached(STATE, s.withGoods(wares, buys));
 		}
 	}
 
@@ -621,7 +915,7 @@ public final class RoadTraders {
 			man.heal(MEND);
 		}
 		if (!holdsTool(man, s)) {
-			equip(man, s.calling());
+			equip(man, s);
 		}
 		if (McaCompat.busy(man)) {
 			return false;
@@ -647,7 +941,7 @@ public final class RoadTraders {
 	}
 
 	private static boolean holdsTool(PathfinderMob man, State s) {
-		return s.calling() == Style.SWORD ? man.getMainHandItem().is(Items.DIAMOND_SWORD) : CourtWizards.isStaff(man.getMainHandItem());
+		return ItemStack.isSameItem(man.getMainHandItem(), s.weapon());
 	}
 
 	/** On toward where he was sent ({@link #PACE}), and once there a stroll round it now and then, as the game's trader does. */
@@ -784,7 +1078,7 @@ public final class RoadTraders {
 	/** A fight: the swordsman off his mule and at them with his blade; the sorcerer keeps his distance and casts. */
 	private static void fight(ServerLevel level, PathfinderMob man, State s, Doing d, LivingEntity foe, long now) {
 		if (!holdsTool(man, s)) {
-			equip(man, s.calling());
+			equip(man, s);
 		}
 		man.setTarget(foe);
 		man.getLookControl().setLookAt(foe, 30.0F, 30.0F);
@@ -827,12 +1121,50 @@ public final class RoadTraders {
 		}
 		d.nextCast = now + CAST_EVERY;
 		man.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
-		if (d.timers[Sorcery.T_WARD] <= 0) {
+		if (s.element().equals(RESTORATION) && d.timers[Sorcery.T_MEND] <= 0 && man.getHealth() < man.getMaxHealth() * 0.7F) {
+			Sorcery.mend(level, man, d.timers, List.of(man));
+		} else if (d.timers[Sorcery.T_WARD] <= 0) {
 			Sorcery.ward(level, man, d.timers, List.of(man));
 		} else if (dist <= Sorcery.CLOSE && d.timers[Sorcery.T_REPULSE] <= 0) {
 			Sorcery.repulse(level, man, d.timers, e -> e == foe || e instanceof Enemy);
 		} else {
+			bolt(level, man, s, foe);
+		}
+	}
+
+	/**
+	 * A bolt of his element: the wizard's arcane bolt, else a beam in the element's look that strikes as a Sorcerer's sigil
+	 * does ({@link Spellcraft#strike}: fire sets alight, ice freezes, lightning chains...); restoration's burns the undead
+	 * twice over. Where his own animals stand near the foe, the element's spread is held back (only the bolt lands).
+	 */
+	private static void bolt(ServerLevel level, PathfinderMob man, State s, LivingEntity foe) {
+		String element = s.element();
+		if (element.equals(ARCANE)) {
 			Sorcery.arcaneBolt(level, man, foe);
+			return;
+		}
+		Mana.ripple(man, Mana.HARM);
+		level.playSound(null, man.getX(), man.getY(), man.getZ(), Spellcraft.sound(element), SoundSource.NEUTRAL, 0.9F, 1.1F);
+		BlockHitResult cover = Cover.takesBolt(level, man, foe);
+		if (cover != null) {
+			Sorcery.beam(level, man, cover.getLocation(), Spellcraft.particle(element));
+			Cover.stuck(level, cover, foe);
+			return;
+		}
+		Sorcery.beam(level, man, foe.getBoundingBox().getCenter(), Spellcraft.particle(element));
+		boolean undead = element.equals(RESTORATION) && Restoration.undead(foe);
+		foe.hurtServer(level, level.damageSources().indirectMagic(man, man), undead ? Sorcery.BOLT_DAMAGE * 2.0F : Sorcery.BOLT_DAMAGE);
+		boolean ownNear = false;
+		for (UUID id : s.animals()) {
+			if (level.getEntity(id) instanceof LivingEntity a && a.distanceTo(foe) < 6.0F) {
+				ownNear = true;
+				break;
+			}
+		}
+		if (!element.equals(RESTORATION) && !ownNear) {
+			Spellcraft.strike(level, man, foe, element, true);
+		} else {
+			level.sendParticles(Spellcraft.particle(element), foe.getX(), foe.getY(0.6), foe.getZ(), 12, 0.3, 0.3, 0.3, 0.05);
 		}
 	}
 
@@ -865,8 +1197,8 @@ public final class RoadTraders {
 	}
 
 	/**
-	 * He gets away: smoke over him and his animals, invisibility; the swordsman onto his mule (it gallops), the
-	 * sorcerer blinks off down the road. From then on he only runs ({@link #fleeStep}).
+	 * He gets away: smoke over him and his animals, a drink from his kit ({@link #drink}); the swordsman onto his mule (it
+	 * gallops), the sorcerer blinks off down the road. From then on he only runs ({@link #fleeStep}).
 	 */
 	private static void escape(ServerLevel level, PathfinderMob man, State s, Doing d, LivingEntity foe, long now) {
 		d.escapeAt = now;
@@ -878,7 +1210,18 @@ public final class RoadTraders {
 			}
 		}
 		level.playSound(null, man.getX(), man.getY(), man.getZ(), SoundEvents.GENERIC_EXTINGUISH_FIRE, SoundSource.NEUTRAL, 1.2F, 0.6F);
-		man.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, HIDDEN_TICKS, 0, false, false));
+		// his kit, drunk in the smoke: milk first if he's been hampered (it would wash the invisibility off after), then invisibility
+		d.drinks.clear();
+		d.drunkAt = -1L;
+		List<AbstractChestedHorse> carriers = carriers(level, s);
+		boolean hampered = man.getActiveEffects().stream().anyMatch(e -> e.getEffect().value().getCategory() == MobEffectCategory.HARMFUL);
+		ItemStack milk = new ItemStack(Items.MILK_BUCKET), potion = PotionContents.createItemStack(Items.POTION, Potions.INVISIBILITY);
+		if (hampered && count(carriers, milk) > 0) {
+			d.drinks.add(milk);
+		}
+		if (count(carriers, potion) > 0) {
+			d.drinks.add(potion);
+		}
 		Speech.say(level, man, Component.translatable(s.calling() == Style.SORCERY ? "speech.jaymoskingdoms.road_trader.vanish"
 			: "speech.jaymoskingdoms.road_trader.ride_off"), Speech.YELLOW, 16.0);
 		if (s.calling() == Style.SORCERY) {
@@ -891,11 +1234,10 @@ public final class RoadTraders {
 			man.teleportTo(mule.getX(), mule.getY(), mule.getZ());
 			man.startRiding(mule);
 			mule.addEffect(new MobEffectInstance(MobEffects.SPEED, ESCAPE_TICKS, 2, false, false));
-			mule.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, HIDDEN_TICKS, 0, false, false));
 		}
+		drink(level, man, s, d, now);
 		for (UUID id : s.packs()) {
 			if (level.getEntity(id) instanceof LivingEntity a) {
-				a.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, HIDDEN_TICKS, 0, false, false));
 				a.addEffect(new MobEffectInstance(MobEffects.SPEED, ESCAPE_TICKS, 2, false, false));
 			}
 		}
@@ -911,10 +1253,52 @@ public final class RoadTraders {
 			gone(level, man, s);
 			return;
 		}
+		drink(level, man, s, d, now);
 		if (man.tickCount % 10 == 0) {
 			Entity foe = d.foe == null ? null : level.getEntity(d.foe);
 			Vec3 away = foe == null ? man.getLookAngle() : man.position().subtract(foe.position()).multiply(1.0, 0.0, 1.0);
 			run(man, away);
+		}
+	}
+
+	/**
+	 * His kit, one drink at a time ({@link #DRINK_TICKS} each, the bottle at his lips, the game's drinking sound): when one
+	 * is down it does what it does (milk washes every effect off, a potion gives its own), it leaves his packs and the
+	 * empty bottle or bucket goes back in, as the game's trader keeps his.
+	 */
+	private static void drink(ServerLevel level, PathfinderMob man, State s, Doing d, long now) {
+		if (d.drinks.isEmpty()) {
+			return;
+		}
+		ItemStack sip = d.drinks.getFirst();
+		if (d.drunkAt < 0L) {
+			d.drunkAt = now + DRINK_TICKS;
+			man.setItemSlot(EquipmentSlot.MAINHAND, sip.copy());
+		}
+		if ((now - d.drunkAt) % 4 == 0) {
+			level.playSound(null, man.getX(), man.getY(), man.getZ(), SoundEvents.GENERIC_DRINK.value(), SoundSource.NEUTRAL, 0.6F, 1.0F + (level.getRandom().nextFloat() - 0.5F) * 0.2F);
+		}
+		if (now < d.drunkAt) {
+			return;
+		}
+		d.drinks.removeFirst();
+		d.drunkAt = -1L;
+		List<AbstractChestedHorse> carriers = carriers(level, s);
+		if (count(carriers, sip) > 0) {
+			take(carriers, sip, 1);
+			if (sip.is(Items.MILK_BUCKET)) {
+				man.removeAllEffects();
+				keep(carriers, new ItemStack(Items.BUCKET), man);
+			} else {
+				PotionContents contents = sip.get(net.minecraft.core.component.DataComponents.POTION_CONTENTS);
+				if (contents != null) {
+					contents.forEachEffect(man::addEffect, 1.0F);
+				}
+				keep(carriers, new ItemStack(Items.GLASS_BOTTLE), man);
+			}
+		}
+		if (d.drinks.isEmpty()) {
+			equip(man, s);
 		}
 	}
 
