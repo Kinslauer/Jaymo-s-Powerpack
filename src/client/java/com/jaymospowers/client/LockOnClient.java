@@ -65,6 +65,11 @@ import org.jspecify.annotations.Nullable;
  * <p>Andy (2026-12-01): "even in combat mode, the lock on changes to a dot if you are unseen by the target, so that when you
  * get close you get the stealth takedown/kill prompt": a fight's lock on one who hasn't seen you ({@code LockOn#unseen}) is
  * drawn as the dot too (plain white), and goes back to the bracket the moment they see you.
+ * <p>Andy (2026-12-03): "Hails should not lock your view on that character after you manually look away, it should instead
+ * just leave that lock, and return to your fov. only for the lock on, and it should kick in 1.5s after looking away now".
+ * Once he turns the camera off the one the social lock holds ({@link #AWAY_DEGREES}), the camera stays his and isn't eased
+ * back; still looking away {@link #AWAY_TICKS} later, the social lock lets go. Turning back onto them before then keeps it.
+ * A fight's lock still eases back after {@link #FREE_LOOK_TICKS}, as before.
  */
 public final class LockOnClient {
 	static final String KEY_NAME = "key.jaymospowers.lock_on";
@@ -92,6 +97,10 @@ public final class LockOnClient {
 	static final float FREE_LOOK_DEGREES = 1.5F;
 	/** After he turns it himself, the camera stays his for this many ticks before easing back onto the target. */
 	static final int FREE_LOOK_TICKS = 10;
+	/** The social lock: he's looking away when the one it holds is this many degrees off the crosshair, turned by his hand. */
+	static final double AWAY_DEGREES = 20.0;
+	/** The social lock lets go after he's looked away this many ticks (1.5 s). */
+	static final int AWAY_TICKS = 30;
 	/** How far round a thing's box the crosshair may pass and still be "right on" it for a swap (blocks). */
 	static final double CROSSHAIR_SLACK = 0.3;
 	/** One step of the region per this much wheel (a notch is 1; smooth wheels and trackpads send parts of one). */
@@ -126,6 +135,8 @@ public final class LockOnClient {
 	private static float easedYaw, easedPitch;
 	private static boolean eased;
 	private static int freeLook;
+	/** Ticks he's been looking away from the one the social lock holds. */
+	private static int away;
 	/** The lock this side last made itself: one made another way (Kingdoms' Battle Stance) starts on the torso, as the server has it. */
 	private static int lastLocked = -1;
 	/** The target and region the bracket was last shown for, and when (ms) that pick was made. */
@@ -157,6 +168,7 @@ public final class LockOnClient {
 		blind = 0;
 		eased = false;
 		freeLook = 0;
+		away = 0;
 		wheel = 0.0;
 	}
 
@@ -166,6 +178,7 @@ public final class LockOnClient {
 		blind = 0;
 		eased = false;
 		freeLook = 0;
+		away = 0;
 		lastLocked = locked;
 		ClientPlayNetworking.send(new LockOn.Packet(locked, region.ordinal()));
 	}
@@ -378,6 +391,16 @@ public final class LockOnClient {
 		if (eased && Math.abs(Mth.wrapDegrees(player.getYRot() - easedYaw)) + Math.abs(player.getXRot() - easedPitch) > FREE_LOOK_DEGREES) {
 			freeLook = FREE_LOOK_TICKS;
 		}
+		// the social lock, and he's turned the camera off them himself: no easing back; 1.5 s of that and it lets go
+		if (soft() && (freeLook > 0 || away > 0) && offCrosshair(player, target)) {
+			if (++away >= AWAY_TICKS) {
+				release(true);
+				return;
+			}
+			freeLook = Math.max(freeLook, 1);
+		} else {
+			away = 0;
+		}
 		if (freeLook > 0) {
 			freeLook--;
 			easedYaw = player.getYRot();
@@ -396,6 +419,13 @@ public final class LockOnClient {
 		easedYaw = player.getYRot();
 		easedPitch = player.getXRot();
 		eased = true;
+	}
+
+	/** Whether {@code target}'s middle is more than {@link #AWAY_DEGREES} off where he looks. */
+	private static boolean offCrosshair(LocalPlayer player, LivingEntity target) {
+		Vec3 to = target.getBoundingBox().getCenter().subtract(player.getEyePosition());
+		double length = to.length();
+		return length > 1.0E-3 && to.scale(1.0 / length).dot(player.getViewVector(1.0F)) < Math.cos(Math.toRadians(AWAY_DEGREES));
 	}
 
 	/** A bracket round the target, in his ki colour, breathing a little; gone a moment after the pick (SHOWN_MS). */
