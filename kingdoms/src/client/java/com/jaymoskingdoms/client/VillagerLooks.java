@@ -42,7 +42,7 @@ public final class VillagerLooks {
 	 * (0.7.214) {@code style}: its heritage variant's look ({@link VariantLooks}), drawn instead of the first's.
 	 */
 	record Look(Heritage.Kind heritage, int variant, boolean eyesLit, int glow, boolean avatar, VariantLooks.@Nullable Style style, int palette,
-		boolean halo) {
+		boolean halo, FallenScar.@Nullable Scar scar) {
 	}
 
 	/**
@@ -133,7 +133,10 @@ public final class VillagerLooks {
 		}
 		// (Andy, 2026-12-03) the Divine-born's halo: all but the fallen and their children wear it (Fallen)
 		boolean halo = heritage == Heritage.Kind.DIVINE && com.jaymoskingdoms.Fallen.haloed(entity);
-		state.setData(KEY, new Look(heritage, variant, lit, glow, avatar, style, heritage == Heritage.Kind.BIOBUILT ? BioForms.palette(entity) : 0, halo));
+		// (Andy, 2026-12-03) and the one who fell in the fight, a scar on the face, no two the same (FallenScar)
+		FallenScar.Scar scar = heritage == Heritage.Kind.DIVINE ? FallenScar.of(entity) : null;
+		state.setData(KEY, new Look(heritage, variant, lit, glow, avatar, style, heritage == Heritage.Kind.BIOBUILT ? BioForms.palette(entity) : 0, halo,
+			scar));
 	}
 
 	static final class Layer<S extends HumanoidRenderState> extends RenderLayer<S, HumanoidModel<S>> {
@@ -212,6 +215,9 @@ public final class VillagerLooks {
 				} else if (marks.head.visible) {
 					HeritageLooks.halo(poseStack, collector, marks, state.ageInTicks);
 				}
+			}
+			if (look.scar() != null && marks.head.visible) {
+				FallenScar.submit(poseStack, collector, lightCoords, marks, look.scar());
 			}
 			if (kind == HeritageLooks.Kind.TIDEBORN) {
 				HeritageLooks.finTextures(style);
