@@ -1,0 +1,138 @@
+{
+  "title": "Under the Full Moon",
+  "start": { "by": "found", "needs": ["zfighter"] },
+  "first": "trail",
+  "steps": {
+    "trail": {
+      "do": "zfighter", "op": "fm_trail",
+      "goal": "Follow the damage back across the farm",
+      "journal": "I came to at dawn in a field of flattened crops with no memory of the night. Fences lay knocked flat, and further on a barn stood torn open.",
+      "then": "family"
+    },
+    "family": {
+      "do": "talk", "who": "giver",
+      "say": {
+        "?zf:moon_seen": [
+          "We're going. The cart's loaded. My sister's two villages over and she'll have us till spring.",
+          "Something came out of the dark last night the size of a hill. Old Wenna saw it from her door, she says it had a tail, and eyes like coals, and it screamed at the moon.",
+          "She says it went down to nothing at the field's edge. To a man.",
+          "You've straw in your hair, and you were lying in my wheat at sunup. So I'll ask you plain."
+        ],
+        "?": [
+          "We're going. The cart's loaded. My sister's two villages over and she'll have us till spring.",
+          "Something came through in the night. Took the fence like it was reeds, put its arm through the barn. We lay under the bed and listened to it scream at the moon.",
+          "Nobody saw it. Nobody wanted to.",
+          "What were you doing out in my wheat at sunup?"
+        ]
+      },
+      "replies": [
+        {
+          "say": "It was me. The full moon takes me, and I can't hold it.",
+          "then": "afraid",
+          "mark": "zf_moon_told",
+          "journal": "I told the farm family it was me. The full moon takes me, and I couldn't hold it."
+        },
+        {
+          "say": "Sleeping rough. I heard it too. I don't know what it was.",
+          "then": "lied",
+          "journal": "The farm family asked what I was doing in their wheat. I told them I'd been sleeping rough, and knew no more than they did."
+        },
+        {
+          "say": "I'm sorry for your trouble.",
+          "then": "walk"
+        }
+      ]
+    },
+    "walk": {
+      "do": "zfighter", "op": "fm_walk",
+      "goal": "Leave the farm",
+      "journal": "I said I was sorry for their trouble, and left them to their packing.",
+      "then": "end:walked"
+    },
+    "afraid": {
+      "do": "talk", "who": "giver",
+      "say": [
+        "...You. Get back. Get away from the children.",
+        "That was a year's wheat. That fence was my father's. You could have come through the door instead of the wall, do you know that? You could have.",
+        "No. No, don't. I can see your hands shaking.",
+        "We can't stay if it comes again, and we can't go with the barn open, the cart won't take the stock. If you want to be any use, put back what you broke. All of it. I'll go and tell the guard what walks on full moons."
+      ],
+      "then": "rebuild_told"
+    },
+    "lied": {
+      "do": "talk", "who": "giver",
+      "say": [
+        "Sleeping rough. In my wheat.",
+        "Well. If you've two hands and nowhere to be, there's fence down all along the field and a hole in my barn you could drive a cart through. Help put it back and we might stay.",
+        "I'll go and ask the guard to watch on full moons. Whatever it was."
+      ],
+      "then": "rebuild_lied"
+    },
+    "rebuild_told": {
+      "do": "zfighter", "op": "fm_rebuild", "arg": "",
+      "goal": "Put back every fence and the barn wall the ape broke",
+      "journal": "I put back every fence and plank the ape tore out, with the family watching me from the yard. The guards keep a watch on that farm on full moons now.",
+      "then": "settle"
+    },
+    "rebuild_lied": {
+      "do": "zfighter", "op": "fm_rebuild", "arg": "lied",
+      "goal": "Put back every fence and the barn wall the ape broke",
+      "journal": "I put back every fence and plank the ape tore out, and said nothing. The guards keep a watch on that farm on full moons now.",
+      "then": "settle"
+    },
+    "settle": { "do": "wait", "days": [1, 1], "then": "elders" },
+    "elders": {
+      "do": "talk", "who": "giver",
+      "say": {
+        "?mark:zf_moon_told": [
+          "It stands. I'll give you that, it stands better than it did.",
+          "My gran had a story, when we were small and wouldn't sleep. Down under the ferns, she said, where the great lizards walk in the deep caves, there's old ones with tails like yours. Fighters. They turn on the moon same as you, and they don't break anything.",
+          "I don't know if it's true. But if it is, I'd sooner you went and asked them than came through my field again."
+        ],
+        "?": [
+          "It stands. I'll give you that, it stands better than it did.",
+          "The guard's to keep a watch here on full moons now. My gran used to say that's what the old ones did, the fighters under the ferns, down in the deep caves where the great lizards walk. Stood watch over themselves on moon nights, so nobody else had to.",
+          "Tails, she said they had. Long ones, like a monkey's."
+        ]
+      },
+      "then": "elder"
+    },
+    "elder": {
+      "do": "zfighter", "op": "fm_elder",
+      "goal": "Find a cave band wrestling a beast in the Primordial Caves, and stand by without striking any of them until their elder comes",
+      "journal": "Under the ferns I found a band of tailed fighters wrestling a beast. I stood by and struck none of them, and after a long while their elder came over. He said he knew what I was, and to come to his fire.",
+      "then": "fire"
+    },
+    "fire": {
+      "do": "zfighter", "op": "fm_fire",
+      "goal": "At the elder's fire, sit still from midnight until the sky goes grey while the band drums",
+      "journal": "I sat by the elder's fire from midnight until the sky went grey while the band drummed, and I did not move. \"Again on the full moon,\" he said. \"Out where nobody lives. I'll be watching.\"",
+      "then": "night"
+    },
+    "night": {
+      "do": "zfighter", "op": "fm_night",
+      "goal": "On a full moon, let the ape out far from any town; win its fits and keep away from the lights",
+      "journal": "On the full moon I let the ape out where nobody lives, with the elder watching from a rock. The village lights were on the horizon all night and I turned away from them. At dawn, at his fire, with the band drumming, the ape and I made our peace.",
+      "then": "word"
+    },
+    "word": {
+      "do": "wait", "days": [1, 1], "wake": "letter",
+      "letter": { "from": "{giver}", "lines": [
+        "The barn's up and the roof's on. The guard still stands at the field's edge every full moon, lanterns and all, and the children think it's a festival.",
+        "Last full moon there was a sound out past the hills like a mountain breathing, and it went the other way.",
+        "We're staying."
+      ] },
+      "then": "end:mastered"
+    }
+  },
+  "endings": {
+    "mastered": {
+      "text": "The ape is still in me, but it isn't all of me now. The farm I tore up stands again, and the family stayed.",
+      "marks": ["zf_moon_mastered"],
+      "town": ["They say the guard at the edge farm keeps a watch on full moons for a thing that never comes any more."]
+    },
+    "walked": {
+      "text": "I walked away from the farm and left the family to pack. The full moon will come again."
+    }
+  }
+}

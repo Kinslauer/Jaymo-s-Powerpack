@@ -38,6 +38,8 @@ import org.jspecify.annotations.Nullable;
  * {@link ZFighterAshes}, {@link ZFighterSkyBeats} and {@link ZFighterCrown}.</li>
  * <li>{@code rival_trains}, {@code rival_challenge}, {@code rival_duel}, {@code rival_tourney}, {@code rival_camp}: the
  * Rival's Road, played by {@link ZFighterRival} (and the condition {@code zf:rival:<saved|lost|dead>}).</li>
+ * <li>{@code fm_trail}, {@code fm_rebuild}, {@code fm_elder}, {@code fm_fire}, {@code fm_night}, {@code fm_walk}: Under the Full Moon,
+ * played by {@link ZFighterFullMoon} (and the condition {@code zf:moon_seen}).</li>
  * </ul></li>
  * </ul>
  */
@@ -113,6 +115,10 @@ public final class ZFighterTales {
 				return false;
 			}
 		}
+		if (key.equals("moon_seen")) {
+			// (Under the Full Moon: a villager saw the ape the night it took you)
+			return !ZFighterMemory.note(player, ZFighterFullMoon.SEEN).isEmpty();
+		}
 		if (key.startsWith("rival:")) {
 			// (the Rival's Road: how it ended, saved, lost or dead)
 			return key.substring(6).equals(ZFighterRival.road(player));
@@ -166,6 +172,11 @@ public final class ZFighterTales {
 			ZFighterChamberWorn.begin(player, op);
 			return;
 		}
+		if (ZFighterFullMoon.op(op)) {
+			// (and Under the Full Moon)
+			ZFighterFullMoon.begin(player, op, arg);
+			return;
+		}
 		Op o = new Op(op, arg, player.level().getGameTime());
 		OPS.put(player.getUUID(), o);
 		start(player, giver, o);
@@ -178,6 +189,9 @@ public final class ZFighterTales {
 		}
 		if (ZFighterChamberWorn.op(op)) {
 			return ZFighterChamberWorn.check(player, op);
+		}
+		if (ZFighterFullMoon.op(op)) {
+			return ZFighterFullMoon.check(player, op, arg);
 		}
 		long now = player.level().getGameTime();
 		Op o = OPS.get(player.getUUID());

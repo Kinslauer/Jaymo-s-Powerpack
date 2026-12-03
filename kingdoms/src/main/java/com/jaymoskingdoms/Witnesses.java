@@ -230,6 +230,8 @@ final class Witnesses {
 		return switch (deed) {
 			case "cut_down", "threaten" -> Convictions.Belief.MERCY;
 			case "bribe" -> Convictions.Belief.LAW;
+			// (Jaymo's Powers, Under the Full Moon: told a farm family it wasn't you who wrecked their barn, when it was)
+			case "moon_lie" -> Convictions.Belief.HONOUR;
 			default -> null;
 		};
 	}

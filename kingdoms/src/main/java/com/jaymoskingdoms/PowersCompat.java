@@ -6920,6 +6920,28 @@ public final class PowersCompat {
 	}
 
 	/**
+	 * (Jaymo's Powers, Under the Full Moon) {@code player} is found by {@code giver}, the one the tale {@code taleId} (told by
+	 * finding them, {@code "by": "found"}) is about: it starts. False if it isn't for them (going, told or barred).
+	 */
+	public static boolean zfighterFound(net.minecraft.server.level.ServerPlayer player, String taleId, LivingEntity giver) {
+		return player.level() instanceof net.minecraft.server.level.ServerLevel level && Tales.found(level, player, taleId, giver);
+	}
+
+	/**
+	 * (Jaymo's Powers) {@code player} did {@code deed} at {@code scene} (named {@code detail}): a villager who saw it may come
+	 * to them about it in a few days ({@link Witnesses}).
+	 */
+	public static void zfighterWitnessed(net.minecraft.server.level.ServerPlayer player, net.minecraft.world.entity.Entity scene, String deed,
+			String detail) {
+		Witnesses.saw(player, scene, deed, detail, scene);
+	}
+
+	/** (Jaymo's Powers, Under the Full Moon) The guards near {@code at} keep a watch there on full-moon nights from now on ({@link MoonWatch}). */
+	public static void zfighterMoonWatch(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos at) {
+		MoonWatch.watch(level, at);
+	}
+
+	/**
 	 * A tale's condition about a Z Fighter ({@code zfighter}, {@code zf:<key>}): Jaymo's Powers' {@code ZFighterTales.holds}
 	 * answers ({@code key} "zfighter" for the power itself). False without Powers.
 	 */

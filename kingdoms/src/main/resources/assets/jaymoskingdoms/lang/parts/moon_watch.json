@@ -1,0 +1,9 @@
+{
+  "witness.jaymoskingdoms.recall.moon_lie": "lied about %s",
+  "witness.jaymoskingdoms.warn.moon_lie.0": "About %s. I saw what came out of the dark, and what it turned back into. You told them you were sleeping rough. I'd not tell it that way twice.",
+  "witness.jaymoskingdoms.warn.moon_lie.1": "I know what walked through that farm on %s. I've told nobody yet. Others saw it too, and they're less quiet.",
+  "witness.jaymoskingdoms.price.moon_lie": "I saw what came through on %1$s, and what it turned back into. You lied to those people's faces. %2$s and I'll keep it that way.",
+  "witness.jaymoskingdoms.confront.moon_lie.0": "I saw it, %s. The beast, and you at the end of it. And you stood in their yard and lied to them.",
+  "witness.jaymoskingdoms.confront.moon_lie.1": "You put their fence back. Good. You still lied to them about %s, and I won't pretend I didn't see.",
+  "witness.jaymoskingdoms.confront.moon_lie.2": "They took you in to help after %s, and you looked them in the eye and lied. That's worse than the barn."
+}
