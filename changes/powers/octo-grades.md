@@ -1,7 +1,0 @@
-# Octo Core grades: each Forge tier makes the arms reach further, dig faster and hold more; the top tier grows two more arms
-- Andy's pick E1 from Adventurer's Harness (patch 7 of docs/OctoHarness-Plan.md; our own code). The grade is the Core's Rig Forge tier (1 to 5), so it uses what's already there: a Core built or refitted at a raised Forge comes out at its tier. No new upgrade item.
-- **Each tier past the first**: +1 block of dig and build reach (7 and 9 at tier 1, 11 and 13 at tier 5), +1 block on the biggest box's side and +32 blocks in it (5 a side and 64 at tier 1, 9 and 192 at tier 5), digs 15% faster, and holds 150 more charge (1000 at tier 1, 1600 at tier 5). The charge readouts, the reactor's glow and the hold's charge all read against the bigger store.
-- **Tier 5: six arms.** A middle pair comes out of the spine between the upper and lower pairs (or from beside the reactor with the suit hidden), straight out to the sides at rest. They take box-dig and build jobs like the others, strike in Arm Watch, and join the blast, the pinwheel and the dive. Walking and climbing stay on the four. On a lower tier they stay folded away.
-- The tooltip says what the tiers add, or "Top grade: six arms".
-- RigOcto (`grade`, `arms`), Rig (`maxCharge`), RigOctoWork (graded reach, box and dig speed; six job arms, the dig sync holds six), RigCharge, RigItem; client RigOctoClient (the middle pair), RigOctoWorkClient and RigOctoBuildClient (graded reach and box).
-- Built; not played.
