@@ -78,6 +78,9 @@ public class JaymosKitchenClient implements ClientModInitializer {
 		EntityRendererRegistry.register(com.jaymoskitchen.corpse.SpiderCrush.SPIDER_LEG, com.jaymoskitchen.client.corpse.SpiderLegRenderer::new);
 		// (0.5.21) chunks of a body blown apart
 		EntityRendererRegistry.register(com.jaymoskitchen.corpse.Gibs.GIB, com.jaymoskitchen.client.corpse.GibRenderer::new);
+		// their blood drips and spatters only for a player shown the gore
+		com.jaymoskitchen.corpse.Gib.drips = gib -> !com.jaymoskitchen.client.corpse.GibRenderer.bloodOff()
+			&& !com.jaymoskitchen.client.corpse.StreamerSafe.on() && (!gib.brutal() || com.jaymoskitchen.client.corpse.GibRenderer.brutal());
 		ModelLayerRegistry.registerModelLayer(CorpseRenderer.PLAYER_BODY, () -> CorpseRenderer.playerBody(false));
 		ModelLayerRegistry.registerModelLayer(CorpseRenderer.PLAYER_BODY_SLIM, () -> CorpseRenderer.playerBody(true));
 		ModelLayerRegistry.registerModelLayer(ZombiePlayerModel.TATTERS, () -> ZombiePlayerModel.tatters(false));
