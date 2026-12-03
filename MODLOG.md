@@ -11964,3 +11964,25 @@ and the endings, and Powers plays the beats (`ZFighterTales`). Without Kingdoms 
 - **Leave it be**: it stays as the farm's hand (see the Kingdoms notes for how it lives and grows). The Tinkerer grumbles about it.
 - **Later**: if you're rebuilt as an android after meeting the unit, the Tinkerer tells you some of your cells were his runaway's. When an android legion lands at a town, any farmhand left at a farm near it turns on its own side (see the Kingdoms notes).
 - Built; not played.
+
+## 0.30.95 (2026-12-03): tinkerer road scenes - a mech field test, a grounded pod, Rig flight and an Octo Core dig (#2727)
+
+- **Four more things the Mad Tinkerer may be at on the road** (`TinkererScenes`), picked as evenly as the first four:
+  - **Mech field test**: his android test-unit mech walks a loop and fires at three straw dummies while he takes notes. It leaves you be unless you hit it or him; then it fights. It goes when he goes.
+  - **Grounded pod**: a salvaged pod come down hard by the road, smoking, three of its parts laid on the grass (his, not to be picked up). He fits them back one by one, and when his time's up he climbs in and it lifts off.
+  - **Rig flight**: he flies in overhead in a full gunmetal Rig on cyan jets, lands near you, and flies off again.
+  - **Octo Core dig**: an Octo Core's four arms, drawn on him in gunmetal, dig a 3x3 pit three deep beside him (soil, sand, gravel and stone only) and turn up old scrap. The pit is filled in again when he goes.
+- `/tinkerer visit <activity>` (game masters) sends him at a chosen one.
+- Built; not played. Unknown in game: how the Octo arms look on him, and whether the mech's shots at the dummies stray.
+
+## 0.30.96 (2026-12-03): Side jobs with a place and a person: troubles, deliveries, pupils and tricks (Z Fighter quests wave 4, part 1) (#2730)
+
+- **A master's jobs now happen in his town** (with Jaymo's Kingdoms). The Keeper's jobs stay as they were.
+- **Troubles**: a foes job is now a named villager's trouble at their home: spiders in the barn, wolves after the flock, the dead at the door (they wear a cap, so the morning doesn't do your job for you), or vermin in the grain. The foes come out when you get within about 32 blocks, go for you, and only they count. When the last is gone the person comes over, has their say and gives you something from the house (bread, wool, baked potatoes or wheat).
+- **Deliveries go to a person**: the master names who the goods are for. Food goes to one of his pupils, iron, gold and coal to a smith, wheat to a farmer, and anyone in town gets it where there's nobody of that trade. Walk up to them with the goods and they're handed over; they use them in front of you (eat it, take it to the anvil, feed the forge).
+- **Training runs**: one delivery in three is timed and on foot. There's no timer on screen: steam rises off you while it's warm, thinner as time runs down, and the last ten seconds tick. Fly, or let it go cold, and the run's spoilt. It's still wanted, but it pays half and the master teaches nothing for it.
+- **Sparring his pupils**: two or three villagers round each master are his pupils. With a sparring job, talk to him and he calls one over for a bare-knuckle bout: your punches wear their wind and never hurt them; their blows hurt you for real but never take you under three hearts, where you're done. A weapon in hand is a foul, and wandering off throws it. Each pupil has a habit to read: a kick they open with (crouch, whoosh, then the kick: step back or cover up), a back-off-and-rush, a high guard (punch while crouched), or a feint (the same tell, the real blow a moment later). Beat one and the master nods; that pupil rests a week and comes back a bit better. Lose and he laughs, and the pupil is proud of it for days and tells you so when you pass. The Sparring Dummy stays for the Keeper's jobs and for a master with nobody round him.
+- **Paid at the master, with a trick**: a done job is paid when you go back to a master. He shows you a trick (a short demo: a small ki blast off his hand) and one technique you know comes off your hands quicker: 8% off its cooldown per trick, up to three on any one technique (the one on G first, then V, then whichever has fewest). The TP comes with it.
+- **Thanks later**: the kingdom's good word for a job with a person now comes a day or two later, when that person sees you about and thanks you. If you never pass them, it comes on its own a few days after.
+- No more chat lines for jobs: they're set, handed in and paid in speech bubbles, with a word on screen for the TP.
+- Built; not played.

@@ -301,7 +301,7 @@ public final class McaCompat {
 	}
 
 	/** (0.6.9) Where {@code villager} lives (their bed): MCA's home, else the vanilla villager's. */
-	static java.util.Optional<net.minecraft.core.GlobalPos> home(Villager villager) {
+	public static java.util.Optional<net.minecraft.core.GlobalPos> home(Villager villager) {
 		if (LOADED) {
 			java.util.Optional<net.minecraft.core.GlobalPos> home = McaBridge.home(villager);
 			if (home.isPresent()) {
