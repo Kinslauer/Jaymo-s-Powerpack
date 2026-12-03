@@ -20943,3 +20943,8 @@ Andy's Disasterpiece picks, patch 5 of docs/Disasterpiece-Plan.md (ideas only; o
 - **Real water only**: town fishers, fishermen at their barrels, any NPC casting from the bank and MCA's fishing chore now only fish water a fish could live in: at least 24 joined blocks across the top (a 5x5 pond) and 2 deep somewhere. A farm's water hole, a puddle, a fountain or a one-deep ditch no longer gets a line in it; with only those near, they don't fish. Ship crews casting off the rail are at sea and skip it.
 - New `OpenWater.fishable` (flood across the top, cached per tick); used by `TownWork.fish`, `Jobs.water`, `Anglers.cast` and `McaFishingMixin` (MCA `FishingTask` water filter).
 - Built; not played.
+
+## 0.16.22 (2026-12-03): Right click opens the Hails wheel again (#2685)
+
+- With the social lock still on someone and the Hails wheel closed (right click on its topics closes it), a right click opens it again, as a scroll already did (Andy, 2026-12-03).
+- Built (compileClientJava); not played.
