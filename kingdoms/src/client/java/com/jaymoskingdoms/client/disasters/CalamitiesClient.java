@@ -5,6 +5,7 @@ import com.jaymoskingdoms.disasters.Calamity;
 import com.jaymoskingdoms.disasters.Disasters;
 import com.jaymoskingdoms.disasters.Magnitude;
 import com.jaymoskingdoms.disasters.Storms;
+import com.jaymoskingdoms.sailing.WindPush;
 import com.jaymoskingdoms.client.WorldLoop;
 import java.util.ArrayList;
 import java.util.List;
@@ -64,6 +65,9 @@ public final class CalamitiesClient {
 	static final float SIGN_DEGREES = 0.35F, SIGN_RUMBLE = 0.01F;
 	/** Ash specks a tick at full strength. */
 	static final int ASH_SPECKS = 12;
+	/** (Disasterpiece picks, x-gaps) Under a roof with a way open to the wind (a door, a gap in the wall), this much of the
+	 * dust, snow, ash and smoke seeps in; shut in, none. The specks that come in through the gap, a share of those outside. */
+	static final float SEEP = 0.3F, SEEP_SPECKS = 0.35F;
 	/** The fog's colour (by day) in a sandstorm and a blizzard. */
 	public static final float[] SAND_COLOUR = {0.80F, 0.62F, 0.40F}, SNOW_COLOUR = {0.86F, 0.89F, 0.93F}, ASH_COLOUR = {0.36F, 0.34F, 0.33F};
 
@@ -115,7 +119,7 @@ public final class CalamitiesClient {
 			c.move();
 		}
 		Vec3 eye = minecraft.gameRenderer.mainCamera().position();
-		float open = level.canSeeSky(BlockPos.containing(eye)) ? 1.0F : 0.0F;
+		float open = exposure(level, eye);
 		sand = ease(sand, Calamities.cover(level, Calamity.SANDSTORM, eye.x, eye.z) * open);
 		snow = ease(snow, Calamities.cover(level, Calamity.BLIZZARD, eye.x, eye.z) * open);
 		hail = ease(hail, Calamities.cover(level, Calamity.HAIL, eye.x, eye.z));
@@ -162,6 +166,10 @@ public final class CalamitiesClient {
 		specks(minecraft, level, eye, random, GustParticle.SAND, sandHere);
 		specks(minecraft, level, eye, random, GustParticle.SNOW, snowHere);
 		specks(minecraft, level, eye, random, GustParticle.HAIL, hail);
+		if (open > 0.0F && open < 1.0F) {
+			seep(minecraft, level, eye, random, GustParticle.SAND, sandHere);
+			seep(minecraft, level, eye, random, GustParticle.SNOW, snowHere);
+		}
 		if (hailMagnitude >= Magnitude.GREAT) {
 			// stones the size of a fist among the hail
 			giantHail(minecraft, level, eye, random, hail);
@@ -172,6 +180,49 @@ public final class CalamitiesClient {
 
 	private static float ease(float now, float target) {
 		return now < target ? Math.min(target, now + EASE) : Math.max(target, now - EASE);
+	}
+
+	/**
+	 * How much of the weather outside reaches {@code eye}: all of it under the open sky; {@link #SEEP} under a roof when
+	 * nothing solid stands between it and the open air a few blocks upwind (a door or a gap: the same short ray upwind as
+	 * wind on cloth, {@link WindPush#shelteredAt}); none shut in, or down a cave with no sky at the ray's end.
+	 */
+	static float exposure(ClientLevel level, Vec3 eye) {
+		BlockPos at = BlockPos.containing(eye);
+		if (level.canSeeSky(at)) {
+			return 1.0F;
+		}
+		if (WindPush.shelteredAt(level, at)) {
+			return 0.0F;
+		}
+		float a = Storms.clientWindAngle;
+		BlockPos out = BlockPos.containing(eye.x - Math.cos(a) * WindPush.SHELTER_RAY, eye.y, eye.z - Math.sin(a) * WindPush.SHELTER_RAY);
+		return level.canSeeSky(out) ? SEEP : 0.0F;
+	}
+
+	/** Sand or snow blown in through the gap upwind of the camera: specks starting along that clear way, heading in. */
+	private static void seep(Minecraft minecraft, ClientLevel level, Vec3 eye, RandomSource random, int kind, float strength) {
+		if (strength <= 0.02F) {
+			return;
+		}
+		int n = Math.round(SPECKS[kind] * strength * SEEP_SPECKS);
+		float angle = Storms.clientWindAngle;
+		double wind = 0.25 + Storms.clientWindSpeed * 3.0;
+		double cos = Math.cos(angle), sin = Math.sin(angle);
+		for (int i = 0; i < n; i++) {
+			double back = 2.0 + random.nextDouble() * (WindPush.SHELTER_RAY - 2.0);
+			double x = eye.x - cos * back + (random.nextDouble() - 0.5) * 0.8;
+			double y = eye.y + (random.nextDouble() - 0.6) * 1.2;
+			double z = eye.z - sin * back + (random.nextDouble() - 0.5) * 0.8;
+			if (GustParticle.solid(level, x, y, z)) {
+				continue;
+			}
+			float tone = random.nextFloat() * 0.08F;
+			boolean sand = kind == GustParticle.SAND;
+			minecraft.particleEngine.add(new GustParticle(level, x, y, z, cos * wind * (0.7 + random.nextDouble() * 0.4), sand ? -0.01 : -0.03,
+				sin * wind * (0.7 + random.nextDouble() * 0.4), sprites.get(random), kind, 0.05F + random.nextFloat() * 0.08F, 20 + random.nextInt(15),
+				sand ? 0.82F + tone : 0.95F, sand ? 0.66F + tone : 0.96F, sand ? 0.42F + tone : 1.0F, 0.6F));
+		}
 	}
 
 	/** Specks of {@code kind} round the camera, in the open air only, blown along the wind (hail falling). */

@@ -168,6 +168,8 @@ public final class Bolides {
 		Vec3 to = b.to;
 		RandomSource random = level.getRandom();
 		level.explode(null, to.x, to.y, to.z, BLAST + BLAST_PER_MAGNITUDE * b.magnitude, Level.ExplosionInteraction.NONE);
+		// (Disasterpiece picks, x-wave) its ring rolls out across the land
+		Shockwaves.meteor(level, to, b.magnitude);
 		level.playSound(null, to.x, to.y, to.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.AMBIENT, 10.0F, 0.5F);
 		level.playSound(null, to.x, to.y, to.z, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.AMBIENT, 10.0F, 0.7F);
 		level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, to.x, to.y + 1.0, to.z, 2, 1.0, 0.5, 1.0, 0.0);

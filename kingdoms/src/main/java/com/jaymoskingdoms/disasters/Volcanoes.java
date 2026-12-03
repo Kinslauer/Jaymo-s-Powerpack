@@ -440,6 +440,8 @@ public final class Volcanoes {
 		level.playSound(null, top.x, top.y, top.z, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.BLOCKS, 16.0F, 0.4F);
 		level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, top.x, top.y + 2.0, top.z, 3, 2.0, 1.0, 2.0, 0.0);
 		Earthquakes.start(level, top, Math.max(1, v.magnitude - 1), random, true);
+		// (Disasterpiece picks, x-wave) its ring rolls out across the land
+		Shockwaves.eruption(level, top, v.magnitude);
 		float radius = ASH_RADIUS * Magnitude.size(v.magnitude);
 		int life = Math.round(ERUPT_TICKS * Magnitude.length(v.magnitude)) + COOL_TICKS + Calamities.GATHER_TICKS;
 		v.ash = new Calamity(Storms.nextId(), Calamity.ASH, top.x, top.z, Math.cos(Storms.windAngle) * 0.01, Math.sin(Storms.windAngle) * 0.01,

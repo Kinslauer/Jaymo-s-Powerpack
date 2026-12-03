@@ -165,6 +165,8 @@ public final class ImpactFx {
 		if ((flags & WATER) == 0 && (look == Look.SHELL || look == Look.MORTAR)) {
 			// a shell's fireball, cloud and dust are the blast smoke's (Incoming's laws), as a TNT blast's are
 			com.jaymoskingdoms.BlastSmoke.send(level, at, look == Look.SHELL ? SHELL_KG : MORTAR_KG, ground, 0);
+			// (Disasterpiece picks, x-wave) and its ring rolls out
+			com.jaymoskingdoms.disasters.Shockwaves.shell(level, at);
 		}
 		PowersCompat.shakeAround(level, at, look.shakeRange, look.shakeStrength);
 		// the animals about bolt at the bang
